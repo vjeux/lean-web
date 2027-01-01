@@ -9,9 +9,12 @@ import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcDebugUtils
 import NodeProgram.Gen.SrcEnvHeader
 import NodeProgram.Gen.SrcDebugUtilsHeader
+import NodeProgram.Gen.SrcDebugUtilsInlHeader3
+import NodeProgram.Gen.SrcUtilInlHeader5
+import NodeProgram.Gen.SrcDebugUtilsInlHeader6
 import NodeProgram.Gen.SrcDebugUtilsInlHeader7
-import NodeProgram.Gen.SrcDebugUtilsInlHeader9
 import NodeProgram.Gen.SrcDebugUtilsInlHeader10
+import NodeProgram.Gen.SrcDebugUtilsInlHeader15
 import NodeProgram.Gen.SrcDebugUtilsInlHeader21
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -22,1094 +25,6 @@ set_option maxRecDepth 100000
 namespace NodeProgram.Gen
 
 open Node.Cpp
-
-mutual
-/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :168 -/
-def node.SPrintFImpl_134.part_168 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
-  if t21 == (112 : Int32) then
-    node.SPrintFImpl_134.part_168_2 outside through arg ret -- :168
-  else
-    let t42 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :148
-    std.basic_string_char_char_traits_allocator.operatorPlus t42 ret (37 : Int8)
-    let t43 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-    let t44 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    let t45 : UInt64 ← std.basic_string_view.npos_71
-    std.basic_string_view_char_char_traits.substr t44 format' offset t45
-    node.SPrintFImpl_134 outside through t43 t44 arg args args' args'2
-    std.operatorPlus result t42 t43
-    std.basic_string_char_char_traits_allocator.end_basic_string t43
-    std.basic_string_char_char_traits_allocator.end_basic_string t42
-    std.basic_string_char_char_traits_allocator.end_basic_string ret
-    return some ()
-  return none
-partial_fixpoint
-
-/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :166 -/
-def node.SPrintFImpl_134.part_166 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
-  if t21 == (88 : Int32) then
-    let t32 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :166
-    let t33 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-    node.ToBaseString_3 t33 arg
-    node.ToUpper_3 t32 t33
-    let t34 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 ret t32
-    std.basic_string_char_char_traits_allocator.end_basic_string t32
-    std.basic_string_char_char_traits_allocator.end_basic_string t33
-  else
-    let part_168 : (Option Unit) ← node.SPrintFImpl_134.part_168 outside through result format' arg args args' args'2 offset ret t21 -- :168
-    if let some answer := part_168 then
-      return some answer
-  return none
-partial_fixpoint
-
-/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :163 -/
-def node.SPrintFImpl_134.part_163 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
-  if t21 == (120 : Int32) then
-    let t30 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :163
-    node.ToBaseString_3 t30 arg
-    let t31 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 ret t30
-    std.basic_string_char_char_traits_allocator.end_basic_string t30
-  else
-    let part_166 : (Option Unit) ← node.SPrintFImpl_134.part_166 outside through result format' arg args args' args'2 offset ret t21 -- :166
-    if let some answer := part_166 then
-      return some answer
-  return none
-partial_fixpoint
-
-/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :160 -/
-def node.SPrintFImpl_134.part_160 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
-  if t21 == (111 : Int32) then
-    let t28 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :160
-    node.ToBaseString_4 t28 arg
-    let t29 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 ret t28
-    std.basic_string_char_char_traits_allocator.end_basic_string t28
-  else
-    let part_163 : (Option Unit) ← node.SPrintFImpl_134.part_163 outside through result format' arg args args' args'2 offset ret t21 -- :163
-    if let some answer := part_163 then
-      return some answer
-  return none
-partial_fixpoint
-
-/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :157 -/
-def node.SPrintFImpl_134.part_157 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
-  if t21 == (100 : Int32) || t21 == (105 : Int32) || t21 == (117 : Int32) || t21 == (115 : Int32) then
-    let t26 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :157
-    node.ToStringOrStringView_2 t26 arg
-    let t27 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 ret t26
-    std.basic_string_char_char_traits_allocator.end_basic_string t26
-  else
-    let part_160 : (Option Unit) ← node.SPrintFImpl_134.part_160 outside through result format' arg args args' args'2 offset ret t21 -- :160
-    if let some answer := part_160 then
-      return some answer
-  return none
-partial_fixpoint
-
-/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 -/
-def node.SPrintFImpl_134 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) : M Unit := do
-  let t1 : UInt64 ← std.basic_string_view_char_char_traits.find_503 format' (37 : Int8) (cast UInt64 (0 : Int32)) -- :132
-  let mut offset : UInt64 := t1
-  let t2 : UInt64 ← std.basic_string_view.npos_71 -- :133
-  if (!(offset != t2)) then
-    let t3 : Bool ← load Bool (Ptr.to 19432 0)
-    if !t3 then
-      store ((Ptr.to 19431 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2673 0)
-      store ((Ptr.to 19431 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2674 0)
-      store ((Ptr.to 19431 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19433 0)
-      store (Ptr.to 19432 0) true
-    node.Assert outside through (Ptr.to 19431 0)
-    stop (.check "line 133")
-  let ret : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :135
-  let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.substr t4 format' (cast UInt64 (0 : Int32)) offset
-  std.basic_string_char_char_traits_allocator.basic_string_1174 ret t4
-  let loop_137 : UInt64 ← node.SPrintFImpl_134.loop_137 format' offset -- :137
-  offset := loop_137
-  let t16 : UInt64 ← std.basic_string_view_char_char_traits.size format' -- :140
-  let mut t17 : Int8 := (default : Int8)
-  if (offset == t16) then
-    t17 := (0 : Int8)
-  else
-    let t18 : Ptr ← std.basic_string_view_char_char_traits.operatorAt format' offset
-    let t19 : Int8 ← load Int8 t18
-    t17 := t19
-  let t20 : Int8 := t17
-  let t21 : Int32 := (cast Int32 t20)
-  if t21 == (37 : Int32) then
-    let t22 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :142
-    std.basic_string_char_char_traits_allocator.operatorPlus t22 ret (37 : Int8)
-    let t23 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-    let t24 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    let t25 : UInt64 ← std.basic_string_view.npos_71
-    std.basic_string_view_char_char_traits.substr t24 format' (offset + (cast UInt64 (1 : Int32))) t25
-    node.SPrintFImpl_134 outside through t23 t24 arg args args' args'2
-    std.operatorPlus result t22 t23
-    std.basic_string_char_char_traits_allocator.end_basic_string t23
-    std.basic_string_char_char_traits_allocator.end_basic_string t22
-    std.basic_string_char_char_traits_allocator.end_basic_string ret
-    return ()
-  else
-    let part_157 : (Option Unit) ← node.SPrintFImpl_134.part_157 outside through result format' arg args args' args'2 offset ret t21 -- :157
-    if let some answer := part_157 then
-      return answer
-  let t46 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :178
-  let t47 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  let t48 : UInt64 ← std.basic_string_view.npos_71
-  std.basic_string_view_char_char_traits.substr t47 format' (offset + (cast UInt64 (1 : Int32))) t48
-  node.SPrintFImpl_133 outside through t46 t47 args args' args'2
-  std.operatorPlus_7 result ret t46
-  std.basic_string_char_char_traits_allocator.end_basic_string t46
-  std.basic_string_char_char_traits_allocator.end_basic_string ret
-  return ()
-partial_fixpoint
-
-end
-
-mutual
-/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :168 -/
-def node.SPrintFImpl_125.part_168 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
-  if t21 == (112 : Int32) then
-    node.SPrintFImpl_125.part_168_2 outside through arg ret -- :168
-  else
-    let t42 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :148
-    std.basic_string_char_char_traits_allocator.operatorPlus t42 ret (37 : Int8)
-    let t43 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-    let t44 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    let t45 : UInt64 ← std.basic_string_view.npos_71
-    std.basic_string_view_char_char_traits.substr t44 format' offset t45
-    node.SPrintFImpl_125 outside through t43 t44 arg args args' args'2 args'3
-    std.operatorPlus result t42 t43
-    std.basic_string_char_char_traits_allocator.end_basic_string t43
-    std.basic_string_char_char_traits_allocator.end_basic_string t42
-    std.basic_string_char_char_traits_allocator.end_basic_string ret
-    return some ()
-  return none
-partial_fixpoint
-
-/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :166 -/
-def node.SPrintFImpl_125.part_166 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
-  if t21 == (88 : Int32) then
-    let t32 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :166
-    let t33 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-    node.ToBaseString_3 t33 arg
-    node.ToUpper_3 t32 t33
-    let t34 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 ret t32
-    std.basic_string_char_char_traits_allocator.end_basic_string t32
-    std.basic_string_char_char_traits_allocator.end_basic_string t33
-  else
-    let part_168 : (Option Unit) ← node.SPrintFImpl_125.part_168 outside through result format' arg args args' args'2 args'3 offset ret t21 -- :168
-    if let some answer := part_168 then
-      return some answer
-  return none
-partial_fixpoint
-
-/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :163 -/
-def node.SPrintFImpl_125.part_163 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
-  if t21 == (120 : Int32) then
-    let t30 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :163
-    node.ToBaseString_3 t30 arg
-    let t31 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 ret t30
-    std.basic_string_char_char_traits_allocator.end_basic_string t30
-  else
-    let part_166 : (Option Unit) ← node.SPrintFImpl_125.part_166 outside through result format' arg args args' args'2 args'3 offset ret t21 -- :166
-    if let some answer := part_166 then
-      return some answer
-  return none
-partial_fixpoint
-
-/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :160 -/
-def node.SPrintFImpl_125.part_160 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
-  if t21 == (111 : Int32) then
-    let t28 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :160
-    node.ToBaseString_4 t28 arg
-    let t29 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 ret t28
-    std.basic_string_char_char_traits_allocator.end_basic_string t28
-  else
-    let part_163 : (Option Unit) ← node.SPrintFImpl_125.part_163 outside through result format' arg args args' args'2 args'3 offset ret t21 -- :163
-    if let some answer := part_163 then
-      return some answer
-  return none
-partial_fixpoint
-
-/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :157 -/
-def node.SPrintFImpl_125.part_157 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
-  if t21 == (100 : Int32) || t21 == (105 : Int32) || t21 == (117 : Int32) || t21 == (115 : Int32) then
-    let t26 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :157
-    node.ToStringOrStringView_2 t26 arg
-    let t27 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 ret t26
-    std.basic_string_char_char_traits_allocator.end_basic_string t26
-  else
-    let part_160 : (Option Unit) ← node.SPrintFImpl_125.part_160 outside through result format' arg args args' args'2 args'3 offset ret t21 -- :160
-    if let some answer := part_160 then
-      return some answer
-  return none
-partial_fixpoint
-
-/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 -/
-def node.SPrintFImpl_125 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) : M Unit := do
-  let t1 : UInt64 ← std.basic_string_view_char_char_traits.find_503 format' (37 : Int8) (cast UInt64 (0 : Int32)) -- :132
-  let mut offset : UInt64 := t1
-  let t2 : UInt64 ← std.basic_string_view.npos_71 -- :133
-  if (!(offset != t2)) then
-    let t3 : Bool ← load Bool (Ptr.to 19369 0)
-    if !t3 then
-      store ((Ptr.to 19368 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2673 0)
-      store ((Ptr.to 19368 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2674 0)
-      store ((Ptr.to 19368 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19370 0)
-      store (Ptr.to 19369 0) true
-    node.Assert outside through (Ptr.to 19368 0)
-    stop (.check "line 133")
-  let ret : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :135
-  let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.substr t4 format' (cast UInt64 (0 : Int32)) offset
-  std.basic_string_char_char_traits_allocator.basic_string_1174 ret t4
-  let loop_137 : UInt64 ← node.SPrintFImpl_125.loop_137 format' offset -- :137
-  offset := loop_137
-  let t16 : UInt64 ← std.basic_string_view_char_char_traits.size format' -- :140
-  let mut t17 : Int8 := (default : Int8)
-  if (offset == t16) then
-    t17 := (0 : Int8)
-  else
-    let t18 : Ptr ← std.basic_string_view_char_char_traits.operatorAt format' offset
-    let t19 : Int8 ← load Int8 t18
-    t17 := t19
-  let t20 : Int8 := t17
-  let t21 : Int32 := (cast Int32 t20)
-  if t21 == (37 : Int32) then
-    let t22 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :142
-    std.basic_string_char_char_traits_allocator.operatorPlus t22 ret (37 : Int8)
-    let t23 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-    let t24 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    let t25 : UInt64 ← std.basic_string_view.npos_71
-    std.basic_string_view_char_char_traits.substr t24 format' (offset + (cast UInt64 (1 : Int32))) t25
-    node.SPrintFImpl_125 outside through t23 t24 arg args args' args'2 args'3
-    std.operatorPlus result t22 t23
-    std.basic_string_char_char_traits_allocator.end_basic_string t23
-    std.basic_string_char_char_traits_allocator.end_basic_string t22
-    std.basic_string_char_char_traits_allocator.end_basic_string ret
-    return ()
-  else
-    let part_157 : (Option Unit) ← node.SPrintFImpl_125.part_157 outside through result format' arg args args' args'2 args'3 offset ret t21 -- :157
-    if let some answer := part_157 then
-      return answer
-  let t46 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :178
-  let t47 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  let t48 : UInt64 ← std.basic_string_view.npos_71
-  std.basic_string_view_char_char_traits.substr t47 format' (offset + (cast UInt64 (1 : Int32))) t48
-  node.SPrintFImpl_134 outside through t46 t47 args args' args'2 args'3
-  std.operatorPlus_7 result ret t46
-  std.basic_string_char_char_traits_allocator.end_basic_string t46
-  std.basic_string_char_char_traits_allocator.end_basic_string ret
-  return ()
-partial_fixpoint
-
-end
-
-mutual
-/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :168 -/
-def node.SPrintFImpl_126.part_168 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) (args'4 : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
-  if t21 == (112 : Int32) then
-    node.SPrintFImpl_126.part_168_2 outside through arg ret -- :168
-  else
-    let t42 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :148
-    std.basic_string_char_char_traits_allocator.operatorPlus t42 ret (37 : Int8)
-    let t43 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-    let t44 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    let t45 : UInt64 ← std.basic_string_view.npos_71
-    std.basic_string_view_char_char_traits.substr t44 format' offset t45
-    node.SPrintFImpl_126 outside through t43 t44 arg args args' args'2 args'3 args'4
-    std.operatorPlus result t42 t43
-    std.basic_string_char_char_traits_allocator.end_basic_string t43
-    std.basic_string_char_char_traits_allocator.end_basic_string t42
-    std.basic_string_char_char_traits_allocator.end_basic_string ret
-    return some ()
-  return none
-partial_fixpoint
-
-/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :166 -/
-def node.SPrintFImpl_126.part_166 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) (args'4 : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
-  if t21 == (88 : Int32) then
-    let t32 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :166
-    let t33 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-    node.ToBaseString_3 t33 arg
-    node.ToUpper_3 t32 t33
-    let t34 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 ret t32
-    std.basic_string_char_char_traits_allocator.end_basic_string t32
-    std.basic_string_char_char_traits_allocator.end_basic_string t33
-  else
-    let part_168 : (Option Unit) ← node.SPrintFImpl_126.part_168 outside through result format' arg args args' args'2 args'3 args'4 offset ret t21 -- :168
-    if let some answer := part_168 then
-      return some answer
-  return none
-partial_fixpoint
-
-/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :163 -/
-def node.SPrintFImpl_126.part_163 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) (args'4 : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
-  if t21 == (120 : Int32) then
-    let t30 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :163
-    node.ToBaseString_3 t30 arg
-    let t31 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 ret t30
-    std.basic_string_char_char_traits_allocator.end_basic_string t30
-  else
-    let part_166 : (Option Unit) ← node.SPrintFImpl_126.part_166 outside through result format' arg args args' args'2 args'3 args'4 offset ret t21 -- :166
-    if let some answer := part_166 then
-      return some answer
-  return none
-partial_fixpoint
-
-/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :160 -/
-def node.SPrintFImpl_126.part_160 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) (args'4 : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
-  if t21 == (111 : Int32) then
-    let t28 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :160
-    node.ToBaseString_4 t28 arg
-    let t29 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 ret t28
-    std.basic_string_char_char_traits_allocator.end_basic_string t28
-  else
-    let part_163 : (Option Unit) ← node.SPrintFImpl_126.part_163 outside through result format' arg args args' args'2 args'3 args'4 offset ret t21 -- :163
-    if let some answer := part_163 then
-      return some answer
-  return none
-partial_fixpoint
-
-/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :157 -/
-def node.SPrintFImpl_126.part_157 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) (args'4 : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
-  if t21 == (100 : Int32) || t21 == (105 : Int32) || t21 == (117 : Int32) || t21 == (115 : Int32) then
-    let t26 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :157
-    node.ToStringOrStringView_2 t26 arg
-    let t27 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 ret t26
-    std.basic_string_char_char_traits_allocator.end_basic_string t26
-  else
-    let part_160 : (Option Unit) ← node.SPrintFImpl_126.part_160 outside through result format' arg args args' args'2 args'3 args'4 offset ret t21 -- :160
-    if let some answer := part_160 then
-      return some answer
-  return none
-partial_fixpoint
-
-/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 -/
-def node.SPrintFImpl_126 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) (args'4 : Ptr) : M Unit := do
-  let t1 : UInt64 ← std.basic_string_view_char_char_traits.find_503 format' (37 : Int8) (cast UInt64 (0 : Int32)) -- :132
-  let mut offset : UInt64 := t1
-  let t2 : UInt64 ← std.basic_string_view.npos_71 -- :133
-  if (!(offset != t2)) then
-    let t3 : Bool ← load Bool (Ptr.to 19376 0)
-    if !t3 then
-      store ((Ptr.to 19375 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2673 0)
-      store ((Ptr.to 19375 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2674 0)
-      store ((Ptr.to 19375 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19377 0)
-      store (Ptr.to 19376 0) true
-    node.Assert outside through (Ptr.to 19375 0)
-    stop (.check "line 133")
-  let ret : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :135
-  let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.substr t4 format' (cast UInt64 (0 : Int32)) offset
-  std.basic_string_char_char_traits_allocator.basic_string_1174 ret t4
-  let loop_137 : UInt64 ← node.SPrintFImpl_126.loop_137 format' offset -- :137
-  offset := loop_137
-  let t16 : UInt64 ← std.basic_string_view_char_char_traits.size format' -- :140
-  let mut t17 : Int8 := (default : Int8)
-  if (offset == t16) then
-    t17 := (0 : Int8)
-  else
-    let t18 : Ptr ← std.basic_string_view_char_char_traits.operatorAt format' offset
-    let t19 : Int8 ← load Int8 t18
-    t17 := t19
-  let t20 : Int8 := t17
-  let t21 : Int32 := (cast Int32 t20)
-  if t21 == (37 : Int32) then
-    let t22 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :142
-    std.basic_string_char_char_traits_allocator.operatorPlus t22 ret (37 : Int8)
-    let t23 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-    let t24 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    let t25 : UInt64 ← std.basic_string_view.npos_71
-    std.basic_string_view_char_char_traits.substr t24 format' (offset + (cast UInt64 (1 : Int32))) t25
-    node.SPrintFImpl_126 outside through t23 t24 arg args args' args'2 args'3 args'4
-    std.operatorPlus result t22 t23
-    std.basic_string_char_char_traits_allocator.end_basic_string t23
-    std.basic_string_char_char_traits_allocator.end_basic_string t22
-    std.basic_string_char_char_traits_allocator.end_basic_string ret
-    return ()
-  else
-    let part_157 : (Option Unit) ← node.SPrintFImpl_126.part_157 outside through result format' arg args args' args'2 args'3 args'4 offset ret t21 -- :157
-    if let some answer := part_157 then
-      return answer
-  let t46 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :178
-  let t47 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  let t48 : UInt64 ← std.basic_string_view.npos_71
-  std.basic_string_view_char_char_traits.substr t47 format' (offset + (cast UInt64 (1 : Int32))) t48
-  node.SPrintFImpl_125 outside through t46 t47 args args' args'2 args'3 args'4
-  std.operatorPlus_7 result ret t46
-  std.basic_string_char_char_traits_allocator.end_basic_string t46
-  std.basic_string_char_char_traits_allocator.end_basic_string ret
-  return ()
-partial_fixpoint
-
-end
-
-mutual
-/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :168 -/
-def node.SPrintFImpl_127.part_168 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) (args'4 : Ptr) (args'5 : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
-  if t21 == (112 : Int32) then
-    node.SPrintFImpl_127.part_168_2 outside through arg ret -- :168
-  else
-    let t42 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :148
-    std.basic_string_char_char_traits_allocator.operatorPlus t42 ret (37 : Int8)
-    let t43 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-    let t44 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    let t45 : UInt64 ← std.basic_string_view.npos_71
-    std.basic_string_view_char_char_traits.substr t44 format' offset t45
-    node.SPrintFImpl_127 outside through t43 t44 arg args args' args'2 args'3 args'4 args'5
-    std.operatorPlus result t42 t43
-    std.basic_string_char_char_traits_allocator.end_basic_string t43
-    std.basic_string_char_char_traits_allocator.end_basic_string t42
-    std.basic_string_char_char_traits_allocator.end_basic_string ret
-    return some ()
-  return none
-partial_fixpoint
-
-/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :166 -/
-def node.SPrintFImpl_127.part_166 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) (args'4 : Ptr) (args'5 : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
-  if t21 == (88 : Int32) then
-    let t32 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :166
-    let t33 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-    node.ToBaseString_3 t33 arg
-    node.ToUpper_3 t32 t33
-    let t34 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 ret t32
-    std.basic_string_char_char_traits_allocator.end_basic_string t32
-    std.basic_string_char_char_traits_allocator.end_basic_string t33
-  else
-    let part_168 : (Option Unit) ← node.SPrintFImpl_127.part_168 outside through result format' arg args args' args'2 args'3 args'4 args'5 offset ret t21 -- :168
-    if let some answer := part_168 then
-      return some answer
-  return none
-partial_fixpoint
-
-/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :163 -/
-def node.SPrintFImpl_127.part_163 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) (args'4 : Ptr) (args'5 : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
-  if t21 == (120 : Int32) then
-    let t30 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :163
-    node.ToBaseString_3 t30 arg
-    let t31 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 ret t30
-    std.basic_string_char_char_traits_allocator.end_basic_string t30
-  else
-    let part_166 : (Option Unit) ← node.SPrintFImpl_127.part_166 outside through result format' arg args args' args'2 args'3 args'4 args'5 offset ret t21 -- :166
-    if let some answer := part_166 then
-      return some answer
-  return none
-partial_fixpoint
-
-/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :160 -/
-def node.SPrintFImpl_127.part_160 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) (args'4 : Ptr) (args'5 : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
-  if t21 == (111 : Int32) then
-    let t28 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :160
-    node.ToBaseString_4 t28 arg
-    let t29 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 ret t28
-    std.basic_string_char_char_traits_allocator.end_basic_string t28
-  else
-    let part_163 : (Option Unit) ← node.SPrintFImpl_127.part_163 outside through result format' arg args args' args'2 args'3 args'4 args'5 offset ret t21 -- :163
-    if let some answer := part_163 then
-      return some answer
-  return none
-partial_fixpoint
-
-/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :157 -/
-def node.SPrintFImpl_127.part_157 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) (args'4 : Ptr) (args'5 : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
-  if t21 == (100 : Int32) || t21 == (105 : Int32) || t21 == (117 : Int32) || t21 == (115 : Int32) then
-    let t26 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :157
-    node.ToStringOrStringView_2 t26 arg
-    let t27 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 ret t26
-    std.basic_string_char_char_traits_allocator.end_basic_string t26
-  else
-    let part_160 : (Option Unit) ← node.SPrintFImpl_127.part_160 outside through result format' arg args args' args'2 args'3 args'4 args'5 offset ret t21 -- :160
-    if let some answer := part_160 then
-      return some answer
-  return none
-partial_fixpoint
-
-/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 -/
-def node.SPrintFImpl_127 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) (args'4 : Ptr) (args'5 : Ptr) : M Unit := do
-  let t1 : UInt64 ← std.basic_string_view_char_char_traits.find_503 format' (37 : Int8) (cast UInt64 (0 : Int32)) -- :132
-  let mut offset : UInt64 := t1
-  let t2 : UInt64 ← std.basic_string_view.npos_71 -- :133
-  if (!(offset != t2)) then
-    let t3 : Bool ← load Bool (Ptr.to 19383 0)
-    if !t3 then
-      store ((Ptr.to 19382 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2673 0)
-      store ((Ptr.to 19382 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2674 0)
-      store ((Ptr.to 19382 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19384 0)
-      store (Ptr.to 19383 0) true
-    node.Assert outside through (Ptr.to 19382 0)
-    stop (.check "line 133")
-  let ret : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :135
-  let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.substr t4 format' (cast UInt64 (0 : Int32)) offset
-  std.basic_string_char_char_traits_allocator.basic_string_1174 ret t4
-  let loop_137 : UInt64 ← node.SPrintFImpl_127.loop_137 format' offset -- :137
-  offset := loop_137
-  let t16 : UInt64 ← std.basic_string_view_char_char_traits.size format' -- :140
-  let mut t17 : Int8 := (default : Int8)
-  if (offset == t16) then
-    t17 := (0 : Int8)
-  else
-    let t18 : Ptr ← std.basic_string_view_char_char_traits.operatorAt format' offset
-    let t19 : Int8 ← load Int8 t18
-    t17 := t19
-  let t20 : Int8 := t17
-  let t21 : Int32 := (cast Int32 t20)
-  if t21 == (37 : Int32) then
-    let t22 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :142
-    std.basic_string_char_char_traits_allocator.operatorPlus t22 ret (37 : Int8)
-    let t23 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-    let t24 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    let t25 : UInt64 ← std.basic_string_view.npos_71
-    std.basic_string_view_char_char_traits.substr t24 format' (offset + (cast UInt64 (1 : Int32))) t25
-    node.SPrintFImpl_127 outside through t23 t24 arg args args' args'2 args'3 args'4 args'5
-    std.operatorPlus result t22 t23
-    std.basic_string_char_char_traits_allocator.end_basic_string t23
-    std.basic_string_char_char_traits_allocator.end_basic_string t22
-    std.basic_string_char_char_traits_allocator.end_basic_string ret
-    return ()
-  else
-    let part_157 : (Option Unit) ← node.SPrintFImpl_127.part_157 outside through result format' arg args args' args'2 args'3 args'4 args'5 offset ret t21 -- :157
-    if let some answer := part_157 then
-      return answer
-  let t46 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :178
-  let t47 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  let t48 : UInt64 ← std.basic_string_view.npos_71
-  std.basic_string_view_char_char_traits.substr t47 format' (offset + (cast UInt64 (1 : Int32))) t48
-  node.SPrintFImpl_126 outside through t46 t47 args args' args'2 args'3 args'4 args'5
-  std.operatorPlus_7 result ret t46
-  std.basic_string_char_char_traits_allocator.end_basic_string t46
-  std.basic_string_char_char_traits_allocator.end_basic_string ret
-  return ()
-partial_fixpoint
-
-end
-
-/-- `node::SPrintF`, src/debug_utils-inl.h:183 -/
-def node.SPrintF_91 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) (args'4 : Ptr) (args'5 : Ptr) (args'6 : Ptr) : M Unit := do
-  let t1 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :186
-  std.basic_string_view_char_char_traits.basic_string_view_312 t1 format'
-  node.SPrintFImpl_127 outside through result t1 args args' args'2 args'3 args'4 args'5 args'6
-  return ()
-
-/-- `node::FPrintF`, src/debug_utils-inl.h:190 -/
-def node.FPrintF_76 (outside : Outside) (through : Through) (file : Ptr) (format' : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) (args'4 : Ptr) (args'5 : Ptr) (args'6 : Ptr) : M Unit := do
-  let mut file' : Ptr := file
-  let t1 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :193
-  let t2 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_312 t2 format'
-  node.SPrintF_91 outside through t1 t2 args args' args'2 args'3 args'4 args'5 args'6
-  node.FWrite outside file' t1
-  std.basic_string_char_char_traits_allocator.end_basic_string t1
-
-/-- `node::Debug`, src/debug_utils-inl.h:197 -/
-def node.Debug_110 (outside : Outside) (through : Through) (list' : Ptr) (cat : UInt32) (format' : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) (args'4 : Ptr) (args'5 : Ptr) (args'6 : Ptr) : M Unit := do
-  let mut list'2 : Ptr := list'
-  let mut cat' : UInt32 := cat
-  let mut format'2 : Ptr := format'
-  let t1 : Bool ← node.EnabledDebugList.enabled list'2 cat' -- :201
-  if (!t1) then
-    return ()
-  let t2 : Ptr ← outside.c.place_of_stderr -- :203
-  let t3 : Ptr ← load Ptr t2
-  let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t4 format'2
-  node.FPrintF_76 outside through t3 t4 args args' args'2 args'3 args'4 args'5 args'6
-
-/-- `node::Debug`, src/debug_utils-inl.h:216 -/
-def node.Debug_109 (outside : Outside) (through : Through) (env : Ptr) (cat : UInt32) (format' : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) (args'4 : Ptr) (args'5 : Ptr) (args'6 : Ptr) : M Unit := do
-  let mut env' : Ptr := env
-  let mut cat' : UInt32 := cat
-  let mut format'2 : Ptr := format'
-  let t1 : Ptr ← node.Environment.enabled_debug_list env' -- :217
-  node.Debug_110 outside through t1 cat' format'2 args args' args'2 args'3 args'4 args'5 args'6
-
-mutual
-/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :168 -/
-def node.SPrintFImpl_128.part_168 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
-  if t21 == (112 : Int32) then
-    node.SPrintFImpl_128.part_168_2 outside through arg ret -- :168
-  else
-    let t42 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :148
-    std.basic_string_char_char_traits_allocator.operatorPlus t42 ret (37 : Int8)
-    let t43 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-    let t44 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    let t45 : UInt64 ← std.basic_string_view.npos_71
-    std.basic_string_view_char_char_traits.substr t44 format' offset t45
-    node.SPrintFImpl_128 outside through t43 t44 arg args args'
-    std.operatorPlus result t42 t43
-    std.basic_string_char_char_traits_allocator.end_basic_string t43
-    std.basic_string_char_char_traits_allocator.end_basic_string t42
-    std.basic_string_char_char_traits_allocator.end_basic_string ret
-    return some ()
-  return none
-partial_fixpoint
-
-/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :166 -/
-def node.SPrintFImpl_128.part_166 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
-  if t21 == (88 : Int32) then
-    let t32 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :166
-    let t33 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-    node.ToBaseString_21 t33 arg
-    node.ToUpper_3 t32 t33
-    let t34 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 ret t32
-    std.basic_string_char_char_traits_allocator.end_basic_string t32
-    std.basic_string_char_char_traits_allocator.end_basic_string t33
-  else
-    let part_168 : (Option Unit) ← node.SPrintFImpl_128.part_168 outside through result format' arg args args' offset ret t21 -- :168
-    if let some answer := part_168 then
-      return some answer
-  return none
-partial_fixpoint
-
-/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :163 -/
-def node.SPrintFImpl_128.part_163 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
-  if t21 == (120 : Int32) then
-    let t30 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :163
-    node.ToBaseString_21 t30 arg
-    let t31 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 ret t30
-    std.basic_string_char_char_traits_allocator.end_basic_string t30
-  else
-    let part_166 : (Option Unit) ← node.SPrintFImpl_128.part_166 outside through result format' arg args args' offset ret t21 -- :166
-    if let some answer := part_166 then
-      return some answer
-  return none
-partial_fixpoint
-
-/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :160 -/
-def node.SPrintFImpl_128.part_160 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
-  if t21 == (111 : Int32) then
-    let t28 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :160
-    node.ToBaseString_22 t28 arg
-    let t29 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 ret t28
-    std.basic_string_char_char_traits_allocator.end_basic_string t28
-  else
-    let part_163 : (Option Unit) ← node.SPrintFImpl_128.part_163 outside through result format' arg args args' offset ret t21 -- :163
-    if let some answer := part_163 then
-      return some answer
-  return none
-partial_fixpoint
-
-/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :157 -/
-def node.SPrintFImpl_128.part_157 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
-  if t21 == (100 : Int32) || t21 == (105 : Int32) || t21 == (117 : Int32) || t21 == (115 : Int32) then
-    let t26 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :157
-    node.ToStringOrStringView_11 t26 arg
-    let t27 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 ret t26
-    std.basic_string_char_char_traits_allocator.end_basic_string t26
-  else
-    let part_160 : (Option Unit) ← node.SPrintFImpl_128.part_160 outside through result format' arg args args' offset ret t21 -- :160
-    if let some answer := part_160 then
-      return some answer
-  return none
-partial_fixpoint
-
-/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 -/
-def node.SPrintFImpl_128 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
-  let t1 : UInt64 ← std.basic_string_view_char_char_traits.find_503 format' (37 : Int8) (cast UInt64 (0 : Int32)) -- :132
-  let mut offset : UInt64 := t1
-  let t2 : UInt64 ← std.basic_string_view.npos_71 -- :133
-  if (!(offset != t2)) then
-    let t3 : Bool ← load Bool (Ptr.to 19390 0)
-    if !t3 then
-      store ((Ptr.to 19389 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2673 0)
-      store ((Ptr.to 19389 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2674 0)
-      store ((Ptr.to 19389 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19391 0)
-      store (Ptr.to 19390 0) true
-    node.Assert outside through (Ptr.to 19389 0)
-    stop (.check "line 133")
-  let ret : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :135
-  let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.substr t4 format' (cast UInt64 (0 : Int32)) offset
-  std.basic_string_char_char_traits_allocator.basic_string_1174 ret t4
-  let loop_137 : UInt64 ← node.SPrintFImpl_128.loop_137 format' offset -- :137
-  offset := loop_137
-  let t16 : UInt64 ← std.basic_string_view_char_char_traits.size format' -- :140
-  let mut t17 : Int8 := (default : Int8)
-  if (offset == t16) then
-    t17 := (0 : Int8)
-  else
-    let t18 : Ptr ← std.basic_string_view_char_char_traits.operatorAt format' offset
-    let t19 : Int8 ← load Int8 t18
-    t17 := t19
-  let t20 : Int8 := t17
-  let t21 : Int32 := (cast Int32 t20)
-  if t21 == (37 : Int32) then
-    let t22 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :142
-    std.basic_string_char_char_traits_allocator.operatorPlus t22 ret (37 : Int8)
-    let t23 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-    let t24 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    let t25 : UInt64 ← std.basic_string_view.npos_71
-    std.basic_string_view_char_char_traits.substr t24 format' (offset + (cast UInt64 (1 : Int32))) t25
-    node.SPrintFImpl_128 outside through t23 t24 arg args args'
-    std.operatorPlus result t22 t23
-    std.basic_string_char_char_traits_allocator.end_basic_string t23
-    std.basic_string_char_char_traits_allocator.end_basic_string t22
-    std.basic_string_char_char_traits_allocator.end_basic_string ret
-    return ()
-  else
-    let part_157 : (Option Unit) ← node.SPrintFImpl_128.part_157 outside through result format' arg args args' offset ret t21 -- :157
-    if let some answer := part_157 then
-      return answer
-  let t46 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :178
-  let t47 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  let t48 : UInt64 ← std.basic_string_view.npos_71
-  std.basic_string_view_char_char_traits.substr t47 format' (offset + (cast UInt64 (1 : Int32))) t48
-  node.SPrintFImpl_15 outside through t46 t47 args args'
-  std.operatorPlus_7 result ret t46
-  std.basic_string_char_char_traits_allocator.end_basic_string t46
-  std.basic_string_char_char_traits_allocator.end_basic_string ret
-  return ()
-partial_fixpoint
-
-end
-
-mutual
-/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :168 -/
-def node.SPrintFImpl_129.part_168 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
-  if t21 == (112 : Int32) then
-    node.SPrintFImpl_129.part_168_2 outside through arg ret -- :168
-  else
-    let t42 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :148
-    std.basic_string_char_char_traits_allocator.operatorPlus t42 ret (37 : Int8)
-    let t43 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-    let t44 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    let t45 : UInt64 ← std.basic_string_view.npos_71
-    std.basic_string_view_char_char_traits.substr t44 format' offset t45
-    node.SPrintFImpl_129 outside through t43 t44 arg args args' args'2
-    std.operatorPlus result t42 t43
-    std.basic_string_char_char_traits_allocator.end_basic_string t43
-    std.basic_string_char_char_traits_allocator.end_basic_string t42
-    std.basic_string_char_char_traits_allocator.end_basic_string ret
-    return some ()
-  return none
-partial_fixpoint
-
-/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :166 -/
-def node.SPrintFImpl_129.part_166 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
-  if t21 == (88 : Int32) then
-    let t32 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :166
-    let t33 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-    node.ToBaseString_3 t33 arg
-    node.ToUpper_3 t32 t33
-    let t34 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 ret t32
-    std.basic_string_char_char_traits_allocator.end_basic_string t32
-    std.basic_string_char_char_traits_allocator.end_basic_string t33
-  else
-    let part_168 : (Option Unit) ← node.SPrintFImpl_129.part_168 outside through result format' arg args args' args'2 offset ret t21 -- :168
-    if let some answer := part_168 then
-      return some answer
-  return none
-partial_fixpoint
-
-/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :163 -/
-def node.SPrintFImpl_129.part_163 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
-  if t21 == (120 : Int32) then
-    let t30 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :163
-    node.ToBaseString_3 t30 arg
-    let t31 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 ret t30
-    std.basic_string_char_char_traits_allocator.end_basic_string t30
-  else
-    let part_166 : (Option Unit) ← node.SPrintFImpl_129.part_166 outside through result format' arg args args' args'2 offset ret t21 -- :166
-    if let some answer := part_166 then
-      return some answer
-  return none
-partial_fixpoint
-
-/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :160 -/
-def node.SPrintFImpl_129.part_160 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
-  if t21 == (111 : Int32) then
-    let t28 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :160
-    node.ToBaseString_4 t28 arg
-    let t29 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 ret t28
-    std.basic_string_char_char_traits_allocator.end_basic_string t28
-  else
-    let part_163 : (Option Unit) ← node.SPrintFImpl_129.part_163 outside through result format' arg args args' args'2 offset ret t21 -- :163
-    if let some answer := part_163 then
-      return some answer
-  return none
-partial_fixpoint
-
-/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :157 -/
-def node.SPrintFImpl_129.part_157 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
-  if t21 == (100 : Int32) || t21 == (105 : Int32) || t21 == (117 : Int32) || t21 == (115 : Int32) then
-    let t26 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :157
-    node.ToStringOrStringView_2 t26 arg
-    let t27 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 ret t26
-    std.basic_string_char_char_traits_allocator.end_basic_string t26
-  else
-    let part_160 : (Option Unit) ← node.SPrintFImpl_129.part_160 outside through result format' arg args args' args'2 offset ret t21 -- :160
-    if let some answer := part_160 then
-      return some answer
-  return none
-partial_fixpoint
-
-/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 -/
-def node.SPrintFImpl_129 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) : M Unit := do
-  let t1 : UInt64 ← std.basic_string_view_char_char_traits.find_503 format' (37 : Int8) (cast UInt64 (0 : Int32)) -- :132
-  let mut offset : UInt64 := t1
-  let t2 : UInt64 ← std.basic_string_view.npos_71 -- :133
-  if (!(offset != t2)) then
-    let t3 : Bool ← load Bool (Ptr.to 19397 0)
-    if !t3 then
-      store ((Ptr.to 19396 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2673 0)
-      store ((Ptr.to 19396 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2674 0)
-      store ((Ptr.to 19396 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19398 0)
-      store (Ptr.to 19397 0) true
-    node.Assert outside through (Ptr.to 19396 0)
-    stop (.check "line 133")
-  let ret : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :135
-  let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.substr t4 format' (cast UInt64 (0 : Int32)) offset
-  std.basic_string_char_char_traits_allocator.basic_string_1174 ret t4
-  let loop_137 : UInt64 ← node.SPrintFImpl_129.loop_137 format' offset -- :137
-  offset := loop_137
-  let t16 : UInt64 ← std.basic_string_view_char_char_traits.size format' -- :140
-  let mut t17 : Int8 := (default : Int8)
-  if (offset == t16) then
-    t17 := (0 : Int8)
-  else
-    let t18 : Ptr ← std.basic_string_view_char_char_traits.operatorAt format' offset
-    let t19 : Int8 ← load Int8 t18
-    t17 := t19
-  let t20 : Int8 := t17
-  let t21 : Int32 := (cast Int32 t20)
-  if t21 == (37 : Int32) then
-    let t22 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :142
-    std.basic_string_char_char_traits_allocator.operatorPlus t22 ret (37 : Int8)
-    let t23 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-    let t24 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    let t25 : UInt64 ← std.basic_string_view.npos_71
-    std.basic_string_view_char_char_traits.substr t24 format' (offset + (cast UInt64 (1 : Int32))) t25
-    node.SPrintFImpl_129 outside through t23 t24 arg args args' args'2
-    std.operatorPlus result t22 t23
-    std.basic_string_char_char_traits_allocator.end_basic_string t23
-    std.basic_string_char_char_traits_allocator.end_basic_string t22
-    std.basic_string_char_char_traits_allocator.end_basic_string ret
-    return ()
-  else
-    let part_157 : (Option Unit) ← node.SPrintFImpl_129.part_157 outside through result format' arg args args' args'2 offset ret t21 -- :157
-    if let some answer := part_157 then
-      return answer
-  let t46 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :178
-  let t47 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  let t48 : UInt64 ← std.basic_string_view.npos_71
-  std.basic_string_view_char_char_traits.substr t47 format' (offset + (cast UInt64 (1 : Int32))) t48
-  node.SPrintFImpl_128 outside through t46 t47 args args' args'2
-  std.operatorPlus_7 result ret t46
-  std.basic_string_char_char_traits_allocator.end_basic_string t46
-  std.basic_string_char_char_traits_allocator.end_basic_string ret
-  return ()
-partial_fixpoint
-
-end
-
-/-- `node::SPrintF`, src/debug_utils-inl.h:183 -/
-def node.SPrintF_92 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) : M Unit := do
-  let t1 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :186
-  std.basic_string_view_char_char_traits.basic_string_view_312 t1 format'
-  node.SPrintFImpl_129 outside through result t1 args args' args'2 args'3
-  return ()
-
-/-- `node::FPrintF`, src/debug_utils-inl.h:190 -/
-def node.FPrintF_77 (outside : Outside) (through : Through) (file : Ptr) (format' : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) : M Unit := do
-  let mut file' : Ptr := file
-  let t1 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :193
-  let t2 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_312 t2 format'
-  node.SPrintF_92 outside through t1 t2 args args' args'2 args'3
-  node.FWrite outside file' t1
-  std.basic_string_char_char_traits_allocator.end_basic_string t1
-
-/-- `node::Debug`, src/debug_utils-inl.h:197 -/
-def node.Debug_112 (outside : Outside) (through : Through) (list' : Ptr) (cat : UInt32) (format' : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) : M Unit := do
-  let mut list'2 : Ptr := list'
-  let mut cat' : UInt32 := cat
-  let mut format'2 : Ptr := format'
-  let t1 : Bool ← node.EnabledDebugList.enabled list'2 cat' -- :201
-  if (!t1) then
-    return ()
-  let t2 : Ptr ← outside.c.place_of_stderr -- :203
-  let t3 : Ptr ← load Ptr t2
-  let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t4 format'2
-  node.FPrintF_77 outside through t3 t4 args args' args'2 args'3
-
-/-- `node::Debug`, src/debug_utils-inl.h:216 -/
-def node.Debug_111 (outside : Outside) (through : Through) (env : Ptr) (cat : UInt32) (format' : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) : M Unit := do
-  let mut env' : Ptr := env
-  let mut cat' : UInt32 := cat
-  let mut format'2 : Ptr := format'
-  let t1 : Ptr ← node.Environment.enabled_debug_list env' -- :217
-  node.Debug_112 outside through t1 cat' format'2 args args' args'2 args'3
-
-/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :168 -/
-def node.SPrintFImpl_136.part_168_2 (outside : Outside) (through : Through) (arg : Ptr) (ret : Ptr) : M Unit := do
-  let t35 : Bool ← std.is_pointer_v_119 -- :169
-  if (!t35) then
-    let t36 : Bool ← load Bool (Ptr.to 19449 0)
-    if !t36 then
-      store ((Ptr.to 19448 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2678 0)
-      store ((Ptr.to 19448 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2679 0)
-      store ((Ptr.to 19448 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19447 0)
-      store (Ptr.to 19449 0) true
-    node.Assert outside through (Ptr.to 19448 0)
-    stop (.check "line 169")
-  let out' : Ptr ← alloc 20 -- :170
-  let t37 : Ptr ← load Ptr arg -- :171
-  let t38 : Ptr ← alloc 8
-  store t38 t37
-  let t39 : Int32 ← Library.snprintf out' (20 : UInt64) (Ptr.to 2681 0) t38
-  let mut n : Int32 := t39
-  if (!(decide (n ≥ (0 : Int32)))) then -- :173
-    let t40 : Bool ← load Bool (Ptr.to 19451 0)
-    if !t40 then
-      store ((Ptr.to 19450 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2683 0)
-      store ((Ptr.to 19450 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2684 0)
-      store ((Ptr.to 19450 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19447 0)
-      store (Ptr.to 19451 0) true
-    node.Assert outside through (Ptr.to 19450 0)
-    stop (.check "line 173")
-  let t41 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 ret out' -- :174
-  return () -- :175
-
-mutual
-/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :168 -/
-def node.SPrintFImpl_136.part_168 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
-  if t21 == (112 : Int32) then
-    node.SPrintFImpl_136.part_168_2 outside through arg ret -- :168
-  else
-    let t42 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :148
-    std.basic_string_char_char_traits_allocator.operatorPlus t42 ret (37 : Int8)
-    let t43 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-    let t44 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    let t45 : UInt64 ← std.basic_string_view.npos_71
-    std.basic_string_view_char_char_traits.substr t44 format' offset t45
-    node.SPrintFImpl_136 outside through t43 t44 arg args args'
-    std.operatorPlus result t42 t43
-    std.basic_string_char_char_traits_allocator.end_basic_string t43
-    std.basic_string_char_char_traits_allocator.end_basic_string t42
-    std.basic_string_char_char_traits_allocator.end_basic_string ret
-    return some ()
-  return none
-partial_fixpoint
-
-/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :166 -/
-def node.SPrintFImpl_136.part_166 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
-  if t21 == (88 : Int32) then
-    let t32 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :166
-    let t33 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-    node.ToBaseString_3 t33 arg
-    node.ToUpper_3 t32 t33
-    let t34 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 ret t32
-    std.basic_string_char_char_traits_allocator.end_basic_string t32
-    std.basic_string_char_char_traits_allocator.end_basic_string t33
-  else
-    let part_168 : (Option Unit) ← node.SPrintFImpl_136.part_168 outside through result format' arg args args' offset ret t21 -- :168
-    if let some answer := part_168 then
-      return some answer
-  return none
-partial_fixpoint
-
-/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :163 -/
-def node.SPrintFImpl_136.part_163 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
-  if t21 == (120 : Int32) then
-    let t30 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :163
-    node.ToBaseString_3 t30 arg
-    let t31 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 ret t30
-    std.basic_string_char_char_traits_allocator.end_basic_string t30
-  else
-    let part_166 : (Option Unit) ← node.SPrintFImpl_136.part_166 outside through result format' arg args args' offset ret t21 -- :166
-    if let some answer := part_166 then
-      return some answer
-  return none
-partial_fixpoint
-
-/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :160 -/
-def node.SPrintFImpl_136.part_160 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
-  if t21 == (111 : Int32) then
-    let t28 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :160
-    node.ToBaseString_4 t28 arg
-    let t29 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 ret t28
-    std.basic_string_char_char_traits_allocator.end_basic_string t28
-  else
-    let part_163 : (Option Unit) ← node.SPrintFImpl_136.part_163 outside through result format' arg args args' offset ret t21 -- :163
-    if let some answer := part_163 then
-      return some answer
-  return none
-partial_fixpoint
-
-/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :157 -/
-def node.SPrintFImpl_136.part_157 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
-  if t21 == (100 : Int32) || t21 == (105 : Int32) || t21 == (117 : Int32) || t21 == (115 : Int32) then
-    let t26 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :157
-    node.ToStringOrStringView_2 t26 arg
-    let t27 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 ret t26
-    std.basic_string_char_char_traits_allocator.end_basic_string t26
-  else
-    let part_160 : (Option Unit) ← node.SPrintFImpl_136.part_160 outside through result format' arg args args' offset ret t21 -- :160
-    if let some answer := part_160 then
-      return some answer
-  return none
-partial_fixpoint
-
-/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 -/
-def node.SPrintFImpl_136 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
-  let t1 : UInt64 ← std.basic_string_view_char_char_traits.find_503 format' (37 : Int8) (cast UInt64 (0 : Int32)) -- :132
-  let mut offset : UInt64 := t1
-  let t2 : UInt64 ← std.basic_string_view.npos_71 -- :133
-  if (!(offset != t2)) then
-    let t3 : Bool ← load Bool (Ptr.to 19446 0)
-    if !t3 then
-      store ((Ptr.to 19445 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2673 0)
-      store ((Ptr.to 19445 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2674 0)
-      store ((Ptr.to 19445 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19447 0)
-      store (Ptr.to 19446 0) true
-    node.Assert outside through (Ptr.to 19445 0)
-    stop (.check "line 133")
-  let ret : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :135
-  let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.substr t4 format' (cast UInt64 (0 : Int32)) offset
-  std.basic_string_char_char_traits_allocator.basic_string_1174 ret t4
-  let loop_137 : UInt64 ← node.SPrintFImpl_136.loop_137 format' offset -- :137
-  offset := loop_137
-  let t16 : UInt64 ← std.basic_string_view_char_char_traits.size format' -- :140
-  let mut t17 : Int8 := (default : Int8)
-  if (offset == t16) then
-    t17 := (0 : Int8)
-  else
-    let t18 : Ptr ← std.basic_string_view_char_char_traits.operatorAt format' offset
-    let t19 : Int8 ← load Int8 t18
-    t17 := t19
-  let t20 : Int8 := t17
-  let t21 : Int32 := (cast Int32 t20)
-  if t21 == (37 : Int32) then
-    let t22 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :142
-    std.basic_string_char_char_traits_allocator.operatorPlus t22 ret (37 : Int8)
-    let t23 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-    let t24 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    let t25 : UInt64 ← std.basic_string_view.npos_71
-    std.basic_string_view_char_char_traits.substr t24 format' (offset + (cast UInt64 (1 : Int32))) t25
-    node.SPrintFImpl_136 outside through t23 t24 arg args args'
-    std.operatorPlus result t22 t23
-    std.basic_string_char_char_traits_allocator.end_basic_string t23
-    std.basic_string_char_char_traits_allocator.end_basic_string t22
-    std.basic_string_char_char_traits_allocator.end_basic_string ret
-    return ()
-  else
-    let part_157 : (Option Unit) ← node.SPrintFImpl_136.part_157 outside through result format' arg args args' offset ret t21 -- :157
-    if let some answer := part_157 then
-      return answer
-  let t46 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :178
-  let t47 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  let t48 : UInt64 ← std.basic_string_view.npos_71
-  std.basic_string_view_char_char_traits.substr t47 format' (offset + (cast UInt64 (1 : Int32))) t48
-  node.SPrintFImpl_135 outside through t46 t47 args args'
-  std.operatorPlus_7 result ret t46
-  std.basic_string_char_char_traits_allocator.end_basic_string t46
-  std.basic_string_char_char_traits_allocator.end_basic_string ret
-  return ()
-partial_fixpoint
-
-end
 
 mutual
 /-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :168 -/
@@ -1301,6 +216,1177 @@ def node.SPrintFImpl_131.part_168_2 (outside : Outside) (through : Through) (arg
       store ((Ptr.to 19415 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19412 0)
       store (Ptr.to 19416 0) true
     node.Assert outside through (Ptr.to 19415 0)
+    stop (.check "line 173")
+  let t41 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 ret out' -- :174
+  return () -- :175
+
+mutual
+/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :168 -/
+def node.SPrintFImpl_131.part_168 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
+  if t21 == (112 : Int32) then
+    node.SPrintFImpl_131.part_168_2 outside through arg ret -- :168
+  else
+    let t42 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :148
+    std.basic_string_char_char_traits_allocator.operatorPlus t42 ret (37 : Int8)
+    let t43 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
+    let t44 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+    let t45 : UInt64 ← std.basic_string_view.npos_71
+    std.basic_string_view_char_char_traits.substr t44 format' offset t45
+    node.SPrintFImpl_131 outside through t43 t44 arg args args' args'2 args'3
+    std.operatorPlus result t42 t43
+    std.basic_string_char_char_traits_allocator.end_basic_string t43
+    std.basic_string_char_char_traits_allocator.end_basic_string t42
+    std.basic_string_char_char_traits_allocator.end_basic_string ret
+    return some ()
+  return none
+partial_fixpoint
+
+/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :166 -/
+def node.SPrintFImpl_131.part_166 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
+  if t21 == (88 : Int32) then
+    let t32 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :166
+    let t33 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
+    node.ToBaseString_3 t33 arg
+    node.ToUpper_3 t32 t33
+    let t34 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 ret t32
+    std.basic_string_char_char_traits_allocator.end_basic_string t32
+    std.basic_string_char_char_traits_allocator.end_basic_string t33
+  else
+    let part_168 : (Option Unit) ← node.SPrintFImpl_131.part_168 outside through result format' arg args args' args'2 args'3 offset ret t21 -- :168
+    if let some answer := part_168 then
+      return some answer
+  return none
+partial_fixpoint
+
+/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :163 -/
+def node.SPrintFImpl_131.part_163 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
+  if t21 == (120 : Int32) then
+    let t30 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :163
+    node.ToBaseString_3 t30 arg
+    let t31 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 ret t30
+    std.basic_string_char_char_traits_allocator.end_basic_string t30
+  else
+    let part_166 : (Option Unit) ← node.SPrintFImpl_131.part_166 outside through result format' arg args args' args'2 args'3 offset ret t21 -- :166
+    if let some answer := part_166 then
+      return some answer
+  return none
+partial_fixpoint
+
+/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :160 -/
+def node.SPrintFImpl_131.part_160 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
+  if t21 == (111 : Int32) then
+    let t28 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :160
+    node.ToBaseString_4 t28 arg
+    let t29 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 ret t28
+    std.basic_string_char_char_traits_allocator.end_basic_string t28
+  else
+    let part_163 : (Option Unit) ← node.SPrintFImpl_131.part_163 outside through result format' arg args args' args'2 args'3 offset ret t21 -- :163
+    if let some answer := part_163 then
+      return some answer
+  return none
+partial_fixpoint
+
+/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :157 -/
+def node.SPrintFImpl_131.part_157 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
+  if t21 == (100 : Int32) || t21 == (105 : Int32) || t21 == (117 : Int32) || t21 == (115 : Int32) then
+    let t26 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :157
+    node.ToStringOrStringView_2 t26 arg
+    let t27 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 ret t26
+    std.basic_string_char_char_traits_allocator.end_basic_string t26
+  else
+    let part_160 : (Option Unit) ← node.SPrintFImpl_131.part_160 outside through result format' arg args args' args'2 args'3 offset ret t21 -- :160
+    if let some answer := part_160 then
+      return some answer
+  return none
+partial_fixpoint
+
+/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 -/
+def node.SPrintFImpl_131 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) : M Unit := do
+  let t1 : UInt64 ← std.basic_string_view_char_char_traits.find_503 format' (37 : Int8) (cast UInt64 (0 : Int32)) -- :132
+  let mut offset : UInt64 := t1
+  let t2 : UInt64 ← std.basic_string_view.npos_71 -- :133
+  if (!(offset != t2)) then
+    let t3 : Bool ← load Bool (Ptr.to 19411 0)
+    if !t3 then
+      store ((Ptr.to 19410 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2673 0)
+      store ((Ptr.to 19410 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2674 0)
+      store ((Ptr.to 19410 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19412 0)
+      store (Ptr.to 19411 0) true
+    node.Assert outside through (Ptr.to 19410 0)
+    stop (.check "line 133")
+  let ret : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :135
+  let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_view_char_char_traits.substr t4 format' (cast UInt64 (0 : Int32)) offset
+  std.basic_string_char_char_traits_allocator.basic_string_1174 ret t4
+  let loop_137 : UInt64 ← node.SPrintFImpl_131.loop_137 format' offset -- :137
+  offset := loop_137
+  let t16 : UInt64 ← std.basic_string_view_char_char_traits.size format' -- :140
+  let mut t17 : Int8 := (default : Int8)
+  if (offset == t16) then
+    t17 := (0 : Int8)
+  else
+    let t18 : Ptr ← std.basic_string_view_char_char_traits.operatorAt format' offset
+    let t19 : Int8 ← load Int8 t18
+    t17 := t19
+  let t20 : Int8 := t17
+  let t21 : Int32 := (cast Int32 t20)
+  if t21 == (37 : Int32) then
+    let t22 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :142
+    std.basic_string_char_char_traits_allocator.operatorPlus t22 ret (37 : Int8)
+    let t23 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
+    let t24 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+    let t25 : UInt64 ← std.basic_string_view.npos_71
+    std.basic_string_view_char_char_traits.substr t24 format' (offset + (cast UInt64 (1 : Int32))) t25
+    node.SPrintFImpl_131 outside through t23 t24 arg args args' args'2 args'3
+    std.operatorPlus result t22 t23
+    std.basic_string_char_char_traits_allocator.end_basic_string t23
+    std.basic_string_char_char_traits_allocator.end_basic_string t22
+    std.basic_string_char_char_traits_allocator.end_basic_string ret
+    return ()
+  else
+    let part_157 : (Option Unit) ← node.SPrintFImpl_131.part_157 outside through result format' arg args args' args'2 args'3 offset ret t21 -- :157
+    if let some answer := part_157 then
+      return answer
+  let t46 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :178
+  let t47 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  let t48 : UInt64 ← std.basic_string_view.npos_71
+  std.basic_string_view_char_char_traits.substr t47 format' (offset + (cast UInt64 (1 : Int32))) t48
+  node.SPrintFImpl_130 outside through t46 t47 args args' args'2 args'3
+  std.operatorPlus_7 result ret t46
+  std.basic_string_char_char_traits_allocator.end_basic_string t46
+  std.basic_string_char_char_traits_allocator.end_basic_string ret
+  return ()
+partial_fixpoint
+
+end
+
+/-- `node::SPrintF`, src/debug_utils-inl.h:183 -/
+def node.SPrintF_95 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) (args'4 : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :186
+  std.basic_string_view_char_char_traits.basic_string_view_312 t1 format'
+  node.SPrintFImpl_131 outside through result t1 args args' args'2 args'3 args'4
+  return ()
+
+/-- `node::FPrintF`, src/debug_utils-inl.h:190 -/
+def node.FPrintF_80 (outside : Outside) (through : Through) (file : Ptr) (format' : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) (args'4 : Ptr) : M Unit := do
+  let mut file' : Ptr := file
+  let t1 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :193
+  let t2 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_view_char_char_traits.basic_string_view_312 t2 format'
+  node.SPrintF_95 outside through t1 t2 args args' args'2 args'3 args'4
+  node.FWrite outside file' t1
+  std.basic_string_char_char_traits_allocator.end_basic_string t1
+
+/-- `node::Debug`, src/debug_utils-inl.h:197 -/
+def node.Debug_114 (outside : Outside) (through : Through) (list' : Ptr) (cat : UInt32) (format' : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) (args'4 : Ptr) : M Unit := do
+  let mut list'2 : Ptr := list'
+  let mut cat' : UInt32 := cat
+  let mut format'2 : Ptr := format'
+  let t1 : Bool ← node.EnabledDebugList.enabled list'2 cat' -- :201
+  if (!t1) then
+    return ()
+  let t2 : Ptr ← outside.c.place_of_stderr -- :203
+  let t3 : Ptr ← load Ptr t2
+  let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_view_char_char_traits.basic_string_view_351 t4 format'2
+  node.FPrintF_80 outside through t3 t4 args args' args'2 args'3 args'4
+
+/-- `node::Debug`, src/debug_utils-inl.h:216 -/
+def node.Debug_113 (outside : Outside) (through : Through) (env : Ptr) (cat : UInt32) (format' : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) (args'4 : Ptr) : M Unit := do
+  let mut env' : Ptr := env
+  let mut cat' : UInt32 := cat
+  let mut format'2 : Ptr := format'
+  let t1 : Ptr ← node.Environment.enabled_debug_list env' -- :217
+  node.Debug_114 outside through t1 cat' format'2 args args' args'2 args'3 args'4
+
+/-- `node::SPrintF`, src/debug_utils-inl.h:183 -/
+def node.SPrintF_97 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :186
+  std.basic_string_view_char_char_traits.basic_string_view_312 t1 format'
+  node.SPrintFImpl_134 outside through result t1 args args' args'2 args'3
+  return ()
+
+/-- `node::FPrintF`, src/debug_utils-inl.h:190 -/
+def node.FPrintF_82 (outside : Outside) (through : Through) (file : Ptr) (format' : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) : M Unit := do
+  let mut file' : Ptr := file
+  let t1 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :193
+  let t2 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_view_char_char_traits.basic_string_view_312 t2 format'
+  node.SPrintF_97 outside through t1 t2 args args' args'2 args'3
+  node.FWrite outside file' t1
+  std.basic_string_char_char_traits_allocator.end_basic_string t1
+
+/-- `node::Debug`, src/debug_utils-inl.h:197 -/
+def node.Debug_116 (outside : Outside) (through : Through) (list' : Ptr) (cat : UInt32) (format' : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) : M Unit := do
+  let mut list'2 : Ptr := list'
+  let mut cat' : UInt32 := cat
+  let mut format'2 : Ptr := format'
+  let t1 : Bool ← node.EnabledDebugList.enabled list'2 cat' -- :201
+  if (!t1) then
+    return ()
+  let t2 : Ptr ← outside.c.place_of_stderr -- :203
+  let t3 : Ptr ← load Ptr t2
+  let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_view_char_char_traits.basic_string_view_351 t4 format'2
+  node.FPrintF_82 outside through t3 t4 args args' args'2 args'3
+
+/-- `node::Debug`, src/debug_utils-inl.h:216 -/
+def node.Debug_115 (outside : Outside) (through : Through) (env : Ptr) (cat : UInt32) (format' : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) : M Unit := do
+  let mut env' : Ptr := env
+  let mut cat' : UInt32 := cat
+  let mut format'2 : Ptr := format'
+  let t1 : Ptr ← node.Environment.enabled_debug_list env' -- :217
+  node.Debug_116 outside through t1 cat' format'2 args args' args'2 args'3
+
+/-- `node::Debug`, src/debug_utils-inl.h:197 -/
+def node.Debug_118 (outside : Outside) (through : Through) (list' : Ptr) (cat : UInt32) (format' : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
+  let mut list'2 : Ptr := list'
+  let mut cat' : UInt32 := cat
+  let mut format'2 : Ptr := format'
+  let t1 : Bool ← node.EnabledDebugList.enabled list'2 cat' -- :201
+  if (!t1) then
+    return ()
+  let t2 : Ptr ← outside.c.place_of_stderr -- :203
+  let t3 : Ptr ← load Ptr t2
+  let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_view_char_char_traits.basic_string_view_351 t4 format'2
+  node.FPrintF_10 outside through t3 t4 args args'
+
+/-- `node::Debug`, src/debug_utils-inl.h:216 -/
+def node.Debug_117 (outside : Outside) (through : Through) (env : Ptr) (cat : UInt32) (format' : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
+  let mut env' : Ptr := env
+  let mut cat' : UInt32 := cat
+  let mut format'2 : Ptr := format'
+  let t1 : Ptr ← node.Environment.enabled_debug_list env' -- :217
+  node.Debug_118 outside through t1 cat' format'2 args args'
+
+/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :137 -/
+def node.SPrintFImpl_132.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64 := do
+  let mut offset : UInt64 := offset₀
+  for _ in Rounds.mk do -- :137
+    let t5 : UInt64 := offset
+    let t6 : UInt64 := (t5 + (1 : UInt64))
+    offset := t6
+    let t7 : UInt64 ← std.basic_string_view_char_char_traits.size format'
+    let mut t14 : Bool := (decide (t6 < t7))
+    if t14 then
+      let t8 : Ptr ← std.basic_string_view_char_char_traits.operatorAt format' offset
+      let t9 : Int8 ← load Int8 t8
+      let mut t12 : Bool := ((cast Int32 t9) == (cast Int32 (108 : Int8)))
+      if !t12 then
+        let t10 : Ptr ← std.basic_string_view_char_char_traits.operatorAt format' offset
+        let t11 : Int8 ← load Int8 t10
+        t12 := ((cast Int32 t11) == (cast Int32 (122 : Int8)))
+      let t13 : Bool := t12
+      t14 := t13
+    let t15 : Bool := t14
+    if !t15 then
+      break
+  return offset
+
+/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :168 -/
+def node.SPrintFImpl_132.part_168_2 (outside : Outside) (through : Through) (arg : Ptr) (ret : Ptr) : M Unit := do
+  let t35 : Bool ← std.is_pointer_v_119 -- :169
+  if (!t35) then
+    let t36 : Bool ← load Bool (Ptr.to 19421 0)
+    if !t36 then
+      store ((Ptr.to 19420 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2678 0)
+      store ((Ptr.to 19420 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2679 0)
+      store ((Ptr.to 19420 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19419 0)
+      store (Ptr.to 19421 0) true
+    node.Assert outside through (Ptr.to 19420 0)
+    stop (.check "line 169")
+  let out' : Ptr ← alloc 20 -- :170
+  let t37 : Ptr ← load Ptr arg -- :171
+  let t38 : Ptr ← alloc 8
+  store t38 t37
+  let t39 : Int32 ← Library.snprintf out' (20 : UInt64) (Ptr.to 2681 0) t38
+  let mut n : Int32 := t39
+  if (!(decide (n ≥ (0 : Int32)))) then -- :173
+    let t40 : Bool ← load Bool (Ptr.to 19423 0)
+    if !t40 then
+      store ((Ptr.to 19422 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2683 0)
+      store ((Ptr.to 19422 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2684 0)
+      store ((Ptr.to 19422 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19419 0)
+      store (Ptr.to 19423 0) true
+    node.Assert outside through (Ptr.to 19422 0)
+    stop (.check "line 173")
+  let t41 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 ret out' -- :174
+  return () -- :175
+
+mutual
+/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :168 -/
+def node.SPrintFImpl_132.part_168 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
+  if t21 == (112 : Int32) then
+    node.SPrintFImpl_132.part_168_2 outside through arg ret -- :168
+  else
+    let t42 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :148
+    std.basic_string_char_char_traits_allocator.operatorPlus t42 ret (37 : Int8)
+    let t43 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
+    let t44 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+    let t45 : UInt64 ← std.basic_string_view.npos_71
+    std.basic_string_view_char_char_traits.substr t44 format' offset t45
+    node.SPrintFImpl_132 outside through t43 t44 arg args args'
+    std.operatorPlus result t42 t43
+    std.basic_string_char_char_traits_allocator.end_basic_string t43
+    std.basic_string_char_char_traits_allocator.end_basic_string t42
+    std.basic_string_char_char_traits_allocator.end_basic_string ret
+    return some ()
+  return none
+partial_fixpoint
+
+/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :166 -/
+def node.SPrintFImpl_132.part_166 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
+  if t21 == (88 : Int32) then
+    let t32 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :166
+    let t33 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
+    node.ToBaseString_3 t33 arg
+    node.ToUpper_3 t32 t33
+    let t34 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 ret t32
+    std.basic_string_char_char_traits_allocator.end_basic_string t32
+    std.basic_string_char_char_traits_allocator.end_basic_string t33
+  else
+    let part_168 : (Option Unit) ← node.SPrintFImpl_132.part_168 outside through result format' arg args args' offset ret t21 -- :168
+    if let some answer := part_168 then
+      return some answer
+  return none
+partial_fixpoint
+
+/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :163 -/
+def node.SPrintFImpl_132.part_163 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
+  if t21 == (120 : Int32) then
+    let t30 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :163
+    node.ToBaseString_3 t30 arg
+    let t31 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 ret t30
+    std.basic_string_char_char_traits_allocator.end_basic_string t30
+  else
+    let part_166 : (Option Unit) ← node.SPrintFImpl_132.part_166 outside through result format' arg args args' offset ret t21 -- :166
+    if let some answer := part_166 then
+      return some answer
+  return none
+partial_fixpoint
+
+/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :160 -/
+def node.SPrintFImpl_132.part_160 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
+  if t21 == (111 : Int32) then
+    let t28 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :160
+    node.ToBaseString_4 t28 arg
+    let t29 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 ret t28
+    std.basic_string_char_char_traits_allocator.end_basic_string t28
+  else
+    let part_163 : (Option Unit) ← node.SPrintFImpl_132.part_163 outside through result format' arg args args' offset ret t21 -- :163
+    if let some answer := part_163 then
+      return some answer
+  return none
+partial_fixpoint
+
+/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :157 -/
+def node.SPrintFImpl_132.part_157 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
+  if t21 == (100 : Int32) || t21 == (105 : Int32) || t21 == (117 : Int32) || t21 == (115 : Int32) then
+    let t26 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :157
+    node.ToStringOrStringView_2 t26 arg
+    let t27 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 ret t26
+    std.basic_string_char_char_traits_allocator.end_basic_string t26
+  else
+    let part_160 : (Option Unit) ← node.SPrintFImpl_132.part_160 outside through result format' arg args args' offset ret t21 -- :160
+    if let some answer := part_160 then
+      return some answer
+  return none
+partial_fixpoint
+
+/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 -/
+def node.SPrintFImpl_132 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
+  let t1 : UInt64 ← std.basic_string_view_char_char_traits.find_503 format' (37 : Int8) (cast UInt64 (0 : Int32)) -- :132
+  let mut offset : UInt64 := t1
+  let t2 : UInt64 ← std.basic_string_view.npos_71 -- :133
+  if (!(offset != t2)) then
+    let t3 : Bool ← load Bool (Ptr.to 19418 0)
+    if !t3 then
+      store ((Ptr.to 19417 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2673 0)
+      store ((Ptr.to 19417 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2674 0)
+      store ((Ptr.to 19417 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19419 0)
+      store (Ptr.to 19418 0) true
+    node.Assert outside through (Ptr.to 19417 0)
+    stop (.check "line 133")
+  let ret : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :135
+  let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_view_char_char_traits.substr t4 format' (cast UInt64 (0 : Int32)) offset
+  std.basic_string_char_char_traits_allocator.basic_string_1174 ret t4
+  let loop_137 : UInt64 ← node.SPrintFImpl_132.loop_137 format' offset -- :137
+  offset := loop_137
+  let t16 : UInt64 ← std.basic_string_view_char_char_traits.size format' -- :140
+  let mut t17 : Int8 := (default : Int8)
+  if (offset == t16) then
+    t17 := (0 : Int8)
+  else
+    let t18 : Ptr ← std.basic_string_view_char_char_traits.operatorAt format' offset
+    let t19 : Int8 ← load Int8 t18
+    t17 := t19
+  let t20 : Int8 := t17
+  let t21 : Int32 := (cast Int32 t20)
+  if t21 == (37 : Int32) then
+    let t22 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :142
+    std.basic_string_char_char_traits_allocator.operatorPlus t22 ret (37 : Int8)
+    let t23 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
+    let t24 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+    let t25 : UInt64 ← std.basic_string_view.npos_71
+    std.basic_string_view_char_char_traits.substr t24 format' (offset + (cast UInt64 (1 : Int32))) t25
+    node.SPrintFImpl_132 outside through t23 t24 arg args args'
+    std.operatorPlus result t22 t23
+    std.basic_string_char_char_traits_allocator.end_basic_string t23
+    std.basic_string_char_char_traits_allocator.end_basic_string t22
+    std.basic_string_char_char_traits_allocator.end_basic_string ret
+    return ()
+  else
+    let part_157 : (Option Unit) ← node.SPrintFImpl_132.part_157 outside through result format' arg args args' offset ret t21 -- :157
+    if let some answer := part_157 then
+      return answer
+  let t46 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :178
+  let t47 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  let t48 : UInt64 ← std.basic_string_view.npos_71
+  std.basic_string_view_char_char_traits.substr t47 format' (offset + (cast UInt64 (1 : Int32))) t48
+  node.SPrintFImpl_37 outside through t46 t47 args args'
+  std.operatorPlus_7 result ret t46
+  std.basic_string_char_char_traits_allocator.end_basic_string t46
+  std.basic_string_char_char_traits_allocator.end_basic_string ret
+  return ()
+partial_fixpoint
+
+end
+
+/-- `node::SPrintF`, src/debug_utils-inl.h:183 -/
+def node.SPrintF_96 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :186
+  std.basic_string_view_char_char_traits.basic_string_view_312 t1 format'
+  node.SPrintFImpl_132 outside through result t1 args args' args'2
+  return ()
+
+/-- `node::FPrintF`, src/debug_utils-inl.h:190 -/
+def node.FPrintF_81 (outside : Outside) (through : Through) (file : Ptr) (format' : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) : M Unit := do
+  let mut file' : Ptr := file
+  let t1 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :193
+  let t2 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_view_char_char_traits.basic_string_view_312 t2 format'
+  node.SPrintF_96 outside through t1 t2 args args' args'2
+  node.FWrite outside file' t1
+  std.basic_string_char_char_traits_allocator.end_basic_string t1
+
+/-- `node::Debug`, src/debug_utils-inl.h:197 -/
+def node.Debug_120 (outside : Outside) (through : Through) (list' : Ptr) (cat : UInt32) (format' : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) : M Unit := do
+  let mut list'2 : Ptr := list'
+  let mut cat' : UInt32 := cat
+  let mut format'2 : Ptr := format'
+  let t1 : Bool ← node.EnabledDebugList.enabled list'2 cat' -- :201
+  if (!t1) then
+    return ()
+  let t2 : Ptr ← outside.c.place_of_stderr -- :203
+  let t3 : Ptr ← load Ptr t2
+  let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_view_char_char_traits.basic_string_view_351 t4 format'2
+  node.FPrintF_81 outside through t3 t4 args args' args'2
+
+/-- `node::Debug`, src/debug_utils-inl.h:216 -/
+def node.Debug_119 (outside : Outside) (through : Through) (env : Ptr) (cat : UInt32) (format' : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) : M Unit := do
+  let mut env' : Ptr := env
+  let mut cat' : UInt32 := cat
+  let mut format'2 : Ptr := format'
+  let t1 : Ptr ← node.Environment.enabled_debug_list env' -- :217
+  node.Debug_120 outside through t1 cat' format'2 args args' args'2
+
+/-- `node::SPrintF`, src/debug_utils-inl.h:183 -/
+def node.SPrintF_98 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :186
+  std.basic_string_view_char_char_traits.basic_string_view_312 t1 format'
+  node.SPrintFImpl_136 outside through result t1 args args' args'2
+  return ()
+
+/-- `node::FPrintF`, src/debug_utils-inl.h:190 -/
+def node.FPrintF_83 (outside : Outside) (through : Through) (file : Ptr) (format' : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) : M Unit := do
+  let mut file' : Ptr := file
+  let t1 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :193
+  let t2 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_view_char_char_traits.basic_string_view_312 t2 format'
+  node.SPrintF_98 outside through t1 t2 args args' args'2
+  node.FWrite outside file' t1
+  std.basic_string_char_char_traits_allocator.end_basic_string t1
+
+/-- `node::Debug`, src/debug_utils-inl.h:197 -/
+def node.Debug_122 (outside : Outside) (through : Through) (list' : Ptr) (cat : UInt32) (format' : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) : M Unit := do
+  let mut list'2 : Ptr := list'
+  let mut cat' : UInt32 := cat
+  let mut format'2 : Ptr := format'
+  let t1 : Bool ← node.EnabledDebugList.enabled list'2 cat' -- :201
+  if (!t1) then
+    return ()
+  let t2 : Ptr ← outside.c.place_of_stderr -- :203
+  let t3 : Ptr ← load Ptr t2
+  let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_view_char_char_traits.basic_string_view_351 t4 format'2
+  node.FPrintF_83 outside through t3 t4 args args' args'2
+
+/-- `node::Debug`, src/debug_utils-inl.h:216 -/
+def node.Debug_121 (outside : Outside) (through : Through) (env : Ptr) (cat : UInt32) (format' : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) : M Unit := do
+  let mut env' : Ptr := env
+  let mut cat' : UInt32 := cat
+  let mut format'2 : Ptr := format'
+  let t1 : Ptr ← node.Environment.enabled_debug_list env' -- :217
+  node.Debug_122 outside through t1 cat' format'2 args args' args'2
+
+/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :137 -/
+def node.SPrintFImpl_137.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64 := do
+  let mut offset : UInt64 := offset₀
+  for _ in Rounds.mk do -- :137
+    let t5 : UInt64 := offset
+    let t6 : UInt64 := (t5 + (1 : UInt64))
+    offset := t6
+    let t7 : UInt64 ← std.basic_string_view_char_char_traits.size format'
+    let mut t14 : Bool := (decide (t6 < t7))
+    if t14 then
+      let t8 : Ptr ← std.basic_string_view_char_char_traits.operatorAt format' offset
+      let t9 : Int8 ← load Int8 t8
+      let mut t12 : Bool := ((cast Int32 t9) == (cast Int32 (108 : Int8)))
+      if !t12 then
+        let t10 : Ptr ← std.basic_string_view_char_char_traits.operatorAt format' offset
+        let t11 : Int8 ← load Int8 t10
+        t12 := ((cast Int32 t11) == (cast Int32 (122 : Int8)))
+      let t13 : Bool := t12
+      t14 := t13
+    let t15 : Bool := t14
+    if !t15 then
+      break
+  return offset
+
+/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :168 -/
+def node.SPrintFImpl_137.part_168_2 (outside : Outside) (through : Through) (arg : Ptr) (ret : Ptr) : M Unit := do
+  let t35 : Bool ← std.is_pointer_v_122 -- :169
+  if (!t35) then
+    let t36 : Bool ← load Bool (Ptr.to 20008 0)
+    if !t36 then
+      store ((Ptr.to 20007 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2678 0)
+      store ((Ptr.to 20007 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2679 0)
+      store ((Ptr.to 20007 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20006 0)
+      store (Ptr.to 20008 0) true
+    node.Assert outside through (Ptr.to 20007 0)
+    stop (.check "line 169")
+  let out' : Ptr ← alloc 20 -- :170
+  let t37 : Ptr ← load Ptr arg -- :171
+  let t38 : Ptr ← alloc 8
+  store t38 t37
+  let t39 : Int32 ← Library.snprintf out' (20 : UInt64) (Ptr.to 2681 0) t38
+  let mut n : Int32 := t39
+  if (!(decide (n ≥ (0 : Int32)))) then -- :173
+    let t40 : Bool ← load Bool (Ptr.to 20010 0)
+    if !t40 then
+      store ((Ptr.to 20009 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2683 0)
+      store ((Ptr.to 20009 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2684 0)
+      store ((Ptr.to 20009 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20006 0)
+      store (Ptr.to 20010 0) true
+    node.Assert outside through (Ptr.to 20009 0)
+    stop (.check "line 173")
+  let t41 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 ret out' -- :174
+  return () -- :175
+
+mutual
+/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :168 -/
+def node.SPrintFImpl_137.part_168 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
+  if t21 == (112 : Int32) then
+    node.SPrintFImpl_137.part_168_2 outside through arg ret -- :168
+  else
+    let t42 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :148
+    std.basic_string_char_char_traits_allocator.operatorPlus t42 ret (37 : Int8)
+    let t43 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
+    let t44 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+    let t45 : UInt64 ← std.basic_string_view.npos_73
+    std.basic_string_view_char_char_traits.substr t44 format' offset t45
+    node.SPrintFImpl_137 outside through t43 t44 arg args
+    std.operatorPlus result t42 t43
+    std.basic_string_char_char_traits_allocator.end_basic_string t43
+    std.basic_string_char_char_traits_allocator.end_basic_string t42
+    std.basic_string_char_char_traits_allocator.end_basic_string ret
+    return some ()
+  return none
+partial_fixpoint
+
+/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :166 -/
+def node.SPrintFImpl_137.part_166 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
+  if t21 == (88 : Int32) then
+    let t32 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :166
+    let t33 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
+    node.ToBaseString_9 t33 arg
+    node.ToUpper_3 t32 t33
+    let t34 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 ret t32
+    std.basic_string_char_char_traits_allocator.end_basic_string t32
+    std.basic_string_char_char_traits_allocator.end_basic_string t33
+  else
+    let part_168 : (Option Unit) ← node.SPrintFImpl_137.part_168 outside through result format' arg args offset ret t21 -- :168
+    if let some answer := part_168 then
+      return some answer
+  return none
+partial_fixpoint
+
+/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :163 -/
+def node.SPrintFImpl_137.part_163 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
+  if t21 == (120 : Int32) then
+    let t30 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :163
+    node.ToBaseString_9 t30 arg
+    let t31 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 ret t30
+    std.basic_string_char_char_traits_allocator.end_basic_string t30
+  else
+    let part_166 : (Option Unit) ← node.SPrintFImpl_137.part_166 outside through result format' arg args offset ret t21 -- :166
+    if let some answer := part_166 then
+      return some answer
+  return none
+partial_fixpoint
+
+/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :160 -/
+def node.SPrintFImpl_137.part_160 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
+  if t21 == (111 : Int32) then
+    let t28 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :160
+    node.ToBaseString_10 t28 arg
+    let t29 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 ret t28
+    std.basic_string_char_char_traits_allocator.end_basic_string t28
+  else
+    let part_163 : (Option Unit) ← node.SPrintFImpl_137.part_163 outside through result format' arg args offset ret t21 -- :163
+    if let some answer := part_163 then
+      return some answer
+  return none
+partial_fixpoint
+
+/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :157 -/
+def node.SPrintFImpl_137.part_157 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
+  if t21 == (100 : Int32) || t21 == (105 : Int32) || t21 == (117 : Int32) || t21 == (115 : Int32) then
+    let t26 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :157
+    node.ToStringOrStringView_5 t26 arg
+    let t27 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 ret t26
+    std.basic_string_char_char_traits_allocator.end_basic_string t26
+  else
+    let part_160 : (Option Unit) ← node.SPrintFImpl_137.part_160 outside through result format' arg args offset ret t21 -- :160
+    if let some answer := part_160 then
+      return some answer
+  return none
+partial_fixpoint
+
+/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 -/
+def node.SPrintFImpl_137 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) : M Unit := do
+  let t1 : UInt64 ← std.basic_string_view_char_char_traits.find_503 format' (37 : Int8) (cast UInt64 (0 : Int32)) -- :132
+  let mut offset : UInt64 := t1
+  let t2 : UInt64 ← std.basic_string_view.npos_73 -- :133
+  if (!(offset != t2)) then
+    let t3 : Bool ← load Bool (Ptr.to 20005 0)
+    if !t3 then
+      store ((Ptr.to 20004 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2673 0)
+      store ((Ptr.to 20004 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2674 0)
+      store ((Ptr.to 20004 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20006 0)
+      store (Ptr.to 20005 0) true
+    node.Assert outside through (Ptr.to 20004 0)
+    stop (.check "line 133")
+  let ret : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :135
+  let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_view_char_char_traits.substr t4 format' (cast UInt64 (0 : Int32)) offset
+  std.basic_string_char_char_traits_allocator.basic_string_1174 ret t4
+  let loop_137 : UInt64 ← node.SPrintFImpl_137.loop_137 format' offset -- :137
+  offset := loop_137
+  let t16 : UInt64 ← std.basic_string_view_char_char_traits.size format' -- :140
+  let mut t17 : Int8 := (default : Int8)
+  if (offset == t16) then
+    t17 := (0 : Int8)
+  else
+    let t18 : Ptr ← std.basic_string_view_char_char_traits.operatorAt format' offset
+    let t19 : Int8 ← load Int8 t18
+    t17 := t19
+  let t20 : Int8 := t17
+  let t21 : Int32 := (cast Int32 t20)
+  if t21 == (37 : Int32) then
+    let t22 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :142
+    std.basic_string_char_char_traits_allocator.operatorPlus t22 ret (37 : Int8)
+    let t23 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
+    let t24 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+    let t25 : UInt64 ← std.basic_string_view.npos_73
+    std.basic_string_view_char_char_traits.substr t24 format' (offset + (cast UInt64 (1 : Int32))) t25
+    node.SPrintFImpl_137 outside through t23 t24 arg args
+    std.operatorPlus result t22 t23
+    std.basic_string_char_char_traits_allocator.end_basic_string t23
+    std.basic_string_char_char_traits_allocator.end_basic_string t22
+    std.basic_string_char_char_traits_allocator.end_basic_string ret
+    return ()
+  else
+    let part_157 : (Option Unit) ← node.SPrintFImpl_137.part_157 outside through result format' arg args offset ret t21 -- :157
+    if let some answer := part_157 then
+      return answer
+  let t46 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :178
+  let t47 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  let t48 : UInt64 ← std.basic_string_view.npos_73
+  std.basic_string_view_char_char_traits.substr t47 format' (offset + (cast UInt64 (1 : Int32))) t48
+  node.SPrintFImpl_64 outside through t46 t47 args
+  std.operatorPlus_7 result ret t46
+  std.basic_string_char_char_traits_allocator.end_basic_string t46
+  std.basic_string_char_char_traits_allocator.end_basic_string ret
+  return ()
+partial_fixpoint
+
+end
+
+/-- `node::SPrintF`, src/debug_utils-inl.h:183 -/
+def node.SPrintF_99 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :186
+  std.basic_string_view_char_char_traits.basic_string_view_312 t1 format'
+  node.SPrintFImpl_137 outside through result t1 args args'
+  return ()
+
+/-- `node::FPrintF`, src/debug_utils-inl.h:190 -/
+def node.FPrintF_84 (outside : Outside) (through : Through) (file : Ptr) (format' : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
+  let mut file' : Ptr := file
+  let t1 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :193
+  let t2 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_view_char_char_traits.basic_string_view_312 t2 format'
+  node.SPrintF_99 outside through t1 t2 args args'
+  node.FWrite outside file' t1
+  std.basic_string_char_char_traits_allocator.end_basic_string t1
+
+/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :137 -/
+def node.SPrintFImpl_140.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64 := do
+  let mut offset : UInt64 := offset₀
+  for _ in Rounds.mk do -- :137
+    let t5 : UInt64 := offset
+    let t6 : UInt64 := (t5 + (1 : UInt64))
+    offset := t6
+    let t7 : UInt64 ← std.basic_string_view_char_char_traits.size format'
+    let mut t14 : Bool := (decide (t6 < t7))
+    if t14 then
+      let t8 : Ptr ← std.basic_string_view_char_char_traits.operatorAt format' offset
+      let t9 : Int8 ← load Int8 t8
+      let mut t12 : Bool := ((cast Int32 t9) == (cast Int32 (108 : Int8)))
+      if !t12 then
+        let t10 : Ptr ← std.basic_string_view_char_char_traits.operatorAt format' offset
+        let t11 : Int8 ← load Int8 t10
+        t12 := ((cast Int32 t11) == (cast Int32 (122 : Int8)))
+      let t13 : Bool := t12
+      t14 := t13
+    let t15 : Bool := t14
+    if !t15 then
+      break
+  return offset
+
+/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :168 -/
+def node.SPrintFImpl_140.part_168_2 (outside : Outside) (through : Through) (arg : Ptr) (ret : Ptr) : M Unit := do
+  let t35 : Bool ← std.is_pointer_v_127 -- :169
+  if (!t35) then
+    let t36 : Bool ← load Bool (Ptr.to 20029 0)
+    if !t36 then
+      store ((Ptr.to 20028 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2678 0)
+      store ((Ptr.to 20028 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2679 0)
+      store ((Ptr.to 20028 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20027 0)
+      store (Ptr.to 20029 0) true
+    node.Assert outside through (Ptr.to 20028 0)
+    stop (.check "line 169")
+  let out' : Ptr ← alloc 20 -- :170
+  let t37 : Ptr ← load Ptr arg -- :171
+  let t38 : Ptr ← alloc 8
+  store t38 t37
+  let t39 : Int32 ← Library.snprintf out' (20 : UInt64) (Ptr.to 2681 0) t38
+  let mut n : Int32 := t39
+  if (!(decide (n ≥ (0 : Int32)))) then -- :173
+    let t40 : Bool ← load Bool (Ptr.to 20031 0)
+    if !t40 then
+      store ((Ptr.to 20030 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2683 0)
+      store ((Ptr.to 20030 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2684 0)
+      store ((Ptr.to 20030 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20027 0)
+      store (Ptr.to 20031 0) true
+    node.Assert outside through (Ptr.to 20030 0)
+    stop (.check "line 173")
+  let t41 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 ret out' -- :174
+  return () -- :175
+
+/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :137 -/
+def node.SPrintFImpl_141.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64 := do
+  let mut offset : UInt64 := offset₀
+  for _ in Rounds.mk do -- :137
+    let t5 : UInt64 := offset
+    let t6 : UInt64 := (t5 + (1 : UInt64))
+    offset := t6
+    let t7 : UInt64 ← std.basic_string_view_char_char_traits.size format'
+    let mut t14 : Bool := (decide (t6 < t7))
+    if t14 then
+      let t8 : Ptr ← std.basic_string_view_char_char_traits.operatorAt format' offset
+      let t9 : Int8 ← load Int8 t8
+      let mut t12 : Bool := ((cast Int32 t9) == (cast Int32 (108 : Int8)))
+      if !t12 then
+        let t10 : Ptr ← std.basic_string_view_char_char_traits.operatorAt format' offset
+        let t11 : Int8 ← load Int8 t10
+        t12 := ((cast Int32 t11) == (cast Int32 (122 : Int8)))
+      let t13 : Bool := t12
+      t14 := t13
+    let t15 : Bool := t14
+    if !t15 then
+      break
+  return offset
+
+/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :168 -/
+def node.SPrintFImpl_141.part_168_2 (outside : Outside) (through : Through) (arg : Ptr) (ret : Ptr) : M Unit := do
+  let t35 : Bool ← std.is_pointer_v_127 -- :169
+  if (!t35) then
+    let t36 : Bool ← load Bool (Ptr.to 20036 0)
+    if !t36 then
+      store ((Ptr.to 20035 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2678 0)
+      store ((Ptr.to 20035 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2679 0)
+      store ((Ptr.to 20035 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20034 0)
+      store (Ptr.to 20036 0) true
+    node.Assert outside through (Ptr.to 20035 0)
+    stop (.check "line 169")
+  let out' : Ptr ← alloc 20 -- :170
+  let t37 : Ptr ← load Ptr arg -- :171
+  let t38 : Ptr ← alloc 8
+  store t38 t37
+  let t39 : Int32 ← Library.snprintf out' (20 : UInt64) (Ptr.to 2681 0) t38
+  let mut n : Int32 := t39
+  if (!(decide (n ≥ (0 : Int32)))) then -- :173
+    let t40 : Bool ← load Bool (Ptr.to 20038 0)
+    if !t40 then
+      store ((Ptr.to 20037 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2683 0)
+      store ((Ptr.to 20037 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2684 0)
+      store ((Ptr.to 20037 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20034 0)
+      store (Ptr.to 20038 0) true
+    node.Assert outside through (Ptr.to 20037 0)
+    stop (.check "line 173")
+  let t41 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 ret out' -- :174
+  return () -- :175
+
+mutual
+/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :168 -/
+def node.SPrintFImpl_141.part_168 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
+  if t21 == (112 : Int32) then
+    node.SPrintFImpl_141.part_168_2 outside through arg ret -- :168
+  else
+    let t42 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :148
+    std.basic_string_char_char_traits_allocator.operatorPlus t42 ret (37 : Int8)
+    let t43 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
+    let t44 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+    let t45 : UInt64 ← std.basic_string_view.npos_73
+    std.basic_string_view_char_char_traits.substr t44 format' offset t45
+    node.SPrintFImpl_141 outside through t43 t44 arg args args'
+    std.operatorPlus result t42 t43
+    std.basic_string_char_char_traits_allocator.end_basic_string t43
+    std.basic_string_char_char_traits_allocator.end_basic_string t42
+    std.basic_string_char_char_traits_allocator.end_basic_string ret
+    return some ()
+  return none
+partial_fixpoint
+
+/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :166 -/
+def node.SPrintFImpl_141.part_166 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
+  if t21 == (88 : Int32) then
+    let t32 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :166
+    let t33 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+    node.ToBaseString_13 t33 arg
+    node.ToUpper_2 t32 t33
+    let t34 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 ret t32
+    std.basic_string_char_char_traits_allocator.end_basic_string t32
+  else
+    let part_168 : (Option Unit) ← node.SPrintFImpl_141.part_168 outside through result format' arg args args' offset ret t21 -- :168
+    if let some answer := part_168 then
+      return some answer
+  return none
+partial_fixpoint
+
+/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :163 -/
+def node.SPrintFImpl_141.part_163 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
+  if t21 == (120 : Int32) then
+    let t30 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :163
+    node.ToBaseString_13 t30 arg
+    let t31 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1372 ret t30
+  else
+    let part_166 : (Option Unit) ← node.SPrintFImpl_141.part_166 outside through result format' arg args args' offset ret t21 -- :166
+    if let some answer := part_166 then
+      return some answer
+  return none
+partial_fixpoint
+
+/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :160 -/
+def node.SPrintFImpl_141.part_160 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
+  if t21 == (111 : Int32) then
+    let t28 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :160
+    node.ToBaseString_14 t28 arg
+    let t29 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1372 ret t28
+  else
+    let part_163 : (Option Unit) ← node.SPrintFImpl_141.part_163 outside through result format' arg args args' offset ret t21 -- :163
+    if let some answer := part_163 then
+      return some answer
+  return none
+partial_fixpoint
+
+/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :157 -/
+def node.SPrintFImpl_141.part_157 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
+  if t21 == (100 : Int32) || t21 == (105 : Int32) || t21 == (117 : Int32) || t21 == (115 : Int32) then
+    let t26 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :157
+    node.ToStringOrStringView_7 t26 arg
+    let t27 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1372 ret t26
+  else
+    let part_160 : (Option Unit) ← node.SPrintFImpl_141.part_160 outside through result format' arg args args' offset ret t21 -- :160
+    if let some answer := part_160 then
+      return some answer
+  return none
+partial_fixpoint
+
+/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 -/
+def node.SPrintFImpl_141 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
+  let t1 : UInt64 ← std.basic_string_view_char_char_traits.find_503 format' (37 : Int8) (cast UInt64 (0 : Int32)) -- :132
+  let mut offset : UInt64 := t1
+  let t2 : UInt64 ← std.basic_string_view.npos_73 -- :133
+  if (!(offset != t2)) then
+    let t3 : Bool ← load Bool (Ptr.to 20033 0)
+    if !t3 then
+      store ((Ptr.to 20032 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2673 0)
+      store ((Ptr.to 20032 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2674 0)
+      store ((Ptr.to 20032 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20034 0)
+      store (Ptr.to 20033 0) true
+    node.Assert outside through (Ptr.to 20032 0)
+    stop (.check "line 133")
+  let ret : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :135
+  let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_view_char_char_traits.substr t4 format' (cast UInt64 (0 : Int32)) offset
+  std.basic_string_char_char_traits_allocator.basic_string_1174 ret t4
+  let loop_137 : UInt64 ← node.SPrintFImpl_141.loop_137 format' offset -- :137
+  offset := loop_137
+  let t16 : UInt64 ← std.basic_string_view_char_char_traits.size format' -- :140
+  let mut t17 : Int8 := (default : Int8)
+  if (offset == t16) then
+    t17 := (0 : Int8)
+  else
+    let t18 : Ptr ← std.basic_string_view_char_char_traits.operatorAt format' offset
+    let t19 : Int8 ← load Int8 t18
+    t17 := t19
+  let t20 : Int8 := t17
+  let t21 : Int32 := (cast Int32 t20)
+  if t21 == (37 : Int32) then
+    let t22 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :142
+    std.basic_string_char_char_traits_allocator.operatorPlus t22 ret (37 : Int8)
+    let t23 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
+    let t24 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+    let t25 : UInt64 ← std.basic_string_view.npos_73
+    std.basic_string_view_char_char_traits.substr t24 format' (offset + (cast UInt64 (1 : Int32))) t25
+    node.SPrintFImpl_141 outside through t23 t24 arg args args'
+    std.operatorPlus result t22 t23
+    std.basic_string_char_char_traits_allocator.end_basic_string t23
+    std.basic_string_char_char_traits_allocator.end_basic_string t22
+    std.basic_string_char_char_traits_allocator.end_basic_string ret
+    return ()
+  else
+    let part_157 : (Option Unit) ← node.SPrintFImpl_141.part_157 outside through result format' arg args args' offset ret t21 -- :157
+    if let some answer := part_157 then
+      return answer
+  let t46 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :178
+  let t47 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  let t48 : UInt64 ← std.basic_string_view.npos_73
+  std.basic_string_view_char_char_traits.substr t47 format' (offset + (cast UInt64 (1 : Int32))) t48
+  node.SPrintFImpl_73 outside through t46 t47 args args'
+  std.operatorPlus_7 result ret t46
+  std.basic_string_char_char_traits_allocator.end_basic_string t46
+  std.basic_string_char_char_traits_allocator.end_basic_string ret
+  return ()
+partial_fixpoint
+
+end
+
+mutual
+/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :168 -/
+def node.SPrintFImpl_140.part_168 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
+  if t21 == (112 : Int32) then
+    node.SPrintFImpl_140.part_168_2 outside through arg ret -- :168
+  else
+    let t42 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :148
+    std.basic_string_char_char_traits_allocator.operatorPlus t42 ret (37 : Int8)
+    let t43 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
+    let t44 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+    let t45 : UInt64 ← std.basic_string_view.npos_73
+    std.basic_string_view_char_char_traits.substr t44 format' offset t45
+    node.SPrintFImpl_140 outside through t43 t44 arg args args' args'2
+    std.operatorPlus result t42 t43
+    std.basic_string_char_char_traits_allocator.end_basic_string t43
+    std.basic_string_char_char_traits_allocator.end_basic_string t42
+    std.basic_string_char_char_traits_allocator.end_basic_string ret
+    return some ()
+  return none
+partial_fixpoint
+
+/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :166 -/
+def node.SPrintFImpl_140.part_166 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
+  if t21 == (88 : Int32) then
+    let t32 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :166
+    let t33 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+    node.ToBaseString_13 t33 arg
+    node.ToUpper_2 t32 t33
+    let t34 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 ret t32
+    std.basic_string_char_char_traits_allocator.end_basic_string t32
+  else
+    let part_168 : (Option Unit) ← node.SPrintFImpl_140.part_168 outside through result format' arg args args' args'2 offset ret t21 -- :168
+    if let some answer := part_168 then
+      return some answer
+  return none
+partial_fixpoint
+
+/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :163 -/
+def node.SPrintFImpl_140.part_163 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
+  if t21 == (120 : Int32) then
+    let t30 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :163
+    node.ToBaseString_13 t30 arg
+    let t31 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1372 ret t30
+  else
+    let part_166 : (Option Unit) ← node.SPrintFImpl_140.part_166 outside through result format' arg args args' args'2 offset ret t21 -- :166
+    if let some answer := part_166 then
+      return some answer
+  return none
+partial_fixpoint
+
+/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :160 -/
+def node.SPrintFImpl_140.part_160 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
+  if t21 == (111 : Int32) then
+    let t28 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :160
+    node.ToBaseString_14 t28 arg
+    let t29 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1372 ret t28
+  else
+    let part_163 : (Option Unit) ← node.SPrintFImpl_140.part_163 outside through result format' arg args args' args'2 offset ret t21 -- :163
+    if let some answer := part_163 then
+      return some answer
+  return none
+partial_fixpoint
+
+/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :157 -/
+def node.SPrintFImpl_140.part_157 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (offset : UInt64) (ret : Ptr) (t21 : Int32) : M (Option Unit) := do
+  if t21 == (100 : Int32) || t21 == (105 : Int32) || t21 == (117 : Int32) || t21 == (115 : Int32) then
+    let t26 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :157
+    node.ToStringOrStringView_7 t26 arg
+    let t27 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1372 ret t26
+  else
+    let part_160 : (Option Unit) ← node.SPrintFImpl_140.part_160 outside through result format' arg args args' args'2 offset ret t21 -- :160
+    if let some answer := part_160 then
+      return some answer
+  return none
+partial_fixpoint
+
+/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 -/
+def node.SPrintFImpl_140 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (arg : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) : M Unit := do
+  let t1 : UInt64 ← std.basic_string_view_char_char_traits.find_503 format' (37 : Int8) (cast UInt64 (0 : Int32)) -- :132
+  let mut offset : UInt64 := t1
+  let t2 : UInt64 ← std.basic_string_view.npos_73 -- :133
+  if (!(offset != t2)) then
+    let t3 : Bool ← load Bool (Ptr.to 20026 0)
+    if !t3 then
+      store ((Ptr.to 20025 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2673 0)
+      store ((Ptr.to 20025 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2674 0)
+      store ((Ptr.to 20025 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20027 0)
+      store (Ptr.to 20026 0) true
+    node.Assert outside through (Ptr.to 20025 0)
+    stop (.check "line 133")
+  let ret : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :135
+  let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_view_char_char_traits.substr t4 format' (cast UInt64 (0 : Int32)) offset
+  std.basic_string_char_char_traits_allocator.basic_string_1174 ret t4
+  let loop_137 : UInt64 ← node.SPrintFImpl_140.loop_137 format' offset -- :137
+  offset := loop_137
+  let t16 : UInt64 ← std.basic_string_view_char_char_traits.size format' -- :140
+  let mut t17 : Int8 := (default : Int8)
+  if (offset == t16) then
+    t17 := (0 : Int8)
+  else
+    let t18 : Ptr ← std.basic_string_view_char_char_traits.operatorAt format' offset
+    let t19 : Int8 ← load Int8 t18
+    t17 := t19
+  let t20 : Int8 := t17
+  let t21 : Int32 := (cast Int32 t20)
+  if t21 == (37 : Int32) then
+    let t22 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :142
+    std.basic_string_char_char_traits_allocator.operatorPlus t22 ret (37 : Int8)
+    let t23 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
+    let t24 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+    let t25 : UInt64 ← std.basic_string_view.npos_73
+    std.basic_string_view_char_char_traits.substr t24 format' (offset + (cast UInt64 (1 : Int32))) t25
+    node.SPrintFImpl_140 outside through t23 t24 arg args args' args'2
+    std.operatorPlus result t22 t23
+    std.basic_string_char_char_traits_allocator.end_basic_string t23
+    std.basic_string_char_char_traits_allocator.end_basic_string t22
+    std.basic_string_char_char_traits_allocator.end_basic_string ret
+    return ()
+  else
+    let part_157 : (Option Unit) ← node.SPrintFImpl_140.part_157 outside through result format' arg args args' args'2 offset ret t21 -- :157
+    if let some answer := part_157 then
+      return answer
+  let t46 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :178
+  let t47 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  let t48 : UInt64 ← std.basic_string_view.npos_73
+  std.basic_string_view_char_char_traits.substr t47 format' (offset + (cast UInt64 (1 : Int32))) t48
+  node.SPrintFImpl_141 outside through t46 t47 args args' args'2
+  std.operatorPlus_7 result ret t46
+  std.basic_string_char_char_traits_allocator.end_basic_string t46
+  std.basic_string_char_char_traits_allocator.end_basic_string ret
+  return ()
+partial_fixpoint
+
+end
+
+/-- `node::SPrintF`, src/debug_utils-inl.h:183 -/
+def node.SPrintF_102 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :186
+  std.basic_string_view_char_char_traits.basic_string_view_312 t1 format'
+  node.SPrintFImpl_140 outside through result t1 args args' args'2 args'3
+  return ()
+
+/-- `node::SPrintF`, src/debug_utils-inl.h:183 -/
+def node.SPrintF_103 (outside : Outside) (through : Through) (result : Ptr) (format' : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :186
+  std.basic_string_view_char_char_traits.basic_string_view_312 t1 format'
+  node.SPrintFImpl_141 outside through result t1 args args' args'2
+  return ()
+
+/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :137 -/
+def node.SPrintFImpl_139.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64 := do
+  let mut offset : UInt64 := offset₀
+  for _ in Rounds.mk do -- :137
+    let t5 : UInt64 := offset
+    let t6 : UInt64 := (t5 + (1 : UInt64))
+    offset := t6
+    let t7 : UInt64 ← std.basic_string_view_char_char_traits.size format'
+    let mut t14 : Bool := (decide (t6 < t7))
+    if t14 then
+      let t8 : Ptr ← std.basic_string_view_char_char_traits.operatorAt format' offset
+      let t9 : Int8 ← load Int8 t8
+      let mut t12 : Bool := ((cast Int32 t9) == (cast Int32 (108 : Int8)))
+      if !t12 then
+        let t10 : Ptr ← std.basic_string_view_char_char_traits.operatorAt format' offset
+        let t11 : Int8 ← load Int8 t10
+        t12 := ((cast Int32 t11) == (cast Int32 (122 : Int8)))
+      let t13 : Bool := t12
+      t14 := t13
+    let t15 : Bool := t14
+    if !t15 then
+      break
+  return offset
+
+/-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :168 -/
+def node.SPrintFImpl_139.part_168_2 (outside : Outside) (through : Through) (arg : Ptr) (ret : Ptr) : M Unit := do
+  let t35 : Bool ← std.is_pointer_v_126 -- :169
+  if (!t35) then
+    let t36 : Bool ← load Bool (Ptr.to 20022 0)
+    if !t36 then
+      store ((Ptr.to 20021 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2678 0)
+      store ((Ptr.to 20021 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2679 0)
+      store ((Ptr.to 20021 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20020 0)
+      store (Ptr.to 20022 0) true
+    node.Assert outside through (Ptr.to 20021 0)
+    stop (.check "line 169")
+  let out' : Ptr ← alloc 20 -- :170
+  let t37 : Ptr ← load Ptr arg -- :171
+  let t38 : Ptr ← alloc 8
+  store t38 t37
+  let t39 : Int32 ← Library.snprintf out' (20 : UInt64) (Ptr.to 2681 0) t38
+  let mut n : Int32 := t39
+  if (!(decide (n ≥ (0 : Int32)))) then -- :173
+    let t40 : Bool ← load Bool (Ptr.to 20024 0)
+    if !t40 then
+      store ((Ptr.to 20023 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2683 0)
+      store ((Ptr.to 20023 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2684 0)
+      store ((Ptr.to 20023 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20020 0)
+      store (Ptr.to 20024 0) true
+    node.Assert outside through (Ptr.to 20023 0)
     stop (.check "line 173")
   let t41 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 ret out' -- :174
   return () -- :175

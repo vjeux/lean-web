@@ -9,6 +9,7 @@ import NodeProgram.Gen.SrcUtilHeader
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader
 import NodeProgram.Gen.DepsUvSrcUvCommon
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
+import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
 import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.DepsNcryptoNcrypto
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
@@ -38,25 +39,23 @@ import NodeProgram.Gen.DepsNcryptoNcrypto3
 import NodeProgram.Gen.SrcCryptoCryptoUtil
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader3
 import NodeProgram.Gen.DepsUvSrcUnixFs2
+import NodeProgram.Gen.SrcNodeErrorsHeader3
 import NodeProgram.Gen.LibraryVectorVectorHeader4
-import NodeProgram.Gen.DepsNcryptoNcrypto4
 import NodeProgram.Gen.DepsNcryptoNcrypto5
-import NodeProgram.Gen.DepsNcryptoNcrypto6
+import NodeProgram.Gen.LibraryVectorVectorHeader5
 import NodeProgram.Gen.SrcCryptoCryptoContext
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader2
 import NodeProgram.Gen.SrcApiCallback4
 import NodeProgram.Gen.DepsNcryptoNcrypto9
 import NodeProgram.Gen.SrcNodeCredentials3
 import NodeProgram.Gen.SrcUtilHeader5
-import NodeProgram.Gen.SrcPermissionPermissionHeader
 import NodeProgram.Gen.SrcCryptoCryptoUtil2
+import NodeProgram.Gen.SrcDebugUtilsInlHeader11
 import NodeProgram.Gen.DepsNcryptoEngine2
 import NodeProgram.Gen.DepsNcryptoNcrypto10
-import NodeProgram.Gen.LibraryMemoryUniquePtrHeader8
+import NodeProgram.Gen.LibraryMemoryUniquePtrHeader9
 import NodeProgram.Gen.SrcCryptoCryptoBio2
 import NodeProgram.Gen.SrcCryptoCryptoUtil3
-import NodeProgram.Gen.LibraryVectorVectorHeader8
-import NodeProgram.Gen.SrcNodeErrorsHeader5
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -374,52 +373,6 @@ def node.crypto.CleanupCachedRootCertificates (outside : Outside) (through : Thr
     let t23 : Ptr ← node.crypto.GetExtraCACertificates_2 outside through -- :1149
     std.vector_X509Pointer_allocator.clear through t23
 
-/-- `node::crypto::SecureContext::TicketCompatibilityCallback`, src/crypto/crypto_context.cc:2957 -/
-def crypto.SecureContext.TicketCompatibilityCallback (outside : Outside) (through : Through) (ssl : Ptr) (name : Ptr) (iv : Ptr) (ectx : Ptr) (hctx : Ptr) (enc : Int32) : M Int32 := do
-  let mut ssl' : Ptr := ssl
-  let mut name' : Ptr := name
-  let mut iv' : Ptr := iv
-  let mut ectx' : Ptr := ectx
-  let mut hctx' : Ptr := hctx
-  let mut enc' : Int32 := enc
-  let t1 : Ptr ← outside.openssl.SSL_get_SSL_CTX ssl' -- :2967
-  let t2 : Ptr ← outside.openssl.SSL_CTX_get_ex_data t1 (0 : Int32)
-  let mut sc : Ptr := t2
-  if (isTrue enc') then -- :2970
-    let t3 : Ptr ← Library.memcpy name' (sc +ₚ at_crypto_SecureContext_ticket_key_name) (16 : UInt64) -- :2971
-    let t4 : Bool ← ncrypto.CSPRNG outside iv' (cast UInt64 (16 : Int32)) -- :2972
-    let mut t8 : Bool := (!t4)
-    if !t8 then
-      let t5 : Ptr ← ncrypto.Cipher.AES_128_CBC outside through
-      let t6 : Ptr ← ncrypto.Cipher.operator_const_evp_cipher_st_Star t5
-      let t7 : Int32 ← outside.openssl.EVP_EncryptInit_ex ectx' t6 Ptr.null (sc +ₚ at_crypto_SecureContext_ticket_key_aes) iv'
-      t8 := (decide (t7 ≤ (0 : Int32)))
-    let t9 : Bool := t8
-    let mut t11 : Bool := t9
-    if !t11 then
-      let t10 : Bool ← crypto.unnamed.InitTicketHmac outside hctx' (sc +ₚ at_crypto_SecureContext_ticket_key_hmac) (16 : UInt64)
-      t11 := (!t10)
-    let t12 : Bool := t11
-    if t12 then
-      let t13 : Int32 ← negate (1 : Int32) -- :2978
-      return t13
-    return (1 : Int32) -- :2980
-  let t14 : Int32 ← Library.memcmp name' (sc +ₚ at_crypto_SecureContext_ticket_key_name) (16 : UInt64) -- :2983
-  if (t14 != (0 : Int32)) then
-    return (0 : Int32) -- :2985
-  let t15 : Ptr ← ncrypto.Cipher.AES_128_CBC outside through -- :2988
-  let t16 : Ptr ← ncrypto.Cipher.operator_const_evp_cipher_st_Star t15
-  let t17 : Int32 ← outside.openssl.EVP_DecryptInit_ex ectx' t16 Ptr.null (sc +ₚ at_crypto_SecureContext_ticket_key_aes) iv'
-  let mut t19 : Bool := (decide (t17 ≤ (0 : Int32)))
-  if !t19 then
-    let t18 : Bool ← crypto.unnamed.InitTicketHmac outside hctx' (sc +ₚ at_crypto_SecureContext_ticket_key_hmac) (16 : UInt64)
-    t19 := (!t18)
-  let t20 : Bool := t19
-  if t20 then
-    let t21 : Int32 ← negate (1 : Int32) -- :2992
-    return t21
-  return (1 : Int32) -- :2994
-
 /-- `node::crypto::SecureContext::TicketKeyCallback`, src/crypto/crypto_context.cc:2860 :2926 -/
 def crypto.SecureContext.TicketKeyCallback.from_2926 (outside : Outside) (through : Through) (name' : Ptr) (iv' : Ptr) (ectx' : Ptr) (hctx' : Ptr) (enc' : Int32) (env : Ptr) (handle_scope : Ptr) (context_scope : Ptr) (arr : Ptr) (r : Int32) (hmac : Ptr) (aes : Ptr) : M Int32 := do
   if (isTrue enc') then -- :2926
@@ -669,75 +622,6 @@ def crypto.SecureContext.SetClientCertEngine.from_2774 (outside : Outside) (thro
   ncrypto.MarkPopErrorOnReturn.end_MarkPopErrorOnReturn outside mark_pop_error_on_return
   return ()
 
-/-- `node::crypto::SecureContext::SetClientCertEngine`, src/crypto/crypto_context.cc:2747 -/
-def crypto.SecureContext.SetClientCertEngine (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
-  let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :2749
-  let mut env : Ptr := t1
-  let t2 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :2750
-  if (!(t2 == (1 : Int32))) then
-    let t3 : Bool ← load Bool (Ptr.to 3639 0)
-    if !t3 then
-      store ((Ptr.to 3636 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3637 0)
-      store ((Ptr.to 3636 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3638 0)
-      store ((Ptr.to 3636 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3640 0)
-      store (Ptr.to 3639 0) true
-    node.Assert outside through (Ptr.to 3636 0)
-    stop (.check "line 2750")
-  let t4 : Ptr ← alloc size_of_v8_Local_Value -- :2751
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t4 args (0 : Int32)
-  let t5 : Ptr ← v8.Local_Value.operatorMinusMore t4
-  let t6 : Bool ← outside.v8.v8_Value_IsString t5
-  if (!t6) then
-    let t7 : Bool ← load Bool (Ptr.to 3643 0)
-    if !t7 then
-      store ((Ptr.to 3641 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3642 0)
-      store ((Ptr.to 3641 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1862 0)
-      store ((Ptr.to 3641 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3640 0)
-      store (Ptr.to 3643 0) true
-    node.Assert outside through (Ptr.to 3641 0)
-    stop (.check "line 2751")
-  let sc : Ptr ← alloc 8 -- :2753
-  let t8 : Ptr ← alloc size_of_v8_Local_Value -- :2754
-  let t9 : Ptr ← alloc size_of_v8_Local_Object
-  v8.FunctionCallbackInfo_Value.This t9 args
-  v8.Local_Value.Local_380_2 t8 t9
-  let t10 : Ptr ← node.BaseObject.FromJSObject_100 outside t8
-  let t11 : Ptr := t10
-  store sc t11
-  let t12 : Ptr ← load Ptr sc
-  if (t12 == Ptr.null) then
-    return ()
-  let mark_pop_error_on_return : Ptr ← alloc size_of_ncrypto_MarkPopErrorOnReturn -- :2756
-  ncrypto.MarkPopErrorOnReturn.MarkPopErrorOnReturn_374 outside mark_pop_error_on_return Ptr.null
-  let t13 : Ptr ← load Ptr sc -- :2763
-  let t14 : Bool ← load Bool (t13 +ₚ at_crypto_SecureContext_client_cert_engine_provided)
-  if (!(!t14)) then
-    let t15 : Bool ← load Bool (Ptr.to 3647 0)
-    if !t15 then
-      store ((Ptr.to 3644 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3645 0)
-      store ((Ptr.to 3644 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3646 0)
-      store ((Ptr.to 3644 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3640 0)
-      store (Ptr.to 3647 0) true
-    node.Assert outside through (Ptr.to 3644 0)
-    stop (.check "line 2763")
-  let t16 : Ptr ← node.Environment.permission env -- :2765
-  let t17 : Bool ← permission.Permission.enabled t16
-  if t17 then
-    let t18 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :2766
-    std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 3648 0)
-    node.THROW_ERR_CRYPTO_CUSTOM_ENGINE_NOT_SUPPORTED outside through env t18
-    ncrypto.MarkPopErrorOnReturn.end_MarkPopErrorOnReturn outside mark_pop_error_on_return
-    return ()
-  let errors' : Ptr ← alloc size_of_ncrypto_CryptoErrorList -- :2772
-  ncrypto.CryptoErrorList.CryptoErrorList_388 outside errors' CryptoErrorList.Option.CAPTURE_ON_CONSTRUCT
-  let engine_id : Ptr ← alloc size_of_node_Utf8Value -- :2773
-  let t19 : Ptr ← node.Environment.isolate env
-  let t20 : Ptr ← alloc size_of_v8_Local_Value
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t20 args (0 : Int32)
-  node.Utf8Value.Utf8Value_141 outside through engine_id t19 t20
-  let from_2774 : Unit ← crypto.SecureContext.SetClientCertEngine.from_2774 outside through env sc mark_pop_error_on_return errors' engine_id -- :2774
-  return from_2774
-
 /-- `node::crypto::SecureContext::LoadPKCS12`, src/crypto/crypto_context.cc:2669 :2691 -/
 def crypto.SecureContext.LoadPKCS12.part_2691 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (clear_error_on_return : Ptr) (in_ : Ptr) (pass_storage : Ptr) (pass₀ : Ptr) : M (Option Unit × Ptr) := do
   let mut pass : Ptr := pass₀
@@ -773,7 +657,7 @@ def crypto.SecureContext.LoadPKCS12.part_2691 (outside : Outside) (through : Thr
 
 /-- `node::crypto::RootCertStore::RootCertStore`, src/crypto/crypto_context.cc:106 -/
 def crypto.RootCertStore.RootCertStore_106 (through : Through) (this : Ptr) : M Unit := do
-  std.unique_ptr_hostent_FunctionDeleter.unique_ptr_196 through (this +ₚ at_crypto_RootCertStore_store)
+  std.unique_ptr.unique_ptr_196_18 through (this +ₚ at_crypto_RootCertStore_store)
   std.unique_ptr_set_default_delete.unique_ptr_196 through (this +ₚ at_crypto_RootCertStore_certs_from_users)
 
 /-- `node::crypto::GetRootCertStore`, src/crypto/crypto_context.cc:118 -/
@@ -784,7 +668,7 @@ def node.crypto.GetRootCertStore (through : Through) (env : Ptr) : M Ptr := do
     let t2 : Ptr ← alloc size_of_node_crypto_RootCertStore
     zero size_of_node_crypto_RootCertStore t2
     crypto.RootCertStore.RootCertStore_106 through t2
-    std.unique_ptr.reset_19 through (env' +ₚ at_node_Environment_root_cert_store) t2
+    std.unique_ptr.reset_20 through (env' +ₚ at_node_Environment_root_cert_store) t2
   let t3 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (env' +ₚ at_node_Environment_root_cert_store) -- :120
   return t3
 
@@ -919,7 +803,7 @@ def node.crypto.GetOrCreateRootCertStore (outside : Outside) (through : Through)
   let t2 : Bool ← std.unique_ptr.operator_bool (root_certs +ₚ at_crypto_RootCertStore_store) -- :125
   if (!t2) then
     let t3 : Ptr ← node.crypto.NewRootCertStore outside through env'
-    std.unique_ptr_hostent_FunctionDeleter.reset through (root_certs +ₚ at_crypto_RootCertStore_store) t3
+    std.unique_ptr.reset_19 through (root_certs +ₚ at_crypto_RootCertStore_store) t3
   let t4 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (root_certs +ₚ at_crypto_RootCertStore_store) -- :126
   return t4
 
@@ -1055,45 +939,6 @@ def node.crypto.LoadBIO (outside : Outside) (through : Through) (result : Ptr) (
   zero size_of_ncrypto_BIOPointer result -- :153
   ncrypto.BIOPointer.BIOPointer_913 through result
   return ()
-
-/-- `node::crypto::SecureContext::Reset`, src/crypto/crypto_context.cc:1775 -/
-def crypto.SecureContext.Reset (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  let t1 : Bool ← ncrypto.SSLCtxPointer.operatorIsIs (this +ₚ at_crypto_SecureContext_ctx) Ptr.null -- :1776
-  if (!t1) then
-    let t2 : Ptr ← node.BaseObject.env this -- :1777
-    let t3 : Ptr ← node.Environment.external_memory_accounter t2
-    let t4 : Ptr ← node.BaseObject.env this
-    let t5 : Ptr ← node.Environment.isolate t4
-    let t6 : Int64 ← crypto.SecureContext.kExternalSize
-    outside.v8.v8_ExternalMemoryAccounter_Decrease t3 t5 (cast UInt64 t6)
-  ncrypto.SSLCtxPointer.reset_5307 through (this +ₚ at_crypto_SecureContext_ctx) Ptr.null -- :1780
-  ncrypto.X509Pointer.reset through (this +ₚ at_crypto_SecureContext_cert) Ptr.null -- :1781
-  ncrypto.X509Pointer.reset through (this +ₚ at_crypto_SecureContext_issuer) Ptr.null -- :1782
-  let t7 : Bool := false -- :1783
-  store (this +ₚ at_crypto_SecureContext_has_own_ca) t7
-  let t8 : Bool := false -- :1784
-  store (this +ₚ at_crypto_SecureContext_has_own_crl) t8
-  let t9 : UInt64 ← std.atomic_base.operatorPlusPlus_188 (Ptr.to 3610 0) -- :1788
-  let t10 : UInt64 := t9
-  store (this +ₚ at_crypto_SecureContext_cert_store_generation) t10
-  std.unique_ptr.reset_18 through (this +ₚ at_crypto_SecureContext_crl_store) Ptr.null -- :1789
-  std.unique_ptr.reset_18 through (this +ₚ at_crypto_SecureContext_crl_store_source) Ptr.null -- :1790
-
-/-- `node::crypto::SecureContext::Close`, src/crypto/crypto_context.cc:2642 -/
-def crypto.SecureContext.Close (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
-  let sc : Ptr ← alloc 8 -- :2643
-  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :2644
-  let t2 : Ptr ← alloc size_of_v8_Local_Object
-  v8.FunctionCallbackInfo_Value.This t2 args
-  v8.Local_Value.Local_380_2 t1 t2
-  let t3 : Ptr ← node.BaseObject.FromJSObject_100 outside t1
-  let t4 : Ptr := t3
-  store sc t4
-  let t5 : Ptr ← load Ptr sc
-  if (t5 == Ptr.null) then
-    return ()
-  let t6 : Ptr ← load Ptr sc -- :2645
-  crypto.SecureContext.Reset outside through t6
 
 /-- `node::crypto::SecureContext::SetCertificateCompression`, src/crypto/crypto_context.cc:2551 :2610 -/
 def crypto.SecureContext.SetCertificateCompression.loop_2610 (outside : Outside) (sc : Ptr) (len : UInt64) (algs : Ptr) (i'₀ : UInt64) : M UInt64 := do
@@ -1382,5 +1227,188 @@ def node.crypto.RootCertStoreUsesDefaultPaths (outside : Outside) (through : Thr
   let t7 : Bool := t6
   MutexBase.ScopedLock.end_ScopedLock outside cli_lock
   return t7
+
+/-- `node::crypto::SecureContext::GetStoreWithCRLs`, src/crypto/crypto_context.cc:2193 :2213 -/
+def crypto.SecureContext.GetStoreWithCRLs.from_2213 (outside : Outside) (through : Through) (this : Ptr) (source' : Ptr) (trust' : Ptr) (store_ : Ptr) : M Ptr := do
+  let t36 : Bool ← crypto.SecureContext.has_own_ca trust' -- :2213
+  let mut t39 : Bool := (!t36)
+  if t39 then
+    let t37 : Ptr ← node.BaseObject.env this
+    let t38 : Bool ← node.crypto.RootCertStoreUsesDefaultPaths outside through t37
+    t39 := t38
+  let t40 : Bool := t39
+  let mut t43 : Bool := t40
+  if t43 then
+    let t41 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get store_
+    let t42 : Int32 ← outside.openssl.X509_STORE_set_default_paths t41
+    t43 := (t42 != (1 : Int32))
+  let t44 : Bool := t43
+  if t44 then
+    let t45 : Ptr := Ptr.null -- :2215
+    std.unique_ptr.end_unique_ptr_101 through store_
+    return t45
+  let t46 : Int32 ← outside.openssl.X509_STORE_up_ref source' -- :2218
+  if (t46 != (1 : Int32)) then
+    let t47 : Ptr := Ptr.null
+    std.unique_ptr.end_unique_ptr_101 through store_
+    return t47
+  std.unique_ptr.reset_18 through (this +ₚ at_crypto_SecureContext_crl_store_source) source' -- :2219
+  let t48 : UInt64 ← load UInt64 (trust' +ₚ at_crypto_SecureContext_cert_store_generation) -- :2220
+  let t49 : UInt64 := t48
+  store (this +ₚ at_crypto_SecureContext_crl_store_source_generation) t49
+  let t50 : UInt64 ← load UInt64 (this +ₚ at_crypto_SecureContext_cert_store_generation) -- :2221
+  let t51 : UInt64 := t50
+  store (this +ₚ at_crypto_SecureContext_crl_store_generation) t51
+  let t52 : Ptr ← std.unique_ptr.operatorIs_239_14 through (this +ₚ at_crypto_SecureContext_crl_store) store_ -- :2222
+  let t53 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (this +ₚ at_crypto_SecureContext_crl_store) -- :2223
+  let t54 : Ptr := t53
+  std.unique_ptr.end_unique_ptr_101 through store_
+  return t54
+
+/-- `node::crypto::SecureContext::GetStoreWithCRLs`, src/crypto/crypto_context.cc:2193 -/
+def crypto.SecureContext.GetStoreWithCRLs (outside : Outside) (through : Through) (this : Ptr) (source : Ptr) (trust : Ptr) : M Ptr := do
+  let mut source' : Ptr := source
+  let mut trust' : Ptr := trust
+  let t1 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_crypto_SecureContext_crl_store) -- :2195
+  let mut t3 : Bool := t1
+  if t3 then
+    let t2 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (this +ₚ at_crypto_SecureContext_crl_store_source)
+    t3 := (t2 == source')
+  let t4 : Bool := t3
+  let mut t7 : Bool := t4
+  if t7 then
+    let t5 : UInt64 ← load UInt64 (this +ₚ at_crypto_SecureContext_crl_store_source_generation)
+    let t6 : UInt64 ← load UInt64 (trust' +ₚ at_crypto_SecureContext_cert_store_generation)
+    t7 := (t5 == t6)
+  let t8 : Bool := t7
+  let mut t11 : Bool := t8
+  if t11 then
+    let t9 : UInt64 ← load UInt64 (this +ₚ at_crypto_SecureContext_crl_store_generation)
+    let t10 : UInt64 ← load UInt64 (this +ₚ at_crypto_SecureContext_cert_store_generation)
+    t11 := (t9 == t10)
+  let t12 : Bool := t11
+  if t12 then
+    let t13 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (this +ₚ at_crypto_SecureContext_crl_store) -- :2198
+    return t13
+  let store_ : Ptr ← alloc size_of_std_unique_ptr_62 -- :2201
+  let t14 : Ptr ← outside.openssl.X509_STORE_new
+  std.unique_ptr.unique_ptr_202_51 through store_ t14
+  let t15 : Ptr ← ncrypto.SSLCtxPointer.get (this +ₚ at_crypto_SecureContext_ctx) -- :2202
+  let t16 : Ptr ← outside.openssl.SSL_CTX_get_cert_store t15
+  let mut own : Ptr := t16
+  let mut flags : UInt64 := (cast UInt64 ((4 : Int32) ||| (8 : Int32))) -- :2203
+  let t17 : Bool ← std.unique_ptr.operator_bool store_ -- :2205
+  let mut t20 : Bool := (!t17)
+  if !t20 then
+    let t18 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get store_
+    let t19 : Bool ← crypto.unnamed.CopyStoreObjects outside source' t18 false
+    t20 := (!t19)
+  let t21 : Bool := t20
+  let mut t24 : Bool := t21
+  if !t24 then
+    let t22 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get store_
+    let t23 : Bool ← crypto.unnamed.CopyStoreObjects outside own t22 true
+    t24 := (!t23)
+  let t25 : Bool := t24
+  let mut t29 : Bool := t25
+  if !t29 then
+    let t26 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get store_
+    let t27 : Ptr ← outside.openssl.X509_STORE_get0_param source'
+    let t28 : Int32 ← outside.openssl.X509_STORE_set1_param t26 t27
+    t29 := (t28 != (1 : Int32))
+  let t30 : Bool := t29
+  let mut t33 : Bool := t30
+  if !t33 then
+    let t31 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get store_
+    let t32 : Int32 ← outside.openssl.X509_STORE_set_flags t31 flags
+    t33 := (t32 != (1 : Int32))
+  let t34 : Bool := t33
+  if t34 then
+    let t35 : Ptr := Ptr.null -- :2209
+    std.unique_ptr.end_unique_ptr_101 through store_
+    return t35
+  let from_2213 : Ptr ← crypto.SecureContext.GetStoreWithCRLs.from_2213 outside through this source' trust' store_ -- :2213
+  return from_2213
+
+/-- `node::crypto::SSL_CTX_use_certificate_chain`, src/crypto/crypto_context.cc:228 -/
+def node.crypto.SSL_CTX_use_certificate_chain (outside : Outside) (through : Through) (ctx : Ptr) (in_ : Ptr) (cert : Ptr) (issuer : Ptr) : M Int32 := do
+  let mut ctx' : Ptr := ctx
+  let mut cert' : Ptr := cert
+  let mut issuer' : Ptr := issuer
+  outside.openssl.ERR_clear_error -- :234
+  let x : Ptr ← alloc size_of_ncrypto_X509Pointer -- :236
+  let t1 : Ptr ← ncrypto.BIOPointer.get in_
+  let t2 : Ptr ← outside.openssl.PEM_read_bio_X509_AUX t1 Ptr.null (Ptr.code 284) Ptr.null
+  ncrypto.X509Pointer.X509Pointer_1397 through x t2
+  let t3 : Bool ← ncrypto.X509Pointer.operator_bool x -- :239
+  if (!t3) then
+    let t4 : Int32 := (0 : Int32) -- :240
+    ncrypto.X509Pointer.end_X509Pointer through x
+    return t4
+  let mut err : UInt64 := (cast UInt64 (0 : Int32)) -- :242
+  let extra_certs : Ptr ← alloc size_of_std_unique_ptr_61 -- :244
+  let t5 : Ptr ← outside.openssl.OPENSSL_sk_new_null
+  std.unique_ptr.unique_ptr_202_49 outside extra_certs t5
+  let t6 : Bool ← std.unique_ptr.operator_bool extra_certs -- :245
+  if (!t6) then
+    let t7 : Int32 := (0 : Int32) -- :246
+    std.unique_ptr.end_unique_ptr_100 outside extra_certs
+    ncrypto.X509Pointer.end_X509Pointer through x
+    return t7
+  let loop_248 : (Option Int32) ← node.crypto.SSL_CTX_use_certificate_chain.loop_248 outside through in_ x extra_certs -- :248
+  if let some answer := loop_248 then
+    return answer
+  let t18 : UInt64 ← outside.openssl.ERR_peek_last_error -- :261
+  let t19 : UInt64 := t18
+  err := t19
+  let t20 : Int32 ← outside.openssl.ERR_GET_LIB err -- :262
+  let mut t22 : Bool := (t20 == (9 : Int32))
+  if t22 then
+    let t21 : Int32 ← outside.openssl.ERR_GET_REASON err
+    t22 := (t21 == (108 : Int32))
+  let t23 : Bool := t22
+  if t23 then
+    outside.openssl.ERR_clear_error -- :264
+  else
+    let t24 : Int32 := (0 : Int32) -- :267
+    std.unique_ptr.end_unique_ptr_100 outside extra_certs
+    ncrypto.X509Pointer.end_X509Pointer through x
+    return t24
+  let t25 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get extra_certs -- :270
+  let t26 : Int32 ← crypto.unnamed.SSL_CTX_use_certificate_chain outside through ctx' x t25 cert' issuer'
+  let t27 : Int32 := t26
+  std.unique_ptr.end_unique_ptr_100 outside extra_certs
+  ncrypto.X509Pointer.end_X509Pointer through x
+  return t27
+
+/-- `node::crypto::SecureContext::AddCert`, src/crypto/crypto_context.cc:2082 -/
+def crypto.SecureContext.AddCert (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (env : Ptr) (bio : Ptr) : M Unit := do
+  let mut env' : Ptr := env
+  let clear_error_on_return : Ptr ← alloc size_of_ncrypto_ClearErrorOnReturn -- :2083
+  ncrypto.ClearErrorOnReturn.ClearErrorOnReturn_360 outside clear_error_on_return Ptr.null
+  let t1 : Bool ← ncrypto.BIOPointer.operator_bool bio -- :2085
+  if (!t1) then
+    v8.JustVoid result
+    ncrypto.ClearErrorOnReturn.end_ClearErrorOnReturn outside clear_error_on_return
+    return ()
+  ncrypto.X509Pointer.reset through (this +ₚ at_crypto_SecureContext_cert) Ptr.null -- :2086
+  ncrypto.X509Pointer.reset through (this +ₚ at_crypto_SecureContext_issuer) Ptr.null -- :2087
+  let t2 : Ptr ← ncrypto.SSLCtxPointer.get (this +ₚ at_crypto_SecureContext_ctx) -- :2092
+  let t3 : Int32 ← node.crypto.SSL_CTX_use_certificate_chain outside through t2 bio (this +ₚ at_crypto_SecureContext_cert) (this +ₚ at_crypto_SecureContext_issuer)
+  if (t3 == (0 : Int32)) then
+    let t4 : UInt64 ← outside.openssl.ERR_get_error -- :2094
+    node.crypto.ThrowCryptoError outside through env' t4 (Ptr.to 3782 0)
+    v8.Nothing_3 result -- :2095
+    ncrypto.ClearErrorOnReturn.end_ClearErrorOnReturn outside clear_error_on_return
+    return ()
+  v8.JustVoid result -- :2097
+  ncrypto.ClearErrorOnReturn.end_ClearErrorOnReturn outside clear_error_on_return
+  return ()
+
+/-- `node::crypto::LoadSystemCACertificates`, src/crypto/crypto_context.cc:963 -/
+def node.crypto.LoadSystemCACertificates (outside : Outside) (through : Through) (data' : Ptr) : M Unit := do
+  let mut data'2 : Ptr := data'
+  node.per_process.Debug_2 outside through node.DebugCategory.CRYPTO (Ptr.to 3928 0) -- :964
+  let t1 : Ptr ← node.crypto.GetSystemStoreCACertificates outside through -- :966
 
 end NodeProgram.Gen

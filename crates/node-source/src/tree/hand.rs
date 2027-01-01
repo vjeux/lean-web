@@ -2527,6 +2527,14 @@ impl<'t> Lowering<'t> {
         self.made_by(f, &ty, e, args)
     }
 
+    /// Whether an element of this name has steps for `T()`.
+    fn begins_without_a_value(&self, element: &str) -> bool {
+        let of = self.done.iter().find(|f| f.name == element);
+        of.is_none_or(|f| {
+            !matches!(&f.steps[..], [Step::Do(text)] if text.contains("(fun _ => Std.noSuch ") && text.contains("without a value\")"))
+        })
+    }
+
     /// The object that an expression in a function gives, at a place.
     fn made_by(&mut self, f: Id, ty: &Ty, e: Id, args: &[String]) -> Result<String> {
         let mut b = Body::of(self, f);
@@ -2566,6 +2574,26 @@ impl Body<'_, '_> {
     /// `T()`, as [dcl.init] has it for a value that nobody gives.
     fn made_fresh(&mut self, c: Id, at: &str) -> Result<()> {
         let n = self.node(c);
+        // The constructors without arguments of these two are templates, of which clang's tree only has those that somebody uses. Each part of a pair begins without a value ([pairs.pair], 1), and a
+        // `unique_ptr` has null and a deleter without a value ([unique.ptr.single.ctor], 2).
+        let whole = self.l.p.qualified.get(&c).cloned().unwrap_or_default();
+        if whole == "std::pair" {
+            let second = self.l.offset_in(c, &["second"])?;
+            let mut elements = Vec::new();
+            for name in ["first_type", "second_type"] {
+                let part = self.l.named_in(c, name)?;
+                ensure!(!part.is_object() || matches!(part, Ty::Class(_)), "a pair with {part:?} in it");
+                let element = self.l.element(&part)?;
+                ensure!(self.l.begins_without_a_value(&element), "`pair` without a value");
+                elements.push(element);
+            }
+            // `outside` and `through` come behind a name that stands by itself in its parentheses, or that is given by name.
+            self.act(format!(
+                "Std.Pair.empty (T1 := {}) (T2 := {}) (second := {second}) {at}",
+                elements[0], elements[1]
+            ));
+            return Ok(());
+        }
         let is_default = |b: &Self, f: &Id| {
             b.node(*f).kind == "CXXConstructorDecl"
                 && b.node(*f)

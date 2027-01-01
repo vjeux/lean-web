@@ -12,9 +12,10 @@ import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.DepsUvSrcUnixCore2
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcUtilInlHeader3
-import NodeProgram.Gen.LibraryVectorVectorHeader3
+import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
 import NodeProgram.Gen.LibraryAlgorithmRangesFindHeader
 import NodeProgram.Gen.LibraryTuple
+import NodeProgram.Gen.LibraryVectorVectorHeader3
 import NodeProgram.Gen.DepsSimdjsonSimdjsonHeader
 import NodeProgram.Gen.LibraryOptional5
 import NodeProgram.Gen.DepsUvSrcFsPoll2
@@ -50,12 +51,12 @@ def node.task_runner.GetPositionalArgs.loop_389 (result : Ptr) (args : Ptr) (it 
 
 /-- `node::task_runner::GetPositionalArgs`, src/node_task_runner.cc:383 :387 -/
 def node.task_runner.GetPositionalArgs.part_387 (result : Ptr) (args : Ptr) (dash_dash : Ptr) : M Unit := do
-  std.vector_string_view_allocator.vector_133 result -- :387
-  let t4 : UInt64 ← std.vector_string_allocator.size args -- :388
+  std.vector_string_view_allocator.vector_133_2 result -- :387
+  let t4 : UInt64 ← std.vector_string_allocator.size_12 args -- :388
   let t5 : Ptr ← alloc size_of_std_wrap_iter_12
   std.vector_OtherPrimeInfo_allocator.begin_351 t5 args
   let t6 : Int64 ← std.operatorMinus dash_dash t5
-  std.vector_string_view_allocator.reserve result (t4 - (cast UInt64 t6))
+  std.vector_string_view_allocator.reserve_2 result (t4 - (cast UInt64 t6))
   let it : Ptr ← alloc size_of_std_wrap_iter_12 -- :389
   std.wrap_iter.operatorPlus_2 it dash_dash (cast Int64 (1 : Int32))
   node.task_runner.GetPositionalArgs.loop_389 result args it -- :389
@@ -65,14 +66,14 @@ def node.task_runner.GetPositionalArgs.part_387 (result : Ptr) (args : Ptr) (das
 def node.task_runner.GetPositionalArgs (result : Ptr) (args : Ptr) : M Unit := do
   let dash_dash : Ptr ← alloc size_of_std_wrap_iter_12 -- :386
   let t1 : Ptr ← alloc size_of_std_identity
-  ranges.find.operatorCall_62 dash_dash (Ptr.to 10396 0) args (Ptr.to 11484 0) t1
+  ranges.find.operatorCall_62_9 dash_dash (Ptr.to 10396 0) args (Ptr.to 11484 0) t1
   let t2 : Ptr ← alloc size_of_std_wrap_iter_12
   std.vector_OtherPrimeInfo_allocator.end__357 t2 args
   let t3 : Bool ← std.operatorIsIs_2 dash_dash t2
   if (!t3) then
     let part_387 : Unit ← node.task_runner.GetPositionalArgs.part_387 result args dash_dash -- :387
     return part_387
-  std.vector_string_view_allocator.vector_133 result -- :397
+  std.vector_string_view_allocator.vector_133_2 result -- :397
   return ()
 
 /-- `node::task_runner::env_var_separator`, src/node_task_runner.cc:12 -/
@@ -193,7 +194,7 @@ def task_runner.ProcessRunner.ProcessRunner_15.loop_90 (this : Ptr) (argc : UInt
   for _ in Rounds.mk do -- :90
     if !(decide (i < argc)) then
       break
-    let t41 : Ptr ← std.vector_string_allocator.operatorAt_402 (this +ₚ at_task_runner_ProcessRunner_command_args) i -- :91
+    let t41 : Ptr ← std.vector_string_allocator.operatorAt_402_6 (this +ₚ at_task_runner_ProcessRunner_command_args) i -- :91
     let t42 : Ptr ← std.basic_string_char_char_traits_allocator.c_str t41
     let t43 : Ptr ← load Ptr ((this +ₚ at_task_runner_ProcessRunner_options) +ₚ at_uv_process_options_s_args)
     let t44 : Ptr ← forward t43 (toInt i) 8
@@ -232,7 +233,7 @@ def task_runner.ProcessRunner.SetEnvironmentVariables.loop_103 (this : Ptr) (env
     let t15 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
     std.basic_string_char_char_traits_allocator.operatorPlus_3 t15 name (Ptr.to 11497 0)
     std.operatorPlus_2 t14 t15 value'
-    std.vector_string_allocator.push_back_454 (this +ₚ at_task_runner_ProcessRunner_env_vars) t14
+    std.vector_string_allocator.push_back_454_7 (this +ₚ at_task_runner_ProcessRunner_env_vars) t14
     std.basic_string_char_char_traits_allocator.end_basic_string t14
     std.basic_string_char_char_traits_allocator.end_basic_string t15
     std.basic_string_char_char_traits_allocator.end_basic_string value'
@@ -247,10 +248,10 @@ def task_runner.ProcessRunner.SetEnvironmentVariables.loop_103 (this : Ptr) (env
 def task_runner.ProcessRunner.SetEnvironmentVariables.loop_135 (this : Ptr) (i'₀ : UInt64) : M UInt64 := do
   let mut i' : UInt64 := i'₀
   for _ in Rounds.mk do -- :135
-    let t31 : UInt64 ← std.vector_string_allocator.size (this +ₚ at_task_runner_ProcessRunner_env_vars)
+    let t31 : UInt64 ← std.vector_string_allocator.size_12 (this +ₚ at_task_runner_ProcessRunner_env_vars)
     if !(decide (i' < t31)) then
       break
-    let t32 : Ptr ← std.vector_string_allocator.operatorAt_402 (this +ₚ at_task_runner_ProcessRunner_env_vars) i' -- :136
+    let t32 : Ptr ← std.vector_string_allocator.operatorAt_402_6 (this +ₚ at_task_runner_ProcessRunner_env_vars) i' -- :136
     let t33 : Ptr ← std.basic_string_char_char_traits_allocator.c_str t32
     let t34 : Ptr ← load Ptr ((this +ₚ at_task_runner_ProcessRunner_options) +ₚ at_uv_process_options_s_env)
     let t35 : Ptr ← forward t34 (toInt i') 8
@@ -283,22 +284,22 @@ def task_runner.ProcessRunner.SetEnvironmentVariables (outside : Outside) (throu
   uv_os_free_environ outside through t19 t20
   let t21 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :126
   std.basic_string_char_char_traits_allocator.operatorPlus_2 t21 (Ptr.to 18542 0) (this +ₚ at_task_runner_ProcessRunner_script_name)
-  std.vector_string_allocator.push_back_454 (this +ₚ at_task_runner_ProcessRunner_env_vars) t21
+  std.vector_string_allocator.push_back_454_7 (this +ₚ at_task_runner_ProcessRunner_env_vars) t21
   std.basic_string_char_char_traits_allocator.end_basic_string t21
   let t22 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :130
   let t23 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
   node.ConvertPathToUTF8 t23 (this +ₚ at_task_runner_ProcessRunner_package_json_path)
   std.operatorPlus_4 t22 (Ptr.to 18543 0) t23
-  std.vector_string_allocator.push_back_454 (this +ₚ at_task_runner_ProcessRunner_env_vars) t22
+  std.vector_string_allocator.push_back_454_7 (this +ₚ at_task_runner_ProcessRunner_env_vars) t22
   std.basic_string_char_char_traits_allocator.end_basic_string t22
   std.basic_string_char_char_traits_allocator.end_basic_string t23
   let t24 : Ptr ← alloc size_of_std_unique_ptr_145 -- :133
-  let t25 : UInt64 ← std.vector_string_allocator.size (this +ₚ at_task_runner_ProcessRunner_env_vars)
+  let t25 : UInt64 ← std.vector_string_allocator.size_12 (this +ₚ at_task_runner_ProcessRunner_env_vars)
   let t26 : Nat := (toInt (t25 + (cast UInt64 (1 : Int32)))).toNat
   let t27 : Ptr ← alloc (t26 * 8)
   std.unique_ptr.unique_ptr_495_3 t24 t27
-  let t28 : Ptr ← std.unique_ptr.operatorIs_548_2 (this +ₚ at_task_runner_ProcessRunner_env) t24
-  std.unique_ptr.end_unique_ptr_117 t24
+  let t28 : Ptr ← std.unique_ptr.operatorIs_548_3 (this +ₚ at_task_runner_ProcessRunner_env) t24
+  std.unique_ptr.end_unique_ptr_196 t24
   let t29 : Ptr ← std.unique_ptr.get (this +ₚ at_task_runner_ProcessRunner_env) -- :134
   let t30 : Ptr := t29
   store ((this +ₚ at_task_runner_ProcessRunner_options) +ₚ at_uv_process_options_s_env) t30
@@ -306,7 +307,7 @@ def task_runner.ProcessRunner.SetEnvironmentVariables (outside : Outside) (throu
   let loop_135 : UInt64 ← task_runner.ProcessRunner.SetEnvironmentVariables.loop_135 this i' -- :135
   i' := loop_135
   let t39 : Ptr ← load Ptr ((this +ₚ at_task_runner_ProcessRunner_options) +ₚ at_uv_process_options_s_env) -- :138
-  let t40 : UInt64 ← std.vector_string_allocator.size (this +ₚ at_task_runner_ProcessRunner_env_vars)
+  let t40 : UInt64 ← std.vector_string_allocator.size_12 (this +ₚ at_task_runner_ProcessRunner_env_vars)
   let t41 : Ptr ← forward t39 (toInt t40) 8
   let t42 : Ptr := Ptr.null
   store t41 t42

@@ -2,7 +2,7 @@
 import NodeProgram.Gen.LibraryString2
 import NodeProgram.Gen.DepsNcryptoNcrypto
 import NodeProgram.Gen.LibraryUnorderedMap
-import NodeProgram.Gen.LibraryOptional
+import NodeProgram.Gen.LibraryOptional2
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader4
 import NodeProgram.Gen.LibraryUnorderedMap2
 import NodeProgram.Gen.LibraryVectorVectorHeader4
@@ -53,16 +53,16 @@ def X509Name.Entry.Entry_1626 (this : Ptr) (unnamed' : Ptr) : M Unit := do
 
 /-- `ncrypto::X509Name::Entry::~Entry`, deps/ncrypto/ncrypto.h:1626 -/
 def X509Name.Entry.end_Entry (this : Ptr) : M Unit := do
-  std.optional_string.end_optional (this +ₚ at_X509Name_Entry_value) -- :1626
+  std.optional_string.end_optional_2 (this +ₚ at_X509Name_Entry_value) -- :1626
   std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_X509Name_Entry_key)
 
 /-- `ncrypto::EVPMacCtxPointer::EVPMacCtxPointer`, deps/ncrypto/ncrypto.h:2109 -/
 def ncrypto.EVPMacCtxPointer.EVPMacCtxPointer_2109 (through : Through) (this : Ptr) : M Unit := do
-  std.unique_ptr.unique_ptr_196_8 through (this +ₚ at_ncrypto_EVPMacCtxPointer_ctx)
+  std.unique_ptr.unique_ptr_196_7 through (this +ₚ at_ncrypto_EVPMacCtxPointer_ctx)
 
 /-- `ncrypto::EVPMacPointer::EVPMacPointer`, deps/ncrypto/ncrypto.h:2032 -/
 def ncrypto.EVPMacPointer.EVPMacPointer_2032 (through : Through) (this : Ptr) : M Unit := do
-  std.unique_ptr.unique_ptr_196_9 through (this +ₚ at_ncrypto_EVPMacPointer_mac)
+  std.unique_ptr.unique_ptr_196_8 through (this +ₚ at_ncrypto_EVPMacPointer_mac)
 
 /-- `ncrypto::Result::Result`, deps/ncrypto/ncrypto.h:300 -/
 def ncrypto.Result.Result_300_2 (through : Through) (this : Ptr) (error : Ptr) (openssl_error : Ptr) : M Unit := do
@@ -86,7 +86,7 @@ def ncrypto.CipherCache.CipherCache_482 (through : Through) (this : Ptr) : M Uni
 
 /-- `ncrypto::CipherCache::~CipherCache`, deps/ncrypto/ncrypto.h:480 -/
 def ncrypto.CipherCache.end_CipherCache (through : Through) (this : Ptr) : M Unit := do
-  std.unordered_map.end_unordered_map_6 (this +ₚ at_ncrypto_CipherCache_aliases) -- :480
+  std.unordered_map.end_unordered_map_7 (this +ₚ at_ncrypto_CipherCache_aliases) -- :480
   std.vector_unique_ptr_allocator.end_vector_5 through (this +ₚ at_ncrypto_CipherCache_ciphers)
 
 end NodeProgram.Gen

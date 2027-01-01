@@ -21,10 +21,10 @@ import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.SrcNodeErrorsHeader2
 import NodeProgram.Gen.SrcBaseObjectInlHeader4
 import NodeProgram.Gen.DepsNcryptoNcrypto3
+import NodeProgram.Gen.DepsNcryptoNcrypto4
 import NodeProgram.Gen.SrcNodeDiagnosticsChannelHeader
 import NodeProgram.Gen.SrcCryptoCryptoUtil
 import NodeProgram.Gen.SrcNodeRealmInlHeader3
-import NodeProgram.Gen.DepsNcryptoNcrypto6
 import NodeProgram.Gen.SrcNodeDiagnosticsChannel3
 import NodeProgram.Gen.SrcPermissionPermissionHeader
 import NodeProgram.Gen.LibraryDeque2
@@ -33,6 +33,7 @@ import NodeProgram.Gen.SrcEnvInlHeader7
 import NodeProgram.Gen.SrcCryptoCryptoUtil3
 import NodeProgram.Gen.LibraryMutexOnceFlagHeader2
 import NodeProgram.Gen.LibraryAlgorithmFindIfHeader
+import NodeProgram.Gen.DepsNcryptoNcrypto12
 import NodeProgram.Gen.SrcEnvInlHeader8
 import NodeProgram.Gen.SrcNodeDiagnosticsChannel4
 
@@ -44,6 +45,15 @@ set_option maxRecDepth 100000
 namespace NodeProgram.Gen
 
 open Node.Cpp
+
+/-- `node::crypto::IsFipsEnabled`, src/crypto/crypto_util.cc:483 -/
+def node.crypto.IsFipsEnabled (outside : Outside) : M Bool := do
+  let fips_lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :484
+  MutexBase.ScopedLock.ScopedLock_297 outside fips_lock (Ptr.to 6783 0)
+  let t1 : Bool ← ncrypto.isFipsEnabled outside -- :485
+  let t2 : Bool := t1
+  MutexBase.ScopedLock.end_ScopedLock outside fips_lock
+  return t2
 
 /-- `node::crypto::SetEngine`, src/crypto/crypto_util.cc:1034 -/
 def node.crypto.SetEngine (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
@@ -100,6 +110,17 @@ def node.crypto.SetEngine (outside : Outside) (through : Through) (args : Ptr) :
   outside.v8.v8_ReturnValue_Set_4 t19 t23
   ncrypto.EnginePointer.end_EnginePointer outside t20
   node.Utf8Value.end_Utf8Value engine_id
+
+/-- `node::crypto::GetFipsCrypto`, src/crypto/crypto_util.cc:553 -/
+def node.crypto.GetFipsCrypto (outside : Outside) (args : Ptr) : M Unit := do
+  let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :554
+  let t1 : Ptr ← (pure (Ptr.to 16214 0))
+  MutexBase.ScopedLock.ScopedLock_297 outside lock t1
+  let t2 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :555
+  v8.FunctionCallbackInfo_Value.GetReturnValue t2 args
+  let t3 : Bool ← node.crypto.IsFipsEnabled outside
+  outside.v8.v8_ReturnValue_Set t2 (if t3 then (1 : Int32) else (0 : Int32))
+  MutexBase.ScopedLock.end_ScopedLock outside lock
 
 /-- `node::crypto::(anonymous namespace)::FipsIndicatorState::Install`, src/crypto/crypto_util.cc:254 -/
 def unnamed.FipsIndicatorState.Install (outside : Outside) (this : Ptr) : M Unit := do

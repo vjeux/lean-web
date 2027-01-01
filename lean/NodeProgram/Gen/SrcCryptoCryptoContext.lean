@@ -3,12 +3,15 @@ import NodeProgram.Gen.LibraryString
 import NodeProgram.Gen.LibraryStringView
 import NodeProgram.Gen.LibraryIteratorWrapIterHeader
 import NodeProgram.Gen.LibraryString2
+import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
 import NodeProgram.Gen.SrcUtilHeader
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcUtilInlHeader3
+import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
+import NodeProgram.Gen.LibraryAtomicAtomicHeader
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcUtilHeader2
 import NodeProgram.Gen.SrcUtilHeader3
@@ -31,8 +34,9 @@ import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.SrcNodeErrorsHeader2
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader
 import NodeProgram.Gen.DepsNcryptoNcrypto2
-import NodeProgram.Gen.SrcNodeErrorsHeader3
+import NodeProgram.Gen.DepsNcryptoNcrypto3
 import NodeProgram.Gen.SrcMemoryTrackerInlHeader2
+import NodeProgram.Gen.SrcNodeErrorsHeader3
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -50,9 +54,8 @@ def crypto.LoadCertsFromDir.operatorCall (outside : Outside) (through : Through)
 
 /-- `node::crypto::LoadCertsFromDir::::(lambda at ../src/crypto/crypto_context.cc:807:31)`, src/crypto/crypto_context.cc:807 -/
 def crypto.LoadCertsFromDir.lambda_807 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr unnamed'
-  store this t2
+  let t1 : Ptr ← load Ptr unnamed'
+  store this t1
 
 /-- `node::crypto::SecureContext::RegisterExternalReferences`, src/crypto/crypto_context.cc:1711 -/
 def crypto.SecureContext.RegisterExternalReferences (registry : Ptr) : M Unit := do
@@ -526,6 +529,45 @@ def crypto.unnamed.ThrowPFXError (outside : Outside) (through : Through) (env : 
   let t6 : Ptr := (if (str != Ptr.null) then str else (Ptr.to 3660 0)) -- :2663
   str := t6
   node.Environment.ThrowError_785 outside through env' str -- :2664
+
+/-- `node::crypto::SecureContext::Reset`, src/crypto/crypto_context.cc:1775 -/
+def crypto.SecureContext.Reset (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
+  let t1 : Bool ← ncrypto.SSLCtxPointer.operatorIsIs (this +ₚ at_crypto_SecureContext_ctx) Ptr.null -- :1776
+  if (!t1) then
+    let t2 : Ptr ← node.BaseObject.env this -- :1777
+    let t3 : Ptr ← node.Environment.external_memory_accounter t2
+    let t4 : Ptr ← node.BaseObject.env this
+    let t5 : Ptr ← node.Environment.isolate t4
+    let t6 : Int64 ← crypto.SecureContext.kExternalSize
+    outside.v8.v8_ExternalMemoryAccounter_Decrease t3 t5 (cast UInt64 t6)
+  ncrypto.SSLCtxPointer.reset_5307 through (this +ₚ at_crypto_SecureContext_ctx) Ptr.null -- :1780
+  ncrypto.X509Pointer.reset through (this +ₚ at_crypto_SecureContext_cert) Ptr.null -- :1781
+  ncrypto.X509Pointer.reset through (this +ₚ at_crypto_SecureContext_issuer) Ptr.null -- :1782
+  let t7 : Bool := false -- :1783
+  store (this +ₚ at_crypto_SecureContext_has_own_ca) t7
+  let t8 : Bool := false -- :1784
+  store (this +ₚ at_crypto_SecureContext_has_own_crl) t8
+  let t9 : UInt64 ← std.atomic_base.operatorPlusPlus_188 (Ptr.to 3610 0) -- :1788
+  let t10 : UInt64 := t9
+  store (this +ₚ at_crypto_SecureContext_cert_store_generation) t10
+  std.unique_ptr.reset_18 through (this +ₚ at_crypto_SecureContext_crl_store) Ptr.null -- :1789
+  std.unique_ptr.reset_18 through (this +ₚ at_crypto_SecureContext_crl_store_source) Ptr.null -- :1790
+
+/-- `node::crypto::SecureContext::Close`, src/crypto/crypto_context.cc:2642 -/
+def crypto.SecureContext.Close (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let sc : Ptr ← alloc 8 -- :2643
+  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :2644
+  let t2 : Ptr ← alloc size_of_v8_Local_Object
+  v8.FunctionCallbackInfo_Value.This t2 args
+  v8.Local_Value.Local_380_2 t1 t2
+  let t3 : Ptr ← node.BaseObject.FromJSObject_100 outside t1
+  let t4 : Ptr := t3
+  store sc t4
+  let t5 : Ptr ← load Ptr sc
+  if (t5 == Ptr.null) then
+    return ()
+  let t6 : Ptr ← load Ptr sc -- :2645
+  crypto.SecureContext.Reset outside through t6
 
 /-- `node::crypto::SecureContext::GetCertificateCompressionAlgorithms`, src/crypto/crypto_context.cc:2629 -/
 def crypto.SecureContext.GetCertificateCompressionAlgorithms (outside : Outside) (args : Ptr) : M Unit := do
@@ -1087,6 +1129,35 @@ def crypto.unnamed.CopyStoreObjects (outside : Outside) (src : Ptr) (dst : Ptr) 
   outside.openssl.OPENSSL_sk_pop_free t19 t20
   return ok -- :2189
 
+/-- `node::crypto::SSL_CTX_use_certificate_chain`, src/crypto/crypto_context.cc:228 :248 -/
+def node.crypto.SSL_CTX_use_certificate_chain.loop_248 (outside : Outside) (through : Through) (in_ : Ptr) (x : Ptr) (extra_certs : Ptr) : M (Option Int32) := do
+  let mut back : Option Int32 := none
+  for _ in Rounds.mk do -- :248
+    let extra : Ptr ← alloc size_of_ncrypto_X509Pointer
+    let t8 : Ptr ← ncrypto.BIOPointer.get in_
+    let t9 : Ptr ← outside.openssl.PEM_read_bio_X509 t8 Ptr.null (Ptr.code 284) Ptr.null
+    ncrypto.X509Pointer.X509Pointer_1397 through extra t9
+    let t10 : Bool ← ncrypto.X509Pointer.operator_bool extra
+    if !t10 then
+      ncrypto.X509Pointer.end_X509Pointer through extra
+      break
+    let t11 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get extra_certs -- :252
+    let t12 : Ptr ← outside.openssl.ossl_check_X509_sk_type t11
+    let t13 : Ptr ← ncrypto.X509Pointer.get extra
+    let t14 : Ptr ← outside.openssl.ossl_check_X509_type t13
+    let t15 : Int32 ← outside.openssl.OPENSSL_sk_push t12 t14
+    if (isTrue t15) then
+      let t16 : Ptr ← ncrypto.X509Pointer.release extra -- :253
+      ncrypto.X509Pointer.end_X509Pointer through extra -- :254
+      continue
+    let t17 : Int32 := (0 : Int32) -- :257
+    ncrypto.X509Pointer.end_X509Pointer through extra
+    std.unique_ptr.end_unique_ptr_100 outside extra_certs
+    ncrypto.X509Pointer.end_X509Pointer through x
+    back := some t17
+    break
+  return back
+
 /-- `node::crypto::SecureContext::SetKeylogCallback`, src/crypto/crypto_context.cc:1975 -/
 def crypto.SecureContext.SetKeylogCallback (outside : Outside) (this : Ptr) (cb : Ptr) : M Unit := do
   let mut cb' : Ptr := cb
@@ -1371,66 +1442,6 @@ def crypto.SecureContext.Init.part_1846 (outside : Outside) (through : Through) 
       return (some answer, min_version, max_version, method)
   return (none, min_version, max_version, method)
 
-/-- `node::crypto::SecureContext::Init`, src/crypto/crypto_context.cc:1805 :1843 -/
-def crypto.SecureContext.Init.part_1843 (outside : Outside) (through : Through) (env : Ptr) (min_version₀ : Int32) (max_version₀ : Int32) (method₀ : Ptr) (sslmethod : Ptr) : M (Option Unit × Int32 × Int32 × Ptr) := do
-  let mut min_version : Int32 := min_version₀
-  let mut max_version : Int32 := max_version₀
-  let mut method : Ptr := method₀
-  let t56 : Bool ← node.Utf8Value.operatorIsIs sslmethod (Ptr.to 3822 0) -- :1843
-  if t56 then
-    let t57 : Int32 := (771 : Int32) -- :1844
-    max_version := t57
-    let t58 : Ptr ← outside.openssl.TLS_client_method -- :1845
-    let t59 : Ptr := t58
-    method := t59
-  else
-    let part_1846 : (Option Unit × Int32 × Int32 × Ptr) ← crypto.SecureContext.Init.part_1846 outside through env min_version max_version method sslmethod -- :1846
-    min_version := part_1846.2.1
-    max_version := part_1846.2.2.1
-    method := part_1846.2.2.2
-    if let some answer := part_1846.1 then
-      return (some answer, min_version, max_version, method)
-  return (none, min_version, max_version, method)
-
-/-- `node::crypto::SecureContext::Init`, src/crypto/crypto_context.cc:1805 :1840 -/
-def crypto.SecureContext.Init.part_1840 (outside : Outside) (through : Through) (env : Ptr) (min_version₀ : Int32) (max_version₀ : Int32) (method₀ : Ptr) (sslmethod : Ptr) : M (Option Unit × Int32 × Int32 × Ptr) := do
-  let mut min_version : Int32 := min_version₀
-  let mut max_version : Int32 := max_version₀
-  let mut method : Ptr := method₀
-  let t52 : Bool ← node.Utf8Value.operatorIsIs sslmethod (Ptr.to 3821 0) -- :1840
-  if t52 then
-    let t53 : Int32 := (771 : Int32) -- :1841
-    max_version := t53
-    let t54 : Ptr ← outside.openssl.TLS_server_method -- :1842
-    let t55 : Ptr := t54
-    method := t55
-  else
-    let part_1843 : (Option Unit × Int32 × Int32 × Ptr) ← crypto.SecureContext.Init.part_1843 outside through env min_version max_version method sslmethod -- :1843
-    min_version := part_1843.2.1
-    max_version := part_1843.2.2.1
-    method := part_1843.2.2.2
-    if let some answer := part_1843.1 then
-      return (some answer, min_version, max_version, method)
-  return (none, min_version, max_version, method)
-
-/-- `node::crypto::SecureContext::Init`, src/crypto/crypto_context.cc:1805 :1838 -/
-def crypto.SecureContext.Init.part_1838 (outside : Outside) (through : Through) (env : Ptr) (min_version₀ : Int32) (max_version₀ : Int32) (method₀ : Ptr) (sslmethod : Ptr) : M (Option Unit × Int32 × Int32 × Ptr) := do
-  let mut min_version : Int32 := min_version₀
-  let mut max_version : Int32 := max_version₀
-  let mut method : Ptr := method₀
-  let t50 : Bool ← node.Utf8Value.operatorIsIs sslmethod (Ptr.to 3820 0) -- :1838
-  if t50 then
-    let t51 : Int32 := (771 : Int32) -- :1839
-    max_version := t51
-  else
-    let part_1840 : (Option Unit × Int32 × Int32 × Ptr) ← crypto.SecureContext.Init.part_1840 outside through env min_version max_version method sslmethod -- :1840
-    min_version := part_1840.2.1
-    max_version := part_1840.2.2.1
-    method := part_1840.2.2.2
-    if let some answer := part_1840.1 then
-      return (some answer, min_version, max_version, method)
-  return (none, min_version, max_version, method)
-
 /-- `node::crypto::InstallCertVerifyCallback`, src/crypto/crypto_context.cc:1678 -/
 def node.crypto.InstallCertVerifyCallback (outside : Outside) (ctx : Ptr) : M Unit := do
   let mut ctx' : Ptr := ctx
@@ -1453,12 +1464,5 @@ def crypto.unnamed.CheckSPKI.loop_1486 (digest : Ptr) (begin2₀ : Ptr) (end2 : 
     let t16 : Ptr := t15
     begin2 := t16
   return (back, begin2)
-
-/-- `node::crypto::X509Less::operator()`, src/crypto/crypto_context.cc:99 -/
-def crypto.X509Less.operatorCall (outside : Outside) (this : Ptr) (lhs : Ptr) (rhs : Ptr) : M Bool := do
-  let t1 : Ptr ← ncrypto.X509Pointer.get lhs -- :101
-  let t2 : Ptr ← ncrypto.X509Pointer.get rhs
-  let t3 : Int32 ← outside.openssl.X509_cmp t1 t2
-  return (decide (t3 < (0 : Int32)))
 
 end NodeProgram.Gen

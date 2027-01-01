@@ -2,6 +2,7 @@
 import NodeProgram.Gen.LibraryLocale
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader
+import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 

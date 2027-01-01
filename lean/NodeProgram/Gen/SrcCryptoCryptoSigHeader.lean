@@ -17,7 +17,7 @@ def node.crypto.kNoDsaSignature : M UInt32 := do
 
 /-- `node::crypto::Sign::SignResult::~SignResult`, src/crypto/crypto_sig.h:51 -/
 def Sign.SignResult.end_SignResult (outside : Outside) (this : Ptr) : M Unit := do
-  std.unique_ptr.end_unique_ptr_94 outside (this +ₚ at_Sign_SignResult_signature) -- :51
+  std.unique_ptr.end_unique_ptr_99 outside (this +ₚ at_Sign_SignResult_signature) -- :51
 
 /-- `node::crypto::Sign::SignResult::SignResult`, src/crypto/crypto_sig.h:55 -/
 def Sign.SignResult.SignResult_55 (outside : Outside) (this : Ptr) (err : Int32) (sig : Ptr) : M Unit := do

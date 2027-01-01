@@ -13,16 +13,14 @@ import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcUtilInlHeader3
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
 import NodeProgram.Gen.DepsV8IncludeV8MemorySpanHeader
-import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcUtilInlHeader4
+import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcNodeBuffer
-import NodeProgram.Gen.LibraryMemoryUniquePtrHeader4
 import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.SrcNodeErrorsHeader2
 import NodeProgram.Gen.DepsNcryptoNcrypto2
 import NodeProgram.Gen.DepsNcryptoNcrypto3
-import NodeProgram.Gen.DepsNcryptoNcrypto4
 import NodeProgram.Gen.DepsNcryptoNcrypto5
 import NodeProgram.Gen.DepsNcryptoNcrypto7
 import NodeProgram.Gen.DepsNcryptoNcrypto9
@@ -43,7 +41,7 @@ def node.crypto.GetPeerCert.from_335 (outside : Outside) (through : Through) (re
   if (!t37) then
     zero size_of_v8_MaybeLocal_Value result
     v8.MaybeLocal_Value.MaybeLocal_739 result
-    std.unique_ptr.end_unique_ptr_95 outside peer_certs
+    std.unique_ptr.end_unique_ptr_100 outside peer_certs
     ncrypto.X509Pointer.end_X509Pointer through cert
     ncrypto.ClearErrorOnReturn.end_ClearErrorOnReturn outside clear_error_on_return
     return ()
@@ -73,14 +71,14 @@ def node.crypto.GetPeerCert.from_335 (outside : Outside) (through : Through) (re
   if t50 then
     zero size_of_v8_MaybeLocal_Value result -- :342
     v8.MaybeLocal_Value.MaybeLocal_739 result
-    std.unique_ptr.end_unique_ptr_95 outside peer_certs
+    std.unique_ptr.end_unique_ptr_100 outside peer_certs
     ncrypto.X509Pointer.end_X509Pointer through cert
     ncrypto.ClearErrorOnReturn.end_ClearErrorOnReturn outside clear_error_on_return
     return ()
   let t51 : Ptr ← alloc size_of_v8_Local_Value -- :345
   v8.Local_Value.Local_360 t51 result'
   v8.MaybeLocal_Value.MaybeLocal_745_2 result t51
-  std.unique_ptr.end_unique_ptr_95 outside peer_certs
+  std.unique_ptr.end_unique_ptr_100 outside peer_certs
   ncrypto.X509Pointer.end_X509Pointer through cert
   ncrypto.ClearErrorOnReturn.end_ClearErrorOnReturn outside clear_error_on_return
   return ()
@@ -110,9 +108,9 @@ def crypto.unnamed.CloneSSLCerts.loop_98 (outside : Outside) (through : Through)
       t23 := (!(isTrue t22))
     let t24 : Bool := t23
     if t24 then
-      std.unique_ptr.unique_ptr_196_17 outside result -- :101
+      std.unique_ptr.unique_ptr_196_16 outside result -- :101
       ncrypto.X509Pointer.end_X509Pointer through cert'
-      std.unique_ptr.end_unique_ptr_95 outside peer_certs
+      std.unique_ptr.end_unique_ptr_100 outside peer_certs
       back := some ()
       break
     let t25 : Ptr ← ncrypto.X509Pointer.release cert' -- :103
@@ -132,8 +130,8 @@ def crypto.unnamed.CloneSSLCerts (outside : Outside) (through : Through) (result
   std.unique_ptr.unique_ptr_202_49 outside peer_certs t2
   let t3 : Bool ← std.unique_ptr.operator_bool peer_certs -- :95
   if (!t3) then
-    std.unique_ptr.unique_ptr_196_17 outside result
-    std.unique_ptr.end_unique_ptr_95 outside peer_certs
+    std.unique_ptr.unique_ptr_196_16 outside result
+    std.unique_ptr.end_unique_ptr_100 outside peer_certs
     return ()
   let t4 : Bool ← ncrypto.X509Pointer.operator_bool cert -- :96
   let mut t10 : Bool := t4
@@ -146,8 +144,8 @@ def crypto.unnamed.CloneSSLCerts (outside : Outside) (through : Through) (result
     t10 := (!(isTrue t9))
   let t11 : Bool := t10
   if t11 then
-    std.unique_ptr.unique_ptr_196_17 outside result -- :97
-    std.unique_ptr.end_unique_ptr_95 outside peer_certs
+    std.unique_ptr.unique_ptr_196_16 outside result -- :97
+    std.unique_ptr.end_unique_ptr_100 outside peer_certs
     return ()
   let mut i : Int32 := (0 : Int32) -- :98
   let loop_98 : (Option Unit × Int32) ← crypto.unnamed.CloneSSLCerts.loop_98 outside through result ssl_certs' peer_certs i -- :98
@@ -155,7 +153,7 @@ def crypto.unnamed.CloneSSLCerts (outside : Outside) (through : Through) (result
   if let some answer := loop_98.1 then
     return answer
   std.unique_ptr.unique_ptr_221_14 outside result peer_certs -- :105
-  std.unique_ptr.end_unique_ptr_95 outside peer_certs
+  std.unique_ptr.end_unique_ptr_100 outside peer_certs
   return ()
 
 /-- `node::crypto::ECPointToBuffer`, src/crypto/crypto_common.cc:259 -/
@@ -189,7 +187,7 @@ def node.crypto.ECPointToBuffer (outside : Outside) (through : Through) (result 
     node.THROW_ERR_CRYPTO_OPERATION_FAILED outside through env' t10
     zero size_of_v8_MaybeLocal_Object result -- :280
     v8.MaybeLocal_Object.MaybeLocal_739 result
-    std.unique_ptr.end_unique_ptr_94 outside bs
+    std.unique_ptr.end_unique_ptr_99 outside bs
     return ()
   let ab : Ptr ← alloc size_of_v8_Local_ArrayBuffer -- :283
   let t11 : Ptr ← node.Environment.isolate env'
@@ -209,7 +207,7 @@ def node.crypto.ECPointToBuffer (outside : Outside) (through : Through) (result 
   v8.Local_Object.Local_371 t18
   v8.MaybeLocal_Uint8Array.FromMaybe_2 t13 t14 t18
   v8.MaybeLocal_Object.MaybeLocal_745 result t13
-  std.unique_ptr.end_unique_ptr_94 outside bs
+  std.unique_ptr.end_unique_ptr_99 outside bs
   return ()
 
 /-- `node::crypto::GetEphemeralKey`, src/crypto/crypto_common.cc:206 :242 -/
@@ -300,7 +298,7 @@ def node.crypto.GetEphemeralKey.part_226 (outside : Outside) (env' : Ptr) (value
 def node.crypto.GetEphemeralKey.part_250 (outside : Outside) (ssl : Ptr) (env' : Ptr) (values : Ptr) : M Unit := do
   let name : Ptr ← alloc size_of_std_optional_string_view -- :250
   ncrypto.SSLPointer.getNegotiatedGroup outside name ssl
-  let t51 : Bool ← std.optional_string_view.operator_bool name
+  let t51 : Bool ← std.optional_string_view.operator_bool_2 name
   if t51 then
     let t52 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :251
     let t53 : Ptr ← alloc size_of_v8_Local_String
@@ -392,7 +390,7 @@ def node.crypto.GetEphemeralKey (outside : Outside) (through : Through) (result 
 /-- `node::crypto::(anonymous namespace)::maybeString`, src/crypto/crypto_common.cc:178 -/
 def crypto.unnamed.maybeString (outside : Outside) (result : Ptr) (env : Ptr) (value : Ptr) : M Unit := do
   let mut env' : Ptr := env
-  let t1 : Bool ← std.optional_storage_base_string_view_0.has_value value -- :180
+  let t1 : Bool ← std.optional_storage_base_string_view_0.has_value_2 value -- :180
   if (!t1) then
     let t2 : Ptr ← alloc size_of_v8_Local_Primitive
     let t3 : Ptr ← node.Environment.isolate env'
@@ -514,7 +512,7 @@ def node.crypto.GetTLSSession (outside : Outside) (through : Through) (result : 
   let mark_pop_error_on_return : Ptr ← alloc size_of_ncrypto_MarkPopErrorOnReturn -- :53
   ncrypto.MarkPopErrorOnReturn.MarkPopErrorOnReturn_374 outside mark_pop_error_on_return Ptr.null
   let t1 : Ptr ← outside.openssl.d2i_SSL_SESSION Ptr.null at_buf (cast Int64 length') -- :54
-  std.unique_ptr.unique_ptr_202_18 through result t1
+  std.unique_ptr.unique_ptr_202_50 through result t1
   ncrypto.MarkPopErrorOnReturn.end_MarkPopErrorOnReturn outside mark_pop_error_on_return
   return ()
 

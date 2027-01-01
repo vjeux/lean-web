@@ -17,6 +17,7 @@ import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
 import NodeProgram.Gen.DepsV8IncludeV8MemorySpanHeader
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcUtilInlHeader4
+import NodeProgram.Gen.LibraryVectorVectorHeader2
 import NodeProgram.Gen.SrcUtilHeader3
 import NodeProgram.Gen.SrcNodeBuffer
 import NodeProgram.Gen.SrcNodeErrorsHeader
@@ -33,21 +34,18 @@ import NodeProgram.Gen.SrcBaseObjectInlHeader4
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader
 import NodeProgram.Gen.DepsNcryptoNcrypto2
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader2
+import NodeProgram.Gen.DepsNcryptoNcrypto4
 import NodeProgram.Gen.SrcUtil3
 import NodeProgram.Gen.SrcCryptoCryptoCipher
 import NodeProgram.Gen.SrcCryptoCryptoCipherHeader
 import NodeProgram.Gen.SrcMemoryTrackerInlHeader2
 import NodeProgram.Gen.SrcCryptoCryptoKeysHeader
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader3
+import NodeProgram.Gen.DepsNcryptoNcrypto5
+import NodeProgram.Gen.DepsNcryptoNcrypto6
 import NodeProgram.Gen.LibraryAlgorithmSortHeader
 import NodeProgram.Gen.LibraryAlgorithmUniqueHeader
-import NodeProgram.Gen.DepsNcryptoNcrypto4
-import NodeProgram.Gen.DepsNcryptoNcrypto5
-import NodeProgram.Gen.LibraryVectorVectorHeader5
-import NodeProgram.Gen.DepsNcryptoNcrypto6
-import NodeProgram.Gen.DepsNcryptoNcrypto7
 import NodeProgram.Gen.DepsNcryptoNcrypto8
-import NodeProgram.Gen.SrcCryptoCryptoUtilHeader3
 import NodeProgram.Gen.DepsNcryptoNcrypto10
 import NodeProgram.Gen.SrcCryptoCryptoUtil3
 
@@ -113,7 +111,7 @@ def crypto.CipherBase.Final_818.part_849 (outside : Outside) (through : Through)
     let t53 : Ptr ← node.Environment.isolate t52
     outside.v8.v8_ArrayBuffer_NewBackingStore t51 t53 (cast UInt64 (0 : Int32)) v8.BackingStoreInitializationMode.kZeroInitialized v8.BackingStoreOnFailureMode.kOutOfMemory
     let t54 : Ptr ← std.unique_ptr.operatorIs_239_13 outside out' t51
-    std.unique_ptr.end_unique_ptr_94 outside t51
+    std.unique_ptr.end_unique_ptr_99 outside t51
   else
     crypto.CipherBase.Final_818.part_857 outside this out' out_len -- :857
   let mut t70 : Bool := ok -- :866
@@ -189,7 +187,7 @@ def crypto.CipherBase.Final_818 (outside : Outside) (through : Through) (this : 
   let t21 : Int32 ← ncrypto.CipherCtxPointer.getBlockSize outside (this +ₚ at_crypto_CipherBase_ctx)
   outside.v8.v8_ArrayBuffer_NewBackingStore t18 t20 (cast UInt64 t21) v8.BackingStoreInitializationMode.kUninitialized v8.BackingStoreOnFailureMode.kOutOfMemory
   let t22 : Ptr ← std.unique_ptr.operatorIs_239_13 outside out' t18
-  std.unique_ptr.end_unique_ptr_94 outside t18
+  std.unique_ptr.end_unique_ptr_99 outside t18
   let mut ok : Bool := (default : Bool) -- :844
   let t23 : UInt32 ← load UInt32 (this +ₚ at_crypto_CipherBase_kind) -- :845
   let mut t25 : Bool := ((cast Int32 t23) == (cast Int32 crypto.CipherBase.kDecipher))
@@ -216,7 +214,7 @@ def crypto.CipherBase.Final_818 (outside : Outside) (through : Through) (this : 
     let t37 : Ptr ← node.Environment.isolate t36
     outside.v8.v8_ArrayBuffer_NewBackingStore t35 t37 (cast UInt64 (0 : Int32)) v8.BackingStoreInitializationMode.kZeroInitialized v8.BackingStoreOnFailureMode.kOutOfMemory
     let t38 : Ptr ← std.unique_ptr.operatorIs_239_13 outside out' t35
-    std.unique_ptr.end_unique_ptr_94 outside t35
+    std.unique_ptr.end_unique_ptr_99 outside t35
   else
     let part_849 : Bool ← crypto.CipherBase.Final_818.part_849 outside through this out' ok -- :849
     ok := part_849
@@ -248,7 +246,7 @@ def crypto.CipherBase.Final_881 (outside : Outside) (through : Through) (args : 
     ncrypto.MarkPopErrorOnReturn.end_MarkPopErrorOnReturn outside mark_pop_error_on_return
     return ()
   let out : Ptr ← alloc size_of_std_unique_ptr_60 -- :891
-  std.unique_ptr.unique_ptr_196_16 outside out
+  std.unique_ptr.unique_ptr_196_15 outside out
   let t9 : Ptr ← load Ptr cipher -- :894
   let t10 : Bool ← crypto.CipherBase.IsAuthenticatedMode outside through t9
   let mut is_auth_mode : Bool := t10
@@ -259,7 +257,7 @@ def crypto.CipherBase.Final_881 (outside : Outside) (through : Through) (args : 
     let mut msg : Ptr := (if is_auth_mode then (Ptr.to 3376 0) else (Ptr.to 3377 0)) -- :898
     let t14 : UInt64 ← ncrypto.MarkPopErrorOnReturn.peekError outside mark_pop_error_on_return -- :902
     node.crypto.ThrowCryptoError outside through env t14 msg
-    std.unique_ptr.end_unique_ptr_94 outside out
+    std.unique_ptr.end_unique_ptr_99 outside out
     ncrypto.MarkPopErrorOnReturn.end_MarkPopErrorOnReturn outside mark_pop_error_on_return
     return ()
   let ab : Ptr ← alloc size_of_v8_Local_ArrayBuffer -- :905
@@ -282,7 +280,7 @@ def crypto.CipherBase.Final_881 (outside : Outside) (through : Through) (args : 
   v8.Local_Value.Local_371 t23
   v8.MaybeLocal_Uint8Array.FromMaybe t18 t19 t23
   outside.v8.v8_ReturnValue_Set_2 t17 t18
-  std.unique_ptr.end_unique_ptr_94 outside out
+  std.unique_ptr.end_unique_ptr_99 outside out
   ncrypto.MarkPopErrorOnReturn.end_MarkPopErrorOnReturn outside mark_pop_error_on_return
 
 /-- `node::crypto::CipherBase::SetAutoPadding`, src/crypto/crypto_cipher.cc:804 -/
@@ -336,7 +334,7 @@ def crypto.CipherBase.Update_691.from_755 (outside : Outside) (this : Ptr) (out'
     let t55 : Ptr ← node.Environment.isolate t54
     outside.v8.v8_ArrayBuffer_NewBackingStore t53 t55 (cast UInt64 (0 : Int32)) v8.BackingStoreInitializationMode.kZeroInitialized v8.BackingStoreOnFailureMode.kOutOfMemory
     let t56 : Ptr ← std.unique_ptr.operatorIs_239_13 outside out' t53
-    std.unique_ptr.end_unique_ptr_94 outside t53
+    std.unique_ptr.end_unique_ptr_99 outside t53
   else
     crypto.CipherBase.Update_691.part_757 outside this out' buf_len -- :757
   if pending_auth_failed then -- :766
@@ -375,7 +373,7 @@ def crypto.CipherBase.Update_691.from_720 (outside : Outside) (through : Through
   let t33 : Int32 ← load Int32 buf_len
   outside.v8.v8_ArrayBuffer_NewBackingStore t30 t32 (cast UInt64 t33) v8.BackingStoreInitializationMode.kUninitialized v8.BackingStoreOnFailureMode.kOutOfMemory
   let t34 : Ptr ← std.unique_ptr.operatorIs_239_13 outside out' t30
-  std.unique_ptr.end_unique_ptr_94 outside t30
+  std.unique_ptr.end_unique_ptr_99 outside t30
   let t35 : Ptr ← alloc size_of_ncrypto_Buffer_unsigned_char -- :734
   store (t35 +ₚ at_ncrypto_Buffer_unsigned_char_data) data'2
   store (t35 +ₚ at_ncrypto_Buffer_unsigned_char_len) len'
@@ -490,14 +488,14 @@ def CipherBase.Update.operatorCall (outside : Outside) (through : Through) (this
   let mark_pop_error_on_return : Ptr ← alloc size_of_ncrypto_MarkPopErrorOnReturn -- :780
   ncrypto.MarkPopErrorOnReturn.MarkPopErrorOnReturn_374 outside mark_pop_error_on_return Ptr.null
   let out : Ptr ← alloc size_of_std_unique_ptr_60 -- :781
-  std.unique_ptr.unique_ptr_196_16 outside out
+  std.unique_ptr.unique_ptr_196_15 outside out
   let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :782
   let mut env : Ptr := t1
   if (decide (size'2 > (cast UInt64 (2147483647 : Int32)))) then -- :784
     let t2 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :785
     std.basic_string_view_char_char_traits.basic_string_view_351 t2 (Ptr.to 3387 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t2
-    std.unique_ptr.end_unique_ptr_94 outside out
+    std.unique_ptr.end_unique_ptr_99 outside out
     ncrypto.MarkPopErrorOnReturn.end_MarkPopErrorOnReturn outside mark_pop_error_on_return
     return ()
   let t3 : UInt32 ← crypto.CipherBase.Update_691 outside through cipher' data'2 size'2 out -- :787
@@ -506,7 +504,7 @@ def CipherBase.Update.operatorCall (outside : Outside) (through : Through) (this
     if ((cast Int32 r) == (cast Int32 crypto.CipherBase.kErrorState)) then -- :790
       let t4 : UInt64 ← ncrypto.MarkPopErrorOnReturn.peekError outside mark_pop_error_on_return -- :791
       node.crypto.ThrowCryptoError outside through env t4 (Ptr.to 3388 0)
-    std.unique_ptr.end_unique_ptr_94 outside out -- :795
+    std.unique_ptr.end_unique_ptr_99 outside out -- :795
     ncrypto.MarkPopErrorOnReturn.end_MarkPopErrorOnReturn outside mark_pop_error_on_return
     return ()
   let ab : Ptr ← alloc size_of_v8_Local_ArrayBuffer -- :798
@@ -529,14 +527,13 @@ def CipherBase.Update.operatorCall (outside : Outside) (through : Through) (this
   v8.Local_Value.Local_371 t13
   v8.MaybeLocal_Uint8Array.FromMaybe t8 t9 t13
   outside.v8.v8_ReturnValue_Set_2 t7 t8
-  std.unique_ptr.end_unique_ptr_94 outside out
+  std.unique_ptr.end_unique_ptr_99 outside out
   ncrypto.MarkPopErrorOnReturn.end_MarkPopErrorOnReturn outside mark_pop_error_on_return
 
-/-- `node::crypto::CipherBase::Update`, src/crypto/crypto_cipher.cc:773 -/
-def crypto.CipherBase.Update_773 (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
-  let t1 : Ptr ← alloc size_of_node_crypto_CipherBase_Update -- :774
-  let t2 : Ptr ← CipherBase.Update.operator_void_CallStarCallnode__crypto__CipherBase_Star__const_v8__FunctionCallbackInfoLessv8__ValueMore_And__const_char_Star__unsigned_long t1
-  node.crypto.Decode outside through args t2
+/-- `node::crypto::CipherBase::Update::::__invoke`, src/crypto/crypto_cipher.cc:776 -/
+def CipherBase.Update.invoke (outside : Outside) (through : Through) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) (a3 : UInt64) : M Unit := do
+  let t1 : Ptr ← alloc size_of_node_crypto_CipherBase_Update
+  CipherBase.Update.operatorCall outside through t1 a0 a1 a2 a3
 
 /-- `node::crypto::CipherBase::SetAAD`, src/crypto/crypto_cipher.cc:631 :646 -/
 def crypto.CipherBase.SetAAD_631.part_646 (outside : Outside) (through : Through) (this : Ptr) (plaintext_len' : Int32) (mark_pop_error_on_return : Ptr) (outlen : Ptr) : M (Option Bool) := do
@@ -738,41 +735,6 @@ def crypto.CipherBase.GetAuthTag (outside : Outside) (through : Through) (args :
     v8.Local_Value.Local_360_2 t27 ret
     outside.v8.v8_ReturnValue_Set_2 t26 t27
 
-/-- `node::crypto::CipherBase::InitAuthenticated`, src/crypto/crypto_cipher.cc:485 :500 -/
-def crypto.CipherBase.InitAuthenticated.part_500 (outside : Outside) (through : Through) (this : Ptr) (iv_len' : Int32) (mark_pop_error_on_return : Ptr) : M (Option Bool) := do
-  let t13 : UInt32 ← load UInt32 (this +ₚ at_crypto_CipherBase_kind) -- :500
-  let mut t15 : Bool := ((cast Int32 t13) == (cast Int32 crypto.CipherBase.kDecipher))
-  if t15 then
-    let t14 : Bool ← ncrypto.isFipsEnabled outside
-    t15 := t14
-  let t16 : Bool := t15
-  if t16 then
-    let t17 : Ptr ← node.BaseObject.env this -- :501
-    let t18 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 3439 0)
-    node.THROW_ERR_CRYPTO_UNSUPPORTED_OPERATION outside through t17 t18
-    let t19 : Bool := false -- :503
-    ncrypto.MarkPopErrorOnReturn.end_MarkPopErrorOnReturn outside mark_pop_error_on_return
-    return some t19
-  if (!((decide (iv_len' ≥ (7 : Int32))) && (decide (iv_len' ≤ (13 : Int32))))) then -- :507
-    let t20 : Bool ← load Bool (Ptr.to 3443 0)
-    if !t20 then
-      store ((Ptr.to 3440 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3441 0)
-      store ((Ptr.to 3440 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3442 0)
-      store ((Ptr.to 3440 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3438 0)
-      store (Ptr.to 3443 0) true
-    node.Assert outside through (Ptr.to 3440 0)
-    stop (.check "line 507")
-  let t21 : Int32 := (2147483647 : Int32) -- :508
-  store (this +ₚ at_crypto_CipherBase_max_message_size) t21
-  if (iv_len' == (12 : Int32)) then -- :509
-    let t22 : Int32 := (16777215 : Int32)
-    store (this +ₚ at_crypto_CipherBase_max_message_size) t22
-  if (iv_len' == (13 : Int32)) then -- :510
-    let t23 : Int32 := (65535 : Int32)
-    store (this +ₚ at_crypto_CipherBase_max_message_size) t23
-  return none
-
 /-- `node::crypto::CipherBase::New`, src/crypto/crypto_cipher.cc:311 :341 -/
 def crypto.CipherBase.New.part_341 (outside : Outside) (through : Through) (args : Ptr) (auth_tag_len₀ : UInt32) : M UInt32 := do
   let mut auth_tag_len : UInt32 := auth_tag_len₀
@@ -836,11 +798,6 @@ def crypto.CipherBase.MemoryInfo (through : Through) (this : Ptr) (tracker : Ptr
   let t4 : UInt64 := t2
   node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 3500 0) t4 Ptr.null
 
-/-- `node::crypto::CipherBase::GetCiphers::::operator()`, src/crypto/crypto_cipher.cc:197 -/
-def CipherBase.GetCiphers.operatorCall (this : Ptr) (name : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← std.vector_string_allocator.emplace_back_2 t1 name -- :197
-
 /-- `node::crypto::CipherBase::GetCiphers`, src/crypto/crypto_cipher.cc:193 :204 -/
 def crypto.CipherBase.GetCiphers.loop_204 (outside : Outside) (through : Through) (env : Ptr) (ciphers : Ptr) (errored₀ : Bool) (begin2 : Ptr) (end2 : Ptr) : M Bool := do
   let mut errored : Bool := errored₀
@@ -875,7 +832,7 @@ def crypto.CipherBase.GetCiphers (outside : Outside) (through : Through) (args :
   let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :194
   let mut env : Ptr := t1
   let cipher_names : Ptr ← alloc size_of_std_vector_string_allocator -- :195
-  std.vector_string_allocator.vector_133 cipher_names
+  std.vector_string_allocator.vector_133_22 cipher_names
   let t2 : Ptr ← alloc size_of_std_function_5 -- :196
   let t3 : Ptr ← alloc size_of_node_crypto_CipherBase_GetCiphers_type
   store t3 cipher_names
@@ -922,7 +879,7 @@ def crypto.CipherBase.GetCiphers (outside : Outside) (through : Through) (args :
     outside.v8.v8_Array_New_2 t24 t25 t26 t27
     outside.v8.v8_ReturnValue_Set_5 t23 t24
   v8.LocalVector_Value.end_LocalVector ciphers
-  std.vector_string_allocator.end_vector cipher_names
+  std.vector_string_allocator.end_vector_22 cipher_names
 
 /-- `node::crypto::CipherBase::GetSSLCiphers`, src/crypto/crypto_cipher.cc:170 -/
 def crypto.CipherBase.GetSSLCiphers (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
@@ -1329,6 +1286,40 @@ def crypto.unnamed.GetCipherInfo (outside : Outside) (through : Through) (args :
     stop (.check "line 73")
   let from_75 : Unit ← crypto.unnamed.GetCipherInfo.from_75 outside through args env tmpl values -- :75
   return from_75
+
+/-- `node::crypto::PublicKeyCipher::Cipher`, src/crypto/crypto_cipher.cc:949 :971 -/
+def crypto.PublicKeyCipher.Cipher_949.part_971 (outside : Outside) (through : Through) (mark_pop_error_on_return : Ptr) (env : Ptr) (data' : Ptr) (pkey : Ptr) : M (Option Unit) := do
+  let ctx : Ptr ← alloc size_of_ncrypto_EVPKeyCtxPointer -- :972
+  ncrypto.EVPKeyPointer.newCtx outside through ctx pkey
+  let t18 : Bool ← ncrypto.EVPKeyCtxPointer.operator_bool ctx -- :973
+  if (!t18) then
+    let t19 : Bool ← load Bool (Ptr.to 3513 0)
+    if !t19 then
+      store ((Ptr.to 3510 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3511 0)
+      store ((Ptr.to 3510 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3512 0)
+      store ((Ptr.to 3510 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3514 0)
+      store (Ptr.to 3513 0) true
+    node.Assert outside through (Ptr.to 3510 0)
+    stop (.check "line 973")
+  let t20 : Bool ← ncrypto.EVPKeyCtxPointer.initForDecrypt outside ctx -- :975
+  if (!t20) then
+    let t21 : UInt64 ← outside.openssl.ERR_get_error -- :976
+    node.crypto.ThrowCryptoError outside through env t21 Ptr.null
+    ncrypto.EVPKeyCtxPointer.end_EVPKeyCtxPointer through ctx
+    crypto.KeyObjectData.end_KeyObjectData through data'
+    ncrypto.MarkPopErrorOnReturn.end_MarkPopErrorOnReturn outside mark_pop_error_on_return
+    return some ()
+  let t22 : Bool ← ncrypto.EVPKeyCtxPointer.setRsaImplicitRejection outside ctx -- :980
+  if (!t22) then
+    let t23 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :981
+    std.basic_string_view_char_char_traits.basic_string_view_351 t23 (Ptr.to 3515 0)
+    node.THROW_ERR_INVALID_ARG_VALUE outside through env t23
+    ncrypto.EVPKeyCtxPointer.end_EVPKeyCtxPointer through ctx
+    crypto.KeyObjectData.end_KeyObjectData through data'
+    ncrypto.MarkPopErrorOnReturn.end_MarkPopErrorOnReturn outside mark_pop_error_on_return
+    return some ()
+  ncrypto.EVPKeyCtxPointer.end_EVPKeyCtxPointer through ctx
+  return none
 
 /-- `node::crypto::PublicKeyCipher::Cipher`, src/crypto/crypto_cipher.cc:949 :989 -/
 def crypto.PublicKeyCipher.Cipher_949.part_989 (outside : Outside) (through : Through) (args : Ptr) (mark_pop_error_on_return : Ptr) (env : Ptr) (offset : Ptr) (data' : Ptr) (digest : Ptr) : M (Option Unit) := do

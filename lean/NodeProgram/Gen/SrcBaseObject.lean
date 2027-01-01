@@ -20,20 +20,16 @@ def node.BaseObject.IsDoneInitializing (this : Ptr) : M Bool := do
 
 /-- `node::BaseObject::CloneForMessaging`, src/base_object.cc:106 -/
 def node.BaseObject.CloneForMessaging (through : Through) (result : Ptr) (this : Ptr) : M Unit := do
-  std.unique_ptr.unique_ptr_196_13 through result -- :107
+  std.unique_ptr.unique_ptr_196_12 through result -- :107
   return ()
 
 /-- `node::BaseObject::TransferForMessaging`, src/base_object.cc:102 -/
 def node.BaseObject.TransferForMessaging (through : Through) (result : Ptr) (this : Ptr) : M Unit := do
-  std.unique_ptr.unique_ptr_196_13 through result -- :103
+  std.unique_ptr.unique_ptr_196_12 through result -- :103
   return ()
 
 /-- `node::BaseObject::GetTransferMode`, src/base_object.cc:98 -/
 def node.BaseObject.GetTransferMode (this : Ptr) : M UInt32 := do
   return node.BaseObject.kDisallowCloneAndTransfer -- :99
-
-/-- `node::BaseObject::MakeWeak::::__invoke`, src/base_object.cc:61 -/
-def BaseObject.MakeWeak.invoke (data' : Ptr) : M Unit := do
-  pure ()
 
 end NodeProgram.Gen

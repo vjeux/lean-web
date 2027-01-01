@@ -2,6 +2,7 @@
 import NodeProgram.Gen.Decided
 import NodeProgram.Gen.Decided2
 import NodeProgram.Gen.Decided3
+import NodeProgram.Gen.Decided4
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 

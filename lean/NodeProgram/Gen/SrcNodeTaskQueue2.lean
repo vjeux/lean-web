@@ -15,12 +15,12 @@ import NodeProgram.Gen.SrcNodeErrorsHeader2
 import NodeProgram.Gen.SrcNodeErrors3
 import NodeProgram.Gen.SrcTracingTraceEventLegacyInlHeader
 import NodeProgram.Gen.SrcTracingTraceEventHelperHeader
+import NodeProgram.Gen.SrcEnv3
 import NodeProgram.Gen.SrcNodeBinding
 import NodeProgram.Gen.SrcNodeTaskQueue
 import NodeProgram.Gen.SrcEnv4
 import NodeProgram.Gen.SrcNodeErrors5
 import NodeProgram.Gen.SrcEnvInlHeader3
-import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader3
 import NodeProgram.Gen.DepsV8IncludeV8PromiseHeader
 import NodeProgram.Gen.SrcEnvInlHeader5
 
@@ -186,7 +186,7 @@ def node.PromiseRejectCallback.from_88 (outside : Outside) (through : Through) (
     let t79 : Ptr ← alloc size_of_std_variant_2
     let t80 : Ptr ← alloc 8
     store t80 promise_as_obj
-    std.variant.variant_1194 t79 t80
+    std.variant.variant_1194_8 t79 t80
     node.AsyncHooks.push_async_context outside through t76 t77 t78 t79
   let from_110 : Unit ← node.PromiseRejectCallback.from_110 outside through isolate env callback args async_id trigger_async_id try_catch -- :110
   return from_110

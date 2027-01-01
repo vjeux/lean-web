@@ -13,10 +13,10 @@ import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
-import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcUtilInlHeader4
 import NodeProgram.Gen.SrcUtilHeader2
+import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcUtilHeader3
 import NodeProgram.Gen.SrcNodeBuffer
 import NodeProgram.Gen.SrcNodeErrorsHeader
@@ -26,34 +26,33 @@ import NodeProgram.Gen.SrcUtil2
 import NodeProgram.Gen.SrcBaseObjectInlHeader3
 import NodeProgram.Gen.SrcCryptoCryptoContextHeader
 import NodeProgram.Gen.SrcCryptoCryptoTlsHeader
-import NodeProgram.Gen.LibraryMemoryUniquePtrHeader4
 import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.SrcNodeErrorsHeader2
 import NodeProgram.Gen.SrcBaseObjectInlHeader4
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader
 import NodeProgram.Gen.SrcStreamBaseInlHeader
+import NodeProgram.Gen.DepsNcryptoNcrypto2
 import NodeProgram.Gen.DepsNcryptoNcrypto3
 import NodeProgram.Gen.SrcBaseObjectHeader2
 import NodeProgram.Gen.SrcCryptoCryptoUtil
 import NodeProgram.Gen.SrcCryptoCryptoTls
 import NodeProgram.Gen.SrcEnvInlHeader3
 import NodeProgram.Gen.SrcCryptoCryptoBio
-import NodeProgram.Gen.DepsNcryptoNcrypto4
 import NodeProgram.Gen.DepsNcryptoNcrypto5
+import NodeProgram.Gen.DepsNcryptoNcrypto6
 import NodeProgram.Gen.SrcCryptoCryptoBioHeader
-import NodeProgram.Gen.DepsNcryptoNcrypto7
 import NodeProgram.Gen.SrcStreamBaseHeader
 import NodeProgram.Gen.SrcStreamBase2
+import NodeProgram.Gen.SrcDebugUtilsInlHeader11
 import NodeProgram.Gen.SrcCryptoCryptoTls2
 import NodeProgram.Gen.SrcAsyncWrapInlHeader2
 import NodeProgram.Gen.SrcEnvInlHeader7
 import NodeProgram.Gen.SrcCryptoCryptoUtil3
-import NodeProgram.Gen.SrcDebugUtilsInlHeader14
+import NodeProgram.Gen.SrcCryptoCryptoContext3
 import NodeProgram.Gen.SrcCryptoCryptoCommon
-import NodeProgram.Gen.SrcCryptoCryptoX5092
 import NodeProgram.Gen.SrcCryptoCryptoTlsHeader2
 import NodeProgram.Gen.SrcStreamBase3
-import NodeProgram.Gen.SrcCryptoCryptoContext4
+import NodeProgram.Gen.SrcCryptoCryptoX5093
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -227,7 +226,7 @@ def crypto.TLSWrap.ClearIn.from_1067 (outside : Outside) (through : Through) (th
   if (t30 != t31) then
     node.Debug_3 outside through this (Ptr.to 6469 0) -- :1068
     ncrypto.MarkPopErrorOnReturn.end_MarkPopErrorOnReturn outside mark_pop_error_on_return -- :1069
-    std.unique_ptr.end_unique_ptr_94 outside bs
+    std.unique_ptr.end_unique_ptr_99 outside bs
     return ()
   let err : Ptr ← alloc 4 -- :1073
   let t32 : Ptr ← ncrypto.SSLPointer.get (this +ₚ at_crypto_TLSWrap_ssl)
@@ -250,12 +249,12 @@ def crypto.TLSWrap.ClearIn.from_1067 (outside : Outside) (through : Through) (th
     crypto.TLSWrap.InvokeQueued outside through this k.UV_EPROTO t41
     std.basic_string_char_char_traits_allocator.end_basic_string t40
     ncrypto.MarkPopErrorOnReturn.end_MarkPopErrorOnReturn outside mark_pop_error_on_return -- :1080
-    std.unique_ptr.end_unique_ptr_94 outside bs
+    std.unique_ptr.end_unique_ptr_99 outside bs
     return ()
   node.Debug_3 outside through this (Ptr.to 6471 0) -- :1083
   let t42 : Ptr ← std.unique_ptr.operatorIs_239_13 outside (this +ₚ at_crypto_TLSWrap_pending_cleartext_input) bs -- :1086
   ncrypto.MarkPopErrorOnReturn.end_MarkPopErrorOnReturn outside mark_pop_error_on_return
-  std.unique_ptr.end_unique_ptr_94 outside bs
+  std.unique_ptr.end_unique_ptr_99 outside bs
   return ()
 
 /-- `node::crypto::TLSWrap::ClearIn`, src/crypto/crypto_tls.cc:1039 -/
@@ -734,6 +733,23 @@ def crypto.TLSWrap.Cycle.loop_2445 (outside : Outside) (through : Through) (this
     store (this +ₚ at_crypto_TLSWrap_cycle_depth) t11
   return ()
 
+/-- `node::crypto::TLSWrap::ScheduleDeferredCycle`, src/crypto/crypto_tls.cc:1385 -/
+def crypto.TLSWrap.ScheduleDeferredCycle (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
+  let t1 : Bool ← loadBits Bool 3 1 ((this +ₚ at_crypto_TLSWrap_flags) +ₚ at_TLSWrap_Flags_deferred_cycle_scheduled) -- :1386
+  if t1 then
+    return ()
+  let t2 : Bool := (inBits 1 true) -- :1387
+  storeBits 3 1 ((this +ₚ at_crypto_TLSWrap_flags) +ₚ at_TLSWrap_Flags_deferred_cycle_scheduled) t2
+  let strong_ref : Ptr ← alloc size_of_node_BaseObjectPtrImpl_TLSWrap_0 -- :1389
+  node.BaseObjectPtrImpl_TLSWrap_0.BaseObjectPtrImpl_193 outside through strong_ref this
+  let t3 : Ptr ← node.BaseObject.env this -- :1390
+  let t4 : Ptr ← alloc size_of_node_crypto_TLSWrap_ScheduleDeferredCycle
+  store t4 this
+  node.BaseObjectPtrImpl_TLSWrap_0.BaseObjectPtrImpl_214 outside through (t4 +ₚ 8) strong_ref
+  node.Environment.SetImmediate_30 through t3 t4 node.CallbackFlags.kRefed
+  TLSWrap.ScheduleDeferredCycle.lambda outside through t4
+  node.BaseObjectPtrImpl_TLSWrap_0.end_BaseObjectPtrImpl outside through strong_ref
+
 /-- `node::crypto::TLSWrap::Cycle`, src/crypto/crypto_tls.cc:2433 -/
 def crypto.TLSWrap.Cycle (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : Int32 ← load Int32 (this +ₚ at_crypto_TLSWrap_cycle_depth) -- :2435
@@ -912,7 +928,7 @@ def crypto.TLSWrap.ExportKeyingMaterial.from_2286 (outside : Outside) (through :
     let t37 : UInt64 ← outside.openssl.ERR_get_error -- :2298
     node.crypto.ThrowCryptoError outside through env t37 (Ptr.to 6279 0)
     crypto.ByteSource.end_ByteSource outside context
-    std.unique_ptr.end_unique_ptr_94 outside bs
+    std.unique_ptr.end_unique_ptr_99 outside bs
     node.Utf8Value.end_Utf8Value label
     return ()
   let ab : Ptr ← alloc size_of_v8_Local_ArrayBuffer -- :2304
@@ -932,7 +948,7 @@ def crypto.TLSWrap.ExportKeyingMaterial.from_2286 (outside : Outside) (through :
   let t44 : Bool ← v8.MaybeLocal_Uint8Array.ToLocal t40 buffer
   if (!t44) then
     crypto.ByteSource.end_ByteSource outside context
-    std.unique_ptr.end_unique_ptr_94 outside bs
+    std.unique_ptr.end_unique_ptr_99 outside bs
     node.Utf8Value.end_Utf8Value label
     return ()
   let t45 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :2307
@@ -941,7 +957,7 @@ def crypto.TLSWrap.ExportKeyingMaterial.from_2286 (outside : Outside) (through :
   v8.Local_Value.Local_360_2 t46 buffer
   outside.v8.v8_ReturnValue_Set_2 t45 t46
   crypto.ByteSource.end_ByteSource outside context
-  std.unique_ptr.end_unique_ptr_94 outside bs
+  std.unique_ptr.end_unique_ptr_99 outside bs
   node.Utf8Value.end_Utf8Value label
   return ()
 
@@ -1147,15 +1163,15 @@ def crypto.TLSWrap.SetSession (outside : Outside) (through : Through) (args : Pt
   node.crypto.GetTLSSession outside through sess t13 t14
   let t15 : Bool ← std.operatorIsIs_3 sess Ptr.null -- :2123
   if t15 then
-    std.unique_ptr.end_unique_ptr_19 through sess -- :2124
+    std.unique_ptr.end_unique_ptr_105 through sess -- :2124
     return ()
   let t16 : Ptr ← load Ptr w -- :2126
   let t17 : Bool ← ncrypto.SSLPointer.setSession outside (t16 +ₚ at_crypto_TLSWrap_ssl) sess
   if (!t17) then
     node.Environment.ThrowError_785 outside through env (Ptr.to 6294 0) -- :2127
-    std.unique_ptr.end_unique_ptr_19 through sess
+    std.unique_ptr.end_unique_ptr_105 through sess
     return ()
-  std.unique_ptr.end_unique_ptr_19 through sess
+  std.unique_ptr.end_unique_ptr_105 through sess
 
 /-- `node::crypto::TLSWrap::GetX509Certificate`, src/crypto/crypto_tls.cc:2020 -/
 def crypto.TLSWrap.GetX509Certificate (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
@@ -1372,40 +1388,6 @@ def crypto.TLSWrap.SetKeyCert (outside : Outside) (through : Through) (args : Pt
     node.Environment.ThrowTypeError outside through env (Ptr.to 6310 0) -- :1969
     return ()
 
-/-- `node::crypto::TLSWrap::CertCbDone`, src/crypto/crypto_tls.cc:1863 :1878 -/
-def crypto.TLSWrap.CertCbDone.part_1878 (outside : Outside) (through : Through) (env : Ptr) (w : Ptr) (ctx : Ptr) : M (Option Unit) := do
-  let t25 : Ptr ← alloc size_of_v8_Local_Value -- :1878
-  let t26 : Ptr ← alloc size_of_v8_Local_Object
-  v8.Local_Value.As_3 t26 ctx
-  v8.Local_Value.Local_380_2 t25 t26
-  let t27 : Ptr ← node.BaseObject.Unwrap_4 outside t25
-  let mut sc : Ptr := t27
-  if (!(sc != Ptr.null)) then -- :1879
-    let t28 : Bool ← load Bool (Ptr.to 6330 0)
-    if !t28 then
-      store ((Ptr.to 6328 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6329 0)
-      store ((Ptr.to 6328 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6313 0)
-      store ((Ptr.to 6328 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6327 0)
-      store (Ptr.to 6330 0) true
-    node.Assert outside through (Ptr.to 6328 0)
-    stop (.check "line 1879")
-  let t29 : Ptr ← alloc size_of_node_BaseObjectPtrImpl_SecureContext_0 -- :1881
-  node.BaseObjectPtrImpl_SecureContext_0.BaseObjectPtrImpl_193 outside through t29 sc
-  let t30 : Ptr ← load Ptr w
-  let t31 : Ptr ← node.BaseObjectPtrImpl_SecureContext_0.operatorIs_244 outside through (t30 +ₚ at_crypto_TLSWrap_sni_context) t29
-  node.BaseObjectPtrImpl_SecureContext_0.end_BaseObjectPtrImpl outside through t29
-  let t32 : Ptr ← load Ptr w -- :1883
-  let t33 : Bool ← crypto.TLSWrap.UseSecureContext outside through t32 sc false
-  if (!t33) then
-    let t34 : UInt64 ← outside.openssl.ERR_get_error -- :1886
-    let mut err : UInt64 := t34
-    node.crypto.ThrowCryptoError outside through env err (Ptr.to 6331 0) -- :1887
-    return some ()
-  let t35 : Bool ← crypto.SecureContext.HasCertCompression sc -- :1895
-  if t35 then
-    crypto.TLSWrap.CertCbDone.part_1896 outside w sc -- :1896
-  return none
-
 /-- `node::crypto::TLSWrap::ResumeAfterCertCb`, src/crypto/crypto_tls.cc:1542 -/
 def crypto.TLSWrap.ResumeAfterCertCb (outside : Outside) (through : Through) (arg : Ptr) : M Unit := do
   let mut arg' : Ptr := arg
@@ -1422,5 +1404,27 @@ def TLSWrap.ScheduleDeferredCycle.operatorCall (outside : Outside) (through : Th
   let t3 : Bool ← ncrypto.SSLPointer.operator_bool (t1 +ₚ at_crypto_TLSWrap_ssl) -- :1392
   if t3 then
     crypto.TLSWrap.Cycle outside through t1
+
+/-- `node::crypto::TLSWrap::CreateShutdownWrap`, src/crypto/crypto_tls.cc:1355 -/
+def crypto.TLSWrap.CreateShutdownWrap (through : Through) (this : Ptr) (req_wrap_object : Ptr) : M Ptr := do
+  let t1 : Ptr ← crypto.TLSWrap.underlying_stream this -- :1356
+  let t2 : Ptr ← alloc size_of_v8_Local_Object
+  v8.Local_Object.Local_360 t2 req_wrap_object
+  let t3 : Ptr ← through.virtual_ZN4node10StreamBase18CreateShutdownWrapEN2v85LocalINS1_6ObjectEEE t1 t2
+  return t3
+
+/-- `node::crypto::TLSWrap::ReadStop`, src/crypto/crypto_tls.cc:1126 -/
+def crypto.TLSWrap.ReadStop (outside : Outside) (through : Through) (this : Ptr) : M Int32 := do
+  node.Debug_3 outside through this (Ptr.to 6455 0) -- :1127
+  let t1 : Ptr ← crypto.TLSWrap.underlying_stream this -- :1128
+  let mut t2 : Int32 := (default : Int32)
+  if (t1 != Ptr.null) then
+    let t3 : Ptr ← crypto.TLSWrap.underlying_stream this
+    let t4 : Int32 ← through.virtual_ZN4node14StreamResource8ReadStopEv t3
+    t2 := t4
+  else
+    t2 := (0 : Int32)
+  let t5 : Int32 := t2
+  return t5
 
 end NodeProgram.Gen

@@ -11,14 +11,14 @@ import NodeProgram.Gen.SrcDebugUtilsHeader
 import NodeProgram.Gen.DepsV8IncludeV8PersistentHandleHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
 import NodeProgram.Gen.DepsV8IncludeV8IsolateHeader
+import NodeProgram.Gen.LibraryVectorVectorHeader3
 import NodeProgram.Gen.LibraryOptional3
 import NodeProgram.Gen.LibraryArray2
 import NodeProgram.Gen.SrcEnv4
 import NodeProgram.Gen.LibraryUnorderedMap2
-import NodeProgram.Gen.LibraryVectorVectorHeader4
 import NodeProgram.Gen.DepsV8IncludeV8PersistentHandleHeader2
 import NodeProgram.Gen.DepsV8IncludeV8IsolateHeader2
-import NodeProgram.Gen.SrcEnv14
+import NodeProgram.Gen.SrcEnv13
 import NodeProgram.Gen.SrcEnv24
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -29,362 +29,6 @@ set_option maxRecDepth 100000
 namespace NodeProgram.Gen
 
 open Node.Cpp
-
-/-- `node::IsolateData::DeserializeProperties`, src/env.cc:423 :450 -/
-def node.IsolateData.DeserializeProperties.from_450_2 (outside : Outside) (through : Through) (this : Ptr) (info' : Ptr) (i₀ : UInt64) (isolate_scope : Ptr) (handle_scope : Ptr) : M Unit := do
-  let mut i : UInt64 := i₀
-  let maybe_field'28 : Ptr ← alloc size_of_v8_MaybeLocal_Symbol
-  let t348 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t349 : UInt64 := i
-  let t350 : UInt64 := (t349 + (1 : UInt64))
-  i := t350
-  let t351 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t349
-  let t352 : UInt64 ← load UInt64 t351
-  v8.Isolate.GetDataFromSnapshotOnce_1914_5 outside maybe_field'28 t348 t352
-  let field'28 : Ptr ← alloc size_of_v8_Local_Symbol
-  v8.Local_Symbol.Local_371 field'28
-  let t353 : Bool ← v8.MaybeLocal_Symbol.ToLocal maybe_field'28 field'28
-  if (!t353) then
-    let t354 : Ptr ← outside.c.place_of_stderr
-    let t355 : Ptr ← load Ptr t354
-    let t356 : Ptr ← alloc 0
-    let t357 : Int32 ← outside.c.fprintf t355 (Ptr.to 8471 0) t356
-  let t358 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t359 : Ptr ← alloc size_of_v8_Local_Symbol
-  v8.Local_Symbol.Local_360 t359 field'28
-  v8.Eternal_Symbol.Set outside (this +ₚ at_node_IsolateData_constructor_key_symbol) t358 t359
-  let maybe_field'29 : Ptr ← alloc size_of_v8_MaybeLocal_Symbol
-  let t360 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t361 : UInt64 := i
-  let t362 : UInt64 := (t361 + (1 : UInt64))
-  i := t362
-  let t363 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t361
-  let t364 : UInt64 ← load UInt64 t363
-  v8.Isolate.GetDataFromSnapshotOnce_1914_5 outside maybe_field'29 t360 t364
-  let field'29 : Ptr ← alloc size_of_v8_Local_Symbol
-  v8.Local_Symbol.Local_371 field'29
-  let t365 : Bool ← v8.MaybeLocal_Symbol.ToLocal maybe_field'29 field'29
-  if (!t365) then
-    let t366 : Ptr ← outside.c.place_of_stderr
-    let t367 : Ptr ← load Ptr t366
-    let t368 : Ptr ← alloc 0
-    let t369 : Int32 ← outside.c.fprintf t367 (Ptr.to 8472 0) t368
-  let t370 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t371 : Ptr ← alloc size_of_v8_Local_Symbol
-  v8.Local_Symbol.Local_360 t371 field'29
-  v8.Eternal_Symbol.Set outside (this +ₚ at_node_IsolateData_handle_onclose_symbol) t370 t371
-  let maybe_field'30 : Ptr ← alloc size_of_v8_MaybeLocal_Symbol
-  let t372 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t373 : UInt64 := i
-  let t374 : UInt64 := (t373 + (1 : UInt64))
-  i := t374
-  let t375 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t373
-  let t376 : UInt64 ← load UInt64 t375
-  v8.Isolate.GetDataFromSnapshotOnce_1914_5 outside maybe_field'30 t372 t376
-  let field'30 : Ptr ← alloc size_of_v8_Local_Symbol
-  v8.Local_Symbol.Local_371 field'30
-  let t377 : Bool ← v8.MaybeLocal_Symbol.ToLocal maybe_field'30 field'30
-  if (!t377) then
-    let t378 : Ptr ← outside.c.place_of_stderr
-    let t379 : Ptr ← load Ptr t378
-    let t380 : Ptr ← alloc 0
-    let t381 : Int32 ← outside.c.fprintf t379 (Ptr.to 8473 0) t380
-  let t382 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t383 : Ptr ← alloc size_of_v8_Local_Symbol
-  v8.Local_Symbol.Local_360 t383 field'30
-  v8.Eternal_Symbol.Set outside (this +ₚ at_node_IsolateData_no_message_symbol) t382 t383
-  let maybe_field'31 : Ptr ← alloc size_of_v8_MaybeLocal_Symbol
-  let t384 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t385 : UInt64 := i
-  let t386 : UInt64 := (t385 + (1 : UInt64))
-  i := t386
-  let t387 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t385
-  let t388 : UInt64 ← load UInt64 t387
-  v8.Isolate.GetDataFromSnapshotOnce_1914_5 outside maybe_field'31 t384 t388
-  let field'31 : Ptr ← alloc size_of_v8_Local_Symbol
-  v8.Local_Symbol.Local_371 field'31
-  let t389 : Bool ← v8.MaybeLocal_Symbol.ToLocal maybe_field'31 field'31
-  if (!t389) then
-    let t390 : Ptr ← outside.c.place_of_stderr
-    let t391 : Ptr ← load Ptr t390
-    let t392 : Ptr ← alloc 0
-    let t393 : Int32 ← outside.c.fprintf t391 (Ptr.to 8474 0) t392
-  let t394 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t395 : Ptr ← alloc size_of_v8_Local_Symbol
-  v8.Local_Symbol.Local_360 t395 field'31
-  v8.Eternal_Symbol.Set outside (this +ₚ at_node_IsolateData_messaging_deserialize_symbol) t394 t395
-  let maybe_field'32 : Ptr ← alloc size_of_v8_MaybeLocal_Symbol
-  let t396 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t397 : UInt64 := i
-  let t398 : UInt64 := (t397 + (1 : UInt64))
-  i := t398
-  let t399 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t397
-  let t400 : UInt64 ← load UInt64 t399
-  v8.Isolate.GetDataFromSnapshotOnce_1914_5 outside maybe_field'32 t396 t400
-  let field'32 : Ptr ← alloc size_of_v8_Local_Symbol
-  v8.Local_Symbol.Local_371 field'32
-  let t401 : Bool ← v8.MaybeLocal_Symbol.ToLocal maybe_field'32 field'32
-  if (!t401) then
-    let t402 : Ptr ← outside.c.place_of_stderr
-    let t403 : Ptr ← load Ptr t402
-    let t404 : Ptr ← alloc 0
-    let t405 : Int32 ← outside.c.fprintf t403 (Ptr.to 8475 0) t404
-  let t406 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t407 : Ptr ← alloc size_of_v8_Local_Symbol
-  v8.Local_Symbol.Local_360 t407 field'32
-  v8.Eternal_Symbol.Set outside (this +ₚ at_node_IsolateData_imported_cjs_symbol) t406 t407
-  let maybe_field'33 : Ptr ← alloc size_of_v8_MaybeLocal_Symbol
-  let t408 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t409 : UInt64 := i
-  let t410 : UInt64 := (t409 + (1 : UInt64))
-  i := t410
-  let t411 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t409
-  let t412 : UInt64 ← load UInt64 t411
-  v8.Isolate.GetDataFromSnapshotOnce_1914_5 outside maybe_field'33 t408 t412
-  let field'33 : Ptr ← alloc size_of_v8_Local_Symbol
-  v8.Local_Symbol.Local_371 field'33
-  let t413 : Bool ← v8.MaybeLocal_Symbol.ToLocal maybe_field'33 field'33
-  if (!t413) then
-    let t414 : Ptr ← outside.c.place_of_stderr
-    let t415 : Ptr ← load Ptr t414
-    let t416 : Ptr ← alloc 0
-    let t417 : Int32 ← outside.c.fprintf t415 (Ptr.to 8476 0) t416
-  let t418 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t419 : Ptr ← alloc size_of_v8_Local_Symbol
-  v8.Local_Symbol.Local_360 t419 field'33
-  v8.Eternal_Symbol.Set outside (this +ₚ at_node_IsolateData_messaging_transfer_symbol) t418 t419
-  let from_0_3 : Unit ← node.IsolateData.DeserializeProperties.from_0_3 outside through this info' i isolate_scope handle_scope -- :0
-  return from_0_3
-
-/-- `node::IsolateData::DeserializeProperties`, src/env.cc:423 :450 -/
-def node.IsolateData.DeserializeProperties.from_450 (outside : Outside) (through : Through) (this : Ptr) (info' : Ptr) (i₀ : UInt64) (isolate_scope : Ptr) (handle_scope : Ptr) : M Unit := do
-  let mut i : UInt64 := i₀
-  let maybe_field'22 : Ptr ← alloc size_of_v8_MaybeLocal_Symbol -- :450
-  let t276 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t277 : UInt64 := i
-  let t278 : UInt64 := (t277 + (1 : UInt64))
-  i := t278
-  let t279 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t277
-  let t280 : UInt64 ← load UInt64 t279
-  v8.Isolate.GetDataFromSnapshotOnce_1914_5 outside maybe_field'22 t276 t280
-  let field'22 : Ptr ← alloc size_of_v8_Local_Symbol
-  v8.Local_Symbol.Local_371 field'22
-  let t281 : Bool ← v8.MaybeLocal_Symbol.ToLocal maybe_field'22 field'22
-  if (!t281) then
-    let t282 : Ptr ← outside.c.place_of_stderr
-    let t283 : Ptr ← load Ptr t282
-    let t284 : Ptr ← alloc 0
-    let t285 : Int32 ← outside.c.fprintf t283 (Ptr.to 8465 0) t284
-  let t286 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t287 : Ptr ← alloc size_of_v8_Local_Symbol
-  v8.Local_Symbol.Local_360 t287 field'22
-  v8.Eternal_Symbol.Set outside (this +ₚ at_node_IsolateData_fs_use_promises_symbol) t286 t287
-  let maybe_field'23 : Ptr ← alloc size_of_v8_MaybeLocal_Symbol
-  let t288 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t289 : UInt64 := i
-  let t290 : UInt64 := (t289 + (1 : UInt64))
-  i := t290
-  let t291 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t289
-  let t292 : UInt64 ← load UInt64 t291
-  v8.Isolate.GetDataFromSnapshotOnce_1914_5 outside maybe_field'23 t288 t292
-  let field'23 : Ptr ← alloc size_of_v8_Local_Symbol
-  v8.Local_Symbol.Local_371 field'23
-  let t293 : Bool ← v8.MaybeLocal_Symbol.ToLocal maybe_field'23 field'23
-  if (!t293) then
-    let t294 : Ptr ← outside.c.place_of_stderr
-    let t295 : Ptr ← load Ptr t294
-    let t296 : Ptr ← alloc 0
-    let t297 : Int32 ← outside.c.fprintf t295 (Ptr.to 8466 0) t296
-  let t298 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t299 : Ptr ← alloc size_of_v8_Local_Symbol
-  v8.Local_Symbol.Local_360 t299 field'23
-  v8.Eternal_Symbol.Set outside (this +ₚ at_node_IsolateData_async_id_symbol) t298 t299
-  let maybe_field'24 : Ptr ← alloc size_of_v8_MaybeLocal_Symbol
-  let t300 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t301 : UInt64 := i
-  let t302 : UInt64 := (t301 + (1 : UInt64))
-  i := t302
-  let t303 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t301
-  let t304 : UInt64 ← load UInt64 t303
-  v8.Isolate.GetDataFromSnapshotOnce_1914_5 outside maybe_field'24 t300 t304
-  let field'24 : Ptr ← alloc size_of_v8_Local_Symbol
-  v8.Local_Symbol.Local_371 field'24
-  let t305 : Bool ← v8.MaybeLocal_Symbol.ToLocal maybe_field'24 field'24
-  if (!t305) then
-    let t306 : Ptr ← outside.c.place_of_stderr
-    let t307 : Ptr ← load Ptr t306
-    let t308 : Ptr ← alloc 0
-    let t309 : Int32 ← outside.c.fprintf t307 (Ptr.to 8467 0) t308
-  let t310 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t311 : Ptr ← alloc size_of_v8_Local_Symbol
-  v8.Local_Symbol.Local_360 t311 field'24
-  v8.Eternal_Symbol.Set outside (this +ₚ at_node_IsolateData_ffi_sb_shared_buffer_symbol) t310 t311
-  let maybe_field'25 : Ptr ← alloc size_of_v8_MaybeLocal_Symbol
-  let t312 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t313 : UInt64 := i
-  let t314 : UInt64 := (t313 + (1 : UInt64))
-  i := t314
-  let t315 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t313
-  let t316 : UInt64 ← load UInt64 t315
-  v8.Isolate.GetDataFromSnapshotOnce_1914_5 outside maybe_field'25 t312 t316
-  let field'25 : Ptr ← alloc size_of_v8_Local_Symbol
-  v8.Local_Symbol.Local_371 field'25
-  let t317 : Bool ← v8.MaybeLocal_Symbol.ToLocal maybe_field'25 field'25
-  if (!t317) then
-    let t318 : Ptr ← outside.c.place_of_stderr
-    let t319 : Ptr ← load Ptr t318
-    let t320 : Ptr ← alloc 0
-    let t321 : Int32 ← outside.c.fprintf t319 (Ptr.to 8468 0) t320
-  let t322 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t323 : Ptr ← alloc size_of_v8_Local_Symbol
-  v8.Local_Symbol.Local_360 t323 field'25
-  v8.Eternal_Symbol.Set outside (this +ₚ at_node_IsolateData_ffi_sb_invoke_slow_symbol) t322 t323
-  let maybe_field'26 : Ptr ← alloc size_of_v8_MaybeLocal_Symbol
-  let t324 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t325 : UInt64 := i
-  let t326 : UInt64 := (t325 + (1 : UInt64))
-  i := t326
-  let t327 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t325
-  let t328 : UInt64 ← load UInt64 t327
-  v8.Isolate.GetDataFromSnapshotOnce_1914_5 outside maybe_field'26 t324 t328
-  let field'26 : Ptr ← alloc size_of_v8_Local_Symbol
-  v8.Local_Symbol.Local_371 field'26
-  let t329 : Bool ← v8.MaybeLocal_Symbol.ToLocal maybe_field'26 field'26
-  if (!t329) then
-    let t330 : Ptr ← outside.c.place_of_stderr
-    let t331 : Ptr ← load Ptr t330
-    let t332 : Ptr ← alloc 0
-    let t333 : Int32 ← outside.c.fprintf t331 (Ptr.to 8469 0) t332
-  let t334 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t335 : Ptr ← alloc size_of_v8_Local_Symbol
-  v8.Local_Symbol.Local_360 t335 field'26
-  v8.Eternal_Symbol.Set outside (this +ₚ at_node_IsolateData_ffi_sb_arguments_symbol) t334 t335
-  let maybe_field'27 : Ptr ← alloc size_of_v8_MaybeLocal_Symbol
-  let t336 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t337 : UInt64 := i
-  let t338 : UInt64 := (t337 + (1 : UInt64))
-  i := t338
-  let t339 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t337
-  let t340 : UInt64 ← load UInt64 t339
-  v8.Isolate.GetDataFromSnapshotOnce_1914_5 outside maybe_field'27 t336 t340
-  let field'27 : Ptr ← alloc size_of_v8_Local_Symbol
-  v8.Local_Symbol.Local_371 field'27
-  let t341 : Bool ← v8.MaybeLocal_Symbol.ToLocal maybe_field'27 field'27
-  if (!t341) then
-    let t342 : Ptr ← outside.c.place_of_stderr
-    let t343 : Ptr ← load Ptr t342
-    let t344 : Ptr ← alloc 0
-    let t345 : Int32 ← outside.c.fprintf t343 (Ptr.to 8470 0) t344
-  let t346 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t347 : Ptr ← alloc size_of_v8_Local_Symbol
-  v8.Local_Symbol.Local_360 t347 field'27
-  v8.Eternal_Symbol.Set outside (this +ₚ at_node_IsolateData_ffi_sb_return_symbol) t346 t347
-  let from_450_2 : Unit ← node.IsolateData.DeserializeProperties.from_450_2 outside through this info' i isolate_scope handle_scope -- :450
-  return from_450_2
-
-/-- `node::IsolateData::DeserializeProperties`, src/env.cc:423 :0 -/
-def node.IsolateData.DeserializeProperties.from_0_2 (outside : Outside) (through : Through) (this : Ptr) (info' : Ptr) (i₀ : UInt64) (isolate_scope : Ptr) (handle_scope : Ptr) (maybe_field'17 : Ptr) (t216 : Ptr) : M Unit := do
-  let mut i : UInt64 := i₀
-  let t217 : UInt64 := i
-  let t218 : UInt64 := (t217 + (1 : UInt64))
-  i := t218
-  let t219 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t217
-  let t220 : UInt64 ← load UInt64 t219
-  v8.Isolate.GetDataFromSnapshotOnce_1914_6 outside maybe_field'17 t216 t220
-  let field'17 : Ptr ← alloc size_of_v8_Local_Private
-  v8.Local_Private.Local_371 field'17
-  let t221 : Bool ← v8.MaybeLocal_Private.ToLocal maybe_field'17 field'17
-  if (!t221) then
-    let t222 : Ptr ← outside.c.place_of_stderr
-    let t223 : Ptr ← load Ptr t222
-    let t224 : Ptr ← alloc 0
-    let t225 : Int32 ← outside.c.fprintf t223 (Ptr.to 8460 0) t224
-  let t226 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t227 : Ptr ← alloc size_of_v8_Local_Private
-  v8.Local_Private.Local_360 t227 field'17
-  v8.Eternal_Private.Set outside (this +ₚ at_node_IsolateData_napi_wrapper) t226 t227
-  let maybe_field'18 : Ptr ← alloc size_of_v8_MaybeLocal_Private
-  let t228 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t229 : UInt64 := i
-  let t230 : UInt64 := (t229 + (1 : UInt64))
-  i := t230
-  let t231 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t229
-  let t232 : UInt64 ← load UInt64 t231
-  v8.Isolate.GetDataFromSnapshotOnce_1914_6 outside maybe_field'18 t228 t232
-  let field'18 : Ptr ← alloc size_of_v8_Local_Private
-  v8.Local_Private.Local_371 field'18
-  let t233 : Bool ← v8.MaybeLocal_Private.ToLocal maybe_field'18 field'18
-  if (!t233) then
-    let t234 : Ptr ← outside.c.place_of_stderr
-    let t235 : Ptr ← load Ptr t234
-    let t236 : Ptr ← alloc 0
-    let t237 : Int32 ← outside.c.fprintf t235 (Ptr.to 8461 0) t236
-  let t238 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t239 : Ptr ← alloc size_of_v8_Local_Private
-  v8.Local_Private.Local_360 t239 field'18
-  v8.Eternal_Private.Set outside (this +ₚ at_node_IsolateData_untransferable_object_private_symbol) t238 t239
-  let maybe_field'19 : Ptr ← alloc size_of_v8_MaybeLocal_Private
-  let t240 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t241 : UInt64 := i
-  let t242 : UInt64 := (t241 + (1 : UInt64))
-  i := t242
-  let t243 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t241
-  let t244 : UInt64 ← load UInt64 t243
-  v8.Isolate.GetDataFromSnapshotOnce_1914_6 outside maybe_field'19 t240 t244
-  let field'19 : Ptr ← alloc size_of_v8_Local_Private
-  v8.Local_Private.Local_371 field'19
-  let t245 : Bool ← v8.MaybeLocal_Private.ToLocal maybe_field'19 field'19
-  if (!t245) then
-    let t246 : Ptr ← outside.c.place_of_stderr
-    let t247 : Ptr ← load Ptr t246
-    let t248 : Ptr ← alloc 0
-    let t249 : Int32 ← outside.c.fprintf t247 (Ptr.to 8462 0) t248
-  let t250 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t251 : Ptr ← alloc size_of_v8_Local_Private
-  v8.Local_Private.Local_360 t251 field'19
-  v8.Eternal_Private.Set outside (this +ₚ at_node_IsolateData_exit_info_private_symbol) t250 t251
-  let maybe_field'20 : Ptr ← alloc size_of_v8_MaybeLocal_Private
-  let t252 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t253 : UInt64 := i
-  let t254 : UInt64 := (t253 + (1 : UInt64))
-  i := t254
-  let t255 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t253
-  let t256 : UInt64 ← load UInt64 t255
-  v8.Isolate.GetDataFromSnapshotOnce_1914_6 outside maybe_field'20 t252 t256
-  let field'20 : Ptr ← alloc size_of_v8_Local_Private
-  v8.Local_Private.Local_371 field'20
-  let t257 : Bool ← v8.MaybeLocal_Private.ToLocal maybe_field'20 field'20
-  if (!t257) then
-    let t258 : Ptr ← outside.c.place_of_stderr
-    let t259 : Ptr ← load Ptr t258
-    let t260 : Ptr ← alloc 0
-    let t261 : Int32 ← outside.c.fprintf t259 (Ptr.to 8463 0) t260
-  let t262 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t263 : Ptr ← alloc size_of_v8_Local_Private
-  v8.Local_Private.Local_360 t263 field'20
-  v8.Eternal_Private.Set outside (this +ₚ at_node_IsolateData_promise_trace_id) t262 t263
-  let maybe_field'21 : Ptr ← alloc size_of_v8_MaybeLocal_Private
-  let t264 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t265 : UInt64 := i
-  let t266 : UInt64 := (t265 + (1 : UInt64))
-  i := t266
-  let t267 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t265
-  let t268 : UInt64 ← load UInt64 t267
-  v8.Isolate.GetDataFromSnapshotOnce_1914_6 outside maybe_field'21 t264 t268
-  let field'21 : Ptr ← alloc size_of_v8_Local_Private
-  v8.Local_Private.Local_371 field'21
-  let t269 : Bool ← v8.MaybeLocal_Private.ToLocal maybe_field'21 field'21
-  if (!t269) then
-    let t270 : Ptr ← outside.c.place_of_stderr
-    let t271 : Ptr ← load Ptr t270
-    let t272 : Ptr ← alloc 0
-    let t273 : Int32 ← outside.c.fprintf t271 (Ptr.to 8464 0) t272
-  let t274 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t275 : Ptr ← alloc size_of_v8_Local_Private
-  v8.Local_Private.Local_360 t275 field'21
-  v8.Eternal_Private.Set outside (this +ₚ at_node_IsolateData_source_map_data_private_symbol) t274 t275
-  let from_450 : Unit ← node.IsolateData.DeserializeProperties.from_450 outside through this info' i isolate_scope handle_scope -- :450
-  return from_450
 
 /-- `node::IsolateData::DeserializeProperties`, src/env.cc:423 :0 -/
 def node.IsolateData.DeserializeProperties.from_0 (outside : Outside) (through : Through) (this : Ptr) (info' : Ptr) (i₀ : UInt64) (isolate_scope : Ptr) (handle_scope : Ptr) (maybe_field'11 : Ptr) (t144 : Ptr) : M Unit := do
@@ -774,7 +418,7 @@ def node.IsolateData.IsolateData_635.from_647 (outside : Outside) (through : Thr
   let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :658
   MutexBase.ScopedLock.ScopedLock_297 outside lock (Ptr.to 7611 0)
   let it : Ptr ← alloc size_of_std_hash_map_iterator___hash_iterator_6 -- :659
-  std.unordered_map.find_1393_4 it (Ptr.to 7612 0) cppgc_id
+  std.unordered_map.find_1393_5 it (Ptr.to 7612 0) cppgc_id
   let t7 : Ptr ← alloc size_of_std_hash_map_iterator___hash_iterator_6 -- :660
   std.unordered_map.end__1224 t7 (Ptr.to 7612 0)
   let t8 : Bool ← std.hash_map_iterator___hash_iterator.operatorIsIs it t7
@@ -888,5 +532,255 @@ def node.IsolateData.IsolateData_635.from_0_4 (outside : Outside) (through : Thr
   store (this +ₚ at_node_IsolateData_environment_count) (cast UInt64 (0 : Int32))
   let from_647 : Unit ← node.IsolateData.IsolateData_635.from_647 outside through this snapshot_data' -- :647
   return from_647
+
+/-- `node::IsolateData::IsolateData`, src/env.cc:635 :0 -/
+def node.IsolateData.IsolateData_635.from_0_3 (outside : Outside) (through : Through) (this : Ptr) (options : Ptr) (isolate' : Ptr) (event_loop' : Ptr) (platform'2 : Ptr) (node_allocator' : Ptr) (snapshot_data' : Ptr) : M Unit := do
+  v8.Eternal_DictionaryTemplate.Eternal_47 (this +ₚ at_node_IsolateData_a_record_template)
+  v8.Eternal_DictionaryTemplate.Eternal_47 (this +ₚ at_node_IsolateData_aaaa_record_template)
+  v8.Eternal_FunctionTemplate.Eternal_47 (this +ₚ at_node_IsolateData_async_wrap_ctor_template)
+  v8.Eternal_ObjectTemplate.Eternal_47 (this +ₚ at_node_IsolateData_binding_data_default_template)
+  v8.Eternal_FunctionTemplate.Eternal_47 (this +ₚ at_node_IsolateData_blob_constructor_template)
+  v8.Eternal_FunctionTemplate.Eternal_47 (this +ₚ at_node_IsolateData_blob_reader_constructor_template)
+  v8.Eternal_FunctionTemplate.Eternal_47 (this +ₚ at_node_IsolateData_blocklist_constructor_template)
+  v8.Eternal_DictionaryTemplate.Eternal_47 (this +ₚ at_node_IsolateData_caa_record_template)
+  v8.Eternal_DictionaryTemplate.Eternal_47 (this +ₚ at_node_IsolateData_callsite_template)
+  v8.Eternal_DictionaryTemplate.Eternal_47 (this +ₚ at_node_IsolateData_cipherinfo_detail_template)
+  v8.Eternal_DictionaryTemplate.Eternal_47 (this +ₚ at_node_IsolateData_cipherinfo_template)
+  v8.Eternal_DictionaryTemplate.Eternal_47 (this +ₚ at_node_IsolateData_cname_record_template)
+  v8.Eternal_DictionaryTemplate.Eternal_47 (this +ₚ at_node_IsolateData_compiled_function_cjs_template)
+  v8.Eternal_DictionaryTemplate.Eternal_47 (this +ₚ at_node_IsolateData_compiled_function_template)
+  v8.Eternal_ObjectTemplate.Eternal_47 (this +ₚ at_node_IsolateData_contextify_global_template)
+  v8.Eternal_ObjectTemplate.Eternal_47 (this +ₚ at_node_IsolateData_contextify_wrapper_template)
+  v8.Eternal_DictionaryTemplate.Eternal_47 (this +ₚ at_node_IsolateData_cpu_usage_template)
+  v8.Eternal_FunctionTemplate.Eternal_47 (this +ₚ at_node_IsolateData_crypto_cryptokey_constructor_template)
+  v8.Eternal_FunctionTemplate.Eternal_47 (this +ₚ at_node_IsolateData_crypto_key_object_handle_constructor)
+  v8.Eternal_FunctionTemplate.Eternal_47 (this +ₚ at_node_IsolateData_crypto_key_object_constructor_template)
+  v8.Eternal_ObjectTemplate.Eternal_47 (this +ₚ at_node_IsolateData_env_proxy_template)
+  v8.Eternal_FunctionTemplate.Eternal_47 (this +ₚ at_node_IsolateData_env_proxy_ctor_template)
+  v8.Eternal_DictionaryTemplate.Eternal_47 (this +ₚ at_node_IsolateData_ephemeral_key_template)
+  v8.Eternal_ObjectTemplate.Eternal_47 (this +ₚ at_node_IsolateData_dir_instance_template)
+  v8.Eternal_DictionaryTemplate.Eternal_47 (this +ₚ at_node_IsolateData_dns_ns_record_template)
+  v8.Eternal_FunctionTemplate.Eternal_47 (this +ₚ at_node_IsolateData_dtls_context_constructor_template)
+  v8.Eternal_FunctionTemplate.Eternal_47 (this +ₚ at_node_IsolateData_dtls_endpoint_constructor_template)
+  v8.Eternal_FunctionTemplate.Eternal_47 (this +ₚ at_node_IsolateData_dtls_session_constructor_template)
+  v8.Eternal_ObjectTemplate.Eternal_47 (this +ₚ at_node_IsolateData_fd_constructor_template)
+  v8.Eternal_ObjectTemplate.Eternal_47 (this +ₚ at_node_IsolateData_fdclose_constructor_template)
+  v8.Eternal_FunctionTemplate.Eternal_47 (this +ₚ at_node_IsolateData_ffi_dynamic_library_constructor_template)
+  v8.Eternal_FunctionTemplate.Eternal_47 (this +ₚ at_node_IsolateData_ffi_function_constructor_template)
+  v8.Eternal_ObjectTemplate.Eternal_47 (this +ₚ at_node_IsolateData_ffi_uncacheable_placeholder_template)
+  v8.Eternal_ObjectTemplate.Eternal_47 (this +ₚ at_node_IsolateData_filehandlereadwrap_template)
+  v8.Eternal_DictionaryTemplate.Eternal_47 (this +ₚ at_node_IsolateData_fips_indicator_event_template)
+  v8.Eternal_DictionaryTemplate.Eternal_47 (this +ₚ at_node_IsolateData_free_list_statistics_template)
+  v8.Eternal_ObjectTemplate.Eternal_47 (this +ₚ at_node_IsolateData_fsreqpromise_constructor_template)
+  v8.Eternal_FunctionTemplate.Eternal_47 (this +ₚ at_node_IsolateData_handle_wrap_ctor_template)
+  v8.Eternal_DictionaryTemplate.Eternal_47 (this +ₚ at_node_IsolateData_heap_statistics_template)
+  v8.Eternal_DictionaryTemplate.Eternal_47 (this +ₚ at_node_IsolateData_v8_heap_statistics_template)
+  v8.Eternal_FunctionTemplate.Eternal_47 (this +ₚ at_node_IsolateData_histogram_ctor_template)
+  v8.Eternal_ObjectTemplate.Eternal_47 (this +ₚ at_node_IsolateData_http2settings_constructor_template)
+  v8.Eternal_FunctionTemplate.Eternal_47 (this +ₚ at_node_IsolateData_http2stream_constructor_template)
+  v8.Eternal_ObjectTemplate.Eternal_47 (this +ₚ at_node_IsolateData_http2ping_constructor_template)
+  v8.Eternal_ObjectTemplate.Eternal_47 (this +ₚ at_node_IsolateData_i18n_converter_template)
+  v8.Eternal_FunctionTemplate.Eternal_47 (this +ₚ at_node_IsolateData_intervalhistogram_constructor_template)
+  v8.Eternal_FunctionTemplate.Eternal_47 (this +ₚ at_node_IsolateData_iterationhistogram_constructor_template)
+  v8.Eternal_DictionaryTemplate.Eternal_47 (this +ₚ at_node_IsolateData_iter_template)
+  v8.Eternal_FunctionTemplate.Eternal_47 (this +ₚ at_node_IsolateData_js_transferable_constructor_template)
+  v8.Eternal_FunctionTemplate.Eternal_47 (this +ₚ at_node_IsolateData_libuv_stream_wrap_ctor_template)
+  v8.Eternal_FunctionTemplate.Eternal_47 (this +ₚ at_node_IsolateData_lock_holder_constructor_template)
+  v8.Eternal_DictionaryTemplate.Eternal_47 (this +ₚ at_node_IsolateData_lock_info_template)
+  v8.Eternal_DictionaryTemplate.Eternal_47 (this +ₚ at_node_IsolateData_lock_query_template)
+  v8.Eternal_FunctionTemplate.Eternal_47 (this +ₚ at_node_IsolateData_message_port_constructor_template)
+  v8.Eternal_FunctionTemplate.Eternal_47 (this +ₚ at_node_IsolateData_module_wrap_constructor_template)
+  v8.Eternal_DictionaryTemplate.Eternal_47 (this +ₚ at_node_IsolateData_mx_record_template)
+  v8.Eternal_DictionaryTemplate.Eternal_47 (this +ₚ at_node_IsolateData_naptr_record_template)
+  v8.Eternal_DictionaryTemplate.Eternal_47 (this +ₚ at_node_IsolateData_object_stats_template)
+  v8.Eternal_DictionaryTemplate.Eternal_47 (this +ₚ at_node_IsolateData_page_stats_template)
+  v8.Eternal_DictionaryTemplate.Eternal_47 (this +ₚ at_node_IsolateData_permission_diagnostic_channel_message)
+  v8.Eternal_FunctionTemplate.Eternal_47 (this +ₚ at_node_IsolateData_pipe_constructor_template)
+  v8.Eternal_FunctionTemplate.Eternal_47 (this +ₚ at_node_IsolateData_script_context_constructor_template)
+  v8.Eternal_FunctionTemplate.Eternal_47 (this +ₚ at_node_IsolateData_secure_context_constructor_template)
+  v8.Eternal_FunctionTemplate.Eternal_47 (this +ₚ at_node_IsolateData_shutdown_wrap_template)
+  v8.Eternal_DictionaryTemplate.Eternal_47 (this +ₚ at_node_IsolateData_soa_record_template)
+  v8.Eternal_FunctionTemplate.Eternal_47 (this +ₚ at_node_IsolateData_socketaddress_constructor_template)
+  v8.Eternal_DictionaryTemplate.Eternal_47 (this +ₚ at_node_IsolateData_space_stats_template)
+  v8.Eternal_DictionaryTemplate.Eternal_47 (this +ₚ at_node_IsolateData_sqlite_column_template)
+  v8.Eternal_FunctionTemplate.Eternal_47 (this +ₚ at_node_IsolateData_sqlite_database_constructor_template)
+  v8.Eternal_ObjectTemplate.Eternal_47 (this +ₚ at_node_IsolateData_sqlite_limits_template)
+  v8.Eternal_DictionaryTemplate.Eternal_47 (this +ₚ at_node_IsolateData_sqlite_run_result_template)
+  v8.Eternal_FunctionTemplate.Eternal_47 (this +ₚ at_node_IsolateData_sqlite_statement_sync_constructor_template)
+  v8.Eternal_FunctionTemplate.Eternal_47 (this +ₚ at_node_IsolateData_sqlite_statement_sync_iterator_constructor_template)
+  v8.Eternal_FunctionTemplate.Eternal_47 (this +ₚ at_node_IsolateData_sqlite_session_constructor_template)
+  v8.Eternal_FunctionTemplate.Eternal_47 (this +ₚ at_node_IsolateData_sqlite_tag_store_constructor_template)
+  v8.Eternal_DictionaryTemplate.Eternal_47 (this +ₚ at_node_IsolateData_srv_record_template)
+  v8.Eternal_ObjectTemplate.Eternal_47 (this +ₚ at_node_IsolateData_streambaseoutputstream_constructor_template)
+  v8.Eternal_FunctionTemplate.Eternal_47 (this +ₚ at_node_IsolateData_tcp_constructor_template)
+  v8.Eternal_DictionaryTemplate.Eternal_47 (this +ₚ at_node_IsolateData_tlsa_record_template)
+  v8.Eternal_FunctionTemplate.Eternal_47 (this +ₚ at_node_IsolateData_tty_constructor_template)
+  v8.Eternal_DictionaryTemplate.Eternal_47 (this +ₚ at_node_IsolateData_txt_record_template)
+  v8.Eternal_DictionaryTemplate.Eternal_47 (this +ₚ at_node_IsolateData_urlpatterncomponentresult_template)
+  v8.Eternal_DictionaryTemplate.Eternal_47 (this +ₚ at_node_IsolateData_urlpatterninit_template)
+  v8.Eternal_DictionaryTemplate.Eternal_47 (this +ₚ at_node_IsolateData_urlpatternresult_template)
+  v8.Eternal_FunctionTemplate.Eternal_47 (this +ₚ at_node_IsolateData_write_wrap_template)
+  v8.Eternal_ObjectTemplate.Eternal_47 (this +ₚ at_node_IsolateData_worker_cpu_profile_taker_template)
+  v8.Eternal_ObjectTemplate.Eternal_47 (this +ₚ at_node_IsolateData_worker_cpu_usage_taker_template)
+  v8.Eternal_ObjectTemplate.Eternal_47 (this +ₚ at_node_IsolateData_worker_heap_profile_taker_template)
+  v8.Eternal_ObjectTemplate.Eternal_47 (this +ₚ at_node_IsolateData_worker_heap_snapshot_taker_template)
+  v8.Eternal_ObjectTemplate.Eternal_47 (this +ₚ at_node_IsolateData_worker_heap_statistics_taker_template)
+  v8.Eternal_FunctionTemplate.Eternal_47 (this +ₚ at_node_IsolateData_x509_constructor_template)
+  v8.Eternal_DictionaryTemplate.Eternal_47 (this +ₚ at_node_IsolateData_x509_dictionary_template)
+  v8.Eternal_Private.Eternal_47 (this +ₚ at_node_IsolateData_per_realm_async_hooks_after_function)
+  v8.Eternal_Private.Eternal_47 (this +ₚ at_node_IsolateData_per_realm_async_hooks_before_function)
+  v8.Eternal_Private.Eternal_47 (this +ₚ at_node_IsolateData_per_realm_async_hooks_callback_trampoline)
+  v8.Eternal_Private.Eternal_47 (this +ₚ at_node_IsolateData_per_realm_async_hooks_binding)
+  v8.Eternal_Private.Eternal_47 (this +ₚ at_node_IsolateData_per_realm_async_hooks_destroy_function)
+  v8.Eternal_Private.Eternal_47 (this +ₚ at_node_IsolateData_per_realm_async_hooks_init_function)
+  v8.Eternal_Private.Eternal_47 (this +ₚ at_node_IsolateData_per_realm_async_hooks_promise_resolve_function)
+  v8.Eternal_Private.Eternal_47 (this +ₚ at_node_IsolateData_per_realm_buffer_prototype_object)
+  v8.Eternal_Private.Eternal_47 (this +ₚ at_node_IsolateData_per_realm_crypto_internal_cryptokey_constructor)
+  v8.Eternal_Private.Eternal_47 (this +ₚ at_node_IsolateData_per_realm_crypto_internal_x509_certificate_constructor)
+  v8.Eternal_Private.Eternal_47 (this +ₚ at_node_IsolateData_per_realm_crypto_key_object_private_constructor)
+  v8.Eternal_Private.Eternal_47 (this +ₚ at_node_IsolateData_per_realm_crypto_key_object_public_constructor)
+  v8.Eternal_Private.Eternal_47 (this +ₚ at_node_IsolateData_per_realm_crypto_key_object_secret_constructor)
+  v8.Eternal_Private.Eternal_47 (this +ₚ at_node_IsolateData_per_realm_enhance_fatal_stack_after_inspector)
+  v8.Eternal_Private.Eternal_47 (this +ₚ at_node_IsolateData_per_realm_enhance_fatal_stack_before_inspector)
+  v8.Eternal_Private.Eternal_47 (this +ₚ at_node_IsolateData_per_realm_get_source_map_error_source)
+  v8.Eternal_Private.Eternal_47 (this +ₚ at_node_IsolateData_per_realm_host_import_module_dynamically_callback)
+  v8.Eternal_Private.Eternal_47 (this +ₚ at_node_IsolateData_per_realm_host_import_meta_resolve_initializer)
+  v8.Eternal_Private.Eternal_47 (this +ₚ at_node_IsolateData_per_realm_host_initialize_import_meta_object_callback)
+  v8.Eternal_Private.Eternal_47 (this +ₚ at_node_IsolateData_per_realm_http2session_on_altsvc_function)
+  v8.Eternal_Private.Eternal_47 (this +ₚ at_node_IsolateData_per_realm_http2session_on_error_function)
+  v8.Eternal_Private.Eternal_47 (this +ₚ at_node_IsolateData_per_realm_http2session_on_frame_error_function)
+  v8.Eternal_Private.Eternal_47 (this +ₚ at_node_IsolateData_per_realm_http2session_on_goaway_data_function)
+  v8.Eternal_Private.Eternal_47 (this +ₚ at_node_IsolateData_per_realm_http2session_on_headers_function)
+  v8.Eternal_Private.Eternal_47 (this +ₚ at_node_IsolateData_per_realm_http2session_on_origin_function)
+  v8.Eternal_Private.Eternal_47 (this +ₚ at_node_IsolateData_per_realm_http2session_on_ping_function)
+  v8.Eternal_Private.Eternal_47 (this +ₚ at_node_IsolateData_per_realm_http2session_on_priority_function)
+  v8.Eternal_Private.Eternal_47 (this +ₚ at_node_IsolateData_per_realm_http2session_on_settings_function)
+  let from_0_4 : Unit ← node.IsolateData.IsolateData_635.from_0_4 outside through this options isolate' event_loop' platform'2 node_allocator' snapshot_data' -- :0
+  return from_0_4
+
+/-- `node::IsolateData::IsolateData`, src/env.cc:635 :0 -/
+def node.IsolateData.IsolateData_635.from_0_2 (outside : Outside) (through : Through) (this : Ptr) (options : Ptr) (isolate' : Ptr) (event_loop' : Ptr) (platform'2 : Ptr) (node_allocator' : Ptr) (snapshot_data' : Ptr) : M Unit := do
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_onnewsession_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_onocspresponse_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_onreadstart_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_onreadstop_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_onshutdown_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_onsignal_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_onunpipe_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_onwrite_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_ongracefulclosecomplete_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_openssl_error_stack)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_operationerror_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_options_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_original_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_output_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_overlapped_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_p256_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_p384_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_p521_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_parameters_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_parse_error_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_password_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_path_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_pathname_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_pending_handle_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_permission_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_phase_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_pid_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_pointer_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_ping_rtt_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_pipe_source_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_pipe_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_pipe_target_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_port1_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_port2_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_port_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_primordials_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_process_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_progress_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_promise_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_protocol_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_prototype_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_psk_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_public_exponent_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_rate_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_raw_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_rdns_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_read_host_object_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_readable_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_read_bigints_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_reason_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_remaining_pages_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_rename_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_required_module_facade_url_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_required_module_facade_source_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_require_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_resource_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_result_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_return_arrays_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_return_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_salt_length_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_secp256k1_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_search_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_servername_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_session_id_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_set_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_shared_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_shell_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_signal_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_sink_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_size_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_sni_context_err_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_sni_context_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_source_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_source_map_url_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_source_url_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_specifier_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_sql_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_stack_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_start_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_state_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_stats_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_status_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_stdio_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_step_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_stream_average_duration_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_stream_count_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_synthetic_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_syscall_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_then_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_thread_id_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_thread_name_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_tls_group_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_ticketkeycallback_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_timeout_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_time_to_first_byte_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_time_to_first_byte_sent_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_time_to_first_header_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_tls_ticket_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_total_pages_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_transfer_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_transfer_unsupported_type_str)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_ttl_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_type_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_uid_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_unknown_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_url_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_usages_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_username_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_value_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_verify_error_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_version_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_windows_hide_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_windows_verbatim_arguments_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_wrap_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_writable_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_write_host_object_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_write_queue_size_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_write_status_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_zlib_string)
+  v8.Eternal_String.Eternal_47 (this +ₚ at_node_IsolateData_zstd_string)
+  let from_0_3 : Unit ← node.IsolateData.IsolateData_635.from_0_3 outside through this options isolate' event_loop' platform'2 node_allocator' snapshot_data' -- :0
+  return from_0_3
 
 end NodeProgram.Gen

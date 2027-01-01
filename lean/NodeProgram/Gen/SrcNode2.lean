@@ -9,9 +9,10 @@ import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcNodeInternalsHeader
 import NodeProgram.Gen.SrcNodeMutexHeader
-import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.LibraryAtomicAtomicHeader
 import NodeProgram.Gen.SrcEnvInlHeader
+import NodeProgram.Gen.LibraryVectorVectorHeader2
+import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.LibraryAtomicMemoryOrderHeader
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -267,7 +268,7 @@ def node.ProcessGlobalArgsInternal.loop_843 (errors'2 : Ptr) (v8_args_as_char_pt
     let t91 : Ptr ← load Ptr t90
     std.basic_string_char_char_traits_allocator.basic_string_1082 t89 t91
     std.operatorPlus_4 t88 (Ptr.to 10407 0) t89
-    std.vector_string_allocator.push_back_454 errors'2 t88
+    std.vector_string_allocator.push_back_454_3 errors'2 t88
     std.basic_string_char_char_traits_allocator.end_basic_string t88
     std.basic_string_char_char_traits_allocator.end_basic_string t89
     let t92 : UInt64 := i'
@@ -279,10 +280,10 @@ def node.ProcessGlobalArgsInternal.loop_843 (errors'2 : Ptr) (v8_args_as_char_pt
 def node.ProcessGlobalArgsInternal.loop_835 (v8_args : Ptr) (v8_args_as_char_ptr : Ptr) (i₀ : UInt64) : M UInt64 := do
   let mut i : UInt64 := i₀
   for _ in Rounds.mk do -- :835
-    let t77 : UInt64 ← std.vector_string_allocator.size v8_args
+    let t77 : UInt64 ← std.vector_string_allocator.size_5 v8_args
     if !(decide (i < t77)) then
       break
-    let t78 : Ptr ← std.vector_string_allocator.operatorAt_402 v8_args i -- :836
+    let t78 : Ptr ← std.vector_string_allocator.operatorAt_402_2 v8_args i -- :836
     let t79 : Ptr ← std.basic_string_char_char_traits_allocator.data_1724 t78
     let t80 : Ptr ← std.vector.operatorAt_402_2 v8_args_as_char_ptr i
     let t81 : Ptr := t79
@@ -298,7 +299,7 @@ def node.ProcessGlobalArgsInternal.part_835 (outside : Outside) (v8_args : Ptr) 
   let loop_835 : UInt64 ← node.ProcessGlobalArgsInternal.loop_835 v8_args v8_args_as_char_ptr i -- :835
   i := loop_835
   let argc : Ptr ← alloc 4 -- :837
-  let t84 : UInt64 ← std.vector_string_allocator.size v8_args
+  let t84 : UInt64 ← std.vector_string_allocator.size_5 v8_args
   store argc (cast Int32 t84)
   let t85 : Ptr ← std.vector.data_441 v8_args_as_char_ptr -- :838
   outside.v8.v8_V8_SetFlagsFromCommandLine argc t85 true
@@ -309,9 +310,9 @@ def node.ProcessGlobalArgsInternal.part_835 (outside : Outside) (v8_args : Ptr) 
 /-- `node::ProcessGlobalArgsInternal`, src/node.cc:747 :833 -/
 def node.ProcessGlobalArgsInternal.from_833 (outside : Outside) (through : Through) (errors'2 : Ptr) (v8_args : Ptr) (lock : Ptr) (revert_error : Ptr) (env_opts : Ptr) : M Int32 := do
   let v8_args_as_char_ptr : Ptr ← alloc size_of_std_vector_10 -- :833
-  let t75 : UInt64 ← std.vector_string_allocator.size v8_args
+  let t75 : UInt64 ← std.vector_string_allocator.size_5 v8_args
   std.vector.vector_144_3 v8_args_as_char_ptr t75
-  let t76 : UInt64 ← std.vector_string_allocator.size v8_args -- :834
+  let t76 : UInt64 ← std.vector_string_allocator.size_5 v8_args -- :834
   if (decide (t76 > (cast UInt64 (0 : Int32)))) then
     node.ProcessGlobalArgsInternal.part_835 outside v8_args v8_args_as_char_ptr -- :835
   let mut i' : UInt64 := (cast UInt64 (1 : Int32)) -- :843
@@ -320,18 +321,18 @@ def node.ProcessGlobalArgsInternal.from_833 (outside : Outside) (through : Throu
   let t94 : UInt64 ← std.vector.size_3 v8_args_as_char_ptr -- :846
   if (decide (t94 > (cast UInt64 (1 : Int32)))) then
     let t95 : Int32 := node.ExitCode.kInvalidCommandLineArgument -- :847
-    std.vector.end_vector_9 v8_args_as_char_ptr
+    std.vector.end_vector_12 v8_args_as_char_ptr
     std.shared_ptr_EnvironmentOptions.end_shared_ptr through env_opts
     std.basic_string_char_char_traits_allocator.end_basic_string revert_error
     MutexBase.ScopedLock.end_ScopedLock outside lock
-    std.vector_string_allocator.end_vector v8_args
+    std.vector_string_allocator.end_vector_63 v8_args
     return t95
   let t96 : Int32 := node.ExitCode.kNoFailure -- :849
-  std.vector.end_vector_9 v8_args_as_char_ptr
+  std.vector.end_vector_12 v8_args_as_char_ptr
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through env_opts
   std.basic_string_char_char_traits_allocator.end_basic_string revert_error
   MutexBase.ScopedLock.end_ScopedLock outside lock
-  std.vector_string_allocator.end_vector v8_args
+  std.vector_string_allocator.end_vector_63 v8_args
   return t96
 
 /-- `node::InitializeNodeWithArgsInternal`, src/node.cc:872 :1063 -/
@@ -347,7 +348,7 @@ def node.InitializeNodeWithArgsInternal.part_1063 (exec_argv' : Ptr) (errors'2 :
   if (decide (seen > (cast UInt64 (1 : Int32)))) then -- :1067
     let t112 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :1068
     std.basic_string_char_char_traits_allocator.basic_string_1082 t112 (Ptr.to 10390 0)
-    std.vector_string_allocator.push_back_454 errors'2 t112
+    std.vector_string_allocator.push_back_454_3 errors'2 t112
     std.basic_string_char_char_traits_allocator.end_basic_string t112
   return ()
 
@@ -356,19 +357,19 @@ def node.InitializeNodeWithArgsInternal.part_964 (outside : Outside) (through : 
   if t44 == (2 : Int32) then
     let t45 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :964
     let t46 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-    let t47 : Ptr ← std.optional_string_view.operatorStar_812 config_path
+    let t47 : Ptr ← std.optional_string_view.operatorStar_812_3 config_path
     std.basic_string_char_char_traits_allocator.basic_string_1174 t46 t47
     std.operatorPlus_3 t45 t46 (Ptr.to 10379 0)
-    std.vector_string_allocator.push_back_454 errors'2 t45
+    std.vector_string_allocator.push_back_454_3 errors'2 t45
     std.basic_string_char_char_traits_allocator.end_basic_string t45
     std.basic_string_char_char_traits_allocator.end_basic_string t46
   else if t44 == (1 : Int32) then
     let t48 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :967
     let t49 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-    let t50 : Ptr ← std.optional_string_view.operatorStar_812 config_path
+    let t50 : Ptr ← std.optional_string_view.operatorStar_812_3 config_path
     std.basic_string_char_char_traits_allocator.basic_string_1174 t49 t50
     std.operatorPlus_3 t48 t49 (Ptr.to 10374 0)
-    std.vector_string_allocator.push_back_454 errors'2 t48
+    std.vector_string_allocator.push_back_454_3 errors'2 t48
     std.basic_string_char_char_traits_allocator.end_basic_string t48
     std.basic_string_char_char_traits_allocator.end_basic_string t49
   else

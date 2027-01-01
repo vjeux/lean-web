@@ -6,9 +6,9 @@ import NodeProgram.Gen.DepsUvSrcUnixCore
 import NodeProgram.Gen.DepsV8IncludeV8HandleBaseHeader
 import NodeProgram.Gen.LibraryString2
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
+import NodeProgram.Gen.LibraryMemorySharedPtrHeader
 import NodeProgram.Gen.SrcUtilHeader
 import NodeProgram.Gen.SrcBaseObjectInlHeader
-import NodeProgram.Gen.DepsV8IncludeV8PrimitiveHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
 import NodeProgram.Gen.SrcNodePlatform
@@ -17,47 +17,47 @@ import NodeProgram.Gen.SrcNodeMutexHeader
 import NodeProgram.Gen.SrcUtilInlHeader3
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
 import NodeProgram.Gen.DepsV8IncludeV8MemorySpanHeader
-import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcUtilInlHeader4
 import NodeProgram.Gen.SrcUtilHeader2
 import NodeProgram.Gen.SrcAsyncWrapHeader
 import NodeProgram.Gen.DepsV8IncludeV8ProfilerHeader
+import NodeProgram.Gen.SrcUtilHeader3
 import NodeProgram.Gen.SrcEnv2
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
 import NodeProgram.Gen.SrcBaseObjectInlHeader2
 import NodeProgram.Gen.SrcNodeWorkerHeader
+import NodeProgram.Gen.LibraryOptional2
 import NodeProgram.Gen.DepsV8IncludeV8ContextHeader
 import NodeProgram.Gen.SrcUtil2
 import NodeProgram.Gen.SrcBaseObjectInlHeader3
 import NodeProgram.Gen.DepsV8IncludeV8IsolateHeader
 import NodeProgram.Gen.DepsV8IncludeV8LockerHeader
-import NodeProgram.Gen.LibraryMemoryUniquePtrHeader4
 import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.DepsV8IncludeV8StatisticsHeader
 import NodeProgram.Gen.SrcEnv3
-import NodeProgram.Gen.SrcUtil3
 import NodeProgram.Gen.SrcNodeBinding
 import NodeProgram.Gen.SrcNodeWorker
 import NodeProgram.Gen.SrcApiExceptions
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader5
 import NodeProgram.Gen.SrcEnvInlHeader3
+import NodeProgram.Gen.LibraryVectorVectorHeader4
+import NodeProgram.Gen.LibraryOptional5
 import NodeProgram.Gen.SrcEnvInlHeader4
-import NodeProgram.Gen.SrcEnv5
-import NodeProgram.Gen.SrcNodeErrorsHeader4
-import NodeProgram.Gen.SrcNodeWorker2
-import NodeProgram.Gen.SrcDebugUtilsInlHeader10
+import NodeProgram.Gen.SrcDebugUtilsInlHeader9
 import NodeProgram.Gen.SrcAsyncWrap7
 import NodeProgram.Gen.SrcEnvInlHeader5
 import NodeProgram.Gen.DepsUvSrcUnixCore4
-import NodeProgram.Gen.SrcEnv6
+import NodeProgram.Gen.SrcEnv5
 import NodeProgram.Gen.SrcAsyncWrap11
+import NodeProgram.Gen.SrcUtilInlHeader7
+import NodeProgram.Gen.SrcDebugUtilsInlHeader11
 import NodeProgram.Gen.SrcEnvInlHeader6
 import NodeProgram.Gen.SrcNode3
 import NodeProgram.Gen.SrcAsyncWrapInlHeader2
+import NodeProgram.Gen.SrcDebugUtils4
 import NodeProgram.Gen.SrcEnvInlHeader7
-import NodeProgram.Gen.SrcDebugUtilsInlHeader14
 import NodeProgram.Gen.SrcNodeProfiling2
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -545,8 +545,8 @@ def worker.unnamed.ThreadIdGetter (outside : Outside) (unnamed' : Ptr) (info : P
 
 /-- `node::worker::Worker::TakeHeapSnapshot::::operator()::::~(lambda at ../src/node_worker.cc:1377:9)`, src/node_worker.cc:1377 -/
 def TakeHeapSnapshot.operatorCall.lambda (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  std.unique_ptr_hostent_FunctionDeleter.end_unique_ptr_2 through (this +ₚ 8) -- :1377
-  std.unique_ptr.end_unique_ptr_149 outside through this
+  std.unique_ptr.end_unique_ptr_136 through (this +ₚ 8) -- :1377
+  std.unique_ptr.end_unique_ptr_199 outside through this
 
 /-- `node::worker::WorkerHeapSnapshotTaker::WorkerHeapSnapshotTaker`, src/node_worker.cc:1335 -/
 def worker.WorkerHeapSnapshotTaker.WorkerHeapSnapshotTaker_1335 (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) (obj : Ptr) : M Unit := do
@@ -737,64 +737,6 @@ def worker.WorkerHeapStatisticsTaker.end_WorkerHeapStatisticsTaker (outside : Ou
   store this (Ptr.code 2944)
   node.AsyncWrap.end_AsyncWrap outside through this -- :1175
 
-/-- `node::worker::Worker::StopHeapProfile::::operator()::::operator()`, src/node_worker.cc:1145 -/
-def StopHeapProfile.operatorCall.operatorCall (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) : M Unit := do
-  let mut env' : Ptr := env
-  let t1 : Ptr ← node.Environment.isolate env' -- :1148
-  let mut isolate : Ptr := t1
-  let handle_scope : Ptr ← alloc size_of_v8_HandleScope -- :1149
-  outside.v8.v8_HandleScope_HandleScope handle_scope isolate
-  let context_scope : Ptr ← alloc size_of_v8_Context_Scope -- :1150
-  let t2 : Ptr ← alloc size_of_v8_Local_Context
-  node.Environment.context through t2 env'
-  Context.Scope.Scope_423 outside context_scope t2
-  let trigger_id_scope : Ptr ← alloc size_of_node_AsyncHooks_DefaultTriggerAsyncIdScope -- :1151
-  let t3 : Ptr ← node.BaseObjectPtrImpl_WorkerHeapProfileTaker_0.get this
-  AsyncHooks.DefaultTriggerAsyncIdScope.DefaultTriggerAsyncIdScope_319 outside through trigger_id_scope t3
-  let argv : Ptr ← alloc (2 * size_of_v8_Local_Value) -- :1152
-  let t4 : Ptr ← alloc size_of_v8_Local_Primitive
-  outside.v8.v8_Null t4 isolate
-  v8.Local_Value.Local_380 argv t4
-  let t5 : Ptr ← alloc size_of_v8_Local_Primitive
-  outside.v8.v8_Undefined t5 isolate
-  v8.Local_Value.Local_380 (argv +ₚ 8) t5
-  let t6 : Bool ← load Bool (this +ₚ 40) -- :1156
-  if t6 then
-    let result' : Ptr ← alloc size_of_v8_Local_Value -- :1157
-    v8.Local_Value.Local_371 result'
-    let t7 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :1158
-    let t8 : Ptr ← alloc size_of_v8_Local_Context
-    node.Environment.context through t8 env'
-    let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_char_char_traits_allocator.operator_basic_string_view t9 (this +ₚ 8)
-    node.ToV8Value_8 outside through t7 t8 t9 isolate
-    let t10 : Bool ← v8.MaybeLocal_Value.ToLocal t7 result'
-    if (!t10) then
-      AsyncHooks.DefaultTriggerAsyncIdScope.end_DefaultTriggerAsyncIdScope trigger_id_scope -- :1159
-      Context.Scope.end_Scope outside context_scope
-      outside.v8.v8_HandleScope_end_HandleScope handle_scope
-      return ()
-    let t11 : Ptr ← forward argv (toInt (1 : Int32)) 8 -- :1161
-    let t12 : Ptr ← v8.Local_Value.operatorIs_360 t11 result'
-  else
-    let t13 : Ptr ← alloc size_of_v8_Local_Value -- :1163
-    let t14 : Ptr ← alloc size_of_v8_Local_Object
-    let t15 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 19055 0)
-    node.ERR_HEAP_PROFILE_NOT_STARTED outside through t14 isolate t15
-    v8.Local_Value.Local_380_2 t13 t14
-    let t16 : Ptr ← forward argv (toInt (0 : Int32)) 8
-    let t17 : Ptr ← v8.Local_Value.operatorIs_360_2 t16 t13
-  let t18 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :1166
-  let t19 : Ptr ← node.BaseObjectPtrImpl_WorkerHeapProfileTaker_0.operatorMinusMore this
-  let t20 : Ptr ← alloc size_of_v8_Local_String
-  node.Environment.ondone_string t20 env'
-  let t21 : UInt64 ← node.arraysize_5 argv
-  node.AsyncWrap.MakeCallback_74 outside through t18 t19 t20 (cast Int32 t21) argv
-  AsyncHooks.DefaultTriggerAsyncIdScope.end_DefaultTriggerAsyncIdScope trigger_id_scope
-  Context.Scope.end_Scope outside context_scope
-  outside.v8.v8_HandleScope_end_HandleScope handle_scope
-
 /-- `node::worker::Worker::StopHeapProfile::::operator()`, src/node_worker.cc:1137 -/
 def Worker.StopHeapProfile.operatorCall (outside : Outside) (through : Through) (this : Ptr) (worker_env : Ptr) : M Unit := do
   let mut worker_env' : Ptr := worker_env
@@ -825,44 +767,6 @@ def worker.WorkerHeapProfileTaker.WorkerHeapProfileTaker_1067 (outside : Outside
   node.AsyncWrap.AsyncWrap_533 outside through this env' t1 node.AsyncWrap.PROVIDER_WORKERHEAPPROFILE t2
   store this (Ptr.code 2945)
 
-/-- `node::worker::Worker::StartHeapProfile::::operator()::::operator()`, src/node_worker.cc:1098 -/
-def StartHeapProfile.operatorCall.operatorCall (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) : M Unit := do
-  let mut env' : Ptr := env
-  let t1 : Ptr ← node.Environment.isolate env' -- :1100
-  let mut isolate : Ptr := t1
-  let handle_scope : Ptr ← alloc size_of_v8_HandleScope -- :1101
-  outside.v8.v8_HandleScope_HandleScope handle_scope isolate
-  let context_scope : Ptr ← alloc size_of_v8_Context_Scope -- :1102
-  let t2 : Ptr ← alloc size_of_v8_Local_Context
-  node.Environment.context through t2 env'
-  Context.Scope.Scope_423 outside context_scope t2
-  let trigger_id_scope : Ptr ← alloc size_of_node_AsyncHooks_DefaultTriggerAsyncIdScope -- :1103
-  let t3 : Ptr ← node.BaseObjectPtrImpl_WorkerHeapProfileTaker_0.get this
-  AsyncHooks.DefaultTriggerAsyncIdScope.DefaultTriggerAsyncIdScope_319 outside through trigger_id_scope t3
-  let argv : Ptr ← alloc (1 * size_of_v8_Local_Value) -- :1104
-  let t4 : Ptr ← alloc size_of_v8_Local_Primitive
-  outside.v8.v8_Null t4 isolate
-  v8.Local_Value.Local_380 argv t4
-  let t5 : Bool ← load Bool (this +ₚ 8) -- :1107
-  if (!t5) then
-    let t6 : Ptr ← alloc size_of_v8_Local_Value -- :1108
-    let t7 : Ptr ← alloc size_of_v8_Local_Object
-    let t8 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 20182 0)
-    node.ERR_HEAP_PROFILE_HAVE_BEEN_STARTED outside through t7 isolate t8
-    v8.Local_Value.Local_380_2 t6 t7
-    let t9 : Ptr ← forward argv (toInt (0 : Int32)) 8
-    let t10 : Ptr ← v8.Local_Value.operatorIs_360_2 t9 t6
-  let t11 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :1111
-  let t12 : Ptr ← node.BaseObjectPtrImpl_WorkerHeapProfileTaker_0.operatorMinusMore this
-  let t13 : Ptr ← alloc size_of_v8_Local_String
-  node.Environment.ondone_string t13 env'
-  let t14 : UInt64 ← node.arraysize_12 argv
-  node.AsyncWrap.MakeCallback_74 outside through t11 t12 t13 (cast Int32 t14) argv
-  AsyncHooks.DefaultTriggerAsyncIdScope.end_DefaultTriggerAsyncIdScope trigger_id_scope
-  Context.Scope.end_Scope outside context_scope
-  outside.v8.v8_HandleScope_end_HandleScope handle_scope
-
 /-- `node::worker::Worker::StartHeapProfile::::operator()`, src/node_worker.cc:1092 -/
 def Worker.StartHeapProfile.operatorCall (outside : Outside) (through : Through) (this : Ptr) (worker_env : Ptr) : M Unit := do
   let mut worker_env' : Ptr := worker_env
@@ -886,57 +790,12 @@ def worker.WorkerHeapProfileTaker.end_WorkerHeapProfileTaker (outside : Outside)
   store this (Ptr.code 2945)
   node.AsyncWrap.end_AsyncWrap outside through this -- :1065
 
-/-- `node::worker::Worker::StopCpuProfile::::operator()::::operator()`, src/node_worker.cc:1031 -/
-def StopCpuProfile.operatorCall.operatorCall (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) : M Unit := do
-  let mut env' : Ptr := env
-  let t1 : Ptr ← node.Environment.isolate env' -- :1034
-  let mut isolate : Ptr := t1
-  let handle_scope : Ptr ← alloc size_of_v8_HandleScope -- :1035
-  outside.v8.v8_HandleScope_HandleScope handle_scope isolate
-  let context_scope : Ptr ← alloc size_of_v8_Context_Scope -- :1036
-  let t2 : Ptr ← alloc size_of_v8_Local_Context
-  node.Environment.context through t2 env'
-  Context.Scope.Scope_423 outside context_scope t2
-  let trigger_id_scope : Ptr ← alloc size_of_node_AsyncHooks_DefaultTriggerAsyncIdScope -- :1037
-  let t3 : Ptr ← node.BaseObjectPtrImpl_WorkerCpuProfileTaker_0.get this
-  AsyncHooks.DefaultTriggerAsyncIdScope.DefaultTriggerAsyncIdScope_319 outside through trigger_id_scope t3
-  let argv : Ptr ← alloc (2 * size_of_v8_Local_Value) -- :1038
-  let t4 : Ptr ← alloc size_of_v8_Local_Primitive
-  outside.v8.v8_Null t4 isolate
-  v8.Local_Value.Local_380 argv t4
-  let t5 : Ptr ← alloc size_of_v8_Local_Primitive
-  outside.v8.v8_Undefined t5 isolate
-  v8.Local_Value.Local_380 (argv +ₚ 8) t5
-  let t6 : Bool ← load Bool (this +ₚ 16) -- :1042
-  if t6 then
-    let part_1043 : (Option Unit) ← StopCpuProfile.operatorCall.operatorCall.part_1043 outside through this env' isolate handle_scope context_scope trigger_id_scope argv -- :1043
-    if let some answer := part_1043 then
-      return answer
-  else
-    let t17 : Ptr ← alloc size_of_v8_Local_Value -- :1052
-    let t18 : Ptr ← alloc size_of_v8_Local_Object
-    let t19 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t19 (Ptr.to 19061 0)
-    node.ERR_CPU_PROFILE_NOT_STARTED outside through t18 isolate t19
-    v8.Local_Value.Local_380_2 t17 t18
-    let t20 : Ptr ← forward argv (toInt (0 : Int32)) 8
-    let t21 : Ptr ← v8.Local_Value.operatorIs_360_2 t20 t17
-  let t22 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :1055
-  let t23 : Ptr ← node.BaseObjectPtrImpl_WorkerCpuProfileTaker_0.operatorMinusMore this
-  let t24 : Ptr ← alloc size_of_v8_Local_String
-  node.Environment.ondone_string t24 env'
-  let t25 : UInt64 ← node.arraysize_5 argv
-  node.AsyncWrap.MakeCallback_74 outside through t22 t23 t24 (cast Int32 t25) argv
-  AsyncHooks.DefaultTriggerAsyncIdScope.end_DefaultTriggerAsyncIdScope trigger_id_scope
-  Context.Scope.end_Scope outside context_scope
-  outside.v8.v8_HandleScope_end_HandleScope handle_scope
-
 /-- `node::worker::Worker::StopCpuProfile::::operator()`, src/node_worker.cc:1018 -/
 def Worker.StopCpuProfile.operatorCall (outside : Outside) (through : Through) (this : Ptr) (worker_env : Ptr) : M Unit := do
   let mut worker_env' : Ptr := worker_env
   let mut found : Bool := false -- :1021
   let json_out_stream : Ptr ← alloc size_of_std_unique_ptr_146 -- :1022
-  std.make_unique_126 json_out_stream
+  std.make_unique_136 json_out_stream
   let t1 : UInt32 ← load UInt32 (this +ₚ 8) -- :1023
   let t2 : Ptr ← node.Environment.StopCpuProfile outside worker_env' t1
   let mut profile : Ptr := t2
@@ -949,11 +808,11 @@ def Worker.StopCpuProfile.operatorCall (outside : Outside) (through : Through) (
   let t5 : Ptr ← load Ptr (this +ₚ 16) -- :1030
   let t6 : Ptr ← alloc size_of_node_worker_Worker_StopCpuProfile_operatorCall
   node.BaseObjectPtrImpl_WorkerCpuProfileTaker_0.BaseObjectPtrImpl_235 t6 this
-  std.unique_ptr.unique_ptr_221_34 through (t6 +ₚ 8) json_out_stream
+  std.unique_ptr.unique_ptr_221_36 through (t6 +ₚ 8) json_out_stream
   store (t6 +ₚ 16) found
   node.Environment.SetImmediateThreadsafe_9 outside through t5 t6 node.CallbackFlags.kUnrefed
   StopCpuProfile.operatorCall.lambda outside through t6
-  std.unique_ptr.end_unique_ptr_148 through json_out_stream
+  std.unique_ptr.end_unique_ptr_197 through json_out_stream
 
 /-- `node::worker::WorkerCpuProfileTaker::WorkerCpuProfileTaker`, src/node_worker.cc:945 -/
 def worker.WorkerCpuProfileTaker.WorkerCpuProfileTaker_945 (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) (obj : Ptr) : M Unit := do
@@ -963,57 +822,6 @@ def worker.WorkerCpuProfileTaker.WorkerCpuProfileTaker_945 (outside : Outside) (
   let t2 : Double ← node.AsyncWrap.kInvalidAsyncId_30
   node.AsyncWrap.AsyncWrap_533 outside through this env' t1 node.AsyncWrap.PROVIDER_WORKERCPUPROFILE t2
   store this (Ptr.code 2946)
-
-/-- `node::worker::Worker::StartCpuProfile::::operator()::::operator()`, src/node_worker.cc:974 -/
-def StartCpuProfile.operatorCall.operatorCall (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) : M Unit := do
-  let mut env' : Ptr := env
-  let t1 : Ptr ← node.Environment.isolate env' -- :975
-  let mut isolate : Ptr := t1
-  let handle_scope : Ptr ← alloc size_of_v8_HandleScope -- :976
-  outside.v8.v8_HandleScope_HandleScope handle_scope isolate
-  let context_scope : Ptr ← alloc size_of_v8_Context_Scope -- :977
-  let t2 : Ptr ← alloc size_of_v8_Local_Context
-  node.Environment.context through t2 env'
-  Context.Scope.Scope_423 outside context_scope t2
-  let trigger_id_scope : Ptr ← alloc size_of_node_AsyncHooks_DefaultTriggerAsyncIdScope -- :978
-  let t3 : Ptr ← node.BaseObjectPtrImpl_WorkerCpuProfileTaker_0.get this
-  AsyncHooks.DefaultTriggerAsyncIdScope.DefaultTriggerAsyncIdScope_319 outside through trigger_id_scope t3
-  let argv : Ptr ← alloc (2 * size_of_v8_Local_Value) -- :979
-  let t4 : Ptr ← alloc size_of_v8_Local_Primitive
-  outside.v8.v8_Null t4 isolate
-  v8.Local_Value.Local_380 argv t4
-  let t5 : Ptr ← alloc size_of_v8_Local_Primitive
-  outside.v8.v8_Undefined t5 isolate
-  v8.Local_Value.Local_380 (argv +ₚ 8) t5
-  let t6 : Int32 ← load Int32 ((this +ₚ 8) +ₚ at_v8_CpuProfilingResult_status) -- :983
-  if (t6 == v8.CpuProfilingStatus.kErrorTooManyProfilers) then
-    let t7 : Ptr ← alloc size_of_v8_Local_Value -- :984
-    let t8 : Ptr ← alloc size_of_v8_Local_Object
-    let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 19062 0)
-    node.ERR_CPU_PROFILE_TOO_MANY outside through t8 isolate t9
-    v8.Local_Value.Local_380_2 t7 t8
-    let t10 : Ptr ← forward argv (toInt (0 : Int32)) 8
-    let t11 : Ptr ← v8.Local_Value.operatorIs_360_2 t10 t7
-  else
-    let t12 : Int32 ← load Int32 ((this +ₚ 8) +ₚ at_v8_CpuProfilingResult_status) -- :986
-    if (t12 == v8.CpuProfilingStatus.kStarted) then
-      let t13 : Ptr ← alloc size_of_v8_Local_Value -- :987
-      let t14 : Ptr ← alloc size_of_v8_Local_Number
-      let t15 : UInt32 ← load UInt32 ((this +ₚ 8) +ₚ at_v8_CpuProfilingResult_id)
-      v8.Number.New_810 outside t14 isolate t15
-      v8.Local_Value.Local_380_5 t13 t14
-      let t16 : Ptr ← forward argv (toInt (1 : Int32)) 8
-      let t17 : Ptr ← v8.Local_Value.operatorIs_360_2 t16 t13
-  let t18 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :989
-  let t19 : Ptr ← node.BaseObjectPtrImpl_WorkerCpuProfileTaker_0.operatorMinusMore this
-  let t20 : Ptr ← alloc size_of_v8_Local_String
-  node.Environment.ondone_string t20 env'
-  let t21 : UInt64 ← node.arraysize_5 argv
-  node.AsyncWrap.MakeCallback_74 outside through t18 t19 t20 (cast Int32 t21) argv
-  AsyncHooks.DefaultTriggerAsyncIdScope.end_DefaultTriggerAsyncIdScope trigger_id_scope
-  Context.Scope.end_Scope outside context_scope
-  outside.v8.v8_HandleScope_end_HandleScope handle_scope
 
 /-- `node::worker::Worker::StartCpuProfile::::operator()`, src/node_worker.cc:970 -/
 def Worker.StartCpuProfile.operatorCall (outside : Outside) (through : Through) (this : Ptr) (worker_env : Ptr) : M Unit := do
@@ -1124,18 +932,18 @@ def CpuUsage.operatorCall.operatorCall (outside : Outside) (through : Through) (
 def Worker.CpuUsage.operatorCall (outside : Outside) (through : Through) (this : Ptr) (worker_env : Ptr) : M Unit := do
   let mut worker_env' : Ptr := worker_env
   let cpu_usage_stats : Ptr ← alloc size_of_std_unique_ptr_167 -- :888
-  std.make_unique_127 cpu_usage_stats
+  std.make_unique_137 cpu_usage_stats
   let t1 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get cpu_usage_stats -- :889
   let t2 : Int32 ← uv_getrusage_thread outside t1
   let mut err : Int32 := t2
   let t3 : Ptr ← load Ptr (this +ₚ 8) -- :891
   let t4 : Ptr ← alloc size_of_node_worker_Worker_CpuUsage_operatorCall
   node.BaseObjectPtrImpl_WorkerCpuUsageTaker_0.BaseObjectPtrImpl_235 t4 this
-  std.unique_ptr.unique_ptr_221_35 (t4 +ₚ 8) cpu_usage_stats
+  std.unique_ptr.unique_ptr_221_37 (t4 +ₚ 8) cpu_usage_stats
   store (t4 +ₚ 16) err
   node.Environment.SetImmediateThreadsafe_11 outside through t3 t4 node.CallbackFlags.kUnrefed
   CpuUsage.operatorCall.lambda outside through t4
-  std.unique_ptr.end_unique_ptr_152 cpu_usage_stats
+  std.unique_ptr.end_unique_ptr_202 cpu_usage_stats
 
 /-- `node::worker::WorkerCpuUsageTaker::WorkerCpuUsageTaker`, src/node_worker.cc:862 -/
 def worker.WorkerCpuUsageTaker.WorkerCpuUsageTaker_862 (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) (obj : Ptr) : M Unit := do
@@ -1170,17 +978,6 @@ def worker.Worker.StopThread (outside : Outside) (through : Through) (args : Ptr
   let t8 : Ptr ← load Ptr w -- :833
   worker.Worker.Exit_ outside through t8 node.ExitCode.kGenericUserError Ptr.null Ptr.null
 
-/-- `node::worker::Worker::StartThread::::operator()::::operator()`, src/node_worker.cc:797 -/
-def StartThread.operatorCall.operatorCall (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) : M Unit := do
-  let mut env' : Ptr := env
-  let t1 : Ptr ← std.unique_ptr.operatorMinusMore this -- :798
-  let t2 : Bool ← load Bool (t1 +ₚ at_worker_Worker_has_ref)
-  if t2 then
-    let t3 : Int32 ← negate (1 : Int32) -- :799
-    node.Environment.add_refs outside through env' (cast Int64 t3)
-  let t4 : Ptr ← std.unique_ptr.operatorMinusMore this -- :800
-  worker.Worker.JoinThread outside through t4
-
 /-- `node::worker::WorkerThreadData::~WorkerThreadData`, src/node_worker.cc:225 :253 -/
 def worker.WorkerThreadData.end_WorkerThreadData.loop_253 (outside : Outside) (through : Through) (this : Ptr) (platform_finished : Ptr) : M Unit := do
   for _ in Rounds.mk do -- :253
@@ -1208,7 +1005,7 @@ def worker.WorkerThreadData.end_WorkerThreadData.part_235 (outside : Outside) (t
   v8.Locker.Locker_114 outside locker isolate
   let isolate_scope : Ptr ← alloc size_of_v8_Isolate_Scope -- :242
   Isolate.Scope.Scope_379 outside isolate_scope isolate
-  std.unique_ptr.reset_31 through (this +ₚ at_worker_WorkerThreadData_isolate_data) Ptr.null -- :243
+  std.unique_ptr.reset_38 through (this +ₚ at_worker_WorkerThreadData_isolate_data) Ptr.null -- :243
   Isolate.Scope.end_Scope outside isolate_scope
   outside.v8.v8_Locker_end_Locker locker
   let t11 : Ptr ← load Ptr (this +ₚ at_worker_WorkerThreadData_w) -- :246
@@ -1220,6 +1017,229 @@ def worker.WorkerThreadData.end_WorkerThreadData.part_235 (outside : Outside) (t
   let t16 : Ptr ← load Ptr (t15 +ₚ at_worker_Worker_platform)
   node.MultiIsolatePlatform.DisposeIsolate outside through t16 isolate
   worker.WorkerThreadData.end_WorkerThreadData.loop_253 outside through this platform_finished -- :253
+  return ()
+
+/-- `node::worker::WorkerThreadData::~WorkerThreadData`, src/node_worker.cc:225 -/
+def worker.WorkerThreadData.end_WorkerThreadData (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
+  let t1 : Ptr ← load Ptr (this +ₚ at_worker_WorkerThreadData_w) -- :226
+  let t2 : Ptr ← load Ptr (this +ₚ at_worker_WorkerThreadData_w)
+  node.Debug_9 outside through t1 (Ptr.to 20259 0) ((t2 +ₚ at_worker_Worker_thread_id) +ₚ at_node_ThreadId_id)
+  let mut isolate : Ptr := (default : Ptr) -- :227
+  let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :229
+  let t3 : Ptr ← load Ptr (this +ₚ at_worker_WorkerThreadData_w)
+  MutexBase.ScopedLock.ScopedLock_297 outside lock (t3 +ₚ at_worker_Worker_mutex)
+  let t4 : Ptr ← load Ptr (this +ₚ at_worker_WorkerThreadData_w) -- :230
+  let t5 : Ptr ← load Ptr (t4 +ₚ at_worker_Worker_isolate)
+  let t6 : Ptr := t5
+  isolate := t6
+  let t7 : Ptr ← load Ptr (this +ₚ at_worker_WorkerThreadData_w) -- :231
+  let t8 : Ptr := Ptr.null
+  store (t7 +ₚ at_worker_Worker_isolate) t8
+  MutexBase.ScopedLock.end_ScopedLock outside lock
+  if (isolate != Ptr.null) then -- :234
+    worker.WorkerThreadData.end_WorkerThreadData.part_235 outside through this isolate -- :235
+  let t19 : Bool ← load Bool (this +ₚ at_worker_WorkerThreadData_loop_init_failed) -- :257
+  if (!t19) then
+    node.CheckedUvLoopClose outside through (this +ₚ at_worker_WorkerThreadData_loop) -- :258
+  std.unique_ptr.end_unique_ptr_204 through (this +ₚ at_worker_WorkerThreadData_isolate_data)
+
+/-- `node::worker::Worker::StartThread::::operator()::::operator()`, src/node_worker.cc:797 -/
+def StartThread.operatorCall.operatorCall (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) : M Unit := do
+  let mut env' : Ptr := env
+  let t1 : Ptr ← std.unique_ptr.operatorMinusMore this -- :798
+  let t2 : Bool ← load Bool (t1 +ₚ at_worker_Worker_has_ref)
+  if t2 then
+    let t3 : Int32 ← negate (1 : Int32) -- :799
+    node.Environment.add_refs outside through env' (cast Int64 t3)
+  let t4 : Ptr ← std.unique_ptr.operatorMinusMore this -- :800
+  worker.Worker.JoinThread outside through t4
+
+/-- `node::worker::Worker::New::::operator()`, src/node_worker.cc:582 -/
+def Worker.New.operatorCall (through : Through) (result : Ptr) (this : Ptr) (name : Ptr) : M Unit := do
+  let mut name' : Ptr := name
+  let t1 : Ptr ← load Ptr this
+  let t2 : Ptr ← alloc size_of_std_optional_string -- :583
+  let t3 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t1
+  through.virtual_ZNK4node7KVStore3GetEPKc t2 t3 name'
+  std.optional_string.value_or_864 result t2 (Ptr.to 214 0)
+  std.optional_string.end_optional_19 t2
+  return ()
+
+/-- `node::worker::Worker::New`, src/node_worker.cc:523 :632 -/
+def worker.Worker.New.part_632 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (url : Ptr) (name : Ptr) (per_isolate_opts : Ptr) (env_vars : Ptr) (exec_argv_out : Ptr) (node_options : Ptr) (errors' : Ptr) (env_argv : Ptr) (invalid_args : Ptr) (parent_node_options : Ptr) : M Unit := do
+  let error : Ptr ← alloc size_of_v8_Local_Value -- :632
+  v8.Local_Value.Local_371 error
+  let t100 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :633
+  let t101 : Ptr ← alloc size_of_v8_Local_Context
+  node.Environment.context through t101 env
+  node.ToV8Value outside through t100 t101 errors' Ptr.null
+  let t102 : Bool ← v8.MaybeLocal_Value.ToLocal t100 error
+  if (!t102) then
+    std.optional_string.end_optional_19 parent_node_options
+    std.vector_string_allocator.end_vector_125 invalid_args
+    std.vector_string_allocator.end_vector_125 env_argv
+    std.vector_string_allocator.end_vector_125 errors'
+    std.optional_string.end_optional_19 node_options
+    std.vector_string_allocator.end_vector_125 exec_argv_out
+    std.shared_ptr_EnvironmentOptions.end_shared_ptr through env_vars
+    std.shared_ptr_EnvironmentOptions.end_shared_ptr through per_isolate_opts
+    std.basic_string_char_char_traits_allocator.end_basic_string name
+    std.basic_string_char_char_traits_allocator.end_basic_string url
+    return ()
+  let key : Ptr ← alloc size_of_v8_Local_String -- :634
+  let t103 : Ptr ← node.Environment.isolate env
+  node.FIXED_ONE_BYTE_STRING_17 outside through key t103 (Ptr.to 20197 0)
+  let t104 : Ptr ← alloc size_of_v8_Maybe_bool -- :638
+  let t105 : Ptr ← alloc size_of_v8_Local_Object
+  v8.FunctionCallbackInfo_Value.This t105 args
+  let t106 : Ptr ← v8.Local_Object.operatorMinusMore t105
+  let t107 : Ptr ← alloc size_of_v8_Local_Context
+  node.Environment.context through t107 env
+  let t108 : Ptr ← alloc size_of_v8_Local_Value
+  let t109 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_360 t109 key
+  v8.Local_Value.Local_380_3 t108 t109
+  let t110 : Ptr ← alloc size_of_v8_Local_Value
+  v8.Local_Value.Local_360_2 t110 error
+  outside.v8.v8_Object_Set t104 t106 t107 t108 t110
+  node.USE t104
+  std.optional_string.end_optional_19 parent_node_options -- :639
+  std.vector_string_allocator.end_vector_125 invalid_args
+  std.vector_string_allocator.end_vector_125 env_argv
+  std.vector_string_allocator.end_vector_125 errors'
+  std.optional_string.end_optional_19 node_options
+  std.vector_string_allocator.end_vector_125 exec_argv_out
+  std.shared_ptr_EnvironmentOptions.end_shared_ptr through env_vars
+  std.shared_ptr_EnvironmentOptions.end_shared_ptr through per_isolate_opts
+  std.basic_string_char_char_traits_allocator.end_basic_string name
+  std.basic_string_char_char_traits_allocator.end_basic_string url
+  return ()
+
+/-- `node::worker::Worker::New`, src/node_worker.cc:523 :650 -/
+def worker.Worker.New.loop_650 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (url : Ptr) (name : Ptr) (per_isolate_opts : Ptr) (env_vars : Ptr) (exec_argv_out : Ptr) (node_options : Ptr) (exec_argv : Ptr) (array' : Ptr) (length : UInt32) (i₀ : UInt32) : M (Option Unit × UInt32) := do
+  let mut i : UInt32 := i₀
+  let mut back : Option Unit := none
+  for _ in Rounds.mk do -- :650
+    if !(decide (i < length)) then
+      break
+    let arg : Ptr ← alloc size_of_v8_Local_Value -- :651
+    v8.Local_Value.Local_371 arg
+    let t119 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :652
+    let t120 : Ptr ← v8.Local_Array.operatorMinusMore array'
+    let t121 : Ptr ← alloc size_of_v8_Local_Context
+    node.Environment.context through t121 env
+    outside.v8.v8_Object_Get_2 t119 t120 t121 i
+    let t122 : Bool ← v8.MaybeLocal_Value.ToLocal t119 arg
+    if (!t122) then
+      std.vector_string_allocator.end_vector_125 exec_argv -- :653
+      std.optional_string.end_optional_19 node_options
+      std.vector_string_allocator.end_vector_125 exec_argv_out
+      std.shared_ptr_EnvironmentOptions.end_shared_ptr through env_vars
+      std.shared_ptr_EnvironmentOptions.end_shared_ptr through per_isolate_opts
+      std.basic_string_char_char_traits_allocator.end_basic_string name
+      std.basic_string_char_char_traits_allocator.end_basic_string url
+      back := some ()
+      break
+    let arg_v8 : Ptr ← alloc size_of_v8_Local_String -- :655
+    v8.Local_String.Local_371 arg_v8
+    let t123 : Ptr ← alloc size_of_v8_MaybeLocal_String -- :656
+    let t124 : Ptr ← v8.Local_Value.operatorMinusMore arg
+    let t125 : Ptr ← alloc size_of_v8_Local_Context
+    node.Environment.context through t125 env
+    outside.v8.v8_Value_ToString t123 t124 t125
+    let t126 : Bool ← v8.MaybeLocal_String.ToLocal_2 t123 arg_v8
+    if (!t126) then
+      std.vector_string_allocator.end_vector_125 exec_argv -- :657
+      std.optional_string.end_optional_19 node_options
+      std.vector_string_allocator.end_vector_125 exec_argv_out
+      std.shared_ptr_EnvironmentOptions.end_shared_ptr through env_vars
+      std.shared_ptr_EnvironmentOptions.end_shared_ptr through per_isolate_opts
+      std.basic_string_char_char_traits_allocator.end_basic_string name
+      std.basic_string_char_char_traits_allocator.end_basic_string url
+      back := some ()
+      break
+    let arg_utf8_value : Ptr ← alloc size_of_node_Utf8Value -- :659
+    let t127 : Ptr ← v8.FunctionCallbackInfo_Value.GetIsolate args
+    let t128 : Ptr ← alloc size_of_v8_Local_Value
+    let t129 : Ptr ← alloc size_of_v8_Local_String
+    v8.Local_String.Local_360 t129 arg_v8
+    v8.Local_Value.Local_380_3 t128 t129
+    node.Utf8Value.Utf8Value_141 outside through arg_utf8_value t127 t128
+    let arg_string : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :660
+    let t130 : Ptr ← node.MaybeStackBuffer_char_1024.out_415 arg_utf8_value
+    let t131 : UInt64 ← node.MaybeStackBuffer_char_1024.length arg_utf8_value
+    std.basic_string_char_char_traits_allocator.basic_string_1098 arg_string t130 t131
+    std.vector_string_allocator.push_back_452_6 exec_argv arg_string -- :661
+    std.basic_string_char_char_traits_allocator.end_basic_string arg_string
+    node.Utf8Value.end_Utf8Value arg_utf8_value
+    let t132 : UInt32 := i
+    let t133 : UInt32 := (t132 + (1 : UInt32))
+    i := t133
+  return (back, i)
+
+/-- `node::worker::Worker::New`, src/node_worker.cc:523 :648 -/
+def worker.Worker.New.part_648 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (url : Ptr) (name : Ptr) (per_isolate_opts : Ptr) (env_vars : Ptr) (exec_argv_out : Ptr) (node_options : Ptr) (exec_argv : Ptr) : M (Option Unit) := do
+  let array' : Ptr ← alloc size_of_v8_Local_Array -- :648
+  let t116 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t116 args (2 : Int32)
+  v8.Local_Value.As_6 array' t116
+  let t117 : Ptr ← v8.Local_Array.operatorMinusMore array' -- :649
+  let t118 : UInt32 ← outside.v8.v8_Array_Length t117
+  let mut length : UInt32 := t118
+  let mut i : UInt32 := (cast UInt32 (0 : Int32)) -- :650
+  let loop_650 : (Option Unit × UInt32) ← worker.Worker.New.loop_650 outside through args env url name per_isolate_opts env_vars exec_argv_out node_options exec_argv array' length i -- :650
+  i := loop_650.2
+  if let some answer := loop_650.1 then
+    return some answer
+  return none
+
+/-- `node::worker::Worker::New`, src/node_worker.cc:523 :689 -/
+def worker.Worker.New.part_689 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (url : Ptr) (name : Ptr) (per_isolate_opts : Ptr) (env_vars : Ptr) (exec_argv_out : Ptr) (node_options : Ptr) (exec_argv : Ptr) (invalid_args' : Ptr) (errors'2 : Ptr) : M Unit := do
+  let error' : Ptr ← alloc size_of_v8_Local_Value -- :689
+  v8.Local_Value.Local_371 error'
+  let t156 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :690
+  let t157 : Ptr ← alloc size_of_v8_Local_Context
+  node.Environment.context through t157 env
+  let t158 : UInt64 ← std.vector_string_allocator.size_14 errors'2
+  node.ToV8Value outside through t156 t157 (if (decide (t158 > (cast UInt64 (0 : Int32)))) then errors'2 else invalid_args') Ptr.null
+  let t160 : Bool ← v8.MaybeLocal_Value.ToLocal t156 error'
+  if (!t160) then
+    std.vector_string_allocator.end_vector_125 errors'2 -- :692
+    std.vector_string_allocator.end_vector_125 invalid_args'
+    std.vector_string_allocator.end_vector_125 exec_argv
+    std.optional_string.end_optional_19 node_options
+    std.vector_string_allocator.end_vector_125 exec_argv_out
+    std.shared_ptr_EnvironmentOptions.end_shared_ptr through env_vars
+    std.shared_ptr_EnvironmentOptions.end_shared_ptr through per_isolate_opts
+    std.basic_string_char_char_traits_allocator.end_basic_string name
+    std.basic_string_char_char_traits_allocator.end_basic_string url
+    return ()
+  let key' : Ptr ← alloc size_of_v8_Local_String -- :694
+  let t161 : Ptr ← node.Environment.isolate env
+  node.FIXED_ONE_BYTE_STRING_3 outside through key' t161 (Ptr.to 20198 0)
+  let t162 : Ptr ← alloc size_of_v8_Maybe_bool -- :698
+  let t163 : Ptr ← alloc size_of_v8_Local_Object
+  v8.FunctionCallbackInfo_Value.This t163 args
+  let t164 : Ptr ← v8.Local_Object.operatorMinusMore t163
+  let t165 : Ptr ← alloc size_of_v8_Local_Context
+  node.Environment.context through t165 env
+  let t166 : Ptr ← alloc size_of_v8_Local_Value
+  let t167 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_360 t167 key'
+  v8.Local_Value.Local_380_3 t166 t167
+  let t168 : Ptr ← alloc size_of_v8_Local_Value
+  v8.Local_Value.Local_360_2 t168 error'
+  outside.v8.v8_Object_Set t162 t164 t165 t166 t168
+  node.USE t162
+  std.vector_string_allocator.end_vector_125 errors'2 -- :699
+  std.vector_string_allocator.end_vector_125 invalid_args'
+  std.vector_string_allocator.end_vector_125 exec_argv
+  std.optional_string.end_optional_19 node_options
+  std.vector_string_allocator.end_vector_125 exec_argv_out
+  std.shared_ptr_EnvironmentOptions.end_shared_ptr through env_vars
+  std.shared_ptr_EnvironmentOptions.end_shared_ptr through per_isolate_opts
+  std.basic_string_char_char_traits_allocator.end_basic_string name
+  std.basic_string_char_char_traits_allocator.end_basic_string url
   return ()
 
 /-- `node::worker::Worker::Run::::operator()`, src/node_worker.cc:405 -/

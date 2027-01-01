@@ -8,19 +8,19 @@ import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
 import NodeProgram.Gen.DepsNcryptoNcrypto
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
-import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcEnvInlHeader
+import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.SrcNodeErrorsHeader2
 import NodeProgram.Gen.DepsNcryptoNcrypto2
 import NodeProgram.Gen.SrcCryptoCryptoKeys
 import NodeProgram.Gen.SrcCryptoCryptoUtil
 import NodeProgram.Gen.SrcEnvInlHeader3
+import NodeProgram.Gen.SrcCryptoCryptoUtilHeader2
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader5
 import NodeProgram.Gen.DepsNcryptoNcrypto7
 import NodeProgram.Gen.DepsNcryptoNcrypto8
 import NodeProgram.Gen.SrcCryptoCryptoUtil2
-import NodeProgram.Gen.SrcCryptoCryptoUtilHeader3
 import NodeProgram.Gen.DepsNcryptoNcrypto10
 import NodeProgram.Gen.SrcCryptoCryptoKeys3
 import NodeProgram.Gen.SrcCryptoCryptoRsa2
@@ -219,7 +219,7 @@ def node.crypto.GetRsaKeyDetail.from_563 (outside : Outside) (through : Through)
     if let some answer := part_566 then
       return answer
   let t78 : Bool := true -- :600
-  std.unique_ptr.end_unique_ptr_94 outside public_exponent
+  std.unique_ptr.end_unique_ptr_99 outside public_exponent
   ncrypto.Rsa.end_Rsa through rsa
   return t78
 
@@ -301,7 +301,7 @@ def node.crypto.GetRsaKeyDetail (outside : Outside) (through : Through) (env : P
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through t36
   if t38 then
     let t39 : Bool := false -- :560
-    std.unique_ptr.end_unique_ptr_94 outside public_exponent
+    std.unique_ptr.end_unique_ptr_99 outside public_exponent
     ncrypto.Rsa.end_Rsa through rsa
     return t39
   let from_563 : Bool ← node.crypto.GetRsaKeyDetail.from_563 outside through target env' m_pkey rsa public_exponent -- :563

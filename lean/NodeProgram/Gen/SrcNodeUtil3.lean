@@ -9,7 +9,6 @@ import NodeProgram.Gen.SrcUtil2
 import NodeProgram.Gen.SrcNodeDotenvHeader
 import NodeProgram.Gen.SrcNodeDotenv
 import NodeProgram.Gen.SrcNodeDotenvHeader2
-import NodeProgram.Gen.SrcNodeDotenv3
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -62,7 +61,7 @@ def node.util.ParseEnv (outside : Outside) (through : Through) (args : Ptr) : M 
   node.Dotenv.Dotenv_21 dotenv
   let t11 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :251
   node.MaybeStackBuffer_char_1024.ToStringView t11 content
-  node.Dotenv.ParseContent outside dotenv t11
+  node.Dotenv.ParseContent dotenv t11
   let obj : Ptr ← alloc size_of_v8_Local_Object -- :252
   v8.Local_Object.Local_371 obj
   let t12 : Ptr ← alloc size_of_v8_MaybeLocal_Object -- :253

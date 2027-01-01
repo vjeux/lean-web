@@ -39,7 +39,7 @@ import NodeProgram.Gen.SrcNodeSerdes2
 import NodeProgram.Gen.SrcSignalWrap2
 import NodeProgram.Gen.SrcSpawnSync2
 import NodeProgram.Gen.SrcNodeSqlite2
-import NodeProgram.Gen.SrcStreamPipe
+import NodeProgram.Gen.SrcStreamPipe2
 import NodeProgram.Gen.SrcStringDecoder2
 import NodeProgram.Gen.SrcNodeSymbols
 import NodeProgram.Gen.SrcNodeTaskQueue2
@@ -62,11 +62,11 @@ import NodeProgram.Gen.SrcNodeHttpParser2
 import NodeProgram.Gen.SrcNodeMessaging2
 import NodeProgram.Gen.SrcNodeDir2
 import NodeProgram.Gen.SrcNodeWorker3
-import NodeProgram.Gen.SrcTcpWrap2
-import NodeProgram.Gen.SrcPipeWrap2
 import NodeProgram.Gen.SrcHeapUtils2
 import NodeProgram.Gen.SrcNodeContextify2
-import NodeProgram.Gen.SrcNodeOptions3
+import NodeProgram.Gen.SrcTcpWrap2
+import NodeProgram.Gen.SrcPipeWrap2
+import NodeProgram.Gen.SrcNodeOptions4
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 

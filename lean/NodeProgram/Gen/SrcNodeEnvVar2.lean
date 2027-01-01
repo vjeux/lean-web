@@ -7,7 +7,6 @@ import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.LibraryUnorderedMap
 import NodeProgram.Gen.DepsUvSrcUnixCore2
 import NodeProgram.Gen.SrcNodeMutexHeader
-import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcUtilInlHeader4
 import NodeProgram.Gen.SrcNodeEnvVar
@@ -16,6 +15,7 @@ import NodeProgram.Gen.SrcUtilHeader3
 import NodeProgram.Gen.SrcNodeExternalReferenceHeader
 import NodeProgram.Gen.LibraryOptional2
 import NodeProgram.Gen.SrcUtil2
+import NodeProgram.Gen.LibraryOptional3
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -97,29 +97,6 @@ def node.MapKVStore.Query_344 (outside : Outside) (through : Through) (this : Pt
   let t5 : Int32 := t4
   node.Utf8Value.end_Utf8Value str
   return t5
-
-/-- `node::MapKVStore::Get`, src/node_env_var.cc:310 -/
-def node.MapKVStore.Get_310 (outside : Outside) (result : Ptr) (this : Ptr) (key : Ptr) : M Unit := do
-  let mut key' : Ptr := key
-  let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :311
-  MutexBase.ScopedLock.ScopedLock_297 outside lock (this +ₚ at_node_MapKVStore_mutex)
-  let it : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_5 -- :312
-  let t1 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-  std.basic_string_char_char_traits_allocator.basic_string_1082 t1 key'
-  std.unordered_map.find_1394_2 it (this +ₚ at_node_MapKVStore_map) t1
-  std.basic_string_char_char_traits_allocator.end_basic_string t1
-  let t2 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_5 -- :313
-  std.unordered_map.end__1226 t2 (this +ₚ at_node_MapKVStore_map)
-  let t3 : Bool ← std.hash_map_const_iterator___hash_const_iterator.operatorIsIs it t2
-  if t3 then
-    let t4 : Ptr ← alloc size_of_std_nullopt_t
-    std.nullopt_t.nullopt_t_274 t4 (Ptr.to 9 0)
-    std.optional_string.optional_673 result t4
-  else
-    let t5 : Ptr ← std.hash_map_const_iterator___hash_const_iterator.operatorMinusMore it
-    std.make_optional_3 result (t5 +ₚ at_std_pair_string_string_second_2)
-  MutexBase.ScopedLock.end_ScopedLock outside lock
-  return ()
 
 /-- `node::DateTimeConfigurationChangeNotification`, src/node_env_var.cc:80 -/
 def node.DateTimeConfigurationChangeNotification (outside : Outside) (through : Through) (isolate : Ptr) (key : Ptr) (val : Ptr) : M Unit := do
@@ -224,14 +201,14 @@ def node.RealEnvStore.Get_109 (outside : Outside) (through : Through) (result : 
     let t8 : Ptr ← node.MaybeStackBuffer_char_256.operatorStar_420 val
     let t9 : UInt64 ← load UInt64 init_sz
     std.basic_string_char_char_traits_allocator.basic_string_1098 t7 t8 t9
-    std.optional_string.optional_690_4 result t7
+    std.optional_string.optional_690_6 result t7
     std.basic_string_char_char_traits_allocator.end_basic_string t7
     node.MaybeStackBuffer_char_256.end_MaybeStackBuffer val
     MutexBase.ScopedLock.end_ScopedLock outside lock
     return ()
   let t10 : Ptr ← alloc size_of_std_nullopt_t -- :127
   std.nullopt_t.nullopt_t_274 t10 (Ptr.to 9 0)
-  std.optional_string.optional_673 result t10
+  std.optional_string.optional_673_5 result t10
   node.MaybeStackBuffer_char_256.end_MaybeStackBuffer val
   MutexBase.ScopedLock.end_ScopedLock outside lock
   return ()

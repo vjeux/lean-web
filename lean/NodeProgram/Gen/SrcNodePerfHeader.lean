@@ -155,15 +155,15 @@ def performance.PerformanceEntry_GCPerformanceEntryTraits.PerformanceEntry_96 (t
   store (this +ₚ at_performance_PerformanceEntry_GCPerformanceEntryTraits_duration) duration_'
   GCPerformanceEntryTraits.Details.Details_147 (this +ₚ at_performance_PerformanceEntry_GCPerformanceEntryTraits_details) details_
 
+/-- `node::performance::PerformanceEntry::~PerformanceEntry`, src/node_perf.h:89 -/
+def performance.PerformanceEntry_GCPerformanceEntryTraits.end_PerformanceEntry (this : Ptr) : M Unit := do
+  std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_performance_PerformanceEntry_GCPerformanceEntryTraits_name) -- :89
+
 /-- `node::performance::GCPerformanceEntryTraits::Details::Details`, src/node_perf.h:151 -/
 def GCPerformanceEntryTraits.Details.Details_151 (this : Ptr) (kind_ : UInt32) (flags_ : UInt32) : M Unit := do
   let mut kind_' : UInt32 := kind_
   let mut flags_' : UInt32 := flags_
   store (this +ₚ at_GCPerformanceEntryTraits_Details_kind) kind_'
   store (this +ₚ at_GCPerformanceEntryTraits_Details_flags) flags_'
-
-/-- `node::performance::PerformanceEntry::~PerformanceEntry`, src/node_perf.h:89 -/
-def performance.PerformanceEntry_GCPerformanceEntryTraits.end_PerformanceEntry (this : Ptr) : M Unit := do
-  std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_performance_PerformanceEntry_GCPerformanceEntryTraits_name) -- :89
 
 end NodeProgram.Gen

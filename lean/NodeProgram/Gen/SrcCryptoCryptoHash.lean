@@ -8,7 +8,6 @@ import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
 import NodeProgram.Gen.DepsNcryptoNcrypto
 import NodeProgram.Gen.LibraryUnorderedMap
 import NodeProgram.Gen.SrcUtilInlHeader3
-import NodeProgram.Gen.LibraryUtilityPairHeader
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcUtilInlHeader4
 import NodeProgram.Gen.SrcUtilHeader3
@@ -18,6 +17,7 @@ import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
 import NodeProgram.Gen.SrcNodeExternalReferenceHeader
 import NodeProgram.Gen.SrcUtil2
 import NodeProgram.Gen.SrcNodeBuffer2
+import NodeProgram.Gen.LibraryUtilityPairHeader
 import NodeProgram.Gen.SrcBaseObject3
 import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.SrcNodeErrorsHeader2
@@ -99,16 +99,6 @@ def crypto.HashTraits.EncodeOutput (outside : Outside) (through : Through) (resu
   v8.MaybeLocal_Value.MaybeLocal_745_6 result t1
   return ()
 
-/-- `node::crypto::Hash::HashUpdate::::__invoke`, src/crypto/crypto_hash.cc:750 -/
-def Hash.HashUpdate.invoke (hash' : Ptr) (args : Ptr) (data' : Ptr) (size' : UInt64) : M Unit := do
-  let mut hash'2 : Ptr := hash'
-  let mut data'2 : Ptr := data'
-  let mut size'2 : UInt64 := size'
-
-/-- `node::crypto::Hash::HashUpdate::::operator void (*)(node::crypto::Hash *, const v8::FunctionCallbackInfo<v8::Value> &, const char *, unsigned long)`, src/crypto/crypto_hash.cc:750 -/
-def Hash.HashUpdate.operator_void_CallStarCallnode__crypto__Hash_Star__const_v8__FunctionCallbackInfoLessv8__ValueMore_And__const_char_Star__unsigned_long (this : Ptr) : M Ptr := do
-  return (Ptr.code 322) -- :750
-
 /-- `node::crypto::Hash::HashUpdate`, src/crypto/crypto_hash.cc:740 -/
 def crypto.Hash.HashUpdate_740 (outside : Outside) (this : Ptr) (data' : Ptr) (len : UInt64) : M Bool := do
   let mut data'2 : Ptr := data'
@@ -139,6 +129,15 @@ def Hash.HashUpdate.operatorCall (outside : Outside) (through : Through) (this :
   let t4 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :758
   v8.FunctionCallbackInfo_Value.GetReturnValue t4 args
   outside.v8.v8_ReturnValue_Set_4 t4 r
+
+/-- `node::crypto::Hash::HashUpdate::::__invoke`, src/crypto/crypto_hash.cc:750 -/
+def Hash.HashUpdate.invoke (outside : Outside) (through : Through) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) (a3 : UInt64) : M Unit := do
+  let t1 : Ptr ← alloc size_of_node_crypto_Hash_HashUpdate
+  Hash.HashUpdate.operatorCall outside through t1 a0 a1 a2 a3
+
+/-- `node::crypto::Hash::HashUpdate::::operator void (*)(node::crypto::Hash *, const v8::FunctionCallbackInfo<v8::Value> &, const char *, unsigned long)`, src/crypto/crypto_hash.cc:750 -/
+def Hash.HashUpdate.operator_void_CallStarCallnode__crypto__Hash_Star__const_v8__FunctionCallbackInfoLessv8__ValueMore_And__const_char_Star__unsigned_long (this : Ptr) : M Ptr := do
+  return (Ptr.code 322) -- :750
 
 /-- `node::crypto::MarkInvalidXofLength`, src/crypto/crypto_hash.cc:391 -/
 def node.crypto.MarkInvalidXofLength (outside : Outside) : M Unit := do

@@ -25,13 +25,13 @@ def TaskQueue.Locked.end_Locked_3 (outside : Outside) (this : Ptr) : M Unit := d
 
 /-- `node::TaskQueue::Item::Item`, src/node_platform.h:57 -/
 def TaskQueue.Item.Item_57_2 (through : Through) (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  std.unique_ptr.unique_ptr_221_25 through (this +ₚ at_TaskQueue_Item_task) (unnamed' +ₚ at_TaskQueue_Item_task)
+  std.unique_ptr.unique_ptr_221_27 through (this +ₚ at_TaskQueue_Item_task) (unnamed' +ₚ at_TaskQueue_Item_task)
   let t1 : UInt64 ← load UInt64 (unnamed' +ₚ at_TaskQueue_Item_sequence)
   store (this +ₚ at_TaskQueue_Item_sequence) t1
 
 /-- `node::TaskQueue::Item::~Item`, src/node_platform.h:57 -/
 def TaskQueue.Item.end_Item_2 (through : Through) (this : Ptr) : M Unit := do
-  std.unique_ptr.end_unique_ptr_138 through (this +ₚ at_TaskQueue_Item_task) -- :57
+  std.unique_ptr.end_unique_ptr_180 through (this +ₚ at_TaskQueue_Item_task) -- :57
 
 /-- `node::TaskQueue::Item::operator=`, src/node_platform.h:57 -/
 def TaskQueue.Item.operatorIs_57_2 (through : Through) (this : Ptr) (unnamed' : Ptr) : M Ptr := do
@@ -50,13 +50,13 @@ def node.TaskQueue_Task.end_TaskQueue (outside : Outside) (through : Through) (t
 
 /-- `node::TaskQueue::Item::Item`, src/node_platform.h:57 -/
 def TaskQueue.Item.Item_57 (through : Through) (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  std.unique_ptr.unique_ptr_221_24 through (this +ₚ at_TaskQueue_Item_task) (unnamed' +ₚ at_TaskQueue_Item_task)
+  std.unique_ptr.unique_ptr_221_26 through (this +ₚ at_TaskQueue_Item_task) (unnamed' +ₚ at_TaskQueue_Item_task)
   let t1 : UInt64 ← load UInt64 (unnamed' +ₚ at_TaskQueue_Item_sequence)
   store (this +ₚ at_TaskQueue_Item_sequence) t1
 
 /-- `node::TaskQueue::Item::~Item`, src/node_platform.h:57 -/
 def TaskQueue.Item.end_Item (through : Through) (this : Ptr) : M Unit := do
-  std.unique_ptr.end_unique_ptr_137 through (this +ₚ at_TaskQueue_Item_task) -- :57
+  std.unique_ptr.end_unique_ptr_179 through (this +ₚ at_TaskQueue_Item_task) -- :57
 
 /-- `node::TaskQueue::Item::operator=`, src/node_platform.h:57 -/
 def TaskQueue.Item.operatorIs_57 (through : Through) (this : Ptr) (unnamed' : Ptr) : M Ptr := do

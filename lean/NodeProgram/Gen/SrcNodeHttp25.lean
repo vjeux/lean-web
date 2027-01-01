@@ -36,18 +36,18 @@ import NodeProgram.Gen.SrcNodeHttp2
 import NodeProgram.Gen.LibraryQueue2
 import NodeProgram.Gen.SrcBaseObjectInlHeader6
 import NodeProgram.Gen.SrcUtilHeader4
-import NodeProgram.Gen.SrcEnv5
+import NodeProgram.Gen.SrcEnvInlHeader4
 import NodeProgram.Gen.SrcNodeHttp22
 import NodeProgram.Gen.LibraryUnorderedMap3
-import NodeProgram.Gen.SrcEnvInlHeader5
 import NodeProgram.Gen.SrcStreamBase2
 import NodeProgram.Gen.DepsNbytesIncludeNbytesHeader2
-import NodeProgram.Gen.SrcDebugUtilsInlHeader11
+import NodeProgram.Gen.SrcEnv5
 import NodeProgram.Gen.SrcAsyncWrap9
 import NodeProgram.Gen.SrcAsyncWrap11
+import NodeProgram.Gen.SrcDebugUtilsInlHeader11
 import NodeProgram.Gen.SrcNodeHttp23
 import NodeProgram.Gen.SrcEnvInlHeader7
-import NodeProgram.Gen.SrcDebugUtilsInlHeader14
+import NodeProgram.Gen.SrcDebugUtilsInlHeader12
 import NodeProgram.Gen.LibraryAlgorithmRangesAnyOfHeader
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -108,7 +108,7 @@ def http2.Origins.Origins_470 (outside : Outside) (through : Through) (this : Pt
   let mut env' : Ptr := env
   let mut origin_count' : UInt64 := origin_count
   store (this +ₚ at_http2_Origins_count) origin_count'
-  std.unique_ptr.unique_ptr_196_16 outside (this +ₚ at_http2_Origins_bs)
+  std.unique_ptr.unique_ptr_196_15 outside (this +ₚ at_http2_Origins_bs)
   let t1 : Ptr ← v8.Local_String.operatorMinusMore origin_string -- :475
   let t2 : Int32 ← outside.v8.v8_String_Length t1
   let mut origin_string_len : Int32 := t2
@@ -129,7 +129,7 @@ def http2.Origins.Origins_470 (outside : Outside) (through : Through) (this : Pt
   let t7 : UInt64 ← load UInt64 (this +ₚ at_http2_Origins_count)
   outside.v8.v8_ArrayBuffer_NewBackingStore t5 t6 ((((8 : UInt64) - (cast UInt64 (1 : Int32))) + (t7 * (16 : UInt64))) + (cast UInt64 origin_string_len)) v8.BackingStoreInitializationMode.kUninitialized v8.BackingStoreOnFailureMode.kOutOfMemory
   let t8 : Ptr ← std.unique_ptr.operatorIs_239_13 outside (this +ₚ at_http2_Origins_bs) t5
-  std.unique_ptr.end_unique_ptr_94 outside t5
+  std.unique_ptr.end_unique_ptr_99 outside t5
   let t9 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_http2_Origins_bs) -- :488
   let t10 : Ptr ← outside.v8.v8_BackingStore_Data t9
   let t11 : Ptr ← nbytes.AlignUp t10 (8 : UInt64)
@@ -1106,20 +1106,6 @@ def http2.Http2Session.OnNghttpError.part_1582 (outside : Outside) (through : Th
   outside.v8.v8_HandleScope_end_HandleScope scope
   return ()
 
-/-- `node::http2::Http2Session::OnNghttpError`, src/node_http2.cc:1572 -/
-def http2.Http2Session.OnNghttpError (outside : Outside) (through : Through) (handle' : Ptr) (lib_error_code : Int32) (message : Ptr) (len : UInt64) (user_data : Ptr) : M Int32 := do
-  let mut handle'2 : Ptr := handle'
-  let mut lib_error_code' : Int32 := lib_error_code
-  let at_message : Ptr ← alloc 8
-  store at_message message
-  let mut len' : UInt64 := len
-  let mut user_data' : Ptr := user_data
-  let mut session : Ptr := user_data' -- :1579
-  node.Debug_51 outside through session (Ptr.to 15155 0) at_message -- :1580
-  if (lib_error_code' == k.NGHTTP2_ERR_SETTINGS_EXPECTED) then -- :1581
-    http2.Http2Session.OnNghttpError.part_1582 outside through session -- :1582
-  return (0 : Int32) -- :1590
-
 /-- `node::http2::Http2Session::OnDWordAlignedPadding`, src/node_http2.cc:994 -/
 def http2.Http2Session.OnDWordAlignedPadding (outside : Outside) (through : Through) (this : Ptr) (frameLen : UInt64) (maxPayloadLen : UInt64) : M Int64 := do
   let mut frameLen' : UInt64 := frameLen
@@ -1282,41 +1268,5 @@ def http2.Http2Session.OnBeginFrame (outside : Outside) (through : Through) (han
     store (session +ₚ at_http2_Http2Session_receive_aborted) t5
     return k.NGHTTP2_ERR_CALLBACK_FAILURE -- :1100
   return (0 : Int32) -- :1102
-
-/-- `node::http2::Http2Session::RefreshSettings`, src/node_http2.cc:3101 -/
-def http2.Http2Session.RefreshSettings (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
-  let session : Ptr ← alloc 8 -- :3102
-  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :3103
-  let t2 : Ptr ← alloc size_of_v8_Local_Object
-  v8.FunctionCallbackInfo_Value.This t2 args
-  v8.Local_Value.Local_380_2 t1 t2
-  let t3 : Ptr ← node.BaseObject.FromJSObject_100 outside t1
-  let t4 : Ptr := t3
-  store session t4
-  let t5 : Ptr ← load Ptr session
-  if (t5 == Ptr.null) then
-    return ()
-  let t6 : Ptr ← load Ptr session -- :3104
-  http2.Http2Settings.Update through t6 (Ptr.code 1177) false
-  let t7 : Ptr ← load Ptr session -- :3105
-  node.Debug_3 outside through t7 (Ptr.to 15384 0)
-
-/-- `node::http2::Http2Session::RefreshSettings`, src/node_http2.cc:3101 -/
-def http2.Http2Session.RefreshSettings_2 (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
-  let session : Ptr ← alloc 8 -- :3102
-  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :3103
-  let t2 : Ptr ← alloc size_of_v8_Local_Object
-  v8.FunctionCallbackInfo_Value.This t2 args
-  v8.Local_Value.Local_380_2 t1 t2
-  let t3 : Ptr ← node.BaseObject.FromJSObject_100 outside t1
-  let t4 : Ptr := t3
-  store session t4
-  let t5 : Ptr ← load Ptr session
-  if (t5 == Ptr.null) then
-    return ()
-  let t6 : Ptr ← load Ptr session -- :3104
-  http2.Http2Settings.Update through t6 (Ptr.code 1178) true
-  let t7 : Ptr ← load Ptr session -- :3105
-  node.Debug_3 outside through t7 (Ptr.to 15384 0)
 
 end NodeProgram.Gen

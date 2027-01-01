@@ -30,13 +30,12 @@ import NodeProgram.Gen.SrcNodeBinding
 import NodeProgram.Gen.SrcHeapUtils
 import NodeProgram.Gen.SrcMemoryTrackerInlHeader2
 import NodeProgram.Gen.DepsUvSrcUnixFs2
-import NodeProgram.Gen.SrcEnv4
 import NodeProgram.Gen.SrcEnvInlHeader3
 import NodeProgram.Gen.LibraryUnorderedMap2
 import NodeProgram.Gen.SrcEnvInlHeader4
+import NodeProgram.Gen.LibraryMemoryUniquePtrHeader6
 import NodeProgram.Gen.DepsUvSrcUnixFs3
 import NodeProgram.Gen.SrcPermissionPermission2
-import NodeProgram.Gen.LibraryMemoryUniquePtrHeader7
 import NodeProgram.Gen.SrcStreamBaseHeader
 import NodeProgram.Gen.SrcStreamBase2
 import NodeProgram.Gen.SrcPermissionPermissionHeader
@@ -218,7 +217,7 @@ def unnamed.HeapSnapshotStream.end_HeapSnapshotStream (outside : Outside) (throu
   store this (Ptr.code 2725)
   store (this +ₚ 72) (Ptr.code 2726)
   store (this +ₚ 136) (Ptr.code 2727)
-  std.unique_ptr_hostent_FunctionDeleter.end_unique_ptr through (this +ₚ at_unnamed_HeapSnapshotStream_snapshot) -- :288
+  std.unique_ptr.end_unique_ptr_136 through (this +ₚ at_unnamed_HeapSnapshotStream_snapshot) -- :288
   v8.OutputStream.end_OutputStream (this +ₚ 136)
   node.StreamBase.end_StreamBase outside through (this +ₚ 72)
   node.AsyncWrap.end_AsyncWrap outside through this
@@ -286,7 +285,7 @@ def heap.JSGraph.CreateObject.loop_160 (outside : Outside) (through : Through) (
     let t120 : Ptr ← std.unordered_map.operatorAt_1749_2 info_objects t118
     v8.Local_Object.Local_360 from_ t120
     let to : Ptr ← alloc size_of_v8_Local_Object -- :164
-    let t121 : Ptr ← std.unordered_map.operatorAt_1741_6 info_objects wraps
+    let t121 : Ptr ← std.unordered_map.operatorAt_1741_27 info_objects wraps
     v8.Local_Object.Local_360 to t121
     let t122 : Ptr ← alloc size_of_v8_Maybe_bool -- :165
     let t123 : Ptr ← v8.Local_Object.operatorMinusMore from_
@@ -305,7 +304,7 @@ def heap.JSGraph.CreateObject.loop_160 (outside : Outside) (through : Through) (
     if t129 then
       zero size_of_v8_MaybeLocal_Array result -- :166
       v8.MaybeLocal_Array.MaybeLocal_739 result
-      std.unordered_map.end_unordered_map_9 info_objects
+      std.unordered_map.end_unordered_map_12 info_objects
       v8.EscapableHandleScope.end_EscapableHandleScope outside handle_scope
       back := some ()
       break
@@ -327,7 +326,7 @@ def heap.JSGraph.CreateObject.loop_179 (outside : Outside) (result : Ptr) (this 
     let t147 : Ptr ← load Ptr (this +ₚ at_heap_JSGraph_isolate)
     outside.v8.v8_HandleScope_HandleScope handle_scope'2 t147
     let to_object : Ptr ← alloc size_of_v8_Local_Object -- :181
-    let t148 : Ptr ← std.unordered_map.operatorAt_1741_6 info_objects (edge +ₚ at_std_pair_second_7)
+    let t148 : Ptr ← std.unordered_map.operatorAt_1741_27 info_objects (edge +ₚ at_std_pair_second_7)
     v8.Local_Object.Local_360 to_object t148
     let edge_obj : Ptr ← alloc size_of_v8_Local_Object -- :182
     let t149 : Ptr ← load Ptr (this +ₚ at_heap_JSGraph_isolate)
@@ -346,7 +345,7 @@ def heap.JSGraph.CreateObject.loop_179 (outside : Outside) (result : Ptr) (this 
         zero size_of_v8_MaybeLocal_Array result -- :188
         v8.MaybeLocal_Array.MaybeLocal_739 result
         outside.v8.v8_HandleScope_end_HandleScope handle_scope'2
-        std.unordered_map.end_unordered_map_9 info_objects
+        std.unordered_map.end_unordered_map_12 info_objects
         v8.EscapableHandleScope.end_EscapableHandleScope outside handle_scope
         back := some ()
         break
@@ -413,7 +412,7 @@ def heap.JSGraph.CreateObject.loop_179 (outside : Outside) (result : Ptr) (this 
       zero size_of_v8_MaybeLocal_Array result -- :196
       v8.MaybeLocal_Array.MaybeLocal_739 result
       outside.v8.v8_HandleScope_end_HandleScope handle_scope'2
-      std.unordered_map.end_unordered_map_9 info_objects
+      std.unordered_map.end_unordered_map_12 info_objects
       v8.EscapableHandleScope.end_EscapableHandleScope outside handle_scope
       back := some ()
       break
@@ -436,7 +435,7 @@ def heap.JSGraph.CreateObject.loop_169 (outside : Outside) (result : Ptr) (this 
     let edges : Ptr ← alloc size_of_v8_Local_Value -- :171
     v8.Local_Value.Local_371 edges
     let t134 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :172
-    let t135 : Ptr ← std.unordered_map.operatorAt_1741_6 info_objects source
+    let t135 : Ptr ← std.unordered_map.operatorAt_1741_27 info_objects source
     let t136 : Ptr ← v8.Local_Object.operatorMinusMore t135
     let t137 : Ptr ← alloc size_of_v8_Local_Context
     v8.Local_Context.Local_360 t137 context
@@ -455,7 +454,7 @@ def heap.JSGraph.CreateObject.loop_169 (outside : Outside) (result : Ptr) (this 
     if t144 then
       zero size_of_v8_MaybeLocal_Array result -- :174
       v8.MaybeLocal_Array.MaybeLocal_739 result
-      std.unordered_map.end_unordered_map_9 info_objects
+      std.unordered_map.end_unordered_map_12 info_objects
       v8.EscapableHandleScope.end_EscapableHandleScope outside handle_scope
       back := some ()
       break
@@ -499,7 +498,7 @@ def heap.JSGraph.CreateObject.from_123 (outside : Outside) (through : Through) (
   v8.Local_Array.Local_360 t192 nodes
   v8.EscapableHandleScope.Escape_2 outside t191 handle_scope t192
   v8.MaybeLocal_Array.MaybeLocal_745 result t191
-  std.unordered_map.end_unordered_map_9 info_objects
+  std.unordered_map.end_unordered_map_12 info_objects
   v8.EscapableHandleScope.end_EscapableHandleScope outside handle_scope
   return ()
 
@@ -521,6 +520,73 @@ def heap.JSGraph.CreateObject.loop_117 (outside : Outside) (this : Ptr) (info_ob
     let t18 : Ptr ← v8.Local_Object.operatorIs_360_2 t17 t13
     let t19 : Ptr ← std.hash_const_iterator.operatorPlusPlus_372 begin2
   return ()
+
+/-- `node::heap::JSGraph::CreateObject`, src/heap_utils.cc:102 :152 -/
+def heap.JSGraph.CreateObject.part_152 (outside : Outside) (result : Ptr) (handle_scope : Ptr) (context : Ptr) (info_objects : Ptr) (value_string : Ptr) (handle_scope' : Ptr) (n' : Ptr) (obj : Ptr) (name_str : Ptr) : M (Option Unit) := do
+  let data' : Ptr ← alloc size_of_v8_Local_Data -- :152
+  let t99 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get n'
+  heap.JSGraphJSNode.V8Value data' t99
+  let t100 : Ptr ← v8.Local_Data.operatorMinusMore data' -- :153
+  let t101 : Bool ← outside.v8.v8_Data_IsValue t100
+  let mut t109 : Bool := t101
+  if t109 then
+    let t102 : Ptr ← alloc size_of_v8_Maybe_bool
+    let t103 : Ptr ← v8.Local_Object.operatorMinusMore obj
+    let t104 : Ptr ← alloc size_of_v8_Local_Context
+    v8.Local_Context.Local_360 t104 context
+    let t105 : Ptr ← alloc size_of_v8_Local_Value
+    let t106 : Ptr ← alloc size_of_v8_Local_String
+    v8.Local_String.Local_360 t106 value_string
+    v8.Local_Value.Local_380_3 t105 t106
+    let t107 : Ptr ← alloc size_of_v8_Local_Value
+    v8.Local_Data.As t107 data'
+    outside.v8.v8_Object_Set t102 t103 t104 t105 t107
+    let t108 : Bool ← v8.Maybe_bool.IsNothing t102
+    t109 := t108
+  let t110 : Bool := t109
+  if t110 then
+    zero size_of_v8_MaybeLocal_Array result -- :155
+    v8.MaybeLocal_Array.MaybeLocal_739 result
+    std.basic_string_char_char_traits_allocator.end_basic_string name_str
+    outside.v8.v8_HandleScope_end_HandleScope handle_scope'
+    std.unordered_map.end_unordered_map_12 info_objects
+    v8.EscapableHandleScope.end_EscapableHandleScope outside handle_scope
+    return some ()
+  return none
+
+/-- `node::heap::JSGraph::CreateObject`, src/heap_utils.cc:102 :149 -/
+def heap.JSGraph.CreateObject.from_149 (outside : Outside) (through : Through) (result : Ptr) (handle_scope : Ptr) (context : Ptr) (info_objects : Ptr) (nodes : Ptr) (value_string : Ptr) (handle_scope' : Ptr) (i₀ : UInt64) (begin3 : Ptr) (n' : Ptr) (obj : Ptr) (name_str : Ptr) : M (Option Unit × UInt64) := do
+  let mut i : UInt64 := i₀
+  let t89 : Ptr ← alloc size_of_v8_Maybe_bool -- :149
+  let t90 : Ptr ← v8.Local_Array.operatorMinusMore nodes
+  let t91 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t91 context
+  let t92 : UInt64 := i
+  let t93 : UInt64 := (t92 + (1 : UInt64))
+  i := t93
+  let t94 : Ptr ← alloc size_of_v8_Local_Value
+  let t95 : Ptr ← alloc size_of_v8_Local_Object
+  v8.Local_Object.Local_360 t95 obj
+  v8.Local_Value.Local_380_2 t94 t95
+  outside.v8.v8_Object_Set_2 t89 t90 t91 (cast UInt32 t92) t94
+  let t96 : Bool ← v8.Maybe_bool.IsNothing t89
+  if t96 then
+    zero size_of_v8_MaybeLocal_Array result -- :150
+    v8.MaybeLocal_Array.MaybeLocal_739 result
+    std.basic_string_char_char_traits_allocator.end_basic_string name_str
+    outside.v8.v8_HandleScope_end_HandleScope handle_scope'
+    std.unordered_map.end_unordered_map_12 info_objects
+    v8.EscapableHandleScope.end_EscapableHandleScope outside handle_scope
+    return (some (), i)
+  let t97 : Ptr ← std.unique_ptr.operatorMinusMore n' -- :151
+  let t98 : Bool ← through.virtual_ZN2v813EmbedderGraph4Node14IsEmbedderNodeEv t97
+  if (!t98) then
+    let part_152 : (Option Unit) ← heap.JSGraph.CreateObject.part_152 outside result handle_scope context info_objects value_string handle_scope' n' obj name_str -- :152
+    if let some answer := part_152 then
+      return (some answer, i)
+  std.basic_string_char_char_traits_allocator.end_basic_string name_str
+  let t111 : Ptr ← std.hash_const_iterator.operatorPlusPlus_372 begin3
+  return (none, i)
 
 /-- `node::heap::JSGraph::CreateObject`, src/heap_utils.cc:102 :123 -/
 def heap.JSGraph.CreateObject.loop_123 (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (handle_scope : Ptr) (context : Ptr) (info_objects : Ptr) (nodes : Ptr) (edges_string : Ptr) (is_root_string : Ptr) (name_string : Ptr) (size_string : Ptr) (value_string : Ptr) (handle_scope' : Ptr) (i₀ : UInt64) (begin3 : Ptr) (end3 : Ptr) : M (Option Unit × UInt64) := do
@@ -645,7 +711,7 @@ def heap.JSGraph.CreateObject.loop_123 (outside : Outside) (through : Through) (
       v8.MaybeLocal_Array.MaybeLocal_739 result
       std.basic_string_char_char_traits_allocator.end_basic_string name_str
       outside.v8.v8_HandleScope_end_HandleScope handle_scope'
-      std.unordered_map.end_unordered_map_9 info_objects
+      std.unordered_map.end_unordered_map_12 info_objects
       v8.EscapableHandleScope.end_EscapableHandleScope outside handle_scope
       back := some ()
       break
@@ -714,31 +780,6 @@ def heap.JSGraph.CreateObject (outside : Outside) (through : Through) (result : 
   let from_123 : Unit ← heap.JSGraph.CreateObject.from_123 outside through result this handle_scope context info_objects nodes edges_string name_string wraps_string to_string handle_scope' -- :123
   return from_123
 
-/-- `node::heap::BuildEmbedderGraph`, src/heap_utils.cc:211 -/
-def node.heap.BuildEmbedderGraph (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
-  let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :212
-  let mut env : Ptr := t1
-  let graph : Ptr ← alloc size_of_node_heap_JSGraph -- :213
-  let t2 : Ptr ← node.Environment.isolate env
-  heap.JSGraph.JSGraph_74 graph t2
-  let t3 : Ptr ← node.Environment.isolate env -- :214
-  node.Environment.BuildEmbedderGraph outside through t3 graph env
-  let mut i : Int32 := (0 : Int32) -- :217
-  let loop_217 : Int32 ← node.heap.BuildEmbedderGraph.loop_217 outside through args graph i -- :217
-  i := loop_217
-  let ret : Ptr ← alloc size_of_v8_Local_Array -- :220
-  v8.Local_Array.Local_371 ret
-  let t10 : Ptr ← alloc size_of_v8_MaybeLocal_Array -- :221
-  heap.JSGraph.CreateObject outside through t10 graph
-  let t11 : Bool ← v8.MaybeLocal_Array.ToLocal t10 ret
-  if t11 then
-    let t12 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :222
-    v8.FunctionCallbackInfo_Value.GetReturnValue t12 args
-    let t13 : Ptr ← alloc size_of_v8_Local_Array
-    v8.Local_Array.Local_360 t13 ret
-    outside.v8.v8_ReturnValue_Set_5 t12 t13
-  heap.JSGraph.end_JSGraph through graph
-
 /-- `node::heap::JSGraph::V8Node`, src/heap_utils.cc:76 -/
 def heap.JSGraph.V8Node_76 (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Ptr := do
   let range2 : Ptr := (this +ₚ at_heap_JSGraph_engine_nodes) -- :77
@@ -750,18 +791,18 @@ def heap.JSGraph.V8Node_76 (outside : Outside) (through : Through) (this : Ptr) 
   if let some answer := loop_77 then
     return answer
   let node'2 : Ptr ← alloc size_of_std_unique_ptr_93 -- :83
-  std.make_unique_85 outside through node'2 (this +ₚ at_heap_JSGraph_isolate) value
+  std.make_unique_87 outside through node'2 (this +ₚ at_heap_JSGraph_isolate) value
   let t7 : Ptr ← alloc 8 -- :84
   let t8 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get node'2
   store t7 t8
-  std.vector.push_back_454_5 (this +ₚ at_heap_JSGraph_engine_nodes) t7
+  std.vector.push_back_454_6 (this +ₚ at_heap_JSGraph_engine_nodes) t7
   let t9 : Ptr ← alloc size_of_std_unique_ptr_Node_default_delete -- :85
   std.unique_ptr_Node_default_delete.unique_ptr_229 through t9 node'2
   let t10 : Ptr ← through.virtual_ZN4node4heap7JSGraph7AddNodeENSt3__110unique_ptrIN2v813EmbedderGraph4NodeENS2_14default_deleteIS6_EEEE this t9
   let t11 : Ptr := t10
   std.unique_ptr_Node_default_delete.end_unique_ptr through t9
   let t12 : Ptr := t11
-  std.unique_ptr.end_unique_ptr_111 through node'2
+  std.unique_ptr.end_unique_ptr_137 through node'2
   return t12
 
 end NodeProgram.Gen

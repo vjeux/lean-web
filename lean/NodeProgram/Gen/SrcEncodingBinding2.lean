@@ -19,10 +19,10 @@ import NodeProgram.Gen.SrcAliasedBufferInlHeader2
 import NodeProgram.Gen.SrcNodeErrorsHeader2
 import NodeProgram.Gen.SrcStringBytes4
 import NodeProgram.Gen.SrcUtil3
-import NodeProgram.Gen.SrcNodeErrorsHeader3
 import NodeProgram.Gen.SrcNodeBinding
 import NodeProgram.Gen.SrcEncodingBinding
 import NodeProgram.Gen.SrcMemoryTrackerInlHeader2
+import NodeProgram.Gen.SrcNodeErrorsHeader3
 import NodeProgram.Gen.SrcNodeRealmInlHeader3
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -166,7 +166,7 @@ def encoding_binding.BindingData.DecodeUTF8.part_455 (outside : Outside) (throug
       let t51 : Ptr ← alloc size_of_v8_Local_Value
       v8.Local_Value.Local_360_2 t51 ret
       outside.v8.v8_ReturnValue_Set_2 t50 t51
-    std.unique_ptr.end_unique_ptr_91 data_copy -- :461
+    std.unique_ptr.end_unique_ptr_98 data_copy -- :461
     return some ()
   let result' : Ptr ← alloc size_of_simdutf_result -- :464
   outside.simdutf.simdutf_validate_utf8_with_errors result' data' length
@@ -176,7 +176,7 @@ def encoding_binding.BindingData.DecodeUTF8.part_455 (outside : Outside) (throug
     let t54 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
     std.basic_string_view_char_char_traits.basic_string_view_351 t54 (Ptr.to 7529 0)
     node.THROW_ERR_ENCODING_INVALID_ENCODED_DATA outside through t53 t54
-    std.unique_ptr.end_unique_ptr_91 data_copy
+    std.unique_ptr.end_unique_ptr_98 data_copy
     return some ()
   return none
 
@@ -196,8 +196,8 @@ def encoding_binding.BindingData.DecodeUTF8.from_434 (outside : Outside) (throug
   if (isShared && (length != (cast UInt64 (0 : Int32)))) then -- :440
     let t35 : Ptr ← alloc size_of_std_unique_ptr_80 -- :441
     std.make_unique_for_overwrite t35 length
-    let t36 : Ptr ← std.unique_ptr.operatorIs_548 data_copy t35
-    std.unique_ptr.end_unique_ptr_91 t35
+    let t36 : Ptr ← std.unique_ptr.operatorIs_548_2 data_copy t35
+    std.unique_ptr.end_unique_ptr_98 t35
     let t37 : Ptr ← std.unique_ptr.get data_copy -- :442
     let t38 : Ptr ← Library.memcpy t37 data' length
     let t39 : Ptr ← std.unique_ptr.get data_copy -- :443
@@ -219,7 +219,7 @@ def encoding_binding.BindingData.DecodeUTF8.from_434 (outside : Outside) (throug
     let t55 : Ptr ← alloc size_of_v8_ReturnValue_Value
     v8.FunctionCallbackInfo_Value.GetReturnValue t55 args
     outside.v8.v8_ReturnValue_SetEmptyString t55
-    std.unique_ptr.end_unique_ptr_91 data_copy
+    std.unique_ptr.end_unique_ptr_98 data_copy
     return ()
   let ret' : Ptr ← alloc size_of_v8_Local_Value -- :474
   v8.Local_Value.Local_371 ret'
@@ -237,7 +237,7 @@ def encoding_binding.BindingData.DecodeUTF8.from_434 (outside : Outside) (throug
     let t60 : Ptr ← alloc size_of_v8_Local_Value
     v8.Local_Value.Local_360_2 t60 ret'
     outside.v8.v8_ReturnValue_Set_2 t59 t60
-  std.unique_ptr.end_unique_ptr_91 data_copy
+  std.unique_ptr.end_unique_ptr_98 data_copy
   return ()
 
 /-- `node::encoding_binding::BindingData::DecodeUTF8`, src/encoding_binding.cc:413 -/

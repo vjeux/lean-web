@@ -138,7 +138,7 @@ pub const DIRECTORY: &str = "lean/Node/Cpp/Forms";
 
 /// The directories of `tests/joined`, each a program of two files that a linker joins: what one file has and the other asks for, and what each has for itself under the same name. One of them has functions that
 /// are refused, by the linker's names in `refused.txt`: a call of these stops, and that answer is not the compiler's.
-const JOINED: &[&str] = &["shared", "circles", "refused"];
+const JOINED: &[&str] = &["shared", "circles", "refused", "library"];
 
 /// The modules of the programs of two files, by their paths in `DIRECTORY`.
 pub fn joined<T: Read>(programs: &Path, tree: impl Fn(&Path) -> Result<T> + Sync) -> Result<Files> {

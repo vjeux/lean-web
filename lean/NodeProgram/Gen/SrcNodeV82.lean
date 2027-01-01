@@ -6,15 +6,11 @@ import NodeProgram.Gen.DepsV8IncludeV8PrimitiveHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
 import NodeProgram.Gen.LibrarySstream
-import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.DepsUvSrcUnixCore2
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
-import NodeProgram.Gen.DepsV8IncludeV8MemorySpanHeader
 import NodeProgram.Gen.SrcEnvInlHeader
-import NodeProgram.Gen.SrcUtilInlHeader4
 import NodeProgram.Gen.SrcUtilHeader2
 import NodeProgram.Gen.SrcAliasedBufferHeader
-import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
 import NodeProgram.Gen.SrcUtil2
 import NodeProgram.Gen.SrcBaseObjectInlHeader3
@@ -28,10 +24,8 @@ import NodeProgram.Gen.SrcBaseObject4
 import NodeProgram.Gen.SrcNodeBinding
 import NodeProgram.Gen.SrcNodeV8
 import NodeProgram.Gen.SrcMemoryTrackerInlHeader2
-import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader3
 import NodeProgram.Gen.SrcNodeRealmInlHeader3
 import NodeProgram.Gen.SrcJsonUtilsHeader
-import NodeProgram.Gen.LibraryVectorVectorHeader5
 import NodeProgram.Gen.SrcUtilHeader4
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -1049,141 +1043,6 @@ def node.v8_utils.BeforeGCCallback (outside : Outside) (isolate : Ptr) (gc_type 
   let t7 : UInt64 := t6
   store (profiler' +ₚ at_v8_utils_GCProfiler_start_time) t7
 
-/-- `node::v8_utils::ConvertHeapStatsToJSObject`, src/node_v8.cc:413 :559 -/
-def node.v8_utils.ConvertHeapStatsToJSObject.from_559 (outside : Outside) (result : Ptr) (context : Ptr) (space_statistics_array : Ptr) (space_stats_tmpl : Ptr) (i₀ : UInt64) (page_statistics_array : Ptr) (space_stats_values : Ptr) : M (Option Unit × UInt64) := do
-  let mut i : UInt64 := i₀
-  let space_stats_object : Ptr ← alloc size_of_v8_Local_Object -- :559
-  v8.Local_Object.Local_371 space_stats_object
-  let t93 : Ptr ← alloc size_of_v8_MaybeLocal_Object -- :560
-  let t94 : Ptr ← alloc size_of_v8_Local_Context
-  v8.Local_Context.Local_360 t94 context
-  let t95 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
-  v8.Local_DictionaryTemplate.Local_360 t95 space_stats_tmpl
-  let t96 : Ptr ← alloc size_of_v8_MemorySpan_MaybeLocal
-  v8.MemorySpan_MaybeLocal.MemorySpan_117_7 t96 space_stats_values
-  node.NewDictionaryInstanceNullProto outside t93 t94 t95 t96
-  let t97 : Bool ← v8.MaybeLocal_Object.ToLocal t93 space_stats_object
-  if (!t97) then
-    zero size_of_v8_MaybeLocal_Object result -- :563
-    v8.MaybeLocal_Object.MaybeLocal_739 result
-    v8.LocalVector_Value.end_LocalVector page_statistics_array
-    v8.LocalVector_Value.end_LocalVector space_statistics_array
-    return (some (), i)
-  v8.LocalVector_Value.emplace_back_8 space_statistics_array space_stats_object -- :565
-  v8.LocalVector_Value.end_LocalVector page_statistics_array
-  let t98 : UInt64 := i
-  let t99 : UInt64 := (t98 + (1 : UInt64))
-  i := t99
-  return (none, i)
-
-/-- `node::v8_utils::ConvertHeapStatsToJSObject`, src/node_v8.cc:413 :483 -/
-def node.v8_utils.ConvertHeapStatsToJSObject.loop_483 (outside : Outside) (result : Ptr) (isolate' : Ptr) (context : Ptr) (space_statistics_array : Ptr) (object_stats_template : Ptr) (page_statistics_array : Ptr) (page_stats : Ptr) (object_statistics_array : Ptr) (k'₀ : UInt64) : M (Option Unit × UInt64) := do
-  let mut k' : UInt64 := k'₀
-  let mut back : Option Unit := none
-  for _ in Rounds.mk do -- :483
-    let t34 : UInt64 ← std.vector.size_9 (page_stats +ₚ at_HeapStatistics_PageStatistics_object_statistics)
-    if !(decide (k' < t34)) then
-      break
-    let t35 : Ptr ← std.vector.operatorAt_406_4 (page_stats +ₚ at_HeapStatistics_PageStatistics_object_statistics) k' -- :484
-    let object_stats : Ptr := t35
-    let object_stats_values : Ptr ← alloc (2 * size_of_v8_MaybeLocal_Value) -- :486
-    let t36 : Ptr ← alloc size_of_v8_Local_Integer
-    let t37 : UInt64 ← load UInt64 (object_stats +ₚ at_HeapStatistics_ObjectStatsEntry_allocated_bytes)
-    outside.v8.v8_Integer_NewFromUnsigned t36 isolate' (cast UInt32 t37)
-    v8.MaybeLocal_Value.MaybeLocal_745_3 object_stats_values t36
-    let t38 : Ptr ← alloc size_of_v8_Local_Integer
-    let t39 : UInt64 ← load UInt64 (object_stats +ₚ at_HeapStatistics_ObjectStatsEntry_object_count)
-    outside.v8.v8_Integer_NewFromUnsigned t38 isolate' (cast UInt32 t39)
-    v8.MaybeLocal_Value.MaybeLocal_745_3 (object_stats_values +ₚ 8) t38
-    let object_stats_object : Ptr ← alloc size_of_v8_Local_Object -- :491
-    v8.Local_Object.Local_371 object_stats_object
-    let t40 : Ptr ← alloc size_of_v8_MaybeLocal_Object -- :492
-    let t41 : Ptr ← alloc size_of_v8_Local_Context
-    v8.Local_Context.Local_360 t41 context
-    let t42 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
-    v8.Local_DictionaryTemplate.Local_360 t42 object_stats_template
-    let t43 : Ptr ← alloc size_of_v8_MemorySpan_MaybeLocal
-    v8.MemorySpan_MaybeLocal.MemorySpan_117_5 t43 object_stats_values
-    node.NewDictionaryInstanceNullProto outside t40 t41 t42 t43
-    let t44 : Bool ← v8.MaybeLocal_Object.ToLocal t40 object_stats_object
-    if (!t44) then
-      zero size_of_v8_MaybeLocal_Object result -- :495
-      v8.MaybeLocal_Object.MaybeLocal_739 result
-      v8.LocalVector_Value.end_LocalVector object_statistics_array
-      v8.LocalVector_Value.end_LocalVector page_statistics_array
-      v8.LocalVector_Value.end_LocalVector space_statistics_array
-      back := some ()
-      break
-    v8.LocalVector_Value.emplace_back_8 object_statistics_array object_stats_object -- :497
-    let t45 : UInt64 := k'
-    let t46 : UInt64 := (t45 + (1 : UInt64))
-    k' := t46
-  return (back, k')
-
-/-- `node::v8_utils::ConvertHeapStatsToJSObject`, src/node_v8.cc:413 :477 -/
-def node.v8_utils.ConvertHeapStatsToJSObject.loop_477 (outside : Outside) (result : Ptr) (isolate' : Ptr) (context : Ptr) (space_statistics_array : Ptr) (object_stats_template : Ptr) (page_stats_tmpl : Ptr) (space_stats : Ptr) (page_statistics_array : Ptr) (j₀ : UInt64) : M (Option Unit × UInt64) := do
-  let mut j : UInt64 := j₀
-  let mut back : Option Unit := none
-  for _ in Rounds.mk do -- :477
-    let t31 : UInt64 ← std.vector_PageStatistics_allocator.size (space_stats +ₚ at_HeapStatistics_SpaceStatistics_page_stats)
-    if !(decide (j < t31)) then
-      break
-    let t32 : Ptr ← std.vector_PageStatistics_allocator.operatorAt_406 (space_stats +ₚ at_HeapStatistics_SpaceStatistics_page_stats) j -- :478
-    let page_stats : Ptr := t32
-    let object_statistics_array : Ptr ← alloc size_of_v8_LocalVector_Value -- :481
-    v8.LocalVector_Value.LocalVector_626 object_statistics_array isolate'
-    let t33 : UInt64 ← std.vector.size_9 (page_stats +ₚ at_HeapStatistics_PageStatistics_object_statistics) -- :482
-    v8.LocalVector_Value.reserve object_statistics_array t33
-    let mut k' : UInt64 := (cast UInt64 (0 : Int32)) -- :483
-    let loop_483 : (Option Unit × UInt64) ← node.v8_utils.ConvertHeapStatsToJSObject.loop_483 outside result isolate' context space_statistics_array object_stats_template page_statistics_array page_stats object_statistics_array k' -- :483
-    k' := loop_483.2
-    if let some answer := loop_483.1 then
-      back := some answer
-      break
-    let page_stats_values : Ptr ← alloc (4 * size_of_v8_MaybeLocal_Value) -- :501
-    let t47 : Ptr ← alloc size_of_v8_Local_Integer
-    let t48 : UInt64 ← load UInt64 (page_stats +ₚ at_HeapStatistics_PageStatistics_committed_size_bytes)
-    outside.v8.v8_Integer_NewFromUnsigned t47 isolate' (cast UInt32 t48)
-    v8.MaybeLocal_Value.MaybeLocal_745_3 page_stats_values t47
-    let t49 : Ptr ← alloc size_of_v8_Local_Integer
-    let t50 : UInt64 ← load UInt64 (page_stats +ₚ at_HeapStatistics_PageStatistics_resident_size_bytes)
-    outside.v8.v8_Integer_NewFromUnsigned t49 isolate' (cast UInt32 t50)
-    v8.MaybeLocal_Value.MaybeLocal_745_3 (page_stats_values +ₚ 8) t49
-    let t51 : Ptr ← alloc size_of_v8_Local_Integer
-    let t52 : UInt64 ← load UInt64 (page_stats +ₚ at_HeapStatistics_PageStatistics_used_size_bytes)
-    outside.v8.v8_Integer_NewFromUnsigned t51 isolate' (cast UInt32 t52)
-    v8.MaybeLocal_Value.MaybeLocal_745_3 (page_stats_values +ₚ 16) t51
-    let t53 : Ptr ← alloc size_of_v8_Local_Array
-    let t54 : Ptr ← v8.LocalVector_Value.data_659 object_statistics_array
-    let t55 : UInt64 ← v8.LocalVector_Value.size object_statistics_array
-    outside.v8.v8_Array_New_2 t53 isolate' t54 t55
-    v8.MaybeLocal_Value.MaybeLocal_745_5 (page_stats_values +ₚ 24) t53
-    let page_stats_object : Ptr ← alloc size_of_v8_Local_Object -- :511
-    v8.Local_Object.Local_371 page_stats_object
-    let t56 : Ptr ← alloc size_of_v8_MaybeLocal_Object -- :512
-    let t57 : Ptr ← alloc size_of_v8_Local_Context
-    v8.Local_Context.Local_360 t57 context
-    let t58 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
-    v8.Local_DictionaryTemplate.Local_360 t58 page_stats_tmpl
-    let t59 : Ptr ← alloc size_of_v8_MemorySpan_MaybeLocal
-    v8.MemorySpan_MaybeLocal.MemorySpan_117_4 t59 page_stats_values
-    node.NewDictionaryInstanceNullProto outside t56 t57 t58 t59
-    let t60 : Bool ← v8.MaybeLocal_Object.ToLocal t56 page_stats_object
-    if (!t60) then
-      zero size_of_v8_MaybeLocal_Object result -- :515
-      v8.MaybeLocal_Object.MaybeLocal_739 result
-      v8.LocalVector_Value.end_LocalVector object_statistics_array
-      v8.LocalVector_Value.end_LocalVector page_statistics_array
-      v8.LocalVector_Value.end_LocalVector space_statistics_array
-      back := some ()
-      break
-    v8.LocalVector_Value.emplace_back_8 page_statistics_array page_stats_object -- :517
-    v8.LocalVector_Value.end_LocalVector object_statistics_array
-    let t61 : UInt64 := j
-    let t62 : UInt64 := (t61 + (1 : UInt64))
-    j := t62
-  return (back, j)
-
 /-- `node::v8_utils::UpdateHeapCodeStatisticsBuffer`, src/node_v8.cc:251 -/
 def node.v8_utils.UpdateHeapCodeStatisticsBuffer (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let t1 : Ptr ← node.Realm.GetBindingData_70_4 outside through args -- :252
@@ -1217,6 +1076,61 @@ def node.v8_utils.UpdateHeapCodeStatisticsBuffer (outside : Outside) (through : 
   let t18 : Ptr ← alloc size_of_node_AliasedBufferBase_Reference
   node.AliasedBufferBase_double_Float64Array.operatorAt_186 t18 buffer (cast UInt64 (3 : Int32))
   let t19 : Ptr ← AliasedBufferBase.Reference.operatorIs_78 t18 t16
+
+/-- `node::v8_utils::UpdateHeapSpaceStatisticsBuffer`, src/node_v8.cc:236 -/
+def node.v8_utils.UpdateHeapSpaceStatisticsBuffer (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← node.Realm.GetBindingData_70_4 outside through args -- :237
+  let mut data' : Ptr := t1
+  let s : Ptr ← alloc size_of_v8_HeapSpaceStatistics -- :238
+  outside.v8.v8_HeapSpaceStatistics_HeapSpaceStatistics s
+  let t2 : Ptr ← v8.FunctionCallbackInfo_Value.GetIsolate args -- :239
+  let mut isolate : Ptr := t2
+  let t3 : Ptr ← alloc size_of_v8_Local_Value -- :240
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t3 args (0 : Int32)
+  let t4 : Ptr ← v8.Local_Value.operatorMinusMore t3
+  let t5 : Bool ← outside.v8.v8_Value_IsUint32 t4
+  if (!t5) then
+    let t6 : Bool ← load Bool (Ptr.to 19069 0)
+    if !t6 then
+      store ((Ptr.to 19067 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19068 0)
+      store ((Ptr.to 19067 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3667 0)
+      store ((Ptr.to 19067 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19070 0)
+      store (Ptr.to 19069 0) true
+    node.Assert outside through (Ptr.to 19067 0)
+    stop (.check "line 240")
+  let t7 : Ptr ← alloc size_of_v8_Local_Uint32 -- :241
+  let t8 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t8 args (0 : Int32)
+  v8.Local_Value.As_2 t7 t8
+  let t9 : Ptr ← v8.Local_Uint32.operatorMinusMore t7
+  let t10 : UInt32 ← outside.v8.v8_Uint32_Value t9
+  let mut space_index : UInt64 := (cast UInt64 t10)
+  let t11 : Bool ← outside.v8.v8_Isolate_GetHeapSpaceStatistics isolate s space_index -- :242
+  let buffer : Ptr := (data' +ₚ at_v8_utils_BindingData_heap_space_statistics_buffer) -- :244
+  let t12 : Ptr ← alloc 8 -- :247
+  let t13 : UInt64 ← v8.HeapSpaceStatistics.space_size s
+  store t12 (Double.ofWhole t13)
+  let t14 : Ptr ← alloc size_of_node_AliasedBufferBase_Reference
+  node.AliasedBufferBase_double_Float64Array.operatorAt_186 t14 buffer (cast UInt64 (0 : Int32))
+  let t15 : Ptr ← AliasedBufferBase.Reference.operatorIs_78 t14 t12
+  let t16 : Ptr ← alloc 8
+  let t17 : UInt64 ← v8.HeapSpaceStatistics.space_used_size s
+  store t16 (Double.ofWhole t17)
+  let t18 : Ptr ← alloc size_of_node_AliasedBufferBase_Reference
+  node.AliasedBufferBase_double_Float64Array.operatorAt_186 t18 buffer (cast UInt64 (1 : Int32))
+  let t19 : Ptr ← AliasedBufferBase.Reference.operatorIs_78 t18 t16
+  let t20 : Ptr ← alloc 8
+  let t21 : UInt64 ← v8.HeapSpaceStatistics.space_available_size s
+  store t20 (Double.ofWhole t21)
+  let t22 : Ptr ← alloc size_of_node_AliasedBufferBase_Reference
+  node.AliasedBufferBase_double_Float64Array.operatorAt_186 t22 buffer (cast UInt64 (2 : Int32))
+  let t23 : Ptr ← AliasedBufferBase.Reference.operatorIs_78 t22 t20
+  let t24 : Ptr ← alloc 8
+  let t25 : UInt64 ← v8.HeapSpaceStatistics.physical_space_size s
+  store t24 (Double.ofWhole t25)
+  let t26 : Ptr ← alloc size_of_node_AliasedBufferBase_Reference
+  node.AliasedBufferBase_double_Float64Array.operatorAt_186 t26 buffer (cast UInt64 (3 : Int32))
+  let t27 : Ptr ← AliasedBufferBase.Reference.operatorIs_78 t26 t24
 
 /-- `node::v8_utils::BindingData::MemoryInfo`, src/node_v8.cc:177 -/
 def v8_utils.BindingData.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do

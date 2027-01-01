@@ -7,11 +7,11 @@ import NodeProgram.Gen.DepsV8IncludeV8PrimitiveHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
-import NodeProgram.Gen.SrcNodeInternalsHeader
-import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcUtilHeader2
+import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
+import NodeProgram.Gen.LibraryOptional2
 import NodeProgram.Gen.SrcUtil2
 import NodeProgram.Gen.SrcNodeZlib
 import NodeProgram.Gen.SrcNodeZlib3
@@ -1134,13 +1134,12 @@ def unnamed.ZstdCompressContext.DoThreadPoolWork.part_1894 (outside : Outside) (
     store (this +ₚ at_unnamed_ZstdCompressContext_frame_complete) t46
   return ()
 
-/-- `node::(anonymous namespace)::ZstdStream::MemoryInfoName`, src/node_zlib.cc:1085 -/
-def unnamed.ZstdStream_ZstdCompressContext.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 20615 0) -- :1085
+/-- `node::(anonymous namespace)::CompressionStream::context`, src/node_zlib.cc:738 -/
+def unnamed.CompressionStream_ZstdCompressContext.context (this : Ptr) : M Ptr := do
+  return (this +ₚ at_unnamed_CompressionStream_ZstdCompressContext_ctx) -- :738
 
-/-- `node::(anonymous namespace)::CompressionStream::env`, src/node_zlib.cc:516 -/
-def unnamed.CompressionStream_ZstdCompressContext.env (this : Ptr) : M Ptr := do
-  let t1 : Ptr ← node.ThreadPoolWork.env (this +ₚ 72) -- :516
-  return t1
+/-- `node::(anonymous namespace)::BrotliCompressionStream::SelfSize`, src/node_zlib.cc:976 -/
+def unnamed.BrotliCompressionStream_BrotliDecoderContext.SelfSize (this : Ptr) : M UInt64 := do
+  return (416 : UInt64) -- :976
 
 end NodeProgram.Gen

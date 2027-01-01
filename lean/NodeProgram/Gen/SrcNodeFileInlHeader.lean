@@ -6,12 +6,18 @@ import NodeProgram.Gen.SrcUtilHeader
 import NodeProgram.Gen.SrcMemoryTrackerHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.SrcAliasedBufferInlHeader
+import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
 import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
+import NodeProgram.Gen.SrcUtilInlHeader3
+import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcUtilInlHeader4
 import NodeProgram.Gen.SrcUtilHeader2
+import NodeProgram.Gen.LibraryVectorVectorHeader2
 import NodeProgram.Gen.LibraryAlgorithmFindHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
+import NodeProgram.Gen.SrcEnvInlHeader2
+import NodeProgram.Gen.LibraryVectorVectorHeader3
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -24,7 +30,7 @@ open Node.Cpp
 
 /-- `node::fs::FSContinuationData::PushPath`, src/node_file-inl.h:22 -/
 def fs.FSContinuationData.PushPath_22 (this : Ptr) (path' : Ptr) : M Unit := do
-  std.vector_string_allocator.push_back_452 (this +ₚ at_fs_FSContinuationData_paths) path' -- :23
+  std.vector_string_allocator.push_back_452_4 (this +ₚ at_fs_FSContinuationData_paths) path' -- :23
 
 /-- `node::fs::FSContinuationData::PopPath`, src/node_file-inl.h:41 -/
 def fs.FSContinuationData.PopPath (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) : M Unit := do
@@ -38,9 +44,9 @@ def fs.FSContinuationData.PopPath (outside : Outside) (through : Through) (resul
       store (Ptr.to 14225 0) true
     node.Assert outside through (Ptr.to 14222 0)
     stop (.check "line 42")
-  let t3 : Ptr ← std.vector_string_allocator.back_429 (this +ₚ at_fs_FSContinuationData_paths) -- :43
+  let t3 : Ptr ← std.vector_string_allocator.back_429_2 (this +ₚ at_fs_FSContinuationData_paths) -- :43
   std.basic_string_char_char_traits_allocator.basic_string_1042 result t3
-  std.vector_string_allocator.pop_back (this +ₚ at_fs_FSContinuationData_paths) -- :44
+  std.vector_string_allocator.pop_back_2 (this +ₚ at_fs_FSContinuationData_paths) -- :44
   return () -- :45
 
 /-- `node::fs::FSContinuationData::MaybeSetFirstPath`, src/node_file-inl.h:26 -/
@@ -48,6 +54,10 @@ def fs.FSContinuationData.MaybeSetFirstPath (this : Ptr) (path' : Ptr) : M Unit 
   let t1 : Bool ← std.basic_string_char_char_traits_allocator.empty (this +ₚ at_fs_FSContinuationData_first_path) -- :27
   if t1 then
     let t2 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_2682 (this +ₚ at_fs_FSContinuationData_first_path) path' -- :28
+
+/-- `node::fs::FSContinuationData::PushPath`, src/node_file-inl.h:18 -/
+def fs.FSContinuationData.PushPath_18 (this : Ptr) (path' : Ptr) : M Unit := do
+  let t1 : Ptr ← std.vector_string_allocator.emplace_back_33 (this +ₚ at_fs_FSContinuationData_paths) path' -- :19
 
 /-- `node::fs::FSContinuationData::ShouldRetryENOENT`, src/node_file-inl.h:32 -/
 def fs.FSContinuationData.ShouldRetryENOENT (this : Ptr) (path' : Ptr) : M Bool := do
@@ -62,7 +72,7 @@ def fs.FSContinuationData.ShouldRetryENOENT (this : Ptr) (path' : Ptr) : M Bool 
   let t5 : Bool ← std.operatorIsIs_2 t1 t4
   if (!t5) then
     return false -- :35
-  std.vector_string_allocator.push_back_452 (this +ₚ at_fs_FSContinuationData_enoent_paths) path' -- :37
+  std.vector_string_allocator.push_back_452_4 (this +ₚ at_fs_FSContinuationData_enoent_paths) path' -- :37
   return true -- :38
 
 /-- `node::fs::FSContinuationData::FSContinuationData`, src/node_file-inl.h:14 -/
@@ -75,8 +85,8 @@ def fs.FSContinuationData.FSContinuationData_14 (this : Ptr) (req : Ptr) (mode :
   store (this +ₚ at_fs_FSContinuationData_done_cb) done_cb'
   store (this +ₚ at_fs_FSContinuationData_req) req'
   store (this +ₚ at_fs_FSContinuationData_mode) mode'
-  std.vector_string_allocator.vector_133 (this +ₚ at_fs_FSContinuationData_paths)
-  std.vector_string_allocator.vector_133 (this +ₚ at_fs_FSContinuationData_enoent_paths)
+  std.vector_string_allocator.vector_133_83 (this +ₚ at_fs_FSContinuationData_paths)
+  std.vector_string_allocator.vector_133_83 (this +ₚ at_fs_FSContinuationData_enoent_paths)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_fs_FSContinuationData_first_path)
 
 /-- `node::fs::FSReqBase::Init`, src/node_file-inl.h:62 -/
@@ -259,6 +269,100 @@ def fs.FSReqBase.Init_79 (outside : Outside) (through : Through) (this : Ptr) (s
   let t3 : Bool := false -- :84
   store (this +ₚ at_fs_FSReqBase_has_data) t3
   return (this +ₚ at_fs_FSReqBase_buffer) -- :85
+
+/-- `node::fs::SyncCall`, src/node_file-inl.h:370 :379 -/
+def node.fs.SyncCall.part_379 (outside : Outside) (through : Through) (result : Ptr) (ctx : Ptr) (env' : Ptr) (syscall' : Ptr) (err : Ptr) : M (Option Unit) := do
+  let context : Ptr ← alloc size_of_v8_Local_Context -- :379
+  node.Environment.context through context env'
+  let ctx_obj : Ptr ← alloc size_of_v8_Local_Object -- :380
+  v8.Local_Value.As_3 ctx_obj ctx
+  let t4 : Ptr ← node.Environment.isolate env' -- :381
+  let mut isolate : Ptr := t4
+  let t5 : Ptr ← alloc size_of_v8_Maybe_bool -- :382
+  let t6 : Ptr ← v8.Local_Object.operatorMinusMore ctx_obj
+  let t7 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t7 context
+  let t8 : Ptr ← alloc size_of_v8_Local_Value
+  let t9 : Ptr ← alloc size_of_v8_Local_String
+  node.Environment.errno_string t9 env'
+  v8.Local_Value.Local_380_3 t8 t9
+  let t10 : Ptr ← alloc size_of_v8_Local_Value
+  let t11 : Ptr ← alloc size_of_v8_Local_Integer
+  let t12 : Int32 ← load Int32 err
+  outside.v8.v8_Integer_New t11 isolate t12
+  v8.Local_Value.Local_380_8 t10 t11
+  outside.v8.v8_Object_Set t5 t6 t7 t8 t10
+  let t13 : Bool ← v8.Maybe_bool.IsNothing t5
+  let mut t23 : Bool := t13
+  if !t23 then
+    let t14 : Ptr ← alloc size_of_v8_Maybe_bool
+    let t15 : Ptr ← v8.Local_Object.operatorMinusMore ctx_obj
+    let t16 : Ptr ← alloc size_of_v8_Local_Context
+    v8.Local_Context.Local_360 t16 context
+    let t17 : Ptr ← alloc size_of_v8_Local_Value
+    let t18 : Ptr ← alloc size_of_v8_Local_String
+    node.Environment.syscall_string t18 env'
+    v8.Local_Value.Local_380_3 t17 t18
+    let t19 : Ptr ← alloc size_of_v8_Local_Value
+    let t20 : Ptr ← alloc size_of_v8_Local_String
+    let t21 : Int32 ← negate (1 : Int32)
+    node.OneByteString outside t20 isolate syscall' t21 v8.NewStringType.kNormal
+    v8.Local_Value.Local_380_3 t19 t20
+    outside.v8.v8_Object_Set t14 t15 t16 t17 t19
+    let t22 : Bool ← v8.Maybe_bool.IsNothing t14
+    t23 := t22
+  let t24 : Bool := t23
+  if t24 then
+    v8.Nothing_4 result -- :389
+    return some ()
+  return none
+
+/-- `node::fs::SyncCall`, src/node_file-inl.h:370 :379 -/
+def node.fs.SyncCall_2.part_379 (outside : Outside) (through : Through) (result : Ptr) (ctx : Ptr) (env' : Ptr) (syscall' : Ptr) (err : Ptr) : M (Option Unit) := do
+  let context : Ptr ← alloc size_of_v8_Local_Context -- :379
+  node.Environment.context through context env'
+  let ctx_obj : Ptr ← alloc size_of_v8_Local_Object -- :380
+  v8.Local_Value.As_3 ctx_obj ctx
+  let t4 : Ptr ← node.Environment.isolate env' -- :381
+  let mut isolate : Ptr := t4
+  let t5 : Ptr ← alloc size_of_v8_Maybe_bool -- :382
+  let t6 : Ptr ← v8.Local_Object.operatorMinusMore ctx_obj
+  let t7 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t7 context
+  let t8 : Ptr ← alloc size_of_v8_Local_Value
+  let t9 : Ptr ← alloc size_of_v8_Local_String
+  node.Environment.errno_string t9 env'
+  v8.Local_Value.Local_380_3 t8 t9
+  let t10 : Ptr ← alloc size_of_v8_Local_Value
+  let t11 : Ptr ← alloc size_of_v8_Local_Integer
+  let t12 : Int32 ← load Int32 err
+  outside.v8.v8_Integer_New t11 isolate t12
+  v8.Local_Value.Local_380_8 t10 t11
+  outside.v8.v8_Object_Set t5 t6 t7 t8 t10
+  let t13 : Bool ← v8.Maybe_bool.IsNothing t5
+  let mut t23 : Bool := t13
+  if !t23 then
+    let t14 : Ptr ← alloc size_of_v8_Maybe_bool
+    let t15 : Ptr ← v8.Local_Object.operatorMinusMore ctx_obj
+    let t16 : Ptr ← alloc size_of_v8_Local_Context
+    v8.Local_Context.Local_360 t16 context
+    let t17 : Ptr ← alloc size_of_v8_Local_Value
+    let t18 : Ptr ← alloc size_of_v8_Local_String
+    node.Environment.syscall_string t18 env'
+    v8.Local_Value.Local_380_3 t17 t18
+    let t19 : Ptr ← alloc size_of_v8_Local_Value
+    let t20 : Ptr ← alloc size_of_v8_Local_String
+    let t21 : Int32 ← negate (1 : Int32)
+    node.OneByteString outside t20 isolate syscall' t21 v8.NewStringType.kNormal
+    v8.Local_Value.Local_380_3 t19 t20
+    outside.v8.v8_Object_Set t14 t15 t16 t17 t19
+    let t22 : Bool ← v8.Maybe_bool.IsNothing t14
+    t23 := t22
+  let t24 : Bool := t23
+  if t24 then
+    v8.Nothing_4 result -- :389
+    return some ()
+  return none
 
 /-- `node::fs::FSContinuationData::Done`, src/node_file-inl.h:48 -/
 def fs.FSContinuationData.Done (through : Through) (this : Ptr) (result' : Int32) : M Unit := do

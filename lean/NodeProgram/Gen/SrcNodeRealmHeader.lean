@@ -2,6 +2,8 @@
 import NodeProgram.Gen.SrcUtilInlHeader
 import NodeProgram.Gen.SrcMemoryTrackerHeader
 import NodeProgram.Gen.SrcUtilHeader2
+import NodeProgram.Gen.LibraryVectorVectorHeader2
+import NodeProgram.Gen.LibraryVectorVectorHeader3
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -31,6 +33,18 @@ def node.CppgcWrapperList.SelfSize (this : Ptr) : M UInt64 := do
 /-- `node::CppgcWrapperList::MemoryInfoName`, src/node_realm.h:57 -/
 def node.CppgcWrapperList.MemoryInfoName (this : Ptr) : M Ptr := do
   return (Ptr.to 2907 0) -- :57
+
+/-- `node::RealmSerializeInfo::RealmSerializeInfo`, src/node_realm.h:16 -/
+def node.RealmSerializeInfo.RealmSerializeInfo_16 (this : Ptr) : M Unit := do
+  std.vector_string_allocator.vector_133_63 (this +ₚ at_node_RealmSerializeInfo_builtins)
+  std.vector_PropInfo_allocator.vector_133 (this +ₚ at_node_RealmSerializeInfo_persistent_values)
+  std.vector_PropInfo_allocator.vector_133 (this +ₚ at_node_RealmSerializeInfo_native_objects)
+
+/-- `node::RealmSerializeInfo::~RealmSerializeInfo`, src/node_realm.h:16 -/
+def node.RealmSerializeInfo.end_RealmSerializeInfo (this : Ptr) : M Unit := do
+  std.vector_PropInfo_allocator.end_vector (this +ₚ at_node_RealmSerializeInfo_native_objects) -- :16
+  std.vector_PropInfo_allocator.end_vector (this +ₚ at_node_RealmSerializeInfo_persistent_values)
+  std.vector_string_allocator.end_vector_107 (this +ₚ at_node_RealmSerializeInfo_builtins)
 
 /-- `node::PrincipalRealm::SelfSize`, src/node_realm.h:212 -/
 def node.PrincipalRealm.SelfSize (this : Ptr) : M UInt64 := do

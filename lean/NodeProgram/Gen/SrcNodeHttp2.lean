@@ -42,10 +42,9 @@ open Node.Cpp
 
 /-- `node::http2::Http2Session::MaybeScheduleWrite::::(lambda at ../src/node_http2.cc:1956:25)`, src/node_http2.cc:1956 -/
 def Http2Session.MaybeScheduleWrite.lambda_1956 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr unnamed'
-  store t1 t2
-  node.BaseObjectPtrImpl_Http2Session_0.BaseObjectPtrImpl_235 (t1 +ₚ 8) (unnamed' +ₚ 8)
+  let t1 : Ptr ← load Ptr unnamed'
+  store this t1
+  node.BaseObjectPtrImpl_Http2Session_0.BaseObjectPtrImpl_235 (this +ₚ 8) (unnamed' +ₚ 8)
 
 /-- `node::http2::Http2Settings::callback`, src/node_http2.cc:286 -/
 def http2.Http2Settings.callback (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
@@ -414,13 +413,11 @@ def http2.Http2Stream.stream (outside : Outside) (this : Ptr) : M Ptr := do
 
 /-- `node::http2::Http2Stream::Destroy::::~(lambda at ../src/node_http2.cc:2523:9)`, src/node_http2.cc:2523 -/
 def Http2Stream.Destroy.lambda (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  node.BaseObjectPtrImpl_Http2Stream_0.end_BaseObjectPtrImpl outside through (t1 +ₚ 8) -- :2523
+  node.BaseObjectPtrImpl_Http2Stream_0.end_BaseObjectPtrImpl outside through (this +ₚ 8) -- :2523
 
 /-- `node::http2::Http2Stream::CompleteDestroyCleanup::::~(lambda at ../src/node_http2.cc:2549:25)`, src/node_http2.cc:2549 -/
 def Http2Stream.CompleteDestroyCleanup.lambda (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  node.BaseObjectPtrImpl_Http2Stream_0.end_BaseObjectPtrImpl outside through (t1 +ₚ 8) -- :2549
+  node.BaseObjectPtrImpl_Http2Stream_0.end_BaseObjectPtrImpl outside through (this +ₚ 8) -- :2549
 
 /-- `node::http2::Http2Session::FindStream`, src/node_http2.cc:923 -/
 def http2.Http2Session.FindStream (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (id' : Int32) : M Unit := do
@@ -518,17 +515,15 @@ def http2.unnamed.HasHttp2Observer (env : Ptr) : M Bool := do
 
 /-- `node::http2::Http2Stream::CompleteDestroyCleanup::::(lambda at ../src/node_http2.cc:2549:25)`, src/node_http2.cc:2549 -/
 def Http2Stream.CompleteDestroyCleanup.lambda_2549 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr unnamed'
-  store t1 t2
-  node.BaseObjectPtrImpl_Http2Stream_0.BaseObjectPtrImpl_235 (t1 +ₚ 8) (unnamed' +ₚ 8)
+  let t1 : Ptr ← load Ptr unnamed'
+  store this t1
+  node.BaseObjectPtrImpl_Http2Stream_0.BaseObjectPtrImpl_235 (this +ₚ 8) (unnamed' +ₚ 8)
 
 /-- `node::http2::Http2Stream::Destroy::::(lambda at ../src/node_http2.cc:2523:9)`, src/node_http2.cc:2523 -/
 def Http2Stream.Destroy.lambda_2523 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr unnamed'
-  store t1 t2
-  node.BaseObjectPtrImpl_Http2Stream_0.BaseObjectPtrImpl_235 (t1 +ₚ 8) (unnamed' +ₚ 8)
+  let t1 : Ptr ← load Ptr unnamed'
+  store this t1
+  node.BaseObjectPtrImpl_Http2Stream_0.BaseObjectPtrImpl_235 (this +ₚ 8) (unnamed' +ₚ 8)
 
 /-- `node::http2::Http2Stream::GetID`, src/node_http2.cc:3345 -/
 def http2.Http2Stream.GetID (outside : Outside) (args : Ptr) : M Unit := do
@@ -793,7 +788,7 @@ def http2.Http2Options.Http2Options_109.from_149 (outside : Outside) (this : Ptr
 def http2.Http2Options.Http2Options_109 (outside : Outside) (through : Through) (this : Ptr) (http2_state : Ptr) (type' : UInt32) : M Unit := do
   let mut http2_state' : Ptr := http2_state
   let mut type'2 : UInt32 := type'
-  std.unique_ptr.unique_ptr_196_31 through (this +ₚ at_http2_Http2Options_options)
+  std.unique_ptr.unique_ptr_196_35 through (this +ₚ at_http2_Http2Options_options)
   let t1 : UInt64 ← node.http2.kDefaultMaxSessionMemory
   store (this +ₚ at_http2_Http2Options_max_session_memory) t1
   let t2 : Int32 ← node.http2.kDefaultConnectionWindowSize
@@ -826,7 +821,7 @@ def http2.Http2Options.Http2Options_109 (outside : Outside) (through : Through) 
     node.Assert outside through (Ptr.to 15281 0)
     stop (.check "line 112")
   let t9 : Ptr ← load Ptr option -- :113
-  std.unique_ptr.reset_27 through (this +ₚ at_http2_Http2Options_options) t9
+  std.unique_ptr.reset_31 through (this +ₚ at_http2_Http2Options_options) t9
   let t10 : Ptr ← load Ptr option -- :117
   outside.nghttp2.nghttp2_option_set_no_closed_streams t10 (1 : Int32)
   let t11 : Ptr ← load Ptr option -- :125
@@ -998,7 +993,7 @@ def http2.Http2Settings.Pack_307 (outside : Outside) (through : Through) (result
     outside.v8.v8_Undefined t9 t10
     v8.EscapableHandleScope.Escape_4 outside t8 scope t9
     v8.Local_Value.Local_380 result t8
-    std.unique_ptr.end_unique_ptr_94 outside bs
+    std.unique_ptr.end_unique_ptr_99 outside bs
     v8.EscapableHandleScope.end_EscapableHandleScope outside scope
     return ()
   let ab : Ptr ← alloc size_of_v8_Local_ArrayBuffer -- :322
@@ -1019,7 +1014,7 @@ def http2.Http2Settings.Pack_307 (outside : Outside) (through : Through) (result
   v8.Local_Value.Local_371 t18
   v8.MaybeLocal_Uint8Array.FromMaybe t13 t14 t18
   v8.EscapableHandleScope.Escape_3 outside result scope t13
-  std.unique_ptr.end_unique_ptr_94 outside bs
+  std.unique_ptr.end_unique_ptr_99 outside bs
   v8.EscapableHandleScope.end_EscapableHandleScope outside scope
   return ()
 
@@ -1244,5 +1239,11 @@ def http2.Http2Session.HasWritesOnSocketForStream (this : Ptr) (stream : Ptr) : 
 /-- `node::http2::Http2Stream::CreateShutdownWrap`, src/node_http2.cc:2473 -/
 def http2.Http2Stream.CreateShutdownWrap (this : Ptr) (object : Ptr) : M Ptr := do
   return Ptr.null -- :2476
+
+/-- `node::http2::Http2StreamListener::OnStreamAlloc`, src/node_http2.cc:1593 -/
+def http2.Http2StreamListener.OnStreamAlloc (result : Ptr) (this : Ptr) (size' : UInt64) : M Unit := do
+  let mut size'2 : UInt64 := size'
+  uv_buf_init result Ptr.null (cast UInt32 size'2) -- :1596
+  return ()
 
 end NodeProgram.Gen

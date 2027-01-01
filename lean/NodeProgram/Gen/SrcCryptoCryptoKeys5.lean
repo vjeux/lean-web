@@ -26,21 +26,22 @@ import NodeProgram.Gen.SrcCryptoCryptoKeysHeader
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader3
 import NodeProgram.Gen.SrcEnvInlHeader3
 import NodeProgram.Gen.SrcCryptoCryptoKeysHeader2
-import NodeProgram.Gen.DepsNcryptoNcrypto4
+import NodeProgram.Gen.DepsNcryptoNcrypto5
 import NodeProgram.Gen.SrcCryptoCryptoUtil2
 import NodeProgram.Gen.SrcCryptoCryptoKeys2
 import NodeProgram.Gen.DepsNcryptoNcrypto10
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader2
 import NodeProgram.Gen.SrcCryptoCryptoUtil3
+import NodeProgram.Gen.SrcCryptoCryptoKeys3
 import NodeProgram.Gen.SrcMemoryTrackerInlHeader3
-import NodeProgram.Gen.SrcCryptoCryptoUtilHeader5
+import NodeProgram.Gen.SrcCryptoCryptoUtilHeader4
 import NodeProgram.Gen.SrcNodeErrorsHeader5
 import NodeProgram.Gen.SrcCryptoCryptoKeys4
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader3
 import NodeProgram.Gen.SrcCryptoCryptoEc3
 import NodeProgram.Gen.SrcCryptoCryptoRsa3
 import NodeProgram.Gen.SrcCryptoCryptoCommon
-import NodeProgram.Gen.SrcCryptoCryptoUtilHeader8
+import NodeProgram.Gen.SrcCryptoCryptoUtilHeader7
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader5
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -563,6 +564,64 @@ def crypto.KeyObjectData.ToEncodedPublicKey.part_418 (outside : Outside) (throug
     let part_419 : Bool ← crypto.KeyObjectData.ToEncodedPublicKey.part_419 outside through this config env' out' -- :419
     return some part_419
   return none
+
+/-- `node::crypto::KeyObjectData::ToEncodedPublicKey`, src/crypto/crypto_keys.cc:404 :414 -/
+def crypto.KeyObjectData.ToEncodedPublicKey.part_414 (outside : Outside) (through : Through) (this : Ptr) (config : Ptr) (env' : Ptr) (out' : Ptr) : M (Option Bool) := do
+  let t8 : Int32 ← load Int32 (config +ₚ at_EVPKeyPointer_AsymmetricKeyEncodingConfig_format) -- :414
+  if (t8 == EVPKeyPointer.PKFormatType.JWK) then
+    let t9 : Ptr ← alloc size_of_v8_Local_Value -- :415
+    let t10 : Ptr ← alloc size_of_v8_Local_Object
+    let t11 : Ptr ← node.Environment.isolate env'
+    outside.v8.v8_Object_New_2 t10 t11
+    v8.Local_Value.Local_380_2 t9 t10
+    let t12 : Ptr ← v8.Local_Value.operatorIs_360_2 out' t9
+    let t13 : Ptr ← alloc size_of_node_crypto_KeyObjectData -- :416
+    crypto.KeyObjectData.addRefWithType through t13 this node.crypto.kKeyTypePublic
+    let t14 : Ptr ← alloc size_of_v8_Local_Value
+    v8.Local_Value.Local_360_2 t14 out'
+    let t15 : Bool ← crypto.unnamed.ExportJWKInner outside through env' t13 t14 false
+    let t16 : Bool := t15
+    crypto.KeyObjectData.end_KeyObjectData through t13
+    return some t16
+  else
+    let part_418 : (Option Bool) ← crypto.KeyObjectData.ToEncodedPublicKey.part_418 outside through this config env' out' -- :418
+    if let some answer := part_418 then
+      return some answer
+  return none
+
+/-- `node::crypto::KeyObjectData::ToEncodedPublicKey`, src/crypto/crypto_keys.cc:404 -/
+def crypto.KeyObjectData.ToEncodedPublicKey (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) (config : Ptr) (out : Ptr) : M Bool := do
+  let mut env' : Ptr := env
+  let mut out' : Ptr := out
+  let t1 : UInt32 ← load UInt32 (this +ₚ at_crypto_KeyObjectData_key_type) -- :408
+  if (!((cast Int32 t1) != (cast Int32 node.crypto.kKeyTypeSecret))) then
+    let t2 : Bool ← load Bool (Ptr.to 5390 0)
+    if !t2 then
+      store ((Ptr.to 5388 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5389 0)
+      store ((Ptr.to 5388 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5385 0)
+      store ((Ptr.to 5388 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5391 0)
+      store (Ptr.to 5390 0) true
+    node.Assert outside through (Ptr.to 5388 0)
+    stop (.check "line 408")
+  let t3 : Bool ← load Bool (config +ₚ at_EVPKeyPointer_AsymmetricKeyEncodingConfig_output_key_object) -- :409
+  if t3 then
+    let t4 : Ptr ← alloc size_of_v8_MaybeLocal_Object -- :412
+    let t5 : Ptr ← alloc size_of_node_crypto_KeyObjectData
+    crypto.KeyObjectData.addRefWithType through t5 this node.crypto.kKeyTypePublic
+    crypto.KeyObjectHandle.Create outside through t4 env' t5
+    let t6 : Bool ← v8.MaybeLocal_Object.ToLocal_2 t4 out'
+    let t7 : Bool := t6
+    crypto.KeyObjectData.end_KeyObjectData through t5
+    return t7
+  else
+    let part_414 : (Option Bool) ← crypto.KeyObjectData.ToEncodedPublicKey.part_414 outside through this config env' out' -- :414
+    if let some answer := part_414 then
+      return answer
+  let t48 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :456
+  let t49 : Ptr ← crypto.KeyObjectData.GetAsymmetricKey outside through this
+  crypto.unnamed.WritePublicKey outside through t48 env' t49 config
+  let t50 : Bool ← v8.MaybeLocal_Value.ToLocal t48 out'
+  return t50
 
 /-- `node::crypto::KeyObjectData::KeyObjectData`, src/crypto/crypto_keys.cc:1052 -/
 def crypto.KeyObjectData.KeyObjectData_1052 (outside : Outside) (through : Through) (this : Ptr) (symmetric_key : Ptr) : M Unit := do

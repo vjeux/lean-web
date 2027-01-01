@@ -8,17 +8,18 @@ import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcNodeErrorsHeader
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
+import NodeProgram.Gen.LibraryOptional2
 import NodeProgram.Gen.SrcBaseObjectInlHeader3
 import NodeProgram.Gen.SrcCryptoCryptoDhHeader
 import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader
 import NodeProgram.Gen.DepsNcryptoNcrypto2
 import NodeProgram.Gen.DepsNcryptoNcrypto3
+import NodeProgram.Gen.DepsNcryptoNcrypto4
 import NodeProgram.Gen.SrcCryptoCryptoKeysHeader
 import NodeProgram.Gen.SrcCryptoCryptoDh
-import NodeProgram.Gen.DepsNcryptoNcrypto6
 import NodeProgram.Gen.SrcCryptoCryptoUtil3
-import NodeProgram.Gen.DepsNcryptoNcrypto12
+import NodeProgram.Gen.DepsNcryptoNcrypto11
 import NodeProgram.Gen.SrcCryptoCryptoKeys5
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -169,46 +170,6 @@ def crypto.unnamed.SetPublicKey (outside : Outside) (through : Through) (args : 
     ncrypto.BignumPointer.end_BignumPointer through num
     return ()
   ncrypto.BignumPointer.end_BignumPointer through num
-
-/-- `node::crypto::(anonymous namespace)::GetPrivateKey`, src/crypto/crypto_dh.cc:278 -/
-def crypto.unnamed.GetPrivateKey (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
-  let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :279
-  let mut env : Ptr := t1
-  let diffieHellman : Ptr ← alloc 8 -- :280
-  let t2 : Ptr ← alloc size_of_v8_Local_Value -- :281
-  let t3 : Ptr ← alloc size_of_v8_Local_Object
-  v8.FunctionCallbackInfo_Value.This t3 args
-  v8.Local_Value.Local_380_2 t2 t3
-  let t4 : Ptr ← node.BaseObject.FromJSObject_100 outside t2
-  let t5 : Ptr := t4
-  store diffieHellman t5
-  let t6 : Ptr ← load Ptr diffieHellman
-  if (t6 == Ptr.null) then
-    return ()
-  let t7 : Ptr ← load Ptr diffieHellman -- :282
-  let t8 : Ptr ← DiffieHellman.operator_ncrypto.DHPointer_And t7
-  let dh : Ptr := t8
-  let dp : Ptr ← alloc size_of_ncrypto_DataPointer -- :284
-  ncrypto.DHPointer.getPrivateKey outside through dp dh
-  let t9 : Bool ← ncrypto.DataPointer.operator_bool dp -- :285
-  if (!t9) then
-    let t10 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :286
-    std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 4170 0)
-    node.THROW_ERR_CRYPTO_INVALID_STATE_3 outside through env t10
-    ncrypto.DataPointer.end_DataPointer outside dp
-    return ()
-  let buffer : Ptr ← alloc size_of_v8_Local_Value -- :289
-  v8.Local_Value.Local_371 buffer
-  let t11 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :290
-  crypto.unnamed.DataPointerToBuffer outside through t11 env dp
-  let t12 : Bool ← v8.MaybeLocal_Value.ToLocal t11 buffer
-  if t12 then
-    let t13 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :291
-    v8.FunctionCallbackInfo_Value.GetReturnValue t13 args
-    let t14 : Ptr ← alloc size_of_v8_Local_Value
-    v8.Local_Value.Local_360_2 t14 buffer
-    outside.v8.v8_ReturnValue_Set_2 t13 t14
-  ncrypto.DataPointer.end_DataPointer outside dp
 
 /-- `node::crypto::(anonymous namespace)::GetPublicKey`, src/crypto/crypto_dh.cc:261 -/
 def crypto.unnamed.GetPublicKey (outside : Outside) (through : Through) (args : Ptr) : M Unit := do

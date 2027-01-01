@@ -7,16 +7,16 @@ import NodeProgram.Gen.DepsNcryptoNcryptoHeader
 import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.DepsNcryptoNcrypto
 import NodeProgram.Gen.LibraryUnorderedMap
-import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.LibraryOptional2
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader4
+import NodeProgram.Gen.LibraryList
 import NodeProgram.Gen.DepsNcryptoNcrypto2
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader2
 import NodeProgram.Gen.DepsNcryptoNcrypto3
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader3
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader4
-import NodeProgram.Gen.DepsNcryptoNcrypto4
 import NodeProgram.Gen.DepsNcryptoNcrypto5
+import NodeProgram.Gen.DepsNcryptoNcrypto6
 import NodeProgram.Gen.LibraryVectorVectorHeader5
 import NodeProgram.Gen.LibraryVectorVectorHeader6
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader5
@@ -45,7 +45,7 @@ def X509Name.Iterator.operatorStar.from_8829 (outside : Outside) (result : Ptr) 
     std.basic_string_char_char_traits_allocator.basic_string_1042 (t23 +ₚ at_X509Name_Entry_key) name_str
     let t24 : Ptr ← alloc size_of_std_nullopt_t
     std.nullopt_t.nullopt_t_274 t24 (Ptr.to 9 0)
-    std.optional_string.optional_673 (t23 +ₚ at_X509Name_Entry_value) t24
+    std.optional_string.optional_673_2 (t23 +ₚ at_X509Name_Entry_value) t24
     std.optional_Entry.optional_690 result t23
     X509Name.Entry.end_Entry t23
     std.basic_string_char_char_traits_allocator.end_basic_string name_str
@@ -144,33 +144,20 @@ def X509Name.Iterator.operatorStar (outside : Outside) (result : Ptr) (this : Pt
   else
     let name_text : Ptr ← alloc size_of_std_optional_string -- :8822
     ncrypto.unnamed.ObjectToText outside name_text name false
-    let t17 : Bool ← std.optional_storage_base_string_0.has_value name_text -- :8823
+    let t17 : Bool ← std.optional_storage_base_string_0.has_value_2 name_text -- :8823
     if (!t17) then
       let t18 : Ptr ← alloc size_of_std_nullopt_t -- :8824
       std.nullopt_t.nullopt_t_274 t18 (Ptr.to 9 0)
       std.optional_Entry.optional_673 result t18
-      std.optional_string.end_optional name_text
+      std.optional_string.end_optional_2 name_text
       std.basic_string_char_char_traits_allocator.end_basic_string name_str
       ncrypto.MarkPopErrorOnReturn.end_MarkPopErrorOnReturn outside mark_pop_error_on_return
       return ()
-    let t19 : Ptr ← std.optional_string.value_838 name_text -- :8826
+    let t19 : Ptr ← std.optional_string.value_838_2 name_text -- :8826
     let t20 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 name_str t19
-    std.optional_string.end_optional name_text
+    std.optional_string.end_optional_2 name_text
   let from_8829 : Unit ← X509Name.Iterator.operatorStar.from_8829 outside result mark_pop_error_on_return value name_str -- :8829
   return from_8829
-
-/-- `ncrypto::MacCache::insert`, deps/ncrypto/ncrypto.cc:8471 :8512 -/
-def ncrypto.MacCache.insert.loop_8512 (this : Ptr) (id'2 : Ptr) (begin1 : Ptr) (end1 : Ptr) : M Unit := do
-  for _ in Rounds.mk do -- :8512
-    let t50 : Bool ← std.operatorIsIs_2 begin1 end1
-    if !(!t50) then
-      break
-    let t51 : Ptr ← std.wrap_iter.operatorStar begin1
-    let alias : Ptr := t51
-    let t52 : Ptr ← alloc size_of_std_pair___hash_map_iterator_bool
-    std.unordered_map.emplace t52 (this +ₚ at_ncrypto_MacCache_aliases) alias id'2
-    let t53 : Ptr ← std.wrap_iter.operatorPlusPlus_64_2 begin1
-  return ()
 
 /-- `ncrypto::Rsa::derPublicKey`, deps/ncrypto/ncrypto.cc:7458 -/
 def ncrypto.Rsa.derPublicKey (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) : M Unit := do
@@ -698,142 +685,6 @@ def ncrypto.DigestCache.end_DigestCache (through : Through) (this : Ptr) : M Uni
   std.unordered_map.end_unordered_map (this +ₚ at_ncrypto_DigestCache_aliases) -- :5521
   std.vector_unique_ptr_allocator.end_vector through (this +ₚ at_ncrypto_DigestCache_hmac_templates)
   std.vector_unique_ptr_allocator.end_vector_2 through (this +ₚ at_ncrypto_DigestCache_digests)
-
-/-- `ncrypto::DigestCache::insert`, deps/ncrypto/ncrypto.cc:5474 :5486 -/
-def ncrypto.DigestCache.insert.loop_5486 (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (name' : Ptr) (canonical_name : Ptr) (provider : Ptr) (index₀ : UInt64) : M (Option Unit × UInt64) := do
-  let mut index : UInt64 := index₀
-  let mut back : Option Unit := none
-  for _ in Rounds.mk do -- :5486
-    let t6 : UInt64 ← std.vector_unique_ptr_allocator.size_2 through (this +ₚ at_ncrypto_DigestCache_digests)
-    if !(decide (index < t6)) then
-      break
-    let t7 : Ptr ← std.vector_unique_ptr_allocator.operatorAt_402_2 through (this +ₚ at_ncrypto_DigestCache_digests) index -- :5487
-    let t8 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get t7
-    let mut cached : Ptr := t8
-    if (cached == Ptr.null) then -- :5488
-      let t9 : UInt64 := index
-      let t10 : UInt64 := (t9 + (1 : UInt64))
-      index := t10
-      continue
-    let t11 : Ptr ← outside.openssl.EVP_MD_get0_name cached -- :5489
-    let mut cached_name : Ptr := t11
-    let t12 : Ptr ← outside.openssl.EVP_MD_get0_provider cached -- :5490
-    let mut t17 : Bool := ((t12 == provider) && (cached_name != Ptr.null))
-    if t17 then
-      let t13 : Ptr ← alloc size_of_ncrypto_CaseInsensitiveNameEqual
-      let t14 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-      std.basic_string_view_char_char_traits.basic_string_view_351 t14 cached_name
-      let t15 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-      std.basic_string_view_char_char_traits.basic_string_view_351 t15 canonical_name
-      let t16 : Bool ← ncrypto.CaseInsensitiveNameEqual.operatorCall t13 t14 t15
-      t17 := t16
-    let t18 : Bool := t17
-    if t18 then
-      let id' : Ptr ← alloc 4 -- :5492
-      let t19 : UInt32 ← load UInt32 (this +ₚ at_ncrypto_DigestCache_first_id)
-      store id' (cast Int32 ((cast UInt64 t19) + index))
-      let t20 : Ptr ← alloc size_of_std_pair___hash_map_iterator_bool -- :5493
-      let t21 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-      std.basic_string_char_char_traits_allocator.basic_string_1082 t21 name'
-      std.unordered_map.insert_or_assign_1315 t20 (this +ₚ at_ncrypto_DigestCache_aliases) t21 id'
-      std.basic_string_char_char_traits_allocator.end_basic_string t21
-      store (result +ₚ at_DigestCache_Result_digest) cached -- :5494
-      let t22 : Int32 ← load Int32 id'
-      store (result +ₚ at_DigestCache_Result_id) t22
-      back := some ()
-      break
-    let t23 : UInt64 := index
-    let t24 : UInt64 := (t23 + (1 : UInt64))
-    index := t24
-  return (back, index)
-
-/-- `ncrypto::DigestCache::insert`, deps/ncrypto/ncrypto.cc:5474 :5509 -/
-def ncrypto.DigestCache.insert.loop_5509 (this : Ptr) (id'2 : Ptr) (begin1 : Ptr) (end1 : Ptr) : M Unit := do
-  for _ in Rounds.mk do -- :5509
-    let t38 : Bool ← std.operatorIsIs_2 begin1 end1
-    if !(!t38) then
-      break
-    let t39 : Ptr ← std.wrap_iter.operatorStar begin1
-    let alias : Ptr := t39
-    let t40 : Ptr ← alloc size_of_std_pair___hash_map_iterator_bool
-    std.unordered_map.emplace t40 (this +ₚ at_ncrypto_DigestCache_aliases) alias id'2
-    let t41 : Ptr ← std.wrap_iter.operatorPlusPlus_64_2 begin1
-  return ()
-
-/-- `ncrypto::DigestCache::insert`, deps/ncrypto/ncrypto.cc:5474 :5498 -/
-def ncrypto.DigestCache.insert.from_5498 (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (name' : Ptr) (digest' : Ptr) : M Unit := do
-  let t25 : UInt32 ← load UInt32 (this +ₚ at_ncrypto_DigestCache_next_id) -- :5498
-  let mut t27 : Bool := (t25 == (4294967295 : UInt32))
-  if !t27 then
-    let t26 : Int32 ← outside.openssl.EVP_MD_up_ref digest'
-    t27 := (t26 != (1 : Int32))
-  let t28 : Bool := t27
-  if t28 then
-    store (result +ₚ at_DigestCache_Result_digest) Ptr.null -- :5500
-    let t29 : Int32 ← negate (1 : Int32)
-    store (result +ₚ at_DigestCache_Result_id) t29
-    return ()
-  let t30 : Ptr ← alloc 8 -- :5503
-  store t30 digest'
-  let t31 : Ptr ← std.vector_unique_ptr_allocator.emplace_back_2 through (this +ₚ at_ncrypto_DigestCache_digests) t30
-  let id'2 : Ptr ← alloc 4 -- :5504
-  let t32 : UInt32 ← load UInt32 (this +ₚ at_ncrypto_DigestCache_next_id)
-  let t33 : UInt32 := (t32 + (1 : UInt32))
-  store (this +ₚ at_ncrypto_DigestCache_next_id) t33
-  store id'2 (cast Int32 t32)
-  let t34 : UInt64 ← std.vector_unique_ptr_allocator.size_2 through (this +ₚ at_ncrypto_DigestCache_digests) -- :5505
-  let mut index' : UInt64 := (t34 - (cast UInt64 (1 : Int32)))
-  let aliases : Ptr ← alloc size_of_std_vector_string_allocator -- :5507
-  std.vector_string_allocator.vector_133 aliases
-  let t35 : Ptr ← std.vector_unique_ptr_allocator.operatorAt_402_2 through (this +ₚ at_ncrypto_DigestCache_digests) index' -- :5508
-  let t36 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get t35
-  let t37 : Int32 ← outside.openssl.EVP_MD_names_do_all t36 (Ptr.code 6) aliases
-  let range1 : Ptr := aliases -- :5509
-  let begin1 : Ptr ← alloc size_of_std_wrap_iter_2
-  std.vector_export_entry_allocator.begin_348 begin1 range1
-  let end1 : Ptr ← alloc size_of_std_wrap_iter_2
-  std.vector_export_entry_allocator.end__354 end1 range1
-  ncrypto.DigestCache.insert.loop_5509 this id'2 begin1 end1 -- :5509
-  let t42 : Ptr ← alloc size_of_std_pair___hash_map_iterator_bool -- :5510
-  let t43 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-  std.basic_string_char_char_traits_allocator.basic_string_1082 t43 name'
-  std.unordered_map.insert_or_assign_1315 t42 (this +ₚ at_ncrypto_DigestCache_aliases) t43 id'2
-  std.basic_string_char_char_traits_allocator.end_basic_string t43
-  let t44 : Ptr ← std.vector_unique_ptr_allocator.operatorAt_402_2 through (this +ₚ at_ncrypto_DigestCache_digests) index' -- :5512
-  let t45 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get t44
-  store (result +ₚ at_DigestCache_Result_digest) t45
-  let t46 : Int32 ← load Int32 id'2
-  store (result +ₚ at_DigestCache_Result_id) t46
-  std.vector_string_allocator.end_vector aliases
-  return ()
-
-/-- `ncrypto::DigestCache::insert`, deps/ncrypto/ncrypto.cc:5474 -/
-def ncrypto.DigestCache.insert (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (name : Ptr) (digest : Ptr) (generation : UInt64) : M Unit := do
-  let mut name' : Ptr := name
-  let mut digest' : Ptr := digest
-  let mut generation' : UInt64 := generation
-  let t1 : UInt64 ← load UInt64 (this +ₚ at_ncrypto_DigestCache_generation) -- :5478
-  if (((t1 != generation') || (name' == Ptr.null)) || (digest' == Ptr.null)) then
-    store (result +ₚ at_DigestCache_Result_digest) Ptr.null -- :5479
-    let t2 : Int32 ← negate (1 : Int32)
-    store (result +ₚ at_DigestCache_Result_id) t2
-    return ()
-  let t3 : Ptr ← outside.openssl.EVP_MD_get0_name digest' -- :5482
-  let mut canonical_name : Ptr := t3
-  let t4 : Ptr ← outside.openssl.EVP_MD_get0_provider digest' -- :5483
-  let mut provider : Ptr := t4
-  if ((canonical_name == Ptr.null) || (provider == Ptr.null)) then -- :5484
-    store (result +ₚ at_DigestCache_Result_digest) Ptr.null
-    let t5 : Int32 ← negate (1 : Int32)
-    store (result +ₚ at_DigestCache_Result_id) t5
-    return ()
-  let mut index : UInt64 := (cast UInt64 (0 : Int32)) -- :5486
-  let loop_5486 : (Option Unit × UInt64) ← ncrypto.DigestCache.insert.loop_5486 outside through result this name' canonical_name provider index -- :5486
-  index := loop_5486.2
-  if let some answer := loop_5486.1 then
-    return answer
-  let from_5498 : Unit ← ncrypto.DigestCache.insert.from_5498 outside through result this name' digest' -- :5498
-  return from_5498
 
 /-- `ncrypto::DigestCache::lookup`, deps/ncrypto/ncrypto.cc:5460 -/
 def ncrypto.DigestCache.lookup_5460 (through : Through) (result : Ptr) (this : Ptr) (name : Ptr) (generation : UInt64) : M Unit := do
@@ -1370,20 +1221,6 @@ def ncrypto.EVPKeyPointer.NewDH (outside : Outside) (through : Through) (result 
   ncrypto.EVPKeyPointer.EVPKeyPointer_3737 through result t2
   return ()
 
-/-- `ncrypto::KeyAlgorithm::isAvailable`, deps/ncrypto/ncrypto.cc:3587 -/
-def ncrypto.KeyAlgorithm.isAvailable (outside : Outside) (through : Through) (this : Ptr) : M Bool := do
-  let mark_pop_error_on_return : Ptr ← alloc size_of_ncrypto_MarkPopErrorOnReturn -- :3588
-  ncrypto.MarkPopErrorOnReturn.MarkPopErrorOnReturn_374 outside mark_pop_error_on_return Ptr.null
-  let t1 : Ptr ← alloc size_of_ncrypto_EVPKeyCtxPointer -- :3589
-  let t2 : Ptr ← load Ptr (this +ₚ at_ncrypto_KeyAlgorithm_name)
-  ncrypto.EVPKeyCtxPointer.NewFromName outside through t1 t2
-  let t3 : Bool ← ncrypto.EVPKeyCtxPointer.operator_bool t1
-  let t4 : Bool := t3
-  ncrypto.EVPKeyCtxPointer.end_EVPKeyCtxPointer through t1
-  let t5 : Bool := t4
-  ncrypto.MarkPopErrorOnReturn.end_MarkPopErrorOnReturn outside mark_pop_error_on_return
-  return t5
-
 /-- `ncrypto::EVPKeyPointer::PrivateKeyEncodingConfig::PrivateKeyEncodingConfig`, deps/ncrypto/ncrypto.cc:3365 -/
 def EVPKeyPointer.PrivateKeyEncodingConfig.PrivateKeyEncodingConfig_3365 (outside : Outside) (through : Through) (this : Ptr) (other : Ptr) : M Unit := do
   let t1 : Bool ← load Bool (other +ₚ at_EVPKeyPointer_AsymmetricKeyEncodingConfig_output_key_object)
@@ -1415,29 +1252,182 @@ def EVPKeyPointer.PrivateKeyEncodingConfig.operatorIs (outside : Outside) (throu
   EVPKeyPointer.PrivateKeyEncodingConfig.PrivateKeyEncodingConfig_3365 outside through t1 other
   return t1
 
-/-- `ncrypto::BignumPointer::Encode`, deps/ncrypto/ncrypto.cc:654 -/
-def ncrypto.BignumPointer.Encode (outside : Outside) (result : Ptr) (bn : Ptr) : M Unit := do
-  let mut bn' : Ptr := bn
-  let mut t1 : Int32 := (default : Int32) -- :655
-  if (bn' != Ptr.null) then
-    let t2 : Int32 ← outside.openssl.BN_num_bits bn'
-    let t3 : Int32 ← add t2 (7 : Int32)
-    let t4 : Int32 ← quotient t3 (8 : Int32)
-    t1 := t4
+/-- `ncrypto::argon2`, deps/ncrypto/ncrypto.cc:3266 :3298 -/
+def ncrypto.argon2.part_3298 (outside : Outside) (through : Through) (result : Ptr) (at_lanes : Ptr) (algorithm : Ptr) (ctx : Ptr) (threads : Ptr) : M (Option Unit) := do
+  let t15 : Ptr ← alloc size_of_ncrypto_KDF -- :3299
+  let t16 : Ptr ← std.basic_string_view_char_char_traits.data algorithm
+  ncrypto.KDF.Fetch outside through t15 t16 Ptr.null
+  let t17 : Bool ← ncrypto.KDF.operator_bool t15
+  let t18 : Bool := (!t17)
+  ncrypto.KDF.end_KDF through t15
+  if t18 then
+    zero 17 result -- :3300
+    ncrypto.DataPointer.DataPointer_852 result
+    std.unique_ptr.end_unique_ptr_28 through ctx
+    return some ()
+  let t19 : Ptr ← outside.openssl.OSSL_LIB_CTX_new -- :3303
+  std.unique_ptr.reset_14 through ctx t19
+  let t20 : Bool ← std.unique_ptr.operator_bool ctx -- :3304
+  if (!t20) then
+    zero 17 result -- :3305
+    ncrypto.DataPointer.DataPointer_852 result
+    std.unique_ptr.end_unique_ptr_28 through ctx
+    return some ()
+  let mark_pop_error_on_return : Ptr ← alloc size_of_ncrypto_MarkPopErrorOnReturn -- :3308
+  ncrypto.MarkPopErrorOnReturn.MarkPopErrorOnReturn_374 outside mark_pop_error_on_return Ptr.null
+  let t21 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get ctx -- :3309
+  let t22 : UInt32 ← load UInt32 at_lanes
+  let t23 : Int32 ← outside.openssl.OSSL_set_max_threads t21 (cast UInt64 t22)
+  if (t23 == (1 : Int32)) then
+    let t24 : UInt32 ← load UInt32 at_lanes -- :3310
+    let t25 : UInt32 := t24
+    store threads t25
   else
-    t1 := (0 : Int32)
-  let t5 : Int32 := t1
-  ncrypto.BignumPointer.EncodePadded outside result bn' (cast UInt64 t5)
+    std.unique_ptr.reset_14 through ctx Ptr.null -- :3314
+  ncrypto.MarkPopErrorOnReturn.end_MarkPopErrorOnReturn outside mark_pop_error_on_return
+  return none
+
+/-- `ncrypto::argon2`, deps/ncrypto/ncrypto.cc:3266 :3318 -/
+def ncrypto.argon2.from_3318 (outside : Outside) (through : Through) (result : Ptr) (pass : Ptr) (salt : Ptr) (secret : Ptr) (ad : Ptr) (at_lanes : Ptr) (length' : UInt64) (at_memcost : Ptr) (at_iter : Ptr) (algorithm : Ptr) (ctx : Ptr) (threads : Ptr) : M Unit := do
+  let kdf : Ptr ← alloc size_of_ncrypto_KDF -- :3318
+  let t26 : Ptr ← std.basic_string_view_char_char_traits.data algorithm
+  let t27 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get ctx
+  ncrypto.KDF.Fetch outside through kdf t26 t27
+  let t28 : Bool ← ncrypto.KDF.operator_bool kdf -- :3319
+  if (!t28) then
+    zero 17 result -- :3320
+    ncrypto.DataPointer.DataPointer_852 result
+    ncrypto.KDF.end_KDF through kdf
+    std.unique_ptr.end_unique_ptr_28 through ctx
+    return ()
+  let params : Ptr ← alloc size_of_std_vector_ossl_param_st_allocator -- :3323
+  std.vector_ossl_param_st_allocator.vector_133 params
+  std.vector_ossl_param_st_allocator.reserve params (cast UInt64 (9 : Int32)) -- :3324
+  let t29 : Ptr ← alloc size_of_ossl_param_st -- :3326
+  let t30 : UInt64 ← load UInt64 (pass +ₚ at_ncrypto_Buffer_char_len)
+  let mut t31 : Ptr := (default : Ptr)
+  if (decide (t30 > (cast UInt64 (0 : Int32)))) then
+    let t32 : Ptr ← load Ptr (pass +ₚ at_ncrypto_Buffer_char_data)
+    t31 := t32
+  else
+    t31 := (Ptr.to 214 0)
+  let t33 : Ptr := t31
+  let t34 : UInt64 ← load UInt64 (pass +ₚ at_ncrypto_Buffer_char_len)
+  outside.openssl.OSSL_PARAM_construct_octet_string t29 (Ptr.to 213 0) t33 t34
+  std.vector_ossl_param_st_allocator.push_back_454 params t29
+  let t35 : Ptr ← alloc size_of_ossl_param_st -- :3330
+  let t36 : Ptr ← load Ptr (salt +ₚ at_ncrypto_Buffer_unsigned_char_data)
+  let t37 : UInt64 ← load UInt64 (salt +ₚ at_ncrypto_Buffer_unsigned_char_len)
+  outside.openssl.OSSL_PARAM_construct_octet_string t35 (Ptr.to 215 0) t36 t37
+  std.vector_ossl_param_st_allocator.push_back_454 params t35
+  let t38 : Ptr ← alloc size_of_ossl_param_st -- :3332
+  outside.openssl.OSSL_PARAM_construct_uint32 t38 (Ptr.to 216 0) threads
+  std.vector_ossl_param_st_allocator.push_back_454 params t38
+  let t39 : Ptr ← alloc size_of_ossl_param_st -- :3334
+  outside.openssl.OSSL_PARAM_construct_uint32 t39 (Ptr.to 217 0) at_lanes
+  std.vector_ossl_param_st_allocator.push_back_454 params t39
+  let t40 : Ptr ← alloc size_of_ossl_param_st -- :3336
+  outside.openssl.OSSL_PARAM_construct_uint32 t40 (Ptr.to 218 0) at_memcost
+  std.vector_ossl_param_st_allocator.push_back_454 params t40
+  let t41 : Ptr ← alloc size_of_ossl_param_st -- :3338
+  outside.openssl.OSSL_PARAM_construct_uint32 t41 (Ptr.to 219 0) at_iter
+  std.vector_ossl_param_st_allocator.push_back_454 params t41
+  let t42 : UInt64 ← load UInt64 (ad +ₚ at_ncrypto_Buffer_unsigned_char_len) -- :3340
+  if (t42 != (cast UInt64 (0 : Int32))) then
+    let t43 : Ptr ← alloc size_of_ossl_param_st -- :3341
+    let t44 : Ptr ← load Ptr (ad +ₚ at_ncrypto_Buffer_unsigned_char_data)
+    let t45 : UInt64 ← load UInt64 (ad +ₚ at_ncrypto_Buffer_unsigned_char_len)
+    outside.openssl.OSSL_PARAM_construct_octet_string t43 (Ptr.to 220 0) t44 t45
+    std.vector_ossl_param_st_allocator.push_back_454 params t43
+  let t46 : UInt64 ← load UInt64 (secret +ₚ at_ncrypto_Buffer_unsigned_char_len) -- :3345
+  if (t46 != (cast UInt64 (0 : Int32))) then
+    let t47 : Ptr ← alloc size_of_ossl_param_st -- :3346
+    let t48 : Ptr ← load Ptr (secret +ₚ at_ncrypto_Buffer_unsigned_char_data)
+    let t49 : UInt64 ← load UInt64 (secret +ₚ at_ncrypto_Buffer_unsigned_char_len)
+    outside.openssl.OSSL_PARAM_construct_octet_string t47 (Ptr.to 221 0) t48 t49
+    std.vector_ossl_param_st_allocator.push_back_454 params t47
+  let t50 : Ptr ← alloc size_of_ossl_param_st -- :3352
+  outside.openssl.OSSL_PARAM_construct_end t50
+  std.vector_ossl_param_st_allocator.push_back_454 params t50
+  let dp : Ptr ← alloc size_of_ncrypto_DataPointer -- :3354
+  ncrypto.DataPointer.Alloc outside dp length'
+  let t51 : Bool ← ncrypto.DataPointer.operator_bool dp -- :3355
+  let mut t56 : Bool := t51
+  if t56 then
+    let t52 : Ptr ← alloc size_of_ncrypto_Buffer_unsigned_char_2
+    let t53 : Ptr ← ncrypto.DataPointer.get_2 dp
+    store (t52 +ₚ at_ncrypto_Buffer_unsigned_char_data_2) t53
+    store (t52 +ₚ at_ncrypto_Buffer_unsigned_char_len_2) length'
+    let t54 : Ptr ← std.vector.data_441 params
+    let t55 : Bool ← ncrypto.KDF.derive outside through kdf t52 t54
+    t56 := t55
+  let t57 : Bool := t56
+  if t57 then
+    ncrypto.DataPointer.DataPointer_471 result dp -- :3356
+    ncrypto.DataPointer.end_DataPointer outside dp
+    std.vector_ossl_param_st_allocator.end_vector params
+    ncrypto.KDF.end_KDF through kdf
+    std.unique_ptr.end_unique_ptr_28 through ctx
+    return ()
+  zero 17 result -- :3359
+  ncrypto.DataPointer.DataPointer_852 result
+  ncrypto.DataPointer.end_DataPointer outside dp
+  std.vector_ossl_param_st_allocator.end_vector params
+  ncrypto.KDF.end_KDF through kdf
+  std.unique_ptr.end_unique_ptr_28 through ctx
   return ()
 
-/-- `ncrypto::DHPointer::DHPointer`, deps/ncrypto/ncrypto.cc:2341 -/
-def ncrypto.DHPointer.DHPointer_2341 (through : Through) (this : Ptr) (p : Ptr) (g : Ptr) (group_name : Ptr) : M Unit := do
-  let mut group_name' : Ptr := group_name
-  std.unique_ptr.unique_ptr_196_6 through (this +ₚ at_ncrypto_DHPointer_dh)
-  ncrypto.BignumPointer.BignumPointer_598 through (this +ₚ at_ncrypto_DHPointer_p) p
-  ncrypto.BignumPointer.BignumPointer_598 through (this +ₚ at_ncrypto_DHPointer_g) g
-  ncrypto.BignumPointer.BignumPointer_980 through (this +ₚ at_ncrypto_DHPointer_pub_key)
-  ncrypto.BignumPointer.BignumPointer_980 through (this +ₚ at_ncrypto_DHPointer_pvt_key)
-  store (this +ₚ at_ncrypto_DHPointer_group_name) group_name'
+/-- `ncrypto::argon2`, deps/ncrypto/ncrypto.cc:3266 -/
+def ncrypto.argon2 (outside : Outside) (through : Through) (result : Ptr) (pass : Ptr) (salt : Ptr) (lanes : UInt32) (length : UInt64) (memcost : UInt32) (iter : UInt32) (version : UInt32) (secret : Ptr) (ad : Ptr) (type' : Int32) : M Unit := do
+  let at_lanes : Ptr ← alloc 4
+  store at_lanes lanes
+  let mut length' : UInt64 := length
+  let at_memcost : Ptr ← alloc 4
+  store at_memcost memcost
+  let at_iter : Ptr ← alloc 4
+  store at_iter iter
+  let mut version' : UInt32 := version
+  let mut type'2 : Int32 := type'
+  let algorithm : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :3276
+  std.basic_string_view_char_char_traits.basic_string_view_310 algorithm
+  let t1 : Int32 := type'2 -- :3277
+  if t1 == (1 : Int32) then
+    let t2 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :3279
+    std.basic_string_view_char_char_traits.basic_string_view_351 t2 (Ptr.to 210 0)
+    let t3 : Ptr ← std.basic_string_view_char_char_traits.operatorIs algorithm t2
+  else if t1 == (0 : Int32) then
+    let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :3282
+    std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 211 0)
+    let t5 : Ptr ← std.basic_string_view_char_char_traits.operatorIs algorithm t4
+  else if t1 == (2 : Int32) then
+    let t6 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :3285
+    std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 212 0)
+    let t7 : Ptr ← std.basic_string_view_char_char_traits.operatorIs algorithm t6
+  else
+    zero 17 result -- :3289
+    ncrypto.DataPointer.DataPointer_852 result
+    return ()
+  let ctx : Ptr ← alloc size_of_std_unique_ptr_10 -- :3295
+  std.unique_ptr.unique_ptr_196_5 through ctx
+  let threads : Ptr ← alloc 4 -- :3296
+  let t8 : UInt32 ← load UInt32 at_lanes
+  store threads (cast UInt32 (if (t8 == (cast UInt32 (0 : Int32))) then (0 : Int32) else (1 : Int32)))
+  let t10 : UInt32 ← load UInt32 at_lanes -- :3297
+  let mut t13 : Bool := (decide (t10 > (cast UInt32 (1 : Int32))))
+  if t13 then
+    let t11 : UInt32 ← outside.openssl.OSSL_get_thread_support_flags
+    let t12 : UInt32 ← shiftLeft (1 : UInt32) (1 : Int32)
+    t13 := ((t11 &&& t12) != (cast UInt32 (0 : Int32)))
+  let t14 : Bool := t13
+  if t14 then
+    let part_3298 : (Option Unit) ← ncrypto.argon2.part_3298 outside through result at_lanes algorithm ctx threads -- :3298
+    if let some answer := part_3298 then
+      return answer
+  let from_3318 : Unit ← ncrypto.argon2.from_3318 outside through result pass salt secret ad at_lanes length' at_memcost at_iter algorithm ctx threads -- :3318
+  return from_3318
+
+/-- `ncrypto::CryptoErrorList::add`, deps/ncrypto/ncrypto.cc:401 -/
+def ncrypto.CryptoErrorList.add_ (this : Ptr) (error : Ptr) : M Unit := do
+  std.list_string_allocator.push_back_1234 (this +ₚ at_ncrypto_CryptoErrorList_errors) error -- :402
 
 end NodeProgram.Gen

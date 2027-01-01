@@ -3,13 +3,11 @@ import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
 import NodeProgram.Gen.SrcBaseObjectInlHeader3
 import NodeProgram.Gen.SrcNodeWasiHeader
-import NodeProgram.Gen.SrcNodeWasi2
 import NodeProgram.Gen.SrcNodeWasi3
 import NodeProgram.Gen.SrcDebugUtilsInlHeader20
 import NodeProgram.Gen.SrcNodeWasi4
 import NodeProgram.Gen.SrcDebugUtilsInlHeader21
 import NodeProgram.Gen.SrcDebugUtilsInlHeader22
-import NodeProgram.Gen.SrcDebugUtilsInlHeader23
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -204,67 +202,6 @@ def wasi.WASI.ProcExit (outside : Outside) (through : Through) (wasi' : Ptr) (un
   node.wasi.Debug_7 outside through wasi' (Ptr.to 19182 0) at_code -- :1163
   let t1 : UInt32 ← load UInt32 at_code -- :1164
   let t2 : UInt16 ← outside.uvwasi.uvwasi_proc_exit (wasi' +ₚ at_wasi_WASI_uvw) t1
-
-/-- `node::wasi::Debug`, src/node_wasi.cc:18 -/
-def node.wasi.Debug_8 (outside : Outside) (through : Through) (wasi' : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) (args'4 : Ptr) : M Unit := do
-  let t1 : Ptr ← node.BaseObject.env wasi' -- :19
-  node.Debug_103 outside through t1 node.DebugCategory.WASI args args' args'2 args'3 args'4
-
-/-- `node::wasi::WASI::PollOneoff`, src/node_wasi.cc:1122 -/
-def wasi.WASI.PollOneoff (outside : Outside) (through : Through) (wasi' : Ptr) (memory : Ptr) (in_ptr : UInt32) (out_ptr : UInt32) (nsubscriptions : UInt32) (nevents_ptr : UInt32) : M UInt32 := do
-  let at_in_ptr : Ptr ← alloc 4
-  store at_in_ptr in_ptr
-  let at_out_ptr : Ptr ← alloc 4
-  store at_out_ptr out_ptr
-  let at_nsubscriptions : Ptr ← alloc 4
-  store at_nsubscriptions nsubscriptions
-  let at_nevents_ptr : Ptr ← alloc 4
-  store at_nevents_ptr nevents_ptr
-  node.wasi.Debug_8 outside through wasi' (Ptr.to 19183 0) at_in_ptr at_out_ptr at_nsubscriptions at_nevents_ptr -- :1128
-  let t1 : UInt32 ← load UInt32 at_in_ptr -- :1134
-  let t2 : UInt64 ← load UInt64 (memory +ₚ at_wasi_WasmMemory_size)
-  let t3 : UInt32 ← load UInt32 at_nsubscriptions
-  let t4 : Int32 ← outside.uvwasi.uvwasi_serdes_check_bounds (cast UInt64 t1) t2 (cast UInt64 (t3 * (cast UInt32 (48 : Int32))))
-  if (!(isTrue t4)) then
-    return (cast UInt32 (61 : Int32))
-  let t5 : UInt32 ← load UInt32 at_out_ptr -- :1136
-  let t6 : UInt64 ← load UInt64 (memory +ₚ at_wasi_WasmMemory_size)
-  let t7 : UInt32 ← load UInt32 at_nsubscriptions
-  let t8 : Int32 ← outside.uvwasi.uvwasi_serdes_check_bounds (cast UInt64 t5) t6 (cast UInt64 (t7 * (cast UInt32 (32 : Int32))))
-  if (!(isTrue t8)) then
-    return (cast UInt32 (61 : Int32))
-  let t9 : UInt32 ← load UInt32 at_nevents_ptr -- :1138
-  let t10 : UInt64 ← load UInt64 (memory +ₚ at_wasi_WasmMemory_size)
-  let t11 : Int32 ← outside.uvwasi.uvwasi_serdes_check_bounds (cast UInt64 t9) t10 (4 : UInt64)
-  if (!(isTrue t11)) then
-    return (cast UInt32 (61 : Int32))
-  let in_ : Ptr ← alloc size_of_std_vector_13 -- :1139
-  let t12 : UInt32 ← load UInt32 at_nsubscriptions
-  std.vector.vector_144_5 in_ (cast UInt64 t12)
-  let out : Ptr ← alloc size_of_std_vector_uvwasi_event_s_allocator -- :1140
-  let t13 : UInt32 ← load UInt32 at_nsubscriptions
-  std.vector_uvwasi_event_s_allocator.vector_144 out (cast UInt64 t13)
-  let mut i : UInt32 := (cast UInt32 (0 : Int32)) -- :1142
-  let loop_1142 : UInt32 ← wasi.WASI.PollOneoff.loop_1142 outside memory at_in_ptr at_nsubscriptions in_ i -- :1142
-  i := loop_1142
-  let nevents : Ptr ← alloc 4 -- :1147
-  let t22 : Ptr ← std.vector.data_441 in_ -- :1148
-  let t23 : Ptr ← std.vector.data_441 out
-  let t24 : UInt32 ← load UInt32 at_nsubscriptions
-  let t25 : UInt16 ← outside.uvwasi.uvwasi_poll_oneoff (wasi' +ₚ at_wasi_WASI_uvw) t22 t23 t24 nevents
-  let mut err : UInt16 := t25
-  if ((cast Int32 err) == (0 : Int32)) then -- :1150
-    let t26 : Ptr ← load Ptr (memory +ₚ at_wasi_WasmMemory_data) -- :1151
-    let t27 : UInt32 ← load UInt32 at_nevents_ptr
-    let t28 : UInt32 ← load UInt32 nevents
-    outside.uvwasi.uvwasi_serdes_write_size_t t26 (cast UInt64 t27) t28
-    let mut i' : UInt32 := (cast UInt32 (0 : Int32)) -- :1153
-    let loop_1153 : UInt32 ← wasi.WASI.PollOneoff.loop_1153 outside memory at_out_ptr at_nsubscriptions out i' -- :1153
-    i' := loop_1153
-  let t37 : UInt32 := (cast UInt32 err) -- :1159
-  std.vector_uvwasi_event_s_allocator.end_vector out
-  std.vector.end_vector_17 in_
-  return t37
 
 /-- `node::wasi::Debug`, src/node_wasi.cc:18 -/
 def node.wasi.Debug_9 (outside : Outside) (through : Through) (wasi' : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) : M Unit := do
@@ -464,11 +401,6 @@ def wasi.WASI.PathReadlink (outside : Outside) (through : Through) (wasi' : Ptr)
     let t24 : UInt32 ← load UInt32 bufused
     outside.uvwasi.uvwasi_serdes_write_size_t t22 (cast UInt64 t23) t24
   return (cast UInt32 err) -- :1046
-
-/-- `node::wasi::Debug`, src/node_wasi.cc:18 -/
-def node.wasi.Debug_13 (outside : Outside) (through : Through) (wasi' : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) (args'4 : Ptr) (args'5 : Ptr) (args'6 : Ptr) (args'7 : Ptr) (args'8 : Ptr) (args'9 : Ptr) : M Unit := do
-  let t1 : Ptr ← node.BaseObject.env wasi' -- :19
-  node.Debug_105 outside through t1 node.DebugCategory.WASI args args' args'2 args'3 args'4 args'5 args'6 args'7 args'8 args'9
 
 /-- `node::wasi::WASI::PathOpen`, src/node_wasi.cc:975 -/
 def wasi.WASI.PathOpen (outside : Outside) (through : Through) (wasi' : Ptr) (memory : Ptr) (dirfd : UInt32) (dirflags : UInt32) (path_ptr : UInt32) (path_len : UInt32) (o_flags : UInt32) (fs_rights_base : UInt64) (fs_rights_inheriting : UInt64) (fs_flags : UInt32) (fd_ptr : UInt32) : M UInt32 := do
@@ -674,65 +606,6 @@ def wasi.WASI.PathCreateDirectory (outside : Outside) (through : Through) (wasi'
   return (cast UInt32 err) -- :890
 
 /-- `node::wasi::Debug`, src/node_wasi.cc:18 -/
-def node.wasi.Debug_18 (outside : Outside) (through : Through) (wasi' : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) (args'4 : Ptr) : M Unit := do
-  let t1 : Ptr ← node.BaseObject.env wasi' -- :19
-  node.Debug_103 outside through t1 node.DebugCategory.WASI args args' args'2 args'3 args'4
-
-/-- `node::wasi::WASI::FdWrite`, src/node_wasi.cc:849 -/
-def wasi.WASI.FdWrite (outside : Outside) (through : Through) (wasi' : Ptr) (memory : Ptr) (fd : UInt32) (iovs_ptr : UInt32) (iovs_len : UInt32) (nwritten_ptr : UInt32) : M UInt32 := do
-  let at_fd : Ptr ← alloc 4
-  store at_fd fd
-  let at_iovs_ptr : Ptr ← alloc 4
-  store at_iovs_ptr iovs_ptr
-  let at_iovs_len : Ptr ← alloc 4
-  store at_iovs_len iovs_len
-  let at_nwritten_ptr : Ptr ← alloc 4
-  store at_nwritten_ptr nwritten_ptr
-  node.wasi.Debug_18 outside through wasi' (Ptr.to 19194 0) at_fd at_iovs_ptr at_iovs_len at_nwritten_ptr -- :855
-  let t1 : UInt32 ← load UInt32 at_iovs_ptr -- :861
-  let t2 : UInt64 ← load UInt64 (memory +ₚ at_wasi_WasmMemory_size)
-  let t3 : UInt32 ← load UInt32 at_iovs_len
-  let t4 : Int32 ← outside.uvwasi.uvwasi_serdes_check_bounds (cast UInt64 t1) t2 (cast UInt64 (t3 * (cast UInt32 (8 : Int32))))
-  if (!(isTrue t4)) then
-    return (cast UInt32 (61 : Int32))
-  let t5 : UInt32 ← load UInt32 at_nwritten_ptr -- :863
-  let t6 : UInt64 ← load UInt64 (memory +ₚ at_wasi_WasmMemory_size)
-  let t7 : Int32 ← outside.uvwasi.uvwasi_serdes_check_bounds (cast UInt64 t5) t6 (4 : UInt64)
-  if (!(isTrue t7)) then
-    return (cast UInt32 (61 : Int32))
-  let iovs : Ptr ← alloc size_of_std_vector_uvwasi_ciovec_s_allocator -- :864
-  let t8 : UInt32 ← load UInt32 at_iovs_len
-  std.vector_uvwasi_ciovec_s_allocator.vector_144 iovs (cast UInt64 t8)
-  let mut err : UInt16 := (default : UInt16) -- :865
-  let t9 : Ptr ← load Ptr (memory +ₚ at_wasi_WasmMemory_data) -- :867
-  let t10 : UInt64 ← load UInt64 (memory +ₚ at_wasi_WasmMemory_size)
-  let t11 : UInt32 ← load UInt32 at_iovs_ptr
-  let t12 : Ptr ← std.vector.data_441 iovs
-  let t13 : UInt32 ← load UInt32 at_iovs_len
-  let t14 : UInt16 ← outside.uvwasi.uvwasi_serdes_readv_ciovec_t t9 t10 (cast UInt64 t11) t12 t13
-  let t15 : UInt16 := t14
-  err := t15
-  if ((cast Int32 err) != (0 : Int32)) then -- :869
-    let t16 : UInt32 := (cast UInt32 err) -- :870
-    std.vector_uvwasi_ciovec_s_allocator.end_vector iovs
-    return t16
-  let nwritten : Ptr ← alloc 4 -- :873
-  let t17 : UInt32 ← load UInt32 at_fd -- :874
-  let t18 : Ptr ← std.vector.data_441 iovs
-  let t19 : UInt32 ← load UInt32 at_iovs_len
-  let t20 : UInt16 ← outside.uvwasi.uvwasi_fd_write (wasi' +ₚ at_wasi_WASI_uvw) t17 t18 t19 nwritten
-  let t21 : UInt16 := t20
-  err := t21
-  if ((cast Int32 err) == (0 : Int32)) then -- :875
-    let t22 : Ptr ← load Ptr (memory +ₚ at_wasi_WasmMemory_data) -- :876
-    let t23 : UInt32 ← load UInt32 at_nwritten_ptr
-    let t24 : UInt32 ← load UInt32 nwritten
-    outside.uvwasi.uvwasi_serdes_write_size_t t22 (cast UInt64 t23) t24
-  let t25 : UInt32 := (cast UInt32 err) -- :878
-  std.vector_uvwasi_ciovec_s_allocator.end_vector iovs
-  return t25
-
-/-- `node::wasi::Debug`, src/node_wasi.cc:18 -/
 def node.wasi.Debug_20 (outside : Outside) (through : Through) (wasi' : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
   let t1 : Ptr ← node.BaseObject.env wasi' -- :19
   node.Debug_102 outside through t1 node.DebugCategory.WASI args args'
@@ -824,65 +697,6 @@ def wasi.WASI.FdReaddir (outside : Outside) (through : Through) (wasi' : Ptr) (m
     let t17 : UInt32 ← load UInt32 bufused
     outside.uvwasi.uvwasi_serdes_write_size_t t15 (cast UInt64 t16) t17
   return (cast UInt32 err) -- :802
-
-/-- `node::wasi::Debug`, src/node_wasi.cc:18 -/
-def node.wasi.Debug_23 (outside : Outside) (through : Through) (wasi' : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) (args'4 : Ptr) : M Unit := do
-  let t1 : Ptr ← node.BaseObject.env wasi' -- :19
-  node.Debug_103 outside through t1 node.DebugCategory.WASI args args' args'2 args'3 args'4
-
-/-- `node::wasi::WASI::FdRead`, src/node_wasi.cc:753 -/
-def wasi.WASI.FdRead (outside : Outside) (through : Through) (wasi' : Ptr) (memory : Ptr) (fd : UInt32) (iovs_ptr : UInt32) (iovs_len : UInt32) (nread_ptr : UInt32) : M UInt32 := do
-  let at_fd : Ptr ← alloc 4
-  store at_fd fd
-  let at_iovs_ptr : Ptr ← alloc 4
-  store at_iovs_ptr iovs_ptr
-  let at_iovs_len : Ptr ← alloc 4
-  store at_iovs_len iovs_len
-  let at_nread_ptr : Ptr ← alloc 4
-  store at_nread_ptr nread_ptr
-  node.wasi.Debug_23 outside through wasi' (Ptr.to 19200 0) at_fd at_iovs_ptr at_iovs_len at_nread_ptr -- :759
-  let t1 : UInt32 ← load UInt32 at_iovs_ptr -- :760
-  let t2 : UInt64 ← load UInt64 (memory +ₚ at_wasi_WasmMemory_size)
-  let t3 : UInt32 ← load UInt32 at_iovs_len
-  let t4 : Int32 ← outside.uvwasi.uvwasi_serdes_check_bounds (cast UInt64 t1) t2 (cast UInt64 (t3 * (cast UInt32 (8 : Int32))))
-  if (!(isTrue t4)) then
-    return (cast UInt32 (61 : Int32))
-  let t5 : UInt32 ← load UInt32 at_nread_ptr -- :762
-  let t6 : UInt64 ← load UInt64 (memory +ₚ at_wasi_WasmMemory_size)
-  let t7 : Int32 ← outside.uvwasi.uvwasi_serdes_check_bounds (cast UInt64 t5) t6 (4 : UInt64)
-  if (!(isTrue t7)) then
-    return (cast UInt32 (61 : Int32))
-  let iovs : Ptr ← alloc size_of_std_vector_uvwasi_iovec_s_allocator -- :763
-  let t8 : UInt32 ← load UInt32 at_iovs_len
-  std.vector_uvwasi_iovec_s_allocator.vector_144 iovs (cast UInt64 t8)
-  let mut err : UInt16 := (default : UInt16) -- :764
-  let t9 : Ptr ← load Ptr (memory +ₚ at_wasi_WasmMemory_data) -- :766
-  let t10 : UInt64 ← load UInt64 (memory +ₚ at_wasi_WasmMemory_size)
-  let t11 : UInt32 ← load UInt32 at_iovs_ptr
-  let t12 : Ptr ← std.vector.data_441 iovs
-  let t13 : UInt32 ← load UInt32 at_iovs_len
-  let t14 : UInt16 ← outside.uvwasi.uvwasi_serdes_readv_iovec_t t9 t10 (cast UInt64 t11) t12 t13
-  let t15 : UInt16 := t14
-  err := t15
-  if ((cast Int32 err) != (0 : Int32)) then -- :768
-    let t16 : UInt32 := (cast UInt32 err) -- :769
-    std.vector_uvwasi_iovec_s_allocator.end_vector iovs
-    return t16
-  let nread : Ptr ← alloc 4 -- :772
-  let t17 : UInt32 ← load UInt32 at_fd -- :773
-  let t18 : Ptr ← std.vector.data_441 iovs
-  let t19 : UInt32 ← load UInt32 at_iovs_len
-  let t20 : UInt16 ← outside.uvwasi.uvwasi_fd_read (wasi' +ₚ at_wasi_WASI_uvw) t17 t18 t19 nread
-  let t21 : UInt16 := t20
-  err := t21
-  if ((cast Int32 err) == (0 : Int32)) then -- :774
-    let t22 : Ptr ← load Ptr (memory +ₚ at_wasi_WasmMemory_data) -- :775
-    let t23 : UInt32 ← load UInt32 at_nread_ptr
-    let t24 : UInt32 ← load UInt32 nread
-    outside.uvwasi.uvwasi_serdes_write_size_t t22 (cast UInt64 t23) t24
-  let t25 : UInt32 := (cast UInt32 err) -- :777
-  std.vector_uvwasi_iovec_s_allocator.end_vector iovs
-  return t25
 
 /-- `node::wasi::Debug`, src/node_wasi.cc:18 -/
 def node.wasi.Debug_24 (outside : Outside) (through : Through) (wasi' : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) (args'4 : Ptr) (args'5 : Ptr) : M Unit := do
@@ -1339,6 +1153,18 @@ def wasi.unnamed.CallAndSetReturn_46 (outside : Outside) (through : Through) (un
   outside.v8.v8_ReturnValue_Set_5_2 t1 t7
 
 /-- `node::wasi::(anonymous namespace)::CheckTypes`, src/node_wasi.cc:344 -/
+def wasi.unnamed.CheckTypes_43 (outside : Outside) (info : Ptr) (i : Int32) (arg : UInt32) (args : UInt32) : M Bool := do
+  let mut i' : Int32 := i
+  let mut arg' : UInt32 := arg
+  let mut args' : UInt32 := args
+  let t1 : Bool ← wasi.unnamed.CheckTypes_46 outside info i' arg' -- :348
+  if (!t1) then
+    return false
+  let t2 : Int32 ← add i' (1 : Int32) -- :349
+  let t3 : Bool ← wasi.unnamed.CheckTypes_46 outside info t2 args'
+  return t3
+
+/-- `node::wasi::(anonymous namespace)::CheckTypes`, src/node_wasi.cc:344 -/
 def wasi.unnamed.CheckTypes_33 (outside : Outside) (info : Ptr) (i : Int32) (arg : UInt32) (args : UInt32) (args'2 : UInt32) : M Bool := do
   let mut i' : Int32 := i
   let mut arg' : UInt32 := arg
@@ -1422,5 +1248,279 @@ def wasi.unnamed.CheckTypes_17 (outside : Outside) (info : Ptr) (i : Int32) (arg
   let t2 : Int32 ← add i' (1 : Int32) -- :349
   let t3 : Bool ← wasi.unnamed.CheckTypes_43 outside info t2 args' args'3
   return t3
+
+/-- `node::wasi::(anonymous namespace)::CheckTypes`, src/node_wasi.cc:344 -/
+def wasi.unnamed.CheckTypes_18 (outside : Outside) (info : Ptr) (i : Int32) (arg : UInt64) (args : UInt64) (args'2 : UInt32) (args'4 : UInt32) : M Bool := do
+  let mut i' : Int32 := i
+  let mut arg' : UInt64 := arg
+  let mut args' : UInt64 := args
+  let mut args'3 : UInt32 := args'2
+  let mut args'5 : UInt32 := args'4
+  let t1 : Bool ← wasi.unnamed.CheckTypes_45 outside info i' arg' -- :348
+  if (!t1) then
+    return false
+  let t2 : Int32 ← add i' (1 : Int32) -- :349
+  let t3 : Bool ← wasi.unnamed.CheckTypes_17 outside info t2 args' args'3 args'5
+  return t3
+
+/-- `node::wasi::(anonymous namespace)::CheckTypes`, src/node_wasi.cc:344 -/
+def wasi.unnamed.CheckTypes_19 (outside : Outside) (info : Ptr) (i : Int32) (arg : UInt32) (args : UInt64) (args'2 : UInt64) (args'4 : UInt32) (args'6 : UInt32) : M Bool := do
+  let mut i' : Int32 := i
+  let mut arg' : UInt32 := arg
+  let mut args' : UInt64 := args
+  let mut args'3 : UInt64 := args'2
+  let mut args'5 : UInt32 := args'4
+  let mut args'7 : UInt32 := args'6
+  let t1 : Bool ← wasi.unnamed.CheckTypes_46 outside info i' arg' -- :348
+  if (!t1) then
+    return false
+  let t2 : Int32 ← add i' (1 : Int32) -- :349
+  let t3 : Bool ← wasi.unnamed.CheckTypes_18 outside info t2 args' args'3 args'5 args'7
+  return t3
+
+/-- `node::wasi::(anonymous namespace)::CheckTypes`, src/node_wasi.cc:344 -/
+def wasi.unnamed.CheckTypes_20 (outside : Outside) (info : Ptr) (i : Int32) (arg : UInt32) (args : UInt32) (args'2 : UInt64) (args'4 : UInt64) (args'6 : UInt32) (args'8 : UInt32) : M Bool := do
+  let mut i' : Int32 := i
+  let mut arg' : UInt32 := arg
+  let mut args' : UInt32 := args
+  let mut args'3 : UInt64 := args'2
+  let mut args'5 : UInt64 := args'4
+  let mut args'7 : UInt32 := args'6
+  let mut args'9 : UInt32 := args'8
+  let t1 : Bool ← wasi.unnamed.CheckTypes_46 outside info i' arg' -- :348
+  if (!t1) then
+    return false
+  let t2 : Int32 ← add i' (1 : Int32) -- :349
+  let t3 : Bool ← wasi.unnamed.CheckTypes_19 outside info t2 args' args'3 args'5 args'7 args'9
+  return t3
+
+/-- `node::wasi::(anonymous namespace)::CheckTypes`, src/node_wasi.cc:344 -/
+def wasi.unnamed.CheckTypes_21 (outside : Outside) (info : Ptr) (i : Int32) (arg : UInt32) (args : UInt32) (args'2 : UInt32) (args'4 : UInt64) (args'6 : UInt64) (args'8 : UInt32) (args'10 : UInt32) : M Bool := do
+  let mut i' : Int32 := i
+  let mut arg' : UInt32 := arg
+  let mut args' : UInt32 := args
+  let mut args'3 : UInt32 := args'2
+  let mut args'5 : UInt64 := args'4
+  let mut args'7 : UInt64 := args'6
+  let mut args'9 : UInt32 := args'8
+  let mut args'11 : UInt32 := args'10
+  let t1 : Bool ← wasi.unnamed.CheckTypes_46 outside info i' arg' -- :348
+  if (!t1) then
+    return false
+  let t2 : Int32 ← add i' (1 : Int32) -- :349
+  let t3 : Bool ← wasi.unnamed.CheckTypes_20 outside info t2 args' args'3 args'5 args'7 args'9 args'11
+  return t3
+
+/-- `node::wasi::(anonymous namespace)::CheckTypes`, src/node_wasi.cc:344 -/
+def wasi.unnamed.CheckTypes_22 (outside : Outside) (info : Ptr) (i : Int32) (arg : UInt32) (args : UInt32) (args'2 : UInt32) (args'4 : UInt32) (args'6 : UInt64) (args'8 : UInt64) (args'10 : UInt32) (args'12 : UInt32) : M Bool := do
+  let mut i' : Int32 := i
+  let mut arg' : UInt32 := arg
+  let mut args' : UInt32 := args
+  let mut args'3 : UInt32 := args'2
+  let mut args'5 : UInt32 := args'4
+  let mut args'7 : UInt64 := args'6
+  let mut args'9 : UInt64 := args'8
+  let mut args'11 : UInt32 := args'10
+  let mut args'13 : UInt32 := args'12
+  let t1 : Bool ← wasi.unnamed.CheckTypes_46 outside info i' arg' -- :348
+  if (!t1) then
+    return false
+  let t2 : Int32 ← add i' (1 : Int32) -- :349
+  let t3 : Bool ← wasi.unnamed.CheckTypes_21 outside info t2 args' args'3 args'5 args'7 args'9 args'11 args'13
+  return t3
+
+/-- `node::wasi::(anonymous namespace)::CheckTypes`, src/node_wasi.cc:344 -/
+def wasi.unnamed.CheckTypes_23 (outside : Outside) (info : Ptr) (i : Int32) (arg : UInt32) (args : UInt32) (args'2 : UInt32) (args'4 : UInt32) (args'6 : UInt32) (args'8 : UInt64) (args'10 : UInt64) (args'12 : UInt32) (args'14 : UInt32) : M Bool := do
+  let mut i' : Int32 := i
+  let mut arg' : UInt32 := arg
+  let mut args' : UInt32 := args
+  let mut args'3 : UInt32 := args'2
+  let mut args'5 : UInt32 := args'4
+  let mut args'7 : UInt32 := args'6
+  let mut args'9 : UInt64 := args'8
+  let mut args'11 : UInt64 := args'10
+  let mut args'13 : UInt32 := args'12
+  let mut args'15 : UInt32 := args'14
+  let t1 : Bool ← wasi.unnamed.CheckTypes_46 outside info i' arg' -- :348
+  if (!t1) then
+    return false
+  let t2 : Int32 ← add i' (1 : Int32) -- :349
+  let t3 : Bool ← wasi.unnamed.CheckTypes_22 outside info t2 args' args'3 args'5 args'7 args'9 args'11 args'13 args'15
+  return t3
+
+/-- `node::wasi::(anonymous namespace)::CheckTypes`, src/node_wasi.cc:353 -/
+def wasi.unnamed.CheckTypes_3 (outside : Outside) (info : Ptr) : M Bool := do
+  let t1 : Bool ← wasi.unnamed.CheckTypes_23 outside info (0 : Int32) (0 : UInt32) (0 : UInt32) (0 : UInt32) (0 : UInt32) (0 : UInt32) (0 : UInt64) (0 : UInt64) (0 : UInt32) (0 : UInt32) -- :354
+  return t1
+
+/-- `node::wasi::(anonymous namespace)::CheckTypes`, src/node_wasi.cc:344 -/
+def wasi.unnamed.CheckTypes_25 (outside : Outside) (info : Ptr) (i : Int32) (arg : UInt32) (args : UInt32) (args'2 : UInt32) (args'4 : UInt32) (args'6 : UInt32) (args'8 : UInt32) (args'10 : UInt32) : M Bool := do
+  let mut i' : Int32 := i
+  let mut arg' : UInt32 := arg
+  let mut args' : UInt32 := args
+  let mut args'3 : UInt32 := args'2
+  let mut args'5 : UInt32 := args'4
+  let mut args'7 : UInt32 := args'6
+  let mut args'9 : UInt32 := args'8
+  let mut args'11 : UInt32 := args'10
+  let t1 : Bool ← wasi.unnamed.CheckTypes_46 outside info i' arg' -- :348
+  if (!t1) then
+    return false
+  let t2 : Int32 ← add i' (1 : Int32) -- :349
+  let t3 : Bool ← wasi.unnamed.CheckTypes_24 outside info t2 args' args'3 args'5 args'7 args'9 args'11
+  return t3
+
+/-- `node::wasi::(anonymous namespace)::CheckTypes`, src/node_wasi.cc:353 -/
+def wasi.unnamed.CheckTypes_4 (outside : Outside) (info : Ptr) : M Bool := do
+  let t1 : Bool ← wasi.unnamed.CheckTypes_25 outside info (0 : Int32) (0 : UInt32) (0 : UInt32) (0 : UInt32) (0 : UInt32) (0 : UInt32) (0 : UInt32) (0 : UInt32) -- :354
+  return t1
+
+/-- `node::wasi::(anonymous namespace)::CheckTypes`, src/node_wasi.cc:344 -/
+def wasi.unnamed.CheckTypes_41 (outside : Outside) (info : Ptr) (i : Int32) (arg : UInt64) (args : UInt32) : M Bool := do
+  let mut i' : Int32 := i
+  let mut arg' : UInt64 := arg
+  let mut args' : UInt32 := args
+  let t1 : Bool ← wasi.unnamed.CheckTypes_45 outside info i' arg' -- :348
+  if (!t1) then
+    return false
+  let t2 : Int32 ← add i' (1 : Int32) -- :349
+  let t3 : Bool ← wasi.unnamed.CheckTypes_46 outside info t2 args'
+  return t3
+
+/-- `node::wasi::(anonymous namespace)::CheckTypes`, src/node_wasi.cc:344 -/
+def wasi.unnamed.CheckTypes_39 (outside : Outside) (info : Ptr) (i : Int32) (arg : UInt64) (args : UInt64) (args'2 : UInt32) : M Bool := do
+  let mut i' : Int32 := i
+  let mut arg' : UInt64 := arg
+  let mut args' : UInt64 := args
+  let mut args'3 : UInt32 := args'2
+  let t1 : Bool ← wasi.unnamed.CheckTypes_45 outside info i' arg' -- :348
+  if (!t1) then
+    return false
+  let t2 : Int32 ← add i' (1 : Int32) -- :349
+  let t3 : Bool ← wasi.unnamed.CheckTypes_41 outside info t2 args' args'3
+  return t3
+
+/-- `node::wasi::(anonymous namespace)::CheckTypes`, src/node_wasi.cc:344 -/
+def wasi.unnamed.CheckTypes_40 (outside : Outside) (info : Ptr) (i : Int32) (arg : UInt32) (args : UInt64) (args'2 : UInt64) (args'4 : UInt32) : M Bool := do
+  let mut i' : Int32 := i
+  let mut arg' : UInt32 := arg
+  let mut args' : UInt64 := args
+  let mut args'3 : UInt64 := args'2
+  let mut args'5 : UInt32 := args'4
+  let t1 : Bool ← wasi.unnamed.CheckTypes_46 outside info i' arg' -- :348
+  if (!t1) then
+    return false
+  let t2 : Int32 ← add i' (1 : Int32) -- :349
+  let t3 : Bool ← wasi.unnamed.CheckTypes_39 outside info t2 args' args'3 args'5
+  return t3
+
+/-- `node::wasi::(anonymous namespace)::CheckTypes`, src/node_wasi.cc:344 -/
+def wasi.unnamed.CheckTypes_26 (outside : Outside) (info : Ptr) (i : Int32) (arg : UInt32) (args : UInt32) (args'2 : UInt64) (args'4 : UInt64) (args'6 : UInt32) : M Bool := do
+  let mut i' : Int32 := i
+  let mut arg' : UInt32 := arg
+  let mut args' : UInt32 := args
+  let mut args'3 : UInt64 := args'2
+  let mut args'5 : UInt64 := args'4
+  let mut args'7 : UInt32 := args'6
+  let t1 : Bool ← wasi.unnamed.CheckTypes_46 outside info i' arg' -- :348
+  if (!t1) then
+    return false
+  let t2 : Int32 ← add i' (1 : Int32) -- :349
+  let t3 : Bool ← wasi.unnamed.CheckTypes_40 outside info t2 args' args'3 args'5 args'7
+  return t3
+
+/-- `node::wasi::(anonymous namespace)::CheckTypes`, src/node_wasi.cc:344 -/
+def wasi.unnamed.CheckTypes_27 (outside : Outside) (info : Ptr) (i : Int32) (arg : UInt32) (args : UInt32) (args'2 : UInt32) (args'4 : UInt64) (args'6 : UInt64) (args'8 : UInt32) : M Bool := do
+  let mut i' : Int32 := i
+  let mut arg' : UInt32 := arg
+  let mut args' : UInt32 := args
+  let mut args'3 : UInt32 := args'2
+  let mut args'5 : UInt64 := args'4
+  let mut args'7 : UInt64 := args'6
+  let mut args'9 : UInt32 := args'8
+  let t1 : Bool ← wasi.unnamed.CheckTypes_46 outside info i' arg' -- :348
+  if (!t1) then
+    return false
+  let t2 : Int32 ← add i' (1 : Int32) -- :349
+  let t3 : Bool ← wasi.unnamed.CheckTypes_26 outside info t2 args' args'3 args'5 args'7 args'9
+  return t3
+
+/-- `node::wasi::(anonymous namespace)::CheckTypes`, src/node_wasi.cc:344 -/
+def wasi.unnamed.CheckTypes_28 (outside : Outside) (info : Ptr) (i : Int32) (arg : UInt32) (args : UInt32) (args'2 : UInt32) (args'4 : UInt32) (args'6 : UInt64) (args'8 : UInt64) (args'10 : UInt32) : M Bool := do
+  let mut i' : Int32 := i
+  let mut arg' : UInt32 := arg
+  let mut args' : UInt32 := args
+  let mut args'3 : UInt32 := args'2
+  let mut args'5 : UInt32 := args'4
+  let mut args'7 : UInt64 := args'6
+  let mut args'9 : UInt64 := args'8
+  let mut args'11 : UInt32 := args'10
+  let t1 : Bool ← wasi.unnamed.CheckTypes_46 outside info i' arg' -- :348
+  if (!t1) then
+    return false
+  let t2 : Int32 ← add i' (1 : Int32) -- :349
+  let t3 : Bool ← wasi.unnamed.CheckTypes_27 outside info t2 args' args'3 args'5 args'7 args'9 args'11
+  return t3
+
+/-- `node::wasi::(anonymous namespace)::CheckTypes`, src/node_wasi.cc:353 -/
+def wasi.unnamed.CheckTypes_5 (outside : Outside) (info : Ptr) : M Bool := do
+  let t1 : Bool ← wasi.unnamed.CheckTypes_28 outside info (0 : Int32) (0 : UInt32) (0 : UInt32) (0 : UInt32) (0 : UInt32) (0 : UInt64) (0 : UInt64) (0 : UInt32) -- :354
+  return t1
+
+/-- `node::wasi::(anonymous namespace)::CheckTypes`, src/node_wasi.cc:353 -/
+def wasi.unnamed.CheckTypes_6 (outside : Outside) (info : Ptr) : M Bool := do
+  let t1 : Bool ← wasi.unnamed.CheckTypes_29 outside info (0 : Int32) (0 : UInt32) (0 : UInt32) (0 : UInt32) (0 : UInt32) (0 : UInt32) -- :354
+  return t1
+
+/-- `node::wasi::(anonymous namespace)::CheckTypes`, src/node_wasi.cc:339 -/
+def wasi.unnamed.CheckTypes_44 (outside : Outside) (info : Ptr) (i : Int32) (unnamed' : Int64) : M Bool := do
+  let mut i' : Int32 := i
+  let mut unnamed'2 : Int64 := unnamed'
+  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :340
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t1 info i'
+  let t2 : Bool ← wasi.unnamed.CheckType outside t1
+  return t2
+
+/-- `node::wasi::(anonymous namespace)::CheckTypes`, src/node_wasi.cc:344 -/
+def wasi.unnamed.CheckTypes_30 (outside : Outside) (info : Ptr) (i : Int32) (arg : Int64) (args : UInt32) (args'2 : UInt32) : M Bool := do
+  let mut i' : Int32 := i
+  let mut arg' : Int64 := arg
+  let mut args' : UInt32 := args
+  let mut args'3 : UInt32 := args'2
+  let t1 : Bool ← wasi.unnamed.CheckTypes_44 outside info i' arg' -- :348
+  if (!t1) then
+    return false
+  let t2 : Int32 ← add i' (1 : Int32) -- :349
+  let t3 : Bool ← wasi.unnamed.CheckTypes_43 outside info t2 args' args'3
+  return t3
+
+/-- `node::wasi::(anonymous namespace)::CheckTypes`, src/node_wasi.cc:344 -/
+def wasi.unnamed.CheckTypes_31 (outside : Outside) (info : Ptr) (i : Int32) (arg : UInt32) (args : Int64) (args'2 : UInt32) (args'4 : UInt32) : M Bool := do
+  let mut i' : Int32 := i
+  let mut arg' : UInt32 := arg
+  let mut args' : Int64 := args
+  let mut args'3 : UInt32 := args'2
+  let mut args'5 : UInt32 := args'4
+  let t1 : Bool ← wasi.unnamed.CheckTypes_46 outside info i' arg' -- :348
+  if (!t1) then
+    return false
+  let t2 : Int32 ← add i' (1 : Int32) -- :349
+  let t3 : Bool ← wasi.unnamed.CheckTypes_30 outside info t2 args' args'3 args'5
+  return t3
+
+/-- `node::wasi::(anonymous namespace)::CheckTypes`, src/node_wasi.cc:353 -/
+def wasi.unnamed.CheckTypes_7 (outside : Outside) (info : Ptr) : M Bool := do
+  let t1 : Bool ← wasi.unnamed.CheckTypes_31 outside info (0 : Int32) (0 : UInt32) (0 : Int64) (0 : UInt32) (0 : UInt32) -- :354
+  return t1
+
+/-- `node::wasi::(anonymous namespace)::CheckTypes`, src/node_wasi.cc:353 -/
+def wasi.unnamed.CheckTypes_8 (outside : Outside) (info : Ptr) : M Bool := do
+  let t1 : Bool ← wasi.unnamed.CheckTypes_32 outside info (0 : Int32) (0 : UInt32) (0 : UInt32) (0 : UInt32) (0 : UInt32) -- :354
+  return t1
+
+/-- `node::wasi::(anonymous namespace)::CheckTypes`, src/node_wasi.cc:353 -/
+def wasi.unnamed.CheckTypes_9 (outside : Outside) (info : Ptr) : M Bool := do
+  let t1 : Bool ← wasi.unnamed.CheckTypes_33 outside info (0 : Int32) (0 : UInt32) (0 : UInt32) (0 : UInt32) -- :354
+  return t1
 
 end NodeProgram.Gen

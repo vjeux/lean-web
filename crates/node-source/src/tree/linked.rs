@@ -2,6 +2,7 @@
 //! gives them: a function and a variable by the linker's name, a text by what it says, a table of virtual functions by its class. A call that an object or a pointer decides can lead to every file,
 //! so these are made here, of what each file says about its own objects and pointers.
 
+use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fmt::Write as _;
 use std::sync::Mutex;
@@ -101,7 +102,8 @@ pub struct Whole {
     pub names: BTreeMap<String, String>,
 }
 
-/// One file as a part, from the functions that a program reaches, or from all that it has. `closed` has the linker's names of those that are refused (`Owners::closed`).
+/// One file as a part, from the functions that a program reaches, or from all that it has itself, without those that C's and C++'s own headers give it. `closed` has the linker's names of those that are refused
+/// (`Owners::closed`).
 pub fn part(
     tree: impl std::io::Read,
     file: &str,
@@ -122,7 +124,8 @@ pub fn part(
             .iter()
             .filter(|(name, id)| {
                 // What the library does inside is nothing that anybody asks for.
-                roots.as_ref().is_none_or(|roots| roots.contains(&bare(name)))
+                let of_others = tree.files[l.p.node(**id).file as usize].contains("/include/");
+                roots.as_ref().map_or(!of_others, |roots| roots.contains(&bare(name)))
                     && l.p.qualified.get(id).is_none_or(|q| !q.starts_with("std::"))
             })
             .map(|(_, id)| *id)
@@ -404,6 +407,63 @@ fn free(taken: &mut BTreeSet<String>, like: &str) -> String {
     name
 }
 
+/// What the functions by hand are, whatever a file calls them and what they call: two with the same number are the same one. A name of a file says nothing in another one, where somebody else can have it.
+#[derive(Default)]
+struct Alike {
+    numbers: HashMap<String, usize>,
+}
+
+/// The functions of a file by their names, and the numbers that are known of them. None is for one that only its file can have.
+struct Known<'p> {
+    functions: HashMap<&'p str, &'p Function>,
+    numbers: HashMap<&'p str, Option<usize>>,
+}
+
+impl Alike {
+    fn number<'p>(&mut self, part: &'p Part, known: &mut Known<'p>, name: &str) -> Option<usize> {
+        if let Some(number) = known.numbers.get(name) {
+            return *number;
+        }
+        let (name, f) = known.functions.get_key_value(name).map(|(name, f)| (*name, *f))?;
+        // Until it is known: one that calls itself through others is only its file's.
+        known.numbers.insert(name, None);
+        let text = format!("{}\n{}\n{:?}\n{}", f.of, f.place, f.params, f.text());
+        if !part.handed.contains(name) || has_numbers(&text) {
+            return None;
+        }
+        let called = RefCell::new(BTreeMap::new());
+        changed(&text, &|w| {
+            if known.functions.contains_key(w) && !part.linked.contains_key(w) {
+                called.borrow_mut().insert(w.to_string(), 0);
+            }
+            None
+        });
+        let mut called = called.into_inner();
+        for (w, number) in &mut called {
+            *number = self.number(part, known, w)?;
+        }
+        let text = changed(&text, &|w| {
+            if let Some(linked) = part.linked.get(w) {
+                return Some(format!("«{linked}»"));
+            }
+            if let Some(number) = called.get(w) {
+                return Some(format!("«{number}»"));
+            }
+            if let Some(number) = part.numbers.iter().find(|number| number.name == w) {
+                return Some(format!("«{} {} {}»", number.doc, number.ty, number.value));
+            }
+            if let Some(o) = w.strip_prefix("outside.").and_then(|w| part.outside.get(w)) {
+                return Some(format!("«{}»", o.of));
+            }
+            w.strip_prefix("through.").and_then(|w| part.virtuals.get(w)).map(|linked| format!("«{linked}»"))
+        });
+        let next = self.numbers.len();
+        let number = *self.numbers.entry(text).or_insert(next);
+        known.numbers.insert(name, Some(number));
+        Some(number)
+    }
+}
+
 /// The files as one program. `owner` says whose a name of the linker is that no file has: nothing is left without anybody.
 pub fn link(mut parts: Vec<Part>, owner: impl Fn(&str) -> Result<Whose>) -> Result<Whole> {
     let mut taken: BTreeSet<String> = OURS.iter().map(|name| name.to_string()).collect();
@@ -421,7 +481,8 @@ pub fn link(mut parts: Vec<Part>, owner: impl Fn(&str) -> Result<Whose>) -> Resu
     let mut numbers: Vec<Number> = Vec::new();
     let mut number_of: HashMap<(String, String, String), String> = HashMap::new();
     let mut handed: BTreeSet<String> = BTreeSet::new();
-    let mut texts: HashMap<String, String> = HashMap::new();
+    let mut alike = Alike::default();
+    let mut by_hand: HashMap<usize, String> = HashMap::new();
     for part in &parts {
         for of in part.functions.iter().filter_map(|f| part.linked.get(&f.name)) {
             names.entry(of.clone()).or_default();
@@ -434,6 +495,10 @@ pub fn link(mut parts: Vec<Part>, owner: impl Fn(&str) -> Result<Whose>) -> Resu
         let mut of: HashMap<String, String> = HashMap::new();
         let like = |name: &String| part.likes.get(name).unwrap_or(name).clone();
         let mut kept = Vec::new();
+        let mut known_here = Known {
+            functions: part.functions.iter().map(|f| (f.name.as_str(), f)).collect(),
+            numbers: HashMap::new(),
+        };
         for f in &part.functions {
             let linked = part.linked.get(&f.name);
             // What two files make of the same declaration has the same name and the same steps, but for the numbers in them.
@@ -450,9 +515,8 @@ pub fn link(mut parts: Vec<Part>, owner: impl Fn(&str) -> Result<Whose>) -> Resu
                 }
                 None => {
                     // One by hand that is filled in the same way is the same one.
-                    let key = format!("{}\n{}\n{:?}\n{}", f.of, f.place, f.params, f.text());
-                    let is_by_hand = part.handed.contains(&f.name);
-                    match texts.get(&key).filter(|_| is_by_hand && !has_numbers(&key)) {
+                    let number = alike.number(part, &mut known_here, &f.name);
+                    match number.and_then(|number| by_hand.get(&number)) {
                         Some(known) => {
                             of.insert(f.name.clone(), known.clone());
                             kept.push(false);
@@ -460,7 +524,7 @@ pub fn link(mut parts: Vec<Part>, owner: impl Fn(&str) -> Result<Whose>) -> Resu
                         None => {
                             let name = free(&mut taken, &like(&f.name));
                             of.insert(f.name.clone(), name.clone());
-                            texts.insert(key, name);
+                            number.map(|number| by_hand.insert(number, name));
                             kept.push(true);
                         }
                     }

@@ -13,10 +13,9 @@ import NodeProgram.Gen.LibraryAtomicMemoryOrderHeader
 import NodeProgram.Gen.DepsV8IncludeV8MessageHeader2
 import NodeProgram.Gen.SrcNodeErrors2
 import NodeProgram.Gen.SrcUtil2
-import NodeProgram.Gen.SrcDebugUtilsInlHeader4
-import NodeProgram.Gen.SrcEnvInlHeader5
+import NodeProgram.Gen.SrcDebugUtilsInlHeader8
 import NodeProgram.Gen.SrcNodeErrors6
-import NodeProgram.Gen.SrcDebugUtilsInlHeader17
+import NodeProgram.Gen.SrcEnvInlHeader7
 import NodeProgram.Gen.SrcDebugUtilsInlHeader19
 
 /-! Node's C++, function by function (spec 021 FR25). -/

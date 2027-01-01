@@ -12,12 +12,11 @@ import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcUtilHeader3
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
 import NodeProgram.Gen.SrcUtil2
-import NodeProgram.Gen.SrcUtilInlHeader5
 import NodeProgram.Gen.SrcBaseObjectInlHeader3
 import NodeProgram.Gen.SrcEnvInlHeader2
+import NodeProgram.Gen.SrcUtilInlHeader5
 import NodeProgram.Gen.SrcNodeBinding
-import NodeProgram.Gen.SrcProcessWrap
-import NodeProgram.Gen.LibraryVectorVectorHeader5
+import NodeProgram.Gen.LibraryVectorVectorHeader4
 import NodeProgram.Gen.SrcEnvInlHeader4
 import NodeProgram.Gen.SrcEnvInlHeader5
 
@@ -85,8 +84,8 @@ def unnamed.ProcessWrap.Spawn.loop_251 (outside : Outside) (through : Through) (
     outside.v8.v8_Object_Get_2 t60 t61 t62 (cast UInt32 i)
     let t63 : Bool ← v8.MaybeLocal_Value.ToLocal t60 val
     if (!t63) then
-      std.vector_string_allocator.end_vector args_vals -- :254
-      std.vector.end_vector_9 options_args
+      std.vector_string_allocator.end_vector_131 args_vals -- :254
+      std.vector.end_vector_12 options_args
       node.Utf8Value.end_Utf8Value file
       back := some ()
       break
@@ -97,7 +96,7 @@ def unnamed.ProcessWrap.Spawn.loop_251 (outside : Outside) (through : Through) (
     node.Utf8Value.Utf8Value_141 outside through arg t64 t65
     let t66 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :257
     node.MaybeStackBuffer_char_1024.ToString t66 arg
-    let t67 : Ptr ← std.vector_string_allocator.emplace_back_2 args_vals t66
+    let t67 : Ptr ← std.vector_string_allocator.emplace_back_38 args_vals t66
     std.basic_string_char_char_traits_allocator.end_basic_string t66
     node.Utf8Value.end_Utf8Value arg
     let t68 : Int32 := i
@@ -105,6 +104,34 @@ def unnamed.ProcessWrap.Spawn.loop_251 (outside : Outside) (through : Through) (
     let t70 : Int32 := t69
     i := t70
   return (back, i)
+
+/-- `node::(anonymous namespace)::ProcessWrap::Spawn`, src/process_wrap.cc:196 :260 -/
+def unnamed.ProcessWrap.Spawn.loop_260 (outside : Outside) (through : Through) (options_args : Ptr) (args_vals : Ptr) (i'₀ : UInt64) : M UInt64 := do
+  let mut i' : UInt64 := i'₀
+  for _ in Rounds.mk do -- :260
+    let t72 : UInt64 ← std.vector_string_allocator.size_15 args_vals
+    if !(decide (i' < t72)) then
+      break
+    let t73 : Ptr ← std.vector_string_allocator.operatorAt_402_7 args_vals i' -- :261
+    let t74 : Ptr ← std.basic_string_char_char_traits_allocator.c_str t73
+    let t75 : Ptr ← std.vector.operatorAt_402_2 options_args i'
+    let t76 : Ptr := t74
+    store t75 t76
+    let t77 : Ptr ← std.vector.operatorAt_402_2 options_args i' -- :262
+    let t78 : Ptr ← load Ptr t77
+    if (!(t78 != Ptr.null)) then
+      let t79 : Bool ← load Bool (Ptr.to 21235 0)
+      if !t79 then
+        store ((Ptr.to 21232 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21233 0)
+        store ((Ptr.to 21232 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21234 0)
+        store ((Ptr.to 21232 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21219 0)
+        store (Ptr.to 21235 0) true
+      node.Assert outside through (Ptr.to 21232 0)
+      stop (.check "line 262")
+    let t80 : UInt64 := i'
+    let t81 : UInt64 := (t80 + (1 : UInt64))
+    i' := t81
+  return i'
 
 /-- `node::(anonymous namespace)::ProcessWrap::Spawn`, src/process_wrap.cc:196 :247 -/
 def unnamed.ProcessWrap.Spawn.part_247 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (context : Ptr) (options : Ptr) (file : Ptr) (options_args : Ptr) (args_vals : Ptr) : M (Option Unit) := do
@@ -124,13 +151,13 @@ def unnamed.ProcessWrap.Spawn.part_247 (outside : Outside) (through : Through) (
       store (Ptr.to 21231 0) true
     node.Assert outside through (Ptr.to 21228 0)
     stop (.check "line 249")
-  std.vector_string_allocator.reserve args_vals (cast UInt64 argc) -- :250
+  std.vector_string_allocator.reserve_3 args_vals (cast UInt64 argc) -- :250
   let mut i : Int32 := (0 : Int32) -- :251
   let loop_251 : (Option Unit × Int32) ← unnamed.ProcessWrap.Spawn.loop_251 outside through env context file options_args args_vals js_argv argc i -- :251
   i := loop_251.2
   if let some answer := loop_251.1 then
     return some answer
-  let t71 : UInt64 ← std.vector_string_allocator.size args_vals -- :259
+  let t71 : UInt64 ← std.vector_string_allocator.size_15 args_vals -- :259
   std.vector.resize_1352 options_args (t71 + (cast UInt64 (1 : Int32)))
   let mut i' : UInt64 := (cast UInt64 (0 : Int32)) -- :260
   let loop_260 : UInt64 ← unnamed.ProcessWrap.Spawn.loop_260 outside through options_args args_vals i' -- :260
@@ -159,11 +186,11 @@ def unnamed.ProcessWrap.Spawn.loop_283 (outside : Outside) (through : Through) (
     outside.v8.v8_Object_Get_2 t101 t102 t103 (cast UInt32 i'2)
     let t104 : Bool ← v8.MaybeLocal_Value.ToLocal t101 val'
     if (!t104) then
-      std.vector_string_allocator.end_vector env_vals -- :286
-      std.vector.end_vector_9 options_env
+      std.vector_string_allocator.end_vector_131 env_vals -- :286
+      std.vector.end_vector_12 options_env
       node.Utf8Value.end_Utf8Value cwd
-      std.vector_string_allocator.end_vector args_vals
-      std.vector.end_vector_9 options_args
+      std.vector_string_allocator.end_vector_131 args_vals
+      std.vector.end_vector_12 options_args
       node.Utf8Value.end_Utf8Value file
       back := some ()
       break
@@ -174,7 +201,7 @@ def unnamed.ProcessWrap.Spawn.loop_283 (outside : Outside) (through : Through) (
     node.Utf8Value.Utf8Value_141 outside through pair' t105 t106
     let t107 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :289
     node.MaybeStackBuffer_char_1024.ToString t107 pair'
-    let t108 : Ptr ← std.vector_string_allocator.emplace_back_2 env_vals t107
+    let t108 : Ptr ← std.vector_string_allocator.emplace_back_38 env_vals t107
     std.basic_string_char_char_traits_allocator.end_basic_string t107
     node.Utf8Value.end_Utf8Value pair'
     let t109 : Int32 := i'2
@@ -182,6 +209,34 @@ def unnamed.ProcessWrap.Spawn.loop_283 (outside : Outside) (through : Through) (
     let t111 : Int32 := t110
     i'2 := t111
   return (back, i'2)
+
+/-- `node::(anonymous namespace)::ProcessWrap::Spawn`, src/process_wrap.cc:196 :292 -/
+def unnamed.ProcessWrap.Spawn.loop_292 (outside : Outside) (through : Through) (options_env : Ptr) (env_vals : Ptr) (i'3₀ : UInt64) : M UInt64 := do
+  let mut i'3 : UInt64 := i'3₀
+  for _ in Rounds.mk do -- :292
+    let t113 : UInt64 ← std.vector_string_allocator.size_15 env_vals
+    if !(decide (i'3 < t113)) then
+      break
+    let t114 : Ptr ← std.vector_string_allocator.operatorAt_402_7 env_vals i'3 -- :293
+    let t115 : Ptr ← std.basic_string_char_char_traits_allocator.c_str t114
+    let t116 : Ptr ← std.vector.operatorAt_402_2 options_env i'3
+    let t117 : Ptr := t115
+    store t116 t117
+    let t118 : Ptr ← std.vector.operatorAt_402_2 options_env i'3 -- :294
+    let t119 : Ptr ← load Ptr t118
+    if (!(t119 != Ptr.null)) then
+      let t120 : Bool ← load Bool (Ptr.to 21243 0)
+      if !t120 then
+        store ((Ptr.to 21240 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21241 0)
+        store ((Ptr.to 21240 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21242 0)
+        store ((Ptr.to 21240 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21219 0)
+        store (Ptr.to 21243 0) true
+      node.Assert outside through (Ptr.to 21240 0)
+      stop (.check "line 294")
+    let t121 : UInt64 := i'3
+    let t122 : UInt64 := (t121 + (1 : UInt64))
+    i'3 := t122
+  return i'3
 
 /-- `node::(anonymous namespace)::ProcessWrap::Spawn`, src/process_wrap.cc:196 :279 -/
 def unnamed.ProcessWrap.Spawn.part_279 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (context : Ptr) (options : Ptr) (file : Ptr) (options_args : Ptr) (args_vals : Ptr) (cwd : Ptr) (options_env : Ptr) (env_vals : Ptr) : M (Option Unit) := do
@@ -201,13 +256,13 @@ def unnamed.ProcessWrap.Spawn.part_279 (outside : Outside) (through : Through) (
       store (Ptr.to 21239 0) true
     node.Assert outside through (Ptr.to 21236 0)
     stop (.check "line 281")
-  std.vector_string_allocator.reserve env_vals (cast UInt64 envc) -- :282
+  std.vector_string_allocator.reserve_3 env_vals (cast UInt64 envc) -- :282
   let mut i'2 : Int32 := (0 : Int32) -- :283
   let loop_283 : (Option Unit × Int32) ← unnamed.ProcessWrap.Spawn.loop_283 outside through env context file options_args args_vals cwd options_env env_vals env_opt envc i'2 -- :283
   i'2 := loop_283.2
   if let some answer := loop_283.1 then
     return some answer
-  let t112 : UInt64 ← std.vector_string_allocator.size env_vals -- :291
+  let t112 : UInt64 ← std.vector_string_allocator.size_15 env_vals -- :291
   std.vector.resize_1352 options_env (t112 + (cast UInt64 (1 : Int32)))
   let mut i'3 : UInt64 := (cast UInt64 (0 : Int32)) -- :292
   let loop_292 : UInt64 ← unnamed.ProcessWrap.Spawn.loop_292 outside through options_env env_vals i'3 -- :292
@@ -255,12 +310,12 @@ def unnamed.ProcessWrap.Spawn.part_334 (outside : Outside) (through : Through) (
   outside.v8.v8_Object_Set t160 t163 t164 t165 t167
   let t172 : Bool ← v8.Maybe_bool.IsNothing t160
   if t172 then
-    std.vector.end_vector_18 options_stdio -- :340
-    std.vector_string_allocator.end_vector env_vals
-    std.vector.end_vector_9 options_env
+    std.vector.end_vector_22 options_stdio -- :340
+    std.vector_string_allocator.end_vector_131 env_vals
+    std.vector.end_vector_12 options_env
     node.Utf8Value.end_Utf8Value cwd
-    std.vector_string_allocator.end_vector args_vals
-    std.vector.end_vector_9 options_args
+    std.vector_string_allocator.end_vector_131 args_vals
+    std.vector.end_vector_12 options_args
     node.Utf8Value.end_Utf8Value file
     return some ()
   return none
@@ -274,12 +329,12 @@ def unnamed.ProcessWrap.Spawn.from_333 (outside : Outside) (through : Through) (
   let t173 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :344
   v8.FunctionCallbackInfo_Value.GetReturnValue t173 args
   outside.v8.v8_ReturnValue_Set t173 err
-  std.vector.end_vector_18 options_stdio
-  std.vector_string_allocator.end_vector env_vals
-  std.vector.end_vector_9 options_env
+  std.vector.end_vector_22 options_stdio
+  std.vector_string_allocator.end_vector_131 env_vals
+  std.vector.end_vector_12 options_env
   node.Utf8Value.end_Utf8Value cwd
-  std.vector_string_allocator.end_vector args_vals
-  std.vector.end_vector_9 options_args
+  std.vector_string_allocator.end_vector_131 args_vals
+  std.vector.end_vector_12 options_args
   node.Utf8Value.end_Utf8Value file
   return ()
 

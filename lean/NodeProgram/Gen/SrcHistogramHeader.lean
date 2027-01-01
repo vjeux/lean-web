@@ -51,7 +51,7 @@ def Histogram.Options.Options_30_2 (this : Ptr) : M Unit := do
 
 /-- `node::Histogram::RecordedSnapshotSource::RecordedSnapshotSource`, src/histogram.h:54 -/
 def Histogram.RecordedSnapshotSource.RecordedSnapshotSource_54_2 (through : Through) (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  std.unique_ptr.unique_ptr_221_16 through (this +ₚ at_Histogram_RecordedSnapshotSource_histogram) (unnamed' +ₚ at_Histogram_RecordedSnapshotSource_histogram)
+  std.unique_ptr.unique_ptr_221_17 through (this +ₚ at_Histogram_RecordedSnapshotSource_histogram) (unnamed' +ₚ at_Histogram_RecordedSnapshotSource_histogram)
   std.shared_ptr_Data.shared_ptr_484 (this +ₚ at_Histogram_RecordedSnapshotSource_snapshot) (unnamed' +ₚ at_Histogram_RecordedSnapshotSource_snapshot)
   let t1 : UInt64 ← load UInt64 (unnamed' +ₚ at_Histogram_RecordedSnapshotSource_generation)
   store (this +ₚ at_Histogram_RecordedSnapshotSource_generation) t1
@@ -61,11 +61,11 @@ def Histogram.RecordedSnapshotSource.RecordedSnapshotSource_54_2 (through : Thro
 /-- `node::Histogram::RecordedSnapshotSource::~RecordedSnapshotSource`, src/histogram.h:54 -/
 def Histogram.RecordedSnapshotSource.end_RecordedSnapshotSource (through : Through) (this : Ptr) : M Unit := do
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through (this +ₚ at_Histogram_RecordedSnapshotSource_snapshot) -- :54
-  std.unique_ptr_hostent_FunctionDeleter.end_unique_ptr through (this +ₚ at_Histogram_RecordedSnapshotSource_histogram)
+  std.unique_ptr.end_unique_ptr_139 through (this +ₚ at_Histogram_RecordedSnapshotSource_histogram)
 
 /-- `node::Histogram::RecordedSnapshotSource::RecordedSnapshotSource`, src/histogram.h:54 -/
 def Histogram.RecordedSnapshotSource.RecordedSnapshotSource_54 (through : Through) (this : Ptr) : M Unit := do
-  std.unique_ptr.unique_ptr_196_20 through (this +ₚ at_Histogram_RecordedSnapshotSource_histogram)
+  std.unique_ptr.unique_ptr_196_30 through (this +ₚ at_Histogram_RecordedSnapshotSource_histogram)
   std.shared_ptr_Data.shared_ptr_326 (this +ₚ at_Histogram_RecordedSnapshotSource_snapshot)
   store (this +ₚ at_Histogram_RecordedSnapshotSource_generation) (cast UInt64 (0 : Int32))
   store (this +ₚ at_Histogram_RecordedSnapshotSource_cache_hit) false
@@ -182,7 +182,7 @@ def node.Histogram.end_Histogram (outside : Outside) (through : Through) (this :
   store this (Ptr.code 2738)
   node.MutexBase_LibuvRwlockTraits.end_MutexBase outside (this +ₚ at_node_Histogram_mutex) -- :86
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through (this +ₚ at_node_Histogram_recorded_snapshot_cache)
-  std.unique_ptr_hostent_FunctionDeleter.end_unique_ptr through (this +ₚ at_node_Histogram_histogram)
+  std.unique_ptr.end_unique_ptr_139 through (this +ₚ at_node_Histogram_histogram)
   node.MemoryRetainer.end_MemoryRetainer this
 
 /-- `node::IterationHistogram::SelfSize`, src/histogram.h:583 -/

@@ -138,11 +138,11 @@ def node.SerializeHeapProfile (outside : Outside) (through : Through) (isolate :
   let mut profiler : Ptr := t1
   let profile : Ptr ← alloc size_of_std_unique_ptr_135 -- :51
   let t2 : Ptr ← outside.v8.v8_HeapProfiler_GetAllocationProfile profiler
-  std.unique_ptr.unique_ptr_202_62 through profile t2
+  std.unique_ptr.unique_ptr_202_69 through profile t2
   let t3 : Bool ← std.unique_ptr.operator_bool profile -- :52
   if (!t3) then
     let t4 : Bool := false -- :53
-    std.unique_ptr.end_unique_ptr_144 through profile
+    std.unique_ptr.end_unique_ptr_186 through profile
     outside.v8.v8_HandleScope_end_HandleScope scope
     return t4
   let writer : Ptr ← alloc size_of_node_JSONWriter -- :55
@@ -165,7 +165,7 @@ def node.SerializeHeapProfile (outside : Outside) (through : Through) (isolate :
   node.JSONWriter.json_objectend writer -- :73
   node.JSONWriter.json_end writer -- :75
   let t17 : Bool := true -- :76
-  std.unique_ptr.end_unique_ptr_144 through profile
+  std.unique_ptr.end_unique_ptr_186 through profile
   outside.v8.v8_HandleScope_end_HandleScope scope
   return t17
 

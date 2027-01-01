@@ -69,9 +69,8 @@ def fs_dir.OpenDirSync.operatorCall_2 (outside : Outside) (through : Through) (t
 
 /-- `node::fs_dir::OpenDirSync::::(lambda at ../src/node_dir.cc:400:28)`, src/node_dir.cc:400 -/
 def fs_dir.OpenDirSync.lambda_400 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr unnamed'
-  store this t2
+  let t1 : Ptr ← load Ptr unnamed'
+  store this t1
 
 /-- `node::fs_dir::OpenDir::::operator()`, src/node_dir.cc:371 -/
 def fs_dir.OpenDir.operatorCall (through : Through) (this : Ptr) : M Bool := do
@@ -207,19 +206,6 @@ def GCClose.err_detail.err_detail_143 (this : Ptr) (unnamed' : Ptr) : M Unit := 
   let t1 : Int32 ← load Int32 (unnamed' +ₚ at_GCClose_err_detail_ret)
   store (this +ₚ at_GCClose_err_detail_ret) t1
 
-/-- `node::fs_dir::DirHandle::New`, src/node_dir.cc:113 -/
-def fs_dir.DirHandle.New_113 (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
-  let t1 : Bool ← outside.v8.v8_FunctionCallbackInfo_IsConstructCall args -- :114
-  if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 12434 0)
-    if !t2 then
-      store ((Ptr.to 12432 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12433 0)
-      store ((Ptr.to 12432 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2106 0)
-      store ((Ptr.to 12432 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12435 0)
-      store (Ptr.to 12434 0) true
-    node.Assert outside through (Ptr.to 12432 0)
-    stop (.check "line 114")
-
 /-- `node::fs_dir::DirHandle::GCClose::::(lambda at ../src/node_dir.cc:165:23)`, src/node_dir.cc:165 -/
 def DirHandle.GCClose.lambda_165 (this : Ptr) (unnamed' : Ptr) : M Unit := do
   pure ()
@@ -232,5 +218,18 @@ def GCClose.err_detail.err_detail_143_2 (this : Ptr) (unnamed' : Ptr) : M Unit :
 /-- `node::fs_dir::DirHandle::GCClose::::(lambda at ../src/node_dir.cc:149:25)`, src/node_dir.cc:149 -/
 def DirHandle.GCClose.lambda_149 (this : Ptr) (unnamed' : Ptr) : M Unit := do
   GCClose.err_detail.err_detail_143_2 this unnamed'
+
+/-- `node::fs_dir::DirHandle::New`, src/node_dir.cc:113 -/
+def fs_dir.DirHandle.New_113 (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let t1 : Bool ← outside.v8.v8_FunctionCallbackInfo_IsConstructCall args -- :114
+  if (!t1) then
+    let t2 : Bool ← load Bool (Ptr.to 12434 0)
+    if !t2 then
+      store ((Ptr.to 12432 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12433 0)
+      store ((Ptr.to 12432 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2106 0)
+      store ((Ptr.to 12432 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12435 0)
+      store (Ptr.to 12434 0) true
+    node.Assert outside through (Ptr.to 12432 0)
+    stop (.check "line 114")
 
 end NodeProgram.Gen

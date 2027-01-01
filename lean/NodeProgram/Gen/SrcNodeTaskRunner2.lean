@@ -11,17 +11,19 @@ import NodeProgram.Gen.LibraryFilesystemPathHeader
 import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcUtilInlHeader3
+import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
 import NodeProgram.Gen.LibraryOptional2
 import NodeProgram.Gen.LibraryTuple
 import NodeProgram.Gen.LibrarySystemErrorErrorCodeHeader
 import NodeProgram.Gen.LibraryFilesystemOperationsHeader
 import NodeProgram.Gen.LibraryRegex
+import NodeProgram.Gen.LibraryVectorVectorHeader3
 import NodeProgram.Gen.DepsSimdjsonSimdjsonHeader
 import NodeProgram.Gen.LibraryOptional5
-import NodeProgram.Gen.SrcNodeTaskRunnerHeader
 import NodeProgram.Gen.DepsUvSrcUnixCore4
 import NodeProgram.Gen.DepsUvSrcUvCommon4
 import NodeProgram.Gen.SrcNodeTaskRunner
+import NodeProgram.Gen.SrcNodeTaskRunnerHeader
 import NodeProgram.Gen.LibraryRegex2
 import NodeProgram.Gen.DepsUvSrcUnixProcess4
 import NodeProgram.Gen.SrcNodeFileUtils2
@@ -228,11 +230,11 @@ def task_runner.ProcessRunner.ProcessRunner_15.from_34 (outside : Outside) (thro
   std.basic_string_char_char_traits_allocator.basic_string_1022 (t30 +ₚ 64) command_str
   store t29 t30
   store (t29 +ₚ 8) (3 : UInt64)
-  let t32 : Ptr ← std.vector_string_allocator.operatorIs_283 (this +ₚ at_task_runner_ProcessRunner_command_args) t29
+  let t32 : Ptr ← std.vector_string_allocator.operatorIs_283_2 (this +ₚ at_task_runner_ProcessRunner_command_args) t29
   std.basic_string_char_char_traits_allocator.end_basic_string (t30 +ₚ 64)
   std.basic_string_char_char_traits_allocator.end_basic_string (t30 +ₚ 32)
   std.basic_string_char_char_traits_allocator.end_basic_string t30
-  let t33 : UInt64 ← std.vector_string_allocator.size (this +ₚ at_task_runner_ProcessRunner_command_args) -- :86
+  let t33 : UInt64 ← std.vector_string_allocator.size_12 (this +ₚ at_task_runner_ProcessRunner_command_args) -- :86
   let mut argc : UInt64 := t33
   if (!(decide (argc ≥ (cast UInt64 (1 : Int32))))) then -- :87
     let t34 : Bool ← load Bool (Ptr.to 18547 0)
@@ -247,8 +249,8 @@ def task_runner.ProcessRunner.ProcessRunner_15.from_34 (outside : Outside) (thro
   let t36 : Nat := (toInt (argc + (cast UInt64 (1 : Int32)))).toNat
   let t37 : Ptr ← alloc (t36 * 8)
   std.unique_ptr.unique_ptr_495_3 t35 t37
-  let t38 : Ptr ← std.unique_ptr.operatorIs_548_2 (this +ₚ at_task_runner_ProcessRunner_arg) t35
-  std.unique_ptr.end_unique_ptr_117 t35
+  let t38 : Ptr ← std.unique_ptr.operatorIs_548_3 (this +ₚ at_task_runner_ProcessRunner_arg) t35
+  std.unique_ptr.end_unique_ptr_196 t35
   let t39 : Ptr ← std.unique_ptr.get (this +ₚ at_task_runner_ProcessRunner_arg) -- :89
   let t40 : Ptr := t39
   store ((this +ₚ at_task_runner_ProcessRunner_options) +ₚ at_uv_process_options_s_args) t40
@@ -297,10 +299,10 @@ def task_runner.ProcessRunner.ProcessRunner_15 (outside : Outside) (through : Th
   store (((this +ₚ at_task_runner_ProcessRunner_child_stdio) +ₚ 32) +ₚ at_uv_stdio_container_s_flags) (0 : UInt32)
   zero size_of_uv_stdio_container_s_2 (((this +ₚ at_task_runner_ProcessRunner_child_stdio) +ₚ 32) +ₚ at_uv_stdio_container_s_data)
   std.shared_ptr_Data.shared_ptr_484 (this +ₚ at_task_runner_ProcessRunner_init_result) result'
-  std.vector_string_allocator.vector_133 (this +ₚ at_task_runner_ProcessRunner_command_args)
-  std.vector_string_allocator.vector_133 (this +ₚ at_task_runner_ProcessRunner_env_vars)
-  std.unique_ptr.unique_ptr_486_2 (this +ₚ at_task_runner_ProcessRunner_env)
-  std.unique_ptr.unique_ptr_486_2 (this +ₚ at_task_runner_ProcessRunner_arg)
+  std.vector_string_allocator.vector_133_114 (this +ₚ at_task_runner_ProcessRunner_command_args)
+  std.vector_string_allocator.vector_133_114 (this +ₚ at_task_runner_ProcessRunner_env_vars)
+  std.unique_ptr.unique_ptr_486_3 (this +ₚ at_task_runner_ProcessRunner_env)
+  std.unique_ptr.unique_ptr_486_3 (this +ₚ at_task_runner_ProcessRunner_arg)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_task_runner_ProcessRunner_cwd)
   std.basic_string_char_char_traits_allocator.basic_string_1082 (this +ₚ at_task_runner_ProcessRunner_file) (Ptr.to 18544 0)
   filesystem.path.path_406 (this +ₚ at_task_runner_ProcessRunner_package_json_path) package_json_path

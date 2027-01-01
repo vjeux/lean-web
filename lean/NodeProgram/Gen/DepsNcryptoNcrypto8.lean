@@ -6,7 +6,6 @@ import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader
 import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.DepsNcryptoNcrypto
-import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.LibraryOptional2
 import NodeProgram.Gen.LibraryArray
 import NodeProgram.Gen.LibraryFunctionalFunctionHeader
@@ -16,12 +15,11 @@ import NodeProgram.Gen.DepsNcryptoNcryptoHeader2
 import NodeProgram.Gen.DepsNcryptoNcrypto3
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader3
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader4
-import NodeProgram.Gen.DepsNcryptoNcrypto4
 import NodeProgram.Gen.DepsNcryptoNcrypto5
+import NodeProgram.Gen.DepsNcryptoNcrypto6
 import NodeProgram.Gen.LibraryVectorVectorHeader6
 import NodeProgram.Gen.LibraryAlgorithmAllOfHeader
 import NodeProgram.Gen.LibraryAlgorithmTransformHeader
-import NodeProgram.Gen.DepsNcryptoNcrypto7
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -802,6 +800,25 @@ def ncrypto.EVPKeyPointer.NewRSA.loop_3708 (outside : Outside) (through : Throug
     i := t92
   return (back, i)
 
+/-- `ncrypto::Rsa::getOtherPrimeInfos`, deps/ncrypto/ncrypto.cc:7370 :7374 -/
+def ncrypto.Rsa.getOtherPrimeInfos.loop_7374 (result : Ptr) (begin1 : Ptr) (end1 : Ptr) : M Unit := do
+  for _ in Rounds.mk do -- :7374
+    let t2 : Bool ← std.operatorIsIs_2 begin1 end1
+    if !(!t2) then
+      break
+    let t3 : Ptr ← std.wrap_iter.operatorStar begin1
+    let info : Ptr := t3
+    let t4 : Ptr ← alloc size_of_ncrypto_Rsa_OtherPrimeInfo -- :7375
+    let t5 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (info +ₚ at_Rsa_OtherPrimeInfoPointer_r)
+    store (t4 +ₚ at_Rsa_OtherPrimeInfo_r) t5
+    let t6 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (info +ₚ at_Rsa_OtherPrimeInfoPointer_d)
+    store (t4 +ₚ at_Rsa_OtherPrimeInfo_d) t6
+    let t7 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (info +ₚ at_Rsa_OtherPrimeInfoPointer_t)
+    store (t4 +ₚ at_Rsa_OtherPrimeInfo_t) t7
+    std.vector_OtherPrimeInfo_allocator.push_back_454 result t4
+    let t8 : Ptr ← std.wrap_iter.operatorPlusPlus_64_4 begin1
+  return ()
+
 /-- `ncrypto::Rsa::getOtherPrimeInfos`, deps/ncrypto/ncrypto.cc:7370 -/
 def ncrypto.Rsa.getOtherPrimeInfos (through : Through) (result : Ptr) (this : Ptr) : M Unit := do
   std.vector_OtherPrimeInfo_allocator.vector_133 result -- :7371
@@ -1037,6 +1054,40 @@ def ncrypto.unnamed.EncodeRsaPssParams (outside : Outside) (through : Through) (
   ncrypto.Digest.end_Digest through mgf1_digest
   ncrypto.Digest.end_Digest through digest
   return ()
+
+/-- `ncrypto::Rsa::checkPrimeProduct`, deps/ncrypto/ncrypto.cc:7399 :7409 -/
+def ncrypto.Rsa.checkPrimeProduct.loop_7409 (outside : Outside) (through : Through) (product : Ptr) (ctx : Ptr) (t21 : Ptr) (begin1 : Ptr) (end1 : Ptr) : M (Option Bool) := do
+  let mut back : Option Bool := none
+  for _ in Rounds.mk do -- :7409
+    let t22 : Bool ← std.operatorIsIs_2 begin1 end1
+    if !(!t22) then
+      break
+    let t23 : Ptr ← std.wrap_iter.operatorStar begin1
+    let info : Ptr := t23
+    let next' : Ptr ← alloc size_of_ncrypto_BignumPointer -- :7410
+    ncrypto.BignumPointer.New outside through next'
+    let t24 : Bool ← ncrypto.BignumPointer.operator_bool next' -- :7411
+    let mut t30 : Bool := (!t24)
+    if !t30 then
+      let t25 : Ptr ← ncrypto.BignumPointer.get next'
+      let t26 : Ptr ← ncrypto.BignumPointer.get product
+      let t27 : Ptr ← load Ptr (info +ₚ at_Rsa_OtherPrimeInfo_r)
+      let t28 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get ctx
+      let t29 : Int32 ← outside.openssl.BN_mul t25 t26 t27 t28
+      t30 := (t29 != (1 : Int32))
+    let t31 : Bool := t30
+    if t31 then
+      let t32 : Bool := false -- :7412
+      ncrypto.BignumPointer.end_BignumPointer through next'
+      std.vector_OtherPrimeInfo_allocator.end_vector t21
+      std.unique_ptr.end_unique_ptr_7 through ctx
+      ncrypto.BignumPointer.end_BignumPointer through product
+      back := some t32
+      break
+    let t33 : Ptr ← ncrypto.BignumPointer.operatorIs_609 through product next' -- :7414
+    ncrypto.BignumPointer.end_BignumPointer through next'
+    let t34 : Ptr ← std.wrap_iter.operatorPlusPlus_64_4 begin1
+  return back
 
 /-- `ncrypto::Rsa::checkPrimeProduct`, deps/ncrypto/ncrypto.cc:7399 -/
 def ncrypto.Rsa.checkPrimeProduct (outside : Outside) (through : Through) (this : Ptr) : M Bool := do
@@ -1276,65 +1327,6 @@ def ncrypto.ECKeyPointer.checkKey (outside : Outside) (through : Through) (this 
   let from_6691 : Bool ← ncrypto.ECKeyPointer.checkKey.from_6691 outside through this -- :6691
   return from_6691
 
-/-- `ncrypto::EVPKeyPointer::TryParsePublicKey`, deps/ncrypto/ncrypto.cc:4387 -/
-def ncrypto.EVPKeyPointer.TryParsePublicKey (outside : Outside) (through : Through) (result : Ptr) (config : Ptr) (buffer : Ptr) : M Unit := do
-  let t1 : Int32 ← load Int32 (config +ₚ at_EVPKeyPointer_AsymmetricKeyEncodingConfig_format) -- :4390
-  if (t1 == EVPKeyPointer.PKFormatType.PEM) then
-    ncrypto.EVPKeyPointer.TryParsePublicKeyPEM outside through result buffer -- :4391
-    return ()
-  let t2 : Int32 ← load Int32 (config +ₚ at_EVPKeyPointer_AsymmetricKeyEncodingConfig_format) -- :4394
-  if (t2 != EVPKeyPointer.PKFormatType.DER) then
-    let t3 : Ptr ← alloc 4 -- :4395
-    store t3 EVPKeyPointer.PKParseError.FAILED
-    let t4 : Ptr ← alloc size_of_std_optional_unsigned_long
-    let t5 : Ptr ← alloc size_of_std_nullopt_t
-    std.nullopt_t.nullopt_t_274 t5 (Ptr.to 9 0)
-    std.optional_unsigned_long.optional_673 t4 t5
-    ncrypto.Result.Result_300_2 through result t3 t4
-    return ()
-  let start : Ptr ← alloc 8 -- :4398
-  let t6 : Ptr ← load Ptr (buffer +ₚ at_ncrypto_Buffer_unsigned_char_data)
-  store start t6
-  let mut key : Ptr := Ptr.null -- :4400
-  let t7 : Int32 ← load Int32 (config +ₚ at_EVPKeyPointer_AsymmetricKeyEncodingConfig_type) -- :4402
-  let mut t11 : Bool := (t7 == EVPKeyPointer.PKEncodingType.PKCS1)
-  if t11 then
-    let t8 : UInt64 ← load UInt64 (buffer +ₚ at_ncrypto_Buffer_unsigned_char_len)
-    let t9 : Ptr ← ncrypto.unnamed.DecodeRsaPublicKey outside through start t8
-    let t10 : Ptr := t9
-    key := t10
-    t11 := (t10 != Ptr.null)
-  let t12 : Bool := t11
-  if t12 then
-    let t13 : Ptr ← alloc size_of_ncrypto_EVPKeyPointer -- :4404
-    ncrypto.EVPKeyPointer.EVPKeyPointer_3737 through t13 key
-    ncrypto.Result.Result_298_2 through result t13
-    ncrypto.EVPKeyPointer.end_EVPKeyPointer through t13
-    return ()
-  let t14 : Int32 ← load Int32 (config +ₚ at_EVPKeyPointer_AsymmetricKeyEncodingConfig_type) -- :4407
-  let mut t18 : Bool := (t14 == EVPKeyPointer.PKEncodingType.SPKI)
-  if t18 then
-    let t15 : UInt64 ← load UInt64 (buffer +ₚ at_ncrypto_Buffer_unsigned_char_len)
-    let t16 : Ptr ← outside.openssl.d2i_PUBKEY Ptr.null start (cast Int64 t15)
-    let t17 : Ptr := t16
-    key := t17
-    t18 := (t17 != Ptr.null)
-  let t19 : Bool := t18
-  if t19 then
-    let t20 : Ptr ← alloc size_of_ncrypto_EVPKeyPointer -- :4409
-    ncrypto.EVPKeyPointer.EVPKeyPointer_3737 through t20 key
-    ncrypto.Result.Result_298_2 through result t20
-    ncrypto.EVPKeyPointer.end_EVPKeyPointer through t20
-    return ()
-  let t21 : Ptr ← alloc 4 -- :4412
-  store t21 EVPKeyPointer.PKParseError.FAILED
-  let t22 : Ptr ← alloc size_of_std_optional_unsigned_long
-  let t23 : Ptr ← alloc size_of_std_nullopt_t
-  std.nullopt_t.nullopt_t_274 t23 (Ptr.to 9 0)
-  std.optional_unsigned_long.optional_673 t22 t23
-  ncrypto.Result.Result_300_2 through result t21 t22
-  return ()
-
 /-- `ncrypto::EVPKeyPointer::assign`, deps/ncrypto/ncrypto.cc:4142 -/
 def ncrypto.EVPKeyPointer.assign (outside : Outside) (through : Through) (this : Ptr) (eckey : Ptr) : M Bool := do
   let t1 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_ncrypto_EVPKeyPointer_pkey) -- :4143
@@ -1423,11 +1415,18 @@ def ncrypto.EVPKeyPointer.getKeyTypeName (outside : Outside) (this : Ptr) : M Pt
   let t4 : Ptr := t2
   return t4
 
-/-- `ncrypto::BignumPointer::encode`, deps/ncrypto/ncrypto.cc:636 -/
-def ncrypto.BignumPointer.encode (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (this +ₚ at_ncrypto_BignumPointer_bn) -- :637
-  let t2 : UInt64 ← ncrypto.BignumPointer.byteLength outside this
-  ncrypto.BignumPointer.EncodePadded outside result t1 t2
-  return ()
+/-- `ncrypto::KeyAlgorithm::isAvailable`, deps/ncrypto/ncrypto.cc:3587 -/
+def ncrypto.KeyAlgorithm.isAvailable (outside : Outside) (through : Through) (this : Ptr) : M Bool := do
+  let mark_pop_error_on_return : Ptr ← alloc size_of_ncrypto_MarkPopErrorOnReturn -- :3588
+  ncrypto.MarkPopErrorOnReturn.MarkPopErrorOnReturn_374 outside mark_pop_error_on_return Ptr.null
+  let t1 : Ptr ← alloc size_of_ncrypto_EVPKeyCtxPointer -- :3589
+  let t2 : Ptr ← load Ptr (this +ₚ at_ncrypto_KeyAlgorithm_name)
+  ncrypto.EVPKeyCtxPointer.NewFromName outside through t1 t2
+  let t3 : Bool ← ncrypto.EVPKeyCtxPointer.operator_bool t1
+  let t4 : Bool := t3
+  ncrypto.EVPKeyCtxPointer.end_EVPKeyCtxPointer through t1
+  let t5 : Bool := t4
+  ncrypto.MarkPopErrorOnReturn.end_MarkPopErrorOnReturn outside mark_pop_error_on_return
+  return t5
 
 end NodeProgram.Gen

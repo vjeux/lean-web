@@ -8,6 +8,7 @@ import NodeProgram.Gen.DepsHistogramSrcHdrHistogram
 import NodeProgram.Gen.LibraryLimits
 import NodeProgram.Gen.DepsHistogramSrcHdrHistogram2
 import NodeProgram.Gen.SrcHistogram2
+import NodeProgram.Gen.SrcHistogram3
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -17,6 +18,60 @@ set_option maxRecDepth 100000
 namespace NodeProgram.Gen
 
 open Node.Cpp
+
+/-- `node::Histogram::LogBuckets`, src/histogram-inl.h:221 :227 -/
+def node.Histogram.LogBuckets.loop_227 (through : Through) (fn' : Ptr) (iter : Ptr) : M Unit := do
+  for _ in Rounds.mk do -- :227
+    let t2 : Bool ← hdr_iter_next through iter
+    if !t2 then
+      break
+    let t3 : Int64 ← load Int64 (iter +ₚ at_hdr_iter_value) -- :228
+    let t4 : Int64 ← load Int64 (((iter +ₚ at_hdr_iter_specifics) +ₚ at_hdr_iter_log) +ₚ at_hdr_iter_log_count_added_in_this_iteration_step)
+    HistogramImpl.GetLogBuckets.operatorCall fn' t3 t4
+  return ()
+
+/-- `node::Histogram::LogBuckets`, src/histogram-inl.h:221 -/
+def node.Histogram.LogBuckets (outside : Outside) (through : Through) (this : Ptr) (first_bucket : Int64) (log_base : Double) (fn' : Ptr) : M Unit := do
+  let mut first_bucket' : Int64 := first_bucket
+  let mut log_base' : Double := log_base
+  let lock : Ptr ← alloc size_of_node_MutexBase_ScopedReadLock -- :224
+  MutexBase.ScopedReadLock.ScopedReadLock_312 outside lock (this +ₚ at_node_Histogram_mutex)
+  let iter : Ptr ← alloc size_of_hdr_iter -- :225
+  let t1 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (this +ₚ at_node_Histogram_histogram) -- :226
+  hdr_iter_log_init iter t1 first_bucket' log_base'
+  node.Histogram.LogBuckets.loop_227 through fn' iter -- :227
+  MutexBase.ScopedReadLock.end_ScopedReadLock outside lock
+
+/-- `node::Histogram::LinearBuckets`, src/histogram-inl.h:211 :215 -/
+def node.Histogram.LinearBuckets.loop_215 (through : Through) (fn' : Ptr) (iter : Ptr) : M Unit := do
+  for _ in Rounds.mk do -- :215
+    let t2 : Bool ← hdr_iter_next through iter
+    if !t2 then
+      break
+    let t3 : Int64 ← load Int64 (iter +ₚ at_hdr_iter_value) -- :216
+    let t4 : Int64 ← load Int64 (((iter +ₚ at_hdr_iter_specifics) +ₚ at_hdr_iter_linear) +ₚ at_hdr_iter_linear_count_added_in_this_iteration_step)
+    HistogramImpl.GetLinearBuckets.operatorCall fn' t3 t4
+  return ()
+
+/-- `node::Histogram::LinearBuckets`, src/histogram-inl.h:211 -/
+def node.Histogram.LinearBuckets (outside : Outside) (through : Through) (this : Ptr) (step_size : Int64) (fn' : Ptr) : M Unit := do
+  let mut step_size' : Int64 := step_size
+  let lock : Ptr ← alloc size_of_node_MutexBase_ScopedReadLock -- :212
+  MutexBase.ScopedReadLock.ScopedReadLock_312 outside lock (this +ₚ at_node_Histogram_mutex)
+  let iter : Ptr ← alloc size_of_hdr_iter -- :213
+  let t1 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (this +ₚ at_node_Histogram_histogram) -- :214
+  hdr_iter_linear_init iter t1 step_size'
+  node.Histogram.LinearBuckets.loop_215 through fn' iter -- :215
+  MutexBase.ScopedReadLock.end_ScopedReadLock outside lock
+
+/-- `node::Histogram::ResetCount`, src/histogram-inl.h:94 -/
+def node.Histogram.ResetCount (outside : Outside) (this : Ptr) : M UInt64 := do
+  let lock : Ptr ← alloc size_of_node_MutexBase_ScopedReadLock -- :95
+  MutexBase.ScopedReadLock.ScopedReadLock_312 outside lock (this +ₚ at_node_Histogram_mutex)
+  let t1 : UInt64 ← load UInt64 (this +ₚ at_node_Histogram_reset_count) -- :96
+  let t2 : UInt64 := t1
+  MutexBase.ScopedReadLock.end_ScopedReadLock outside lock
+  return t2
 
 /-- `node::Histogram::GetMemorySize`, src/histogram-inl.h:205 -/
 def node.Histogram.GetMemorySize (outside : Outside) (this : Ptr) : M UInt64 := do

@@ -40,23 +40,23 @@ def tracing.LegacyTracingAgent.LegacyTracingAgent_79 (outside : Outside) (throug
   std.unordered_map.unordered_map_1100 (this +ₚ at_tracing_LegacyTracingAgent_writers)
   let t1 : Ptr ← alloc size_of_node_tracing_TracingController
   tracing.TracingController.TracingController_40 outside t1
-  std.unique_ptr.unique_ptr_202_67 through (this +ₚ at_tracing_LegacyTracingAgent_tracing_controller) t1
+  std.unique_ptr.unique_ptr_202_75 through (this +ₚ at_tracing_LegacyTracingAgent_tracing_controller) t1
   node.MutexBase_LibuvMutexTraits.MutexBase_267 outside through (this +ₚ at_tracing_LegacyTracingAgent_initialize_writer_mutex)
   node.ConditionVariableBase_LibuvMutexTraits.ConditionVariableBase_236 outside through (this +ₚ at_tracing_LegacyTracingAgent_initialize_writer_condvar)
   std.set.set_618 (this +ₚ at_tracing_LegacyTracingAgent_to_be_initialized)
   node.MutexBase_LibuvMutexTraits.MutexBase_267 outside through (this +ₚ at_tracing_LegacyTracingAgent_metadata_events_mutex)
   std.list_string_allocator.list_695 (this +ₚ at_tracing_LegacyTracingAgent_metadata_events)
   tracing.AgentWriterHandle.AgentWriterHandle_67 (this +ₚ at_tracing_LegacyTracingAgent_tracing_file_writer)
-  std.unique_ptr.unique_ptr_196_43 through (this +ₚ at_tracing_LegacyTracingAgent_trace_state_observer)
+  std.unique_ptr.unique_ptr_196_51 through (this +ₚ at_tracing_LegacyTracingAgent_trace_state_observer)
   let t2 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_tracing_LegacyTracingAgent_tracing_controller) -- :81
   outside.v8.v8_platform_tracing_TracingController_Initialize t2 Ptr.null
   let t3 : Ptr ← alloc size_of_std_unique_ptr_174 -- :83
   let t4 : Ptr ← alloc 8
   let t5 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (this +ₚ at_tracing_LegacyTracingAgent_tracing_controller)
   store t4 t5
-  std.make_unique_151 t3 t4
+  std.make_unique_162 t3 t4
   let t6 : Ptr ← std.unique_ptr.operatorIs_239_40 through (this +ₚ at_tracing_LegacyTracingAgent_trace_state_observer) t3
-  std.unique_ptr.end_unique_ptr_157 through t3
+  std.unique_ptr.end_unique_ptr_231 through t3
   let t7 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_tracing_LegacyTracingAgent_tracing_controller) -- :85
   let t8 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (this +ₚ at_tracing_LegacyTracingAgent_trace_state_observer)
   through.virtual_ZN2v88platform7tracing17TracingController21AddTraceStateObserverEPNS_17TracingController18TraceStateObserverE t7 t8
@@ -109,7 +109,7 @@ def tracing.TracingController.AddMetadataEvent (outside : Outside) (through : Th
   let trace_event : Ptr ← alloc size_of_std_unique_ptr_172 -- :298
   let t1 : Ptr ← alloc size_of_v8_platform_tracing_TraceObject
   tracing.TraceObject.TraceObject_49 through t1
-  std.unique_ptr.unique_ptr_202_66 outside trace_event t1
+  std.unique_ptr.unique_ptr_202_74 outside trace_event t1
   let t2 : Ptr ← std.unique_ptr.operatorMinusMore trace_event -- :299
   let t3 : UInt64 ← node.tracing.kNoId_33
   let t4 : UInt64 ← node.tracing.kNoId_33
@@ -120,10 +120,10 @@ def tracing.TracingController.AddMetadataEvent (outside : Outside) (through : Th
   let mut node_agent : Ptr := t7
   if (node_agent != Ptr.null) then -- :315
     let t8 : Ptr ← alloc size_of_std_unique_ptr_172 -- :316
-    std.unique_ptr.unique_ptr_221_37 outside t8 trace_event
+    std.unique_ptr.unique_ptr_221_39 outside t8 trace_event
     tracing.LegacyTracingAgent.AddMetadataEvent outside node_agent t8
-    std.unique_ptr.end_unique_ptr_155 outside t8
-  std.unique_ptr.end_unique_ptr_155 outside trace_event
+    std.unique_ptr.end_unique_ptr_229 outside t8
+  std.unique_ptr.end_unique_ptr_229 outside trace_event
 
 /-- `node::tracing::LegacyTracingAgent::StopTracing`, src/tracing/agent_legacy.cc:280 -/
 def tracing.LegacyTracingAgent.StopTracing (through : Through) (this : Ptr) : M Unit := do
@@ -172,27 +172,8 @@ def tracing.LegacyTracingAgent.GetEnabledCategories (result : Ptr) (this : Ptr) 
   let end2 : Ptr ← alloc size_of_std_tree_const_iterator_3
   std.set.end__716 end2 range2
   tracing.LegacyTracingAgent.GetEnabledCategories.loop_234 result begin2 end2 -- :234
-  std.set_string_less_allocator.end_set t1
+  std.set_string_less_allocator.end_set_3 t1
   return () -- :238
-
-/-- `node::tracing::LegacyTracingAgent::CreateTraceConfig`, src/tracing/agent_legacy.cc:223 -/
-def tracing.LegacyTracingAgent.CreateTraceConfig (outside : Outside) (this : Ptr) : M Ptr := do
-  let t1 : Bool ← std.unordered_map.empty (this +ₚ at_tracing_LegacyTracingAgent_categories) -- :224
-  if t1 then
-    return Ptr.null
-  let t2 : Ptr ← alloc size_of_v8_platform_tracing_TraceConfig -- :225
-  tracing.TraceConfig.TraceConfig_204 t2
-  let mut trace_config : Ptr := t2
-  let t3 : Ptr ← alloc size_of_std_set_string_less_allocator -- :226
-  tracing.unnamed.flatten t3 (this +ₚ at_tracing_LegacyTracingAgent_categories)
-  let range2 : Ptr := t3
-  let begin2 : Ptr ← alloc size_of_std_tree_const_iterator_3
-  std.set.begin_714 begin2 range2
-  let end2 : Ptr ← alloc size_of_std_tree_const_iterator_3
-  std.set.end__716 end2 range2
-  tracing.LegacyTracingAgent.CreateTraceConfig.loop_226 outside trace_config begin2 end2 -- :226
-  std.set_string_less_allocator.end_set t3
-  return trace_config -- :229
 
 /-- `node::tracing::LegacyTracingAgent::Disable`, src/tracing/agent_legacy.cc:212 :217 -/
 def tracing.LegacyTracingAgent.Disable.loop_217 (writer_categories : Ptr) (begin2 : Ptr) (end2 : Ptr) : M Unit := do
@@ -214,17 +195,5 @@ def tracing.LegacyTracingAgent.Disable.loop_217 (writer_categories : Ptr) (begin
       std.multiset_string_less_allocator.erase_1241 t9 writer_categories t10
     let t11 : Ptr ← std.tree_const_iterator.operatorPlusPlus_827 begin2
   return ()
-
-/-- `node::tracing::LegacyTracingAgent::ScopedSuspendTracing::~ScopedSuspendTracing`, src/tracing/agent_legacy.cc:30 -/
-def LegacyTracingAgent.ScopedSuspendTracing.end_ScopedSuspendTracing (outside : Outside) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr (this +ₚ at_LegacyTracingAgent_ScopedSuspendTracing_agent) -- :31
-  if (t1 == Ptr.null) then
-    return ()
-  let t2 : Ptr ← load Ptr (this +ₚ at_LegacyTracingAgent_ScopedSuspendTracing_agent) -- :32
-  let t3 : Ptr ← tracing.LegacyTracingAgent.CreateTraceConfig outside t2
-  let mut config : Ptr := t3
-  if (config != Ptr.null) then -- :33
-    let t4 : Ptr ← load Ptr (this +ₚ at_LegacyTracingAgent_ScopedSuspendTracing_controller) -- :34
-    outside.v8.v8_platform_tracing_TracingController_StartTracing t4 config
 
 end NodeProgram.Gen

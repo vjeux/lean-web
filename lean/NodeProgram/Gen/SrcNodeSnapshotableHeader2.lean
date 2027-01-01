@@ -32,7 +32,7 @@ def node.TakeInternalFieldInfo_2 (index : Int32) (info : Ptr) : M Ptr := do
   let mut info' : Ptr := info
   let t1 : Ptr ← alloc 8 -- :151
   store t1 Ptr.null
-  let t2 : Ptr ← std.exchange info' t1
+  let t2 : Ptr ← std.exchange_2 info' t1
   return t2
 
 /-- `node::TakeInternalFieldInfo`, src/node_snapshotable.h:149 -/
@@ -41,7 +41,7 @@ def node.TakeInternalFieldInfo_3 (index : Int32) (info : Ptr) : M Ptr := do
   let mut info' : Ptr := info
   let t1 : Ptr ← alloc 8 -- :151
   store t1 Ptr.null
-  let t2 : Ptr ← std.exchange_2 info' t1
+  let t2 : Ptr ← std.exchange_3 info' t1
   return t2
 
 /-- `node::TakeInternalFieldInfo`, src/node_snapshotable.h:149 -/
@@ -50,7 +50,7 @@ def node.TakeInternalFieldInfo_4 (index : Int32) (info : Ptr) : M Ptr := do
   let mut info' : Ptr := info
   let t1 : Ptr ← alloc 8 -- :151
   store t1 Ptr.null
-  let t2 : Ptr ← std.exchange info' t1
+  let t2 : Ptr ← std.exchange_4 info' t1
   return t2
 
 /-- `node::TakeInternalFieldInfo`, src/node_snapshotable.h:149 -/
@@ -59,7 +59,7 @@ def node.TakeInternalFieldInfo_5 (index : Int32) (info : Ptr) : M Ptr := do
   let mut info' : Ptr := info
   let t1 : Ptr ← alloc 8 -- :151
   store t1 Ptr.null
-  let t2 : Ptr ← std.exchange info' t1
+  let t2 : Ptr ← std.exchange_5 info' t1
   return t2
 
 /-- `node::mksnapshot::BindingData::~BindingData`, src/node_snapshotable.h:155 -/
@@ -74,7 +74,7 @@ def node.TakeInternalFieldInfo_6 (index : Int32) (info : Ptr) : M Ptr := do
   let mut info' : Ptr := info
   let t1 : Ptr ← alloc 8 -- :151
   store t1 Ptr.null
-  let t2 : Ptr ← std.exchange info' t1
+  let t2 : Ptr ← std.exchange_7 info' t1
   return t2
 
 end NodeProgram.Gen

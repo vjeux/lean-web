@@ -47,10 +47,6 @@ def node.NodePlatform.GetPageAllocator (this : Ptr) : M Ptr := do
   let t1 : Ptr ← load Ptr (this +ₚ at_node_NodePlatform_page_allocator) -- :806
   return t1
 
-/-- `node::NodePlatform::GetStackTracePrinter::::__invoke`, src/node_platform.cc:798 -/
-def NodePlatform.GetStackTracePrinter.invoke : M Unit := do
-  pure ()
-
 /-- `node::NodePlatform::GetStackTracePrinter::::operator void (*)()`, src/node_platform.cc:798 -/
 def NodePlatform.GetStackTracePrinter.operator_void_CallStarCall (this : Ptr) : M Ptr := do
   return (Ptr.code 1611) -- :798
@@ -102,14 +98,6 @@ def node.unnamed.PrintSourceLocation (outside : Outside) (location : Ptr) : M Un
 def PerIsolatePlatformData.FlushForegroundTasksInternal.operator_void_CallStarCallnode__DelayedTask_Star (this : Ptr) : M Ptr := do
   return (Ptr.code 1612) -- :675
 
-/-- `node::PerIsolatePlatformData::FlushForegroundTasksInternal::::__invoke`, src/node_platform.cc:675 -/
-def PerIsolatePlatformData.FlushForegroundTasksInternal.invoke (delayed : Ptr) : M Unit := do
-  let mut delayed' : Ptr := delayed
-
-/-- `node::PerIsolatePlatformData::FlushForegroundTasksInternal::::operator()::::__invoke`, src/node_platform.cc:677 -/
-def FlushForegroundTasksInternal.operatorCall.invoke (handle' : Ptr) : M Unit := do
-  let mut handle'2 : Ptr := handle'
-
 /-- `node::PerIsolatePlatformData::FlushForegroundTasksInternal::::operator()::::operator void (*)(uv_handle_s *)`, src/node_platform.cc:677 -/
 def FlushForegroundTasksInternal.operatorCall.operator_void_CallStarCalluv_handle_s_Star (this : Ptr) : M Ptr := do
   return (Ptr.code 1613) -- :677
@@ -138,10 +126,6 @@ def PerIsolatePlatformData.DeleteFromScheduledTasks.operatorCall (this : Ptr) (d
 def PerIsolatePlatformData.Shutdown.operator_void_CallStarCalluv_handle_s_Star (this : Ptr) : M Ptr := do
   return (Ptr.code 1620) -- :452
 
-/-- `node::PerIsolatePlatformData::Shutdown::::__invoke`, src/node_platform.cc:452 -/
-def PerIsolatePlatformData.Shutdown.invoke (handle' : Ptr) : M Unit := do
-  let mut handle'2 : Ptr := handle'
-
 /-- `node::PerIsolatePlatformData::PostNonNestableDelayedTaskImpl`, src/node_platform.cc:421 -/
 def node.PerIsolatePlatformData.PostNonNestableDelayedTaskImpl (through : Through) (this : Ptr) (task : Ptr) (delay_in_seconds : Double) (location : Ptr) : M Unit := do
   let mut delay_in_seconds' : Double := delay_in_seconds
@@ -165,14 +149,6 @@ def node.PerIsolatePlatformData.GetForegroundTaskRunner (through : Through) (res
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through t1
   return ()
 
-/-- `node::WorkerThreadsTaskRunner::DelayedTaskScheduler::TakeTimerTask::::__invoke`, src/node_platform.cc:232 -/
-def DelayedTaskScheduler.TakeTimerTask.invoke (handle' : Ptr) : M Unit := do
-  let mut handle'2 : Ptr := handle'
-
-/-- `node::WorkerThreadsTaskRunner::DelayedTaskScheduler::TakeTimerTask::::operator void (*)(uv_handle_s *)`, src/node_platform.cc:232 -/
-def DelayedTaskScheduler.TakeTimerTask.operator_void_CallStarCalluv_handle_s_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 1623) -- :232
-
 /-- `node::WorkerThreadsTaskRunner::DelayedTaskScheduler::TakeTimerTask::::operator()`, src/node_platform.cc:232 -/
 def DelayedTaskScheduler.TakeTimerTask.operatorCall (this : Ptr) (handle' : Ptr) : M Unit := do
   let mut handle'2 : Ptr := handle'
@@ -180,17 +156,27 @@ def DelayedTaskScheduler.TakeTimerTask.operatorCall (this : Ptr) (handle' : Ptr)
   if t1 != Ptr.null then
     free t1
 
-/-- `node::WorkerThreadsTaskRunner::DelayedTaskScheduler::StopTask::Run::::__invoke`, src/node_platform.cc:188 -/
-def StopTask.Run.invoke (handle' : Ptr) : M Unit := do
-  let mut handle'2 : Ptr := handle'
+/-- `node::WorkerThreadsTaskRunner::DelayedTaskScheduler::TakeTimerTask::::__invoke`, src/node_platform.cc:232 -/
+def DelayedTaskScheduler.TakeTimerTask.invoke (a0 : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_node_WorkerThreadsTaskRunner_DelayedTaskScheduler_TakeTimerTask
+  DelayedTaskScheduler.TakeTimerTask.operatorCall t1 a0
 
-/-- `node::WorkerThreadsTaskRunner::DelayedTaskScheduler::StopTask::Run::::operator void (*)(uv_handle_s *)`, src/node_platform.cc:188 -/
-def StopTask.Run.operator_void_CallStarCalluv_handle_s_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 1625) -- :188
+/-- `node::WorkerThreadsTaskRunner::DelayedTaskScheduler::TakeTimerTask::::operator void (*)(uv_handle_s *)`, src/node_platform.cc:232 -/
+def DelayedTaskScheduler.TakeTimerTask.operator_void_CallStarCalluv_handle_s_Star (this : Ptr) : M Ptr := do
+  return (Ptr.code 1623) -- :232
 
 /-- `node::WorkerThreadsTaskRunner::DelayedTaskScheduler::StopTask::Run::::operator()`, src/node_platform.cc:188 -/
 def StopTask.Run.operatorCall (this : Ptr) (handle' : Ptr) : M Unit := do
   let mut handle'2 : Ptr := handle'
+
+/-- `node::WorkerThreadsTaskRunner::DelayedTaskScheduler::StopTask::Run::::__invoke`, src/node_platform.cc:188 -/
+def StopTask.Run.invoke (a0 : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_node_WorkerThreadsTaskRunner_DelayedTaskScheduler_StopTask_Run
+  StopTask.Run.operatorCall t1 a0
+
+/-- `node::WorkerThreadsTaskRunner::DelayedTaskScheduler::StopTask::Run::::operator void (*)(uv_handle_s *)`, src/node_platform.cc:188 -/
+def StopTask.Run.operator_void_CallStarCalluv_handle_s_Star (this : Ptr) : M Ptr := do
+  return (Ptr.code 1625) -- :188
 
 /-- `node::WorkerThreadsTaskRunner::DelayedTaskScheduler::FlushTasks`, src/node_platform.cc:164 :172 -/
 def WorkerThreadsTaskRunner.DelayedTaskScheduler.FlushTasks.loop_172 (through : Through) (begin2 : Ptr) (end2 : Ptr) : M Unit := do
@@ -204,9 +190,5 @@ def WorkerThreadsTaskRunner.DelayedTaskScheduler.FlushTasks.loop_172 (through : 
     through.virtual_ZN2v84Task3RunEv t7
     let t8 : Ptr ← std.wrap_iter.operatorPlusPlus_64_5 begin2
   return ()
-
-/-- `node::WorkerThreadsTaskRunner::DelayedTaskScheduler::Start::::__invoke`, src/node_platform.cc:111 -/
-def DelayedTaskScheduler.Start.invoke (data' : Ptr) : M Unit := do
-  let mut data'2 : Ptr := data'
 
 end NodeProgram.Gen

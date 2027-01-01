@@ -4,16 +4,20 @@ import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.SrcUtilInlHeader4
 import NodeProgram.Gen.SrcEnv2
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
-import NodeProgram.Gen.SrcNodeFile
 import NodeProgram.Gen.DepsUvIncludeUvUnixHeader
 import NodeProgram.Gen.SrcNodeWatchdog
+import NodeProgram.Gen.SrcUtilInlHeader5
 import NodeProgram.Gen.LibraryOptional3
+import NodeProgram.Gen.SrcNodeFile
 import NodeProgram.Gen.SrcUtilInlHeader6
 import NodeProgram.Gen.SrcCaresWrap
 import NodeProgram.Gen.SrcNodeDir
+import NodeProgram.Gen.SrcNodeHttpParser
 import NodeProgram.Gen.SrcNodeI18n
 import NodeProgram.Gen.SrcNodeMessaging
+import NodeProgram.Gen.SrcNodeOs
 import NodeProgram.Gen.SrcApiCallback2
+import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader3
 import NodeProgram.Gen.SrcCompileCache
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -164,7 +168,7 @@ def node.MaybeStackBuffer_Value_8.MaybeStackBuffer_582 (outside : Outside) (this
   v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_8_buf_st) +ₚ 40)
   v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_8_buf_st) +ₚ 48)
   v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_8_buf_st) +ₚ 56)
-  std.optional_LocalVector.optional_670 outside (this +ₚ at_node_MaybeStackBuffer_Value_8_local_vector)
+  std.optional_LocalVector.optional_670_2 outside (this +ₚ at_node_MaybeStackBuffer_Value_8_local_vector)
   let t2 : Ptr ← alloc size_of_v8_Local_Value -- :588
   zero size_of_v8_Local_Value t2
   v8.Local_Value.Local_371 t2
@@ -181,7 +185,7 @@ def node.MaybeStackBuffer_Value_8.MaybeStackBuffer_591 (outside : Outside) (thro
 
 /-- `node::MaybeStackBuffer::~MaybeStackBuffer`, src/util.h:597 -/
 def node.MaybeStackBuffer_Value_8.end_MaybeStackBuffer (outside : Outside) (this : Ptr) : M Unit := do
-  std.optional_LocalVector.end_optional outside (this +ₚ at_node_MaybeStackBuffer_Value_8_local_vector) -- :597
+  std.optional_LocalVector.end_optional_2 outside (this +ₚ at_node_MaybeStackBuffer_Value_8_local_vector) -- :597
 
 /-- `node::OnScopeLeaveImpl::~OnScopeLeaveImpl`, src/util.h:711 -/
 def node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_6 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
@@ -289,7 +293,7 @@ def node.MaybeStackBuffer_Value_128.MaybeStackBuffer_582.from_0 (outside : Outsi
   v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_128_buf_st) +ₚ 1000)
   v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_128_buf_st) +ₚ 1008)
   v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_128_buf_st) +ₚ 1016)
-  std.optional_LocalVector.optional_670 outside (this +ₚ at_node_MaybeStackBuffer_Value_128_local_vector)
+  std.optional_LocalVector.optional_670_3 outside (this +ₚ at_node_MaybeStackBuffer_Value_128_local_vector)
   let t2 : Ptr ← alloc size_of_v8_Local_Value -- :588
   zero size_of_v8_Local_Value t2
   v8.Local_Value.Local_371 t2
@@ -432,7 +436,7 @@ def node.MaybeStackBuffer_Value_128.MaybeStackBuffer_591 (outside : Outside) (th
 
 /-- `node::MaybeStackBuffer::~MaybeStackBuffer`, src/util.h:597 -/
 def node.MaybeStackBuffer_Value_128.end_MaybeStackBuffer (outside : Outside) (this : Ptr) : M Unit := do
-  std.optional_LocalVector.end_optional outside (this +ₚ at_node_MaybeStackBuffer_Value_128_local_vector) -- :597
+  std.optional_LocalVector.end_optional_3 outside (this +ₚ at_node_MaybeStackBuffer_Value_128_local_vector) -- :597
 
 /-- `node::OnScopeLeaveImpl::~OnScopeLeaveImpl`, src/util.h:711 -/
 def node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_17 (outside : Outside) (this : Ptr) : M Unit := do
@@ -558,7 +562,7 @@ def node.MaybeStackBuffer_Value_64.MaybeStackBuffer_582 (outside : Outside) (thi
   v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 488)
   v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 496)
   v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_64_buf_st) +ₚ 504)
-  std.optional_LocalVector.optional_670 outside (this +ₚ at_node_MaybeStackBuffer_Value_64_local_vector)
+  std.optional_LocalVector.optional_670_10 outside (this +ₚ at_node_MaybeStackBuffer_Value_64_local_vector)
   let t2 : Ptr ← alloc size_of_v8_Local_Value -- :588
   zero size_of_v8_Local_Value t2
   v8.Local_Value.Local_371 t2
@@ -575,11 +579,11 @@ def node.MaybeStackBuffer_Value_64.MaybeStackBuffer_591 (outside : Outside) (thr
 
 /-- `node::MaybeStackBuffer::~MaybeStackBuffer`, src/util.h:597 -/
 def node.MaybeStackBuffer_Value_64.end_MaybeStackBuffer (outside : Outside) (this : Ptr) : M Unit := do
-  std.optional_LocalVector.end_optional outside (this +ₚ at_node_MaybeStackBuffer_Value_64_local_vector) -- :597
+  std.optional_LocalVector.end_optional_10 outside (this +ₚ at_node_MaybeStackBuffer_Value_64_local_vector) -- :597
 
 /-- `node::MaybeStackBuffer::~MaybeStackBuffer`, src/util.h:597 -/
 def node.MaybeStackBuffer_Value_256.end_MaybeStackBuffer (outside : Outside) (this : Ptr) : M Unit := do
-  std.optional_LocalVector.end_optional outside (this +ₚ at_node_MaybeStackBuffer_Value_256_local_vector) -- :597
+  std.optional_LocalVector.end_optional_11 outside (this +ₚ at_node_MaybeStackBuffer_Value_256_local_vector) -- :597
 
 /-- `node::MaybeStackBuffer::MaybeStackBuffer`, src/util.h:582 :0 -/
 def node.MaybeStackBuffer_Value_256.MaybeStackBuffer_582.from_0_2 (outside : Outside) (this : Ptr) : M Unit := do
@@ -605,7 +609,7 @@ def node.MaybeStackBuffer_Value_256.MaybeStackBuffer_582.from_0_2 (outside : Out
   v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 2024)
   v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 2032)
   v8.Local_Value.Local_371 ((this +ₚ at_node_MaybeStackBuffer_Value_256_buf_st) +ₚ 2040)
-  std.optional_LocalVector.optional_670 outside (this +ₚ at_node_MaybeStackBuffer_Value_256_local_vector)
+  std.optional_LocalVector.optional_670_11 outside (this +ₚ at_node_MaybeStackBuffer_Value_256_local_vector)
   let t2 : Ptr ← alloc size_of_v8_Local_Value -- :588
   zero size_of_v8_Local_Value t2
   v8.Local_Value.Local_371 t2
@@ -871,66 +875,6 @@ def node.MaybeStackBuffer_Value_256.MaybeStackBuffer_591 (outside : Outside) (th
   node.MaybeStackBuffer_Value_256.MaybeStackBuffer_582 outside this isolate'
   node.MaybeStackBuffer_Value_256.AllocateSufficientStorage outside through this storage' -- :593
 
-/-- `node::OnScopeLeaveImpl::OnScopeLeaveImpl`, src/util.h:710 -/
-def node.OnScopeLeaveImpl.OnScopeLeaveImpl_710_30 (this : Ptr) (fn' : Ptr) : M Unit := do
-  unnamed.CopyUtimes.lambda_4848 (this +ₚ at_node_OnScopeLeaveImpl_fn_30) fn'
-  store (this +ₚ at_node_OnScopeLeaveImpl_active_30) true
-
-/-- `node::OnScopeLeave`, src/util.h:726 -/
-def node.OnScopeLeave_30 (result : Ptr) (fn' : Ptr) : M Unit := do
-  node.OnScopeLeaveImpl.OnScopeLeaveImpl_710_30 result fn' -- :727
-  return ()
-
-/-- `node::OnScopeLeaveImpl::OnScopeLeaveImpl`, src/util.h:710 -/
-def node.OnScopeLeaveImpl.OnScopeLeaveImpl_710_28 (this : Ptr) (fn' : Ptr) : M Unit := do
-  unnamed.MakeFreshDirectory.lambda_4915 (this +ₚ at_node_OnScopeLeaveImpl_fn_28) fn'
-  store (this +ₚ at_node_OnScopeLeaveImpl_active_28) true
-
-/-- `node::OnScopeLeave`, src/util.h:726 -/
-def node.OnScopeLeave_28 (result : Ptr) (fn' : Ptr) : M Unit := do
-  node.OnScopeLeaveImpl.OnScopeLeaveImpl_710_28 result fn' -- :727
-  return ()
-
-/-- `node::OnScopeLeaveImpl::OnScopeLeaveImpl`, src/util.h:710 -/
-def node.OnScopeLeaveImpl.OnScopeLeaveImpl_710_26 (this : Ptr) (fn' : Ptr) : M Unit := do
-  fs.CpSyncOverrideFile.lambda_5272 (this +ₚ at_node_OnScopeLeaveImpl_fn_26) fn'
-  store (this +ₚ at_node_OnScopeLeaveImpl_active_26) true
-
-/-- `node::OnScopeLeave`, src/util.h:726 -/
-def node.OnScopeLeave_26 (result : Ptr) (fn' : Ptr) : M Unit := do
-  node.OnScopeLeaveImpl.OnScopeLeaveImpl_710_26 result fn' -- :727
-  return ()
-
-/-- `node::OnScopeLeaveImpl::OnScopeLeaveImpl`, src/util.h:710 -/
-def node.OnScopeLeaveImpl.OnScopeLeaveImpl_710_27 (this : Ptr) (fn' : Ptr) : M Unit := do
-  CopyDirRecursive.operatorCall.lambda_4983 (this +ₚ at_node_OnScopeLeaveImpl_fn_27) fn'
-  store (this +ₚ at_node_OnScopeLeaveImpl_active_27) true
-
-/-- `node::OnScopeLeave`, src/util.h:726 -/
-def node.OnScopeLeave_27 (result : Ptr) (fn' : Ptr) : M Unit := do
-  node.OnScopeLeaveImpl.OnScopeLeaveImpl_710_27 result fn' -- :727
-  return ()
-
-/-- `node::OnScopeLeaveImpl::OnScopeLeaveImpl`, src/util.h:710 -/
-def node.OnScopeLeaveImpl.OnScopeLeaveImpl_710_29 (this : Ptr) (fn' : Ptr) : M Unit := do
-  unnamed.CopyFileFresh.lambda_4897 (this +ₚ at_node_OnScopeLeaveImpl_fn_29) fn'
-  store (this +ₚ at_node_OnScopeLeaveImpl_active_29) true
-
-/-- `node::OnScopeLeave`, src/util.h:726 -/
-def node.OnScopeLeave_29 (result : Ptr) (fn' : Ptr) : M Unit := do
-  node.OnScopeLeaveImpl.OnScopeLeaveImpl_710_29 result fn' -- :727
-  return ()
-
-/-- `node::OnScopeLeaveImpl::OnScopeLeaveImpl`, src/util.h:710 -/
-def node.OnScopeLeaveImpl.OnScopeLeaveImpl_710_31 (this : Ptr) (fn' : Ptr) : M Unit := do
-  fs.GetFormatOfExtensionlessFile.lambda_4596 (this +ₚ at_node_OnScopeLeaveImpl_fn_31) fn'
-  store (this +ₚ at_node_OnScopeLeaveImpl_active_31) true
-
-/-- `node::OnScopeLeave`, src/util.h:726 -/
-def node.OnScopeLeave_31 (result : Ptr) (fn' : Ptr) : M Unit := do
-  node.OnScopeLeaveImpl.OnScopeLeaveImpl_710_31 result fn' -- :727
-  return ()
-
 /-- `node::MaybeStackBuffer::MaybeStackBuffer`, src/util.h:499 -/
 def node.MaybeStackBuffer_uv_buf_t_1024.MaybeStackBuffer_499 (this : Ptr) : M Unit := do
   store (this +ₚ at_node_MaybeStackBuffer_uv_buf_t_1024_length) (cast UInt64 (0 : Int32))
@@ -948,32 +892,6 @@ def node.MaybeStackBuffer_uv_buf_t_1024.MaybeStackBuffer_505 (outside : Outside)
   let mut storage' : UInt64 := storage
   node.MaybeStackBuffer_uv_buf_t_1024.MaybeStackBuffer_499 this
   node.MaybeStackBuffer_uv_buf_t_1024.AllocateSufficientStorage outside through this storage' -- :506
-
-/-- `node::OnScopeLeaveImpl::~OnScopeLeaveImpl`, src/util.h:711 -/
-def node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_32 (this : Ptr) : M Unit := do
-  let t1 : Bool ← load Bool (this +ₚ at_node_OnScopeLeaveImpl_active_32) -- :711
-  if t1 then
-    fs.ReadFileUtf8.operatorCall_6 (this +ₚ at_node_OnScopeLeaveImpl_fn_32)
-
-/-- `node::OnScopeLeaveImpl::OnScopeLeaveImpl`, src/util.h:710 -/
-def node.OnScopeLeaveImpl.OnScopeLeaveImpl_710_32 (this : Ptr) (fn' : Ptr) : M Unit := do
-  fs.ReadFileUtf8.lambda_3522 (this +ₚ at_node_OnScopeLeaveImpl_fn_32) fn'
-  store (this +ₚ at_node_OnScopeLeaveImpl_active_32) true
-
-/-- `node::OnScopeLeave`, src/util.h:726 -/
-def node.OnScopeLeave_32 (result : Ptr) (fn' : Ptr) : M Unit := do
-  node.OnScopeLeaveImpl.OnScopeLeaveImpl_710_32 result fn' -- :727
-  return ()
-
-/-- `node::OnScopeLeaveImpl::OnScopeLeaveImpl`, src/util.h:710 -/
-def node.OnScopeLeaveImpl.OnScopeLeaveImpl_710_33 (this : Ptr) (fn' : Ptr) : M Unit := do
-  fs.ReadFileUtf8.lambda_3503 (this +ₚ at_node_OnScopeLeaveImpl_fn_33) fn'
-  store (this +ₚ at_node_OnScopeLeaveImpl_active_33) true
-
-/-- `node::OnScopeLeave`, src/util.h:726 -/
-def node.OnScopeLeave_33 (result : Ptr) (fn' : Ptr) : M Unit := do
-  node.OnScopeLeaveImpl.OnScopeLeaveImpl_710_33 result fn' -- :727
-  return ()
 
 /-- `node::OnScopeLeaveImpl::OnScopeLeaveImpl`, src/util.h:710 -/
 def node.OnScopeLeaveImpl.OnScopeLeaveImpl_710_34 (this : Ptr) (fn' : Ptr) : M Unit := do
@@ -999,7 +917,17 @@ def node.MaybeStackBuffer_uv_buf_t_32.MaybeStackBuffer_499 (this : Ptr) : M Unit
 
 /-- `node::MaybeStackBuffer::~MaybeStackBuffer`, src/util.h:597 -/
 def node.MaybeStackBuffer_Value_32.end_MaybeStackBuffer (outside : Outside) (this : Ptr) : M Unit := do
-  std.optional_LocalVector.end_optional outside (this +ₚ at_node_MaybeStackBuffer_Value_32_local_vector) -- :597
+  std.optional_LocalVector.end_optional_12 outside (this +ₚ at_node_MaybeStackBuffer_Value_32_local_vector) -- :597
+
+/-- `node::OnScopeLeaveImpl::OnScopeLeaveImpl`, src/util.h:710 -/
+def node.OnScopeLeaveImpl.OnScopeLeaveImpl_710_35 (this : Ptr) (fn' : Ptr) : M Unit := do
+  Parser.OnStreamRead.lambda_856 (this +ₚ at_node_OnScopeLeaveImpl_fn_35) fn'
+  store (this +ₚ at_node_OnScopeLeaveImpl_active_35) true
+
+/-- `node::OnScopeLeave`, src/util.h:726 -/
+def node.OnScopeLeave_35 (result : Ptr) (fn' : Ptr) : M Unit := do
+  node.OnScopeLeaveImpl.OnScopeLeaveImpl_710_35 result fn' -- :727
+  return ()
 
 /-- `node::OnScopeLeaveImpl::~OnScopeLeaveImpl`, src/util.h:711 -/
 def node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_36 (outside : Outside) (this : Ptr) : M Unit := do
@@ -1027,5 +955,74 @@ def node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_37 (through : Through) (this : Pt
 def node.OnScopeLeaveImpl.OnScopeLeaveImpl_710_37 (this : Ptr) (fn' : Ptr) : M Unit := do
   MessagePort.MessagePort.lambda_686 (this +ₚ at_node_OnScopeLeaveImpl_fn_37) fn'
   store (this +ₚ at_node_OnScopeLeaveImpl_active_37) true
+
+/-- `node::OnScopeLeave`, src/util.h:726 -/
+def node.OnScopeLeave_37 (result : Ptr) (fn' : Ptr) : M Unit := do
+  node.OnScopeLeaveImpl.OnScopeLeaveImpl_710_37 result fn' -- :727
+  return ()
+
+/-- `node::OnScopeLeaveImpl::OnScopeLeaveImpl`, src/util.h:710 -/
+def node.OnScopeLeaveImpl.OnScopeLeaveImpl_710_38 (this : Ptr) (fn' : Ptr) : M Unit := do
+  Message.Deserialize.lambda_156 (this +ₚ at_node_OnScopeLeaveImpl_fn_38) fn'
+  store (this +ₚ at_node_OnScopeLeaveImpl_active_38) true
+
+/-- `node::OnScopeLeave`, src/util.h:726 -/
+def node.OnScopeLeave_38 (result : Ptr) (fn' : Ptr) : M Unit := do
+  node.OnScopeLeaveImpl.OnScopeLeaveImpl_710_38 result fn' -- :727
+  return ()
+
+/-- `node::OnScopeLeaveImpl::~OnScopeLeaveImpl`, src/util.h:711 -/
+def node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_38 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
+  let t1 : Bool ← load Bool (this +ₚ at_node_OnScopeLeaveImpl_active_38) -- :711
+  if t1 then
+    Message.Deserialize.operatorCall outside through (this +ₚ at_node_OnScopeLeaveImpl_fn_38)
+
+/-- `node::PersistentToLocal::Strong`, src/util.h:913 -/
+def node.PersistentToLocal.Strong_9 (result : Ptr) (persistent : Ptr) : M Unit := do
+  v8.Local_SharedArrayBuffer.Local_360 result persistent -- :916
+  return ()
+
+/-- `node::OnScopeLeaveImpl::~OnScopeLeaveImpl`, src/util.h:711 -/
+def node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_39 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
+  let t1 : Bool ← load Bool (this +ₚ at_node_OnScopeLeaveImpl_active_39) -- :711
+  if t1 then
+    os.GetUserInfo.operatorCall outside through (this +ₚ at_node_OnScopeLeaveImpl_fn_39)
+
+/-- `node::OnScopeLeaveImpl::OnScopeLeaveImpl`, src/util.h:710 -/
+def node.OnScopeLeaveImpl.OnScopeLeaveImpl_710_39 (this : Ptr) (fn' : Ptr) : M Unit := do
+  os.GetUserInfo.lambda_324 (this +ₚ at_node_OnScopeLeaveImpl_fn_39) fn'
+  store (this +ₚ at_node_OnScopeLeaveImpl_active_39) true
+
+/-- `node::OnScopeLeave`, src/util.h:726 -/
+def node.OnScopeLeave_39 (result : Ptr) (fn' : Ptr) : M Unit := do
+  node.OnScopeLeaveImpl.OnScopeLeaveImpl_710_39 result fn' -- :727
+  return ()
+
+/-- `node::OnScopeLeaveImpl::~OnScopeLeaveImpl`, src/util.h:711 -/
+def node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_40 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
+  let t1 : Bool ← load Bool (this +ₚ at_node_OnScopeLeaveImpl_active_40) -- :711
+  if t1 then
+    os.GetInterfaceAddresses.operatorCall outside through (this +ₚ at_node_OnScopeLeaveImpl_fn_40)
+
+/-- `node::OnScopeLeaveImpl::OnScopeLeaveImpl`, src/util.h:710 -/
+def node.OnScopeLeaveImpl.OnScopeLeaveImpl_710_40 (this : Ptr) (fn' : Ptr) : M Unit := do
+  os.GetInterfaceAddresses.lambda_217 (this +ₚ at_node_OnScopeLeaveImpl_fn_40) fn'
+  store (this +ₚ at_node_OnScopeLeaveImpl_active_40) true
+
+/-- `node::OnScopeLeave`, src/util.h:726 -/
+def node.OnScopeLeave_40 (result : Ptr) (fn' : Ptr) : M Unit := do
+  node.OnScopeLeaveImpl.OnScopeLeaveImpl_710_40 result fn' -- :727
+  return ()
+
+/-- `node::MaybeStackBuffer::MaybeStackBuffer`, src/util.h:505 -/
+def node.MaybeStackBuffer_bool_32.MaybeStackBuffer_505 (outside : Outside) (through : Through) (this : Ptr) (storage : UInt64) : M Unit := do
+  let mut storage' : UInt64 := storage
+  node.MaybeStackBuffer_bool_32.MaybeStackBuffer_499 this
+  node.MaybeStackBuffer_bool_32.AllocateSufficientStorage outside through this storage' -- :506
+
+/-- `node::PersistentToLocal::Strong`, src/util.h:913 -/
+def node.PersistentToLocal.Strong_10 (result : Ptr) (persistent : Ptr) : M Unit := do
+  v8.Local_WasmMemoryObject.Local_360 result persistent -- :916
+  return ()
 
 end NodeProgram.Gen

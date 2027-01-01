@@ -27,8 +27,8 @@ def node.tracing.AddTraceEventImpl (through : Through) (phase : Int8) (category_
   let mut arg_values' : Ptr := arg_values
   let mut flags' : UInt32 := flags
   let arg_convertibles : Ptr ← alloc (2 * size_of_std_unique_ptr_31) -- :446
-  std.unique_ptr.unique_ptr_196_12 through arg_convertibles
-  std.unique_ptr.unique_ptr_196_12 through (arg_convertibles +ₚ 8)
+  std.unique_ptr.unique_ptr_196_11 through arg_convertibles
+  std.unique_ptr.unique_ptr_196_11 through (arg_convertibles +ₚ 8)
   let mut t3 : Bool := (decide (num_args' > (0 : Int32))) -- :447
   if t3 then
     let t1 : Ptr ← forward arg_types' (toInt (0 : Int32)) 1
@@ -136,8 +136,8 @@ def node.tracing.AddTraceEventWithTimestampImpl (through : Through) (phase : Int
   let mut flags' : UInt32 := flags
   let mut timestamp' : Int64 := timestamp
   let arg_convertibles : Ptr ← alloc (2 * size_of_std_unique_ptr_31) -- :469
-  std.unique_ptr.unique_ptr_196_12 through arg_convertibles
-  std.unique_ptr.unique_ptr_196_12 through (arg_convertibles +ₚ 8)
+  std.unique_ptr.unique_ptr_196_11 through arg_convertibles
+  std.unique_ptr.unique_ptr_196_11 through (arg_convertibles +ₚ 8)
   let mut t3 : Bool := (decide (num_args' > (0 : Int32))) -- :470
   if t3 then
     let t1 : Ptr ← forward arg_types' (toInt (0 : Int32)) 1

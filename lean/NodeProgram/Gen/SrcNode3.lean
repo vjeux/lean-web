@@ -15,39 +15,39 @@ import NodeProgram.Gen.SrcApiEnvironment
 import NodeProgram.Gen.LibraryAtomicAtomicHeader
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcEnvHeader
+import NodeProgram.Gen.LibraryVectorVectorHeader2
 import NodeProgram.Gen.SrcNodeMetadata
 import NodeProgram.Gen.LibraryAtomicMemoryOrderHeader
 import NodeProgram.Gen.SrcNodeSea
-import NodeProgram.Gen.SrcNodeOptionsHeader2
+import NodeProgram.Gen.SrcNodeOptionsHeader
 import NodeProgram.Gen.SrcInspectorWorkerInspectorHeader
 import NodeProgram.Gen.LibraryOptional2
-import NodeProgram.Gen.LibraryVariant
 import NodeProgram.Gen.LibraryFunctionalFunctionHeader
 import NodeProgram.Gen.SrcNode2
-import NodeProgram.Gen.LibraryVectorVectorHeader3
 import NodeProgram.Gen.LibraryAlgorithmRangesFindHeader
+import NodeProgram.Gen.LibraryVariant
 import NodeProgram.Gen.DepsUvSrcUvCommon2
-import NodeProgram.Gen.SrcDebugUtilsInlHeader4
+import NodeProgram.Gen.LibraryVectorVectorHeader3
 import NodeProgram.Gen.SrcInspectorAgentHeader
 import NodeProgram.Gen.DepsUvSrcUnixTty2
 import NodeProgram.Gen.SrcEnv3
 import NodeProgram.Gen.SrcEnvHeader2
 import NodeProgram.Gen.SrcNodeI18n
-import NodeProgram.Gen.SrcNodeOptions
+import NodeProgram.Gen.SrcNodeOptions3
 import NodeProgram.Gen.DepsUvSrcUnixProctitle2
 import NodeProgram.Gen.LibraryVectorVectorHeader4
-import NodeProgram.Gen.LibraryAlgorithmRangesNoneOfHeader
 import NodeProgram.Gen.SrcNodeRevertHeader
-import NodeProgram.Gen.DepsNcryptoNcrypto6
 import NodeProgram.Gen.SrcApiEnvironment2
 import NodeProgram.Gen.SrcApiCallback4
 import NodeProgram.Gen.SrcNodePerf
 import NodeProgram.Gen.SrcNodeDotenv
+import NodeProgram.Gen.LibraryAlgorithmRangesNoneOfHeader
 import NodeProgram.Gen.LibraryOptional6
 import NodeProgram.Gen.DepsUvSrcUvCommon4
 import NodeProgram.Gen.SrcNodeRealm2
-import NodeProgram.Gen.SrcEnv6
+import NodeProgram.Gen.SrcEnv5
 import NodeProgram.Gen.SrcNodeCredentials3
+import NodeProgram.Gen.SrcDebugUtilsInlHeader11
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -190,10 +190,10 @@ def node.StartExecution.from_357 (outside : Outside) (through : Through) (result
   let first_argv : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :361
   std.basic_string_char_char_traits_allocator.basic_string_1006 first_argv
   let t57 : Ptr ← node.Environment.argv env' -- :362
-  let t58 : UInt64 ← std.vector_string_allocator.size t57
+  let t58 : UInt64 ← std.vector_string_allocator.size_5 t57
   if (decide (t58 > (cast UInt64 (1 : Int32)))) then
     let t59 : Ptr ← node.Environment.argv env' -- :363
-    let t60 : Ptr ← std.vector_string_allocator.operatorAt_406 t59 (cast UInt64 (1 : Int32))
+    let t60 : Ptr ← std.vector_string_allocator.operatorAt_406_5 t59 (cast UInt64 (1 : Int32))
     let t61 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_2682 first_argv t60
   let t62 : Bool ← std_char_char_traits_allocator.operatorIsIs first_argv (Ptr.to 7766 0) -- :366
   if t62 then
@@ -520,7 +520,7 @@ def node.StartExecution (outside : Outside) (through : Through) (result : Ptr) (
   let t2 : Ptr ← alloc size_of_v8_Local_Object
   let t3 : Ptr ← node.Environment.isolate env'
   outside.v8.v8_Object_New_2 t2 t3
-  std.variant.variant_1194_3 t1 t2
+  std.variant.variant_1194_5 t1 t2
   let t4 : Ptr ← alloc size_of_node_async_context
   store (t4 +ₚ at_node_async_context_async_id) (Double.ofWhole (1 : Int32))
   store (t4 +ₚ at_node_async_context_trigger_async_id) (Double.ofWhole (0 : Int32))
@@ -569,10 +569,10 @@ def node.Environment.InitializeInspector (outside : Outside) (through : Through)
     outside.inspector.node_inspector_Agent_SetParentHandle t6 t7
     std.unique_ptr.end_unique_ptr_37 outside t7
   else
-    let t8 : UInt64 ← std.vector_string_allocator.size (this +ₚ at_node_Environment_argv) -- :202
+    let t8 : UInt64 ← std.vector_string_allocator.size_5 (this +ₚ at_node_Environment_argv) -- :202
     let mut t9 : Ptr := (default : Ptr)
     if (decide (t8 > (cast UInt64 (1 : Int32)))) then
-      let t10 : Ptr ← std.vector_string_allocator.operatorAt_402 (this +ₚ at_node_Environment_argv) (cast UInt64 (1 : Int32))
+      let t10 : Ptr ← std.vector_string_allocator.operatorAt_402_2 (this +ₚ at_node_Environment_argv) (cast UInt64 (1 : Int32))
       let t11 : Ptr ← std.basic_string_char_char_traits_allocator.c_str t10
       t9 := t11
     else
@@ -628,6 +628,17 @@ def node.CheckGlobalBenchOptions (outside : Outside) (errors' : Ptr) : M Unit :=
   node.EnvironmentOptions.CheckBenchOptions t5 errors'2
   MutexBase.ScopedLock.end_ScopedLock outside lock
 
+/-- `node::CheckGlobalProcessTimeoutOptions`, src/node.cc:741 -/
+def node.CheckGlobalProcessTimeoutOptions (outside : Outside) (argv : Ptr) (errors' : Ptr) : M Unit := do
+  let mut errors'2 : Ptr := errors'
+  let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :743
+  let t1 : Ptr ← (pure (Ptr.to 16214 0))
+  MutexBase.ScopedLock.ScopedLock_297 outside lock t1
+  let t2 : Ptr ← (pure (Ptr.to 16215 0)) -- :744
+  let t3 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t2
+  node.PerProcessOptions.CheckProcessTimeoutOptions t3 errors'2 argv
+  MutexBase.ScopedLock.end_ScopedLock outside lock
+
 /-- `node::InitializeNodeWithArgsInternal`, src/node.cc:872 :1081 -/
 def node.InitializeNodeWithArgsInternal.part_1081 (outside : Outside) (through : Through) (errors'2 : Ptr) (node_options : Ptr) (node_options_from_dotenv : Ptr) (env_files : Ptr) (node_options_from_config : Ptr) : M (Option Int32) := do
   let t122 : Ptr ← (pure (Ptr.to 16215 0)) -- :1081
@@ -645,7 +656,7 @@ def node.InitializeNodeWithArgsInternal.part_1081 (outside : Outside) (through :
   if (!t130) then
     let t131 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :1108
     std.basic_string_char_char_traits_allocator.operatorPlus_3 t131 icu_error (Ptr.to 10392 0)
-    std.vector_string_allocator.push_back_454 errors'2 t131
+    std.vector_string_allocator.push_back_454_3 errors'2 t131
     std.basic_string_char_char_traits_allocator.end_basic_string t131
     let t132 : Int32 := node.ExitCode.kInvalidCommandLineArgument -- :1113
     std.basic_string_char_char_traits_allocator.end_basic_string icu_error
@@ -700,7 +711,7 @@ def node.ProcessGlobalArgsInternal.from_785 (outside : Outside) (through : Throu
   std.vector_export_entry_allocator.end__354 t32 v8_args
   let t33 : Bool ← std.operatorIsIs_2 t30 t32
   if t33 then
-    let t34 : Ptr ← std.vector_string_allocator.emplace_back_9 v8_args (Ptr.to 10398 0) -- :787
+    let t34 : Ptr ← std.vector_string_allocator.emplace_back_28 v8_args (Ptr.to 10398 0) -- :787
   let t35 : Ptr ← (pure (Ptr.to 16215 0)) -- :790
   let t36 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t35
   let t37 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (t36 +ₚ at_node_PerProcessOptions_per_isolate)
@@ -711,7 +722,7 @@ def node.ProcessGlobalArgsInternal.from_785 (outside : Outside) (through : Throu
     let t41 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t40
     let t42 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (t41 +ₚ at_node_PerProcessOptions_per_isolate)
     std.basic_string_char_char_traits_allocator.operatorPlus_2 t39 (Ptr.to 10399 0) (t42 +ₚ at_node_PerIsolateOptions_max_old_space_size)
-    let t43 : Ptr ← std.vector_string_allocator.emplace_back_3 v8_args t39
+    let t43 : Ptr ← std.vector_string_allocator.emplace_back_24 v8_args t39
     std.basic_string_char_char_traits_allocator.end_basic_string t39
   let env_opts : Ptr ← alloc size_of_std_shared_ptr_EnvironmentOptions -- :797
   let t44 : Ptr ← (pure (Ptr.to 16215 0))
@@ -745,12 +756,12 @@ def node.ProcessGlobalArgsInternal.from_785 (outside : Outside) (through : Throu
   std.vector_export_entry_allocator.end__354 t61 v8_args
   let t62 : Bool ← std.operatorIsIs_2 t59 t61
   if t62 then
-    let t63 : Ptr ← std.vector_string_allocator.emplace_back_10 v8_args (Ptr.to 10403 0) -- :807
+    let t63 : Ptr ← std.vector_string_allocator.emplace_back_29 v8_args (Ptr.to 10403 0) -- :807
   let t64 : Ptr ← alloc size_of_node_ProcessGlobalArgsInternal -- :817
   let t65 : Ptr ← alloc size_of_std_identity
   let t66 : Bool ← ranges.none_of.operatorCall_57 (Ptr.to 10404 0) v8_args t64 t65
   if t66 then
-    let t67 : Ptr ← std.vector_string_allocator.emplace_back_11 v8_args (Ptr.to 10405 0) -- :821
+    let t67 : Ptr ← std.vector_string_allocator.emplace_back_30 v8_args (Ptr.to 10405 0) -- :821
   let t68 : Ptr ← alloc size_of_std_wrap_iter_2 -- :828
   let t69 : Ptr ← alloc size_of_std_identity
   ranges.find.operatorCall_62_4 t68 (Ptr.to 10396 0) v8_args (Ptr.to 10406 0) t69
@@ -778,11 +789,11 @@ def node.ProcessGlobalArgsInternal.loop_766 (outside : Outside) (errors'2 : Ptr)
     node.Revert t10 revert_error
     let t11 : Bool ← std.basic_string_char_char_traits_allocator.empty revert_error -- :768
     if (!t11) then
-      let t12 : Ptr ← std.vector_string_allocator.emplace_back_3 errors'2 revert_error -- :769
+      let t12 : Ptr ← std.vector_string_allocator.emplace_back_24 errors'2 revert_error -- :769
       let t13 : Int32 := node.ExitCode.kInvalidCommandLineArgument2 -- :771
       std.basic_string_char_char_traits_allocator.end_basic_string revert_error
       MutexBase.ScopedLock.end_ScopedLock outside lock
-      std.vector_string_allocator.end_vector v8_args
+      std.vector_string_allocator.end_vector_63 v8_args
       back := some t13
       break
     let t14 : Ptr ← std.wrap_iter.operatorPlusPlus_64_2 begin1
@@ -962,21 +973,5 @@ def node.PlatformInit (outside : Outside) (through : Through) (flags' : UInt32) 
     node.PlatformInit.part_550 outside through -- :550
   let from_587 : Unit ← node.PlatformInit.from_587 outside through flags'2 -- :587
   return from_587
-
-/-- `node::InitializeOncePerProcessInternal::::operator()`, src/node.cc:1327 -/
-def node.InitializeOncePerProcessInternal.operatorCall (outside : Outside) (through : Through) (this : Ptr) (buffer : Ptr) (length : UInt64) : M Bool := do
-  let mut buffer' : Ptr := buffer
-  let mut length' : UInt64 := length
-  let t1 : Bool ← ncrypto.CSPRNG outside buffer' length' -- :1332
-  if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 10333 0)
-    if !t2 then
-      store ((Ptr.to 10330 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10331 0)
-      store ((Ptr.to 10330 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10332 0)
-      store ((Ptr.to 10330 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10334 0)
-      store (Ptr.to 10333 0) true
-    node.Assert outside through (Ptr.to 10330 0)
-    stop (.check "line 1332")
-  return true -- :1333
 
 end NodeProgram.Gen

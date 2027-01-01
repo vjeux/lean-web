@@ -7,12 +7,10 @@ import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.LibraryUnorderedMap
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.DepsV8IncludeV8MemorySpanHeader
-import NodeProgram.Gen.LibraryUtilityPairHeader
-import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcUtilInlHeader4
 import NodeProgram.Gen.SrcUtilHeader2
-import NodeProgram.Gen.DepsAdaAdaHeader
+import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.DepsV8IncludeV8PersistentHandleHeader
 import NodeProgram.Gen.SrcUtilHeader3
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
@@ -20,18 +18,15 @@ import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
 import NodeProgram.Gen.LibraryOptional2
 import NodeProgram.Gen.SrcUtil2
 import NodeProgram.Gen.SrcBaseObjectInlHeader3
-import NodeProgram.Gen.SrcEnvInlHeader2
+import NodeProgram.Gen.LibraryUtilityPairHeader
 import NodeProgram.Gen.SrcNodeErrorsHeader2
-import NodeProgram.Gen.LibraryOptional3
-import NodeProgram.Gen.DepsAdaAdaHeader2
 import NodeProgram.Gen.SrcUtil3
-import NodeProgram.Gen.SrcNodeErrorsHeader3
 import NodeProgram.Gen.SrcNodeBinding
-import NodeProgram.Gen.SrcNodeUrlPattern
 import NodeProgram.Gen.SrcMemoryTrackerInlHeader2
-import NodeProgram.Gen.LibraryOptional5
-import NodeProgram.Gen.LibraryVariant3
+import NodeProgram.Gen.LibraryOptional4
+import NodeProgram.Gen.SrcNodeErrorsHeader3
 import NodeProgram.Gen.SrcEnvInlHeader5
+import NodeProgram.Gen.LibraryVariant3
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -713,15 +708,21 @@ def url_pattern.URLPattern.Protocol_656 (outside : Outside) (through : Through) 
     v8.Local_Value.Local_360_2 t10 result'
     outside.v8.v8_ReturnValue_Set_2 t9 t10
 
-/-- `node::url_pattern::(anonymous namespace)::URLPatternMatchArgs::URLPatternMatchArgs`, src/node_url_pattern.cc:568 -/
-def unnamed.URLPatternMatchArgs.URLPatternMatchArgs_568 (this : Ptr) : M Unit := do
-  std.variant.variant_1181_2 (this +ₚ at_unnamed_URLPatternMatchArgs_input)
-  std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_unnamed_URLPatternMatchArgs_input_storage)
-  std.optional_string.optional_670 (this +ₚ at_unnamed_URLPatternMatchArgs_base_url)
+/-- `node::url_pattern::(anonymous namespace)::URLPatternMatchArgs::base_url_view`, src/node_url_pattern.cc:572 -/
+def unnamed.URLPatternMatchArgs.base_url_view (result : Ptr) (this : Ptr) : M Unit := do
+  let t1 : Bool ← std.optional_string.operator_bool_4 (this +ₚ at_unnamed_URLPatternMatchArgs_base_url) -- :573
+  if t1 then
+    let t2 : Ptr ← std.optional_string.operatorStar_807_3 (this +ₚ at_unnamed_URLPatternMatchArgs_base_url)
+    std.optional_string_view.optional_690_6 result t2
+  else
+    let t3 : Ptr ← alloc size_of_std_nullopt_t
+    std.nullopt_t.nullopt_t_274 t3 (Ptr.to 9 0)
+    std.optional_string_view.optional_673_4 result t3
+  return ()
 
 /-- `node::url_pattern::(anonymous namespace)::URLPatternMatchArgs::~URLPatternMatchArgs`, src/node_url_pattern.cc:567 -/
 def unnamed.URLPatternMatchArgs.end_URLPatternMatchArgs (this : Ptr) : M Unit := do
-  std.optional_string.end_optional (this +ₚ at_unnamed_URLPatternMatchArgs_base_url) -- :567
+  std.optional_string.end_optional_18 (this +ₚ at_unnamed_URLPatternMatchArgs_base_url) -- :567
   std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_unnamed_URLPatternMatchArgs_input_storage)
   std.variant.end_variant (this +ₚ at_unnamed_URLPatternMatchArgs_input)
 
@@ -729,10 +730,10 @@ def unnamed.URLPatternMatchArgs.end_URLPatternMatchArgs (this : Ptr) : M Unit :=
 def url_pattern.URLPattern.Test_551 (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) (input : Ptr) (baseURL : Ptr) : M Bool := do
   let mut env' : Ptr := env
   let result' : Ptr ← alloc size_of_tl_expected_bool_errors -- :554
-  let t1 : Bool ← std.optional_string_view.operator_bool baseURL
+  let t1 : Bool ← std.optional_string_view.operator_bool_5 baseURL
   let mut t2 : Ptr := (default : Ptr)
   if t1 then
-    let t3 : Ptr ← std.optional_string_view.operatorStar_812 baseURL
+    let t3 : Ptr ← std.optional_string_view.operatorStar_812_4 baseURL
     t2 := t3
   else
     t2 := Ptr.null
@@ -748,220 +749,204 @@ def url_pattern.URLPattern.Test_551 (outside : Outside) (through : Through) (thi
   node.THROW_ERR_OPERATION_FAILED outside through env' t8
   return false -- :558
 
-/-- `node::url_pattern::URLPattern::URLPatternInit::FromJsObject`, src/node_url_pattern.cc:347 :384 -/
-def URLPattern.URLPatternInit.FromJsObject.loop_384 (outside : Outside) (through : Through) (result : Ptr) (obj : Ptr) (env' : Ptr) (init : Ptr) (isolate : Ptr) (set_parameter : Ptr) (value : Ptr) (begin2₀ : Ptr) (end2 : Ptr) : M (Option Unit × Ptr) := do
-  let mut begin2 : Ptr := begin2₀
-  let mut back : Option Unit := none
-  for _ in Rounds.mk do -- :384
-    if !(begin2 != end2) then
-      break
-    let component : Ptr := begin2
-    let key : Ptr ← alloc size_of_node_Utf8Value -- :385
-    let t3 : Ptr ← alloc size_of_v8_Local_Value
-    let t4 : Ptr ← alloc size_of_v8_Local_String
-    v8.Local_String.Local_360 t4 component
-    v8.Local_Value.Local_380_3 t3 t4
-    node.Utf8Value.Utf8Value_141 outside through key isolate t3
-    let t5 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :386
-    let t6 : Ptr ← v8.Local_Object.operatorMinusMore obj
-    let t7 : Ptr ← alloc size_of_v8_Local_Context
-    node.Environment.context through t7 env'
-    let t8 : Ptr ← alloc size_of_v8_Local_Value
-    let t9 : Ptr ← alloc size_of_v8_Local_String
-    v8.Local_String.Local_360 t9 component
-    v8.Local_Value.Local_380_3 t8 t9
-    outside.v8.v8_Object_Get t5 t6 t7 t8
-    let t10 : Bool ← v8.MaybeLocal_Value.ToLocal t5 value
-    if t10 then
-      let t11 : Ptr ← v8.Local_Value.operatorMinusMore value -- :387
-      let t12 : Bool ← outside.v8.v8_Value_IsString t11
-      if t12 then
-        let utf8_value : Ptr ← alloc size_of_node_Utf8Value -- :388
-        let t13 : Ptr ← alloc size_of_v8_Local_Value
-        v8.Local_Value.Local_360_2 t13 value
-        node.Utf8Value.Utf8Value_141 outside through utf8_value isolate t13
-        let t14 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :389
-        node.MaybeStackBuffer_char_1024.ToStringView t14 key
-        let t15 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-        node.MaybeStackBuffer_char_1024.ToStringView t15 utf8_value
-        URLPatternInit.FromJsObject.operatorCall set_parameter t14 t15
-        node.Utf8Value.end_Utf8Value utf8_value
-    else
-      let t16 : Ptr ← alloc size_of_std_nullopt_t -- :394
-      std.nullopt_t.nullopt_t_274 t16 (Ptr.to 9 0)
-      std.optional_url_pattern_init.optional_673 result t16
-      node.Utf8Value.end_Utf8Value key
-      ada.url_pattern_init.end_url_pattern_init init
-      back := some ()
-      break
-    node.Utf8Value.end_Utf8Value key
-    let t17 : Ptr := begin2
-    let t18 : Ptr ← forward t17 1 8
-    let t19 : Ptr := t18
-    begin2 := t19
-  return (back, begin2)
-
-/-- `node::url_pattern::URLPattern::URLPatternInit::FromJsObject`, src/node_url_pattern.cc:347 -/
-def URLPattern.URLPatternInit.FromJsObject (outside : Outside) (through : Through) (result : Ptr) (env : Ptr) (obj : Ptr) : M Unit := do
-  let mut env' : Ptr := env
-  let init : Ptr ← alloc size_of_ada_url_pattern_init -- :349
-  std.optional_string.optional_670 (init +ₚ at_ada_url_pattern_init_protocol)
-  std.optional_string.optional_670 (init +ₚ at_ada_url_pattern_init_username)
-  std.optional_string.optional_670 (init +ₚ at_ada_url_pattern_init_password)
-  std.optional_string.optional_670 (init +ₚ at_ada_url_pattern_init_hostname)
-  std.optional_string.optional_670 (init +ₚ at_ada_url_pattern_init_port)
-  std.optional_string.optional_670 (init +ₚ at_ada_url_pattern_init_pathname)
-  std.optional_string.optional_670 (init +ₚ at_ada_url_pattern_init_search)
-  std.optional_string.optional_670 (init +ₚ at_ada_url_pattern_init_hash)
-  std.optional_string.optional_670 (init +ₚ at_ada_url_pattern_init_base_url)
-  let components : Ptr ← alloc (9 * size_of_v8_Local_String) -- :350
-  node.Environment.base_url_string components env'
-  node.Environment.hash_string (components +ₚ 8) env'
-  node.Environment.hostname_string (components +ₚ 16) env'
-  node.Environment.password_string (components +ₚ 24) env'
-  node.Environment.pathname_string (components +ₚ 32) env'
-  node.Environment.port_string (components +ₚ 40) env'
-  node.Environment.protocol_string (components +ₚ 48) env'
-  node.Environment.search_string (components +ₚ 56) env'
-  node.Environment.username_string (components +ₚ 64) env'
-  let t1 : Ptr ← node.Environment.isolate env' -- :361
-  let mut isolate : Ptr := t1
-  let set_parameter : Ptr ← alloc size_of_node_url_pattern_URLPattern_URLPatternInit_FromJsObject -- :362
-  store set_parameter init
-  let value : Ptr ← alloc size_of_v8_Local_Value -- :383
-  v8.Local_Value.Local_371 value
-  let range2 : Ptr := components -- :384
-  let mut begin2 : Ptr := range2
-  let t2 : Ptr ← forward range2 (toInt (9 : Int64)) 8
-  let mut end2 : Ptr := t2
-  let loop_384 : (Option Unit × Ptr) ← URLPattern.URLPatternInit.FromJsObject.loop_384 outside through result obj env' init isolate set_parameter value begin2 end2 -- :384
-  begin2 := loop_384.2
-  if let some answer := loop_384.1 then
-    return answer
-  std.optional_url_pattern_init.optional_690 result init -- :397
-  ada.url_pattern_init.end_url_pattern_init init
-  return ()
-
-/-- `node::url_pattern::(anonymous namespace)::ParseURLPatternMatchArgs`, src/node_url_pattern.cc:583 :592 -/
-def url_pattern.unnamed.ParseURLPatternMatchArgs.part_592 (outside : Outside) (through : Through) (args : Ptr) (env' : Ptr) (out' : Ptr) : M (Option Bool) := do
-  let t20 : Ptr ← alloc size_of_v8_Local_Value -- :592
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t20 args (0 : Int32)
-  let t21 : Ptr ← v8.Local_Value.operatorMinusMore t20
-  let t22 : Bool ← outside.v8.v8_Value_IsObject t21
-  if t22 then
-    let maybeInput : Ptr ← alloc size_of_std_optional_url_pattern_init -- :593
-    let t23 : Ptr ← alloc size_of_v8_Local_Object
-    let t24 : Ptr ← alloc size_of_v8_Local_Value
-    outside.v8.v8_FunctionCallbackInfo_operatorAt t24 args (0 : Int32)
-    v8.Local_Value.As_3 t23 t24
-    URLPattern.URLPatternInit.FromJsObject outside through maybeInput env' t23
-    let t25 : Bool ← std.optional_storage_base_url_pattern_init_0.has_value maybeInput -- :595
-    if (!t25) then
-      let t26 : Bool := false
-      std.optional_url_pattern_init.end_optional maybeInput
-      return some t26
-    let t27 : Ptr ← std.optional_url_pattern_init.operatorStar_812 maybeInput -- :596
-    let t28 : Ptr ← std.variant.operatorIs_1248_4 (out' +ₚ at_unnamed_URLPatternMatchArgs_input) t27
-    std.optional_url_pattern_init.end_optional maybeInput
+/-- `node::url_pattern::(anonymous namespace)::ParseURLPatternMatchArgs`, src/node_url_pattern.cc:583 :606 -/
+def url_pattern.unnamed.ParseURLPatternMatchArgs.part_606 (outside : Outside) (through : Through) (args : Ptr) (env' : Ptr) (out' : Ptr) : M (Option Bool) := do
+  let t41 : Ptr ← alloc size_of_v8_Local_Value -- :606
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t41 args (1 : Int32)
+  let t42 : Ptr ← v8.Local_Value.operatorMinusMore t41
+  let t43 : Bool ← outside.v8.v8_Value_IsString t42
+  if t43 then
+    let base_url_value : Ptr ← alloc size_of_node_Utf8Value -- :607
+    let t44 : Ptr ← node.Environment.isolate env'
+    let t45 : Ptr ← alloc size_of_v8_Local_Value
+    let t46 : Ptr ← alloc size_of_v8_Local_String
+    let t47 : Ptr ← alloc size_of_v8_Local_Value
+    outside.v8.v8_FunctionCallbackInfo_operatorAt t47 args (1 : Int32)
+    v8.Local_Value.As_7 t46 t47
+    v8.Local_Value.Local_380_3 t45 t46
+    node.Utf8Value.Utf8Value_141 outside through base_url_value t44 t45
+    let t48 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :608
+    node.MaybeStackBuffer_char_1024.ToStringView t48 base_url_value
+    let t49 : Ptr ← std.optional_string.operatorIs_741_7 (out' +ₚ at_unnamed_URLPatternMatchArgs_base_url) t48
+    node.Utf8Value.end_Utf8Value base_url_value
   else
-    let t29 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :598
-    std.basic_string_view_char_char_traits.basic_string_view_351 t29 (Ptr.to 18735 0)
-    node.THROW_ERR_INVALID_ARG_TYPE outside through env' t29
-    return some false -- :600
+    let t50 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :610
+    std.basic_string_view_char_char_traits.basic_string_view_351 t50 (Ptr.to 18737 0)
+    node.THROW_ERR_INVALID_ARG_TYPE outside through env' t50
+    return some false -- :611
   return none
 
-/-- `node::url_pattern::(anonymous namespace)::ParseURLPatternMatchArgs`, src/node_url_pattern.cc:583 :588 -/
-def url_pattern.unnamed.ParseURLPatternMatchArgs.part_588 (outside : Outside) (through : Through) (args : Ptr) (env' : Ptr) (out' : Ptr) : M (Option Bool) := do
-  let t9 : Ptr ← alloc size_of_v8_Local_Value -- :588
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t9 args (0 : Int32)
-  let t10 : Ptr ← v8.Local_Value.operatorMinusMore t9
-  let t11 : Bool ← outside.v8.v8_Value_IsString t10
-  if t11 then
-    let input_value : Ptr ← alloc size_of_node_Utf8Value -- :589
-    let t12 : Ptr ← node.Environment.isolate env'
-    let t13 : Ptr ← alloc size_of_v8_Local_Value
-    let t14 : Ptr ← alloc size_of_v8_Local_String
-    let t15 : Ptr ← alloc size_of_v8_Local_Value
-    outside.v8.v8_FunctionCallbackInfo_operatorAt t15 args (0 : Int32)
-    v8.Local_Value.As_7 t14 t15
-    v8.Local_Value.Local_380_3 t13 t14
-    node.Utf8Value.Utf8Value_141 outside through input_value t12 t13
-    let t16 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :590
-    node.MaybeStackBuffer_char_1024.ToString t16 input_value
-    let t17 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 (out' +ₚ at_unnamed_URLPatternMatchArgs_input_storage) t16
-    std.basic_string_char_char_traits_allocator.end_basic_string t16
-    let t18 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :591
-    std.basic_string_char_char_traits_allocator.operator_basic_string_view t18 (out' +ₚ at_unnamed_URLPatternMatchArgs_input_storage)
-    let t19 : Ptr ← std.variant.operatorIs_1248_5 (out' +ₚ at_unnamed_URLPatternMatchArgs_input) t18
-    node.Utf8Value.end_Utf8Value input_value
+/-- `node::url_pattern::(anonymous namespace)::ParseURLPatternMatchArgs`, src/node_url_pattern.cc:583 :604 -/
+def url_pattern.unnamed.ParseURLPatternMatchArgs.part_604 (outside : Outside) (through : Through) (args : Ptr) (env' : Ptr) (out' : Ptr) : M (Option Bool) := do
+  let t36 : Ptr ← alloc size_of_v8_Local_Value -- :604
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t36 args (1 : Int32)
+  let t37 : Ptr ← v8.Local_Value.operatorMinusMore t36
+  let t38 : Bool ← outside.v8.v8_Value_IsNull t37
+  if t38 then
+    let t39 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :605
+    std.basic_string_char_char_traits_allocator.basic_string_1082 t39 (Ptr.to 18736 0)
+    let t40 : Ptr ← std.optional_string.operatorIs_741_6 (out' +ₚ at_unnamed_URLPatternMatchArgs_base_url) t39
+    std.basic_string_char_char_traits_allocator.end_basic_string t39
   else
-    let part_592 : (Option Bool) ← url_pattern.unnamed.ParseURLPatternMatchArgs.part_592 outside through args env' out' -- :592
-    if let some answer := part_592 then
+    let part_606 : (Option Bool) ← url_pattern.unnamed.ParseURLPatternMatchArgs.part_606 outside through args env' out' -- :606
+    if let some answer := part_606 then
       return some answer
   return none
 
-/-- `node::url_pattern::(anonymous namespace)::ParseURLPatternMatchArgs`, src/node_url_pattern.cc:583 -/
-def url_pattern.unnamed.ParseURLPatternMatchArgs (outside : Outside) (through : Through) (env : Ptr) (args : Ptr) (out : Ptr) : M Bool := do
-  let mut env' : Ptr := env
-  let mut out' : Ptr := out
-  let t1 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :586
-  let mut t5 : Bool := (t1 == (0 : Int32))
-  if !t5 then
-    let t2 : Ptr ← alloc size_of_v8_Local_Value
-    outside.v8.v8_FunctionCallbackInfo_operatorAt t2 args (0 : Int32)
-    let t3 : Ptr ← v8.Local_Value.operatorMinusMore t2
-    let t4 : Bool ← outside.v8.v8_Value_IsNullOrUndefined t3
-    t5 := t4
-  let t6 : Bool := t5
-  if t6 then
-    let t7 : Ptr ← alloc size_of_ada_url_pattern_init -- :587
-    std.optional_string.optional_670 (t7 +ₚ at_ada_url_pattern_init_protocol)
-    std.optional_string.optional_670 (t7 +ₚ at_ada_url_pattern_init_username)
-    std.optional_string.optional_670 (t7 +ₚ at_ada_url_pattern_init_password)
-    std.optional_string.optional_670 (t7 +ₚ at_ada_url_pattern_init_hostname)
-    std.optional_string.optional_670 (t7 +ₚ at_ada_url_pattern_init_port)
-    std.optional_string.optional_670 (t7 +ₚ at_ada_url_pattern_init_pathname)
-    std.optional_string.optional_670 (t7 +ₚ at_ada_url_pattern_init_search)
-    std.optional_string.optional_670 (t7 +ₚ at_ada_url_pattern_init_hash)
-    std.optional_string.optional_670 (t7 +ₚ at_ada_url_pattern_init_base_url)
-    let t8 : Ptr ← std.variant.operatorIs_1248_4 (out' +ₚ at_unnamed_URLPatternMatchArgs_input) t7
-    ada.url_pattern_init.end_url_pattern_init t7
-  else
-    let part_588 : (Option Bool) ← url_pattern.unnamed.ParseURLPatternMatchArgs.part_588 outside through args env' out' -- :588
-    if let some answer := part_588 then
+/-- `node::url_pattern::(anonymous namespace)::ParseURLPatternMatchArgs`, src/node_url_pattern.cc:583 :603 -/
+def url_pattern.unnamed.ParseURLPatternMatchArgs.from_603 (outside : Outside) (through : Through) (args : Ptr) (env' : Ptr) (out' : Ptr) : M Bool := do
+  let t30 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :603
+  let mut t34 : Bool := (decide (t30 > (1 : Int32)))
+  if t34 then
+    let t31 : Ptr ← alloc size_of_v8_Local_Value
+    outside.v8.v8_FunctionCallbackInfo_operatorAt t31 args (1 : Int32)
+    let t32 : Ptr ← v8.Local_Value.operatorMinusMore t31
+    let t33 : Bool ← outside.v8.v8_Value_IsUndefined t32
+    t34 := (!t33)
+  let t35 : Bool := t34
+  if t35 then
+    let part_604 : (Option Bool) ← url_pattern.unnamed.ParseURLPatternMatchArgs.part_604 outside through args env' out' -- :604
+    if let some answer := part_604 then
       return answer
-  let from_603 : Bool ← url_pattern.unnamed.ParseURLPatternMatchArgs.from_603 outside through args env' out' -- :603
-  return from_603
+  return true -- :614
 
-/-- `node::url_pattern::URLPattern::Test`, src/node_url_pattern.cc:635 -/
-def url_pattern.URLPattern.Test_635 (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
-  let url_pattern' : Ptr ← alloc 8 -- :636
-  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :637
-  let t2 : Ptr ← alloc size_of_v8_Local_Object
-  v8.FunctionCallbackInfo_Value.This t2 args
-  v8.Local_Value.Local_380_2 t1 t2
-  let t3 : Ptr ← node.BaseObject.FromJSObject_100 outside t1
-  let t4 : Ptr := t3
-  store url_pattern' t4
-  let t5 : Ptr ← load Ptr url_pattern'
-  if (t5 == Ptr.null) then
-    return ()
-  let t6 : Ptr ← node.Environment.GetCurrent_203 outside args -- :638
-  let mut env : Ptr := t6
-  let match_args : Ptr ← alloc size_of_node_url_pattern_unnamed_URLPatternMatchArgs -- :640
-  unnamed.URLPatternMatchArgs.URLPatternMatchArgs_568 match_args
-  let t7 : Bool ← url_pattern.unnamed.ParseURLPatternMatchArgs outside through env args match_args -- :641
-  if (!t7) then
-    unnamed.URLPatternMatchArgs.end_URLPatternMatchArgs match_args
-    return ()
-  let base_url : Ptr ← alloc size_of_std_optional_string_view -- :643
-  unnamed.URLPatternMatchArgs.base_url_view base_url match_args
-  let t8 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :644
-  v8.FunctionCallbackInfo_Value.GetReturnValue t8 args
-  let t9 : Ptr ← load Ptr url_pattern'
-  let t10 : Bool ← url_pattern.URLPattern.Test_551 outside through t9 env (match_args +ₚ at_unnamed_URLPatternMatchArgs_input) base_url
-  outside.v8.v8_ReturnValue_Set_4 t8 t10
-  unnamed.URLPatternMatchArgs.end_URLPatternMatchArgs match_args
+/-- `node::url_pattern::URLPattern::URLPatternInit::FromJsObject::::operator()`, src/node_url_pattern.cc:362 :377 -/
+def URLPatternInit.FromJsObject.operatorCall.part_377 (key : Ptr) (value : Ptr) (t1 : Ptr) : M Unit := do
+  let t37 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :377
+  std.basic_string_view_char_char_traits.basic_string_view_312 t37 key
+  let t38 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_view_char_char_traits.basic_string_view_351 t38 (Ptr.to 8269 0)
+  let t39 : Bool ← std.operatorIsIs t37 t38
+  if t39 then
+    let t40 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :378
+    std.basic_string_char_char_traits_allocator.basic_string_1174 t40 value
+    let t41 : Ptr ← std.optional_string.operatorIs_741_6 (t1 +ₚ at_ada_url_pattern_init_hash) t40
+    std.basic_string_char_char_traits_allocator.end_basic_string t40
+  else
+    let t42 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :379
+    std.basic_string_view_char_char_traits.basic_string_view_312 t42 key
+    let t43 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+    std.basic_string_view_char_char_traits.basic_string_view_351 t43 (Ptr.to 8203 0)
+    let t44 : Bool ← std.operatorIsIs t42 t43
+    if t44 then
+      let t45 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :380
+      std.basic_string_char_char_traits_allocator.basic_string_1174 t45 value
+      let t46 : Ptr ← std.optional_string.operatorIs_741_6 (t1 +ₚ at_ada_url_pattern_init_base_url) t45
+      std.basic_string_char_char_traits_allocator.end_basic_string t45
+  return ()
+
+/-- `node::url_pattern::URLPattern::URLPatternInit::FromJsObject::::operator()`, src/node_url_pattern.cc:362 :375 -/
+def URLPatternInit.FromJsObject.operatorCall.part_375 (key : Ptr) (value : Ptr) (t1 : Ptr) : M Unit := do
+  let t32 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :375
+  std.basic_string_view_char_char_traits.basic_string_view_312 t32 key
+  let t33 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_view_char_char_traits.basic_string_view_351 t33 (Ptr.to 8385 0)
+  let t34 : Bool ← std.operatorIsIs t32 t33
+  if t34 then
+    let t35 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :376
+    std.basic_string_char_char_traits_allocator.basic_string_1174 t35 value
+    let t36 : Ptr ← std.optional_string.operatorIs_741_6 (t1 +ₚ at_ada_url_pattern_init_search) t35
+    std.basic_string_char_char_traits_allocator.end_basic_string t35
+  else
+    URLPatternInit.FromJsObject.operatorCall.part_377 key value t1 -- :377
+  return ()
+
+/-- `node::url_pattern::URLPattern::URLPatternInit::FromJsObject::::operator()`, src/node_url_pattern.cc:362 :373 -/
+def URLPatternInit.FromJsObject.operatorCall.part_373 (key : Ptr) (value : Ptr) (t1 : Ptr) : M Unit := do
+  let t27 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :373
+  std.basic_string_view_char_char_traits.basic_string_view_312 t27 key
+  let t28 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_view_char_char_traits.basic_string_view_351 t28 (Ptr.to 8355 0)
+  let t29 : Bool ← std.operatorIsIs t27 t28
+  if t29 then
+    let t30 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :374
+    std.basic_string_char_char_traits_allocator.basic_string_1174 t30 value
+    let t31 : Ptr ← std.optional_string.operatorIs_741_6 (t1 +ₚ at_ada_url_pattern_init_pathname) t30
+    std.basic_string_char_char_traits_allocator.end_basic_string t30
+  else
+    URLPatternInit.FromJsObject.operatorCall.part_375 key value t1 -- :375
+  return ()
+
+/-- `node::url_pattern::URLPattern::URLPatternInit::FromJsObject::::operator()`, src/node_url_pattern.cc:362 :371 -/
+def URLPatternInit.FromJsObject.operatorCall.part_371 (key : Ptr) (value : Ptr) (t1 : Ptr) : M Unit := do
+  let t22 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :371
+  std.basic_string_view_char_char_traits.basic_string_view_312 t22 key
+  let t23 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_view_char_char_traits.basic_string_view_351 t23 (Ptr.to 1924 0)
+  let t24 : Bool ← std.operatorIsIs t22 t23
+  if t24 then
+    let t25 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :372
+    std.basic_string_char_char_traits_allocator.basic_string_1174 t25 value
+    let t26 : Ptr ← std.optional_string.operatorIs_741_6 (t1 +ₚ at_ada_url_pattern_init_port) t25
+    std.basic_string_char_char_traits_allocator.end_basic_string t25
+  else
+    URLPatternInit.FromJsObject.operatorCall.part_373 key value t1 -- :373
+  return ()
+
+/-- `node::url_pattern::URLPattern::URLPatternInit::FromJsObject::::operator()`, src/node_url_pattern.cc:362 :369 -/
+def URLPatternInit.FromJsObject.operatorCall.part_369 (key : Ptr) (value : Ptr) (t1 : Ptr) : M Unit := do
+  let t17 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :369
+  std.basic_string_view_char_char_traits.basic_string_view_312 t17 key
+  let t18 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 1947 0)
+  let t19 : Bool ← std.operatorIsIs t17 t18
+  if t19 then
+    let t20 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :370
+    std.basic_string_char_char_traits_allocator.basic_string_1174 t20 value
+    let t21 : Ptr ← std.optional_string.operatorIs_741_6 (t1 +ₚ at_ada_url_pattern_init_hostname) t20
+    std.basic_string_char_char_traits_allocator.end_basic_string t20
+  else
+    URLPatternInit.FromJsObject.operatorCall.part_371 key value t1 -- :371
+  return ()
+
+/-- `node::url_pattern::URLPattern::URLPatternInit::FromJsObject::::operator()`, src/node_url_pattern.cc:362 :367 -/
+def URLPatternInit.FromJsObject.operatorCall.part_367 (key : Ptr) (value : Ptr) (t1 : Ptr) : M Unit := do
+  let t12 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :367
+  std.basic_string_view_char_char_traits.basic_string_view_312 t12 key
+  let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 8353 0)
+  let t14 : Bool ← std.operatorIsIs t12 t13
+  if t14 then
+    let t15 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :368
+    std.basic_string_char_char_traits_allocator.basic_string_1174 t15 value
+    let t16 : Ptr ← std.optional_string.operatorIs_741_6 (t1 +ₚ at_ada_url_pattern_init_password) t15
+    std.basic_string_char_char_traits_allocator.end_basic_string t15
+  else
+    URLPatternInit.FromJsObject.operatorCall.part_369 key value t1 -- :369
+  return ()
+
+/-- `node::url_pattern::URLPattern::URLPatternInit::FromJsObject::::operator()`, src/node_url_pattern.cc:362 :365 -/
+def URLPatternInit.FromJsObject.operatorCall.part_365 (key : Ptr) (value : Ptr) (t1 : Ptr) : M Unit := do
+  let t7 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :365
+  std.basic_string_view_char_char_traits.basic_string_view_312 t7 key
+  let t8 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 8423 0)
+  let t9 : Bool ← std.operatorIsIs t7 t8
+  if t9 then
+    let t10 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :366
+    std.basic_string_char_char_traits_allocator.basic_string_1174 t10 value
+    let t11 : Ptr ← std.optional_string.operatorIs_741_6 (t1 +ₚ at_ada_url_pattern_init_username) t10
+    std.basic_string_char_char_traits_allocator.end_basic_string t10
+  else
+    URLPatternInit.FromJsObject.operatorCall.part_367 key value t1 -- :367
+  return ()
+
+/-- `node::url_pattern::URLPattern::URLPatternInit::FromJsObject::::operator()`, src/node_url_pattern.cc:362 -/
+def URLPatternInit.FromJsObject.operatorCall (this : Ptr) (key : Ptr) (value : Ptr) : M Unit := do
+  let t1 : Ptr ← load Ptr this
+  let t2 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :363
+  std.basic_string_view_char_char_traits.basic_string_view_312 t2 key
+  let t3 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 8368 0)
+  let t4 : Bool ← std.operatorIsIs t2 t3
+  if t4 then
+    let t5 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :364
+    std.basic_string_char_char_traits_allocator.basic_string_1174 t5 value
+    let t6 : Ptr ← std.optional_string.operatorIs_741_6 (t1 +ₚ at_ada_url_pattern_init_protocol) t5
+    std.basic_string_char_char_traits_allocator.end_basic_string t5
+  else
+    URLPatternInit.FromJsObject.operatorCall.part_365 key value t1 -- :365
+  return ()
 
 /-- `node::url_pattern::URLPattern::URLPatternComponentResult::ToJSObject`, src/node_url_pattern.cc:400 :424 -/
 def URLPattern.URLPatternComponentResult.ToJSObject.from_424 (outside : Outside) (through : Through) (result : Ptr) (result' : Ptr) (env' : Ptr) (isolate : Ptr) (group_names : Ptr) (group_values : Ptr) : M Unit := do
@@ -1053,13 +1038,13 @@ def URLPattern.URLPatternComponentResult.ToJSObject.loop_408 (outside : Outside)
     v8.LocalVector_Name.push_back group_names t12
     let value : Ptr ← alloc size_of_v8_Local_Value -- :414
     v8.Local_Value.Local_371 value
-    let t13 : Bool ← std.optional_string.operator_bool group_value -- :415
+    let t13 : Bool ← std.optional_string.operator_bool_4 group_value -- :415
     if t13 then
       let t14 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :416
       let t15 : Ptr ← alloc size_of_v8_Local_Context
       node.Environment.context through t15 env'
       let t16 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-      let t17 : Ptr ← std.optional_string.operatorStar_807 group_value
+      let t17 : Ptr ← std.optional_string.operatorStar_807_3 group_value
       std.basic_string_char_char_traits_allocator.operator_basic_string_view t16 t17
       node.ToV8Value_8 outside through t14 t15 t16 Ptr.null
       let t18 : Bool ← v8.MaybeLocal_Value.ToLocal t14 value
@@ -1143,13 +1128,13 @@ def URLPatternInit.ToJsObject.operatorCall (outside : Outside) (through : Throug
   let t2 : Ptr ← load Ptr (this +ₚ 8)
   let t3 : Ptr ← load Ptr (this +ₚ 16)
   let t4 : Ptr ← load Ptr (this +ₚ 24)
-  let t5 : Bool ← std.optional_storage_base_string_0.has_value val -- :328
+  let t5 : Bool ← std.optional_storage_base_string_0.has_value_13 val -- :328
   if t5 then
     let t6 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :329
     let t7 : Ptr ← alloc size_of_v8_Local_Context
     v8.Local_Context.Local_360 t7 t1
     let t8 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    let t9 : Ptr ← std.optional_string.operatorStar_807 val
+    let t9 : Ptr ← std.optional_string.operatorStar_807_3 val
     std.basic_string_char_char_traits_allocator.operator_basic_string_view t8 t9
     node.ToV8Value_8 outside through t6 t7 t8 Ptr.null
     let t10 : Bool ← v8.MaybeLocal_Value.ToLocal t6 t2
@@ -1261,40 +1246,52 @@ def URLPattern.URLPatternInit.ToJsObject (outside : Outside) (through : Through)
   v8.MaybeLocal_Value.MaybeLocal_745_7 result t32
   return ()
 
-/-- `node::url_pattern::URLPattern::New`, src/node_url_pattern.cc:178 :188 -/
-def url_pattern.URLPattern.New.part_188 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) : M Unit := do
-  let init : Ptr ← alloc size_of_ada_url_pattern_init -- :188
-  std.optional_string.optional_670 (init +ₚ at_ada_url_pattern_init_protocol)
-  std.optional_string.optional_670 (init +ₚ at_ada_url_pattern_init_username)
-  std.optional_string.optional_670 (init +ₚ at_ada_url_pattern_init_password)
-  std.optional_string.optional_670 (init +ₚ at_ada_url_pattern_init_hostname)
-  std.optional_string.optional_670 (init +ₚ at_ada_url_pattern_init_port)
-  std.optional_string.optional_670 (init +ₚ at_ada_url_pattern_init_pathname)
-  std.optional_string.optional_670 (init +ₚ at_ada_url_pattern_init_search)
-  std.optional_string.optional_670 (init +ₚ at_ada_url_pattern_init_hash)
-  std.optional_string.optional_670 (init +ₚ at_ada_url_pattern_init_base_url)
-  let url_pattern' : Ptr ← alloc size_of_tl_expected_url_pattern_errors -- :189
-  let t4 : Ptr ← alloc size_of_std_variant_3
-  std.variant.variant_1194_5 t4 init
-  outside.ada.ada_parse_url_pattern url_pattern' t4 Ptr.null Ptr.null
-  std.variant.end_variant t4
-  let t5 : Bool ← outside.ada.tl_expected_operator_bool_3_2 url_pattern' -- :190
-  if (!t5) then
-    let t6 : Bool ← load Bool (Ptr.to 18745 0)
-    if !t6 then
-      store ((Ptr.to 18742 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18743 0)
-      store ((Ptr.to 18742 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18744 0)
-      store ((Ptr.to 18742 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18746 0)
-      store (Ptr.to 18745 0) true
-    node.Assert outside through (Ptr.to 18742 0)
-    stop (.check "line 190")
-  let t7 : Ptr ← alloc size_of_node_url_pattern_URLPattern -- :191
-  let t8 : Ptr ← alloc size_of_v8_Local_Object
-  v8.FunctionCallbackInfo_Value.This t8 args
-  let t9 : Ptr ← outside.ada.tl_expected_operatorStar_2_2 url_pattern'
-  url_pattern.URLPattern.URLPattern_163 outside through t7 env t8 t9
-  tl.expected_url_pattern_errors.end_expected outside url_pattern' -- :192
-  ada.url_pattern_init.end_url_pattern_init init
+/-- `node::url_pattern::URLPattern::New`, src/node_url_pattern.cc:178 :210 -/
+def url_pattern.URLPattern.New.part_210 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (input : Ptr) : M Unit := do
+  let input_buffer : Ptr ← alloc size_of_node_BufferValue -- :210
+  let t18 : Ptr ← node.Environment.isolate env
+  let t19 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t19 args (0 : Int32)
+  node.BufferValue.BufferValue_164 outside through input_buffer t18 t19
+  let t20 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 input_buffer -- :211
+  if (!(t20 != Ptr.null)) then
+    let t21 : Bool ← load Bool (Ptr.to 18750 0)
+    if !t21 then
+      store ((Ptr.to 18747 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18748 0)
+      store ((Ptr.to 18747 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18749 0)
+      store ((Ptr.to 18747 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18746 0)
+      store (Ptr.to 18750 0) true
+    node.Assert outside through (Ptr.to 18747 0)
+    stop (.check "line 211")
+  let t22 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :212
+  node.MaybeStackBuffer_char_1024.ToString t22 input_buffer
+  let t23 : Ptr ← std.optional_string.operatorIs_741_6 input t22
+  std.basic_string_char_char_traits_allocator.end_basic_string t22
+  node.BufferValue.end_BufferValue input_buffer
+  return ()
+
+/-- `node::url_pattern::URLPattern::New`, src/node_url_pattern.cc:178 :233 -/
+def url_pattern.URLPattern.New.part_233 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (base_url : Ptr) : M Unit := do
+  let base_url_buffer : Ptr ← alloc size_of_node_BufferValue -- :233
+  let t37 : Ptr ← node.Environment.isolate env
+  let t38 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t38 args (1 : Int32)
+  node.BufferValue.BufferValue_164 outside through base_url_buffer t37 t38
+  let t39 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 base_url_buffer -- :234
+  if (!(t39 != Ptr.null)) then
+    let t40 : Bool ← load Bool (Ptr.to 18755 0)
+    if !t40 then
+      store ((Ptr.to 18752 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18753 0)
+      store ((Ptr.to 18752 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18754 0)
+      store ((Ptr.to 18752 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18746 0)
+      store (Ptr.to 18755 0) true
+    node.Assert outside through (Ptr.to 18752 0)
+    stop (.check "line 234")
+  let t41 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :235
+  node.MaybeStackBuffer_char_1024.ToString t41 base_url_buffer
+  let t42 : Ptr ← std.optional_string.operatorIs_741_6 base_url t41
+  std.basic_string_char_char_traits_allocator.end_basic_string t41
+  node.BufferValue.end_BufferValue base_url_buffer
   return ()
 
 /-- `node::MemoryRetainerTraits::MemoryInfo`, src/node_url_pattern.cc:39 -/

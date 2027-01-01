@@ -1,0 +1,5 @@
+filled_in_twice 4 = 27050
+filled_in_twice 7 = 45083
+pairs_of_both 5 = 26032
+pairs_without_values = 2300
+pair_of_numbers_without_values = 5

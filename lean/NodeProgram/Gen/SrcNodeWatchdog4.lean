@@ -15,7 +15,6 @@ import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.DepsUvSrcUnixCore2
 import NodeProgram.Gen.DepsUvSrcTimer
 import NodeProgram.Gen.DepsUvSrcUnixThread2
-import NodeProgram.Gen.SrcNodeSockaddrHeader
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.DepsV8IncludeV8DebugHeader
 import NodeProgram.Gen.SrcEnvHeader
@@ -29,18 +28,17 @@ import NodeProgram.Gen.DepsUvSrcUvCommon2
 import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.SrcAliasedBufferInlHeader2
 import NodeProgram.Gen.LibraryUnorderedSet
+import NodeProgram.Gen.SrcDebugUtilsInlHeader4
 import NodeProgram.Gen.SrcEnv3
-import NodeProgram.Gen.SrcDebugUtilsInlHeader9
 import NodeProgram.Gen.SrcApiHooks
-import NodeProgram.Gen.SrcEnvInlHeader5
+import NodeProgram.Gen.SrcNodeSockaddrHeader
 import NodeProgram.Gen.SrcNodeWatchdog2
 import NodeProgram.Gen.SrcNodeSockaddr
+import NodeProgram.Gen.SrcEnvInlHeader7
 import NodeProgram.Gen.SrcHandleWrapHeader
-import NodeProgram.Gen.SrcDebugUtilsInlHeader14
 import NodeProgram.Gen.SrcNodeSockaddrInlHeader2
-import NodeProgram.Gen.SrcEnvInlHeader10
+import NodeProgram.Gen.SrcDebugUtilsInlHeader22
 import NodeProgram.Gen.SrcDebugUtilsInlHeader23
-import NodeProgram.Gen.SrcDebugUtilsInlHeader24
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -197,7 +195,7 @@ def node.unnamed.FormatProcessTimeoutDiagnostics.from_291 (outside : Outside) (t
     unnamed.ResourceList.Add resources t58 t59 (cast UInt64 immediates)
     std.basic_string_char_char_traits_allocator.end_basic_string t59
     std.basic_string_char_char_traits_allocator.end_basic_string t58
-  let t60 : Ptr ← alloc size_of_node_unnamed_FormatProcessTimeoutDiagnostics -- :307
+  let t60 : Ptr ← alloc size_of_node_unnamed_FormatProcessTimeoutDiagnostics_2 -- :307
   store t60 resources
   node.Environment.ForEachWorker outside through env' t60
   let walk_data : Ptr ← alloc size_of_node_unnamed_FormatProcessTimeoutDiagnostics_WalkData -- :319
@@ -205,7 +203,7 @@ def node.unnamed.FormatProcessTimeoutDiagnostics.from_291 (outside : Outside) (t
   store (walk_data +ₚ at_FormatProcessTimeoutDiagnostics_WalkData_handle_wraps) handle_wraps
   store (walk_data +ₚ at_FormatProcessTimeoutDiagnostics_WalkData_resources) resources
   let t61 : Ptr ← node.Environment.event_loop env' -- :324
-  let t62 : Ptr ← alloc size_of_node_unnamed_FormatProcessTimeoutDiagnostics_2
+  let t62 : Ptr ← alloc size_of_node_unnamed_FormatProcessTimeoutDiagnostics
   let t63 : Ptr ← unnamed.FormatProcessTimeoutDiagnostics.operator_void_CallStarCalluv_handle_s_Star__void_Star t62
   uv_walk through t61 t63 walk_data
   let t64 : Bool ← unnamed.ResourceList.empty resources -- :342
@@ -321,7 +319,7 @@ def node.unnamed.FormatProcessTimeoutDiagnostics.loop_278 (outside : Outside) (t
     let t28 : Ptr ← node.HandleWrap.GetHandle wrap'
     store handle' t28
     let t29 : Ptr ← alloc size_of_std_pair_42 -- :280
-    std.unordered_set.insert_778_2 t29 handle_wraps handle'
+    std.unordered_set.insert_778_7 t29 handle_wraps handle'
     let t30 : Ptr ← node.BaseObject.persistent wrap' -- :281
     let t31 : Bool ← api_internal.IndirectHandleBase.IsEmpty t30
     let mut t33 : Bool := t31

@@ -99,12 +99,12 @@ def v8.Maybe_vector.To (outside : Outside) (through : Through) (this : Ptr) (out
 
 /-- `v8::Maybe::~Maybe`, deps/v8/include/v8-maybe.h:39 -/
 def v8.Maybe_vector.end_Maybe (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  std.vector.end_vector_5 outside through (this +ₚ at_v8_Maybe_vector_value) -- :39
+  std.vector.end_vector_16 outside through (this +ₚ at_v8_Maybe_vector_value) -- :39
 
 /-- `v8::Maybe::Maybe`, deps/v8/include/v8-maybe.h:41 -/
 def v8.Maybe_vector.Maybe_41 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   store (this +ₚ at_v8_Maybe_vector_has_value) false
-  std.vector.vector_133_4 outside through (this +ₚ at_v8_Maybe_vector_value)
+  std.vector.vector_133_13 outside through (this +ₚ at_v8_Maybe_vector_value)
 
 /-- `v8::Nothing`, deps/v8/include/v8-maybe.h:135 -/
 def v8.Nothing_8 (outside : Outside) (through : Through) (result : Ptr) : M Unit := do
@@ -115,7 +115,7 @@ def v8.Nothing_8 (outside : Outside) (through : Through) (result : Ptr) : M Unit
 /-- `v8::Maybe::Maybe`, deps/v8/include/v8-maybe.h:122 -/
 def v8.Maybe_vector.Maybe_122 (outside : Outside) (through : Through) (this : Ptr) (t' : Ptr) : M Unit := do
   store (this +ₚ at_v8_Maybe_vector_has_value) true
-  std.vector.vector_261_3 outside through (this +ₚ at_v8_Maybe_vector_value) t'
+  std.vector.vector_261_5 outside through (this +ₚ at_v8_Maybe_vector_value) t'
 
 /-- `v8::Just`, deps/v8/include/v8-maybe.h:140 -/
 def v8.Just_10 (outside : Outside) (through : Through) (result : Ptr) (t' : Ptr) : M Unit := do

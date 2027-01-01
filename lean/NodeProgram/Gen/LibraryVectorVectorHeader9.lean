@@ -12,11 +12,11 @@ namespace NodeProgram.Gen
 open Node.Cpp
 
 /-- `std::vector::~vector`, __vector/vector.h:259 -/
-def std.vector.end_vector_12 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
+def std.vector.end_vector_15 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   Std.Vector.finish (Tp := element_node_http2_NgHttp2StreamWrite outside through) this
 
 /-- `std::vector::vector`, __vector/vector.h:133 -/
-def std.vector.vector_133_9 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
+def std.vector.vector_133_12 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   Std.Vector.empty (Tp := element_node_http2_NgHttp2StreamWrite outside through) this
 
 /-- `std::vector::emplace_back`, __vector/vector.h:1130 -/

@@ -26,6 +26,22 @@ def std.make_optional_2 (outside : Outside) (through : Through) (result : Ptr) (
 def std.optional_Watchdog.end_optional (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   Std.Optional.finish (Tp := element_node_Watchdog outside through) this
 
+/-- `std::make_optional`, optional:1268 -/
+def std.make_optional_3 (outside : Outside) (through : Through) (result : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) : M Unit := do
+  Std.Optional.made (call := Std.called_199 outside through result a0 a1 a2)
+
+/-- `std::optional::optional`, optional:673 -/
+def std.optional_Watchdog.optional_673_2 (outside : Outside) (through : Through) (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Optional.ofNone (Tp := element_node_Watchdog_2 outside through) this a0
+
+/-- `std::make_optional`, optional:1268 -/
+def std.make_optional_4 (outside : Outside) (through : Through) (result : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
+  Std.Optional.made (call := Std.called_200 outside through result a0 a1)
+
+/-- `std::optional::~optional`, optional:582 -/
+def std.optional_Watchdog.end_optional_2 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
+  Std.Optional.finish (Tp := element_node_Watchdog_2 outside through) this
+
 /-- `std::__optional_storage_base::has_value`, optional:360 -/
 def std.optional_storage_base_url_pattern_result_0.has_value (outside : Outside) (this : Ptr) : M Bool := do
   return (← Std.Optional.hasValue (Tp := element_ada_url_pattern_result outside) this)

@@ -3,9 +3,9 @@ import NodeProgram.Gen.LibraryStringView
 import NodeProgram.Gen.LibraryString2
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
-import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcEnvInlHeader
+import NodeProgram.Gen.LibraryVectorVectorHeader2
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
 import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.DepsNcryptoNcrypto2
@@ -13,7 +13,7 @@ import NodeProgram.Gen.SrcMemoryTrackerInlHeader2
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader4
 import NodeProgram.Gen.LibraryAlgorithmAllOfHeader
 import NodeProgram.Gen.LibraryAlgorithmTransformHeader
-import NodeProgram.Gen.SrcCryptoCryptoUtilHeader13
+import NodeProgram.Gen.SrcCryptoCryptoUtilHeader12
 import NodeProgram.Gen.SrcCryptoCryptoMac2
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -202,7 +202,7 @@ def crypto.unnamed.SaveMacName (name : Ptr) (arg : Ptr) : M Unit := do
     let t3 : Ptr ← std.basic_string_view_char_char_traits.begin view
     let t4 : Ptr ← std.basic_string_view_char_char_traits.end_ view
     let t5 : Ptr ← alloc size_of_node_crypto_unnamed_SaveMacName
-    let t6 : Bool ← std.all_of t3 t4 t5
+    let t6 : Bool ← std.all_of_3 t3 t4 t5
     t7 := t6
   let t8 : Bool := t7
   let mut is_dotted_decimal : Bool := t8
@@ -218,8 +218,8 @@ def crypto.unnamed.SaveMacName (name : Ptr) (arg : Ptr) : M Unit := do
   let t12 : Ptr ← alloc size_of_std_wrap_iter_4
   std.basic_string_char_char_traits_allocator.begin_1267 t12 normalized
   let t13 : Ptr ← alloc size_of_node_crypto_unnamed_SaveMacName
-  std.transform t9 t10 t11 t12 t13
-  std.vector_string_allocator.push_back_454 (arg' +ₚ at_node_Environment_supported_mac_algorithms) normalized -- :457
+  std.transform_3 t9 t10 t11 t12 t13
+  std.vector_string_allocator.push_back_454_2 (arg' +ₚ at_node_Environment_supported_mac_algorithms) normalized -- :457
   std.basic_string_char_char_traits_allocator.end_basic_string normalized
 
 end NodeProgram.Gen

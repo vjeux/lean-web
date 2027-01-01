@@ -183,7 +183,7 @@ def node.SyncProcessRunner.Run (outside : Outside) (through : Through) (result :
 def node.SyncProcessRunner.Spawn.from_400 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (resource : Ptr) : M Unit := do
   node.Environment.PrintSyncTrace outside through env -- :400
   let p : Ptr ← alloc size_of_node_SyncProcessRunner -- :401
-  node.SyncProcessRunner.SyncProcessRunner_407 through p env
+  node.SyncProcessRunner.SyncProcessRunner_407 outside through p env
   let result' : Ptr ← alloc size_of_v8_Local_Value -- :402
   v8.Local_Value.Local_371 result'
   let t29 : Ptr ← alloc size_of_v8_MaybeLocal_Object -- :403

@@ -5,17 +5,21 @@ import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
 import NodeProgram.Gen.LibraryOstreamBasicOstreamHeader
 import NodeProgram.Gen.SrcNodeRealmInlHeader
 import NodeProgram.Gen.SrcUtilHeader2
+import NodeProgram.Gen.SrcEnvHeader
 import NodeProgram.Gen.SrcAliasedBufferHeader
 import NodeProgram.Gen.SrcEnv2
 import NodeProgram.Gen.SrcNodeRealmInlHeader2
 import NodeProgram.Gen.SrcNodeSnapshotableHeader
 import NodeProgram.Gen.SrcAliasedBufferInlHeader2
+import NodeProgram.Gen.LibraryVectorVectorHeader3
 import NodeProgram.Gen.SrcEnvHeader2
 import NodeProgram.Gen.SrcNodeSnapshotable
 import NodeProgram.Gen.SrcNodeBinding
 import NodeProgram.Gen.SrcMemoryTrackerInlHeader2
+import NodeProgram.Gen.SrcApiEnvironment2
 import NodeProgram.Gen.SrcNodePerf
 import NodeProgram.Gen.SrcAliasedBufferInlHeader3
+import NodeProgram.Gen.SrcEnvHeader3
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -63,6 +67,35 @@ def node.operatorLessLess_6 (output : Ptr) (i : Ptr) : M Ptr := do
 /-- `_register_mksnapshot`, src/node_snapshotable.cc:1754 -/
 def register_mksnapshot : M Unit := do
   node.node_module_register (Ptr.to 17695 0) -- :1754
+
+/-- `node::SnapshotData::~SnapshotData`, src/node_snapshotable.cc:730 -/
+def node.SnapshotData.end_SnapshotData (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
+  let t1 : Int32 ← load Int32 (this +ₚ at_node_SnapshotData_data_ownership) -- :731
+  let mut t3 : Bool := (t1 == SnapshotData.DataOwnership.kOwned)
+  if t3 then
+    let t2 : Int32 ← load Int32 (this +ₚ at_node_SnapshotData_v8_snapshot_blob_data_ownership)
+    t3 := (t2 == SnapshotData.DataOwnership.kOwned)
+  let t4 : Bool := t3
+  let mut t6 : Bool := t4
+  if t6 then
+    let t5 : Ptr ← load Ptr ((this +ₚ at_node_SnapshotData_v8_snapshot_blob_data) +ₚ at_v8_StartupData_data)
+    t6 := (t5 != Ptr.null)
+  let t7 : Bool := t6
+  let mut t10 : Bool := t7
+  if t10 then
+    let t8 : Ptr ← load Ptr ((this +ₚ at_node_SnapshotData_v8_snapshot_blob_data) +ₚ at_v8_StartupData_data)
+    let t9 : Bool ← node.IsFirstSnapshotBlob outside t8
+    t10 := (!t9)
+  let t11 : Bool := t10
+  if t11 then
+    let t12 : Ptr ← load Ptr ((this +ₚ at_node_SnapshotData_v8_snapshot_blob_data) +ₚ at_v8_StartupData_data) -- :735
+    let t13 : Ptr := t12
+    if t13 != Ptr.null then
+      free t13
+  std.vector_CodeCacheInfo_allocator.end_vector_2 through (this +ₚ at_node_SnapshotData_code_cache)
+  node.EnvSerializeInfo.end_EnvSerializeInfo (this +ₚ at_node_SnapshotData_env_info)
+  node.IsolateDataSerializeInfo.end_IsolateDataSerializeInfo (this +ₚ at_node_SnapshotData_isolate_data_info)
+  node.SnapshotMetadata.end_SnapshotMetadata (this +ₚ at_node_SnapshotData_metadata)
 
 /-- `node::mksnapshot::BindingData::BindingData`, src/node_snapshotable.cc:1665 -/
 def mksnapshot.BindingData.BindingData_1665 (outside : Outside) (through : Through) (this : Ptr) (realm : Ptr) (object' : Ptr) (info : Ptr) : M Unit := do

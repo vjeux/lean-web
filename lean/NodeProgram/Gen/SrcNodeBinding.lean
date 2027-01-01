@@ -187,4 +187,9 @@ def binding.global_handle_map_t.global_handle_map_t_313 (outside : Outside) (thr
   node.MutexBase_LibuvMutexTraits.MutexBase_267 outside through (this +ₚ at_binding_global_handle_map_t_mutex)
   std.unordered_map.unordered_map_1100 (this +ₚ at_binding_global_handle_map_t_map)
 
+/-- `node::binding::global_handle_map_t::~global_handle_map_t`, src/node_binding.cc:313 -/
+def binding.global_handle_map_t.end_global_handle_map_t (outside : Outside) (this : Ptr) : M Unit := do
+  std.unordered_map.end_unordered_map_15 (this +ₚ at_binding_global_handle_map_t_map) -- :313
+  node.MutexBase_LibuvMutexTraits.end_MutexBase outside (this +ₚ at_binding_global_handle_map_t_mutex)
+
 end NodeProgram.Gen

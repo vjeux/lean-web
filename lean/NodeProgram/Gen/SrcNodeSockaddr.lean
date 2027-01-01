@@ -4,20 +4,15 @@ import NodeProgram.Gen.DepsV8IncludeV8HandleBaseHeader
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader
 import NodeProgram.Gen.DepsV8IncludeV8PrimitiveHeader
-import NodeProgram.Gen.SrcMemoryTrackerHeader
 import NodeProgram.Gen.LibraryCompareOrderingHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
-import NodeProgram.Gen.LibraryUnorderedMap
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcNodeMutexHeader
-import NodeProgram.Gen.SrcNodeSockaddrHeader
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcUtilHeader2
-import NodeProgram.Gen.SrcNodeMutexHeader2
 import NodeProgram.Gen.DepsNbytesIncludeNbytesHeader
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
-import NodeProgram.Gen.LibraryMemoryUniquePtrHeader3
 import NodeProgram.Gen.SrcNodeSockaddrInlHeader
 import NodeProgram.Gen.SrcNodeHashHeader
 import NodeProgram.Gen.SrcUtil2
@@ -29,10 +24,8 @@ import NodeProgram.Gen.SrcBaseObjectInlHeader4
 import NodeProgram.Gen.LibraryList
 import NodeProgram.Gen.SrcNodeBinding
 import NodeProgram.Gen.SrcMemoryTrackerInlHeader2
-import NodeProgram.Gen.LibraryUnorderedMap2
-import NodeProgram.Gen.LibraryVectorVectorHeader4
 import NodeProgram.Gen.SrcEnvInlHeader5
-import NodeProgram.Gen.SrcNodeSockaddrHeader2
+import NodeProgram.Gen.SrcNodeSockaddrHeader
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -367,42 +360,6 @@ def node.SocketAddressBlockListWrap.MemoryInfo (through : Through) (this : Ptr) 
   let mut tracker' : Ptr := tracker
   let t1 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (this +ₚ at_node_SocketAddressBlockListWrap_blocklist) -- :1112
   through.virtual_ZNK4node22SocketAddressBlockList10MemoryInfoEPNS_13MemoryTrackerE t1 tracker'
-
-/-- `node::SocketAddressBlockList::SubnetTrie::Clear`, src/node_sockaddr.cc:500 -/
-def SocketAddressBlockList.SubnetTrie.Clear (through : Through) (this : Ptr) : M Unit := do
-  std.unique_ptr_Node_default_delete.reset through (this +ₚ at_SocketAddressBlockList_SubnetTrie_root) Ptr.null -- :501
-  let t1 : UInt64 := (cast UInt64 (0 : Int32)) -- :502
-  store (this +ₚ at_SocketAddressBlockList_SubnetTrie_count) t1
-
-/-- `node::SocketAddressBlockList::Clear`, src/node_sockaddr.cc:702 -/
-def node.SocketAddressBlockList.Clear (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :703
-  MutexBase.ScopedLock.ScopedLock_297_2 outside lock (this +ₚ at_node_SocketAddressBlockList_mutex)
-  std.list_unique_ptr_allocator.clear through (this +ₚ at_node_SocketAddressBlockList_rules) -- :704
-  std.unordered_map.clear_6 (this +ₚ at_node_SocketAddressBlockList_address_rules) -- :705
-  let t1 : UInt64 := (cast UInt64 (0 : Int32)) -- :706
-  store (this +ₚ at_node_SocketAddressBlockList_address_count) t1
-  SocketAddressBlockList.SubnetTrie.Clear through (this +ₚ at_node_SocketAddressBlockList_ipv4_subnets) -- :707
-  SocketAddressBlockList.SubnetTrie.Clear through (this +ₚ at_node_SocketAddressBlockList_ipv6_subnets) -- :708
-  std.list_unique_ptr_allocator.clear_2 through (this +ₚ at_node_SocketAddressBlockList_subnet_rules) -- :709
-  MutexBase.ScopedLock.end_ScopedLock_2 outside lock
-
-/-- `node::SocketAddressBlockListWrap::Clear`, src/node_sockaddr.cc:1104 -/
-def node.SocketAddressBlockListWrap.Clear (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
-  let wrap : Ptr ← alloc 8 -- :1106
-  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :1107
-  let t2 : Ptr ← alloc size_of_v8_Local_Object
-  v8.FunctionCallbackInfo_Value.This t2 args
-  v8.Local_Value.Local_380_2 t1 t2
-  let t3 : Ptr ← node.BaseObject.FromJSObject_100 outside t1
-  let t4 : Ptr := t3
-  store wrap t4
-  let t5 : Ptr ← load Ptr wrap
-  if (t5 == Ptr.null) then
-    return ()
-  let t6 : Ptr ← load Ptr wrap -- :1108
-  let t7 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (t6 +ₚ at_node_SocketAddressBlockListWrap_blocklist)
-  node.SocketAddressBlockList.Clear outside through t7
 
 /-- `node::SocketAddressBlockListWrap::GetSize`, src/node_sockaddr.cc:1097 -/
 def node.SocketAddressBlockListWrap.GetSize (outside : Outside) (args : Ptr) : M Unit := do
@@ -980,72 +937,6 @@ def SocketAddressBlockList.SocketAddressRangeRule.SocketAddressRangeRule_712 (th
   store this (Ptr.code 2907)
   node.SocketAddress.SocketAddress_69 (this +ₚ at_SocketAddressBlockList_SocketAddressRangeRule_start) start_
   node.SocketAddress.SocketAddress_69 (this +ₚ at_SocketAddressBlockList_SocketAddressRangeRule_end) end_'
-
-/-- `node::SocketAddressBlockListWrap::AddAddresses`, src/node_sockaddr.cc:867 :880 -/
-def node.SocketAddressBlockListWrap.AddAddresses.loop_880 (outside : Outside) (through : Through) (env : Ptr) (arr : Ptr) (len : UInt32) (addresses : Ptr) (i₀ : UInt32) : M (Option Unit × UInt32) := do
-  let mut i : UInt32 := i₀
-  let mut back : Option Unit := none
-  for _ in Rounds.mk do -- :880
-    if !(decide (i < len)) then
-      break
-    let item : Ptr ← alloc size_of_v8_Local_Value -- :881
-    v8.Local_Value.Local_371 item
-    let t14 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :882
-    let t15 : Ptr ← v8.Local_Array.operatorMinusMore arr
-    let t16 : Ptr ← alloc size_of_v8_Local_Context
-    node.Environment.context through t16 env
-    outside.v8.v8_Object_Get_2 t14 t15 t16 i
-    let t17 : Bool ← v8.MaybeLocal_Value.ToLocal t14 item
-    if (!t17) then
-      std.vector_SocketAddress_allocator.end_vector addresses
-      back := some ()
-      break
-    let t18 : Ptr ← alloc size_of_v8_Local_Value -- :883
-    v8.Local_Value.Local_360_2 t18 item
-    let t19 : Bool ← node.SocketAddressBase.HasInstance outside through env t18
-    if (!t19) then
-      let t20 : Bool ← load Bool (Ptr.to 18011 0)
-      if !t20 then
-        store ((Ptr.to 18008 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18009 0)
-        store ((Ptr.to 18008 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18010 0)
-        store ((Ptr.to 18008 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18007 0)
-        store (Ptr.to 18011 0) true
-      node.Assert outside through (Ptr.to 18008 0)
-      stop (.check "line 883")
-    let addr : Ptr ← alloc 8 -- :884
-    let t21 : Ptr ← alloc size_of_v8_Local_Value -- :885
-    let t22 : Ptr ← alloc size_of_v8_Local_Object
-    v8.Local_Value.As_3 t22 item
-    v8.Local_Value.Local_380_2 t21 t22
-    let t23 : Ptr ← node.BaseObject.FromJSObject_100 outside t21
-    let t24 : Ptr := t23
-    store addr t24
-    let t25 : Ptr ← load Ptr addr
-    if (t25 == Ptr.null) then
-      std.vector_SocketAddress_allocator.end_vector addresses
-      back := some ()
-      break
-    let t26 : Ptr ← load Ptr addr -- :886
-    let t27 : Ptr ← node.SocketAddressBase.address t26
-    let t28 : Ptr ← std.shared_ptr_ManagedX509.operatorStar t27
-    std.vector_SocketAddress_allocator.push_back_452 addresses t28
-    let t29 : UInt32 := i
-    let t30 : UInt32 := (t29 + (1 : UInt32))
-    i := t30
-  return (back, i)
-
-/-- `node::SocketAddressBlockList::SocketAddressBlockList`, src/node_sockaddr.cc:432 -/
-def node.SocketAddressBlockList.SocketAddressBlockList_432 (outside : Outside) (through : Through) (this : Ptr) (parent : Ptr) : M Unit := do
-  node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2908)
-  std.shared_ptr_EnvironmentOptions.shared_ptr_473 (this +ₚ at_node_SocketAddressBlockList_parent) parent
-  std.list_string_allocator.list_695 (this +ₚ at_node_SocketAddressBlockList_rules)
-  std.unordered_map.unordered_map_1100 (this +ₚ at_node_SocketAddressBlockList_address_rules)
-  store (this +ₚ at_node_SocketAddressBlockList_address_count) (cast UInt64 (0 : Int32))
-  SocketAddressBlockList.SubnetTrie.SubnetTrie_341 through (this +ₚ at_node_SocketAddressBlockList_ipv4_subnets)
-  SocketAddressBlockList.SubnetTrie.SubnetTrie_341 through (this +ₚ at_node_SocketAddressBlockList_ipv6_subnets)
-  std.list_string_allocator.list_695 (this +ₚ at_node_SocketAddressBlockList_subnet_rules)
-  node.MutexBase_LibuvRwlockTraits.MutexBase_267 outside through (this +ₚ at_node_SocketAddressBlockList_mutex)
 
 /-- `node::SocketAddressBlockList::SocketAddressMaskRule::MemoryInfo`, src/node_sockaddr.cc:802 -/
 def SocketAddressBlockList.SocketAddressMaskRule.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do

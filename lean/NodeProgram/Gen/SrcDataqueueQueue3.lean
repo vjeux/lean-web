@@ -6,12 +6,9 @@ import NodeProgram.Gen.SrcBaseObjectInlHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
-import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.LibraryDeque
 import NodeProgram.Gen.SrcBaseObjectInlHeader2
-import NodeProgram.Gen.LibraryOptional2
-import NodeProgram.Gen.LibraryFunctionalFunctionHeader
 import NodeProgram.Gen.SrcBaseObjectInlHeader3
 import NodeProgram.Gen.SrcStreamBaseInlHeader
 import NodeProgram.Gen.SrcDataqueueQueueHeader
@@ -20,10 +17,9 @@ import NodeProgram.Gen.DepsUvSrcUnixFs2
 import NodeProgram.Gen.SrcStreamBaseHeader
 import NodeProgram.Gen.SrcDataqueueQueue
 import NodeProgram.Gen.SrcUtilHeader5
-import NodeProgram.Gen.LibraryMemoryUniquePtrHeader8
+import NodeProgram.Gen.LibraryMemoryUniquePtrHeader9
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader4
 import NodeProgram.Gen.SrcEnvInlHeader8
-import NodeProgram.Gen.LibraryFunctionalFunctionHeader2
 import NodeProgram.Gen.LibraryAlgorithmAnyOfHeader
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -66,7 +62,7 @@ def unnamed.FdEntry.Create (outside : Outside) (through : Through) (result : Ptr
     return ()
   let t9 : Ptr ← alloc 4 -- :885
   store t9 (0 : Int32)
-  std.make_unique_70 outside through result at_env buf (req +ₚ at_uv_fs_s_statbuf) t9 ((req +ₚ at_uv_fs_s_statbuf) +ₚ at_uv_stat_t_st_size)
+  std.make_unique_72 outside through result at_env buf (req +ₚ at_uv_fs_s_statbuf) t9 ((req +ₚ at_uv_fs_s_statbuf) +ₚ at_uv_stat_t_st_size)
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through buf
   node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_16 outside through cleanup
   return ()
@@ -86,9 +82,9 @@ def node.DataQueue.CreateFdEntry (outside : Outside) (through : Through) (result
 /-- `node::DataQueue::CreateDataQueueEntry`, src/dataqueue/queue.cc:1186 -/
 def node.DataQueue.CreateDataQueueEntry (outside : Outside) (through : Through) (result : Ptr) (data_queue : Ptr) : M Unit := do
   let t1 : Ptr ← alloc size_of_std_unique_ptr_76 -- :1188
-  std.make_unique_67 outside through t1 data_queue
+  std.make_unique_69 outside through t1 data_queue
   std.unique_ptr_Entry_default_delete.unique_ptr_229 through result t1
-  std.unique_ptr.end_unique_ptr_98 through t1
+  std.unique_ptr.end_unique_ptr_116 through t1
   return ()
 
 /-- `node::DataQueue::CreateInMemoryEntryFromBackingStore`, src/dataqueue/queue.cc:1177 -/
@@ -115,9 +111,9 @@ def node.DataQueue.CreateInMemoryEntryFromBackingStore (outside : Outside) (thro
     std.unique_ptr_Entry_default_delete.unique_ptr_199 through result Ptr.null -- :1181
     return ()
   let t7 : Ptr ← alloc size_of_std_unique_ptr_77 -- :1183
-  std.make_unique_68 outside through t7 store_ at_offset at_length
+  std.make_unique_70 outside through t7 store_ at_offset at_length
   std.unique_ptr_Entry_default_delete.unique_ptr_229 through result t7
-  std.unique_ptr.end_unique_ptr_99 through t7
+  std.unique_ptr.end_unique_ptr_117 through t7
   return ()
 
 /-- `node::DataQueue::CreateIdempotent`, src/dataqueue/queue.cc:1124 -/
@@ -164,212 +160,5 @@ def FdEntry.ReaderImpl.ReaderImpl_980 (outside : Outside) (through : Through) (t
   let t4 : Ptr ← node.BaseObjectPtrImpl_FileHandle_0.operatorMinusMore (this +ₚ at_FdEntry_ReaderImpl_handle) -- :983
   let t5 : Ptr ← node.BaseObject.env t4
   node.Environment.AddCleanupHook outside through t5 (Ptr.code 591) this
-
-/-- `node::(anonymous namespace)::InMemoryEntry::InMemoryReader::Pull`, src/dataqueue/queue.cc:662 -/
-def InMemoryEntry.InMemoryReader.Pull (outside : Outside) (through : Through) (this : Ptr) (next' : Ptr) (options : Int32) (data' : Ptr) (count' : UInt64) (max_count_hint : UInt64) : M Int32 := do
-  let mut options' : Int32 := options
-  let mut data'2 : Ptr := data'
-  let mut count'2 : UInt64 := count'
-  let mut max_count_hint' : UInt64 := max_count_hint
-  let self : Ptr ← alloc size_of_std_shared_ptr_InMemoryReader -- :667
-  std.enable_shared_from_this_ReaderImpl.shared_from_this_1444 self (this +ₚ 16)
-  let t1 : Bool ← load Bool (this +ₚ at_InMemoryEntry_InMemoryReader_ended) -- :668
-  if t1 then
-    let t2 : Ptr ← alloc size_of_std_function_11 -- :669
-    let t3 : Ptr ← alloc size_of_node_unnamed_InMemoryEntry_InMemoryReader_Pull_type
-    std.function.function_952_17 t2 t3
-    std.function.operatorCall_6 through next' node.bob.STATUS_EOS Ptr.null (cast UInt64 (0 : Int32)) t2
-    std.function.end_function through t2
-    let t4 : Int32 := node.bob.STATUS_EOS -- :670
-    std.shared_ptr_EnvironmentOptions.end_shared_ptr through self
-    return t4
-  let t5 : Bool := true -- :673
-  store (this +ₚ at_InMemoryEntry_InMemoryReader_ended) t5
-  let vec : Ptr ← alloc size_of_node_DataQueue_Vec -- :674
-  let t6 : Ptr ← load Ptr (this +ₚ at_InMemoryEntry_InMemoryReader_entry)
-  let t7 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (t6 +ₚ at_unnamed_InMemoryEntry_backing_store)
-  let t8 : Ptr ← outside.v8.v8_BackingStore_Data t7
-  let t9 : Ptr ← load Ptr (this +ₚ at_InMemoryEntry_InMemoryReader_entry)
-  let t10 : UInt64 ← load UInt64 (t9 +ₚ at_unnamed_InMemoryEntry_offset)
-  let t11 : Ptr ← forward t8 (toInt t10) 1
-  store (vec +ₚ at_DataQueue_Vec_base) t11
-  let t12 : Ptr ← load Ptr (this +ₚ at_InMemoryEntry_InMemoryReader_entry)
-  let t13 : UInt64 ← load UInt64 (t12 +ₚ at_unnamed_InMemoryEntry_byte_length)
-  store (vec +ₚ at_DataQueue_Vec_len) t13
-  let t14 : Ptr ← alloc size_of_std_function_11 -- :680
-  let t15 : Ptr ← alloc size_of_node_unnamed_InMemoryEntry_InMemoryFunctor
-  let t16 : Ptr ← load Ptr (this +ₚ at_InMemoryEntry_InMemoryReader_entry)
-  std.shared_ptr_EnvironmentOptions.shared_ptr_473 (t15 +ₚ at_InMemoryEntry_InMemoryFunctor_backing_store) (t16 +ₚ at_unnamed_InMemoryEntry_backing_store)
-  std.function.function_952_18 through t14 t15
-  std.function.operatorCall_6 through next' node.bob.STATUS_CONTINUE vec (cast UInt64 (1 : Int32)) t14
-  std.function.end_function through t14
-  InMemoryEntry.InMemoryFunctor.end_InMemoryFunctor through t15
-  let t17 : Int32 := node.bob.STATUS_CONTINUE -- :684
-  std.shared_ptr_EnvironmentOptions.end_shared_ptr through self
-  return t17
-
-/-- `node::(anonymous namespace)::NonIdempotentDataQueueReader::Pull`, src/dataqueue/queue.cc:403 :462 -/
-def unnamed.NonIdempotentDataQueueReader.Pull.from_462 (outside : Outside) (through : Through) (this : Ptr) (next' : Ptr) (options' : Int32) (data'2 : Ptr) (count'2 : UInt64) (max_count_hint' : UInt64) (self : Ptr) : M Int32 := do
-  let t33 : Ptr ← unnamed.NonIdempotentDataQueueReader.getCurrentReader outside through this -- :462
-  let mut current_reader : Ptr := t33
-  if (current_reader == Ptr.null) then -- :463
-    let t34 : Ptr ← alloc size_of_std_function_11 -- :464
-    let t35 : Ptr ← alloc size_of_node_unnamed_NonIdempotentDataQueueReader_Pull_type
-    std.function.function_952_27 t34 t35
-    std.function.operatorCall_6 through next' k.UV_EINVAL Ptr.null (cast UInt64 (0 : Int32)) t34
-    std.function.end_function through t34
-    let t36 : Int32 := k.UV_EINVAL -- :465
-    std.shared_ptr_EnvironmentOptions.end_shared_ptr through self
-    return t36
-  let t37 : Bool ← load Bool (this +ₚ at_unnamed_NonIdempotentDataQueueReader_pull_pending) -- :469
-  if (!(!t37)) then
-    let t38 : Bool ← load Bool (Ptr.to 7248 0)
-    if !t38 then
-      store ((Ptr.to 7245 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7246 0)
-      store ((Ptr.to 7245 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7247 0)
-      store ((Ptr.to 7245 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7249 0)
-      store (Ptr.to 7248 0) true
-    node.Assert outside through (Ptr.to 7245 0)
-    stop (.check "line 469")
-  let t39 : Bool := true -- :470
-  store (this +ₚ at_unnamed_NonIdempotentDataQueueReader_pull_pending) t39
-  let t40 : Ptr ← alloc size_of_std_function_12 -- :471
-  let t41 : Ptr ← alloc size_of_node_unnamed_NonIdempotentDataQueueReader_Pull_type_2
-  store t41 this
-  std.function.function_942 (t41 +ₚ 8) next'
-  store (t41 +ₚ 40) options'
-  store (t41 +ₚ 48) data'2
-  store (t41 +ₚ 56) count'2
-  store (t41 +ₚ 64) max_count_hint'
-  std.function.function_952_28 through t40 t41
-  let t42 : Int32 ← through.virtual_ZN4node3bob6SourceINS_9DataQueue3VecEE4PullENSt3__18functionIFviPKS3_mNS6_IFvmEEEEEEiPS3_mm (if current_reader == Ptr.null then Ptr.null else (current_reader +ₚ 8)) t40 options' data'2 count'2 max_count_hint'
-  let t43 : Int32 := t42
-  std.function.end_function through t40
-  NonIdempotentDataQueueReader.Pull.lambda through t41
-  let mut status : Int32 := t43
-  let t44 : Bool ← load Bool (this +ₚ at_unnamed_NonIdempotentDataQueueReader_pull_pending) -- :528
-  if (!t44) then
-    let t45 : Bool ← load Bool (this +ₚ at_unnamed_NonIdempotentDataQueueReader_ended) -- :530
-    if (!t45) then
-      let t46 : Int32 := node.bob.STATUS_CONTINUE
-      std.shared_ptr_EnvironmentOptions.end_shared_ptr through self
-      return t46
-  let t47 : Int32 := status -- :549
-  std.shared_ptr_EnvironmentOptions.end_shared_ptr through self
-  return t47
-
-/-- `node::(anonymous namespace)::NonIdempotentDataQueueReader::Pull`, src/dataqueue/queue.cc:403 -/
-def unnamed.NonIdempotentDataQueueReader.Pull (outside : Outside) (through : Through) (this : Ptr) (next' : Ptr) (options : Int32) (data' : Ptr) (count' : UInt64) (max_count_hint : UInt64) : M Int32 := do
-  let mut options' : Int32 := options
-  let mut data'2 : Ptr := data'
-  let mut count'2 : UInt64 := count'
-  let mut max_count_hint' : UInt64 := max_count_hint
-  let self : Ptr ← alloc size_of_std_shared_ptr_Reader -- :408
-  let t1 : Ptr ← alloc size_of_std_shared_ptr_2
-  std.enable_shared_from_this_ReaderImpl.shared_from_this_1444 t1 (this +ₚ 16)
-  std.shared_ptr_DataQueue.shared_ptr_490 self t1
-  std.shared_ptr_EnvironmentOptions.end_shared_ptr through t1
-  let t2 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (this +ₚ at_unnamed_NonIdempotentDataQueueReader_data_queue) -- :413
-  unnamed.DataQueueImpl.NotifyBeforePull through t2
-  let t3 : Bool ← load Bool (this +ₚ at_unnamed_NonIdempotentDataQueueReader_ended) -- :417
-  if t3 then
-    let t4 : Ptr ← alloc size_of_std_function_11 -- :418
-    let t5 : Ptr ← alloc size_of_node_unnamed_NonIdempotentDataQueueReader_Pull_type
-    std.function.function_952_23 t4 t5
-    std.function.operatorCall_6 through next' node.bob.STATUS_EOS Ptr.null (cast UInt64 (0 : Int32)) t4
-    std.function.end_function through t4
-    let t6 : Int32 := node.bob.STATUS_EOS -- :419
-    std.shared_ptr_EnvironmentOptions.end_shared_ptr through self
-    return t6
-  let t7 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (this +ₚ at_unnamed_NonIdempotentDataQueueReader_data_queue) -- :426
-  let t8 : Bool ← std.vector_double_allocator.empty (t7 +ₚ at_unnamed_DataQueueImpl_entries)
-  if t8 then
-    let part_431 : Int32 ← unnamed.NonIdempotentDataQueueReader.Pull.part_431 through this next' self -- :431
-    return part_431
-  let from_462 : Int32 ← unnamed.NonIdempotentDataQueueReader.Pull.from_462 outside through this next' options' data'2 count'2 max_count_hint' self -- :462
-  return from_462
-
-/-- `node::(anonymous namespace)::IdempotentDataQueueReader::Pull`, src/dataqueue/queue.cc:250 -/
-def unnamed.IdempotentDataQueueReader.Pull (outside : Outside) (through : Through) (this : Ptr) (next' : Ptr) (options : Int32) (data' : Ptr) (count' : UInt64) (max_count_hint : UInt64) : M Int32 := do
-  let mut options' : Int32 := options
-  let mut data'2 : Ptr := data'
-  let mut count'2 : UInt64 := count'
-  let mut max_count_hint' : UInt64 := max_count_hint
-  let self : Ptr ← alloc size_of_std_shared_ptr_Reader -- :255
-  let t1 : Ptr ← alloc size_of_std_shared_ptr
-  std.enable_shared_from_this_ReaderImpl.shared_from_this_1444 t1 (this +ₚ 16)
-  std.shared_ptr_DataQueue.shared_ptr_490 self t1
-  std.shared_ptr_EnvironmentOptions.end_shared_ptr through t1
-  let t2 : Bool ← load Bool (this +ₚ at_unnamed_IdempotentDataQueueReader_ended) -- :259
-  if t2 then
-    let t3 : Ptr ← alloc size_of_std_function_11 -- :260
-    let t4 : Ptr ← alloc size_of_node_unnamed_IdempotentDataQueueReader_Pull_type
-    std.function.function_952_30 t3 t4
-    std.function.operatorCall_6 through next' node.bob.STATUS_EOS Ptr.null (cast UInt64 (0 : Int32)) t3
-    std.function.end_function through t3
-    let t5 : Int32 := node.bob.STATUS_EOS -- :261
-    std.shared_ptr_EnvironmentOptions.end_shared_ptr through self
-    return t5
-  let t6 : Bool ← std.optional_storage_base_unsigned_int_0.has_value (this +ₚ at_unnamed_IdempotentDataQueueReader_current_index) -- :266
-  if (!t6) then
-    let t7 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (this +ₚ at_unnamed_IdempotentDataQueueReader_data_queue) -- :271
-    let t8 : Bool ← std.vector_double_allocator.empty (t7 +ₚ at_unnamed_DataQueueImpl_entries)
-    if t8 then
-      let t9 : Bool := true -- :272
-      store (this +ₚ at_unnamed_IdempotentDataQueueReader_ended) t9
-      let t10 : Ptr ← alloc size_of_std_function_11 -- :273
-      let t11 : Ptr ← alloc size_of_node_unnamed_IdempotentDataQueueReader_Pull_type
-      std.function.function_952_31 t10 t11
-      std.function.operatorCall_6 through next' node.bob.STATUS_EOS Ptr.null (cast UInt64 (0 : Int32)) t10
-      std.function.end_function through t10
-      let t12 : Int32 := node.bob.STATUS_EOS -- :274
-      std.shared_ptr_EnvironmentOptions.end_shared_ptr through self
-      return t12
-    let t13 : Ptr ← alloc 4 -- :277
-    store t13 (0 : Int32)
-    let t14 : Ptr ← std.optional_unsigned_int.operatorIs_741 (this +ₚ at_unnamed_IdempotentDataQueueReader_current_index) t13
-  let t15 : Ptr ← unnamed.IdempotentDataQueueReader.getCurrentReader outside through this -- :283
-  let mut current_reader : Ptr := t15
-  if (current_reader == Ptr.null) then -- :284
-    let t16 : Ptr ← alloc size_of_std_function_11 -- :289
-    let t17 : Ptr ← alloc size_of_node_unnamed_IdempotentDataQueueReader_Pull_type
-    std.function.function_952_32 t16 t17
-    std.function.operatorCall_6 through next' k.UV_EINVAL Ptr.null (cast UInt64 (0 : Int32)) t16
-    std.function.end_function through t16
-    let t18 : Int32 := k.UV_EINVAL -- :290
-    std.shared_ptr_EnvironmentOptions.end_shared_ptr through self
-    return t18
-  let t19 : Bool ← load Bool (this +ₚ at_unnamed_IdempotentDataQueueReader_pull_pending) -- :293
-  if (!(!t19)) then
-    let t20 : Bool ← load Bool (Ptr.to 7271 0)
-    if !t20 then
-      store ((Ptr.to 7269 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7270 0)
-      store ((Ptr.to 7269 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7247 0)
-      store ((Ptr.to 7269 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7272 0)
-      store (Ptr.to 7271 0) true
-    node.Assert outside through (Ptr.to 7269 0)
-    stop (.check "line 293")
-  let t21 : Bool := true -- :294
-  store (this +ₚ at_unnamed_IdempotentDataQueueReader_pull_pending) t21
-  let t22 : Ptr ← alloc size_of_std_function_12 -- :295
-  let t23 : Ptr ← alloc size_of_node_unnamed_IdempotentDataQueueReader_Pull_type_2
-  store t23 this
-  std.function.function_942 (t23 +ₚ 8) next'
-  std.function.function_952_33 through t22 t23
-  let t24 : Int32 ← through.virtual_ZN4node3bob6SourceINS_9DataQueue3VecEE4PullENSt3__18functionIFviPKS3_mNS6_IFvmEEEEEEiPS3_mm (if current_reader == Ptr.null then Ptr.null else (current_reader +ₚ 8)) t22 options' data'2 count'2 max_count_hint'
-  let t25 : Int32 := t24
-  std.function.end_function through t22
-  IdempotentDataQueueReader.Pull.lambda through t23
-  let mut status : Int32 := t25
-  let t26 : Bool ← load Bool (this +ₚ at_unnamed_IdempotentDataQueueReader_pull_pending) -- :334
-  if (!t26) then
-    let t27 : Bool ← load Bool (this +ₚ at_unnamed_IdempotentDataQueueReader_ended) -- :335
-    if (!t27) then
-      let t28 : Int32 := node.bob.STATUS_CONTINUE
-      std.shared_ptr_EnvironmentOptions.end_shared_ptr through self
-      return t28
-  let t29 : Int32 := status -- :354
-  std.shared_ptr_EnvironmentOptions.end_shared_ptr through self
-  return t29
 
 end NodeProgram.Gen

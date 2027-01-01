@@ -145,7 +145,7 @@ def node.NgHeader_Http2HeaderTraits.GetName.part_159 (outside : Outside) (result
   let t5 : Ptr ← node.Environment.isolate_data t4
   let static_str_map : Ptr := (t5 +ₚ at_node_IsolateData_static_str_map)
   let eternal : Ptr ← alloc size_of_v8_Eternal_String -- :160
-  let t6 : Ptr ← std.unordered_map.operatorAt_1741_11 static_str_map header_name
+  let t6 : Ptr ← std.unordered_map.operatorAt_1741_39 static_str_map header_name
   v8.Eternal_String.Eternal_45 eternal t6
   let t7 : Bool ← api_internal.IndirectHandleBase.IsEmpty eternal -- :161
   if t7 then

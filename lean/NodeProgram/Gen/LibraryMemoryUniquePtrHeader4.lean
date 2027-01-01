@@ -2,10 +2,9 @@
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader
 import NodeProgram.Gen.DepsNcryptoNcrypto
 import NodeProgram.Gen.SrcCompileCacheHeader
-import NodeProgram.Gen.Decided5
-import NodeProgram.Gen.SrcNodeFile
+import NodeProgram.Gen.Decided4
 import NodeProgram.Gen.SrcNodeWatchdog
-import NodeProgram.Gen.Decided6
+import NodeProgram.Gen.Decided5
 import NodeProgram.Gen.SrcNodeHttp2Header
 import NodeProgram.Gen.SrcNodeI18nHeader
 import NodeProgram.Gen.SrcNodeWebstorageHeader
@@ -84,11 +83,11 @@ def std.unique_ptr.end_unique_ptr_3 (through : Through) (this : Ptr) : M Unit :=
   Std.Owner.finish (Dp := ⟨0, (fun f a0 => do ncrypto.FunctionDeleter.operatorCall_22 through f a0)⟩) this
 
 /-- `std::unique_ptr::unique_ptr`, __memory/unique_ptr.h:196 -/
-def std.unique_ptr.unique_ptr_196_8 (through : Through) (this : Ptr) : M Unit := do
+def std.unique_ptr.unique_ptr_196_7 (through : Through) (this : Ptr) : M Unit := do
   Std.Owner.empty (Dp := ⟨0, (fun f a0 => do ncrypto.FunctionDeleter.operatorCall_20 through f a0)⟩) this
 
 /-- `std::unique_ptr::unique_ptr`, __memory/unique_ptr.h:196 -/
-def std.unique_ptr.unique_ptr_196_9 (through : Through) (this : Ptr) : M Unit := do
+def std.unique_ptr.unique_ptr_196_8 (through : Through) (this : Ptr) : M Unit := do
   Std.Owner.empty (Dp := ⟨0, (fun f a0 => do ncrypto.FunctionDeleter.operatorCall_21 through f a0)⟩) this
 
 /-- `std::unique_ptr::unique_ptr`, __memory/unique_ptr.h:221 -/
@@ -356,7 +355,7 @@ def std.unique_ptr.unique_ptr_202_14 (through : Through) (this : Ptr) (a0 : Ptr)
   Std.Owner.ofPointer (Dp := ⟨0, (fun f a0 => do ncrypto.FunctionDeleter.operatorCall_28 through f a0)⟩) this a0
 
 /-- `std::unique_ptr::unique_ptr`, __memory/unique_ptr.h:196 -/
-def std.unique_ptr.unique_ptr_196_10 (through : Through) (this : Ptr) : M Unit := do
+def std.unique_ptr.unique_ptr_196_9 (through : Through) (this : Ptr) : M Unit := do
   Std.Owner.empty (Dp := ⟨0, (fun f a0 => do ncrypto.FunctionDeleter.operatorCall_28 through f a0)⟩) this
 
 /-- `std::unique_ptr::unique_ptr`, __memory/unique_ptr.h:221 -/
@@ -503,10 +502,6 @@ def std.unique_ptr.unique_ptr_202_26 (through : Through) (this : Ptr) (a0 : Ptr)
 def std.unique_ptr_bignum_st_FunctionDeleter.unique_ptr_202_2 (through : Through) (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Owner.ofPointer (Dp := ⟨0, (fun f a0 => do ncrypto.FunctionDeleter.operatorCall_33 through f a0)⟩) this a0
 
-/-- `std::unique_ptr::unique_ptr`, __memory/unique_ptr.h:196 -/
-def std.unique_ptr.unique_ptr_196_6 (through : Through) (this : Ptr) : M Unit := do
-  Std.Owner.empty (Dp := ⟨0, (fun f a0 => do ncrypto.FunctionDeleter.operatorCall through f a0)⟩) this
-
 /-- `std::unique_ptr::unique_ptr`, __memory/unique_ptr.h:202 -/
 def std.unique_ptr.unique_ptr_202_28 (through : Through) (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Owner.ofPointer (Dp := ⟨0, (fun f a0 => do ncrypto.FunctionDeleter.operatorCall_8 through f a0)⟩) this a0
@@ -520,7 +515,7 @@ def std.unique_ptr_x509_st_FunctionDeleter.unique_ptr_196 (through : Through) (t
   Std.Owner.empty (Dp := ⟨0, (fun f a0 => do ncrypto.FunctionDeleter.operatorCall_24 through f a0)⟩) this
 
 /-- `std::unique_ptr::unique_ptr`, __memory/unique_ptr.h:196 -/
-def std.unique_ptr.unique_ptr_196_7 (outside : Outside) (this : Ptr) : M Unit := do
+def std.unique_ptr.unique_ptr_196_6 (outside : Outside) (this : Ptr) : M Unit := do
   Std.Owner.empty (Dp := ⟨0, (fun f a0 => do ncrypto.StackOfXASN1Deleter.operatorCall outside f a0)⟩) this
 
 /-- `std::unique_ptr::reset`, __memory/unique_ptr.h:296 -/
@@ -556,31 +551,11 @@ def std.unique_ptr.end_unique_ptr_34 (through : Through) (this : Ptr) : M Unit :
   Std.Owner.finish (Dp := ⟨0, (fun f a0 => do ncrypto.FunctionDeleter.operatorCall_17 through f a0)⟩) this
 
 /-- `std::make_unique`, __memory/unique_ptr.h:766 -/
-def std.make_unique_73 (outside : Outside) (result : Ptr) : M Unit := do
+def std.make_unique_75 (outside : Outside) (result : Ptr) : M Unit := do
   Std.Owner.made (bytes := size_of_node_PosixSymbolDebuggingContext) (make := fun p => Std.made_135 outside p) result
 
-/-- `std::default_delete::operator()`, __memory/unique_ptr.h:75 -/
-def std.default_delete_ScannedDirectory.operatorCall (this : Ptr) (ptr : Ptr) : M Unit := do
-  let mut ptr' : Ptr := ptr
-  let t1 : Ptr := ptr' -- :78
-  if t1 != Ptr.null then
-    unnamed.ScannedDirectory.end_ScannedDirectory t1
-    free t1
-
-/-- `std::unique_ptr::~unique_ptr`, __memory/unique_ptr.h:269 -/
-def std.unique_ptr.end_unique_ptr_123 (this : Ptr) : M Unit := do
-  Std.Owner.finish (Dp := ⟨0, (fun f a0 => do std.default_delete_ScannedDirectory.operatorCall f a0)⟩) this
-
-/-- `std::unique_ptr::operator=`, __memory/unique_ptr.h:239 -/
-def std.unique_ptr.operatorIs_239_24 (this : Ptr) (a0 : Ptr) : M Ptr := do
-  return (← Std.Owner.assign (Dp := ⟨0, (fun f a0 => do std.default_delete_ScannedDirectory.operatorCall f a0)⟩) (up := 0) this a0)
-
-/-- `std::unique_ptr::unique_ptr`, __memory/unique_ptr.h:221 -/
-def std.unique_ptr.unique_ptr_221_18 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Owner.ofMoved (Dp := ⟨0, (fun f a0 => do std.default_delete_ScannedDirectory.operatorCall f a0)⟩) (up := 0) this a0
-
 /-- `std::make_unique`, __memory/unique_ptr.h:766 -/
-def std.make_unique_84 (through : Through) (result : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
+def std.make_unique_86 (through : Through) (result : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
   Std.Owner.made (bytes := size_of_node_CallbackQueue_CallbackImpl_13) (make := fun p => Std.made_153 through p a0 a1) result
 
 /-- `std::make_unique`, __memory/unique_ptr.h:766 -/
@@ -596,7 +571,7 @@ def std.default_delete_CompileCacheEntry.operatorCall (outside : Outside) (this 
     free t1
 
 /-- `std::unique_ptr::~unique_ptr`, __memory/unique_ptr.h:269 -/
-def std.unique_ptr.end_unique_ptr_90 (outside : Outside) (this : Ptr) : M Unit := do
+def std.unique_ptr.end_unique_ptr_94 (outside : Outside) (this : Ptr) : M Unit := do
   Std.Owner.finish (Dp := ⟨0, (fun f a0 => do std.default_delete_CompileCacheEntry.operatorCall outside f a0)⟩) this
 
 /-- `std::unique_ptr::operator=`, __memory/unique_ptr.h:239 -/
@@ -608,7 +583,7 @@ def std.unique_ptr.unique_ptr_221_11 (outside : Outside) (this : Ptr) (a0 : Ptr)
   Std.Owner.ofMoved (Dp := ⟨0, (fun f a0 => do std.default_delete_CompileCacheEntry.operatorCall outside f a0)⟩) (up := 0) this a0
 
 /-- `std::make_unique`, __memory/unique_ptr.h:766 -/
-def std.make_unique_81 (result : Ptr) (a0 : Ptr) : M Unit := do
+def std.make_unique_83 (result : Ptr) (a0 : Ptr) : M Unit := do
   Std.Owner.made (bytes := size_of_node_TrackingTraceStateObserver) (make := fun p => Std.made_146 p a0) result
 
 /-- `std::make_unique`, __memory/unique_ptr.h:766 -/
@@ -628,8 +603,12 @@ def std.make_unique_57 (result : Ptr) : M Unit := do
   Std.Owner.made (bytes := size_of_std_set) (make := fun p => Std.made_97 p) result
 
 /-- `std::make_unique`, __memory/unique_ptr.h:766 -/
-def std.make_unique_83 (through : Through) (result : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
+def std.make_unique_85 (through : Through) (result : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
   Std.Owner.made (bytes := size_of_node_CallbackQueue_CallbackImpl_12) (make := fun p => Std.made_152 through p a0 a1) result
+
+/-- `std::make_unique`, __memory/unique_ptr.h:766 -/
+def std.make_unique_120 (result : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Owner.made (bytes := size_of_node_unnamed_PlatformWorkerData) (make := fun p => Std.made_293 p a0) result
 
 /-- `std::default_delete::operator()`, __memory/unique_ptr.h:75 -/
 def std.default_delete_ProcessTimeoutWatchdog.operatorCall (outside : Outside) (through : Through) (this : Ptr) (ptr : Ptr) : M Unit := do
@@ -644,11 +623,11 @@ def std.unique_ptr.unique_ptr_199_13 (outside : Outside) (through : Through) (th
   Std.Owner.ofNull (Dp := ⟨0, (fun f a0 => do std.default_delete_ProcessTimeoutWatchdog.operatorCall outside through f a0)⟩) this a0
 
 /-- `std::unique_ptr::unique_ptr`, __memory/unique_ptr.h:202 -/
-def std.unique_ptr.unique_ptr_202_63 (outside : Outside) (through : Through) (this : Ptr) (a0 : Ptr) : M Unit := do
+def std.unique_ptr.unique_ptr_202_72 (outside : Outside) (through : Through) (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Owner.ofPointer (Dp := ⟨0, (fun f a0 => do std.default_delete_ProcessTimeoutWatchdog.operatorCall outside through f a0)⟩) this a0
 
 /-- `std::unique_ptr::~unique_ptr`, __memory/unique_ptr.h:269 -/
-def std.unique_ptr.end_unique_ptr_132 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
+def std.unique_ptr.end_unique_ptr_170 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   Std.Owner.finish (Dp := ⟨0, (fun f a0 => do std.default_delete_ProcessTimeoutWatchdog.operatorCall outside through f a0)⟩) this
 
 /-- `std::unique_ptr::operator=`, __memory/unique_ptr.h:239 -/
@@ -656,80 +635,68 @@ def std.unique_ptr.operatorIs_239_27 (outside : Outside) (through : Through) (th
   return (← Std.Owner.assign (Dp := ⟨0, (fun f a0 => do std.default_delete_ProcessTimeoutWatchdog.operatorCall outside through f a0)⟩) (up := 0) this a0)
 
 /-- `std::unique_ptr::unique_ptr`, __memory/unique_ptr.h:196 -/
-def std.unique_ptr.unique_ptr_196_35 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
+def std.unique_ptr.unique_ptr_196_40 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   Std.Owner.empty (Dp := ⟨0, (fun f a0 => do std.default_delete_ProcessTimeoutWatchdog.operatorCall outside through f a0)⟩) this
 
-/-- `std::make_unique`, __memory/unique_ptr.h:766 -/
-def std.make_unique_93 (result : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Owner.made (bytes := size_of_node_fs_unnamed_ScannedDirectory) (make := fun p => Std.made_212 p a0) result
-
-/-- `std::make_unique`, __memory/unique_ptr.h:766 -/
-def std.make_unique_92 (result : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Owner.made (bytes := size_of_node_fs_unnamed_ScannedDirectory) (make := fun p => Std.made_211 p a0) result
-
 /-- `std::unique_ptr::reset`, __memory/unique_ptr.h:296 -/
-def std.unique_ptr.reset_27 (through : Through) (this : Ptr) (a0 : Ptr) : M Unit := do
+def std.unique_ptr.reset_31 (through : Through) (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Owner.reset (Dp := ⟨0, (fun f a0 => do http2.Nghttp2Deleter.operatorCall_3 through f a0)⟩) this a0
 
 /-- `std::unique_ptr::unique_ptr`, __memory/unique_ptr.h:196 -/
-def std.unique_ptr.unique_ptr_196_31 (through : Through) (this : Ptr) : M Unit := do
+def std.unique_ptr.unique_ptr_196_35 (through : Through) (this : Ptr) : M Unit := do
   Std.Owner.empty (Dp := ⟨0, (fun f a0 => do http2.Nghttp2Deleter.operatorCall_3 through f a0)⟩) this
 
 /-- `std::unique_ptr::~unique_ptr`, __memory/unique_ptr.h:269 -/
-def std.unique_ptr.end_unique_ptr_129 (through : Through) (this : Ptr) : M Unit := do
+def std.unique_ptr.end_unique_ptr_160 (through : Through) (this : Ptr) : M Unit := do
   Std.Owner.finish (Dp := ⟨0, (fun f a0 => do http2.Nghttp2Deleter.operatorCall_3 through f a0)⟩) this
 
 /-- `std::unique_ptr::reset`, __memory/unique_ptr.h:296 -/
-def std.unique_ptr.reset_25 (through : Through) (this : Ptr) (a0 : Ptr) : M Unit := do
+def std.unique_ptr.reset_29 (through : Through) (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Owner.reset (Dp := ⟨0, (fun f a0 => do http2.Nghttp2Deleter.operatorCall_2 through f a0)⟩) this a0
 
 /-- `std::unique_ptr::unique_ptr`, __memory/unique_ptr.h:196 -/
-def std.unique_ptr.unique_ptr_196_29 (through : Through) (this : Ptr) : M Unit := do
+def std.unique_ptr.unique_ptr_196_33 (through : Through) (this : Ptr) : M Unit := do
   Std.Owner.empty (Dp := ⟨0, (fun f a0 => do http2.Nghttp2Deleter.operatorCall_2 through f a0)⟩) this
 
 /-- `std::unique_ptr::~unique_ptr`, __memory/unique_ptr.h:269 -/
-def std.unique_ptr.end_unique_ptr_127 (through : Through) (this : Ptr) : M Unit := do
+def std.unique_ptr.end_unique_ptr_158 (through : Through) (this : Ptr) : M Unit := do
   Std.Owner.finish (Dp := ⟨0, (fun f a0 => do http2.Nghttp2Deleter.operatorCall_2 through f a0)⟩) this
 
 /-- `std::unique_ptr::unique_ptr`, __memory/unique_ptr.h:196 -/
-def std.unique_ptr.unique_ptr_196_30 (through : Through) (this : Ptr) : M Unit := do
+def std.unique_ptr.unique_ptr_196_34 (through : Through) (this : Ptr) : M Unit := do
   Std.Owner.empty (Dp := ⟨0, (fun f a0 => do http2.Nghttp2Deleter.operatorCall through f a0)⟩) this
 
 /-- `std::unique_ptr::reset`, __memory/unique_ptr.h:296 -/
-def std.unique_ptr.reset_26 (through : Through) (this : Ptr) (a0 : Ptr) : M Unit := do
+def std.unique_ptr.reset_30 (through : Through) (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Owner.reset (Dp := ⟨0, (fun f a0 => do http2.Nghttp2Deleter.operatorCall through f a0)⟩) this a0
 
 /-- `std::unique_ptr::~unique_ptr`, __memory/unique_ptr.h:269 -/
-def std.unique_ptr.end_unique_ptr_128 (through : Through) (this : Ptr) : M Unit := do
+def std.unique_ptr.end_unique_ptr_159 (through : Through) (this : Ptr) : M Unit := do
   Std.Owner.finish (Dp := ⟨0, (fun f a0 => do http2.Nghttp2Deleter.operatorCall through f a0)⟩) this
 
 /-- `std::unique_ptr::unique_ptr`, __memory/unique_ptr.h:202 -/
-def std.unique_ptr.unique_ptr_202_56 (outside : Outside) (this : Ptr) (a0 : Ptr) : M Unit := do
+def std.unique_ptr.unique_ptr_202_63 (outside : Outside) (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Owner.ofPointer (Dp := ⟨0, (fun f a0 => do i18n.ConverterDeleter.operatorCall outside f a0)⟩) this a0
 
 /-- `std::unique_ptr::~unique_ptr`, __memory/unique_ptr.h:269 -/
-def std.unique_ptr.end_unique_ptr_130 (outside : Outside) (this : Ptr) : M Unit := do
+def std.unique_ptr.end_unique_ptr_167 (outside : Outside) (this : Ptr) : M Unit := do
   Std.Owner.finish (Dp := ⟨0, (fun f a0 => do i18n.ConverterDeleter.operatorCall outside f a0)⟩) this
 
 /-- `std::unique_ptr::unique_ptr`, __memory/unique_ptr.h:196 -/
-def std.unique_ptr.unique_ptr_196_32 (outside : Outside) (this : Ptr) : M Unit := do
+def std.unique_ptr.unique_ptr_196_36 (outside : Outside) (this : Ptr) : M Unit := do
   Std.Owner.empty (Dp := ⟨0, (fun f a0 => do i18n.ConverterDeleter.operatorCall outside f a0)⟩) this
 
 /-- `std::unique_ptr::reset`, __memory/unique_ptr.h:296 -/
-def std.unique_ptr.reset_28 (outside : Outside) (this : Ptr) (a0 : Ptr) : M Unit := do
+def std.unique_ptr.reset_32 (outside : Outside) (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Owner.reset (Dp := ⟨0, (fun f a0 => do i18n.ConverterDeleter.operatorCall outside f a0)⟩) this a0
 
 /-- `std::make_unique`, __memory/unique_ptr.h:766 -/
-def std.make_unique_111 (through : Through) (result : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
+def std.make_unique_118 (through : Through) (result : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
   Std.Owner.made (bytes := size_of_node_TaskQueueEntry) (make := fun p => Std.made_291 through p a0 a1) result
 
 /-- `std::make_unique`, __memory/unique_ptr.h:766 -/
-def std.make_unique_110 (through : Through) (result : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
+def std.make_unique_117 (through : Through) (result : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
   Std.Owner.made (bytes := size_of_node_TaskQueueEntry) (make := fun p => Std.made_290 through p a0 a1) result
-
-/-- `std::make_unique`, __memory/unique_ptr.h:766 -/
-def std.make_unique_122 (result : Ptr) : M Unit := do
-  Std.Owner.made (bytes := size_of_node_JSONOutputStream) (make := fun p => Std.made_332 p) result
 
 /-- `std::unique_ptr::~unique_ptr`, __memory/unique_ptr.h:269 -/
 def std.unique_ptr_sqlite3_stmt_stmt_deleter.end_unique_ptr (outside : Outside) (this : Ptr) : M Unit := do
@@ -762,17 +729,5 @@ def std.unique_ptr_sqlite3_conn_deleter.operatorIs_271 (outside : Outside) (thro
 /-- `std::unique_ptr::unique_ptr`, __memory/unique_ptr.h:196 -/
 def std.unique_ptr_sqlite3_conn_deleter.unique_ptr_196 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   Std.Owner.empty (Dp := ⟨0, (fun f a0 => do webstorage.conn_deleter.operatorCall outside through f a0)⟩) this
-
-/-- `std::make_unique`, __memory/unique_ptr.h:766 -/
-def std.make_unique_123 (result : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Owner.made (bytes := size_of_node_BaseObjectPtrImpl_WorkerHeapSnapshotTaker_0) (make := fun p => Std.made_334 p a0) result
-
-/-- `std::make_unique`, __memory/unique_ptr.h:766 -/
-def std.make_unique_125 (result : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Owner.made (bytes := size_of_node_BaseObjectPtrImpl_19) (make := fun p => Std.made_336 p a0) result
-
-/-- `std::make_unique`, __memory/unique_ptr.h:766 -/
-def std.make_unique_126 (result : Ptr) : M Unit := do
-  Std.Owner.made (bytes := size_of_node_JSONOutputStream) (make := fun p => Std.made_337 p) result
 
 end NodeProgram.Gen

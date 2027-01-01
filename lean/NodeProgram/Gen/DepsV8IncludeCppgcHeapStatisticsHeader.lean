@@ -18,6 +18,6 @@ def HeapStatistics.FreeListStatistics.end_FreeListStatistics (this : Ptr) : M Un
 
 /-- `cppgc::HeapStatistics::PageStatistics::~PageStatistics`, deps/v8/include/cppgc/heap-statistics.h:51 -/
 def HeapStatistics.PageStatistics.end_PageStatistics (this : Ptr) : M Unit := do
-  std.vector.end_vector_16 (this +ₚ at_HeapStatistics_PageStatistics_object_statistics) -- :51
+  std.vector.end_vector_20 (this +ₚ at_HeapStatistics_PageStatistics_object_statistics) -- :51
 
 end NodeProgram.Gen

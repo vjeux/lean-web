@@ -7,14 +7,14 @@ import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcEnvInlHeader2
+import NodeProgram.Gen.DepsNcryptoNcrypto2
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader2
 import NodeProgram.Gen.DepsNcryptoNcrypto3
-import NodeProgram.Gen.DepsNcryptoNcrypto4
 import NodeProgram.Gen.DepsNcryptoNcrypto5
 import NodeProgram.Gen.DepsNcryptoNcrypto6
 import NodeProgram.Gen.DepsNcryptoNcrypto9
 import NodeProgram.Gen.SrcCryptoCryptoCommon
-import NodeProgram.Gen.SrcCryptoCryptoX5093
+import NodeProgram.Gen.SrcCryptoCryptoX5092
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -246,7 +246,7 @@ def node.crypto.GetPeerCert.from_315 (outside : Outside) (through : Through) (re
   if (!t26) then
     zero size_of_v8_MaybeLocal_Value result
     v8.MaybeLocal_Value.MaybeLocal_739 result
-    std.unique_ptr.end_unique_ptr_95 outside peer_certs
+    std.unique_ptr.end_unique_ptr_100 outside peer_certs
     ncrypto.X509Pointer.end_X509Pointer through cert
     ncrypto.ClearErrorOnReturn.end_ClearErrorOnReturn outside clear_error_on_return
     return ()
@@ -274,7 +274,7 @@ def node.crypto.GetPeerCert.from_315 (outside : Outside) (through : Through) (re
   if (!t33) then
     zero size_of_v8_MaybeLocal_Value result
     v8.MaybeLocal_Value.MaybeLocal_739 result
-    std.unique_ptr.end_unique_ptr_95 outside peer_certs
+    std.unique_ptr.end_unique_ptr_100 outside peer_certs
     ncrypto.X509Pointer.end_X509Pointer through cert
     ncrypto.ClearErrorOnReturn.end_ClearErrorOnReturn outside clear_error_on_return
     return ()
@@ -346,7 +346,7 @@ def node.crypto.GetPeerCert (outside : Outside) (through : Through) (result : Pt
     let t19 : Ptr ← node.Environment.isolate env'
     outside.v8.v8_Undefined t18 t19
     v8.MaybeLocal_Value.MaybeLocal_745 result t18
-    std.unique_ptr.end_unique_ptr_95 outside peer_certs
+    std.unique_ptr.end_unique_ptr_100 outside peer_certs
     ncrypto.X509Pointer.end_X509Pointer through cert
     ncrypto.ClearErrorOnReturn.end_ClearErrorOnReturn outside clear_error_on_return
     return ()

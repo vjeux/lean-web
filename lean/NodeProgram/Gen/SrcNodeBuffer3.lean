@@ -907,7 +907,7 @@ def Buffer.unnamed.AllocateUnsafeArrayBuffer (outside : Outside) (through : Thro
     node.THROW_ERR_MEMORY_ALLOCATION_FAILED outside through env' -- :1858
     zero size_of_v8_MaybeLocal_ArrayBuffer result -- :1859
     v8.MaybeLocal_ArrayBuffer.MaybeLocal_739 result
-    std.unique_ptr.end_unique_ptr_94 outside store_
+    std.unique_ptr.end_unique_ptr_99 outside store_
     return ()
   let t13 : Ptr ← alloc size_of_v8_Local_ArrayBuffer -- :1862
   let t14 : Ptr ← alloc size_of_std_shared_ptr_BackingStore
@@ -915,7 +915,7 @@ def Buffer.unnamed.AllocateUnsafeArrayBuffer (outside : Outside) (through : Thro
   outside.v8.v8_ArrayBuffer_New_2 t13 isolate t14
   v8.MaybeLocal_ArrayBuffer.MaybeLocal_745 result t13
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through t14
-  std.unique_ptr.end_unique_ptr_94 outside store_
+  std.unique_ptr.end_unique_ptr_99 outside store_
   return ()
 
 /-- `node::Buffer::(anonymous namespace)::CreateUnsafeArrayBuffer`, src/node_buffer.cc:1865 -/

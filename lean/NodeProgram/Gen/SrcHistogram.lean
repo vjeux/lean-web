@@ -10,7 +10,6 @@ import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcNodeMutexHeader
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
-import NodeProgram.Gen.LibraryUtilityPairHeader
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcUtilHeader2
 import NodeProgram.Gen.SrcNodeMutexHeader2
@@ -19,7 +18,6 @@ import NodeProgram.Gen.SrcNodeExternalReferenceHeader
 import NodeProgram.Gen.DepsHistogramSrcHdrHistogram
 import NodeProgram.Gen.LibraryLimits
 import NodeProgram.Gen.SrcUtil2
-import NodeProgram.Gen.LibraryVectorVectorHeader3
 import NodeProgram.Gen.LibraryNumbers
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -536,7 +534,7 @@ def node.Histogram.PercentilesAt (outside : Outside) (through : Through) (this :
 def node.Histogram.Histogram_61 (outside : Outside) (through : Through) (this : Ptr) (histogram : Ptr) (options : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
   store this (Ptr.code 2738)
-  std.unique_ptr.unique_ptr_221_16 through (this +ₚ at_node_Histogram_histogram) histogram
+  std.unique_ptr.unique_ptr_221_17 through (this +ₚ at_node_Histogram_histogram) histogram
   store (this +ₚ at_node_Histogram_prev) (cast UInt64 (0 : Int32))
   store (this +ₚ at_node_Histogram_exceeds) (cast UInt64 (0 : Int32))
   store (this +ₚ at_node_Histogram_reset_count) (cast UInt64 (0 : Int32))
@@ -687,112 +685,6 @@ def node.kKeyMin : M UInt64 := do
 /-- `node::kKeyTotalCount`, src/histogram.cc:1274 -/
 def node.kKeyTotalCount : M UInt64 := do
   return (cast UInt64 (4 : Int32))
-
-/-- `node::Histogram::Import`, src/histogram.cc:1693 :1899 -/
-def node.Histogram.Import.from_1899 (through : Through) (result : Ptr) (total_count : Ptr) (min_value : Ptr) (max_value : Ptr) (has_key : Ptr) (sparse_counts : Ptr) (ewma_alpha : Ptr) (ewma_mean : Ptr) (ewma_variance : Ptr) (ewma_error_rate : Ptr) (histogram : Ptr) : M Unit := do
-  let t143 : UInt64 ← node.kKeyTotalCount -- :1899
-  let t144 : Bool ← Histogram.Import.operatorCall has_key t143
-  let mut t149 : Bool := t144
-  if t149 then
-    let t145 : Int64 ← load Int64 total_count
-    let t146 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore histogram
-    let t147 : Ptr ← std.unique_ptr.operatorMinusMore (t146 +ₚ at_node_Histogram_histogram)
-    let t148 : Int64 ← load Int64 (t147 +ₚ at_hdr_histogram_total_count)
-    t149 := (t145 != t148)
-  let t150 : Bool := t149
-  if t150 then
-    std.shared_ptr_DataQueue.shared_ptr_328 result Ptr.null -- :1901
-    std.shared_ptr_EnvironmentOptions.end_shared_ptr through histogram
-    std.vector_pair_allocator.end_vector_3 sparse_counts
-    return ()
-  let t151 : UInt64 ← node.kKeyMin -- :1903
-  let t152 : Bool ← Histogram.Import.operatorCall has_key t151
-  if t152 then
-    let t153 : Int64 ← load Int64 min_value
-    let t154 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore histogram
-    let t155 : Ptr ← std.unique_ptr.operatorMinusMore (t154 +ₚ at_node_Histogram_histogram)
-    let t156 : Int64 := t153
-    store (t155 +ₚ at_hdr_histogram_min_value) t156
-  let t157 : UInt64 ← node.kKeyMax -- :1904
-  let t158 : Bool ← Histogram.Import.operatorCall has_key t157
-  if t158 then
-    let t159 : Int64 ← load Int64 max_value
-    let t160 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore histogram
-    let t161 : Ptr ← std.unique_ptr.operatorMinusMore (t160 +ₚ at_node_Histogram_histogram)
-    let t162 : Int64 := t159
-    store (t161 +ₚ at_hdr_histogram_max_value) t162
-  let t163 : Double ← load Double ewma_alpha -- :1907
-  if (Double.lt (Double.ofWhole (0 : Int32)) t163) then
-    let t164 : Double ← load Double ewma_mean -- :1908
-    let t165 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore histogram
-    let t166 : Double := t164
-    store (t165 +ₚ at_node_Histogram_ewma_mean) t166
-    let t167 : Double ← load Double ewma_variance -- :1909
-    let t168 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore histogram
-    let t169 : Double := t167
-    store (t168 +ₚ at_node_Histogram_ewma_variance) t169
-    let t170 : Double ← load Double ewma_error_rate -- :1910
-    let t171 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore histogram
-    let t172 : Double := t170
-    store (t171 +ₚ at_node_Histogram_ewma_error_rate) t172
-    let t173 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore histogram -- :1911
-    let t174 : Bool := true
-    store (t173 +ₚ at_node_Histogram_ewma_initialized) t174
-  std.shared_ptr_Data.shared_ptr_484 result histogram -- :1914
-  std.shared_ptr_EnvironmentOptions.end_shared_ptr through histogram
-  std.vector_pair_allocator.end_vector_3 sparse_counts
-  return ()
-
-/-- `node::Histogram::Import`, src/histogram.cc:1693 :1882 -/
-def node.Histogram.Import.loop_1882 (through : Through) (result : Ptr) (counts_len : Ptr) (sparse_counts : Ptr) (histogram : Ptr) (observed_total_count₀ : Int64) (begin1 : Ptr) (end1 : Ptr) : M (Option Unit × Int64) := do
-  let mut observed_total_count : Int64 := observed_total_count₀
-  let mut back : Option Unit := none
-  for _ in Rounds.mk do -- :1882
-    let t110 : Bool ← std.operatorIsIs_2 begin1 end1
-    if !(!t110) then
-      break
-    let t111 : Ptr ← std.wrap_iter.operatorStar begin1
-    let unnamed' : Ptr := t111
-    let t112 : Ptr ← std.get_8 unnamed'
-    let idx : Ptr := t112
-    let t113 : Ptr ← std.get_9 unnamed'
-    let cnt' : Ptr := t113
-    let t114 : Int32 ← load Int32 idx -- :1883
-    let mut t117 : Bool := (decide (t114 < (0 : Int32)))
-    if !t117 then
-      let t115 : Int32 ← load Int32 idx
-      let t116 : Int32 ← load Int32 counts_len
-      t117 := (decide (t115 ≥ t116))
-    let t118 : Bool := t117
-    if t118 then
-      std.shared_ptr_DataQueue.shared_ptr_328 result Ptr.null
-      std.shared_ptr_EnvironmentOptions.end_shared_ptr through histogram
-      std.vector_pair_allocator.end_vector_3 sparse_counts
-      back := some ()
-      break
-    let t119 : Int64 ← load Int64 cnt' -- :1885
-    let t120 : Int64 ← std.numeric_limits_long.max
-    let t121 : Int64 ← sub t120 observed_total_count
-    if (decide (t119 > t121)) then
-      std.shared_ptr_DataQueue.shared_ptr_328 result Ptr.null -- :1886
-      std.shared_ptr_EnvironmentOptions.end_shared_ptr through histogram
-      std.vector_pair_allocator.end_vector_3 sparse_counts
-      back := some ()
-      break
-    let t122 : Int64 ← load Int64 cnt' -- :1888
-    let t123 : Int64 ← add observed_total_count t122
-    let t124 : Int64 := t123
-    observed_total_count := t124
-    let t125 : Int64 ← load Int64 cnt' -- :1889
-    let t126 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore histogram
-    let t127 : Ptr ← std.unique_ptr.operatorMinusMore (t126 +ₚ at_node_Histogram_histogram)
-    let t128 : Ptr ← load Ptr (t127 +ₚ at_hdr_histogram_counts)
-    let t129 : Int32 ← load Int32 idx
-    let t130 : Ptr ← forward t128 (toInt t129) 8
-    let t131 : Int64 := t125
-    store t130 t131
-    let t132 : Ptr ← std.wrap_iter.operatorPlusPlus_64_3 begin1
-  return (back, observed_total_count)
 
 /-- `node::kStrictExportVersion`, src/histogram.cc:1267 -/
 def node.kStrictExportVersion : M UInt64 := do
@@ -1040,94 +932,10 @@ def node.unnamed.CborReadInt64 (p : Ptr) (end_' : Ptr) (val : Ptr) : M Bool := d
   store val' t8
   return true -- :1184
 
-/-- `node::Histogram::Import`, src/histogram.cc:1693 :1801 -/
-def node.Histogram.Import.loop_1801 (result : Ptr) (p : Ptr) (end_' : Ptr) (sparse_counts : Ptr) (arr_len : Ptr) (acc_idx₀ : Int64) (j₀ : UInt64) : M (Option Unit × Int64 × UInt64) := do
-  let mut acc_idx : Int64 := acc_idx₀
-  let mut j : UInt64 := j₀
-  let mut back : Option Unit := none
-  for _ in Rounds.mk do -- :1801
-    let t46 : UInt64 ← load UInt64 arr_len
-    if !(decide (j < t46)) then
-      break
-    let delta : Ptr ← alloc 4 -- :1802
-    let cnt : Ptr ← alloc 8 -- :1803
-    let t47 : Bool ← node.unnamed.CborReadInt32 p end_' delta -- :1804
-    if (!t47) then
-      std.shared_ptr_DataQueue.shared_ptr_328 result Ptr.null
-      std.vector_pair_allocator.end_vector_3 sparse_counts
-      back := some ()
-      break
-    let t48 : Bool ← node.unnamed.CborReadInt64 p end_' cnt -- :1805
-    if (!t48) then
-      std.shared_ptr_DataQueue.shared_ptr_328 result Ptr.null
-      std.vector_pair_allocator.end_vector_3 sparse_counts
-      back := some ()
-      break
-    let mut t50 : Bool := (decide (j > (cast UInt64 (0 : Int32)))) -- :1808
-    if t50 then
-      let t49 : Int32 ← load Int32 delta
-      t50 := (t49 == (0 : Int32))
-    let t51 : Bool := t50
-    if t51 then
-      std.shared_ptr_DataQueue.shared_ptr_328 result Ptr.null
-      std.vector_pair_allocator.end_vector_3 sparse_counts
-      back := some ()
-      break
-    let t52 : Int32 ← load Int32 delta -- :1809
-    let t53 : Int64 ← add acc_idx (cast Int64 t52)
-    let t54 : Int64 := t53
-    acc_idx := t54
-    let t55 : Int32 ← std.numeric_limits_int.max -- :1810
-    if (decide (acc_idx > (cast Int64 t55))) then
-      std.shared_ptr_DataQueue.shared_ptr_328 result Ptr.null
-      std.vector_pair_allocator.end_vector_3 sparse_counts
-      back := some ()
-      break
-    let t56 : Ptr ← alloc 4 -- :1811
-    store t56 (cast Int32 acc_idx)
-    let t57 : Ptr ← std.vector_pair_allocator.emplace_back_3 sparse_counts t56 cnt
-    let t58 : UInt64 := (j + (cast UInt64 (2 : Int32)))
-    j := t58
-  return (back, acc_idx, j)
-
 /-- `node::kCborArray`, src/histogram.cc:1062 -/
 def node.kCborArray : M UInt8 := do
   let t1 : Int32 ← shiftLeft (4 : Int32) (5 : Int32)
   return (cast UInt8 t1)
-
-/-- `node::Histogram::Import`, src/histogram.cc:1693 :1788 -/
-def node.Histogram.Import.part_1788_2 (result : Ptr) (p : Ptr) (end_' : Ptr) (sparse_counts : Ptr) : M (Option Unit) := do
-  let arr_len : Ptr ← alloc 8 -- :1791
-  let t37 : UInt8 ← node.kCborArray -- :1792
-  let t38 : Bool ← node.unnamed.CborReadArgument p end_' t37 arr_len
-  if (!t38) then
-    std.shared_ptr_DataQueue.shared_ptr_328 result Ptr.null
-    std.vector_pair_allocator.end_vector_3 sparse_counts
-    return some ()
-  let t39 : UInt64 ← load UInt64 arr_len -- :1793
-  let t40 : UInt64 ← remainder t39 (cast UInt64 (2 : Int32))
-  if (t40 != (cast UInt64 (0 : Int32))) then
-    std.shared_ptr_DataQueue.shared_ptr_328 result Ptr.null
-    std.vector_pair_allocator.end_vector_3 sparse_counts
-    return some ()
-  let t41 : UInt64 ← load UInt64 arr_len -- :1798
-  let t42 : Ptr ← load Ptr p
-  let t43 : Int ← Node.Cpp.distance end_' t42 1
-  if (decide (t41 > (cast UInt64 (ofInt t43 : Int64)))) then
-    std.shared_ptr_DataQueue.shared_ptr_328 result Ptr.null
-    std.vector_pair_allocator.end_vector_3 sparse_counts
-    return some ()
-  let t44 : UInt64 ← load UInt64 arr_len -- :1799
-  let t45 : UInt64 ← quotient t44 (cast UInt64 (2 : Int32))
-  std.vector_pair_allocator.reserve sparse_counts t45
-  let mut acc_idx : Int64 := (cast Int64 (0 : Int32)) -- :1800
-  let mut j : UInt64 := (cast UInt64 (0 : Int32)) -- :1801
-  let loop_1801 : (Option Unit × Int64 × UInt64) ← node.Histogram.Import.loop_1801 result p end_' sparse_counts arr_len acc_idx j -- :1801
-  acc_idx := loop_1801.2.1
-  j := loop_1801.2.2
-  if let some answer := loop_1801.1 then
-    return some answer
-  return none -- :1813
 
 /-- `node::kCborFloat64`, src/histogram.cc:1064 -/
 def node.kCborFloat64 : M UInt8 := do
@@ -1218,34 +1026,6 @@ def node.unnamed.CborReadNumber (p : Ptr) (end_' : Ptr) (val : Ptr) : M Bool := 
   store val' t9
   return true -- :1205
 
-/-- `node::Histogram::Import`, src/histogram.cc:1693 :1834 -/
-def node.Histogram.Import.part_1834 (result : Ptr) (p : Ptr) (end_' : Ptr) (sparse_counts : Ptr) (ewma_mean : Ptr) (ewma_variance : Ptr) (ewma_error_rate : Ptr) (threshold : Ptr) (t73 : UInt64) : M (Option Unit) := do
-  if t73 == (1 : UInt64) then
-    let t75 : Bool ← node.unnamed.CborReadNumber p end_' ewma_mean -- :1834
-    if (!t75) then
-      std.shared_ptr_DataQueue.shared_ptr_328 result Ptr.null
-      std.vector_pair_allocator.end_vector_3 sparse_counts
-      return some ()
-  else if t73 == (2 : UInt64) then
-    let t76 : Bool ← node.unnamed.CborReadNumber p end_' ewma_variance -- :1837
-    if (!t76) then
-      std.shared_ptr_DataQueue.shared_ptr_328 result Ptr.null
-      std.vector_pair_allocator.end_vector_3 sparse_counts
-      return some ()
-  else if t73 == (3 : UInt64) then
-    let t77 : Bool ← node.unnamed.CborReadNumber p end_' ewma_error_rate -- :1840
-    if (!t77) then
-      std.shared_ptr_DataQueue.shared_ptr_328 result Ptr.null
-      std.vector_pair_allocator.end_vector_3 sparse_counts
-      return some ()
-  else if t73 == (4 : UInt64) then
-    let t78 : Bool ← node.unnamed.CborReadInt64 p end_' threshold -- :1843
-    if (!t78) then
-      std.shared_ptr_DataQueue.shared_ptr_328 result Ptr.null
-      std.vector_pair_allocator.end_vector_3 sparse_counts
-      return some ()
-  return none
-
 /-- `node::kEwmaThreshold`, src/histogram.cc:1288 -/
 def node.kEwmaThreshold : M UInt64 := do
   return (cast UInt64 (4 : Int32))
@@ -1281,6 +1061,120 @@ def node.unnamed.CborSkipItem.part_1221 (p : Ptr) (end_'2 : Ptr) (info : UInt8) 
   let t21 : Ptr := t20
   store p t21
   return true -- :1232
+
+mutual
+/-- `node::(anonymous namespace)::CborSkipItem`, src/histogram.cc:1213 :1251 -/
+def node.unnamed.CborSkipItem.loop_1251 (p : Ptr) (end_'2 : Ptr) (depth' : Int32) (items : UInt64) (i₀ : UInt64) : M (Option Bool × UInt64) := do
+  let mut i : UInt64 := i₀
+  let mut back : Option Bool := none
+  for _ in Rounds.mk do -- :1251
+    if !(decide (i < items)) then
+      break
+    let t38 : Int32 ← add depth' (1 : Int32) -- :1252
+    let t39 : Bool ← node.unnamed.CborSkipItem p end_'2 t38
+    if (!t39) then
+      back := some false
+      break
+    let t40 : UInt64 := i
+    let t41 : UInt64 := (t40 + (1 : UInt64))
+    i := t41
+  return (back, i)
+partial_fixpoint
+
+/-- `node::(anonymous namespace)::CborSkipItem`, src/histogram.cc:1213 :1247 -/
+def node.unnamed.CborSkipItem.part_1247_2 (p : Ptr) (end_'2 : Ptr) (depth' : Int32) (major : UInt8) (arg : Ptr) : M Bool := do
+  let t31 : UInt64 ← load UInt64 arg -- :1249
+  let t32 : Ptr ← load Ptr p
+  let t33 : Int ← Node.Cpp.distance end_'2 t32 1
+  if (decide (t31 > (cast UInt64 (ofInt t33 : Int64)))) then
+    return false
+  let mut t34 : UInt64 := (default : UInt64) -- :1250
+  if ((cast Int32 major) == (4 : Int32)) then
+    let t35 : UInt64 ← load UInt64 arg
+    t34 := t35
+  else
+    let t36 : UInt64 ← load UInt64 arg
+    t34 := (t36 * (cast UInt64 (2 : Int32)))
+  let t37 : UInt64 := t34
+  let mut items : UInt64 := t37
+  let mut i : UInt64 := (cast UInt64 (0 : Int32)) -- :1251
+  let loop_1251 : (Option Bool × UInt64) ← node.unnamed.CborSkipItem.loop_1251 p end_'2 depth' items i -- :1251
+  i := loop_1251.2
+  if let some answer := loop_1251.1 then
+    return answer
+  return true -- :1254
+partial_fixpoint
+
+/-- `node::(anonymous namespace)::CborSkipItem`, src/histogram.cc:1213 :1247 -/
+def node.unnamed.CborSkipItem.part_1247 (p : Ptr) (end_'2 : Ptr) (depth' : Int32) (major : UInt8) (arg : Ptr) (t23 : Int32) : M (Option Bool) := do
+  if t23 == (4 : Int32) || t23 == (5 : Int32) then
+    let part_1247_2 : Bool ← node.unnamed.CborSkipItem.part_1247_2 p end_'2 depth' major arg -- :1247
+    return some part_1247_2
+  else if t23 == (6 : Int32) then
+    let t42 : Int32 ← add depth' (1 : Int32) -- :1257
+    let t43 : Bool ← node.unnamed.CborSkipItem p end_'2 t42
+    return some t43
+  return none
+partial_fixpoint
+
+/-- `node::(anonymous namespace)::CborSkipItem`, src/histogram.cc:1213 :1243 -/
+def node.unnamed.CborSkipItem.part_1243 (p : Ptr) (end_'2 : Ptr) (depth' : Int32) (major : UInt8) (arg : Ptr) (t23 : Int32) : M (Option Bool) := do
+  if t23 == (2 : Int32) || t23 == (3 : Int32) then
+    let t24 : UInt64 ← load UInt64 arg -- :1243
+    let t25 : Ptr ← load Ptr p
+    let t26 : Int ← Node.Cpp.distance end_'2 t25 1
+    if (decide (t24 > (cast UInt64 (ofInt t26 : Int64)))) then
+      return some false
+    let t27 : UInt64 ← load UInt64 arg -- :1244
+    let t28 : Ptr ← load Ptr p
+    let t29 : Ptr ← forward t28 (toInt t27) 1
+    let t30 : Ptr := t29
+    store p t30
+    return some true -- :1245
+  else
+    let part_1247 : (Option Bool) ← node.unnamed.CborSkipItem.part_1247 p end_'2 depth' major arg t23 -- :1247
+    if let some answer := part_1247 then
+      return some answer
+  return none
+partial_fixpoint
+
+/-- `node::(anonymous namespace)::CborSkipItem`, src/histogram.cc:1213 -/
+def node.unnamed.CborSkipItem (p : Ptr) (end_' : Ptr) (depth : Int32) : M Bool := do
+  let mut end_'2 : Ptr := end_'
+  let mut depth' : Int32 := depth
+  let t1 : Ptr ← load Ptr p -- :1214
+  let mut t3 : Bool := (!before t1 end_'2)
+  if !t3 then
+    let t2 : Int32 ← node.kCborMaxSkipDepth
+    t3 := (decide (depth' > t2))
+  let t4 : Bool := t3
+  if t4 then
+    return false
+  let t5 : Ptr ← load Ptr p -- :1215
+  let t6 : UInt8 ← load UInt8 t5
+  let t7 : Int32 ← shiftRight (cast Int32 t6) (5 : Int32)
+  let mut major : UInt8 := (cast UInt8 t7)
+  let t8 : Ptr ← load Ptr p -- :1216
+  let t9 : UInt8 ← load UInt8 t8
+  let mut info : UInt8 := (cast UInt8 ((cast Int32 t9) &&& (31 : Int32)))
+  if ((cast Int32 major) == (7 : Int32)) then -- :1218
+    let part_1221 : Bool ← node.unnamed.CborSkipItem.part_1221 p end_'2 info -- :1221
+    return part_1221
+  let arg : Ptr ← alloc 8 -- :1235
+  let t22 : Bool ← node.unnamed.CborReadUint p end_'2 arg -- :1236
+  if (!t22) then
+    return false
+  let t23 : Int32 := (cast Int32 major) -- :1237
+  if t23 == (0 : Int32) || t23 == (1 : Int32) then
+    return true -- :1240
+  else
+    let part_1243 : (Option Bool) ← node.unnamed.CborSkipItem.part_1243 p end_'2 depth' major arg t23 -- :1243
+    if let some answer := part_1243 then
+      return answer
+  return false -- :1259
+partial_fixpoint
+
+end
 
 /-- `node::kCborMap`, src/histogram.cc:1063 -/
 def node.kCborMap : M UInt8 := do
@@ -1358,6 +1252,152 @@ def node.unnamed.CborWriteFloat64 (out : Ptr) (val : Double) : M Unit := do
   store t23 (cast UInt8 t24)
   std.vector_unsigned_char_allocator.push_back_454 out t23
 
+/-- `node::(anonymous namespace)::CborWriteUint`, src/histogram.cc:1066 :1084 -/
+def node.unnamed.CborWriteUint.part_1084 (out : Ptr) (major' : UInt8) (val' : UInt64) : M Unit := do
+  let t16 : Ptr ← alloc 1 -- :1085
+  store t16 (cast UInt8 ((cast Int32 major') ||| (27 : Int32)))
+  std.vector_unsigned_char_allocator.push_back_454 out t16
+  let t17 : Ptr ← alloc 1 -- :1086
+  let t18 : UInt64 ← shiftRight val' (56 : Int32)
+  store t17 (cast UInt8 t18)
+  std.vector_unsigned_char_allocator.push_back_454 out t17
+  let t19 : Ptr ← alloc 1 -- :1087
+  let t20 : UInt64 ← shiftRight val' (48 : Int32)
+  store t19 (cast UInt8 t20)
+  std.vector_unsigned_char_allocator.push_back_454 out t19
+  let t21 : Ptr ← alloc 1 -- :1088
+  let t22 : UInt64 ← shiftRight val' (40 : Int32)
+  store t21 (cast UInt8 t22)
+  std.vector_unsigned_char_allocator.push_back_454 out t21
+  let t23 : Ptr ← alloc 1 -- :1089
+  let t24 : UInt64 ← shiftRight val' (32 : Int32)
+  store t23 (cast UInt8 t24)
+  std.vector_unsigned_char_allocator.push_back_454 out t23
+  let t25 : Ptr ← alloc 1 -- :1090
+  let t26 : UInt64 ← shiftRight val' (24 : Int32)
+  store t25 (cast UInt8 t26)
+  std.vector_unsigned_char_allocator.push_back_454 out t25
+  let t27 : Ptr ← alloc 1 -- :1091
+  let t28 : UInt64 ← shiftRight val' (16 : Int32)
+  store t27 (cast UInt8 t28)
+  std.vector_unsigned_char_allocator.push_back_454 out t27
+  let t29 : Ptr ← alloc 1 -- :1092
+  let t30 : UInt64 ← shiftRight val' (8 : Int32)
+  store t29 (cast UInt8 t30)
+  std.vector_unsigned_char_allocator.push_back_454 out t29
+  let t31 : Ptr ← alloc 1 -- :1093
+  store t31 (cast UInt8 val')
+  std.vector_unsigned_char_allocator.push_back_454 out t31
+  return ()
+
+/-- `node::(anonymous namespace)::CborWriteUint`, src/histogram.cc:1066 :1078 -/
+def node.unnamed.CborWriteUint.part_1078 (out : Ptr) (major' : UInt8) (val' : UInt64) : M Unit := do
+  if (decide (val' ≤ (cast UInt64 (4294967295 : UInt32)))) then -- :1078
+    let t8 : Ptr ← alloc 1 -- :1079
+    store t8 (cast UInt8 ((cast Int32 major') ||| (26 : Int32)))
+    std.vector_unsigned_char_allocator.push_back_454 out t8
+    let t9 : Ptr ← alloc 1 -- :1080
+    let t10 : UInt64 ← shiftRight val' (24 : Int32)
+    store t9 (cast UInt8 t10)
+    std.vector_unsigned_char_allocator.push_back_454 out t9
+    let t11 : Ptr ← alloc 1 -- :1081
+    let t12 : UInt64 ← shiftRight val' (16 : Int32)
+    store t11 (cast UInt8 t12)
+    std.vector_unsigned_char_allocator.push_back_454 out t11
+    let t13 : Ptr ← alloc 1 -- :1082
+    let t14 : UInt64 ← shiftRight val' (8 : Int32)
+    store t13 (cast UInt8 t14)
+    std.vector_unsigned_char_allocator.push_back_454 out t13
+    let t15 : Ptr ← alloc 1 -- :1083
+    store t15 (cast UInt8 val')
+    std.vector_unsigned_char_allocator.push_back_454 out t15
+  else
+    node.unnamed.CborWriteUint.part_1084 out major' val' -- :1084
+  return ()
+
+/-- `node::(anonymous namespace)::CborWriteUint`, src/histogram.cc:1066 :1074 -/
+def node.unnamed.CborWriteUint.part_1074 (out : Ptr) (major' : UInt8) (val' : UInt64) : M Unit := do
+  if (decide (val' ≤ (cast UInt64 (65535 : Int32)))) then -- :1074
+    let t4 : Ptr ← alloc 1 -- :1075
+    store t4 (cast UInt8 ((cast Int32 major') ||| (25 : Int32)))
+    std.vector_unsigned_char_allocator.push_back_454 out t4
+    let t5 : Ptr ← alloc 1 -- :1076
+    let t6 : UInt64 ← shiftRight val' (8 : Int32)
+    store t5 (cast UInt8 t6)
+    std.vector_unsigned_char_allocator.push_back_454 out t5
+    let t7 : Ptr ← alloc 1 -- :1077
+    store t7 (cast UInt8 val')
+    std.vector_unsigned_char_allocator.push_back_454 out t7
+  else
+    node.unnamed.CborWriteUint.part_1078 out major' val' -- :1078
+  return ()
+
+/-- `node::(anonymous namespace)::CborWriteUint`, src/histogram.cc:1066 :1071 -/
+def node.unnamed.CborWriteUint.part_1071 (out : Ptr) (major' : UInt8) (val' : UInt64) : M Unit := do
+  if (decide (val' ≤ (cast UInt64 (255 : Int32)))) then -- :1071
+    let t2 : Ptr ← alloc 1 -- :1072
+    store t2 (cast UInt8 ((cast Int32 major') ||| (24 : Int32)))
+    std.vector_unsigned_char_allocator.push_back_454 out t2
+    let t3 : Ptr ← alloc 1 -- :1073
+    store t3 (cast UInt8 val')
+    std.vector_unsigned_char_allocator.push_back_454 out t3
+  else
+    node.unnamed.CborWriteUint.part_1074 out major' val' -- :1074
+  return ()
+
+/-- `node::(anonymous namespace)::CborWriteUint`, src/histogram.cc:1066 -/
+def node.unnamed.CborWriteUint (out : Ptr) (major : UInt8) (val : UInt64) : M Unit := do
+  let mut major' : UInt8 := major
+  let mut val' : UInt64 := val
+  if (decide (val' ≤ (cast UInt64 (23 : Int32)))) then -- :1069
+    let t1 : Ptr ← alloc 1 -- :1070
+    store t1 (cast UInt8 ((cast Int32 major') ||| (cast Int32 (cast UInt8 val'))))
+    std.vector_unsigned_char_allocator.push_back_454 out t1
+  else
+    node.unnamed.CborWriteUint.part_1071 out major' val' -- :1071
+
+/-- `node::Histogram::Export`, src/histogram.cc:1604 :1676 -/
+def node.Histogram.Export.part_1676 (result : Ptr) (this : Ptr) : M Unit := do
+  let t86 : UInt8 ← node.kCborUint -- :1676
+  let t87 : UInt64 ← node.kKeyEwma
+  node.unnamed.CborWriteUint result t86 t87
+  let t88 : UInt8 ← node.kCborMap -- :1677
+  node.unnamed.CborWriteUint result t88 (cast UInt64 (5 : Int32))
+  let t89 : UInt8 ← node.kCborUint -- :1678
+  let t90 : UInt64 ← node.kEwmaAlpha
+  node.unnamed.CborWriteUint result t89 t90
+  let t91 : Double ← load Double (this +ₚ at_node_Histogram_ewma_alpha) -- :1679
+  node.unnamed.CborWriteFloat64 result t91
+  let t92 : UInt8 ← node.kCborUint -- :1680
+  let t93 : UInt64 ← node.kEwmaMean
+  node.unnamed.CborWriteUint result t92 t93
+  let t94 : Double ← load Double (this +ₚ at_node_Histogram_ewma_mean) -- :1681
+  node.unnamed.CborWriteFloat64 result t94
+  let t95 : UInt8 ← node.kCborUint -- :1682
+  let t96 : UInt64 ← node.kEwmaVariance
+  node.unnamed.CborWriteUint result t95 t96
+  let t97 : Double ← load Double (this +ₚ at_node_Histogram_ewma_variance) -- :1683
+  node.unnamed.CborWriteFloat64 result t97
+  let t98 : UInt8 ← node.kCborUint -- :1684
+  let t99 : UInt64 ← node.kEwmaErrorRate
+  node.unnamed.CborWriteUint result t98 t99
+  let t100 : Double ← load Double (this +ₚ at_node_Histogram_ewma_error_rate) -- :1685
+  node.unnamed.CborWriteFloat64 result t100
+  let t101 : UInt8 ← node.kCborUint -- :1686
+  let t102 : UInt64 ← node.kEwmaThreshold
+  node.unnamed.CborWriteUint result t101 t102
+  let t103 : UInt8 ← node.kCborUint -- :1687
+  let t104 : Int64 ← load Int64 (this +ₚ at_node_Histogram_threshold)
+  node.unnamed.CborWriteUint result t103 (cast UInt64 t104)
+  return ()
+
+/-- `node::Histogram::Export`, src/histogram.cc:1604 :1675 -/
+def node.Histogram.Export.from_1675 (outside : Outside) (result : Ptr) (this : Ptr) (lock : Ptr) (has_ewma : Bool) : M Unit := do
+  if has_ewma then -- :1675
+    node.Histogram.Export.part_1676 result this -- :1676
+  MutexBase.ScopedReadLock.end_ScopedReadLock outside lock -- :1690
+  return ()
+
 /-- `node::kKeyConvRatio`, src/histogram.cc:1278 -/
 def node.kKeyConvRatio : M UInt64 := do
   return (cast UInt64 (8 : Int32))
@@ -1402,5 +1442,10 @@ def node.unnamed.NormalCdf (outside : Outside) (x : Double) : M Double := do
   let t1 : Double ← std.numbers.sqrt2 -- :635
   let t2 : Double ← outside.c.erfc (Double.div (Double.mul (Double.neg x') t1) (Double.ofFraction (2 * 10 ^ 0) 1))
   return (Double.mul (Double.ofFraction 5 (10 ^ 1)) t2)
+
+/-- `node::Histogram::BuildRecordedSnapshot::::operator()`, src/histogram.cc:208 -/
+def Histogram.BuildRecordedSnapshot.operatorCall (this : Ptr) (count' : Int64) : M Bool := do
+  let mut count'2 : Int64 := count'
+  return (count'2 != (cast Int64 (0 : Int32))) -- :208
 
 end NodeProgram.Gen

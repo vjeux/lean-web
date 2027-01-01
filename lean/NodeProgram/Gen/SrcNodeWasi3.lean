@@ -11,7 +11,7 @@ import NodeProgram.Gen.SrcNodeWasiHeader
 import NodeProgram.Gen.SrcNodeErrorsHeader2
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader3
 import NodeProgram.Gen.DepsV8IncludeV8PersistentHandleHeader2
-import NodeProgram.Gen.SrcDebugUtilsInlHeader14
+import NodeProgram.Gen.SrcDebugUtilsInlHeader11
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -359,7 +359,7 @@ def wasi.WASI.EnvironGet (outside : Outside) (through : Through) (wasi' : Ptr) (
     let loop_522 : UInt64 ← wasi.WASI.EnvironGet.loop_522 outside wasi' memory at_environ_offset at_environ_buf_offset environment i -- :522
     i := loop_522
   let t27 : UInt32 := (cast UInt32 err) -- :533
-  std.vector.end_vector_9 environment
+  std.vector.end_vector_12 environment
   return t27
 
 /-- `node::wasi::WASI::ClockResGet`, src/node_wasi.cc:475 -/
@@ -479,7 +479,7 @@ def wasi.WASI.ArgsGet (outside : Outside) (through : Through) (wasi' : Ptr) (mem
     let loop_445 : UInt64 ← wasi.WASI.ArgsGet.loop_445 outside wasi' memory at_argv_offset at_argv_buf_offset argv i -- :445
     i := loop_445
   let t27 : UInt32 := (cast UInt32 err) -- :453
-  std.vector.end_vector_9 argv
+  std.vector.end_vector_12 argv
   return t27
 
 /-- `node::wasi::(anonymous namespace)::ConvertType`, src/node_wasi.cc:307 -/

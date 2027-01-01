@@ -18,9 +18,10 @@ import NodeProgram.Gen.SrcBaseObjectInlHeader3
 import NodeProgram.Gen.DepsV8IncludeV8TemplateHeader
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader4
 import NodeProgram.Gen.SrcEnvInlHeader2
-import NodeProgram.Gen.SrcNodeErrorsHeader3
 import NodeProgram.Gen.SrcBaseObject4
 import NodeProgram.Gen.SrcNodeBinding
+import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader3
+import NodeProgram.Gen.SrcNodeErrorsHeader3
 import NodeProgram.Gen.SrcUtilHeader4
 import NodeProgram.Gen.SrcEnvInlHeader4
 import NodeProgram.Gen.SrcApiEnvironment3

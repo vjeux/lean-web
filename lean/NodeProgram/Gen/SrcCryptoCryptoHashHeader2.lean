@@ -5,7 +5,7 @@ import NodeProgram.Gen.DepsNcryptoNcryptoHeader2
 import NodeProgram.Gen.SrcBaseObject4
 import NodeProgram.Gen.SrcCryptoCryptoUtil
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader4
-import NodeProgram.Gen.DepsNcryptoNcrypto4
+import NodeProgram.Gen.DepsNcryptoNcrypto5
 import NodeProgram.Gen.LibraryOptional5
 
 /-! Node's C++, function by function (spec 021 FR25). -/

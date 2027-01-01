@@ -162,7 +162,7 @@ def http2.Origins.operatorStar (outside : Outside) (this : Ptr) : M Ptr := do
 
 /-- `node::http2::Origins::~Origins`, src/node_http2.h:1194 -/
 def http2.Origins.end_Origins (outside : Outside) (this : Ptr) : M Unit := do
-  std.unique_ptr.end_unique_ptr_94 outside (this +ₚ at_http2_Origins_bs) -- :1194
+  std.unique_ptr.end_unique_ptr_99 outside (this +ₚ at_http2_Origins_bs) -- :1194
 
 /-- `node::http2::Http2Stream::id`, src/node_http2.h:442 -/
 def http2.Http2Stream.id (this : Ptr) : M Int32 := do

@@ -3,8 +3,9 @@ import NodeProgram.Gen.Decided
 import NodeProgram.Gen.Decided2
 import NodeProgram.Gen.Decided3
 import NodeProgram.Gen.Decided4
-import NodeProgram.Gen.Decided5
 import NodeProgram.Gen.LibraryMemoryConstructAtHeader
+import NodeProgram.Gen.Decided5
+import NodeProgram.Gen.LibraryMemoryConstructAtHeader2
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -15,17 +16,137 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+/-- `std::vector::operator[]`, __vector/vector.h:406 -/
+def std.vector_string_allocator.operatorAt_406_7 (this : Ptr) (a0 : UInt64) : M Ptr := do
+  return (← Std.Vector.index (Tp := element_std_basic_string_char_char_traits_allocator_81) this a0)
+
+/-- `std::vector::emplace_back`, __vector/vector.h:1130 -/
+def std.vector_string_allocator.emplace_back_33 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.emplaceBack (Tp := element_std_basic_string_char_char_traits_allocator_84) (make := fun p => discard (std.construct_at_29 p a0)) this)
+
+/-- `std::vector::insert`, __vector/vector.h:502 -/
+def std.vector_LocalUnchecked_allocator.insert_502 (result : Ptr) (this : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) : M Unit := do
+  Std.Vector.insertRange (Tp := element_v8_internal_LocalUnchecked_Name_3) (ForwardIterator := Std.Range.mk (Std.Pointers.steps 8).places (fun p q => discard (std.construct_at_153 p q)) (fun p q => do if (element_v8_internal_LocalUnchecked_Name_3).isPlain then (fun p q => discard (std.construct_at_153 p q)) p q else Std.noSuch "the assignment of another type") none) result this a0 a1 a2
+
+/-- `std::vector::insert`, __vector/vector.h:502 -/
+def std.vector_LocalUnchecked_allocator.insert_502_2 (result : Ptr) (this : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) : M Unit := do
+  Std.Vector.insertRange (Tp := element_v8_internal_LocalUnchecked_Value_16) (ForwardIterator := Std.Range.mk (Std.Pointers.steps 8).places (fun p q => discard (std.construct_at_155 p q)) (fun p q => do if (element_v8_internal_LocalUnchecked_Value_16).isPlain then (fun p q => discard (std.construct_at_155 p q)) p q else Std.noSuch "the assignment of another type") none) result this a0 a1 a2
+
+/-- `std::vector::operator[]`, __vector/vector.h:406 -/
+def std.vector_PropInfo_allocator.operatorAt_406_2 (this : Ptr) (a0 : UInt64) : M Ptr := do
+  return (← Std.Vector.index (Tp := element_node_PropInfo_3) this a0)
+
+/-- `std::vector::size`, __vector/vector.h:384 -/
+def std.vector_PropInfo_allocator.size_2 (this : Ptr) : M UInt64 := do
+  return (← Std.Vector.size (Tp := element_node_PropInfo_3) this)
+
+/-- `std::vector::operator[]`, __vector/vector.h:402 -/
+def std.vector_Global_allocator.operatorAt_402_2 (outside : Outside) (this : Ptr) (a0 : UInt64) : M Ptr := do
+  return (← Std.Vector.index (Tp := element_v8_Global_Context outside) this a0)
+
+/-- `std::vector::resize`, __vector/vector.h:1352 -/
+def std.vector_Global_allocator.resize_1352 (outside : Outside) (this : Ptr) (a0 : UInt64) : M Unit := do
+  Std.Vector.resize (Tp := element_v8_Global_Context outside) this a0
+
+/-- `std::vector::size`, __vector/vector.h:384 -/
+def std.vector_Global_allocator.size (outside : Outside) (this : Ptr) : M UInt64 := do
+  return (← Std.Vector.size (Tp := element_v8_Global_Context outside) this)
+
+/-- `std::vector::size`, __vector/vector.h:384 -/
+def std.vector_CodeCacheInfo_allocator.size_2 (through : Through) (this : Ptr) : M UInt64 := do
+  return (← Std.Vector.size (Tp := element_node_builtins_CodeCacheInfo_3 through) this)
+
+/-- `std::vector::size`, __vector/vector.h:384 -/
+def std.vector_CodeCacheInfo_allocator.size (through : Through) (this : Ptr) : M UInt64 := do
+  return (← Std.Vector.size (Tp := element_node_builtins_CodeCacheInfo through) this)
+
 /-- `std::vector::vector`, __vector/vector.h:133 -/
-def std.vector_pair_allocator.vector_133_6 (through : Through) (this : Ptr) : M Unit := do
-  Std.Vector.empty (Tp := element_std_pair_char_unique_ptr through) this
+def std.vector_Global_allocator.vector_133_2 (outside : Outside) (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_v8_Global_Context outside) this
+
+/-- `std::vector::erase`, __vector/vector.h:1146 -/
+def std.vector_Global_allocator.erase_1146 (outside : Outside) (result : Ptr) (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.erase (Tp := element_v8_Global_Context outside) result this a0
+
+/-- `std::vector::emplace_back`, __vector/vector.h:1130 -/
+def std.vector_string_allocator.emplace_back_2 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.emplaceBack (Tp := element_std_basic_string_char_char_traits_allocator_19) (make := fun p => discard (std.construct_at_29 p a0)) this)
+
+/-- `std::vector::emplace_back`, __vector/vector.h:1130 -/
+def std.vector_string_allocator.emplace_back_21 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.emplaceBack (Tp := element_std_basic_string_char_char_traits_allocator_48) (make := fun p => discard (std.construct_at_31 p a0)) this)
 
 /-- `std::vector::emplace_back`, __vector/vector.h:1130 -/
 def std.vector_string_allocator.emplace_back_3 (this : Ptr) (a0 : Ptr) : M Ptr := do
-  return (← Std.Vector.emplaceBack (Tp := element_std_basic_string_char_char_traits_allocator_29) (make := fun p => discard (std.construct_at_29 p a0)) this)
+  return (← Std.Vector.emplaceBack (Tp := element_std_basic_string_char_char_traits_allocator_20) (make := fun p => discard (std.construct_at_29 p a0)) this)
 
 /-- `std::vector::emplace_back`, __vector/vector.h:1130 -/
 def std.vector_string_allocator.emplace_back_4 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.emplaceBack (Tp := element_std_basic_string_char_char_traits_allocator_22) (make := fun p => discard (std.construct_at_29 p a0)) this)
+
+/-- `std::vector::emplace_back`, __vector/vector.h:1130 -/
+def std.vector_string_allocator.emplace_back_5 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.emplaceBack (Tp := element_std_basic_string_char_char_traits_allocator_23) (make := fun p => discard (std.construct_at_43 p a0)) this)
+
+/-- `std::vector::reserve`, __vector/vector.h:1082 -/
+def std.vector_Global_allocator.reserve (outside : Outside) (this : Ptr) (a0 : UInt64) : M Unit := do
+  Std.Vector.reserve (Tp := element_v8_Global_Value outside) this a0
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_Global_allocator.end_vector (outside : Outside) (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_v8_Global_Value outside) this
+
+/-- `std::vector::operator[]`, __vector/vector.h:402 -/
+def std.vector_Global_allocator.operatorAt_402 (outside : Outside) (this : Ptr) (a0 : UInt64) : M Ptr := do
+  return (← Std.Vector.index (Tp := element_v8_Global_Value outside) this a0)
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_Global_allocator.vector_133 (outside : Outside) (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_v8_Global_Value outside) this
+
+/-- `std::vector::push_back`, __vector/vector.h:454 -/
+def std.vector_Global_allocator.push_back_454 (outside : Outside) (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.pushBackMoved (Tp := element_v8_Global_Value outside) this a0
+
+/-- `std::vector::emplace_back`, __vector/vector.h:1130 -/
+def std.vector_string_allocator.emplace_back_6 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.emplaceBack (Tp := element_std_basic_string_char_char_traits_allocator_26) (make := fun p => discard (std.construct_at_29 p a0)) this)
+
+/-- `std::vector::emplace_back`, __vector/vector.h:1130 -/
+def std.vector_string_allocator.emplace_back_7 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.emplaceBack (Tp := element_std_basic_string_char_char_traits_allocator_27) (make := fun p => discard (std.construct_at_29 p a0)) this)
+
+/-- `std::vector::emplace_back`, __vector/vector.h:1130 -/
+def std.vector_string_allocator.emplace_back_8 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.emplaceBack (Tp := element_std_basic_string_char_char_traits_allocator_28) (make := fun p => discard (std.construct_at_29 p a0)) this)
+
+/-- `std::vector::emplace_back`, __vector/vector.h:1130 -/
+def std.vector_string_allocator.emplace_back_9 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.emplaceBack (Tp := element_std_basic_string_char_char_traits_allocator_29) (make := fun p => discard (std.construct_at_29 p a0)) this)
+
+/-- `std::vector::emplace_back`, __vector/vector.h:1130 -/
+def std.vector_string_allocator.emplace_back_10 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.emplaceBack (Tp := element_std_basic_string_char_char_traits_allocator_30) (make := fun p => discard (std.construct_at_29 p a0)) this)
+
+/-- `std::vector::emplace_back`, __vector/vector.h:1130 -/
+def std.vector_string_allocator.emplace_back_11 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.emplaceBack (Tp := element_std_basic_string_char_char_traits_allocator_31) (make := fun p => discard (std.construct_at_29 p a0)) this)
+
+/-- `std::vector::emplace_back`, __vector/vector.h:1130 -/
+def std.vector_string_allocator.emplace_back_12 (this : Ptr) (a0 : Ptr) : M Ptr := do
   return (← Std.Vector.emplaceBack (Tp := element_std_basic_string_char_char_traits_allocator_32) (make := fun p => discard (std.construct_at_29 p a0)) this)
+
+/-- `std::vector::emplace_back`, __vector/vector.h:1130 -/
+def std.vector_string_allocator.emplace_back_13 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.emplaceBack (Tp := element_std_basic_string_char_char_traits_allocator_33) (make := fun p => discard (std.construct_at_29 p a0)) this)
+
+/-- `std::vector::emplace_back`, __vector/vector.h:1130 -/
+def std.vector_string_allocator.emplace_back_14 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.emplaceBack (Tp := element_std_basic_string_char_char_traits_allocator_35) (make := fun p => discard (std.construct_at_29 p a0)) this)
+
+/-- `std::vector::emplace_back`, __vector/vector.h:1130 -/
+def std.vector_string_allocator.emplace_back_15 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.emplaceBack (Tp := element_std_basic_string_char_char_traits_allocator_37) (make := fun p => discard (std.construct_at_29 p a0)) this)
 
 /-- `std::vector::operator[]`, __vector/vector.h:406 -/
 def std.vector_vector_allocator.operatorAt_406 (this : Ptr) (a0 : UInt64) : M Ptr := do
@@ -55,6 +176,30 @@ def std.vector_vector_allocator.reserve (this : Ptr) (a0 : UInt64) : M Unit := d
 def std.vector_vector_allocator.vector_133 (this : Ptr) : M Unit := do
   Std.Vector.empty (Tp := element_std_vector_unsigned_char_allocator) this
 
+/-- `std::vector::emplace_back`, __vector/vector.h:1130 -/
+def std.vector_string_allocator.emplace_back_16 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.emplaceBack (Tp := element_std_basic_string_char_char_traits_allocator_39) (make := fun p => discard (std.construct_at_29 p a0)) this)
+
+/-- `std::vector::emplace_back`, __vector/vector.h:1130 -/
+def std.vector_string_allocator.emplace_back_17 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.emplaceBack (Tp := element_std_basic_string_char_char_traits_allocator_40) (make := fun p => discard (std.construct_at_29 p a0)) this)
+
+/-- `std::vector::emplace_back`, __vector/vector.h:1130 -/
+def std.vector_string_allocator.emplace_back_18 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.emplaceBack (Tp := element_std_basic_string_char_char_traits_allocator_41) (make := fun p => discard (std.construct_at_29 p a0)) this)
+
+/-- `std::vector::emplace_back`, __vector/vector.h:1130 -/
+def std.vector_string_allocator.emplace_back_19 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.emplaceBack (Tp := element_std_basic_string_char_char_traits_allocator_42) (make := fun p => discard (std.construct_at_29 p a0)) this)
+
+/-- `std::vector::emplace_back`, __vector/vector.h:1130 -/
+def std.vector_string_allocator.emplace_back_20 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.emplaceBack (Tp := element_std_basic_string_char_char_traits_allocator_47) (make := fun p => discard (std.construct_at_29 p a0)) this)
+
+/-- `std::vector::emplace_back`, __vector/vector.h:1130 -/
+def std.vector_string_allocator.emplace_back_22 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.emplaceBack (Tp := element_std_basic_string_char_char_traits_allocator_48) (make := fun p => discard (std.construct_at_29 p a0)) this)
+
 /-- `std::vector::at`, __vector/vector.h:415 -/
 def std.vector_vector_allocator.at__415 (this : Ptr) (a0 : UInt64) : M Ptr := do
   return (← Std.Vector.at_ (Tp := element_std_vector_unsigned_char_allocator) this a0)
@@ -67,93 +212,253 @@ def std.vector_vector_allocator.emplace_back (this : Ptr) (a0 : Ptr) (a1 : Ptr) 
 def std.vector_unique_ptr_allocator.emplace_back_3 (through : Through) (this : Ptr) (a0 : Ptr) : M Ptr := do
   return (← Std.Vector.emplaceBack (Tp := element_std_unique_ptr_Entry_default_delete through) (make := fun p => discard (std.construct_at_91 through p a0)) this)
 
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_Global_allocator.end_vector_2 (outside : Outside) (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_v8_Global_Context outside) this
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_CodeCacheInfo_allocator.end_vector (through : Through) (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_node_builtins_CodeCacheInfo through) this
+
 /-- `std::vector::vector`, __vector/vector.h:133 -/
-def std.vector_pair_allocator.vector_133 (this : Ptr) : M Unit := do
-  Std.Vector.empty (Tp := element_std_pair_long_long) this
+def std.vector_CodeCacheInfo_allocator.vector_133 (through : Through) (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_node_builtins_CodeCacheInfo through) this
+
+/-- `std::vector::operator[]`, __vector/vector.h:406 -/
+def std.vector_PropInfo_allocator.operatorAt_406 (this : Ptr) (a0 : UInt64) : M Ptr := do
+  return (← Std.Vector.index (Tp := element_node_PropInfo) this a0)
+
+/-- `std::vector::size`, __vector/vector.h:384 -/
+def std.vector_PropInfo_allocator.size (this : Ptr) : M UInt64 := do
+  return (← Std.Vector.size (Tp := element_node_PropInfo) this)
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_Global_allocator.vector_133_3 (outside : Outside) (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_v8_Global_Object outside) this
+
+/-- `std::vector::size`, __vector/vector.h:384 -/
+def std.vector_Global_allocator.size_2 (outside : Outside) (this : Ptr) : M UInt64 := do
+  return (← Std.Vector.size (Tp := element_v8_Global_Object outside) this)
+
+/-- `std::vector::operator[]`, __vector/vector.h:402 -/
+def std.vector_Global_allocator.operatorAt_402_3 (outside : Outside) (this : Ptr) (a0 : UInt64) : M Ptr := do
+  return (← Std.Vector.index (Tp := element_v8_Global_Object outside) this a0)
 
 /-- `std::vector::~vector`, __vector/vector.h:259 -/
-def std.vector_pair_allocator.end_vector (this : Ptr) : M Unit := do
-  Std.Vector.finish (Tp := element_std_pair_long_long) this
+def std.vector_Global_allocator.end_vector_3 (outside : Outside) (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_v8_Global_Object outside) this
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_Global_allocator.vector_133_4 (outside : Outside) (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_v8_Global_Value_2 outside) this
 
 /-- `std::vector::~vector`, __vector/vector.h:259 -/
-def std.vector_pair_allocator.end_vector_3 (this : Ptr) : M Unit := do
-  Std.Vector.finish (Tp := element_std_pair_int_long) this
+def std.vector_Global_allocator.end_vector_4 (outside : Outside) (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_v8_Global_Value_2 outside) this
 
-/-- `std::vector::emplace_back`, __vector/vector.h:1130 -/
-def std.vector_pair_allocator.emplace_back_3 (this : Ptr) (a0 : Ptr) (a1 : Ptr) : M Ptr := do
-  return (← Std.Vector.emplaceBack (Tp := element_std_pair_int_long) (make := fun p => discard (std.construct_at_107 p a0 a1)) this)
+/-- `std::vector::size`, __vector/vector.h:384 -/
+def std.vector_Global_allocator.size_3 (outside : Outside) (this : Ptr) : M UInt64 := do
+  return (← Std.Vector.size (Tp := element_v8_Global_Value_2 outside) this)
+
+/-- `std::vector::operator[]`, __vector/vector.h:402 -/
+def std.vector_Global_allocator.operatorAt_402_4 (outside : Outside) (this : Ptr) (a0 : UInt64) : M Ptr := do
+  return (← Std.Vector.index (Tp := element_v8_Global_Value_2 outside) this a0)
 
 /-- `std::vector::reserve`, __vector/vector.h:1082 -/
-def std.vector_pair_allocator.reserve (this : Ptr) (a0 : UInt64) : M Unit := do
-  Std.Vector.reserve (Tp := element_std_pair_int_long) this a0
+def std.vector_Global_allocator.reserve_2 (outside : Outside) (this : Ptr) (a0 : UInt64) : M Unit := do
+  Std.Vector.reserve (Tp := element_v8_Global_Value_2 outside) this a0
 
-/-- `std::vector::vector`, __vector/vector.h:133 -/
-def std.vector_pair_allocator.vector_133_3 (this : Ptr) : M Unit := do
-  Std.Vector.empty (Tp := element_std_pair_int_long) this
-
-/-- `std::vector::emplace_back`, __vector/vector.h:1130 -/
-def std.vector_pair_allocator.emplace_back_2 (this : Ptr) (a0 : Ptr) (a1 : Ptr) : M Ptr := do
-  return (← Std.Vector.emplaceBack (Tp := element_std_pair_double_long) (make := fun p => discard (std.construct_at_105 p a0 a1)) this)
-
-/-- `std::vector::vector`, __vector/vector.h:133 -/
-def std.vector_pair_allocator.vector_133_2 (this : Ptr) : M Unit := do
-  Std.Vector.empty (Tp := element_std_pair_double_long) this
+/-- `std::vector::push_back`, __vector/vector.h:454 -/
+def std.vector_Global_allocator.push_back_454_2 (outside : Outside) (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.pushBackMoved (Tp := element_v8_Global_Value_2 outside) this a0
 
 /-- `std::vector::~vector`, __vector/vector.h:259 -/
-def std.vector_pair_allocator.end_vector_2 (this : Ptr) : M Unit := do
-  Std.Vector.finish (Tp := element_std_pair_double_long) this
+def std.vector_LocalUnchecked_allocator.end_vector_19 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_v8_internal_LocalUnchecked_Value_15) this
 
-/-- `std::vector::vector`, __vector/vector.h:261 -/
-def std.vector_pair_allocator.vector_261 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Vector.ofVector (Tp := element_std_pair_string_string) this a0
+/-- `std::vector::operator[]`, __vector/vector.h:402 -/
+def std.vector_LocalUnchecked_allocator.operatorAt_402_12 (this : Ptr) (a0 : UInt64) : M Ptr := do
+  return (← Std.Vector.index (Tp := element_v8_internal_LocalUnchecked_Value_15) this a0)
+
+/-- `std::vector::size`, __vector/vector.h:384 -/
+def std.vector_LocalUnchecked_allocator.size_12 (this : Ptr) : M UInt64 := do
+  return (← Std.Vector.size (Tp := element_v8_internal_LocalUnchecked_Value_15) this)
+
+/-- `std::vector::vector`, __vector/vector.h:154 -/
+def std.vector_LocalUnchecked_allocator.vector_154_11 (this : Ptr) (a0 : UInt64) (a1 : Ptr) : M Unit := do
+  Std.Vector.ofCountWith (Tp := element_v8_internal_LocalUnchecked_Value_15) this a0 a1
+
+/-- `std::vector::operator[]`, __vector/vector.h:402 -/
+def std.vector_string_allocator.operatorAt_402_3 (this : Ptr) (a0 : UInt64) : M Ptr := do
+  return (← Std.Vector.index (Tp := element_std_basic_string_char_char_traits_allocator_72) this a0)
+
+/-- `std::vector::push_back`, __vector/vector.h:452 -/
+def std.vector_string_allocator.push_back_452_3 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.pushBack (Tp := element_std_basic_string_char_char_traits_allocator_72) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_string_allocator.vector_133_71 (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_std_basic_string_char_char_traits_allocator_72) this
 
 /-- `std::vector::~vector`, __vector/vector.h:259 -/
-def std.vector_pair_allocator.end_vector_4 (this : Ptr) : M Unit := do
-  Std.Vector.finish (Tp := element_std_pair_string_string) this
+def std.vector_string_allocator.end_vector_71 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_std_basic_string_char_char_traits_allocator_72) this
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_string_allocator.vector_133_92 (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_std_basic_string_char_char_traits_allocator_93) this
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_string_allocator.end_vector_92 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_std_basic_string_char_char_traits_allocator_93) this
+
+/-- `std::vector::at`, __vector/vector.h:410 -/
+def std.vector_string_allocator.at__410_2 (this : Ptr) (a0 : UInt64) : M Ptr := do
+  return (← Std.Vector.at_ (Tp := element_std_basic_string_char_char_traits_allocator_93) this a0)
+
+/-- `std::vector::push_back`, __vector/vector.h:454 -/
+def std.vector_string_allocator.push_back_454_6 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.pushBackMoved (Tp := element_std_basic_string_char_char_traits_allocator_93) this a0
+
+/-- `std::vector::size`, __vector/vector.h:384 -/
+def std.vector_string_allocator.size_9 (this : Ptr) : M UInt64 := do
+  return (← Std.Vector.size (Tp := element_std_basic_string_char_char_traits_allocator_93) this)
+
+/-- `std::vector::front`, __vector/vector.h:421 -/
+def std.vector_string_allocator.front_421 (this : Ptr) : M Ptr := do
+  return (← Std.Vector.front (Tp := element_std_basic_string_char_char_traits_allocator_93) this)
+
+/-- `std::vector::erase`, __vector/vector.h:1146 -/
+def std.vector_string_allocator.erase_1146 (result : Ptr) (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.erase (Tp := element_std_basic_string_char_char_traits_allocator_93) result this a0
+
+/-- `std::vector::push_back`, __vector/vector.h:452 -/
+def std.vector_string_allocator.push_back_452_5 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.pushBack (Tp := element_std_basic_string_char_char_traits_allocator_93) this a0
 
 /-- `std::vector::emplace_back`, __vector/vector.h:1130 -/
-def std.vector_pair_allocator.emplace_back_4 (this : Ptr) (a0 : Ptr) (a1 : Ptr) : M Ptr := do
-  return (← Std.Vector.emplaceBack (Tp := element_std_pair_string_string) (make := fun p => discard (std.construct_at_121 p a0 a1)) this)
+def std.vector_string_allocator.emplace_back_34 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.emplaceBack (Tp := element_std_basic_string_char_char_traits_allocator_93) (make := fun p => discard (std.construct_at_29 p a0)) this)
+
+/-- `std::vector::front`, __vector/vector.h:425 -/
+def std.vector_string_allocator.front_425 (this : Ptr) : M Ptr := do
+  return (← Std.Vector.front (Tp := element_std_basic_string_char_char_traits_allocator_93) this)
+
+/-- `std::vector::insert`, __vector/vector.h:502 -/
+def std.vector_string_allocator.insert_502 (result : Ptr) (this : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) : M Unit := do
+  Std.Vector.insertRange (Tp := element_std_basic_string_char_char_traits_allocator_93) (ForwardIterator := Std.Range.same (Std.Contiguous.steps 32).places (element_std_basic_string_char_char_traits_allocator_93)) result this a0 a1 a2
 
 /-- `std::vector::reserve`, __vector/vector.h:1082 -/
-def std.vector_pair_allocator.reserve_2 (this : Ptr) (a0 : UInt64) : M Unit := do
-  Std.Vector.reserve (Tp := element_std_pair_string_string) this a0
+def std.vector_string_allocator.reserve (this : Ptr) (a0 : UInt64) : M Unit := do
+  Std.Vector.reserve (Tp := element_std_basic_string_char_char_traits_allocator_72) this a0
 
-/-- `std::vector::vector`, __vector/vector.h:133 -/
-def std.vector_pair_allocator.vector_133_4 (this : Ptr) : M Unit := do
-  Std.Vector.empty (Tp := element_std_pair_string_string) this
+/-- `std::vector::size`, __vector/vector.h:384 -/
+def std.vector_string_allocator.size_7 (this : Ptr) : M UInt64 := do
+  return (← Std.Vector.size (Tp := element_std_basic_string_char_char_traits_allocator_72) this)
 
-/-- `std::vector::emplace_back`, __vector/vector.h:1130 -/
-def std.vector_string_allocator.emplace_back_10 (this : Ptr) (a0 : Ptr) : M Ptr := do
-  return (← Std.Vector.emplaceBack (Tp := element_std_basic_string_char_char_traits_allocator_64) (make := fun p => discard (std.construct_at_135 p a0)) this)
-
-/-- `std::vector::emplace_back`, __vector/vector.h:1130 -/
-def std.vector_string_allocator.emplace_back_11 (this : Ptr) (a0 : Ptr) : M Ptr := do
-  return (← Std.Vector.emplaceBack (Tp := element_std_basic_string_char_char_traits_allocator_64) (make := fun p => discard (std.construct_at_133 p a0)) this)
+/-- `std::vector::operator[]`, __vector/vector.h:406 -/
+def std.vector_string_allocator.operatorAt_406_8 (this : Ptr) (a0 : UInt64) : M Ptr := do
+  return (← Std.Vector.index (Tp := element_std_basic_string_char_char_traits_allocator_93) this a0)
 
 /-- `std::vector::emplace_back`, __vector/vector.h:1130 -/
-def std.vector_string_allocator.emplace_back_9 (this : Ptr) (a0 : Ptr) : M Ptr := do
+def std.vector_string_allocator.emplace_back_24 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.emplaceBack (Tp := element_std_basic_string_char_char_traits_allocator_64) (make := fun p => discard (std.construct_at_29 p a0)) this)
+
+/-- `std::vector::emplace_back`, __vector/vector.h:1130 -/
+def std.vector_string_allocator.emplace_back_28 (this : Ptr) (a0 : Ptr) : M Ptr := do
   return (← Std.Vector.emplaceBack (Tp := element_std_basic_string_char_char_traits_allocator_64) (make := fun p => discard (std.construct_at_137 p a0)) this)
 
 /-- `std::vector::emplace_back`, __vector/vector.h:1130 -/
-def std.vector_string_allocator.emplace_back_8 (this : Ptr) (a0 : Ptr) : M Ptr := do
+def std.vector_string_allocator.emplace_back_29 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.emplaceBack (Tp := element_std_basic_string_char_char_traits_allocator_64) (make := fun p => discard (std.construct_at_135 p a0)) this)
+
+/-- `std::vector::emplace_back`, __vector/vector.h:1130 -/
+def std.vector_string_allocator.emplace_back_30 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.emplaceBack (Tp := element_std_basic_string_char_char_traits_allocator_64) (make := fun p => discard (std.construct_at_133 p a0)) this)
+
+/-- `std::vector::emplace_back`, __vector/vector.h:1130 -/
+def std.vector_string_allocator.emplace_back_27 (this : Ptr) (a0 : Ptr) : M Ptr := do
   return (← Std.Vector.emplaceBack (Tp := element_std_basic_string_char_char_traits_allocator_64) (make := fun p => discard (std.construct_at_139 p a0)) this)
 
-/-- `std::vector::emplace_back`, __vector/vector.h:1130 -/
-def std.vector_string_allocator.emplace_back_7 (this : Ptr) (a0 : Ptr) : M Ptr := do
-  return (← Std.Vector.emplaceBack (Tp := element_std_basic_string_char_char_traits_allocator_64) (make := fun p => discard (std.construct_at_129 p a0)) this)
+/-- `std::vector::back`, __vector/vector.h:429 -/
+def std.vector_string_allocator.back_429_3 (this : Ptr) : M Ptr := do
+  return (← Std.Vector.back (Tp := element_std_basic_string_char_char_traits_allocator_93) this)
 
 /-- `std::vector::emplace_back`, __vector/vector.h:1130 -/
-def std.vector_string_allocator.emplace_back_6 (this : Ptr) (a0 : Ptr) : M Ptr := do
+def std.vector_string_allocator.emplace_back_26 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.emplaceBack (Tp := element_std_basic_string_char_char_traits_allocator_64) (make := fun p => discard (std.construct_at_129 p a0)) this)
+
+/-- `std::vector::push_back`, __vector/vector.h:454 -/
+def std.vector_string_allocator.push_back_454_4 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.pushBackMoved (Tp := element_std_basic_string_char_char_traits_allocator_72) this a0
+
+/-- `std::vector::emplace_back`, __vector/vector.h:1130 -/
+def std.vector_string_allocator.emplace_back_31 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.emplaceBack (Tp := element_std_basic_string_char_char_traits_allocator_72) (make := fun p => discard (std.construct_at_157 p a0)) this)
+
+/-- `std::vector::emplace_back`, __vector/vector.h:1130 -/
+def std.vector_string_allocator.emplace_back_25 (this : Ptr) (a0 : Ptr) : M Ptr := do
   return (← Std.Vector.emplaceBack (Tp := element_std_basic_string_char_char_traits_allocator_64) (make := fun p => discard (std.construct_at_131 p a0)) this)
 
 /-- `std::vector::emplace_back`, __vector/vector.h:1130 -/
 def std.vector_string_view_allocator.emplace_back (this : Ptr) (a0 : Ptr) (a1 : Ptr) : M Ptr := do
   return (← Std.Vector.emplaceBack (Tp := element_std_basic_string_view_char_char_traits_22) (make := fun p => discard (std.construct_at_323 p a0 a1)) this)
 
+/-- `std::vector::size`, __vector/vector.h:384 -/
+def std.vector_string_allocator.size_12 (this : Ptr) : M UInt64 := do
+  return (← Std.Vector.size (Tp := element_std_basic_string_char_char_traits_allocator_115) this)
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_string_allocator.vector_133_114 (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_std_basic_string_char_char_traits_allocator_115) this
+
+/-- `std::vector::operator=`, __vector/vector.h:283 -/
+def std.vector_string_allocator.operatorIs_283_2 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assignList (Tp := element_std_basic_string_char_char_traits_allocator_115) this a0)
+
+/-- `std::vector::operator[]`, __vector/vector.h:402 -/
+def std.vector_string_allocator.operatorAt_402_6 (this : Ptr) (a0 : UInt64) : M Ptr := do
+  return (← Std.Vector.index (Tp := element_std_basic_string_char_char_traits_allocator_115) this a0)
+
+/-- `std::vector::push_back`, __vector/vector.h:454 -/
+def std.vector_string_allocator.push_back_454_7 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.pushBackMoved (Tp := element_std_basic_string_char_char_traits_allocator_115) this a0
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_string_allocator.end_vector_114 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_std_basic_string_char_char_traits_allocator_115) this
+
 /-- `std::vector::emplace_back`, __vector/vector.h:1130 -/
-def std.vector_string_allocator.emplace_back_5 (this : Ptr) (a0 : Ptr) : M Ptr := do
+def std.vector_string_allocator.emplace_back_23 (this : Ptr) (a0 : Ptr) : M Ptr := do
   return (← Std.Vector.emplaceBack (Tp := element_std_basic_string_char_char_traits_allocator_64) (make := fun p => discard (std.construct_at_125 p a0)) this)
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_PropInfo_allocator.vector_133 (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_node_PropInfo_2) this
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_CodeCacheInfo_allocator.vector_133_2 (through : Through) (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_node_builtins_CodeCacheInfo_2 through) this
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_PropInfo_allocator.end_vector (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_node_PropInfo_4) this
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_string_allocator.end_vector_107 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_std_basic_string_char_char_traits_allocator_108) this
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_CodeCacheInfo_allocator.end_vector_2 (through : Through) (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_node_builtins_CodeCacheInfo_4 through) this
+
+/-- `std::vector::vector`, __vector/vector.h:261 -/
+def std.vector_string_allocator.vector_261_88 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofVector (Tp := element_std_basic_string_char_char_traits_allocator_90) this a0
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_string_allocator.end_vector_89 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_std_basic_string_char_char_traits_allocator_90) this
 
 /-- `std::vector::vector`, __vector/vector.h:209 -/
 def std.vector_string_allocator.vector_209 (this : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
@@ -163,9 +468,17 @@ def std.vector_string_allocator.vector_209 (this : Ptr) (a0 : Ptr) (a1 : Ptr) : 
 def std.vector.emplace_back_9 (this : Ptr) (a0 : Ptr) : M Ptr := do
   return (← Std.Vector.emplaceBack (Tp := Std.Element.plain 8 "Ptr") (make := fun p => discard (std.construct_at_299 p a0)) this)
 
+/-- `std::vector::back`, __vector/vector.h:429 -/
+def std.vector_string_allocator.back_429_4 (this : Ptr) : M Ptr := do
+  return (← Std.Vector.back (Tp := element_std_basic_string_char_char_traits_allocator_105) this)
+
 /-- `std::vector::emplace_back`, __vector/vector.h:1130 -/
-def std.vector_string_allocator.emplace_back_12 (this : Ptr) (a0 : Ptr) : M Ptr := do
+def std.vector_string_allocator.emplace_back_36 (this : Ptr) (a0 : Ptr) : M Ptr := do
   return (← Std.Vector.emplaceBack (Tp := element_std_basic_string_char_char_traits_allocator_105) (make := fun p => discard (std.construct_at_301 p a0)) this)
+
+/-- `std::vector::emplace_back`, __vector/vector.h:1130 -/
+def std.vector_string_allocator.emplace_back_37 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.emplaceBack (Tp := element_std_basic_string_char_char_traits_allocator_105) (make := fun p => discard (std.construct_at_147 p a0)) this)
 
 /-- `std::vector::emplace_back`, __vector/vector.h:1130 -/
 def std.vector.emplace_back_10 (this : Ptr) (a0 : Ptr) : M Ptr := do
@@ -175,25 +488,945 @@ def std.vector.emplace_back_10 (this : Ptr) (a0 : Ptr) : M Ptr := do
 def std.vector.emplace_back_8 (this : Ptr) (a0 : Ptr) : M Ptr := do
   return (← Std.Vector.emplaceBack (Tp := Std.Element.plain 8 "Ptr") (make := fun p => discard (std.construct_at_303 p a0)) this)
 
+/-- `std::vector::reserve`, __vector/vector.h:1082 -/
+def std.vector_string_allocator.reserve_2 (this : Ptr) (a0 : UInt64) : M Unit := do
+  Std.Vector.reserve (Tp := element_std_basic_string_char_char_traits_allocator_105) this a0
+
+/-- `std::vector::size`, __vector/vector.h:384 -/
+def std.vector_string_allocator.size_11 (this : Ptr) : M UInt64 := do
+  return (← Std.Vector.size (Tp := element_std_basic_string_char_char_traits_allocator_105) this)
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_string_allocator.end_vector_104 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_std_basic_string_char_char_traits_allocator_105) this
+
+/-- `std::vector::operator=`, __vector/vector.h:298 -/
+def std.vector_string_allocator.operatorIs_298_103 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assignMoved (Tp := element_std_basic_string_char_char_traits_allocator_105) this a0)
+
+/-- `std::vector::clear`, __vector/vector.h:529 -/
+def std.vector_string_allocator.clear_4 (this : Ptr) : M Unit := do
+  Std.Vector.clear (Tp := element_std_basic_string_char_char_traits_allocator_105) this
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_string_allocator.vector_133_104 (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_std_basic_string_char_char_traits_allocator_105) this
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_string_allocator.vector_133_64 (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_std_basic_string_char_char_traits_allocator_65) this
+
+/-- `std::vector::vector`, __vector/vector.h:261 -/
+def std.vector_string_allocator.vector_261_63 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofVector (Tp := element_std_basic_string_char_char_traits_allocator_65) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:965 -/
+def std.vector_string_allocator.vector_965_8 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofMoved (Tp := element_std_basic_string_char_char_traits_allocator_65) this a0
+
+/-- `std::vector::operator=`, __vector/vector.h:270 -/
+def std.vector_string_allocator.operatorIs_270_56 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assign (Tp := element_std_basic_string_char_char_traits_allocator_65) this a0)
+
+/-- `std::vector::operator=`, __vector/vector.h:298 -/
+def std.vector_string_allocator.operatorIs_298_63 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assignMoved (Tp := element_std_basic_string_char_char_traits_allocator_65) this a0)
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_string_allocator.end_vector_64 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_std_basic_string_char_char_traits_allocator_65) this
+
+/-- `std::vector::vector`, __vector/vector.h:273 -/
+def std.vector_string_allocator.vector_273_63 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofList (Tp := element_std_basic_string_char_char_traits_allocator_65) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_string_allocator.vector_133_65 (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_std_basic_string_char_char_traits_allocator_66) this
+
+/-- `std::vector::vector`, __vector/vector.h:261 -/
+def std.vector_string_allocator.vector_261_64 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofVector (Tp := element_std_basic_string_char_char_traits_allocator_66) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:965 -/
+def std.vector_string_allocator.vector_965_9 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofMoved (Tp := element_std_basic_string_char_char_traits_allocator_66) this a0
+
+/-- `std::vector::operator=`, __vector/vector.h:270 -/
+def std.vector_string_allocator.operatorIs_270_57 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assign (Tp := element_std_basic_string_char_char_traits_allocator_66) this a0)
+
+/-- `std::vector::operator=`, __vector/vector.h:298 -/
+def std.vector_string_allocator.operatorIs_298_64 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assignMoved (Tp := element_std_basic_string_char_char_traits_allocator_66) this a0)
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_string_allocator.end_vector_65 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_std_basic_string_char_char_traits_allocator_66) this
+
+/-- `std::vector::vector`, __vector/vector.h:273 -/
+def std.vector_string_allocator.vector_273_64 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofList (Tp := element_std_basic_string_char_char_traits_allocator_66) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:144 -/
+def std.vector_unique_ptr_allocator.vector_144 (through : Through) (this : Ptr) (a0 : UInt64) : M Unit := do
+  Std.Vector.ofCount (Tp := element_std_unique_ptr_Entry_default_delete_2 through) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_Global_allocator.vector_133_5 (outside : Outside) (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_v8_Global_Value_3 outside) this
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_Global_allocator.end_vector_5 (outside : Outside) (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_v8_Global_Value_3 outside) this
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_unique_ptr_allocator.end_vector_7 (through : Through) (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_std_unique_ptr_Entry_default_delete_2 through) this
+
+/-- `std::vector::size`, __vector/vector.h:384 -/
+def std.vector_Global_allocator.size_4 (outside : Outside) (this : Ptr) : M UInt64 := do
+  return (← Std.Vector.size (Tp := element_v8_Global_Value_3 outside) this)
+
+/-- `std::vector::operator[]`, __vector/vector.h:402 -/
+def std.vector_Global_allocator.operatorAt_402_5 (outside : Outside) (this : Ptr) (a0 : UInt64) : M Ptr := do
+  return (← Std.Vector.index (Tp := element_v8_Global_Value_3 outside) this a0)
+
+/-- `std::vector::operator[]`, __vector/vector.h:402 -/
+def std.vector_unique_ptr_allocator.operatorAt_402_5 (through : Through) (this : Ptr) (a0 : UInt64) : M Ptr := do
+  return (← Std.Vector.index (Tp := element_std_unique_ptr_Entry_default_delete_2 through) this a0)
+
+/-- `std::vector::vector`, __vector/vector.h:965 -/
+def std.vector_unique_ptr_allocator.vector_965_3 (through : Through) (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofMoved (Tp := element_std_unique_ptr_Entry_default_delete_2 through) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_unique_ptr_allocator.vector_133_7 (through : Through) (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_std_unique_ptr_Entry_default_delete_2 through) this
+
+/-- `std::vector::push_back`, __vector/vector.h:454 -/
+def std.vector_unique_ptr_allocator.push_back_454_3 (through : Through) (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.pushBackMoved (Tp := element_std_unique_ptr_Entry_default_delete_2 through) this a0
+
+/-- `std::vector::reserve`, __vector/vector.h:1082 -/
+def std.vector_Global_allocator.reserve_3 (outside : Outside) (this : Ptr) (a0 : UInt64) : M Unit := do
+  Std.Vector.reserve (Tp := element_v8_Global_Value_3 outside) this a0
+
+/-- `std::vector::push_back`, __vector/vector.h:454 -/
+def std.vector_Global_allocator.push_back_454_3 (outside : Outside) (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.pushBackMoved (Tp := element_v8_Global_Value_3 outside) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_string_allocator.vector_133_66 (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_std_basic_string_char_char_traits_allocator_67) this
+
+/-- `std::vector::vector`, __vector/vector.h:261 -/
+def std.vector_string_allocator.vector_261_65 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofVector (Tp := element_std_basic_string_char_char_traits_allocator_67) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:965 -/
+def std.vector_string_allocator.vector_965_10 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofMoved (Tp := element_std_basic_string_char_char_traits_allocator_67) this a0
+
+/-- `std::vector::operator=`, __vector/vector.h:1016 -/
+def std.vector_string_allocator.operatorIs_1016_8 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assign (Tp := element_std_basic_string_char_char_traits_allocator_67) this a0)
+
+/-- `std::vector::operator=`, __vector/vector.h:298 -/
+def std.vector_string_allocator.operatorIs_298_65 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assignMoved (Tp := element_std_basic_string_char_char_traits_allocator_67) this a0)
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_string_allocator.end_vector_66 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_std_basic_string_char_char_traits_allocator_67) this
+
+/-- `std::vector::vector`, __vector/vector.h:273 -/
+def std.vector_string_allocator.vector_273_65 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofList (Tp := element_std_basic_string_char_char_traits_allocator_67) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_string_allocator.vector_133_67 (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_std_basic_string_char_char_traits_allocator_68) this
+
+/-- `std::vector::vector`, __vector/vector.h:261 -/
+def std.vector_string_allocator.vector_261_66 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofVector (Tp := element_std_basic_string_char_char_traits_allocator_68) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:289 -/
+def std.vector_string_allocator.vector_289_56 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofMoved (Tp := element_std_basic_string_char_char_traits_allocator_68) this a0
+
+/-- `std::vector::operator=`, __vector/vector.h:270 -/
+def std.vector_string_allocator.operatorIs_270_58 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assign (Tp := element_std_basic_string_char_char_traits_allocator_68) this a0)
+
+/-- `std::vector::operator=`, __vector/vector.h:298 -/
+def std.vector_string_allocator.operatorIs_298_66 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assignMoved (Tp := element_std_basic_string_char_char_traits_allocator_68) this a0)
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_string_allocator.end_vector_67 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_std_basic_string_char_char_traits_allocator_68) this
+
+/-- `std::vector::vector`, __vector/vector.h:273 -/
+def std.vector_string_allocator.vector_273_66 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofList (Tp := element_std_basic_string_char_char_traits_allocator_68) this a0
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_LocalUnchecked_allocator.end_vector_25 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_v8_internal_LocalUnchecked_Value_17) this
+
+/-- `std::vector::push_back`, __vector/vector.h:454 -/
+def std.vector_LocalUnchecked_allocator.push_back_454_15 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.pushBackMoved (Tp := element_v8_internal_LocalUnchecked_Value_17) this a0
+
+/-- `std::vector::reserve`, __vector/vector.h:1082 -/
+def std.vector_LocalUnchecked_allocator.reserve_12 (this : Ptr) (a0 : UInt64) : M Unit := do
+  Std.Vector.reserve (Tp := element_v8_internal_LocalUnchecked_Value_17) this a0
+
+/-- `std::vector::size`, __vector/vector.h:384 -/
+def std.vector_LocalUnchecked_allocator.size_15 (this : Ptr) : M UInt64 := do
+  return (← Std.Vector.size (Tp := element_v8_internal_LocalUnchecked_Value_17) this)
+
+/-- `std::vector::vector`, __vector/vector.h:135 -/
+def std.vector_LocalUnchecked_allocator.vector_135_17 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.emptyWith (Tp := element_v8_internal_LocalUnchecked_Value_17) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_string_allocator.vector_133_69 (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_std_basic_string_char_char_traits_allocator_70) this
+
+/-- `std::vector::vector`, __vector/vector.h:261 -/
+def std.vector_string_allocator.vector_261_68 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofVector (Tp := element_std_basic_string_char_char_traits_allocator_70) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:289 -/
+def std.vector_string_allocator.vector_289_58 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofMoved (Tp := element_std_basic_string_char_char_traits_allocator_70) this a0
+
+/-- `std::vector::operator=`, __vector/vector.h:270 -/
+def std.vector_string_allocator.operatorIs_270_60 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assign (Tp := element_std_basic_string_char_char_traits_allocator_70) this a0)
+
+/-- `std::vector::operator=`, __vector/vector.h:298 -/
+def std.vector_string_allocator.operatorIs_298_68 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assignMoved (Tp := element_std_basic_string_char_char_traits_allocator_70) this a0)
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_string_allocator.end_vector_69 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_std_basic_string_char_char_traits_allocator_70) this
+
+/-- `std::vector::vector`, __vector/vector.h:273 -/
+def std.vector_string_allocator.vector_273_68 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofList (Tp := element_std_basic_string_char_char_traits_allocator_70) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_string_allocator.vector_133_70 (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_std_basic_string_char_char_traits_allocator_71) this
+
+/-- `std::vector::vector`, __vector/vector.h:261 -/
+def std.vector_string_allocator.vector_261_69 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofVector (Tp := element_std_basic_string_char_char_traits_allocator_71) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:289 -/
+def std.vector_string_allocator.vector_289_59 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofMoved (Tp := element_std_basic_string_char_char_traits_allocator_71) this a0
+
+/-- `std::vector::operator=`, __vector/vector.h:270 -/
+def std.vector_string_allocator.operatorIs_270_61 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assign (Tp := element_std_basic_string_char_char_traits_allocator_71) this a0)
+
+/-- `std::vector::operator=`, __vector/vector.h:298 -/
+def std.vector_string_allocator.operatorIs_298_69 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assignMoved (Tp := element_std_basic_string_char_char_traits_allocator_71) this a0)
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_string_allocator.end_vector_70 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_std_basic_string_char_char_traits_allocator_71) this
+
+/-- `std::vector::vector`, __vector/vector.h:273 -/
+def std.vector_string_allocator.vector_273_69 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofList (Tp := element_std_basic_string_char_char_traits_allocator_71) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:261 -/
+def std.vector_string_allocator.vector_261_70 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofVector (Tp := element_std_basic_string_char_char_traits_allocator_72) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:965 -/
+def std.vector_string_allocator.vector_965_11 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofMoved (Tp := element_std_basic_string_char_char_traits_allocator_72) this a0
+
+/-- `std::vector::operator=`, __vector/vector.h:270 -/
+def std.vector_string_allocator.operatorIs_270_62 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assign (Tp := element_std_basic_string_char_char_traits_allocator_72) this a0)
+
+/-- `std::vector::operator=`, __vector/vector.h:298 -/
+def std.vector_string_allocator.operatorIs_298_70 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assignMoved (Tp := element_std_basic_string_char_char_traits_allocator_72) this a0)
+
+/-- `std::vector::vector`, __vector/vector.h:273 -/
+def std.vector_string_allocator.vector_273_70 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofList (Tp := element_std_basic_string_char_char_traits_allocator_72) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_string_allocator.vector_133_72 (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_std_basic_string_char_char_traits_allocator_73) this
+
+/-- `std::vector::vector`, __vector/vector.h:261 -/
+def std.vector_string_allocator.vector_261_71 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofVector (Tp := element_std_basic_string_char_char_traits_allocator_73) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:289 -/
+def std.vector_string_allocator.vector_289_60 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofMoved (Tp := element_std_basic_string_char_char_traits_allocator_73) this a0
+
+/-- `std::vector::operator=`, __vector/vector.h:270 -/
+def std.vector_string_allocator.operatorIs_270_63 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assign (Tp := element_std_basic_string_char_char_traits_allocator_73) this a0)
+
+/-- `std::vector::operator=`, __vector/vector.h:298 -/
+def std.vector_string_allocator.operatorIs_298_71 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assignMoved (Tp := element_std_basic_string_char_char_traits_allocator_73) this a0)
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_string_allocator.end_vector_72 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_std_basic_string_char_char_traits_allocator_73) this
+
+/-- `std::vector::vector`, __vector/vector.h:273 -/
+def std.vector_string_allocator.vector_273_71 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofList (Tp := element_std_basic_string_char_char_traits_allocator_73) this a0
+
 /-- `std::vector::insert`, __vector/vector.h:502 -/
 def std.vector_LocalUnchecked_allocator.insert_502_3 (result : Ptr) (this : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) : M Unit := do
   Std.Vector.insertRange (Tp := element_v8_internal_LocalUnchecked_String_3) (ForwardIterator := Std.Range.mk (Std.Pointers.steps 8).places (fun p q => discard (std.construct_at_163 p q)) (fun p q => do if (element_v8_internal_LocalUnchecked_String_3).isPlain then (fun p q => discard (std.construct_at_163 p q)) p q else Std.noSuch "the assignment of another type") none) result this a0 a1 a2
+
+/-- `std::vector::reserve`, __vector/vector.h:1082 -/
+def std.vector_LocalUnchecked_allocator.reserve_13 (this : Ptr) (a0 : UInt64) : M Unit := do
+  Std.Vector.reserve (Tp := element_v8_internal_LocalUnchecked_String_3) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:135 -/
+def std.vector_LocalUnchecked_allocator.vector_135_18 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.emptyWith (Tp := element_v8_internal_LocalUnchecked_String_3) this a0
+
+/-- `std::vector::operator=`, __vector/vector.h:298 -/
+def std.vector_LocalUnchecked_allocator.operatorIs_298 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assignMoved (Tp := element_v8_internal_LocalUnchecked_String_3) this a0)
+
+/-- `std::vector::vector`, __vector/vector.h:261 -/
+def std.vector_LocalUnchecked_allocator.vector_261 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofVector (Tp := element_v8_internal_LocalUnchecked_String_3) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_Global_allocator.vector_133_6 (outside : Outside) (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_v8_Global_Value_4 outside) this
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_Global_allocator.end_vector_6 (outside : Outside) (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_v8_Global_Value_4 outside) this
+
+/-- `std::vector::operator[]`, __vector/vector.h:402 -/
+def std.vector_Global_allocator.operatorAt_402_6 (outside : Outside) (this : Ptr) (a0 : UInt64) : M Ptr := do
+  return (← Std.Vector.index (Tp := element_v8_Global_Value_4 outside) this a0)
+
+/-- `std::vector::reserve`, __vector/vector.h:1082 -/
+def std.vector_Global_allocator.reserve_4 (outside : Outside) (this : Ptr) (a0 : UInt64) : M Unit := do
+  Std.Vector.reserve (Tp := element_v8_Global_Value_4 outside) this a0
+
+/-- `std::vector::push_back`, __vector/vector.h:454 -/
+def std.vector_Global_allocator.push_back_454_4 (outside : Outside) (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.pushBackMoved (Tp := element_v8_Global_Value_4 outside) this a0
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_LocalUnchecked_allocator.end_vector_26 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_v8_internal_LocalUnchecked_String_3) this
+
+/-- `std::vector::push_back`, __vector/vector.h:454 -/
+def std.vector_LocalUnchecked_allocator.push_back_454_16 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.pushBackMoved (Tp := element_v8_internal_LocalUnchecked_String_3) this a0
+
+/-- `std::vector::size`, __vector/vector.h:384 -/
+def std.vector_LocalUnchecked_allocator.size_16 (this : Ptr) : M UInt64 := do
+  return (← Std.Vector.size (Tp := element_v8_internal_LocalUnchecked_String_3) this)
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_LocalUnchecked_allocator.end_vector_27 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_v8_internal_LocalUnchecked_Value_18) this
+
+/-- `std::vector::push_back`, __vector/vector.h:454 -/
+def std.vector_LocalUnchecked_allocator.push_back_454_17 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.pushBackMoved (Tp := element_v8_internal_LocalUnchecked_Value_18) this a0
+
+/-- `std::vector::size`, __vector/vector.h:384 -/
+def std.vector_LocalUnchecked_allocator.size_17 (this : Ptr) : M UInt64 := do
+  return (← Std.Vector.size (Tp := element_v8_internal_LocalUnchecked_Value_18) this)
+
+/-- `std::vector::vector`, __vector/vector.h:135 -/
+def std.vector_LocalUnchecked_allocator.vector_135_19 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.emptyWith (Tp := element_v8_internal_LocalUnchecked_Value_18) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_string_allocator.vector_133_73 (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_std_basic_string_char_char_traits_allocator_74) this
+
+/-- `std::vector::vector`, __vector/vector.h:261 -/
+def std.vector_string_allocator.vector_261_72 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofVector (Tp := element_std_basic_string_char_char_traits_allocator_74) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:965 -/
+def std.vector_string_allocator.vector_965_12 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofMoved (Tp := element_std_basic_string_char_char_traits_allocator_74) this a0
+
+/-- `std::vector::operator=`, __vector/vector.h:270 -/
+def std.vector_string_allocator.operatorIs_270_64 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assign (Tp := element_std_basic_string_char_char_traits_allocator_74) this a0)
+
+/-- `std::vector::operator=`, __vector/vector.h:298 -/
+def std.vector_string_allocator.operatorIs_298_72 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assignMoved (Tp := element_std_basic_string_char_char_traits_allocator_74) this a0)
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_string_allocator.end_vector_73 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_std_basic_string_char_char_traits_allocator_74) this
+
+/-- `std::vector::vector`, __vector/vector.h:273 -/
+def std.vector_string_allocator.vector_273_72 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofList (Tp := element_std_basic_string_char_char_traits_allocator_74) this a0
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_LocalUnchecked_allocator.end_vector_29 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_v8_internal_LocalUnchecked_Value_19) this
+
+/-- `std::vector::resize`, __vector/vector.h:1352 -/
+def std.vector_LocalUnchecked_allocator.resize_1352_9 (this : Ptr) (a0 : UInt64) : M Unit := do
+  Std.Vector.resize (Tp := element_v8_internal_LocalUnchecked_Value_19) this a0
+
+/-- `std::vector::operator[]`, __vector/vector.h:402 -/
+def std.vector_LocalUnchecked_allocator.operatorAt_402_14 (this : Ptr) (a0 : UInt64) : M Ptr := do
+  return (← Std.Vector.index (Tp := element_v8_internal_LocalUnchecked_Value_19) this a0)
+
+/-- `std::vector::vector`, __vector/vector.h:154 -/
+def std.vector_LocalUnchecked_allocator.vector_154_13 (this : Ptr) (a0 : UInt64) (a1 : Ptr) : M Unit := do
+  Std.Vector.ofCountWith (Tp := element_v8_internal_LocalUnchecked_Value_19) this a0 a1
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_string_allocator.vector_133_75 (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_std_basic_string_char_char_traits_allocator_76) this
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_string_allocator.end_vector_75 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_std_basic_string_char_char_traits_allocator_76) this
+
+/-- `std::vector::emplace_back`, __vector/vector.h:1130 -/
+def std.vector_string_allocator.emplace_back_32 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.emplaceBack (Tp := element_std_basic_string_char_char_traits_allocator_76) (make := fun p => discard (std.construct_at_29 p a0)) this)
+
+/-- `std::vector::vector`, __vector/vector.h:261 -/
+def std.vector_string_allocator.vector_261_74 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofVector (Tp := element_std_basic_string_char_char_traits_allocator_76) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:289 -/
+def std.vector_string_allocator.vector_289_62 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofMoved (Tp := element_std_basic_string_char_char_traits_allocator_76) this a0
+
+/-- `std::vector::operator=`, __vector/vector.h:270 -/
+def std.vector_string_allocator.operatorIs_270_66 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assign (Tp := element_std_basic_string_char_char_traits_allocator_76) this a0)
+
+/-- `std::vector::operator=`, __vector/vector.h:298 -/
+def std.vector_string_allocator.operatorIs_298_74 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assignMoved (Tp := element_std_basic_string_char_char_traits_allocator_76) this a0)
+
+/-- `std::vector::vector`, __vector/vector.h:273 -/
+def std.vector_string_allocator.vector_273_74 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofList (Tp := element_std_basic_string_char_char_traits_allocator_76) this a0
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_LocalUnchecked_allocator.end_vector_30 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_v8_internal_LocalUnchecked_Value_20) this
+
+/-- `std::vector::resize`, __vector/vector.h:1352 -/
+def std.vector_LocalUnchecked_allocator.resize_1352_10 (this : Ptr) (a0 : UInt64) : M Unit := do
+  Std.Vector.resize (Tp := element_v8_internal_LocalUnchecked_Value_20) this a0
+
+/-- `std::vector::operator[]`, __vector/vector.h:402 -/
+def std.vector_LocalUnchecked_allocator.operatorAt_402_15 (this : Ptr) (a0 : UInt64) : M Ptr := do
+  return (← Std.Vector.index (Tp := element_v8_internal_LocalUnchecked_Value_20) this a0)
+
+/-- `std::vector::vector`, __vector/vector.h:154 -/
+def std.vector_LocalUnchecked_allocator.vector_154_14 (this : Ptr) (a0 : UInt64) (a1 : Ptr) : M Unit := do
+  Std.Vector.ofCountWith (Tp := element_v8_internal_LocalUnchecked_Value_20) this a0 a1
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_string_allocator.vector_133_77 (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_std_basic_string_char_char_traits_allocator_78) this
+
+/-- `std::vector::vector`, __vector/vector.h:261 -/
+def std.vector_string_allocator.vector_261_76 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofVector (Tp := element_std_basic_string_char_char_traits_allocator_78) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:289 -/
+def std.vector_string_allocator.vector_289_64 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofMoved (Tp := element_std_basic_string_char_char_traits_allocator_78) this a0
+
+/-- `std::vector::operator=`, __vector/vector.h:1016 -/
+def std.vector_string_allocator.operatorIs_1016_9 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assign (Tp := element_std_basic_string_char_char_traits_allocator_78) this a0)
+
+/-- `std::vector::operator=`, __vector/vector.h:298 -/
+def std.vector_string_allocator.operatorIs_298_76 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assignMoved (Tp := element_std_basic_string_char_char_traits_allocator_78) this a0)
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_string_allocator.end_vector_77 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_std_basic_string_char_char_traits_allocator_78) this
+
+/-- `std::vector::vector`, __vector/vector.h:273 -/
+def std.vector_string_allocator.vector_273_76 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofList (Tp := element_std_basic_string_char_char_traits_allocator_78) this a0
+
+/-- `std::vector::operator[]`, __vector/vector.h:402 -/
+def std.vector_LocalUnchecked_allocator.operatorAt_402_16 (this : Ptr) (a0 : UInt64) : M Ptr := do
+  return (← Std.Vector.index (Tp := element_v8_internal_LocalUnchecked_Name_4) this a0)
+
+/-- `std::vector::vector`, __vector/vector.h:154 -/
+def std.vector_LocalUnchecked_allocator.vector_154_15 (this : Ptr) (a0 : UInt64) (a1 : Ptr) : M Unit := do
+  Std.Vector.ofCountWith (Tp := element_v8_internal_LocalUnchecked_Name_4) this a0 a1
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_LocalUnchecked_allocator.end_vector_31 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_v8_internal_LocalUnchecked_Name_4) this
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_LocalUnchecked_allocator.end_vector_32 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_v8_internal_LocalUnchecked_Value_21) this
+
+/-- `std::vector::operator[]`, __vector/vector.h:402 -/
+def std.vector_LocalUnchecked_allocator.operatorAt_402_17 (this : Ptr) (a0 : UInt64) : M Ptr := do
+  return (← Std.Vector.index (Tp := element_v8_internal_LocalUnchecked_Value_21) this a0)
+
+/-- `std::vector::size`, __vector/vector.h:384 -/
+def std.vector_LocalUnchecked_allocator.size_19 (this : Ptr) : M UInt64 := do
+  return (← Std.Vector.size (Tp := element_v8_internal_LocalUnchecked_Value_21) this)
+
+/-- `std::vector::vector`, __vector/vector.h:154 -/
+def std.vector_LocalUnchecked_allocator.vector_154_16 (this : Ptr) (a0 : UInt64) (a1 : Ptr) : M Unit := do
+  Std.Vector.ofCountWith (Tp := element_v8_internal_LocalUnchecked_Value_21) this a0 a1
+
+/-- `std::vector::push_back`, __vector/vector.h:454 -/
+def std.vector_LocalUnchecked_allocator.push_back_454_19 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.pushBackMoved (Tp := element_v8_internal_LocalUnchecked_Value_22) this a0
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_LocalUnchecked_allocator.end_vector_33 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_v8_internal_LocalUnchecked_Value_22) this
+
+/-- `std::vector::resize`, __vector/vector.h:1352 -/
+def std.vector_LocalUnchecked_allocator.resize_1352_11 (this : Ptr) (a0 : UInt64) : M Unit := do
+  Std.Vector.resize (Tp := element_v8_internal_LocalUnchecked_Value_22) this a0
+
+/-- `std::vector::operator[]`, __vector/vector.h:402 -/
+def std.vector_LocalUnchecked_allocator.operatorAt_402_18 (this : Ptr) (a0 : UInt64) : M Ptr := do
+  return (← Std.Vector.index (Tp := element_v8_internal_LocalUnchecked_Value_22) this a0)
+
+/-- `std::vector::reserve`, __vector/vector.h:1082 -/
+def std.vector_LocalUnchecked_allocator.reserve_14 (this : Ptr) (a0 : UInt64) : M Unit := do
+  Std.Vector.reserve (Tp := element_v8_internal_LocalUnchecked_Value_22) this a0
+
+/-- `std::vector::size`, __vector/vector.h:384 -/
+def std.vector_LocalUnchecked_allocator.size_20 (this : Ptr) : M UInt64 := do
+  return (← Std.Vector.size (Tp := element_v8_internal_LocalUnchecked_Value_22) this)
+
+/-- `std::vector::vector`, __vector/vector.h:154 -/
+def std.vector_LocalUnchecked_allocator.vector_154_17 (this : Ptr) (a0 : UInt64) (a1 : Ptr) : M Unit := do
+  Std.Vector.ofCountWith (Tp := element_v8_internal_LocalUnchecked_Value_22) this a0 a1
+
+/-- `std::vector::vector`, __vector/vector.h:135 -/
+def std.vector_LocalUnchecked_allocator.vector_135_21 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.emptyWith (Tp := element_v8_internal_LocalUnchecked_Value_22) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_string_allocator.vector_133_79 (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_std_basic_string_char_char_traits_allocator_80) this
+
+/-- `std::vector::vector`, __vector/vector.h:261 -/
+def std.vector_string_allocator.vector_261_78 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofVector (Tp := element_std_basic_string_char_char_traits_allocator_80) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:289 -/
+def std.vector_string_allocator.vector_289_66 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofMoved (Tp := element_std_basic_string_char_char_traits_allocator_80) this a0
+
+/-- `std::vector::operator=`, __vector/vector.h:270 -/
+def std.vector_string_allocator.operatorIs_270_69 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assign (Tp := element_std_basic_string_char_char_traits_allocator_80) this a0)
+
+/-- `std::vector::operator=`, __vector/vector.h:298 -/
+def std.vector_string_allocator.operatorIs_298_78 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assignMoved (Tp := element_std_basic_string_char_char_traits_allocator_80) this a0)
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_string_allocator.end_vector_79 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_std_basic_string_char_char_traits_allocator_80) this
+
+/-- `std::vector::vector`, __vector/vector.h:273 -/
+def std.vector_string_allocator.vector_273_78 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofList (Tp := element_std_basic_string_char_char_traits_allocator_80) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_string_allocator.vector_133_80 (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_std_basic_string_char_char_traits_allocator_81) this
+
+/-- `std::vector::vector`, __vector/vector.h:261 -/
+def std.vector_string_allocator.vector_261_79 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofVector (Tp := element_std_basic_string_char_char_traits_allocator_81) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:289 -/
+def std.vector_string_allocator.vector_289_67 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofMoved (Tp := element_std_basic_string_char_char_traits_allocator_81) this a0
+
+/-- `std::vector::operator=`, __vector/vector.h:270 -/
+def std.vector_string_allocator.operatorIs_270_70 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assign (Tp := element_std_basic_string_char_char_traits_allocator_81) this a0)
+
+/-- `std::vector::operator=`, __vector/vector.h:298 -/
+def std.vector_string_allocator.operatorIs_298_79 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assignMoved (Tp := element_std_basic_string_char_char_traits_allocator_81) this a0)
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_string_allocator.end_vector_80 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_std_basic_string_char_char_traits_allocator_81) this
+
+/-- `std::vector::vector`, __vector/vector.h:273 -/
+def std.vector_string_allocator.vector_273_79 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofList (Tp := element_std_basic_string_char_char_traits_allocator_81) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_string_allocator.vector_133_81 (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_std_basic_string_char_char_traits_allocator_82) this
+
+/-- `std::vector::vector`, __vector/vector.h:261 -/
+def std.vector_string_allocator.vector_261_80 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofVector (Tp := element_std_basic_string_char_char_traits_allocator_82) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:289 -/
+def std.vector_string_allocator.vector_289_68 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofMoved (Tp := element_std_basic_string_char_char_traits_allocator_82) this a0
+
+/-- `std::vector::operator=`, __vector/vector.h:270 -/
+def std.vector_string_allocator.operatorIs_270_71 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assign (Tp := element_std_basic_string_char_char_traits_allocator_82) this a0)
+
+/-- `std::vector::operator=`, __vector/vector.h:298 -/
+def std.vector_string_allocator.operatorIs_298_80 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assignMoved (Tp := element_std_basic_string_char_char_traits_allocator_82) this a0)
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_string_allocator.end_vector_81 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_std_basic_string_char_char_traits_allocator_82) this
+
+/-- `std::vector::vector`, __vector/vector.h:273 -/
+def std.vector_string_allocator.vector_273_80 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofList (Tp := element_std_basic_string_char_char_traits_allocator_82) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_string_allocator.vector_133_82 (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_std_basic_string_char_char_traits_allocator_83) this
+
+/-- `std::vector::vector`, __vector/vector.h:261 -/
+def std.vector_string_allocator.vector_261_81 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofVector (Tp := element_std_basic_string_char_char_traits_allocator_83) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:965 -/
+def std.vector_string_allocator.vector_965_13 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofMoved (Tp := element_std_basic_string_char_char_traits_allocator_83) this a0
+
+/-- `std::vector::operator=`, __vector/vector.h:1016 -/
+def std.vector_string_allocator.operatorIs_1016_10 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assign (Tp := element_std_basic_string_char_char_traits_allocator_83) this a0)
+
+/-- `std::vector::operator=`, __vector/vector.h:298 -/
+def std.vector_string_allocator.operatorIs_298_81 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assignMoved (Tp := element_std_basic_string_char_char_traits_allocator_83) this a0)
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_string_allocator.end_vector_82 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_std_basic_string_char_char_traits_allocator_83) this
+
+/-- `std::vector::vector`, __vector/vector.h:273 -/
+def std.vector_string_allocator.vector_273_81 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofList (Tp := element_std_basic_string_char_char_traits_allocator_83) this a0
+
+/-- `std::vector::push_back`, __vector/vector.h:454 -/
+def std.vector_LocalUnchecked_allocator.push_back_454_20 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.pushBackMoved (Tp := element_v8_internal_LocalUnchecked_Value_23) this a0
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_LocalUnchecked_allocator.end_vector_34 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_v8_internal_LocalUnchecked_Value_23) this
+
+/-- `std::vector::size`, __vector/vector.h:384 -/
+def std.vector_LocalUnchecked_allocator.size_21 (this : Ptr) : M UInt64 := do
+  return (← Std.Vector.size (Tp := element_v8_internal_LocalUnchecked_Value_23) this)
+
+/-- `std::vector::vector`, __vector/vector.h:135 -/
+def std.vector_LocalUnchecked_allocator.vector_135_22 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.emptyWith (Tp := element_v8_internal_LocalUnchecked_Value_23) this a0
 
 /-- `std::vector::emplace_back`, __vector/vector.h:1130 -/
 def std.vector_int_allocator.emplace_back (this : Ptr) (a0 : Ptr) : M Ptr := do
   return (← Std.Vector.emplaceBack (Tp := Std.Element.plain 4 "Int32") (make := fun p => discard (std.construct_at_197 p a0)) this)
 
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_LocalUnchecked_allocator.end_vector_35 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_v8_internal_LocalUnchecked_Value_24) this
+
+/-- `std::vector::resize`, __vector/vector.h:1352 -/
+def std.vector_LocalUnchecked_allocator.resize_1352_12 (this : Ptr) (a0 : UInt64) : M Unit := do
+  Std.Vector.resize (Tp := element_v8_internal_LocalUnchecked_Value_24) this a0
+
+/-- `std::vector::operator[]`, __vector/vector.h:402 -/
+def std.vector_LocalUnchecked_allocator.operatorAt_402_19 (this : Ptr) (a0 : UInt64) : M Ptr := do
+  return (← Std.Vector.index (Tp := element_v8_internal_LocalUnchecked_Value_24) this a0)
+
 /-- `std::vector::size`, __vector/vector.h:384 -/
-def std.vector_unique_ptr_allocator.size_6 (through : Through) (this : Ptr) : M UInt64 := do
+def std.vector_LocalUnchecked_allocator.size_22 (this : Ptr) : M UInt64 := do
+  return (← Std.Vector.size (Tp := element_v8_internal_LocalUnchecked_Value_24) this)
+
+/-- `std::vector::vector`, __vector/vector.h:154 -/
+def std.vector_LocalUnchecked_allocator.vector_154_18 (this : Ptr) (a0 : UInt64) (a1 : Ptr) : M Unit := do
+  Std.Vector.ofCountWith (Tp := element_v8_internal_LocalUnchecked_Value_24) this a0 a1
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_string_allocator.vector_133_84 (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_std_basic_string_char_char_traits_allocator_85) this
+
+/-- `std::vector::vector`, __vector/vector.h:261 -/
+def std.vector_string_allocator.vector_261_83 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofVector (Tp := element_std_basic_string_char_char_traits_allocator_85) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:289 -/
+def std.vector_string_allocator.vector_289_69 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofMoved (Tp := element_std_basic_string_char_char_traits_allocator_85) this a0
+
+/-- `std::vector::operator=`, __vector/vector.h:270 -/
+def std.vector_string_allocator.operatorIs_270_72 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assign (Tp := element_std_basic_string_char_char_traits_allocator_85) this a0)
+
+/-- `std::vector::operator=`, __vector/vector.h:298 -/
+def std.vector_string_allocator.operatorIs_298_83 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assignMoved (Tp := element_std_basic_string_char_char_traits_allocator_85) this a0)
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_string_allocator.end_vector_84 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_std_basic_string_char_char_traits_allocator_85) this
+
+/-- `std::vector::vector`, __vector/vector.h:273 -/
+def std.vector_string_allocator.vector_273_83 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofList (Tp := element_std_basic_string_char_char_traits_allocator_85) this a0
+
+/-- `std::vector::push_back`, __vector/vector.h:454 -/
+def std.vector_LocalUnchecked_allocator.push_back_454_21 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.pushBackMoved (Tp := element_v8_internal_LocalUnchecked_Value_25) this a0
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_LocalUnchecked_allocator.end_vector_36 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_v8_internal_LocalUnchecked_Value_25) this
+
+/-- `std::vector::size`, __vector/vector.h:384 -/
+def std.vector_LocalUnchecked_allocator.size_23 (this : Ptr) : M UInt64 := do
+  return (← Std.Vector.size (Tp := element_v8_internal_LocalUnchecked_Value_25) this)
+
+/-- `std::vector::vector`, __vector/vector.h:135 -/
+def std.vector_LocalUnchecked_allocator.vector_135_23 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.emptyWith (Tp := element_v8_internal_LocalUnchecked_Value_25) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_string_allocator.vector_133_85 (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_std_basic_string_char_char_traits_allocator_86) this
+
+/-- `std::vector::vector`, __vector/vector.h:261 -/
+def std.vector_string_allocator.vector_261_84 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofVector (Tp := element_std_basic_string_char_char_traits_allocator_86) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:289 -/
+def std.vector_string_allocator.vector_289_70 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofMoved (Tp := element_std_basic_string_char_char_traits_allocator_86) this a0
+
+/-- `std::vector::operator=`, __vector/vector.h:270 -/
+def std.vector_string_allocator.operatorIs_270_73 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assign (Tp := element_std_basic_string_char_char_traits_allocator_86) this a0)
+
+/-- `std::vector::operator=`, __vector/vector.h:298 -/
+def std.vector_string_allocator.operatorIs_298_84 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assignMoved (Tp := element_std_basic_string_char_char_traits_allocator_86) this a0)
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_string_allocator.end_vector_85 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_std_basic_string_char_char_traits_allocator_86) this
+
+/-- `std::vector::vector`, __vector/vector.h:273 -/
+def std.vector_string_allocator.vector_273_84 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofList (Tp := element_std_basic_string_char_char_traits_allocator_86) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_string_allocator.vector_133_86 (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_std_basic_string_char_char_traits_allocator_87) this
+
+/-- `std::vector::vector`, __vector/vector.h:261 -/
+def std.vector_string_allocator.vector_261_85 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofVector (Tp := element_std_basic_string_char_char_traits_allocator_87) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:289 -/
+def std.vector_string_allocator.vector_289_71 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofMoved (Tp := element_std_basic_string_char_char_traits_allocator_87) this a0
+
+/-- `std::vector::operator=`, __vector/vector.h:270 -/
+def std.vector_string_allocator.operatorIs_270_74 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assign (Tp := element_std_basic_string_char_char_traits_allocator_87) this a0)
+
+/-- `std::vector::operator=`, __vector/vector.h:298 -/
+def std.vector_string_allocator.operatorIs_298_85 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assignMoved (Tp := element_std_basic_string_char_char_traits_allocator_87) this a0)
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_string_allocator.end_vector_86 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_std_basic_string_char_char_traits_allocator_87) this
+
+/-- `std::vector::vector`, __vector/vector.h:273 -/
+def std.vector_string_allocator.vector_273_85 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofList (Tp := element_std_basic_string_char_char_traits_allocator_87) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_string_allocator.vector_133_87 (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_std_basic_string_char_char_traits_allocator_88) this
+
+/-- `std::vector::vector`, __vector/vector.h:261 -/
+def std.vector_string_allocator.vector_261_86 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofVector (Tp := element_std_basic_string_char_char_traits_allocator_88) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:289 -/
+def std.vector_string_allocator.vector_289_72 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofMoved (Tp := element_std_basic_string_char_char_traits_allocator_88) this a0
+
+/-- `std::vector::operator=`, __vector/vector.h:270 -/
+def std.vector_string_allocator.operatorIs_270_75 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assign (Tp := element_std_basic_string_char_char_traits_allocator_88) this a0)
+
+/-- `std::vector::operator=`, __vector/vector.h:298 -/
+def std.vector_string_allocator.operatorIs_298_86 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assignMoved (Tp := element_std_basic_string_char_char_traits_allocator_88) this a0)
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_string_allocator.end_vector_87 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_std_basic_string_char_char_traits_allocator_88) this
+
+/-- `std::vector::vector`, __vector/vector.h:273 -/
+def std.vector_string_allocator.vector_273_86 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofList (Tp := element_std_basic_string_char_char_traits_allocator_88) this a0
+
+/-- `std::vector::push_back`, __vector/vector.h:452 -/
+def std.vector_u16string_allocator.push_back_452 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.pushBack (Tp := element_std_basic_string) this a0
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_u16string_allocator.end_vector (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_std_basic_string) this
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_u16string_allocator.vector_133 (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_std_basic_string) this
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_LocalUnchecked_allocator.end_vector_37 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_v8_internal_LocalUnchecked_Value_26) this
+
+/-- `std::vector::push_back`, __vector/vector.h:454 -/
+def std.vector_LocalUnchecked_allocator.push_back_454_22 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.pushBackMoved (Tp := element_v8_internal_LocalUnchecked_Value_26) this a0
+
+/-- `std::vector::size`, __vector/vector.h:384 -/
+def std.vector_LocalUnchecked_allocator.size_24 (this : Ptr) : M UInt64 := do
+  return (← Std.Vector.size (Tp := element_v8_internal_LocalUnchecked_Value_26) this)
+
+/-- `std::vector::vector`, __vector/vector.h:135 -/
+def std.vector_LocalUnchecked_allocator.vector_135_24 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.emptyWith (Tp := element_v8_internal_LocalUnchecked_Value_26) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_string_allocator.vector_133_88 (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_std_basic_string_char_char_traits_allocator_89) this
+
+/-- `std::vector::vector`, __vector/vector.h:261 -/
+def std.vector_string_allocator.vector_261_87 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofVector (Tp := element_std_basic_string_char_char_traits_allocator_89) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:289 -/
+def std.vector_string_allocator.vector_289_73 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofMoved (Tp := element_std_basic_string_char_char_traits_allocator_89) this a0
+
+/-- `std::vector::operator=`, __vector/vector.h:270 -/
+def std.vector_string_allocator.operatorIs_270_76 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assign (Tp := element_std_basic_string_char_char_traits_allocator_89) this a0)
+
+/-- `std::vector::operator=`, __vector/vector.h:298 -/
+def std.vector_string_allocator.operatorIs_298_87 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assignMoved (Tp := element_std_basic_string_char_char_traits_allocator_89) this a0)
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_string_allocator.end_vector_88 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_std_basic_string_char_char_traits_allocator_89) this
+
+/-- `std::vector::vector`, __vector/vector.h:273 -/
+def std.vector_string_allocator.vector_273_87 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofList (Tp := element_std_basic_string_char_char_traits_allocator_89) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_string_allocator.vector_133_89 (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_std_basic_string_char_char_traits_allocator_90) this
+
+/-- `std::vector::vector`, __vector/vector.h:289 -/
+def std.vector_string_allocator.vector_289_74 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofMoved (Tp := element_std_basic_string_char_char_traits_allocator_90) this a0
+
+/-- `std::vector::operator=`, __vector/vector.h:1016 -/
+def std.vector_string_allocator.operatorIs_1016_12 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assign (Tp := element_std_basic_string_char_char_traits_allocator_90) this a0)
+
+/-- `std::vector::operator=`, __vector/vector.h:298 -/
+def std.vector_string_allocator.operatorIs_298_88 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assignMoved (Tp := element_std_basic_string_char_char_traits_allocator_90) this a0)
+
+/-- `std::vector::vector`, __vector/vector.h:273 -/
+def std.vector_string_allocator.vector_273_88 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofList (Tp := element_std_basic_string_char_char_traits_allocator_90) this a0
+
+/-- `std::vector::size`, __vector/vector.h:384 -/
+def std.vector_unique_ptr_allocator.size_7 (through : Through) (this : Ptr) : M UInt64 := do
   return (← Std.Vector.size (Tp := element_std_unique_ptr_2_2 through) this)
+
+/-- `std::vector::size`, __vector/vector.h:384 -/
+def std.vector_shared_ptr_allocator.size_2 (through : Through) (this : Ptr) : M UInt64 := do
+  return (← Std.Vector.size (Tp := element_std_shared_ptr_BackingStore through) this)
 
 /-- `std::vector::clear`, __vector/vector.h:529 -/
 def std.vector_unique_ptr_allocator.clear_5 (through : Through) (this : Ptr) : M Unit := do
   Std.Vector.clear (Tp := element_std_unique_ptr_2_2 through) this
 
 /-- `std::vector::operator[]`, __vector/vector.h:402 -/
-def std.vector_unique_ptr_allocator.operatorAt_402_6 (through : Through) (this : Ptr) (a0 : UInt64) : M Ptr := do
+def std.vector_shared_ptr_allocator.operatorAt_402_2 (through : Through) (this : Ptr) (a0 : UInt64) : M Ptr := do
+  return (← Std.Vector.index (Tp := element_std_shared_ptr_BackingStore through) this a0)
+
+/-- `std::vector::operator[]`, __vector/vector.h:402 -/
+def std.vector_unique_ptr_allocator.operatorAt_402_7 (through : Through) (this : Ptr) (a0 : UInt64) : M Ptr := do
   return (← Std.Vector.index (Tp := element_std_unique_ptr_2_2 through) this a0)
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_Global_allocator.vector_133_7 (outside : Outside) (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_v8_Global_SharedArrayBuffer outside) this
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_Global_allocator.end_vector_7 (outside : Outside) (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_v8_Global_SharedArrayBuffer outside) this
 
 /-- `std::vector::emplace_back`, __vector/vector.h:1130 -/
 def std.vector_unique_ptr_allocator.emplace_back_4 (through : Through) (this : Ptr) (a0 : Ptr) : M Ptr := do
@@ -204,39 +1437,755 @@ def std.vector_shared_ptr_allocator.emplace_back (through : Through) (this : Ptr
   return (← Std.Vector.emplaceBack (Tp := element_std_shared_ptr_BackingStore through) (make := fun p => discard (std.construct_at_215 p a0)) this)
 
 /-- `std::vector::~vector`, __vector/vector.h:259 -/
-def std.vector_unique_ptr_allocator.end_vector_7 (through : Through) (this : Ptr) : M Unit := do
+def std.vector_shared_ptr_allocator.end_vector_2 (through : Through) (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_std_shared_ptr_BackingStore through) this
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_unique_ptr_allocator.end_vector_9 (through : Through) (this : Ptr) : M Unit := do
   Std.Vector.finish (Tp := element_std_unique_ptr_2_2 through) this
 
 /-- `std::vector::vector`, __vector/vector.h:133 -/
-def std.vector_unique_ptr_allocator.vector_133_7 (through : Through) (this : Ptr) : M Unit := do
+def std.vector_shared_ptr_allocator.vector_133 (through : Through) (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_std_shared_ptr_BackingStore through) this
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_unique_ptr_allocator.vector_133_9 (through : Through) (this : Ptr) : M Unit := do
   Std.Vector.empty (Tp := element_std_unique_ptr_2_2 through) this
+
+/-- `std::vector::size`, __vector/vector.h:384 -/
+def std.vector_Global_allocator.size_5 (outside : Outside) (this : Ptr) : M UInt64 := do
+  return (← Std.Vector.size (Tp := element_v8_Global_SharedArrayBuffer outside) this)
+
+/-- `std::vector::operator[]`, __vector/vector.h:402 -/
+def std.vector_Global_allocator.operatorAt_402_7 (outside : Outside) (this : Ptr) (a0 : UInt64) : M Ptr := do
+  return (← Std.Vector.index (Tp := element_v8_Global_SharedArrayBuffer outside) this a0)
+
+/-- `std::vector::emplace_back`, __vector/vector.h:1130 -/
+def std.vector_Global_allocator.emplace_back (outside : Outside) (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.emplaceBack (Tp := element_v8_Global_SharedArrayBuffer outside) (make := fun p => discard (std.construct_at_219 outside p a0)) this)
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_LocalUnchecked_allocator.end_vector_40 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_v8_internal_LocalUnchecked_Value_27) this
+
+/-- `std::vector::resize`, __vector/vector.h:1352 -/
+def std.vector_LocalUnchecked_allocator.resize_1352_13 (this : Ptr) (a0 : UInt64) : M Unit := do
+  Std.Vector.resize (Tp := element_v8_internal_LocalUnchecked_Value_27) this a0
+
+/-- `std::vector::push_back`, __vector/vector.h:454 -/
+def std.vector_LocalUnchecked_allocator.push_back_454_25 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.pushBackMoved (Tp := element_v8_internal_LocalUnchecked_Value_27) this a0
+
+/-- `std::vector::operator[]`, __vector/vector.h:402 -/
+def std.vector_LocalUnchecked_allocator.operatorAt_402_20 (this : Ptr) (a0 : UInt64) : M Ptr := do
+  return (← Std.Vector.index (Tp := element_v8_internal_LocalUnchecked_Value_27) this a0)
+
+/-- `std::vector::size`, __vector/vector.h:384 -/
+def std.vector_LocalUnchecked_allocator.size_27 (this : Ptr) : M UInt64 := do
+  return (← Std.Vector.size (Tp := element_v8_internal_LocalUnchecked_Value_27) this)
+
+/-- `std::vector::vector`, __vector/vector.h:154 -/
+def std.vector_LocalUnchecked_allocator.vector_154_19 (this : Ptr) (a0 : UInt64) (a1 : Ptr) : M Unit := do
+  Std.Vector.ofCountWith (Tp := element_v8_internal_LocalUnchecked_Value_27) this a0 a1
+
+/-- `std::vector::vector`, __vector/vector.h:135 -/
+def std.vector_LocalUnchecked_allocator.vector_135_27 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.emptyWith (Tp := element_v8_internal_LocalUnchecked_Value_27) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_string_allocator.vector_133_90 (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_std_basic_string_char_char_traits_allocator_91) this
+
+/-- `std::vector::vector`, __vector/vector.h:261 -/
+def std.vector_string_allocator.vector_261_89 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofVector (Tp := element_std_basic_string_char_char_traits_allocator_91) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:289 -/
+def std.vector_string_allocator.vector_289_75 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofMoved (Tp := element_std_basic_string_char_char_traits_allocator_91) this a0
+
+/-- `std::vector::operator=`, __vector/vector.h:270 -/
+def std.vector_string_allocator.operatorIs_270_77 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assign (Tp := element_std_basic_string_char_char_traits_allocator_91) this a0)
+
+/-- `std::vector::operator=`, __vector/vector.h:298 -/
+def std.vector_string_allocator.operatorIs_298_89 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assignMoved (Tp := element_std_basic_string_char_char_traits_allocator_91) this a0)
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_string_allocator.end_vector_90 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_std_basic_string_char_char_traits_allocator_91) this
+
+/-- `std::vector::vector`, __vector/vector.h:273 -/
+def std.vector_string_allocator.vector_273_89 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofList (Tp := element_std_basic_string_char_char_traits_allocator_91) this a0
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_LocalUnchecked_allocator.end_vector_41 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_v8_internal_LocalUnchecked_Name_5) this
+
+/-- `std::vector::push_back`, __vector/vector.h:454 -/
+def std.vector_LocalUnchecked_allocator.push_back_454_26 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.pushBackMoved (Tp := element_v8_internal_LocalUnchecked_Name_5) this a0
+
+/-- `std::vector::size`, __vector/vector.h:384 -/
+def std.vector_LocalUnchecked_allocator.size_28 (this : Ptr) : M UInt64 := do
+  return (← Std.Vector.size (Tp := element_v8_internal_LocalUnchecked_Name_5) this)
+
+/-- `std::vector::vector`, __vector/vector.h:135 -/
+def std.vector_LocalUnchecked_allocator.vector_135_28 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.emptyWith (Tp := element_v8_internal_LocalUnchecked_Name_5) this a0
+
+/-- `std::vector::reserve`, __vector/vector.h:1082 -/
+def std.vector_LocalUnchecked_allocator.reserve_16 (this : Ptr) (a0 : UInt64) : M Unit := do
+  Std.Vector.reserve (Tp := element_v8_internal_LocalUnchecked_Name_5) this a0
 
 /-- `std::vector::insert`, __vector/vector.h:502 -/
 def std.vector_LocalUnchecked_allocator.insert_502_4 (result : Ptr) (this : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) : M Unit := do
   Std.Vector.insertRange (Tp := element_v8_internal_LocalUnchecked_Name_5) (ForwardIterator := Std.Range.mk (Std.Pointers.steps 8).places (fun p q => discard (std.construct_at_153 p q)) (fun p q => do if (element_v8_internal_LocalUnchecked_Name_5).isPlain then (fun p q => discard (std.construct_at_153 p q)) p q else Std.noSuch "the assignment of another type") none) result this a0 a1 a2
 
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_LocalUnchecked_allocator.end_vector_42 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_v8_internal_LocalUnchecked_Value_28) this
+
+/-- `std::vector::push_back`, __vector/vector.h:454 -/
+def std.vector_LocalUnchecked_allocator.push_back_454_27 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.pushBackMoved (Tp := element_v8_internal_LocalUnchecked_Value_28) this a0
+
+/-- `std::vector::size`, __vector/vector.h:384 -/
+def std.vector_LocalUnchecked_allocator.size_29 (this : Ptr) : M UInt64 := do
+  return (← Std.Vector.size (Tp := element_v8_internal_LocalUnchecked_Value_28) this)
+
+/-- `std::vector::vector`, __vector/vector.h:135 -/
+def std.vector_LocalUnchecked_allocator.vector_135_29 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.emptyWith (Tp := element_v8_internal_LocalUnchecked_Value_28) this a0
+
+/-- `std::vector::reserve`, __vector/vector.h:1082 -/
+def std.vector_LocalUnchecked_allocator.reserve_17 (this : Ptr) (a0 : UInt64) : M Unit := do
+  Std.Vector.reserve (Tp := element_v8_internal_LocalUnchecked_Value_28) this a0
+
 /-- `std::vector::insert`, __vector/vector.h:502 -/
 def std.vector_LocalUnchecked_allocator.insert_502_5 (result : Ptr) (this : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) : M Unit := do
   Std.Vector.insertRange (Tp := element_v8_internal_LocalUnchecked_Value_28) (ForwardIterator := Std.Range.mk (Std.Pointers.steps 8).places (fun p q => discard (std.construct_at_155 p q)) (fun p q => do if (element_v8_internal_LocalUnchecked_Value_28).isPlain then (fun p q => discard (std.construct_at_155 p q)) p q else Std.noSuch "the assignment of another type") none) result this a0 a1 a2
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_string_allocator.vector_133_91 (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_std_basic_string_char_char_traits_allocator_92) this
+
+/-- `std::vector::vector`, __vector/vector.h:261 -/
+def std.vector_string_allocator.vector_261_90 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofVector (Tp := element_std_basic_string_char_char_traits_allocator_92) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:965 -/
+def std.vector_string_allocator.vector_965_15 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofMoved (Tp := element_std_basic_string_char_char_traits_allocator_92) this a0
+
+/-- `std::vector::operator=`, __vector/vector.h:1016 -/
+def std.vector_string_allocator.operatorIs_1016_13 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assign (Tp := element_std_basic_string_char_char_traits_allocator_92) this a0)
+
+/-- `std::vector::operator=`, __vector/vector.h:298 -/
+def std.vector_string_allocator.operatorIs_298_90 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assignMoved (Tp := element_std_basic_string_char_char_traits_allocator_92) this a0)
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_string_allocator.end_vector_91 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_std_basic_string_char_char_traits_allocator_92) this
+
+/-- `std::vector::vector`, __vector/vector.h:273 -/
+def std.vector_string_allocator.vector_273_90 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofList (Tp := element_std_basic_string_char_char_traits_allocator_92) this a0
+
+/-- `std::vector::operator[]`, __vector/vector.h:402 -/
+def std.vector_string_allocator.operatorAt_402_4 (this : Ptr) (a0 : UInt64) : M Ptr := do
+  return (← Std.Vector.index (Tp := element_std_basic_string_char_char_traits_allocator_93) this a0)
+
+/-- `std::vector::operator=`, __vector/vector.h:1016 -/
+def std.vector_string_allocator.operatorIs_1016_14 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assign (Tp := element_std_basic_string_char_char_traits_allocator_93) this a0)
+
+/-- `std::vector::operator=`, __vector/vector.h:298 -/
+def std.vector_string_allocator.operatorIs_298_91 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assignMoved (Tp := element_std_basic_string_char_char_traits_allocator_93) this a0)
+
+/-- `std::vector::vector`, __vector/vector.h:261 -/
+def std.vector_string_allocator.vector_261_91 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofVector (Tp := element_std_basic_string_char_char_traits_allocator_93) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:965 -/
+def std.vector_string_allocator.vector_965_16 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofMoved (Tp := element_std_basic_string_char_char_traits_allocator_93) this a0
+
+/-- `std::vector::operator=`, __vector/vector.h:283 -/
+def std.vector_string_allocator.operatorIs_283 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assignList (Tp := element_std_basic_string_char_char_traits_allocator_93) this a0)
+
+/-- `std::vector::vector`, __vector/vector.h:273 -/
+def std.vector_string_allocator.vector_273_91 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofList (Tp := element_std_basic_string_char_char_traits_allocator_93) this a0
+
+/-- `std::vector::emplace_back`, __vector/vector.h:1130 -/
+def std.vector_string_allocator.emplace_back_35 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.emplaceBack (Tp := element_std_basic_string_char_char_traits_allocator_93) (make := fun p => discard (std.construct_at_227 p a0)) this)
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_LocalUnchecked_allocator.end_vector_43 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_v8_internal_LocalUnchecked_Name_6) this
+
+/-- `std::vector::push_back`, __vector/vector.h:454 -/
+def std.vector_LocalUnchecked_allocator.push_back_454_28 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.pushBackMoved (Tp := element_v8_internal_LocalUnchecked_Name_6) this a0
+
+/-- `std::vector::reserve`, __vector/vector.h:1082 -/
+def std.vector_LocalUnchecked_allocator.reserve_18 (this : Ptr) (a0 : UInt64) : M Unit := do
+  Std.Vector.reserve (Tp := element_v8_internal_LocalUnchecked_Name_6) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:135 -/
+def std.vector_LocalUnchecked_allocator.vector_135_30 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.emptyWith (Tp := element_v8_internal_LocalUnchecked_Name_6) this a0
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_LocalUnchecked_allocator.end_vector_44 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_v8_internal_LocalUnchecked_Value_29) this
+
+/-- `std::vector::resize`, __vector/vector.h:1352 -/
+def std.vector_LocalUnchecked_allocator.resize_1352_14 (this : Ptr) (a0 : UInt64) : M Unit := do
+  Std.Vector.resize (Tp := element_v8_internal_LocalUnchecked_Value_29) this a0
+
+/-- `std::vector::push_back`, __vector/vector.h:454 -/
+def std.vector_LocalUnchecked_allocator.push_back_454_29 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.pushBackMoved (Tp := element_v8_internal_LocalUnchecked_Value_29) this a0
+
+/-- `std::vector::operator[]`, __vector/vector.h:402 -/
+def std.vector_LocalUnchecked_allocator.operatorAt_402_21 (this : Ptr) (a0 : UInt64) : M Ptr := do
+  return (← Std.Vector.index (Tp := element_v8_internal_LocalUnchecked_Value_29) this a0)
+
+/-- `std::vector::reserve`, __vector/vector.h:1082 -/
+def std.vector_LocalUnchecked_allocator.reserve_19 (this : Ptr) (a0 : UInt64) : M Unit := do
+  Std.Vector.reserve (Tp := element_v8_internal_LocalUnchecked_Value_29) this a0
+
+/-- `std::vector::size`, __vector/vector.h:384 -/
+def std.vector_LocalUnchecked_allocator.size_30 (this : Ptr) : M UInt64 := do
+  return (← Std.Vector.size (Tp := element_v8_internal_LocalUnchecked_Value_29) this)
+
+/-- `std::vector::vector`, __vector/vector.h:154 -/
+def std.vector_LocalUnchecked_allocator.vector_154_20 (this : Ptr) (a0 : UInt64) (a1 : Ptr) : M Unit := do
+  Std.Vector.ofCountWith (Tp := element_v8_internal_LocalUnchecked_Value_29) this a0 a1
+
+/-- `std::vector::vector`, __vector/vector.h:135 -/
+def std.vector_LocalUnchecked_allocator.vector_135_31 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.emptyWith (Tp := element_v8_internal_LocalUnchecked_Value_29) this a0
+
+/-- `std::vector::push_back`, __vector/vector.h:454 -/
+def std.vector_LocalUnchecked_allocator.push_back_454_30 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.pushBackMoved (Tp := element_v8_internal_LocalUnchecked_Value_30) this a0
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_LocalUnchecked_allocator.end_vector_45 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_v8_internal_LocalUnchecked_Value_30) this
+
+/-- `std::vector::reserve`, __vector/vector.h:1082 -/
+def std.vector_LocalUnchecked_allocator.reserve_20 (this : Ptr) (a0 : UInt64) : M Unit := do
+  Std.Vector.reserve (Tp := element_v8_internal_LocalUnchecked_Value_30) this a0
+
+/-- `std::vector::size`, __vector/vector.h:384 -/
+def std.vector_LocalUnchecked_allocator.size_31 (this : Ptr) : M UInt64 := do
+  return (← Std.Vector.size (Tp := element_v8_internal_LocalUnchecked_Value_30) this)
+
+/-- `std::vector::vector`, __vector/vector.h:135 -/
+def std.vector_LocalUnchecked_allocator.vector_135_32 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.emptyWith (Tp := element_v8_internal_LocalUnchecked_Value_30) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_string_allocator.vector_133_93 (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_std_basic_string_char_char_traits_allocator_94) this
+
+/-- `std::vector::vector`, __vector/vector.h:261 -/
+def std.vector_string_allocator.vector_261_92 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofVector (Tp := element_std_basic_string_char_char_traits_allocator_94) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:289 -/
+def std.vector_string_allocator.vector_289_76 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofMoved (Tp := element_std_basic_string_char_char_traits_allocator_94) this a0
+
+/-- `std::vector::operator=`, __vector/vector.h:270 -/
+def std.vector_string_allocator.operatorIs_270_78 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assign (Tp := element_std_basic_string_char_char_traits_allocator_94) this a0)
+
+/-- `std::vector::operator=`, __vector/vector.h:298 -/
+def std.vector_string_allocator.operatorIs_298_92 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assignMoved (Tp := element_std_basic_string_char_char_traits_allocator_94) this a0)
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_string_allocator.end_vector_93 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_std_basic_string_char_char_traits_allocator_94) this
+
+/-- `std::vector::vector`, __vector/vector.h:273 -/
+def std.vector_string_allocator.vector_273_92 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofList (Tp := element_std_basic_string_char_char_traits_allocator_94) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_string_allocator.vector_133_94 (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_std_basic_string_char_char_traits_allocator_95) this
+
+/-- `std::vector::vector`, __vector/vector.h:261 -/
+def std.vector_string_allocator.vector_261_93 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofVector (Tp := element_std_basic_string_char_char_traits_allocator_95) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:289 -/
+def std.vector_string_allocator.vector_289_77 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofMoved (Tp := element_std_basic_string_char_char_traits_allocator_95) this a0
+
+/-- `std::vector::operator=`, __vector/vector.h:270 -/
+def std.vector_string_allocator.operatorIs_270_79 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assign (Tp := element_std_basic_string_char_char_traits_allocator_95) this a0)
+
+/-- `std::vector::operator=`, __vector/vector.h:298 -/
+def std.vector_string_allocator.operatorIs_298_93 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assignMoved (Tp := element_std_basic_string_char_char_traits_allocator_95) this a0)
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_string_allocator.end_vector_94 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_std_basic_string_char_char_traits_allocator_95) this
+
+/-- `std::vector::vector`, __vector/vector.h:273 -/
+def std.vector_string_allocator.vector_273_93 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofList (Tp := element_std_basic_string_char_char_traits_allocator_95) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_unique_ptr_allocator.vector_133_10 (through : Through) (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_std_unique_ptr_6 through) this
+
+/-- `std::vector::reserve`, __vector/vector.h:1082 -/
+def std.vector_unique_ptr_allocator.reserve (through : Through) (this : Ptr) (a0 : UInt64) : M Unit := do
+  Std.Vector.reserve (Tp := element_std_unique_ptr_6 through) this a0
+
+/-- `std::vector::push_back`, __vector/vector.h:454 -/
+def std.vector_unique_ptr_allocator.push_back_454_5 (through : Through) (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.pushBackMoved (Tp := element_std_unique_ptr_6 through) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_unique_ptr_allocator.vector_133_11 (through : Through) (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_std_unique_ptr_2_3 through) this
+
+/-- `std::vector::reserve`, __vector/vector.h:1082 -/
+def std.vector_unique_ptr_allocator.reserve_2 (through : Through) (this : Ptr) (a0 : UInt64) : M Unit := do
+  Std.Vector.reserve (Tp := element_std_unique_ptr_2_3 through) this a0
+
+/-- `std::vector::push_back`, __vector/vector.h:454 -/
+def std.vector_unique_ptr_allocator.push_back_454_6 (through : Through) (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.pushBackMoved (Tp := element_std_unique_ptr_2_3 through) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_unique_ptr_allocator.vector_133_12 (through : Through) (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_std_unique_ptr_Task_default_delete through) this
+
+/-- `std::vector::reserve`, __vector/vector.h:1082 -/
+def std.vector_unique_ptr_allocator.reserve_3 (through : Through) (this : Ptr) (a0 : UInt64) : M Unit := do
+  Std.Vector.reserve (Tp := element_std_unique_ptr_Task_default_delete through) this a0
+
+/-- `std::vector::push_back`, __vector/vector.h:454 -/
+def std.vector_unique_ptr_allocator.push_back_454_7 (through : Through) (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.pushBackMoved (Tp := element_std_unique_ptr_Task_default_delete through) this a0
+
+/-- `std::vector::emplace_back`, __vector/vector.h:1130 -/
+def std.vector_unique_ptr_allocator.emplace_back_5 (through : Through) (this : Ptr) (a0 : Ptr) (a1 : Ptr) : M Ptr := do
+  return (← Std.Vector.emplaceBack (Tp := element_std_unique_ptr_3_2 through) (make := fun p => discard (std.construct_at_287 through p a0 a1)) this)
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_unique_ptr_allocator.end_vector_10 (through : Through) (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_std_unique_ptr_2_3 through) this
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_unique_ptr_allocator.end_vector_11 (through : Through) (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_std_unique_ptr_6 through) this
+
+/-- `std::vector::erase`, __vector/vector.h:1146 -/
+def std.vector_unique_ptr_allocator.erase_1146_2 (through : Through) (result : Ptr) (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.erase (Tp := element_std_unique_ptr_3_2 through) result this a0
 
 /-- `std::vector::emplace_back`, __vector/vector.h:1130 -/
 def std.vector.emplace_back_7 (this : Ptr) (a0 : Ptr) : M Ptr := do
   return (← Std.Vector.emplaceBack (Tp := element_node_PerIsolatePlatformData_ShutdownCallback) (make := fun p => discard (std.construct_at_295 p a0)) this)
 
-/-- `std::vector::insert`, __vector/vector.h:502 -/
-def std.vector_LocalUnchecked_allocator.insert_502_6 (result : Ptr) (this : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) : M Unit := do
-  Std.Vector.insertRange (Tp := element_v8_internal_LocalUnchecked_Value_34) (ForwardIterator := Std.Range.mk (Std.Pointers.steps 8).places (fun p q => discard (std.construct_at_155 p q)) (fun p q => do if (element_v8_internal_LocalUnchecked_Value_34).isPlain then (fun p q => discard (std.construct_at_155 p q)) p q else Std.noSuch "the assignment of another type") none) result this a0 a1 a2
-
-/-- `std::vector::size`, __vector/vector.h:384 -/
-def std.vector_pair_allocator.size (through : Through) (this : Ptr) : M UInt64 := do
-  return (← Std.Vector.size (Tp := element_std_pair_char_unique_ptr through) this)
-
 /-- `std::vector::clear`, __vector/vector.h:529 -/
-def std.vector_pair_allocator.clear_2 (through : Through) (this : Ptr) : M Unit := do
-  Std.Vector.clear (Tp := element_std_pair_char_unique_ptr through) this
+def std.vector_unique_ptr_allocator.clear_6 (through : Through) (this : Ptr) : M Unit := do
+  Std.Vector.clear (Tp := element_std_unique_ptr_3_2 through) this
 
 /-- `std::vector::~vector`, __vector/vector.h:259 -/
-def std.vector_pair_allocator.end_vector_6 (through : Through) (this : Ptr) : M Unit := do
-  Std.Vector.finish (Tp := element_std_pair_char_unique_ptr through) this
+def std.vector_unique_ptr_allocator.end_vector_12 (through : Through) (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_std_unique_ptr_3_2 through) this
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_unique_ptr_allocator.vector_133_13 (through : Through) (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_std_unique_ptr_3_2 through) this
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_unique_ptr_allocator.end_vector_13 (through : Through) (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_std_unique_ptr_Task_default_delete through) this
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_string_allocator.vector_133_95 (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_std_basic_string_char_char_traits_allocator_96) this
+
+/-- `std::vector::vector`, __vector/vector.h:261 -/
+def std.vector_string_allocator.vector_261_94 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofVector (Tp := element_std_basic_string_char_char_traits_allocator_96) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:289 -/
+def std.vector_string_allocator.vector_289_78 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofMoved (Tp := element_std_basic_string_char_char_traits_allocator_96) this a0
+
+/-- `std::vector::operator=`, __vector/vector.h:270 -/
+def std.vector_string_allocator.operatorIs_270_80 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assign (Tp := element_std_basic_string_char_char_traits_allocator_96) this a0)
+
+/-- `std::vector::operator=`, __vector/vector.h:298 -/
+def std.vector_string_allocator.operatorIs_298_94 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assignMoved (Tp := element_std_basic_string_char_char_traits_allocator_96) this a0)
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_string_allocator.end_vector_95 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_std_basic_string_char_char_traits_allocator_96) this
+
+/-- `std::vector::vector`, __vector/vector.h:273 -/
+def std.vector_string_allocator.vector_273_94 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofList (Tp := element_std_basic_string_char_char_traits_allocator_96) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_string_allocator.vector_133_96 (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_std_basic_string_char_char_traits_allocator_97) this
+
+/-- `std::vector::vector`, __vector/vector.h:261 -/
+def std.vector_string_allocator.vector_261_95 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofVector (Tp := element_std_basic_string_char_char_traits_allocator_97) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:289 -/
+def std.vector_string_allocator.vector_289_79 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofMoved (Tp := element_std_basic_string_char_char_traits_allocator_97) this a0
+
+/-- `std::vector::operator=`, __vector/vector.h:270 -/
+def std.vector_string_allocator.operatorIs_270_81 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assign (Tp := element_std_basic_string_char_char_traits_allocator_97) this a0)
+
+/-- `std::vector::operator=`, __vector/vector.h:298 -/
+def std.vector_string_allocator.operatorIs_298_95 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assignMoved (Tp := element_std_basic_string_char_char_traits_allocator_97) this a0)
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_string_allocator.end_vector_96 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_std_basic_string_char_char_traits_allocator_97) this
+
+/-- `std::vector::vector`, __vector/vector.h:273 -/
+def std.vector_string_allocator.vector_273_95 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofList (Tp := element_std_basic_string_char_char_traits_allocator_97) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_string_allocator.vector_133_97 (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_std_basic_string_char_char_traits_allocator_98) this
+
+/-- `std::vector::vector`, __vector/vector.h:261 -/
+def std.vector_string_allocator.vector_261_96 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofVector (Tp := element_std_basic_string_char_char_traits_allocator_98) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:289 -/
+def std.vector_string_allocator.vector_289_80 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofMoved (Tp := element_std_basic_string_char_char_traits_allocator_98) this a0
+
+/-- `std::vector::operator=`, __vector/vector.h:270 -/
+def std.vector_string_allocator.operatorIs_270_82 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assign (Tp := element_std_basic_string_char_char_traits_allocator_98) this a0)
+
+/-- `std::vector::operator=`, __vector/vector.h:298 -/
+def std.vector_string_allocator.operatorIs_298_96 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assignMoved (Tp := element_std_basic_string_char_char_traits_allocator_98) this a0)
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_string_allocator.end_vector_97 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_std_basic_string_char_char_traits_allocator_98) this
+
+/-- `std::vector::vector`, __vector/vector.h:273 -/
+def std.vector_string_allocator.vector_273_96 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofList (Tp := element_std_basic_string_char_char_traits_allocator_98) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:144 -/
+def std.vector_string_allocator.vector_144 (this : Ptr) (a0 : UInt64) : M Unit := do
+  Std.Vector.ofCount (Tp := element_std_basic_string_char_char_traits_allocator_99) this a0
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_string_allocator.end_vector_98 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_std_basic_string_char_char_traits_allocator_99) this
+
+/-- `std::vector::operator[]`, __vector/vector.h:402 -/
+def std.vector_string_allocator.operatorAt_402_5 (this : Ptr) (a0 : UInt64) : M Ptr := do
+  return (← Std.Vector.index (Tp := element_std_basic_string_char_char_traits_allocator_99) this a0)
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_LocalUnchecked_allocator.end_vector_46 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_v8_internal_LocalUnchecked_Value_31) this
+
+/-- `std::vector::push_back`, __vector/vector.h:454 -/
+def std.vector_LocalUnchecked_allocator.push_back_454_31 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.pushBackMoved (Tp := element_v8_internal_LocalUnchecked_Value_31) this a0
+
+/-- `std::vector::size`, __vector/vector.h:384 -/
+def std.vector_LocalUnchecked_allocator.size_32 (this : Ptr) : M UInt64 := do
+  return (← Std.Vector.size (Tp := element_v8_internal_LocalUnchecked_Value_31) this)
+
+/-- `std::vector::vector`, __vector/vector.h:135 -/
+def std.vector_LocalUnchecked_allocator.vector_135_33 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.emptyWith (Tp := element_v8_internal_LocalUnchecked_Value_31) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_string_allocator.vector_133_98 (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_std_basic_string_char_char_traits_allocator_99) this
+
+/-- `std::vector::vector`, __vector/vector.h:261 -/
+def std.vector_string_allocator.vector_261_97 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofVector (Tp := element_std_basic_string_char_char_traits_allocator_99) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:289 -/
+def std.vector_string_allocator.vector_289_81 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofMoved (Tp := element_std_basic_string_char_char_traits_allocator_99) this a0
+
+/-- `std::vector::operator=`, __vector/vector.h:1016 -/
+def std.vector_string_allocator.operatorIs_1016_15 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assign (Tp := element_std_basic_string_char_char_traits_allocator_99) this a0)
+
+/-- `std::vector::operator=`, __vector/vector.h:298 -/
+def std.vector_string_allocator.operatorIs_298_97 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assignMoved (Tp := element_std_basic_string_char_char_traits_allocator_99) this a0)
+
+/-- `std::vector::vector`, __vector/vector.h:273 -/
+def std.vector_string_allocator.vector_273_97 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofList (Tp := element_std_basic_string_char_char_traits_allocator_99) this a0
+
+/-- `std::vector::size`, __vector/vector.h:384 -/
+def std.vector_string_allocator.size_10 (this : Ptr) : M UInt64 := do
+  return (← Std.Vector.size (Tp := element_std_basic_string_char_char_traits_allocator_100) this)
+
+/-- `std::vector::operator[]`, __vector/vector.h:406 -/
+def std.vector_string_allocator.operatorAt_406_9 (this : Ptr) (a0 : UInt64) : M Ptr := do
+  return (← Std.Vector.index (Tp := element_std_basic_string_char_char_traits_allocator_100) this a0)
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_LocalUnchecked_allocator.end_vector_47 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_v8_internal_LocalUnchecked_Value_32) this
+
+/-- `std::vector::resize`, __vector/vector.h:1352 -/
+def std.vector_LocalUnchecked_allocator.resize_1352_15 (this : Ptr) (a0 : UInt64) : M Unit := do
+  Std.Vector.resize (Tp := element_v8_internal_LocalUnchecked_Value_32) this a0
+
+/-- `std::vector::operator[]`, __vector/vector.h:402 -/
+def std.vector_LocalUnchecked_allocator.operatorAt_402_22 (this : Ptr) (a0 : UInt64) : M Ptr := do
+  return (← Std.Vector.index (Tp := element_v8_internal_LocalUnchecked_Value_32) this a0)
+
+/-- `std::vector::vector`, __vector/vector.h:154 -/
+def std.vector_LocalUnchecked_allocator.vector_154_21 (this : Ptr) (a0 : UInt64) (a1 : Ptr) : M Unit := do
+  Std.Vector.ofCountWith (Tp := element_v8_internal_LocalUnchecked_Value_32) this a0 a1
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_string_allocator.vector_133_99 (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_std_basic_string_char_char_traits_allocator_100) this
+
+/-- `std::vector::vector`, __vector/vector.h:261 -/
+def std.vector_string_allocator.vector_261_98 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofVector (Tp := element_std_basic_string_char_char_traits_allocator_100) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:289 -/
+def std.vector_string_allocator.vector_289_82 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofMoved (Tp := element_std_basic_string_char_char_traits_allocator_100) this a0
+
+/-- `std::vector::operator=`, __vector/vector.h:1016 -/
+def std.vector_string_allocator.operatorIs_1016_16 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assign (Tp := element_std_basic_string_char_char_traits_allocator_100) this a0)
+
+/-- `std::vector::operator=`, __vector/vector.h:298 -/
+def std.vector_string_allocator.operatorIs_298_98 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assignMoved (Tp := element_std_basic_string_char_char_traits_allocator_100) this a0)
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_string_allocator.end_vector_99 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_std_basic_string_char_char_traits_allocator_100) this
+
+/-- `std::vector::vector`, __vector/vector.h:273 -/
+def std.vector_string_allocator.vector_273_98 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofList (Tp := element_std_basic_string_char_char_traits_allocator_100) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_string_allocator.vector_133_101 (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_std_basic_string_char_char_traits_allocator_102) this
+
+/-- `std::vector::vector`, __vector/vector.h:261 -/
+def std.vector_string_allocator.vector_261_100 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofVector (Tp := element_std_basic_string_char_char_traits_allocator_102) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:289 -/
+def std.vector_string_allocator.vector_289_83 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofMoved (Tp := element_std_basic_string_char_char_traits_allocator_102) this a0
+
+/-- `std::vector::operator=`, __vector/vector.h:270 -/
+def std.vector_string_allocator.operatorIs_270_83 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assign (Tp := element_std_basic_string_char_char_traits_allocator_102) this a0)
+
+/-- `std::vector::operator=`, __vector/vector.h:298 -/
+def std.vector_string_allocator.operatorIs_298_100 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assignMoved (Tp := element_std_basic_string_char_char_traits_allocator_102) this a0)
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_string_allocator.end_vector_101 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_std_basic_string_char_char_traits_allocator_102) this
+
+/-- `std::vector::vector`, __vector/vector.h:273 -/
+def std.vector_string_allocator.vector_273_100 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofList (Tp := element_std_basic_string_char_char_traits_allocator_102) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_string_allocator.vector_133_102 (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_std_basic_string_char_char_traits_allocator_103) this
+
+/-- `std::vector::vector`, __vector/vector.h:261 -/
+def std.vector_string_allocator.vector_261_101 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofVector (Tp := element_std_basic_string_char_char_traits_allocator_103) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:289 -/
+def std.vector_string_allocator.vector_289_84 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofMoved (Tp := element_std_basic_string_char_char_traits_allocator_103) this a0
+
+/-- `std::vector::operator=`, __vector/vector.h:270 -/
+def std.vector_string_allocator.operatorIs_270_84 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assign (Tp := element_std_basic_string_char_char_traits_allocator_103) this a0)
+
+/-- `std::vector::operator=`, __vector/vector.h:298 -/
+def std.vector_string_allocator.operatorIs_298_101 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assignMoved (Tp := element_std_basic_string_char_char_traits_allocator_103) this a0)
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_string_allocator.end_vector_102 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_std_basic_string_char_char_traits_allocator_103) this
+
+/-- `std::vector::vector`, __vector/vector.h:273 -/
+def std.vector_string_allocator.vector_273_101 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofList (Tp := element_std_basic_string_char_char_traits_allocator_103) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_string_allocator.vector_133_103 (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_std_basic_string_char_char_traits_allocator_104) this
+
+/-- `std::vector::vector`, __vector/vector.h:261 -/
+def std.vector_string_allocator.vector_261_102 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofVector (Tp := element_std_basic_string_char_char_traits_allocator_104) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:289 -/
+def std.vector_string_allocator.vector_289_85 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofMoved (Tp := element_std_basic_string_char_char_traits_allocator_104) this a0
+
+/-- `std::vector::operator=`, __vector/vector.h:270 -/
+def std.vector_string_allocator.operatorIs_270_85 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assign (Tp := element_std_basic_string_char_char_traits_allocator_104) this a0)
+
+/-- `std::vector::operator=`, __vector/vector.h:298 -/
+def std.vector_string_allocator.operatorIs_298_102 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assignMoved (Tp := element_std_basic_string_char_char_traits_allocator_104) this a0)
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_string_allocator.end_vector_103 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_std_basic_string_char_char_traits_allocator_104) this
+
+/-- `std::vector::vector`, __vector/vector.h:273 -/
+def std.vector_string_allocator.vector_273_102 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofList (Tp := element_std_basic_string_char_char_traits_allocator_104) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:261 -/
+def std.vector_string_allocator.vector_261_103 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofVector (Tp := element_std_basic_string_char_char_traits_allocator_105) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:965 -/
+def std.vector_string_allocator.vector_965_18 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofMoved (Tp := element_std_basic_string_char_char_traits_allocator_105) this a0
+
+/-- `std::vector::operator=`, __vector/vector.h:270 -/
+def std.vector_string_allocator.operatorIs_270_86 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assign (Tp := element_std_basic_string_char_char_traits_allocator_105) this a0)
+
+/-- `std::vector::vector`, __vector/vector.h:273 -/
+def std.vector_string_allocator.vector_273_103 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofList (Tp := element_std_basic_string_char_char_traits_allocator_105) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_string_allocator.vector_133_105 (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_std_basic_string_char_char_traits_allocator_106) this
+
+/-- `std::vector::vector`, __vector/vector.h:261 -/
+def std.vector_string_allocator.vector_261_104 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofVector (Tp := element_std_basic_string_char_char_traits_allocator_106) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:289 -/
+def std.vector_string_allocator.vector_289_86 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofMoved (Tp := element_std_basic_string_char_char_traits_allocator_106) this a0
+
+/-- `std::vector::operator=`, __vector/vector.h:270 -/
+def std.vector_string_allocator.operatorIs_270_87 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assign (Tp := element_std_basic_string_char_char_traits_allocator_106) this a0)
+
+/-- `std::vector::operator=`, __vector/vector.h:298 -/
+def std.vector_string_allocator.operatorIs_298_104 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assignMoved (Tp := element_std_basic_string_char_char_traits_allocator_106) this a0)
+
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_string_allocator.end_vector_105 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_std_basic_string_char_char_traits_allocator_106) this
+
+/-- `std::vector::vector`, __vector/vector.h:273 -/
+def std.vector_string_allocator.vector_273_104 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofList (Tp := element_std_basic_string_char_char_traits_allocator_106) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:133 -/
+def std.vector_string_allocator.vector_133_107 (this : Ptr) : M Unit := do
+  Std.Vector.empty (Tp := element_std_basic_string_char_char_traits_allocator_108) this
+
+/-- `std::vector::vector`, __vector/vector.h:261 -/
+def std.vector_string_allocator.vector_261_106 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofVector (Tp := element_std_basic_string_char_char_traits_allocator_108) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:965 -/
+def std.vector_string_allocator.vector_965_19 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofMoved (Tp := element_std_basic_string_char_char_traits_allocator_108) this a0
+
+/-- `std::vector::operator=`, __vector/vector.h:270 -/
+def std.vector_string_allocator.operatorIs_270_89 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assign (Tp := element_std_basic_string_char_char_traits_allocator_108) this a0)
+
+/-- `std::vector::operator=`, __vector/vector.h:298 -/
+def std.vector_string_allocator.operatorIs_298_106 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assignMoved (Tp := element_std_basic_string_char_char_traits_allocator_108) this a0)
+
+/-- `std::vector::vector`, __vector/vector.h:273 -/
+def std.vector_string_allocator.vector_273_106 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofList (Tp := element_std_basic_string_char_char_traits_allocator_108) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:261 -/
+def std.vector_string_allocator.vector_261_113 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofVector (Tp := element_std_basic_string_char_char_traits_allocator_115) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:965 -/
+def std.vector_string_allocator.vector_965_21 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofMoved (Tp := element_std_basic_string_char_char_traits_allocator_115) this a0
+
+/-- `std::vector::operator=`, __vector/vector.h:270 -/
+def std.vector_string_allocator.operatorIs_270_94 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assign (Tp := element_std_basic_string_char_char_traits_allocator_115) this a0)
+
+/-- `std::vector::operator=`, __vector/vector.h:298 -/
+def std.vector_string_allocator.operatorIs_298_113 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Vector.assignMoved (Tp := element_std_basic_string_char_char_traits_allocator_115) this a0)
+
+/-- `std::vector::vector`, __vector/vector.h:273 -/
+def std.vector_string_allocator.vector_273_113 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofList (Tp := element_std_basic_string_char_char_traits_allocator_115) this a0
+
+/-- `std::vector::vector`, __vector/vector.h:273 -/
+def std.vector_string_allocator.vector_273_128 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Vector.ofList (Tp := element_std_basic_string_char_char_traits_allocator_130) this a0
 
 end NodeProgram.Gen

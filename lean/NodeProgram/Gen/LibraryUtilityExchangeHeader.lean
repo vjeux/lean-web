@@ -16,6 +16,22 @@ def std.exchange (a0 : Ptr) (a1 : Ptr) : M Ptr := do
 
 /-- `std::exchange`, __utility/exchange.h:29 -/
 def std.exchange_2 (a0 : Ptr) (a1 : Ptr) : M Ptr := do
+  return (← Std.Utility.exchange (assign_value := fun p => Std.assigned_25 p a0 a1) a0 a1)
+
+/-- `std::exchange`, __utility/exchange.h:29 -/
+def std.exchange_3 (a0 : Ptr) (a1 : Ptr) : M Ptr := do
   return (← Std.Utility.exchange (assign_value := fun p => Std.assigned_32 p a0 a1) a0 a1)
+
+/-- `std::exchange`, __utility/exchange.h:29 -/
+def std.exchange_4 (a0 : Ptr) (a1 : Ptr) : M Ptr := do
+  return (← Std.Utility.exchange (assign_value := fun p => Std.assigned_35 p a0 a1) a0 a1)
+
+/-- `std::exchange`, __utility/exchange.h:29 -/
+def std.exchange_5 (a0 : Ptr) (a1 : Ptr) : M Ptr := do
+  return (← Std.Utility.exchange (assign_value := fun p => Std.assigned_36 p a0 a1) a0 a1)
+
+/-- `std::exchange`, __utility/exchange.h:29 -/
+def std.exchange_7 (a0 : Ptr) (a1 : Ptr) : M Ptr := do
+  return (← Std.Utility.exchange (assign_value := fun p => Std.assigned_46 p a0 a1) a0 a1)
 
 end NodeProgram.Gen

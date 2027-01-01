@@ -19,6 +19,7 @@ import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.SrcNodeErrorsHeader2
 import NodeProgram.Gen.SrcHandleWrap
 import NodeProgram.Gen.SrcProcessWrap
+import NodeProgram.Gen.LibraryVectorVectorHeader4
 import NodeProgram.Gen.SrcEnvInlHeader4
 import NodeProgram.Gen.SrcPermissionPermission2
 import NodeProgram.Gen.SrcEnvInlHeader5
@@ -303,19 +304,19 @@ def unnamed.ProcessWrap.ParseStdioOptions (outside : Outside) (through : Through
 def unnamed.ProcessWrap.Spawn.from_301 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (context : Ptr) (wrap : Ptr) (err₀ : Int32) (options : Ptr) (file : Ptr) (options_args : Ptr) (args_vals : Ptr) (cwd : Ptr) (options_env : Ptr) (env_vals : Ptr) : M Unit := do
   let mut err : Int32 := err₀
   let options_stdio : Ptr ← alloc size_of_std_vector_14 -- :301
-  std.vector.vector_133_13 options_stdio
+  std.vector.vector_133_17 options_stdio
   let t127 : Ptr ← alloc size_of_v8_Maybe_void -- :302
   let t128 : Ptr ← alloc size_of_v8_Local_Value
   outside.v8.v8_FunctionCallbackInfo_operatorAt t128 args (4 : Int32)
   unnamed.ProcessWrap.ParseStdioOptions outside through t127 env t128 options_stdio
   let t129 : Bool ← v8.Maybe_void.IsNothing t127
   if t129 then
-    std.vector.end_vector_18 options_stdio -- :303
-    std.vector_string_allocator.end_vector env_vals
-    std.vector.end_vector_9 options_env
+    std.vector.end_vector_22 options_stdio -- :303
+    std.vector_string_allocator.end_vector_131 env_vals
+    std.vector.end_vector_12 options_env
     node.Utf8Value.end_Utf8Value cwd
-    std.vector_string_allocator.end_vector args_vals
-    std.vector.end_vector_9 options_args
+    std.vector_string_allocator.end_vector_131 args_vals
+    std.vector.end_vector_12 options_args
     node.Utf8Value.end_Utf8Value file
     return ()
   let t130 : Ptr ← std.vector.data_441 options_stdio -- :305
@@ -394,9 +395,9 @@ def unnamed.ProcessWrap.Spawn.from_269 (outside : Outside) (through : Through) (
     let t93 : Ptr := t92
     store (options +ₚ at_uv_process_options_s_cwd) t93
   let options_env : Ptr ← alloc size_of_std_vector_10 -- :276
-  std.vector.vector_133_6 options_env
+  std.vector.vector_133_9 options_env
   let env_vals : Ptr ← alloc size_of_std_vector_string_allocator -- :277
-  std.vector_string_allocator.vector_133 env_vals
+  std.vector_string_allocator.vector_133_131 env_vals
   let t94 : Ptr ← alloc size_of_v8_Local_Value -- :278
   outside.v8.v8_FunctionCallbackInfo_operatorAt t94 args (3 : Int32)
   let t95 : Ptr ← v8.Local_Value.operatorMinusMore t94
@@ -412,9 +413,9 @@ def unnamed.ProcessWrap.Spawn.from_269 (outside : Outside) (through : Through) (
 def unnamed.ProcessWrap.Spawn.from_244 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (context : Ptr) (wrap : Ptr) (err₀ : Int32) (options : Ptr) (file : Ptr) : M Unit := do
   let mut err : Int32 := err₀
   let options_args : Ptr ← alloc size_of_std_vector_10 -- :244
-  std.vector.vector_133_6 options_args
+  std.vector.vector_133_9 options_args
   let args_vals : Ptr ← alloc size_of_std_vector_string_allocator -- :245
-  std.vector_string_allocator.vector_133 args_vals
+  std.vector_string_allocator.vector_133_131 args_vals
   let t53 : Ptr ← alloc size_of_v8_Local_Value -- :246
   outside.v8.v8_FunctionCallbackInfo_operatorAt t53 args (1 : Int32)
   let t54 : Ptr ← v8.Local_Value.operatorMinusMore t53

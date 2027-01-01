@@ -10,8 +10,8 @@ import NodeProgram.Gen.DepsNcryptoNcrypto
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcUtilInlHeader3
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
-import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcEnvInlHeader
+import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcUtilHeader3
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
 import NodeProgram.Gen.SrcUtil2
@@ -21,19 +21,18 @@ import NodeProgram.Gen.SrcCryptoCryptoUtilHeader
 import NodeProgram.Gen.DepsNcryptoNcrypto2
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader2
 import NodeProgram.Gen.DepsNcryptoNcrypto3
-import NodeProgram.Gen.SrcNodeErrorsHeader3
 import NodeProgram.Gen.SrcCryptoCryptoKeys
 import NodeProgram.Gen.SrcCryptoCryptoUtil
 import NodeProgram.Gen.SrcEnvInlHeader3
+import NodeProgram.Gen.SrcNodeErrorsHeader3
 import NodeProgram.Gen.SrcCryptoCryptoRsa
-import NodeProgram.Gen.DepsNcryptoNcrypto4
+import NodeProgram.Gen.DepsNcryptoNcrypto5
 import NodeProgram.Gen.LibraryVectorVectorHeader5
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader2
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader5
 import NodeProgram.Gen.DepsNcryptoNcrypto7
 import NodeProgram.Gen.DepsNcryptoNcrypto8
 import NodeProgram.Gen.SrcCryptoCryptoUtil2
-import NodeProgram.Gen.SrcCryptoCryptoUtilHeader3
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -71,7 +70,7 @@ def node.crypto.ImportJWKRsaKey.from_495 (outside : Outside) (through : Through)
     std.basic_string_view_char_char_traits.basic_string_view_351 t201 (Ptr.to 5877 0)
     node.THROW_ERR_CRYPTO_INVALID_JWK outside through env' t201
     crypto.KeyObjectData.KeyObjectData_1049 result Ptr.null -- :503
-    std.vector.end_vector_4 through other_prime_infos
+    std.vector.end_vector_9 through other_prime_infos
     crypto.ByteSource.end_ByteSource outside qi
     crypto.ByteSource.end_ByteSource outside dq
     crypto.ByteSource.end_ByteSource outside dp
@@ -88,7 +87,7 @@ def node.crypto.ImportJWKRsaKey.from_495 (outside : Outside) (through : Through)
     std.basic_string_view_char_char_traits.basic_string_view_351 t203 (Ptr.to 5877 0)
     node.THROW_ERR_CRYPTO_INVALID_JWK outside through env' t203
     crypto.KeyObjectData.KeyObjectData_1049 result Ptr.null -- :508
-    std.vector.end_vector_4 through other_prime_infos
+    std.vector.end_vector_9 through other_prime_infos
     crypto.ByteSource.end_ByteSource outside qi
     crypto.ByteSource.end_ByteSource outside dq
     crypto.ByteSource.end_ByteSource outside dp
@@ -99,7 +98,7 @@ def node.crypto.ImportJWKRsaKey.from_495 (outside : Outside) (through : Through)
     crypto.ByteSource.end_ByteSource outside n
     ncrypto.Rsa.end_Rsa through rsa_view
     return some ()
-  std.vector.end_vector_4 through other_prime_infos
+  std.vector.end_vector_9 through other_prime_infos
   crypto.ByteSource.end_ByteSource outside qi
   crypto.ByteSource.end_ByteSource outside dq
   crypto.ByteSource.end_ByteSource outside dp
@@ -131,7 +130,7 @@ def node.crypto.ImportJWKRsaKey.from_486 (outside : Outside) (through : Through)
   crypto.ByteSource.FromEncodedString outside through t189 env' t190 node.BASE64
   crypto.ByteSource.ToBN outside through t188 t189
   Rsa.OtherPrimeInfoPointer.OtherPrimeInfoPointer_7175 through t181 t182 t185 t188
-  std.vector.push_back_454 through other_prime_infos t181
+  std.vector.push_back_454_5 through other_prime_infos t181
   Rsa.OtherPrimeInfoPointer.end_OtherPrimeInfoPointer through t181
   ncrypto.BignumPointer.end_BignumPointer through t188
   crypto.ByteSource.end_ByteSource outside t189
@@ -176,7 +175,7 @@ def node.crypto.ImportJWKRsaKey.loop_464 (outside : Outside) (through : Through)
       std.basic_string_view_char_char_traits.basic_string_view_351 t145 (Ptr.to 5877 0)
       node.THROW_ERR_CRYPTO_INVALID_JWK outside through env' t145
       crypto.KeyObjectData.KeyObjectData_1049 result Ptr.null -- :472
-      std.vector.end_vector_4 through other_prime_infos
+      std.vector.end_vector_9 through other_prime_infos
       crypto.ByteSource.end_ByteSource outside qi
       crypto.ByteSource.end_ByteSource outside dq
       crypto.ByteSource.end_ByteSource outside dp
@@ -251,7 +250,7 @@ def node.crypto.ImportJWKRsaKey.loop_464 (outside : Outside) (through : Through)
       std.basic_string_view_char_char_traits.basic_string_view_351 t180 (Ptr.to 5877 0)
       node.THROW_ERR_CRYPTO_INVALID_JWK outside through env' t180
       crypto.KeyObjectData.KeyObjectData_1049 result Ptr.null -- :483
-      std.vector.end_vector_4 through other_prime_infos
+      std.vector.end_vector_9 through other_prime_infos
       crypto.ByteSource.end_ByteSource outside qi
       crypto.ByteSource.end_ByteSource outside dq
       crypto.ByteSource.end_ByteSource outside dp
@@ -276,7 +275,7 @@ def node.crypto.ImportJWKRsaKey.part_452 (outside : Outside) (through : Through)
     std.basic_string_view_char_char_traits.basic_string_view_351 t130 (Ptr.to 5877 0)
     node.THROW_ERR_CRYPTO_INVALID_JWK outside through env' t130
     crypto.KeyObjectData.KeyObjectData_1049 result Ptr.null -- :454
-    std.vector.end_vector_4 through other_prime_infos
+    std.vector.end_vector_9 through other_prime_infos
     crypto.ByteSource.end_ByteSource outside qi
     crypto.ByteSource.end_ByteSource outside dq
     crypto.ByteSource.end_ByteSource outside dp
@@ -302,7 +301,7 @@ def node.crypto.ImportJWKRsaKey.part_452 (outside : Outside) (through : Through)
     std.basic_string_view_char_char_traits.basic_string_view_351 t136 (Ptr.to 5877 0)
     node.THROW_ERR_CRYPTO_INVALID_JWK outside through env' t136
     crypto.KeyObjectData.KeyObjectData_1049 result Ptr.null -- :461
-    std.vector.end_vector_4 through other_prime_infos
+    std.vector.end_vector_9 through other_prime_infos
     crypto.ByteSource.end_ByteSource outside qi
     crypto.ByteSource.end_ByteSource outside dq
     crypto.ByteSource.end_ByteSource outside dp
@@ -396,7 +395,7 @@ def node.crypto.ImportJWKRsaKey.from_434 (outside : Outside) (through : Through)
   v8.Local_Value.As_7 t125 qi_value
   crypto.ByteSource.FromEncodedString outside through qi env' t125 node.BASE64
   let other_prime_infos : Ptr ← alloc size_of_std_vector_7 -- :450
-  std.vector.vector_133 through other_prime_infos
+  std.vector.vector_133_6 through other_prime_infos
   let from_451 : (Option Unit) ← node.crypto.ImportJWKRsaKey.from_451 outside through result env' oth_value rsa_view n e d q p dp dq qi other_prime_infos -- :451
   if let some answer := from_451 then
     return some answer
@@ -514,7 +513,7 @@ def node.crypto.ExportJWKRsaKey.from_362 (outside : Outside) (through : Through)
   let t132 : Bool ← v8.Maybe_bool.FromMaybe t124 t131
   if (!t132) then
     let t133 : Bool := false -- :364
-    std.vector_OtherPrimeInfo_allocator.end_vector other_prime_infos
+    std.vector_OtherPrimeInfo_allocator.end_vector_2 other_prime_infos
     ncrypto.Rsa.end_Rsa through rsa
     return some t133
   return none
@@ -526,7 +525,7 @@ def node.crypto.ExportJWKRsaKey.loop_349 (outside : Outside) (through : Through)
   for _ in Rounds.mk do -- :349
     if !(decide (i < count')) then
       break
-    let t91 : Ptr ← std.vector_OtherPrimeInfo_allocator.operatorAt_406 other_prime_infos (cast UInt64 i) -- :350
+    let t91 : Ptr ← std.vector_OtherPrimeInfo_allocator.operatorAt_406_2 other_prime_infos (cast UInt64 i) -- :350
     let info : Ptr := t91
     let item : Ptr ← alloc size_of_v8_Local_Object -- :351
     let t92 : Ptr ← node.Environment.isolate env'
@@ -581,7 +580,7 @@ def node.crypto.ExportJWKRsaKey.loop_349 (outside : Outside) (through : Through)
     let t120 : Bool := t119
     if t120 then
       let t121 : Bool := false -- :359
-      std.vector_OtherPrimeInfo_allocator.end_vector other_prime_infos
+      std.vector_OtherPrimeInfo_allocator.end_vector_2 other_prime_infos
       ncrypto.Rsa.end_Rsa through rsa
       back := some t121
       break
@@ -592,7 +591,7 @@ def node.crypto.ExportJWKRsaKey.loop_349 (outside : Outside) (through : Through)
 
 /-- `node::crypto::ExportJWKRsaKey`, src/crypto/crypto_rsa.cc:298 :347 -/
 def node.crypto.ExportJWKRsaKey.part_347 (outside : Outside) (through : Through) (target : Ptr) (env' : Ptr) (rsa : Ptr) (other_prime_infos : Ptr) : M (Option Bool) := do
-  let t89 : UInt64 ← std.vector_OtherPrimeInfo_allocator.size other_prime_infos -- :347
+  let t89 : UInt64 ← std.vector_OtherPrimeInfo_allocator.size_2 other_prime_infos -- :347
   let mut count' : UInt32 := (cast UInt32 t89)
   let oth : Ptr ← alloc size_of_v8_Local_Array -- :348
   let t90 : Ptr ← node.Environment.isolate env'
@@ -616,7 +615,7 @@ def node.crypto.ExportJWKRsaKey.from_345 (outside : Outside) (through : Through)
     let part_347 : (Option Bool) ← node.crypto.ExportJWKRsaKey.part_347 outside through target env' rsa other_prime_infos -- :347
     if let some answer := part_347 then
       return some answer
-  std.vector_OtherPrimeInfo_allocator.end_vector other_prime_infos
+  std.vector_OtherPrimeInfo_allocator.end_vector_2 other_prime_infos
   return none
 
 /-- `node::crypto::ExportJWKRsaKey`, src/crypto/crypto_rsa.cc:298 :322 -/
@@ -803,7 +802,7 @@ def node.crypto.ExportJWKRsaKey (outside : Outside) (through : Through) (env : P
 /-- `node::crypto::GetRsaKeyDetail`, src/crypto/crypto_rsa.cc:525 :580 -/
 def node.crypto.GetRsaKeyDetail.part_580 (outside : Outside) (through : Through) (target : Ptr) (env' : Ptr) (rsa : Ptr) (public_exponent : Ptr) (params : Ptr) : M (Option Bool) := do
   let digest : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :580
-  let t55 : Ptr ← std.optional_string_view.value_838 (params +ₚ at_Rsa_PssParams_mgf1_digest)
+  let t55 : Ptr ← std.optional_string_view.value_838_2 (params +ₚ at_Rsa_PssParams_mgf1_digest)
   std.basic_string_view_char_char_traits.basic_string_view_312 digest t55
   let t56 : Ptr ← alloc size_of_v8_Maybe_bool -- :581
   let t57 : Ptr ← v8.Local_Object.operatorMinusMore target
@@ -824,7 +823,7 @@ def node.crypto.GetRsaKeyDetail.part_580 (outside : Outside) (through : Through)
   let t65 : Bool ← v8.Maybe_bool.IsNothing t56
   if t65 then
     let t66 : Bool := false -- :586
-    std.unique_ptr.end_unique_ptr_94 outside public_exponent
+    std.unique_ptr.end_unique_ptr_99 outside public_exponent
     ncrypto.Rsa.end_Rsa through rsa
     return some t66
   return none
@@ -852,10 +851,10 @@ def node.crypto.GetRsaKeyDetail.part_568 (outside : Outside) (through : Through)
   let t52 : Bool ← v8.Maybe_bool.IsNothing t43
   if t52 then
     let t53 : Bool := false -- :574
-    std.unique_ptr.end_unique_ptr_94 outside public_exponent
+    std.unique_ptr.end_unique_ptr_99 outside public_exponent
     ncrypto.Rsa.end_Rsa through rsa
     return some t53
-  let t54 : Bool ← std.optional_storage_base_string_view_0.has_value (params +ₚ at_Rsa_PssParams_mgf1_digest) -- :579
+  let t54 : Bool ← std.optional_storage_base_string_view_0.has_value_3 (params +ₚ at_Rsa_PssParams_mgf1_digest) -- :579
   if t54 then
     let part_580 : (Option Bool) ← node.crypto.GetRsaKeyDetail.part_580 outside through target env' rsa public_exponent params -- :580
     if let some answer := part_580 then
@@ -878,7 +877,7 @@ def node.crypto.GetRsaKeyDetail.part_568 (outside : Outside) (through : Through)
   let t76 : Bool ← v8.Maybe_bool.IsNothing t67
   if t76 then
     let t77 : Bool := false -- :595
-    std.unique_ptr.end_unique_ptr_94 outside public_exponent
+    std.unique_ptr.end_unique_ptr_99 outside public_exponent
     ncrypto.Rsa.end_Rsa through rsa
     return some t77
   return none

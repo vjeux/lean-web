@@ -10,10 +10,9 @@ import NodeProgram.Gen.SrcStringBytes4
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader
 import NodeProgram.Gen.DepsNcryptoNcrypto2
 import NodeProgram.Gen.SrcCryptoCryptoUtil
-import NodeProgram.Gen.DepsNcryptoNcrypto6
-import NodeProgram.Gen.SrcCryptoCryptoUtilHeader2
 import NodeProgram.Gen.SrcCryptoCryptoUtil2
-import NodeProgram.Gen.SrcCryptoCryptoUtilHeader4
+import NodeProgram.Gen.DepsNcryptoNcrypto12
+import NodeProgram.Gen.SrcCryptoCryptoUtilHeader13
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 

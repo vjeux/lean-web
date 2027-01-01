@@ -18,7 +18,7 @@ open Node.Cpp
 def builtins.BuiltinCodeCacheData.AsCachedData (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
   let t1 : Ptr ← alloc 4 -- :57
   store t1 ScriptCompiler.CachedData.BufferNotOwned
-  std.make_unique_91 outside result (this +ₚ at_builtins_BuiltinCodeCacheData_data) (this +ₚ at_builtins_BuiltinCodeCacheData_length) t1
+  std.make_unique_93 outside result (this +ₚ at_builtins_BuiltinCodeCacheData_data) (this +ₚ at_builtins_BuiltinCodeCacheData_length) t1
   return ()
 
 /-- `node::builtins::BuiltinCodeCacheData::BuiltinCodeCacheData`, src/node_builtins.h:33 -/
@@ -85,11 +85,6 @@ def BuiltinLoader.BuiltinCodeCache.BuiltinCodeCache_230 (outside : Outside) (thr
   std.unordered_map.unordered_map_1100 (this +ₚ at_BuiltinLoader_BuiltinCodeCache_map)
   store (this +ₚ at_BuiltinLoader_BuiltinCodeCache_has_code_cache) false
 
-/-- `node::builtins::CodeCacheInfo::~CodeCacheInfo`, src/node_builtins.h:67 -/
-def builtins.CodeCacheInfo.end_CodeCacheInfo (through : Through) (this : Ptr) : M Unit := do
-  builtins.BuiltinCodeCacheData.end_BuiltinCodeCacheData through (this +ₚ at_builtins_CodeCacheInfo_data) -- :67
-  std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_builtins_CodeCacheInfo_id)
-
 /-- `node::builtins::CodeCacheInfo::CodeCacheInfo`, src/node_builtins.h:67 -/
 def builtins.CodeCacheInfo.CodeCacheInfo_67 (this : Ptr) (unnamed' : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.basic_string_1042 (this +ₚ at_builtins_CodeCacheInfo_id) (unnamed' +ₚ at_builtins_CodeCacheInfo_id)
@@ -99,5 +94,10 @@ def builtins.CodeCacheInfo.CodeCacheInfo_67 (this : Ptr) (unnamed' : Ptr) : M Un
 def builtins.CodeCacheInfo.CodeCacheInfo_67_2 (this : Ptr) (unnamed' : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.basic_string_1022 (this +ₚ at_builtins_CodeCacheInfo_id) (unnamed' +ₚ at_builtins_CodeCacheInfo_id)
   builtins.BuiltinCodeCacheData.BuiltinCodeCacheData_31_2 (this +ₚ at_builtins_CodeCacheInfo_data) (unnamed' +ₚ at_builtins_CodeCacheInfo_data)
+
+/-- `node::builtins::CodeCacheInfo::~CodeCacheInfo`, src/node_builtins.h:67 -/
+def builtins.CodeCacheInfo.end_CodeCacheInfo (through : Through) (this : Ptr) : M Unit := do
+  builtins.BuiltinCodeCacheData.end_BuiltinCodeCacheData through (this +ₚ at_builtins_CodeCacheInfo_data) -- :67
+  std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_builtins_CodeCacheInfo_id)
 
 end NodeProgram.Gen

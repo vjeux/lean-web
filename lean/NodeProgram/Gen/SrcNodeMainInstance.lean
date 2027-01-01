@@ -5,7 +5,6 @@ import NodeProgram.Gen.LibraryMemorySharedPtrHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
 import NodeProgram.Gen.SrcNodePlatform
-import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
 import NodeProgram.Gen.SrcEnvInlHeader
@@ -16,6 +15,7 @@ import NodeProgram.Gen.DepsV8IncludeV8ContextHeader
 import NodeProgram.Gen.DepsV8IncludeV8IsolateHeader
 import NodeProgram.Gen.DepsV8IncludeV8LockerHeader
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader4
+import NodeProgram.Gen.LibraryVectorVectorHeader3
 import NodeProgram.Gen.SrcCryptoCryptoUtil
 import NodeProgram.Gen.SrcApiEnvironment2
 import NodeProgram.Gen.SrcNodeWatchdog2
@@ -39,13 +39,13 @@ def node.NodeMainInstance.NodeMainInstance_34 (outside : Outside) (through : Thr
   let mut snapshot_data' : Ptr := snapshot_data
   let mut event_loop' : Ptr := event_loop
   let mut platform'2 : Ptr := platform'
-  std.vector_string_allocator.vector_261 (this +ₚ at_node_NodeMainInstance_args) args
-  std.vector_string_allocator.vector_261 (this +ₚ at_node_NodeMainInstance_exec_args) exec_args
+  std.vector_string_allocator.vector_261_88 (this +ₚ at_node_NodeMainInstance_args) args
+  std.vector_string_allocator.vector_261_88 (this +ₚ at_node_NodeMainInstance_exec_args) exec_args
   node.ArrayBufferAllocator.Create outside through (this +ₚ at_node_NodeMainInstance_array_buffer_allocator) false
   store (this +ₚ at_node_NodeMainInstance_isolate) Ptr.null
   store (this +ₚ at_node_NodeMainInstance_platform) platform'2
-  std.unique_ptr.unique_ptr_196_36 through (this +ₚ at_node_NodeMainInstance_isolate_data)
-  std.make_unique_107 outside (this +ₚ at_node_NodeMainInstance_isolate_params)
+  std.unique_ptr.unique_ptr_196_41 through (this +ₚ at_node_NodeMainInstance_isolate_data)
+  std.make_unique_113 outside (this +ₚ at_node_NodeMainInstance_isolate_params)
   store (this +ₚ at_node_NodeMainInstance_snapshot_data) snapshot_data'
   let t1 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (this +ₚ at_node_NodeMainInstance_array_buffer_allocator) -- :47
   let t2 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_node_NodeMainInstance_isolate_params)
@@ -81,7 +81,7 @@ def node.NodeMainInstance.NodeMainInstance_34 (outside : Outside) (through : Thr
   let t12 : Ptr ← alloc size_of_std_shared_ptr_PerIsolateOptions
   std.shared_ptr_DataQueue.shared_ptr_328 t12 Ptr.null
   let t13 : Ptr ← node.IsolateData.CreateIsolateData outside through t10 event_loop' platform'2 t11 snapshot_data' t12
-  std.unique_ptr.reset_29 through (this +ₚ at_node_NodeMainInstance_isolate_data) t13
+  std.unique_ptr.reset_34 through (this +ₚ at_node_NodeMainInstance_isolate_data) t13
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through t12
   let t14 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_node_NodeMainInstance_isolate_params) -- :61
   let t15 : UInt64 ← v8.ResourceConstraints.max_young_generation_size_in_bytes (t14 +ₚ at_Isolate_CreateParams_constraints)
@@ -119,9 +119,9 @@ def node.NodeMainInstance.CreateMainEnvironment.part_149 (outside : Outside) (th
   let t29 : Int32 ← negate (1 : Int32)
   store (t28 +ₚ at_node_ThreadId_id) (cast UInt64 t29)
   let t30 : Ptr ← alloc size_of_std_unique_ptr_27
-  std.unique_ptr.unique_ptr_196_34 through t30
+  std.unique_ptr.unique_ptr_196_39 through t30
   let t31 : Ptr ← node.CreateEnvironment_2 outside through t26 t27 (this +ₚ at_node_NodeMainInstance_args) (this +ₚ at_node_NodeMainInstance_exec_args) node.EnvironmentFlags.kDefaultFlags t28 t30
-  std.unique_ptr.reset_19 through result t31
+  std.unique_ptr.reset_33 through result t31
   std.unique_ptr.end_unique_ptr_38 through t30
   Context.Scope.end_Scope outside context_scope
   return ()
@@ -147,7 +147,7 @@ def node.NodeMainInstance.CreateMainEnvironment (outside : Outside) (through : T
     outside.v8.v8_HeapProfiler_StartTrackingHeapObjects t9 true
   let context : Ptr ← alloc size_of_v8_Local_Context -- :138
   v8.Local_Context.Local_371 context
-  std.unique_ptr.unique_ptr_196_20 through result -- :139
+  std.unique_ptr.unique_ptr_196_38 through result -- :139
   let t10 : Ptr ← load Ptr (this +ₚ at_node_NodeMainInstance_snapshot_data) -- :141
   if (t10 != Ptr.null) then
     let t11 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (this +ₚ at_node_NodeMainInstance_isolate_data) -- :142
@@ -158,9 +158,9 @@ def node.NodeMainInstance.CreateMainEnvironment (outside : Outside) (through : T
     let t14 : Int32 ← negate (1 : Int32)
     store (t13 +ₚ at_node_ThreadId_id) (cast UInt64 t14)
     let t15 : Ptr ← alloc size_of_std_unique_ptr_27
-    std.unique_ptr.unique_ptr_196_34 through t15
+    std.unique_ptr.unique_ptr_196_39 through t15
     let t16 : Ptr ← node.CreateEnvironment_2 outside through t11 t12 (this +ₚ at_node_NodeMainInstance_args) (this +ₚ at_node_NodeMainInstance_exec_args) node.EnvironmentFlags.kDefaultFlags t13 t15
-    std.unique_ptr.reset_19 through result t16
+    std.unique_ptr.reset_33 through result t16
     std.unique_ptr.end_unique_ptr_38 through t15
     let t17 : Ptr ← load Ptr (this +ₚ at_node_NodeMainInstance_isolate) -- :147
     let t18 : Bool ← node.crypto.InitCryptoOnce_2 outside t17
@@ -207,7 +207,7 @@ def node.NodeMainInstance.Run_89 (outside : Outside) (through : Through) (this :
   let exit_code : Ptr ← alloc 4 -- :94
   store exit_code node.ExitCode.kNoFailure
   let process_timeout : Ptr ← alloc size_of_std_unique_ptr_122 -- :97
-  std.unique_ptr.unique_ptr_196_35 outside through process_timeout
+  std.unique_ptr.unique_ptr_196_40 outside through process_timeout
   let env : Ptr ← alloc size_of_std_unique_ptr_123 -- :98
   node.NodeMainInstance.CreateMainEnvironment outside through env this exit_code
   let t4 : Bool ← std.operatorIsIs_3 env Ptr.null -- :100
@@ -231,7 +231,7 @@ def node.NodeMainInstance.Run_89 (outside : Outside) (through : Through) (this :
     let t10 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get env
     node.ProcessTimeoutWatchdog.MaybeStart outside through t9 t10
     let t11 : Ptr ← std.unique_ptr.operatorIs_239_27 outside through process_timeout t9
-    std.unique_ptr.end_unique_ptr_132 outside through t9
+    std.unique_ptr.end_unique_ptr_170 outside through t9
   let t12 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get env -- :106
   node.NodeMainInstance.Run_111 outside through this exit_code t12
   let t13 : Bool ← std.unique_ptr.operator_bool process_timeout -- :107
@@ -241,8 +241,8 @@ def node.NodeMainInstance.Run_89 (outside : Outside) (through : Through) (this :
   let t15 : Int32 ← load Int32 exit_code -- :108
   let t16 : Int32 := t15
   Context.Scope.end_Scope outside context_scope
-  std.unique_ptr_hostent_FunctionDeleter.end_unique_ptr through env
-  std.unique_ptr.end_unique_ptr_132 outside through process_timeout
+  std.unique_ptr.end_unique_ptr_171 through env
+  std.unique_ptr.end_unique_ptr_170 outside through process_timeout
   outside.v8.v8_HandleScope_end_HandleScope handle_scope
   Isolate.Scope.end_Scope outside isolate_scope
   outside.v8.v8_Locker_end_Locker locker
@@ -253,14 +253,14 @@ def node.NodeMainInstance.end_NodeMainInstance (outside : Outside) (through : Th
   let t1 : Bool ← std.operatorIsIs_3 (this +ₚ at_node_NodeMainInstance_isolate_params) Ptr.null -- :66
   if t1 then
     return () -- :67
-  std.unique_ptr.reset_29 through (this +ₚ at_node_NodeMainInstance_isolate_data) Ptr.null -- :84
+  std.unique_ptr.reset_34 through (this +ₚ at_node_NodeMainInstance_isolate_data) Ptr.null -- :84
   let t2 : Ptr ← load Ptr (this +ₚ at_node_NodeMainInstance_platform) -- :86
   let t3 : Ptr ← load Ptr (this +ₚ at_node_NodeMainInstance_isolate)
   node.MultiIsolatePlatform.DisposeIsolate outside through t2 t3
-  std.unique_ptr.end_unique_ptr_133 outside (this +ₚ at_node_NodeMainInstance_isolate_params)
-  std.unique_ptr.end_unique_ptr_134 through (this +ₚ at_node_NodeMainInstance_isolate_data)
-  std.unique_ptr.end_unique_ptr_135 through (this +ₚ at_node_NodeMainInstance_array_buffer_allocator)
-  std.vector_string_allocator.end_vector (this +ₚ at_node_NodeMainInstance_exec_args)
-  std.vector_string_allocator.end_vector (this +ₚ at_node_NodeMainInstance_args)
+  std.unique_ptr.end_unique_ptr_172 outside (this +ₚ at_node_NodeMainInstance_isolate_params)
+  std.unique_ptr.end_unique_ptr_173 through (this +ₚ at_node_NodeMainInstance_isolate_data)
+  std.unique_ptr.end_unique_ptr_174 through (this +ₚ at_node_NodeMainInstance_array_buffer_allocator)
+  std.vector_string_allocator.end_vector_89 (this +ₚ at_node_NodeMainInstance_exec_args)
+  std.vector_string_allocator.end_vector_89 (this +ₚ at_node_NodeMainInstance_args)
 
 end NodeProgram.Gen

@@ -133,25 +133,9 @@ def node.LibuvStreamWrap.OnUvAlloc (outside : Outside) (through : Through) (this
   Context.Scope.end_Scope outside context_scope
   outside.v8.v8_HandleScope_end_HandleScope scope
 
-/-- `node::LibuvStreamWrap::ReadStart::::__invoke`, src/stream_wrap.cc:235 -/
-def LibuvStreamWrap.ReadStart.invoke (stream : Ptr) (nread : Int64) (buf : Ptr) : M Unit := do
-  let mut stream' : Ptr := stream
-  let mut nread' : Int64 := nread
-  let mut buf' : Ptr := buf
-
 /-- `node::LibuvStreamWrap::ReadStart::::operator void (*)(uv_stream_s *, long, const uv_buf_t *)`, src/stream_wrap.cc:235 -/
 def LibuvStreamWrap.ReadStart.operator_void_CallStarCalluv_stream_s_Star__long__const_uv_buf_t_Star (this : Ptr) : M Ptr := do
   return (Ptr.code 2376) -- :235
-
-/-- `node::LibuvStreamWrap::ReadStart::::__invoke`, src/stream_wrap.cc:231 -/
-def LibuvStreamWrap.ReadStart.invoke_2 (handle' : Ptr) (suggested_size : UInt64) (buf : Ptr) : M Unit := do
-  let mut handle'2 : Ptr := handle'
-  let mut suggested_size' : UInt64 := suggested_size
-  let mut buf' : Ptr := buf
-
-/-- `node::LibuvStreamWrap::ReadStart::::operator void (*)(uv_handle_s *, unsigned long, uv_buf_t *)`, src/stream_wrap.cc:231 -/
-def LibuvStreamWrap.ReadStart.operator_void_CallStarCalluv_handle_s_Star__unsigned_long__uv_buf_t_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 2377) -- :231
 
 /-- `node::LibuvStreamWrap::ReadStart::::operator()`, src/stream_wrap.cc:231 -/
 def LibuvStreamWrap.ReadStart.operatorCall_2 (outside : Outside) (through : Through) (this : Ptr) (handle' : Ptr) (suggested_size : UInt64) (buf : Ptr) : M Unit := do
@@ -160,6 +144,15 @@ def LibuvStreamWrap.ReadStart.operatorCall_2 (outside : Outside) (through : Thro
   let mut buf' : Ptr := buf
   let t1 : Ptr ← load Ptr (handle'2 +ₚ at_uv_handle_s_data) -- :232
   node.LibuvStreamWrap.OnUvAlloc outside through t1 suggested_size' buf'
+
+/-- `node::LibuvStreamWrap::ReadStart::::__invoke`, src/stream_wrap.cc:231 -/
+def LibuvStreamWrap.ReadStart.invoke_2 (outside : Outside) (through : Through) (a0 : Ptr) (a1 : UInt64) (a2 : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_node_LibuvStreamWrap_ReadStart
+  LibuvStreamWrap.ReadStart.operatorCall_2 outside through t1 a0 a1 a2
+
+/-- `node::LibuvStreamWrap::ReadStart::::operator void (*)(uv_handle_s *, unsigned long, uv_buf_t *)`, src/stream_wrap.cc:231 -/
+def LibuvStreamWrap.ReadStart.operator_void_CallStarCalluv_handle_s_Star__unsigned_long__uv_buf_t_Star (this : Ptr) : M Ptr := do
+  return (Ptr.code 2377) -- :231
 
 /-- `node::LibuvStreamWrap::GetAsyncWrap`, src/stream_wrap.cc:219 -/
 def node.LibuvStreamWrap.GetAsyncWrap (this : Ptr) : M Ptr := do

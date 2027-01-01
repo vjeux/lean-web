@@ -14,4 +14,8 @@ open Node.Cpp
 def std.unique (result : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
   Std.Algorithm.unique (Iterator := Std.Contiguous.steps 32) (Value := element_std_basic_string_char_char_traits_allocator_23) (Same := Std.StringOf.equal 1) result a0 a1
 
+/-- `std::unique`, __algorithm/unique.h:58 -/
+def std.unique_2 (result : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
+  Std.Algorithm.unique (Iterator := Std.Contiguous.steps 32) (Value := element_std_basic_string_char_char_traits_allocator_36) (Same := Std.StringOf.equal 1) result a0 a1
+
 end NodeProgram.Gen

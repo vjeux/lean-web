@@ -12,11 +12,10 @@ import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcUtilInlHeader3
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
-import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcEnvInlHeader
+import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.DepsV8IncludeV8PersistentHandleHeader
 import NodeProgram.Gen.SrcNodeBuffer
-import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
 import NodeProgram.Gen.LibrarySpan
 import NodeProgram.Gen.DepsV8IncludeV8ContextHeader
@@ -25,7 +24,6 @@ import NodeProgram.Gen.SrcBaseObjectInlHeader3
 import NodeProgram.Gen.DepsV8IncludeV8FunctionHeader
 import NodeProgram.Gen.SrcCryptoCryptoContextHeader
 import NodeProgram.Gen.SrcCryptoCryptoTlsHeader
-import NodeProgram.Gen.LibraryMemoryUniquePtrHeader4
 import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.SrcBaseObjectInlHeader4
 import NodeProgram.Gen.SrcStreamBaseInlHeader
@@ -36,12 +34,10 @@ import NodeProgram.Gen.SrcCryptoCryptoTls
 import NodeProgram.Gen.SrcEnvInlHeader3
 import NodeProgram.Gen.SrcStreamBaseHeader
 import NodeProgram.Gen.SrcAsyncWrap11
+import NodeProgram.Gen.SrcDebugUtilsInlHeader11
 import NodeProgram.Gen.SrcCryptoCryptoClientHello
-import NodeProgram.Gen.SrcCryptoCryptoUtilHeader4
-import NodeProgram.Gen.SrcCryptoCryptoTls2
 import NodeProgram.Gen.SrcAsyncWrapInlHeader2
 import NodeProgram.Gen.SrcEnvInlHeader7
-import NodeProgram.Gen.SrcDebugUtilsInlHeader14
 import NodeProgram.Gen.SrcCryptoCryptoTls4
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -403,70 +399,17 @@ def crypto.TLSWrap.end_TLSWrap (outside : Outside) (through : Through) (this : P
   node.BaseObjectPtrImpl_AsyncWrap_0.end_BaseObjectPtrImpl outside through (this +ₚ at_crypto_TLSWrap_pending_shutdown)
   node.BaseObjectPtrImpl_AsyncWrap_0.end_BaseObjectPtrImpl outside through (this +ₚ at_crypto_TLSWrap_current_empty_write)
   node.BaseObjectPtrImpl_AsyncWrap_0.end_BaseObjectPtrImpl outside through (this +ₚ at_crypto_TLSWrap_current_write)
-  std.unique_ptr.end_unique_ptr_94 outside (this +ₚ at_crypto_TLSWrap_pending_cleartext_input)
+  std.unique_ptr.end_unique_ptr_99 outside (this +ₚ at_crypto_TLSWrap_pending_cleartext_input)
   std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_crypto_TLSWrap_servername)
   node.BaseObjectPtrImpl_SecureContext_0.end_BaseObjectPtrImpl outside through (this +ₚ at_crypto_TLSWrap_trust_context)
   node.BaseObjectPtrImpl_SecureContext_0.end_BaseObjectPtrImpl outside through (this +ₚ at_crypto_TLSWrap_sc)
   node.BaseObjectPtrImpl_SecureContext_0.end_BaseObjectPtrImpl outside through (this +ₚ at_crypto_TLSWrap_sni_context)
   v8.Global_ArrayBufferView.end_Global outside (this +ₚ at_crypto_TLSWrap_ocsp_response)
   ncrypto.SSLPointer.end_SSLPointer through (this +ₚ at_crypto_TLSWrap_ssl)
-  std.unique_ptr.end_unique_ptr_19 through (this +ₚ at_crypto_TLSWrap_next_sess)
+  std.unique_ptr.end_unique_ptr_105 through (this +ₚ at_crypto_TLSWrap_next_sess)
   node.StreamListener.end_StreamListener outside through (this +ₚ 136)
   node.StreamBase.end_StreamBase outside through (this +ₚ 72)
   node.AsyncWrap.end_AsyncWrap outside through this
-
-/-- `node::crypto::(anonymous namespace)::TLSExtStatusCallback`, src/crypto/crypto_tls.cc:326 -/
-def crypto.unnamed.TLSExtStatusCallback (outside : Outside) (through : Through) (s : Ptr) (arg : Ptr) : M Int32 := do
-  let mut s' : Ptr := s
-  let mut arg' : Ptr := arg
-  let t1 : Ptr ← outside.openssl.SSL_get_ex_data s' (0 : Int32) -- :327
-  let mut w : Ptr := t1
-  let t2 : Ptr ← node.BaseObject.env w -- :328
-  let mut env : Ptr := t2
-  let handle_scope : Ptr ← alloc size_of_v8_HandleScope -- :329
-  let t3 : Ptr ← node.Environment.isolate env
-  outside.v8.v8_HandleScope_HandleScope handle_scope t3
-  let t4 : Bool ← crypto.TLSWrap.is_client w -- :331
-  if t4 then
-    let arg'2 : Ptr ← alloc size_of_v8_Local_Value -- :333
-    v8.Local_Value.Local_371 arg'2
-    let t5 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :334
-    crypto.unnamed.GetSSLOCSPResponse outside through t5 env s'
-    let t6 : Bool ← v8.MaybeLocal_Value.ToLocal t5 arg'2
-    if t6 then
-      let t7 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :335
-      let t8 : Ptr ← alloc size_of_v8_Local_String
-      node.Environment.onocspresponse_string t8 env
-      node.AsyncWrap.MakeCallback_74 outside through t7 w t8 (1 : Int32) arg'2
-    let t9 : Int32 := (1 : Int32) -- :341
-    outside.v8.v8_HandleScope_end_HandleScope handle_scope
-    return t9
-  let obj : Ptr ← alloc size_of_v8_Local_ArrayBufferView -- :345
-  let t10 : Ptr ← alloc size_of_v8_MaybeLocal_ArrayBufferView
-  crypto.TLSWrap.ocsp_response outside t10 w
-  let t11 : Ptr ← alloc size_of_v8_Local_ArrayBufferView
-  zero size_of_v8_Local_ArrayBufferView t11
-  v8.Local_ArrayBufferView.Local_371 t11
-  v8.MaybeLocal_ArrayBufferView.FromMaybe obj t10 t11
-  let t12 : Bool ← api_internal.IndirectHandleBase.IsEmpty obj -- :347
-  if t12 then
-    let t13 : Int32 := (3 : Int32)
-    outside.v8.v8_HandleScope_end_HandleScope handle_scope
-    return t13
-  let t14 : Ptr ← v8.Local_ArrayBufferView.operatorMinusMore obj -- :350
-  let t15 : UInt64 ← outside.v8.v8_ArrayBufferView_ByteLength t14
-  let mut len : UInt64 := t15
-  let t16 : Ptr ← node.crypto.MallocOpenSSL_2 outside through len -- :353
-  let mut data' : Ptr := t16
-  let t17 : Ptr ← v8.Local_ArrayBufferView.operatorMinusMore obj -- :354
-  let t18 : UInt64 ← outside.v8.v8_ArrayBufferView_CopyContents t17 data' len
-  let t19 : Int64 ← outside.openssl.SSL_ctrl s' (71 : Int32) (cast Int64 len) data' -- :356
-  if (!(isTrue t19)) then
-    outside.openssl.CRYPTO_free data' (Ptr.to 6560 0) (357 : Int32) -- :357
-  crypto.TLSWrap.ClearOcspResponse outside w -- :359
-  let t20 : Int32 := (0 : Int32) -- :361
-  outside.v8.v8_HandleScope_end_HandleScope handle_scope
-  return t20
 
 /-- `node::crypto::(anonymous namespace)::SelectALPNCallback`, src/crypto/crypto_tls.cc:247 :256 -/
 def crypto.unnamed.SelectALPNCallback.part_256 (outside : Outside) (through : Through) (out' : Ptr) (outlen' : Ptr) (in_' : Ptr) (inlen' : UInt32) (w : Ptr) : M Int32 := do
@@ -555,7 +498,7 @@ def crypto.unnamed.SelectALPNCallback (outside : Outside) (through : Through) (s
   let t34 : Ptr ← alloc size_of_std_span
   std.span.span_444 t34 offered
   node.crypto.SelectNextProtocol outside selected t33 t34
-  let t35 : Bool ← std.optional_storage_base_string_view_0.has_value selected -- :306
+  let t35 : Bool ← std.optional_storage_base_string_view_0.has_value_5 selected -- :306
   if (!t35) then
     return (2 : Int32)
   let t36 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :308
@@ -587,9 +530,9 @@ def crypto.unnamed.SSLCertCallback (outside : Outside) (through : Through) (s : 
   std.basic_string_char_char_traits_allocator.basic_string_1006 servername
   let name : Ptr ← alloc size_of_std_optional_string_view_2 -- :237
   ncrypto.SSLPointer.GetServerName outside name s'
-  let t8 : Bool ← std.optional_string_view.operator_bool name
+  let t8 : Bool ← std.optional_string_view.operator_bool_3 name
   if t8 then
-    let t9 : Ptr ← std.optional_string_view.operatorStar_812 name
+    let t9 : Ptr ← std.optional_string_view.operatorStar_812_2 name
     let t10 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1243 servername t9
   let t11 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :239
   std.basic_string_char_char_traits_allocator.basic_string_1042 t11 servername
@@ -750,7 +693,7 @@ def crypto.unnamed.EarlyClientHelloCallback (outside : Outside) (through : Throu
   let mut w : Ptr := t2
   let servername : Ptr ← alloc size_of_std_optional_string_view -- :132
   crypto.ClientHelloContext.servername outside servername hello
-  let t3 : Bool ← std.optional_storage_base_string_view_0.has_value servername -- :134
+  let t3 : Bool ← std.optional_storage_base_string_view_0.has_value_5 servername -- :134
   if (!t3) then
     crypto.ClientHelloContext.set_alert hello (50 : Int32) -- :135
     return crypto.ClientHelloResult.kFail -- :136

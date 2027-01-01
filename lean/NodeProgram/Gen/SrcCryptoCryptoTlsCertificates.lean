@@ -2,11 +2,10 @@
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
-import NodeProgram.Gen.LibraryMemoryUniquePtrHeader4
+import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader
 import NodeProgram.Gen.DepsNcryptoNcrypto2
 import NodeProgram.Gen.SrcCryptoCryptoUtil
-import NodeProgram.Gen.DepsNcryptoNcrypto4
 import NodeProgram.Gen.DepsNcryptoNcrypto5
 import NodeProgram.Gen.SrcCryptoCryptoContext3
 
@@ -62,10 +61,10 @@ def node.crypto.AddCRL.loop_67 (outside : Outside) (through : Through) (bio : Pt
     let crl : Ptr ← alloc size_of_std_unique_ptr_72
     let t2 : Ptr ← ncrypto.BIOPointer.get bio
     let t3 : Ptr ← outside.openssl.PEM_read_bio_X509_CRL t2 Ptr.null (Ptr.code 284) Ptr.null
-    std.unique_ptr.unique_ptr_202_18 through crl t3
+    std.unique_ptr.unique_ptr_202_52 through crl t3
     let t4 : Bool ← std.unique_ptr.operator_bool crl
     if !t4 then
-      std.unique_ptr.end_unique_ptr_19 through crl
+      std.unique_ptr.end_unique_ptr_112 through crl
       break
     let t5 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get crl -- :69
     let mut entry : Ptr := t5
@@ -75,7 +74,7 @@ def node.crypto.AddCRL.loop_67 (outside : Outside) (through : Through) (bio : Pt
       let t8 : Int32 ← outside.openssl.OPENSSL_sk_push t6 t7
       if (!(isTrue t8)) then
         let t9 : Bool := false
-        std.unique_ptr.end_unique_ptr_19 through crl
+        std.unique_ptr.end_unique_ptr_112 through crl
         back := some t9
         break
       let t10 : Ptr ← std.unique_ptr.release crl -- :72
@@ -103,7 +102,7 @@ def node.crypto.AddCRL.loop_67 (outside : Outside) (through : Through) (bio : Pt
       stop (.check "line 76")
     let t16 : Bool := true -- :80
     added := t16
-    std.unique_ptr.end_unique_ptr_19 through crl
+    std.unique_ptr.end_unique_ptr_112 through crl
   return (back, added)
 
 /-- `node::crypto::AddCRL`, src/crypto/crypto_tls_certificates.cc:54 -/

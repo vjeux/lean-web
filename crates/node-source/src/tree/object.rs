@@ -1289,8 +1289,11 @@ impl Body<'_, '_> {
         Ok(())
     }
 
-    /// The variables that a lambda has kept: its fields, in the order of its captures.
+    /// The variables that a lambda has kept: its fields, in the order of its captures. Only the steps of its call name them; what makes, copies or ends the lambda is about the object itself.
     pub fn captured(&mut self, id: Id) -> Result<()> {
+        if self.node(id).name != "operator()" {
+            return Ok(());
+        }
         let mut class = self.l.p.parent[id as usize];
         // `[&](const auto& x) { … }`: the function is filled in inside of its template.
         if class != super::program::NONE && self.node(class).kind == "FunctionTemplateDecl" {

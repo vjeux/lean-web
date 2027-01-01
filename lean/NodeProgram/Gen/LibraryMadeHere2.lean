@@ -4,13 +4,11 @@ import NodeProgram.Gen.Decided2
 import NodeProgram.Gen.SrcAliasedBufferInlHeader
 import NodeProgram.Gen.SrcEnv
 import NodeProgram.Gen.SrcApiEnvironment
-import NodeProgram.Gen.Decided4
 import NodeProgram.Gen.SrcEnvHeader
 import NodeProgram.Gen.SrcNodeWatchdogHeader
 import NodeProgram.Gen.SrcCryptoCryptoRsaHeader
 import NodeProgram.Gen.SrcNodeWatchdog
 import NodeProgram.Gen.SrcNodeWorkerHeader
-import NodeProgram.Gen.Decided6
 import NodeProgram.Gen.SrcBaseObjectInlHeader3
 import NodeProgram.Gen.SrcNodeFileHeader
 import NodeProgram.Gen.SrcCryptoCryptoKmacHeader
@@ -23,15 +21,16 @@ import NodeProgram.Gen.SrcTracingAgentLegacy
 import NodeProgram.Gen.SrcNodeHttp2Header
 import NodeProgram.Gen.SrcNodeSqliteHeader
 import NodeProgram.Gen.SrcUdpWrapHeader
-import NodeProgram.Gen.Decided7
+import NodeProgram.Gen.Decided6
 import NodeProgram.Gen.SrcNodeMessagingHeader
-import NodeProgram.Gen.Decided8
+import NodeProgram.Gen.SrcNodeOptions
+import NodeProgram.Gen.SrcNodeOptions2
+import NodeProgram.Gen.Decided7
 import NodeProgram.Gen.SrcCryptoCryptoKeygenHeader
 import NodeProgram.Gen.SrcCryptoCryptoCipherHeader
 import NodeProgram.Gen.SrcStreamBase
 import NodeProgram.Gen.SrcFsEventWrap
 import NodeProgram.Gen.SrcHeapUtils
-import NodeProgram.Gen.SrcNodeHttpParser
 import NodeProgram.Gen.SrcProcessWrap
 import NodeProgram.Gen.SrcSignalWrap
 import NodeProgram.Gen.SrcSpawnSync
@@ -50,9 +49,10 @@ import NodeProgram.Gen.SrcNodeWasmWebApi
 import NodeProgram.Gen.SrcNodeWorker
 import NodeProgram.Gen.SrcNodeZlib
 import NodeProgram.Gen.SrcCryptoCryptoKeysHeader
-import NodeProgram.Gen.SrcNodeOptions2
+import NodeProgram.Gen.SrcStreamPipe
 import NodeProgram.Gen.SrcNodeUrl
 import NodeProgram.Gen.SrcStreamWrap
+import NodeProgram.Gen.SrcNodeSqliteVfs
 import NodeProgram.Gen.SrcPermissionPermission2
 import NodeProgram.Gen.SrcCleanupQueueInlHeader
 import NodeProgram.Gen.SrcStreamBaseHeader
@@ -61,16 +61,14 @@ import NodeProgram.Gen.SrcDataqueueQueue
 import NodeProgram.Gen.SrcNodeSqlite
 import NodeProgram.Gen.SrcNodeZlib2
 import NodeProgram.Gen.SrcTcpWrapHeader
-import NodeProgram.Gen.Decided12
+import NodeProgram.Gen.Decided11
 import NodeProgram.Gen.SrcCryptoCryptoPbkdf2Header
 import NodeProgram.Gen.SrcCryptoCryptoScryptHeader
-import NodeProgram.Gen.SrcCryptoCryptoUtilHeader4
 import NodeProgram.Gen.SrcNodeWatchdog2
 import NodeProgram.Gen.SrcProcessWrap2
 import NodeProgram.Gen.SrcSignalWrap2
 import NodeProgram.Gen.SrcSpawnSync2
-import NodeProgram.Gen.SrcStreamPipe
-import NodeProgram.Gen.SrcTimers2
+import NodeProgram.Gen.SrcStreamPipe2
 import NodeProgram.Gen.SrcTtyWrap2
 import NodeProgram.Gen.SrcUdpWrap2
 import NodeProgram.Gen.SrcNodeUrlPattern2
@@ -80,35 +78,39 @@ import NodeProgram.Gen.SrcNodeV82
 import NodeProgram.Gen.SrcNodeWebstorage
 import NodeProgram.Gen.SrcNodeZlib3
 import NodeProgram.Gen.SrcNodeSqlite3
+import NodeProgram.Gen.Decided12
 import NodeProgram.Gen.SrcCryptoCryptoMacHeader
+import NodeProgram.Gen.SrcNodeHttpParser2
 import NodeProgram.Gen.SrcNodeWorker3
 import NodeProgram.Gen.SrcPermissionPermission3
 import NodeProgram.Gen.SrcStreamWrap2
-import NodeProgram.Gen.SrcTcpWrap2
-import NodeProgram.Gen.SrcPipeWrap2
+import NodeProgram.Gen.SrcCryptoCryptoUtilHeader7
 import NodeProgram.Gen.SrcNodeWatchdog3
 import NodeProgram.Gen.SrcNodeMemInlHeader2
 import NodeProgram.Gen.SrcNodeUrl2
-import NodeProgram.Gen.SrcNodeSqliteVfs
+import NodeProgram.Gen.SrcNodeSqlite4
 import NodeProgram.Gen.SrcNodeV83
 import NodeProgram.Gen.SrcNodeWasi3
 import NodeProgram.Gen.SrcNodeWebstorage2
-import NodeProgram.Gen.SrcNodeZlib5
 import NodeProgram.Gen.SrcStreamPipeHeader
-import NodeProgram.Gen.Decided14
+import NodeProgram.Gen.SrcTcpWrap2
+import NodeProgram.Gen.SrcPipeWrap2
+import NodeProgram.Gen.SrcCryptoCryptoUtilHeader8
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader9
+import NodeProgram.Gen.SrcNodeZlib6
 import NodeProgram.Gen.SrcNodeStatWatcher3
 import NodeProgram.Gen.SrcNodeStatWatcherHeader
+import NodeProgram.Gen.SrcNodeUrlPattern3
+import NodeProgram.Gen.SrcNodeUtil3
 import NodeProgram.Gen.SrcNodeWasmWebApi3
 import NodeProgram.Gen.SrcProcessWrap3
 import NodeProgram.Gen.SrcSignalWrap3
-import NodeProgram.Gen.SrcStreamPipe2
-import NodeProgram.Gen.SrcCryptoCryptoUtilHeader13
+import NodeProgram.Gen.SrcStreamPipe3
+import NodeProgram.Gen.SrcUdpWrap3
+import NodeProgram.Gen.SrcCryptoCryptoUtilHeader12
 import NodeProgram.Gen.SrcNodeZlib7
-import NodeProgram.Gen.SrcNodeUrl3
 import NodeProgram.Gen.SrcNodeSqlite7
-import NodeProgram.Gen.SrcNodeUrlPattern4
-import NodeProgram.Gen.SrcNodeUtil3
+import NodeProgram.Gen.SrcNodeWebstorage3
 import NodeProgram.Gen.SrcPipeWrap3
 import NodeProgram.Gen.SrcPipeWrapHeader
 import NodeProgram.Gen.SrcSpawnSync4
@@ -117,14 +119,8 @@ import NodeProgram.Gen.SrcTcpWrap3
 import NodeProgram.Gen.SrcNodeInternalsHeader3
 import NodeProgram.Gen.SrcTtyWrap3
 import NodeProgram.Gen.SrcTtyWrapHeader
-import NodeProgram.Gen.SrcUdpWrap3
-import NodeProgram.Gen.SrcCryptoCryptoUtilHeader15
-import NodeProgram.Gen.SrcNodeOptions5
-import NodeProgram.Gen.SrcNodeSqlite9
-import NodeProgram.Gen.SrcNodeSqlite10
-import NodeProgram.Gen.SrcNodeSqlite12
-import NodeProgram.Gen.SrcNodeSqlite13
-import NodeProgram.Gen.SrcNodeUrlPattern5
+import NodeProgram.Gen.SrcNodeSqlite8
+import NodeProgram.Gen.SrcNodeUrlPattern4
 import NodeProgram.Gen.SrcNodeV84
 import NodeProgram.Gen.SrcNodeWasi6
 import NodeProgram.Gen.SrcNodeWasi7
@@ -132,8 +128,8 @@ import NodeProgram.Gen.SrcNodeWasi8
 import NodeProgram.Gen.SrcNodeWasi9
 import NodeProgram.Gen.SrcNodeWasi10
 import NodeProgram.Gen.SrcNodeWatchdog4
-import NodeProgram.Gen.SrcNodeWorker6
-import NodeProgram.Gen.SrcNodeWorker7
+import NodeProgram.Gen.SrcNodeWorker4
+import NodeProgram.Gen.SrcNodeWorker5
 import NodeProgram.Gen.SrcNodeZlib8
 import NodeProgram.Gen.SrcNodeZlib9
 import NodeProgram.Gen.SrcNodeZlib10
@@ -748,7 +744,7 @@ def called.byPointer_Ptr_Ptr_Unit.from_0 (outside : Outside) (through : Through)
   if f == Ptr.code 2179 then
     return (← mem.NgLibMemoryManager_WASI_uvwasi_mem_s.FreeImpl outside through a0 a1)
   if f == Ptr.code 2192 then
-    return (← TraceSigintWatchdog.HandleSigint.invoke a0 a1)
+    return (← TraceSigintWatchdog.HandleSigint.invoke outside through a0 a1)
   if f == Ptr.code 2199 then
     return (← unnamed.FormatProcessTimeoutDiagnostics.invoke a0 a1)
   if f == Ptr.code 2224 then
@@ -818,7 +814,7 @@ def called.byPointer_Ptr_Unit.from_0_23 (outside : Outside) (through : Through) 
   if f == Ptr.code 2412 then
     return (← timers.BindingData.SlowToggleImmediateRef outside through a0)
   if f == Ptr.code 2418 then
-    return (← LegacyTracingAgent.LegacyTracingAgent.invoke a0)
+    return (← LegacyTracingAgent.LegacyTracingAgent.invoke outside through a0)
   if f == Ptr.code 2419 then
     return (← node.TTYWrap.New outside through a0)
   if f == Ptr.code 2420 then
@@ -1065,7 +1061,7 @@ def called.byPointer_Ptr_Unit.from_0_21 (outside : Outside) (through : Through) 
   if f == Ptr.code 2245 then
     return (← worker.Worker.StopHeapProfile outside through a0)
   if f == Ptr.code 2246 then
-    return (← Worker.StartThread.invoke a0)
+    return (← Worker.StartThread.invoke outside through a0)
   if f == Ptr.code 2247 then
     return (← Std.ended_77 through a0)
   if f == Ptr.code 2249 then
@@ -1242,7 +1238,7 @@ def called.byPointer_Ptr_Unit.from_0_20 (outside : Outside) (through : Through) 
   if f == Ptr.code 2188 then
     return (← wasm_web_api.WasmStreamingObject.Abort outside through a0)
   if f == Ptr.code 2193 then
-    return (← TraceSigintWatchdog.TraceSigintWatchdog.invoke a0)
+    return (← TraceSigintWatchdog.TraceSigintWatchdog.invoke outside through a0)
   if f == Ptr.code 2194 then
     return (← node.TraceSigintWatchdog.New outside through a0)
   if f == Ptr.code 2195 then

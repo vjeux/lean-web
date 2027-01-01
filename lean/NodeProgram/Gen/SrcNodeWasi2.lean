@@ -7,7 +7,7 @@ import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
 import NodeProgram.Gen.SrcUtil2
 import NodeProgram.Gen.SrcBaseObjectInlHeader3
 import NodeProgram.Gen.SrcNodeWasiHeader
-import NodeProgram.Gen.SrcDebugUtilsInlHeader4
+import NodeProgram.Gen.SrcDebugUtilsInlHeader8
 import NodeProgram.Gen.SrcNodeBinding
 import NodeProgram.Gen.DepsV8IncludeV8FastApiCallsHeader2
 

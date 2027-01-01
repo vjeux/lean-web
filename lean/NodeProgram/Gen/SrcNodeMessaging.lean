@@ -12,12 +12,11 @@ import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcNodeMutexHeader
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
 import NodeProgram.Gen.LibraryInitializerList
-import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.LibraryDeque
 import NodeProgram.Gen.SrcUtilHeader2
-import NodeProgram.Gen.LibraryVectorVectorHeader2
 import NodeProgram.Gen.SrcNodeEnvVar
+import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcNodeMutexHeader2
 import NodeProgram.Gen.DepsV8IncludeV8PersistentHandleHeader
 import NodeProgram.Gen.SrcUtilHeader3
@@ -28,9 +27,9 @@ import NodeProgram.Gen.SrcNodeExternalReferenceHeader
 import NodeProgram.Gen.LibraryOptional2
 import NodeProgram.Gen.SrcUtil2
 import NodeProgram.Gen.SrcBaseObjectInlHeader3
-import NodeProgram.Gen.LibraryVectorVectorHeader3
 import NodeProgram.Gen.DepsV8IncludeV8ValueSerializerHeader
 import NodeProgram.Gen.SrcEnvInlHeader2
+import NodeProgram.Gen.LibraryVectorVectorHeader3
 import NodeProgram.Gen.SrcBaseObjectInlHeader4
 import NodeProgram.Gen.SrcNodeMessagingHeader
 
@@ -168,12 +167,10 @@ def MessagePort.MessagePort.operatorCall (through : Through) (this : Ptr) : M Un
 
 /-- `node::worker::MessagePort::MessagePort::::(lambda at ../src/node_messaging.cc:686:31)`, src/node_messaging.cc:686 -/
 def MessagePort.MessagePort.lambda_686 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr (this +ₚ 8)
-  let t3 : Ptr ← load Ptr unnamed'
-  store t2 t3
-  let t4 : Ptr ← load Ptr (unnamed' +ₚ 8)
-  store (t2 +ₚ 8) t4
+  let t1 : Ptr ← load Ptr unnamed'
+  store this t1
+  let t2 : Ptr ← load Ptr (unnamed' +ₚ 8)
+  store (this +ₚ 8) t2
 
 /-- `node::worker::MessagePortData::MessagePortData`, src/node_messaging.cc:627 -/
 def worker.MessagePortData.MessagePortData_627 (outside : Outside) (through : Through) (this : Ptr) (owner : Ptr) : M Unit := do
@@ -203,7 +200,7 @@ def worker.MessagePort.Detach (outside : Outside) (through : Through) (result : 
   let t4 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_worker_MessagePort_data) -- :913
   let t5 : Ptr := Ptr.null
   store (t4 +ₚ at_worker_MessagePortData_owner) t5
-  std.unique_ptr.unique_ptr_221_22 through result (this +ₚ at_worker_MessagePort_data) -- :914
+  std.unique_ptr.unique_ptr_221_23 through result (this +ₚ at_worker_MessagePort_data) -- :914
   MutexBase.ScopedLock.end_ScopedLock outside lock
   return ()
 
@@ -272,9 +269,8 @@ def worker.SiblingGroup.SiblingGroup_1512 (outside : Outside) (through : Through
 
 /-- `node::worker::Message::Deserialize::::(lambda at ../src/node_messaging.cc:156:31)`, src/node_messaging.cc:156 -/
 def Message.Deserialize.lambda_156 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr unnamed'
-  store this t2
+  let t1 : Ptr ← load Ptr unnamed'
+  store this t1
 
 /-- `node::worker::Message::Deserialize::::operator()`, src/node_messaging.cc:156 :157 -/
 def Message.Deserialize.operatorCall.loop_157 (outside : Outside) (through : Through) (begin3 : Ptr) (end3 : Ptr) : M Unit := do
@@ -491,13 +487,9 @@ def worker.MessagePort.TransferForMessaging (outside : Outside) (through : Throu
   through.virtual_ZN4node6worker11MessagePort5CloseEN2v85LocalINS2_5ValueEEE this t1
   let t2 : Ptr ← alloc size_of_std_unique_ptr_124 -- :924
   worker.MessagePort.Detach outside through t2 this
-  std.unique_ptr.unique_ptr_229_5 through result t2
-  std.unique_ptr.end_unique_ptr_136 through t2
+  std.unique_ptr.unique_ptr_229_3 through result t2
+  std.unique_ptr.end_unique_ptr_175 through t2
   return ()
-
-/-- `node::worker::MessagePort::MessagePort::::__invoke`, src/node_messaging.cc:675 -/
-def MessagePort.MessagePort.invoke (handle' : Ptr) : M Unit := do
-  let mut handle'2 : Ptr := handle'
 
 /-- `node::worker::Message::AdoptSharedValueConveyor`, src/node_messaging.cc:250 -/
 def worker.Message.AdoptSharedValueConveyor (outside : Outside) (this : Ptr) (conveyor : Ptr) : M Unit := do

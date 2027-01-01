@@ -10,16 +10,16 @@ import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcUtilHeader3
 import NodeProgram.Gen.SrcNodeErrorsHeader
-import NodeProgram.Gen.LibraryVariant
 import NodeProgram.Gen.SrcUtil2
+import NodeProgram.Gen.LibraryVariant
 import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.SrcNodeErrorsHeader2
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader
 import NodeProgram.Gen.DepsNcryptoNcrypto2
 import NodeProgram.Gen.DepsNcryptoNcrypto3
-import NodeProgram.Gen.SrcEnvInlHeader3
 import NodeProgram.Gen.DepsNcryptoNcrypto4
-import NodeProgram.Gen.DepsNcryptoNcrypto6
+import NodeProgram.Gen.SrcEnvInlHeader3
+import NodeProgram.Gen.DepsNcryptoNcrypto5
 import NodeProgram.Gen.LibraryVariant4
 import NodeProgram.Gen.DepsNcryptoNcrypto8
 import NodeProgram.Gen.DepsNcryptoNcrypto9
@@ -324,5 +324,10 @@ def unnamed.DataPointerToBuffer.operatorCall (outside : Outside) (this : Ptr) (d
   ncrypto.DataPointer.DataPointer_465 free_me data'2 len' t2
   ncrypto.DataPointer.end_DataPointer outside free_me
   std.unique_ptr_Flag_default_delete.end_unique_ptr flag
+
+/-- `node::crypto::(anonymous namespace)::DataPointerToBuffer::::__invoke`, src/crypto/crypto_dh.cc:66 -/
+def unnamed.DataPointerToBuffer.invoke (outside : Outside) (a0 : Ptr) (a1 : UInt64) (a2 : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_node_crypto_unnamed_DataPointerToBuffer
+  unnamed.DataPointerToBuffer.operatorCall outside t1 a0 a1 a2
 
 end NodeProgram.Gen

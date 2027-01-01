@@ -11,18 +11,14 @@ import NodeProgram.Gen.SrcNodeMutexHeader
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
 import NodeProgram.Gen.LibraryAtomicAtomicHeader
 import NodeProgram.Gen.LibraryAtomicMemoryOrderHeader
-import NodeProgram.Gen.LibraryUtilityPairHeader2
 import NodeProgram.Gen.DepsUvSrcUnixAsync2
+import NodeProgram.Gen.LibraryVectorVectorHeader3
 import NodeProgram.Gen.SrcTracingTraceEventHelperHeader
 import NodeProgram.Gen.SrcNodeMutexHeader3
-import NodeProgram.Gen.LibraryVectorVectorHeader4
 import NodeProgram.Gen.DepsUvSrcUnixLoop2
-import NodeProgram.Gen.LibraryUnorderedMap4
 import NodeProgram.Gen.DepsUvSrcUnixCore4
 import NodeProgram.Gen.SrcNodePlatform6
 import NodeProgram.Gen.SrcDebugUtils4
-import NodeProgram.Gen.LibraryMemorySharedPtrHeader4
-import NodeProgram.Gen.LibraryUtilityPairHeader7
 import NodeProgram.Gen.LibraryAlgorithmRangesFindIfHeader
 import NodeProgram.Gen.SrcTracingTraceEventLegacyInlHeader2
 
@@ -74,65 +70,6 @@ def node.PerIsolatePlatformData.RunForegroundTask_616 (outside : Outside) (throu
   std.unique_ptr_Task_default_delete.end_unique_ptr through t4
   let t5 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (delayed +ₚ at_node_DelayedTask_platform_data) -- :619
   node.PerIsolatePlatformData.DeleteFromScheduledTasks outside through t5 delayed
-
-/-- `node::NodePlatform::RegisterIsolate`, src/node_platform.cc:520 -/
-def node.NodePlatform.RegisterIsolate_520 (outside : Outside) (through : Through) (this : Ptr) (isolate : Ptr) (delegate : Ptr) : M Unit := do
-  let at_isolate : Ptr ← alloc 8
-  store at_isolate isolate
-  let at_delegate : Ptr ← alloc 8
-  store at_delegate delegate
-  let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :522
-  MutexBase.ScopedLock.ScopedLock_297 outside lock (this +ₚ at_node_NodePlatform_per_isolate_mutex)
-  let insertion : Ptr ← alloc size_of_std_pair___hash_map_iterator_bool_14 -- :523
-  let t1 : Ptr ← alloc size_of_std_pair_33
-  let t2 : Ptr ← alloc size_of_std_shared_ptr_PerIsolatePlatformData
-  std.shared_ptr_Data.shared_ptr_326 t2
-  std.make_pair_2 outside t1 at_delegate t2
-  std.unordered_map.emplace_15 through insertion (this +ₚ at_node_NodePlatform_per_isolate) at_isolate t1
-  std.pair.end_pair_7 through t1
-  std.shared_ptr_EnvironmentOptions.end_shared_ptr through t2
-  let t3 : Bool ← load Bool (insertion +ₚ at_std_pair___hash_map_iterator_bool_second_2) -- :526
-  if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 17125 0)
-    if !t4 then
-      store ((Ptr.to 17122 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17123 0)
-      store ((Ptr.to 17122 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17124 0)
-      store ((Ptr.to 17122 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17126 0)
-      store (Ptr.to 17125 0) true
-    node.Assert outside through (Ptr.to 17122 0)
-    stop (.check "line 526")
-  MutexBase.ScopedLock.end_ScopedLock outside lock
-
-/-- `node::NodePlatform::RegisterIsolate`, src/node_platform.cc:509 -/
-def node.NodePlatform.RegisterIsolate_509 (outside : Outside) (through : Through) (this : Ptr) (isolate : Ptr) (loop : Ptr) : M Unit := do
-  let at_isolate : Ptr ← alloc 8
-  store at_isolate isolate
-  let at_loop : Ptr ← alloc 8
-  store at_loop loop
-  let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :510
-  MutexBase.ScopedLock.ScopedLock_297 outside lock (this +ₚ at_node_NodePlatform_per_isolate_mutex)
-  let delegate : Ptr ← alloc size_of_std_shared_ptr_PerIsolatePlatformData -- :511
-  std.make_shared_43 outside through delegate at_isolate at_loop (this +ₚ at_node_NodePlatform_debug_log_level)
-  let ptr : Ptr ← alloc 8 -- :513
-  let t1 : Ptr ← std.shared_ptr_PerIsolateOptions.get delegate
-  store ptr t1
-  let insertion : Ptr ← alloc size_of_std_pair___hash_map_iterator_bool_14 -- :514
-  let t2 : Ptr ← alloc size_of_std_pair_33
-  std.make_pair_2 outside t2 ptr delegate
-  std.unordered_map.emplace_15 through insertion (this +ₚ at_node_NodePlatform_per_isolate) at_isolate t2
-  std.pair.end_pair_7 through t2
-  let t3 : Bool ← load Bool (insertion +ₚ at_std_pair___hash_map_iterator_bool_second_2) -- :517
-  if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 17129 0)
-    if !t4 then
-      store ((Ptr.to 17127 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17128 0)
-      store ((Ptr.to 17127 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17124 0)
-      store ((Ptr.to 17127 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17130 0)
-      store (Ptr.to 17129 0) true
-    node.Assert outside through (Ptr.to 17127 0)
-    stop (.check "line 517")
-  std.shared_ptr_EnvironmentOptions.end_shared_ptr through delegate
-  MutexBase.ScopedLock.end_ScopedLock outside lock
 
 /-- `node::WorkerThreadsTaskRunner::DelayedTaskScheduler::Run`, src/node_platform.cc:151 -/
 def WorkerThreadsTaskRunner.DelayedTaskScheduler.Run (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
@@ -189,12 +126,17 @@ def DelayedTaskScheduler.Start.operatorCall (outside : Outside) (through : Throu
   let t1 : Int32 ← uv_thread_setname outside (Ptr.to 17180 0) -- :112
   WorkerThreadsTaskRunner.DelayedTaskScheduler.Run outside through data'2 -- :113
 
+/-- `node::WorkerThreadsTaskRunner::DelayedTaskScheduler::Start::::__invoke`, src/node_platform.cc:111 -/
+def DelayedTaskScheduler.Start.invoke (outside : Outside) (through : Through) (a0 : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_node_WorkerThreadsTaskRunner_DelayedTaskScheduler_Start
+  DelayedTaskScheduler.Start.operatorCall outside through t1 a0
+
 /-- `node::(anonymous namespace)::PlatformWorkerThread`, src/node_platform.cc:54 -/
 def node.unnamed.PlatformWorkerThread (outside : Outside) (through : Through) (data' : Ptr) : M Unit := do
   let mut data'2 : Ptr := data'
   let t1 : Int32 ← uv_thread_setname outside (Ptr.to 17186 0) -- :55
   let worker_data : Ptr ← alloc size_of_std_unique_ptr_133 -- :56
-  std.unique_ptr.unique_ptr_202_61 worker_data data'2
+  std.unique_ptr.unique_ptr_202_68 worker_data data'2
   let t2 : Ptr ← std.unique_ptr.operatorMinusMore worker_data -- :59
   let t3 : Ptr ← load Ptr (t2 +ₚ at_unnamed_PlatformWorkerData_task_queue)
   let mut pending_worker_tasks : Ptr := t3
@@ -252,7 +194,7 @@ def node.unnamed.PlatformWorkerThread (outside : Outside) (through : Through) (d
   let t53 : Ptr ← load Ptr (t52 +ₚ at_unnamed_PlatformWorkerData_worker_exited)
   node.ConditionVariableBase_LibuvMutexTraits.Signal outside t53 lock'
   MutexBase.ScopedLock.end_ScopedLock outside lock'
-  std.unique_ptr.end_unique_ptr_142 worker_data
+  std.unique_ptr.end_unique_ptr_184 worker_data
   return ()
 
 end NodeProgram.Gen

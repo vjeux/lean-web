@@ -23,7 +23,7 @@ import NodeProgram.Gen.SrcPermissionPermission2
 import NodeProgram.Gen.SrcPermissionPermissionHeader
 import NodeProgram.Gen.SrcCaresWrap2
 import NodeProgram.Gen.SrcCaresWrapHeader5
-import NodeProgram.Gen.LibraryMemoryUniquePtrHeader10
+import NodeProgram.Gen.LibraryMemoryUniquePtrHeader11
 import NodeProgram.Gen.SrcCaresWrapHeader6
 
 /-! Node's C++, function by function (spec 021 FR25). -/

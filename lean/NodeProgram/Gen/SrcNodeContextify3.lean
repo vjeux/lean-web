@@ -3,6 +3,7 @@ import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
 import NodeProgram.Gen.SrcUtilHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
+import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcEnvHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
@@ -40,7 +41,7 @@ def contextify.ContextifyContext.ContextifyContext_175 (outside : Outside) (thro
   else
     t2 := Ptr.null
   let t4 : Ptr := t2
-  std.unique_ptr.unique_ptr_202_52 through (this +ₚ at_contextify_ContextifyContext_microtask_queue) t4
+  std.unique_ptr.unique_ptr_202_59 through (this +ₚ at_contextify_ContextifyContext_microtask_queue) t4
   let t5 : Ptr ← alloc size_of_v8_Local_Object -- :182
   v8.Local_Object.Local_360 t5 wrapper'
   node.CppgcMixin.Wrap_29_2 outside through this env' t5

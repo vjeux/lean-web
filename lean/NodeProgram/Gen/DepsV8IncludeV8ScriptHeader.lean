@@ -40,7 +40,7 @@ def ScriptCompiler.CompilationDetails.CompilationDetails_524 (this : Ptr) : M Un
 
 /-- `v8::ScriptCompiler::Source::~Source`, deps/v8/include/v8-script.h:549 -/
 def ScriptCompiler.Source.end_Source (outside : Outside) (this : Ptr) : M Unit := do
-  std.unique_ptr.end_unique_ptr_113 outside (this +ₚ at_ScriptCompiler_Source_consume_cache_task) -- :549
+  std.unique_ptr.end_unique_ptr_140 outside (this +ₚ at_ScriptCompiler_Source_consume_cache_task) -- :549
   std.unique_ptr_CachedData_default_delete.end_unique_ptr outside (this +ₚ at_ScriptCompiler_Source_cached_data)
 
 /-- `v8::ScriptCompiler::CompilationDetails::kTimeNotMeasured`, deps/v8/include/v8-script.h:528 -/

@@ -6,9 +6,9 @@ import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.LibraryFilesystemPathHeader
 import NodeProgram.Gen.SrcNodeRealmInlHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
-import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcUtilHeader2
+import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcPath
 import NodeProgram.Gen.SrcUtilHeader3
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
@@ -17,6 +17,7 @@ import NodeProgram.Gen.SrcNodeExternalReferenceHeader
 import NodeProgram.Gen.LibraryOptional2
 import NodeProgram.Gen.SrcUtil2
 import NodeProgram.Gen.SrcUtilInlHeader5
+import NodeProgram.Gen.LibraryOptional3
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -257,20 +258,20 @@ def BindingData.PackageConfig.Serialize (outside : Outside) (result : Ptr) (this
   store ToString isolate
   let values : Ptr ← alloc (7 * size_of_v8_Local_Value) -- :78
   let t2 : Ptr ← alloc size_of_v8_Local_Primitive
-  let t3 : Bool ← std.optional_storage_base_string_0.has_value (this +ₚ at_BindingData_PackageConfig_name)
+  let t3 : Bool ← std.optional_storage_base_string_0.has_value_10 (this +ₚ at_BindingData_PackageConfig_name)
   if t3 then
     let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    let t5 : Ptr ← std.optional_string.operatorStar_807 (this +ₚ at_BindingData_PackageConfig_name)
+    let t5 : Ptr ← std.optional_string.operatorStar_807_2 (this +ₚ at_BindingData_PackageConfig_name)
     std.basic_string_char_char_traits_allocator.operator_basic_string_view t4 t5
     PackageConfig.Serialize.operatorCall outside t2 ToString t4
   else
     outside.v8.v8_Undefined t2 isolate
   v8.Local_Value.Local_380 values t2
   let t6 : Ptr ← alloc size_of_v8_Local_Primitive
-  let t7 : Bool ← std.optional_storage_base_string_0.has_value (this +ₚ at_BindingData_PackageConfig_main)
+  let t7 : Bool ← std.optional_storage_base_string_0.has_value_10 (this +ₚ at_BindingData_PackageConfig_main)
   if t7 then
     let t8 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    let t9 : Ptr ← std.optional_string.operatorStar_807 (this +ₚ at_BindingData_PackageConfig_main)
+    let t9 : Ptr ← std.optional_string.operatorStar_807_2 (this +ₚ at_BindingData_PackageConfig_main)
     std.basic_string_char_char_traits_allocator.operator_basic_string_view t8 t9
     PackageConfig.Serialize.operatorCall outside t6 ToString t8
   else
@@ -282,20 +283,20 @@ def BindingData.PackageConfig.Serialize (outside : Outside) (result : Ptr) (this
   PackageConfig.Serialize.operatorCall outside t10 ToString t11
   v8.Local_Value.Local_380 (values +ₚ 16) t10
   let t12 : Ptr ← alloc size_of_v8_Local_Primitive
-  let t13 : Bool ← std.optional_storage_base_string_0.has_value (this +ₚ at_BindingData_PackageConfig_imports)
+  let t13 : Bool ← std.optional_storage_base_string_0.has_value_10 (this +ₚ at_BindingData_PackageConfig_imports)
   if t13 then
     let t14 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    let t15 : Ptr ← std.optional_string.operatorStar_807 (this +ₚ at_BindingData_PackageConfig_imports)
+    let t15 : Ptr ← std.optional_string.operatorStar_807_2 (this +ₚ at_BindingData_PackageConfig_imports)
     std.basic_string_char_char_traits_allocator.operator_basic_string_view t14 t15
     PackageConfig.Serialize.operatorCall outside t12 ToString t14
   else
     outside.v8.v8_Undefined t12 isolate
   v8.Local_Value.Local_380 (values +ₚ 24) t12
   let t16 : Ptr ← alloc size_of_v8_Local_Primitive
-  let t17 : Bool ← std.optional_storage_base_string_0.has_value (this +ₚ at_BindingData_PackageConfig_exports)
+  let t17 : Bool ← std.optional_storage_base_string_0.has_value_10 (this +ₚ at_BindingData_PackageConfig_exports)
   if t17 then
     let t18 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    let t19 : Ptr ← std.optional_string.operatorStar_807 (this +ₚ at_BindingData_PackageConfig_exports)
+    let t19 : Ptr ← std.optional_string.operatorStar_807_2 (this +ₚ at_BindingData_PackageConfig_exports)
     std.basic_string_char_char_traits_allocator.operator_basic_string_view t18 t19
     PackageConfig.Serialize.operatorCall outside t16 ToString t18
   else
@@ -367,7 +368,7 @@ def modules.BindingData.ParsePackageJSONBinding.part_340 (outside : Outside) (th
     node.Utf8Value.Utf8Value_141 outside through base_value isolate t41
     let t42 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :345
     node.MaybeStackBuffer_char_1024.ToString t42 base_value
-    let t43 : Ptr ← std.optional_string.operatorIs_741_2 (error_context +ₚ at_BindingData_ErrorContext_base) t42
+    let t43 : Ptr ← std.optional_string.operatorIs_741_3 (error_context +ₚ at_BindingData_ErrorContext_base) t42
     std.basic_string_char_char_traits_allocator.end_basic_string t42
     node.Utf8Value.end_Utf8Value base_value
   let specifier : Ptr ← alloc size_of_node_Utf8Value -- :347
@@ -428,7 +429,7 @@ def modules.BindingData.ReadPackageJSON.part_299 (outside : Outside) (through : 
     node.Utf8Value.Utf8Value_141 outside through base_value isolate t29
     let t30 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :304
     node.MaybeStackBuffer_char_1024.ToString t30 base_value
-    let t31 : Ptr ← std.optional_string.operatorIs_741_2 (error_context +ₚ at_BindingData_ErrorContext_base) t30
+    let t31 : Ptr ← std.optional_string.operatorIs_741_3 (error_context +ₚ at_BindingData_ErrorContext_base) t30
     std.basic_string_char_char_traits_allocator.end_basic_string t30
     node.Utf8Value.end_Utf8Value base_value
   let specifier : Ptr ← alloc size_of_node_Utf8Value -- :306

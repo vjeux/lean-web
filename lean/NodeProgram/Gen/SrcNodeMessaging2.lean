@@ -16,10 +16,9 @@ import NodeProgram.Gen.LibraryUnorderedMap
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcNodeMutexHeader
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
-import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcUtilHeader2
-import NodeProgram.Gen.LibraryVectorVectorHeader2
+import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
 import NodeProgram.Gen.LibrarySet
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
@@ -29,10 +28,10 @@ import NodeProgram.Gen.SrcUtil2
 import NodeProgram.Gen.SrcBaseObjectInlHeader3
 import NodeProgram.Gen.DepsV8IncludeV8InternalHeader2
 import NodeProgram.Gen.DepsV8IncludeV8FunctionHeader
-import NodeProgram.Gen.LibraryVectorVectorHeader3
-import NodeProgram.Gen.LibraryAlgorithmRangesFindHeader
 import NodeProgram.Gen.DepsV8IncludeV8ValueSerializerHeader
+import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.SrcNodeErrorsHeader2
+import NodeProgram.Gen.LibraryVectorVectorHeader3
 import NodeProgram.Gen.SrcBaseObjectInlHeader4
 import NodeProgram.Gen.SrcUtil3
 import NodeProgram.Gen.SrcBaseObjectHeader2
@@ -45,10 +44,12 @@ import NodeProgram.Gen.LibraryVectorVectorHeader4
 import NodeProgram.Gen.SrcBaseObjectInlHeader6
 import NodeProgram.Gen.SrcUtilHeader4
 import NodeProgram.Gen.SrcEnvInlHeader4
+import NodeProgram.Gen.SrcNodeErrorsHeader4
 import NodeProgram.Gen.SrcApiEnvironment3
 import NodeProgram.Gen.SrcEnvInlHeader5
-import NodeProgram.Gen.SrcUtilHeader5
+import NodeProgram.Gen.LibraryAlgorithmRangesFindHeader2
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader3
+import NodeProgram.Gen.SrcDebugUtilsInlHeader11
 import NodeProgram.Gen.SrcHandleWrap2
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -390,7 +391,7 @@ def worker.SiblingGroup.Get (outside : Outside) (through : Through) (result : Pt
     std.make_shared_26 outside through t7 name
     let t8 : Ptr ← std.shared_ptr_Data.operatorIs_572 through result t7
     std.shared_ptr_EnvironmentOptions.end_shared_ptr through t7
-    let t9 : Ptr ← std.unordered_map.operatorAt_1741_15 (Ptr.to 15821 0) name -- :1498
+    let t9 : Ptr ← std.unordered_map.operatorAt_1741_43 (Ptr.to 15821 0) name -- :1498
     let t10 : Ptr ← std.weak_ptr_SiblingGroup.operatorIs_1346 t9 result
   else
     let t11 : Ptr ← alloc size_of_std_shared_ptr_SiblingGroup -- :1500
@@ -472,7 +473,7 @@ def worker.Message.Deserialize.loop_227 (outside : Outside) (through : Through) 
       unnamed.DeserializerDelegate.end_DeserializerDelegate delegate
       v8.LocalVector_SharedArrayBuffer.end_LocalVector outside shared_array_buffers
       node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_38 outside through cleanup
-      std.vector.end_vector_5 outside through host_objects
+      std.vector.end_vector_16 outside through host_objects
       v8.EscapableHandleScope.end_EscapableHandleScope outside handle_scope
       Context.Scope.end_Scope outside context_scope
       back := some ()
@@ -497,7 +498,7 @@ def worker.Message.Deserialize.from_223 (outside : Outside) (through : Through) 
     unnamed.DeserializerDelegate.end_DeserializerDelegate delegate
     v8.LocalVector_SharedArrayBuffer.end_LocalVector outside shared_array_buffers
     node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_38 outside through cleanup
-    std.vector.end_vector_5 outside through host_objects
+    std.vector.end_vector_16 outside through host_objects
     v8.EscapableHandleScope.end_EscapableHandleScope outside handle_scope
     Context.Scope.end_Scope outside context_scope
     return ()
@@ -519,7 +520,7 @@ def worker.Message.Deserialize.from_223 (outside : Outside) (through : Through) 
   unnamed.DeserializerDelegate.end_DeserializerDelegate delegate
   v8.LocalVector_SharedArrayBuffer.end_LocalVector outside shared_array_buffers
   node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_38 outside through cleanup
-  std.vector.end_vector_5 outside through host_objects
+  std.vector.end_vector_16 outside through host_objects
   v8.EscapableHandleScope.end_EscapableHandleScope outside handle_scope
   Context.Scope.end_Scope outside context_scope
   return ()
@@ -559,7 +560,7 @@ def worker.Message.Deserialize.from_190 (outside : Outside) (through : Through) 
     unnamed.DeserializerDelegate.end_DeserializerDelegate delegate
     v8.LocalVector_SharedArrayBuffer.end_LocalVector outside shared_array_buffers
     node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_38 outside through cleanup
-    std.vector.end_vector_5 outside through host_objects
+    std.vector.end_vector_16 outside through host_objects
     v8.EscapableHandleScope.end_EscapableHandleScope outside handle_scope
     Context.Scope.end_Scope outside context_scope
     return ()
@@ -585,7 +586,7 @@ def worker.Message.Deserialize.part_182 (outside : Outside) (through : Through) 
     v8.MaybeLocal_Value.MaybeLocal_739 result
     outside.v8.v8_HandleScope_end_HandleScope handle_scope'
     node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_38 outside through cleanup
-    std.vector.end_vector_5 outside through host_objects
+    std.vector.end_vector_16 outside through host_objects
     v8.EscapableHandleScope.end_EscapableHandleScope outside handle_scope
     Context.Scope.end_Scope outside context_scope
     return some ()
@@ -618,26 +619,26 @@ def worker.Message.Deserialize.loop_167 (outside : Outside) (through : Through) 
   let mut i : UInt32 := i₀
   let mut back : Option Unit := none
   for _ in Rounds.mk do -- :167
-    let t14 : UInt64 ← std.vector_unique_ptr_allocator.size_6 through (this +ₚ at_worker_Message_transferables)
+    let t14 : UInt64 ← std.vector_unique_ptr_allocator.size_7 through (this +ₚ at_worker_Message_transferables)
     if !(decide ((cast UInt64 i) < t14)) then
       break
     let handle_scope' : Ptr ← alloc size_of_v8_HandleScope -- :168
     let t15 : Ptr ← node.Environment.isolate env'
     outside.v8.v8_HandleScope_HandleScope handle_scope' t15
-    let t16 : Ptr ← std.vector_unique_ptr_allocator.operatorAt_402_6 through (this +ₚ at_worker_Message_transferables) (cast UInt64 i) -- :169
+    let t16 : Ptr ← std.vector_unique_ptr_allocator.operatorAt_402_7 through (this +ₚ at_worker_Message_transferables) (cast UInt64 i) -- :169
     let t17 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get t16
     let mut data' : Ptr := t17
     let t18 : Ptr ← alloc size_of_node_BaseObjectPtrImpl_BaseObject_0 -- :170
     let t19 : Ptr ← alloc size_of_v8_Local_Context
     v8.Local_Context.Local_360 t19 context
     let t20 : Ptr ← alloc size_of_std_unique_ptr_125
-    let t21 : Ptr ← std.vector_unique_ptr_allocator.operatorAt_402_6 through (this +ₚ at_worker_Message_transferables) (cast UInt64 i)
-    std.unique_ptr.unique_ptr_221_23 through t20 t21
+    let t21 : Ptr ← std.vector_unique_ptr_allocator.operatorAt_402_7 through (this +ₚ at_worker_Message_transferables) (cast UInt64 i)
+    std.unique_ptr.unique_ptr_221_24 through t20 t21
     through.virtual_ZN4node6worker12TransferData11DeserializeEPNS_11EnvironmentEN2v85LocalINS4_7ContextEEENSt3__110unique_ptrIS1_NS8_14default_deleteIS1_EEEE t18 data' env' t19 t20
     let t22 : Ptr ← std.vector.operatorAt_402_4 outside through host_objects (cast UInt64 i)
     let t23 : Ptr ← node.BaseObjectPtrImpl_BaseObject_0.operatorIs_244 outside through t22 t18
     node.BaseObjectPtrImpl_BaseObject_0.end_BaseObjectPtrImpl outside through t18
-    std.unique_ptr.end_unique_ptr_124 through t20
+    std.unique_ptr.end_unique_ptr_176 through t20
     let t24 : Ptr ← std.vector.operatorAt_402_4 outside through host_objects (cast UInt64 i) -- :172
     let t25 : Bool ← node.BaseObjectPtrImpl_BaseObject_0.operator_bool t24
     if (!t25) then
@@ -645,7 +646,7 @@ def worker.Message.Deserialize.loop_167 (outside : Outside) (through : Through) 
       v8.MaybeLocal_Value.MaybeLocal_739 result
       outside.v8.v8_HandleScope_end_HandleScope handle_scope'
       node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_38 outside through cleanup
-      std.vector.end_vector_5 outside through host_objects
+      std.vector.end_vector_16 outside through host_objects
       v8.EscapableHandleScope.end_EscapableHandleScope outside handle_scope
       Context.Scope.end_Scope outside context_scope
       back := some ()
@@ -695,7 +696,7 @@ def worker.Message.Deserialize (outside : Outside) (through : Through) (result :
   let t11 : Ptr ← node.Environment.isolate env'
   v8.EscapableHandleScope.EscapableHandleScope_840 outside handle_scope t11
   let host_objects : Ptr ← alloc size_of_std_vector_4 -- :155
-  let t12 : UInt64 ← std.vector_unique_ptr_allocator.size_6 through (this +ₚ at_worker_Message_transferables)
+  let t12 : UInt64 ← std.vector_unique_ptr_allocator.size_7 through (this +ₚ at_worker_Message_transferables)
   std.vector.vector_144_4 outside through host_objects t12
   let cleanup : Ptr ← alloc size_of_node_OnScopeLeaveImpl_38 -- :156
   let t13 : Ptr ← alloc size_of_node_worker_Message_Deserialize
@@ -719,8 +720,8 @@ def unnamed.SerializerDelegate.SerializerDelegate_306 (outside : Outside) (throu
   store (this +ₚ at_unnamed_SerializerDelegate_env) env'
   v8.Local_Context.Local_360 (this +ₚ at_unnamed_SerializerDelegate_context) context
   store (this +ₚ at_unnamed_SerializerDelegate_msg) m'
-  std.vector_Global_allocator.vector_133_4 outside (this +ₚ at_unnamed_SerializerDelegate_seen_shared_array_buffers)
-  std.vector.vector_133_4 outside through (this +ₚ at_unnamed_SerializerDelegate_host_objects)
+  std.vector_Global_allocator.vector_133_7 outside (this +ₚ at_unnamed_SerializerDelegate_seen_shared_array_buffers)
+  std.vector.vector_133_13 outside through (this +ₚ at_unnamed_SerializerDelegate_host_objects)
   store (this +ₚ at_unnamed_SerializerDelegate_first_cloned_object_index) (18446744073709551615 : UInt64)
 
 /-- `node::worker::(anonymous namespace)::SerializerDelegate::AddHostObject`, src/node_messaging.cc:404 -/
@@ -799,7 +800,7 @@ def unnamed.SerializerDelegate.AddNestedHostObjects.loop_418 (outside : Outside)
       node.FIXED_ONE_BYTE_STRING_26 outside through t14 t16 (Ptr.to 15929 0)
       worker.unnamed.ThrowDataCloneException outside through t13 t14
       v8.Nothing_2 result -- :425
-      std.vector.end_vector_5 outside through nested_transferables
+      std.vector.end_vector_16 outside through nested_transferables
       back := some ()
       break
     let t17 : Ptr ← alloc size_of_node_BaseObjectPtrImpl_BaseObject_0 -- :427
@@ -812,8 +813,8 @@ def unnamed.SerializerDelegate.AddNestedHostObjects.loop_418 (outside : Outside)
 /-- `node::worker::(anonymous namespace)::SerializerDelegate::~SerializerDelegate`, src/node_messaging.cc:304 -/
 def unnamed.SerializerDelegate.end_SerializerDelegate (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   store this (Ptr.code 2861)
-  std.vector.end_vector_5 outside through (this +ₚ at_unnamed_SerializerDelegate_host_objects) -- :304
-  std.vector_Global_allocator.end_vector_4 outside (this +ₚ at_unnamed_SerializerDelegate_seen_shared_array_buffers)
+  std.vector.end_vector_16 outside through (this +ₚ at_unnamed_SerializerDelegate_host_objects) -- :304
+  std.vector_Global_allocator.end_vector_7 outside (this +ₚ at_unnamed_SerializerDelegate_seen_shared_array_buffers)
   ValueSerializer.Delegate.end_Delegate this
 
 /-- `node::worker::(anonymous namespace)::SerializerDelegate::Finish`, src/node_messaging.cc:387 :388 -/
@@ -828,24 +829,24 @@ def unnamed.SerializerDelegate.Finish.loop_388 (outside : Outside) (through : Th
     let t2 : Ptr ← std.vector.operatorAt_402_4 outside through (this +ₚ at_unnamed_SerializerDelegate_host_objects) (cast UInt64 i)
     node.BaseObjectPtrImpl_BaseObject_0.BaseObjectPtrImpl_235 host_object t2
     let data' : Ptr ← alloc size_of_std_unique_ptr_125 -- :390
-    std.unique_ptr.unique_ptr_196_38 through data'
+    std.unique_ptr.unique_ptr_196_12 through data'
     let t3 : UInt64 ← load UInt64 (this +ₚ at_unnamed_SerializerDelegate_first_cloned_object_index) -- :391
     if (decide ((cast UInt64 i) < t3)) then
       let t4 : Ptr ← alloc size_of_std_unique_ptr_125 -- :392
       let t5 : Ptr ← node.BaseObjectPtrImpl_BaseObject_0.operatorMinusMore host_object
       through.virtual_ZN4node10BaseObject20TransferForMessagingEv t4 t5
       let t6 : Ptr ← std.unique_ptr.operatorIs_239_29 through data' t4
-      std.unique_ptr.end_unique_ptr_124 through t4
+      std.unique_ptr.end_unique_ptr_176 through t4
     else
       let t7 : Ptr ← alloc size_of_std_unique_ptr_125 -- :394
       let t8 : Ptr ← node.BaseObjectPtrImpl_BaseObject_0.operatorMinusMore host_object
       through.virtual_ZNK4node10BaseObject17CloneForMessagingEv t7 t8
       let t9 : Ptr ← std.unique_ptr.operatorIs_239_29 through data' t7
-      std.unique_ptr.end_unique_ptr_124 through t7
+      std.unique_ptr.end_unique_ptr_176 through t7
     let t10 : Bool ← std.unique_ptr.operator_bool data' -- :396
     if (!t10) then
       v8.Nothing_2 result
-      std.unique_ptr.end_unique_ptr_124 through data'
+      std.unique_ptr.end_unique_ptr_176 through data'
       node.BaseObjectPtrImpl_BaseObject_0.end_BaseObjectPtrImpl outside through host_object
       back := some ()
       break
@@ -858,13 +859,13 @@ def unnamed.SerializerDelegate.Finish.loop_388 (outside : Outside) (through : Th
     let t15 : Bool ← v8.Maybe_bool.IsNothing t11
     if t15 then
       v8.Nothing_2 result -- :398
-      std.unique_ptr.end_unique_ptr_124 through data'
+      std.unique_ptr.end_unique_ptr_176 through data'
       node.BaseObjectPtrImpl_BaseObject_0.end_BaseObjectPtrImpl outside through host_object
       back := some ()
       break
     let t16 : Ptr ← load Ptr (this +ₚ at_unnamed_SerializerDelegate_msg) -- :399
     worker.Message.AddTransferable through t16 data'
-    std.unique_ptr.end_unique_ptr_124 through data'
+    std.unique_ptr.end_unique_ptr_176 through data'
     node.BaseObjectPtrImpl_BaseObject_0.end_BaseObjectPtrImpl outside through host_object
     let t17 : UInt32 := i
     let t18 : UInt32 := (t17 + (1 : UInt32))
@@ -1136,8 +1137,8 @@ def worker.Message.Message_61 (outside : Outside) (through : Through) (this : Pt
   node.MallocedBuffer_char.MallocedBuffer_757 (this +ₚ at_worker_Message_main_message_buf) buffer
   std.vector_shared_ptr_allocator.vector_133 through (this +ₚ at_worker_Message_array_buffers)
   std.vector_shared_ptr_allocator.vector_133 through (this +ₚ at_worker_Message_shared_array_buffers)
-  std.vector_unique_ptr_allocator.vector_133_7 through (this +ₚ at_worker_Message_transferables)
-  std.vector.vector_133_10 outside through (this +ₚ at_worker_Message_wasm_modules)
+  std.vector_unique_ptr_allocator.vector_133_9 through (this +ₚ at_worker_Message_transferables)
+  std.vector.vector_133_14 outside through (this +ₚ at_worker_Message_wasm_modules)
   std.optional_SharedValueConveyor.optional_670 outside (this +ₚ at_worker_Message_shared_value_conveyor)
 
 /-- `node::worker::SiblingGroup::CheckSiblingGroup`, src/node_messaging.cc:1505 -/
@@ -1295,10 +1296,16 @@ def worker.MessagePort.Entangle_1217 (outside : Outside) (through : Through) (a 
   let t1 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (a' +ₚ at_worker_MessagePort_data) -- :1218
   worker.MessagePortData.Entangle outside through t1 b'
 
-/-- `node::worker::Message::AddWASMModule`, src/node_messaging.cc:245 -/
-def worker.Message.AddWASMModule (outside : Outside) (through : Through) (this : Ptr) (mod : Ptr) : M UInt32 := do
-  let t1 : Ptr ← std.vector.emplace_back_6 outside through (this +ₚ at_worker_Message_wasm_modules) mod -- :246
-  let t2 : UInt64 ← std.vector.size_8 outside through (this +ₚ at_worker_Message_wasm_modules) -- :247
-  return (cast UInt32 (t2 - (cast UInt64 (1 : Int32))))
+/-- `node::worker::MessagePort::Stop`, src/node_messaging.cc:1125 -/
+def worker.MessagePort.Stop__1125 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
+  node.Debug_3 outside through this (Ptr.to 15871 0) -- :1126
+  let t1 : Bool := false -- :1127
+  store (this +ₚ at_worker_MessagePort_receiving_messages) t1
+
+/-- `node::worker::MessagePort::New`, src/node_messaging.cc:730 -/
+def worker.MessagePort.New_730 (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :734
+  let mut env : Ptr := t1
+  node.THROW_ERR_CONSTRUCT_CALL_INVALID outside through env -- :735
 
 end NodeProgram.Gen

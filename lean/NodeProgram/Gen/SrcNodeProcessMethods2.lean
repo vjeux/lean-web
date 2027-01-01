@@ -16,19 +16,22 @@ import NodeProgram.Gen.DepsUvSrcUnixProcess
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcEnvHeader
-import NodeProgram.Gen.LibraryVectorVectorHeader2
 import NodeProgram.Gen.SrcUtilHeader3
 import NodeProgram.Gen.SrcNodeErrorsHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
+import NodeProgram.Gen.SrcUtil2
 import NodeProgram.Gen.SrcEnvInlHeader2
+import NodeProgram.Gen.LibraryVectorVectorHeader3
 import NodeProgram.Gen.DepsV8IncludeV8StatisticsHeader
 import NodeProgram.Gen.SrcEnv3
+import NodeProgram.Gen.SrcDebugUtilsInlHeader7
 import NodeProgram.Gen.SrcNodeBinding
 import NodeProgram.Gen.SrcNodeProcessMethods
 import NodeProgram.Gen.SrcSignalWrap
 import NodeProgram.Gen.SrcMemoryTrackerInlHeader2
 import NodeProgram.Gen.SrcEnvInlHeader3
+import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader3
 import NodeProgram.Gen.SrcNodeInternalsHeader2
 import NodeProgram.Gen.DepsUvSrcUnixCore3
 import NodeProgram.Gen.DepsUvSrcUnixLinux3
@@ -64,10 +67,10 @@ def node.Execve.part_589 (outside : Outside) (through : Through) (env : Ptr) (ex
   let loop_591 : Int32 ← node.Execve.loop_591 outside saved_stdio_flags fd j -- :591
   j := loop_591
   node.Environment.ThrowErrnoException outside through env fcntl_errno (Ptr.to 17277 0) Ptr.null Ptr.null -- :594
-  std.vector.end_vector_9 envp -- :595
-  std.vector.end_vector_9 argv
-  std.vector_string_allocator.end_vector envp_strings
-  std.vector_string_allocator.end_vector argv_strings
+  std.vector.end_vector_12 envp -- :595
+  std.vector.end_vector_12 argv
+  std.vector_string_allocator.end_vector_98 envp_strings
+  std.vector_string_allocator.end_vector_98 argv_strings
   node.Utf8Value.end_Utf8Value executable
   return ()
 
@@ -107,10 +110,10 @@ def node.Execve.from_607 (outside : Outside) (through : Through) (env : Ptr) (ex
   fd' := loop_613
   let t107 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 executable -- :616
   node.Environment.ThrowErrnoException outside through env execve_errno (Ptr.to 17246 0) Ptr.null t107
-  std.vector.end_vector_9 envp
-  std.vector.end_vector_9 argv
-  std.vector_string_allocator.end_vector envp_strings
-  std.vector_string_allocator.end_vector argv_strings
+  std.vector.end_vector_12 envp
+  std.vector.end_vector_12 argv
+  std.vector_string_allocator.end_vector_98 envp_strings
+  std.vector_string_allocator.end_vector_98 argv_strings
   node.Utf8Value.end_Utf8Value executable
   return ()
 
@@ -375,6 +378,41 @@ def node.Uptime (outside : Outside) (args : Ptr) : M Unit := do
   let t8 : Ptr ← alloc size_of_v8_Local_Number
   v8.Local_Number.Local_360 t8 result'
   outside.v8.v8_ReturnValue_Set_2_3 t7 t8
+
+/-- `node::RawDebug`, src/node_process_methods.cc:262 -/
+def node.RawDebug (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let t1 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :263
+  let mut t5 : Bool := (t1 == (1 : Int32))
+  if t5 then
+    let t2 : Ptr ← alloc size_of_v8_Local_Value
+    outside.v8.v8_FunctionCallbackInfo_operatorAt t2 args (0 : Int32)
+    let t3 : Ptr ← v8.Local_Value.operatorMinusMore t2
+    let t4 : Bool ← outside.v8.v8_Value_IsString t3
+    t5 := t4
+  let t6 : Bool := t5
+  if (!(t6 && ((Ptr.to 17298 0) != Ptr.null))) then
+    let t7 : Bool ← load Bool (Ptr.to 17302 0)
+    if !t7 then
+      store ((Ptr.to 17299 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17300 0)
+      store ((Ptr.to 17299 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17301 0)
+      store ((Ptr.to 17299 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17303 0)
+      store (Ptr.to 17302 0) true
+    node.Assert outside through (Ptr.to 17299 0)
+    stop (.check "line 263")
+  let message : Ptr ← alloc size_of_node_Utf8Value -- :265
+  let t8 : Ptr ← v8.FunctionCallbackInfo_Value.GetIsolate args
+  let t9 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t9 args (0 : Int32)
+  node.Utf8Value.Utf8Value_141 outside through message t8 t9
+  let t10 : Ptr ← outside.c.place_of_stderr -- :266
+  let t11 : Ptr ← load Ptr t10
+  let t12 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 10257 0)
+  node.FPrintF_53 outside through t11 t12 message
+  let t13 : Ptr ← outside.c.place_of_stderr -- :267
+  let t14 : Ptr ← load Ptr t13
+  let t15 : Int32 ← outside.c.fflush t14
+  node.Utf8Value.end_Utf8Value message
 
 /-- `node::GetAvailableMemory`, src/node_process_methods.cc:257 -/
 def node.GetAvailableMemory (outside : Outside) (args : Ptr) : M Unit := do

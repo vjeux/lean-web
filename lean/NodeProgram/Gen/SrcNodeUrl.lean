@@ -7,13 +7,12 @@ import NodeProgram.Gen.DepsV8IncludeV8PrimitiveHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.SrcAliasedBufferInlHeader
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
-import NodeProgram.Gen.DepsV8IncludeV8ValueHeader
 import NodeProgram.Gen.SrcNodeRealmInlHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.DepsV8IncludeV8MemorySpanHeader
-import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcUtilHeader2
+import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.DepsAdaAdaHeader
 import NodeProgram.Gen.SrcAliasedBufferHeader
 import NodeProgram.Gen.SrcUtilHeader3
@@ -77,7 +76,7 @@ def node.url.FileURLToPath.loop_746 (outside : Outside) (through : Through) (res
       node.THROW_ERR_INVALID_FILE_URL_PATH outside through t24 t25
       let t26 : Ptr ← alloc size_of_std_nullopt_t -- :757
       std.nullopt_t.nullopt_t_274 t26 (Ptr.to 9 0)
-      std.optional_string.optional_673 result t26
+      std.optional_string.optional_673_8 result t26
       back := some ()
       break
     let t27 : UInt64 := i
@@ -94,7 +93,7 @@ def node.url.FileURLToPath (outside : Outside) (through : Through) (result : Ptr
     node.THROW_ERR_INVALID_URL_SCHEME outside through t2
     let t3 : Ptr ← alloc size_of_std_nullopt_t -- :664
     std.nullopt_t.nullopt_t_274 t3 (Ptr.to 9 0)
-    std.optional_string.optional_673 result t3
+    std.optional_string.optional_673_8 result t3
     return ()
   let pathname : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :667
   outside.ada.ada_url_aggregator_get_pathname pathname file_url
@@ -112,7 +111,7 @@ def node.url.FileURLToPath (outside : Outside) (through : Through) (result : Ptr
     std.basic_string_char_char_traits_allocator.end_basic_string t7
     let t9 : Ptr ← alloc size_of_std_nullopt_t -- :742
     std.nullopt_t.nullopt_t_274 t9 (Ptr.to 9 0)
-    std.optional_string.optional_673 result t9
+    std.optional_string.optional_673_8 result t9
     return ()
   let t10 : UInt64 ← load UInt64 (Ptr.to 5673 0) -- :745
   let mut first_percent : UInt64 := t10
@@ -126,7 +125,7 @@ def node.url.FileURLToPath (outside : Outside) (through : Through) (result : Ptr
   let t30 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
   std.basic_string_view_char_char_traits.basic_string_view_312 t30 pathname
   outside.ada.ada_unicode_percent_decode t29 t30 first_percent
-  std.optional_string.optional_690_3 result t29
+  std.optional_string.optional_690_10 result t29
   std.basic_string_char_char_traits_allocator.end_basic_string t29
   return ()
 
@@ -621,139 +620,6 @@ def url.BindingData.Update.from_493 (outside : Outside) (through : Through) (arg
     result' := part_509
   let from_549 : Unit ← url.BindingData.Update.from_549 outside through args realm binding_data isolate new_value out result' -- :549
   return from_549
-
-/-- `node::url::BindingData::Format`, src/node_url.cc:365 :390 -/
-def url.BindingData.Format.from_390 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (href : Ptr) (hash' : Bool) (unicode' : Bool) (search' : Bool) (auth : Bool) (out : Ptr) : M Unit := do
-  if (!hash') then -- :390
-    let t28 : Ptr ← alloc size_of_std_nullopt_t -- :391
-    std.nullopt_t.nullopt_t_274 t28 (Ptr.to 9 0)
-    let t29 : Ptr ← outside.ada.tl_expected_operatorMinusMore_2 out
-    let t30 : Ptr ← std.optional_string.operatorIs_726 (t29 +ₚ at_ada_url_hash) t28
-  let mut t33 : Bool := unicode' -- :394
-  if t33 then
-    let t31 : Ptr ← outside.ada.tl_expected_operatorMinusMore_2 out
-    let t32 : Bool ← outside.ada.ada_url_has_hostname t31
-    t33 := t32
-  let t34 : Bool := t33
-  if t34 then
-    let t35 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :395
-    let t36 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    let t37 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-    let t38 : Ptr ← outside.ada.tl_expected_operatorMinusMore_2 out
-    outside.ada.ada_url_get_hostname t37 t38
-    std.basic_string_char_char_traits_allocator.operator_basic_string_view t36 t37
-    outside.ada.ada_idna_to_unicode t35 t36
-    let t39 : Ptr ← outside.ada.tl_expected_operatorMinusMore_2 out
-    let t40 : Ptr ← std.optional_string.operatorIs_741_2 (t39 +ₚ at_ada_url_host) t35
-    std.basic_string_char_char_traits_allocator.end_basic_string t35
-    std.basic_string_char_char_traits_allocator.end_basic_string t37
-  if (!search') then -- :398
-    let t41 : Ptr ← alloc size_of_std_nullopt_t -- :399
-    std.nullopt_t.nullopt_t_274 t41 (Ptr.to 9 0)
-    let t42 : Ptr ← outside.ada.tl_expected_operatorMinusMore_2 out
-    let t43 : Ptr ← std.optional_string.operatorIs_726 (t42 +ₚ at_ada_url_query) t41
-  if (!auth) then -- :402
-    let t44 : Ptr ← outside.ada.tl_expected_operatorMinusMore_2 out -- :403
-    let t45 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (t44 +ₚ at_ada_url_username) (Ptr.to 214 0)
-    let t46 : Ptr ← outside.ada.tl_expected_operatorMinusMore_2 out -- :404
-    let t47 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (t46 +ₚ at_ada_url_password) (Ptr.to 214 0)
-  let result' : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :407
-  let t48 : Ptr ← outside.ada.tl_expected_operatorMinusMore_2 out
-  outside.ada.ada_url_get_href result' t48
-  let ret : Ptr ← alloc size_of_v8_Local_Value -- :409
-  v8.Local_Value.Local_371 ret
-  let t49 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :410
-  let t50 : Ptr ← alloc size_of_v8_Local_Context
-  node.Environment.context through t50 env
-  let t51 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_char_char_traits_allocator.operator_basic_string_view t51 result'
-  let t52 : Ptr ← node.Environment.isolate env
-  node.ToV8Value_8 outside through t49 t50 t51 t52
-  let t53 : Bool ← v8.MaybeLocal_Value.ToLocal t49 ret
-  if t53 then
-    let t54 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :412
-    v8.FunctionCallbackInfo_Value.GetReturnValue t54 args
-    let t55 : Ptr ← alloc size_of_v8_Local_Value
-    v8.Local_Value.Local_360_2 t55 ret
-    outside.v8.v8_ReturnValue_Set_2 t54 t55
-  std.basic_string_char_char_traits_allocator.end_basic_string result'
-  tl.expected_url_errors.end_expected outside out
-  node.Utf8Value.end_Utf8Value href
-  return ()
-
-/-- `node::url::BindingData::Format`, src/node_url.cc:365 -/
-def url.BindingData.Format (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
-  let t1 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :366
-  if (!(decide (t1 > (4 : Int32)))) then
-    let t2 : Bool ← load Bool (Ptr.to 18660 0)
-    if !t2 then
-      store ((Ptr.to 18657 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18658 0)
-      store ((Ptr.to 18657 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18659 0)
-      store ((Ptr.to 18657 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18661 0)
-      store (Ptr.to 18660 0) true
-    node.Assert outside through (Ptr.to 18657 0)
-    stop (.check "line 366")
-  let t3 : Ptr ← alloc size_of_v8_Local_Value -- :367
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t3 args (0 : Int32)
-  let t4 : Ptr ← v8.Local_Value.operatorMinusMore t3
-  let t5 : Bool ← outside.v8.v8_Value_IsString t4
-  if (!t5) then
-    let t6 : Bool ← load Bool (Ptr.to 18664 0)
-    if !t6 then
-      store ((Ptr.to 18662 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18663 0)
-      store ((Ptr.to 18662 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1862 0)
-      store ((Ptr.to 18662 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18661 0)
-      store (Ptr.to 18664 0) true
-    node.Assert outside through (Ptr.to 18662 0)
-    stop (.check "line 367")
-  let t7 : Ptr ← node.Environment.GetCurrent_203 outside args -- :369
-  let mut env : Ptr := t7
-  let t8 : Ptr ← node.Environment.isolate env -- :370
-  let mut isolate : Ptr := t8
-  let href : Ptr ← alloc size_of_node_Utf8Value -- :372
-  let t9 : Ptr ← alloc size_of_v8_Local_Value
-  let t10 : Ptr ← alloc size_of_v8_Local_String
-  let t11 : Ptr ← alloc size_of_v8_Local_Value
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t11 args (0 : Int32)
-  v8.Local_Value.As_7 t10 t11
-  v8.Local_Value.Local_380_3 t9 t10
-  node.Utf8Value.Utf8Value_141 outside through href isolate t9
-  let t12 : Ptr ← alloc size_of_v8_Local_Value -- :373
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t12 args (1 : Int32)
-  let t13 : Ptr ← v8.Local_Value.operatorMinusMore t12
-  let t14 : Bool ← v8.Value.IsTrue outside t13
-  let mut hash' : Bool := t14
-  let t15 : Ptr ← alloc size_of_v8_Local_Value -- :374
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t15 args (2 : Int32)
-  let t16 : Ptr ← v8.Local_Value.operatorMinusMore t15
-  let t17 : Bool ← v8.Value.IsTrue outside t16
-  let mut unicode' : Bool := t17
-  let t18 : Ptr ← alloc size_of_v8_Local_Value -- :375
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t18 args (3 : Int32)
-  let t19 : Ptr ← v8.Local_Value.operatorMinusMore t18
-  let t20 : Bool ← v8.Value.IsTrue outside t19
-  let mut search' : Bool := t20
-  let t21 : Ptr ← alloc size_of_v8_Local_Value -- :376
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t21 args (4 : Int32)
-  let t22 : Ptr ← v8.Local_Value.operatorMinusMore t21
-  let t23 : Bool ← v8.Value.IsTrue outside t22
-  let mut auth : Bool := t23
-  let out : Ptr ← alloc size_of_tl_expected_url_errors -- :381
-  let t24 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  node.MaybeStackBuffer_char_1024.ToStringView t24 href
-  outside.ada.ada_parse_2 out t24 Ptr.null
-  let t25 : Bool ← outside.ada.tl_expected_operator_bool_2 out -- :382
-  if (!t25) then
-    let t26 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :386
-    v8.FunctionCallbackInfo_Value.GetReturnValue t26 args
-    let t27 : Ptr ← alloc size_of_v8_Local_Value
-    outside.v8.v8_FunctionCallbackInfo_operatorAt t27 args (0 : Int32)
-    outside.v8.v8_ReturnValue_Set_2 t26 t27
-    tl.expected_url_errors.end_expected outside out -- :387
-    node.Utf8Value.end_Utf8Value href
-    return ()
-  let from_390 : Unit ← url.BindingData.Format.from_390 outside through args env href hash' unicode' search' auth out -- :390
-  return from_390
 
 /-- `node::url::BindingData::FastCanParseWithBase`, src/node_url.cc:337 -/
 def url.BindingData.FastCanParseWithBase (outside : Outside) (through : Through) (receiver : Ptr) (input : Ptr) (base' : Ptr) (options : Ptr) : M Bool := do
@@ -1296,5 +1162,112 @@ def node.url.operatorCall.part_134 (result : Ptr) (i : UInt8) (t1 : Int32) : M U
   else
     node.url.operatorCall.part_135 result i t1 -- :135
   return ()
+
+/-- `node::url::::operator()`, src/node_url.cc:117 :133 -/
+def node.url.operatorCall.part_133 (result : Ptr) (i : UInt8) (t1 : Int32) : M Unit := do
+  if t1 == (34 : Int32) then
+    let t17 : Ptr ← alloc size_of_std_array_char_4 -- :133
+    store (t17 +ₚ at_std_array_char_4___elems) (37 : Int8)
+    store ((t17 +ₚ at_std_array_char_4___elems) +ₚ 1) (50 : Int8)
+    store ((t17 +ₚ at_std_array_char_4___elems) +ₚ 2) (50 : Int8)
+    store ((t17 +ₚ at_std_array_char_4___elems) +ₚ 3) (cast Int8 (0 : Int32))
+    let t18 : Ptr ← std.array_array_127.operatorAt_268 result (cast UInt64 i)
+    let t19 : Ptr ← std.array_char_4.operatorIs_175 t18 t17
+  else
+    node.url.operatorCall.part_134 result i t1 -- :134
+  return ()
+
+/-- `node::url::::operator()`, src/node_url.cc:117 :132 -/
+def node.url.operatorCall.part_132 (result : Ptr) (i : UInt8) (t1 : Int32) : M Unit := do
+  if t1 == (32 : Int32) then
+    let t14 : Ptr ← alloc size_of_std_array_char_4 -- :132
+    store (t14 +ₚ at_std_array_char_4___elems) (37 : Int8)
+    store ((t14 +ₚ at_std_array_char_4___elems) +ₚ 1) (50 : Int8)
+    store ((t14 +ₚ at_std_array_char_4___elems) +ₚ 2) (48 : Int8)
+    store ((t14 +ₚ at_std_array_char_4___elems) +ₚ 3) (cast Int8 (0 : Int32))
+    let t15 : Ptr ← std.array_array_127.operatorAt_268 result (cast UInt64 i)
+    let t16 : Ptr ← std.array_char_4.operatorIs_175 t15 t14
+  else
+    node.url.operatorCall.part_133 result i t1 -- :133
+  return ()
+
+/-- `node::url::::operator()`, src/node_url.cc:117 :131 -/
+def node.url.operatorCall.part_131 (result : Ptr) (i : UInt8) (t1 : Int32) : M Unit := do
+  if t1 == (13 : Int32) then
+    let t11 : Ptr ← alloc size_of_std_array_char_4 -- :131
+    store (t11 +ₚ at_std_array_char_4___elems) (37 : Int8)
+    store ((t11 +ₚ at_std_array_char_4___elems) +ₚ 1) (48 : Int8)
+    store ((t11 +ₚ at_std_array_char_4___elems) +ₚ 2) (68 : Int8)
+    store ((t11 +ₚ at_std_array_char_4___elems) +ₚ 3) (cast Int8 (0 : Int32))
+    let t12 : Ptr ← std.array_array_127.operatorAt_268 result (cast UInt64 i)
+    let t13 : Ptr ← std.array_char_4.operatorIs_175 t12 t11
+  else
+    node.url.operatorCall.part_132 result i t1 -- :132
+  return ()
+
+/-- `node::url::::operator()`, src/node_url.cc:117 :130 -/
+def node.url.operatorCall.part_130 (result : Ptr) (i : UInt8) (t1 : Int32) : M Unit := do
+  if t1 == (10 : Int32) then
+    let t8 : Ptr ← alloc size_of_std_array_char_4 -- :130
+    store (t8 +ₚ at_std_array_char_4___elems) (37 : Int8)
+    store ((t8 +ₚ at_std_array_char_4___elems) +ₚ 1) (48 : Int8)
+    store ((t8 +ₚ at_std_array_char_4___elems) +ₚ 2) (65 : Int8)
+    store ((t8 +ₚ at_std_array_char_4___elems) +ₚ 3) (cast Int8 (0 : Int32))
+    let t9 : Ptr ← std.array_array_127.operatorAt_268 result (cast UInt64 i)
+    let t10 : Ptr ← std.array_char_4.operatorIs_175 t9 t8
+  else
+    node.url.operatorCall.part_131 result i t1 -- :131
+  return ()
+
+/-- `node::url::::operator()`, src/node_url.cc:117 :129 -/
+def node.url.operatorCall.part_129 (result : Ptr) (i : UInt8) (t1 : Int32) : M Unit := do
+  if t1 == (9 : Int32) then
+    let t5 : Ptr ← alloc size_of_std_array_char_4 -- :129
+    store (t5 +ₚ at_std_array_char_4___elems) (37 : Int8)
+    store ((t5 +ₚ at_std_array_char_4___elems) +ₚ 1) (48 : Int8)
+    store ((t5 +ₚ at_std_array_char_4___elems) +ₚ 2) (57 : Int8)
+    store ((t5 +ₚ at_std_array_char_4___elems) +ₚ 3) (cast Int8 (0 : Int32))
+    let t6 : Ptr ← std.array_array_127.operatorAt_268 result (cast UInt64 i)
+    let t7 : Ptr ← std.array_char_4.operatorIs_175 t6 t5
+  else
+    node.url.operatorCall.part_130 result i t1 -- :130
+  return ()
+
+/-- `node::url::::operator()`, src/node_url.cc:117 :122 -/
+def node.url.operatorCall.loop_122 (result : Ptr) (i₀ : UInt8) : M UInt8 := do
+  let mut i : UInt8 := i₀
+  for _ in Rounds.mk do -- :122
+    if !(decide ((cast Int32 i) ≤ (cast Int32 (126 : Int8)))) then
+      break
+    let t1 : Int32 := (cast Int32 i) -- :123
+    if t1 == (0 : Int32) then
+      let t2 : Ptr ← alloc size_of_std_array_char_4 -- :128
+      store (t2 +ₚ at_std_array_char_4___elems) (37 : Int8)
+      store ((t2 +ₚ at_std_array_char_4___elems) +ₚ 1) (48 : Int8)
+      store ((t2 +ₚ at_std_array_char_4___elems) +ₚ 2) (48 : Int8)
+      store ((t2 +ₚ at_std_array_char_4___elems) +ₚ 3) (cast Int8 (0 : Int32))
+      let t3 : Ptr ← std.array_array_127.operatorAt_268 result (cast UInt64 i)
+      let t4 : Ptr ← std.array_char_4.operatorIs_175 t3 t2
+    else
+      node.url.operatorCall.part_129 result i t1 -- :129
+    let t50 : UInt8 := i
+    let t51 : Int32 ← add (cast Int32 t50) (1 : Int32)
+    let t52 : UInt8 := (cast UInt8 t51)
+    i := t52
+  return i
+
+/-- `node::url::::operator()`, src/node_url.cc:117 :119 -/
+def node.url.operatorCall.from_119 (result : Ptr) : M Unit := do
+  zero 4 (((result +ₚ at_std_array_array_127___elems) +ₚ 480) +ₚ at_std_array_char_4___elems)
+  zero 4 (((result +ₚ at_std_array_array_127___elems) +ₚ 484) +ₚ at_std_array_char_4___elems)
+  zero 4 (((result +ₚ at_std_array_array_127___elems) +ₚ 488) +ₚ at_std_array_char_4___elems)
+  zero 4 (((result +ₚ at_std_array_array_127___elems) +ₚ 492) +ₚ at_std_array_char_4___elems)
+  zero 4 (((result +ₚ at_std_array_array_127___elems) +ₚ 496) +ₚ at_std_array_char_4___elems)
+  zero 4 (((result +ₚ at_std_array_array_127___elems) +ₚ 500) +ₚ at_std_array_char_4___elems)
+  zero 4 (((result +ₚ at_std_array_array_127___elems) +ₚ 504) +ₚ at_std_array_char_4___elems)
+  let mut i : UInt8 := (cast UInt8 (0 : Int32)) -- :122
+  let loop_122 : UInt8 ← node.url.operatorCall.loop_122 result i -- :122
+  i := loop_122
+  return () -- :151
 
 end NodeProgram.Gen

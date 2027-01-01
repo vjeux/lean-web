@@ -83,16 +83,6 @@ def crypto.HmacTraits.EncodeOutput (outside : Outside) (through : Through) (resu
   node.Assert outside through (Ptr.to 4698 0)
   stop (.check "line 270")
 
-/-- `node::crypto::Hmac::HmacUpdate::::__invoke`, src/crypto/crypto_hmac.cc:112 -/
-def Hmac.HmacUpdate.invoke (hmac : Ptr) (args : Ptr) (data' : Ptr) (size' : UInt64) : M Unit := do
-  let mut hmac' : Ptr := hmac
-  let mut data'2 : Ptr := data'
-  let mut size'2 : UInt64 := size'
-
-/-- `node::crypto::Hmac::HmacUpdate::::operator void (*)(node::crypto::Hmac *, const v8::FunctionCallbackInfo<v8::Value> &, const char *, unsigned long)`, src/crypto/crypto_hmac.cc:112 -/
-def Hmac.HmacUpdate.operator_void_CallStarCallnode__crypto__Hmac_Star__const_v8__FunctionCallbackInfoLessv8__ValueMore_And__const_char_Star__unsigned_long (this : Ptr) : M Ptr := do
-  return (Ptr.code 334) -- :112
-
 /-- `node::crypto::Hmac::HmacUpdate`, src/crypto/crypto_hmac.cc:103 -/
 def crypto.Hmac.HmacUpdate_103 (outside : Outside) (this : Ptr) (data' : Ptr) (len : UInt64) : M Bool := do
   let mut data'2 : Ptr := data'
@@ -120,5 +110,14 @@ def Hmac.HmacUpdate.operatorCall (outside : Outside) (through : Through) (this :
   let t4 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :118
   v8.FunctionCallbackInfo_Value.GetReturnValue t4 args
   outside.v8.v8_ReturnValue_Set_4 t4 r
+
+/-- `node::crypto::Hmac::HmacUpdate::::__invoke`, src/crypto/crypto_hmac.cc:112 -/
+def Hmac.HmacUpdate.invoke (outside : Outside) (through : Through) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) (a3 : UInt64) : M Unit := do
+  let t1 : Ptr ← alloc size_of_node_crypto_Hmac_HmacUpdate
+  Hmac.HmacUpdate.operatorCall outside through t1 a0 a1 a2 a3
+
+/-- `node::crypto::Hmac::HmacUpdate::::operator void (*)(node::crypto::Hmac *, const v8::FunctionCallbackInfo<v8::Value> &, const char *, unsigned long)`, src/crypto/crypto_hmac.cc:112 -/
+def Hmac.HmacUpdate.operator_void_CallStarCallnode__crypto__Hmac_Star__const_v8__FunctionCallbackInfoLessv8__ValueMore_And__const_char_Star__unsigned_long (this : Ptr) : M Ptr := do
+  return (Ptr.code 334) -- :112
 
 end NodeProgram.Gen

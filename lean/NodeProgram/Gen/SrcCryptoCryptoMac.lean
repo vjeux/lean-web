@@ -7,11 +7,11 @@ import NodeProgram.Gen.DepsNcryptoNcrypto
 import NodeProgram.Gen.LibraryUnorderedMap
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcUtilInlHeader3
-import NodeProgram.Gen.LibraryUtilityPairHeader
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
 import NodeProgram.Gen.SrcNodeExternalReferenceHeader
 import NodeProgram.Gen.SrcUtil2
+import NodeProgram.Gen.LibraryUtilityPairHeader
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -107,12 +107,6 @@ def crypto.unnamed.ResetMacCache.part_77 (outside : Outside) (through : Through)
   if let some answer := loop_79 then
     return some answer
   return none
-
-/-- `node::crypto::Mac::MacUpdate::::__invoke`, src/crypto/crypto_mac.cc:582 -/
-def Mac.MacUpdate.invoke (mac : Ptr) (args : Ptr) (data' : Ptr) (length : UInt64) : M Unit := do
-  let mut mac' : Ptr := mac
-  let mut data'2 : Ptr := data'
-  let mut length' : UInt64 := length
 
 /-- `node::crypto::Mac::MacUpdate::::operator void (*)(node::crypto::Mac *, const v8::FunctionCallbackInfo<v8::Value> &, const char *, unsigned long)`, src/crypto/crypto_mac.cc:582 -/
 def Mac.MacUpdate.operator_void_CallStarCallnode__crypto__Mac_Star__const_v8__FunctionCallbackInfoLessv8__ValueMore_And__const_char_Star__unsigned_long (this : Ptr) : M Ptr := do

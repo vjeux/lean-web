@@ -939,10 +939,6 @@ def node.performance.MarkBootstrapComplete (outside : Outside) (through : Throug
   let t6 : UInt64 ← uv_hrtime outside
   performance.PerformanceState.Mark outside through t5 node.performance.NODE_PERFORMANCE_MILESTONE_BOOTSTRAP_COMPLETE t6
 
-/-- `node::performance::CreateELDHistogram::::__invoke`, src/node_perf.cc:351 -/
-def performance.CreateELDHistogram.invoke (histogram : Ptr) : M Unit := do
-  pure ()
-
 /-- `node::performance::CreateELDHistogram::::operator void (*)(node::Histogram &)`, src/node_perf.cc:351 -/
 def performance.CreateELDHistogram.operator_void_CallStarCallnode__Histogram_And (this : Ptr) : M Ptr := do
   return (Ptr.code 1605) -- :351
@@ -1067,9 +1063,13 @@ def node.performance.GarbageCollectionCleanupHook (outside : Outside) (data' : P
   let t6 : Bool := false -- :251
   store (state +ₚ at_performance_PerformanceState_gc_tracking_installed) t6
 
+/-- `node::performance::MarkGarbageCollectionEnd::::(lambda at ../src/node_perf.cc:238:21)`, src/node_perf.cc:238 -/
+def performance.MarkGarbageCollectionEnd.lambda_238 (this : Ptr) (unnamed' : Ptr) : M Unit := do
+  std.unique_ptr.unique_ptr_221_25 this unnamed'
+
 /-- `node::performance::MarkGarbageCollectionEnd::::~(lambda at ../src/node_perf.cc:238:21)`, src/node_perf.cc:238 -/
 def performance.MarkGarbageCollectionEnd.lambda (this : Ptr) : M Unit := do
-  std.unique_ptr.end_unique_ptr_125 this -- :238
+  std.unique_ptr.end_unique_ptr_177 this -- :238
 
 /-- `node::performance::MarkGarbageCollectionStart`, src/node_perf.cc:166 -/
 def node.performance.MarkGarbageCollectionStart (outside : Outside) (isolate : Ptr) (type' : UInt32) (flags : UInt32) (data' : Ptr) : M Unit := do
@@ -1089,9 +1089,5 @@ def node.performance.MarkGarbageCollectionStart (outside : Outside) (isolate : P
   let t6 : Ptr ← node.Environment.performance_state env -- :178
   let t7 : UInt16 := (cast UInt16 type'2)
   store (t6 +ₚ at_performance_PerformanceState_current_gc_type) t7
-
-/-- `node::performance::MarkGarbageCollectionEnd::::(lambda at ../src/node_perf.cc:238:21)`, src/node_perf.cc:238 -/
-def performance.MarkGarbageCollectionEnd.lambda_238 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  std.unique_ptr.unique_ptr_221_19 this unnamed'
 
 end NodeProgram.Gen

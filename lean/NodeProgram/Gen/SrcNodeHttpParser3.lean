@@ -14,7 +14,6 @@ import NodeProgram.Gen.SrcNodeInternalsHeader
 import NodeProgram.Gen.SrcUtilInlHeader3
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcUtilInlHeader4
-import NodeProgram.Gen.SrcUtilHeader2
 import NodeProgram.Gen.SrcAsyncWrapHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
@@ -26,11 +25,12 @@ import NodeProgram.Gen.SrcBaseObject4
 import NodeProgram.Gen.SrcStreamBase
 import NodeProgram.Gen.SrcNodeHttpParser
 import NodeProgram.Gen.SrcAsyncWrapInlHeader
+import NodeProgram.Gen.SrcEnvInlHeader4
 import NodeProgram.Gen.SrcApiCallback4
 import NodeProgram.Gen.SrcAsyncWrap7
-import NodeProgram.Gen.SrcEnvInlHeader5
 import NodeProgram.Gen.SrcAsyncWrap11
 import NodeProgram.Gen.SrcNodeHttpParser2
+import NodeProgram.Gen.SrcMemoryTrackerInlHeader3
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -41,71 +41,210 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
-/-- `node::http_parser::Parser::TrackHeaderPair`, src/node_http_parser.cc:1113 :1121 -/
-def http_parser.Parser.TrackHeaderPair.part_1121 (outside : Outside) (through : Through) (this : Ptr) : M (Option Int32) := do
-  let max_header_pairs_v : Ptr ← alloc size_of_v8_Local_Value -- :1121
-  v8.Local_Value.Local_371 max_header_pairs_v
-  let t5 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :1122
-  let t6 : Ptr ← alloc size_of_v8_Local_Object
-  node.BaseObject.object_51 outside t6 this
-  let t7 : Ptr ← v8.Local_Object.operatorMinusMore t6
-  let t8 : Ptr ← alloc size_of_v8_Local_Context
-  let t9 : Ptr ← node.BaseObject.env this
-  node.Environment.context through t8 t9
-  let t10 : Ptr ← alloc size_of_v8_Local_Value
-  let t11 : Ptr ← alloc size_of_v8_Local_String
-  let t12 : Ptr ← node.BaseObject.env this
-  let t13 : Ptr ← node.Environment.isolate t12
-  node.FIXED_ONE_BYTE_STRING_11 outside through t11 t13 (Ptr.to 15576 0)
-  v8.Local_Value.Local_380_3 t10 t11
-  outside.v8.v8_Object_Get t5 t7 t8 t10
-  let t14 : Bool ← v8.MaybeLocal_Value.ToLocal t5 max_header_pairs_v
-  if (!t14) then
-    let t15 : Bool := true -- :1126
-    store (this +ₚ at_http_parser_Parser_got_exception) t15
-    let t16 : Int32 ← negate (1 : Int32) -- :1127
-    return some t16
-  let t17 : Ptr ← v8.Local_Value.operatorMinusMore max_header_pairs_v -- :1130
-  let t18 : Bool ← outside.v8.v8_Value_IsNumber t17
-  let mut t19 : Double := (default : Double)
-  if t18 then
-    let t20 : Ptr ← alloc size_of_v8_Local_Number
-    v8.Local_Value.As_4 t20 max_header_pairs_v
-    let t21 : Ptr ← v8.Local_Number.operatorMinusMore t20
-    let t22 : Double ← outside.v8.v8_Number_Value t21
-    t19 := t22
-  else
-    t19 := (Double.ofWhole (0 : Int32))
-  let t23 : Double := t19
-  let mut value : Double := t23
-  let t25 : Double := (if (Double.lt (Double.ofWhole (0 : Int32)) value) then value else (Double.ofWhole (0 : Int32))) -- :1133
-  store (this +ₚ at_http_parser_Parser_max_header_pairs) t25
-  return none
+/-- `node::http_parser::Parser::on_headers_complete`, src/node_http_parser.cc:431 :500 -/
+def http_parser.Parser.on_headers_complete.from_500 (outside : Outside) (through : Through) (this : Ptr) (argv : Ptr) (cb : Ptr) : M Int32 := do
+  let t73 : Ptr ← alloc size_of_v8_Local_Value -- :500
+  let t74 : Ptr ← alloc size_of_v8_Local_Boolean
+  let t75 : Ptr ← node.BaseObject.env this
+  let t76 : Ptr ← node.Environment.isolate t75
+  let t77 : UInt8 ← load UInt8 ((this +ₚ at_http_parser_Parser_parser) +ₚ at_llhttp__internal_s_upgrade)
+  outside.v8.v8_Boolean_New t74 t76 (isTrue t77)
+  v8.Local_Value.Local_380_6 t73 t74
+  let t78 : Ptr ← forward argv (toInt Parser.on_headers_complete.A_UPGRADE) 8
+  let t79 : Ptr ← v8.Local_Value.operatorIs_360_2 t78 t73
+  let head_response : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :502
+  v8.MaybeLocal_Value.MaybeLocal_739 head_response
+  let callback_scope : Ptr ← alloc size_of_node_InternalCallbackScope -- :504
+  node.InternalCallbackScope.InternalCallbackScope_62 outside through callback_scope this (cast Int32 node.InternalCallbackScope.kSkipTaskQueues)
+  let t80 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :506
+  let t81 : Ptr ← alloc size_of_v8_Local_Function
+  v8.Local_Value.As t81 cb
+  let t82 : Ptr ← v8.Local_Function.operatorMinusMore t81
+  let t83 : Ptr ← alloc size_of_v8_Local_Context
+  let t84 : Ptr ← node.BaseObject.env this
+  node.Environment.context through t83 t84
+  let t85 : Ptr ← alloc size_of_v8_Local_Value
+  let t86 : Ptr ← alloc size_of_v8_Local_Object
+  node.BaseObject.object_51 outside t86 this
+  v8.Local_Value.Local_380_2 t85 t86
+  let t87 : UInt64 ← node.arraysize_32 argv
+  outside.v8.v8_Function_Call t80 t82 t83 t85 (cast Int32 t87) argv
+  let t88 : Ptr ← v8.MaybeLocal_Value.operatorIs_734 head_response t80
+  let t89 : Bool ← v8.MaybeLocal_Value.IsEmpty head_response -- :508
+  if t89 then
+    node.InternalCallbackScope.MarkAsFailed callback_scope
+  node.InternalCallbackScope.end_InternalCallbackScope outside through callback_scope
+  let val : Ptr ← alloc 8 -- :511
+  let t90 : Bool ← v8.MaybeLocal_Value.IsEmpty head_response -- :513
+  let mut t97 : Bool := t90
+  if !t97 then
+    let t91 : Ptr ← alloc size_of_v8_Maybe_long
+    let t92 : Ptr ← alloc size_of_v8_Local_Value
+    v8.MaybeLocal_Value.ToLocalChecked outside t92 head_response
+    let t93 : Ptr ← v8.Local_Value.operatorMinusMore t92
+    let t94 : Ptr ← alloc size_of_v8_Local_Context
+    let t95 : Ptr ← node.BaseObject.env this
+    node.Environment.context through t94 t95
+    outside.v8.v8_Value_IntegerValue t91 t93 t94
+    let t96 : Bool ← v8.Maybe_long.To t91 val
+    t97 := (!t96)
+  let t98 : Bool := t97
+  if t98 then
+    let t99 : Bool := true -- :516
+    store (this +ₚ at_http_parser_Parser_got_exception) t99
+    let t100 : Int32 ← negate (1 : Int32) -- :517
+    return t100
+  let t101 : Int64 ← load Int64 val -- :520
+  return (cast Int32 t101)
 
-/-- `node::http_parser::Parser::TrackHeaderPair`, src/node_http_parser.cc:1113 -/
-def http_parser.Parser.TrackHeaderPair (outside : Outside) (through : Through) (this : Ptr) : M Int32 := do
-  let t1 : UInt8 ← load UInt8 ((this +ₚ at_http_parser_Parser_parser) +ₚ at_llhttp__internal_s_type) -- :1114
-  if ((cast Int32 t1) != (cast Int32 k.HTTP_REQUEST)) then
-    return (0 : Int32) -- :1115
-  let t2 : UInt64 ← load UInt64 (this +ₚ at_http_parser_Parser_header_pairs) -- :1118
-  let t3 : UInt64 := (t2 + (cast UInt64 (2 : Int32)))
-  store (this +ₚ at_http_parser_Parser_header_pairs) t3
-  let t4 : Double ← load Double (this +ₚ at_http_parser_Parser_max_header_pairs) -- :1120
-  if (Double.lt t4 (Double.ofWhole (0 : Int32))) then
-    let part_1121 : (Option Int32) ← http_parser.Parser.TrackHeaderPair.part_1121 outside through this -- :1121
-    if let some answer := part_1121 then
-      return answer
-  let t26 : Double ← load Double (this +ₚ at_http_parser_Parser_max_header_pairs) -- :1136
-  let mut t29 : Bool := (Double.lt (Double.ofWhole (0 : Int32)) t26)
-  if t29 then
-    let t27 : UInt64 ← load UInt64 (this +ₚ at_http_parser_Parser_header_pairs)
-    let t28 : Double ← load Double (this +ₚ at_http_parser_Parser_max_header_pairs)
-    t29 := (Double.lt t28 (Double.ofWhole t27))
-  let t30 : Bool := t29
-  if t30 then
-    outside.llhttp.llhttp_set_error_reason (this +ₚ at_http_parser_Parser_parser) (Ptr.to 15577 0) -- :1137
-    return (cast Int32 k.HPE_USER) -- :1138
-  return (0 : Int32) -- :1141
+/-- `node::http_parser::Parser::on_headers_complete`, src/node_http_parser.cc:431 :475 -/
+def http_parser.Parser.on_headers_complete.from_475 (outside : Outside) (through : Through) (this : Ptr) (argv : Ptr) (cb : Ptr) : M Int32 := do
+  let t28 : Int32 ← negate (1 : Int32) -- :475
+  let t29 : Double := (Double.ofWhole t28)
+  store (this +ₚ at_http_parser_Parser_max_header_pairs) t29
+  let t30 : UInt8 ← load UInt8 ((this +ₚ at_http_parser_Parser_parser) +ₚ at_llhttp__internal_s_type) -- :478
+  if ((cast Int32 t30) == (cast Int32 k.HTTP_REQUEST)) then
+    let t31 : Ptr ← alloc size_of_v8_Local_Value -- :479
+    let t32 : Ptr ← alloc size_of_v8_Local_Integer
+    let t33 : Ptr ← node.BaseObject.env this
+    let t34 : Ptr ← node.Environment.isolate t33
+    let t35 : UInt8 ← load UInt8 ((this +ₚ at_http_parser_Parser_parser) +ₚ at_llhttp__internal_s_method)
+    outside.v8.v8_Integer_NewFromUnsigned t32 t34 (cast UInt32 t35)
+    v8.Local_Value.Local_380_8 t31 t32
+    let t36 : Ptr ← forward argv (toInt Parser.on_headers_complete.A_METHOD) 8
+    let t37 : Ptr ← v8.Local_Value.operatorIs_360_2 t36 t31
+  let t38 : UInt8 ← load UInt8 ((this +ₚ at_http_parser_Parser_parser) +ₚ at_llhttp__internal_s_type) -- :484
+  if ((cast Int32 t38) == (cast Int32 k.HTTP_RESPONSE)) then
+    let t39 : Ptr ← alloc size_of_v8_Local_Value -- :485
+    let t40 : Ptr ← alloc size_of_v8_Local_Integer
+    let t41 : Ptr ← node.BaseObject.env this
+    let t42 : Ptr ← node.Environment.isolate t41
+    let t43 : UInt16 ← load UInt16 ((this +ₚ at_http_parser_Parser_parser) +ₚ at_llhttp__internal_s_status_code)
+    outside.v8.v8_Integer_New t40 t42 (cast Int32 t43)
+    v8.Local_Value.Local_380_8 t39 t40
+    let t44 : Ptr ← forward argv (toInt Parser.on_headers_complete.A_STATUS_CODE) 8
+    let t45 : Ptr ← v8.Local_Value.operatorIs_360_2 t44 t39
+    let t46 : Ptr ← alloc size_of_v8_Local_Value -- :487
+    let t47 : Ptr ← alloc size_of_v8_Local_String
+    let t48 : Ptr ← node.BaseObject.env this
+    http_parser.StringPtr.ToString outside t47 (this +ₚ at_http_parser_Parser_status_message) t48
+    v8.Local_Value.Local_380_3 t46 t47
+    let t49 : Ptr ← forward argv (toInt Parser.on_headers_complete.A_STATUS_MESSAGE) 8
+    let t50 : Ptr ← v8.Local_Value.operatorIs_360_2 t49 t46
+  let t51 : Ptr ← alloc size_of_v8_Local_Value -- :491
+  let t52 : Ptr ← alloc size_of_v8_Local_Integer
+  let t53 : Ptr ← node.BaseObject.env this
+  let t54 : Ptr ← node.Environment.isolate t53
+  let t55 : UInt8 ← load UInt8 ((this +ₚ at_http_parser_Parser_parser) +ₚ at_llhttp__internal_s_http_major)
+  outside.v8.v8_Integer_New t52 t54 (cast Int32 t55)
+  v8.Local_Value.Local_380_8 t51 t52
+  let t56 : Ptr ← forward argv (toInt Parser.on_headers_complete.A_VERSION_MAJOR) 8
+  let t57 : Ptr ← v8.Local_Value.operatorIs_360_2 t56 t51
+  let t58 : Ptr ← alloc size_of_v8_Local_Value -- :492
+  let t59 : Ptr ← alloc size_of_v8_Local_Integer
+  let t60 : Ptr ← node.BaseObject.env this
+  let t61 : Ptr ← node.Environment.isolate t60
+  let t62 : UInt8 ← load UInt8 ((this +ₚ at_http_parser_Parser_parser) +ₚ at_llhttp__internal_s_http_minor)
+  outside.v8.v8_Integer_New t59 t61 (cast Int32 t62)
+  v8.Local_Value.Local_380_8 t58 t59
+  let t63 : Ptr ← forward argv (toInt Parser.on_headers_complete.A_VERSION_MINOR) 8
+  let t64 : Ptr ← v8.Local_Value.operatorIs_360_2 t63 t58
+  let mut should_keep_alive : Bool := (default : Bool) -- :494
+  let t65 : Int32 ← outside.llhttp.llhttp_should_keep_alive (this +ₚ at_http_parser_Parser_parser) -- :495
+  let t66 : Bool := (isTrue t65)
+  should_keep_alive := t66
+  let t67 : Ptr ← alloc size_of_v8_Local_Value -- :497
+  let t68 : Ptr ← alloc size_of_v8_Local_Boolean
+  let t69 : Ptr ← node.BaseObject.env this
+  let t70 : Ptr ← node.Environment.isolate t69
+  outside.v8.v8_Boolean_New t68 t70 should_keep_alive
+  v8.Local_Value.Local_380_6 t67 t68
+  let t71 : Ptr ← forward argv (toInt Parser.on_headers_complete.A_SHOULD_KEEP_ALIVE) 8
+  let t72 : Ptr ← v8.Local_Value.operatorIs_360_2 t71 t67
+  let from_500 : Int32 ← http_parser.Parser.on_headers_complete.from_500 outside through this argv cb -- :500
+  return from_500
+
+/-- `node::http_parser::Parser::on_headers_complete`, src/node_http_parser.cc:431 -/
+def http_parser.Parser.on_headers_complete (outside : Outside) (through : Through) (this : Ptr) : M Int32 := do
+  let t1 : Bool := true -- :432
+  store (this +ₚ at_http_parser_Parser_headers_completed) t1
+  let t2 : UInt64 := (cast UInt64 (0 : Int32)) -- :433
+  store (this +ₚ at_http_parser_Parser_header_nread) t2
+  let argv : Ptr ← alloc (9 * size_of_v8_Local_Value) -- :451
+  v8.Local_Value.Local_371 argv
+  v8.Local_Value.Local_371 (argv +ₚ 8)
+  v8.Local_Value.Local_371 (argv +ₚ 16)
+  v8.Local_Value.Local_371 (argv +ₚ 24)
+  v8.Local_Value.Local_371 (argv +ₚ 32)
+  v8.Local_Value.Local_371 (argv +ₚ 40)
+  v8.Local_Value.Local_371 (argv +ₚ 48)
+  v8.Local_Value.Local_371 (argv +ₚ 56)
+  v8.Local_Value.Local_371 (argv +ₚ 64)
+  let cb : Ptr ← alloc size_of_v8_Local_Value -- :452
+  let t3 : UInt32 ← node.http_parser.kOnHeadersComplete
+  http_parser.Parser.CachedCallback outside through cb this t3 (cast Int32 http_parser.Parser.kOnHeadersCompleteCallback)
+  let t4 : Ptr ← v8.Local_Value.operatorMinusMore cb -- :455
+  let t5 : Bool ← outside.v8.v8_Value_IsFunction t4
+  if (!t5) then
+    return (0 : Int32) -- :456
+  let undefined_ : Ptr ← alloc size_of_v8_Local_Value -- :458
+  let t6 : Ptr ← alloc size_of_v8_Local_Primitive
+  let t7 : Ptr ← node.BaseObject.env this
+  let t8 : Ptr ← node.Environment.isolate t7
+  outside.v8.v8_Undefined t6 t8
+  v8.Local_Value.Local_380 undefined_ t6
+  let mut i : UInt64 := (cast UInt64 (0 : Int32)) -- :459
+  let loop_459 : UInt64 ← http_parser.Parser.on_headers_complete.loop_459 argv undefined_ i -- :459
+  i := loop_459
+  let t14 : Bool ← load Bool (this +ₚ at_http_parser_Parser_have_flushed) -- :462
+  if t14 then
+    http_parser.Parser.Flush outside through this -- :464
+  else
+    let t15 : Ptr ← alloc size_of_v8_Local_Value -- :467
+    let t16 : Ptr ← alloc size_of_v8_Local_Array
+    http_parser.Parser.CreateHeaders outside t16 this
+    v8.Local_Value.Local_380_7 t15 t16
+    let t17 : Ptr ← forward argv (toInt Parser.on_headers_complete.A_HEADERS) 8
+    let t18 : Ptr ← v8.Local_Value.operatorIs_360_2 t17 t15
+    let t19 : UInt8 ← load UInt8 ((this +ₚ at_http_parser_Parser_parser) +ₚ at_llhttp__internal_s_type) -- :468
+    if ((cast Int32 t19) == (cast Int32 k.HTTP_REQUEST)) then
+      let t20 : Ptr ← alloc size_of_v8_Local_Value -- :469
+      let t21 : Ptr ← alloc size_of_v8_Local_String
+      let t22 : Ptr ← node.BaseObject.env this
+      http_parser.StringPtr.ToString outside t21 (this +ₚ at_http_parser_Parser_url) t22
+      v8.Local_Value.Local_380_3 t20 t21
+      let t23 : Ptr ← forward argv (toInt Parser.on_headers_complete.A_URL) 8
+      let t24 : Ptr ← v8.Local_Value.operatorIs_360_2 t23 t20
+  let t25 : UInt64 := (cast UInt64 (0 : Int32)) -- :472
+  store (this +ₚ at_http_parser_Parser_num_fields) t25
+  let t26 : UInt64 := (cast UInt64 (0 : Int32)) -- :473
+  store (this +ₚ at_http_parser_Parser_num_values) t26
+  let t27 : UInt64 := (cast UInt64 (0 : Int32)) -- :474
+  store (this +ₚ at_http_parser_Parser_header_pairs) t27
+  let from_475 : Int32 ← http_parser.Parser.on_headers_complete.from_475 outside through this argv cb -- :475
+  return from_475
+
+/-- `node::http_parser::Parser::Proxy::Raw`, src/node_http_parser.cc:1199 -/
+def Parser.Proxy.Raw_5 (outside : Outside) (through : Through) (p : Ptr) : M Int32 := do
+  let mut p' : Ptr := p
+  let t1 : Ptr ← alloc size_of_node_ContainerOfHelper_llhttp__internal_s_Parser -- :1200
+  node.ContainerOf_20 t1 (96 : Int64) p'
+  let t2 : Ptr ← operator_node.http_parser_llhttp__internal_s_Parser.Parser_Star t1
+  let mut parser' : Ptr := t2
+  let t3 : Bool ← load Bool (parser' +ₚ at_http_parser_Parser_is_being_freed) -- :1201
+  if t3 then
+    return (0 : Int32) -- :1202
+  let t4 : Bool ← http_parser.Parser.IsInCurrentBuffer_1221 parser' -- :1204
+  if (!t4) then
+    outside.llhttp.llhttp_set_error_reason p' (Ptr.to 15574 0) -- :1205
+    return (cast Int32 k.HPE_USER) -- :1207
+  let t5 : Int32 ← http_parser.Parser.on_headers_complete outside through parser' -- :1209
+  let mut rv : Int32 := t5
+  if (rv == (0 : Int32)) then -- :1210
+    let t6 : Int32 ← http_parser.Parser.MaybePause outside parser' -- :1211
+    let t7 : Int32 := t6
+    rv := t7
+  return rv -- :1213
 
 /-- `node::http_parser::Parser::on_header_field`, src/node_http_parser.cc:378 -/
 def http_parser.Parser.on_header_field (outside : Outside) (through : Through) (this : Ptr) (at_ : Ptr) (length : UInt64) : M Int32 := do
@@ -194,88 +333,6 @@ def Parser.Proxy.Raw_8 (outside : Outside) (through : Through) (p : Ptr) (args :
     rv := t11
   return rv -- :1213
 
-/-- `node::http_parser::Parser::on_status`, src/node_http_parser.cc:367 -/
-def http_parser.Parser.on_status (outside : Outside) (this : Ptr) (at_ : Ptr) (length : UInt64) : M Int32 := do
-  let mut at_' : Ptr := at_
-  let mut length' : UInt64 := length
-  let t1 : Int32 ← http_parser.Parser.TrackHeader outside this length' -- :368
-  let mut rv : Int32 := t1
-  if (rv != (0 : Int32)) then -- :369
-    return rv -- :370
-  http_parser.StringPtr.Update (this +ₚ at_http_parser_Parser_status_message) at_' length' (this +ₚ at_http_parser_Parser_allocator) -- :373
-  return (0 : Int32) -- :374
-
-/-- `node::http_parser::Parser::Proxy::Raw`, src/node_http_parser.cc:1199 -/
-def Parser.Proxy.Raw_9 (outside : Outside) (p : Ptr) (args : Ptr) (args' : UInt64) : M Int32 := do
-  let mut p' : Ptr := p
-  let at_args : Ptr ← alloc 8
-  store at_args args
-  let at_args' : Ptr ← alloc 8
-  store at_args' args'
-  let t1 : Ptr ← alloc size_of_node_ContainerOfHelper_llhttp__internal_s_Parser -- :1200
-  node.ContainerOf_20 t1 (96 : Int64) p'
-  let t2 : Ptr ← operator_node.http_parser_llhttp__internal_s_Parser.Parser_Star t1
-  let mut parser' : Ptr := t2
-  let t3 : Bool ← load Bool (parser' +ₚ at_http_parser_Parser_is_being_freed) -- :1201
-  if t3 then
-    return (0 : Int32) -- :1202
-  let t4 : Ptr ← load Ptr at_args -- :1204
-  let t5 : UInt64 ← load UInt64 at_args'
-  let t6 : Bool ← http_parser.Parser.IsInCurrentBuffer_1224 parser' t4 t5
-  if (!t6) then
-    outside.llhttp.llhttp_set_error_reason p' (Ptr.to 15574 0) -- :1205
-    return (cast Int32 k.HPE_USER) -- :1207
-  let t7 : Ptr ← load Ptr at_args -- :1209
-  let t8 : UInt64 ← load UInt64 at_args'
-  let t9 : Int32 ← http_parser.Parser.on_status outside parser' t7 t8
-  let mut rv : Int32 := t9
-  if (rv == (0 : Int32)) then -- :1210
-    let t10 : Int32 ← http_parser.Parser.MaybePause outside parser' -- :1211
-    let t11 : Int32 := t10
-    rv := t11
-  return rv -- :1213
-
-/-- `node::http_parser::Parser::on_url`, src/node_http_parser.cc:356 -/
-def http_parser.Parser.on_url (outside : Outside) (this : Ptr) (at_ : Ptr) (length : UInt64) : M Int32 := do
-  let mut at_' : Ptr := at_
-  let mut length' : UInt64 := length
-  let t1 : Int32 ← http_parser.Parser.TrackHeader outside this length' -- :357
-  let mut rv : Int32 := t1
-  if (rv != (0 : Int32)) then -- :358
-    return rv -- :359
-  http_parser.StringPtr.Update (this +ₚ at_http_parser_Parser_url) at_' length' (this +ₚ at_http_parser_Parser_allocator) -- :362
-  return (0 : Int32) -- :363
-
-/-- `node::http_parser::Parser::Proxy::Raw`, src/node_http_parser.cc:1199 -/
-def Parser.Proxy.Raw_10 (outside : Outside) (p : Ptr) (args : Ptr) (args' : UInt64) : M Int32 := do
-  let mut p' : Ptr := p
-  let at_args : Ptr ← alloc 8
-  store at_args args
-  let at_args' : Ptr ← alloc 8
-  store at_args' args'
-  let t1 : Ptr ← alloc size_of_node_ContainerOfHelper_llhttp__internal_s_Parser -- :1200
-  node.ContainerOf_20 t1 (96 : Int64) p'
-  let t2 : Ptr ← operator_node.http_parser_llhttp__internal_s_Parser.Parser_Star t1
-  let mut parser' : Ptr := t2
-  let t3 : Bool ← load Bool (parser' +ₚ at_http_parser_Parser_is_being_freed) -- :1201
-  if t3 then
-    return (0 : Int32) -- :1202
-  let t4 : Ptr ← load Ptr at_args -- :1204
-  let t5 : UInt64 ← load UInt64 at_args'
-  let t6 : Bool ← http_parser.Parser.IsInCurrentBuffer_1224 parser' t4 t5
-  if (!t6) then
-    outside.llhttp.llhttp_set_error_reason p' (Ptr.to 15574 0) -- :1205
-    return (cast Int32 k.HPE_USER) -- :1207
-  let t7 : Ptr ← load Ptr at_args -- :1209
-  let t8 : UInt64 ← load UInt64 at_args'
-  let t9 : Int32 ← http_parser.Parser.on_url outside parser' t7 t8
-  let mut rv : Int32 := t9
-  if (rv == (0 : Int32)) then -- :1210
-    let t10 : Int32 ← http_parser.Parser.MaybePause outside parser' -- :1211
-    let t11 : Int32 := t10
-    rv := t11
-  return rv -- :1213
-
 /-- `node::http_parser::Parser::on_message_begin`, src/node_http_parser.cc:326 -/
 def http_parser.Parser.on_message_begin (outside : Outside) (through : Through) (this : Ptr) : M Int32 := do
   let t1 : UInt64 := (cast UInt64 (0 : Int32)) -- :327
@@ -357,39 +414,6 @@ def Parser.Proxy.Raw_11 (outside : Outside) (through : Through) (p : Ptr) : M In
     rv := t7
   return rv -- :1213
 
-/-- `node::http_parser::Parser::ClearCachedCallbacks`, src/node_http_parser.cc:1028 -/
-def http_parser.Parser.ClearCachedCallbacks (outside : Outside) (this : Ptr) : M Unit := do
-  let undefined_ : Ptr ← alloc size_of_v8_Local_Value -- :1029
-  let t1 : Ptr ← alloc size_of_v8_Local_Primitive
-  let t2 : Ptr ← node.BaseObject.env this
-  let t3 : Ptr ← node.Environment.isolate t2
-  outside.v8.v8_Undefined t1 t3
-  v8.Local_Value.Local_380 undefined_ t1
-  let t4 : Ptr ← alloc size_of_v8_Local_Object -- :1030
-  node.BaseObject.object_51 outside t4 this
-  let t5 : Ptr ← v8.Local_Object.operatorMinusMore t4
-  let t6 : Ptr ← alloc size_of_v8_Local_Data
-  let t7 : Ptr ← alloc size_of_v8_Local_Value
-  v8.Local_Value.Local_360_2 t7 undefined_
-  v8.Local_Data.Local_380_3 t6 t7
-  outside.v8.v8_Object_SetInternalField t5 (cast Int32 http_parser.Parser.kOnHeadersCompleteCallback) t6
-  let t8 : Ptr ← alloc size_of_v8_Local_Object -- :1031
-  node.BaseObject.object_51 outside t8 this
-  let t9 : Ptr ← v8.Local_Object.operatorMinusMore t8
-  let t10 : Ptr ← alloc size_of_v8_Local_Data
-  let t11 : Ptr ← alloc size_of_v8_Local_Value
-  v8.Local_Value.Local_360_2 t11 undefined_
-  v8.Local_Data.Local_380_3 t10 t11
-  outside.v8.v8_Object_SetInternalField t9 (cast Int32 http_parser.Parser.kOnBodyCallback) t10
-  let t12 : Ptr ← alloc size_of_v8_Local_Object -- :1032
-  node.BaseObject.object_51 outside t12 this
-  let t13 : Ptr ← v8.Local_Object.operatorMinusMore t12
-  let t14 : Ptr ← alloc size_of_v8_Local_Data
-  let t15 : Ptr ← alloc size_of_v8_Local_Value
-  v8.Local_Value.Local_360_2 t15 undefined_
-  v8.Local_Data.Local_380_3 t14 t15
-  outside.v8.v8_Object_SetInternalField t13 (cast Int32 http_parser.Parser.kOnMessageCompleteCallback) t14
-
 /-- `node::http_parser::Parser::Init`, src/node_http_parser.cc:1047 -/
 def http_parser.Parser.Init (outside : Outside) (this : Ptr) (type' : UInt32) (max_http_header_size : UInt64) (lenient_flags : UInt32) : M Unit := do
   let mut type'2 : UInt32 := type'
@@ -453,74 +477,6 @@ def http_parser.Parser.Init (outside : Outside) (this : Ptr) (type' : UInt32) (m
   let t21 : Int32 ← negate (1 : Int32) -- :1100
   let t22 : Double := (Double.ofWhole t21)
   store (this +ₚ at_http_parser_Parser_max_header_pairs) t22
-
-/-- `node::http_parser::Parser::Execute`, src/node_http_parser.cc:897 :962 -/
-def http_parser.Parser.Execute_897.part_962 (outside : Outside) (through : Through) (this : Ptr) (errno_reason : Ptr) (code : Ptr) (reason : Ptr) : M Unit := do
-  let t44 : Ptr ← Library.strchr errno_reason (cast Int32 (58 : Int8)) -- :962
-  let mut colon : Ptr := t44
-  if (!(colon != Ptr.null)) then -- :963
-    let t45 : Bool ← load Bool (Ptr.to 15581 0)
-    if !t45 then
-      store ((Ptr.to 15578 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15579 0)
-      store ((Ptr.to 15578 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15580 0)
-      store ((Ptr.to 15578 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15582 0)
-      store (Ptr.to 15581 0) true
-    node.Assert outside through (Ptr.to 15578 0)
-    stop (.check "line 963")
-  let t46 : Ptr ← alloc size_of_v8_Local_String -- :964
-  let t47 : Ptr ← node.BaseObject.env this
-  let t48 : Ptr ← node.Environment.isolate t47
-  let t49 : Int ← Node.Cpp.distance colon errno_reason 1
-  node.OneByteString outside t46 t48 errno_reason (cast Int32 (ofInt t49 : Int64)) v8.NewStringType.kNormal
-  let t50 : Ptr ← v8.Local_String.operatorIs_360 code t46
-  let t51 : Ptr ← alloc size_of_v8_Local_String -- :967
-  let t52 : Ptr ← node.BaseObject.env this
-  let t53 : Ptr ← node.Environment.isolate t52
-  let t54 : Ptr ← forward colon (toInt (1 : Int32)) 1
-  let t55 : Int32 ← negate (1 : Int32)
-  node.OneByteString outside t51 t53 t54 t55 v8.NewStringType.kNormal
-  let t56 : Ptr ← v8.Local_String.operatorIs_360 reason t51
-  return ()
-
-/-- `node::http_parser::Parser::Execute`, src/node_http_parser.cc:897 :973 -/
-def http_parser.Parser.Execute_897.from_973 (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (scope : Ptr) (e : Ptr) (obj : Ptr) (code : Ptr) (reason : Ptr) : M Unit := do
-  let t68 : Ptr ← alloc size_of_v8_Maybe_bool -- :973
-  let t69 : Ptr ← v8.Local_Object.operatorMinusMore obj
-  let t70 : Ptr ← alloc size_of_v8_Local_Context
-  let t71 : Ptr ← node.BaseObject.env this
-  node.Environment.context through t70 t71
-  let t72 : Ptr ← alloc size_of_v8_Local_Value
-  let t73 : Ptr ← alloc size_of_v8_Local_String
-  let t74 : Ptr ← node.BaseObject.env this
-  node.Environment.code_string t73 t74
-  v8.Local_Value.Local_380_3 t72 t73
-  let t75 : Ptr ← alloc size_of_v8_Local_Value
-  let t76 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t76 code
-  v8.Local_Value.Local_380_3 t75 t76
-  outside.v8.v8_Object_Set t68 t69 t70 t72 t75
-  v8.Maybe_bool.Check outside t68
-  let t77 : Ptr ← alloc size_of_v8_Maybe_bool -- :974
-  let t78 : Ptr ← v8.Local_Object.operatorMinusMore obj
-  let t79 : Ptr ← alloc size_of_v8_Local_Context
-  let t80 : Ptr ← node.BaseObject.env this
-  node.Environment.context through t79 t80
-  let t81 : Ptr ← alloc size_of_v8_Local_Value
-  let t82 : Ptr ← alloc size_of_v8_Local_String
-  let t83 : Ptr ← node.BaseObject.env this
-  node.Environment.reason_string t82 t83
-  v8.Local_Value.Local_380_3 t81 t82
-  let t84 : Ptr ← alloc size_of_v8_Local_Value
-  let t85 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t85 reason
-  v8.Local_Value.Local_380_3 t84 t85
-  outside.v8.v8_Object_Set t77 t78 t79 t81 t84
-  v8.Maybe_bool.Check outside t77
-  let t86 : Ptr ← alloc size_of_v8_Local_Value -- :975
-  v8.Local_Value.Local_360_2 t86 e
-  v8.EscapableHandleScope.Escape_3 outside result scope t86
-  v8.EscapableHandleScope.end_EscapableHandleScope outside scope
-  return ()
 
 /-- `node::http_parser::Parser::Execute`, src/node_http_parser.cc:897 :951 -/
 def http_parser.Parser.Execute_897.part_951 (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (scope : Ptr) (err : UInt32) (nread_obj : Ptr) : M Unit := do
@@ -758,15 +714,6 @@ def Parser.OnStreamRead.operatorCall (this : Ptr) : M Unit := do
   else
     let t8 : Ptr ← load Ptr (t1 +ₚ at_uv_buf_t_base) -- :860
     Library.free t8
-
-/-- `node::http_parser::Parser::OnStreamRead::::(lambda at ../src/node_http_parser.cc:856:40)`, src/node_http_parser.cc:856 -/
-def Parser.OnStreamRead.lambda_856 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr (this +ₚ 8)
-  let t3 : Ptr ← load Ptr unnamed'
-  store t2 t3
-  let t4 : Ptr ← load Ptr (unnamed' +ₚ 8)
-  store (t2 +ₚ 8) t4
 
 /-- `node::http_parser::Parser::OnStreamAlloc`, src/node_http_parser.cc:836 -/
 def http_parser.Parser.OnStreamAlloc (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (suggested_size : UInt64) : M Unit := do
@@ -1305,24 +1252,12 @@ def http_parser.StringPtr.StringPtr_160 (this : Ptr) : M Unit := do
   store (this +ₚ at_http_parser_StringPtr_on_heap) false
   store (this +ₚ at_http_parser_StringPtr_size) (cast UInt64 (0 : Int32))
 
-/-- `node::http_parser::StringPtrAllocator::StringPtrAllocator`, src/node_http_parser.cc:134 -/
-def http_parser.StringPtrAllocator.StringPtrAllocator_134 (this : Ptr) : M Unit := do
-  store (this +ₚ at_http_parser_StringPtrAllocator_length) (cast UInt64 (0 : Int32))
-
-/-- `node::http_parser::Parser::MemoryInfo`, src/node_http_parser.cc:322 -/
-def http_parser.Parser.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do
-  let mut tracker' : Ptr := tracker
-
 /-- `node::http_parser::ConnectionsList::~ConnectionsList`, src/node_http_parser.cc:269 -/
 def http_parser.ConnectionsList.end_ConnectionsList (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   store this (Ptr.code 2847)
   http_parser.ParserListNode.end_ParserListNode (this +ₚ at_http_parser_ConnectionsList_active_connections) -- :269
   http_parser.ParserListNode.end_ParserListNode (this +ₚ at_http_parser_ConnectionsList_all_connections)
   node.BaseObject.end_BaseObject outside through this
-
-/-- `node::http_parser::ConnectionsList::SelfSize`, src/node_http_parser.cc:291 -/
-def http_parser.ConnectionsList.SelfSize (this : Ptr) : M UInt64 := do
-  return (80 : UInt64) -- :291
 
 /-- `node::http_parser::ConnectionsList::MemoryInfoName`, src/node_http_parser.cc:290 -/
 def http_parser.ConnectionsList.MemoryInfoName (this : Ptr) : M Ptr := do
@@ -1345,5 +1280,10 @@ def http_parser.BindingData.MemoryInfoName (this : Ptr) : M Ptr := do
 /-- `node::http_parser::BindingData::SelfSize`, src/node_http_parser.cc:123 -/
 def http_parser.BindingData.SelfSize (this : Ptr) : M UInt64 := do
   return (80 : UInt64) -- :123
+
+/-- `node::http_parser::BindingData::MemoryInfo`, src/node_http_parser.cc:120 -/
+def http_parser.BindingData.MemoryInfo (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
+  let mut tracker' : Ptr := tracker
+  node.MemoryTracker.TrackField_169_20 through tracker' (Ptr.to 15643 0) (this +ₚ at_http_parser_BindingData_parser_buffer) Ptr.null Ptr.null true -- :121
 
 end NodeProgram.Gen

@@ -5,17 +5,18 @@ import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.SrcNodeRealmInlHeader
 import NodeProgram.Gen.LibraryUnorderedMap
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
-import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.DepsAdaAdaHeader
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
 import NodeProgram.Gen.SrcNodeModulesHeader
+import NodeProgram.Gen.LibraryOptional3
 import NodeProgram.Gen.SrcCompileCacheHeader2
 import NodeProgram.Gen.SrcUtil3
 import NodeProgram.Gen.SrcNodeSnapshotable
 import NodeProgram.Gen.SrcNodeBinding
 import NodeProgram.Gen.DepsSimdjsonSimdjsonHeader
 import NodeProgram.Gen.SrcNodeUrl
+import NodeProgram.Gen.SrcNodeModulesHeader2
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -130,7 +131,7 @@ def modules.BindingData.GetPackageScopeConfig.part_601 (outside : Outside) (thro
     v8.Local_Value.Local_360_2 t53 value'
     outside.v8.v8_ReturnValue_Set_2 t52 t53
   node.BufferValue.end_BufferValue file_path_buf -- :606
-  std.optional_string.end_optional file_url
+  std.optional_string.end_optional_14 file_url
   BindingData.ErrorContext.end_ErrorContext error_context
   tl.expected_url_aggregator_errors.end_expected outside package_json_url
   tl.expected_url_aggregator_errors.end_expected outside package_json_url_base
@@ -143,7 +144,7 @@ def modules.BindingData.GetPackageScopeConfig_2.from_627 (outside : Outside) (th
   let t66 : Ptr ← node.Realm.env realm
   let t67 : Ptr ← outside.ada.tl_expected_operatorStar package_json_url
   node.url.FileURLToPath outside through package_json_url_as_path t66 t67
-  let t68 : Bool ← std.optional_string.operator_bool package_json_url_as_path -- :635
+  let t68 : Bool ← std.optional_string.operator_bool_3 package_json_url_as_path -- :635
   if (!t68) then
     let t69 : Bool ← load Bool (Ptr.to 16209 0)
     if !t69 then
@@ -159,7 +160,7 @@ def modules.BindingData.GetPackageScopeConfig_2.from_627 (outside : Outside) (th
   let t71 : Ptr ← alloc size_of_v8_Local_Context
   through.virtual_ZNK4node5Realm7contextEv t71 realm
   let t72 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  let t73 : Ptr ← std.optional_string.operatorStar_812 package_json_url_as_path
+  let t73 : Ptr ← std.optional_string.operatorStar_812_4 package_json_url_as_path
   std.basic_string_char_char_traits_allocator.operator_basic_string_view t72 t73
   let t74 : Ptr ← node.Realm.isolate realm
   node.ToV8Value_8 outside through t70 t71 t72 t74
@@ -170,7 +171,7 @@ def modules.BindingData.GetPackageScopeConfig_2.from_627 (outside : Outside) (th
     let t77 : Ptr ← alloc size_of_v8_Local_Value
     v8.Local_Value.Local_360_2 t77 ret
     outside.v8.v8_ReturnValue_Set_2 t76 t77
-  std.optional_string.end_optional package_json_url_as_path
+  std.optional_string.end_optional_14 package_json_url_as_path
   BindingData.ErrorContext.end_ErrorContext error_context
   tl.expected_url_aggregator_errors.end_expected outside package_json_url
   tl.expected_url_aggregator_errors.end_expected outside package_json_url_base

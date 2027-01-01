@@ -13,14 +13,13 @@ import NodeProgram.Gen.DepsNcryptoNcrypto
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcUtilInlHeader3
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
-import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcUtilInlHeader4
+import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcUtilHeader3
 import NodeProgram.Gen.SrcNodeBuffer
 import NodeProgram.Gen.SrcNodeErrorsHeader
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
-import NodeProgram.Gen.SrcBaseObjectInlHeader2
 import NodeProgram.Gen.DepsV8IncludeV8ContextHeader
 import NodeProgram.Gen.SrcUtil2
 import NodeProgram.Gen.SrcNodeBuffer2
@@ -29,7 +28,6 @@ import NodeProgram.Gen.SrcCryptoCryptoContextHeader
 import NodeProgram.Gen.SrcCryptoCryptoTlsHeader
 import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.SrcNodeErrorsHeader2
-import NodeProgram.Gen.SrcBaseObjectInlHeader4
 import NodeProgram.Gen.DepsNcryptoNcrypto2
 import NodeProgram.Gen.DepsNcryptoNcrypto3
 import NodeProgram.Gen.SrcNodeBinding
@@ -38,10 +36,8 @@ import NodeProgram.Gen.SrcMemoryTrackerInlHeader2
 import NodeProgram.Gen.SrcEnvInlHeader3
 import NodeProgram.Gen.SrcAsyncWrapInlHeader
 import NodeProgram.Gen.SrcCryptoCryptoBio
-import NodeProgram.Gen.DepsNcryptoNcrypto4
 import NodeProgram.Gen.DepsNcryptoNcrypto5
 import NodeProgram.Gen.SrcUtilHeader4
-import NodeProgram.Gen.SrcEnvInlHeader4
 import NodeProgram.Gen.SrcCryptoCryptoContext
 import NodeProgram.Gen.SrcCryptoCryptoBioHeader
 import NodeProgram.Gen.LibraryAlgorithmTransformHeader
@@ -295,7 +291,7 @@ def crypto.TLSWrap.ClearOut.from_1009 (outside : Outside) (through : Through) (t
   let t91 : Ptr ← alloc size_of_std_wrap_iter_4
   std.basic_string_char_char_traits_allocator.begin_1267 t91 code
   let t92 : Ptr ← alloc size_of_node_crypto_TLSWrap_ClearOut_2
-  std.transform t88 t89 t90 t91 t92
+  std.transform_4 t88 t89 t90 t91 t92
   let t93 : Ptr ← node.BaseObject.env this -- :1014
   let t94 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t94 obj
@@ -415,23 +411,6 @@ def crypto.TLSWrap.ClearOut.part_979_2 (outside : Outside) (through : Through) (
   if let some answer := from_1009 then
     return some answer
   return none
-
-/-- `node::crypto::TLSWrap::ScheduleDeferredCycle`, src/crypto/crypto_tls.cc:1385 -/
-def crypto.TLSWrap.ScheduleDeferredCycle (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  let t1 : Bool ← loadBits Bool 3 1 ((this +ₚ at_crypto_TLSWrap_flags) +ₚ at_TLSWrap_Flags_deferred_cycle_scheduled) -- :1386
-  if t1 then
-    return ()
-  let t2 : Bool := (inBits 1 true) -- :1387
-  storeBits 3 1 ((this +ₚ at_crypto_TLSWrap_flags) +ₚ at_TLSWrap_Flags_deferred_cycle_scheduled) t2
-  let strong_ref : Ptr ← alloc size_of_node_BaseObjectPtrImpl_TLSWrap_0 -- :1389
-  node.BaseObjectPtrImpl_TLSWrap_0.BaseObjectPtrImpl_193 outside through strong_ref this
-  let t3 : Ptr ← node.BaseObject.env this -- :1390
-  let t4 : Ptr ← alloc size_of_node_crypto_TLSWrap_ScheduleDeferredCycle
-  store t4 this
-  node.BaseObjectPtrImpl_TLSWrap_0.BaseObjectPtrImpl_214 outside through (t4 +ₚ 8) strong_ref
-  node.Environment.SetImmediate_30 through t3 t4 node.CallbackFlags.kRefed
-  TLSWrap.ScheduleDeferredCycle.lambda outside through t4
-  node.BaseObjectPtrImpl_TLSWrap_0.end_BaseObjectPtrImpl outside through strong_ref
 
 /-- `node::crypto::TLSWrap::GetALPNNegotiatedProto`, src/crypto/crypto_tls.cc:2397 :2413 -/
 def crypto.TLSWrap.GetALPNNegotiatedProto.part_2413 (outside : Outside) (env : Ptr) (alpn_proto : Ptr) (alpn_proto_len : Ptr) (result' : Ptr) : M Unit := do
@@ -823,9 +802,9 @@ def crypto.TLSWrap.GetServername (outside : Outside) (through : Through) (args :
   let servername : Ptr ← alloc size_of_std_optional_string_view_2 -- :1564
   let t9 : Ptr ← load Ptr wrap
   ncrypto.SSLPointer.getServerName outside servername (t9 +ₚ at_crypto_TLSWrap_ssl)
-  let t10 : Bool ← std.optional_storage_base_string_view_0.has_value servername -- :1565
+  let t10 : Bool ← std.optional_storage_base_string_view_0.has_value_4 servername -- :1565
   if t10 then
-    let t11 : Ptr ← std.optional_string_view.value_838 servername -- :1566
+    let t11 : Ptr ← std.optional_string_view.value_838_3 servername -- :1566
     let sn : Ptr := t11
     let t12 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :1567
     v8.FunctionCallbackInfo_Value.GetReturnValue t12 args
@@ -853,6 +832,11 @@ def TLSWrap.EnableTrace.operatorCall (outside : Outside) (this : Ptr) (write_p :
   ncrypto.MarkPopErrorOnReturn.MarkPopErrorOnReturn_374 outside mark_pop_error_on_return Ptr.null
   outside.openssl.SSL_trace write_p' version' content_type' buf' len' ssl' arg' -- :1484
   ncrypto.MarkPopErrorOnReturn.end_MarkPopErrorOnReturn outside mark_pop_error_on_return
+
+/-- `node::crypto::TLSWrap::EnableTrace::::__invoke`, src/crypto/crypto_tls.cc:1475 -/
+def TLSWrap.EnableTrace.invoke (outside : Outside) (a0 : Int32) (a1 : Int32) (a2 : Int32) (a3 : Ptr) (a4 : UInt64) (a5 : Ptr) (a6 : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_node_crypto_TLSWrap_EnableTrace
+  TLSWrap.EnableTrace.operatorCall outside t1 a0 a1 a2 a3 a4 a5 a6
 
 /-- `node::crypto::TLSWrap::EnableTrace`, src/crypto/crypto_tls.cc:1468 -/
 def crypto.TLSWrap.EnableTrace (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
@@ -925,7 +909,7 @@ def crypto.TLSWrap.DoWrite.part_1250 (outside : Outside) (through : Through) (th
   let t64 : UInt64 ← load UInt64 length
   outside.v8.v8_ArrayBuffer_NewBackingStore t61 t63 t64 v8.BackingStoreInitializationMode.kUninitialized v8.BackingStoreOnFailureMode.kOutOfMemory
   let t65 : Ptr ← std.unique_ptr.operatorIs_239_13 outside bs' t61
-  std.unique_ptr.end_unique_ptr_94 outside t61
+  std.unique_ptr.end_unique_ptr_99 outside t61
   let mut offset' : UInt64 := (cast UInt64 (0 : Int32)) -- :1254
   let t66 : UInt64 := (cast UInt64 (0 : Int32)) -- :1255
   i := t66
@@ -980,7 +964,7 @@ def crypto.TLSWrap.DoWrite.part_1267 (outside : Outside) (through : Through) (th
     let t105 : UInt64 ← load UInt64 length
     outside.v8.v8_ArrayBuffer_NewBackingStore t102 t104 t105 v8.BackingStoreInitializationMode.kUninitialized v8.BackingStoreOnFailureMode.kOutOfMemory
     let t106 : Ptr ← std.unique_ptr.operatorIs_239_13 outside bs' t102
-    std.unique_ptr.end_unique_ptr_94 outside t102
+    std.unique_ptr.end_unique_ptr_99 outside t102
     let t107 : Ptr ← std.unique_ptr.operatorMinusMore bs' -- :1282
     let t108 : Ptr ← outside.v8.v8_BackingStore_Data t107
     let t109 : Ptr ← load Ptr (buf +ₚ at_uv_buf_t_base)
@@ -1049,12 +1033,6 @@ def crypto.unnamed.GetSessionCallback (outside : Outside) (s : Ptr) (key : Ptr) 
   let t4 : Ptr ← crypto.TLSWrap.ReleaseSession w -- :117
   return t4
 
-/-- `node::crypto::(anonymous namespace)::VerifyCallback`, src/crypto/crypto_tls.cc:97 -/
-def crypto.unnamed.VerifyCallback (preverify_ok : Int32) (ctx : Ptr) : M Int32 := do
-  let mut preverify_ok' : Int32 := preverify_ok
-  let mut ctx' : Ptr := ctx
-  return (1 : Int32) -- :106
-
 /-- `node::crypto::(anonymous namespace)::HasOpenSSLErrorForTesting`, src/crypto/crypto_tls.cc:86 -/
 def crypto.unnamed.HasOpenSSLErrorForTesting (outside : Outside) (args : Ptr) : M Unit := do
   let t1 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :87
@@ -1070,19 +1048,5 @@ def crypto.unnamed.InjectOpenSSLErrorForTesting (outside : Outside) (unnamed' : 
   let t2 : Int32 ← shiftLeft (2 : Int32) (18 : Int64)
   let t3 : Ptr ← alloc 0
   outside.openssl.ERR_set_error (128 : Int32) ((259 : Int32) ||| (t1 ||| t2)) Ptr.null t3
-
-/-- `node::crypto::TLSWrap::ScheduleDeferredCycle::::(lambda at ../src/crypto/crypto_tls.cc:1390:23)`, src/crypto/crypto_tls.cc:1390 -/
-def TLSWrap.ScheduleDeferredCycle.lambda_1390 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr unnamed'
-  store t1 t2
-  node.BaseObjectPtrImpl_TLSWrap_0.BaseObjectPtrImpl_235 (t1 +ₚ 8) (unnamed' +ₚ 8)
-
-/-- `node::crypto::TLSWrap::DoWrite::::(lambda at ../src/crypto/crypto_tls.cc:1218:29)`, src/crypto/crypto_tls.cc:1218 -/
-def TLSWrap.DoWrite.lambda_1218 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr unnamed'
-  store t1 t2
-  node.BaseObjectPtrImpl_TLSWrap_0.BaseObjectPtrImpl_235 (t1 +ₚ 8) (unnamed' +ₚ 8)
 
 end NodeProgram.Gen

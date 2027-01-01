@@ -19,7 +19,7 @@ import NodeProgram.Gen.DepsUvSrcUnixFs2
 import NodeProgram.Gen.SrcCompileCache
 import NodeProgram.Gen.SrcUtilHeader4
 import NodeProgram.Gen.DepsUvSrcUnixFs3
-import NodeProgram.Gen.LibraryUnorderedMap4
+import NodeProgram.Gen.LibraryUnorderedMap5
 import NodeProgram.Gen.SrcCompileCache3
 import NodeProgram.Gen.SrcUtilHeader6
 
@@ -42,7 +42,7 @@ def node.CompileCacheHandler.ReadCacheFile.from_212 (outside : Outside) (through
     let t75 : UInt64 ← node.CompileCacheHandler.kCacheSizeOffset -- :213
     let t76 : Ptr ← std.vector_unsigned_int_allocator.operatorAt_402 headers t75
     node.CompileCacheHandler.Debug_11 outside through this (Ptr.to 2660 0) t76 total_read
-    std.unique_ptr.end_unique_ptr_91 buffer -- :216
+    std.unique_ptr.end_unique_ptr_95 buffer -- :216
     std.vector_unsigned_int_allocator.end_vector headers
     node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_10 outside through defer_close
     node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_11 outside through defer_req_cleanup
@@ -60,7 +60,7 @@ def node.CompileCacheHandler.ReadCacheFile.from_212 (outside : Outside) (through
     let t84 : UInt64 ← node.CompileCacheHandler.kCacheHashOffset -- :221
     let t85 : Ptr ← std.vector_unsigned_int_allocator.operatorAt_402 headers t84
     node.CompileCacheHandler.Debug_12 outside through this (Ptr.to 2661 0) t85 cache_hash
-    std.unique_ptr.end_unique_ptr_91 buffer -- :224
+    std.unique_ptr.end_unique_ptr_95 buffer -- :224
     std.vector_unsigned_int_allocator.end_vector headers
     node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_10 outside through defer_close
     node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_11 outside through defer_req_cleanup
@@ -71,7 +71,7 @@ def node.CompileCacheHandler.ReadCacheFile.from_212 (outside : Outside) (through
   outside.v8.v8_ScriptCompiler_CachedData_CachedData t86 t87 (cast Int32 t88) ScriptCompiler.CachedData.BufferOwned
   std.unique_ptr_CachedData_default_delete.reset outside (entry' +ₚ at_node_CompileCacheEntry_cache) t86
   node.CompileCacheHandler.Debug_10 outside through this (Ptr.to 2662 0) total_read -- :229
-  std.unique_ptr.end_unique_ptr_91 buffer
+  std.unique_ptr.end_unique_ptr_95 buffer
   std.vector_unsigned_int_allocator.end_vector headers
   node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_10 outside through defer_close
   node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_11 outside through defer_req_cleanup
@@ -95,7 +95,7 @@ def node.CompileCacheHandler.ReadCacheFile.loop_182 (outside : Outside) (through
       let t57 : Ptr ← std.unique_ptr.operatorIs_548 buffer new_buffer -- :190
       let t58 : UInt64 := new_capacity -- :191
       capacity := t58
-      std.unique_ptr.end_unique_ptr_91 new_buffer
+      std.unique_ptr.end_unique_ptr_95 new_buffer
     let iov : Ptr ← alloc size_of_uv_buf_t -- :194
     let t59 : Ptr ← std.unique_ptr.get buffer
     let t60 : UInt64 ← load UInt64 total_read
@@ -112,7 +112,7 @@ def node.CompileCacheHandler.ReadCacheFile.loop_182 (outside : Outside) (through
       let t68 : Ptr ← uv_strerror through (cast Int32 t67)
       store t66 t68
       node.CompileCacheHandler.Debug_17 outside through this (Ptr.to 2653 0) t66
-      std.unique_ptr.end_unique_ptr_91 buffer -- :202
+      std.unique_ptr.end_unique_ptr_95 buffer -- :202
       std.vector_unsigned_int_allocator.end_vector headers
       node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_10 outside through defer_close
       node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_11 outside through defer_req_cleanup
@@ -260,7 +260,7 @@ def node.CompileCacheHandler.GetOrInsert.from_282 (outside : Outside) (through :
   let t27 : UInt32 ← node.unnamed.GetHash outside t25 t26
   let mut code_hash : UInt32 := t27
   let loaded : Ptr ← alloc size_of_std_hash_map_iterator___hash_iterator_4 -- :283
-  std.unordered_map.find_1393_2 loaded (this +ₚ at_node_CompileCacheHandler_compiler_cache_store) key
+  std.unordered_map.find_1393_3 loaded (this +ₚ at_node_CompileCacheHandler_compiler_cache_store) key
   let t28 : Ptr ← alloc size_of_std_hash_map_iterator___hash_iterator_4 -- :286
   std.unordered_map.end__1224 t28 (this +ₚ at_node_CompileCacheHandler_compiler_cache_store)
   let t29 : Bool ← std.hash_map_iterator___hash_iterator.operatorIsIs loaded t28
@@ -283,7 +283,7 @@ def node.CompileCacheHandler.GetOrInsert.from_282 (outside : Outside) (through :
   let t38 : Ptr ← alloc size_of_std_unique_ptr_57
   std.make_unique_54 outside t38
   std.unordered_map.emplace_3 outside emplaced (this +ₚ at_node_CompileCacheHandler_compiler_cache_store) key t38
-  std.unique_ptr.end_unique_ptr_90 outside t38
+  std.unique_ptr.end_unique_ptr_94 outside t38
   let t39 : Ptr ← std.hash_map_iterator___hash_iterator.operatorMinusMore (emplaced +ₚ at_std_pair___hash_map_iterator_bool_first) -- :295
   let t40 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (t39 +ₚ at_std_pair_unsigned_int_unique_ptr_second)
   let mut result' : Ptr := t40

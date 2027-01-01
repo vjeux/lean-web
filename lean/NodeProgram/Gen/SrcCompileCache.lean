@@ -12,7 +12,6 @@ import NodeProgram.Gen.SrcEnvHeader
 import NodeProgram.Gen.SrcDebugUtilsHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader3
 import NodeProgram.Gen.DepsUvSrcUnixFs
-import NodeProgram.Gen.SrcDebugUtilsInlHeader4
 import NodeProgram.Gen.SrcDebugUtilsInlHeader8
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -208,27 +207,23 @@ def node.CompileCacheHandler.Debug_4 (outside : Outside) (through : Through) (th
 
 /-- `node::CompileCacheHandler::Persist::::(lambda at ../src/compile_cache.cc:522:22)`, src/compile_cache.cc:522 -/
 def CompileCacheHandler.Persist.lambda_522 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr unnamed'
-  store this t2
+  let t1 : Ptr ← load Ptr unnamed'
+  store this t1
 
 /-- `node::CompileCacheHandler::Persist::::(lambda at ../src/compile_cache.cc:509:22)`, src/compile_cache.cc:509 -/
 def CompileCacheHandler.Persist.lambda_509 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr unnamed'
-  store this t2
+  let t1 : Ptr ← load Ptr unnamed'
+  store this t1
 
 /-- `node::CompileCacheHandler::Persist::::(lambda at ../src/compile_cache.cc:499:22)`, src/compile_cache.cc:499 -/
 def CompileCacheHandler.Persist.lambda_499 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr unnamed'
-  store this t2
+  let t1 : Ptr ← load Ptr unnamed'
+  store this t1
 
 /-- `node::CompileCacheHandler::Persist::::(lambda at ../src/compile_cache.cc:467:22)`, src/compile_cache.cc:467 -/
 def CompileCacheHandler.Persist.lambda_467 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr unnamed'
-  store this t2
+  let t1 : Ptr ← load Ptr unnamed'
+  store this t1
 
 /-- `node::(anonymous namespace)::GetHash`, src/compile_cache.cc:42 -/
 def node.unnamed.GetHash (outside : Outside) (data' : Ptr) (size' : UInt64) : M UInt32 := do
@@ -287,17 +282,6 @@ def node.GetRelativePath (result : Ptr) (path' : Ptr) (base' : Ptr) : M Unit := 
   return ()
 
 /-- `node::CompileCacheHandler::Debug`, src/compile_cache.cc:78 -/
-def node.CompileCacheHandler.Debug_16 (outside : Outside) (through : Through) (this : Ptr) (format' : Ptr) (args : Ptr) : M Unit := do
-  let mut format'2 : Ptr := format'
-  let t1 : Bool ← load Bool (this +ₚ at_node_CompileCacheHandler_is_debug) -- :80
-  if t1 then
-    let t2 : Ptr ← outside.c.place_of_stderr -- :81
-    let t3 : Ptr ← load Ptr t2
-    let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t4 format'2
-    node.FPrintF_15 outside through t3 t4 args
-
-/-- `node::CompileCacheHandler::Debug`, src/compile_cache.cc:78 -/
 def node.CompileCacheHandler.Debug_10 (outside : Outside) (through : Through) (this : Ptr) (format' : Ptr) (args : Ptr) : M Unit := do
   let mut format'2 : Ptr := format'
   let t1 : Bool ← load Bool (this +ₚ at_node_CompileCacheHandler_is_debug) -- :80
@@ -320,9 +304,8 @@ def CompileCacheHandler.ReadCacheFile.lambda_128 (this : Ptr) (unnamed' : Ptr) :
 
 /-- `node::CompileCacheHandler::ReadCacheFile::::(lambda at ../src/compile_cache.cc:118:41)`, src/compile_cache.cc:118 -/
 def CompileCacheHandler.ReadCacheFile.lambda_118 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr unnamed'
-  store this t2
+  let t1 : Ptr ← load Ptr unnamed'
+  store this t1
 
 /-- `node::(anonymous namespace)::GetCacheKey`, src/compile_cache.cc:68 -/
 def node.unnamed.GetCacheKey (outside : Outside) (filename : Ptr) (type' : UInt8) : M UInt32 := do

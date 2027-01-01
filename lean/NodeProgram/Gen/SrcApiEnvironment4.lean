@@ -11,11 +11,13 @@ import NodeProgram.Gen.DepsUvSrcUnixLinux2
 import NodeProgram.Gen.SrcNode2
 import NodeProgram.Gen.DepsV8IncludeV8IsolateHeader
 import NodeProgram.Gen.SrcEnvInlHeader2
+import NodeProgram.Gen.SrcApiEnvironment2
 import NodeProgram.Gen.DepsUvSrcUnixLinux4
-import NodeProgram.Gen.SrcEnv6
-import NodeProgram.Gen.LibraryMemoryUniquePtrHeader8
+import NodeProgram.Gen.SrcEnv5
+import NodeProgram.Gen.LibraryMemoryUniquePtrHeader9
+import NodeProgram.Gen.LibraryFunctionalFunctionHeader2
 import NodeProgram.Gen.SrcNode3
-import NodeProgram.Gen.SrcEnv7
+import NodeProgram.Gen.SrcEnv6
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -25,6 +27,20 @@ set_option maxRecDepth 100000
 namespace NodeProgram.Gen
 
 open Node.Cpp
+
+/-- `node::SetProcessExitHandler`, src/api/environment.cc:1219 -/
+def node.SetProcessExitHandler (through : Through) (env : Ptr) (handler : Ptr) : M Unit := do
+  let mut env' : Ptr := env
+  let movedHandler : Ptr ← alloc size_of_std_function -- :1221
+  std.function.function_942 movedHandler handler
+  let t1 : Ptr ← alloc size_of_std_function_2 -- :1222
+  let t2 : Ptr ← alloc size_of_node_SetProcessExitHandler_type
+  std.function.function_933 through t2 movedHandler
+  std.function.function_952 through t1 t2
+  node.Environment.set_process_exit_handler through env' t1
+  std.function.end_function through t1
+  node.SetProcessExitHandler.lambda through t2
+  std.function.end_function through movedHandler
 
 /-- `node::LoadEnvironment`, src/api/environment.cc:615 -/
 def node.LoadEnvironment (outside : Outside) (through : Through) (result : Ptr) (env : Ptr) (cb : Ptr) (preload : Ptr) : M Unit := do

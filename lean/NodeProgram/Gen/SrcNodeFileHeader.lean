@@ -3,7 +3,7 @@ import NodeProgram.Gen.LibraryString2
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
 import NodeProgram.Gen.SrcUtilHeader
 import NodeProgram.Gen.SrcMemoryTrackerHeader
-import NodeProgram.Gen.LibraryVectorVectorHeader
+import NodeProgram.Gen.LibraryVectorVectorHeader2
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -22,7 +22,7 @@ def fs.FSReqWrapSync.FSReqWrapSync_481 (through : Through) (this : Ptr) (syscall
   store (this +ₚ at_fs_FSReqWrapSync_syscall_p) syscall'
   store (this +ₚ at_fs_FSReqWrapSync_path_p) path'2
   store (this +ₚ at_fs_FSReqWrapSync_dest_p) dest'
-  std.unique_ptr.unique_ptr_196_15 through (this +ₚ at_fs_FSReqWrapSync_continuation_data)
+  std.unique_ptr.unique_ptr_196_14 through (this +ₚ at_fs_FSReqWrapSync_continuation_data)
 
 /-- `node::fs::FSReqWrapSync::continuation_data`, src/node_file.h:497 -/
 def fs.FSReqWrapSync.continuation_data (this : Ptr) : M Ptr := do
@@ -211,8 +211,8 @@ def fs.FSReqCallback.MemoryInfoName (this : Ptr) : M Ptr := do
 def fs.FSContinuationData.end_FSContinuationData (this : Ptr) : M Unit := do
   store this (Ptr.code 2814)
   std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_fs_FSContinuationData_first_path) -- :108
-  std.vector_string_allocator.end_vector (this +ₚ at_fs_FSContinuationData_enoent_paths)
-  std.vector_string_allocator.end_vector (this +ₚ at_fs_FSContinuationData_paths)
+  std.vector_string_allocator.end_vector_83 (this +ₚ at_fs_FSContinuationData_enoent_paths)
+  std.vector_string_allocator.end_vector_83 (this +ₚ at_fs_FSContinuationData_paths)
   node.MemoryRetainer.end_MemoryRetainer this
 
 /-- `node::fs::FSContinuationData::SelfSize`, src/node_file.h:128 -/

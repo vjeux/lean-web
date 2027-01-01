@@ -3,11 +3,13 @@ import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
 import NodeProgram.Gen.SrcUtil2
+import NodeProgram.Gen.SrcBaseObjectInlHeader3
 import NodeProgram.Gen.SrcNodeWasiHeader
 import NodeProgram.Gen.DepsV8IncludeV8FastApiCallsHeader2
 import NodeProgram.Gen.SrcNodeWasi2
 import NodeProgram.Gen.DepsV8IncludeV8FastApiCallsHeader3
 import NodeProgram.Gen.SrcNodeWasi3
+import NodeProgram.Gen.SrcDebugUtilsInlHeader14
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -1228,6 +1230,11 @@ def node.wasi.InitializePreview1 (outside : Outside) (target : Ptr) (unused : Pt
   let from_1328 : Unit ← node.wasi.InitializePreview1.from_1328 outside target context env isolate tmpl -- :1328
   return from_1328
 
+/-- `node::wasi::Debug`, src/node_wasi.cc:18 -/
+def node.wasi.Debug_13 (outside : Outside) (through : Through) (wasi' : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) (args'4 : Ptr) (args'5 : Ptr) (args'6 : Ptr) (args'7 : Ptr) (args'8 : Ptr) (args'9 : Ptr) : M Unit := do
+  let t1 : Ptr ← node.BaseObject.env wasi' -- :19
+  node.Debug_105 outside through t1 node.DebugCategory.WASI args args' args'2 args'3 args'4 args'5 args'6 args'7 args'8 args'9
+
 /-- `node::wasi::(anonymous namespace)::CallAndSetReturn`, src/node_wasi.cc:368 -/
 def wasi.unnamed.CallAndSetReturn_38 (outside : Outside) (through : Through) (unnamed' : Ptr) (args : Ptr) (wasi' : Ptr) (memory : Ptr) : M Unit := do
   let mut wasi'2 : Ptr := wasi'
@@ -1250,16 +1257,10 @@ def wasi.unnamed.CheckTypes_46 (outside : Outside) (info : Ptr) (i : Int32) (unn
   let t2 : Bool ← wasi.unnamed.CheckType_3 outside t1
   return t2
 
-/-- `node::wasi::(anonymous namespace)::CheckTypes`, src/node_wasi.cc:344 -/
-def wasi.unnamed.CheckTypes_43 (outside : Outside) (info : Ptr) (i : Int32) (arg : UInt32) (args : UInt32) : M Bool := do
-  let mut i' : Int32 := i
-  let mut arg' : UInt32 := arg
-  let mut args' : UInt32 := args
-  let t1 : Bool ← wasi.unnamed.CheckTypes_46 outside info i' arg' -- :348
-  if (!t1) then
-    return false
-  let t2 : Int32 ← add i' (1 : Int32) -- :349
-  let t3 : Bool ← wasi.unnamed.CheckTypes_46 outside info t2 args'
-  return t3
+/-- `node::wasi::(anonymous namespace)::CheckType`, src/node_wasi.cc:327 -/
+def wasi.unnamed.CheckType (outside : Outside) (value : Ptr) : M Bool := do
+  let t1 : Ptr ← v8.Local_Value.operatorMinusMore value -- :328
+  let t2 : Bool ← outside.v8.v8_Value_IsBigInt t1
+  return t2
 
 end NodeProgram.Gen

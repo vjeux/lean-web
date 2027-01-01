@@ -23,7 +23,6 @@ import NodeProgram.Gen.SrcEncodingBinding
 import NodeProgram.Gen.SrcNodeModules
 import NodeProgram.Gen.SrcNodeProcessMethods
 import NodeProgram.Gen.SrcTimers
-import NodeProgram.Gen.LibraryUnorderedMap2
 import NodeProgram.Gen.SrcNodeUrl
 import NodeProgram.Gen.SrcNodeRealmInlHeader3
 import NodeProgram.Gen.SrcEnvInlHeader4
@@ -851,10 +850,5 @@ def node.binding.GetInternalBinding (outside : Outside) (through : Through) (arg
   outside.v8.v8_ReturnValue_Set_3 t19 t20
   node.Utf8Value.end_Utf8Value module_v
   outside.v8.v8_HandleScope_end_HandleScope scope
-
-/-- `node::binding::global_handle_map_t::~global_handle_map_t`, src/node_binding.cc:313 -/
-def binding.global_handle_map_t.end_global_handle_map_t (outside : Outside) (this : Ptr) : M Unit := do
-  std.unordered_map.end_unordered_map_4 outside (this +ₚ at_binding_global_handle_map_t_map) -- :313
-  node.MutexBase_LibuvMutexTraits.end_MutexBase outside (this +ₚ at_binding_global_handle_map_t_mutex)
 
 end NodeProgram.Gen

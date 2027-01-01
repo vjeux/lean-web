@@ -7,8 +7,8 @@ import NodeProgram.Gen.SrcUtilHeader
 import NodeProgram.Gen.DepsV8IncludeV8PrimitiveHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
-import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
+import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcUtilHeader3
 import NodeProgram.Gen.DepsUvSrcUnixStream2
@@ -16,8 +16,8 @@ import NodeProgram.Gen.SrcUtil2
 import NodeProgram.Gen.SrcSpawnSync
 import NodeProgram.Gen.SrcEnvInlHeader3
 import NodeProgram.Gen.LibraryVectorVectorHeader4
-import NodeProgram.Gen.LibraryVectorVectorHeader5
 import NodeProgram.Gen.DepsUvSrcFsPoll2
+import NodeProgram.Gen.LibraryVectorVectorHeader6
 import NodeProgram.Gen.SrcEnvInlHeader5
 import NodeProgram.Gen.DepsUvSrcUnixCore4
 import NodeProgram.Gen.SrcSpawnSync2
@@ -246,30 +246,30 @@ def node.SyncProcessRunner.end_SyncProcessRunner (outside : Outside) (through : 
       store (Ptr.to 21402 0) true
     node.Assert outside through (Ptr.to 21399 0)
     stop (.check "line 437")
-  std.vector_unique_ptr_allocator.clear through (this +ₚ at_node_SyncProcessRunner_stdio_pipes) -- :439
-  std.unique_ptr.end_unique_ptr_91 (this +ₚ at_node_SyncProcessRunner_cwd_buffer)
-  std.unique_ptr.end_unique_ptr_117 (this +ₚ at_node_SyncProcessRunner_env_buffer)
-  std.unique_ptr.end_unique_ptr_117 (this +ₚ at_node_SyncProcessRunner_args_buffer)
-  std.unique_ptr.end_unique_ptr_91 (this +ₚ at_node_SyncProcessRunner_file_buffer)
-  std.vector_unique_ptr_allocator.end_vector_8 through (this +ₚ at_node_SyncProcessRunner_stdio_pipes)
-  std.vector.end_vector_18 (this +ₚ at_node_SyncProcessRunner_uv_stdio_containers)
+  std.vector_unique_ptr_allocator.clear_7 outside through (this +ₚ at_node_SyncProcessRunner_stdio_pipes) -- :439
+  std.unique_ptr.end_unique_ptr_226 (this +ₚ at_node_SyncProcessRunner_cwd_buffer)
+  std.unique_ptr.end_unique_ptr_98 (this +ₚ at_node_SyncProcessRunner_env_buffer)
+  std.unique_ptr.end_unique_ptr_98 (this +ₚ at_node_SyncProcessRunner_args_buffer)
+  std.unique_ptr.end_unique_ptr_226 (this +ₚ at_node_SyncProcessRunner_file_buffer)
+  std.vector_unique_ptr_allocator.end_vector_15 outside through (this +ₚ at_node_SyncProcessRunner_stdio_pipes)
+  std.vector.end_vector_23 (this +ₚ at_node_SyncProcessRunner_uv_stdio_containers)
 
 /-- `node::SyncProcessRunner::SyncProcessRunner`, src/spawn_sync.cc:407 -/
-def node.SyncProcessRunner.SyncProcessRunner_407 (through : Through) (this : Ptr) (env : Ptr) : M Unit := do
+def node.SyncProcessRunner.SyncProcessRunner_407 (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) : M Unit := do
   let mut env' : Ptr := env
   store (this +ₚ at_node_SyncProcessRunner_max_buffer) (Double.ofWhole (0 : Int32))
   store (this +ₚ at_node_SyncProcessRunner_timeout) (cast UInt64 (0 : Int32))
   store (this +ₚ at_node_SyncProcessRunner_kill_signal) (15 : Int32)
   store (this +ₚ at_node_SyncProcessRunner_uv_loop) Ptr.null
   store (this +ₚ at_node_SyncProcessRunner_stdio_count) (cast UInt32 (0 : Int32))
-  std.vector.vector_133_13 (this +ₚ at_node_SyncProcessRunner_uv_stdio_containers)
-  std.vector_unique_ptr_allocator.vector_133_8 through (this +ₚ at_node_SyncProcessRunner_stdio_pipes)
+  std.vector.vector_133_18 (this +ₚ at_node_SyncProcessRunner_uv_stdio_containers)
+  std.vector_unique_ptr_allocator.vector_133_15 outside through (this +ₚ at_node_SyncProcessRunner_stdio_pipes)
   store (this +ₚ at_node_SyncProcessRunner_stdio_pipes_initialized) false
   zero size_of_uv_process_options_s (this +ₚ at_node_SyncProcessRunner_uv_process_options)
-  std.unique_ptr.unique_ptr_486 (this +ₚ at_node_SyncProcessRunner_file_buffer)
-  std.unique_ptr.unique_ptr_486_2 (this +ₚ at_node_SyncProcessRunner_args_buffer)
-  std.unique_ptr.unique_ptr_486_2 (this +ₚ at_node_SyncProcessRunner_env_buffer)
-  std.unique_ptr.unique_ptr_486 (this +ₚ at_node_SyncProcessRunner_cwd_buffer)
+  std.unique_ptr.unique_ptr_486_4 (this +ₚ at_node_SyncProcessRunner_file_buffer)
+  std.unique_ptr.unique_ptr_486 (this +ₚ at_node_SyncProcessRunner_args_buffer)
+  std.unique_ptr.unique_ptr_486 (this +ₚ at_node_SyncProcessRunner_env_buffer)
+  std.unique_ptr.unique_ptr_486_4 (this +ₚ at_node_SyncProcessRunner_cwd_buffer)
   zero size_of_uv_process_s (this +ₚ at_node_SyncProcessRunner_uv_process)
   store (this +ₚ at_node_SyncProcessRunner_killed) false
   store (this +ₚ at_node_SyncProcessRunner_buffered_output_size) (cast UInt64 (0 : Int32))

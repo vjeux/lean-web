@@ -6,6 +6,7 @@ import NodeProgram.Gen.LibraryMemorySharedPtrHeader
 import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.LibraryUnorderedMap
 import NodeProgram.Gen.SrcNodeOptionsHeader
+import NodeProgram.Gen.LibraryVectorVectorHeader3
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -26,17 +27,17 @@ def options_parser.ArgsInfo.ArgsInfo_302 (this : Ptr) (args : Ptr) (exec_args : 
   let mut args' : Ptr := args
   let mut exec_args' : Ptr := exec_args
   store (this +ₚ at_options_parser_ArgsInfo_underlying) args'
-  std.vector_string_allocator.vector_133 (this +ₚ at_options_parser_ArgsInfo_synthetic_args)
+  std.vector_string_allocator.vector_133_92 (this +ₚ at_options_parser_ArgsInfo_synthetic_args)
   store (this +ₚ at_options_parser_ArgsInfo_exec_args) exec_args'
 
 /-- `node::options_parser::ArgsInfo::~ArgsInfo`, src/node_options-inl.h:293 -/
 def options_parser.ArgsInfo.end_ArgsInfo (this : Ptr) : M Unit := do
-  std.vector_string_allocator.end_vector (this +ₚ at_options_parser_ArgsInfo_synthetic_args) -- :293
+  std.vector_string_allocator.end_vector_92 (this +ₚ at_options_parser_ArgsInfo_synthetic_args) -- :293
 
 /-- `node::options_parser::ArgsInfo::program_name`, src/node_options-inl.h:312 -/
 def options_parser.ArgsInfo.program_name (this : Ptr) : M Ptr := do
   let t1 : Ptr ← load Ptr (this +ₚ at_options_parser_ArgsInfo_underlying) -- :312
-  let t2 : Ptr ← std.vector_string_allocator.at__410 t1 (cast UInt64 (0 : Int32))
+  let t2 : Ptr ← std.vector_string_allocator.at__410_2 t1 (cast UInt64 (0 : Int32))
   return t2
 
 /-- `node::options_parser::RequiresArgumentErr`, src/node_options-inl.h:281 -/
@@ -51,7 +52,7 @@ def OptionsParser.Parse.operatorCall_2 (this : Ptr) : M Unit := do
   let t3 : Ptr ← load Ptr t1 -- :380
   let t4 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
   node.options_parser.RequiresArgumentErr t4 t2
-  std.vector_string_allocator.push_back_454 t3 t4
+  std.vector_string_allocator.push_back_454_6 t3 t4
   std.basic_string_char_char_traits_allocator.end_basic_string t4
 
 /-- `node::options_parser::NegationImpliesBooleanError`, src/node_options-inl.h:285 -/
@@ -67,8 +68,8 @@ def node.options_parser.NotAllowedInEnvErr (result : Ptr) (arg : Ptr) : M Unit :
 /-- `node::options_parser::ArgsInfo::remaining`, src/node_options-inl.h:306 -/
 def options_parser.ArgsInfo.remaining (this : Ptr) : M UInt64 := do
   let t1 : Ptr ← load Ptr (this +ₚ at_options_parser_ArgsInfo_underlying) -- :308
-  let t2 : UInt64 ← std.vector_string_allocator.size t1
-  let t3 : UInt64 ← std.vector_string_allocator.size (this +ₚ at_options_parser_ArgsInfo_synthetic_args)
+  let t2 : UInt64 ← std.vector_string_allocator.size_9 t1
+  let t3 : UInt64 ← std.vector_string_allocator.size_9 (this +ₚ at_options_parser_ArgsInfo_synthetic_args)
   return ((t2 - (cast UInt64 (1 : Int32))) + t3)
 
 /-- `node::options_parser::ArgsInfo::empty`, src/node_options-inl.h:311 -/
@@ -82,7 +83,7 @@ def options_parser.ArgsInfo.first (this : Ptr) : M Ptr := do
   let mut t2 : Ptr := (default : Ptr)
   if t1 then
     let t3 : Ptr ← load Ptr (this +ₚ at_options_parser_ArgsInfo_underlying)
-    let t4 : Ptr ← std.vector_string_allocator.at__410 t3 (cast UInt64 (1 : Int32))
+    let t4 : Ptr ← std.vector_string_allocator.at__410_2 t3 (cast UInt64 (1 : Int32))
     t2 := t4
   else
     let t5 : Ptr ← std.vector_string_allocator.front_421 (this +ₚ at_options_parser_ArgsInfo_synthetic_args)
@@ -104,7 +105,7 @@ def options_parser.ArgsInfo.pop_first (result : Ptr) (this : Ptr) : M Unit := do
     let t6 : Bool := t5
     if t6 then
       let t7 : Ptr ← load Ptr (this +ₚ at_options_parser_ArgsInfo_exec_args) -- :326
-      std.vector_string_allocator.push_back_452 t7 result
+      std.vector_string_allocator.push_back_452_5 t7 result
     let t8 : Ptr ← alloc size_of_std_wrap_iter_2 -- :327
     let t9 : Ptr ← load Ptr (this +ₚ at_options_parser_ArgsInfo_underlying)
     let t10 : Ptr ← alloc size_of_std_wrap_iter_12
@@ -215,7 +216,7 @@ def options_parser.OptionsParser_PerProcessOptions.Parse.loop_403 (this : Ptr) (
     let expansion : Ptr := (t80 +ₚ at_std_pair_string_vector_second)
     let t81 : Ptr ← std.vector_string_allocator.front_425 expansion -- :414
     let t82 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_2682 name t81
-    let t83 : UInt64 ← std.vector_string_allocator.size expansion -- :416
+    let t83 : UInt64 ← std.vector_string_allocator.size_9 expansion -- :416
     if (decide (t83 > (cast UInt64 (1 : Int32)))) then
       let t84 : Ptr ← alloc size_of_std_wrap_iter_2 -- :418
       let t85 : Ptr ← alloc size_of_std_wrap_iter_12
@@ -243,7 +244,7 @@ def OptionsParser.Parse.operatorCall (through : Through) (this : Ptr) (value : P
   let t3 : UInt32 ← load UInt32 (value +ₚ at_OptionsParser_Implication_type) -- :446
   if ((cast Int32 t3) == (cast Int32 node.options_parser.kV8Option)) then
     let t4 : Ptr ← load Ptr t1 -- :447
-    std.vector_string_allocator.push_back_452 t4 (value +ₚ at_OptionsParser_Implication_name)
+    std.vector_string_allocator.push_back_452_5 t4 (value +ₚ at_OptionsParser_Implication_name)
   else
     let t5 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (value +ₚ at_OptionsParser_Implication_target_field) -- :449
     let t6 : Ptr ← load Ptr t2
@@ -365,7 +366,7 @@ def OptionsParser.Parse.operatorCall_4 (this : Ptr) : M Unit := do
   let t3 : Ptr ← load Ptr t1 -- :380
   let t4 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
   node.options_parser.RequiresArgumentErr t4 t2
-  std.vector_string_allocator.push_back_454 t3 t4
+  std.vector_string_allocator.push_back_454_6 t3 t4
   std.basic_string_char_char_traits_allocator.end_basic_string t4
 
 /-- `node::options_parser::OptionsParser::Parse`, src/node_options-inl.h:336 :384 -/
@@ -459,7 +460,7 @@ def options_parser.OptionsParser_PerIsolateOptions.Parse.loop_403 (this : Ptr) (
     let expansion : Ptr := (t80 +ₚ at_std_pair_string_vector_second)
     let t81 : Ptr ← std.vector_string_allocator.front_425 expansion -- :414
     let t82 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_2682 name t81
-    let t83 : UInt64 ← std.vector_string_allocator.size expansion -- :416
+    let t83 : UInt64 ← std.vector_string_allocator.size_9 expansion -- :416
     if (decide (t83 > (cast UInt64 (1 : Int32)))) then
       let t84 : Ptr ← alloc size_of_std_wrap_iter_2 -- :418
       let t85 : Ptr ← alloc size_of_std_wrap_iter_12
@@ -487,7 +488,7 @@ def OptionsParser.Parse.operatorCall_3 (through : Through) (this : Ptr) (value :
   let t3 : UInt32 ← load UInt32 (value +ₚ at_OptionsParser_Implication_type) -- :446
   if ((cast Int32 t3) == (cast Int32 node.options_parser.kV8Option)) then
     let t4 : Ptr ← load Ptr t1 -- :447
-    std.vector_string_allocator.push_back_452 t4 (value +ₚ at_OptionsParser_Implication_name)
+    std.vector_string_allocator.push_back_452_5 t4 (value +ₚ at_OptionsParser_Implication_name)
   else
     let t5 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (value +ₚ at_OptionsParser_Implication_target_field) -- :449
     let t6 : Ptr ← load Ptr t2
@@ -598,12 +599,6 @@ def Convert.AdaptedField.LookupImpl (through : Through) (this : Ptr) (options : 
   let t7 : Ptr ← through.virtual_ZNK4node14options_parser13OptionsParserINS_17PerIsolateOptionsEE15BaseOptionField10LookupImplEPS2_ t1 t6
   return t7
 
-/-- `node::options_parser::OptionsParser::Convert::AdaptedField::~AdaptedField`, src/node_options-inl.h:211 -/
-def Convert.AdaptedField.end_AdaptedField_2 (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2870)
-  std.shared_ptr_EnvironmentOptions.end_shared_ptr through (this +ₚ at_Convert_AdaptedField_original) -- :211
-  OptionsParser.BaseOptionField.end_BaseOptionField_2 this
-
 /-- `node::options_parser::OptionsParser::Convert::AdaptedField::SetBool`, src/node_options-inl.h:219 -/
 def Convert.AdaptedField.SetBool_2 (through : Through) (this : Ptr) (options : Ptr) (value : Bool) : M Unit := do
   let mut options' : Ptr := options
@@ -642,12 +637,6 @@ def Convert.AdaptedField.LookupImpl_2 (through : Through) (this : Ptr) (options 
   let t6 : Ptr ← through.byPointer_Ptr_Ptr t3 t5
   let t7 : Ptr ← through.virtual_ZNK4node14options_parser13OptionsParserINS_18EnvironmentOptionsEE15BaseOptionField10LookupImplEPS2_ t1 t6
   return t7
-
-/-- `node::options_parser::OptionsParser::Convert::AdaptedField::~AdaptedField`, src/node_options-inl.h:211 -/
-def Convert.AdaptedField.end_AdaptedField_3 (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2870)
-  std.shared_ptr_EnvironmentOptions.end_shared_ptr through (this +ₚ at_Convert_AdaptedField_original) -- :211
-  OptionsParser.BaseOptionField.end_BaseOptionField_3 this
 
 /-- `node::options_parser::OptionsParser::Convert::AdaptedField::SetBool`, src/node_options-inl.h:219 -/
 def Convert.AdaptedField.SetBool_3 (through : Through) (this : Ptr) (options : Ptr) (value : Bool) : M Unit := do

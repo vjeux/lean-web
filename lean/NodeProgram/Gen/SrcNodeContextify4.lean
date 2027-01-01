@@ -9,6 +9,7 @@ import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
 import NodeProgram.Gen.DepsV8IncludeV8ValueHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
+import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
 import NodeProgram.Gen.LibraryAtomicAtomicHeader
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcEnvHeader
@@ -21,29 +22,27 @@ import NodeProgram.Gen.DepsV8IncludeV8ContextHeader
 import NodeProgram.Gen.DepsV8IncludeV8SnapshotHeader
 import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.SrcNodeErrorsHeader2
-import NodeProgram.Gen.SrcDebugUtilsInlHeader4
+import NodeProgram.Gen.LibraryVectorVectorHeader3
 import NodeProgram.Gen.SrcTracingTraceEventLegacyInlHeader
 import NodeProgram.Gen.SrcTracingTraceEventHelperHeader
 import NodeProgram.Gen.DepsV8IncludeV8ScriptHeader2
+import NodeProgram.Gen.SrcUtilInlHeader6
 import NodeProgram.Gen.SrcNodeContextify
 import NodeProgram.Gen.SrcNodeContextifyHeader
 import NodeProgram.Gen.SrcNodeErrors5
 import NodeProgram.Gen.SrcCompileCache
-import NodeProgram.Gen.LibraryVectorVectorHeader4
 import NodeProgram.Gen.SrcModuleWrap
 import NodeProgram.Gen.SrcApiEnvironment2
 import NodeProgram.Gen.SrcEnvInlHeader4
 import NodeProgram.Gen.SrcPermissionPermission2
 import NodeProgram.Gen.SrcPermissionPermissionHeader
-import NodeProgram.Gen.SrcUtilInlHeader7
+import NodeProgram.Gen.SrcDebugUtilsInlHeader11
 import NodeProgram.Gen.DepsV8IncludeV8ObjectHeader2
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader2
-import NodeProgram.Gen.DepsV8IncludeCppgcVisitorHeader
 import NodeProgram.Gen.SrcNodeErrorsHeader5
 import NodeProgram.Gen.SrcNodeContextify2
 import NodeProgram.Gen.SrcCompileCache4
 import NodeProgram.Gen.SrcCppgcHelpersInlHeader3
-import NodeProgram.Gen.SrcCppgcHelpersHeader3
 import NodeProgram.Gen.DepsV8IncludeCppgcAllocationHeader
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -193,12 +192,6 @@ def contextify.ContextifyScript.end_ContextifyScript (outside : Outside) (this :
   store ((this +ₚ 8) +ₚ 8) (Ptr.code 2756)
   node.CppgcMixin.end_CppgcMixin outside (this +ₚ 8) -- :1359
   Object.Wrappable.end_Wrappable this
-
-/-- `node::contextify::ContextifyScript::Trace`, src/node_contextify.cc:1350 -/
-def contextify.ContextifyScript.Trace (through : Through) (this : Ptr) (visitor : Ptr) : M Unit := do
-  let mut visitor' : Ptr := visitor
-  node.CppgcMixin.Trace through (this +ₚ 8) visitor' -- :1351
-  cppgc.Visitor.Trace_169 through visitor' (this +ₚ at_contextify_ContextifyScript_script) -- :1352
 
 /-- `node::contextify::ContextifyScript::EvalMachine`, src/node_contextify.cc:1239 :1266 -/
 def contextify.ContextifyScript.EvalMachine.part_1266 (outside : Outside) (through : Through) (env' : Ptr) (display_errors' : Bool) (context_scope : Ptr) (try_catch : Ptr) : M (Option Bool) := do
@@ -1033,30 +1026,6 @@ def contextify.ContextifyContext.PropertyQueryCallback.part_531 (outside : Outsi
       return some answer
   return none
 
-/-- `node::contextify::ContextifyContext::IndexedPropertyEnumeratorCallback`, src/node_contextify.cc:793 :831 -/
-def contextify.ContextifyContext.IndexedPropertyEnumeratorCallback.loop_831 (outside : Outside) (isolate : Ptr) (properties : Ptr) (properties_vec : Ptr) (indices : Ptr) (i₀ : UInt32) : M UInt32 := do
-  let mut i : UInt32 := i₀
-  for _ in Rounds.mk do -- :831
-    let t13 : Ptr ← v8.Local_Array.operatorMinusMore properties
-    let t14 : UInt32 ← outside.v8.v8_Array_Length t13
-    if !(decide (i < t14)) then
-      break
-    let prop : Ptr ← alloc size_of_v8_Local_Value -- :832
-    let t15 : Ptr ← std.vector_Global_allocator.operatorAt_402 outside properties_vec (cast UInt64 i)
-    outside.v8.v8_PersistentBase_Get prop t15 isolate
-    let t16 : Ptr ← v8.Local_Value.operatorMinusMore prop -- :833
-    let t17 : Bool ← outside.v8.v8_Value_IsNumber t16
-    if (!t17) then
-      let t18 : UInt32 := i -- :834
-      let t19 : UInt32 := (t18 + (1 : UInt32))
-      i := t19
-      continue
-    v8.LocalVector_Value.push_back indices prop -- :836
-    let t20 : UInt32 := i
-    let t21 : UInt32 := (t20 + (1 : UInt32))
-    i := t21
-  return i
-
 /-- `node::contextify::ContextifyContext::IndexedPropertyEnumeratorCallback`, src/node_contextify.cc:793 -/
 def contextify.ContextifyContext.IndexedPropertyEnumeratorCallback (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let t1 : Ptr ← v8.PropertyCallbackInfo_Array.GetIsolate args -- :801
@@ -1086,7 +1055,7 @@ def contextify.ContextifyContext.IndexedPropertyEnumeratorCallback (outside : Ou
     outside.v8.v8_HandleScope_end_HandleScope scope -- :822
     return ()
   let properties_vec : Ptr ← alloc size_of_std_vector_Global_allocator -- :824
-  std.vector_Global_allocator.vector_133 outside properties_vec
+  std.vector_Global_allocator.vector_133_6 outside properties_vec
   let t9 : Ptr ← alloc size_of_v8_Maybe_void -- :825
   let t10 : Ptr ← alloc size_of_v8_Local_Context
   v8.Local_Context.Local_360 t10 context
@@ -1095,7 +1064,7 @@ def contextify.ContextifyContext.IndexedPropertyEnumeratorCallback (outside : Ou
   node.FromV8Array outside t9 t10 t11 properties_vec
   let t12 : Bool ← v8.Maybe_void.IsNothing t9
   if t12 then
-    std.vector_Global_allocator.end_vector outside properties_vec -- :826
+    std.vector_Global_allocator.end_vector_6 outside properties_vec -- :826
     outside.v8.v8_HandleScope_end_HandleScope scope
     return ()
   let indices : Ptr ← alloc size_of_v8_LocalVector_Value -- :830
@@ -1112,7 +1081,7 @@ def contextify.ContextifyContext.IndexedPropertyEnumeratorCallback (outside : Ou
   outside.v8.v8_Array_New_2 t23 t24 t25 t26
   outside.v8.v8_ReturnValue_Set_6_4 t22 t23
   v8.LocalVector_Value.end_LocalVector indices
-  std.vector_Global_allocator.end_vector outside properties_vec
+  std.vector_Global_allocator.end_vector_6 outside properties_vec
   outside.v8.v8_HandleScope_end_HandleScope scope
 
 /-- `node::contextify::ContextifyContext::PropertyEnumeratorCallback`, src/node_contextify.cc:762 -/
@@ -1275,11 +1244,5 @@ def contextify.ContextifyContext.New_272.from_376 (outside : Outside) (v8_contex
   node.Utf8Value.end_Utf8Value name_val
   outside.v8.v8_HandleScope_end_HandleScope scope
   return t125
-
-/-- `node::contextify::ContextifyContext::Trace`, src/node_contextify.cc:170 -/
-def contextify.ContextifyContext.Trace (through : Through) (this : Ptr) (visitor : Ptr) : M Unit := do
-  let mut visitor' : Ptr := visitor
-  node.CppgcMixin.Trace through (this +ₚ 8) visitor' -- :171
-  cppgc.Visitor.Trace_169_2 through visitor' (this +ₚ at_contextify_ContextifyContext_context) -- :172
 
 end NodeProgram.Gen

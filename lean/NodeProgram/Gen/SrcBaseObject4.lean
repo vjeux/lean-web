@@ -174,4 +174,9 @@ def BaseObject.MakeWeak.operatorCall (outside : Outside) (through : Through) (th
     stop (.check "line 68")
   through.virtual_ZN4node10BaseObject11OnGCCollectEv obj -- :70
 
+/-- `node::BaseObject::MakeWeak::::__invoke`, src/base_object.cc:61 -/
+def BaseObject.MakeWeak.invoke (outside : Outside) (through : Through) (a0 : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_node_BaseObject_MakeWeak
+  BaseObject.MakeWeak.operatorCall outside through t1 a0
+
 end NodeProgram.Gen

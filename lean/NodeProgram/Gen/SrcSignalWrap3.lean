@@ -60,6 +60,11 @@ def SignalWrap.Start.operatorCall (outside : Outside) (through : Through) (this 
   Context.Scope.end_Scope outside context_scope
   outside.v8.v8_HandleScope_end_HandleScope handle_scope
 
+/-- `node::(anonymous namespace)::SignalWrap::Start::::__invoke`, src/signal_wrap.cc:123 -/
+def SignalWrap.Start.invoke (outside : Outside) (through : Through) (a0 : Ptr) (a1 : Int32) : M Unit := do
+  let t1 : Ptr ← alloc size_of_node_unnamed_SignalWrap_Start
+  SignalWrap.Start.operatorCall outside through t1 a0 a1
+
 /-- `node::(anonymous namespace)::SignalWrap::Close`, src/signal_wrap.cc:97 -/
 def unnamed.SignalWrap.Close (outside : Outside) (through : Through) (this : Ptr) (close_callback : Ptr) : M Unit := do
   let t1 : Bool ← load Bool (this +ₚ at_unnamed_SignalWrap_active) -- :98

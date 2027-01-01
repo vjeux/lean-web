@@ -2,7 +2,6 @@
 import NodeProgram.Gen.SrcUtilHeader
 import NodeProgram.Gen.SrcMemoryTrackerHeader
 import NodeProgram.Gen.LibraryOptional
-import NodeProgram.Gen.LibraryVectorVectorHeader2
 import NodeProgram.Gen.LibraryVectorVectorHeader3
 import NodeProgram.Gen.LibraryVectorVectorHeader4
 
@@ -19,8 +18,8 @@ open Node.Cpp
 def worker.Message.end_Message (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   store this (Ptr.code 2863)
   std.optional_SharedValueConveyor.end_optional outside (this +ₚ at_worker_Message_shared_value_conveyor) -- :52
-  std.vector.end_vector_13 outside through (this +ₚ at_worker_Message_wasm_modules)
-  std.vector_unique_ptr_allocator.end_vector_7 through (this +ₚ at_worker_Message_transferables)
+  std.vector.end_vector_17 outside through (this +ₚ at_worker_Message_wasm_modules)
+  std.vector_unique_ptr_allocator.end_vector_9 through (this +ₚ at_worker_Message_transferables)
   std.vector_shared_ptr_allocator.end_vector_2 through (this +ₚ at_worker_Message_shared_array_buffers)
   std.vector_shared_ptr_allocator.end_vector_2 through (this +ₚ at_worker_Message_array_buffers)
   node.MallocedBuffer_char.end_MallocedBuffer (this +ₚ at_worker_Message_main_message_buf)

@@ -38,11 +38,6 @@ def node.MutexBase_LibuvMutexTraits.MutexBase_267 (outside : Outside) (through :
     node.Assert outside through (Ptr.to 913 0)
     stop (.check "line 268")
 
-/-- `node::ExclusiveAccess::~ExclusiveAccess`, src/node_mutex.h:24 -/
-def node.ExclusiveAccess.end_ExclusiveAccess (outside : Outside) (this : Ptr) : M Unit := do
-  std.unordered_multimap.end_unordered_multimap (this +ₚ at_node_ExclusiveAccess_item) -- :24
-  node.MutexBase_LibuvMutexTraits.end_MutexBase outside (this +ₚ at_node_ExclusiveAccess_mutex)
-
 /-- `node::ExclusiveAccess::ExclusiveAccess`, src/node_mutex.h:26 -/
 def node.ExclusiveAccess.ExclusiveAccess_26 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   node.MutexBase_LibuvMutexTraits.MutexBase_267 outside through (this +ₚ at_node_ExclusiveAccess_mutex)

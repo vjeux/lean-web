@@ -7,13 +7,13 @@ import NodeProgram.Gen.DepsNcryptoNcrypto
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader
 import NodeProgram.Gen.SrcCryptoCryptoKeys
 import NodeProgram.Gen.SrcCryptoCryptoUtil
-import NodeProgram.Gen.DepsNcryptoNcrypto4
+import NodeProgram.Gen.DepsNcryptoNcrypto5
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader2
 import NodeProgram.Gen.LibraryOptional6
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader3
 import NodeProgram.Gen.LibraryOptional7
-import NodeProgram.Gen.DepsNcryptoNcrypto14
-import NodeProgram.Gen.SrcCryptoCryptoUtilHeader12
+import NodeProgram.Gen.DepsNcryptoNcrypto13
+import NodeProgram.Gen.SrcCryptoCryptoUtilHeader11
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 

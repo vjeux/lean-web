@@ -333,7 +333,7 @@ def sqlite.Database.IsInDestructor (this : Ptr) : M Bool := do
 
 /-- `node::sqlite::NodeVTabCursor::~NodeVTabCursor`, src/node_sqlite.h:686 -/
 def sqlite.NodeVTabCursor.end_NodeVTabCursor (outside : Outside) (this : Ptr) : M Unit := do
-  std.vector.end_vector_9 (this +ₚ at_sqlite_NodeVTabCursor_hidden_values) -- :686
+  std.vector.end_vector_12 (this +ₚ at_sqlite_NodeVTabCursor_hidden_values) -- :686
   v8.Global_Value.end_Global outside (this +ₚ at_sqlite_NodeVTabCursor_current_row)
   v8.Global_Object.end_Global outside (this +ₚ at_sqlite_NodeVTabCursor_iterator)
 
@@ -341,7 +341,7 @@ def sqlite.NodeVTabCursor.end_NodeVTabCursor (outside : Outside) (this : Ptr) : 
 def sqlite.NodeVTabCursor.NodeVTabCursor_686 (this : Ptr) : M Unit := do
   v8.Global_Object.Global_354 (this +ₚ at_sqlite_NodeVTabCursor_iterator)
   v8.Global_Value.Global_354 (this +ₚ at_sqlite_NodeVTabCursor_current_row)
-  std.vector.vector_133_6 (this +ₚ at_sqlite_NodeVTabCursor_hidden_values)
+  std.vector.vector_133_9 (this +ₚ at_sqlite_NodeVTabCursor_hidden_values)
   store (this +ₚ at_sqlite_NodeVTabCursor_closing) false
 
 /-- `node::sqlite::DatabaseLimits::SelfSize`, src/node_sqlite.h:675 -/

@@ -9,6 +9,7 @@ import NodeProgram.Gen.DepsV8IncludeV8ScriptHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcNodeContextDataHeader
+import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
 import NodeProgram.Gen.LibraryAtomicAtomicHeader
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcCppgcHelpersInlHeader
@@ -24,6 +25,7 @@ import NodeProgram.Gen.SrcUtil2
 import NodeProgram.Gen.SrcNodeBuffer2
 import NodeProgram.Gen.DepsV8IncludeV8TracedHandleHeader
 import NodeProgram.Gen.SrcEnvInlHeader2
+import NodeProgram.Gen.LibraryVectorVectorHeader3
 import NodeProgram.Gen.SrcTracingTraceEventLegacyInlHeader
 import NodeProgram.Gen.SrcTracingTraceEventHelperHeader
 
@@ -173,9 +175,9 @@ def node.contextify.MeasureMemory (outside : Outside) (through : Through) (args 
   v8.Local_Resolver.Local_360 t22 resolver
   outside.v8.v8_MeasureMemoryDelegate_Default delegate isolate t21 t22 mode
   let t23 : Ptr ← alloc size_of_std_unique_ptr_99 -- :2009
-  std.unique_ptr.unique_ptr_221_17 through t23 delegate
+  std.unique_ptr.unique_ptr_221_18 through t23 delegate
   let t24 : Bool ← outside.v8.v8_Isolate_MeasureMemory isolate t23 execution
-  std.unique_ptr.end_unique_ptr_118 through t23
+  std.unique_ptr.end_unique_ptr_145 through t23
   let promise : Ptr ← alloc size_of_v8_Local_Promise -- :2011
   let t25 : Ptr ← v8.Local_Resolver.operatorMinusMore resolver
   outside.v8.v8_Promise_Resolver_GetPromise promise t25
@@ -184,7 +186,7 @@ def node.contextify.MeasureMemory (outside : Outside) (through : Through) (args 
   let t27 : Ptr ← alloc size_of_v8_Local_Promise
   v8.Local_Promise.Local_360 t27 promise
   outside.v8.v8_ReturnValue_Set_7 t26 t27
-  std.unique_ptr.end_unique_ptr_118 through delegate
+  std.unique_ptr.end_unique_ptr_145 through delegate
 
 /-- `node::contextify::WatchdogHasPendingSigint`, src/node_contextify.cc:1988 -/
 def node.contextify.WatchdogHasPendingSigint (outside : Outside) (args : Ptr) : M Unit := do
@@ -659,6 +661,30 @@ def contextify.ContextifyContext.Get_484_5 (outside : Outside) (args : Ptr) : M 
   v8.PropertyCallbackInfo_Integer.HolderV2 t1 args
   let t2 : Ptr ← contextify.ContextifyContext.Get_492 outside t1
   return t2
+
+/-- `node::contextify::ContextifyContext::IndexedPropertyEnumeratorCallback`, src/node_contextify.cc:793 :831 -/
+def contextify.ContextifyContext.IndexedPropertyEnumeratorCallback.loop_831 (outside : Outside) (isolate : Ptr) (properties : Ptr) (properties_vec : Ptr) (indices : Ptr) (i₀ : UInt32) : M UInt32 := do
+  let mut i : UInt32 := i₀
+  for _ in Rounds.mk do -- :831
+    let t13 : Ptr ← v8.Local_Array.operatorMinusMore properties
+    let t14 : UInt32 ← outside.v8.v8_Array_Length t13
+    if !(decide (i < t14)) then
+      break
+    let prop : Ptr ← alloc size_of_v8_Local_Value -- :832
+    let t15 : Ptr ← std.vector_Global_allocator.operatorAt_402_6 outside properties_vec (cast UInt64 i)
+    outside.v8.v8_PersistentBase_Get prop t15 isolate
+    let t16 : Ptr ← v8.Local_Value.operatorMinusMore prop -- :833
+    let t17 : Bool ← outside.v8.v8_Value_IsNumber t16
+    if (!t17) then
+      let t18 : UInt32 := i -- :834
+      let t19 : UInt32 := (t18 + (1 : UInt32))
+      i := t19
+      continue
+    v8.LocalVector_Value.push_back indices prop -- :836
+    let t20 : UInt32 := i
+    let t21 : UInt32 := (t20 + (1 : UInt32))
+    i := t21
+  return i
 
 /-- `node::contextify::ContextifyContext::Get`, src/node_contextify.cc:484 -/
 def contextify.ContextifyContext.Get_484 (outside : Outside) (args : Ptr) : M Ptr := do

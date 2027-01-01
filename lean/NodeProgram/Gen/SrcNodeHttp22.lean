@@ -2,7 +2,6 @@
 import NodeProgram.Gen.LibraryString
 import NodeProgram.Gen.SrcNodeErrors
 import NodeProgram.Gen.LibraryString2
-import NodeProgram.Gen.DepsUvSrcUvCommon
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcUtilInlHeader3
@@ -33,15 +32,15 @@ open Node.Cpp
 
 /-- `node::http2::Http2Stream::EmitStatistics::::(lambda at ../src/node_http2.cc:787:23)`, src/node_http2.cc:787 -/
 def Http2Stream.EmitStatistics.lambda_787 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  std.unique_ptr.unique_ptr_221_20 this unnamed'
+  std.unique_ptr.unique_ptr_221_21 this unnamed'
 
 /-- `node::http2::Http2Session::EmitStatistics::::~(lambda at ../src/node_http2.cc:837:23)`, src/node_http2.cc:837 -/
 def Http2Session.EmitStatistics.lambda (this : Ptr) : M Unit := do
-  std.unique_ptr.end_unique_ptr_125 this -- :837
+  std.unique_ptr.end_unique_ptr_156 this -- :837
 
 /-- `node::http2::Http2Session::EmitStatistics::::(lambda at ../src/node_http2.cc:837:23)`, src/node_http2.cc:837 -/
 def Http2Session.EmitStatistics.lambda_837 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  std.unique_ptr.unique_ptr_221_19 this unnamed'
+  std.unique_ptr.unique_ptr_221_20 this unnamed'
 
 /-- `node::http2::RefreshDefaultSettings`, src/node_http2.cc:3053 -/
 def node.http2.RefreshDefaultSettings (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
@@ -253,12 +252,6 @@ def Http2Session.HandleHeadersFrame.operatorCall (outside : Outside) (through : 
     let t19 : Ptr ← node.MaybeStackBuffer_Value_32.operatorAt_548 outside through t3 t17
     let t20 : Ptr ← v8.Local_Value.operatorIs_360 t19 t16
 
-/-- `node::http2::Http2StreamListener::OnStreamAlloc`, src/node_http2.cc:1593 -/
-def http2.Http2StreamListener.OnStreamAlloc (result : Ptr) (this : Ptr) (size' : UInt64) : M Unit := do
-  let mut size'2 : UInt64 := size'
-  uv_buf_init result Ptr.null (cast UInt32 size'2) -- :1596
-  return ()
-
 /-- `node::http2::TranslateNghttp2ErrorCode`, src/node_http2.cc:1294 -/
 def node.http2.TranslateNghttp2ErrorCode (libErrorCode : Int32) : M UInt32 := do
   let mut libErrorCode' : Int32 := libErrorCode
@@ -365,7 +358,7 @@ def http2.Http2Session.CheckAllocatedSize (outside : Outside) (through : Through
 /-- `node::http2::Http2Session::Callbacks::Callbacks`, src/node_http2.cc:520 -/
 def Http2Session.Callbacks.Callbacks_520 (outside : Outside) (through : Through) (this : Ptr) (kHasGetPaddingCallback : Bool) : M Unit := do
   let mut kHasGetPaddingCallback' : Bool := kHasGetPaddingCallback
-  std.unique_ptr.unique_ptr_196_30 through (this +ₚ at_Http2Session_Callbacks_callbacks)
+  std.unique_ptr.unique_ptr_196_34 through (this +ₚ at_Http2Session_Callbacks_callbacks)
   let callbacks_ : Ptr ← alloc 8 -- :521
   let t1 : Int32 ← outside.nghttp2.nghttp2_session_callbacks_new callbacks_ -- :522
   if (!(t1 == (0 : Int32))) then
@@ -378,7 +371,7 @@ def Http2Session.Callbacks.Callbacks_520 (outside : Outside) (through : Through)
     node.Assert outside through (Ptr.to 15252 0)
     stop (.check "line 522")
   let t3 : Ptr ← load Ptr callbacks_ -- :523
-  std.unique_ptr.reset_26 through (this +ₚ at_Http2Session_Callbacks_callbacks) t3
+  std.unique_ptr.reset_30 through (this +ₚ at_Http2Session_Callbacks_callbacks) t3
   let t4 : Ptr ← load Ptr callbacks_ -- :525
   outside.nghttp2.nghttp2_session_callbacks_set_on_begin_frame_callback t4 (Ptr.code 1164)
   let t5 : Ptr ← load Ptr callbacks_ -- :527

@@ -2,26 +2,38 @@
 import NodeProgram.Gen.LibraryStringView
 import NodeProgram.Gen.DepsV8IncludeV8HandleBaseHeader
 import NodeProgram.Gen.LibraryString2
+import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
+import NodeProgram.Gen.SrcUtilHeader
+import NodeProgram.Gen.DepsV8IncludeV8PrimitiveHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
+import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
+import NodeProgram.Gen.LibrarySstream
 import NodeProgram.Gen.SrcNodeRealmInlHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
+import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
 import NodeProgram.Gen.DepsV8IncludeV8MemorySpanHeader
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcUtilInlHeader4
+import NodeProgram.Gen.SrcEnv2
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
 import NodeProgram.Gen.SrcNodeRealmInlHeader2
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
 import NodeProgram.Gen.SrcUtil2
+import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.SrcUtilInlHeader5
 import NodeProgram.Gen.SrcUtil3
-import NodeProgram.Gen.SrcUtilInlHeader6
+import NodeProgram.Gen.LibraryMemoryUniquePtrHeader5
 import NodeProgram.Gen.LibraryVectorVectorHeader5
 import NodeProgram.Gen.SrcEnvInlHeader5
+import NodeProgram.Gen.SrcEnv5
+import NodeProgram.Gen.SrcUtilInlHeader7
 import NodeProgram.Gen.SrcNodeV82
+import NodeProgram.Gen.SrcNodeProfiling2
 import NodeProgram.Gen.LibraryVectorVectorHeader8
 import NodeProgram.Gen.SrcNodeV83
 import NodeProgram.Gen.DepsV8IncludeCppgcHeapStatisticsHeader3
 import NodeProgram.Gen.SrcNodeRealmInlHeader6
+import NodeProgram.Gen.SrcNodeErrorsHeader7
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -348,6 +360,146 @@ def node.v8_utils.GetCppHeapStatistics (outside : Outside) (through : Through) (
   outside.v8.v8_ReturnValue_Set_3 t13 t14
   cppgc.HeapStatistics.end_HeapStatistics stats
   outside.v8.v8_HandleScope_end_HandleScope handle_scope
+
+/-- `node::v8_utils::StopHeapProfile`, src/node_v8.cc:315 -/
+def node.v8_utils.StopHeapProfile (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :316
+  let mut env : Ptr := t1
+  let t2 : Ptr ← node.Environment.isolate env -- :317
+  let mut isolate : Ptr := t2
+  let profile : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :318
+  std.basic_string_char_char_traits_allocator.basic_string_1006 profile
+  let t3 : Bool ← node.SerializeHeapProfile outside through isolate profile -- :319
+  let mut success : Bool := t3
+  if success then -- :320
+    let t4 : Ptr ← outside.v8.v8_Isolate_GetHeapProfiler isolate -- :321
+    outside.v8.v8_HeapProfiler_StopSamplingHeapProfiler t4
+    let result' : Ptr ← alloc size_of_v8_Local_Value -- :322
+    v8.Local_Value.Local_371 result'
+    let t5 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :323
+    let t6 : Ptr ← alloc size_of_v8_Local_Context
+    node.Environment.context through t6 env
+    let t7 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+    std.basic_string_char_char_traits_allocator.operator_basic_string_view t7 profile
+    node.ToV8Value_8 outside through t5 t6 t7 isolate
+    let t8 : Bool ← v8.MaybeLocal_Value.ToLocal t5 result'
+    if t8 then
+      let t9 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :324
+      v8.FunctionCallbackInfo_Value.GetReturnValue t9 args
+      let t10 : Ptr ← alloc size_of_v8_Local_Value
+      v8.Local_Value.Local_360_2 t10 result'
+      outside.v8.v8_ReturnValue_Set_2 t9 t10
+  else
+    let t11 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :327
+    std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 19055 0)
+    node.THROW_ERR_HEAP_PROFILE_NOT_STARTED outside through isolate t11
+  std.basic_string_char_char_traits_allocator.end_basic_string profile
+
+/-- `node::v8_utils::StartHeapProfile`, src/node_v8.cc:303 -/
+def node.v8_utils.StartHeapProfile (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← v8.FunctionCallbackInfo_Value.GetIsolate args -- :304
+  let mut isolate : Ptr := t1
+  let options : Ptr ← alloc size_of_node_HeapProfileOptions -- :305
+  node.ParseHeapProfileOptions outside through options args
+  let t2 : Ptr ← outside.v8.v8_Isolate_GetHeapProfiler isolate -- :307
+  let t3 : UInt64 ← load UInt64 (options +ₚ at_node_HeapProfileOptions_sample_interval)
+  let t4 : Int32 ← load Int32 (options +ₚ at_node_HeapProfileOptions_stack_depth)
+  let t5 : UInt32 ← load UInt32 (options +ₚ at_node_HeapProfileOptions_flags)
+  let t6 : Bool ← outside.v8.v8_HeapProfiler_StartSamplingHeapProfiler t2 t3 t4 t5
+  if t6 then
+    return () -- :309
+  let t7 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :311
+  std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 19056 0)
+  node.THROW_ERR_HEAP_PROFILE_HAVE_BEEN_STARTED outside through isolate t7
+
+/-- `node::v8_utils::StopCpuProfile`, src/node_v8.cc:282 -/
+def node.v8_utils.StopCpuProfile (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :283
+  let mut env : Ptr := t1
+  let t2 : Ptr ← node.Environment.isolate env -- :284
+  let mut isolate : Ptr := t2
+  let t3 : Ptr ← alloc size_of_v8_Local_Value -- :285
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t3 args (0 : Int32)
+  let t4 : Ptr ← v8.Local_Value.operatorMinusMore t3
+  let t5 : Bool ← outside.v8.v8_Value_IsUint32 t4
+  if (!t5) then
+    let t6 : Bool ← load Bool (Ptr.to 19059 0)
+    if !t6 then
+      store ((Ptr.to 19057 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19058 0)
+      store ((Ptr.to 19057 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3667 0)
+      store ((Ptr.to 19057 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19060 0)
+      store (Ptr.to 19059 0) true
+    node.Assert outside through (Ptr.to 19057 0)
+    stop (.check "line 285")
+  let t7 : Ptr ← alloc size_of_v8_Maybe_unsigned_int -- :286
+  let t8 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t8 args (0 : Int32)
+  let t9 : Ptr ← v8.Local_Value.operatorMinusMore t8
+  let t10 : Ptr ← alloc size_of_v8_Local_Context
+  node.Environment.context through t10 env
+  outside.v8.v8_Value_Uint32Value t7 t9 t10
+  let t11 : UInt32 ← v8.Maybe_unsigned_int.FromJust_99 outside t7
+  let mut profile_id : UInt32 := t11
+  let t12 : Ptr ← node.Environment.StopCpuProfile outside env profile_id -- :287
+  let mut profile : Ptr := t12
+  if (!(profile != Ptr.null)) then -- :288
+    let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :289
+    std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 19061 0)
+    node.THROW_ERR_CPU_PROFILE_NOT_STARTED outside through isolate t13
+    return ()
+  let json_out_stream : Ptr ← alloc size_of_std_unique_ptr_146 -- :292
+  std.make_unique_131 json_out_stream
+  let t14 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get json_out_stream -- :293
+  outside.v8.v8_CpuProfile_Serialize profile t14 v8.CpuProfile.kJSON
+  outside.v8.v8_CpuProfile_Delete profile -- :295
+  let ret : Ptr ← alloc size_of_v8_Local_Value -- :296
+  v8.Local_Value.Local_371 ret
+  let t15 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :297
+  let t16 : Ptr ← alloc size_of_v8_Local_Context
+  node.Environment.context through t16 env
+  let t17 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  let t18 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
+  let t19 : Ptr ← std.unique_ptr.operatorMinusMore json_out_stream
+  let t20 : Ptr ← node.JSONOutputStream.out_stream t19
+  std.basic_ostringstream_char_char_traits_allocator.str_1097 t18 t20
+  std.basic_string_char_char_traits_allocator.operator_basic_string_view t17 t18
+  node.ToV8Value_8 outside through t15 t16 t17 isolate
+  let t21 : Bool ← v8.MaybeLocal_Value.ToLocal t15 ret
+  let t22 : Bool := t21
+  std.basic_string_char_char_traits_allocator.end_basic_string t18
+  if t22 then
+    let t23 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :299
+    v8.FunctionCallbackInfo_Value.GetReturnValue t23 args
+    let t24 : Ptr ← alloc size_of_v8_Local_Value
+    v8.Local_Value.Local_360_2 t24 ret
+    outside.v8.v8_ReturnValue_Set_2 t23 t24
+  std.unique_ptr.end_unique_ptr_197 through json_out_stream
+
+/-- `node::v8_utils::StartCpuProfile`, src/node_v8.cc:269 -/
+def node.v8_utils.StartCpuProfile (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :270
+  let mut env : Ptr := t1
+  let t2 : Ptr ← node.Environment.isolate env -- :271
+  let mut isolate : Ptr := t2
+  let options : Ptr ← alloc size_of_node_CpuProfileOptions -- :272
+  node.ParseCpuProfileOptions outside through options args
+  let result' : Ptr ← alloc size_of_v8_CpuProfilingResult -- :273
+  node.Environment.StartCpuProfile outside through result' env options
+  let t3 : Int32 ← load Int32 (result' +ₚ at_v8_CpuProfilingResult_status) -- :274
+  if (t3 == v8.CpuProfilingStatus.kErrorTooManyProfilers) then
+    let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :275
+    std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 19062 0)
+    node.THROW_ERR_CPU_PROFILE_TOO_MANY outside through isolate t4
+    return ()
+  else
+    let t5 : Int32 ← load Int32 (result' +ₚ at_v8_CpuProfilingResult_status) -- :277
+    if (t5 == v8.CpuProfilingStatus.kStarted) then
+      let t6 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :278
+      v8.FunctionCallbackInfo_Value.GetReturnValue t6 args
+      let t7 : Ptr ← alloc size_of_v8_Local_Number
+      let t8 : UInt32 ← load UInt32 (result' +ₚ at_v8_CpuProfilingResult_id)
+      v8.Number.New_810 outside t7 isolate t8
+      outside.v8.v8_ReturnValue_Set_2_3 t6 t7
 
 /-- `node::v8_utils::BindingData::Deserialize`, src/node_v8.cc:164 -/
 def v8_utils.BindingData.Deserialize (outside : Outside) (through : Through) (context : Ptr) (holder : Ptr) (index : Int32) (info : Ptr) : M Unit := do

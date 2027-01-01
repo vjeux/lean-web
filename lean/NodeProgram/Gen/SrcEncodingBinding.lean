@@ -100,7 +100,7 @@ def encoding_binding.BindingData.EncodeUtf8String.part_311 (outside : Outside) (
   let t14 : Bool ← std.unique_ptr.operator_bool bs -- :318
   if (!t14) then
     node.THROW_ERR_MEMORY_ALLOCATION_FAILED_2 outside through isolate -- :319
-    std.unique_ptr.end_unique_ptr_94 outside bs -- :320
+    std.unique_ptr.end_unique_ptr_99 outside bs -- :320
     return ()
   let t15 : Ptr ← v8.Local_String.operatorMinusMore source -- :323
   let t16 : Ptr ← std.unique_ptr.operatorMinusMore bs
@@ -120,7 +120,7 @@ def encoding_binding.BindingData.EncodeUtf8String.part_311 (outside : Outside) (
   v8.Local_ArrayBuffer.Local_360 t24 ab
   outside.v8.v8_Uint8Array_New t23 t24 (cast UInt64 (0 : Int32)) length
   outside.v8.v8_ReturnValue_Set_3_2 t22 t23
-  std.unique_ptr.end_unique_ptr_94 outside bs -- :329
+  std.unique_ptr.end_unique_ptr_99 outside bs -- :329
   return ()
 
 /-- `node::encoding_binding::BindingData::EncodeUtf8String`, src/encoding_binding.cc:301 :367 -/
@@ -165,7 +165,7 @@ def encoding_binding.BindingData.EncodeUtf8String.part_367 (outside : Outside) (
   v8.Local_ArrayBuffer.Local_360 t57 ab'
   outside.v8.v8_Uint8Array_New t56 t57 (cast UInt64 (0 : Int32)) utf8_length
   outside.v8.v8_ReturnValue_Set_3_2 t55 t56
-  std.unique_ptr.end_unique_ptr_94 outside bs' -- :381
+  std.unique_ptr.end_unique_ptr_99 outside bs' -- :381
   node.MaybeStackBuffer_unsigned_short_4096.end_MaybeStackBuffer utf16_buffer
   return ()
 
@@ -216,7 +216,7 @@ def encoding_binding.BindingData.EncodeUtf8String.from_386 (outside : Outside) (
   v8.Local_ArrayBuffer.Local_360 t71 ab'2
   outside.v8.v8_Uint8Array_New t70 t71 (cast UInt64 (0 : Int32)) utf8_length
   outside.v8.v8_ReturnValue_Set_3_2 t69 t70
-  std.unique_ptr.end_unique_ptr_94 outside bs'2
+  std.unique_ptr.end_unique_ptr_99 outside bs'2
   return ()
 
 /-- `node::encoding_binding::BindingData::EncodeUtf8String`, src/encoding_binding.cc:301 :332 -/

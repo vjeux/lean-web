@@ -8,27 +8,26 @@ import NodeProgram.Gen.DepsNcryptoNcryptoHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
-import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcEnvInlHeader
+import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcNodeBuffer
 import NodeProgram.Gen.SrcNodeErrorsHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
-import NodeProgram.Gen.LibraryMemoryUniquePtrHeader4
+import NodeProgram.Gen.LibraryOptional2
 import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.SrcNodeErrorsHeader2
 import NodeProgram.Gen.DepsNcryptoNcrypto2
 import NodeProgram.Gen.DepsNcryptoNcrypto3
 import NodeProgram.Gen.SrcCryptoCryptoKeysHeader
-import NodeProgram.Gen.DepsNcryptoNcrypto4
 import NodeProgram.Gen.DepsNcryptoNcrypto5
 import NodeProgram.Gen.SrcCryptoCryptoKeys2
+import NodeProgram.Gen.SrcCryptoCryptoPkcs12Header
 import NodeProgram.Gen.SrcCryptoCryptoUtil3
 import NodeProgram.Gen.SrcCryptoCryptoKeys3
-import NodeProgram.Gen.SrcCryptoCryptoPkcs12Header
-import NodeProgram.Gen.SrcCryptoCryptoX5092
-import NodeProgram.Gen.DepsNcryptoNcryptoHeader8
 import NodeProgram.Gen.SrcCryptoCryptoContext3
+import NodeProgram.Gen.DepsNcryptoNcryptoHeader7
+import NodeProgram.Gen.SrcCryptoCryptoX5093
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -53,7 +52,7 @@ def node.crypto.ParsePKCS12Bundle.part_51 (outside : Outside) (through : Through
     let t23 : Ptr ← alloc size_of_std_optional_unsigned_long
     std.optional_unsigned_long.optional_690_4 t23 err
     ncrypto.Result.Result_300_3 outside through result t22 t23
-    std.unique_ptr.end_unique_ptr_19 through p12
+    std.unique_ptr_PKCS12_st_FunctionDeleter.end_unique_ptr through p12
     ncrypto.ClearErrorOnReturn.end_ClearErrorOnReturn outside clear_error_on_return
     return ()
   let t24 : Ptr ← alloc 4 -- :70
@@ -61,7 +60,7 @@ def node.crypto.ParsePKCS12Bundle.part_51 (outside : Outside) (through : Through
   let t25 : Ptr ← alloc size_of_std_optional_unsigned_long
   std.optional_unsigned_long.optional_690_4 t25 err
   ncrypto.Result.Result_300_3 outside through result t24 t25
-  std.unique_ptr.end_unique_ptr_19 through p12
+  std.unique_ptr_PKCS12_st_FunctionDeleter.end_unique_ptr through p12
   ncrypto.ClearErrorOnReturn.end_ClearErrorOnReturn outside clear_error_on_return
   return ()
 
@@ -104,7 +103,7 @@ def node.crypto.ParsePKCS12Bundle (outside : Outside) (through : Through) (resul
     return ()
   let p12 : Ptr ← alloc size_of_std_unique_ptr_PKCS12_st_FunctionDeleter -- :44
   let t15 : Ptr ← load Ptr p12_ptr
-  std.unique_ptr.unique_ptr_202_18 through p12 t15
+  std.unique_ptr_PKCS12_st_FunctionDeleter.unique_ptr_202 through p12 t15
   let pkey_ptr : Ptr ← alloc 8 -- :46
   store pkey_ptr Ptr.null
   let cert_ptr : Ptr ← alloc 8 -- :47
@@ -123,10 +122,10 @@ def node.crypto.ParsePKCS12Bundle (outside : Outside) (through : Through) (resul
   let t27 : Ptr ← load Ptr cert_ptr -- :75
   ncrypto.X509Pointer.reset through (contents +ₚ at_crypto_PKCS12Contents_cert) t27
   let t28 : Ptr ← load Ptr ca_ptr -- :76
-  std.unique_ptr.reset_20 outside (contents +ₚ at_crypto_PKCS12Contents_ca) t28
+  std.unique_ptr.reset_21 outside (contents +ₚ at_crypto_PKCS12Contents_ca) t28
   ncrypto.Result.Result_298_3 outside through result contents -- :77
   crypto.PKCS12Contents.end_PKCS12Contents outside through contents
-  std.unique_ptr.end_unique_ptr_19 through p12
+  std.unique_ptr_PKCS12_st_FunctionDeleter.end_unique_ptr through p12
   ncrypto.ClearErrorOnReturn.end_ClearErrorOnReturn outside clear_error_on_return
   return ()
 
@@ -193,7 +192,7 @@ def crypto.unnamed.ParsePKCS12.part_120 (outside : Outside) (through : Through) 
   else if t27 == (2 : Int32) then
     let t30 : Ptr ← alloc 4 -- :130
     store t30 (0 : Int32)
-    let t31 : UInt64 ← std.optional_unsigned_long.value_or_857 (parsed +ₚ at_ncrypto_Result_openssl_error_3) t30
+    let t31 : UInt64 ← std.optional_unsigned_long.value_or_857_3 (parsed +ₚ at_ncrypto_Result_openssl_error_3) t30
     node.crypto.ThrowCryptoError outside through env t31 (Ptr.to 5677 0)
     ncrypto.Result.end_Result_2 outside through parsed
     std.basic_string_char_char_traits_allocator.end_basic_string pass_storage

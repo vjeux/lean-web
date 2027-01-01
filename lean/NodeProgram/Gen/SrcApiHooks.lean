@@ -15,4 +15,8 @@ def node.RunAtExit (through : Through) (env : Ptr) : M Unit := do
   let mut env' : Ptr := env
   node.Environment.RunAtExitCallbacks through env' -- :24
 
+/-- `node::CleanupHookThunk::CleanupHookThunk`, src/api/hooks.cc:129 -/
+def node.CleanupHookThunk.CleanupHookThunk_129 (this : Ptr) : M Unit := do
+  store (this +ₚ at_node_CleanupHookThunk_running) false
+
 end NodeProgram.Gen

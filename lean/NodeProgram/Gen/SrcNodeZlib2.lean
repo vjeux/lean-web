@@ -66,9 +66,8 @@ def CompressionStream.AfterThreadPoolWork.operatorCall (outside : Outside) (thro
 
 /-- `node::(anonymous namespace)::CompressionStream::AfterThreadPoolWork::::(lambda at ../src/node_zlib.cc:653:40)`, src/node_zlib.cc:653 -/
 def CompressionStream.AfterThreadPoolWork.lambda_653_2 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr unnamed'
-  store t1 t2
+  let t1 : Ptr ← load Ptr unnamed'
+  store this t1
 
 /-- `node::(anonymous namespace)::CompressionStream::Write`, src/node_zlib.cc:542 :568 -/
 def unnamed.CompressionStream_ZstdDecompressContext.Write_542.part_568 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (context : Ptr) (in_off : Ptr) (in_len : Ptr) (in_₀ : Ptr) : M (Option Unit × Ptr) := do
@@ -229,9 +228,8 @@ def CompressionStream.AfterThreadPoolWork.operatorCall_2 (outside : Outside) (th
 
 /-- `node::(anonymous namespace)::CompressionStream::AfterThreadPoolWork::::(lambda at ../src/node_zlib.cc:653:40)`, src/node_zlib.cc:653 -/
 def CompressionStream.AfterThreadPoolWork.lambda_653_3 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr unnamed'
-  store t1 t2
+  let t1 : Ptr ← load Ptr unnamed'
+  store this t1
 
 /-- `node::(anonymous namespace)::CompressionStream::Write`, src/node_zlib.cc:542 :568 -/
 def unnamed.CompressionStream_ZstdCompressContext.Write_542.part_568 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (context : Ptr) (in_off : Ptr) (in_len : Ptr) (in_₀ : Ptr) : M (Option Unit × Ptr) := do
@@ -392,9 +390,8 @@ def CompressionStream.AfterThreadPoolWork.operatorCall_3 (outside : Outside) (th
 
 /-- `node::(anonymous namespace)::CompressionStream::AfterThreadPoolWork::::(lambda at ../src/node_zlib.cc:653:40)`, src/node_zlib.cc:653 -/
 def CompressionStream.AfterThreadPoolWork.lambda_653_4 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr unnamed'
-  store t1 t2
+  let t1 : Ptr ← load Ptr unnamed'
+  store this t1
 
 /-- `node::(anonymous namespace)::CompressionStream::Write`, src/node_zlib.cc:542 :568 -/
 def unnamed.CompressionStream_BrotliDecoderContext.Write_542.part_568 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (context : Ptr) (in_off : Ptr) (in_len : Ptr) (in_₀ : Ptr) : M (Option Unit × Ptr) := do
@@ -555,9 +552,8 @@ def CompressionStream.AfterThreadPoolWork.operatorCall_4 (outside : Outside) (th
 
 /-- `node::(anonymous namespace)::CompressionStream::AfterThreadPoolWork::::(lambda at ../src/node_zlib.cc:653:40)`, src/node_zlib.cc:653 -/
 def CompressionStream.AfterThreadPoolWork.lambda_653_5 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr unnamed'
-  store t1 t2
+  let t1 : Ptr ← load Ptr unnamed'
+  store this t1
 
 /-- `node::(anonymous namespace)::CompressionStream::Write`, src/node_zlib.cc:542 :568 -/
 def unnamed.CompressionStream_BrotliEncoderContext.Write_542.part_568 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (context : Ptr) (in_off : Ptr) (in_len : Ptr) (in_₀ : Ptr) : M (Option Unit × Ptr) := do
@@ -723,9 +719,8 @@ def CompressionStream.AfterThreadPoolWork.operatorCall_5 (outside : Outside) (th
 
 /-- `node::(anonymous namespace)::CompressionStream::AfterThreadPoolWork::::(lambda at ../src/node_zlib.cc:653:40)`, src/node_zlib.cc:653 -/
 def CompressionStream.AfterThreadPoolWork.lambda_653 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr unnamed'
-  store t1 t2
+  let t1 : Ptr ← load Ptr unnamed'
+  store this t1
 
 /-- `node::(anonymous namespace)::CompressionStream::Write`, src/node_zlib.cc:542 :568 -/
 def unnamed.CompressionStream_ZlibContext.Write_542.part_568 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (context : Ptr) (in_off : Ptr) (in_len : Ptr) (in_₀ : Ptr) : M (Option Unit × Ptr) := do

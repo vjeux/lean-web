@@ -3,12 +3,11 @@ import NodeProgram.Gen.LibraryString
 import NodeProgram.Gen.LibraryStringView
 import NodeProgram.Gen.LibraryString2
 import NodeProgram.Gen.LibraryVectorVectorHeader
-import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcEnvInlHeader
+import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcPath
 import NodeProgram.Gen.DepsAdaAdaHeader
 import NodeProgram.Gen.SrcEnv2
-import NodeProgram.Gen.LibraryOptional2
 import NodeProgram.Gen.SrcNodeUrl
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -38,16 +37,16 @@ def node.NormalizeFileURLOrPath (outside : Outside) (through : Through) (result 
     let file_path : Ptr ← alloc size_of_std_optional_string -- :362
     let t4 : Ptr ← outside.ada.tl_expected_operatorStar out
     node.url.FileURLToPath outside through file_path env' t4
-    let t5 : Bool ← std.optional_storage_base_string_0.has_value file_path -- :363
+    let t5 : Bool ← std.optional_storage_base_string_0.has_value_15 file_path -- :363
     if (!t5) then
       std.basic_string_char_char_traits_allocator.basic_string_1006 result -- :364
-      std.optional_string.end_optional file_path
+      std.optional_string.end_optional_20 file_path
       tl.expected_url_aggregator_errors.end_expected outside out
       std.basic_string_char_char_traits_allocator.end_basic_string normalized_string
       return ()
-    let t6 : Ptr ← std.optional_string.value_838 file_path -- :366
+    let t6 : Ptr ← std.optional_string.value_838_12 file_path -- :366
     let t7 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_2682 normalized_string t6
-    std.optional_string.end_optional file_path
+    std.optional_string.end_optional_20 file_path
     tl.expected_url_aggregator_errors.end_expected outside out
   let t8 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :368
   let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
@@ -70,7 +69,7 @@ def node.PathResolve (outside : Outside) (through : Through) (result : Ptr) (env
   let cwd : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :251
   let t1 : Ptr ← node.Environment.exec_path env'
   node.Environment.GetCwd outside through cwd t1
-  let t2 : UInt64 ← std.vector_string_view_allocator.size paths -- :252
+  let t2 : UInt64 ← std.vector_string_view_allocator.size_3 paths -- :252
   let mut numArgs : UInt64 := t2
   let mut i : Int32 := (cast Int32 (numArgs - (cast UInt64 (1 : Int32)))) -- :254
   let loop_254 : (Bool × Int32) ← node.PathResolve.loop_254 paths resolvedPath resolvedAbsolute cwd i -- :254

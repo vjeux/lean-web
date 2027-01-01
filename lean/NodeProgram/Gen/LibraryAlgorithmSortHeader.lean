@@ -14,4 +14,8 @@ open Node.Cpp
 def std.sort (a0 : Ptr) (a1 : Ptr) : M Unit := do
   Std.Algorithm.sort (Iterator := Std.Contiguous.steps 32) (Value := element_std_basic_string_char_char_traits_allocator_23) (Less := Std.StringOf.less 1) a0 a1
 
+/-- `std::sort`, __algorithm/sort.h:966 -/
+def std.sort_2 (a0 : Ptr) (a1 : Ptr) : M Unit := do
+  Std.Algorithm.sort (Iterator := Std.Contiguous.steps 32) (Value := element_std_basic_string_char_char_traits_allocator_36) (Less := Std.StringOf.less 1) a0 a1
+
 end NodeProgram.Gen

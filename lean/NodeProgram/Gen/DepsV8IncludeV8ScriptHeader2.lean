@@ -28,7 +28,7 @@ def ScriptCompiler.Source.Source_934 (outside : Outside) (this : Ptr) (string : 
   v8.ScriptOrigin.SourceMapUrl (this +ₚ at_ScriptCompiler_Source_source_map_url) origin
   v8.ScriptOrigin.GetHostDefinedOptions (this +ₚ at_ScriptCompiler_Source_host_defined_options) origin
   std.unique_ptr_CachedData_default_delete.unique_ptr_202 outside (this +ₚ at_ScriptCompiler_Source_cached_data) data'2
-  std.unique_ptr.unique_ptr_202_51 outside (this +ₚ at_ScriptCompiler_Source_consume_cache_task) consume_cache_task'
+  std.unique_ptr.unique_ptr_202_58 outside (this +ₚ at_ScriptCompiler_Source_consume_cache_task) consume_cache_task'
   store (this +ₚ at_ScriptCompiler_Source_compile_hint_callback) Ptr.null
   store (this +ₚ at_ScriptCompiler_Source_compile_hint_callback_data) Ptr.null
   ScriptCompiler.CompilationDetails.CompilationDetails_524 (this +ₚ at_ScriptCompiler_Source_compilation_details)

@@ -5983,6 +5983,9 @@ open Node.Cpp
 /-- The place of `node::AliasedBufferBase::buffer_` of <int, v8::Int32Array>. -/
 @[simp] abbrev at_node_AliasedBufferBase_int_Int32Array_buffer : Nat := 32
 
+/-- The place of `node::CleanupHookThunk::running`. -/
+@[simp] abbrev at_node_CleanupHookThunk_running : Nat := 32
+
 /-- The place of `node::Environment::destroy_async_id_list_`. -/
 @[simp] abbrev at_node_Environment_destroy_async_id_list : Nat := 1824
 
@@ -6027,6 +6030,9 @@ open Node.Cpp
 
 /-- How many bytes a `node::AliasedBufferBase<int, v8::Int32Array>` has. -/
 @[simp] abbrev size_of_node_AliasedBufferBase_int_Int32Array : Nat := 56
+
+/-- How many bytes a `node::CleanupHookThunk` has. -/
+@[simp] abbrev size_of_node_CleanupHookThunk : Nat := 40
 
 /-- How many bytes a `node::ExclusiveAccess<std::unordered_multimap<void *, node::CleanupHookThunk>, node::MutexBase<node::LibuvMutexTraits>>` has. -/
 @[simp] abbrev size_of_node_ExclusiveAccess : Nat := 96
@@ -27452,10 +27458,10 @@ open Node.Cpp
 @[simp] abbrev size_of_node_Watchdog_Watchdog : Nat := 1
 
 /-- How many bytes a `node::(anonymous namespace)::FormatProcessTimeoutDiagnostics::` has. -/
-@[simp] abbrev size_of_node_unnamed_FormatProcessTimeoutDiagnostics : Nat := 8
+@[simp] abbrev size_of_node_unnamed_FormatProcessTimeoutDiagnostics : Nat := 1
 
 /-- How many bytes a `node::(anonymous namespace)::FormatProcessTimeoutDiagnostics::` has. -/
-@[simp] abbrev size_of_node_unnamed_FormatProcessTimeoutDiagnostics_2 : Nat := 1
+@[simp] abbrev size_of_node_unnamed_FormatProcessTimeoutDiagnostics_2 : Nat := 8
 
 /-- How many bytes a `node::(anonymous namespace)::FormatProcessTimeoutDiagnostics::WalkData` has. -/
 @[simp] abbrev size_of_node_unnamed_FormatProcessTimeoutDiagnostics_WalkData : Nat := 24

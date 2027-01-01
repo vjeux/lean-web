@@ -29,6 +29,17 @@ int captures_this() { Holder h; return h.same(); }
 int lambda_keeps() { int n = 1; auto f = [n]() mutable { return ++n; }; f(); return f() * 10 + n; }
 int lambda_by_reference() { int n = 1; auto f = [&n]() { return ++n; }; f(); return f() * 10 + n; }
 int lambda_value_at_capture() { int n = 1; auto f = [n]() { return n; }; n = 7; return f(); }
+template <typename F> struct Held { F f; int n; explicit Held(F&& g) : f(std::move(g)), n(1) {} Held(Held&& o) : f(std::move(o.f)), n(o.n + 1) {} int run() { return f() * 10 + n; } };
+struct Keeper { int a = 7; Keeper* other = nullptr; int held_this() { Held h([this]() { return a; }); Held g(std::move(h)); return g.run(); } };
+int lambda_moved_with_this() { Keeper k; return k.held_this(); }
+int lambda_moved_with_a_reference() { int n = 2; int* p = &n; Held h([&]() { return *p + n; }); Held g(std::move(h)); n = 4; return g.run(); }
+int lambda_copied_with_a_reference() { int n = 2; auto f = [&n](int k) { return n += k; }; auto g = f; g(3); return f(1) * 10 + n; }
+int lambda_as_pointer(int n) { int (*f)(int, int) = [](int a, int b) { return a * 10 + b; }; return f(n, 2); }
+void lambda_sets(int* p, void (*f)(int*)) { f(p); }
+int lambda_handed_over() { int n = 5; lambda_sets(&n, [](int* p) { *p = *p + 2; }); return n; }
+struct Two { int a; int b; };
+int lambda_gives_an_object(int n) { Two (*f)(Two, int) = [](Two t, int k) { return Two{t.b + k, t.a}; }; Two r = f(Two{1, 2}, n); return r.a * 10 + r.b; }
+int lambda_of_any_type(int n) { int (*f)(int) = [](auto k) { return static_cast<int>(sizeof(k)) + k; }; long (*g)(long) = [](auto k) { return static_cast<long>(sizeof(k)) + k; }; return f(n) * 100 + static_cast<int>(g(n)); }
 int separators() { return 1'000 + 0b1010 + 010 + 0xFFu; }
 int adjacent_text() { return sizeof("ab" "cd"); }
 int wide_text() { const char16_t* s = u"a\u20ac"; return s[1]; }

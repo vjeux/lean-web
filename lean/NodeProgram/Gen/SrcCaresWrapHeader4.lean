@@ -1071,7 +1071,7 @@ def cares_wrap.QueryWrap_TxtTraits.Callback_326 (outside : Outside) (through : T
   let mut status' : UInt32 := status
   let mut timeouts' : UInt64 := timeouts
   let mut dnsrec' : Ptr := dnsrec
-  let t1 : Ptr ← cares_wrap.QueryWrap_TxtTraits.FromCallbackPointer through arg' -- :330
+  let t1 : Ptr ← cares_wrap.QueryWrap_TxtTraits.FromCallbackPointer arg' -- :330
   let mut wrap : Ptr := t1
   if (wrap == Ptr.null) then -- :331
     return ()

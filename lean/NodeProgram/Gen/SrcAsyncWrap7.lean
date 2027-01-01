@@ -27,6 +27,7 @@ import NodeProgram.Gen.SrcTracingTraceEventLegacyInlHeader
 import NodeProgram.Gen.SrcTracingTraceEventHelperHeader
 import NodeProgram.Gen.SrcBaseObjectInlHeader4
 import NodeProgram.Gen.SrcTracingTracedValueHeader
+import NodeProgram.Gen.SrcEnv4
 import NodeProgram.Gen.SrcNodeErrors5
 import NodeProgram.Gen.SrcEnvInlHeader3
 import NodeProgram.Gen.SrcAsyncWrapInlHeader
@@ -1157,10 +1158,12 @@ def node.AsyncWrap.AsyncWrap_546 (outside : Outside) (through : Through) (this :
   node.async_context_frame.current outside t4 t5
   node.AsyncWrap.set_context_frame outside this t4
 
-/-- `node::DestroyParam::DestroyParam`, src/async_wrap.cc:217 -/
-def node.DestroyParam.DestroyParam_217 (this : Ptr) : M Unit := do
-  v8.Global_Object.Global_354 (this +ₚ at_node_DestroyParam_target)
-  v8.Global_Object.Global_354 (this +ₚ at_node_DestroyParam_propBag)
+/-- `node::AsyncWrap::ClearAsyncIdStack`, src/async_wrap.cc:315 -/
+def node.AsyncWrap.ClearAsyncIdStack (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :316
+  let mut env : Ptr := t1
+  let t2 : Ptr ← node.Environment.async_hooks env -- :317
+  node.AsyncHooks.clear_async_id_stack outside through t2
 
 /-- `node::DestroyParam::~DestroyParam`, src/async_wrap.cc:217 -/
 def node.DestroyParam.end_DestroyParam (outside : Outside) (this : Ptr) : M Unit := do

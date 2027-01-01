@@ -18,7 +18,7 @@ def std.equal_to_BuiltinSourceType.operatorCall (this : Ptr) (x : Ptr) (y : Ptr)
   return (t1 == t2)
 
 /-- `std::equal_to::operator()`, __functional/operations.h:298 -/
-def std.equal_to.operatorCall (this : Ptr) (x : Ptr) (y : Ptr) : M Bool := do
+def std.equal_to.operatorCall_10 (this : Ptr) (x : Ptr) (y : Ptr) : M Bool := do
   let t1 : Ptr ← load Ptr x -- :299
   let t2 : Ptr ← load Ptr y
   return (t1 == t2)
@@ -33,6 +33,12 @@ def std.equal_to.operatorCall_6 (this : Ptr) (x : Ptr) (y : Ptr) : M Bool := do
 def std.equal_to_string.operatorCall (this : Ptr) (x : Ptr) (y : Ptr) : M Bool := do
   let t1 : Bool ← std.operatorIsIs_8 x y -- :299
   return t1
+
+/-- `std::equal_to::operator()`, __functional/operations.h:298 -/
+def std.equal_to.operatorCall (this : Ptr) (x : Ptr) (y : Ptr) : M Bool := do
+  let t1 : Ptr ← load Ptr x -- :299
+  let t2 : Ptr ← load Ptr y
+  return (t1 == t2)
 
 /-- `std::equal_to::operator()`, __functional/operations.h:298 -/
 def std.equal_to.operatorCall_2 (this : Ptr) (x : Ptr) (y : Ptr) : M Bool := do
@@ -105,12 +111,6 @@ def std.equal_to_u16string.operatorCall (this : Ptr) (x : Ptr) (y : Ptr) : M Boo
   return t1
 
 /-- `std::equal_to::operator()`, __functional/operations.h:298 -/
-def std.equal_to.operatorCall_10 (this : Ptr) (x : Ptr) (y : Ptr) : M Bool := do
-  let t1 : Ptr ← load Ptr x -- :299
-  let t2 : Ptr ← load Ptr y
-  return (t1 == t2)
-
-/-- `std::equal_to::operator()`, __functional/operations.h:298 -/
 def std.equal_to.operatorCall_11 (this : Ptr) (x : Ptr) (y : Ptr) : M Bool := do
   let t1 : Ptr ← load Ptr x -- :299
   let t2 : Ptr ← load Ptr y
@@ -123,6 +123,12 @@ def std.equal_to.operatorCall_12 (this : Ptr) (x : Ptr) (y : Ptr) : M Bool := do
   return (t1 == t2)
 
 /-- `std::equal_to::operator()`, __functional/operations.h:298 -/
+def std.equal_to.operatorCall_13 (this : Ptr) (x : Ptr) (y : Ptr) : M Bool := do
+  let t1 : Ptr ← load Ptr x -- :299
+  let t2 : Ptr ← load Ptr y
+  return (t1 == t2)
+
+/-- `std::equal_to::operator()`, __functional/operations.h:298 -/
 def std.equal_to.operatorCall_15 (this : Ptr) (x : Ptr) (y : Ptr) : M Bool := do
   let t1 : Ptr ← load Ptr x -- :299
   let t2 : Ptr ← load Ptr y
@@ -130,12 +136,6 @@ def std.equal_to.operatorCall_15 (this : Ptr) (x : Ptr) (y : Ptr) : M Bool := do
 
 /-- `std::equal_to::operator()`, __functional/operations.h:298 -/
 def std.equal_to.operatorCall_14 (this : Ptr) (x : Ptr) (y : Ptr) : M Bool := do
-  let t1 : Ptr ← load Ptr x -- :299
-  let t2 : Ptr ← load Ptr y
-  return (t1 == t2)
-
-/-- `std::equal_to::operator()`, __functional/operations.h:298 -/
-def std.equal_to.operatorCall_13 (this : Ptr) (x : Ptr) (y : Ptr) : M Bool := do
   let t1 : Ptr ← load Ptr x -- :299
   let t2 : Ptr ← load Ptr y
   return (t1 == t2)

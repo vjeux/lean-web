@@ -2,11 +2,9 @@
 import NodeProgram.Gen.LibraryStringView
 import NodeProgram.Gen.LibraryIteratorWrapIterHeader
 import NodeProgram.Gen.DepsV8IncludeV8HandleBaseHeader
-import NodeProgram.Gen.LibraryString2
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
 import NodeProgram.Gen.DepsUvSrcUvCommon
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
-import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
 import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.LibraryUnorderedMap
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
@@ -16,7 +14,6 @@ import NodeProgram.Gen.SrcUtilHeader2
 import NodeProgram.Gen.DepsV8IncludeV8ProfilerHeader
 import NodeProgram.Gen.DepsV8IncludeV8PersistentHandleHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
-import NodeProgram.Gen.LibraryHashTable
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
 import NodeProgram.Gen.SrcNodeExternalReferenceHeader
 import NodeProgram.Gen.SrcUtil2
@@ -52,10 +49,10 @@ def heap.unnamed.TakeSnapshot (outside : Outside) (through : Through) (env : Ptr
   let t1 : Ptr ← node.Environment.isolate env'
   let t2 : Ptr ← outside.v8.v8_Isolate_GetHeapProfiler t1
   let t3 : Ptr ← outside.v8.v8_HeapProfiler_TakeHeapSnapshot t2 options
-  std.unique_ptr_hostent_FunctionDeleter.unique_ptr_202 through snapshot t3
+  std.unique_ptr.unique_ptr_202_56 through snapshot t3
   let t4 : Ptr ← std.unique_ptr.operatorMinusMore snapshot -- :358
   outside.v8.v8_HeapSnapshot_Serialize t4 out' v8.HeapSnapshot.kJSON
-  std.unique_ptr_hostent_FunctionDeleter.end_unique_ptr through snapshot
+  std.unique_ptr.end_unique_ptr_136 through snapshot
 
 /-- `node::heap::(anonymous namespace)::FileOutputStream::FileOutputStream`, src/heap_utils.cc:228 -/
 def unnamed.FileOutputStream.FileOutputStream_228 (this : Ptr) (fd : Int32) (req : Ptr) : M Unit := do
@@ -254,7 +251,7 @@ def unnamed.HeapSnapshotStream.EndOfStream (through : Through) (this : Ptr) : M 
   let t1 : Ptr ← alloc size_of_uv_buf_t -- :295
   uv_buf_init t1 Ptr.null (cast UInt32 (0 : Int32))
   node.StreamResource.EmitRead through (this +ₚ 72) (cast Int64 k.UV_EOF) t1
-  std.unique_ptr.reset_19 through (this +ₚ at_unnamed_HeapSnapshotStream_snapshot) Ptr.null -- :296
+  std.unique_ptr.reset_26 through (this +ₚ at_unnamed_HeapSnapshotStream_snapshot) Ptr.null -- :296
 
 /-- `node::heap::(anonymous namespace)::HeapSnapshotStream::GetChunkSize`, src/heap_utils.cc:290 -/
 def unnamed.HeapSnapshotStream.GetChunkSize (this : Ptr) : M Int32 := do
@@ -289,73 +286,6 @@ def heap.JSGraphJSNode.V8Value (result : Ptr) (this : Ptr) : M Unit := do
   node.PersistentToLocal.Strong_6 result (this +ₚ at_heap_JSGraphJSNode_persistent) -- :54
   return ()
 
-/-- `node::heap::JSGraph::CreateObject`, src/heap_utils.cc:102 :152 -/
-def heap.JSGraph.CreateObject.part_152 (outside : Outside) (result : Ptr) (handle_scope : Ptr) (context : Ptr) (info_objects : Ptr) (value_string : Ptr) (handle_scope' : Ptr) (n' : Ptr) (obj : Ptr) (name_str : Ptr) : M (Option Unit) := do
-  let data' : Ptr ← alloc size_of_v8_Local_Data -- :152
-  let t99 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get n'
-  heap.JSGraphJSNode.V8Value data' t99
-  let t100 : Ptr ← v8.Local_Data.operatorMinusMore data' -- :153
-  let t101 : Bool ← outside.v8.v8_Data_IsValue t100
-  let mut t109 : Bool := t101
-  if t109 then
-    let t102 : Ptr ← alloc size_of_v8_Maybe_bool
-    let t103 : Ptr ← v8.Local_Object.operatorMinusMore obj
-    let t104 : Ptr ← alloc size_of_v8_Local_Context
-    v8.Local_Context.Local_360 t104 context
-    let t105 : Ptr ← alloc size_of_v8_Local_Value
-    let t106 : Ptr ← alloc size_of_v8_Local_String
-    v8.Local_String.Local_360 t106 value_string
-    v8.Local_Value.Local_380_3 t105 t106
-    let t107 : Ptr ← alloc size_of_v8_Local_Value
-    v8.Local_Data.As t107 data'
-    outside.v8.v8_Object_Set t102 t103 t104 t105 t107
-    let t108 : Bool ← v8.Maybe_bool.IsNothing t102
-    t109 := t108
-  let t110 : Bool := t109
-  if t110 then
-    zero size_of_v8_MaybeLocal_Array result -- :155
-    v8.MaybeLocal_Array.MaybeLocal_739 result
-    std.basic_string_char_char_traits_allocator.end_basic_string name_str
-    outside.v8.v8_HandleScope_end_HandleScope handle_scope'
-    std.unordered_map.end_unordered_map_9 info_objects
-    v8.EscapableHandleScope.end_EscapableHandleScope outside handle_scope
-    return some ()
-  return none
-
-/-- `node::heap::JSGraph::CreateObject`, src/heap_utils.cc:102 :149 -/
-def heap.JSGraph.CreateObject.from_149 (outside : Outside) (through : Through) (result : Ptr) (handle_scope : Ptr) (context : Ptr) (info_objects : Ptr) (nodes : Ptr) (value_string : Ptr) (handle_scope' : Ptr) (i₀ : UInt64) (begin3 : Ptr) (n' : Ptr) (obj : Ptr) (name_str : Ptr) : M (Option Unit × UInt64) := do
-  let mut i : UInt64 := i₀
-  let t89 : Ptr ← alloc size_of_v8_Maybe_bool -- :149
-  let t90 : Ptr ← v8.Local_Array.operatorMinusMore nodes
-  let t91 : Ptr ← alloc size_of_v8_Local_Context
-  v8.Local_Context.Local_360 t91 context
-  let t92 : UInt64 := i
-  let t93 : UInt64 := (t92 + (1 : UInt64))
-  i := t93
-  let t94 : Ptr ← alloc size_of_v8_Local_Value
-  let t95 : Ptr ← alloc size_of_v8_Local_Object
-  v8.Local_Object.Local_360 t95 obj
-  v8.Local_Value.Local_380_2 t94 t95
-  outside.v8.v8_Object_Set_2 t89 t90 t91 (cast UInt32 t92) t94
-  let t96 : Bool ← v8.Maybe_bool.IsNothing t89
-  if t96 then
-    zero size_of_v8_MaybeLocal_Array result -- :150
-    v8.MaybeLocal_Array.MaybeLocal_739 result
-    std.basic_string_char_char_traits_allocator.end_basic_string name_str
-    outside.v8.v8_HandleScope_end_HandleScope handle_scope'
-    std.unordered_map.end_unordered_map_9 info_objects
-    v8.EscapableHandleScope.end_EscapableHandleScope outside handle_scope
-    return (some (), i)
-  let t97 : Ptr ← std.unique_ptr.operatorMinusMore n' -- :151
-  let t98 : Bool ← through.virtual_ZN2v813EmbedderGraph4Node14IsEmbedderNodeEv t97
-  if (!t98) then
-    let part_152 : (Option Unit) ← heap.JSGraph.CreateObject.part_152 outside result handle_scope context info_objects value_string handle_scope' n' obj name_str -- :152
-    if let some answer := part_152 then
-      return (some answer, i)
-  std.basic_string_char_char_traits_allocator.end_basic_string name_str
-  let t111 : Ptr ← std.hash_const_iterator.operatorPlusPlus_372 begin3
-  return (none, i)
-
 /-- `node::heap::JSGraph::JSGraph`, src/heap_utils.cc:74 -/
 def heap.JSGraph.JSGraph_74 (this : Ptr) (isolate : Ptr) : M Unit := do
   let mut isolate' : Ptr := isolate
@@ -363,16 +293,8 @@ def heap.JSGraph.JSGraph_74 (this : Ptr) (isolate : Ptr) : M Unit := do
   store this (Ptr.code 2729)
   store (this +ₚ at_heap_JSGraph_isolate) isolate'
   std.unordered_set.unordered_set_637 (this +ₚ at_heap_JSGraph_nodes)
-  std.vector.vector_133_6 (this +ₚ at_heap_JSGraph_engine_nodes)
+  std.vector.vector_133_9 (this +ₚ at_heap_JSGraph_engine_nodes)
   std.unordered_map.unordered_map_1100 (this +ₚ at_heap_JSGraph_edges)
-
-/-- `node::heap::JSGraph::~JSGraph`, src/heap_utils.cc:72 -/
-def heap.JSGraph.end_JSGraph (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2729)
-  std.unordered_map.end_unordered_map_2 (this +ₚ at_heap_JSGraph_edges) -- :72
-  std.vector.end_vector_9 (this +ₚ at_heap_JSGraph_engine_nodes)
-  std.unordered_set.end_unordered_set_4 through (this +ₚ at_heap_JSGraph_nodes)
-  v8.EmbedderGraph.end_EmbedderGraph this
 
 /-- `node::heap::JSGraph::AddNode`, src/heap_utils.cc:92 -/
 def heap.JSGraph.AddNode (through : Through) (this : Ptr) (node' : Ptr) : M Ptr := do

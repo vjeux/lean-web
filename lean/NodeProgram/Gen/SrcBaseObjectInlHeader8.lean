@@ -8,6 +8,7 @@ import NodeProgram.Gen.SrcBaseObjectInlHeader3
 import NodeProgram.Gen.SrcBaseObjectInlHeader4
 import NodeProgram.Gen.SrcBaseObjectInlHeader6
 import NodeProgram.Gen.SrcHistogram5
+import NodeProgram.Gen.SrcNodeFile12
 import NodeProgram.Gen.SrcNodeHttp26
 import NodeProgram.Gen.SrcNodeSqlite5
 
@@ -32,6 +33,23 @@ def node.MakeBaseObject_4 (outside : Outside) (through : Through) (result : Ptr)
   node.BaseObjectPtrImpl_HistogramBase_0.BaseObjectPtrImpl_193 outside through result t1
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through t4
   return ()
+
+/-- `node::MakeBaseObject`, src/base_object-inl.h:312 -/
+def node.MakeBaseObject_8 (outside : Outside) (through : Through) (result : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_node_fs_FileHandleReadWrap -- :313
+  let t2 : Ptr ← load Ptr args
+  let t3 : Ptr ← alloc size_of_v8_Local_Object
+  v8.Local_Object.Local_360 t3 args'
+  fs.FileHandleReadWrap.FileHandleReadWrap_607 outside through t1 t2 t3
+  node.BaseObjectPtrImpl_FileHandleReadWrap_0.BaseObjectPtrImpl_193 outside through result t1
+  return ()
+
+/-- `node::MakeDetachedBaseObject`, src/base_object-inl.h:323 -/
+def node.MakeDetachedBaseObject_2 (outside : Outside) (through : Through) (result : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
+  node.MakeBaseObject_8 outside through result args args' -- :324
+  let t1 : Ptr ← node.BaseObjectPtrImpl_FileHandleReadWrap_0.operatorMinusMore result -- :325
+  node.BaseObject.Detach outside through t1
+  return () -- :326
 
 /-- `node::MakeBaseObject`, src/base_object-inl.h:312 -/
 def node.MakeBaseObject_10 (outside : Outside) (through : Through) (result : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) : M Unit := do
@@ -61,10 +79,10 @@ def node.MakeBaseObject_15 (outside : Outside) (through : Through) (result : Ptr
   let t4 : Ptr ← alloc size_of_node_BaseObjectPtrImpl_Database_0
   node.BaseObjectPtrImpl_Database_0.BaseObjectPtrImpl_235 t4 args'2
   let t5 : Ptr ← alloc size_of_std_unique_ptr_143
-  std.unique_ptr.unique_ptr_221_29 through t5 args'3
+  std.unique_ptr.unique_ptr_221_31 through t5 args'3
   sqlite.Session.Session_4917 outside through t1 t2 t3 t4 t5
   node.BaseObjectPtrImpl_Session_0.BaseObjectPtrImpl_193 outside through result t1
-  std.unique_ptr.end_unique_ptr_50 through t5
+  std.unique_ptr.end_unique_ptr_192 through t5
   node.BaseObjectPtrImpl_Database_0.end_BaseObjectPtrImpl outside through t4
   return ()
 

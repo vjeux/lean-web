@@ -10,28 +10,28 @@ import NodeProgram.Gen.SrcNodeInternalsHeader
 import NodeProgram.Gen.SrcNodeMutexHeader
 import NodeProgram.Gen.SrcUtilInlHeader3
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
-import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.LibraryAtomicAtomicHeader
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcUtilInlHeader4
+import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcAsyncWrapHeader
 import NodeProgram.Gen.SrcNodeBuffer
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
-import NodeProgram.Gen.SrcUtilInlHeader5
 import NodeProgram.Gen.SrcBaseObjectInlHeader3
 import NodeProgram.Gen.SrcBaseObject3
 import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.SrcNodeErrorsHeader2
+import NodeProgram.Gen.SrcUtilInlHeader5
 import NodeProgram.Gen.SrcNodeZlib
 import NodeProgram.Gen.SrcEnvInlHeader3
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader3
 import NodeProgram.Gen.LibraryVectorVectorHeader4
 import NodeProgram.Gen.SrcNodeInternalsHeader2
-import NodeProgram.Gen.SrcNodeErrorsHeader4
 import NodeProgram.Gen.SrcAsyncWrap11
 import NodeProgram.Gen.SrcAsyncWrapInlHeader2
 import NodeProgram.Gen.SrcNodeZlib5
 import NodeProgram.Gen.SrcNodeZlib6
+import NodeProgram.Gen.SrcNodeErrorsHeader7
 import NodeProgram.Gen.SrcNodeZlib8
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -123,7 +123,7 @@ def unnamed.ZstdStream_ZstdCompressContext.Init (outside : Outside) (through : T
 def unnamed.ZstdCompressContext.ZstdCompressContext_363 (through : Through) (this : Ptr) : M Unit := do
   unnamed.ZstdContext.ZstdContext_339 this
   store this (Ptr.code 2985)
-  std.unique_ptr.unique_ptr_196_42 through (this +ₚ at_unnamed_ZstdCompressContext_cctx)
+  std.unique_ptr.unique_ptr_196_47 through (this +ₚ at_unnamed_ZstdCompressContext_cctx)
   store (this +ₚ at_unnamed_ZstdCompressContext_pledged_src_size) ((0 : UInt64) - (cast UInt64 (1 : Int32)))
   std.optional_unsigned_long.optional_670 (this +ₚ at_unnamed_ZstdCompressContext_consumed_src_size)
   store (this +ₚ at_unnamed_ZstdCompressContext_frame_ended) false
@@ -178,7 +178,7 @@ def unnamed.BrotliDecoderContext.end_BrotliDecoderContext (through : Through) (t
   store this (Ptr.code 2987)
   std.vector_pair_allocator.end_vector_5 (this +ₚ at_unnamed_BrotliDecoderContext_params) -- :313
   std.vector_unsigned_char_allocator.end_vector (this +ₚ at_unnamed_BrotliDecoderContext_dictionary)
-  std.unique_ptr_void_FunctionDeleter.end_unique_ptr through (this +ₚ at_unnamed_BrotliDecoderContext_state)
+  std.unique_ptr.end_unique_ptr_222 through (this +ₚ at_unnamed_BrotliDecoderContext_state)
   std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_unnamed_BrotliDecoderContext_error_string)
   unnamed.BrotliContext.end_BrotliContext this
 
@@ -267,10 +267,6 @@ def unnamed.BrotliCompressionStream_BrotliDecoderContext.end_BrotliCompressionSt
   store this (Ptr.code 2968)
   store (this +ₚ 72) (Ptr.code 2969)
   unnamed.CompressionStream_BrotliDecoderContext.end_CompressionStream outside through this -- :892
-
-/-- `node::(anonymous namespace)::BrotliCompressionStream::SelfSize`, src/node_zlib.cc:976 -/
-def unnamed.BrotliCompressionStream_BrotliDecoderContext.SelfSize (this : Ptr) : M UInt64 := do
-  return (416 : UInt64) -- :976
 
 /-- `node::(anonymous namespace)::BrotliCompressionStream::MemoryInfoName`, src/node_zlib.cc:975 -/
 def unnamed.BrotliCompressionStream_BrotliDecoderContext.MemoryInfoName (this : Ptr) : M Ptr := do
@@ -609,7 +605,7 @@ def unnamed.BrotliDecoderContext.BrotliDecoderContext_313 (through : Through) (t
   store (this +ₚ at_unnamed_BrotliDecoderContext_last_result) k.BROTLI_DECODER_RESULT_SUCCESS
   store (this +ₚ at_unnamed_BrotliDecoderContext_error) k.BROTLI_DECODER_NO_ERROR
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_unnamed_BrotliDecoderContext_error_string)
-  std.unique_ptr.unique_ptr_196_40 through (this +ₚ at_unnamed_BrotliDecoderContext_state)
+  std.unique_ptr.unique_ptr_196_48 through (this +ₚ at_unnamed_BrotliDecoderContext_state)
   std.vector_unsigned_char_allocator.vector_133 (this +ₚ at_unnamed_BrotliDecoderContext_dictionary)
   std.vector_pair_allocator.vector_133_5 (this +ₚ at_unnamed_BrotliDecoderContext_params)
 
@@ -676,8 +672,8 @@ def unnamed.BrotliEncoderContext.end_BrotliEncoderContext (through : Through) (t
   store this (Ptr.code 2988)
   std.vector_pair_allocator.end_vector_5 (this +ₚ at_unnamed_BrotliEncoderContext_params) -- :288
   std.vector_unsigned_char_allocator.end_vector (this +ₚ at_unnamed_BrotliEncoderContext_dictionary)
-  std.unique_ptr_hostent_FunctionDeleter.end_unique_ptr_2 through (this +ₚ at_unnamed_BrotliEncoderContext_prepared_dictionary)
-  std.unique_ptr_hostent_FunctionDeleter.end_unique_ptr through (this +ₚ at_unnamed_BrotliEncoderContext_state)
+  std.unique_ptr.end_unique_ptr_223 through (this +ₚ at_unnamed_BrotliEncoderContext_prepared_dictionary)
+  std.unique_ptr.end_unique_ptr_224 through (this +ₚ at_unnamed_BrotliEncoderContext_state)
   unnamed.BrotliContext.end_BrotliContext this
 
 /-- `node::(anonymous namespace)::CompressionStream::AllocScope::AllocScope`, src/node_zlib.cc:756 -/
@@ -1087,8 +1083,8 @@ def unnamed.BrotliEncoderContext.BrotliEncoderContext_288 (through : Through) (t
   unnamed.BrotliContext.BrotliContext_268 this
   store this (Ptr.code 2988)
   store (this +ₚ at_unnamed_BrotliEncoderContext_last_result) false
-  std.unique_ptr.unique_ptr_196_20 through (this +ₚ at_unnamed_BrotliEncoderContext_state)
-  std.unique_ptr_hostent_FunctionDeleter.unique_ptr_196 through (this +ₚ at_unnamed_BrotliEncoderContext_prepared_dictionary)
+  std.unique_ptr.unique_ptr_196_49 through (this +ₚ at_unnamed_BrotliEncoderContext_state)
+  std.unique_ptr.unique_ptr_196_50 through (this +ₚ at_unnamed_BrotliEncoderContext_prepared_dictionary)
   std.vector_unsigned_char_allocator.vector_133 (this +ₚ at_unnamed_BrotliEncoderContext_dictionary)
   std.vector_pair_allocator.vector_133_5 (this +ₚ at_unnamed_BrotliEncoderContext_params)
 

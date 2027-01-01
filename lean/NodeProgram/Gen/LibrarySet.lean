@@ -82,6 +82,10 @@ def std.set.contains_855 (this : Ptr) (a0 : Ptr) : M Bool := do
 def std.set.end_set_2 (this : Ptr) : M Unit := do
   Std.Sorted.finish (value_type := Std.Element.plain 8 "Ptr") this
 
+/-- `std::set::~set`, set:712 -/
+def std.set_string_less_allocator.end_set_2 (this : Ptr) : M Unit := do
+  Std.Sorted.finish (value_type := element_std_basic_string_char_char_traits_allocator_101) this
+
 /-- `std::set::clear`, set:781 -/
 def std.set.clear (this : Ptr) : M Unit := do
   Std.Sorted.clear (value_type := Std.Element.plain 8 "Ptr") this

@@ -35,9 +35,9 @@ def node.ToUpper_3 (result : Ptr) (in_ : Ptr) : M Unit := do
 
 /-- `node::ToLower`, src/util-inl.h:199 -/
 def node.ToLower_10 (result : Ptr) (in_ : Ptr) : M Unit := do
-  let t1 : Ptr ← std.cbegin_10 in_ -- :200
+  let t1 : Ptr ← std.cbegin_29 in_ -- :200
   let mut it : Ptr := t1
-  let t2 : Ptr ← std.cend_10 in_ -- :201
+  let t2 : Ptr ← std.cend_29 in_ -- :201
   let mut end_' : Ptr := t2
   let t3 : Int64 ← std.distance_ it end_' -- :202
   std.basic_string_char_char_traits_allocator.basic_string_1110 result (cast UInt64 t3) (cast Int8 (0 : Int32))
@@ -51,9 +51,9 @@ def node.ToLower_10 (result : Ptr) (in_ : Ptr) : M Unit := do
 
 /-- `node::ToLower`, src/util-inl.h:199 -/
 def node.ToLower_11 (result : Ptr) (in_ : Ptr) : M Unit := do
-  let t1 : Ptr ← std.cbegin_11 in_ -- :200
+  let t1 : Ptr ← std.cbegin_30 in_ -- :200
   let mut it : Ptr := t1
-  let t2 : Ptr ← std.cend_11 in_ -- :201
+  let t2 : Ptr ← std.cend_30 in_ -- :201
   let mut end_' : Ptr := t2
   let t3 : Int64 ← std.distance_ it end_' -- :202
   std.basic_string_char_char_traits_allocator.basic_string_1110 result (cast UInt64 t3) (cast Int8 (0 : Int32))
@@ -67,9 +67,9 @@ def node.ToLower_11 (result : Ptr) (in_ : Ptr) : M Unit := do
 
 /-- `node::ToLower`, src/util-inl.h:199 -/
 def node.ToLower_12 (result : Ptr) (in_ : Ptr) : M Unit := do
-  let t1 : Ptr ← std.cbegin_12 in_ -- :200
+  let t1 : Ptr ← std.cbegin_31 in_ -- :200
   let mut it : Ptr := t1
-  let t2 : Ptr ← std.cend_12 in_ -- :201
+  let t2 : Ptr ← std.cend_31 in_ -- :201
   let mut end_' : Ptr := t2
   let t3 : Int64 ← std.distance_ it end_' -- :202
   std.basic_string_char_char_traits_allocator.basic_string_1110 result (cast UInt64 t3) (cast Int8 (0 : Int32))
@@ -83,9 +83,9 @@ def node.ToLower_12 (result : Ptr) (in_ : Ptr) : M Unit := do
 
 /-- `node::ToLower`, src/util-inl.h:199 -/
 def node.ToLower_13 (result : Ptr) (in_ : Ptr) : M Unit := do
-  let t1 : Ptr ← std.cbegin_13 in_ -- :200
+  let t1 : Ptr ← std.cbegin_32 in_ -- :200
   let mut it : Ptr := t1
-  let t2 : Ptr ← std.cend_13 in_ -- :201
+  let t2 : Ptr ← std.cend_32 in_ -- :201
   let mut end_' : Ptr := t2
   let t3 : Int64 ← std.distance_ it end_' -- :202
   std.basic_string_char_char_traits_allocator.basic_string_1110 result (cast UInt64 t3) (cast Int8 (0 : Int32))
@@ -99,9 +99,9 @@ def node.ToLower_13 (result : Ptr) (in_ : Ptr) : M Unit := do
 
 /-- `node::ToLower`, src/util-inl.h:199 -/
 def node.ToLower_14 (result : Ptr) (in_ : Ptr) : M Unit := do
-  let t1 : Ptr ← std.cbegin_14 in_ -- :200
+  let t1 : Ptr ← std.cbegin_33 in_ -- :200
   let mut it : Ptr := t1
-  let t2 : Ptr ← std.cend_14 in_ -- :201
+  let t2 : Ptr ← std.cend_33 in_ -- :201
   let mut end_' : Ptr := t2
   let t3 : Int64 ← std.distance_ it end_' -- :202
   std.basic_string_char_char_traits_allocator.basic_string_1110 result (cast UInt64 t3) (cast Int8 (0 : Int32))
@@ -115,9 +115,9 @@ def node.ToLower_14 (result : Ptr) (in_ : Ptr) : M Unit := do
 
 /-- `node::ToLower`, src/util-inl.h:199 -/
 def node.ToLower_15 (result : Ptr) (in_ : Ptr) : M Unit := do
-  let t1 : Ptr ← std.cbegin_15 in_ -- :200
+  let t1 : Ptr ← std.cbegin_34 in_ -- :200
   let mut it : Ptr := t1
-  let t2 : Ptr ← std.cend_15 in_ -- :201
+  let t2 : Ptr ← std.cend_34 in_ -- :201
   let mut end_' : Ptr := t2
   let t3 : Int64 ← std.distance_ it end_' -- :202
   std.basic_string_char_char_traits_allocator.basic_string_1110 result (cast UInt64 t3) (cast Int8 (0 : Int32))
@@ -131,9 +131,9 @@ def node.ToLower_15 (result : Ptr) (in_ : Ptr) : M Unit := do
 
 /-- `node::ToLower`, src/util-inl.h:199 -/
 def node.ToLower_16 (result : Ptr) (in_ : Ptr) : M Unit := do
-  let t1 : Ptr ← std.cbegin_16 in_ -- :200
+  let t1 : Ptr ← std.cbegin_35 in_ -- :200
   let mut it : Ptr := t1
-  let t2 : Ptr ← std.cend_16 in_ -- :201
+  let t2 : Ptr ← std.cend_35 in_ -- :201
   let mut end_' : Ptr := t2
   let t3 : Int64 ← std.distance_ it end_' -- :202
   std.basic_string_char_char_traits_allocator.basic_string_1110 result (cast UInt64 t3) (cast Int8 (0 : Int32))
@@ -147,9 +147,9 @@ def node.ToLower_16 (result : Ptr) (in_ : Ptr) : M Unit := do
 
 /-- `node::ToLower`, src/util-inl.h:199 -/
 def node.ToLower_17 (result : Ptr) (in_ : Ptr) : M Unit := do
-  let t1 : Ptr ← std.cbegin_17 in_ -- :200
+  let t1 : Ptr ← std.cbegin_36 in_ -- :200
   let mut it : Ptr := t1
-  let t2 : Ptr ← std.cend_17 in_ -- :201
+  let t2 : Ptr ← std.cend_36 in_ -- :201
   let mut end_' : Ptr := t2
   let t3 : Int64 ← std.distance_ it end_' -- :202
   std.basic_string_char_char_traits_allocator.basic_string_1110 result (cast UInt64 t3) (cast Int8 (0 : Int32))
@@ -163,9 +163,9 @@ def node.ToLower_17 (result : Ptr) (in_ : Ptr) : M Unit := do
 
 /-- `node::ToLower`, src/util-inl.h:199 -/
 def node.ToLower_18 (result : Ptr) (in_ : Ptr) : M Unit := do
-  let t1 : Ptr ← std.cbegin_18 in_ -- :200
+  let t1 : Ptr ← std.cbegin_37 in_ -- :200
   let mut it : Ptr := t1
-  let t2 : Ptr ← std.cend_18 in_ -- :201
+  let t2 : Ptr ← std.cend_37 in_ -- :201
   let mut end_' : Ptr := t2
   let t3 : Int64 ← std.distance_ it end_' -- :202
   std.basic_string_char_char_traits_allocator.basic_string_1110 result (cast UInt64 t3) (cast Int8 (0 : Int32))
@@ -179,9 +179,9 @@ def node.ToLower_18 (result : Ptr) (in_ : Ptr) : M Unit := do
 
 /-- `node::ToLower`, src/util-inl.h:199 -/
 def node.ToLower_19 (result : Ptr) (in_ : Ptr) : M Unit := do
-  let t1 : Ptr ← std.cbegin_19 in_ -- :200
+  let t1 : Ptr ← std.cbegin_38 in_ -- :200
   let mut it : Ptr := t1
-  let t2 : Ptr ← std.cend_19 in_ -- :201
+  let t2 : Ptr ← std.cend_38 in_ -- :201
   let mut end_' : Ptr := t2
   let t3 : Int64 ← std.distance_ it end_' -- :202
   std.basic_string_char_char_traits_allocator.basic_string_1110 result (cast UInt64 t3) (cast Int8 (0 : Int32))
@@ -196,9 +196,9 @@ def node.ToLower_19 (result : Ptr) (in_ : Ptr) : M Unit := do
 /-- `node::ToLower`, src/util-inl.h:199 -/
 def node.ToLower_2 (result : Ptr) (in_ : Ptr) : M Unit := do
   let it : Ptr ← alloc size_of_std_wrap_iter_11 -- :200
-  std.cbegin_2 it in_
+  std.cbegin_4 it in_
   let end_' : Ptr ← alloc size_of_std_wrap_iter_11 -- :201
-  std.cend_2 end_' in_
+  std.cend_4 end_' in_
   let t1 : Ptr ← alloc size_of_std_wrap_iter_11 -- :202
   std.wrap_iter.wrap_iter_35 t1 it
   let t2 : Ptr ← alloc size_of_std_wrap_iter_11
@@ -214,9 +214,9 @@ def node.ToLower_2 (result : Ptr) (in_ : Ptr) : M Unit := do
 
 /-- `node::ToLower`, src/util-inl.h:199 -/
 def node.ToLower_20 (result : Ptr) (in_ : Ptr) : M Unit := do
-  let t1 : Ptr ← std.cbegin_20 in_ -- :200
+  let t1 : Ptr ← std.cbegin_39 in_ -- :200
   let mut it : Ptr := t1
-  let t2 : Ptr ← std.cend_20 in_ -- :201
+  let t2 : Ptr ← std.cend_39 in_ -- :201
   let mut end_' : Ptr := t2
   let t3 : Int64 ← std.distance_ it end_' -- :202
   std.basic_string_char_char_traits_allocator.basic_string_1110 result (cast UInt64 t3) (cast Int8 (0 : Int32))
@@ -230,9 +230,9 @@ def node.ToLower_20 (result : Ptr) (in_ : Ptr) : M Unit := do
 
 /-- `node::ToLower`, src/util-inl.h:199 -/
 def node.ToLower_3 (result : Ptr) (in_ : Ptr) : M Unit := do
-  let t1 : Ptr ← std.cbegin_4 in_ -- :200
+  let t1 : Ptr ← std.cbegin_22 in_ -- :200
   let mut it : Ptr := t1
-  let t2 : Ptr ← std.cend_4 in_ -- :201
+  let t2 : Ptr ← std.cend_22 in_ -- :201
   let mut end_' : Ptr := t2
   let t3 : Int64 ← std.distance_ it end_' -- :202
   std.basic_string_char_char_traits_allocator.basic_string_1110 result (cast UInt64 t3) (cast Int8 (0 : Int32))
@@ -245,10 +245,26 @@ def node.ToLower_3 (result : Ptr) (in_ : Ptr) : M Unit := do
   return () -- :206
 
 /-- `node::ToLower`, src/util-inl.h:199 -/
-def node.ToLower_5 (result : Ptr) (in_ : Ptr) : M Unit := do
-  let t1 : Ptr ← std.cbegin_5 in_ -- :200
+def node.ToLower_4 (result : Ptr) (in_ : Ptr) : M Unit := do
+  let t1 : Ptr ← std.cbegin_23 in_ -- :200
   let mut it : Ptr := t1
-  let t2 : Ptr ← std.cend_5 in_ -- :201
+  let t2 : Ptr ← std.cend_23 in_ -- :201
+  let mut end_' : Ptr := t2
+  let t3 : Int64 ← std.distance_ it end_' -- :202
+  std.basic_string_char_char_traits_allocator.basic_string_1110 result (cast UInt64 t3) (cast Int8 (0 : Int32))
+  let mut i : UInt64 := (default : UInt64) -- :203
+  let t4 : UInt64 := (cast UInt64 (0 : Int32)) -- :204
+  i := t4
+  let loop_204 : (Ptr × UInt64) ← node.ToLower_4.loop_204 result it end_' i -- :204
+  it := loop_204.1
+  i := loop_204.2
+  return () -- :206
+
+/-- `node::ToLower`, src/util-inl.h:199 -/
+def node.ToLower_5 (result : Ptr) (in_ : Ptr) : M Unit := do
+  let t1 : Ptr ← std.cbegin_24 in_ -- :200
+  let mut it : Ptr := t1
+  let t2 : Ptr ← std.cend_24 in_ -- :201
   let mut end_' : Ptr := t2
   let t3 : Int64 ← std.distance_ it end_' -- :202
   std.basic_string_char_char_traits_allocator.basic_string_1110 result (cast UInt64 t3) (cast Int8 (0 : Int32))
@@ -262,9 +278,9 @@ def node.ToLower_5 (result : Ptr) (in_ : Ptr) : M Unit := do
 
 /-- `node::ToLower`, src/util-inl.h:199 -/
 def node.ToLower_6 (result : Ptr) (in_ : Ptr) : M Unit := do
-  let t1 : Ptr ← std.cbegin_6 in_ -- :200
+  let t1 : Ptr ← std.cbegin_25 in_ -- :200
   let mut it : Ptr := t1
-  let t2 : Ptr ← std.cend_6 in_ -- :201
+  let t2 : Ptr ← std.cend_25 in_ -- :201
   let mut end_' : Ptr := t2
   let t3 : Int64 ← std.distance_ it end_' -- :202
   std.basic_string_char_char_traits_allocator.basic_string_1110 result (cast UInt64 t3) (cast Int8 (0 : Int32))
@@ -278,9 +294,9 @@ def node.ToLower_6 (result : Ptr) (in_ : Ptr) : M Unit := do
 
 /-- `node::ToLower`, src/util-inl.h:199 -/
 def node.ToLower_7 (result : Ptr) (in_ : Ptr) : M Unit := do
-  let t1 : Ptr ← std.cbegin_7 in_ -- :200
+  let t1 : Ptr ← std.cbegin_26 in_ -- :200
   let mut it : Ptr := t1
-  let t2 : Ptr ← std.cend_7 in_ -- :201
+  let t2 : Ptr ← std.cend_26 in_ -- :201
   let mut end_' : Ptr := t2
   let t3 : Int64 ← std.distance_ it end_' -- :202
   std.basic_string_char_char_traits_allocator.basic_string_1110 result (cast UInt64 t3) (cast Int8 (0 : Int32))
@@ -294,9 +310,9 @@ def node.ToLower_7 (result : Ptr) (in_ : Ptr) : M Unit := do
 
 /-- `node::ToLower`, src/util-inl.h:199 -/
 def node.ToLower_8 (result : Ptr) (in_ : Ptr) : M Unit := do
-  let t1 : Ptr ← std.cbegin_8 in_ -- :200
+  let t1 : Ptr ← std.cbegin_27 in_ -- :200
   let mut it : Ptr := t1
-  let t2 : Ptr ← std.cend_8 in_ -- :201
+  let t2 : Ptr ← std.cend_27 in_ -- :201
   let mut end_' : Ptr := t2
   let t3 : Int64 ← std.distance_ it end_' -- :202
   std.basic_string_char_char_traits_allocator.basic_string_1110 result (cast UInt64 t3) (cast Int8 (0 : Int32))
@@ -310,9 +326,9 @@ def node.ToLower_8 (result : Ptr) (in_ : Ptr) : M Unit := do
 
 /-- `node::ToLower`, src/util-inl.h:199 -/
 def node.ToLower_9 (result : Ptr) (in_ : Ptr) : M Unit := do
-  let t1 : Ptr ← std.cbegin_9 in_ -- :200
+  let t1 : Ptr ← std.cbegin_28 in_ -- :200
   let mut it : Ptr := t1
-  let t2 : Ptr ← std.cend_9 in_ -- :201
+  let t2 : Ptr ← std.cend_28 in_ -- :201
   let mut end_' : Ptr := t2
   let t3 : Int64 ← std.distance_ it end_' -- :202
   std.basic_string_char_char_traits_allocator.basic_string_1110 result (cast UInt64 t3) (cast Int8 (0 : Int32))

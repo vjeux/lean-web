@@ -8,7 +8,6 @@ import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
 import NodeProgram.Gen.DepsV8IncludeV8ValueHeader
 import NodeProgram.Gen.SrcNodeRealmInlHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
-import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.LibraryAtomicAtomicHeader
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcEnvHeader
@@ -29,21 +28,22 @@ import NodeProgram.Gen.SrcTracingTraceEventHelperHeader
 import NodeProgram.Gen.SrcUtil3
 import NodeProgram.Gen.SrcNodeContextify
 import NodeProgram.Gen.SrcNodeContextifyHeader
+import NodeProgram.Gen.SrcEnv4
 import NodeProgram.Gen.SrcNodeErrors5
 import NodeProgram.Gen.SrcNodeUrl
 import NodeProgram.Gen.SrcUtilHeader4
 import NodeProgram.Gen.SrcModuleWrap
 import NodeProgram.Gen.SrcEnvInlHeader4
-import NodeProgram.Gen.SrcEnv5
 import NodeProgram.Gen.SrcEnvInlHeader6
 import NodeProgram.Gen.LibraryOptional8
 import NodeProgram.Gen.SrcNodeContextify2
-import NodeProgram.Gen.SrcNodeContextify3
+import NodeProgram.Gen.DepsV8IncludeCppgcVisitorHeader
 import NodeProgram.Gen.DepsV8IncludeCppgcAllocationHeader
 import NodeProgram.Gen.LibraryOptional9
 import NodeProgram.Gen.SrcModuleWrap4
 import NodeProgram.Gen.SrcDebugUtilsInlHeader18
 import NodeProgram.Gen.SrcNodeContextify4
+import NodeProgram.Gen.SrcCppgcHelpersHeader3
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -487,6 +487,12 @@ def node.contextify.CompileFunctionForCJSLoader (outside : Outside) (through : T
   let from_1748 : Unit ← node.contextify.CompileFunctionForCJSLoader.from_1748 outside through args code filename -- :1748
   return from_1748
 
+/-- `node::contextify::ContextifyScript::Trace`, src/node_contextify.cc:1350 -/
+def contextify.ContextifyScript.Trace (through : Through) (this : Ptr) (visitor : Ptr) : M Unit := do
+  let mut visitor' : Ptr := visitor
+  node.CppgcMixin.Trace through (this +ₚ 8) visitor' -- :1351
+  cppgc.Visitor.Trace_169 through visitor' (this +ₚ at_contextify_ContextifyScript_script) -- :1352
+
 /-- `node::contextify::ContextifyScript::EvalMachine`, src/node_contextify.cc:1239 :1285 -/
 def contextify.ContextifyScript.EvalMachine.from_1285 (outside : Outside) (through : Through) (context : Ptr) (args : Ptr) (env' : Ptr) (at_timeout : Ptr) (display_errors' : Bool) (break_on_sigint' : Bool) (mtask_queue' : Ptr) (context_scope : Ptr) (try_catch : Ptr) (script : Ptr) : M Bool := do
   let result' : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :1285
@@ -504,11 +510,11 @@ def contextify.ContextifyScript.EvalMachine.from_1285 (outside : Outside) (throu
     store t27 t28
     let t29 : Ptr ← alloc 8
     store t29 timed_out
-    std.make_optional outside through wd t27 at_timeout t29
+    std.make_optional_3 outside through wd t27 at_timeout t29
   else
     let t30 : Ptr ← alloc size_of_std_nullopt_t
     std.nullopt_t.nullopt_t_274 t30 (Ptr.to 9 0)
-    std.optional_Watchdog.optional_673 outside through wd t30
+    std.optional_Watchdog.optional_673_2 outside through wd t30
   let swd : Ptr ← alloc size_of_std_optional_SigintWatchdog -- :1292
   if break_on_sigint' then
     let t31 : Ptr ← alloc 8
@@ -516,11 +522,11 @@ def contextify.ContextifyScript.EvalMachine.from_1285 (outside : Outside) (throu
     store t31 t32
     let t33 : Ptr ← alloc 8
     store t33 received_signal
-    std.make_optional_2 outside through swd t31 t33
+    std.make_optional_4 outside through swd t31 t33
   else
     let t34 : Ptr ← alloc size_of_std_nullopt_t
     std.nullopt_t.nullopt_t_274 t34 (Ptr.to 9 0)
-    std.optional_SigintWatchdog.optional_673 outside through swd t34
+    std.optional_SigintWatchdog.optional_673_2 outside through swd t34
   let t35 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :1296
   let t36 : Ptr ← v8.Local_Script.operatorMinusMore script
   let t37 : Ptr ← alloc size_of_v8_Local_Context
@@ -531,8 +537,8 @@ def contextify.ContextifyScript.EvalMachine.from_1285 (outside : Outside) (throu
   if ((!t39) && (mtask_queue' != Ptr.null)) then
     let t40 : Ptr ← node.Environment.isolate env' -- :1298
     through.virtual_ZN2v814MicrotaskQueue17PerformCheckpointEPNS_7IsolateE mtask_queue' t40
-  std.optional_SigintWatchdog.end_optional outside through swd
-  std.optional_Watchdog.end_optional outside through wd
+  std.optional_SigintWatchdog.end_optional_2 outside through swd
+  std.optional_Watchdog.end_optional_2 outside through wd
   let t41 : Bool ← load Bool timed_out -- :1302
   let mut t43 : Bool := t41
   if !t43 then
@@ -1227,69 +1233,5 @@ def contextify.ContextifyContext.New_272.from_343 (outside : Outside) (through :
     return t111
   let from_376 : Ptr ← contextify.ContextifyContext.New_272.from_376 outside v8_context sandbox_obj at_env at_options scope name_val info result' -- :376
   return from_376
-
-/-- `node::contextify::ContextifyContext::New`, src/node_contextify.cc:272 :306 -/
-def contextify.ContextifyContext.New_272.from_306 (outside : Outside) (through : Through) (v8_context : Ptr) (sandbox_obj : Ptr) (at_env : Ptr) (at_options : Ptr) (scope : Ptr) (new_context_global : Ptr) : M Ptr := do
-  let t27 : Ptr ← v8.Local_Context.operatorMinusMore v8_context -- :306
-  outside.v8.v8_Context_AllowCodeGenerationFromStrings t27 false
-  let t28 : Ptr ← v8.Local_Context.operatorMinusMore v8_context -- :307
-  let t29 : Ptr ← alloc size_of_v8_Local_Value
-  let t30 : Ptr ← alloc size_of_v8_Local_Boolean
-  let t31 : Ptr ← load Ptr at_options
-  v8.Local_Boolean.Local_360 t30 (t31 +ₚ at_contextify_ContextOptions_allow_code_gen_strings)
-  v8.Local_Value.Local_380_6 t29 t30
-  outside.v8.v8_Context_SetEmbedderData t28 (cast Int32 node.kAllowCodeGenerationFromStrings) t29
-  let t32 : Ptr ← v8.Local_Context.operatorMinusMore v8_context -- :310
-  let t33 : Ptr ← alloc size_of_v8_Local_Value
-  let t34 : Ptr ← alloc size_of_v8_Local_Boolean
-  let t35 : Ptr ← load Ptr at_options
-  v8.Local_Boolean.Local_360 t34 (t35 +ₚ at_contextify_ContextOptions_allow_code_gen_wasm)
-  v8.Local_Value.Local_380_6 t33 t34
-  outside.v8.v8_Context_SetEmbedderData t32 (cast Int32 node.kAllowWasmCodeGeneration) t33
-  let name_val : Ptr ← alloc size_of_node_Utf8Value -- :313
-  let t36 : Ptr ← load Ptr at_env
-  let t37 : Ptr ← node.Environment.isolate t36
-  let t38 : Ptr ← alloc size_of_v8_Local_Value
-  let t39 : Ptr ← alloc size_of_v8_Local_String
-  let t40 : Ptr ← load Ptr at_options
-  v8.Local_String.Local_360 t39 (t40 +ₚ at_contextify_ContextOptions_name)
-  v8.Local_Value.Local_380_3 t38 t39
-  node.Utf8Value.Utf8Value_141 outside through name_val t37 t38
-  let info : Ptr ← alloc size_of_node_ContextInfo -- :314
-  let t41 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-  node.MaybeStackBuffer_char_1024.ToString t41 name_val
-  node.ContextInfo.ContextInfo_305 info t41
-  std.basic_string_char_char_traits_allocator.end_basic_string t41
-  let t42 : Ptr ← load Ptr at_options -- :315
-  let t43 : Bool ← api_internal.IndirectHandleBase.IsEmpty (t42 +ₚ at_contextify_ContextOptions_origin)
-  if (!t43) then
-    let origin_val : Ptr ← alloc size_of_node_Utf8Value -- :316
-    let t44 : Ptr ← load Ptr at_env
-    let t45 : Ptr ← node.Environment.isolate t44
-    let t46 : Ptr ← alloc size_of_v8_Local_Value
-    let t47 : Ptr ← alloc size_of_v8_Local_String
-    let t48 : Ptr ← load Ptr at_options
-    v8.Local_String.Local_360 t47 (t48 +ₚ at_contextify_ContextOptions_origin)
-    v8.Local_Value.Local_380_3 t46 t47
-    node.Utf8Value.Utf8Value_141 outside through origin_val t45 t46
-    let t49 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :317
-    node.MaybeStackBuffer_char_1024.ToString t49 origin_val
-    let t50 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 (info +ₚ at_node_ContextInfo_origin) t49
-    std.basic_string_char_char_traits_allocator.end_basic_string t49
-    node.Utf8Value.end_Utf8Value origin_val
-  let mut result' : Ptr := (default : Ptr) -- :320
-  let wrapper' : Ptr ← alloc size_of_v8_Local_Object -- :321
-  v8.Local_Object.Local_371 wrapper'
-  let context_scope : Ptr ← alloc size_of_v8_Context_Scope -- :323
-  let t51 : Ptr ← alloc size_of_v8_Local_Context
-  v8.Local_Context.Local_360 t51 v8_context
-  Context.Scope.Scope_423 outside context_scope t51
-  let t52 : Bool ← api_internal.IndirectHandleBase.IsEmpty sandbox_obj -- :324
-  if (!t52) then
-    let part_325 : (Option Ptr) ← contextify.ContextifyContext.New_272.part_325 outside v8_context sandbox_obj at_env scope new_context_global name_val info context_scope -- :325
-    if let some answer := part_325 then
-      return answer
-  let from_343 : Ptr ← contextify.ContextifyContext.New_272.from_343 outside through v8_context sandbox_obj at_env at_options scope new_context_global name_val info result' wrapper' context_scope -- :343
-  return from_343
 
 end NodeProgram.Gen

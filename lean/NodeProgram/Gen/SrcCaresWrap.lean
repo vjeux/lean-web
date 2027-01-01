@@ -664,9 +664,8 @@ def unnamed.GetServers.operatorCall (outside : Outside) (this : Ptr) : M Unit :=
 
 /-- `node::cares_wrap::(anonymous namespace)::GetServers::::(lambda at ../src/cares_wrap.cc:2094:31)`, src/cares_wrap.cc:2094 -/
 def unnamed.GetServers.lambda_2094 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr unnamed'
-  store this t2
+  let t1 : Ptr ← load Ptr unnamed'
+  store this t1
 
 /-- `node::cares_wrap::(anonymous namespace)::ConvertIpv6StringToBuffer`, src/cares_wrap.cc:1957 -/
 def cares_wrap.unnamed.ConvertIpv6StringToBuffer (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
@@ -736,9 +735,8 @@ def unnamed.AfterGetAddrInfo.operatorCall_2 (outside : Outside) (this : Ptr) : M
 
 /-- `node::cares_wrap::(anonymous namespace)::AfterGetAddrInfo::::(lambda at ../src/cares_wrap.cc:1824:31)`, src/cares_wrap.cc:1824 -/
 def unnamed.AfterGetAddrInfo.lambda_1824 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr unnamed'
-  store this t2
+  let t1 : Ptr ← load Ptr unnamed'
+  store this t1
 
 /-- `node::cares_wrap::ChannelWrap::CloseTimer::::(lambda at ../src/cares_wrap.cc:962:37)`, src/cares_wrap.cc:962 -/
 def ChannelWrap.CloseTimer.lambda_962 (this : Ptr) (unnamed' : Ptr) : M Unit := do
@@ -881,9 +879,8 @@ def SoaTraits.Parse.operatorCall (outside : Outside) (this : Ptr) : M Unit := do
 
 /-- `node::cares_wrap::SoaTraits::Parse::::(lambda at ../src/cares_wrap.cc:1715:31)`, src/cares_wrap.cc:1715 -/
 def SoaTraits.Parse.lambda_1715 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr unnamed'
-  store this t2
+  let t1 : Ptr ← load Ptr unnamed'
+  store this t1
 
 /-- `node::cares_wrap::(anonymous namespace)::getSoaRecordTemplate`, src/cares_wrap.cc:691 -/
 def cares_wrap.unnamed.getSoaRecordTemplate (outside : Outside) (through : Through) (result : Ptr) (env : Ptr) : M Unit := do

@@ -8,25 +8,26 @@ import NodeProgram.Gen.DepsV8IncludeV8ValueHeader
 import NodeProgram.Gen.LibraryFilesystemPathHeader
 import NodeProgram.Gen.SrcNodeRealmInlHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
-import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcUtilInlHeader4
+import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcPath
 import NodeProgram.Gen.DepsAdaAdaHeader
 import NodeProgram.Gen.SrcUtilHeader3
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
 import NodeProgram.Gen.LibraryOptional2
 import NodeProgram.Gen.SrcUtil2
-import NodeProgram.Gen.SrcNodeModulesHeader
+import NodeProgram.Gen.LibraryOptional3
 import NodeProgram.Gen.SrcNodeModules
 import NodeProgram.Gen.DepsSimdjsonSimdjsonHeader
 import NodeProgram.Gen.SrcNodeUrl
 import NodeProgram.Gen.SrcNodeRealmInlHeader3
+import NodeProgram.Gen.SrcNodeModulesHeader2
 import NodeProgram.Gen.SrcPermissionPermission2
 import NodeProgram.Gen.SrcPermissionPermissionHeader
 import NodeProgram.Gen.SrcNodeModules2
+import NodeProgram.Gen.SrcNodeUrl2
 import NodeProgram.Gen.SrcNodeRealmInlHeader6
-import NodeProgram.Gen.SrcNodeUrl3
 import NodeProgram.Gen.SrcNodeModules3
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -87,12 +88,12 @@ def modules.BindingData.GetNearestParentPackageJSON (outside : Outside) (through
 def modules.BindingData.ParsePackageJSONBinding.from_351 (outside : Outside) (through : Through) (args : Ptr) (realm : Ptr) (isolate : Ptr) (json_path : Ptr) (is_esm : Bool) (error_context : Ptr) : M Unit := do
   let package_config : Ptr ← alloc size_of_node_modules_BindingData_PackageConfig -- :351
   std.basic_string_char_char_traits_allocator.basic_string_1006 (package_config +ₚ at_BindingData_PackageConfig_file_path)
-  std.optional_string.optional_670 (package_config +ₚ at_BindingData_PackageConfig_name)
-  std.optional_string.optional_670 (package_config +ₚ at_BindingData_PackageConfig_main)
+  std.optional_string.optional_670_4 (package_config +ₚ at_BindingData_PackageConfig_name)
+  std.optional_string.optional_670_4 (package_config +ₚ at_BindingData_PackageConfig_main)
   std.basic_string_char_char_traits_allocator.basic_string_1082 (package_config +ₚ at_BindingData_PackageConfig_type) (Ptr.to 9830 0)
-  std.optional_string.optional_670 (package_config +ₚ at_BindingData_PackageConfig_exports)
-  std.optional_string.optional_670 (package_config +ₚ at_BindingData_PackageConfig_imports)
-  std.optional_string.optional_670 (package_config +ₚ at_BindingData_PackageConfig_scripts)
+  std.optional_string.optional_670_4 (package_config +ₚ at_BindingData_PackageConfig_exports)
+  std.optional_string.optional_670_4 (package_config +ₚ at_BindingData_PackageConfig_imports)
+  std.optional_string.optional_670_4 (package_config +ₚ at_BindingData_PackageConfig_scripts)
   std.optional_bool.optional_670 (package_config +ₚ at_BindingData_PackageConfig_is_private)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (package_config +ₚ at_BindingData_PackageConfig_raw_json)
   let t47 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :352
@@ -332,7 +333,7 @@ def modules.BindingData.GetPackageScopeConfig.loop_579 (outside : Outside) (thro
     let t27 : Ptr ← node.Realm.env realm
     let t28 : Ptr ← outside.ada.tl_expected_operatorStar package_json_url
     node.url.FileURLToPath outside through file_url t27 t28
-    let t29 : Bool ← std.optional_string.operator_bool file_url -- :586
+    let t29 : Bool ← std.optional_string.operator_bool_3 file_url -- :586
     if (!t29) then
       let t30 : Ptr ← node.Realm.env realm -- :587
       let t31 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
@@ -340,10 +341,10 @@ def modules.BindingData.GetPackageScopeConfig.loop_579 (outside : Outside) (thro
       let t32 : Ptr ← alloc size_of_std_optional_string
       let t33 : Ptr ← alloc size_of_std_nullopt_t
       std.nullopt_t.nullopt_t_274 t33 (Ptr.to 9 0)
-      std.optional_string.optional_673 t32 t33
+      std.optional_string.optional_673_6 t32 t33
       node.url.ThrowInvalidURL outside through t30 t31 t32
-      std.optional_string.end_optional t32
-      std.optional_string.end_optional file_url -- :588
+      std.optional_string.end_optional_14 t32
+      std.optional_string.end_optional_14 file_url -- :588
       BindingData.ErrorContext.end_ErrorContext error_context
       tl.expected_url_aggregator_errors.end_expected outside package_json_url
       tl.expected_url_aggregator_errors.end_expected outside package_json_url_base
@@ -356,9 +357,9 @@ def modules.BindingData.GetPackageScopeConfig.loop_579 (outside : Outside) (thro
     let t36 : Ptr ← alloc size_of_v8_Local_String
     let t37 : Ptr ← alloc size_of_v8_MaybeLocal_String
     let t38 : Ptr ← node.Realm.isolate realm
-    let t39 : Ptr ← std.optional_string.operatorMinusMore_802 file_url
+    let t39 : Ptr ← std.optional_string.operatorMinusMore_802_3 file_url
     let t40 : Ptr ← std.basic_string_char_char_traits_allocator.c_str t39
-    let t41 : Ptr ← std.optional_string.operatorMinusMore_802 file_url
+    let t41 : Ptr ← std.optional_string.operatorMinusMore_802_3 file_url
     let t42 : UInt64 ← std.basic_string_char_char_traits_allocator.size t41
     outside.v8.v8_String_NewFromUtf8 t37 t38 t40 v8.NewStringType.kInternalized (cast Int32 t42)
     v8.MaybeLocal_String.ToLocalChecked outside t36 t37
@@ -401,13 +402,13 @@ def modules.BindingData.GetPackageScopeConfig.loop_579 (outside : Outside) (thro
       let t64 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
       std.basic_string_view_char_char_traits.basic_string_view_351 t64 (Ptr.to 16200 0)
       let t65 : Ptr ← alloc size_of_std_optional_string
-      std.optional_string.optional_690_6 t65 last_href
+      std.optional_string.optional_690_8 t65 last_href
       node.url.ThrowInvalidURL outside through t63 t64 t65
-      std.optional_string.end_optional t65
+      std.optional_string.end_optional_14 t65
       std.basic_string_char_char_traits_allocator.end_basic_string last_pathname -- :617
       std.basic_string_char_char_traits_allocator.end_basic_string last_href
       node.BufferValue.end_BufferValue file_path_buf
-      std.optional_string.end_optional file_url
+      std.optional_string.end_optional_14 file_url
       BindingData.ErrorContext.end_ErrorContext error_context
       tl.expected_url_aggregator_errors.end_expected outside package_json_url
       tl.expected_url_aggregator_errors.end_expected outside package_json_url_base
@@ -424,12 +425,12 @@ def modules.BindingData.GetPackageScopeConfig.loop_579 (outside : Outside) (thro
       std.basic_string_char_char_traits_allocator.end_basic_string last_pathname -- :623
       std.basic_string_char_char_traits_allocator.end_basic_string last_href
       node.BufferValue.end_BufferValue file_path_buf
-      std.optional_string.end_optional file_url
+      std.optional_string.end_optional_14 file_url
       break
     std.basic_string_char_char_traits_allocator.end_basic_string last_pathname
     std.basic_string_char_char_traits_allocator.end_basic_string last_href
     node.BufferValue.end_BufferValue file_path_buf
-    std.optional_string.end_optional file_url
+    std.optional_string.end_optional_14 file_url
   return back
 
 /-- `node::modules::BindingData::GetPackageScopeConfig`, src/node_modules.cc:555 :574 -/
@@ -494,9 +495,9 @@ def modules.BindingData.GetPackageScopeConfig (outside : Outside) (through : Thr
     let t14 : Ptr ← alloc size_of_std_optional_string
     let t15 : Ptr ← alloc size_of_std_nullopt_t
     std.nullopt_t.nullopt_t_274 t15 (Ptr.to 9 0)
-    std.optional_string.optional_673 t14 t15
+    std.optional_string.optional_673_6 t14 t15
     node.url.ThrowInvalidURL outside through t12 t13 t14
-    std.optional_string.end_optional t14
+    std.optional_string.end_optional_14 t14
     tl.expected_url_aggregator_errors.end_expected outside package_json_url_base -- :565
     node.Utf8Value.end_Utf8Value resolved
     return ()
@@ -513,9 +514,9 @@ def modules.BindingData.GetPackageScopeConfig (outside : Outside) (through : Thr
     let t21 : Ptr ← alloc size_of_std_optional_string
     let t22 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
     node.MaybeStackBuffer_char_1024.ToString t22 resolved
-    std.optional_string.optional_690_5 t21 t22
+    std.optional_string.optional_690_7 t21 t22
     node.url.ThrowInvalidURL outside through t19 t20 t21
-    std.optional_string.end_optional t21
+    std.optional_string.end_optional_14 t21
     std.basic_string_char_char_traits_allocator.end_basic_string t22
     tl.expected_url_aggregator_errors.end_expected outside package_json_url -- :571
     tl.expected_url_aggregator_errors.end_expected outside package_json_url_base
@@ -542,7 +543,7 @@ def modules.BindingData.GetPackageScopeConfig_2.loop_579 (outside : Outside) (th
     let t27 : Ptr ← node.Realm.env realm
     let t28 : Ptr ← outside.ada.tl_expected_operatorStar package_json_url
     node.url.FileURLToPath outside through file_url t27 t28
-    let t29 : Bool ← std.optional_string.operator_bool file_url -- :586
+    let t29 : Bool ← std.optional_string.operator_bool_3 file_url -- :586
     if (!t29) then
       let t30 : Ptr ← node.Realm.env realm -- :587
       let t31 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
@@ -550,10 +551,10 @@ def modules.BindingData.GetPackageScopeConfig_2.loop_579 (outside : Outside) (th
       let t32 : Ptr ← alloc size_of_std_optional_string
       let t33 : Ptr ← alloc size_of_std_nullopt_t
       std.nullopt_t.nullopt_t_274 t33 (Ptr.to 9 0)
-      std.optional_string.optional_673 t32 t33
+      std.optional_string.optional_673_6 t32 t33
       node.url.ThrowInvalidURL outside through t30 t31 t32
-      std.optional_string.end_optional t32
-      std.optional_string.end_optional file_url -- :588
+      std.optional_string.end_optional_14 t32
+      std.optional_string.end_optional_14 file_url -- :588
       BindingData.ErrorContext.end_ErrorContext error_context
       tl.expected_url_aggregator_errors.end_expected outside package_json_url
       tl.expected_url_aggregator_errors.end_expected outside package_json_url_base
@@ -566,9 +567,9 @@ def modules.BindingData.GetPackageScopeConfig_2.loop_579 (outside : Outside) (th
     let t36 : Ptr ← alloc size_of_v8_Local_String
     let t37 : Ptr ← alloc size_of_v8_MaybeLocal_String
     let t38 : Ptr ← node.Realm.isolate realm
-    let t39 : Ptr ← std.optional_string.operatorMinusMore_802 file_url
+    let t39 : Ptr ← std.optional_string.operatorMinusMore_802_3 file_url
     let t40 : Ptr ← std.basic_string_char_char_traits_allocator.c_str t39
-    let t41 : Ptr ← std.optional_string.operatorMinusMore_802 file_url
+    let t41 : Ptr ← std.optional_string.operatorMinusMore_802_3 file_url
     let t42 : UInt64 ← std.basic_string_char_char_traits_allocator.size t41
     outside.v8.v8_String_NewFromUtf8 t37 t38 t40 v8.NewStringType.kInternalized (cast Int32 t42)
     v8.MaybeLocal_String.ToLocalChecked outside t36 t37
@@ -591,7 +592,7 @@ def modules.BindingData.GetPackageScopeConfig_2.loop_579 (outside : Outside) (th
       BindingData.PackageConfig.Serialize outside t49 package_json realm
       outside.v8.v8_ReturnValue_Set_5 t48 t49
       node.BufferValue.end_BufferValue file_path_buf
-      std.optional_string.end_optional file_url
+      std.optional_string.end_optional_14 file_url
       BindingData.ErrorContext.end_ErrorContext error_context
       tl.expected_url_aggregator_errors.end_expected outside package_json_url
       tl.expected_url_aggregator_errors.end_expected outside package_json_url_base
@@ -621,13 +622,13 @@ def modules.BindingData.GetPackageScopeConfig_2.loop_579 (outside : Outside) (th
       let t60 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
       std.basic_string_view_char_char_traits.basic_string_view_351 t60 (Ptr.to 16200 0)
       let t61 : Ptr ← alloc size_of_std_optional_string
-      std.optional_string.optional_690_6 t61 last_href
+      std.optional_string.optional_690_8 t61 last_href
       node.url.ThrowInvalidURL outside through t59 t60 t61
-      std.optional_string.end_optional t61
+      std.optional_string.end_optional_14 t61
       std.basic_string_char_char_traits_allocator.end_basic_string last_pathname -- :617
       std.basic_string_char_char_traits_allocator.end_basic_string last_href
       node.BufferValue.end_BufferValue file_path_buf
-      std.optional_string.end_optional file_url
+      std.optional_string.end_optional_14 file_url
       BindingData.ErrorContext.end_ErrorContext error_context
       tl.expected_url_aggregator_errors.end_expected outside package_json_url
       tl.expected_url_aggregator_errors.end_expected outside package_json_url_base
@@ -644,12 +645,12 @@ def modules.BindingData.GetPackageScopeConfig_2.loop_579 (outside : Outside) (th
       std.basic_string_char_char_traits_allocator.end_basic_string last_pathname -- :623
       std.basic_string_char_char_traits_allocator.end_basic_string last_href
       node.BufferValue.end_BufferValue file_path_buf
-      std.optional_string.end_optional file_url
+      std.optional_string.end_optional_14 file_url
       break
     std.basic_string_char_char_traits_allocator.end_basic_string last_pathname
     std.basic_string_char_char_traits_allocator.end_basic_string last_href
     node.BufferValue.end_BufferValue file_path_buf
-    std.optional_string.end_optional file_url
+    std.optional_string.end_optional_14 file_url
   return back
 
 /-- `node::modules::BindingData::GetPackageScopeConfig`, src/node_modules.cc:555 :574 -/
@@ -711,9 +712,9 @@ def modules.BindingData.GetPackageScopeConfig_2 (outside : Outside) (through : T
     let t14 : Ptr ← alloc size_of_std_optional_string
     let t15 : Ptr ← alloc size_of_std_nullopt_t
     std.nullopt_t.nullopt_t_274 t15 (Ptr.to 9 0)
-    std.optional_string.optional_673 t14 t15
+    std.optional_string.optional_673_6 t14 t15
     node.url.ThrowInvalidURL outside through t12 t13 t14
-    std.optional_string.end_optional t14
+    std.optional_string.end_optional_14 t14
     tl.expected_url_aggregator_errors.end_expected outside package_json_url_base -- :565
     node.Utf8Value.end_Utf8Value resolved
     return ()
@@ -730,9 +731,9 @@ def modules.BindingData.GetPackageScopeConfig_2 (outside : Outside) (through : T
     let t21 : Ptr ← alloc size_of_std_optional_string
     let t22 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
     node.MaybeStackBuffer_char_1024.ToString t22 resolved
-    std.optional_string.optional_690_5 t21 t22
+    std.optional_string.optional_690_7 t21 t22
     node.url.ThrowInvalidURL outside through t19 t20 t21
-    std.optional_string.end_optional t21
+    std.optional_string.end_optional_14 t21
     std.basic_string_char_char_traits_allocator.end_basic_string t22
     tl.expected_url_aggregator_errors.end_expected outside package_json_url -- :571
     tl.expected_url_aggregator_errors.end_expected outside package_json_url_base

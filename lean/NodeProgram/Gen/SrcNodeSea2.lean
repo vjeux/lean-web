@@ -38,9 +38,9 @@ def node.sea.FixupArgsForSEA.loop_353 (begin4 : Ptr) (end4 : Ptr) : M Unit := do
       break
     let t50 : Ptr ← std.wrap_iter.operatorStar begin4
     let arg : Ptr := t50
-    let t51 : Ptr ← std.vector_string_allocator.emplace_back_12 (Ptr.to 17634 0) arg -- :354
+    let t51 : Ptr ← std.vector_string_allocator.emplace_back_36 (Ptr.to 17634 0) arg -- :354
     let t52 : Ptr ← alloc 8 -- :355
-    let t53 : Ptr ← std.vector_string_allocator.back_429 (Ptr.to 17634 0)
+    let t53 : Ptr ← std.vector_string_allocator.back_429_4 (Ptr.to 17634 0)
     let t54 : Ptr ← std.basic_string_char_char_traits_allocator.data_1724 t53
     store t52 t54
     let t55 : Ptr ← std.vector.emplace_back_9 (Ptr.to 17632 0) t52
@@ -55,9 +55,9 @@ def node.sea.FixupArgsForSEA.loop_360 (begin3 : Ptr) (end3 : Ptr) : M Unit := do
       break
     let t58 : Ptr ← std.wrap_iter.operatorStar begin3
     let arg' : Ptr := t58
-    let t59 : Ptr ← std.vector_string_allocator.emplace_back_5 (Ptr.to 17634 0) arg' -- :361
+    let t59 : Ptr ← std.vector_string_allocator.emplace_back_37 (Ptr.to 17634 0) arg' -- :361
     let t60 : Ptr ← alloc 8 -- :362
-    let t61 : Ptr ← std.vector_string_allocator.back_429 (Ptr.to 17634 0)
+    let t61 : Ptr ← std.vector_string_allocator.back_429_4 (Ptr.to 17634 0)
     let t62 : Ptr ← std.basic_string_char_char_traits_allocator.data_1724 t61
     store t60 t62
     let t63 : Ptr ← std.vector.emplace_back_9 (Ptr.to 17632 0) t60
@@ -68,14 +68,14 @@ def node.sea.FixupArgsForSEA.loop_360 (begin3 : Ptr) (end3 : Ptr) : M Unit := do
 def node.sea.FixupArgsForSEA.from_344 (at_argc : Ptr) (at_argv : Ptr) (sea_resource : Ptr) : M Unit := do
   let t40 : Int32 ← load Int32 at_argc -- :344
   let t41 : UInt64 ← std.vector_string_view_allocator.size (sea_resource +ₚ at_sea_SeaResource_exec_argv)
-  let t42 : UInt64 ← std.vector_string_allocator.size (Ptr.to 17636 0)
+  let t42 : UInt64 ← std.vector_string_allocator.size_11 (Ptr.to 17636 0)
   std.vector.reserve_5 (Ptr.to 17632 0) ((((cast UInt64 t40) + t41) + t42) + (cast UInt64 (2 : Int32)))
   let t43 : Ptr ← load Ptr at_argv -- :346
   let t44 : Ptr ← forward t43 (toInt (0 : Int32)) 8
   let t45 : Ptr ← std.vector.emplace_back_8 (Ptr.to 17632 0) t44
   let t46 : UInt64 ← std.vector_string_view_allocator.size (sea_resource +ₚ at_sea_SeaResource_exec_argv) -- :348
-  let t47 : UInt64 ← std.vector_string_allocator.size (Ptr.to 17636 0)
-  std.vector_string_allocator.reserve (Ptr.to 17634 0) (t46 + t47)
+  let t47 : UInt64 ← std.vector_string_allocator.size_11 (Ptr.to 17636 0)
+  std.vector_string_allocator.reserve_2 (Ptr.to 17634 0) (t46 + t47)
   let t48 : Bool ← std.vector_double_allocator.empty (sea_resource +ₚ at_sea_SeaResource_exec_argv) -- :352
   if (!t48) then
     let range4 : Ptr := (sea_resource +ₚ at_sea_SeaResource_exec_argv) -- :353

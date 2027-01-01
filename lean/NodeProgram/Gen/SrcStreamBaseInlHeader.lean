@@ -204,7 +204,7 @@ def node.WriteWrap.WriteWrap_50 (outside : Outside) (through : Through) (this : 
   v8.Local_Object.Local_360 t1 req_wrap_obj
   node.StreamReq.StreamReq_14 outside through this stream' t1
   store this (Ptr.code 3000)
-  std.unique_ptr.unique_ptr_196_16 outside (this +ₚ at_node_WriteWrap_backing_store)
+  std.unique_ptr.unique_ptr_196_15 outside (this +ₚ at_node_WriteWrap_backing_store)
 
 /-- `node::StreamResource::EmitAfterWrite`, src/stream_base-inl.h:82 -/
 def node.StreamResource.EmitAfterWrite (through : Through) (this : Ptr) (w : Ptr) (status : Int32) : M Unit := do

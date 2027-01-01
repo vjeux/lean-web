@@ -25,7 +25,7 @@ def unnamed.ExternString.ExternString_126 (outside : Outside) (through : Through
   String.ExternalStringResource.ExternalStringResource_374 this
   store this (Ptr.code 3019)
   store (this +ₚ at_unnamed_ExternString_isolate) isolate'
-  std.make_unique_149 (this +ₚ at_unnamed_ExternString_external_memory_accounter)
+  std.make_unique_160 (this +ₚ at_unnamed_ExternString_external_memory_accounter)
   store (this +ₚ at_unnamed_ExternString_data) data'2
   store (this +ₚ at_unnamed_ExternString_length) length'
   let t1 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_unnamed_ExternString_external_memory_accounter) -- :131
@@ -99,7 +99,7 @@ def unnamed.ExternString.ExternString_126_2 (outside : Outside) (through : Throu
   String.ExternalOneByteStringResource.ExternalOneByteStringResource_427 this
   store this (Ptr.code 3020)
   store (this +ₚ at_unnamed_ExternString_isolate_2) isolate'
-  std.make_unique_149 (this +ₚ at_unnamed_ExternString_external_memory_accounter_2)
+  std.make_unique_160 (this +ₚ at_unnamed_ExternString_external_memory_accounter_2)
   store (this +ₚ at_unnamed_ExternString_data_2) data'2
   store (this +ₚ at_unnamed_ExternString_length_2) length'
   let t1 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_unnamed_ExternString_external_memory_accounter_2) -- :131
@@ -196,7 +196,7 @@ def unnamed.ExternString.end_ExternString (outside : Outside) (through : Through
   let t3 : Ptr ← unnamed.ExternString.isolate this
   let t4 : UInt64 ← unnamed.ExternString.byte_length through this
   outside.v8.v8_ExternalMemoryAccounter_Decrease t2 t3 t4
-  std.unique_ptr.end_unique_ptr_107 outside (this +ₚ at_unnamed_ExternString_external_memory_accounter)
+  std.unique_ptr.end_unique_ptr_129 outside (this +ₚ at_unnamed_ExternString_external_memory_accounter)
   String.ExternalStringResource.end_ExternalStringResource this
 
 /-- `node::(anonymous namespace)::ExternString::isolate`, src/string_bytes.cc:123 -/
@@ -223,7 +223,7 @@ def unnamed.ExternString.end_ExternString_2 (outside : Outside) (through : Throu
   let t3 : Ptr ← unnamed.ExternString.isolate_2 this
   let t4 : UInt64 ← unnamed.ExternString.byte_length_2 through this
   outside.v8.v8_ExternalMemoryAccounter_Decrease t2 t3 t4
-  std.unique_ptr.end_unique_ptr_107 outside (this +ₚ at_unnamed_ExternString_external_memory_accounter_2)
+  std.unique_ptr.end_unique_ptr_129 outside (this +ₚ at_unnamed_ExternString_external_memory_accounter_2)
   String.ExternalOneByteStringResource.end_ExternalOneByteStringResource this
 
 end NodeProgram.Gen

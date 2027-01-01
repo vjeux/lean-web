@@ -11,7 +11,6 @@ import NodeProgram.Gen.SrcUtil
 import NodeProgram.Gen.SrcUtilInlHeader
 import NodeProgram.Gen.DepsV8IncludeV8PrimitiveHeader
 import NodeProgram.Gen.SrcMemoryTrackerHeader
-import NodeProgram.Gen.DepsNcryptoNcryptoHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
 import NodeProgram.Gen.LibraryVectorVectorHeader
@@ -29,6 +28,7 @@ import NodeProgram.Gen.SrcNodeExternalReferenceHeader
 import NodeProgram.Gen.SrcUtil2
 import NodeProgram.Gen.LibraryMutexOnceFlagHeader
 import NodeProgram.Gen.SrcEnvInlHeader2
+import NodeProgram.Gen.LibraryVectorVectorHeader3
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -165,7 +165,7 @@ def crypto.ByteSource.ToArrayBuffer (outside : Outside) (through : Through) (res
   std.shared_ptr_BackingStore.shared_ptr_517_9 t2 store_
   outside.v8.v8_ArrayBuffer_New_2 result t1 t2
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through t2
-  std.unique_ptr.end_unique_ptr_94 outside store_
+  std.unique_ptr.end_unique_ptr_99 outside store_
   return ()
 
 /-- `node::crypto::CryptoErrorStore::Empty`, src/crypto/crypto_util.cc:609 -/
@@ -478,6 +478,22 @@ def crypto.error.Decorate (outside : Outside) (result : Ptr) (env : Ptr) (obj : 
   v8.JustVoid result -- :1003
   return ()
 
+/-- `node::crypto::CryptoErrorStore::Capture`, src/crypto/crypto_util.cc:597 :600 -/
+def crypto.CryptoErrorStore.Capture.loop_600 (outside : Outside) (this : Ptr) : M Unit := do
+  for _ in Rounds.mk do -- :600
+    let t2 : UInt64 ← outside.openssl.ERR_get_error
+    let mut err : UInt32 := (cast UInt32 t2)
+    if !(isTrue err) then
+      break
+    let t3 : UInt64 ← load UInt64 (this +ₚ at_crypto_CryptoErrorStore_primary_openssl_error) -- :601
+    if (t3 == (cast UInt64 (0 : Int32))) then
+      let t4 : UInt64 := (cast UInt64 err)
+      store (this +ₚ at_crypto_CryptoErrorStore_primary_openssl_error) t4
+    let buf : Ptr ← alloc 256 -- :602
+    outside.openssl.ERR_error_string_n (cast UInt64 err) buf (256 : UInt64) -- :603
+    let t5 : Ptr ← std.vector_string_allocator.emplace_back_21 (this +ₚ at_crypto_CryptoErrorStore_errors) buf -- :604
+  return ()
+
 /-- `node::crypto::GetCryptoJobMode`, src/crypto/crypto_util.cc:1086 -/
 def node.crypto.GetCryptoJobMode (outside : Outside) (through : Through) (args : Ptr) : M UInt32 := do
   let t1 : Ptr ← v8.Local_Value.operatorMinusMore args -- :1087
@@ -570,23 +586,6 @@ def crypto.CShakeOptions.CShakeOptions_92 (this : Ptr) (other : Ptr) : M Unit :=
   std.basic_string_char_char_traits_allocator.basic_string_1042 (this +ₚ at_crypto_CShakeOptions_customization) (other +ₚ at_crypto_CShakeOptions_customization)
   let t1 : UInt8 ← load UInt8 (other +ₚ at_crypto_CShakeOptions_flags)
   store (this +ₚ at_crypto_CShakeOptions_flags) t1
-
-/-- `node::crypto::CShakeOptions::Initialize`, src/crypto/crypto_util.cc:108 -/
-def crypto.CShakeOptions.Initialize (outside : Outside) (this : Ptr) (ctx : Ptr) (digest : Ptr) : M Bool := do
-  let mut ctx' : Ptr := ctx
-  let mut digest' : Ptr := digest
-  let mut t2 : Bool := (!(ctx' != Ptr.null)) -- :110
-  if !t2 then
-    let t1 : Bool ← ncrypto.EVPMDCtxPointer.operator_bool ctx'
-    t2 := (!t1)
-  let t3 : Bool := t2
-  if (t3 || (digest' == Ptr.null)) then
-    return false
-  let t4 : Bool ← crypto.CShakeOptions.empty this -- :111
-  if t4 then
-    let t5 : Bool ← ncrypto.EVPMDCtxPointer.digestInit_8100 outside ctx' digest'
-    return t5
-  return false -- :135
 
 /-- `node::crypto::(anonymous namespace)::ContainsNullByte`, src/crypto/crypto_util.cc:140 -/
 def crypto.unnamed.ContainsNullByte (value : Ptr) : M Bool := do
@@ -827,16 +826,6 @@ def crypto.Util.Initialize (outside : Outside) (through : Through) (env : Ptr) (
   let from_1207 : Unit ← crypto.Util.Initialize.from_1207 outside target context -- :1207
   return from_1207
 
-/-- `node::crypto::(anonymous namespace)::SecureBuffer::::__invoke`, src/crypto/crypto_util.cc:1166 -/
-def unnamed.SecureBuffer.invoke (data' : Ptr) (len : UInt64) (deleter_data : Ptr) : M Unit := do
-  let mut data'2 : Ptr := data'
-  let mut len' : UInt64 := len
-  let mut deleter_data' : Ptr := deleter_data
-
-/-- `node::crypto::(anonymous namespace)::SecureBuffer::::operator void (*)(void *, unsigned long, void *)`, src/crypto/crypto_util.cc:1166 -/
-def unnamed.SecureBuffer.operator_void_CallStarCallvoid_Star__unsigned_long__void_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 505) -- :1166
-
 /-- `node::crypto::(anonymous namespace)::SecureBuffer::::operator()`, src/crypto/crypto_util.cc:1166 -/
 def unnamed.SecureBuffer.operatorCall (outside : Outside) (this : Ptr) (data' : Ptr) (len : UInt64) (deleter_data : Ptr) : M Unit := do
   let mut data'2 : Ptr := data'
@@ -849,11 +838,14 @@ def unnamed.SecureBuffer.operatorCall (outside : Outside) (this : Ptr) (data' : 
   ncrypto.DataPointer.DataPointer_468 free_me t1 true
   ncrypto.DataPointer.end_DataPointer outside free_me
 
-/-- `node::crypto::ByteSource::ReleaseToBackingStore::::__invoke`, src/crypto/crypto_util.cc:782 -/
-def ByteSource.ReleaseToBackingStore.invoke (data' : Ptr) (length : UInt64) (unnamed' : Ptr) : M Unit := do
-  let mut data'2 : Ptr := data'
-  let mut length' : UInt64 := length
-  let mut unnamed'2 : Ptr := unnamed'
+/-- `node::crypto::(anonymous namespace)::SecureBuffer::::__invoke`, src/crypto/crypto_util.cc:1166 -/
+def unnamed.SecureBuffer.invoke (outside : Outside) (a0 : Ptr) (a1 : UInt64) (a2 : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_node_crypto_unnamed_SecureBuffer
+  unnamed.SecureBuffer.operatorCall outside t1 a0 a1 a2
+
+/-- `node::crypto::(anonymous namespace)::SecureBuffer::::operator void (*)(void *, unsigned long, void *)`, src/crypto/crypto_util.cc:1166 -/
+def unnamed.SecureBuffer.operator_void_CallStarCallvoid_Star__unsigned_long__void_Star (this : Ptr) : M Ptr := do
+  return (Ptr.code 505) -- :1166
 
 /-- `node::crypto::ByteSource::ReleaseToBackingStore::::operator()`, src/crypto/crypto_util.cc:782 -/
 def ByteSource.ReleaseToBackingStore.operatorCall (outside : Outside) (this : Ptr) (data' : Ptr) (length : UInt64) (unnamed' : Ptr) : M Unit := do
@@ -861,6 +853,11 @@ def ByteSource.ReleaseToBackingStore.operatorCall (outside : Outside) (this : Pt
   let mut length' : UInt64 := length
   let mut unnamed'2 : Ptr := unnamed'
   outside.openssl.CRYPTO_clear_free data'2 length' (Ptr.to 6894 0) (783 : Int32) -- :783
+
+/-- `node::crypto::ByteSource::ReleaseToBackingStore::::__invoke`, src/crypto/crypto_util.cc:782 -/
+def ByteSource.ReleaseToBackingStore.invoke (outside : Outside) (a0 : Ptr) (a1 : UInt64) (a2 : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_node_crypto_ByteSource_ReleaseToBackingStore
+  ByteSource.ReleaseToBackingStore.operatorCall outside t1 a0 a1 a2
 
 /-- `node::crypto::InitCryptoOnce`, src/crypto/crypto_util.cc:488 :544 -/
 def node.crypto.InitCryptoOnce.loop_544 (outside : Outside) (comp_methods : Ptr) : M Unit := do

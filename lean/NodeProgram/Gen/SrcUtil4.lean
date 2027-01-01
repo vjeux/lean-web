@@ -6,16 +6,20 @@ import NodeProgram.Gen.LibraryString2
 import NodeProgram.Gen.SrcUtilHeader
 import NodeProgram.Gen.SrcUtil
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
+import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
 import NodeProgram.Gen.LibraryOstreamBasicOstreamHeader
 import NodeProgram.Gen.LibrarySstream
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.LibraryAtomicAtomicHeader
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcUtilHeader3
+import NodeProgram.Gen.SrcNodeErrorsHeader
 import NodeProgram.Gen.SrcUtil2
 import NodeProgram.Gen.LibraryMathTraitsHeader
+import NodeProgram.Gen.SrcNodeErrorsHeader2
 import NodeProgram.Gen.LibraryIomanip
-import NodeProgram.Gen.SrcDebugUtilsInlHeader13
+import NodeProgram.Gen.SrcNodeErrorsHeader4
+import NodeProgram.Gen.SrcDebugUtilsInlHeader11
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -107,6 +111,91 @@ def node.DiagnosticFilename.MakeFilename (outside : Outside) (result : Ptr) (thr
   std.basic_ostringstream_char_char_traits_allocator.str_1097 result oss -- :288
   std.basic_ostringstream_char_char_traits_allocator.end_basic_ostringstream oss
   return ()
+
+/-- `node::GetValidFileMode`, src/util.cc:823 :854 -/
+def node.GetValidFileMode.from_854 (outside : Outside) (through : Through) (result : Ptr) (input : Ptr) (env' : Ptr) (min' : Ptr) (max' : Ptr) (def_ : Ptr) : M Unit := do
+  let t30 : Ptr ← v8.Local_Value.operatorMinusMore input -- :854
+  let t31 : Bool ← outside.v8.v8_Value_IsNullOrUndefined t30
+  if t31 then
+    v8.Just_5 result def_ -- :855
+    return ()
+  let mode : Ptr ← alloc 4 -- :858
+  let t32 : Ptr ← alloc size_of_v8_Local_Int32
+  v8.Local_Value.As_5 t32 input
+  let t33 : Ptr ← v8.Local_Int32.operatorMinusMore t32
+  let t34 : Int32 ← outside.v8.v8_Int32_Value t33
+  store mode t34
+  let t35 : Int32 ← load Int32 mode -- :859
+  let t36 : Int32 ← load Int32 min'
+  let mut t39 : Bool := (decide (t35 < t36))
+  if !t39 then
+    let t37 : Int32 ← load Int32 mode
+    let t38 : Int32 ← load Int32 max'
+    t39 := (decide (t37 > t38))
+  let t40 : Bool := t39
+  if t40 then
+    let t41 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :860
+    std.basic_string_view_char_char_traits.basic_string_view_351 t41 (Ptr.to 22212 0)
+    node.THROW_ERR_OUT_OF_RANGE_6 outside through env' t41 min' max'
+    v8.Nothing_4 result -- :862
+    return ()
+  v8.Just_5 result mode -- :865
+  return ()
+
+/-- `node::GetValidFileMode`, src/util.cc:823 -/
+def node.GetValidFileMode (outside : Outside) (through : Through) (result : Ptr) (env : Ptr) (input : Ptr) (type' : Int32) : M Unit := do
+  let mut env' : Ptr := env
+  let mut type'2 : Int32 := type'
+  let t1 : Ptr ← v8.Local_Value.operatorMinusMore input -- :827
+  let t2 : Bool ← outside.v8.v8_Value_IsNumber t1
+  if t2 then
+    let t3 : Ptr ← alloc size_of_v8_Local_Number -- :829
+    v8.Local_Value.As_4 t3 input
+    let t4 : Ptr ← v8.Local_Number.operatorMinusMore t3
+    let t5 : Double ← outside.v8.v8_Number_Value t4
+    let mut num : Double := t5
+    let t6 : Bool ← std.math.isinf num -- :832
+    let mut t8 : Bool := t6
+    if !t8 then
+      let t7 : Bool ← std.math.isnan num
+      t8 := t7
+    let t9 : Bool := t8
+    if t9 then
+      let t10 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :833
+      std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 22205 0)
+      node.THROW_ERR_OUT_OF_RANGE outside through env' t10
+      v8.Nothing_4 result -- :834
+      return ()
+  else
+    let t11 : Ptr ← v8.Local_Value.operatorMinusMore input -- :836
+    let t12 : Bool ← outside.v8.v8_Value_IsNullOrUndefined t11
+    if (!t12) then
+      let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :837
+      std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 22206 0)
+      node.THROW_ERR_INVALID_ARG_TYPE outside through env' t13
+      v8.Nothing_4 result -- :838
+      return ()
+  let min' : Ptr ← alloc 4 -- :841
+  let t14 : Int32 ← k.kMinimumAccessMode
+  store min' t14
+  let max' : Ptr ← alloc 4 -- :842
+  let t15 : Int32 ← k.kMaximumAccessMode
+  store max' t15
+  let def_ : Ptr ← alloc 4 -- :843
+  store def_ (0 : Int32)
+  if (!((type'2 == k.UV_FS_ACCESS) || (type'2 == k.UV_FS_COPYFILE))) then -- :845
+    let t16 : Bool ← load Bool (Ptr.to 22210 0)
+    if !t16 then
+      store ((Ptr.to 22207 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 22208 0)
+      store ((Ptr.to 22207 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 22209 0)
+      store ((Ptr.to 22207 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22211 0)
+      store (Ptr.to 22210 0) true
+    node.Assert outside through (Ptr.to 22207 0)
+    stop (.check "line 845")
+  if (type'2 == k.UV_FS_COPYFILE) then -- :847
+    node.GetValidFileMode.part_848 outside input min' max' def_ -- :848
+  let from_854 : Unit ← node.GetValidFileMode.from_854 outside through result input env' min' max' def_ -- :854
+  return from_854
 
 /-- `node::DetermineSpecificErrorType`, src/util.cc:729 :768 -/
 def node.DetermineSpecificErrorType.part_768 (outside : Outside) (through : Through) (result : Ptr) (input : Ptr) (utf8_value : Ptr) : M Unit := do

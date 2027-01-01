@@ -7,8 +7,8 @@ import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
 import NodeProgram.Gen.DepsNcryptoNcrypto
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
-import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcEnvInlHeader
+import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
 import NodeProgram.Gen.SrcNodeExternalReferenceHeader
 import NodeProgram.Gen.SrcUtil2
@@ -160,7 +160,7 @@ def crypto.unnamed.GetSaltLenFromJS.part_59 (outside : Outside) (through : Throu
   let t9 : Ptr ← v8.Local_Int32.operatorMinusMore t8
   let t10 : Int32 ← outside.v8.v8_Int32_Value t9
   store t7 t10
-  std.optional_int.optional_690_3 t6 t7
+  std.optional_int.optional_690_4 t6 t7
   let t11 : Ptr ← std.optional_int.operatorIs_732 result t6
   return ()
 
@@ -199,16 +199,6 @@ def crypto.unnamed.CheckThrow.part_221 (outside : Outside) (through : Through) (
     stop (.check "line 230")
   return none
 
-/-- `node::crypto::Verify::VerifyUpdate::::__invoke`, src/crypto/crypto_sig.cc:519 -/
-def Verify.VerifyUpdate.invoke (verify : Ptr) (args : Ptr) (data' : Ptr) (size' : UInt64) : M Unit := do
-  let mut verify' : Ptr := verify
-  let mut data'2 : Ptr := data'
-  let mut size'2 : UInt64 := size'
-
-/-- `node::crypto::Verify::VerifyUpdate::::operator void (*)(node::crypto::Verify *, const v8::FunctionCallbackInfo<v8::Value> &, const char *, unsigned long)`, src/crypto/crypto_sig.cc:519 -/
-def Verify.VerifyUpdate.operator_void_CallStarCallnode__crypto__Verify_Star__const_v8__FunctionCallbackInfoLessv8__ValueMore_And__const_char_Star__unsigned_long (this : Ptr) : M Ptr := do
-  return (Ptr.code 405) -- :519
-
 /-- `node::crypto::SignBase::Update`, src/crypto/crypto_sig.cc:333 -/
 def crypto.SignBase.Update (outside : Outside) (this : Ptr) (data' : Ptr) (len : UInt64) : M Int32 := do
   let mut data'2 : Ptr := data'
@@ -221,6 +211,10 @@ def crypto.SignBase.Update (outside : Outside) (this : Ptr) (data' : Ptr) (len :
   store (buf +ₚ at_ncrypto_Buffer_void_len) len'
   let t2 : Bool ← ncrypto.EVPMDCtxPointer.digestUpdate outside (this +ₚ at_crypto_SignBase_mdctx) buf -- :342
   return (if t2 then SignBase.Error.Ok else SignBase.Error.Update)
+
+/-- `node::crypto::Verify::VerifyUpdate::::operator void (*)(node::crypto::Verify *, const v8::FunctionCallbackInfo<v8::Value> &, const char *, unsigned long)`, src/crypto/crypto_sig.cc:519 -/
+def Verify.VerifyUpdate.operator_void_CallStarCallnode__crypto__Verify_Star__const_v8__FunctionCallbackInfoLessv8__ValueMore_And__const_char_Star__unsigned_long (this : Ptr) : M Ptr := do
+  return (Ptr.code 405) -- :519
 
 /-- `node::crypto::SignBase::SignBase`, src/crypto/crypto_sig.cc:345 -/
 def crypto.SignBase.SignBase_345 (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) (wrap : Ptr) : M Unit := do
@@ -286,12 +280,6 @@ def crypto.Verify.Initialize (outside : Outside) (through : Through) (env : Ptr)
   let t14 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t14 t'
   node.SetConstructorFunction_4 outside t12 t13 (Ptr.to 6092 0) t14 node.SetConstructorFunctionFlag.SET_CLASS_NAME
-
-/-- `node::crypto::Sign::SignUpdate::::__invoke`, src/crypto/crypto_sig.cc:408 -/
-def Sign.SignUpdate.invoke (sign' : Ptr) (args : Ptr) (data' : Ptr) (size' : UInt64) : M Unit := do
-  let mut sign'2 : Ptr := sign'
-  let mut data'2 : Ptr := data'
-  let mut size'2 : UInt64 := size'
 
 /-- `node::crypto::Sign::SignUpdate::::operator void (*)(node::crypto::Sign *, const v8::FunctionCallbackInfo<v8::Value> &, const char *, unsigned long)`, src/crypto/crypto_sig.cc:408 -/
 def Sign.SignUpdate.operator_void_CallStarCallnode__crypto__Sign_Star__const_v8__FunctionCallbackInfoLessv8__ValueMore_And__const_char_Star__unsigned_long (this : Ptr) : M Ptr := do

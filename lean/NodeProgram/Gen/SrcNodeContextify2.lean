@@ -10,11 +10,12 @@ import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
 import NodeProgram.Gen.DepsV8IncludeV8ValueHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
+import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
 import NodeProgram.Gen.DepsV8IncludeV8MemorySpanHeader
-import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcUtilInlHeader4
 import NodeProgram.Gen.SrcUtilHeader2
+import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcCppgcHelpersInlHeader
 import NodeProgram.Gen.SrcNodeWatchdogHeader
 import NodeProgram.Gen.DepsV8IncludeV8MessageHeader2
@@ -522,7 +523,7 @@ def node.contextify.CompileFunctionForCJSLoader.part_1770 (outside : Outside) (t
   let t47 : Bool ← sea.SeaResource.use_code_cache sea' -- :1777
   if t47 then
     let data' : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :1778
-    let t48 : Ptr ← std.optional_string_view.value_832 (sea' +ₚ at_sea_SeaResource_code_cache)
+    let t48 : Ptr ← std.optional_string_view.value_832_2 (sea' +ₚ at_sea_SeaResource_code_cache)
     std.basic_string_view_char_char_traits.basic_string_view_312 data' t48
     let t49 : Ptr ← alloc size_of_v8_ScriptCompiler_CachedData -- :1779
     let t50 : Ptr ← std.basic_string_view_char_char_traits.data data'

@@ -258,6 +258,12 @@ impl<'l, 't> Body<'l, 't> {
 
     pub fn function(&mut self, id: Id) -> Result<(Vec<(String, &'static str)>, &'static str)> {
         let n = self.node(id);
+        if let Ok(class) = self.l.p.parent_class(id)
+            && self.node(class).is("isLambda")
+            && n.name == "__invoke"
+        {
+            return self.invoker(id, class);
+        }
         (self.ret, self.gives_place) = returned(&self.l.p, n, id)?;
         let mut params = Vec::new();
         if self.ret.is_object() {
@@ -317,6 +323,12 @@ impl<'l, 't> Body<'l, 't> {
         }
         let bodies: Vec<Id> =
             n.inner.iter().copied().filter(|c| self.node(*c).kind == "CompoundStmt").collect();
+        // What the compiler makes by itself has its steps in the tree, or is a copy or an end that is done above and below.
+        let is_member = matches!(n.kind.as_str(), "CXXConstructorDecl" | "CXXDestructorDecl");
+        let is_made = n.say("explicitlyDefaulted").is_some() || n.is("isImplicit");
+        if bodies.is_empty() && !is_member && !is_made {
+            bail!("a function whose steps are not in the compiler's tree");
+        }
         for b in bodies {
             self.statement(b);
         }
@@ -336,6 +348,37 @@ impl<'l, 't> Body<'l, 't> {
             }
         }
         Ok((params, if self.ret.is_object() { "Unit" } else { self.ret.lean() }))
+    }
+
+    /// The function that a lambda without captures is as a pointer: clang's `__invoke`, of which its tree has no steps. It does what a call of a new one does ([expr.prim.lambda.closure], 7).
+    fn invoker(&mut self, id: Id, class: Id) -> Result<(Vec<(String, &'static str)>, &'static str)> {
+        let types = |f: Id| -> Vec<String> {
+            let all = self.node(f).inner.iter().map(|c| self.node(*c));
+            all.filter(|c| c.kind == "ParmVarDecl").map(|c| c.whole_type().to_string()).collect()
+        };
+        let own = types(id);
+        let members = self.node(class).inner.iter().copied();
+        let call = members
+            .flat_map(|m| [m].into_iter().chain(self.node(m).inner.iter().copied()))
+            .find(|f| {
+                let n = self.node(*f);
+                n.name == "operator()" && n.kind == "CXXMethodDecl" && types(*f) == own
+            })
+            .context("the call of a lambda")?;
+        let (params, ret) = super::lower::signature(self.l, id);
+        let (name, _) = self.l.function(call).context("the call of a lambda")?;
+        self.scopes.push(Scope::block());
+        let this = self.temporary(&Ty::Class(class))?;
+        let mut args: Vec<String> = params.iter().map(|p| p.0.clone()).collect();
+        args.insert(usize::from(args.first().is_some_and(|a| a == "result")), this);
+        let text = format!("{name} {}", args.join(" "));
+        if ret == "Unit" {
+            self.act(text);
+        } else {
+            let given = self.bind(ret, text);
+            self.emit(Step::Return(given));
+        }
+        Ok((params, ret))
     }
 
     /// The parameters of a function but those of a type, each known by its place or its value.

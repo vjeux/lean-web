@@ -33,8 +33,8 @@ def BuiltinLoader.BuiltinCategories.BuiltinCategories_154 (this : Ptr) : M Unit 
   std.set.set_618 (this +ₚ at_BuiltinLoader_BuiltinCategories_cannot_be_required)
 
 /-- `node::builtins::BuiltinLoader::BuiltinCodeCache::~BuiltinCodeCache`, src/node_builtins.h:230 -/
-def BuiltinLoader.BuiltinCodeCache.end_BuiltinCodeCache (outside : Outside) (this : Ptr) : M Unit := do
-  std.unordered_map.end_unordered_map_4 outside (this +ₚ at_BuiltinLoader_BuiltinCodeCache_map) -- :230
+def BuiltinLoader.BuiltinCodeCache.end_BuiltinCodeCache (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
+  std.unordered_map.end_unordered_map_17 through (this +ₚ at_BuiltinLoader_BuiltinCodeCache_map) -- :230
   node.MutexBase_LibuvRwlockTraits.end_MutexBase outside (this +ₚ at_BuiltinLoader_BuiltinCodeCache_mutex)
 
 end NodeProgram.Gen

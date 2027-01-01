@@ -4,6 +4,7 @@ import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader
 import NodeProgram.Gen.SrcUtilHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
+import NodeProgram.Gen.DepsV8IncludeV8ValueHeader
 import NodeProgram.Gen.LibrarySstream
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcNodeMutexHeader
@@ -16,6 +17,7 @@ import NodeProgram.Gen.SrcEnv3
 import NodeProgram.Gen.SrcUtil3
 import NodeProgram.Gen.SrcEnvHeader2
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader5
+import NodeProgram.Gen.LibraryVectorVectorHeader4
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -28,37 +30,37 @@ open Node.Cpp
 
 /-- `node::worker::Worker::TakeHeapSnapshot::::operator()::::(lambda at ../src/node_worker.cc:1377:9)`, src/node_worker.cc:1377 -/
 def TakeHeapSnapshot.operatorCall.lambda_1377 (outside : Outside) (through : Through) (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  std.unique_ptr.unique_ptr_221_30 outside through this unnamed'
-  std.unique_ptr.unique_ptr_221_31 through (this +ₚ 8) (unnamed' +ₚ 8)
+  std.unique_ptr.unique_ptr_221_33 outside through this unnamed'
+  std.unique_ptr.unique_ptr_221_16 through (this +ₚ 8) (unnamed' +ₚ 8)
 
 /-- `node::worker::Worker::TakeHeapSnapshot::::~(lambda at ../src/node_worker.cc:1367:40)`, src/node_worker.cc:1367 -/
 def Worker.TakeHeapSnapshot.lambda (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  std.unique_ptr.end_unique_ptr_149 outside through this -- :1367
+  std.unique_ptr.end_unique_ptr_199 outside through this -- :1367
 
 /-- `node::worker::Worker::TakeHeapSnapshot::::(lambda at ../src/node_worker.cc:1367:40)`, src/node_worker.cc:1367 -/
 def Worker.TakeHeapSnapshot.lambda_1367 (outside : Outside) (through : Through) (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  std.unique_ptr.unique_ptr_221_30 outside through this unnamed'
+  std.unique_ptr.unique_ptr_221_33 outside through this unnamed'
   let t1 : Ptr ← load Ptr (unnamed' +ₚ 8)
   store (this +ₚ 8) t1
   HeapProfiler.HeapSnapshotOptions.HeapSnapshotOptions_1125_2 (this +ₚ 16) (unnamed' +ₚ 16)
 
 /-- `node::worker::Worker::GetHeapStatistics::::operator()::::~(lambda at ../src/node_worker.cc:1217:9)`, src/node_worker.cc:1217 -/
 def GetHeapStatistics.operatorCall.lambda (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  std.unique_ptr.end_unique_ptr_150 (this +ₚ 8) -- :1217
-  std.unique_ptr.end_unique_ptr_151 outside through this
+  std.unique_ptr.end_unique_ptr_200 (this +ₚ 8) -- :1217
+  std.unique_ptr.end_unique_ptr_201 outside through this
 
 /-- `node::worker::Worker::GetHeapStatistics::::operator()::::(lambda at ../src/node_worker.cc:1217:9)`, src/node_worker.cc:1217 -/
 def GetHeapStatistics.operatorCall.lambda_1217 (outside : Outside) (through : Through) (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  std.unique_ptr.unique_ptr_221_32 outside through this unnamed'
-  std.unique_ptr.unique_ptr_221_33 (this +ₚ 8) (unnamed' +ₚ 8)
+  std.unique_ptr.unique_ptr_221_34 outside through this unnamed'
+  std.unique_ptr.unique_ptr_221_35 (this +ₚ 8) (unnamed' +ₚ 8)
 
 /-- `node::worker::Worker::GetHeapStatistics::::~(lambda at ../src/node_worker.cc:1206:40)`, src/node_worker.cc:1206 -/
 def Worker.GetHeapStatistics.lambda (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  std.unique_ptr.end_unique_ptr_151 outside through this -- :1206
+  std.unique_ptr.end_unique_ptr_201 outside through this -- :1206
 
 /-- `node::worker::Worker::GetHeapStatistics::::(lambda at ../src/node_worker.cc:1206:40)`, src/node_worker.cc:1206 -/
 def Worker.GetHeapStatistics.lambda_1206 (outside : Outside) (through : Through) (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  std.unique_ptr.unique_ptr_221_32 outside through this unnamed'
+  std.unique_ptr.unique_ptr_221_34 outside through this unnamed'
   let t1 : Ptr ← load Ptr (unnamed' +ₚ 8)
   store (this +ₚ 8) t1
 
@@ -130,6 +132,53 @@ def worker.WorkerThreadData.WorkerThreadData_165.from_214 (outside : Outside) (t
   MutexBase.ScopedLock.end_ScopedLock outside lock
   outside.v8.v8_Isolate_CreateParams_end_CreateParams params
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through allocator'
+  return ()
+
+/-- `node::worker::Worker::New`, src/node_worker.cc:523 :741 -/
+def worker.Worker.New.from_741 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (url : Ptr) (name : Ptr) (per_isolate_opts : Ptr) (env_vars : Ptr) (exec_argv_out : Ptr) (worker' : Ptr) : M Unit := do
+  let t203 : Ptr ← alloc size_of_v8_Local_Value -- :741
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t203 args (4 : Int32)
+  let t204 : Ptr ← v8.Local_Value.operatorMinusMore t203
+  let t205 : Bool ← v8.Value.IsTrue outside t204
+  let mut t207 : Bool := t205
+  if !t207 then
+    let t206 : Bool ← node.Environment.tracks_unmanaged_fds env
+    t207 := t206
+  let t208 : Bool := t207
+  if t208 then
+    let t209 : UInt64 ← load UInt64 (worker' +ₚ at_worker_Worker_environment_flags) -- :742
+    let t210 : UInt64 := (t209 ||| node.EnvironmentFlags.kTrackUnmanagedFds)
+    store (worker' +ₚ at_worker_Worker_environment_flags) t210
+  let t211 : Bool ← node.Environment.hide_console_windows env -- :743
+  if t211 then
+    let t212 : UInt64 ← load UInt64 (worker' +ₚ at_worker_Worker_environment_flags) -- :744
+    let t213 : UInt64 := (t212 ||| node.EnvironmentFlags.kHideConsoleWindows)
+    store (worker' +ₚ at_worker_Worker_environment_flags) t213
+  let t214 : Bool ← node.Environment.no_native_addons env -- :745
+  if t214 then
+    let t215 : UInt64 ← load UInt64 (worker' +ₚ at_worker_Worker_environment_flags) -- :746
+    let t216 : UInt64 := (t215 ||| node.EnvironmentFlags.kNoNativeAddons)
+    store (worker' +ₚ at_worker_Worker_environment_flags) t216
+  let t217 : Bool ← node.Environment.no_global_search_paths env -- :747
+  if t217 then
+    let t218 : UInt64 ← load UInt64 (worker' +ₚ at_worker_Worker_environment_flags) -- :748
+    let t219 : UInt64 := (t218 ||| node.EnvironmentFlags.kNoGlobalSearchPaths)
+    store (worker' +ₚ at_worker_Worker_environment_flags) t219
+  let t220 : Bool ← node.Environment.no_browser_globals env -- :749
+  if t220 then
+    let t221 : UInt64 ← load UInt64 (worker' +ₚ at_worker_Worker_environment_flags) -- :750
+    let t222 : UInt64 := (t221 ||| node.EnvironmentFlags.kNoBrowserGlobals)
+    store (worker' +ₚ at_worker_Worker_environment_flags) t222
+  let t223 : Bool ← node.Environment.no_addon_permission_for_linked_bindings env -- :751
+  if t223 then
+    let t224 : UInt64 ← load UInt64 (worker' +ₚ at_worker_Worker_environment_flags) -- :752
+    let t225 : UInt64 := (t224 ||| node.EnvironmentFlags.kNoAddonPermissionForLinkedBindings)
+    store (worker' +ₚ at_worker_Worker_environment_flags) t225
+  std.vector_string_allocator.end_vector_125 exec_argv_out
+  std.shared_ptr_EnvironmentOptions.end_shared_ptr through env_vars
+  std.shared_ptr_EnvironmentOptions.end_shared_ptr through per_isolate_opts
+  std.basic_string_char_char_traits_allocator.end_basic_string name
+  std.basic_string_char_char_traits_allocator.end_basic_string url
   return ()
 
 end NodeProgram.Gen

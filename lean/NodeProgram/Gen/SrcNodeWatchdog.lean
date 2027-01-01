@@ -52,9 +52,8 @@ def SigintWatchdogHelper.Start.operatorCall (outside : Outside) (through : Throu
 
 /-- `node::SigintWatchdogHelper::Start::::(lambda at ../src/node_watchdog.cc:797:7)`, src/node_watchdog.cc:797 -/
 def SigintWatchdogHelper.Start.lambda_797 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr unnamed'
-  store this t2
+  let t1 : Ptr ← load Ptr unnamed'
+  store this t1
 
 /-- `node::ProcessTimeoutWatchdog::ProcessTimeoutWatchdog`, src/node_watchdog.cc:432 -/
 def node.ProcessTimeoutWatchdog.ProcessTimeoutWatchdog_432 (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) (state : Ptr) : M Unit := do
@@ -164,7 +163,7 @@ def node.SigintWatchdogHelper.SigintWatchdogHelper_886 (outside : Outside) (thro
   store (this +ₚ at_node_SigintWatchdogHelper_start_stop_count) (0 : Int32)
   node.MutexBase_LibuvMutexTraits.MutexBase_267 outside through (this +ₚ at_node_SigintWatchdogHelper_mutex)
   node.MutexBase_LibuvMutexTraits.MutexBase_267 outside through (this +ₚ at_node_SigintWatchdogHelper_list_mutex)
-  std.vector.vector_133_6 (this +ₚ at_node_SigintWatchdogHelper_watchdogs)
+  std.vector.vector_133_9 (this +ₚ at_node_SigintWatchdogHelper_watchdogs)
   store (this +ₚ at_node_SigintWatchdogHelper_has_pending_signal) false
   let t1 : Bool := false -- :890
   store (this +ₚ at_node_SigintWatchdogHelper_has_running_thread) t1
@@ -188,18 +187,9 @@ def node.SigintWatchdogHelper.HandleSignal (outside : Outside) (signum : Int32) 
   let mut ucontext' : Ptr := ucontext
   uv_sem_post outside ((Ptr.to 11977 0) +ₚ at_node_SigintWatchdogHelper_sem) -- :730
 
-/-- `node::TraceSigintWatchdog::HandleSigint::::__invoke`, src/node_watchdog.cc:673 -/
-def TraceSigintWatchdog.HandleSigint.invoke (isolate : Ptr) (data' : Ptr) : M Unit := do
-  let mut isolate' : Ptr := isolate
-  let mut data'2 : Ptr := data'
-
 /-- `node::TraceSigintWatchdog::HandleSigint::::operator void (*)(v8::Isolate *, void *)`, src/node_watchdog.cc:673 -/
 def TraceSigintWatchdog.HandleSigint.operator_void_CallStarCallv8__Isolate_Star__void_Star (this : Ptr) : M Ptr := do
   return (Ptr.code 2192) -- :673
-
-/-- `node::TraceSigintWatchdog::TraceSigintWatchdog::::__invoke`, src/node_watchdog.cc:656 -/
-def TraceSigintWatchdog.TraceSigintWatchdog.invoke (handle' : Ptr) : M Unit := do
-  let mut handle'2 : Ptr := handle'
 
 /-- `node::TraceSigintWatchdog::TraceSigintWatchdog::::operator void (*)(uv_async_s *)`, src/node_watchdog.cc:656 -/
 def TraceSigintWatchdog.TraceSigintWatchdog.operator_void_CallStarCalluv_async_s_Star (this : Ptr) : M Ptr := do
@@ -290,16 +280,15 @@ def ProcessTimeoutWatchdog.State.WaitWhile (outside : Outside) (this : Ptr) (cur
   if let some answer := loop_384 then
     return answer
 
+/-- `node::ProcessTimeoutWatchdog::Run::::(lambda at ../src/node_watchdog.cc:489:9)`, src/node_watchdog.cc:489 -/
+def ProcessTimeoutWatchdog.Run.lambda_489 (this : Ptr) (unnamed' : Ptr) : M Unit := do
+  std.shared_ptr_Data.shared_ptr_484 this unnamed'
+
 /-- `node::ProcessTimeoutWatchdog::State::~State`, src/node_watchdog.cc:373 -/
 def ProcessTimeoutWatchdog.State.end_State (outside : Outside) (this : Ptr) : M Unit := do
   uv_cond_destroy outside (this +ₚ at_ProcessTimeoutWatchdog_State_cond) -- :374
   uv_mutex_destroy outside (this +ₚ at_ProcessTimeoutWatchdog_State_mutex) -- :375
   std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_ProcessTimeoutWatchdog_State_duration)
-
-/-- `node::(anonymous namespace)::FormatProcessTimeoutDiagnostics::::__invoke`, src/node_watchdog.cc:326 -/
-def unnamed.FormatProcessTimeoutDiagnostics.invoke (handle' : Ptr) (arg : Ptr) : M Unit := do
-  let mut handle'2 : Ptr := handle'
-  let mut arg' : Ptr := arg
 
 /-- `node::Watchdog::Timer`, src/node_watchdog.cc:104 -/
 def node.Watchdog.Timer (outside : Outside) (timer : Ptr) : M Unit := do
@@ -315,10 +304,6 @@ def node.Watchdog.Timer (outside : Outside) (timer : Ptr) : M Unit := do
   outside.v8.v8_Isolate_TerminateExecution t5
   uv_stop (w +ₚ at_node_Watchdog_loop) -- :108
 
-/-- `node::Watchdog::Watchdog::::__invoke`, src/node_watchdog.cc:60 -/
-def Watchdog.Watchdog.invoke (signal : Ptr) : M Unit := do
-  let mut signal' : Ptr := signal
-
 /-- `node::Watchdog::Watchdog::::operator()`, src/node_watchdog.cc:60 -/
 def Watchdog.Watchdog.operatorCall (this : Ptr) (signal : Ptr) : M Unit := do
   let mut signal' : Ptr := signal
@@ -328,8 +313,9 @@ def Watchdog.Watchdog.operatorCall (this : Ptr) (signal : Ptr) : M Unit := do
   let mut w : Ptr := t2
   uv_stop (w +ₚ at_node_Watchdog_loop) -- :62
 
-/-- `node::ProcessTimeoutWatchdog::Run::::(lambda at ../src/node_watchdog.cc:489:9)`, src/node_watchdog.cc:489 -/
-def ProcessTimeoutWatchdog.Run.lambda_489 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  std.shared_ptr_Data.shared_ptr_484 this unnamed'
+/-- `node::Watchdog::Watchdog::::__invoke`, src/node_watchdog.cc:60 -/
+def Watchdog.Watchdog.invoke (a0 : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_node_Watchdog_Watchdog
+  Watchdog.Watchdog.operatorCall t1 a0
 
 end NodeProgram.Gen

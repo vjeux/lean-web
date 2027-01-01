@@ -12,16 +12,16 @@ import NodeProgram.Gen.LibraryTree
 import NodeProgram.Gen.LibrarySet
 import NodeProgram.Gen.SrcBaseObjectInlHeader2
 import NodeProgram.Gen.LibraryArray
+import NodeProgram.Gen.LibraryVectorVectorHeader3
 import NodeProgram.Gen.SrcTracingTraceEventLegacyInlHeader
 import NodeProgram.Gen.SrcTracingTraceEventHelperHeader
 import NodeProgram.Gen.LibraryArray2
 import NodeProgram.Gen.SrcBaseObject4
 import NodeProgram.Gen.SrcEnv4
-import NodeProgram.Gen.LibraryVectorVectorHeader4
 import NodeProgram.Gen.SrcCppgcHelpers
+import NodeProgram.Gen.SrcNodeBuiltins
 import NodeProgram.Gen.DepsV8IncludeV8ContextHeader2
 import NodeProgram.Gen.SrcNodeRealmInlHeader4
-import NodeProgram.Gen.SrcNodeBuiltins2
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -183,7 +183,7 @@ def node.Realm.RunCleanup.loop_229 (outside : Outside) (through : Through) (this
     let t13 : UInt64 ← std.array_BaseObjectPtrImpl_14.size (this +ₚ at_node_Realm_binding_data_store)
     if !(decide (i < t13)) then
       break
-    let t14 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268 outside through (this +ₚ at_node_Realm_binding_data_store) i -- :230
+    let t14 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268_12 outside through (this +ₚ at_node_Realm_binding_data_store) i -- :230
     node.BaseObjectPtrImpl.reset_2 outside through t14 Ptr.null
     let t15 : UInt64 := i
     let t16 : UInt64 := (t15 + (1 : UInt64))
@@ -231,15 +231,15 @@ def node.Realm.DeserializeProperties.from_0_14 (outside : Outside) (through : Th
   let t1080 : UInt32 := id'
   let t1081 : UInt32 := (t1080 + (1 : UInt32))
   id' := t1081
-  let t1082 : UInt64 ← std.vector_PropInfo_allocator.size values
+  let t1082 : UInt64 ← std.vector_PropInfo_allocator.size_2 values
   let mut t1085 : Bool := (decide (t1082 > i))
   if t1085 then
-    let t1083 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t1083 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let t1084 : UInt32 ← load UInt32 (t1083 +ₚ at_node_PropInfo_id)
     t1085 := (id' == t1084)
   let t1086 : Bool := t1085
   if t1086 then
-    let t1087 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t1087 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let d'60 : Ptr := t1087
     let maybe_field'60 : Ptr ← alloc size_of_v8_MaybeLocal_Function
     let t1088 : Ptr ← v8.Local_Context.operatorMinusMore ctx
@@ -262,15 +262,15 @@ def node.Realm.DeserializeProperties.from_0_14 (outside : Outside) (through : Th
   let t1098 : UInt32 := id'
   let t1099 : UInt32 := (t1098 + (1 : UInt32))
   id' := t1099
-  let t1100 : UInt64 ← std.vector_PropInfo_allocator.size values
+  let t1100 : UInt64 ← std.vector_PropInfo_allocator.size_2 values
   let mut t1103 : Bool := (decide (t1100 > i))
   if t1103 then
-    let t1101 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t1101 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let t1102 : UInt32 ← load UInt32 (t1101 +ₚ at_node_PropInfo_id)
     t1103 := (id' == t1102)
   let t1104 : Bool := t1103
   if t1104 then
-    let t1105 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t1105 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let d'61 : Ptr := t1105
     let maybe_field'61 : Ptr ← alloc size_of_v8_MaybeLocal_Function
     let t1106 : Ptr ← v8.Local_Context.operatorMinusMore ctx
@@ -325,15 +325,15 @@ def node.Realm.DeserializeProperties.from_0_13 (outside : Outside) (through : Th
   let t1008 : UInt32 := id'
   let t1009 : UInt32 := (t1008 + (1 : UInt32))
   id' := t1009
-  let t1010 : UInt64 ← std.vector_PropInfo_allocator.size values
+  let t1010 : UInt64 ← std.vector_PropInfo_allocator.size_2 values
   let mut t1013 : Bool := (decide (t1010 > i))
   if t1013 then
-    let t1011 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t1011 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let t1012 : UInt32 ← load UInt32 (t1011 +ₚ at_node_PropInfo_id)
     t1013 := (id' == t1012)
   let t1014 : Bool := t1013
   if t1014 then
-    let t1015 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t1015 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let d'56 : Ptr := t1015
     let maybe_field'56 : Ptr ← alloc size_of_v8_MaybeLocal_Function
     let t1016 : Ptr ← v8.Local_Context.operatorMinusMore ctx
@@ -356,15 +356,15 @@ def node.Realm.DeserializeProperties.from_0_13 (outside : Outside) (through : Th
   let t1026 : UInt32 := id'
   let t1027 : UInt32 := (t1026 + (1 : UInt32))
   id' := t1027
-  let t1028 : UInt64 ← std.vector_PropInfo_allocator.size values
+  let t1028 : UInt64 ← std.vector_PropInfo_allocator.size_2 values
   let mut t1031 : Bool := (decide (t1028 > i))
   if t1031 then
-    let t1029 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t1029 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let t1030 : UInt32 ← load UInt32 (t1029 +ₚ at_node_PropInfo_id)
     t1031 := (id' == t1030)
   let t1032 : Bool := t1031
   if t1032 then
-    let t1033 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t1033 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let d'57 : Ptr := t1033
     let maybe_field'57 : Ptr ← alloc size_of_v8_MaybeLocal_Function
     let t1034 : Ptr ← v8.Local_Context.operatorMinusMore ctx
@@ -387,15 +387,15 @@ def node.Realm.DeserializeProperties.from_0_13 (outside : Outside) (through : Th
   let t1044 : UInt32 := id'
   let t1045 : UInt32 := (t1044 + (1 : UInt32))
   id' := t1045
-  let t1046 : UInt64 ← std.vector_PropInfo_allocator.size values
+  let t1046 : UInt64 ← std.vector_PropInfo_allocator.size_2 values
   let mut t1049 : Bool := (decide (t1046 > i))
   if t1049 then
-    let t1047 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t1047 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let t1048 : UInt32 ← load UInt32 (t1047 +ₚ at_node_PropInfo_id)
     t1049 := (id' == t1048)
   let t1050 : Bool := t1049
   if t1050 then
-    let t1051 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t1051 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let d'58 : Ptr := t1051
     let maybe_field'58 : Ptr ← alloc size_of_v8_MaybeLocal_Function
     let t1052 : Ptr ← v8.Local_Context.operatorMinusMore ctx
@@ -418,15 +418,15 @@ def node.Realm.DeserializeProperties.from_0_13 (outside : Outside) (through : Th
   let t1062 : UInt32 := id'
   let t1063 : UInt32 := (t1062 + (1 : UInt32))
   id' := t1063
-  let t1064 : UInt64 ← std.vector_PropInfo_allocator.size values
+  let t1064 : UInt64 ← std.vector_PropInfo_allocator.size_2 values
   let mut t1067 : Bool := (decide (t1064 > i))
   if t1067 then
-    let t1065 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t1065 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let t1066 : UInt32 ← load UInt32 (t1065 +ₚ at_node_PropInfo_id)
     t1067 := (id' == t1066)
   let t1068 : Bool := t1067
   if t1068 then
-    let t1069 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t1069 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let d'59 : Ptr := t1069
     let maybe_field'59 : Ptr ← alloc size_of_v8_MaybeLocal_Function
     let t1070 : Ptr ← v8.Local_Context.operatorMinusMore ctx
@@ -456,15 +456,15 @@ def node.Realm.DeserializeProperties.from_0_12 (outside : Outside) (through : Th
   let t936 : UInt32 := id'
   let t937 : UInt32 := (t936 + (1 : UInt32))
   id' := t937
-  let t938 : UInt64 ← std.vector_PropInfo_allocator.size values
+  let t938 : UInt64 ← std.vector_PropInfo_allocator.size_2 values
   let mut t941 : Bool := (decide (t938 > i))
   if t941 then
-    let t939 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t939 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let t940 : UInt32 ← load UInt32 (t939 +ₚ at_node_PropInfo_id)
     t941 := (id' == t940)
   let t942 : Bool := t941
   if t942 then
-    let t943 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t943 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let d'52 : Ptr := t943
     let maybe_field'52 : Ptr ← alloc size_of_v8_MaybeLocal_Function
     let t944 : Ptr ← v8.Local_Context.operatorMinusMore ctx
@@ -487,15 +487,15 @@ def node.Realm.DeserializeProperties.from_0_12 (outside : Outside) (through : Th
   let t954 : UInt32 := id'
   let t955 : UInt32 := (t954 + (1 : UInt32))
   id' := t955
-  let t956 : UInt64 ← std.vector_PropInfo_allocator.size values
+  let t956 : UInt64 ← std.vector_PropInfo_allocator.size_2 values
   let mut t959 : Bool := (decide (t956 > i))
   if t959 then
-    let t957 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t957 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let t958 : UInt32 ← load UInt32 (t957 +ₚ at_node_PropInfo_id)
     t959 := (id' == t958)
   let t960 : Bool := t959
   if t960 then
-    let t961 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t961 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let d'53 : Ptr := t961
     let maybe_field'53 : Ptr ← alloc size_of_v8_MaybeLocal_Function
     let t962 : Ptr ← v8.Local_Context.operatorMinusMore ctx
@@ -518,15 +518,15 @@ def node.Realm.DeserializeProperties.from_0_12 (outside : Outside) (through : Th
   let t972 : UInt32 := id'
   let t973 : UInt32 := (t972 + (1 : UInt32))
   id' := t973
-  let t974 : UInt64 ← std.vector_PropInfo_allocator.size values
+  let t974 : UInt64 ← std.vector_PropInfo_allocator.size_2 values
   let mut t977 : Bool := (decide (t974 > i))
   if t977 then
-    let t975 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t975 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let t976 : UInt32 ← load UInt32 (t975 +ₚ at_node_PropInfo_id)
     t977 := (id' == t976)
   let t978 : Bool := t977
   if t978 then
-    let t979 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t979 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let d'54 : Ptr := t979
     let maybe_field'54 : Ptr ← alloc size_of_v8_MaybeLocal_Function
     let t980 : Ptr ← v8.Local_Context.operatorMinusMore ctx
@@ -549,15 +549,15 @@ def node.Realm.DeserializeProperties.from_0_12 (outside : Outside) (through : Th
   let t990 : UInt32 := id'
   let t991 : UInt32 := (t990 + (1 : UInt32))
   id' := t991
-  let t992 : UInt64 ← std.vector_PropInfo_allocator.size values
+  let t992 : UInt64 ← std.vector_PropInfo_allocator.size_2 values
   let mut t995 : Bool := (decide (t992 > i))
   if t995 then
-    let t993 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t993 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let t994 : UInt32 ← load UInt32 (t993 +ₚ at_node_PropInfo_id)
     t995 := (id' == t994)
   let t996 : Bool := t995
   if t996 then
-    let t997 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t997 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let d'55 : Ptr := t997
     let maybe_field'55 : Ptr ← alloc size_of_v8_MaybeLocal_Function
     let t998 : Ptr ← v8.Local_Context.operatorMinusMore ctx
@@ -587,15 +587,15 @@ def node.Realm.DeserializeProperties.from_0_11 (outside : Outside) (through : Th
   let t864 : UInt32 := id'
   let t865 : UInt32 := (t864 + (1 : UInt32))
   id' := t865
-  let t866 : UInt64 ← std.vector_PropInfo_allocator.size values
+  let t866 : UInt64 ← std.vector_PropInfo_allocator.size_2 values
   let mut t869 : Bool := (decide (t866 > i))
   if t869 then
-    let t867 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t867 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let t868 : UInt32 ← load UInt32 (t867 +ₚ at_node_PropInfo_id)
     t869 := (id' == t868)
   let t870 : Bool := t869
   if t870 then
-    let t871 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t871 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let d'48 : Ptr := t871
     let maybe_field'48 : Ptr ← alloc size_of_v8_MaybeLocal_Object
     let t872 : Ptr ← v8.Local_Context.operatorMinusMore ctx
@@ -618,15 +618,15 @@ def node.Realm.DeserializeProperties.from_0_11 (outside : Outside) (through : Th
   let t882 : UInt32 := id'
   let t883 : UInt32 := (t882 + (1 : UInt32))
   id' := t883
-  let t884 : UInt64 ← std.vector_PropInfo_allocator.size values
+  let t884 : UInt64 ← std.vector_PropInfo_allocator.size_2 values
   let mut t887 : Bool := (decide (t884 > i))
   if t887 then
-    let t885 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t885 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let t886 : UInt32 ← load UInt32 (t885 +ₚ at_node_PropInfo_id)
     t887 := (id' == t886)
   let t888 : Bool := t887
   if t888 then
-    let t889 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t889 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let d'49 : Ptr := t889
     let maybe_field'49 : Ptr ← alloc size_of_v8_MaybeLocal_Object
     let t890 : Ptr ← v8.Local_Context.operatorMinusMore ctx
@@ -649,15 +649,15 @@ def node.Realm.DeserializeProperties.from_0_11 (outside : Outside) (through : Th
   let t900 : UInt32 := id'
   let t901 : UInt32 := (t900 + (1 : UInt32))
   id' := t901
-  let t902 : UInt64 ← std.vector_PropInfo_allocator.size values
+  let t902 : UInt64 ← std.vector_PropInfo_allocator.size_2 values
   let mut t905 : Bool := (decide (t902 > i))
   if t905 then
-    let t903 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t903 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let t904 : UInt32 ← load UInt32 (t903 +ₚ at_node_PropInfo_id)
     t905 := (id' == t904)
   let t906 : Bool := t905
   if t906 then
-    let t907 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t907 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let d'50 : Ptr := t907
     let maybe_field'50 : Ptr ← alloc size_of_v8_MaybeLocal_Function
     let t908 : Ptr ← v8.Local_Context.operatorMinusMore ctx
@@ -680,15 +680,15 @@ def node.Realm.DeserializeProperties.from_0_11 (outside : Outside) (through : Th
   let t918 : UInt32 := id'
   let t919 : UInt32 := (t918 + (1 : UInt32))
   id' := t919
-  let t920 : UInt64 ← std.vector_PropInfo_allocator.size values
+  let t920 : UInt64 ← std.vector_PropInfo_allocator.size_2 values
   let mut t923 : Bool := (decide (t920 > i))
   if t923 then
-    let t921 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t921 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let t922 : UInt32 ← load UInt32 (t921 +ₚ at_node_PropInfo_id)
     t923 := (id' == t922)
   let t924 : Bool := t923
   if t924 then
-    let t925 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t925 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let d'51 : Ptr := t925
     let maybe_field'51 : Ptr ← alloc size_of_v8_MaybeLocal_Function
     let t926 : Ptr ← v8.Local_Context.operatorMinusMore ctx
@@ -718,15 +718,15 @@ def node.Realm.DeserializeProperties.from_0_10 (outside : Outside) (through : Th
   let t792 : UInt32 := id'
   let t793 : UInt32 := (t792 + (1 : UInt32))
   id' := t793
-  let t794 : UInt64 ← std.vector_PropInfo_allocator.size values
+  let t794 : UInt64 ← std.vector_PropInfo_allocator.size_2 values
   let mut t797 : Bool := (decide (t794 > i))
   if t797 then
-    let t795 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t795 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let t796 : UInt32 ← load UInt32 (t795 +ₚ at_node_PropInfo_id)
     t797 := (id' == t796)
   let t798 : Bool := t797
   if t798 then
-    let t799 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t799 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let d'44 : Ptr := t799
     let maybe_field'44 : Ptr ← alloc size_of_v8_MaybeLocal_Function
     let t800 : Ptr ← v8.Local_Context.operatorMinusMore ctx
@@ -749,15 +749,15 @@ def node.Realm.DeserializeProperties.from_0_10 (outside : Outside) (through : Th
   let t810 : UInt32 := id'
   let t811 : UInt32 := (t810 + (1 : UInt32))
   id' := t811
-  let t812 : UInt64 ← std.vector_PropInfo_allocator.size values
+  let t812 : UInt64 ← std.vector_PropInfo_allocator.size_2 values
   let mut t815 : Bool := (decide (t812 > i))
   if t815 then
-    let t813 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t813 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let t814 : UInt32 ← load UInt32 (t813 +ₚ at_node_PropInfo_id)
     t815 := (id' == t814)
   let t816 : Bool := t815
   if t816 then
-    let t817 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t817 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let d'45 : Ptr := t817
     let maybe_field'45 : Ptr ← alloc size_of_v8_MaybeLocal_Object
     let t818 : Ptr ← v8.Local_Context.operatorMinusMore ctx
@@ -780,15 +780,15 @@ def node.Realm.DeserializeProperties.from_0_10 (outside : Outside) (through : Th
   let t828 : UInt32 := id'
   let t829 : UInt32 := (t828 + (1 : UInt32))
   id' := t829
-  let t830 : UInt64 ← std.vector_PropInfo_allocator.size values
+  let t830 : UInt64 ← std.vector_PropInfo_allocator.size_2 values
   let mut t833 : Bool := (decide (t830 > i))
   if t833 then
-    let t831 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t831 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let t832 : UInt32 ← load UInt32 (t831 +ₚ at_node_PropInfo_id)
     t833 := (id' == t832)
   let t834 : Bool := t833
   if t834 then
-    let t835 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t835 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let d'46 : Ptr := t835
     let maybe_field'46 : Ptr ← alloc size_of_v8_MaybeLocal_Object
     let t836 : Ptr ← v8.Local_Context.operatorMinusMore ctx
@@ -811,15 +811,15 @@ def node.Realm.DeserializeProperties.from_0_10 (outside : Outside) (through : Th
   let t846 : UInt32 := id'
   let t847 : UInt32 := (t846 + (1 : UInt32))
   id' := t847
-  let t848 : UInt64 ← std.vector_PropInfo_allocator.size values
+  let t848 : UInt64 ← std.vector_PropInfo_allocator.size_2 values
   let mut t851 : Bool := (decide (t848 > i))
   if t851 then
-    let t849 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t849 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let t850 : UInt32 ← load UInt32 (t849 +ₚ at_node_PropInfo_id)
     t851 := (id' == t850)
   let t852 : Bool := t851
   if t852 then
-    let t853 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t853 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let d'47 : Ptr := t853
     let maybe_field'47 : Ptr ← alloc size_of_v8_MaybeLocal_Object
     let t854 : Ptr ← v8.Local_Context.operatorMinusMore ctx
@@ -849,15 +849,15 @@ def node.Realm.DeserializeProperties.from_0_9 (outside : Outside) (through : Thr
   let t720 : UInt32 := id'
   let t721 : UInt32 := (t720 + (1 : UInt32))
   id' := t721
-  let t722 : UInt64 ← std.vector_PropInfo_allocator.size values
+  let t722 : UInt64 ← std.vector_PropInfo_allocator.size_2 values
   let mut t725 : Bool := (decide (t722 > i))
   if t725 then
-    let t723 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t723 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let t724 : UInt32 ← load UInt32 (t723 +ₚ at_node_PropInfo_id)
     t725 := (id' == t724)
   let t726 : Bool := t725
   if t726 then
-    let t727 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t727 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let d'40 : Ptr := t727
     let maybe_field'40 : Ptr ← alloc size_of_v8_MaybeLocal_Function
     let t728 : Ptr ← v8.Local_Context.operatorMinusMore ctx
@@ -880,15 +880,15 @@ def node.Realm.DeserializeProperties.from_0_9 (outside : Outside) (through : Thr
   let t738 : UInt32 := id'
   let t739 : UInt32 := (t738 + (1 : UInt32))
   id' := t739
-  let t740 : UInt64 ← std.vector_PropInfo_allocator.size values
+  let t740 : UInt64 ← std.vector_PropInfo_allocator.size_2 values
   let mut t743 : Bool := (decide (t740 > i))
   if t743 then
-    let t741 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t741 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let t742 : UInt32 ← load UInt32 (t741 +ₚ at_node_PropInfo_id)
     t743 := (id' == t742)
   let t744 : Bool := t743
   if t744 then
-    let t745 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t745 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let d'41 : Ptr := t745
     let maybe_field'41 : Ptr ← alloc size_of_v8_MaybeLocal_Function
     let t746 : Ptr ← v8.Local_Context.operatorMinusMore ctx
@@ -911,15 +911,15 @@ def node.Realm.DeserializeProperties.from_0_9 (outside : Outside) (through : Thr
   let t756 : UInt32 := id'
   let t757 : UInt32 := (t756 + (1 : UInt32))
   id' := t757
-  let t758 : UInt64 ← std.vector_PropInfo_allocator.size values
+  let t758 : UInt64 ← std.vector_PropInfo_allocator.size_2 values
   let mut t761 : Bool := (decide (t758 > i))
   if t761 then
-    let t759 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t759 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let t760 : UInt32 ← load UInt32 (t759 +ₚ at_node_PropInfo_id)
     t761 := (id' == t760)
   let t762 : Bool := t761
   if t762 then
-    let t763 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t763 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let d'42 : Ptr := t763
     let maybe_field'42 : Ptr ← alloc size_of_v8_MaybeLocal_Function
     let t764 : Ptr ← v8.Local_Context.operatorMinusMore ctx
@@ -942,15 +942,15 @@ def node.Realm.DeserializeProperties.from_0_9 (outside : Outside) (through : Thr
   let t774 : UInt32 := id'
   let t775 : UInt32 := (t774 + (1 : UInt32))
   id' := t775
-  let t776 : UInt64 ← std.vector_PropInfo_allocator.size values
+  let t776 : UInt64 ← std.vector_PropInfo_allocator.size_2 values
   let mut t779 : Bool := (decide (t776 > i))
   if t779 then
-    let t777 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t777 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let t778 : UInt32 ← load UInt32 (t777 +ₚ at_node_PropInfo_id)
     t779 := (id' == t778)
   let t780 : Bool := t779
   if t780 then
-    let t781 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t781 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let d'43 : Ptr := t781
     let maybe_field'43 : Ptr ← alloc size_of_v8_MaybeLocal_Object
     let t782 : Ptr ← v8.Local_Context.operatorMinusMore ctx
@@ -980,15 +980,15 @@ def node.Realm.DeserializeProperties.from_0_8 (outside : Outside) (through : Thr
   let t648 : UInt32 := id'
   let t649 : UInt32 := (t648 + (1 : UInt32))
   id' := t649
-  let t650 : UInt64 ← std.vector_PropInfo_allocator.size values
+  let t650 : UInt64 ← std.vector_PropInfo_allocator.size_2 values
   let mut t653 : Bool := (decide (t650 > i))
   if t653 then
-    let t651 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t651 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let t652 : UInt32 ← load UInt32 (t651 +ₚ at_node_PropInfo_id)
     t653 := (id' == t652)
   let t654 : Bool := t653
   if t654 then
-    let t655 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t655 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let d'36 : Ptr := t655
     let maybe_field'36 : Ptr ← alloc size_of_v8_MaybeLocal_Function
     let t656 : Ptr ← v8.Local_Context.operatorMinusMore ctx
@@ -1011,15 +1011,15 @@ def node.Realm.DeserializeProperties.from_0_8 (outside : Outside) (through : Thr
   let t666 : UInt32 := id'
   let t667 : UInt32 := (t666 + (1 : UInt32))
   id' := t667
-  let t668 : UInt64 ← std.vector_PropInfo_allocator.size values
+  let t668 : UInt64 ← std.vector_PropInfo_allocator.size_2 values
   let mut t671 : Bool := (decide (t668 > i))
   if t671 then
-    let t669 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t669 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let t670 : UInt32 ← load UInt32 (t669 +ₚ at_node_PropInfo_id)
     t671 := (id' == t670)
   let t672 : Bool := t671
   if t672 then
-    let t673 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t673 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let d'37 : Ptr := t673
     let maybe_field'37 : Ptr ← alloc size_of_v8_MaybeLocal_Function
     let t674 : Ptr ← v8.Local_Context.operatorMinusMore ctx
@@ -1042,15 +1042,15 @@ def node.Realm.DeserializeProperties.from_0_8 (outside : Outside) (through : Thr
   let t684 : UInt32 := id'
   let t685 : UInt32 := (t684 + (1 : UInt32))
   id' := t685
-  let t686 : UInt64 ← std.vector_PropInfo_allocator.size values
+  let t686 : UInt64 ← std.vector_PropInfo_allocator.size_2 values
   let mut t689 : Bool := (decide (t686 > i))
   if t689 then
-    let t687 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t687 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let t688 : UInt32 ← load UInt32 (t687 +ₚ at_node_PropInfo_id)
     t689 := (id' == t688)
   let t690 : Bool := t689
   if t690 then
-    let t691 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t691 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let d'38 : Ptr := t691
     let maybe_field'38 : Ptr ← alloc size_of_v8_MaybeLocal_Function
     let t692 : Ptr ← v8.Local_Context.operatorMinusMore ctx
@@ -1073,15 +1073,15 @@ def node.Realm.DeserializeProperties.from_0_8 (outside : Outside) (through : Thr
   let t702 : UInt32 := id'
   let t703 : UInt32 := (t702 + (1 : UInt32))
   id' := t703
-  let t704 : UInt64 ← std.vector_PropInfo_allocator.size values
+  let t704 : UInt64 ← std.vector_PropInfo_allocator.size_2 values
   let mut t707 : Bool := (decide (t704 > i))
   if t707 then
-    let t705 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t705 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let t706 : UInt32 ← load UInt32 (t705 +ₚ at_node_PropInfo_id)
     t707 := (id' == t706)
   let t708 : Bool := t707
   if t708 then
-    let t709 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t709 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let d'39 : Ptr := t709
     let maybe_field'39 : Ptr ← alloc size_of_v8_MaybeLocal_Object
     let t710 : Ptr ← v8.Local_Context.operatorMinusMore ctx
@@ -1111,15 +1111,15 @@ def node.Realm.DeserializeProperties.from_0_7 (outside : Outside) (through : Thr
   let t576 : UInt32 := id'
   let t577 : UInt32 := (t576 + (1 : UInt32))
   id' := t577
-  let t578 : UInt64 ← std.vector_PropInfo_allocator.size values
+  let t578 : UInt64 ← std.vector_PropInfo_allocator.size_2 values
   let mut t581 : Bool := (decide (t578 > i))
   if t581 then
-    let t579 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t579 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let t580 : UInt32 ← load UInt32 (t579 +ₚ at_node_PropInfo_id)
     t581 := (id' == t580)
   let t582 : Bool := t581
   if t582 then
-    let t583 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t583 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let d'32 : Ptr := t583
     let maybe_field'32 : Ptr ← alloc size_of_v8_MaybeLocal_Function
     let t584 : Ptr ← v8.Local_Context.operatorMinusMore ctx
@@ -1142,15 +1142,15 @@ def node.Realm.DeserializeProperties.from_0_7 (outside : Outside) (through : Thr
   let t594 : UInt32 := id'
   let t595 : UInt32 := (t594 + (1 : UInt32))
   id' := t595
-  let t596 : UInt64 ← std.vector_PropInfo_allocator.size values
+  let t596 : UInt64 ← std.vector_PropInfo_allocator.size_2 values
   let mut t599 : Bool := (decide (t596 > i))
   if t599 then
-    let t597 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t597 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let t598 : UInt32 ← load UInt32 (t597 +ₚ at_node_PropInfo_id)
     t599 := (id' == t598)
   let t600 : Bool := t599
   if t600 then
-    let t601 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t601 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let d'33 : Ptr := t601
     let maybe_field'33 : Ptr ← alloc size_of_v8_MaybeLocal_Function
     let t602 : Ptr ← v8.Local_Context.operatorMinusMore ctx
@@ -1173,15 +1173,15 @@ def node.Realm.DeserializeProperties.from_0_7 (outside : Outside) (through : Thr
   let t612 : UInt32 := id'
   let t613 : UInt32 := (t612 + (1 : UInt32))
   id' := t613
-  let t614 : UInt64 ← std.vector_PropInfo_allocator.size values
+  let t614 : UInt64 ← std.vector_PropInfo_allocator.size_2 values
   let mut t617 : Bool := (decide (t614 > i))
   if t617 then
-    let t615 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t615 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let t616 : UInt32 ← load UInt32 (t615 +ₚ at_node_PropInfo_id)
     t617 := (id' == t616)
   let t618 : Bool := t617
   if t618 then
-    let t619 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t619 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let d'34 : Ptr := t619
     let maybe_field'34 : Ptr ← alloc size_of_v8_MaybeLocal_Function
     let t620 : Ptr ← v8.Local_Context.operatorMinusMore ctx
@@ -1204,15 +1204,15 @@ def node.Realm.DeserializeProperties.from_0_7 (outside : Outside) (through : Thr
   let t630 : UInt32 := id'
   let t631 : UInt32 := (t630 + (1 : UInt32))
   id' := t631
-  let t632 : UInt64 ← std.vector_PropInfo_allocator.size values
+  let t632 : UInt64 ← std.vector_PropInfo_allocator.size_2 values
   let mut t635 : Bool := (decide (t632 > i))
   if t635 then
-    let t633 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t633 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let t634 : UInt32 ← load UInt32 (t633 +ₚ at_node_PropInfo_id)
     t635 := (id' == t634)
   let t636 : Bool := t635
   if t636 then
-    let t637 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t637 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406_2 values i
     let d'35 : Ptr := t637
     let maybe_field'35 : Ptr ← alloc size_of_v8_MaybeLocal_Function
     let t638 : Ptr ← v8.Local_Context.operatorMinusMore ctx

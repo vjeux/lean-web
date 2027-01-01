@@ -15,7 +15,7 @@ open Node.Cpp
 /-- `node::fs::FSReqWrapSync::~FSReqWrapSync`, src/node_file.h:485 -/
 def fs.FSReqWrapSync.end_FSReqWrapSync (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   uv_fs_req_cleanup outside through (this +ₚ at_fs_FSReqWrapSync_req) -- :485
-  std.unique_ptr.end_unique_ptr_92 through (this +ₚ at_fs_FSReqWrapSync_continuation_data)
+  std.unique_ptr.end_unique_ptr_96 through (this +ₚ at_fs_FSReqWrapSync_continuation_data)
 
 /-- `node::fs::FSReqBase::from_req`, src/node_file.h:181 -/
 def fs.FSReqBase.from_req (req : Ptr) : M Ptr := do

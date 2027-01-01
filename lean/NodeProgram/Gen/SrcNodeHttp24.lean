@@ -3,7 +3,11 @@ import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcUtilHeader2
-import NodeProgram.Gen.SrcEnvInlHeader5
+import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
+import NodeProgram.Gen.SrcBaseObjectInlHeader3
+import NodeProgram.Gen.SrcEnvInlHeader4
+import NodeProgram.Gen.SrcNodeHttp22
+import NodeProgram.Gen.SrcDebugUtilsInlHeader11
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -353,5 +357,41 @@ def http2.Http2StreamPerformanceEntryTraits.GetDetails (outside : Outside) (thro
     return ()
   let from_724 : Unit ← http2.Http2StreamPerformanceEntryTraits.GetDetails.from_724 outside through result entry env' obj -- :724
   return from_724
+
+/-- `node::http2::Http2Session::RefreshSettings`, src/node_http2.cc:3101 -/
+def http2.Http2Session.RefreshSettings (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let session : Ptr ← alloc 8 -- :3102
+  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :3103
+  let t2 : Ptr ← alloc size_of_v8_Local_Object
+  v8.FunctionCallbackInfo_Value.This t2 args
+  v8.Local_Value.Local_380_2 t1 t2
+  let t3 : Ptr ← node.BaseObject.FromJSObject_100 outside t1
+  let t4 : Ptr := t3
+  store session t4
+  let t5 : Ptr ← load Ptr session
+  if (t5 == Ptr.null) then
+    return ()
+  let t6 : Ptr ← load Ptr session -- :3104
+  http2.Http2Settings.Update through t6 (Ptr.code 1177) false
+  let t7 : Ptr ← load Ptr session -- :3105
+  node.Debug_3 outside through t7 (Ptr.to 15384 0)
+
+/-- `node::http2::Http2Session::RefreshSettings`, src/node_http2.cc:3101 -/
+def http2.Http2Session.RefreshSettings_2 (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let session : Ptr ← alloc 8 -- :3102
+  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :3103
+  let t2 : Ptr ← alloc size_of_v8_Local_Object
+  v8.FunctionCallbackInfo_Value.This t2 args
+  v8.Local_Value.Local_380_2 t1 t2
+  let t3 : Ptr ← node.BaseObject.FromJSObject_100 outside t1
+  let t4 : Ptr := t3
+  store session t4
+  let t5 : Ptr ← load Ptr session
+  if (t5 == Ptr.null) then
+    return ()
+  let t6 : Ptr ← load Ptr session -- :3104
+  http2.Http2Settings.Update through t6 (Ptr.code 1178) true
+  let t7 : Ptr ← load Ptr session -- :3105
+  node.Debug_3 outside through t7 (Ptr.to 15384 0)
 
 end NodeProgram.Gen

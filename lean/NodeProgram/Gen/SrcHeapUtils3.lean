@@ -168,7 +168,7 @@ def node.heap.CreateHeapSnapshotStream (outside : Outside) (through : Through) (
   let t5 : Ptr ← node.Environment.isolate env
   let t6 : Ptr ← outside.v8.v8_Isolate_GetHeapProfiler t5
   let t7 : Ptr ← outside.v8.v8_HeapProfiler_TakeHeapSnapshot t6 options
-  std.unique_ptr_hostent_FunctionDeleter.unique_ptr_202 through snapshot t7
+  std.unique_ptr.unique_ptr_202_56 through snapshot t7
   let t8 : Bool ← std.unique_ptr.operator_bool snapshot -- :449
   if (!t8) then
     let t9 : Bool ← load Bool (Ptr.to 9511 0)
@@ -190,6 +190,6 @@ def node.heap.CreateHeapSnapshotStream (outside : Outside) (through : Through) (
     node.BaseObject.object_51 outside t12 t13
     outside.v8.v8_ReturnValue_Set_3 t11 t12
   node.BaseObjectPtrImpl_AsyncWrap_0.end_BaseObjectPtrImpl outside through stream
-  std.unique_ptr_hostent_FunctionDeleter.end_unique_ptr through snapshot
+  std.unique_ptr.end_unique_ptr_136 through snapshot
 
 end NodeProgram.Gen

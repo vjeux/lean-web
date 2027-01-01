@@ -146,38 +146,18 @@ def Environment.HeapSnapshotNearHeapLimitCallback.lambda (this : Ptr) : M Unit :
 def Environment.HeapSnapshotNearHeapLimitCallback.lambda_2486 (this : Ptr) (unnamed' : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.basic_string_1042 this unnamed'
 
-/-- `node::Environment::ToggleImmediateRef::::__invoke`, src/env.cc:1874 -/
-def Environment.ToggleImmediateRef.invoke (unnamed' : Ptr) : M Unit := do
-  let mut unnamed'2 : Ptr := unnamed'
-
 /-- `node::Environment::ToggleImmediateRef::::operator()`, src/env.cc:1874 -/
 def Environment.ToggleImmediateRef.operatorCall (this : Ptr) (unnamed' : Ptr) : M Unit := do
   let mut unnamed'2 : Ptr := unnamed'
 
-/-- `node::Environment::RequestInterruptFromV8::::__invoke`, src/env.cc:1749 -/
-def Environment.RequestInterruptFromV8.invoke (isolate : Ptr) (data' : Ptr) : M Unit := do
-  let mut isolate' : Ptr := isolate
-  let mut data'2 : Ptr := data'
-
-/-- `node::Environment::StartProfilerIdleNotifier::::__invoke`, src/env.cc:1526 -/
-def Environment.StartProfilerIdleNotifier.invoke (handle' : Ptr) : M Unit := do
-  let mut handle'2 : Ptr := handle'
-
-/-- `node::Environment::StartProfilerIdleNotifier::::__invoke`, src/env.cc:1522 -/
-def Environment.StartProfilerIdleNotifier.invoke_2 (handle' : Ptr) : M Unit := do
-  let mut handle'2 : Ptr := handle'
+/-- `node::Environment::ToggleImmediateRef::::__invoke`, src/env.cc:1874 -/
+def Environment.ToggleImmediateRef.invoke (a0 : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_node_Environment_ToggleImmediateRef
+  Environment.ToggleImmediateRef.operatorCall t1 a0
 
 /-- `node::Environment::ClosePerEnvHandles::::operator()::::operator()`, src/env.cc:1477 -/
 def ClosePerEnvHandles.operatorCall.operatorCall (this : Ptr) (handle' : Ptr) : M Unit := do
   let mut handle'2 : Ptr := handle'
-
-/-- `node::Environment::EnableCompileCache::::__invoke`, src/env.cc:1426 -/
-def Environment.EnableCompileCache.invoke (env : Ptr) : M Unit := do
-  let mut env' : Ptr := env
-
-/-- `node::Environment::InitializeLibuv::::__invoke`, src/env.cc:1342 -/
-def Environment.InitializeLibuv.invoke (async : Ptr) : M Unit := do
-  let mut async' : Ptr := async
 
 /-- `node::Environment::~Environment`, src/env.cc:1231 :1312 -/
 def node.Environment.end_Environment.loop_1312 (outside : Outside) (this : Ptr) (begin2' : Ptr) (end2' : Ptr) : M Unit := do

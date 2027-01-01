@@ -14,10 +14,6 @@ open Node.Cpp
 def AsyncWrap.EmitDestroy.lambda_610 (this : Ptr) (unnamed' : Ptr) : M Unit := do
   pure ()
 
-/-- `node::AsyncWrap::EmitDestroy::::operator()::::__invoke`, src/async_wrap.cc:613 -/
-def EmitDestroy.operatorCall.invoke (arg : Ptr) : M Unit := do
-  let mut arg' : Ptr := arg
-
 /-- `node::AsyncWrap::EmitDestroy::::operator()::::operator void (*)(void *)`, src/async_wrap.cc:613 -/
 def EmitDestroy.operatorCall.operator_void_CallStarCallvoid_Star (this : Ptr) : M Ptr := do
   return (Ptr.code 118) -- :613

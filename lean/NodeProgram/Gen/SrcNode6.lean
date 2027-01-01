@@ -3,31 +3,48 @@ import NodeProgram.Gen.LibraryString
 import NodeProgram.Gen.DepsUvSrcUnixThread
 import NodeProgram.Gen.LibraryString2
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader
+import NodeProgram.Gen.SrcNode
 import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.DepsUvSrcUnixCore2
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcNodeInternalsHeader
+import NodeProgram.Gen.LibraryAtomicAtomicHeader
 import NodeProgram.Gen.SrcUtilHeader2
-import NodeProgram.Gen.LibraryVectorVectorHeader3
+import NodeProgram.Gen.LibraryVectorVectorHeader2
+import NodeProgram.Gen.LibraryOptional
+import NodeProgram.Gen.LibraryAtomicMemoryOrderHeader
+import NodeProgram.Gen.SrcNode2
 import NodeProgram.Gen.LibraryTuple
 import NodeProgram.Gen.DepsUvSrcUvCommon2
+import NodeProgram.Gen.LibraryVectorVectorHeader3
 import NodeProgram.Gen.SrcNodeV8PlatformInlHeader
+import NodeProgram.Gen.SrcNodeOptions3
+import NodeProgram.Gen.SrcNodeConfigFile
 import NodeProgram.Gen.DepsV8IncludeV8InitializationHeader
 import NodeProgram.Gen.DepsUvSrcUnixProctitle2
+import NodeProgram.Gen.LibraryVectorVectorHeader4
+import NodeProgram.Gen.SrcCryptoCryptoContext
 import NodeProgram.Gen.SrcNodeBuiltins
 import NodeProgram.Gen.DepsUvSrcUvCommon4
+import NodeProgram.Gen.SrcNodeCredentials3
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader3
 import NodeProgram.Gen.LibraryTuple2
+import NodeProgram.Gen.SrcNodeSea3
 import NodeProgram.Gen.SrcNodeTaskRunner
 import NodeProgram.Gen.SrcNode3
 import NodeProgram.Gen.SrcDebugUtils4
-import NodeProgram.Gen.SrcNode4
+import NodeProgram.Gen.DepsNcryptoNcrypto12
+import NodeProgram.Gen.SrcCryptoCryptoUtil4
+import NodeProgram.Gen.SrcNodeDotenv3
+import NodeProgram.Gen.SrcNodeConfigFile2
+import NodeProgram.Gen.SrcNodeBinding3
 import NodeProgram.Gen.SrcNodeTaskRunner2
-import NodeProgram.Gen.SrcNodeSea4
+import NodeProgram.Gen.SrcCryptoCryptoUtil5
 import NodeProgram.Gen.SrcNode5
+import NodeProgram.Gen.SrcNodeConfigFile3
 import NodeProgram.Gen.SrcNodeV8PlatformInlHeader3
 import NodeProgram.Gen.SrcNodeMainInstance
-import NodeProgram.Gen.SrcUtilHeader8
+import NodeProgram.Gen.SrcUtilHeader9
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -37,6 +54,114 @@ set_option maxRecDepth 100000
 namespace NodeProgram.Gen
 
 open Node.Cpp
+
+/-- `node::InitializeNodeWithArgsInternal`, src/node.cc:872 :960 -/
+def node.InitializeNodeWithArgsInternal.part_960 (outside : Outside) (through : Through) (errors'2 : Ptr) (node_options_from_config : Ptr) (config_path : Ptr) : M Unit := do
+  let t42 : Ptr ← std.optional_string_view.operatorStar_812_3 config_path -- :960
+  let t43 : UInt32 ← node.ConfigReader.ParseConfig outside through (Ptr.to 10310 0) t42
+  let t44 : Int32 := (cast Int32 t43)
+  if t44 == (0 : Int32) then
+    pure ()
+  else
+    node.InitializeNodeWithArgsInternal.part_964 outside through errors'2 config_path t44 -- :964
+  let t52 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :972
+  node.ConfigReader.GetNodeOptions t52 (Ptr.to 10310 0)
+  let t53 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 node_options_from_config t52
+  std.basic_string_char_char_traits_allocator.end_basic_string t52
+  let env_argv_from_config : Ptr ← alloc size_of_std_vector_string_allocator -- :974
+  node.ParseNodeOptionsEnvVar env_argv_from_config node_options_from_config errors'2
+  let t54 : UInt64 ← std.vector_string_allocator.size_5 env_argv_from_config -- :980
+  let t55 : UInt64 ← node.ConfigReader.GetFlagsSize (Ptr.to 10310 0)
+  if (t54 != t55) then
+    let t56 : Ptr ← std.vector_string_allocator.emplace_back_25 errors'2 (Ptr.to 10383 0) -- :982
+  std.vector_string_allocator.end_vector_63 env_argv_from_config
+  return ()
+
+/-- `node::InitializeNodeWithArgsInternal`, src/node.cc:872 :952 -/
+def node.InitializeNodeWithArgsInternal.from_952 (outside : Outside) (through : Through) (argv' : Ptr) (exec_argv' : Ptr) (errors'2 : Ptr) (flags'2 : UInt32) (node_options : Ptr) (node_options_from_dotenv : Ptr) (env_files : Ptr) : M Int32 := do
+  let node_options_from_config : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :952
+  std.basic_string_char_char_traits_allocator.basic_string_1006 node_options_from_config
+  let config_path : Ptr ← alloc size_of_std_optional_string_view -- :953
+  node.ConfigReader.GetDataFromArgs outside through config_path (Ptr.to 10310 0) argv'
+  let t38 : Bool ← node.ConfigReader.HasInvalidDefaultConfigFileArgument (Ptr.to 10310 0) -- :954
+  if t38 then
+    let t39 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :955
+    std.basic_string_char_char_traits_allocator.basic_string_1082 t39 (Ptr.to 10378 0)
+    std.vector_string_allocator.push_back_454_3 errors'2 t39
+    std.basic_string_char_char_traits_allocator.end_basic_string t39
+    let t40 : Int32 := node.ExitCode.kInvalidCommandLineArgument -- :957
+    std.basic_string_char_char_traits_allocator.end_basic_string node_options_from_config
+    std.vector_env_file_data_allocator.end_vector env_files
+    std.basic_string_char_char_traits_allocator.end_basic_string node_options_from_dotenv
+    std.basic_string_char_char_traits_allocator.end_basic_string node_options
+    return t40
+  let t41 : Bool ← std.optional_string_view.operator_bool_4 config_path -- :959
+  if t41 then
+    node.InitializeNodeWithArgsInternal.part_960 outside through errors'2 node_options_from_config config_path -- :960
+  let t57 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :987
+  std.basic_string_char_char_traits_allocator.operatorPlus_4 t57 node_options_from_config node_options_from_dotenv
+  let t58 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 node_options t57
+  std.basic_string_char_char_traits_allocator.end_basic_string t57
+  let from_990 : Int32 ← node.InitializeNodeWithArgsInternal.from_990 outside through argv' exec_argv' errors'2 flags'2 node_options node_options_from_dotenv env_files node_options_from_config -- :990
+  return from_990
+
+/-- `node::InitializeNodeWithArgsInternal`, src/node.cc:872 -/
+def node.InitializeNodeWithArgsInternal (outside : Outside) (through : Through) (argv : Ptr) (exec_argv : Ptr) (errors' : Ptr) (flags' : UInt32) : M Int32 := do
+  let mut argv' : Ptr := argv
+  let mut exec_argv' : Ptr := exec_argv
+  let mut errors'2 : Ptr := errors'
+  let mut flags'2 : UInt32 := flags'
+  let t1 : UInt32 ← std.memory_order_seq_cst_27 -- :878
+  let t2 : Bool ← std.atomic_base_bool_0.exchange_74 (Ptr.to 10319 0) true t1
+  if (!(!t2)) then
+    let t3 : Bool ← load Bool (Ptr.to 10362 0)
+    if !t3 then
+      store ((Ptr.to 10359 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10360 0)
+      store ((Ptr.to 10359 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10361 0)
+      store ((Ptr.to 10359 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10363 0)
+      store (Ptr.to 10362 0) true
+    node.Assert outside through (Ptr.to 10359 0)
+    stop (.check "line 878")
+  let t4 : UInt64 ← uv_hrtime outside -- :881
+  let t5 : UInt64 := t4
+  store (Ptr.to 10312 0) t5
+  node.binding.RegisterBuiltinBindings outside -- :884
+  if ((!(isTrue (flags'2 &&& node.ProcessInitializationFlags.kEnableStdioInheritance))) && (!(isTrue (flags'2 &&& node.ProcessInitializationFlags.kNoStdioInitialization)))) then -- :887
+    uv_disable_stdio_inheritance outside -- :889
+  let t6 : Ptr ← (pure (Ptr.to 16215 0)) -- :894
+  let t7 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t6
+  let t8 : Ptr ← std.vector_string_allocator.operatorIs_1016_7 (t7 +ₚ at_node_PerProcessOptions_cmdline) argv'
+  outside.v8.v8_V8_SetFlagsFromString_2 (Ptr.to 10364 0) -- :899
+  let mut t13 : Bool := (!(!(isTrue (flags'2 &&& node.ProcessInitializationFlags.kGeneratePredictableSnapshot)))) -- :908
+  if !t13 then
+    let t9 : Ptr ← (pure (Ptr.to 16215 0))
+    let t10 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t9
+    let t11 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (t10 +ₚ at_node_PerProcessOptions_per_isolate)
+    let t12 : Bool ← loadBits Bool 4 1 (t11 +ₚ at_node_PerIsolateOptions_build_snapshot)
+    t13 := t12
+  let t14 : Bool := t13
+  if t14 then
+    outside.v8.v8_V8_SetFlagsFromString_2 (Ptr.to 10365 0) -- :910
+    outside.v8.v8_V8_SetFlagsFromString_2 (Ptr.to 10366 0) -- :911
+  outside.v8.v8_V8_SetFlagsFromString_2 (Ptr.to 10367 0) -- :916
+  let t15 : Ptr ← alloc size_of_std_shared_ptr_EnvironmentOptions -- :918
+  let t16 : Ptr ← (pure (Ptr.to 16215 0))
+  let t17 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t16
+  let t18 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (t17 +ₚ at_node_PerProcessOptions_per_isolate)
+  std.shared_ptr_EnvironmentOptions.shared_ptr_473 t15 (t18 +ₚ at_node_PerIsolateOptions_per_env)
+  node.HandleEnvOptions_2 through t15
+  std.shared_ptr_EnvironmentOptions.end_shared_ptr through t15
+  let node_options : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :920
+  std.basic_string_char_char_traits_allocator.basic_string_1006 node_options
+  let node_options_from_dotenv : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :921
+  std.basic_string_char_char_traits_allocator.basic_string_1006 node_options_from_dotenv
+  let env_files : Ptr ← alloc size_of_std_vector_env_file_data_allocator -- :922
+  node.Dotenv.GetDataFromArgs env_files argv'
+  let t19 : Bool ← std.vector_double_allocator.empty env_files -- :924
+  if (!t19) then
+    node.InitializeNodeWithArgsInternal.part_925 outside through errors'2 node_options_from_dotenv env_files -- :925
+  let from_952 : Int32 ← node.InitializeNodeWithArgsInternal.from_952 outside through argv' exec_argv' errors'2 flags'2 node_options node_options_from_dotenv env_files -- :952
+  return from_952
 
 /-- `node::InitializeOncePerProcessInternal`, src/node.cc:1174 :1344 -/
 def node.InitializeOncePerProcessInternal.from_1344 (outside : Outside) (through : Through) (result : Ptr) (flags'2 : UInt32) : M Unit := do
@@ -85,6 +210,119 @@ def node.InitializeOncePerProcessInternal.from_1344 (outside : Outside) (through
   store (Ptr.to 10311 0) t131
   return () -- :1408
 
+/-- `node::InitializeOncePerProcessInternal`, src/node.cc:1174 :1316 -/
+def node.InitializeOncePerProcessInternal.from_1316 (outside : Outside) (through : Through) (result : Ptr) (env_openssl_conf : Ptr) : M (Option Unit) := do
+  let fips_error : Ptr ← alloc size_of_std_optional_string -- :1316
+  node.crypto.ProcessFipsOptions outside fips_error
+  let t87 : Bool ← std.optional_string.operator_bool_2 fips_error
+  if t87 then
+    let t88 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore result -- :1317
+    let t89 : Int32 := node.ExitCode.kGenericUserError
+    store (t88 +ₚ at_node_InitializationResultImpl_exit_code) t89
+    let t90 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore result -- :1318
+    let t91 : Bool := true
+    store (t90 +ₚ at_node_InitializationResultImpl_early_return) t91
+    let t92 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore result -- :1319
+    let t93 : Ptr ← std.optional_string.operatorStar_812 fips_error
+    let t94 : Ptr ← std.vector_string_allocator.emplace_back_24 (t92 +ₚ at_node_InitializationResultImpl_errors) t93
+    std.optional_string.end_optional_7 fips_error -- :1320
+    std.basic_string_char_char_traits_allocator.end_basic_string env_openssl_conf
+    return some ()
+  std.optional_string.end_optional_7 fips_error
+  node.crypto.InstallFipsIndicatorCallback outside through -- :1322
+  let t95 : Bool ← ncrypto.CSPRNG outside Ptr.null (cast UInt64 (0 : Int32)) -- :1325
+  if (!t95) then
+    let t96 : Bool ← load Bool (Ptr.to 10349 0)
+    if !t96 then
+      store ((Ptr.to 10346 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10347 0)
+      store ((Ptr.to 10346 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10348 0)
+      store ((Ptr.to 10346 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10343 0)
+      store (Ptr.to 10349 0) true
+    node.Assert outside through (Ptr.to 10346 0)
+    stop (.check "line 1325")
+  let t97 : Ptr ← alloc size_of_node_InitializeOncePerProcessInternal -- :1327
+  let t98 : Ptr ← node.InitializeOncePerProcessInternal.operator_bool_CallStarCallunsigned_char_Star__unsigned_long t97
+  outside.v8.v8_V8_SetEntropySource t98
+  let extra_ca_certs : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :1337
+  std.basic_string_char_char_traits_allocator.basic_string_1006 extra_ca_certs
+  let t99 : Bool ← node.credentials.SafeGetenv_2 outside through (Ptr.to 10350 0) extra_ca_certs Ptr.null -- :1338
+  if t99 then
+    let t100 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :1339
+    std.basic_string_char_char_traits_allocator.operator_basic_string_view t100 extra_ca_certs
+    node.crypto.UseExtraCaCerts t100
+  std.basic_string_char_char_traits_allocator.end_basic_string extra_ca_certs
+  std.basic_string_char_char_traits_allocator.end_basic_string env_openssl_conf
+  return none
+
+/-- `node::InitializeOncePerProcessInternal`, src/node.cc:1174 :1240 -/
+def node.InitializeOncePerProcessInternal.part_1240 (outside : Outside) (through : Through) (result : Ptr) : M (Option Unit) := do
+  let GetOpenSSLErrorString : Ptr ← alloc size_of_node_InitializeOncePerProcessInternal -- :1240
+  let mut conf_file : Ptr := Ptr.null -- :1273
+  let t55 : Ptr ← (pure (Ptr.to 16215 0)) -- :1277
+  let t56 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t55
+  let t57 : Bool ← loadBits Bool 1 1 (t56 +ₚ at_node_PerProcessOptions_openssl_shared_config)
+  if t57 then
+    let t58 : Ptr := (Ptr.to 10338 0) -- :1278
+    store (Ptr.to 10314 0) t58
+  let env_openssl_conf : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :1281
+  std.basic_string_char_char_traits_allocator.basic_string_1006 env_openssl_conf
+  let t59 : Bool ← node.credentials.SafeGetenv_2 outside through (Ptr.to 10339 0) env_openssl_conf Ptr.null -- :1282
+  let t60 : Bool ← std.basic_string_char_char_traits_allocator.empty env_openssl_conf -- :1283
+  if (!t60) then
+    let t61 : Ptr ← std.basic_string_char_char_traits_allocator.c_str env_openssl_conf -- :1284
+    let t62 : Ptr := t61
+    conf_file := t62
+  let t63 : Ptr ← (pure (Ptr.to 16215 0)) -- :1287
+  let t64 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t63
+  let t65 : Bool ← std.basic_string_char_char_traits_allocator.empty (t64 +ₚ at_node_PerProcessOptions_openssl_config)
+  if (!t65) then
+    let t66 : Ptr ← (pure (Ptr.to 16215 0)) -- :1288
+    let t67 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t66
+    let t68 : Ptr ← std.basic_string_char_char_traits_allocator.c_str (t67 +ₚ at_node_PerProcessOptions_openssl_config)
+    let t69 : Ptr := t68
+    conf_file := t69
+  let t70 : Ptr ← outside.openssl.OPENSSL_INIT_new -- :1291
+  let mut settings : Ptr := t70
+  if (!(settings != Ptr.null)) then -- :1292
+    let t71 : Bool ← load Bool (Ptr.to 10342 0)
+    if !t71 then
+      store ((Ptr.to 10340 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10341 0)
+      store ((Ptr.to 10340 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6947 0)
+      store ((Ptr.to 10340 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10343 0)
+      store (Ptr.to 10342 0) true
+    node.Assert outside through (Ptr.to 10340 0)
+    stop (.check "line 1292")
+  let t72 : Int32 ← outside.openssl.OPENSSL_INIT_set_config_filename settings conf_file -- :1293
+  let t73 : Ptr ← node.conf_section_name -- :1294
+  let t74 : Int32 ← outside.openssl.OPENSSL_INIT_set_config_appname settings t73
+  outside.openssl.OPENSSL_INIT_set_config_file_flags settings (cast UInt64 (16 : Int32)) -- :1295
+  let t75 : Int32 ← outside.openssl.OPENSSL_init_crypto (cast UInt64 (64 : Int64)) settings -- :1298
+  outside.openssl.OPENSSL_INIT_free settings -- :1299
+  let t76 : UInt64 ← outside.openssl.ERR_peek_error -- :1301
+  if (t76 != (cast UInt64 (0 : Int32))) then
+    let t77 : UInt64 ← outside.openssl.ERR_peek_error -- :1304
+    let t78 : Int32 ← outside.openssl.ERR_GET_REASON t77
+    let t79 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore result
+    let t80 : Int32 := t78
+    store (t79 +ₚ at_node_InitializationResultImpl_exit_code) t80
+    let t81 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore result -- :1306
+    let t82 : Bool := true
+    store (t81 +ₚ at_node_InitializationResultImpl_early_return) t82
+    let t83 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore result -- :1307
+    let t84 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
+    let t85 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
+    node.InitializeOncePerProcessInternal.operatorCall_2 outside t85 GetOpenSSLErrorString
+    std.operatorPlus_4 t84 (Ptr.to 10345 0) t85
+    let t86 : Ptr ← std.vector_string_allocator.emplace_back_24 (t83 +ₚ at_node_InitializationResultImpl_errors) t84
+    std.basic_string_char_char_traits_allocator.end_basic_string t84
+    std.basic_string_char_char_traits_allocator.end_basic_string t85
+    std.basic_string_char_char_traits_allocator.end_basic_string env_openssl_conf -- :1309
+    return some ()
+  let from_1316 : (Option Unit) ← node.InitializeOncePerProcessInternal.from_1316 outside through result env_openssl_conf -- :1316
+  if let some answer := from_1316 then
+    return some answer
+  return none
+
 /-- `node::InitializeOncePerProcessInternal`, src/node.cc:1174 :1236 -/
 def node.InitializeOncePerProcessInternal.from_1236 (outside : Outside) (through : Through) (result : Ptr) (flags'2 : UInt32) : M Unit := do
   if (!(isTrue (flags'2 &&& node.ProcessInitializationFlags.kNoInitOpenSSL))) then -- :1236
@@ -99,7 +337,7 @@ def node.InitializeOncePerProcessInternal (outside : Outside) (through : Through
   let mut flags'2 : UInt32 := flags'
   std.make_shared_17 result -- :1177
   let t1 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore result -- :1178
-  let t2 : Ptr ← std.vector_string_allocator.operatorIs_1016 (t1 +ₚ at_node_InitializationResultImpl_args) args
+  let t2 : Ptr ← std.vector_string_allocator.operatorIs_1016_7 (t1 +ₚ at_node_InitializationResultImpl_args) args
   if (!(isTrue (flags'2 &&& node.ProcessInitializationFlags.kNoParseGlobalDebugVariables))) then -- :1180
     let t3 : Ptr ← (pure (Ptr.to 7283 0)) -- :1183
     node.EnabledDebugList.Parse_65 outside through t3 Ptr.null
@@ -127,7 +365,7 @@ def node.InitializeOncePerProcessInternal (outside : Outside) (through : Through
   let t18 : Bool := t17
   if t18 then
     let t19 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore result -- :1200
-    let t20 : Ptr ← std.vector_string_allocator.emplace_back_5 (t19 +ₚ at_node_InitializationResultImpl_errors) (Ptr.to 10336 0)
+    let t20 : Ptr ← std.vector_string_allocator.emplace_back_23 (t19 +ₚ at_node_InitializationResultImpl_errors) (Ptr.to 10336 0)
   let t21 : Ptr ← (pure (Ptr.to 16215 0)) -- :1204
   let t22 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t21
   let t23 : Bool ← loadBits Bool 7 1 (t22 +ₚ at_node_PerProcessOptions_has_run)
@@ -142,7 +380,7 @@ def node.InitializeOncePerProcessInternal (outside : Outside) (through : Through
     let t28 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t27
     std.basic_string_char_char_traits_allocator.operator_basic_string_view t26 (t28 +ₚ at_node_PerProcessOptions_run)
     node.task_runner.RunTask outside through result t26 positional_args
-    std.vector_string_view_allocator.end_vector positional_args -- :1209
+    std.vector_string_view_allocator.end_vector_2 positional_args -- :1209
     return ()
   if (!(isTrue (flags'2 &&& node.ProcessInitializationFlags.kNoPrintHelpOrVersionOutput))) then -- :1212
     let part_1213 : (Option Unit) ← node.InitializeOncePerProcessInternal.part_1213 outside result -- :1213
@@ -161,7 +399,7 @@ def node.StartInternal.part_1688 (outside : Outside) (through : Through) (result
   if t56 then
     let t53 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore result'
     let t54 : Ptr ← through.virtual_ZNK4node24InitializationResultImpl4argsEv t53
-    let t55 : UInt64 ← std.vector_string_allocator.size t54
+    let t55 : UInt64 ← std.vector_string_allocator.size_5 t54
     t56 := (decide (t55 < (cast UInt64 (2 : Int32))))
   let t57 : Bool := t56
   if t57 then
@@ -263,7 +501,7 @@ def node.StartInternal (outside : Outside) (through : Through) (argc : Int32) (a
   let t5 : Ptr ← forward argv' (toInt argc') 8
   std.vector_string_allocator.vector_209 t4 argv' t5
   node.InitializeOncePerProcessInternal outside through result' t4 node.ProcessInitializationFlags.kNoFlags
-  std.vector_string_allocator.end_vector t4
+  std.vector_string_allocator.end_vector_63 t4
   let t6 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore result' -- :1649
   let t7 : Ptr ← through.virtual_ZNK4node24InitializationResultImpl6errorsEv t6
   let range1 : Ptr := t7
@@ -303,7 +541,7 @@ def node.Start (outside : Outside) (through : Through) (argc : Int32) (argv : Pt
   let at_argv : Ptr ← alloc 8
   store at_argv argv
   let errors' : Ptr ← alloc size_of_std_vector_string_allocator -- :1712
-  std.vector_string_allocator.vector_133 errors'
+  std.vector_string_allocator.vector_133_63 errors'
   let t1 : Ptr ← alloc size_of_std_tuple -- :1713
   let t2 : Int32 ← load Int32 at_argc
   let t3 : Ptr ← load Ptr at_argv
@@ -319,7 +557,7 @@ def node.Start (outside : Outside) (through : Through) (argc : Int32) (argv : Pt
   let t17 : Ptr ← load Ptr at_argv
   let t18 : Int32 ← node.StartInternal outside through t16 t17
   let t19 : Int32 := t18
-  std.vector_string_allocator.end_vector errors'
+  std.vector_string_allocator.end_vector_63 errors'
   return t19
 
 end NodeProgram.Gen

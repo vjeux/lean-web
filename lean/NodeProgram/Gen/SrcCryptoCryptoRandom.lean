@@ -121,7 +121,7 @@ def crypto.RandomPrimeTraits.EncodeOutput (outside : Outside) (through : Through
   outside.v8.v8_ArrayBuffer_New_2 t8 t9 t10
   v8.MaybeLocal_Value.MaybeLocal_745_6 result t8
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through t10
-  std.unique_ptr.end_unique_ptr_94 outside store_
+  std.unique_ptr.end_unique_ptr_99 outside store_
   return ()
 
 /-- `node::crypto::RandomPrimeConfig::MemoryInfo`, src/crypto/crypto_random.cc:91 -/

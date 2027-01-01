@@ -30,15 +30,15 @@ def worker.Worker.thread_id (this : Ptr) : M UInt64 := do
   let t1 : UInt64 ← load UInt64 ((this +ₚ at_worker_Worker_thread_id) +ₚ at_node_ThreadId_id) -- :69
   return t1
 
-/-- `node::worker::Worker::kStackBufferSize`, src/node_worker.h:127 -/
-def worker.Worker.kStackBufferSize : M UInt64 := do
-  let t1 : Int32 ← mul (192 : Int32) (1024 : Int32)
-  return (cast UInt64 t1)
-
 /-- `node::worker::Worker::snapshot_data`, src/node_worker.h:66 -/
 def worker.Worker.snapshot_data (this : Ptr) : M Ptr := do
   let t1 : Ptr ← load Ptr (this +ₚ at_worker_Worker_snapshot_data) -- :66
   return t1
+
+/-- `node::worker::Worker::kStackBufferSize`, src/node_worker.h:127 -/
+def worker.Worker.kStackBufferSize : M UInt64 := do
+  let t1 : Int32 ← mul (192 : Int32) (1024 : Int32)
+  return (cast UInt64 t1)
 
 /-- `node::worker::Worker::SelfSize`, src/node_worker.h:62 -/
 def worker.Worker.SelfSize (this : Ptr) : M UInt64 := do

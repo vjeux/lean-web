@@ -2,8 +2,8 @@
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
 import NodeProgram.Gen.SrcEnvInlHeader2
+import NodeProgram.Gen.LibraryVectorVectorHeader3
 import NodeProgram.Gen.SrcEnvInlHeader3
-import NodeProgram.Gen.LibraryVectorVectorHeader4
 import NodeProgram.Gen.SrcEnvInlHeader4
 import NodeProgram.Gen.SrcEnvInlHeader6
 import NodeProgram.Gen.DepsV8IncludeV8IsolateHeader2
@@ -17,530 +17,6 @@ set_option maxRecDepth 100000
 namespace NodeProgram.Gen
 
 open Node.Cpp
-
-/-- `node::IsolateData::DeserializeProperties`, src/env.cc:423 :0 -/
-def node.IsolateData.DeserializeProperties.from_0_79 (outside : Outside) (through : Through) (this : Ptr) (i₀ : UInt64) (isolate_scope : Ptr) (handle_scope : Ptr) (values : Ptr) (id'₀ : UInt32) : M Unit := do
-  let mut i : UInt64 := i₀
-  let mut id' : UInt32 := id'₀
-  let t6320 : UInt32 := id'
-  let t6321 : UInt32 := (t6320 + (1 : UInt32))
-  id' := t6321
-  let t6322 : UInt64 ← std.vector_PropInfo_allocator.size values
-  let mut t6325 : Bool := (decide (t6322 > i))
-  if t6325 then
-    let t6323 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
-    let t6324 : UInt32 ← load UInt32 (t6323 +ₚ at_node_PropInfo_id)
-    t6325 := (id' == t6324)
-  let t6326 : Bool := t6325
-  if t6326 then
-    let t6327 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
-    let d'67 : Ptr := t6327
-    let maybe_field'492 : Ptr ← alloc size_of_v8_MaybeLocal_DictionaryTemplate
-    let t6328 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-    let t6329 : UInt64 ← load UInt64 (d'67 +ₚ at_node_PropInfo_index)
-    v8.Isolate.GetDataFromSnapshotOnce_1914_3 outside maybe_field'492 t6328 t6329
-    let field'492 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
-    v8.Local_DictionaryTemplate.Local_371 field'492
-    let t6330 : Bool ← v8.MaybeLocal_DictionaryTemplate.ToLocal maybe_field'492 field'492
-    if (!t6330) then
-      let t6331 : Ptr ← outside.c.place_of_stderr
-      let t6332 : Ptr ← load Ptr t6331
-      let t6333 : Ptr ← alloc 0
-      let t6334 : Int32 ← outside.c.fprintf t6332 (Ptr.to 8935 0) t6333
-    let t6335 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
-    v8.Local_DictionaryTemplate.Local_360 t6335 field'492
-    node.IsolateData.set_sqlite_column_template outside through this t6335
-    let t6336 : UInt64 := i
-    let t6337 : UInt64 := (t6336 + (1 : UInt64))
-    i := t6337
-  let t6338 : UInt32 := id'
-  let t6339 : UInt32 := (t6338 + (1 : UInt32))
-  id' := t6339
-  let t6340 : UInt64 ← std.vector_PropInfo_allocator.size values
-  let mut t6343 : Bool := (decide (t6340 > i))
-  if t6343 then
-    let t6341 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
-    let t6342 : UInt32 ← load UInt32 (t6341 +ₚ at_node_PropInfo_id)
-    t6343 := (id' == t6342)
-  let t6344 : Bool := t6343
-  if t6344 then
-    let t6345 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
-    let d'68 : Ptr := t6345
-    let maybe_field'493 : Ptr ← alloc size_of_v8_MaybeLocal_FunctionTemplate
-    let t6346 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-    let t6347 : UInt64 ← load UInt64 (d'68 +ₚ at_node_PropInfo_index)
-    v8.Isolate.GetDataFromSnapshotOnce_1914_2 outside maybe_field'493 t6346 t6347
-    let field'493 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
-    v8.Local_FunctionTemplate.Local_371 field'493
-    let t6348 : Bool ← v8.MaybeLocal_FunctionTemplate.ToLocal maybe_field'493 field'493
-    if (!t6348) then
-      let t6349 : Ptr ← outside.c.place_of_stderr
-      let t6350 : Ptr ← load Ptr t6349
-      let t6351 : Ptr ← alloc 0
-      let t6352 : Int32 ← outside.c.fprintf t6350 (Ptr.to 8936 0) t6351
-    let t6353 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
-    v8.Local_FunctionTemplate.Local_360 t6353 field'493
-    node.IsolateData.set_sqlite_database_constructor_template outside through this t6353
-    let t6354 : UInt64 := i
-    let t6355 : UInt64 := (t6354 + (1 : UInt64))
-    i := t6355
-  let t6356 : UInt32 := id'
-  let t6357 : UInt32 := (t6356 + (1 : UInt32))
-  id' := t6357
-  let t6358 : UInt64 ← std.vector_PropInfo_allocator.size values
-  let mut t6361 : Bool := (decide (t6358 > i))
-  if t6361 then
-    let t6359 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
-    let t6360 : UInt32 ← load UInt32 (t6359 +ₚ at_node_PropInfo_id)
-    t6361 := (id' == t6360)
-  let t6362 : Bool := t6361
-  if t6362 then
-    let t6363 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
-    let d'69 : Ptr := t6363
-    let maybe_field'494 : Ptr ← alloc size_of_v8_MaybeLocal_ObjectTemplate
-    let t6364 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-    let t6365 : UInt64 ← load UInt64 (d'69 +ₚ at_node_PropInfo_index)
-    v8.Isolate.GetDataFromSnapshotOnce_1914 outside maybe_field'494 t6364 t6365
-    let field'494 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
-    v8.Local_ObjectTemplate.Local_371 field'494
-    let t6366 : Bool ← v8.MaybeLocal_ObjectTemplate.ToLocal maybe_field'494 field'494
-    if (!t6366) then
-      let t6367 : Ptr ← outside.c.place_of_stderr
-      let t6368 : Ptr ← load Ptr t6367
-      let t6369 : Ptr ← alloc 0
-      let t6370 : Int32 ← outside.c.fprintf t6368 (Ptr.to 8937 0) t6369
-    let t6371 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
-    v8.Local_ObjectTemplate.Local_360 t6371 field'494
-    node.IsolateData.set_sqlite_limits_template outside through this t6371
-    let t6372 : UInt64 := i
-    let t6373 : UInt64 := (t6372 + (1 : UInt64))
-    i := t6373
-  let t6374 : UInt32 := id'
-  let t6375 : UInt32 := (t6374 + (1 : UInt32))
-  id' := t6375
-  let t6376 : UInt64 ← std.vector_PropInfo_allocator.size values
-  let mut t6379 : Bool := (decide (t6376 > i))
-  if t6379 then
-    let t6377 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
-    let t6378 : UInt32 ← load UInt32 (t6377 +ₚ at_node_PropInfo_id)
-    t6379 := (id' == t6378)
-  let t6380 : Bool := t6379
-  if t6380 then
-    let t6381 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
-    let d'70 : Ptr := t6381
-    let maybe_field'495 : Ptr ← alloc size_of_v8_MaybeLocal_DictionaryTemplate
-    let t6382 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-    let t6383 : UInt64 ← load UInt64 (d'70 +ₚ at_node_PropInfo_index)
-    v8.Isolate.GetDataFromSnapshotOnce_1914_3 outside maybe_field'495 t6382 t6383
-    let field'495 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
-    v8.Local_DictionaryTemplate.Local_371 field'495
-    let t6384 : Bool ← v8.MaybeLocal_DictionaryTemplate.ToLocal maybe_field'495 field'495
-    if (!t6384) then
-      let t6385 : Ptr ← outside.c.place_of_stderr
-      let t6386 : Ptr ← load Ptr t6385
-      let t6387 : Ptr ← alloc 0
-      let t6388 : Int32 ← outside.c.fprintf t6386 (Ptr.to 8938 0) t6387
-    let t6389 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
-    v8.Local_DictionaryTemplate.Local_360 t6389 field'495
-    node.IsolateData.set_sqlite_run_result_template outside through this t6389
-    let t6390 : UInt64 := i
-    let t6391 : UInt64 := (t6390 + (1 : UInt64))
-    i := t6391
-  let from_0_80 : Unit ← node.IsolateData.DeserializeProperties.from_0_80 outside through this i isolate_scope handle_scope values id' -- :0
-  return from_0_80
-
-/-- `node::IsolateData::DeserializeProperties`, src/env.cc:423 :0 -/
-def node.IsolateData.DeserializeProperties.from_0_78 (outside : Outside) (through : Through) (this : Ptr) (i₀ : UInt64) (isolate_scope : Ptr) (handle_scope : Ptr) (values : Ptr) (id'₀ : UInt32) : M Unit := do
-  let mut i : UInt64 := i₀
-  let mut id' : UInt32 := id'₀
-  let t6248 : UInt32 := id'
-  let t6249 : UInt32 := (t6248 + (1 : UInt32))
-  id' := t6249
-  let t6250 : UInt64 ← std.vector_PropInfo_allocator.size values
-  let mut t6253 : Bool := (decide (t6250 > i))
-  if t6253 then
-    let t6251 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
-    let t6252 : UInt32 ← load UInt32 (t6251 +ₚ at_node_PropInfo_id)
-    t6253 := (id' == t6252)
-  let t6254 : Bool := t6253
-  if t6254 then
-    let t6255 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
-    let d'63 : Ptr := t6255
-    let maybe_field'488 : Ptr ← alloc size_of_v8_MaybeLocal_FunctionTemplate
-    let t6256 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-    let t6257 : UInt64 ← load UInt64 (d'63 +ₚ at_node_PropInfo_index)
-    v8.Isolate.GetDataFromSnapshotOnce_1914_2 outside maybe_field'488 t6256 t6257
-    let field'488 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
-    v8.Local_FunctionTemplate.Local_371 field'488
-    let t6258 : Bool ← v8.MaybeLocal_FunctionTemplate.ToLocal maybe_field'488 field'488
-    if (!t6258) then
-      let t6259 : Ptr ← outside.c.place_of_stderr
-      let t6260 : Ptr ← load Ptr t6259
-      let t6261 : Ptr ← alloc 0
-      let t6262 : Int32 ← outside.c.fprintf t6260 (Ptr.to 8931 0) t6261
-    let t6263 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
-    v8.Local_FunctionTemplate.Local_360 t6263 field'488
-    node.IsolateData.set_shutdown_wrap_template outside through this t6263
-    let t6264 : UInt64 := i
-    let t6265 : UInt64 := (t6264 + (1 : UInt64))
-    i := t6265
-  let t6266 : UInt32 := id'
-  let t6267 : UInt32 := (t6266 + (1 : UInt32))
-  id' := t6267
-  let t6268 : UInt64 ← std.vector_PropInfo_allocator.size values
-  let mut t6271 : Bool := (decide (t6268 > i))
-  if t6271 then
-    let t6269 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
-    let t6270 : UInt32 ← load UInt32 (t6269 +ₚ at_node_PropInfo_id)
-    t6271 := (id' == t6270)
-  let t6272 : Bool := t6271
-  if t6272 then
-    let t6273 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
-    let d'64 : Ptr := t6273
-    let maybe_field'489 : Ptr ← alloc size_of_v8_MaybeLocal_DictionaryTemplate
-    let t6274 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-    let t6275 : UInt64 ← load UInt64 (d'64 +ₚ at_node_PropInfo_index)
-    v8.Isolate.GetDataFromSnapshotOnce_1914_3 outside maybe_field'489 t6274 t6275
-    let field'489 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
-    v8.Local_DictionaryTemplate.Local_371 field'489
-    let t6276 : Bool ← v8.MaybeLocal_DictionaryTemplate.ToLocal maybe_field'489 field'489
-    if (!t6276) then
-      let t6277 : Ptr ← outside.c.place_of_stderr
-      let t6278 : Ptr ← load Ptr t6277
-      let t6279 : Ptr ← alloc 0
-      let t6280 : Int32 ← outside.c.fprintf t6278 (Ptr.to 8932 0) t6279
-    let t6281 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
-    v8.Local_DictionaryTemplate.Local_360 t6281 field'489
-    node.IsolateData.set_soa_record_template outside through this t6281
-    let t6282 : UInt64 := i
-    let t6283 : UInt64 := (t6282 + (1 : UInt64))
-    i := t6283
-  let t6284 : UInt32 := id'
-  let t6285 : UInt32 := (t6284 + (1 : UInt32))
-  id' := t6285
-  let t6286 : UInt64 ← std.vector_PropInfo_allocator.size values
-  let mut t6289 : Bool := (decide (t6286 > i))
-  if t6289 then
-    let t6287 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
-    let t6288 : UInt32 ← load UInt32 (t6287 +ₚ at_node_PropInfo_id)
-    t6289 := (id' == t6288)
-  let t6290 : Bool := t6289
-  if t6290 then
-    let t6291 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
-    let d'65 : Ptr := t6291
-    let maybe_field'490 : Ptr ← alloc size_of_v8_MaybeLocal_FunctionTemplate
-    let t6292 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-    let t6293 : UInt64 ← load UInt64 (d'65 +ₚ at_node_PropInfo_index)
-    v8.Isolate.GetDataFromSnapshotOnce_1914_2 outside maybe_field'490 t6292 t6293
-    let field'490 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
-    v8.Local_FunctionTemplate.Local_371 field'490
-    let t6294 : Bool ← v8.MaybeLocal_FunctionTemplate.ToLocal maybe_field'490 field'490
-    if (!t6294) then
-      let t6295 : Ptr ← outside.c.place_of_stderr
-      let t6296 : Ptr ← load Ptr t6295
-      let t6297 : Ptr ← alloc 0
-      let t6298 : Int32 ← outside.c.fprintf t6296 (Ptr.to 8933 0) t6297
-    let t6299 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
-    v8.Local_FunctionTemplate.Local_360 t6299 field'490
-    node.IsolateData.set_socketaddress_constructor_template outside through this t6299
-    let t6300 : UInt64 := i
-    let t6301 : UInt64 := (t6300 + (1 : UInt64))
-    i := t6301
-  let t6302 : UInt32 := id'
-  let t6303 : UInt32 := (t6302 + (1 : UInt32))
-  id' := t6303
-  let t6304 : UInt64 ← std.vector_PropInfo_allocator.size values
-  let mut t6307 : Bool := (decide (t6304 > i))
-  if t6307 then
-    let t6305 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
-    let t6306 : UInt32 ← load UInt32 (t6305 +ₚ at_node_PropInfo_id)
-    t6307 := (id' == t6306)
-  let t6308 : Bool := t6307
-  if t6308 then
-    let t6309 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
-    let d'66 : Ptr := t6309
-    let maybe_field'491 : Ptr ← alloc size_of_v8_MaybeLocal_DictionaryTemplate
-    let t6310 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-    let t6311 : UInt64 ← load UInt64 (d'66 +ₚ at_node_PropInfo_index)
-    v8.Isolate.GetDataFromSnapshotOnce_1914_3 outside maybe_field'491 t6310 t6311
-    let field'491 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
-    v8.Local_DictionaryTemplate.Local_371 field'491
-    let t6312 : Bool ← v8.MaybeLocal_DictionaryTemplate.ToLocal maybe_field'491 field'491
-    if (!t6312) then
-      let t6313 : Ptr ← outside.c.place_of_stderr
-      let t6314 : Ptr ← load Ptr t6313
-      let t6315 : Ptr ← alloc 0
-      let t6316 : Int32 ← outside.c.fprintf t6314 (Ptr.to 8934 0) t6315
-    let t6317 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
-    v8.Local_DictionaryTemplate.Local_360 t6317 field'491
-    node.IsolateData.set_space_stats_template outside through this t6317
-    let t6318 : UInt64 := i
-    let t6319 : UInt64 := (t6318 + (1 : UInt64))
-    i := t6319
-  let from_0_79 : Unit ← node.IsolateData.DeserializeProperties.from_0_79 outside through this i isolate_scope handle_scope values id' -- :0
-  return from_0_79
-
-/-- `node::IsolateData::DeserializeProperties`, src/env.cc:423 :0 -/
-def node.IsolateData.DeserializeProperties.from_0_77 (outside : Outside) (through : Through) (this : Ptr) (i₀ : UInt64) (isolate_scope : Ptr) (handle_scope : Ptr) (values : Ptr) (id'₀ : UInt32) : M Unit := do
-  let mut i : UInt64 := i₀
-  let mut id' : UInt32 := id'₀
-  let t6176 : UInt32 := id'
-  let t6177 : UInt32 := (t6176 + (1 : UInt32))
-  id' := t6177
-  let t6178 : UInt64 ← std.vector_PropInfo_allocator.size values
-  let mut t6181 : Bool := (decide (t6178 > i))
-  if t6181 then
-    let t6179 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
-    let t6180 : UInt32 ← load UInt32 (t6179 +ₚ at_node_PropInfo_id)
-    t6181 := (id' == t6180)
-  let t6182 : Bool := t6181
-  if t6182 then
-    let t6183 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
-    let d'59 : Ptr := t6183
-    let maybe_field'484 : Ptr ← alloc size_of_v8_MaybeLocal_DictionaryTemplate
-    let t6184 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-    let t6185 : UInt64 ← load UInt64 (d'59 +ₚ at_node_PropInfo_index)
-    v8.Isolate.GetDataFromSnapshotOnce_1914_3 outside maybe_field'484 t6184 t6185
-    let field'484 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
-    v8.Local_DictionaryTemplate.Local_371 field'484
-    let t6186 : Bool ← v8.MaybeLocal_DictionaryTemplate.ToLocal maybe_field'484 field'484
-    if (!t6186) then
-      let t6187 : Ptr ← outside.c.place_of_stderr
-      let t6188 : Ptr ← load Ptr t6187
-      let t6189 : Ptr ← alloc 0
-      let t6190 : Int32 ← outside.c.fprintf t6188 (Ptr.to 8927 0) t6189
-    let t6191 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
-    v8.Local_DictionaryTemplate.Local_360 t6191 field'484
-    node.IsolateData.set_permission_diagnostic_channel_message outside through this t6191
-    let t6192 : UInt64 := i
-    let t6193 : UInt64 := (t6192 + (1 : UInt64))
-    i := t6193
-  let t6194 : UInt32 := id'
-  let t6195 : UInt32 := (t6194 + (1 : UInt32))
-  id' := t6195
-  let t6196 : UInt64 ← std.vector_PropInfo_allocator.size values
-  let mut t6199 : Bool := (decide (t6196 > i))
-  if t6199 then
-    let t6197 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
-    let t6198 : UInt32 ← load UInt32 (t6197 +ₚ at_node_PropInfo_id)
-    t6199 := (id' == t6198)
-  let t6200 : Bool := t6199
-  if t6200 then
-    let t6201 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
-    let d'60 : Ptr := t6201
-    let maybe_field'485 : Ptr ← alloc size_of_v8_MaybeLocal_FunctionTemplate
-    let t6202 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-    let t6203 : UInt64 ← load UInt64 (d'60 +ₚ at_node_PropInfo_index)
-    v8.Isolate.GetDataFromSnapshotOnce_1914_2 outside maybe_field'485 t6202 t6203
-    let field'485 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
-    v8.Local_FunctionTemplate.Local_371 field'485
-    let t6204 : Bool ← v8.MaybeLocal_FunctionTemplate.ToLocal maybe_field'485 field'485
-    if (!t6204) then
-      let t6205 : Ptr ← outside.c.place_of_stderr
-      let t6206 : Ptr ← load Ptr t6205
-      let t6207 : Ptr ← alloc 0
-      let t6208 : Int32 ← outside.c.fprintf t6206 (Ptr.to 8928 0) t6207
-    let t6209 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
-    v8.Local_FunctionTemplate.Local_360 t6209 field'485
-    node.IsolateData.set_pipe_constructor_template outside through this t6209
-    let t6210 : UInt64 := i
-    let t6211 : UInt64 := (t6210 + (1 : UInt64))
-    i := t6211
-  let t6212 : UInt32 := id'
-  let t6213 : UInt32 := (t6212 + (1 : UInt32))
-  id' := t6213
-  let t6214 : UInt64 ← std.vector_PropInfo_allocator.size values
-  let mut t6217 : Bool := (decide (t6214 > i))
-  if t6217 then
-    let t6215 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
-    let t6216 : UInt32 ← load UInt32 (t6215 +ₚ at_node_PropInfo_id)
-    t6217 := (id' == t6216)
-  let t6218 : Bool := t6217
-  if t6218 then
-    let t6219 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
-    let d'61 : Ptr := t6219
-    let maybe_field'486 : Ptr ← alloc size_of_v8_MaybeLocal_FunctionTemplate
-    let t6220 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-    let t6221 : UInt64 ← load UInt64 (d'61 +ₚ at_node_PropInfo_index)
-    v8.Isolate.GetDataFromSnapshotOnce_1914_2 outside maybe_field'486 t6220 t6221
-    let field'486 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
-    v8.Local_FunctionTemplate.Local_371 field'486
-    let t6222 : Bool ← v8.MaybeLocal_FunctionTemplate.ToLocal maybe_field'486 field'486
-    if (!t6222) then
-      let t6223 : Ptr ← outside.c.place_of_stderr
-      let t6224 : Ptr ← load Ptr t6223
-      let t6225 : Ptr ← alloc 0
-      let t6226 : Int32 ← outside.c.fprintf t6224 (Ptr.to 8929 0) t6225
-    let t6227 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
-    v8.Local_FunctionTemplate.Local_360 t6227 field'486
-    node.IsolateData.set_script_context_constructor_template outside through this t6227
-    let t6228 : UInt64 := i
-    let t6229 : UInt64 := (t6228 + (1 : UInt64))
-    i := t6229
-  let t6230 : UInt32 := id'
-  let t6231 : UInt32 := (t6230 + (1 : UInt32))
-  id' := t6231
-  let t6232 : UInt64 ← std.vector_PropInfo_allocator.size values
-  let mut t6235 : Bool := (decide (t6232 > i))
-  if t6235 then
-    let t6233 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
-    let t6234 : UInt32 ← load UInt32 (t6233 +ₚ at_node_PropInfo_id)
-    t6235 := (id' == t6234)
-  let t6236 : Bool := t6235
-  if t6236 then
-    let t6237 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
-    let d'62 : Ptr := t6237
-    let maybe_field'487 : Ptr ← alloc size_of_v8_MaybeLocal_FunctionTemplate
-    let t6238 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-    let t6239 : UInt64 ← load UInt64 (d'62 +ₚ at_node_PropInfo_index)
-    v8.Isolate.GetDataFromSnapshotOnce_1914_2 outside maybe_field'487 t6238 t6239
-    let field'487 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
-    v8.Local_FunctionTemplate.Local_371 field'487
-    let t6240 : Bool ← v8.MaybeLocal_FunctionTemplate.ToLocal maybe_field'487 field'487
-    if (!t6240) then
-      let t6241 : Ptr ← outside.c.place_of_stderr
-      let t6242 : Ptr ← load Ptr t6241
-      let t6243 : Ptr ← alloc 0
-      let t6244 : Int32 ← outside.c.fprintf t6242 (Ptr.to 8930 0) t6243
-    let t6245 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
-    v8.Local_FunctionTemplate.Local_360 t6245 field'487
-    node.IsolateData.set_secure_context_constructor_template outside through this t6245
-    let t6246 : UInt64 := i
-    let t6247 : UInt64 := (t6246 + (1 : UInt64))
-    i := t6247
-  let from_0_78 : Unit ← node.IsolateData.DeserializeProperties.from_0_78 outside through this i isolate_scope handle_scope values id' -- :0
-  return from_0_78
-
-/-- `node::IsolateData::DeserializeProperties`, src/env.cc:423 :0 -/
-def node.IsolateData.DeserializeProperties.from_0_76 (outside : Outside) (through : Through) (this : Ptr) (i₀ : UInt64) (isolate_scope : Ptr) (handle_scope : Ptr) (values : Ptr) (id'₀ : UInt32) : M Unit := do
-  let mut i : UInt64 := i₀
-  let mut id' : UInt32 := id'₀
-  let t6104 : UInt32 := id'
-  let t6105 : UInt32 := (t6104 + (1 : UInt32))
-  id' := t6105
-  let t6106 : UInt64 ← std.vector_PropInfo_allocator.size values
-  let mut t6109 : Bool := (decide (t6106 > i))
-  if t6109 then
-    let t6107 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
-    let t6108 : UInt32 ← load UInt32 (t6107 +ₚ at_node_PropInfo_id)
-    t6109 := (id' == t6108)
-  let t6110 : Bool := t6109
-  if t6110 then
-    let t6111 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
-    let d'55 : Ptr := t6111
-    let maybe_field'480 : Ptr ← alloc size_of_v8_MaybeLocal_DictionaryTemplate
-    let t6112 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-    let t6113 : UInt64 ← load UInt64 (d'55 +ₚ at_node_PropInfo_index)
-    v8.Isolate.GetDataFromSnapshotOnce_1914_3 outside maybe_field'480 t6112 t6113
-    let field'480 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
-    v8.Local_DictionaryTemplate.Local_371 field'480
-    let t6114 : Bool ← v8.MaybeLocal_DictionaryTemplate.ToLocal maybe_field'480 field'480
-    if (!t6114) then
-      let t6115 : Ptr ← outside.c.place_of_stderr
-      let t6116 : Ptr ← load Ptr t6115
-      let t6117 : Ptr ← alloc 0
-      let t6118 : Int32 ← outside.c.fprintf t6116 (Ptr.to 8923 0) t6117
-    let t6119 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
-    v8.Local_DictionaryTemplate.Local_360 t6119 field'480
-    node.IsolateData.set_mx_record_template outside through this t6119
-    let t6120 : UInt64 := i
-    let t6121 : UInt64 := (t6120 + (1 : UInt64))
-    i := t6121
-  let t6122 : UInt32 := id'
-  let t6123 : UInt32 := (t6122 + (1 : UInt32))
-  id' := t6123
-  let t6124 : UInt64 ← std.vector_PropInfo_allocator.size values
-  let mut t6127 : Bool := (decide (t6124 > i))
-  if t6127 then
-    let t6125 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
-    let t6126 : UInt32 ← load UInt32 (t6125 +ₚ at_node_PropInfo_id)
-    t6127 := (id' == t6126)
-  let t6128 : Bool := t6127
-  if t6128 then
-    let t6129 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
-    let d'56 : Ptr := t6129
-    let maybe_field'481 : Ptr ← alloc size_of_v8_MaybeLocal_DictionaryTemplate
-    let t6130 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-    let t6131 : UInt64 ← load UInt64 (d'56 +ₚ at_node_PropInfo_index)
-    v8.Isolate.GetDataFromSnapshotOnce_1914_3 outside maybe_field'481 t6130 t6131
-    let field'481 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
-    v8.Local_DictionaryTemplate.Local_371 field'481
-    let t6132 : Bool ← v8.MaybeLocal_DictionaryTemplate.ToLocal maybe_field'481 field'481
-    if (!t6132) then
-      let t6133 : Ptr ← outside.c.place_of_stderr
-      let t6134 : Ptr ← load Ptr t6133
-      let t6135 : Ptr ← alloc 0
-      let t6136 : Int32 ← outside.c.fprintf t6134 (Ptr.to 8924 0) t6135
-    let t6137 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
-    v8.Local_DictionaryTemplate.Local_360 t6137 field'481
-    node.IsolateData.set_naptr_record_template outside through this t6137
-    let t6138 : UInt64 := i
-    let t6139 : UInt64 := (t6138 + (1 : UInt64))
-    i := t6139
-  let t6140 : UInt32 := id'
-  let t6141 : UInt32 := (t6140 + (1 : UInt32))
-  id' := t6141
-  let t6142 : UInt64 ← std.vector_PropInfo_allocator.size values
-  let mut t6145 : Bool := (decide (t6142 > i))
-  if t6145 then
-    let t6143 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
-    let t6144 : UInt32 ← load UInt32 (t6143 +ₚ at_node_PropInfo_id)
-    t6145 := (id' == t6144)
-  let t6146 : Bool := t6145
-  if t6146 then
-    let t6147 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
-    let d'57 : Ptr := t6147
-    let maybe_field'482 : Ptr ← alloc size_of_v8_MaybeLocal_DictionaryTemplate
-    let t6148 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-    let t6149 : UInt64 ← load UInt64 (d'57 +ₚ at_node_PropInfo_index)
-    v8.Isolate.GetDataFromSnapshotOnce_1914_3 outside maybe_field'482 t6148 t6149
-    let field'482 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
-    v8.Local_DictionaryTemplate.Local_371 field'482
-    let t6150 : Bool ← v8.MaybeLocal_DictionaryTemplate.ToLocal maybe_field'482 field'482
-    if (!t6150) then
-      let t6151 : Ptr ← outside.c.place_of_stderr
-      let t6152 : Ptr ← load Ptr t6151
-      let t6153 : Ptr ← alloc 0
-      let t6154 : Int32 ← outside.c.fprintf t6152 (Ptr.to 8925 0) t6153
-    let t6155 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
-    v8.Local_DictionaryTemplate.Local_360 t6155 field'482
-    node.IsolateData.set_object_stats_template outside through this t6155
-    let t6156 : UInt64 := i
-    let t6157 : UInt64 := (t6156 + (1 : UInt64))
-    i := t6157
-  let t6158 : UInt32 := id'
-  let t6159 : UInt32 := (t6158 + (1 : UInt32))
-  id' := t6159
-  let t6160 : UInt64 ← std.vector_PropInfo_allocator.size values
-  let mut t6163 : Bool := (decide (t6160 > i))
-  if t6163 then
-    let t6161 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
-    let t6162 : UInt32 ← load UInt32 (t6161 +ₚ at_node_PropInfo_id)
-    t6163 := (id' == t6162)
-  let t6164 : Bool := t6163
-  if t6164 then
-    let t6165 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
-    let d'58 : Ptr := t6165
-    let maybe_field'483 : Ptr ← alloc size_of_v8_MaybeLocal_DictionaryTemplate
-    let t6166 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-    let t6167 : UInt64 ← load UInt64 (d'58 +ₚ at_node_PropInfo_index)
-    v8.Isolate.GetDataFromSnapshotOnce_1914_3 outside maybe_field'483 t6166 t6167
-    let field'483 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
-    v8.Local_DictionaryTemplate.Local_371 field'483
-    let t6168 : Bool ← v8.MaybeLocal_DictionaryTemplate.ToLocal maybe_field'483 field'483
-    if (!t6168) then
-      let t6169 : Ptr ← outside.c.place_of_stderr
-      let t6170 : Ptr ← load Ptr t6169
-      let t6171 : Ptr ← alloc 0
-      let t6172 : Int32 ← outside.c.fprintf t6170 (Ptr.to 8926 0) t6171
-    let t6173 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
-    v8.Local_DictionaryTemplate.Local_360 t6173 field'483
-    node.IsolateData.set_page_stats_template outside through this t6173
-    let t6174 : UInt64 := i
-    let t6175 : UInt64 := (t6174 + (1 : UInt64))
-    i := t6175
-  let from_0_77 : Unit ← node.IsolateData.DeserializeProperties.from_0_77 outside through this i isolate_scope handle_scope values id' -- :0
-  return from_0_77
 
 /-- `node::IsolateData::DeserializeProperties`, src/env.cc:423 :0 -/
 def node.IsolateData.DeserializeProperties.from_0_75 (outside : Outside) (through : Through) (this : Ptr) (i₀ : UInt64) (isolate_scope : Ptr) (handle_scope : Ptr) (values : Ptr) (id'₀ : UInt32) : M Unit := do
@@ -1196,5 +672,529 @@ def node.IsolateData.DeserializeProperties.from_0_71 (outside : Outside) (throug
     i := t5815
   let from_0_72 : Unit ← node.IsolateData.DeserializeProperties.from_0_72 outside through this i isolate_scope handle_scope values id' -- :0
   return from_0_72
+
+/-- `node::IsolateData::DeserializeProperties`, src/env.cc:423 :0 -/
+def node.IsolateData.DeserializeProperties.from_0_70 (outside : Outside) (through : Through) (this : Ptr) (i₀ : UInt64) (isolate_scope : Ptr) (handle_scope : Ptr) (values : Ptr) (id'₀ : UInt32) : M Unit := do
+  let mut i : UInt64 := i₀
+  let mut id' : UInt32 := id'₀
+  let t5672 : UInt32 := id'
+  let t5673 : UInt32 := (t5672 + (1 : UInt32))
+  id' := t5673
+  let t5674 : UInt64 ← std.vector_PropInfo_allocator.size values
+  let mut t5677 : Bool := (decide (t5674 > i))
+  if t5677 then
+    let t5675 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t5676 : UInt32 ← load UInt32 (t5675 +ₚ at_node_PropInfo_id)
+    t5677 := (id' == t5676)
+  let t5678 : Bool := t5677
+  if t5678 then
+    let t5679 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let d'31 : Ptr := t5679
+    let maybe_field'456 : Ptr ← alloc size_of_v8_MaybeLocal_FunctionTemplate
+    let t5680 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+    let t5681 : UInt64 ← load UInt64 (d'31 +ₚ at_node_PropInfo_index)
+    v8.Isolate.GetDataFromSnapshotOnce_1914_2 outside maybe_field'456 t5680 t5681
+    let field'456 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
+    v8.Local_FunctionTemplate.Local_371 field'456
+    let t5682 : Bool ← v8.MaybeLocal_FunctionTemplate.ToLocal maybe_field'456 field'456
+    if (!t5682) then
+      let t5683 : Ptr ← outside.c.place_of_stderr
+      let t5684 : Ptr ← load Ptr t5683
+      let t5685 : Ptr ← alloc 0
+      let t5686 : Int32 ← outside.c.fprintf t5684 (Ptr.to 8899 0) t5685
+    let t5687 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
+    v8.Local_FunctionTemplate.Local_360 t5687 field'456
+    node.IsolateData.set_ffi_function_constructor_template outside through this t5687
+    let t5688 : UInt64 := i
+    let t5689 : UInt64 := (t5688 + (1 : UInt64))
+    i := t5689
+  let t5690 : UInt32 := id'
+  let t5691 : UInt32 := (t5690 + (1 : UInt32))
+  id' := t5691
+  let t5692 : UInt64 ← std.vector_PropInfo_allocator.size values
+  let mut t5695 : Bool := (decide (t5692 > i))
+  if t5695 then
+    let t5693 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t5694 : UInt32 ← load UInt32 (t5693 +ₚ at_node_PropInfo_id)
+    t5695 := (id' == t5694)
+  let t5696 : Bool := t5695
+  if t5696 then
+    let t5697 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let d'32 : Ptr := t5697
+    let maybe_field'457 : Ptr ← alloc size_of_v8_MaybeLocal_ObjectTemplate
+    let t5698 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+    let t5699 : UInt64 ← load UInt64 (d'32 +ₚ at_node_PropInfo_index)
+    v8.Isolate.GetDataFromSnapshotOnce_1914 outside maybe_field'457 t5698 t5699
+    let field'457 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
+    v8.Local_ObjectTemplate.Local_371 field'457
+    let t5700 : Bool ← v8.MaybeLocal_ObjectTemplate.ToLocal maybe_field'457 field'457
+    if (!t5700) then
+      let t5701 : Ptr ← outside.c.place_of_stderr
+      let t5702 : Ptr ← load Ptr t5701
+      let t5703 : Ptr ← alloc 0
+      let t5704 : Int32 ← outside.c.fprintf t5702 (Ptr.to 8900 0) t5703
+    let t5705 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
+    v8.Local_ObjectTemplate.Local_360 t5705 field'457
+    node.IsolateData.set_ffi_uncacheable_placeholder_template outside through this t5705
+    let t5706 : UInt64 := i
+    let t5707 : UInt64 := (t5706 + (1 : UInt64))
+    i := t5707
+  let t5708 : UInt32 := id'
+  let t5709 : UInt32 := (t5708 + (1 : UInt32))
+  id' := t5709
+  let t5710 : UInt64 ← std.vector_PropInfo_allocator.size values
+  let mut t5713 : Bool := (decide (t5710 > i))
+  if t5713 then
+    let t5711 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t5712 : UInt32 ← load UInt32 (t5711 +ₚ at_node_PropInfo_id)
+    t5713 := (id' == t5712)
+  let t5714 : Bool := t5713
+  if t5714 then
+    let t5715 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let d'33 : Ptr := t5715
+    let maybe_field'458 : Ptr ← alloc size_of_v8_MaybeLocal_ObjectTemplate
+    let t5716 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+    let t5717 : UInt64 ← load UInt64 (d'33 +ₚ at_node_PropInfo_index)
+    v8.Isolate.GetDataFromSnapshotOnce_1914 outside maybe_field'458 t5716 t5717
+    let field'458 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
+    v8.Local_ObjectTemplate.Local_371 field'458
+    let t5718 : Bool ← v8.MaybeLocal_ObjectTemplate.ToLocal maybe_field'458 field'458
+    if (!t5718) then
+      let t5719 : Ptr ← outside.c.place_of_stderr
+      let t5720 : Ptr ← load Ptr t5719
+      let t5721 : Ptr ← alloc 0
+      let t5722 : Int32 ← outside.c.fprintf t5720 (Ptr.to 8901 0) t5721
+    let t5723 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
+    v8.Local_ObjectTemplate.Local_360 t5723 field'458
+    node.IsolateData.set_filehandlereadwrap_template outside through this t5723
+    let t5724 : UInt64 := i
+    let t5725 : UInt64 := (t5724 + (1 : UInt64))
+    i := t5725
+  let t5726 : UInt32 := id'
+  let t5727 : UInt32 := (t5726 + (1 : UInt32))
+  id' := t5727
+  let t5728 : UInt64 ← std.vector_PropInfo_allocator.size values
+  let mut t5731 : Bool := (decide (t5728 > i))
+  if t5731 then
+    let t5729 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t5730 : UInt32 ← load UInt32 (t5729 +ₚ at_node_PropInfo_id)
+    t5731 := (id' == t5730)
+  let t5732 : Bool := t5731
+  if t5732 then
+    let t5733 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let d'34 : Ptr := t5733
+    let maybe_field'459 : Ptr ← alloc size_of_v8_MaybeLocal_DictionaryTemplate
+    let t5734 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+    let t5735 : UInt64 ← load UInt64 (d'34 +ₚ at_node_PropInfo_index)
+    v8.Isolate.GetDataFromSnapshotOnce_1914_3 outside maybe_field'459 t5734 t5735
+    let field'459 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
+    v8.Local_DictionaryTemplate.Local_371 field'459
+    let t5736 : Bool ← v8.MaybeLocal_DictionaryTemplate.ToLocal maybe_field'459 field'459
+    if (!t5736) then
+      let t5737 : Ptr ← outside.c.place_of_stderr
+      let t5738 : Ptr ← load Ptr t5737
+      let t5739 : Ptr ← alloc 0
+      let t5740 : Int32 ← outside.c.fprintf t5738 (Ptr.to 8902 0) t5739
+    let t5741 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
+    v8.Local_DictionaryTemplate.Local_360 t5741 field'459
+    node.IsolateData.set_fips_indicator_event_template outside through this t5741
+    let t5742 : UInt64 := i
+    let t5743 : UInt64 := (t5742 + (1 : UInt64))
+    i := t5743
+  let from_0_71 : Unit ← node.IsolateData.DeserializeProperties.from_0_71 outside through this i isolate_scope handle_scope values id' -- :0
+  return from_0_71
+
+/-- `node::IsolateData::DeserializeProperties`, src/env.cc:423 :0 -/
+def node.IsolateData.DeserializeProperties.from_0_69 (outside : Outside) (through : Through) (this : Ptr) (i₀ : UInt64) (isolate_scope : Ptr) (handle_scope : Ptr) (values : Ptr) (id'₀ : UInt32) : M Unit := do
+  let mut i : UInt64 := i₀
+  let mut id' : UInt32 := id'₀
+  let t5600 : UInt32 := id'
+  let t5601 : UInt32 := (t5600 + (1 : UInt32))
+  id' := t5601
+  let t5602 : UInt64 ← std.vector_PropInfo_allocator.size values
+  let mut t5605 : Bool := (decide (t5602 > i))
+  if t5605 then
+    let t5603 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t5604 : UInt32 ← load UInt32 (t5603 +ₚ at_node_PropInfo_id)
+    t5605 := (id' == t5604)
+  let t5606 : Bool := t5605
+  if t5606 then
+    let t5607 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let d'27 : Ptr := t5607
+    let maybe_field'452 : Ptr ← alloc size_of_v8_MaybeLocal_FunctionTemplate
+    let t5608 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+    let t5609 : UInt64 ← load UInt64 (d'27 +ₚ at_node_PropInfo_index)
+    v8.Isolate.GetDataFromSnapshotOnce_1914_2 outside maybe_field'452 t5608 t5609
+    let field'452 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
+    v8.Local_FunctionTemplate.Local_371 field'452
+    let t5610 : Bool ← v8.MaybeLocal_FunctionTemplate.ToLocal maybe_field'452 field'452
+    if (!t5610) then
+      let t5611 : Ptr ← outside.c.place_of_stderr
+      let t5612 : Ptr ← load Ptr t5611
+      let t5613 : Ptr ← alloc 0
+      let t5614 : Int32 ← outside.c.fprintf t5612 (Ptr.to 8895 0) t5613
+    let t5615 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
+    v8.Local_FunctionTemplate.Local_360 t5615 field'452
+    node.IsolateData.set_dtls_session_constructor_template outside through this t5615
+    let t5616 : UInt64 := i
+    let t5617 : UInt64 := (t5616 + (1 : UInt64))
+    i := t5617
+  let t5618 : UInt32 := id'
+  let t5619 : UInt32 := (t5618 + (1 : UInt32))
+  id' := t5619
+  let t5620 : UInt64 ← std.vector_PropInfo_allocator.size values
+  let mut t5623 : Bool := (decide (t5620 > i))
+  if t5623 then
+    let t5621 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t5622 : UInt32 ← load UInt32 (t5621 +ₚ at_node_PropInfo_id)
+    t5623 := (id' == t5622)
+  let t5624 : Bool := t5623
+  if t5624 then
+    let t5625 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let d'28 : Ptr := t5625
+    let maybe_field'453 : Ptr ← alloc size_of_v8_MaybeLocal_ObjectTemplate
+    let t5626 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+    let t5627 : UInt64 ← load UInt64 (d'28 +ₚ at_node_PropInfo_index)
+    v8.Isolate.GetDataFromSnapshotOnce_1914 outside maybe_field'453 t5626 t5627
+    let field'453 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
+    v8.Local_ObjectTemplate.Local_371 field'453
+    let t5628 : Bool ← v8.MaybeLocal_ObjectTemplate.ToLocal maybe_field'453 field'453
+    if (!t5628) then
+      let t5629 : Ptr ← outside.c.place_of_stderr
+      let t5630 : Ptr ← load Ptr t5629
+      let t5631 : Ptr ← alloc 0
+      let t5632 : Int32 ← outside.c.fprintf t5630 (Ptr.to 8896 0) t5631
+    let t5633 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
+    v8.Local_ObjectTemplate.Local_360 t5633 field'453
+    node.IsolateData.set_fd_constructor_template outside through this t5633
+    let t5634 : UInt64 := i
+    let t5635 : UInt64 := (t5634 + (1 : UInt64))
+    i := t5635
+  let t5636 : UInt32 := id'
+  let t5637 : UInt32 := (t5636 + (1 : UInt32))
+  id' := t5637
+  let t5638 : UInt64 ← std.vector_PropInfo_allocator.size values
+  let mut t5641 : Bool := (decide (t5638 > i))
+  if t5641 then
+    let t5639 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t5640 : UInt32 ← load UInt32 (t5639 +ₚ at_node_PropInfo_id)
+    t5641 := (id' == t5640)
+  let t5642 : Bool := t5641
+  if t5642 then
+    let t5643 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let d'29 : Ptr := t5643
+    let maybe_field'454 : Ptr ← alloc size_of_v8_MaybeLocal_ObjectTemplate
+    let t5644 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+    let t5645 : UInt64 ← load UInt64 (d'29 +ₚ at_node_PropInfo_index)
+    v8.Isolate.GetDataFromSnapshotOnce_1914 outside maybe_field'454 t5644 t5645
+    let field'454 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
+    v8.Local_ObjectTemplate.Local_371 field'454
+    let t5646 : Bool ← v8.MaybeLocal_ObjectTemplate.ToLocal maybe_field'454 field'454
+    if (!t5646) then
+      let t5647 : Ptr ← outside.c.place_of_stderr
+      let t5648 : Ptr ← load Ptr t5647
+      let t5649 : Ptr ← alloc 0
+      let t5650 : Int32 ← outside.c.fprintf t5648 (Ptr.to 8897 0) t5649
+    let t5651 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
+    v8.Local_ObjectTemplate.Local_360 t5651 field'454
+    node.IsolateData.set_fdclose_constructor_template outside through this t5651
+    let t5652 : UInt64 := i
+    let t5653 : UInt64 := (t5652 + (1 : UInt64))
+    i := t5653
+  let t5654 : UInt32 := id'
+  let t5655 : UInt32 := (t5654 + (1 : UInt32))
+  id' := t5655
+  let t5656 : UInt64 ← std.vector_PropInfo_allocator.size values
+  let mut t5659 : Bool := (decide (t5656 > i))
+  if t5659 then
+    let t5657 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t5658 : UInt32 ← load UInt32 (t5657 +ₚ at_node_PropInfo_id)
+    t5659 := (id' == t5658)
+  let t5660 : Bool := t5659
+  if t5660 then
+    let t5661 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let d'30 : Ptr := t5661
+    let maybe_field'455 : Ptr ← alloc size_of_v8_MaybeLocal_FunctionTemplate
+    let t5662 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+    let t5663 : UInt64 ← load UInt64 (d'30 +ₚ at_node_PropInfo_index)
+    v8.Isolate.GetDataFromSnapshotOnce_1914_2 outside maybe_field'455 t5662 t5663
+    let field'455 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
+    v8.Local_FunctionTemplate.Local_371 field'455
+    let t5664 : Bool ← v8.MaybeLocal_FunctionTemplate.ToLocal maybe_field'455 field'455
+    if (!t5664) then
+      let t5665 : Ptr ← outside.c.place_of_stderr
+      let t5666 : Ptr ← load Ptr t5665
+      let t5667 : Ptr ← alloc 0
+      let t5668 : Int32 ← outside.c.fprintf t5666 (Ptr.to 8898 0) t5667
+    let t5669 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
+    v8.Local_FunctionTemplate.Local_360 t5669 field'455
+    node.IsolateData.set_ffi_dynamic_library_constructor_template outside through this t5669
+    let t5670 : UInt64 := i
+    let t5671 : UInt64 := (t5670 + (1 : UInt64))
+    i := t5671
+  let from_0_70 : Unit ← node.IsolateData.DeserializeProperties.from_0_70 outside through this i isolate_scope handle_scope values id' -- :0
+  return from_0_70
+
+/-- `node::IsolateData::DeserializeProperties`, src/env.cc:423 :0 -/
+def node.IsolateData.DeserializeProperties.from_0_68 (outside : Outside) (through : Through) (this : Ptr) (i₀ : UInt64) (isolate_scope : Ptr) (handle_scope : Ptr) (values : Ptr) (id'₀ : UInt32) : M Unit := do
+  let mut i : UInt64 := i₀
+  let mut id' : UInt32 := id'₀
+  let t5528 : UInt32 := id'
+  let t5529 : UInt32 := (t5528 + (1 : UInt32))
+  id' := t5529
+  let t5530 : UInt64 ← std.vector_PropInfo_allocator.size values
+  let mut t5533 : Bool := (decide (t5530 > i))
+  if t5533 then
+    let t5531 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t5532 : UInt32 ← load UInt32 (t5531 +ₚ at_node_PropInfo_id)
+    t5533 := (id' == t5532)
+  let t5534 : Bool := t5533
+  if t5534 then
+    let t5535 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let d'23 : Ptr := t5535
+    let maybe_field'448 : Ptr ← alloc size_of_v8_MaybeLocal_ObjectTemplate
+    let t5536 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+    let t5537 : UInt64 ← load UInt64 (d'23 +ₚ at_node_PropInfo_index)
+    v8.Isolate.GetDataFromSnapshotOnce_1914 outside maybe_field'448 t5536 t5537
+    let field'448 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
+    v8.Local_ObjectTemplate.Local_371 field'448
+    let t5538 : Bool ← v8.MaybeLocal_ObjectTemplate.ToLocal maybe_field'448 field'448
+    if (!t5538) then
+      let t5539 : Ptr ← outside.c.place_of_stderr
+      let t5540 : Ptr ← load Ptr t5539
+      let t5541 : Ptr ← alloc 0
+      let t5542 : Int32 ← outside.c.fprintf t5540 (Ptr.to 8891 0) t5541
+    let t5543 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
+    v8.Local_ObjectTemplate.Local_360 t5543 field'448
+    node.IsolateData.set_dir_instance_template outside through this t5543
+    let t5544 : UInt64 := i
+    let t5545 : UInt64 := (t5544 + (1 : UInt64))
+    i := t5545
+  let t5546 : UInt32 := id'
+  let t5547 : UInt32 := (t5546 + (1 : UInt32))
+  id' := t5547
+  let t5548 : UInt64 ← std.vector_PropInfo_allocator.size values
+  let mut t5551 : Bool := (decide (t5548 > i))
+  if t5551 then
+    let t5549 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t5550 : UInt32 ← load UInt32 (t5549 +ₚ at_node_PropInfo_id)
+    t5551 := (id' == t5550)
+  let t5552 : Bool := t5551
+  if t5552 then
+    let t5553 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let d'24 : Ptr := t5553
+    let maybe_field'449 : Ptr ← alloc size_of_v8_MaybeLocal_DictionaryTemplate
+    let t5554 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+    let t5555 : UInt64 ← load UInt64 (d'24 +ₚ at_node_PropInfo_index)
+    v8.Isolate.GetDataFromSnapshotOnce_1914_3 outside maybe_field'449 t5554 t5555
+    let field'449 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
+    v8.Local_DictionaryTemplate.Local_371 field'449
+    let t5556 : Bool ← v8.MaybeLocal_DictionaryTemplate.ToLocal maybe_field'449 field'449
+    if (!t5556) then
+      let t5557 : Ptr ← outside.c.place_of_stderr
+      let t5558 : Ptr ← load Ptr t5557
+      let t5559 : Ptr ← alloc 0
+      let t5560 : Int32 ← outside.c.fprintf t5558 (Ptr.to 8892 0) t5559
+    let t5561 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
+    v8.Local_DictionaryTemplate.Local_360 t5561 field'449
+    node.IsolateData.set_dns_ns_record_template outside through this t5561
+    let t5562 : UInt64 := i
+    let t5563 : UInt64 := (t5562 + (1 : UInt64))
+    i := t5563
+  let t5564 : UInt32 := id'
+  let t5565 : UInt32 := (t5564 + (1 : UInt32))
+  id' := t5565
+  let t5566 : UInt64 ← std.vector_PropInfo_allocator.size values
+  let mut t5569 : Bool := (decide (t5566 > i))
+  if t5569 then
+    let t5567 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t5568 : UInt32 ← load UInt32 (t5567 +ₚ at_node_PropInfo_id)
+    t5569 := (id' == t5568)
+  let t5570 : Bool := t5569
+  if t5570 then
+    let t5571 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let d'25 : Ptr := t5571
+    let maybe_field'450 : Ptr ← alloc size_of_v8_MaybeLocal_FunctionTemplate
+    let t5572 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+    let t5573 : UInt64 ← load UInt64 (d'25 +ₚ at_node_PropInfo_index)
+    v8.Isolate.GetDataFromSnapshotOnce_1914_2 outside maybe_field'450 t5572 t5573
+    let field'450 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
+    v8.Local_FunctionTemplate.Local_371 field'450
+    let t5574 : Bool ← v8.MaybeLocal_FunctionTemplate.ToLocal maybe_field'450 field'450
+    if (!t5574) then
+      let t5575 : Ptr ← outside.c.place_of_stderr
+      let t5576 : Ptr ← load Ptr t5575
+      let t5577 : Ptr ← alloc 0
+      let t5578 : Int32 ← outside.c.fprintf t5576 (Ptr.to 8893 0) t5577
+    let t5579 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
+    v8.Local_FunctionTemplate.Local_360 t5579 field'450
+    node.IsolateData.set_dtls_context_constructor_template outside through this t5579
+    let t5580 : UInt64 := i
+    let t5581 : UInt64 := (t5580 + (1 : UInt64))
+    i := t5581
+  let t5582 : UInt32 := id'
+  let t5583 : UInt32 := (t5582 + (1 : UInt32))
+  id' := t5583
+  let t5584 : UInt64 ← std.vector_PropInfo_allocator.size values
+  let mut t5587 : Bool := (decide (t5584 > i))
+  if t5587 then
+    let t5585 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t5586 : UInt32 ← load UInt32 (t5585 +ₚ at_node_PropInfo_id)
+    t5587 := (id' == t5586)
+  let t5588 : Bool := t5587
+  if t5588 then
+    let t5589 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let d'26 : Ptr := t5589
+    let maybe_field'451 : Ptr ← alloc size_of_v8_MaybeLocal_FunctionTemplate
+    let t5590 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+    let t5591 : UInt64 ← load UInt64 (d'26 +ₚ at_node_PropInfo_index)
+    v8.Isolate.GetDataFromSnapshotOnce_1914_2 outside maybe_field'451 t5590 t5591
+    let field'451 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
+    v8.Local_FunctionTemplate.Local_371 field'451
+    let t5592 : Bool ← v8.MaybeLocal_FunctionTemplate.ToLocal maybe_field'451 field'451
+    if (!t5592) then
+      let t5593 : Ptr ← outside.c.place_of_stderr
+      let t5594 : Ptr ← load Ptr t5593
+      let t5595 : Ptr ← alloc 0
+      let t5596 : Int32 ← outside.c.fprintf t5594 (Ptr.to 8894 0) t5595
+    let t5597 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
+    v8.Local_FunctionTemplate.Local_360 t5597 field'451
+    node.IsolateData.set_dtls_endpoint_constructor_template outside through this t5597
+    let t5598 : UInt64 := i
+    let t5599 : UInt64 := (t5598 + (1 : UInt64))
+    i := t5599
+  let from_0_69 : Unit ← node.IsolateData.DeserializeProperties.from_0_69 outside through this i isolate_scope handle_scope values id' -- :0
+  return from_0_69
+
+/-- `node::IsolateData::DeserializeProperties`, src/env.cc:423 :0 -/
+def node.IsolateData.DeserializeProperties.from_0_67 (outside : Outside) (through : Through) (this : Ptr) (i₀ : UInt64) (isolate_scope : Ptr) (handle_scope : Ptr) (values : Ptr) (id'₀ : UInt32) : M Unit := do
+  let mut i : UInt64 := i₀
+  let mut id' : UInt32 := id'₀
+  let t5456 : UInt32 := id'
+  let t5457 : UInt32 := (t5456 + (1 : UInt32))
+  id' := t5457
+  let t5458 : UInt64 ← std.vector_PropInfo_allocator.size values
+  let mut t5461 : Bool := (decide (t5458 > i))
+  if t5461 then
+    let t5459 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t5460 : UInt32 ← load UInt32 (t5459 +ₚ at_node_PropInfo_id)
+    t5461 := (id' == t5460)
+  let t5462 : Bool := t5461
+  if t5462 then
+    let t5463 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let d'19 : Ptr := t5463
+    let maybe_field'444 : Ptr ← alloc size_of_v8_MaybeLocal_FunctionTemplate
+    let t5464 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+    let t5465 : UInt64 ← load UInt64 (d'19 +ₚ at_node_PropInfo_index)
+    v8.Isolate.GetDataFromSnapshotOnce_1914_2 outside maybe_field'444 t5464 t5465
+    let field'444 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
+    v8.Local_FunctionTemplate.Local_371 field'444
+    let t5466 : Bool ← v8.MaybeLocal_FunctionTemplate.ToLocal maybe_field'444 field'444
+    if (!t5466) then
+      let t5467 : Ptr ← outside.c.place_of_stderr
+      let t5468 : Ptr ← load Ptr t5467
+      let t5469 : Ptr ← alloc 0
+      let t5470 : Int32 ← outside.c.fprintf t5468 (Ptr.to 8887 0) t5469
+    let t5471 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
+    v8.Local_FunctionTemplate.Local_360 t5471 field'444
+    node.IsolateData.set_crypto_key_object_constructor_template outside through this t5471
+    let t5472 : UInt64 := i
+    let t5473 : UInt64 := (t5472 + (1 : UInt64))
+    i := t5473
+  let t5474 : UInt32 := id'
+  let t5475 : UInt32 := (t5474 + (1 : UInt32))
+  id' := t5475
+  let t5476 : UInt64 ← std.vector_PropInfo_allocator.size values
+  let mut t5479 : Bool := (decide (t5476 > i))
+  if t5479 then
+    let t5477 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t5478 : UInt32 ← load UInt32 (t5477 +ₚ at_node_PropInfo_id)
+    t5479 := (id' == t5478)
+  let t5480 : Bool := t5479
+  if t5480 then
+    let t5481 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let d'20 : Ptr := t5481
+    let maybe_field'445 : Ptr ← alloc size_of_v8_MaybeLocal_ObjectTemplate
+    let t5482 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+    let t5483 : UInt64 ← load UInt64 (d'20 +ₚ at_node_PropInfo_index)
+    v8.Isolate.GetDataFromSnapshotOnce_1914 outside maybe_field'445 t5482 t5483
+    let field'445 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
+    v8.Local_ObjectTemplate.Local_371 field'445
+    let t5484 : Bool ← v8.MaybeLocal_ObjectTemplate.ToLocal maybe_field'445 field'445
+    if (!t5484) then
+      let t5485 : Ptr ← outside.c.place_of_stderr
+      let t5486 : Ptr ← load Ptr t5485
+      let t5487 : Ptr ← alloc 0
+      let t5488 : Int32 ← outside.c.fprintf t5486 (Ptr.to 8888 0) t5487
+    let t5489 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
+    v8.Local_ObjectTemplate.Local_360 t5489 field'445
+    node.IsolateData.set_env_proxy_template outside through this t5489
+    let t5490 : UInt64 := i
+    let t5491 : UInt64 := (t5490 + (1 : UInt64))
+    i := t5491
+  let t5492 : UInt32 := id'
+  let t5493 : UInt32 := (t5492 + (1 : UInt32))
+  id' := t5493
+  let t5494 : UInt64 ← std.vector_PropInfo_allocator.size values
+  let mut t5497 : Bool := (decide (t5494 > i))
+  if t5497 then
+    let t5495 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t5496 : UInt32 ← load UInt32 (t5495 +ₚ at_node_PropInfo_id)
+    t5497 := (id' == t5496)
+  let t5498 : Bool := t5497
+  if t5498 then
+    let t5499 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let d'21 : Ptr := t5499
+    let maybe_field'446 : Ptr ← alloc size_of_v8_MaybeLocal_FunctionTemplate
+    let t5500 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+    let t5501 : UInt64 ← load UInt64 (d'21 +ₚ at_node_PropInfo_index)
+    v8.Isolate.GetDataFromSnapshotOnce_1914_2 outside maybe_field'446 t5500 t5501
+    let field'446 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
+    v8.Local_FunctionTemplate.Local_371 field'446
+    let t5502 : Bool ← v8.MaybeLocal_FunctionTemplate.ToLocal maybe_field'446 field'446
+    if (!t5502) then
+      let t5503 : Ptr ← outside.c.place_of_stderr
+      let t5504 : Ptr ← load Ptr t5503
+      let t5505 : Ptr ← alloc 0
+      let t5506 : Int32 ← outside.c.fprintf t5504 (Ptr.to 8889 0) t5505
+    let t5507 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
+    v8.Local_FunctionTemplate.Local_360 t5507 field'446
+    node.IsolateData.set_env_proxy_ctor_template outside through this t5507
+    let t5508 : UInt64 := i
+    let t5509 : UInt64 := (t5508 + (1 : UInt64))
+    i := t5509
+  let t5510 : UInt32 := id'
+  let t5511 : UInt32 := (t5510 + (1 : UInt32))
+  id' := t5511
+  let t5512 : UInt64 ← std.vector_PropInfo_allocator.size values
+  let mut t5515 : Bool := (decide (t5512 > i))
+  if t5515 then
+    let t5513 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t5514 : UInt32 ← load UInt32 (t5513 +ₚ at_node_PropInfo_id)
+    t5515 := (id' == t5514)
+  let t5516 : Bool := t5515
+  if t5516 then
+    let t5517 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let d'22 : Ptr := t5517
+    let maybe_field'447 : Ptr ← alloc size_of_v8_MaybeLocal_DictionaryTemplate
+    let t5518 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+    let t5519 : UInt64 ← load UInt64 (d'22 +ₚ at_node_PropInfo_index)
+    v8.Isolate.GetDataFromSnapshotOnce_1914_3 outside maybe_field'447 t5518 t5519
+    let field'447 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
+    v8.Local_DictionaryTemplate.Local_371 field'447
+    let t5520 : Bool ← v8.MaybeLocal_DictionaryTemplate.ToLocal maybe_field'447 field'447
+    if (!t5520) then
+      let t5521 : Ptr ← outside.c.place_of_stderr
+      let t5522 : Ptr ← load Ptr t5521
+      let t5523 : Ptr ← alloc 0
+      let t5524 : Int32 ← outside.c.fprintf t5522 (Ptr.to 8890 0) t5523
+    let t5525 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
+    v8.Local_DictionaryTemplate.Local_360 t5525 field'447
+    node.IsolateData.set_ephemeral_key_template outside through this t5525
+    let t5526 : UInt64 := i
+    let t5527 : UInt64 := (t5526 + (1 : UInt64))
+    i := t5527
+  let from_0_68 : Unit ← node.IsolateData.DeserializeProperties.from_0_68 outside through this i isolate_scope handle_scope values id' -- :0
+  return from_0_68
 
 end NodeProgram.Gen

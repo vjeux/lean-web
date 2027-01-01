@@ -82,7 +82,7 @@ def crypto.unnamed.DataPointerToBuffer (outside : Outside) (through : Through) (
     node.THROW_ERR_MEMORY_ALLOCATION_FAILED outside through env' -- :73
     zero size_of_v8_MaybeLocal_Value result -- :74
     v8.MaybeLocal_Value.MaybeLocal_739 result
-    std.unique_ptr.end_unique_ptr_94 outside backing
+    std.unique_ptr.end_unique_ptr_99 outside backing
     return ()
   let ab : Ptr ← alloc size_of_v8_Local_ArrayBuffer -- :77
   let t10 : Ptr ← node.Environment.isolate env'
@@ -102,7 +102,7 @@ def crypto.unnamed.DataPointerToBuffer (outside : Outside) (through : Through) (
   v8.Local_Value.Local_371 t17
   v8.MaybeLocal_Uint8Array.FromMaybe t12 t13 t17
   v8.MaybeLocal_Value.MaybeLocal_745_2 result t12
-  std.unique_ptr.end_unique_ptr_94 outside backing
+  std.unique_ptr.end_unique_ptr_99 outside backing
   return ()
 
 /-- `node::crypto::DiffieHellman::DiffieHellman`, src/crypto/crypto_dh.cc:48 -/
@@ -122,12 +122,6 @@ def crypto.unnamed.PutDhError (outside : Outside) (reason : Int32) : M Unit := d
   outside.openssl.ERR_set_debug (Ptr.to 4187 0) (85 : Int32) (Ptr.to 195 0)
   let t1 : Ptr ← alloc 0
   outside.openssl.ERR_set_error (5 : Int32) reason' Ptr.null t1
-
-/-- `node::crypto::(anonymous namespace)::DataPointerToBuffer::::__invoke`, src/crypto/crypto_dh.cc:66 -/
-def unnamed.DataPointerToBuffer.invoke (data' : Ptr) (len : UInt64) (ptr : Ptr) : M Unit := do
-  let mut data'2 : Ptr := data'
-  let mut len' : UInt64 := len
-  let mut ptr' : Ptr := ptr
 
 /-- `node::crypto::DiffieHellman::MemoryInfo`, src/crypto/crypto_dh.cc:53 -/
 def crypto.DiffieHellman.MemoryInfo (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do

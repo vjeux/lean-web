@@ -22,12 +22,11 @@ import NodeProgram.Gen.LibraryUnorderedSet
 import NodeProgram.Gen.SrcNodeLocks
 import NodeProgram.Gen.SrcMemoryTrackerInlHeader2
 import NodeProgram.Gen.SrcNodeErrors5
-import NodeProgram.Gen.LibraryUnorderedMap2
 import NodeProgram.Gen.SrcBaseObjectInlHeader6
 import NodeProgram.Gen.SrcNodeLocksHeader
-import NodeProgram.Gen.LibraryMemorySharedPtrHeader3
+import NodeProgram.Gen.LibraryDeque2
 import NodeProgram.Gen.SrcNodeLocks2
-import NodeProgram.Gen.LibraryMemoryUniquePtrHeader8
+import NodeProgram.Gen.LibraryMemoryUniquePtrHeader9
 import NodeProgram.Gen.SrcEnvInlHeader7
 import NodeProgram.Gen.SrcMemoryTrackerInlHeader3
 import NodeProgram.Gen.SrcBaseObjectInlHeader7
@@ -71,6 +70,56 @@ def locks.LockHolder.MemoryInfo (outside : Outside) (through : Through) (this : 
   let mut tracker' : Ptr := tracker
   node.MemoryTracker.TrackField_151_7 outside through tracker' (Ptr.to 15758 0) (this +ₚ at_locks_LockHolder_lock) Ptr.null -- :852
 
+/-- `node::worker::locks::LockManager::CleanupEnvironment`, src/node_locks.cc:774 :781 -/
+def locks.LockManager.CleanupEnvironment.loop_781 (through : Through) (at_env_to_cleanup : Ptr) (resource_locks : Ptr) (lock_iter : Ptr) : M Unit := do
+  for _ in Rounds.mk do -- :781
+    let t4 : Ptr ← alloc size_of_std_deque_iterator_6
+    std.deque.end__727 t4 resource_locks
+    let t5 : Bool ← std.deque_iterator.operatorIsIs lock_iter t4
+    if !(!t5) then
+      break
+    let t6 : Ptr ← std.deque_iterator.operatorStar lock_iter -- :783
+    let t7 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t6
+    let t8 : Ptr ← locks.Lock.env t7
+    let t9 : Ptr ← load Ptr at_env_to_cleanup
+    if (t8 == t9) then
+      let t10 : Ptr ← alloc size_of_std_deque_iterator_6 -- :784
+      let t11 : Ptr ← alloc size_of_std_deque_iterator_7
+      std.deque_iterator.deque_iterator_314 t11 lock_iter
+      std.deque_shared_ptr_allocator.erase_2429 through t10 resource_locks t11
+      let t12 : Ptr ← std.deque_iterator.operatorIs_286 lock_iter t10
+    else
+      let t13 : Ptr ← std.deque_iterator.operatorPlusPlus_321 lock_iter -- :786
+  return ()
+
+/-- `node::worker::locks::LockManager::CleanupStolenLocks`, src/node_locks.cc:167 :203 -/
+def locks.LockManager.CleanupStolenLocks.loop_203 (through : Through) (env' : Ptr) (resource_locks' : Ptr) (lock_iter : Ptr) : M Unit := do
+  for _ in Rounds.mk do -- :203
+    let t21 : Ptr ← alloc size_of_std_deque_iterator_6
+    std.deque.end__727 t21 resource_locks'
+    let t22 : Bool ← std.deque_iterator.operatorIsIs lock_iter t21
+    if !(!t22) then
+      break
+    let t23 : Ptr ← std.deque_iterator.operatorStar lock_iter -- :205
+    let t24 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t23
+    let t25 : Bool ← locks.Lock.is_stolen t24
+    let mut t29 : Bool := t25
+    if t29 then
+      let t26 : Ptr ← std.deque_iterator.operatorStar lock_iter
+      let t27 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t26
+      let t28 : Ptr ← locks.Lock.env t27
+      t29 := (t28 != env')
+    let t30 : Bool := t29
+    if t30 then
+      let t31 : Ptr ← alloc size_of_std_deque_iterator_6 -- :206
+      let t32 : Ptr ← alloc size_of_std_deque_iterator_7
+      std.deque_iterator.deque_iterator_314 t32 lock_iter
+      std.deque_shared_ptr_allocator.erase_2429 through t31 resource_locks' t32
+      let t33 : Ptr ← std.deque_iterator.operatorIs_286 lock_iter t31
+    else
+      let t34 : Ptr ← std.deque_iterator.operatorPlusPlus_321 lock_iter -- :208
+  return ()
+
 /-- `node::worker::locks::LockManager::ProcessQueue`, src/node_locks.cc:223 :518 -/
 def locks.LockManager.ProcessQueue.part_518 (outside : Outside) (through : Through) (isolate : Ptr) (handle_scope : Ptr) (context : Ptr) (grantable_request : Ptr) (if_available_request : Ptr) (other_envs_to_wake : Ptr) (granted_lock : Ptr) (lock_resolve_holder : Ptr) (lock_reject_holder : Ptr) (try_catch_scope'3 : Ptr) : M Unit := do
   let t240 : Bool ← outside.v8.v8_TryCatch_CanContinue try_catch_scope'3 -- :519
@@ -80,8 +129,8 @@ def locks.LockManager.ProcessQueue.part_518 (outside : Outside) (through : Throu
     node.BaseObjectPtrImpl_LockHolder_0.end_BaseObjectPtrImpl outside through lock_resolve_holder
     std.shared_ptr_EnvironmentOptions.end_shared_ptr through granted_lock
     std.unordered_set.end_unordered_set_2 other_envs_to_wake
-    std.unique_ptr.end_unique_ptr_131 outside if_available_request
-    std.unique_ptr.end_unique_ptr_131 outside grantable_request
+    std.unique_ptr.end_unique_ptr_168 outside if_available_request
+    std.unique_ptr.end_unique_ptr_168 outside grantable_request
     outside.v8.v8_HandleScope_end_HandleScope handle_scope
     return ()
   let err_val' : Ptr ← alloc size_of_v8_Local_Value -- :521
@@ -126,8 +175,8 @@ def locks.LockManager.ProcessQueue.part_518 (outside : Outside) (through : Throu
   node.BaseObjectPtrImpl_LockHolder_0.end_BaseObjectPtrImpl outside through lock_resolve_holder
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through granted_lock
   std.unordered_set.end_unordered_set_2 other_envs_to_wake
-  std.unique_ptr.end_unique_ptr_131 outside if_available_request
-  std.unique_ptr.end_unique_ptr_131 outside grantable_request
+  std.unique_ptr.end_unique_ptr_168 outside if_available_request
+  std.unique_ptr.end_unique_ptr_168 outside grantable_request
   outside.v8.v8_HandleScope_end_HandleScope handle_scope
   return ()
 
@@ -168,8 +217,8 @@ def locks.LockManager.ProcessQueue.part_514 (outside : Outside) (through : Throu
     node.BaseObjectPtrImpl_LockHolder_0.end_BaseObjectPtrImpl outside through lock_resolve_holder
     std.shared_ptr_EnvironmentOptions.end_shared_ptr through granted_lock
     std.unordered_set.end_unordered_set_2 other_envs_to_wake
-    std.unique_ptr.end_unique_ptr_131 outside if_available_request
-    std.unique_ptr.end_unique_ptr_131 outside grantable_request
+    std.unique_ptr.end_unique_ptr_168 outside if_available_request
+    std.unique_ptr.end_unique_ptr_168 outside grantable_request
     outside.v8.v8_HandleScope_end_HandleScope handle_scope
     return some ()
   return none
@@ -192,8 +241,8 @@ def locks.LockManager.ProcessQueue.part_546 (outside : Outside) (through : Throu
     node.BaseObjectPtrImpl_LockHolder_0.end_BaseObjectPtrImpl outside through lock_resolve_holder
     std.shared_ptr_EnvironmentOptions.end_shared_ptr through granted_lock
     std.unordered_set.end_unordered_set_2 other_envs_to_wake
-    std.unique_ptr.end_unique_ptr_131 outside if_available_request
-    std.unique_ptr.end_unique_ptr_131 outside grantable_request
+    std.unique_ptr.end_unique_ptr_168 outside if_available_request
+    std.unique_ptr.end_unique_ptr_168 outside grantable_request
     outside.v8.v8_HandleScope_end_HandleScope handle_scope
     return some ()
   let promise_args : Ptr ← alloc (1 * size_of_v8_Local_Value) -- :552
@@ -213,8 +262,8 @@ def locks.LockManager.ProcessQueue.part_546 (outside : Outside) (through : Throu
     node.BaseObjectPtrImpl_LockHolder_0.end_BaseObjectPtrImpl outside through lock_resolve_holder
     std.shared_ptr_EnvironmentOptions.end_shared_ptr through granted_lock
     std.unordered_set.end_unordered_set_2 other_envs_to_wake
-    std.unique_ptr.end_unique_ptr_131 outside if_available_request
-    std.unique_ptr.end_unique_ptr_131 outside grantable_request
+    std.unique_ptr.end_unique_ptr_168 outside if_available_request
+    std.unique_ptr.end_unique_ptr_168 outside grantable_request
     outside.v8.v8_HandleScope_end_HandleScope handle_scope
     return some ()
   return none
@@ -252,8 +301,8 @@ def locks.LockManager.ProcessQueue.from_493 (outside : Outside) (through : Throu
     node.BaseObjectPtrImpl_LockHolder_0.end_BaseObjectPtrImpl outside through lock_resolve_holder
     std.shared_ptr_EnvironmentOptions.end_shared_ptr through granted_lock
     std.unordered_set.end_unordered_set_2 other_envs_to_wake
-    std.unique_ptr.end_unique_ptr_131 outside if_available_request
-    std.unique_ptr.end_unique_ptr_131 outside grantable_request
+    std.unique_ptr.end_unique_ptr_168 outside if_available_request
+    std.unique_ptr.end_unique_ptr_168 outside grantable_request
     outside.v8.v8_HandleScope_end_HandleScope handle_scope
     return some ()
   let t225 : Ptr ← alloc size_of_v8_MaybeLocal_Function -- :506
@@ -271,8 +320,8 @@ def locks.LockManager.ProcessQueue.from_493 (outside : Outside) (through : Throu
     node.BaseObjectPtrImpl_LockHolder_0.end_BaseObjectPtrImpl outside through lock_resolve_holder
     std.shared_ptr_EnvironmentOptions.end_shared_ptr through granted_lock
     std.unordered_set.end_unordered_set_2 other_envs_to_wake
-    std.unique_ptr.end_unique_ptr_131 outside if_available_request
-    std.unique_ptr.end_unique_ptr_131 outside grantable_request
+    std.unique_ptr.end_unique_ptr_168 outside if_available_request
+    std.unique_ptr.end_unique_ptr_168 outside grantable_request
     outside.v8.v8_HandleScope_end_HandleScope handle_scope
     return some ()
   let t231 : Ptr ← v8.Local_Value.operatorMinusMore callback_result' -- :513
@@ -289,8 +338,8 @@ def locks.LockManager.ProcessQueue.from_493 (outside : Outside) (through : Throu
   node.BaseObjectPtrImpl_LockHolder_0.end_BaseObjectPtrImpl outside through lock_resolve_holder
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through granted_lock
   std.unordered_set.end_unordered_set_2 other_envs_to_wake
-  std.unique_ptr.end_unique_ptr_131 outside if_available_request
-  std.unique_ptr.end_unique_ptr_131 outside grantable_request
+  std.unique_ptr.end_unique_ptr_168 outside if_available_request
+  std.unique_ptr.end_unique_ptr_168 outside grantable_request
   return none
 
 /-- `node::worker::locks::LockManager::ProcessQueue`, src/node_locks.cc:223 :480 -/
@@ -312,80 +361,10 @@ def locks.LockManager.ProcessQueue.part_480 (outside : Outside) (through : Throu
   errors.TryCatchScope.end_TryCatchScope outside through try_catch_scope'2 -- :487
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through granted_lock
   std.unordered_set.end_unordered_set_2 other_envs_to_wake
-  std.unique_ptr.end_unique_ptr_131 outside if_available_request
-  std.unique_ptr.end_unique_ptr_131 outside grantable_request
+  std.unique_ptr.end_unique_ptr_168 outside if_available_request
+  std.unique_ptr.end_unique_ptr_168 outside grantable_request
   outside.v8.v8_HandleScope_end_HandleScope handle_scope
   return ()
-
-/-- `node::worker::locks::LockManager::ProcessQueue`, src/node_locks.cc:223 :455 -/
-def locks.LockManager.ProcessQueue.from_455 (outside : Outside) (through : Through) (this : Ptr) (at_env : Ptr) (isolate : Ptr) (handle_scope : Ptr) (context : Ptr) (grantable_request : Ptr) (if_available_request : Ptr) (other_envs_to_wake : Ptr) : M (Option Unit) := do
-  let granted_lock : Ptr ← alloc size_of_std_shared_ptr_Lock -- :455
-  let t179 : Ptr ← std.unique_ptr.operatorMinusMore grantable_request
-  let t180 : Ptr ← locks.LockRequest.name t179
-  let t181 : Ptr ← alloc 4
-  let t182 : Ptr ← std.unique_ptr.operatorMinusMore grantable_request
-  let t183 : Int32 ← locks.LockRequest.mode t182
-  store t181 t183
-  let t184 : Ptr ← std.unique_ptr.operatorMinusMore grantable_request
-  let t185 : Ptr ← locks.LockRequest.client_id t184
-  let t186 : Ptr ← alloc size_of_v8_Local_Resolver
-  let t187 : Ptr ← std.unique_ptr.operatorMinusMore grantable_request
-  locks.LockRequest.waiting_promise outside t186 t187
-  let t188 : Ptr ← alloc size_of_v8_Local_Resolver
-  let t189 : Ptr ← std.unique_ptr.operatorMinusMore grantable_request
-  locks.LockRequest.released_promise outside t188 t189
-  std.make_shared_24 outside granted_lock at_env t180 t181 t185 t186 t188
-  let scoped_lock'3 : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :463
-  MutexBase.ScopedLock.ScopedLock_297 outside scoped_lock'3 (this +ₚ at_locks_LockManager_mutex)
-  let t190 : Ptr ← std.unique_ptr.operatorMinusMore grantable_request -- :464
-  let t191 : Ptr ← locks.LockRequest.name t190
-  let t192 : Ptr ← std.unordered_map.operatorAt_1741_13 through (this +ₚ at_locks_LockManager_held_locks) t191
-  std.deque_shared_ptr_allocator.push_back_1571 through t192 granted_lock
-  MutexBase.ScopedLock.end_ScopedLock outside scoped_lock'3
-  let lock_info : Ptr ← alloc size_of_v8_Local_Object -- :468
-  v8.Local_Object.Local_371 lock_info
-  let t193 : Ptr ← alloc size_of_v8_MaybeLocal_Object -- :469
-  let t194 : Ptr ← load Ptr at_env
-  let t195 : Ptr ← std.unique_ptr_vector_default_delete.operatorStar grantable_request
-  worker.locks.CreateLockInfoObject_2 outside through t193 t194 t195
-  let t196 : Bool ← v8.MaybeLocal_Object.ToLocal t193 lock_info
-  if (!t196) then
-    std.shared_ptr_EnvironmentOptions.end_shared_ptr through granted_lock -- :470
-    std.unordered_set.end_unordered_set_2 other_envs_to_wake
-    std.unique_ptr.end_unique_ptr_131 outside if_available_request
-    std.unique_ptr.end_unique_ptr_131 outside grantable_request
-    outside.v8.v8_HandleScope_end_HandleScope handle_scope
-    return some ()
-  let callback_arg : Ptr ← alloc size_of_v8_Local_Value -- :474
-  let t197 : Ptr ← alloc size_of_v8_Local_Object
-  v8.Local_Object.Local_360 t197 lock_info
-  v8.Local_Value.Local_380_2 callback_arg t197
-  let callback_result' : Ptr ← alloc size_of_v8_Local_Value -- :475
-  v8.Local_Value.Local_371 callback_result'
-  let try_catch_scope'2 : Ptr ← alloc size_of_node_errors_TryCatchScope -- :477
-  let t198 : Ptr ← load Ptr at_env
-  errors.TryCatchScope.TryCatchScope_320 outside try_catch_scope'2 t198 TryCatchScope.CatchMode.kNormal
-  let t199 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :478
-  let t200 : Ptr ← alloc size_of_v8_Local_Function
-  let t201 : Ptr ← std.unique_ptr.operatorMinusMore grantable_request
-  locks.LockRequest.callback outside t200 t201
-  let t202 : Ptr ← v8.Local_Function.operatorMinusMore t200
-  let t203 : Ptr ← alloc size_of_v8_Local_Context
-  v8.Local_Context.Local_360 t203 context
-  let t204 : Ptr ← alloc size_of_v8_Local_Value
-  let t205 : Ptr ← alloc size_of_v8_Local_Primitive
-  outside.v8.v8_Undefined t205 isolate
-  v8.Local_Value.Local_380 t204 t205
-  outside.v8.v8_Function_Call t199 t202 t203 t204 (1 : Int32) callback_arg
-  let t206 : Bool ← v8.MaybeLocal_Value.ToLocal t199 callback_result'
-  if (!t206) then
-    let part_480 : Unit ← locks.LockManager.ProcessQueue.part_480 outside through handle_scope context grantable_request if_available_request other_envs_to_wake granted_lock try_catch_scope'2 -- :480
-    return some part_480
-  errors.TryCatchScope.end_TryCatchScope outside through try_catch_scope'2
-  let from_493 : (Option Unit) ← locks.LockManager.ProcessQueue.from_493 outside through at_env isolate handle_scope context grantable_request if_available_request other_envs_to_wake granted_lock callback_result' -- :493
-  if let some answer := from_493 then
-    return some answer
-  return none
 
 /-- `node::worker::locks::LockManager::WakeEnvironment`, src/node_locks.cc:759 -/
 def locks.LockManager.WakeEnvironment (outside : Outside) (through : Through) (this : Ptr) (target_env : Ptr) : M Unit := do
@@ -454,84 +433,37 @@ def locks.LockManager.ProcessQueue.loop_417 (outside : Outside) (through : Throu
       MutexBase.ScopedLock.end_ScopedLock outside scoped_lock'2 -- :427
       std.unordered_set.end_unordered_set_2 envs_to_notify
       std.unordered_set.end_unordered_set_2 other_envs_to_wake
-      std.unique_ptr.end_unique_ptr_131 outside if_available_request
-      std.unique_ptr.end_unique_ptr_131 outside grantable_request
+      std.unique_ptr.end_unique_ptr_168 outside if_available_request
+      std.unique_ptr.end_unique_ptr_168 outside grantable_request
       outside.v8.v8_HandleScope_end_HandleScope handle_scope
       back := some ()
       break
     let t156 : Ptr ← std.deque_iterator.operatorPlusPlus_321 begin6
   return back
 
-/-- `node::worker::locks::LockManager::ProcessQueue`, src/node_locks.cc:223 :417 -/
-def locks.LockManager.ProcessQueue.part_417 (outside : Outside) (through : Through) (this : Ptr) (at_env : Ptr) (isolate : Ptr) (handle_scope : Ptr) (context : Ptr) (grantable_request : Ptr) (if_available_request : Ptr) (other_envs_to_wake : Ptr) (envs_to_notify : Ptr) (scoped_lock'2 : Ptr) (held_locks_iter : Ptr) : M (Option Unit) := do
-  let t139 : Ptr ← std.hash_map_iterator___hash_iterator.operatorMinusMore held_locks_iter -- :417
-  let range6 : Ptr := (t139 +ₚ at_std_pair_u16string_deque_second)
-  let begin6 : Ptr ← alloc size_of_std_deque_iterator_6
-  std.deque.begin_717 begin6 range6
-  let end6 : Ptr ← alloc size_of_std_deque_iterator_6
-  std.deque.end__727 end6 range6
-  let loop_417 : (Option Unit) ← locks.LockManager.ProcessQueue.loop_417 outside through isolate handle_scope context grantable_request if_available_request other_envs_to_wake envs_to_notify scoped_lock'2 begin6 end6 -- :417
-  if let some answer := loop_417 then
-    return some answer
-  let lock_iter : Ptr ← alloc size_of_std_deque_iterator_6 -- :431
-  let t157 : Ptr ← std.hash_map_iterator___hash_iterator.operatorMinusMore held_locks_iter
-  std.deque.begin_717 lock_iter (t157 +ₚ at_std_pair_u16string_deque_second)
-  locks.LockManager.ProcessQueue.loop_431 through at_env held_locks_iter lock_iter -- :431
-  let t170 : Ptr ← std.hash_map_iterator___hash_iterator.operatorMinusMore held_locks_iter -- :440
-  let t171 : Bool ← std.deque.empty (t170 +ₚ at_std_pair_u16string_deque_second)
-  if t171 then
-    let t172 : Ptr ← alloc size_of_std_hash_map_iterator___hash_iterator_17 -- :441
-    let t173 : Ptr ← alloc size_of_std_hash_map_iterator___hash_iterator_17
-    std.hash_map_iterator___hash_iterator.hash_map_iterator_928 t173 held_locks_iter
-    std.unordered_map.erase_1335_3 through t172 (this +ₚ at_locks_LockManager_held_locks) t173
-  return none
-
-/-- `node::worker::locks::LockManager::ProcessQueue`, src/node_locks.cc:223 :410 -/
-def locks.LockManager.ProcessQueue.part_410 (outside : Outside) (through : Through) (this : Ptr) (at_env : Ptr) (isolate : Ptr) (handle_scope : Ptr) (context : Ptr) (grantable_request : Ptr) (if_available_request : Ptr) (other_envs_to_wake : Ptr) : M (Option Unit) := do
-  let envs_to_notify : Ptr ← alloc size_of_std_unordered_set_2 -- :410
-  std.unordered_set.unordered_set_637 envs_to_notify
-  let scoped_lock'2 : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :413
-  MutexBase.ScopedLock.ScopedLock_297 outside scoped_lock'2 (this +ₚ at_locks_LockManager_mutex)
-  let held_locks_iter : Ptr ← alloc size_of_std_hash_map_iterator___hash_iterator_17 -- :414
-  let t135 : Ptr ← std.unique_ptr.operatorMinusMore grantable_request
-  let t136 : Ptr ← locks.LockRequest.name t135
-  std.unordered_map.find_1393_9 held_locks_iter (this +ₚ at_locks_LockManager_held_locks) t136
-  let t137 : Ptr ← alloc size_of_std_hash_map_iterator___hash_iterator_17 -- :415
-  std.unordered_map.end__1224 t137 (this +ₚ at_locks_LockManager_held_locks)
-  let t138 : Bool ← std.hash_map_iterator___hash_iterator.operatorIsIs held_locks_iter t137
-  if (!t138) then
-    let part_417 : (Option Unit) ← locks.LockManager.ProcessQueue.part_417 outside through this at_env isolate handle_scope context grantable_request if_available_request other_envs_to_wake envs_to_notify scoped_lock'2 held_locks_iter -- :417
-    if let some answer := part_417 then
-      return some answer
-  MutexBase.ScopedLock.end_ScopedLock outside scoped_lock'2
-  let range4 : Ptr := envs_to_notify -- :447
-  let begin4 : Ptr ← alloc size_of_std_hash_const_iterator_9
-  std.unordered_set.begin_754 begin4 range4
-  let end4 : Ptr ← alloc size_of_std_hash_const_iterator_9
-  std.unordered_set.end__755 end4 range4
-  locks.LockManager.ProcessQueue.loop_447 outside through this at_env begin4 end4 -- :447
-  std.unordered_set.end_unordered_set_2 envs_to_notify
-  return none
-
-/-- `node::worker::locks::LockManager::ProcessQueue`, src/node_locks.cc:223 :399 -/
-def locks.LockManager.ProcessQueue.from_399 (outside : Outside) (through : Through) (this : Ptr) (at_env : Ptr) (isolate : Ptr) (handle_scope : Ptr) (context : Ptr) (grantable_request : Ptr) (if_available_request : Ptr) (other_envs_to_wake : Ptr) : M (Option Unit) := do
-  let t132 : Bool ← std.unique_ptr.operator_bool grantable_request -- :399
-  if (!t132) then
-    std.unordered_set.end_unordered_set_2 other_envs_to_wake
-    std.unique_ptr.end_unique_ptr_131 outside if_available_request
-    std.unique_ptr.end_unique_ptr_131 outside grantable_request
-    outside.v8.v8_HandleScope_end_HandleScope handle_scope
-    return some ()
-  let t133 : Ptr ← std.unique_ptr.operatorMinusMore grantable_request -- :409
-  let t134 : Bool ← locks.LockRequest.steal t133
-  if t134 then
-    let part_410 : (Option Unit) ← locks.LockManager.ProcessQueue.part_410 outside through this at_env isolate handle_scope context grantable_request if_available_request other_envs_to_wake -- :410
-    if let some answer := part_410 then
-      return some answer
-  let from_455 : (Option Unit) ← locks.LockManager.ProcessQueue.from_455 outside through this at_env isolate handle_scope context grantable_request if_available_request other_envs_to_wake -- :455
-  if let some answer := from_455 then
-    return some answer
-  return none
+/-- `node::worker::locks::LockManager::ProcessQueue`, src/node_locks.cc:223 :431 -/
+def locks.LockManager.ProcessQueue.loop_431 (through : Through) (at_env : Ptr) (held_locks_iter : Ptr) (lock_iter : Ptr) : M Unit := do
+  for _ in Rounds.mk do -- :431
+    let t158 : Ptr ← alloc size_of_std_deque_iterator_6
+    let t159 : Ptr ← std.hash_map_iterator___hash_iterator.operatorMinusMore held_locks_iter
+    std.deque.end__727 t158 (t159 +ₚ at_std_pair_u16string_deque_second)
+    let t160 : Bool ← std.deque_iterator.operatorIsIs lock_iter t158
+    if !(!t160) then
+      break
+    let t161 : Ptr ← std.deque_iterator.operatorStar lock_iter -- :433
+    let t162 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t161
+    let t163 : Ptr ← locks.Lock.env t162
+    let t164 : Ptr ← load Ptr at_env
+    if (t163 == t164) then
+      let t165 : Ptr ← alloc size_of_std_deque_iterator_6 -- :434
+      let t166 : Ptr ← std.hash_map_iterator___hash_iterator.operatorMinusMore held_locks_iter
+      let t167 : Ptr ← alloc size_of_std_deque_iterator_7
+      std.deque_iterator.deque_iterator_314 t167 lock_iter
+      std.deque_shared_ptr_allocator.erase_2429 through t165 (t166 +ₚ at_std_pair_u16string_deque_second) t167
+      let t168 : Ptr ← std.deque_iterator.operatorIs_286 lock_iter t165
+    else
+      let t169 : Ptr ← std.deque_iterator.operatorPlusPlus_321 lock_iter -- :436
+  return ()
 
 /-- `node::worker::locks::LockManager::ProcessQueue`, src/node_locks.cc:223 :314 -/
 def locks.LockManager.ProcessQueue.loop_314 (outside : Outside) (through : Through) (this : Ptr) (begin3 : Ptr) (end3 : Ptr) : M Unit := do
@@ -561,8 +493,8 @@ def locks.LockManager.ProcessQueue.from_388 (outside : Outside) (handle_scope : 
   let t123 : Bool ← v8.Maybe_bool.IsNothing t117
   if t123 then
     std.unordered_set.end_unordered_set_2 other_envs_to_wake -- :391
-    std.unique_ptr.end_unique_ptr_131 outside if_available_request
-    std.unique_ptr.end_unique_ptr_131 outside grantable_request
+    std.unique_ptr.end_unique_ptr_168 outside if_available_request
+    std.unique_ptr.end_unique_ptr_168 outside grantable_request
     outside.v8.v8_HandleScope_end_HandleScope handle_scope
     return ()
   let t124 : Ptr ← alloc 1 -- :393
@@ -580,8 +512,8 @@ def locks.LockManager.ProcessQueue.from_388 (outside : Outside) (handle_scope : 
   store t124 t131
   node.USE_22 t124
   std.unordered_set.end_unordered_set_2 other_envs_to_wake -- :396
-  std.unique_ptr.end_unique_ptr_131 outside if_available_request
-  std.unique_ptr.end_unique_ptr_131 outside grantable_request
+  std.unique_ptr.end_unique_ptr_168 outside if_available_request
+  std.unique_ptr.end_unique_ptr_168 outside grantable_request
   outside.v8.v8_HandleScope_end_HandleScope handle_scope
   return ()
 
@@ -603,8 +535,8 @@ def locks.LockManager.ProcessQueue.part_333 (outside : Outside) (through : Throu
   node.USE_22 t57
   errors.TryCatchScope.end_TryCatchScope outside through try_catch_scope -- :340
   std.unordered_set.end_unordered_set_2 other_envs_to_wake
-  std.unique_ptr.end_unique_ptr_131 outside if_available_request
-  std.unique_ptr.end_unique_ptr_131 outside grantable_request
+  std.unique_ptr.end_unique_ptr_168 outside if_available_request
+  std.unique_ptr.end_unique_ptr_168 outside grantable_request
   outside.v8.v8_HandleScope_end_HandleScope handle_scope
   return ()
 
@@ -627,8 +559,8 @@ def locks.LockManager.ProcessQueue.from_381 (outside : Outside) (handle_scope : 
   store t108 t116
   node.USE_22 t108
   std.unordered_set.end_unordered_set_2 other_envs_to_wake -- :384
-  std.unique_ptr.end_unique_ptr_131 outside if_available_request
-  std.unique_ptr.end_unique_ptr_131 outside grantable_request
+  std.unique_ptr.end_unique_ptr_168 outside if_available_request
+  std.unique_ptr.end_unique_ptr_168 outside grantable_request
   outside.v8.v8_HandleScope_end_HandleScope handle_scope
   return ()
 
@@ -638,8 +570,8 @@ def locks.LockManager.ProcessQueue.part_360 (outside : Outside) (through : Throu
   if (!t88) then
     errors.TryCatchScope.end_TryCatchScope outside through try_catch_scope'
     std.unordered_set.end_unordered_set_2 other_envs_to_wake
-    std.unique_ptr.end_unique_ptr_131 outside if_available_request
-    std.unique_ptr.end_unique_ptr_131 outside grantable_request
+    std.unique_ptr.end_unique_ptr_168 outside if_available_request
+    std.unique_ptr.end_unique_ptr_168 outside grantable_request
     outside.v8.v8_HandleScope_end_HandleScope handle_scope
     return ()
   let err_val : Ptr ← alloc size_of_v8_Local_Value -- :362
@@ -681,8 +613,8 @@ def locks.LockManager.ProcessQueue.part_360 (outside : Outside) (through : Throu
   node.USE_22 t100
   errors.TryCatchScope.end_TryCatchScope outside through try_catch_scope' -- :375
   std.unordered_set.end_unordered_set_2 other_envs_to_wake
-  std.unique_ptr.end_unique_ptr_131 outside if_available_request
-  std.unique_ptr.end_unique_ptr_131 outside grantable_request
+  std.unique_ptr.end_unique_ptr_168 outside if_available_request
+  std.unique_ptr.end_unique_ptr_168 outside grantable_request
   outside.v8.v8_HandleScope_end_HandleScope handle_scope
   return ()
 
@@ -787,23 +719,6 @@ def locks.LockManager.ProcessQueue.part_327 (outside : Outside) (through : Throu
     return part_344
   let from_388 : Unit ← locks.LockManager.ProcessQueue.from_388 outside handle_scope context grantable_request if_available_request other_envs_to_wake callback_result -- :388
   return from_388
-
-/-- `node::worker::locks::LockManager::ProcessQueue`, src/node_locks.cc:223 :314 -/
-def locks.LockManager.ProcessQueue.from_314 (outside : Outside) (through : Through) (this : Ptr) (at_env : Ptr) (isolate : Ptr) (handle_scope : Ptr) (context : Ptr) (grantable_request : Ptr) (if_available_request : Ptr) (other_envs_to_wake : Ptr) : M (Option Unit) := do
-  let range3 : Ptr := other_envs_to_wake -- :314
-  let begin3 : Ptr ← alloc size_of_std_hash_const_iterator_9
-  std.unordered_set.begin_754 begin3 range3
-  let end3 : Ptr ← alloc size_of_std_hash_const_iterator_9
-  std.unordered_set.end__755 end3 range3
-  locks.LockManager.ProcessQueue.loop_314 outside through this begin3 end3 -- :314
-  let t46 : Bool ← std.unique_ptr.operator_bool if_available_request -- :326
-  if t46 then
-    let part_327 : Unit ← locks.LockManager.ProcessQueue.part_327 outside through at_env isolate handle_scope context grantable_request if_available_request other_envs_to_wake -- :327
-    return some part_327
-  let from_399 : (Option Unit) ← locks.LockManager.ProcessQueue.from_399 outside through this at_env isolate handle_scope context grantable_request if_available_request other_envs_to_wake -- :399
-  if let some answer := from_399 then
-    return some answer
-  return none
 
 /-- `node::worker::locks::Lock::MemoryInfo`, src/node_locks.cc:53 -/
 def locks.Lock.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do

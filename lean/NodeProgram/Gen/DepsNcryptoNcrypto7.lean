@@ -4,18 +4,16 @@ import NodeProgram.Gen.LibraryString2
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader
 import NodeProgram.Gen.DepsNcryptoNcrypto
-import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.LibraryOptional2
 import NodeProgram.Gen.LibraryArray
-import NodeProgram.Gen.LibraryFunctionalFunctionHeader
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader4
 import NodeProgram.Gen.DepsNcryptoNcrypto2
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader2
 import NodeProgram.Gen.DepsNcryptoNcrypto3
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader3
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader4
-import NodeProgram.Gen.DepsNcryptoNcrypto4
 import NodeProgram.Gen.DepsNcryptoNcrypto5
+import NodeProgram.Gen.DepsNcryptoNcrypto6
 import NodeProgram.Gen.LibraryOptional5
 import NodeProgram.Gen.LibraryVectorVectorHeader5
 
@@ -226,75 +224,6 @@ def ncrypto.SSLPointer.getPeerTempKey (outside : Outside) (through : Through) (r
   let t4 : Ptr ← load Ptr raw_key -- :5239
   ncrypto.EVPKeyPointer.EVPKeyPointer_3737 through result t4
   return ()
-
-/-- `ncrypto::SSLPointer::setSession`, deps/ncrypto/ncrypto.cc:5163 -/
-def ncrypto.SSLPointer.setSession (outside : Outside) (this : Ptr) (session : Ptr) : M Bool := do
-  let t1 : Bool ← std.unique_ptr.operator_bool session -- :5164
-  let mut t3 : Bool := (!t1)
-  if !t3 then
-    let t2 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_ncrypto_SSLPointer_ssl)
-    t3 := (!t2)
-  let t4 : Bool := t3
-  if t4 then
-    return false
-  let t5 : Ptr ← ncrypto.SSLPointer.get this -- :5165
-  let t6 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get session
-  let t7 : Int32 ← outside.openssl.SSL_set_session t5 t6
-  return (t7 == (1 : Int32))
-
-/-- `ncrypto::SSLPointer::getCiphers`, deps/ncrypto/ncrypto.cc:5136 :5153 -/
-def ncrypto.SSLPointer.getCiphers.loop_5153 (outside : Outside) (through : Through) (cb : Ptr) (ciphers : Ptr) (n : Int32) (i₀ : Int32) : M Int32 := do
-  let mut i : Int32 := i₀
-  for _ in Rounds.mk do -- :5153
-    if !(decide (i < n)) then
-      break
-    let t6 : Ptr ← outside.openssl.ossl_check_const_SSL_CIPHER_sk_type ciphers -- :5154
-    let t7 : Ptr ← outside.openssl.OPENSSL_sk_value t6 i
-    let mut cipher : Ptr := t7
-    let t8 : Ptr ← outside.openssl.SSL_CIPHER_get_name cipher -- :5155
-    std.function.operatorCall_2 through cb t8
-    let t9 : Int32 := i
-    let t10 : Int32 ← add t9 (1 : Int32)
-    let t11 : Int32 := t10
-    i := t11
-  return i
-
-/-- `ncrypto::SSLPointer::getCiphers`, deps/ncrypto/ncrypto.cc:5136 :5158 -/
-def ncrypto.SSLPointer.getCiphers.loop_5158 (through : Through) (cb : Ptr) (i'₀ : UInt32) : M UInt32 := do
-  let mut i' : UInt32 := i'₀
-  for _ in Rounds.mk do -- :5158
-    if !(decide (i' < (cast UInt32 (5 : Int32)))) then
-      break
-    let t12 : Ptr ← forward (Ptr.to 187 0) (toInt i') 8 -- :5159
-    let t13 : Ptr ← load Ptr t12
-    std.function.operatorCall_2 through cb t13
-    let t14 : UInt32 := i'
-    let t15 : UInt32 := (t14 + (1 : UInt32))
-    i' := t15
-  return i'
-
-/-- `ncrypto::SSLPointer::getCiphers`, deps/ncrypto/ncrypto.cc:5136 -/
-def ncrypto.SSLPointer.getCiphers (outside : Outside) (through : Through) (this : Ptr) (cb : Ptr) : M Unit := do
-  let t1 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_ncrypto_SSLPointer_ssl) -- :5137
-  if (!t1) then
-    return ()
-  let t2 : Ptr ← ncrypto.SSLPointer.get this -- :5138
-  let t3 : Ptr ← outside.openssl.SSL_get_ciphers t2
-  let mut ciphers : Ptr := t3
-  let t4 : Ptr ← outside.openssl.ossl_check_const_SSL_CIPHER_sk_type ciphers -- :5151
-  let t5 : Int32 ← outside.openssl.OPENSSL_sk_num t4
-  let mut n : Int32 := t5
-  let mut i : Int32 := (0 : Int32) -- :5153
-  let loop_5153 : Int32 ← ncrypto.SSLPointer.getCiphers.loop_5153 outside through cb ciphers n i -- :5153
-  i := loop_5153
-  let mut i' : UInt32 := (cast UInt32 (0 : Int32)) -- :5158
-  let loop_5158 : UInt32 ← ncrypto.SSLPointer.getCiphers.loop_5158 through cb i' -- :5158
-  i' := loop_5158
-
-/-- `ncrypto::SSLPointer::SSLPointer`, deps/ncrypto/ncrypto.cc:5111 -/
-def ncrypto.SSLPointer.SSLPointer_5111 (through : Through) (this : Ptr) (other : Ptr) : M Unit := do
-  let t1 : Ptr ← ncrypto.SSLPointer.release other
-  std.unique_ptr_ssl_st_FunctionDeleter.unique_ptr_202 through (this +ₚ at_ncrypto_SSLPointer_ssl) t1
 
 /-- `ncrypto::SSLPointer::operator=`, deps/ncrypto/ncrypto.cc:5113 -/
 def ncrypto.SSLPointer.operatorIs_5113 (through : Through) (this : Ptr) (other : Ptr) : M Ptr := do
@@ -1026,26 +955,6 @@ def ncrypto.EVPKeyPointer.TryParsePrivateKey (outside : Outside) (through : Thro
     let part_4580 : Unit ← ncrypto.EVPKeyPointer.TryParsePrivateKey.part_4580 outside through result config buffer bio passphrase t17 -- :4580
     return part_4580
 
-/-- `ncrypto::EVPKeyPointer::TryParsePublicKeyPEM::::operator()`, deps/ncrypto/ncrypto.cc:4377 -/
-def EVPKeyPointer.TryParsePublicKeyPEM.operatorCall (outside : Outside) (through : Through) (this : Ptr) (p : Ptr) (l : Int64) : M Ptr := do
-  let mut p' : Ptr := p
-  let mut l' : Int64 := l
-  let x509 : Ptr ← alloc size_of_ncrypto_X509Pointer -- :4378
-  let t1 : Ptr ← outside.openssl.d2i_X509 Ptr.null p' l'
-  ncrypto.X509Pointer.X509Pointer_1397 through x509 t1
-  let t2 : Bool ← ncrypto.X509Pointer.operator_bool x509 -- :4379
-  let mut t3 : Ptr := (default : Ptr)
-  if t2 then
-    let t4 : Ptr ← ncrypto.X509Pointer.get x509
-    let t5 : Ptr ← outside.openssl.X509_get_pubkey t4
-    t3 := t5
-  else
-    t3 := Ptr.null
-  let t6 : Ptr := t3
-  let t7 : Ptr := t6
-  ncrypto.X509Pointer.end_X509Pointer through x509
-  return t7
-
 /-- `ncrypto::(anonymous namespace)::TryParsePublicKeyInner`, deps/ncrypto/ncrypto.cc:4265 -/
 def ncrypto.unnamed.TryParsePublicKeyInner (outside : Outside) (through : Through) (result : Ptr) (bp : Ptr) (name : Ptr) (parse : Ptr) : M Unit := do
   let mut name' : Ptr := name
@@ -1371,6 +1280,65 @@ def ncrypto.EVPKeyPointer.TryParsePublicKeyPEM (outside : Outside) (through : Th
   ncrypto.BIOPointer.end_BIOPointer through bp
   return ()
 
+/-- `ncrypto::EVPKeyPointer::TryParsePublicKey`, deps/ncrypto/ncrypto.cc:4387 -/
+def ncrypto.EVPKeyPointer.TryParsePublicKey (outside : Outside) (through : Through) (result : Ptr) (config : Ptr) (buffer : Ptr) : M Unit := do
+  let t1 : Int32 ← load Int32 (config +ₚ at_EVPKeyPointer_AsymmetricKeyEncodingConfig_format) -- :4390
+  if (t1 == EVPKeyPointer.PKFormatType.PEM) then
+    ncrypto.EVPKeyPointer.TryParsePublicKeyPEM outside through result buffer -- :4391
+    return ()
+  let t2 : Int32 ← load Int32 (config +ₚ at_EVPKeyPointer_AsymmetricKeyEncodingConfig_format) -- :4394
+  if (t2 != EVPKeyPointer.PKFormatType.DER) then
+    let t3 : Ptr ← alloc 4 -- :4395
+    store t3 EVPKeyPointer.PKParseError.FAILED
+    let t4 : Ptr ← alloc size_of_std_optional_unsigned_long
+    let t5 : Ptr ← alloc size_of_std_nullopt_t
+    std.nullopt_t.nullopt_t_274 t5 (Ptr.to 9 0)
+    std.optional_unsigned_long.optional_673 t4 t5
+    ncrypto.Result.Result_300_2 through result t3 t4
+    return ()
+  let start : Ptr ← alloc 8 -- :4398
+  let t6 : Ptr ← load Ptr (buffer +ₚ at_ncrypto_Buffer_unsigned_char_data)
+  store start t6
+  let mut key : Ptr := Ptr.null -- :4400
+  let t7 : Int32 ← load Int32 (config +ₚ at_EVPKeyPointer_AsymmetricKeyEncodingConfig_type) -- :4402
+  let mut t11 : Bool := (t7 == EVPKeyPointer.PKEncodingType.PKCS1)
+  if t11 then
+    let t8 : UInt64 ← load UInt64 (buffer +ₚ at_ncrypto_Buffer_unsigned_char_len)
+    let t9 : Ptr ← ncrypto.unnamed.DecodeRsaPublicKey outside through start t8
+    let t10 : Ptr := t9
+    key := t10
+    t11 := (t10 != Ptr.null)
+  let t12 : Bool := t11
+  if t12 then
+    let t13 : Ptr ← alloc size_of_ncrypto_EVPKeyPointer -- :4404
+    ncrypto.EVPKeyPointer.EVPKeyPointer_3737 through t13 key
+    ncrypto.Result.Result_298_2 through result t13
+    ncrypto.EVPKeyPointer.end_EVPKeyPointer through t13
+    return ()
+  let t14 : Int32 ← load Int32 (config +ₚ at_EVPKeyPointer_AsymmetricKeyEncodingConfig_type) -- :4407
+  let mut t18 : Bool := (t14 == EVPKeyPointer.PKEncodingType.SPKI)
+  if t18 then
+    let t15 : UInt64 ← load UInt64 (buffer +ₚ at_ncrypto_Buffer_unsigned_char_len)
+    let t16 : Ptr ← outside.openssl.d2i_PUBKEY Ptr.null start (cast Int64 t15)
+    let t17 : Ptr := t16
+    key := t17
+    t18 := (t17 != Ptr.null)
+  let t19 : Bool := t18
+  if t19 then
+    let t20 : Ptr ← alloc size_of_ncrypto_EVPKeyPointer -- :4409
+    ncrypto.EVPKeyPointer.EVPKeyPointer_3737 through t20 key
+    ncrypto.Result.Result_298_2 through result t20
+    ncrypto.EVPKeyPointer.end_EVPKeyPointer through t20
+    return ()
+  let t21 : Ptr ← alloc 4 -- :4412
+  store t21 EVPKeyPointer.PKParseError.FAILED
+  let t22 : Ptr ← alloc size_of_std_optional_unsigned_long
+  let t23 : Ptr ← alloc size_of_std_nullopt_t
+  std.nullopt_t.nullopt_t_274 t23 (Ptr.to 9 0)
+  std.optional_unsigned_long.optional_673 t22 t23
+  ncrypto.Result.Result_300_2 through result t21 t22
+  return ()
+
 /-- `ncrypto::EVPKeyPointer::rawPrivateKey`, deps/ncrypto/ncrypto.cc:4123 -/
 def ncrypto.EVPKeyPointer.rawPrivateKey (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
   let t1 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_ncrypto_EVPKeyPointer_pkey) -- :4124
@@ -1403,5 +1371,16 @@ def ncrypto.EVPKeyPointer.rawPrivateKey (outside : Outside) (result : Ptr) (this
   zero 17 result -- :4131
   ncrypto.DataPointer.DataPointer_852 result
   return ()
+
+/-- `ncrypto::BignumPointer::encode`, deps/ncrypto/ncrypto.cc:636 -/
+def ncrypto.BignumPointer.encode (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
+  let t1 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (this +ₚ at_ncrypto_BignumPointer_bn) -- :637
+  let t2 : UInt64 ← ncrypto.BignumPointer.byteLength outside this
+  ncrypto.BignumPointer.EncodePadded outside result t1 t2
+  return ()
+
+/-- `ncrypto::BignumPointer::isPrime::::operator int (*)(int, int, bn_gencb_st *)`, deps/ncrypto/ncrypto.cc:750 -/
+def BignumPointer.isPrime.operator_int_CallStarCallint__int__bn_gencb_st_Star (this : Ptr) : M Ptr := do
+  return (Ptr.code 29) -- :750
 
 end NodeProgram.Gen

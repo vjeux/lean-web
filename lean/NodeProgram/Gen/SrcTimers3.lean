@@ -2,14 +2,16 @@
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.SrcAliasedBufferInlHeader
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
+import NodeProgram.Gen.DepsV8IncludeV8ValueHeader
 import NodeProgram.Gen.SrcNodeRealmInlHeader
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcUtilHeader2
 import NodeProgram.Gen.SrcNodeRealmInlHeader2
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
 import NodeProgram.Gen.SrcBaseObjectInlHeader3
-import NodeProgram.Gen.SrcNodeRealmInlHeader3
-import NodeProgram.Gen.SrcEnv6
+import NodeProgram.Gen.SrcTimers
+import NodeProgram.Gen.SrcEnv5
+import NodeProgram.Gen.SrcTimers2
 import NodeProgram.Gen.SrcNodeRealmInlHeader6
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -79,6 +81,41 @@ def timers.BindingData.Deserialize (outside : Outside) (through : Through) (cont
   let t2 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t2 holder
   node.Realm.DeserializeBindingData_10 outside through t1 t2
+
+/-- `node::timers::BindingData::SlowToggleImmediateRef`, src/timers.cc:80 -/
+def timers.BindingData.SlowToggleImmediateRef (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← node.Realm.GetBindingData_70_5 outside through args -- :82
+  let t2 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t2 args (0 : Int32)
+  let t3 : Ptr ← v8.Local_Value.operatorMinusMore t2
+  let t4 : Bool ← v8.Value.IsTrue outside t3
+  timers.BindingData.ToggleImmediateRefImpl t1 t4
+
+/-- `node::timers::BindingData::SlowToggleTimerRef`, src/timers.cc:65 -/
+def timers.BindingData.SlowToggleTimerRef (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← node.Realm.GetBindingData_70_5 outside through args -- :67
+  let t2 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t2 args (0 : Int32)
+  let t3 : Ptr ← v8.Local_Value.operatorMinusMore t2
+  let t4 : Bool ← v8.Value.IsTrue outside t3
+  timers.BindingData.ToggleTimerRefImpl t1 t4
+
+/-- `node::timers::BindingData::SlowScheduleTimer`, src/timers.cc:47 -/
+def timers.BindingData.SlowScheduleTimer (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let duration' : Ptr ← alloc 8 -- :48
+  let t1 : Ptr ← alloc size_of_v8_Maybe_long -- :49
+  let t2 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t2 args (0 : Int32)
+  let t3 : Ptr ← v8.Local_Value.operatorMinusMore t2
+  let t4 : Ptr ← alloc size_of_v8_Local_Context
+  let t5 : Ptr ← v8.FunctionCallbackInfo_Value.GetIsolate args
+  outside.v8.v8_Isolate_GetCurrentContext t4 t5
+  outside.v8.v8_Value_IntegerValue t1 t3 t4
+  let t6 : Bool ← v8.Maybe_long.To t1 duration'
+  if t6 then
+    let t7 : Ptr ← node.Realm.GetBindingData_70_5 outside through args -- :52
+    let t8 : Int64 ← load Int64 duration'
+    timers.BindingData.ScheduleTimerImpl through t7 t8
 
 /-- `node::timers::BindingData::GetLibuvNowImpl`, src/timers.cc:43 -/
 def timers.BindingData.GetLibuvNowImpl (outside : Outside) (through : Through) (data' : Ptr) : M Double := do

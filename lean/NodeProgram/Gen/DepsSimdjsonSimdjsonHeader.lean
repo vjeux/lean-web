@@ -13,7 +13,7 @@ open Node.Cpp
 /-- `simdjson::fallback::ondemand::parser::~parser`, deps/simdjson/simdjson.h:98163 -/
 def ondemand.parser.end_parser (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   outside.simdjson.simdjson_internal_allocated_array_end_allocated_array (this +ₚ at_ondemand_parser_string_buf) -- :98163
-  std.unique_ptr.end_unique_ptr_36 through (this +ₚ at_ondemand_parser_implementation)
+  std.unique_ptr.end_unique_ptr_144 through (this +ₚ at_ondemand_parser_implementation)
 
 /-- `simdjson::SIMDJSON_MAXSIZE_BYTES`, deps/simdjson/simdjson.h:3595 -/
 def simdjson.SIMDJSON_MAXSIZE_BYTES : M UInt64 := do

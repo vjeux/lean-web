@@ -2,10 +2,11 @@
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
-import NodeProgram.Gen.LibraryUtilityPairHeader2
+import NodeProgram.Gen.LibraryOptional2
 import NodeProgram.Gen.DepsV8IncludeV8ContextHeader
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader4
 import NodeProgram.Gen.DepsNcryptoNcrypto2
+import NodeProgram.Gen.LibraryUtilityPairHeader3
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader2
 import NodeProgram.Gen.DepsNcryptoNcrypto3
 import NodeProgram.Gen.SrcNodeMutexHeader3
@@ -13,6 +14,7 @@ import NodeProgram.Gen.SrcNodeEnvVar2
 import NodeProgram.Gen.SrcNodeLocks
 import NodeProgram.Gen.SrcNodeMessaging
 import NodeProgram.Gen.SrcHistogram
+import NodeProgram.Gen.LibraryOptional4
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -173,10 +175,10 @@ def std.construct_at_114 (outside : Outside) (through : Through) (location : Ptr
   let t1 : Ptr := location' -- :40
   blankOut size_of_node_Histogram t1
   let t2 : Ptr ← alloc size_of_std_unique_ptr_95
-  std.unique_ptr.unique_ptr_221_16 through t2 args
+  std.unique_ptr.unique_ptr_221_17 through t2 args
   node.Histogram.Histogram_61 outside through t1 t2 args'
   let t3 : Ptr := t1
-  std.unique_ptr_hostent_FunctionDeleter.end_unique_ptr through t2
+  std.unique_ptr.end_unique_ptr_139 through t2
   return t3
 
 /-- `std::__construct_at`, __memory/construct_at.h:46 -/
@@ -191,10 +193,10 @@ def std.construct_at_116 (outside : Outside) (through : Through) (location : Ptr
   let t1 : Ptr := location' -- :40
   blankOut size_of_node_Histogram t1
   let t2 : Ptr ← alloc size_of_std_unique_ptr_95
-  std.unique_ptr.unique_ptr_221_16 through t2 args
+  std.unique_ptr.unique_ptr_221_17 through t2 args
   node.Histogram.Histogram_61 outside through t1 t2 args'
   let t3 : Ptr := t1
-  std.unique_ptr_hostent_FunctionDeleter.end_unique_ptr through t2
+  std.unique_ptr.end_unique_ptr_139 through t2
   return t3
 
 /-- `std::__construct_at`, __memory/construct_at.h:46 -/
@@ -250,6 +252,36 @@ def std.construct_at_206 (outside : Outside) (through : Through) (location : Ptr
 def std.construct_at_205 (outside : Outside) (through : Through) (location : Ptr) (args : Ptr) : M Ptr := do
   let mut location' : Ptr := location
   let t1 : Ptr ← std.construct_at_206 outside through location' args -- :48
+  return t1
+
+/-- `std::construct_at`, __memory/construct_at.h:38 -/
+def std.construct_at_332 (location : Ptr) (args : Ptr) : M Ptr := do
+  let mut location' : Ptr := location
+  let t1 : Ptr := location' -- :40
+  blankOut 33 t1
+  let t2 : Ptr ← alloc size_of_std_nullopt_t
+  std.nullopt_t.nullopt_t_274 t2 args
+  std.optional_string.optional_673_9 t1 t2
+  return t1
+
+/-- `std::__construct_at`, __memory/construct_at.h:46 -/
+def std.construct_at_331 (location : Ptr) (args : Ptr) : M Ptr := do
+  let mut location' : Ptr := location
+  let t1 : Ptr ← std.construct_at_332 location' args -- :48
+  return t1
+
+/-- `std::construct_at`, __memory/construct_at.h:38 -/
+def std.construct_at_330 (location : Ptr) (args : Ptr) : M Ptr := do
+  let mut location' : Ptr := location
+  let t1 : Ptr := location' -- :40
+  blankOut 33 t1
+  std.optional_string.optional_690_11 t1 args
+  return t1
+
+/-- `std::__construct_at`, __memory/construct_at.h:46 -/
+def std.construct_at_329 (location : Ptr) (args : Ptr) : M Ptr := do
+  let mut location' : Ptr := location
+  let t1 : Ptr ← std.construct_at_330 location' args -- :48
   return t1
 
 end NodeProgram.Gen

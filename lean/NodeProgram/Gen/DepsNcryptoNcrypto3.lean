@@ -5,7 +5,6 @@ import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader
 import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.DepsNcryptoNcrypto
-import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.LibraryAlgorithmMinHeader
 import NodeProgram.Gen.LibraryOptional2
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader4
@@ -175,6 +174,26 @@ def ncrypto.unnamed.WriteDERView (x : Ptr) (out : Ptr) : M Int32 := do
     store out' t15
   let t16 : UInt64 ← load UInt64 (der +ₚ at_unnamed_DERView_len) -- :4486
   return (cast Int32 t16)
+
+/-- `ncrypto::EVPKeyPointer::TryParsePublicKeyPEM::::operator()`, deps/ncrypto/ncrypto.cc:4377 -/
+def EVPKeyPointer.TryParsePublicKeyPEM.operatorCall (outside : Outside) (through : Through) (this : Ptr) (p : Ptr) (l : Int64) : M Ptr := do
+  let mut p' : Ptr := p
+  let mut l' : Int64 := l
+  let x509 : Ptr ← alloc size_of_ncrypto_X509Pointer -- :4378
+  let t1 : Ptr ← outside.openssl.d2i_X509 Ptr.null p' l'
+  ncrypto.X509Pointer.X509Pointer_1397 through x509 t1
+  let t2 : Bool ← ncrypto.X509Pointer.operator_bool x509 -- :4379
+  let mut t3 : Ptr := (default : Ptr)
+  if t2 then
+    let t4 : Ptr ← ncrypto.X509Pointer.get x509
+    let t5 : Ptr ← outside.openssl.X509_get_pubkey t4
+    t3 := t5
+  else
+    t3 := Ptr.null
+  let t6 : Ptr := t3
+  let t7 : Ptr := t6
+  ncrypto.X509Pointer.end_X509Pointer through x509
+  return t7
 
 /-- `ncrypto::BIOPointer::resetBio`, deps/ncrypto/ncrypto.cc:2110 -/
 def ncrypto.BIOPointer.resetBio (outside : Outside) (this : Ptr) : M Bool := do
@@ -555,16 +574,6 @@ def ncrypto.EVPKeyPointer.mayBeSM2 (outside : Outside) (this : Ptr) : M Bool := 
   let t8 : Bool := t7
   return t8
 
-/-- `ncrypto::ConfigurePqcEncoding::::__invoke`, deps/ncrypto/ncrypto.cc:3576 -/
-def ncrypto.ConfigurePqcEncoding.invoke (provider : Ptr) (unnamed' : Ptr) : M Int32 := do
-  let mut provider' : Ptr := provider
-  let mut unnamed'2 : Ptr := unnamed'
-  undefined "the end of a function that gives something" -- :3576
-
-/-- `ncrypto::ConfigurePqcEncoding::::operator int (*)(ossl_provider_st *, void *)`, deps/ncrypto/ncrypto.cc:3576 -/
-def ncrypto.ConfigurePqcEncoding.operator_int_CallStarCallossl_provider_st_Star__void_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 24) -- :3576
-
 /-- `ncrypto::ConfigurePqcEncoding::::operator()`, deps/ncrypto/ncrypto.cc:3576 -/
 def ncrypto.ConfigurePqcEncoding.operatorCall (outside : Outside) (this : Ptr) (provider : Ptr) (unnamed' : Ptr) : M Int32 := do
   let mut provider' : Ptr := provider
@@ -572,6 +581,16 @@ def ncrypto.ConfigurePqcEncoding.operatorCall (outside : Outside) (this : Ptr) (
   let t1 : Int32 ← outside.openssl.OSSL_PROVIDER_add_conf_parameter provider' (Ptr.to 207 0) (Ptr.to 208 0) -- :3577
   let t2 : Int32 ← outside.openssl.OSSL_PROVIDER_add_conf_parameter provider' (Ptr.to 209 0) (Ptr.to 208 0) -- :3579
   return (1 : Int32) -- :3581
+
+/-- `ncrypto::ConfigurePqcEncoding::::__invoke`, deps/ncrypto/ncrypto.cc:3576 -/
+def ncrypto.ConfigurePqcEncoding.invoke (outside : Outside) (a0 : Ptr) (a1 : Ptr) : M Int32 := do
+  let t1 : Ptr ← alloc size_of_ncrypto_ConfigurePqcEncoding
+  let t2 : Int32 ← ncrypto.ConfigurePqcEncoding.operatorCall outside t1 a0 a1
+  return t2
+
+/-- `ncrypto::ConfigurePqcEncoding::::operator int (*)(ossl_provider_st *, void *)`, deps/ncrypto/ncrypto.cc:3576 -/
+def ncrypto.ConfigurePqcEncoding.operator_int_CallStarCallossl_provider_st_Star__void_Star (this : Ptr) : M Ptr := do
+  return (Ptr.code 24) -- :3576
 
 /-- `ncrypto::ConfigurePqcEncoding`, deps/ncrypto/ncrypto.cc:3568 -/
 def ncrypto.ConfigurePqcEncoding (outside : Outside) : M Unit := do
@@ -1544,7 +1563,7 @@ def ncrypto.X509View.getFingerprint.part_1900 (result : Ptr) (md_size : Ptr) (md
   if (t4 == (cast UInt32 (0 : Int32))) then
     let t5 : Ptr ← alloc size_of_std_nullopt_t
     std.nullopt_t.nullopt_t_274 t5 (Ptr.to 9 0)
-    std.optional_string.optional_673 result t5
+    std.optional_string.optional_673_2 result t5
     return ()
   let fingerprint : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :1901
   let t6 : UInt32 ← load UInt32 md_size
@@ -1568,7 +1587,7 @@ def ncrypto.X509View.getFingerprint (outside : Outside) (result : Ptr) (this : P
     return part_1900
   let t26 : Ptr ← alloc size_of_std_nullopt_t -- :1913
   std.nullopt_t.nullopt_t_274 t26 (Ptr.to 9 0)
-  std.optional_string.optional_673 result t26
+  std.optional_string.optional_673_2 result t26
   return ()
 
 /-- `ncrypto::(anonymous namespace)::CopyStringBytes`, deps/ncrypto/ncrypto.cc:1646 -/
@@ -1646,39 +1665,18 @@ def ncrypto.days_from_epoch (y : Int32) (m : UInt32) (d : UInt32) : M Int32 := d
   let t17 : Int32 ← sub t16 (719468 : Int32)
   return t17
 
-/-- `ncrypto::X509View::getSignatureAlgorithm`, deps/ncrypto/ncrypto.cc:1555 -/
-def ncrypto.X509View.getSignatureAlgorithm (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr (this +ₚ at_ncrypto_X509View_cert) -- :1556
-  if (t1 == Ptr.null) then
-    let t2 : Ptr ← alloc size_of_std_nullopt_t
-    std.nullopt_t.nullopt_t_274 t2 (Ptr.to 9 0)
-    std.optional_string_view.optional_673 result t2
-    return ()
-  let t3 : Ptr ← load Ptr (this +ₚ at_ncrypto_X509View_cert) -- :1557
-  let t4 : Int32 ← outside.openssl.X509_get_signature_nid t3
-  let mut nid : Int32 := t4
-  if (nid == (0 : Int32)) then -- :1558
-    let t5 : Ptr ← alloc size_of_std_nullopt_t
-    std.nullopt_t.nullopt_t_274 t5 (Ptr.to 9 0)
-    std.optional_string_view.optional_673 result t5
-    return ()
-  let t6 : Ptr ← outside.openssl.OBJ_nid2ln nid -- :1559
-  let mut ln : Ptr := t6
-  if (ln == Ptr.null) then -- :1560
-    let t7 : Ptr ← alloc size_of_std_nullopt_t
-    std.nullopt_t.nullopt_t_274 t7 (Ptr.to 9 0)
-    std.optional_string_view.optional_673 result t7
-    return ()
-  let t8 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :1561
-  std.basic_string_view_char_char_traits.basic_string_view_351 t8 ln
-  std.optional_string_view.optional_690_3 result t8
-  return ()
-
 /-- `ncrypto::(anonymous namespace)::IsX509TimePrintable`, deps/ncrypto/ncrypto.cc:1512 -/
 def ncrypto.unnamed.IsX509TimePrintable (outside : Outside) (time : Ptr) : M Bool := do
   let mut time' : Ptr := time
   let t1 : Int32 ← outside.openssl.ASN1_TIME_check time' -- :1520
   return (t1 == (1 : Int32))
+
+/-- `ncrypto::kX509NameFlagsRFC2253WithinUtf8JSON`, deps/ncrypto/ncrypto.cc:146 -/
+def ncrypto.kX509NameFlagsRFC2253WithinUtf8JSON : M Int32 := do
+  let t1 : Int32 ← shiftLeft (1 : Int32) (16 : Int32)
+  let t2 : Int32 ← shiftLeft (1 : Int32) (20 : Int32)
+  let t3 : Int32 ← shiftLeft (1 : Int32) (24 : Int32)
+  return ((((((((((((1 : Int32) ||| (2 : Int32)) ||| (4 : Int32)) ||| (16 : Int32)) ||| (256 : Int32)) ||| (512 : Int32)) ||| t1) ||| t2) ||| (0 : Int32)) ||| t3) &&& (~~~(4 : Int32))) &&& (~~~(2 : Int32)))
 
 /-- `ncrypto::X509Pointer::view`, deps/ncrypto/ncrypto.cc:1420 -/
 def ncrypto.X509Pointer.view (result : Ptr) (this : Ptr) : M Unit := do
@@ -1686,9 +1684,14 @@ def ncrypto.X509Pointer.view (result : Ptr) (this : Ptr) : M Unit := do
   ncrypto.X509View.X509View_1686 result t1
   return ()
 
-/-- `ncrypto::BignumPointer::One`, deps/ncrypto/ncrypto.cc:727 -/
-def ncrypto.BignumPointer.One (outside : Outside) : M Ptr := do
-  let t1 : Ptr ← outside.openssl.BN_value_one -- :728
+/-- `ncrypto::X509Pointer::operator=`, deps/ncrypto/ncrypto.cc:1402 -/
+def ncrypto.X509Pointer.operatorIs_1402 (through : Through) (this : Ptr) (other : Ptr) : M Ptr := do
+  if (this == other) then -- :1403
+    return this
+  ncrypto.X509Pointer.end_X509Pointer through this -- :1404
+  let t1 : Ptr := this -- :1405
+  blankOut size_of_ncrypto_X509Pointer t1
+  ncrypto.X509Pointer.X509Pointer_1399 through t1 other
   return t1
 
 /-- `ncrypto::BignumPointer::generate::::operator int (*)(int, int, bn_gencb_st *)`, deps/ncrypto/ncrypto.cc:802 -/

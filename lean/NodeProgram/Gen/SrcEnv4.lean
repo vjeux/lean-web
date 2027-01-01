@@ -4,6 +4,8 @@ import NodeProgram.Gen.SrcMemoryTrackerHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.SrcAliasedBufferInlHeader
 import NodeProgram.Gen.LibraryOstreamBasicOstreamHeader
+import NodeProgram.Gen.LibraryVectorVectorHeader
+import NodeProgram.Gen.SrcNodeContextDataHeader
 import NodeProgram.Gen.SrcApiEnvironment
 import NodeProgram.Gen.LibraryAtomicAtomicHeader
 import NodeProgram.Gen.SrcEnvInlHeader
@@ -17,13 +19,13 @@ import NodeProgram.Gen.SrcEnv2
 import NodeProgram.Gen.LibraryVariant
 import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.SrcAliasedBufferInlHeader2
+import NodeProgram.Gen.LibraryVectorVectorHeader3
 import NodeProgram.Gen.SrcTracingTraceEventLegacyInlHeader
 import NodeProgram.Gen.SrcTracingTraceEventHelperHeader
 import NodeProgram.Gen.LibraryArray2
 import NodeProgram.Gen.LibraryList
 import NodeProgram.Gen.SrcEnv3
 import NodeProgram.Gen.SrcDebugUtils3
-import NodeProgram.Gen.LibraryVariant2
 import NodeProgram.Gen.SrcNodeSnapshotable
 import NodeProgram.Gen.LibraryVectorEraseHeader
 import NodeProgram.Gen.SrcNodeBinding
@@ -243,58 +245,6 @@ def node.AsyncHooks.CheckLazyClose (outside : Outside) (through : Through) (this
   if t10 then
     node.AsyncHooks.FailWithCorruptedAsyncStack outside through this async_id' -- :176
 
-/-- `node::AsyncHooks::push_async_context`, src/env.cc:132 -/
-def node.AsyncHooks.push_async_context (outside : Outside) (through : Through) (this : Ptr) (async_id : Double) (trigger_async_id : Double) (resource : Ptr) : M Unit := do
-  let at_async_id : Ptr ← alloc 8
-  store at_async_id async_id
-  let at_trigger_async_id : Ptr ← alloc 8
-  store at_trigger_async_id trigger_async_id
-  let t1 : Ptr ← alloc size_of_node_AsyncHooks_push_async_context -- :136
-  std.visit_4 outside through t1 resource
-  let t2 : Ptr ← alloc size_of_node_AliasedBufferBase_Reference -- :139
-  node.AliasedBufferBase_unsigned_int_Uint32Array.operatorAt_186 t2 (this +ₚ at_node_AsyncHooks_fields) (cast UInt64 node.AsyncHooks.kCheck)
-  let t3 : UInt32 ← AliasedBufferBase.Reference.operator_unsigned_int t2
-  if (decide (t3 > (cast UInt32 (0 : Int32)))) then
-    node.AsyncHooks.push_async_context.part_140 outside through at_async_id at_trigger_async_id -- :140
-  let t10 : Ptr ← alloc size_of_node_AliasedBufferBase_Reference -- :144
-  node.AliasedBufferBase_unsigned_int_Uint32Array.operatorAt_186 t10 (this +ₚ at_node_AsyncHooks_fields) (cast UInt64 node.AsyncHooks.kStackLength)
-  let t11 : UInt32 ← AliasedBufferBase.Reference.operator_unsigned_int t10
-  let mut offset : UInt32 := t11
-  let t12 : UInt64 ← node.AliasedBufferBase_double_Float64Array.Length (this +ₚ at_node_AsyncHooks_async_ids_stack) -- :145
-  if (decide ((cast UInt64 (offset * (cast UInt32 (2 : Int32)))) ≥ t12)) then
-    node.AsyncHooks.grow_async_ids_stack outside through this
-  let t13 : Ptr ← alloc size_of_node_AliasedBufferBase_Reference -- :146
-  node.AliasedBufferBase_double_Float64Array.operatorAt_186 t13 (this +ₚ at_node_AsyncHooks_async_id_fields) (cast UInt64 node.AsyncHooks.kExecutionAsyncId)
-  let t14 : Ptr ← alloc size_of_node_AliasedBufferBase_Reference
-  node.AliasedBufferBase_double_Float64Array.operatorAt_186 t14 (this +ₚ at_node_AsyncHooks_async_ids_stack) (cast UInt64 ((cast UInt32 (2 : Int32)) * offset))
-  let t15 : Ptr ← AliasedBufferBase.Reference.operatorIs_83 t14 t13
-  let t16 : Ptr ← alloc size_of_node_AliasedBufferBase_Reference -- :147
-  node.AliasedBufferBase_double_Float64Array.operatorAt_186 t16 (this +ₚ at_node_AsyncHooks_async_id_fields) (cast UInt64 node.AsyncHooks.kTriggerAsyncId)
-  let t17 : Ptr ← alloc size_of_node_AliasedBufferBase_Reference
-  node.AliasedBufferBase_double_Float64Array.operatorAt_186 t17 (this +ₚ at_node_AsyncHooks_async_ids_stack) (cast UInt64 (((cast UInt32 (2 : Int32)) * offset) + (cast UInt32 (1 : Int32))))
-  let t18 : Ptr ← AliasedBufferBase.Reference.operatorIs_83 t17 t16
-  let t19 : Ptr ← alloc 4 -- :148
-  store t19 (cast UInt32 (1 : Int32))
-  let t20 : Ptr ← alloc size_of_node_AliasedBufferBase_Reference
-  node.AliasedBufferBase_unsigned_int_Uint32Array.operatorAt_186 t20 (this +ₚ at_node_AsyncHooks_fields) (cast UInt64 node.AsyncHooks.kStackLength)
-  let t21 : Ptr ← AliasedBufferBase.Reference.operatorPlusIs_91 t20 t19
-  let t22 : Ptr ← alloc size_of_node_AliasedBufferBase_Reference -- :149
-  node.AliasedBufferBase_double_Float64Array.operatorAt_186 t22 (this +ₚ at_node_AsyncHooks_async_id_fields) (cast UInt64 node.AsyncHooks.kExecutionAsyncId)
-  let t23 : Ptr ← AliasedBufferBase.Reference.operatorIs_78 t22 at_async_id
-  let t24 : Ptr ← alloc size_of_node_AliasedBufferBase_Reference -- :150
-  node.AliasedBufferBase_double_Float64Array.operatorAt_186 t24 (this +ₚ at_node_AsyncHooks_async_id_fields) (cast UInt64 node.AsyncHooks.kTriggerAsyncId)
-  let t25 : Ptr ← AliasedBufferBase.Reference.operatorIs_78 t24 at_trigger_async_id
-  let t26 : Ptr ← alloc size_of_node_AsyncHooks_push_async_context -- :162
-  let t27 : Bool ← std.visit_5 t26 resource
-  if t27 then
-    let t28 : UInt64 ← std.deque_variant_allocator.size (this +ₚ at_node_AsyncHooks_native_execution_async_resources) -- :164
-    if (t28 == (cast UInt64 offset)) then
-      std.deque_variant_allocator.push_back_1571 (this +ₚ at_node_AsyncHooks_native_execution_async_resources) resource -- :165
-    else
-      std.deque_variant_allocator.resize_1481 (this +ₚ at_node_AsyncHooks_native_execution_async_resources) (cast UInt64 (offset + (cast UInt32 (1 : Int32)))) -- :167
-      let t29 : Ptr ← std.deque_variant_allocator.operatorAt_1514 (this +ₚ at_node_AsyncHooks_native_execution_async_resources) (cast UInt64 offset) -- :168
-      let t30 : Ptr ← std.variant.operatorIs_1239 t29 resource
-
 /-- `node::Environment::AtExit`, src/env.cc:1605 -/
 def node.Environment.AtExit (this : Ptr) (cb : Ptr) (arg : Ptr) : M Unit := do
   let mut cb' : Ptr := cb
@@ -359,6 +309,42 @@ def node.Environment.RunAtExitCallbacks (through : Through) (this : Ptr) : M Uni
 def node.Environment.PurgeTrackedEmptyContexts (outside : Outside) (this : Ptr) : M Unit := do
   let t1 : Ptr ← alloc size_of_node_Environment_PurgeTrackedEmptyContexts -- :269
   let t2 : UInt64 ← std.erase_if outside (this +ₚ at_node_Environment_contexts) t1
+
+/-- `node::Environment::TrackContext`, src/env.cc:272 -/
+def node.Environment.TrackContext (outside : Outside) (this : Ptr) (context : Ptr) : M Unit := do
+  node.Environment.PurgeTrackedEmptyContexts outside this -- :273
+  let t1 : UInt64 ← std.vector_Global_allocator.size outside (this +ₚ at_node_Environment_contexts) -- :274
+  let mut id' : UInt64 := t1
+  std.vector_Global_allocator.resize_1352 outside (this +ₚ at_node_Environment_contexts) (id' + (cast UInt64 (1 : Int32))) -- :275
+  let t2 : Ptr ← std.vector_Global_allocator.operatorAt_402_2 outside (this +ₚ at_node_Environment_contexts) id' -- :276
+  let t3 : Ptr ← load Ptr (this +ₚ at_node_Environment_isolate)
+  v8.PersistentBase_Context.Reset_461 outside t2 t3 context
+  let t4 : Ptr ← std.vector_Global_allocator.operatorAt_402_2 outside (this +ₚ at_node_Environment_contexts) id' -- :277
+  v8.PersistentBase_Context.SetWeak_500 outside t4
+
+/-- `node::Environment::AssignToContext`, src/env.cc:741 -/
+def node.Environment.AssignToContext (outside : Outside) (this : Ptr) (context : Ptr) (realm : Ptr) (info : Ptr) : M Unit := do
+  let mut realm' : Ptr := realm
+  let t1 : Ptr ← v8.Local_Context.operatorMinusMore context -- :744
+  outside.v8.v8_Context_SetAlignedPointerInEmbedderData t1 (cast Int32 node.kEnvironment) this node.kPerContextData
+  let t2 : Ptr ← v8.Local_Context.operatorMinusMore context -- :747
+  outside.v8.v8_Context_SetAlignedPointerInEmbedderData t2 (cast Int32 node.kRealm) realm' node.kPerContextData
+  let t3 : Ptr ← v8.Local_Context.operatorMinusMore context -- :751
+  outside.v8.v8_Context_SetAlignedPointerInEmbedderData t3 (cast Int32 node.kContextifyContext) Ptr.null node.kPerContextData
+  let t4 : Ptr ← alloc size_of_v8_Local_Context -- :757
+  v8.Local_Context.Local_360 t4 context
+  node.ContextEmbedderTag.TagNodeContext outside t4
+  let t5 : Ptr ← node.Environment.inspector_agent this -- :760
+  let t6 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t6 context
+  outside.inspector.node_inspector_Agent_ContextCreated t5 t6 info
+  let t7 : Ptr ← node.Environment.async_hooks this -- :763
+  let t8 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t8 context
+  node.AsyncHooks.InstallPromiseHooks outside t7 t8
+  let t9 : Ptr ← alloc size_of_v8_Local_Context -- :764
+  v8.Local_Context.Local_360 t9 context
+  node.Environment.TrackContext outside this t9
 
 /-- `node::AsyncHooks::AsyncHooks`, src/env.cc:2012 -/
 def node.AsyncHooks.AsyncHooks_2012 (outside : Outside) (through : Through) (this : Ptr) (isolate : Ptr) (info : Ptr) : M Unit := do
@@ -455,6 +441,31 @@ def node.Environment.end_Environment.loop_1306 (outside : Outside) (through : Th
     binding.DLib.Close outside through addon -- :1307
     let t43 : Ptr ← std.list_iterator.operatorPlusPlus_384 begin2
   return ()
+
+/-- `node::Environment::UntrackContext`, src/env.cc:280 -/
+def node.Environment.UntrackContext (outside : Outside) (this : Ptr) (context : Ptr) : M Unit := do
+  let handle_scope : Ptr ← alloc size_of_v8_HandleScope -- :281
+  let t1 : Ptr ← load Ptr (this +ₚ at_node_Environment_isolate)
+  outside.v8.v8_HandleScope_HandleScope handle_scope t1
+  node.Environment.PurgeTrackedEmptyContexts outside this -- :282
+  let it : Ptr ← alloc size_of_std_wrap_iter_30 -- :283
+  std.vector_export_entry_allocator.begin_348 it (this +ₚ at_node_Environment_contexts)
+  node.Environment.UntrackContext.loop_283 outside this context it -- :283
+  outside.v8.v8_HandleScope_end_HandleScope handle_scope
+
+/-- `node::Environment::UnassignFromContext`, src/env.cc:767 -/
+def node.Environment.UnassignFromContext (outside : Outside) (this : Ptr) (context : Ptr) : M Unit := do
+  let t1 : Bool ← api_internal.IndirectHandleBase.IsEmpty context -- :768
+  if (!t1) then
+    let t2 : Ptr ← v8.Local_Context.operatorMinusMore context -- :769
+    outside.v8.v8_Context_SetAlignedPointerInEmbedderData t2 (cast Int32 node.kEnvironment) Ptr.null node.kPerContextData
+    let t3 : Ptr ← v8.Local_Context.operatorMinusMore context -- :772
+    outside.v8.v8_Context_SetAlignedPointerInEmbedderData t3 (cast Int32 node.kRealm) Ptr.null node.kPerContextData
+    let t4 : Ptr ← v8.Local_Context.operatorMinusMore context -- :775
+    outside.v8.v8_Context_SetAlignedPointerInEmbedderData t4 (cast Int32 node.kContextifyContext) Ptr.null node.kPerContextData
+  let t5 : Ptr ← alloc size_of_v8_Local_Context -- :780
+  v8.Local_Context.Local_360 t5 context
+  node.Environment.UntrackContext outside this t5
 
 /-- `node::IsolateData::MemoryInfo`, src/env.cc:688 :698 -/
 def node.IsolateData.MemoryInfo.from_698 (through : Through) (this : Ptr) (tracker' : Ptr) : M Unit := do

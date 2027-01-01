@@ -27,7 +27,7 @@ import NodeProgram.Gen.SrcUtil2
 import NodeProgram.Gen.SrcBaseObjectInlHeader3
 import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.SrcAliasedBufferInlHeader2
-import NodeProgram.Gen.SrcDebugUtilsInlHeader4
+import NodeProgram.Gen.LibraryVectorVectorHeader3
 import NodeProgram.Gen.SrcInspectorAgentHeader
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -439,10 +439,10 @@ def node.Execve.loop_556 (outside : Outside) (through : Through) (env : Ptr) (is
       let t38 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :559
       std.basic_string_view_char_char_traits.basic_string_view_351 t38 (Ptr.to 17275 0)
       node.THROW_ERR_INVALID_ARG_VALUE outside through env t38
-      std.vector.end_vector_9 envp -- :560
-      std.vector.end_vector_9 argv
-      std.vector_string_allocator.end_vector envp_strings
-      std.vector_string_allocator.end_vector argv_strings
+      std.vector.end_vector_12 envp -- :560
+      std.vector.end_vector_12 argv
+      std.vector_string_allocator.end_vector_98 envp_strings
+      std.vector_string_allocator.end_vector_98 argv_strings
       node.Utf8Value.end_Utf8Value executable
       back := some ()
       break
@@ -452,11 +452,11 @@ def node.Execve.loop_556 (outside : Outside) (through : Through) (env : Ptr) (is
     v8.Local_Value.Local_360_2 t41 str
     node.Utf8Value.Utf8Value_141 outside through t40 isolate t41
     node.MaybeStackBuffer_char_1024.ToString t39 t40
-    let t42 : Ptr ← std.vector_string_allocator.operatorAt_402 argv_strings (cast UInt64 i)
+    let t42 : Ptr ← std.vector_string_allocator.operatorAt_402_5 argv_strings (cast UInt64 i)
     let t43 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 t42 t39
     std.basic_string_char_char_traits_allocator.end_basic_string t39
     node.Utf8Value.end_Utf8Value t40
-    let t44 : Ptr ← std.vector_string_allocator.operatorAt_402 argv_strings (cast UInt64 i) -- :564
+    let t44 : Ptr ← std.vector_string_allocator.operatorAt_402_5 argv_strings (cast UInt64 i) -- :564
     let t45 : Ptr ← std.basic_string_char_char_traits_allocator.data_1724 t44
     let t46 : Ptr ← std.vector.operatorAt_402_2 argv (cast UInt64 i)
     let t47 : Ptr := t45
@@ -487,10 +487,10 @@ def node.Execve.loop_568 (outside : Outside) (through : Through) (env : Ptr) (is
       let t60 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :571
       std.basic_string_view_char_char_traits.basic_string_view_351 t60 (Ptr.to 17276 0)
       node.THROW_ERR_INVALID_ARG_VALUE outside through env t60
-      std.vector.end_vector_9 envp -- :573
-      std.vector.end_vector_9 argv
-      std.vector_string_allocator.end_vector envp_strings
-      std.vector_string_allocator.end_vector argv_strings
+      std.vector.end_vector_12 envp -- :573
+      std.vector.end_vector_12 argv
+      std.vector_string_allocator.end_vector_98 envp_strings
+      std.vector_string_allocator.end_vector_98 argv_strings
       node.Utf8Value.end_Utf8Value executable
       back := some ()
       break
@@ -500,11 +500,11 @@ def node.Execve.loop_568 (outside : Outside) (through : Through) (env : Ptr) (is
     v8.Local_Value.Local_360_2 t63 str'
     node.Utf8Value.Utf8Value_141 outside through t62 isolate t63
     node.MaybeStackBuffer_char_1024.ToString t61 t62
-    let t64 : Ptr ← std.vector_string_allocator.operatorAt_402 envp_strings (cast UInt64 i')
+    let t64 : Ptr ← std.vector_string_allocator.operatorAt_402_5 envp_strings (cast UInt64 i')
     let t65 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 t64 t61
     std.basic_string_char_char_traits_allocator.end_basic_string t61
     node.Utf8Value.end_Utf8Value t62
-    let t66 : Ptr ← std.vector_string_allocator.operatorAt_402 envp_strings (cast UInt64 i') -- :577
+    let t66 : Ptr ← std.vector_string_allocator.operatorAt_402_5 envp_strings (cast UInt64 i') -- :577
     let t67 : Ptr ← std.basic_string_char_char_traits_allocator.data_1724 t66
     let t68 : Ptr ← std.vector.operatorAt_402_2 envp (cast UInt64 i')
     let t69 : Ptr := t67
@@ -778,41 +778,6 @@ def node.Umask (outside : Outside) (through : Through) (args : Ptr) : M Unit := 
   v8.FunctionCallbackInfo_Value.GetReturnValue t27 args
   outside.v8.v8_ReturnValue_Set_5_2 t27 old
   MutexBase.ScopedLock.end_ScopedLock outside scoped_lock'
-
-/-- `node::RawDebug`, src/node_process_methods.cc:262 -/
-def node.RawDebug (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
-  let t1 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :263
-  let mut t5 : Bool := (t1 == (1 : Int32))
-  if t5 then
-    let t2 : Ptr ← alloc size_of_v8_Local_Value
-    outside.v8.v8_FunctionCallbackInfo_operatorAt t2 args (0 : Int32)
-    let t3 : Ptr ← v8.Local_Value.operatorMinusMore t2
-    let t4 : Bool ← outside.v8.v8_Value_IsString t3
-    t5 := t4
-  let t6 : Bool := t5
-  if (!(t6 && ((Ptr.to 17298 0) != Ptr.null))) then
-    let t7 : Bool ← load Bool (Ptr.to 17302 0)
-    if !t7 then
-      store ((Ptr.to 17299 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17300 0)
-      store ((Ptr.to 17299 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17301 0)
-      store ((Ptr.to 17299 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17303 0)
-      store (Ptr.to 17302 0) true
-    node.Assert outside through (Ptr.to 17299 0)
-    stop (.check "line 263")
-  let message : Ptr ← alloc size_of_node_Utf8Value -- :265
-  let t8 : Ptr ← v8.FunctionCallbackInfo_Value.GetIsolate args
-  let t9 : Ptr ← alloc size_of_v8_Local_Value
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t9 args (0 : Int32)
-  node.Utf8Value.Utf8Value_141 outside through message t8 t9
-  let t10 : Ptr ← outside.c.place_of_stderr -- :266
-  let t11 : Ptr ← load Ptr t10
-  let t12 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 10257 0)
-  node.FPrintF_53 outside through t11 t12 message
-  let t13 : Ptr ← outside.c.place_of_stderr -- :267
-  let t14 : Ptr ← load Ptr t13
-  let t15 : Int32 ← outside.c.fflush t14
-  node.Utf8Value.end_Utf8Value message
 
 /-- `node::CauseSegfault`, src/node_process_methods.cc:77 -/
 def node.CauseSegfault (args : Ptr) : M Unit := do

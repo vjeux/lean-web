@@ -4,8 +4,8 @@ import NodeProgram.Gen.LibraryMemorySharedPtrHeader
 import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcNodeSqliteHeader
 import NodeProgram.Gen.LibraryUnorderedSet
-import NodeProgram.Gen.LibraryArray2
 import NodeProgram.Gen.SrcBaseObject4
+import NodeProgram.Gen.LibraryArray3
 import NodeProgram.Gen.LibraryVectorVectorHeader6
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -21,7 +21,7 @@ open Node.Cpp
 def sqlite.CallbackDepthGuard.end_CallbackDepthGuard (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr (this +ₚ at_sqlite_CallbackDepthGuard_db) -- :567
   sqlite.Database.DecrementCallbackDepth t1
-  std.vector.end_vector_15 outside through (this +ₚ at_sqlite_CallbackDepthGuard_pinned_sessions)
+  std.vector.end_vector_19 outside through (this +ₚ at_sqlite_CallbackDepthGuard_pinned_sessions)
 
 /-- `node::sqlite::DatabaseOpenConfiguration::set_limit`, src/node_sqlite.h:144 -/
 def sqlite.DatabaseOpenConfiguration.set_limit (this : Ptr) (sqlite_limit_id : Int32) (value : Int32) : M Unit := do
@@ -29,7 +29,7 @@ def sqlite.DatabaseOpenConfiguration.set_limit (this : Ptr) (sqlite_limit_id : I
   let at_value : Ptr ← alloc 4
   store at_value value
   let t1 : Ptr ← alloc size_of_std_optional_int -- :145
-  std.optional_int.optional_690_4 t1 at_value
+  std.optional_int.optional_690_5 t1 at_value
   let t2 : Ptr ← std.array_optional_11.at__277 (this +ₚ at_sqlite_DatabaseOpenConfiguration_limits) (cast UInt64 sqlite_limit_id')
   let t3 : Ptr ← std.optional_int.operatorIs_732 t2 t1
 

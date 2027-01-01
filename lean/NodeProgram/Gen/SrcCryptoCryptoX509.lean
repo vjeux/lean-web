@@ -15,8 +15,8 @@ import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.DepsNcryptoNcrypto
 import NodeProgram.Gen.SrcUtilInlHeader3
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
-import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcEnvInlHeader
+import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcNodeBuffer
 import NodeProgram.Gen.SrcNodeErrorsHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
@@ -26,8 +26,8 @@ import NodeProgram.Gen.LibraryOptional2
 import NodeProgram.Gen.LibraryLimits
 import NodeProgram.Gen.SrcUtil2
 import NodeProgram.Gen.SrcNodeBuffer2
-import NodeProgram.Gen.LibraryVectorVectorHeader3
 import NodeProgram.Gen.SrcNodeErrorsHeader2
+import NodeProgram.Gen.LibraryVectorVectorHeader3
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -117,7 +117,7 @@ def crypto.unnamed.ToBuffer (outside : Outside) (through : Through) (result : Pt
     node.THROW_ERR_MEMORY_ALLOCATION_FAILED outside through env' -- :259
     zero size_of_v8_MaybeLocal_Value result -- :260
     v8.MaybeLocal_Value.MaybeLocal_739 result
-    std.unique_ptr.end_unique_ptr_94 outside backing
+    std.unique_ptr.end_unique_ptr_99 outside backing
     return ()
   let ab : Ptr ← alloc size_of_v8_Local_ArrayBuffer -- :262
   let t12 : Ptr ← node.Environment.isolate env'
@@ -137,12 +137,12 @@ def crypto.unnamed.ToBuffer (outside : Outside) (through : Through) (result : Pt
   if (!t18) then
     zero size_of_v8_MaybeLocal_Value result
     v8.MaybeLocal_Value.MaybeLocal_739 result
-    std.unique_ptr.end_unique_ptr_94 outside backing
+    std.unique_ptr.end_unique_ptr_99 outside backing
     return ()
   let t19 : Ptr ← alloc size_of_v8_Local_Value -- :265
   v8.Local_Value.Local_360 t19 ret
   v8.MaybeLocal_Value.MaybeLocal_745_2 result t19
-  std.unique_ptr.end_unique_ptr_94 outside backing
+  std.unique_ptr.end_unique_ptr_99 outside backing
   return ()
 
 /-- `node::crypto::(anonymous namespace)::ToV8Value`, src/crypto/crypto_x509.cc:228 -/
@@ -779,7 +779,7 @@ def crypto.unnamed.OidToText (outside : Outside) (result : Ptr) (object : Ptr) :
   if (object' == Ptr.null) then -- :423
     let t1 : Ptr ← alloc size_of_std_nullopt_t
     std.nullopt_t.nullopt_t_274 t1 (Ptr.to 9 0)
-    std.optional_string.optional_673 result t1
+    std.optional_string.optional_673_4 result t1
     return ()
   let t2 : Int32 ← outside.openssl.OBJ_obj2txt Ptr.null (0 : Int32) object' (1 : Int32) -- :424
   let mut length : Int32 := t2
@@ -791,7 +791,7 @@ def crypto.unnamed.OidToText (outside : Outside) (result : Ptr) (object : Ptr) :
   if t5 then
     let t6 : Ptr ← alloc size_of_std_nullopt_t -- :426
     std.nullopt_t.nullopt_t_274 t6 (Ptr.to 9 0)
-    std.optional_string.optional_673 result t6
+    std.optional_string.optional_673_4 result t6
     return ()
   let output : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :428
   std.basic_string_char_char_traits_allocator.basic_string_1110 output ((cast UInt64 length) + (cast UInt64 (1 : Int32))) (0 : Int8)
@@ -801,11 +801,11 @@ def crypto.unnamed.OidToText (outside : Outside) (result : Ptr) (object : Ptr) :
   if (t9 != length) then
     let t10 : Ptr ← alloc size_of_std_nullopt_t -- :430
     std.nullopt_t.nullopt_t_274 t10 (Ptr.to 9 0)
-    std.optional_string.optional_673 result t10
+    std.optional_string.optional_673_4 result t10
     std.basic_string_char_char_traits_allocator.end_basic_string output
     return ()
   std.basic_string_char_char_traits_allocator.resize_1320 output (cast UInt64 length) -- :432
-  std.optional_string.optional_690_2 result output -- :433
+  std.optional_string.optional_690_4 result output -- :433
   std.basic_string_char_char_traits_allocator.end_basic_string output
   return ()
 
@@ -1052,12 +1052,6 @@ def unnamed.GetKeyUsage.operatorCall (outside : Outside) (this : Ptr) (view : Pt
   node.OneByteString_3 outside t4 t6 t7 v8.NewStringType.kNormal
   v8.Local_Value.Local_380_3 t3 t4
   v8.LocalVector_Value.push_back t1 t3
-
-/-- `node::crypto::(anonymous namespace)::ToBuffer::::__invoke`, src/crypto/crypto_x509.cc:254 -/
-def unnamed.ToBuffer.invoke (unnamed' : Ptr) (unnamed'3 : UInt64) (data' : Ptr) : M Unit := do
-  let mut unnamed'2 : Ptr := unnamed'
-  let mut unnamed'4 : UInt64 := unnamed'3
-  let mut data'2 : Ptr := data'
 
 /-- `node::crypto::X509CertificateSnapshot::size_bytes::::operator()`, src/crypto/crypto_x509.cc:158 -/
 def X509CertificateSnapshot.size_bytes.operatorCall (this : Ptr) (total : UInt64) (certificate : Ptr) : M UInt64 := do

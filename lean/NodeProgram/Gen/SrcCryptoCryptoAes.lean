@@ -9,6 +9,7 @@ import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcNodeErrorsHeader
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader
 import NodeProgram.Gen.DepsNcryptoNcrypto2
+import NodeProgram.Gen.DepsNcryptoNcrypto4
 import NodeProgram.Gen.SrcCryptoCryptoCipherHeader
 import NodeProgram.Gen.SrcCryptoCryptoUtil
 
@@ -381,6 +382,43 @@ def crypto.unnamed.CeilDiv (a : UInt64) (b : UInt64) : M UInt64 := do
     t1 := ((cast UInt64 (1 : Int32)) + t2)
   let t3 : UInt64 := t1
   return t3
+
+/-- `node::crypto::(anonymous namespace)::GetCounter`, src/crypto/crypto_aes.cc:272 -/
+def crypto.unnamed.GetCounter (outside : Outside) (through : Through) (result : Ptr) (params : Ptr) : M Unit := do
+  let t1 : UInt64 ← load UInt64 (params +ₚ at_crypto_AESCipherConfig_length) -- :273
+  let t2 : UInt64 ← remainder t1 (cast UInt64 (8 : Int32))
+  let mut remainder_ : UInt32 := (cast UInt32 t2)
+  let t3 : Ptr ← crypto.ByteSource.data_2 (params +ₚ at_crypto_AESCipherConfig_iv) -- :274
+  let mut data' : Ptr := t3
+  if (remainder_ == (cast UInt32 (0 : Int32))) then -- :276
+    let t4 : UInt64 ← load UInt64 (params +ₚ at_crypto_AESCipherConfig_length) -- :277
+    let t5 : UInt64 ← quotient t4 (cast UInt64 (8 : Int32))
+    let mut byte_length : UInt32 := (cast UInt32 t5)
+    let t6 : UInt64 ← crypto.ByteSource.size (params +ₚ at_crypto_AESCipherConfig_iv) -- :278
+    let t7 : Ptr ← forward data' (toInt t6) 1
+    let t8 : Ptr ← forward t7 (-toInt byte_length) 1
+    ncrypto.BignumPointer.BignumPointer_595 outside through result t8 (cast UInt64 byte_length)
+    return ()
+  let t9 : UInt64 ← load UInt64 (params +ₚ at_crypto_AESCipherConfig_length) -- :281
+  let t10 : UInt64 ← crypto.unnamed.CeilDiv t9 (cast UInt64 (8 : Int32))
+  let mut byte_length' : UInt32 := (cast UInt32 t10)
+  let counter : Ptr ← alloc size_of_std_vector_unsigned_char_allocator -- :284
+  let t11 : UInt64 ← crypto.ByteSource.size (params +ₚ at_crypto_AESCipherConfig_iv)
+  let t12 : Ptr ← forward data' (toInt t11) 1
+  let t13 : Ptr ← forward t12 (-toInt byte_length') 1
+  let t14 : UInt64 ← crypto.ByteSource.size (params +ₚ at_crypto_AESCipherConfig_iv)
+  let t15 : Ptr ← forward data' (toInt t14) 1
+  std.vector_unsigned_char_allocator.vector_209 counter t13 t15
+  let t16 : Int32 ← shiftLeft (255 : Int32) remainder_ -- :287
+  let t17 : Ptr ← std.vector_unsigned_char_allocator.operatorAt_402 counter (cast UInt64 (0 : Int32))
+  let t18 : UInt8 ← load UInt8 t17
+  let t19 : UInt8 := (cast UInt8 ((cast Int32 t18) &&& (~~~t16)))
+  store t17 t19
+  let t20 : Ptr ← std.vector.data_441 counter -- :289
+  let t21 : UInt64 ← std.vector_unsigned_char_allocator.size counter
+  ncrypto.BignumPointer.BignumPointer_595 outside through result t20 t21
+  std.vector_unsigned_char_allocator.end_vector counter
+  return ()
 
 /-- `node::crypto::(anonymous namespace)::ValidateAuthTag`, src/crypto/crypto_aes.cc:459 -/
 def crypto.unnamed.ValidateAuthTag (outside : Outside) (through : Through) (env : Ptr) (value : Ptr) (params : Ptr) : M Bool := do

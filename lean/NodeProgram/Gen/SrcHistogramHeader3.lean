@@ -33,4 +33,16 @@ def node.HandleHistogramMixin_IterationHistogram.Start (outside : Outside) (thro
   let t5 : Bool ← v8.Value.IsTrue outside t4
   node.StartHandleHistogram outside through t1 t5
 
+/-- `node::HandleHistogramMixin::Start`, src/histogram.h:462 -/
+def node.HandleHistogramMixin_IntervalHistogram.Start (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :463
+  let t2 : Ptr ← alloc size_of_v8_Local_Object
+  v8.FunctionCallbackInfo_Value.This t2 args
+  v8.Local_Value.Local_380_2 t1 t2
+  let t3 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t3 args (0 : Int32)
+  let t4 : Ptr ← v8.Local_Value.operatorMinusMore t3
+  let t5 : Bool ← v8.Value.IsTrue outside t4
+  node.StartHandleHistogram_2 outside through t1 t5
+
 end NodeProgram.Gen

@@ -69,18 +69,13 @@ def NativeSymbolDebuggingContext.SymbolInfo.Display (result : Ptr) (this : Ptr) 
   std.basic_ostringstream_char_char_traits_allocator.end_basic_ostringstream oss
   return ()
 
-/-- `node::PrintLibuvHandleInformation::::__invoke`, src/debug_utils.cc:367 -/
-def node.PrintLibuvHandleInformation.invoke (handle' : Ptr) (arg : Ptr) : M Unit := do
-  let mut handle'2 : Ptr := handle'
-  let mut arg' : Ptr := arg
-
 /-- `node::PrintLibuvHandleInformation::::operator void (*)(uv_handle_s *, void *)`, src/debug_utils.cc:367 -/
 def node.PrintLibuvHandleInformation.operator_void_CallStarCalluv_handle_s_Star__void_Star (this : Ptr) : M Ptr := do
   return (Ptr.code 650) -- :367
 
 /-- `node::PrintLibuvHandleInformation::Info::~Info`, src/debug_utils.cc:357 -/
 def PrintLibuvHandleInformation.Info.end_Info (through : Through) (this : Ptr) : M Unit := do
-  std.unique_ptr.end_unique_ptr_36 through (this +ₚ at_PrintLibuvHandleInformation_Info_ctx) -- :357
+  std.unique_ptr.end_unique_ptr_118 through (this +ₚ at_PrintLibuvHandleInformation_Info_ctx) -- :357
 
 /-- `node::PosixSymbolDebuggingContext::GetStackTrace`, src/debug_utils.cc:129 -/
 def node.PosixSymbolDebuggingContext.GetStackTrace (outside : Outside) (this : Ptr) (frames : Ptr) (count' : Int32) : M Int32 := do

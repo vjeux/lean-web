@@ -4,7 +4,6 @@ import NodeProgram.Gen.DepsNcryptoNcrypto2
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader2
 import NodeProgram.Gen.DepsNcryptoNcrypto3
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader4
-import NodeProgram.Gen.DepsNcryptoNcrypto5
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -17,7 +16,7 @@ open Node.Cpp
 
 /-- `node::crypto::PKCS12Contents::~PKCS12Contents`, src/crypto/crypto_pkcs12.h:15 -/
 def crypto.PKCS12Contents.end_PKCS12Contents (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  std.unique_ptr.end_unique_ptr_95 outside (this +ₚ at_crypto_PKCS12Contents_ca) -- :15
+  std.unique_ptr.end_unique_ptr_100 outside (this +ₚ at_crypto_PKCS12Contents_ca) -- :15
   ncrypto.X509Pointer.end_X509Pointer through (this +ₚ at_crypto_PKCS12Contents_cert)
   ncrypto.EVPKeyPointer.end_EVPKeyPointer through (this +ₚ at_crypto_PKCS12Contents_key)
 
@@ -25,7 +24,7 @@ def crypto.PKCS12Contents.end_PKCS12Contents (outside : Outside) (through : Thro
 def crypto.PKCS12Contents.PKCS12Contents_15 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   ncrypto.EVPKeyPointer.EVPKeyPointer_1342 through (this +ₚ at_crypto_PKCS12Contents_key)
   ncrypto.X509Pointer.X509Pointer_1762 through (this +ₚ at_crypto_PKCS12Contents_cert)
-  std.unique_ptr.unique_ptr_196_17 outside (this +ₚ at_crypto_PKCS12Contents_ca)
+  std.unique_ptr.unique_ptr_196_16 outside (this +ₚ at_crypto_PKCS12Contents_ca)
 
 /-- `node::crypto::PKCS12Contents::PKCS12Contents`, src/crypto/crypto_pkcs12.h:15 -/
 def crypto.PKCS12Contents.PKCS12Contents_15_2 (outside : Outside) (through : Through) (this : Ptr) (unnamed' : Ptr) : M Unit := do

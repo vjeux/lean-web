@@ -7,8 +7,8 @@ import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcUtilHeader2
-import NodeProgram.Gen.SrcDebugUtilsInlHeader3
-import NodeProgram.Gen.SrcDebugUtilsInlHeader4
+import NodeProgram.Gen.SrcDebugUtilsInlHeader7
+import NodeProgram.Gen.SrcDebugUtilsInlHeader8
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -351,6 +351,78 @@ def node.THROW_ERR_INVALID_ARG_VALUE_7 (outside : Outside) (through : Through) (
   std.basic_string_view_char_char_traits.basic_string_view_312 t2 format'
   node.THROW_ERR_INVALID_ARG_VALUE_8 outside through t1 t2 args
 
+/-- `node::ERR_INVALID_ARG_VALUE`, src/node_errors.h:189 -/
+def node.ERR_INVALID_ARG_VALUE_2 (outside : Outside) (through : Through) (result : Ptr) (isolate : Ptr) (format' : Ptr) (args : Ptr) : M Unit := do
+  let mut isolate' : Ptr := isolate
+  let message : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :189
+  std.basic_string_char_char_traits_allocator.basic_string_1006 message
+  if ((1 : UInt64) == (cast UInt64 (0 : Int32))) then
+    let t1 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1243 message format'
+  else
+    let t2 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
+    let t3 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+    std.basic_string_view_char_char_traits.basic_string_view_312 t3 format'
+    node.SPrintF_20 outside through t2 t3 args
+    let t4 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 message t2
+    std.basic_string_char_char_traits_allocator.end_basic_string t2
+  let js_code : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_25 outside through js_code isolate' (Ptr.to 2158 0)
+  let js_msg : Ptr ← alloc size_of_v8_Local_String
+  let t5 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t6 : Ptr ← std.basic_string_char_char_traits_allocator.c_str message
+  let t7 : UInt64 ← std.basic_string_char_char_traits_allocator.length message
+  outside.v8.v8_String_NewFromUtf8 t5 isolate' t6 v8.NewStringType.kNormal (cast Int32 t7)
+  v8.MaybeLocal_String.ToLocalChecked outside js_msg t5
+  let t8 : Ptr ← alloc size_of_v8_MaybeLocal_Object
+  let t9 : Ptr ← alloc size_of_v8_Local_Value
+  let t10 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_360 t10 js_msg
+  let t11 : Ptr ← alloc size_of_v8_Local_Value
+  zero size_of_v8_Local_Value t11
+  v8.Local_Value.Local_371 t11
+  outside.v8.v8_Exception_TypeError t9 t10 t11
+  let t12 : Ptr ← v8.Local_Value.operatorMinusMore t9
+  let t13 : Ptr ← alloc size_of_v8_Local_Context
+  outside.v8.v8_Isolate_GetCurrentContext t13 isolate'
+  outside.v8.v8_Value_ToObject t8 t12 t13
+  v8.MaybeLocal_Object.ToLocalChecked outside result t8
+  let t14 : Ptr ← alloc size_of_v8_Maybe_bool
+  let t15 : Ptr ← v8.Local_Object.operatorMinusMore result
+  let t16 : Ptr ← alloc size_of_v8_Local_Context
+  outside.v8.v8_Isolate_GetCurrentContext t16 isolate'
+  let t17 : Ptr ← alloc size_of_v8_Local_Value
+  let t18 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_6 outside through t18 isolate' (Ptr.to 903 0)
+  v8.Local_Value.Local_380_3 t17 t18
+  let t19 : Ptr ← alloc size_of_v8_Local_Value
+  let t20 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_360 t20 js_code
+  v8.Local_Value.Local_380_3 t19 t20
+  outside.v8.v8_Object_Set t14 t15 t16 t17 t19
+  v8.Maybe_bool.Check outside t14
+  std.basic_string_char_char_traits_allocator.end_basic_string message
+  return ()
+
+/-- `node::THROW_ERR_INVALID_ARG_VALUE`, src/node_errors.h:189 -/
+def node.THROW_ERR_INVALID_ARG_VALUE_4 (outside : Outside) (through : Through) (isolate : Ptr) (format' : Ptr) (args : Ptr) : M Unit := do
+  let mut isolate' : Ptr := isolate
+  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :189
+  let t2 : Ptr ← alloc size_of_v8_Local_Value
+  let t3 : Ptr ← alloc size_of_v8_Local_Object
+  let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_view_char_char_traits.basic_string_view_312 t4 format'
+  node.ERR_INVALID_ARG_VALUE_2 outside through t3 isolate' t4 args
+  v8.Local_Value.Local_380_2 t2 t3
+  outside.v8.v8_Isolate_ThrowException t1 isolate' t2
+
+/-- `node::THROW_ERR_INVALID_ARG_VALUE`, src/node_errors.h:189 -/
+def node.THROW_ERR_INVALID_ARG_VALUE_3 (outside : Outside) (through : Through) (env : Ptr) (format' : Ptr) (args : Ptr) : M Unit := do
+  let mut env' : Ptr := env
+  let t1 : Ptr ← node.Environment.isolate env' -- :189
+  let t2 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_view_char_char_traits.basic_string_view_312 t2 format'
+  node.THROW_ERR_INVALID_ARG_VALUE_4 outside through t1 t2 args
+
 /-- `node::ERR_TLS_INVALID_PROTOCOL_METHOD`, src/node_errors.h:189 -/
 def node.ERR_TLS_INVALID_PROTOCOL_METHOD (outside : Outside) (through : Through) (result : Ptr) (isolate : Ptr) (format' : Ptr) (args : Ptr) : M Unit := do
   let mut isolate' : Ptr := isolate
@@ -422,6 +494,78 @@ def node.THROW_ERR_TLS_INVALID_PROTOCOL_METHOD (outside : Outside) (through : Th
   let t2 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
   std.basic_string_view_char_char_traits.basic_string_view_312 t2 format'
   node.THROW_ERR_TLS_INVALID_PROTOCOL_METHOD_3 outside through t1 t2 args
+
+/-- `node::ERR_CRYPTO_JWK_UNSUPPORTED_CURVE`, src/node_errors.h:189 -/
+def node.ERR_CRYPTO_JWK_UNSUPPORTED_CURVE (outside : Outside) (through : Through) (result : Ptr) (isolate : Ptr) (format' : Ptr) (args : Ptr) : M Unit := do
+  let mut isolate' : Ptr := isolate
+  let message : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :189
+  std.basic_string_char_char_traits_allocator.basic_string_1006 message
+  if ((1 : UInt64) == (cast UInt64 (0 : Int32))) then
+    let t1 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1243 message format'
+  else
+    let t2 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
+    let t3 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+    std.basic_string_view_char_char_traits.basic_string_view_312 t3 format'
+    node.SPrintF_16 outside through t2 t3 args
+    let t4 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 message t2
+    std.basic_string_char_char_traits_allocator.end_basic_string t2
+  let js_code : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_5 outside through js_code isolate' (Ptr.to 4527 0)
+  let js_msg : Ptr ← alloc size_of_v8_Local_String
+  let t5 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t6 : Ptr ← std.basic_string_char_char_traits_allocator.c_str message
+  let t7 : UInt64 ← std.basic_string_char_char_traits_allocator.length message
+  outside.v8.v8_String_NewFromUtf8 t5 isolate' t6 v8.NewStringType.kNormal (cast Int32 t7)
+  v8.MaybeLocal_String.ToLocalChecked outside js_msg t5
+  let t8 : Ptr ← alloc size_of_v8_MaybeLocal_Object
+  let t9 : Ptr ← alloc size_of_v8_Local_Value
+  let t10 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_360 t10 js_msg
+  let t11 : Ptr ← alloc size_of_v8_Local_Value
+  zero size_of_v8_Local_Value t11
+  v8.Local_Value.Local_371 t11
+  outside.v8.v8_Exception_Error t9 t10 t11
+  let t12 : Ptr ← v8.Local_Value.operatorMinusMore t9
+  let t13 : Ptr ← alloc size_of_v8_Local_Context
+  outside.v8.v8_Isolate_GetCurrentContext t13 isolate'
+  outside.v8.v8_Value_ToObject t8 t12 t13
+  v8.MaybeLocal_Object.ToLocalChecked outside result t8
+  let t14 : Ptr ← alloc size_of_v8_Maybe_bool
+  let t15 : Ptr ← v8.Local_Object.operatorMinusMore result
+  let t16 : Ptr ← alloc size_of_v8_Local_Context
+  outside.v8.v8_Isolate_GetCurrentContext t16 isolate'
+  let t17 : Ptr ← alloc size_of_v8_Local_Value
+  let t18 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_6 outside through t18 isolate' (Ptr.to 903 0)
+  v8.Local_Value.Local_380_3 t17 t18
+  let t19 : Ptr ← alloc size_of_v8_Local_Value
+  let t20 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_360 t20 js_code
+  v8.Local_Value.Local_380_3 t19 t20
+  outside.v8.v8_Object_Set t14 t15 t16 t17 t19
+  v8.Maybe_bool.Check outside t14
+  std.basic_string_char_char_traits_allocator.end_basic_string message
+  return ()
+
+/-- `node::THROW_ERR_CRYPTO_JWK_UNSUPPORTED_CURVE`, src/node_errors.h:189 -/
+def node.THROW_ERR_CRYPTO_JWK_UNSUPPORTED_CURVE_2 (outside : Outside) (through : Through) (isolate : Ptr) (format' : Ptr) (args : Ptr) : M Unit := do
+  let mut isolate' : Ptr := isolate
+  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :189
+  let t2 : Ptr ← alloc size_of_v8_Local_Value
+  let t3 : Ptr ← alloc size_of_v8_Local_Object
+  let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_view_char_char_traits.basic_string_view_312 t4 format'
+  node.ERR_CRYPTO_JWK_UNSUPPORTED_CURVE outside through t3 isolate' t4 args
+  v8.Local_Value.Local_380_2 t2 t3
+  outside.v8.v8_Isolate_ThrowException t1 isolate' t2
+
+/-- `node::THROW_ERR_CRYPTO_JWK_UNSUPPORTED_CURVE`, src/node_errors.h:189 -/
+def node.THROW_ERR_CRYPTO_JWK_UNSUPPORTED_CURVE (outside : Outside) (through : Through) (env : Ptr) (format' : Ptr) (args : Ptr) : M Unit := do
+  let mut env' : Ptr := env
+  let t1 : Ptr ← node.Environment.isolate env' -- :189
+  let t2 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_view_char_char_traits.basic_string_view_312 t2 format'
+  node.THROW_ERR_CRYPTO_JWK_UNSUPPORTED_CURVE_2 outside through t1 t2 args
 
 /-- `node::ERR_CRYPTO_INVALID_DIGEST`, src/node_errors.h:189 -/
 def node.ERR_CRYPTO_INVALID_DIGEST (outside : Outside) (through : Through) (result : Ptr) (isolate : Ptr) (format' : Ptr) (args : Ptr) : M Unit := do
@@ -566,6 +710,78 @@ def node.THROW_ERR_CRYPTO_INVALID_DIGEST_5 (outside : Outside) (through : Throug
   let t2 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
   std.basic_string_view_char_char_traits.basic_string_view_312 t2 format'
   node.THROW_ERR_CRYPTO_INVALID_DIGEST_6 outside through t1 t2 args
+
+/-- `node::ERR_OUT_OF_RANGE`, src/node_errors.h:189 -/
+def node.ERR_OUT_OF_RANGE_2 (outside : Outside) (through : Through) (result : Ptr) (isolate : Ptr) (format' : Ptr) (args : Ptr) : M Unit := do
+  let mut isolate' : Ptr := isolate
+  let message : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :189
+  std.basic_string_char_char_traits_allocator.basic_string_1006 message
+  if ((1 : UInt64) == (cast UInt64 (0 : Int32))) then
+    let t1 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1243 message format'
+  else
+    let t2 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
+    let t3 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+    std.basic_string_view_char_char_traits.basic_string_view_312 t3 format'
+    node.SPrintF_20 outside through t2 t3 args
+    let t4 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 message t2
+    std.basic_string_char_char_traits_allocator.end_basic_string t2
+  let js_code : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_4 outside through js_code isolate' (Ptr.to 3127 0)
+  let js_msg : Ptr ← alloc size_of_v8_Local_String
+  let t5 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t6 : Ptr ← std.basic_string_char_char_traits_allocator.c_str message
+  let t7 : UInt64 ← std.basic_string_char_char_traits_allocator.length message
+  outside.v8.v8_String_NewFromUtf8 t5 isolate' t6 v8.NewStringType.kNormal (cast Int32 t7)
+  v8.MaybeLocal_String.ToLocalChecked outside js_msg t5
+  let t8 : Ptr ← alloc size_of_v8_MaybeLocal_Object
+  let t9 : Ptr ← alloc size_of_v8_Local_Value
+  let t10 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_360 t10 js_msg
+  let t11 : Ptr ← alloc size_of_v8_Local_Value
+  zero size_of_v8_Local_Value t11
+  v8.Local_Value.Local_371 t11
+  outside.v8.v8_Exception_RangeError t9 t10 t11
+  let t12 : Ptr ← v8.Local_Value.operatorMinusMore t9
+  let t13 : Ptr ← alloc size_of_v8_Local_Context
+  outside.v8.v8_Isolate_GetCurrentContext t13 isolate'
+  outside.v8.v8_Value_ToObject t8 t12 t13
+  v8.MaybeLocal_Object.ToLocalChecked outside result t8
+  let t14 : Ptr ← alloc size_of_v8_Maybe_bool
+  let t15 : Ptr ← v8.Local_Object.operatorMinusMore result
+  let t16 : Ptr ← alloc size_of_v8_Local_Context
+  outside.v8.v8_Isolate_GetCurrentContext t16 isolate'
+  let t17 : Ptr ← alloc size_of_v8_Local_Value
+  let t18 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_6 outside through t18 isolate' (Ptr.to 903 0)
+  v8.Local_Value.Local_380_3 t17 t18
+  let t19 : Ptr ← alloc size_of_v8_Local_Value
+  let t20 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_360 t20 js_code
+  v8.Local_Value.Local_380_3 t19 t20
+  outside.v8.v8_Object_Set t14 t15 t16 t17 t19
+  v8.Maybe_bool.Check outside t14
+  std.basic_string_char_char_traits_allocator.end_basic_string message
+  return ()
+
+/-- `node::THROW_ERR_OUT_OF_RANGE`, src/node_errors.h:189 -/
+def node.THROW_ERR_OUT_OF_RANGE_4 (outside : Outside) (through : Through) (isolate : Ptr) (format' : Ptr) (args : Ptr) : M Unit := do
+  let mut isolate' : Ptr := isolate
+  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :189
+  let t2 : Ptr ← alloc size_of_v8_Local_Value
+  let t3 : Ptr ← alloc size_of_v8_Local_Object
+  let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_view_char_char_traits.basic_string_view_312 t4 format'
+  node.ERR_OUT_OF_RANGE_2 outside through t3 isolate' t4 args
+  v8.Local_Value.Local_380_2 t2 t3
+  outside.v8.v8_Isolate_ThrowException t1 isolate' t2
+
+/-- `node::THROW_ERR_OUT_OF_RANGE`, src/node_errors.h:189 -/
+def node.THROW_ERR_OUT_OF_RANGE_3 (outside : Outside) (through : Through) (env : Ptr) (format' : Ptr) (args : Ptr) : M Unit := do
+  let mut env' : Ptr := env
+  let t1 : Ptr ← node.Environment.isolate env' -- :189
+  let t2 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_view_char_char_traits.basic_string_view_312 t2 format'
+  node.THROW_ERR_OUT_OF_RANGE_4 outside through t1 t2 args
 
 /-- `node::ERR_CRYPTO_INVALID_SCRYPT_PARAMS`, src/node_errors.h:189 -/
 def node.ERR_CRYPTO_INVALID_SCRYPT_PARAMS_2 (outside : Outside) (through : Through) (result : Ptr) (isolate : Ptr) (format' : Ptr) : M Unit := do
@@ -1038,213 +1254,5 @@ def node.THROW_ERR_INVALID_INVOCATION (outside : Outside) (through : Through) (i
   node.ERR_INVALID_INVOCATION outside through t3 isolate' t4
   v8.Local_Value.Local_380_2 t2 t3
   outside.v8.v8_Isolate_ThrowException t1 isolate' t2
-
-/-- `node::ERR_EXECUTION_ENVIRONMENT_NOT_AVAILABLE`, src/node_errors.h:189 -/
-def node.ERR_EXECUTION_ENVIRONMENT_NOT_AVAILABLE (outside : Outside) (through : Through) (result : Ptr) (isolate : Ptr) (format' : Ptr) : M Unit := do
-  let mut isolate' : Ptr := isolate
-  let message : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :189
-  std.basic_string_char_char_traits_allocator.basic_string_1006 message
-  if ((0 : UInt64) == (cast UInt64 (0 : Int32))) then
-    let t1 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1243 message format'
-  else
-    let t2 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-    let t3 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_312 t3 format'
-    node.SPrintF outside through t2 t3
-    let t4 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 message t2
-    std.basic_string_char_char_traits_allocator.end_basic_string t2
-  let js_code : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_37 outside through js_code isolate' (Ptr.to 10280 0)
-  let js_msg : Ptr ← alloc size_of_v8_Local_String
-  let t5 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t6 : Ptr ← std.basic_string_char_char_traits_allocator.c_str message
-  let t7 : UInt64 ← std.basic_string_char_char_traits_allocator.length message
-  outside.v8.v8_String_NewFromUtf8 t5 isolate' t6 v8.NewStringType.kNormal (cast Int32 t7)
-  v8.MaybeLocal_String.ToLocalChecked outside js_msg t5
-  let t8 : Ptr ← alloc size_of_v8_MaybeLocal_Object
-  let t9 : Ptr ← alloc size_of_v8_Local_Value
-  let t10 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t10 js_msg
-  let t11 : Ptr ← alloc size_of_v8_Local_Value
-  zero size_of_v8_Local_Value t11
-  v8.Local_Value.Local_371 t11
-  outside.v8.v8_Exception_Error t9 t10 t11
-  let t12 : Ptr ← v8.Local_Value.operatorMinusMore t9
-  let t13 : Ptr ← alloc size_of_v8_Local_Context
-  outside.v8.v8_Isolate_GetCurrentContext t13 isolate'
-  outside.v8.v8_Value_ToObject t8 t12 t13
-  v8.MaybeLocal_Object.ToLocalChecked outside result t8
-  let t14 : Ptr ← alloc size_of_v8_Maybe_bool
-  let t15 : Ptr ← v8.Local_Object.operatorMinusMore result
-  let t16 : Ptr ← alloc size_of_v8_Local_Context
-  outside.v8.v8_Isolate_GetCurrentContext t16 isolate'
-  let t17 : Ptr ← alloc size_of_v8_Local_Value
-  let t18 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_6 outside through t18 isolate' (Ptr.to 903 0)
-  v8.Local_Value.Local_380_3 t17 t18
-  let t19 : Ptr ← alloc size_of_v8_Local_Value
-  let t20 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t20 js_code
-  v8.Local_Value.Local_380_3 t19 t20
-  outside.v8.v8_Object_Set t14 t15 t16 t17 t19
-  v8.Maybe_bool.Check outside t14
-  std.basic_string_char_char_traits_allocator.end_basic_string message
-  return ()
-
-/-- `node::THROW_ERR_EXECUTION_ENVIRONMENT_NOT_AVAILABLE`, src/node_errors.h:265 -/
-def node.THROW_ERR_EXECUTION_ENVIRONMENT_NOT_AVAILABLE (outside : Outside) (through : Through) (isolate : Ptr) : M Unit := do
-  let mut isolate' : Ptr := isolate
-  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :265
-  let t2 : Ptr ← alloc size_of_v8_Local_Value
-  let t3 : Ptr ← alloc size_of_v8_Local_Object
-  let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 10271 0)
-  node.ERR_EXECUTION_ENVIRONMENT_NOT_AVAILABLE outside through t3 isolate' t4
-  v8.Local_Value.Local_380_2 t2 t3
-  outside.v8.v8_Isolate_ThrowException t1 isolate' t2
-
-/-- `node::ERR_VM_MODULE_LINK_FAILURE`, src/node_errors.h:189 -/
-def node.ERR_VM_MODULE_LINK_FAILURE (outside : Outside) (through : Through) (result : Ptr) (isolate : Ptr) (format' : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
-  let mut isolate' : Ptr := isolate
-  let message : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :189
-  std.basic_string_char_char_traits_allocator.basic_string_1006 message
-  if ((2 : UInt64) == (cast UInt64 (0 : Int32))) then
-    let t1 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1243 message format'
-  else
-    let t2 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-    let t3 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_312 t3 format'
-    node.SPrintF_9 outside through t2 t3 args args'
-    let t4 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 message t2
-    std.basic_string_char_char_traits_allocator.end_basic_string t2
-  let js_code : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_27 outside through js_code isolate' (Ptr.to 10272 0)
-  let js_msg : Ptr ← alloc size_of_v8_Local_String
-  let t5 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t6 : Ptr ← std.basic_string_char_char_traits_allocator.c_str message
-  let t7 : UInt64 ← std.basic_string_char_char_traits_allocator.length message
-  outside.v8.v8_String_NewFromUtf8 t5 isolate' t6 v8.NewStringType.kNormal (cast Int32 t7)
-  v8.MaybeLocal_String.ToLocalChecked outside js_msg t5
-  let t8 : Ptr ← alloc size_of_v8_MaybeLocal_Object
-  let t9 : Ptr ← alloc size_of_v8_Local_Value
-  let t10 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t10 js_msg
-  let t11 : Ptr ← alloc size_of_v8_Local_Value
-  zero size_of_v8_Local_Value t11
-  v8.Local_Value.Local_371 t11
-  outside.v8.v8_Exception_Error t9 t10 t11
-  let t12 : Ptr ← v8.Local_Value.operatorMinusMore t9
-  let t13 : Ptr ← alloc size_of_v8_Local_Context
-  outside.v8.v8_Isolate_GetCurrentContext t13 isolate'
-  outside.v8.v8_Value_ToObject t8 t12 t13
-  v8.MaybeLocal_Object.ToLocalChecked outside result t8
-  let t14 : Ptr ← alloc size_of_v8_Maybe_bool
-  let t15 : Ptr ← v8.Local_Object.operatorMinusMore result
-  let t16 : Ptr ← alloc size_of_v8_Local_Context
-  outside.v8.v8_Isolate_GetCurrentContext t16 isolate'
-  let t17 : Ptr ← alloc size_of_v8_Local_Value
-  let t18 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_6 outside through t18 isolate' (Ptr.to 903 0)
-  v8.Local_Value.Local_380_3 t17 t18
-  let t19 : Ptr ← alloc size_of_v8_Local_Value
-  let t20 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t20 js_code
-  v8.Local_Value.Local_380_3 t19 t20
-  outside.v8.v8_Object_Set t14 t15 t16 t17 t19
-  v8.Maybe_bool.Check outside t14
-  std.basic_string_char_char_traits_allocator.end_basic_string message
-  return ()
-
-/-- `node::THROW_ERR_VM_MODULE_LINK_FAILURE`, src/node_errors.h:189 -/
-def node.THROW_ERR_VM_MODULE_LINK_FAILURE_4 (outside : Outside) (through : Through) (isolate : Ptr) (format' : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
-  let mut isolate' : Ptr := isolate
-  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :189
-  let t2 : Ptr ← alloc size_of_v8_Local_Value
-  let t3 : Ptr ← alloc size_of_v8_Local_Object
-  let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_312 t4 format'
-  node.ERR_VM_MODULE_LINK_FAILURE outside through t3 isolate' t4 args args'
-  v8.Local_Value.Local_380_2 t2 t3
-  outside.v8.v8_Isolate_ThrowException t1 isolate' t2
-
-/-- `node::THROW_ERR_VM_MODULE_LINK_FAILURE`, src/node_errors.h:189 -/
-def node.THROW_ERR_VM_MODULE_LINK_FAILURE (outside : Outside) (through : Through) (env : Ptr) (format' : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
-  let mut env' : Ptr := env
-  let t1 : Ptr ← node.Environment.isolate env' -- :189
-  let t2 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_312 t2 format'
-  node.THROW_ERR_VM_MODULE_LINK_FAILURE_4 outside through t1 t2 args args'
-
-/-- `node::ERR_VM_MODULE_LINK_FAILURE`, src/node_errors.h:189 -/
-def node.ERR_VM_MODULE_LINK_FAILURE_2 (outside : Outside) (through : Through) (result : Ptr) (isolate : Ptr) (format' : Ptr) (args : Ptr) : M Unit := do
-  let mut isolate' : Ptr := isolate
-  let message : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :189
-  std.basic_string_char_char_traits_allocator.basic_string_1006 message
-  if ((1 : UInt64) == (cast UInt64 (0 : Int32))) then
-    let t1 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1243 message format'
-  else
-    let t2 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-    let t3 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_312 t3 format'
-    node.SPrintF_32 outside through t2 t3 args
-    let t4 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 message t2
-    std.basic_string_char_char_traits_allocator.end_basic_string t2
-  let js_code : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_27 outside through js_code isolate' (Ptr.to 10272 0)
-  let js_msg : Ptr ← alloc size_of_v8_Local_String
-  let t5 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t6 : Ptr ← std.basic_string_char_char_traits_allocator.c_str message
-  let t7 : UInt64 ← std.basic_string_char_char_traits_allocator.length message
-  outside.v8.v8_String_NewFromUtf8 t5 isolate' t6 v8.NewStringType.kNormal (cast Int32 t7)
-  v8.MaybeLocal_String.ToLocalChecked outside js_msg t5
-  let t8 : Ptr ← alloc size_of_v8_MaybeLocal_Object
-  let t9 : Ptr ← alloc size_of_v8_Local_Value
-  let t10 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t10 js_msg
-  let t11 : Ptr ← alloc size_of_v8_Local_Value
-  zero size_of_v8_Local_Value t11
-  v8.Local_Value.Local_371 t11
-  outside.v8.v8_Exception_Error t9 t10 t11
-  let t12 : Ptr ← v8.Local_Value.operatorMinusMore t9
-  let t13 : Ptr ← alloc size_of_v8_Local_Context
-  outside.v8.v8_Isolate_GetCurrentContext t13 isolate'
-  outside.v8.v8_Value_ToObject t8 t12 t13
-  v8.MaybeLocal_Object.ToLocalChecked outside result t8
-  let t14 : Ptr ← alloc size_of_v8_Maybe_bool
-  let t15 : Ptr ← v8.Local_Object.operatorMinusMore result
-  let t16 : Ptr ← alloc size_of_v8_Local_Context
-  outside.v8.v8_Isolate_GetCurrentContext t16 isolate'
-  let t17 : Ptr ← alloc size_of_v8_Local_Value
-  let t18 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_6 outside through t18 isolate' (Ptr.to 903 0)
-  v8.Local_Value.Local_380_3 t17 t18
-  let t19 : Ptr ← alloc size_of_v8_Local_Value
-  let t20 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t20 js_code
-  v8.Local_Value.Local_380_3 t19 t20
-  outside.v8.v8_Object_Set t14 t15 t16 t17 t19
-  v8.Maybe_bool.Check outside t14
-  std.basic_string_char_char_traits_allocator.end_basic_string message
-  return ()
-
-/-- `node::THROW_ERR_VM_MODULE_LINK_FAILURE`, src/node_errors.h:189 -/
-def node.THROW_ERR_VM_MODULE_LINK_FAILURE_5 (outside : Outside) (through : Through) (isolate : Ptr) (format' : Ptr) (args : Ptr) : M Unit := do
-  let mut isolate' : Ptr := isolate
-  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :189
-  let t2 : Ptr ← alloc size_of_v8_Local_Value
-  let t3 : Ptr ← alloc size_of_v8_Local_Object
-  let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_312 t4 format'
-  node.ERR_VM_MODULE_LINK_FAILURE_2 outside through t3 isolate' t4 args
-  v8.Local_Value.Local_380_2 t2 t3
-  outside.v8.v8_Isolate_ThrowException t1 isolate' t2
-
-/-- `node::THROW_ERR_VM_MODULE_LINK_FAILURE`, src/node_errors.h:189 -/
-def node.THROW_ERR_VM_MODULE_LINK_FAILURE_2 (outside : Outside) (through : Through) (env : Ptr) (format' : Ptr) (args : Ptr) : M Unit := do
-  let mut env' : Ptr := env
-  let t1 : Ptr ← node.Environment.isolate env' -- :189
-  let t2 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_312 t2 format'
-  node.THROW_ERR_VM_MODULE_LINK_FAILURE_5 outside through t1 t2 args
 
 end NodeProgram.Gen

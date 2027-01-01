@@ -19,7 +19,7 @@ def std.span.span_470 (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.SpanOf.ofArray (N := 1) this a0
 
 /-- `std::span::span`, span:474 -/
-def std.span.span_474 (this : Ptr) (a0 : Ptr) : M Unit := do
+def std.span.span_474_2 (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.SpanOf.ofVector (Value := element_std_basic_string_char_char_traits_allocator_53) this a0
 
 /-- `std::span::begin`, span:550 -/
@@ -27,8 +27,12 @@ def std.span.begin (result : Ptr) (this : Ptr) : M Unit := do
   Std.SpanOf.begin result this
 
 /-- `std::span::end`, span:557 -/
-def std.span.end__2 (result : Ptr) (this : Ptr) : M Unit := do
-  Std.SpanOf.end_ (Tp := element_std_basic_string_char_char_traits_allocator_129) result this
+def std.span.end__3 (result : Ptr) (this : Ptr) : M Unit := do
+  Std.SpanOf.end_ (Tp := element_std_basic_string_char_char_traits_allocator_144) result this
+
+/-- `std::span::span`, span:474 -/
+def std.span.span_474 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.SpanOf.ofVector (Value := element_std_basic_string_char_char_traits_allocator_53) this a0
 
 /-- `std::span::empty`, span:522 -/
 def std.span.empty (this : Ptr) : M Bool := do

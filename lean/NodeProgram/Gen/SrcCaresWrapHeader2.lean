@@ -32,16 +32,15 @@ def cares_wrap.QueryWrap_TxtTraits.QueryWrap_236 (outside : Outside) (through : 
   node.AsyncWrap.AsyncWrap_533 outside through this t1 t2 node.AsyncWrap.PROVIDER_QUERYWRAP t3
   store this (Ptr.code 2486)
   node.BaseObjectPtrImpl_ChannelWrap_0.BaseObjectPtrImpl_193 outside through (this +ₚ at_cares_wrap_QueryWrap_TxtTraits_channel) channel'
-  std.unique_ptr.unique_ptr_196_14 through (this +ₚ at_cares_wrap_QueryWrap_TxtTraits_response_data)
+  std.unique_ptr.unique_ptr_196_13 through (this +ₚ at_cares_wrap_QueryWrap_TxtTraits_response_data)
   let t4 : Ptr ← cares_wrap.TxtTraits.name
   store (this +ₚ at_cares_wrap_QueryWrap_TxtTraits_trace_name) t4
   store (this +ₚ at_cares_wrap_QueryWrap_TxtTraits_callback_ptr) Ptr.null
 
 /-- `node::cares_wrap::QueryWrap::QueuePermissionModelResponseCallback::::~(lambda at ../src/cares_wrap.h:377:25)`, src/cares_wrap.h:377 -/
 def QueryWrap.QueuePermissionModelResponseCallback.lambda (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  std.basic_string_char_char_traits_allocator.end_basic_string (t1 +ₚ 16) -- :377
-  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_6 outside through (t1 +ₚ 8)
+  std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ 16) -- :377
+  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_6 outside through (this +ₚ 8)
 
 /-- `node::cares_wrap::QueryWrap::QueryWrap`, src/cares_wrap.h:236 -/
 def cares_wrap.QueryWrap_TlsaTraits.QueryWrap_236 (outside : Outside) (through : Through) (this : Ptr) (channel : Ptr) (req_wrap_obj : Ptr) : M Unit := do
@@ -53,16 +52,15 @@ def cares_wrap.QueryWrap_TlsaTraits.QueryWrap_236 (outside : Outside) (through :
   node.AsyncWrap.AsyncWrap_533 outside through this t1 t2 node.AsyncWrap.PROVIDER_QUERYWRAP t3
   store this (Ptr.code 2487)
   node.BaseObjectPtrImpl_ChannelWrap_0.BaseObjectPtrImpl_193 outside through (this +ₚ at_cares_wrap_QueryWrap_TlsaTraits_channel) channel'
-  std.unique_ptr.unique_ptr_196_14 through (this +ₚ at_cares_wrap_QueryWrap_TlsaTraits_response_data)
+  std.unique_ptr.unique_ptr_196_13 through (this +ₚ at_cares_wrap_QueryWrap_TlsaTraits_response_data)
   let t4 : Ptr ← cares_wrap.TlsaTraits.name
   store (this +ₚ at_cares_wrap_QueryWrap_TlsaTraits_trace_name) t4
   store (this +ₚ at_cares_wrap_QueryWrap_TlsaTraits_callback_ptr) Ptr.null
 
 /-- `node::cares_wrap::QueryWrap::QueuePermissionModelResponseCallback::::~(lambda at ../src/cares_wrap.h:377:25)`, src/cares_wrap.h:377 -/
 def QueryWrap.QueuePermissionModelResponseCallback.lambda_2 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  std.basic_string_char_char_traits_allocator.end_basic_string (t1 +ₚ 16) -- :377
-  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_7 outside through (t1 +ₚ 8)
+  std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ 16) -- :377
+  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_7 outside through (this +ₚ 8)
 
 /-- `node::cares_wrap::QueryWrap::QueryWrap`, src/cares_wrap.h:236 -/
 def cares_wrap.QueryWrap_SoaTraits.QueryWrap_236 (outside : Outside) (through : Through) (this : Ptr) (channel : Ptr) (req_wrap_obj : Ptr) : M Unit := do
@@ -74,16 +72,15 @@ def cares_wrap.QueryWrap_SoaTraits.QueryWrap_236 (outside : Outside) (through : 
   node.AsyncWrap.AsyncWrap_533 outside through this t1 t2 node.AsyncWrap.PROVIDER_QUERYWRAP t3
   store this (Ptr.code 2488)
   node.BaseObjectPtrImpl_ChannelWrap_0.BaseObjectPtrImpl_193 outside through (this +ₚ at_cares_wrap_QueryWrap_SoaTraits_channel) channel'
-  std.unique_ptr.unique_ptr_196_14 through (this +ₚ at_cares_wrap_QueryWrap_SoaTraits_response_data)
+  std.unique_ptr.unique_ptr_196_13 through (this +ₚ at_cares_wrap_QueryWrap_SoaTraits_response_data)
   let t4 : Ptr ← cares_wrap.SoaTraits.name
   store (this +ₚ at_cares_wrap_QueryWrap_SoaTraits_trace_name) t4
   store (this +ₚ at_cares_wrap_QueryWrap_SoaTraits_callback_ptr) Ptr.null
 
 /-- `node::cares_wrap::QueryWrap::QueuePermissionModelResponseCallback::::~(lambda at ../src/cares_wrap.h:377:25)`, src/cares_wrap.h:377 -/
 def QueryWrap.QueuePermissionModelResponseCallback.lambda_3 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  std.basic_string_char_char_traits_allocator.end_basic_string (t1 +ₚ 16) -- :377
-  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_2 outside through (t1 +ₚ 8)
+  std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ 16) -- :377
+  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_2 outside through (this +ₚ 8)
 
 /-- `node::cares_wrap::QueryWrap::QueryWrap`, src/cares_wrap.h:236 -/
 def cares_wrap.QueryWrap_SrvTraits.QueryWrap_236 (outside : Outside) (through : Through) (this : Ptr) (channel : Ptr) (req_wrap_obj : Ptr) : M Unit := do
@@ -95,16 +92,15 @@ def cares_wrap.QueryWrap_SrvTraits.QueryWrap_236 (outside : Outside) (through : 
   node.AsyncWrap.AsyncWrap_533 outside through this t1 t2 node.AsyncWrap.PROVIDER_QUERYWRAP t3
   store this (Ptr.code 2489)
   node.BaseObjectPtrImpl_ChannelWrap_0.BaseObjectPtrImpl_193 outside through (this +ₚ at_cares_wrap_QueryWrap_SrvTraits_channel) channel'
-  std.unique_ptr.unique_ptr_196_14 through (this +ₚ at_cares_wrap_QueryWrap_SrvTraits_response_data)
+  std.unique_ptr.unique_ptr_196_13 through (this +ₚ at_cares_wrap_QueryWrap_SrvTraits_response_data)
   let t4 : Ptr ← cares_wrap.SrvTraits.name
   store (this +ₚ at_cares_wrap_QueryWrap_SrvTraits_trace_name) t4
   store (this +ₚ at_cares_wrap_QueryWrap_SrvTraits_callback_ptr) Ptr.null
 
 /-- `node::cares_wrap::QueryWrap::QueuePermissionModelResponseCallback::::~(lambda at ../src/cares_wrap.h:377:25)`, src/cares_wrap.h:377 -/
 def QueryWrap.QueuePermissionModelResponseCallback.lambda_4 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  std.basic_string_char_char_traits_allocator.end_basic_string (t1 +ₚ 16) -- :377
-  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_5 outside through (t1 +ₚ 8)
+  std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ 16) -- :377
+  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_5 outside through (this +ₚ 8)
 
 /-- `node::cares_wrap::QueryWrap::QueryWrap`, src/cares_wrap.h:236 -/
 def cares_wrap.QueryWrap_PtrTraits.QueryWrap_236 (outside : Outside) (through : Through) (this : Ptr) (channel : Ptr) (req_wrap_obj : Ptr) : M Unit := do
@@ -116,16 +112,15 @@ def cares_wrap.QueryWrap_PtrTraits.QueryWrap_236 (outside : Outside) (through : 
   node.AsyncWrap.AsyncWrap_533 outside through this t1 t2 node.AsyncWrap.PROVIDER_QUERYWRAP t3
   store this (Ptr.code 2490)
   node.BaseObjectPtrImpl_ChannelWrap_0.BaseObjectPtrImpl_193 outside through (this +ₚ at_cares_wrap_QueryWrap_PtrTraits_channel) channel'
-  std.unique_ptr.unique_ptr_196_14 through (this +ₚ at_cares_wrap_QueryWrap_PtrTraits_response_data)
+  std.unique_ptr.unique_ptr_196_13 through (this +ₚ at_cares_wrap_QueryWrap_PtrTraits_response_data)
   let t4 : Ptr ← cares_wrap.PtrTraits.name
   store (this +ₚ at_cares_wrap_QueryWrap_PtrTraits_trace_name) t4
   store (this +ₚ at_cares_wrap_QueryWrap_PtrTraits_callback_ptr) Ptr.null
 
 /-- `node::cares_wrap::QueryWrap::QueuePermissionModelResponseCallback::::~(lambda at ../src/cares_wrap.h:377:25)`, src/cares_wrap.h:377 -/
 def QueryWrap.QueuePermissionModelResponseCallback.lambda_5 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  std.basic_string_char_char_traits_allocator.end_basic_string (t1 +ₚ 16) -- :377
-  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_4 outside through (t1 +ₚ 8)
+  std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ 16) -- :377
+  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_4 outside through (this +ₚ 8)
 
 /-- `node::cares_wrap::QueryWrap::QueryWrap`, src/cares_wrap.h:236 -/
 def cares_wrap.QueryWrap_NsTraits.QueryWrap_236 (outside : Outside) (through : Through) (this : Ptr) (channel : Ptr) (req_wrap_obj : Ptr) : M Unit := do
@@ -137,16 +132,15 @@ def cares_wrap.QueryWrap_NsTraits.QueryWrap_236 (outside : Outside) (through : T
   node.AsyncWrap.AsyncWrap_533 outside through this t1 t2 node.AsyncWrap.PROVIDER_QUERYWRAP t3
   store this (Ptr.code 2491)
   node.BaseObjectPtrImpl_ChannelWrap_0.BaseObjectPtrImpl_193 outside through (this +ₚ at_cares_wrap_QueryWrap_NsTraits_channel) channel'
-  std.unique_ptr.unique_ptr_196_14 through (this +ₚ at_cares_wrap_QueryWrap_NsTraits_response_data)
+  std.unique_ptr.unique_ptr_196_13 through (this +ₚ at_cares_wrap_QueryWrap_NsTraits_response_data)
   let t4 : Ptr ← cares_wrap.NsTraits.name
   store (this +ₚ at_cares_wrap_QueryWrap_NsTraits_trace_name) t4
   store (this +ₚ at_cares_wrap_QueryWrap_NsTraits_callback_ptr) Ptr.null
 
 /-- `node::cares_wrap::QueryWrap::QueuePermissionModelResponseCallback::::~(lambda at ../src/cares_wrap.h:377:25)`, src/cares_wrap.h:377 -/
 def QueryWrap.QueuePermissionModelResponseCallback.lambda_6 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  std.basic_string_char_char_traits_allocator.end_basic_string (t1 +ₚ 16) -- :377
-  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_8 outside through (t1 +ₚ 8)
+  std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ 16) -- :377
+  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_8 outside through (this +ₚ 8)
 
 /-- `node::cares_wrap::QueryWrap::QueryWrap`, src/cares_wrap.h:236 -/
 def cares_wrap.QueryWrap_NaptrTraits.QueryWrap_236 (outside : Outside) (through : Through) (this : Ptr) (channel : Ptr) (req_wrap_obj : Ptr) : M Unit := do
@@ -158,16 +152,15 @@ def cares_wrap.QueryWrap_NaptrTraits.QueryWrap_236 (outside : Outside) (through 
   node.AsyncWrap.AsyncWrap_533 outside through this t1 t2 node.AsyncWrap.PROVIDER_QUERYWRAP t3
   store this (Ptr.code 2492)
   node.BaseObjectPtrImpl_ChannelWrap_0.BaseObjectPtrImpl_193 outside through (this +ₚ at_cares_wrap_QueryWrap_NaptrTraits_channel) channel'
-  std.unique_ptr.unique_ptr_196_14 through (this +ₚ at_cares_wrap_QueryWrap_NaptrTraits_response_data)
+  std.unique_ptr.unique_ptr_196_13 through (this +ₚ at_cares_wrap_QueryWrap_NaptrTraits_response_data)
   let t4 : Ptr ← cares_wrap.NaptrTraits.name
   store (this +ₚ at_cares_wrap_QueryWrap_NaptrTraits_trace_name) t4
   store (this +ₚ at_cares_wrap_QueryWrap_NaptrTraits_callback_ptr) Ptr.null
 
 /-- `node::cares_wrap::QueryWrap::QueuePermissionModelResponseCallback::::~(lambda at ../src/cares_wrap.h:377:25)`, src/cares_wrap.h:377 -/
 def QueryWrap.QueuePermissionModelResponseCallback.lambda_7 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  std.basic_string_char_char_traits_allocator.end_basic_string (t1 +ₚ 16) -- :377
-  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_3 outside through (t1 +ₚ 8)
+  std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ 16) -- :377
+  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_3 outside through (this +ₚ 8)
 
 /-- `node::cares_wrap::QueryWrap::QueryWrap`, src/cares_wrap.h:236 -/
 def cares_wrap.QueryWrap_MxTraits.QueryWrap_236 (outside : Outside) (through : Through) (this : Ptr) (channel : Ptr) (req_wrap_obj : Ptr) : M Unit := do
@@ -179,16 +172,15 @@ def cares_wrap.QueryWrap_MxTraits.QueryWrap_236 (outside : Outside) (through : T
   node.AsyncWrap.AsyncWrap_533 outside through this t1 t2 node.AsyncWrap.PROVIDER_QUERYWRAP t3
   store this (Ptr.code 2493)
   node.BaseObjectPtrImpl_ChannelWrap_0.BaseObjectPtrImpl_193 outside through (this +ₚ at_cares_wrap_QueryWrap_MxTraits_channel) channel'
-  std.unique_ptr.unique_ptr_196_14 through (this +ₚ at_cares_wrap_QueryWrap_MxTraits_response_data)
+  std.unique_ptr.unique_ptr_196_13 through (this +ₚ at_cares_wrap_QueryWrap_MxTraits_response_data)
   let t4 : Ptr ← cares_wrap.MxTraits.name
   store (this +ₚ at_cares_wrap_QueryWrap_MxTraits_trace_name) t4
   store (this +ₚ at_cares_wrap_QueryWrap_MxTraits_callback_ptr) Ptr.null
 
 /-- `node::cares_wrap::QueryWrap::QueuePermissionModelResponseCallback::::~(lambda at ../src/cares_wrap.h:377:25)`, src/cares_wrap.h:377 -/
 def QueryWrap.QueuePermissionModelResponseCallback.lambda_8 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  std.basic_string_char_char_traits_allocator.end_basic_string (t1 +ₚ 16) -- :377
-  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_9 outside through (t1 +ₚ 8)
+  std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ 16) -- :377
+  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_9 outside through (this +ₚ 8)
 
 /-- `node::cares_wrap::QueryWrap::QueryWrap`, src/cares_wrap.h:236 -/
 def cares_wrap.QueryWrap_CnameTraits.QueryWrap_236 (outside : Outside) (through : Through) (this : Ptr) (channel : Ptr) (req_wrap_obj : Ptr) : M Unit := do
@@ -200,16 +192,15 @@ def cares_wrap.QueryWrap_CnameTraits.QueryWrap_236 (outside : Outside) (through 
   node.AsyncWrap.AsyncWrap_533 outside through this t1 t2 node.AsyncWrap.PROVIDER_QUERYWRAP t3
   store this (Ptr.code 2494)
   node.BaseObjectPtrImpl_ChannelWrap_0.BaseObjectPtrImpl_193 outside through (this +ₚ at_cares_wrap_QueryWrap_CnameTraits_channel) channel'
-  std.unique_ptr.unique_ptr_196_14 through (this +ₚ at_cares_wrap_QueryWrap_CnameTraits_response_data)
+  std.unique_ptr.unique_ptr_196_13 through (this +ₚ at_cares_wrap_QueryWrap_CnameTraits_response_data)
   let t4 : Ptr ← cares_wrap.CnameTraits.name
   store (this +ₚ at_cares_wrap_QueryWrap_CnameTraits_trace_name) t4
   store (this +ₚ at_cares_wrap_QueryWrap_CnameTraits_callback_ptr) Ptr.null
 
 /-- `node::cares_wrap::QueryWrap::QueuePermissionModelResponseCallback::::~(lambda at ../src/cares_wrap.h:377:25)`, src/cares_wrap.h:377 -/
 def QueryWrap.QueuePermissionModelResponseCallback.lambda_9 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  std.basic_string_char_char_traits_allocator.end_basic_string (t1 +ₚ 16) -- :377
-  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_10 outside through (t1 +ₚ 8)
+  std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ 16) -- :377
+  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_10 outside through (this +ₚ 8)
 
 /-- `node::cares_wrap::QueryWrap::QueryWrap`, src/cares_wrap.h:236 -/
 def cares_wrap.QueryWrap_CaaTraits.QueryWrap_236 (outside : Outside) (through : Through) (this : Ptr) (channel : Ptr) (req_wrap_obj : Ptr) : M Unit := do
@@ -221,16 +212,15 @@ def cares_wrap.QueryWrap_CaaTraits.QueryWrap_236 (outside : Outside) (through : 
   node.AsyncWrap.AsyncWrap_533 outside through this t1 t2 node.AsyncWrap.PROVIDER_QUERYWRAP t3
   store this (Ptr.code 2495)
   node.BaseObjectPtrImpl_ChannelWrap_0.BaseObjectPtrImpl_193 outside through (this +ₚ at_cares_wrap_QueryWrap_CaaTraits_channel) channel'
-  std.unique_ptr.unique_ptr_196_14 through (this +ₚ at_cares_wrap_QueryWrap_CaaTraits_response_data)
+  std.unique_ptr.unique_ptr_196_13 through (this +ₚ at_cares_wrap_QueryWrap_CaaTraits_response_data)
   let t4 : Ptr ← cares_wrap.CaaTraits.name
   store (this +ₚ at_cares_wrap_QueryWrap_CaaTraits_trace_name) t4
   store (this +ₚ at_cares_wrap_QueryWrap_CaaTraits_callback_ptr) Ptr.null
 
 /-- `node::cares_wrap::QueryWrap::QueuePermissionModelResponseCallback::::~(lambda at ../src/cares_wrap.h:377:25)`, src/cares_wrap.h:377 -/
 def QueryWrap.QueuePermissionModelResponseCallback.lambda_10 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  std.basic_string_char_char_traits_allocator.end_basic_string (t1 +ₚ 16) -- :377
-  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_11 outside through (t1 +ₚ 8)
+  std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ 16) -- :377
+  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_11 outside through (this +ₚ 8)
 
 /-- `node::cares_wrap::QueryWrap::QueryWrap`, src/cares_wrap.h:236 -/
 def cares_wrap.QueryWrap_AaaaTraits.QueryWrap_236 (outside : Outside) (through : Through) (this : Ptr) (channel : Ptr) (req_wrap_obj : Ptr) : M Unit := do
@@ -242,16 +232,15 @@ def cares_wrap.QueryWrap_AaaaTraits.QueryWrap_236 (outside : Outside) (through :
   node.AsyncWrap.AsyncWrap_533 outside through this t1 t2 node.AsyncWrap.PROVIDER_QUERYWRAP t3
   store this (Ptr.code 2496)
   node.BaseObjectPtrImpl_ChannelWrap_0.BaseObjectPtrImpl_193 outside through (this +ₚ at_cares_wrap_QueryWrap_AaaaTraits_channel) channel'
-  std.unique_ptr.unique_ptr_196_14 through (this +ₚ at_cares_wrap_QueryWrap_AaaaTraits_response_data)
+  std.unique_ptr.unique_ptr_196_13 through (this +ₚ at_cares_wrap_QueryWrap_AaaaTraits_response_data)
   let t4 : Ptr ← cares_wrap.AaaaTraits.name
   store (this +ₚ at_cares_wrap_QueryWrap_AaaaTraits_trace_name) t4
   store (this +ₚ at_cares_wrap_QueryWrap_AaaaTraits_callback_ptr) Ptr.null
 
 /-- `node::cares_wrap::QueryWrap::QueuePermissionModelResponseCallback::::~(lambda at ../src/cares_wrap.h:377:25)`, src/cares_wrap.h:377 -/
 def QueryWrap.QueuePermissionModelResponseCallback.lambda_11 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  std.basic_string_char_char_traits_allocator.end_basic_string (t1 +ₚ 16) -- :377
-  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_12 outside through (t1 +ₚ 8)
+  std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ 16) -- :377
+  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_12 outside through (this +ₚ 8)
 
 /-- `node::cares_wrap::QueryWrap::QueryWrap`, src/cares_wrap.h:236 -/
 def cares_wrap.QueryWrap_AnyTraits.QueryWrap_236 (outside : Outside) (through : Through) (this : Ptr) (channel : Ptr) (req_wrap_obj : Ptr) : M Unit := do
@@ -263,16 +252,15 @@ def cares_wrap.QueryWrap_AnyTraits.QueryWrap_236 (outside : Outside) (through : 
   node.AsyncWrap.AsyncWrap_533 outside through this t1 t2 node.AsyncWrap.PROVIDER_QUERYWRAP t3
   store this (Ptr.code 2497)
   node.BaseObjectPtrImpl_ChannelWrap_0.BaseObjectPtrImpl_193 outside through (this +ₚ at_cares_wrap_QueryWrap_AnyTraits_channel) channel'
-  std.unique_ptr.unique_ptr_196_14 through (this +ₚ at_cares_wrap_QueryWrap_AnyTraits_response_data)
+  std.unique_ptr.unique_ptr_196_13 through (this +ₚ at_cares_wrap_QueryWrap_AnyTraits_response_data)
   let t4 : Ptr ← cares_wrap.AnyTraits.name
   store (this +ₚ at_cares_wrap_QueryWrap_AnyTraits_trace_name) t4
   store (this +ₚ at_cares_wrap_QueryWrap_AnyTraits_callback_ptr) Ptr.null
 
 /-- `node::cares_wrap::QueryWrap::QueuePermissionModelResponseCallback::::~(lambda at ../src/cares_wrap.h:377:25)`, src/cares_wrap.h:377 -/
 def QueryWrap.QueuePermissionModelResponseCallback.lambda_12 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  std.basic_string_char_char_traits_allocator.end_basic_string (t1 +ₚ 16) -- :377
-  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_14 outside through (t1 +ₚ 8)
+  std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ 16) -- :377
+  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_14 outside through (this +ₚ 8)
 
 /-- `node::cares_wrap::QueryWrap::QueryWrap`, src/cares_wrap.h:236 -/
 def cares_wrap.QueryWrap_ATraits.QueryWrap_236 (outside : Outside) (through : Through) (this : Ptr) (channel : Ptr) (req_wrap_obj : Ptr) : M Unit := do
@@ -284,16 +272,15 @@ def cares_wrap.QueryWrap_ATraits.QueryWrap_236 (outside : Outside) (through : Th
   node.AsyncWrap.AsyncWrap_533 outside through this t1 t2 node.AsyncWrap.PROVIDER_QUERYWRAP t3
   store this (Ptr.code 2498)
   node.BaseObjectPtrImpl_ChannelWrap_0.BaseObjectPtrImpl_193 outside through (this +ₚ at_cares_wrap_QueryWrap_ATraits_channel) channel'
-  std.unique_ptr.unique_ptr_196_14 through (this +ₚ at_cares_wrap_QueryWrap_ATraits_response_data)
+  std.unique_ptr.unique_ptr_196_13 through (this +ₚ at_cares_wrap_QueryWrap_ATraits_response_data)
   let t4 : Ptr ← cares_wrap.ATraits.name
   store (this +ₚ at_cares_wrap_QueryWrap_ATraits_trace_name) t4
   store (this +ₚ at_cares_wrap_QueryWrap_ATraits_callback_ptr) Ptr.null
 
 /-- `node::cares_wrap::QueryWrap::QueuePermissionModelResponseCallback::::~(lambda at ../src/cares_wrap.h:377:25)`, src/cares_wrap.h:377 -/
 def QueryWrap.QueuePermissionModelResponseCallback.lambda_13 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  std.basic_string_char_char_traits_allocator.end_basic_string (t1 +ₚ 16) -- :377
-  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_13 outside through (t1 +ₚ 8)
+  std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ 16) -- :377
+  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_13 outside through (this +ₚ 8)
 
 /-- `node::cares_wrap::QueryWrap::QueryWrap`, src/cares_wrap.h:236 -/
 def cares_wrap.QueryWrap_ReverseTraits.QueryWrap_236 (outside : Outside) (through : Through) (this : Ptr) (channel : Ptr) (req_wrap_obj : Ptr) : M Unit := do
@@ -305,16 +292,15 @@ def cares_wrap.QueryWrap_ReverseTraits.QueryWrap_236 (outside : Outside) (throug
   node.AsyncWrap.AsyncWrap_533 outside through this t1 t2 node.AsyncWrap.PROVIDER_QUERYWRAP t3
   store this (Ptr.code 2499)
   node.BaseObjectPtrImpl_ChannelWrap_0.BaseObjectPtrImpl_193 outside through (this +ₚ at_cares_wrap_QueryWrap_ReverseTraits_channel) channel'
-  std.unique_ptr.unique_ptr_196_14 through (this +ₚ at_cares_wrap_QueryWrap_ReverseTraits_response_data)
+  std.unique_ptr.unique_ptr_196_13 through (this +ₚ at_cares_wrap_QueryWrap_ReverseTraits_response_data)
   let t4 : Ptr ← cares_wrap.ReverseTraits.name
   store (this +ₚ at_cares_wrap_QueryWrap_ReverseTraits_trace_name) t4
   store (this +ₚ at_cares_wrap_QueryWrap_ReverseTraits_callback_ptr) Ptr.null
 
 /-- `node::cares_wrap::QueryWrap::QueuePermissionModelResponseCallback::::~(lambda at ../src/cares_wrap.h:377:25)`, src/cares_wrap.h:377 -/
 def QueryWrap.QueuePermissionModelResponseCallback.lambda_14 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  std.basic_string_char_char_traits_allocator.end_basic_string (t1 +ₚ 16) -- :377
-  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl outside through (t1 +ₚ 8)
+  std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ 16) -- :377
+  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl outside through (this +ₚ 8)
 
 /-- `node::cares_wrap::QueryWrap::MemoryInfo`, src/cares_wrap.h:418 -/
 def cares_wrap.QueryWrap_TxtTraits.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
@@ -328,8 +314,7 @@ def cares_wrap.QueryWrap_TxtTraits.MemoryInfo (outside : Outside) (through : Thr
 
 /-- `node::cares_wrap::QueryWrap::QueueResponseCallback::::~(lambda at ../src/cares_wrap.h:390:25)`, src/cares_wrap.h:390 -/
 def QueryWrap.QueueResponseCallback.lambda (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_6 outside through (t1 +ₚ 8) -- :390
+  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_6 outside through (this +ₚ 8) -- :390
 
 /-- `node::cares_wrap::QueryWrap::~QueryWrap`, src/cares_wrap.h:241 -/
 def cares_wrap.QueryWrap_TxtTraits.end_QueryWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
@@ -366,8 +351,7 @@ def cares_wrap.QueryWrap_TlsaTraits.MemoryInfo (outside : Outside) (through : Th
 
 /-- `node::cares_wrap::QueryWrap::QueueResponseCallback::::~(lambda at ../src/cares_wrap.h:390:25)`, src/cares_wrap.h:390 -/
 def QueryWrap.QueueResponseCallback.lambda_2 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_7 outside through (t1 +ₚ 8) -- :390
+  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_7 outside through (this +ₚ 8) -- :390
 
 /-- `node::cares_wrap::QueryWrap::~QueryWrap`, src/cares_wrap.h:241 -/
 def cares_wrap.QueryWrap_TlsaTraits.end_QueryWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
@@ -404,8 +388,7 @@ def cares_wrap.QueryWrap_SoaTraits.MemoryInfo (outside : Outside) (through : Thr
 
 /-- `node::cares_wrap::QueryWrap::QueueResponseCallback::::~(lambda at ../src/cares_wrap.h:390:25)`, src/cares_wrap.h:390 -/
 def QueryWrap.QueueResponseCallback.lambda_3 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_2 outside through (t1 +ₚ 8) -- :390
+  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_2 outside through (this +ₚ 8) -- :390
 
 /-- `node::cares_wrap::QueryWrap::~QueryWrap`, src/cares_wrap.h:241 -/
 def cares_wrap.QueryWrap_SoaTraits.end_QueryWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
@@ -442,8 +425,7 @@ def cares_wrap.QueryWrap_SrvTraits.MemoryInfo (outside : Outside) (through : Thr
 
 /-- `node::cares_wrap::QueryWrap::QueueResponseCallback::::~(lambda at ../src/cares_wrap.h:390:25)`, src/cares_wrap.h:390 -/
 def QueryWrap.QueueResponseCallback.lambda_4 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_5 outside through (t1 +ₚ 8) -- :390
+  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_5 outside through (this +ₚ 8) -- :390
 
 /-- `node::cares_wrap::QueryWrap::~QueryWrap`, src/cares_wrap.h:241 -/
 def cares_wrap.QueryWrap_SrvTraits.end_QueryWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
@@ -480,8 +462,7 @@ def cares_wrap.QueryWrap_PtrTraits.MemoryInfo (outside : Outside) (through : Thr
 
 /-- `node::cares_wrap::QueryWrap::QueueResponseCallback::::~(lambda at ../src/cares_wrap.h:390:25)`, src/cares_wrap.h:390 -/
 def QueryWrap.QueueResponseCallback.lambda_5 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_4 outside through (t1 +ₚ 8) -- :390
+  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_4 outside through (this +ₚ 8) -- :390
 
 /-- `node::cares_wrap::QueryWrap::~QueryWrap`, src/cares_wrap.h:241 -/
 def cares_wrap.QueryWrap_PtrTraits.end_QueryWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
@@ -518,8 +499,7 @@ def cares_wrap.QueryWrap_NsTraits.MemoryInfo (outside : Outside) (through : Thro
 
 /-- `node::cares_wrap::QueryWrap::QueueResponseCallback::::~(lambda at ../src/cares_wrap.h:390:25)`, src/cares_wrap.h:390 -/
 def QueryWrap.QueueResponseCallback.lambda_6 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_8 outside through (t1 +ₚ 8) -- :390
+  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_8 outside through (this +ₚ 8) -- :390
 
 /-- `node::cares_wrap::QueryWrap::~QueryWrap`, src/cares_wrap.h:241 -/
 def cares_wrap.QueryWrap_NsTraits.end_QueryWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
@@ -556,8 +536,7 @@ def cares_wrap.QueryWrap_NaptrTraits.MemoryInfo (outside : Outside) (through : T
 
 /-- `node::cares_wrap::QueryWrap::QueueResponseCallback::::~(lambda at ../src/cares_wrap.h:390:25)`, src/cares_wrap.h:390 -/
 def QueryWrap.QueueResponseCallback.lambda_7 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_3 outside through (t1 +ₚ 8) -- :390
+  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_3 outside through (this +ₚ 8) -- :390
 
 /-- `node::cares_wrap::QueryWrap::~QueryWrap`, src/cares_wrap.h:241 -/
 def cares_wrap.QueryWrap_NaptrTraits.end_QueryWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
@@ -594,8 +573,7 @@ def cares_wrap.QueryWrap_MxTraits.MemoryInfo (outside : Outside) (through : Thro
 
 /-- `node::cares_wrap::QueryWrap::QueueResponseCallback::::~(lambda at ../src/cares_wrap.h:390:25)`, src/cares_wrap.h:390 -/
 def QueryWrap.QueueResponseCallback.lambda_8 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_9 outside through (t1 +ₚ 8) -- :390
+  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_9 outside through (this +ₚ 8) -- :390
 
 /-- `node::cares_wrap::QueryWrap::~QueryWrap`, src/cares_wrap.h:241 -/
 def cares_wrap.QueryWrap_MxTraits.end_QueryWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
@@ -632,8 +610,7 @@ def cares_wrap.QueryWrap_CnameTraits.MemoryInfo (outside : Outside) (through : T
 
 /-- `node::cares_wrap::QueryWrap::QueueResponseCallback::::~(lambda at ../src/cares_wrap.h:390:25)`, src/cares_wrap.h:390 -/
 def QueryWrap.QueueResponseCallback.lambda_9 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_10 outside through (t1 +ₚ 8) -- :390
+  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_10 outside through (this +ₚ 8) -- :390
 
 /-- `node::cares_wrap::QueryWrap::~QueryWrap`, src/cares_wrap.h:241 -/
 def cares_wrap.QueryWrap_CnameTraits.end_QueryWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
@@ -670,8 +647,7 @@ def cares_wrap.QueryWrap_CaaTraits.MemoryInfo (outside : Outside) (through : Thr
 
 /-- `node::cares_wrap::QueryWrap::QueueResponseCallback::::~(lambda at ../src/cares_wrap.h:390:25)`, src/cares_wrap.h:390 -/
 def QueryWrap.QueueResponseCallback.lambda_10 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_11 outside through (t1 +ₚ 8) -- :390
+  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_11 outside through (this +ₚ 8) -- :390
 
 /-- `node::cares_wrap::QueryWrap::~QueryWrap`, src/cares_wrap.h:241 -/
 def cares_wrap.QueryWrap_CaaTraits.end_QueryWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
@@ -708,8 +684,7 @@ def cares_wrap.QueryWrap_AaaaTraits.MemoryInfo (outside : Outside) (through : Th
 
 /-- `node::cares_wrap::QueryWrap::QueueResponseCallback::::~(lambda at ../src/cares_wrap.h:390:25)`, src/cares_wrap.h:390 -/
 def QueryWrap.QueueResponseCallback.lambda_11 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_12 outside through (t1 +ₚ 8) -- :390
+  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_12 outside through (this +ₚ 8) -- :390
 
 /-- `node::cares_wrap::QueryWrap::~QueryWrap`, src/cares_wrap.h:241 -/
 def cares_wrap.QueryWrap_AaaaTraits.end_QueryWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
@@ -746,8 +721,7 @@ def cares_wrap.QueryWrap_AnyTraits.MemoryInfo (outside : Outside) (through : Thr
 
 /-- `node::cares_wrap::QueryWrap::QueueResponseCallback::::~(lambda at ../src/cares_wrap.h:390:25)`, src/cares_wrap.h:390 -/
 def QueryWrap.QueueResponseCallback.lambda_12 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_14 outside through (t1 +ₚ 8) -- :390
+  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_14 outside through (this +ₚ 8) -- :390
 
 /-- `node::cares_wrap::QueryWrap::~QueryWrap`, src/cares_wrap.h:241 -/
 def cares_wrap.QueryWrap_AnyTraits.end_QueryWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
@@ -784,8 +758,7 @@ def cares_wrap.QueryWrap_ATraits.MemoryInfo (outside : Outside) (through : Throu
 
 /-- `node::cares_wrap::QueryWrap::QueueResponseCallback::::~(lambda at ../src/cares_wrap.h:390:25)`, src/cares_wrap.h:390 -/
 def QueryWrap.QueueResponseCallback.lambda_13 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_13 outside through (t1 +ₚ 8) -- :390
+  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl_13 outside through (this +ₚ 8) -- :390
 
 /-- `node::cares_wrap::QueryWrap::~QueryWrap`, src/cares_wrap.h:241 -/
 def cares_wrap.QueryWrap_ATraits.end_QueryWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
@@ -822,8 +795,7 @@ def cares_wrap.QueryWrap_ReverseTraits.MemoryInfo (outside : Outside) (through :
 
 /-- `node::cares_wrap::QueryWrap::QueueResponseCallback::::~(lambda at ../src/cares_wrap.h:390:25)`, src/cares_wrap.h:390 -/
 def QueryWrap.QueueResponseCallback.lambda_14 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl outside through (t1 +ₚ 8) -- :390
+  node.BaseObjectPtrImpl_QueryWrap_0.end_BaseObjectPtrImpl outside through (this +ₚ 8) -- :390
 
 /-- `node::cares_wrap::QueryWrap::~QueryWrap`, src/cares_wrap.h:241 -/
 def cares_wrap.QueryWrap_ReverseTraits.end_QueryWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do

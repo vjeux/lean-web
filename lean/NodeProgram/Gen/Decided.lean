@@ -75,10 +75,6 @@ def element_v8_internal_LocalUnchecked_Message (outside : Outside) : Std.Element
 def element_v8_internal_LocalUnchecked_Module (outside : Outside) : Std.Element :=
   Std.Element.mk size_of_v8_internal_LocalUnchecked_Module true (fun p => outside.v8.v8_internal_LocalUnchecked_LocalUnchecked_2_2 p) (fun p q => copy size_of_v8_internal_LocalUnchecked_Module p q) (fun p q => copy size_of_v8_internal_LocalUnchecked_Module p q) (fun p q => copy size_of_v8_internal_LocalUnchecked_Module p q) (fun p q => copy size_of_v8_internal_LocalUnchecked_Module p q) (fun _ => pure ())
 
-/-- `node::fs::(anonymous namespace)::ReadDirEntry`, as an element -/
-def element_node_fs_unnamed_ReadDirEntry : Std.Element :=
-  Std.Element.mk size_of_node_fs_unnamed_ReadDirEntry true (fun _ => Std.noSuch "`node::fs::(anonymous namespace)::ReadDirEntry::ReadDirEntry`, which nobody uses") (fun p q => copy 10 p q) (fun p q => copy 10 p q) (fun p q => copy 10 p q) (fun p q => copy 10 p q) (fun _ => pure ())
-
 /-- `node::NodePlatform::Shutdown::type`, as an element -/
 def element_node_NodePlatform_Shutdown_type : Std.Element :=
   Std.Element.mk size_of_node_NodePlatform_Shutdown_type true (fun _ => Std.noSuch "`` without a value") (fun p q => copy size_of_node_NodePlatform_Shutdown_type p q) (fun p q => copy size_of_node_NodePlatform_Shutdown_type p q) (fun _ _ => Std.noSuch "`` has none for `assign`") (fun _ _ => Std.noSuch "`` has none for `moveAssign`") (fun _ => pure ())
@@ -95,6 +91,11 @@ def Std.equal_9 (a : Ptr) (b : Ptr) : M Bool := do
   let t1 : Bool ← std.operatorIsIs_8 a b
   return t1
 
+/-- `a part of an object, from its arguments`, made here -/
+def Std.made_195 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
+  let t1 : UInt32 ← load UInt32 u2
+  store p t1
+
 /-- `node::Environment::ExitCallback`, as an element -/
 def element_node_Environment_ExitCallback : Std.Element :=
   Std.Element.mk size_of_node_Environment_ExitCallback true (fun p => zero size_of_node_Environment_ExitCallback p) (fun p q => copy size_of_node_Environment_ExitCallback p q) (fun p q => copy size_of_node_Environment_ExitCallback p q) (fun p q => copy size_of_node_Environment_ExitCallback p q) (fun p q => copy size_of_node_Environment_ExitCallback p q) (fun _ => pure ())
@@ -103,10 +104,24 @@ def element_node_Environment_ExitCallback : Std.Element :=
 def element_node_CleanupQueue_CleanupHookCallback_2 : Std.Element :=
   Std.Element.mk size_of_node_CleanupQueue_CleanupHookCallback true (fun _ => Std.noSuch "`CleanupHookCallback` without a value") (fun p q => copy size_of_node_CleanupQueue_CleanupHookCallback p q) (fun p q => copy size_of_node_CleanupQueue_CleanupHookCallback p q) (fun p q => copy size_of_node_CleanupQueue_CleanupHookCallback p q) (fun p q => copy size_of_node_CleanupQueue_CleanupHookCallback p q) (fun _ => pure ())
 
+/-- `what `std::begin` calls`, made here -/
+def Std.called_19 (result : Ptr) (c : Ptr) : M Unit := do
+  std.basic_string_char_char_traits_allocator.begin_1270 result c -- :41
+  return ()
+
+/-- `what `std::end` calls`, made here -/
+def Std.called_21 (result : Ptr) (c : Ptr) : M Unit := do
+  std.basic_string_char_char_traits_allocator.end__1276 result c -- :51
+  return ()
+
 /-- `a part of an object, from its arguments`, made here -/
 def Std.made_145 (outside : Outside) (p : Ptr) (args : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr args
   outside.inspector.node_inspector_Agent_Agent p t1
+
+/-- `std::pair`, as an element -/
+def element_std_pair_char_unique_ptr (through : Through) : Std.Element :=
+  Std.Element.mk size_of_std_pair_char_unique_ptr false (fun _ => Std.noSuch "`pair` without a value") (fun _ _ => Std.noSuch "`pair` has none for `copy`") (fun p q => through.again_std_pair_char_unique_ptr_pair_80 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => through.again_std_pair_char_unique_ptr_end_pair p)
 
 /-- `a part of an object, from its arguments`, made here -/
 def Std.made_141 (p : Ptr) : M Unit := do
@@ -114,11 +129,7 @@ def Std.made_141 (p : Ptr) : M Unit := do
 
 /-- `std::pair`, as an element -/
 def element_std_pair : Std.Element :=
-  Std.Element.mk size_of_std_pair true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair p q) (fun p q => copy size_of_std_pair p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
-
-/-- `std::pair`, as an element -/
-def element_std_pair_2 : Std.Element :=
-  Std.Element.mk size_of_std_pair_2 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_2 p q) (fun p q => copy size_of_std_pair_2 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
+  Std.Element.mk size_of_std_pair true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "UInt64")) (second := 8) p) (fun p q => copy size_of_std_pair p q) (fun p q => copy size_of_std_pair p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `node::CleanupQueue::CleanupHookCallback`, as an element -/
 def element_node_CleanupQueue_CleanupHookCallback : Std.Element :=
@@ -126,7 +137,7 @@ def element_node_CleanupQueue_CleanupHookCallback : Std.Element :=
 
 /-- `std::pair`, as an element -/
 def element_std_pair_3 : Std.Element :=
-  Std.Element.mk size_of_std_pair_4 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
+  Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `ares_addr_port_node`, as an element -/
 def element_ares_addr_port_node : Std.Element :=
@@ -142,7 +153,7 @@ def element_ares_addrttl : Std.Element :=
 
 /-- `std::pair`, as an element -/
 def element_std_pair_2_2 : Std.Element :=
-  Std.Element.mk size_of_std_pair_4 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
+  Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `a part of an object, from its arguments`, made here -/
 def Std.made_90 (p : Ptr) (args : Ptr) : M Unit := do
@@ -160,19 +171,19 @@ def Std.made_92 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
 
 /-- `std::pair`, as an element -/
 def element_std_pair_4 : Std.Element :=
-  Std.Element.mk size_of_std_pair_4 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
+  Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `std::pair`, as an element -/
 def element_std_pair_5 : Std.Element :=
-  Std.Element.mk size_of_std_pair_4 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
+  Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `std::pair`, as an element -/
 def element_std_pair_6 : Std.Element :=
-  Std.Element.mk size_of_std_pair_4 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
+  Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `std::pair`, as an element -/
 def element_std_pair_7 : Std.Element :=
-  Std.Element.mk size_of_std_pair_4 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
+  Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `node::crypto::CipherBase::GetCiphers::type`, as an element -/
 def element_node_crypto_CipherBase_GetCiphers_type : Std.Element :=
@@ -205,7 +216,7 @@ def Std.targetEnded_3 (p : Ptr) : M Unit := do
   free p
 
 /-- `the other value`, made here -/
-def Std.other_2 (v : Ptr) : M UInt64 := do
+def Std.other_3 (v : Ptr) : M UInt64 := do
   let t1 : Int32 ← load Int32 v
   return (cast UInt64 t1)
 
@@ -220,16 +231,6 @@ def element_ncrypto_Buffer_char : Std.Element :=
 /-- `node::crypto::ArrayBufferOrViewContents`, as an element -/
 def element_node_crypto_ArrayBufferOrViewContents_char : Std.Element :=
   Std.Element.mk size_of_node_crypto_ArrayBufferOrViewContents_char true (fun _ => Std.noSuch "`node::crypto::ArrayBufferOrViewContents::ArrayBufferOrViewContents`, which nobody uses") (fun _ _ => Std.noSuch "`ArrayBufferOrViewContents` has none for `copy`") (fun _ _ => Std.noSuch "`ArrayBufferOrViewContents` has none for `move`") (fun _ _ => Std.noSuch "`ArrayBufferOrViewContents` has none for `assign`") (fun _ _ => Std.noSuch "`ArrayBufferOrViewContents` has none for `moveAssign`") (fun _ => pure ())
-
-/-- `what `std::begin` calls`, made here -/
-def Std.called_19 (result : Ptr) (c : Ptr) : M Unit := do
-  std.basic_string_char_char_traits_allocator.begin_1270 result c -- :41
-  return ()
-
-/-- `what `std::end` calls`, made here -/
-def Std.called_21 (result : Ptr) (c : Ptr) : M Unit := do
-  std.basic_string_char_char_traits_allocator.end__1276 result c -- :51
-  return ()
 
 /-- `how the library compares an element with a value`, made here -/
 def Std.equal (a : Ptr) (b : Ptr) : M Bool := do
@@ -252,6 +253,11 @@ def element_node_crypto_unnamed_X509ToObject_type_2 : Std.Element :=
 /-- `the other value`, made here -/
 def Std.other (v : Ptr) : M Ptr := do
   return v
+
+/-- `the other value`, made here -/
+def Std.other_2 (v : Ptr) : M UInt64 := do
+  let t1 : Int32 ← load Int32 v
+  return (cast UInt64 t1)
 
 /-- `a part of an object, from its arguments`, made here -/
 def Std.made_106 (p : Ptr) (args : Ptr) : M Unit := do
@@ -288,9 +294,13 @@ def Std.assigned_13 (p : Ptr) (arg : Ptr) : M Unit := do
   let t1 : Int32 ← load Int32 arg
   store p t1
 
+/-- `ncrypto::Rsa::OtherPrimeInfo`, as an element -/
+def element_ncrypto_Rsa_OtherPrimeInfo_2 : Std.Element :=
+  Std.Element.mk size_of_ncrypto_Rsa_OtherPrimeInfo true (fun p => zero size_of_ncrypto_Rsa_OtherPrimeInfo p) (fun p q => copy size_of_ncrypto_Rsa_OtherPrimeInfo p q) (fun p q => copy size_of_ncrypto_Rsa_OtherPrimeInfo p q) (fun p q => copy size_of_ncrypto_Rsa_OtherPrimeInfo p q) (fun p q => copy size_of_ncrypto_Rsa_OtherPrimeInfo p q) (fun _ => pure ())
+
 /-- `std::pair`, as an element -/
 def element_std_pair_8 : Std.Element :=
-  Std.Element.mk size_of_std_pair_4 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
+  Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `a part of an object, from its arguments`, made here -/
 def Std.made_101 (p : Ptr) (args : Ptr) : M Unit := do
@@ -299,7 +309,7 @@ def Std.made_101 (p : Ptr) (args : Ptr) : M Unit := do
 
 /-- `std::pair`, as an element -/
 def element_std_pair_9 : Std.Element :=
-  Std.Element.mk size_of_std_pair_4 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
+  Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `node::crypto::ECDH::GetCurves::type`, as an element -/
 def element_node_crypto_ECDH_GetCurves_type : Std.Element :=
@@ -318,44 +328,39 @@ def Std.targetEnded_4 (p : Ptr) : M Unit := do
 
 /-- `std::pair`, as an element -/
 def element_std_pair_10 : Std.Element :=
-  Std.Element.mk size_of_std_pair_4 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
+  Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `std::pair`, as an element -/
 def element_std_pair_11 : Std.Element :=
-  Std.Element.mk size_of_std_pair_4 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
+  Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `std::pair`, as an element -/
 def element_std_pair_12 : Std.Element :=
-  Std.Element.mk size_of_std_pair_4 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
+  Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `std::pair`, as an element -/
 def element_std_pair_13 : Std.Element :=
-  Std.Element.mk size_of_std_pair_4 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
+  Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `std::pair`, as an element -/
 def element_std_pair_14 : Std.Element :=
-  Std.Element.mk size_of_std_pair_4 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
+  Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `std::pair`, as an element -/
 def element_std_pair_15 : Std.Element :=
-  Std.Element.mk size_of_std_pair_4 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
+  Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `ncrypto::Rsa::PssParams`, as an element -/
 def element_ncrypto_Rsa_PssParams_2 : Std.Element :=
   Std.Element.mk size_of_ncrypto_Rsa_PssParams true (fun _ => Std.noSuch "`ncrypto::Rsa::PssParams::PssParams`, which nobody uses") (fun p q => copy size_of_ncrypto_Rsa_PssParams p q) (fun p q => copy size_of_ncrypto_Rsa_PssParams p q) (fun p q => copy size_of_ncrypto_Rsa_PssParams p q) (fun p q => copy size_of_ncrypto_Rsa_PssParams p q) (fun _ => pure ())
 
-/-- `the other value`, made here -/
-def Std.other_3 (v : Ptr) : M UInt64 := do
-  let t1 : Int32 ← load Int32 v
-  return (cast UInt64 t1)
-
 /-- `std::pair`, as an element -/
 def element_std_pair_16 : Std.Element :=
-  Std.Element.mk size_of_std_pair_4 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
+  Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `std::pair`, as an element -/
 def element_std_pair_17 : Std.Element :=
-  Std.Element.mk size_of_std_pair_4 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
+  Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `ossl_param_st`, as an element -/
 def element_ossl_param_st_2 : Std.Element :=
@@ -363,7 +368,7 @@ def element_ossl_param_st_2 : Std.Element :=
 
 /-- `std::pair`, as an element -/
 def element_std_pair_18 : Std.Element :=
-  Std.Element.mk size_of_std_pair_4 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
+  Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `what `std::begin` calls`, made here -/
 def Std.called_65 (result : Ptr) (c : Ptr) : M Unit := do
@@ -397,15 +402,11 @@ def Std.targetEnded_5 (p : Ptr) : M Unit := do
 
 /-- `std::pair`, as an element -/
 def element_std_pair_19 : Std.Element :=
-  Std.Element.mk size_of_std_pair_4 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
-
-/-- `ncrypto::Rsa::OtherPrimeInfo`, as an element -/
-def element_ncrypto_Rsa_OtherPrimeInfo_2 : Std.Element :=
-  Std.Element.mk size_of_ncrypto_Rsa_OtherPrimeInfo true (fun p => zero size_of_ncrypto_Rsa_OtherPrimeInfo p) (fun p q => copy size_of_ncrypto_Rsa_OtherPrimeInfo p q) (fun p q => copy size_of_ncrypto_Rsa_OtherPrimeInfo p q) (fun p q => copy size_of_ncrypto_Rsa_OtherPrimeInfo p q) (fun p q => copy size_of_ncrypto_Rsa_OtherPrimeInfo p q) (fun _ => pure ())
+  Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `std::pair`, as an element -/
 def element_std_pair_20 : Std.Element :=
-  Std.Element.mk size_of_std_pair_4 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
+  Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `a part of an object, from its arguments`, made here -/
 def Std.made_107 (p : Ptr) (args : Ptr) : M Unit := do
@@ -429,7 +430,7 @@ def Std.made_108 (p : Ptr) (args : Ptr) : M Unit := do
 
 /-- `std::pair`, as an element -/
 def element_std_pair_21 : Std.Element :=
-  Std.Element.mk size_of_std_pair_4 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
+  Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `the other value`, made here -/
 def Std.other_7 (v : Ptr) : M UInt32 := do
@@ -438,7 +439,7 @@ def Std.other_7 (v : Ptr) : M UInt32 := do
 
 /-- `std::pair`, as an element -/
 def element_std_pair_22 : Std.Element :=
-  Std.Element.mk size_of_std_pair_4 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
+  Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `what `std::begin` calls`, made here -/
 def Std.called_85 (result : Ptr) (c : Ptr) : M Unit := do
@@ -452,7 +453,7 @@ def Std.called_87 (result : Ptr) (c : Ptr) : M Unit := do
 
 /-- `std::pair`, as an element -/
 def element_std_pair_23 : Std.Element :=
-  Std.Element.mk size_of_std_pair_4 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
+  Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `node::crypto::(anonymous namespace)::FipsIndicatorState::Setup::type`, as an element -/
 def element_node_crypto_unnamed_FipsIndicatorState_Setup_type : Std.Element :=
@@ -533,7 +534,7 @@ def Std.ended_13 (through : Through) (p : Ptr) : M Unit := do
 
 /-- `std::pair`, as an element -/
 def element_std_pair_24 : Std.Element :=
-  Std.Element.mk size_of_std_pair_4 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
+  Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `a part of an object, from its arguments`, made here -/
 def Std.made_131 (p : Ptr) (args : Ptr) : M Unit := do
@@ -892,7 +893,7 @@ def Std.other_9 (v : Ptr) : M UInt64 := do
 
 /-- `std::pair`, as an element -/
 def element_std_pair_2_3 : Std.Element :=
-  Std.Element.mk size_of_std_pair_4 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
+  Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `node::CleanupQueue::CleanupHookCallback`, as an element -/
 def element_node_CleanupQueue_CleanupHookCallback_4 : Std.Element :=
@@ -914,7 +915,7 @@ def Std.assigned_19 (p : Ptr) (obj : Ptr) (new_value : Ptr) : M Unit := do
 
 /-- `std::pair`, as an element -/
 def element_std_pair_25 : Std.Element :=
-  Std.Element.mk size_of_std_pair_4 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
+  Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `a part of an object, from its arguments`, made here -/
 def Std.made_136 (p : Ptr) (args : Ptr) : M Unit := do
@@ -938,7 +939,7 @@ def Std.made_137 (p : Ptr) (args : Ptr) : M Unit := do
 
 /-- `std::pair`, as an element -/
 def element_std_pair_6_2 : Std.Element :=
-  Std.Element.mk size_of_std_pair_4 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
+  Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `node::node_module`, as an element -/
 def element_node_node_module : Std.Element :=
@@ -946,11 +947,15 @@ def element_node_node_module : Std.Element :=
 
 /-- `std::pair`, as an element -/
 def element_std_pair_3_2 : Std.Element :=
-  Std.Element.mk size_of_std_pair_10 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_10 p q) (fun p q => copy size_of_std_pair_10 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
+  Std.Element.mk size_of_std_pair_10 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 4 "Int32")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_10 p q) (fun p q => copy size_of_std_pair_10 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
+
+/-- `node::binding::global_handle_map_t::Entry`, as an element -/
+def element_node_binding_global_handle_map_t_Entry : Std.Element :=
+  Std.Element.mk size_of_node_binding_global_handle_map_t_Entry true (fun p => zero size_of_node_binding_global_handle_map_t_Entry p) (fun p q => copy size_of_node_binding_global_handle_map_t_Entry p q) (fun p q => copy size_of_node_binding_global_handle_map_t_Entry p q) (fun p q => copy size_of_node_binding_global_handle_map_t_Entry p q) (fun p q => copy size_of_node_binding_global_handle_map_t_Entry p q) (fun _ => pure ())
 
 /-- `std::pair`, as an element -/
 def element_std_pair_2_6 : Std.Element :=
-  Std.Element.mk size_of_std_pair_22 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_22 p q) (fun p q => copy size_of_std_pair_22 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
+  Std.Element.mk size_of_std_pair_22 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := element_node_binding_global_handle_map_t_Entry) (second := 8) p) (fun p q => copy size_of_std_pair_22 p q) (fun p q => copy size_of_std_pair_22 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `node::CleanupQueue::CleanupHookCallback`, as an element -/
 def element_node_CleanupQueue_CleanupHookCallback_5 : Std.Element :=
@@ -966,10 +971,6 @@ def Std.targetCopied_34 (p : Ptr) : M Ptr := do
 def Std.targetEnded_34 (p : Ptr) : M Unit := do
   Std.Element.finish ((Std.Element.plain 8 "Ptr")) p
   free p
-
-/-- `std::pair`, as an element -/
-def element_std_pair_4_2 : Std.Element :=
-  Std.Element.mk size_of_std_pair_11 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_11 p q) (fun p q => copy size_of_std_pair_11 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `a part of an object, from its arguments`, made here -/
 def Std.made_150 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
@@ -995,10 +996,6 @@ def Std.called_150 (result : Ptr) (c : Ptr) : M Unit := do
 /-- `kNodeContextTagPtr`, made here -/
 def begin_kNodeContextTagPtr : M Unit := do
   store (Ptr.to 726 0) (Ptr.to 7610 0)
-
-/-- `std::pair`, as an element -/
-def element_std_pair_3_3 : Std.Element :=
-  Std.Element.mk size_of_std_pair_15 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_15 p q) (fun p q => copy size_of_std_pair_15 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `a part of an object, from its arguments`, made here -/
 def Std.made_154 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
@@ -1076,12 +1073,13 @@ def Std.made_171 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
 
 /-- `std::pair`, as an element -/
 def element_std_pair_27 : Std.Element :=
-  Std.Element.mk size_of_std_pair_4 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
+  Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `how the library compares an element with a value`, made here -/
-def Std.equal_12 (outside : Outside) (a : Ptr) (b : Ptr) : M Bool := do
-  let t1 : Bool ← outside.v8.v8_Local_operatorIsIs_2_3 a b
-  return t1
+def Std.equal_18 (a : Ptr) (b : Ptr) : M Bool := do
+  let t1 : Ptr ← load Ptr a
+  let t2 : Ptr ← load Ptr b
+  return (t1 == t2)
 
 /-- ``second` of a pair, from the arguments`, made here -/
 def Std.assigned_20 (p : Ptr) (v : Ptr) : M Unit := do
@@ -1094,7 +1092,7 @@ def Std.made_172 (p : Ptr) (args : Ptr) : M Unit := do
 
 /-- `std::pair`, as an element -/
 def element_std_pair_3_4 : Std.Element :=
-  Std.Element.mk size_of_std_pair_10 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_10 p q) (fun p q => copy size_of_std_pair_10 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
+  Std.Element.mk size_of_std_pair_10 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 4 "Int32")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_10 p q) (fun p q => copy size_of_std_pair_10 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `a part of an object, from its arguments`, made here -/
 def Std.made_174 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
@@ -1162,6 +1160,11 @@ def Std.equal_8 (a : Ptr) (b : Ptr) : M Bool := do
   let t1 : Int8 ← load Int8 a
   let t2 : Int8 ← load Int8 b
   return ((cast Int32 t1) == (cast Int32 t2))
+
+/-- `how the library compares an element with a value`, made here -/
+def Std.equal_17 (a : Ptr) (b : Ptr) : M Bool := do
+  let t1 : Bool ← std_char_char_traits_allocator.operatorIsIs a b
+  return t1
 
 /-- `a part of an object, from its arguments`, made here -/
 def Std.made_229 (outside : Outside) (p : Ptr) : M Unit := do
@@ -1231,7 +1234,7 @@ def Std.made_186 (p : Ptr) (args : Ptr) : M Unit := do
 
 /-- `std::pair`, as an element -/
 def element_std_pair_30 : Std.Element :=
-  Std.Element.mk size_of_std_pair_4 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
+  Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `a part of an object, from its arguments`, made here -/
 def Std.made_187 (p : Ptr) (args : Ptr) : M Unit := do
@@ -1310,20 +1313,15 @@ def Std.equal_7 (a : Ptr) (b : Ptr) : M Bool := do
 
 /-- `std::pair`, as an element -/
 def element_std_pair_31 : Std.Element :=
-  Std.Element.mk size_of_std_pair_4 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
-
-/-- `a part of an object, from its arguments`, made here -/
-def Std.made_195 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
-  let t1 : UInt32 ← load UInt32 u2
-  store p t1
-
-/-- `std::pair`, as an element -/
-def element_std_pair_32 : Std.Element :=
-  Std.Element.mk size_of_std_pair_4 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
+  Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- ``second` of a pair, from the arguments`, made here -/
 def Std.assigned_25 (p : Ptr) (obj : Ptr) (new_value : Ptr) : M Unit := do
   store p Ptr.null
+
+/-- `std::pair`, as an element -/
+def element_std_pair_32 : Std.Element :=
+  Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `uv_dirent_s`, as an element -/
 def element_uv_dirent_s : Std.Element :=
@@ -1331,7 +1329,7 @@ def element_uv_dirent_s : Std.Element :=
 
 /-- `std::pair`, as an element -/
 def element_std_pair_33 : Std.Element :=
-  Std.Element.mk size_of_std_pair_4 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
+  Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `find_if`, made here -/
 def begin_find_if : M Unit := do
@@ -1366,6 +1364,10 @@ def Std.targetEnded_36 (p : Ptr) : M Unit := do
   Std.Element.finish (element_node_fs_unnamed_CopyDirRecursive_type) p
   free p
 
+/-- `node::fs::(anonymous namespace)::ReadDirEntry`, as an element -/
+def element_node_fs_unnamed_ReadDirEntry : Std.Element :=
+  Std.Element.mk size_of_node_fs_unnamed_ReadDirEntry true (fun _ => Std.noSuch "`node::fs::(anonymous namespace)::ReadDirEntry::ReadDirEntry`, which nobody uses") (fun p q => copy 10 p q) (fun p q => copy 10 p q) (fun p q => copy 10 p q) (fun p q => copy 10 p q) (fun _ => pure ())
+
 /-- `a part of an object, from its arguments`, made here -/
 def Std.made_215 (p : Ptr) (args : Ptr) : M Unit := do
   let t1 : Int64 ← load Int64 args
@@ -1373,7 +1375,7 @@ def Std.made_215 (p : Ptr) (args : Ptr) : M Unit := do
 
 /-- `std::pair`, as an element -/
 def element_std_pair_34 : Std.Element :=
-  Std.Element.mk size_of_std_pair_4 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
+  Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `what `std::begin` calls`, made here -/
 def Std.called_228 (result : Ptr) (c : Ptr) : M Unit := do
@@ -1404,11 +1406,7 @@ def Std.equal_10 (a : Ptr) (b : Ptr) : M Bool := do
 
 /-- `std::pair`, as an element -/
 def element_std_pair_35 : Std.Element :=
-  Std.Element.mk size_of_std_pair_4 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
-
-/-- `std::pair`, as an element -/
-def element_std_pair_2_9 : Std.Element :=
-  Std.Element.mk size_of_std_pair_11 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_11 p q) (fun p q => copy size_of_std_pair_11 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
+  Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `what `std::begin` calls`, made here -/
 def Std.called_237 (result : Ptr) (c : Ptr) : M Unit := do
@@ -1426,7 +1424,7 @@ def begin_any_of : M Unit := do
 
 /-- `std::pair`, as an element -/
 def element_std_pair_3_5 : Std.Element :=
-  Std.Element.mk size_of_std_pair_4 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
+  Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `node::CleanupQueue::CleanupHookCallback`, as an element -/
 def element_node_CleanupQueue_CleanupHookCallback_6 : Std.Element :=
@@ -1445,13 +1443,18 @@ def element_v8_Global_SharedArrayBuffer.fresh (outside : Outside) (p : Ptr) : M 
 def element_v8_internal_LocalUnchecked_ArrayBuffer (outside : Outside) : Std.Element :=
   Std.Element.mk size_of_v8_internal_LocalUnchecked_ArrayBuffer true (fun p => outside.v8.v8_internal_LocalUnchecked_LocalUnchecked_3 p) (fun p q => copy size_of_v8_internal_LocalUnchecked_ArrayBuffer p q) (fun p q => copy size_of_v8_internal_LocalUnchecked_ArrayBuffer p q) (fun p q => copy size_of_v8_internal_LocalUnchecked_ArrayBuffer p q) (fun p q => copy size_of_v8_internal_LocalUnchecked_ArrayBuffer p q) (fun _ => pure ())
 
+/-- `how the library compares an element with a value`, made here -/
+def Std.equal_12 (outside : Outside) (a : Ptr) (b : Ptr) : M Bool := do
+  let t1 : Bool ← outside.v8.v8_Local_operatorIsIs_2_3 a b
+  return t1
+
 /-- `v8::SharedValueConveyor`, as an element -/
 def element_v8_SharedValueConveyor (outside : Outside) : Std.Element :=
   Std.Element.mk size_of_v8_SharedValueConveyor false (fun _ => Std.noSuch "`SharedValueConveyor` without a value") (fun _ _ => Std.noSuch "`SharedValueConveyor` has none for `copy`") (fun p q => outside.v8.v8_SharedValueConveyor_SharedValueConveyor p q) (fun _ _ => Std.noSuch "`SharedValueConveyor` has none for `assign`") (fun p q => discard (outside.v8.v8_SharedValueConveyor_operatorIs p q)) (fun p => outside.v8.v8_SharedValueConveyor_end_SharedValueConveyor p)
 
 /-- `std::pair`, as an element -/
 def element_std_pair_3_6 : Std.Element :=
-  Std.Element.mk size_of_std_pair_4 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
+  Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `what `std::begin` calls`, made here -/
 def Std.called_249 (result : Ptr) (c : Ptr) : M Unit := do
@@ -1591,7 +1594,7 @@ def Std.assigned_35 (p : Ptr) (obj : Ptr) (new_value : Ptr) : M Unit := do
 
 /-- `std::pair`, as an element -/
 def element_std_pair_38 : Std.Element :=
-  Std.Element.mk size_of_std_pair_4 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
+  Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `what `std::begin` calls`, made here -/
 def Std.called_272 (result : Ptr) (c : Ptr) : M Unit := do
@@ -1605,7 +1608,7 @@ def Std.called_274 (result : Ptr) (c : Ptr) : M Unit := do
 
 /-- `std::pair`, as an element -/
 def element_std_pair_39 : Std.Element :=
-  Std.Element.mk size_of_std_pair_4 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
+  Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `the target of a function`, made here -/
 def Std.targetCopied_39 (p : Ptr) : M Ptr := do
@@ -1622,13 +1625,13 @@ def Std.targetEnded_39 (p : Ptr) : M Unit := do
 def element_node_CleanupQueue_CleanupHookCallback_8 : Std.Element :=
   Std.Element.mk size_of_node_CleanupQueue_CleanupHookCallback true (fun _ => Std.noSuch "`CleanupHookCallback` without a value") (fun p q => copy size_of_node_CleanupQueue_CleanupHookCallback p q) (fun p q => copy size_of_node_CleanupQueue_CleanupHookCallback p q) (fun p q => copy size_of_node_CleanupQueue_CleanupHookCallback p q) (fun p q => copy size_of_node_CleanupQueue_CleanupHookCallback p q) (fun _ => pure ())
 
-/-- `std::pair`, as an element -/
-def element_std_pair_40 : Std.Element :=
-  Std.Element.mk size_of_std_pair_4 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
-
 /-- ``second` of a pair, from the arguments`, made here -/
 def Std.assigned_36 (p : Ptr) (obj : Ptr) (new_value : Ptr) : M Unit := do
   store p Ptr.null
+
+/-- `std::pair`, as an element -/
+def element_std_pair_40 : Std.Element :=
+  Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `what `std::begin` calls`, made here -/
 def Std.called_280 (result : Ptr) (c : Ptr) : M Unit := do
@@ -1647,7 +1650,7 @@ def Std.made_300 (p : Ptr) (args : Ptr) : M Unit := do
 
 /-- `std::pair`, as an element -/
 def element_std_pair_2_12 : Std.Element :=
-  Std.Element.mk size_of_std_pair_4 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
+  Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `how the library compares an element with a value`, made here -/
 def Std.equal_16 (a : Ptr) (b : Ptr) : M Bool := do
@@ -1719,10 +1722,6 @@ def Std.made_311 (p : Ptr) (args : Ptr) : M Unit := do
   let t1 : Int32 ← load Int32 args
   store p t1
 
-/-- `std::pair`, as an element -/
-def element_std_pair_6_3 : Std.Element :=
-  Std.Element.mk size_of_std_pair_4 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
-
 /-- `what `std::begin` calls`, made here -/
 def Std.called_289 (result : Ptr) (c : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.begin_1270 result c -- :41
@@ -1743,79 +1742,12 @@ def Std.made_314 (p : Ptr) (args : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr args
   store p t1
 
-/-- `kInvalidAsyncId`, made here -/
-def begin_kInvalidAsyncId : M Unit := do
-  let t1 : Int32 ← negate (1 : Int32)
-  store (Ptr.to 18474 0) (Double.ofWhole t1)
-
-/-- `how the library compares an element with a value`, made here -/
-def Std.equal_17 (a : Ptr) (b : Ptr) : M Bool := do
-  let t1 : Bool ← std_char_char_traits_allocator.operatorIsIs a b
-  return t1
-
-/-- `the end of a shared std::__empty_state`, made here -/
-def Std.ended_74 (through : Through) (p : Ptr) : M Unit := do
-  let t1 : Ptr ← beginning p
-  through.virtual_ZNSt3__113__empty_stateIcED1Ev p
-  free t1
-
-/-- `std::array`, as an element -/
-def element_std_array_char_4 : Std.Element :=
-  Std.Element.mk size_of_std_array_char_4 true (fun p => zero size_of_std_array_char_4 p) (fun p q => copy size_of_std_array_char_4 p q) (fun p q => copy size_of_std_array_char_4 p q) (fun p q => copy size_of_std_array_char_4 p q) (fun p q => copy size_of_std_array_char_4 p q) (fun _ => pure ())
-
-/-- `std::pair`, as an element -/
-def element_std_pair_42 : Std.Element :=
-  Std.Element.mk size_of_std_pair_4 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
-
-/-- `what `std::begin` calls`, made here -/
-def Std.called_294 (result : Ptr) (c : Ptr) : M Unit := do
-  std.basic_string_char_char_traits_allocator.begin_1270 result c -- :41
-  return ()
-
-/-- `what `std::end` calls`, made here -/
-def Std.called_296 (result : Ptr) (c : Ptr) : M Unit := do
-  std.basic_string_char_char_traits_allocator.end__1276 result c -- :51
-  return ()
-
-/-- `a part of an object, from its arguments`, made here -/
-def Std.made_320 (p : Ptr) (args : Ptr) : M Unit := do
-  let t1 : Int8 ← load Int8 args
-  store p t1
-
-/-- ``second` of a pair, from the arguments`, made here -/
-def Std.assigned_43 (p : Ptr) (v : Ptr) : M Unit := do
-  discard (std.basic_string_char_char_traits_allocator.operatorIs_1243 p v)
-
-/-- `node::url_pattern::URLPattern::URLPatternResult::ToJSValue::type`, as an element -/
-def element_node_url_pattern_URLPattern_URLPatternResult_ToJSValue_type : Std.Element :=
-  Std.Element.mk size_of_node_url_pattern_URLPattern_URLPatternResult_ToJSValue_type true (fun _ => Std.noSuch "`` without a value") (fun p q => copy size_of_node_url_pattern_URLPattern_URLPatternResult_ToJSValue_type p q) (fun p q => copy size_of_node_url_pattern_URLPattern_URLPatternResult_ToJSValue_type p q) (fun _ _ => Std.noSuch "`` has none for `assign`") (fun _ _ => Std.noSuch "`` has none for `moveAssign`") (fun _ => pure ())
-
-/-- `ada::url_pattern_options`, as an element -/
-def element_ada_url_pattern_options : Std.Element :=
-  Std.Element.mk size_of_ada_url_pattern_options true (fun _ => Std.noSuch "`ada::url_pattern_options::url_pattern_options`, which nobody uses") (fun p q => copy size_of_ada_url_pattern_options p q) (fun p q => copy size_of_ada_url_pattern_options p q) (fun p q => copy size_of_ada_url_pattern_options p q) (fun p q => copy size_of_ada_url_pattern_options p q) (fun _ => pure ())
-
-/-- `the target of a function`, made here -/
-def Std.targetCopied_43 (p : Ptr) : M Ptr := do
-  let q : Ptr ← alloc (Std.Element.size (element_node_url_pattern_URLPattern_URLPatternResult_ToJSValue_type))
-  Std.Element.copy (element_node_url_pattern_URLPattern_URLPatternResult_ToJSValue_type) q p
-  return q
-
-/-- `the target of a function`, made here -/
-def Std.targetEnded_43 (p : Ptr) : M Unit := do
-  Std.Element.finish (element_node_url_pattern_URLPattern_URLPatternResult_ToJSValue_type) p
-  free p
-
-/-- `a part of an object, from its arguments`, made here -/
-def Std.made_331 (p : Ptr) (args : Ptr) : M Unit := do
-  let t1 : Int8 ← load Int8 args
-  store p t1
-
 /-- ``second` of a pair, from the arguments`, made here -/
 def Std.assigned_46 (p : Ptr) (obj : Ptr) (new_value : Ptr) : M Unit := do
   store p Ptr.null
 
 /-- `a part of an object, from its arguments`, made here -/
-def Std.made_335 (outside : Outside) (p : Ptr) : M Unit := do
-  outside.v8.v8_HeapStatistics_HeapStatistics p
+def Std.made_338 (p : Ptr) : M Unit := do
+  zero size_of_type p
 
 end NodeProgram.Gen

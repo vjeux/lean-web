@@ -3,7 +3,6 @@ import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader
 import NodeProgram.Gen.SrcNodePlatform
 import NodeProgram.Gen.LibraryVectorVectorHeader
-import NodeProgram.Gen.LibraryUnorderedMap
 import NodeProgram.Gen.DepsUvSrcUnixCore2
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcNodeMutexHeader
@@ -13,7 +12,6 @@ import NodeProgram.Gen.LibraryVectorVectorHeader2
 import NodeProgram.Gen.SrcNodeMutexHeader2
 import NodeProgram.Gen.LibraryHashTable
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader3
-import NodeProgram.Gen.LibraryVectorVectorHeader3
 import NodeProgram.Gen.LibraryQueue
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -92,29 +90,6 @@ def node.TaskQueue_Task.PopTask (through : Through) (result : Ptr) (this : Ptr) 
   std.priority_queue_Item_vector_ItemCompare.pop_3 through (this +ₚ at_node_TaskQueue_Task_task_queue) -- :827
   return () -- :828
 
-/-- `node::TaskQueue::Locked::PopAll`, src/node_platform.cc:880 :883 -/
-def TaskQueue.Locked.PopAll_3.loop_883 (through : Through) (result : Ptr) (this : Ptr) : M Unit := do
-  for _ in Rounds.mk do -- :883
-    let t3 : Ptr ← load Ptr (this +ₚ at_TaskQueue_Locked_queue)
-    let t4 : Bool ← std.priority_queue_Item_vector_ItemCompare.empty (t3 +ₚ at_node_TaskQueue_Task_task_queue)
-    if !(!t4) then
-      break
-    let t5 : Ptr ← alloc size_of_std_unique_ptr_Task_default_delete -- :884
-    let t6 : Ptr ← load Ptr (this +ₚ at_TaskQueue_Locked_queue)
-    node.TaskQueue_Task.PopTask through t5 t6
-    std.vector_unique_ptr_allocator.push_back_454_5 through result t5
-    std.unique_ptr_Task_default_delete.end_unique_ptr through t5
-  return ()
-
-/-- `node::TaskQueue::Locked::PopAll`, src/node_platform.cc:880 -/
-def TaskQueue.Locked.PopAll_3 (through : Through) (result : Ptr) (this : Ptr) : M Unit := do
-  std.vector_unique_ptr_allocator.vector_133_9 through result -- :881
-  let t1 : Ptr ← load Ptr (this +ₚ at_TaskQueue_Locked_queue) -- :882
-  let t2 : UInt64 ← std.priority_queue_Item_vector_ItemCompare.size_3 through (t1 +ₚ at_node_TaskQueue_Task_task_queue)
-  std.vector_unique_ptr_allocator.reserve_3 through result t2
-  TaskQueue.Locked.PopAll_3.loop_883 through result this -- :883
-  return () -- :886
-
 /-- `node::NodePlatform::GetTracingController`, src/node_platform.cc:792 -/
 def node.NodePlatform.GetTracingController (outside : Outside) (through : Through) (this : Ptr) : M Ptr := do
   let t1 : Ptr ← load Ptr (this +ₚ at_node_NodePlatform_tracing_controller) -- :793
@@ -142,7 +117,7 @@ def DelayedTaskScheduler.ScheduleTask.ScheduleTask_197 (through : Through) (this
   v8.Task.Task_50 this
   store this (Ptr.code 2885)
   store (this +ₚ at_DelayedTaskScheduler_ScheduleTask_scheduler) scheduler'
-  std.unique_ptr.unique_ptr_221_25 through (this +ₚ at_DelayedTaskScheduler_ScheduleTask_task) task
+  std.unique_ptr.unique_ptr_221_27 through (this +ₚ at_DelayedTaskScheduler_ScheduleTask_task) task
   store (this +ₚ at_DelayedTaskScheduler_ScheduleTask_delay_in_seconds) delay_in_seconds'
 
 /-- `node::PerIsolatePlatformData::DecreaseHandleCount`, src/node_platform.cc:464 -/
@@ -173,53 +148,27 @@ def FlushForegroundTasksInternal.operatorCall.operatorCall (outside : Outside) (
   let mut handle'2 : Ptr := handle'
   let task : Ptr ← alloc size_of_std_unique_ptr_128 -- :678
   let t1 : Ptr ← load Ptr (handle'2 +ₚ at_uv_handle_s_data)
-  std.unique_ptr.unique_ptr_202_58 through task t1
+  std.unique_ptr.unique_ptr_202_65 through task t1
   let t2 : Ptr ← std.unique_ptr.operatorMinusMore task -- :680
   let t3 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (t2 +ₚ at_node_DelayedTask_platform_data)
   node.PerIsolatePlatformData.DecreaseHandleCount outside through t3
-  std.unique_ptr.end_unique_ptr_137 through task
+  std.unique_ptr.end_unique_ptr_179 through task
 
-/-- `node::PerIsolatePlatformData::AddShutdownCallback`, src/node_platform.cc:432 -/
-def node.PerIsolatePlatformData.AddShutdownCallback (this : Ptr) (callback : Ptr) (data' : Ptr) : M Unit := do
-  let mut callback' : Ptr := callback
-  let mut data'2 : Ptr := data'
-  let t1 : Ptr ← alloc size_of_node_PerIsolatePlatformData_ShutdownCallback -- :434
-  store (t1 +ₚ at_PerIsolatePlatformData_ShutdownCallback_cb) callback'
-  store (t1 +ₚ at_PerIsolatePlatformData_ShutdownCallback_data) data'2
-  let t2 : Ptr ← std.vector.emplace_back_7 (this +ₚ at_node_PerIsolatePlatformData_shutdown_callbacks) t1
+/-- `node::PerIsolatePlatformData::FlushForegroundTasksInternal::::operator()::::__invoke`, src/node_platform.cc:677 -/
+def FlushForegroundTasksInternal.operatorCall.invoke (outside : Outside) (through : Through) (a0 : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_node_PerIsolatePlatformData_FlushForegroundTasksInternal_operatorCall
+  FlushForegroundTasksInternal.operatorCall.operatorCall outside through t1 a0
 
-/-- `node::NodePlatform::AddIsolateFinishedCallback`, src/node_platform.cc:540 -/
-def node.NodePlatform.AddIsolateFinishedCallback (outside : Outside) (through : Through) (this : Ptr) (isolate : Ptr) (cb : Ptr) (data' : Ptr) : M Unit := do
-  let at_isolate : Ptr ← alloc 8
-  store at_isolate isolate
-  let mut cb' : Ptr := cb
-  let mut data'2 : Ptr := data'
-  let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :542
-  MutexBase.ScopedLock.ScopedLock_297 outside lock (this +ₚ at_node_NodePlatform_per_isolate_mutex)
-  let it : Ptr ← alloc size_of_std_hash_map_iterator___hash_iterator_29 -- :543
-  std.unordered_map.find_1393 it (this +ₚ at_node_NodePlatform_per_isolate) at_isolate
-  let t1 : Ptr ← alloc size_of_std_hash_map_iterator___hash_iterator_29 -- :544
-  std.unordered_map.end__1224 t1 (this +ₚ at_node_NodePlatform_per_isolate)
-  let t2 : Bool ← std.hash_map_iterator___hash_iterator.operatorIsIs it t1
-  if t2 then
-    through.byPointer_Ptr_Unit cb' data'2 -- :545
-    MutexBase.ScopedLock.end_ScopedLock outside lock -- :546
-    return ()
-  let t3 : Ptr ← std.hash_map_iterator___hash_iterator.operatorMinusMore it -- :548
-  let t4 : Bool ← std.shared_ptr_Data.operator_bool ((t3 +ₚ at_std_pair_second_18) +ₚ at_std_pair_second_17)
-  if (!t4) then
-    let t5 : Bool ← load Bool (Ptr.to 17115 0)
-    if !t5 then
-      store ((Ptr.to 17112 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17113 0)
-      store ((Ptr.to 17112 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17114 0)
-      store ((Ptr.to 17112 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17116 0)
-      store (Ptr.to 17115 0) true
-    node.Assert outside through (Ptr.to 17112 0)
-    stop (.check "line 548")
-  let t6 : Ptr ← std.hash_map_iterator___hash_iterator.operatorMinusMore it -- :549
-  let t7 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore ((t6 +ₚ at_std_pair_second_18) +ₚ at_std_pair_second_17)
-  node.PerIsolatePlatformData.AddShutdownCallback t7 cb' data'2
-  MutexBase.ScopedLock.end_ScopedLock outside lock
+/-- `node::WorkerThreadsTaskRunner::NumberOfWorkerThreads`, src/node_platform.cc:337 -/
+def node.WorkerThreadsTaskRunner.NumberOfWorkerThreads (this : Ptr) : M Int32 := do
+  let t1 : UInt64 ← std.vector_unique_ptr_allocator.size_8 (this +ₚ at_node_WorkerThreadsTaskRunner_threads) -- :338
+  return (cast Int32 t1)
+
+/-- `node::NodePlatform::NumberOfWorkerThreads`, src/node_platform.cc:580 -/
+def node.NodePlatform.NumberOfWorkerThreads (this : Ptr) : M Int32 := do
+  let t1 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (this +ₚ at_node_NodePlatform_worker_thread_task_runner) -- :581
+  let t2 : Int32 ← node.WorkerThreadsTaskRunner.NumberOfWorkerThreads t1
+  return t2
 
 /-- `node::PerIsolatePlatformData::Shutdown::::operator()`, src/node_platform.cc:452 -/
 def PerIsolatePlatformData.Shutdown.operatorCall (outside : Outside) (through : Through) (this : Ptr) (handle' : Ptr) : M Unit := do
@@ -232,6 +181,11 @@ def PerIsolatePlatformData.Shutdown.operatorCall (outside : Outside) (through : 
   node.PerIsolatePlatformData.DecreaseHandleCount outside through platform_data -- :457
   std.shared_ptr_Histogram.reset_608 through (platform_data +ₚ at_node_PerIsolatePlatformData_self_reference) -- :458
   std.unique_ptr_uv_async_s_default_delete.end_unique_ptr flush_tasks
+
+/-- `node::PerIsolatePlatformData::Shutdown::::__invoke`, src/node_platform.cc:452 -/
+def PerIsolatePlatformData.Shutdown.invoke (outside : Outside) (through : Through) (a0 : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_node_PerIsolatePlatformData_Shutdown
+  PerIsolatePlatformData.Shutdown.operatorCall outside through t1 a0
 
 /-- `node::PerIsolatePlatformData::PostIdleTaskImpl`, src/node_platform.cc:360 -/
 def node.PerIsolatePlatformData.PostIdleTaskImpl (outside : Outside) (through : Through) (this : Ptr) (task : Ptr) (location : Ptr) : M Unit := do
@@ -247,7 +201,7 @@ def node.PerIsolatePlatformData.PostIdleTaskImpl (outside : Outside) (through : 
 /-- `node::WorkerThreadsTaskRunner::DelayedTaskScheduler::ScheduleTask::~ScheduleTask`, src/node_platform.cc:195 -/
 def DelayedTaskScheduler.ScheduleTask.end_ScheduleTask (through : Through) (this : Ptr) : M Unit := do
   store this (Ptr.code 2885)
-  std.unique_ptr.end_unique_ptr_138 through (this +ₚ at_DelayedTaskScheduler_ScheduleTask_task) -- :195
+  std.unique_ptr.end_unique_ptr_180 through (this +ₚ at_DelayedTaskScheduler_ScheduleTask_task) -- :195
   v8.Task.end_Task this
 
 /-- `node::WorkerThreadsTaskRunner::DelayedTaskScheduler::StopTask::~StopTask`, src/node_platform.cc:177 -/

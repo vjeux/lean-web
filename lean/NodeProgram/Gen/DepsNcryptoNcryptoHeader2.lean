@@ -5,7 +5,6 @@ import NodeProgram.Gen.DepsNcryptoNcryptoHeader
 import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.DepsNcryptoNcrypto
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
-import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.LibraryOptional2
 import NodeProgram.Gen.LibraryArray
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader4
@@ -71,7 +70,7 @@ def ncrypto.Cipher.Cipher_523 (through : Through) (this : Ptr) (cipher : Ptr) : 
 
 /-- `ncrypto::CipherCtxPointer::CipherCtxPointer`, deps/ncrypto/ncrypto.h:1055 -/
 def ncrypto.CipherCtxPointer.CipherCtxPointer_1055 (through : Through) (this : Ptr) : M Unit := do
-  std.unique_ptr.unique_ptr_196_10 through (this +ₚ at_ncrypto_CipherCtxPointer_ctx)
+  std.unique_ptr.unique_ptr_196_9 through (this +ₚ at_ncrypto_CipherCtxPointer_ctx)
 
 /-- `ncrypto::SSLPointer::SSLPointer`, deps/ncrypto/ncrypto.h:1581 -/
 def ncrypto.SSLPointer.SSLPointer_1581 (through : Through) (this : Ptr) : M Unit := do
@@ -179,7 +178,7 @@ def ncrypto.X509NameAttribute.X509NameAttribute_1666 (this : Ptr) (unnamed' : Pt
 
 /-- `ncrypto::X509NameAttribute::~X509NameAttribute`, deps/ncrypto/ncrypto.h:1666 -/
 def ncrypto.X509NameAttribute.end_X509NameAttribute (this : Ptr) : M Unit := do
-  std.optional_string.end_optional (this +ₚ at_ncrypto_X509NameAttribute_value) -- :1666
+  std.optional_string.end_optional_2 (this +ₚ at_ncrypto_X509NameAttribute_value) -- :1666
   std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_ncrypto_X509NameAttribute_oid)
 
 /-- `ncrypto::KeyAlgorithm::KeyAlgorithm`, deps/ncrypto/ncrypto.h:1163 :1169 -/
@@ -751,7 +750,7 @@ def Cipher.CipherParams.end_CipherParams (through : Through) (this : Ptr) : M Un
 /-- `ncrypto::Cipher::operator=`, deps/ncrypto/ncrypto.h:526 -/
 def ncrypto.Cipher.operatorIs_526 (through : Through) (this : Ptr) (cipher : Ptr) : M Ptr := do
   let mut cipher' : Ptr := cipher
-  std.unique_ptr.reset_18 through (this +ₚ at_ncrypto_Cipher_fetched_cipher) Ptr.null -- :528
+  std.unique_ptr.reset_9 through (this +ₚ at_ncrypto_Cipher_fetched_cipher) Ptr.null -- :528
   let t1 : Ptr := cipher' -- :530
   store (this +ₚ at_ncrypto_Cipher_cipher) t1
   return this -- :531
@@ -769,7 +768,7 @@ def ncrypto.X509Name.end_ (result : Ptr) (this : Ptr) : M Unit := do
 
 /-- `ncrypto::SSLCtxPointer::SSLCtxPointer`, deps/ncrypto/ncrypto.h:1546 -/
 def ncrypto.SSLCtxPointer.SSLCtxPointer_1546 (through : Through) (this : Ptr) : M Unit := do
-  std.unique_ptr.unique_ptr_196_3 through (this +ₚ at_ncrypto_SSLCtxPointer_ctx)
+  std.unique_ptr.unique_ptr_196_19 through (this +ₚ at_ncrypto_SSLCtxPointer_ctx)
 
 /-- `ncrypto::Result::~Result`, deps/ncrypto/ncrypto.h:292 -/
 def ncrypto.Result.end_Result_3 (outside : Outside) (this : Ptr) : M Unit := do
@@ -781,8 +780,8 @@ def ncrypto.Result_RawJwkData_RawExportError.end_Result (outside : Outside) (thi
 
 /-- `ncrypto::Dsa::~Dsa`, deps/ncrypto/ncrypto.h:632 -/
 def ncrypto.Dsa.end_Dsa (through : Through) (this : Ptr) : M Unit := do
-  std.unique_ptr_evp_md_st_FunctionDeleter.end_unique_ptr through (this +ₚ at_ncrypto_Dsa_q) -- :632
-  std.unique_ptr_evp_md_st_FunctionDeleter.end_unique_ptr through (this +ₚ at_ncrypto_Dsa_p)
+  std.unique_ptr_bignum_st_FunctionDeleter.end_unique_ptr_2 through (this +ₚ at_ncrypto_Dsa_q) -- :632
+  std.unique_ptr_bignum_st_FunctionDeleter.end_unique_ptr_2 through (this +ₚ at_ncrypto_Dsa_p)
 
 /-- `ncrypto::EVPMDCtxPointer::digestInit`, deps/ncrypto/ncrypto.h:1952 -/
 def ncrypto.EVPMDCtxPointer.digestInit_1952 (outside : Outside) (this : Ptr) (digest : Ptr) : M Bool := do

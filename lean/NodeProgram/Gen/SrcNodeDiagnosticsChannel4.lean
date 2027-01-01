@@ -31,7 +31,7 @@ open Node.Cpp
 def diagnostics_channel.BindingData.SetChannelStatusCallback (through : Through) (this : Ptr) (index : UInt32) (cb : Ptr) : M Unit := do
   let at_index : Ptr ← alloc 4
   store at_index index
-  let t1 : Ptr ← std.unordered_map.operatorAt_1741_10 through (this +ₚ at_diagnostics_channel_BindingData_channel_status_callbacks) at_index -- :142
+  let t1 : Ptr ← std.unordered_map.operatorAt_1741_34 through (this +ₚ at_diagnostics_channel_BindingData_channel_status_callbacks) at_index -- :142
   let t2 : Ptr ← std.function.operatorIs_967 through t1 cb
 
 /-- `node::diagnostics_channel::BindingData::BindingData`, src/node_diagnostics_channel.cc:28 -/
@@ -50,7 +50,7 @@ def diagnostics_channel.BindingData.BindingData_28 (outside : Outside) (through 
   std.unordered_map.unordered_map_1100 (this +ₚ at_diagnostics_channel_BindingData_channel_indices)
   v8.Global_Function.Global_354 (this +ₚ at_diagnostics_channel_BindingData_link_callback)
   v8.Global_FunctionTemplate.Global_354 (this +ₚ at_diagnostics_channel_BindingData_channel_wrap_template)
-  std.vector.vector_133_7 outside through (this +ₚ at_diagnostics_channel_BindingData_channels)
+  std.vector.vector_133_10 outside through (this +ₚ at_diagnostics_channel_BindingData_channels)
   store (this +ₚ at_diagnostics_channel_BindingData_internal_field_info) Ptr.null
   std.unordered_map.unordered_map_1100 (this +ₚ at_diagnostics_channel_BindingData_channel_status_callbacks)
   if (info' == Ptr.null) then -- :36
@@ -85,11 +85,11 @@ def diagnostics_channel.BindingData.Serialize (this : Ptr) (index : Int32) : M P
 def diagnostics_channel.BindingData.end_BindingData (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   store this (Ptr.code 2778)
   diagnostics_channel.BindingData.DetachChannels this -- :59
-  std.unordered_map.end_unordered_map_11 through (this +ₚ at_diagnostics_channel_BindingData_channel_status_callbacks)
-  std.vector.end_vector_10 outside through (this +ₚ at_diagnostics_channel_BindingData_channels)
+  std.unordered_map.end_unordered_map_19 through (this +ₚ at_diagnostics_channel_BindingData_channel_status_callbacks)
+  std.vector.end_vector_13 outside through (this +ₚ at_diagnostics_channel_BindingData_channels)
   v8.Global_FunctionTemplate.end_Global outside (this +ₚ at_diagnostics_channel_BindingData_channel_wrap_template)
   v8.Global_Function.end_Global outside (this +ₚ at_diagnostics_channel_BindingData_link_callback)
-  std.unordered_map.end_unordered_map_12 (this +ₚ at_diagnostics_channel_BindingData_channel_indices)
+  std.unordered_map.end_unordered_map_20 (this +ₚ at_diagnostics_channel_BindingData_channel_indices)
   node.AliasedBufferBase_unsigned_int_Uint32Array.end_AliasedBufferBase outside (this +ₚ at_diagnostics_channel_BindingData_subscribers)
   node.SnapshotableObject.end_SnapshotableObject outside through this
 

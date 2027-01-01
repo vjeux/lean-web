@@ -7,13 +7,14 @@ import NodeProgram.Gen.LibraryMemorySharedPtrHeader
 import NodeProgram.Gen.SrcUtilHeader
 import NodeProgram.Gen.SrcBaseObjectInlHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
+import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
 import NodeProgram.Gen.SrcNodeRealmInlHeader
 import NodeProgram.Gen.LibraryUnorderedMap
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
-import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcUtilHeader2
+import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcUtilHeader3
 import NodeProgram.Gen.SrcNodeErrorsHeader
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
@@ -25,12 +26,13 @@ import NodeProgram.Gen.SrcNodeBlobHeader
 import NodeProgram.Gen.LibraryAlgorithmCopyHeader
 import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.SrcNodeErrorsHeader2
+import NodeProgram.Gen.LibraryVectorVectorHeader3
 import NodeProgram.Gen.SrcBaseObjectInlHeader4
+import NodeProgram.Gen.SrcUtilInlHeader6
 import NodeProgram.Gen.SrcNodeSnapshotable
 import NodeProgram.Gen.SrcNodeBinding
 import NodeProgram.Gen.SrcNodeBlob
 import NodeProgram.Gen.SrcMemoryTrackerInlHeader2
-import NodeProgram.Gen.LibraryVectorVectorHeader4
 import NodeProgram.Gen.SrcBaseObjectInlHeader6
 import NodeProgram.Gen.SrcNodeRealmInlHeader3
 import NodeProgram.Gen.LibraryVectorVectorHeader5
@@ -325,7 +327,7 @@ def node.Blob.Slice (outside : Outside) (through : Through) (result : Ptr) (this
   let t1 : Ptr ← alloc size_of_std_shared_ptr_DataQueue -- :293
   let t2 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (this +ₚ at_node_Blob_data_queue)
   let t3 : Ptr ← alloc size_of_std_optional_unsigned_long
-  std.optional_unsigned_long.optional_690_4 t3 at_end
+  std.optional_unsigned_long.optional_690_9 t3 at_end
   through.virtual_ZN4node9DataQueue5sliceEmNSt3__18optionalImEE t1 t2 start' t3
   node.Blob.Create outside through result env' t1
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through t1
@@ -450,7 +452,7 @@ def node.unnamed.Concat.loop_71 (outside : Outside) (through : Through) (isolate
     if !(decide ((cast UInt64 i) < count')) then
       break
     let val : Ptr ← alloc size_of_v8_Local_Value -- :72
-    let t12 : Ptr ← std.vector_Global_allocator.operatorAt_402 outside buffers (cast UInt64 i)
+    let t12 : Ptr ← std.vector_Global_allocator.operatorAt_402_5 outside buffers (cast UInt64 i)
     outside.v8.v8_PersistentBase_Get val t12 isolate
     let t13 : Ptr ← v8.Local_Value.operatorMinusMore val -- :73
     let t14 : Bool ← outside.v8.v8_Value_IsArrayBuffer t13
@@ -513,12 +515,12 @@ def node.unnamed.Concat.from_87 (outside : Outside) (through : Through) (args : 
   let t38 : Ptr ← alloc size_of_std_unique_ptr_60
   outside.v8.v8_ArrayBuffer_NewBackingStore t38 isolate total v8.BackingStoreInitializationMode.kUninitialized v8.BackingStoreOnFailureMode.kReturnNull
   std.shared_ptr_BackingStore.shared_ptr_517_15 store_ t38
-  std.unique_ptr.end_unique_ptr_94 outside t38
+  std.unique_ptr.end_unique_ptr_99 outside t38
   let t39 : Bool ← std.shared_ptr_Data.operator_bool store_ -- :92
   if (!t39) then
     node.THROW_ERR_MEMORY_ALLOCATION_FAILED_2 outside through isolate -- :93
     std.shared_ptr_EnvironmentOptions.end_shared_ptr through store_ -- :94
-    std.vector_Global_allocator.end_vector outside buffers
+    std.vector_Global_allocator.end_vector_5 outside buffers
     std.vector_View_allocator.end_vector through views'
     return ()
   let t40 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore store_ -- :96
@@ -537,8 +539,56 @@ def node.unnamed.Concat.from_87 (outside : Outside) (through : Through) (args : 
   outside.v8.v8_ReturnValue_Set_4_2 t59 t60
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through t61
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through store_
-  std.vector_Global_allocator.end_vector outside buffers
+  std.vector_Global_allocator.end_vector_5 outside buffers
   std.vector_View_allocator.end_vector through views'
   return ()
+
+/-- `node::(anonymous namespace)::Concat`, src/node_blob.cc:49 -/
+def node.unnamed.Concat (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← v8.FunctionCallbackInfo_Value.GetIsolate args -- :50
+  let mut isolate : Ptr := t1
+  let context : Ptr ← alloc size_of_v8_Local_Context -- :51
+  outside.v8.v8_Isolate_GetCurrentContext context isolate
+  let t2 : Ptr ← alloc size_of_v8_Local_Value -- :53
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t2 args (0 : Int32)
+  let t3 : Ptr ← v8.Local_Value.operatorMinusMore t2
+  let t4 : Bool ← outside.v8.v8_Value_IsArray t3
+  if (!t4) then
+    let t5 : Bool ← load Bool (Ptr.to 10724 0)
+    if !t5 then
+      store ((Ptr.to 10722 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10723 0)
+      store ((Ptr.to 10722 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1873 0)
+      store ((Ptr.to 10722 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10725 0)
+      store (Ptr.to 10724 0) true
+    node.Assert outside through (Ptr.to 10722 0)
+    stop (.check "line 53")
+  let array' : Ptr ← alloc size_of_v8_Local_Array -- :54
+  let t6 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t6 args (0 : Int32)
+  v8.Local_Value.As_6 array' t6
+  let views' : Ptr ← alloc size_of_std_vector_View_allocator -- :62
+  std.vector_View_allocator.vector_133 through views'
+  let mut total : UInt64 := (cast UInt64 (0 : Int32)) -- :63
+  let buffers : Ptr ← alloc size_of_std_vector_Global_allocator -- :65
+  std.vector_Global_allocator.vector_133_5 outside buffers
+  let t7 : Ptr ← alloc size_of_v8_Maybe_void -- :66
+  let t8 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t8 context
+  let t9 : Ptr ← alloc size_of_v8_Local_Array
+  v8.Local_Array.Local_360 t9 array'
+  node.FromV8Array outside t7 t8 t9 buffers
+  let t10 : Bool ← v8.Maybe_void.IsNothing t7
+  if t10 then
+    std.vector_Global_allocator.end_vector_5 outside buffers -- :67
+    std.vector_View_allocator.end_vector through views'
+    return ()
+  let t11 : UInt64 ← std.vector_Global_allocator.size_4 outside buffers -- :70
+  let mut count' : UInt64 := t11
+  let mut i : UInt32 := (cast UInt32 (0 : Int32)) -- :71
+  let loop_71 : (UInt64 × UInt32) ← node.unnamed.Concat.loop_71 outside through isolate views' total buffers count' i -- :71
+  total := loop_71.1
+  i := loop_71.2
+  let from_87 : Unit ← node.unnamed.Concat.from_87 outside through args isolate views' total buffers -- :87
+  return from_87
 
 end NodeProgram.Gen

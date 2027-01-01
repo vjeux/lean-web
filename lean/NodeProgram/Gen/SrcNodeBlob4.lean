@@ -8,7 +8,6 @@ import NodeProgram.Gen.SrcBaseObjectInlHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
 import NodeProgram.Gen.SrcNodeRealmInlHeader
-import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.LibraryUnorderedMap
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
@@ -23,21 +22,21 @@ import NodeProgram.Gen.SrcBaseObjectInlHeader3
 import NodeProgram.Gen.SrcNodeBlobHeader
 import NodeProgram.Gen.LibraryAlgorithmCopyHeader
 import NodeProgram.Gen.SrcEnvInlHeader2
+import NodeProgram.Gen.LibraryVectorVectorHeader3
 import NodeProgram.Gen.SrcBaseObjectInlHeader4
+import NodeProgram.Gen.SrcUtilInlHeader6
 import NodeProgram.Gen.SrcNodeBlob
 import NodeProgram.Gen.SrcEnvInlHeader3
-import NodeProgram.Gen.LibraryVectorVectorHeader4
 import NodeProgram.Gen.SrcNodeRealmInlHeader3
 import NodeProgram.Gen.SrcNodeBlobHeader2
 import NodeProgram.Gen.SrcPermissionPermission2
 import NodeProgram.Gen.SrcPermissionPermissionHeader
-import NodeProgram.Gen.SrcUtilInlHeader7
 import NodeProgram.Gen.SrcNodeBlob2
-import NodeProgram.Gen.LibraryMemoryUniquePtrHeader8
+import NodeProgram.Gen.LibraryMemoryUniquePtrHeader9
 import NodeProgram.Gen.SrcDataqueueQueue3
 import NodeProgram.Gen.SrcBaseObjectInlHeader7
 import NodeProgram.Gen.SrcNodeRealmInlHeader6
-import NodeProgram.Gen.LibraryUnorderedMap5
+import NodeProgram.Gen.LibraryUnorderedMap7
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -77,7 +76,7 @@ def node.BlobBindingData.revoke_data_object (outside : Outside) (through : Throu
 
 /-- `node::BlobBindingData::store_data_object`, src/node_blob.cc:562 -/
 def node.BlobBindingData.store_data_object (outside : Outside) (through : Through) (this : Ptr) (uuid : Ptr) (object : Ptr) : M Unit := do
-  let t1 : Ptr ← std.unordered_map.operatorAt_1741_9 outside through (this +ₚ at_node_BlobBindingData_data_objects) uuid -- :564
+  let t1 : Ptr ← std.unordered_map.operatorAt_1741_31 outside through (this +ₚ at_node_BlobBindingData_data_objects) uuid -- :564
   let t2 : Ptr ← BlobBindingData.StoredDataObject.operatorIs_130 outside through t1 object
 
 /-- `node::Blob::RevokeObjectURL`, src/node_blob.cc:485 -/
@@ -266,9 +265,9 @@ def node.Blob.StoreDataObject (outside : Outside) (through : Through) (args : Pt
 /-- `node::Blob::CloneForMessaging`, src/node_blob.cc:455 -/
 def node.Blob.CloneForMessaging (through : Through) (result : Ptr) (this : Ptr) : M Unit := do
   let t1 : Ptr ← alloc size_of_std_unique_ptr_98 -- :456
-  std.make_unique_90 through t1 (this +ₚ at_node_Blob_data_queue)
+  std.make_unique_92 through t1 (this +ₚ at_node_Blob_data_queue)
   std.unique_ptr.unique_ptr_229_3 through result t1
-  std.unique_ptr.end_unique_ptr_116 through t1
+  std.unique_ptr.end_unique_ptr_143 through t1
   return ()
 
 /-- `node::Blob::Reader::Create`, src/node_blob.cc:331 -/
@@ -364,7 +363,7 @@ def Blob.New.operatorCall (outside : Outside) (through : Through) (result : Ptr)
   let t10 : Ptr ← load Ptr this
   outside.v8.v8_ArrayBuffer_NewBackingStore t9 t10 byte_length' v8.BackingStoreInitializationMode.kUninitialized v8.BackingStoreOnFailureMode.kOutOfMemory
   std.shared_ptr_BackingStore.shared_ptr_517_15 store_' t9
-  std.unique_ptr.end_unique_ptr_94 outside t9
+  std.unique_ptr.end_unique_ptr_99 outside t9
   let t11 : Ptr ← v8.Local_ArrayBuffer.operatorMinusMore buf -- :225
   let t12 : Ptr ← outside.v8.v8_ArrayBuffer_Data t11
   let t13 : Ptr ← forward t12 (toInt byte_offset') 1
@@ -396,10 +395,10 @@ def node.Blob.New.part_246 (outside : Outside) (through : Through) (entries : Pt
   let t33 : Bool ← std.unique_ptr.operator_bool ret' -- :249
   if (!t33) then
     std.unique_ptr_Entry_default_delete.end_unique_ptr through ret'
-    std.vector_Global_allocator.end_vector outside sources
-    std.vector_unique_ptr_allocator.end_vector_4 through entries
+    std.vector_Global_allocator.end_vector_5 outside sources
+    std.vector_unique_ptr_allocator.end_vector_7 through entries
     return some ()
-  let t34 : Ptr ← std.vector_unique_ptr_allocator.operatorAt_402_4 through entries i -- :250
+  let t34 : Ptr ← std.vector_unique_ptr_allocator.operatorAt_402_5 through entries i -- :250
   let t35 : Ptr ← std.unique_ptr_Entry_default_delete.operatorIs_239 through t34 ret'
   std.unique_ptr_Entry_default_delete.end_unique_ptr through ret'
   return none
@@ -414,15 +413,15 @@ def node.Blob.New.part_252 (outside : Outside) (through : Through) (entries : Pt
   store blob t40
   let t41 : Ptr ← load Ptr blob
   if (t41 == Ptr.null) then
-    std.vector_Global_allocator.end_vector outside sources
-    std.vector_unique_ptr_allocator.end_vector_4 through entries
+    std.vector_Global_allocator.end_vector_5 outside sources
+    std.vector_unique_ptr_allocator.end_vector_7 through entries
     return some ()
   let t42 : Ptr ← alloc size_of_std_unique_ptr_Entry_default_delete -- :254
   let t43 : Ptr ← alloc size_of_std_shared_ptr_DataQueue
   let t44 : Ptr ← load Ptr blob
   std.shared_ptr_EnvironmentOptions.shared_ptr_473 t43 (t44 +ₚ at_node_Blob_data_queue)
   node.DataQueue.CreateDataQueueEntry outside through t42 t43
-  let t45 : Ptr ← std.vector_unique_ptr_allocator.operatorAt_402_4 through entries i
+  let t45 : Ptr ← std.vector_unique_ptr_allocator.operatorAt_402_5 through entries i
   let t46 : Ptr ← std.unique_ptr_Entry_default_delete.operatorIs_239 through t45 t42
   std.unique_ptr_Entry_default_delete.end_unique_ptr through t42
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through t43
@@ -470,7 +469,7 @@ def node.Blob.New.loop_205 (outside : Outside) (through : Through) (isolate : Pt
     if !(decide (i < count')) then
       break
     let entry : Ptr ← alloc size_of_v8_Local_Value -- :206
-    let t16 : Ptr ← std.vector_Global_allocator.operatorAt_402 outside sources i
+    let t16 : Ptr ← std.vector_Global_allocator.operatorAt_402_5 outside sources i
     outside.v8.v8_PersistentBase_Get entry t16 isolate
     let entryFromArrayBuffer : Ptr ← alloc size_of_node_Blob_New -- :208
     store entryFromArrayBuffer isolate
@@ -488,11 +487,11 @@ def node.Blob.New.loop_205 (outside : Outside) (through : Through) (isolate : Pt
       let t22 : Bool ← std.unique_ptr.operator_bool ret -- :243
       if (!t22) then
         std.unique_ptr_Entry_default_delete.end_unique_ptr through ret
-        std.vector_Global_allocator.end_vector outside sources
-        std.vector_unique_ptr_allocator.end_vector_4 through entries
+        std.vector_Global_allocator.end_vector_5 outside sources
+        std.vector_unique_ptr_allocator.end_vector_7 through entries
         back := some ()
         break
-      let t23 : Ptr ← std.vector_unique_ptr_allocator.operatorAt_402_4 through entries i -- :244
+      let t23 : Ptr ← std.vector_unique_ptr_allocator.operatorAt_402_5 through entries i -- :244
       let t24 : Ptr ← std.unique_ptr_Entry_default_delete.operatorIs_239 through t23 ret
       std.unique_ptr_Entry_default_delete.end_unique_ptr through ret
     else
@@ -537,7 +536,7 @@ def node.Blob.New (outside : Outside) (through : Through) (args : Ptr) : M Unit 
   let t10 : UInt32 ← outside.v8.v8_Array_Length t9
   std.vector_unique_ptr_allocator.vector_144 through entries (cast UInt64 t10)
   let sources : Ptr ← alloc size_of_std_vector_Global_allocator -- :199
-  std.vector_Global_allocator.vector_133 outside sources
+  std.vector_Global_allocator.vector_133_5 outside sources
   let t11 : Ptr ← alloc size_of_v8_Maybe_void -- :200
   let t12 : Ptr ← alloc size_of_v8_Local_Context
   v8.Local_Context.Local_360 t12 context
@@ -546,10 +545,10 @@ def node.Blob.New (outside : Outside) (through : Through) (args : Ptr) : M Unit 
   node.FromV8Array outside t11 t12 t13 sources
   let t14 : Bool ← v8.Maybe_void.IsNothing t11
   if t14 then
-    std.vector_Global_allocator.end_vector outside sources -- :201
-    std.vector_unique_ptr_allocator.end_vector_4 through entries
+    std.vector_Global_allocator.end_vector_5 outside sources -- :201
+    std.vector_unique_ptr_allocator.end_vector_7 through entries
     return ()
-  let t15 : UInt64 ← std.vector_Global_allocator.size_3 outside sources -- :204
+  let t15 : UInt64 ← std.vector_Global_allocator.size_4 outside sources -- :204
   let mut count' : UInt64 := t15
   let mut i : UInt64 := (cast UInt64 (0 : Int32)) -- :205
   let loop_205 : (Option Unit × UInt64) ← node.Blob.New.loop_205 outside through isolate env entries sources count' i -- :205
@@ -559,11 +558,11 @@ def node.Blob.New (outside : Outside) (through : Through) (args : Ptr) : M Unit 
   let blob' : Ptr ← alloc size_of_node_BaseObjectPtrImpl_Blob_0 -- :260
   let t50 : Ptr ← alloc size_of_std_shared_ptr_DataQueue
   let t51 : Ptr ← alloc size_of_std_vector_unique_ptr_allocator_2
-  std.vector_unique_ptr_allocator.vector_965_2 through t51 entries
+  std.vector_unique_ptr_allocator.vector_965_3 through t51 entries
   node.DataQueue.CreateIdempotent through t50 t51
   node.Blob.Create outside through blob' env t50
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through t50
-  std.vector_unique_ptr_allocator.end_vector_4 through t51
+  std.vector_unique_ptr_allocator.end_vector_7 through t51
   let t52 : Bool ← node.BaseObjectPtrImpl_Blob_0.operator_bool blob' -- :261
   if t52 then
     let t53 : Ptr ← alloc size_of_v8_ReturnValue_Value
@@ -573,8 +572,8 @@ def node.Blob.New (outside : Outside) (through : Through) (args : Ptr) : M Unit 
     node.BaseObject.object_51 outside t54 t55
     outside.v8.v8_ReturnValue_Set_3 t53 t54
   node.BaseObjectPtrImpl_Blob_0.end_BaseObjectPtrImpl outside through blob'
-  std.vector_Global_allocator.end_vector outside sources
-  std.vector_unique_ptr_allocator.end_vector_4 through entries
+  std.vector_Global_allocator.end_vector_5 outside sources
+  std.vector_unique_ptr_allocator.end_vector_7 through entries
   return ()
 
 /-- `node::Blob::CreatePerContextProperties`, src/node_blob.cc:149 -/
@@ -640,16 +639,16 @@ def node.unnamed.BlobFromFilePath (outside : Outside) (through : Through) (args 
     node.BufferValue.end_BufferValue path'
     return ()
   let entries : Ptr ← alloc size_of_std_vector_unique_ptr_allocator_2 -- :122
-  std.vector_unique_ptr_allocator.vector_133_2 through entries
-  std.vector_unique_ptr_allocator.push_back_454_2 through entries entry -- :123
+  std.vector_unique_ptr_allocator.vector_133_7 through entries
+  std.vector_unique_ptr_allocator.push_back_454_3 through entries entry -- :123
   let blob : Ptr ← alloc size_of_node_BaseObjectPtrImpl_Blob_0 -- :125
   let t16 : Ptr ← alloc size_of_std_shared_ptr_DataQueue
   let t17 : Ptr ← alloc size_of_std_vector_unique_ptr_allocator_2
-  std.vector_unique_ptr_allocator.vector_965_2 through t17 entries
+  std.vector_unique_ptr_allocator.vector_965_3 through t17 entries
   node.DataQueue.CreateIdempotent through t16 t17
   node.Blob.Create outside through blob env t16
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through t16
-  std.vector_unique_ptr_allocator.end_vector_4 through t17
+  std.vector_unique_ptr_allocator.end_vector_7 through t17
   let t18 : Bool ← node.BaseObjectPtrImpl_Blob_0.operator_bool blob
   if t18 then
     let vals : Ptr ← alloc (2 * size_of_v8_Local_Value) -- :127
@@ -672,7 +671,7 @@ def node.unnamed.BlobFromFilePath (outside : Outside) (through : Through) (args 
     outside.v8.v8_Array_New_2 t26 t27 t28 t29
     outside.v8.v8_ReturnValue_Set_5 t25 t26
   node.BaseObjectPtrImpl_Blob_0.end_BaseObjectPtrImpl outside through blob
-  std.vector_unique_ptr_allocator.end_vector_4 through entries
+  std.vector_unique_ptr_allocator.end_vector_7 through entries
   std.unique_ptr_Entry_default_delete.end_unique_ptr through entry
   node.BufferValue.end_BufferValue path'
 

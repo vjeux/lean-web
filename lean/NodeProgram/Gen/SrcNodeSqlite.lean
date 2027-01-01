@@ -11,14 +11,11 @@ import NodeProgram.Gen.SrcBaseObjectInlHeader
 import NodeProgram.Gen.DepsV8IncludeV8PrimitiveHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
-import NodeProgram.Gen.DepsV8IncludeV8ValueHeader
 import NodeProgram.Gen.LibraryVectorVectorHeader
-import NodeProgram.Gen.SrcUtilInlHeader3
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
-import NodeProgram.Gen.LibraryMap
-import NodeProgram.Gen.LibraryUtilityPairHeader
-import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcEnvInlHeader
+import NodeProgram.Gen.SrcUtilHeader2
+import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.LibraryAlgorithmMaxHeader
 import NodeProgram.Gen.DepsV8IncludeV8PersistentHandleHeader
 import NodeProgram.Gen.SrcUtilHeader3
@@ -29,6 +26,7 @@ import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
 import NodeProgram.Gen.SrcBaseObjectInlHeader2
 import NodeProgram.Gen.LibraryOptional2
 import NodeProgram.Gen.LibraryArray
+import NodeProgram.Gen.LibraryLimits
 import NodeProgram.Gen.LibraryFunctionalFunctionHeader
 import NodeProgram.Gen.SrcUtil2
 import NodeProgram.Gen.SrcBaseObjectInlHeader3
@@ -37,17 +35,15 @@ import NodeProgram.Gen.SrcNodeSqliteHeader
 import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.SrcNodeErrorsHeader2
 import NodeProgram.Gen.LibraryUnorderedSet
-import NodeProgram.Gen.LibraryUtilityPairHeader3
 import NodeProgram.Gen.SrcBaseObjectInlHeader4
 import NodeProgram.Gen.LibraryList
 import NodeProgram.Gen.SrcUtil3
-import NodeProgram.Gen.LibraryMap2
 import NodeProgram.Gen.SrcBaseObject4
-import NodeProgram.Gen.LibraryVectorVectorHeader4
+import NodeProgram.Gen.LibraryArray3
 import NodeProgram.Gen.SrcBaseObjectInlHeader6
 import NodeProgram.Gen.SrcNodeInternalsHeader2
 import NodeProgram.Gen.LibraryOptional5
-import NodeProgram.Gen.SrcNodeErrorsHeader4
+import NodeProgram.Gen.SrcEnvInlHeader4
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -89,46 +85,7 @@ def sqlite.Database.TrackStatement (this : Ptr) (statement : Ptr) : M Unit := do
   let at_statement : Ptr ← alloc 8
   store at_statement statement
   let t1 : Ptr ← alloc size_of_std_pair_38 -- :1833
-  std.unordered_set.insert_778_3 t1 (this +ₚ at_sqlite_Database_statements) at_statement
-
-/-- `node::sqlite::Statement::Statement`, src/node_sqlite.cc:3514 -/
-def sqlite.Statement.Statement_3514 (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) (object : Ptr) (db : Ptr) (stmt : Ptr) : M Unit := do
-  let mut env' : Ptr := env
-  let t1 : Ptr ← alloc size_of_v8_Local_Object
-  v8.Local_Object.Local_360 t1 object
-  node.BaseObject.BaseObject_35 outside through this env' t1
-  store this (Ptr.code 2916)
-  node.BaseObjectPtrImpl_Database_0.BaseObjectPtrImpl_235 (this +ₚ at_sqlite_Statement_db) db
-  std.unique_ptr.unique_ptr_221_16 through (this +ₚ at_sqlite_Statement_statement) stmt
-  store (this +ₚ at_sqlite_Statement_return_arrays) false
-  store (this +ₚ at_sqlite_Statement_reset_generation) (cast UInt64 (0 : Int32))
-  std.optional_map.optional_670 (this +ₚ at_sqlite_Statement_bare_named_params)
-  std.vector_Global_allocator.vector_133_5 outside (this +ₚ at_sqlite_Statement_cached_column_names)
-  let t2 : Int32 ← negate (1 : Int32)
-  store (this +ₚ at_sqlite_Statement_cached_column_names_reprepare_count) t2
-  v8.Global_DictionaryTemplate.Global_354 (this +ₚ at_sqlite_Statement_cached_row_template)
-  let t3 : Ptr ← node.BaseObjectPtrImpl_Database_0.operatorMinusMore (this +ₚ at_sqlite_Statement_db) -- :3519
-  sqlite.Database.TrackStatement t3 this
-  node.BaseObject.MakeWeak outside through this -- :3520
-  let t4 : Ptr ← node.BaseObjectPtrImpl_Database_0.operatorMinusMore (this +ₚ at_sqlite_Statement_db) -- :3521
-  let t5 : Bool ← sqlite.Database.use_big_ints t4
-  let t6 : Bool := t5
-  store (this +ₚ at_sqlite_Statement_use_big_ints) t6
-  let t7 : Ptr ← node.BaseObjectPtrImpl_Database_0.operatorMinusMore (this +ₚ at_sqlite_Statement_db) -- :3522
-  let t8 : Bool ← sqlite.Database.return_arrays t7
-  let t9 : Bool := t8
-  store (this +ₚ at_sqlite_Statement_return_arrays) t9
-  let t10 : Ptr ← node.BaseObjectPtrImpl_Database_0.operatorMinusMore (this +ₚ at_sqlite_Statement_db) -- :3523
-  let t11 : Bool ← sqlite.Database.allow_bare_named_params t10
-  let t12 : Bool := t11
-  store (this +ₚ at_sqlite_Statement_allow_bare_named_params) t12
-  let t13 : Ptr ← node.BaseObjectPtrImpl_Database_0.operatorMinusMore (this +ₚ at_sqlite_Statement_db) -- :3524
-  let t14 : Bool ← sqlite.Database.allow_unknown_named_params t13
-  let t15 : Bool := t14
-  store (this +ₚ at_sqlite_Statement_allow_unknown_named_params) t15
-  let t16 : Ptr ← alloc size_of_std_nullopt_t -- :3526
-  std.nullopt_t.nullopt_t_274 t16 (Ptr.to 9 0)
-  let t17 : Ptr ← std.optional_map.operatorIs_726 (this +ₚ at_sqlite_Statement_bare_named_params) t16
+  std.unordered_set.insert_778_6 t1 (this +ₚ at_sqlite_Database_statements) at_statement
 
 /-- `node::sqlite::SQLTagStore::MemoryInfo`, src/node_sqlite.cc:4688 :4692 -/
 def sqlite.SQLTagStore.MemoryInfo.loop_4692 (cache_content_size₀ : UInt64) (begin2 : Ptr) (end2 : Ptr) : M UInt64 := do
@@ -203,12 +160,10 @@ def SQLTagStore.All.operatorCall (outside : Outside) (this : Ptr) : M Unit := do
 
 /-- `node::sqlite::SQLTagStore::All::::(lambda at ../src/node_sqlite.cc:4582:29)`, src/node_sqlite.cc:4582 -/
 def SQLTagStore.All.lambda_4582 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr (this +ₚ 8)
-  let t3 : Ptr ← load Ptr unnamed'
-  store this t3
-  let t4 : Ptr ← load Ptr (unnamed' +ₚ 8)
-  store (this +ₚ 8) t4
+  let t1 : Ptr ← load Ptr unnamed'
+  store this t1
+  let t2 : Ptr ← load Ptr (unnamed' +ₚ 8)
+  store (this +ₚ 8) t2
 
 /-- `node::sqlite::Statement::BindValue`, src/node_sqlite.cc:3706 :3720 -/
 def sqlite.Statement.BindValue.part_3720 (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) (at_index : Ptr) (isolate : Ptr) (r₀ : Int32) : M Int32 := do
@@ -264,12 +219,10 @@ def StatementExecutionHelper.Get.operatorCall (outside : Outside) (this : Ptr) :
 
 /-- `node::sqlite::StatementExecutionHelper::Get::::(lambda at ../src/node_sqlite.cc:4041:29)`, src/node_sqlite.cc:4041 -/
 def StatementExecutionHelper.Get.lambda_4041 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr (this +ₚ 8)
-  let t3 : Ptr ← load Ptr unnamed'
-  store this t3
-  let t4 : Ptr ← load Ptr (unnamed' +ₚ 8)
-  store (this +ₚ 8) t4
+  let t1 : Ptr ← load Ptr unnamed'
+  store this t1
+  let t2 : Ptr ← load Ptr (unnamed' +ₚ 8)
+  store (this +ₚ 8) t2
 
 /-- `node::sqlite::StatementExecutionHelper::Run::::operator()`, src/node_sqlite.cc:3952 -/
 def StatementExecutionHelper.Run.operatorCall (outside : Outside) (this : Ptr) : M Unit := do
@@ -283,12 +236,10 @@ def StatementExecutionHelper.Run.operatorCall (outside : Outside) (this : Ptr) :
 
 /-- `node::sqlite::StatementExecutionHelper::Run::::(lambda at ../src/node_sqlite.cc:3952:29)`, src/node_sqlite.cc:3952 -/
 def StatementExecutionHelper.Run.lambda_3952 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr (this +ₚ 8)
-  let t3 : Ptr ← load Ptr unnamed'
-  store this t3
-  let t4 : Ptr ← load Ptr (unnamed' +ₚ 8)
-  store (this +ₚ 8) t4
+  let t1 : Ptr ← load Ptr unnamed'
+  store this t1
+  let t2 : Ptr ← load Ptr (unnamed' +ₚ 8)
+  store (this +ₚ 8) t2
 
 /-- `node::sqlite::SQLTagStore::DatabaseGetter`, src/node_sqlite.cc:4455 -/
 def sqlite.SQLTagStore.DatabaseGetter (outside : Outside) (args : Ptr) : M Unit := do
@@ -302,11 +253,6 @@ def sqlite.SQLTagStore.DatabaseGetter (outside : Outside) (args : Ptr) : M Unit 
   outside.v8.v8_Object_GetInternalField t3 t5 (cast Int32 sqlite.SQLTagStore.kDatabaseObject)
   v8.Local_Data.As t2 t3
   outside.v8.v8_ReturnValue_Set_2 t1 t2
-
-/-- `node::sqlite::IllegalConstructor`, src/node_sqlite.cc:4378 -/
-def node.sqlite.IllegalConstructor (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
-  let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :4379
-  node.THROW_ERR_ILLEGAL_CONSTRUCTOR outside through t1
 
 /-- `node::sqlite::Statement::ResetStats`, src/node_sqlite.cc:4286 :4298 -/
 def sqlite.Statement.ResetStats.loop_4298 (outside : Outside) (stmt : Ptr) (begin2₀ : Ptr) (end2 : Ptr) : M Ptr := do
@@ -417,70 +363,6 @@ def sqlite.Statement.BindParams.loop_3679 (outside : Outside) (this : Ptr) (anon
     anon_idx := t110
   return anon_idx
 
-/-- `node::sqlite::Statement::BindParams`, src/node_sqlite.cc:3591 :3611 -/
-def sqlite.Statement.BindParams.loop_3611 (outside : Outside) (through : Through) (this : Ptr) (param_count : Int32) (bound : Ptr) (i₀ : Int32) : M (Option Bool × Int32) := do
-  let mut i : Int32 := i₀
-  let mut back : Option Bool := none
-  for _ in Rounds.mk do -- :3611
-    if !(decide (i ≤ param_count)) then
-      break
-    let t38 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (this +ₚ at_sqlite_Statement_statement) -- :3612
-    let t39 : Ptr ← outside.sqlite.sqlite3_bind_parameter_name t38 i
-    let mut name : Ptr := t39
-    if (name == Ptr.null) then -- :3613
-      let t40 : Int32 := i -- :3614
-      let t41 : Int32 ← add t40 (1 : Int32)
-      let t42 : Int32 := t41
-      i := t42
-      continue
-    let bare_name : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :3617
-    let t43 : Ptr ← forward name (toInt (1 : Int32)) 1
-    std.basic_string_char_char_traits_allocator.basic_string_1082 bare_name t43
-    let full_name : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :3618
-    std.basic_string_char_char_traits_allocator.basic_string_1082 full_name name
-    let insertion : Ptr ← alloc size_of_std_pair___map_iterator_bool -- :3619
-    let t44 : Ptr ← std.optional_map.operatorMinusMore_802 (this +ₚ at_sqlite_Statement_bare_named_params)
-    let t45 : Ptr ← alloc size_of_std_pair_string_string_2
-    std.pair_string_Global.pair_158 outside t45 bare_name full_name
-    std.map.insert_1204 insertion t44 t45
-    std.pair_string_string.end_pair t45
-    let t46 : Bool ← load Bool (insertion +ₚ at_std_pair___map_iterator_bool_second) -- :3620
-    if ((cast Int32 t46) == (cast Int32 false)) then
-      let existing_full_name : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :3621
-      let t47 : Ptr ← std.map_iterator___tree_iterator.operatorStar (insertion +ₚ at_std_pair___map_iterator_bool_first)
-      std.basic_string_char_char_traits_allocator.basic_string_1022 existing_full_name (t47 +ₚ at_std_pair_string_string_second_2)
-      let t48 : Bool ← std.operatorIsIs_8 full_name existing_full_name -- :3622
-      if (!t48) then
-        let t49 : Ptr ← node.BaseObject.env this -- :3623
-        let t50 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-        std.basic_string_view_char_char_traits.basic_string_view_351 t50 (Ptr.to 18214 0)
-        node.THROW_ERR_INVALID_STATE_9 outside through t49 t50 bare_name existing_full_name full_name
-        let t51 : Bool := false -- :3630
-        std.basic_string_char_char_traits_allocator.end_basic_string existing_full_name
-        std.basic_string_char_char_traits_allocator.end_basic_string full_name
-        std.basic_string_char_char_traits_allocator.end_basic_string bare_name
-        node.MaybeStackBuffer_bool_32.end_MaybeStackBuffer bound
-        back := some t51
-        break
-      std.basic_string_char_char_traits_allocator.end_basic_string existing_full_name
-    std.basic_string_char_char_traits_allocator.end_basic_string full_name
-    std.basic_string_char_char_traits_allocator.end_basic_string bare_name
-    let t52 : Int32 := i
-    let t53 : Int32 ← add t52 (1 : Int32)
-    let t54 : Int32 := t53
-    i := t54
-  return (back, i)
-
-/-- `node::sqlite::Statement::BindParams`, src/node_sqlite.cc:3591 :3610 -/
-def sqlite.Statement.BindParams.part_3610 (outside : Outside) (through : Through) (this : Ptr) (param_count : Int32) (bound : Ptr) : M (Option Bool) := do
-  let t37 : Ptr ← std.optional_map.emplace_765 (this +ₚ at_sqlite_Statement_bare_named_params) -- :3610
-  let mut i : Int32 := (1 : Int32) -- :3611
-  let loop_3611 : (Option Bool × Int32) ← sqlite.Statement.BindParams.loop_3611 outside through this param_count bound i -- :3611
-  i := loop_3611.2
-  if let some answer := loop_3611.1 then
-    return some answer
-  return none
-
 /-- `node::sqlite::Statement::All::::operator()`, src/node_sqlite.cc:4097 -/
 def Statement.All.operatorCall (outside : Outside) (this : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr this
@@ -493,12 +375,10 @@ def Statement.All.operatorCall (outside : Outside) (this : Ptr) : M Unit := do
 
 /-- `node::sqlite::Statement::All::::(lambda at ../src/node_sqlite.cc:4097:29)`, src/node_sqlite.cc:4097 -/
 def Statement.All.lambda_4097 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr (this +ₚ 8)
-  let t3 : Ptr ← load Ptr unnamed'
-  store this t3
-  let t4 : Ptr ← load Ptr (unnamed' +ₚ 8)
-  store (this +ₚ 8) t4
+  let t1 : Ptr ← load Ptr unnamed'
+  store this t1
+  let t2 : Ptr ← load Ptr (unnamed' +ₚ 8)
+  store (this +ₚ 8) t2
 
 /-- `node::sqlite::Statement::MemoryInfo`, src/node_sqlite.cc:3876 -/
 def sqlite.Statement.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do
@@ -508,7 +388,7 @@ def sqlite.Statement.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do
 def sqlite.Database.UntrackStatement (this : Ptr) (statement : Ptr) : M Unit := do
   let at_statement : Ptr ← alloc 8
   store at_statement statement
-  let t1 : UInt64 ← std.unordered_set.erase_794_4 (this +ₚ at_sqlite_Database_statements) at_statement -- :1837
+  let t1 : UInt64 ← std.unordered_set.erase_794_12 (this +ₚ at_sqlite_Database_statements) at_statement -- :1837
 
 /-- `node::sqlite::Database::ApplyChangeset::::operator()`, src/node_sqlite.cc:3156 -/
 def Database.ApplyChangeset.operatorCall (outside : Outside) (through : Through) (this : Ptr) (item : Ptr) : M Bool := do
@@ -660,7 +540,7 @@ def node.sqlite.Backup.part_2999 (outside : Outside) (through : Through) (env : 
     node.THROW_ERR_INVALID_ARG_TYPE_2 outside through t42 t43
     std.basic_string_char_char_traits_allocator.end_basic_string dest_db -- :3003
     std.basic_string_char_char_traits_allocator.end_basic_string source_db
-    std.optional_string.end_optional dest_path
+    std.optional_string.end_optional_16 dest_path
     return (some (), rate)
   let t44 : Ptr ← alloc size_of_v8_Local_Int32 -- :3005
   v8.Local_Value.As_5 t44 rate_v
@@ -675,60 +555,9 @@ def node.sqlite.Backup.part_2999 (outside : Outside) (through : Through) (env : 
     node.THROW_ERR_OUT_OF_RANGE_2 outside through t48 t49
     std.basic_string_char_char_traits_allocator.end_basic_string dest_db -- :3010
     std.basic_string_char_char_traits_allocator.end_basic_string source_db
-    std.optional_string.end_optional dest_path
+    std.optional_string.end_optional_16 dest_path
     return (some (), rate)
   return (none, rate)
-
-/-- `node::sqlite::ReadOptionalString`, src/node_sqlite.cc:1927 -/
-def node.sqlite.ReadOptionalString (outside : Outside) (through : Through) (env : Ptr) (options : Ptr) (key : Ptr) (out : Ptr) : M Bool := do
-  let mut env' : Ptr := env
-  let at_key : Ptr ← alloc 8
-  store at_key key
-  let mut out' : Ptr := out
-  let key_string : Ptr ← alloc size_of_v8_Local_String -- :1931
-  let t1 : Ptr ← node.Environment.isolate env'
-  let t2 : Ptr ← load Ptr at_key
-  let t3 : Int32 ← negate (1 : Int32)
-  node.OneByteString outside key_string t1 t2 t3 v8.NewStringType.kInternalized
-  let value : Ptr ← alloc size_of_v8_Local_Value -- :1933
-  v8.Local_Value.Local_371 value
-  let t4 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :1934
-  let t5 : Ptr ← v8.Local_Object.operatorMinusMore options
-  let t6 : Ptr ← alloc size_of_v8_Local_Context
-  node.Environment.context through t6 env'
-  let t7 : Ptr ← alloc size_of_v8_Local_Value
-  let t8 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t8 key_string
-  v8.Local_Value.Local_380_3 t7 t8
-  outside.v8.v8_Object_Get t4 t5 t6 t7
-  let t9 : Bool ← v8.MaybeLocal_Value.ToLocal t4 value
-  if (!t9) then
-    return false -- :1935
-  let t10 : Ptr ← v8.Local_Value.operatorMinusMore value -- :1937
-  let t11 : Bool ← outside.v8.v8_Value_IsUndefined t10
-  if t11 then
-    return true -- :1938
-  let t12 : Ptr ← v8.Local_Value.operatorMinusMore value -- :1940
-  let t13 : Bool ← outside.v8.v8_Value_IsString t12
-  if (!t13) then
-    let t14 : Ptr ← node.Environment.isolate env' -- :1941
-    let t15 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 18298 0)
-    node.THROW_ERR_INVALID_ARG_TYPE_7 outside through t14 t15 at_key
-    return false -- :1943
-  let t16 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :1945
-  let t17 : Ptr ← alloc size_of_node_Utf8Value
-  let t18 : Ptr ← node.Environment.isolate env'
-  let t19 : Ptr ← alloc size_of_v8_Local_Value
-  let t20 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_Value.As_7 t20 value
-  v8.Local_Value.Local_380_3 t19 t20
-  node.Utf8Value.Utf8Value_141 outside through t17 t18 t19
-  node.MaybeStackBuffer_char_1024.ToString t16 t17
-  let t21 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 out' t16
-  std.basic_string_char_char_traits_allocator.end_basic_string t16
-  node.Utf8Value.end_Utf8Value t17
-  return true -- :1946
 
 /-- `node::sqlite::BackupJob::BackupJob`, src/node_sqlite.cc:624 -/
 def sqlite.BackupJob.BackupJob_624 (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) (source : Ptr) (resolver : Ptr) (source_db : Ptr) (destination_name : Ptr) (dest_db : Ptr) (permission_vfs : Ptr) (pages : Int32) (progressFunc : Ptr) : M Unit := do
@@ -741,8 +570,8 @@ def sqlite.BackupJob.BackupJob_624 (outside : Outside) (through : Through) (this
   node.BaseObjectPtrImpl_Database_0.BaseObjectPtrImpl_193 outside through (this +ₚ at_sqlite_BackupJob_source) source'
   v8.Global_Resolver.Global_354 (this +ₚ at_sqlite_BackupJob_resolver)
   v8.Global_Function.Global_354 (this +ₚ at_sqlite_BackupJob_progressFunc)
-  std.unique_ptr_hostent_FunctionDeleter.unique_ptr_196 through (this +ₚ at_sqlite_BackupJob_dest)
-  std.unique_ptr.unique_ptr_196_40 through (this +ₚ at_sqlite_BackupJob_backup)
+  std.unique_ptr_sqlite3_FunctionDeleter.unique_ptr_196 through (this +ₚ at_sqlite_BackupJob_dest)
+  std.unique_ptr.unique_ptr_196_44 through (this +ₚ at_sqlite_BackupJob_backup)
   store (this +ₚ at_sqlite_BackupJob_pages) pages'
   store (this +ₚ at_sqlite_BackupJob_backup_status) (0 : Int32)
   std.basic_string_char_char_traits_allocator.basic_string_1042 (this +ₚ at_sqlite_BackupJob_source_db) source_db
@@ -761,14 +590,14 @@ def sqlite.BackupJob.env (this : Ptr) : M Ptr := do
 
 /-- `node::sqlite::BackupJob::Cleanup`, src/node_sqlite.cc:754 -/
 def sqlite.BackupJob.Cleanup (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  std.unique_ptr.reset_31 through (this +ₚ at_sqlite_BackupJob_backup) Ptr.null -- :755
+  std.unique_ptr.reset_37 through (this +ₚ at_sqlite_BackupJob_backup) Ptr.null -- :755
   let t1 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_sqlite_BackupJob_dest) -- :757
   if t1 then
     let t2 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (this +ₚ at_sqlite_BackupJob_dest) -- :758
     let t3 : Int32 ← outside.sqlite.sqlite3_errcode t2
     let t4 : Int32 := t3
     store (this +ₚ at_sqlite_BackupJob_backup_status) t4
-    std.unique_ptr_hostent_FunctionDeleter.reset through (this +ₚ at_sqlite_BackupJob_dest) Ptr.null -- :759
+    std.unique_ptr_sqlite3_FunctionDeleter.reset through (this +ₚ at_sqlite_BackupJob_dest) Ptr.null -- :759
   std.shared_ptr_Histogram.reset_608 through (this +ₚ at_sqlite_BackupJob_permission_vfs) -- :762
 
 /-- `node::sqlite::Database::RemoveBackup`, src/node_sqlite.cc:1608 -/
@@ -832,40 +661,6 @@ def sqlite.ValidateDatabasePath.operatorCall_2 (this : Ptr) (str : Ptr) : M Bool
   let t1 : UInt64 ← std.basic_string_view_char_char_traits.find_503 str (0 : Int8) (cast UInt64 (0 : Int32)) -- :1953
   let t2 : UInt64 ← std.basic_string_view.npos_65
   return (t1 != t2)
-
-/-- `node::sqlite::Database::CreateSession`, src/node_sqlite.cc:2917 :2928 -/
-def sqlite.Database.CreateSession.part_2928 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (table : Ptr) (db_name : Ptr) : M (Option Unit) := do
-  let t14 : Ptr ← alloc size_of_v8_Local_Value -- :2928
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t14 args (0 : Int32)
-  let t15 : Ptr ← v8.Local_Value.operatorMinusMore t14
-  let t16 : Bool ← outside.v8.v8_Value_IsObject t15
-  if (!t16) then
-    let t17 : Ptr ← node.Environment.isolate env -- :2929
-    let t18 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 18234 0)
-    node.THROW_ERR_INVALID_ARG_TYPE_2 outside through t17 t18
-    std.basic_string_char_char_traits_allocator.end_basic_string db_name -- :2931
-    std.basic_string_char_char_traits_allocator.end_basic_string table
-    return some ()
-  let options : Ptr ← alloc size_of_v8_Local_Object -- :2934
-  let t19 : Ptr ← alloc size_of_v8_Local_Value
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t19 args (0 : Int32)
-  v8.Local_Value.As_3 options t19
-  let t20 : Ptr ← alloc size_of_v8_Local_Object -- :2935
-  v8.Local_Object.Local_360 t20 options
-  let t21 : Bool ← node.sqlite.ReadOptionalString outside through env t20 (Ptr.to 18242 0) table
-  if (!t21) then
-    std.basic_string_char_char_traits_allocator.end_basic_string db_name
-    std.basic_string_char_char_traits_allocator.end_basic_string table
-    return some ()
-  let t22 : Ptr ← alloc size_of_v8_Local_Object -- :2936
-  v8.Local_Object.Local_360 t22 options
-  let t23 : Bool ← node.sqlite.ReadOptionalString outside through env t22 (Ptr.to 18196 0) db_name
-  if (!t23) then
-    std.basic_string_char_char_traits_allocator.end_basic_string db_name
-    std.basic_string_char_char_traits_allocator.end_basic_string table
-    return some ()
-  return none
 
 /-- `node::sqlite::Database::CreateModule`, src/node_sqlite.cc:2720 :2877 -/
 def sqlite.Database.CreateModule.loop_2877 (schema_sql : Ptr) (begin3 : Ptr) (end3 : Ptr) : M Unit := do
@@ -948,6 +743,174 @@ def sqlite.Database.CreateModule.from_2855 (outside : Outside) (through : Throug
   let t137 : UInt32 := (t136 + (1 : UInt32))
   i := t137
   return (none, i)
+
+/-- `node::sqlite::Database::CreateModule`, src/node_sqlite.cc:2720 :2823 -/
+def sqlite.Database.CreateModule.from_2823 (outside : Outside) (through : Through) (env : Ptr) (name : Ptr) (schema_sql : Ptr) (hidden_col_indices : Ptr) (i₀ : UInt32) (col : Ptr) (col_name : Ptr) : M (Option Unit × UInt32) := do
+  let mut i : UInt32 := i₀
+  let col_type_v : Ptr ← alloc size_of_v8_Local_Value -- :2823
+  v8.Local_Value.Local_371 col_type_v
+  let t79 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :2824
+  let t80 : Ptr ← v8.Local_Object.operatorMinusMore col
+  let t81 : Ptr ← alloc size_of_v8_Local_Context
+  node.Environment.context through t81 env
+  let t82 : Ptr ← alloc size_of_v8_Local_Value
+  let t83 : Ptr ← alloc size_of_v8_Local_String
+  node.Environment.type_string t83 env
+  v8.Local_Value.Local_380_3 t82 t83
+  outside.v8.v8_Object_Get t79 t80 t81 t82
+  let t84 : Bool ← v8.MaybeLocal_Value.ToLocal t79 col_type_v
+  if (!t84) then
+    node.Utf8Value.end_Utf8Value col_name -- :2825
+    std.vector_int_allocator.end_vector hidden_col_indices
+    std.basic_string_char_char_traits_allocator.end_basic_string schema_sql
+    node.Utf8Value.end_Utf8Value name
+    return (some (), i)
+  let t85 : Ptr ← v8.Local_Value.operatorMinusMore col_type_v -- :2828
+  let t86 : Bool ← outside.v8.v8_Value_IsString t85
+  if (!t86) then
+    let t87 : Ptr ← node.Environment.isolate env -- :2829
+    let t88 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+    std.basic_string_view_char_char_traits.basic_string_view_351 t88 (Ptr.to 18253 0)
+    node.THROW_ERR_INVALID_ARG_TYPE_2 outside through t87 t88
+    node.Utf8Value.end_Utf8Value col_name -- :2831
+    std.vector_int_allocator.end_vector hidden_col_indices
+    std.basic_string_char_char_traits_allocator.end_basic_string schema_sql
+    node.Utf8Value.end_Utf8Value name
+    return (some (), i)
+  let col_type : Ptr ← alloc size_of_node_Utf8Value -- :2834
+  let t89 : Ptr ← node.Environment.isolate env
+  let t90 : Ptr ← alloc size_of_v8_Local_Value
+  let t91 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_Value.As_7 t91 col_type_v
+  v8.Local_Value.Local_380_3 t90 t91
+  node.Utf8Value.Utf8Value_141 outside through col_type t89 t90
+  let mut hidden : Bool := false -- :2837
+  let hidden_v : Ptr ← alloc size_of_v8_Local_Value -- :2838
+  v8.Local_Value.Local_371 hidden_v
+  let t92 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :2839
+  let t93 : Ptr ← v8.Local_Object.operatorMinusMore col
+  let t94 : Ptr ← alloc size_of_v8_Local_Context
+  node.Environment.context through t94 env
+  let t95 : Ptr ← alloc size_of_v8_Local_Value
+  let t96 : Ptr ← alloc size_of_v8_Local_String
+  let t97 : Ptr ← node.Environment.isolate env
+  node.FIXED_ONE_BYTE_STRING_2 outside through t96 t97 (Ptr.to 18254 0)
+  v8.Local_Value.Local_380_3 t95 t96
+  outside.v8.v8_Object_Get t92 t93 t94 t95
+  let t98 : Bool ← v8.MaybeLocal_Value.ToLocal t92 hidden_v
+  if (!t98) then
+    node.Utf8Value.end_Utf8Value col_type -- :2842
+    node.Utf8Value.end_Utf8Value col_name
+    std.vector_int_allocator.end_vector hidden_col_indices
+    std.basic_string_char_char_traits_allocator.end_basic_string schema_sql
+    node.Utf8Value.end_Utf8Value name
+    return (some (), i)
+  let t99 : Ptr ← v8.Local_Value.operatorMinusMore hidden_v -- :2845
+  let t100 : Bool ← outside.v8.v8_Value_IsUndefined t99
+  if (!t100) then
+    let t101 : Ptr ← v8.Local_Value.operatorMinusMore hidden_v -- :2846
+    let t102 : Bool ← outside.v8.v8_Value_IsBoolean t101
+    if (!t102) then
+      let t103 : Ptr ← node.Environment.isolate env -- :2847
+      let t104 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+      std.basic_string_view_char_char_traits.basic_string_view_351 t104 (Ptr.to 18255 0)
+      node.THROW_ERR_INVALID_ARG_TYPE_2 outside through t103 t104
+      node.Utf8Value.end_Utf8Value col_type -- :2850
+      node.Utf8Value.end_Utf8Value col_name
+      std.vector_int_allocator.end_vector hidden_col_indices
+      std.basic_string_char_char_traits_allocator.end_basic_string schema_sql
+      node.Utf8Value.end_Utf8Value name
+      return (some (), i)
+    let t105 : Ptr ← alloc size_of_v8_Local_Boolean -- :2852
+    v8.Local_Value.As_18 t105 hidden_v
+    let t106 : Ptr ← v8.Local_Boolean.operatorMinusMore t105
+    let t107 : Bool ← outside.v8.v8_Boolean_Value t106
+    let t108 : Bool := t107
+    hidden := t108
+  let from_2855 : (Option Unit × UInt32) ← sqlite.Database.CreateModule.from_2855 outside through env name schema_sql hidden_col_indices i col_name col_type hidden -- :2855
+  i := from_2855.2
+  if let some answer := from_2855.1 then
+    return (some answer, i)
+  return (none, i)
+
+/-- `node::sqlite::Database::CreateModule`, src/node_sqlite.cc:2720 :2793 -/
+def sqlite.Database.CreateModule.loop_2793 (outside : Outside) (through : Through) (env : Ptr) (name : Ptr) (columns : Ptr) (num_columns : UInt32) (schema_sql : Ptr) (hidden_col_indices : Ptr) (i₀ : UInt32) : M (Option Unit × UInt32) := do
+  let mut i : UInt32 := i₀
+  let mut back : Option Unit := none
+  for _ in Rounds.mk do -- :2793
+    if !(decide (i < num_columns)) then
+      break
+    let col_v : Ptr ← alloc size_of_v8_Local_Value -- :2794
+    v8.Local_Value.Local_371 col_v
+    let t58 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :2795
+    let t59 : Ptr ← v8.Local_Array.operatorMinusMore columns
+    let t60 : Ptr ← alloc size_of_v8_Local_Context
+    node.Environment.context through t60 env
+    outside.v8.v8_Object_Get_2 t58 t59 t60 i
+    let t61 : Bool ← v8.MaybeLocal_Value.ToLocal t58 col_v
+    if (!t61) then
+      std.vector_int_allocator.end_vector hidden_col_indices -- :2796
+      std.basic_string_char_char_traits_allocator.end_basic_string schema_sql
+      node.Utf8Value.end_Utf8Value name
+      back := some ()
+      break
+    let t62 : Ptr ← v8.Local_Value.operatorMinusMore col_v -- :2799
+    let t63 : Bool ← outside.v8.v8_Value_IsObject t62
+    if (!t63) then
+      let t64 : Ptr ← node.Environment.isolate env -- :2800
+      let t65 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+      std.basic_string_view_char_char_traits.basic_string_view_351 t65 (Ptr.to 18251 0)
+      node.THROW_ERR_INVALID_ARG_TYPE_2 outside through t64 t65
+      std.vector_int_allocator.end_vector hidden_col_indices -- :2803
+      std.basic_string_char_char_traits_allocator.end_basic_string schema_sql
+      node.Utf8Value.end_Utf8Value name
+      back := some ()
+      break
+    let col : Ptr ← alloc size_of_v8_Local_Object -- :2806
+    v8.Local_Value.As_3 col col_v
+    let col_name_v : Ptr ← alloc size_of_v8_Local_Value -- :2809
+    v8.Local_Value.Local_371 col_name_v
+    let t66 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :2810
+    let t67 : Ptr ← v8.Local_Object.operatorMinusMore col
+    let t68 : Ptr ← alloc size_of_v8_Local_Context
+    node.Environment.context through t68 env
+    let t69 : Ptr ← alloc size_of_v8_Local_Value
+    let t70 : Ptr ← alloc size_of_v8_Local_String
+    node.Environment.name_string t70 env
+    v8.Local_Value.Local_380_3 t69 t70
+    outside.v8.v8_Object_Get t66 t67 t68 t69
+    let t71 : Bool ← v8.MaybeLocal_Value.ToLocal t66 col_name_v
+    if (!t71) then
+      std.vector_int_allocator.end_vector hidden_col_indices -- :2811
+      std.basic_string_char_char_traits_allocator.end_basic_string schema_sql
+      node.Utf8Value.end_Utf8Value name
+      back := some ()
+      break
+    let t72 : Ptr ← v8.Local_Value.operatorMinusMore col_name_v -- :2814
+    let t73 : Bool ← outside.v8.v8_Value_IsString t72
+    if (!t73) then
+      let t74 : Ptr ← node.Environment.isolate env -- :2815
+      let t75 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+      std.basic_string_view_char_char_traits.basic_string_view_351 t75 (Ptr.to 18252 0)
+      node.THROW_ERR_INVALID_ARG_TYPE_2 outside through t74 t75
+      std.vector_int_allocator.end_vector hidden_col_indices -- :2817
+      std.basic_string_char_char_traits_allocator.end_basic_string schema_sql
+      node.Utf8Value.end_Utf8Value name
+      back := some ()
+      break
+    let col_name : Ptr ← alloc size_of_node_Utf8Value -- :2820
+    let t76 : Ptr ← node.Environment.isolate env
+    let t77 : Ptr ← alloc size_of_v8_Local_Value
+    let t78 : Ptr ← alloc size_of_v8_Local_String
+    v8.Local_Value.As_7 t78 col_name_v
+    v8.Local_Value.Local_380_3 t77 t78
+    node.Utf8Value.Utf8Value_141 outside through col_name t76 t77
+    let from_2823 : (Option Unit × UInt32) ← sqlite.Database.CreateModule.from_2823 outside through env name schema_sql hidden_col_indices i col col_name -- :2823
+    i := from_2823.2
+    if let some answer := from_2823.1 then
+      back := some answer
+      break
+  return (back, i)
 
 /-- `node::sqlite::VirtualTableModule::VirtualTableModule`, src/node_sqlite.cc:1061 :1097 -/
 def sqlite.VirtualTableModule.VirtualTableModule_1061.loop_1097 (this : Ptr) (begin2 : Ptr) (end2 : Ptr) : M Unit := do
@@ -1083,49 +1046,6 @@ def sqlite.VirtualTableModule.VirtualTableModule_1061 (outside : Outside) (this 
   let from_1090 : Unit ← sqlite.VirtualTableModule.VirtualTableModule_1061.from_1090 this num_columns' -- :1090
   return from_1090
 
-/-- `node::sqlite::ReadOptionalBool`, src/node_sqlite.cc:1902 -/
-def node.sqlite.ReadOptionalBool_2 (outside : Outside) (through : Through) (env : Ptr) (options : Ptr) (key : Ptr) (out : Ptr) : M Bool := do
-  let mut env' : Ptr := env
-  let at_key : Ptr ← alloc 8
-  store at_key key
-  let mut out' : Ptr := out
-  let key_string : Ptr ← alloc size_of_v8_Local_String -- :1906
-  let t1 : Ptr ← node.Environment.isolate env'
-  let t2 : Ptr ← load Ptr at_key
-  let t3 : Int32 ← negate (1 : Int32)
-  node.OneByteString outside key_string t1 t2 t3 v8.NewStringType.kInternalized
-  let value : Ptr ← alloc size_of_v8_Local_Value -- :1908
-  v8.Local_Value.Local_371 value
-  let t4 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :1909
-  let t5 : Ptr ← v8.Local_Object.operatorMinusMore options
-  let t6 : Ptr ← alloc size_of_v8_Local_Context
-  node.Environment.context through t6 env'
-  let t7 : Ptr ← alloc size_of_v8_Local_Value
-  let t8 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t8 key_string
-  v8.Local_Value.Local_380_3 t7 t8
-  outside.v8.v8_Object_Get t4 t5 t6 t7
-  let t9 : Bool ← v8.MaybeLocal_Value.ToLocal t4 value
-  if (!t9) then
-    return false -- :1910
-  let t10 : Ptr ← v8.Local_Value.operatorMinusMore value -- :1912
-  let t11 : Bool ← outside.v8.v8_Value_IsUndefined t10
-  if t11 then
-    return true -- :1913
-  let t12 : Ptr ← v8.Local_Value.operatorMinusMore value -- :1915
-  let t13 : Bool ← outside.v8.v8_Value_IsBoolean t12
-  if (!t13) then
-    let t14 : Ptr ← node.Environment.isolate env' -- :1916
-    let t15 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 18299 0)
-    node.THROW_ERR_INVALID_ARG_TYPE_7 outside through t14 t15 at_key
-    return false -- :1918
-  let t16 : Ptr ← v8.Local_Value.operatorMinusMore value -- :1920
-  let t17 : Bool ← v8.Value.IsTrue outside t16
-  let t18 : Bool := t17
-  store out' t18
-  return true -- :1921
-
 /-- `node::sqlite::Database::AggregateFunction`, src/node_sqlite.cc:2577 :2672 -/
 def sqlite.Database.AggregateFunction.part_2672 (outside : Outside) (through : Through) (env : Ptr) (name : Ptr) (inverseFunc : Ptr) (js_len : Ptr) : M (Option Unit) := do
   let t94 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :2672
@@ -1235,42 +1155,7 @@ def sqlite.CustomAggregate.CustomAggregate_427 (outside : Outside) (this : Ptr) 
   let t10 : Ptr ← node.BaseObjectPtrImpl.operatorMinusMore_2 (this +ₚ at_sqlite_CustomAggregate_db)
   let t11 : Ptr ← alloc 8
   store t11 this
-  std.unordered_set.insert_771_4 t9 (t10 +ₚ at_sqlite_Database_user_defined_functions) t11
-
-/-- `node::sqlite::Database::Deserialize`, src/node_sqlite.cc:2500 :2527 -/
-def sqlite.Database.Deserialize.part_2527 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (db_name : Ptr) : M (Option Unit) := do
-  let t28 : Ptr ← alloc size_of_v8_Local_Value -- :2527
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t28 args (1 : Int32)
-  let t29 : Ptr ← v8.Local_Value.operatorMinusMore t28
-  let t30 : Bool ← outside.v8.v8_Value_IsObject t29
-  if (!t30) then
-    let t31 : Ptr ← node.Environment.isolate env -- :2528
-    let t32 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t32 (Ptr.to 18234 0)
-    node.THROW_ERR_INVALID_ARG_TYPE_2 outside through t31 t32
-    std.basic_string_char_char_traits_allocator.end_basic_string db_name -- :2530
-    return some ()
-  let options : Ptr ← alloc size_of_v8_Local_Object -- :2533
-  let t33 : Ptr ← alloc size_of_v8_Local_Value
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t33 args (1 : Int32)
-  v8.Local_Value.As_3 options t33
-  let t34 : Ptr ← alloc size_of_v8_Local_Object -- :2534
-  v8.Local_Object.Local_360 t34 options
-  let t35 : Bool ← node.sqlite.ReadOptionalString outside through env t34 (Ptr.to 18274 0) db_name
-  if (!t35) then
-    std.basic_string_char_char_traits_allocator.end_basic_string db_name
-    return some ()
-  return none
-
-/-- `node::sqlite::Database::Serialize::::__invoke`, src/node_sqlite.cc:2489 -/
-def Database.Serialize.invoke (ptr : Ptr) (unnamed' : UInt64) (unnamed'3 : Ptr) : M Unit := do
-  let mut ptr' : Ptr := ptr
-  let mut unnamed'2 : UInt64 := unnamed'
-  let mut unnamed'4 : Ptr := unnamed'3
-
-/-- `node::sqlite::Database::Serialize::::operator void (*)(void *, unsigned long, void *)`, src/node_sqlite.cc:2489 -/
-def Database.Serialize.operator_void_CallStarCallvoid_Star__unsigned_long__void_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 1834) -- :2489
+  std.unordered_set.insert_771_5 t9 (t10 +ₚ at_sqlite_Database_user_defined_functions) t11
 
 /-- `node::sqlite::Database::Serialize::::operator()`, src/node_sqlite.cc:2489 -/
 def Database.Serialize.operatorCall (outside : Outside) (this : Ptr) (ptr : Ptr) (unnamed' : UInt64) (unnamed'3 : Ptr) : M Unit := do
@@ -1278,6 +1163,15 @@ def Database.Serialize.operatorCall (outside : Outside) (this : Ptr) (ptr : Ptr)
   let mut unnamed'2 : UInt64 := unnamed'
   let mut unnamed'4 : Ptr := unnamed'3
   outside.sqlite.sqlite3_free ptr' -- :2489
+
+/-- `node::sqlite::Database::Serialize::::__invoke`, src/node_sqlite.cc:2489 -/
+def Database.Serialize.invoke (outside : Outside) (a0 : Ptr) (a1 : UInt64) (a2 : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_node_sqlite_Database_Serialize
+  Database.Serialize.operatorCall outside t1 a0 a1 a2
+
+/-- `node::sqlite::Database::Serialize::::operator void (*)(void *, unsigned long, void *)`, src/node_sqlite.cc:2489 -/
+def Database.Serialize.operator_void_CallStarCallvoid_Star__unsigned_long__void_Star (this : Ptr) : M Ptr := do
+  return (Ptr.code 1834) -- :2489
 
 /-- `node::sqlite::Database::Serialize`, src/node_sqlite.cc:2454 :2463 -/
 def sqlite.Database.Serialize.part_2463 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (db_name : Ptr) : M (Option Unit) := do
@@ -1337,43 +1231,40 @@ def sqlite.Database.Location.part_2432 (outside : Outside) (through : Through) (
   node.Utf8Value.end_Utf8Value t19
   return none
 
-/-- `node::sqlite::Database::CustomFunction`, src/node_sqlite.cc:2332 :2352 -/
-def sqlite.Database.CustomFunction.part_2352 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (use_bigint_args : Ptr) (varargs : Ptr) (deterministic : Ptr) (direct_only : Ptr) : M (Option Unit) := do
-  let t20 : Ptr ← alloc size_of_v8_Local_Value -- :2352
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t20 args (1 : Int32)
-  let t21 : Ptr ← v8.Local_Value.operatorMinusMore t20
-  let t22 : Bool ← outside.v8.v8_Value_IsObject t21
-  if (!t22) then
-    let t23 : Ptr ← node.Environment.isolate env -- :2353
-    let t24 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t24 (Ptr.to 18234 0)
-    node.THROW_ERR_INVALID_ARG_TYPE_2 outside through t23 t24
-    return some () -- :2355
-  let options : Ptr ← alloc size_of_v8_Local_Object -- :2358
-  let t25 : Ptr ← alloc size_of_v8_Local_Value
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t25 args (1 : Int32)
-  v8.Local_Value.As_3 options t25
-  let t26 : Ptr ← alloc size_of_v8_Local_Object -- :2359
-  v8.Local_Object.Local_360 t26 options
-  let t27 : Bool ← node.sqlite.ReadOptionalBool_2 outside through env t26 (Ptr.to 18249 0) use_bigint_args
-  if (!t27) then
-    return some () -- :2360
-  let t28 : Ptr ← alloc size_of_v8_Local_Object -- :2361
-  v8.Local_Object.Local_360 t28 options
-  let t29 : Bool ← node.sqlite.ReadOptionalBool_2 outside through env t28 (Ptr.to 18267 0) varargs
-  if (!t29) then
-    return some ()
-  let t30 : Ptr ← alloc size_of_v8_Local_Object -- :2362
-  v8.Local_Object.Local_360 t30 options
-  let t31 : Bool ← node.sqlite.ReadOptionalBool_2 outside through env t30 (Ptr.to 18277 0) deterministic
-  if (!t31) then
-    return some () -- :2363
-  let t32 : Ptr ← alloc size_of_v8_Local_Object -- :2364
-  v8.Local_Object.Local_360 t32 options
-  let t33 : Bool ← node.sqlite.ReadOptionalBool_2 outside through env t32 (Ptr.to 18248 0) direct_only
-  if (!t33) then
-    return some ()
-  return none
+/-- `node::sqlite::Database::CustomFunction`, src/node_sqlite.cc:2332 :2379 -/
+def sqlite.Database.CustomFunction.part_2379 (outside : Outside) (through : Through) (env : Ptr) (name : Ptr) (fn' : Ptr) (argc₀ : Int32) : M (Option Unit × Int32) := do
+  let mut argc : Int32 := argc₀
+  let js_len : Ptr ← alloc size_of_v8_Local_Value -- :2380
+  v8.Local_Value.Local_371 js_len
+  let t47 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :2381
+  let t48 : Ptr ← v8.Local_Function.operatorMinusMore fn'
+  let t49 : Ptr ← alloc size_of_v8_Local_Context
+  node.Environment.context through t49 env
+  let t50 : Ptr ← alloc size_of_v8_Local_Value
+  let t51 : Ptr ← alloc size_of_v8_Local_String
+  node.Environment.length_string t51 env
+  v8.Local_Value.Local_380_3 t50 t51
+  outside.v8.v8_Object_Get t47 t48 t49 t50
+  let t52 : Bool ← v8.MaybeLocal_Value.ToLocal t47 js_len
+  if (!t52) then
+    node.Utf8Value.end_Utf8Value name -- :2382
+    return (some (), argc)
+  let t53 : Ptr ← v8.Local_Value.operatorMinusMore js_len -- :2385
+  let t54 : Bool ← outside.v8.v8_Value_IsInt32 t53
+  if (!t54) then
+    let t55 : Ptr ← node.Environment.isolate env -- :2386
+    let t56 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+    std.basic_string_view_char_char_traits.basic_string_view_351 t56 (Ptr.to 18279 0)
+    node.THROW_ERR_INVALID_ARG_TYPE_2 outside through t55 t56
+    node.Utf8Value.end_Utf8Value name -- :2389
+    return (some (), argc)
+  let t57 : Ptr ← alloc size_of_v8_Local_Int32 -- :2392
+  v8.Local_Value.As_5 t57 js_len
+  let t58 : Ptr ← v8.Local_Int32.operatorMinusMore t57
+  let t59 : Int32 ← outside.v8.v8_Int32_Value t58
+  let t60 : Int32 := t59
+  argc := t60
+  return (none, argc)
 
 /-- `node::sqlite::UserDefinedFunction::UserDefinedFunction`, src/node_sqlite.cc:808 -/
 def sqlite.UserDefinedFunction.UserDefinedFunction_808 (outside : Outside) (this : Ptr) (env : Ptr) (fn' : Ptr) (db : Ptr) (use_bigint_args : Bool) : M Unit := do
@@ -1390,7 +1281,48 @@ def sqlite.UserDefinedFunction.UserDefinedFunction_808 (outside : Outside) (this
   let t4 : Ptr ← node.BaseObjectPtrImpl.operatorMinusMore_2 (this +ₚ at_sqlite_UserDefinedFunction_db)
   let t5 : Ptr ← alloc 8
   store t5 this
-  std.unordered_set.insert_771_4 t3 (t4 +ₚ at_sqlite_Database_user_defined_functions) t5
+  std.unordered_set.insert_771_5 t3 (t4 +ₚ at_sqlite_Database_user_defined_functions) t5
+
+/-- `node::sqlite::Database::Prepare`, src/node_sqlite.cc:2220 :2291 -/
+def sqlite.Database.Prepare.from_2291 (outside : Outside) (through : Through) (args : Ptr) (return_arrays : Ptr) (use_big_ints : Ptr) (allow_bare_named_params : Ptr) (allow_unknown_named_params : Ptr) (sql : Ptr) (stmt_ptr : Ptr) (stmt : Ptr) : M Unit := do
+  let t64 : Bool ← std.optional_storage_base_bool_0.has_value return_arrays -- :2291
+  if t64 then
+    let t65 : Ptr ← std.optional_bool.value_838 return_arrays -- :2292
+    let t66 : Bool ← load Bool t65
+    let t67 : Ptr ← node.BaseObjectPtrImpl_Statement_0.operatorMinusMore stmt
+    let t68 : Bool := t66
+    store (t67 +ₚ at_sqlite_Statement_return_arrays) t68
+  let t69 : Bool ← std.optional_storage_base_bool_0.has_value use_big_ints -- :2294
+  if t69 then
+    let t70 : Ptr ← std.optional_bool.value_838 use_big_ints -- :2295
+    let t71 : Bool ← load Bool t70
+    let t72 : Ptr ← node.BaseObjectPtrImpl_Statement_0.operatorMinusMore stmt
+    let t73 : Bool := t71
+    store (t72 +ₚ at_sqlite_Statement_use_big_ints) t73
+  let t74 : Bool ← std.optional_storage_base_bool_0.has_value allow_bare_named_params -- :2297
+  if t74 then
+    let t75 : Ptr ← std.optional_bool.value_838 allow_bare_named_params -- :2298
+    let t76 : Bool ← load Bool t75
+    let t77 : Ptr ← node.BaseObjectPtrImpl_Statement_0.operatorMinusMore stmt
+    let t78 : Bool := t76
+    store (t77 +ₚ at_sqlite_Statement_allow_bare_named_params) t78
+  let t79 : Bool ← std.optional_storage_base_bool_0.has_value allow_unknown_named_params -- :2300
+  if t79 then
+    let t80 : Ptr ← std.optional_bool.value_838 allow_unknown_named_params -- :2301
+    let t81 : Bool ← load Bool t80
+    let t82 : Ptr ← node.BaseObjectPtrImpl_Statement_0.operatorMinusMore stmt
+    let t83 : Bool := t81
+    store (t82 +ₚ at_sqlite_Statement_allow_unknown_named_params) t83
+  let t84 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :2304
+  v8.FunctionCallbackInfo_Value.GetReturnValue t84 args
+  let t85 : Ptr ← alloc size_of_v8_Local_Object
+  let t86 : Ptr ← node.BaseObjectPtrImpl_Statement_0.operatorMinusMore stmt
+  node.BaseObject.object_51 outside t85 t86
+  outside.v8.v8_ReturnValue_Set_3 t84 t85
+  node.BaseObjectPtrImpl_Statement_0.end_BaseObjectPtrImpl outside through stmt
+  std.unique_ptr.end_unique_ptr_193 through stmt_ptr
+  node.Utf8Value.end_Utf8Value sql
+  return ()
 
 /-- `node::sqlite::DatabaseLimits::DatabaseLimits`, src/node_sqlite.cc:881 -/
 def sqlite.DatabaseLimits.DatabaseLimits_881 (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) (object : Ptr) (database : Ptr) : M Unit := do
@@ -1402,13 +1334,90 @@ def sqlite.DatabaseLimits.DatabaseLimits_881 (outside : Outside) (through : Thro
   node.BaseObjectPtrImpl.BaseObjectPtrImpl_235_3 (this +ₚ at_sqlite_DatabaseLimits_database) database
   node.BaseObject.MakeWeak outside through this -- :885
 
-/-- `node::sqlite::Database::Open::::(lambda at ../src/node_sqlite.cc:1702:51)`, src/node_sqlite.cc:1702 -/
-def Database.Open.lambda_1702 (this : Ptr) (unnamed' : Ptr) : M Unit := do
+/-- `node::sqlite::Database::Open::::operator()`, src/node_sqlite.cc:1702 -/
+def Database.Open.operatorCall (through : Through) (this : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr this
   let t2 : Ptr ← load Ptr (this +ₚ 8)
-  let t3 : Ptr ← load Ptr unnamed'
-  store t2 t3
-  let t4 : Ptr ← load Ptr (unnamed' +ₚ 8)
-  store (t2 +ₚ 8) t4
+  let t3 : Bool ← load Bool t1 -- :1703
+  if (!t3) then
+    std.unique_ptr_sqlite3_FunctionDeleter.reset through (t2 +ₚ at_sqlite_Database_connection) Ptr.null -- :1704
+    std.shared_ptr_Histogram.reset_608 through (t2 +ₚ at_sqlite_Database_permission_vfs) -- :1705
+
+/-- `node::sqlite::Database::Open::::(lambda at ../src/node_sqlite.cc:1702:51)`, src/node_sqlite.cc:1702 -/
+def Database.Open.lambda_1702 (this : Ptr) (unnamed' : Ptr) : M Unit := do
+  let t1 : Ptr ← load Ptr unnamed'
+  store this t1
+  let t2 : Ptr ← load Ptr (unnamed' +ₚ 8)
+  store (this +ₚ 8) t2
+
+/-- `node::sqlite::Database::Open`, src/node_sqlite.cc:1663 :1755 -/
+def sqlite.Database.Open_1663.loop_1755 (outside : Outside) (this : Ptr) (begin2₀ : Ptr) (end2 : Ptr) : M Ptr := do
+  let mut begin2 : Ptr := begin2₀
+  for _ in Rounds.mk do -- :1755
+    if !(begin2 != end2) then
+      break
+    let unnamed' : Ptr := begin2
+    let t100 : Ptr ← sqlite.DatabaseOpenConfiguration.limits (this +ₚ at_sqlite_Database_open_config) -- :1756
+    let t101 : Int32 ← load Int32 (unnamed' +ₚ at_sqlite_LimitInfo_sqlite_limit_id)
+    let t102 : Ptr ← std.array_optional_11.operatorAt_272 t100 (cast UInt64 t101)
+    let limit_value : Ptr := t102
+    let t103 : Bool ← std.optional_storage_base_int_0.has_value limit_value -- :1757
+    if t103 then
+      let t104 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (this +ₚ at_sqlite_Database_connection) -- :1758
+      let t105 : Int32 ← load Int32 (unnamed' +ₚ at_sqlite_LimitInfo_sqlite_limit_id)
+      let t106 : Ptr ← std.optional_int.operatorStar_807 limit_value
+      let t107 : Int32 ← load Int32 t106
+      let t108 : Int32 ← outside.sqlite.sqlite3_limit t104 t105 t107
+    let t109 : Ptr := begin2
+    let t110 : Ptr ← forward t109 1 24
+    let t111 : Ptr := t110
+    begin2 := t111
+  return begin2
+
+/-- `node::sqlite::Database::CreateTagStore`, src/node_sqlite.cc:1861 :1872 -/
+def sqlite.Database.CreateTagStore.part_1872 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (capacity₀ : Int32) : M (Option Unit × Int32) := do
+  let mut capacity : Int32 := capacity₀
+  let t15 : Ptr ← alloc size_of_v8_Local_Value -- :1872
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t15 args (0 : Int32)
+  let t16 : Ptr ← v8.Local_Value.operatorMinusMore t15
+  let t17 : Bool ← outside.v8.v8_Value_IsNumber t16
+  if (!t17) then
+    let t18 : Ptr ← node.Environment.isolate env -- :1873
+    let t19 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+    std.basic_string_view_char_char_traits.basic_string_view_351 t19 (Ptr.to 18300 0)
+    node.THROW_ERR_INVALID_ARG_TYPE_2 outside through t18 t19
+    return (some (), capacity) -- :1876
+  let t20 : Ptr ← alloc size_of_v8_Local_Number -- :1878
+  let t21 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t21 args (0 : Int32)
+  v8.Local_Value.As_4 t20 t21
+  let t22 : Ptr ← v8.Local_Number.operatorMinusMore t20
+  let t23 : Double ← outside.v8.v8_Number_Value t22
+  let mut val : Double := t23
+  let t24 : Double ← Library.floor val -- :1879
+  let mut t26 : Bool := ((!Double.eq t24 val) || (Double.le val (Double.ofWhole (0 : Int32))))
+  if !t26 then
+    let t25 : Int32 ← std.numeric_limits_int.max
+    t26 := (Double.lt (Double.ofWhole t25) val)
+  let t27 : Bool := t26
+  if t27 then
+    let t28 : Ptr ← node.Environment.isolate env -- :1881
+    let t29 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+    std.basic_string_view_char_char_traits.basic_string_view_351 t29 (Ptr.to 18300 0)
+    node.THROW_ERR_OUT_OF_RANGE_2 outside through t28 t29
+    return (some (), capacity) -- :1884
+  let t30 : Int32 ← (Double.toWhole val : M Int32) -- :1886
+  let t31 : Int32 := t30
+  capacity := t31
+  return (none, capacity)
+
+/-- `node::sqlite::VirtualTableModule::xDisconnect`, src/node_sqlite.cc:1282 -/
+def sqlite.VirtualTableModule.xDisconnect (pVTab : Ptr) : M Int32 := do
+  let mut pVTab' : Ptr := pVTab
+  let mut vtab : Ptr := pVTab' -- :1283
+  let t1 : Ptr := vtab -- :1284
+  if t1 != Ptr.null then
+    free t1
+  return (0 : Int32) -- :1285
 
 end NodeProgram.Gen

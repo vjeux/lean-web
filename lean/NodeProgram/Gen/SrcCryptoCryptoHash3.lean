@@ -2,39 +2,25 @@
 import NodeProgram.Gen.LibraryStringView
 import NodeProgram.Gen.LibraryString2
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
-import NodeProgram.Gen.SrcUtilHeader
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
-import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
 import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.DepsNcryptoNcrypto
 import NodeProgram.Gen.LibraryUnorderedMap
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcEnvInlHeader
-import NodeProgram.Gen.SrcUtilHeader3
-import NodeProgram.Gen.SrcNodeErrorsHeader
+import NodeProgram.Gen.LibraryVectorVectorHeader2
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
-import NodeProgram.Gen.SrcUtil2
 import NodeProgram.Gen.SrcEnvInlHeader2
-import NodeProgram.Gen.SrcCryptoCryptoUtilHeader
 import NodeProgram.Gen.DepsNcryptoNcrypto2
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader2
-import NodeProgram.Gen.SrcNodeErrorsHeader3
-import NodeProgram.Gen.SrcCryptoCryptoUtil
-import NodeProgram.Gen.SrcMemoryTrackerInlHeader2
 import NodeProgram.Gen.SrcCryptoCryptoHash
-import NodeProgram.Gen.DepsNcryptoNcrypto4
-import NodeProgram.Gen.LibraryOptional5
-import NodeProgram.Gen.SrcCryptoCryptoUtilHeader2
+import NodeProgram.Gen.DepsNcryptoNcrypto5
 import NodeProgram.Gen.LibraryAlgorithmAllOfHeader
 import NodeProgram.Gen.LibraryAlgorithmTransformHeader
 import NodeProgram.Gen.DepsNcryptoNcrypto8
 import NodeProgram.Gen.SrcUtilInlHeader7
-import NodeProgram.Gen.DepsNcryptoNcrypto12
-import NodeProgram.Gen.SrcMemoryTrackerInlHeader3
-import NodeProgram.Gen.SrcCryptoCryptoUtilHeader5
-import NodeProgram.Gen.SrcCryptoCryptoUtilHeader7
 import NodeProgram.Gen.SrcCryptoCryptoHash2
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -46,166 +32,152 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
-/-- `node::crypto::HashTraits::AdditionalConfig`, src/crypto/crypto_hash.cc:828 -/
-def crypto.HashTraits.AdditionalConfig (outside : Outside) (through : Through) (result : Ptr) (mode : UInt32) (args : Ptr) (offset : UInt32) (params : Ptr) : M Unit := do
-  let mut mode' : UInt32 := mode
-  let mut offset' : UInt32 := offset
-  let mut params' : Ptr := params
-  let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :833
+/-- `node::crypto::Hash::OneShotDigest`, src/crypto/crypto_hash.cc:538 :545 -/
+def crypto.Hash.OneShotDigest.from_545 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) : M Unit := do
+  let t28 : Ptr ← alloc size_of_v8_Local_Value -- :545
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t28 args (4 : Int32)
+  let t29 : Ptr ← v8.Local_Value.operatorMinusMore t28
+  let t30 : Bool ← outside.v8.v8_Value_IsString t29
+  if (!t30) then
+    let t31 : Bool ← load Bool (Ptr.to 4587 0)
+    if !t31 then
+      store ((Ptr.to 4584 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4585 0)
+      store ((Ptr.to 4584 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4586 0)
+      store ((Ptr.to 4584 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4570 0)
+      store (Ptr.to 4587 0) true
+    node.Assert outside through (Ptr.to 4584 0)
+    stop (.check "line 545")
+  let t32 : Ptr ← alloc size_of_v8_Local_Value -- :546
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t32 args (5 : Int32)
+  let t33 : Ptr ← v8.Local_Value.operatorMinusMore t32
+  let t34 : Bool ← outside.v8.v8_Value_IsUint32 t33
+  let mut t38 : Bool := t34
+  if !t38 then
+    let t35 : Ptr ← alloc size_of_v8_Local_Value
+    outside.v8.v8_FunctionCallbackInfo_operatorAt t35 args (5 : Int32)
+    let t36 : Ptr ← v8.Local_Value.operatorMinusMore t35
+    let t37 : Bool ← outside.v8.v8_Value_IsUndefined t36
+    t38 := t37
+  let t39 : Bool := t38
+  if (!t39) then
+    let t40 : Bool ← load Bool (Ptr.to 4591 0)
+    if !t40 then
+      store ((Ptr.to 4588 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4589 0)
+      store ((Ptr.to 4588 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4590 0)
+      store ((Ptr.to 4588 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4570 0)
+      store (Ptr.to 4591 0) true
+    node.Assert outside through (Ptr.to 4588 0)
+    stop (.check "line 546")
+  let t41 : Ptr ← alloc size_of_v8_Local_Value -- :547
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t41 args (6 : Int32)
+  let t42 : Ptr ← v8.Local_Value.operatorMinusMore t41
+  let t43 : Bool ← outside.v8.v8_Value_IsUint32 t42
+  let mut t47 : Bool := t43
+  if !t47 then
+    let t44 : Ptr ← alloc size_of_v8_Local_Value
+    outside.v8.v8_FunctionCallbackInfo_operatorAt t44 args (6 : Int32)
+    let t45 : Ptr ← v8.Local_Value.operatorMinusMore t44
+    let t46 : Bool ← outside.v8.v8_Value_IsUndefined t45
+    t47 := t46
+  let t48 : Bool := t47
+  if (!t48) then
+    let t49 : Bool ← load Bool (Ptr.to 4595 0)
+    if !t49 then
+      store ((Ptr.to 4592 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4593 0)
+      store ((Ptr.to 4592 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4594 0)
+      store ((Ptr.to 4592 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4570 0)
+      store (Ptr.to 4595 0) true
+    node.Assert outside through (Ptr.to 4592 0)
+    stop (.check "line 547")
+  let t50 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :549
+  if (t50 == (7 : Int32)) then
+    let part_551 : (Option Unit) ← crypto.Hash.OneShotDigest.part_551 outside through args env -- :551
+    if let some answer := part_551 then
+      return answer
+  let from_566 : Unit ← crypto.Hash.OneShotDigest.from_566 outside through args env -- :566
+  return from_566
+
+/-- `node::crypto::Hash::OneShotDigest`, src/crypto/crypto_hash.cc:538 -/
+def crypto.Hash.OneShotDigest (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :539
   let mut env : Ptr := t1
-  let t2 : Ptr ← alloc size_of_v8_Local_Value -- :835
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t2 args (cast Int32 offset')
-  let t3 : Ptr ← v8.Local_Value.operatorMinusMore t2
-  let t4 : Bool ← outside.v8.v8_Value_IsString t3
-  if (!t4) then
-    let t5 : Bool ← load Bool (Ptr.to 4538 0)
-    if !t5 then
-      store ((Ptr.to 4535 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4536 0)
-      store ((Ptr.to 4535 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4537 0)
-      store ((Ptr.to 4535 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4539 0)
-      store (Ptr.to 4538 0) true
-    node.Assert outside through (Ptr.to 4535 0)
-    stop (.check "line 835")
-  let digest : Ptr ← alloc size_of_node_Utf8Value -- :836
-  let t6 : Ptr ← node.Environment.isolate env
-  let t7 : Ptr ← alloc size_of_v8_Local_Value
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t7 args (cast Int32 offset')
-  node.Utf8Value.Utf8Value_141 outside through digest t6 t7
-  let t8 : Ptr ← alloc size_of_ncrypto_Digest -- :837
-  let t9 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 digest
-  ncrypto.Digest.FromName outside through t8 t9
-  let t10 : Ptr ← ncrypto.Digest.operatorIs_8947 outside through (params' +ₚ at_crypto_HashConfig_digest) t8
-  ncrypto.Digest.end_Digest through t8
-  let t11 : Bool ← ncrypto.Digest.operator_bool (params' +ₚ at_crypto_HashConfig_digest) -- :838
-  if (!t11) then
-    let t12 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :839
-    std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 4540 0)
-    node.THROW_ERR_CRYPTO_INVALID_DIGEST_2 outside through env t12 digest
-    v8.Nothing_3 result -- :840
-    node.Utf8Value.end_Utf8Value digest
-    return ()
-  let data' : Ptr ← alloc size_of_node_crypto_ArrayBufferOrViewContents_char -- :843
-  let t13 : Ptr ← alloc size_of_v8_Local_Value
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t13 args (cast Int32 (offset' + (cast UInt32 (1 : Int32))))
-  crypto.ArrayBufferOrViewContents_char.ArrayBufferOrViewContents_699 outside through data' t13
-  let t14 : Bool ← crypto.ArrayBufferOrViewContents_char.CheckSizeInt32 data' -- :844
-  if (!t14) then
-    let t15 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :845
-    std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 4541 0)
-    node.THROW_ERR_OUT_OF_RANGE outside through env t15
-    v8.Nothing_3 result -- :846
-    node.Utf8Value.end_Utf8Value digest
-    return ()
-  let t16 : Ptr ← alloc size_of_node_crypto_ByteSource -- :848
-  let t17 : Bool ← node.crypto.IsCryptoJobAsync mode'
-  if t17 then
-    crypto.ArrayBufferOrViewContents_char.ToCopy outside t16 data'
-  else
-    crypto.ArrayBufferOrViewContents_char.ToByteSource t16 data'
-  let t18 : Ptr ← crypto.ByteSource.operatorIs_738 outside (params' +ₚ at_crypto_HashConfig_in) t16
-  crypto.ByteSource.end_ByteSource outside t16
-  let t19 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :850
-  if (decide ((cast UInt32 t19) > (offset' + (cast UInt32 (3 : Int32))))) then
-    let t20 : Ptr ← std.optional_CShakeOptions.emplace_765 (params' +ₚ at_crypto_HashConfig_options) -- :851
-    let t21 : Ptr ← alloc size_of_v8_Maybe_void -- :852
-    let t22 : Ptr ← std.optional_CShakeOptions.operatorStar_812 (params' +ₚ at_crypto_HashConfig_options)
-    node.crypto.GetCShakeOptions outside through t21 args (offset' + (cast UInt32 (3 : Int32))) t22
-    let t23 : Bool ← v8.Maybe_void.IsNothing t21
-    if t23 then
-      v8.Nothing_3 result -- :853
-      node.Utf8Value.end_Utf8Value digest
-      return ()
-  let from_857 : Unit ← crypto.HashTraits.AdditionalConfig.from_857 outside through result args offset' params' env digest -- :857
-  return from_857
-
-/-- `node::crypto::HashConfig::MemoryInfo`, src/crypto/crypto_hash.cc:815 -/
-def crypto.HashConfig.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
-  let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_HashConfig_in) (Ptr.to 3003 0) -- :816
-  let t1 : Bool ← std.optional_storage_base_CShakeOptions_0.has_value (this +ₚ at_crypto_HashConfig_options) -- :817
-  if t1 then
-    let t2 : Ptr ← std.optional_CShakeOptions.operatorStar_807 (this +ₚ at_crypto_HashConfig_options) -- :818
-    node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 4543 0) t2 Ptr.null
-
-/-- `node::crypto::Hash::Initialize`, src/crypto/crypto_hash.cc:584 -/
-def crypto.Hash.Initialize (outside : Outside) (through : Through) (env : Ptr) (target : Ptr) : M Unit := do
-  let mut env' : Ptr := env
-  let t1 : Ptr ← node.Environment.isolate env' -- :585
-  let mut isolate : Ptr := t1
-  let context : Ptr ← alloc size_of_v8_Local_Context -- :586
-  node.Environment.context through context env'
-  let t' : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :587
-  let t2 : Ptr ← alloc size_of_v8_Local_Signature
-  zero size_of_v8_Local_Signature t2
-  v8.Local_Signature.Local_371 t2
-  node.NewFunctionTemplate outside t' isolate (Ptr.code 323) t2 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
-  let t3 : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :589
-  let t4 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t'
-  outside.v8.v8_FunctionTemplate_InstanceTemplate t3 t4
-  let t5 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore t3
-  outside.v8.v8_ObjectTemplate_SetInternalFieldCount t5 (cast Int32 node.BaseObject.kInternalFieldCount)
-  let t6 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :591
-  v8.Local_FunctionTemplate.Local_360 t6 t'
-  let t7 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 3484 0)
-  node.SetProtoMethod outside isolate t6 t7 (Ptr.code 324)
-  let t8 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :592
-  v8.Local_FunctionTemplate.Local_360 t8 t'
-  let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 112 0)
-  node.SetProtoMethod outside isolate t8 t9 (Ptr.code 325)
-  let t10 : Ptr ← alloc size_of_v8_Local_Context -- :594
-  v8.Local_Context.Local_360 t10 context
-  let t11 : Ptr ← alloc size_of_v8_Local_Object
-  v8.Local_Object.Local_360 t11 target
-  let t12 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
-  v8.Local_FunctionTemplate.Local_360 t12 t'
-  node.SetConstructorFunction_4 outside t10 t11 (Ptr.to 4562 0) t12 node.SetConstructorFunctionFlag.SET_CLASS_NAME
-  let t13 : Ptr ← alloc size_of_v8_Local_Context -- :596
-  v8.Local_Context.Local_360 t13 context
-  let t14 : Ptr ← alloc size_of_v8_Local_Object
-  v8.Local_Object.Local_360 t14 target
-  let t15 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 4563 0)
-  node.SetMethodNoSideEffect_2 outside t13 t14 t15 (Ptr.code 326)
-  let t16 : Ptr ← alloc size_of_v8_Local_Context -- :597
-  v8.Local_Context.Local_360 t16 context
-  let t17 : Ptr ← alloc size_of_v8_Local_Object
-  v8.Local_Object.Local_360 t17 target
-  let t18 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 4564 0)
-  node.SetMethodNoSideEffect_2 outside t16 t17 t18 (Ptr.code 327)
-  let t19 : Ptr ← alloc size_of_v8_Local_Context -- :598
-  v8.Local_Context.Local_360 t19 context
-  let t20 : Ptr ← alloc size_of_v8_Local_Object
-  v8.Local_Object.Local_360 t20 target
-  let t21 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t21 (Ptr.to 4565 0)
-  node.SetMethodNoSideEffect_2 outside t19 t20 t21 (Ptr.code 328)
-  let t22 : Ptr ← alloc size_of_v8_Local_Object -- :600
-  v8.Local_Object.Local_360 t22 target
-  crypto.DeriveBitsJob_HashTraits.Initialize outside through env' t22
-
-/-- `node::crypto::NewHmacContext`, src/crypto/crypto_hash.cc:379 -/
-def node.crypto.NewHmacContext (outside : Outside) (through : Through) (result : Ptr) (env : Ptr) (md : Ptr) : M Unit := do
-  let mut env' : Ptr := env
-  let t1 : Ptr ← alloc size_of_v8_Local_Object -- :382
-  zero size_of_v8_Local_Object t1
-  v8.Local_Object.Local_371 t1
-  let t2 : Bool ← node.crypto.SynchronizeHashCache outside through env' t1
-  let t3 : Ptr ← std.unique_ptr.operatorMinusMore (env' +ₚ at_node_Environment_provider_digest_cache) -- :383
-  let t4 : Ptr ← ncrypto.Digest.operator_const_evp_md_st_Star md
-  let t5 : UInt64 ← load UInt64 (env' +ₚ at_node_Environment_hash_cache_generation)
-  let t6 : Ptr ← ncrypto.DigestCache.getHmacTemplate outside through t3 t4 t5
-  let mut hmac_template : Ptr := t6
-  if (hmac_template != Ptr.null) then
-    ncrypto.HMACCtxPointer.clone outside through result hmac_template -- :385
-    let t7 : Bool ← ncrypto.HMACCtxPointer.operator_bool result
-    if t7 then
-      return ()
-    ncrypto.HMACCtxPointer.end_HMACCtxPointer through result
-  ncrypto.HMACCtxPointer.New_8704 outside through result -- :388
-  return ()
+  let t2 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :540
+  let mut t4 : Bool := (t2 == (7 : Int32))
+  if !t4 then
+    let t3 : Int32 ← v8.FunctionCallbackInfo_Value.Length args
+    t4 := (t3 == (9 : Int32))
+  let t5 : Bool := t4
+  if (!t5) then
+    let t6 : Bool ← load Bool (Ptr.to 4569 0)
+    if !t6 then
+      store ((Ptr.to 4566 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4567 0)
+      store ((Ptr.to 4566 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4568 0)
+      store ((Ptr.to 4566 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4570 0)
+      store (Ptr.to 4569 0) true
+    node.Assert outside through (Ptr.to 4566 0)
+    stop (.check "line 540")
+  let t7 : Ptr ← alloc size_of_v8_Local_Value -- :541
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t7 args (0 : Int32)
+  let t8 : Ptr ← v8.Local_Value.operatorMinusMore t7
+  let t9 : Bool ← outside.v8.v8_Value_IsString t8
+  if (!t9) then
+    let t10 : Bool ← load Bool (Ptr.to 4573 0)
+    if !t10 then
+      store ((Ptr.to 4571 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4572 0)
+      store ((Ptr.to 4571 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1862 0)
+      store ((Ptr.to 4571 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4570 0)
+      store (Ptr.to 4573 0) true
+    node.Assert outside through (Ptr.to 4571 0)
+    stop (.check "line 541")
+  let t11 : Ptr ← alloc size_of_v8_Local_Value -- :542
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t11 args (1 : Int32)
+  let t12 : Ptr ← v8.Local_Value.operatorMinusMore t11
+  let t13 : Bool ← outside.v8.v8_Value_IsInt32 t12
+  if (!t13) then
+    let t14 : Bool ← load Bool (Ptr.to 4576 0)
+    if !t14 then
+      store ((Ptr.to 4574 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4575 0)
+      store ((Ptr.to 4574 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2119 0)
+      store ((Ptr.to 4574 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4570 0)
+      store (Ptr.to 4576 0) true
+    node.Assert outside through (Ptr.to 4574 0)
+    stop (.check "line 542")
+  let t15 : Ptr ← alloc size_of_v8_Local_Value -- :543
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t15 args (2 : Int32)
+  let t16 : Ptr ← v8.Local_Value.operatorMinusMore t15
+  let t17 : Bool ← outside.v8.v8_Value_IsObject t16
+  if (!t17) then
+    let t18 : Bool ← load Bool (Ptr.to 4579 0)
+    if !t18 then
+      store ((Ptr.to 4577 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4578 0)
+      store ((Ptr.to 4577 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3028 0)
+      store ((Ptr.to 4577 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4570 0)
+      store (Ptr.to 4579 0) true
+    node.Assert outside through (Ptr.to 4577 0)
+    stop (.check "line 543")
+  let t19 : Ptr ← alloc size_of_v8_Local_Value -- :544
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t19 args (3 : Int32)
+  let t20 : Ptr ← v8.Local_Value.operatorMinusMore t19
+  let t21 : Bool ← outside.v8.v8_Value_IsString t20
+  let mut t25 : Bool := t21
+  if !t25 then
+    let t22 : Ptr ← alloc size_of_v8_Local_Value
+    outside.v8.v8_FunctionCallbackInfo_operatorAt t22 args (3 : Int32)
+    let t23 : Ptr ← v8.Local_Value.operatorMinusMore t22
+    let t24 : Bool ← outside.v8.v8_Value_IsArrayBufferView t23
+    t25 := t24
+  let t26 : Bool := t25
+  if (!t26) then
+    let t27 : Bool ← load Bool (Ptr.to 4583 0)
+    if !t27 then
+      store ((Ptr.to 4580 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4581 0)
+      store ((Ptr.to 4580 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4582 0)
+      store ((Ptr.to 4580 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4570 0)
+      store (Ptr.to 4583 0) true
+    node.Assert outside through (Ptr.to 4580 0)
+    stop (.check "line 544")
+  let from_545 : Unit ← crypto.Hash.OneShotDigest.from_545 outside through args env -- :545
+  return from_545
 
 /-- `node::crypto::Hash::GetCachedAliases`, src/crypto/crypto_hash.cc:285 -/
 def crypto.Hash.GetCachedAliases (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
@@ -259,6 +231,44 @@ def crypto.Hash.GetCachedAliases (outside : Outside) (through : Through) (args :
   v8.LocalVector_Value.end_LocalVector values
   v8.LocalVector_Name.end_LocalVector names
 
+/-- `node::crypto::GetSupportedHashAlgorithms`, src/crypto/crypto_hash.cc:240 :241 -/
+def node.crypto.GetSupportedHashAlgorithms.loop_241 (outside : Outside) (through : Through) (env' : Ptr) : M (Option Ptr) := do
+  let mut back : Option Ptr := none
+  for _ in Rounds.mk do -- :241
+    if !true then
+      break
+    let t1 : Ptr ← alloc size_of_v8_Local_Object -- :242
+    zero size_of_v8_Local_Object t1
+    v8.Local_Object.Local_371 t1
+    let t2 : Bool ← node.crypto.SynchronizeHashCache outside through env' t1
+    let t3 : UInt64 ← load UInt64 (env' +ₚ at_node_Environment_hash_cache_generation) -- :243
+    let mut generation : UInt64 := t3
+    let t4 : Bool ← std.vector_double_allocator.empty (env' +ₚ at_node_Environment_supported_hash_algorithms) -- :244
+    if t4 then
+      let mark_pop_error_on_return : Ptr ← alloc size_of_ncrypto_MarkPopErrorOnReturn -- :245
+      ncrypto.MarkPopErrorOnReturn.MarkPopErrorOnReturn_374 outside mark_pop_error_on_return Ptr.null
+      outside.openssl.EVP_MD_do_all_sorted (Ptr.code 329) env' -- :254
+      outside.openssl.EVP_MD_do_all_provided Ptr.null (Ptr.code 330) env' -- :255
+      ncrypto.MarkPopErrorOnReturn.end_MarkPopErrorOnReturn outside mark_pop_error_on_return
+    let t5 : UInt64 ← ncrypto.getFipsStateGeneration -- :266
+    let mut current_generation : UInt64 := t5
+    if (generation == current_generation) then -- :267
+      back := some (env' +ₚ at_node_Environment_supported_hash_algorithms) -- :268
+      break
+    let t6 : Ptr ← alloc size_of_v8_Local_Object -- :270
+    zero size_of_v8_Local_Object t6
+    v8.Local_Object.Local_371 t6
+    node.crypto.ResetHashCache outside through env' current_generation t6
+  return back
+
+/-- `node::crypto::GetSupportedHashAlgorithms`, src/crypto/crypto_hash.cc:240 -/
+def node.crypto.GetSupportedHashAlgorithms (outside : Outside) (through : Through) (env : Ptr) : M Ptr := do
+  let mut env' : Ptr := env
+  let loop_241 : (Option Ptr) ← node.crypto.GetSupportedHashAlgorithms.loop_241 outside through env' -- :241
+  if let some answer := loop_241 then
+    return answer
+  undefined "the end of a function that gives something"
+
 /-- `node::crypto::Hash::GetHashes`, src/crypto/crypto_hash.cc:274 -/
 def crypto.Hash.GetHashes (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let context : Ptr ← alloc size_of_v8_Local_Context -- :275
@@ -299,7 +309,7 @@ def node.crypto.SaveSupportedProviderHashName (outside : Outside) (through : Thr
     let t3 : Ptr ← std.basic_string_view_char_char_traits.begin name_view
     let t4 : Ptr ← std.basic_string_view_char_char_traits.end_ name_view
     let t5 : Ptr ← alloc size_of_node_crypto_SaveSupportedProviderHashName
-    let t6 : Bool ← std.all_of t3 t4 t5
+    let t6 : Bool ← std.all_of_2 t3 t4 t5
     t7 := t6
   let t8 : Bool := t7
   let mut is_dotted_decimal : Bool := t8
@@ -315,7 +325,7 @@ def node.crypto.SaveSupportedProviderHashName (outside : Outside) (through : Thr
   let t12 : Ptr ← alloc size_of_std_wrap_iter_4
   std.basic_string_char_char_traits_allocator.begin_1267 t12 normalized_name
   let t13 : Ptr ← alloc size_of_node_crypto_SaveSupportedProviderHashName
-  std.transform t9 t10 t11 t12 t13
+  std.transform_2 t9 t10 t11 t12 t13
   let mut context : Ptr := arg' -- :214
   let result' : Ptr ← alloc size_of_node_crypto_MaybeCachedMD -- :215
   let t14 : Ptr ← load Ptr (context +ₚ at_crypto_ProviderHashNameContext_env)
@@ -379,19 +389,5 @@ def node.crypto.SaveSupportedHashAlgorithmsAndCacheMD (outside : Outside) (throu
     std.basic_string_char_char_traits_allocator.end_basic_string t11
   crypto.MaybeCachedMD.end_MaybeCachedMD through result'
   ncrypto.Digest.end_Digest through legacy
-
-/-- `node::crypto::Hash::MemoryInfo`, src/crypto/crypto_hash.cc:53 -/
-def crypto.Hash.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
-  let mut tracker' : Ptr := tracker
-  let t1 : Bool ← ncrypto.EVPMDCtxPointer.operator_bool (this +ₚ at_crypto_Hash_mdctx) -- :54
-  let mut t2 : UInt64 := (default : UInt64)
-  if t1 then
-    let t3 : UInt64 ← node.crypto.kSizeOf_EVP_MD_CTX
-    t2 := t3
-  else
-    t2 := (cast UInt64 (0 : Int32))
-  let t4 : UInt64 := t2
-  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 4625 0) t4 Ptr.null
-  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_Hash_digest) (Ptr.to 4626 0) -- :55
 
 end NodeProgram.Gen

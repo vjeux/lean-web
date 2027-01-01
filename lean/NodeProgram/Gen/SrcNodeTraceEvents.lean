@@ -178,21 +178,20 @@ def node.NodeCategorySet.Initialize (outside : Outside) (through : Through) (tar
   let from_187 : Unit ← node.NodeCategorySet.Initialize.from_187 outside through target context env isolate -- :187
   return from_187
 
-/-- `node::GetCategoryEnabledBuffer::::__invoke`, src/node_trace_events.cc:153 -/
-def node.GetCategoryEnabledBuffer.invoke (unnamed' : Ptr) (unnamed'3 : UInt64) (unnamed'5 : Ptr) : M Unit := do
-  let mut unnamed'2 : Ptr := unnamed'
-  let mut unnamed'4 : UInt64 := unnamed'3
-  let mut unnamed'6 : Ptr := unnamed'5
-
-/-- `node::GetCategoryEnabledBuffer::::operator void (*)(void *, unsigned long, void *)`, src/node_trace_events.cc:153 -/
-def node.GetCategoryEnabledBuffer.operator_void_CallStarCallvoid_Star__unsigned_long__void_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 1914) -- :153
-
 /-- `node::GetCategoryEnabledBuffer::::operator()`, src/node_trace_events.cc:153 -/
 def node.GetCategoryEnabledBuffer.operatorCall (this : Ptr) (unnamed' : Ptr) (unnamed'3 : UInt64) (unnamed'5 : Ptr) : M Unit := do
   let mut unnamed'2 : Ptr := unnamed'
   let mut unnamed'4 : UInt64 := unnamed'3
   let mut unnamed'6 : Ptr := unnamed'5
+
+/-- `node::GetCategoryEnabledBuffer::::__invoke`, src/node_trace_events.cc:153 -/
+def node.GetCategoryEnabledBuffer.invoke (a0 : Ptr) (a1 : UInt64) (a2 : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_node_GetCategoryEnabledBuffer
+  node.GetCategoryEnabledBuffer.operatorCall t1 a0 a1 a2
+
+/-- `node::GetCategoryEnabledBuffer::::operator void (*)(void *, unsigned long, void *)`, src/node_trace_events.cc:153 -/
+def node.GetCategoryEnabledBuffer.operator_void_CallStarCallvoid_Star__unsigned_long__void_Star (this : Ptr) : M Ptr := do
+  return (Ptr.code 1914) -- :153
 
 /-- `node::GetCategoryEnabledBuffer`, src/node_trace_events.cc:138 -/
 def node.GetCategoryEnabledBuffer (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
@@ -237,7 +236,7 @@ def node.GetCategoryEnabledBuffer (outside : Outside) (through : Through) (args 
   let t14 : Ptr ← alloc size_of_v8_Local_Uint8Array
   v8.Local_Uint8Array.Local_360 t14 u8
   outside.v8.v8_ReturnValue_Set_3_2 t13 t14
-  std.unique_ptr.end_unique_ptr_94 outside bs
+  std.unique_ptr.end_unique_ptr_99 outside bs
   node.Utf8Value.end_Utf8Value category_name
 
 /-- `node::SetTraceCategoryStateUpdateHandler`, src/node_trace_events.cc:131 -/

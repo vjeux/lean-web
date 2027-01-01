@@ -29,7 +29,7 @@ def node.crypto.SelectNextProtocol (outside : Outside) (result : Ptr) (supported
   if t4 then
     let t5 : Ptr ← alloc size_of_std_nullopt_t
     std.nullopt_t.nullopt_t_274 t5 (Ptr.to 9 0)
-    std.optional_string_view.optional_673 result t5
+    std.optional_string_view.optional_673_3 result t5
     return ()
   let selected : Ptr ← alloc 8 -- :127
   store selected Ptr.null
@@ -43,7 +43,7 @@ def node.crypto.SelectNextProtocol (outside : Outside) (result : Ptr) (supported
   if (t10 != (1 : Int32)) then
     let t11 : Ptr ← alloc size_of_std_nullopt_t -- :136
     std.nullopt_t.nullopt_t_274 t11 (Ptr.to 9 0)
-    std.optional_string_view.optional_673 result t11
+    std.optional_string_view.optional_673_3 result t11
     return ()
   let t12 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :138
   let t13 : Ptr ← load Ptr selected
@@ -152,7 +152,7 @@ def crypto.ClientHelloContext.servername.from_47 (result : Ptr) (name : Ptr) : M
   if (!t40) then
     let t41 : Ptr ← alloc size_of_std_nullopt_t -- :48
     std.nullopt_t.nullopt_t_274 t41 (Ptr.to 9 0)
-    std.optional_string_view.optional_673 result t41
+    std.optional_string_view.optional_673_3 result t41
     return ()
   let t42 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :50
   let t43 : Ptr ← std.optional_span.operatorMinusMore_802 name
@@ -188,7 +188,7 @@ def crypto.ClientHelloContext.servername (outside : Outside) (result : Ptr) (thi
   if t9 then
     let t10 : Ptr ← alloc size_of_std_nullopt_t
     std.nullopt_t.nullopt_t_274 t10 (Ptr.to 9 0)
-    std.optional_string_view.optional_673 result t10
+    std.optional_string_view.optional_673_3 result t10
     return ()
   let t11 : Ptr ← std.optional_span.operatorStar_812 list -- :40
   let t12 : Ptr ← std.span.operatorAt t11 (cast UInt64 (0 : Int32))
@@ -196,7 +196,7 @@ def crypto.ClientHelloContext.servername (outside : Outside) (result : Ptr) (thi
   if ((cast Int32 t13) != (0 : Int32)) then
     let t14 : Ptr ← alloc size_of_std_nullopt_t
     std.nullopt_t.nullopt_t_274 t14 (Ptr.to 9 0)
-    std.optional_string_view.optional_673 result t14
+    std.optional_string_view.optional_673_3 result t14
     return ()
   let name : Ptr ← alloc size_of_std_optional_span -- :41
   let t15 : Ptr ← alloc size_of_std_span
@@ -208,7 +208,7 @@ def crypto.ClientHelloContext.servername (outside : Outside) (result : Ptr) (thi
   if (!t18) then
     let t19 : Ptr ← alloc size_of_std_nullopt_t
     std.nullopt_t.nullopt_t_274 t19 (Ptr.to 9 0)
-    std.optional_string_view.optional_673 result t19
+    std.optional_string_view.optional_673_3 result t19
     return ()
   let t20 : Ptr ← std.optional_span.operatorMinusMore_802 name -- :43
   let t21 : UInt64 ← std.span.size t20
@@ -217,7 +217,7 @@ def crypto.ClientHelloContext.servername (outside : Outside) (result : Ptr) (thi
   if ((t21 + (cast UInt64 (3 : Int32))) != t23) then
     let t24 : Ptr ← alloc size_of_std_nullopt_t
     std.nullopt_t.nullopt_t_274 t24 (Ptr.to 9 0)
-    std.optional_string_view.optional_673 result t24
+    std.optional_string_view.optional_673_3 result t24
     return ()
   let t25 : Ptr ← std.optional_span.operatorMinusMore_802 name -- :44
   let t26 : Bool ← std.span.empty t25
@@ -230,7 +230,7 @@ def crypto.ClientHelloContext.servername (outside : Outside) (result : Ptr) (thi
   if t30 then
     let t31 : Ptr ← alloc size_of_std_nullopt_t -- :45
     std.nullopt_t.nullopt_t_274 t31 (Ptr.to 9 0)
-    std.optional_string_view.optional_673 result t31
+    std.optional_string_view.optional_673_3 result t31
     return ()
   let from_47 : Unit ← crypto.ClientHelloContext.servername.from_47 result name -- :47
   return from_47

@@ -4,11 +4,11 @@ import NodeProgram.Gen.SrcUtilInlHeader
 import NodeProgram.Gen.SrcMemoryTrackerHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.SrcNodeRealmInlHeader
-import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcUtilHeader2
 import NodeProgram.Gen.SrcEnvHeader
+import NodeProgram.Gen.LibraryVectorVectorHeader2
 import NodeProgram.Gen.DepsV8IncludeV8PersistentHandleHeader
 import NodeProgram.Gen.SrcNodeRealm
 import NodeProgram.Gen.LibrarySet
@@ -18,7 +18,7 @@ import NodeProgram.Gen.LibraryArray2
 import NodeProgram.Gen.SrcEnv3
 import NodeProgram.Gen.SrcBaseObjectHeader2
 import NodeProgram.Gen.SrcNodeRealmHeader
-import NodeProgram.Gen.SrcEnv5
+import NodeProgram.Gen.SrcEnv4
 import NodeProgram.Gen.SrcApiEnvironment3
 import NodeProgram.Gen.SrcNodeProcessObject2
 import NodeProgram.Gen.SrcNodeRealm2
@@ -343,7 +343,7 @@ def node.Realm.Realm_23 (outside : Outside) (through : Through) (this : Ptr) (en
   std.set.set_618 (this +ₚ at_node_Realm_internal_bindings)
   std.set.set_618 (this +ₚ at_node_Realm_builtins_with_cache)
   std.set.set_618 (this +ₚ at_node_Realm_builtins_without_cache)
-  std.vector_string_allocator.vector_133 (this +ₚ at_node_Realm_builtins_in_snapshot)
+  std.vector_string_allocator.vector_133_100 (this +ₚ at_node_Realm_builtins_in_snapshot)
   store (this +ₚ at_node_Realm_env) env'
   let t1 : Ptr ← outside.v8.v8_Isolate_GetCurrent
   store (this +ₚ at_node_Realm_isolate) t1
@@ -571,9 +571,9 @@ def node.Realm.end_Realm (outside : Outside) (through : Through) (this : Ptr) : 
   v8.Global_Function.end_Global outside (this +ₚ at_node_Realm_async_hooks_before_function)
   v8.Global_Function.end_Global outside (this +ₚ at_node_Realm_async_hooks_after_function)
   v8.Global_Context.end_Global outside (this +ₚ at_node_Realm_context)
-  std.vector_string_allocator.end_vector (this +ₚ at_node_Realm_builtins_in_snapshot)
-  std.set_string_less_allocator.end_set (this +ₚ at_node_Realm_builtins_without_cache)
-  std.set_string_less_allocator.end_set (this +ₚ at_node_Realm_builtins_with_cache)
+  std.vector_string_allocator.end_vector_100 (this +ₚ at_node_Realm_builtins_in_snapshot)
+  std.set_string_less_allocator.end_set_2 (this +ₚ at_node_Realm_builtins_without_cache)
+  std.set_string_less_allocator.end_set_2 (this +ₚ at_node_Realm_builtins_with_cache)
   std.set.end_set_2 (this +ₚ at_node_Realm_internal_bindings)
   node.MemoryRetainer.end_MemoryRetainer this
   return ()

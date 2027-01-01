@@ -1224,7 +1224,7 @@ def Buffer.unnamed.StringSlice.from_583 (outside : Outside) (through : Through) 
   let t28 : UInt64 ← load UInt64 start
   let mut length : UInt64 := (t27 - t28)
   let data_copy : Ptr ← alloc size_of_std_unique_ptr_80 -- :586
-  std.unique_ptr.unique_ptr_486_2 data_copy
+  std.unique_ptr.unique_ptr_486 data_copy
   let t29 : Ptr ← alloc size_of_v8_Local_ArrayBuffer -- :587
   let t30 : Ptr ← v8.Local_ArrayBufferView.operatorMinusMore view
   outside.v8.v8_ArrayBufferView_Buffer t29 t30
@@ -1234,7 +1234,7 @@ def Buffer.unnamed.StringSlice.from_583 (outside : Outside) (through : Through) 
     let t33 : Ptr ← alloc size_of_std_unique_ptr_80 -- :588
     std.make_unique_for_overwrite t33 length
     let t34 : Ptr ← std.unique_ptr.operatorIs_548_2 data_copy t33
-    std.unique_ptr.end_unique_ptr_117 t33
+    std.unique_ptr.end_unique_ptr_98 t33
     let t35 : Ptr ← std.unique_ptr.get data_copy -- :589
     let t36 : UInt64 ← load UInt64 start
     let t37 : Ptr ← forward data_ptr (toInt t36) 1
@@ -1257,7 +1257,7 @@ def Buffer.unnamed.StringSlice.from_583 (outside : Outside) (through : Through) 
     let t47 : Ptr ← alloc size_of_v8_Local_Value
     v8.Local_Value.Local_360_2 t47 ret
     outside.v8.v8_ReturnValue_Set_2 t46 t47
-  std.unique_ptr.end_unique_ptr_117 data_copy
+  std.unique_ptr.end_unique_ptr_98 data_copy
   return ()
 
 end NodeProgram.Gen

@@ -160,10 +160,13 @@ fn run(args: &[String]) -> Result<bool> {
 }
 
 /// The modules of the small programs in C++.
+/// The functions of `tests/forms` and the programs of `tests/joined`, each as a module. clang calls a lambda by the whole path of its file, `(lambda at /home/a/crates/x.cc:3:9)`, and that is another one
+/// wherever the repository lies: here it is the one from its top.
 fn forms(clang: &Clang) -> Result<generated::Files> {
     let mut out = tree::forms::tests(Path::new(FORMS), |file| clang.tree_of_own(file))?;
     out.extend(tree::forms::joined(Path::new(JOINED), |file| clang.tree_of_own(file))?);
-    Ok(out)
+    let top = format!("{}/", std::env::current_dir()?.canonicalize()?.display());
+    Ok(out.into_iter().map(|(name, text)| (name, text.replace(&top, ""))).collect())
 }
 
 /// Everything that is generated: the bindings, and the libraries of C.
@@ -229,7 +232,10 @@ mod tests {
         let clang = Clang::new(&package, &source, &scratch).unwrap();
         let files = forms(&clang).unwrap();
         std::fs::remove_dir_all(&scratch).ok();
-        assert_eq!(files.len(), 12);
+        assert_eq!(files.len(), 13);
+        // What another machine writes is the same.
+        let of_this_machine: Vec<_> = files.iter().filter(|(_, text)| text.contains(" at /")).collect();
+        assert!(of_this_machine.is_empty(), "{:?}", of_this_machine.first());
         let wrong = generated::check(Path::new(tree::forms::DIRECTORY), &files).unwrap();
         assert_eq!(wrong, Vec::<String>::new(), "`cargo run -p node-source -- forms` writes them");
     }

@@ -7,7 +7,9 @@ import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcDebugUtilsInlHeader3
 import NodeProgram.Gen.LibraryHashTable
+import NodeProgram.Gen.SrcNodeOptionsHeader
 import NodeProgram.Gen.LibraryOptional2
+import NodeProgram.Gen.LibraryVectorVectorHeader3
 import NodeProgram.Gen.LibraryUnorderedSet
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -123,7 +125,7 @@ def node.ConfigReader.GetDataFromArgs.loop_79 (result : Ptr) (this : Ptr) (args'
   for _ in Rounds.mk do -- :79
     if !(decide (i < node_options_end)) then
       break
-    let t8 : Ptr ← std.vector_string_allocator.operatorAt_402 args' i -- :80
+    let t8 : Ptr ← std.vector_string_allocator.operatorAt_402_3 args' i -- :80
     let arg : Ptr := t8
     let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :82
     std.basic_string_char_char_traits_allocator.operator_basic_string_view t9 arg
@@ -157,7 +159,7 @@ def node.GetNodeOptionsEnd.loop_51 (remaining : Ptr) (begin1 : Ptr) (end1 : Ptr)
       node.DefaultConfigFileArg t4
     else
       std.basic_string_char_char_traits_allocator.basic_string_1022 t4 arg
-    std.vector_string_allocator.push_back_452 remaining t4
+    std.vector_string_allocator.push_back_452_3 remaining t4
     std.basic_string_char_char_traits_allocator.end_basic_string t4
     let t7 : Ptr ← std.wrap_iter.operatorPlusPlus_64_2 begin1
   return ()
@@ -173,7 +175,7 @@ def node.ConfigReader.GetNamespaceFlags (this : Ptr) : M Ptr := do
 
 /-- `node::ConfigReader::GetFlagsSize`, src/node_config_file.cc:599 -/
 def node.ConfigReader.GetFlagsSize (this : Ptr) : M UInt64 := do
-  let t1 : UInt64 ← std.vector_string_allocator.size (this +ₚ at_node_ConfigReader_node_options) -- :600
+  let t1 : UInt64 ← std.vector_string_allocator.size_7 (this +ₚ at_node_ConfigReader_node_options) -- :600
   return t1
 
 /-- `node::ConfigReader::GetNodeOptions`, src/node_config_file.cc:585 :589 -/
@@ -194,7 +196,7 @@ def node.ConfigReader.GetNodeOptions.loop_589 (result : Ptr) (begin1 : Ptr) (end
 /-- `node::ConfigReader::GetNodeOptions`, src/node_config_file.cc:585 -/
 def node.ConfigReader.GetNodeOptions (result : Ptr) (this : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.basic_string_1082 result (Ptr.to 214 0) -- :586
-  let t1 : UInt64 ← std.vector_string_allocator.size (this +ₚ at_node_ConfigReader_node_options) -- :587
+  let t1 : UInt64 ← std.vector_string_allocator.size_7 (this +ₚ at_node_ConfigReader_node_options) -- :587
   let mut total_options : UInt64 := t1
   std.basic_string_char_char_traits_allocator.reserve_3350 result (total_options * (cast UInt64 (2 : Int32))) -- :588
   let range1 : Ptr := (this +ₚ at_node_ConfigReader_node_options) -- :589
@@ -224,7 +226,7 @@ def node.ConfigReader.ParseConfigObject.loop_504 (this : Ptr) (unique_options : 
       t78 := (!t77)
     let t79 : Bool := t78
     if t79 then
-      std.vector_string_allocator.push_back_452 (this +ₚ at_node_ConfigReader_namespace_options) flag -- :509
+      std.vector_string_allocator.push_back_452_3 (this +ₚ at_node_ConfigReader_namespace_options) flag -- :509
     std.basic_string_char_char_traits_allocator.end_basic_string no_flag
     std.basic_string_char_char_traits_allocator.end_basic_string flag
     let t80 : Ptr ← std.hash_const_iterator.operatorPlusPlus_372 begin1'
@@ -239,11 +241,39 @@ def node.ConfigReader.ParseConfigObject.from_504 (this : Ptr) (available_namespa
   std.unordered_set.end__755 end1' range1'
   node.ConfigReader.ParseConfigObject.loop_504 this unique_options begin1' end1' -- :504
   let t81 : UInt32 := node.Valid -- :513
-  std.unordered_set.end_unordered_set namespaces_with_implicit_flags
-  std.unordered_set.end_unordered_set unique_options
-  std.unordered_set.end_unordered_set valid_namespaces
-  std.vector_string_allocator.end_vector available_namespaces
+  std.unordered_set.end_unordered_set_6 namespaces_with_implicit_flags
+  std.unordered_set.end_unordered_set_6 unique_options
+  std.unordered_set.end_unordered_set_6 valid_namespaces
+  std.vector_string_allocator.end_vector_71 available_namespaces
   return t81
+
+/-- `node::ConfigReader::ParseConfigObject`, src/node_config_file.cc:383 :473 -/
+def node.ConfigReader.ParseConfigObject.loop_473 (namespaces_with_implicit_flags : Ptr) (namespace_name : Ptr) (begin2₀ : Ptr) (end2 : Ptr) : M Ptr := do
+  let mut begin2 : Ptr := begin2₀
+  for _ in Rounds.mk do -- :473
+    if !(begin2 != end2) then
+      break
+    let t53 : Int32 ← load Int32 begin2
+    let mut ns_enum : Int32 := t53
+    let ns_str : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :474
+    node.options_parser.NamespaceEnumToString ns_str ns_enum
+    let t54 : Bool ← std.basic_string_char_char_traits_allocator.empty ns_str -- :475
+    let mut t56 : Bool := (!t54)
+    if t56 then
+      let t55 : Bool ← std.operatorIsIs_8 namespace_name ns_str
+      t56 := t55
+    let t57 : Bool := t56
+    if t57 then
+      let t58 : Ptr ← alloc size_of_std_pair_25 -- :476
+      std.unordered_set.insert_778_4 t58 namespaces_with_implicit_flags namespace_name
+      std.basic_string_char_char_traits_allocator.end_basic_string ns_str -- :477
+      break
+    std.basic_string_char_char_traits_allocator.end_basic_string ns_str
+    let t59 : Ptr := begin2
+    let t60 : Ptr ← forward t59 1 4
+    let t61 : Ptr := t60
+    begin2 := t61
+  return begin2
 
 /-- `node::ConfigReader::ProcessOptionValue`, src/node_config_file.cc:106 :115 -/
 def node.ConfigReader.ProcessOptionValue.part_115 (outside : Outside) (through : Through) (option_value' : Ptr) (output' : Ptr) (option_name : Ptr) : M (Option UInt32) := do
@@ -260,14 +290,14 @@ def node.ConfigReader.ProcessOptionValue.part_115 (outside : Outside) (through :
     return some node.InvalidContent -- :119
   let t8 : Bool ← load Bool result' -- :122
   if t8 then
-    std.vector_string_allocator.push_back_452 output' option_name -- :124
+    std.vector_string_allocator.push_back_452_3 output' option_name -- :124
   else
     let t9 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :127
     let t10 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
     let t11 : UInt64 ← std.basic_string_char_char_traits_allocator.size option_name
     std.basic_string_char_char_traits_allocator.substr t10 option_name (cast UInt64 (2 : Int32)) (t11 - (cast UInt64 (2 : Int32)))
     std.operatorPlus_4 t9 (Ptr.to 11485 0) t10
-    std.vector_string_allocator.push_back_454 output' t9
+    std.vector_string_allocator.push_back_454_4 output' t9
     std.basic_string_char_char_traits_allocator.end_basic_string t9
     std.basic_string_char_char_traits_allocator.end_basic_string t10
   return none -- :131
@@ -291,7 +321,7 @@ def node.ConfigReader.ProcessOptionValue.loop_147 (outside : Outside) (through :
       std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 11496 0)
       node.FPrintF_43 outside through t25 t26 option_name
       let t27 : UInt32 := node.InvalidContent -- :151
-      std.vector_string_allocator.end_vector result'2
+      std.vector_string_allocator.end_vector_71 result'2
       back := some t27
       break
     let t28 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :153
@@ -300,7 +330,7 @@ def node.ConfigReader.ProcessOptionValue.loop_147 (outside : Outside) (through :
     let t30 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
     std.basic_string_char_char_traits_allocator.basic_string_1174 t30 import_
     std.operatorPlus t28 t29 t30
-    std.vector_string_allocator.push_back_454 output' t28
+    std.vector_string_allocator.push_back_454_4 output' t28
     std.basic_string_char_char_traits_allocator.end_basic_string t28
     std.basic_string_char_char_traits_allocator.end_basic_string t30
     std.basic_string_char_char_traits_allocator.end_basic_string t29
@@ -310,7 +340,7 @@ def node.ConfigReader.ProcessOptionValue.loop_147 (outside : Outside) (through :
 /-- `node::ConfigReader::ProcessOptionValue`, src/node_config_file.cc:106 :140 -/
 def node.ConfigReader.ProcessOptionValue.part_140 (outside : Outside) (through : Through) (option_value' : Ptr) (output' : Ptr) (option_name : Ptr) : M (Option UInt32) := do
   let result'2 : Ptr ← alloc size_of_std_vector_string_allocator -- :141
-  std.vector_string_allocator.vector_133 result'2
+  std.vector_string_allocator.vector_133_71 result'2
   let raw_imports : Ptr ← alloc size_of_simdjson_fallback_ondemand_array -- :142
   outside.simdjson.simdjson_fallback_ondemand_array_array raw_imports
   let t16 : Ptr ← alloc size_of_simdjson_simdjson_result_array -- :143
@@ -323,7 +353,7 @@ def node.ConfigReader.ProcessOptionValue.part_140 (outside : Outside) (through :
     std.basic_string_view_char_char_traits.basic_string_view_351 t20 (Ptr.to 11496 0)
     node.FPrintF_43 outside through t19 t20 option_name
     let t21 : UInt32 := node.InvalidContent -- :145
-    std.vector_string_allocator.end_vector result'2
+    std.vector_string_allocator.end_vector_71 result'2
     return some t21
   let range4 : Ptr := raw_imports -- :147
   let begin4 : Ptr ← alloc size_of_simdjson_simdjson_result_array_iterator
@@ -333,7 +363,7 @@ def node.ConfigReader.ProcessOptionValue.part_140 (outside : Outside) (through :
   let loop_147 : (Option UInt32) ← node.ConfigReader.ProcessOptionValue.loop_147 outside through output' option_name result'2 begin4 end4 -- :147
   if let some answer := loop_147 then
     return some answer
-  std.vector_string_allocator.end_vector result'2 -- :155
+  std.vector_string_allocator.end_vector_71 result'2 -- :155
   return none
 
 /-- `node::ConfigReader::ProcessOptionValue`, src/node_config_file.cc:106 :157 -/
@@ -354,7 +384,7 @@ def node.ConfigReader.ProcessOptionValue.part_157_2 (outside : Outside) (through
   let t38 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
   std.basic_string_char_char_traits_allocator.operatorPlus_3 t38 option_name (Ptr.to 11497 0)
   std.operatorPlus_2 t37 t38 result'3
-  std.vector_string_allocator.push_back_454 output' t37
+  std.vector_string_allocator.push_back_454_4 output' t37
   std.basic_string_char_char_traits_allocator.end_basic_string t37
   std.basic_string_char_char_traits_allocator.end_basic_string t38
   std.basic_string_char_char_traits_allocator.end_basic_string result'3 -- :164
@@ -413,7 +443,7 @@ def node.ConfigReader.ProcessOptionValue.part_172_2 (outside : Outside) (through
   let t48 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
   std.basic_string_char_char_traits_allocator.operatorPlus_3 t48 option_name (Ptr.to 11497 0)
   std.operatorPlus_2 t47 t48 result'4
-  std.vector_string_allocator.push_back_454 output' t47
+  std.vector_string_allocator.push_back_454_4 output' t47
   std.basic_string_char_char_traits_allocator.end_basic_string t47
   std.basic_string_char_char_traits_allocator.end_basic_string t48
   std.basic_string_char_char_traits_allocator.end_basic_string result'4 -- :179
@@ -439,7 +469,7 @@ def node.ConfigReader.ProcessOptionValue.part_181_2 (outside : Outside) (through
   let t57 : Int64 ← load Int64 result'5
   std.to_string_4 t56 t57
   std.operatorPlus t54 t55 t56
-  std.vector_string_allocator.push_back_454 output' t54
+  std.vector_string_allocator.push_back_454_4 output' t54
   std.basic_string_char_char_traits_allocator.end_basic_string t54
   std.basic_string_char_char_traits_allocator.end_basic_string t56
   std.basic_string_char_char_traits_allocator.end_basic_string t55
@@ -465,7 +495,7 @@ def node.ConfigReader.ProcessOptionValue.part_191_2 (outside : Outside) (through
   let t66 : UInt64 ← load UInt64 result'6
   std.to_string_2 t65 t66
   std.operatorPlus t63 t64 t65
-  std.vector_string_allocator.push_back_454 output' t63
+  std.vector_string_allocator.push_back_454_4 output' t63
   std.basic_string_char_char_traits_allocator.end_basic_string t63
   std.basic_string_char_char_traits_allocator.end_basic_string t65
   std.basic_string_char_char_traits_allocator.end_basic_string t64

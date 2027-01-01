@@ -11,6 +11,8 @@ import NodeProgram.Gen.DepsNcryptoNcrypto
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcUtilInlHeader3
 import NodeProgram.Gen.SrcEnvInlHeader
+import NodeProgram.Gen.SrcUtilHeader3
+import NodeProgram.Gen.SrcNodeErrorsHeader
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
 import NodeProgram.Gen.SrcUtil2
 import NodeProgram.Gen.SrcNodeBuffer2
@@ -18,15 +20,19 @@ import NodeProgram.Gen.SrcBaseObjectInlHeader3
 import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.SrcNodeErrorsHeader2
 import NodeProgram.Gen.SrcBaseObjectInlHeader4
+import NodeProgram.Gen.SrcCryptoCryptoUtilHeader
 import NodeProgram.Gen.DepsNcryptoNcrypto2
+import NodeProgram.Gen.DepsNcryptoNcryptoHeader2
 import NodeProgram.Gen.DepsNcryptoNcrypto3
 import NodeProgram.Gen.SrcBaseObjectHeader2
 import NodeProgram.Gen.SrcCryptoCryptoKeys
+import NodeProgram.Gen.SrcMemoryTrackerInlHeader2
 import NodeProgram.Gen.SrcCryptoCryptoKeysHeader
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader3
 import NodeProgram.Gen.SrcEnvInlHeader3
+import NodeProgram.Gen.SrcNodeErrorsHeader3
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader4
-import NodeProgram.Gen.DepsNcryptoNcrypto4
+import NodeProgram.Gen.DepsNcryptoNcrypto5
 import NodeProgram.Gen.DepsNcryptoNcrypto7
 import NodeProgram.Gen.DepsNcryptoNcrypto8
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader3
@@ -64,6 +70,41 @@ def crypto.KeyObjectData.CreateAsymmetric (outside : Outside) (through : Through
     stop (.check "line 1080")
   crypto.KeyObjectData.KeyObjectData_1056 through result key_type' pkey -- :1081
   return ()
+
+/-- `node::crypto::(anonymous namespace)::ValidateRawKeyImportFormat`, src/crypto/crypto_keys.cc:377 -/
+def crypto.unnamed.ValidateRawKeyImportFormat (outside : Outside) (through : Through) (env : Ptr) (key_type_name : Ptr) (algorithm : Ptr) (format' : Int32) : M Unit := do
+  let mut env' : Ptr := env
+  let at_key_type_name : Ptr ← alloc 8
+  store at_key_type_name key_type_name
+  let mut algorithm' : Ptr := algorithm
+  let mut format'2 : Int32 := format'
+  if (algorithm' == Ptr.null) then -- :381
+    let t1 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :382
+    std.basic_string_view_char_char_traits.basic_string_view_351 t1 (Ptr.to 5392 0)
+    node.THROW_ERR_INVALID_ARG_VALUE_7 outside through env' t1 at_key_type_name
+    return () -- :384
+  let t2 : Bool ← ncrypto.KeyAlgorithm.isPqc algorithm' -- :386
+  let mut t4 : Bool := t2
+  if t4 then
+    let t3 : Bool ← ncrypto.KeyAlgorithm.isAvailable outside through algorithm'
+    t4 := (!t3)
+  let t5 : Bool := t4
+  if t5 then
+    let t6 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :387
+    std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 5393 0)
+    node.THROW_ERR_INVALID_ARG_VALUE outside through env' t6
+    return () -- :388
+  let t7 : UInt64 ← ncrypto.KeyAlgorithm.seedSize algorithm' -- :391
+  let mut private_format : Int32 := (if (t7 != (cast UInt64 (0 : Int32))) then EVPKeyPointer.PKFormatType.RAW_SEED else EVPKeyPointer.PKFormatType.RAW_PRIVATE)
+  let mut t10 : Bool := (algorithm' == (Ptr.to 70 0)) -- :394
+  if !t10 then
+    let t9 : Bool ← ncrypto.KeyAlgorithm.supportsRawPublic algorithm'
+    t10 := t9
+  let t11 : Bool := t10
+  let mut supports_raw : Bool := t11
+  if (supports_raw && ((format'2 == EVPKeyPointer.PKFormatType.RAW_PUBLIC) || (format'2 == private_format))) then -- :396
+    return () -- :398
+  node.THROW_ERR_CRYPTO_INCOMPATIBLE_KEY_OPTIONS outside through env' -- :400
 
 /-- `node::crypto::ImportRawKey`, src/crypto/crypto_keys.cc:585 :663 -/
 def node.crypto.ImportRawKey.from_663 (outside : Outside) (through : Through) (result : Ptr) (key_data' : Ptr) (key_data_len' : UInt64) (algorithm' : Ptr) (target_type' : UInt32) (throw_invalid : Ptr) : M Unit := do
@@ -138,76 +179,121 @@ def node.crypto.ImportRawKey.part_606 (outside : Outside) (through : Through) (r
   ncrypto.ECKeyPointer.end_ECKeyPointer through eckey
   return ()
 
-/-- `node::crypto::NativeCryptoKey::GetSlots`, src/crypto/crypto_keys.cc:1950 -/
-def crypto.NativeCryptoKey.GetSlots (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
-  let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :1951
+/-- `node::crypto::ImportRawKey`, src/crypto/crypto_keys.cc:585 -/
+def node.crypto.ImportRawKey (outside : Outside) (through : Through) (result : Ptr) (env : Ptr) (key_data : Ptr) (key_data_len : UInt64) (format' : Int32) (algorithm : Ptr) (key_type_name : Ptr) (named_curve : Ptr) (target_type : UInt32) : M Unit := do
+  let at_env : Ptr ← alloc 8
+  store at_env env
+  let mut key_data' : Ptr := key_data
+  let mut key_data_len' : UInt64 := key_data_len
+  let mut format'2 : Int32 := format'
+  let mut algorithm' : Ptr := algorithm
+  let mut key_type_name' : Ptr := key_type_name
+  let mut named_curve' : Ptr := named_curve
+  let mut target_type' : UInt32 := target_type
+  let throw_invalid : Ptr ← alloc size_of_node_crypto_ImportRawKey -- :593
+  store throw_invalid at_env
+  let t1 : Ptr ← load Ptr at_env -- :599
+  crypto.unnamed.ValidateRawKeyImportFormat outside through t1 key_type_name' algorithm' format'2
+  let t2 : Ptr ← load Ptr at_env -- :600
+  let t3 : Ptr ← node.Environment.isolate t2
+  let t4 : Bool ← outside.v8.v8_Isolate_HasPendingException t3
+  if t4 then
+    crypto.KeyObjectData.KeyObjectData_1049 result Ptr.null -- :601
+    return ()
+  if (algorithm' == (Ptr.to 70 0)) then -- :605
+    let part_606 : Unit ← node.crypto.ImportRawKey.part_606 outside through result at_env key_data' key_data_len' format'2 named_curve' target_type' throw_invalid -- :606
+    return part_606
+  let from_663 : Unit ← node.crypto.ImportRawKey.from_663 outside through result key_data' key_data_len' algorithm' target_type' throw_invalid -- :663
+  return from_663
+
+/-- `node::crypto::ImportRawKeyFromArgs`, src/crypto/crypto_keys.cc:712 -/
+def node.crypto.ImportRawKeyFromArgs (outside : Outside) (through : Through) (result : Ptr) (args : Ptr) (offset : UInt32) : M Unit := do
+  let mut offset' : UInt32 := offset
+  let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :714
   let mut env : Ptr := t1
-  let t2 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :1952
-  if (!(t2 == (1 : Int32))) then
-    let t3 : Bool ← load Bool (Ptr.to 5031 0)
-    if !t3 then
-      store ((Ptr.to 5029 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5030 0)
-      store ((Ptr.to 5029 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3638 0)
-      store ((Ptr.to 5029 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5032 0)
-      store (Ptr.to 5031 0) true
-    node.Assert outside through (Ptr.to 5029 0)
-    stop (.check "line 1952")
-  let t4 : Ptr ← alloc size_of_v8_Local_Value -- :1953
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t4 args (0 : Int32)
-  let t5 : Bool ← crypto.NativeCryptoKey.HasInstance outside env t4
-  if (!t5) then
-    let t6 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :1954
-    std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 5033 0)
-    node.THROW_ERR_INVALID_THIS outside through env t6
-    return () -- :1955
-  let obj : Ptr ← alloc size_of_v8_Local_Object -- :1957
+  let t2 : Ptr ← alloc size_of_v8_Local_Int32 -- :716
+  let t3 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t3 args (cast Int32 (offset' + (cast UInt32 (1 : Int32))))
+  v8.Local_Value.As_5 t2 t3
+  let t4 : Ptr ← v8.Local_Int32.operatorMinusMore t2
+  let t5 : Int32 ← outside.v8.v8_Int32_Value t4
+  let mut format' : Int32 := t5
+  let mut type' : UInt32 := (if (format' == EVPKeyPointer.PKFormatType.RAW_PUBLIC) then node.crypto.kKeyTypePublic else node.crypto.kKeyTypePrivate) -- :718
+  let key_data : Ptr ← alloc size_of_node_crypto_ArrayBufferOrViewContents_unsigned_char -- :722
   let t7 : Ptr ← alloc size_of_v8_Local_Value
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t7 args (0 : Int32)
-  v8.Local_Value.As_3 obj t7
-  let t8 : Ptr ← alloc size_of_v8_Local_Value -- :1958
-  let t9 : Ptr ← alloc size_of_v8_Local_Object
-  v8.Local_Object.Local_360 t9 obj
-  v8.Local_Value.Local_380_2 t8 t9
-  let t10 : Ptr ← node.BaseObject.Unwrap outside t8
-  let mut native : Ptr := t10
-  if (!(native != Ptr.null)) then -- :1959
-    let t11 : Bool ← load Bool (Ptr.to 5037 0)
-    if !t11 then
-      store ((Ptr.to 5034 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5035 0)
-      store ((Ptr.to 5034 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5036 0)
-      store ((Ptr.to 5034 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5032 0)
-      store (Ptr.to 5037 0) true
-    node.Assert outside through (Ptr.to 5034 0)
-    stop (.check "line 1959")
-  let handle' : Ptr ← alloc size_of_v8_Local_Object -- :1961
-  v8.Local_Object.Local_371 handle'
-  let t12 : Ptr ← alloc size_of_v8_MaybeLocal_Object -- :1962
-  crypto.KeyObjectHandle.Create outside through t12 env (native +ₚ at_crypto_NativeCryptoKey_handle_data)
-  let t13 : Bool ← v8.MaybeLocal_Object.ToLocal t12 handle'
-  if (!t13) then
-    return () -- :1963
-  let t14 : Ptr ← node.Environment.isolate env -- :1966
-  let mut isolate : Ptr := t14
-  let secondary_handle : Ptr ← alloc size_of_v8_Local_Value -- :1967
-  let t15 : Ptr ← alloc size_of_v8_Local_Primitive
-  outside.v8.v8_Undefined t15 isolate
-  v8.Local_Value.Local_380 secondary_handle t15
-  let t16 : Bool ← crypto.KeyObjectData.operator_bool (native +ₚ at_crypto_NativeCryptoKey_secondary_handle_data) -- :1968
-  if t16 then
-    let secondary_handle_object : Ptr ← alloc size_of_v8_Local_Object -- :1969
-    v8.Local_Object.Local_371 secondary_handle_object
-    let t17 : Ptr ← alloc size_of_v8_MaybeLocal_Object -- :1970
-    crypto.KeyObjectHandle.Create outside through t17 env (native +ₚ at_crypto_NativeCryptoKey_secondary_handle_data)
-    let t18 : Bool ← v8.MaybeLocal_Object.ToLocal t17 secondary_handle_object
-    if (!t18) then
-      return () -- :1972
-    let t19 : Ptr ← alloc size_of_v8_Local_Value -- :1974
-    let t20 : Ptr ← alloc size_of_v8_Local_Object
-    v8.Local_Object.Local_360 t20 secondary_handle_object
-    v8.Local_Value.Local_380_2 t19 t20
-    let t21 : Ptr ← v8.Local_Value.operatorIs_360_2 secondary_handle t19
-  let from_1977 : Unit ← crypto.NativeCryptoKey.GetSlots.from_1977 outside through args env obj native handle' isolate secondary_handle -- :1977
-  return from_1977
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t7 args (cast Int32 offset')
+  crypto.ArrayBufferOrViewContents_unsigned_char.ArrayBufferOrViewContents_699 outside through key_data t7
+  let t8 : Bool ← crypto.ArrayBufferOrViewContents_unsigned_char.CheckSizeInt32 key_data -- :723
+  if (!t8) then
+    let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :724
+    std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 5303 0)
+    node.THROW_ERR_OUT_OF_RANGE outside through env t9
+    crypto.KeyObjectData.KeyObjectData_1049 result Ptr.null -- :725
+    return ()
+  let t10 : Ptr ← alloc size_of_v8_Local_Value -- :728
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t10 args (cast Int32 (offset' + (cast UInt32 (2 : Int32))))
+  let t11 : Ptr ← v8.Local_Value.operatorMinusMore t10
+  let t12 : Bool ← outside.v8.v8_Value_IsString t11
+  if (!t12) then
+    let t13 : Bool ← load Bool (Ptr.to 5350 0)
+    if !t13 then
+      store ((Ptr.to 5347 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5348 0)
+      store ((Ptr.to 5347 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5349 0)
+      store ((Ptr.to 5347 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5351 0)
+      store (Ptr.to 5350 0) true
+    node.Assert outside through (Ptr.to 5347 0)
+    stop (.check "line 728")
+  let key_type_name : Ptr ← alloc size_of_node_Utf8Value -- :729
+  let t14 : Ptr ← node.Environment.isolate env
+  let t15 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t15 args (cast Int32 (offset' + (cast UInt32 (2 : Int32))))
+  node.Utf8Value.Utf8Value_141 outside through key_type_name t14 t15
+  let t16 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 key_type_name -- :730
+  let t17 : Ptr ← ncrypto.KeyAlgorithm.FromName t16
+  let mut algorithm : Ptr := t17
+  let mut t25 : Bool := (algorithm != Ptr.null) -- :732
+  if t25 then
+    let t18 : Ptr ← ncrypto.KeyAlgorithm.keyTypeName algorithm
+    let mut t23 : Bool := (t18 == Ptr.null)
+    if !t23 then
+      let t19 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+      node.MaybeStackBuffer_char_1024.ToStringView t19 key_type_name
+      let t20 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+      let t21 : Ptr ← ncrypto.KeyAlgorithm.keyTypeName algorithm
+      std.basic_string_view_char_char_traits.basic_string_view_351 t20 t21
+      let t22 : Bool ← std.operatorIsIs t19 t20
+      t23 := (!t22)
+    let t24 : Bool := t23
+    t25 := t24
+  let t26 : Bool := t25
+  if t26 then
+    let t27 : Ptr := Ptr.null -- :735
+    algorithm := t27
+  let curve : Ptr ← alloc size_of_node_Utf8Value -- :739
+  let t28 : Ptr ← node.Environment.isolate env
+  let t29 : Ptr ← alloc size_of_v8_Local_Value
+  let t30 : Ptr ← alloc size_of_v8_Local_String
+  let t31 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t31 args (cast Int32 (offset' + (cast UInt32 (4 : Int32))))
+  let t32 : Ptr ← v8.Local_Value.operatorMinusMore t31
+  let t33 : Bool ← outside.v8.v8_Value_IsString t32
+  if t33 then
+    let t34 : Ptr ← alloc size_of_v8_Local_Value
+    outside.v8.v8_FunctionCallbackInfo_operatorAt t34 args (cast Int32 (offset' + (cast UInt32 (4 : Int32))))
+    v8.Local_Value.As_7 t30 t34
+  else
+    let t35 : Ptr ← node.Environment.isolate env
+    outside.v8.v8_String_Empty t30 t35
+  v8.Local_Value.Local_380_3 t29 t30
+  node.Utf8Value.Utf8Value_141 outside through curve t28 t29
+  let t36 : Ptr ← crypto.ArrayBufferOrViewContents_unsigned_char.data_731 key_data -- :743
+  let t37 : UInt64 ← crypto.ArrayBufferOrViewContents_unsigned_char.size key_data
+  let t38 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 key_type_name
+  let t39 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 curve
+  node.crypto.ImportRawKey outside through result env t36 t37 format' algorithm t38 t39 type'
+  node.Utf8Value.end_Utf8Value curve
+  node.Utf8Value.end_Utf8Value key_type_name
+  return ()
 
 /-- `node::crypto::NativeCryptoKey::CreateCryptoKeyClass`, src/crypto/crypto_keys.cc:1909 -/
 def crypto.NativeCryptoKey.CreateCryptoKeyClass (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
@@ -455,6 +541,64 @@ def crypto.NativeKeyObject.GetSlots (outside : Outside) (through : Through) (arg
   let t20 : UInt64 ← node.arraysize_5 slots
   outside.v8.v8_Array_New_2 t19 isolate slots t20
   outside.v8.v8_ReturnValue_Set_5 t18 t19
+
+/-- `node::crypto::NativeKeyObject::CreateNativeKeyObjectClass`, src/crypto/crypto_keys.cc:1671 :1693 -/
+def crypto.NativeKeyObject.CreateNativeKeyObjectClass.from_1693 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (callback : Ptr) (ctor' : Ptr) (recv : Ptr) : M Unit := do
+  let ret_v : Ptr ← alloc size_of_v8_Local_Value -- :1693
+  v8.Local_Value.Local_371 ret_v
+  let t22 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :1694
+  let t23 : Ptr ← alloc size_of_v8_Local_Function
+  v8.Local_Value.As t23 callback
+  let t24 : Ptr ← v8.Local_Function.operatorMinusMore t23
+  let t25 : Ptr ← alloc size_of_v8_Local_Context
+  node.Environment.context through t25 env
+  let t26 : Ptr ← alloc size_of_v8_Local_Value
+  v8.Local_Value.Local_360_2 t26 recv
+  outside.v8.v8_Function_Call t22 t24 t25 t26 (1 : Int32) ctor'
+  let t27 : Bool ← v8.MaybeLocal_Value.ToLocal t22 ret_v
+  if (!t27) then
+    return () -- :1696
+  let ret : Ptr ← alloc size_of_v8_Local_Array -- :1698
+  v8.Local_Value.As_6 ret ret_v
+  let t28 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :1699
+  let t29 : Ptr ← v8.Local_Array.operatorMinusMore ret
+  let t30 : Ptr ← alloc size_of_v8_Local_Context
+  node.Environment.context through t30 env
+  outside.v8.v8_Object_Get_2 t28 t29 t30 (cast UInt32 (1 : Int32))
+  let t31 : Bool ← v8.MaybeLocal_Value.ToLocal t28 ctor'
+  if (!t31) then
+    return ()
+  let t32 : Ptr ← alloc size_of_v8_Local_Function -- :1700
+  v8.Local_Value.As t32 ctor'
+  node.Environment.set_crypto_key_object_secret_constructor through env t32
+  let t33 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :1701
+  let t34 : Ptr ← v8.Local_Array.operatorMinusMore ret
+  let t35 : Ptr ← alloc size_of_v8_Local_Context
+  node.Environment.context through t35 env
+  outside.v8.v8_Object_Get_2 t33 t34 t35 (cast UInt32 (2 : Int32))
+  let t36 : Bool ← v8.MaybeLocal_Value.ToLocal t33 ctor'
+  if (!t36) then
+    return ()
+  let t37 : Ptr ← alloc size_of_v8_Local_Function -- :1702
+  v8.Local_Value.As t37 ctor'
+  node.Environment.set_crypto_key_object_public_constructor through env t37
+  let t38 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :1703
+  let t39 : Ptr ← v8.Local_Array.operatorMinusMore ret
+  let t40 : Ptr ← alloc size_of_v8_Local_Context
+  node.Environment.context through t40 env
+  outside.v8.v8_Object_Get_2 t38 t39 t40 (cast UInt32 (3 : Int32))
+  let t41 : Bool ← v8.MaybeLocal_Value.ToLocal t38 ctor'
+  if (!t41) then
+    return ()
+  let t42 : Ptr ← alloc size_of_v8_Local_Function -- :1704
+  v8.Local_Value.As t42 ctor'
+  node.Environment.set_crypto_key_object_private_constructor through env t42
+  let t43 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :1705
+  v8.FunctionCallbackInfo_Value.GetReturnValue t43 args
+  let t44 : Ptr ← alloc size_of_v8_Local_Array
+  v8.Local_Array.Local_360 t44 ret
+  outside.v8.v8_ReturnValue_Set_5 t43 t44
+  return ()
 
 /-- `node::crypto::NativeKeyObject::CreateNativeKeyObjectClass`, src/crypto/crypto_keys.cc:1671 -/
 def crypto.NativeKeyObject.CreateNativeKeyObjectClass (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
@@ -759,6 +903,26 @@ def crypto.KeyObjectHandle.RawPrivateKey (outside : Outside) (through : Through)
   outside.v8.v8_ReturnValue_Set_2 t15 t16
   ncrypto.DataPointer.end_DataPointer outside raw_data
 
+/-- `node::crypto::KeyObjectHandle::GetSymmetricKeySize`, src/crypto/crypto_keys.cc:1394 -/
+def crypto.KeyObjectHandle.GetSymmetricKeySize (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let key : Ptr ← alloc 8 -- :1396
+  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :1397
+  let t2 : Ptr ← alloc size_of_v8_Local_Object
+  v8.FunctionCallbackInfo_Value.This t2 args
+  v8.Local_Value.Local_380_2 t1 t2
+  let t3 : Ptr ← node.BaseObject.FromJSObject_100 outside t1
+  let t4 : Ptr := t3
+  store key t4
+  let t5 : Ptr ← load Ptr key
+  if (t5 == Ptr.null) then
+    return ()
+  let t6 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :1398
+  v8.FunctionCallbackInfo_Value.GetReturnValue t6 args
+  let t7 : Ptr ← load Ptr key
+  let t8 : Ptr ← crypto.KeyObjectHandle.Data t7
+  let t9 : UInt64 ← crypto.KeyObjectData.GetSymmetricKeySize outside through t8
+  outside.v8.v8_ReturnValue_Set_5_2 t6 (cast UInt32 t9)
+
 /-- `node::crypto::KeyObjectHandle::CheckEcKeyData`, src/crypto/crypto_keys.cc:1375 -/
 def crypto.KeyObjectHandle.CheckEcKeyData_1375 (outside : Outside) (through : Through) (this : Ptr) : M Bool := do
   let mark_pop_error_on_return : Ptr ← alloc size_of_ncrypto_MarkPopErrorOnReturn -- :1376
@@ -1024,5 +1188,43 @@ def crypto.KeyObjectHandle.New (outside : Outside) (through : Through) (args : P
   let t5 : Ptr ← alloc size_of_v8_Local_Object
   v8.FunctionCallbackInfo_Value.This t5 args
   crypto.KeyObjectHandle.KeyObjectHandle_1192 outside through t4 env t5
+
+/-- `node::crypto::KeyObjectData::MemoryInfo`, src/crypto/crypto_keys.cc:1070 -/
+def crypto.KeyObjectData.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
+  let mut tracker' : Ptr := tracker
+  node.MemoryTracker.TrackField_151 outside through tracker' (Ptr.to 1693 0) (this +ₚ at_crypto_KeyObjectData_data) Ptr.null -- :1071
+
+/-- `node::crypto::(anonymous namespace)::IsKeyAlgorithmAvailable`, src/crypto/crypto_keys.cc:54 -/
+def crypto.unnamed.IsKeyAlgorithmAvailable (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :55
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t1 args (0 : Int32)
+  let t2 : Ptr ← v8.Local_Value.operatorMinusMore t1
+  let t3 : Bool ← outside.v8.v8_Value_IsString t2
+  if (!t3) then
+    let t4 : Bool ← load Bool (Ptr.to 5440 0)
+    if !t4 then
+      store ((Ptr.to 5438 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5439 0)
+      store ((Ptr.to 5438 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1862 0)
+      store ((Ptr.to 5438 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5441 0)
+      store (Ptr.to 5440 0) true
+    node.Assert outside through (Ptr.to 5438 0)
+    stop (.check "line 55")
+  let name : Ptr ← alloc size_of_node_Utf8Value -- :56
+  let t5 : Ptr ← v8.FunctionCallbackInfo_Value.GetIsolate args
+  let t6 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t6 args (0 : Int32)
+  node.Utf8Value.Utf8Value_141 outside through name t5 t6
+  let t7 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_424 name -- :57
+  let t8 : Ptr ← ncrypto.KeyAlgorithm.FromName t7
+  let mut algorithm : Ptr := t8
+  let t9 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :58
+  v8.FunctionCallbackInfo_Value.GetReturnValue t9 args
+  let mut t11 : Bool := (algorithm != Ptr.null)
+  if t11 then
+    let t10 : Bool ← ncrypto.KeyAlgorithm.isAvailable outside through algorithm
+    t11 := t10
+  let t12 : Bool := t11
+  outside.v8.v8_ReturnValue_Set_4 t9 t12
+  node.Utf8Value.end_Utf8Value name
 
 end NodeProgram.Gen

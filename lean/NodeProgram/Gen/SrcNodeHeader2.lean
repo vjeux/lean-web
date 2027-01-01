@@ -19,7 +19,7 @@ def node.SnapshotConfig.SnapshotConfig_673 (this : Ptr) (unnamed' : Ptr) : M Uni
 
 /-- `node::SnapshotConfig::~SnapshotConfig`, src/node.h:673 -/
 def node.SnapshotConfig.end_SnapshotConfig (this : Ptr) : M Unit := do
-  std.optional_string.end_optional (this +ₚ at_node_SnapshotConfig_builder_script_path) -- :673
+  std.optional_string.end_optional_5 (this +ₚ at_node_SnapshotConfig_builder_script_path) -- :673
 
 /-- `node::SnapshotConfig::operator=`, src/node.h:673 -/
 def node.SnapshotConfig.operatorIs_673 (this : Ptr) (unnamed' : Ptr) : M Ptr := do
@@ -37,25 +37,19 @@ def node.MultiIsolatePlatform.MultiIsolatePlatform_381 (this : Ptr) : M Unit := 
 /-- `node::SnapshotConfig::SnapshotConfig`, src/node.h:673 -/
 def node.SnapshotConfig.SnapshotConfig_673_2 (this : Ptr) : M Unit := do
   store (this +ₚ at_node_SnapshotConfig_flags) node.SnapshotFlags.kDefault
-  std.optional_string.optional_670 (this +ₚ at_node_SnapshotConfig_builder_script_path)
+  std.optional_string.optional_670_2 (this +ₚ at_node_SnapshotConfig_builder_script_path)
 
 /-- `node::SnapshotConfig::operator=`, src/node.h:673 -/
 def node.SnapshotConfig.operatorIs_673_2 (this : Ptr) (unnamed' : Ptr) : M Ptr := do
   let t1 : UInt32 ← load UInt32 (unnamed' +ₚ at_node_SnapshotConfig_flags) -- :673
   let t2 : UInt32 := t1
   store (this +ₚ at_node_SnapshotConfig_flags) t2
-  let t3 : Ptr ← std.optional_string.operatorIs_732 (this +ₚ at_node_SnapshotConfig_builder_script_path) (unnamed' +ₚ at_node_SnapshotConfig_builder_script_path)
+  let t3 : Ptr ← std.optional_string.operatorIs_732_2 (this +ₚ at_node_SnapshotConfig_builder_script_path) (unnamed' +ₚ at_node_SnapshotConfig_builder_script_path)
   return this
 
 /-- `node::MultiIsolatePlatform::~MultiIsolatePlatform`, src/node.h:383 -/
 def node.MultiIsolatePlatform.end_MultiIsolatePlatform (this : Ptr) : M Unit := do
   store this (Ptr.code 2887)
   v8.Platform.end_Platform this -- :383
-
-/-- `node::SnapshotConfig::SnapshotConfig`, src/node.h:673 -/
-def node.SnapshotConfig.SnapshotConfig_673_3 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : UInt32 ← load UInt32 (unnamed' +ₚ at_node_SnapshotConfig_flags)
-  store (this +ₚ at_node_SnapshotConfig_flags) t1
-  std.optional_string.optional_672 (this +ₚ at_node_SnapshotConfig_builder_script_path) (unnamed' +ₚ at_node_SnapshotConfig_builder_script_path)
 
 end NodeProgram.Gen

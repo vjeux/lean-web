@@ -9,16 +9,16 @@ import NodeProgram.Gen.SrcNodeErrorsHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
 import NodeProgram.Gen.SrcBaseObjectInlHeader3
-import NodeProgram.Gen.LibraryVectorVectorHeader3
 import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.SrcBaseObjectInlHeader4
 import NodeProgram.Gen.SrcHistogram
+import NodeProgram.Gen.LibraryVectorVectorHeader4
 import NodeProgram.Gen.SrcHistogramHeader
+import NodeProgram.Gen.SrcHistogram2
 import NodeProgram.Gen.SrcHistogram3
 import NodeProgram.Gen.SrcHistogramInlHeader
-import NodeProgram.Gen.SrcHistogram5
 import NodeProgram.Gen.SrcHistogram6
-import NodeProgram.Gen.SrcHistogramInlHeader2
+import NodeProgram.Gen.SrcHistogram7
 import NodeProgram.Gen.SrcBaseObjectInlHeader8
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -29,170 +29,6 @@ set_option maxRecDepth 100000
 namespace NodeProgram.Gen
 
 open Node.Cpp
-
-/-- `node::HistogramImpl::GetLogBuckets`, src/histogram.cc:3316 :3324 -/
-def node.HistogramImpl.GetLogBuckets.from_3324 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (histogram : Ptr) (first_bucket : Int64) (log_base : Double) : M Unit := do
-  let map' : Ptr ← alloc size_of_v8_Local_Map -- :3324
-  let t26 : Ptr ← alloc size_of_v8_Local_Value
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t26 args (2 : Int32)
-  v8.Local_Value.As_13 map' t26
-  let entries : Ptr ← alloc size_of_std_vector_pair_allocator -- :3326
-  std.vector_pair_allocator.vector_133 entries
-  let t27 : Ptr ← node.HistogramImpl.operatorMinusMore histogram -- :3327
-  let t28 : Ptr ← alloc size_of_node_HistogramImpl_GetLogBuckets
-  store t28 entries
-  node.Histogram.LogBuckets outside through t27 first_bucket log_base t28
-  let range1 : Ptr := entries -- :3332
-  let begin1 : Ptr ← alloc size_of_std_wrap_iter_33
-  std.vector_export_entry_allocator.begin_348 begin1 range1
-  let end1 : Ptr ← alloc size_of_std_wrap_iter_33
-  std.vector_export_entry_allocator.end__354 end1 range1
-  node.HistogramImpl.GetLogBuckets.loop_3332 outside through env map' begin1 end1 -- :3332
-  std.vector_pair_allocator.end_vector entries
-  return ()
-
-/-- `node::HistogramImpl::GetLogBuckets`, src/histogram.cc:3316 -/
-def node.HistogramImpl.GetLogBuckets (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
-  let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :3317
-  let mut env : Ptr := t1
-  let t2 : Ptr ← alloc size_of_v8_Local_Value -- :3318
-  let t3 : Ptr ← alloc size_of_v8_Local_Object
-  v8.FunctionCallbackInfo_Value.This t3 args
-  v8.Local_Value.Local_380_2 t2 t3
-  let t4 : Ptr ← node.HistogramImpl.FromJSObject outside t2
-  let mut histogram : Ptr := t4
-  let t5 : Ptr ← alloc size_of_v8_Local_Value -- :3319
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t5 args (0 : Int32)
-  let t6 : Ptr ← v8.Local_Value.operatorMinusMore t5
-  let t7 : Bool ← outside.v8.v8_Value_IsNumber t6
-  if (!t7) then
-    let t8 : Bool ← load Bool (Ptr.to 9575 0)
-    if !t8 then
-      store ((Ptr.to 9573 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9574 0)
-      store ((Ptr.to 9573 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1287 0)
-      store ((Ptr.to 9573 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9576 0)
-      store (Ptr.to 9575 0) true
-    node.Assert outside through (Ptr.to 9573 0)
-    stop (.check "line 3319")
-  let t9 : Ptr ← alloc size_of_v8_Local_Value -- :3320
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t9 args (1 : Int32)
-  let t10 : Ptr ← v8.Local_Value.operatorMinusMore t9
-  let t11 : Bool ← outside.v8.v8_Value_IsNumber t10
-  if (!t11) then
-    let t12 : Bool ← load Bool (Ptr.to 9579 0)
-    if !t12 then
-      store ((Ptr.to 9577 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9578 0)
-      store ((Ptr.to 9577 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1301 0)
-      store ((Ptr.to 9577 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9576 0)
-      store (Ptr.to 9579 0) true
-    node.Assert outside through (Ptr.to 9577 0)
-    stop (.check "line 3320")
-  let t13 : Ptr ← alloc size_of_v8_Local_Value -- :3321
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t13 args (2 : Int32)
-  let t14 : Ptr ← v8.Local_Value.operatorMinusMore t13
-  let t15 : Bool ← outside.v8.v8_Value_IsMap t14
-  if (!t15) then
-    let t16 : Bool ← load Bool (Ptr.to 9583 0)
-    if !t16 then
-      store ((Ptr.to 9580 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9581 0)
-      store ((Ptr.to 9580 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9582 0)
-      store ((Ptr.to 9580 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9576 0)
-      store (Ptr.to 9583 0) true
-    node.Assert outside through (Ptr.to 9580 0)
-    stop (.check "line 3321")
-  let t17 : Ptr ← alloc size_of_v8_Local_Number -- :3322
-  let t18 : Ptr ← alloc size_of_v8_Local_Value
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t18 args (0 : Int32)
-  v8.Local_Value.As_4 t17 t18
-  let t19 : Ptr ← v8.Local_Number.operatorMinusMore t17
-  let t20 : Double ← outside.v8.v8_Number_Value t19
-  let t21 : Int64 ← (Double.toWhole t20 : M Int64)
-  let mut first_bucket : Int64 := t21
-  let t22 : Ptr ← alloc size_of_v8_Local_Number -- :3323
-  let t23 : Ptr ← alloc size_of_v8_Local_Value
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t23 args (1 : Int32)
-  v8.Local_Value.As_4 t22 t23
-  let t24 : Ptr ← v8.Local_Number.operatorMinusMore t22
-  let t25 : Double ← outside.v8.v8_Number_Value t24
-  let mut log_base : Double := t25
-  let from_3324 : Unit ← node.HistogramImpl.GetLogBuckets.from_3324 outside through args env histogram first_bucket log_base -- :3324
-  return from_3324
-
-/-- `node::HistogramImpl::GetLinearBuckets`, src/histogram.cc:3295 -/
-def node.HistogramImpl.GetLinearBuckets (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
-  let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :3296
-  let mut env : Ptr := t1
-  let t2 : Ptr ← alloc size_of_v8_Local_Value -- :3297
-  let t3 : Ptr ← alloc size_of_v8_Local_Object
-  v8.FunctionCallbackInfo_Value.This t3 args
-  v8.Local_Value.Local_380_2 t2 t3
-  let t4 : Ptr ← node.HistogramImpl.FromJSObject outside t2
-  let mut histogram : Ptr := t4
-  let t5 : Ptr ← alloc size_of_v8_Local_Value -- :3298
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t5 args (0 : Int32)
-  let t6 : Ptr ← v8.Local_Value.operatorMinusMore t5
-  let t7 : Bool ← outside.v8.v8_Value_IsNumber t6
-  if (!t7) then
-    let t8 : Bool ← load Bool (Ptr.to 9586 0)
-    if !t8 then
-      store ((Ptr.to 9584 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9585 0)
-      store ((Ptr.to 9584 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1287 0)
-      store ((Ptr.to 9584 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9587 0)
-      store (Ptr.to 9586 0) true
-    node.Assert outside through (Ptr.to 9584 0)
-    stop (.check "line 3298")
-  let t9 : Ptr ← alloc size_of_v8_Local_Value -- :3299
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t9 args (1 : Int32)
-  let t10 : Ptr ← v8.Local_Value.operatorMinusMore t9
-  let t11 : Bool ← outside.v8.v8_Value_IsMap t10
-  if (!t11) then
-    let t12 : Bool ← load Bool (Ptr.to 9591 0)
-    if !t12 then
-      store ((Ptr.to 9588 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9589 0)
-      store ((Ptr.to 9588 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9590 0)
-      store ((Ptr.to 9588 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9587 0)
-      store (Ptr.to 9591 0) true
-    node.Assert outside through (Ptr.to 9588 0)
-    stop (.check "line 3299")
-  let t13 : Ptr ← alloc size_of_v8_Local_Number -- :3300
-  let t14 : Ptr ← alloc size_of_v8_Local_Value
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t14 args (0 : Int32)
-  v8.Local_Value.As_4 t13 t14
-  let t15 : Ptr ← v8.Local_Number.operatorMinusMore t13
-  let t16 : Double ← outside.v8.v8_Number_Value t15
-  let t17 : Int64 ← (Double.toWhole t16 : M Int64)
-  let mut step_size : Int64 := t17
-  let map' : Ptr ← alloc size_of_v8_Local_Map -- :3301
-  let t18 : Ptr ← alloc size_of_v8_Local_Value
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t18 args (1 : Int32)
-  v8.Local_Value.As_13 map' t18
-  let entries : Ptr ← alloc size_of_std_vector_pair_allocator -- :3303
-  std.vector_pair_allocator.vector_133 entries
-  let t19 : Ptr ← node.HistogramImpl.operatorMinusMore histogram -- :3304
-  let t20 : Ptr ← alloc size_of_node_HistogramImpl_GetLinearBuckets
-  store t20 entries
-  node.Histogram.LinearBuckets outside through t19 step_size t20
-  let range1 : Ptr := entries -- :3308
-  let begin1 : Ptr ← alloc size_of_std_wrap_iter_33
-  std.vector_export_entry_allocator.begin_348 begin1 range1
-  let end1 : Ptr ← alloc size_of_std_wrap_iter_33
-  std.vector_export_entry_allocator.end__354 end1 range1
-  node.HistogramImpl.GetLinearBuckets.loop_3308 outside through env map' begin1 end1 -- :3308
-  std.vector_pair_allocator.end_vector entries
-
-/-- `node::HistogramImpl::GetResetCount`, src/histogram.cc:3268 -/
-def node.HistogramImpl.GetResetCount (outside : Outside) (args : Ptr) : M Unit := do
-  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :3269
-  let t2 : Ptr ← alloc size_of_v8_Local_Object
-  v8.FunctionCallbackInfo_Value.This t2 args
-  v8.Local_Value.Local_380_2 t1 t2
-  let t3 : Ptr ← node.HistogramImpl.FromJSObject outside t1
-  let mut histogram : Ptr := t3
-  let t4 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :3270
-  v8.FunctionCallbackInfo_Value.GetReturnValue t4 args
-  let t5 : Ptr ← node.HistogramImpl.operatorMinusMore histogram
-  let t6 : UInt64 ← node.Histogram.ResetCount outside t5
-  v8.ReturnValue_Value.Set_437 outside t4 (Double.ofWhole t6)
 
 /-- `node::HistogramBase::Create`, src/histogram.cc:2225 -/
 def node.HistogramBase.Create_2225 (outside : Outside) (through : Through) (result : Ptr) (env : Ptr) (histogram : Ptr) : M Unit := do
@@ -297,6 +133,207 @@ def node.HistogramImpl.DoSnapshot (outside : Outside) (through : Through) (args 
     outside.v8.v8_ReturnValue_Set_3 t9 t10
   node.BaseObjectPtrImpl_HistogramBase_0.end_BaseObjectPtrImpl outside through result'
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through snapshot
+
+/-- `node::HistogramImpl::GetPercentilesBigInt`, src/histogram.cc:2909 -/
+def node.HistogramImpl.GetPercentilesBigInt (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :2911
+  let mut env : Ptr := t1
+  let t2 : Ptr ← alloc size_of_v8_Local_Value -- :2912
+  let t3 : Ptr ← alloc size_of_v8_Local_Object
+  v8.FunctionCallbackInfo_Value.This t3 args
+  v8.Local_Value.Local_380_2 t2 t3
+  let t4 : Ptr ← node.HistogramImpl.FromJSObject outside t2
+  let mut histogram : Ptr := t4
+  let t5 : Ptr ← alloc size_of_v8_Local_Value -- :2913
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t5 args (0 : Int32)
+  let t6 : Ptr ← v8.Local_Value.operatorMinusMore t5
+  let t7 : Bool ← outside.v8.v8_Value_IsMap t6
+  if (!t7) then
+    let t8 : Bool ← load Bool (Ptr.to 9654 0)
+    if !t8 then
+      store ((Ptr.to 9652 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9653 0)
+      store ((Ptr.to 9652 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9594 0)
+      store ((Ptr.to 9652 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9655 0)
+      store (Ptr.to 9654 0) true
+    node.Assert outside through (Ptr.to 9652 0)
+    stop (.check "line 2913")
+  let map' : Ptr ← alloc size_of_v8_Local_Map -- :2914
+  let t9 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t9 args (0 : Int32)
+  v8.Local_Value.As_13 map' t9
+  let entries : Ptr ← alloc size_of_std_vector_pair_allocator_2 -- :2916
+  std.vector_pair_allocator.vector_133_2 entries
+  let t10 : Ptr ← node.HistogramImpl.operatorMinusMore histogram -- :2917
+  let t11 : Ptr ← alloc size_of_node_HistogramImpl_GetPercentilesBigInt
+  store t11 entries
+  node.Histogram.Percentiles outside through t10 t11
+  let range1 : Ptr := entries -- :2920
+  let begin1 : Ptr ← alloc size_of_std_wrap_iter_34
+  std.vector_export_entry_allocator.begin_348 begin1 range1
+  let end1 : Ptr ← alloc size_of_std_wrap_iter_34
+  std.vector_export_entry_allocator.end__354 end1 range1
+  node.HistogramImpl.GetPercentilesBigInt.loop_2920 outside through env map' begin1 end1 -- :2920
+  std.vector_pair_allocator.end_vector_2 entries
+
+/-- `node::HistogramImpl::GetPercentiles`, src/histogram.cc:2889 -/
+def node.HistogramImpl.GetPercentiles (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :2890
+  let mut env : Ptr := t1
+  let t2 : Ptr ← alloc size_of_v8_Local_Value -- :2891
+  let t3 : Ptr ← alloc size_of_v8_Local_Object
+  v8.FunctionCallbackInfo_Value.This t3 args
+  v8.Local_Value.Local_380_2 t2 t3
+  let t4 : Ptr ← node.HistogramImpl.FromJSObject outside t2
+  let mut histogram : Ptr := t4
+  let t5 : Ptr ← alloc size_of_v8_Local_Value -- :2892
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t5 args (0 : Int32)
+  let t6 : Ptr ← v8.Local_Value.operatorMinusMore t5
+  let t7 : Bool ← outside.v8.v8_Value_IsMap t6
+  if (!t7) then
+    let t8 : Bool ← load Bool (Ptr.to 9658 0)
+    if !t8 then
+      store ((Ptr.to 9656 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9657 0)
+      store ((Ptr.to 9656 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9594 0)
+      store ((Ptr.to 9656 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9659 0)
+      store (Ptr.to 9658 0) true
+    node.Assert outside through (Ptr.to 9656 0)
+    stop (.check "line 2892")
+  let map' : Ptr ← alloc size_of_v8_Local_Map -- :2893
+  let t9 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t9 args (0 : Int32)
+  v8.Local_Value.As_13 map' t9
+  let entries : Ptr ← alloc size_of_std_vector_pair_allocator_2 -- :2897
+  std.vector_pair_allocator.vector_133_2 entries
+  let t10 : Ptr ← node.HistogramImpl.operatorMinusMore histogram -- :2898
+  let t11 : Ptr ← alloc size_of_node_HistogramImpl_GetPercentiles
+  store t11 entries
+  node.Histogram.Percentiles_2 outside through t10 t11
+  let range1 : Ptr := entries -- :2901
+  let begin1 : Ptr ← alloc size_of_std_wrap_iter_34
+  std.vector_export_entry_allocator.begin_348 begin1 range1
+  let end1 : Ptr ← alloc size_of_std_wrap_iter_34
+  std.vector_export_entry_allocator.end__354 end1 range1
+  node.HistogramImpl.GetPercentiles.loop_2901 outside through env map' begin1 end1 -- :2901
+  std.vector_pair_allocator.end_vector_2 entries
+
+/-- `node::HistogramImpl::GetPercentileBigInt`, src/histogram.cc:2880 -/
+def node.HistogramImpl.GetPercentileBigInt (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :2882
+  let t2 : Ptr ← alloc size_of_v8_Local_Object
+  v8.FunctionCallbackInfo_Value.This t2 args
+  v8.Local_Value.Local_380_2 t1 t2
+  let t3 : Ptr ← node.HistogramImpl.FromJSObject outside t1
+  let mut histogram : Ptr := t3
+  let t4 : Ptr ← alloc size_of_v8_Local_Value -- :2883
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t4 args (0 : Int32)
+  let t5 : Ptr ← v8.Local_Value.operatorMinusMore t4
+  let t6 : Bool ← outside.v8.v8_Value_IsNumber t5
+  if (!t6) then
+    let t7 : Bool ← load Bool (Ptr.to 9662 0)
+    if !t7 then
+      store ((Ptr.to 9660 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9661 0)
+      store ((Ptr.to 9660 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1287 0)
+      store ((Ptr.to 9660 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9663 0)
+      store (Ptr.to 9662 0) true
+    node.Assert outside through (Ptr.to 9660 0)
+    stop (.check "line 2883")
+  let t8 : Ptr ← alloc size_of_v8_Local_Number -- :2884
+  let t9 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t9 args (0 : Int32)
+  v8.Local_Value.As_4 t8 t9
+  let t10 : Ptr ← v8.Local_Number.operatorMinusMore t8
+  let t11 : Double ← outside.v8.v8_Number_Value t10
+  let mut percentile : Double := t11
+  let t12 : Ptr ← node.HistogramImpl.operatorMinusMore histogram -- :2885
+  let t13 : Int64 ← node.Histogram.Percentile outside through t12 percentile
+  let mut value : Int64 := t13
+  let t14 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :2886
+  v8.FunctionCallbackInfo_Value.GetReturnValue t14 args
+  let t15 : Ptr ← alloc size_of_v8_Local_BigInt
+  let t16 : Ptr ← v8.FunctionCallbackInfo_Value.GetIsolate args
+  outside.v8.v8_BigInt_New t15 t16 value
+  outside.v8.v8_ReturnValue_Set_9 t14 t15
+
+/-- `node::HistogramImpl::GetPercentile`, src/histogram.cc:2872 -/
+def node.HistogramImpl.GetPercentile (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :2873
+  let t2 : Ptr ← alloc size_of_v8_Local_Object
+  v8.FunctionCallbackInfo_Value.This t2 args
+  v8.Local_Value.Local_380_2 t1 t2
+  let t3 : Ptr ← node.HistogramImpl.FromJSObject outside t1
+  let mut histogram : Ptr := t3
+  let t4 : Ptr ← alloc size_of_v8_Local_Value -- :2874
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t4 args (0 : Int32)
+  let t5 : Ptr ← v8.Local_Value.operatorMinusMore t4
+  let t6 : Bool ← outside.v8.v8_Value_IsNumber t5
+  if (!t6) then
+    let t7 : Bool ← load Bool (Ptr.to 9666 0)
+    if !t7 then
+      store ((Ptr.to 9664 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9665 0)
+      store ((Ptr.to 9664 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1287 0)
+      store ((Ptr.to 9664 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9667 0)
+      store (Ptr.to 9666 0) true
+    node.Assert outside through (Ptr.to 9664 0)
+    stop (.check "line 2874")
+  let t8 : Ptr ← alloc size_of_v8_Local_Number -- :2875
+  let t9 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t9 args (0 : Int32)
+  v8.Local_Value.As_4 t8 t9
+  let t10 : Ptr ← v8.Local_Number.operatorMinusMore t8
+  let t11 : Double ← outside.v8.v8_Number_Value t10
+  let mut percentile : Double := t11
+  let t12 : Ptr ← node.HistogramImpl.operatorMinusMore histogram -- :2876
+  let t13 : Int64 ← node.Histogram.Percentile outside through t12 percentile
+  let mut value : Double := (Double.ofWhole t13)
+  let t14 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :2877
+  v8.FunctionCallbackInfo_Value.GetReturnValue t14 args
+  v8.ReturnValue_Value.Set_437 outside t14 value
+
+/-- `node::HistogramImpl::GetStddev`, src/histogram.cc:2867 -/
+def node.HistogramImpl.GetStddev (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :2868
+  let t2 : Ptr ← alloc size_of_v8_Local_Object
+  v8.FunctionCallbackInfo_Value.This t2 args
+  v8.Local_Value.Local_380_2 t1 t2
+  let t3 : Ptr ← node.HistogramImpl.FromJSObject outside t1
+  let mut histogram : Ptr := t3
+  let t4 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :2869
+  v8.FunctionCallbackInfo_Value.GetReturnValue t4 args
+  let t5 : Ptr ← node.HistogramImpl.operatorMinusMore histogram
+  let t6 : Double ← node.Histogram.Stddev outside through t5
+  v8.ReturnValue_Value.Set_437 outside t4 t6
+
+/-- `node::HistogramImpl::GetExceedsBigInt`, src/histogram.cc:2861 -/
+def node.HistogramImpl.GetExceedsBigInt (outside : Outside) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :2862
+  let t2 : Ptr ← alloc size_of_v8_Local_Object
+  v8.FunctionCallbackInfo_Value.This t2 args
+  v8.Local_Value.Local_380_2 t1 t2
+  let t3 : Ptr ← node.HistogramImpl.FromJSObject outside t1
+  let mut histogram : Ptr := t3
+  let t4 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :2863
+  v8.FunctionCallbackInfo_Value.GetReturnValue t4 args
+  let t5 : Ptr ← alloc size_of_v8_Local_BigInt
+  let t6 : Ptr ← v8.FunctionCallbackInfo_Value.GetIsolate args
+  let t7 : Ptr ← node.HistogramImpl.operatorMinusMore histogram
+  let t8 : UInt64 ← node.Histogram.Exceeds outside t7
+  outside.v8.v8_BigInt_New t5 t6 (cast Int64 t8)
+  outside.v8.v8_ReturnValue_Set_9 t4 t5
+
+/-- `node::HistogramImpl::GetExceeds`, src/histogram.cc:2855 -/
+def node.HistogramImpl.GetExceeds (outside : Outside) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :2856
+  let t2 : Ptr ← alloc size_of_v8_Local_Object
+  v8.FunctionCallbackInfo_Value.This t2 args
+  v8.Local_Value.Local_380_2 t1 t2
+  let t3 : Ptr ← node.HistogramImpl.FromJSObject outside t1
+  let mut histogram : Ptr := t3
+  let t4 : Ptr ← node.HistogramImpl.operatorMinusMore histogram -- :2857
+  let t5 : UInt64 ← node.Histogram.Exceeds outside t4
+  let mut value : Double := (Double.ofWhole t5)
+  let t6 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :2858
+  v8.FunctionCallbackInfo_Value.GetReturnValue t6 args
+  v8.ReturnValue_Value.Set_437 outside t6 value
 
 /-- `node::HistogramImpl::GetMean`, src/histogram.cc:2850 -/
 def node.HistogramImpl.GetMean (outside : Outside) (through : Through) (args : Ptr) : M Unit := do

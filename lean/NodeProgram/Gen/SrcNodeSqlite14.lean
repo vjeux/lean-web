@@ -13,25 +13,26 @@ import NodeProgram.Gen.SrcUtilHeader3
 import NodeProgram.Gen.SrcNodeErrorsHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
-import NodeProgram.Gen.LibraryVariant
 import NodeProgram.Gen.LibraryLimits
 import NodeProgram.Gen.DepsV8IncludeV8ContextHeader
 import NodeProgram.Gen.SrcUtil2
 import NodeProgram.Gen.SrcBaseObjectInlHeader3
 import NodeProgram.Gen.LibraryMathTraitsHeader
 import NodeProgram.Gen.SrcNodeSqliteHeader
+import NodeProgram.Gen.LibraryVariant
 import NodeProgram.Gen.SrcNodeErrorsHeader2
+import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader3
 import NodeProgram.Gen.SrcNodeErrorsHeader3
 import NodeProgram.Gen.SrcApiCallback4
 import NodeProgram.Gen.SrcNodeSqlite
 import NodeProgram.Gen.SrcNodeSqlite2
 import NodeProgram.Gen.SrcNodeSqlite3
-import NodeProgram.Gen.SrcThreadpoolworkInlHeader2
+import NodeProgram.Gen.SrcThreadpoolworkInlHeader
+import NodeProgram.Gen.SrcNodeSqlite4
 import NodeProgram.Gen.SrcNodeSqliteHeader2
 import NodeProgram.Gen.SrcNodeSqlite5
-import NodeProgram.Gen.SrcNodeSqlite6
 import NodeProgram.Gen.SrcNodeSqliteHeader3
-import NodeProgram.Gen.SrcNodeSqlite7
+import NodeProgram.Gen.SrcNodeSqlite6
 import NodeProgram.Gen.SrcNodeSqlite12
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -282,7 +283,7 @@ def sqlite.UserDefinedFunction.xFunc.loop_839_2 (outside : Outside) (through : T
       outside.v8.v8_Uint8Array_New t33 t34 (cast UInt64 (0 : Int32)) size'
       v8.MaybeLocal_Value.MaybeLocal_745_14 t32 t33
       let t35 : Ptr ← v8.MaybeLocal_Value.operatorIs_734 js_val t32
-      std.unique_ptr.end_unique_ptr_94 outside store_
+      std.unique_ptr.end_unique_ptr_99 outside store_
       break
     if on || !(t8 == (1 : Int32) || t8 == (2 : Int32) || t8 == (3 : Int32) || t8 == (5 : Int32) || t8 == (4 : Int32)) then
       on := true
@@ -508,7 +509,7 @@ def sqlite.BackupJob.AfterThreadPoolWork (outside : Outside) (through : Through)
   let t6 : Ptr ← alloc size_of_std_variant
   let t7 : Ptr ← alloc size_of_v8_Local_Object
   outside.v8.v8_Object_New_2 t7 isolate
-  std.variant.variant_1194_2 t6 t7
+  std.variant.variant_1194_7 t6 t7
   let t8 : Ptr ← alloc size_of_node_async_context
   store (t8 +ₚ at_node_async_context_async_id) (Double.ofWhole (0 : Int32))
   store (t8 +ₚ at_node_async_context_trigger_async_id) (Double.ofWhole (0 : Int32))

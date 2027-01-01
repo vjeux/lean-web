@@ -11,6 +11,7 @@ import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.LibraryUnorderedMap
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.LibraryDeque
+import NodeProgram.Gen.LibraryVectorVectorHeader2
 import NodeProgram.Gen.SrcMemoryTrackerInlHeader
 import NodeProgram.Gen.LibraryStack
 import NodeProgram.Gen.DepsV8IncludeV8ProfilerHeader
@@ -104,7 +105,7 @@ def node.MemoryTracker.AddNode_391 (outside : Outside) (through : Through) (this
   store at_retainer retainer
   let mut edge_name' : Ptr := edge_name
   let it : Ptr ← alloc size_of_std_hash_map_iterator___hash_iterator_3 -- :393
-  std.unordered_map.find_1393 it (this +ₚ at_node_MemoryTracker_seen) at_retainer
+  std.unordered_map.find_1393_2 it (this +ₚ at_node_MemoryTracker_seen) at_retainer
   let t1 : Ptr ← alloc size_of_std_hash_map_iterator___hash_iterator_3 -- :394
   std.unordered_map.end__1224 t1 (this +ₚ at_node_MemoryTracker_seen)
   let t2 : Bool ← std.hash_map_iterator___hash_iterator.operatorIsIs it t1
@@ -156,7 +157,7 @@ def node.MemoryTracker.Track_314 (outside : Outside) (through : Through) (this :
   let t1 : Ptr ← load Ptr (this +ₚ at_node_MemoryTracker_isolate)
   outside.v8.v8_HandleScope_HandleScope handle_scope t1
   let it : Ptr ← alloc size_of_std_hash_map_iterator___hash_iterator_3 -- :317
-  std.unordered_map.find_1393 it (this +ₚ at_node_MemoryTracker_seen) at_retainer
+  std.unordered_map.find_1393_2 it (this +ₚ at_node_MemoryTracker_seen) at_retainer
   let t2 : Ptr ← alloc size_of_std_hash_map_iterator___hash_iterator_3 -- :318
   std.unordered_map.end__1224 t2 (this +ₚ at_node_MemoryTracker_seen)
   let t3 : Bool ← std.hash_map_iterator___hash_iterator.operatorIsIs it t2
@@ -212,7 +213,7 @@ def node.MemoryTracker.TrackField_128 (outside : Outside) (through : Through) (t
   if (t1 == Ptr.null) then
     return ()
   let it : Ptr ← alloc size_of_std_hash_map_iterator___hash_iterator_3 -- :132
-  std.unordered_map.find_1393 it (this +ₚ at_node_MemoryTracker_seen) at_value
+  std.unordered_map.find_1393_2 it (this +ₚ at_node_MemoryTracker_seen) at_value
   let t2 : Ptr ← alloc size_of_std_hash_map_iterator___hash_iterator_3 -- :133
   std.unordered_map.end__1224 t2 (this +ₚ at_node_MemoryTracker_seen)
   let t3 : Bool ← std.hash_map_iterator___hash_iterator.operatorIsIs it t2
@@ -754,7 +755,7 @@ def node.MemoryTracker.MemoryTracker_360 (through : Through) (this : Ptr) (isola
 /-- `node::MemoryTracker::~MemoryTracker`, src/memory_tracker-inl.h:363 -/
 def node.MemoryTracker.end_MemoryTracker (through : Through) (this : Ptr) : M Unit := do
   std.vector_unique_ptr_allocator.end_vector_6 through (this +ₚ at_node_MemoryTracker_cppgc_nodes) -- :363
-  std.unordered_map.end_unordered_map_7 (this +ₚ at_node_MemoryTracker_seen)
+  std.unordered_map.end_unordered_map_8 (this +ₚ at_node_MemoryTracker_seen)
   std.stack.end_stack (this +ₚ at_node_MemoryTracker_node_stack)
 
 /-- `node::MemoryTracker::TrackField`, src/memory_tracker-inl.h:252 -/

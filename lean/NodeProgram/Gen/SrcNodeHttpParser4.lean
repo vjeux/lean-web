@@ -9,12 +9,13 @@ import NodeProgram.Gen.SrcStreamBaseInlHeader
 import NodeProgram.Gen.SrcNodeHttpParser
 import NodeProgram.Gen.SrcBaseObjectInlHeader6
 import NodeProgram.Gen.SrcNodeRealmInlHeader3
+import NodeProgram.Gen.SrcUtilHeader4
 import NodeProgram.Gen.SrcAsyncWrap7
 import NodeProgram.Gen.SrcStreamBaseHeader
 import NodeProgram.Gen.SrcAsyncWrap9
+import NodeProgram.Gen.SrcNodeHttpParser2
 import NodeProgram.Gen.SrcNodeHttpParser3
-import NodeProgram.Gen.SrcUtilHeader6
-import NodeProgram.Gen.SrcMemoryTrackerInlHeader3
+import NodeProgram.Gen.SrcUtilHeader8
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -195,10 +196,5 @@ def http_parser.Parser.New (outside : Outside) (through : Through) (args : Ptr) 
   let t3 : Ptr ← alloc size_of_v8_Local_Object
   v8.FunctionCallbackInfo_Value.This t3 args
   http_parser.Parser.Parser_309 outside through t2 binding_data t3
-
-/-- `node::http_parser::BindingData::MemoryInfo`, src/node_http_parser.cc:120 -/
-def http_parser.BindingData.MemoryInfo (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
-  let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_169_20 through tracker' (Ptr.to 15643 0) (this +ₚ at_http_parser_BindingData_parser_buffer) Ptr.null Ptr.null true -- :121
 
 end NodeProgram.Gen

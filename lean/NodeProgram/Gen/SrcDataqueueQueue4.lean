@@ -10,14 +10,14 @@ import NodeProgram.Gen.DepsUvSrcUnixFs
 import NodeProgram.Gen.SrcBaseObjectInlHeader4
 import NodeProgram.Gen.SrcDataqueueQueueHeader
 import NodeProgram.Gen.SrcStreamBase
-import NodeProgram.Gen.SrcEnv5
 import NodeProgram.Gen.DepsUvSrcUnixFs3
 import NodeProgram.Gen.SrcNodeFile2
 import NodeProgram.Gen.SrcDataqueueQueue
+import NodeProgram.Gen.SrcEnv5
 import NodeProgram.Gen.SrcUtilHeader5
+import NodeProgram.Gen.LibraryFunctionalFunctionHeader2
 import NodeProgram.Gen.LibraryDeque3
 import NodeProgram.Gen.SrcEnvInlHeader8
-import NodeProgram.Gen.LibraryFunctionalFunctionHeader2
 import NodeProgram.Gen.SrcDataqueueQueue2
 import NodeProgram.Gen.SrcUtilHeader7
 
@@ -142,7 +142,7 @@ def FdEntry.ReaderImpl.OnStreamRead (outside : Outside) (through : Through) (thi
   let t2 : Ptr ← load Ptr (this +ₚ at_FdEntry_ReaderImpl_env)
   node.Environment.release_managed_buffer outside through t1 t2 buf
   std.shared_ptr_BackingStore.shared_ptr_517_11 store_ t1
-  std.unique_ptr.end_unique_ptr_94 outside t1
+  std.unique_ptr.end_unique_ptr_99 outside t1
   let t3 : Bool ← load Bool (this +ₚ at_FdEntry_ReaderImpl_ended) -- :1000
   if t3 then
     let t4 : Bool ← std.deque.empty (this +ₚ at_FdEntry_ReaderImpl_pending_pulls) -- :1003

@@ -4,17 +4,17 @@ import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader
 import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
-import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.LibraryAlgorithmMinHeader
+import NodeProgram.Gen.LibraryVectorVectorHeader2
+import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.DepsUvIncludeUvHeader
 import NodeProgram.Gen.LibraryOptional2
 import NodeProgram.Gen.LibraryFunctionalFunctionHeader
-import NodeProgram.Gen.LibraryVectorVectorHeader3
 import NodeProgram.Gen.DepsUvSrcUnixFs
+import NodeProgram.Gen.LibraryVectorVectorHeader3
 import NodeProgram.Gen.LibraryUnorderedSet
 import NodeProgram.Gen.SrcDataqueueQueueHeader
 import NodeProgram.Gen.SrcMemoryTrackerInlHeader2
-import NodeProgram.Gen.SrcEnv5
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -32,9 +32,8 @@ def FdEntry.Create.operatorCall (outside : Outside) (through : Through) (this : 
 
 /-- `node::(anonymous namespace)::FdEntry::Create::::(lambda at ../src/dataqueue/queue.cc:876:33)`, src/dataqueue/queue.cc:876 -/
 def FdEntry.Create.lambda_876 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr unnamed'
-  store this t2
+  let t1 : Ptr ← load Ptr unnamed'
+  store this t1
 
 /-- `node::(anonymous namespace)::EntryImpl::EntryImpl`, src/dataqueue/queue.cc:34 -/
 def unnamed.EntryImpl.EntryImpl_34 (this : Ptr) : M Unit := do
@@ -157,9 +156,8 @@ def unnamed.DataQueueImpl.DataQueueImpl_43 (through : Through) (this : Ptr) (lis
 
 /-- `node::DataQueue::CreateIdempotent::::(lambda at ../src/dataqueue/queue.cc:1129:26)`, src/dataqueue/queue.cc:1129 -/
 def DataQueue.CreateIdempotent.lambda_1129 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr unnamed'
-  store this t2
+  let t1 : Ptr ← load Ptr unnamed'
+  store this t1
 
 /-- `node::(anonymous namespace)::EntryImpl::~EntryImpl`, src/dataqueue/queue.cc:34 -/
 def unnamed.EntryImpl.end_EntryImpl (this : Ptr) : M Unit := do
@@ -184,9 +182,8 @@ def ReaderImpl.PendingPull.end_PendingPull (through : Through) (this : Ptr) : M 
 
 /-- `node::(anonymous namespace)::FdEntry::ReaderImpl::DequeuePendingPull::::(lambda at ../src/dataqueue/queue.cc:1110:31)`, src/dataqueue/queue.cc:1110 -/
 def ReaderImpl.DequeuePendingPull.lambda_1110 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr unnamed'
-  store t1 t2
+  let t1 : Ptr ← load Ptr unnamed'
+  store this t1
 
 /-- `node::(anonymous namespace)::FdEntry::ReaderImpl::DrainAndClose::::operator()`, src/dataqueue/queue.cc:1092 -/
 def ReaderImpl.DrainAndClose.operatorCall (this : Ptr) (unnamed' : UInt64) : M Unit := do
@@ -224,9 +221,8 @@ def FdEntry.CheckModified.operatorCall (outside : Outside) (through : Through) (
 
 /-- `node::(anonymous namespace)::FdEntry::CheckModified::::(lambda at ../src/dataqueue/queue.cc:944:33)`, src/dataqueue/queue.cc:944 -/
 def FdEntry.CheckModified.lambda_944 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr unnamed'
-  store this t2
+  let t1 : Ptr ← load Ptr unnamed'
+  store this t1
 
 /-- `node::(anonymous namespace)::FdEntry::is_modified`, src/dataqueue/queue.cc:937 -/
 def unnamed.FdEntry.is_modified (this : Ptr) (other : Ptr) : M Bool := do
@@ -268,13 +264,6 @@ def ReaderImpl.OnStreamRead.operatorCall_3 (this : Ptr) (unnamed' : UInt64) : M 
 def ReaderImpl.OnStreamRead.operatorCall_4 (this : Ptr) (unnamed' : UInt64) : M Unit := do
   let mut unnamed'2 : UInt64 := unnamed'
 
-/-- `node::(anonymous namespace)::FdEntry::ReaderImpl::OnStreamAlloc`, src/dataqueue/queue.cc:992 -/
-def FdEntry.ReaderImpl.OnStreamAlloc (outside : Outside) (result : Ptr) (this : Ptr) (suggested_size : UInt64) : M Unit := do
-  let mut suggested_size' : UInt64 := suggested_size
-  let t1 : Ptr ← load Ptr (this +ₚ at_FdEntry_ReaderImpl_env) -- :993
-  node.Environment.allocate_managed_buffer outside result t1 suggested_size'
-  return ()
-
 /-- `node::(anonymous namespace)::FdEntry::ReaderImpl::Create::::operator()`, src/dataqueue/queue.cc:961 -/
 def ReaderImpl.Create.operatorCall (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr this
@@ -282,9 +271,8 @@ def ReaderImpl.Create.operatorCall (outside : Outside) (through : Through) (this
 
 /-- `node::(anonymous namespace)::FdEntry::ReaderImpl::Create::::(lambda at ../src/dataqueue/queue.cc:961:35)`, src/dataqueue/queue.cc:961 -/
 def ReaderImpl.Create.lambda_961 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr unnamed'
-  store this t2
+  let t1 : Ptr ← load Ptr unnamed'
+  store this t1
 
 /-- `node::(anonymous namespace)::FdEntry::env`, src/dataqueue/queue.cc:924 -/
 def unnamed.FdEntry.env (this : Ptr) : M Ptr := do
@@ -685,38 +673,35 @@ def unnamed.NonIdempotentDataQueueReader.getCurrentReader (outside : Outside) (t
 
 /-- `node::(anonymous namespace)::NonIdempotentDataQueueReader::Pull::::~(lambda at ../src/dataqueue/queue.cc:472:9)`, src/dataqueue/queue.cc:472 -/
 def NonIdempotentDataQueueReader.Pull.lambda (through : Through) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  std.function.end_function through (t1 +ₚ 8) -- :472
+  std.function.end_function through (this +ₚ 8) -- :472
 
 /-- `node::(anonymous namespace)::NonIdempotentDataQueueReader::Pull::::(lambda at ../src/dataqueue/queue.cc:472:9)`, src/dataqueue/queue.cc:472 -/
 def NonIdempotentDataQueueReader.Pull.lambda_472 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr unnamed'
-  store t1 t2
-  std.function.function_942 (t1 +ₚ 8) (unnamed' +ₚ 8)
-  let t3 : Int32 ← load Int32 (unnamed' +ₚ 40)
-  store (t1 +ₚ 40) t3
-  let t4 : Ptr ← load Ptr (unnamed' +ₚ 48)
-  store (t1 +ₚ 48) t4
-  let t5 : UInt64 ← load UInt64 (unnamed' +ₚ 56)
-  store (t1 +ₚ 56) t5
-  let t6 : UInt64 ← load UInt64 (unnamed' +ₚ 64)
-  store (t1 +ₚ 64) t6
+  let t1 : Ptr ← load Ptr unnamed'
+  store this t1
+  std.function.function_942 (this +ₚ 8) (unnamed' +ₚ 8)
+  let t2 : Int32 ← load Int32 (unnamed' +ₚ 40)
+  store (this +ₚ 40) t2
+  let t3 : Ptr ← load Ptr (unnamed' +ₚ 48)
+  store (this +ₚ 48) t3
+  let t4 : UInt64 ← load UInt64 (unnamed' +ₚ 56)
+  store (this +ₚ 56) t4
+  let t5 : UInt64 ← load UInt64 (unnamed' +ₚ 64)
+  store (this +ₚ 64) t5
 
 /-- `node::(anonymous namespace)::NonIdempotentDataQueueReader::Pull::::(lambda at ../src/dataqueue/queue.cc:472:9)`, src/dataqueue/queue.cc:472 -/
 def NonIdempotentDataQueueReader.Pull.lambda_472_2 (through : Through) (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr unnamed'
-  store t1 t2
-  std.function.function_933 through (t1 +ₚ 8) (unnamed' +ₚ 8)
-  let t3 : Int32 ← load Int32 (unnamed' +ₚ 40)
-  store (t1 +ₚ 40) t3
-  let t4 : Ptr ← load Ptr (unnamed' +ₚ 48)
-  store (t1 +ₚ 48) t4
-  let t5 : UInt64 ← load UInt64 (unnamed' +ₚ 56)
-  store (t1 +ₚ 56) t5
-  let t6 : UInt64 ← load UInt64 (unnamed' +ₚ 64)
-  store (t1 +ₚ 64) t6
+  let t1 : Ptr ← load Ptr unnamed'
+  store this t1
+  std.function.function_933 through (this +ₚ 8) (unnamed' +ₚ 8)
+  let t2 : Int32 ← load Int32 (unnamed' +ₚ 40)
+  store (this +ₚ 40) t2
+  let t3 : Ptr ← load Ptr (unnamed' +ₚ 48)
+  store (this +ₚ 48) t3
+  let t4 : UInt64 ← load UInt64 (unnamed' +ₚ 56)
+  store (this +ₚ 56) t4
+  let t5 : UInt64 ← load UInt64 (unnamed' +ₚ 64)
+  store (this +ₚ 64) t5
 
 /-- `node::(anonymous namespace)::NonIdempotentDataQueueReader::Pull::::operator()::::operator()`, src/dataqueue/queue.cc:503 -/
 def Pull.operatorCall.operatorCall (this : Ptr) (unnamed' : UInt64) : M Unit := do
@@ -831,7 +816,7 @@ def unnamed.DataQueueImpl.NotifyBackpressure (through : Through) (this : Ptr) (a
   let end2 : Ptr ← alloc size_of_std_wrap_iter_23
   std.vector_export_entry_allocator.end__354 end2 range2
   unnamed.DataQueueImpl.NotifyBackpressure.loop_188 through this amount' begin2 end2 -- :188
-  std.vector.end_vector_9 listeners
+  std.vector.end_vector_12 listeners
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through self
 
 /-- `node::(anonymous namespace)::NonIdempotentDataQueueReader::Pull::::operator()`, src/dataqueue/queue.cc:472 -/
@@ -978,7 +963,7 @@ def unnamed.DataQueueImpl.NotifyBeforePull (through : Through) (this : Ptr) : M 
   let end2 : Ptr ← alloc size_of_std_wrap_iter_23
   std.vector_export_entry_allocator.end__354 end2 range2
   unnamed.DataQueueImpl.NotifyBeforePull.loop_201 through this begin2 end2 -- :201
-  std.vector.end_vector_9 listeners
+  std.vector.end_vector_12 listeners
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through self
 
 /-- `node::(anonymous namespace)::IdempotentDataQueueReader::SelfSize`, src/dataqueue/queue.cc:372 -/
@@ -1032,22 +1017,19 @@ def unnamed.IdempotentDataQueueReader.getCurrentReader (outside : Outside) (thro
 
 /-- `node::(anonymous namespace)::IdempotentDataQueueReader::Pull::::~(lambda at ../src/dataqueue/queue.cc:296:9)`, src/dataqueue/queue.cc:296 -/
 def IdempotentDataQueueReader.Pull.lambda (through : Through) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  std.function.end_function through (t1 +ₚ 8) -- :296
+  std.function.end_function through (this +ₚ 8) -- :296
 
 /-- `node::(anonymous namespace)::IdempotentDataQueueReader::Pull::::(lambda at ../src/dataqueue/queue.cc:296:9)`, src/dataqueue/queue.cc:296 -/
 def IdempotentDataQueueReader.Pull.lambda_296 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr unnamed'
-  store t1 t2
-  std.function.function_942 (t1 +ₚ 8) (unnamed' +ₚ 8)
+  let t1 : Ptr ← load Ptr unnamed'
+  store this t1
+  std.function.function_942 (this +ₚ 8) (unnamed' +ₚ 8)
 
 /-- `node::(anonymous namespace)::IdempotentDataQueueReader::Pull::::(lambda at ../src/dataqueue/queue.cc:296:9)`, src/dataqueue/queue.cc:296 -/
 def IdempotentDataQueueReader.Pull.lambda_296_2 (through : Through) (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr unnamed'
-  store t1 t2
-  std.function.function_933 through (t1 +ₚ 8) (unnamed' +ₚ 8)
+  let t1 : Ptr ← load Ptr unnamed'
+  store this t1
+  std.function.function_933 through (this +ₚ 8) (unnamed' +ₚ 8)
 
 /-- `node::(anonymous namespace)::IdempotentDataQueueReader::Pull::::operator()::::operator()`, src/dataqueue/queue.cc:321 -/
 def Pull.operatorCall.operatorCall_3 (this : Ptr) (unnamed' : UInt64) : M Unit := do
@@ -1066,7 +1048,7 @@ def IdempotentDataQueueReader.Pull.operatorCall.part_306 (through : Through) (th
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through t6
   let t8 : UInt32 ← load UInt32 current -- :312
   let t9 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (t1 +ₚ at_unnamed_IdempotentDataQueueReader_data_queue)
-  let t10 : UInt64 ← std.vector_unique_ptr_allocator.size_4 through (t9 +ₚ at_unnamed_DataQueueImpl_entries)
+  let t10 : UInt64 ← std.vector_unique_ptr_allocator.size_5 through (t9 +ₚ at_unnamed_DataQueueImpl_entries)
   if ((cast UInt64 t8) == t10) then
     let t11 : Bool := true -- :314
     store (t1 +ₚ at_unnamed_IdempotentDataQueueReader_ended) t11

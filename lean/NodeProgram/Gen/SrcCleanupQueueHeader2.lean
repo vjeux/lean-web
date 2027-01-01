@@ -21,7 +21,7 @@ def node.CleanupQueue.CleanupQueue_19 (this : Ptr) : M Unit := do
 /-- `node::CleanupQueue::~CleanupQueue`, src/cleanup_queue.h:15 -/
 def node.CleanupQueue.end_CleanupQueue (this : Ptr) : M Unit := do
   store this (Ptr.code 2714)
-  std.unordered_set.end_unordered_set_3 (this +ₚ at_node_CleanupQueue_cleanup_hooks) -- :15
+  std.unordered_set.end_unordered_set_4 (this +ₚ at_node_CleanupQueue_cleanup_hooks) -- :15
   node.MemoryRetainer.end_MemoryRetainer this
 
 end NodeProgram.Gen

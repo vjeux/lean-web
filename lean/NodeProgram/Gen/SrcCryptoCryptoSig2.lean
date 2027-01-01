@@ -8,8 +8,8 @@ import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.DepsNcryptoNcrypto
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
-import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcEnvInlHeader
+import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcNodeBuffer
 import NodeProgram.Gen.SrcNodeErrorsHeader
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
@@ -22,16 +22,15 @@ import NodeProgram.Gen.SrcCryptoCryptoUtilHeader
 import NodeProgram.Gen.DepsNcryptoNcrypto2
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader2
 import NodeProgram.Gen.DepsNcryptoNcrypto3
+import NodeProgram.Gen.DepsNcryptoNcrypto4
 import NodeProgram.Gen.SrcCryptoCryptoKeys
 import NodeProgram.Gen.SrcCryptoCryptoUtil
 import NodeProgram.Gen.SrcCryptoCryptoKeysHeader
 import NodeProgram.Gen.SrcCryptoCryptoSig
-import NodeProgram.Gen.DepsNcryptoNcrypto4
 import NodeProgram.Gen.DepsNcryptoNcrypto5
 import NodeProgram.Gen.DepsNcryptoNcrypto6
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader2
 import NodeProgram.Gen.DepsNcryptoNcrypto7
-import NodeProgram.Gen.SrcCryptoCryptoUtilHeader3
 import NodeProgram.Gen.DepsNcryptoNcrypto10
 import NodeProgram.Gen.SrcCryptoCryptoUtil3
 
@@ -481,7 +480,7 @@ def crypto.SignTraits.DeriveBits (outside : Outside) (through : Through) (env : 
   let salt_length : Ptr ← alloc size_of_std_optional_int -- :749
   let t14 : Int32 ← load Int32 (params +ₚ at_crypto_SignConfiguration_flags)
   if (isTrue (t14 &&& (cast Int32 crypto.SignConfiguration.kHasSaltLength))) then
-    std.optional_int.optional_690_2 salt_length (params +ₚ at_crypto_SignConfiguration_salt_length)
+    std.optional_int.optional_690_3 salt_length (params +ₚ at_crypto_SignConfiguration_salt_length)
   else
     let t15 : Ptr ← alloc size_of_std_nullopt_t
     std.nullopt_t.nullopt_t_274 t15 (Ptr.to 9 0)
@@ -732,6 +731,11 @@ def Verify.VerifyUpdate.operatorCall (outside : Outside) (through : Through) (th
   let t4 : Ptr ← node.BaseObject.env verify' -- :527
   crypto.unnamed.CheckThrow outside through t4 err
 
+/-- `node::crypto::Verify::VerifyUpdate::::__invoke`, src/crypto/crypto_sig.cc:519 -/
+def Verify.VerifyUpdate.invoke (outside : Outside) (through : Through) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) (a3 : UInt64) : M Unit := do
+  let t1 : Ptr ← alloc size_of_node_crypto_Verify_VerifyUpdate
+  Verify.VerifyUpdate.operatorCall outside through t1 a0 a1 a2 a3
+
 /-- `node::crypto::(anonymous namespace)::ConvertSignatureToP1363`, src/crypto/crypto_sig.cc:122 -/
 def crypto.unnamed.ConvertSignatureToP1363_2 (outside : Outside) (through : Through) (result : Ptr) (env : Ptr) (pkey : Ptr) (signature : Ptr) : M Unit := do
   let mut env' : Ptr := env
@@ -758,10 +762,10 @@ def crypto.unnamed.ConvertSignatureToP1363_2 (outside : Outside) (through : Thro
   let t11 : Bool ← ncrypto.extractP1363 outside through sig_buffer t10 (cast UInt64 n)
   if (!t11) then
     std.unique_ptr.unique_ptr_221_13 outside result signature -- :139
-    std.unique_ptr.end_unique_ptr_94 outside buf
+    std.unique_ptr.end_unique_ptr_99 outside buf
     return ()
   std.unique_ptr.unique_ptr_221_13 outside result buf -- :142
-  std.unique_ptr.end_unique_ptr_94 outside buf
+  std.unique_ptr.end_unique_ptr_99 outside buf
   return ()
 
 /-- `node::crypto::(anonymous namespace)::Node_SignFinal`, src/crypto/crypto_sig.cc:84 :103 -/
@@ -795,10 +799,10 @@ def crypto.unnamed.Node_SignFinal.part_103 (outside : Outside) (through : Throug
       let t35 : UInt64 ← load UInt64 (sig_buf +ₚ at_ncrypto_Buffer_unsigned_char_len_2)
       let t36 : Ptr ← Library.memcpy t32 t34 t35
     let t37 : Ptr ← std.unique_ptr.operatorIs_239_13 outside sig new_sig -- :113
-    std.unique_ptr.end_unique_ptr_94 outside new_sig
+    std.unique_ptr.end_unique_ptr_99 outside new_sig
   std.unique_ptr.unique_ptr_221_13 outside result sig -- :115
   ncrypto.EVPKeyCtxPointer.end_EVPKeyCtxPointer through pkctx
-  std.unique_ptr.end_unique_ptr_94 outside sig
+  std.unique_ptr.end_unique_ptr_99 outside sig
   ncrypto.DataPointer.end_DataPointer outside data'
   return ()
 
@@ -852,7 +856,7 @@ def crypto.unnamed.Node_SignFinal (outside : Outside) (through : Through) (resul
     return part_103
   std.unique_ptr.unique_ptr_199_7 outside result Ptr.null -- :118
   ncrypto.EVPKeyCtxPointer.end_EVPKeyCtxPointer through pkctx
-  std.unique_ptr.end_unique_ptr_94 outside sig
+  std.unique_ptr.end_unique_ptr_99 outside sig
   ncrypto.DataPointer.end_DataPointer outside data'
   return ()
 
@@ -865,7 +869,7 @@ def crypto.Sign.SignFinal_418 (outside : Outside) (through : Through) (result : 
     let t2 : Ptr ← alloc size_of_std_unique_ptr_60 -- :423
     std.unique_ptr.unique_ptr_199_7 outside t2 Ptr.null
     Sign.SignResult.SignResult_55 outside result SignBase.Error.NotInitialised t2
-    std.unique_ptr.end_unique_ptr_94 outside t2
+    std.unique_ptr.end_unique_ptr_99 outside t2
     return ()
   let mdctx : Ptr ← alloc size_of_ncrypto_EVPMDCtxPointer -- :426
   ncrypto.EVPMDCtxPointer.EVPMDCtxPointer_8080 through mdctx (this +ₚ at_crypto_SignBase_mdctx)
@@ -874,7 +878,7 @@ def crypto.Sign.SignFinal_418 (outside : Outside) (through : Through) (result : 
     let t4 : Ptr ← alloc size_of_std_unique_ptr_60 -- :429
     std.unique_ptr.unique_ptr_199_7 outside t4 Ptr.null
     Sign.SignResult.SignResult_55 outside result SignBase.Error.PrivateKey t4
-    std.unique_ptr.end_unique_ptr_94 outside t4
+    std.unique_ptr.end_unique_ptr_99 outside t4
     ncrypto.EVPMDCtxPointer.end_EVPMDCtxPointer through mdctx
     return ()
   let buffer : Ptr ← alloc size_of_std_unique_ptr_60 -- :432
@@ -889,7 +893,7 @@ def crypto.Sign.SignFinal_418 (outside : Outside) (through : Through) (result : 
     let t10 : Ptr ← node.BaseObject.env this
     crypto.unnamed.ConvertSignatureToP1363_2 outside through t9 t10 pkey buffer
     let t11 : Ptr ← std.unique_ptr.operatorIs_239_13 outside buffer t9
-    std.unique_ptr.end_unique_ptr_94 outside t9
+    std.unique_ptr.end_unique_ptr_99 outside t9
     let t12 : Ptr ← std.unique_ptr.operatorMinusMore buffer -- :437
     let t13 : Ptr ← outside.v8.v8_BackingStore_Data t12
     if (!(t13 != Ptr.null)) then
@@ -902,7 +906,7 @@ def crypto.Sign.SignFinal_418 (outside : Outside) (through : Through) (result : 
       node.Assert outside through (Ptr.to 6093 0)
       stop (.check "line 437")
   Sign.SignResult.SignResult_55 outside result error buffer -- :439
-  std.unique_ptr.end_unique_ptr_94 outside buffer
+  std.unique_ptr.end_unique_ptr_99 outside buffer
   ncrypto.EVPMDCtxPointer.end_EVPMDCtxPointer through mdctx
   return ()
 
@@ -962,5 +966,10 @@ def Sign.SignUpdate.operatorCall (outside : Outside) (through : Through) (this :
   let mut err : Int32 := t3
   let t4 : Ptr ← node.BaseObject.env sign'2 -- :414
   crypto.unnamed.CheckThrow outside through t4 err
+
+/-- `node::crypto::Sign::SignUpdate::::__invoke`, src/crypto/crypto_sig.cc:408 -/
+def Sign.SignUpdate.invoke (outside : Outside) (through : Through) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) (a3 : UInt64) : M Unit := do
+  let t1 : Ptr ← alloc size_of_node_crypto_Sign_SignUpdate
+  Sign.SignUpdate.operatorCall outside through t1 a0 a1 a2 a3
 
 end NodeProgram.Gen

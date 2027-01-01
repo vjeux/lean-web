@@ -24,6 +24,7 @@ import NodeProgram.Gen.LibraryGenericGlibcBitsTypesSigsetTHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader3
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
 import NodeProgram.Gen.SrcNodeWatchdog
+import NodeProgram.Gen.SrcNodeWorkerHeader
 import NodeProgram.Gen.DepsUvSrcUvDataGetterSetters
 import NodeProgram.Gen.SrcNode2
 import NodeProgram.Gen.SrcBaseObjectInlHeader3
@@ -34,10 +35,13 @@ import NodeProgram.Gen.DepsUvSrcTimer2
 import NodeProgram.Gen.DepsUvSrcUnixAsync2
 import NodeProgram.Gen.SrcNodeErrors3
 import NodeProgram.Gen.LibraryUnorderedSet
+import NodeProgram.Gen.SrcDebugUtilsInlHeader4
 import NodeProgram.Gen.LibraryIteratorReverseIteratorHeader
+import NodeProgram.Gen.SrcDebugUtilsInlHeader7
 import NodeProgram.Gen.SrcDebugUtilsInlHeader8
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader2
 import NodeProgram.Gen.SrcNodeBinding
+import NodeProgram.Gen.SrcNodeWorker
 import NodeProgram.Gen.LibraryVectorVectorHeader4
 import NodeProgram.Gen.SrcUtilHeader4
 import NodeProgram.Gen.DepsUvSrcUnixLoop2
@@ -262,7 +266,7 @@ def node.SigintWatchdogHelper.Unregister (outside : Outside) (through : Through)
   MutexBase.ScopedLock.ScopedLock_297 outside lock (this +ₚ at_node_SigintWatchdogHelper_list_mutex)
   let it : Ptr ← alloc size_of_std_wrap_iter_82 -- :879
   let t1 : Ptr ← alloc size_of_std_identity
-  ranges.find.operatorCall_62_7 outside it (Ptr.to 10396 0) (this +ₚ at_node_SigintWatchdogHelper_watchdogs) at_wd t1
+  ranges.find.operatorCall_62_10 it (Ptr.to 10396 0) (this +ₚ at_node_SigintWatchdogHelper_watchdogs) at_wd t1
   let t2 : Ptr ← alloc size_of_std_wrap_iter_82 -- :881
   std.vector_export_entry_allocator.end__354 t2 (this +ₚ at_node_SigintWatchdogHelper_watchdogs)
   let t3 : Bool ← std.operatorIsIs_2 it t2
@@ -357,7 +361,7 @@ def node.ProcessTimeoutWatchdog.MaybeStart (outside : Outside) (through : Throug
   let t23 : Ptr ← alloc size_of_std_shared_ptr_State
   std.shared_ptr_Data.shared_ptr_484 t23 state
   node.ProcessTimeoutWatchdog.ProcessTimeoutWatchdog_432 outside through t22 env' t23
-  std.unique_ptr.unique_ptr_202_63 outside through result t22
+  std.unique_ptr.unique_ptr_202_72 outside through result t22
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through t23
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through state
   std.basic_string_char_char_traits_allocator.end_basic_string duration'
@@ -379,7 +383,7 @@ def node.SigintWatchdogHelper.end_SigintWatchdogHelper (outside : Outside) (thro
     node.Assert outside through (Ptr.to 19878 0)
     stop (.check "line 904")
   uv_sem_destroy outside through (this +ₚ at_node_SigintWatchdogHelper_sem) -- :905
-  std.vector.end_vector_9 (this +ₚ at_node_SigintWatchdogHelper_watchdogs)
+  std.vector.end_vector_12 (this +ₚ at_node_SigintWatchdogHelper_watchdogs)
   node.MutexBase_LibuvMutexTraits.end_MutexBase outside (this +ₚ at_node_SigintWatchdogHelper_list_mutex)
   node.MutexBase_LibuvMutexTraits.end_MutexBase outside (this +ₚ at_node_SigintWatchdogHelper_mutex)
 
@@ -490,6 +494,11 @@ def TraceSigintWatchdog.HandleSigint.operatorCall (outside : Outside) (through :
     store (self +ₚ at_node_TraceSigintWatchdog_signal_flag) t2
   node.TraceSigintWatchdog.HandleInterrupt outside through self -- :678
 
+/-- `node::TraceSigintWatchdog::HandleSigint::::__invoke`, src/node_watchdog.cc:673 -/
+def TraceSigintWatchdog.HandleSigint.invoke (outside : Outside) (through : Through) (a0 : Ptr) (a1 : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_node_TraceSigintWatchdog_HandleSigint
+  TraceSigintWatchdog.HandleSigint.operatorCall outside through t1 a0 a1
+
 /-- `node::TraceSigintWatchdog::HandleSigint`, src/node_watchdog.cc:666 -/
 def node.TraceSigintWatchdog.HandleSigint (outside : Outside) (through : Through) (this : Ptr) : M Int32 := do
   let t1 : Int32 ← uv_async_send outside (this +ₚ at_node_TraceSigintWatchdog_handle) -- :671
@@ -519,6 +528,11 @@ def TraceSigintWatchdog.TraceSigintWatchdog.operatorCall (outside : Outside) (th
   let t3 : Int32 := TraceSigintWatchdog.SignalFlags.FromIdle -- :659
   store (watchdog' +ₚ at_node_TraceSigintWatchdog_signal_flag) t3
   node.TraceSigintWatchdog.HandleInterrupt outside through watchdog' -- :660
+
+/-- `node::TraceSigintWatchdog::TraceSigintWatchdog::::__invoke`, src/node_watchdog.cc:656 -/
+def TraceSigintWatchdog.TraceSigintWatchdog.invoke (outside : Outside) (through : Through) (a0 : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_node_TraceSigintWatchdog_TraceSigintWatchdog
+  TraceSigintWatchdog.TraceSigintWatchdog.operatorCall outside through t1 a0
 
 /-- `node::TraceSigintWatchdog::Stop`, src/node_watchdog.cc:643 -/
 def node.TraceSigintWatchdog.Stop_ (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
@@ -593,6 +607,51 @@ def unnamed.ResourceList.Add (this : Ptr) (name : Ptr) (details : Ptr) (count' :
   store (t10 +ₚ at_ResourceList_Entry_count) count'2
   std.vector_Entry_allocator.push_back_454_2 (this +ₚ at_unnamed_ResourceList_entries) t10
   ResourceList.Entry.end_Entry t10
+
+/-- `node::(anonymous namespace)::FormatProcessTimeoutDiagnostics::::operator()`, src/node_watchdog.cc:307 -/
+def unnamed.FormatProcessTimeoutDiagnostics.operatorCall_2 (outside : Outside) (through : Through) (this : Ptr) (worker' : Ptr) : M Unit := do
+  let mut worker'2 : Ptr := worker'
+  let t1 : Ptr ← load Ptr this
+  let t2 : Bool ← worker.Worker.is_internal worker'2 -- :308
+  let mut t4 : Bool := t2
+  if !t4 then
+    let t3 : Bool ← worker.Worker.has_ref worker'2
+    t4 := (!t3)
+  let t5 : Bool := t4
+  let mut t7 : Bool := t5
+  if !t7 then
+    let t6 : Bool ← worker.Worker.is_stopped outside worker'2
+    t7 := t6
+  let t8 : Bool := t7
+  if t8 then
+    return () -- :309
+  let details : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :311
+  let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 19961 0)
+  let t10 : Ptr ← alloc 8
+  let t11 : UInt64 ← worker.Worker.thread_id worker'2
+  store t10 t11
+  node.SPrintF_33 outside through details t9 t10
+  let t12 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :312
+  worker.Worker.name t12 worker'2
+  let t13 : Bool ← std.basic_string_view_char_char_traits.empty t12
+  if (!t13) then
+    let t14 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :313
+    let t15 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+    std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 19962 0)
+    let t16 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+    worker.Worker.name t16 worker'2
+    node.SPrintF_57 outside through t14 t15 t16
+    let t17 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 details t14
+    std.basic_string_char_char_traits_allocator.end_basic_string t14
+  let t18 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :315
+  std.basic_string_char_char_traits_allocator.basic_string_1082 t18 (Ptr.to 19963 0)
+  let t19 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
+  std.basic_string_char_char_traits_allocator.basic_string_1042 t19 details
+  unnamed.ResourceList.Add t1 t18 t19 (cast UInt64 (1 : Int32))
+  std.basic_string_char_char_traits_allocator.end_basic_string t19
+  std.basic_string_char_char_traits_allocator.end_basic_string t18
+  std.basic_string_char_char_traits_allocator.end_basic_string details
 
 /-- `node::(anonymous namespace)::ResourceList::~ResourceList`, src/node_watchdog.cc:219 -/
 def unnamed.ResourceList.end_ResourceList (this : Ptr) : M Unit := do
@@ -708,7 +767,7 @@ def unnamed.FormatProcessTimeoutDiagnostics.operatorCall (this : Ptr) (handle' :
   let mut t10 : Bool := t7
   if !t10 then
     let t8 : Ptr ← load Ptr (data' +ₚ at_FormatProcessTimeoutDiagnostics_WalkData_handle_wraps)
-    let t9 : Bool ← std.unordered_set.contains_873 t8 at_handle
+    let t9 : Bool ← std.unordered_set.contains_873_3 t8 at_handle
     t10 := t9
   let t11 : Bool := t10
   let mut t14 : Bool := t11
@@ -742,5 +801,10 @@ def unnamed.FormatProcessTimeoutDiagnostics.operatorCall (this : Ptr) (handle' :
   unnamed.ResourceList.Add t24 t25 t26 (cast UInt64 (1 : Int32))
   std.basic_string_char_char_traits_allocator.end_basic_string t26
   std.basic_string_char_char_traits_allocator.end_basic_string t25
+
+/-- `node::(anonymous namespace)::FormatProcessTimeoutDiagnostics::::__invoke`, src/node_watchdog.cc:326 -/
+def unnamed.FormatProcessTimeoutDiagnostics.invoke (a0 : Ptr) (a1 : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_node_unnamed_FormatProcessTimeoutDiagnostics
+  unnamed.FormatProcessTimeoutDiagnostics.operatorCall t1 a0 a1
 
 end NodeProgram.Gen

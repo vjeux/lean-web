@@ -24,6 +24,7 @@ import NodeProgram.Gen.SrcAliasedBufferInlHeader2
 import NodeProgram.Gen.SrcNodeSnapshotable
 import NodeProgram.Gen.SrcNodeProcessMethods
 import NodeProgram.Gen.SrcEnvInlHeader3
+import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader3
 import NodeProgram.Gen.SrcAsyncWrap7
 import NodeProgram.Gen.SrcPermissionPermission2
 import NodeProgram.Gen.SrcPermissionPermissionHeader

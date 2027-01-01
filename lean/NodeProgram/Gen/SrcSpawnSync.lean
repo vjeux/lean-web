@@ -483,7 +483,7 @@ def node.SyncProcessRunner.ParseOptions.part_831 (outside : Outside) (through : 
     outside.v8.v8_HandleScope_end_HandleScope scope
     return some ()
   let t52 : Ptr ← load Ptr cwd_buffer -- :836
-  std.unique_ptr.reset_613 (this +ₚ at_node_SyncProcessRunner_cwd_buffer) t52
+  std.unique_ptr.reset_613_3 (this +ₚ at_node_SyncProcessRunner_cwd_buffer) t52
   let t53 : Ptr ← std.unique_ptr.get (this +ₚ at_node_SyncProcessRunner_cwd_buffer) -- :837
   let t54 : Ptr := t53
   store ((this +ₚ at_node_SyncProcessRunner_uv_process_options) +ₚ at_uv_process_options_s_cwd) t54

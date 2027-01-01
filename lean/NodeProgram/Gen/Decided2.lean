@@ -37,10 +37,6 @@ def element_std_basic_string_view_char_char_traits_24 : Std.Element :=
   Std.Element.mk size_of_std_basic_string_view_char_char_traits true (fun p => std.basic_string_view_char_char_traits.basic_string_view_310 p) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun _ => pure ())
 
 /-- `std::basic_string_view`, as an element -/
-def element_std_basic_string_view_char_char_traits_19 : Std.Element :=
-  Std.Element.mk size_of_std_basic_string_view_char_char_traits true (fun p => std.basic_string_view_char_char_traits.basic_string_view_310 p) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun _ => pure ())
-
-/-- `std::basic_string_view`, as an element -/
 def element_std_basic_string_view_char_char_traits_3 : Std.Element :=
   Std.Element.mk size_of_std_basic_string_view_char_char_traits true (fun p => std.basic_string_view_char_char_traits.basic_string_view_310 p) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun _ => pure ())
 
@@ -76,179 +72,198 @@ def Std.made_243 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
 def Std.made_241 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
   std.basic_string_view_char_char_traits.basic_string_view_351 p u1
 
+/-- `std::basic_string_view`, as an element -/
+def element_std_basic_string_view_char_char_traits_18 : Std.Element :=
+  Std.Element.mk size_of_std_basic_string_view_char_char_traits true (fun p => std.basic_string_view_char_char_traits.basic_string_view_310 p) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun _ => pure ())
+
 /-- `what `std::cbegin` calls`, made here -/
 def Std.called_111 (c : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.begin_11 c -- :59
+  let t1 : Ptr ← std.begin_29 c -- :59
   return t1
 
 /-- `what `std::cend` calls`, made here -/
 def Std.called_112 (c : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.end__11 c -- :64
+  let t1 : Ptr ← std.end__29 c -- :64
   return t1
 
 /-- `what `std::cbegin` calls`, made here -/
 def Std.called_113 (c : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.begin_12 c -- :59
+  let t1 : Ptr ← std.begin_30 c -- :59
   return t1
 
 /-- `what `std::cend` calls`, made here -/
 def Std.called_114 (c : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.end__12 c -- :64
+  let t1 : Ptr ← std.end__30 c -- :64
   return t1
 
 /-- `what `std::cbegin` calls`, made here -/
 def Std.called_115 (c : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.begin_13 c -- :59
+  let t1 : Ptr ← std.begin_31 c -- :59
   return t1
 
 /-- `what `std::cend` calls`, made here -/
 def Std.called_116 (c : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.end__13 c -- :64
+  let t1 : Ptr ← std.end__31 c -- :64
   return t1
 
 /-- `what `std::cbegin` calls`, made here -/
 def Std.called_117 (c : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.begin_14 c -- :59
+  let t1 : Ptr ← std.begin_32 c -- :59
   return t1
 
 /-- `what `std::cend` calls`, made here -/
 def Std.called_118 (c : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.end__14 c -- :64
+  let t1 : Ptr ← std.end__32 c -- :64
   return t1
 
 /-- `what `std::cbegin` calls`, made here -/
 def Std.called_119 (c : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.begin_15 c -- :59
+  let t1 : Ptr ← std.begin_33 c -- :59
   return t1
 
 /-- `what `std::cend` calls`, made here -/
 def Std.called_120 (c : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.end__15 c -- :64
+  let t1 : Ptr ← std.end__33 c -- :64
   return t1
 
 /-- `what `std::cbegin` calls`, made here -/
 def Std.called_121 (c : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.begin_16 c -- :59
+  let t1 : Ptr ← std.begin_34 c -- :59
   return t1
 
 /-- `what `std::cend` calls`, made here -/
 def Std.called_122 (c : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.end__16 c -- :64
+  let t1 : Ptr ← std.end__34 c -- :64
   return t1
 
 /-- `what `std::cbegin` calls`, made here -/
 def Std.called_123 (c : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.begin_17 c -- :59
+  let t1 : Ptr ← std.begin_35 c -- :59
   return t1
 
 /-- `what `std::cend` calls`, made here -/
 def Std.called_124 (c : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.end__17 c -- :64
+  let t1 : Ptr ← std.end__35 c -- :64
   return t1
 
 /-- `what `std::cbegin` calls`, made here -/
 def Std.called_125 (c : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.begin_18 c -- :59
+  let t1 : Ptr ← std.begin_36 c -- :59
   return t1
 
 /-- `what `std::cend` calls`, made here -/
 def Std.called_126 (c : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.end__18 c -- :64
+  let t1 : Ptr ← std.end__36 c -- :64
   return t1
 
 /-- `what `std::cbegin` calls`, made here -/
 def Std.called_127 (c : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.begin_19 c -- :59
+  let t1 : Ptr ← std.begin_37 c -- :59
   return t1
 
 /-- `what `std::cend` calls`, made here -/
 def Std.called_128 (c : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.end__19 c -- :64
+  let t1 : Ptr ← std.end__37 c -- :64
   return t1
 
 /-- `what `std::cbegin` calls`, made here -/
 def Std.called_129 (c : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.begin_20 c -- :59
+  let t1 : Ptr ← std.begin_38 c -- :59
   return t1
 
 /-- `what `std::cend` calls`, made here -/
 def Std.called_130 (c : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.end__20 c -- :64
+  let t1 : Ptr ← std.end__38 c -- :64
   return t1
 
 /-- `what `std::cbegin` calls`, made here -/
+def Std.called_20 (result : Ptr) (c : Ptr) : M Unit := do
+  std.begin_4 result c -- :59
+  return ()
+
+/-- `what `std::cend` calls`, made here -/
+def Std.called_22 (result : Ptr) (c : Ptr) : M Unit := do
+  std.end__4 result c -- :64
+  return ()
+
+/-- `what `std::cbegin` calls`, made here -/
 def Std.called_131 (c : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.begin_21 c -- :59
+  let t1 : Ptr ← std.begin_39 c -- :59
   return t1
 
 /-- `what `std::cend` calls`, made here -/
 def Std.called_132 (c : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.end__21 c -- :64
+  let t1 : Ptr ← std.end__39 c -- :64
   return t1
 
 /-- `what `std::cbegin` calls`, made here -/
 def Std.called_97 (c : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.begin_4 c -- :59
+  let t1 : Ptr ← std.begin_22 c -- :59
   return t1
 
 /-- `what `std::cend` calls`, made here -/
 def Std.called_98 (c : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.end__4 c -- :64
+  let t1 : Ptr ← std.end__22 c -- :64
   return t1
 
-/-- `what `std::begin` calls`, made here -/
-def Std.called_36 (c : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.basic_string_view_char_char_traits.begin c -- :41
+/-- `what `std::cbegin` calls`, made here -/
+def Std.called_99 (c : Ptr) : M Ptr := do
+  let t1 : Ptr ← std.begin_23 c -- :59
+  return t1
+
+/-- `what `std::cend` calls`, made here -/
+def Std.called_100 (c : Ptr) : M Ptr := do
+  let t1 : Ptr ← std.end__23 c -- :64
   return t1
 
 /-- `what `std::cbegin` calls`, made here -/
 def Std.called_101 (c : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.begin_6 c -- :59
+  let t1 : Ptr ← std.begin_24 c -- :59
   return t1
 
 /-- `what `std::cend` calls`, made here -/
 def Std.called_102 (c : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.end__6 c -- :64
+  let t1 : Ptr ← std.end__24 c -- :64
   return t1
 
 /-- `what `std::cbegin` calls`, made here -/
 def Std.called_103 (c : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.begin_7 c -- :59
+  let t1 : Ptr ← std.begin_25 c -- :59
   return t1
 
 /-- `what `std::cend` calls`, made here -/
 def Std.called_104 (c : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.end__7 c -- :64
+  let t1 : Ptr ← std.end__25 c -- :64
   return t1
 
 /-- `what `std::cbegin` calls`, made here -/
 def Std.called_105 (c : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.begin_8 c -- :59
+  let t1 : Ptr ← std.begin_26 c -- :59
   return t1
 
 /-- `what `std::cend` calls`, made here -/
 def Std.called_106 (c : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.end__8 c -- :64
+  let t1 : Ptr ← std.end__26 c -- :64
   return t1
 
 /-- `what `std::cbegin` calls`, made here -/
 def Std.called_107 (c : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.begin_9 c -- :59
+  let t1 : Ptr ← std.begin_27 c -- :59
   return t1
 
 /-- `what `std::cend` calls`, made here -/
 def Std.called_108 (c : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.end__9 c -- :64
+  let t1 : Ptr ← std.end__27 c -- :64
   return t1
 
 /-- `what `std::cbegin` calls`, made here -/
 def Std.called_109 (c : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.begin_10 c -- :59
+  let t1 : Ptr ← std.begin_28 c -- :59
   return t1
 
 /-- `what `std::cend` calls`, made here -/
 def Std.called_110 (c : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.end__10 c -- :64
+  let t1 : Ptr ← std.end__28 c -- :64
   return t1
 
 /-- `names`, made here -/
@@ -325,13 +340,13 @@ def begin_names_11 : M Unit := do
   std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 2133 0) +ₚ 16) (Ptr.to 2606 0)
   std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 2133 0) +ₚ 32) (Ptr.to 2593 0)
 
-/-- ``second` of a pair, from the arguments`, made here -/
-def Std.assigned_14 (p : Ptr) (v : Ptr) : M Unit := do
-  discard (std.basic_string_view_char_char_traits.operatorIs p v)
-
 /-- `std::basic_string_view`, as an element -/
 def element_std_basic_string_view_char_char_traits_6 : Std.Element :=
   Std.Element.mk size_of_std_basic_string_view_char_char_traits true (fun p => std.basic_string_view_char_char_traits.basic_string_view_310 p) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun _ => pure ())
+
+/-- ``second` of a pair, from the arguments`, made here -/
+def Std.assigned_14 (p : Ptr) (v : Ptr) : M Unit := do
+  discard (std.basic_string_view_char_char_traits.operatorIs p v)
 
 /-- `what `std::begin` calls`, made here -/
 def Std.called_15 (c : Ptr) : M Ptr := do
@@ -342,16 +357,6 @@ def Std.called_15 (c : Ptr) : M Ptr := do
 def Std.called_17 (c : Ptr) : M Ptr := do
   let t1 : Ptr ← std.basic_string_view_char_char_traits.end_ c -- :51
   return t1
-
-/-- `what `std::cbegin` calls`, made here -/
-def Std.called_20 (result : Ptr) (c : Ptr) : M Unit := do
-  std.begin_2 result c -- :59
-  return ()
-
-/-- `what `std::cend` calls`, made here -/
-def Std.called_22 (result : Ptr) (c : Ptr) : M Unit := do
-  std.end__2 result c -- :64
-  return ()
 
 /-- `names`, made here -/
 def begin_names_12 : M Unit := do
@@ -398,12 +403,12 @@ def Std.called_25 (c : Ptr) : M Ptr := do
 
 /-- `what `std::cbegin` calls`, made here -/
 def Std.called_28 (result : Ptr) (c : Ptr) : M Unit := do
-  std.begin_2 result c -- :59
+  std.begin_6 result c -- :59
   return ()
 
 /-- `what `std::cend` calls`, made here -/
 def Std.called_30 (result : Ptr) (c : Ptr) : M Unit := do
-  std.end__2 result c -- :64
+  std.end__6 result c -- :64
   return ()
 
 /-- `what `std::begin` calls`, made here -/
@@ -414,6 +419,11 @@ def Std.called_31 (c : Ptr) : M Ptr := do
 /-- `what `std::end` calls`, made here -/
 def Std.called_33 (c : Ptr) : M Ptr := do
   let t1 : Ptr ← std.basic_string_view_char_char_traits.end_ c -- :51
+  return t1
+
+/-- `what `std::begin` calls`, made here -/
+def Std.called_36 (c : Ptr) : M Ptr := do
+  let t1 : Ptr ← std.basic_string_view_char_char_traits.begin c -- :41
   return t1
 
 /-- `what `std::end` calls`, made here -/
@@ -451,6 +461,10 @@ def Std.called_50 (c : Ptr) : M Ptr := do
   let t1 : Ptr ← std.basic_string_view_char_char_traits.end_ c -- :51
   return t1
 
+/-- `std::basic_string_view`, as an element -/
+def element_std_basic_string_view_char_char_traits_7 : Std.Element :=
+  Std.Element.mk size_of_std_basic_string_view_char_char_traits true (fun p => std.basic_string_view_char_char_traits.basic_string_view_310 p) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun _ => pure ())
+
 /-- `what `std::begin` calls`, made here -/
 def Std.called_52 (c : Ptr) : M Ptr := do
   let t1 : Ptr ← std.basic_string_view_char_char_traits.begin c -- :41
@@ -483,17 +497,13 @@ def Std.called_63 (c : Ptr) : M Ptr := do
 
 /-- `what `std::cbegin` calls`, made here -/
 def Std.called_66 (result : Ptr) (c : Ptr) : M Unit := do
-  std.begin_2 result c -- :59
+  std.begin_15 result c -- :59
   return ()
 
 /-- `what `std::cend` calls`, made here -/
 def Std.called_68 (result : Ptr) (c : Ptr) : M Unit := do
-  std.end__2 result c -- :64
+  std.end__15 result c -- :64
   return ()
-
-/-- `std::basic_string_view`, as an element -/
-def element_std_basic_string_view_char_char_traits_7 : Std.Element :=
-  Std.Element.mk size_of_std_basic_string_view_char_char_traits true (fun p => std.basic_string_view_char_char_traits.basic_string_view_310 p) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun _ => pure ())
 
 /-- `what `std::begin` calls`, made here -/
 def Std.called_69 (c : Ptr) : M Ptr := do
@@ -541,12 +551,12 @@ def Std.called_83 (c : Ptr) : M Ptr := do
 
 /-- `what `std::cbegin` calls`, made here -/
 def Std.called_86 (result : Ptr) (c : Ptr) : M Unit := do
-  std.begin_2 result c -- :59
+  std.begin_20 result c -- :59
   return ()
 
 /-- `what `std::cend` calls`, made here -/
 def Std.called_88 (result : Ptr) (c : Ptr) : M Unit := do
-  std.end__2 result c -- :64
+  std.end__20 result c -- :64
   return ()
 
 /-- `kFipsIndicatorChannel`, made here -/
@@ -602,23 +612,13 @@ def begin_names_16 : M Unit := do
   std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 7102 0) +ₚ 288) (Ptr.to 7175 0)
 
 /-- `what `std::cbegin` calls`, made here -/
-def Std.called_99 (c : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.begin_5 c -- :59
-  return t1
-
-/-- `what `std::cend` calls`, made here -/
-def Std.called_100 (c : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.end__5 c -- :64
-  return t1
-
-/-- `what `std::cbegin` calls`, made here -/
 def Std.called_134 (result : Ptr) (c : Ptr) : M Unit := do
-  std.begin_22 result c -- :59
+  std.begin_40 result c -- :59
   return ()
 
 /-- `what `std::cend` calls`, made here -/
 def Std.called_136 (result : Ptr) (c : Ptr) : M Unit := do
-  std.end__22 result c -- :64
+  std.end__40 result c -- :64
   return ()
 
 /-- `what `std::begin` calls`, made here -/
@@ -633,12 +633,12 @@ def Std.called_146 (c : Ptr) : M Ptr := do
 
 /-- `what `std::cbegin` calls`, made here -/
 def Std.called_149 (result : Ptr) (c : Ptr) : M Unit := do
-  std.begin_24 result c -- :59
+  std.begin_42 result c -- :59
   return ()
 
 /-- `what `std::cend` calls`, made here -/
 def Std.called_151 (result : Ptr) (c : Ptr) : M Unit := do
-  std.end__24 result c -- :64
+  std.end__42 result c -- :64
   return ()
 
 /-- `control_symbols`, made here -/
@@ -692,12 +692,12 @@ def Std.called_160 (c : Ptr) : M Ptr := do
 
 /-- `what `std::cbegin` calls`, made here -/
 def Std.called_163 (result : Ptr) (c : Ptr) : M Unit := do
-  std.begin_26 result c -- :59
+  std.begin_44 result c -- :59
   return ()
 
 /-- `what `std::cend` calls`, made here -/
 def Std.called_165 (result : Ptr) (c : Ptr) : M Unit := do
-  std.end__26 result c -- :64
+  std.end__44 result c -- :64
   return ()
 
 /-- ``second` of a pair, from the arguments`, made here -/
@@ -713,15 +713,15 @@ def Std.assigned_23 (p : Ptr) (v : Ptr) : M Unit := do
   discard (std.basic_string_view_char_char_traits.operatorIs p v)
 
 /-- `std::basic_string_view`, as an element -/
+def element_std_basic_string_view_char_char_traits_11 : Std.Element :=
+  Std.Element.mk size_of_std_basic_string_view_char_char_traits true (fun p => std.basic_string_view_char_char_traits.basic_string_view_310 p) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun _ => pure ())
+
+/-- `std::basic_string_view`, as an element -/
 def element_std_basic_string_view_char_char_traits_22 : Std.Element :=
   Std.Element.mk size_of_std_basic_string_view_char_char_traits true (fun p => std.basic_string_view_char_char_traits.basic_string_view_310 p) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun _ => pure ())
 
 /-- `std::basic_string_view`, as an element -/
-def element_std_basic_string_view_char_char_traits_20 : Std.Element :=
-  Std.Element.mk size_of_std_basic_string_view_char_char_traits true (fun p => std.basic_string_view_char_char_traits.basic_string_view_310 p) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun _ => pure ())
-
-/-- `std::basic_string_view`, as an element -/
-def element_std_basic_string_view_char_char_traits_11 : Std.Element :=
+def element_std_basic_string_view_char_char_traits_19 : Std.Element :=
   Std.Element.mk size_of_std_basic_string_view_char_char_traits true (fun p => std.basic_string_view_char_char_traits.basic_string_view_310 p) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun _ => pure ())
 
 /-- `what `std::begin` calls`, made here -/
@@ -736,12 +736,12 @@ def Std.called_170 (c : Ptr) : M Ptr := do
 
 /-- `what `std::cbegin` calls`, made here -/
 def Std.called_173 (result : Ptr) (c : Ptr) : M Unit := do
-  std.begin_26 result c -- :59
+  std.begin_46 result c -- :59
   return ()
 
 /-- `what `std::cend` calls`, made here -/
 def Std.called_175 (result : Ptr) (c : Ptr) : M Unit := do
-  std.end__26 result c -- :64
+  std.end__46 result c -- :64
   return ()
 
 /-- `what `std::begin` calls`, made here -/
@@ -770,12 +770,12 @@ def Std.called_182 (c : Ptr) : M Ptr := do
 
 /-- `what `std::cbegin` calls`, made here -/
 def Std.called_185 (result : Ptr) (c : Ptr) : M Unit := do
-  std.begin_2 result c -- :59
+  std.begin_49 result c -- :59
   return ()
 
 /-- `what `std::cend` calls`, made here -/
 def Std.called_187 (result : Ptr) (c : Ptr) : M Unit := do
-  std.end__2 result c -- :64
+  std.end__49 result c -- :64
   return ()
 
 /-- `std::basic_string_view`, as an element -/
@@ -794,12 +794,12 @@ def Std.called_193 (c : Ptr) : M Ptr := do
 
 /-- `what `std::cbegin` calls`, made here -/
 def Std.called_196 (result : Ptr) (c : Ptr) : M Unit := do
-  std.begin_27 result c -- :59
+  std.begin_51 result c -- :59
   return ()
 
 /-- `what `std::cend` calls`, made here -/
 def Std.called_198 (result : Ptr) (c : Ptr) : M Unit := do
-  std.end__27 result c -- :64
+  std.end__51 result c -- :64
   return ()
 
 /-- `kConfigFileFlag`, made here -/
@@ -838,12 +838,12 @@ def Std.called_203 (c : Ptr) : M Ptr := do
 
 /-- `what `std::cbegin` calls`, made here -/
 def Std.called_206 (result : Ptr) (c : Ptr) : M Unit := do
-  std.begin_26 result c -- :59
+  std.begin_53 result c -- :59
   return ()
 
 /-- `what `std::cend` calls`, made here -/
 def Std.called_208 (result : Ptr) (c : Ptr) : M Unit := do
-  std.end__26 result c -- :64
+  std.end__53 result c -- :64
   return ()
 
 /-- `esm_syntax_error_messages`, made here -/
@@ -905,12 +905,12 @@ def Std.called_218 (c : Ptr) : M Ptr := do
 
 /-- `what `std::cbegin` calls`, made here -/
 def Std.called_221 (result : Ptr) (c : Ptr) : M Unit := do
-  std.begin_2 result c -- :59
+  std.begin_56 result c -- :59
   return ()
 
 /-- `what `std::cend` calls`, made here -/
 def Std.called_223 (result : Ptr) (c : Ptr) : M Unit := do
-  std.end__2 result c -- :64
+  std.end__56 result c -- :64
   return ()
 
 /-- `std::basic_string_view`, as an element -/
@@ -929,12 +929,12 @@ def Std.called_226 (c : Ptr) : M Ptr := do
 
 /-- `what `std::cbegin` calls`, made here -/
 def Std.called_229 (result : Ptr) (c : Ptr) : M Unit := do
-  std.begin_2 result c -- :59
+  std.begin_58 result c -- :59
   return ()
 
 /-- `what `std::cend` calls`, made here -/
 def Std.called_231 (result : Ptr) (c : Ptr) : M Unit := do
-  std.end__2 result c -- :64
+  std.end__58 result c -- :64
   return ()
 
 /-- `legacy_main_extensions`, made here -/
@@ -970,12 +970,12 @@ def Std.called_235 (c : Ptr) : M Ptr := do
 
 /-- `what `std::cbegin` calls`, made here -/
 def Std.called_238 (result : Ptr) (c : Ptr) : M Unit := do
-  std.begin_27 result c -- :59
+  std.begin_60 result c -- :59
   return ()
 
 /-- `what `std::cend` calls`, made here -/
 def Std.called_240 (result : Ptr) (c : Ptr) : M Unit := do
-  std.end__27 result c -- :64
+  std.end__60 result c -- :64
   return ()
 
 /-- `what `std::begin` calls`, made here -/
@@ -1011,12 +1011,12 @@ def Std.called_247 (c : Ptr) : M Ptr := do
 
 /-- `what `std::cbegin` calls`, made here -/
 def Std.called_250 (result : Ptr) (c : Ptr) : M Unit := do
-  std.begin_2 result c -- :59
+  std.begin_63 result c -- :59
   return ()
 
 /-- `what `std::cend` calls`, made here -/
 def Std.called_252 (result : Ptr) (c : Ptr) : M Unit := do
-  std.end__2 result c -- :64
+  std.end__63 result c -- :64
   return ()
 
 /-- `what `std::begin` calls`, made here -/
@@ -1031,12 +1031,12 @@ def Std.called_256 (c : Ptr) : M Ptr := do
 
 /-- `what `std::cbegin` calls`, made here -/
 def Std.called_259 (result : Ptr) (c : Ptr) : M Unit := do
-  std.begin_2 result c -- :59
+  std.begin_65 result c -- :59
   return ()
 
 /-- `what `std::cend` calls`, made here -/
 def Std.called_261 (result : Ptr) (c : Ptr) : M Unit := do
-  std.end__2 result c -- :64
+  std.end__65 result c -- :64
   return ()
 
 /-- `what `std::begin` calls`, made here -/
@@ -1051,17 +1051,13 @@ def Std.called_270 (c : Ptr) : M Ptr := do
 
 /-- `what `std::cbegin` calls`, made here -/
 def Std.called_273 (result : Ptr) (c : Ptr) : M Unit := do
-  std.begin_2 result c -- :59
+  std.begin_68 result c -- :59
   return ()
 
 /-- `what `std::cend` calls`, made here -/
 def Std.called_275 (result : Ptr) (c : Ptr) : M Unit := do
-  std.end__2 result c -- :64
+  std.end__68 result c -- :64
   return ()
-
-/-- `std::basic_string_view`, as an element -/
-def element_std_basic_string_view_char_char_traits_18 : Std.Element :=
-  Std.Element.mk size_of_std_basic_string_view_char_char_traits true (fun p => std.basic_string_view_char_char_traits.basic_string_view_310 p) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun _ => pure ())
 
 /-- `what `std::begin` calls`, made here -/
 def Std.called_276 (c : Ptr) : M Ptr := do
@@ -1075,13 +1071,17 @@ def Std.called_278 (c : Ptr) : M Ptr := do
 
 /-- `what `std::cbegin` calls`, made here -/
 def Std.called_281 (result : Ptr) (c : Ptr) : M Unit := do
-  std.begin_2 result c -- :59
+  std.begin_70 result c -- :59
   return ()
 
 /-- `what `std::cend` calls`, made here -/
 def Std.called_283 (result : Ptr) (c : Ptr) : M Unit := do
-  std.end__2 result c -- :64
+  std.end__70 result c -- :64
   return ()
+
+/-- `std::basic_string_view`, as an element -/
+def element_std_basic_string_view_char_char_traits_20 : Std.Element :=
+  Std.Element.mk size_of_std_basic_string_view_char_char_traits true (fun p => std.basic_string_view_char_char_traits.basic_string_view_310 p) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun _ => pure ())
 
 /-- `how the library compares an element with a value`, made here -/
 def Std.equal_14 (a : Ptr) (b : Ptr) : M Bool := do
@@ -1091,6 +1091,10 @@ def Std.equal_14 (a : Ptr) (b : Ptr) : M Bool := do
   std.basic_string_view_char_char_traits.basic_string_view_312 t2 b
   let t3 : Bool ← std.operatorIsIs t1 t2
   return t3
+
+/-- `std::pair`, as an element -/
+def element_std_pair_6_3 : Std.Element :=
+  Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `what `std::begin` calls`, made here -/
 def Std.called_285 (c : Ptr) : M Ptr := do
@@ -1104,12 +1108,12 @@ def Std.called_287 (c : Ptr) : M Ptr := do
 
 /-- `what `std::cbegin` calls`, made here -/
 def Std.called_290 (result : Ptr) (c : Ptr) : M Unit := do
-  std.begin_27 result c -- :59
+  std.begin_72 result c -- :59
   return ()
 
 /-- `what `std::cend` calls`, made here -/
 def Std.called_292 (result : Ptr) (c : Ptr) : M Unit := do
-  std.end__27 result c -- :64
+  std.end__72 result c -- :64
   return ()
 
 /-- `kLimitMapping`, made here -/
@@ -1159,14 +1163,43 @@ def begin_iter_keys : M Unit := do
 def element_std_basic_string_view_char_char_traits_21 : Std.Element :=
   Std.Element.mk size_of_std_basic_string_view_char_char_traits true (fun p => std.basic_string_view_char_char_traits.basic_string_view_310 p) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun _ => pure ())
 
+/-- `kInvalidAsyncId`, made here -/
+def begin_kInvalidAsyncId : M Unit := do
+  let t1 : Int32 ← negate (1 : Int32)
+  store (Ptr.to 18474 0) (Double.ofWhole t1)
+
+/-- `the end of a shared std::__empty_state`, made here -/
+def Std.ended_74 (through : Through) (p : Ptr) : M Unit := do
+  let t1 : Ptr ← beginning p
+  through.virtual_ZNSt3__113__empty_stateIcED1Ev p
+  free t1
+
 /-- `forbidden_characters`, made here -/
 def begin_forbidden_characters : M Unit := do
   std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 18526 0) (Ptr.to 18549 0)
 
-/-- `what `std::cbegin` calls`, made here -/
-def Std.called_295 (result : Ptr) (c : Ptr) : M Unit := do
-  std.begin_29 result c -- :59
+/-- `std::array`, as an element -/
+def element_std_array_char_4 : Std.Element :=
+  Std.Element.mk size_of_std_array_char_4 true (fun p => zero size_of_std_array_char_4 p) (fun p q => copy size_of_std_array_char_4 p q) (fun p q => copy size_of_std_array_char_4 p q) (fun p q => copy size_of_std_array_char_4 p q) (fun p q => copy size_of_std_array_char_4 p q) (fun _ => pure ())
+
+/-- `std::pair`, as an element -/
+def element_std_pair_42 : Std.Element :=
+  Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
+
+/-- `what `std::begin` calls`, made here -/
+def Std.called_294 (result : Ptr) (c : Ptr) : M Unit := do
+  std.basic_string_char_char_traits_allocator.begin_1270 result c -- :41
   return ()
+
+/-- `what `std::end` calls`, made here -/
+def Std.called_296 (result : Ptr) (c : Ptr) : M Unit := do
+  std.basic_string_char_char_traits_allocator.end__1276 result c -- :51
+  return ()
+
+/-- `a part of an object, from its arguments`, made here -/
+def Std.made_320 (p : Ptr) (args : Ptr) : M Unit := do
+  let t1 : Int8 ← load Int8 args
+  store p t1
 
 /-- `is_special_list`, made here -/
 def begin_is_special_list : M Unit := do
@@ -1184,12 +1217,40 @@ def element_std_basic_string_view_char_char_traits_23 : Std.Element :=
   Std.Element.mk size_of_std_basic_string_view_char_char_traits true (fun p => std.basic_string_view_char_char_traits.basic_string_view_310 p) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun _ => pure ())
 
 /-- ``second` of a pair, from the arguments`, made here -/
+def Std.assigned_43 (p : Ptr) (v : Ptr) : M Unit := do
+  discard (std.basic_string_char_char_traits_allocator.operatorIs_1243 p v)
+
+/-- ``second` of a pair, from the arguments`, made here -/
 def Std.assigned_41 (p : Ptr) (arg : Ptr) : M Unit := do
   discard (std.basic_string_view_char_char_traits.operatorIs p arg)
 
 /-- `a part of an object, from its arguments`, made here -/
 def Std.made_322 (p : Ptr) (args : Ptr) : M Unit := do
   std.basic_string_view_char_char_traits.basic_string_view_312 p args
+
+/-- `node::url_pattern::URLPattern::URLPatternResult::ToJSValue::type`, as an element -/
+def element_node_url_pattern_URLPattern_URLPatternResult_ToJSValue_type : Std.Element :=
+  Std.Element.mk size_of_node_url_pattern_URLPattern_URLPatternResult_ToJSValue_type true (fun _ => Std.noSuch "`` without a value") (fun p q => copy size_of_node_url_pattern_URLPattern_URLPatternResult_ToJSValue_type p q) (fun p q => copy size_of_node_url_pattern_URLPattern_URLPatternResult_ToJSValue_type p q) (fun _ _ => Std.noSuch "`` has none for `assign`") (fun _ _ => Std.noSuch "`` has none for `moveAssign`") (fun _ => pure ())
+
+/-- `ada::url_pattern_options`, as an element -/
+def element_ada_url_pattern_options : Std.Element :=
+  Std.Element.mk size_of_ada_url_pattern_options true (fun _ => Std.noSuch "`ada::url_pattern_options::url_pattern_options`, which nobody uses") (fun p q => copy size_of_ada_url_pattern_options p q) (fun p q => copy size_of_ada_url_pattern_options p q) (fun p q => copy size_of_ada_url_pattern_options p q) (fun p q => copy size_of_ada_url_pattern_options p q) (fun _ => pure ())
+
+/-- `the target of a function`, made here -/
+def Std.targetCopied_43 (p : Ptr) : M Ptr := do
+  let q : Ptr ← alloc (Std.Element.size (element_node_url_pattern_URLPattern_URLPatternResult_ToJSValue_type))
+  Std.Element.copy (element_node_url_pattern_URLPattern_URLPatternResult_ToJSValue_type) q p
+  return q
+
+/-- `the target of a function`, made here -/
+def Std.targetEnded_43 (p : Ptr) : M Unit := do
+  Std.Element.finish (element_node_url_pattern_URLPattern_URLPatternResult_ToJSValue_type) p
+  free p
+
+/-- `a part of an object, from its arguments`, made here -/
+def Std.made_331 (p : Ptr) (args : Ptr) : M Unit := do
+  let t1 : Int8 ← load Int8 args
+  store p t1
 
 /-- `scheme_keys`, made here -/
 def begin_scheme_keys (outside : Outside) : M Unit := do
@@ -1264,7 +1325,7 @@ def element_cppgc_HeapStatistics_ObjectStatsEntry : Std.Element :=
 
 /-- `std::pair`, as an element -/
 def element_std_pair_43 : Std.Element :=
-  Std.Element.mk size_of_std_pair_4 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
+  Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `object_stats_names`, made here -/
 def begin_object_stats_names : M Unit := do
@@ -1326,26 +1387,10 @@ def Std.called_302 (result : Ptr) (c : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.begin_1270 result c -- :41
   return ()
 
-/-- `what `std::cbegin` calls`, made here -/
-def Std.called_303 (result : Ptr) (c : Ptr) : M Unit := do
-  std.begin_2 result c -- :59
-  return ()
-
 /-- `what `std::end` calls`, made here -/
 def Std.called_304 (result : Ptr) (c : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.end__1276 result c -- :51
   return ()
-
-/-- `what `std::cend` calls`, made here -/
-def Std.called_305 (result : Ptr) (c : Ptr) : M Unit := do
-  std.end__2 result c -- :64
-  return ()
-
-/-- `how the library compares an element with a value`, made here -/
-def Std.equal_18 (a : Ptr) (b : Ptr) : M Bool := do
-  let t1 : Ptr ← load Ptr a
-  let t2 : Ptr ← load Ptr b
-  return (t1 == t2)
 
 /-- `what `std::begin` calls`, made here -/
 def Std.called_306 (c : Ptr) : M Ptr := do
@@ -1362,19 +1407,9 @@ def Std.called_310 (result : Ptr) (c : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.begin_1270 result c -- :41
   return ()
 
-/-- `what `std::cbegin` calls`, made here -/
-def Std.called_311 (result : Ptr) (c : Ptr) : M Unit := do
-  std.begin_2 result c -- :59
-  return ()
-
 /-- `what `std::end` calls`, made here -/
 def Std.called_312 (result : Ptr) (c : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.end__1276 result c -- :51
-  return ()
-
-/-- `what `std::cend` calls`, made here -/
-def Std.called_313 (result : Ptr) (c : Ptr) : M Unit := do
-  std.end__2 result c -- :64
   return ()
 
 /-- `kProcessTimeoutReportTrigger`, made here -/
@@ -1422,8 +1457,8 @@ def begin_init_sql_v0 : M Unit := do
   std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 20098 0) (Ptr.to 20124 0)
 
 /-- `a part of an object, from its arguments`, made here -/
-def Std.made_338 (p : Ptr) : M Unit := do
-  zero size_of_type p
+def Std.made_335 (outside : Outside) (p : Ptr) : M Unit := do
+  outside.v8.v8_HeapStatistics_HeapStatistics p
 
 /-- `node::worker::Worker::Run::type`, as an element -/
 def element_node_worker_Worker_Run_type : Std.Element :=
@@ -1482,19 +1517,9 @@ def Std.called_318 (result : Ptr) (c : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.begin_1270 result c -- :41
   return ()
 
-/-- `what `std::cbegin` calls`, made here -/
-def Std.called_319 (result : Ptr) (c : Ptr) : M Unit := do
-  std.begin_2 result c -- :59
-  return ()
-
 /-- `what `std::end` calls`, made here -/
 def Std.called_320 (result : Ptr) (c : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.end__1276 result c -- :51
-  return ()
-
-/-- `what `std::cend` calls`, made here -/
-def Std.called_321 (result : Ptr) (c : Ptr) : M Unit := do
-  std.end__2 result c -- :64
   return ()
 
 /-- `names`, made here -/
@@ -1519,7 +1544,7 @@ def Std.made_358 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
 
 /-- `std::pair`, as an element -/
 def element_std_pair_44 : Std.Element :=
-  Std.Element.mk size_of_std_pair_4 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
+  Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `a part of an object, from its arguments`, made here -/
 def Std.made_359 (p : Ptr) (args : Ptr) : M Unit := do
@@ -1531,14 +1556,18 @@ def Std.made_364 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
   let t1 : Int8 ← load Int8 u1
   store p t1
 
-/-- `how the library compares an element with a value`, made here -/
-def Std.equal_19 (a : Ptr) (b : Ptr) : M Bool := do
-  let t1 : Bool ← std.operatorIsIs_8 a b
-  return t1
+/-- `std::unique_ptr`, as an element -/
+def element_std_unique_ptr_Node_default_delete_2 (through : Through) : Std.Element :=
+  Std.Element.mk size_of_std_unique_ptr_Node_default_delete_3 false (fun _ => Std.noSuch "`unique_ptr` without a value") (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => through.again_std_unique_ptr_Node_default_delete_unique_ptr_221_2 p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (through.again_std_unique_ptr_Node_default_delete_operatorIs_239_3 p q)) (fun p => through.again_std_unique_ptr_Node_default_delete_end_unique_ptr_3 p)
 
 /-- `std::basic_string_view`, as an element -/
 def element_std_basic_string_view_char_char_traits_25 : Std.Element :=
   Std.Element.mk size_of_std_basic_string_view_char_char_traits true (fun p => std.basic_string_view_char_char_traits.basic_string_view_310 p) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun _ => pure ())
+
+/-- `how the library compares an element with a value`, made here -/
+def Std.equal_19 (a : Ptr) (b : Ptr) : M Bool := do
+  let t1 : Bool ← std.operatorIsIs_8 a b
+  return t1
 
 /-- `what `std::begin` calls`, made here -/
 def Std.called_323 (c : Ptr) : M Ptr := do
@@ -1555,19 +1584,9 @@ def Std.called_327 (result : Ptr) (c : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.begin_1270 result c -- :41
   return ()
 
-/-- `what `std::cbegin` calls`, made here -/
-def Std.called_328 (result : Ptr) (c : Ptr) : M Unit := do
-  std.begin_27 result c -- :59
-  return ()
-
 /-- `what `std::end` calls`, made here -/
 def Std.called_329 (result : Ptr) (c : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.end__1276 result c -- :51
-  return ()
-
-/-- `what `std::cend` calls`, made here -/
-def Std.called_330 (result : Ptr) (c : Ptr) : M Unit := do
-  std.end__27 result c -- :64
   return ()
 
 /-- `what `std::begin` calls`, made here -/
@@ -1592,125 +1611,11 @@ def element_uv_stdio_container_s : Std.Element :=
 
 /-- `std::pair`, as an element -/
 def element_std_pair_int_long_2 : Std.Element :=
-  Std.Element.mk size_of_std_pair_int_long_2 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_int_long_2 p q) (fun p q => copy size_of_std_pair_int_long_2 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
-
-/-- `uv_stdio_container_s`, as an element -/
-def element_uv_stdio_container_s_2 : Std.Element :=
-  Std.Element.mk size_of_uv_stdio_container_s true (fun p => zero size_of_uv_stdio_container_s p) (fun p q => copy size_of_uv_stdio_container_s p q) (fun p q => copy size_of_uv_stdio_container_s p q) (fun p q => copy size_of_uv_stdio_container_s p q) (fun p q => copy size_of_uv_stdio_container_s p q) (fun _ => pure ())
-
-/-- `std::basic_string_view`, as an element -/
-def element_std_basic_string_view_char_char_traits_26 : Std.Element :=
-  Std.Element.mk size_of_std_basic_string_view_char_char_traits true (fun p => std.basic_string_view_char_char_traits.basic_string_view_310 p) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun _ => pure ())
+  Std.Element.mk size_of_std_pair_int_long_2 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 4 "Int32")) (T2 := (Std.Element.plain 8 "Int64")) (second := 8) p) (fun p q => copy size_of_std_pair_int_long_2 p q) (fun p q => copy size_of_std_pair_int_long_2 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
 /-- `what `std::begin` calls`, made here -/
 def Std.called_335 (c : Ptr) : M Ptr := do
   let t1 : Ptr ← std.basic_string_view_char_char_traits.begin c -- :41
   return t1
-
-/-- `what `std::end` calls`, made here -/
-def Std.called_337 (c : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.basic_string_view_char_char_traits.end_ c -- :51
-  return t1
-
-/-- `what `std::begin` calls`, made here -/
-def Std.called_339 (result : Ptr) (c : Ptr) : M Unit := do
-  std.basic_string_char_char_traits_allocator.begin_1270 result c -- :41
-  return ()
-
-/-- `what `std::cbegin` calls`, made here -/
-def Std.called_340 (result : Ptr) (c : Ptr) : M Unit := do
-  std.begin_2 result c -- :59
-  return ()
-
-/-- `what `std::end` calls`, made here -/
-def Std.called_341 (result : Ptr) (c : Ptr) : M Unit := do
-  std.basic_string_char_char_traits_allocator.end__1276 result c -- :51
-  return ()
-
-/-- `what `std::cend` calls`, made here -/
-def Std.called_342 (result : Ptr) (c : Ptr) : M Unit := do
-  std.end__2 result c -- :64
-  return ()
-
-/-- `a virtual call of `v8::MicrotaskQueue::EnqueueMicrotask``, made here -/
-def called.virtual_ZN2v814MicrotaskQueue16EnqueueMicrotaskEPNS_7IsolateENS_5LocalINS_8FunctionEEE (object : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `v8::MicrotaskQueue::EnqueueMicrotask``, made here -/
-def called.virtual_ZN2v814MicrotaskQueue16EnqueueMicrotaskEPNS_7IsolateEPFvPvES3_ (object : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `v8::MicrotaskQueue::PerformCheckpoint``, made here -/
-def called.virtual_ZN2v814MicrotaskQueue17PerformCheckpointEPNS_7IsolateE (object : Ptr) (a0 : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `v8::MicrotaskQueue::~MicrotaskQueue``, made here -/
-def called.virtual_ZN2v814MicrotaskQueueD1Ev (object : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `v8::AllocationProfile::GetSamples``, made here -/
-def called.virtual_ZN2v817AllocationProfile10GetSamplesEv (object : Ptr) : M Ptr := do
-  let t0 : Ptr ← load Ptr object
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `v8::AllocationProfile::GetRootNode``, made here -/
-def called.virtual_ZN2v817AllocationProfile11GetRootNodeEv (object : Ptr) : M Ptr := do
-  let t0 : Ptr ← load Ptr object
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `v8::AllocationProfile::~AllocationProfile``, made here -/
-def called.virtual_ZN2v817AllocationProfileD1Ev (object : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `v8::MeasureMemoryDelegate::~MeasureMemoryDelegate``, made here -/
-def called.virtual_ZN2v821MeasureMemoryDelegateD1Ev (object : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `v8::DiscardedSamplesDelegate::~DiscardedSamplesDelegate``, made here -/
-def called.virtual_ZN2v824DiscardedSamplesDelegateD1Ev (object : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `v8::CppHeap::~CppHeap``, made here -/
-def called.virtual_ZN2v87CppHeapD1Ev (object : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `v8::JobTask::~JobTask``, made here -/
-def called.virtual_ZN2v87JobTaskD1Ev (object : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `v8::platform::tracing::TracingController::AddTraceStateObserver``, made here -/
-def called.virtual_ZN2v88platform7tracing17TracingController21AddTraceStateObserverEPNS_17TracingController18TraceStateObserverE (outside : Outside) (object : Ptr) (a0 : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 3028 then
-    return (← outside.v8.v8_platform_tracing_TracingController_AddTraceStateObserver object a0)
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `v8::platform::tracing::TracingController::RemoveTraceStateObserver``, made here -/
-def called.virtual_ZN2v88platform7tracing17TracingController24RemoveTraceStateObserverEPNS_17TracingController18TraceStateObserverE (outside : Outside) (object : Ptr) (a0 : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 3028 then
-    return (← outside.v8.v8_platform_tracing_TracingController_RemoveTraceStateObserver object a0)
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `v8::platform::tracing::TracingController::CurrentCpuTimestampMicroseconds``, made here -/
-def called.virtual_ZN2v88platform7tracing17TracingController31CurrentCpuTimestampMicrosecondsEv (outside : Outside) (object : Ptr) : M Int64 := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 3028 then
-    return (← outside.v8.v8_platform_tracing_TracingController_CurrentCpuTimestampMicroseconds object)
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `v8::JSVisitor::Visit``, made here -/
-def called.virtual_ZN2v89JSVisitor5VisitERKNS_19TracedReferenceBaseE (object : Ptr) (a0 : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  undefined "a virtual function of an object that has none"
 
 end NodeProgram.Gen

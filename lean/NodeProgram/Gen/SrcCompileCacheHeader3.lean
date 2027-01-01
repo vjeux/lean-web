@@ -13,7 +13,7 @@ open Node.Cpp
 
 /-- `node::CompileCacheHandler::~CompileCacheHandler`, src/compile_cache.h:80 -/
 def node.CompileCacheHandler.end_CompileCacheHandler (outside : Outside) (this : Ptr) : M Unit := do
-  std.unordered_map.end_unordered_map_8 outside (this +ₚ at_node_CompileCacheHandler_compiler_cache_store) -- :80
+  std.unordered_map.end_unordered_map_10 outside (this +ₚ at_node_CompileCacheHandler_compiler_cache_store) -- :80
   std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_node_CompileCacheHandler_normalized_compile_cache_dir)
   std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_node_CompileCacheHandler_compile_cache_dir)
 

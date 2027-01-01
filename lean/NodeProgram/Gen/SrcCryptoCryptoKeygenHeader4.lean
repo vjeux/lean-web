@@ -14,7 +14,8 @@ import NodeProgram.Gen.SrcCryptoCryptoKeygenHeader
 import NodeProgram.Gen.SrcCryptoCryptoUtil
 import NodeProgram.Gen.SrcCryptoCryptoKeysHeader
 import NodeProgram.Gen.SrcCryptoCryptoDsa
-import NodeProgram.Gen.DepsNcryptoNcrypto4
+import NodeProgram.Gen.DepsNcryptoNcrypto5
+import NodeProgram.Gen.SrcCryptoCryptoUtilHeader2
 import NodeProgram.Gen.SrcCryptoCryptoUtil2
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader3
 import NodeProgram.Gen.SrcCryptoCryptoKeys2
@@ -24,17 +25,15 @@ import NodeProgram.Gen.SrcCryptoCryptoEc2
 import NodeProgram.Gen.SrcCryptoCryptoDh2
 import NodeProgram.Gen.SrcCryptoCryptoKeys4
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader3
-import NodeProgram.Gen.SrcCryptoCryptoUtilHeader8
+import NodeProgram.Gen.SrcCryptoCryptoUtilHeader7
 import NodeProgram.Gen.SrcCryptoCryptoKeys5
 import NodeProgram.Gen.SrcCryptoCryptoKeygenHeader2
-import NodeProgram.Gen.SrcCryptoCryptoUtilHeader9
-import NodeProgram.Gen.SrcCryptoCryptoUtilHeader12
-import NodeProgram.Gen.SrcCryptoCryptoKeys6
+import NodeProgram.Gen.SrcCryptoCryptoUtilHeader11
 import NodeProgram.Gen.SrcCryptoCryptoDsa2
 import NodeProgram.Gen.SrcCryptoCryptoKeygen2
-import NodeProgram.Gen.SrcCryptoCryptoUtilHeader13
+import NodeProgram.Gen.SrcCryptoCryptoUtilHeader12
 import NodeProgram.Gen.SrcCryptoCryptoKeygenHeader3
-import NodeProgram.Gen.SrcCryptoCryptoUtilHeader14
+import NodeProgram.Gen.SrcCryptoCryptoUtilHeader13
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -693,6 +692,13 @@ def crypto.KeyPairGenTraits_NamedKeyPairGenTraits.AdditionalConfig (outside : Ou
   v8.JustVoid result -- :249
   return ()
 
+/-- `node::crypto::KeyGenJob::~KeyGenJob`, src/crypto/crypto_keygen.h:44 -/
+def crypto.KeyGenJob_SecretKeyGenTraits.end_KeyGenJob (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
+  store this (Ptr.code 2594)
+  store (this +ₚ 72) (Ptr.code 2595)
+  crypto.WebCryptoKeyGenConfig.end_WebCryptoKeyGenConfig outside (this +ₚ at_crypto_KeyGenJob_SecretKeyGenTraits_webcrypto_config) -- :44
+  crypto.CryptoJob_SecretKeyGenTraits.end_CryptoJob outside through this
+
 /-- `node::crypto::KeyGenJob::EncodeWebCryptoKey`, src/crypto/crypto_keygen.h:162 -/
 def crypto.KeyGenJob_SecretKeyGenTraits.EncodeWebCryptoKey (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (env : Ptr) (params : Ptr) : M Unit := do
   let mut env' : Ptr := env
@@ -951,82 +957,12 @@ def crypto.KeyGenJob_KeyPairGenTraits.New_4 (outside : Outside) (through : Throu
   crypto.KeyPairGenConfig_NamedKeyPairParams.end_KeyPairGenConfig outside through params
   return ()
 
-/-- `node::crypto::KeyPairGenTraits::EncodeKey`, src/crypto/crypto_keygen.h:273 -/
-def crypto.KeyPairGenTraits_RsaKeyGenTraits.EncodeKey (outside : Outside) (through : Through) (result : Ptr) (env : Ptr) (params : Ptr) : M Unit := do
-  let mut env' : Ptr := env
-  let mut params' : Ptr := params
-  let keys : Ptr ← alloc (2 * size_of_v8_Local_Value) -- :275
-  v8.Local_Value.Local_371 keys
-  v8.Local_Value.Local_371 (keys +ₚ 8)
-  let t1 : Ptr ← forward keys (toInt (0 : Int32)) 8 -- :276
-  let t2 : Bool ← crypto.KeyObjectData.ToEncodedPublicKey outside through (params' +ₚ at_crypto_KeyPairGenConfig_RsaKeyPairParams_key) env' (params' +ₚ at_crypto_KeyPairGenConfig_RsaKeyPairParams_public_key_encoding) t1
-  let mut t5 : Bool := (!t2)
-  if !t5 then
-    let t3 : Ptr ← forward keys (toInt (1 : Int32)) 8
-    let t4 : Bool ← crypto.KeyObjectData.ToEncodedPrivateKey outside through (params' +ₚ at_crypto_KeyPairGenConfig_RsaKeyPairParams_key) env' (params' +ₚ at_crypto_KeyPairGenConfig_RsaKeyPairParams_private_key_encoding) t3
-    t5 := (!t4)
-  let t6 : Bool := t5
-  if t6 then
-    zero size_of_v8_MaybeLocal_Value result -- :280
-    v8.MaybeLocal_Value.MaybeLocal_739 result
-    return ()
-  let t7 : Ptr ← alloc size_of_v8_Local_Array -- :282
-  let t8 : Ptr ← node.Environment.isolate env'
-  let t9 : UInt64 ← node.arraysize_5 keys
-  outside.v8.v8_Array_New_2 t7 t8 keys t9
-  v8.MaybeLocal_Value.MaybeLocal_745_5 result t7
-  return ()
-
 /-- `node::crypto::KeyGenJob::~KeyGenJob`, src/crypto/crypto_keygen.h:44 -/
 def crypto.KeyGenJob_KeyPairGenTraits.end_KeyGenJob_5 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   store this (Ptr.code 2634)
   store (this +ₚ 72) (Ptr.code 2635)
   crypto.WebCryptoKeyGenConfig.end_WebCryptoKeyGenConfig outside (this +ₚ at_crypto_KeyGenJob_KeyPairGenTraits_webcrypto_config_5) -- :44
   crypto.CryptoJob_KeyPairGenTraits.end_CryptoJob_5 outside through this
-
-/-- `node::crypto::KeyGenJob::ToResult`, src/crypto/crypto_keygen.h:126 :133 -/
-def crypto.KeyGenJob_KeyPairGenTraits.ToResult_5.part_133 (outside : Outside) (through : Through) (this : Ptr) (err' : Ptr) (result'2 : Ptr) (env : Ptr) (params : Ptr) : M Unit := do
-  let try_catch : Ptr ← alloc size_of_v8_TryCatch -- :133
-  let t5 : Ptr ← node.Environment.isolate env
-  outside.v8.v8_TryCatch_TryCatch try_catch t5
-  let encoded : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :134
-  let t6 : UInt32 ← crypto.CryptoJob_KeyPairGenTraits.mode_5 this
-  if ((cast Int32 t6) == (cast Int32 node.crypto.kCryptoJobWebCrypto)) then
-    crypto.KeyGenJob_KeyPairGenTraits.EncodeWebCryptoKey_5 outside through encoded this env params
-  else
-    crypto.KeyPairGenTraits_RsaKeyGenTraits.EncodeKey outside through encoded env params
-  let t7 : Bool ← v8.MaybeLocal_Value.ToLocal encoded result'2 -- :138
-  if t7 then
-    let t8 : Ptr ← alloc size_of_v8_Local_Value -- :139
-    let t9 : Ptr ← alloc size_of_v8_Local_Primitive
-    let t10 : Ptr ← node.Environment.isolate env
-    outside.v8.v8_Undefined t9 t10
-    v8.Local_Value.Local_380 t8 t9
-    let t11 : Ptr ← v8.Local_Value.operatorIs_360_2 err' t8
-  else
-    crypto.KeyGenJob_KeyPairGenTraits.ToResult_5.part_140 outside through err' result'2 env try_catch -- :140
-  outside.v8.v8_TryCatch_end_TryCatch try_catch
-  return ()
-
-/-- `node::crypto::KeyGenJob::ToResult`, src/crypto/crypto_keygen.h:126 -/
-def crypto.KeyGenJob_KeyPairGenTraits.ToResult_5 (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (err : Ptr) (result' : Ptr) : M Unit := do
-  let mut err' : Ptr := err
-  let mut result'2 : Ptr := result'
-  let t1 : Ptr ← node.BaseObject.env this -- :128
-  let mut env : Ptr := t1
-  let t2 : Ptr ← crypto.CryptoJob_KeyPairGenTraits.errors_5 this -- :129
-  let mut errors' : Ptr := t2
-  let t3 : Ptr ← crypto.CryptoJob_KeyPairGenTraits.params_5 this -- :130
-  let mut params : Ptr := t3
-  let t4 : Int32 ← load Int32 (this +ₚ at_crypto_KeyGenJob_KeyPairGenTraits_status_5) -- :132
-  if (t4 == crypto.KeyGenJobStatus.OK) then
-    crypto.KeyGenJob_KeyPairGenTraits.ToResult_5.part_133 outside through this err' result'2 env params -- :133
-  else
-    let part_146 : (Option Unit) ← crypto.KeyGenJob_KeyPairGenTraits.ToResult_5.part_146 outside through result err' result'2 env errors' -- :146
-    if let some answer := part_146 then
-      return answer
-  let from_154 : Unit ← crypto.KeyGenJob_KeyPairGenTraits.ToResult_5.from_154 outside through result err' result'2 -- :154
-  return from_154
 
 /-- `node::crypto::KeyGenJob::KeyGenJob`, src/crypto/crypto_keygen.h:100 -/
 def crypto.KeyGenJob_KeyPairGenTraits.KeyGenJob_100_5 (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) (object : Ptr) (mode : UInt32) (params : Ptr) (config : Ptr) : M Unit := do

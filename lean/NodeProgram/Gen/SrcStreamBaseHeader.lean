@@ -127,7 +127,7 @@ def node.StreamBase.kReturnValueSet : M Int32 := do
 /-- `node::WriteWrap::~WriteWrap`, src/stream_base.h:95 -/
 def node.WriteWrap.end_WriteWrap (outside : Outside) (this : Ptr) : M Unit := do
   store this (Ptr.code 3000)
-  std.unique_ptr.end_unique_ptr_94 outside (this +ₚ at_node_WriteWrap_backing_store) -- :95
+  std.unique_ptr.end_unique_ptr_99 outside (this +ₚ at_node_WriteWrap_backing_store) -- :95
   node.StreamReq.end_StreamReq this
 
 /-- `node::SimpleWriteWrap::IsNotIndicativeOfMemoryLeakAtExit`, src/stream_base.h:497 -/

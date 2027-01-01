@@ -5,13 +5,20 @@ import NodeProgram.Gen.LibraryStringView
 import NodeProgram.Gen.LibraryIteratorWrapIterHeader
 import NodeProgram.Gen.LibraryString2
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader
-import NodeProgram.Gen.SrcBaseObjectInlHeader
+import NodeProgram.Gen.SrcUtilHeader
 import NodeProgram.Gen.DepsUvSrcUvCommon
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
+import NodeProgram.Gen.LibraryFilesystemPathHeader
 import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcNodeInternalsHeader
-import NodeProgram.Gen.SrcNodeMutexHeader
+import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
+import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
+import NodeProgram.Gen.LibraryFilesystemFileStatusHeader
+import NodeProgram.Gen.SrcBaseObjectInlHeader3
+import NodeProgram.Gen.LibrarySystemErrorErrorCodeHeader
+import NodeProgram.Gen.LibraryFilesystemOperationsHeader
+import NodeProgram.Gen.LibrarySystemErrorErrorConditionHeader
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -29,490 +36,6 @@ def unnamed.ScannedDirectory.end_ScannedDirectory (this : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_unnamed_ScannedDirectory_names)
   std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_unnamed_ScannedDirectory_relative)
 
-/-- `node::fs::kPathSeparator`, src/node_file.cc:101 -/
-def node.fs.kPathSeparator : M Int8 := do
-  return (47 : Int8)
-
-/-- `node::fs::FSReqBase::binding_data`, src/node_file.cc:5876 -/
-def fs.FSReqBase.binding_data (this : Ptr) : M Ptr := do
-  let t1 : Ptr ← node.BaseObjectPtrImpl_BindingData_0.get (this +ₚ at_fs_FSReqBase_binding_data) -- :5877
-  return t1
-
-/-- `node::fs::legacy_main_extensions_with_main_end`, src/node_file.cc:5453 -/
-def node.fs.legacy_main_extensions_with_main_end : M UInt8 := do
-  return (cast UInt8 (7 : Int32))
-
-/-- `node::fs::legacy_main_extensions_package_fallback_end`, src/node_file.cc:5456 -/
-def node.fs.legacy_main_extensions_package_fallback_end : M UInt8 := do
-  return (cast UInt8 (10 : Int32))
-
-/-- `node::fs::(anonymous namespace)::CpError::~CpError`, src/node_file.cc:4790 -/
-def unnamed.CpError.end_CpError (this : Ptr) : M Unit := do
-  std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_unnamed_CpError_path) -- :4790
-  std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_unnamed_CpError_message)
-
-/-- `node::fs::(anonymous namespace)::CpDirOptions::CpDirOptions`, src/node_file.cc:4873 -/
-def unnamed.CpDirOptions.CpDirOptions_4873 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Bool ← load Bool (unnamed' +ₚ at_unnamed_CpDirOptions_force)
-  store (this +ₚ at_unnamed_CpDirOptions_force) t1
-  let t2 : Bool ← load Bool (unnamed' +ₚ at_unnamed_CpDirOptions_dereference)
-  store (this +ₚ at_unnamed_CpDirOptions_dereference) t2
-  let t3 : Bool ← load Bool (unnamed' +ₚ at_unnamed_CpDirOptions_error_on_exist)
-  store (this +ₚ at_unnamed_CpDirOptions_error_on_exist) t3
-  let t4 : Bool ← load Bool (unnamed' +ₚ at_unnamed_CpDirOptions_verbatim_symlinks)
-  store (this +ₚ at_unnamed_CpDirOptions_verbatim_symlinks) t4
-  let t5 : Bool ← load Bool (unnamed' +ₚ at_unnamed_CpDirOptions_preserve_timestamps)
-  store (this +ₚ at_unnamed_CpDirOptions_preserve_timestamps) t5
-  let t6 : Bool ← load Bool (unnamed' +ₚ at_unnamed_CpDirOptions_fresh_destination)
-  store (this +ₚ at_unnamed_CpDirOptions_fresh_destination) t6
-  let t7 : Int32 ← load Int32 (unnamed' +ₚ at_unnamed_CpDirOptions_copyfile_flags)
-  store (this +ₚ at_unnamed_CpDirOptions_copyfile_flags) t7
-
-/-- `node::fs::(anonymous namespace)::CpError::CpError`, src/node_file.cc:4790 -/
-def unnamed.CpError.CpError_4790 (this : Ptr) : M Unit := do
-  store (this +ₚ at_unnamed_CpError_kind) unnamed.CpError.kNone
-  store (this +ₚ at_unnamed_CpError_code) (0 : Int32)
-  store (this +ₚ at_unnamed_CpError_syscall) (Ptr.to 12960 0)
-  std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_unnamed_CpError_message)
-  std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_unnamed_CpError_path)
-
-/-- `node::fs::CpDirJob::SelfSize`, src/node_file.cc:5398 -/
-def fs.CpDirJob.SelfSize (this : Ptr) : M UInt64 := do
-  return (440 : UInt64) -- :5398
-
-/-- `node::fs::CpDirJob::MemoryInfoName`, src/node_file.cc:5397 -/
-def fs.CpDirJob.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 12866 0) -- :5397
-
-/-- `node::fs::CpDirJob::MemoryInfo`, src/node_file.cc:5396 -/
-def fs.CpDirJob.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do
-  let mut tracker' : Ptr := tracker
-
-/-- `node::fs::CpDirJob::IsNotIndicativeOfMemoryLeakAtExit`, src/node_file.cc:5395 -/
-def fs.CpDirJob.IsNotIndicativeOfMemoryLeakAtExit (this : Ptr) : M Bool := do
-  return true -- :5395
-
-/-- `node::fs::(anonymous namespace)::CopyUtimes::::(lambda at ../src/node_file.cc:4848:31)`, src/node_file.cc:4848 -/
-def unnamed.CopyUtimes.lambda_4848 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr unnamed'
-  store this t2
-
-/-- `node::fs::(anonymous namespace)::CpError::Uv`, src/node_file.cc:4811 -/
-def unnamed.CpError.Uv (result : Ptr) (code : Int32) (syscall : Ptr) (path' : Ptr) : M Unit := do
-  let mut code' : Int32 := code
-  let mut syscall' : Ptr := syscall
-  store (result +ₚ at_unnamed_CpError_kind) unnamed.CpError.kUv -- :4812
-  store (result +ₚ at_unnamed_CpError_code) code'
-  store (result +ₚ at_unnamed_CpError_syscall) syscall'
-  std.basic_string_char_char_traits_allocator.basic_string_1006 (result +ₚ at_unnamed_CpError_message)
-  std.basic_string_char_char_traits_allocator.basic_string_1022 (result +ₚ at_unnamed_CpError_path) path'
-  return ()
-
-/-- `node::fs::(anonymous namespace)::MakeFreshDirectory::::(lambda at ../src/node_file.cc:4915:31)`, src/node_file.cc:4915 -/
-def unnamed.MakeFreshDirectory.lambda_4915 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr unnamed'
-  store this t2
-
-/-- `node::fs::(anonymous namespace)::CpError::CpError`, src/node_file.cc:4790 -/
-def unnamed.CpError.CpError_4790_2 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : UInt32 ← load UInt32 (unnamed' +ₚ at_unnamed_CpError_kind)
-  store (this +ₚ at_unnamed_CpError_kind) t1
-  let t2 : Int32 ← load Int32 (unnamed' +ₚ at_unnamed_CpError_code)
-  store (this +ₚ at_unnamed_CpError_code) t2
-  let t3 : Ptr ← load Ptr (unnamed' +ₚ at_unnamed_CpError_syscall)
-  store (this +ₚ at_unnamed_CpError_syscall) t3
-  std.basic_string_char_char_traits_allocator.basic_string_1042 (this +ₚ at_unnamed_CpError_message) (unnamed' +ₚ at_unnamed_CpError_message)
-  std.basic_string_char_char_traits_allocator.basic_string_1042 (this +ₚ at_unnamed_CpError_path) (unnamed' +ₚ at_unnamed_CpError_path)
-
-/-- `node::fs::(anonymous namespace)::CpError::operator=`, src/node_file.cc:4790 -/
-def unnamed.CpError.operatorIs_4790 (this : Ptr) (unnamed' : Ptr) : M Ptr := do
-  let t1 : UInt32 ← load UInt32 (unnamed' +ₚ at_unnamed_CpError_kind) -- :4790
-  let t2 : UInt32 := t1
-  store (this +ₚ at_unnamed_CpError_kind) t2
-  let t3 : Int32 ← load Int32 (unnamed' +ₚ at_unnamed_CpError_code)
-  let t4 : Int32 := t3
-  store (this +ₚ at_unnamed_CpError_code) t4
-  let t5 : Ptr ← load Ptr (unnamed' +ₚ at_unnamed_CpError_syscall)
-  let t6 : Ptr := t5
-  store (this +ₚ at_unnamed_CpError_syscall) t6
-  let t7 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 (this +ₚ at_unnamed_CpError_message) (unnamed' +ₚ at_unnamed_CpError_message)
-  let t8 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 (this +ₚ at_unnamed_CpError_path) (unnamed' +ₚ at_unnamed_CpError_path)
-  return this
-
-/-- `node::fs::CpSyncOverrideFile::::(lambda at ../src/node_file.cc:5272:33)`, src/node_file.cc:5272 -/
-def fs.CpSyncOverrideFile.lambda_5272 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr unnamed'
-  store this t2
-
-/-- `node::fs::(anonymous namespace)::CopyDirRecursive::::operator()::::(lambda at ../src/node_file.cc:4983:37)`, src/node_file.cc:4983 -/
-def CopyDirRecursive.operatorCall.lambda_4983 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr unnamed'
-  store this t2
-
-/-- `node::fs::(anonymous namespace)::CopyFileFresh::::(lambda at ../src/node_file.cc:4897:31)`, src/node_file.cc:4897 -/
-def unnamed.CopyFileFresh.lambda_4897 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr unnamed'
-  store this t2
-
-/-- `node::fs::GetFormatOfExtensionlessFile::::(lambda at ../src/node_file.cc:4596:31)`, src/node_file.cc:4596 -/
-def fs.GetFormatOfExtensionlessFile.lambda_4596 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr (this +ₚ 8)
-  let t3 : Ptr ← load Ptr unnamed'
-  store this t3
-  let t4 : Ptr ← load Ptr (unnamed' +ₚ 8)
-  store (this +ₚ 8) t4
-
-/-- `node::fs::kMkstempFlags`, src/node_file.cc:4518 -/
-def node.fs.kMkstempFlags : M Int32 := do
-  return (((2 : Int32) ||| (64 : Int32)) ||| (128 : Int32))
-
-/-- `node::fs::get_fs_func_name_by_type`, src/node_file.cc:122 :150 -/
-def node.fs.get_fs_func_name_by_type.part_150 (t1 : Int32) : M Ptr := do
-  if t1 == (24 : Int32) then
-    return (Ptr.to 12844 0) -- :150
-  else if t1 == (25 : Int32) then
-    return (Ptr.to 12845 0) -- :151
-  else if t1 == (26 : Int32) then
-    return (Ptr.to 12855 0) -- :152
-  else if t1 == (27 : Int32) then
-    return (Ptr.to 12856 0) -- :153
-  else if t1 == (28 : Int32) then
-    return (Ptr.to 12851 0) -- :154
-  else if t1 == (29 : Int32) then
-    return (Ptr.to 12964 0) -- :155
-  else if t1 == (30 : Int32) then
-    return (Ptr.to 12857 0) -- :156
-  else if t1 == (34 : Int32) then
-    return (Ptr.to 12843 0) -- :157
-  else if t1 == (35 : Int32) then
-    return (Ptr.to 12862 0) -- :158
-  else if t1 == (36 : Int32) then
-    return (Ptr.to 13086 0) -- :159
-  else
-    return (Ptr.to 436 0) -- :162
-
-/-- `node::fs::get_fs_func_name_by_type`, src/node_file.cc:122 :149 -/
-def node.fs.get_fs_func_name_by_type.part_149 (t1 : Int32) : M Ptr := do
-  if t1 == (23 : Int32) then
-    return (Ptr.to 9981 0) -- :149
-  else
-    let part_150 : Ptr ← node.fs.get_fs_func_name_by_type.part_150 t1 -- :150
-    return part_150
-
-/-- `node::fs::get_fs_func_name_by_type`, src/node_file.cc:122 :148 -/
-def node.fs.get_fs_func_name_by_type.part_148 (t1 : Int32) : M Ptr := do
-  if t1 == (22 : Int32) then
-    return (Ptr.to 13648 0) -- :148
-  else
-    let part_149 : Ptr ← node.fs.get_fs_func_name_by_type.part_149 t1 -- :149
-    return part_149
-
-/-- `node::fs::get_fs_func_name_by_type`, src/node_file.cc:122 :147 -/
-def node.fs.get_fs_func_name_by_type.part_147 (t1 : Int32) : M Ptr := do
-  if t1 == (21 : Int32) then
-    return (Ptr.to 8377 0) -- :147
-  else
-    let part_148 : Ptr ← node.fs.get_fs_func_name_by_type.part_148 t1 -- :148
-    return part_148
-
-/-- `node::fs::get_fs_func_name_by_type`, src/node_file.cc:122 :146 -/
-def node.fs.get_fs_func_name_by_type.part_146 (t1 : Int32) : M Ptr := do
-  if t1 == (20 : Int32) then
-    return (Ptr.to 12861 0) -- :146
-  else
-    let part_147 : Ptr ← node.fs.get_fs_func_name_by_type.part_147 t1 -- :147
-    return part_147
-
-/-- `node::fs::get_fs_func_name_by_type`, src/node_file.cc:122 :145 -/
-def node.fs.get_fs_func_name_by_type.part_145 (t1 : Int32) : M Ptr := do
-  if t1 == (19 : Int32) then
-    return (Ptr.to 12838 0) -- :145
-  else
-    let part_146 : Ptr ← node.fs.get_fs_func_name_by_type.part_146 t1 -- :146
-    return part_146
-
-/-- `node::fs::get_fs_func_name_by_type`, src/node_file.cc:122 :144 -/
-def node.fs.get_fs_func_name_by_type.part_144 (t1 : Int32) : M Ptr := do
-  if t1 == (18 : Int32) then
-    return (Ptr.to 12836 0) -- :144
-  else
-    let part_145 : Ptr ← node.fs.get_fs_func_name_by_type.part_145 t1 -- :145
-    return part_145
-
-/-- `node::fs::get_fs_func_name_by_type`, src/node_file.cc:122 :143 -/
-def node.fs.get_fs_func_name_by_type.part_143 (t1 : Int32) : M Ptr := do
-  if t1 == (17 : Int32) then
-    return (Ptr.to 12846 0) -- :143
-  else
-    let part_144 : Ptr ← node.fs.get_fs_func_name_by_type.part_144 t1 -- :144
-    return part_144
-
-/-- `node::fs::get_fs_func_name_by_type`, src/node_file.cc:122 :142 -/
-def node.fs.get_fs_func_name_by_type.part_142 (t1 : Int32) : M Ptr := do
-  if t1 == (16 : Int32) then
-    return (Ptr.to 12833 0) -- :142
-  else
-    let part_143 : Ptr ← node.fs.get_fs_func_name_by_type.part_143 t1 -- :143
-    return part_143
-
-/-- `node::fs::get_fs_func_name_by_type`, src/node_file.cc:122 :141 -/
-def node.fs.get_fs_func_name_by_type.part_141 (t1 : Int32) : M Ptr := do
-  if t1 == (15 : Int32) then
-    return (Ptr.to 12834 0) -- :141
-  else
-    let part_142 : Ptr ← node.fs.get_fs_func_name_by_type.part_142 t1 -- :142
-    return part_142
-
-/-- `node::fs::get_fs_func_name_by_type`, src/node_file.cc:122 :140 -/
-def node.fs.get_fs_func_name_by_type.part_140 (t1 : Int32) : M Ptr := do
-  if t1 == (14 : Int32) then
-    return (Ptr.to 12854 0) -- :140
-  else
-    let part_141 : Ptr ← node.fs.get_fs_func_name_by_type.part_141 t1 -- :141
-    return part_141
-
-/-- `node::fs::get_fs_func_name_by_type`, src/node_file.cc:122 :139 -/
-def node.fs.get_fs_func_name_by_type.part_139 (t1 : Int32) : M Ptr := do
-  if t1 == (13 : Int32) then
-    return (Ptr.to 12853 0) -- :139
-  else
-    let part_140 : Ptr ← node.fs.get_fs_func_name_by_type.part_140 t1 -- :140
-    return part_140
-
-/-- `node::fs::get_fs_func_name_by_type`, src/node_file.cc:122 :138 -/
-def node.fs.get_fs_func_name_by_type.part_138 (t1 : Int32) : M Ptr := do
-  if t1 == (12 : Int32) then
-    return (Ptr.to 12828 0) -- :138
-  else
-    let part_139 : Ptr ← node.fs.get_fs_func_name_by_type.part_139 t1 -- :139
-    return part_139
-
-/-- `node::fs::get_fs_func_name_by_type`, src/node_file.cc:122 :137 -/
-def node.fs.get_fs_func_name_by_type.part_137 (t1 : Int32) : M Ptr := do
-  if t1 == (11 : Int32) then
-    return (Ptr.to 13108 0) -- :137
-  else
-    let part_138 : Ptr ← node.fs.get_fs_func_name_by_type.part_138 t1 -- :138
-    return part_138
-
-/-- `node::fs::get_fs_func_name_by_type`, src/node_file.cc:122 :136 -/
-def node.fs.get_fs_func_name_by_type.part_136 (t1 : Int32) : M Ptr := do
-  if t1 == (10 : Int32) then
-    return (Ptr.to 12965 0) -- :136
-  else
-    let part_137 : Ptr ← node.fs.get_fs_func_name_by_type.part_137 t1 -- :137
-    return part_137
-
-/-- `node::fs::get_fs_func_name_by_type`, src/node_file.cc:122 :135 -/
-def node.fs.get_fs_func_name_by_type.part_135 (t1 : Int32) : M Ptr := do
-  if t1 == (9 : Int32) then
-    return (Ptr.to 12835 0) -- :135
-  else
-    let part_136 : Ptr ← node.fs.get_fs_func_name_by_type.part_136 t1 -- :136
-    return part_136
-
-/-- `node::fs::get_fs_func_name_by_type`, src/node_file.cc:122 :134 -/
-def node.fs.get_fs_func_name_by_type.part_134 (t1 : Int32) : M Ptr := do
-  if t1 == (8 : Int32) then
-    return (Ptr.to 12842 0) -- :134
-  else
-    let part_135 : Ptr ← node.fs.get_fs_func_name_by_type.part_135 t1 -- :135
-    return part_135
-
-/-- `node::fs::get_fs_func_name_by_type`, src/node_file.cc:122 :133 -/
-def node.fs.get_fs_func_name_by_type.part_133 (t1 : Int32) : M Ptr := do
-  if t1 == (7 : Int32) then
-    return (Ptr.to 12841 0) -- :133
-  else
-    let part_134 : Ptr ← node.fs.get_fs_func_name_by_type.part_134 t1 -- :134
-    return part_134
-
-/-- `node::fs::get_fs_func_name_by_type`, src/node_file.cc:122 :132 -/
-def node.fs.get_fs_func_name_by_type.part_132 (t1 : Int32) : M Ptr := do
-  if t1 == (6 : Int32) then
-    return (Ptr.to 10721 0) -- :132
-  else
-    let part_133 : Ptr ← node.fs.get_fs_func_name_by_type.part_133 t1 -- :133
-    return part_133
-
-/-- `node::fs::get_fs_func_name_by_type`, src/node_file.cc:122 :131 -/
-def node.fs.get_fs_func_name_by_type.part_131 (t1 : Int32) : M Ptr := do
-  if t1 == (5 : Int32) then
-    return (Ptr.to 14200 0) -- :131
-  else
-    let part_132 : Ptr ← node.fs.get_fs_func_name_by_type.part_132 t1 -- :132
-    return part_132
-
-/-- `node::fs::get_fs_func_name_by_type`, src/node_file.cc:122 :130 -/
-def node.fs.get_fs_func_name_by_type.part_130 (t1 : Int32) : M Ptr := do
-  if t1 == (4 : Int32) then
-    return (Ptr.to 9519 0) -- :130
-  else
-    let part_131 : Ptr ← node.fs.get_fs_func_name_by_type.part_131 t1 -- :131
-    return part_131
-
-/-- `node::fs::get_fs_func_name_by_type`, src/node_file.cc:122 :129 -/
-def node.fs.get_fs_func_name_by_type.part_129 (t1 : Int32) : M Ptr := do
-  if t1 == (3 : Int32) then
-    return (Ptr.to 12331 0) -- :129
-  else
-    let part_130 : Ptr ← node.fs.get_fs_func_name_by_type.part_130 t1 -- :130
-    return part_130
-
-/-- `node::fs::get_fs_func_name_by_type`, src/node_file.cc:122 :128 -/
-def node.fs.get_fs_func_name_by_type.part_128 (t1 : Int32) : M Ptr := do
-  if t1 == (2 : Int32) then
-    return (Ptr.to 3874 0) -- :128
-  else
-    let part_129 : Ptr ← node.fs.get_fs_func_name_by_type.part_129 t1 -- :129
-    return part_129
-
-/-- `node::fs::get_fs_func_name_by_type`, src/node_file.cc:122 -/
-def node.fs.get_fs_func_name_by_type (req_type : Int32) : M Ptr := do
-  let mut req_type' : Int32 := req_type
-  let t1 : Int32 := req_type' -- :123
-  if t1 == (1 : Int32) then
-    return (Ptr.to 9518 0) -- :127
-  else
-    let part_128 : Ptr ← node.fs.get_fs_func_name_by_type.part_128 t1 -- :128
-    return part_128
-
-/-- `node::fs::WriteFileJob::Fail`, src/node_file.cc:4033 -/
-def fs.WriteFileJob.Fail (this : Ptr) (syscall : Ptr) (error : Int32) : M Unit := do
-  let mut syscall' : Ptr := syscall
-  let mut error' : Int32 := error
-  let t1 : Ptr := syscall' -- :4034
-  store (this +ₚ at_fs_WriteFileJob_syscall) t1
-  let t2 : Int32 := error' -- :4035
-  store (this +ₚ at_fs_WriteFileJob_error) t2
-
-/-- `node::fs::WriteFileJob::SelfSize`, src/node_file.cc:3997 -/
-def fs.WriteFileJob.SelfSize (this : Ptr) : M UInt64 := do
-  return (328 : UInt64) -- :3997
-
-/-- `node::fs::WriteFileJob::MemoryInfoName`, src/node_file.cc:3996 -/
-def fs.WriteFileJob.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 12869 0) -- :3996
-
-/-- `node::fs::WriteFileJob::IsNotIndicativeOfMemoryLeakAtExit`, src/node_file.cc:3991 -/
-def fs.WriteFileJob.IsNotIndicativeOfMemoryLeakAtExit (this : Ptr) : M Bool := do
-  return true -- :3991
-
-/-- `node::fs::WriteFileJob::kOpen`, src/node_file.cc:4001 -/
-def fs.WriteFileJob.kOpen : M Ptr := do
-  return (Ptr.to 9518 0)
-
-/-- `node::fs::ReadFileJob::Fail`, src/node_file.cc:3831 -/
-def fs.ReadFileJob.Fail (this : Ptr) (syscall : Ptr) (error : Int32) : M Unit := do
-  let mut syscall' : Ptr := syscall
-  let mut error' : Int32 := error
-  let t1 : Ptr := syscall' -- :3832
-  store (this +ₚ at_fs_ReadFileJob_syscall) t1
-  let t2 : Int32 := error' -- :3833
-  store (this +ₚ at_fs_ReadFileJob_error) t2
-
-/-- `node::fs::ReadFileJob::SelfSize`, src/node_file.cc:3808 -/
-def fs.ReadFileJob.SelfSize (this : Ptr) : M UInt64 := do
-  return (320 : UInt64) -- :3808
-
-/-- `node::fs::ReadFileJob::MemoryInfoName`, src/node_file.cc:3807 -/
-def fs.ReadFileJob.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 12868 0) -- :3807
-
-/-- `node::fs::ReadFileJob::MemoryInfo`, src/node_file.cc:3806 -/
-def fs.ReadFileJob.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do
-  let mut tracker' : Ptr := tracker
-
-/-- `node::fs::ReadFileJob::IsNotIndicativeOfMemoryLeakAtExit`, src/node_file.cc:3805 -/
-def fs.ReadFileJob.IsNotIndicativeOfMemoryLeakAtExit (this : Ptr) : M Bool := do
-  return true -- :3805
-
-/-- `node::fs::ReadFileJob::kUnknownSizeChunk`, src/node_file.cc:3812 -/
-def fs.ReadFileJob.kUnknownSizeChunk : M UInt64 := do
-  let t1 : Int32 ← mul (64 : Int32) (1024 : Int32)
-  return (cast UInt64 t1)
-
-/-- `node::fs::ReadFileJob::kMaxUnknownSizeRead`, src/node_file.cc:3813 -/
-def fs.ReadFileJob.kMaxUnknownSizeRead : M UInt64 := do
-  return (cast UInt64 (2147483647 : Int32))
-
-/-- `node::fs::ReadFileUtf8::::operator()`, src/node_file.cc:3522 -/
-def fs.ReadFileUtf8.operatorCall_6 (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr t1 -- :3522
-  Library.free t2
-
-/-- `node::fs::ReadFileUtf8::::(lambda at ../src/node_file.cc:3522:32)`, src/node_file.cc:3522 -/
-def fs.ReadFileUtf8.lambda_3522 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr unnamed'
-  store this t2
-
-/-- `node::fs::ReadFileUtf8::::(lambda at ../src/node_file.cc:3503:35)`, src/node_file.cc:3503 -/
-def fs.ReadFileUtf8.lambda_3503 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr (this +ₚ 8)
-  let t2 : Int32 ← load Int32 unnamed'
-  store this t2
-  let t3 : Bool ← load Bool (unnamed' +ₚ 4)
-  store (this +ₚ 4) t3
-  let t4 : Ptr ← load Ptr (unnamed' +ₚ 8)
-  store (this +ₚ 8) t4
-
-/-- `node::fs::WriteString`, src/node_file.cc:3218 :3248 -/
-def node.fs.WriteString.part_3248 (outside : Outside) (through : Through) (enc : UInt32) (value : Ptr) (buf₀ : Ptr) (len : Ptr) : M Ptr := do
-  let mut buf : Ptr := buf₀
-  let string : Ptr ← alloc size_of_v8_Local_String -- :3248
-  v8.Local_Value.As_7 string value
-  let mut t19 : Bool := (((cast Int32 enc) == (cast Int32 node.ASCII)) || ((cast Int32 enc) == (cast Int32 node.LATIN1))) -- :3249
-  if t19 then
-    let t17 : Ptr ← v8.Local_String.operatorMinusMore string
-    let t18 : Bool ← outside.v8.v8_String_IsExternalOneByte t17
-    t19 := t18
-  let t20 : Bool := t19
-  if t20 then
-    let t21 : Ptr ← v8.Local_String.operatorMinusMore string -- :3250
-    let t22 : Ptr ← outside.v8.v8_String_GetExternalOneByteStringResource t21
-    let mut ext : Ptr := t22
-    let t23 : Ptr ← through.virtual_ZNK2v86String29ExternalOneByteStringResource4dataEv ext -- :3251
-    let t24 : Ptr := t23
-    buf := t24
-    let t25 : UInt64 ← through.virtual_ZNK2v86String29ExternalOneByteStringResource6lengthEv ext -- :3252
-    let t26 : UInt64 := t25
-    store len t26
-  else
-    let mut t29 : Bool := ((cast Int32 enc) == (cast Int32 node.UCS2)) -- :3253
-    if t29 then
-      let t27 : Ptr ← v8.Local_String.operatorMinusMore string
-      let t28 : Bool ← outside.v8.v8_String_IsExternalTwoByte t27
-      t29 := t28
-    let t30 : Bool := t29
-    if t30 then
-      let t31 : Ptr ← v8.Local_String.operatorMinusMore string -- :3255
-      let t32 : Ptr ← outside.v8.v8_String_GetExternalStringResource t31
-      let mut ext' : Ptr := t32
-      let t33 : Ptr ← through.virtual_ZNK2v86String22ExternalStringResource4dataEv ext' -- :3256
-      let t34 : Ptr := t33
-      buf := t34
-      let t35 : UInt64 ← through.virtual_ZNK2v86String22ExternalStringResource6lengthEv ext' -- :3257
-      let t36 : UInt64 := (t35 * (2 : UInt64))
-      store len t36
-  return buf
-
-/-- `node::fs::(anonymous namespace)::RecursiveReadDir::~RecursiveReadDir`, src/node_file.cc:2456 -/
-def unnamed.RecursiveReadDir.end_RecursiveReadDir (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  std.vector_unsigned_long_allocator.end_vector (this +ₚ at_unnamed_RecursiveReadDir_helpers) -- :2456
-  std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_unnamed_RecursiveReadDir_error_path)
-  std.vector_unique_ptr_allocator.end_vector_3 through (this +ₚ at_unnamed_RecursiveReadDir_dirs)
-  node.ConditionVariableBase_LibuvMutexTraits.end_ConditionVariableBase outside (this +ₚ at_unnamed_RecursiveReadDir_cv)
-  node.MutexBase_LibuvMutexTraits.end_MutexBase outside (this +ₚ at_unnamed_RecursiveReadDir_mutex)
-  std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_unnamed_RecursiveReadDir_root)
-
 /-- `node::fs::(anonymous namespace)::ScannedDirectory::ScannedDirectory`, src/node_file.cc:2439 -/
 def unnamed.ScannedDirectory.ScannedDirectory_2439 (this : Ptr) (relative : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.basic_string_1042 (this +ₚ at_unnamed_ScannedDirectory_relative) relative
@@ -529,6 +52,77 @@ def node.fs.kReadDirRecursiveSyncHelpers : M Int32 := do
   let t1 : Int32 ← node.fs.kReadDirRecursiveWorkers
   let t2 : Int32 ← sub t1 (1 : Int32)
   return t2
+
+/-- `node::fs::(anonymous namespace)::MarshalRecursiveReadDir`, src/node_file.cc:2641 :2681 -/
+def fs.unnamed.MarshalRecursiveReadDir.from_2681 (outside : Outside) (result : Ptr) (isolate' : Ptr) (with_types' : Bool) (scope : Ptr) (order : Ptr) (names : Ptr) (dirs : Ptr) (types : Ptr) (counts : Ptr) (path' : Ptr) : M Unit := do
+  if (!with_types') then -- :2681
+    let t26 : Ptr ← alloc size_of_v8_Local_Array -- :2682
+    let t27 : Ptr ← alloc size_of_v8_Local_Array
+    let t28 : Ptr ← v8.LocalVector_Value.data_659 names
+    let t29 : UInt64 ← v8.LocalVector_Value.size names
+    outside.v8.v8_Array_New_2 t27 isolate' t28 t29
+    v8.EscapableHandleScope.Escape_2 outside t26 scope t27
+    v8.MaybeLocal_Value.MaybeLocal_745_5 result t26
+    std.basic_string_char_char_traits_allocator.end_basic_string path'
+    std.vector_unsigned_int_allocator.end_vector counts
+    std.vector_unsigned_char_allocator.end_vector types
+    v8.LocalVector_Value.end_LocalVector dirs
+    v8.LocalVector_Value.end_LocalVector names
+    std.vector_unsigned_int_allocator.end_vector order
+    v8.EscapableHandleScope.end_EscapableHandleScope outside scope
+    return ()
+  let t30 : UInt64 ← std.vector_unsigned_char_allocator.size types -- :2686
+  let mut counts_offset : UInt64 := ((t30 + (cast UInt64 (3 : Int32))) &&& (~~~(cast UInt64 (3 : Int32))))
+  let ab : Ptr ← alloc size_of_v8_Local_ArrayBuffer -- :2687
+  let t31 : UInt64 ← std.vector_unsigned_int_allocator.size counts
+  outside.v8.v8_ArrayBuffer_New ab isolate' (counts_offset + (t31 * (4 : UInt64))) v8.BackingStoreInitializationMode.kZeroInitialized
+  let t32 : Ptr ← v8.Local_ArrayBuffer.operatorMinusMore ab -- :2689
+  let t33 : Ptr ← outside.v8.v8_ArrayBuffer_Data t32
+  let mut bytes : Ptr := t33
+  let t34 : Ptr ← std.vector.data_441 types -- :2690
+  let t35 : UInt64 ← std.vector_unsigned_char_allocator.size types
+  let t36 : Ptr ← Library.memcpy bytes t34 t35
+  let t37 : Ptr ← forward bytes (toInt counts_offset) 1 -- :2691
+  let t38 : Ptr ← std.vector.data_441 counts
+  let t39 : UInt64 ← std.vector_unsigned_int_allocator.size counts
+  let t40 : Ptr ← Library.memcpy t37 t38 (t39 * (4 : UInt64))
+  let parts : Ptr ← alloc (4 * size_of_v8_Local_Value) -- :2694
+  let t41 : Ptr ← alloc size_of_v8_Local_Array
+  let t42 : Ptr ← v8.LocalVector_Value.data_659 names
+  let t43 : UInt64 ← v8.LocalVector_Value.size names
+  outside.v8.v8_Array_New_2 t41 isolate' t42 t43
+  v8.Local_Value.Local_380_7 parts t41
+  let t44 : Ptr ← alloc size_of_v8_Local_Uint8Array
+  let t45 : Ptr ← alloc size_of_v8_Local_ArrayBuffer
+  v8.Local_ArrayBuffer.Local_360 t45 ab
+  let t46 : UInt64 ← std.vector_unsigned_char_allocator.size types
+  outside.v8.v8_Uint8Array_New t44 t45 (cast UInt64 (0 : Int32)) t46
+  v8.Local_Value.Local_380_14 (parts +ₚ 8) t44
+  let t47 : Ptr ← alloc size_of_v8_Local_Uint32Array
+  let t48 : Ptr ← alloc size_of_v8_Local_ArrayBuffer
+  v8.Local_ArrayBuffer.Local_360 t48 ab
+  let t49 : UInt64 ← std.vector_unsigned_int_allocator.size counts
+  outside.v8.v8_Uint32Array_New t47 t48 counts_offset t49
+  v8.Local_Value.Local_380_11 (parts +ₚ 16) t47
+  let t50 : Ptr ← alloc size_of_v8_Local_Array
+  let t51 : Ptr ← v8.LocalVector_Value.data_659 dirs
+  let t52 : UInt64 ← v8.LocalVector_Value.size dirs
+  outside.v8.v8_Array_New_2 t50 isolate' t51 t52
+  v8.Local_Value.Local_380_7 (parts +ₚ 24) t50
+  let t53 : Ptr ← alloc size_of_v8_Local_Array -- :2700
+  let t54 : Ptr ← alloc size_of_v8_Local_Array
+  let t55 : UInt64 ← node.arraysize_2 parts
+  outside.v8.v8_Array_New_2 t54 isolate' parts t55
+  v8.EscapableHandleScope.Escape_2 outside t53 scope t54
+  v8.MaybeLocal_Value.MaybeLocal_745_5 result t53
+  std.basic_string_char_char_traits_allocator.end_basic_string path'
+  std.vector_unsigned_int_allocator.end_vector counts
+  std.vector_unsigned_char_allocator.end_vector types
+  v8.LocalVector_Value.end_LocalVector dirs
+  v8.LocalVector_Value.end_LocalVector names
+  std.vector_unsigned_int_allocator.end_vector order
+  v8.EscapableHandleScope.end_EscapableHandleScope outside scope
+  return ()
 
 /-- `node::fs::(anonymous namespace)::AppendPathComponent`, src/node_file.cc:2413 -/
 def fs.unnamed.AppendPathComponent (path' : Ptr) (name : Ptr) : M Unit := do
@@ -677,25 +271,94 @@ def unnamed.ReadDirRecursiveWork.end_ReadDirRecursiveWork (through : Through) (t
 def unnamed.ReadDirRecursiveRequest.walk (this : Ptr) : M Ptr := do
   return (this +ₚ at_unnamed_ReadDirRecursiveRequest_walk) -- :2725
 
-/-- `node::fs::(anonymous namespace)::RecursiveReadDir::MaybeStartHelper::::__invoke`, src/node_file.cc:2572 -/
-def RecursiveReadDir.MaybeStartHelper.invoke (arg : Ptr) : M Unit := do
-  let mut arg' : Ptr := arg
-
-/-- `node::fs::MKDirpAsync::::__invoke`, src/node_file.cc:2058 -/
-def fs.MKDirpAsync.invoke (req : Ptr) : M Unit := do
-  let mut req' : Ptr := req
+/-- `node::fs::MKDirpAsync::::operator()::::operator void (*)(uv_fs_s *)`, src/node_file.cc:2119 -/
+def MKDirpAsync.operatorCall.operator_void_CallStarCalluv_fs_s_Star (this : Ptr) : M Ptr := do
+  return (Ptr.code 1104) -- :2119
 
 /-- `node::fs::MKDirpAsync::::operator void (*)(uv_fs_s *)`, src/node_file.cc:2058 -/
 def fs.MKDirpAsync.operator_void_CallStarCalluv_fs_s_Star (this : Ptr) : M Ptr := do
   return (Ptr.code 1103) -- :2058
 
-/-- `node::fs::MKDirpAsync::::operator()::::__invoke`, src/node_file.cc:2119 -/
-def MKDirpAsync.operatorCall.invoke (req : Ptr) : M Unit := do
-  let mut req' : Ptr := req
+/-- `node::fs::RmSync::::operator()`, src/node_file.cc:1877 -/
+def fs.RmSync.operatorCall (this : Ptr) (error : Ptr) : M Bool := do
+  let t1 : Ptr ← alloc size_of_std_error_condition -- :1878
+  std.error_condition.error_condition_61 t1 std.errc.device_or_resource_busy
+  let t2 : Bool ← std.operatorIsIs_11 error t1
+  let mut t5 : Bool := t2
+  if !t5 then
+    let t3 : Ptr ← alloc size_of_std_error_condition
+    std.error_condition.error_condition_61 t3 std.errc.too_many_files_open
+    let t4 : Bool ← std.operatorIsIs_11 error t3
+    t5 := t4
+  let t6 : Bool := t5
+  let mut t9 : Bool := t6
+  if !t9 then
+    let t7 : Ptr ← alloc size_of_std_error_condition
+    std.error_condition.error_condition_61 t7 std.errc.too_many_files_open_in_system
+    let t8 : Bool ← std.operatorIsIs_11 error t7
+    t9 := t8
+  let t10 : Bool := t9
+  let mut t13 : Bool := t10
+  if !t13 then
+    let t11 : Ptr ← alloc size_of_std_error_condition
+    std.error_condition.error_condition_61 t11 std.errc.directory_not_empty
+    let t12 : Bool ← std.operatorIsIs_11 error t11
+    t13 := t12
+  let t14 : Bool := t13
+  let mut t17 : Bool := t14
+  if !t17 then
+    let t15 : Ptr ← alloc size_of_std_error_condition
+    std.error_condition.error_condition_61 t15 std.errc.operation_not_permitted
+    let t16 : Bool ← std.operatorIsIs_11 error t15
+    t17 := t16
+  let t18 : Bool := t17
+  return t18
 
-/-- `node::fs::MKDirpAsync::::operator()::::operator void (*)(uv_fs_s *)`, src/node_file.cc:2119 -/
-def MKDirpAsync.operatorCall.operator_void_CallStarCalluv_fs_s_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 1104) -- :2119
+/-- `node::fs::RmSync`, src/node_file.cc:1842 :1893 -/
+def node.fs.RmSync.loop_1893 (outside : Outside) (path' : Ptr) (file_path : Ptr) (error : Ptr) (file_status' : Ptr) (maxRetries₀ : Int32) (recursive : Int32) (retryDelay : Int32) (can_omit_error : Ptr) (i₀ : Int32) : M (Option Unit × Int32 × Int32) := do
+  let mut maxRetries : Int32 := maxRetries₀
+  let mut i : Int32 := i₀
+  let mut back : Option Unit := none
+  for _ in Rounds.mk do -- :1893
+    if !(decide (maxRetries ≥ (0 : Int32))) then
+      break
+    if (isTrue recursive) then -- :1894
+      let t28 : UInt64 ← std.filesystem.remove_all outside file_path error -- :1895
+    else
+      let t29 : Bool ← std.filesystem.remove outside file_path error -- :1897
+    let t30 : Bool ← std.error_code.operator_bool error -- :1916
+    let mut t33 : Bool := (!t30)
+    if !t33 then
+      let t31 : Ptr ← alloc size_of_std_error_condition
+      std.error_condition.error_condition_61 t31 std.errc.no_such_file_or_directory
+      let t32 : Bool ← std.operatorIsIs_11 error t31
+      t33 := t32
+    let t34 : Bool := t33
+    if t34 then
+      filesystem.file_status.end_file_status file_status' -- :1917
+      filesystem.path.end_path file_path
+      node.BufferValue.end_BufferValue path'
+      back := some ()
+      break
+    else
+      let t35 : Ptr ← alloc size_of_std_error_code -- :1918
+      std.error_code.error_code_42 t35 error
+      let t36 : Bool ← fs.RmSync.operatorCall can_omit_error t35
+      if (!t36) then
+        break -- :1919
+    if (decide (retryDelay > (0 : Int32))) then -- :1922
+      let t37 : Int32 ← mul i retryDelay -- :1928
+      let t38 : Int32 ← quotient t37 (1000 : Int32)
+      let t39 : UInt32 ← outside.c.sleep (cast UInt32 t38)
+    let t40 : Int32 := maxRetries -- :1931
+    let t41 : Int32 ← sub t40 (1 : Int32)
+    let t42 : Int32 := t41
+    maxRetries := t42
+    let t43 : Int32 := i -- :1932
+    let t44 : Int32 ← add t43 (1 : Int32)
+    let t45 : Int32 := t44
+    i := t45
+  return (back, maxRetries, i)
 
 /-- `node::fs::FStat::::(lambda at ../src/node_file.cc:1333:31)`, src/node_file.cc:1333 -/
 def fs.FStat.lambda_1333 (this : Ptr) (unnamed' : Ptr) : M Unit := do
@@ -714,13 +377,30 @@ def node.fs.is_uv_error_except_no_entry (result' : Int32) : M Bool := do
 
 /-- `node::fs::ExistsSync::::(lambda at ../src/node_file.cc:1138:28)`, src/node_file.cc:1138 -/
 def fs.ExistsSync.lambda_1138 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr unnamed'
-  store this t2
+  let t1 : Ptr ← load Ptr unnamed'
+  store this t1
 
-/-- `node::fs::FileHandle::DoShutdown::::__invoke`, src/node_file.cc:751 -/
-def FileHandle.DoShutdown.invoke (req : Ptr) : M Unit := do
-  let mut req' : Ptr := req
+/-- `node::fs::CancelFSReq`, src/node_file.cc:796 -/
+def node.fs.CancelFSReq (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let req_wrap : Ptr ← alloc 8 -- :797
+  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :798
+  let t2 : Ptr ← alloc size_of_v8_Local_Object
+  v8.FunctionCallbackInfo_Value.This t2 args
+  v8.Local_Value.Local_380_2 t1 t2
+  let t3 : Ptr ← node.BaseObject.FromJSObject_100 outside t1
+  let t4 : Ptr := t3
+  store req_wrap t4
+  let t5 : Ptr ← load Ptr req_wrap
+  if (t5 == Ptr.null) then
+    return ()
+  let t6 : Ptr ← load Ptr req_wrap -- :799
+  through.virtual_ZN4node7ReqWrapI7uv_fs_sE6CancelEv t6
+
+/-- `node::fs::FSReqCallback::SetReturnValue`, src/node_file.cc:786 -/
+def fs.FSReqCallback.SetReturnValue (outside : Outside) (this : Ptr) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :787
+  v8.FunctionCallbackInfo_Value.GetReturnValue t1 args
+  outside.v8.v8_ReturnValue_SetUndefined t1
 
 /-- `node::fs::FileHandle::DoShutdown::::operator void (*)(uv_fs_s *)`, src/node_file.cc:751 -/
 def FileHandle.DoShutdown.operator_void_CallStarCalluv_fs_s_Star (this : Ptr) : M Ptr := do
@@ -731,14 +411,6 @@ def fs.FileHandle.ReadStop (this : Ptr) : M Int32 := do
   let t1 : Bool := false -- :731
   store (this +ₚ at_fs_FileHandle_reading) t1
   return (0 : Int32) -- :732
-
-/-- `node::fs::FileHandle::ReadStart::::__invoke`, src/node_file.cc:669 -/
-def FileHandle.ReadStart.invoke (req : Ptr) : M Unit := do
-  let mut req' : Ptr := req
-
-/-- `node::fs::FileHandle::ReadStart::::operator void (*)(uv_fs_s *)`, src/node_file.cc:669 -/
-def FileHandle.ReadStart.operator_void_CallStarCalluv_fs_s_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 1125) -- :669
 
 /-- `node::fs::FileHandle::ReadStart::::operator()`, src/node_file.cc:669 :706 -/
 def FileHandle.ReadStart.operatorCall.part_706 (handle' : Ptr) (result'₀ : Int64) : M Int64 := do
@@ -767,13 +439,13 @@ def FileHandle.ReadStart.operatorCall.part_706 (handle' : Ptr) (result'₀ : Int
     store (handle' +ₚ at_fs_FileHandle_read_offset) t45
   return result'
 
+/-- `node::fs::FileHandle::ReadStart::::operator void (*)(uv_fs_s *)`, src/node_file.cc:669 -/
+def FileHandle.ReadStart.operator_void_CallStarCalluv_fs_s_Star (this : Ptr) : M Ptr := do
+  return (Ptr.code 1125) -- :669
+
 /-- `node::fs::FileHandle::ClosePromise::::operator void (*)(uv_fs_s *)`, src/node_file.cc:524 -/
 def FileHandle.ClosePromise.operator_void_CallStarCalluv_fs_s_Star (this : Ptr) : M Ptr := do
   return (Ptr.code 1126) -- :524
-
-/-- `node::fs::FileHandle::ClosePromise::::__invoke`, src/node_file.cc:524 -/
-def FileHandle.ClosePromise.invoke (req : Ptr) : M Unit := do
-  let mut req' : Ptr := req
 
 /-- `node::fs::FileHandle::Close::err_detail::err_detail`, src/node_file.cc:390 -/
 def Close.err_detail.err_detail_390 (this : Ptr) (unnamed' : Ptr) : M Unit := do

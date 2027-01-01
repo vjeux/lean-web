@@ -1037,8 +1037,7 @@ def http2.Http2Ping.callback (outside : Outside) (result : Ptr) (this : Ptr) : M
 
 /-- `node::http2::Http2Session::MaybeScheduleWrite::::~(lambda at ../src/node_http2.cc:1956:25)`, src/node_http2.cc:1956 -/
 def Http2Session.MaybeScheduleWrite.lambda (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  node.BaseObjectPtrImpl_Http2Session_0.end_BaseObjectPtrImpl outside through (t1 +ₚ 8) -- :1956
+  node.BaseObjectPtrImpl_Http2Session_0.end_BaseObjectPtrImpl outside through (this +ₚ 8) -- :1956
 
 /-- `node::http2::Http2Ping::MemoryInfo`, src/node_http2.cc:3618 -/
 def http2.Http2Ping.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
@@ -1047,6 +1046,6 @@ def http2.Http2Ping.MemoryInfo (outside : Outside) (through : Through) (this : P
 
 /-- `node::http2::Http2Stream::EmitStatistics::::~(lambda at ../src/node_http2.cc:787:23)`, src/node_http2.cc:787 -/
 def Http2Stream.EmitStatistics.lambda (this : Ptr) : M Unit := do
-  std.unique_ptr.end_unique_ptr_126 this -- :787
+  std.unique_ptr.end_unique_ptr_157 this -- :787
 
 end NodeProgram.Gen

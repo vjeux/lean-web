@@ -490,7 +490,7 @@ def node.PersistentToLocal.Strong_8 (result : Ptr) (persistent : Ptr) : M Unit :
 /-- `node::static_unique_pointer_cast`, src/util.h:957 -/
 def node.static_unique_pointer_cast (through : Through) (result : Ptr) (ptr : Ptr) : M Unit := do
   let t1 : Ptr ← std.unique_ptr.release ptr -- :958
-  std.unique_ptr.unique_ptr_202_57 through result t1
+  std.unique_ptr.unique_ptr_202_64 through result t1
   return ()
 
 /-- `node::kPathSeparator`, src/util.h:67 -/

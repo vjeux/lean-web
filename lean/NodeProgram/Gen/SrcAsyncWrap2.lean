@@ -9,6 +9,7 @@ import NodeProgram.Gen.LibraryAtomicAtomicHeader
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.LibraryAtomicMemoryOrderHeader
 import NodeProgram.Gen.SrcAliasedBufferHeader
+import NodeProgram.Gen.DepsV8IncludeV8PersistentHandleHeader
 import NodeProgram.Gen.SrcBaseObjectInlHeader3
 import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.SrcAliasedBufferInlHeader2
@@ -16,7 +17,6 @@ import NodeProgram.Gen.SrcNodeErrorsHeader2
 import NodeProgram.Gen.SrcTracingTraceEventLegacyInlHeader
 import NodeProgram.Gen.SrcTracingTraceEventHelperHeader
 import NodeProgram.Gen.SrcNodeBinding
-import NodeProgram.Gen.SrcEnv4
 import NodeProgram.Gen.SrcNodeErrors5
 import NodeProgram.Gen.SrcAsyncWrapInlHeader
 
@@ -1067,11 +1067,14 @@ def EmitDestroy.operatorCall.operatorCall (outside : Outside) (through : Through
   let mut arg' : Ptr := arg
   node.AsyncWrap.DestroyAsyncIdsCallback outside through arg' -- :614
 
-/-- `node::AsyncWrap::ClearAsyncIdStack`, src/async_wrap.cc:315 -/
-def node.AsyncWrap.ClearAsyncIdStack (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
-  let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :316
-  let mut env : Ptr := t1
-  let t2 : Ptr ← node.Environment.async_hooks env -- :317
-  node.AsyncHooks.clear_async_id_stack outside through t2
+/-- `node::AsyncWrap::EmitDestroy::::operator()::::__invoke`, src/async_wrap.cc:613 -/
+def EmitDestroy.operatorCall.invoke (outside : Outside) (through : Through) (a0 : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_node_AsyncWrap_EmitDestroy_operatorCall
+  EmitDestroy.operatorCall.operatorCall outside through t1 a0
+
+/-- `node::DestroyParam::DestroyParam`, src/async_wrap.cc:217 -/
+def node.DestroyParam.DestroyParam_217 (this : Ptr) : M Unit := do
+  v8.Global_Object.Global_354 (this +ₚ at_node_DestroyParam_target)
+  v8.Global_Object.Global_354 (this +ₚ at_node_DestroyParam_propBag)
 
 end NodeProgram.Gen

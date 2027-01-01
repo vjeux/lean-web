@@ -12,10 +12,10 @@ import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcNodeInternalsHeader
 import NodeProgram.Gen.SrcUtilInlHeader3
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
-import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.LibraryAtomicAtomicHeader
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcUtilInlHeader4
+import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcAsyncWrapHeader
 import NodeProgram.Gen.LibraryAtomicMemoryOrderHeader
 import NodeProgram.Gen.SrcNodeBuffer
@@ -27,17 +27,17 @@ import NodeProgram.Gen.SrcBaseObjectInlHeader3
 import NodeProgram.Gen.SrcBaseObject3
 import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.SrcNodeErrorsHeader2
-import NodeProgram.Gen.SrcUtilInlHeader6
+import NodeProgram.Gen.SrcUtilInlHeader5
 import NodeProgram.Gen.SrcNodeZlib
 import NodeProgram.Gen.SrcEnvInlHeader3
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader3
 import NodeProgram.Gen.SrcNodeInternalsHeader2
-import NodeProgram.Gen.SrcNodeErrorsHeader4
 import NodeProgram.Gen.SrcAsyncWrap11
 import NodeProgram.Gen.SrcNodeZlib3
 import NodeProgram.Gen.SrcAsyncWrapInlHeader2
 import NodeProgram.Gen.SrcNodeZlib5
 import NodeProgram.Gen.SrcNodeZlib6
+import NodeProgram.Gen.SrcNodeErrorsHeader7
 import NodeProgram.Gen.SrcNodeZlib7
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -762,7 +762,7 @@ def unnamed.ZstdContext.ZstdContext_339 (this : Ptr) : M Unit := do
 def unnamed.ZstdDecompressContext.ZstdDecompressContext_401 (through : Through) (this : Ptr) : M Unit := do
   unnamed.ZstdContext.ZstdContext_339 this
   store this (Ptr.code 2984)
-  std.unique_ptr.unique_ptr_196_41 through (this +ₚ at_unnamed_ZstdDecompressContext_dctx)
+  std.unique_ptr.unique_ptr_196_46 through (this +ₚ at_unnamed_ZstdDecompressContext_dctx)
   store (this +ₚ at_unnamed_ZstdDecompressContext_frame_complete) false
   store (this +ₚ at_unnamed_ZstdDecompressContext_decoding_frame_after_complete) false
   store (this +ₚ at_unnamed_ZstdDecompressContext_reject_garbage_after_end) false
@@ -847,7 +847,7 @@ def unnamed.CompressionStream_ZstdCompressContext.Close_518 (outside : Outside) 
 /-- `node::(anonymous namespace)::ZstdCompressContext::~ZstdCompressContext`, src/node_zlib.cc:361 -/
 def unnamed.ZstdCompressContext.end_ZstdCompressContext (through : Through) (this : Ptr) : M Unit := do
   store this (Ptr.code 2985)
-  std.unique_ptr.end_unique_ptr_50 through (this +ₚ at_unnamed_ZstdCompressContext_cctx) -- :361
+  std.unique_ptr.end_unique_ptr_221 through (this +ₚ at_unnamed_ZstdCompressContext_cctx) -- :361
   unnamed.ZstdContext.end_ZstdContext this
 
 /-- `node::(anonymous namespace)::CompressionStream::~CompressionStream`, src/node_zlib.cc:509 -/
@@ -1012,10 +1012,6 @@ def unnamed.CompressionStream_ZstdCompressContext.EmitError (outside : Outside) 
   if t23 then
     unnamed.CompressionStream_ZstdCompressContext.Close_518 outside through this -- :699
   outside.v8.v8_HandleScope_end_HandleScope scope
-
-/-- `node::(anonymous namespace)::CompressionStream::context`, src/node_zlib.cc:738 -/
-def unnamed.CompressionStream_ZstdCompressContext.context (this : Ptr) : M Ptr := do
-  return (this +ₚ at_unnamed_CompressionStream_ZstdCompressContext_ctx) -- :738
 
 /-- `node::(anonymous namespace)::ZstdStream::context`, src/node_zlib.cc:988 -/
 def unnamed.ZstdStream_ZstdCompressContext.context (this : Ptr) : M Ptr := do

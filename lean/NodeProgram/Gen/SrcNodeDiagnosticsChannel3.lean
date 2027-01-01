@@ -54,7 +54,7 @@ def diagnostics_channel.BindingData.GetOrCreateChannelIndex (outside : Outside) 
   store (this +ₚ at_diagnostics_channel_BindingData_next_channel_index) t20
   store index t19
   let t21 : Ptr ← alloc size_of_std_pair___hash_map_iterator_bool_8 -- :81
-  std.unordered_map.emplace_7 outside t21 (this +ₚ at_diagnostics_channel_BindingData_channel_indices) name index
+  std.unordered_map.emplace_7 t21 (this +ₚ at_diagnostics_channel_BindingData_channel_indices) name index
   let t22 : UInt32 ← load UInt32 index -- :82
   return t22
 
@@ -199,7 +199,7 @@ def diagnostics_channel.BindingData.NotifyChannelInactive (outside : Outside) (t
   let t10 : UInt32 ← outside.v8.v8_Uint32_Value t9
   store index t10
   let it : Ptr ← alloc size_of_std_hash_map_iterator___hash_iterator_14 -- :162
-  std.unordered_map.find_1393_2 it (binding' +ₚ at_diagnostics_channel_BindingData_channel_status_callbacks) index
+  std.unordered_map.find_1393_3 it (binding' +ₚ at_diagnostics_channel_BindingData_channel_status_callbacks) index
   let t11 : Ptr ← alloc size_of_std_hash_map_iterator___hash_iterator_14 -- :163
   std.unordered_map.end__1224 t11 (binding' +ₚ at_diagnostics_channel_BindingData_channel_status_callbacks)
   let t12 : Bool ← std.hash_map_iterator___hash_iterator.operatorIsIs it t11
@@ -237,7 +237,7 @@ def diagnostics_channel.BindingData.NotifyChannelActive (outside : Outside) (thr
   let t10 : UInt32 ← outside.v8.v8_Uint32_Value t9
   store index t10
   let it : Ptr ← alloc size_of_std_hash_map_iterator___hash_iterator_14 -- :151
-  std.unordered_map.find_1393_2 it (binding' +ₚ at_diagnostics_channel_BindingData_channel_status_callbacks) index
+  std.unordered_map.find_1393_3 it (binding' +ₚ at_diagnostics_channel_BindingData_channel_status_callbacks) index
   let t11 : Ptr ← alloc size_of_std_hash_map_iterator___hash_iterator_14 -- :152
   std.unordered_map.end__1224 t11 (binding' +ₚ at_diagnostics_channel_BindingData_channel_status_callbacks)
   let t12 : Bool ← std.hash_map_iterator___hash_iterator.operatorIsIs it t11

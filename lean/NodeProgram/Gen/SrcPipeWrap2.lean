@@ -7,6 +7,7 @@ import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcEnvInlHeader
+import NodeProgram.Gen.SrcUtilHeader2
 import NodeProgram.Gen.SrcUtilHeader3
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
 import NodeProgram.Gen.SrcUtil2
@@ -16,10 +17,15 @@ import NodeProgram.Gen.DepsUvSrcUnixPipe
 import NodeProgram.Gen.SrcEnv3
 import NodeProgram.Gen.SrcNodeBinding
 import NodeProgram.Gen.SrcEnvInlHeader4
-import NodeProgram.Gen.SrcEnv5
+import NodeProgram.Gen.SrcStreamWrap
 import NodeProgram.Gen.SrcPermissionPermission2
+import NodeProgram.Gen.SrcEnvInlHeader5
+import NodeProgram.Gen.SrcEnv5
 import NodeProgram.Gen.SrcPermissionPermissionHeader
+import NodeProgram.Gen.DepsUvSrcUnixPipe2
 import NodeProgram.Gen.SrcAsyncWrapInlHeader2
+import NodeProgram.Gen.SrcStreamWrapHeader
+import NodeProgram.Gen.SrcStreamWrap2
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -86,6 +92,62 @@ def node.PipeWrap.Instantiate (outside : Outside) (through : Through) (result : 
 /-- `_register_pipe_wrap`, src/pipe_wrap.cc:276 -/
 def register_pipe_wrap : M Unit := do
   node.node_module_register (Ptr.to 21156 0) -- :276
+
+/-- `node::PipeWrap::Open`, src/pipe_wrap.cc:211 -/
+def node.PipeWrap.Open (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :212
+  let mut env : Ptr := t1
+  let wrap : Ptr ← alloc 8 -- :214
+  let t2 : Ptr ← alloc size_of_v8_Local_Value -- :215
+  let t3 : Ptr ← alloc size_of_v8_Local_Object
+  v8.FunctionCallbackInfo_Value.This t3 args
+  v8.Local_Value.Local_380_2 t2 t3
+  let t4 : Ptr ← node.BaseObject.FromJSObject_100 outside t2
+  let t5 : Ptr := t4
+  store wrap t5
+  let t6 : Ptr ← load Ptr wrap
+  if (t6 == Ptr.null) then
+    return ()
+  let fd : Ptr ← alloc 4 -- :217
+  let t7 : Ptr ← alloc size_of_v8_Maybe_int -- :218
+  let t8 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t8 args (0 : Int32)
+  let t9 : Ptr ← v8.Local_Value.operatorMinusMore t8
+  let t10 : Ptr ← alloc size_of_v8_Local_Context
+  node.Environment.context through t10 env
+  outside.v8.v8_Value_Int32Value t7 t9 t10
+  let t11 : Bool ← v8.Maybe_int.To t7 fd
+  if (!t11) then
+    return ()
+  let t12 : Int32 ← load Int32 fd -- :223
+  let t13 : Bool ← node.LibuvStreamWrap.IsProcessStdioOrIPCChannel env t12
+  if (!t13) then
+    let mut env__ : Ptr := env -- :224
+    let mut perm__ : Int32 := permission.PermissionScope.kNet
+    let mut resource__ : Ptr := (Ptr.to 214 0)
+    let t14 : Ptr ← node.Environment.permission env__
+    let t15 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+    std.basic_string_view_char_char_traits.basic_string_view_351 t15 resource__
+    let t16 : Bool ← permission.Permission.is_granted outside through t14 env__ perm__ t15
+    if (!t16) then
+      let t17 : Ptr ← node.Environment.permission env__
+      let t18 : Bool ← permission.Permission.warning_only t17
+      if (!t18) then
+        let t19 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+        std.basic_string_view_char_char_traits.basic_string_view_351 t19 resource__
+        permission.Permission.ThrowAccessDenied outside through env__ perm__ t19
+        return ()
+  let t20 : Ptr ← load Ptr wrap -- :228
+  let t21 : Int32 ← load Int32 fd
+  let t22 : Int32 ← uv_pipe_open outside (t20 +ₚ at_node_ConnectionWrap_PipeWrap_uv_pipe_s_handle) t21
+  let mut err : Int32 := t22
+  if (err == (0 : Int32)) then -- :229
+    let t23 : Ptr ← load Ptr wrap
+    let t24 : Int32 ← load Int32 fd
+    node.LibuvStreamWrap.set_fd t23 t24
+  let t25 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :231
+  v8.FunctionCallbackInfo_Value.GetReturnValue t25 args
+  outside.v8.v8_ReturnValue_Set t25 err
 
 /-- `node::PipeWrap::Fchmod`, src/pipe_wrap.cc:188 -/
 def node.PipeWrap.Fchmod (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
@@ -192,6 +254,57 @@ def node.PipeWrap.Bind (outside : Outside) (through : Through) (args : Ptr) : M 
   v8.FunctionCallbackInfo_Value.GetReturnValue t20 args
   outside.v8.v8_ReturnValue_Set t20 err
   node.Utf8Value.end_Utf8Value name
+
+/-- `node::PipeWrap::Initialize`, src/pipe_wrap.cc:67 :76 -/
+def node.PipeWrap.Initialize.part_76 (outside : Outside) (through : Through) (env : Ptr) (isolate : Ptr) (t' : Ptr) : M Unit := do
+  let t5 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :76
+  let t6 : Ptr ← alloc size_of_v8_Local_Signature
+  zero size_of_v8_Local_Signature t6
+  v8.Local_Signature.Local_371 t6
+  node.NewFunctionTemplate outside t5 isolate (Ptr.code 2320) t6 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
+  let t7 : Ptr ← v8.Local_FunctionTemplate.operatorIs_360 t' t5
+  let t8 : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :77
+  let t9 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t'
+  outside.v8.v8_FunctionTemplate_InstanceTemplate t8 t9
+  let t10 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore t8
+  outside.v8.v8_ObjectTemplate_SetInternalFieldCount t10 (cast Int32 node.LibuvStreamWrap.kInternalFieldCount)
+  let t11 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t' -- :79
+  let t12 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
+  node.LibuvStreamWrap.GetConstructorTemplate outside through t12 env
+  outside.v8.v8_FunctionTemplate_Inherit t11 t12
+  let t13 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :81
+  v8.Local_FunctionTemplate.Local_360 t13 t'
+  let t14 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 21187 0)
+  node.SetProtoMethod outside isolate t13 t14 (Ptr.code 2321)
+  let t15 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :82
+  v8.Local_FunctionTemplate.Local_360 t15 t'
+  let t16 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_view_char_char_traits.basic_string_view_351 t16 (Ptr.to 21188 0)
+  node.SetProtoMethod outside isolate t15 t16 (Ptr.code 2322)
+  let t17 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :83
+  v8.Local_FunctionTemplate.Local_360 t17 t'
+  let t18 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 2871 0)
+  node.SetProtoMethod outside isolate t17 t18 (Ptr.code 2323)
+  let t19 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :84
+  v8.Local_FunctionTemplate.Local_360 t19 t'
+  let t20 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_view_char_char_traits.basic_string_view_351 t20 (Ptr.to 9518 0)
+  node.SetProtoMethod outside isolate t19 t20 (Ptr.code 2324)
+  let t21 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :90
+  v8.Local_FunctionTemplate.Local_360 t21 t'
+  let t22 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_view_char_char_traits.basic_string_view_351 t22 (Ptr.to 12854 0)
+  node.SetProtoMethod outside isolate t21 t22 (Ptr.code 2325)
+  let t23 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t' -- :91
+  let t24 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_6 outside through t24 isolate (Ptr.to 21189 0)
+  outside.v8.v8_FunctionTemplate_SetClassName t23 t24
+  let t25 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :92
+  v8.Local_FunctionTemplate.Local_360 t25 t'
+  node.Environment.set_pipe_constructor_template outside through env t25
+  return ()
 
 /-- `node::PipeWrap::Initialize`, src/pipe_wrap.cc:67 :106 -/
 def node.PipeWrap.Initialize.from_106 (outside : Outside) (target : Ptr) (context : Ptr) (env : Ptr) (constants : Ptr) : M Unit := do
@@ -342,5 +455,29 @@ def node.PipeWrap.Initialize.from_98 (outside : Outside) (through : Through) (ta
   v8.Maybe_bool.Check outside t50
   let from_106 : Unit ← node.PipeWrap.Initialize.from_106 outside target context env constants -- :106
   return from_106
+
+/-- `node::PipeWrap::Initialize`, src/pipe_wrap.cc:67 -/
+def node.PipeWrap.Initialize (outside : Outside) (through : Through) (target : Ptr) (unused : Ptr) (context : Ptr) (priv : Ptr) : M Unit := do
+  let mut priv' : Ptr := priv
+  let t1 : Ptr ← alloc size_of_v8_Local_Context -- :71
+  v8.Local_Context.Local_360 t1 context
+  let t2 : Ptr ← node.Environment.GetCurrent_195 outside t1
+  let mut env : Ptr := t2
+  let t3 : Ptr ← node.Environment.isolate env -- :72
+  let mut isolate : Ptr := t3
+  let t' : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :74
+  node.Environment.pipe_constructor_template t' env
+  let t4 : Bool ← api_internal.IndirectHandleBase.IsEmpty t' -- :75
+  if t4 then
+    node.PipeWrap.Initialize.part_76 outside through env isolate t' -- :76
+  let t26 : Ptr ← alloc size_of_v8_Local_Context -- :94
+  v8.Local_Context.Local_360 t26 context
+  let t27 : Ptr ← alloc size_of_v8_Local_Object
+  v8.Local_Object.Local_360 t27 target
+  let t28 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
+  v8.Local_FunctionTemplate.Local_360 t28 t'
+  node.SetConstructorFunction_4 outside t26 t27 (Ptr.to 21189 0) t28 node.SetConstructorFunctionFlag.NONE
+  let from_98 : Unit ← node.PipeWrap.Initialize.from_98 outside through target context env -- :98
+  return from_98
 
 end NodeProgram.Gen

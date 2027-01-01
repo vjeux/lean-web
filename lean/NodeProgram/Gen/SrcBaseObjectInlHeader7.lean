@@ -26,7 +26,6 @@ import NodeProgram.Gen.SrcEncodingBinding3
 import NodeProgram.Gen.SrcHeapUtils2
 import NodeProgram.Gen.SrcHistogram4
 import NodeProgram.Gen.SrcNodeBlob3
-import NodeProgram.Gen.SrcNodeFile11
 import NodeProgram.Gen.SrcNodeHttp25
 import NodeProgram.Gen.SrcNodeProcessMethods3
 import NodeProgram.Gen.SrcNodeSqlite4
@@ -180,23 +179,6 @@ def node.MakeWeakBaseObject_7 (outside : Outside) (through : Through) (result : 
   node.BaseObject.MakeWeak outside through target -- :318
   node.BaseObjectPtrImpl.BaseObjectPtrImpl_193_5 outside through result target -- :319
   return ()
-
-/-- `node::MakeBaseObject`, src/base_object-inl.h:312 -/
-def node.MakeBaseObject_8 (outside : Outside) (through : Through) (result : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
-  let t1 : Ptr ← alloc size_of_node_fs_FileHandleReadWrap -- :313
-  let t2 : Ptr ← load Ptr args
-  let t3 : Ptr ← alloc size_of_v8_Local_Object
-  v8.Local_Object.Local_360 t3 args'
-  fs.FileHandleReadWrap.FileHandleReadWrap_607 outside through t1 t2 t3
-  node.BaseObjectPtrImpl_FileHandleReadWrap_0.BaseObjectPtrImpl_193 outside through result t1
-  return ()
-
-/-- `node::MakeDetachedBaseObject`, src/base_object-inl.h:323 -/
-def node.MakeDetachedBaseObject_2 (outside : Outside) (through : Through) (result : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
-  node.MakeBaseObject_8 outside through result args args' -- :324
-  let t1 : Ptr ← node.BaseObjectPtrImpl_FileHandleReadWrap_0.operatorMinusMore result -- :325
-  node.BaseObject.Detach outside through t1
-  return () -- :326
 
 /-- `node::MakeWeakBaseObject`, src/base_object-inl.h:316 -/
 def node.MakeWeakBaseObject_8 (outside : Outside) (through : Through) (result : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
@@ -365,10 +347,10 @@ def node.MakeBaseObject_17 (outside : Outside) (through : Through) (result : Ptr
   let t4 : Ptr ← alloc size_of_node_BaseObjectPtrImpl_Database_0
   node.BaseObjectPtrImpl_Database_0.BaseObjectPtrImpl_235 t4 args'2
   let t5 : Ptr ← alloc size_of_std_unique_ptr_142
-  std.unique_ptr.unique_ptr_221_16 through t5 args'3
+  std.unique_ptr.unique_ptr_221_32 through t5 args'3
   sqlite.Statement.Statement_3514 outside through t1 t2 t3 t4 t5
   node.BaseObjectPtrImpl_Statement_0.BaseObjectPtrImpl_193 outside through result t1
-  std.unique_ptr_hostent_FunctionDeleter.end_unique_ptr through t5
+  std.unique_ptr.end_unique_ptr_193 through t5
   node.BaseObjectPtrImpl_Database_0.end_BaseObjectPtrImpl outside through t4
   return ()
 

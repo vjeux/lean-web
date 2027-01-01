@@ -6,19 +6,16 @@ import NodeProgram.Gen.LibraryString2
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
 import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.SrcNodeMutexHeader
-import NodeProgram.Gen.LibraryUtilityPairHeader
 import NodeProgram.Gen.SrcDebugUtilsHeader
-import NodeProgram.Gen.LibraryAlgorithmFindHeader
 import NodeProgram.Gen.SrcUtilHeader3
-import NodeProgram.Gen.LibrarySpan
-import NodeProgram.Gen.LibraryVectorVectorHeader3
-import NodeProgram.Gen.SrcDebugUtilsInlHeader7
+import NodeProgram.Gen.LibraryUtilityPairHeader
+import NodeProgram.Gen.SrcDebugUtilsInlHeader6
+import NodeProgram.Gen.LibraryVectorVectorHeader4
 import NodeProgram.Gen.SrcPermissionFsPermission
 import NodeProgram.Gen.SrcPath2
-import NodeProgram.Gen.SrcPermissionFsPermissionHeader2
 import NodeProgram.Gen.LibraryVectorEraseHeader2
+import NodeProgram.Gen.SrcDebugUtilsInlHeader23
 import NodeProgram.Gen.SrcPermissionFsPermission2
-import NodeProgram.Gen.SrcDebugUtilsInlHeader24
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -143,9 +140,9 @@ def unnamed.is_tree_granted (outside : Outside) (through : Through) (env : Ptr) 
   std.basic_string_view_char_char_traits.basic_string_view_312 t3 param
   store t2 t3
   store (t2 +ₚ 8) (1 : UInt64)
-  std.vector_string_view_allocator.vector_273 t1 t2
+  std.vector_string_view_allocator.vector_273_5 t1 t2
   node.PathResolve outside through resolved_param env' t1
-  std.vector_string_view_allocator.end_vector t1
+  std.vector_string_view_allocator.end_vector_7 t1
   let is_granted : Ptr ← alloc 1 -- :53
   let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
   std.basic_string_char_char_traits_allocator.operator_basic_string_view t4 resolved_param
@@ -247,52 +244,6 @@ def permission.FSPermission.is_granted (outside : Outside) (through : Through) (
     let part_252 : Bool ← permission.FSPermission.is_granted.part_252 outside through this param env' lock t1 -- :252
     return part_252
 
-/-- `node::permission::FSPermission::GrantAccess`, src/permission/fs_permission.cc:219 -/
-def permission.FSPermission.GrantAccess (outside : Outside) (through : Through) (this : Ptr) (perm : Int32) (res : Ptr) : M Unit := do
-  let mut perm' : Int32 := perm
-  let path' : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :220
-  unnamed.WildcardIfDir outside through path' res
-  if (perm' == permission.PermissionScope.kFileSystemRead) then -- :223
-    let t1 : Ptr ← alloc size_of_std_wrap_iter_2 -- :224
-    let t2 : Ptr ← alloc size_of_std_wrap_iter_2
-    std.vector_export_entry_allocator.begin_348 t2 (this +ₚ at_permission_FSPermission_granted_paths_in)
-    let t3 : Ptr ← alloc size_of_std_wrap_iter_2
-    std.vector_export_entry_allocator.end__354 t3 (this +ₚ at_permission_FSPermission_granted_paths_in)
-    std.find_3 t1 t2 t3 path'
-    let t4 : Ptr ← alloc size_of_std_wrap_iter_2
-    std.vector_export_entry_allocator.end__354 t4 (this +ₚ at_permission_FSPermission_granted_paths_in)
-    let t5 : Bool ← std.operatorIsIs_2 t1 t4
-    if t5 then
-      std.vector_string_allocator.push_back_452 (this +ₚ at_permission_FSPermission_granted_paths_in) path' -- :226
-    let t6 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :228
-    std.basic_string_char_char_traits_allocator.operator_basic_string_view t6 path'
-    let t7 : Bool ← FSPermission.RadixTree.Lookup_178 through (this +ₚ at_permission_FSPermission_granted_in_fs) t6
-    if (!t7) then
-      FSPermission.RadixTree.Insert outside through (this +ₚ at_permission_FSPermission_granted_in_fs) path' -- :229
-    let t8 : Bool := (inBits 1 false) -- :231
-    storeBits 0 1 (this +ₚ at_permission_FSPermission_deny_all_in) t8
-  else
-    if (perm' == permission.PermissionScope.kFileSystemWrite) then -- :232
-      let t9 : Ptr ← alloc size_of_std_wrap_iter_2 -- :233
-      let t10 : Ptr ← alloc size_of_std_wrap_iter_2
-      std.vector_export_entry_allocator.begin_348 t10 (this +ₚ at_permission_FSPermission_granted_paths_out)
-      let t11 : Ptr ← alloc size_of_std_wrap_iter_2
-      std.vector_export_entry_allocator.end__354 t11 (this +ₚ at_permission_FSPermission_granted_paths_out)
-      std.find_3 t9 t10 t11 path'
-      let t12 : Ptr ← alloc size_of_std_wrap_iter_2
-      std.vector_export_entry_allocator.end__354 t12 (this +ₚ at_permission_FSPermission_granted_paths_out)
-      let t13 : Bool ← std.operatorIsIs_2 t9 t12
-      if t13 then
-        std.vector_string_allocator.push_back_452 (this +ₚ at_permission_FSPermission_granted_paths_out) path' -- :235
-      let t14 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :237
-      std.basic_string_char_char_traits_allocator.operator_basic_string_view t14 path'
-      let t15 : Bool ← FSPermission.RadixTree.Lookup_178 through (this +ₚ at_permission_FSPermission_granted_out_fs) t14
-      if (!t15) then
-        FSPermission.RadixTree.Insert outside through (this +ₚ at_permission_FSPermission_granted_out_fs) path' -- :238
-      let t16 : Bool := (inBits 1 false) -- :240
-      storeBits 1 1 (this +ₚ at_permission_FSPermission_deny_all_out) t16
-  std.basic_string_char_char_traits_allocator.end_basic_string path'
-
 /-- `node::permission::FSPermission::RebuildTree`, src/permission/fs_permission.cc:197 :203 -/
 def permission.FSPermission.RebuildTree.loop_203 (outside : Outside) (through : Through) (this : Ptr) (begin4 : Ptr) (end4 : Ptr) : M Unit := do
   for _ in Rounds.mk do -- :203
@@ -385,14 +336,14 @@ def permission.FSPermission.Drop (outside : Outside) (through : Through) (this :
       let t3 : Bool := (inBits 1 false) -- :148
       storeBits 2 1 (this +ₚ at_permission_FSPermission_allow_all_in) t3
       FSPermission.RadixTree.Clear through (this +ₚ at_permission_FSPermission_granted_in_fs) -- :149
-      std.vector_string_allocator.clear (this +ₚ at_permission_FSPermission_granted_paths_in) -- :150
+      std.vector_string_allocator.clear_5 (this +ₚ at_permission_FSPermission_granted_paths_in) -- :150
     if ((scope' == permission.PermissionScope.kFileSystemWrite) || (scope' == permission.PermissionScope.kFileSystem)) then -- :152
       let t4 : Bool := (inBits 1 true) -- :154
       storeBits 1 1 (this +ₚ at_permission_FSPermission_deny_all_out) t4
       let t5 : Bool := (inBits 1 false) -- :155
       storeBits 3 1 (this +ₚ at_permission_FSPermission_allow_all_out) t5
       FSPermission.RadixTree.Clear through (this +ₚ at_permission_FSPermission_granted_out_fs) -- :156
-      std.vector_string_allocator.clear (this +ₚ at_permission_FSPermission_granted_paths_out) -- :157
+      std.vector_string_allocator.clear_5 (this +ₚ at_permission_FSPermission_granted_paths_out) -- :157
     MutexBase.ScopedLock.end_ScopedLock_2 outside lock -- :159
     return ()
   let resolved : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :163
@@ -402,9 +353,9 @@ def permission.FSPermission.Drop (outside : Outside) (through : Through) (this :
   std.basic_string_view_char_char_traits.basic_string_view_312 t8 param
   store t7 t8
   store (t7 +ₚ 8) (1 : UInt64)
-  std.vector_string_view_allocator.vector_273 t6 t7
+  std.vector_string_view_allocator.vector_273_5 t6 t7
   node.PathResolve outside through resolved env' t6
-  std.vector_string_view_allocator.end_vector t6
+  std.vector_string_view_allocator.end_vector_7 t6
   if ((scope' == permission.PermissionScope.kFileSystemRead) || (scope' == permission.PermissionScope.kFileSystem)) then -- :164
     let t9 : Bool ← loadBits Bool 2 1 (this +ₚ at_permission_FSPermission_allow_all_in) -- :166
     if (!t9) then
@@ -414,61 +365,6 @@ def permission.FSPermission.Drop (outside : Outside) (through : Through) (this :
     if (!t10) then
       permission.FSPermission.RevokeAccess outside through this permission.PermissionScope.kFileSystemWrite resolved -- :173
   std.basic_string_char_char_traits_allocator.end_basic_string resolved
-  MutexBase.ScopedLock.end_ScopedLock_2 outside lock
-
-/-- `node::permission::FSPermission::Apply`, src/permission/fs_permission.cc:120 :124 -/
-def permission.FSPermission.Apply.loop_124 (outside : Outside) (through : Through) (this : Ptr) (env' : Ptr) (scope' : Int32) (lock : Ptr) (begin2 : Ptr) (end2 : Ptr) : M (Option Unit) := do
-  let mut back : Option Unit := none
-  for _ in Rounds.mk do -- :124
-    let t1 : Bool ← std.operatorIsIs_2 begin2 end2
-    if !(!t1) then
-      break
-    let t2 : Ptr ← std.wrap_iter.operatorStar begin2
-    let res : Ptr := t2
-    let t3 : Bool ← std_char_char_traits_allocator.operatorIsIs res (Ptr.to 7764 0) -- :125
-    if t3 then
-      if (scope' == permission.PermissionScope.kFileSystemRead) then -- :126
-        let t4 : Bool := (inBits 1 false) -- :127
-        storeBits 0 1 (this +ₚ at_permission_FSPermission_deny_all_in) t4
-        let t5 : Bool := (inBits 1 true) -- :128
-        storeBits 2 1 (this +ₚ at_permission_FSPermission_allow_all_in) t5
-      else
-        let t6 : Bool := (inBits 1 false) -- :130
-        storeBits 1 1 (this +ₚ at_permission_FSPermission_deny_all_out) t6
-        let t7 : Bool := (inBits 1 true) -- :131
-        storeBits 3 1 (this +ₚ at_permission_FSPermission_allow_all_out) t7
-      MutexBase.ScopedLock.end_ScopedLock_2 outside lock -- :133
-      back := some ()
-      break
-    let t8 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :135
-    let t9 : Ptr ← alloc size_of_std_vector_string_view_allocator
-    let t10 : Ptr ← alloc size_of_std_initializer_list_string_view
-    let t11 : Ptr ← alloc (1 * size_of_std_basic_string_view_char_char_traits)
-    std.basic_string_char_char_traits_allocator.operator_basic_string_view t11 res
-    store t10 t11
-    store (t10 +ₚ 8) (1 : UInt64)
-    std.vector_string_view_allocator.vector_273 t9 t10
-    node.PathResolve outside through t8 env' t9
-    permission.FSPermission.GrantAccess outside through this scope' t8
-    std.basic_string_char_char_traits_allocator.end_basic_string t8
-    std.vector_string_view_allocator.end_vector t9
-    let t12 : Ptr ← std.wrap_iter.operatorPlusPlus_64_2 begin2
-  return back
-
-/-- `node::permission::FSPermission::Apply`, src/permission/fs_permission.cc:120 -/
-def permission.FSPermission.Apply (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) (allow : Ptr) (scope : Int32) : M Unit := do
-  let mut env' : Ptr := env
-  let mut scope' : Int32 := scope
-  let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :123
-  MutexBase.ScopedLock.ScopedLock_297_2 outside lock (this +ₚ at_permission_FSPermission_lock)
-  let range2 : Ptr := allow -- :124
-  let begin2 : Ptr ← alloc size_of_std_wrap_iter_12
-  std.span.begin begin2 range2
-  let end2 : Ptr ← alloc size_of_std_wrap_iter_12
-  std.span.end__2 end2 range2
-  let loop_124 : (Option Unit) ← permission.FSPermission.Apply.loop_124 outside through this env' scope' lock begin2 end2 -- :124
-  if let some answer := loop_124 then
-    return answer
   MutexBase.ScopedLock.end_ScopedLock_2 outside lock
 
 end NodeProgram.Gen

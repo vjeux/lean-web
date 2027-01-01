@@ -1083,11 +1083,11 @@ def unnamed.CompressionStreamMemoryOwner.as_allocator_opaque_value (this : Ptr) 
 
 /-- `node::(anonymous namespace)::ZstdDecompressContext::Close`, src/node_zlib.cc:1921 -/
 def unnamed.ZstdDecompressContext.Close (through : Through) (this : Ptr) : M Unit := do
-  std.unique_ptr.reset_32 through (this +ₚ at_unnamed_ZstdDecompressContext_dctx) Ptr.null -- :1922
+  std.unique_ptr.reset_39 through (this +ₚ at_unnamed_ZstdDecompressContext_dctx) Ptr.null -- :1922
 
 /-- `node::(anonymous namespace)::ZstdCompressContext::Close`, src/node_zlib.cc:1783 -/
 def unnamed.ZstdCompressContext.Close (through : Through) (this : Ptr) : M Unit := do
-  std.unique_ptr.reset_30 through (this +ₚ at_unnamed_ZstdCompressContext_cctx) Ptr.null -- :1784
+  std.unique_ptr.reset_40 through (this +ₚ at_unnamed_ZstdCompressContext_cctx) Ptr.null -- :1784
 
 /-- `node::GZIP_HEADER_ID1`, src/node_zlib.cc:164 -/
 def node.GZIP_HEADER_ID1 : M UInt8 := do

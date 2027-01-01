@@ -5,7 +5,7 @@ import NodeProgram.Gen.DepsV8IncludeV8PersistentHandleHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
 import NodeProgram.Gen.SrcNodeBuiltinsHeader2
 import NodeProgram.Gen.SrcBaseObjectInlHeader2
-import NodeProgram.Gen.SrcNodeOptionsHeader2
+import NodeProgram.Gen.SrcNodeOptionsHeader
 import NodeProgram.Gen.SrcNodeWatchdog
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -150,6 +150,113 @@ def std.construct_at_220 (outside : Outside) (location : Ptr) (args : Ptr) : M P
 def std.construct_at_219 (outside : Outside) (location : Ptr) (args : Ptr) : M Ptr := do
   let mut location' : Ptr := location
   let t1 : Ptr ← std.construct_at_220 outside location' args -- :48
+  return t1
+
+/-- `std::construct_at`, __memory/construct_at.h:38 -/
+def std.construct_at_244 (location : Ptr) (args : Ptr) (args' : Ptr) : M Ptr := do
+  let mut location' : Ptr := location
+  let t1 : Ptr := location' -- :40
+  blankOut size_of_node_options_parser_OptionsParser_BitFieldOptionField t1
+  let t2 : Ptr ← load Ptr args
+  let t3 : Ptr ← load Ptr args'
+  OptionsParser.BitFieldOptionField.BitFieldOptionField_714 t1 t2 t3
+  return t1
+
+/-- `std::__construct_at`, __memory/construct_at.h:46 -/
+def std.construct_at_243 (location : Ptr) (args : Ptr) (args' : Ptr) : M Ptr := do
+  let mut location' : Ptr := location
+  let t1 : Ptr ← std.construct_at_244 location' args args' -- :48
+  return t1
+
+/-- `std::construct_at`, __memory/construct_at.h:38 -/
+def std.construct_at_240 (location : Ptr) (args : Ptr) : M Ptr := do
+  let mut location' : Ptr := location
+  let t1 : Ptr := location' -- :40
+  blankOut size_of_node_options_parser_OptionsParser_SimpleOptionField_string t1
+  let t2 : Int64 ← load Int64 args
+  OptionsParser.SimpleOptionField_string.SimpleOptionField_697 t1 t2
+  return t1
+
+/-- `std::__construct_at`, __memory/construct_at.h:46 -/
+def std.construct_at_239 (location : Ptr) (args : Ptr) : M Ptr := do
+  let mut location' : Ptr := location
+  let t1 : Ptr ← std.construct_at_240 location' args -- :48
+  return t1
+
+/-- `std::construct_at`, __memory/construct_at.h:38 -/
+def std.construct_at_242 (location : Ptr) (args : Ptr) : M Ptr := do
+  let mut location' : Ptr := location
+  let t1 : Ptr := location' -- :40
+  blankOut size_of_node_options_parser_OptionsParser_SimpleOptionField_long t1
+  let t2 : Int64 ← load Int64 args
+  OptionsParser.SimpleOptionField_long.SimpleOptionField_697 t1 t2
+  return t1
+
+/-- `std::__construct_at`, __memory/construct_at.h:46 -/
+def std.construct_at_241 (location : Ptr) (args : Ptr) : M Ptr := do
+  let mut location' : Ptr := location
+  let t1 : Ptr ← std.construct_at_242 location' args -- :48
+  return t1
+
+/-- `std::construct_at`, __memory/construct_at.h:38 -/
+def std.construct_at_238 (location : Ptr) (args : Ptr) : M Ptr := do
+  let mut location' : Ptr := location
+  let t1 : Ptr := location' -- :40
+  blankOut size_of_node_options_parser_OptionsParser_SimpleOptionField_vector t1
+  let t2 : Int64 ← load Int64 args
+  OptionsParser.SimpleOptionField_vector.SimpleOptionField_697 t1 t2
+  return t1
+
+/-- `std::__construct_at`, __memory/construct_at.h:46 -/
+def std.construct_at_237 (location : Ptr) (args : Ptr) : M Ptr := do
+  let mut location' : Ptr := location
+  let t1 : Ptr ← std.construct_at_238 location' args -- :48
+  return t1
+
+/-- `std::construct_at`, __memory/construct_at.h:38 -/
+def std.construct_at_258 (location : Ptr) (args : Ptr) (args' : Ptr) : M Ptr := do
+  let mut location' : Ptr := location
+  let t1 : Ptr := location' -- :40
+  blankOut size_of_node_options_parser_OptionsParser_BitFieldOptionField t1
+  let t2 : Ptr ← load Ptr args
+  let t3 : Ptr ← load Ptr args'
+  OptionsParser.BitFieldOptionField.BitFieldOptionField_714_2 t1 t2 t3
+  return t1
+
+/-- `std::__construct_at`, __memory/construct_at.h:46 -/
+def std.construct_at_257 (location : Ptr) (args : Ptr) (args' : Ptr) : M Ptr := do
+  let mut location' : Ptr := location
+  let t1 : Ptr ← std.construct_at_258 location' args args' -- :48
+  return t1
+
+/-- `std::construct_at`, __memory/construct_at.h:38 -/
+def std.construct_at_256 (location : Ptr) (args : Ptr) : M Ptr := do
+  let mut location' : Ptr := location
+  let t1 : Ptr := location' -- :40
+  blankOut size_of_node_options_parser_OptionsParser_SimpleOptionField_long t1
+  let t2 : Int64 ← load Int64 args
+  OptionsParser.SimpleOptionField_long.SimpleOptionField_697_2 t1 t2
+  return t1
+
+/-- `std::__construct_at`, __memory/construct_at.h:46 -/
+def std.construct_at_255 (location : Ptr) (args : Ptr) : M Ptr := do
+  let mut location' : Ptr := location
+  let t1 : Ptr ← std.construct_at_256 location' args -- :48
+  return t1
+
+/-- `std::construct_at`, __memory/construct_at.h:38 -/
+def std.construct_at_254 (location : Ptr) (args : Ptr) : M Ptr := do
+  let mut location' : Ptr := location
+  let t1 : Ptr := location' -- :40
+  blankOut size_of_node_options_parser_OptionsParser_SimpleOptionField_string t1
+  let t2 : Int64 ← load Int64 args
+  OptionsParser.SimpleOptionField_string.SimpleOptionField_697_2 t1 t2
+  return t1
+
+/-- `std::__construct_at`, __memory/construct_at.h:46 -/
+def std.construct_at_253 (location : Ptr) (args : Ptr) : M Ptr := do
+  let mut location' : Ptr := location
+  let t1 : Ptr ← std.construct_at_254 location' args -- :48
   return t1
 
 /-- `std::construct_at`, __memory/construct_at.h:38 -/

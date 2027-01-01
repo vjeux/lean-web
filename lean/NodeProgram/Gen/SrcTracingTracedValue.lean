@@ -248,7 +248,7 @@ def tracing.TracedValue.TracedValue_114 (this : Ptr) (root_is_array : Bool) : M 
 def tracing.TracedValue.Create (through : Through) (result : Ptr) : M Unit := do
   let t1 : Ptr ← alloc size_of_node_tracing_TracedValue -- :107
   tracing.TracedValue.TracedValue_114 t1 false
-  std.unique_ptr.unique_ptr_202_68 through result t1
+  std.unique_ptr.unique_ptr_202_76 through result t1
   return ()
 
 /-- `node::tracing::TracedValue::EndArray`, src/tracing/traced_value.cc:196 -/
@@ -277,8 +277,8 @@ def tracing.AsyncWrapArgs.Cast (through : Through) (result : Ptr) (this : Ptr) :
   let t3 : Ptr ← std.unique_ptr.operatorMinusMore data' -- :236
   let t4 : Int64 ← load Int64 (this +ₚ at_tracing_AsyncWrapArgs_trigger_async_id)
   tracing.TracedValue.SetInteger t3 (Ptr.to 22007 0) (cast Int32 t4)
-  std.unique_ptr.unique_ptr_229_3 through result data' -- :237
-  std.unique_ptr.end_unique_ptr_159 through data'
+  std.unique_ptr.unique_ptr_229_5 through result data' -- :237
+  std.unique_ptr.end_unique_ptr_233 through data'
   return ()
 
 /-- `node::tracing::TracedValue::SetString`, src/tracing/traced_value.cc:137 -/

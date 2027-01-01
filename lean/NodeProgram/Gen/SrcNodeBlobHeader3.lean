@@ -4,7 +4,7 @@ import NodeProgram.Gen.DepsV8IncludeV8PersistentHandleHeader
 import NodeProgram.Gen.SrcBaseObjectInlHeader4
 import NodeProgram.Gen.SrcAsyncWrap11
 import NodeProgram.Gen.SrcNodeSnapshotableHeader2
-import NodeProgram.Gen.LibraryUnorderedMap5
+import NodeProgram.Gen.LibraryUnorderedMap7
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -18,7 +18,7 @@ open Node.Cpp
 /-- `node::BlobBindingData::~BlobBindingData`, src/node_blob.h:116 -/
 def node.BlobBindingData.end_BlobBindingData (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   store this (Ptr.code 2748)
-  std.unordered_map.end_unordered_map_10 outside through (this +ₚ at_node_BlobBindingData_data_objects) -- :116
+  std.unordered_map.end_unordered_map_16 outside through (this +ₚ at_node_BlobBindingData_data_objects) -- :116
   node.SnapshotableObject.end_SnapshotableObject outside through this
 
 /-- `node::Blob::Reader::~Reader`, src/node_blob.h:76 -/

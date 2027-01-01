@@ -25,7 +25,7 @@ def node.AliasedStruct_SessionJSFields.AliasedStruct_14 (outside : Outside) (thr
   let t1 : Ptr ← alloc size_of_std_unique_ptr_60 -- :18
   outside.v8.v8_ArrayBuffer_NewBackingStore t1 isolate' (12 : UInt64) v8.BackingStoreInitializationMode.kZeroInitialized v8.BackingStoreOnFailureMode.kOutOfMemory
   let t2 : Ptr ← std.shared_ptr_BackingStore.operatorIs_598_2 through (this +ₚ at_node_AliasedStruct_SessionJSFields_store) t1
-  std.unique_ptr.end_unique_ptr_94 outside t1
+  std.unique_ptr.end_unique_ptr_99 outside t1
   let t3 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (this +ₚ at_node_AliasedStruct_SessionJSFields_store) -- :19
   let t4 : Ptr ← outside.v8.v8_BackingStore_Data t3
   let t5 : Ptr := t4

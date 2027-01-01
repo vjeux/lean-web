@@ -29,15 +29,15 @@ import NodeProgram.Gen.SrcStreamBaseInlHeader
 import NodeProgram.Gen.SrcNodeHttpCommonHeader
 import NodeProgram.Gen.SrcNodeHttp2
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader5
+import NodeProgram.Gen.SrcEnvInlHeader4
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader6
 import NodeProgram.Gen.LibraryUnorderedMap3
-import NodeProgram.Gen.SrcEnvInlHeader5
-import NodeProgram.Gen.SrcDebugUtilsInlHeader11
 import NodeProgram.Gen.SrcAsyncWrap11
 import NodeProgram.Gen.SrcStreamBaseInlHeader2
+import NodeProgram.Gen.SrcDebugUtilsInlHeader11
 import NodeProgram.Gen.SrcNodeHttp23
 import NodeProgram.Gen.SrcEnvInlHeader7
-import NodeProgram.Gen.SrcDebugUtilsInlHeader14
+import NodeProgram.Gen.SrcDebugUtilsInlHeader12
 import NodeProgram.Gen.LibraryVectorVectorHeader8
 import NodeProgram.Gen.SrcStreamBase3
 import NodeProgram.Gen.SrcNodeHttp25
@@ -720,13 +720,13 @@ def http2.Http2Stream.EmitStatistics (outside : Outside) (through : Through) (th
   let t8 : Ptr ← node.BaseObject.env this
   let t9 : UInt64 ← node.Environment.time_origin t8
   store t7 (Double.sub start (Double.div (Double.ofWhole t9) (Double.ofFraction (10 * 10 ^ 5) 1)))
-  std.make_unique_98 entry (Ptr.to 14411 0) t7 duration' (this +ₚ at_http2_Http2Stream_statistics)
+  std.make_unique_103 entry (Ptr.to 14411 0) t7 duration' (this +ₚ at_http2_Http2Stream_statistics)
   let t10 : Ptr ← node.BaseObject.env this -- :787
   let t11 : Ptr ← alloc size_of_node_http2_Http2Stream_EmitStatistics
-  std.unique_ptr.unique_ptr_221_20 t11 entry
+  std.unique_ptr.unique_ptr_221_21 t11 entry
   node.Environment.SetImmediate_46 through t10 t11 node.CallbackFlags.kRefed
   Http2Stream.EmitStatistics.lambda t11
-  std.unique_ptr.end_unique_ptr_126 entry
+  std.unique_ptr.end_unique_ptr_157 entry
 
 /-- `node::http2::Http2Stream::FlushRstStream`, src/node_http2.cc:2735 -/
 def http2.Http2Stream.FlushRstStream (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
@@ -1100,7 +1100,7 @@ def http2.Http2Session.ClearOutgoing.part_2031 (outside : Outside) (through : Th
   let t4 : UInt64 := (cast UInt64 (0 : Int32)) -- :2032
   store (this +ₚ at_http2_Http2Session_outgoing_length) t4
   let current_outgoing_buffers_ : Ptr ← alloc size_of_std_vector_11 -- :2034
-  std.vector.vector_133_9 outside through current_outgoing_buffers_
+  std.vector.vector_133_12 outside through current_outgoing_buffers_
   std.vector_double_allocator.swap current_outgoing_buffers_ (this +ₚ at_http2_Http2Session_outgoing_buffers) -- :2035
   let range3 : Ptr := current_outgoing_buffers_ -- :2036
   let begin3 : Ptr ← alloc size_of_std_wrap_iter_56
@@ -1108,7 +1108,7 @@ def http2.Http2Session.ClearOutgoing.part_2031 (outside : Outside) (through : Th
   let end3 : Ptr ← alloc size_of_std_wrap_iter_56
   std.vector_export_entry_allocator.end__354 end3 range3
   http2.Http2Session.ClearOutgoing.loop_2036 outside through begin3 end3 -- :2036
-  std.vector.end_vector_12 outside through current_outgoing_buffers_
+  std.vector.end_vector_15 outside through current_outgoing_buffers_
   return ()
 
 /-- `node::http2::Http2Session::ClearOutgoing`, src/node_http2.cc:2025 :2055 -/

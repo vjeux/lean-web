@@ -2,12 +2,42 @@
 import NodeProgram.Gen.LibraryString
 import NodeProgram.Gen.LibraryStringView
 import NodeProgram.Gen.LibraryString2
+import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
+import NodeProgram.Gen.SrcUtilHeader
+import NodeProgram.Gen.SrcBaseObjectInlHeader
+import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
+import NodeProgram.Gen.SrcDebugUtilsInlHeader2
+import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
+import NodeProgram.Gen.LibraryAtomicAtomicHeader
 import NodeProgram.Gen.SrcEnvInlHeader
-import NodeProgram.Gen.SrcDebugUtilsInlHeader5
+import NodeProgram.Gen.LibraryAtomicMemoryOrderHeader
+import NodeProgram.Gen.DepsV8IncludeV8PersistentHandleHeader
+import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
+import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
+import NodeProgram.Gen.SrcBaseObjectInlHeader3
+import NodeProgram.Gen.SrcReqWrapHeader
+import NodeProgram.Gen.DepsUvSrcUnixFs
+import NodeProgram.Gen.SrcEnvInlHeader2
+import NodeProgram.Gen.SrcTracingTraceEventLegacyInlHeader
+import NodeProgram.Gen.SrcTracingTraceEventHelperHeader
+import NodeProgram.Gen.SrcBaseObjectInlHeader4
+import NodeProgram.Gen.SrcNodeFile
 import NodeProgram.Gen.SrcEnvInlHeader3
-import NodeProgram.Gen.SrcNodeFileInlHeader3
+import NodeProgram.Gen.DepsUvSrcUnixFs3
+import NodeProgram.Gen.SrcNodeFile2
+import NodeProgram.Gen.SrcStreamBaseHeader
+import NodeProgram.Gen.DepsV8IncludeV8PersistentHandleHeader2
+import NodeProgram.Gen.SrcAsyncWrap11
+import NodeProgram.Gen.SrcEnvInlHeader6
+import NodeProgram.Gen.SrcAsyncWrapInlHeader2
+import NodeProgram.Gen.SrcReqWrapInlHeader2
+import NodeProgram.Gen.SrcEnvInlHeader7
+import NodeProgram.Gen.SrcNodeFileInlHeader2
+import NodeProgram.Gen.SrcDebugUtilsInlHeader12
+import NodeProgram.Gen.SrcNodeFile8
+import NodeProgram.Gen.LibraryMemoryUniquePtrHeader10
 import NodeProgram.Gen.SrcNodeErrorsHeader6
-import NodeProgram.Gen.SrcNodeFileInlHeader4
+import NodeProgram.Gen.SrcNodeFileInlHeader3
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -37,6 +67,246 @@ def fs.AfterMkstempImpl.operatorCall (outside : Outside) (through : Through) (re
   store (t9 +ₚ 16) t5
   node.fs.MkstempFileHandle outside through result t9
   return ()
+
+/-- `node::fs::FSReqCallback::Resolve`, src/node_file.cc:779 -/
+def fs.FSReqCallback.Resolve (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
+  let argv : Ptr ← alloc (2 * size_of_v8_Local_Value) -- :780
+  let t1 : Ptr ← alloc size_of_v8_Local_Primitive
+  let t2 : Ptr ← node.BaseObject.env this
+  let t3 : Ptr ← node.Environment.isolate t2
+  outside.v8.v8_Null t1 t3
+  v8.Local_Value.Local_380 argv t1
+  v8.Local_Value.Local_360_2 (argv +ₚ 8) value
+  let t4 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :781
+  let t5 : Ptr ← alloc size_of_v8_Local_String
+  let t6 : Ptr ← node.BaseObject.env this
+  node.Environment.oncomplete_string t5 t6
+  let t7 : Ptr ← v8.Local_Value.operatorMinusMore value
+  let t8 : Bool ← outside.v8.v8_Value_IsUndefined t7
+  let mut t9 : UInt64 := (default : UInt64)
+  if t8 then
+    t9 := (cast UInt64 (1 : Int32))
+  else
+    let t10 : UInt64 ← node.arraysize_5 argv
+    t9 := t10
+  let t11 : UInt64 := t9
+  node.AsyncWrap.MakeCallback_74 outside through t4 this t5 (cast Int32 t11) argv
+
+/-- `node::fs::FSReqCallback::Reject`, src/node_file.cc:767 -/
+def fs.FSReqCallback.Reject (outside : Outside) (through : Through) (this : Ptr) (reject : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :768
+  let t2 : Ptr ← alloc size_of_v8_Local_String
+  let t3 : Ptr ← node.BaseObject.env this
+  node.Environment.oncomplete_string t2 t3
+  node.AsyncWrap.MakeCallback_74 outside through t1 this t2 (1 : Int32) reject
+
+/-- `node::fs::FileHandleReadWrap::FileHandleReadWrap`, src/node_file.cc:607 -/
+def fs.FileHandleReadWrap.FileHandleReadWrap_607 (outside : Outside) (through : Through) (this : Ptr) (handle' : Ptr) (obj : Ptr) : M Unit := do
+  let mut handle'2 : Ptr := handle'
+  let t1 : Ptr ← node.BaseObject.env handle'2
+  let t2 : Ptr ← alloc size_of_v8_Local_Object
+  v8.Local_Object.Local_360 t2 obj
+  node.ReqWrap_uv_fs_s.ReqWrap_18 outside through this t1 t2 node.AsyncWrap.PROVIDER_FSREQCALLBACK
+  store this (Ptr.code 2803)
+  store (this +ₚ 72) (Ptr.code 2804)
+  store (this +ₚ at_fs_FileHandleReadWrap_file_handle) handle'2
+  node.BaseObjectPtrImpl_FileHandle_0.BaseObjectPtrImpl_188 (this +ₚ at_fs_FileHandleReadWrap_in_flight_handle)
+
+/-- `node::fs::FileHandle::CloseReq::CloseReq`, src/node_file.cc:467 -/
+def FileHandle.CloseReq.CloseReq_467 (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) (obj : Ptr) (promise : Ptr) (ref : Ptr) : M Unit := do
+  let mut env' : Ptr := env
+  let t1 : Ptr ← alloc size_of_v8_Local_Object
+  v8.Local_Object.Local_360 t1 obj
+  node.ReqWrap_uv_fs_s.ReqWrap_18 outside through this env' t1 node.AsyncWrap.PROVIDER_FILEHANDLECLOSEREQ
+  store this (Ptr.code 2805)
+  store (this +ₚ 72) (Ptr.code 2806)
+  zero size_of_v8_Global_Promise (this +ₚ at_FileHandle_CloseReq_promise)
+  v8.Global_Promise.Global_354 (this +ₚ at_FileHandle_CloseReq_promise)
+  zero size_of_v8_Global_Value (this +ₚ at_FileHandle_CloseReq_ref)
+  v8.Global_Value.Global_354 (this +ₚ at_FileHandle_CloseReq_ref)
+  let t2 : Ptr ← node.Environment.isolate env' -- :472
+  v8.PersistentBase_Promise.Reset_461 outside (this +ₚ at_FileHandle_CloseReq_promise) t2 promise
+  let t3 : Ptr ← node.Environment.isolate env' -- :473
+  v8.PersistentBase_Value.Reset_461 outside (this +ₚ at_FileHandle_CloseReq_ref) t3 ref
+
+/-- `node::fs::FileHandle::ClosePromise`, src/node_file.cc:492 :509 -/
+def fs.FileHandle.ClosePromise.from_509 (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (isolate : Ptr) (scope : Ptr) (maybe_resolver : Ptr) : M Unit := do
+  let resolver : Ptr ← alloc size_of_v8_Local_Resolver -- :509
+  v8.Local_Resolver.Local_371 resolver
+  let t19 : Bool ← v8.MaybeLocal_Resolver.ToLocal maybe_resolver resolver -- :510
+  if (!t19) then
+    zero size_of_v8_MaybeLocal_Promise result
+    v8.MaybeLocal_Promise.MaybeLocal_739 result
+    v8.EscapableHandleScope.end_EscapableHandleScope outside scope
+    return ()
+  let promise : Ptr ← alloc size_of_v8_Local_Promise -- :511
+  v8.Local_Resolver.As promise resolver
+  let close_req_obj : Ptr ← alloc size_of_v8_Local_Object -- :513
+  v8.Local_Object.Local_371 close_req_obj
+  let t20 : Ptr ← alloc size_of_v8_MaybeLocal_Object -- :514
+  let t21 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
+  let t22 : Ptr ← node.BaseObject.env this
+  node.Environment.fdclose_constructor_template t21 t22
+  let t23 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore t21
+  let t24 : Ptr ← alloc size_of_v8_Local_Context
+  let t25 : Ptr ← node.BaseObject.env this
+  node.Environment.context through t24 t25
+  outside.v8.v8_ObjectTemplate_NewInstance t20 t23 t24
+  let t26 : Bool ← v8.MaybeLocal_Object.ToLocal t20 close_req_obj
+  if (!t26) then
+    zero size_of_v8_MaybeLocal_Promise result -- :518
+    v8.MaybeLocal_Promise.MaybeLocal_739 result
+    v8.EscapableHandleScope.end_EscapableHandleScope outside scope
+    return ()
+  let t27 : Bool := true -- :520
+  store (this +ₚ at_fs_FileHandle_closing) t27
+  let t28 : Ptr ← alloc size_of_v8_Local_Object -- :521
+  node.BaseObject.object_51 outside t28 this
+  let t29 : Ptr ← v8.Local_Object.operatorMinusMore t28
+  let t30 : Ptr ← alloc size_of_v8_Local_Data
+  let t31 : Ptr ← alloc size_of_v8_Local_Promise
+  v8.Local_Promise.Local_360 t31 promise
+  v8.Local_Data.Local_380_12 t30 t31
+  outside.v8.v8_Object_SetInternalField t29 (cast Int32 fs.FileHandle.kClosingPromiseSlot) t30
+  let t32 : Ptr ← alloc size_of_node_fs_FileHandle_CloseReq -- :523
+  let t33 : Ptr ← node.BaseObject.env this
+  let t34 : Ptr ← alloc size_of_v8_Local_Object
+  v8.Local_Object.Local_360 t34 close_req_obj
+  let t35 : Ptr ← alloc size_of_v8_Local_Promise
+  v8.Local_Promise.Local_360 t35 promise
+  let t36 : Ptr ← alloc size_of_v8_Local_Value
+  let t37 : Ptr ← alloc size_of_v8_Local_Object
+  node.BaseObject.object_51 outside t37 this
+  v8.Local_Value.Local_380_2 t36 t37
+  FileHandle.CloseReq.CloseReq_467 outside through t32 t33 t34 t35 t36
+  let mut req : Ptr := t32
+  let t38 : Ptr ← alloc size_of_node_fs_FileHandle_ClosePromise -- :524
+  let t39 : Ptr ← FileHandle.ClosePromise.operator_void_CallStarCalluv_fs_s_Star t38
+  let mut AfterClose : Ptr := t39
+  let t40 : Int32 ← load Int32 (this +ₚ at_fs_FileHandle_fd) -- :541
+  let t41 : Int32 ← negate (1 : Int32)
+  if (!(t40 != t41)) then
+    let t42 : Bool ← load Bool (Ptr.to 14142 0)
+    if !t42 then
+      store ((Ptr.to 14140 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 14141 0)
+      store ((Ptr.to 14140 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 14090 0)
+      store ((Ptr.to 14140 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14128 0)
+      store (Ptr.to 14142 0) true
+    node.Assert outside through (Ptr.to 14140 0)
+    stop (.check "line 541")
+  let from_542 : Unit ← fs.FileHandle.ClosePromise.from_542 outside through result this isolate scope promise req AfterClose -- :542
+  return from_542
+
+/-- `node::fs::FileHandle::ClosePromise`, src/node_file.cc:492 -/
+def fs.FileHandle.ClosePromise (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) : M Unit := do
+  let t1 : Ptr ← node.BaseObject.env this -- :493
+  let t2 : Ptr ← node.Environment.isolate t1
+  let mut isolate : Ptr := t2
+  let scope : Ptr ← alloc size_of_v8_EscapableHandleScope -- :494
+  v8.EscapableHandleScope.EscapableHandleScope_840 outside scope isolate
+  let context : Ptr ← alloc size_of_v8_Local_Context -- :495
+  let t3 : Ptr ← node.BaseObject.env this
+  node.Environment.context through context t3
+  let close_resolver : Ptr ← alloc size_of_v8_Local_Value -- :497
+  let t4 : Ptr ← alloc size_of_v8_Local_Data
+  let t5 : Ptr ← alloc size_of_v8_Local_Object
+  node.BaseObject.object_51 outside t5 this
+  let t6 : Ptr ← v8.Local_Object.operatorMinusMore t5
+  outside.v8.v8_Object_GetInternalField t4 t6 (cast Int32 fs.FileHandle.kClosingPromiseSlot)
+  v8.Local_Data.As close_resolver t4
+  let t7 : Ptr ← v8.Local_Value.operatorMinusMore close_resolver -- :499
+  let t8 : Bool ← outside.v8.v8_Value_IsPromise t7
+  if t8 then
+    let t9 : Ptr ← alloc size_of_v8_Local_Promise -- :500
+    v8.Local_Value.As_12 t9 close_resolver
+    v8.MaybeLocal_Promise.MaybeLocal_745 result t9
+    v8.EscapableHandleScope.end_EscapableHandleScope outside scope
+    return ()
+  let t10 : Bool ← load Bool (this +ₚ at_fs_FileHandle_closed) -- :503
+  if (!(!t10)) then
+    let t11 : Bool ← load Bool (Ptr.to 14127 0)
+    if !t11 then
+      store ((Ptr.to 14124 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 14125 0)
+      store ((Ptr.to 14124 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 14126 0)
+      store ((Ptr.to 14124 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14128 0)
+      store (Ptr.to 14127 0) true
+    node.Assert outside through (Ptr.to 14124 0)
+    stop (.check "line 503")
+  let t12 : Bool ← load Bool (this +ₚ at_fs_FileHandle_closing) -- :504
+  if (!(!t12)) then
+    let t13 : Bool ← load Bool (Ptr.to 14131 0)
+    if !t13 then
+      store ((Ptr.to 14129 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 14130 0)
+      store ((Ptr.to 14129 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12425 0)
+      store ((Ptr.to 14129 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14128 0)
+      store (Ptr.to 14131 0) true
+    node.Assert outside through (Ptr.to 14129 0)
+    stop (.check "line 504")
+  let t14 : Bool ← load Bool (this +ₚ at_fs_FileHandle_reading) -- :505
+  if (!(!t14)) then
+    let t15 : Bool ← load Bool (Ptr.to 14135 0)
+    if !t15 then
+      store ((Ptr.to 14132 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 14133 0)
+      store ((Ptr.to 14132 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 14134 0)
+      store ((Ptr.to 14132 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14128 0)
+      store (Ptr.to 14135 0) true
+    node.Assert outside through (Ptr.to 14132 0)
+    stop (.check "line 505")
+  let maybe_resolver : Ptr ← alloc size_of_v8_MaybeLocal_Resolver -- :507
+  let t16 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t16 context
+  outside.v8.v8_Promise_Resolver_New maybe_resolver t16
+  let t17 : Bool ← v8.MaybeLocal_Resolver.IsEmpty maybe_resolver -- :508
+  if (!(!t17)) then
+    let t18 : Bool ← load Bool (Ptr.to 14139 0)
+    if !t18 then
+      store ((Ptr.to 14136 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 14137 0)
+      store ((Ptr.to 14136 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 14138 0)
+      store ((Ptr.to 14136 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14128 0)
+      store (Ptr.to 14139 0) true
+    node.Assert outside through (Ptr.to 14136 0)
+    stop (.check "line 508")
+  let from_509 : Unit ← fs.FileHandle.ClosePromise.from_509 outside through result this isolate scope maybe_resolver -- :509
+  return from_509
+
+/-- `node::fs::FileHandle::Close`, src/node_file.cc:552 -/
+def fs.FileHandle.Close_552 (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let fd : Ptr ← alloc 8 -- :553
+  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :554
+  let t2 : Ptr ← alloc size_of_v8_Local_Object
+  v8.FunctionCallbackInfo_Value.This t2 args
+  v8.Local_Value.Local_380_2 t1 t2
+  let t3 : Ptr ← node.BaseObject.FromJSObject_100 outside t1
+  let t4 : Ptr := t3
+  store fd t4
+  let t5 : Ptr ← load Ptr fd
+  if (t5 == Ptr.null) then
+    return ()
+  let ret : Ptr ← alloc size_of_v8_Local_Promise -- :555
+  v8.Local_Promise.Local_371 ret
+  let t6 : Ptr ← alloc size_of_v8_MaybeLocal_Promise -- :556
+  let t7 : Ptr ← load Ptr fd
+  fs.FileHandle.ClosePromise outside through t6 t7
+  let t8 : Bool ← v8.MaybeLocal_Promise.ToLocal t6 ret
+  if (!t8) then
+    return ()
+  let t9 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :557
+  v8.FunctionCallbackInfo_Value.GetReturnValue t9 args
+  let t10 : Ptr ← alloc size_of_v8_Local_Promise
+  v8.Local_Promise.Local_360 t10 ret
+  outside.v8.v8_ReturnValue_Set_7 t9 t10
+
+/-- `node::fs::FileHandle::CloseReq::~CloseReq`, src/node_file.cc:476 -/
+def FileHandle.CloseReq.end_CloseReq (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
+  store this (Ptr.code 2805)
+  store (this +ₚ 72) (Ptr.code 2806)
+  let t1 : Ptr ← node.ReqWrap_uv_fs_s.req this -- :477
+  uv_fs_req_cleanup outside through t1
+  v8.PersistentBase_Promise.Reset_449 outside (this +ₚ at_FileHandle_CloseReq_promise) -- :478
+  v8.PersistentBase_Value.Reset_449 outside (this +ₚ at_FileHandle_CloseReq_ref) -- :479
+  v8.Global_Value.end_Global outside (this +ₚ at_FileHandle_CloseReq_ref)
+  v8.Global_Promise.end_Global outside (this +ₚ at_FileHandle_CloseReq_promise)
+  node.ReqWrap_uv_fs_s.end_ReqWrap outside through this
 
 /-- `node::fs::FileHandle::Close::::operator()`, src/node_file.cc:410 -/
 def FileHandle.Close.operatorCall (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) : M Unit := do
@@ -70,5 +340,152 @@ def FileHandle.Close.operatorCall (outside : Outside) (through : Through) (this 
   std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 14147 0)
   node.THROW_ERR_INVALID_STATE_5 outside through env' t8 (this +ₚ at_Close_err_detail_fd) filename
   outside.v8.v8_HandleScope_end_HandleScope handle_scope
+
+/-- `node::fs::FileHandle::Close`, src/node_file.cc:380 -/
+def fs.FileHandle.Close_380 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
+  let t1 : Bool ← load Bool (this +ₚ at_fs_FileHandle_closed) -- :381
+  let mut t3 : Bool := t1
+  if !t3 then
+    let t2 : Bool ← load Bool (this +ₚ at_fs_FileHandle_closing)
+    t3 := t2
+  let t4 : Bool := t3
+  if t4 then
+    return ()
+  let req : Ptr ← alloc size_of_uv_fs_s -- :383
+  let t5 : Int32 ← load Int32 (this +ₚ at_fs_FileHandle_fd) -- :384
+  let t6 : Int32 ← negate (1 : Int32)
+  if (!(t5 != t6)) then
+    let t7 : Bool ← load Bool (Ptr.to 14154 0)
+    if !t7 then
+      store ((Ptr.to 14152 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 14153 0)
+      store ((Ptr.to 14152 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 14090 0)
+      store ((Ptr.to 14152 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14155 0)
+      store (Ptr.to 14154 0) true
+    node.Assert outside through (Ptr.to 14152 0)
+    stop (.check "line 384")
+  let t8 : Ptr ← alloc size_of_node_fs_FileHandle_Close -- :385
+  let t9 : Bool ← FileHandle.Close.operatorCall_3 through t8
+  if t9 then
+    let t10 : Bool ← load Bool (Ptr.to 14157 0)
+    if !t10 then
+      std.atomic_long.atomic_241 (Ptr.to 14156 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 14157 0) true
+    let mut trace_event_unique_category_group_enabled385 : Ptr := (default : Ptr)
+    let t11 : UInt32 ← std.memory_order_seq_cst_33
+    let t12 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 14156 0) t11
+    let t13 : Ptr := (pointerOf (cast UInt64 t12))
+    trace_event_unique_category_group_enabled385 := t13
+    if (!(trace_event_unique_category_group_enabled385 != Ptr.null)) then
+      let t14 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 12998 0)
+      let t15 : Ptr := t14
+      trace_event_unique_category_group_enabled385 := t15
+      let t16 : UInt64 ← numberOf trace_event_unique_category_group_enabled385
+      let t17 : UInt32 ← std.memory_order_seq_cst_33
+      std.atomic_base_long_0.store__57 (Ptr.to 14156 0) (cast Int64 t16) t17
+    let t18 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled385
+    if (isTrue ((cast Int32 t18) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
+      let t19 : UInt64 ← node.tracing.kNoId_25
+      let t20 : UInt64 ← node.tracing.kNoId_25
+      let t21 : UInt64 ← node.tracing.AddTraceEvent through (66 : Int8) trace_event_unique_category_group_enabled385 (Ptr.to 13003 0) Ptr.null t19 t20 (cast UInt32 (0 : Int32))
+  let t22 : Ptr ← node.BaseObject.env this -- :386
+  let t23 : Ptr ← node.Environment.event_loop t22
+  let t24 : Int32 ← load Int32 (this +ₚ at_fs_FileHandle_fd)
+  let t25 : Int32 ← uv_fs_close outside through t23 req t24 Ptr.null
+  let mut ret : Int32 := t25
+  let t26 : Ptr ← alloc size_of_node_fs_FileHandle_Close -- :387
+  let t27 : Bool ← FileHandle.Close.operatorCall_2 through t26
+  if t27 then
+    let t28 : Bool ← load Bool (Ptr.to 14159 0)
+    if !t28 then
+      std.atomic_long.atomic_241 (Ptr.to 14158 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 14159 0) true
+    let mut trace_event_unique_category_group_enabled387 : Ptr := (default : Ptr)
+    let t29 : UInt32 ← std.memory_order_seq_cst_33
+    let t30 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 14158 0) t29
+    let t31 : Ptr := (pointerOf (cast UInt64 t30))
+    trace_event_unique_category_group_enabled387 := t31
+    if (!(trace_event_unique_category_group_enabled387 != Ptr.null)) then
+      let t32 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 12998 0)
+      let t33 : Ptr := t32
+      trace_event_unique_category_group_enabled387 := t33
+      let t34 : UInt64 ← numberOf trace_event_unique_category_group_enabled387
+      let t35 : UInt32 ← std.memory_order_seq_cst_33
+      std.atomic_base_long_0.store__57 (Ptr.to 14158 0) (cast Int64 t34) t35
+    let t36 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled387
+    if (isTrue ((cast Int32 t36) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
+      let t37 : UInt64 ← node.tracing.kNoId_25
+      let t38 : UInt64 ← node.tracing.kNoId_25
+      let t39 : UInt64 ← node.tracing.AddTraceEvent through (69 : Int8) trace_event_unique_category_group_enabled387 (Ptr.to 13003 0) Ptr.null t37 t38 (cast UInt32 (0 : Int32))
+  uv_fs_req_cleanup outside through req -- :388
+  let detail' : Ptr ← alloc size_of_node_fs_FileHandle_Close_err_detail -- :396
+  store (detail' +ₚ at_Close_err_detail_ret) ret
+  let t40 : Int32 ← load Int32 (this +ₚ at_fs_FileHandle_fd)
+  store (detail' +ₚ at_Close_err_detail_fd) t40
+  std.basic_string_char_char_traits_allocator.basic_string_1022 (detail' +ₚ at_Close_err_detail_name) (this +ₚ at_fs_FileHandle_original_name)
+  fs.FileHandle.AfterClose through this -- :398
+  let t41 : Ptr ← node.BaseObject.env this -- :410
+  let t42 : Ptr ← alloc size_of_node_fs_FileHandle_Close_2
+  Close.err_detail.err_detail_390_2 t42 detail'
+  node.Environment.SetImmediate_40 through t41 t42 node.CallbackFlags.kRefed
+  FileHandle.Close.lambda t42
+  Close.err_detail.end_err_detail detail'
+
+/-- `node::fs::FileHandle::TransferForMessaging`, src/node_file.cc:347 -/
+def fs.FileHandle.TransferForMessaging (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) : M Unit := do
+  let t1 : UInt32 ← through.virtual_ZNK4node2fs10FileHandle15GetTransferModeEv this -- :348
+  if (!(t1 != node.BaseObject.kDisallowCloneAndTransfer)) then
+    let t2 : Bool ← load Bool (Ptr.to 14179 0)
+    if !t2 then
+      store ((Ptr.to 14176 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 14177 0)
+      store ((Ptr.to 14176 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 14178 0)
+      store ((Ptr.to 14176 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14180 0)
+      store (Ptr.to 14179 0) true
+    node.Assert outside through (Ptr.to 14176 0)
+    stop (.check "line 348")
+  let ret : Ptr ← alloc size_of_std_unique_ptr_109 -- :349
+  std.make_unique_100 ret (this +ₚ at_fs_FileHandle_fd)
+  let t3 : Bool := true -- :350
+  store (this +ₚ at_fs_FileHandle_closed) t3
+  std.unique_ptr.unique_ptr_229_3 through result ret -- :351
+  std.unique_ptr.end_unique_ptr_154 through ret
+  return ()
+
+/-- `node::fs::FileHandle::~FileHandle`, src/node_file.cc:323 -/
+def fs.FileHandle.end_FileHandle (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
+  store this (Ptr.code 2808)
+  store (this +ₚ 72) (Ptr.code 2809)
+  let t1 : Bool ← load Bool (this +ₚ at_fs_FileHandle_closing) -- :324
+  if (!(!t1)) then
+    let t2 : Bool ← load Bool (Ptr.to 14185 0)
+    if !t2 then
+      store ((Ptr.to 14183 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 14184 0)
+      store ((Ptr.to 14183 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12425 0)
+      store ((Ptr.to 14183 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14186 0)
+      store (Ptr.to 14185 0) true
+    node.Assert outside through (Ptr.to 14183 0)
+    stop (.check "line 324")
+  fs.FileHandle.Close_380 outside through this -- :325
+  let t3 : Bool ← load Bool (this +ₚ at_fs_FileHandle_closed) -- :326
+  if (!t3) then
+    let t4 : Bool ← load Bool (Ptr.to 14189 0)
+    if !t4 then
+      store ((Ptr.to 14187 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 14188 0)
+      store ((Ptr.to 14187 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12430 0)
+      store ((Ptr.to 14187 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14186 0)
+      store (Ptr.to 14189 0) true
+    node.Assert outside through (Ptr.to 14187 0)
+    stop (.check "line 326")
+  node.BaseObjectPtrImpl_BindingData_0.end_BaseObjectPtrImpl outside through (this +ₚ at_fs_FileHandle_binding_data)
+  node.BaseObjectPtrImpl_FileHandleReadWrap_0.end_BaseObjectPtrImpl outside through (this +ₚ at_fs_FileHandle_current_read)
+  std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_fs_FileHandle_original_name)
+  node.StreamBase.end_StreamBase outside through (this +ₚ 72)
+  node.AsyncWrap.end_AsyncWrap outside through this
+
+/-- `node::fs::FileHandleReadWrap::~FileHandleReadWrap`, src/node_file.cc:250 -/
+def fs.FileHandleReadWrap.end_FileHandleReadWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
+  store this (Ptr.code 2803)
+  store (this +ₚ 72) (Ptr.code 2804)
+  node.BaseObjectPtrImpl_FileHandle_0.end_BaseObjectPtrImpl outside through (this +ₚ at_fs_FileHandleReadWrap_in_flight_handle) -- :250
+  node.ReqWrap_uv_fs_s.end_ReqWrap outside through this
 
 end NodeProgram.Gen

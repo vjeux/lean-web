@@ -21,9 +21,10 @@ import NodeProgram.Gen.DepsUvSrcUnixPipe
 import NodeProgram.Gen.SrcNodeBinding
 import NodeProgram.Gen.SrcSpawnSync
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader5
-import NodeProgram.Gen.LibraryVectorVectorHeader5
+import NodeProgram.Gen.LibraryVectorVectorHeader4
 import NodeProgram.Gen.DepsUvSrcFsPoll2
 import NodeProgram.Gen.SrcUtilHeader4
+import NodeProgram.Gen.SrcEnvInlHeader4
 import NodeProgram.Gen.LibraryVectorVectorHeader6
 import NodeProgram.Gen.SrcEnvInlHeader5
 
@@ -227,7 +228,7 @@ def node.SyncProcessRunner.AddStdioInheritFD (outside : Outside) (through : Thro
       store (Ptr.to 21310 0) true
     node.Assert outside through (Ptr.to 21307 0)
     stop (.check "line 1110")
-  let t3 : Ptr ← std.vector_unique_ptr_allocator.operatorAt_402 through (this +ₚ at_node_SyncProcessRunner_stdio_pipes) (cast UInt64 child_fd') -- :1111
+  let t3 : Ptr ← std.vector_unique_ptr_allocator.operatorAt_402_9 outside through (this +ₚ at_node_SyncProcessRunner_stdio_pipes) (cast UInt64 child_fd') -- :1111
   let t4 : Bool ← std.unique_ptr.operator_bool t3
   if (!(!t4)) then
     let t5 : Bool ← load Bool (Ptr.to 21315 0)
@@ -238,10 +239,10 @@ def node.SyncProcessRunner.AddStdioInheritFD (outside : Outside) (through : Thro
       store (Ptr.to 21315 0) true
     node.Assert outside through (Ptr.to 21312 0)
     stop (.check "line 1111")
-  let t6 : Ptr ← std.vector.operatorAt_402_6 (this +ₚ at_node_SyncProcessRunner_uv_stdio_containers) (cast UInt64 child_fd') -- :1113
+  let t6 : Ptr ← std.vector.operatorAt_402_7 (this +ₚ at_node_SyncProcessRunner_uv_stdio_containers) (cast UInt64 child_fd') -- :1113
   let t7 : UInt32 := k.UV_INHERIT_FD_2
   store (t6 +ₚ at_uv_stdio_container_s_flags) t7
-  let t8 : Ptr ← std.vector.operatorAt_402_6 (this +ₚ at_node_SyncProcessRunner_uv_stdio_containers) (cast UInt64 child_fd') -- :1114
+  let t8 : Ptr ← std.vector.operatorAt_402_7 (this +ₚ at_node_SyncProcessRunner_uv_stdio_containers) (cast UInt64 child_fd') -- :1114
   let t9 : Int32 := inherit_fd'
   store ((t8 +ₚ at_uv_stdio_container_s_data) +ₚ at_uv_stdio_container_s_fd) t9
   return (0 : Int32) -- :1116
@@ -286,7 +287,7 @@ def node.SyncProcessRunner.AddStdioPipe (outside : Outside) (through : Through) 
       store (Ptr.to 21318 0) true
     node.Assert outside through (Ptr.to 21316 0)
     stop (.check "line 1088")
-  let t3 : Ptr ← std.vector_unique_ptr_allocator.operatorAt_402 through (this +ₚ at_node_SyncProcessRunner_stdio_pipes) (cast UInt64 child_fd') -- :1089
+  let t3 : Ptr ← std.vector_unique_ptr_allocator.operatorAt_402_9 outside through (this +ₚ at_node_SyncProcessRunner_stdio_pipes) (cast UInt64 child_fd') -- :1089
   let t4 : Bool ← std.unique_ptr.operator_bool t3
   if (!(!t4)) then
     let t5 : Bool ← load Bool (Ptr.to 21322 0)
@@ -302,30 +303,30 @@ def node.SyncProcessRunner.AddStdioPipe (outside : Outside) (through : Through) 
   let t7 : Ptr ← alloc size_of_uv_buf_t
   uv_buf_t.uv_buf_t_117 t7 input_buffer
   node.SyncProcessStdioPipe.SyncProcessStdioPipe_99 outside through t6 this readable' writable' t7
-  std.unique_ptr.unique_ptr_202_65 outside through h t6
+  std.unique_ptr.unique_ptr_202_73 outside through h t6
   let t8 : Ptr ← std.unique_ptr.operatorMinusMore h -- :1094
   let t9 : Ptr ← load Ptr (this +ₚ at_node_SyncProcessRunner_uv_loop)
   let t10 : Int32 ← node.SyncProcessStdioPipe.Initialize outside through t8 t9
   let mut r : Int32 := t10
   if (decide (r < (0 : Int32))) then -- :1095
-    std.unique_ptr.reset_33 outside through h Ptr.null -- :1096
+    std.unique_ptr.reset_44 outside through h Ptr.null -- :1096
     let t11 : Int32 := r -- :1097
-    std.unique_ptr.end_unique_ptr_154 outside through h
+    std.unique_ptr.end_unique_ptr_225 outside through h
     return t11
   let t12 : Ptr ← std.unique_ptr.operatorMinusMore h -- :1100
   let t13 : UInt32 ← node.SyncProcessStdioPipe.uv_flags t12
-  let t14 : Ptr ← std.vector.operatorAt_402_6 (this +ₚ at_node_SyncProcessRunner_uv_stdio_containers) (cast UInt64 child_fd')
+  let t14 : Ptr ← std.vector.operatorAt_402_7 (this +ₚ at_node_SyncProcessRunner_uv_stdio_containers) (cast UInt64 child_fd')
   let t15 : UInt32 := t13
   store (t14 +ₚ at_uv_stdio_container_s_flags) t15
   let t16 : Ptr ← std.unique_ptr.operatorMinusMore h -- :1101
   let t17 : Ptr ← node.SyncProcessStdioPipe.uv_stream outside through t16
-  let t18 : Ptr ← std.vector.operatorAt_402_6 (this +ₚ at_node_SyncProcessRunner_uv_stdio_containers) (cast UInt64 child_fd')
+  let t18 : Ptr ← std.vector.operatorAt_402_7 (this +ₚ at_node_SyncProcessRunner_uv_stdio_containers) (cast UInt64 child_fd')
   let t19 : Ptr := t17
   store ((t18 +ₚ at_uv_stdio_container_s_data) +ₚ at_uv_stdio_container_s_stream) t19
-  let t20 : Ptr ← std.vector_unique_ptr_allocator.operatorAt_402 through (this +ₚ at_node_SyncProcessRunner_stdio_pipes) (cast UInt64 child_fd') -- :1103
+  let t20 : Ptr ← std.vector_unique_ptr_allocator.operatorAt_402_9 outside through (this +ₚ at_node_SyncProcessRunner_stdio_pipes) (cast UInt64 child_fd') -- :1103
   let t21 : Ptr ← std.unique_ptr.operatorIs_239_37 outside through t20 h
   let t22 : Int32 := (0 : Int32) -- :1105
-  std.unique_ptr.end_unique_ptr_154 outside through h
+  std.unique_ptr.end_unique_ptr_225 outside through h
   return t22
 
 /-- `node::SyncProcessRunner::AddStdioIgnore`, src/spawn_sync.cc:1074 -/
@@ -341,7 +342,7 @@ def node.SyncProcessRunner.AddStdioIgnore (outside : Outside) (through : Through
       store (Ptr.to 21325 0) true
     node.Assert outside through (Ptr.to 21323 0)
     stop (.check "line 1075")
-  let t3 : Ptr ← std.vector_unique_ptr_allocator.operatorAt_402 through (this +ₚ at_node_SyncProcessRunner_stdio_pipes) (cast UInt64 child_fd') -- :1076
+  let t3 : Ptr ← std.vector_unique_ptr_allocator.operatorAt_402_9 outside through (this +ₚ at_node_SyncProcessRunner_stdio_pipes) (cast UInt64 child_fd') -- :1076
   let t4 : Bool ← std.unique_ptr.operator_bool t3
   if (!(!t4)) then
     let t5 : Bool ← load Bool (Ptr.to 21329 0)
@@ -352,7 +353,7 @@ def node.SyncProcessRunner.AddStdioIgnore (outside : Outside) (through : Through
       store (Ptr.to 21329 0) true
     node.Assert outside through (Ptr.to 21327 0)
     stop (.check "line 1076")
-  let t6 : Ptr ← std.vector.operatorAt_402_6 (this +ₚ at_node_SyncProcessRunner_uv_stdio_containers) (cast UInt64 child_fd') -- :1078
+  let t6 : Ptr ← std.vector.operatorAt_402_7 (this +ₚ at_node_SyncProcessRunner_uv_stdio_containers) (cast UInt64 child_fd') -- :1078
   let t7 : UInt32 := k.UV_IGNORE_2
   store (t6 +ₚ at_uv_stdio_container_s_flags) t7
   return (0 : Int32) -- :1080
@@ -663,8 +664,8 @@ def node.SyncProcessRunner.ParseStdioOptions (outside : Outside) (through : Thro
   let t11 : UInt32 := t10
   store (this +ₚ at_node_SyncProcessRunner_stdio_count) t11
   let t12 : UInt32 ← load UInt32 (this +ₚ at_node_SyncProcessRunner_stdio_count) -- :979
-  std.vector.resize_1352_3 (this +ₚ at_node_SyncProcessRunner_uv_stdio_containers) (cast UInt64 t12)
-  std.vector_unique_ptr_allocator.clear through (this +ₚ at_node_SyncProcessRunner_stdio_pipes) -- :981
+  std.vector.resize_1352_4 (this +ₚ at_node_SyncProcessRunner_uv_stdio_containers) (cast UInt64 t12)
+  std.vector_unique_ptr_allocator.clear_7 outside through (this +ₚ at_node_SyncProcessRunner_stdio_pipes) -- :981
   let t13 : UInt32 ← load UInt32 (this +ₚ at_node_SyncProcessRunner_stdio_count) -- :982
   std.vector_unique_ptr_allocator.resize_1352_2 outside through (this +ₚ at_node_SyncProcessRunner_stdio_pipes) (cast UInt64 t13)
   let t14 : Bool := true -- :983
@@ -1056,7 +1057,7 @@ def node.SyncProcessRunner.ParseOptions (outside : Outside) (through : Through) 
     outside.v8.v8_HandleScope_end_HandleScope scope
     return ()
   let t20 : Ptr ← load Ptr file_buffer -- :804
-  std.unique_ptr.reset_613 (this +ₚ at_node_SyncProcessRunner_file_buffer) t20
+  std.unique_ptr.reset_613_3 (this +ₚ at_node_SyncProcessRunner_file_buffer) t20
   let t21 : Ptr ← std.unique_ptr.get (this +ₚ at_node_SyncProcessRunner_file_buffer) -- :805
   let t22 : Ptr := t21
   store ((this +ₚ at_node_SyncProcessRunner_uv_process_options) +ₚ at_uv_process_options_s_file) t22
@@ -1095,10 +1096,10 @@ def node.SyncProcessRunner.BuildOutputArray.loop_772 (outside : Outside) (throug
   let mut i : UInt32 := i₀
   let mut back : Option Unit := none
   for _ in Rounds.mk do -- :772
-    let t10 : UInt64 ← std.vector_unique_ptr_allocator.size through (this +ₚ at_node_SyncProcessRunner_stdio_pipes)
+    let t10 : UInt64 ← std.vector_unique_ptr_allocator.size_9 outside through (this +ₚ at_node_SyncProcessRunner_stdio_pipes)
     if !(decide ((cast UInt64 i) < t10)) then
       break
-    let t11 : Ptr ← std.vector_unique_ptr_allocator.operatorAt_402 through (this +ₚ at_node_SyncProcessRunner_stdio_pipes) (cast UInt64 i) -- :773
+    let t11 : Ptr ← std.vector_unique_ptr_allocator.operatorAt_402_9 outside through (this +ₚ at_node_SyncProcessRunner_stdio_pipes) (cast UInt64 i) -- :773
     let t12 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get t11
     let mut h : Ptr := t12
     let mut t14 : Bool := (h == Ptr.null) -- :774
@@ -1165,7 +1166,7 @@ def node.SyncProcessRunner.BuildOutputArray (outside : Outside) (through : Throu
   let js_output : Ptr ← alloc size_of_node_MaybeStackBuffer_Value_8 -- :770
   let t7 : Ptr ← node.SyncProcessRunner.env this
   let t8 : Ptr ← node.Environment.isolate t7
-  let t9 : UInt64 ← std.vector_unique_ptr_allocator.size through (this +ₚ at_node_SyncProcessRunner_stdio_pipes)
+  let t9 : UInt64 ← std.vector_unique_ptr_allocator.size_9 outside through (this +ₚ at_node_SyncProcessRunner_stdio_pipes)
   node.MaybeStackBuffer_Value_8.MaybeStackBuffer_591 outside through js_output t8 t9
   let mut i : UInt32 := (cast UInt32 (0 : Int32)) -- :772
   let loop_772 : (Option Unit × UInt32) ← node.SyncProcessRunner.BuildOutputArray.loop_772 outside through result this scope js_output i -- :772

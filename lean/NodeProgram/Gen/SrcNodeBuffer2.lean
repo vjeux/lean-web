@@ -61,7 +61,7 @@ def node.Buffer.Copy (outside : Outside) (through : Through) (result : Ptr) (env
     node.THROW_ERR_MEMORY_ALLOCATION_FAILED_2 outside through isolate -- :445
     zero size_of_v8_MaybeLocal_Object result -- :446
     v8.MaybeLocal_Object.MaybeLocal_739 result
-    std.unique_ptr.end_unique_ptr_94 outside bs
+    std.unique_ptr.end_unique_ptr_99 outside bs
     v8.EscapableHandleScope.end_EscapableHandleScope outside scope
     return ()
   if (decide (length' > (cast UInt64 (0 : Int32)))) then -- :449
@@ -89,7 +89,7 @@ def node.Buffer.Copy (outside : Outside) (through : Through) (result : Ptr) (env
   let t18 : Ptr ← alloc size_of_v8_MaybeLocal_Object -- :457
   v8.MaybeLocal_Object.MaybeLocal_734 t18 obj
   v8.EscapableHandleScope.EscapeMaybe outside result scope t18
-  std.unique_ptr.end_unique_ptr_94 outside bs
+  std.unique_ptr.end_unique_ptr_99 outside bs
   v8.EscapableHandleScope.end_EscapableHandleScope outside scope
   return ()
 
@@ -225,7 +225,7 @@ def node.Buffer.New_2 (outside : Outside) (through : Through) (result : Ptr) (en
     node.THROW_ERR_MEMORY_ALLOCATION_FAILED_2 outside through isolate -- :398
     zero size_of_v8_MaybeLocal_Object result -- :399
     v8.MaybeLocal_Object.MaybeLocal_739 result
-    std.unique_ptr.end_unique_ptr_94 outside bs
+    std.unique_ptr.end_unique_ptr_99 outside bs
     v8.EscapableHandleScope.end_EscapableHandleScope outside scope
     return ()
   let t8 : Bool ← std.unique_ptr.operator_bool bs -- :402
@@ -244,7 +244,7 @@ def node.Buffer.New_2 (outside : Outside) (through : Through) (result : Ptr) (en
   outside.v8.v8_ArrayBuffer_New_2 t10 isolate t11
   let t12 : Ptr ← v8.Local_ArrayBuffer.operatorIs_360 ab t10
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through t11
-  std.unique_ptr.end_unique_ptr_94 outside bs
+  std.unique_ptr.end_unique_ptr_99 outside bs
   let obj : Ptr ← alloc size_of_v8_MaybeLocal_Object -- :407
   let t13 : Ptr ← alloc size_of_v8_Local_Uint8Array
   let t14 : Ptr ← alloc size_of_v8_MaybeLocal_Uint8Array
@@ -1129,7 +1129,7 @@ def node.Buffer.New (outside : Outside) (through : Through) (result : Ptr) (env 
     node.THROW_ERR_MEMORY_ALLOCATION_FAILED outside through env' -- :550
     zero size_of_v8_MaybeLocal_Object result -- :551
     v8.MaybeLocal_Object.MaybeLocal_739 result
-    std.unique_ptr.end_unique_ptr_94 outside bs
+    std.unique_ptr.end_unique_ptr_99 outside bs
     v8.EscapableHandleScope.end_EscapableHandleScope outside handle_scope
     return ()
   let ab : Ptr ← alloc size_of_v8_Local_ArrayBuffer -- :553
@@ -1151,14 +1151,14 @@ def node.Buffer.New (outside : Outside) (through : Through) (result : Ptr) (env 
     v8.Local_Object.Local_360 t19 obj
     v8.EscapableHandleScope.Escape outside t18 handle_scope t19
     v8.MaybeLocal_Object.MaybeLocal_745 result t18
-    std.unique_ptr.end_unique_ptr_94 outside bs
+    std.unique_ptr.end_unique_ptr_99 outside bs
     v8.EscapableHandleScope.end_EscapableHandleScope outside handle_scope
     return ()
   let t20 : Ptr ← alloc size_of_v8_Local_Object -- :558
   zero size_of_v8_Local_Object t20
   v8.Local_Object.Local_371 t20
   v8.MaybeLocal_Object.MaybeLocal_745 result t20
-  std.unique_ptr.end_unique_ptr_94 outside bs
+  std.unique_ptr.end_unique_ptr_99 outside bs
   v8.EscapableHandleScope.end_EscapableHandleScope outside handle_scope
   return ()
 

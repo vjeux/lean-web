@@ -3,8 +3,10 @@ import NodeProgram.Gen.DepsV8IncludeV8HandleBaseHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcEnvInlHeader
+import NodeProgram.Gen.LibraryDeque
 import NodeProgram.Gen.SrcAliasedBufferHeader
 import NodeProgram.Gen.DepsV8IncludeV8PersistentHandleHeader
+import NodeProgram.Gen.LibraryVariant
 import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.SrcAliasedBufferInlHeader2
 import NodeProgram.Gen.LibraryUnorderedSet
@@ -65,7 +67,7 @@ def node.Environment.set_exiting (this : Ptr) (value : Bool) : M Unit := do
 def node.Environment.remove_sub_worker_context (this : Ptr) (context : Ptr) : M Unit := do
   let at_context : Ptr ← alloc 8
   store at_context context
-  let t1 : UInt64 ← std.unordered_set.erase_794_5 (this +ₚ at_node_Environment_sub_worker_contexts) at_context -- :737
+  let t1 : UInt64 ← std.unordered_set.erase_794_6 (this +ₚ at_node_Environment_sub_worker_contexts) at_context -- :737
 
 /-- `node::ImmediateInfo::ref_count_dec`, src/env-inl.h:172 -/
 def node.ImmediateInfo.ref_count_dec (this : Ptr) (decrement : UInt32) : M Unit := do
@@ -137,35 +139,40 @@ def node.Environment.new_async_id (this : Ptr) : M Double := do
   let t9 : Double ← AliasedBufferBase.Reference.operator_double t6
   return t9
 
-/-- `node::IsolateData::set_secure_context_constructor_template`, src/env-inl.h:876 -/
-def node.IsolateData.set_secure_context_constructor_template (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
-  let t1 : Bool ← api_internal.IndirectHandleBase.IsEmpty (this +ₚ at_node_IsolateData_secure_context_constructor_template) -- :876
-  if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 3956 0)
-    if !t2 then
-      store ((Ptr.to 3954 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1695 0)
-      store ((Ptr.to 3954 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3955 0)
-      store ((Ptr.to 3954 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3957 0)
-      store (Ptr.to 3956 0) true
-    node.Assert outside through (Ptr.to 3954 0)
-    stop (.check "line 876")
-  let t3 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t4 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
-  v8.Local_FunctionTemplate.Local_360 t4 value
-  v8.Eternal_FunctionTemplate.Set outside (this +ₚ at_node_IsolateData_secure_context_constructor_template) t3 t4
-
-/-- `node::Environment::set_secure_context_constructor_template`, src/env-inl.h:945 -/
-def node.Environment.set_secure_context_constructor_template (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
-  let t1 : Ptr ← node.Environment.isolate_data this -- :945
-  let t2 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
-  v8.Local_FunctionTemplate.Local_360 t2 value
-  node.IsolateData.set_secure_context_constructor_template outside through t1 t2
-
-/-- `node::IsolateData::secure_context_constructor_template`, src/env-inl.h:876 -/
-def node.IsolateData.secure_context_constructor_template (result : Ptr) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate) -- :876
-  v8.Eternal_FunctionTemplate.Get result (this +ₚ at_node_IsolateData_secure_context_constructor_template) t1
-  return ()
+/-- `node::AsyncHooks::native_execution_async_resource`, src/env-inl.h:108 -/
+def node.AsyncHooks.native_execution_async_resource (outside : Outside) (result : Ptr) (this : Ptr) (i : UInt64) : M Unit := do
+  let mut i' : UInt64 := i
+  let t1 : UInt64 ← std.deque_variant_allocator.size (this +ₚ at_node_AsyncHooks_native_execution_async_resources) -- :109
+  if (decide (i' ≥ t1)) then
+    zero size_of_v8_Local_Object result
+    v8.Local_Object.Local_371 result
+    return ()
+  let resource : Ptr ← alloc size_of_std_variant_2 -- :110
+  let t2 : Ptr ← std.deque_variant_allocator.operatorAt_1514 (this +ₚ at_node_AsyncHooks_native_execution_async_resources) i'
+  std.variant.variant_1184 resource t2
+  let t3 : Bool ← std.holds_alternative_2 resource -- :111
+  if t3 then
+    let t4 : Ptr ← std.get_4 resource -- :112
+    let t5 : Ptr ← load Ptr t4
+    let mut global : Ptr := t5
+    if (global == Ptr.null) then -- :113
+      zero size_of_v8_Local_Object result
+      v8.Local_Object.Local_371 result
+      return ()
+    let t6 : Ptr ← node.AsyncHooks.env this -- :115
+    let t7 : Ptr ← node.Environment.isolate t6
+    outside.v8.v8_PersistentBase_Get_2 result global t7
+    return ()
+  else
+    let t8 : Ptr ← std.get_3 resource -- :117
+    let t9 : Ptr ← load Ptr t8
+    let mut local_ : Ptr := t9
+    if (local_ == Ptr.null) then -- :118
+      zero size_of_v8_Local_Object result
+      v8.Local_Object.Local_371 result
+      return ()
+    v8.Local_Object.Local_360 result local_ -- :120
+    return ()
 
 /-- `node::Environment::secure_context_constructor_template`, src/env-inl.h:945 -/
 def node.Environment.secure_context_constructor_template (result : Ptr) (this : Ptr) : M Unit := do
@@ -711,12 +718,6 @@ def node.IsolateData.psk_string (result : Ptr) (this : Ptr) : M Unit := do
 def node.Environment.psk_string (result : Ptr) (this : Ptr) : M Unit := do
   let t1 : Ptr ← node.Environment.isolate_data this -- :908
   node.IsolateData.psk_string result t1
-  return ()
-
-/-- `node::Environment::onpskexchange_symbol`, src/env-inl.h:907 -/
-def node.Environment.onpskexchange_symbol (result : Ptr) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← node.Environment.isolate_data this -- :907
-  node.IsolateData.onpskexchange_symbol result t1
   return ()
 
 /-- `node::IsolateData::servername_string`, src/env-inl.h:852 -/

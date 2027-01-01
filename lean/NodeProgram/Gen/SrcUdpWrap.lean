@@ -133,13 +133,13 @@ def node.UDPWrap.OnRecv_769.part_795 (outside : Outside) (through : Through) (nr
   let t18 : Ptr ← alloc size_of_std_unique_ptr_60 -- :797
   outside.v8.v8_ArrayBuffer_NewBackingStore t18 isolate (cast UInt64 nread') v8.BackingStoreInitializationMode.kUninitialized v8.BackingStoreOnFailureMode.kOutOfMemory
   let t19 : Ptr ← std.unique_ptr.operatorIs_239_13 outside bs t18
-  std.unique_ptr.end_unique_ptr_94 outside t18
+  std.unique_ptr.end_unique_ptr_99 outside t18
   let t20 : Ptr ← std.unique_ptr.operatorMinusMore bs -- :799
   let t21 : Ptr ← outside.v8.v8_BackingStore_Data t20
   let t22 : Ptr ← std.unique_ptr.operatorMinusMore old_bs
   let t23 : Ptr ← outside.v8.v8_BackingStore_Data t22
   let t24 : Ptr ← Library.memcpy t21 t23 (cast UInt64 nread')
-  std.unique_ptr.end_unique_ptr_94 outside old_bs
+  std.unique_ptr.end_unique_ptr_99 outside old_bs
   return ()
 
 /-- `node::UDPWrap::OnRecv`, src/udp_wrap.cc:769 :794 -/
@@ -156,7 +156,7 @@ def node.UDPWrap.OnRecv_769.part_792 (outside : Outside) (through : Through) (nr
     let t11 : Ptr ← alloc size_of_std_unique_ptr_60 -- :793
     outside.v8.v8_ArrayBuffer_NewBackingStore t11 isolate (cast UInt64 (0 : Int32)) v8.BackingStoreInitializationMode.kZeroInitialized v8.BackingStoreOnFailureMode.kOutOfMemory
     let t12 : Ptr ← std.unique_ptr.operatorIs_239_13 outside bs t11
-    std.unique_ptr.end_unique_ptr_94 outside t11
+    std.unique_ptr.end_unique_ptr_99 outside t11
   else
     node.UDPWrap.OnRecv_769.part_794 outside through nread' isolate bs -- :794
   return ()
@@ -441,11 +441,6 @@ def node.UDPWrap.DoSend.part_561 (outside : Outside) (through : Through) (args :
     node.Assert outside through (Ptr.to 22078 0)
     stop (.check "line 563")
   return ()
-
-/-- `node::UDPWrap::Send::::__invoke`, src/udp_wrap.cc:656 -/
-def UDPWrap.Send.invoke (req : Ptr) (status : Int32) : M Unit := do
-  let mut req' : Ptr := req
-  let mut status' : Int32 := status
 
 /-- `node::UDPWrap::Send::::operator void (*)(uv_udp_send_s *, int)`, src/udp_wrap.cc:656 -/
 def UDPWrap.Send.operator_void_CallStarCalluv_udp_send_s_Star__int (this : Ptr) : M Ptr := do

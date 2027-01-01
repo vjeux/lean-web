@@ -2,11 +2,12 @@
 import NodeProgram.Gen.Decided
 import NodeProgram.Gen.Decided3
 import NodeProgram.Gen.LibraryMemoryConstructAtHeader
+import NodeProgram.Gen.LibraryMemoryConstructAtHeader2
 import NodeProgram.Gen.LibraryMemoryConstructAtHeader3
+import NodeProgram.Gen.Decided6
 import NodeProgram.Gen.Decided7
-import NodeProgram.Gen.Decided8
 import NodeProgram.Gen.LibraryMemoryConstructAtHeader4
-import NodeProgram.Gen.Decided9
+import NodeProgram.Gen.Decided8
 import NodeProgram.Gen.LibraryMemoryConstructAtHeader5
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -110,69 +111,93 @@ def std.optional_storage_base_tuple_0.has_value (this : Ptr) : M Bool := do
 def std.optional_tuple.operatorStar_812 (this : Ptr) : M Ptr := do
   return (← Std.Optional.value (Tp := element_std_tuple_path_string_string) this)
 
+/-- `std::make_optional`, optional:1263 -/
+def std.make_optional_5 (result : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Optional.made (call := Std.called_215 result a0)
+
 /-- `std::optional::operator=`, optional:726 -/
-def std.optional_map.operatorIs_726 (this : Ptr) (a0 : Ptr) : M Ptr := do
-  return (← Std.Optional.assignNone (Tp := element_std_map) this a0)
-
-/-- `std::optional::optional`, optional:670 -/
-def std.optional_map.optional_670 (this : Ptr) : M Unit := do
-  Std.Optional.empty (Tp := element_std_map) this
-
-/-- `std::optional::operator->`, optional:802 -/
-def std.optional_map.operatorMinusMore_802 (this : Ptr) : M Ptr := do
-  return (← Std.Optional.value (Tp := element_std_map) this)
-
-/-- `std::optional::emplace`, optional:765 -/
-def std.optional_map.emplace_765 (this : Ptr) : M Ptr := do
-  return (← Std.Optional.emplace (Tp := element_std_map) (make := fun p => discard (std.construct_at_315 p)) this)
-
-/-- `std::__optional_storage_base::has_value`, optional:360 -/
-def std.optional_storage_base_map_0.has_value (this : Ptr) : M Bool := do
-  return (← Std.Optional.hasValue (Tp := element_std_map) this)
+def std.optional_Denial.operatorIs_726 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Optional.assignNone (Tp := element_node_sqlite_SQLitePermissionVFS_Denial_2) this a0)
 
 /-- `std::optional::~optional`, optional:582 -/
-def std.optional_map.end_optional (this : Ptr) : M Unit := do
-  Std.Optional.finish (Tp := element_std_map) this
+def std.optional_Denial.end_optional_2 (this : Ptr) : M Unit := do
+  Std.Optional.finish (Tp := element_node_sqlite_SQLitePermissionVFS_Denial_2) this
 
-/-- `std::optional::optional`, optional:673 -/
-def std.optional_url_pattern_init.optional_673 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Optional.ofNone (Tp := element_ada_url_pattern_init) this a0
-
-/-- `std::optional::optional`, optional:690 -/
-def std.optional_url_pattern_init.optional_690 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Optional.ofValue (Tp := element_ada_url_pattern_init) (make := fun p => Std.made_325 p a0) this a0
-
-/-- `std::__optional_storage_base::has_value`, optional:360 -/
-def std.optional_storage_base_url_pattern_init_0.has_value (this : Ptr) : M Bool := do
-  return (← Std.Optional.hasValue (Tp := element_ada_url_pattern_init) this)
-
-/-- `std::optional::~optional`, optional:582 -/
-def std.optional_url_pattern_init.end_optional (this : Ptr) : M Unit := do
-  Std.Optional.finish (Tp := element_ada_url_pattern_init) this
-
-/-- `std::optional::operator*`, optional:812 -/
-def std.optional_url_pattern_init.operatorStar_812 (this : Ptr) : M Ptr := do
-  return (← Std.Optional.value (Tp := element_ada_url_pattern_init) this)
-
-/-- `std::optional::optional`, optional:670 -/
-def std.optional_url_pattern_init.optional_670 (this : Ptr) : M Unit := do
-  Std.Optional.empty (Tp := element_ada_url_pattern_init) this
-
-/-- `std::optional::operator=`, optional:741 -/
-def std.optional_url_pattern_init.operatorIs_741 (this : Ptr) (a0 : Ptr) : M Ptr := do
-  return (← Std.Optional.assignValue (Tp := element_ada_url_pattern_init) (make := fun p => discard (std.construct_at_327 p a0)) (assign_value := fun p => Std.assigned_44 p a0) this a0)
+/-- `std::optional::operator=`, optional:731 -/
+def std.optional_Denial.operatorIs_731 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Optional.assign (Tp := element_node_sqlite_SQLitePermissionVFS_Denial_2) this a0)
 
 /-- `std::optional::operator=`, optional:732 -/
-def std.optional_url_pattern_init.operatorIs_732 (this : Ptr) (a0 : Ptr) : M Ptr := do
-  return (← Std.Optional.assignMoved (Tp := element_ada_url_pattern_init) this a0)
+def std.optional_Denial.operatorIs_732 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Optional.assignMoved (Tp := element_node_sqlite_SQLitePermissionVFS_Denial_2) this a0)
+
+/-- `std::optional::optional`, optional:670 -/
+def std.optional_Denial.optional_670 (this : Ptr) : M Unit := do
+  Std.Optional.empty (Tp := element_node_sqlite_SQLitePermissionVFS_Denial_2) this
+
+/-- `std::optional::optional`, optional:671 -/
+def std.optional_Denial.optional_671 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Optional.ofOptional (Tp := element_node_sqlite_SQLitePermissionVFS_Denial_2) this a0
+
+/-- `std::optional::optional`, optional:672 -/
+def std.optional_Denial.optional_672 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Optional.ofMoved (Tp := element_node_sqlite_SQLitePermissionVFS_Denial_2) this a0
+
+/-- `std::optional::optional`, optional:673 -/
+def std.optional_Denial.optional_673 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Optional.ofNone (Tp := element_node_sqlite_SQLitePermissionVFS_Denial_2) this a0
+
+/-- `std::optional::~optional`, optional:582 -/
+def std.optional_Denial.end_optional (this : Ptr) : M Unit := do
+  Std.Optional.finish (Tp := element_node_sqlite_SQLitePermissionVFS_Denial) this
+
+/-- `std::optional::operator->`, optional:802 -/
+def std.optional_Denial.operatorMinusMore_802 (this : Ptr) : M Ptr := do
+  return (← Std.Optional.value (Tp := element_node_sqlite_SQLitePermissionVFS_Denial) this)
 
 /-- `std::optional::operator bool`, optional:827 -/
-def std.optional_url_pattern_init.operator_bool (this : Ptr) : M Bool := do
-  return (← Std.Optional.hasValue (Tp := element_ada_url_pattern_init) this)
+def std.optional_Denial.operator_bool (this : Ptr) : M Bool := do
+  return (← Std.Optional.hasValue (Tp := element_node_sqlite_SQLitePermissionVFS_Denial) this)
+
+/-- `std::__optional_storage_base::has_value`, optional:360 -/
+def std.optional_storage_base_string_0.has_value_11 (this : Ptr) : M Bool := do
+  return (← Std.Optional.hasValue (Tp := element_std_basic_string_char_char_traits_allocator_110) this)
+
+/-- `std::optional::~optional`, optional:582 -/
+def std.optional_string.end_optional_16 (this : Ptr) : M Unit := do
+  Std.Optional.finish (Tp := element_std_basic_string_char_char_traits_allocator_110) this
+
+/-- `std::optional::value`, optional:838 -/
+def std.optional_string.value_838_9 (this : Ptr) : M Ptr := do
+  return (← Std.Optional.valueOrThrow (Tp := element_std_basic_string_char_char_traits_allocator_110) this)
+
+/-- `std::optional::optional`, optional:673 -/
+def std.optional_string.optional_673_7 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Optional.ofNone (Tp := element_std_basic_string_char_char_traits_allocator_110) this a0
+
+/-- `std::optional::optional`, optional:690 -/
+def std.optional_string.optional_690_9 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Optional.ofValue (Tp := element_std_basic_string_char_char_traits_allocator_110) (make := fun p => Std.made_308 p a0) this a0
+
+/-- `std::optional::operator=`, optional:741 -/
+def std.optional_Denial.operatorIs_741 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Optional.assignValue (Tp := element_node_sqlite_SQLitePermissionVFS_Denial_2) (make := fun p => discard (std.construct_at_321 p a0)) (assign_value := fun p => Std.assigned_38 p a0) this a0)
+
+/-- `std::optional::operator=`, optional:741 -/
+def std.optional_string.operatorIs_741_5 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Optional.assignValue (Tp := element_std_basic_string_char_char_traits_allocator_118) (make := fun p => discard (std.construct_at_29 p a0)) (assign_value := fun p => Std.assigned_39 p a0) this a0)
 
 /-- `std::optional::emplace`, optional:765 -/
 def std.optional_Scope.emplace_765_2 (outside : Outside) (this : Ptr) (a0 : Ptr) : M Ptr := do
   return (← Std.Optional.emplace (Tp := element_v8_Context_Scope_2 outside) (make := fun p => discard (std.construct_at_33 outside p a0)) this)
+
+/-- `std::optional::~optional`, optional:582 -/
+def std.optional_Scope.end_optional_2 (outside : Outside) (this : Ptr) : M Unit := do
+  Std.Optional.finish (Tp := element_v8_Context_Scope_2 outside) this
+
+/-- `std::optional::optional`, optional:670 -/
+def std.optional_Scope.optional_670_2 (outside : Outside) (this : Ptr) : M Unit := do
+  Std.Optional.empty (Tp := element_v8_Context_Scope_2 outside) this
 
 /-- `std::optional::emplace`, optional:765 -/
 def std.optional_Scope.emplace_765_3 (outside : Outside) (this : Ptr) (a0 : Ptr) : M Ptr := do
@@ -181,5 +206,85 @@ def std.optional_Scope.emplace_765_3 (outside : Outside) (this : Ptr) (a0 : Ptr)
 /-- `std::optional::operator bool`, optional:827 -/
 def std.optional_Scope.operator_bool (outside : Outside) (this : Ptr) : M Bool := do
   return (← Std.Optional.hasValue (Tp := element_v8_Context_Scope_2 outside) this)
+
+/-- `std::optional::value_or`, optional:864 -/
+def std.optional_string.value_or_864 (result : Ptr) (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Optional.valueOrInto (Tp := element_std_basic_string_char_char_traits_allocator_126) (isMove := true) (make_other := fun p => Std.made_339 p a0) result this
+
+/-- `std::optional::~optional`, optional:582 -/
+def std.optional_string.end_optional_19 (this : Ptr) : M Unit := do
+  Std.Optional.finish (Tp := element_std_basic_string_char_char_traits_allocator_126) this
+
+/-- `std::__optional_storage_base::has_value`, optional:360 -/
+def std.optional_storage_base_string_0.has_value_14 (this : Ptr) : M Bool := do
+  return (← Std.Optional.hasValue (Tp := element_std_basic_string_char_char_traits_allocator_126) this)
+
+/-- `std::optional::value`, optional:838 -/
+def std.optional_string.value_838_11 (this : Ptr) : M Ptr := do
+  return (← Std.Optional.valueOrThrow (Tp := element_std_basic_string_char_char_traits_allocator_126) this)
+
+/-- `std::operator==`, optional:995 -/
+def std.operatorIsIs_14 (a0 : Ptr) (a1 : Ptr) : M Bool := do
+  return (← Std.Optional.equal (Tp := element_std_basic_string_char_char_traits_allocator_126) (Same := Std.StringOf.equal 1) a0 a1)
+
+/-- `std::__optional_storage_base::has_value`, optional:360 -/
+def std.optional_storage_base_SnapshotConfig_0.has_value_6 (this : Ptr) : M Bool := do
+  return (← Std.Optional.hasValue (Tp := element_node_SnapshotConfig_6) this)
+
+/-- `std::optional::operator=`, optional:731 -/
+def std.optional_string.operatorIs_731_7 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Optional.assign (Tp := element_std_basic_string_char_char_traits_allocator_126) this a0)
+
+/-- `std::optional::optional`, optional:671 -/
+def std.optional_string.optional_671_7 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Optional.ofOptional (Tp := element_std_basic_string_char_char_traits_allocator_126) this a0
+
+/-- `std::optional::~optional`, optional:582 -/
+def std.optional_LocalVector.end_optional_17 (outside : Outside) (this : Ptr) : M Unit := do
+  Std.Optional.finish (Tp := element_v8_LocalVector_Value_17 outside) this
+
+/-- `std::optional::optional`, optional:670 -/
+def std.optional_LocalVector.optional_670_17 (outside : Outside) (this : Ptr) : M Unit := do
+  Std.Optional.empty (Tp := element_v8_LocalVector_Value_17 outside) this
+
+/-- `std::__optional_storage_base::has_value`, optional:360 -/
+def std.optional_storage_base_LocalVector_0.has_value_17 (outside : Outside) (this : Ptr) : M Bool := do
+  return (← Std.Optional.hasValue (Tp := element_v8_LocalVector_Value_17 outside) this)
+
+/-- `std::optional::emplace`, optional:765 -/
+def std.optional_LocalVector.emplace_765_17 (outside : Outside) (this : Ptr) (a0 : Ptr) (a1 : Ptr) : M Ptr := do
+  return (← Std.Optional.emplace (Tp := element_v8_LocalVector_Value_17 outside) (make := fun p => discard (std.construct_at_37 p a0 a1)) this)
+
+/-- `std::optional::operator*`, optional:812 -/
+def std.optional_LocalVector.operatorStar_812_17 (outside : Outside) (this : Ptr) : M Ptr := do
+  return (← Std.Optional.value (Tp := element_v8_LocalVector_Value_17 outside) this)
+
+/-- `std::optional::operator->`, optional:802 -/
+def std.optional_LocalVector.operatorMinusMore_802_17 (outside : Outside) (this : Ptr) : M Ptr := do
+  return (← Std.Optional.value (Tp := element_v8_LocalVector_Value_17 outside) this)
+
+/-- `std::optional::~optional`, optional:582 -/
+def std.optional_LocalVector.end_optional_18 (outside : Outside) (this : Ptr) : M Unit := do
+  Std.Optional.finish (Tp := element_v8_LocalVector_Value_18 outside) this
+
+/-- `std::optional::optional`, optional:670 -/
+def std.optional_LocalVector.optional_670_18 (outside : Outside) (this : Ptr) : M Unit := do
+  Std.Optional.empty (Tp := element_v8_LocalVector_Value_18 outside) this
+
+/-- `std::__optional_storage_base::has_value`, optional:360 -/
+def std.optional_storage_base_LocalVector_0.has_value_18 (outside : Outside) (this : Ptr) : M Bool := do
+  return (← Std.Optional.hasValue (Tp := element_v8_LocalVector_Value_18 outside) this)
+
+/-- `std::optional::emplace`, optional:765 -/
+def std.optional_LocalVector.emplace_765_18 (outside : Outside) (this : Ptr) (a0 : Ptr) (a1 : Ptr) : M Ptr := do
+  return (← Std.Optional.emplace (Tp := element_v8_LocalVector_Value_18 outside) (make := fun p => discard (std.construct_at_37 p a0 a1)) this)
+
+/-- `std::optional::operator*`, optional:812 -/
+def std.optional_LocalVector.operatorStar_812_18 (outside : Outside) (this : Ptr) : M Ptr := do
+  return (← Std.Optional.value (Tp := element_v8_LocalVector_Value_18 outside) this)
+
+/-- `std::optional::operator->`, optional:802 -/
+def std.optional_LocalVector.operatorMinusMore_802_18 (outside : Outside) (this : Ptr) : M Ptr := do
+  return (← Std.Optional.value (Tp := element_v8_LocalVector_Value_18 outside) this)
 
 end NodeProgram.Gen

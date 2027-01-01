@@ -6,6 +6,7 @@ import NodeProgram.Gen.LibraryMemorySharedPtrHeader
 import NodeProgram.Gen.SrcUtilHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
+import NodeProgram.Gen.LibraryUnorderedMap
 import NodeProgram.Gen.DepsUvSrcUnixCore2
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcNodeMutexHeader
@@ -17,13 +18,17 @@ import NodeProgram.Gen.SrcUtilHeader3
 import NodeProgram.Gen.SrcNodeErrorsHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
+import NodeProgram.Gen.LibraryOptional2
 import NodeProgram.Gen.DepsV8IncludeV8TemplateHeader
+import NodeProgram.Gen.LibraryOptional3
+import NodeProgram.Gen.LibraryOptional5
 import NodeProgram.Gen.SrcUtilHeader4
 import NodeProgram.Gen.SrcEnvInlHeader4
 import NodeProgram.Gen.SrcNodeEnvVar3
 import NodeProgram.Gen.SrcNodeProcessEvents
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader3
 import NodeProgram.Gen.SrcEnvInlHeader6
+import NodeProgram.Gen.LibraryMemorySharedPtrHeader4
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -398,6 +403,29 @@ def node.MapKVStore.Clone (outside : Outside) (through : Through) (result : Ptr)
   std.make_shared_21 outside through t1 this
   std.shared_ptr_DataQueue.shared_ptr_490 result t1
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through t1
+  return ()
+
+/-- `node::MapKVStore::Get`, src/node_env_var.cc:310 -/
+def node.MapKVStore.Get_310 (outside : Outside) (result : Ptr) (this : Ptr) (key : Ptr) : M Unit := do
+  let mut key' : Ptr := key
+  let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :311
+  MutexBase.ScopedLock.ScopedLock_297 outside lock (this +ₚ at_node_MapKVStore_mutex)
+  let it : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_5 -- :312
+  let t1 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
+  std.basic_string_char_char_traits_allocator.basic_string_1082 t1 key'
+  std.unordered_map.find_1394_2 it (this +ₚ at_node_MapKVStore_map) t1
+  std.basic_string_char_char_traits_allocator.end_basic_string t1
+  let t2 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_5 -- :313
+  std.unordered_map.end__1226 t2 (this +ₚ at_node_MapKVStore_map)
+  let t3 : Bool ← std.hash_map_const_iterator___hash_const_iterator.operatorIsIs it t2
+  if t3 then
+    let t4 : Ptr ← alloc size_of_std_nullopt_t
+    std.nullopt_t.nullopt_t_274 t4 (Ptr.to 9 0)
+    std.optional_string.optional_673_5 result t4
+  else
+    let t5 : Ptr ← std.hash_map_const_iterator___hash_const_iterator.operatorMinusMore it
+    std.make_optional_5 result (t5 +ₚ at_std_pair_string_string_second_2)
+  MutexBase.ScopedLock.end_ScopedLock outside lock
   return ()
 
 /-- `node::KVStore::Clone`, src/node_env_var.cc:285 -/

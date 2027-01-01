@@ -18,9 +18,9 @@ import NodeProgram.Gen.SrcCryptoCryptoUtil
 import NodeProgram.Gen.SrcMemoryTrackerInlHeader2
 import NodeProgram.Gen.SrcCryptoCryptoKeysHeader
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader3
-import NodeProgram.Gen.DepsNcryptoNcrypto4
+import NodeProgram.Gen.DepsNcryptoNcrypto5
+import NodeProgram.Gen.SrcCryptoCryptoUtilHeader2
 import NodeProgram.Gen.SrcCryptoCryptoUtil2
-import NodeProgram.Gen.SrcCryptoCryptoUtilHeader3
 import NodeProgram.Gen.SrcCryptoCryptoKeys2
 import NodeProgram.Gen.SrcCryptoCryptoRsaHeader2
 import NodeProgram.Gen.DepsNcryptoNcrypto10
@@ -28,10 +28,10 @@ import NodeProgram.Gen.SrcCryptoCryptoUtil3
 import NodeProgram.Gen.SrcCryptoCryptoKeys3
 import NodeProgram.Gen.SrcCryptoCryptoEc2
 import NodeProgram.Gen.SrcCryptoCryptoRsa2
-import NodeProgram.Gen.SrcCryptoCryptoUtilHeader6
+import NodeProgram.Gen.SrcCryptoCryptoUtilHeader5
 import NodeProgram.Gen.SrcCryptoCryptoDhHeader3
+import NodeProgram.Gen.SrcCryptoCryptoUtilHeader6
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader7
-import NodeProgram.Gen.SrcCryptoCryptoUtilHeader8
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -61,9 +61,9 @@ def crypto.KeyPairGenConfig_DhKeyPairParams.end_KeyPairGenConfig (outside : Outs
 def crypto.KeyPairGenConfig_DhKeyPairParams.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
   node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 230 0) (this +ₚ at_crypto_KeyPairGenConfig_DhKeyPairParams_key) Ptr.null -- :342
-  let t1 : Bool ← std.optional_storage_base_DataPointer_0.has_value outside ((this +ₚ at_crypto_KeyPairGenConfig_DhKeyPairParams_private_key_encoding) +ₚ at_EVPKeyPointer_PrivateKeyEncodingConfig_passphrase) -- :343
+  let t1 : Bool ← std.optional_storage_base_DataPointer_0.has_value_2 outside ((this +ₚ at_crypto_KeyPairGenConfig_DhKeyPairParams_private_key_encoding) +ₚ at_EVPKeyPointer_PrivateKeyEncodingConfig_passphrase) -- :343
   if t1 then
-    let t2 : Ptr ← std.optional_DataPointer.value_832 outside ((this +ₚ at_crypto_KeyPairGenConfig_DhKeyPairParams_private_key_encoding) +ₚ at_EVPKeyPointer_PrivateKeyEncodingConfig_passphrase) -- :344
+    let t2 : Ptr ← std.optional_DataPointer.value_832_2 outside ((this +ₚ at_crypto_KeyPairGenConfig_DhKeyPairParams_private_key_encoding) +ₚ at_EVPKeyPointer_PrivateKeyEncodingConfig_passphrase) -- :344
     let passphrase : Ptr := t2
     let t3 : UInt64 ← ncrypto.DataPointer.size passphrase -- :345
     node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 4192 0) t3 Ptr.null
@@ -226,9 +226,9 @@ def crypto.KeyPairGenConfig_DsaKeyPairParams.end_KeyPairGenConfig (outside : Out
 def crypto.KeyPairGenConfig_DsaKeyPairParams.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
   node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 230 0) (this +ₚ at_crypto_KeyPairGenConfig_DsaKeyPairParams_key) Ptr.null -- :342
-  let t1 : Bool ← std.optional_storage_base_DataPointer_0.has_value outside ((this +ₚ at_crypto_KeyPairGenConfig_DsaKeyPairParams_private_key_encoding) +ₚ at_EVPKeyPointer_PrivateKeyEncodingConfig_passphrase) -- :343
+  let t1 : Bool ← std.optional_storage_base_DataPointer_0.has_value_3 outside ((this +ₚ at_crypto_KeyPairGenConfig_DsaKeyPairParams_private_key_encoding) +ₚ at_EVPKeyPointer_PrivateKeyEncodingConfig_passphrase) -- :343
   if t1 then
-    let t2 : Ptr ← std.optional_DataPointer.value_832 outside ((this +ₚ at_crypto_KeyPairGenConfig_DsaKeyPairParams_private_key_encoding) +ₚ at_EVPKeyPointer_PrivateKeyEncodingConfig_passphrase) -- :344
+    let t2 : Ptr ← std.optional_DataPointer.value_832_3 outside ((this +ₚ at_crypto_KeyPairGenConfig_DsaKeyPairParams_private_key_encoding) +ₚ at_EVPKeyPointer_PrivateKeyEncodingConfig_passphrase) -- :344
     let passphrase : Ptr := t2
     let t3 : UInt64 ← ncrypto.DataPointer.size passphrase -- :345
     node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 4192 0) t3 Ptr.null
@@ -391,9 +391,9 @@ def crypto.KeyPairGenConfig_EcKeyPairParams.end_KeyPairGenConfig (outside : Outs
 def crypto.KeyPairGenConfig_EcKeyPairParams.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
   node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 230 0) (this +ₚ at_crypto_KeyPairGenConfig_EcKeyPairParams_key) Ptr.null -- :342
-  let t1 : Bool ← std.optional_storage_base_DataPointer_0.has_value outside ((this +ₚ at_crypto_KeyPairGenConfig_EcKeyPairParams_private_key_encoding) +ₚ at_EVPKeyPointer_PrivateKeyEncodingConfig_passphrase) -- :343
+  let t1 : Bool ← std.optional_storage_base_DataPointer_0.has_value_4 outside ((this +ₚ at_crypto_KeyPairGenConfig_EcKeyPairParams_private_key_encoding) +ₚ at_EVPKeyPointer_PrivateKeyEncodingConfig_passphrase) -- :343
   if t1 then
-    let t2 : Ptr ← std.optional_DataPointer.value_832 outside ((this +ₚ at_crypto_KeyPairGenConfig_EcKeyPairParams_private_key_encoding) +ₚ at_EVPKeyPointer_PrivateKeyEncodingConfig_passphrase) -- :344
+    let t2 : Ptr ← std.optional_DataPointer.value_832_4 outside ((this +ₚ at_crypto_KeyPairGenConfig_EcKeyPairParams_private_key_encoding) +ₚ at_EVPKeyPointer_PrivateKeyEncodingConfig_passphrase) -- :344
     let passphrase : Ptr := t2
     let t3 : UInt64 ← ncrypto.DataPointer.size passphrase -- :345
     node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 4192 0) t3 Ptr.null
@@ -618,9 +618,9 @@ def crypto.KeyPairGenConfig_NamedKeyPairParams.end_KeyPairGenConfig (outside : O
 def crypto.KeyPairGenConfig_NamedKeyPairParams.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
   node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 230 0) (this +ₚ at_crypto_KeyPairGenConfig_NamedKeyPairParams_key) Ptr.null -- :342
-  let t1 : Bool ← std.optional_storage_base_DataPointer_0.has_value outside ((this +ₚ at_crypto_KeyPairGenConfig_NamedKeyPairParams_private_key_encoding) +ₚ at_EVPKeyPointer_PrivateKeyEncodingConfig_passphrase) -- :343
+  let t1 : Bool ← std.optional_storage_base_DataPointer_0.has_value_5 outside ((this +ₚ at_crypto_KeyPairGenConfig_NamedKeyPairParams_private_key_encoding) +ₚ at_EVPKeyPointer_PrivateKeyEncodingConfig_passphrase) -- :343
   if t1 then
-    let t2 : Ptr ← std.optional_DataPointer.value_832 outside ((this +ₚ at_crypto_KeyPairGenConfig_NamedKeyPairParams_private_key_encoding) +ₚ at_EVPKeyPointer_PrivateKeyEncodingConfig_passphrase) -- :344
+    let t2 : Ptr ← std.optional_DataPointer.value_832_5 outside ((this +ₚ at_crypto_KeyPairGenConfig_NamedKeyPairParams_private_key_encoding) +ₚ at_EVPKeyPointer_PrivateKeyEncodingConfig_passphrase) -- :344
     let passphrase : Ptr := t2
     let t3 : UInt64 ← ncrypto.DataPointer.size passphrase -- :345
     node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 4192 0) t3 Ptr.null
@@ -826,9 +826,9 @@ def crypto.KeyPairGenConfig_RsaKeyPairParams.end_KeyPairGenConfig (outside : Out
 def crypto.KeyPairGenConfig_RsaKeyPairParams.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
   node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 230 0) (this +ₚ at_crypto_KeyPairGenConfig_RsaKeyPairParams_key) Ptr.null -- :342
-  let t1 : Bool ← std.optional_storage_base_DataPointer_0.has_value outside ((this +ₚ at_crypto_KeyPairGenConfig_RsaKeyPairParams_private_key_encoding) +ₚ at_EVPKeyPointer_PrivateKeyEncodingConfig_passphrase) -- :343
+  let t1 : Bool ← std.optional_storage_base_DataPointer_0.has_value_6 outside ((this +ₚ at_crypto_KeyPairGenConfig_RsaKeyPairParams_private_key_encoding) +ₚ at_EVPKeyPointer_PrivateKeyEncodingConfig_passphrase) -- :343
   if t1 then
-    let t2 : Ptr ← std.optional_DataPointer.value_832 outside ((this +ₚ at_crypto_KeyPairGenConfig_RsaKeyPairParams_private_key_encoding) +ₚ at_EVPKeyPointer_PrivateKeyEncodingConfig_passphrase) -- :344
+    let t2 : Ptr ← std.optional_DataPointer.value_832_6 outside ((this +ₚ at_crypto_KeyPairGenConfig_RsaKeyPairParams_private_key_encoding) +ₚ at_EVPKeyPointer_PrivateKeyEncodingConfig_passphrase) -- :344
     let passphrase : Ptr := t2
     let t3 : UInt64 ← ncrypto.DataPointer.size passphrase -- :345
     node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 4192 0) t3 Ptr.null

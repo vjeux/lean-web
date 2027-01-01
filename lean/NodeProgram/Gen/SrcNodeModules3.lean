@@ -13,9 +13,9 @@ import NodeProgram.Gen.LibraryUnorderedMap
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcUtilInlHeader3
 import NodeProgram.Gen.SrcCompileCacheHeader
-import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcUtilHeader2
+import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.DepsAdaAdaHeader
 import NodeProgram.Gen.SrcUtilHeader3
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
@@ -24,28 +24,29 @@ import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
 import NodeProgram.Gen.LibraryOptional2
 import NodeProgram.Gen.SrcUtil2
 import NodeProgram.Gen.DepsV8IncludeV8ExternalHeader
-import NodeProgram.Gen.SrcNodeModulesHeader
 import NodeProgram.Gen.SrcNodeErrorsHeader2
-import NodeProgram.Gen.SrcDebugUtilsInlHeader4
-import NodeProgram.Gen.LibraryUtilityPairHeader3
+import NodeProgram.Gen.LibraryOptional3
 import NodeProgram.Gen.SrcUtil3
+import NodeProgram.Gen.SrcDebugUtilsInlHeader8
 import NodeProgram.Gen.SrcNodeModules
-import NodeProgram.Gen.LibraryOptional4
+import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader3
 import NodeProgram.Gen.SrcCompileCache
 import NodeProgram.Gen.SrcNodeUrl
 import NodeProgram.Gen.SrcNodeRealmInlHeader3
-import NodeProgram.Gen.LibraryUtilityPairHeader5
-import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader4
-import NodeProgram.Gen.LibraryUnorderedMap4
+import NodeProgram.Gen.SrcNodeModulesHeader2
+import NodeProgram.Gen.LibraryOptional6
 import NodeProgram.Gen.SrcPermissionPermissionHeader
 import NodeProgram.Gen.SrcNodeModules2
 import NodeProgram.Gen.SrcCompileCache3
-import NodeProgram.Gen.SrcEnv7
+import NodeProgram.Gen.LibraryUtilityPairHeader7
+import NodeProgram.Gen.SrcEnv6
 import NodeProgram.Gen.SrcNodeErrorsHeader6
+import NodeProgram.Gen.SrcDebugUtilsInlHeader13
 import NodeProgram.Gen.SrcCompileCache4
 import NodeProgram.Gen.SrcNodeFileUtils2
 import NodeProgram.Gen.SrcNodeRealmInlHeader6
-import NodeProgram.Gen.SrcDebugUtilsInlHeader19
+import NodeProgram.Gen.LibraryUnorderedMap7
+import NodeProgram.Gen.SrcNodeErrorsHeader7
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -484,7 +485,7 @@ def modules.BindingData.GetPackageJSON.part_261 (outside : Outside) (through : T
   let t20 : Ptr ← alloc size_of_std_pair_string_optional
   let t21 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
   std.basic_string_char_char_traits_allocator.basic_string_1174 t21 path'
-  std.pair_string_Global.pair_158 outside t20 t21 (Ptr.to 9 0)
+  std.pair_string_optional.pair_158 t20 t21 (Ptr.to 9 0)
   std.unordered_map.insert_1249 t19 (binding_data +ₚ at_modules_BindingData_package_configs) t20
   std.pair_string_optional.end_pair t20
   std.basic_string_char_char_traits_allocator.end_basic_string t21
@@ -497,7 +498,7 @@ def BindingData.ParsePackageJSON.operatorCall.part_109 (outside : Outside) (thro
   let file_url : Ptr ← alloc size_of_tl_expected_url_aggregator_errors -- :109
   let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
   let t10 : Ptr ← load Ptr this
-  let t11 : Ptr ← std.optional_string.value_838 (t10 +ₚ at_BindingData_ErrorContext_base)
+  let t11 : Ptr ← std.optional_string.value_838_8 (t10 +ₚ at_BindingData_ErrorContext_base)
   std.basic_string_char_char_traits_allocator.operator_basic_string_view t9 t11
   outside.ada.ada_parse file_url t9 Ptr.null
   let t12 : Bool ← outside.ada.tl_expected_operator_bool file_url -- :110
@@ -515,7 +516,7 @@ def BindingData.ParsePackageJSON.operatorCall.part_109 (outside : Outside) (thro
   let t15 : Ptr ← node.Realm.env t14
   let t16 : Ptr ← outside.ada.tl_expected_operatorStar file_url
   node.url.FileURLToPath outside through file_path t15 t16
-  let t17 : Bool ← std.optional_storage_base_string_0.has_value file_path -- :112
+  let t17 : Bool ← std.optional_storage_base_string_0.has_value_10 file_path -- :112
   if (!t17) then
     let t18 : Bool ← load Bool (Ptr.to 16171 0)
     if !t18 then
@@ -537,18 +538,18 @@ def BindingData.ParsePackageJSON.operatorCall.part_109 (outside : Outside) (thro
   let t26 : Ptr ← std.basic_string_char_char_traits_allocator.c_str (t25 +ₚ at_BindingData_ErrorContext_specifier)
   store t24 t26
   let t27 : Ptr ← alloc 8
-  let t28 : Ptr ← std.optional_string.operatorMinusMore_802 file_path
+  let t28 : Ptr ← std.optional_string.operatorMinusMore_802_3 file_path
   let t29 : Ptr ← std.basic_string_char_char_traits_allocator.c_str t28
   store t27 t29
   node.THROW_ERR_INVALID_PACKAGE_CONFIG_2 outside through t20 t21 t22 t24 t27
-  std.optional_string.end_optional file_path
+  std.optional_string.end_optional_14 file_path
   tl.expected_url_aggregator_errors.end_expected outside file_url
   return ()
 
 /-- `node::modules::BindingData::ParsePackageJSON::::operator()`, src/node_modules.cc:104 :108 -/
 def BindingData.ParsePackageJSON.operatorCall.part_108 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t7 : Ptr ← load Ptr this -- :108
-  let t8 : Bool ← std.optional_storage_base_string_0.has_value (t7 +ₚ at_BindingData_ErrorContext_base)
+  let t8 : Bool ← std.optional_storage_base_string_0.has_value_10 (t7 +ₚ at_BindingData_ErrorContext_base)
   if t8 then
     BindingData.ParsePackageJSON.operatorCall.part_109 outside through this -- :109
   else
@@ -595,7 +596,7 @@ def modules.BindingData.ParsePackageJSON.part_156 (outside : Outside) (through :
     if (isTrue t36) then
       let t37 : Bool ← BindingData.ParsePackageJSON.operatorCall outside through throw_invalid_package_config -- :163
       return some t37
-    let t38 : Ptr ← std.optional_string.operatorIs_741_3 (package_config' +ₚ at_BindingData_PackageConfig_exports) field_value -- :165
+    let t38 : Ptr ← std.optional_string.operatorIs_741_4 (package_config' +ₚ at_BindingData_PackageConfig_exports) field_value -- :165
   else if t34 == (4 : Int32) then
     let t39 : UInt32 ← outside.simdjson.simdjson_fallback_ondemand_value_get_string_2 value' (package_config' +ₚ at_BindingData_PackageConfig_exports) false -- :169
     if (isTrue t39) then
@@ -620,7 +621,7 @@ def modules.BindingData.ParsePackageJSON.part_178 (outside : Outside) (through :
     if (isTrue t49) then
       let t50 : Bool ← BindingData.ParsePackageJSON.operatorCall outside through throw_invalid_package_config -- :185
       return some t50
-    let t51 : Ptr ← std.optional_string.operatorIs_741_3 (package_config' +ₚ at_BindingData_PackageConfig_imports) field_value -- :187
+    let t51 : Ptr ← std.optional_string.operatorIs_741_4 (package_config' +ₚ at_BindingData_PackageConfig_imports) field_value -- :187
   else if t47 == (4 : Int32) then
     let t52 : UInt32 ← outside.simdjson.simdjson_fallback_ondemand_value_get_string_2 value' (package_config' +ₚ at_BindingData_PackageConfig_imports) false -- :191
     if (isTrue t52) then
@@ -675,7 +676,7 @@ def modules.BindingData.ParsePackageJSON.part_213 (outside : Outside) (through :
       if (isTrue t82) then
         let t83 : Bool ← BindingData.ParsePackageJSON.operatorCall outside through throw_invalid_package_config -- :220
         return some t83
-      let t84 : Ptr ← std.optional_string.operatorIs_741_3 (package_config' +ₚ at_BindingData_PackageConfig_scripts) field_value -- :222
+      let t84 : Ptr ← std.optional_string.operatorIs_741_4 (package_config' +ₚ at_BindingData_PackageConfig_scripts) field_value -- :222
   return none
 
 /-- `node::modules::BindingData::ParsePackageJSON`, src/node_modules.cc:92 :208 -/
@@ -878,12 +879,12 @@ def modules.BindingData.GetPackageJSON (outside : Outside) (through : Through) (
     return Ptr.null -- :247
   let package_config : Ptr ← alloc size_of_node_modules_BindingData_PackageConfig -- :250
   std.basic_string_char_char_traits_allocator.basic_string_1006 (package_config +ₚ at_BindingData_PackageConfig_file_path)
-  std.optional_string.optional_670 (package_config +ₚ at_BindingData_PackageConfig_name)
-  std.optional_string.optional_670 (package_config +ₚ at_BindingData_PackageConfig_main)
+  std.optional_string.optional_670_4 (package_config +ₚ at_BindingData_PackageConfig_name)
+  std.optional_string.optional_670_4 (package_config +ₚ at_BindingData_PackageConfig_main)
   std.basic_string_char_char_traits_allocator.basic_string_1082 (package_config +ₚ at_BindingData_PackageConfig_type) (Ptr.to 9830 0)
-  std.optional_string.optional_670 (package_config +ₚ at_BindingData_PackageConfig_exports)
-  std.optional_string.optional_670 (package_config +ₚ at_BindingData_PackageConfig_imports)
-  std.optional_string.optional_670 (package_config +ₚ at_BindingData_PackageConfig_scripts)
+  std.optional_string.optional_670_4 (package_config +ₚ at_BindingData_PackageConfig_exports)
+  std.optional_string.optional_670_4 (package_config +ₚ at_BindingData_PackageConfig_imports)
+  std.optional_string.optional_670_4 (package_config +ₚ at_BindingData_PackageConfig_scripts)
   std.optional_bool.optional_670 (package_config +ₚ at_BindingData_PackageConfig_is_private)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (package_config +ₚ at_BindingData_PackageConfig_raw_json)
   let t9 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1243 (package_config +ₚ at_BindingData_PackageConfig_file_path) path' -- :251
@@ -902,7 +903,7 @@ def modules.BindingData.GetPackageJSON (outside : Outside) (through : Through) (
   let t25 : Ptr ← alloc size_of_std_pair_string_optional
   let t26 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
   std.basic_string_char_char_traits_allocator.basic_string_1174 t26 path'
-  std.pair_string_optional.pair_158 t25 t26 package_config
+  std.pair_string_optional.pair_158_2 t25 t26 package_config
   std.unordered_map.insert_1249 cached (binding_data +ₚ at_modules_BindingData_package_configs) t25
   std.pair_string_optional.end_pair t25
   std.basic_string_char_char_traits_allocator.end_basic_string t26

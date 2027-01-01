@@ -576,14 +576,6 @@ def node.Environment.DecreaseWaitingRequestCounter (outside : Outside) (through 
     node.Assert outside through (Ptr.to 2203 0)
     stop (.check "line 276")
 
-/-- `node::Environment::CloseHandle::::__invoke`, src/env-inl.h:262 -/
-def Environment.CloseHandle.invoke (handle' : Ptr) : M Unit := do
-  let mut handle'2 : Ptr := handle'
-
-/-- `node::Environment::CloseHandle::::__invoke`, src/env-inl.h:262 -/
-def Environment.CloseHandle.invoke_2 (handle' : Ptr) : M Unit := do
-  let mut handle'2 : Ptr := handle'
-
 /-- `node::Environment::CloseHandle::::operator()`, src/env-inl.h:262 -/
 def Environment.CloseHandle.operatorCall_2 (through : Through) (this : Ptr) (handle' : Ptr) : M Unit := do
   let mut handle'2 : Ptr := handle'
@@ -604,6 +596,11 @@ def Environment.CloseHandle.operatorCall_2 (through : Through) (this : Ptr) (han
   let t11 : Ptr ← load Ptr (t10 +ₚ at_CloseHandle_CloseData_callback)
   through.byPointer_Ptr_Unit t11 handle'2
   std.unique_ptr_CloseData_default_delete.end_unique_ptr_2 data'
+
+/-- `node::Environment::CloseHandle::::__invoke`, src/env-inl.h:262 -/
+def Environment.CloseHandle.invoke_2 (through : Through) (a0 : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_node_Environment_CloseHandle
+  Environment.CloseHandle.operatorCall_2 through t1 a0
 
 /-- `node::Environment::external_memory_accounter`, src/env-inl.h:222 -/
 def node.Environment.external_memory_accounter (this : Ptr) : M Ptr := do
@@ -773,16 +770,12 @@ def node.Environment.trace_category_state_function (through : Through) (result :
   through.virtual_ZNK4node14PrincipalRealm29trace_category_state_functionEv result t1
   return ()
 
-/-- `node::Environment::CloseHandle::::__invoke`, src/env-inl.h:262 -/
-def Environment.CloseHandle.invoke_3 (handle' : Ptr) : M Unit := do
-  let mut handle'2 : Ptr := handle'
-
 /-- `node::Environment::CloseHandle::::operator()`, src/env-inl.h:262 -/
 def Environment.CloseHandle.operatorCall_3 (this : Ptr) (handle' : Ptr) : M Unit := do
   let mut handle'2 : Ptr := handle'
   let data' : Ptr ← alloc size_of_std_unique_ptr_CloseData_default_delete -- :263
   let t1 : Ptr ← load Ptr (handle'2 +ₚ at_uv_handle_s_data)
-  std.unique_ptr_CloseData_default_delete.unique_ptr_202 data' t1
+  std.unique_ptr_CloseData_default_delete.unique_ptr_202_3 data' t1
   let t2 : Ptr ← std.unique_ptr.operatorMinusMore data' -- :264
   let t3 : Ptr ← load Ptr (t2 +ₚ at_CloseHandle_CloseData_env)
   let t4 : Int32 ← load Int32 (t3 +ₚ at_node_Environment_handle_cleanup_waiting)
@@ -795,7 +788,12 @@ def Environment.CloseHandle.operatorCall_3 (this : Ptr) (handle' : Ptr) : M Unit
   store (handle'2 +ₚ at_uv_handle_s_data) t9
   let t10 : Ptr ← std.unique_ptr.operatorMinusMore data' -- :266
   ClosePerEnvHandles.operatorCall.operatorCall (t10 +ₚ at_CloseHandle_CloseData_callback) handle'2
-  std.unique_ptr_CloseData_default_delete.end_unique_ptr data'
+  std.unique_ptr_CloseData_default_delete.end_unique_ptr_3 data'
+
+/-- `node::Environment::CloseHandle::::__invoke`, src/env-inl.h:262 -/
+def Environment.CloseHandle.invoke_3 (a0 : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_node_Environment_CloseHandle
+  Environment.CloseHandle.operatorCall_3 t1 a0
 
 /-- `node::Environment::PopShouldNotAbortOnUncaughtScope`, src/env-inl.h:409 -/
 def node.Environment.PopShouldNotAbortOnUncaughtScope (this : Ptr) : M Unit := do

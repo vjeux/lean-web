@@ -2,6 +2,7 @@
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
+import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcCppgcHelpersInlHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
@@ -58,7 +59,7 @@ def contextify.ContextifyContext.global_proxy (outside : Outside) (result : Ptr)
 
 /-- `node::contextify::ContextOptions::~ContextOptions`, src/node_contextify.h:16 -/
 def contextify.ContextOptions.end_ContextOptions (through : Through) (this : Ptr) : M Unit := do
-  std.unique_ptr.end_unique_ptr_119 through (this +ₚ at_contextify_ContextOptions_own_microtask_queue) -- :16
+  std.unique_ptr.end_unique_ptr_146 through (this +ₚ at_contextify_ContextOptions_own_microtask_queue) -- :16
 
 /-- `node::contextify::ContextOptions::ContextOptions`, src/node_contextify.h:16 -/
 def contextify.ContextOptions.ContextOptions_16 (through : Through) (this : Ptr) : M Unit := do
@@ -66,7 +67,7 @@ def contextify.ContextOptions.ContextOptions_16 (through : Through) (this : Ptr)
   v8.Local_String.Local_371 (this +ₚ at_contextify_ContextOptions_origin)
   v8.Local_Boolean.Local_371 (this +ₚ at_contextify_ContextOptions_allow_code_gen_strings)
   v8.Local_Boolean.Local_371 (this +ₚ at_contextify_ContextOptions_allow_code_gen_wasm)
-  std.unique_ptr.unique_ptr_196_28 through (this +ₚ at_contextify_ContextOptions_own_microtask_queue)
+  std.unique_ptr.unique_ptr_196_32 through (this +ₚ at_contextify_ContextOptions_own_microtask_queue)
   v8.Local_Symbol.Local_371 (this +ₚ at_contextify_ContextOptions_host_defined_options_id)
   store (this +ₚ at_contextify_ContextOptions_vanilla) false
 

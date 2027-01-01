@@ -20,7 +20,7 @@ import NodeProgram.Gen.DepsNcryptoNcryptoHeader2
 import NodeProgram.Gen.SrcCryptoCryptoUtil
 import NodeProgram.Gen.SrcCryptoCryptoKeysHeader
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader4
-import NodeProgram.Gen.DepsNcryptoNcrypto4
+import NodeProgram.Gen.DepsNcryptoNcrypto5
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader2
 import NodeProgram.Gen.DepsNcryptoNcrypto8
 import NodeProgram.Gen.SrcCryptoCryptoUtil3
@@ -149,14 +149,14 @@ def crypto.PublicKeyCipher.Cipher_911_3 (outside : Outside) (through : Through) 
     let t6 : Ptr ← node.Environment.isolate env'
     outside.v8.v8_ArrayBuffer_NewBackingStore t5 t6 (cast UInt64 (0 : Int32)) v8.BackingStoreInitializationMode.kZeroInitialized v8.BackingStoreOnFailureMode.kOutOfMemory
     let t7 : Ptr ← std.unique_ptr.operatorIs_239_13 outside out' t5
-    std.unique_ptr.end_unique_ptr_94 outside t5
+    std.unique_ptr.end_unique_ptr_99 outside t5
   else
     let t8 : Ptr ← alloc size_of_std_unique_ptr_60 -- :937
     let t9 : Ptr ← node.Environment.isolate env'
     let t10 : UInt64 ← ncrypto.DataPointer.size buf
     outside.v8.v8_ArrayBuffer_NewBackingStore t8 t9 t10 v8.BackingStoreInitializationMode.kUninitialized v8.BackingStoreOnFailureMode.kOutOfMemory
     let t11 : Ptr ← std.unique_ptr.operatorIs_239_13 outside out' t8
-    std.unique_ptr.end_unique_ptr_94 outside t8
+    std.unique_ptr.end_unique_ptr_99 outside t8
     let t12 : Ptr ← std.unique_ptr.operatorMinusMore out' -- :941
     let t13 : Ptr ← outside.v8.v8_BackingStore_Data t12
     let t14 : Ptr ← ncrypto.DataPointer.get_3 buf
@@ -172,13 +172,13 @@ def crypto.PublicKeyCipher.Cipher_911_3 (outside : Outside) (through : Through) 
 /-- `node::crypto::PublicKeyCipher::Cipher`, src/crypto/crypto_cipher.cc:949 :1007 -/
 def crypto.PublicKeyCipher.Cipher_949_3.from_1007 (outside : Outside) (through : Through) (args : Ptr) (mark_pop_error_on_return : Ptr) (env : Ptr) (data' : Ptr) (pkey : Ptr) (buf : Ptr) (padding' : Ptr) (digest : Ptr) (oaep_label : Ptr) (mgf1_digest : Ptr) : M Unit := do
   let out : Ptr ← alloc size_of_std_unique_ptr_60 -- :1007
-  std.unique_ptr.unique_ptr_196_16 outside out
+  std.unique_ptr.unique_ptr_196_15 outside out
   let t54 : UInt32 ← load UInt32 padding' -- :1008
   let t55 : Bool ← crypto.PublicKeyCipher.Cipher_911_3 outside through env pkey (cast Int32 t54) digest mgf1_digest oaep_label buf out
   if (!t55) then
     let t56 : UInt64 ← outside.openssl.ERR_get_error -- :1010
     node.crypto.ThrowCryptoError outside through env t56 Ptr.null
-    std.unique_ptr.end_unique_ptr_94 outside out
+    std.unique_ptr.end_unique_ptr_99 outside out
     ncrypto.Digest.end_Digest through mgf1_digest
     ncrypto.Digest.end_Digest through digest
     crypto.KeyObjectData.end_KeyObjectData through data'
@@ -204,7 +204,7 @@ def crypto.PublicKeyCipher.Cipher_949_3.from_1007 (outside : Outside) (through :
   v8.Local_Value.Local_371 t65
   v8.MaybeLocal_Uint8Array.FromMaybe t60 t61 t65
   outside.v8.v8_ReturnValue_Set_2 t59 t60
-  std.unique_ptr.end_unique_ptr_94 outside out
+  std.unique_ptr.end_unique_ptr_99 outside out
   ncrypto.Digest.end_Digest through mgf1_digest
   ncrypto.Digest.end_Digest through digest
   crypto.KeyObjectData.end_KeyObjectData through data'
@@ -376,14 +376,14 @@ def crypto.PublicKeyCipher.Cipher_911_4 (outside : Outside) (through : Through) 
     let t6 : Ptr ← node.Environment.isolate env'
     outside.v8.v8_ArrayBuffer_NewBackingStore t5 t6 (cast UInt64 (0 : Int32)) v8.BackingStoreInitializationMode.kZeroInitialized v8.BackingStoreOnFailureMode.kOutOfMemory
     let t7 : Ptr ← std.unique_ptr.operatorIs_239_13 outside out' t5
-    std.unique_ptr.end_unique_ptr_94 outside t5
+    std.unique_ptr.end_unique_ptr_99 outside t5
   else
     let t8 : Ptr ← alloc size_of_std_unique_ptr_60 -- :937
     let t9 : Ptr ← node.Environment.isolate env'
     let t10 : UInt64 ← ncrypto.DataPointer.size buf
     outside.v8.v8_ArrayBuffer_NewBackingStore t8 t9 t10 v8.BackingStoreInitializationMode.kUninitialized v8.BackingStoreOnFailureMode.kOutOfMemory
     let t11 : Ptr ← std.unique_ptr.operatorIs_239_13 outside out' t8
-    std.unique_ptr.end_unique_ptr_94 outside t8
+    std.unique_ptr.end_unique_ptr_99 outside t8
     let t12 : Ptr ← std.unique_ptr.operatorMinusMore out' -- :941
     let t13 : Ptr ← outside.v8.v8_BackingStore_Data t12
     let t14 : Ptr ← ncrypto.DataPointer.get_3 buf
@@ -399,13 +399,13 @@ def crypto.PublicKeyCipher.Cipher_911_4 (outside : Outside) (through : Through) 
 /-- `node::crypto::PublicKeyCipher::Cipher`, src/crypto/crypto_cipher.cc:949 :1007 -/
 def crypto.PublicKeyCipher.Cipher_949_4.from_1007 (outside : Outside) (through : Through) (args : Ptr) (mark_pop_error_on_return : Ptr) (env : Ptr) (data' : Ptr) (pkey : Ptr) (buf : Ptr) (padding' : Ptr) (digest : Ptr) (oaep_label : Ptr) (mgf1_digest : Ptr) : M Unit := do
   let out : Ptr ← alloc size_of_std_unique_ptr_60 -- :1007
-  std.unique_ptr.unique_ptr_196_16 outside out
+  std.unique_ptr.unique_ptr_196_15 outside out
   let t54 : UInt32 ← load UInt32 padding' -- :1008
   let t55 : Bool ← crypto.PublicKeyCipher.Cipher_911_4 outside through env pkey (cast Int32 t54) digest mgf1_digest oaep_label buf out
   if (!t55) then
     let t56 : UInt64 ← outside.openssl.ERR_get_error -- :1010
     node.crypto.ThrowCryptoError outside through env t56 Ptr.null
-    std.unique_ptr.end_unique_ptr_94 outside out
+    std.unique_ptr.end_unique_ptr_99 outside out
     ncrypto.Digest.end_Digest through mgf1_digest
     ncrypto.Digest.end_Digest through digest
     crypto.KeyObjectData.end_KeyObjectData through data'
@@ -431,7 +431,7 @@ def crypto.PublicKeyCipher.Cipher_949_4.from_1007 (outside : Outside) (through :
   v8.Local_Value.Local_371 t65
   v8.MaybeLocal_Uint8Array.FromMaybe t60 t61 t65
   outside.v8.v8_ReturnValue_Set_2 t59 t60
-  std.unique_ptr.end_unique_ptr_94 outside out
+  std.unique_ptr.end_unique_ptr_99 outside out
   ncrypto.Digest.end_Digest through mgf1_digest
   ncrypto.Digest.end_Digest through digest
   crypto.KeyObjectData.end_KeyObjectData through data'

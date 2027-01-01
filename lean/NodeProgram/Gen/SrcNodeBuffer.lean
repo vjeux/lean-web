@@ -6,6 +6,7 @@ import NodeProgram.Gen.DepsNbytesSrcNbytes
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
+import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
 import NodeProgram.Gen.LibraryAlgorithmMinHeader
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcUtilInlHeader4
@@ -500,7 +501,7 @@ def Buffer.unnamed.MaskImpl.from_1485 (source' : Ptr) (destination' : Ptr) (leng
   i' := loop_1485
   let loop_1491 : UInt64 ← Buffer.unnamed.MaskImpl.loop_1491 source' destination' length' pattern' i' -- :1491
   i' := loop_1491
-  std.unique_ptr.end_unique_ptr_91 copy_'
+  std.unique_ptr.end_unique_ptr_95 copy_'
   return ()
 
 /-- `node::Buffer::(anonymous namespace)::MaskImpl`, src/node_buffer.cc:1445 :1450 -/
@@ -583,7 +584,7 @@ def Buffer.unnamed.MaskImpl (source : Ptr) (destination : Ptr) (length : UInt64)
   let pattern64 : Ptr ← alloc 8 -- :1453
   let t6 : Ptr ← Library.memcpy pattern64 pattern' (8 : UInt64) -- :1454
   let copy_' : Ptr ← alloc size_of_std_unique_ptr_58 -- :1459
-  std.unique_ptr.unique_ptr_486 copy_'
+  std.unique_ptr.unique_ptr_486_2 copy_'
   let mut t8 : Bool := (before source' destination') -- :1460
   if t8 then
     let t7 : Ptr ← forward source' (toInt length') 1
@@ -1364,21 +1365,20 @@ def Buffer.unnamed.Fill.loop_760 (ts_obj_data : Ptr) (start : Ptr) (fill_length 
     in_there := t130
   return (in_there, ptr)
 
-/-- `node::Buffer::New::::__invoke`, src/node_buffer.cc:547 -/
-def Buffer.New.invoke (data' : Ptr) (unnamed' : UInt64) (unnamed'3 : Ptr) : M Unit := do
-  let mut data'2 : Ptr := data'
-  let mut unnamed'2 : UInt64 := unnamed'
-  let mut unnamed'4 : Ptr := unnamed'3
-
-/-- `node::Buffer::New::::operator void (*)(void *, unsigned long, void *)`, src/node_buffer.cc:547 -/
-def Buffer.New.operator_void_CallStarCallvoid_Star__unsigned_long__void_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 876) -- :547
-
 /-- `node::Buffer::New::::operator()`, src/node_buffer.cc:547 -/
 def Buffer.New.operatorCall (this : Ptr) (data' : Ptr) (unnamed' : UInt64) (unnamed'3 : Ptr) : M Unit := do
   let mut data'2 : Ptr := data'
   let mut unnamed'2 : UInt64 := unnamed'
   let mut unnamed'4 : Ptr := unnamed'3
   Library.free data'2 -- :547
+
+/-- `node::Buffer::New::::__invoke`, src/node_buffer.cc:547 -/
+def Buffer.New.invoke (a0 : Ptr) (a1 : UInt64) (a2 : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_node_Buffer_New
+  Buffer.New.operatorCall t1 a0 a1 a2
+
+/-- `node::Buffer::New::::operator void (*)(void *, unsigned long, void *)`, src/node_buffer.cc:547 -/
+def Buffer.New.operator_void_CallStarCallvoid_Star__unsigned_long__void_Star (this : Ptr) : M Ptr := do
+  return (Ptr.code 876) -- :547
 
 end NodeProgram.Gen

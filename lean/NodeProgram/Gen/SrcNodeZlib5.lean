@@ -5,12 +5,11 @@ import NodeProgram.Gen.LibraryIteratorWrapIterHeader
 import NodeProgram.Gen.LibraryString2
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
 import NodeProgram.Gen.SrcUtilInlHeader
+import NodeProgram.Gen.SrcMemoryTrackerHeader
 import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
-import NodeProgram.Gen.SrcNodeInternalsHeader
 import NodeProgram.Gen.SrcNodeMutexHeader
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
-import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.LibraryOptional2
 import NodeProgram.Gen.DepsZstdLibZstdHeader
 import NodeProgram.Gen.SrcNodeZlib
@@ -50,7 +49,7 @@ def unnamed.ZstdDecompressContext.Init (outside : Outside) (through : Through) (
   let t8 : Ptr ← alloc size_of_ZSTD_customMem -- :1941
   ZSTD_customMem t8 custom_mem
   let t9 : Ptr ← outside.zstandard.ZSTD_createDCtx_advanced t8
-  std.unique_ptr.reset_32 through (this +ₚ at_unnamed_ZstdDecompressContext_dctx) t9
+  std.unique_ptr.reset_39 through (this +ₚ at_unnamed_ZstdDecompressContext_dctx) t9
   let t10 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_unnamed_ZstdDecompressContext_dctx) -- :1945
   if (!t10) then
     let t11 : Int32 ← negate (1 : Int32) -- :1946
@@ -124,7 +123,7 @@ def unnamed.ZstdCompressContext.Init (outside : Outside) (through : Through) (re
   let t8 : Ptr ← alloc size_of_ZSTD_customMem -- :1805
   ZSTD_customMem t8 custom_mem
   let t9 : Ptr ← outside.zstandard.ZSTD_createCCtx_advanced t8
-  std.unique_ptr.reset_30 through (this +ₚ at_unnamed_ZstdCompressContext_cctx) t9
+  std.unique_ptr.reset_40 through (this +ₚ at_unnamed_ZstdCompressContext_cctx) t9
   let t10 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_unnamed_ZstdCompressContext_cctx) -- :1809
   if (!t10) then
     let t11 : Int32 ← negate (1 : Int32) -- :1810
@@ -341,7 +340,7 @@ def unnamed.BrotliDecoderContext.Init (outside : Outside) (through : Through) (r
   std.vector_unsigned_char_allocator.clear (this +ₚ at_unnamed_BrotliDecoderContext_dictionary) -- :1667
   std.vector_pair_allocator.clear (this +ₚ at_unnamed_BrotliDecoderContext_params) -- :1668
   let t2 : Ptr ← outside.brotli.BrotliDecoderCreateInstance alloc_ free_ opaque_ -- :1670
-  std.unique_ptr.reset_31 through (this +ₚ at_unnamed_BrotliDecoderContext_state) t2
+  std.unique_ptr.reset_41 through (this +ₚ at_unnamed_BrotliDecoderContext_state) t2
   let t3 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_unnamed_BrotliDecoderContext_state) -- :1671
   if (!t3) then
     let t4 : Int32 ← negate (1 : Int32) -- :1672
@@ -444,7 +443,7 @@ def unnamed.BrotliDecoderContext.DoThreadPoolWork (outside : Outside) (through :
 
 /-- `node::(anonymous namespace)::BrotliDecoderContext::Close`, src/node_zlib.cc:1635 -/
 def unnamed.BrotliDecoderContext.Close (through : Through) (this : Ptr) : M Unit := do
-  std.unique_ptr.reset_31 through (this +ₚ at_unnamed_BrotliDecoderContext_state) Ptr.null -- :1636
+  std.unique_ptr.reset_41 through (this +ₚ at_unnamed_BrotliDecoderContext_state) Ptr.null -- :1636
   std.vector_unsigned_char_allocator.clear (this +ₚ at_unnamed_BrotliDecoderContext_dictionary) -- :1637
   std.vector_pair_allocator.clear (this +ₚ at_unnamed_BrotliDecoderContext_params) -- :1638
   let t1 : UInt32 := node.unnamed.NONE -- :1639
@@ -518,11 +517,11 @@ def unnamed.BrotliEncoderContext.Init (outside : Outside) (through : Through) (r
   let mut free_ : Ptr := (Ptr.code 2299) -- :1548
   let t1 : Ptr ← unnamed.CompressionStream_BrotliEncoderContext.AllocatorOpaquePointerForContext this -- :1549
   let mut opaque_ : Ptr := t1
-  std.unique_ptr_hostent_FunctionDeleter.reset through (this +ₚ at_unnamed_BrotliEncoderContext_prepared_dictionary) Ptr.null -- :1554
+  std.unique_ptr.reset_42 through (this +ₚ at_unnamed_BrotliEncoderContext_prepared_dictionary) Ptr.null -- :1554
   std.vector_unsigned_char_allocator.clear (this +ₚ at_unnamed_BrotliEncoderContext_dictionary) -- :1555
   std.vector_pair_allocator.clear (this +ₚ at_unnamed_BrotliEncoderContext_params) -- :1556
   let t2 : Ptr ← outside.brotli.BrotliEncoderCreateInstance alloc_ free_ opaque_ -- :1558
-  std.unique_ptr.reset_19 through (this +ₚ at_unnamed_BrotliEncoderContext_state) t2
+  std.unique_ptr.reset_43 through (this +ₚ at_unnamed_BrotliEncoderContext_state) t2
   let t3 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_unnamed_BrotliEncoderContext_state) -- :1559
   if (!t3) then
     let t4 : Int32 ← negate (1 : Int32) -- :1560
@@ -534,7 +533,7 @@ def unnamed.BrotliEncoderContext.Init (outside : Outside) (through : Through) (r
     let t7 : UInt64 ← std.vector_unsigned_char_allocator.size (this +ₚ at_unnamed_BrotliEncoderContext_dictionary) -- :1570
     let t8 : Ptr ← std.vector.data_441 (this +ₚ at_unnamed_BrotliEncoderContext_dictionary)
     let t9 : Ptr ← outside.brotli.BrotliEncoderPrepareDictionary k.BROTLI_SHARED_DICTIONARY_RAW t7 t8 (11 : Int32) alloc_ free_ opaque_
-    std.unique_ptr_hostent_FunctionDeleter.reset through (this +ₚ at_unnamed_BrotliEncoderContext_prepared_dictionary) t9
+    std.unique_ptr.reset_42 through (this +ₚ at_unnamed_BrotliEncoderContext_prepared_dictionary) t9
     let t10 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_unnamed_BrotliEncoderContext_prepared_dictionary) -- :1578
     if (!t10) then
       let t11 : Int32 ← negate (1 : Int32) -- :1579
@@ -581,8 +580,8 @@ def unnamed.BrotliEncoderContext.ResetStream (outside : Outside) (through : Thro
 
 /-- `node::(anonymous namespace)::BrotliEncoderContext::Close`, src/node_zlib.cc:1538 -/
 def unnamed.BrotliEncoderContext.Close (through : Through) (this : Ptr) : M Unit := do
-  std.unique_ptr.reset_19 through (this +ₚ at_unnamed_BrotliEncoderContext_state) Ptr.null -- :1539
-  std.unique_ptr_hostent_FunctionDeleter.reset through (this +ₚ at_unnamed_BrotliEncoderContext_prepared_dictionary) Ptr.null -- :1540
+  std.unique_ptr.reset_43 through (this +ₚ at_unnamed_BrotliEncoderContext_state) Ptr.null -- :1539
+  std.unique_ptr.reset_42 through (this +ₚ at_unnamed_BrotliEncoderContext_prepared_dictionary) Ptr.null -- :1540
   std.vector_unsigned_char_allocator.clear (this +ₚ at_unnamed_BrotliEncoderContext_dictionary) -- :1541
   std.vector_pair_allocator.clear (this +ₚ at_unnamed_BrotliEncoderContext_params) -- :1542
   let t1 : UInt32 := node.unnamed.NONE -- :1543
@@ -1292,25 +1291,11 @@ def CompressionStream.AllocScope.AllocScope_756 (this : Ptr) (stream : Ptr) : M 
   let mut stream' : Ptr := stream
   store (this +ₚ at_CompressionStream_AllocScope_stream) stream'
 
-/-- `node::(anonymous namespace)::ZstdStream::MemoryInfoName`, src/node_zlib.cc:1085 -/
-def unnamed.ZstdStream_ZstdDecompressContext.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 20615 0) -- :1085
-
-/-- `node::(anonymous namespace)::CompressionStream::env`, src/node_zlib.cc:516 -/
-def unnamed.CompressionStream_ZstdDecompressContext.env (this : Ptr) : M Ptr := do
-  let t1 : Ptr ← node.ThreadPoolWork.env (this +ₚ 72) -- :516
-  return t1
-
-/-- `node::(anonymous namespace)::CompressionStream::context`, src/node_zlib.cc:738 -/
-def unnamed.CompressionStream_ZstdDecompressContext.context (this : Ptr) : M Ptr := do
-  return (this +ₚ at_unnamed_CompressionStream_ZstdDecompressContext_ctx) -- :738
-
-/-- `node::(anonymous namespace)::ZstdStream::SelfSize`, src/node_zlib.cc:1086 -/
-def unnamed.ZstdStream_ZstdCompressContext.SelfSize (this : Ptr) : M UInt64 := do
-  return (432 : UInt64) -- :1086
-
-/-- `node::(anonymous namespace)::BrotliCompressionStream::Params`, src/node_zlib.cc:968 -/
-def unnamed.BrotliCompressionStream_BrotliEncoderContext.Params (args : Ptr) : M Unit := do
-  pure ()
+/-- `node::(anonymous namespace)::ZstdContext::~ZstdContext`, src/node_zlib.cc:337 -/
+def unnamed.ZstdContext.end_ZstdContext (this : Ptr) : M Unit := do
+  store this (Ptr.code 2986)
+  std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_unnamed_ZstdContext_error_code_string) -- :337
+  std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_unnamed_ZstdContext_error_string)
+  node.MemoryRetainer.end_MemoryRetainer this
 
 end NodeProgram.Gen

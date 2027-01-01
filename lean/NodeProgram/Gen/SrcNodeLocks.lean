@@ -83,6 +83,10 @@ def locks.Lock.Lock_42 (outside : Outside) (this : Ptr) (env : Ptr) (name : Ptr)
   let t4 : Ptr ← node.Environment.isolate t3
   v8.PersistentBase_Resolver.Reset_461 outside (this +ₚ at_locks_Lock_released_promise) t4 released
 
+/-- `node::worker::locks::LockManager::WakeEnvironment::::(lambda at ../src/node_locks.cc:765:38)`, src/node_locks.cc:765 -/
+def LockManager.WakeEnvironment.lambda_765 (this : Ptr) (unnamed' : Ptr) : M Unit := do
+  pure ()
+
 /-- `node::worker::locks::LockRequest::LockRequest`, src/node_locks.cc:60 -/
 def locks.LockRequest.LockRequest_60 (outside : Outside) (this : Ptr) (env : Ptr) (waiting : Ptr) (released : Ptr) (callback : Ptr) (name : Ptr) (mode : Int32) (client_id : Ptr) (steal : Bool) (if_available : Bool) : M Unit := do
   let mut env' : Ptr := env
@@ -143,9 +147,5 @@ def worker.locks.OnIfAvailableFulfill (outside : Outside) (info : Ptr) : M Unit 
   outside.v8.v8_Promise_Resolver_Resolve t2 t5 t6 t8
   node.USE t2
   outside.v8.v8_HandleScope_end_HandleScope handle_scope
-
-/-- `node::worker::locks::LockManager::WakeEnvironment::::(lambda at ../src/node_locks.cc:765:38)`, src/node_locks.cc:765 -/
-def LockManager.WakeEnvironment.lambda_765 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  pure ()
 
 end NodeProgram.Gen

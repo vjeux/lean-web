@@ -250,22 +250,8 @@ def node.PlatformInit.loop_577 (outside : Outside) (fd : Int32) (null_fd : Int32
 
 /-- `node::StartInternal::::(lambda at ../src/node.cc:1659:39)`, src/node.cc:1659 -/
 def node.StartInternal.lambda_1659 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr unnamed'
-  store this t2
-
-/-- `node::InitializeOncePerProcessInternal::::__invoke`, src/node.cc:1327 -/
-def node.InitializeOncePerProcessInternal.invoke (buffer : Ptr) (length : UInt64) : M Bool := do
-  let mut buffer' : Ptr := buffer
-  let mut length' : UInt64 := length
-  undefined "the end of a function that gives something" -- :1327
-
-/-- `node::InitializeOncePerProcessInternal::::operator()::::__invoke`, src/node.cc:1243 -/
-def InitializeOncePerProcessInternal.operatorCall.invoke (str : Ptr) (len : UInt64) (opaque_ : Ptr) : M Int32 := do
-  let mut str' : Ptr := str
-  let mut len' : UInt64 := len
-  let mut opaque_' : Ptr := opaque_
-  undefined "the end of a function that gives something" -- :1243
+  let t1 : Ptr ← load Ptr unnamed'
+  store this t1
 
 /-- `node::InitializeOncePerProcessInternal::::operator()::::operator()`, src/node.cc:1243 -/
 def InitializeOncePerProcessInternal.operatorCall.operatorCall (this : Ptr) (str : Ptr) (len : UInt64) (opaque_ : Ptr) : M Int32 := do
@@ -276,5 +262,11 @@ def InitializeOncePerProcessInternal.operatorCall.operatorCall (this : Ptr) (str
   let t1 : Ptr ← std.basic_string_char_char_traits_allocator.append_2865 ret str' len' -- :1245
   let t2 : Ptr ← std.basic_string_char_char_traits_allocator.append_2995 ret (Ptr.to 280 0) -- :1246
   return (0 : Int32) -- :1247
+
+/-- `node::InitializeOncePerProcessInternal::::operator()::::__invoke`, src/node.cc:1243 -/
+def InitializeOncePerProcessInternal.operatorCall.invoke (a0 : Ptr) (a1 : UInt64) (a2 : Ptr) : M Int32 := do
+  let t1 : Ptr ← alloc size_of_node_InitializeOncePerProcessInternal_operatorCall
+  let t2 : Int32 ← InitializeOncePerProcessInternal.operatorCall.operatorCall t1 a0 a1 a2
+  return t2
 
 end NodeProgram.Gen

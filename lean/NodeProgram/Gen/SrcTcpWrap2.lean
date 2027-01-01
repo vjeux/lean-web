@@ -19,6 +19,7 @@ import NodeProgram.Gen.SrcUtilHeader2
 import NodeProgram.Gen.LibraryAtomicMemoryOrderHeader
 import NodeProgram.Gen.DepsUvSrcUnixGetaddrinfo
 import NodeProgram.Gen.SrcUtilHeader3
+import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
 import NodeProgram.Gen.SrcUtil2
 import NodeProgram.Gen.SrcBaseObjectInlHeader3
@@ -26,21 +27,28 @@ import NodeProgram.Gen.DepsUvSrcUnixFs
 import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.SrcTracingTraceEventLegacyInlHeader
 import NodeProgram.Gen.SrcTracingTraceEventHelperHeader
+import NodeProgram.Gen.SrcBaseObjectInlHeader4
 import NodeProgram.Gen.SrcNodeMessagingHeader
 import NodeProgram.Gen.DepsUvSrcUnixTcp
 import NodeProgram.Gen.SrcEnv3
+import NodeProgram.Gen.SrcBaseObjectHeader2
 import NodeProgram.Gen.SrcNodeBinding
 import NodeProgram.Gen.SrcEnvInlHeader3
 import NodeProgram.Gen.SrcAsyncWrapInlHeader
 import NodeProgram.Gen.DepsUvSrcInet2
 import NodeProgram.Gen.SrcEnvInlHeader4
-import NodeProgram.Gen.SrcEnv5
+import NodeProgram.Gen.SrcStreamWrap
 import NodeProgram.Gen.DepsUvSrcUnixFs3
+import NodeProgram.Gen.SrcPermissionPermission2
 import NodeProgram.Gen.SrcEnvInlHeader5
-import NodeProgram.Gen.LibraryMemoryUniquePtrHeader8
+import NodeProgram.Gen.SrcEnv5
+import NodeProgram.Gen.SrcPermissionPermissionHeader
+import NodeProgram.Gen.LibraryMemoryUniquePtrHeader9
 import NodeProgram.Gen.DepsUvSrcUnixTcp2
 import NodeProgram.Gen.SrcAsyncWrapInlHeader2
 import NodeProgram.Gen.SrcHandleWrapHeader
+import NodeProgram.Gen.SrcStreamWrapHeader
+import NodeProgram.Gen.SrcStreamWrap2
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -582,6 +590,67 @@ def node.TCPWrap.Connect_560_2.part_595 (outside : Outside) (through : Through) 
     let t73 : UInt64 ← node.tracing.AddTraceEvent_14 through (98 : Int8) trace_event_unique_category_group_enabled607 (Ptr.to 2871 0) t67 t68 t69 t70 (Ptr.to 1923 0) t71 (Ptr.to 1924 0) port'
   return none
 
+/-- `node::TCPWrap::TransferData::Deserialize`, src/tcp_wrap.cc:462 -/
+def TCPWrap.TransferData.Deserialize (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (env : Ptr) (context : Ptr) (self : Ptr) : M Unit := do
+  let mut env' : Ptr := env
+  let t1 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :469
+  node.Environment.tcp_constructor_template t1 env'
+  let t2 : Bool ← api_internal.IndirectHandleBase.IsEmpty t1
+  if t2 then
+    node.BaseObjectPtrImpl_BaseObject_0.BaseObjectPtrImpl_188 result
+    return ()
+  let constructor : Ptr ← alloc size_of_v8_Local_Function -- :470
+  v8.Local_Function.Local_371 constructor
+  let t3 : Ptr ← alloc size_of_v8_MaybeLocal_Function -- :471
+  let t4 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
+  node.Environment.tcp_constructor_template t4 env'
+  let t5 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t4
+  let t6 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t6 context
+  outside.v8.v8_FunctionTemplate_GetFunction t3 t5 t6
+  let t7 : Bool ← v8.MaybeLocal_Function.ToLocal_2 t3 constructor
+  if (!t7) then
+    node.BaseObjectPtrImpl_BaseObject_0.BaseObjectPtrImpl_188 result -- :473
+    return ()
+  let type_arg : Ptr ← alloc size_of_v8_Local_Value -- :475
+  let t8 : Ptr ← alloc size_of_v8_Local_Integer
+  let t9 : Ptr ← node.Environment.isolate env'
+  let t10 : UInt32 ← load UInt32 (this +ₚ at_TCPWrap_TransferData_type)
+  outside.v8.v8_Integer_New t8 t9 (cast Int32 t10)
+  v8.Local_Value.Local_380_8 type_arg t8
+  let obj : Ptr ← alloc size_of_v8_Local_Object -- :476
+  v8.Local_Object.Local_371 obj
+  let t11 : Ptr ← alloc size_of_v8_MaybeLocal_Object -- :477
+  let t12 : Ptr ← v8.Local_Function.operatorMinusMore constructor
+  let t13 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t13 context
+  outside.v8.v8_Function_NewInstance t11 t12 t13 (1 : Int32) type_arg
+  let t14 : Bool ← v8.MaybeLocal_Object.ToLocal t11 obj
+  if (!t14) then
+    node.BaseObjectPtrImpl_BaseObject_0.BaseObjectPtrImpl_188 result
+    return ()
+  let t15 : Ptr ← alloc size_of_v8_Local_Value -- :479
+  let t16 : Ptr ← alloc size_of_v8_Local_Object
+  v8.Local_Object.Local_360 t16 obj
+  v8.Local_Value.Local_380_2 t15 t16
+  let t17 : Ptr ← node.BaseObject.Unwrap_17 outside t15
+  let mut wrap : Ptr := t17
+  if (wrap == Ptr.null) then -- :480
+    node.BaseObjectPtrImpl_BaseObject_0.BaseObjectPtrImpl_188 result
+    return ()
+  let t18 : Int32 ← load Int32 (this +ₚ at_TCPWrap_TransferData_socket) -- :482
+  let t19 : Int32 ← uv_tcp_open outside (wrap +ₚ at_node_ConnectionWrap_TCPWrap_uv_tcp_s_handle) t18
+  if (t19 != (0 : Int32)) then
+    node.BaseObjectPtrImpl_BaseObject_0.BaseObjectPtrImpl_188 result
+    return ()
+  let t20 : Int32 ← load Int32 (this +ₚ at_TCPWrap_TransferData_socket) -- :487
+  node.LibuvStreamWrap.set_fd wrap t20
+  let t21 : Int32 ← negate (1 : Int32) -- :488
+  let t22 : Int32 := t21
+  store (this +ₚ at_TCPWrap_TransferData_socket) t22
+  node.BaseObjectPtrImpl_BaseObject_0.BaseObjectPtrImpl_193 outside through result wrap -- :490
+  return ()
+
 /-- `node::TCPWrap::TransferData::~TransferData`, src/tcp_wrap.cc:449 -/
 def TCPWrap.TransferData.end_TransferData (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   store this (Ptr.code 3022)
@@ -617,7 +686,7 @@ def node.TCPWrap.TransferForMessaging (outside : Outside) (through : Through) (r
   let fd : Ptr ← alloc 4 -- :411
   let t3 : Int32 ← uv_fileno (this +ₚ at_node_ConnectionWrap_TCPWrap_uv_tcp_s_handle) fd -- :412
   if (t3 != (0 : Int32)) then
-    std.unique_ptr.unique_ptr_196_13 through result
+    std.unique_ptr.unique_ptr_196_12 through result
     return ()
   let duplicate : Ptr ← alloc 4 -- :434
   let t4 : Int32 ← load Int32 fd
@@ -625,7 +694,7 @@ def node.TCPWrap.TransferForMessaging (outside : Outside) (through : Through) (r
   store duplicate t5
   let t6 : Int32 ← load Int32 duplicate -- :435
   if (decide (t6 < (0 : Int32))) then
-    std.unique_ptr.unique_ptr_196_13 through result
+    std.unique_ptr.unique_ptr_196_12 through result
     return ()
   let type' : Ptr ← alloc 4 -- :438
   let t7 : UInt32 ← node.AsyncWrap.provider_type this
@@ -635,9 +704,9 @@ def node.TCPWrap.TransferForMessaging (outside : Outside) (through : Through) (r
   v8.Local_Value.Local_371 t9
   through.virtual_ZN4node10HandleWrap5CloseEN2v85LocalINS1_5ValueEEE this t9
   let t10 : Ptr ← alloc size_of_std_unique_ptr_171 -- :446
-  std.make_unique_150 t10 duplicate type'
+  std.make_unique_161 t10 duplicate type'
   std.unique_ptr.unique_ptr_229_3 through result t10
-  std.unique_ptr.end_unique_ptr_124 through t10
+  std.unique_ptr.end_unique_ptr_228 through t10
   return ()
 
 /-- `node::TCPWrap::GetTransferMode`, src/tcp_wrap.cc:399 -/
@@ -651,6 +720,66 @@ def node.TCPWrap.GetTransferMode (through : Through) (this : Ptr) : M UInt32 := 
   if t4 then
     return node.BaseObject.kDisallowCloneAndTransfer -- :404
   return node.BaseObject.kTransferable -- :405
+
+/-- `node::TCPWrap::Open`, src/tcp_wrap.cc:374 -/
+def node.TCPWrap.Open (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let wrap : Ptr ← alloc 8 -- :375
+  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :376
+  let t2 : Ptr ← alloc size_of_v8_Local_Object
+  v8.FunctionCallbackInfo_Value.This t2 args
+  v8.Local_Value.Local_380_2 t1 t2
+  let t3 : Ptr ← node.BaseObject.FromJSObject_100 outside t1
+  let t4 : Ptr := t3
+  store wrap t4
+  let t5 : Ptr ← load Ptr wrap
+  if (t5 == Ptr.null) then
+    let t6 : Ptr ← alloc size_of_v8_ReturnValue_Value
+    v8.FunctionCallbackInfo_Value.GetReturnValue t6 args
+    outside.v8.v8_ReturnValue_Set t6 k.UV_EBADF
+    return ()
+  let t7 : Ptr ← load Ptr wrap -- :378
+  let t8 : Ptr ← node.BaseObject.env t7
+  let mut env : Ptr := t8
+  let val : Ptr ← alloc 8 -- :379
+  let t9 : Ptr ← alloc size_of_v8_Maybe_long -- :380
+  let t10 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t10 args (0 : Int32)
+  let t11 : Ptr ← v8.Local_Value.operatorMinusMore t10
+  let t12 : Ptr ← alloc size_of_v8_Local_Context
+  let t13 : Ptr ← v8.FunctionCallbackInfo_Value.GetIsolate args
+  outside.v8.v8_Isolate_GetCurrentContext t12 t13
+  outside.v8.v8_Value_IntegerValue t9 t11 t12
+  let t14 : Bool ← v8.Maybe_long.To t9 val
+  if (!t14) then
+    return () -- :381
+  let t15 : Int64 ← load Int64 val -- :382
+  let mut fd : Int32 := (cast Int32 t15)
+  let t16 : Bool ← node.LibuvStreamWrap.IsProcessStdioOrIPCChannel env fd -- :387
+  if (!t16) then
+    let mut env__ : Ptr := env -- :388
+    let mut perm__ : Int32 := permission.PermissionScope.kNet
+    let mut resource__ : Ptr := (Ptr.to 214 0)
+    let t17 : Ptr ← node.Environment.permission env__
+    let t18 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+    std.basic_string_view_char_char_traits.basic_string_view_351 t18 resource__
+    let t19 : Bool ← permission.Permission.is_granted outside through t17 env__ perm__ t18
+    if (!t19) then
+      let t20 : Ptr ← node.Environment.permission env__
+      let t21 : Bool ← permission.Permission.warning_only t20
+      if (!t21) then
+        let t22 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+        std.basic_string_view_char_char_traits.basic_string_view_351 t22 resource__
+        permission.Permission.ThrowAccessDenied outside through env__ perm__ t22
+        return ()
+  let t23 : Ptr ← load Ptr wrap -- :392
+  let t24 : Int32 ← uv_tcp_open outside (t23 +ₚ at_node_ConnectionWrap_TCPWrap_uv_tcp_s_handle) fd
+  let mut err : Int32 := t24
+  if (err == (0 : Int32)) then -- :394
+    let t25 : Ptr ← load Ptr wrap
+    node.LibuvStreamWrap.set_fd t25 fd
+  let t26 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :396
+  v8.FunctionCallbackInfo_Value.GetReturnValue t26 args
+  outside.v8.v8_ReturnValue_Set t26 err
 
 /-- `node::TCPWrap::GetTypeOfService`, src/tcp_wrap.cc:299 -/
 def node.TCPWrap.GetTypeOfService (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
@@ -980,6 +1109,75 @@ def node.TCPWrap.Initialize.from_106 (outside : Outside) (through : Through) (en
   node.Environment.set_tcp_constructor_template outside through env t62
   return ()
 
+/-- `node::TCPWrap::Initialize`, src/tcp_wrap.cc:84 :93 -/
+def node.TCPWrap.Initialize.part_93 (outside : Outside) (through : Through) (env : Ptr) (isolate : Ptr) (t' : Ptr) : M Unit := do
+  let t5 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :93
+  let t6 : Ptr ← alloc size_of_v8_Local_Signature
+  zero size_of_v8_Local_Signature t6
+  v8.Local_Signature.Local_371 t6
+  node.NewFunctionTemplate outside t5 isolate (Ptr.code 2391) t6 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
+  let t7 : Ptr ← v8.Local_FunctionTemplate.operatorIs_360 t' t5
+  let t8 : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :94
+  let t9 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t'
+  outside.v8.v8_FunctionTemplate_InstanceTemplate t8 t9
+  let t10 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore t8
+  outside.v8.v8_ObjectTemplate_SetInternalFieldCount t10 (cast Int32 node.LibuvStreamWrap.kInternalFieldCount)
+  let t11 : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :97
+  let t12 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t'
+  outside.v8.v8_FunctionTemplate_InstanceTemplate t11 t12
+  let t13 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore t11
+  let t14 : Ptr ← alloc size_of_v8_Local_Name
+  let t15 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_16 outside through t15 isolate (Ptr.to 21870 0)
+  v8.Local_Name.Local_380 t14 t15
+  let t16 : Ptr ← alloc size_of_v8_Local_Data
+  let t17 : Ptr ← alloc size_of_v8_Local_Boolean
+  outside.v8.v8_Boolean_New t17 isolate false
+  v8.Local_Data.Local_380_16 t16 t17
+  outside.v8.v8_Template_Set t13 t14 t16 v8.None
+  let t18 : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :99
+  let t19 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t'
+  outside.v8.v8_FunctionTemplate_InstanceTemplate t18 t19
+  let t20 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore t18
+  let t21 : Ptr ← alloc size_of_v8_Local_Name
+  let t22 : Ptr ← alloc size_of_v8_Local_Symbol
+  node.Environment.owner_symbol t22 env
+  v8.Local_Name.Local_380_2 t21 t22
+  let t23 : Ptr ← alloc size_of_v8_Local_Data
+  let t24 : Ptr ← alloc size_of_v8_Local_Primitive
+  outside.v8.v8_Null t24 isolate
+  v8.Local_Data.Local_380_5 t23 t24
+  outside.v8.v8_Template_Set t20 t21 t23 v8.None
+  let t25 : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :100
+  let t26 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t'
+  outside.v8.v8_FunctionTemplate_InstanceTemplate t25 t26
+  let t27 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore t25
+  let t28 : Ptr ← alloc size_of_v8_Local_Name
+  let t29 : Ptr ← alloc size_of_v8_Local_String
+  node.Environment.onconnection_string t29 env
+  v8.Local_Name.Local_380 t28 t29
+  let t30 : Ptr ← alloc size_of_v8_Local_Data
+  let t31 : Ptr ← alloc size_of_v8_Local_Primitive
+  outside.v8.v8_Null t31 isolate
+  v8.Local_Data.Local_380_5 t30 t31
+  outside.v8.v8_Template_Set t27 t28 t30 v8.None
+  let t32 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t' -- :102
+  let t33 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
+  node.LibuvStreamWrap.GetConstructorTemplate outside through t33 env
+  outside.v8.v8_FunctionTemplate_Inherit t32 t33
+  let t34 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :104
+  v8.Local_FunctionTemplate.Local_360 t34 t'
+  let t35 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_view_char_char_traits.basic_string_view_351 t35 (Ptr.to 9518 0)
+  node.SetProtoMethod outside isolate t34 t35 (Ptr.code 2392)
+  let t36 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :105
+  v8.Local_FunctionTemplate.Local_360 t36 t'
+  let t37 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_view_char_char_traits.basic_string_view_351 t37 (Ptr.to 21187 0)
+  node.SetProtoMethod outside isolate t36 t37 (Ptr.code 2393)
+  node.TCPWrap.Initialize.from_106 outside through env isolate t' -- :106
+  return ()
+
 /-- `node::TCPWrap::Initialize`, src/tcp_wrap.cc:84 :143 -/
 def node.TCPWrap.Initialize.from_143 (outside : Outside) (target : Ptr) (context : Ptr) (env : Ptr) (constants : Ptr) : M Unit := do
   let t86 : Ptr ← outside.v8.v8_Isolate_GetCurrent -- :143
@@ -1113,5 +1311,22 @@ def node.TCPWrap.Initialize.from_132 (outside : Outside) (through : Through) (ta
   v8.Maybe_bool.Check outside t79
   let from_143 : Unit ← node.TCPWrap.Initialize.from_143 outside target context env constants -- :143
   return from_143
+
+/-- `node::TCPWrap::Initialize`, src/tcp_wrap.cc:84 -/
+def node.TCPWrap.Initialize (outside : Outside) (through : Through) (target : Ptr) (unused : Ptr) (context : Ptr) (priv : Ptr) : M Unit := do
+  let mut priv' : Ptr := priv
+  let t1 : Ptr ← alloc size_of_v8_Local_Context -- :88
+  v8.Local_Context.Local_360 t1 context
+  let t2 : Ptr ← node.Environment.GetCurrent_195 outside t1
+  let mut env : Ptr := t2
+  let t3 : Ptr ← node.Environment.isolate env -- :89
+  let mut isolate : Ptr := t3
+  let t' : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :91
+  node.Environment.tcp_constructor_template t' env
+  let t4 : Bool ← api_internal.IndirectHandleBase.IsEmpty t' -- :92
+  if t4 then
+    node.TCPWrap.Initialize.part_93 outside through env isolate t' -- :93
+  let from_132 : Unit ← node.TCPWrap.Initialize.from_132 outside through target context env t' -- :132
+  return from_132
 
 end NodeProgram.Gen

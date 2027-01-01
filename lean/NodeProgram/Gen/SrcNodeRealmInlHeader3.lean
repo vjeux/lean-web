@@ -6,7 +6,6 @@ import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
 import NodeProgram.Gen.SrcBaseObjectInlHeader2
 import NodeProgram.Gen.SrcNodeUrlHeader
 import NodeProgram.Gen.SrcNodeV8Header
-import NodeProgram.Gen.SrcTimersHeader
 import NodeProgram.Gen.SrcNodeFileHeader
 import NodeProgram.Gen.SrcEncodingBindingHeader
 import NodeProgram.Gen.SrcNodeBlobHeader
@@ -15,6 +14,7 @@ import NodeProgram.Gen.SrcNodeModulesHeader
 import NodeProgram.Gen.SrcNodeSqliteHeader
 import NodeProgram.Gen.LibraryArray2
 import NodeProgram.Gen.SrcNodeDiagnosticsChannelHeader
+import NodeProgram.Gen.LibraryArray3
 import NodeProgram.Gen.SrcNodeHttpParser
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -49,7 +49,7 @@ def node.Realm.GetBindingData_83_2 (outside : Outside) (through : Through) (this
   let t1 : UInt8 ← fs.BindingData.binding_type_int -- :84
   let mut binding_index : UInt64 := (cast UInt64 t1)
   let ptr : Ptr ← alloc size_of_node_BaseObjectPtrImpl_2 -- :86
-  let t2 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index
+  let t2 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268_2 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index
   node.BaseObjectPtrImpl.BaseObjectPtrImpl_214 outside through ptr t2
   let t3 : Bool ← node.BaseObjectPtrImpl.operator_bool ptr -- :87
   if (!t3) then
@@ -67,7 +67,7 @@ def node.Realm.GetBindingData_83_3 (outside : Outside) (through : Through) (this
   let t1 : UInt8 ← encoding_binding.BindingData.binding_type_int -- :84
   let mut binding_index : UInt64 := (cast UInt64 t1)
   let ptr : Ptr ← alloc size_of_node_BaseObjectPtrImpl_2 -- :86
-  let t2 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index
+  let t2 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268_3 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index
   node.BaseObjectPtrImpl.BaseObjectPtrImpl_214 outside through ptr t2
   let t3 : Bool ← node.BaseObjectPtrImpl.operator_bool ptr -- :87
   if (!t3) then
@@ -93,7 +93,7 @@ def node.Realm.GetBindingData_83_4 (outside : Outside) (through : Through) (this
   let t1 : UInt8 ← node.BlobBindingData.binding_type_int -- :84
   let mut binding_index : UInt64 := (cast UInt64 t1)
   let ptr : Ptr ← alloc size_of_node_BaseObjectPtrImpl_2 -- :86
-  let t2 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index
+  let t2 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268_4 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index
   node.BaseObjectPtrImpl.BaseObjectPtrImpl_214 outside through ptr t2
   let t3 : Bool ← node.BaseObjectPtrImpl.operator_bool ptr -- :87
   if (!t3) then
@@ -128,7 +128,7 @@ def node.Realm.GetBindingData_83_5 (outside : Outside) (through : Through) (this
   let t1 : UInt8 ← http2.Http2State.binding_type_int -- :84
   let mut binding_index : UInt64 := (cast UInt64 t1)
   let ptr : Ptr ← alloc size_of_node_BaseObjectPtrImpl_2 -- :86
-  let t2 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index
+  let t2 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268_8 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index
   node.BaseObjectPtrImpl.BaseObjectPtrImpl_214 outside through ptr t2
   let t3 : Bool ← node.BaseObjectPtrImpl.operator_bool ptr -- :87
   if (!t3) then
@@ -163,7 +163,7 @@ def node.Realm.GetBindingData_83_6 (outside : Outside) (through : Through) (this
   let t1 : UInt8 ← http_parser.BindingData.binding_type_int -- :84
   let mut binding_index : UInt64 := (cast UInt64 t1)
   let ptr : Ptr ← alloc size_of_node_BaseObjectPtrImpl_2 -- :86
-  let t2 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index
+  let t2 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268_9 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index
   node.BaseObjectPtrImpl.BaseObjectPtrImpl_214 outside through ptr t2
   let t3 : Bool ← node.BaseObjectPtrImpl.operator_bool ptr -- :87
   if (!t3) then
@@ -198,7 +198,7 @@ def node.Realm.GetBindingData_83_7 (outside : Outside) (through : Through) (this
   let t1 : UInt8 ← modules.BindingData.binding_type_int -- :84
   let mut binding_index : UInt64 := (cast UInt64 t1)
   let ptr : Ptr ← alloc size_of_node_BaseObjectPtrImpl_2 -- :86
-  let t2 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index
+  let t2 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268_10 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index
   node.BaseObjectPtrImpl.BaseObjectPtrImpl_214 outside through ptr t2
   let t3 : Bool ← node.BaseObjectPtrImpl.operator_bool ptr -- :87
   if (!t3) then
@@ -216,7 +216,7 @@ def node.Realm.GetBindingData_83_8 (outside : Outside) (through : Through) (this
   let t1 : UInt8 ← sqlite.BindingData.binding_type_int -- :84
   let mut binding_index : UInt64 := (cast UInt64 t1)
   let ptr : Ptr ← alloc size_of_node_BaseObjectPtrImpl_2 -- :86
-  let t2 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268_2 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index
+  let t2 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268_14 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index
   node.BaseObjectPtrImpl.BaseObjectPtrImpl_214 outside through ptr t2
   let t3 : Bool ← node.BaseObjectPtrImpl.operator_bool ptr -- :87
   if (!t3) then
@@ -234,7 +234,7 @@ def node.Realm.GetBindingData_83_9 (outside : Outside) (through : Through) (this
   let t1 : UInt8 ← url.BindingData.binding_type_int -- :84
   let mut binding_index : UInt64 := (cast UInt64 t1)
   let ptr : Ptr ← alloc size_of_node_BaseObjectPtrImpl_2 -- :86
-  let t2 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index
+  let t2 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268_16 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index
   node.BaseObjectPtrImpl.BaseObjectPtrImpl_214 outside through ptr t2
   let t3 : Bool ← node.BaseObjectPtrImpl.operator_bool ptr -- :87
   if (!t3) then
@@ -252,7 +252,7 @@ def node.Realm.GetBindingData_83_10 (outside : Outside) (through : Through) (thi
   let t1 : UInt8 ← v8_utils.BindingData.binding_type_int -- :84
   let mut binding_index : UInt64 := (cast UInt64 t1)
   let ptr : Ptr ← alloc size_of_node_BaseObjectPtrImpl_2 -- :86
-  let t2 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index
+  let t2 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268_17 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index
   node.BaseObjectPtrImpl.BaseObjectPtrImpl_214 outside through ptr t2
   let t3 : Bool ← node.BaseObjectPtrImpl.operator_bool ptr -- :87
   if (!t3) then
@@ -280,41 +280,6 @@ def node.Realm.GetBindingData_70_4 (outside : Outside) (through : Through) (info
   let t2 : Ptr ← v8.FunctionCallbackInfo_Value.GetIsolate info
   outside.v8.v8_Isolate_GetCurrentContext t1 t2
   let t3 : Ptr ← node.Realm.GetBindingData_77_4 outside through t1
-  return t3
-
-/-- `node::Realm::GetBindingData`, src/node_realm-inl.h:83 -/
-def node.Realm.GetBindingData_83_11 (outside : Outside) (through : Through) (this : Ptr) : M Ptr := do
-  let t1 : UInt8 ← timers.BindingData.binding_type_int -- :84
-  let mut binding_index : UInt64 := (cast UInt64 t1)
-  let ptr : Ptr ← alloc size_of_node_BaseObjectPtrImpl_2 -- :86
-  let t2 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index
-  node.BaseObjectPtrImpl.BaseObjectPtrImpl_214 outside through ptr t2
-  let t3 : Bool ← node.BaseObjectPtrImpl.operator_bool ptr -- :87
-  if (!t3) then
-    let t4 : Ptr := Ptr.null -- :88
-    node.BaseObjectPtrImpl.end_BaseObjectPtrImpl ptr
-    return t4
-  let t5 : Ptr ← node.BaseObjectPtrImpl.get ptr -- :90
-  let mut result' : Ptr := t5
-  let t6 : Ptr := result' -- :92
-  node.BaseObjectPtrImpl.end_BaseObjectPtrImpl ptr
-  return t6
-
-/-- `node::Realm::GetBindingData`, src/node_realm-inl.h:77 -/
-def node.Realm.GetBindingData_77_5 (outside : Outside) (through : Through) (context : Ptr) : M Ptr := do
-  let t1 : Ptr ← alloc size_of_v8_Local_Context -- :78
-  v8.Local_Context.Local_360 t1 context
-  let t2 : Ptr ← node.Realm.GetCurrent_20 outside t1
-  let mut realm : Ptr := t2
-  let t3 : Ptr ← node.Realm.GetBindingData_83_11 outside through realm -- :79
-  return t3
-
-/-- `node::Realm::GetBindingData`, src/node_realm-inl.h:70 -/
-def node.Realm.GetBindingData_70_5 (outside : Outside) (through : Through) (info : Ptr) : M Ptr := do
-  let t1 : Ptr ← alloc size_of_v8_Local_Context -- :72
-  let t2 : Ptr ← v8.FunctionCallbackInfo_Value.GetIsolate info
-  outside.v8.v8_Isolate_GetCurrentContext t1 t2
-  let t3 : Ptr ← node.Realm.GetBindingData_77_5 outside through t1
   return t3
 
 end NodeProgram.Gen

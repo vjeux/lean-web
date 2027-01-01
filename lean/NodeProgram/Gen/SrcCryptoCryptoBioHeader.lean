@@ -23,7 +23,7 @@ def NodeBIO.Buffer.end_Buffer (outside : Outside) (this : Ptr) : M Unit := do
     let t5 : Ptr ← node.Environment.isolate t4
     let t6 : UInt64 ← load UInt64 (this +ₚ at_NodeBIO_Buffer_len)
     outside.v8.v8_ExternalMemoryAccounter_Decrease t3 t5 t6
-  std.unique_ptr.end_unique_ptr_91 (this +ₚ at_NodeBIO_Buffer_data)
+  std.unique_ptr.end_unique_ptr_98 (this +ₚ at_NodeBIO_Buffer_data)
 
 /-- `node::crypto::NodeBIO::Buffer::Buffer`, src/crypto/crypto_bio.h:153 -/
 def NodeBIO.Buffer.Buffer_153 (outside : Outside) (this : Ptr) (env : Ptr) (len : UInt64) : M Unit := do

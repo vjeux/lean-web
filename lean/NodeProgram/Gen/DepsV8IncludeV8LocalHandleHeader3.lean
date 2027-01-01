@@ -34,6 +34,46 @@ def v8.LocalVector_Message.end__640 (result : Ptr) (this : Ptr) : M Unit := do
   internal.WrappedIterator___wrap_iter_Local.WrappedIterator_1601_2 result t1
   return ()
 
+/-- `v8::LocalVector::LocalVector`, deps/v8/include/v8-local-handle.h:629 -/
+def v8.LocalVector_Name.LocalVector_629 (this : Ptr) (isolate : Ptr) (init : Ptr) : M Unit := do
+  let mut isolate' : Ptr := isolate
+  let t1 : Ptr ← alloc size_of_std_allocator_LocalUnchecked_2
+  v8.LocalVector_Name.make_allocator t1 isolate'
+  std.vector_LocalUnchecked_allocator.vector_135_14 (this +ₚ at_v8_LocalVector_Name_backing) t1
+  let t2 : UInt64 ← std.initializer_list_Local.size init -- :631
+  if (t2 == (cast UInt64 (0 : Int32))) then
+    return ()
+  let t3 : UInt64 ← std.initializer_list_Local.size init -- :632
+  std.vector_LocalUnchecked_allocator.reserve_9 (this +ₚ at_v8_LocalVector_Name_backing) t3
+  let t4 : Ptr ← alloc size_of_std_wrap_iter_45 -- :633
+  let t5 : Ptr ← alloc size_of_std_wrap_iter_46
+  let t6 : Ptr ← alloc size_of_std_wrap_iter_45
+  std.vector_export_entry_allocator.end__354 t6 (this +ₚ at_v8_LocalVector_Name_backing)
+  std.wrap_iter.wrap_iter_58 t5 t6
+  let t7 : Ptr ← std.initializer_list_Local.begin init
+  let t8 : Ptr ← std.initializer_list_Local.end_ init
+  std.vector_LocalUnchecked_allocator.insert_502 t4 (this +ₚ at_v8_LocalVector_Name_backing) t5 t7 t8
+
+/-- `v8::LocalVector::LocalVector`, deps/v8/include/v8-local-handle.h:629 -/
+def v8.LocalVector_Value.LocalVector_629 (this : Ptr) (isolate : Ptr) (init : Ptr) : M Unit := do
+  let mut isolate' : Ptr := isolate
+  let t1 : Ptr ← alloc size_of_std_allocator_LocalUnchecked
+  v8.LocalVector_Value.make_allocator t1 isolate'
+  std.vector_LocalUnchecked_allocator.vector_135_16 (this +ₚ at_v8_LocalVector_Value_backing) t1
+  let t2 : UInt64 ← std.initializer_list_Local.size init -- :631
+  if (t2 == (cast UInt64 (0 : Int32))) then
+    return ()
+  let t3 : UInt64 ← std.initializer_list_Local.size init -- :632
+  std.vector_LocalUnchecked_allocator.reserve_11 (this +ₚ at_v8_LocalVector_Value_backing) t3
+  let t4 : Ptr ← alloc size_of_std_wrap_iter_47 -- :633
+  let t5 : Ptr ← alloc size_of_std_wrap_iter_48
+  let t6 : Ptr ← alloc size_of_std_wrap_iter_47
+  std.vector_export_entry_allocator.end__354 t6 (this +ₚ at_v8_LocalVector_Value_backing)
+  std.wrap_iter.wrap_iter_58 t5 t6
+  let t7 : Ptr ← std.initializer_list_Local.begin init
+  let t8 : Ptr ← std.initializer_list_Local.end__2 init
+  std.vector_LocalUnchecked_allocator.insert_502_2 t4 (this +ₚ at_v8_LocalVector_Value_backing) t5 t7 t8
+
 /-- `v8::LocalVector::begin`, deps/v8/include/v8-local-handle.h:636 -/
 def v8.LocalVector_String.begin_636 (result : Ptr) (this : Ptr) : M Unit := do
   let t1 : Ptr ← alloc size_of_std_wrap_iter_40 -- :636
@@ -46,12 +86,12 @@ def v8.LocalVector_String.LocalVector_629 (this : Ptr) (isolate : Ptr) (init : P
   let mut isolate' : Ptr := isolate
   let t1 : Ptr ← alloc size_of_std_allocator_LocalUnchecked_4
   v8.LocalVector_String.make_allocator t1 isolate'
-  std.vector_LocalUnchecked_allocator.vector_135_4 (this +ₚ at_v8_LocalVector_String_backing) t1
+  std.vector_LocalUnchecked_allocator.vector_135_18 (this +ₚ at_v8_LocalVector_String_backing) t1
   let t2 : UInt64 ← std.initializer_list_Local.size init -- :631
   if (t2 == (cast UInt64 (0 : Int32))) then
     return ()
   let t3 : UInt64 ← std.initializer_list_Local.size init -- :632
-  std.vector_LocalUnchecked_allocator.reserve_4 (this +ₚ at_v8_LocalVector_String_backing) t3
+  std.vector_LocalUnchecked_allocator.reserve_13 (this +ₚ at_v8_LocalVector_String_backing) t3
   let t4 : Ptr ← alloc size_of_std_wrap_iter_40 -- :633
   let t5 : Ptr ← alloc size_of_std_wrap_iter_50
   let t6 : Ptr ← alloc size_of_std_wrap_iter_40
@@ -60,6 +100,57 @@ def v8.LocalVector_String.LocalVector_629 (this : Ptr) (isolate : Ptr) (init : P
   let t7 : Ptr ← std.initializer_list_Local.begin init
   let t8 : Ptr ← std.initializer_list_Local.end__3 init
   std.vector_LocalUnchecked_allocator.insert_502_3 t4 (this +ₚ at_v8_LocalVector_String_backing) t5 t7 t8
+
+/-- `v8::LocalVector::operator=`, deps/v8/include/v8-local-handle.h:594 -/
+def v8.LocalVector_String.operatorIs_594 (this : Ptr) (unnamed' : Ptr) : M Ptr := do
+  let t1 : Ptr ← std.vector_LocalUnchecked_allocator.operatorIs_298 (this +ₚ at_v8_LocalVector_String_backing) (unnamed' +ₚ at_v8_LocalVector_String_backing) -- :594
+  return this
+
+/-- `v8::LocalVector::LocalVector`, deps/v8/include/v8-local-handle.h:594 -/
+def v8.LocalVector_String.LocalVector_594 (this : Ptr) (unnamed' : Ptr) : M Unit := do
+  std.vector_LocalUnchecked_allocator.vector_261 (this +ₚ at_v8_LocalVector_String_backing) (unnamed' +ₚ at_v8_LocalVector_String_backing)
+
+/-- `v8::LocalVector::operator[]`, deps/v8/include/v8-local-handle.h:648 -/
+def v8.LocalVector_Name.operatorAt_648 (this : Ptr) (n : UInt64) : M Ptr := do
+  let mut n' : UInt64 := n
+  let t1 : Ptr ← std.vector_LocalUnchecked_allocator.operatorAt_402_16 (this +ₚ at_v8_LocalVector_Name_backing) n' -- :648
+  return t1
+
+/-- `v8::LocalVector::LocalVector`, deps/v8/include/v8-local-handle.h:627 -/
+def v8.LocalVector_Name.LocalVector_627 (this : Ptr) (isolate : Ptr) (n : UInt64) : M Unit := do
+  let mut isolate' : Ptr := isolate
+  let mut n' : UInt64 := n
+  let t1 : Ptr ← alloc size_of_std_allocator_LocalUnchecked_2
+  v8.LocalVector_Name.make_allocator t1 isolate'
+  std.vector_LocalUnchecked_allocator.vector_154_15 (this +ₚ at_v8_LocalVector_Name_backing) n' t1
+
+/-- `v8::LocalVector::emplace_back`, deps/v8/include/v8-local-handle.h:686 -/
+def v8.LocalVector_Value.emplace_back_2 (this : Ptr) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_v8_internal_LocalUnchecked_Value -- :687
+  let t2 : Ptr ← alloc size_of_v8_Local_Value
+  v8.Local_Value.Local_360_2 t2 args
+  internal.LocalUnchecked_Value.LocalUnchecked_561 t1 t2
+  std.vector_LocalUnchecked_allocator.push_back_454_19 (this +ₚ at_v8_LocalVector_Value_backing) t1
+
+/-- `v8::LocalVector::emplace_back`, deps/v8/include/v8-local-handle.h:686 -/
+def v8.LocalVector_Value.emplace_back_3 (this : Ptr) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_v8_internal_LocalUnchecked_Value -- :687
+  let t2 : Ptr ← alloc size_of_v8_Local_Value
+  let t3 : Ptr ← alloc size_of_v8_Local_Integer
+  v8.Local_Integer.Local_360_2 t3 args
+  v8.Local_Value.Local_380_8 t2 t3
+  internal.LocalUnchecked_Value.LocalUnchecked_561 t1 t2
+  std.vector_LocalUnchecked_allocator.push_back_454_20 (this +ₚ at_v8_LocalVector_Value_backing) t1
+
+/-- `v8::LocalVector::emplace_back`, deps/v8/include/v8-local-handle.h:686 -/
+def v8.LocalVector_Value.emplace_back_4 (this : Ptr) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_v8_internal_LocalUnchecked_Value -- :687
+  let t2 : Ptr ← alloc size_of_v8_Local_Value
+  let t3 : Ptr ← alloc size_of_v8_Local_Object
+  v8.Local_Object.Local_360_2 t3 args
+  v8.Local_Value.Local_380_2 t2 t3
+  internal.LocalUnchecked_Value.LocalUnchecked_561 t1 t2
+  std.vector_LocalUnchecked_allocator.push_back_454_21 (this +ₚ at_v8_LocalVector_Value_backing) t1
 
 /-- `v8::LocalVector::begin`, deps/v8/include/v8-local-handle.h:636 -/
 def v8.LocalVector_ArrayBuffer.begin_636 (result : Ptr) (this : Ptr) : M Unit := do
@@ -89,6 +180,36 @@ def v8.LocalVector_Value.end__640 (result : Ptr) (this : Ptr) : M Unit := do
   internal.WrappedIterator___wrap_iter_Local.WrappedIterator_1601_4 result t1
   return ()
 
+/-- `v8::LocalVector::emplace_back`, deps/v8/include/v8-local-handle.h:686 -/
+def v8.LocalVector_Value.emplace_back_5 (this : Ptr) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_v8_internal_LocalUnchecked_Value -- :687
+  let t2 : Ptr ← alloc size_of_v8_Local_Value
+  let t3 : Ptr ← alloc size_of_v8_Local_Boolean
+  v8.Local_Boolean.Local_360_2 t3 args
+  v8.Local_Value.Local_380_6 t2 t3
+  internal.LocalUnchecked_Value.LocalUnchecked_561 t1 t2
+  std.vector_LocalUnchecked_allocator.push_back_454_30 (this +ₚ at_v8_LocalVector_Value_backing) t1
+
+/-- `v8::LocalVector::emplace_back`, deps/v8/include/v8-local-handle.h:686 -/
+def v8.LocalVector_Value.emplace_back_6 (this : Ptr) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_v8_internal_LocalUnchecked_Value -- :687
+  let t2 : Ptr ← alloc size_of_v8_Local_Value
+  let t3 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_360 t3 args
+  v8.Local_Value.Local_380_3 t2 t3
+  internal.LocalUnchecked_Value.LocalUnchecked_561 t1 t2
+  std.vector_LocalUnchecked_allocator.push_back_454_30 (this +ₚ at_v8_LocalVector_Value_backing) t1
+
+/-- `v8::LocalVector::emplace_back`, deps/v8/include/v8-local-handle.h:686 -/
+def v8.LocalVector_Value.emplace_back_7 (this : Ptr) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_v8_internal_LocalUnchecked_Value -- :687
+  let t2 : Ptr ← alloc size_of_v8_Local_Value
+  let t3 : Ptr ← alloc size_of_v8_Local_Number
+  v8.Local_Number.Local_360_2 t3 args
+  v8.Local_Value.Local_380_5 t2 t3
+  internal.LocalUnchecked_Value.LocalUnchecked_561 t1 t2
+  std.vector_LocalUnchecked_allocator.push_back_454_30 (this +ₚ at_v8_LocalVector_Value_backing) t1
+
 /-- `v8::LocalVector::begin`, deps/v8/include/v8-local-handle.h:636 -/
 def v8.LocalVector_Name.begin_636 (result : Ptr) (this : Ptr) : M Unit := do
   let t1 : Ptr ← alloc size_of_std_wrap_iter_45 -- :636
@@ -102,181 +223,6 @@ def v8.LocalVector_Name.end__640 (result : Ptr) (this : Ptr) : M Unit := do
   std.vector_export_entry_allocator.end__354 t1 (this +ₚ at_v8_LocalVector_Name_backing)
   internal.WrappedIterator___wrap_iter_Local.WrappedIterator_1601_5 result t1
   return ()
-
-/-- `v8::MaybeLocal::IsEmpty`, deps/v8/include/v8-local-handle.h:753 -/
-def v8.MaybeLocal_Uint32.IsEmpty (this : Ptr) : M Bool := do
-  let t1 : Bool ← api_internal.IndirectHandleBase.IsEmpty (this +ₚ at_v8_MaybeLocal_Uint32_local) -- :753
-  return t1
-
-/-- `v8::MaybeLocal::MaybeLocal`, deps/v8/include/v8-local-handle.h:739 -/
-def v8.MaybeLocal_Name.MaybeLocal_739 (this : Ptr) : M Unit := do
-  v8.Local_Name.Local_371 (this +ₚ at_v8_MaybeLocal_Name_local)
-
-/-- `v8::MaybeLocal::MaybeLocal`, deps/v8/include/v8-local-handle.h:745 -/
-def v8.MaybeLocal_Name.MaybeLocal_745 (this : Ptr) (that : Ptr) : M Unit := do
-  v8.Local_Name.Local_360 (this +ₚ at_v8_MaybeLocal_Name_local) that
-
-/-- `v8::MaybeLocal::Cast`, deps/v8/include/v8-local-handle.h:789 -/
-def v8.MaybeLocal_Name.Cast (result : Ptr) (that : Ptr) : M Unit := do
-  let t1 : Ptr ← alloc size_of_v8_Local_Name -- :790
-  let t2 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t2 (that +ₚ at_v8_MaybeLocal_String_local)
-  v8.Local_Name.Cast t1 t2
-  v8.MaybeLocal_Name.MaybeLocal_745 result t1
-  return ()
-
-/-- `v8::MaybeLocal::As`, deps/v8/include/v8-local-handle.h:799 -/
-def v8.MaybeLocal_String.As_2 (result : Ptr) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← alloc size_of_v8_MaybeLocal_String -- :800
-  v8.MaybeLocal_String.MaybeLocal_734 t1 this
-  v8.MaybeLocal_Name.Cast result t1
-  return ()
-
-/-- `v8::LocalBase::operator=`, deps/v8/include/v8-local-handle.h:291 -/
-def v8.LocalBase_Name.operatorIs_291_2 (this : Ptr) (unnamed' : Ptr) : M Ptr := do
-  let t1 : Ptr ← api_internal.IndirectHandleBase.operatorIs this unnamed' -- :291
-  return this
-
-/-- `v8::Local::operator=`, deps/v8/include/v8-local-handle.h:360 -/
-def v8.Local_Name.operatorIs_360_2 (this : Ptr) (unnamed' : Ptr) : M Ptr := do
-  let t1 : Ptr ← v8.LocalBase_Name.operatorIs_291_2 this unnamed' -- :360
-  let t2 : Ptr ← api_internal.StackAllocated_0.operatorIs_13 this unnamed'
-  return this
-
-/-- `v8::MaybeLocal::IsEmpty`, deps/v8/include/v8-local-handle.h:753 -/
-def v8.MaybeLocal_Name.IsEmpty (this : Ptr) : M Bool := do
-  let t1 : Bool ← api_internal.IndirectHandleBase.IsEmpty (this +ₚ at_v8_MaybeLocal_Name_local) -- :753
-  return t1
-
-/-- `v8::MaybeLocal::ToLocal`, deps/v8/include/v8-local-handle.h:760 -/
-def v8.MaybeLocal_Name.ToLocal (this : Ptr) (out : Ptr) : M Bool := do
-  let mut out' : Ptr := out
-  let t1 : Ptr ← v8.Local_Name.operatorIs_360_2 out' (this +ₚ at_v8_MaybeLocal_Name_local) -- :761
-  let t2 : Bool ← v8.MaybeLocal_Name.IsEmpty this -- :762
-  return (!t2)
-
-/-- `v8::LocalVector::emplace_back`, deps/v8/include/v8-local-handle.h:686 -/
-def v8.LocalVector_Value.emplace_back_8 (this : Ptr) (args : Ptr) : M Unit := do
-  let t1 : Ptr ← alloc size_of_v8_internal_LocalUnchecked_Value -- :687
-  let t2 : Ptr ← alloc size_of_v8_Local_Value
-  let t3 : Ptr ← alloc size_of_v8_Local_Object
-  v8.Local_Object.Local_360 t3 args
-  v8.Local_Value.Local_380_2 t2 t3
-  internal.LocalUnchecked_Value.LocalUnchecked_561 t1 t2
-  std.vector_LocalUnchecked_allocator.push_back_454 (this +ₚ at_v8_LocalVector_Value_backing) t1
-
-/-- `v8::LocalVector::emplace_back`, deps/v8/include/v8-local-handle.h:686 -/
-def v8.LocalVector_Value.emplace_back_9 (this : Ptr) (args : Ptr) : M Unit := do
-  let t1 : Ptr ← alloc size_of_v8_internal_LocalUnchecked_Value -- :687
-  let t2 : Ptr ← alloc size_of_v8_Local_Value
-  let t3 : Ptr ← alloc size_of_v8_Local_Array
-  v8.Local_Array.Local_360 t3 args
-  v8.Local_Value.Local_380_7 t2 t3
-  internal.LocalUnchecked_Value.LocalUnchecked_561 t1 t2
-  std.vector_LocalUnchecked_allocator.push_back_454 (this +ₚ at_v8_LocalVector_Value_backing) t1
-
-/-- `v8::MaybeLocal::MaybeLocal`, deps/v8/include/v8-local-handle.h:751 -/
-def v8.MaybeLocal_Value.MaybeLocal_751_4 (this : Ptr) (that : Ptr) : M Unit := do
-  let t1 : Ptr ← alloc size_of_v8_Local_Name
-  v8.Local_Name.Local_360 t1 (that +ₚ at_v8_MaybeLocal_Name_local)
-  v8.Local_Value.Local_380_13 (this +ₚ at_v8_MaybeLocal_Value_local) t1
-
-/-- `v8::MaybeLocal::MaybeLocal`, deps/v8/include/v8-local-handle.h:734 -/
-def v8.MaybeLocal_Object.MaybeLocal_734_2 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  v8.Local_Object.Local_360_2 (this +ₚ at_v8_MaybeLocal_Object_local) (unnamed' +ₚ at_v8_MaybeLocal_Object_local)
-
-/-- `v8::LocalVector::emplace_back`, deps/v8/include/v8-local-handle.h:686 -/
-def v8.LocalVector_Value.emplace_back_10 (this : Ptr) (args : Ptr) : M Unit := do
-  let t1 : Ptr ← alloc size_of_v8_internal_LocalUnchecked_Value -- :687
-  let t2 : Ptr ← alloc size_of_v8_Local_Value
-  v8.Local_Value.Local_360 t2 args
-  internal.LocalUnchecked_Value.LocalUnchecked_561 t1 t2
-  std.vector_LocalUnchecked_allocator.push_back_454 (this +ₚ at_v8_LocalVector_Value_backing) t1
-
-/-- `v8::LocalBase::LocalBase`, deps/v8/include/v8-local-handle.h:306 -/
-def v8.LocalBase_Object.LocalBase_306_16 (this : Ptr) (other : Ptr) : M Unit := do
-  api_internal.IndirectHandleBase.IndirectHandleBase_70 this other
-
-/-- `v8::Local::Local`, deps/v8/include/v8-local-handle.h:380 -/
-def v8.Local_Object.Local_380_15 (this : Ptr) (that : Ptr) : M Unit := do
-  v8.LocalBase_Object.LocalBase_306_16 this that
-
-/-- `v8::MaybeLocal::MaybeLocal`, deps/v8/include/v8-local-handle.h:751 -/
-def v8.MaybeLocal_Value.MaybeLocal_751_5 (this : Ptr) (that : Ptr) : M Unit := do
-  let t1 : Ptr ← alloc size_of_v8_Local_Array
-  v8.Local_Array.Local_360 t1 (that +ₚ at_v8_MaybeLocal_Array_local)
-  v8.Local_Value.Local_380_7 (this +ₚ at_v8_MaybeLocal_Value_local) t1
-
-/-- `v8::LocalBase::LocalBase`, deps/v8/include/v8-local-handle.h:306 -/
-def v8.LocalBase_Array.LocalBase_306_2 (this : Ptr) (other : Ptr) : M Unit := do
-  api_internal.IndirectHandleBase.IndirectHandleBase_70 this other
-
-/-- `v8::Local::Cast`, deps/v8/include/v8-local-handle.h:423 -/
-def v8.Local_Array.Cast_2 (result : Ptr) (that : Ptr) : M Unit := do
-  let t1 : Ptr ← alloc size_of_v8_LocalBase_Array -- :430
-  v8.LocalBase_Array.LocalBase_306_2 t1 that
-  v8.Local_Array.Local_509 result t1
-  return ()
-
-/-- `v8::Local::As`, deps/v8/include/v8-local-handle.h:439 -/
-def v8.Local_Object.As_5 (result : Ptr) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← alloc size_of_v8_Local_Object -- :440
-  v8.Local_Object.Local_360 t1 this
-  v8.Local_Array.Cast_2 result t1
-  return ()
-
-/-- `v8::Local::operator->`, deps/v8/include/v8-local-handle.h:382 -/
-def v8.Local_RegExp.operatorMinusMore (this : Ptr) : M Ptr := do
-  let t1 : Ptr ← api_internal.IndirectHandleBase.value_44 this -- :382
-  return t1
-
-/-- `v8::LocalBase::LocalBase`, deps/v8/include/v8-local-handle.h:291 -/
-def v8.LocalBase_RegExp.LocalBase_291 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  api_internal.IndirectHandleBase.IndirectHandleBase_70 this unnamed'
-
-/-- `v8::Local::Local`, deps/v8/include/v8-local-handle.h:360 -/
-def v8.Local_RegExp.Local_360 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  v8.LocalBase_RegExp.LocalBase_291 this unnamed'
-  api_internal.StackAllocated_0.StackAllocated_13 this unnamed'
-
-/-- `v8::LocalBase::LocalBase`, deps/v8/include/v8-local-handle.h:296 -/
-def v8.LocalBase_RegExp.LocalBase_296 (this : Ptr) : M Unit := do
-  api_internal.IndirectHandleBase.IndirectHandleBase_69 this
-
-/-- `v8::Local::Local`, deps/v8/include/v8-local-handle.h:371 -/
-def v8.Local_RegExp.Local_371 (this : Ptr) : M Unit := do
-  v8.LocalBase_RegExp.LocalBase_296 this
-
-/-- `v8::LocalBase::operator=`, deps/v8/include/v8-local-handle.h:291 -/
-def v8.LocalBase_RegExp.operatorIs_291 (this : Ptr) (unnamed' : Ptr) : M Ptr := do
-  let t1 : Ptr ← api_internal.IndirectHandleBase.operatorIs this unnamed' -- :291
-  return this
-
-/-- `v8::Local::operator=`, deps/v8/include/v8-local-handle.h:360 -/
-def v8.Local_RegExp.operatorIs_360 (this : Ptr) (unnamed' : Ptr) : M Ptr := do
-  let t1 : Ptr ← v8.LocalBase_RegExp.operatorIs_291 this unnamed' -- :360
-  let t2 : Ptr ← api_internal.StackAllocated_0.operatorIs_13 this unnamed'
-  return this
-
-/-- `v8::MaybeLocal::IsEmpty`, deps/v8/include/v8-local-handle.h:753 -/
-def v8.MaybeLocal_RegExp.IsEmpty (this : Ptr) : M Bool := do
-  let t1 : Bool ← api_internal.IndirectHandleBase.IsEmpty (this +ₚ at_v8_MaybeLocal_RegExp_local) -- :753
-  return t1
-
-/-- `v8::MaybeLocal::ToLocal`, deps/v8/include/v8-local-handle.h:760 -/
-def v8.MaybeLocal_RegExp.ToLocal (this : Ptr) (out : Ptr) : M Bool := do
-  let mut out' : Ptr := out
-  let t1 : Ptr ← v8.Local_RegExp.operatorIs_360 out' (this +ₚ at_v8_MaybeLocal_RegExp_local) -- :761
-  let t2 : Bool ← v8.MaybeLocal_RegExp.IsEmpty this -- :762
-  return (!t2)
-
-/-- `v8::LocalBase::LocalBase`, deps/v8/include/v8-local-handle.h:296 -/
-def v8.LocalBase_SharedArrayBuffer.LocalBase_296 (this : Ptr) : M Unit := do
-  api_internal.IndirectHandleBase.IndirectHandleBase_69 this
-
-/-- `v8::Local::Local`, deps/v8/include/v8-local-handle.h:371 -/
-def v8.Local_SharedArrayBuffer.Local_371 (this : Ptr) : M Unit := do
-  v8.LocalBase_SharedArrayBuffer.LocalBase_296 this
 
 /-- `v8::LocalBase::operator=`, deps/v8/include/v8-local-handle.h:291 -/
 def v8.LocalBase_SharedArrayBuffer.operatorIs_291 (this : Ptr) (unnamed' : Ptr) : M Ptr := do

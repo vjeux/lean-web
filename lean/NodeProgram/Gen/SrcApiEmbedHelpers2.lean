@@ -13,7 +13,7 @@ import NodeProgram.Gen.SrcNodePerf
 import NodeProgram.Gen.DepsUvSrcUnixCore4
 import NodeProgram.Gen.SrcApiHooks2
 import NodeProgram.Gen.SrcEnvInlHeader8
-import NodeProgram.Gen.SrcEnv7
+import NodeProgram.Gen.SrcEnv6
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 

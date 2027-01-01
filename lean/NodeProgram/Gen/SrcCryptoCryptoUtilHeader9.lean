@@ -13,28 +13,28 @@ import NodeProgram.Gen.SrcAsyncWrapHeader
 import NodeProgram.Gen.DepsV8IncludeV8PersistentHandleHeader
 import NodeProgram.Gen.SrcUtilHeader3
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
-import NodeProgram.Gen.SrcCryptoCryptoRsaHeader
 import NodeProgram.Gen.DepsV8IncludeV8ContextHeader
 import NodeProgram.Gen.SrcUtil2
 import NodeProgram.Gen.SrcBaseObjectInlHeader3
 import NodeProgram.Gen.SrcBaseObject3
-import NodeProgram.Gen.SrcCryptoCryptoRandomHeader
+import NodeProgram.Gen.SrcCryptoCryptoTurboshakeHeader
 import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.SrcNodeErrorsHeader2
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader
 import NodeProgram.Gen.SrcEnv3
-import NodeProgram.Gen.SrcCryptoCryptoKeygenHeader
 import NodeProgram.Gen.SrcCryptoCryptoUtil
 import NodeProgram.Gen.SrcMemoryTrackerInlHeader2
 import NodeProgram.Gen.SrcNodeErrors5
+import NodeProgram.Gen.SrcCryptoCryptoTurboshake
 import NodeProgram.Gen.SrcNodeInternalsHeader2
 import NodeProgram.Gen.SrcApiCallback4
 import NodeProgram.Gen.SrcAsyncWrap11
 import NodeProgram.Gen.SrcCryptoCryptoUtil2
-import NodeProgram.Gen.SrcCryptoCryptoRsaHeader2
+import NodeProgram.Gen.SrcCryptoCryptoTurboshakeHeader2
 import NodeProgram.Gen.SrcAsyncWrapInlHeader2
-import NodeProgram.Gen.SrcThreadpoolworkInlHeader2
-import NodeProgram.Gen.SrcCryptoCryptoRsa2
+import NodeProgram.Gen.SrcThreadpoolworkInlHeader
+import NodeProgram.Gen.SrcCryptoCryptoUtil3
+import NodeProgram.Gen.SrcMemoryTrackerInlHeader3
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -45,225 +45,454 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
-/-- `node::crypto::CryptoJob::Run`, src/crypto/crypto_util.h:458 :464 -/
-def crypto.CryptoJob_RandomPrimeTraits.Run.part_464 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (job : Ptr) : M Unit := do
-  let resolver : Ptr ← alloc size_of_v8_Local_Resolver -- :464
-  v8.Local_Resolver.Local_371 resolver
-  let t9 : Ptr ← alloc size_of_v8_MaybeLocal_Resolver -- :465
-  let t10 : Ptr ← alloc size_of_v8_Local_Context
-  node.Environment.context through t10 env
-  outside.v8.v8_Promise_Resolver_New t9 t10
-  let t11 : Bool ← v8.MaybeLocal_Resolver.ToLocal t9 resolver
-  if (!t11) then
-    return () -- :466
-  let t12 : Ptr ← load Ptr job -- :469
-  let t13 : Bool ← api_internal.IndirectHandleBase.IsEmpty (t12 +ₚ at_crypto_CryptoJob_RandomPrimeTraits_resolver)
-  if (!t13) then
-    let t14 : Bool ← load Bool (Ptr.to 5809 0)
-    if !t14 then
-      store ((Ptr.to 5808 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3045 0)
-      store ((Ptr.to 5808 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3046 0)
-      store ((Ptr.to 5808 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5810 0)
-      store (Ptr.to 5809 0) true
-    node.Assert outside through (Ptr.to 5808 0)
-    stop (.check "line 469")
-  let t15 : Ptr ← load Ptr job -- :470
-  let t16 : Ptr ← node.Environment.isolate env
-  v8.PersistentBase_Resolver.Reset_461 outside (t15 +ₚ at_crypto_CryptoJob_RandomPrimeTraits_resolver) t16 resolver
-  let t17 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :471
-  v8.FunctionCallbackInfo_Value.GetReturnValue t17 args
-  let t18 : Ptr ← alloc size_of_v8_Local_Promise
-  let t19 : Ptr ← v8.Local_Resolver.operatorMinusMore resolver
-  outside.v8.v8_Promise_Resolver_GetPromise t18 t19
-  outside.v8.v8_ReturnValue_Set_7 t17 t18
-  let t20 : Ptr ← load Ptr job -- :473
-  node.ThreadPoolWork.ScheduleWork outside through (if t20 == Ptr.null then Ptr.null else (t20 +ₚ 72))
+/-- `node::crypto::CryptoJob::Initialize`, src/crypto/crypto_util.h:490 -/
+def crypto.CryptoJob_KangarooTwelveTraits.Initialize (outside : Outside) (through : Through) (new_fn : Ptr) (env : Ptr) (target : Ptr) : M Unit := do
+  let mut new_fn' : Ptr := new_fn
+  let mut env' : Ptr := env
+  let t1 : Ptr ← node.Environment.isolate env' -- :494
+  let mut isolate : Ptr := t1
+  let scope : Ptr ← alloc size_of_v8_HandleScope -- :495
+  outside.v8.v8_HandleScope_HandleScope scope isolate
+  let context : Ptr ← alloc size_of_v8_Local_Context -- :496
+  node.Environment.context through context env'
+  let job : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :497
+  let t2 : Ptr ← alloc size_of_v8_Local_Signature
+  zero size_of_v8_Local_Signature t2
+  v8.Local_Signature.Local_371 t2
+  node.NewFunctionTemplate outside job isolate new_fn' t2 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
+  let t3 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore job -- :498
+  let t4 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
+  node.AsyncWrap.GetConstructorTemplate_105 outside through t4 env'
+  outside.v8.v8_FunctionTemplate_Inherit t3 t4
+  let t5 : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :499
+  let t6 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore job
+  outside.v8.v8_FunctionTemplate_InstanceTemplate t5 t6
+  let t7 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore t5
+  outside.v8.v8_ObjectTemplate_SetInternalFieldCount t7 (cast Int32 node.AsyncWrap.kInternalFieldCount)
+  let t8 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :501
+  v8.Local_FunctionTemplate.Local_360 t8 job
+  let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 3042 0)
+  node.SetProtoMethod outside isolate t8 t9 (Ptr.code 494)
+  let t10 : Ptr ← alloc size_of_v8_Local_Context -- :502
+  v8.Local_Context.Local_360 t10 context
+  let t11 : Ptr ← alloc size_of_v8_Local_Object
+  v8.Local_Object.Local_360 t11 target
+  let t12 : Ptr ← crypto.KangarooTwelveTraits.JobName
+  let t13 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
+  v8.Local_FunctionTemplate.Local_360 t13 job
+  node.SetConstructorFunction_4 outside t10 t11 t12 t13 node.SetConstructorFunctionFlag.SET_CLASS_NAME
+  outside.v8.v8_HandleScope_end_HandleScope scope
+
+/-- `node::crypto::DeriveBitsJob::Initialize`, src/crypto/crypto_util.h:610 -/
+def crypto.DeriveBitsJob_KangarooTwelveTraits.Initialize (outside : Outside) (through : Through) (env : Ptr) (target : Ptr) : M Unit := do
+  let mut env' : Ptr := env
+  let t1 : Ptr ← alloc size_of_v8_Local_Object -- :613
+  v8.Local_Object.Local_360 t1 target
+  crypto.CryptoJob_KangarooTwelveTraits.Initialize outside through (Ptr.code 492) env' t1
+
+/-- `node::crypto::CryptoJob::Initialize`, src/crypto/crypto_util.h:490 -/
+def crypto.CryptoJob_TurboShakeTraits.Initialize (outside : Outside) (through : Through) (new_fn : Ptr) (env : Ptr) (target : Ptr) : M Unit := do
+  let mut new_fn' : Ptr := new_fn
+  let mut env' : Ptr := env
+  let t1 : Ptr ← node.Environment.isolate env' -- :494
+  let mut isolate : Ptr := t1
+  let scope : Ptr ← alloc size_of_v8_HandleScope -- :495
+  outside.v8.v8_HandleScope_HandleScope scope isolate
+  let context : Ptr ← alloc size_of_v8_Local_Context -- :496
+  node.Environment.context through context env'
+  let job : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :497
+  let t2 : Ptr ← alloc size_of_v8_Local_Signature
+  zero size_of_v8_Local_Signature t2
+  v8.Local_Signature.Local_371 t2
+  node.NewFunctionTemplate outside job isolate new_fn' t2 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
+  let t3 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore job -- :498
+  let t4 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
+  node.AsyncWrap.GetConstructorTemplate_105 outside through t4 env'
+  outside.v8.v8_FunctionTemplate_Inherit t3 t4
+  let t5 : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :499
+  let t6 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore job
+  outside.v8.v8_FunctionTemplate_InstanceTemplate t5 t6
+  let t7 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore t5
+  outside.v8.v8_ObjectTemplate_SetInternalFieldCount t7 (cast Int32 node.AsyncWrap.kInternalFieldCount)
+  let t8 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :501
+  v8.Local_FunctionTemplate.Local_360 t8 job
+  let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 3042 0)
+  node.SetProtoMethod outside isolate t8 t9 (Ptr.code 495)
+  let t10 : Ptr ← alloc size_of_v8_Local_Context -- :502
+  v8.Local_Context.Local_360 t10 context
+  let t11 : Ptr ← alloc size_of_v8_Local_Object
+  v8.Local_Object.Local_360 t11 target
+  let t12 : Ptr ← crypto.TurboShakeTraits.JobName
+  let t13 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
+  v8.Local_FunctionTemplate.Local_360 t13 job
+  node.SetConstructorFunction_4 outside t10 t11 t12 t13 node.SetConstructorFunctionFlag.SET_CLASS_NAME
+  outside.v8.v8_HandleScope_end_HandleScope scope
+
+/-- `node::crypto::DeriveBitsJob::Initialize`, src/crypto/crypto_util.h:610 -/
+def crypto.DeriveBitsJob_TurboShakeTraits.Initialize (outside : Outside) (through : Through) (env : Ptr) (target : Ptr) : M Unit := do
+  let mut env' : Ptr := env
+  let t1 : Ptr ← alloc size_of_v8_Local_Object -- :613
+  v8.Local_Object.Local_360 t1 target
+  crypto.CryptoJob_TurboShakeTraits.Initialize outside through (Ptr.code 493) env' t1
+
+/-- `node::crypto::CryptoJob::~CryptoJob`, src/crypto/crypto_util.h:336 -/
+def crypto.CryptoJob_KangarooTwelveTraits.end_CryptoJob (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
+  store this (Ptr.code 2668)
+  store (this +ₚ 72) (Ptr.code 2669)
+  v8.Global_Resolver.end_Global outside (this +ₚ at_crypto_CryptoJob_KangarooTwelveTraits_resolver) -- :336
+  crypto.KangarooTwelveConfig.end_KangarooTwelveConfig outside (this +ₚ at_crypto_CryptoJob_KangarooTwelveTraits_params)
+  crypto.CryptoErrorStore.end_CryptoErrorStore (this +ₚ at_crypto_CryptoJob_KangarooTwelveTraits_errors)
+  node.ThreadPoolWork.end_ThreadPoolWork (this +ₚ 72)
+  node.AsyncWrap.end_AsyncWrap outside through this
+
+/-- `node::crypto::DeriveBitsJob::~DeriveBitsJob`, src/crypto/crypto_util.h:589 -/
+def crypto.DeriveBitsJob_KangarooTwelveTraits.end_DeriveBitsJob (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
+  store this (Ptr.code 2664)
+  store (this +ₚ 72) (Ptr.code 2665)
+  crypto.ByteSource.end_ByteSource outside (this +ₚ at_crypto_DeriveBitsJob_KangarooTwelveTraits_out) -- :589
+  crypto.CryptoJob_KangarooTwelveTraits.end_CryptoJob outside through this
+
+/-- `node::crypto::CryptoJob::MemoryInfo`, src/crypto/crypto_util.h:453 -/
+def crypto.CryptoJob_KangarooTwelveTraits.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
+  let mut tracker' : Ptr := tracker
+  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 3057 0) (this +ₚ at_crypto_CryptoJob_KangarooTwelveTraits_params) Ptr.null -- :454
+  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 3058 0) (this +ₚ at_crypto_CryptoJob_KangarooTwelveTraits_errors) Ptr.null -- :455
+
+/-- `node::crypto::DeriveBitsJob::MemoryInfo`, src/crypto/crypto_util.h:671 -/
+def crypto.DeriveBitsJob_KangarooTwelveTraits.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
+  let mut tracker' : Ptr := tracker
+  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_DeriveBitsJob_KangarooTwelveTraits_out) (Ptr.to 3004 0) -- :672
+  crypto.CryptoJob_KangarooTwelveTraits.MemoryInfo outside through this tracker' -- :673
+
+/-- `node::crypto::DeriveBitsJob::SelfSize`, src/crypto/crypto_util.h:670 -/
+def crypto.DeriveBitsJob_KangarooTwelveTraits.SelfSize (this : Ptr) : M UInt64 := do
+  return (384 : UInt64) -- :670
+
+/-- `node::crypto::CryptoJob::params`, src/crypto/crypto_util.h:447 -/
+def crypto.CryptoJob_KangarooTwelveTraits.params (this : Ptr) : M Ptr := do
+  return (this +ₚ at_crypto_CryptoJob_KangarooTwelveTraits_params) -- :447
+
+/-- `node::crypto::DeriveBitsJob::ToResult`, src/crypto/crypto_util.h:645 :650 -/
+def crypto.DeriveBitsJob_KangarooTwelveTraits.ToResult.part_650 (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (err' : Ptr) (result'2 : Ptr) (env : Ptr) (errors' : Ptr) : M (Option Unit) := do
+  let t4 : Bool ← crypto.CryptoErrorStore.Empty errors' -- :650
+  if (!t4) then
+    let t5 : Bool ← load Bool (Ptr.to 6703 0)
+    if !t5 then
+      store ((Ptr.to 6702 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3185 0)
+      store ((Ptr.to 6702 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3186 0)
+      store ((Ptr.to 6702 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6704 0)
+      store (Ptr.to 6703 0) true
+    node.Assert outside through (Ptr.to 6702 0)
+    stop (.check "line 650")
+  let t6 : Ptr ← alloc size_of_v8_Local_Value -- :651
+  let t7 : Ptr ← alloc size_of_v8_Local_Primitive
+  let t8 : Ptr ← node.Environment.isolate env
+  outside.v8.v8_Undefined t7 t8
+  v8.Local_Value.Local_380 t6 t7
+  let t9 : Ptr ← v8.Local_Value.operatorIs_360_2 err' t6
+  let t10 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :652
+  let t11 : Ptr ← crypto.CryptoJob_KangarooTwelveTraits.params this
+  crypto.KangarooTwelveTraits.EncodeOutput outside through t10 env t11 (this +ₚ at_crypto_DeriveBitsJob_KangarooTwelveTraits_out)
+  let t12 : Bool ← v8.MaybeLocal_Value.ToLocal t10 result'2
+  if (!t12) then
+    v8.Nothing_3 result -- :655
+    return some ()
+  return none
+
+/-- `node::crypto::DeriveBitsJob::ToResult`, src/crypto/crypto_util.h:645 :657 -/
+def crypto.DeriveBitsJob_KangarooTwelveTraits.ToResult.part_657 (outside : Outside) (through : Through) (result : Ptr) (err' : Ptr) (result'2 : Ptr) (env : Ptr) (errors' : Ptr) : M (Option Unit) := do
+  let t13 : Bool ← crypto.CryptoErrorStore.Empty errors' -- :658
+  if t13 then
+    crypto.CryptoErrorStore.Capture outside errors'
+  let t14 : Bool ← crypto.CryptoErrorStore.Empty errors' -- :659
+  if (!(!t14)) then
+    let t15 : Bool ← load Bool (Ptr.to 6706 0)
+    if !t15 then
+      store ((Ptr.to 6705 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3190 0)
+      store ((Ptr.to 6705 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3191 0)
+      store ((Ptr.to 6705 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6704 0)
+      store (Ptr.to 6706 0) true
+    node.Assert outside through (Ptr.to 6705 0)
+    stop (.check "line 659")
+  let t16 : Ptr ← alloc size_of_v8_Local_Value -- :660
+  let t17 : Ptr ← alloc size_of_v8_Local_Primitive
+  let t18 : Ptr ← node.Environment.isolate env
+  outside.v8.v8_Undefined t17 t18
+  v8.Local_Value.Local_380 t16 t17
+  let t19 : Ptr ← v8.Local_Value.operatorIs_360_2 result'2 t16
+  let t20 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :661
+  let t21 : Ptr ← alloc size_of_v8_Local_String
+  zero size_of_v8_Local_String t21
+  v8.Local_String.Local_371 t21
+  crypto.CryptoErrorStore.ToException outside through t20 errors' env t21
+  let t22 : Bool ← v8.MaybeLocal_Value.ToLocal t20 err'
+  if (!t22) then
+    v8.Nothing_3 result -- :662
+    return some ()
+  return none
+
+/-- `node::crypto::CryptoJob::errors`, src/crypto/crypto_util.h:445 -/
+def crypto.CryptoJob_KangarooTwelveTraits.errors (this : Ptr) : M Ptr := do
+  return (this +ₚ at_crypto_CryptoJob_KangarooTwelveTraits_errors) -- :445
+
+/-- `node::crypto::DeriveBitsJob::ToResult`, src/crypto/crypto_util.h:645 -/
+def crypto.DeriveBitsJob_KangarooTwelveTraits.ToResult (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (err : Ptr) (result' : Ptr) : M Unit := do
+  let mut err' : Ptr := err
+  let mut result'2 : Ptr := result'
+  let t1 : Ptr ← node.BaseObject.env this -- :647
+  let mut env : Ptr := t1
+  let t2 : Ptr ← crypto.CryptoJob_KangarooTwelveTraits.errors this -- :648
+  let mut errors' : Ptr := t2
+  let t3 : Bool ← load Bool (this +ₚ at_crypto_DeriveBitsJob_KangarooTwelveTraits_success) -- :649
+  if t3 then
+    let part_650 : (Option Unit) ← crypto.DeriveBitsJob_KangarooTwelveTraits.ToResult.part_650 outside through result this err' result'2 env errors' -- :650
+    if let some answer := part_650 then
+      return answer
+  else
+    let part_657 : (Option Unit) ← crypto.DeriveBitsJob_KangarooTwelveTraits.ToResult.part_657 outside through result err' result'2 env errors' -- :657
+    if let some answer := part_657 then
+      return answer
+  let t23 : Bool ← api_internal.IndirectHandleBase.IsEmpty result'2 -- :665
+  if (!(!t23)) then
+    let t24 : Bool ← load Bool (Ptr.to 6708 0)
+    if !t24 then
+      store ((Ptr.to 6707 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3194 0)
+      store ((Ptr.to 6707 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3007 0)
+      store ((Ptr.to 6707 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6704 0)
+      store (Ptr.to 6708 0) true
+    node.Assert outside through (Ptr.to 6707 0)
+    stop (.check "line 665")
+  let t25 : Bool ← api_internal.IndirectHandleBase.IsEmpty err' -- :666
+  if (!(!t25)) then
+    let t26 : Bool ← load Bool (Ptr.to 6710 0)
+    if !t26 then
+      store ((Ptr.to 6709 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3197 0)
+      store ((Ptr.to 6709 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3012 0)
+      store ((Ptr.to 6709 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6704 0)
+      store (Ptr.to 6710 0) true
+    node.Assert outside through (Ptr.to 6709 0)
+    stop (.check "line 666")
+  v8.JustVoid result -- :667
   return ()
 
-/-- `node::crypto::CryptoJob::Run`, src/crypto/crypto_util.h:458 :483 -/
-def crypto.CryptoJob_RandomPrimeTraits.Run.part_483 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (ret : Ptr) : M Unit := do
-  let t30 : Ptr ← forward ret (toInt (0 : Int32)) 8 -- :483
-  let t31 : Bool ← api_internal.IndirectHandleBase.IsEmpty t30
-  if (!(!t31)) then
-    let t32 : Bool ← load Bool (Ptr.to 5812 0)
-    if !t32 then
-      store ((Ptr.to 5811 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3050 0)
-      store ((Ptr.to 5811 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3051 0)
-      store ((Ptr.to 5811 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5810 0)
-      store (Ptr.to 5812 0) true
-    node.Assert outside through (Ptr.to 5811 0)
-    stop (.check "line 483")
-  let t33 : Ptr ← forward ret (toInt (1 : Int32)) 8 -- :484
-  let t34 : Bool ← api_internal.IndirectHandleBase.IsEmpty t33
-  if (!(!t34)) then
-    let t35 : Bool ← load Bool (Ptr.to 5814 0)
-    if !t35 then
-      store ((Ptr.to 5813 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3054 0)
-      store ((Ptr.to 5813 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3055 0)
-      store ((Ptr.to 5813 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5810 0)
-      store (Ptr.to 5814 0) true
-    node.Assert outside through (Ptr.to 5813 0)
-    stop (.check "line 484")
-  let t36 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :485
-  v8.FunctionCallbackInfo_Value.GetReturnValue t36 args
-  let t37 : Ptr ← alloc size_of_v8_Local_Array
-  let t38 : Ptr ← node.Environment.isolate env
-  let t39 : UInt64 ← node.arraysize_5 ret
-  outside.v8.v8_Array_New_2 t37 t38 ret t39
-  outside.v8.v8_ReturnValue_Set_5 t36 t37
-  return ()
-
-/-- `node::crypto::CryptoJob::Run`, src/crypto/crypto_util.h:458 :482 -/
-def crypto.CryptoJob_RandomPrimeTraits.Run.from_482 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (job : Ptr) (ret : Ptr) : M Unit := do
-  let t25 : Ptr ← alloc size_of_v8_Maybe_void -- :482
-  let t26 : Ptr ← load Ptr job
-  let t27 : Ptr ← forward ret (toInt (0 : Int32)) 8
-  let t28 : Ptr ← forward ret (toInt (1 : Int32)) 8
-  through.virtual_ZN4node6crypto9CryptoJobINS0_17RandomPrimeTraitsEE8ToResultEPN2v85LocalINS4_5ValueEEES8_ t25 t26 t27 t28
-  let t29 : Bool ← v8.Maybe_void.IsJust t25
-  if t29 then
-    crypto.CryptoJob_RandomPrimeTraits.Run.part_483 outside through args env ret -- :483
-  return ()
-
-/-- `node::crypto::CryptoJob::MemoryInfoName`, src/crypto/crypto_util.h:449 -/
-def crypto.CryptoJob_RandomPrimeTraits.MemoryInfoName (this : Ptr) : M Ptr := do
-  let t1 : Ptr ← crypto.RandomPrimeTraits.JobName -- :450
+/-- `node::crypto::CryptoJob::mode`, src/crypto/crypto_util.h:443 -/
+def crypto.CryptoJob_KangarooTwelveTraits.mode (this : Ptr) : M UInt32 := do
+  let t1 : UInt32 ← load UInt32 (this +ₚ at_crypto_CryptoJob_KangarooTwelveTraits_mode) -- :443
   return t1
 
-/-- `node::crypto::CryptoJob::AfterThreadPoolWork`, src/crypto/crypto_util.h:360 :382 -/
-def crypto.CryptoJob_RandomPrimeTraits.AfterThreadPoolWork.part_382 (outside : Outside) (through : Through) (err : Ptr) (try_catch : Ptr) : M Unit := do
-  let t18 : Bool ← outside.v8.v8_TryCatch_HasCaught try_catch -- :382
-  if (!t18) then
-    let t19 : Bool ← load Bool (Ptr.to 5821 0)
-    if !t19 then
-      store ((Ptr.to 5820 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3070 0)
-      store ((Ptr.to 5820 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3071 0)
-      store ((Ptr.to 5820 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5817 0)
-      store (Ptr.to 5821 0) true
-    node.Assert outside through (Ptr.to 5820 0)
-    stop (.check "line 382")
-  let t20 : Bool ← outside.v8.v8_TryCatch_CanContinue try_catch -- :383
-  if (!t20) then
-    let t21 : Bool ← load Bool (Ptr.to 5823 0)
-    if !t21 then
-      store ((Ptr.to 5822 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3074 0)
-      store ((Ptr.to 5822 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3075 0)
-      store ((Ptr.to 5822 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5817 0)
-      store (Ptr.to 5823 0) true
-    node.Assert outside through (Ptr.to 5822 0)
-    stop (.check "line 383")
-  let t22 : Ptr ← alloc size_of_v8_Local_Value -- :384
-  outside.v8.v8_TryCatch_Exception t22 try_catch
-  let t23 : Ptr ← v8.Local_Value.operatorIs_360_2 err t22
-  return ()
+/-- `node::crypto::CryptoJob::CryptoJob`, src/crypto/crypto_util.h:340 -/
+def crypto.CryptoJob_KangarooTwelveTraits.CryptoJob_340 (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) (object : Ptr) (type' : UInt32) (mode : UInt32) (params : Ptr) : M Unit := do
+  let mut env' : Ptr := env
+  let mut type'2 : UInt32 := type'
+  let mut mode' : UInt32 := mode
+  let t1 : Ptr ← alloc size_of_v8_Local_Object
+  v8.Local_Object.Local_360 t1 object
+  let t2 : Double ← node.AsyncWrap.kInvalidAsyncId_19
+  node.AsyncWrap.AsyncWrap_533 outside through this env' t1 type'2 t2
+  node.ThreadPoolWork.ThreadPoolWork_318 outside through (this +ₚ 72) env' (Ptr.to 3101 0)
+  store this (Ptr.code 2668)
+  store (this +ₚ 72) (Ptr.code 2669)
+  store (this +ₚ at_crypto_CryptoJob_KangarooTwelveTraits_mode) mode'
+  crypto.CryptoErrorStore.CryptoErrorStore_146 (this +ₚ at_crypto_CryptoJob_KangarooTwelveTraits_errors)
+  crypto.KangarooTwelveConfig.KangarooTwelveConfig_517 (this +ₚ at_crypto_CryptoJob_KangarooTwelveTraits_params) params
+  v8.Global_Resolver.Global_354 (this +ₚ at_crypto_CryptoJob_KangarooTwelveTraits_resolver)
+  if ((cast Int32 mode') == (cast Int32 node.crypto.kCryptoJobSync)) then -- :351
+    node.BaseObject.MakeWeak outside through this
 
-/-- `node::crypto::CryptoJob::AfterThreadPoolWork`, src/crypto/crypto_util.h:360 :425 -/
-def crypto.CryptoJob_RandomPrimeTraits.AfterThreadPoolWork.part_425 (outside : Outside) (through : Through) (exception'2 : Ptr) (try_catch'2 : Ptr) : M Unit := do
-  let t51 : Bool ← outside.v8.v8_TryCatch_HasCaught try_catch'2 -- :425
-  if (!t51) then
-    let t52 : Bool ← load Bool (Ptr.to 5831 0)
-    if !t52 then
-      store ((Ptr.to 5830 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3088 0)
-      store ((Ptr.to 5830 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3071 0)
-      store ((Ptr.to 5830 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5817 0)
-      store (Ptr.to 5831 0) true
-    node.Assert outside through (Ptr.to 5830 0)
-    stop (.check "line 425")
-  let t53 : Bool ← outside.v8.v8_TryCatch_CanContinue try_catch'2 -- :426
-  if (!t53) then
-    let t54 : Bool ← load Bool (Ptr.to 5833 0)
-    if !t54 then
-      store ((Ptr.to 5832 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3091 0)
-      store ((Ptr.to 5832 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3075 0)
-      store ((Ptr.to 5832 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5817 0)
-      store (Ptr.to 5833 0) true
-    node.Assert outside through (Ptr.to 5832 0)
-    stop (.check "line 426")
-  let t55 : Ptr ← alloc size_of_v8_Local_Value -- :427
-  outside.v8.v8_TryCatch_Exception t55 try_catch'2
-  let t56 : Ptr ← v8.Local_Value.operatorIs_360_2 exception'2 t55
-  return ()
+/-- `node::crypto::DeriveBitsJob::DeriveBitsJob`, src/crypto/crypto_util.h:620 -/
+def crypto.DeriveBitsJob_KangarooTwelveTraits.DeriveBitsJob_620 (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) (object : Ptr) (mode : UInt32) (params : Ptr) : M Unit := do
+  let mut env' : Ptr := env
+  let mut mode' : UInt32 := mode
+  let t1 : Ptr ← alloc size_of_v8_Local_Object
+  v8.Local_Object.Local_360 t1 object
+  let t2 : UInt32 ← crypto.KangarooTwelveTraits.Provider
+  crypto.CryptoJob_KangarooTwelveTraits.CryptoJob_340 outside through this env' t1 t2 mode' params
+  store this (Ptr.code 2664)
+  store (this +ₚ 72) (Ptr.code 2665)
+  crypto.ByteSource.ByteSource_198 (this +ₚ at_crypto_DeriveBitsJob_KangarooTwelveTraits_out)
+  store (this +ₚ at_crypto_DeriveBitsJob_KangarooTwelveTraits_success) false
 
-/-- `node::crypto::CryptoJob::AfterThreadPoolWork`, src/crypto/crypto_util.h:360 :433 -/
-def crypto.CryptoJob_RandomPrimeTraits.AfterThreadPoolWork.part_433 (outside : Outside) (through : Through) (env : Ptr) (ptr : Ptr) (args : Ptr) : M Unit := do
-  let t61 : Ptr ← forward args (toInt (0 : Int32)) 8 -- :434
-  let t62 : Bool ← api_internal.IndirectHandleBase.IsEmpty t61
-  if (!(!t62)) then
-    let t63 : Bool ← load Bool (Ptr.to 5835 0)
-    if !t63 then
-      store ((Ptr.to 5834 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3094 0)
-      store ((Ptr.to 5834 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3095 0)
-      store ((Ptr.to 5834 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5817 0)
-      store (Ptr.to 5835 0) true
-    node.Assert outside through (Ptr.to 5834 0)
-    stop (.check "line 434")
-  let t64 : Ptr ← forward args (toInt (1 : Int32)) 8 -- :435
-  let t65 : Bool ← api_internal.IndirectHandleBase.IsEmpty t64
-  if (!(!t65)) then
-    let t66 : Bool ← load Bool (Ptr.to 5837 0)
-    if !t66 then
-      store ((Ptr.to 5836 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3098 0)
-      store ((Ptr.to 5836 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3099 0)
-      store ((Ptr.to 5836 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5817 0)
-      store (Ptr.to 5837 0) true
-    node.Assert outside through (Ptr.to 5836 0)
-    stop (.check "line 435")
-  let t67 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :436
-  let t68 : Ptr ← std.unique_ptr.operatorMinusMore ptr
-  let t69 : Ptr ← alloc size_of_v8_Local_String
-  node.Environment.ondone_string t69 env
-  let t70 : UInt64 ← node.arraysize_5 args
-  node.AsyncWrap.MakeCallback_74 outside through t67 t68 t69 (cast Int32 t70) args
-  return ()
+/-- `node::crypto::CryptoJob::~CryptoJob`, src/crypto/crypto_util.h:336 -/
+def crypto.CryptoJob_TurboShakeTraits.end_CryptoJob (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
+  store this (Ptr.code 2670)
+  store (this +ₚ 72) (Ptr.code 2671)
+  v8.Global_Resolver.end_Global outside (this +ₚ at_crypto_CryptoJob_TurboShakeTraits_resolver) -- :336
+  crypto.TurboShakeConfig.end_TurboShakeConfig outside (this +ₚ at_crypto_CryptoJob_TurboShakeTraits_params)
+  crypto.CryptoErrorStore.end_CryptoErrorStore (this +ₚ at_crypto_CryptoJob_TurboShakeTraits_errors)
+  node.ThreadPoolWork.end_ThreadPoolWork (this +ₚ 72)
+  node.AsyncWrap.end_AsyncWrap outside through this
 
-/-- `node::crypto::CryptoJob::AfterThreadPoolWork`, src/crypto/crypto_util.h:360 :413 -/
-def crypto.CryptoJob_RandomPrimeTraits.AfterThreadPoolWork.from_413 (outside : Outside) (through : Through) (status' : Int32) (env : Ptr) (ptr : Ptr) : M Unit := do
-  if (status' == k.UV_ECANCELED) then -- :413
-    std.unique_ptr_CryptoJob_default_delete.end_unique_ptr_2 through ptr
-    return ()
-  let handle_scope' : Ptr ← alloc size_of_v8_HandleScope -- :414
-  let t44 : Ptr ← node.Environment.isolate env
-  outside.v8.v8_HandleScope_HandleScope handle_scope' t44
-  let context_scope' : Ptr ← alloc size_of_v8_Context_Scope -- :415
-  let t45 : Ptr ← alloc size_of_v8_Local_Context
-  node.Environment.context through t45 env
-  Context.Scope.Scope_423 outside context_scope' t45
-  let exception'2 : Ptr ← alloc size_of_v8_Local_Value -- :417
-  v8.Local_Value.Local_371 exception'2
-  let args : Ptr ← alloc (2 * size_of_v8_Local_Value) -- :418
-  v8.Local_Value.Local_371 args
-  v8.Local_Value.Local_371 (args +ₚ 8)
-  let try_catch'2 : Ptr ← alloc size_of_node_errors_TryCatchScope -- :420
-  errors.TryCatchScope.TryCatchScope_320 outside try_catch'2 env TryCatchScope.CatchMode.kNormal
-  let t46 : Ptr ← alloc size_of_v8_Maybe_void -- :424
-  let t47 : Ptr ← std.unique_ptr.operatorMinusMore ptr
-  let t48 : Ptr ← forward args (toInt (0 : Int32)) 8
-  let t49 : Ptr ← forward args (toInt (1 : Int32)) 8
-  through.virtual_ZN4node6crypto9CryptoJobINS0_17RandomPrimeTraitsEE8ToResultEPN2v85LocalINS4_5ValueEEES8_ t46 t47 t48 t49
-  let t50 : Bool ← v8.Maybe_void.IsNothing t46
-  if t50 then
-    crypto.CryptoJob_RandomPrimeTraits.AfterThreadPoolWork.part_425 outside through exception'2 try_catch'2 -- :425
-  errors.TryCatchScope.end_TryCatchScope outside through try_catch'2
-  let t57 : Bool ← api_internal.IndirectHandleBase.IsEmpty exception'2 -- :431
-  if (!t57) then
-    let t58 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :432
-    let t59 : Ptr ← std.unique_ptr.operatorMinusMore ptr
-    let t60 : Ptr ← alloc size_of_v8_Local_String
-    node.Environment.ondone_string t60 env
-    node.AsyncWrap.MakeCallback_74 outside through t58 t59 t60 (1 : Int32) exception'2
+/-- `node::crypto::DeriveBitsJob::~DeriveBitsJob`, src/crypto/crypto_util.h:589 -/
+def crypto.DeriveBitsJob_TurboShakeTraits.end_DeriveBitsJob (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
+  store this (Ptr.code 2666)
+  store (this +ₚ 72) (Ptr.code 2667)
+  crypto.ByteSource.end_ByteSource outside (this +ₚ at_crypto_DeriveBitsJob_TurboShakeTraits_out) -- :589
+  crypto.CryptoJob_TurboShakeTraits.end_CryptoJob outside through this
+
+/-- `node::crypto::CryptoJob::MemoryInfo`, src/crypto/crypto_util.h:453 -/
+def crypto.CryptoJob_TurboShakeTraits.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
+  let mut tracker' : Ptr := tracker
+  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 3057 0) (this +ₚ at_crypto_CryptoJob_TurboShakeTraits_params) Ptr.null -- :454
+  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 3058 0) (this +ₚ at_crypto_CryptoJob_TurboShakeTraits_errors) Ptr.null -- :455
+
+/-- `node::crypto::DeriveBitsJob::MemoryInfo`, src/crypto/crypto_util.h:671 -/
+def crypto.DeriveBitsJob_TurboShakeTraits.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
+  let mut tracker' : Ptr := tracker
+  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_DeriveBitsJob_TurboShakeTraits_out) (Ptr.to 3004 0) -- :672
+  crypto.CryptoJob_TurboShakeTraits.MemoryInfo outside through this tracker' -- :673
+
+/-- `node::crypto::DeriveBitsJob::SelfSize`, src/crypto/crypto_util.h:670 -/
+def crypto.DeriveBitsJob_TurboShakeTraits.SelfSize (this : Ptr) : M UInt64 := do
+  return (368 : UInt64) -- :670
+
+/-- `node::crypto::CryptoJob::params`, src/crypto/crypto_util.h:447 -/
+def crypto.CryptoJob_TurboShakeTraits.params (this : Ptr) : M Ptr := do
+  return (this +ₚ at_crypto_CryptoJob_TurboShakeTraits_params) -- :447
+
+/-- `node::crypto::DeriveBitsJob::ToResult`, src/crypto/crypto_util.h:645 :650 -/
+def crypto.DeriveBitsJob_TurboShakeTraits.ToResult.part_650 (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (err' : Ptr) (result'2 : Ptr) (env : Ptr) (errors' : Ptr) : M (Option Unit) := do
+  let t4 : Bool ← crypto.CryptoErrorStore.Empty errors' -- :650
+  if (!t4) then
+    let t5 : Bool ← load Bool (Ptr.to 6712 0)
+    if !t5 then
+      store ((Ptr.to 6711 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3185 0)
+      store ((Ptr.to 6711 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3186 0)
+      store ((Ptr.to 6711 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6713 0)
+      store (Ptr.to 6712 0) true
+    node.Assert outside through (Ptr.to 6711 0)
+    stop (.check "line 650")
+  let t6 : Ptr ← alloc size_of_v8_Local_Value -- :651
+  let t7 : Ptr ← alloc size_of_v8_Local_Primitive
+  let t8 : Ptr ← node.Environment.isolate env
+  outside.v8.v8_Undefined t7 t8
+  v8.Local_Value.Local_380 t6 t7
+  let t9 : Ptr ← v8.Local_Value.operatorIs_360_2 err' t6
+  let t10 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :652
+  let t11 : Ptr ← crypto.CryptoJob_TurboShakeTraits.params this
+  crypto.TurboShakeTraits.EncodeOutput outside through t10 env t11 (this +ₚ at_crypto_DeriveBitsJob_TurboShakeTraits_out)
+  let t12 : Bool ← v8.MaybeLocal_Value.ToLocal t10 result'2
+  if (!t12) then
+    v8.Nothing_3 result -- :655
+    return some ()
+  return none
+
+/-- `node::crypto::DeriveBitsJob::ToResult`, src/crypto/crypto_util.h:645 :657 -/
+def crypto.DeriveBitsJob_TurboShakeTraits.ToResult.part_657 (outside : Outside) (through : Through) (result : Ptr) (err' : Ptr) (result'2 : Ptr) (env : Ptr) (errors' : Ptr) : M (Option Unit) := do
+  let t13 : Bool ← crypto.CryptoErrorStore.Empty errors' -- :658
+  if t13 then
+    crypto.CryptoErrorStore.Capture outside errors'
+  let t14 : Bool ← crypto.CryptoErrorStore.Empty errors' -- :659
+  if (!(!t14)) then
+    let t15 : Bool ← load Bool (Ptr.to 6715 0)
+    if !t15 then
+      store ((Ptr.to 6714 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3190 0)
+      store ((Ptr.to 6714 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3191 0)
+      store ((Ptr.to 6714 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6713 0)
+      store (Ptr.to 6715 0) true
+    node.Assert outside through (Ptr.to 6714 0)
+    stop (.check "line 659")
+  let t16 : Ptr ← alloc size_of_v8_Local_Value -- :660
+  let t17 : Ptr ← alloc size_of_v8_Local_Primitive
+  let t18 : Ptr ← node.Environment.isolate env
+  outside.v8.v8_Undefined t17 t18
+  v8.Local_Value.Local_380 t16 t17
+  let t19 : Ptr ← v8.Local_Value.operatorIs_360_2 result'2 t16
+  let t20 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :661
+  let t21 : Ptr ← alloc size_of_v8_Local_String
+  zero size_of_v8_Local_String t21
+  v8.Local_String.Local_371 t21
+  crypto.CryptoErrorStore.ToException outside through t20 errors' env t21
+  let t22 : Bool ← v8.MaybeLocal_Value.ToLocal t20 err'
+  if (!t22) then
+    v8.Nothing_3 result -- :662
+    return some ()
+  return none
+
+/-- `node::crypto::CryptoJob::errors`, src/crypto/crypto_util.h:445 -/
+def crypto.CryptoJob_TurboShakeTraits.errors (this : Ptr) : M Ptr := do
+  return (this +ₚ at_crypto_CryptoJob_TurboShakeTraits_errors) -- :445
+
+/-- `node::crypto::DeriveBitsJob::ToResult`, src/crypto/crypto_util.h:645 -/
+def crypto.DeriveBitsJob_TurboShakeTraits.ToResult (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (err : Ptr) (result' : Ptr) : M Unit := do
+  let mut err' : Ptr := err
+  let mut result'2 : Ptr := result'
+  let t1 : Ptr ← node.BaseObject.env this -- :647
+  let mut env : Ptr := t1
+  let t2 : Ptr ← crypto.CryptoJob_TurboShakeTraits.errors this -- :648
+  let mut errors' : Ptr := t2
+  let t3 : Bool ← load Bool (this +ₚ at_crypto_DeriveBitsJob_TurboShakeTraits_success) -- :649
+  if t3 then
+    let part_650 : (Option Unit) ← crypto.DeriveBitsJob_TurboShakeTraits.ToResult.part_650 outside through result this err' result'2 env errors' -- :650
+    if let some answer := part_650 then
+      return answer
   else
-    crypto.CryptoJob_RandomPrimeTraits.AfterThreadPoolWork.part_433 outside through env ptr args -- :433
-  Context.Scope.end_Scope outside context_scope'
-  outside.v8.v8_HandleScope_end_HandleScope handle_scope'
-  std.unique_ptr_CryptoJob_default_delete.end_unique_ptr_2 through ptr
+    let part_657 : (Option Unit) ← crypto.DeriveBitsJob_TurboShakeTraits.ToResult.part_657 outside through result err' result'2 env errors' -- :657
+    if let some answer := part_657 then
+      return answer
+  let t23 : Bool ← api_internal.IndirectHandleBase.IsEmpty result'2 -- :665
+  if (!(!t23)) then
+    let t24 : Bool ← load Bool (Ptr.to 6717 0)
+    if !t24 then
+      store ((Ptr.to 6716 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3194 0)
+      store ((Ptr.to 6716 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3007 0)
+      store ((Ptr.to 6716 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6713 0)
+      store (Ptr.to 6717 0) true
+    node.Assert outside through (Ptr.to 6716 0)
+    stop (.check "line 665")
+  let t25 : Bool ← api_internal.IndirectHandleBase.IsEmpty err' -- :666
+  if (!(!t25)) then
+    let t26 : Bool ← load Bool (Ptr.to 6719 0)
+    if !t26 then
+      store ((Ptr.to 6718 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3197 0)
+      store ((Ptr.to 6718 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3012 0)
+      store ((Ptr.to 6718 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6713 0)
+      store (Ptr.to 6719 0) true
+    node.Assert outside through (Ptr.to 6718 0)
+    stop (.check "line 666")
+  v8.JustVoid result -- :667
   return ()
 
-/-- `node::crypto::CryptoJob::IsNotIndicativeOfMemoryLeakAtExit`, src/crypto/crypto_util.h:354 -/
-def crypto.CryptoJob_RandomPrimeTraits.IsNotIndicativeOfMemoryLeakAtExit (this : Ptr) : M Bool := do
-  return true -- :357
+/-- `node::crypto::CryptoJob::mode`, src/crypto/crypto_util.h:443 -/
+def crypto.CryptoJob_TurboShakeTraits.mode (this : Ptr) : M UInt32 := do
+  let t1 : UInt32 ← load UInt32 (this +ₚ at_crypto_CryptoJob_TurboShakeTraits_mode) -- :443
+  return t1
+
+/-- `node::crypto::CryptoJob::CryptoJob`, src/crypto/crypto_util.h:340 -/
+def crypto.CryptoJob_TurboShakeTraits.CryptoJob_340 (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) (object : Ptr) (type' : UInt32) (mode : UInt32) (params : Ptr) : M Unit := do
+  let mut env' : Ptr := env
+  let mut type'2 : UInt32 := type'
+  let mut mode' : UInt32 := mode
+  let t1 : Ptr ← alloc size_of_v8_Local_Object
+  v8.Local_Object.Local_360 t1 object
+  let t2 : Double ← node.AsyncWrap.kInvalidAsyncId_19
+  node.AsyncWrap.AsyncWrap_533 outside through this env' t1 type'2 t2
+  node.ThreadPoolWork.ThreadPoolWork_318 outside through (this +ₚ 72) env' (Ptr.to 3101 0)
+  store this (Ptr.code 2670)
+  store (this +ₚ 72) (Ptr.code 2671)
+  store (this +ₚ at_crypto_CryptoJob_TurboShakeTraits_mode) mode'
+  crypto.CryptoErrorStore.CryptoErrorStore_146 (this +ₚ at_crypto_CryptoJob_TurboShakeTraits_errors)
+  crypto.TurboShakeConfig.TurboShakeConfig_407 (this +ₚ at_crypto_CryptoJob_TurboShakeTraits_params) params
+  v8.Global_Resolver.Global_354 (this +ₚ at_crypto_CryptoJob_TurboShakeTraits_resolver)
+  if ((cast Int32 mode') == (cast Int32 node.crypto.kCryptoJobSync)) then -- :351
+    node.BaseObject.MakeWeak outside through this
+
+/-- `node::crypto::DeriveBitsJob::DeriveBitsJob`, src/crypto/crypto_util.h:620 -/
+def crypto.DeriveBitsJob_TurboShakeTraits.DeriveBitsJob_620 (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) (object : Ptr) (mode : UInt32) (params : Ptr) : M Unit := do
+  let mut env' : Ptr := env
+  let mut mode' : UInt32 := mode
+  let t1 : Ptr ← alloc size_of_v8_Local_Object
+  v8.Local_Object.Local_360 t1 object
+  let t2 : UInt32 ← crypto.TurboShakeTraits.Provider
+  crypto.CryptoJob_TurboShakeTraits.CryptoJob_340 outside through this env' t1 t2 mode' params
+  store this (Ptr.code 2666)
+  store (this +ₚ 72) (Ptr.code 2667)
+  crypto.ByteSource.ByteSource_198 (this +ₚ at_crypto_DeriveBitsJob_TurboShakeTraits_out)
+  store (this +ₚ at_crypto_DeriveBitsJob_TurboShakeTraits_success) false
 
 /-- `node::crypto::CryptoJob::RejectWebCrypto`, src/crypto/crypto_util.h:570 -/
-def crypto.CryptoJob_RandomBytesTraits.RejectWebCrypto (outside : Outside) (through : Through) (this : Ptr) (cause : Ptr) : M Unit := do
+def crypto.CryptoJob_KangarooTwelveTraits.RejectWebCrypto (outside : Outside) (through : Through) (this : Ptr) (cause : Ptr) : M Unit := do
   let t1 : Ptr ← node.BaseObject.env this -- :571
   let mut env : Ptr := t1
   let exception' : Ptr ← alloc size_of_v8_Local_Value -- :572
@@ -277,7 +506,7 @@ def crypto.CryptoJob_RandomBytesTraits.RejectWebCrypto (outside : Outside) (thro
     let t5 : Ptr ← v8.Local_Value.operatorIs_360 exception' cause -- :574
   let resolver : Ptr ← alloc size_of_v8_Local_Resolver -- :576
   let t6 : Ptr ← node.Environment.isolate env
-  outside.v8.v8_Local_New_2 resolver t6 (this +ₚ at_crypto_CryptoJob_RandomBytesTraits_resolver)
+  outside.v8.v8_Local_New_2 resolver t6 (this +ₚ at_crypto_CryptoJob_KangarooTwelveTraits_resolver)
   let t7 : Ptr ← alloc size_of_v8_Maybe_bool -- :578
   let t8 : Ptr ← v8.Local_Resolver.operatorMinusMore resolver
   let t9 : Ptr ← alloc size_of_v8_Local_Context
@@ -286,10 +515,10 @@ def crypto.CryptoJob_RandomBytesTraits.RejectWebCrypto (outside : Outside) (thro
   v8.Local_Value.Local_360_2 t10 exception'
   outside.v8.v8_Promise_Resolver_Reject t7 t8 t9 t10
   node.USE t7
-  v8.PersistentBase_Resolver.Reset_449 outside (this +ₚ at_crypto_CryptoJob_RandomBytesTraits_resolver) -- :579
+  v8.PersistentBase_Resolver.Reset_449 outside (this +ₚ at_crypto_CryptoJob_KangarooTwelveTraits_resolver) -- :579
 
 /-- `node::crypto::CryptoJob::ResolveWebCrypto`, src/crypto/crypto_util.h:512 :540 -/
-def crypto.CryptoJob_RandomBytesTraits.ResolveWebCrypto.part_540 (outside : Outside) (env : Ptr) (exception' : Ptr) (try_catch : Ptr) : M Unit := do
+def crypto.CryptoJob_KangarooTwelveTraits.ResolveWebCrypto.part_540 (outside : Outside) (env : Ptr) (exception' : Ptr) (try_catch : Ptr) : M Unit := do
   let t30 : Bool ← outside.v8.v8_TryCatch_HasCaught try_catch -- :540
   let mut t32 : Bool := t30
   if t32 then
@@ -314,7 +543,7 @@ def crypto.CryptoJob_RandomBytesTraits.ResolveWebCrypto.part_540 (outside : Outs
   return ()
 
 /-- `node::crypto::CryptoJob::ResolveWebCrypto`, src/crypto/crypto_util.h:512 :533 -/
-def crypto.CryptoJob_RandomBytesTraits.ResolveWebCrypto.part_533 (outside : Outside) (env : Ptr) (context : Ptr) (should_delete_then₀ : Bool) (then_key : Ptr) (exception' : Ptr) (try_catch : Ptr) (object : Ptr) : M Bool := do
+def crypto.CryptoJob_KangarooTwelveTraits.ResolveWebCrypto.part_533 (outside : Outside) (env : Ptr) (context : Ptr) (should_delete_then₀ : Bool) (then_key : Ptr) (exception' : Ptr) (try_catch : Ptr) (object : Ptr) : M Bool := do
   let mut should_delete_then : Bool := should_delete_then₀
   let t19 : Ptr ← alloc size_of_v8_Maybe_bool -- :533
   let t20 : Ptr ← v8.Local_Object.operatorMinusMore object
@@ -337,20 +566,20 @@ def crypto.CryptoJob_RandomBytesTraits.ResolveWebCrypto.part_533 (outside : Outs
     let t29 : Bool := true -- :539
     should_delete_then := t29
   else
-    crypto.CryptoJob_RandomBytesTraits.ResolveWebCrypto.part_540 outside env exception' try_catch -- :540
+    crypto.CryptoJob_KangarooTwelveTraits.ResolveWebCrypto.part_540 outside env exception' try_catch -- :540
   return should_delete_then
 
 /-- `node::crypto::CryptoJob::ResolveWebCrypto`, src/crypto/crypto_util.h:512 :532 -/
-def crypto.CryptoJob_RandomBytesTraits.ResolveWebCrypto.part_532 (outside : Outside) (env : Ptr) (context : Ptr) (should_delete_then₀ : Bool) (then_key : Ptr) (exception' : Ptr) (try_catch : Ptr) (object : Ptr) (has_own_then : Ptr) : M Bool := do
+def crypto.CryptoJob_KangarooTwelveTraits.ResolveWebCrypto.part_532 (outside : Outside) (env : Ptr) (context : Ptr) (should_delete_then₀ : Bool) (then_key : Ptr) (exception' : Ptr) (try_catch : Ptr) (object : Ptr) (has_own_then : Ptr) : M Bool := do
   let mut should_delete_then : Bool := should_delete_then₀
   let t18 : Bool ← v8.Maybe_bool.FromJust_90 outside has_own_then -- :532
   if (!t18) then
-    let part_533 : Bool ← crypto.CryptoJob_RandomBytesTraits.ResolveWebCrypto.part_533 outside env context should_delete_then then_key exception' try_catch object -- :533
+    let part_533 : Bool ← crypto.CryptoJob_KangarooTwelveTraits.ResolveWebCrypto.part_533 outside env context should_delete_then then_key exception' try_catch object -- :533
     should_delete_then := part_533
   return should_delete_then
 
 /-- `node::crypto::CryptoJob::ResolveWebCrypto`, src/crypto/crypto_util.h:512 :524 -/
-def crypto.CryptoJob_RandomBytesTraits.ResolveWebCrypto.part_524 (outside : Outside) (value : Ptr) (env : Ptr) (context : Ptr) (should_delete_then₀ : Bool) (then_key : Ptr) (exception' : Ptr) (try_catch : Ptr) : M Bool := do
+def crypto.CryptoJob_KangarooTwelveTraits.ResolveWebCrypto.part_524 (outside : Outside) (value : Ptr) (env : Ptr) (context : Ptr) (should_delete_then₀ : Bool) (then_key : Ptr) (exception' : Ptr) (try_catch : Ptr) : M Bool := do
   let mut should_delete_then : Bool := should_delete_then₀
   let t5 : Ptr ← alloc size_of_v8_Local_String -- :524
   node.Environment.then_string t5 env
@@ -379,12 +608,12 @@ def crypto.CryptoJob_RandomBytesTraits.ResolveWebCrypto.part_524 (outside : Outs
       outside.v8.v8_TryCatch_Exception t16 try_catch
       let t17 : Ptr ← v8.Local_Value.operatorIs_360_2 exception' t16
   else
-    let part_532 : Bool ← crypto.CryptoJob_RandomBytesTraits.ResolveWebCrypto.part_532 outside env context should_delete_then then_key exception' try_catch object has_own_then -- :532
+    let part_532 : Bool ← crypto.CryptoJob_KangarooTwelveTraits.ResolveWebCrypto.part_532 outside env context should_delete_then then_key exception' try_catch object has_own_then -- :532
     should_delete_then := part_532
   return should_delete_then
 
 /-- `node::crypto::CryptoJob::ResolveWebCrypto`, src/crypto/crypto_util.h:512 :549 -/
-def crypto.CryptoJob_RandomBytesTraits.ResolveWebCrypto.from_549 (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) (context : Ptr) (resolver : Ptr) (should_delete_then : Bool) (then_key : Ptr) (exception' : Ptr) (try_catch : Ptr) : M Unit := do
+def crypto.CryptoJob_KangarooTwelveTraits.ResolveWebCrypto.from_549 (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) (context : Ptr) (resolver : Ptr) (should_delete_then : Bool) (then_key : Ptr) (exception' : Ptr) (try_catch : Ptr) : M Unit := do
   let t42 : Bool ← api_internal.IndirectHandleBase.IsEmpty exception' -- :549
   let mut t48 : Bool := t42
   if t48 then
@@ -412,7 +641,7 @@ def crypto.CryptoJob_RandomBytesTraits.ResolveWebCrypto.from_549 (outside : Outs
       v8.Local_Value.Local_380_3 t54 t55
       outside.v8.v8_Object_Delete t50 t52 t53 t54
       node.USE t50
-    v8.PersistentBase_Resolver.Reset_449 outside (this +ₚ at_crypto_CryptoJob_RandomBytesTraits_resolver) -- :553
+    v8.PersistentBase_Resolver.Reset_449 outside (this +ₚ at_crypto_CryptoJob_KangarooTwelveTraits_resolver) -- :553
     errors.TryCatchScope.end_TryCatchScope outside through try_catch -- :554
     return ()
   let t56 : Bool ← outside.v8.v8_TryCatch_HasCaught try_catch -- :556
@@ -449,18 +678,18 @@ def crypto.CryptoJob_RandomBytesTraits.ResolveWebCrypto.from_549 (outside : Outs
     v8.Local_Value.Local_360_2 t72 exception'
     outside.v8.v8_Promise_Resolver_Reject t69 t70 t71 t72
     node.USE t69
-  v8.PersistentBase_Resolver.Reset_449 outside (this +ₚ at_crypto_CryptoJob_RandomBytesTraits_resolver) -- :567
+  v8.PersistentBase_Resolver.Reset_449 outside (this +ₚ at_crypto_CryptoJob_KangarooTwelveTraits_resolver) -- :567
   return ()
 
 /-- `node::crypto::CryptoJob::ResolveWebCrypto`, src/crypto/crypto_util.h:512 -/
-def crypto.CryptoJob_RandomBytesTraits.ResolveWebCrypto (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
+def crypto.CryptoJob_KangarooTwelveTraits.ResolveWebCrypto (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
   let t1 : Ptr ← node.BaseObject.env this -- :513
   let mut env : Ptr := t1
   let context : Ptr ← alloc size_of_v8_Local_Context -- :514
   node.Environment.context through context env
   let resolver : Ptr ← alloc size_of_v8_Local_Resolver -- :515
   let t2 : Ptr ← node.Environment.isolate env
-  outside.v8.v8_Local_New_2 resolver t2 (this +ₚ at_crypto_CryptoJob_RandomBytesTraits_resolver)
+  outside.v8.v8_Local_New_2 resolver t2 (this +ₚ at_crypto_CryptoJob_KangarooTwelveTraits_resolver)
   let mut should_delete_then : Bool := false -- :518
   let then_key : Ptr ← alloc size_of_v8_Local_String -- :519
   v8.Local_String.Local_371 then_key
@@ -471,13 +700,13 @@ def crypto.CryptoJob_RandomBytesTraits.ResolveWebCrypto (outside : Outside) (thr
   let t3 : Ptr ← v8.Local_Value.operatorMinusMore value -- :523
   let t4 : Bool ← outside.v8.v8_Value_IsObject t3
   if t4 then
-    let part_524 : Bool ← crypto.CryptoJob_RandomBytesTraits.ResolveWebCrypto.part_524 outside value env context should_delete_then then_key exception' try_catch -- :524
+    let part_524 : Bool ← crypto.CryptoJob_KangarooTwelveTraits.ResolveWebCrypto.part_524 outside value env context should_delete_then then_key exception' try_catch -- :524
     should_delete_then := part_524
-  let from_549 : Unit ← crypto.CryptoJob_RandomBytesTraits.ResolveWebCrypto.from_549 outside through this value context resolver should_delete_then then_key exception' try_catch -- :549
+  let from_549 : Unit ← crypto.CryptoJob_KangarooTwelveTraits.ResolveWebCrypto.from_549 outside through this value context resolver should_delete_then then_key exception' try_catch -- :549
   return from_549
 
 /-- `node::crypto::CryptoJob::Run`, src/crypto/crypto_util.h:458 :464 -/
-def crypto.CryptoJob_RandomBytesTraits.Run.part_464 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (job : Ptr) : M Unit := do
+def crypto.CryptoJob_KangarooTwelveTraits.Run.part_464 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (job : Ptr) : M Unit := do
   let resolver : Ptr ← alloc size_of_v8_Local_Resolver -- :464
   v8.Local_Resolver.Local_371 resolver
   let t9 : Ptr ← alloc size_of_v8_MaybeLocal_Resolver -- :465
@@ -488,19 +717,19 @@ def crypto.CryptoJob_RandomBytesTraits.Run.part_464 (outside : Outside) (through
   if (!t11) then
     return () -- :466
   let t12 : Ptr ← load Ptr job -- :469
-  let t13 : Bool ← api_internal.IndirectHandleBase.IsEmpty (t12 +ₚ at_crypto_CryptoJob_RandomBytesTraits_resolver)
+  let t13 : Bool ← api_internal.IndirectHandleBase.IsEmpty (t12 +ₚ at_crypto_CryptoJob_KangarooTwelveTraits_resolver)
   if (!t13) then
-    let t14 : Bool ← load Bool (Ptr.to 5840 0)
+    let t14 : Bool ← load Bool (Ptr.to 6722 0)
     if !t14 then
-      store ((Ptr.to 5839 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3045 0)
-      store ((Ptr.to 5839 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3046 0)
-      store ((Ptr.to 5839 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5841 0)
-      store (Ptr.to 5840 0) true
-    node.Assert outside through (Ptr.to 5839 0)
+      store ((Ptr.to 6721 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3045 0)
+      store ((Ptr.to 6721 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3046 0)
+      store ((Ptr.to 6721 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6723 0)
+      store (Ptr.to 6722 0) true
+    node.Assert outside through (Ptr.to 6721 0)
     stop (.check "line 469")
   let t15 : Ptr ← load Ptr job -- :470
   let t16 : Ptr ← node.Environment.isolate env
-  v8.PersistentBase_Resolver.Reset_461 outside (t15 +ₚ at_crypto_CryptoJob_RandomBytesTraits_resolver) t16 resolver
+  v8.PersistentBase_Resolver.Reset_461 outside (t15 +ₚ at_crypto_CryptoJob_KangarooTwelveTraits_resolver) t16 resolver
   let t17 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :471
   v8.FunctionCallbackInfo_Value.GetReturnValue t17 args
   let t18 : Ptr ← alloc size_of_v8_Local_Promise
@@ -512,28 +741,28 @@ def crypto.CryptoJob_RandomBytesTraits.Run.part_464 (outside : Outside) (through
   return ()
 
 /-- `node::crypto::CryptoJob::Run`, src/crypto/crypto_util.h:458 :483 -/
-def crypto.CryptoJob_RandomBytesTraits.Run.part_483 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (ret : Ptr) : M Unit := do
+def crypto.CryptoJob_KangarooTwelveTraits.Run.part_483 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (ret : Ptr) : M Unit := do
   let t30 : Ptr ← forward ret (toInt (0 : Int32)) 8 -- :483
   let t31 : Bool ← api_internal.IndirectHandleBase.IsEmpty t30
   if (!(!t31)) then
-    let t32 : Bool ← load Bool (Ptr.to 5843 0)
+    let t32 : Bool ← load Bool (Ptr.to 6725 0)
     if !t32 then
-      store ((Ptr.to 5842 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3050 0)
-      store ((Ptr.to 5842 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3051 0)
-      store ((Ptr.to 5842 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5841 0)
-      store (Ptr.to 5843 0) true
-    node.Assert outside through (Ptr.to 5842 0)
+      store ((Ptr.to 6724 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3050 0)
+      store ((Ptr.to 6724 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3051 0)
+      store ((Ptr.to 6724 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6723 0)
+      store (Ptr.to 6725 0) true
+    node.Assert outside through (Ptr.to 6724 0)
     stop (.check "line 483")
   let t33 : Ptr ← forward ret (toInt (1 : Int32)) 8 -- :484
   let t34 : Bool ← api_internal.IndirectHandleBase.IsEmpty t33
   if (!(!t34)) then
-    let t35 : Bool ← load Bool (Ptr.to 5845 0)
+    let t35 : Bool ← load Bool (Ptr.to 6727 0)
     if !t35 then
-      store ((Ptr.to 5844 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3054 0)
-      store ((Ptr.to 5844 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3055 0)
-      store ((Ptr.to 5844 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5841 0)
-      store (Ptr.to 5845 0) true
-    node.Assert outside through (Ptr.to 5844 0)
+      store ((Ptr.to 6726 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3054 0)
+      store ((Ptr.to 6726 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3055 0)
+      store ((Ptr.to 6726 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6723 0)
+      store (Ptr.to 6727 0) true
+    node.Assert outside through (Ptr.to 6726 0)
     stop (.check "line 484")
   let t36 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :485
   v8.FunctionCallbackInfo_Value.GetReturnValue t36 args
@@ -545,43 +774,78 @@ def crypto.CryptoJob_RandomBytesTraits.Run.part_483 (outside : Outside) (through
   return ()
 
 /-- `node::crypto::CryptoJob::Run`, src/crypto/crypto_util.h:458 :482 -/
-def crypto.CryptoJob_RandomBytesTraits.Run.from_482 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (job : Ptr) (ret : Ptr) : M Unit := do
+def crypto.CryptoJob_KangarooTwelveTraits.Run.from_482 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (job : Ptr) (ret : Ptr) : M Unit := do
   let t25 : Ptr ← alloc size_of_v8_Maybe_void -- :482
   let t26 : Ptr ← load Ptr job
   let t27 : Ptr ← forward ret (toInt (0 : Int32)) 8
   let t28 : Ptr ← forward ret (toInt (1 : Int32)) 8
-  through.virtual_ZN4node6crypto9CryptoJobINS0_17RandomBytesTraitsEE8ToResultEPN2v85LocalINS4_5ValueEEES8_ t25 t26 t27 t28
+  through.virtual_ZN4node6crypto9CryptoJobINS0_20KangarooTwelveTraitsEE8ToResultEPN2v85LocalINS4_5ValueEEES8_ t25 t26 t27 t28
   let t29 : Bool ← v8.Maybe_void.IsJust t25
   if t29 then
-    crypto.CryptoJob_RandomBytesTraits.Run.part_483 outside through args env ret -- :483
+    crypto.CryptoJob_KangarooTwelveTraits.Run.part_483 outside through args env ret -- :483
   return ()
 
+/-- `node::crypto::CryptoJob::Run`, src/crypto/crypto_util.h:458 -/
+def crypto.CryptoJob_KangarooTwelveTraits.Run (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :459
+  let mut env : Ptr := t1
+  let job : Ptr ← alloc 8 -- :461
+  let t2 : Ptr ← alloc size_of_v8_Local_Value -- :462
+  let t3 : Ptr ← alloc size_of_v8_Local_Object
+  v8.FunctionCallbackInfo_Value.This t3 args
+  v8.Local_Value.Local_380_2 t2 t3
+  let t4 : Ptr ← node.BaseObject.FromJSObject_100 outside t2
+  let t5 : Ptr := t4
+  store job t5
+  let t6 : Ptr ← load Ptr job
+  if (t6 == Ptr.null) then
+    return ()
+  let t7 : Ptr ← load Ptr job -- :463
+  let t8 : UInt32 ← crypto.CryptoJob_KangarooTwelveTraits.mode t7
+  if ((cast Int32 t8) == (cast Int32 node.crypto.kCryptoJobWebCrypto)) then
+    let part_464 : Unit ← crypto.CryptoJob_KangarooTwelveTraits.Run.part_464 outside through args env job -- :464
+    return part_464
+  let t21 : Ptr ← load Ptr job -- :476
+  let t22 : UInt32 ← crypto.CryptoJob_KangarooTwelveTraits.mode t21
+  if ((cast Int32 t22) == (cast Int32 node.crypto.kCryptoJobAsync)) then
+    let t23 : Ptr ← load Ptr job -- :477
+    node.ThreadPoolWork.ScheduleWork outside through (if t23 == Ptr.null then Ptr.null else (t23 +ₚ 72))
+    return ()
+  let ret : Ptr ← alloc (2 * size_of_v8_Local_Value) -- :479
+  v8.Local_Value.Local_371 ret
+  v8.Local_Value.Local_371 (ret +ₚ 8)
+  node.Environment.PrintSyncTrace outside through env -- :480
+  let t24 : Ptr ← load Ptr job -- :481
+  through.virtual_ZN4node14ThreadPoolWork16DoThreadPoolWorkEv (if t24 == Ptr.null then Ptr.null else (t24 +ₚ 72))
+  let from_482 : Unit ← crypto.CryptoJob_KangarooTwelveTraits.Run.from_482 outside through args env job ret -- :482
+  return from_482
+
 /-- `node::crypto::CryptoJob::MemoryInfoName`, src/crypto/crypto_util.h:449 -/
-def crypto.CryptoJob_RandomBytesTraits.MemoryInfoName (this : Ptr) : M Ptr := do
-  let t1 : Ptr ← crypto.RandomBytesTraits.JobName -- :450
+def crypto.CryptoJob_KangarooTwelveTraits.MemoryInfoName (this : Ptr) : M Ptr := do
+  let t1 : Ptr ← crypto.KangarooTwelveTraits.JobName -- :450
   return t1
 
 /-- `node::crypto::CryptoJob::AfterThreadPoolWork`, src/crypto/crypto_util.h:360 :382 -/
-def crypto.CryptoJob_RandomBytesTraits.AfterThreadPoolWork.part_382 (outside : Outside) (through : Through) (err : Ptr) (try_catch : Ptr) : M Unit := do
+def crypto.CryptoJob_KangarooTwelveTraits.AfterThreadPoolWork.part_382 (outside : Outside) (through : Through) (err : Ptr) (try_catch : Ptr) : M Unit := do
   let t18 : Bool ← outside.v8.v8_TryCatch_HasCaught try_catch -- :382
   if (!t18) then
-    let t19 : Bool ← load Bool (Ptr.to 5852 0)
+    let t19 : Bool ← load Bool (Ptr.to 6734 0)
     if !t19 then
-      store ((Ptr.to 5851 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3070 0)
-      store ((Ptr.to 5851 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3071 0)
-      store ((Ptr.to 5851 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5848 0)
-      store (Ptr.to 5852 0) true
-    node.Assert outside through (Ptr.to 5851 0)
+      store ((Ptr.to 6733 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3070 0)
+      store ((Ptr.to 6733 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3071 0)
+      store ((Ptr.to 6733 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6730 0)
+      store (Ptr.to 6734 0) true
+    node.Assert outside through (Ptr.to 6733 0)
     stop (.check "line 382")
   let t20 : Bool ← outside.v8.v8_TryCatch_CanContinue try_catch -- :383
   if (!t20) then
-    let t21 : Bool ← load Bool (Ptr.to 5854 0)
+    let t21 : Bool ← load Bool (Ptr.to 6736 0)
     if !t21 then
-      store ((Ptr.to 5853 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3074 0)
-      store ((Ptr.to 5853 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3075 0)
-      store ((Ptr.to 5853 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5848 0)
-      store (Ptr.to 5854 0) true
-    node.Assert outside through (Ptr.to 5853 0)
+      store ((Ptr.to 6735 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3074 0)
+      store ((Ptr.to 6735 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3075 0)
+      store ((Ptr.to 6735 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6730 0)
+      store (Ptr.to 6736 0) true
+    node.Assert outside through (Ptr.to 6735 0)
     stop (.check "line 383")
   let t22 : Ptr ← alloc size_of_v8_Local_Value -- :384
   outside.v8.v8_TryCatch_Exception t22 try_catch
@@ -589,40 +853,40 @@ def crypto.CryptoJob_RandomBytesTraits.AfterThreadPoolWork.part_382 (outside : O
   return ()
 
 /-- `node::crypto::CryptoJob::AfterThreadPoolWork`, src/crypto/crypto_util.h:360 :398 -/
-def crypto.CryptoJob_RandomBytesTraits.AfterThreadPoolWork.part_398 (outside : Outside) (through : Through) (ptr : Ptr) (handle_scope : Ptr) (context_scope : Ptr) (callback_scope : Ptr) (try_catch' : Ptr) : M Unit := do
+def crypto.CryptoJob_KangarooTwelveTraits.AfterThreadPoolWork.part_398 (outside : Outside) (through : Through) (ptr : Ptr) (handle_scope : Ptr) (context_scope : Ptr) (callback_scope : Ptr) (try_catch' : Ptr) : M Unit := do
   let t36 : Bool ← outside.v8.v8_TryCatch_HasCaught try_catch' -- :398
   if (!t36) then
-    let t37 : Bool ← load Bool (Ptr.to 5858 0)
+    let t37 : Bool ← load Bool (Ptr.to 6740 0)
     if !t37 then
-      store ((Ptr.to 5857 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3082 0)
-      store ((Ptr.to 5857 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3071 0)
-      store ((Ptr.to 5857 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5848 0)
-      store (Ptr.to 5858 0) true
-    node.Assert outside through (Ptr.to 5857 0)
+      store ((Ptr.to 6739 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3082 0)
+      store ((Ptr.to 6739 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3071 0)
+      store ((Ptr.to 6739 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6730 0)
+      store (Ptr.to 6740 0) true
+    node.Assert outside through (Ptr.to 6739 0)
     stop (.check "line 398")
   let t38 : Bool ← outside.v8.v8_TryCatch_CanContinue try_catch' -- :399
   if (!t38) then
-    let t39 : Bool ← load Bool (Ptr.to 5860 0)
+    let t39 : Bool ← load Bool (Ptr.to 6742 0)
     if !t39 then
-      store ((Ptr.to 5859 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3085 0)
-      store ((Ptr.to 5859 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3075 0)
-      store ((Ptr.to 5859 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5848 0)
-      store (Ptr.to 5860 0) true
-    node.Assert outside through (Ptr.to 5859 0)
+      store ((Ptr.to 6741 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3085 0)
+      store ((Ptr.to 6741 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3075 0)
+      store ((Ptr.to 6741 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6730 0)
+      store (Ptr.to 6742 0) true
+    node.Assert outside through (Ptr.to 6741 0)
     stop (.check "line 399")
   let t40 : Ptr ← std.unique_ptr.operatorMinusMore ptr -- :400
   let t41 : Ptr ← alloc size_of_v8_Local_Value
   outside.v8.v8_TryCatch_Exception t41 try_catch'
-  crypto.CryptoJob_RandomBytesTraits.RejectWebCrypto outside through t40 t41
+  crypto.CryptoJob_KangarooTwelveTraits.RejectWebCrypto outside through t40 t41
   errors.TryCatchScope.end_TryCatchScope outside through try_catch' -- :401
   node.InternalCallbackScope.end_InternalCallbackScope outside through callback_scope
   Context.Scope.end_Scope outside context_scope
   outside.v8.v8_HandleScope_end_HandleScope handle_scope
-  std.unique_ptr_CryptoJob_default_delete.end_unique_ptr_3 through ptr
+  std.unique_ptr_CryptoJob_default_delete.end_unique_ptr_21 through ptr
   return ()
 
 /-- `node::crypto::CryptoJob::AfterThreadPoolWork`, src/crypto/crypto_util.h:360 :388 -/
-def crypto.CryptoJob_RandomBytesTraits.AfterThreadPoolWork.from_388 (outside : Outside) (through : Through) (env : Ptr) (ptr : Ptr) (handle_scope : Ptr) (context_scope : Ptr) (callback_scope : Ptr) (err : Ptr) (result' : Ptr) : M Unit := do
+def crypto.CryptoJob_KangarooTwelveTraits.AfterThreadPoolWork.from_388 (outside : Outside) (through : Through) (env : Ptr) (ptr : Ptr) (handle_scope : Ptr) (context_scope : Ptr) (callback_scope : Ptr) (err : Ptr) (result' : Ptr) : M Unit := do
   let t24 : Bool ← api_internal.IndirectHandleBase.IsEmpty err -- :388
   let mut t27 : Bool := (!t24)
   if t27 then
@@ -634,21 +898,21 @@ def crypto.CryptoJob_RandomBytesTraits.AfterThreadPoolWork.from_388 (outside : O
     let t29 : Ptr ← std.unique_ptr.operatorMinusMore ptr -- :389
     let t30 : Ptr ← alloc size_of_v8_Local_Value
     v8.Local_Value.Local_360_2 t30 err
-    crypto.CryptoJob_RandomBytesTraits.RejectWebCrypto outside through t29 t30
+    crypto.CryptoJob_KangarooTwelveTraits.RejectWebCrypto outside through t29 t30
     node.InternalCallbackScope.end_InternalCallbackScope outside through callback_scope -- :390
     Context.Scope.end_Scope outside context_scope
     outside.v8.v8_HandleScope_end_HandleScope handle_scope
-    std.unique_ptr_CryptoJob_default_delete.end_unique_ptr_3 through ptr
+    std.unique_ptr_CryptoJob_default_delete.end_unique_ptr_21 through ptr
     return ()
   let t31 : Bool ← api_internal.IndirectHandleBase.IsEmpty result' -- :393
   if (!(!t31)) then
-    let t32 : Bool ← load Bool (Ptr.to 5856 0)
+    let t32 : Bool ← load Bool (Ptr.to 6738 0)
     if !t32 then
-      store ((Ptr.to 5855 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3078 0)
-      store ((Ptr.to 5855 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3079 0)
-      store ((Ptr.to 5855 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5848 0)
-      store (Ptr.to 5856 0) true
-    node.Assert outside through (Ptr.to 5855 0)
+      store ((Ptr.to 6737 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3078 0)
+      store ((Ptr.to 6737 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3079 0)
+      store ((Ptr.to 6737 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6730 0)
+      store (Ptr.to 6738 0) true
+    node.Assert outside through (Ptr.to 6737 0)
     stop (.check "line 393")
   let webcrypto_result : Ptr ← alloc size_of_v8_Local_Value -- :394
   v8.Local_Value.Local_371 webcrypto_result
@@ -660,21 +924,21 @@ def crypto.CryptoJob_RandomBytesTraits.AfterThreadPoolWork.from_388 (outside : O
   node.crypto.ToWebCryptoJobResult outside through t33 env t34
   let t35 : Bool ← v8.MaybeLocal_Value.ToLocal t33 webcrypto_result
   if (!t35) then
-    let part_398 : Unit ← crypto.CryptoJob_RandomBytesTraits.AfterThreadPoolWork.part_398 outside through ptr handle_scope context_scope callback_scope try_catch' -- :398
+    let part_398 : Unit ← crypto.CryptoJob_KangarooTwelveTraits.AfterThreadPoolWork.part_398 outside through ptr handle_scope context_scope callback_scope try_catch' -- :398
     return part_398
   errors.TryCatchScope.end_TryCatchScope outside through try_catch'
   let t42 : Ptr ← std.unique_ptr.operatorMinusMore ptr -- :405
   let t43 : Ptr ← alloc size_of_v8_Local_Value
   v8.Local_Value.Local_360_2 t43 webcrypto_result
-  crypto.CryptoJob_RandomBytesTraits.ResolveWebCrypto outside through t42 t43
+  crypto.CryptoJob_KangarooTwelveTraits.ResolveWebCrypto outside through t42 t43
   node.InternalCallbackScope.end_InternalCallbackScope outside through callback_scope -- :406
   Context.Scope.end_Scope outside context_scope
   outside.v8.v8_HandleScope_end_HandleScope handle_scope
-  std.unique_ptr_CryptoJob_default_delete.end_unique_ptr_3 through ptr
+  std.unique_ptr_CryptoJob_default_delete.end_unique_ptr_21 through ptr
   return ()
 
 /-- `node::crypto::CryptoJob::AfterThreadPoolWork`, src/crypto/crypto_util.h:360 :366 -/
-def crypto.CryptoJob_RandomBytesTraits.AfterThreadPoolWork.part_366 (outside : Outside) (through : Through) (this : Ptr) (status' : Int32) (env : Ptr) (ptr : Ptr) : M Unit := do
+def crypto.CryptoJob_KangarooTwelveTraits.AfterThreadPoolWork.part_366 (outside : Outside) (through : Through) (this : Ptr) (status' : Int32) (env : Ptr) (ptr : Ptr) : M Unit := do
   let handle_scope : Ptr ← alloc size_of_v8_HandleScope -- :366
   let t7 : Ptr ← node.Environment.isolate env
   outside.v8.v8_HandleScope_HandleScope handle_scope t7
@@ -697,11 +961,11 @@ def crypto.CryptoJob_RandomBytesTraits.AfterThreadPoolWork.part_366 (outside : O
     let t13 : Ptr ← std.unique_ptr.operatorMinusMore ptr -- :373
     let t14 : Ptr ← alloc size_of_v8_Local_Value
     v8.Local_Value.Local_360_2 t14 exception'
-    crypto.CryptoJob_RandomBytesTraits.RejectWebCrypto outside through t13 t14
+    crypto.CryptoJob_KangarooTwelveTraits.RejectWebCrypto outside through t13 t14
     node.InternalCallbackScope.end_InternalCallbackScope outside through callback_scope -- :374
     Context.Scope.end_Scope outside context_scope
     outside.v8.v8_HandleScope_end_HandleScope handle_scope
-    std.unique_ptr_CryptoJob_default_delete.end_unique_ptr_3 through ptr
+    std.unique_ptr_CryptoJob_default_delete.end_unique_ptr_21 through ptr
     return ()
   let err : Ptr ← alloc size_of_v8_Local_Value -- :377
   v8.Local_Value.Local_371 err
@@ -711,35 +975,35 @@ def crypto.CryptoJob_RandomBytesTraits.AfterThreadPoolWork.part_366 (outside : O
   errors.TryCatchScope.TryCatchScope_320 outside try_catch env TryCatchScope.CatchMode.kNormal
   let t15 : Ptr ← alloc size_of_v8_Maybe_void -- :381
   let t16 : Ptr ← std.unique_ptr.operatorMinusMore ptr
-  through.virtual_ZN4node6crypto9CryptoJobINS0_17RandomBytesTraitsEE8ToResultEPN2v85LocalINS4_5ValueEEES8_ t15 t16 err result'
+  through.virtual_ZN4node6crypto9CryptoJobINS0_20KangarooTwelveTraitsEE8ToResultEPN2v85LocalINS4_5ValueEEES8_ t15 t16 err result'
   let t17 : Bool ← v8.Maybe_void.IsNothing t15
   if t17 then
-    crypto.CryptoJob_RandomBytesTraits.AfterThreadPoolWork.part_382 outside through err try_catch -- :382
+    crypto.CryptoJob_KangarooTwelveTraits.AfterThreadPoolWork.part_382 outside through err try_catch -- :382
   errors.TryCatchScope.end_TryCatchScope outside through try_catch
-  let from_388 : Unit ← crypto.CryptoJob_RandomBytesTraits.AfterThreadPoolWork.from_388 outside through env ptr handle_scope context_scope callback_scope err result' -- :388
+  let from_388 : Unit ← crypto.CryptoJob_KangarooTwelveTraits.AfterThreadPoolWork.from_388 outside through env ptr handle_scope context_scope callback_scope err result' -- :388
   return from_388
 
 /-- `node::crypto::CryptoJob::AfterThreadPoolWork`, src/crypto/crypto_util.h:360 :425 -/
-def crypto.CryptoJob_RandomBytesTraits.AfterThreadPoolWork.part_425 (outside : Outside) (through : Through) (exception'2 : Ptr) (try_catch'2 : Ptr) : M Unit := do
+def crypto.CryptoJob_KangarooTwelveTraits.AfterThreadPoolWork.part_425 (outside : Outside) (through : Through) (exception'2 : Ptr) (try_catch'2 : Ptr) : M Unit := do
   let t51 : Bool ← outside.v8.v8_TryCatch_HasCaught try_catch'2 -- :425
   if (!t51) then
-    let t52 : Bool ← load Bool (Ptr.to 5862 0)
+    let t52 : Bool ← load Bool (Ptr.to 6744 0)
     if !t52 then
-      store ((Ptr.to 5861 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3088 0)
-      store ((Ptr.to 5861 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3071 0)
-      store ((Ptr.to 5861 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5848 0)
-      store (Ptr.to 5862 0) true
-    node.Assert outside through (Ptr.to 5861 0)
+      store ((Ptr.to 6743 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3088 0)
+      store ((Ptr.to 6743 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3071 0)
+      store ((Ptr.to 6743 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6730 0)
+      store (Ptr.to 6744 0) true
+    node.Assert outside through (Ptr.to 6743 0)
     stop (.check "line 425")
   let t53 : Bool ← outside.v8.v8_TryCatch_CanContinue try_catch'2 -- :426
   if (!t53) then
-    let t54 : Bool ← load Bool (Ptr.to 5864 0)
+    let t54 : Bool ← load Bool (Ptr.to 6746 0)
     if !t54 then
-      store ((Ptr.to 5863 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3091 0)
-      store ((Ptr.to 5863 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3075 0)
-      store ((Ptr.to 5863 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5848 0)
-      store (Ptr.to 5864 0) true
-    node.Assert outside through (Ptr.to 5863 0)
+      store ((Ptr.to 6745 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3091 0)
+      store ((Ptr.to 6745 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3075 0)
+      store ((Ptr.to 6745 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6730 0)
+      store (Ptr.to 6746 0) true
+    node.Assert outside through (Ptr.to 6745 0)
     stop (.check "line 426")
   let t55 : Ptr ← alloc size_of_v8_Local_Value -- :427
   outside.v8.v8_TryCatch_Exception t55 try_catch'2
@@ -747,28 +1011,28 @@ def crypto.CryptoJob_RandomBytesTraits.AfterThreadPoolWork.part_425 (outside : O
   return ()
 
 /-- `node::crypto::CryptoJob::AfterThreadPoolWork`, src/crypto/crypto_util.h:360 :433 -/
-def crypto.CryptoJob_RandomBytesTraits.AfterThreadPoolWork.part_433 (outside : Outside) (through : Through) (env : Ptr) (ptr : Ptr) (args : Ptr) : M Unit := do
+def crypto.CryptoJob_KangarooTwelveTraits.AfterThreadPoolWork.part_433 (outside : Outside) (through : Through) (env : Ptr) (ptr : Ptr) (args : Ptr) : M Unit := do
   let t61 : Ptr ← forward args (toInt (0 : Int32)) 8 -- :434
   let t62 : Bool ← api_internal.IndirectHandleBase.IsEmpty t61
   if (!(!t62)) then
-    let t63 : Bool ← load Bool (Ptr.to 5866 0)
+    let t63 : Bool ← load Bool (Ptr.to 6748 0)
     if !t63 then
-      store ((Ptr.to 5865 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3094 0)
-      store ((Ptr.to 5865 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3095 0)
-      store ((Ptr.to 5865 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5848 0)
-      store (Ptr.to 5866 0) true
-    node.Assert outside through (Ptr.to 5865 0)
+      store ((Ptr.to 6747 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3094 0)
+      store ((Ptr.to 6747 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3095 0)
+      store ((Ptr.to 6747 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6730 0)
+      store (Ptr.to 6748 0) true
+    node.Assert outside through (Ptr.to 6747 0)
     stop (.check "line 434")
   let t64 : Ptr ← forward args (toInt (1 : Int32)) 8 -- :435
   let t65 : Bool ← api_internal.IndirectHandleBase.IsEmpty t64
   if (!(!t65)) then
-    let t66 : Bool ← load Bool (Ptr.to 5868 0)
+    let t66 : Bool ← load Bool (Ptr.to 6750 0)
     if !t66 then
-      store ((Ptr.to 5867 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3098 0)
-      store ((Ptr.to 5867 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3099 0)
-      store ((Ptr.to 5867 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5848 0)
-      store (Ptr.to 5868 0) true
-    node.Assert outside through (Ptr.to 5867 0)
+      store ((Ptr.to 6749 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3098 0)
+      store ((Ptr.to 6749 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3099 0)
+      store ((Ptr.to 6749 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6730 0)
+      store (Ptr.to 6750 0) true
+    node.Assert outside through (Ptr.to 6749 0)
     stop (.check "line 435")
   let t67 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :436
   let t68 : Ptr ← std.unique_ptr.operatorMinusMore ptr
@@ -779,9 +1043,9 @@ def crypto.CryptoJob_RandomBytesTraits.AfterThreadPoolWork.part_433 (outside : O
   return ()
 
 /-- `node::crypto::CryptoJob::AfterThreadPoolWork`, src/crypto/crypto_util.h:360 :413 -/
-def crypto.CryptoJob_RandomBytesTraits.AfterThreadPoolWork.from_413 (outside : Outside) (through : Through) (status' : Int32) (env : Ptr) (ptr : Ptr) : M Unit := do
+def crypto.CryptoJob_KangarooTwelveTraits.AfterThreadPoolWork.from_413 (outside : Outside) (through : Through) (status' : Int32) (env : Ptr) (ptr : Ptr) : M Unit := do
   if (status' == k.UV_ECANCELED) then -- :413
-    std.unique_ptr_CryptoJob_default_delete.end_unique_ptr_3 through ptr
+    std.unique_ptr_CryptoJob_default_delete.end_unique_ptr_21 through ptr
     return ()
   let handle_scope' : Ptr ← alloc size_of_v8_HandleScope -- :414
   let t44 : Ptr ← node.Environment.isolate env
@@ -801,10 +1065,10 @@ def crypto.CryptoJob_RandomBytesTraits.AfterThreadPoolWork.from_413 (outside : O
   let t47 : Ptr ← std.unique_ptr.operatorMinusMore ptr
   let t48 : Ptr ← forward args (toInt (0 : Int32)) 8
   let t49 : Ptr ← forward args (toInt (1 : Int32)) 8
-  through.virtual_ZN4node6crypto9CryptoJobINS0_17RandomBytesTraitsEE8ToResultEPN2v85LocalINS4_5ValueEEES8_ t46 t47 t48 t49
+  through.virtual_ZN4node6crypto9CryptoJobINS0_20KangarooTwelveTraitsEE8ToResultEPN2v85LocalINS4_5ValueEEES8_ t46 t47 t48 t49
   let t50 : Bool ← v8.Maybe_void.IsNothing t46
   if t50 then
-    crypto.CryptoJob_RandomBytesTraits.AfterThreadPoolWork.part_425 outside through exception'2 try_catch'2 -- :425
+    crypto.CryptoJob_KangarooTwelveTraits.AfterThreadPoolWork.part_425 outside through exception'2 try_catch'2 -- :425
   errors.TryCatchScope.end_TryCatchScope outside through try_catch'2
   let t57 : Bool ← api_internal.IndirectHandleBase.IsEmpty exception'2 -- :431
   if (!t57) then
@@ -814,186 +1078,52 @@ def crypto.CryptoJob_RandomBytesTraits.AfterThreadPoolWork.from_413 (outside : O
     node.Environment.ondone_string t60 env
     node.AsyncWrap.MakeCallback_74 outside through t58 t59 t60 (1 : Int32) exception'2
   else
-    crypto.CryptoJob_RandomBytesTraits.AfterThreadPoolWork.part_433 outside through env ptr args -- :433
+    crypto.CryptoJob_KangarooTwelveTraits.AfterThreadPoolWork.part_433 outside through env ptr args -- :433
   Context.Scope.end_Scope outside context_scope'
   outside.v8.v8_HandleScope_end_HandleScope handle_scope'
-  std.unique_ptr_CryptoJob_default_delete.end_unique_ptr_3 through ptr
+  std.unique_ptr_CryptoJob_default_delete.end_unique_ptr_21 through ptr
   return ()
 
 /-- `node::crypto::CryptoJob::AfterThreadPoolWork`, src/crypto/crypto_util.h:360 -/
-def crypto.CryptoJob_RandomBytesTraits.AfterThreadPoolWork (outside : Outside) (through : Through) (this : Ptr) (status : Int32) : M Unit := do
+def crypto.CryptoJob_KangarooTwelveTraits.AfterThreadPoolWork (outside : Outside) (through : Through) (this : Ptr) (status : Int32) : M Unit := do
   let mut status' : Int32 := status
   let t1 : Ptr ← node.BaseObject.env this -- :361
   let mut env : Ptr := t1
-  let t2 : UInt32 ← load UInt32 (this +ₚ at_crypto_CryptoJob_RandomBytesTraits_mode) -- :362
+  let t2 : UInt32 ← load UInt32 (this +ₚ at_crypto_CryptoJob_KangarooTwelveTraits_mode) -- :362
   let t3 : Bool ← node.crypto.IsCryptoJobAsync t2
   if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 5847 0)
+    let t4 : Bool ← load Bool (Ptr.to 6729 0)
     if !t4 then
-      store ((Ptr.to 5846 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3060 0)
-      store ((Ptr.to 5846 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3061 0)
-      store ((Ptr.to 5846 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5848 0)
-      store (Ptr.to 5847 0) true
-    node.Assert outside through (Ptr.to 5846 0)
+      store ((Ptr.to 6728 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3060 0)
+      store ((Ptr.to 6728 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3061 0)
+      store ((Ptr.to 6728 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6730 0)
+      store (Ptr.to 6729 0) true
+    node.Assert outside through (Ptr.to 6728 0)
     stop (.check "line 362")
   if (!((status' == (0 : Int32)) || (status' == k.UV_ECANCELED))) then -- :363
-    let t5 : Bool ← load Bool (Ptr.to 5850 0)
+    let t5 : Bool ← load Bool (Ptr.to 6732 0)
     if !t5 then
-      store ((Ptr.to 5849 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3065 0)
-      store ((Ptr.to 5849 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3066 0)
-      store ((Ptr.to 5849 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5848 0)
-      store (Ptr.to 5850 0) true
-    node.Assert outside through (Ptr.to 5849 0)
+      store ((Ptr.to 6731 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3065 0)
+      store ((Ptr.to 6731 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3066 0)
+      store ((Ptr.to 6731 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6730 0)
+      store (Ptr.to 6732 0) true
+    node.Assert outside through (Ptr.to 6731 0)
     stop (.check "line 363")
-  let ptr : Ptr ← alloc size_of_std_unique_ptr_CryptoJob_default_delete_17 -- :364
-  std.unique_ptr_CryptoJob_default_delete.unique_ptr_202_3 through ptr this
-  let t6 : UInt32 ← load UInt32 (this +ₚ at_crypto_CryptoJob_RandomBytesTraits_mode) -- :365
+  let ptr : Ptr ← alloc size_of_std_unique_ptr_CryptoJob_default_delete_21 -- :364
+  std.unique_ptr_CryptoJob_default_delete.unique_ptr_202_21 through ptr this
+  let t6 : UInt32 ← load UInt32 (this +ₚ at_crypto_CryptoJob_KangarooTwelveTraits_mode) -- :365
   if ((cast Int32 t6) == (cast Int32 node.crypto.kCryptoJobWebCrypto)) then
-    let part_366 : Unit ← crypto.CryptoJob_RandomBytesTraits.AfterThreadPoolWork.part_366 outside through this status' env ptr -- :366
+    let part_366 : Unit ← crypto.CryptoJob_KangarooTwelveTraits.AfterThreadPoolWork.part_366 outside through this status' env ptr -- :366
     return part_366
-  let from_413 : Unit ← crypto.CryptoJob_RandomBytesTraits.AfterThreadPoolWork.from_413 outside through status' env ptr -- :413
+  let from_413 : Unit ← crypto.CryptoJob_KangarooTwelveTraits.AfterThreadPoolWork.from_413 outside through status' env ptr -- :413
   return from_413
 
 /-- `node::crypto::CryptoJob::IsNotIndicativeOfMemoryLeakAtExit`, src/crypto/crypto_util.h:354 -/
-def crypto.CryptoJob_RandomBytesTraits.IsNotIndicativeOfMemoryLeakAtExit (this : Ptr) : M Bool := do
+def crypto.CryptoJob_KangarooTwelveTraits.IsNotIndicativeOfMemoryLeakAtExit (this : Ptr) : M Bool := do
   return true -- :357
 
-/-- `node::crypto::CryptoJob::Initialize`, src/crypto/crypto_util.h:490 -/
-def crypto.CryptoJob_RSACipherTraits.Initialize (outside : Outside) (through : Through) (new_fn : Ptr) (env : Ptr) (target : Ptr) : M Unit := do
-  let mut new_fn' : Ptr := new_fn
-  let mut env' : Ptr := env
-  let t1 : Ptr ← node.Environment.isolate env' -- :494
-  let mut isolate : Ptr := t1
-  let scope : Ptr ← alloc size_of_v8_HandleScope -- :495
-  outside.v8.v8_HandleScope_HandleScope scope isolate
-  let context : Ptr ← alloc size_of_v8_Local_Context -- :496
-  node.Environment.context through context env'
-  let job : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :497
-  let t2 : Ptr ← alloc size_of_v8_Local_Signature
-  zero size_of_v8_Local_Signature t2
-  v8.Local_Signature.Local_371 t2
-  node.NewFunctionTemplate outside job isolate new_fn' t2 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
-  let t3 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore job -- :498
-  let t4 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
-  node.AsyncWrap.GetConstructorTemplate_105 outside through t4 env'
-  outside.v8.v8_FunctionTemplate_Inherit t3 t4
-  let t5 : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :499
-  let t6 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore job
-  outside.v8.v8_FunctionTemplate_InstanceTemplate t5 t6
-  let t7 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore t5
-  outside.v8.v8_ObjectTemplate_SetInternalFieldCount t7 (cast Int32 node.AsyncWrap.kInternalFieldCount)
-  let t8 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :501
-  v8.Local_FunctionTemplate.Local_360 t8 job
-  let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 3042 0)
-  node.SetProtoMethod outside isolate t8 t9 (Ptr.code 403)
-  let t10 : Ptr ← alloc size_of_v8_Local_Context -- :502
-  v8.Local_Context.Local_360 t10 context
-  let t11 : Ptr ← alloc size_of_v8_Local_Object
-  v8.Local_Object.Local_360 t11 target
-  let t12 : Ptr ← crypto.RSACipherTraits.JobName
-  let t13 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
-  v8.Local_FunctionTemplate.Local_360 t13 job
-  node.SetConstructorFunction_4 outside t10 t11 t12 t13 node.SetConstructorFunctionFlag.SET_CLASS_NAME
-  outside.v8.v8_HandleScope_end_HandleScope scope
-
-/-- `node::crypto::CryptoJob::Initialize`, src/crypto/crypto_util.h:490 -/
-def crypto.CryptoJob_KeyPairGenTraits.Initialize_5 (outside : Outside) (through : Through) (new_fn : Ptr) (env : Ptr) (target : Ptr) : M Unit := do
-  let mut new_fn' : Ptr := new_fn
-  let mut env' : Ptr := env
-  let t1 : Ptr ← node.Environment.isolate env' -- :494
-  let mut isolate : Ptr := t1
-  let scope : Ptr ← alloc size_of_v8_HandleScope -- :495
-  outside.v8.v8_HandleScope_HandleScope scope isolate
-  let context : Ptr ← alloc size_of_v8_Local_Context -- :496
-  node.Environment.context through context env'
-  let job : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :497
-  let t2 : Ptr ← alloc size_of_v8_Local_Signature
-  zero size_of_v8_Local_Signature t2
-  v8.Local_Signature.Local_371 t2
-  node.NewFunctionTemplate outside job isolate new_fn' t2 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
-  let t3 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore job -- :498
-  let t4 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
-  node.AsyncWrap.GetConstructorTemplate_105 outside through t4 env'
-  outside.v8.v8_FunctionTemplate_Inherit t3 t4
-  let t5 : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :499
-  let t6 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore job
-  outside.v8.v8_FunctionTemplate_InstanceTemplate t5 t6
-  let t7 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore t5
-  outside.v8.v8_ObjectTemplate_SetInternalFieldCount t7 (cast Int32 node.AsyncWrap.kInternalFieldCount)
-  let t8 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :501
-  v8.Local_FunctionTemplate.Local_360 t8 job
-  let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 3042 0)
-  node.SetProtoMethod outside isolate t8 t9 (Ptr.code 404)
-  let t10 : Ptr ← alloc size_of_v8_Local_Context -- :502
-  v8.Local_Context.Local_360 t10 context
-  let t11 : Ptr ← alloc size_of_v8_Local_Object
-  v8.Local_Object.Local_360 t11 target
-  let t12 : Ptr ← crypto.KeyPairGenTraits.JobName_5
-  let t13 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
-  v8.Local_FunctionTemplate.Local_360 t13 job
-  node.SetConstructorFunction_4 outside t10 t11 t12 t13 node.SetConstructorFunctionFlag.SET_CLASS_NAME
-  outside.v8.v8_HandleScope_end_HandleScope scope
-
-/-- `node::crypto::CryptoJob::mode`, src/crypto/crypto_util.h:443 -/
-def crypto.CryptoJob_KeyPairGenTraits.mode_5 (this : Ptr) : M UInt32 := do
-  let t1 : UInt32 ← load UInt32 (this +ₚ at_crypto_CryptoJob_KeyPairGenTraits_mode_5) -- :443
-  return t1
-
-/-- `node::crypto::CryptoJob::errors`, src/crypto/crypto_util.h:445 -/
-def crypto.CryptoJob_KeyPairGenTraits.errors_5 (this : Ptr) : M Ptr := do
-  return (this +ₚ at_crypto_CryptoJob_KeyPairGenTraits_errors_5) -- :445
-
-/-- `node::crypto::CryptoJob::params`, src/crypto/crypto_util.h:447 -/
-def crypto.CryptoJob_KeyPairGenTraits.params_5 (this : Ptr) : M Ptr := do
-  return (this +ₚ at_crypto_CryptoJob_KeyPairGenTraits_params_5) -- :447
-
-/-- `node::crypto::CryptoJob::~CryptoJob`, src/crypto/crypto_util.h:336 -/
-def crypto.CryptoJob_RSACipherTraits.end_CryptoJob (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2638)
-  store (this +ₚ 72) (Ptr.code 2639)
-  v8.Global_Resolver.end_Global outside (this +ₚ at_crypto_CryptoJob_RSACipherTraits_resolver) -- :336
-  crypto.RSACipherConfig.end_RSACipherConfig outside through (this +ₚ at_crypto_CryptoJob_RSACipherTraits_params)
-  crypto.CryptoErrorStore.end_CryptoErrorStore (this +ₚ at_crypto_CryptoJob_RSACipherTraits_errors)
-  node.ThreadPoolWork.end_ThreadPoolWork (this +ₚ 72)
-  node.AsyncWrap.end_AsyncWrap outside through this
-
-/-- `node::crypto::CryptoJob::MemoryInfo`, src/crypto/crypto_util.h:453 -/
-def crypto.CryptoJob_RSACipherTraits.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
-  let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 3057 0) (this +ₚ at_crypto_CryptoJob_RSACipherTraits_params) Ptr.null -- :454
-  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 3058 0) (this +ₚ at_crypto_CryptoJob_RSACipherTraits_errors) Ptr.null -- :455
-
-/-- `node::crypto::CryptoJob::errors`, src/crypto/crypto_util.h:445 -/
-def crypto.CryptoJob_RSACipherTraits.errors (this : Ptr) : M Ptr := do
-  return (this +ₚ at_crypto_CryptoJob_RSACipherTraits_errors) -- :445
-
-/-- `node::crypto::CryptoJob::params`, src/crypto/crypto_util.h:447 -/
-def crypto.CryptoJob_RSACipherTraits.params (this : Ptr) : M Ptr := do
-  return (this +ₚ at_crypto_CryptoJob_RSACipherTraits_params) -- :447
-
-/-- `node::crypto::CryptoJob::CryptoJob`, src/crypto/crypto_util.h:340 -/
-def crypto.CryptoJob_RSACipherTraits.CryptoJob_340 (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) (object : Ptr) (type' : UInt32) (mode : UInt32) (params : Ptr) : M Unit := do
-  let mut env' : Ptr := env
-  let mut type'2 : UInt32 := type'
-  let mut mode' : UInt32 := mode
-  let t1 : Ptr ← alloc size_of_v8_Local_Object
-  v8.Local_Object.Local_360 t1 object
-  let t2 : Double ← node.AsyncWrap.kInvalidAsyncId_16
-  node.AsyncWrap.AsyncWrap_533 outside through this env' t1 type'2 t2
-  node.ThreadPoolWork.ThreadPoolWork_318 outside through (this +ₚ 72) env' (Ptr.to 3101 0)
-  store this (Ptr.code 2638)
-  store (this +ₚ 72) (Ptr.code 2639)
-  store (this +ₚ at_crypto_CryptoJob_RSACipherTraits_mode) mode'
-  crypto.CryptoErrorStore.CryptoErrorStore_146 (this +ₚ at_crypto_CryptoJob_RSACipherTraits_errors)
-  crypto.RSACipherConfig.RSACipherConfig_230 outside through (this +ₚ at_crypto_CryptoJob_RSACipherTraits_params) params
-  v8.Global_Resolver.Global_354 (this +ₚ at_crypto_CryptoJob_RSACipherTraits_resolver)
-  if ((cast Int32 mode') == (cast Int32 node.crypto.kCryptoJobSync)) then -- :351
-    node.BaseObject.MakeWeak outside through this
-
 /-- `node::crypto::CryptoJob::RejectWebCrypto`, src/crypto/crypto_util.h:570 -/
-def crypto.CryptoJob_RSACipherTraits.RejectWebCrypto (outside : Outside) (through : Through) (this : Ptr) (cause : Ptr) : M Unit := do
+def crypto.CryptoJob_TurboShakeTraits.RejectWebCrypto (outside : Outside) (through : Through) (this : Ptr) (cause : Ptr) : M Unit := do
   let t1 : Ptr ← node.BaseObject.env this -- :571
   let mut env : Ptr := t1
   let exception' : Ptr ← alloc size_of_v8_Local_Value -- :572
@@ -1007,7 +1137,7 @@ def crypto.CryptoJob_RSACipherTraits.RejectWebCrypto (outside : Outside) (throug
     let t5 : Ptr ← v8.Local_Value.operatorIs_360 exception' cause -- :574
   let resolver : Ptr ← alloc size_of_v8_Local_Resolver -- :576
   let t6 : Ptr ← node.Environment.isolate env
-  outside.v8.v8_Local_New_2 resolver t6 (this +ₚ at_crypto_CryptoJob_RSACipherTraits_resolver)
+  outside.v8.v8_Local_New_2 resolver t6 (this +ₚ at_crypto_CryptoJob_TurboShakeTraits_resolver)
   let t7 : Ptr ← alloc size_of_v8_Maybe_bool -- :578
   let t8 : Ptr ← v8.Local_Resolver.operatorMinusMore resolver
   let t9 : Ptr ← alloc size_of_v8_Local_Context
@@ -1016,10 +1146,10 @@ def crypto.CryptoJob_RSACipherTraits.RejectWebCrypto (outside : Outside) (throug
   v8.Local_Value.Local_360_2 t10 exception'
   outside.v8.v8_Promise_Resolver_Reject t7 t8 t9 t10
   node.USE t7
-  v8.PersistentBase_Resolver.Reset_449 outside (this +ₚ at_crypto_CryptoJob_RSACipherTraits_resolver) -- :579
+  v8.PersistentBase_Resolver.Reset_449 outside (this +ₚ at_crypto_CryptoJob_TurboShakeTraits_resolver) -- :579
 
 /-- `node::crypto::CryptoJob::ResolveWebCrypto`, src/crypto/crypto_util.h:512 :540 -/
-def crypto.CryptoJob_RSACipherTraits.ResolveWebCrypto.part_540 (outside : Outside) (env : Ptr) (exception' : Ptr) (try_catch : Ptr) : M Unit := do
+def crypto.CryptoJob_TurboShakeTraits.ResolveWebCrypto.part_540 (outside : Outside) (env : Ptr) (exception' : Ptr) (try_catch : Ptr) : M Unit := do
   let t30 : Bool ← outside.v8.v8_TryCatch_HasCaught try_catch -- :540
   let mut t32 : Bool := t30
   if t32 then
@@ -1044,7 +1174,7 @@ def crypto.CryptoJob_RSACipherTraits.ResolveWebCrypto.part_540 (outside : Outsid
   return ()
 
 /-- `node::crypto::CryptoJob::ResolveWebCrypto`, src/crypto/crypto_util.h:512 :533 -/
-def crypto.CryptoJob_RSACipherTraits.ResolveWebCrypto.part_533 (outside : Outside) (env : Ptr) (context : Ptr) (should_delete_then₀ : Bool) (then_key : Ptr) (exception' : Ptr) (try_catch : Ptr) (object : Ptr) : M Bool := do
+def crypto.CryptoJob_TurboShakeTraits.ResolveWebCrypto.part_533 (outside : Outside) (env : Ptr) (context : Ptr) (should_delete_then₀ : Bool) (then_key : Ptr) (exception' : Ptr) (try_catch : Ptr) (object : Ptr) : M Bool := do
   let mut should_delete_then : Bool := should_delete_then₀
   let t19 : Ptr ← alloc size_of_v8_Maybe_bool -- :533
   let t20 : Ptr ← v8.Local_Object.operatorMinusMore object
@@ -1067,20 +1197,20 @@ def crypto.CryptoJob_RSACipherTraits.ResolveWebCrypto.part_533 (outside : Outsid
     let t29 : Bool := true -- :539
     should_delete_then := t29
   else
-    crypto.CryptoJob_RSACipherTraits.ResolveWebCrypto.part_540 outside env exception' try_catch -- :540
+    crypto.CryptoJob_TurboShakeTraits.ResolveWebCrypto.part_540 outside env exception' try_catch -- :540
   return should_delete_then
 
 /-- `node::crypto::CryptoJob::ResolveWebCrypto`, src/crypto/crypto_util.h:512 :532 -/
-def crypto.CryptoJob_RSACipherTraits.ResolveWebCrypto.part_532 (outside : Outside) (env : Ptr) (context : Ptr) (should_delete_then₀ : Bool) (then_key : Ptr) (exception' : Ptr) (try_catch : Ptr) (object : Ptr) (has_own_then : Ptr) : M Bool := do
+def crypto.CryptoJob_TurboShakeTraits.ResolveWebCrypto.part_532 (outside : Outside) (env : Ptr) (context : Ptr) (should_delete_then₀ : Bool) (then_key : Ptr) (exception' : Ptr) (try_catch : Ptr) (object : Ptr) (has_own_then : Ptr) : M Bool := do
   let mut should_delete_then : Bool := should_delete_then₀
   let t18 : Bool ← v8.Maybe_bool.FromJust_90 outside has_own_then -- :532
   if (!t18) then
-    let part_533 : Bool ← crypto.CryptoJob_RSACipherTraits.ResolveWebCrypto.part_533 outside env context should_delete_then then_key exception' try_catch object -- :533
+    let part_533 : Bool ← crypto.CryptoJob_TurboShakeTraits.ResolveWebCrypto.part_533 outside env context should_delete_then then_key exception' try_catch object -- :533
     should_delete_then := part_533
   return should_delete_then
 
 /-- `node::crypto::CryptoJob::ResolveWebCrypto`, src/crypto/crypto_util.h:512 :524 -/
-def crypto.CryptoJob_RSACipherTraits.ResolveWebCrypto.part_524 (outside : Outside) (value : Ptr) (env : Ptr) (context : Ptr) (should_delete_then₀ : Bool) (then_key : Ptr) (exception' : Ptr) (try_catch : Ptr) : M Bool := do
+def crypto.CryptoJob_TurboShakeTraits.ResolveWebCrypto.part_524 (outside : Outside) (value : Ptr) (env : Ptr) (context : Ptr) (should_delete_then₀ : Bool) (then_key : Ptr) (exception' : Ptr) (try_catch : Ptr) : M Bool := do
   let mut should_delete_then : Bool := should_delete_then₀
   let t5 : Ptr ← alloc size_of_v8_Local_String -- :524
   node.Environment.then_string t5 env
@@ -1109,12 +1239,12 @@ def crypto.CryptoJob_RSACipherTraits.ResolveWebCrypto.part_524 (outside : Outsid
       outside.v8.v8_TryCatch_Exception t16 try_catch
       let t17 : Ptr ← v8.Local_Value.operatorIs_360_2 exception' t16
   else
-    let part_532 : Bool ← crypto.CryptoJob_RSACipherTraits.ResolveWebCrypto.part_532 outside env context should_delete_then then_key exception' try_catch object has_own_then -- :532
+    let part_532 : Bool ← crypto.CryptoJob_TurboShakeTraits.ResolveWebCrypto.part_532 outside env context should_delete_then then_key exception' try_catch object has_own_then -- :532
     should_delete_then := part_532
   return should_delete_then
 
 /-- `node::crypto::CryptoJob::ResolveWebCrypto`, src/crypto/crypto_util.h:512 :549 -/
-def crypto.CryptoJob_RSACipherTraits.ResolveWebCrypto.from_549 (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) (context : Ptr) (resolver : Ptr) (should_delete_then : Bool) (then_key : Ptr) (exception' : Ptr) (try_catch : Ptr) : M Unit := do
+def crypto.CryptoJob_TurboShakeTraits.ResolveWebCrypto.from_549 (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) (context : Ptr) (resolver : Ptr) (should_delete_then : Bool) (then_key : Ptr) (exception' : Ptr) (try_catch : Ptr) : M Unit := do
   let t42 : Bool ← api_internal.IndirectHandleBase.IsEmpty exception' -- :549
   let mut t48 : Bool := t42
   if t48 then
@@ -1142,7 +1272,7 @@ def crypto.CryptoJob_RSACipherTraits.ResolveWebCrypto.from_549 (outside : Outsid
       v8.Local_Value.Local_380_3 t54 t55
       outside.v8.v8_Object_Delete t50 t52 t53 t54
       node.USE t50
-    v8.PersistentBase_Resolver.Reset_449 outside (this +ₚ at_crypto_CryptoJob_RSACipherTraits_resolver) -- :553
+    v8.PersistentBase_Resolver.Reset_449 outside (this +ₚ at_crypto_CryptoJob_TurboShakeTraits_resolver) -- :553
     errors.TryCatchScope.end_TryCatchScope outside through try_catch -- :554
     return ()
   let t56 : Bool ← outside.v8.v8_TryCatch_HasCaught try_catch -- :556
@@ -1179,18 +1309,18 @@ def crypto.CryptoJob_RSACipherTraits.ResolveWebCrypto.from_549 (outside : Outsid
     v8.Local_Value.Local_360_2 t72 exception'
     outside.v8.v8_Promise_Resolver_Reject t69 t70 t71 t72
     node.USE t69
-  v8.PersistentBase_Resolver.Reset_449 outside (this +ₚ at_crypto_CryptoJob_RSACipherTraits_resolver) -- :567
+  v8.PersistentBase_Resolver.Reset_449 outside (this +ₚ at_crypto_CryptoJob_TurboShakeTraits_resolver) -- :567
   return ()
 
 /-- `node::crypto::CryptoJob::ResolveWebCrypto`, src/crypto/crypto_util.h:512 -/
-def crypto.CryptoJob_RSACipherTraits.ResolveWebCrypto (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
+def crypto.CryptoJob_TurboShakeTraits.ResolveWebCrypto (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
   let t1 : Ptr ← node.BaseObject.env this -- :513
   let mut env : Ptr := t1
   let context : Ptr ← alloc size_of_v8_Local_Context -- :514
   node.Environment.context through context env
   let resolver : Ptr ← alloc size_of_v8_Local_Resolver -- :515
   let t2 : Ptr ← node.Environment.isolate env
-  outside.v8.v8_Local_New_2 resolver t2 (this +ₚ at_crypto_CryptoJob_RSACipherTraits_resolver)
+  outside.v8.v8_Local_New_2 resolver t2 (this +ₚ at_crypto_CryptoJob_TurboShakeTraits_resolver)
   let mut should_delete_then : Bool := false -- :518
   let then_key : Ptr ← alloc size_of_v8_Local_String -- :519
   v8.Local_String.Local_371 then_key
@@ -1201,13 +1331,13 @@ def crypto.CryptoJob_RSACipherTraits.ResolveWebCrypto (outside : Outside) (throu
   let t3 : Ptr ← v8.Local_Value.operatorMinusMore value -- :523
   let t4 : Bool ← outside.v8.v8_Value_IsObject t3
   if t4 then
-    let part_524 : Bool ← crypto.CryptoJob_RSACipherTraits.ResolveWebCrypto.part_524 outside value env context should_delete_then then_key exception' try_catch -- :524
+    let part_524 : Bool ← crypto.CryptoJob_TurboShakeTraits.ResolveWebCrypto.part_524 outside value env context should_delete_then then_key exception' try_catch -- :524
     should_delete_then := part_524
-  let from_549 : Unit ← crypto.CryptoJob_RSACipherTraits.ResolveWebCrypto.from_549 outside through this value context resolver should_delete_then then_key exception' try_catch -- :549
+  let from_549 : Unit ← crypto.CryptoJob_TurboShakeTraits.ResolveWebCrypto.from_549 outside through this value context resolver should_delete_then then_key exception' try_catch -- :549
   return from_549
 
 /-- `node::crypto::CryptoJob::Run`, src/crypto/crypto_util.h:458 :464 -/
-def crypto.CryptoJob_RSACipherTraits.Run.part_464 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (job : Ptr) : M Unit := do
+def crypto.CryptoJob_TurboShakeTraits.Run.part_464 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (job : Ptr) : M Unit := do
   let resolver : Ptr ← alloc size_of_v8_Local_Resolver -- :464
   v8.Local_Resolver.Local_371 resolver
   let t9 : Ptr ← alloc size_of_v8_MaybeLocal_Resolver -- :465
@@ -1218,19 +1348,19 @@ def crypto.CryptoJob_RSACipherTraits.Run.part_464 (outside : Outside) (through :
   if (!t11) then
     return () -- :466
   let t12 : Ptr ← load Ptr job -- :469
-  let t13 : Bool ← api_internal.IndirectHandleBase.IsEmpty (t12 +ₚ at_crypto_CryptoJob_RSACipherTraits_resolver)
+  let t13 : Bool ← api_internal.IndirectHandleBase.IsEmpty (t12 +ₚ at_crypto_CryptoJob_TurboShakeTraits_resolver)
   if (!t13) then
-    let t14 : Bool ← load Bool (Ptr.to 5982 0)
+    let t14 : Bool ← load Bool (Ptr.to 6753 0)
     if !t14 then
-      store ((Ptr.to 5981 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3045 0)
-      store ((Ptr.to 5981 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3046 0)
-      store ((Ptr.to 5981 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5983 0)
-      store (Ptr.to 5982 0) true
-    node.Assert outside through (Ptr.to 5981 0)
+      store ((Ptr.to 6752 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3045 0)
+      store ((Ptr.to 6752 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3046 0)
+      store ((Ptr.to 6752 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6754 0)
+      store (Ptr.to 6753 0) true
+    node.Assert outside through (Ptr.to 6752 0)
     stop (.check "line 469")
   let t15 : Ptr ← load Ptr job -- :470
   let t16 : Ptr ← node.Environment.isolate env
-  v8.PersistentBase_Resolver.Reset_461 outside (t15 +ₚ at_crypto_CryptoJob_RSACipherTraits_resolver) t16 resolver
+  v8.PersistentBase_Resolver.Reset_461 outside (t15 +ₚ at_crypto_CryptoJob_TurboShakeTraits_resolver) t16 resolver
   let t17 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :471
   v8.FunctionCallbackInfo_Value.GetReturnValue t17 args
   let t18 : Ptr ← alloc size_of_v8_Local_Promise
@@ -1241,163 +1371,13 @@ def crypto.CryptoJob_RSACipherTraits.Run.part_464 (outside : Outside) (through :
   node.ThreadPoolWork.ScheduleWork outside through (if t20 == Ptr.null then Ptr.null else (t20 +ₚ 72))
   return ()
 
-/-- `node::crypto::CryptoJob::Run`, src/crypto/crypto_util.h:458 :483 -/
-def crypto.CryptoJob_RSACipherTraits.Run.part_483 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (ret : Ptr) : M Unit := do
-  let t30 : Ptr ← forward ret (toInt (0 : Int32)) 8 -- :483
-  let t31 : Bool ← api_internal.IndirectHandleBase.IsEmpty t30
-  if (!(!t31)) then
-    let t32 : Bool ← load Bool (Ptr.to 5985 0)
-    if !t32 then
-      store ((Ptr.to 5984 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3050 0)
-      store ((Ptr.to 5984 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3051 0)
-      store ((Ptr.to 5984 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5983 0)
-      store (Ptr.to 5985 0) true
-    node.Assert outside through (Ptr.to 5984 0)
-    stop (.check "line 483")
-  let t33 : Ptr ← forward ret (toInt (1 : Int32)) 8 -- :484
-  let t34 : Bool ← api_internal.IndirectHandleBase.IsEmpty t33
-  if (!(!t34)) then
-    let t35 : Bool ← load Bool (Ptr.to 5987 0)
-    if !t35 then
-      store ((Ptr.to 5986 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3054 0)
-      store ((Ptr.to 5986 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3055 0)
-      store ((Ptr.to 5986 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5983 0)
-      store (Ptr.to 5987 0) true
-    node.Assert outside through (Ptr.to 5986 0)
-    stop (.check "line 484")
-  let t36 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :485
-  v8.FunctionCallbackInfo_Value.GetReturnValue t36 args
-  let t37 : Ptr ← alloc size_of_v8_Local_Array
-  let t38 : Ptr ← node.Environment.isolate env
-  let t39 : UInt64 ← node.arraysize_5 ret
-  outside.v8.v8_Array_New_2 t37 t38 ret t39
-  outside.v8.v8_ReturnValue_Set_5 t36 t37
-  return ()
-
-/-- `node::crypto::CryptoJob::Run`, src/crypto/crypto_util.h:458 :482 -/
-def crypto.CryptoJob_RSACipherTraits.Run.from_482 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (job : Ptr) (ret : Ptr) : M Unit := do
-  let t25 : Ptr ← alloc size_of_v8_Maybe_void -- :482
-  let t26 : Ptr ← load Ptr job
-  let t27 : Ptr ← forward ret (toInt (0 : Int32)) 8
-  let t28 : Ptr ← forward ret (toInt (1 : Int32)) 8
-  through.virtual_ZN4node6crypto9CryptoJobINS0_15RSACipherTraitsEE8ToResultEPN2v85LocalINS4_5ValueEEES8_ t25 t26 t27 t28
-  let t29 : Bool ← v8.Maybe_void.IsJust t25
-  if t29 then
-    crypto.CryptoJob_RSACipherTraits.Run.part_483 outside through args env ret -- :483
-  return ()
-
-/-- `node::crypto::CryptoJob::mode`, src/crypto/crypto_util.h:443 -/
-def crypto.CryptoJob_RSACipherTraits.mode (this : Ptr) : M UInt32 := do
-  let t1 : UInt32 ← load UInt32 (this +ₚ at_crypto_CryptoJob_RSACipherTraits_mode) -- :443
-  return t1
-
-/-- `node::crypto::CryptoJob::Run`, src/crypto/crypto_util.h:458 -/
-def crypto.CryptoJob_RSACipherTraits.Run (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
-  let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :459
-  let mut env : Ptr := t1
-  let job : Ptr ← alloc 8 -- :461
-  let t2 : Ptr ← alloc size_of_v8_Local_Value -- :462
-  let t3 : Ptr ← alloc size_of_v8_Local_Object
-  v8.FunctionCallbackInfo_Value.This t3 args
-  v8.Local_Value.Local_380_2 t2 t3
-  let t4 : Ptr ← node.BaseObject.FromJSObject_100 outside t2
-  let t5 : Ptr := t4
-  store job t5
-  let t6 : Ptr ← load Ptr job
-  if (t6 == Ptr.null) then
-    return ()
-  let t7 : Ptr ← load Ptr job -- :463
-  let t8 : UInt32 ← crypto.CryptoJob_RSACipherTraits.mode t7
-  if ((cast Int32 t8) == (cast Int32 node.crypto.kCryptoJobWebCrypto)) then
-    let part_464 : Unit ← crypto.CryptoJob_RSACipherTraits.Run.part_464 outside through args env job -- :464
-    return part_464
-  let t21 : Ptr ← load Ptr job -- :476
-  let t22 : UInt32 ← crypto.CryptoJob_RSACipherTraits.mode t21
-  if ((cast Int32 t22) == (cast Int32 node.crypto.kCryptoJobAsync)) then
-    let t23 : Ptr ← load Ptr job -- :477
-    node.ThreadPoolWork.ScheduleWork outside through (if t23 == Ptr.null then Ptr.null else (t23 +ₚ 72))
-    return ()
-  let ret : Ptr ← alloc (2 * size_of_v8_Local_Value) -- :479
-  v8.Local_Value.Local_371 ret
-  v8.Local_Value.Local_371 (ret +ₚ 8)
-  node.Environment.PrintSyncTrace outside through env -- :480
-  let t24 : Ptr ← load Ptr job -- :481
-  through.virtual_ZN4node14ThreadPoolWork16DoThreadPoolWorkEv (if t24 == Ptr.null then Ptr.null else (t24 +ₚ 72))
-  let from_482 : Unit ← crypto.CryptoJob_RSACipherTraits.Run.from_482 outside through args env job ret -- :482
-  return from_482
-
 /-- `node::crypto::CryptoJob::MemoryInfoName`, src/crypto/crypto_util.h:449 -/
-def crypto.CryptoJob_RSACipherTraits.MemoryInfoName (this : Ptr) : M Ptr := do
-  let t1 : Ptr ← crypto.RSACipherTraits.JobName -- :450
-  return t1
-
-/-- `node::crypto::CryptoJob::AfterThreadPoolWork`, src/crypto/crypto_util.h:360 :382 -/
-def crypto.CryptoJob_RSACipherTraits.AfterThreadPoolWork.part_382 (outside : Outside) (through : Through) (err : Ptr) (try_catch : Ptr) : M Unit := do
-  let t18 : Bool ← outside.v8.v8_TryCatch_HasCaught try_catch -- :382
-  if (!t18) then
-    let t19 : Bool ← load Bool (Ptr.to 5994 0)
-    if !t19 then
-      store ((Ptr.to 5993 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3070 0)
-      store ((Ptr.to 5993 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3071 0)
-      store ((Ptr.to 5993 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5990 0)
-      store (Ptr.to 5994 0) true
-    node.Assert outside through (Ptr.to 5993 0)
-    stop (.check "line 382")
-  let t20 : Bool ← outside.v8.v8_TryCatch_CanContinue try_catch -- :383
-  if (!t20) then
-    let t21 : Bool ← load Bool (Ptr.to 5996 0)
-    if !t21 then
-      store ((Ptr.to 5995 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3074 0)
-      store ((Ptr.to 5995 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3075 0)
-      store ((Ptr.to 5995 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5990 0)
-      store (Ptr.to 5996 0) true
-    node.Assert outside through (Ptr.to 5995 0)
-    stop (.check "line 383")
-  let t22 : Ptr ← alloc size_of_v8_Local_Value -- :384
-  outside.v8.v8_TryCatch_Exception t22 try_catch
-  let t23 : Ptr ← v8.Local_Value.operatorIs_360_2 err t22
-  return ()
-
-/-- `node::crypto::CryptoJob::IsNotIndicativeOfMemoryLeakAtExit`, src/crypto/crypto_util.h:354 -/
-def crypto.CryptoJob_RSACipherTraits.IsNotIndicativeOfMemoryLeakAtExit (this : Ptr) : M Bool := do
-  return true -- :357
-
-/-- `node::crypto::CryptoJob::MemoryInfo`, src/crypto/crypto_util.h:453 -/
-def crypto.CryptoJob_KeyPairGenTraits.MemoryInfo_5 (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
-  let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 3057 0) (this +ₚ at_crypto_CryptoJob_KeyPairGenTraits_params_5) Ptr.null -- :454
-  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 3058 0) (this +ₚ at_crypto_CryptoJob_KeyPairGenTraits_errors_5) Ptr.null -- :455
-
-/-- `node::crypto::CryptoJob::MemoryInfoName`, src/crypto/crypto_util.h:449 -/
-def crypto.CryptoJob_KeyPairGenTraits.MemoryInfoName_5 (this : Ptr) : M Ptr := do
-  let t1 : Ptr ← crypto.KeyPairGenTraits.JobName_5 -- :450
+def crypto.CryptoJob_TurboShakeTraits.MemoryInfoName (this : Ptr) : M Ptr := do
+  let t1 : Ptr ← crypto.TurboShakeTraits.JobName -- :450
   return t1
 
 /-- `node::crypto::CryptoJob::IsNotIndicativeOfMemoryLeakAtExit`, src/crypto/crypto_util.h:354 -/
-def crypto.CryptoJob_KeyPairGenTraits.IsNotIndicativeOfMemoryLeakAtExit_5 (this : Ptr) : M Bool := do
-  return true -- :357
-
-/-- `node::crypto::ByteSource::Allocated`, src/crypto/crypto_util.h:251 -/
-def crypto.ByteSource.Allocated_251_2 (result : Ptr) (buffer : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr (buffer +ₚ at_ncrypto_Buffer_unsigned_char_data_2) -- :252
-  let t2 : UInt64 ← load UInt64 (buffer +ₚ at_ncrypto_Buffer_unsigned_char_len_2)
-  crypto.ByteSource.Allocated_877 result t1 t2
-  return ()
-
-/-- `node::crypto::kSizeOf_EVP_MD_CTX`, src/crypto/crypto_util.h:54 -/
-def node.crypto.kSizeOf_EVP_MD_CTX_2 : M UInt64 := do
-  return (cast UInt64 (48 : Int32))
-
-/-- `node::crypto::DeriveBitsJob::SelfSize`, src/crypto/crypto_util.h:670 -/
-def crypto.DeriveBitsJob_SignTraits.SelfSize (this : Ptr) : M UInt64 := do
-  return (472 : UInt64) -- :670
-
-/-- `node::crypto::CryptoJob::params`, src/crypto/crypto_util.h:447 -/
-def crypto.CryptoJob_SignTraits.params (this : Ptr) : M Ptr := do
-  return (this +ₚ at_crypto_CryptoJob_SignTraits_params) -- :447
-
-/-- `node::crypto::CryptoJob::IsNotIndicativeOfMemoryLeakAtExit`, src/crypto/crypto_util.h:354 -/
-def crypto.CryptoJob_SignTraits.IsNotIndicativeOfMemoryLeakAtExit (this : Ptr) : M Bool := do
+def crypto.CryptoJob_TurboShakeTraits.IsNotIndicativeOfMemoryLeakAtExit (this : Ptr) : M Bool := do
   return true -- :357
 
 end NodeProgram.Gen

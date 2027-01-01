@@ -3,14 +3,12 @@ import NodeProgram.Gen.DepsNcryptoNcryptoHeader
 import NodeProgram.Gen.SrcBaseObjectInlHeader3
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader
 import NodeProgram.Gen.DepsNcryptoNcrypto2
-import NodeProgram.Gen.SrcCryptoCryptoKeygenHeader
 import NodeProgram.Gen.SrcCryptoCryptoUtil
 import NodeProgram.Gen.SrcCryptoCryptoKeysHeader
-import NodeProgram.Gen.DepsNcryptoNcrypto4
+import NodeProgram.Gen.DepsNcryptoNcrypto5
+import NodeProgram.Gen.SrcCryptoCryptoUtilHeader2
 import NodeProgram.Gen.SrcCryptoCryptoUtil2
-import NodeProgram.Gen.SrcCryptoCryptoUtilHeader3
 import NodeProgram.Gen.SrcCryptoCryptoKeys3
-import NodeProgram.Gen.SrcCryptoCryptoUtilHeader15
 import NodeProgram.Gen.SrcCryptoCryptoDh4
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -76,12 +74,5 @@ def crypto.KeyGenJob_KeyPairGenTraits.DoThreadPoolWork (outside : Outside) (thro
     let t7 : Bool ← crypto.CryptoErrorStore.Empty errors' -- :120
     if t7 then
       crypto.CryptoErrorStore.Insert outside through errors' crypto.NodeCryptoError.KEY_GENERATION_JOB_FAILED -- :121
-
-/-- `node::crypto::KeyGenJob::~KeyGenJob`, src/crypto/crypto_keygen.h:44 -/
-def crypto.KeyGenJob_SecretKeyGenTraits.end_KeyGenJob (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2594)
-  store (this +ₚ 72) (Ptr.code 2595)
-  crypto.WebCryptoKeyGenConfig.end_WebCryptoKeyGenConfig outside (this +ₚ at_crypto_KeyGenJob_SecretKeyGenTraits_webcrypto_config) -- :44
-  crypto.CryptoJob_SecretKeyGenTraits.end_CryptoJob outside through this
 
 end NodeProgram.Gen

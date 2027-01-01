@@ -13,753 +13,753 @@ namespace NodeProgram.Gen
 open Node.Cpp
 
 /-- `node::IsolateData::CreateProperties`, src/env.cc:511 :0 -/
-def node.IsolateData.CreateProperties.from_0_21 (outside : Outside) (through : Through) (this : Ptr) (isolate_scope : Ptr) (handle_scope : Ptr) (t1805 : Ptr) (t1806 : Ptr) : M Unit := do
-  let t1807 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1808 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1807 t1808 (Ptr.to 2593 0) v8.NewStringType.kInternalized (cast Int32 ((5 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1806 t1807
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_type_string) t1805 t1806
-  let t1809 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1810 : Ptr ← alloc size_of_v8_Local_String
-  let t1811 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1812 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1811 t1812 (Ptr.to 8419 0) v8.NewStringType.kInternalized (cast Int32 ((4 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1810 t1811
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_uid_string) t1809 t1810
-  let t1813 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1814 : Ptr ← alloc size_of_v8_Local_String
-  let t1815 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1816 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1815 t1816 (Ptr.to 8420 0) v8.NewStringType.kInternalized (cast Int32 ((10 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1814 t1815
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_unknown_string) t1813 t1814
-  let t1817 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1818 : Ptr ← alloc size_of_v8_Local_String
-  let t1819 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1820 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1819 t1820 (Ptr.to 8421 0) v8.NewStringType.kInternalized (cast Int32 ((4 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1818 t1819
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_url_string) t1817 t1818
-  let t1821 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1822 : Ptr ← alloc size_of_v8_Local_String
-  let t1823 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1824 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1823 t1824 (Ptr.to 8422 0) v8.NewStringType.kInternalized (cast Int32 ((7 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1822 t1823
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_usages_string) t1821 t1822
-  let t1825 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1826 : Ptr ← alloc size_of_v8_Local_String
-  let t1827 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1828 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1827 t1828 (Ptr.to 8423 0) v8.NewStringType.kInternalized (cast Int32 ((9 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1826 t1827
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_username_string) t1825 t1826
-  let t1829 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1830 : Ptr ← alloc size_of_v8_Local_String
-  let t1831 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1832 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1831 t1832 (Ptr.to 2594 0) v8.NewStringType.kInternalized (cast Int32 ((6 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1830 t1831
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_value_string) t1829 t1830
-  let t1833 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1834 : Ptr ← alloc size_of_v8_Local_String
-  let t1835 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1836 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1835 t1836 (Ptr.to 6252 0) v8.NewStringType.kInternalized (cast Int32 ((12 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1834 t1835
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_verify_error_string) t1833 t1834
-  let t1837 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1838 : Ptr ← alloc size_of_v8_Local_String
-  let t1839 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1840 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1839 t1840 (Ptr.to 3604 0) v8.NewStringType.kInternalized (cast Int32 ((8 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1838 t1839
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_version_string) t1837 t1838
-  let t1841 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1842 : Ptr ← alloc size_of_v8_Local_String
-  let t1843 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1844 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1843 t1844 (Ptr.to 8424 0) v8.NewStringType.kInternalized (cast Int32 ((12 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1842 t1843
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_windows_hide_string) t1841 t1842
-  let t1845 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1846 : Ptr ← alloc size_of_v8_Local_String
-  let t1847 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1848 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1847 t1848 (Ptr.to 8425 0) v8.NewStringType.kInternalized (cast Int32 ((25 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1846 t1847
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_windows_verbatim_arguments_string) t1845 t1846
-  let t1849 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1850 : Ptr ← alloc size_of_v8_Local_String
-  let t1851 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1852 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1851 t1852 (Ptr.to 151 0) v8.NewStringType.kInternalized (cast Int32 ((5 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1850 t1851
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_wrap_string) t1849 t1850
-  let t1853 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1854 : Ptr ← alloc size_of_v8_Local_String
-  let t1855 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1856 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1855 t1856 (Ptr.to 8426 0) v8.NewStringType.kInternalized (cast Int32 ((9 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1854 t1855
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_writable_string) t1853 t1854
-  let t1857 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1858 : Ptr ← alloc size_of_v8_Local_String
-  let t1859 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1860 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1859 t1860 (Ptr.to 8427 0) v8.NewStringType.kInternalized (cast Int32 ((17 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1858 t1859
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_write_host_object_string) t1857 t1858
-  let t1861 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1862 : Ptr ← alloc size_of_v8_Local_String
-  let t1863 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1864 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1863 t1864 (Ptr.to 8428 0) v8.NewStringType.kInternalized (cast Int32 ((15 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1862 t1863
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_write_queue_size_string) t1861 t1862
-  let t1865 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1866 : Ptr ← alloc size_of_v8_Local_String
-  let t1867 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1868 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1867 t1868 (Ptr.to 8429 0) v8.NewStringType.kInternalized (cast Int32 ((12 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1866 t1867
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_write_status_string) t1865 t1866
-  let t1869 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1870 : Ptr ← alloc size_of_v8_Local_String
-  let t1871 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1872 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1871 t1872 (Ptr.to 8430 0) v8.NewStringType.kInternalized (cast Int32 ((5 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1870 t1871
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_zlib_string) t1869 t1870
-  let t1873 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1874 : Ptr ← alloc size_of_v8_Local_String
-  let t1875 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let from_0_22 : Unit ← node.IsolateData.CreateProperties.from_0_22 outside through this isolate_scope handle_scope t1873 t1874 t1875 -- :0
-  return from_0_22
+def node.IsolateData.CreateProperties.from_0_15 (outside : Outside) (through : Through) (this : Ptr) (isolate_scope : Ptr) (handle_scope : Ptr) (t1393 : Ptr) (t1394 : Ptr) (t1395 : Ptr) : M Unit := do
+  let t1396 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1395 t1396 (Ptr.to 8333 0) v8.NewStringType.kInternalized (cast Int32 ((10 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1394 t1395
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_onmessage_string) t1393 t1394
+  let t1397 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1398 : Ptr ← alloc size_of_v8_Local_String
+  let t1399 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1400 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1399 t1400 (Ptr.to 8334 0) v8.NewStringType.kInternalized (cast Int32 ((13 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1398 t1399
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_onnewsession_string) t1397 t1398
+  let t1401 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1402 : Ptr ← alloc size_of_v8_Local_String
+  let t1403 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1404 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1403 t1404 (Ptr.to 8335 0) v8.NewStringType.kInternalized (cast Int32 ((15 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1402 t1403
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_onocspresponse_string) t1401 t1402
+  let t1405 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1406 : Ptr ← alloc size_of_v8_Local_String
+  let t1407 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1408 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1407 t1408 (Ptr.to 8336 0) v8.NewStringType.kInternalized (cast Int32 ((12 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1406 t1407
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_onreadstart_string) t1405 t1406
+  let t1409 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1410 : Ptr ← alloc size_of_v8_Local_String
+  let t1411 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1412 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1411 t1412 (Ptr.to 8337 0) v8.NewStringType.kInternalized (cast Int32 ((11 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1410 t1411
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_onreadstop_string) t1409 t1410
+  let t1413 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1414 : Ptr ← alloc size_of_v8_Local_String
+  let t1415 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1416 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1415 t1416 (Ptr.to 8338 0) v8.NewStringType.kInternalized (cast Int32 ((11 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1414 t1415
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_onshutdown_string) t1413 t1414
+  let t1417 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1418 : Ptr ← alloc size_of_v8_Local_String
+  let t1419 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1420 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1419 t1420 (Ptr.to 8339 0) v8.NewStringType.kInternalized (cast Int32 ((9 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1418 t1419
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_onsignal_string) t1417 t1418
+  let t1421 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1422 : Ptr ← alloc size_of_v8_Local_String
+  let t1423 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1424 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1423 t1424 (Ptr.to 8340 0) v8.NewStringType.kInternalized (cast Int32 ((9 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1422 t1423
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_onunpipe_string) t1421 t1422
+  let t1425 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1426 : Ptr ← alloc size_of_v8_Local_String
+  let t1427 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1428 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1427 t1428 (Ptr.to 8341 0) v8.NewStringType.kInternalized (cast Int32 ((8 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1426 t1427
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_onwrite_string) t1425 t1426
+  let t1429 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1430 : Ptr ← alloc size_of_v8_Local_String
+  let t1431 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1432 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1431 t1432 (Ptr.to 8342 0) v8.NewStringType.kInternalized (cast Int32 ((24 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1430 t1431
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_ongracefulclosecomplete_string) t1429 t1430
+  let t1433 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1434 : Ptr ← alloc size_of_v8_Local_String
+  let t1435 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1436 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1435 t1436 (Ptr.to 8343 0) v8.NewStringType.kInternalized (cast Int32 ((18 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1434 t1435
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_openssl_error_stack) t1433 t1434
+  let t1437 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1438 : Ptr ← alloc size_of_v8_Local_String
+  let t1439 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1440 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1439 t1440 (Ptr.to 8344 0) v8.NewStringType.kInternalized (cast Int32 ((15 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1438 t1439
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_operationerror_string) t1437 t1438
+  let t1441 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1442 : Ptr ← alloc size_of_v8_Local_String
+  let t1443 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1444 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1443 t1444 (Ptr.to 4543 0) v8.NewStringType.kInternalized (cast Int32 ((8 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1442 t1443
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_options_string) t1441 t1442
+  let t1445 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1446 : Ptr ← alloc size_of_v8_Local_String
+  let t1447 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1448 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1447 t1448 (Ptr.to 8345 0) v8.NewStringType.kInternalized (cast Int32 ((9 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1446 t1447
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_original_string) t1445 t1446
+  let t1449 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1450 : Ptr ← alloc size_of_v8_Local_String
+  let t1451 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1452 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1451 t1452 (Ptr.to 8346 0) v8.NewStringType.kInternalized (cast Int32 ((7 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1450 t1451
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_output_string) t1449 t1450
+  let t1453 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1454 : Ptr ← alloc size_of_v8_Local_String
+  let t1455 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1456 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1455 t1456 (Ptr.to 8347 0) v8.NewStringType.kInternalized (cast Int32 ((11 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1454 t1455
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_overlapped_string) t1453 t1454
+  let t1457 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1458 : Ptr ← alloc size_of_v8_Local_String
+  let t1459 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1460 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1459 t1460 (Ptr.to 8348 0) v8.NewStringType.kInternalized (cast Int32 ((6 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1458 t1459
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_p256_string) t1457 t1458
+  let t1461 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1462 : Ptr ← alloc size_of_v8_Local_String
+  let t1463 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1464 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let from_0_16 : Unit ← node.IsolateData.CreateProperties.from_0_16 outside through this isolate_scope handle_scope t1461 t1462 t1463 t1464 -- :0
+  return from_0_16
 
 /-- `node::IsolateData::CreateProperties`, src/env.cc:511 :0 -/
-def node.IsolateData.CreateProperties.from_0_20 (outside : Outside) (through : Through) (this : Ptr) (isolate_scope : Ptr) (handle_scope : Ptr) (t1737 : Ptr) : M Unit := do
-  let t1738 : Ptr ← alloc size_of_v8_Local_String
-  let t1739 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1740 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1739 t1740 (Ptr.to 8403 0) v8.NewStringType.kInternalized (cast Int32 ((12 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1738 t1739
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_stream_count_string) t1737 t1738
-  let t1741 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1742 : Ptr ← alloc size_of_v8_Local_String
-  let t1743 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1744 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1743 t1744 (Ptr.to 8404 0) v8.NewStringType.kInternalized (cast Int32 ((10 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1742 t1743
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_synthetic_string) t1741 t1742
-  let t1745 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1746 : Ptr ← alloc size_of_v8_Local_String
-  let t1747 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1748 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1747 t1748 (Ptr.to 8405 0) v8.NewStringType.kInternalized (cast Int32 ((8 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1746 t1747
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_syscall_string) t1745 t1746
-  let t1749 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1750 : Ptr ← alloc size_of_v8_Local_String
-  let t1751 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1752 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1751 t1752 (Ptr.to 8406 0) v8.NewStringType.kInternalized (cast Int32 ((5 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1750 t1751
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_then_string) t1749 t1750
-  let t1753 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1754 : Ptr ← alloc size_of_v8_Local_String
-  let t1755 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1756 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1755 t1756 (Ptr.to 8407 0) v8.NewStringType.kInternalized (cast Int32 ((9 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1754 t1755
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_thread_id_string) t1753 t1754
-  let t1757 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1758 : Ptr ← alloc size_of_v8_Local_String
-  let t1759 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1760 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1759 t1760 (Ptr.to 8408 0) v8.NewStringType.kInternalized (cast Int32 ((11 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1758 t1759
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_thread_name_string) t1757 t1758
-  let t1761 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1762 : Ptr ← alloc size_of_v8_Local_String
-  let t1763 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1764 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1763 t1764 (Ptr.to 8409 0) v8.NewStringType.kInternalized (cast Int32 ((9 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1762 t1763
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_tls_group_string) t1761 t1762
-  let t1765 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1766 : Ptr ← alloc size_of_v8_Local_String
-  let t1767 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1768 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1767 t1768 (Ptr.to 8410 0) v8.NewStringType.kInternalized (cast Int32 ((20 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1766 t1767
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_ticketkeycallback_string) t1765 t1766
-  let t1769 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1770 : Ptr ← alloc size_of_v8_Local_String
-  let t1771 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1772 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1771 t1772 (Ptr.to 8411 0) v8.NewStringType.kInternalized (cast Int32 ((8 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1770 t1771
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_timeout_string) t1769 t1770
-  let t1773 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1774 : Ptr ← alloc size_of_v8_Local_String
-  let t1775 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1776 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1775 t1776 (Ptr.to 8412 0) v8.NewStringType.kInternalized (cast Int32 ((16 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1774 t1775
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_time_to_first_byte_string) t1773 t1774
-  let t1777 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1778 : Ptr ← alloc size_of_v8_Local_String
-  let t1779 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1780 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1779 t1780 (Ptr.to 8413 0) v8.NewStringType.kInternalized (cast Int32 ((20 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1778 t1779
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_time_to_first_byte_sent_string) t1777 t1778
-  let t1781 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1782 : Ptr ← alloc size_of_v8_Local_String
-  let t1783 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1784 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1783 t1784 (Ptr.to 8414 0) v8.NewStringType.kInternalized (cast Int32 ((18 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1782 t1783
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_time_to_first_header_string) t1781 t1782
-  let t1785 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1786 : Ptr ← alloc size_of_v8_Local_String
-  let t1787 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1788 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1787 t1788 (Ptr.to 8415 0) v8.NewStringType.kInternalized (cast Int32 ((10 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1786 t1787
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_tls_ticket_string) t1785 t1786
-  let t1789 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1790 : Ptr ← alloc size_of_v8_Local_String
-  let t1791 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1792 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1791 t1792 (Ptr.to 8416 0) v8.NewStringType.kInternalized (cast Int32 ((11 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1790 t1791
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_total_pages_string) t1789 t1790
-  let t1793 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1794 : Ptr ← alloc size_of_v8_Local_String
-  let t1795 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1796 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1795 t1796 (Ptr.to 8417 0) v8.NewStringType.kInternalized (cast Int32 ((9 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1794 t1795
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_transfer_string) t1793 t1794
-  let t1797 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1798 : Ptr ← alloc size_of_v8_Local_String
-  let t1799 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1800 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1799 t1800 (Ptr.to 8418 0) v8.NewStringType.kInternalized (cast Int32 ((44 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1798 t1799
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_transfer_unsupported_type_str) t1797 t1798
-  let t1801 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1802 : Ptr ← alloc size_of_v8_Local_String
-  let t1803 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1804 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1803 t1804 (Ptr.to 2592 0) v8.NewStringType.kInternalized (cast Int32 ((4 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1802 t1803
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_ttl_string) t1801 t1802
-  let t1805 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1806 : Ptr ← alloc size_of_v8_Local_String
-  let from_0_21 : Unit ← node.IsolateData.CreateProperties.from_0_21 outside through this isolate_scope handle_scope t1805 t1806 -- :0
-  return from_0_21
+def node.IsolateData.CreateProperties.from_0_14 (outside : Outside) (through : Through) (this : Ptr) (isolate_scope : Ptr) (handle_scope : Ptr) (t1325 : Ptr) (t1326 : Ptr) : M Unit := do
+  let t1327 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1328 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1327 t1328 (Ptr.to 8317 0) v8.NewStringType.kInternalized (cast Int32 ((5 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1326 t1327
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_node_string) t1325 t1326
+  let t1329 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1330 : Ptr ← alloc size_of_v8_Local_String
+  let t1331 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1332 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1331 t1332 (Ptr.to 845 0) v8.NewStringType.kInternalized (cast Int32 ((7 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1330 t1331
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_object_string) t1329 t1330
+  let t1333 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1334 : Ptr ← alloc size_of_v8_Local_String
+  let t1335 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1336 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1335 t1336 (Ptr.to 8318 0) v8.NewStringType.kInternalized (cast Int32 ((12 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1334 t1335
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_ocsp_request_string) t1333 t1334
+  let t1337 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1338 : Ptr ← alloc size_of_v8_Local_String
+  let t1339 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1340 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1339 t1340 (Ptr.to 8319 0) v8.NewStringType.kInternalized (cast Int32 ((4 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1338 t1339
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_oid_string) t1337 t1338
+  let t1341 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1342 : Ptr ← alloc size_of_v8_Local_String
+  let t1343 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1344 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1343 t1344 (Ptr.to 8320 0) v8.NewStringType.kInternalized (cast Int32 ((3 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1342 t1343
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_ok_string) t1341 t1342
+  let t1345 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1346 : Ptr ← alloc size_of_v8_Local_String
+  let t1347 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1348 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1347 t1348 (Ptr.to 8321 0) v8.NewStringType.kInternalized (cast Int32 ((9 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1346 t1347
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_oncertcb_string) t1345 t1346
+  let t1349 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1350 : Ptr ← alloc size_of_v8_Local_String
+  let t1351 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1352 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1351 t1352 (Ptr.to 8322 0) v8.NewStringType.kInternalized (cast Int32 ((9 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1350 t1351
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_onchange_string) t1349 t1350
+  let t1353 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1354 : Ptr ← alloc size_of_v8_Local_String
+  let t1355 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1356 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1355 t1356 (Ptr.to 8323 0) v8.NewStringType.kInternalized (cast Int32 ((14 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1354 t1355
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_onclienthello_string) t1353 t1354
+  let t1357 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1358 : Ptr ← alloc size_of_v8_Local_String
+  let t1359 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1360 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1359 t1360 (Ptr.to 8324 0) v8.NewStringType.kInternalized (cast Int32 ((11 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1358 t1359
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_oncomplete_string) t1357 t1358
+  let t1361 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1362 : Ptr ← alloc size_of_v8_Local_String
+  let t1363 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1364 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1363 t1364 (Ptr.to 8325 0) v8.NewStringType.kInternalized (cast Int32 ((11 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1362 t1363
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_onconflict_string) t1361 t1362
+  let t1365 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1366 : Ptr ← alloc size_of_v8_Local_String
+  let t1367 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1368 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1367 t1368 (Ptr.to 8326 0) v8.NewStringType.kInternalized (cast Int32 ((13 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1366 t1367
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_onconnection_string) t1365 t1366
+  let t1369 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1370 : Ptr ← alloc size_of_v8_Local_String
+  let t1371 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1372 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1371 t1372 (Ptr.to 8327 0) v8.NewStringType.kInternalized (cast Int32 ((7 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1370 t1371
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_ondone_string) t1369 t1370
+  let t1373 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1374 : Ptr ← alloc size_of_v8_Local_String
+  let t1375 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1376 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1375 t1376 (Ptr.to 8328 0) v8.NewStringType.kInternalized (cast Int32 ((8 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1374 t1375
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_onerror_string) t1373 t1374
+  let t1377 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1378 : Ptr ← alloc size_of_v8_Local_String
+  let t1379 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1380 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1379 t1380 (Ptr.to 8329 0) v8.NewStringType.kInternalized (cast Int32 ((7 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1378 t1379
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_onexit_string) t1377 t1378
+  let t1381 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1382 : Ptr ← alloc size_of_v8_Local_String
+  let t1383 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1384 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1383 t1384 (Ptr.to 8330 0) v8.NewStringType.kInternalized (cast Int32 ((16 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1382 t1383
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_onhandshakedone_string) t1381 t1382
+  let t1385 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1386 : Ptr ← alloc size_of_v8_Local_String
+  let t1387 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1388 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1387 t1388 (Ptr.to 8331 0) v8.NewStringType.kInternalized (cast Int32 ((17 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1386 t1387
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_onhandshakestart_string) t1385 t1386
+  let t1389 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1390 : Ptr ← alloc size_of_v8_Local_String
+  let t1391 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1392 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1391 t1392 (Ptr.to 8332 0) v8.NewStringType.kInternalized (cast Int32 ((9 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1390 t1391
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_onkeylog_string) t1389 t1390
+  let t1393 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1394 : Ptr ← alloc size_of_v8_Local_String
+  let t1395 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let from_0_15 : Unit ← node.IsolateData.CreateProperties.from_0_15 outside through this isolate_scope handle_scope t1393 t1394 t1395 -- :0
+  return from_0_15
 
 /-- `node::IsolateData::CreateProperties`, src/env.cc:511 :0 -/
-def node.IsolateData.CreateProperties.from_0_19 (outside : Outside) (through : Through) (this : Ptr) (isolate_scope : Ptr) (handle_scope : Ptr) : M Unit := do
-  let t1669 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1670 : Ptr ← alloc size_of_v8_Local_String
-  let t1671 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1672 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1671 t1672 (Ptr.to 8390 0) v8.NewStringType.kInternalized (cast Int32 ((5 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1670 t1671
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_sink_string) t1669 t1670
-  let t1673 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1674 : Ptr ← alloc size_of_v8_Local_String
-  let t1675 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1676 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1675 t1676 (Ptr.to 3602 0) v8.NewStringType.kInternalized (cast Int32 ((5 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1674 t1675
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_size_string) t1673 t1674
-  let t1677 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1678 : Ptr ← alloc size_of_v8_Local_String
-  let t1679 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1680 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1679 t1680 (Ptr.to 8391 0) v8.NewStringType.kInternalized (cast Int32 ((20 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1678 t1679
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_sni_context_err_string) t1677 t1678
-  let t1681 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1682 : Ptr ← alloc size_of_v8_Local_String
-  let t1683 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1684 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1683 t1684 (Ptr.to 6333 0) v8.NewStringType.kInternalized (cast Int32 ((12 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1682 t1683
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_sni_context_string) t1681 t1682
-  let t1685 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1686 : Ptr ← alloc size_of_v8_Local_String
-  let t1687 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1688 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1687 t1688 (Ptr.to 8392 0) v8.NewStringType.kInternalized (cast Int32 ((7 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1686 t1687
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_source_string) t1685 t1686
-  let t1689 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1690 : Ptr ← alloc size_of_v8_Local_String
-  let t1691 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1692 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1691 t1692 (Ptr.to 8393 0) v8.NewStringType.kInternalized (cast Int32 ((13 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1690 t1691
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_source_map_url_string) t1689 t1690
-  let t1693 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1694 : Ptr ← alloc size_of_v8_Local_String
-  let t1695 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1696 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1695 t1696 (Ptr.to 8394 0) v8.NewStringType.kInternalized (cast Int32 ((10 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1694 t1695
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_source_url_string) t1693 t1694
-  let t1697 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1698 : Ptr ← alloc size_of_v8_Local_String
-  let t1699 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1700 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1699 t1700 (Ptr.to 8395 0) v8.NewStringType.kInternalized (cast Int32 ((10 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1698 t1699
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_specifier_string) t1697 t1698
-  let t1701 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1702 : Ptr ← alloc size_of_v8_Local_String
-  let t1703 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1704 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1703 t1704 (Ptr.to 8396 0) v8.NewStringType.kInternalized (cast Int32 ((4 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1702 t1703
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_sql_string) t1701 t1702
-  let t1705 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1706 : Ptr ← alloc size_of_v8_Local_String
-  let t1707 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1708 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1707 t1708 (Ptr.to 8397 0) v8.NewStringType.kInternalized (cast Int32 ((6 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1706 t1707
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_stack_string) t1705 t1706
-  let t1709 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1710 : Ptr ← alloc size_of_v8_Local_String
-  let t1711 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1712 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1711 t1712 (Ptr.to 6235 0) v8.NewStringType.kInternalized (cast Int32 ((6 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1710 t1711
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_start_string) t1709 t1710
-  let t1713 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1714 : Ptr ← alloc size_of_v8_Local_String
-  let t1715 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1716 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1715 t1716 (Ptr.to 8398 0) v8.NewStringType.kInternalized (cast Int32 ((6 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1714 t1715
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_state_string) t1713 t1714
-  let t1717 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1718 : Ptr ← alloc size_of_v8_Local_String
-  let t1719 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1720 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1719 t1720 (Ptr.to 8399 0) v8.NewStringType.kInternalized (cast Int32 ((6 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1718 t1719
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_stats_string) t1717 t1718
-  let t1721 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1722 : Ptr ← alloc size_of_v8_Local_String
-  let t1723 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1724 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1723 t1724 (Ptr.to 2872 0) v8.NewStringType.kInternalized (cast Int32 ((7 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1722 t1723
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_status_string) t1721 t1722
-  let t1725 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1726 : Ptr ← alloc size_of_v8_Local_String
-  let t1727 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1728 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1727 t1728 (Ptr.to 8400 0) v8.NewStringType.kInternalized (cast Int32 ((6 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1726 t1727
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_stdio_string) t1725 t1726
-  let t1729 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1730 : Ptr ← alloc size_of_v8_Local_String
-  let t1731 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1732 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1731 t1732 (Ptr.to 8401 0) v8.NewStringType.kInternalized (cast Int32 ((5 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1730 t1731
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_step_string) t1729 t1730
-  let t1733 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1734 : Ptr ← alloc size_of_v8_Local_String
-  let t1735 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1736 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1735 t1736 (Ptr.to 8402 0) v8.NewStringType.kInternalized (cast Int32 ((22 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1734 t1735
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_stream_average_duration_string) t1733 t1734
-  let t1737 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let from_0_20 : Unit ← node.IsolateData.CreateProperties.from_0_20 outside through this isolate_scope handle_scope t1737 -- :0
-  return from_0_20
+def node.IsolateData.CreateProperties.from_0_13 (outside : Outside) (through : Through) (this : Ptr) (isolate_scope : Ptr) (handle_scope : Ptr) (t1257 : Ptr) : M Unit := do
+  let t1258 : Ptr ← alloc size_of_v8_Local_String
+  let t1259 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1260 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1259 t1260 (Ptr.to 8302 0) v8.NewStringType.kInternalized (cast Int32 ((16 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1258 t1259
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_last_insert_rowid_string) t1257 t1258
+  let t1261 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1262 : Ptr ← alloc size_of_v8_Local_String
+  let t1263 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1264 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1263 t1264 (Ptr.to 8303 0) v8.NewStringType.kInternalized (cast Int32 ((7 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1262 t1263
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_length_string) t1261 t1262
+  let t1265 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1266 : Ptr ← alloc size_of_v8_Local_String
+  let t1267 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1268 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1267 t1268 (Ptr.to 8304 0) v8.NewStringType.kInternalized (cast Int32 ((7 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1266 t1267
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_limits_string) t1265 t1266
+  let t1269 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1270 : Ptr ← alloc size_of_v8_Local_String
+  let t1271 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1272 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1271 t1272 (Ptr.to 8305 0) v8.NewStringType.kInternalized (cast Int32 ((8 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1270 t1271
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_library_string) t1269 t1270
+  let t1273 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1274 : Ptr ← alloc size_of_v8_Local_String
+  let t1275 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1276 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1275 t1276 (Ptr.to 8306 0) v8.NewStringType.kInternalized (cast Int32 ((10 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1274 t1275
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_loop_count) t1273 t1274
+  let t1277 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1278 : Ptr ← alloc size_of_v8_Local_String
+  let t1279 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1280 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1279 t1280 (Ptr.to 8307 0) v8.NewStringType.kInternalized (cast Int32 ((10 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1278 t1279
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_max_buffer_string) t1277 t1278
+  let t1281 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1282 : Ptr ← alloc size_of_v8_Local_String
+  let t1283 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1284 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1283 t1284 (Ptr.to 8308 0) v8.NewStringType.kInternalized (cast Int32 ((21 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1282 t1283
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_max_concurrent_streams_string) t1281 t1282
+  let t1285 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1286 : Ptr ← alloc size_of_v8_Local_String
+  let t1287 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1288 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1287 t1288 (Ptr.to 8309 0) v8.NewStringType.kInternalized (cast Int32 ((12 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1286 t1287
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_message_port_constructor_string) t1285 t1286
+  let t1289 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1290 : Ptr ← alloc size_of_v8_Local_String
+  let t1291 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1292 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1291 t1292 (Ptr.to 8310 0) v8.NewStringType.kInternalized (cast Int32 ((12 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1290 t1291
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_message_port_string) t1289 t1290
+  let t1293 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1294 : Ptr ← alloc size_of_v8_Local_String
+  let t1295 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1296 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1295 t1296 (Ptr.to 8311 0) v8.NewStringType.kInternalized (cast Int32 ((8 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1294 t1295
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_message_string) t1293 t1294
+  let t1297 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1298 : Ptr ← alloc size_of_v8_Local_String
+  let t1299 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1300 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1299 t1300 (Ptr.to 8312 0) v8.NewStringType.kInternalized (cast Int32 ((13 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1298 t1299
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_messageerror_string) t1297 t1298
+  let t1301 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1302 : Ptr ← alloc size_of_v8_Local_String
+  let t1303 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1304 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1303 t1304 (Ptr.to 8313 0) v8.NewStringType.kInternalized (cast Int32 ((18 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1302 t1303
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_mgf1_hash_algorithm_string) t1301 t1302
+  let t1305 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1306 : Ptr ← alloc size_of_v8_Local_String
+  let t1307 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1308 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1307 t1308 (Ptr.to 678 0) v8.NewStringType.kInternalized (cast Int32 ((7 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1306 t1307
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_module_string) t1305 t1306
+  let t1309 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1310 : Ptr ← alloc size_of_v8_Local_String
+  let t1311 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1312 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1311 t1312 (Ptr.to 8314 0) v8.NewStringType.kInternalized (cast Int32 ((14 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1310 t1311
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_modulus_length_string) t1309 t1310
+  let t1313 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1314 : Ptr ← alloc size_of_v8_Local_String
+  let t1315 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1316 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1315 t1316 (Ptr.to 2074 0) v8.NewStringType.kInternalized (cast Int32 ((5 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1314 t1315
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_name_string) t1313 t1314
+  let t1317 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1318 : Ptr ← alloc size_of_v8_Local_String
+  let t1319 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1320 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1319 t1320 (Ptr.to 8315 0) v8.NewStringType.kInternalized (cast Int32 ((11 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1318 t1319
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_named_curve_string) t1317 t1318
+  let t1321 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1322 : Ptr ← alloc size_of_v8_Local_String
+  let t1323 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1324 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1323 t1324 (Ptr.to 8316 0) v8.NewStringType.kInternalized (cast Int32 ((5 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1322 t1323
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_next_string) t1321 t1322
+  let t1325 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1326 : Ptr ← alloc size_of_v8_Local_String
+  let from_0_14 : Unit ← node.IsolateData.CreateProperties.from_0_14 outside through this isolate_scope handle_scope t1325 t1326 -- :0
+  return from_0_14
 
 /-- `node::IsolateData::CreateProperties`, src/env.cc:511 :0 -/
-def node.IsolateData.CreateProperties.from_0_18 (outside : Outside) (through : Through) (this : Ptr) (isolate_scope : Ptr) (handle_scope : Ptr) (t1597 : Ptr) (t1598 : Ptr) : M Unit := do
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_remaining_pages_string) t1597 t1598
-  let t1601 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1602 : Ptr ← alloc size_of_v8_Local_String
-  let t1603 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1604 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1603 t1604 (Ptr.to 8377 0) v8.NewStringType.kInternalized (cast Int32 ((7 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1602 t1603
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_rename_string) t1601 t1602
-  let t1605 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1606 : Ptr ← alloc size_of_v8_Local_String
-  let t1607 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1608 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1607 t1608 (Ptr.to 8378 0) v8.NewStringType.kInternalized (cast Int32 ((44 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1606 t1607
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_required_module_facade_url_string) t1605 t1606
-  let t1609 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1610 : Ptr ← alloc size_of_v8_Local_String
-  let t1611 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1612 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1611 t1612 (Ptr.to 8379 0) v8.NewStringType.kInternalized (cast Int32 ((94 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1610 t1611
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_required_module_facade_source_string) t1609 t1610
-  let t1613 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1614 : Ptr ← alloc size_of_v8_Local_String
-  let t1615 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1616 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1615 t1616 (Ptr.to 673 0) v8.NewStringType.kInternalized (cast Int32 ((8 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1614 t1615
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_require_string) t1613 t1614
-  let t1617 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1618 : Ptr ← alloc size_of_v8_Local_String
-  let t1619 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1620 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1619 t1620 (Ptr.to 8380 0) v8.NewStringType.kInternalized (cast Int32 ((9 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1618 t1619
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_resource_string) t1617 t1618
-  let t1621 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1622 : Ptr ← alloc size_of_v8_Local_String
-  let t1623 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1624 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1623 t1624 (Ptr.to 2989 0) v8.NewStringType.kInternalized (cast Int32 ((7 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1622 t1623
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_result_string) t1621 t1622
-  let t1625 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1626 : Ptr ← alloc size_of_v8_Local_String
-  let t1627 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1628 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1627 t1628 (Ptr.to 8381 0) v8.NewStringType.kInternalized (cast Int32 ((13 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1626 t1627
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_return_arrays_string) t1625 t1626
-  let t1629 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1630 : Ptr ← alloc size_of_v8_Local_String
-  let t1631 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1632 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1631 t1632 (Ptr.to 8382 0) v8.NewStringType.kInternalized (cast Int32 ((7 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1630 t1631
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_return_string) t1629 t1630
-  let t1633 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1634 : Ptr ← alloc size_of_v8_Local_String
-  let t1635 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1636 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1635 t1636 (Ptr.to 8383 0) v8.NewStringType.kInternalized (cast Int32 ((11 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1634 t1635
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_salt_length_string) t1633 t1634
-  let t1637 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1638 : Ptr ← alloc size_of_v8_Local_String
-  let t1639 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1640 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1639 t1640 (Ptr.to 8384 0) v8.NewStringType.kInternalized (cast Int32 ((10 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1638 t1639
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_secp256k1_string) t1637 t1638
-  let t1641 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1642 : Ptr ← alloc size_of_v8_Local_String
-  let t1643 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1644 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1643 t1644 (Ptr.to 8385 0) v8.NewStringType.kInternalized (cast Int32 ((7 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1642 t1643
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_search_string) t1641 t1642
-  let t1645 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1646 : Ptr ← alloc size_of_v8_Local_String
-  let t1647 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1648 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1647 t1648 (Ptr.to 6334 0) v8.NewStringType.kInternalized (cast Int32 ((11 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1646 t1647
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_servername_string) t1645 t1646
-  let t1649 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1650 : Ptr ← alloc size_of_v8_Local_String
-  let t1651 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1652 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1651 t1652 (Ptr.to 8386 0) v8.NewStringType.kInternalized (cast Int32 ((10 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1650 t1651
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_session_id_string) t1649 t1650
-  let t1653 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1654 : Ptr ← alloc size_of_v8_Local_String
-  let t1655 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1656 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1655 t1656 (Ptr.to 8387 0) v8.NewStringType.kInternalized (cast Int32 ((4 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1654 t1655
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_set_string) t1653 t1654
-  let t1657 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1658 : Ptr ← alloc size_of_v8_Local_String
-  let t1659 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1660 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1659 t1660 (Ptr.to 8388 0) v8.NewStringType.kInternalized (cast Int32 ((7 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1658 t1659
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_shared_string) t1657 t1658
-  let t1661 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1662 : Ptr ← alloc size_of_v8_Local_String
-  let t1663 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1664 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1663 t1664 (Ptr.to 8389 0) v8.NewStringType.kInternalized (cast Int32 ((6 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1662 t1663
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_shell_string) t1661 t1662
-  let t1665 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1666 : Ptr ← alloc size_of_v8_Local_String
-  let t1667 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1668 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1667 t1668 (Ptr.to 666 0) v8.NewStringType.kInternalized (cast Int32 ((7 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1666 t1667
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_signal_string) t1665 t1666
-  let from_0_19 : Unit ← node.IsolateData.CreateProperties.from_0_19 outside through this isolate_scope handle_scope -- :0
-  return from_0_19
+def node.IsolateData.CreateProperties.from_0_12 (outside : Outside) (through : Through) (this : Ptr) (isolate_scope : Ptr) (handle_scope : Ptr) : M Unit := do
+  let t1189 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1190 : Ptr ← alloc size_of_v8_Local_String
+  let t1191 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1192 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1191 t1192 (Ptr.to 8293 0) v8.NewStringType.kInternalized (cast Int32 ((4 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1190 t1191
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_jwk_kty_string) t1189 t1190
+  let t1193 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1194 : Ptr ← alloc size_of_v8_Local_String
+  let t1195 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1196 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1195 t1196 (Ptr.to 124 0) v8.NewStringType.kInternalized (cast Int32 ((2 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1194 t1195
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_jwk_n_string) t1193 t1194
+  let t1197 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1198 : Ptr ← alloc size_of_v8_Local_String
+  let t1199 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1200 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1199 t1200 (Ptr.to 8294 0) v8.NewStringType.kInternalized (cast Int32 ((4 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1198 t1199
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_jwk_oct_string) t1197 t1198
+  let t1201 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1202 : Ptr ← alloc size_of_v8_Local_String
+  let t1203 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1204 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1203 t1204 (Ptr.to 5352 0) v8.NewStringType.kInternalized (cast Int32 ((4 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1202 t1203
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_jwk_okp_string) t1201 t1202
+  let t1205 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1206 : Ptr ← alloc size_of_v8_Local_String
+  let t1207 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1208 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1207 t1208 (Ptr.to 8295 0) v8.NewStringType.kInternalized (cast Int32 ((4 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1206 t1207
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_jwk_oth_string) t1205 t1206
+  let t1209 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1210 : Ptr ← alloc size_of_v8_Local_String
+  let t1211 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1212 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1211 t1212 (Ptr.to 110 0) v8.NewStringType.kInternalized (cast Int32 ((2 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1210 t1211
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_jwk_p_string) t1209 t1210
+  let t1213 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1214 : Ptr ← alloc size_of_v8_Local_String
+  let t1215 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1216 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1215 t1216 (Ptr.to 121 0) v8.NewStringType.kInternalized (cast Int32 ((5 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1214 t1215
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_jwk_priv_string) t1213 t1214
+  let t1217 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1218 : Ptr ← alloc size_of_v8_Local_String
+  let t1219 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1220 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1219 t1220 (Ptr.to 123 0) v8.NewStringType.kInternalized (cast Int32 ((4 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1218 t1219
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_jwk_pub_string) t1217 t1218
+  let t1221 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1222 : Ptr ← alloc size_of_v8_Local_String
+  let t1223 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1224 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1223 t1224 (Ptr.to 111 0) v8.NewStringType.kInternalized (cast Int32 ((2 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1222 t1223
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_jwk_q_string) t1221 t1222
+  let t1225 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1226 : Ptr ← alloc size_of_v8_Local_String
+  let t1227 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1228 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1227 t1228 (Ptr.to 8296 0) v8.NewStringType.kInternalized (cast Int32 ((3 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1226 t1227
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_jwk_qi_string) t1225 t1226
+  let t1229 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1230 : Ptr ← alloc size_of_v8_Local_String
+  let t1231 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1232 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1231 t1232 (Ptr.to 225 0) v8.NewStringType.kInternalized (cast Int32 ((2 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1230 t1231
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_jwk_r_string) t1229 t1230
+  let t1233 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1234 : Ptr ← alloc size_of_v8_Local_String
+  let t1235 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1236 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1235 t1236 (Ptr.to 336 0) v8.NewStringType.kInternalized (cast Int32 ((4 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1234 t1235
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_jwk_rsa_string) t1233 t1234
+  let t1237 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1238 : Ptr ← alloc size_of_v8_Local_String
+  let t1239 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1240 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1239 t1240 (Ptr.to 8297 0) v8.NewStringType.kInternalized (cast Int32 ((2 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1238 t1239
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_jwk_t_string) t1237 t1238
+  let t1241 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1242 : Ptr ← alloc size_of_v8_Local_String
+  let t1243 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1244 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1243 t1244 (Ptr.to 8298 0) v8.NewStringType.kInternalized (cast Int32 ((2 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1242 t1243
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_jwk_x_string) t1241 t1242
+  let t1245 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1246 : Ptr ← alloc size_of_v8_Local_String
+  let t1247 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1248 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1247 t1248 (Ptr.to 8299 0) v8.NewStringType.kInternalized (cast Int32 ((2 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1246 t1247
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_jwk_y_string) t1245 t1246
+  let t1249 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1250 : Ptr ← alloc size_of_v8_Local_String
+  let t1251 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1252 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1251 t1252 (Ptr.to 8300 0) v8.NewStringType.kInternalized (cast Int32 ((11 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1250 t1251
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_kill_signal_string) t1249 t1250
+  let t1253 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1254 : Ptr ← alloc size_of_v8_Local_String
+  let t1255 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1256 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1255 t1256 (Ptr.to 8301 0) v8.NewStringType.kInternalized (cast Int32 ((5 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1254 t1255
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_kind_string) t1253 t1254
+  let t1257 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let from_0_13 : Unit ← node.IsolateData.CreateProperties.from_0_13 outside through this isolate_scope handle_scope t1257 -- :0
+  return from_0_13
 
 /-- `node::IsolateData::CreateProperties`, src/env.cc:511 :0 -/
-def node.IsolateData.CreateProperties.from_0_17 (outside : Outside) (through : Through) (this : Ptr) (isolate_scope : Ptr) (handle_scope : Ptr) (t1529 : Ptr) (t1530 : Ptr) (t1531 : Ptr) : M Unit := do
-  v8.MaybeLocal_String.ToLocalChecked outside t1530 t1531
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_port2_string) t1529 t1530
-  let t1533 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1534 : Ptr ← alloc size_of_v8_Local_String
-  let t1535 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1536 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1535 t1536 (Ptr.to 1924 0) v8.NewStringType.kInternalized (cast Int32 ((5 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1534 t1535
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_port_string) t1533 t1534
-  let t1537 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1538 : Ptr ← alloc size_of_v8_Local_String
-  let t1539 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1540 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1539 t1540 (Ptr.to 672 0) v8.NewStringType.kInternalized (cast Int32 ((12 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1538 t1539
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_primordials_string) t1537 t1538
-  let t1541 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1542 : Ptr ← alloc size_of_v8_Local_String
-  let t1543 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1544 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1543 t1544 (Ptr.to 661 0) v8.NewStringType.kInternalized (cast Int32 ((8 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1542 t1543
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_process_string) t1541 t1542
-  let t1545 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1546 : Ptr ← alloc size_of_v8_Local_String
-  let t1547 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1548 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1547 t1548 (Ptr.to 8366 0) v8.NewStringType.kInternalized (cast Int32 ((9 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1546 t1547
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_progress_string) t1545 t1546
-  let t1549 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1550 : Ptr ← alloc size_of_v8_Local_String
-  let t1551 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1552 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1551 t1552 (Ptr.to 8367 0) v8.NewStringType.kInternalized (cast Int32 ((8 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1550 t1551
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_promise_string) t1549 t1550
-  let t1553 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1554 : Ptr ← alloc size_of_v8_Local_String
-  let t1555 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1556 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1555 t1556 (Ptr.to 8368 0) v8.NewStringType.kInternalized (cast Int32 ((9 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1554 t1555
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_protocol_string) t1553 t1554
-  let t1557 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1558 : Ptr ← alloc size_of_v8_Local_String
-  let t1559 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1560 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1559 t1560 (Ptr.to 846 0) v8.NewStringType.kInternalized (cast Int32 ((10 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1558 t1559
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_prototype_string) t1557 t1558
-  let t1561 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1562 : Ptr ← alloc size_of_v8_Local_String
-  let t1563 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1564 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1563 t1564 (Ptr.to 8369 0) v8.NewStringType.kInternalized (cast Int32 ((4 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1562 t1563
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_psk_string) t1561 t1562
-  let t1565 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1566 : Ptr ← alloc size_of_v8_Local_String
-  let t1567 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1568 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1567 t1568 (Ptr.to 8370 0) v8.NewStringType.kInternalized (cast Int32 ((15 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1566 t1567
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_public_exponent_string) t1565 t1566
-  let t1569 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1570 : Ptr ← alloc size_of_v8_Local_String
-  let t1571 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1572 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1571 t1572 (Ptr.to 8371 0) v8.NewStringType.kInternalized (cast Int32 ((5 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1570 t1571
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_rate_string) t1569 t1570
-  let t1573 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1574 : Ptr ← alloc size_of_v8_Local_String
-  let t1575 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1576 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1575 t1576 (Ptr.to 7089 0) v8.NewStringType.kInternalized (cast Int32 ((4 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1574 t1575
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_raw_string) t1573 t1574
-  let t1577 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1578 : Ptr ← alloc size_of_v8_Local_String
-  let t1579 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1580 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1579 t1580 (Ptr.to 8372 0) v8.NewStringType.kInternalized (cast Int32 ((5 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1578 t1579
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_rdns_string) t1577 t1578
-  let t1581 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1582 : Ptr ← alloc size_of_v8_Local_String
-  let t1583 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1584 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1583 t1584 (Ptr.to 8373 0) v8.NewStringType.kInternalized (cast Int32 ((16 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1582 t1583
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_read_host_object_string) t1581 t1582
-  let t1585 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1586 : Ptr ← alloc size_of_v8_Local_String
-  let t1587 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1588 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1587 t1588 (Ptr.to 8374 0) v8.NewStringType.kInternalized (cast Int32 ((9 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1586 t1587
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_readable_string) t1585 t1586
-  let t1589 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1590 : Ptr ← alloc size_of_v8_Local_String
-  let t1591 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1592 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1591 t1592 (Ptr.to 8375 0) v8.NewStringType.kInternalized (cast Int32 ((12 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1590 t1591
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_read_bigints_string) t1589 t1590
-  let t1593 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1594 : Ptr ← alloc size_of_v8_Local_String
-  let t1595 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1596 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1595 t1596 (Ptr.to 7000 0) v8.NewStringType.kInternalized (cast Int32 ((7 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1594 t1595
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_reason_string) t1593 t1594
-  let t1597 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1598 : Ptr ← alloc size_of_v8_Local_String
-  let t1599 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1600 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1599 t1600 (Ptr.to 8376 0) v8.NewStringType.kInternalized (cast Int32 ((15 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1598 t1599
-  let from_0_18 : Unit ← node.IsolateData.CreateProperties.from_0_18 outside through this isolate_scope handle_scope t1597 t1598 -- :0
-  return from_0_18
+def node.IsolateData.CreateProperties.from_0_11 (outside : Outside) (through : Through) (this : Ptr) (isolate_scope : Ptr) (handle_scope : Ptr) (t1117 : Ptr) (t1118 : Ptr) : M Unit := do
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_inherit_string) t1117 t1118
+  let t1121 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1122 : Ptr ← alloc size_of_v8_Local_String
+  let t1123 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1124 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1123 t1124 (Ptr.to 8280 0) v8.NewStringType.kInternalized (cast Int32 ((6 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1122 t1123
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_input_string) t1121 t1122
+  let t1125 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1126 : Ptr ← alloc size_of_v8_Local_String
+  let t1127 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1128 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1127 t1128 (Ptr.to 8281 0) v8.NewStringType.kInternalized (cast Int32 ((21 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1126 t1127
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_internal_crypto_keys_string) t1125 t1126
+  let t1129 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1130 : Ptr ← alloc size_of_v8_Local_String
+  let t1131 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1132 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1131 t1132 (Ptr.to 8282 0) v8.NewStringType.kInternalized (cast Int32 ((8 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1130 t1131
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_inverse_string) t1129 t1130
+  let t1133 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1134 : Ptr ← alloc size_of_v8_Local_String
+  let t1135 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1136 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1135 t1136 (Ptr.to 8283 0) v8.NewStringType.kInternalized (cast Int32 ((5 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1134 t1135
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_ipv4_string) t1133 t1134
+  let t1137 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1138 : Ptr ← alloc size_of_v8_Local_String
+  let t1139 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1140 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1139 t1140 (Ptr.to 8284 0) v8.NewStringType.kInternalized (cast Int32 ((5 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1138 t1139
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_ipv6_string) t1137 t1138
+  let t1141 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1142 : Ptr ← alloc size_of_v8_Local_String
+  let t1143 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1144 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1143 t1144 (Ptr.to 8285 0) v8.NewStringType.kInternalized (cast Int32 ((10 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1142 t1143
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_isclosing_string) t1141 t1142
+  let t1145 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1146 : Ptr ← alloc size_of_v8_Local_String
+  let t1147 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1148 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1147 t1148 (Ptr.to 8286 0) v8.NewStringType.kInternalized (cast Int32 ((18 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1146 t1147
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_issuercert_string) t1145 t1146
+  let t1149 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1150 : Ptr ← alloc size_of_v8_Local_String
+  let t1151 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1152 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1151 t1152 (Ptr.to 8287 0) v8.NewStringType.kInternalized (cast Int32 ((9 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1150 t1151
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_iterator_string) t1149 t1150
+  let t1153 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1154 : Ptr ← alloc size_of_v8_Local_String
+  let t1155 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1156 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1155 t1156 (Ptr.to 5353 0) v8.NewStringType.kInternalized (cast Int32 ((4 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1154 t1155
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_jwk_akp_string) t1153 t1154
+  let t1157 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1158 : Ptr ← alloc size_of_v8_Local_String
+  let t1159 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1160 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1159 t1160 (Ptr.to 8288 0) v8.NewStringType.kInternalized (cast Int32 ((4 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1158 t1159
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_jwk_alg_string) t1157 t1158
+  let t1161 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1162 : Ptr ← alloc size_of_v8_Local_String
+  let t1163 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1164 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1163 t1164 (Ptr.to 8289 0) v8.NewStringType.kInternalized (cast Int32 ((4 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1162 t1163
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_jwk_crv_string) t1161 t1162
+  let t1165 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1166 : Ptr ← alloc size_of_v8_Local_String
+  let t1167 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1168 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1167 t1168 (Ptr.to 126 0) v8.NewStringType.kInternalized (cast Int32 ((2 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1166 t1167
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_jwk_d_string) t1165 t1166
+  let t1169 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1170 : Ptr ← alloc size_of_v8_Local_String
+  let t1171 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1172 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1171 t1172 (Ptr.to 8290 0) v8.NewStringType.kInternalized (cast Int32 ((3 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1170 t1171
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_jwk_dp_string) t1169 t1170
+  let t1173 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1174 : Ptr ← alloc size_of_v8_Local_String
+  let t1175 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1176 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1175 t1176 (Ptr.to 8291 0) v8.NewStringType.kInternalized (cast Int32 ((3 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1174 t1175
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_jwk_dq_string) t1173 t1174
+  let t1177 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1178 : Ptr ← alloc size_of_v8_Local_String
+  let t1179 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1180 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1179 t1180 (Ptr.to 125 0) v8.NewStringType.kInternalized (cast Int32 ((2 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1178 t1179
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_jwk_e_string) t1177 t1178
+  let t1181 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1182 : Ptr ← alloc size_of_v8_Local_String
+  let t1183 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1184 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1183 t1184 (Ptr.to 340 0) v8.NewStringType.kInternalized (cast Int32 ((3 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1182 t1183
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_jwk_ec_string) t1181 t1182
+  let t1185 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1186 : Ptr ← alloc size_of_v8_Local_String
+  let t1187 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1188 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1187 t1188 (Ptr.to 8292 0) v8.NewStringType.kInternalized (cast Int32 ((2 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1186 t1187
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_jwk_k_string) t1185 t1186
+  let from_0_12 : Unit ← node.IsolateData.CreateProperties.from_0_12 outside through this isolate_scope handle_scope -- :0
+  return from_0_12
 
 /-- `node::IsolateData::CreateProperties`, src/env.cc:511 :0 -/
-def node.IsolateData.CreateProperties.from_0_16 (outside : Outside) (through : Through) (this : Ptr) (isolate_scope : Ptr) (handle_scope : Ptr) (t1461 : Ptr) (t1462 : Ptr) (t1463 : Ptr) (t1464 : Ptr) : M Unit := do
-  outside.v8.v8_String_NewFromOneByte t1463 t1464 (Ptr.to 8349 0) v8.NewStringType.kInternalized (cast Int32 ((6 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1462 t1463
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_p384_string) t1461 t1462
-  let t1465 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1466 : Ptr ← alloc size_of_v8_Local_String
-  let t1467 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1468 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1467 t1468 (Ptr.to 8350 0) v8.NewStringType.kInternalized (cast Int32 ((6 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1466 t1467
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_p521_string) t1465 t1466
-  let t1469 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1470 : Ptr ← alloc size_of_v8_Local_String
-  let t1471 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1472 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1471 t1472 (Ptr.to 8351 0) v8.NewStringType.kInternalized (cast Int32 ((11 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1470 t1471
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_parameters_string) t1469 t1470
-  let t1473 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1474 : Ptr ← alloc size_of_v8_Local_String
-  let t1475 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1476 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1475 t1476 (Ptr.to 8352 0) v8.NewStringType.kInternalized (cast Int32 ((12 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1474 t1475
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_parse_error_string) t1473 t1474
-  let t1477 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1478 : Ptr ← alloc size_of_v8_Local_String
-  let t1479 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1480 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1479 t1480 (Ptr.to 8353 0) v8.NewStringType.kInternalized (cast Int32 ((9 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1478 t1479
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_password_string) t1477 t1478
-  let t1481 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1482 : Ptr ← alloc size_of_v8_Local_String
-  let t1483 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1484 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1483 t1484 (Ptr.to 8354 0) v8.NewStringType.kInternalized (cast Int32 ((5 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1482 t1483
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_path_string) t1481 t1482
-  let t1485 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1486 : Ptr ← alloc size_of_v8_Local_String
-  let t1487 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1488 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1487 t1488 (Ptr.to 8355 0) v8.NewStringType.kInternalized (cast Int32 ((9 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1486 t1487
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_pathname_string) t1485 t1486
-  let t1489 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1490 : Ptr ← alloc size_of_v8_Local_String
-  let t1491 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1492 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1491 t1492 (Ptr.to 8356 0) v8.NewStringType.kInternalized (cast Int32 ((14 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1490 t1491
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_pending_handle_string) t1489 t1490
-  let t1493 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1494 : Ptr ← alloc size_of_v8_Local_String
-  let t1495 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1496 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1495 t1496 (Ptr.to 8357 0) v8.NewStringType.kInternalized (cast Int32 ((11 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1494 t1495
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_permission_string) t1493 t1494
-  let t1497 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1498 : Ptr ← alloc size_of_v8_Local_String
-  let t1499 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1500 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1499 t1500 (Ptr.to 8358 0) v8.NewStringType.kInternalized (cast Int32 ((6 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1498 t1499
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_phase_string) t1497 t1498
-  let t1501 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1502 : Ptr ← alloc size_of_v8_Local_String
-  let t1503 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1504 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1503 t1504 (Ptr.to 8359 0) v8.NewStringType.kInternalized (cast Int32 ((4 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1502 t1503
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_pid_string) t1501 t1502
-  let t1505 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1506 : Ptr ← alloc size_of_v8_Local_String
-  let t1507 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1508 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1507 t1508 (Ptr.to 8360 0) v8.NewStringType.kInternalized (cast Int32 ((8 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1506 t1507
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_pointer_string) t1505 t1506
-  let t1509 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1510 : Ptr ← alloc size_of_v8_Local_String
-  let t1511 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1512 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1511 t1512 (Ptr.to 8361 0) v8.NewStringType.kInternalized (cast Int32 ((8 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1510 t1511
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_ping_rtt_string) t1509 t1510
-  let t1513 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1514 : Ptr ← alloc size_of_v8_Local_String
-  let t1515 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1516 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1515 t1516 (Ptr.to 8362 0) v8.NewStringType.kInternalized (cast Int32 ((11 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1514 t1515
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_pipe_source_string) t1513 t1514
-  let t1517 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1518 : Ptr ← alloc size_of_v8_Local_String
-  let t1519 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1520 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1519 t1520 (Ptr.to 658 0) v8.NewStringType.kInternalized (cast Int32 ((5 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1518 t1519
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_pipe_string) t1517 t1518
-  let t1521 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1522 : Ptr ← alloc size_of_v8_Local_String
-  let t1523 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1524 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1523 t1524 (Ptr.to 8363 0) v8.NewStringType.kInternalized (cast Int32 ((11 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1522 t1523
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_pipe_target_string) t1521 t1522
-  let t1525 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1526 : Ptr ← alloc size_of_v8_Local_String
-  let t1527 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1528 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1527 t1528 (Ptr.to 8364 0) v8.NewStringType.kInternalized (cast Int32 ((6 : UInt64) - (cast UInt64 (1 : Int32))))
-  v8.MaybeLocal_String.ToLocalChecked outside t1526 t1527
-  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_port1_string) t1525 t1526
-  let t1529 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  let t1530 : Ptr ← alloc size_of_v8_Local_String
-  let t1531 : Ptr ← alloc size_of_v8_MaybeLocal_String
-  let t1532 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-  outside.v8.v8_String_NewFromOneByte t1531 t1532 (Ptr.to 8365 0) v8.NewStringType.kInternalized (cast Int32 ((6 : UInt64) - (cast UInt64 (1 : Int32))))
-  let from_0_17 : Unit ← node.IsolateData.CreateProperties.from_0_17 outside through this isolate_scope handle_scope t1529 t1530 t1531 -- :0
-  return from_0_17
+def node.IsolateData.CreateProperties.from_0_10 (outside : Outside) (through : Through) (this : Ptr) (isolate_scope : Ptr) (handle_scope : Ptr) (t1049 : Ptr) (t1050 : Ptr) (t1051 : Ptr) : M Unit := do
+  v8.MaybeLocal_String.ToLocalChecked outside t1050 t1051
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_groups_string) t1049 t1050
+  let t1053 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1054 : Ptr ← alloc size_of_v8_Local_String
+  let t1055 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1056 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1055 t1056 (Ptr.to 8267 0) v8.NewStringType.kInternalized (cast Int32 ((16 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1054 t1055
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_has_regexp_groups_string) t1053 t1054
+  let t1057 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1058 : Ptr ← alloc size_of_v8_Local_String
+  let t1059 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1060 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1059 t1060 (Ptr.to 8268 0) v8.NewStringType.kInternalized (cast Int32 ((17 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1058 t1059
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_has_top_level_await_string) t1057 t1058
+  let t1061 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1062 : Ptr ← alloc size_of_v8_Local_String
+  let t1063 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1064 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1063 t1064 (Ptr.to 8269 0) v8.NewStringType.kInternalized (cast Int32 ((5 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1062 t1063
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_hash_string) t1061 t1062
+  let t1065 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1066 : Ptr ← alloc size_of_v8_Local_String
+  let t1067 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1068 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1067 t1068 (Ptr.to 6263 0) v8.NewStringType.kInternalized (cast Int32 ((3 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1066 t1067
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_h2_string) t1065 t1066
+  let t1069 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1070 : Ptr ← alloc size_of_v8_Local_String
+  let t1071 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1072 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1071 t1072 (Ptr.to 656 0) v8.NewStringType.kInternalized (cast Int32 ((7 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1070 t1071
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_handle_string) t1069 t1070
+  let t1073 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1074 : Ptr ← alloc size_of_v8_Local_String
+  let t1075 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1076 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1075 t1076 (Ptr.to 8270 0) v8.NewStringType.kInternalized (cast Int32 ((14 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1074 t1075
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_hash_algorithm_string) t1073 t1074
+  let t1077 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1078 : Ptr ← alloc size_of_v8_Local_String
+  let t1079 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1080 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1079 t1080 (Ptr.to 8271 0) v8.NewStringType.kInternalized (cast Int32 ((9 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1078 t1079
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_help_text_string) t1077 t1078
+  let t1081 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1082 : Ptr ← alloc size_of_v8_Local_String
+  let t1083 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1084 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1083 t1084 (Ptr.to 8272 0) v8.NewStringType.kInternalized (cast Int32 ((8 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1082 t1083
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_homedir_string) t1081 t1082
+  let t1085 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1086 : Ptr ← alloc size_of_v8_Local_String
+  let t1087 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1088 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1087 t1088 (Ptr.to 8273 0) v8.NewStringType.kInternalized (cast Int32 ((5 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1086 t1087
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_host_string) t1085 t1086
+  let t1089 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1090 : Ptr ← alloc size_of_v8_Local_String
+  let t1091 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1092 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1091 t1092 (Ptr.to 1947 0) v8.NewStringType.kInternalized (cast Int32 ((9 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1090 t1091
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_hostname_string) t1089 t1090
+  let t1093 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1094 : Ptr ← alloc size_of_v8_Local_String
+  let t1095 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1096 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1095 t1096 (Ptr.to 8274 0) v8.NewStringType.kInternalized (cast Int32 ((5 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1094 t1095
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_href_string) t1093 t1094
+  let t1097 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1098 : Ptr ← alloc size_of_v8_Local_String
+  let t1099 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1100 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1099 t1100 (Ptr.to 6264 0) v8.NewStringType.kInternalized (cast Int32 ((9 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1098 t1099
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_http_1_1_string) t1097 t1098
+  let t1101 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1102 : Ptr ← alloc size_of_v8_Local_String
+  let t1103 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1104 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1103 t1104 (Ptr.to 8275 0) v8.NewStringType.kInternalized (cast Int32 ((3 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1102 t1103
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_id_string) t1101 t1102
+  let t1105 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1106 : Ptr ← alloc size_of_v8_Local_String
+  let t1107 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1108 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1107 t1108 (Ptr.to 8276 0) v8.NewStringType.kInternalized (cast Int32 ((9 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1106 t1107
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_identity_string) t1105 t1106
+  let t1109 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1110 : Ptr ← alloc size_of_v8_Local_String
+  let t1111 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1112 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1111 t1112 (Ptr.to 8277 0) v8.NewStringType.kInternalized (cast Int32 ((11 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1110 t1111
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_ignore_case_string) t1109 t1110
+  let t1113 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1114 : Ptr ← alloc size_of_v8_Local_String
+  let t1115 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1116 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1115 t1116 (Ptr.to 8278 0) v8.NewStringType.kInternalized (cast Int32 ((7 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1114 t1115
+  v8.Eternal_String.Set outside (this +ₚ at_node_IsolateData_ignore_string) t1113 t1114
+  let t1117 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  let t1118 : Ptr ← alloc size_of_v8_Local_String
+  let t1119 : Ptr ← alloc size_of_v8_MaybeLocal_String
+  let t1120 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+  outside.v8.v8_String_NewFromOneByte t1119 t1120 (Ptr.to 8279 0) v8.NewStringType.kInternalized (cast Int32 ((8 : UInt64) - (cast UInt64 (1 : Int32))))
+  v8.MaybeLocal_String.ToLocalChecked outside t1118 t1119
+  let from_0_11 : Unit ← node.IsolateData.CreateProperties.from_0_11 outside through this isolate_scope handle_scope t1117 t1118 -- :0
+  return from_0_11
 
 end NodeProgram.Gen

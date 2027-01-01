@@ -3,7 +3,6 @@ import NodeProgram.Gen.LibraryStringView
 import NodeProgram.Gen.LibraryFunctionalFunctionHeader
 import NodeProgram.Gen.SrcCryptoCryptoCipher
 import NodeProgram.Gen.SrcCryptoCryptoX509
-import NodeProgram.Gen.SrcNodeWorker
 import NodeProgram.Gen.SrcCryptoCryptoEc
 import NodeProgram.Gen.SrcCryptoCryptoRandom
 import NodeProgram.Gen.SrcApiEnvironment2
@@ -36,6 +35,23 @@ def std.invoke_void_return_wrapper.call (through : Through) (args : Ptr) (args' 
 /-- `std::__invoke_r`, __type_traits/invoke.h:272 -/
 def std.invoke_r (through : Through) (args : Ptr) (args' : Ptr) (args'2 : Ptr) : M Unit := do
   std.invoke_void_return_wrapper.call through args args' args'2 -- :273
+  return ()
+
+/-- `std::__invoke`, __type_traits/invoke.h:177 -/
+def std.invoke_2 (f : Ptr) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :179
+  let t2 : Ptr ← load Ptr args
+  std.basic_string_view_char_char_traits.basic_string_view_351 t1 t2
+  CipherBase.GetCiphers.operatorCall f t1
+  return ()
+
+/-- `std::__invoke_void_return_wrapper::__call`, __type_traits/invoke.h:250 -/
+def std.invoke_void_return_wrapper.call_2 (args : Ptr) (args' : Ptr) : M Unit := do
+  std.invoke_2 args args' -- :251
+
+/-- `std::__invoke_r`, __type_traits/invoke.h:272 -/
+def std.invoke_r_2 (args : Ptr) (args' : Ptr) : M Unit := do
+  std.invoke_void_return_wrapper.call_2 args args' -- :273
   return ()
 
 /-- `std::__invoke`, __type_traits/invoke.h:177 -/
@@ -586,21 +602,5 @@ def std.invoke_void_return_wrapper_int_0.call (outside : Outside) (through : Thr
 def std.invoke_r_42 (outside : Outside) (through : Through) (args : Ptr) (args' : Ptr) : M Int32 := do
   let t1 : Int32 ← std.invoke_void_return_wrapper_int_0.call outside through args args' -- :273
   return t1
-
-/-- `std::__invoke`, __type_traits/invoke.h:177 -/
-def std.invoke_44 (through : Through) (result : Ptr) (f : Ptr) (args : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr args -- :179
-  Worker.New.operatorCall through result f t1
-  return ()
-
-/-- `std::__invoke_void_return_wrapper::__call`, __type_traits/invoke.h:242 -/
-def std.invoke_void_return_wrapper_string_0.call_2 (through : Through) (result : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
-  std.invoke_44 through result args args' -- :243
-  return ()
-
-/-- `std::__invoke_r`, __type_traits/invoke.h:272 -/
-def std.invoke_r_44 (through : Through) (result : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
-  std.invoke_void_return_wrapper_string_0.call_2 through result args args' -- :273
-  return ()
 
 end NodeProgram.Gen

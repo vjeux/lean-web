@@ -6,9 +6,10 @@ import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
 import NodeProgram.Gen.SrcBaseObjectInlHeader3
 import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader3
-import NodeProgram.Gen.SrcNodeErrorsHeader4
-import NodeProgram.Gen.SrcUtilHeader5
+import NodeProgram.Gen.SrcUtilHeader4
 import NodeProgram.Gen.SrcNodeWasi3
+import NodeProgram.Gen.SrcNodeErrorsHeader7
+import NodeProgram.Gen.SrcNodeWasi5
 import NodeProgram.Gen.SrcNodeWasi6
 
 /-! Node's C++, function by function (spec 021 FR25). -/

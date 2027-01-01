@@ -3,6 +3,7 @@ import NodeProgram.Gen.LibraryStringView
 import NodeProgram.Gen.LibraryIteratorWrapIterHeader
 import NodeProgram.Gen.DepsV8IncludeV8HandleBaseHeader
 import NodeProgram.Gen.LibraryString2
+import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader
 import NodeProgram.Gen.SrcUtilHeader
 import NodeProgram.Gen.SrcBaseObjectInlHeader
@@ -13,39 +14,36 @@ import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.DepsNcryptoNcrypto
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcUtilInlHeader3
-import NodeProgram.Gen.DepsV8IncludeV8MemorySpanHeader
-import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcEnvInlHeader
-import NodeProgram.Gen.SrcUtilInlHeader4
 import NodeProgram.Gen.SrcUtilHeader2
+import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.DepsUvSrcInet
 import NodeProgram.Gen.SrcUtilHeader3
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
 import NodeProgram.Gen.LibraryOptional2
 import NodeProgram.Gen.LibraryArray
 import NodeProgram.Gen.LibraryLimits
-import NodeProgram.Gen.LibraryFunctionalFunctionHeader
 import NodeProgram.Gen.SrcUtil2
 import NodeProgram.Gen.SrcNodeBuffer2
 import NodeProgram.Gen.SrcBaseObjectInlHeader3
-import NodeProgram.Gen.LibraryVectorVectorHeader3
 import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.SrcNodeErrorsHeader2
+import NodeProgram.Gen.LibraryVectorVectorHeader3
 import NodeProgram.Gen.SrcBaseObjectInlHeader4
 import NodeProgram.Gen.DepsNcryptoNcrypto2
+import NodeProgram.Gen.DepsNcryptoNcryptoHeader2
 import NodeProgram.Gen.DepsNcryptoNcrypto3
 import NodeProgram.Gen.SrcBaseObjectHeader2
-import NodeProgram.Gen.SrcCryptoCryptoKeys
 import NodeProgram.Gen.SrcCryptoCryptoX509
-import NodeProgram.Gen.DepsNcryptoNcrypto4
+import NodeProgram.Gen.SrcMemoryTrackerInlHeader2
+import NodeProgram.Gen.DepsNcryptoNcryptoHeader3
+import NodeProgram.Gen.SrcEnvInlHeader3
 import NodeProgram.Gen.DepsNcryptoNcrypto5
-import NodeProgram.Gen.DepsNcryptoNcryptoHeader5
 import NodeProgram.Gen.SrcCryptoCryptoX509Header
 import NodeProgram.Gen.DepsNcryptoNcrypto9
 import NodeProgram.Gen.DepsNcryptoNcrypto10
-import NodeProgram.Gen.DepsNcryptoNcrypto11
+import NodeProgram.Gen.LibraryMemoryUniquePtrHeader9
 import NodeProgram.Gen.SrcCryptoCryptoUtil3
-import NodeProgram.Gen.DepsNcryptoNcrypto13
 import NodeProgram.Gen.SrcCryptoCryptoCommon
 import NodeProgram.Gen.SrcCryptoCryptoX5092
 
@@ -58,184 +56,211 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
-/-- `node::crypto::(anonymous namespace)::X509ToObject`, src/crypto/crypto_x509.cc:1249 :1316 -/
-def crypto.unnamed.X509ToObject.from_1316 (outside : Outside) (through : Through) (result : Ptr) (cert : Ptr) (at_env : Ptr) (scope : Ptr) (tmpl : Ptr) (values : Ptr) : M Unit := do
-  let t54 : Ptr ← alloc size_of_node_crypto_unnamed_X509ToObject -- :1316
-  store t54 cert
-  let t55 : Bool ← unnamed.X509ToObject.operatorCall_3 outside t54
-  let mut has_public_key : Bool := t55
-  if (!has_public_key) then -- :1320
-    let t56 : Ptr ← alloc size_of_v8_MaybeLocal_Object -- :1321
-    let t57 : Ptr ← alloc size_of_v8_Local_Context
-    let t58 : Ptr ← load Ptr at_env
-    node.Environment.context through t57 t58
-    let t59 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
-    v8.Local_DictionaryTemplate.Local_360 t59 tmpl
-    let t60 : Ptr ← alloc size_of_v8_MemorySpan_MaybeLocal
-    v8.MemorySpan_MaybeLocal.MemorySpan_117_8 t60 values
-    node.NewDictionaryInstance outside t56 t57 t59 t60
-    v8.EscapableHandleScope.EscapeMaybe outside result scope t56
-    v8.EscapableHandleScope.end_EscapableHandleScope outside scope
+/-- `node::crypto::X509Certificate::New`, src/crypto/crypto_x509.cc:1571 -/
+def crypto.X509Certificate.New_1571 (outside : Outside) (through : Through) (result : Ptr) (env : Ptr) (cert : Ptr) (issuer_chain : Ptr) (issuers_start : Int32) : M Unit := do
+  let mut env' : Ptr := env
+  let mut issuer_chain' : Ptr := issuer_chain
+  let mut issuers_start' : Int32 := issuers_start
+  let t1 : Bool ← ncrypto.X509Pointer.operator_bool cert -- :1575
+  if (!t1) then
+    zero size_of_v8_MaybeLocal_Object result
+    v8.MaybeLocal_Object.MaybeLocal_739 result
     return ()
-  let t61 : Ptr ← alloc size_of_std_function_9 -- :1325
-  let t62 : Ptr ← alloc size_of_node_crypto_unnamed_X509ToObject_type
-  store t62 values
-  store (t62 +ₚ 8) at_env
-  std.function.function_952_7 t61 t62
-  let t63 : Bool ← ncrypto.X509View.ifRsa outside through cert t61
-  std.function.end_function through t61
-  let t64 : Ptr ← alloc size_of_std_function_10 -- :1337
-  let t65 : Ptr ← alloc size_of_node_crypto_unnamed_X509ToObject_type
-  store t65 values
-  store (t65 +ₚ 8) at_env
-  std.function.function_952_8 t64 t65
-  let t66 : Bool ← ncrypto.X509View.ifEc outside through cert t64
-  std.function.end_function through t64
-  let t67 : Ptr ← alloc size_of_v8_MaybeLocal_Object -- :1354
-  let t68 : Ptr ← alloc size_of_v8_Local_Context
-  let t69 : Ptr ← load Ptr at_env
-  node.Environment.context through t68 t69
-  let t70 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
-  v8.Local_DictionaryTemplate.Local_360 t70 tmpl
-  let t71 : Ptr ← alloc size_of_v8_MemorySpan_MaybeLocal
-  v8.MemorySpan_MaybeLocal.MemorySpan_117_8 t71 values
-  node.NewDictionaryInstance outside t67 t68 t70 t71
-  v8.EscapableHandleScope.EscapeMaybe outside result scope t67
-  v8.EscapableHandleScope.end_EscapableHandleScope outside scope
+  let snapshot : Ptr ← alloc size_of_std_shared_ptr_X509CertificateSnapshot -- :1577
+  let t2 : Ptr ← alloc size_of_ncrypto_X509View
+  ncrypto.X509Pointer.view t2 cert
+  crypto.X509CertificateSnapshot.Create_109 outside snapshot t2 issuer_chain' issuers_start'
+  let t3 : Bool ← std.shared_ptr_Data.operator_bool snapshot -- :1579
+  if (!t3) then
+    let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :1580
+    std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 7034 0)
+    node.THROW_ERR_CRYPTO_OPERATION_FAILED outside through env' t4
+    zero size_of_v8_MaybeLocal_Object result -- :1582
+    v8.MaybeLocal_Object.MaybeLocal_739 result
+    std.shared_ptr_EnvironmentOptions.end_shared_ptr through snapshot
+    return ()
+  let parsed : Ptr ← alloc size_of_ncrypto_X509Pointer -- :1588
+  let t5 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore snapshot
+  crypto.X509CertificateSnapshot.Parse outside through parsed t5 (cast UInt64 (0 : Int32))
+  let t6 : Bool ← ncrypto.X509Pointer.operator_bool parsed -- :1589
+  if (!t6) then
+    let t7 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :1590
+    std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 7022 0)
+    node.THROW_ERR_CRYPTO_OPERATION_FAILED outside through env' t7
+    zero size_of_v8_MaybeLocal_Object result -- :1592
+    v8.MaybeLocal_Object.MaybeLocal_739 result
+    ncrypto.X509Pointer.end_X509Pointer through parsed
+    std.shared_ptr_EnvironmentOptions.end_shared_ptr through snapshot
+    return ()
+  let t8 : Ptr ← alloc size_of_std_shared_ptr_ManagedX509 -- :1594
+  let t9 : Ptr ← alloc size_of_ncrypto_X509Pointer
+  ncrypto.X509Pointer.X509Pointer_1399 through t9 parsed
+  crypto.ManagedX509.Adopt through t8 t9
+  let t10 : Ptr ← alloc size_of_std_shared_ptr_X509CertificateSnapshot
+  std.shared_ptr_Data.shared_ptr_484 t10 snapshot
+  crypto.X509Certificate.New_1597 outside through result env' t8 t10 (cast UInt64 (0 : Int32))
+  std.shared_ptr_EnvironmentOptions.end_shared_ptr through t10
+  std.shared_ptr_EnvironmentOptions.end_shared_ptr through t8
+  ncrypto.X509Pointer.end_X509Pointer through t9
+  ncrypto.X509Pointer.end_X509Pointer through parsed
+  std.shared_ptr_EnvironmentOptions.end_shared_ptr through snapshot
   return ()
 
-/-- `node::crypto::(anonymous namespace)::X509ToObject`, src/crypto/crypto_x509.cc:1249 -/
-def crypto.unnamed.X509ToObject (outside : Outside) (through : Through) (result : Ptr) (env : Ptr) (cert : Ptr) : M Unit := do
-  let at_env : Ptr ← alloc 8
-  store at_env env
-  let scope : Ptr ← alloc size_of_v8_EscapableHandleScope -- :1250
-  let t1 : Ptr ← load Ptr at_env
-  let t2 : Ptr ← node.Environment.isolate t1
-  v8.EscapableHandleScope.EscapableHandleScope_840 outside scope t2
-  let tmpl : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :1252
-  let t3 : Ptr ← load Ptr at_env
-  node.Environment.x509_dictionary_template tmpl t3
-  let t4 : Bool ← api_internal.IndirectHandleBase.IsEmpty tmpl -- :1253
-  if t4 then
-    let t5 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :1275
-    let t6 : Ptr ← load Ptr at_env
-    let t7 : Ptr ← node.Environment.isolate t6
-    let t8 : Ptr ← alloc size_of_v8_MemorySpan_string_view
-    v8.MemorySpan_string_view.MemorySpan_117_8 t8 (Ptr.to 7102 0)
-    outside.v8.v8_DictionaryTemplate_New t5 t7 t8
-    let t9 : Ptr ← v8.Local_DictionaryTemplate.operatorIs_360 tmpl t5
-    let t10 : Ptr ← load Ptr at_env -- :1276
-    let t11 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
-    v8.Local_DictionaryTemplate.Local_360 t11 tmpl
-    node.Environment.set_x509_dictionary_template outside through t10 t11
-  let subject : Ptr ← alloc size_of_v8_Local_Value -- :1279
-  v8.Local_Value.Local_371 subject
-  let t12 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :1280
-  let t13 : Ptr ← load Ptr at_env
-  let t14 : Ptr ← alloc size_of_ncrypto_X509Name
-  ncrypto.X509View.getSubjectName outside t14 cert
-  crypto.unnamed.GetX509NameObject outside through t12 t13 t14
-  let t15 : Bool ← v8.MaybeLocal_Value.ToLocal t12 subject
-  if (!t15) then
-    zero size_of_v8_MaybeLocal_Object result -- :1281
-    v8.MaybeLocal_Object.MaybeLocal_739 result
-    v8.EscapableHandleScope.end_EscapableHandleScope outside scope
-    return ()
-  let issuer : Ptr ← alloc size_of_v8_Local_Value -- :1284
-  v8.Local_Value.Local_371 issuer
-  let t16 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :1285
-  let t17 : Ptr ← load Ptr at_env
-  let t18 : Ptr ← alloc size_of_ncrypto_X509Name
-  ncrypto.X509View.getIssuerName outside t18 cert
-  crypto.unnamed.GetX509NameObject outside through t16 t17 t18
-  let t19 : Bool ← v8.MaybeLocal_Value.ToLocal t16 issuer
-  if (!t19) then
-    zero size_of_v8_MaybeLocal_Object result -- :1286
-    v8.MaybeLocal_Object.MaybeLocal_739 result
-    v8.EscapableHandleScope.end_EscapableHandleScope outside scope
-    return ()
-  let values : Ptr ← alloc (19 * size_of_v8_MaybeLocal_Value) -- :1289
-  let t20 : Ptr ← alloc size_of_v8_Local_Value
-  v8.Local_Value.Local_360_2 t20 subject
-  v8.MaybeLocal_Value.MaybeLocal_745_2 values t20
-  let t21 : Ptr ← alloc size_of_v8_Local_Value
-  v8.Local_Value.Local_360_2 t21 issuer
-  v8.MaybeLocal_Value.MaybeLocal_745_2 (values +ₚ 8) t21
-  let t22 : Ptr ← load Ptr at_env
-  crypto.unnamed.GetSubjectAltNameString outside through (values +ₚ 16) t22 cert unnamed.MalformedSubjectAltNameMode.kReturnLegacySentinel
-  let t23 : Ptr ← load Ptr at_env
-  crypto.unnamed.GetInfoAccessString outside through (values +ₚ 24) t23 cert
-  let t24 : Ptr ← alloc size_of_v8_Local_Boolean
-  let t25 : Ptr ← load Ptr at_env
-  let t26 : Ptr ← node.Environment.isolate t25
-  let t27 : Bool ← ncrypto.X509View.isCA outside cert
-  outside.v8.v8_Boolean_New t24 t26 t27
-  v8.MaybeLocal_Value.MaybeLocal_745_8 (values +ₚ 32) t24
-  let t28 : Ptr ← alloc size_of_v8_Local_Primitive
-  let t29 : Ptr ← load Ptr at_env
-  let t30 : Ptr ← node.Environment.isolate t29
-  outside.v8.v8_Undefined t28 t30
-  v8.MaybeLocal_Value.MaybeLocal_745 (values +ₚ 40) t28
-  let t31 : Ptr ← alloc size_of_v8_Local_Primitive
-  let t32 : Ptr ← load Ptr at_env
-  let t33 : Ptr ← node.Environment.isolate t32
-  outside.v8.v8_Undefined t31 t33
-  v8.MaybeLocal_Value.MaybeLocal_745 (values +ₚ 48) t31
-  let t34 : Ptr ← alloc size_of_v8_Local_Primitive
-  let t35 : Ptr ← load Ptr at_env
-  let t36 : Ptr ← node.Environment.isolate t35
-  outside.v8.v8_Undefined t34 t36
-  v8.MaybeLocal_Value.MaybeLocal_745 (values +ₚ 56) t34
-  let t37 : Ptr ← alloc size_of_v8_Local_Primitive
-  let t38 : Ptr ← load Ptr at_env
-  let t39 : Ptr ← node.Environment.isolate t38
-  outside.v8.v8_Undefined t37 t39
-  v8.MaybeLocal_Value.MaybeLocal_745 (values +ₚ 64) t37
-  let t40 : Ptr ← load Ptr at_env
-  crypto.unnamed.GetValidFrom outside through (values +ₚ 72) t40 cert
-  let t41 : Ptr ← load Ptr at_env
-  crypto.unnamed.GetValidTo outside through (values +ₚ 80) t41 cert
-  let t42 : Ptr ← load Ptr at_env
-  crypto.unnamed.GetFingerprintDigest outside (values +ₚ 88) t42 (Ptr.to 101 0) cert
-  let t43 : Ptr ← load Ptr at_env
-  crypto.unnamed.GetFingerprintDigest outside (values +ₚ 96) t43 (Ptr.to 102 0) cert
-  let t44 : Ptr ← load Ptr at_env
-  crypto.unnamed.GetFingerprintDigest outside (values +ₚ 104) t44 (Ptr.to 104 0) cert
-  let t45 : Ptr ← load Ptr at_env
-  crypto.unnamed.GetKeyUsage outside through (values +ₚ 112) t45 cert
-  let t46 : Ptr ← load Ptr at_env
-  crypto.unnamed.GetSerialNumber outside through (values +ₚ 120) t46 cert
-  let t47 : Ptr ← load Ptr at_env
-  crypto.unnamed.GetDer outside through (values +ₚ 128) t47 cert
-  let t48 : Ptr ← alloc size_of_v8_Local_Primitive
-  let t49 : Ptr ← load Ptr at_env
-  let t50 : Ptr ← node.Environment.isolate t49
-  outside.v8.v8_Undefined t48 t50
-  v8.MaybeLocal_Value.MaybeLocal_745 (values +ₚ 136) t48
-  let t51 : Ptr ← alloc size_of_v8_Local_Primitive
-  let t52 : Ptr ← load Ptr at_env
-  let t53 : Ptr ← node.Environment.isolate t52
-  outside.v8.v8_Undefined t51 t53
-  v8.MaybeLocal_Value.MaybeLocal_745 (values +ₚ 144) t51
-  let from_1316 : Unit ← crypto.unnamed.X509ToObject.from_1316 outside through result cert at_env scope tmpl values -- :1316
-  return from_1316
-
-/-- `node::crypto::X509Certificate::toObject`, src/crypto/crypto_x509.cc:1705 -/
-def crypto.X509Certificate.toObject_1705 (outside : Outside) (through : Through) (result : Ptr) (env : Ptr) (cert : Ptr) : M Unit := do
+/-- `node::crypto::X509Certificate::GetCert`, src/crypto/crypto_x509.cc:1664 -/
+def crypto.X509Certificate.GetCert (outside : Outside) (through : Through) (result : Ptr) (env : Ptr) (ssl : Ptr) : M Unit := do
   let mut env' : Ptr := env
-  let t1 : Bool ← ncrypto.X509View.operator_bool cert -- :1707
+  let cert : Ptr ← alloc size_of_ncrypto_X509View -- :1666
+  ncrypto.X509View.From_1881 outside cert ssl
+  let t1 : Bool ← ncrypto.X509View.operator_bool cert -- :1667
   if (!t1) then
-    zero size_of_v8_MaybeLocal_Value result
-    v8.MaybeLocal_Value.MaybeLocal_739 result
+    zero size_of_v8_MaybeLocal_Object result
+    v8.MaybeLocal_Object.MaybeLocal_739 result
     return ()
-  let t2 : Ptr ← alloc size_of_v8_Local_Value -- :1709
-  let t3 : Ptr ← alloc size_of_v8_MaybeLocal_Object
-  crypto.unnamed.X509ToObject outside through t3 env' cert
-  let t4 : Ptr ← alloc size_of_v8_Local_Value
-  zero size_of_v8_Local_Value t4
-  v8.Local_Value.Local_371 t4
-  v8.MaybeLocal_Object.FromMaybe_2 t2 t3 t4
-  v8.MaybeLocal_Value.MaybeLocal_745_2 result t2
+  let t2 : Ptr ← alloc size_of_ncrypto_X509Pointer -- :1669
+  ncrypto.X509View.clone outside through t2 cert
+  crypto.X509Certificate.New_1571 outside through result env' t2 Ptr.null (0 : Int32)
+  ncrypto.X509Pointer.end_X509Pointer through t2
+  return ()
+
+/-- `node::crypto::X509Certificate::GetPeerCert`, src/crypto/crypto_x509.cc:1672 -/
+def crypto.X509Certificate.GetPeerCert (outside : Outside) (through : Through) (result : Ptr) (env : Ptr) (ssl : Ptr) (flag : Int32) : M Unit := do
+  let mut env' : Ptr := env
+  let mut flag' : Int32 := flag
+  let clear_error_on_return : Ptr ← alloc size_of_ncrypto_ClearErrorOnReturn -- :1675
+  ncrypto.ClearErrorOnReturn.ClearErrorOnReturn_360 outside clear_error_on_return Ptr.null
+  let t1 : Ptr ← ncrypto.SSLPointer.get ssl -- :1679
+  let t2 : Ptr ← outside.openssl.SSL_get_peer_cert_chain t1
+  let mut ssl_certs : Ptr := t2
+  let mut issuers_start : Int32 := (0 : Int32) -- :1680
+  let cert : Ptr ← alloc size_of_ncrypto_X509Pointer -- :1682
+  ncrypto.X509Pointer.X509Pointer_1762 through cert
+  let t3 : Int32 ← node.crypto.operatorAnd flag' X509Certificate.GetPeerCertificateFlag.SERVER -- :1683
+  if (t3 == X509Certificate.GetPeerCertificateFlag.SERVER) then
+    let t4 : Ptr ← alloc size_of_ncrypto_X509Pointer -- :1685
+    ncrypto.X509Pointer.PeerFrom outside through t4 ssl
+    let t5 : Ptr ← ncrypto.X509Pointer.operatorIs_1402 through cert t4
+    ncrypto.X509Pointer.end_X509Pointer through t4
+  let t6 : Bool ← ncrypto.X509Pointer.operator_bool cert -- :1688
+  let mut t11 : Bool := (!t6)
+  if t11 then
+    let mut t9 : Bool := (ssl_certs == Ptr.null)
+    if !t9 then
+      let t7 : Ptr ← outside.openssl.ossl_check_const_X509_sk_type ssl_certs
+      let t8 : Int32 ← outside.openssl.OPENSSL_sk_num t7
+      t9 := (t8 == (0 : Int32))
+    let t10 : Bool := t9
+    t11 := t10
+  let t12 : Bool := t11
+  if t12 then
+    zero size_of_v8_MaybeLocal_Object result -- :1689
+    v8.MaybeLocal_Object.MaybeLocal_739 result
+    ncrypto.X509Pointer.end_X509Pointer through cert
+    ncrypto.ClearErrorOnReturn.end_ClearErrorOnReturn outside clear_error_on_return
+    return ()
+  let t13 : Bool ← ncrypto.X509Pointer.operator_bool cert -- :1691
+  if (!t13) then
+    let t14 : Ptr ← outside.openssl.ossl_check_const_X509_sk_type ssl_certs -- :1692
+    let t15 : Ptr ← outside.openssl.OPENSSL_sk_value t14 (0 : Int32)
+    let mut leaf : Ptr := t15
+    if (leaf != Ptr.null) then -- :1693
+      let t16 : Ptr ← alloc size_of_ncrypto_X509Pointer
+      let t17 : Ptr ← alloc size_of_ncrypto_X509View
+      ncrypto.X509View.X509View_1686 t17 leaf
+      ncrypto.X509View.clone outside through t16 t17
+      let t18 : Ptr ← ncrypto.X509Pointer.operatorIs_1402 through cert t16
+      ncrypto.X509Pointer.end_X509Pointer through t16
+    let t19 : Int32 := (1 : Int32) -- :1694
+    issuers_start := t19
+  let t20 : Bool ← ncrypto.X509Pointer.operator_bool cert -- :1697
+  if (!t20) then
+    zero size_of_v8_MaybeLocal_Object result
+    v8.MaybeLocal_Object.MaybeLocal_739 result
+    ncrypto.X509Pointer.end_X509Pointer through cert
+    ncrypto.ClearErrorOnReturn.end_ClearErrorOnReturn outside clear_error_on_return
+    return ()
+  let t21 : Ptr ← alloc size_of_ncrypto_X509Pointer -- :1698
+  ncrypto.X509Pointer.X509Pointer_1399 through t21 cert
+  crypto.X509Certificate.New_1571 outside through result env' t21 ssl_certs issuers_start
+  ncrypto.X509Pointer.end_X509Pointer through t21
+  ncrypto.X509Pointer.end_X509Pointer through cert
+  ncrypto.ClearErrorOnReturn.end_ClearErrorOnReturn outside clear_error_on_return
+  return ()
+
+/-- `node::crypto::X509Certificate::CloneForMessaging`, src/crypto/crypto_x509.cc:1782 -/
+def crypto.X509Certificate.CloneForMessaging (through : Through) (result : Ptr) (this : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_std_unique_ptr_74 -- :1784
+  std.make_unique_68 through t1 (this +ₚ at_crypto_X509Certificate_snapshot) (this +ₚ at_crypto_X509Certificate_snapshot_index)
+  std.unique_ptr.unique_ptr_229_3 through result t1
+  std.unique_ptr.end_unique_ptr_114 through t1
+  return ()
+
+/-- `node::crypto::X509Certificate::GetTransferMode`, src/crypto/crypto_x509.cc:1770 -/
+def crypto.X509Certificate.GetTransferMode (outside : Outside) (through : Through) (this : Ptr) : M UInt32 := do
+  let transfer_mode : Ptr ← alloc size_of_v8_Local_Value -- :1771
+  let t1 : Ptr ← alloc size_of_v8_MaybeLocal_Value
+  let t2 : Ptr ← alloc size_of_v8_Local_Object
+  node.BaseObject.object_51 outside t2 this
+  let t3 : Ptr ← v8.Local_Object.operatorMinusMore t2
+  let t4 : Ptr ← alloc size_of_v8_Local_Context
+  let t5 : Ptr ← node.BaseObject.env this
+  node.Environment.context through t4 t5
+  let t6 : Ptr ← alloc size_of_v8_Local_Private
+  let t7 : Ptr ← node.BaseObject.env this
+  node.Environment.transfer_mode_private_symbol t6 t7
+  outside.v8.v8_Object_GetPrivate t1 t3 t4 t6
+  v8.MaybeLocal_Value.ToLocalChecked outside transfer_mode t1
+  let t8 : Ptr ← v8.Local_Value.operatorMinusMore transfer_mode -- :1775
+  let t9 : Bool ← outside.v8.v8_Value_IsUint32 t8
+  let mut t13 : Bool := t9
+  if t13 then
+    let t10 : Ptr ← alloc size_of_v8_Local_Uint32
+    v8.Local_Value.As_2 t10 transfer_mode
+    let t11 : Ptr ← v8.Local_Uint32.operatorMinusMore t10
+    let t12 : UInt32 ← outside.v8.v8_Uint32_Value t11
+    t13 := ((t12 &&& node.BaseObject.kCloneable) == (cast UInt32 (0 : Int32)))
+  let t14 : Bool := t13
+  if t14 then
+    return node.BaseObject.kDisallowCloneAndTransfer -- :1777
+  return node.BaseObject.kCloneable -- :1779
+
+/-- `node::crypto::X509Certificate::New`, src/crypto/crypto_x509.cc:1647 -/
+def crypto.X509Certificate.New_1647 (outside : Outside) (through : Through) (result : Ptr) (env : Ptr) (snapshot : Ptr) (snapshot_index : UInt64) : M Unit := do
+  let mut env' : Ptr := env
+  let mut snapshot_index' : UInt64 := snapshot_index
+  let t1 : Bool ← std.shared_ptr_Data.operator_bool snapshot -- :1651
+  let mut t4 : Bool := (!t1)
+  if !t4 then
+    let t2 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore snapshot
+    let t3 : UInt64 ← crypto.X509CertificateSnapshot.size t2
+    t4 := (decide (snapshot_index' ≥ t3))
+  let t5 : Bool := t4
+  if t5 then
+    zero size_of_v8_MaybeLocal_Object result
+    v8.MaybeLocal_Object.MaybeLocal_739 result
+    return ()
+  let cert : Ptr ← alloc size_of_ncrypto_X509Pointer -- :1652
+  let t6 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore snapshot
+  crypto.X509CertificateSnapshot.Parse outside through cert t6 snapshot_index'
+  let t7 : Bool ← ncrypto.X509Pointer.operator_bool cert -- :1653
+  if (!t7) then
+    let t8 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :1654
+    std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 7022 0)
+    node.THROW_ERR_CRYPTO_OPERATION_FAILED outside through env' t8
+    zero size_of_v8_MaybeLocal_Object result -- :1656
+    v8.MaybeLocal_Object.MaybeLocal_739 result
+    ncrypto.X509Pointer.end_X509Pointer through cert
+    return ()
+  let t9 : Ptr ← alloc size_of_std_shared_ptr_ManagedX509 -- :1658
+  let t10 : Ptr ← alloc size_of_ncrypto_X509Pointer
+  ncrypto.X509Pointer.X509Pointer_1399 through t10 cert
+  crypto.ManagedX509.Adopt through t9 t10
+  let t11 : Ptr ← alloc size_of_std_shared_ptr_X509CertificateSnapshot
+  std.shared_ptr_Data.shared_ptr_484 t11 snapshot
+  crypto.X509Certificate.New_1597 outside through result env' t9 t11 snapshot_index'
+  std.shared_ptr_EnvironmentOptions.end_shared_ptr through t11
+  std.shared_ptr_EnvironmentOptions.end_shared_ptr through t9
+  ncrypto.X509Pointer.end_X509Pointer through t10
+  ncrypto.X509Pointer.end_X509Pointer through cert
   return ()
 
 /-- `node::crypto::X509Certificate::X509CertificateTransferData::Deserialize`, src/crypto/crypto_x509.cc:1741 -/
@@ -313,6 +338,17 @@ def X509Certificate.X509CertificateTransferData.Deserialize (outside : Outside) 
   node.BaseObjectPtrImpl_BaseObject_0.BaseObjectPtrImpl_193 outside through result t26
   return ()
 
+/-- `node::crypto::X509Certificate::X509CertificateTransferData::MemoryInfo`, src/crypto/crypto_x509.cc:1735 -/
+def X509Certificate.X509CertificateTransferData.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
+  let mut tracker' : Ptr := tracker
+  node.MemoryTracker.TrackField_151_2 outside through tracker' (Ptr.to 7021 0) (this +ₚ at_X509Certificate_X509CertificateTransferData_snapshot) Ptr.null -- :1737
+
+/-- `node::crypto::X509Certificate::MemoryInfo`, src/crypto/crypto_x509.cc:1730 -/
+def crypto.X509Certificate.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
+  let mut tracker' : Ptr := tracker
+  node.MemoryTracker.TrackField_151_3 outside through tracker' (Ptr.to 3620 0) (this +ₚ at_crypto_X509Certificate_cert) Ptr.null -- :1731
+  node.MemoryTracker.TrackField_151_2 outside through tracker' (Ptr.to 7021 0) (this +ₚ at_crypto_X509Certificate_snapshot) Ptr.null -- :1732
+
 /-- `node::crypto::X509Certificate::toObject`, src/crypto/crypto_x509.cc:1701 -/
 def crypto.X509Certificate.toObject_1701 (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (env : Ptr) : M Unit := do
   let mut env' : Ptr := env
@@ -320,6 +356,17 @@ def crypto.X509Certificate.toObject_1701 (outside : Outside) (through : Through)
   crypto.X509Certificate.view t1 this
   crypto.X509Certificate.toObject_1705 outside through result env' t1
   return ()
+
+/-- `node::crypto::X509Certificate::HasInstance`, src/crypto/crypto_x509.cc:1412 -/
+def crypto.X509Certificate.HasInstance (outside : Outside) (through : Through) (env : Ptr) (value : Ptr) : M Bool := do
+  let mut env' : Ptr := env
+  let t1 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1413
+  crypto.X509Certificate.GetConstructorTemplate outside through t1 env'
+  let t2 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t1
+  let t3 : Ptr ← alloc size_of_v8_Local_Value
+  v8.Local_Value.Local_360_2 t3 value
+  let t4 : Bool ← outside.v8.v8_FunctionTemplate_HasInstance t2 t3
+  return t4
 
 /-- `node::crypto::X509Certificate::IsX509Certificate`, src/crypto/crypto_x509.cc:1564 -/
 def crypto.X509Certificate.IsX509Certificate (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
@@ -1316,62 +1363,18 @@ def unnamed.CheckHost.operatorCall (outside : Outside) (this : Ptr) (cert : Ptr)
   let t2 : Int32 ← ncrypto.X509View.checkHost outside cert t1 (cast Int32 flags') match_'
   return t2
 
-/-- `node::crypto::(anonymous namespace)::CheckPublicKey`, src/crypto/crypto_x509.cc:962 -/
-def crypto.unnamed.CheckPublicKey (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
-  let cert : Ptr ← alloc 8 -- :963
-  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :964
-  let t2 : Ptr ← alloc size_of_v8_Local_Object
-  v8.FunctionCallbackInfo_Value.This t2 args
-  v8.Local_Value.Local_380_2 t1 t2
-  let t3 : Ptr ← node.BaseObject.FromJSObject_100 outside t1
-  let t4 : Ptr := t3
-  store cert t4
-  let t5 : Ptr ← load Ptr cert
-  if (t5 == Ptr.null) then
-    return ()
-  let t6 : Ptr ← alloc size_of_v8_Local_Value -- :966
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t6 args (0 : Int32)
-  let t7 : Ptr ← v8.Local_Value.operatorMinusMore t6
-  let t8 : Bool ← outside.v8.v8_Value_IsObject t7
-  if (!t8) then
-    let t9 : Bool ← load Bool (Ptr.to 7129 0)
-    if !t9 then
-      store ((Ptr.to 7127 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7128 0)
-      store ((Ptr.to 7127 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1292 0)
-      store ((Ptr.to 7127 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7130 0)
-      store (Ptr.to 7129 0) true
-    node.Assert outside through (Ptr.to 7127 0)
-    stop (.check "line 966")
-  let key : Ptr ← alloc 8 -- :967
-  let t10 : Ptr ← alloc size_of_v8_Local_Value -- :968
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t10 args (0 : Int32)
-  let t11 : Ptr ← node.BaseObject.FromJSObject_100 outside t10
-  let t12 : Ptr := t11
-  store key t12
-  let t13 : Ptr ← load Ptr key
-  if (t13 == Ptr.null) then
-    return ()
-  let t14 : Ptr ← load Ptr key -- :970
-  let t15 : Ptr ← crypto.KeyObjectHandle.Data t14
-  let t16 : UInt32 ← crypto.KeyObjectData.GetKeyType outside through t15
-  if (!((cast Int32 t16) != (cast Int32 node.crypto.kKeyTypeSecret))) then
-    let t17 : Bool ← load Bool (Ptr.to 7133 0)
-    if !t17 then
-      store ((Ptr.to 7131 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7132 0)
-      store ((Ptr.to 7131 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5317 0)
-      store ((Ptr.to 7131 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7130 0)
-      store (Ptr.to 7133 0) true
-    node.Assert outside through (Ptr.to 7131 0)
-    stop (.check "line 970")
-  let t18 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :972
-  v8.FunctionCallbackInfo_Value.GetReturnValue t18 args
-  let t19 : Ptr ← alloc size_of_ncrypto_X509View
-  let t20 : Ptr ← load Ptr cert
-  crypto.X509Certificate.view t19 t20
-  let t21 : Ptr ← load Ptr key
-  let t22 : Ptr ← crypto.KeyObjectHandle.Data t21
-  let t23 : Ptr ← crypto.KeyObjectData.GetAsymmetricKey outside through t22
-  let t24 : Bool ← ncrypto.X509View.checkPublicKey outside t19 t23
-  outside.v8.v8_ReturnValue_Set_4 t18 t24
+/-- `node::crypto::(anonymous namespace)::ToBuffer::::operator()`, src/crypto/crypto_x509.cc:254 -/
+def unnamed.ToBuffer.operatorCall (through : Through) (this : Ptr) (unnamed' : Ptr) (unnamed'3 : UInt64) (data' : Ptr) : M Unit := do
+  let mut unnamed'2 : Ptr := unnamed'
+  let mut unnamed'4 : UInt64 := unnamed'3
+  let mut data'2 : Ptr := data'
+  let free_me : Ptr ← alloc size_of_ncrypto_BIOPointer -- :255
+  ncrypto.BIOPointer.BIOPointer_2088 through free_me data'2
+  ncrypto.BIOPointer.end_BIOPointer through free_me
+
+/-- `node::crypto::(anonymous namespace)::ToBuffer::::__invoke`, src/crypto/crypto_x509.cc:254 -/
+def unnamed.ToBuffer.invoke (through : Through) (a0 : Ptr) (a1 : UInt64) (a2 : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_node_crypto_unnamed_ToBuffer
+  unnamed.ToBuffer.operatorCall through t1 a0 a1 a2
 
 end NodeProgram.Gen

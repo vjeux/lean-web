@@ -4,30 +4,24 @@ import NodeProgram.Gen.DepsV8IncludeV8HandleBaseHeader
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
-import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcApiEnvironment
 import NodeProgram.Gen.SrcNodeHeader
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcEnvHeader
-import NodeProgram.Gen.LibraryFunctionalFunctionHeader
+import NodeProgram.Gen.LibraryVectorVectorHeader2
 import NodeProgram.Gen.DepsV8IncludeV8ContextHeader
 import NodeProgram.Gen.DepsV8IncludeV8SnapshotHeader
 import NodeProgram.Gen.DepsV8IncludeV8IsolateHeader
 import NodeProgram.Gen.SrcEnvInlHeader2
-import NodeProgram.Gen.SrcNodeV8PlatformInlHeader
-import NodeProgram.Gen.DepsV8IncludeV8CppgcHeader
 import NodeProgram.Gen.SrcApiEnvironment2
-import NodeProgram.Gen.DepsUvSrcUvCommon3
+import NodeProgram.Gen.DepsV8IncludeV8CppgcHeader
 import NodeProgram.Gen.SrcApiHooks
 import NodeProgram.Gen.SrcNodeRealm2
 import NodeProgram.Gen.SrcNodeRealm3
 import NodeProgram.Gen.SrcNode3
-import NodeProgram.Gen.LibraryFunctionalFunctionHeader2
-import NodeProgram.Gen.SrcNodeV8PlatformInlHeader2
-import NodeProgram.Gen.SrcEnv8
-import NodeProgram.Gen.SrcCryptoCryptoContext3
 import NodeProgram.Gen.SrcApiEnvironment4
+import NodeProgram.Gen.SrcEnv7
 import NodeProgram.Gen.SrcNodeSnapshotable3
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -38,37 +32,6 @@ set_option maxRecDepth 100000
 namespace NodeProgram.Gen
 
 open Node.Cpp
-
-/-- `node::SetProcessExitHandler`, src/api/environment.cc:1219 -/
-def node.SetProcessExitHandler (through : Through) (env : Ptr) (handler : Ptr) : M Unit := do
-  let mut env' : Ptr := env
-  let movedHandler : Ptr ← alloc size_of_std_function -- :1221
-  std.function.function_942 movedHandler handler
-  let t1 : Ptr ← alloc size_of_std_function_2 -- :1222
-  let t2 : Ptr ← alloc size_of_node_SetProcessExitHandler_type
-  std.function.function_933 through t2 movedHandler
-  std.function.function_952 through t1 t2
-  node.Environment.set_process_exit_handler through env' t1
-  std.function.end_function through t1
-  node.SetProcessExitHandler.lambda through t2
-  std.function.end_function through movedHandler
-
-/-- `node::DefaultProcessExitHandlerInternal`, src/api/environment.cc:1185 -/
-def node.DefaultProcessExitHandlerInternal (outside : Outside) (through : Through) (env : Ptr) (exit_code : Int32) : M Unit := do
-  let mut env' : Ptr := env
-  let mut exit_code' : Int32 := exit_code
-  node.Environment.set_stopping env' true -- :1186
-  node.Environment.set_can_call_into_js env' false -- :1187
-  node.Environment.stop_sub_worker_contexts outside through env' -- :1188
-  let t1 : Ptr ← node.Environment.isolate env' -- :1189
-  outside.v8.v8_Isolate_DumpAndResetStats t1
-  let t2 : Ptr ← (pure (Ptr.to 10313 0)) -- :1193
-  node.V8Platform.StopTracingAgent through t2
-  uv_library_shutdown outside through -- :1199
-  let t3 : Ptr ← node.Environment.isolate env' -- :1201
-  node.DisposePlatform outside through t3
-  node.crypto.CleanupCachedRootCertificates outside through -- :1204
-  node.Exit_ outside exit_code' -- :1207
 
 /-- `node::FreeEnvironment`, src/api/environment.cc:557 -/
 def node.FreeEnvironment (outside : Outside) (through : Through) (env : Ptr) : M Unit := do
@@ -199,7 +162,7 @@ def node.CreateEnvironment.from_515 (outside : Outside) (through : Through) (con
       std.unique_ptr.end_unique_ptr_37 outside t43
     else
       let t45 : Ptr ← alloc size_of_std_unique_ptr_26 -- :544
-      std.unique_ptr.unique_ptr_196_11 outside t45
+      std.unique_ptr.unique_ptr_196_10 outside t45
       node.Environment.InitializeInspector outside through env t45
       std.unique_ptr.end_unique_ptr_37 outside t45
   let mut t49 : Bool := (!use_snapshot) -- :549

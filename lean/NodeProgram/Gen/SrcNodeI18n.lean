@@ -284,7 +284,7 @@ def i18n.Converter.set_subst_chars (outside : Outside) (through : Through) (this
 def i18n.Converter.Converter_347 (outside : Outside) (through : Through) (this : Ptr) (converter : Ptr) (sub_ : Ptr) : M Unit := do
   let mut converter' : Ptr := converter
   let mut sub_' : Ptr := sub_
-  std.unique_ptr.unique_ptr_202_56 outside (this +ₚ at_i18n_Converter_conv) converter'
+  std.unique_ptr.unique_ptr_202_63 outside (this +ₚ at_i18n_Converter_conv) converter'
   i18n.Converter.set_subst_chars outside through this sub_' -- :349
 
 /-- `node::i18n::ConverterObject::ConverterObject`, src/node_i18n.cc:532 -/
@@ -377,12 +377,10 @@ def i18n.Converter.min_char_size (outside : Outside) (through : Through) (this :
 
 /-- `node::i18n::ConverterObject::Decode::::(lambda at ../src/node_i18n.cc:465:31)`, src/node_i18n.cc:465 -/
 def ConverterObject.Decode.lambda_465 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr (this +ₚ 8)
-  let t3 : Ptr ← load Ptr unnamed'
-  store this t3
-  let t4 : Ptr ← load Ptr (unnamed' +ₚ 8)
-  store (this +ₚ 8) t4
+  let t1 : Ptr ← load Ptr unnamed'
+  store this t1
+  let t2 : Ptr ← load Ptr (unnamed' +ₚ 8)
+  store (this +ₚ 8) t2
 
 /-- `node::i18n::ConverterObject::Has`, src/node_i18n.cc:375 -/
 def i18n.ConverterObject.Has (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
@@ -406,13 +404,13 @@ def i18n.ConverterObject.Has (outside : Outside) (through : Through) (args : Ptr
   let conv : Ptr ← alloc size_of_std_unique_ptr_119 -- :380
   let t5 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 label
   let t6 : Ptr ← outside.icu.ucnv_open_78 t5 status
-  std.unique_ptr.unique_ptr_202_56 outside conv t6
+  std.unique_ptr.unique_ptr_202_63 outside conv t6
   let t7 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :381
   v8.FunctionCallbackInfo_Value.GetReturnValue t7 args
   let t8 : Int32 ← load Int32 status
   let t9 : Int8 ← outside.icu.U_SUCCESS t8
   outside.v8.v8_ReturnValue_Set_4 t7 (!(!(isTrue t9)))
-  std.unique_ptr.end_unique_ptr_130 outside conv
+  std.unique_ptr.end_unique_ptr_167 outside conv
   node.Utf8Value.end_Utf8Value label
 
 /-- `node::i18n::Converter::max_char_size`, src/node_i18n.cc:370 -/
@@ -435,7 +433,7 @@ def i18n.Converter.max_char_size (outside : Outside) (through : Through) (this :
 def i18n.Converter.Converter_339 (outside : Outside) (through : Through) (this : Ptr) (name : Ptr) (sub_ : Ptr) : M Unit := do
   let mut name' : Ptr := name
   let mut sub_' : Ptr := sub_
-  std.unique_ptr.unique_ptr_196_32 outside (this +ₚ at_i18n_Converter_conv)
+  std.unique_ptr.unique_ptr_196_36 outside (this +ₚ at_i18n_Converter_conv)
   let status : Ptr ← alloc 4 -- :340
   store status k.U_ZERO_ERROR
   let t1 : Ptr ← outside.icu.ucnv_open_78 name' status -- :341
@@ -451,7 +449,7 @@ def i18n.Converter.Converter_339 (outside : Outside) (through : Through) (this :
       store (Ptr.to 15705 0) true
     node.Assert outside through (Ptr.to 15703 0)
     stop (.check "line 342")
-  std.unique_ptr.reset_28 outside (this +ₚ at_i18n_Converter_conv) conv -- :343
+  std.unique_ptr.reset_32 outside (this +ₚ at_i18n_Converter_conv) conv -- :343
   i18n.Converter.set_subst_chars outside through this sub_' -- :344
 
 /-- `node::i18n::(anonymous namespace)::ICUErrorName`, src/node_i18n.cc:330 -/

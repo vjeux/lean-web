@@ -25,7 +25,7 @@ import NodeProgram.Gen.SrcNodeIpcSerdes
 import NodeProgram.Gen.SrcNodeLocks
 import NodeProgram.Gen.SrcNodeMessaging
 import NodeProgram.Gen.SrcNodeModules
-import NodeProgram.Gen.SrcNodeOptions
+import NodeProgram.Gen.SrcNodeOptions3
 import NodeProgram.Gen.SrcNodeOs
 import NodeProgram.Gen.SrcPipeWrap
 import NodeProgram.Gen.SrcNodeProcessMethods

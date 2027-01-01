@@ -2,20 +2,18 @@
 import NodeProgram.Gen.LibraryString
 import NodeProgram.Gen.LibraryString2
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader
-import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.LibraryUnorderedMap
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.LibraryInitializerList
 import NodeProgram.Gen.SrcNodeOptionsHeader
-import NodeProgram.Gen.SrcNodeOptionsHeader2
 import NodeProgram.Gen.LibraryCharconvFromCharsIntegralHeader
+import NodeProgram.Gen.LibraryVectorVectorHeader3
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader2
 import NodeProgram.Gen.SrcNodeOptionsInlHeader
-import NodeProgram.Gen.SrcNodeOptions
+import NodeProgram.Gen.SrcNodeOptions3
 import NodeProgram.Gen.LibraryUnorderedMap2
-import NodeProgram.Gen.SrcNodeOptionsHeader3
-import NodeProgram.Gen.LibraryVectorVectorHeader5
-import NodeProgram.Gen.LibraryIteratorAccessHeader4
+import NodeProgram.Gen.LibraryUnorderedMap3
+import NodeProgram.Gen.SrcNodeOptionsHeader2
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -54,7 +52,7 @@ def options_parser.OptionsParser_PerProcessOptions.Parse.loop_497 (outside : Out
       let t165 : Bool ← std_char_char_traits_allocator.operatorIsIs name (Ptr.to 16259 0) -- :503
       if t165 then
         let t166 : Ptr ← load Ptr at_v8_args -- :504
-        std.vector_string_allocator.push_back_452 t166 arg
+        std.vector_string_allocator.push_back_452_5 t166 arg
       let t167 : Ptr ← std.basic_string_char_char_traits_allocator.c_str value -- :506
       let t168 : Int64 ← outside.c.atoll t167
       let t169 : Ptr ← alloc size_of_std_shared_ptr_BaseOptionField
@@ -97,7 +95,7 @@ def options_parser.OptionsParser_PerProcessOptions.Parse.loop_497 (outside : Out
         let t188 : Ptr ← load Ptr at_errors -- :519
         let t189 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
         std.basic_string_char_char_traits_allocator.operatorPlus_2 t189 (Ptr.to 16831 0) name
-        std.vector_string_allocator.push_back_454 t188 t189
+        std.vector_string_allocator.push_back_454_6 t188 t189
         std.basic_string_char_char_traits_allocator.end_basic_string t189
         break -- :520
       let t190 : UInt64 ← load UInt64 parsed -- :522
@@ -124,7 +122,7 @@ def options_parser.OptionsParser_PerProcessOptions.Parse.loop_497 (outside : Out
       std.shared_ptr_EnvironmentOptions.shared_ptr_473 t199 (info +ₚ at_OptionsParser_OptionInfo_field)
       let t200 : Ptr ← load Ptr at_options
       let t201 : Ptr ← options_parser.OptionsParser_PerProcessOptions.Lookup_2 through this t199 t200
-      let t202 : Ptr ← std.vector_string_allocator.emplace_back_2 t201 value
+      let t202 : Ptr ← std.vector_string_allocator.emplace_back_34 t201 value
       std.shared_ptr_EnvironmentOptions.end_shared_ptr through t199
       break -- :531
     if on || t162 == (6 : Int32) then
@@ -146,7 +144,7 @@ def options_parser.OptionsParser_PerProcessOptions.Parse.loop_497 (outside : Out
     if on || t162 == (1 : Int32) then
       on := true
       let t208 : Ptr ← load Ptr at_v8_args -- :539
-      std.vector_string_allocator.push_back_452 t208 arg
+      std.vector_string_allocator.push_back_452_5 t208 arg
       break -- :540
     if on || !(t162 == (2 : Int32) || t162 == (3 : Int32) || t162 == (4 : Int32) || t162 == (5 : Int32) || t162 == (7 : Int32) || t162 == (6 : Int32) || t162 == (0 : Int32) || t162 == (1 : Int32)) then
       on := true
@@ -322,7 +320,7 @@ def options_parser.OptionsParser_PerProcessOptions.Insert.loop_270 (through : Th
   return ()
 
 /-- `node::options_parser::OptionsParser::Insert`, src/node_options-inl.h:264 :273 -/
-def options_parser.OptionsParser_PerProcessOptions.Insert.loop_273 (outside : Outside) (through : Through) (this : Ptr) (get_child : Ptr) (begin0' : Ptr) (end0' : Ptr) : M Unit := do
+def options_parser.OptionsParser_PerProcessOptions.Insert.loop_273 (through : Through) (this : Ptr) (get_child : Ptr) (begin0' : Ptr) (end0' : Ptr) : M Unit := do
   for _ in Rounds.mk do -- :273
     let t10 : Bool ← std.hash_map_const_iterator___hash_const_iterator.operatorIsIs begin0' end0'
     if !(!t10) then
@@ -336,31 +334,11 @@ def options_parser.OptionsParser_PerProcessOptions.Insert.loop_273 (outside : Ou
     let t15 : Ptr ← alloc 16
     copy 16 t15 get_child
     options_parser.OptionsParser_PerProcessOptions.Convert_251 through t13 t14 t15
-    std.unordered_multimap.emplace_2 outside through t12 (this +ₚ at_options_parser_OptionsParser_PerProcessOptions_implications) (pair'2 +ₚ at_std_pair_string_Implication_first) t13
+    std.unordered_multimap.emplace_2 through t12 (this +ₚ at_options_parser_OptionsParser_PerProcessOptions_implications) (pair'2 +ₚ at_std_pair_string_Implication_first) t13
     OptionsParser.Implication.end_Implication through t13
     OptionsParser.Implication.end_Implication_2 through t14
     let t16 : Ptr ← std.hash_map_const_iterator___hash_const_iterator.operatorPlusPlus_1001 begin0'
   return ()
-
-/-- `node::options_parser::OptionsParser::Insert`, src/node_options-inl.h:264 -/
-def options_parser.OptionsParser_PerProcessOptions.Insert (outside : Outside) (through : Through) (this : Ptr) (child_options_parser : Ptr) (get_child : Ptr) : M Unit := do
-  let t1 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_11 -- :267
-  std.begin_28 t1 (child_options_parser +ₚ at_options_parser_OptionsParser_PerIsolateOptions_aliases)
-  let t2 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_11
-  std.end__28 t2 (child_options_parser +ₚ at_options_parser_OptionsParser_PerIsolateOptions_aliases)
-  std.unordered_map.insert_1733 (this +ₚ at_options_parser_OptionsParser_PerProcessOptions_aliases) t1 t2
-  let range3 : Ptr := (child_options_parser +ₚ at_options_parser_OptionsParser_PerIsolateOptions_options) -- :270
-  let begin0 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_13
-  std.unordered_map.begin_1225 begin0 range3
-  let end0 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_13
-  std.unordered_map.end__1226 end0 range3
-  options_parser.OptionsParser_PerProcessOptions.Insert.loop_270 through this get_child begin0 end0 -- :270
-  let range3' : Ptr := (child_options_parser +ₚ at_options_parser_OptionsParser_PerIsolateOptions_implications) -- :273
-  let begin0' : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_14
-  std.unordered_multimap.begin_2034 begin0' range3'
-  let end0' : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_14
-  std.unordered_multimap.end__2035 end0' range3'
-  options_parser.OptionsParser_PerProcessOptions.Insert.loop_273 outside through this get_child begin0' end0' -- :273
 
 /-- `node::options_parser::OptionsParser::AddAlias`, src/node_options-inl.h:165 -/
 def options_parser.OptionsParser_PerProcessOptions.AddAlias_165 (this : Ptr) (from_ : Ptr) (to : Ptr) : M Unit := do
@@ -384,7 +362,7 @@ def options_parser.OptionsParser_PerProcessOptions.AddAlias_171 (this : Ptr) (fr
   let t1 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :173
   std.basic_string_char_char_traits_allocator.basic_string_1082 t1 from_'
   let t2 : Ptr ← std.unordered_map.operatorAt_1749_6 (this +ₚ at_options_parser_OptionsParser_PerProcessOptions_aliases) t1
-  let t3 : Ptr ← std.vector_string_allocator.operatorIs_1016 t2 to
+  let t3 : Ptr ← std.vector_string_allocator.operatorIs_1016_14 t2 to
   std.basic_string_char_char_traits_allocator.end_basic_string t1
 
 /-- `node::options_parser::OptionsParser::AddAlias`, src/node_options-inl.h:177 -/
@@ -393,9 +371,9 @@ def options_parser.OptionsParser_PerProcessOptions.AddAlias_177 (this : Ptr) (fr
   let t1 : Ptr ← alloc size_of_std_vector_string_allocator -- :180
   let t2 : Ptr ← alloc size_of_std_initializer_list_string
   std.initializer_list_string.initializer_list_62 t2 to
-  std.vector_string_allocator.vector_273 t1 t2
+  std.vector_string_allocator.vector_273_91 t1 t2
   options_parser.OptionsParser_PerProcessOptions.AddAlias_171 this from_' t1
-  std.vector_string_allocator.end_vector t1
+  std.vector_string_allocator.end_vector_92 t1
 
 /-- `node::options_parser::OptionsParser::AddOption`, src/node_options-inl.h:70 -/
 def options_parser.OptionsParser_PerProcessOptions.AddOption_70 (through : Through) (this : Ptr) (name : Ptr) (help_text : Ptr) (field : Int64) (env_setting : UInt32) (namespace_id : Int32) : M Unit := do
@@ -741,26 +719,6 @@ def options_parser.OptionsParser_PerIsolateOptions.Insert.loop_273 (through : Th
     let t16 : Ptr ← std.hash_map_const_iterator___hash_const_iterator.operatorPlusPlus_1001 begin0'
   return ()
 
-/-- `node::options_parser::OptionsParser::Insert`, src/node_options-inl.h:264 -/
-def options_parser.OptionsParser_PerIsolateOptions.Insert (through : Through) (this : Ptr) (child_options_parser : Ptr) (get_child : Ptr) : M Unit := do
-  let t1 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_11 -- :267
-  std.begin_28 t1 (child_options_parser +ₚ at_options_parser_OptionsParser_EnvironmentOptions_aliases)
-  let t2 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_11
-  std.end__28 t2 (child_options_parser +ₚ at_options_parser_OptionsParser_EnvironmentOptions_aliases)
-  std.unordered_map.insert_1733 (this +ₚ at_options_parser_OptionsParser_PerIsolateOptions_aliases) t1 t2
-  let range3 : Ptr := (child_options_parser +ₚ at_options_parser_OptionsParser_EnvironmentOptions_options) -- :270
-  let begin0 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_15
-  std.unordered_map.begin_1225 begin0 range3
-  let end0 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_15
-  std.unordered_map.end__1226 end0 range3
-  options_parser.OptionsParser_PerIsolateOptions.Insert.loop_270 through this get_child begin0 end0 -- :270
-  let range3' : Ptr := (child_options_parser +ₚ at_options_parser_OptionsParser_EnvironmentOptions_implications) -- :273
-  let begin0' : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_16
-  std.unordered_multimap.begin_2034 begin0' range3'
-  let end0' : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_16
-  std.unordered_multimap.end__2035 end0' range3'
-  options_parser.OptionsParser_PerIsolateOptions.Insert.loop_273 through this get_child begin0' end0' -- :273
-
 /-- `node::options_parser::OptionsParser::AddAlias`, src/node_options-inl.h:165 -/
 def options_parser.OptionsParser_EnvironmentOptions.AddAlias_165 (this : Ptr) (from_ : Ptr) (to : Ptr) : M Unit := do
   let mut from_' : Ptr := from_
@@ -777,83 +735,13 @@ def options_parser.OptionsParser_EnvironmentOptions.AddAlias_165 (this : Ptr) (f
   std.basic_string_char_char_traits_allocator.end_basic_string t3
   std.basic_string_char_char_traits_allocator.end_basic_string t2
 
-/-- `node::options_parser::OptionsParser::AddOption`, src/node_options-inl.h:135 -/
-def options_parser.OptionsParser_EnvironmentOptions.AddOption_135 (through : Through) (this : Ptr) (name : Ptr) (help_text : Ptr) (no_op_tag : Ptr) (env_setting : UInt32) (namespace_id : Int32) : M Unit := do
-  let at_name : Ptr ← alloc 8
-  store at_name name
-  let mut help_text' : Ptr := help_text
-  let mut env_setting' : UInt32 := env_setting
-  let mut namespace_id' : Int32 := namespace_id
-  let t1 : Ptr ← alloc size_of_std_pair___hash_map_iterator_bool_12 -- :140
-  let t2 : Ptr ← alloc size_of_node_options_parser_OptionsParser_OptionInfo
-  store (t2 +ₚ at_OptionsParser_OptionInfo_type) node.options_parser.kNoOp
-  std.shared_ptr_DataQueue.shared_ptr_328 (t2 +ₚ at_OptionsParser_OptionInfo_field) Ptr.null
-  store (t2 +ₚ at_OptionsParser_OptionInfo_env_setting) env_setting'
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (t2 +ₚ at_OptionsParser_OptionInfo_help_text) help_text'
-  store (t2 +ₚ at_OptionsParser_OptionInfo_default_is_true) false
-  node.options_parser.NamespaceEnumToString (t2 +ₚ at_OptionsParser_OptionInfo_namespace_id) namespace_id'
-  store (t2 +ₚ at_OptionsParser_OptionInfo_strict) false
-  std.unordered_map.emplace_13 through t1 (this +ₚ at_options_parser_OptionsParser_EnvironmentOptions_options) at_name t2
-  OptionsParser.OptionInfo.end_OptionInfo_3 through t2
-
-/-- `node::options_parser::OptionsParser::AddOption`, src/node_options-inl.h:34 -/
-def options_parser.OptionsParser_EnvironmentOptions.AddOption_34 (through : Through) (this : Ptr) (name : Ptr) (help_text : Ptr) (getter : Ptr) (setter : Ptr) (env_setting : UInt32) (default_is_true : Bool) (namespace_id : Int32) : M Unit := do
-  let at_name : Ptr ← alloc 8
-  store at_name name
-  let mut help_text' : Ptr := help_text
-  let at_getter : Ptr ← alloc 8
-  store at_getter getter
-  let at_setter : Ptr ← alloc 8
-  store at_setter setter
-  let mut env_setting' : UInt32 := env_setting
-  let mut default_is_true' : Bool := default_is_true
-  let mut namespace_id' : Int32 := namespace_id
-  let t1 : Ptr ← alloc size_of_std_pair___hash_map_iterator_bool_12 -- :41
-  let t2 : Ptr ← alloc size_of_node_options_parser_OptionsParser_OptionInfo
-  store (t2 +ₚ at_OptionsParser_OptionInfo_type) node.options_parser.kBoolean
-  let t3 : Ptr ← alloc size_of_std_shared_ptr_BitFieldOptionField_3
-  std.make_shared_39 t3 at_getter at_setter
-  std.shared_ptr_DataQueue.shared_ptr_490 (t2 +ₚ at_OptionsParser_OptionInfo_field) t3
-  store (t2 +ₚ at_OptionsParser_OptionInfo_env_setting) env_setting'
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (t2 +ₚ at_OptionsParser_OptionInfo_help_text) help_text'
-  store (t2 +ₚ at_OptionsParser_OptionInfo_default_is_true) default_is_true'
-  node.options_parser.NamespaceEnumToString (t2 +ₚ at_OptionsParser_OptionInfo_namespace_id) namespace_id'
-  store (t2 +ₚ at_OptionsParser_OptionInfo_strict) false
-  std.unordered_map.emplace_13 through t1 (this +ₚ at_options_parser_OptionsParser_EnvironmentOptions_options) at_name t2
-  OptionsParser.OptionInfo.end_OptionInfo_3 through t2
-  std.shared_ptr_EnvironmentOptions.end_shared_ptr through t3
-
-/-- `node::options_parser::OptionsParser::AddOption`, src/node_options-inl.h:86 -/
-def options_parser.OptionsParser_EnvironmentOptions.AddOption_86 (through : Through) (this : Ptr) (name : Ptr) (help_text : Ptr) (field : Int64) (env_setting : UInt32) (namespace_id : Int32) : M Unit := do
-  let at_name : Ptr ← alloc 8
-  store at_name name
-  let mut help_text' : Ptr := help_text
-  let at_field : Ptr ← alloc 8
-  store at_field field
-  let mut env_setting' : UInt32 := env_setting
-  let mut namespace_id' : Int32 := namespace_id
-  let t1 : Ptr ← alloc size_of_std_pair___hash_map_iterator_bool_12 -- :91
-  let t2 : Ptr ← alloc size_of_node_options_parser_OptionsParser_OptionInfo
-  store (t2 +ₚ at_OptionsParser_OptionInfo_type) node.options_parser.kString
-  let t3 : Ptr ← alloc size_of_std_shared_ptr_SimpleOptionField_9
-  std.make_shared_36 t3 at_field
-  std.shared_ptr_DataQueue.shared_ptr_490 (t2 +ₚ at_OptionsParser_OptionInfo_field) t3
-  store (t2 +ₚ at_OptionsParser_OptionInfo_env_setting) env_setting'
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (t2 +ₚ at_OptionsParser_OptionInfo_help_text) help_text'
-  store (t2 +ₚ at_OptionsParser_OptionInfo_default_is_true) false
-  node.options_parser.NamespaceEnumToString (t2 +ₚ at_OptionsParser_OptionInfo_namespace_id) namespace_id'
-  store (t2 +ₚ at_OptionsParser_OptionInfo_strict) false
-  std.unordered_map.emplace_13 through t1 (this +ₚ at_options_parser_OptionsParser_EnvironmentOptions_options) at_name t2
-  OptionsParser.OptionInfo.end_OptionInfo_3 through t2
-  std.shared_ptr_EnvironmentOptions.end_shared_ptr through t3
-
 /-- `node::options_parser::OptionsParser::AddAlias`, src/node_options-inl.h:171 -/
 def options_parser.OptionsParser_EnvironmentOptions.AddAlias_171 (this : Ptr) (from_ : Ptr) (to : Ptr) : M Unit := do
   let mut from_' : Ptr := from_
   let t1 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :173
   std.basic_string_char_char_traits_allocator.basic_string_1082 t1 from_'
   let t2 : Ptr ← std.unordered_map.operatorAt_1749_6 (this +ₚ at_options_parser_OptionsParser_EnvironmentOptions_aliases) t1
-  let t3 : Ptr ← std.vector_string_allocator.operatorIs_1016 t2 to
+  let t3 : Ptr ← std.vector_string_allocator.operatorIs_1016_14 t2 to
   std.basic_string_char_char_traits_allocator.end_basic_string t1
 
 /-- `node::options_parser::OptionsParser::AddAlias`, src/node_options-inl.h:177 -/
@@ -862,152 +750,9 @@ def options_parser.OptionsParser_EnvironmentOptions.AddAlias_177 (this : Ptr) (f
   let t1 : Ptr ← alloc size_of_std_vector_string_allocator -- :180
   let t2 : Ptr ← alloc size_of_std_initializer_list_string
   std.initializer_list_string.initializer_list_62 t2 to
-  std.vector_string_allocator.vector_273 t1 t2
+  std.vector_string_allocator.vector_273_91 t1 t2
   options_parser.OptionsParser_EnvironmentOptions.AddAlias_171 this from_' t1
-  std.vector_string_allocator.end_vector t1
-
-/-- `node::options_parser::OptionsParser::AddOption`, src/node_options-inl.h:102 -/
-def options_parser.OptionsParser_EnvironmentOptions.AddOption_102 (through : Through) (this : Ptr) (name : Ptr) (help_text : Ptr) (field : Int64) (env_setting : UInt32) (namespace_id : Int32) : M Unit := do
-  let at_name : Ptr ← alloc 8
-  store at_name name
-  let mut help_text' : Ptr := help_text
-  let at_field : Ptr ← alloc 8
-  store at_field field
-  let mut env_setting' : UInt32 := env_setting
-  let mut namespace_id' : Int32 := namespace_id
-  let t1 : Ptr ← alloc size_of_std_pair___hash_map_iterator_bool_12 -- :107
-  let t2 : Ptr ← alloc size_of_node_options_parser_OptionsParser_OptionInfo
-  store (t2 +ₚ at_OptionsParser_OptionInfo_type) node.options_parser.kStringList
-  let t3 : Ptr ← alloc size_of_std_shared_ptr_SimpleOptionField_8
-  std.make_shared_35 t3 at_field
-  std.shared_ptr_DataQueue.shared_ptr_490 (t2 +ₚ at_OptionsParser_OptionInfo_field) t3
-  store (t2 +ₚ at_OptionsParser_OptionInfo_env_setting) env_setting'
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (t2 +ₚ at_OptionsParser_OptionInfo_help_text) help_text'
-  store (t2 +ₚ at_OptionsParser_OptionInfo_default_is_true) false
-  node.options_parser.NamespaceEnumToString (t2 +ₚ at_OptionsParser_OptionInfo_namespace_id) namespace_id'
-  store (t2 +ₚ at_OptionsParser_OptionInfo_strict) false
-  std.unordered_map.emplace_13 through t1 (this +ₚ at_options_parser_OptionsParser_EnvironmentOptions_options) at_name t2
-  OptionsParser.OptionInfo.end_OptionInfo_3 through t2
-  std.shared_ptr_EnvironmentOptions.end_shared_ptr through t3
-
-/-- `node::options_parser::OptionsParser::Implies`, src/node_options-inl.h:184 -/
-def options_parser.OptionsParser_EnvironmentOptions.Implies (outside : Outside) (through : Through) (this : Ptr) (from_ : Ptr) (to : Ptr) : M Unit := do
-  let at_from : Ptr ← alloc 8
-  store at_from from_
-  let mut to' : Ptr := to
-  let it : Ptr ← alloc size_of_std_hash_map_iterator___hash_iterator_26 -- :186
-  let t1 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-  std.basic_string_char_char_traits_allocator.basic_string_1082 t1 to'
-  std.unordered_map.find_1393_7 it (this +ₚ at_options_parser_OptionsParser_EnvironmentOptions_options) t1
-  std.basic_string_char_char_traits_allocator.end_basic_string t1
-  let t2 : Ptr ← alloc size_of_std_hash_map_iterator___hash_iterator_26 -- :187
-  std.unordered_map.end__1224 t2 (this +ₚ at_options_parser_OptionsParser_EnvironmentOptions_options)
-  let t3 : Bool ← std.hash_map_iterator___hash_iterator.operatorIsIs it t2
-  if (!(!t3)) then
-    let t4 : Bool ← load Bool (Ptr.to 16873 0)
-    if !t4 then
-      store ((Ptr.to 16872 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16846 0)
-      store ((Ptr.to 16872 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 16838 0)
-      store ((Ptr.to 16872 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16874 0)
-      store (Ptr.to 16873 0) true
-    node.Assert outside through (Ptr.to 16872 0)
-    stop (.check "line 187")
-  let t5 : Ptr ← std.hash_map_iterator___hash_iterator.operatorMinusMore it -- :188
-  let t6 : UInt32 ← load UInt32 ((t5 +ₚ at_std_pair_string_OptionInfo_second_3) +ₚ at_OptionsParser_OptionInfo_type)
-  let mut t9 : Bool := ((cast Int32 t6) == (cast Int32 node.options_parser.kBoolean))
-  if !t9 then
-    let t7 : Ptr ← std.hash_map_iterator___hash_iterator.operatorMinusMore it
-    let t8 : UInt32 ← load UInt32 ((t7 +ₚ at_std_pair_string_OptionInfo_second_3) +ₚ at_OptionsParser_OptionInfo_type)
-    t9 := ((cast Int32 t8) == (cast Int32 node.options_parser.kV8Option))
-  let t10 : Bool := t9
-  if (!t10) then
-    let t11 : Bool ← load Bool (Ptr.to 16876 0)
-    if !t11 then
-      store ((Ptr.to 16875 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16850 0)
-      store ((Ptr.to 16875 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 16851 0)
-      store ((Ptr.to 16875 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16874 0)
-      store (Ptr.to 16876 0) true
-    node.Assert outside through (Ptr.to 16875 0)
-    stop (.check "line 188")
-  let t12 : Ptr ← alloc size_of_std_hash_map_iterator___hash_iterator_25 -- :189
-  let t13 : Ptr ← alloc size_of_node_options_parser_OptionsParser_Implication
-  let t14 : Ptr ← std.hash_map_iterator___hash_iterator.operatorMinusMore it
-  let t15 : UInt32 ← load UInt32 ((t14 +ₚ at_std_pair_string_OptionInfo_second_3) +ₚ at_OptionsParser_OptionInfo_type)
-  store (t13 +ₚ at_OptionsParser_Implication_type) t15
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (t13 +ₚ at_OptionsParser_Implication_name) to'
-  let t16 : Ptr ← std.hash_map_iterator___hash_iterator.operatorMinusMore it
-  std.shared_ptr_EnvironmentOptions.shared_ptr_473 (t13 +ₚ at_OptionsParser_Implication_target_field) ((t16 +ₚ at_std_pair_string_OptionInfo_second_3) +ₚ at_OptionsParser_OptionInfo_field)
-  store (t13 +ₚ at_OptionsParser_Implication_target_value) true
-  std.unordered_multimap.emplace_7 through t12 (this +ₚ at_options_parser_OptionsParser_EnvironmentOptions_implications) at_from t13
-  OptionsParser.Implication.end_Implication_3 through t13
-
-/-- `node::options_parser::OptionsParser::AddOption`, src/node_options-inl.h:52 -/
-def options_parser.OptionsParser_EnvironmentOptions.AddOption_52 (through : Through) (this : Ptr) (name : Ptr) (help_text : Ptr) (field : Int64) (env_setting : UInt32) (namespace_id : Int32) (strict : Bool) : M Unit := do
-  let at_name : Ptr ← alloc 8
-  store at_name name
-  let mut help_text' : Ptr := help_text
-  let at_field : Ptr ← alloc 8
-  store at_field field
-  let mut env_setting' : UInt32 := env_setting
-  let mut namespace_id' : Int32 := namespace_id
-  let mut strict' : Bool := strict
-  let t1 : Ptr ← alloc size_of_std_pair___hash_map_iterator_bool_12 -- :58
-  let t2 : Ptr ← alloc size_of_node_options_parser_OptionsParser_OptionInfo
-  store (t2 +ₚ at_OptionsParser_OptionInfo_type) node.options_parser.kUInteger
-  let t3 : Ptr ← alloc size_of_std_shared_ptr_SimpleOptionField_11
-  std.make_shared_38 t3 at_field
-  std.shared_ptr_DataQueue.shared_ptr_490 (t2 +ₚ at_OptionsParser_OptionInfo_field) t3
-  store (t2 +ₚ at_OptionsParser_OptionInfo_env_setting) env_setting'
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (t2 +ₚ at_OptionsParser_OptionInfo_help_text) help_text'
-  store (t2 +ₚ at_OptionsParser_OptionInfo_default_is_true) false
-  node.options_parser.NamespaceEnumToString (t2 +ₚ at_OptionsParser_OptionInfo_namespace_id) namespace_id'
-  store (t2 +ₚ at_OptionsParser_OptionInfo_strict) strict'
-  std.unordered_map.emplace_13 through t1 (this +ₚ at_options_parser_OptionsParser_EnvironmentOptions_options) at_name t2
-  OptionsParser.OptionInfo.end_OptionInfo_3 through t2
-  std.shared_ptr_EnvironmentOptions.end_shared_ptr through t3
-
-/-- `node::options_parser::OptionsParser::AddOption`, src/node_options-inl.h:150 -/
-def options_parser.OptionsParser_EnvironmentOptions.AddOption_150 (through : Through) (this : Ptr) (name : Ptr) (help_text : Ptr) (v8_option_tag : Ptr) (env_setting : UInt32) (namespace_id : Int32) : M Unit := do
-  let at_name : Ptr ← alloc 8
-  store at_name name
-  let mut help_text' : Ptr := help_text
-  let mut env_setting' : UInt32 := env_setting
-  let mut namespace_id' : Int32 := namespace_id
-  let t1 : Ptr ← alloc size_of_std_pair___hash_map_iterator_bool_12 -- :155
-  let t2 : Ptr ← alloc size_of_node_options_parser_OptionsParser_OptionInfo
-  store (t2 +ₚ at_OptionsParser_OptionInfo_type) node.options_parser.kV8Option
-  std.shared_ptr_DataQueue.shared_ptr_328 (t2 +ₚ at_OptionsParser_OptionInfo_field) Ptr.null
-  store (t2 +ₚ at_OptionsParser_OptionInfo_env_setting) env_setting'
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (t2 +ₚ at_OptionsParser_OptionInfo_help_text) help_text'
-  store (t2 +ₚ at_OptionsParser_OptionInfo_default_is_true) false
-  node.options_parser.NamespaceEnumToString (t2 +ₚ at_OptionsParser_OptionInfo_namespace_id) namespace_id'
-  store (t2 +ₚ at_OptionsParser_OptionInfo_strict) false
-  std.unordered_map.emplace_13 through t1 (this +ₚ at_options_parser_OptionsParser_EnvironmentOptions_options) at_name t2
-  OptionsParser.OptionInfo.end_OptionInfo_3 through t2
-
-/-- `node::options_parser::OptionsParser::AddOption`, src/node_options-inl.h:70 -/
-def options_parser.OptionsParser_EnvironmentOptions.AddOption_70 (through : Through) (this : Ptr) (name : Ptr) (help_text : Ptr) (field : Int64) (env_setting : UInt32) (namespace_id : Int32) : M Unit := do
-  let at_name : Ptr ← alloc 8
-  store at_name name
-  let mut help_text' : Ptr := help_text
-  let at_field : Ptr ← alloc 8
-  store at_field field
-  let mut env_setting' : UInt32 := env_setting
-  let mut namespace_id' : Int32 := namespace_id
-  let t1 : Ptr ← alloc size_of_std_pair___hash_map_iterator_bool_12 -- :75
-  let t2 : Ptr ← alloc size_of_node_options_parser_OptionsParser_OptionInfo
-  store (t2 +ₚ at_OptionsParser_OptionInfo_type) node.options_parser.kInteger
-  let t3 : Ptr ← alloc size_of_std_shared_ptr_SimpleOptionField_10
-  std.make_shared_37 t3 at_field
-  std.shared_ptr_DataQueue.shared_ptr_490 (t2 +ₚ at_OptionsParser_OptionInfo_field) t3
-  store (t2 +ₚ at_OptionsParser_OptionInfo_env_setting) env_setting'
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (t2 +ₚ at_OptionsParser_OptionInfo_help_text) help_text'
-  store (t2 +ₚ at_OptionsParser_OptionInfo_default_is_true) false
-  node.options_parser.NamespaceEnumToString (t2 +ₚ at_OptionsParser_OptionInfo_namespace_id) namespace_id'
-  store (t2 +ₚ at_OptionsParser_OptionInfo_strict) false
-  std.unordered_map.emplace_13 through t1 (this +ₚ at_options_parser_OptionsParser_EnvironmentOptions_options) at_name t2
-  OptionsParser.OptionInfo.end_OptionInfo_3 through t2
-  std.shared_ptr_EnvironmentOptions.end_shared_ptr through t3
+  std.vector_string_allocator.end_vector_92 t1
 
 /-- `node::options_parser::OptionsParser::AddAlias`, src/node_options-inl.h:165 -/
 def options_parser.OptionsParser_DebugOptions.AddAlias_165 (this : Ptr) (from_ : Ptr) (to : Ptr) : M Unit := do
@@ -1031,7 +776,7 @@ def options_parser.OptionsParser_DebugOptions.AddAlias_171 (this : Ptr) (from_ :
   let t1 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :173
   std.basic_string_char_char_traits_allocator.basic_string_1082 t1 from_'
   let t2 : Ptr ← std.unordered_map.operatorAt_1749_6 (this +ₚ at_options_parser_OptionsParser_DebugOptions_aliases) t1
-  let t3 : Ptr ← std.vector_string_allocator.operatorIs_1016 t2 to
+  let t3 : Ptr ← std.vector_string_allocator.operatorIs_1016_14 t2 to
   std.basic_string_char_char_traits_allocator.end_basic_string t1
 
 /-- `node::options_parser::OptionsParser::AddAlias`, src/node_options-inl.h:177 -/
@@ -1040,32 +785,155 @@ def options_parser.OptionsParser_DebugOptions.AddAlias_177 (this : Ptr) (from_ :
   let t1 : Ptr ← alloc size_of_std_vector_string_allocator -- :180
   let t2 : Ptr ← alloc size_of_std_initializer_list_string
   std.initializer_list_string.initializer_list_62 t2 to
-  std.vector_string_allocator.vector_273 t1 t2
+  std.vector_string_allocator.vector_273_91 t1 t2
   options_parser.OptionsParser_DebugOptions.AddAlias_171 this from_' t1
-  std.vector_string_allocator.end_vector t1
+  std.vector_string_allocator.end_vector_92 t1
 
-/-- `node::options_parser::OptionsParser::AddOption`, src/node_options-inl.h:119 -/
-def options_parser.OptionsParser_DebugOptions.AddOption_119 (through : Through) (this : Ptr) (name : Ptr) (help_text : Ptr) (field : Int64) (env_setting : UInt32) (namespace_id : Int32) : M Unit := do
-  let at_name : Ptr ← alloc 8
-  store at_name name
-  let mut help_text' : Ptr := help_text
-  let at_field : Ptr ← alloc 8
-  store at_field field
-  let mut env_setting' : UInt32 := env_setting
-  let mut namespace_id' : Int32 := namespace_id
-  let t1 : Ptr ← alloc size_of_std_pair___hash_map_iterator_bool_13 -- :124
-  let t2 : Ptr ← alloc size_of_node_options_parser_OptionsParser_OptionInfo
-  store (t2 +ₚ at_OptionsParser_OptionInfo_type) node.options_parser.kHostPort
-  let t3 : Ptr ← alloc size_of_std_shared_ptr_SimpleOptionField_2
-  std.make_shared_40 t3 at_field
-  std.shared_ptr_DataQueue.shared_ptr_490 (t2 +ₚ at_OptionsParser_OptionInfo_field) t3
-  store (t2 +ₚ at_OptionsParser_OptionInfo_env_setting) env_setting'
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (t2 +ₚ at_OptionsParser_OptionInfo_help_text) help_text'
-  store (t2 +ₚ at_OptionsParser_OptionInfo_default_is_true) false
-  node.options_parser.NamespaceEnumToString (t2 +ₚ at_OptionsParser_OptionInfo_namespace_id) namespace_id'
-  store (t2 +ₚ at_OptionsParser_OptionInfo_strict) false
-  std.unordered_map.emplace_14 through t1 (this +ₚ at_options_parser_OptionsParser_DebugOptions_options) at_name t2
-  OptionsParser.OptionInfo.end_OptionInfo_4 through t2
-  std.shared_ptr_EnvironmentOptions.end_shared_ptr through t3
+/-- `node::options_parser::OptionsParser::Parse`, src/node_options-inl.h:336 :497 -/
+def options_parser.OptionsParser_PerIsolateOptions.Parse.loop_497 (outside : Outside) (through : Through) (this : Ptr) (at_v8_args : Ptr) (at_options : Ptr) (at_errors : Ptr) (arg : Ptr) (name : Ptr) (is_negation : Bool) (info : Ptr) (value : Ptr) (t162 : Int32) (on₀ : Bool) : M Bool := do
+  let mut on : Bool := on₀
+  for _ in Rounds.mk do -- :497
+    if on || t162 == (2 : Int32) then
+      on := true
+      let t163 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (info +ₚ at_OptionsParser_OptionInfo_field) -- :499
+      let t164 : Ptr ← load Ptr at_options
+      through.virtual_ZN4node14options_parser13OptionsParserINS_17PerIsolateOptionsEE15BaseOptionField7SetBoolEPS2_b t163 t164 (!is_negation)
+      break -- :500
+    if on || t162 == (3 : Int32) then
+      on := true
+      let t165 : Bool ← std_char_char_traits_allocator.operatorIsIs name (Ptr.to 16259 0) -- :503
+      if t165 then
+        let t166 : Ptr ← load Ptr at_v8_args -- :504
+        std.vector_string_allocator.push_back_452_5 t166 arg
+      let t167 : Ptr ← std.basic_string_char_char_traits_allocator.c_str value -- :506
+      let t168 : Int64 ← outside.c.atoll t167
+      let t169 : Ptr ← alloc size_of_std_shared_ptr_BaseOptionField_2
+      std.shared_ptr_EnvironmentOptions.shared_ptr_473 t169 (info +ₚ at_OptionsParser_OptionInfo_field)
+      let t170 : Ptr ← load Ptr at_options
+      let t171 : Ptr ← options_parser.OptionsParser_PerIsolateOptions.Lookup_5 through this t169 t170
+      let t172 : Int64 := t168
+      store t171 t172
+      std.shared_ptr_EnvironmentOptions.end_shared_ptr through t169
+      break -- :507
+    if on || t162 == (4 : Int32) then
+      on := true
+      let t173 : Bool ← load Bool (info +ₚ at_OptionsParser_OptionInfo_strict) -- :510
+      if (!t173) then
+        let t174 : Ptr ← std.basic_string_char_char_traits_allocator.c_str value -- :511
+        let t175 : UInt64 ← outside.c.strtoull t174 Ptr.null (10 : Int32)
+        let t176 : Ptr ← alloc size_of_std_shared_ptr_BaseOptionField_2
+        std.shared_ptr_EnvironmentOptions.shared_ptr_473 t176 (info +ₚ at_OptionsParser_OptionInfo_field)
+        let t177 : Ptr ← load Ptr at_options
+        let t178 : Ptr ← options_parser.OptionsParser_PerIsolateOptions.Lookup_4 through this t176 t177
+        let t179 : UInt64 := t175
+        store t178 t179
+        std.shared_ptr_EnvironmentOptions.end_shared_ptr through t176
+        break -- :513
+      let parsed : Ptr ← alloc 8 -- :515
+      let t180 : Ptr ← std.basic_string_char_char_traits_allocator.data_1724 value -- :516
+      let t181 : UInt64 ← std.basic_string_char_char_traits_allocator.size value
+      let t182 : Ptr ← forward t180 (toInt t181) 1
+      let mut end_' : Ptr := t182
+      let result' : Ptr ← alloc size_of_std_from_chars_result -- :517
+      let t183 : Ptr ← std.basic_string_char_char_traits_allocator.data_1724 value
+      std.from_chars_3 result' t183 end_' parsed
+      let t184 : Int32 ← load Int32 (result' +ₚ at_std_from_chars_result_ec) -- :518
+      let mut t186 : Bool := (t184 != (0 : Int32))
+      if !t186 then
+        let t185 : Ptr ← load Ptr (result' +ₚ at_std_from_chars_result_ptr)
+        t186 := (t185 != end_')
+      let t187 : Bool := t186
+      if t187 then
+        let t188 : Ptr ← load Ptr at_errors -- :519
+        let t189 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
+        std.basic_string_char_char_traits_allocator.operatorPlus_2 t189 (Ptr.to 16831 0) name
+        std.vector_string_allocator.push_back_454_6 t188 t189
+        std.basic_string_char_char_traits_allocator.end_basic_string t189
+        break -- :520
+      let t190 : UInt64 ← load UInt64 parsed -- :522
+      let t191 : Ptr ← alloc size_of_std_shared_ptr_BaseOptionField_2
+      std.shared_ptr_EnvironmentOptions.shared_ptr_473 t191 (info +ₚ at_OptionsParser_OptionInfo_field)
+      let t192 : Ptr ← load Ptr at_options
+      let t193 : Ptr ← options_parser.OptionsParser_PerIsolateOptions.Lookup_4 through this t191 t192
+      let t194 : UInt64 := t190
+      store t193 t194
+      std.shared_ptr_EnvironmentOptions.end_shared_ptr through t191
+      break -- :523
+    if on || t162 == (5 : Int32) then
+      on := true
+      let t195 : Ptr ← alloc size_of_std_shared_ptr_BaseOptionField_2 -- :526
+      std.shared_ptr_EnvironmentOptions.shared_ptr_473 t195 (info +ₚ at_OptionsParser_OptionInfo_field)
+      let t196 : Ptr ← load Ptr at_options
+      let t197 : Ptr ← options_parser.OptionsParser_PerIsolateOptions.Lookup_3 through this t195 t196
+      let t198 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_2682 t197 value
+      std.shared_ptr_EnvironmentOptions.end_shared_ptr through t195
+      break -- :527
+    if on || t162 == (7 : Int32) then
+      on := true
+      let t199 : Ptr ← alloc size_of_std_shared_ptr_BaseOptionField_2 -- :529
+      std.shared_ptr_EnvironmentOptions.shared_ptr_473 t199 (info +ₚ at_OptionsParser_OptionInfo_field)
+      let t200 : Ptr ← load Ptr at_options
+      let t201 : Ptr ← options_parser.OptionsParser_PerIsolateOptions.Lookup_2 through this t199 t200
+      let t202 : Ptr ← std.vector_string_allocator.emplace_back_34 t201 value
+      std.shared_ptr_EnvironmentOptions.end_shared_ptr through t199
+      break -- :531
+    if on || t162 == (6 : Int32) then
+      on := true
+      let t203 : Ptr ← alloc size_of_std_shared_ptr_BaseOptionField_2 -- :533
+      std.shared_ptr_EnvironmentOptions.shared_ptr_473 t203 (info +ₚ at_OptionsParser_OptionInfo_field)
+      let t204 : Ptr ← load Ptr at_options
+      let t205 : Ptr ← options_parser.OptionsParser_PerIsolateOptions.Lookup through this t203 t204
+      let t206 : Ptr ← alloc size_of_node_HostPort
+      let t207 : Ptr ← load Ptr at_errors
+      node.options_parser.SplitHostPort t206 value t207
+      node.HostPort.Update t205 t206
+      node.HostPort.end_HostPort t206
+      std.shared_ptr_EnvironmentOptions.end_shared_ptr through t203
+      break -- :535
+    if on || t162 == (0 : Int32) then
+      on := true
+      break -- :537
+    if on || t162 == (1 : Int32) then
+      on := true
+      let t208 : Ptr ← load Ptr at_v8_args -- :539
+      std.vector_string_allocator.push_back_452_5 t208 arg
+      break -- :540
+    if on || !(t162 == (2 : Int32) || t162 == (3 : Int32) || t162 == (4 : Int32) || t162 == (5 : Int32) || t162 == (7 : Int32) || t162 == (6 : Int32) || t162 == (0 : Int32) || t162 == (1 : Int32)) then
+      on := true
+      let t209 : Bool ← load Bool (Ptr.to 16857 0) -- :542
+      if !t209 then
+        store ((Ptr.to 16856 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16833 0)
+        store ((Ptr.to 16856 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1242 0)
+        store ((Ptr.to 16856 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16858 0)
+        store (Ptr.to 16857 0) true
+      node.Assert outside through (Ptr.to 16856 0)
+      stop (.check "line 542")
+    break
+  return on
+
+/-- `node::options_parser::OptionsParser::Parse`, src/node_options-inl.h:336 :497 -/
+def options_parser.OptionsParser_PerIsolateOptions.Parse.from_497 (outside : Outside) (through : Through) (this : Ptr) (at_v8_args : Ptr) (at_options : Ptr) (at_errors : Ptr) (arg : Ptr) (name : Ptr) (original_name : Ptr) (is_negation : Bool) (info : Ptr) (value : Ptr) : M Unit := do
+  let t161 : UInt32 ← load UInt32 (info +ₚ at_OptionsParser_OptionInfo_type) -- :497
+  let t162 : Int32 := (cast Int32 t161)
+  let mut on : Bool := false
+  let loop_497 : Bool ← options_parser.OptionsParser_PerIsolateOptions.Parse.loop_497 outside through this at_v8_args at_options at_errors arg name is_negation info value t162 on -- :497
+  on := loop_497
+  std.basic_string_char_char_traits_allocator.end_basic_string value -- :547
+  std.basic_string_char_char_traits_allocator.end_basic_string original_name
+  std.basic_string_char_char_traits_allocator.end_basic_string name
+  std.basic_string_char_char_traits_allocator.end_basic_string arg
+  return ()
+
+/-- `node::options_parser::OptionsParser::Convert::AdaptedField::~AdaptedField`, src/node_options-inl.h:211 -/
+def Convert.AdaptedField.end_AdaptedField_2 (through : Through) (this : Ptr) : M Unit := do
+  store this (Ptr.code 2870)
+  std.shared_ptr_EnvironmentOptions.end_shared_ptr through (this +ₚ at_Convert_AdaptedField_original) -- :211
+  OptionsParser.BaseOptionField.end_BaseOptionField_2 this
+
+/-- `node::options_parser::OptionsParser::Convert::AdaptedField::~AdaptedField`, src/node_options-inl.h:211 -/
+def Convert.AdaptedField.end_AdaptedField_3 (through : Through) (this : Ptr) : M Unit := do
+  store this (Ptr.code 2870)
+  std.shared_ptr_EnvironmentOptions.end_shared_ptr through (this +ₚ at_Convert_AdaptedField_original) -- :211
+  OptionsParser.BaseOptionField.end_BaseOptionField_3 this
 
 end NodeProgram.Gen

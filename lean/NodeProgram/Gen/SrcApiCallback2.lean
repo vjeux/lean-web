@@ -29,15 +29,13 @@ def InternalCallbackScope.Close.operatorCall_2 (outside : Outside) (this : Ptr) 
 
 /-- `node::InternalCallbackScope::Close::::(lambda at ../src/api/callback.cc:219:39)`, src/api/callback.cc:219 -/
 def InternalCallbackScope.Close.lambda_219 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr unnamed'
-  store t1 t2
+  let t1 : Ptr ← load Ptr unnamed'
+  store this t1
 
 /-- `node::InternalCallbackScope::Close::::(lambda at ../src/api/callback.cc:184:28)`, src/api/callback.cc:184 -/
 def InternalCallbackScope.Close.lambda_184 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr unnamed'
-  store this t2
+  let t1 : Ptr ← load Ptr unnamed'
+  store this t1
 
 /-- `node::InternalCallbackScope::InternalCallbackScope`, src/api/callback.cc:70 :126 -/
 def node.InternalCallbackScope.InternalCallbackScope_70.part_126 (this : Ptr) (object : Ptr) (hooks : Ptr) : M Unit := do

@@ -3,12 +3,10 @@ import NodeProgram.Gen.LibraryString
 import NodeProgram.Gen.LibraryStringView
 import NodeProgram.Gen.DepsV8IncludeV8HandleBaseHeader
 import NodeProgram.Gen.LibraryString2
-import NodeProgram.Gen.LibraryMemorySharedPtrHeader
 import NodeProgram.Gen.SrcUtilHeader
 import NodeProgram.Gen.DepsV8IncludeV8PrimitiveHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
-import NodeProgram.Gen.LibraryFilesystemPathHeader
 import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.LibraryAtomicAtomicHeader
@@ -263,58 +261,6 @@ def node.GetErrorSource.from_161 (outside : Outside) (through : Through) (result
   i' := loop_179.2
   let from_186 : Unit ← node.GetErrorSource.from_186 outside through result encoded_source sourceline filename_string buf kUnderlineBufsize underline_buf off -- :186
   return from_186
-
-/-- `node::ReportFatalException`, src/node_errors.cc:451 :567 -/
-def node.ReportFatalException.part_567 (outside : Outside) (through : Through) (at_env : Ptr) : M Unit := do
-  let argv0 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :567
-  std.basic_string_char_char_traits_allocator.basic_string_1006 argv0
-  let t135 : Ptr ← load Ptr at_env -- :568
-  let t136 : Ptr ← node.Environment.argv t135
-  let t137 : Bool ← std.vector_double_allocator.empty t136
-  if (!t137) then
-    let t138 : Ptr ← load Ptr at_env
-    let t139 : Ptr ← node.Environment.argv t138
-    let t140 : Ptr ← std.vector_string_allocator.operatorAt_406 t139 (cast UInt64 (0 : Int32))
-    let t141 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_2682 argv0 t140
-  let t142 : Bool ← std.basic_string_char_char_traits_allocator.empty argv0 -- :569
-  if t142 then
-    let t143 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 argv0 (Ptr.to 8317 0)
-  let filesystem_path : Ptr ← alloc size_of_std_filesystem_path -- :570
-  let t144 : Ptr ← alloc size_of_std_filesystem_path
-  filesystem.path.path_412_2 t144 argv0 filesystem.path.auto_format
-  let t145 : Ptr ← alloc size_of_std_filesystem_path
-  filesystem.path.path_405 t145
-  let t146 : Ptr ← filesystem.path.replace_extension t144 t145
-  filesystem.path.path_406 filesystem_path t146
-  filesystem.path.end_path t145
-  filesystem.path.end_path t144
-  let t147 : Ptr ← outside.c.place_of_stderr -- :571
-  let t148 : Ptr ← load Ptr t147
-  let t149 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t149 (Ptr.to 12696 0)
-  let t150 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-  let t151 : Ptr ← alloc size_of_std_filesystem_path
-  filesystem.path.filename t151 filesystem_path
-  filesystem.path.string_731 t150 t151
-  node.FPrintF_49 outside through t148 t149 t150
-  std.basic_string_char_char_traits_allocator.end_basic_string t150
-  filesystem.path.end_path t151
-  filesystem.path.end_path filesystem_path
-  std.basic_string_char_char_traits_allocator.end_basic_string argv0
-  return ()
-
-/-- `node::ReportFatalException`, src/node_errors.cc:451 :566 -/
-def node.ReportFatalException.from_566 (outside : Outside) (through : Through) (at_env : Ptr) : M Unit := do
-  let t130 : Ptr ← alloc size_of_std_shared_ptr_EnvironmentOptions -- :566
-  let t131 : Ptr ← load Ptr at_env
-  node.Environment.options t130 t131
-  let t132 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t130
-  let t133 : Bool ← loadBits Bool 2 1 (t132 +ₚ at_node_EnvironmentOptions_trace_uncaught)
-  let t134 : Bool := (!t133)
-  std.shared_ptr_EnvironmentOptions.end_shared_ptr through t130
-  if t134 then
-    node.ReportFatalException.part_567 outside through at_env -- :567
-  return ()
 
 /-- `node::ReportFatalException::::operator()`, src/node_errors.cc:465 -/
 def node.ReportFatalException.operatorCall_2 (outside : Outside) (this : Ptr) : M Unit := do

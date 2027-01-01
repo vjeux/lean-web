@@ -15,6 +15,7 @@ import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
 import NodeProgram.Gen.SrcNodeExternalReferenceHeader
 import NodeProgram.Gen.SrcUtil2
 import NodeProgram.Gen.SrcBaseObjectInlHeader3
+import NodeProgram.Gen.LibraryVectorVectorHeader3
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -57,25 +58,15 @@ def crypto.CipherBase.Final_818.part_857 (outside : Outside) (this : Ptr) (out' 
     let t61 : Int32 ← load Int32 out_len
     outside.v8.v8_ArrayBuffer_NewBackingStore t58 t60 (cast UInt64 t61) v8.BackingStoreInitializationMode.kUninitialized v8.BackingStoreOnFailureMode.kOutOfMemory
     let t62 : Ptr ← std.unique_ptr.operatorIs_239_13 outside out' t58
-    std.unique_ptr.end_unique_ptr_94 outside t58
+    std.unique_ptr.end_unique_ptr_99 outside t58
     let t63 : Ptr ← std.unique_ptr.operatorMinusMore out' -- :863
     let t64 : Ptr ← outside.v8.v8_BackingStore_Data t63
     let t65 : Ptr ← std.unique_ptr.operatorMinusMore old_out
     let t66 : Ptr ← outside.v8.v8_BackingStore_Data t65
     let t67 : Int32 ← load Int32 out_len
     let t68 : Ptr ← Library.memcpy t64 t66 (cast UInt64 t67)
-    std.unique_ptr.end_unique_ptr_94 outside old_out
+    std.unique_ptr.end_unique_ptr_99 outside old_out
   return ()
-
-/-- `node::crypto::CipherBase::Update::::__invoke`, src/crypto/crypto_cipher.cc:776 -/
-def CipherBase.Update.invoke (cipher : Ptr) (args : Ptr) (data' : Ptr) (size' : UInt64) : M Unit := do
-  let mut cipher' : Ptr := cipher
-  let mut data'2 : Ptr := data'
-  let mut size'2 : UInt64 := size'
-
-/-- `node::crypto::CipherBase::Update::::operator void (*)(node::crypto::CipherBase *, const v8::FunctionCallbackInfo<v8::Value> &, const char *, unsigned long)`, src/crypto/crypto_cipher.cc:776 -/
-def CipherBase.Update.operator_void_CallStarCallnode__crypto__CipherBase_Star__const_v8__FunctionCallbackInfoLessv8__ValueMore_And__const_char_Star__unsigned_long (this : Ptr) : M Ptr := do
-  return (Ptr.code 212) -- :776
 
 /-- `node::crypto::CipherBase::CheckCCMMessageLength`, src/crypto/crypto_cipher.cc:552 -/
 def crypto.CipherBase.CheckCCMMessageLength (outside : Outside) (through : Through) (this : Ptr) (message_len : Int32) : M Bool := do
@@ -121,15 +112,19 @@ def crypto.CipherBase.Update_691.part_757 (outside : Outside) (this : Ptr) (out'
     let t63 : Int32 ← load Int32 buf_len
     outside.v8.v8_ArrayBuffer_NewBackingStore t60 t62 (cast UInt64 t63) v8.BackingStoreInitializationMode.kUninitialized v8.BackingStoreOnFailureMode.kOutOfMemory
     let t64 : Ptr ← std.unique_ptr.operatorIs_239_13 outside out' t60
-    std.unique_ptr.end_unique_ptr_94 outside t60
+    std.unique_ptr.end_unique_ptr_99 outside t60
     let t65 : Ptr ← std.unique_ptr.operatorMinusMore out' -- :763
     let t66 : Ptr ← outside.v8.v8_BackingStore_Data t65
     let t67 : Ptr ← std.unique_ptr.operatorMinusMore old_out
     let t68 : Ptr ← outside.v8.v8_BackingStore_Data t67
     let t69 : Int32 ← load Int32 buf_len
     let t70 : Ptr ← Library.memcpy t66 t68 (cast UInt64 t69)
-    std.unique_ptr.end_unique_ptr_94 outside old_out
+    std.unique_ptr.end_unique_ptr_99 outside old_out
   return ()
+
+/-- `node::crypto::CipherBase::Update::::operator void (*)(node::crypto::CipherBase *, const v8::FunctionCallbackInfo<v8::Value> &, const char *, unsigned long)`, src/crypto/crypto_cipher.cc:776 -/
+def CipherBase.Update.operator_void_CallStarCallnode__crypto__CipherBase_Star__const_v8__FunctionCallbackInfoLessv8__ValueMore_And__const_char_Star__unsigned_long (this : Ptr) : M Ptr := do
+  return (Ptr.code 212) -- :776
 
 /-- `node::crypto::CipherBase::Initialize`, src/crypto/crypto_cipher.cc:239 :258 -/
 def crypto.CipherBase.Initialize.from_258 (outside : Outside) (target : Ptr) (context : Ptr) : M Unit := do
@@ -286,6 +281,11 @@ def crypto.CipherBase.Initialize (outside : Outside) (through : Through) (env : 
   node.SetMethodNoSideEffect_2 outside t24 t25 t26 (Ptr.code 221)
   let from_258 : Unit ← crypto.CipherBase.Initialize.from_258 outside target context -- :258
   return from_258
+
+/-- `node::crypto::CipherBase::GetCiphers::::operator()`, src/crypto/crypto_cipher.cc:197 -/
+def CipherBase.GetCiphers.operatorCall (this : Ptr) (name : Ptr) : M Unit := do
+  let t1 : Ptr ← load Ptr this
+  let t2 : Ptr ← std.vector_string_allocator.emplace_back_5 t1 name -- :197
 
 /-- `node::crypto::CipherBase::GetSSLCiphers::::operator()`, src/crypto/crypto_cipher.cc:186 -/
 def CipherBase.GetSSLCiphers.operatorCall (outside : Outside) (this : Ptr) (name : Ptr) : M Unit := do

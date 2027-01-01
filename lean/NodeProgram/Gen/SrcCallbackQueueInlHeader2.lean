@@ -2,12 +2,13 @@
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
 import NodeProgram.Gen.LibraryAtomicAtomicHeader
 import NodeProgram.Gen.SrcCallbackQueueInlHeader
+import NodeProgram.Gen.SrcNodeShadowRealm
 import NodeProgram.Gen.LibraryAtomicMemoryOrderHeader
-import NodeProgram.Gen.SrcNodeFile
 import NodeProgram.Gen.SrcNodeWatchdog
 import NodeProgram.Gen.SrcNodeErrors2
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader4
 import NodeProgram.Gen.SrcCaresWrapHeader
+import NodeProgram.Gen.SrcNodeFile
 import NodeProgram.Gen.SrcEnv3
 import NodeProgram.Gen.SrcCryptoCryptoUtil
 import NodeProgram.Gen.SrcNodeDir
@@ -15,6 +16,7 @@ import NodeProgram.Gen.SrcNodeLocks
 import NodeProgram.Gen.SrcCryptoCryptoTls
 import NodeProgram.Gen.SrcNodeWorker
 import NodeProgram.Gen.SrcNodeHttp2
+import NodeProgram.Gen.SrcStreamPipe
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -30,9 +32,9 @@ def node.CallbackQueue.CreateCallback_39 (through : Through) (result : Ptr) (thi
   let at_flags : Ptr ← alloc 4
   store at_flags flags
   let t1 : Ptr ← alloc size_of_std_unique_ptr_84 -- :14
-  std.make_unique_84 through t1 fn' at_flags
+  std.make_unique_86 through t1 fn' at_flags
   std.unique_ptr_Callback_default_delete.unique_ptr_229 through result t1
-  std.unique_ptr.end_unique_ptr_45 through t1
+  std.unique_ptr.end_unique_ptr_135 through t1
   return ()
 
 /-- `node::CallbackQueue::Push`, src/callback_queue-inl.h:31 -/
@@ -324,25 +326,19 @@ def CallbackQueue.CallbackImpl.CallbackImpl_82_34 (through : Through) (this : Pt
   store this (Ptr.code 2659)
   TLSWrap.EncOut.lambda_783 (this +ₚ at_CallbackQueue_CallbackImpl_callback_8) callback
 
-/-- `node::CallbackQueue::CreateCallback`, src/callback_queue-inl.h:13 -/
-def node.CallbackQueue.CreateCallback_31 (through : Through) (result : Ptr) (this : Ptr) (fn' : Ptr) (flags : UInt32) : M Unit := do
-  let at_flags : Ptr ← alloc 4
-  store at_flags flags
-  let t1 : Ptr ← alloc size_of_std_unique_ptr_66 -- :14
-  std.make_unique_6 through t1 fn' at_flags
-  std.unique_ptr_Callback_default_delete.unique_ptr_229 through result t1
-  std.unique_ptr.end_unique_ptr_44 through t1
-  return ()
+/-- `node::CallbackQueue::CallbackImpl::CallbackImpl`, src/callback_queue-inl.h:82 -/
+def CallbackQueue.CallbackImpl.CallbackImpl_82_31 (through : Through) (this : Ptr) (callback : Ptr) (flags : UInt32) : M Unit := do
+  let mut flags' : UInt32 := flags
+  CallbackQueue.Callback.Callback_60 through this flags'
+  store this (Ptr.code 2656)
+  TLSWrap.ScheduleDeferredCycle.lambda_1390 (this +ₚ at_CallbackQueue_CallbackImpl_callback_5) callback
 
-/-- `node::CallbackQueue::CreateCallback`, src/callback_queue-inl.h:13 -/
-def node.CallbackQueue.CreateCallback_32 (through : Through) (result : Ptr) (this : Ptr) (fn' : Ptr) (flags : UInt32) : M Unit := do
-  let at_flags : Ptr ← alloc 4
-  store at_flags flags
-  let t1 : Ptr ← alloc size_of_std_unique_ptr_67 -- :14
-  std.make_unique_7 through t1 fn' at_flags
-  std.unique_ptr_Callback_default_delete.unique_ptr_229 through result t1
-  std.unique_ptr.end_unique_ptr_45 through t1
-  return ()
+/-- `node::CallbackQueue::CallbackImpl::CallbackImpl`, src/callback_queue-inl.h:82 -/
+def CallbackQueue.CallbackImpl.CallbackImpl_82_32 (through : Through) (this : Ptr) (callback : Ptr) (flags : UInt32) : M Unit := do
+  let mut flags' : UInt32 := flags
+  CallbackQueue.Callback.Callback_60 through this flags'
+  store this (Ptr.code 2657)
+  TLSWrap.DoWrite.lambda_1218 (this +ₚ at_CallbackQueue_CallbackImpl_callback_6) callback
 
 /-- `node::CallbackQueue::CallbackImpl::CallbackImpl`, src/callback_queue-inl.h:82 -/
 def CallbackQueue.CallbackImpl.CallbackImpl_82_35 (through : Through) (this : Ptr) (callback : Ptr) (flags : UInt32) : M Unit := do
@@ -386,9 +382,9 @@ def node.CallbackQueue.CreateCallback_38 (through : Through) (result : Ptr) (thi
   let at_flags : Ptr ← alloc 4
   store at_flags flags
   let t1 : Ptr ← alloc size_of_std_unique_ptr_83 -- :14
-  std.make_unique_83 through t1 fn' at_flags
+  std.make_unique_85 through t1 fn' at_flags
   std.unique_ptr_Callback_default_delete.unique_ptr_229 through result t1
-  std.unique_ptr.end_unique_ptr_44 through t1
+  std.unique_ptr.end_unique_ptr_134 through t1
   return ()
 
 /-- `node::CallbackQueue::CallbackImpl::Call`, src/callback_queue-inl.h:89 -/
@@ -397,26 +393,6 @@ def CallbackQueue.CallbackImpl.Call_39 (this : Ptr) (args : Ptr) : M Unit := do
   store at_args args
   let t1 : Ptr ← load Ptr at_args -- :90
   Environment.ExitEnv.operatorCall (this +ₚ at_CallbackQueue_CallbackImpl_callback_13) t1
-  return ()
-
-/-- `node::CallbackQueue::CreateCallback`, src/callback_queue-inl.h:13 -/
-def node.CallbackQueue.CreateCallback_40 (through : Through) (result : Ptr) (this : Ptr) (fn' : Ptr) (flags : UInt32) : M Unit := do
-  let at_flags : Ptr ← alloc 4
-  store at_flags flags
-  let t1 : Ptr ← alloc size_of_std_unique_ptr_101 -- :14
-  std.make_unique_6 through t1 fn' at_flags
-  std.unique_ptr_Callback_default_delete.unique_ptr_229 through result t1
-  std.unique_ptr.end_unique_ptr_44 through t1
-  return ()
-
-/-- `node::CallbackQueue::CreateCallback`, src/callback_queue-inl.h:13 -/
-def node.CallbackQueue.CreateCallback_41 (through : Through) (result : Ptr) (this : Ptr) (fn' : Ptr) (flags : UInt32) : M Unit := do
-  let at_flags : Ptr ← alloc 4
-  store at_flags flags
-  let t1 : Ptr ← alloc size_of_std_unique_ptr_102 -- :14
-  std.make_unique_7 through t1 fn' at_flags
-  std.unique_ptr_Callback_default_delete.unique_ptr_229 through result t1
-  std.unique_ptr.end_unique_ptr_45 through t1
   return ()
 
 /-- `node::CallbackQueue::CallbackImpl::CallbackImpl`, src/callback_queue-inl.h:82 -/
@@ -432,16 +408,6 @@ def CallbackQueue.CallbackImpl.CallbackImpl_82_41 (through : Through) (this : Pt
   CallbackQueue.Callback.Callback_60 through this flags'
   store this (Ptr.code 2789)
   DirHandle.GCClose.lambda_149 (this +ₚ at_CallbackQueue_CallbackImpl_callback_15) callback
-
-/-- `node::CallbackQueue::CreateCallback`, src/callback_queue-inl.h:13 -/
-def node.CallbackQueue.CreateCallback_42 (through : Through) (result : Ptr) (this : Ptr) (fn' : Ptr) (flags : UInt32) : M Unit := do
-  let at_flags : Ptr ← alloc 4
-  store at_flags flags
-  let t1 : Ptr ← alloc size_of_std_unique_ptr_103 -- :14
-  std.make_unique_6 through t1 fn' at_flags
-  std.unique_ptr_Callback_default_delete.unique_ptr_229 through result t1
-  std.unique_ptr.end_unique_ptr_44 through t1
-  return ()
 
 /-- `node::CallbackQueue::CallbackImpl::CallbackImpl`, src/callback_queue-inl.h:82 -/
 def CallbackQueue.CallbackImpl.CallbackImpl_82_42 (through : Through) (this : Ptr) (callback : Ptr) (flags : UInt32) : M Unit := do
@@ -492,35 +458,12 @@ def CallbackQueue.CallbackImpl.CallbackImpl_82_50 (through : Through) (this : Pt
   store this (Ptr.code 2856)
   LockManager.WakeEnvironment.lambda_765 (this +ₚ at_CallbackQueue_CallbackImpl_callback_24) callback
 
-/-- `node::CallbackQueue::CreateCallback`, src/callback_queue-inl.h:13 -/
-def node.CallbackQueue.CreateCallback_52 (through : Through) (result : Ptr) (this : Ptr) (fn' : Ptr) (flags : UInt32) : M Unit := do
-  let at_flags : Ptr ← alloc 4
-  store at_flags flags
-  let t1 : Ptr ← alloc size_of_std_unique_ptr_136 -- :14
-  std.make_unique_6 through t1 fn' at_flags
-  std.unique_ptr_Callback_default_delete.unique_ptr_229 through result t1
-  std.unique_ptr.end_unique_ptr_44 through t1
-  return ()
-
-/-- `node::CallbackQueue::CreateCallback`, src/callback_queue-inl.h:13 -/
-def node.CallbackQueue.CreateCallback_53 (through : Through) (result : Ptr) (this : Ptr) (fn' : Ptr) (flags : UInt32) : M Unit := do
-  let at_flags : Ptr ← alloc 4
-  store at_flags flags
-  let t1 : Ptr ← alloc size_of_std_unique_ptr_144 -- :14
-  std.make_unique_6 through t1 fn' at_flags
-  std.unique_ptr_Callback_default_delete.unique_ptr_229 through result t1
-  std.unique_ptr.end_unique_ptr_44 through t1
-  return ()
-
-/-- `node::CallbackQueue::CreateCallback`, src/callback_queue-inl.h:13 -/
-def node.CallbackQueue.CreateCallback_54 (through : Through) (result : Ptr) (this : Ptr) (fn' : Ptr) (flags : UInt32) : M Unit := do
-  let at_flags : Ptr ← alloc 4
-  store at_flags flags
-  let t1 : Ptr ← alloc size_of_std_unique_ptr_147 -- :14
-  std.make_unique_6 through t1 fn' at_flags
-  std.unique_ptr_Callback_default_delete.unique_ptr_229 through result t1
-  std.unique_ptr.end_unique_ptr_44 through t1
-  return ()
+/-- `node::CallbackQueue::CallbackImpl::CallbackImpl`, src/callback_queue-inl.h:82 -/
+def CallbackQueue.CallbackImpl.CallbackImpl_82_52 (through : Through) (this : Ptr) (callback : Ptr) (flags : UInt32) : M Unit := do
+  let mut flags' : UInt32 := flags
+  CallbackQueue.Callback.Callback_60 through this flags'
+  store this (Ptr.code 2902)
+  ShadowRealm.WeakCallback.lambda_63 (this +ₚ at_CallbackQueue_CallbackImpl_callback_26) callback
 
 /-- `node::CallbackQueue::CallbackImpl::CallbackImpl`, src/callback_queue-inl.h:82 -/
 def CallbackQueue.CallbackImpl.CallbackImpl_82_54 (through : Through) (this : Ptr) (callback : Ptr) (flags : UInt32) : M Unit := do
@@ -606,14 +549,11 @@ def CallbackQueue.CallbackImpl.CallbackImpl_82_69 (through : Through) (this : Pt
   store this (Ptr.code 2963)
   StartThread.operatorCall.lambda_797 through (this +ₚ at_CallbackQueue_CallbackImpl_callback_35) callback
 
-/-- `node::CallbackQueue::CreateCallback`, src/callback_queue-inl.h:13 -/
-def node.CallbackQueue.CreateCallback_70 (through : Through) (result : Ptr) (this : Ptr) (fn' : Ptr) (flags : UInt32) : M Unit := do
-  let at_flags : Ptr ← alloc 4
-  store at_flags flags
-  let t1 : Ptr ← alloc size_of_std_unique_ptr_170 -- :14
-  std.make_unique_6 through t1 fn' at_flags
-  std.unique_ptr_Callback_default_delete.unique_ptr_229 through result t1
-  std.unique_ptr.end_unique_ptr_44 through t1
-  return ()
+/-- `node::CallbackQueue::CallbackImpl::CallbackImpl`, src/callback_queue-inl.h:82 -/
+def CallbackQueue.CallbackImpl.CallbackImpl_82_70 (through : Through) (this : Ptr) (callback : Ptr) (flags : UInt32) : M Unit := do
+  let mut flags' : UInt32 := flags
+  CallbackQueue.Callback.Callback_60 through this flags'
+  store this (Ptr.code 3008)
+  StreamPipe.Unpipe.lambda_71 (this +ₚ at_CallbackQueue_CallbackImpl_callback_44) callback
 
 end NodeProgram.Gen

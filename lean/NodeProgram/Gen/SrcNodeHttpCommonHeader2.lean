@@ -29,7 +29,7 @@ def NgRcBufPointer.External.New.part_414 (outside : Outside) (through : Through)
   let header_name : Ptr ← alloc 8 -- :415
   let t4 : Ptr ← node.NgRcBufPointer.data outside through ptr
   store header_name t4
-  let t5 : Ptr ← std.unordered_map.operatorAt_1741_11 static_str_map header_name -- :416
+  let t5 : Ptr ← std.unordered_map.operatorAt_1741_39 static_str_map header_name -- :416
   let eternal : Ptr := t5
   let t6 : Bool ← api_internal.IndirectHandleBase.IsEmpty eternal -- :417
   if t6 then
@@ -83,7 +83,7 @@ def NgRcBufPointer.External.New (outside : Outside) (through : Through) (result 
   let t18 : Ptr ← node.NgRcBufPointer.get ptr -- :442
   through.virtual_ZN4node3mem18NgLibMemoryManagerINS_5http212Http2SessionE11nghttp2_memE18StopTrackingMemoryEPv (if allocator'2 == Ptr.null then Ptr.null else (allocator'2 +ₚ 96)) t18
   let h_str : Ptr ← alloc size_of_std_unique_ptr_External_default_delete -- :443
-  std.make_unique_99 outside through h_str ptr
+  std.make_unique_104 outside through h_str ptr
   let t19 : Ptr ← node.Environment.isolate env -- :444
   let t20 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get h_str
   outside.v8.v8_String_NewExternalOneByte result t19 t20

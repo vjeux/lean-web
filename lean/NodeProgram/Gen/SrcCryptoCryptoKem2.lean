@@ -21,7 +21,8 @@ import NodeProgram.Gen.SrcCryptoCryptoUtilHeader3
 import NodeProgram.Gen.LibraryOptional7
 import NodeProgram.Gen.SrcCryptoCryptoUtil3
 import NodeProgram.Gen.SrcMemoryTrackerInlHeader3
-import NodeProgram.Gen.SrcCryptoCryptoUtilHeader7
+import NodeProgram.Gen.SrcCryptoCryptoUtilHeader4
+import NodeProgram.Gen.SrcCryptoCryptoUtilHeader6
 import NodeProgram.Gen.SrcCryptoCryptoKeys5
 
 /-! Node's C++, function by function (spec 021 FR25). -/

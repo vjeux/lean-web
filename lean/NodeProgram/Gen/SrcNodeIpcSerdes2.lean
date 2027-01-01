@@ -10,9 +10,9 @@ import NodeProgram.Gen.SrcUtilHeader2
 import NodeProgram.Gen.SrcNodeBuffer
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
 import NodeProgram.Gen.SrcUtilInlHeader5
-import NodeProgram.Gen.SrcNodeErrorsHeader3
 import NodeProgram.Gen.SrcNodeBinding
 import NodeProgram.Gen.SrcNodeIpcSerdes
+import NodeProgram.Gen.SrcNodeErrorsHeader3
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -330,7 +330,7 @@ def ipc_serdes.IPCDeserializerDelegate.ReadHostObject.from_279 (outside : Outsid
   let t40 : UInt32 ← load UInt32 byte_length
   outside.v8.v8_ArrayBuffer_NewBackingStore t39 isolate' (cast UInt64 t40) v8.BackingStoreInitializationMode.kZeroInitialized v8.BackingStoreOnFailureMode.kOutOfMemory
   std.shared_ptr_BackingStore.shared_ptr_517_18 store_ t39
-  std.unique_ptr.end_unique_ptr_94 outside t39
+  std.unique_ptr.end_unique_ptr_99 outside t39
   let t41 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore store_ -- :294
   let t42 : Ptr ← outside.v8.v8_BackingStore_Data t41
   let t43 : Ptr ← load Ptr data'

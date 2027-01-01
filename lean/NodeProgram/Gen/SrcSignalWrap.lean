@@ -94,11 +94,6 @@ def unnamed.SignalWrap.Stop_ (outside : Outside) (through : Through) (args : Ptr
   v8.FunctionCallbackInfo_Value.GetReturnValue t14 args
   outside.v8.v8_ReturnValue_Set t14 err
 
-/-- `node::(anonymous namespace)::SignalWrap::Start::::__invoke`, src/signal_wrap.cc:123 -/
-def SignalWrap.Start.invoke (handle' : Ptr) (signum : Int32) : M Unit := do
-  let mut handle'2 : Ptr := handle'
-  let mut signum' : Int32 := signum
-
 /-- `node::(anonymous namespace)::SignalWrap::Start::::operator void (*)(uv_signal_s *, int)`, src/signal_wrap.cc:123 -/
 def SignalWrap.Start.operator_void_CallStarCalluv_signal_s_Star__int (this : Ptr) : M Ptr := do
   return (Ptr.code 2334) -- :123

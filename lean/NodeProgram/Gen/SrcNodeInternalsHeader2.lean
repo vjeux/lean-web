@@ -2,11 +2,11 @@
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
 import NodeProgram.Gen.SrcUtilHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
-import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.LibraryUnorderedMap
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcNodeHeader
 import NodeProgram.Gen.LibraryAtomicAtomicHeader
+import NodeProgram.Gen.LibraryVectorVectorHeader2
 import NodeProgram.Gen.SrcNodeMutexHeader2
 import NodeProgram.Gen.LibraryAtomicMemoryOrderHeader
 import NodeProgram.Gen.SrcUtilHeader3
@@ -78,18 +78,18 @@ def node.InitializationResultImpl.InitializationResultImpl_384 (this : Ptr) : M 
   node.InitializationResult.InitializationResult_291 this
   store this (Ptr.code 2746)
   store (this +ₚ at_node_InitializationResultImpl_exit_code) node.ExitCode.kNoFailure
-  std.vector_string_allocator.vector_133 (this +ₚ at_node_InitializationResultImpl_args)
-  std.vector_string_allocator.vector_133 (this +ₚ at_node_InitializationResultImpl_exec_args)
-  std.vector_string_allocator.vector_133 (this +ₚ at_node_InitializationResultImpl_errors)
+  std.vector_string_allocator.vector_133_63 (this +ₚ at_node_InitializationResultImpl_args)
+  std.vector_string_allocator.vector_133_63 (this +ₚ at_node_InitializationResultImpl_exec_args)
+  std.vector_string_allocator.vector_133_63 (this +ₚ at_node_InitializationResultImpl_errors)
   store (this +ₚ at_node_InitializationResultImpl_early_return) false
   store (this +ₚ at_node_InitializationResultImpl_platform) Ptr.null
 
 /-- `node::InitializationResultImpl::~InitializationResultImpl`, src/node_internals.h:386 -/
 def node.InitializationResultImpl.end_InitializationResultImpl (this : Ptr) : M Unit := do
   store this (Ptr.code 2746)
-  std.vector_string_allocator.end_vector (this +ₚ at_node_InitializationResultImpl_errors) -- :386
-  std.vector_string_allocator.end_vector (this +ₚ at_node_InitializationResultImpl_exec_args)
-  std.vector_string_allocator.end_vector (this +ₚ at_node_InitializationResultImpl_args)
+  std.vector_string_allocator.end_vector_63 (this +ₚ at_node_InitializationResultImpl_errors) -- :386
+  std.vector_string_allocator.end_vector_63 (this +ₚ at_node_InitializationResultImpl_exec_args)
+  std.vector_string_allocator.end_vector_63 (this +ₚ at_node_InitializationResultImpl_args)
   node.InitializationResult.end_InitializationResult this
 
 /-- `node::Buffer::New`, src/node_internals.h:196 -/

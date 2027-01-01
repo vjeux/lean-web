@@ -5,10 +5,10 @@ import NodeProgram.Gen.SrcUtilHeader
 import NodeProgram.Gen.SrcMemoryTrackerHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
-import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcUtilInlHeader3
 import NodeProgram.Gen.SrcEnvInlHeader
+import NodeProgram.Gen.LibraryVectorVectorHeader2
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
 import NodeProgram.Gen.SrcNodeExternalReferenceHeader
 import NodeProgram.Gen.SrcCryptoCryptoAesHeader
@@ -427,14 +427,14 @@ def crypto.ByteSource.ByteSource_198 (this : Ptr) : M Unit := do
 /-- `node::crypto::CryptoErrorStore::~CryptoErrorStore`, src/crypto/crypto_util.h:146 -/
 def crypto.CryptoErrorStore.end_CryptoErrorStore (this : Ptr) : M Unit := do
   store this (Ptr.code 2528)
-  std.vector_string_allocator.end_vector (this +ₚ at_crypto_CryptoErrorStore_errors) -- :146
+  std.vector_string_allocator.end_vector_18 (this +ₚ at_crypto_CryptoErrorStore_errors) -- :146
   node.MemoryRetainer.end_MemoryRetainer this
 
 /-- `node::crypto::CryptoErrorStore::CryptoErrorStore`, src/crypto/crypto_util.h:146 -/
 def crypto.CryptoErrorStore.CryptoErrorStore_146_2 (this : Ptr) (unnamed' : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123_2 this unnamed'
   store this (Ptr.code 2528)
-  std.vector_string_allocator.vector_261 (this +ₚ at_crypto_CryptoErrorStore_errors) (unnamed' +ₚ at_crypto_CryptoErrorStore_errors)
+  std.vector_string_allocator.vector_261_46 (this +ₚ at_crypto_CryptoErrorStore_errors) (unnamed' +ₚ at_crypto_CryptoErrorStore_errors)
   let t1 : UInt64 ← load UInt64 (unnamed' +ₚ at_crypto_CryptoErrorStore_primary_openssl_error)
   store (this +ₚ at_crypto_CryptoErrorStore_primary_openssl_error) t1
   let t2 : Ptr ← load Ptr (unnamed' +ₚ at_crypto_CryptoErrorStore_node_error_code)
@@ -452,7 +452,7 @@ def crypto.CryptoJob_AESCipherTraits.params (this : Ptr) : M Ptr := do
 def crypto.CryptoErrorStore.CryptoErrorStore_146 (this : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
   store this (Ptr.code 2528)
-  std.vector_string_allocator.vector_133 (this +ₚ at_crypto_CryptoErrorStore_errors)
+  std.vector_string_allocator.vector_133_18 (this +ₚ at_crypto_CryptoErrorStore_errors)
   store (this +ₚ at_crypto_CryptoErrorStore_primary_openssl_error) (cast UInt64 (0 : Int32))
   store (this +ₚ at_crypto_CryptoErrorStore_node_error_code) Ptr.null
 
@@ -1666,9 +1666,9 @@ def crypto.CShakeOptions.end_CShakeOptions (this : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_crypto_CShakeOptions_function_name)
   node.MemoryRetainer.end_MemoryRetainer this
 
-/-- `node::crypto::CShakeOptions::empty`, src/crypto/crypto_util.h:314 -/
-def crypto.CShakeOptions.empty (this : Ptr) : M Bool := do
-  let t1 : UInt8 ← load UInt8 (this +ₚ at_crypto_CShakeOptions_flags) -- :314
-  return ((cast Int32 t1) == (0 : Int32))
+/-- `node::crypto::ByteSource::operator bool`, src/crypto/crypto_util.h:224 -/
+def crypto.ByteSource.operator_bool (this : Ptr) : M Bool := do
+  let t1 : Ptr ← load Ptr (this +ₚ at_crypto_ByteSource_data) -- :224
+  return (t1 != Ptr.null)
 
 end NodeProgram.Gen

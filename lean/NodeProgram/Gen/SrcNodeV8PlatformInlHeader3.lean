@@ -3,10 +3,11 @@ import NodeProgram.Gen.LibraryString
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
+import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
 import NodeProgram.Gen.SrcNodeV8PlatformInlHeader
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader5
 import NodeProgram.Gen.SrcTracingAgent2
-import NodeProgram.Gen.LibraryMemoryUniquePtrHeader10
+import NodeProgram.Gen.LibraryMemoryUniquePtrHeader11
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -47,9 +48,9 @@ def node.V8Platform.Initialize (outside : Outside) (through : Through) (this : P
   let t11 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_node_V8Platform_tracing_agent)
   let t12 : Ptr ← through.virtual_ZN4node7tracing5Agent20GetTracingControllerEv t11
   store t10 t12
-  std.make_unique_89 outside through t9 at_thread_pool_size t10
+  std.make_unique_91 outside through t9 at_thread_pool_size t10
   let t13 : Ptr ← std.unique_ptr.operatorIs_239_22 through (this +ₚ at_node_V8Platform_platform) t9
-  std.unique_ptr.end_unique_ptr_115 through t9
+  std.unique_ptr.end_unique_ptr_142 through t9
   let t14 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (this +ₚ at_node_V8Platform_platform) -- :31
   outside.v8.v8_V8_InitializePlatform t14
 

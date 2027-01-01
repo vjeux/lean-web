@@ -203,14 +203,14 @@ def crypto.ECDH.GetPrivateKey (outside : Outside) (through : Through) (args : Pt
   node.Buffer.New_4 outside through t22 env t23 (cast UInt64 (0 : Int32)) t25
   let t26 : Bool ← v8.MaybeLocal_Uint8Array.ToLocal t22 buffer
   if (!t26) then
-    std.unique_ptr.end_unique_ptr_94 outside bs
+    std.unique_ptr.end_unique_ptr_99 outside bs
     return ()
   let t27 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :256
   v8.FunctionCallbackInfo_Value.GetReturnValue t27 args
   let t28 : Ptr ← alloc size_of_v8_Local_Value
   v8.Local_Value.Local_360_2 t28 buffer
   outside.v8.v8_ReturnValue_Set_2 t27 t28
-  std.unique_ptr.end_unique_ptr_94 outside bs
+  std.unique_ptr.end_unique_ptr_99 outside bs
 
 /-- `node::crypto::ECDH::ECDH`, src/crypto/crypto_ec.cc:99 -/
 def crypto.ECDH.ECDH_99 (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) (wrap : Ptr) (key : Ptr) : M Unit := do

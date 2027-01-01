@@ -4788,6 +4788,13 @@ structure Outside where
 
 /-- The calls that a pointer or an object decides. -/
 structure Through where
+  again_std_default_delete_Node_operatorCall_2 : Ptr → Ptr → M Unit
+  again_std_default_delete_Node_operatorCall_3 : Ptr → Ptr → M Unit
+  again_std_pair_char_unique_ptr_end_pair : Ptr → M Unit
+  again_std_pair_char_unique_ptr_pair_80 : Ptr → Ptr → M Unit
+  again_std_unique_ptr_Node_default_delete_end_unique_ptr_3 : Ptr → M Unit
+  again_std_unique_ptr_Node_default_delete_operatorIs_239_3 : Ptr → Ptr → M Ptr
+  again_std_unique_ptr_Node_default_delete_unique_ptr_221_2 : Ptr → Ptr → M Unit
   byPointer_Int32_Bool : Ptr → Int32 → M Bool
   byPointer_Int32_Ptr : Ptr → Int32 → M Ptr
   byPointer_Int32_Ptr_Int32 : Ptr → Int32 → Ptr → M Int32

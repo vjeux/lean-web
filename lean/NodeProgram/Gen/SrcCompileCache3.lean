@@ -21,13 +21,13 @@ import NodeProgram.Gen.SrcCompileCache
 import NodeProgram.Gen.SrcUtilHeader4
 import NodeProgram.Gen.SrcNodeFileHeader2
 import NodeProgram.Gen.DepsUvSrcUnixFs3
-import NodeProgram.Gen.SrcDebugUtilsInlHeader10
+import NodeProgram.Gen.SrcDebugUtilsInlHeader9
 import NodeProgram.Gen.SrcCompileCache2
 import NodeProgram.Gen.SrcPath2
 import NodeProgram.Gen.LibraryUnorderedMap3
 import NodeProgram.Gen.SrcNodeFile4
 import NodeProgram.Gen.SrcPermissionPermissionHeader
-import NodeProgram.Gen.SrcDebugUtilsInlHeader13
+import NodeProgram.Gen.SrcDebugUtilsInlHeader10
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -594,6 +594,17 @@ def node.CompileCacheHandler.Debug_14 (outside : Outside) (through : Through) (t
     let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
     std.basic_string_view_char_char_traits.basic_string_view_351 t4 format'2
     node.FPrintF_13 outside through t3 t4 args args' args'2 args'3 args'4
+
+/-- `node::CompileCacheHandler::Debug`, src/compile_cache.cc:78 -/
+def node.CompileCacheHandler.Debug_16 (outside : Outside) (through : Through) (this : Ptr) (format' : Ptr) (args : Ptr) : M Unit := do
+  let mut format'2 : Ptr := format'
+  let t1 : Bool ← load Bool (this +ₚ at_node_CompileCacheHandler_is_debug) -- :80
+  if t1 then
+    let t2 : Ptr ← outside.c.place_of_stderr -- :81
+    let t3 : Ptr ← load Ptr t2
+    let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+    std.basic_string_view_char_char_traits.basic_string_view_351 t4 format'2
+    node.FPrintF_15 outside through t3 t4 args
 
 /-- `node::CompileCacheHandler::Debug`, src/compile_cache.cc:78 -/
 def node.CompileCacheHandler.Debug_18 (outside : Outside) (through : Through) (this : Ptr) (format' : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) : M Unit := do

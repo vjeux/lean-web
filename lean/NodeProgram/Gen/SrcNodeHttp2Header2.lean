@@ -4,9 +4,9 @@ import NodeProgram.Gen.SrcBaseObjectInlHeader
 import NodeProgram.Gen.SrcMemoryTrackerHeader
 import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.DepsV8IncludeV8PersistentHandleHeader
-import NodeProgram.Gen.LibraryVectorVectorHeader3
 import NodeProgram.Gen.LibraryAlgorithmRangesFindHeader
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader4
+import NodeProgram.Gen.LibraryVectorVectorHeader3
 import NodeProgram.Gen.SrcBaseObjectInlHeader4
 import NodeProgram.Gen.LibraryVectorEraseHeader
 import NodeProgram.Gen.SrcStreamBase
@@ -68,7 +68,7 @@ def http2.NgHttp2StreamWrite.end_NgHttp2StreamWrite (outside : Outside) (through
 
 /-- `node::http2::Http2Options::~Http2Options`, src/node_http2.h:220 -/
 def http2.Http2Options.end_Http2Options (through : Through) (this : Ptr) : M Unit := do
-  std.unique_ptr.end_unique_ptr_129 through (this +ₚ at_http2_Http2Options_options) -- :220
+  std.unique_ptr.end_unique_ptr_160 through (this +ₚ at_http2_Http2Options_options) -- :220
 
 /-- `node::http2::Http2StreamListener::~Http2StreamListener`, src/node_http2.h:289 -/
 def http2.Http2StreamListener.end_Http2StreamListener (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
@@ -107,6 +107,6 @@ def http2.Http2Ping.end_Http2Ping (outside : Outside) (through : Through) (this 
 
 /-- `node::http2::Http2Session::Callbacks::~Callbacks`, src/node_http2.h:985 -/
 def Http2Session.Callbacks.end_Callbacks (through : Through) (this : Ptr) : M Unit := do
-  std.unique_ptr.end_unique_ptr_128 through (this +ₚ at_Http2Session_Callbacks_callbacks) -- :985
+  std.unique_ptr.end_unique_ptr_159 through (this +ₚ at_Http2Session_Callbacks_callbacks) -- :985
 
 end NodeProgram.Gen

@@ -36,7 +36,7 @@ def sqlite.UserDefinedFunction.end_UserDefinedFunction (outside : Outside) (this
     let t2 : Ptr ← node.BaseObjectPtrImpl.operatorMinusMore_2 (this +ₚ at_sqlite_UserDefinedFunction_db)
     let t3 : Ptr ← alloc 8
     store t3 this
-    let t4 : UInt64 ← std.unordered_set.erase_794_6 (t2 +ₚ at_sqlite_Database_user_defined_functions) t3
+    let t4 : UInt64 ← std.unordered_set.erase_794_14 (t2 +ₚ at_sqlite_Database_user_defined_functions) t3
   node.BaseObjectPtrImpl.end_BaseObjectPtrImpl_15 (this +ₚ at_sqlite_UserDefinedFunction_db)
   v8.Global_Function.end_Global outside (this +ₚ at_sqlite_UserDefinedFunction_fn)
 
@@ -55,8 +55,8 @@ def sqlite.BackupJob.end_BackupJob (outside : Outside) (through : Through) (this
   std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_sqlite_BackupJob_dest_db)
   std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_sqlite_BackupJob_destination_name)
   std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_sqlite_BackupJob_source_db)
-  std.unique_ptr_void_FunctionDeleter.end_unique_ptr through (this +ₚ at_sqlite_BackupJob_backup)
-  std.unique_ptr_hostent_FunctionDeleter.end_unique_ptr_2 through (this +ₚ at_sqlite_BackupJob_dest)
+  std.unique_ptr.end_unique_ptr_194 through (this +ₚ at_sqlite_BackupJob_backup)
+  std.unique_ptr_sqlite3_FunctionDeleter.end_unique_ptr through (this +ₚ at_sqlite_BackupJob_dest)
   v8.Global_Function.end_Global outside (this +ₚ at_sqlite_BackupJob_progressFunc)
   v8.Global_Resolver.end_Global outside (this +ₚ at_sqlite_BackupJob_resolver)
   node.BaseObjectPtrImpl_Database_0.end_BaseObjectPtrImpl outside through (this +ₚ at_sqlite_BackupJob_source)
@@ -202,7 +202,7 @@ def sqlite.CustomAggregate.end_CustomAggregate (outside : Outside) (this : Ptr) 
     let t2 : Ptr ← node.BaseObjectPtrImpl.operatorMinusMore_2 (this +ₚ at_sqlite_CustomAggregate_db)
     let t3 : Ptr ← alloc 8
     store t3 this
-    let t4 : UInt64 ← std.unordered_set.erase_794_6 (t2 +ₚ at_sqlite_Database_user_defined_functions) t3
+    let t4 : UInt64 ← std.unordered_set.erase_794_14 (t2 +ₚ at_sqlite_Database_user_defined_functions) t3
   v8.Global_Function.end_Global outside (this +ₚ at_sqlite_CustomAggregate_result_fn)
   v8.Global_Function.end_Global outside (this +ₚ at_sqlite_CustomAggregate_inverse_fn)
   v8.Global_Function.end_Global outside (this +ₚ at_sqlite_CustomAggregate_step_fn)
@@ -232,9 +232,8 @@ def Session.Changeset.operatorCall (this : Ptr) : M Unit := do
 
 /-- `node::sqlite::Session::Changeset::::(lambda at ../src/node_sqlite.cc:4984:20)`, src/node_sqlite.cc:4984 -/
 def Session.Changeset.lambda_4984 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr unnamed'
-  store this t2
+  let t1 : Ptr ← load Ptr unnamed'
+  store this t1
 
 /-- `node::sqlite::Session::Changeset::::operator()`, src/node_sqlite.cc:4984 -/
 def Session.Changeset.operatorCall_2 (this : Ptr) : M Unit := do
@@ -245,8 +244,7 @@ def Session.Changeset.operatorCall_2 (this : Ptr) : M Unit := do
 
 /-- `node::sqlite::Session::Changeset::::(lambda at ../src/node_sqlite.cc:4984:20)`, src/node_sqlite.cc:4984 -/
 def Session.Changeset.lambda_4984_2 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr unnamed'
-  store this t2
+  let t1 : Ptr ← load Ptr unnamed'
+  store this t1
 
 end NodeProgram.Gen

@@ -11,9 +11,10 @@ import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.DepsNcryptoNcrypto
 import NodeProgram.Gen.LibraryUnorderedMap
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
-import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcNodeBufferHeader
+import NodeProgram.Gen.LibraryVectorVectorHeader2
+import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcUtilHeader3
 import NodeProgram.Gen.SrcNodeErrorsHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
@@ -32,20 +33,20 @@ import NodeProgram.Gen.SrcCryptoCryptoUtilHeader
 import NodeProgram.Gen.DepsNcryptoNcrypto2
 import NodeProgram.Gen.SrcCryptoCryptoMac
 import NodeProgram.Gen.SrcCryptoCryptoUtil
-import NodeProgram.Gen.LibraryAlgorithmSortHeader
-import NodeProgram.Gen.LibraryAlgorithmUniqueHeader
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader4
-import NodeProgram.Gen.DepsNcryptoNcrypto4
+import NodeProgram.Gen.DepsNcryptoNcrypto5
 import NodeProgram.Gen.LibraryOptional5
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader2
+import NodeProgram.Gen.LibraryAlgorithmSortHeader
+import NodeProgram.Gen.LibraryAlgorithmUniqueHeader
 import NodeProgram.Gen.SrcApiEncoding2
 import NodeProgram.Gen.DepsNcryptoNcrypto8
 import NodeProgram.Gen.SrcUtilInlHeader7
 import NodeProgram.Gen.SrcCryptoCryptoUtil3
 import NodeProgram.Gen.SrcNodeErrorsHeader5
-import NodeProgram.Gen.DepsNcryptoNcryptoHeader8
-import NodeProgram.Gen.DepsNcryptoNcrypto14
-import NodeProgram.Gen.SrcCryptoCryptoUtilHeader13
+import NodeProgram.Gen.DepsNcryptoNcryptoHeader7
+import NodeProgram.Gen.DepsNcryptoNcrypto13
+import NodeProgram.Gen.SrcCryptoCryptoUtilHeader12
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -77,7 +78,7 @@ def crypto.unnamed.ResetMacCache (outside : Outside) (through : Through) (env : 
     if let some answer := part_77 then
       return answer
   ncrypto.MacCache.reset through cache generation' -- :89
-  std.vector_string_allocator.clear (env' +ₚ at_node_Environment_supported_mac_algorithms) -- :90
+  std.vector_string_allocator.clear_2 (env' +ₚ at_node_Environment_supported_mac_algorithms) -- :90
   let t19 : Bool := false -- :91
   store (env' +ₚ at_node_Environment_supported_mac_algorithms_initialized) t19
   let t20 : UInt64 := generation' -- :92
@@ -149,7 +150,7 @@ def crypto.unnamed.GetSupportedMacAlgorithms.part_478 (outside : Outside) (env' 
   std.vector_export_entry_allocator.begin_348 t5 (env' +ₚ at_node_Environment_supported_mac_algorithms)
   let t6 : Ptr ← alloc size_of_std_wrap_iter_2
   std.vector_export_entry_allocator.end__354 t6 (env' +ₚ at_node_Environment_supported_mac_algorithms)
-  std.sort t5 t6
+  std.sort_2 t5 t6
   let t7 : Ptr ← alloc size_of_std_wrap_iter_2 -- :482
   let t8 : Ptr ← alloc size_of_std_wrap_iter_12
   let t9 : Ptr ← alloc size_of_std_wrap_iter_2
@@ -157,13 +158,13 @@ def crypto.unnamed.GetSupportedMacAlgorithms.part_478 (outside : Outside) (env' 
   std.vector_export_entry_allocator.begin_348 t10 (env' +ₚ at_node_Environment_supported_mac_algorithms)
   let t11 : Ptr ← alloc size_of_std_wrap_iter_2
   std.vector_export_entry_allocator.end__354 t11 (env' +ₚ at_node_Environment_supported_mac_algorithms)
-  std.unique t9 t10 t11
+  std.unique_2 t9 t10 t11
   std.wrap_iter.wrap_iter_58 t8 t9
   let t12 : Ptr ← alloc size_of_std_wrap_iter_12
   let t13 : Ptr ← alloc size_of_std_wrap_iter_2
   std.vector_export_entry_allocator.end__354 t13 (env' +ₚ at_node_Environment_supported_mac_algorithms)
   std.wrap_iter.wrap_iter_58 t12 t13
-  std.vector_string_allocator.erase_1157 t7 (env' +ₚ at_node_Environment_supported_mac_algorithms) t8 t12
+  std.vector_string_allocator.erase_1157_2 t7 (env' +ₚ at_node_Environment_supported_mac_algorithms) t8 t12
   let t14 : Bool := true -- :486
   store (env' +ₚ at_node_Environment_supported_mac_algorithms_initialized) t14
   ncrypto.MarkPopErrorOnReturn.end_MarkPopErrorOnReturn outside mark_pop_error_on_return
@@ -380,6 +381,11 @@ def Mac.MacUpdate.operatorCall (outside : Outside) (through : Through) (this : P
   v8.FunctionCallbackInfo_Value.GetReturnValue t1 args
   let t2 : Bool ← crypto.Mac.MacUpdate_501 outside through mac' data'2 length'
   outside.v8.v8_ReturnValue_Set_4 t1 t2
+
+/-- `node::crypto::Mac::MacUpdate::::__invoke`, src/crypto/crypto_mac.cc:582 -/
+def Mac.MacUpdate.invoke (outside : Outside) (through : Through) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) (a3 : UInt64) : M Unit := do
+  let t1 : Ptr ← alloc size_of_node_crypto_Mac_MacUpdate
+  Mac.MacUpdate.operatorCall outside through t1 a0 a1 a2 a3
 
 /-- `node::crypto::Mac::MacUpdate`, src/crypto/crypto_mac.cc:579 -/
 def crypto.Mac.MacUpdate_579 (outside : Outside) (through : Through) (args : Ptr) : M Unit := do

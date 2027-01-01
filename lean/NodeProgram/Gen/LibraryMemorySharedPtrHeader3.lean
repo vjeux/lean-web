@@ -45,10 +45,6 @@ def std.make_shared_20 (outside : Outside) (through : Through) (result : Ptr) : 
   Std.Shared.made (bytes := size_of_node_MapKVStore) (make := fun p => discard (std.construct_at_181 outside through p)) (ends := Ptr.code 998) (enables := none) result
 
 /-- `std::make_shared`, __memory/shared_ptr.h:740 -/
-def std.make_shared_21 (outside : Outside) (through : Through) (result : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.made (bytes := size_of_node_MapKVStore) (make := fun p => discard (std.construct_at_183 outside through p a0)) (ends := Ptr.code 998) (enables := none) result
-
-/-- `std::make_shared`, __memory/shared_ptr.h:740 -/
 def std.make_shared_24 (outside : Outside) (result : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) (a3 : Ptr) (a4 : Ptr) (a5 : Ptr) : M Unit := do
   Std.Shared.made (bytes := size_of_node_worker_locks_Lock) (make := fun p => discard (std.construct_at_201 outside p a0 a1 a2 a3 a4 a5)) (ends := Ptr.code 1240) (enables := none) result
 

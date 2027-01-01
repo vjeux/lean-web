@@ -2,11 +2,14 @@
 import NodeProgram.Gen.DepsV8IncludeV8HandleBaseHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
+import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcUtilHeader2
 import NodeProgram.Gen.DepsV8IncludeV8PersistentHandleHeader
 import NodeProgram.Gen.SrcUtilHeader3
 import NodeProgram.Gen.SrcNodeRealmInlHeader2
 import NodeProgram.Gen.SrcEnvInlHeader5
+import NodeProgram.Gen.SrcNodeRealm2
+import NodeProgram.Gen.SrcEnvInlHeader6
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -17,13 +20,91 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
-/-- `node::shadow_realm::ShadowRealm::set_message_port`, src/node_shadow_realm.cc:136 -/
-def shadow_realm.ShadowRealm.set_message_port (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
+/-- `node::shadow_realm::ShadowRealm::BootstrapRealm`, src/node_shadow_realm.cc:139 -/
+def shadow_realm.ShadowRealm.BootstrapRealm (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) : M Unit := do
+  let scope : Ptr ← alloc size_of_v8_HandleScope -- :140
+  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
+  outside.v8.v8_HandleScope_HandleScope scope t1
+  let t2 : Ptr ← load Ptr (this +ₚ at_node_Realm_env) -- :145
+  let t3 : Bool ← node.Environment.no_browser_globals t2
+  if (!t3) then
+    let t4 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :146
+    node.Realm.ExecuteBootstrapper outside through t4 this (Ptr.to 17416 0)
+    let t5 : Bool ← v8.MaybeLocal_Value.IsEmpty t4
+    if t5 then
+      zero size_of_v8_MaybeLocal_Value result -- :148
+      v8.MaybeLocal_Value.MaybeLocal_739 result
+      outside.v8.v8_HandleScope_end_HandleScope scope
+      return ()
+  let t6 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :155
+  node.Realm.ExecuteBootstrapper outside through t6 this (Ptr.to 881 0)
+  let t7 : Bool ← v8.MaybeLocal_Value.IsEmpty t6
+  if t7 then
+    zero size_of_v8_MaybeLocal_Value result -- :158
+    v8.MaybeLocal_Value.MaybeLocal_739 result
+    outside.v8.v8_HandleScope_end_HandleScope scope
+    return ()
+  let env_string : Ptr ← alloc size_of_v8_Local_String -- :162
+  let t8 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
+  node.FIXED_ONE_BYTE_STRING_34 outside through env_string t8 (Ptr.to 17420 0)
+  let env_proxy : Ptr ← alloc size_of_v8_Local_Object -- :163
+  v8.Local_Object.Local_371 env_proxy
+  let t9 : Ptr ← alloc size_of_v8_MaybeLocal_Object -- :164
+  let t10 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
+  let t11 : Ptr ← node.Realm.isolate_data this
+  node.IsolateData.env_proxy_template t10 t11
+  let t12 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore t10
+  let t13 : Ptr ← alloc size_of_v8_Local_Context
+  through.virtual_ZNK4node12shadow_realm11ShadowRealm7contextEv t13 this
+  outside.v8.v8_ObjectTemplate_NewInstance t9 t12 t13
+  let t14 : Bool ← v8.MaybeLocal_Object.ToLocal t9 env_proxy
+  let mut t24 : Bool := (!t14)
+  if !t24 then
+    let t15 : Ptr ← alloc size_of_v8_Maybe_bool
+    let t16 : Ptr ← alloc size_of_v8_Local_Object
+    through.virtual_ZNK4node12shadow_realm11ShadowRealm14process_objectEv t16 this
+    let t17 : Ptr ← v8.Local_Object.operatorMinusMore t16
+    let t18 : Ptr ← alloc size_of_v8_Local_Context
+    through.virtual_ZNK4node12shadow_realm11ShadowRealm7contextEv t18 this
+    let t19 : Ptr ← alloc size_of_v8_Local_Value
+    let t20 : Ptr ← alloc size_of_v8_Local_String
+    v8.Local_String.Local_360 t20 env_string
+    v8.Local_Value.Local_380_3 t19 t20
+    let t21 : Ptr ← alloc size_of_v8_Local_Value
+    let t22 : Ptr ← alloc size_of_v8_Local_Object
+    v8.Local_Object.Local_360 t22 env_proxy
+    v8.Local_Value.Local_380_2 t21 t22
+    outside.v8.v8_Object_Set t15 t17 t18 t19 t21
+    let t23 : Bool ← v8.Maybe_bool.IsNothing t15
+    t24 := t23
+  let t25 : Bool := t24
+  if t25 then
+    zero size_of_v8_MaybeLocal_Value result -- :167
+    v8.MaybeLocal_Value.MaybeLocal_739 result
+    outside.v8.v8_HandleScope_end_HandleScope scope
+    return ()
+  let t26 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :170
+  node.Realm.ExecuteBootstrapper outside through t26 this (Ptr.to 17693 0)
+  let t27 : Bool ← v8.MaybeLocal_Value.IsEmpty t26
+  if t27 then
+    zero size_of_v8_MaybeLocal_Value result -- :171
+    v8.MaybeLocal_Value.MaybeLocal_739 result
+    outside.v8.v8_HandleScope_end_HandleScope scope
+    return ()
+  let t28 : Ptr ← alloc size_of_v8_Local_Boolean -- :174
+  let t29 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
+  outside.v8.v8_True t28 t29
+  v8.MaybeLocal_Value.MaybeLocal_745_8 result t28
+  outside.v8.v8_HandleScope_end_HandleScope scope
+  return ()
+
+/-- `node::shadow_realm::ShadowRealm::set_wasm_streaming_object_constructor`, src/node_shadow_realm.cc:136 -/
+def shadow_realm.ShadowRealm.set_wasm_streaming_object_constructor (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
   let scope : Ptr ← alloc size_of_v8_HandleScope -- :136
   let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
   outside.v8.v8_HandleScope_HandleScope scope t1
   let t2 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-  v8.PersistentBase_Object.Reset_461 outside (this +ₚ at_node_Realm_message_port) t2 value
+  v8.PersistentBase_Function.Reset_461 outside (this +ₚ at_node_Realm_wasm_streaming_object_constructor) t2 value
   let ctx : Ptr ← alloc size_of_v8_Local_Context
   through.virtual_ZNK4node12shadow_realm11ShadowRealm7contextEv ctx this
   let t3 : Bool ← api_internal.IndirectHandleBase.IsEmpty value
@@ -37,7 +118,7 @@ def shadow_realm.ShadowRealm.set_message_port (outside : Outside) (through : Thr
     v8.Local_Context.Local_360 t8 ctx
     let t9 : Ptr ← alloc size_of_v8_Local_Private
     let t10 : Ptr ← node.Realm.isolate_data this
-    node.IsolateData.per_realm_message_port t9 t10
+    node.IsolateData.per_realm_wasm_streaming_object_constructor t9 t10
     let t11 : Ptr ← alloc size_of_v8_Local_Value
     let t12 : Ptr ← alloc size_of_v8_Local_Primitive
     let t13 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
@@ -46,7 +127,7 @@ def shadow_realm.ShadowRealm.set_message_port (outside : Outside) (through : Thr
     outside.v8.v8_Object_SetPrivate t4 t7 t8 t9 t11
     let t14 : Bool ← v8.Maybe_bool.ToChecked outside t4
   else
-    v8.PersistentBase_Object.SetWeak_500 outside (this +ₚ at_node_Realm_message_port)
+    v8.PersistentBase_Function.SetWeak_500 outside (this +ₚ at_node_Realm_wasm_streaming_object_constructor)
     let t15 : Ptr ← alloc size_of_v8_Maybe_bool
     let t16 : Ptr ← alloc size_of_v8_Local_Object
     let t17 : Ptr ← v8.Local_Context.operatorMinusMore ctx
@@ -56,7 +137,655 @@ def shadow_realm.ShadowRealm.set_message_port (outside : Outside) (through : Thr
     v8.Local_Context.Local_360 t19 ctx
     let t20 : Ptr ← alloc size_of_v8_Local_Private
     let t21 : Ptr ← node.Realm.isolate_data this
-    node.IsolateData.per_realm_message_port t20 t21
+    node.IsolateData.per_realm_wasm_streaming_object_constructor t20 t21
+    let t22 : Ptr ← alloc size_of_v8_Local_Value
+    let t23 : Ptr ← alloc size_of_v8_Local_Function
+    v8.Local_Function.Local_360 t23 value
+    v8.Local_Value.Local_380_4 t22 t23
+    outside.v8.v8_Object_SetPrivate t15 t18 t19 t20 t22
+    let t24 : Bool ← v8.Maybe_bool.ToChecked outside t15
+  outside.v8.v8_HandleScope_end_HandleScope scope
+
+/-- `node::shadow_realm::ShadowRealm::wasm_streaming_object_constructor`, src/node_shadow_realm.cc:136 -/
+def shadow_realm.ShadowRealm.wasm_streaming_object_constructor (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
+  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate) -- :136
+  node.PersistentToLocal.Default_3 outside result t1 (this +ₚ at_node_Realm_wasm_streaming_object_constructor)
+  return ()
+
+/-- `node::shadow_realm::ShadowRealm::set_wasm_streaming_compilation_impl`, src/node_shadow_realm.cc:136 -/
+def shadow_realm.ShadowRealm.set_wasm_streaming_compilation_impl (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
+  let scope : Ptr ← alloc size_of_v8_HandleScope -- :136
+  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
+  outside.v8.v8_HandleScope_HandleScope scope t1
+  let t2 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
+  v8.PersistentBase_Function.Reset_461 outside (this +ₚ at_node_Realm_wasm_streaming_compilation_impl) t2 value
+  let ctx : Ptr ← alloc size_of_v8_Local_Context
+  through.virtual_ZNK4node12shadow_realm11ShadowRealm7contextEv ctx this
+  let t3 : Bool ← api_internal.IndirectHandleBase.IsEmpty value
+  if t3 then
+    let t4 : Ptr ← alloc size_of_v8_Maybe_bool
+    let t5 : Ptr ← alloc size_of_v8_Local_Object
+    let t6 : Ptr ← v8.Local_Context.operatorMinusMore ctx
+    outside.v8.v8_Context_Global t5 t6
+    let t7 : Ptr ← v8.Local_Object.operatorMinusMore t5
+    let t8 : Ptr ← alloc size_of_v8_Local_Context
+    v8.Local_Context.Local_360 t8 ctx
+    let t9 : Ptr ← alloc size_of_v8_Local_Private
+    let t10 : Ptr ← node.Realm.isolate_data this
+    node.IsolateData.per_realm_wasm_streaming_compilation_impl t9 t10
+    let t11 : Ptr ← alloc size_of_v8_Local_Value
+    let t12 : Ptr ← alloc size_of_v8_Local_Primitive
+    let t13 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
+    outside.v8.v8_Undefined t12 t13
+    v8.Local_Value.Local_380 t11 t12
+    outside.v8.v8_Object_SetPrivate t4 t7 t8 t9 t11
+    let t14 : Bool ← v8.Maybe_bool.ToChecked outside t4
+  else
+    v8.PersistentBase_Function.SetWeak_500 outside (this +ₚ at_node_Realm_wasm_streaming_compilation_impl)
+    let t15 : Ptr ← alloc size_of_v8_Maybe_bool
+    let t16 : Ptr ← alloc size_of_v8_Local_Object
+    let t17 : Ptr ← v8.Local_Context.operatorMinusMore ctx
+    outside.v8.v8_Context_Global t16 t17
+    let t18 : Ptr ← v8.Local_Object.operatorMinusMore t16
+    let t19 : Ptr ← alloc size_of_v8_Local_Context
+    v8.Local_Context.Local_360 t19 ctx
+    let t20 : Ptr ← alloc size_of_v8_Local_Private
+    let t21 : Ptr ← node.Realm.isolate_data this
+    node.IsolateData.per_realm_wasm_streaming_compilation_impl t20 t21
+    let t22 : Ptr ← alloc size_of_v8_Local_Value
+    let t23 : Ptr ← alloc size_of_v8_Local_Function
+    v8.Local_Function.Local_360 t23 value
+    v8.Local_Value.Local_380_4 t22 t23
+    outside.v8.v8_Object_SetPrivate t15 t18 t19 t20 t22
+    let t24 : Bool ← v8.Maybe_bool.ToChecked outside t15
+  outside.v8.v8_HandleScope_end_HandleScope scope
+
+/-- `node::shadow_realm::ShadowRealm::wasm_streaming_compilation_impl`, src/node_shadow_realm.cc:136 -/
+def shadow_realm.ShadowRealm.wasm_streaming_compilation_impl (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
+  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate) -- :136
+  node.PersistentToLocal.Default_3 outside result t1 (this +ₚ at_node_Realm_wasm_streaming_compilation_impl)
+  return ()
+
+/-- `node::shadow_realm::ShadowRealm::set_udp_constructor_function`, src/node_shadow_realm.cc:136 -/
+def shadow_realm.ShadowRealm.set_udp_constructor_function (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
+  let scope : Ptr ← alloc size_of_v8_HandleScope -- :136
+  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
+  outside.v8.v8_HandleScope_HandleScope scope t1
+  let t2 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
+  v8.PersistentBase_Function.Reset_461 outside (this +ₚ at_node_Realm_udp_constructor_function) t2 value
+  let ctx : Ptr ← alloc size_of_v8_Local_Context
+  through.virtual_ZNK4node12shadow_realm11ShadowRealm7contextEv ctx this
+  let t3 : Bool ← api_internal.IndirectHandleBase.IsEmpty value
+  if t3 then
+    let t4 : Ptr ← alloc size_of_v8_Maybe_bool
+    let t5 : Ptr ← alloc size_of_v8_Local_Object
+    let t6 : Ptr ← v8.Local_Context.operatorMinusMore ctx
+    outside.v8.v8_Context_Global t5 t6
+    let t7 : Ptr ← v8.Local_Object.operatorMinusMore t5
+    let t8 : Ptr ← alloc size_of_v8_Local_Context
+    v8.Local_Context.Local_360 t8 ctx
+    let t9 : Ptr ← alloc size_of_v8_Local_Private
+    let t10 : Ptr ← node.Realm.isolate_data this
+    node.IsolateData.per_realm_udp_constructor_function t9 t10
+    let t11 : Ptr ← alloc size_of_v8_Local_Value
+    let t12 : Ptr ← alloc size_of_v8_Local_Primitive
+    let t13 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
+    outside.v8.v8_Undefined t12 t13
+    v8.Local_Value.Local_380 t11 t12
+    outside.v8.v8_Object_SetPrivate t4 t7 t8 t9 t11
+    let t14 : Bool ← v8.Maybe_bool.ToChecked outside t4
+  else
+    v8.PersistentBase_Function.SetWeak_500 outside (this +ₚ at_node_Realm_udp_constructor_function)
+    let t15 : Ptr ← alloc size_of_v8_Maybe_bool
+    let t16 : Ptr ← alloc size_of_v8_Local_Object
+    let t17 : Ptr ← v8.Local_Context.operatorMinusMore ctx
+    outside.v8.v8_Context_Global t16 t17
+    let t18 : Ptr ← v8.Local_Object.operatorMinusMore t16
+    let t19 : Ptr ← alloc size_of_v8_Local_Context
+    v8.Local_Context.Local_360 t19 ctx
+    let t20 : Ptr ← alloc size_of_v8_Local_Private
+    let t21 : Ptr ← node.Realm.isolate_data this
+    node.IsolateData.per_realm_udp_constructor_function t20 t21
+    let t22 : Ptr ← alloc size_of_v8_Local_Value
+    let t23 : Ptr ← alloc size_of_v8_Local_Function
+    v8.Local_Function.Local_360 t23 value
+    v8.Local_Value.Local_380_4 t22 t23
+    outside.v8.v8_Object_SetPrivate t15 t18 t19 t20 t22
+    let t24 : Bool ← v8.Maybe_bool.ToChecked outside t15
+  outside.v8.v8_HandleScope_end_HandleScope scope
+
+/-- `node::shadow_realm::ShadowRealm::udp_constructor_function`, src/node_shadow_realm.cc:136 -/
+def shadow_realm.ShadowRealm.udp_constructor_function (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
+  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate) -- :136
+  node.PersistentToLocal.Default_3 outside result t1 (this +ₚ at_node_Realm_udp_constructor_function)
+  return ()
+
+/-- `node::shadow_realm::ShadowRealm::set_trace_category_state_function`, src/node_shadow_realm.cc:136 -/
+def shadow_realm.ShadowRealm.set_trace_category_state_function (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
+  let scope : Ptr ← alloc size_of_v8_HandleScope -- :136
+  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
+  outside.v8.v8_HandleScope_HandleScope scope t1
+  let t2 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
+  v8.PersistentBase_Function.Reset_461 outside (this +ₚ at_node_Realm_trace_category_state_function) t2 value
+  let ctx : Ptr ← alloc size_of_v8_Local_Context
+  through.virtual_ZNK4node12shadow_realm11ShadowRealm7contextEv ctx this
+  let t3 : Bool ← api_internal.IndirectHandleBase.IsEmpty value
+  if t3 then
+    let t4 : Ptr ← alloc size_of_v8_Maybe_bool
+    let t5 : Ptr ← alloc size_of_v8_Local_Object
+    let t6 : Ptr ← v8.Local_Context.operatorMinusMore ctx
+    outside.v8.v8_Context_Global t5 t6
+    let t7 : Ptr ← v8.Local_Object.operatorMinusMore t5
+    let t8 : Ptr ← alloc size_of_v8_Local_Context
+    v8.Local_Context.Local_360 t8 ctx
+    let t9 : Ptr ← alloc size_of_v8_Local_Private
+    let t10 : Ptr ← node.Realm.isolate_data this
+    node.IsolateData.per_realm_trace_category_state_function t9 t10
+    let t11 : Ptr ← alloc size_of_v8_Local_Value
+    let t12 : Ptr ← alloc size_of_v8_Local_Primitive
+    let t13 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
+    outside.v8.v8_Undefined t12 t13
+    v8.Local_Value.Local_380 t11 t12
+    outside.v8.v8_Object_SetPrivate t4 t7 t8 t9 t11
+    let t14 : Bool ← v8.Maybe_bool.ToChecked outside t4
+  else
+    v8.PersistentBase_Function.SetWeak_500 outside (this +ₚ at_node_Realm_trace_category_state_function)
+    let t15 : Ptr ← alloc size_of_v8_Maybe_bool
+    let t16 : Ptr ← alloc size_of_v8_Local_Object
+    let t17 : Ptr ← v8.Local_Context.operatorMinusMore ctx
+    outside.v8.v8_Context_Global t16 t17
+    let t18 : Ptr ← v8.Local_Object.operatorMinusMore t16
+    let t19 : Ptr ← alloc size_of_v8_Local_Context
+    v8.Local_Context.Local_360 t19 ctx
+    let t20 : Ptr ← alloc size_of_v8_Local_Private
+    let t21 : Ptr ← node.Realm.isolate_data this
+    node.IsolateData.per_realm_trace_category_state_function t20 t21
+    let t22 : Ptr ← alloc size_of_v8_Local_Value
+    let t23 : Ptr ← alloc size_of_v8_Local_Function
+    v8.Local_Function.Local_360 t23 value
+    v8.Local_Value.Local_380_4 t22 t23
+    outside.v8.v8_Object_SetPrivate t15 t18 t19 t20 t22
+    let t24 : Bool ← v8.Maybe_bool.ToChecked outside t15
+  outside.v8.v8_HandleScope_end_HandleScope scope
+
+/-- `node::shadow_realm::ShadowRealm::trace_category_state_function`, src/node_shadow_realm.cc:136 -/
+def shadow_realm.ShadowRealm.trace_category_state_function (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
+  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate) -- :136
+  node.PersistentToLocal.Default_3 outside result t1 (this +ₚ at_node_Realm_trace_category_state_function)
+  return ()
+
+/-- `node::shadow_realm::ShadowRealm::set_tls_wrap_constructor_function`, src/node_shadow_realm.cc:136 -/
+def shadow_realm.ShadowRealm.set_tls_wrap_constructor_function (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
+  let scope : Ptr ← alloc size_of_v8_HandleScope -- :136
+  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
+  outside.v8.v8_HandleScope_HandleScope scope t1
+  let t2 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
+  v8.PersistentBase_Function.Reset_461 outside (this +ₚ at_node_Realm_tls_wrap_constructor_function) t2 value
+  let ctx : Ptr ← alloc size_of_v8_Local_Context
+  through.virtual_ZNK4node12shadow_realm11ShadowRealm7contextEv ctx this
+  let t3 : Bool ← api_internal.IndirectHandleBase.IsEmpty value
+  if t3 then
+    let t4 : Ptr ← alloc size_of_v8_Maybe_bool
+    let t5 : Ptr ← alloc size_of_v8_Local_Object
+    let t6 : Ptr ← v8.Local_Context.operatorMinusMore ctx
+    outside.v8.v8_Context_Global t5 t6
+    let t7 : Ptr ← v8.Local_Object.operatorMinusMore t5
+    let t8 : Ptr ← alloc size_of_v8_Local_Context
+    v8.Local_Context.Local_360 t8 ctx
+    let t9 : Ptr ← alloc size_of_v8_Local_Private
+    let t10 : Ptr ← node.Realm.isolate_data this
+    node.IsolateData.per_realm_tls_wrap_constructor_function t9 t10
+    let t11 : Ptr ← alloc size_of_v8_Local_Value
+    let t12 : Ptr ← alloc size_of_v8_Local_Primitive
+    let t13 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
+    outside.v8.v8_Undefined t12 t13
+    v8.Local_Value.Local_380 t11 t12
+    outside.v8.v8_Object_SetPrivate t4 t7 t8 t9 t11
+    let t14 : Bool ← v8.Maybe_bool.ToChecked outside t4
+  else
+    v8.PersistentBase_Function.SetWeak_500 outside (this +ₚ at_node_Realm_tls_wrap_constructor_function)
+    let t15 : Ptr ← alloc size_of_v8_Maybe_bool
+    let t16 : Ptr ← alloc size_of_v8_Local_Object
+    let t17 : Ptr ← v8.Local_Context.operatorMinusMore ctx
+    outside.v8.v8_Context_Global t16 t17
+    let t18 : Ptr ← v8.Local_Object.operatorMinusMore t16
+    let t19 : Ptr ← alloc size_of_v8_Local_Context
+    v8.Local_Context.Local_360 t19 ctx
+    let t20 : Ptr ← alloc size_of_v8_Local_Private
+    let t21 : Ptr ← node.Realm.isolate_data this
+    node.IsolateData.per_realm_tls_wrap_constructor_function t20 t21
+    let t22 : Ptr ← alloc size_of_v8_Local_Value
+    let t23 : Ptr ← alloc size_of_v8_Local_Function
+    v8.Local_Function.Local_360 t23 value
+    v8.Local_Value.Local_380_4 t22 t23
+    outside.v8.v8_Object_SetPrivate t15 t18 t19 t20 t22
+    let t24 : Bool ← v8.Maybe_bool.ToChecked outside t15
+  outside.v8.v8_HandleScope_end_HandleScope scope
+
+/-- `node::shadow_realm::ShadowRealm::tls_wrap_constructor_function`, src/node_shadow_realm.cc:136 -/
+def shadow_realm.ShadowRealm.tls_wrap_constructor_function (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
+  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate) -- :136
+  node.PersistentToLocal.Default_3 outside result t1 (this +ₚ at_node_Realm_tls_wrap_constructor_function)
+  return ()
+
+/-- `node::shadow_realm::ShadowRealm::set_timers_callback_function`, src/node_shadow_realm.cc:136 -/
+def shadow_realm.ShadowRealm.set_timers_callback_function (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
+  let scope : Ptr ← alloc size_of_v8_HandleScope -- :136
+  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
+  outside.v8.v8_HandleScope_HandleScope scope t1
+  let t2 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
+  v8.PersistentBase_Function.Reset_461 outside (this +ₚ at_node_Realm_timers_callback_function) t2 value
+  let ctx : Ptr ← alloc size_of_v8_Local_Context
+  through.virtual_ZNK4node12shadow_realm11ShadowRealm7contextEv ctx this
+  let t3 : Bool ← api_internal.IndirectHandleBase.IsEmpty value
+  if t3 then
+    let t4 : Ptr ← alloc size_of_v8_Maybe_bool
+    let t5 : Ptr ← alloc size_of_v8_Local_Object
+    let t6 : Ptr ← v8.Local_Context.operatorMinusMore ctx
+    outside.v8.v8_Context_Global t5 t6
+    let t7 : Ptr ← v8.Local_Object.operatorMinusMore t5
+    let t8 : Ptr ← alloc size_of_v8_Local_Context
+    v8.Local_Context.Local_360 t8 ctx
+    let t9 : Ptr ← alloc size_of_v8_Local_Private
+    let t10 : Ptr ← node.Realm.isolate_data this
+    node.IsolateData.per_realm_timers_callback_function t9 t10
+    let t11 : Ptr ← alloc size_of_v8_Local_Value
+    let t12 : Ptr ← alloc size_of_v8_Local_Primitive
+    let t13 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
+    outside.v8.v8_Undefined t12 t13
+    v8.Local_Value.Local_380 t11 t12
+    outside.v8.v8_Object_SetPrivate t4 t7 t8 t9 t11
+    let t14 : Bool ← v8.Maybe_bool.ToChecked outside t4
+  else
+    v8.PersistentBase_Function.SetWeak_500 outside (this +ₚ at_node_Realm_timers_callback_function)
+    let t15 : Ptr ← alloc size_of_v8_Maybe_bool
+    let t16 : Ptr ← alloc size_of_v8_Local_Object
+    let t17 : Ptr ← v8.Local_Context.operatorMinusMore ctx
+    outside.v8.v8_Context_Global t16 t17
+    let t18 : Ptr ← v8.Local_Object.operatorMinusMore t16
+    let t19 : Ptr ← alloc size_of_v8_Local_Context
+    v8.Local_Context.Local_360 t19 ctx
+    let t20 : Ptr ← alloc size_of_v8_Local_Private
+    let t21 : Ptr ← node.Realm.isolate_data this
+    node.IsolateData.per_realm_timers_callback_function t20 t21
+    let t22 : Ptr ← alloc size_of_v8_Local_Value
+    let t23 : Ptr ← alloc size_of_v8_Local_Function
+    v8.Local_Function.Local_360 t23 value
+    v8.Local_Value.Local_380_4 t22 t23
+    outside.v8.v8_Object_SetPrivate t15 t18 t19 t20 t22
+    let t24 : Bool ← v8.Maybe_bool.ToChecked outside t15
+  outside.v8.v8_HandleScope_end_HandleScope scope
+
+/-- `node::shadow_realm::ShadowRealm::timers_callback_function`, src/node_shadow_realm.cc:136 -/
+def shadow_realm.ShadowRealm.timers_callback_function (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
+  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate) -- :136
+  node.PersistentToLocal.Default_3 outside result t1 (this +ₚ at_node_Realm_timers_callback_function)
+  return ()
+
+/-- `node::shadow_realm::ShadowRealm::set_tick_callback_function`, src/node_shadow_realm.cc:136 -/
+def shadow_realm.ShadowRealm.set_tick_callback_function (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
+  let scope : Ptr ← alloc size_of_v8_HandleScope -- :136
+  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
+  outside.v8.v8_HandleScope_HandleScope scope t1
+  let t2 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
+  v8.PersistentBase_Function.Reset_461 outside (this +ₚ at_node_Realm_tick_callback_function) t2 value
+  let ctx : Ptr ← alloc size_of_v8_Local_Context
+  through.virtual_ZNK4node12shadow_realm11ShadowRealm7contextEv ctx this
+  let t3 : Bool ← api_internal.IndirectHandleBase.IsEmpty value
+  if t3 then
+    let t4 : Ptr ← alloc size_of_v8_Maybe_bool
+    let t5 : Ptr ← alloc size_of_v8_Local_Object
+    let t6 : Ptr ← v8.Local_Context.operatorMinusMore ctx
+    outside.v8.v8_Context_Global t5 t6
+    let t7 : Ptr ← v8.Local_Object.operatorMinusMore t5
+    let t8 : Ptr ← alloc size_of_v8_Local_Context
+    v8.Local_Context.Local_360 t8 ctx
+    let t9 : Ptr ← alloc size_of_v8_Local_Private
+    let t10 : Ptr ← node.Realm.isolate_data this
+    node.IsolateData.per_realm_tick_callback_function t9 t10
+    let t11 : Ptr ← alloc size_of_v8_Local_Value
+    let t12 : Ptr ← alloc size_of_v8_Local_Primitive
+    let t13 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
+    outside.v8.v8_Undefined t12 t13
+    v8.Local_Value.Local_380 t11 t12
+    outside.v8.v8_Object_SetPrivate t4 t7 t8 t9 t11
+    let t14 : Bool ← v8.Maybe_bool.ToChecked outside t4
+  else
+    v8.PersistentBase_Function.SetWeak_500 outside (this +ₚ at_node_Realm_tick_callback_function)
+    let t15 : Ptr ← alloc size_of_v8_Maybe_bool
+    let t16 : Ptr ← alloc size_of_v8_Local_Object
+    let t17 : Ptr ← v8.Local_Context.operatorMinusMore ctx
+    outside.v8.v8_Context_Global t16 t17
+    let t18 : Ptr ← v8.Local_Object.operatorMinusMore t16
+    let t19 : Ptr ← alloc size_of_v8_Local_Context
+    v8.Local_Context.Local_360 t19 ctx
+    let t20 : Ptr ← alloc size_of_v8_Local_Private
+    let t21 : Ptr ← node.Realm.isolate_data this
+    node.IsolateData.per_realm_tick_callback_function t20 t21
+    let t22 : Ptr ← alloc size_of_v8_Local_Value
+    let t23 : Ptr ← alloc size_of_v8_Local_Function
+    v8.Local_Function.Local_360 t23 value
+    v8.Local_Value.Local_380_4 t22 t23
+    outside.v8.v8_Object_SetPrivate t15 t18 t19 t20 t22
+    let t24 : Bool ← v8.Maybe_bool.ToChecked outside t15
+  outside.v8.v8_HandleScope_end_HandleScope scope
+
+/-- `node::shadow_realm::ShadowRealm::tick_callback_function`, src/node_shadow_realm.cc:136 -/
+def shadow_realm.ShadowRealm.tick_callback_function (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
+  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate) -- :136
+  node.PersistentToLocal.Default_3 outside result t1 (this +ₚ at_node_Realm_tick_callback_function)
+  return ()
+
+/-- `node::shadow_realm::ShadowRealm::set_source_map_cache_getter`, src/node_shadow_realm.cc:136 -/
+def shadow_realm.ShadowRealm.set_source_map_cache_getter (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
+  let scope : Ptr ← alloc size_of_v8_HandleScope -- :136
+  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
+  outside.v8.v8_HandleScope_HandleScope scope t1
+  let t2 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
+  v8.PersistentBase_Function.Reset_461 outside (this +ₚ at_node_Realm_source_map_cache_getter) t2 value
+  let ctx : Ptr ← alloc size_of_v8_Local_Context
+  through.virtual_ZNK4node12shadow_realm11ShadowRealm7contextEv ctx this
+  let t3 : Bool ← api_internal.IndirectHandleBase.IsEmpty value
+  if t3 then
+    let t4 : Ptr ← alloc size_of_v8_Maybe_bool
+    let t5 : Ptr ← alloc size_of_v8_Local_Object
+    let t6 : Ptr ← v8.Local_Context.operatorMinusMore ctx
+    outside.v8.v8_Context_Global t5 t6
+    let t7 : Ptr ← v8.Local_Object.operatorMinusMore t5
+    let t8 : Ptr ← alloc size_of_v8_Local_Context
+    v8.Local_Context.Local_360 t8 ctx
+    let t9 : Ptr ← alloc size_of_v8_Local_Private
+    let t10 : Ptr ← node.Realm.isolate_data this
+    node.IsolateData.per_realm_source_map_cache_getter t9 t10
+    let t11 : Ptr ← alloc size_of_v8_Local_Value
+    let t12 : Ptr ← alloc size_of_v8_Local_Primitive
+    let t13 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
+    outside.v8.v8_Undefined t12 t13
+    v8.Local_Value.Local_380 t11 t12
+    outside.v8.v8_Object_SetPrivate t4 t7 t8 t9 t11
+    let t14 : Bool ← v8.Maybe_bool.ToChecked outside t4
+  else
+    v8.PersistentBase_Function.SetWeak_500 outside (this +ₚ at_node_Realm_source_map_cache_getter)
+    let t15 : Ptr ← alloc size_of_v8_Maybe_bool
+    let t16 : Ptr ← alloc size_of_v8_Local_Object
+    let t17 : Ptr ← v8.Local_Context.operatorMinusMore ctx
+    outside.v8.v8_Context_Global t16 t17
+    let t18 : Ptr ← v8.Local_Object.operatorMinusMore t16
+    let t19 : Ptr ← alloc size_of_v8_Local_Context
+    v8.Local_Context.Local_360 t19 ctx
+    let t20 : Ptr ← alloc size_of_v8_Local_Private
+    let t21 : Ptr ← node.Realm.isolate_data this
+    node.IsolateData.per_realm_source_map_cache_getter t20 t21
+    let t22 : Ptr ← alloc size_of_v8_Local_Value
+    let t23 : Ptr ← alloc size_of_v8_Local_Function
+    v8.Local_Function.Local_360 t23 value
+    v8.Local_Value.Local_380_4 t22 t23
+    outside.v8.v8_Object_SetPrivate t15 t18 t19 t20 t22
+    let t24 : Bool ← v8.Maybe_bool.ToChecked outside t15
+  outside.v8.v8_HandleScope_end_HandleScope scope
+
+/-- `node::shadow_realm::ShadowRealm::source_map_cache_getter`, src/node_shadow_realm.cc:136 -/
+def shadow_realm.ShadowRealm.source_map_cache_getter (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
+  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate) -- :136
+  node.PersistentToLocal.Default_3 outside result t1 (this +ₚ at_node_Realm_source_map_cache_getter)
+  return ()
+
+/-- `node::shadow_realm::ShadowRealm::set_snapshot_deserialize_main`, src/node_shadow_realm.cc:136 -/
+def shadow_realm.ShadowRealm.set_snapshot_deserialize_main (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
+  let scope : Ptr ← alloc size_of_v8_HandleScope -- :136
+  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
+  outside.v8.v8_HandleScope_HandleScope scope t1
+  let t2 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
+  v8.PersistentBase_Function.Reset_461 outside (this +ₚ at_node_Realm_snapshot_deserialize_main) t2 value
+  let ctx : Ptr ← alloc size_of_v8_Local_Context
+  through.virtual_ZNK4node12shadow_realm11ShadowRealm7contextEv ctx this
+  let t3 : Bool ← api_internal.IndirectHandleBase.IsEmpty value
+  if t3 then
+    let t4 : Ptr ← alloc size_of_v8_Maybe_bool
+    let t5 : Ptr ← alloc size_of_v8_Local_Object
+    let t6 : Ptr ← v8.Local_Context.operatorMinusMore ctx
+    outside.v8.v8_Context_Global t5 t6
+    let t7 : Ptr ← v8.Local_Object.operatorMinusMore t5
+    let t8 : Ptr ← alloc size_of_v8_Local_Context
+    v8.Local_Context.Local_360 t8 ctx
+    let t9 : Ptr ← alloc size_of_v8_Local_Private
+    let t10 : Ptr ← node.Realm.isolate_data this
+    node.IsolateData.per_realm_snapshot_deserialize_main t9 t10
+    let t11 : Ptr ← alloc size_of_v8_Local_Value
+    let t12 : Ptr ← alloc size_of_v8_Local_Primitive
+    let t13 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
+    outside.v8.v8_Undefined t12 t13
+    v8.Local_Value.Local_380 t11 t12
+    outside.v8.v8_Object_SetPrivate t4 t7 t8 t9 t11
+    let t14 : Bool ← v8.Maybe_bool.ToChecked outside t4
+  else
+    v8.PersistentBase_Function.SetWeak_500 outside (this +ₚ at_node_Realm_snapshot_deserialize_main)
+    let t15 : Ptr ← alloc size_of_v8_Maybe_bool
+    let t16 : Ptr ← alloc size_of_v8_Local_Object
+    let t17 : Ptr ← v8.Local_Context.operatorMinusMore ctx
+    outside.v8.v8_Context_Global t16 t17
+    let t18 : Ptr ← v8.Local_Object.operatorMinusMore t16
+    let t19 : Ptr ← alloc size_of_v8_Local_Context
+    v8.Local_Context.Local_360 t19 ctx
+    let t20 : Ptr ← alloc size_of_v8_Local_Private
+    let t21 : Ptr ← node.Realm.isolate_data this
+    node.IsolateData.per_realm_snapshot_deserialize_main t20 t21
+    let t22 : Ptr ← alloc size_of_v8_Local_Value
+    let t23 : Ptr ← alloc size_of_v8_Local_Function
+    v8.Local_Function.Local_360 t23 value
+    v8.Local_Value.Local_380_4 t22 t23
+    outside.v8.v8_Object_SetPrivate t15 t18 t19 t20 t22
+    let t24 : Bool ← v8.Maybe_bool.ToChecked outside t15
+  outside.v8.v8_HandleScope_end_HandleScope scope
+
+/-- `node::shadow_realm::ShadowRealm::snapshot_deserialize_main`, src/node_shadow_realm.cc:136 -/
+def shadow_realm.ShadowRealm.snapshot_deserialize_main (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
+  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate) -- :136
+  node.PersistentToLocal.Default_3 outside result t1 (this +ₚ at_node_Realm_snapshot_deserialize_main)
+  return ()
+
+/-- `node::shadow_realm::ShadowRealm::set_snapshot_deserialize_callback`, src/node_shadow_realm.cc:136 -/
+def shadow_realm.ShadowRealm.set_snapshot_deserialize_callback (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
+  let scope : Ptr ← alloc size_of_v8_HandleScope -- :136
+  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
+  outside.v8.v8_HandleScope_HandleScope scope t1
+  let t2 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
+  v8.PersistentBase_Function.Reset_461 outside (this +ₚ at_node_Realm_snapshot_deserialize_callback) t2 value
+  let ctx : Ptr ← alloc size_of_v8_Local_Context
+  through.virtual_ZNK4node12shadow_realm11ShadowRealm7contextEv ctx this
+  let t3 : Bool ← api_internal.IndirectHandleBase.IsEmpty value
+  if t3 then
+    let t4 : Ptr ← alloc size_of_v8_Maybe_bool
+    let t5 : Ptr ← alloc size_of_v8_Local_Object
+    let t6 : Ptr ← v8.Local_Context.operatorMinusMore ctx
+    outside.v8.v8_Context_Global t5 t6
+    let t7 : Ptr ← v8.Local_Object.operatorMinusMore t5
+    let t8 : Ptr ← alloc size_of_v8_Local_Context
+    v8.Local_Context.Local_360 t8 ctx
+    let t9 : Ptr ← alloc size_of_v8_Local_Private
+    let t10 : Ptr ← node.Realm.isolate_data this
+    node.IsolateData.per_realm_snapshot_deserialize_callback t9 t10
+    let t11 : Ptr ← alloc size_of_v8_Local_Value
+    let t12 : Ptr ← alloc size_of_v8_Local_Primitive
+    let t13 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
+    outside.v8.v8_Undefined t12 t13
+    v8.Local_Value.Local_380 t11 t12
+    outside.v8.v8_Object_SetPrivate t4 t7 t8 t9 t11
+    let t14 : Bool ← v8.Maybe_bool.ToChecked outside t4
+  else
+    v8.PersistentBase_Function.SetWeak_500 outside (this +ₚ at_node_Realm_snapshot_deserialize_callback)
+    let t15 : Ptr ← alloc size_of_v8_Maybe_bool
+    let t16 : Ptr ← alloc size_of_v8_Local_Object
+    let t17 : Ptr ← v8.Local_Context.operatorMinusMore ctx
+    outside.v8.v8_Context_Global t16 t17
+    let t18 : Ptr ← v8.Local_Object.operatorMinusMore t16
+    let t19 : Ptr ← alloc size_of_v8_Local_Context
+    v8.Local_Context.Local_360 t19 ctx
+    let t20 : Ptr ← alloc size_of_v8_Local_Private
+    let t21 : Ptr ← node.Realm.isolate_data this
+    node.IsolateData.per_realm_snapshot_deserialize_callback t20 t21
+    let t22 : Ptr ← alloc size_of_v8_Local_Value
+    let t23 : Ptr ← alloc size_of_v8_Local_Function
+    v8.Local_Function.Local_360 t23 value
+    v8.Local_Value.Local_380_4 t22 t23
+    outside.v8.v8_Object_SetPrivate t15 t18 t19 t20 t22
+    let t24 : Bool ← v8.Maybe_bool.ToChecked outside t15
+  outside.v8.v8_HandleScope_end_HandleScope scope
+
+/-- `node::shadow_realm::ShadowRealm::snapshot_deserialize_callback`, src/node_shadow_realm.cc:136 -/
+def shadow_realm.ShadowRealm.snapshot_deserialize_callback (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
+  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate) -- :136
+  node.PersistentToLocal.Default_3 outside result t1 (this +ₚ at_node_Realm_snapshot_deserialize_callback)
+  return ()
+
+/-- `node::shadow_realm::ShadowRealm::set_snapshot_serialize_callback`, src/node_shadow_realm.cc:136 -/
+def shadow_realm.ShadowRealm.set_snapshot_serialize_callback (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
+  let scope : Ptr ← alloc size_of_v8_HandleScope -- :136
+  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
+  outside.v8.v8_HandleScope_HandleScope scope t1
+  let t2 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
+  v8.PersistentBase_Function.Reset_461 outside (this +ₚ at_node_Realm_snapshot_serialize_callback) t2 value
+  let ctx : Ptr ← alloc size_of_v8_Local_Context
+  through.virtual_ZNK4node12shadow_realm11ShadowRealm7contextEv ctx this
+  let t3 : Bool ← api_internal.IndirectHandleBase.IsEmpty value
+  if t3 then
+    let t4 : Ptr ← alloc size_of_v8_Maybe_bool
+    let t5 : Ptr ← alloc size_of_v8_Local_Object
+    let t6 : Ptr ← v8.Local_Context.operatorMinusMore ctx
+    outside.v8.v8_Context_Global t5 t6
+    let t7 : Ptr ← v8.Local_Object.operatorMinusMore t5
+    let t8 : Ptr ← alloc size_of_v8_Local_Context
+    v8.Local_Context.Local_360 t8 ctx
+    let t9 : Ptr ← alloc size_of_v8_Local_Private
+    let t10 : Ptr ← node.Realm.isolate_data this
+    node.IsolateData.per_realm_snapshot_serialize_callback t9 t10
+    let t11 : Ptr ← alloc size_of_v8_Local_Value
+    let t12 : Ptr ← alloc size_of_v8_Local_Primitive
+    let t13 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
+    outside.v8.v8_Undefined t12 t13
+    v8.Local_Value.Local_380 t11 t12
+    outside.v8.v8_Object_SetPrivate t4 t7 t8 t9 t11
+    let t14 : Bool ← v8.Maybe_bool.ToChecked outside t4
+  else
+    v8.PersistentBase_Function.SetWeak_500 outside (this +ₚ at_node_Realm_snapshot_serialize_callback)
+    let t15 : Ptr ← alloc size_of_v8_Maybe_bool
+    let t16 : Ptr ← alloc size_of_v8_Local_Object
+    let t17 : Ptr ← v8.Local_Context.operatorMinusMore ctx
+    outside.v8.v8_Context_Global t16 t17
+    let t18 : Ptr ← v8.Local_Object.operatorMinusMore t16
+    let t19 : Ptr ← alloc size_of_v8_Local_Context
+    v8.Local_Context.Local_360 t19 ctx
+    let t20 : Ptr ← alloc size_of_v8_Local_Private
+    let t21 : Ptr ← node.Realm.isolate_data this
+    node.IsolateData.per_realm_snapshot_serialize_callback t20 t21
+    let t22 : Ptr ← alloc size_of_v8_Local_Value
+    let t23 : Ptr ← alloc size_of_v8_Local_Function
+    v8.Local_Function.Local_360 t23 value
+    v8.Local_Value.Local_380_4 t22 t23
+    outside.v8.v8_Object_SetPrivate t15 t18 t19 t20 t22
+    let t24 : Bool ← v8.Maybe_bool.ToChecked outside t15
+  outside.v8.v8_HandleScope_end_HandleScope scope
+
+/-- `node::shadow_realm::ShadowRealm::snapshot_serialize_callback`, src/node_shadow_realm.cc:136 -/
+def shadow_realm.ShadowRealm.snapshot_serialize_callback (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
+  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate) -- :136
+  node.PersistentToLocal.Default_3 outside result t1 (this +ₚ at_node_Realm_snapshot_serialize_callback)
+  return ()
+
+/-- `node::shadow_realm::ShadowRealm::set_promise_reject_callback`, src/node_shadow_realm.cc:136 -/
+def shadow_realm.ShadowRealm.set_promise_reject_callback (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
+  let scope : Ptr ← alloc size_of_v8_HandleScope -- :136
+  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
+  outside.v8.v8_HandleScope_HandleScope scope t1
+  let t2 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
+  v8.PersistentBase_Function.Reset_461 outside (this +ₚ at_node_Realm_promise_reject_callback) t2 value
+  let ctx : Ptr ← alloc size_of_v8_Local_Context
+  through.virtual_ZNK4node12shadow_realm11ShadowRealm7contextEv ctx this
+  let t3 : Bool ← api_internal.IndirectHandleBase.IsEmpty value
+  if t3 then
+    let t4 : Ptr ← alloc size_of_v8_Maybe_bool
+    let t5 : Ptr ← alloc size_of_v8_Local_Object
+    let t6 : Ptr ← v8.Local_Context.operatorMinusMore ctx
+    outside.v8.v8_Context_Global t5 t6
+    let t7 : Ptr ← v8.Local_Object.operatorMinusMore t5
+    let t8 : Ptr ← alloc size_of_v8_Local_Context
+    v8.Local_Context.Local_360 t8 ctx
+    let t9 : Ptr ← alloc size_of_v8_Local_Private
+    let t10 : Ptr ← node.Realm.isolate_data this
+    node.IsolateData.per_realm_promise_reject_callback t9 t10
+    let t11 : Ptr ← alloc size_of_v8_Local_Value
+    let t12 : Ptr ← alloc size_of_v8_Local_Primitive
+    let t13 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
+    outside.v8.v8_Undefined t12 t13
+    v8.Local_Value.Local_380 t11 t12
+    outside.v8.v8_Object_SetPrivate t4 t7 t8 t9 t11
+    let t14 : Bool ← v8.Maybe_bool.ToChecked outside t4
+  else
+    v8.PersistentBase_Function.SetWeak_500 outside (this +ₚ at_node_Realm_promise_reject_callback)
+    let t15 : Ptr ← alloc size_of_v8_Maybe_bool
+    let t16 : Ptr ← alloc size_of_v8_Local_Object
+    let t17 : Ptr ← v8.Local_Context.operatorMinusMore ctx
+    outside.v8.v8_Context_Global t16 t17
+    let t18 : Ptr ← v8.Local_Object.operatorMinusMore t16
+    let t19 : Ptr ← alloc size_of_v8_Local_Context
+    v8.Local_Context.Local_360 t19 ctx
+    let t20 : Ptr ← alloc size_of_v8_Local_Private
+    let t21 : Ptr ← node.Realm.isolate_data this
+    node.IsolateData.per_realm_promise_reject_callback t20 t21
+    let t22 : Ptr ← alloc size_of_v8_Local_Value
+    let t23 : Ptr ← alloc size_of_v8_Local_Function
+    v8.Local_Function.Local_360 t23 value
+    v8.Local_Value.Local_380_4 t22 t23
+    outside.v8.v8_Object_SetPrivate t15 t18 t19 t20 t22
+    let t24 : Bool ← v8.Maybe_bool.ToChecked outside t15
+  outside.v8.v8_HandleScope_end_HandleScope scope
+
+/-- `node::shadow_realm::ShadowRealm::promise_reject_callback`, src/node_shadow_realm.cc:136 -/
+def shadow_realm.ShadowRealm.promise_reject_callback (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
+  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate) -- :136
+  node.PersistentToLocal.Default_3 outside result t1 (this +ₚ at_node_Realm_promise_reject_callback)
+  return ()
+
+/-- `node::shadow_realm::ShadowRealm::set_primordials_safe_weak_set_prototype_object`, src/node_shadow_realm.cc:136 -/
+def shadow_realm.ShadowRealm.set_primordials_safe_weak_set_prototype_object (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
+  let scope : Ptr ← alloc size_of_v8_HandleScope -- :136
+  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
+  outside.v8.v8_HandleScope_HandleScope scope t1
+  let t2 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
+  v8.PersistentBase_Object.Reset_461 outside (this +ₚ at_node_Realm_primordials_safe_weak_set_prototype_object) t2 value
+  let ctx : Ptr ← alloc size_of_v8_Local_Context
+  through.virtual_ZNK4node12shadow_realm11ShadowRealm7contextEv ctx this
+  let t3 : Bool ← api_internal.IndirectHandleBase.IsEmpty value
+  if t3 then
+    let t4 : Ptr ← alloc size_of_v8_Maybe_bool
+    let t5 : Ptr ← alloc size_of_v8_Local_Object
+    let t6 : Ptr ← v8.Local_Context.operatorMinusMore ctx
+    outside.v8.v8_Context_Global t5 t6
+    let t7 : Ptr ← v8.Local_Object.operatorMinusMore t5
+    let t8 : Ptr ← alloc size_of_v8_Local_Context
+    v8.Local_Context.Local_360 t8 ctx
+    let t9 : Ptr ← alloc size_of_v8_Local_Private
+    let t10 : Ptr ← node.Realm.isolate_data this
+    node.IsolateData.per_realm_primordials_safe_weak_set_prototype_object t9 t10
+    let t11 : Ptr ← alloc size_of_v8_Local_Value
+    let t12 : Ptr ← alloc size_of_v8_Local_Primitive
+    let t13 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
+    outside.v8.v8_Undefined t12 t13
+    v8.Local_Value.Local_380 t11 t12
+    outside.v8.v8_Object_SetPrivate t4 t7 t8 t9 t11
+    let t14 : Bool ← v8.Maybe_bool.ToChecked outside t4
+  else
+    v8.PersistentBase_Object.SetWeak_500 outside (this +ₚ at_node_Realm_primordials_safe_weak_set_prototype_object)
+    let t15 : Ptr ← alloc size_of_v8_Maybe_bool
+    let t16 : Ptr ← alloc size_of_v8_Local_Object
+    let t17 : Ptr ← v8.Local_Context.operatorMinusMore ctx
+    outside.v8.v8_Context_Global t16 t17
+    let t18 : Ptr ← v8.Local_Object.operatorMinusMore t16
+    let t19 : Ptr ← alloc size_of_v8_Local_Context
+    v8.Local_Context.Local_360 t19 ctx
+    let t20 : Ptr ← alloc size_of_v8_Local_Private
+    let t21 : Ptr ← node.Realm.isolate_data this
+    node.IsolateData.per_realm_primordials_safe_weak_set_prototype_object t20 t21
     let t22 : Ptr ← alloc size_of_v8_Local_Value
     let t23 : Ptr ← alloc size_of_v8_Local_Object
     v8.Local_Object.Local_360 t23 value
@@ -65,19 +794,19 @@ def shadow_realm.ShadowRealm.set_message_port (outside : Outside) (through : Thr
     let t24 : Bool ← v8.Maybe_bool.ToChecked outside t15
   outside.v8.v8_HandleScope_end_HandleScope scope
 
-/-- `node::shadow_realm::ShadowRealm::message_port`, src/node_shadow_realm.cc:136 -/
-def shadow_realm.ShadowRealm.message_port (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
+/-- `node::shadow_realm::ShadowRealm::primordials_safe_weak_set_prototype_object`, src/node_shadow_realm.cc:136 -/
+def shadow_realm.ShadowRealm.primordials_safe_weak_set_prototype_object (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate) -- :136
-  node.PersistentToLocal.Default outside result t1 (this +ₚ at_node_Realm_message_port)
+  node.PersistentToLocal.Default outside result t1 (this +ₚ at_node_Realm_primordials_safe_weak_set_prototype_object)
   return ()
 
-/-- `node::shadow_realm::ShadowRealm::set_messaging_deserialize_create_object`, src/node_shadow_realm.cc:136 -/
-def shadow_realm.ShadowRealm.set_messaging_deserialize_create_object (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
+/-- `node::shadow_realm::ShadowRealm::set_primordials_safe_weak_map_prototype_object`, src/node_shadow_realm.cc:136 -/
+def shadow_realm.ShadowRealm.set_primordials_safe_weak_map_prototype_object (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
   let scope : Ptr ← alloc size_of_v8_HandleScope -- :136
   let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
   outside.v8.v8_HandleScope_HandleScope scope t1
   let t2 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-  v8.PersistentBase_Function.Reset_461 outside (this +ₚ at_node_Realm_messaging_deserialize_create_object) t2 value
+  v8.PersistentBase_Object.Reset_461 outside (this +ₚ at_node_Realm_primordials_safe_weak_map_prototype_object) t2 value
   let ctx : Ptr ← alloc size_of_v8_Local_Context
   through.virtual_ZNK4node12shadow_realm11ShadowRealm7contextEv ctx this
   let t3 : Bool ← api_internal.IndirectHandleBase.IsEmpty value
@@ -91,7 +820,7 @@ def shadow_realm.ShadowRealm.set_messaging_deserialize_create_object (outside : 
     v8.Local_Context.Local_360 t8 ctx
     let t9 : Ptr ← alloc size_of_v8_Local_Private
     let t10 : Ptr ← node.Realm.isolate_data this
-    node.IsolateData.per_realm_messaging_deserialize_create_object t9 t10
+    node.IsolateData.per_realm_primordials_safe_weak_map_prototype_object t9 t10
     let t11 : Ptr ← alloc size_of_v8_Local_Value
     let t12 : Ptr ← alloc size_of_v8_Local_Primitive
     let t13 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
@@ -100,7 +829,7 @@ def shadow_realm.ShadowRealm.set_messaging_deserialize_create_object (outside : 
     outside.v8.v8_Object_SetPrivate t4 t7 t8 t9 t11
     let t14 : Bool ← v8.Maybe_bool.ToChecked outside t4
   else
-    v8.PersistentBase_Function.SetWeak_500 outside (this +ₚ at_node_Realm_messaging_deserialize_create_object)
+    v8.PersistentBase_Object.SetWeak_500 outside (this +ₚ at_node_Realm_primordials_safe_weak_map_prototype_object)
     let t15 : Ptr ← alloc size_of_v8_Maybe_bool
     let t16 : Ptr ← alloc size_of_v8_Local_Object
     let t17 : Ptr ← v8.Local_Context.operatorMinusMore ctx
@@ -110,28 +839,28 @@ def shadow_realm.ShadowRealm.set_messaging_deserialize_create_object (outside : 
     v8.Local_Context.Local_360 t19 ctx
     let t20 : Ptr ← alloc size_of_v8_Local_Private
     let t21 : Ptr ← node.Realm.isolate_data this
-    node.IsolateData.per_realm_messaging_deserialize_create_object t20 t21
+    node.IsolateData.per_realm_primordials_safe_weak_map_prototype_object t20 t21
     let t22 : Ptr ← alloc size_of_v8_Local_Value
-    let t23 : Ptr ← alloc size_of_v8_Local_Function
-    v8.Local_Function.Local_360 t23 value
-    v8.Local_Value.Local_380_4 t22 t23
+    let t23 : Ptr ← alloc size_of_v8_Local_Object
+    v8.Local_Object.Local_360 t23 value
+    v8.Local_Value.Local_380_2 t22 t23
     outside.v8.v8_Object_SetPrivate t15 t18 t19 t20 t22
     let t24 : Bool ← v8.Maybe_bool.ToChecked outside t15
   outside.v8.v8_HandleScope_end_HandleScope scope
 
-/-- `node::shadow_realm::ShadowRealm::messaging_deserialize_create_object`, src/node_shadow_realm.cc:136 -/
-def shadow_realm.ShadowRealm.messaging_deserialize_create_object (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
+/-- `node::shadow_realm::ShadowRealm::primordials_safe_weak_map_prototype_object`, src/node_shadow_realm.cc:136 -/
+def shadow_realm.ShadowRealm.primordials_safe_weak_map_prototype_object (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate) -- :136
-  node.PersistentToLocal.Default_3 outside result t1 (this +ₚ at_node_Realm_messaging_deserialize_create_object)
+  node.PersistentToLocal.Default outside result t1 (this +ₚ at_node_Realm_primordials_safe_weak_map_prototype_object)
   return ()
 
-/-- `node::shadow_realm::ShadowRealm::set_maybe_cache_generated_source_map`, src/node_shadow_realm.cc:136 -/
-def shadow_realm.ShadowRealm.set_maybe_cache_generated_source_map (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
+/-- `node::shadow_realm::ShadowRealm::set_primordials_safe_set_prototype_object`, src/node_shadow_realm.cc:136 -/
+def shadow_realm.ShadowRealm.set_primordials_safe_set_prototype_object (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
   let scope : Ptr ← alloc size_of_v8_HandleScope -- :136
   let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
   outside.v8.v8_HandleScope_HandleScope scope t1
   let t2 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-  v8.PersistentBase_Function.Reset_461 outside (this +ₚ at_node_Realm_maybe_cache_generated_source_map) t2 value
+  v8.PersistentBase_Object.Reset_461 outside (this +ₚ at_node_Realm_primordials_safe_set_prototype_object) t2 value
   let ctx : Ptr ← alloc size_of_v8_Local_Context
   through.virtual_ZNK4node12shadow_realm11ShadowRealm7contextEv ctx this
   let t3 : Bool ← api_internal.IndirectHandleBase.IsEmpty value
@@ -145,7 +874,7 @@ def shadow_realm.ShadowRealm.set_maybe_cache_generated_source_map (outside : Out
     v8.Local_Context.Local_360 t8 ctx
     let t9 : Ptr ← alloc size_of_v8_Local_Private
     let t10 : Ptr ← node.Realm.isolate_data this
-    node.IsolateData.per_realm_maybe_cache_generated_source_map t9 t10
+    node.IsolateData.per_realm_primordials_safe_set_prototype_object t9 t10
     let t11 : Ptr ← alloc size_of_v8_Local_Value
     let t12 : Ptr ← alloc size_of_v8_Local_Primitive
     let t13 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
@@ -154,7 +883,7 @@ def shadow_realm.ShadowRealm.set_maybe_cache_generated_source_map (outside : Out
     outside.v8.v8_Object_SetPrivate t4 t7 t8 t9 t11
     let t14 : Bool ← v8.Maybe_bool.ToChecked outside t4
   else
-    v8.PersistentBase_Function.SetWeak_500 outside (this +ₚ at_node_Realm_maybe_cache_generated_source_map)
+    v8.PersistentBase_Object.SetWeak_500 outside (this +ₚ at_node_Realm_primordials_safe_set_prototype_object)
     let t15 : Ptr ← alloc size_of_v8_Maybe_bool
     let t16 : Ptr ← alloc size_of_v8_Local_Object
     let t17 : Ptr ← v8.Local_Context.operatorMinusMore ctx
@@ -164,28 +893,28 @@ def shadow_realm.ShadowRealm.set_maybe_cache_generated_source_map (outside : Out
     v8.Local_Context.Local_360 t19 ctx
     let t20 : Ptr ← alloc size_of_v8_Local_Private
     let t21 : Ptr ← node.Realm.isolate_data this
-    node.IsolateData.per_realm_maybe_cache_generated_source_map t20 t21
+    node.IsolateData.per_realm_primordials_safe_set_prototype_object t20 t21
     let t22 : Ptr ← alloc size_of_v8_Local_Value
-    let t23 : Ptr ← alloc size_of_v8_Local_Function
-    v8.Local_Function.Local_360 t23 value
-    v8.Local_Value.Local_380_4 t22 t23
+    let t23 : Ptr ← alloc size_of_v8_Local_Object
+    v8.Local_Object.Local_360 t23 value
+    v8.Local_Value.Local_380_2 t22 t23
     outside.v8.v8_Object_SetPrivate t15 t18 t19 t20 t22
     let t24 : Bool ← v8.Maybe_bool.ToChecked outside t15
   outside.v8.v8_HandleScope_end_HandleScope scope
 
-/-- `node::shadow_realm::ShadowRealm::maybe_cache_generated_source_map`, src/node_shadow_realm.cc:136 -/
-def shadow_realm.ShadowRealm.maybe_cache_generated_source_map (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
+/-- `node::shadow_realm::ShadowRealm::primordials_safe_set_prototype_object`, src/node_shadow_realm.cc:136 -/
+def shadow_realm.ShadowRealm.primordials_safe_set_prototype_object (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate) -- :136
-  node.PersistentToLocal.Default_3 outside result t1 (this +ₚ at_node_Realm_maybe_cache_generated_source_map)
+  node.PersistentToLocal.Default outside result t1 (this +ₚ at_node_Realm_primordials_safe_set_prototype_object)
   return ()
 
-/-- `node::shadow_realm::ShadowRealm::set_inspector_enable_network_tracking`, src/node_shadow_realm.cc:136 -/
-def shadow_realm.ShadowRealm.set_inspector_enable_network_tracking (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
+/-- `node::shadow_realm::ShadowRealm::set_primordials_safe_map_prototype_object`, src/node_shadow_realm.cc:136 -/
+def shadow_realm.ShadowRealm.set_primordials_safe_map_prototype_object (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
   let scope : Ptr ← alloc size_of_v8_HandleScope -- :136
   let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
   outside.v8.v8_HandleScope_HandleScope scope t1
   let t2 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-  v8.PersistentBase_Function.Reset_461 outside (this +ₚ at_node_Realm_inspector_enable_network_tracking) t2 value
+  v8.PersistentBase_Object.Reset_461 outside (this +ₚ at_node_Realm_primordials_safe_map_prototype_object) t2 value
   let ctx : Ptr ← alloc size_of_v8_Local_Context
   through.virtual_ZNK4node12shadow_realm11ShadowRealm7contextEv ctx this
   let t3 : Bool ← api_internal.IndirectHandleBase.IsEmpty value
@@ -199,7 +928,7 @@ def shadow_realm.ShadowRealm.set_inspector_enable_network_tracking (outside : Ou
     v8.Local_Context.Local_360 t8 ctx
     let t9 : Ptr ← alloc size_of_v8_Local_Private
     let t10 : Ptr ← node.Realm.isolate_data this
-    node.IsolateData.per_realm_inspector_enable_network_tracking t9 t10
+    node.IsolateData.per_realm_primordials_safe_map_prototype_object t9 t10
     let t11 : Ptr ← alloc size_of_v8_Local_Value
     let t12 : Ptr ← alloc size_of_v8_Local_Primitive
     let t13 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
@@ -208,7 +937,7 @@ def shadow_realm.ShadowRealm.set_inspector_enable_network_tracking (outside : Ou
     outside.v8.v8_Object_SetPrivate t4 t7 t8 t9 t11
     let t14 : Bool ← v8.Maybe_bool.ToChecked outside t4
   else
-    v8.PersistentBase_Function.SetWeak_500 outside (this +ₚ at_node_Realm_inspector_enable_network_tracking)
+    v8.PersistentBase_Object.SetWeak_500 outside (this +ₚ at_node_Realm_primordials_safe_map_prototype_object)
     let t15 : Ptr ← alloc size_of_v8_Maybe_bool
     let t16 : Ptr ← alloc size_of_v8_Local_Object
     let t17 : Ptr ← v8.Local_Context.operatorMinusMore ctx
@@ -218,28 +947,28 @@ def shadow_realm.ShadowRealm.set_inspector_enable_network_tracking (outside : Ou
     v8.Local_Context.Local_360 t19 ctx
     let t20 : Ptr ← alloc size_of_v8_Local_Private
     let t21 : Ptr ← node.Realm.isolate_data this
-    node.IsolateData.per_realm_inspector_enable_network_tracking t20 t21
+    node.IsolateData.per_realm_primordials_safe_map_prototype_object t20 t21
     let t22 : Ptr ← alloc size_of_v8_Local_Value
-    let t23 : Ptr ← alloc size_of_v8_Local_Function
-    v8.Local_Function.Local_360 t23 value
-    v8.Local_Value.Local_380_4 t22 t23
+    let t23 : Ptr ← alloc size_of_v8_Local_Object
+    v8.Local_Object.Local_360 t23 value
+    v8.Local_Value.Local_380_2 t22 t23
     outside.v8.v8_Object_SetPrivate t15 t18 t19 t20 t22
     let t24 : Bool ← v8.Maybe_bool.ToChecked outside t15
   outside.v8.v8_HandleScope_end_HandleScope scope
 
-/-- `node::shadow_realm::ShadowRealm::inspector_enable_network_tracking`, src/node_shadow_realm.cc:136 -/
-def shadow_realm.ShadowRealm.inspector_enable_network_tracking (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
+/-- `node::shadow_realm::ShadowRealm::primordials_safe_map_prototype_object`, src/node_shadow_realm.cc:136 -/
+def shadow_realm.ShadowRealm.primordials_safe_map_prototype_object (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate) -- :136
-  node.PersistentToLocal.Default_3 outside result t1 (this +ₚ at_node_Realm_inspector_enable_network_tracking)
+  node.PersistentToLocal.Default outside result t1 (this +ₚ at_node_Realm_primordials_safe_map_prototype_object)
   return ()
 
-/-- `node::shadow_realm::ShadowRealm::set_inspector_enable_async_hooks`, src/node_shadow_realm.cc:136 -/
-def shadow_realm.ShadowRealm.set_inspector_enable_async_hooks (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
+/-- `node::shadow_realm::ShadowRealm::set_primordials`, src/node_shadow_realm.cc:136 -/
+def shadow_realm.ShadowRealm.set_primordials (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
   let scope : Ptr ← alloc size_of_v8_HandleScope -- :136
   let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
   outside.v8.v8_HandleScope_HandleScope scope t1
   let t2 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-  v8.PersistentBase_Function.Reset_461 outside (this +ₚ at_node_Realm_inspector_enable_async_hooks) t2 value
+  v8.PersistentBase_Object.Reset_461 outside (this +ₚ at_node_Realm_primordials) t2 value
   let ctx : Ptr ← alloc size_of_v8_Local_Context
   through.virtual_ZNK4node12shadow_realm11ShadowRealm7contextEv ctx this
   let t3 : Bool ← api_internal.IndirectHandleBase.IsEmpty value
@@ -253,7 +982,7 @@ def shadow_realm.ShadowRealm.set_inspector_enable_async_hooks (outside : Outside
     v8.Local_Context.Local_360 t8 ctx
     let t9 : Ptr ← alloc size_of_v8_Local_Private
     let t10 : Ptr ← node.Realm.isolate_data this
-    node.IsolateData.per_realm_inspector_enable_async_hooks t9 t10
+    node.IsolateData.per_realm_primordials t9 t10
     let t11 : Ptr ← alloc size_of_v8_Local_Value
     let t12 : Ptr ← alloc size_of_v8_Local_Primitive
     let t13 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
@@ -262,7 +991,7 @@ def shadow_realm.ShadowRealm.set_inspector_enable_async_hooks (outside : Outside
     outside.v8.v8_Object_SetPrivate t4 t7 t8 t9 t11
     let t14 : Bool ← v8.Maybe_bool.ToChecked outside t4
   else
-    v8.PersistentBase_Function.SetWeak_500 outside (this +ₚ at_node_Realm_inspector_enable_async_hooks)
+    v8.PersistentBase_Object.SetWeak_500 outside (this +ₚ at_node_Realm_primordials)
     let t15 : Ptr ← alloc size_of_v8_Maybe_bool
     let t16 : Ptr ← alloc size_of_v8_Local_Object
     let t17 : Ptr ← v8.Local_Context.operatorMinusMore ctx
@@ -272,28 +1001,28 @@ def shadow_realm.ShadowRealm.set_inspector_enable_async_hooks (outside : Outside
     v8.Local_Context.Local_360 t19 ctx
     let t20 : Ptr ← alloc size_of_v8_Local_Private
     let t21 : Ptr ← node.Realm.isolate_data this
-    node.IsolateData.per_realm_inspector_enable_async_hooks t20 t21
+    node.IsolateData.per_realm_primordials t20 t21
     let t22 : Ptr ← alloc size_of_v8_Local_Value
-    let t23 : Ptr ← alloc size_of_v8_Local_Function
-    v8.Local_Function.Local_360 t23 value
-    v8.Local_Value.Local_380_4 t22 t23
+    let t23 : Ptr ← alloc size_of_v8_Local_Object
+    v8.Local_Object.Local_360 t23 value
+    v8.Local_Value.Local_380_2 t22 t23
     outside.v8.v8_Object_SetPrivate t15 t18 t19 t20 t22
     let t24 : Bool ← v8.Maybe_bool.ToChecked outside t15
   outside.v8.v8_HandleScope_end_HandleScope scope
 
-/-- `node::shadow_realm::ShadowRealm::inspector_enable_async_hooks`, src/node_shadow_realm.cc:136 -/
-def shadow_realm.ShadowRealm.inspector_enable_async_hooks (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
+/-- `node::shadow_realm::ShadowRealm::primordials`, src/node_shadow_realm.cc:136 -/
+def shadow_realm.ShadowRealm.primordials (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate) -- :136
-  node.PersistentToLocal.Default_3 outside result t1 (this +ₚ at_node_Realm_inspector_enable_async_hooks)
+  node.PersistentToLocal.Default outside result t1 (this +ₚ at_node_Realm_primordials)
   return ()
 
-/-- `node::shadow_realm::ShadowRealm::set_inspector_disable_network_tracking`, src/node_shadow_realm.cc:136 -/
-def shadow_realm.ShadowRealm.set_inspector_disable_network_tracking (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
+/-- `node::shadow_realm::ShadowRealm::set_process_emit_warning_sync`, src/node_shadow_realm.cc:136 -/
+def shadow_realm.ShadowRealm.set_process_emit_warning_sync (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
   let scope : Ptr ← alloc size_of_v8_HandleScope -- :136
   let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
   outside.v8.v8_HandleScope_HandleScope scope t1
   let t2 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-  v8.PersistentBase_Function.Reset_461 outside (this +ₚ at_node_Realm_inspector_disable_network_tracking) t2 value
+  v8.PersistentBase_Function.Reset_461 outside (this +ₚ at_node_Realm_process_emit_warning_sync) t2 value
   let ctx : Ptr ← alloc size_of_v8_Local_Context
   through.virtual_ZNK4node12shadow_realm11ShadowRealm7contextEv ctx this
   let t3 : Bool ← api_internal.IndirectHandleBase.IsEmpty value
@@ -307,7 +1036,7 @@ def shadow_realm.ShadowRealm.set_inspector_disable_network_tracking (outside : O
     v8.Local_Context.Local_360 t8 ctx
     let t9 : Ptr ← alloc size_of_v8_Local_Private
     let t10 : Ptr ← node.Realm.isolate_data this
-    node.IsolateData.per_realm_inspector_disable_network_tracking t9 t10
+    node.IsolateData.per_realm_process_emit_warning_sync t9 t10
     let t11 : Ptr ← alloc size_of_v8_Local_Value
     let t12 : Ptr ← alloc size_of_v8_Local_Primitive
     let t13 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
@@ -316,7 +1045,7 @@ def shadow_realm.ShadowRealm.set_inspector_disable_network_tracking (outside : O
     outside.v8.v8_Object_SetPrivate t4 t7 t8 t9 t11
     let t14 : Bool ← v8.Maybe_bool.ToChecked outside t4
   else
-    v8.PersistentBase_Function.SetWeak_500 outside (this +ₚ at_node_Realm_inspector_disable_network_tracking)
+    v8.PersistentBase_Function.SetWeak_500 outside (this +ₚ at_node_Realm_process_emit_warning_sync)
     let t15 : Ptr ← alloc size_of_v8_Maybe_bool
     let t16 : Ptr ← alloc size_of_v8_Local_Object
     let t17 : Ptr ← v8.Local_Context.operatorMinusMore ctx
@@ -326,7 +1055,7 @@ def shadow_realm.ShadowRealm.set_inspector_disable_network_tracking (outside : O
     v8.Local_Context.Local_360 t19 ctx
     let t20 : Ptr ← alloc size_of_v8_Local_Private
     let t21 : Ptr ← node.Realm.isolate_data this
-    node.IsolateData.per_realm_inspector_disable_network_tracking t20 t21
+    node.IsolateData.per_realm_process_emit_warning_sync t20 t21
     let t22 : Ptr ← alloc size_of_v8_Local_Value
     let t23 : Ptr ← alloc size_of_v8_Local_Function
     v8.Local_Function.Local_360 t23 value
@@ -335,19 +1064,19 @@ def shadow_realm.ShadowRealm.set_inspector_disable_network_tracking (outside : O
     let t24 : Bool ← v8.Maybe_bool.ToChecked outside t15
   outside.v8.v8_HandleScope_end_HandleScope scope
 
-/-- `node::shadow_realm::ShadowRealm::inspector_disable_network_tracking`, src/node_shadow_realm.cc:136 -/
-def shadow_realm.ShadowRealm.inspector_disable_network_tracking (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
+/-- `node::shadow_realm::ShadowRealm::process_emit_warning_sync`, src/node_shadow_realm.cc:136 -/
+def shadow_realm.ShadowRealm.process_emit_warning_sync (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate) -- :136
-  node.PersistentToLocal.Default_3 outside result t1 (this +ₚ at_node_Realm_inspector_disable_network_tracking)
+  node.PersistentToLocal.Default_3 outside result t1 (this +ₚ at_node_Realm_process_emit_warning_sync)
   return ()
 
-/-- `node::shadow_realm::ShadowRealm::set_inspector_disable_async_hooks`, src/node_shadow_realm.cc:136 -/
-def shadow_realm.ShadowRealm.set_inspector_disable_async_hooks (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
+/-- `node::shadow_realm::ShadowRealm::set_process_object`, src/node_shadow_realm.cc:136 -/
+def shadow_realm.ShadowRealm.set_process_object (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
   let scope : Ptr ← alloc size_of_v8_HandleScope -- :136
   let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
   outside.v8.v8_HandleScope_HandleScope scope t1
   let t2 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-  v8.PersistentBase_Function.Reset_461 outside (this +ₚ at_node_Realm_inspector_disable_async_hooks) t2 value
+  v8.PersistentBase_Object.Reset_461 outside (this +ₚ at_node_Realm_process_object) t2 value
   let ctx : Ptr ← alloc size_of_v8_Local_Context
   through.virtual_ZNK4node12shadow_realm11ShadowRealm7contextEv ctx this
   let t3 : Bool ← api_internal.IndirectHandleBase.IsEmpty value
@@ -361,7 +1090,7 @@ def shadow_realm.ShadowRealm.set_inspector_disable_async_hooks (outside : Outsid
     v8.Local_Context.Local_360 t8 ctx
     let t9 : Ptr ← alloc size_of_v8_Local_Private
     let t10 : Ptr ← node.Realm.isolate_data this
-    node.IsolateData.per_realm_inspector_disable_async_hooks t9 t10
+    node.IsolateData.per_realm_process_object t9 t10
     let t11 : Ptr ← alloc size_of_v8_Local_Value
     let t12 : Ptr ← alloc size_of_v8_Local_Primitive
     let t13 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
@@ -370,7 +1099,7 @@ def shadow_realm.ShadowRealm.set_inspector_disable_async_hooks (outside : Outsid
     outside.v8.v8_Object_SetPrivate t4 t7 t8 t9 t11
     let t14 : Bool ← v8.Maybe_bool.ToChecked outside t4
   else
-    v8.PersistentBase_Function.SetWeak_500 outside (this +ₚ at_node_Realm_inspector_disable_async_hooks)
+    v8.PersistentBase_Object.SetWeak_500 outside (this +ₚ at_node_Realm_process_object)
     let t15 : Ptr ← alloc size_of_v8_Maybe_bool
     let t16 : Ptr ← alloc size_of_v8_Local_Object
     let t17 : Ptr ← v8.Local_Context.operatorMinusMore ctx
@@ -380,28 +1109,28 @@ def shadow_realm.ShadowRealm.set_inspector_disable_async_hooks (outside : Outsid
     v8.Local_Context.Local_360 t19 ctx
     let t20 : Ptr ← alloc size_of_v8_Local_Private
     let t21 : Ptr ← node.Realm.isolate_data this
-    node.IsolateData.per_realm_inspector_disable_async_hooks t20 t21
+    node.IsolateData.per_realm_process_object t20 t21
     let t22 : Ptr ← alloc size_of_v8_Local_Value
-    let t23 : Ptr ← alloc size_of_v8_Local_Function
-    v8.Local_Function.Local_360 t23 value
-    v8.Local_Value.Local_380_4 t22 t23
+    let t23 : Ptr ← alloc size_of_v8_Local_Object
+    v8.Local_Object.Local_360 t23 value
+    v8.Local_Value.Local_380_2 t22 t23
     outside.v8.v8_Object_SetPrivate t15 t18 t19 t20 t22
     let t24 : Bool ← v8.Maybe_bool.ToChecked outside t15
   outside.v8.v8_HandleScope_end_HandleScope scope
 
-/-- `node::shadow_realm::ShadowRealm::inspector_disable_async_hooks`, src/node_shadow_realm.cc:136 -/
-def shadow_realm.ShadowRealm.inspector_disable_async_hooks (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
+/-- `node::shadow_realm::ShadowRealm::process_object`, src/node_shadow_realm.cc:136 -/
+def shadow_realm.ShadowRealm.process_object (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate) -- :136
-  node.PersistentToLocal.Default_3 outside result t1 (this +ₚ at_node_Realm_inspector_disable_async_hooks)
+  node.PersistentToLocal.Default outside result t1 (this +ₚ at_node_Realm_process_object)
   return ()
 
-/-- `node::shadow_realm::ShadowRealm::set_inspector_console_extension_installer`, src/node_shadow_realm.cc:136 -/
-def shadow_realm.ShadowRealm.set_inspector_console_extension_installer (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
+/-- `node::shadow_realm::ShadowRealm::set_prepare_stack_trace_callback`, src/node_shadow_realm.cc:136 -/
+def shadow_realm.ShadowRealm.set_prepare_stack_trace_callback (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
   let scope : Ptr ← alloc size_of_v8_HandleScope -- :136
   let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
   outside.v8.v8_HandleScope_HandleScope scope t1
   let t2 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-  v8.PersistentBase_Function.Reset_461 outside (this +ₚ at_node_Realm_inspector_console_extension_installer) t2 value
+  v8.PersistentBase_Function.Reset_461 outside (this +ₚ at_node_Realm_prepare_stack_trace_callback) t2 value
   let ctx : Ptr ← alloc size_of_v8_Local_Context
   through.virtual_ZNK4node12shadow_realm11ShadowRealm7contextEv ctx this
   let t3 : Bool ← api_internal.IndirectHandleBase.IsEmpty value
@@ -415,7 +1144,7 @@ def shadow_realm.ShadowRealm.set_inspector_console_extension_installer (outside 
     v8.Local_Context.Local_360 t8 ctx
     let t9 : Ptr ← alloc size_of_v8_Local_Private
     let t10 : Ptr ← node.Realm.isolate_data this
-    node.IsolateData.per_realm_inspector_console_extension_installer t9 t10
+    node.IsolateData.per_realm_prepare_stack_trace_callback t9 t10
     let t11 : Ptr ← alloc size_of_v8_Local_Value
     let t12 : Ptr ← alloc size_of_v8_Local_Primitive
     let t13 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
@@ -424,7 +1153,7 @@ def shadow_realm.ShadowRealm.set_inspector_console_extension_installer (outside 
     outside.v8.v8_Object_SetPrivate t4 t7 t8 t9 t11
     let t14 : Bool ← v8.Maybe_bool.ToChecked outside t4
   else
-    v8.PersistentBase_Function.SetWeak_500 outside (this +ₚ at_node_Realm_inspector_console_extension_installer)
+    v8.PersistentBase_Function.SetWeak_500 outside (this +ₚ at_node_Realm_prepare_stack_trace_callback)
     let t15 : Ptr ← alloc size_of_v8_Maybe_bool
     let t16 : Ptr ← alloc size_of_v8_Local_Object
     let t17 : Ptr ← v8.Local_Context.operatorMinusMore ctx
@@ -434,7 +1163,7 @@ def shadow_realm.ShadowRealm.set_inspector_console_extension_installer (outside 
     v8.Local_Context.Local_360 t19 ctx
     let t20 : Ptr ← alloc size_of_v8_Local_Private
     let t21 : Ptr ← node.Realm.isolate_data this
-    node.IsolateData.per_realm_inspector_console_extension_installer t20 t21
+    node.IsolateData.per_realm_prepare_stack_trace_callback t20 t21
     let t22 : Ptr ← alloc size_of_v8_Local_Value
     let t23 : Ptr ← alloc size_of_v8_Local_Function
     v8.Local_Function.Local_360 t23 value
@@ -443,19 +1172,19 @@ def shadow_realm.ShadowRealm.set_inspector_console_extension_installer (outside 
     let t24 : Bool ← v8.Maybe_bool.ToChecked outside t15
   outside.v8.v8_HandleScope_end_HandleScope scope
 
-/-- `node::shadow_realm::ShadowRealm::inspector_console_extension_installer`, src/node_shadow_realm.cc:136 -/
-def shadow_realm.ShadowRealm.inspector_console_extension_installer (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
+/-- `node::shadow_realm::ShadowRealm::prepare_stack_trace_callback`, src/node_shadow_realm.cc:136 -/
+def shadow_realm.ShadowRealm.prepare_stack_trace_callback (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate) -- :136
-  node.PersistentToLocal.Default_3 outside result t1 (this +ₚ at_node_Realm_inspector_console_extension_installer)
+  node.PersistentToLocal.Default_3 outside result t1 (this +ₚ at_node_Realm_prepare_stack_trace_callback)
   return ()
 
-/-- `node::shadow_realm::ShadowRealm::set_immediate_callback_function`, src/node_shadow_realm.cc:136 -/
-def shadow_realm.ShadowRealm.set_immediate_callback_function (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
+/-- `node::shadow_realm::ShadowRealm::set_performance_entry_callback`, src/node_shadow_realm.cc:136 -/
+def shadow_realm.ShadowRealm.set_performance_entry_callback (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
   let scope : Ptr ← alloc size_of_v8_HandleScope -- :136
   let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
   outside.v8.v8_HandleScope_HandleScope scope t1
   let t2 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-  v8.PersistentBase_Function.Reset_461 outside (this +ₚ at_node_Realm_immediate_callback_function) t2 value
+  v8.PersistentBase_Function.Reset_461 outside (this +ₚ at_node_Realm_performance_entry_callback) t2 value
   let ctx : Ptr ← alloc size_of_v8_Local_Context
   through.virtual_ZNK4node12shadow_realm11ShadowRealm7contextEv ctx this
   let t3 : Bool ← api_internal.IndirectHandleBase.IsEmpty value
@@ -469,7 +1198,7 @@ def shadow_realm.ShadowRealm.set_immediate_callback_function (outside : Outside)
     v8.Local_Context.Local_360 t8 ctx
     let t9 : Ptr ← alloc size_of_v8_Local_Private
     let t10 : Ptr ← node.Realm.isolate_data this
-    node.IsolateData.per_realm_immediate_callback_function t9 t10
+    node.IsolateData.per_realm_performance_entry_callback t9 t10
     let t11 : Ptr ← alloc size_of_v8_Local_Value
     let t12 : Ptr ← alloc size_of_v8_Local_Primitive
     let t13 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
@@ -478,7 +1207,7 @@ def shadow_realm.ShadowRealm.set_immediate_callback_function (outside : Outside)
     outside.v8.v8_Object_SetPrivate t4 t7 t8 t9 t11
     let t14 : Bool ← v8.Maybe_bool.ToChecked outside t4
   else
-    v8.PersistentBase_Function.SetWeak_500 outside (this +ₚ at_node_Realm_immediate_callback_function)
+    v8.PersistentBase_Function.SetWeak_500 outside (this +ₚ at_node_Realm_performance_entry_callback)
     let t15 : Ptr ← alloc size_of_v8_Maybe_bool
     let t16 : Ptr ← alloc size_of_v8_Local_Object
     let t17 : Ptr ← v8.Local_Context.operatorMinusMore ctx
@@ -488,7 +1217,7 @@ def shadow_realm.ShadowRealm.set_immediate_callback_function (outside : Outside)
     v8.Local_Context.Local_360 t19 ctx
     let t20 : Ptr ← alloc size_of_v8_Local_Private
     let t21 : Ptr ← node.Realm.isolate_data this
-    node.IsolateData.per_realm_immediate_callback_function t20 t21
+    node.IsolateData.per_realm_performance_entry_callback t20 t21
     let t22 : Ptr ← alloc size_of_v8_Local_Value
     let t23 : Ptr ← alloc size_of_v8_Local_Function
     v8.Local_Function.Local_360 t23 value
@@ -497,19 +1226,19 @@ def shadow_realm.ShadowRealm.set_immediate_callback_function (outside : Outside)
     let t24 : Bool ← v8.Maybe_bool.ToChecked outside t15
   outside.v8.v8_HandleScope_end_HandleScope scope
 
-/-- `node::shadow_realm::ShadowRealm::immediate_callback_function`, src/node_shadow_realm.cc:136 -/
-def shadow_realm.ShadowRealm.immediate_callback_function (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
+/-- `node::shadow_realm::ShadowRealm::performance_entry_callback`, src/node_shadow_realm.cc:136 -/
+def shadow_realm.ShadowRealm.performance_entry_callback (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate) -- :136
-  node.PersistentToLocal.Default_3 outside result t1 (this +ₚ at_node_Realm_immediate_callback_function)
+  node.PersistentToLocal.Default_3 outside result t1 (this +ₚ at_node_Realm_performance_entry_callback)
   return ()
 
-/-- `node::shadow_realm::ShadowRealm::set_internal_binding_loader`, src/node_shadow_realm.cc:136 -/
-def shadow_realm.ShadowRealm.set_internal_binding_loader (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
+/-- `node::shadow_realm::ShadowRealm::set_builtin_module_require`, src/node_shadow_realm.cc:136 -/
+def shadow_realm.ShadowRealm.set_builtin_module_require (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
   let scope : Ptr ← alloc size_of_v8_HandleScope -- :136
   let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
   outside.v8.v8_HandleScope_HandleScope scope t1
   let t2 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-  v8.PersistentBase_Function.Reset_461 outside (this +ₚ at_node_Realm_internal_binding_loader) t2 value
+  v8.PersistentBase_Function.Reset_461 outside (this +ₚ at_node_Realm_builtin_module_require) t2 value
   let ctx : Ptr ← alloc size_of_v8_Local_Context
   through.virtual_ZNK4node12shadow_realm11ShadowRealm7contextEv ctx this
   let t3 : Bool ← api_internal.IndirectHandleBase.IsEmpty value
@@ -523,7 +1252,7 @@ def shadow_realm.ShadowRealm.set_internal_binding_loader (outside : Outside) (th
     v8.Local_Context.Local_360 t8 ctx
     let t9 : Ptr ← alloc size_of_v8_Local_Private
     let t10 : Ptr ← node.Realm.isolate_data this
-    node.IsolateData.per_realm_internal_binding_loader t9 t10
+    node.IsolateData.per_realm_builtin_module_require t9 t10
     let t11 : Ptr ← alloc size_of_v8_Local_Value
     let t12 : Ptr ← alloc size_of_v8_Local_Primitive
     let t13 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
@@ -532,7 +1261,7 @@ def shadow_realm.ShadowRealm.set_internal_binding_loader (outside : Outside) (th
     outside.v8.v8_Object_SetPrivate t4 t7 t8 t9 t11
     let t14 : Bool ← v8.Maybe_bool.ToChecked outside t4
   else
-    v8.PersistentBase_Function.SetWeak_500 outside (this +ₚ at_node_Realm_internal_binding_loader)
+    v8.PersistentBase_Function.SetWeak_500 outside (this +ₚ at_node_Realm_builtin_module_require)
     let t15 : Ptr ← alloc size_of_v8_Maybe_bool
     let t16 : Ptr ← alloc size_of_v8_Local_Object
     let t17 : Ptr ← v8.Local_Context.operatorMinusMore ctx
@@ -542,7 +1271,7 @@ def shadow_realm.ShadowRealm.set_internal_binding_loader (outside : Outside) (th
     v8.Local_Context.Local_360 t19 ctx
     let t20 : Ptr ← alloc size_of_v8_Local_Private
     let t21 : Ptr ← node.Realm.isolate_data this
-    node.IsolateData.per_realm_internal_binding_loader t20 t21
+    node.IsolateData.per_realm_builtin_module_require t20 t21
     let t22 : Ptr ← alloc size_of_v8_Local_Value
     let t23 : Ptr ← alloc size_of_v8_Local_Function
     v8.Local_Function.Local_360 t23 value
@@ -551,712 +1280,10 @@ def shadow_realm.ShadowRealm.set_internal_binding_loader (outside : Outside) (th
     let t24 : Bool ← v8.Maybe_bool.ToChecked outside t15
   outside.v8.v8_HandleScope_end_HandleScope scope
 
-/-- `node::shadow_realm::ShadowRealm::internal_binding_loader`, src/node_shadow_realm.cc:136 -/
-def shadow_realm.ShadowRealm.internal_binding_loader (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
+/-- `node::shadow_realm::ShadowRealm::builtin_module_require`, src/node_shadow_realm.cc:136 -/
+def shadow_realm.ShadowRealm.builtin_module_require (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate) -- :136
-  node.PersistentToLocal.Default_3 outside result t1 (this +ₚ at_node_Realm_internal_binding_loader)
-  return ()
-
-/-- `node::shadow_realm::ShadowRealm::set_http2session_on_stream_trailers_function`, src/node_shadow_realm.cc:136 -/
-def shadow_realm.ShadowRealm.set_http2session_on_stream_trailers_function (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
-  let scope : Ptr ← alloc size_of_v8_HandleScope -- :136
-  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-  outside.v8.v8_HandleScope_HandleScope scope t1
-  let t2 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-  v8.PersistentBase_Function.Reset_461 outside (this +ₚ at_node_Realm_http2session_on_stream_trailers_function) t2 value
-  let ctx : Ptr ← alloc size_of_v8_Local_Context
-  through.virtual_ZNK4node12shadow_realm11ShadowRealm7contextEv ctx this
-  let t3 : Bool ← api_internal.IndirectHandleBase.IsEmpty value
-  if t3 then
-    let t4 : Ptr ← alloc size_of_v8_Maybe_bool
-    let t5 : Ptr ← alloc size_of_v8_Local_Object
-    let t6 : Ptr ← v8.Local_Context.operatorMinusMore ctx
-    outside.v8.v8_Context_Global t5 t6
-    let t7 : Ptr ← v8.Local_Object.operatorMinusMore t5
-    let t8 : Ptr ← alloc size_of_v8_Local_Context
-    v8.Local_Context.Local_360 t8 ctx
-    let t9 : Ptr ← alloc size_of_v8_Local_Private
-    let t10 : Ptr ← node.Realm.isolate_data this
-    node.IsolateData.per_realm_http2session_on_stream_trailers_function t9 t10
-    let t11 : Ptr ← alloc size_of_v8_Local_Value
-    let t12 : Ptr ← alloc size_of_v8_Local_Primitive
-    let t13 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-    outside.v8.v8_Undefined t12 t13
-    v8.Local_Value.Local_380 t11 t12
-    outside.v8.v8_Object_SetPrivate t4 t7 t8 t9 t11
-    let t14 : Bool ← v8.Maybe_bool.ToChecked outside t4
-  else
-    v8.PersistentBase_Function.SetWeak_500 outside (this +ₚ at_node_Realm_http2session_on_stream_trailers_function)
-    let t15 : Ptr ← alloc size_of_v8_Maybe_bool
-    let t16 : Ptr ← alloc size_of_v8_Local_Object
-    let t17 : Ptr ← v8.Local_Context.operatorMinusMore ctx
-    outside.v8.v8_Context_Global t16 t17
-    let t18 : Ptr ← v8.Local_Object.operatorMinusMore t16
-    let t19 : Ptr ← alloc size_of_v8_Local_Context
-    v8.Local_Context.Local_360 t19 ctx
-    let t20 : Ptr ← alloc size_of_v8_Local_Private
-    let t21 : Ptr ← node.Realm.isolate_data this
-    node.IsolateData.per_realm_http2session_on_stream_trailers_function t20 t21
-    let t22 : Ptr ← alloc size_of_v8_Local_Value
-    let t23 : Ptr ← alloc size_of_v8_Local_Function
-    v8.Local_Function.Local_360 t23 value
-    v8.Local_Value.Local_380_4 t22 t23
-    outside.v8.v8_Object_SetPrivate t15 t18 t19 t20 t22
-    let t24 : Bool ← v8.Maybe_bool.ToChecked outside t15
-  outside.v8.v8_HandleScope_end_HandleScope scope
-
-/-- `node::shadow_realm::ShadowRealm::http2session_on_stream_trailers_function`, src/node_shadow_realm.cc:136 -/
-def shadow_realm.ShadowRealm.http2session_on_stream_trailers_function (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate) -- :136
-  node.PersistentToLocal.Default_3 outside result t1 (this +ₚ at_node_Realm_http2session_on_stream_trailers_function)
-  return ()
-
-/-- `node::shadow_realm::ShadowRealm::set_http2session_on_stream_close_function`, src/node_shadow_realm.cc:136 -/
-def shadow_realm.ShadowRealm.set_http2session_on_stream_close_function (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
-  let scope : Ptr ← alloc size_of_v8_HandleScope -- :136
-  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-  outside.v8.v8_HandleScope_HandleScope scope t1
-  let t2 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-  v8.PersistentBase_Function.Reset_461 outside (this +ₚ at_node_Realm_http2session_on_stream_close_function) t2 value
-  let ctx : Ptr ← alloc size_of_v8_Local_Context
-  through.virtual_ZNK4node12shadow_realm11ShadowRealm7contextEv ctx this
-  let t3 : Bool ← api_internal.IndirectHandleBase.IsEmpty value
-  if t3 then
-    let t4 : Ptr ← alloc size_of_v8_Maybe_bool
-    let t5 : Ptr ← alloc size_of_v8_Local_Object
-    let t6 : Ptr ← v8.Local_Context.operatorMinusMore ctx
-    outside.v8.v8_Context_Global t5 t6
-    let t7 : Ptr ← v8.Local_Object.operatorMinusMore t5
-    let t8 : Ptr ← alloc size_of_v8_Local_Context
-    v8.Local_Context.Local_360 t8 ctx
-    let t9 : Ptr ← alloc size_of_v8_Local_Private
-    let t10 : Ptr ← node.Realm.isolate_data this
-    node.IsolateData.per_realm_http2session_on_stream_close_function t9 t10
-    let t11 : Ptr ← alloc size_of_v8_Local_Value
-    let t12 : Ptr ← alloc size_of_v8_Local_Primitive
-    let t13 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-    outside.v8.v8_Undefined t12 t13
-    v8.Local_Value.Local_380 t11 t12
-    outside.v8.v8_Object_SetPrivate t4 t7 t8 t9 t11
-    let t14 : Bool ← v8.Maybe_bool.ToChecked outside t4
-  else
-    v8.PersistentBase_Function.SetWeak_500 outside (this +ₚ at_node_Realm_http2session_on_stream_close_function)
-    let t15 : Ptr ← alloc size_of_v8_Maybe_bool
-    let t16 : Ptr ← alloc size_of_v8_Local_Object
-    let t17 : Ptr ← v8.Local_Context.operatorMinusMore ctx
-    outside.v8.v8_Context_Global t16 t17
-    let t18 : Ptr ← v8.Local_Object.operatorMinusMore t16
-    let t19 : Ptr ← alloc size_of_v8_Local_Context
-    v8.Local_Context.Local_360 t19 ctx
-    let t20 : Ptr ← alloc size_of_v8_Local_Private
-    let t21 : Ptr ← node.Realm.isolate_data this
-    node.IsolateData.per_realm_http2session_on_stream_close_function t20 t21
-    let t22 : Ptr ← alloc size_of_v8_Local_Value
-    let t23 : Ptr ← alloc size_of_v8_Local_Function
-    v8.Local_Function.Local_360 t23 value
-    v8.Local_Value.Local_380_4 t22 t23
-    outside.v8.v8_Object_SetPrivate t15 t18 t19 t20 t22
-    let t24 : Bool ← v8.Maybe_bool.ToChecked outside t15
-  outside.v8.v8_HandleScope_end_HandleScope scope
-
-/-- `node::shadow_realm::ShadowRealm::http2session_on_stream_close_function`, src/node_shadow_realm.cc:136 -/
-def shadow_realm.ShadowRealm.http2session_on_stream_close_function (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate) -- :136
-  node.PersistentToLocal.Default_3 outside result t1 (this +ₚ at_node_Realm_http2session_on_stream_close_function)
-  return ()
-
-/-- `node::shadow_realm::ShadowRealm::set_http2session_on_settings_function`, src/node_shadow_realm.cc:136 -/
-def shadow_realm.ShadowRealm.set_http2session_on_settings_function (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
-  let scope : Ptr ← alloc size_of_v8_HandleScope -- :136
-  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-  outside.v8.v8_HandleScope_HandleScope scope t1
-  let t2 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-  v8.PersistentBase_Function.Reset_461 outside (this +ₚ at_node_Realm_http2session_on_settings_function) t2 value
-  let ctx : Ptr ← alloc size_of_v8_Local_Context
-  through.virtual_ZNK4node12shadow_realm11ShadowRealm7contextEv ctx this
-  let t3 : Bool ← api_internal.IndirectHandleBase.IsEmpty value
-  if t3 then
-    let t4 : Ptr ← alloc size_of_v8_Maybe_bool
-    let t5 : Ptr ← alloc size_of_v8_Local_Object
-    let t6 : Ptr ← v8.Local_Context.operatorMinusMore ctx
-    outside.v8.v8_Context_Global t5 t6
-    let t7 : Ptr ← v8.Local_Object.operatorMinusMore t5
-    let t8 : Ptr ← alloc size_of_v8_Local_Context
-    v8.Local_Context.Local_360 t8 ctx
-    let t9 : Ptr ← alloc size_of_v8_Local_Private
-    let t10 : Ptr ← node.Realm.isolate_data this
-    node.IsolateData.per_realm_http2session_on_settings_function t9 t10
-    let t11 : Ptr ← alloc size_of_v8_Local_Value
-    let t12 : Ptr ← alloc size_of_v8_Local_Primitive
-    let t13 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-    outside.v8.v8_Undefined t12 t13
-    v8.Local_Value.Local_380 t11 t12
-    outside.v8.v8_Object_SetPrivate t4 t7 t8 t9 t11
-    let t14 : Bool ← v8.Maybe_bool.ToChecked outside t4
-  else
-    v8.PersistentBase_Function.SetWeak_500 outside (this +ₚ at_node_Realm_http2session_on_settings_function)
-    let t15 : Ptr ← alloc size_of_v8_Maybe_bool
-    let t16 : Ptr ← alloc size_of_v8_Local_Object
-    let t17 : Ptr ← v8.Local_Context.operatorMinusMore ctx
-    outside.v8.v8_Context_Global t16 t17
-    let t18 : Ptr ← v8.Local_Object.operatorMinusMore t16
-    let t19 : Ptr ← alloc size_of_v8_Local_Context
-    v8.Local_Context.Local_360 t19 ctx
-    let t20 : Ptr ← alloc size_of_v8_Local_Private
-    let t21 : Ptr ← node.Realm.isolate_data this
-    node.IsolateData.per_realm_http2session_on_settings_function t20 t21
-    let t22 : Ptr ← alloc size_of_v8_Local_Value
-    let t23 : Ptr ← alloc size_of_v8_Local_Function
-    v8.Local_Function.Local_360 t23 value
-    v8.Local_Value.Local_380_4 t22 t23
-    outside.v8.v8_Object_SetPrivate t15 t18 t19 t20 t22
-    let t24 : Bool ← v8.Maybe_bool.ToChecked outside t15
-  outside.v8.v8_HandleScope_end_HandleScope scope
-
-/-- `node::shadow_realm::ShadowRealm::http2session_on_settings_function`, src/node_shadow_realm.cc:136 -/
-def shadow_realm.ShadowRealm.http2session_on_settings_function (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate) -- :136
-  node.PersistentToLocal.Default_3 outside result t1 (this +ₚ at_node_Realm_http2session_on_settings_function)
-  return ()
-
-/-- `node::shadow_realm::ShadowRealm::set_http2session_on_priority_function`, src/node_shadow_realm.cc:136 -/
-def shadow_realm.ShadowRealm.set_http2session_on_priority_function (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
-  let scope : Ptr ← alloc size_of_v8_HandleScope -- :136
-  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-  outside.v8.v8_HandleScope_HandleScope scope t1
-  let t2 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-  v8.PersistentBase_Function.Reset_461 outside (this +ₚ at_node_Realm_http2session_on_priority_function) t2 value
-  let ctx : Ptr ← alloc size_of_v8_Local_Context
-  through.virtual_ZNK4node12shadow_realm11ShadowRealm7contextEv ctx this
-  let t3 : Bool ← api_internal.IndirectHandleBase.IsEmpty value
-  if t3 then
-    let t4 : Ptr ← alloc size_of_v8_Maybe_bool
-    let t5 : Ptr ← alloc size_of_v8_Local_Object
-    let t6 : Ptr ← v8.Local_Context.operatorMinusMore ctx
-    outside.v8.v8_Context_Global t5 t6
-    let t7 : Ptr ← v8.Local_Object.operatorMinusMore t5
-    let t8 : Ptr ← alloc size_of_v8_Local_Context
-    v8.Local_Context.Local_360 t8 ctx
-    let t9 : Ptr ← alloc size_of_v8_Local_Private
-    let t10 : Ptr ← node.Realm.isolate_data this
-    node.IsolateData.per_realm_http2session_on_priority_function t9 t10
-    let t11 : Ptr ← alloc size_of_v8_Local_Value
-    let t12 : Ptr ← alloc size_of_v8_Local_Primitive
-    let t13 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-    outside.v8.v8_Undefined t12 t13
-    v8.Local_Value.Local_380 t11 t12
-    outside.v8.v8_Object_SetPrivate t4 t7 t8 t9 t11
-    let t14 : Bool ← v8.Maybe_bool.ToChecked outside t4
-  else
-    v8.PersistentBase_Function.SetWeak_500 outside (this +ₚ at_node_Realm_http2session_on_priority_function)
-    let t15 : Ptr ← alloc size_of_v8_Maybe_bool
-    let t16 : Ptr ← alloc size_of_v8_Local_Object
-    let t17 : Ptr ← v8.Local_Context.operatorMinusMore ctx
-    outside.v8.v8_Context_Global t16 t17
-    let t18 : Ptr ← v8.Local_Object.operatorMinusMore t16
-    let t19 : Ptr ← alloc size_of_v8_Local_Context
-    v8.Local_Context.Local_360 t19 ctx
-    let t20 : Ptr ← alloc size_of_v8_Local_Private
-    let t21 : Ptr ← node.Realm.isolate_data this
-    node.IsolateData.per_realm_http2session_on_priority_function t20 t21
-    let t22 : Ptr ← alloc size_of_v8_Local_Value
-    let t23 : Ptr ← alloc size_of_v8_Local_Function
-    v8.Local_Function.Local_360 t23 value
-    v8.Local_Value.Local_380_4 t22 t23
-    outside.v8.v8_Object_SetPrivate t15 t18 t19 t20 t22
-    let t24 : Bool ← v8.Maybe_bool.ToChecked outside t15
-  outside.v8.v8_HandleScope_end_HandleScope scope
-
-/-- `node::shadow_realm::ShadowRealm::http2session_on_priority_function`, src/node_shadow_realm.cc:136 -/
-def shadow_realm.ShadowRealm.http2session_on_priority_function (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate) -- :136
-  node.PersistentToLocal.Default_3 outside result t1 (this +ₚ at_node_Realm_http2session_on_priority_function)
-  return ()
-
-/-- `node::shadow_realm::ShadowRealm::set_http2session_on_ping_function`, src/node_shadow_realm.cc:136 -/
-def shadow_realm.ShadowRealm.set_http2session_on_ping_function (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
-  let scope : Ptr ← alloc size_of_v8_HandleScope -- :136
-  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-  outside.v8.v8_HandleScope_HandleScope scope t1
-  let t2 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-  v8.PersistentBase_Function.Reset_461 outside (this +ₚ at_node_Realm_http2session_on_ping_function) t2 value
-  let ctx : Ptr ← alloc size_of_v8_Local_Context
-  through.virtual_ZNK4node12shadow_realm11ShadowRealm7contextEv ctx this
-  let t3 : Bool ← api_internal.IndirectHandleBase.IsEmpty value
-  if t3 then
-    let t4 : Ptr ← alloc size_of_v8_Maybe_bool
-    let t5 : Ptr ← alloc size_of_v8_Local_Object
-    let t6 : Ptr ← v8.Local_Context.operatorMinusMore ctx
-    outside.v8.v8_Context_Global t5 t6
-    let t7 : Ptr ← v8.Local_Object.operatorMinusMore t5
-    let t8 : Ptr ← alloc size_of_v8_Local_Context
-    v8.Local_Context.Local_360 t8 ctx
-    let t9 : Ptr ← alloc size_of_v8_Local_Private
-    let t10 : Ptr ← node.Realm.isolate_data this
-    node.IsolateData.per_realm_http2session_on_ping_function t9 t10
-    let t11 : Ptr ← alloc size_of_v8_Local_Value
-    let t12 : Ptr ← alloc size_of_v8_Local_Primitive
-    let t13 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-    outside.v8.v8_Undefined t12 t13
-    v8.Local_Value.Local_380 t11 t12
-    outside.v8.v8_Object_SetPrivate t4 t7 t8 t9 t11
-    let t14 : Bool ← v8.Maybe_bool.ToChecked outside t4
-  else
-    v8.PersistentBase_Function.SetWeak_500 outside (this +ₚ at_node_Realm_http2session_on_ping_function)
-    let t15 : Ptr ← alloc size_of_v8_Maybe_bool
-    let t16 : Ptr ← alloc size_of_v8_Local_Object
-    let t17 : Ptr ← v8.Local_Context.operatorMinusMore ctx
-    outside.v8.v8_Context_Global t16 t17
-    let t18 : Ptr ← v8.Local_Object.operatorMinusMore t16
-    let t19 : Ptr ← alloc size_of_v8_Local_Context
-    v8.Local_Context.Local_360 t19 ctx
-    let t20 : Ptr ← alloc size_of_v8_Local_Private
-    let t21 : Ptr ← node.Realm.isolate_data this
-    node.IsolateData.per_realm_http2session_on_ping_function t20 t21
-    let t22 : Ptr ← alloc size_of_v8_Local_Value
-    let t23 : Ptr ← alloc size_of_v8_Local_Function
-    v8.Local_Function.Local_360 t23 value
-    v8.Local_Value.Local_380_4 t22 t23
-    outside.v8.v8_Object_SetPrivate t15 t18 t19 t20 t22
-    let t24 : Bool ← v8.Maybe_bool.ToChecked outside t15
-  outside.v8.v8_HandleScope_end_HandleScope scope
-
-/-- `node::shadow_realm::ShadowRealm::http2session_on_ping_function`, src/node_shadow_realm.cc:136 -/
-def shadow_realm.ShadowRealm.http2session_on_ping_function (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate) -- :136
-  node.PersistentToLocal.Default_3 outside result t1 (this +ₚ at_node_Realm_http2session_on_ping_function)
-  return ()
-
-/-- `node::shadow_realm::ShadowRealm::set_http2session_on_origin_function`, src/node_shadow_realm.cc:136 -/
-def shadow_realm.ShadowRealm.set_http2session_on_origin_function (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
-  let scope : Ptr ← alloc size_of_v8_HandleScope -- :136
-  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-  outside.v8.v8_HandleScope_HandleScope scope t1
-  let t2 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-  v8.PersistentBase_Function.Reset_461 outside (this +ₚ at_node_Realm_http2session_on_origin_function) t2 value
-  let ctx : Ptr ← alloc size_of_v8_Local_Context
-  through.virtual_ZNK4node12shadow_realm11ShadowRealm7contextEv ctx this
-  let t3 : Bool ← api_internal.IndirectHandleBase.IsEmpty value
-  if t3 then
-    let t4 : Ptr ← alloc size_of_v8_Maybe_bool
-    let t5 : Ptr ← alloc size_of_v8_Local_Object
-    let t6 : Ptr ← v8.Local_Context.operatorMinusMore ctx
-    outside.v8.v8_Context_Global t5 t6
-    let t7 : Ptr ← v8.Local_Object.operatorMinusMore t5
-    let t8 : Ptr ← alloc size_of_v8_Local_Context
-    v8.Local_Context.Local_360 t8 ctx
-    let t9 : Ptr ← alloc size_of_v8_Local_Private
-    let t10 : Ptr ← node.Realm.isolate_data this
-    node.IsolateData.per_realm_http2session_on_origin_function t9 t10
-    let t11 : Ptr ← alloc size_of_v8_Local_Value
-    let t12 : Ptr ← alloc size_of_v8_Local_Primitive
-    let t13 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-    outside.v8.v8_Undefined t12 t13
-    v8.Local_Value.Local_380 t11 t12
-    outside.v8.v8_Object_SetPrivate t4 t7 t8 t9 t11
-    let t14 : Bool ← v8.Maybe_bool.ToChecked outside t4
-  else
-    v8.PersistentBase_Function.SetWeak_500 outside (this +ₚ at_node_Realm_http2session_on_origin_function)
-    let t15 : Ptr ← alloc size_of_v8_Maybe_bool
-    let t16 : Ptr ← alloc size_of_v8_Local_Object
-    let t17 : Ptr ← v8.Local_Context.operatorMinusMore ctx
-    outside.v8.v8_Context_Global t16 t17
-    let t18 : Ptr ← v8.Local_Object.operatorMinusMore t16
-    let t19 : Ptr ← alloc size_of_v8_Local_Context
-    v8.Local_Context.Local_360 t19 ctx
-    let t20 : Ptr ← alloc size_of_v8_Local_Private
-    let t21 : Ptr ← node.Realm.isolate_data this
-    node.IsolateData.per_realm_http2session_on_origin_function t20 t21
-    let t22 : Ptr ← alloc size_of_v8_Local_Value
-    let t23 : Ptr ← alloc size_of_v8_Local_Function
-    v8.Local_Function.Local_360 t23 value
-    v8.Local_Value.Local_380_4 t22 t23
-    outside.v8.v8_Object_SetPrivate t15 t18 t19 t20 t22
-    let t24 : Bool ← v8.Maybe_bool.ToChecked outside t15
-  outside.v8.v8_HandleScope_end_HandleScope scope
-
-/-- `node::shadow_realm::ShadowRealm::http2session_on_origin_function`, src/node_shadow_realm.cc:136 -/
-def shadow_realm.ShadowRealm.http2session_on_origin_function (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate) -- :136
-  node.PersistentToLocal.Default_3 outside result t1 (this +ₚ at_node_Realm_http2session_on_origin_function)
-  return ()
-
-/-- `node::shadow_realm::ShadowRealm::set_http2session_on_headers_function`, src/node_shadow_realm.cc:136 -/
-def shadow_realm.ShadowRealm.set_http2session_on_headers_function (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
-  let scope : Ptr ← alloc size_of_v8_HandleScope -- :136
-  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-  outside.v8.v8_HandleScope_HandleScope scope t1
-  let t2 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-  v8.PersistentBase_Function.Reset_461 outside (this +ₚ at_node_Realm_http2session_on_headers_function) t2 value
-  let ctx : Ptr ← alloc size_of_v8_Local_Context
-  through.virtual_ZNK4node12shadow_realm11ShadowRealm7contextEv ctx this
-  let t3 : Bool ← api_internal.IndirectHandleBase.IsEmpty value
-  if t3 then
-    let t4 : Ptr ← alloc size_of_v8_Maybe_bool
-    let t5 : Ptr ← alloc size_of_v8_Local_Object
-    let t6 : Ptr ← v8.Local_Context.operatorMinusMore ctx
-    outside.v8.v8_Context_Global t5 t6
-    let t7 : Ptr ← v8.Local_Object.operatorMinusMore t5
-    let t8 : Ptr ← alloc size_of_v8_Local_Context
-    v8.Local_Context.Local_360 t8 ctx
-    let t9 : Ptr ← alloc size_of_v8_Local_Private
-    let t10 : Ptr ← node.Realm.isolate_data this
-    node.IsolateData.per_realm_http2session_on_headers_function t9 t10
-    let t11 : Ptr ← alloc size_of_v8_Local_Value
-    let t12 : Ptr ← alloc size_of_v8_Local_Primitive
-    let t13 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-    outside.v8.v8_Undefined t12 t13
-    v8.Local_Value.Local_380 t11 t12
-    outside.v8.v8_Object_SetPrivate t4 t7 t8 t9 t11
-    let t14 : Bool ← v8.Maybe_bool.ToChecked outside t4
-  else
-    v8.PersistentBase_Function.SetWeak_500 outside (this +ₚ at_node_Realm_http2session_on_headers_function)
-    let t15 : Ptr ← alloc size_of_v8_Maybe_bool
-    let t16 : Ptr ← alloc size_of_v8_Local_Object
-    let t17 : Ptr ← v8.Local_Context.operatorMinusMore ctx
-    outside.v8.v8_Context_Global t16 t17
-    let t18 : Ptr ← v8.Local_Object.operatorMinusMore t16
-    let t19 : Ptr ← alloc size_of_v8_Local_Context
-    v8.Local_Context.Local_360 t19 ctx
-    let t20 : Ptr ← alloc size_of_v8_Local_Private
-    let t21 : Ptr ← node.Realm.isolate_data this
-    node.IsolateData.per_realm_http2session_on_headers_function t20 t21
-    let t22 : Ptr ← alloc size_of_v8_Local_Value
-    let t23 : Ptr ← alloc size_of_v8_Local_Function
-    v8.Local_Function.Local_360 t23 value
-    v8.Local_Value.Local_380_4 t22 t23
-    outside.v8.v8_Object_SetPrivate t15 t18 t19 t20 t22
-    let t24 : Bool ← v8.Maybe_bool.ToChecked outside t15
-  outside.v8.v8_HandleScope_end_HandleScope scope
-
-/-- `node::shadow_realm::ShadowRealm::http2session_on_headers_function`, src/node_shadow_realm.cc:136 -/
-def shadow_realm.ShadowRealm.http2session_on_headers_function (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate) -- :136
-  node.PersistentToLocal.Default_3 outside result t1 (this +ₚ at_node_Realm_http2session_on_headers_function)
-  return ()
-
-/-- `node::shadow_realm::ShadowRealm::set_http2session_on_goaway_data_function`, src/node_shadow_realm.cc:136 -/
-def shadow_realm.ShadowRealm.set_http2session_on_goaway_data_function (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
-  let scope : Ptr ← alloc size_of_v8_HandleScope -- :136
-  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-  outside.v8.v8_HandleScope_HandleScope scope t1
-  let t2 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-  v8.PersistentBase_Function.Reset_461 outside (this +ₚ at_node_Realm_http2session_on_goaway_data_function) t2 value
-  let ctx : Ptr ← alloc size_of_v8_Local_Context
-  through.virtual_ZNK4node12shadow_realm11ShadowRealm7contextEv ctx this
-  let t3 : Bool ← api_internal.IndirectHandleBase.IsEmpty value
-  if t3 then
-    let t4 : Ptr ← alloc size_of_v8_Maybe_bool
-    let t5 : Ptr ← alloc size_of_v8_Local_Object
-    let t6 : Ptr ← v8.Local_Context.operatorMinusMore ctx
-    outside.v8.v8_Context_Global t5 t6
-    let t7 : Ptr ← v8.Local_Object.operatorMinusMore t5
-    let t8 : Ptr ← alloc size_of_v8_Local_Context
-    v8.Local_Context.Local_360 t8 ctx
-    let t9 : Ptr ← alloc size_of_v8_Local_Private
-    let t10 : Ptr ← node.Realm.isolate_data this
-    node.IsolateData.per_realm_http2session_on_goaway_data_function t9 t10
-    let t11 : Ptr ← alloc size_of_v8_Local_Value
-    let t12 : Ptr ← alloc size_of_v8_Local_Primitive
-    let t13 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-    outside.v8.v8_Undefined t12 t13
-    v8.Local_Value.Local_380 t11 t12
-    outside.v8.v8_Object_SetPrivate t4 t7 t8 t9 t11
-    let t14 : Bool ← v8.Maybe_bool.ToChecked outside t4
-  else
-    v8.PersistentBase_Function.SetWeak_500 outside (this +ₚ at_node_Realm_http2session_on_goaway_data_function)
-    let t15 : Ptr ← alloc size_of_v8_Maybe_bool
-    let t16 : Ptr ← alloc size_of_v8_Local_Object
-    let t17 : Ptr ← v8.Local_Context.operatorMinusMore ctx
-    outside.v8.v8_Context_Global t16 t17
-    let t18 : Ptr ← v8.Local_Object.operatorMinusMore t16
-    let t19 : Ptr ← alloc size_of_v8_Local_Context
-    v8.Local_Context.Local_360 t19 ctx
-    let t20 : Ptr ← alloc size_of_v8_Local_Private
-    let t21 : Ptr ← node.Realm.isolate_data this
-    node.IsolateData.per_realm_http2session_on_goaway_data_function t20 t21
-    let t22 : Ptr ← alloc size_of_v8_Local_Value
-    let t23 : Ptr ← alloc size_of_v8_Local_Function
-    v8.Local_Function.Local_360 t23 value
-    v8.Local_Value.Local_380_4 t22 t23
-    outside.v8.v8_Object_SetPrivate t15 t18 t19 t20 t22
-    let t24 : Bool ← v8.Maybe_bool.ToChecked outside t15
-  outside.v8.v8_HandleScope_end_HandleScope scope
-
-/-- `node::shadow_realm::ShadowRealm::http2session_on_goaway_data_function`, src/node_shadow_realm.cc:136 -/
-def shadow_realm.ShadowRealm.http2session_on_goaway_data_function (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate) -- :136
-  node.PersistentToLocal.Default_3 outside result t1 (this +ₚ at_node_Realm_http2session_on_goaway_data_function)
-  return ()
-
-/-- `node::shadow_realm::ShadowRealm::set_http2session_on_frame_error_function`, src/node_shadow_realm.cc:136 -/
-def shadow_realm.ShadowRealm.set_http2session_on_frame_error_function (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
-  let scope : Ptr ← alloc size_of_v8_HandleScope -- :136
-  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-  outside.v8.v8_HandleScope_HandleScope scope t1
-  let t2 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-  v8.PersistentBase_Function.Reset_461 outside (this +ₚ at_node_Realm_http2session_on_frame_error_function) t2 value
-  let ctx : Ptr ← alloc size_of_v8_Local_Context
-  through.virtual_ZNK4node12shadow_realm11ShadowRealm7contextEv ctx this
-  let t3 : Bool ← api_internal.IndirectHandleBase.IsEmpty value
-  if t3 then
-    let t4 : Ptr ← alloc size_of_v8_Maybe_bool
-    let t5 : Ptr ← alloc size_of_v8_Local_Object
-    let t6 : Ptr ← v8.Local_Context.operatorMinusMore ctx
-    outside.v8.v8_Context_Global t5 t6
-    let t7 : Ptr ← v8.Local_Object.operatorMinusMore t5
-    let t8 : Ptr ← alloc size_of_v8_Local_Context
-    v8.Local_Context.Local_360 t8 ctx
-    let t9 : Ptr ← alloc size_of_v8_Local_Private
-    let t10 : Ptr ← node.Realm.isolate_data this
-    node.IsolateData.per_realm_http2session_on_frame_error_function t9 t10
-    let t11 : Ptr ← alloc size_of_v8_Local_Value
-    let t12 : Ptr ← alloc size_of_v8_Local_Primitive
-    let t13 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-    outside.v8.v8_Undefined t12 t13
-    v8.Local_Value.Local_380 t11 t12
-    outside.v8.v8_Object_SetPrivate t4 t7 t8 t9 t11
-    let t14 : Bool ← v8.Maybe_bool.ToChecked outside t4
-  else
-    v8.PersistentBase_Function.SetWeak_500 outside (this +ₚ at_node_Realm_http2session_on_frame_error_function)
-    let t15 : Ptr ← alloc size_of_v8_Maybe_bool
-    let t16 : Ptr ← alloc size_of_v8_Local_Object
-    let t17 : Ptr ← v8.Local_Context.operatorMinusMore ctx
-    outside.v8.v8_Context_Global t16 t17
-    let t18 : Ptr ← v8.Local_Object.operatorMinusMore t16
-    let t19 : Ptr ← alloc size_of_v8_Local_Context
-    v8.Local_Context.Local_360 t19 ctx
-    let t20 : Ptr ← alloc size_of_v8_Local_Private
-    let t21 : Ptr ← node.Realm.isolate_data this
-    node.IsolateData.per_realm_http2session_on_frame_error_function t20 t21
-    let t22 : Ptr ← alloc size_of_v8_Local_Value
-    let t23 : Ptr ← alloc size_of_v8_Local_Function
-    v8.Local_Function.Local_360 t23 value
-    v8.Local_Value.Local_380_4 t22 t23
-    outside.v8.v8_Object_SetPrivate t15 t18 t19 t20 t22
-    let t24 : Bool ← v8.Maybe_bool.ToChecked outside t15
-  outside.v8.v8_HandleScope_end_HandleScope scope
-
-/-- `node::shadow_realm::ShadowRealm::http2session_on_frame_error_function`, src/node_shadow_realm.cc:136 -/
-def shadow_realm.ShadowRealm.http2session_on_frame_error_function (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate) -- :136
-  node.PersistentToLocal.Default_3 outside result t1 (this +ₚ at_node_Realm_http2session_on_frame_error_function)
-  return ()
-
-/-- `node::shadow_realm::ShadowRealm::set_http2session_on_error_function`, src/node_shadow_realm.cc:136 -/
-def shadow_realm.ShadowRealm.set_http2session_on_error_function (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
-  let scope : Ptr ← alloc size_of_v8_HandleScope -- :136
-  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-  outside.v8.v8_HandleScope_HandleScope scope t1
-  let t2 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-  v8.PersistentBase_Function.Reset_461 outside (this +ₚ at_node_Realm_http2session_on_error_function) t2 value
-  let ctx : Ptr ← alloc size_of_v8_Local_Context
-  through.virtual_ZNK4node12shadow_realm11ShadowRealm7contextEv ctx this
-  let t3 : Bool ← api_internal.IndirectHandleBase.IsEmpty value
-  if t3 then
-    let t4 : Ptr ← alloc size_of_v8_Maybe_bool
-    let t5 : Ptr ← alloc size_of_v8_Local_Object
-    let t6 : Ptr ← v8.Local_Context.operatorMinusMore ctx
-    outside.v8.v8_Context_Global t5 t6
-    let t7 : Ptr ← v8.Local_Object.operatorMinusMore t5
-    let t8 : Ptr ← alloc size_of_v8_Local_Context
-    v8.Local_Context.Local_360 t8 ctx
-    let t9 : Ptr ← alloc size_of_v8_Local_Private
-    let t10 : Ptr ← node.Realm.isolate_data this
-    node.IsolateData.per_realm_http2session_on_error_function t9 t10
-    let t11 : Ptr ← alloc size_of_v8_Local_Value
-    let t12 : Ptr ← alloc size_of_v8_Local_Primitive
-    let t13 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-    outside.v8.v8_Undefined t12 t13
-    v8.Local_Value.Local_380 t11 t12
-    outside.v8.v8_Object_SetPrivate t4 t7 t8 t9 t11
-    let t14 : Bool ← v8.Maybe_bool.ToChecked outside t4
-  else
-    v8.PersistentBase_Function.SetWeak_500 outside (this +ₚ at_node_Realm_http2session_on_error_function)
-    let t15 : Ptr ← alloc size_of_v8_Maybe_bool
-    let t16 : Ptr ← alloc size_of_v8_Local_Object
-    let t17 : Ptr ← v8.Local_Context.operatorMinusMore ctx
-    outside.v8.v8_Context_Global t16 t17
-    let t18 : Ptr ← v8.Local_Object.operatorMinusMore t16
-    let t19 : Ptr ← alloc size_of_v8_Local_Context
-    v8.Local_Context.Local_360 t19 ctx
-    let t20 : Ptr ← alloc size_of_v8_Local_Private
-    let t21 : Ptr ← node.Realm.isolate_data this
-    node.IsolateData.per_realm_http2session_on_error_function t20 t21
-    let t22 : Ptr ← alloc size_of_v8_Local_Value
-    let t23 : Ptr ← alloc size_of_v8_Local_Function
-    v8.Local_Function.Local_360 t23 value
-    v8.Local_Value.Local_380_4 t22 t23
-    outside.v8.v8_Object_SetPrivate t15 t18 t19 t20 t22
-    let t24 : Bool ← v8.Maybe_bool.ToChecked outside t15
-  outside.v8.v8_HandleScope_end_HandleScope scope
-
-/-- `node::shadow_realm::ShadowRealm::http2session_on_error_function`, src/node_shadow_realm.cc:136 -/
-def shadow_realm.ShadowRealm.http2session_on_error_function (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate) -- :136
-  node.PersistentToLocal.Default_3 outside result t1 (this +ₚ at_node_Realm_http2session_on_error_function)
-  return ()
-
-/-- `node::shadow_realm::ShadowRealm::set_http2session_on_altsvc_function`, src/node_shadow_realm.cc:136 -/
-def shadow_realm.ShadowRealm.set_http2session_on_altsvc_function (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
-  let scope : Ptr ← alloc size_of_v8_HandleScope -- :136
-  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-  outside.v8.v8_HandleScope_HandleScope scope t1
-  let t2 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-  v8.PersistentBase_Function.Reset_461 outside (this +ₚ at_node_Realm_http2session_on_altsvc_function) t2 value
-  let ctx : Ptr ← alloc size_of_v8_Local_Context
-  through.virtual_ZNK4node12shadow_realm11ShadowRealm7contextEv ctx this
-  let t3 : Bool ← api_internal.IndirectHandleBase.IsEmpty value
-  if t3 then
-    let t4 : Ptr ← alloc size_of_v8_Maybe_bool
-    let t5 : Ptr ← alloc size_of_v8_Local_Object
-    let t6 : Ptr ← v8.Local_Context.operatorMinusMore ctx
-    outside.v8.v8_Context_Global t5 t6
-    let t7 : Ptr ← v8.Local_Object.operatorMinusMore t5
-    let t8 : Ptr ← alloc size_of_v8_Local_Context
-    v8.Local_Context.Local_360 t8 ctx
-    let t9 : Ptr ← alloc size_of_v8_Local_Private
-    let t10 : Ptr ← node.Realm.isolate_data this
-    node.IsolateData.per_realm_http2session_on_altsvc_function t9 t10
-    let t11 : Ptr ← alloc size_of_v8_Local_Value
-    let t12 : Ptr ← alloc size_of_v8_Local_Primitive
-    let t13 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-    outside.v8.v8_Undefined t12 t13
-    v8.Local_Value.Local_380 t11 t12
-    outside.v8.v8_Object_SetPrivate t4 t7 t8 t9 t11
-    let t14 : Bool ← v8.Maybe_bool.ToChecked outside t4
-  else
-    v8.PersistentBase_Function.SetWeak_500 outside (this +ₚ at_node_Realm_http2session_on_altsvc_function)
-    let t15 : Ptr ← alloc size_of_v8_Maybe_bool
-    let t16 : Ptr ← alloc size_of_v8_Local_Object
-    let t17 : Ptr ← v8.Local_Context.operatorMinusMore ctx
-    outside.v8.v8_Context_Global t16 t17
-    let t18 : Ptr ← v8.Local_Object.operatorMinusMore t16
-    let t19 : Ptr ← alloc size_of_v8_Local_Context
-    v8.Local_Context.Local_360 t19 ctx
-    let t20 : Ptr ← alloc size_of_v8_Local_Private
-    let t21 : Ptr ← node.Realm.isolate_data this
-    node.IsolateData.per_realm_http2session_on_altsvc_function t20 t21
-    let t22 : Ptr ← alloc size_of_v8_Local_Value
-    let t23 : Ptr ← alloc size_of_v8_Local_Function
-    v8.Local_Function.Local_360 t23 value
-    v8.Local_Value.Local_380_4 t22 t23
-    outside.v8.v8_Object_SetPrivate t15 t18 t19 t20 t22
-    let t24 : Bool ← v8.Maybe_bool.ToChecked outside t15
-  outside.v8.v8_HandleScope_end_HandleScope scope
-
-/-- `node::shadow_realm::ShadowRealm::http2session_on_altsvc_function`, src/node_shadow_realm.cc:136 -/
-def shadow_realm.ShadowRealm.http2session_on_altsvc_function (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate) -- :136
-  node.PersistentToLocal.Default_3 outside result t1 (this +ₚ at_node_Realm_http2session_on_altsvc_function)
-  return ()
-
-/-- `node::shadow_realm::ShadowRealm::set_host_initialize_import_meta_object_callback`, src/node_shadow_realm.cc:136 -/
-def shadow_realm.ShadowRealm.set_host_initialize_import_meta_object_callback (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
-  let scope : Ptr ← alloc size_of_v8_HandleScope -- :136
-  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-  outside.v8.v8_HandleScope_HandleScope scope t1
-  let t2 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-  v8.PersistentBase_Function.Reset_461 outside (this +ₚ at_node_Realm_host_initialize_import_meta_object_callback) t2 value
-  let ctx : Ptr ← alloc size_of_v8_Local_Context
-  through.virtual_ZNK4node12shadow_realm11ShadowRealm7contextEv ctx this
-  let t3 : Bool ← api_internal.IndirectHandleBase.IsEmpty value
-  if t3 then
-    let t4 : Ptr ← alloc size_of_v8_Maybe_bool
-    let t5 : Ptr ← alloc size_of_v8_Local_Object
-    let t6 : Ptr ← v8.Local_Context.operatorMinusMore ctx
-    outside.v8.v8_Context_Global t5 t6
-    let t7 : Ptr ← v8.Local_Object.operatorMinusMore t5
-    let t8 : Ptr ← alloc size_of_v8_Local_Context
-    v8.Local_Context.Local_360 t8 ctx
-    let t9 : Ptr ← alloc size_of_v8_Local_Private
-    let t10 : Ptr ← node.Realm.isolate_data this
-    node.IsolateData.per_realm_host_initialize_import_meta_object_callback t9 t10
-    let t11 : Ptr ← alloc size_of_v8_Local_Value
-    let t12 : Ptr ← alloc size_of_v8_Local_Primitive
-    let t13 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-    outside.v8.v8_Undefined t12 t13
-    v8.Local_Value.Local_380 t11 t12
-    outside.v8.v8_Object_SetPrivate t4 t7 t8 t9 t11
-    let t14 : Bool ← v8.Maybe_bool.ToChecked outside t4
-  else
-    v8.PersistentBase_Function.SetWeak_500 outside (this +ₚ at_node_Realm_host_initialize_import_meta_object_callback)
-    let t15 : Ptr ← alloc size_of_v8_Maybe_bool
-    let t16 : Ptr ← alloc size_of_v8_Local_Object
-    let t17 : Ptr ← v8.Local_Context.operatorMinusMore ctx
-    outside.v8.v8_Context_Global t16 t17
-    let t18 : Ptr ← v8.Local_Object.operatorMinusMore t16
-    let t19 : Ptr ← alloc size_of_v8_Local_Context
-    v8.Local_Context.Local_360 t19 ctx
-    let t20 : Ptr ← alloc size_of_v8_Local_Private
-    let t21 : Ptr ← node.Realm.isolate_data this
-    node.IsolateData.per_realm_host_initialize_import_meta_object_callback t20 t21
-    let t22 : Ptr ← alloc size_of_v8_Local_Value
-    let t23 : Ptr ← alloc size_of_v8_Local_Function
-    v8.Local_Function.Local_360 t23 value
-    v8.Local_Value.Local_380_4 t22 t23
-    outside.v8.v8_Object_SetPrivate t15 t18 t19 t20 t22
-    let t24 : Bool ← v8.Maybe_bool.ToChecked outside t15
-  outside.v8.v8_HandleScope_end_HandleScope scope
-
-/-- `node::shadow_realm::ShadowRealm::host_initialize_import_meta_object_callback`, src/node_shadow_realm.cc:136 -/
-def shadow_realm.ShadowRealm.host_initialize_import_meta_object_callback (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate) -- :136
-  node.PersistentToLocal.Default_3 outside result t1 (this +ₚ at_node_Realm_host_initialize_import_meta_object_callback)
-  return ()
-
-/-- `node::shadow_realm::ShadowRealm::set_host_import_meta_resolve_initializer`, src/node_shadow_realm.cc:136 -/
-def shadow_realm.ShadowRealm.set_host_import_meta_resolve_initializer (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
-  let scope : Ptr ← alloc size_of_v8_HandleScope -- :136
-  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-  outside.v8.v8_HandleScope_HandleScope scope t1
-  let t2 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-  v8.PersistentBase_Function.Reset_461 outside (this +ₚ at_node_Realm_host_import_meta_resolve_initializer) t2 value
-  let ctx : Ptr ← alloc size_of_v8_Local_Context
-  through.virtual_ZNK4node12shadow_realm11ShadowRealm7contextEv ctx this
-  let t3 : Bool ← api_internal.IndirectHandleBase.IsEmpty value
-  if t3 then
-    let t4 : Ptr ← alloc size_of_v8_Maybe_bool
-    let t5 : Ptr ← alloc size_of_v8_Local_Object
-    let t6 : Ptr ← v8.Local_Context.operatorMinusMore ctx
-    outside.v8.v8_Context_Global t5 t6
-    let t7 : Ptr ← v8.Local_Object.operatorMinusMore t5
-    let t8 : Ptr ← alloc size_of_v8_Local_Context
-    v8.Local_Context.Local_360 t8 ctx
-    let t9 : Ptr ← alloc size_of_v8_Local_Private
-    let t10 : Ptr ← node.Realm.isolate_data this
-    node.IsolateData.per_realm_host_import_meta_resolve_initializer t9 t10
-    let t11 : Ptr ← alloc size_of_v8_Local_Value
-    let t12 : Ptr ← alloc size_of_v8_Local_Primitive
-    let t13 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-    outside.v8.v8_Undefined t12 t13
-    v8.Local_Value.Local_380 t11 t12
-    outside.v8.v8_Object_SetPrivate t4 t7 t8 t9 t11
-    let t14 : Bool ← v8.Maybe_bool.ToChecked outside t4
-  else
-    v8.PersistentBase_Function.SetWeak_500 outside (this +ₚ at_node_Realm_host_import_meta_resolve_initializer)
-    let t15 : Ptr ← alloc size_of_v8_Maybe_bool
-    let t16 : Ptr ← alloc size_of_v8_Local_Object
-    let t17 : Ptr ← v8.Local_Context.operatorMinusMore ctx
-    outside.v8.v8_Context_Global t16 t17
-    let t18 : Ptr ← v8.Local_Object.operatorMinusMore t16
-    let t19 : Ptr ← alloc size_of_v8_Local_Context
-    v8.Local_Context.Local_360 t19 ctx
-    let t20 : Ptr ← alloc size_of_v8_Local_Private
-    let t21 : Ptr ← node.Realm.isolate_data this
-    node.IsolateData.per_realm_host_import_meta_resolve_initializer t20 t21
-    let t22 : Ptr ← alloc size_of_v8_Local_Value
-    let t23 : Ptr ← alloc size_of_v8_Local_Function
-    v8.Local_Function.Local_360 t23 value
-    v8.Local_Value.Local_380_4 t22 t23
-    outside.v8.v8_Object_SetPrivate t15 t18 t19 t20 t22
-    let t24 : Bool ← v8.Maybe_bool.ToChecked outside t15
-  outside.v8.v8_HandleScope_end_HandleScope scope
-
-/-- `node::shadow_realm::ShadowRealm::host_import_meta_resolve_initializer`, src/node_shadow_realm.cc:136 -/
-def shadow_realm.ShadowRealm.host_import_meta_resolve_initializer (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate) -- :136
-  node.PersistentToLocal.Default_3 outside result t1 (this +ₚ at_node_Realm_host_import_meta_resolve_initializer)
+  node.PersistentToLocal.Default_3 outside result t1 (this +ₚ at_node_Realm_builtin_module_require)
   return ()
 
 end NodeProgram.Gen

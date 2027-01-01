@@ -18,6 +18,7 @@ import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcUtilHeader2
 import NodeProgram.Gen.SrcEnvHeader
+import NodeProgram.Gen.LibraryVectorVectorHeader2
 import NodeProgram.Gen.LibraryAlgorithmFindHeader
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -205,7 +206,7 @@ def node.Environment.Environment_974.loop_1174 (this : Ptr) (begin4 : Ptr) (end4
     let t183 : Ptr ← std.wrap_iter.operatorStar begin4
     let mod : Ptr := t183
     let t184 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (this +ₚ at_node_Environment_options) -- :1175
-    std.vector_string_allocator.push_back_452 (t184 +ₚ at_node_EnvironmentOptions_allow_fs_read) mod
+    std.vector_string_allocator.push_back_452_2 (t184 +ₚ at_node_EnvironmentOptions_allow_fs_read) mod
     let t185 : Ptr ← std.wrap_iter.operatorPlusPlus_64_2 begin4
   return ()
 
@@ -213,7 +214,7 @@ def node.Environment.Environment_974.loop_1174 (this : Ptr) (begin4 : Ptr) (end4
 def node.Environment.Environment_974.part_1167 (this : Ptr) : M Unit := do
   let first_argv : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :1167
   std.basic_string_char_char_traits_allocator.basic_string_1006 first_argv
-  let t176 : UInt64 ← std.vector_string_allocator.size (this +ₚ at_node_Environment_argv) -- :1168
+  let t176 : UInt64 ← std.vector_string_allocator.size_4 (this +ₚ at_node_Environment_argv) -- :1168
   if (decide (t176 > (cast UInt64 (1 : Int32)))) then
     let t177 : Ptr ← std.vector_string_allocator.operatorAt_402 (this +ₚ at_node_Environment_argv) (cast UInt64 (1 : Int32)) -- :1169
     let t178 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_2682 first_argv t177
@@ -240,7 +241,7 @@ def node.Environment.Environment_974.part_1167 (this : Ptr) : M Unit := do
   let t192 : Bool := t191
   if t192 then
     let t193 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (this +ₚ at_node_Environment_options) -- :1180
-    std.vector_string_allocator.push_back_452 (t193 +ₚ at_node_EnvironmentOptions_allow_fs_read) first_argv
+    std.vector_string_allocator.push_back_452_2 (t193 +ₚ at_node_EnvironmentOptions_allow_fs_read) first_argv
   std.basic_string_char_char_traits_allocator.end_basic_string first_argv
   return ()
 
@@ -307,6 +308,11 @@ def Environment.StartProfilerIdleNotifier.operatorCall (outside : Outside) (this
   let t3 : Ptr ← node.Environment.isolate env -- :1528
   outside.v8.v8_Isolate_SetIdle t3 false
 
+/-- `node::Environment::StartProfilerIdleNotifier::::__invoke`, src/env.cc:1526 -/
+def Environment.StartProfilerIdleNotifier.invoke (outside : Outside) (a0 : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_node_Environment_StartProfilerIdleNotifier
+  Environment.StartProfilerIdleNotifier.operatorCall outside t1 a0
+
 /-- `node::Environment::StartProfilerIdleNotifier::::operator()`, src/env.cc:1522 -/
 def Environment.StartProfilerIdleNotifier.operatorCall_2 (outside : Outside) (this : Ptr) (handle' : Ptr) : M Unit := do
   let mut handle'2 : Ptr := handle'
@@ -316,6 +322,11 @@ def Environment.StartProfilerIdleNotifier.operatorCall_2 (outside : Outside) (th
   let mut env : Ptr := t2
   let t3 : Ptr ← node.Environment.isolate env -- :1524
   outside.v8.v8_Isolate_SetIdle t3 true
+
+/-- `node::Environment::StartProfilerIdleNotifier::::__invoke`, src/env.cc:1522 -/
+def Environment.StartProfilerIdleNotifier.invoke_2 (outside : Outside) (a0 : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_node_Environment_StartProfilerIdleNotifier
+  Environment.StartProfilerIdleNotifier.operatorCall_2 outside t1 a0
 
 /-- `node::StreamReadSlab::FindSlab`, src/env.cc:875 :877 -/
 def node.StreamReadSlab.FindSlab.loop_877 (outside : Outside) (base'2 : Ptr) (begin1 : Ptr) (end1 : Ptr) : M (Option Ptr) := do

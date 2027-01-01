@@ -4,7 +4,6 @@ import NodeProgram.Gen.LibraryString2
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader
 import NodeProgram.Gen.DepsNcryptoNcrypto
-import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.LibraryOptional2
 import NodeProgram.Gen.LibraryFunctionalFunctionHeader
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader4
@@ -14,7 +13,6 @@ import NodeProgram.Gen.DepsNcryptoNcrypto3
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader3
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader5
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader4
-import NodeProgram.Gen.DepsNcryptoNcrypto4
 import NodeProgram.Gen.DepsNcryptoNcrypto5
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -193,19 +191,19 @@ def ncrypto.X509View.enumUsages.loop_1950 (outside : Outside) (through : Through
     let t12 : Ptr ← outside.openssl.OPENSSL_sk_value t11 i
     ncrypto.unnamed.ObjectToText outside t9 t12 true
     let t13 : Ptr ← std.optional_string.operatorIs_732 usage t9
-    std.optional_string.end_optional t9
+    std.optional_string.end_optional_2 t9
     ncrypto.MarkPopErrorOnReturn.end_MarkPopErrorOnReturn outside mark_pop_error_on_return'
-    let t14 : Bool ← std.optional_storage_base_string_0.has_value usage -- :1956
+    let t14 : Bool ← std.optional_storage_base_string_0.has_value_2 usage -- :1956
     if (!t14) then
       let t15 : Bool := false
-      std.optional_string.end_optional usage
+      std.optional_string.end_optional_2 usage
       std.unique_ptr.end_unique_ptr_31 outside eku
       back := some t15
       break
     let t16 : Ptr ← std.optional_string.operatorMinusMore_802 usage -- :1957
     let t17 : Ptr ← std.basic_string_char_char_traits_allocator.c_str t16
     std.function.operatorCall_2 through callback t17
-    std.optional_string.end_optional usage
+    std.optional_string.end_optional_2 usage
     let t18 : Int32 := i
     let t19 : Int32 ← add t18 (1 : Int32)
     let t20 : Int32 := t19
@@ -218,7 +216,7 @@ def ncrypto.X509View.enumUsages (outside : Outside) (through : Through) (this : 
   if (t1 == Ptr.null) then
     return false
   let eku : Ptr ← alloc size_of_std_unique_ptr_14 -- :1941
-  std.unique_ptr.unique_ptr_196_7 outside eku
+  std.unique_ptr.unique_ptr_196_6 outside eku
   let mark_pop_error_on_return : Ptr ← alloc size_of_ncrypto_MarkPopErrorOnReturn -- :1943
   ncrypto.MarkPopErrorOnReturn.MarkPopErrorOnReturn_374 outside mark_pop_error_on_return Ptr.null
   let t2 : Ptr ← load Ptr (this +ₚ at_ncrypto_X509View_cert) -- :1944
@@ -879,7 +877,7 @@ def ncrypto.X509View.getSignatureAlgorithmOID (outside : Outside) (result : Ptr)
   if (t1 == Ptr.null) then
     let t2 : Ptr ← alloc size_of_std_nullopt_t
     std.nullopt_t.nullopt_t_274 t2 (Ptr.to 9 0)
-    std.optional_string.optional_673 result t2
+    std.optional_string.optional_673_2 result t2
     ncrypto.MarkPopErrorOnReturn.end_MarkPopErrorOnReturn outside mark_pop_error_on_return
     return ()
   let alg : Ptr ← alloc 8 -- :1567
@@ -890,7 +888,7 @@ def ncrypto.X509View.getSignatureAlgorithmOID (outside : Outside) (result : Ptr)
   if (t4 == Ptr.null) then
     let t5 : Ptr ← alloc size_of_std_nullopt_t
     std.nullopt_t.nullopt_t_274 t5 (Ptr.to 9 0)
-    std.optional_string.optional_673 result t5
+    std.optional_string.optional_673_2 result t5
     ncrypto.MarkPopErrorOnReturn.end_MarkPopErrorOnReturn outside mark_pop_error_on_return
     return ()
   let obj : Ptr ← alloc 8 -- :1570
@@ -901,12 +899,40 @@ def ncrypto.X509View.getSignatureAlgorithmOID (outside : Outside) (result : Ptr)
   if (t7 == Ptr.null) then
     let t8 : Ptr ← alloc size_of_std_nullopt_t
     std.nullopt_t.nullopt_t_274 t8 (Ptr.to 9 0)
-    std.optional_string.optional_673 result t8
+    std.optional_string.optional_673_2 result t8
     ncrypto.MarkPopErrorOnReturn.end_MarkPopErrorOnReturn outside mark_pop_error_on_return
     return ()
   let t9 : Ptr ← load Ptr obj -- :1573
   ncrypto.unnamed.ObjectToText outside result t9 true
   ncrypto.MarkPopErrorOnReturn.end_MarkPopErrorOnReturn outside mark_pop_error_on_return
+  return ()
+
+/-- `ncrypto::X509View::getSignatureAlgorithm`, deps/ncrypto/ncrypto.cc:1555 -/
+def ncrypto.X509View.getSignatureAlgorithm (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
+  let t1 : Ptr ← load Ptr (this +ₚ at_ncrypto_X509View_cert) -- :1556
+  if (t1 == Ptr.null) then
+    let t2 : Ptr ← alloc size_of_std_nullopt_t
+    std.nullopt_t.nullopt_t_274 t2 (Ptr.to 9 0)
+    std.optional_string_view.optional_673 result t2
+    return ()
+  let t3 : Ptr ← load Ptr (this +ₚ at_ncrypto_X509View_cert) -- :1557
+  let t4 : Int32 ← outside.openssl.X509_get_signature_nid t3
+  let mut nid : Int32 := t4
+  if (nid == (0 : Int32)) then -- :1558
+    let t5 : Ptr ← alloc size_of_std_nullopt_t
+    std.nullopt_t.nullopt_t_274 t5 (Ptr.to 9 0)
+    std.optional_string_view.optional_673 result t5
+    return ()
+  let t6 : Ptr ← outside.openssl.OBJ_nid2ln nid -- :1559
+  let mut ln : Ptr := t6
+  if (ln == Ptr.null) then -- :1560
+    let t7 : Ptr ← alloc size_of_std_nullopt_t
+    std.nullopt_t.nullopt_t_274 t7 (Ptr.to 9 0)
+    std.optional_string_view.optional_673 result t7
+    return ()
+  let t8 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :1561
+  std.basic_string_view_char_char_traits.basic_string_view_351 t8 ln
+  std.optional_string_view.optional_690_3 result t8
   return ()
 
 /-- `ncrypto::X509View::getValidTo`, deps/ncrypto/ncrypto.cc:1540 -/
@@ -1209,13 +1235,6 @@ def ncrypto.unnamed.PrintAltName (outside : Outside) (through : Through) (out : 
       return answer
   return true -- :1133
 
-/-- `ncrypto::kX509NameFlagsRFC2253WithinUtf8JSON`, deps/ncrypto/ncrypto.cc:146 -/
-def ncrypto.kX509NameFlagsRFC2253WithinUtf8JSON : M Int32 := do
-  let t1 : Int32 ← shiftLeft (1 : Int32) (16 : Int32)
-  let t2 : Int32 ← shiftLeft (1 : Int32) (20 : Int32)
-  let t3 : Int32 ← shiftLeft (1 : Int32) (24 : Int32)
-  return ((((((((((((1 : Int32) ||| (2 : Int32)) ||| (4 : Int32)) ||| (16 : Int32)) ||| (256 : Int32)) ||| (512 : Int32)) ||| t1) ||| t2) ||| (0 : Int32)) ||| t3) &&& (~~~(4 : Int32))) &&& (~~~(2 : Int32)))
-
 /-- `ncrypto::(anonymous namespace)::PrintGeneralName`, deps/ncrypto/ncrypto.cc:1138 :1175 -/
 def ncrypto.unnamed.PrintGeneralName.part_1175 (outside : Outside) (through : Through) (out : Ptr) (gen' : Ptr) : M Bool := do
   let t30 : Ptr ← load Ptr ((gen' +ₚ at_GENERAL_NAME_st_d) +ₚ at_GENERAL_NAME_st_dirn) -- :1175
@@ -1323,7 +1342,7 @@ def ncrypto.unnamed.PrintGeneralName.part_1230 (outside : Outside) (out : Ptr) (
   let oid : Ptr ← alloc size_of_std_optional_string -- :1230
   let t72 : Ptr ← load Ptr ((gen' +ₚ at_GENERAL_NAME_st_d) +ₚ at_GENERAL_NAME_st_rid)
   ncrypto.unnamed.ObjectToText outside oid t72 true
-  let t73 : Bool ← std.optional_storage_base_string_0.has_value oid -- :1231
+  let t73 : Bool ← std.optional_storage_base_string_0.has_value_2 oid -- :1231
   let mut t76 : Bool := t73
   if t76 then
     let t74 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
@@ -1334,13 +1353,13 @@ def ncrypto.unnamed.PrintGeneralName.part_1230 (outside : Outside) (out : Ptr) (
   let mut t81 : Bool := t77
   if t81 then
     let t78 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    let t79 : Ptr ← std.optional_string.value_838 oid
+    let t79 : Ptr ← std.optional_string.value_838_2 oid
     std.basic_string_char_char_traits_allocator.operator_basic_string_view t78 t79
     let t80 : Bool ← ncrypto.BIOPointer.WriteAll outside out t78
     t81 := t80
   let t82 : Bool := t81
   let t83 : Bool := t82
-  std.optional_string.end_optional oid
+  std.optional_string.end_optional_2 oid
   return t83
 
 /-- `ncrypto::(anonymous namespace)::PrintGeneralName`, deps/ncrypto/ncrypto.cc:1138 :1271 -/
@@ -1398,19 +1417,17 @@ def ncrypto.X509View.getIssuerName (outside : Outside) (result : Ptr) (this : Pt
   ncrypto.MarkPopErrorOnReturn.end_MarkPopErrorOnReturn outside mark_pop_error_on_return
   return ()
 
-/-- `ncrypto::X509View::getSubjectName`, deps/ncrypto/ncrypto.cc:1442 -/
-def ncrypto.X509View.getSubjectName (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
-  let mark_pop_error_on_return : Ptr ← alloc size_of_ncrypto_MarkPopErrorOnReturn -- :1443
-  ncrypto.MarkPopErrorOnReturn.MarkPopErrorOnReturn_374 outside mark_pop_error_on_return Ptr.null
-  let t1 : Ptr ← load Ptr (this +ₚ at_ncrypto_X509View_cert) -- :1444
-  if (t1 == Ptr.null) then
-    ncrypto.X509Name.X509Name_8775 result
-    ncrypto.MarkPopErrorOnReturn.end_MarkPopErrorOnReturn outside mark_pop_error_on_return
-    return ()
-  let t2 : Ptr ← load Ptr (this +ₚ at_ncrypto_X509View_cert) -- :1445
-  let t3 : Ptr ← outside.openssl.X509_get_subject_name t2
-  ncrypto.X509Name.X509Name_8777 outside result t3
-  ncrypto.MarkPopErrorOnReturn.end_MarkPopErrorOnReturn outside mark_pop_error_on_return
-  return ()
+/-- `ncrypto::NoPasswordCallback`, deps/ncrypto/ncrypto.cc:879 -/
+def ncrypto.NoPasswordCallback (buf : Ptr) (size' : Int32) (rwflag : Int32) (u : Ptr) : M Int32 := do
+  let mut buf' : Ptr := buf
+  let mut size'2 : Int32 := size'
+  let mut rwflag' : Int32 := rwflag
+  let mut u' : Ptr := u
+  return (0 : Int32) -- :880
+
+/-- `ncrypto::BignumPointer::One`, deps/ncrypto/ncrypto.cc:727 -/
+def ncrypto.BignumPointer.One (outside : Outside) : M Ptr := do
+  let t1 : Ptr ← outside.openssl.BN_value_one -- :728
+  return t1
 
 end NodeProgram.Gen

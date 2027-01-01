@@ -112,7 +112,7 @@ src/api/embed_helpers.cc: 23 76
 src/api/encoding.cc: 15 114 125
 src/api/environment.cc: 58 65 75 115 125 134 139 143 150 157 163 169 175 188 195 210 228 256 293 307 324 326 340 347 423 429 432 438 456 557 597 615 628 635 638 641 664 668 673 678 791 795 808 837 849 855 934 959 975 999 1025 1091 1177 1181 1185 1219 1222
 src/api/exceptions.cc: 25 59 111
-src/api/hooks.cc: 23 32 52
+src/api/hooks.cc: 23 32 52 129
 src/api/utils.cc: 7
 src/async_context_frame.cc: 36 40 54 65 96
 src/async_wrap-inl.h: 33 37 43 48 52 64 74 82 90 105 111

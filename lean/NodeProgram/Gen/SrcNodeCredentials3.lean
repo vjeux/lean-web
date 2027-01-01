@@ -6,7 +6,6 @@ import NodeProgram.Gen.LibraryMemorySharedPtrHeader
 import NodeProgram.Gen.SrcUtilHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
-import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcUtilHeader3
 import NodeProgram.Gen.SrcNodeCredentials
@@ -67,14 +66,14 @@ def node.credentials.SafeGetenv_2 (outside : Outside) (through : Through) (key :
   let value : Ptr ← alloc size_of_std_optional_string -- :94
   let t17 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore env_vars
   through.virtual_ZNK4node7KVStore3GetEPKc value t17 key'
-  let t18 : Bool ← std.optional_storage_base_string_0.has_value value -- :96
+  let t18 : Bool ← std.optional_storage_base_string_0.has_value_6 value -- :96
   let mut has_env : Bool := t18
   if has_env then -- :97
-    let t19 : Ptr ← std.optional_string.value_838 value -- :98
+    let t19 : Ptr ← std.optional_string.value_838_5 value -- :98
     let t20 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_2682 text' t19
   node.TraceEnvVar_2 outside through env' (Ptr.to 40 0) key' -- :101
   let t21 : Bool := has_env -- :103
-  std.optional_string.end_optional value
+  std.optional_string.end_optional_10 value
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through env_vars
   return t21
 

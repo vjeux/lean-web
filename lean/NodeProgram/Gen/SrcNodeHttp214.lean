@@ -40,17 +40,17 @@ import NodeProgram.Gen.LibraryMemoryUniquePtrHeader5
 import NodeProgram.Gen.SrcBaseObjectInlHeader6
 import NodeProgram.Gen.SrcNodeRealmInlHeader3
 import NodeProgram.Gen.SrcUtilHeader4
+import NodeProgram.Gen.SrcEnvInlHeader4
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader6
 import NodeProgram.Gen.SrcNodeHttpCommonInlHeader
 import NodeProgram.Gen.SrcNodeHttp22
-import NodeProgram.Gen.SrcEnvInlHeader5
 import NodeProgram.Gen.SrcStreamBaseHeader
 import NodeProgram.Gen.SrcStreamBase2
-import NodeProgram.Gen.SrcDebugUtilsInlHeader11
 import NodeProgram.Gen.SrcAliasedStructInlHeader
 import NodeProgram.Gen.SrcAsyncWrap11
+import NodeProgram.Gen.SrcDebugUtilsInlHeader11
 import NodeProgram.Gen.SrcAsyncWrapInlHeader2
-import NodeProgram.Gen.SrcDebugUtilsInlHeader14
+import NodeProgram.Gen.SrcDebugUtilsInlHeader12
 import NodeProgram.Gen.LibraryVectorVectorHeader8
 import NodeProgram.Gen.SrcStreamBase3
 import NodeProgram.Gen.SrcNodeHttp25
@@ -549,13 +549,13 @@ def http2.Http2Session.EmitStatistics (outside : Outside) (through : Through) (t
   let t6 : Ptr ← node.BaseObject.env this
   let t7 : UInt64 ← node.Environment.time_origin t6
   store t5 (Double.sub start (Double.div (Double.ofWhole t7) (Double.ofFraction (10 * 10 ^ 5) 1)))
-  std.make_unique_97 entry (Ptr.to 14426 0) t5 duration' (this +ₚ at_http2_Http2Session_statistics)
+  std.make_unique_102 entry (Ptr.to 14426 0) t5 duration' (this +ₚ at_http2_Http2Session_statistics)
   let t8 : Ptr ← node.BaseObject.env this -- :837
   let t9 : Ptr ← alloc size_of_node_http2_Http2Session_EmitStatistics
-  std.unique_ptr.unique_ptr_221_19 t9 entry
+  std.unique_ptr.unique_ptr_221_20 t9 entry
   node.Environment.SetImmediate_45 through t8 t9 node.CallbackFlags.kRefed
   Http2Session.EmitStatistics.lambda t9
-  std.unique_ptr.end_unique_ptr_125 entry
+  std.unique_ptr.end_unique_ptr_156 entry
 
 /-- `node::http2::Http2Session::FinishClose`, src/node_http2.cc:863 -/
 def http2.Http2Session.FinishClose (outside : Outside) (through : Through) (this : Ptr) (code : UInt32) (socket_closed : Bool) : M Unit := do
@@ -770,7 +770,7 @@ def http2.Http2Session.Http2Session_571.from_578 (outside : Outside) (through : 
     node.Assert outside through (Ptr.to 15238 0)
     stop (.check "line 619")
   let t37 : Ptr ← load Ptr session -- :625
-  std.unique_ptr.reset_25 through (this +ₚ at_http2_Http2Session_session) t37
+  std.unique_ptr.reset_29 through (this +ₚ at_http2_Http2Session_session) t37
   let t38 : Ptr ← load Ptr session -- :629
   let t39 : Int32 ← http2.Http2Options.connection_window_size opts
   let t40 : Int32 ← outside.nghttp2.nghttp2_session_set_local_window_size t38 (cast UInt8 k.NGHTTP2_FLAG_NONE) (0 : Int32) t39
@@ -811,7 +811,7 @@ def http2.Http2Session.Http2Session_571 (outside : Outside) (through : Through) 
   store ((this +ₚ at_http2_Http2Session_statistics) +ₚ at_Http2Session_Statistics_max_concurrent_streams) (0 : UInt64)
   store ((this +ₚ at_http2_Http2Session_statistics) +ₚ at_Http2Session_Statistics_stream_average_duration) (Double.ofFraction (0) 1)
   store ((this +ₚ at_http2_Http2Session_statistics) +ₚ at_Http2Session_Statistics_session_type) (0 : UInt32)
-  std.unique_ptr.unique_ptr_196_29 through (this +ₚ at_http2_Http2Session_session)
+  std.unique_ptr.unique_ptr_196_33 through (this +ₚ at_http2_Http2Session_session)
   let t4 : Ptr ← node.BaseObject.env http2_state'
   let t5 : Ptr ← node.Environment.isolate t4
   node.AliasedStruct_SessionJSFields.AliasedStruct_14 outside through (this +ₚ at_http2_Http2Session_js_fields) t5
@@ -830,7 +830,7 @@ def http2.Http2Session.Http2Session_571 (outside : Outside) (through : Through) 
   store (this +ₚ at_http2_Http2Session_chunks_sent_since_last_write) (cast UInt32 (0 : Int32))
   uv_buf_init (this +ₚ at_http2_Http2Session_stream_buf) Ptr.null (cast UInt32 (0 : Int32))
   v8.Global_ArrayBuffer.Global_354 (this +ₚ at_http2_Http2Session_stream_buf_ab)
-  std.unique_ptr.unique_ptr_196_16 outside (this +ₚ at_http2_Http2Session_stream_buf_allocation)
+  std.unique_ptr.unique_ptr_196_15 outside (this +ₚ at_http2_Http2Session_stream_buf_allocation)
   store (this +ₚ at_http2_Http2Session_custom_recv_error_code) Ptr.null
   let t8 : UInt64 ← node.http2.kDefaultMaxPings
   store (this +ₚ at_http2_Http2Session_max_outstanding_pings) t8
@@ -838,7 +838,7 @@ def http2.Http2Session.Http2Session_571 (outside : Outside) (through : Through) 
   let t9 : UInt64 ← node.http2.kDefaultMaxSettings
   store (this +ₚ at_http2_Http2Session_max_outstanding_settings) t9
   std.queue_unsigned_long_deque.queue_315 (this +ₚ at_http2_Http2Session_outstanding_settings)
-  std.vector.vector_133_9 outside through (this +ₚ at_http2_Http2Session_outgoing_buffers)
+  std.vector.vector_133_12 outside through (this +ₚ at_http2_Http2Session_outgoing_buffers)
   std.vector_unsigned_char_allocator.vector_133 (this +ₚ at_http2_Http2Session_outgoing_storage)
   store (this +ₚ at_http2_Http2Session_outgoing_length) (cast UInt64 (0 : Int32))
   std.vector_int_allocator.vector_133 (this +ₚ at_http2_Http2Session_pending_rst_streams)

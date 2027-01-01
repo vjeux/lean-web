@@ -113,10 +113,6 @@ def tracing.LegacyTracingAgent.InitializeWritersOnThread (outside : Outside) (th
   node.ConditionVariableBase_LibuvMutexTraits.Broadcast outside (this +ₚ at_tracing_LegacyTracingAgent_initialize_writer_condvar) lock -- :108
   MutexBase.ScopedLock.end_ScopedLock outside lock
 
-/-- `node::tracing::LegacyTracingAgent::LegacyTracingAgent::::__invoke`, src/tracing/agent_legacy.cc:89 -/
-def LegacyTracingAgent.LegacyTracingAgent.invoke (async : Ptr) : M Unit := do
-  let mut async' : Ptr := async
-
 /-- `node::tracing::LegacyTracingAgent::LegacyTracingAgent::::operator()`, src/tracing/agent_legacy.cc:89 -/
 def LegacyTracingAgent.LegacyTracingAgent.operatorCall (outside : Outside) (through : Through) (this : Ptr) (async : Ptr) : M Unit := do
   let mut async' : Ptr := async
@@ -125,5 +121,10 @@ def LegacyTracingAgent.LegacyTracingAgent.operatorCall (outside : Outside) (thro
   let t2 : Ptr ← operator_node.tracing.LegacyTracingAgent_Star t1
   let mut agent : Ptr := t2
   tracing.LegacyTracingAgent.InitializeWritersOnThread outside through agent
+
+/-- `node::tracing::LegacyTracingAgent::LegacyTracingAgent::::__invoke`, src/tracing/agent_legacy.cc:89 -/
+def LegacyTracingAgent.LegacyTracingAgent.invoke (outside : Outside) (through : Through) (a0 : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_node_tracing_LegacyTracingAgent_LegacyTracingAgent
+  LegacyTracingAgent.LegacyTracingAgent.operatorCall outside through t1 a0
 
 end NodeProgram.Gen

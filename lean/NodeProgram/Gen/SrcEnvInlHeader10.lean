@@ -4,11 +4,8 @@ import NodeProgram.Gen.DepsUvSrcUnixAsync
 import NodeProgram.Gen.SrcNodeMutexHeader
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcEnv2
-import NodeProgram.Gen.LibraryHashTable
-import NodeProgram.Gen.LibraryUnorderedSet
 import NodeProgram.Gen.SrcEnvInlHeader3
 import NodeProgram.Gen.SrcCallbackQueueInlHeader2
-import NodeProgram.Gen.SrcNodeWatchdog3
 import NodeProgram.Gen.SrcCallbackQueueInlHeader6
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -56,27 +53,40 @@ def node.Environment.SetImmediate_45 (through : Through) (this : Ptr) (cb : Ptr)
     node.ImmediateInfo.ref_count_inc t4 (cast UInt32 (1 : Int32))
   std.unique_ptr_Callback_default_delete.end_unique_ptr through callback
 
-/-- `node::Environment::ForEachWorker`, src/env-inl.h:741 :742 -/
-def node.Environment.ForEachWorker.loop_742 (outside : Outside) (through : Through) (iterator' : Ptr) (begin2 : Ptr) (end2 : Ptr) : M Unit := do
-  for _ in Rounds.mk do -- :742
-    let t1 : Bool ← std.hash_const_iterator.operatorNotIs begin2 end2
-    if !t1 then
-      break
-    let t2 : Ptr ← std.hash_const_iterator.operatorStar begin2
-    let t3 : Ptr ← load Ptr t2
-    let mut w : Ptr := t3
-    unnamed.FormatProcessTimeoutDiagnostics.operatorCall_2 outside through iterator' w
-    let t4 : Ptr ← std.hash_const_iterator.operatorPlusPlus_372 begin2
-  return ()
+/-- `node::Environment::SetImmediate`, src/env-inl.h:590 -/
+def node.Environment.SetImmediate_47 (through : Through) (this : Ptr) (cb : Ptr) (flags : UInt32) : M Unit := do
+  let mut flags' : UInt32 := flags
+  let callback : Ptr ← alloc size_of_std_unique_ptr_Callback_default_delete -- :591
+  node.CallbackQueue.CreateCallback_51 through callback (this +ₚ at_node_Environment_native_immediates) cb flags'
+  let t1 : Ptr ← alloc size_of_std_unique_ptr_Callback_default_delete -- :592
+  std.unique_ptr_Callback_default_delete.unique_ptr_221 through t1 callback
+  node.CallbackQueue.Push through (this +ₚ at_node_Environment_native_immediates) t1
+  std.unique_ptr_Callback_default_delete.end_unique_ptr through t1
+  if (isTrue ((cast Int32 flags') &&& (cast Int32 node.CallbackFlags.kRefed))) then -- :594
+    let t2 : Ptr ← node.Environment.immediate_info this -- :595
+    let t3 : UInt32 ← node.ImmediateInfo.ref_count t2
+    if (t3 == (cast UInt32 (0 : Int32))) then
+      node.Environment.ToggleImmediateRef this true -- :596
+    let t4 : Ptr ← node.Environment.immediate_info this -- :597
+    node.ImmediateInfo.ref_count_inc t4 (cast UInt32 (1 : Int32))
+  std.unique_ptr_Callback_default_delete.end_unique_ptr through callback
 
-/-- `node::Environment::ForEachWorker`, src/env-inl.h:741 -/
-def node.Environment.ForEachWorker (outside : Outside) (through : Through) (this : Ptr) (iterator' : Ptr) : M Unit := do
-  let range2 : Ptr := (this +ₚ at_node_Environment_sub_worker_contexts) -- :742
-  let begin2 : Ptr ← alloc size_of_std_hash_const_iterator_4
-  std.unordered_set.begin_754 begin2 range2
-  let end2 : Ptr ← alloc size_of_std_hash_const_iterator_4
-  std.unordered_set.end__755 end2 range2
-  node.Environment.ForEachWorker.loop_742 outside through iterator' begin2 end2 -- :742
+/-- `node::Environment::SetImmediateThreadsafe`, src/env-inl.h:602 -/
+def node.Environment.SetImmediateThreadsafe_4 (outside : Outside) (through : Through) (this : Ptr) (cb : Ptr) (flags : UInt32) : M Unit := do
+  let mut flags' : UInt32 := flags
+  let callback : Ptr ← alloc size_of_std_unique_ptr_Callback_default_delete -- :603
+  node.CallbackQueue.CreateCallback_53 through callback (this +ₚ at_node_Environment_native_immediates_threadsafe) cb flags'
+  let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :606
+  MutexBase.ScopedLock.ScopedLock_297 outside lock (this +ₚ at_node_Environment_native_immediates_threadsafe_mutex)
+  let t1 : Ptr ← alloc size_of_std_unique_ptr_Callback_default_delete -- :607
+  std.unique_ptr_Callback_default_delete.unique_ptr_221 through t1 callback
+  node.CallbackQueue.Push through (this +ₚ at_node_Environment_native_immediates_threadsafe) t1
+  std.unique_ptr_Callback_default_delete.end_unique_ptr through t1
+  let t2 : Bool ← load Bool (this +ₚ at_node_Environment_task_queues_async_initialized) -- :608
+  if t2 then
+    let t3 : Int32 ← uv_async_send outside (this +ₚ at_node_Environment_task_queues_async) -- :609
+  MutexBase.ScopedLock.end_ScopedLock outside lock
+  std.unique_ptr_Callback_default_delete.end_unique_ptr through callback
 
 /-- `node::Environment::SetImmediateThreadsafe`, src/env-inl.h:602 -/
 def node.Environment.SetImmediateThreadsafe_5 (outside : Outside) (through : Through) (this : Ptr) (cb : Ptr) (flags : UInt32) : M Unit := do

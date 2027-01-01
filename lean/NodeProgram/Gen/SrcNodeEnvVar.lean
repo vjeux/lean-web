@@ -311,12 +311,10 @@ def RealEnvStore.Pairs.operatorCall (outside : Outside) (through : Through) (thi
 
 /-- `node::RealEnvStore::Pairs::::(lambda at ../src/node_env_var.cc:232:31)`, src/node_env_var.cc:232 -/
 def RealEnvStore.Pairs.lambda_232 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr (this +ₚ 8)
-  let t3 : Ptr ← load Ptr unnamed'
-  store this t3
-  let t4 : Ptr ← load Ptr (unnamed' +ₚ 8)
-  store (this +ₚ 8) t4
+  let t1 : Ptr ← load Ptr unnamed'
+  store this t1
+  let t2 : Ptr ← load Ptr (unnamed' +ₚ 8)
+  store (this +ₚ 8) t2
 
 /-- `node::RealEnvStore::Enumerate::::operator()`, src/node_env_var.cc:203 -/
 def RealEnvStore.Enumerate.operatorCall (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
@@ -328,12 +326,10 @@ def RealEnvStore.Enumerate.operatorCall (outside : Outside) (through : Through) 
 
 /-- `node::RealEnvStore::Enumerate::::(lambda at ../src/node_env_var.cc:203:31)`, src/node_env_var.cc:203 -/
 def RealEnvStore.Enumerate.lambda_203 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr (this +ₚ 8)
-  let t3 : Ptr ← load Ptr unnamed'
-  store this t3
-  let t4 : Ptr ← load Ptr (unnamed' +ₚ 8)
-  store (this +ₚ 8) t4
+  let t1 : Ptr ← load Ptr unnamed'
+  store this t1
+  let t2 : Ptr ← load Ptr (unnamed' +ₚ 8)
+  store (this +ₚ 8) t2
 
 /-- `node::RealEnvStore::Query`, src/node_env_var.cc:163 -/
 def node.RealEnvStore.Query_163 (outside : Outside) (this : Ptr) (key : Ptr) : M Int32 := do

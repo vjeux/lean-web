@@ -23,14 +23,14 @@ import NodeProgram.Gen.SrcNodeErrors5
 import NodeProgram.Gen.SrcReqWrapInlHeader
 import NodeProgram.Gen.SrcStreamWrap
 import NodeProgram.Gen.SrcEnvInlHeader5
-import NodeProgram.Gen.SrcUdpWrap2
 import NodeProgram.Gen.DepsUvSrcUnixPipe2
 import NodeProgram.Gen.SrcHandleWrapHeader
 import NodeProgram.Gen.SrcStreamWrapHeader
+import NodeProgram.Gen.DepsUvSrcUnixStream4
 import NodeProgram.Gen.SrcTcpWrap2
 import NodeProgram.Gen.SrcPipeWrap2
-import NodeProgram.Gen.DepsUvSrcUnixStream4
 import NodeProgram.Gen.SrcStreamBaseInlHeader3
+import NodeProgram.Gen.SrcUdpWrap3
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -547,6 +547,11 @@ def LibuvStreamWrap.ReadStart.operatorCall (outside : Outside) (through : Throug
   let t3 : Ptr ← alloc size_of_v8_Maybe_void -- :239
   node.LibuvStreamWrap.OnUvRead outside through t3 wrap nread' buf'
   errors.TryCatchScope.end_TryCatchScope outside through try_catch
+
+/-- `node::LibuvStreamWrap::ReadStart::::__invoke`, src/stream_wrap.cc:235 -/
+def LibuvStreamWrap.ReadStart.invoke (outside : Outside) (through : Through) (a0 : Ptr) (a1 : Int64) (a2 : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_node_LibuvStreamWrap_ReadStart
+  LibuvStreamWrap.ReadStart.operatorCall outside through t1 a0 a1 a2
 
 /-- `node::LibuvStreamWrap::ReadStart`, src/stream_wrap.cc:228 -/
 def node.LibuvStreamWrap.ReadStart (outside : Outside) (through : Through) (this : Ptr) : M Int32 := do
