@@ -624,6 +624,8 @@ mod tests {
         };
         let run = |jobs: Vec<Job>, processors: usize| {
             let _ = std::fs::remove_file(place.join("order"));
+            // What the run before took would say which comes first.
+            let _ = std::fs::remove_dir_all(place.join("logs"));
             let mut steps = Steps::start();
             let done = steps.at_once(jobs, Share { processors, megabytes: 1000 }, 1, &place.join("logs"));
             let ended: Vec<(String, Ended)> =
