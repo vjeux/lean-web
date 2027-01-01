@@ -62,7 +62,7 @@ def Level.of? : Nat → Option Level
   | 10 => some .ten
   | _ => none
 
-/-- What a reader goes through: the bits before `limit`, and the level that they keep to. `isBrowser` is for what the decoders of browsers do otherwise than the text, `jxl-rs` and `libjxl` (`docs/disagreements.md`). -/
+/-- What a reader goes through: the bits before `limit`, and the level that they keep to. `isBrowser` is for what the decoders of browsers do otherwise than the text, `jxl-rs` and `libjxl` (`docs/disagreements.md`), by their sources (`spec-data/jxl-rs/0.8.0/LICENSE.md`, `spec-data/libjxl/0.13.0/LICENSE.md`). -/
 structure Input where
   data : ByteArray
   limit : Nat

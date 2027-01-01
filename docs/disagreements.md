@@ -970,6 +970,7 @@ What browsers do with GIF files otherwise than the text (July 31 1990), or where
 | `gif/interlaced-and-cut` | The rows of an interlaced image come in four passes (appendix E), and nothing says what stands in the place of those that are not there | In the first image of a file each row fills others until theirs come: those below it in Chromium, and in Firefox and WebKit up to three above it, too | |
 | `gif/control-and-unknown-block` | A block with a label below 0x80 draws something, and ends what the control in front of it is for (§12, §23) | The control is for the next image | |
 | – | What stands behind End of Information or the last pixel of an image means nothing (appendix F) | In Firefox a sub-block of 59 bytes, which is the number of the trailer, ends the file there | |
+| – | Nothing of a file that ends behind its logical screen (§18), but that a trailer is asked for (§27) | Chromium and Firefox show nothing. Of WebKit it is still to be asked: from how many bytes on does a file that has a header and no image show anything (`naturalWidth` of files of 13, 14 and a few more bytes)? | `webkit` |
 | – | A file is as large as its logical screen says (§18) | No browser shows one of 2 GB and more, with four bytes for each pixel | |
 
 ## PNG 3, the third edition

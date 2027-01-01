@@ -1,3 +1,5 @@
+/- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at http://mozilla.org/MPL/2.0/. Here it is in
+`spec-data/firefox/162.0.2/LICENSE.md`. What is for Chromium and for WebKit is ported from their own files, and is under the notices in `spec-data/wuffs/0.3.3/`, `spec-data/skia/m159/`, `spec-data/chromium/159.0.8154.112/` and `spec-data/webkit/2413/`, which say what is from where. -/
 import Compression.Lzw.Expand
 import Images.Gif.Decode
 import Images.Png.Browser.Frames
@@ -349,8 +351,8 @@ def read? (data : ByteArray) : Option Read := do
   let count := if 128 ≤ bits then 2 ^ (bits % 8 + 1) else 0
   let isOld := data.extract 0 6 = "GIF87a".toUTF8
   guard (isOld || data.extract 0 6 = "GIF89a".toUTF8)
-  -- A file of fewer bytes than the longest signature of a format isn't looked at (`ScalableImageDecoder::create`).
-  guard (14 ≤ data.size)
+  -- Not yet: from how many bytes on does a file that has a header and no image show anything (`naturalWidth` of files of 13, 14 and a few more bytes)? Here it does as soon as its header is whole.
+  guard (has data 0 13)
   let (width, height) := (wordAt data 6, wordAt data 8)
   let start : State := { out := { width, height }, width, height }
   let out ← if has data 13 (3 * count) then blocks data isOld (colorsAt data 13 count 0) (data.size + 1) (13 + 3 * count) start else some start.out

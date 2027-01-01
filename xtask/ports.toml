@@ -48,6 +48,19 @@ notice = "subprojects/raster/spec-data/chromium/159.0.8154.112/LICENSE.md"
 "subprojects/raster/lean/Raster/Blink/Playback.lean" = ["cc/paint/paint_op_buffer.cc", "cc/paint/scoped_raster_flags.cc", "third_party/blink/renderer/platform/graphics/compositing/paint_chunks_to_cc_layer.cc"]
 
 [[port]]
+program = "chromium"
+version = "159.0.8154.112"
+license = "BSD-3-Clause"
+notice = "subprojects/images/spec-data/chromium/159.0.8154.112/LICENSE.md"
+[port.modules]
+"subprojects/images/lean/Images/Bmp/Browser.lean" = ["bmp_image_reader.cc", "ico_image_decoder.cc"]
+"subprojects/images/lean/Images/Gif/Browser.lean" = ["skia_image_decoder_base.cc"]
+"subprojects/images/lean/Images/Png/Browser/Color.lean" = ["decoding_image_generator.cc"]
+"subprojects/images/lean/Images/Png/Browser/Frames.lean" = ["skia_image_decoder_base.cc"]
+"subprojects/images/lean/Images/Png/Browser/Shown.lean" = ["skia_image_decoder_base.cc"]
+"subprojects/images/lean/Heif/Property.lean" = ["avif_image_decoder.cc"]
+
+[[port]]
 program = "chromium-compression"
 version = "159.0.8154.112"
 license = "BSD-3-Clause"
@@ -58,18 +71,6 @@ notice = "subprojects/compression/spec-data/chromium-compression/159.0.8154.112/
 "subprojects/compression/lean/Compression/Encoders/Given.lean" = ["compression_format.cc"]
 
 [[port]]
-program = "chromium-images"
-version = "159.0.8154.112"
-license = "BSD-3-Clause"
-notice = "subprojects/images/spec-data/chromium-images/159.0.8154.112/LICENSE.md"
-open = "images writes its notice, asked Jan 1 2027"
-[port.modules]
-"subprojects/images/lean/Images/Bmp/Browser.lean" = ["SkBmpRustCodec.cpp", "bmp_image_reader.cc", "ico_image_decoder.cc"]
-"subprojects/images/lean/Images/Gif/Browser.lean" = ["SkCodec.cpp", "SkWuffsCodec.cpp", "skia_image_decoder_base.cc"]
-"subprojects/images/lean/Images/Png/Browser/Frames.lean" = ["SkCodec.cpp", "SkPngRustCodec.cpp", "skia_image_decoder_base.cc"]
-"subprojects/images/lean/Images/Png/Browser/Shown.lean" = ["SkPngCodecBase.cpp", "SkPngRustCodec.cpp", "skia_image_decoder_base.cc"]
-
-[[port]]
 program = "chromium-zstd"
 version = "159.0.8154.112"
 license = "BSD-3-Clause"
@@ -77,6 +78,15 @@ notice = "subprojects/compression/spec-data/chromium-zstd/159.0.8154.112/LICENSE
 [port.modules]
 "subprojects/compression/lean/Compression/Zstd/Loose.lean" = ["lib/common/bitstream.h", "lib/decompress/huf_decompress.c"]
 "subprojects/compression/lean/Compression/Zstd/Wrapped.lean" = ["lib/common/entropy_common.c"]
+
+[[port]]
+program = "crabbyavif"
+version = "c6cd448"
+license = "Apache-2.0"
+notice = "subprojects/images/spec-data/crabbyavif/c6cd448/LICENSE.md"
+[port.modules]
+"subprojects/images/lean/Heif/Mini.lean" = ["src/parser/mp4box.rs"]
+"subprojects/images/lean/Heif/Transform.lean" = ["src/internal_utils/sampletransform.rs"]
 
 [[port]]
 program = "fdlibm"
@@ -97,6 +107,19 @@ open = "asked vjeux, Jan 1 2027"
 "subprojects/crypto/lean/Crypto/Pkix/Search.lean" = ["security/certverifier/CertVerifier.cpp", "security/certverifier/NSSCertDBTrustDomain.cpp"]
 
 [[port]]
+program = "firefox"
+version = "162.0.2"
+license = "MPL-2.0"
+notice = "subprojects/images/spec-data/firefox/162.0.2/LICENSE.md"
+open = "Q48 with vjeux, Jan 1 2027"
+[port.modules]
+"subprojects/images/lean/Images/Bmp/Browser.lean" = ["nsBMPDecoder.cpp", "nsICODecoder.cpp"]
+"subprojects/images/lean/Images/Gif/Browser.lean" = ["Decoder.cpp", "SurfaceFilters.h", "nsGIFDecoder2.cpp"]
+"subprojects/images/lean/Images/Png/Browser/Color.lean" = ["Swizzle.cpp"]
+"subprojects/images/lean/Images/Png/Browser/Frames.lean" = ["Decoder.cpp", "SurfaceFilters.h", "imgFrame.cpp", "nsPNGDecoder.cpp"]
+"subprojects/images/lean/Images/Png/Browser/Shown.lean" = ["EXIF.cpp", "SurfaceFilters.h", "nsPNGDecoder.cpp"]
+
+[[port]]
 program = "firefox-compression"
 version = "162.0.2"
 license = "MPL-2.0"
@@ -108,17 +131,13 @@ open = "Q48 with vjeux, Jan 1 2027"
 "subprojects/compression/lean/Compression/Encoders/Firefox.lean" = ["CompressionStream.cpp", "FormatBrotli.cpp", "FormatZlib.cpp"]
 
 [[port]]
-program = "firefox-images"
-version = "162.0.2"
+program = "firefox-compression"
+version = "162.0.2-coding"
 license = "MPL-2.0"
-notice = "subprojects/images/spec-data/firefox-images/162.0.2/LICENSE.md"
-open = "Q48 with vjeux, Jan 1 2027"
+notice = "subprojects/compression/spec-data/firefox-compression/162.0.2/LICENSE.md"
+open = "`buffersOf` follows Firefox's `nsHTTPCompressConv.cpp` by its author's word, which the module does not name; Q48 with vjeux, Jan 1 2027"
 [port.modules]
-"subprojects/images/lean/Images/Bmp/Browser.lean" = ["nsBMPDecoder.cpp", "nsICODecoder.cpp"]
-"subprojects/images/lean/Images/Gif/Browser.lean" = ["Decoder.cpp", "GIFImageDecoder.cpp", "SurfaceFilters.h", "nsGIFDecoder2.cpp"]
-"subprojects/images/lean/Images/Png/Browser/Color.lean" = ["Swizzle.cpp"]
-"subprojects/images/lean/Images/Png/Browser/Frames.lean" = ["Decoder.cpp", "SurfaceFilters.h", "imgFrame.cpp", "nsPNGDecoder.cpp"]
-"subprojects/images/lean/Images/Png/Browser/Shown.lean" = ["SurfaceFilters.h", "nsPNGDecoder.cpp"]
+"subprojects/compression/lean/Compression/Coding.lean" = ["nsHTTPCompressConv.cpp"]
 
 [[port]]
 program = "fontations-ift"
@@ -145,13 +164,24 @@ notice = "subprojects/fonts/spec-data/harfbuzz/15.2.0/LICENSE.md"
 "subprojects/fonts/lean/Fonts/Cff/Table.lean" = ["hb-subset-cff2.cc"]
 
 [[port]]
-program = "image-rs"
-version = "0.25"
+program = "image-crate"
+version = "0.25.10"
 license = "MIT"
-notice = "subprojects/images/spec-data/image-rs/0.25/LICENSE.md"
-open = "images writes its notice, asked Jan 1 2027"
+notice = "subprojects/images/spec-data/image-crate/0.25.10/LICENSE.md"
 [port.modules]
 "subprojects/images/lean/Images/Bmp/Browser.lean" = ["codecs/bmp/decoder.rs"]
+
+[[port]]
+program = "jxl-rs"
+version = "0.8.0"
+license = "BSD-3-Clause"
+notice = "subprojects/images/spec-data/jxl-rs/0.8.0/LICENSE.md"
+[port.modules]
+"subprojects/images/lean/JpegXl/Decode.lean" = ["frame/modular/mod.rs"]
+"subprojects/images/lean/JpegXl/Feature.lean" = ["features/patches.rs"]
+"subprojects/images/lean/JpegXl/Matrix.lean" = ["frame/quant_weights.rs"]
+"subprojects/images/lean/JpegXl/Modular.lean" = ["frame/modular/transforms/palette.rs"]
+"subprojects/images/lean/JpegXl/VarDct.lean" = ["frame/modular/mod.rs"]
 
 [[port]]
 program = "lcms2"
@@ -165,16 +195,74 @@ notice = "subprojects/raster/spec-data/lcms2/2.16/LICENSE.md"
 "subprojects/raster/lean/Raster/Color/Lcms/Transform.lean" = ["cmsopt.c"]
 
 [[port]]
+program = "libjpeg-turbo"
+version = "3.2.2"
+license = "IJG AND Zlib"
+notice = "subprojects/images/spec-data/libjpeg-turbo/3.2.2/LICENSE.md"
+open = "the license of the Independent JPEG Group is a permissive one that spec 003 FR14 does not name: Q48 with vjeux, Jan 1 2027"
+[port.modules]
+"subprojects/images/lean/Images/Jpeg/Libjpeg/Coders.lean" = ["jdarith.c", "jdhuff.c", "jdlhuff.c", "jdphuff.c", "jstdhuff.c"]
+"subprojects/images/lean/Images/Jpeg/Libjpeg/Colors.lean" = ["jdcolext.c", "jdcolor.c", "jdsample.c"]
+"subprojects/images/lean/Images/Jpeg/Libjpeg/Reader.lean" = ["jdapimin.c", "jdinput.c", "jdmarker.c"]
+"subprojects/images/lean/Images/Jpeg/Libjpeg/Samples.lean" = ["jidctint-avx2.asm", "jidctint-sse2.asm", "jidctint.c"]
+"subprojects/images/lean/Images/Jpeg/Libjpeg/Scans.lean" = ["jdcoefct.c", "jddiffct.c", "jdinput.c", "jdlossls.c", "jdmaster.c"]
+"subprojects/images/lean/Images/Jpeg/Libjpeg/Shown.lean" = ["jdapistd.c", "jdcoefct.c", "jdsample.c"]
+
+[[port]]
+program = "libjxl"
+version = "0.13.0"
+license = "BSD-3-Clause"
+notice = "subprojects/images/spec-data/libjxl/0.13.0/LICENSE.md"
+[port.modules]
+"subprojects/images/lean/JpegXl/Decode.lean" = ["dec_modular.cc"]
+"subprojects/images/lean/JpegXl/Feature.lean" = ["dec_patch_dictionary.cc"]
+"subprojects/images/lean/JpegXl/Jpeg.lean" = ["dec_group.cc", "jpeg/dec_jpeg_data_writer.cc"]
+"subprojects/images/lean/JpegXl/Matrix.lean" = ["quant_weights.cc"]
+"subprojects/images/lean/JpegXl/Modular.lean" = ["modular/encoding/encoding.cc"]
+"subprojects/images/lean/JpegXl/VarDct.lean" = ["dec_modular.cc"]
+
+[[port]]
 program = "libpng"
-version = "1.6"
+version = "1.6.40"
 license = "libpng-2.0"
-notice = "subprojects/images/spec-data/libpng/1.6/LICENSE.md"
-open = "images writes its notice; its license is libpng-2.0, a zlib-like one that spec 003 FR14 does not name: Q48 with vjeux, Jan 1 2027"
+notice = "subprojects/images/spec-data/libpng/1.6.40/LICENSE.md"
+open = "the license of libpng is one like zlib's that spec 003 FR14 does not name: Q48 with vjeux, Jan 1 2027"
+[port.modules]
+"subprojects/images/lean/Images/Png/Browser/Color.lean" = ["png.c"]
+"subprojects/images/lean/Images/Png/Browser/Embedded.lean" = ["png.c", "pngrutil.c"]
+"subprojects/images/lean/Images/Png/Browser/Inflate.lean" = ["pngpread.c"]
+"subprojects/images/lean/Images/Png/Browser/Shown.lean" = ["png.c", "pngrutil.c"]
+
+[[port]]
+program = "libpng"
+version = "1.6.59"
+license = "libpng-2.0"
+notice = "subprojects/images/spec-data/libpng/1.6.59/LICENSE.md"
+open = "the license of libpng is one like zlib's that spec 003 FR14 does not name: Q48 with vjeux, Jan 1 2027"
 [port.modules]
 "subprojects/images/lean/Images/Png/Browser/Color.lean" = ["png.c"]
 "subprojects/images/lean/Images/Png/Browser/Embedded.lean" = ["png.c", "pngrutil.c"]
 "subprojects/images/lean/Images/Png/Browser/Frames.lean" = ["pngpread.c", "pngrutil.c"]
+"subprojects/images/lean/Images/Png/Browser/Inflate.lean" = ["pngpread.c"]
 "subprojects/images/lean/Images/Png/Browser/Shown.lean" = ["pngpread.c", "pngrtran.c", "pngrutil.c"]
+
+[[port]]
+program = "libsoup"
+version = "of WebKit 2026-12-08"
+license = "LGPL-2.1-or-later"
+notice = "subprojects/compression/spec-data/webkit-compression/2026-12-08/LICENSE.md"
+open = "`undoInCalls` follows libsoup's decoder by its author's word; libsoup is under the LGPL: Q48 with vjeux, Jan 1 2027"
+[port.modules]
+"subprojects/compression/lean/Compression/Coding.lean" = ["soup-content-decoder.c"]
+
+[[port]]
+program = "libwebp"
+version = "1.6.0"
+license = "BSD-3-Clause"
+notice = "subprojects/images/spec-data/libwebp/1.6.0/LICENSE.md"
+[port.modules]
+"subprojects/images/lean/Images/Webp/Decode.lean" = ["src/dec/io_dec.c", "src/dsp/upsampling.c", "src/dsp/yuv.h"]
+"subprojects/images/lean/Images/Webp/Lossless.lean" = ["src/dec/vp8l_dec.c"]
 
 [[port]]
 program = "llhttp"
@@ -227,14 +315,14 @@ notice = "subprojects/raster/spec-data/optimized-routines/v26.07/LICENSE.md"
 "subprojects/raster/lean/Raster/LibmWide.lean" = ["math/exp_data.c", "math/pow.c", "math/pow_log_data.c"]
 
 [[port]]
-program = "png-rs"
-version = "0.18"
+program = "png-crate"
+version = "0.18.1"
 license = "MIT"
-notice = "subprojects/images/spec-data/png-rs/0.18/LICENSE.md"
-open = "images writes its notice, asked Jan 1 2027"
+notice = "subprojects/images/spec-data/png-crate/0.18.1/LICENSE.md"
 [port.modules]
 "subprojects/images/lean/Images/Png/Browser/Embedded.lean" = ["decoder/stream.rs"]
-"subprojects/images/lean/Images/Png/Browser/Shown.lean" = ["decoder/mod.rs", "decoder/stream.rs", "decoder/unfiltering_buffer.rs"]
+"subprojects/images/lean/Images/Png/Browser/Frames.lean" = ["decoder/mod.rs", "decoder/read_decoder.rs", "decoder/stream.rs"]
+"subprojects/images/lean/Images/Png/Browser/Shown.lean" = ["common.rs", "decoder/mod.rs", "decoder/stream.rs", "decoder/unfiltering_buffer.rs", "decompress.rs"]
 
 [[port]]
 program = "qcms"
@@ -282,6 +370,18 @@ notice = "subprojects/raster/spec-data/skia/m159/LICENSE.md"
 "subprojects/raster/lean/Raster/Skia/Stroker.lean" = ["src/core/SkStroke.cpp", "src/core/SkStrokerPriv.cpp"]
 
 [[port]]
+program = "skia"
+version = "m159"
+license = "BSD-3-Clause"
+notice = "subprojects/images/spec-data/skia/m159/LICENSE.md"
+[port.modules]
+"subprojects/images/lean/Images/Bmp/Browser.lean" = ["SkBmpRustCodec.cpp"]
+"subprojects/images/lean/Images/Gif/Browser.lean" = ["SkCodec.cpp", "SkWuffsCodec.cpp"]
+"subprojects/images/lean/Images/Png/Browser/Color.lean" = ["SkCodec.cpp"]
+"subprojects/images/lean/Images/Png/Browser/Frames.lean" = ["SkBlitRow_opts.h", "SkCodec.cpp", "SkPngRustCodec.cpp", "SkRasterPipeline_opts.h"]
+"subprojects/images/lean/Images/Png/Browser/Shown.lean" = ["SkExif.cpp", "SkHdrAgtm.cpp", "SkPngCodecBase.cpp", "SkPngRustCodec.cpp"]
+
+[[port]]
 program = "skrifa"
 version = "0.49.0"
 license = "MIT"
@@ -311,6 +411,43 @@ notice = "spec-data/v8/14.6.202.34/LICENSE.md"
 "lean/EcmaEngine/V8/Power.lean" = ["src/numbers/ieee754.cc"]
 
 [[port]]
+program = "webkit"
+version = "2413"
+license = "BSD-3-Clause"
+notice = "subprojects/images/spec-data/webkit/2413/LICENSE.md"
+[port.modules]
+"subprojects/images/lean/Images/Bmp/Browser.lean" = ["BMPImageReader.cpp", "ICOImageDecoder.cpp"]
+
+[[port]]
+program = "webkit"
+version = "2413"
+license = "BSD-2-Clause"
+notice = "subprojects/images/spec-data/webkit/2413/LICENSE.md"
+[port.modules]
+"subprojects/images/lean/Images/Gif/Browser.lean" = ["GIFImageDecoder.cpp"]
+"subprojects/images/lean/Images/Png/Browser/Frames.lean" = ["ImageBackingStore.h"]
+"subprojects/images/lean/Images/Png/Browser/Shown.lean" = ["ImageBackingStore.h"]
+
+[[port]]
+program = "webkit"
+version = "2413"
+license = "MPL-1.1 OR GPL-2.0-or-later OR LGPL-2.1-or-later"
+notice = "subprojects/images/spec-data/webkit/2413/LICENSE.md"
+open = "Q48 with vjeux, Jan 1 2027"
+[port.modules]
+"subprojects/images/lean/Images/Gif/Browser.lean" = ["GIFImageReader.cpp"]
+
+[[port]]
+program = "webkit"
+version = "2413"
+license = "MPL-1.1 OR GPL-2.0-only OR LGPL-2.1-or-later"
+notice = "subprojects/images/spec-data/webkit/2413/LICENSE.md"
+open = "Q48 with vjeux, Jan 1 2027"
+[port.modules]
+"subprojects/images/lean/Images/Png/Browser/Frames.lean" = ["PNGImageDecoder.cpp"]
+"subprojects/images/lean/Images/Png/Browser/Shown.lean" = ["PNGImageDecoder.cpp"]
+
+[[port]]
 program = "webkit-compression"
 version = "2026-12-08"
 license = "BSD-2-Clause"
@@ -320,60 +457,21 @@ notice = "subprojects/compression/spec-data/webkit-compression/2026-12-08/LICENS
 "subprojects/compression/lean/Compression/Encoders/WebKit.lean" = ["CompressionStreamEncoder.cpp", "ZStream.cpp"]
 
 [[port]]
-program = "webkit-images"
-version = "89ba57fa"
-license = "BSD-2-Clause"
-notice = "subprojects/images/spec-data/webkit-images/89ba57fa/LICENSE.md"
-open = "images writes its notice, asked Jan 1 2027"
+program = "windows-rs"
+version = "74"
+license = "MIT"
+notice = "subprojects/images/spec-data/windows-rs/74/LICENSE.md"
 [port.modules]
-"subprojects/images/lean/Images/Bmp/Browser.lean" = ["BMPImageReader.cpp", "ICOImageDecoder.cpp"]
-
-[[port]]
-program = "webkit-images-gif"
-version = "89ba57fa"
-license = "MPL-1.1/GPL-2.0/LGPL-2.1"
-notice = "subprojects/images/spec-data/webkit-images/89ba57fa/LICENSE.md"
-open = "its header names MPL 1.1, GPL 2.0 and LGPL 2.1; asked vjeux, Jan 1 2027"
-[port.modules]
-"subprojects/images/lean/Images/Gif/Browser.lean" = ["GIFImageReader.cpp"]
-
-[[port]]
-program = "webkit-images-png"
-version = "89ba57fa"
-license = "LGPL-2.0-or-later"
-notice = "subprojects/images/spec-data/webkit-images/89ba57fa/LICENSE.md"
-open = "its header names the LGPL; images writes its notice, asked vjeux, Jan 1 2027"
-[port.modules]
-"subprojects/images/lean/Images/Png/Browser/Frames.lean" = ["PNGImageDecoder.cpp"]
-"subprojects/images/lean/Images/Png/Browser/Shown.lean" = ["PNGImageDecoder.cpp"]
+"subprojects/images/lean/Images/Gen/Bmp/Structures.lean" = ["metadata/win32/wingdi.rdl"]
 
 [[port]]
 program = "wuffs"
-version = "0.3.6"
+version = "0.3.3"
 license = "Apache-2.0"
-notice = "subprojects/images/spec-data/wuffs/0.3.6/LICENSE.md"
-open = "images writes its notice, asked Jan 1 2027"
+notice = "subprojects/images/spec-data/wuffs/0.3.3/LICENSE.md"
 [port.modules]
 "subprojects/images/lean/Images/Gif/Browser.lean" = ["std/gif/decode_gif.wuffs", "std/lzw/decode_lzw.wuffs"]
 
-
-[[port]]
-program = "firefox-compression"
-version = "162.0.2-coding"
-license = "MPL-2.0"
-notice = "subprojects/compression/spec-data/firefox-compression/162.0.2/LICENSE.md"
-open = "`buffersOf` follows Firefox's `nsHTTPCompressConv.cpp` by its author's word, which the module does not name; Q48 with vjeux, Jan 1 2027"
-[port.modules]
-"subprojects/compression/lean/Compression/Coding.lean" = ["nsHTTPCompressConv.cpp"]
-
-[[port]]
-program = "libsoup"
-version = "of WebKit 2026-12-08"
-license = "LGPL-2.1-or-later"
-notice = "subprojects/compression/spec-data/webkit-compression/2026-12-08/LICENSE.md"
-open = "`undoInCalls` follows libsoup's decoder by its author's word; libsoup is under the LGPL: Q48 with vjeux, Jan 1 2027"
-[port.modules]
-"subprojects/compression/lean/Compression/Coding.lean" = ["soup-content-decoder.c"]
 # Modules that name a source file of a program and follow nothing of it.
 [mentions."lean/NodeHost/Base64.lean"]
 files = ["simdutf.h"]

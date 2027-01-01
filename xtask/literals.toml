@@ -348,6 +348,9 @@
 "0xc6858e06b70404e9cd9e3ecb662395b4429c648139053fb521f828af606b4d3dbaa14b5e77efe75928fe1dc127a2ffa8de3348b3c1856a429bf97e7e31c2e5bd66" = "P-521: the x of its base point, as SP 800-186 gives it; compared with OpenSSL's parameters of the curve"
 "0x11839296a789a3bc0045c8a5fb42c7d1bd998f54449579b446817afbd17273e662c97ee72995ef42640c550b9013fad0761353c7086a272c24088be94769fd16650" = "P-521: the y of its base point, as SP 800-186 gives it; compared with OpenSSL's parameters of the curve"
 "0x1fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffa51868783bf2f966b7fcc0148f709a5d03bb5c9b8899c47aebb6fb71e91386409" = "P-521: the order of its group, as SP 800-186 gives it; compared with OpenSSL's parameters of the curve"
+"1,55851,434,1" = "the ISBN of a book in the README of the Independent JPEG Group, which its license asks to keep as it is"
+"0,442,1272,1" = "another ISBN there"
+"2000,2002,2004,2006,2018" = "years of the copyright of libpng, in its license"
 "500,502,503,504" = "RFC 5861 §4: the errors for which an answer that is no longer fresh may be given"
 
 [bytes]

@@ -1,3 +1,4 @@
+/- Ported from the crate `png` 0.18.1 and from libpng 1.6.59 and 1.6.40, and under their licenses, which are in `spec-data/png-crate/0.18.1/LICENSE.md`, `spec-data/libpng/1.6.59/LICENSE.md` and `spec-data/libpng/1.6.40/LICENSE.md`. -/
 import Compression.Adler32
 import Compression.Crc32
 import Compression.Zlib

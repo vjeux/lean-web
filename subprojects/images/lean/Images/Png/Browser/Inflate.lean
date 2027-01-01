@@ -1,3 +1,4 @@
+/- Ported from libpng 1.6.59 and 1.6.40, and under their license, which is in `spec-data/libpng/1.6.59/LICENSE.md` and `spec-data/libpng/1.6.40/LICENSE.md`. -/
 import Compression.Decoders.Inflate
 
 /-!

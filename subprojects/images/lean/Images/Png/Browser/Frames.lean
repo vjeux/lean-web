@@ -1,3 +1,6 @@
+/- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at http://mozilla.org/MPL/2.0/. Here it is in
+`spec-data/firefox/162.0.2/LICENSE.md`. What is for Chromium and for WebKit and what is from libpng is ported from other files, and is under the notices in `spec-data/png-crate/0.18.1/`, `spec-data/skia/m159/`, `spec-data/chromium/159.0.8154.112/`, `spec-data/webkit/2413/`, `spec-data/libpng/1.6.59/`
+and `spec-data/libpng/1.6.40/`, which say what is from where. -/
 import Images.Png.Browser.Shown
 
 /-!

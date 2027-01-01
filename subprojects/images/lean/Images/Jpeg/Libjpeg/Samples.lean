@@ -1,3 +1,4 @@
+/- Ported from libjpeg-turbo 3.2.2, and under its licenses, which are in `spec-data/libjpeg-turbo/3.2.2/LICENSE.md` with what is changed. This software is based in part on the work of the Independent JPEG Group. -/
 import Images.Jpeg.Libjpeg.Numbers
 
 /-!

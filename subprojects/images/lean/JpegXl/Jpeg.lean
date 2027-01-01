@@ -498,7 +498,7 @@ def denominator : Float := binary16 0x1004
 /-- How many bits stand behind the point where a part of the luma is taken from another channel. -/
 def places : Nat := 11
 
-/-- How much of a coefficient of the luma is in that of another channel, in whole numbers. Annex A leaves this open, and what comes out has to be what the encoder took away: this is what `libjxl` does.
+/-- How much of a coefficient of the luma is in that of another channel, in whole numbers. Annex A leaves this open, and what comes out has to be what the encoder took away: this is what `libjxl` does (`spec-data/libjxl/0.13.0/LICENSE.md`).
 `own` and `luma` are what the two channels are divided by at this place, and `factor` is what `XFromY` or `BFromY` have. -/
 def share (factor : Int) (own luma : Nat) (n : Int) : Int :=
   let half : Int := 2 ^ (places - 1)

@@ -33,7 +33,7 @@ deriving Repr, DecidableEq, Inhabited
 def Nclx.unsaid : Nclx := { primaries := 1, transfer := 13, «matrix» := 5, isFull := true }
 
 /-- The same for the numbers that say nothing: 2 stands for that, and a reader may take the default then (ISO/IEC 23000-22, 7.3.6.4). Beside a profile the first two are 2, for the profile says them (ISO/IEC 23008-12, 6.5.5.1).
-Each of the three is replaced by itself, as Chromium does it (its `GetColorSpace`; file 435): what a file says of the others stays. -/
+Each of the three is replaced by itself, as Chromium does it (its `GetColorSpace`, under `spec-data/chromium/159.0.8154.112/LICENSE.md`; file 435): what a file says of the others stays. -/
 def Nclx.known (own : Nclx) : Nclx :=
   let or (n unsaid : Nat) : Nat := if n = 2 then unsaid else n
   { own with primaries := or own.primaries unsaid.primaries, transfer := or own.transfer unsaid.transfer, «matrix» := or own.matrix unsaid.matrix }

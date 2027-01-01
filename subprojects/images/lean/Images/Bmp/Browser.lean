@@ -1,3 +1,6 @@
+/- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at http://mozilla.org/MPL/2.0/. Here it is in
+`spec-data/firefox/162.0.2/LICENSE.md`. What is for Chromium and for WebKit is ported from their own files, and is under the notices in `spec-data/image-crate/0.25.10/`, `spec-data/skia/m159/`, `spec-data/chromium/159.0.8154.112/` and `spec-data/webkit/2413/`, which say what is
+from where. -/
 import Images.Bmp.Decode
 import Images.Ico.File
 
@@ -93,7 +96,8 @@ def tableAt (data : ByteArray) (i each count : Nat) : Array UInt32 :=
 def masksAt (data : ByteArray) (i : Nat) (hasAlpha : Bool) : Masks :=
   { red := number data i 4, green := number data (i + 4) 4, blue := number data (i + 8) 4, alpha := if hasAlpha then number data (i + 12) 4 else 0 }
 
-/-- How many pixels a picture can have in the two browsers that come from WebKit: `ImageBackingStore::isOverSize` and `ImageDecoder::SizeCalculationMayOverflow`. -/
+/-- How many pixels a picture can have, for none of the browsers showed one of 2²⁹: a GIF file of 16,384 × 32,767 pixels has a size in each of them, and one of 16,384 × 32,768 is refused by Chromium and WebKit, and has nothing to draw in Firefox. It is the same
+between 23,170 × 23,170 and 23,171 × 23,170. -/
 def mostPixels : Nat := 2 ^ 29 - 1
 
 def plain (bits : Nat) (alpha : Nat := 0) : Masks := { plainMasks bits with alpha }

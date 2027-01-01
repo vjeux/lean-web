@@ -124,14 +124,14 @@ def small_files_are_shown_as_by_each_browser : Bool := files.all fun (_, text, c
     own.still == seen.still && (seen.frames?.isNone || own == seen)
 #guard small_files_are_shown_as_by_each_browser
 
-/-- spec 066 FR9, FR15: a file with only a header, one that is cut in its first image, one without any image, and the smallest one that WebKit looks at. A size that nobody has room for is refused, or is the size of a picture without pixels. -/
+/-- spec 066 FR9, FR15: a file with only a header, which WebKit isn't asked about yet, one without any image, and one that is cut in its first image. A size that nobody has room for is refused, or is the size of a picture without pixels. -/
 def files_without_an_image_are_refused_or_empty : Bool :=
   let head := "GIF89a".toUTF8 ++ ⟨#[2, 0, 1, 0, 0, 0, 0]⟩
   let size (width height : Nat) : ByteArray := ⟨#[width.toUInt8, (width / 256).toUInt8, height.toUInt8, (height / 256).toUInt8]⟩
   let huge := "GIF89a".toUTF8 ++ size 65535 65535 ++ ⟨#[0, 0, 0, 0x2c, 0, 0, 0, 0]⟩ ++ size 65535 65535 ++ ⟨#[0, 2, 1, 0x2c, 0, 0x3b]⟩
   let still (profile : Profile) (data : ByteArray) : Option (Nat × Nat × Nat × Nat) := (Browser.film? profile data).map fun film => (film.still.width, film.still.height, film.still.pixels.size, film.frames.length)
   let all (data : ByteArray) : List (Option (Nat × Nat × Nat × Nat)) := [still .chromium data, still .firefox data, still .webkit data]
-  all head = [none, none, none] && all (head.push 0x3b) = [some (2, 1, 2, 0), none, some (2, 1, 2, 0)] && all (head ++ ⟨#[0, 0]⟩) = [some (2, 1, 2, 0), none, some (2, 1, 2, 0)] &&
+  (all head).take 2 = [none, none] && all (head.push 0x3b) = [some (2, 1, 2, 0), none, some (2, 1, 2, 0)] && all (head ++ ⟨#[0, 0]⟩) = [some (2, 1, 2, 0), none, some (2, 1, 2, 0)] &&
     all (head ++ ⟨#[0x2c, 0, 0, 0, 0, 2, 0, 1, 0, 0]⟩) = [some (2, 1, 2, 1), some (2, 1, 2, 1), some (2, 1, 2, 1)] && all huge = [none, some (65535, 65535, 0, 0), none]
 #guard files_without_an_image_are_refused_or_empty
 

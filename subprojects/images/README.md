@@ -363,6 +363,8 @@ example (file : ByteArray) (chunks : Array Chunk) (h : datastream.of file = some
 - `lean/Images/` is its library, `Images`. It may import `Compression`, `Raster` and `Codecs`, and Lean's own library. What is in `Gen/` is generated from the text of the standard. `lean/Heif/` is a library of its own, `Heif`, with AVIF and what of HEIF browsers read, which also imports `Mp4`, and `lean/JpegXl/` another one, `JpegXl`.
 - `crates/images-texts/` reads the texts, and `crates/heif-texts/` and `crates/jxl-texts/` those that are sold, whose sentences stand nowhere in this repository. `spec-data/` has the license of each text that is quoted. `tests/` is for its own cases and what its suites are expected to do.
 
+**Licenses.** What the texts leave open and programs decide is ported from these programs, and keeps their licenses: `spec-data/<program>/<version>/LICENSE.md` has each of them with what is from where, for Skia, Chromium, Wuffs, the crates `png` and `image`, Firefox, WebKit, libpng, libjpeg-turbo, libwebp, libjxl, jxl-rs and CrabbyAvif. Some are not as free as the MIT license of the rest: the readers for Firefox are under the Mozilla Public License 2.0. This software is based in part on the work of the Independent JPEG Group.
+
 GIF is a service mark of CompuServe, who own the format: [their notice](spec-data/gif89a/1990-07/LICENSE.md).
 
 To build it and to check it alone, from the root of the repository:
