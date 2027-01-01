@@ -21,8 +21,8 @@ deriving Repr, Inhabited
 
 /-- C.2.3 -/
 def Hybrid.read (logAlphabet : Nat) : M Hybrid := do
+  -- It can be above the other one, and the next two are left out only where the two are the same.
   let exponent ← u (ceilLog2 (logAlphabet + 1))
-  must "C.2.3" (exponent ≤ logAlphabet)
   if exponent = logAlphabet then return { exponent }
   let high ← u (ceilLog2 (exponent + 1))
   must "C.2.3" (high ≤ exponent)
@@ -133,6 +133,7 @@ def shares (logAlphabet : Nat) : M (Array Nat × Nat) := do
   must "C.2.5" (shift ≤ 13)
   let count := (← u8) + 3
   within count
+  -- Outside of the array every number is 0 (C.2.5): so are the ones that are asked for with `getD` here.
   let mut logs : Array Nat := .replicate count 0
   let mut same : Array Nat := .replicate count 0
   let mut omitted : Option (Nat × Nat) := none

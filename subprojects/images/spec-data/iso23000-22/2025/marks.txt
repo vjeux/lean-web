@@ -167,7 +167,7 @@
 6.7/11 head
 6.7/12 Mp4.Track.timeline
 6.7/13 reader
-6.7/14 Heif.Item.picture, Heif.Source.colorsOf
+6.7/14 Heif.Item.picture, Heif.Source.colorsOf, Heif.Nclx.known
 6.7/15 reader
 6.7/16 reader
 6.7/17 head
@@ -286,11 +286,11 @@
 7.3.6.5/4 Heif.aspect?, Heif.Item.picture
 7.3.6.6/1 Heif.channels?
 7.3.6.6/2 Heif.channels?
-7.3.6.6/3 out it is for whoever writes a file, and a reader takes any
-7.3.6.6/4 out it is for whoever writes a file, and a reader takes any
-7.3.6.6/5 out it is for whoever writes a file, and a reader takes any
-7.3.6.6/6 out it is for whoever writes a file, and a reader takes any
-7.3.6.6/7 reader
+7.3.6.6/3 Heif.Image.ofFrame
+7.3.6.6/4 Heif.Image.ofFrame
+7.3.6.6/5 Heif.Image.ofFrame
+7.3.6.6/6 Heif.Image.ofFrame
+7.3.6.6/7 Heif.Image.ofFrame
 7.3.6.7/1 Heif.Aperture.crop?, Heif.Source.lie
 7.3.6.7/2 head
 7.3.6.7/3 Heif.Aperture.crop?
@@ -364,7 +364,7 @@
 7.4.2/3 Heif.File.alphaOf?
 7.4.2/4 reader
 7.4.2/5 out it is for whoever writes a file, and a reader takes any
-7.4.3/1 Heif.Pictures.size?
+7.4.3/1 Heif.Pictures.size?, Heif.Pictures.whole
 7.4.4.1/1 Heif.Pictures.output
 7.4.4.2/1 Heif.light?, Heif.Pictures.output
 7.4.6/1 out it is for whoever writes a file, and a reader takes any

@@ -422,4 +422,16 @@
 424-matrix-16-10.avif	64x64 #ffdc8a cyan green white
 425-matrix-17-10.avif	64x64 clear clear clear clear
 426-seq-dwell.avif	64x64 red green blue white; frames red yellow red, repeated 0 times
-2 of the 426 have no answer of this browser yet.
+427-sato-alpha.avif	64x64 clear clear clear clear
+428-sato-alpha-turned.avif	64x64 clear clear clear clear
+429-sato-pixi-unlike.avif	refused
+430-iovl-alpha.avif	64x64 yellow cyan magenta gray
+431-iovl-alpha-of-both.avif	64x64 yellow cyan magenta gray
+432-iovl-fill.avif	64x64 #fe8000 #fe8000 #fe8000 #fe8000
+433-iovl-fill-p3.avif	64x64 #ff7700 #ff7700 #ff7700 #ff7700
+434-iovl-fill-linear.avif	64x64 #ffbc00 #ffbc00 #ffbc00 #ffbc00
+435-colr-only-matrix-unsaid.avif	64x64 yellow cyan magenta gray
+436-colr-only-primaries-unsaid.avif	64x64 yellow cyan magenta gray
+437-colr-only-transfer-unsaid.avif	64x64 yellow cyan magenta gray
+438-seq-least-offset.avif	64x64 red green blue white; frames red yellow red, repeated for ever
+2 of the 438 have no answer of this browser yet.

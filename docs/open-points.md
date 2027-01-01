@@ -774,6 +774,14 @@ Where the texts that `subprojects/images/` follows (spec 066) leave a decoder wi
 | Microsoft's pages, ICONRESDIR, an entry whose picture has another size than it says | “The width of the icon, in pixels” | Its picture has the size that the entry says, and nothing in it. Firefox takes the size of the picture where it had to look at it (the line above) | The picture that is there, and it is one of `Ico.File.problems` |
 | Microsoft's pages, BITMAPINFOHEADER, masks with gaps between their bits, or that share bits | The bits of a mask “must be contiguous and should not overlap the bits of another mask” | Chromium and WebKit show no bitmap whose masks have gaps, and WebKit none whose masks share bits. Firefox takes the lowest bits that stand together | All of its bits count, and it is one of `Bitmap.problems` |
 
+## AV1 Image File Format (AVIF)
+
+Where AVIF 1.2 leaves a reader without an answer. Chromium 159.0.8154.112 is the only one of the browsers that computes pictures; what it does is from the source of CrabbyAvif, commit c6cd448.
+
+| Where | What the text says | What decoders do | Here |
+|---|---|---|---|
+| `#sato-bit_depth`, a sample of an input that is too large for the numbers of the stack | A file is to name so many bits that every sample of the inputs fits into them. Of a file where one doesn't it says nothing | Chromium's takes the sample as it is, and only what an operator gives is brought into the range | The same (`Transform.Program.at_`) |
+
 ## Gain maps
 
 Where ISO 21496-1 leaves whoever applies a map without an answer (spec 066 FR13). Chromium 159.0.8154.112 is the only one of the browsers with maps in AVIF; what it does is from runs on Dec 31 2026 with the files 328 to 374 of `tests/profiles/heif/features.txt`, on a display without headroom.
@@ -876,6 +884,7 @@ Where the file format leaves a reader without an answer (spec 066 FR5, spec 068 
 | Where | What the text says | What decoders do | Here |
 |---|---|---|---|
 | §8.6.6.4, how long an edit lasts whose duration is 0 | An example that begins with the first frame has one, and shows a whole movie by it. The words for it are about movies with fragments (§8.6.6.1): it is the duration of all samples | All three show all samples (files 312 to 314). They show them for every edit | The duration of all samples, for the last edit of any movie, if it is no pause (`Track.lasting`). In front of another edit it lasts no time |
+| ISO/IEC 14496-12 §8.3.2.3, a width or height of a track that is no whole number of pixels | They are “fixed-point 16.16 values”, and all pictures are scaled to this size. How many pixels that are isn't said | CrabbyAvif leaves the fraction out. The two others: ? | The nearest whole number, and the larger one of two (`Heif.Pictures.whole`) |
 
 ## WebGPU
 

@@ -1720,12 +1720,12 @@ Unicode_Measurement_System_Identifier/prose-2 17a45b7ef57d01f8 images
 Unicode_Measurement_System_Identifier/table-1 43f809a7850bf8ad images
 Unicode_Number_System_Identifier/prose-1 080422326ff27e89 images
 Unicode_Number_System_Identifier/table-1 46cd49a617f3f8c2 images
-Unicode_Properties/prose-1 4d330b8cf1e4a52d images
-Unicode_Properties/prose-2 a3c14414c249ea4f images
+Unicode_Properties/prose-1 018242c51c7e566e images
+Unicode_Properties/prose-2 e548aa4200e033a0 images
 Unicode_Properties/prose-3 9932f9c632c15a2a images
-Unicode_Properties/prose-4 a7fbb748adc5537b images
+Unicode_Properties/prose-4 fa0f9f75e223383c images
 Unicode_Properties/prose-5 85c086e8679de567 images
-Unicode_Properties/requirement-1 c229aa98815a2f29 images
+Unicode_Properties/requirement-1 24131d8817e7df3a images
 Unicode_Properties/table-1 f81eb21a9f1d617e images
 Unicode_Sentence_Break_Suppressions_Identifier/prose-1 5aeebc2d41540d20 images
 Unicode_Sentence_Break_Suppressions_Identifier/table-1 794741074ed28663 images

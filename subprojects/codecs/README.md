@@ -138,7 +138,7 @@ def movie := first? (fileBoxes file).all "moov"
 -- some (1000, 3000)
 ```
 
-`movie?` reads the tables of its tracks: where each sample is, when it is decoded and shown, and by which entry (`Track.samples`); `Track.timeline` is what a track shows by its edits. `Box.meta?` has the items of a file, with their properties, references and groups, and `Meta.bytes` the data of one. A movie in fragments isn't read yet.
+`movie?` reads the tables of a movie's tracks: where each sample is, when it is decoded and shown, and by which entry (`Track.samples`); `Track.timeline` is what a track shows by its edits. `Box.meta?` has the items of a file, with their properties, references and groups, and `Meta.bytes` the data of one. `fullMovie?` gives the movie of a file with all that its fragments add to it (§8.8), and a sample says with which one it came.
 
 What the specification says in its own notation is there as data too: every syntax table, every function in pseudo-code, every table of numbers and every name for a number.
 

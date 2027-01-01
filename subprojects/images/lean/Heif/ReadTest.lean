@@ -99,12 +99,20 @@ def turned (rows : List (List Nat)) : List (List Nat) := (List.range (rows.head?
 
 /-! ## Items -/
 
-/-- spec 066 FR5 (ISO/IEC 23008-12, 6.2 and 6.3; AVIF 2.1): the primary item is shown, also a hidden one, by its codec, whether its data stand in the `MetaBox` or behind it. Files 001, 002 and 005. -/
+/-- spec 066 FR5 (ISO/IEC 23008-12, 6.2 and 6.3; AVIF 2.1): the primary item is shown by its codec, whether its data stand in the `MetaBox` or behind it. Files 001 and 005. -/
 def coded_items_are_decoded : Bool :=
   let samples := [luma, blue, rowsOf 4 (slopeDecoded.getD 2 [])]
-  shown (file [small 1]) matches .ok (1, 8, 8, _) && [file [small 1], file [{ small 1 with flags := 1 }], file [{ small 1 with method := 1 }], file [wide 2, small 1]].all fun data => (match shown data with
+  shown (file [small 1]) matches .ok (1, 8, 8, _) && [file [small 1], file [{ small 1 with method := 1 }], file [wide 2, small 1]].all fun data => (match shown data with
     | .ok (_, _, _, all) => all == samples
     | .error _ => false)
+
+/-- spec 066 FR5 (ISO/IEC 23008-12, 6.4.2): an item that says that it is hidden is for whoever asks for it by its number. Of alternatives the next one is shown, and a browser shows a primary item all the same. File 002. -/
+def hidden_items_are_not_shown : Bool :=
+  let hidden (id : Nat) : Part := { small id with flags := 1 }
+  let of (data : ByteArray) (profile : Profile := .text) (asked : Asked := .still) : Except Stop Nat := do match ← (← open_ data profile).choose asked with | .item id _ => return id | .sequence id _ => return 100 + id
+  let is (own : Except Stop Nat) (n : Nat) : Bool := own.toOption == some n
+  why (file [hidden 1]) == some (.hidden 1) && is (of (file [hidden 1]) { showsHidden := true }) 1 && is (of (file [hidden 1]) .text (.item 1)) 1 && is (of (file [small 1, hidden 2]) .text (.item 2)) 2 && is (of (file [hidden 2, small 1])) 1 &&
+  is (of (file [small 1, hidden 2] [] [("altr", [2, 1])])) 1 && is (of (file [small 1, hidden 2] [] [("altr", [2, 1])]) { showsHidden := true }) 2
 
 /-- spec 066 FR5 (ISO/IEC 23008-12, 6.2, 6.5.2, 6.5.3 and 10.2.2.2; ISO/IEC 14496-12, 8.11.14.1): why a file shows nothing. Files 003, 004, 012, 016, 045, 046, 048, 050 and 051; for 012 and 051 the browsers show the picture. -/
 def files_say_what_is_wrong : Bool :=
@@ -196,10 +204,33 @@ def images_lie_on_each_other : Bool :=
   let black := two [0, 0, 0, 65535] [(-2, 0), (4, 6)]
   let at_ (rows : List (List Nat)) (x y : Nat) : Nat := (rows.getD y []).getD x 1000
   let rows := plane black 0
+  -- Linear light, in which the half of sRGB is less: 0.2158 of all, and 55 of 255.
+  let gray := two [0x8080, 0x8080, 0x8080, 65535] [(-2, 0), (4, 6)]
+  let colored (more : List (Bool × ByteArray)) (fill : List Nat) := file [made "iovl" (body fill 12 10 [(0, 0), (4, 6)]) 12 10 more, small 2, small 3] [("dimg", 1, [2, 3])]
   size black == some (12, 10) && at_ rows 0 0 == at_ luma 2 0 && at_ rows 5 7 == at_ (turned luma) 1 1 && at_ rows 4 5 == at_ luma 6 5 && at_ rows 11 0 == 0 && at_ (plane black 1) 5 0 == 128 &&
   -- White in the colors that no property names: luma 255, no chroma.
   at_ (plane (two [65535, 65535, 65535, 65535] [(-2, 0), (4, 6)]) 0) 11 0 == 255 && at_ (plane (two [65535, 0, 0, 65535] [(-2, 0), (4, 6)]) 0) 11 0 == 76 &&
-  why (file [made "iovl" (body [0, 0, 0, 0] 12 10 [(0, 0)]) 12 10, small 2, small 3] [("dimg", 1, [2, 3])]) == some (.wrong 1)
+  why (file [made "iovl" (body [0, 0, 0, 0] 12 10 [(0, 0)]) 12 10, small 2, small 3] [("dimg", 1, [2, 3])]) == some (.wrong 1) &&
+  at_ (plane gray 0) 11 0 == 128 && at_ (plane (colored [nclx 1 8 5 true] [0x8080, 0x8080, 0x8080, 65535]) 0) 11 0 == 55 && at_ (plane (colored [nclx 1 13 5 true] [0x8080, 0x8080, 0x8080, 65535]) 0) 11 0 == 128 &&
+  -- Red of sRGB by the primaries of P3, where it is no pure red: 0.9175, 0.2003 and 0.1386 (the luma of these is 0.4077). File 433.
+  at_ (plane (colored [nclx 12 13 5 true] [65535, 0, 0, 65535]) 0) 11 0 == 104 && at_ (plane (colored [nclx 1 13 5 true] [65535, 0, 0, 65535]) 0) 11 0 == 76
+
+/-- spec 066 FR5 (ISO/IEC 23000-22, 7.3.5.1; ISO/IEC 23008-12, 6.6.2.2.1, 6.9.1): through an image with transparency one sees what lies below it, as much as its samples say, and with each pixel its own chroma. Where the colors are multiplied already
+they are not multiplied once more, and what is clear on something clear stays clear. Files 430 and 431. -/
+def images_are_seen_through : Bool :=
+  let pixel (v a : Nat) (isPremultiplied : Bool := false) : Image × Bool := ({ width := 1, height := 1, bitDepth := 8, planes := #[v, 100, 200].map fun v => { width := 1, height := 1, samples := #[v.toUInt16] }, alpha? := some (8, { width := 1, height := 1, samples := #[a.toUInt16] }) }, isPremultiplied)
+  let of (fillAlpha : Nat) (all : List (Image × Bool)) : Option (List Nat × Option Nat) := (Image.overlay? 1 1 (#[0, 128, 128], fillAlpha.toUInt16) (Image.nothingOf 5 true 8) (all.map fun one => (one, 0, 0))).map fun one =>
+    (one.planes.toList.map fun p => (p.sample 0 0).toNat, one.alpha?.map fun (_, p) => (p.sample 0 0).toNat)
+  -- A third of 200 and two thirds of 50, and chroma by the same shares from its middle on.
+  of 255 [pixel 50 255, pixel 200 85] == some ([100, 100, 200], none) && of 255 [pixel 200 51] == some ([40, 122, 142], none) && of 255 [pixel 50 255, pixel 60 51 true] == some ([100, 78, 255], none) &&
+  of 255 [pixel 50 255, pixel 200 0] == some ([50, 100, 200], none) && of 255 [pixel 50 51, pixel 200 255] == some ([200, 100, 200], none) &&
+  -- On nothing at all it stays as it is, and two halves are three quarters.
+  of 0 [pixel 200 51] == some ([200, 100, 200], some 51) && of 0 [] == none && (of 0 [pixel 30 102, pixel 60 102]).map (·.2) == some (some 163) &&
+  Image.nothingOf 0 false 10 == #[64, 64, 64] && Image.nothingOf 9 false 8 == #[16, 128, 128] &&
+  -- The same by the boxes of a file, where nothing of the upper image is seen and where all of it is.
+  (let two (own : Part) := file [made "iovl" (join ([u8 0, u8 0] ++ [0, 0, 0, 65535].map u16 ++ [u16 8, u16 8] ++ List.replicate 4 (s16 0))) 8 8, small 2, small 3 [irot 1], { own with properties := own.properties ++ [auxC alphaName] }] [("dimg", 1, [2, 3]), ("auxl", 4, [3])]
+  let rows := plane (two (small 4)) 0
+  rows != luma && rows != turned luma && (rows.zipIdx.all fun (row, y) => row.zipIdx.all fun (v, x) => let (a, b) := ((luma.getD y []).getD x 0, ((turned luma).getD y []).getD x 0); min a b ≤ v && v ≤ max a b))
 
 /-! ## Expressions (AVIF 4.2.3) -/
 
@@ -234,8 +265,45 @@ def images_are_computed : Bool :=
   -- Two images of 8 bits make one of 16 (A.1): 256 times the first, and the second.
   plane (made_ [2, 5, 0, 0, 0, 1, 0, 1, 130, 2, 128] 16 [small 2, small 3]) 0 == luma.map (·.map (· * 257)) &&
   -- Beyond the largest sample, and with a narrow range beyond the largest one that stands for a color.
-  plane (made_ [1, 3, 1, 0, 1, 0, 128] 8 [small 2]) 0 == luma.map (·.map fun _ => 255) && plane (made_ [1, 3, 1, 0, 1, 0, 128] 8 [small 2] [nclx 1 13 6 false]) 0 == luma.map (·.map fun _ => 235) &&
-  why (made_ [1, 1, 2] 8 [small 2]) == some .invalidFile && why (made_ [0x41, 1, 1] 8 [small 2]) == some (.unknown 1) && why (made_ [1, 3, 1, 2, 128] 8 [small 2, wide 3]) == some (.wrong 1)
+  let large (more : List (Bool × ByteArray) := []) := made_ [1, 3, 1, 0, 1, 0, 128] 8 [small 2] more
+  plane (large) 0 == luma.map (·.map fun _ => 255) && plane (large [nclx 1 13 6 false]) 0 == luma.map (·.map fun _ => 235) && plane (large [nclx 1 13 6 false]) 1 == blue.map (·.map fun _ => 240) &&
+  -- Green, blue and red have the same range.
+  [0, 1, 2].all (fun p => (plane (large [nclx 1 13 0 false]) p).all (·.all (· == 235))) &&
+  why (made_ [1, 1, 2] 8 [small 2]) == some .invalidFile && why (made_ [0x41, 1, 1] 8 [small 2]) == some (.unknown 1) && why (made_ [1, 3, 1, 2, 128] 8 [small 2, wide 3]) == some (.wrong 1) &&
+  -- An image has the channels that it says, all of so many bits. One of transparency is none of the colors. File 429.
+  (let own (pixi_ : Bool × ByteArray) := file [{ made "sato" ⟨#[1, 1, 1]⟩ 8 8 [pixi_] with method := 1 }, small 2] [("dimg", 1, [2])]
+  let named (all : List Nat) : Bool × ByteArray := (false, full "pixi" 0 1 (join (u8 all.length :: all.map (fun _ => u8 8) ++ all.map fun n => u8 (n * 32))))
+  plane (own (pixi [8, 8, 8])) 0 == luma && why (own (pixi [8])) == some (.wrong 1) && why (own (pixi [8, 8])) == some (.wrong 1) && why (own (pixi [8, 8, 8, 8])) == some (.wrong 1) && why (own (pixi [8, 10, 10])) == some (.unknown 1) &&
+  why (own (pixi [])) == some (.wrong 1) && plane (own (named [2, 3, 4, 5])) 0 == luma && why (own (named [2, 3, 5])) == some (.wrong 1)) &&
+  -- A sample that is larger than the numbers of the stack counts as it is, and what an operator gives is one of these.
+  plane (made_ [0, 1, 1] 8 [small 2]) 0 == luma && plane (made_ [0, 3, 1, 0, 0, 128] 8 [small 2]) 0 == luma.map (·.map (min 127)) && result 8 [.sample 1, .constant 127, .binary .and] == 72 && result 8 [.sample 1, .constant (-1), .binary .and] == 127
+
+/-- spec 066 FR5 (AVIF 4.2.3.1; ITU-T H.273, equations 27 to 38): from where to where each plane goes, by the range of the colors and by their matrix. -/
+def samples_have_a_range : Bool :=
+  let of (matrix : Nat) (isFull : Bool) (bits : Nat) := Transform.ranges { primaries := 1, transfer := 13, «matrix» := matrix, isFull } bits
+  of 0 true 8 == [(0, 255), (0, 255), (0, 255)] && of 0 false 8 == [(16, 235), (16, 235), (16, 235)] && [1, 4, 5, 6, 7, 9, 12, 14].all (fun n => of n false 8 == [(16, 235), (16, 240), (16, 240)]) &&
+  of 9 false 10 == [(64, 940), (64, 960), (64, 960)] && of 6 false 16 == [(4096, 60160), (4096, 61440), (4096, 61440)] && of 0 false 7 == [(0, 127), (0, 127), (0, 127)] &&
+  -- Luma and the two differences of matrix 8 have half of green and quarters, and those of matrix 16 whole steps of 8 bits.
+  of 8 false 8 == [(16, 235), (18, 238), (18, 238)] && of 16 false 10 == [(16, 235), (293, 731), (293, 731)]
+
+/-- spec 066 FR5 (AVIF 4.2.3.1; ISO/IEC 23008-12, 6.4.5): an expression runs on the channels of its images. Their transparency is another image, and only a browser's profile computes with it. Files 427 and 428. -/
+def transparency_is_not_computed : Bool :=
+  let data := file [{ made "sato" ⟨#[1, 3, 0, 0, 255, 1, 129]⟩ 8 8 [pixi [8, 8, 8]] with method := 1 }, small 2, { small 3 with properties := (small 3).properties ++ [auxC alphaName] }] [("dimg", 1, [2]), ("auxl", 3, [2])]
+  let of (profile : Profile) : Option (Option (List (List Nat))) := match (open_ data profile >>= (·.choose .still)) with
+    | .ok (.item _ own) => some (own.image.alpha?.map fun (_, p) => (List.range 8).map fun y => (List.range 8).map fun x => (p.sample x y).toNat)
+    | _ => none
+  of .text == some none && of { computesAlpha := true } == some (some (luma.map (·.map (255 - ·))))
+
+/-- spec 066 FR5 (AVIF 9.1, the second table; ISO/IEC 23008-12, 10.2.2.2): properties that say how something is, and change nothing of the image, are known: so an item with one that a reader has to know is read. Each has the size that its class says, and
+one that is shorter is none. An image can have several places of a camera. Files 061, 154, 156, 162, 164, 174, 176 and 182. -/
+def descriptions_are_known : Bool :=
+  let plain : List (String × Nat) := [("mdcv", 24), ("amve", 8), ("cclv", 1)]
+  let versioned : List (String × Nat × Nat) := [("rloc", 0, 8), ("reve", 0, 16), ("ndwt", 0, 4), ("cmin", 0, 12), ("cmin", 1, 20), ("cmex", 0, 0), ("cmex", 7, 12), ("cmex", 8, 6), ("cmex", 24, 12), ("cmex", 32, 4)]
+  let of (own : ByteArray) : Option Stop := why (file [small 1 [(true, own)]])
+  let zeros (n : Nat) : ByteArray := ⟨.replicate n 0⟩
+  plain.all (fun (type, size) => of (boxBytes type (zeros size)) == none && of (boxBytes type (zeros (size - 1))) == some (.unknown 1)) &&
+  versioned.all (fun (type, flags, size) => of (full type 0 flags (zeros size)) == none && (size = 0 || of (full type 0 flags (zeros (size - 1))) == some (.unknown 1))) && of (full "rloc" 1 0 (zeros 8)) == some (.unknown 1) &&
+  why (file [small 1 [(false, full "cmex" 0 0 .empty), (false, full "cmex" 0 32 (zeros 4))]]) == none && why (file [small 1 [(false, full "rloc" 0 0 (zeros 8)), (false, full "rloc" 0 0 (zeros 8))]]) == some (.wrong 1)
 
 /-! ## Transparency, alternatives, colors -/
 
@@ -251,7 +319,11 @@ def images_are_transparent : Bool :=
   alpha (with_ alphaName (small 2)) == some (luma, false) && alpha (with_ "urn:mpeg:hevc:2015:auxid:1" (small 2) true) == some (luma, true) && alpha (with_ "urn:example" (small 2)) == none &&
   alpha (with_ alphaName (small 2 [irot 1])) == some (turned luma, false) &&
   -- Half as many columns: each pixel takes the sample over the middle of it.
-  alpha (with_ alphaName (wide 2)) == some (broad.map fun row => (List.range 8).map fun x => row.getD (2 * x + 1) 0, false) && alpha (file [small 1, small 2] [("thmb", 2, [1])]) == none
+  alpha (with_ alphaName (wide 2)) == some (broad.map fun row => (List.range 8).map fun x => row.getD (2 * x + 1) 0, false) && alpha (file [small 1, small 2] [("thmb", 2, [1])]) == none &&
+  -- Images side by side keep their transparency, and whether their colors are multiplied by it; a grid where that is so for one of them only can't be shown.
+  (let own (prem : List (String × Nat × List Nat)) := file [made "grid" (grid 1 2 16 8) 16 8, small 2, small 3, { small 4 with properties := (small 4).properties ++ [auxC alphaName] }, { small 5 with properties := (small 5).properties ++ [auxC alphaName] }]
+    ([("dimg", 1, [2, 3]), ("auxl", 4, [2]), ("auxl", 5, [3])] ++ prem)
+  alpha (own []) == some (luma.map (fun row => row ++ row), false) && alpha (own [("prem", 2, [4]), ("prem", 3, [5])]) == some (luma.map (fun row => row ++ row), true) && why (own [("prem", 2, [4])]) == some (.unknown 1))
 
 /-- spec 066 FR5 (ISO/IEC 23000-22, 6.6; ISO/IEC 14496-12, 8.15.3.1): of the alternatives of the primary item the first one that can be read. Files 093, 098 and 099. -/
 def alternatives_are_tried : Bool :=
@@ -266,6 +338,8 @@ def colors_are_said : Bool :=
   let of (more : List (Bool × ByteArray)) : Option (Space × Nat × Option Bool) := (item? (file [small 1 more])).toOption.map fun (_, own) => let p := own.picture; (p.space, p.matrix, p.isFull)
   let icc : Bool × ByteArray := (false, boxBytes "colr" (u32 (code "prof") ++ ⟨#[1, 2, 3]⟩))
   of [] == some (.codePoints 1 13, 5, some true) && of [nclx 9 16 9 false] == some (.codePoints 9 16, 9, some false) && of [nclx 2 2 2 true] == some (.codePoints 1 13, 5, some true) &&
+  -- One of the three alone. Files 435 to 437.
+  of [nclx 9 16 2 true] == some (.codePoints 9 16, 5, some true) && of [nclx 2 16 9 true] == some (.codePoints 1 16, 9, some true) && of [nclx 9 2 9 true] == some (.codePoints 9 13, 9, some true) &&
   of [icc] == some (.profile ⟨#[1, 2, 3]⟩, 5, some true) && of [icc, nclx 2 2 1 false] == some (.profile ⟨#[1, 2, 3]⟩, 1, some false) && of [nclx 1 1 1 true, nclx 1 1 1 true] == none
 
 /-- spec 066 FR5, FR13 (ISO/IEC 23000-22, 7.3.6.5; ISO/IEC 23008-12, 6.5.1, 6.5.4.1): how large an image is meant to be when its pixels are no squares. Browsers draw them as squares: file 039. -/
@@ -329,6 +403,7 @@ end Heif.ReadTest
 open Heif.ReadTest
 
 #guard coded_items_are_decoded
+#guard hidden_items_are_not_shown
 #guard files_say_what_is_wrong
 #guard limits_are_kept
 #guard images_are_turned
@@ -339,9 +414,13 @@ open Heif.ReadTest
 #guard chroma_has_a_place
 #guard identities_change_an_image
 #guard images_lie_on_each_other
+#guard images_are_seen_through
 #guard operators_are_those_of_the_table
 #guard expressions_are_looked_at
 #guard images_are_computed
+#guard samples_have_a_range
+#guard transparency_is_not_computed
+#guard descriptions_are_known
 #guard images_are_transparent
 #guard alternatives_are_tried
 #guard colors_are_said

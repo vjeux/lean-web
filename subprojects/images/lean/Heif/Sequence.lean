@@ -1,6 +1,7 @@
+import Codecs.Av1.Light
 import Codecs.Av1.Parameter
 import Heif.Read
-import Mp4.Tracks
+import Mp4.Fragments
 
 /-!
 # Image sequences (ISO/IEC 23008-12, 7; ISO/IEC 23000-22, 6.6, 7.4 and 8.6; AVIF 3 and 6.3)
@@ -63,6 +64,10 @@ def Pictures.entryOf (own : Pictures) (sample : Sample) : Option Entry := if sam
 structure Decoder where
   next : Nat := 0
   state : Codecs.Av1.State
+  /-- The number of the entry by which it decodes. -/
+  entry : Nat := 0
+  /-- What the stream itself says of its light, its configuration and then its samples. -/
+  light? : Option (Nat × Nat) := none
   /-- None when nothing has been decoded. -/
   last? : Option Codecs.Frame := none
 deriving Inhabited
@@ -76,20 +81,23 @@ def Decoder.start (first : Nat) (limits : Limits) : Decoder :=
 
 namespace Pictures
 
-/-- The next sample, decoded: its picture is the last one that it shows. One with which decoding begins comes behind what the configuration has (`av1-isobmff`, 2.3.4). -/
+/-- The next sample, decoded: its picture is the last one that it shows. Where the stream begins comes what the configuration has in front of it, and it begins at the first sample that is decoded and at each one that goes by another entry
+than the one before (`av1-isobmff`, 2.3.4). When a picture is shown is said by the file alone: times in the stream count for nothing there. -/
 def step (own : Pictures) (around : Around) (limits : Limits) (d : Decoder) : Except NoTrack Decoder := do
   let some sample := own.track.samples[d.next]? | throw .noPictures
   let some entry := own.entryOf sample | throw .unknown
   let data ← match own.track.bytes around.file around sample with
     | .ok data => pure data
     | .error why => throw (.noData d.next why)
-  let decoded := Codecs.Av1.decode (if d.last?.isNone then entry.header ++ data else data) d.state
+  let data := if d.last?.isNone || d.entry != sample.entry then entry.header ++ data else data
+  let decoded := Codecs.Av1.decode data d.state
   if let .limit _ := decoded.ended then throw (.limit .pixels)
   if decoded.ended != .done then throw (.codec d.next)
   let some frame := decoded.output.2.getLast? | throw (.codec d.next)
   -- An entry can say another size than its pictures have, and all three browsers show them (files 324 and 325): so the limits are for each of these, too.
   if let some why := limits.beyond? frame.width frame.height then throw (.limit why)
-  return { next := d.next + 1, state := decoded.output.1, last? := some frame }
+  -- What an OBU says of the light goes on until the next one says something else.
+  return { next := d.next + 1, state := decoded.output.1, last? := some frame, entry := sample.entry, light? := Codecs.Av1.light? data <|> (if d.entry = sample.entry then d.light? else none) }
 
 /-- What the media type of such a file says of a track, `av01.0.04M.10` (AV1's binding, section 5): by the first sequence header, which its configuration has or its first sample, and by the numbers of its `colr` box. -/
 def codecs? (own : Pictures) (around : Around) : Option String := do
@@ -110,6 +118,9 @@ where
     | 0, d => .ok d
     | steps + 1, d => do go steps (← own.step around limits d)
 
+/-- The size that a track gives its pictures is in 65536ths of a pixel, and a picture has whole ones: how many is not said, and here it is the nearest number (`docs/open-points.md`). -/
+def whole (n : Nat) : Nat := (n + 32768) / 65536
+
 /-- How a picture lies by a matrix that only turns and mirrors it (ISO/IEC 23000-22, 7.4.3): by where the next pixel to the right goes from the first one, and the next one below. None for all others. How far all of it is moved
 is not looked at: a picture alone is shown without what is empty around it (ISO/IEC 14496-12, 7.3.2). -/
 def orientation? (own : Matrix) : Option Orientation :=
@@ -128,11 +139,11 @@ def orientation? (own : Matrix) : Option Orientation :=
 
 /-- The size that a track gives its pictures, in pixels, before its matrix turns them (ISO/IEC 14496-12, 8.3.2.3): none when it says only a shape, or nothing. -/
 def size? (own : Track) : Option (Nat × Nat) :=
-  let whole (n : Nat) : Nat := (n + 32768) / 65536
   if own.isShape || whole own.width = 0 || whole own.height = 0 then none else some (whole own.width, whole own.height)
 
-/-- The output picture of a sample from its frame, without its transparency (ISO/IEC 23000-22, 6.6). What its entry says of colors goes before what the frame says (ISO/IEC 14496-12, 12.1.5.1). -/
-def output (own : Pictures) (sample : Nat) (frame : Codecs.Frame) : Except NoTrack Item := do
+/-- The output picture of a sample from its frame, without its transparency (ISO/IEC 23000-22, 6.6). What its entry says of colors goes before what the frame says (ISO/IEC 14496-12, 12.1.5.1); of its light the stream goes first, `said?`, for the box
+doesn't say that it stands above that (`av1-isobmff`, 2.3.4). -/
+def output (own : Pictures) (sample : Nat) (frame : Codecs.Frame) (said? : Option (Nat × Nat) := none) : Except NoTrack Item := do
   let some entry := (own.track.samples[sample]?).bind own.entryOf | throw .unknown
   let image := Image.ofFrame frame
   let whole := Laid.whole image.width image.height
@@ -143,7 +154,7 @@ def output (own : Pictures) (sample : Nat) (frame : Codecs.Frame) : Except NoTra
   return {
     image := if l = whole then image else image.laid l
     colors := (nclx? entry.properties).elim (Nclx.known { primaries := frame.signals.primaries, transfer := frame.signals.transfer, «matrix» := frame.signals.matrix, isFull := frame.signals.isFull }) (·.known)
-    profile := profile? entry.properties, light := light? entry.properties
+    profile := profile? entry.properties, light := said? <|> light? entry.properties
     aspect := own.orientation.aspect ((aspect? entry.properties).getD (1, 1)), size? := (size? own.track).map fun (w, h) => own.orientation.size w h }
 
 end Pictures
@@ -184,7 +195,7 @@ of `stts` say which belong together (7.5.3.1). -/
 def picture (own : Sequence) (around : Around) (limits : Limits) (sample : Nat) (s : State) : Except NoTrack (Item × State) := do
   let color ← own.color.upTo around limits sample s.color
   let some frame := color.last? | throw (.codec sample)
-  let out ← own.color.output sample frame
+  let out ← own.color.output sample frame color.light?
   let time : Rat := ((own.color.track.samples[sample]?.map (·.decoded)).getD 0 : Nat) / (own.color.track.timescale : Rat)
   match own.alpha.bind fun all => (all.track.parallel? time).map (all, ·) with
   | none => return (out, { s with color })
@@ -227,7 +238,7 @@ def open_ (file : ByteArray) (profile : Profile := .text) (limits : Limits := {}
   let items := source file profile limits
   let brands := (items.toOption.map (·.brands)).getD brands
   if !brands.has "avif" && !brands.has "avis" then throw .brand
-  return { brands, around := { file }, items, movie := movie? file all (limits.frames.getD (2 ^ 32)), profile, limits }
+  return { brands, around := { file }, items, movie := fullMovie? file all (limits.frames.getD (2 ^ 32)), profile, limits }
 
 namespace File
 
@@ -271,7 +282,11 @@ deriving Inhabited
 
 /-- One entity: an item, or a track where no item has the number (ISO/IEC 14496-12, 8.15.3.3). -/
 def entity (f : File) (asked : Asked) (id : Nat) : Except Stop Chosen :=
-  let item := do return Chosen.item id (← (← f.items).withAlpha (← f.items).steps id)
+  let item := do
+    let s ← f.items
+    -- What is hidden is shown to whoever asks for it by its number, and to nobody else (ISO/IEC 23008-12, 6.4.2).
+    if !s.profile.showsHidden && !(asked matches .item _) && (s.own.infoOf[id]?).any (·.isHidden) then throw (Stop.hidden id)
+    return Chosen.item id (← s.withAlpha s.steps id)
   let track := match f.sequence id with
     | .ok own => .ok (.sequence id own)
     | .error why => .error (.track id why)
@@ -298,8 +313,8 @@ def candidates (f : File) : List Nat :=
   let said := all.filter (·.isInMovie)
   (if said.isEmpty then all else said).map (·.id)
 
-/-- What is shown of a file (ISO/IEC 23000-22, 6.6). Of a group of alternatives with the primary item it is the first one that can be read; and without such a group the primary item, or a track if somebody asks for one. A primary item is shown
-also when it says that it is hidden, which it must not (ISO/IEC 23008-12, 6.4.2): all three browsers do it. -/
+/-- What is shown of a file (ISO/IEC 23000-22, 6.6). Of a group of alternatives with the primary item it is the first one that can be read; and without such a group the primary item, or a track if somebody asks for one. A hidden item is
+not shown, also where it is the primary one, which it must not be (ISO/IEC 23008-12, 6.4.2); browsers show that one (`Profile.showsHidden`). -/
 def choose (f : File) (asked : Asked) : Except Stop Chosen := do
   match asked with
   | .item id | .track id => f.entity asked id

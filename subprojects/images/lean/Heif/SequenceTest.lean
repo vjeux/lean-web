@@ -1,6 +1,6 @@
 import Heif.ReadTest
 import Heif.Sequence
-import Mp4.TracksTest
+import Mp4.FragmentsTest
 
 /-!
 # Tests of image sequences
@@ -36,13 +36,13 @@ def track (samples : List ByteArray) (change : Made → Made := fun one => one) 
   flags := 11, timescale := 10, handler := "pict", entries := [entry]
   tables := { durations := [(samples.length, 3)], runs := [(1, samples.length, 1)], chunks := [start], sizes := sizes (samples.map (·.size)), sync := some [1] } })
 
-/-- A file with these tracks behind a `MetaBox`, if there is one, in a movie with this matrix. -/
-def file (tracks : List (List ByteArray × (Nat → Made))) (brands : List String := ["avis", "msf1", "miaf"]) (items : List ByteArray := []) (matrix : List Int := [65536, 0, 0, 0, 65536, 0]) : ByteArray :=
+/-- A file with these tracks behind a `MetaBox`, if there is one, in a movie with this matrix and with more boxes. -/
+def file (tracks : List (List ByteArray × (Nat → Made))) (brands : List String := ["avis", "msf1", "miaf"]) (items : List ByteArray := []) (matrix : List Int := [65536, 0, 0, 0, 65536, 0]) (more : List ByteArray := []) : ByteArray :=
   let ftyp := boxBytes "ftyp" (join ((brands.take 1).map (u32 <| code ·) ++ [u32 0] ++ brands.map (u32 <| code ·)))
   let mvhd := full "mvhd" 0 0 (join ([u32 1, u32 2, u32 10, u32 0, u32 65536, u16 256, u16 0, u32 0, u32 0] ++ (matrix ++ [0, 0, 0x40000000]).map s32 ++ List.replicate 6 (u32 0) ++ [u32 9]))
   let head (start : Nat) : ByteArray :=
     let (all, _) := tracks.foldl (init := (([] : List ByteArray), start)) fun (all, at_) (samples, make) => (all ++ [(make at_).box], at_ + (samples.map (·.size)).sum)
-    join ([ftyp] ++ items ++ [boxBytes "moov" (join (mvhd :: all)), u32 8, u32 (code "mdat")])
+    join ([ftyp] ++ items ++ [boxBytes "moov" (join (mvhd :: all ++ more)), u32 8, u32 (code "mdat")])
   head (head 0).size ++ join (tracks.flatMap (·.1))
 
 def three : List ByteArray := [first, second, third]
@@ -110,7 +110,9 @@ def galleries_have_all_pictures : Bool :=
   of id == some (true, [0, 1, 2]) && of (edits [(9, 0, 1, 0)]) == some (true, [0, 1, 2]) && of (edits [(3, 3, 1, 0)]) == some (false, [0, 1, 2]) && of (edits [(5, -1, 1, 0)]) == some (false, [0, 1, 2]) && of (edits []) == some (false, [0, 1, 2]) &&
   -- The same picture twice is one of them.
   of (edits [(3, 3, 1, 0), (3, 3, 1, 0)]) == some (false, [0, 1, 2]) &&
-  of (fun own => { edits [(3, 0, 1, 0)] own with tables := { own.tables with offsets := some (1, [(1, 0), (1, -2 ^ 31), (1, 0)]) } }) == some (false, [0, 2])
+  -- The least offset hides a picture beside a box whose least one is another. Without that box it is shown very early. Files 298 and 438.
+  (let hidden (more : List ByteArray) := of (fun own => { edits [(3, 0, 1, 0)] own with tables := { own.tables with offsets := some (1, [(1, 0), (1, -2 ^ 31), (1, 0)]), more } })
+  hidden [full "cslg" 0 0 (join [u32 0, u32 0, u32 0, u32 0, u32 9])] == some (false, [0, 2]) && hidden [] == some (false, [1, 0, 2]))
 
 /-- spec 066 FR5 (ISO/IEC 23008-12, 7.5.3, 6.9.1): the transparency is another track, by its reference and its name, and each picture gets the one of its time. Files 243 to 247. -/
 def sequences_are_transparent : Bool :=
@@ -161,6 +163,33 @@ def configurations_are_decoded : Bool :=
   let rest := first.extract 0 2 ++ first.extract 13 first.size
   pictures (file [track [rest, second, third] fun own => { own with entries := [entry [av1C header]] }]) [0, 1, 2] (rowOf 0) == .ok rows &&
   pictures (file [track [rest, second, third]]) [0] (rowOf 0) == .error (.codec 0)
+
+/-- spec 066 FR5 (`av1-isobmff`, 2.3.4): a stream ends where the samples go by another entry, and the next one begins with what the configuration of that has: here the header of another picture, without which its sample is none. -/
+def streams_begin_with_their_entry : Bool :=
+  let (header, rest) := (slope.extract 2 9, slope.extract 0 2 ++ slope.extract 9 slope.size)
+  let of (config : ByteArray) := pictures (file [track [first, rest, rest] fun own => { own with entries := [entry, entry [av1C config]], tables := { own.tables with
+    runs := [(1, 1, 1), (2, 2, 2)], chunks := own.tables.chunks.flatMap fun start => [start, start + first.size], sync := some [1, 2, 3] } }]) [0, 1, 2] (rowOf 0)
+  let other := (ReadTest.luma[0]?).getD []
+  of header == .ok [rows[0]!, other, other] && of .empty != of header
+
+/-- spec 066 FR5 (`av1-isobmff`, 2.3.4; AV1, 6.7.3): the light levels of the stream go before those of the box, those of the last sample that has any, and where it has none the box says them. -/
+def light_is_that_of_the_stream : Bool :=
+  let cll (most mean : Nat) : ByteArray := ⟨#[0x2a, 6, 1]⟩ ++ u16 most ++ u16 mean ++ u8 0x80
+  let clli := boxBytes "clli" (u16 1000 ++ u16 400)
+  let with_ (own : ByteArray) (at_ : Nat) (light : ByteArray) : ByteArray := own.extract 0 at_ ++ light ++ own.extract at_ own.size
+  let of (samples : List ByteArray) (boxes : List ByteArray) := pictures (file [track samples fun own => { own with entries := [entry boxes] }]) [0, 1, 2] (·.light)
+  of three [av1C, clli] == .ok [some (1000, 400), some (1000, 400), some (1000, 400)] && of three [av1C] == .ok [none, none, none] &&
+  of three [av1C (cll 2000 500), clli] == .ok [some (2000, 500), some (2000, 500), some (2000, 500)] && of [first, with_ second 2 (cll 7 6), third] [av1C (cll 2000 500), clli] == .ok [some (2000, 500), some (7, 6), some (7, 6)] &&
+  Codecs.Av1.light? (cll 1 2 ++ cll 3 4) == some (3, 4) && Codecs.Av1.light? .empty == none && Codecs.Av1.light? ((cll 3 4).extract 0 5) == none && Codecs.Av1.light? first == none
+
+/-- spec 066 FR5 (ISO/IEC 23000-22, 7.2.2.3; ISO/IEC 23008-12, 10.3.1.2; `av1-isobmff`, 2.1; ISO/IEC 14496-12, 8.8): pictures that come in fragments of the movie. File 259. -/
+def fragments_have_pictures : Bool :=
+  let none_ : List ByteArray × (Nat → Made) := ([], fun _ => { flags := 11, timescale := 10, handler := "pict", entries := [entry], tables := Mp4.TracksTest.noSamplesYet })
+  let moof (number : Nat) (samples : List ByteArray) (isFirst : Bool) : ByteArray :=
+    let of (offset : Nat) := FragmentsTest.moof number [FragmentsTest.traf [FragmentsTest.tfhd, FragmentsTest.trun samples.length (if isFirst then 0x205 else 0x201) ([s32 offset] ++ (if isFirst then [u32 0] else []) ++ samples.map fun one => u32 one.size)]]
+    of ((of 0).size + 8) ++ boxBytes "mdat" (join samples)
+  let data := file [none_] (more := [boxBytes "mvex" (FragmentsTest.trex 1)]) ++ moof 1 [first] true ++ moof 2 [second, third] false
+  pictures data [0, 1, 2] (rowOf 0) == .ok rows && pictures data [2, 0] (rowOf 0) == .ok [rows[2]!, rows[0]!] && parts data == [(some 0, 3/10), (some 1, 3/10), (some 2, 3/10)]
 
 /-- spec 066 FR5 (ISO/IEC 23000-22, 6.6; ISO/IEC 23008-12, 7.5.2, 7.5.3.1; ISO/IEC 14496-12, 8.3.2.3): which track is shown: the first one of pictures that can be read, is on and is there for itself. Files 225, 248 to 256. -/
 def tracks_are_chosen : Bool :=
@@ -215,5 +244,8 @@ open Heif.SequenceTest
 #guard sequences_are_laid
 #guard sequences_have_colors
 #guard configurations_are_decoded
+#guard streams_begin_with_their_entry
+#guard light_is_that_of_the_stream
+#guard fragments_have_pictures
 #guard tracks_are_chosen
 #guard samples_say_what_is_wrong

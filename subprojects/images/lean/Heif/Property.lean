@@ -17,7 +17,9 @@ namespace Heif
 open Raster Raster.Sdl Mp4 Gen.Iso23008_12 Gen.Avif Mp4.Gen.Iso14496_12 Mp4.Gen.Av1Isobmff
 
 /-- The classes of all texts that images in such files need. -/
-def language : Language := .of (Gen.Iso23008_12.classes ++ Gen.Avif.classes ++ Gen.Iso21496_1.classes ++ Mp4.Gen.Iso14496_12.classes ++ Mp4.Gen.Av1Isobmff.classes) Mp4.outside
+def language : Language := .of (Gen.Iso23008_12.classes ++ Gen.Avif.classes ++ Gen.Iso21496_1.classes ++ Mp4.Gen.Iso14496_12.classes ++ Mp4.Gen.Av1Isobmff.classes) { Mp4.outside with
+  -- The flags of a camera's place, by their names (ISO/IEC 23008-12, 6.5.39.1).
+  numbers := Mp4.outside.numbers ++ [("pos_x_present", 1), ("pos_y_present", 2), ("pos_z_present", 4), ("orientation_present", 8), ("rot_large_field_size", 16), ("id_present", 32)] }
 
 /-- What the numbers of the colors mean, by ITU-T H.273 (ISO/IEC 14496-12, 12.1.5.3). -/
 structure Nclx where
@@ -30,7 +32,8 @@ deriving Repr, DecidableEq, Inhabited
 /-- What holds for an image that has no property for its colors, as if there were an `nclx` one with these numbers (ISO/IEC 23000-22, 7.3.6.4). -/
 def Nclx.unsaid : Nclx := { primaries := 1, transfer := 13, «matrix» := 5, isFull := true }
 
-/-- The same for the numbers that say nothing: 2 stands for that, and a reader may take the default then (ISO/IEC 23000-22, 7.3.6.4). Beside a profile the first two are 2, for the profile says them (ISO/IEC 23008-12, 6.5.5.1). -/
+/-- The same for the numbers that say nothing: 2 stands for that, and a reader may take the default then (ISO/IEC 23000-22, 7.3.6.4). Beside a profile the first two are 2, for the profile says them (ISO/IEC 23008-12, 6.5.5.1).
+Each of the three is replaced by itself, as Chromium does it (its `GetColorSpace`; file 435): what a file says of the others stays. -/
 def Nclx.known (own : Nclx) : Nclx :=
   let or (n unsaid : Nat) : Nat := if n = 2 then unsaid else n
   { own with primaries := or own.primaries unsaid.primaries, transfer := or own.transfer unsaid.transfer, «matrix» := or own.matrix unsaid.matrix }
@@ -91,6 +94,8 @@ inductive Property where
   | configuration (own : Configuration)
   /-- `clli`: the light of the brightest pixel, and of the average, in cd/m². -/
   | light (maximum average : Nat)
+  /-- One that is known, and of which no image here depends: where the picture lies on another one, on which display and in which light it was made, and where the camera stood. It stands as its class has it. -/
+  | noted
   /-- One that nothing here reads. -/
   | other
 deriving Repr, DecidableEq, Inhabited
@@ -174,6 +179,14 @@ def of (box : Box) (data : ByteArray) : Property :=
       subX := own.get AV1CodecConfigurationRecord.chroma_subsampling_x
       subY := own.get AV1CodecConfigurationRecord.chroma_subsampling_y }
   | "clli" => read ContentLightLevelBox fun own => light (own.get ContentLightLevelBox.max_content_light_level) (own.get ContentLightLevelBox.max_pic_average_light_level)
+  | "rloc" => read RelativeLocationProperty fun _ => noted
+  | "mdcv" => read MasteringDisplayColourVolumeBox fun _ => noted
+  | "cclv" => read ContentColourVolumeBox fun _ => noted
+  | "amve" => read AmbientViewingEnvironmentBox fun _ => noted
+  | "reve" => read ReferenceViewingEnvironmentBox fun _ => noted
+  | "ndwt" => read NominalDiffuseWhiteBox fun _ => noted
+  | "cmin" => read CameraIntrinsicMatrixProperty fun _ => noted
+  | "cmex" => read CameraExtrinsicMatrixProperty fun _ => noted
   | _ => other
 
 end Property

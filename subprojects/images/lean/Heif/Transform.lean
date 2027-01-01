@@ -1,11 +1,12 @@
 import Heif.Gen.Avif
 import Heif.Image
+import Heif.Property
 
 /-!
 # Images by an expression (AVIF 4.2.3)
 
-A `sato` item has a small program for a stack of whole numbers. It runs for each sample, with the samples of the input images at the same place, and what is left at its end is the sample of the image. Every
-number on the stack stays within the bits that the item names (4.2.3.3).
+A `sato` item has a small program for a stack of whole numbers. It runs for each sample, with the samples of the input images at the same place, and what is left at its end is the sample of the image. What an
+operator gives stays within the bits that the item names (4.2.3.3). Samples have to fit into these bits, too, but nothing says what a reader does with one that doesn't: it counts as it is, as in Chromium (`docs/open-points.md`).
 -/
 
 namespace Heif.Transform
@@ -99,9 +100,9 @@ def read (body : ByteArray) (inputs : Nat) : Except Wrong Program := do
 /-- What is beyond the numbers of these bits becomes the least or the greatest of them (4.2.3.3). -/
 def clamp (bits : Nat) (n : Int) : Int := max (-(2 ^ (bits - 1) : Nat)) (min ((2 ^ (bits - 1) : Nat) - 1) n)
 
-/-- A logical operator on the bits of two numbers in two's complement. -/
+/-- A logical operator on the bits of two numbers in two's complement. There are 17 at least, so that a sample that is too large for the stack keeps its own. -/
 def onBits (bits : Nat) (f : Nat → Nat → Nat) (a b : Int) : Int :=
-  let whole : Nat := 2 ^ bits
+  let whole : Nat := 2 ^ max bits 17
   let n := f (a % whole).toNat (b % whole).toNat
   if 2 * n < whole then n else (n : Int) - whole
 
@@ -168,18 +169,31 @@ theorem Program.isValid_run {own : Program} {inputs : Nat} (h : own.isValid inpu
   simp only [isValid, Bool.and_eq_true, decide_eq_true_eq] at h
   exact length_run own.bits inputs sample own.tokens [] 1 h.2
 
-/-- The image that an expression gives from some images of one size and format: each sample from those of the same channel at the same place, kept
-within the bits that `pixi` names, or within a narrower range where the samples do not use all their values (4.2.3.1). `least` and `most` say it for luma and for chroma. None if the images
-differ in their sizes or formats. -/
-def Program.image? (own : Program) (bitDepth : Nat) (range : (isChroma : Bool) → Int × Int) (inputs : Array Image) : Option Image := do
+/-- From where to where the samples of each plane go (4.2.3.1): all numbers of their bits, or where the colors don't use all of them from the least sample to the greatest that a color has there by its matrix (ITU-T H.273, 8.3). Each
+sample grows or falls evenly with red, green and blue, so the two stand at colors with nothing or all of each. By that the three planes of matrix 0 end at 235, and chroma at 240. -/
+def ranges (colors : Nclx) (bits : Nat) : List (Int × Int) :=
+  let whole : Int × Int := (0, (2 ^ bits : Nat) - 1)
+  let corners := [0, 1].flatMap fun r => [0, 1].flatMap fun g => [0, 1].filterMap fun b =>
+    Luma.samples? colors.matrix (Luma.weights? colors.matrix (Primaries.ofCode? colors.primaries)) bits false r g b
+  let least (of : Nat × Nat × Nat → Nat) : Int × Int := corners.foldl (init := (whole.2, 0)) fun (a, b) one => (min a (of one), max b (of one))
+  if colors.isFull || Luma.colorBits colors.matrix bits < 8 then [whole, whole, whole]
+  -- A matrix whose samples need the transfer function has the ends of all others with chroma (equations 30 to 32).
+  else if corners.isEmpty then let step : Int := (2 ^ (bits - 8) : Nat); [(16 * step, 235 * step), (16 * step, 240 * step), (16 * step, 240 * step)]
+  else [least (·.1), least (·.2.1), least (·.2.2)]
+
+/-- The image that an expression gives from some images of one size and format: each sample from those of the same channel at the same place, kept within the bits that `pixi` names and within a range for each plane (4.2.3.1). `channels` is how
+many the item says that it has itself. None if that is another number than its inputs have, or if these differ in their sizes or formats. `computesAlpha` is whether the expression runs on the transparency of the inputs, too, where all have one: the text
+says it of the channels of an image, and the transparency is another image (ISO/IEC 23008-12, 6.4.5). -/
+def Program.image? (own : Program) (bitDepth : Nat) (ranges : List (Int × Int)) (channels : Nat) (computesAlpha : Bool) (inputs : Array Image) : Option Image := do
   let first ← inputs[0]?
+  guard (first.planes.size = channels)
   guard (inputs.all fun one => one.width = first.width && one.height = first.height && one.planes.size = first.planes.size && one.subX = first.subX && one.subY = first.subY)
   let plane (p : Codecs.Plane) (own : Program) (range : Int × Int) (sample : Nat → Nat → Nat → Int) : Codecs.Plane :=
     Image.plane p.width p.height fun x y => (max range.1 (min range.2 (own.at_ fun i => sample i x y))).toNat.toUInt16
-  let hasAlpha := inputs.all (·.alpha?.isSome)
+  let hasAlpha := computesAlpha && inputs.all (·.alpha?.isSome)
   return { first with
     bitDepth
-    planes := first.planes.mapIdx fun k p => plane p own (range (k != 0)) fun i x y => ((inputs.getD i default).planes.getD k default).sample x y |>.toNat
+    planes := first.planes.mapIdx fun k p => plane p own (ranges.getD k (0, 0)) fun i x y => ((inputs.getD i default).planes.getD k default).sample x y |>.toNat
     alpha? := if hasAlpha then first.alpha?.map fun (_, p) =>
         (bitDepth, plane p own (0, (2 ^ bitDepth : Nat) - 1) fun i x y => ((inputs.getD i default).alpha x y).toNat)
       else none }

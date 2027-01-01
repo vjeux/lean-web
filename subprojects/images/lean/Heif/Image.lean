@@ -1,5 +1,6 @@
 import Codecs.Frame
 import Heif.Laid
+import Raster.Luma
 
 /-!
 # Images that are made of others (ISO/IEC 23008-12, 6.3 and 6.6)
@@ -114,25 +115,55 @@ def grid? (columns rows width height : Nat) (inputs : Array Image) : Option Imag
 
 /-! ## Images on each other (6.6.2.2) -/
 
-/-- Images on a canvas, the first one at the bottom, each with the place of its upper left corner. What is outside of the canvas is not there, and where no image is there are the samples of `fill` (6.6.2.2.1, 6.6.2.2.3).
-None if there is none, or their formats differ. -/
-def overlay? (width height : Nat) (fill : Array UInt16 × UInt16) (inputs : List (Image × Int × Int)) : Option Image := do
-  let (first, _) ← inputs.head?
-  guard (inputs.all fun (one, _) => one.bitDepth = first.bitDepth && one.planes.size = first.planes.size && one.subX = first.subX && one.subY = first.subY)
-  let isWhole := inputs.all fun (_, left, top) => left % (2 ^ first.subX : Nat) = 0 && top % (2 ^ first.subY : Nat) = 0
+/-- The samples that stand for no color and no light, by the matrix: chroma has them in the middle, and the three colors of matrix 0 where luma has them (ITU-T H.273, equations 27 to 38). -/
+def nothingOf (matrix : Nat) (isFull : Bool) (bits : Nat) : Array Rat :=
+  let black : Rat := if isFull then 0 else ((16 * 2 ^ (bits - 8) : Nat) : Rat)
+  let middle : Rat := if matrix = 0 then black else ((2 ^ (bits - 1) : Nat) : Rat)
+  #[black, middle, middle]
+
+/-- A pixel with transparency on what is below it (6.9.1): as much of it as its transparency says, and of what is below the rest. What is below can be clear itself, and then the color is that of both by their parts (Porter and Duff's
+operator). `alpha` is above 0. A pixel whose colors are multiplied already is not multiplied once more. Samples count from those that stand for nothing. -/
+def over (nothing : Array Rat) (below : Array Rat × Rat) (samples : Array Rat) (alpha : Rat) (isPremultiplied : Bool) : Array Rat × Rat :=
+  let (old, before) := below
+  let all := alpha + before * (1 - alpha)
+  (old.mapIdx fun i v =>
+    let zero := nothing.getD i 0
+    zero + ((if isPremultiplied then 1 else alpha) * (samples.getD i 0 - zero) + before * (1 - alpha) * (v - zero)) / all, all)
+
+/-- Images on a canvas, the first one at the bottom, each with whether its colors are multiplied by its transparency and the place of its upper left corner. What is outside of the canvas is not there, and where no image is there are the samples of `fill`
+(6.6.2.2.1, 6.6.2.2.3). Where an image is transparent what lies below is seen through it: for overlays that is said to be of special importance (ISO/IEC 23000-22, 7.3.5.1). None if there is none, or their formats differ. -/
+def overlay? (width height : Nat) (fill : Array UInt16 × UInt16) (nothing : Array Rat) (inputs : List ((Image × Bool) × Int × Int)) : Option Image := do
+  let ((first, _), _) ← inputs.head?
+  let blends := inputs.any fun ((one, _), _) => one.alpha?.any fun (bits, p) => p.samples.any (·.toNat != 2 ^ bits - 1)
+  let inputs_ := inputs.map fun ((one, _), place) => (one, place)
+  let most : Nat := 2 ^ first.bitDepth - 1
+  guard (inputs_.all fun (one, _) => one.bitDepth = first.bitDepth && one.planes.size = first.planes.size && one.subX = first.subX && one.subY = first.subY)
+  let isIn (own : Image) (left top : Int) (x y : Nat) : Bool := left ≤ x && (x : Int) < left + own.width && top ≤ y && (y : Int) < top + own.height
+  if blends then
+    let number (v : Rat) : UInt16 := (max 0 (min (most : Int) (roundAway v))).toNat.toUInt16
+    return compose { first with alpha? := none } width height 0 0 (fill.2.toNat != most) fun x y =>
+      let (samples, alpha) := inputs.foldl (init := (fill.1.map fun v => (v.toNat : Rat), (fill.2.toNat : Rat) / most)) fun below ((one, isPremultiplied), left, top) =>
+        if !isIn one left top x y then below else
+          let (i, j) := (((x : Int) - left).toNat, ((y : Int) - top).toNat)
+          let (alpha, whole) := match one.alpha? with
+            | some (bits, p) => ((p.sample i j).toNat, 2 ^ bits - 1)
+            | none => (1, 1)
+          let samples := (Array.range one.planes.size).map fun p => ((one.sample p i j).toNat : Rat)
+          if alpha = 0 then below else if alpha = whole then (samples, 1) else over nothing below samples (alpha / whole) isPremultiplied
+      .fill (samples.map number) (number (alpha * most))
+  let isWhole := inputs_.all fun (_, left, top) => left % (2 ^ first.subX : Nat) = 0 && top % (2 ^ first.subY : Nat) = 0
   -- An image of an odd size ends in the middle of a sample.
-  let isWhole := isWhole && inputs.all fun (one, _) => one.width % 2 ^ first.subX = 0 && one.height % 2 ^ first.subY = 0
+  let isWhole := isWhole && inputs_.all fun (one, _) => one.width % 2 ^ first.subX = 0 && one.height % 2 ^ first.subY = 0
   let (subX, subY) := if isWhole then (first.subX, first.subY) else (0, 0)
-  let topmost := inputs.reverse
-  let hasAlpha := inputs.any (fun (one, _) => one.alpha?.isSome) || fill.2 != (2 ^ first.bitDepth - 1).toUInt16
-  return compose first width height subX subY hasAlpha fun x y =>
-    match topmost.find? fun (one, left, top) => left ≤ x && (x : Int) < left + one.width && top ≤ y && (y : Int) < top + one.height with
+  let topmost := inputs_.reverse
+  return compose first width height subX subY (fill.2.toNat != most) fun x y =>
+    match topmost.find? fun (one, left, top) => isIn one left top x y with
     | some (one, left, top) => .of one ((x : Int) - left).toNat ((y : Int) - top).toNat
     | none => .fill fill.1 fill.2
 
 /-! ## From a codec, and for whoever draws -/
 
-/-- A frame of a codec. -/
+/-- A frame of a codec. Its bits are those of the stream, also where no `pixi` says them: the default of 8 is to be what the stream has, and a note says that there are files where it is not (ISO/IEC 23000-22, 7.3.6.6). -/
 def ofFrame (f : Codecs.Frame) : Image where
   width := f.width
   height := f.height

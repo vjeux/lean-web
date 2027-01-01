@@ -32,9 +32,10 @@ def Decoded.seen (own : Decoded) (level : Level) : Array Seen :=
     isAssociated := alpha.any fun i => (own.image.extra.getD i default).kind matches .alpha true
     seconds?, code? := if hasCodes then some one.code else none }
 
-/-- What is seen of a file, and whether it keeps to the level that it promises, by which the shortest time of a frame goes. -/
+/-- What is seen of a file, and whether it keeps to the level that it promises, by which the shortest time of a frame goes. Nothing is, where a channel says that nobody who doesn't know it can show the image (Table D.9). -/
 def File.seen (own : File) (limits : Limits := {}) : Except Stop (Array Seen × Bool) := do
   let (image, keeps) ← own.decoded limits
+  if image.image.isUnclear then throw .unclear
   return (image.seen ((Level.of? own.level).getD .five), keeps)
 
 end JpegXl

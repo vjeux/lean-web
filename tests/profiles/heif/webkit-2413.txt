@@ -424,3 +424,15 @@
 424-matrix-16-10.avif	64x64 clear clear clear clear
 425-matrix-17-10.avif	64x64 clear clear clear clear
 426-seq-dwell.avif	64x64 red green blue white; frames red yellow red, repeated for ever
+427-sato-alpha.avif	refused
+428-sato-alpha-turned.avif	refused
+429-sato-pixi-unlike.avif	refused
+430-iovl-alpha.avif	refused
+431-iovl-alpha-of-both.avif	refused
+432-iovl-fill.avif	refused
+433-iovl-fill-p3.avif	refused
+434-iovl-fill-linear.avif	refused
+435-colr-only-matrix-unsaid.avif	64x64 yellow cyan magenta gray
+436-colr-only-primaries-unsaid.avif	64x64 yellow cyan magenta gray
+437-colr-only-transfer-unsaid.avif	64x64 yellow cyan magenta gray
+438-seq-least-offset.avif	64x64 red green blue white; frames red yellow red, repeated for ever

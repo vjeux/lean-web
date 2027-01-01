@@ -66,6 +66,12 @@ def Passes.read : M Passes := do
 /-- The shift of a pass (F.2). -/
 def Passes.shift (own : Passes) (pass : Nat) : Nat := own.shifts.getD pass 0
 
+/-- What each pass has of the channels: from one number of halvings to another (G.4.2). A pass can be the last one for two sizes, for one that the header says and as the last of all for the whole (F.2): then it has all that the finer one asks for. -/
+def Passes.ranges (own : Passes) : Array (Nat × Nat) := ((List.range own.count).foldl (init := ((#[] : Array (Nat × Nat)), 3)) fun (all, most) p =>
+  let steps := (own.enough.push (1, own.count - 1)).filter (·.2 = p)
+  let least := steps.foldl (fun least (factor, _) => min least (Nat.log2 factor)) most
+  (all.push (least, most), least)).1
+
 /-- How a frame is laid on what was there (Table F.7): 0 in its place, 1 added, 2 over it, 3 added by its transparency, 4 multiplied. -/
 structure Blending where
   mode : Nat := 0
@@ -149,7 +155,11 @@ def read (image : Image) : M Header := do
   let one : Header := {
     extraUpsampling := .replicate extra 1, extraBlending := .replicate extra {}, width := image.size.width, height := image.size.height
     xScale := if image.isXyb then 3 else 2 }
-  if ← bool then return one
+  -- How much smaller a channel is by both of its factors together holds for all frames, and the one in front of them holds in each.
+  let areKept (own : Header) : Bool := (List.range extra).all fun i => own.extraUpsampling.getD i 1 <<< (image.extra.getD i default).shift ≤ 64
+  if ← bool then
+    must "F.2" (areKept one)
+    return one
   let mut own := one
   let type ← u 2
   let sorts : Array Sort_ := #[.regular, .lowFrequency, .reference, .skipProgressive]
@@ -160,9 +170,8 @@ def read (image : Image) : M Header := do
   if !own.usesLowFrequencyFrame then
     let factor := u32 (.value 1) (.value 2) (.value 4) (.value 8)
     own := { own with upsampling := ← factor, extraUpsampling := ← many extra factor }
-    must "F.2" ((List.range extra).all fun i =>
-      let all := own.extraUpsampling.getD i 1 <<< (image.extra.getD i default).shift
-      all ≤ 64 && own.upsampling ≤ all)
+    must "F.2" ((List.range extra).all fun i => own.upsampling ≤ own.extraUpsampling.getD i 1 <<< (image.extra.getD i default).shift)
+  must "F.2" (areKept own)
   own := { own with groupShift := ← if own.isModular then u 2 else pure 1 }
   must "D.3.6" (image.extra.all fun one => 1 <<< one.shift ≤ 128 <<< own.groupShift)
   own := { own with xScale := 2 }

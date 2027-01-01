@@ -167,7 +167,7 @@ A.2/6 reader
 A.2/7 reader
 A.2/8 reader
 A.2/9 reader
-A.2/10 reader
+A.2/10 JpegXl.readFrame
 A.2/11 reader
 A.2/12 reader
 B.1/1 reader
@@ -289,7 +289,7 @@ C.2.4/4 JpegXl.Coder.token, JpegXl.coder
 C.2.4/5 JpegXl.Coder.token, JpegXl.coder
 C.2.4/6 JpegXl.Coder.token, JpegXl.coder
 C.2.5/1 JpegXl.shares, JpegXl.Ans
-C.2.5/2 reader
+C.2.5/2 JpegXl.shares, JpegXl.Coder.token
 C.2.5/3 JpegXl.shares, JpegXl.u8, JpegXl.logCount
 C.2.5/4 JpegXl.shares, JpegXl.u8, JpegXl.logCount
 C.2.5/5 JpegXl.shares, JpegXl.u8, JpegXl.logCount
@@ -323,7 +323,7 @@ D.3.1/1 JpegXl.Image.read
 D.3.1/2 JpegXl.Image.read
 D.3.1/3 JpegXl.Image.intrinsic?
 D.3.1/4 JpegXl.Image.read, JpegXl.Header.read
-D.3.1/5 JpegXl.Image.read, JpegXl.Header.read
+D.3.1/5 JpegXl.Image.read, JpegXl.Header.read, JpegXl.readPreview
 D.3.1/6 JpegXl.Image.isNarrow, JpegXl.Level.allows
 D.3.1/7 JpegXl.Image.isNarrow, JpegXl.Level.allows
 D.3.1/8 JpegXl.narrow, JpegXl.readChannel, JpegXl.Transform.undo
@@ -341,7 +341,7 @@ D.3.1/19 reader
 D.3.1/20 reader
 D.3.1/21 JpegXl.Image.read
 D.3.1/22 JpegXl.Image.read
-D.3.2/1 JpegXl.Image.turn, JpegXl.Decoded.turned
+D.3.2/1 JpegXl.Image.turn, JpegXl.Decoded.turned, JpegXl.readCodestream
 D.3.2/2 reader
 D.3.2/3 JpegXl.Image.turn
 D.3.3/1 JpegXl.Size.readPreview, JpegXl.Size.by
@@ -373,7 +373,7 @@ D.3.5/14 reader
 D.3.6/1 JpegXl.ExtraChannel.read
 D.3.6/2 JpegXl.ExtraChannel.read
 D.3.6/3 JpegXl.Extra, JpegXl.ExtraChannel.read
-D.3.6/4 JpegXl.Extra, JpegXl.ExtraChannel.read
+D.3.6/4 JpegXl.Extra, JpegXl.ExtraChannel.read, JpegXl.Image.isUnclear
 D.3.6/5 reader
 D.3.6/6 JpegXl.globalChannels
 D.3.6/7 JpegXl.globalChannels
@@ -476,13 +476,13 @@ E.4.2/20 JpegXl.Icc.decode
 E.4.2/21 JpegXl.Icc.decode
 E.4.2/22 JpegXl.Icc.decode
 E.4.2/23 JpegXl.Icc.decode
-E.4.3/1 JpegXl.Icc.decode, JpegXl.Icc.predicted
-E.4.3/2 JpegXl.Icc.decode, JpegXl.Icc.predicted
-E.4.3/3 JpegXl.Icc.decode, JpegXl.Icc.predicted
-E.4.3/4 JpegXl.Icc.decode, JpegXl.Icc.predicted
-E.4.3/5 JpegXl.Icc.decode, JpegXl.Icc.predicted
-E.4.3/6 JpegXl.Icc.decode, JpegXl.Icc.predicted
-E.4.3/7 JpegXl.Icc.decode, JpegXl.Icc.predicted
+E.4.3/1 JpegXl.Icc.expected, JpegXl.Icc.profile
+E.4.3/2 JpegXl.Icc.expected, JpegXl.Icc.profile
+E.4.3/3 JpegXl.Icc.expected, JpegXl.Icc.profile
+E.4.3/4 JpegXl.Icc.expected, JpegXl.Icc.profile
+E.4.3/5 JpegXl.Icc.expected, JpegXl.Icc.profile
+E.4.3/6 JpegXl.Icc.expected, JpegXl.Icc.profile
+E.4.3/7 JpegXl.Icc.expected, JpegXl.Icc.profile
 E.4.4/1 JpegXl.Icc.tags, JpegXl.Icc.decode
 E.4.4/2 JpegXl.Icc.tags, JpegXl.Icc.decode
 E.4.4/3 JpegXl.Icc.tags, JpegXl.Icc.decode
@@ -562,25 +562,25 @@ F.2/41 JpegXl.Passes.shift, JpegXl.readCoefficients
 F.2/42 JpegXl.Passes.read
 F.2/43 JpegXl.Passes.read
 F.2/44 JpegXl.Passes.read
-F.2/45 JpegXl.readSections
+F.2/45 JpegXl.Passes.ranges
 F.2/46 JpegXl.readFrames
 F.2/47 JpegXl.readFrames
 F.2/48 JpegXl.readFrames
-F.2/49 JpegXl.readFrames
+F.2/49 JpegXl.readFrames, JpegXl.recorded
 F.2/50 JpegXl.Header.read
 F.2/51 JpegXl.blended, JpegXl.laid
 F.2/52 JpegXl.blended, JpegXl.laid
 F.2/53 JpegXl.blended, JpegXl.laid
 F.2/54 JpegXl.Blending.read
-F.2/55 JpegXl.Blending.read
+F.2/55 JpegXl.Blending.read; issue jpeg-xl-slips
 F.2/56 JpegXl.Blending.read
 F.2/57 JpegXl.blended, JpegXl.readFrames
 F.2/58 JpegXl.blended, JpegXl.readFrames
 F.2/59 JpegXl.blended, JpegXl.readFrames
 F.2/60 JpegXl.blended, JpegXl.readFrames
-F.2/61 JpegXl.Mix.of, JpegXl.blended
+F.2/61 JpegXl.Mix.of, JpegXl.blended, JpegXl.laid
 F.2/62 JpegXl.Mix.of, JpegXl.blended
-F.2/63 JpegXl.Mix.of, JpegXl.blended
+F.2/63 JpegXl.Mix.of, JpegXl.blended, JpegXl.laid
 F.2/64 JpegXl.Decoded.times
 F.2/65 JpegXl.readFrames
 F.2/66 JpegXl.readFrames
@@ -589,7 +589,7 @@ F.2/68 JpegXl.Shown.code
 F.2/69 JpegXl.Shown.code
 F.2/70 out it is for whoever writes a file, and a reader takes any
 F.2/71 JpegXl.readFrames
-F.2/72 JpegXl.Header.read
+F.2/72 JpegXl.Header.read; issue jpeg-xl-slips
 F.2/73 reader
 F.2/74 reader
 F.2/75 JpegXl.readName
@@ -674,9 +674,9 @@ G.4.1/1 reader
 G.4.1/2 JpegXl.readSections
 G.4.1/3 JpegXl.readSections
 G.4.2/1 JpegXl.Coded.readGroup
-G.4.2/2 JpegXl.readSections
-G.4.2/3 JpegXl.readSections
-G.4.2/4 JpegXl.readSections
+G.4.2/2 JpegXl.Passes.ranges
+G.4.2/3 JpegXl.Passes.ranges
+G.4.2/4 JpegXl.Passes.ranges
 G.4.2/5 reader
 G.4.2/6 JpegXl.Coded.readGroup
 G.4.2/7 JpegXl.Coded.readGroup

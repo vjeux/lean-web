@@ -25,11 +25,13 @@ structure Tables where
   chunks : List Nat := [0]
   sizes : ByteArray := full "stsz" 0 0 (u32 1 ++ u32 1)
   sync : Option (List Nat) := none
+  /-- Other boxes behind these. -/
+  more : List ByteArray := []
 
 def Tables.boxes (own : Tables) (wide : Bool := false) : List ByteArray :=
   [table "stts" 0 own.durations fun (n, d) => u32 n ++ u32 d] ++ (own.offsets.toList.map fun (version, all) => table "ctts" version all fun (n, d) => u32 n ++ s32 d) ++
     [table "stsc" 0 own.runs fun (first, n, entry) => join [u32 first, u32 n, u32 entry], own.sizes, if wide then table "co64" 0 own.chunks u64 else table "stco" 0 own.chunks u32] ++
-    own.sync.toList.map fun all => table "stss" 0 all u32
+    (own.sync.toList.map fun all => table "stss" 0 all u32) ++ own.more
 
 /-- The samples of such a table, or why there are none. -/
 def samples (own : Tables) (most : Nat := 1000) (wide : Bool := false) : Except NoSamples (List Sample) :=
@@ -57,6 +59,13 @@ def times_are_those_of_table_4 : Bool :=
 def offsets_have_a_sign : Bool :=
   let shown (version : Nat) := (samples { durations := [(3, 10)], offsets := some (version, [(1, 5), (1, -10), (1, -2 ^ 31)]), sizes := alike 7 3, runs := [(1, 3, 1)] }).map fun all => all.map (·.shown)
   shown 1 == .ok [some 5, some 0, none] && shown 0 == .ok [some 5, some (10 + 2 ^ 32 - 10), some (20 + 2 ^ 31)]
+
+/-- spec 068 FR1 (ISO/IEC 23008-12, 7.3): in a track of pictures that offset says so only beside a box whose least offset is another one. -/
+def pictures_are_hidden_by_two_boxes : Bool :=
+  let cslg (least : Int) (version : Nat := 0) : ByteArray := full "cslg" version 0 (join ([0, least, 0, 0, 9].map fun n => if version = 1 then u64 (n % 2 ^ 64).toNat else s32 n))
+  let of (handler : String) (more : List ByteArray) := hidesBy (code handler) (boxes (join more) false 0 (join more).size).all (join more)
+  of "pict" [] == false && of "pict" [cslg 0] && of "pict" [cslg (-5)] && of "pict" [cslg (-2 ^ 31)] == false && of "pict" [cslg (1 - 2 ^ 31) 1] && of "pict" [cslg (-2 ^ 40) 1] == false && of "vide" [] && of "vide" [cslg (-2 ^ 31)] &&
+  shownAt true 7 (-2 ^ 31) == none && shownAt false 7 (-2 ^ 31) == some (7 - 2 ^ 31) && shownAt true 7 (1 - 2 ^ 31) == some (8 - 2 ^ 31)
 
 /-- spec 068 FR1 (8.7.3 to 8.7.5): where samples are, by runs of chunks with their entries, in 32 bits and in 64. -/
 def samples_have_places : Bool :=
@@ -243,6 +252,7 @@ open Mp4.TracksTest
 #guard times_are_those_of_table_3
 #guard times_are_those_of_table_4
 #guard offsets_have_a_sign
+#guard pictures_are_hidden_by_two_boxes
 #guard samples_have_places
 #guard boxes_of_unknown_versions_are_passed_over
 #guard tables_can_be_empty

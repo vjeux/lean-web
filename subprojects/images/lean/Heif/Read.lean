@@ -48,6 +48,8 @@ inductive Stop where
   | noPrimary
   /-- An item that is asked for is not there, or is no image. -/
   | noImage (item : Nat)
+  /-- An item says that it isn't to be shown, and nobody has asked for it by its number (ISO/IEC 23008-12, 6.4.2). -/
+  | hidden (item : Nat)
   /-- A type of item, or a property that an item needs, or a version, is not known: the item is passed over. -/
   | unknown (item : Nat)
   /-- What an item says of itself is against the text. -/
@@ -78,10 +80,14 @@ structure Profile where
   /-- The properties that change an image and are known. -/
   changes : List String := ["clap", "irot", "imir"]
   /-- Whether an item is read that says what it has in an unknown property. -/
-  known : List String := ["ispe", "pasp", "colr", "pixi", "auxC", "av1C", "clli", "lsel", "a1op", "a1lx"]
+  known : List String := ["ispe", "pasp", "colr", "pixi", "auxC", "av1C", "clli", "lsel", "a1op", "a1lx", "rloc", "mdcv", "cclv", "amve", "reve", "ndwt", "cmin", "cmex"]
   /-- Whether the alternatives of the primary item are looked at. -/
   hasAlternatives : Bool := true
-  /-- Names by which an auxiliary image is known as transparency. -/
+  /-- Whether a primary item is shown that says that it is hidden, as in all three browsers (file 002). -/
+  showsHidden : Bool := false
+  /-- Whether an expression runs on the transparency of its images, too, as in Chromium. -/
+  computesAlpha : Bool := false
+  /-- Names by which an auxiliary image is known as transparency: that of AVIF, and that of HEVC, which HEIF has beside it for images of any codec (ISO/IEC 23008-12, 6.9.1 and B.2.4.1). -/
   alpha : List String := ["urn:mpeg:mpegB:cicp:systems:auxiliary:alpha", "urn:mpeg:hevc:2015:auxid:1"]
 deriving Repr, Inhabited
 
@@ -172,10 +178,11 @@ def properties? (s : Source) (item : Nat) : Option (List Owned) :=
   let isKnown (one : Owned) : Bool := one.own != .other && (s.profile.known ++ s.profile.changes).contains (characters one.type)
   if all.any fun one => one.isEssential && !isKnown one then none else some (all.filter isKnown)
 
-/-- What the texts ask of the properties of an item: at most one of a kind (6.5), but two of the colors, a profile and numbers (6.5.5.1). -/
-def areDistinct (all : List Owned) : Bool := (all.map fun one => (one.type, one.own matches .profile _)).Nodup
+/-- What the texts ask of the properties of an item: at most one of a kind (6.5), but two of the colors, a profile and numbers (6.5.5.1), and any number of places of the camera (6.5.39.1). -/
+def areDistinct (all : List Owned) : Bool := ((all.filter (·.type != code "cmex")).map fun one => (one.type, one.own matches .profile _)).Nodup
 
-/-- How an image lies by its properties, one after the other as the item has them (6.3). Of those that are not essential any set can be applied; here it is all of them. None when an aperture cannot be. -/
+/-- How an image lies by its properties, one after the other as the item has them (6.3). Of those that are not essential any set can be applied; here it is all of them. Nothing else turns an image: what
+its Exif says of that counts for nothing (ISO/IEC 23000-22, 7.3.10.1). None when an aperture cannot be. -/
 def lie (all : List Owned) (image : Image) : Option Laid :=
   all.foldlM (init := Laid.whole image.width image.height) fun l one => match one.own with
     | .rotation angle => some (l.turned angle)
@@ -214,12 +221,19 @@ def alphaOf? (s : Source) (item : Nat) : Option Nat := (s.own.referring item "au
 /-- What holds for the colors of an item: without a property the default (7.3.6.4). -/
 def colorsOf (all : List Owned) : Nclx := ((nclx? all).getD .unsaid).known
 
-/-- The color of an overlay's canvas as samples of an image: red, green, blue and alpha have 16 bits each, and the first three are those of sRGB (6.6.2.2.3). -/
+/-- The color of an overlay's canvas as samples of an image: red, green, blue and alpha have 16 bits each, and the first three are those of sRGB (6.6.2.2.3), so they become the numbers that this color has in the image. Where nothing here knows the image's
+function or primaries they stay as they are. -/
 def fillOf (colors : Nclx) (bits : Nat) (isMonochrome : Bool) (own : List Nat) : Array UInt16 × UInt16 :=
   let part (i : Nat) : Rat := (own[i]?.getD 0 : Rat) / 65535
   let alpha := (roundAway (part 3 * ((2 ^ bits : Nat) - 1))).toNat.toUInt16
   let number := if isMonochrome && colors.matrix = 0 then 5 else colors.matrix
-  match Luma.samples? number (Luma.weights? number) bits colors.isFull (part 0) (part 1) (part 2) with
+  let (r, g, b) := if (colors.primaries, colors.transfer) = (1, 13) then (part 0, part 1, part 2) else ((do
+    let from_ ← Coding.ofCodes? 1 13 0
+    let to ← Coding.ofCodes? colors.primaries colors.transfer colors.matrix
+    let (r, g, b) ← to.numbers (Coding.times from_.curve.digits (← from_.primaries.between? to.primaries) (← from_.light (part 0, part 1, part 2)))
+    let inside (v : Interval) : Rat := max 0 (min 1 v.middle.toRat)
+    return (inside r, inside g, inside b)) : Option (Rat × Rat × Rat)).getD (part 0, part 1, part 2)
+  match Luma.samples? number (Luma.weights? number (Primaries.ofCode? colors.primaries)) bits colors.isFull r g b with
   | some (y, cb, cr) => (if isMonochrome then #[y.toUInt16] else #[y.toUInt16, cb.toUInt16, cr.toUInt16], alpha)
   | none => (#[0, 0, 0], alpha)
 
@@ -275,7 +289,10 @@ def reconstructed (s : Source) : (steps : Nat) → (item : Nat) → List Owned �
       let (width, height) := (own.get Gen.Iso23008_12.ImageGrid.output_width, own.get Gen.Iso23008_12.ImageGrid.output_height)
       if let some why := s.limits.beyond? width height then throw (.limit why)
       let some image := Image.grid? columns rows width height (images.map (·.image)).toArray | throw (.wrong item)
-      return { image, colors := .unsaid }
+      -- Whether colors are multiplied by the transparency is said of each image, and here of all of them together.
+      let isPremultiplied := images.any fun one => one.image.alpha?.isSome && one.isPremultiplied
+      if isPremultiplied && !images.all fun one => one.image.alpha?.isNone || one.isPremultiplied then throw (.unknown item)
+      return { image, colors := .unsaid, isPremultiplied }
     | "iovl" =>
       let body ← bytes s item
       if body[0]?.any (· != 0) then throw (.unknown item)
@@ -285,7 +302,7 @@ def reconstructed (s : Source) : (steps : Nat) → (item : Nat) → List Owned �
       let some first := images.head? | throw (.wrong item)
       let fill := fillOf (colorsOf all) first.image.bitDepth first.image.isMonochrome ((own.get Gen.Iso23008_12.ImageOverlay.j).map (·.get Gen.Iso23008_12.ImageOverlay.canvas_fill_value))
       let places := (own.get Gen.Iso23008_12.ImageOverlay.i).map fun one => (one.get Gen.Iso23008_12.ImageOverlay.horizontal_offset, one.get Gen.Iso23008_12.ImageOverlay.vertical_offset)
-      let some image := Image.overlay? width height fill ((images.map (·.image)).zip places) | throw (.wrong item)
+      let some image := Image.overlay? width height fill (Image.nothingOf (colorsOf all).matrix (colorsOf all).isFull first.image.bitDepth) ((images.map fun one => (one.image, one.isPremultiplied)).zip places) | throw (.wrong item)
       return { image, colors := .unsaid }
     | "sato" =>
       match Transform.read (← bytes s item) inputs.length with
@@ -293,14 +310,14 @@ def reconstructed (s : Source) : (steps : Nat) → (item : Nat) → List Owned �
       | .error .invalid => throw .invalidFile
       | .ok program =>
         -- The bits of its samples are those of its `pixi` (AVIF 4.2.3.1).
-        let some channel := (channels? all).bind (·.head?) | throw (.wrong item)
-        if channel.bits = 0 || 16 < channel.bits then throw (.unknown item)
-        let bits := channel.bits
-        let isFull := (colorsOf all).isFull
-        let step : Nat := 2 ^ (bits - 8)
-        let range (isChroma : Bool) : Int × Int := if isFull || bits < 8 then (0, (2 ^ bits : Nat) - 1) else ((16 * step : Nat), ((if isChroma then 240 else 235) * step : Nat))
-        let some image := program.image? bits range (images.map (·.image)).toArray | throw (.wrong item)
-        return { image, colors := .unsaid }
+        let some said := channels? all | throw (.wrong item)
+        let some channel := said.head? | throw (.wrong item)
+        -- An image here has one number of bits for all its channels, as in Chromium: one that says several is passed over.
+        if channel.bits = 0 || 16 < channel.bits || said.any (·.bits != channel.bits) then throw (.unknown item)
+        -- Of those that it names transparency and depth are no colors (Amendment 2, Table 13).
+        let own := (said.filter fun one => one.channel != some 5 && one.channel != some 6).length
+        let some image := program.image? channel.bits (Transform.ranges (colorsOf all) channel.bits) own s.profile.computesAlpha (images.map (·.image)).toArray | throw (.wrong item)
+        return { image, colors := .unsaid, isPremultiplied := image.alpha?.isSome && images.any (·.isPremultiplied) }
     | "tmap" => match images with
       | [base, map] =>
         let body ← bytes s item

@@ -338,13 +338,13 @@
 8.3.2.3/31 reader
 8.3.2.3/32 Heif.File.choose
 8.3.2.3/37 Mp4.Box.track?, Mp4.Matrix.of?
-8.3.2.3/38 head
+8.3.2.3/38 Mp4.Box.track?
 8.3.2.3/39 reader
 8.3.2.3/40 reader
 8.3.2.3/41 reader
 8.3.2.3/42 out it is for whoever writes a file, and a reader takes any
 8.3.2.3/43 Heif.Pictures.size?, Heif.Pictures.output
-8.3.2.3/44 Heif.Pictures.size?, Heif.Pictures.output
+8.3.2.3/44 Heif.Pictures.size?, Heif.Pictures.whole
 8.3.3.1/1 Mp4.Box.track?, Mp4.Track.refersTo
 8.3.3.1/2 Mp4.Box.track?, Mp4.Track.refersTo
 8.3.3.1/3 out it is for whoever writes a file, and a reader takes any
@@ -481,9 +481,9 @@
 8.6.1.1/12 out it is for whoever writes a file, and a reader takes any
 8.6.1.1/13 out it is for whoever writes a file, and a reader takes any
 8.6.1.1/14 head
-8.6.1.1/15 out it is for whoever writes a file, and a reader takes any
-8.6.1.1/16 Mp4.leastOffset, Mp4.samplesOf
-8.6.1.1/17 out it is for whoever writes a file, and a reader takes any
+8.6.1.1/15 Mp4.shownAt
+8.6.1.1/16 Mp4.leastOffset, Mp4.shownAt, Mp4.hidesBy
+8.6.1.1/17 Mp4.hidesBy
 8.6.1.1/18 out it is for whoever writes a file, and a reader takes any
 8.6.1.1/19 reader
 8.6.1.1/20 reader
@@ -676,6 +676,137 @@
 8.7.5.3/3 Mp4.samplesOf
 8.7.5.3/4 Mp4.Track.bytes, Mp4.Around.region
 8.7.5.3/5 Mp4.Track.bytes, Mp4.Around.region
+8.8.1.1/1 Mp4.fullMovie?
+8.8.1.1/2 reader
+8.8.1.1/3 Mp4.fullMovie?, Mp4.added
+8.8.1.1/4 reader
+8.8.1.1/5 reader
+8.8.1.1/6 Mp4.Growing.run, Mp4.fullMovie?
+8.8.1.2/1 Mp4.Gen.Iso14496_12.MovieExtendsBox, Mp4.fullMovie?
+8.8.2.1/1 Mp4.fullMovie?
+8.8.2.1/2 Mp4.fullMovie?
+8.8.2.1/3 Mp4.fullMovie?
+8.8.2.1/4 out it is for whoever writes a file, and a reader takes any
+8.8.2.1/5 Mp4.fullMovie?
+8.8.2.2/1 Mp4.Gen.Iso14496_12.MovieExtendsHeaderBox, Mp4.fullMovie?
+8.8.2.3/1 Mp4.fullMovie?
+8.8.2.3/2 out it is for whoever writes a file, and a reader takes any
+8.8.2.3/3 reader
+8.8.3.1/1 Mp4.fullMovie?, Mp4.added
+8.8.3.1/2 Mp4.Box.defaults?
+8.8.3.1/3 reader
+8.8.3.1/4 head
+8.8.3.1/5 head
+8.8.3.1/6 Mp4.isSyncBy
+8.8.3.1/7 reader
+8.8.3.1/8 Mp4.isSyncBy
+8.8.3.1/9 Mp4.isSyncBy
+8.8.3.1/10 reader
+8.8.3.1/11 reader
+8.8.3.2/1 Mp4.Gen.Iso14496_12.TrackExtendsBox, Mp4.Box.defaults?
+8.8.3.3/1 head
+8.8.3.3/2 reader
+8.8.3.3/3 reader
+8.8.3.3/4 reader
+8.8.3.3/5 out it is for whoever writes a file, and a reader takes any
+8.8.3.3/6 reader
+8.8.3.3/7 Mp4.Growing.run
+8.8.3.3/8 reader
+8.8.3.3/9 reader
+8.8.3.3/10 Mp4.added
+8.8.3.3/11 Mp4.Box.defaults?, Mp4.Growing.run
+8.8.3.3/12 Mp4.Box.defaults?, Mp4.Growing.run
+8.8.3.3/13 Mp4.Box.defaults?, Mp4.Growing.run
+8.8.3.3/14 Mp4.Box.defaults?, Mp4.Growing.run
+8.8.3.3/15 reader
+8.8.4.1/1 Mp4.fullMovie?
+8.8.4.1/2 Mp4.added
+8.8.4.1/3 Mp4.added
+8.8.4.1/4 Mp4.Track.bytes
+8.8.4.1/5 Mp4.Track.bytes, Mp4.Around.region
+8.8.4.1/6 Mp4.fullMovie?
+8.8.4.1/7 Mp4.added
+8.8.4.1/8 Mp4.added, Mp4.baseOf
+8.8.4.1/9 reader
+8.8.4.2/1 Mp4.Gen.Iso14496_12.MovieFragmentBox, Mp4.fullMovie?
+8.8.5.1/1 Mp4.added
+8.8.5.1/2 Mp4.added
+8.8.5.1/3 out it is for whoever writes a file, and a reader takes any
+8.8.5.1/4 reader
+8.8.5.2/1 Mp4.Gen.Iso14496_12.MovieFragmentHeaderBox, Mp4.added
+8.8.5.3/1 Mp4.added
+8.8.6.1/1 Mp4.added, Mp4.Growing.with_
+8.8.6.1/2 Mp4.added, Mp4.Growing.with_
+8.8.6.1/3 Mp4.added, Mp4.Growing.with_
+8.8.6.1/4 Mp4.Defaults.with_, Mp4.having
+8.8.6.1/5 Mp4.Growing.with_
+8.8.6.1/6 reader
+8.8.6.1/7 Mp4.Track.spans, Mp4.between
+8.8.6.2/1 Mp4.Gen.Iso14496_12.TrackFragmentBox, Mp4.added
+8.8.7.1/1 Mp4.added
+8.8.7.1/2 Mp4.added, Mp4.Growing.with_
+8.8.7.1/3 Mp4.Defaults.with_
+8.8.7.1/4 Mp4.baseOf, Mp4.Growing.with_
+8.8.7.1/5 Mp4.baseOf, Mp4.Growing.with_
+8.8.7.1/6 reader
+8.8.7.1/7 out it is for whoever writes a file, and a reader takes any
+8.8.7.1/8 head
+8.8.7.1/9 Mp4.headerFields, Mp4.Box.readBy
+8.8.7.1/10 Mp4.headerFields, Mp4.Box.readBy
+8.8.7.1/11 Mp4.headerFields, Mp4.Box.readBy
+8.8.7.1/12 Mp4.headerFields, Mp4.Box.readBy
+8.8.7.1/13 Mp4.headerFields, Mp4.Box.readBy
+8.8.7.1/14 Mp4.headerFields, Mp4.Box.readBy
+8.8.7.1/15 Mp4.Growing.with_, Mp4.Track.spans
+8.8.7.1/16 out it is for whoever writes a file, and a reader takes any
+8.8.7.1/17 Mp4.baseOf, Mp4.Growing.with_
+8.8.7.1/18 out it is for whoever writes a file, and a reader takes any
+8.8.7.1/19 reader
+8.8.7.1/20 out it is for whoever writes a file, and a reader takes any
+8.8.7.2/1 Mp4.Gen.Iso14496_12.TrackFragmentHeaderBox, Mp4.having, Mp4.Box.readBy
+8.8.7.3/1 Mp4.baseOf
+8.8.7.3/2 Mp4.Defaults.with_
+8.8.8.1/1 Mp4.Growing.with_
+8.8.8.1/2 Mp4.Growing.with_
+8.8.8.1/3 Mp4.Growing.with_
+8.8.8.1/4 Mp4.Growing.run
+8.8.8.1/5 Mp4.having, Mp4.runFields
+8.8.8.1/6 Mp4.having, Mp4.runFields
+8.8.8.1/7 Mp4.Growing.with_, Mp4.Growing.run
+8.8.8.1/8 Mp4.Growing.with_, Mp4.Growing.run
+8.8.8.1/9 head
+8.8.8.1/10 Mp4.runFields, Mp4.Growing.with_
+8.8.8.1/11 Mp4.runFields, Mp4.Growing.run
+8.8.8.1/12 reader
+8.8.8.1/13 out it is for whoever writes a file, and a reader takes any
+8.8.8.1/14 Mp4.runFields, Mp4.Growing.run
+8.8.8.1/15 Mp4.runFields, Mp4.Growing.run
+8.8.8.1/16 Mp4.runFields, Mp4.Growing.run
+8.8.8.1/17 Mp4.runFields, Mp4.Growing.run
+8.8.8.1/18 Mp4.Growing.run, Mp4.shownAt
+8.8.8.1/19 out it is for whoever writes a file, and a reader takes any
+8.8.8.2/1 Mp4.Gen.Iso14496_12.TrackRunBox, Mp4.having, Mp4.Box.readBy
+8.8.8.3/1 Mp4.Growing.run
+8.8.8.3/2 Mp4.Growing.with_
+8.8.8.3/3 Mp4.Growing.run
+8.8.12.1/1 Mp4.Growing.with_
+8.8.12.1/2 Mp4.Growing.with_
+8.8.12.1/3 reader
+8.8.12.1/4 out it is for whoever writes a file, and a reader takes any
+8.8.12.1/5 reader
+8.8.12.1/6 reader
+8.8.12.1/7 Mp4.Growing.with_
+8.8.12.1/8 reader
+8.8.12.1/9 Mp4.Growing.with_
+8.8.12.1/10 Mp4.Growing.with_, Mp4.Track.timeline
+8.8.12.1/11 out it says what others may consider
+8.8.12.1/12 Mp4.Growing.with_
+8.8.12.1/13 reader
+8.8.12.1/14 reader
+8.8.12.2/1 Mp4.Gen.Iso14496_12.TrackFragmentBaseMediaDecodeTimeBox, Mp4.Growing.with_
+8.8.12.3/1 Mp4.Growing.with_
+8.8.12.3/2 Mp4.Growing.with_
+8.8.12.3/3 reader
 8.11.1.1/1 Mp4.Box.meta?
 8.11.1.1/2 reader
 8.11.1.1/3 reader

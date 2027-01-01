@@ -179,11 +179,7 @@ def readSections {σ : Type} (known : Known) (image : Image) (header : Header) (
     presets := n
     passes := p
   let mut made := start blocks
-  -- What each pass has of the channels: from one number of halvings to another (G.4.2).
-  let ranges : Array (Nat × Nat) := ((List.range header.passes.count).foldl (init := ((#[] : Array (Nat × Nat)), 3)) fun (all, most) p =>
-    let steps := header.passes.enough.push (1, header.passes.count - 1)
-    let least := ((steps.find? (·.2 = p)).map fun (factor, _) => Nat.log2 factor).getD most
-    (all.push (least, most), least)).1
+  let ranges := header.passes.ranges
   let shop : Workshop := { tables := known.tables, opsin := image.opsin, matrices, own? }
   let across := group / 8
   for g in [0:groups] do
@@ -270,17 +266,24 @@ structure Shown where
   name : String := ""
 deriving Inhabited
 
-/-- Lays a frame on those that it names. -/
+/-- Lays a frame on those that it names. The old transparency of a channel is that of the frame from which its old samples are (F.2): two channels can go by one transparency and by two frames. -/
 def blended (image : Image) (header : Header) (kept : Kept) (new : Array Plane) : Array Plane :=
   let (width, height) := (image.size.width, image.size.height)
   let of (c : Nat) : Blending := if c < 3 then header.blending else header.extraBlending.getD (c - 3) {}
-  let old := (Array.range (3 + image.extra.size)).map fun c => (((kept.references.getD (of c).source #[])[c]?).getD (.empty width height)).cut width height
+  let before (source c : Nat) : Plane := (((kept.references.getD source #[])[c]?).getD (.empty width height)).cut width height
+  let old := (Array.range (3 + image.extra.size)).map fun c => before (of c).source c
   laid old new header.x0 header.y0 (0, 0) (header.width, header.height)
     (fun c =>
       let own := of c
       let mix : Mix := match own.mode with | 0 => .replace | 1 => .add | 2 => .over | 3 => .addWeighted | _ => .multiply
       (mix, if (own.mode = 2 || own.mode = 3) && own.alpha < image.extra.size then some (3 + own.alpha) else none, own.isClamped, false))
-    fun c => (image.extra.getD (c - 3) default).kind matches .alpha true
+    (fun c => (image.extra.getD (c - 3) default).kind matches .alpha true)
+    fun c alpha => if (of c).source = (of alpha).source then old.getD alpha default else before (of c).source alpha
+
+/-- What is kept of a frame that others can refer to (F.2): what came out in the end, or its samples before their colors are changed. One that is shown is blended before it is kept also then; that can only be with one that covers the image and replaces
+all that was there, so it is cut to the image. -/
+def recorded (image : Image) (header : Header) (kept : Kept) (own final : Array Plane) : Array Plane :=
+  if !header.isSavedEarly then final else if header.isShown then blended image header kept own else own
 
 /-- Which way up an image is shown (Table D.4). -/
 def Image.turn (own : Image) : Raster.Orientation := match own.orientation with
@@ -303,7 +306,7 @@ def Plane.turned (own : Plane) (o : Raster.Orientation) : Plane :=
 structure Decoded where
   image : Image
   icc? : Option ByteArray := none
-  /-- A small image of the whole, if there is one. -/
+  /-- A small image of the whole, if there is one, the right way up: it is turned as the others are (D.3.2). -/
   preview? : Option Shown := none
   frames : Array Shown := #[]
 deriving Inhabited
@@ -329,14 +332,14 @@ def readFrames (known : Known) (image : Image) : (fuel : Nat) → Kept → Array
         let own := image.recolored header.isYcbcr own
         if header.isShown then blended image header kept own else own
       let kept := if header.canReference then
-          { kept with references := kept.references.setIfInBounds header.saveAs (if header.isSavedEarly then own else final) } else kept
+          { kept with references := kept.references.setIfInBounds header.saveAs (recorded image header kept own final) } else kept
       let all := if isShown then all.push { planes := final, duration := header.duration, time := header.time, name := header.name } else all
       if header.isLast then return all else readFrames known image fuel kept all
 
-/-- The small image that an image can begin with (A.1), and what comes behind it. It is a frame by itself, of the image that has its size and no animation. -/
+/-- The small image that an image can begin with (A.1), and what comes behind it. It is a frame by itself, of the image that has its size. Its header has the times of an animation as all others have them (Table F.2). -/
 def readPreview (known : Known) (image : Image) (size : Size) : M Shown := do
   toByte
-  let image := { image with size, animation? := none }
+  let image := { image with size }
   let header ← Header.read image
   must "A.1" (header.type = .regular && header.saveAs = 0 && !header.usesLowFrequencyFrame)
   let planes ← readFrame known image header {}
@@ -345,10 +348,13 @@ def readPreview (known : Known) (image : Image) (size : Size) : M Shown := do
 /-- Passes over it. -/
 def skipPreview (image : Image) (size : Size) : M Unit := do
   toByte
-  let _ ← readContents (← Header.read { image with size, animation? := none })
+  let _ ← readContents (← Header.read { image with size })
 
 /-- The frames as they are shown, the right way up (D.3.2). -/
 def Decoded.turned (own : Decoded) : Array (Array Plane) := own.frames.map fun one => one.planes.map (·.turned own.image.turn)
+
+/-- Whether an image has a channel that nobody can leave out who doesn't know what it is for (`kNonOptional`, Table D.9): then nobody here can say what the image looks like. -/
+def Image.isUnclear (own : Image) : Bool := own.extra.any (·.kind matches .unknown false)
 
 /-- How long each frame is shown, in seconds: `ticks` of them are `seconds` (Table D.6), and none is shorter than the level has it, but those without any time (annex M). A page of a document stays until somebody
 goes on, and has none (F.2). -/
@@ -369,7 +375,9 @@ def readCodestream (limits : Limits) : M Decoded := do
   let icc? ← if image.colors.hasIcc then some <$> readIcc (min limits.icc limits.level.icc) else pure none
   let known := .new ()
   let preview? ← match image.preview? with
-    | some size => some <$> readPreview known image size
+    | some size => do
+      let one ← readPreview known image size
+      pure (some { one with planes := one.planes.map (·.turned image.turn) })
     | none => pure none
   let frames ← readFrames known image limits.frames {} #[]
   return { image, icc?, preview?, frames }

@@ -424,3 +424,15 @@
 424-matrix-16-10.avif	H.273 8.3	other colors where the number counts, with 10 bits
 425-matrix-17-10.avif	H.273 8.3	other colors where the number counts, with 10 bits
 426-seq-dwell.avif	14496-12 8.6.6.3, HEIF 7.3	all three without times: the edit list stays with one
+427-sato-alpha.avif	AVIF 4.2.3.1	opaque, or with the transparency of its input
+428-sato-alpha-turned.avif	AVIF 4.2.3.1	opaque, or with 255 less the transparency of its input
+429-sato-pixi-unlike.avif	AVIF 4.2.3.1	nothing, or the picture: its channels have different bits
+430-iovl-alpha.avif	HEIF 6.6.2.2, MIAF 7.3.5.1	what is below is seen through the upper one
+431-iovl-alpha-of-both.avif	HEIF 6.6.2.2, MIAF 7.3.5.1	what is below is seen through the upper one
+432-iovl-fill.avif	HEIF 6.6.2.2.3	the canvas in a color of sRGB, whatever the picture has: 255, 128, 0
+433-iovl-fill-p3.avif	HEIF 6.6.2.2.3	the canvas in a color of sRGB, whatever the picture has: 255, 128, 0
+434-iovl-fill-linear.avif	HEIF 6.6.2.2.3	the canvas in a color of sRGB, whatever the picture has: 255, 128, 0
+435-colr-only-matrix-unsaid.avif	MIAF 6.7, 7.3.6.4	the default for this number, and the other two as they are
+436-colr-only-primaries-unsaid.avif	MIAF 6.7, 7.3.6.4	the default for this number, and the other two as they are
+437-colr-only-transfer-unsaid.avif	MIAF 6.7, 7.3.6.4	the default for this number, and the other two as they are
+438-seq-least-offset.avif	HEIF 7.3	three pictures, or the first one and the last: no `cslg` stands beside the least offset

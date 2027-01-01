@@ -38,13 +38,15 @@ deriving Repr, DecidableEq, Inhabited
       let all := oldAlpha + a * (1 - oldAlpha)
       if all == 0 then 0 else (a * new + oldAlpha * old * (1 - a)) / all
 
-/-- Lays some channels on others, at a place. `how` says for each of them which way, with which channel of transparency, and which of both images is the new one. -/
-def laid (old new : Array Plane) (left top : Int) (from_ : Nat × Nat) (size : Nat × Nat) (how : Nat → Mix × Option Nat × Bool × Bool) (isAssociated : Nat → Bool) : Array Plane :=
+/-- Lays some channels on others, at a place. `how` says for each of them which way, with which channel of transparency, and which of both images is the new one. `alphaOf` has the old transparency for a channel, which comes from where the old samples of this
+channel come from: that can be another image than that of the transparency itself. -/
+def laid (old new : Array Plane) (left top : Int) (from_ : Nat × Nat) (size : Nat × Nat) (how : Nat → Mix × Option Nat × Bool × Bool) (isAssociated : Nat → Bool) (alphaOf : (channel alpha : Nat) → Plane := fun _ a => old.getD a default) : Array Plane :=
   old.mapIdx fun c own =>
     let (mix, alpha?, isClamped, isBelow) := how c
     if mix = .none then own else
     let other := new.getD c default
-    let oldAlpha (x y : Nat) : Float := match alpha? with | some a => (old.getD a default).at_ x y | none => 1
+    let before := alpha?.elim default (alphaOf c)
+    let oldAlpha (x y : Nat) : Float := match alpha? with | some _ => before.at_ x y | none => 1
     let newAlpha (x y : Nat) : Float := match alpha? with | some a => (new.getD a default).at_ x y | none => 1
     let isAlpha := alpha? = some c
     let isPremultiplied := alpha?.any isAssociated

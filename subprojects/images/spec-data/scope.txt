@@ -31,7 +31,8 @@ iso23008-12 without 6.9.2: nothing that a browser or Node does reaches it: maps 
 iso23008-12 without 6.10: nothing that a browser or Node does reaches it: text and fonts as items
 iso23008-12 without 6.7, 8.1/1-7, 8.2, 8.3, A, Amendment 1/A, Amendment 2/A: nothing that a browser or Node does reaches it: metadata, Exif and XMP among it, which a page can't ask an image for. That none of it turns a picture is in
 iso23008-12 without 8.4: nothing that a browser or Node does reaches it: sums of items
-iso23008-12 without 7.2.1, 7.2.3, 7.3/7-11, 7.4, 7.5.2, Amendment 1/7.2.3.4, Amendment 1/7.2.3.5: nothing that a browser or Node does reaches it: how a track is turned, what its samples need of each other, samples that are hidden, and thumbnails of a track
+iso23008-12 without 6.5.1/6-6: nothing that a browser or Node does reaches it: Amendment 2 takes the sentence back, and says so in its own 6.5.1/5
+iso23008-12 without 7.2.1, 7.2.3, 7.4, 7.5.2, Amendment 1/7.2.3.4, Amendment 1/7.2.3.5: nothing that a browser or Node does reaches it: how a track is turned, what its samples need of each other, and thumbnails of a track
 iso23008-12 without 10.2.3, 10.2.5, Amendment 2/10.2.5.1, Amendment 2/10.2.5.2: nothing that a browser or Node does reaches it: the brands `mif2` and `1pic`, by which none of them goes; what `mif2` asks for is said elsewhere
 iso23008-12 without 11, Amendment 1/6.11.1, Amendment 1/11, Amendment 2/11: nothing that a browser or Node does reaches it: regions of a picture with notes, and masks
 iso23008-12 without Amendment 1/6.4.9, Amendment 1/6.4.10, Amendment 1/6.5.41, Amendment 2/6.11: nothing that a browser or Node does reaches it: pictures in tiles that a reader fetches one by one, and overviews of them. `grid` is in

@@ -118,7 +118,7 @@ sample-transform-definition/requirement-1 head
   #737392d1e434e2ba
 sample-transform-definition/prose-2 Heif.Source.reconstructed, Heif.Source.output
   #da230f04f2a0a6e2
-sample-transform-definition/prose-3 Heif.Transform.Program.image?
+sample-transform-definition/prose-3 Heif.Transform.Program.image?, Heif.Source.reconstructed
   #97d84f5ddefdc5da
 sample-transform-definition/requirement-2 Heif.Transform.Program.image?
   #5e59397d58413124
@@ -126,11 +126,11 @@ sample-transform-definition/prose-4 Heif.Transform.Program.image?
   #08f9e519988a6f29
 sample-transform-definition/prose-5 out it is for whoever writes a file, and a reader takes any
   #4d94aeaa0020de62
-sample-transform-definition/prose-6 Heif.Transform.Program.image?, Heif.Transform.Program.at_
+sample-transform-definition/prose-6 Heif.Transform.Program.image?, Heif.Transform.Program.at_, Heif.Profile
   #f77daa0340ec823a
 sample-transform-definition/requirement-3 Heif.Transform.Program.image?
   #a138fbedf9195f45
-sample-transform-definition/requirement-4 Heif.Transform.Program.image?, Heif.Source.reconstructed
+sample-transform-definition/requirement-4 Heif.Transform.Program.image?, Heif.Transform.ranges, Heif.Source.reconstructed
   #214acb7c4d495bac
 sato-expression Heif.Transform.run, Heif.Transform.Binary.of, Heif.Transform.Unary.of
   #5043579c66142d09
@@ -138,7 +138,7 @@ sato-version Heif.Transform.read, Heif.Transform.Wrong
   #8def1030d6ba1dbe
 sato-reserved Heif.Transform.read
   #ab628168c2e541c4
-sato-bit_depth Heif.Transform.read, Heif.Transform.Program
+sato-bit_depth Heif.Transform.read, Heif.Transform.Program, Heif.Transform.onBits; choice
   #64afe96d0ec6313f
 sample-transform-semantics/table-1 Heif.Transform.read
   #0377a708f26c8eb3
@@ -218,9 +218,9 @@ avif-required-boxes/requirement-1 out it is for whoever writes a file, and a rea
   #6131561b1cc54e9a
 avif-required-boxes/table-1 Heif.source, Mp4.Box.meta?
   #ba62f4eba727435f
-avif-required-boxes-additional/requirement-1 head
+avif-required-boxes-additional/requirement-1 Heif.Property.of, Heif.Profile, Mp4.Box.meta?, Mp4.Meta.propertiesOf
   #4393154b571936da
-avif-required-boxes-additional/table-1 Heif.Property.of, Mp4.Box.meta?
+avif-required-boxes-additional/table-1 Heif.Property.of, Heif.Profile, Mp4.Box.meta?
   #167a6f752f9c6a3d
 mime-registration/prose-1 reader
   #1557da24ab20cb12

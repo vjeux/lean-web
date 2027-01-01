@@ -5,7 +5,7 @@ import Std.Data.HashSet
 # Tracks (ISO/IEC 14496-12, 8.2 to 8.7)
 
 A movie has tracks, and a track has samples one after the other: the bytes of each, when it's decoded and when it's shown. A file says that in tables of runs, which `Box.track?` writes out. `Track.timeline` is what of
-a track is shown and for how long, by its edits. Samples in movie fragments (8.8) are not here.
+a track is shown and for how long, by its edits. Samples can also come in movie fragments (8.8), which `Mp4.Fragments` adds.
 -/
 
 namespace Mp4
@@ -68,6 +68,8 @@ structure Sample where
   shown : Option Int
   /-- Whether decoding can begin with it (8.6.2). -/
   isSync : Bool
+  /-- The number of the movie fragment that it came with (8.8.5). -/
+  fragment : Option Nat := none
 deriving Repr, DecidableEq, Inhabited
 
 /-- A part of what a track shows (8.6.6.3). -/
@@ -117,6 +119,10 @@ structure Track where
   isRepeated : Bool := false
   /-- In the order in which they are decoded. -/
   samples : Array Sample := #[]
+  /-- Behind how many samples there is time without any, which only fragments say (8.8.7.1). -/
+  pauses : List Nat := []
+  /-- Whether the least offset says that a sample is not shown. -/
+  hides : Bool := true
   /-- Why there are none, if the tables of the file do not say it. -/
   noSamples : Option NoSamples := none
 deriving Inhabited
@@ -155,8 +161,16 @@ def placesOf (chunks : Array ((Nat × Nat) × Nat)) (sizes : Array Nat) : Option
 /-- The least number of 32 bits: what an offset says of a sample that is not shown (8.6.1.1). -/
 def leastOffset : Int := -2 ^ 31
 
+/-- Whether that offset says so in a track with such a table. In one with pictures the table has to have a `CompositionToDecodeBox` besides, whose least offset is another one (ISO/IEC 23008-12, 7.3); for others that is only
+recommended (8.6.1.1). That the offsets are of version 1 needs no question, for those of version 0 have no sign. -/
+def hidesBy (handler : Nat) (all : List Box) (data : ByteArray) : Bool := handler != code "pict" ||
+  ((read? all data "cslg" CompositionToDecodeBox).bind fun (_, own) => own.get? CompositionToDecodeBox.leastDecodeToDisplayDelta).any (leastOffset < ·)
+
+/-- When a sample is shown that is decoded at a time, by its offset. -/
+def shownAt (hides : Bool) (decoded : Nat) (later : Int) : Option Int := if hides && later = leastOffset then none else some (decoded + later)
+
 /-- The samples of a `SampleTableBox`, if there are no more than so many. Without any box in it the track refers to no data, and has none (8.5.1.1). -/
-def samplesOf (all : List Box) (data : ByteArray) (most : Nat) : Except NoSamples (Array Sample) := do
+def samplesOf (all : List Box) (data : ByteArray) (most : Nat) (hides : Bool := true) : Except NoSamples (Array Sample) := do
   if all.isEmpty then return #[]
   let table (type : String) (class_ : Class) : Except NoSamples Fields := match read? all data type class_ with
     | some (_, own) => .ok own
@@ -198,7 +212,7 @@ def samplesOf (all : List Box) (data : ByteArray) (most : Nat) : Except NoSample
     | none => pure none
     | some _ => pure (some (.ofList (((← table "stss" SyncSampleBox).get SyncSampleBox.i).map (·.get SyncSampleBox.sample_number))))
   let (out, _) := (places.zip (durations.zip offsets)).foldl (init := ((#[] : Array Sample), 0)) fun (out, decoded) ((entry, offset, size), duration, later) =>
-    (out.push { entry, offset, size, decoded, duration, isSync := sync.all (·.contains (out.size + 1)), shown := if later = leastOffset then none else some (decoded + later) }, decoded + duration)
+    (out.push { entry, offset, size, decoded, duration, isSync := sync.all (·.contains (out.size + 1)), shown := shownAt hides decoded later }, decoded + duration)
   return out
 
 /-! ## The boxes around them -/
@@ -225,6 +239,7 @@ def Box.track? (own : Box) (data : ByteArray) (most : Nat) : Option Track := do
   let information := ((first? media "minf").map (·.inside data |>.all)).getD []
   let table? := (first? information "stbl").map (·.inside data |>.all)
   let flags := header.flags data
+  let hides := hidesBy (hdlr.get HandlerBox.handler_type) (table?.getD []) data
   let edits := (first? inside "edts").bind fun box => (known? (box.inside data).all data "elst" EditListBox).bind (·.edits? data)
   let track : Track := {
     id := fields.get TrackHeaderBox.track_ID, isEnabled := flags % 2 = 1, isInMovie := flags / 2 % 2 = 1
@@ -237,8 +252,8 @@ def Box.track? (own : Box) (data : ByteArray) (most : Nat) : Option Track := do
     sources := ((first? information "dinf").map (·.sources data)).getD []
     -- The entries stand behind their number (8.5.2.2, 8.5.2.3).
     entries := ((known? (table?.getD []) data "stsd" SampleDescriptionBox).map fun box => (box.inside data 8).all.take (bigEndian data (box.payload + 4) 4)).getD []
-    edits := edits.map (·.1), isRepeated := edits.any (·.2) }
-  return match table?.elim (.error (.table "stbl")) (samplesOf · data most) with
+    edits := edits.map (·.1), isRepeated := edits.any (·.2), hides }
+  return match table?.elim (.error (.table "stbl")) (samplesOf · data most hides) with
     | .ok samples => { track with samples }
     | .error why => { track with noSamples := some why }
 
@@ -259,11 +274,13 @@ structure Part where
   seconds : Rat
 deriving Repr, DecidableEq, Inhabited
 
-/-- What is shown from one time of the media to another, in units of the track: the samples that are shown between them, each as long as that, and nothing in front of the first one and behind the last one. -/
+/-- What is shown from one time of the media to another, in units of the track: the samples that are shown between them, each as long as that, and nothing in front of the first one, behind the last one and where there is none. -/
 def between (spans : List (Nat × Int × Int)) (start stop : Rat) : List (Option Nat × Rat) :=
   let part (sample : Option Nat) (a b : Rat) : List (Option Nat × Rat) := let length := min b stop - max a start; if 0 < length then [(sample, length)] else []
   match spans.head?, spans.getLast? with
-  | some (_, first, _), some (_, _, last) => part none start first ++ (spans.flatMap fun (i, a, b) => part (some i) a b) ++ part none last stop
+  | some (_, first, _), some (_, _, last) =>
+    let nexts : List Rat := (spans.drop 1).map fun (_, a, _) => (a : Rat)
+    part none start first ++ ((spans.zip (nexts ++ [(last : Rat)])).flatMap fun ((i, a, b), next) => part (some i) a b ++ part none b next) ++ part none last stop
   | _, _ => part none start stop
 
 /-- What an edit shows in so many seconds (8.6.6.1, 8.6.6.3): a pause, one point in time that stays, or a part of the media, faster or slower. A rate below 0 shows the same part backwards (ISO/IEC 23000-22, 8.6). `timescale` is how many units
@@ -291,7 +308,8 @@ def bytes (own : Track) (data : ByteArray) (around : Around) (sample : Sample) :
   let some fields := entry.read data SampleEntry { numbers := [("format", entry.type)] } | throw .reference
   let index := fields.get SampleEntry.data_reference_index
   let some source := if index = 0 then none else own.sources[index - 1]? | throw .reference
-  let (file, origin, stop) ← around.region source
+  -- A place in this file is counted from its beginning, also in a fragment: `Growing.run` has added where that begins.
+  let (file, origin, stop) ← { around with fragment := sample.fragment.map (0, ·) }.region source
   if stop < origin + sample.offset + sample.size then throw .range
   return file.extract (origin + sample.offset) (origin + sample.offset + sample.size)
 
@@ -307,10 +325,12 @@ where
         let middle := (low + high) / 2
         if own.samples[middle]?.any fun one => (one.decoded : Rat) / own.timescale ≤ seconds then go steps (middle + 1) high else go steps low middle
 
-/-- From when to when each sample is shown, in units of the track, the first one first: until the next one is, and the last one for its duration (8.6.1.4.1). -/
+/-- From when to when each sample is shown, in units of the track, the first one first: until the next one is, and the last one for its duration (8.6.1.4.1), as does one behind which comes time without samples (8.8.7.1). -/
 def spans (own : Track) : List (Nat × Int × Int) :=
   let all := (own.samples.toList.zipIdx.filterMap fun (one, i) => one.shown.map fun (at_ : Int) => (i, at_, at_ + (one.duration : Int))).mergeSort fun a b => a.2.1 ≤ b.2.1
-  all.zip ((all.drop 1).map some ++ [none]) |>.map fun ((i, start, stop), next) => (i, start, (next.map (·.2.1)).getD stop)
+  all.zip ((all.drop 1).map some ++ [none]) |>.map fun ((i, start, stop), next) => (i, start, match next with
+    | none => stop
+    | some (j, next, _) => if own.pauses.any fun n => i < n && n ≤ j then min stop next else next)
 
 /-- How many seconds each edit takes, in a movie with so many units in a second. When the last one is no pause and has the duration 0, that stands for the duration of all samples together (8.6.6.1). The text says so of a movie
 with fragments only, but an example of any movie needs it, too (8.6.6.4; `docs/open-points.md`). -/

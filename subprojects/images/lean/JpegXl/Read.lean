@@ -17,6 +17,8 @@ inductive Stop where
   | wrong (clause : String)
   /-- It asks for more than is allowed. -/
   | limit (what : String)
+  /-- It has something that nobody may pass over who doesn't know it, as nobody here does (Table D.9). -/
+  | unclear
 deriving Repr, DecidableEq, Inhabited
 
 /-- The bounds of a level (annex M, Table M.1). Those that are the same for both levels stand where they are looked at. -/

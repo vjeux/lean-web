@@ -28,7 +28,7 @@ brands/requirement-4 out it is for whoever writes a file, and a reader takes any
   #bfe6ea8dc1509c5d
 brands/requirement-5 out it is for whoever writes a file, and a reader takes any
   #f80a29db2a6cb2dc
-brands/requirement-6 Mp4.movie?, Mp4.samplesOf
+brands/requirement-6 Mp4.fullMovie?, Mp4.samplesOf
   #bf962c6a3830fb10
 av1sampleentry Heif.entry?, Heif.File.pictures
   #fb06d45ecb7abfea
@@ -94,13 +94,13 @@ av1codecconfigurationbox-semantics/requirement-4 out it is for whoever writes a 
   #cb7bf1b61941f75c
 av1codecconfigurationbox-semantics/requirement-5 out it is for whoever writes a file, and a reader takes any
   #fc16bb04d64a988b
-av1codecconfigurationbox-semantics/requirement-6 out it is for whoever writes a file, and a reader takes any
+av1codecconfigurationbox-semantics/requirement-6 Heif.Pictures.step, Mp4.samplesOf, Mp4.Track.spans
   #d86b4a619d5a41d8
 av1codecconfigurationbox-semantics/requirement-7 out it is for whoever writes a file, and a reader takes any
   #c8d523fae679e55d
 av1codecconfigurationbox-semantics/requirement-8 out it is for whoever writes a file, and a reader takes any
   #1cfe3a1d20c68fcd
-av1codecconfigurationbox-semantics/requirement-9 Heif.Source.colorsOf
+av1codecconfigurationbox-semantics/requirement-9 Heif.Pictures.output
   #d01e83c5dd29fe5a
 av1codecconfigurationbox-semantics/requirement-10 out it is for whoever writes a file, and a reader takes any
   #4881dd2b4cccb7ea
@@ -112,7 +112,7 @@ av1codecconfigurationbox-semantics/requirement-12 out it is for whoever writes a
   #376d590ff7df8f10
 av1codecconfigurationbox-semantics/requirement-13 out it is for whoever writes a file, and a reader takes any
   #f11c69625dcc2f34
-av1codecconfigurationbox-semantics/requirement-14 Heif.Pictures.output
+av1codecconfigurationbox-semantics/requirement-14 Heif.Pictures.output, Codecs.Av1.light?
   #ac7aa38f0a73eed8
 av1-sample Heif.Pictures.step
   #467b16cdde279b88
