@@ -200,6 +200,27 @@ def what_follows_a_head : Bool :=
 
 #guard what_follows_a_head
 
+/-- spec 069 FR7: who tells its program only the first fields of responses and trailers goes by all of them itself: a response to `HEAD` with a `close` that the program doesn't hear of is the last one (RFC 9112, 9.6), and so is one whose trailers have it where they count. A request with more fields than that is refused. -/
+def fields_that_are_not_told : Bool :=
+  let departs : Departures := { mostFields := some 1 }
+  let told (own : Parser) (bytes : String) (answer : Follows := {}) : List String :=
+    ((all { own with departs } (fun _ => answer) [bytes.toUTF8.toList] false).1.map fun one => short (one.told departs)).drop 1
+  told client "HTTP/1.1 200 OK\r\nA: b\r\nConnection: close\r\n\r\n" { content := false } == ["200 OK 1.1 [A=b] last", "ends, last"] &&
+    told client "HTTP/1.1 200 OK\r\nA: b\r\nC: d\r\n\r\n" { content := false } == ["200 OK 1.1 [A=b] last", "ends"] &&
+    told client "HTTP/1.1 200 OK\r\nA: b\r\nTransfer-Encoding: chunked\r\n\r\n0\r\nC: d\r\nE: f\r\n\r\n" == ["200 OK 1.1 [A=b]", "chunk 0", "trailers 1", "ends"] &&
+    told { client with served := { countsTrailers := true } } "HTTP/1.1 200 OK\r\nA: b\r\nTransfer-Encoding: chunked\r\n\r\n0\r\nC: d\r\nConnection: close\r\n\r\n" == ["200 OK 1.1 [A=b]", "chunk 0", "trailers 1", "ends, last"] &&
+    told server "GET / HTTP/1.1\r\nA: b\r\nC: d\r\n\r\n" == ["failed tooLong"] && told server "GET / HTTP/1.1\r\nA: b\r\n\r\n" == ["GET / 1.1 [A=b]", "ends"]
+
+#guard fields_that_are_not_told
+
+/-- spec 069 FR7: how long the head of a response is for who takes only so much of it: its phrase, its names and its values count together, and its status has three digits, also one that begins with 0 (RFC 9112, 4). -/
+def heads_that_are_too_long : Bool :=
+  let told (most : Nat) (status : String) : List String :=
+    ((all { client with departs := { mostHead := some most } } (fun _ => { content := false }) [s!"HTTP/1.1 {status} x\r\nA: bc\r\n\r\n".toUTF8.toList] false).1.map short).drop 1
+  ["099", "200"].all fun status => told 4 status == ["failed tooLong"] && (told 5 status).length == 2
+
+#guard heads_that_are_too_long
+
 /-- spec 069 FR7: how many bytes are good: up to the line that is wrong, or the byte where no line is, within the bytes that came
 last; and behind an error it is the same error without a good byte. -/
 def places_of_errors : Bool :=

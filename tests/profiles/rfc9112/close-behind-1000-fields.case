@@ -1,0 +1,8 @@
+# A client goes by every field of a response, whatever it tells its program: behind `close` the connection ends (RFC 9112 §9.6).
+
+GET / "HTTP/1.1 200 OK\r\nContent-Length: 1\r\n" "a:b\r\n" *999 "Connection: close\r\n\r\nx"
+
+standard:
+response 1.1 200 "OK" [1001 fields] with "x"
+node:
+response 1.1 200 "OK" [1000 fields] with "x"

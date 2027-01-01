@@ -231,6 +231,13 @@ inductive Piece where
   | failed (why : Error)
 deriving DecidableEq, Repr
 
+/-- A piece as a stack tells it to its program (`Departures.told`). -/
+def Piece.told (own : Piece) (departs : Departures) : Piece :=
+  match own with
+  | .head own => .head { own with headers := departs.told own.headers }
+  | .trailers own => .trailers (departs.told own)
+  | own => own
+
 /-- The lines of a section of fields that are there, the last one first: those that go on put behind the one before them, and as
 they came; and how much more they may have. -/
 structure Lines where
@@ -346,13 +353,14 @@ def Parser.whole (own : Parser) (start : Start) (version : Version) (lines : Lin
     return ({ start, version, headers, persists, switches := asks || isTunnel }, length)
   | .response status reason =>
     let head : Head := { version, status, reason, headers }
-    let line := (writeVersion version).toList ++ s!" {status} ".toUTF8.toList ++ reason.toList ++ [0x0d, 0x0a]
+    -- The number of a status has three digits, also one that begins with 0.
+    let digits := (toString status).toUTF8.toList
+    let line := (writeVersion version).toList ++ [0x20] ++ List.replicate (3 - digits.length) 0x30 ++ digits ++ [0x20] ++ reason.toList ++ [0x0d, 0x0a]
     if let some why := departs.refusedFields? false headers (line ++ lines.bytes) then throw why
     let length := departs.length own.reader "GET".toUTF8 head (line ++ lines.bytes)
     if let .error why := length then if departs.checksAllLengths then throw why
     let persists := length.toOption.any (departs.persists own.reader own.honorsKeepAlive "GET".toUTF8 head ·)
     let names := !(headers.members "Upgrade").isEmpty && (connectionOptions (departs.seen head).headers).contains "upgrade".toUTF8
-    let headers := headers.take (departs.mostFields.getD headers.length)
     return ({ start, version, headers, persists, switches := status = 101 && (names || !departs.needsUpgrade) }, length)
 
 /-- Whether the connection goes on behind a message with these trailers: they say nothing of that, but where a stack counts them

@@ -488,7 +488,6 @@ def begin (reader : Reader) (method : Bytes) (bytes : List UInt8) (departs : Dep
         | .exactly n => .exactly n
         | .chunked => .chunked .size
         | .untilClose => .untilClose
-      let own := { own with headers := own.headers.take (departs.mostFields.getD own.headers.length) }
       .done { head := own, length, body, isTunnel := length = .tunnel || departs.alwaysTunnels &&
         method == "CONNECT".toUTF8 } rest
 
@@ -810,6 +809,22 @@ inductive Event where
   (`canRetry`). -/
   | unanswered (own : Waiting)
 deriving DecidableEq, Repr
+
+/-- The fields that a stack tells its program: the first ones, where it has a limit (`Leeway.mostFields`). It goes by all of them itself, so nothing that decides about a message or its connection
+looks at what is left here. -/
+def Departures.told (departs : Departures) (own : Fields) : Fields :=
+  own.take (departs.mostFields.getD own.length)
+
+/-- An event as a stack tells it to its program, once everything was done that follows from it. -/
+def Event.told (own : Event) (departs : Departures) : Event :=
+  let head (own : Head) : Head := { own with headers := departs.told own.headers }
+  match own with
+  | .interim own => .interim (head own)
+  | .final own => .final (head own)
+  | .tunnel own bytes => .tunnel (head own) bytes
+  | .switched own bytes => .switched (head own) bytes
+  | .response own => .response { own with headers := departs.told own.headers, trailers := departs.told own.trailers }
+  | .content _ | .failed _ | .unanswered _ => own
 
 /-- Whether one more request can be sent: on a connection that persists, "until it sends or receives a "close" connection option
 or receives an HTTP/1.0 response without a "keep-alive" connection option" (RFC 9112, 9.3), which is known as soon as the fields

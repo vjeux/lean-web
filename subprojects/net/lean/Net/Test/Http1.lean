@@ -430,7 +430,7 @@ def leeway_stands_alone : Bool :=
   let with_ (leeway : Leeway) (method bytes : String) : Connection × List String :=
     let own : Connection := { departs := { toLeeway := leeway } }
     let (own, events) := (own.sent { method := method.toUTF8, target := .asterisk, host := .empty, fields := [] }).received bytes.toUTF8
-    (own, events.map short)
+    (own, events.map fun one => short (one.told own.departs))
   let ends (leeway : Leeway) (method bytes : String) : Bool :=
     !(with_ leeway method bytes).1.canSend false && (with_ {} method bytes).1.canSend false
   let chunk (extension : String) : String := s!"HTTP/1.1 200 \r\nTransfer-Encoding: chunked\r\n\r\n1{extension}\r\nx\r\n0\r\n\r\n"
@@ -459,6 +459,24 @@ def leeway_stands_alone : Bool :=
     (with_ { mostFields := some 1 } "GET" "HTTP/1.1 204 \r\nA: b\r\nC: d\r\n\r\n").2 == ["begins 204", "204 [A=b]  []"]
 
 #guard leeway_stands_alone
+
+/-- spec 069 FR7: who tells its program only the first fields goes by all of them itself: the connection ends behind a `close` that the program doesn't hear of (RFC 9112, 9.6), and another protocol begins; and heads of every kind and trailers have no more fields than that. -/
+def fields_that_are_not_told : Bool :=
+  let departs : Departures := { mostFields := some 1, needsUpgrade := true }
+  let seen (head : String) : Bool × List String :=
+    let (own, events) := (({ departs } : Connection).sent { method := "GET".toUTF8, target := .asterisk, host := .empty, fields := [] }).received head.toUTF8
+    (own.canSend false, events.map fun one => match one.told departs with
+      | .interim head => s!"interim {head.headers.length}"
+      | .switched head _ => s!"switched {head.headers.length}"
+      | .final head => s!"final {head.headers.length}"
+      | .response own => s!"response {own.headers.length} {own.trailers.length}"
+      | _ => "other")
+  seen "HTTP/1.1 204 \r\nA: b\r\nC: d\r\n\r\n" == (true, ["final 1", "response 1 0"]) && seen "HTTP/1.1 204 \r\nA: b\r\nConnection: close\r\n\r\n" == (false, ["final 1", "response 1 0"]) &&
+    seen "HTTP/1.1 103 \r\nA: b\r\nC: d\r\n\r\nHTTP/1.1 204 \r\n\r\n" == (true, ["interim 1", "final 0", "response 0 0"]) &&
+    seen "HTTP/1.1 101 \r\nA: b\r\nUpgrade: c\r\nConnection: upgrade\r\n\r\n" == (false, ["switched 1"]) &&
+    seen "HTTP/1.1 200 \r\nA: b\r\nTransfer-Encoding: chunked\r\n\r\n0\r\nC: d\r\nE: f\r\n\r\n" == (true, ["final 1", "response 1 1"])
+
+#guard fields_that_are_not_told
 
 /-- spec 069 FR5: addresses from a reference (RFC 3986, 5.4.1 and 5.4.2), the ones that are the same (RFC 9110, 4.2.3), and
 origins (RFC 9110, 4.3.1). -/

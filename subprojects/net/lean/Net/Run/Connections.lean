@@ -143,7 +143,7 @@ def codingsOf (own : Http1.Connection) (events : List Http1.Event) : List Json :
 
 def answer1 (own : Http1.Connection) (pipelines : Bool) (out : Bytes) (events : List Http1.Event) (acts : List Http1.Act := [])
     (codings : List Json := []) : Json × Option Http :=
-  (said out (events.map eventOf1) ([("canSend", .bool (own.canSend pipelines)), ("isClosed", .bool own.isClosed)] ++
+  (said out (events.map fun one => eventOf1 (one.told own.departs)) ([("canSend", .bool (own.canSend pipelines)), ("isClosed", .bool own.isClosed)] ++
     (if acts.isEmpty then [] else [("acts", .arr (acts.map named))]) ++
     if codings.isEmpty then [] else [("left", .arr codings)]), some (.one own pipelines))
 
@@ -230,7 +230,7 @@ def messageOf (own : Http1.Message) : List (String × Json) :=
 /-- An event with how many bytes are left behind it. A fault has the status code that a server answers with. -/
 def eventOfPiece (own : Http1.Told) : Json :=
   let left := ("left", ofNat own.left.length)
-  match own.piece with
+  match own.piece.told own.after.departs with
   | .begins => event "begins" [left]
   | .head own => event "head" (messageOf own ++ [left])
   | .chunk size extensions => event "chunk" [("size", ofNat size), ("extensions", ofNat extensions), left]

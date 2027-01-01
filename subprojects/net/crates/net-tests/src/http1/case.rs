@@ -279,6 +279,10 @@ pub fn chunks(random: &mut Random, content: &[u8]) -> Vec<u8> {
     if random.percent(30) {
         out.extend(field(random, "X-Trailer", "a"));
     }
+    if random.percent(1) && random.percent(30) {
+        // Node has a limit for the number of fields here too, 1,000.
+        (0..998 + random.below(5)).for_each(|i| out.extend(format!("a:{i}\r\n").bytes()));
+    }
     if random.percent(10) {
         let own = random.pick(&[
             ("Expires", "Tue, 15 Nov 1994 08:12:31 GMT"),

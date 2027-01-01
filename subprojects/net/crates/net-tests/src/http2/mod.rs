@@ -804,9 +804,10 @@ impl crate::compare::Ran for Ran {
             (None, None) => vec![],
         };
         // When a block comes in pieces, nghttp2 refuses its stream before the rest is there, and a connection that the server has left is over then. The client here reads the whole block, and
-        // may find that it can't be decoded.
+        // may find that it can't be decoded, that it has too many pieces, or that something else stands between them.
+        let is_cut_off = matches!(ours.failed, Some(1 | 2)) && self.case.is_interrupted();
         let is_left = self.case.has_pieces()
-            && ours.failed == Some(9)
+            && (ours.failed == Some(9) || is_cut_off)
             && theirs.left.iter().any(|(code, _)| *code == 0)
             && !theirs.refused.is_empty();
         if ours.failed.is_some() && told.is_empty() && !is_left {
@@ -932,5 +933,32 @@ mod tests {
         let said = |is: &str| json!({ "events": [{ "is": is }] });
         assert!(Ours::default().add(&said("pong")).is_ok());
         assert!(Ours::default().add(&said("odd")).is_err());
+    }
+
+    /// spec 069 FR21: nghttp2 has refused a head by its first piece, and its connection is over behind the server's GOAWAY. What the client here finds in the later pieces is no difference then, and it is one
+    /// where the head has no such pieces, where nothing was refused, or where the server has not left.
+    #[test]
+    fn heads_that_node_has_refused_already() {
+        let frame = |kind, flags, payload: &[u8]| Frame { kind, flags, stream: 1, payload: payload.to_vec() };
+        let head = |more: usize| {
+            let parts = (0..more)
+                .map(|i| frame(case::CONTINUATION, if i + 1 == more { case::END_HEADERS } else { 0 }, b""));
+            let first =
+                frame(case::HEADERS, if more == 0 { case::END_HEADERS } else { 0 }, &[8, 2, 0x39, 0x39]);
+            let frames = [first].into_iter().chain(parts).collect();
+            Case { settings: Vec::new(), steps: vec![Step::Frames(frames)], answers: Vec::new(), piece: 0 }
+        };
+        let wrong = |case: Case, code: u64, is_refused: bool, is_left: bool| {
+            let left = if is_left { vec![(0, Vec::new())] } else { Vec::new() };
+            let refused = if is_refused { BTreeMap::from([(1, 1)]) } else { BTreeMap::new() };
+            let ours = Seen { failed: Some(code), left: left.clone(), is_over: true, ..Seen::default() };
+            let theirs = Seen { refused, left, is_over: true, ..Seen::default() };
+            crate::compare::Ran::wrong(&Ran { case, ours, theirs, wrong: None })
+        };
+        assert_eq!(wrong(head(9), 2, true, true), None);
+        assert_eq!(wrong(head(1), 9, true, true), None);
+        assert!(wrong(head(1), 2, true, true).is_some() && wrong(head(0), 9, true, true).is_some());
+        assert!(wrong(head(9), 2, false, true).is_some() && wrong(head(9), 2, true, false).is_some());
+        assert!(wrong(head(9), 3, true, true).is_some());
     }
 }

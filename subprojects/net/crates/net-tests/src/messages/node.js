@@ -30,7 +30,7 @@ async function messages({ isServer, answers, pieces, isEnded, more }) {
     events.push({ is: "begins" });
   };
   own[HTTPParser.kOnHeaders | 0] = (some, part) => {
-    if (fields.length < own.maxHeaderPairs) fields.push(...some);
+    fields.push(...some.slice(0, own.maxHeaderPairs - fields.length));
     target += part;
   };
   own[HTTPParser.kOnHeadersComplete | 0] = (major, minor, all, method, url, status, reason, switches, persists) => {
