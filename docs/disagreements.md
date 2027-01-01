@@ -684,11 +684,16 @@ What browsers make of an image whose codes GIF89a does not describe (its appendi
 
 ## PNG 3, the third edition
 
-What browsers do otherwise than the text (June 24 2025). Seen in Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413 on Dec 30 2026. There are no cases yet: the suites of images come when the formats are complete (spec 066).
+What browsers do otherwise than the text (June 24 2025). Seen in Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413 from Dec 30 2026 to Jan 1 2027 with 616 files of five projects and the small ones of `Images.PngBrowserTest`, and read in their sources. `Images.Png.Browser` has the rules of the three, but for ICC profiles and `cICP`.
 
 | Case | What the text says | What they do | Not yet here |
 |---|---|---|---|
 | – | An index that the palette has no color for is a pixel in opaque black, which is “now required by this specification” (§13.1) | Chromium shows the last color of the palette, in an image and in a frame of an animation. Firefox and WebKit do as the text says | |
+| – | The chunk of the first frame has the size of the image (§11.3.6.2) | Firefox passes over one that says another size, and begins with the next frame. WebKit takes the whole image whatever the chunk says. Chromium shows nothing of the file | |
+| – | An animation with an error stops, and the static image is shown again (§13.1, as a recommendation) | only WebKit does so. Firefox ends with the last frame that is right, and in Chromium a frame whose data are wrong fails, as do those that need it, while the others are shown | |
+| – | Whether there are as many frames as `acTL` says is looked at (§11.3.6.1) | Chromium and Firefox play what there is. WebKit shows the static image where some are missing, and all three leave out what are too many | |
+| – | An image without `acTL` has the gamma of `gAMA` and the primaries of `cHRM` (§11.3.2) | WebKit has the gamma alone. Firefox looks at primaries only with a gamma, and Chromium too | |
+| – | A sample of 16 bits that is shown with 8 is the nearest one (§13.12) | Chromium and WebKit take its higher byte. Firefox takes the nearest one | |
 
 ## Microsoft's pages on bitmaps, icons and cursors
 

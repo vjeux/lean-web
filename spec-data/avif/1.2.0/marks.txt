@@ -26,6 +26,8 @@ image-item/requirement-3 out it is for whoever writes a file, and a reader takes
   #ed3a4e6b6749a2c6
 image-item/requirement-4 out it is for whoever writes a file, and a reader takes any
   #ab86b17a4cfa9e5e
+av1-item-configuration-property/data-1 Heif.Property.of, Heif.Source.areDistinct, Heif.Source.reconstructed
+  #fdfc322db3df93bf
 av1itemconfigurationproperty Heif.Property.of, Heif.Configuration
   #96182957a263a3b1
 av1-item-configuration-property/requirement-1 out it is for whoever writes a file, and a reader takes any
@@ -64,16 +66,24 @@ layered-items-overview/requirement-2 Heif.Source.frame?
   #757fb48aa8469a9b
 layered-items-overview/requirement-3 Heif.Source.frame?
   #9c109687b9ef09d0
+operating-point-selector-property-definition/data-1 Heif.Property.of, Heif.Source.areDistinct
+  #1b98766b99673501
 operatingpointselectorproperty Heif.operatingPoint?, Heif.Source.frame?
   #bc65b25022b7a11f
+operating-point-selector-property-syntax/data-1 Heif.Property.of
+  #457b8d4397d0957d
 op_index Heif.operatingPoint?, Heif.Source.frame?
   #760caebd2c914486
 layer-selector-property/requirement-1 Heif.Source.frame?, Heif.layer?
   #915fd1b6caa77788
+layered-image-indexing-property-definition/data-1 Heif.Property.of, Heif.Source.areDistinct
+  #d3754d37470adc74
 av1layeredimageindexingproperty Heif.Property.of
   #075bbb70c84f1e4a
 layered-image-indexing-property-description/requirement-1 Heif.Property.of
   #e80fc913e998bf26
+layered-image-indexing-property-syntax/data-1 Heif.Property.of
+  #7e1bedf72a979716
 layer_size Heif.Property.of
   #ecedff1551562fea
 av1-image-sequence Heif.Pictures.step, Heif.File.pictures
@@ -134,6 +144,8 @@ sample-transform-definition/requirement-4 Heif.Transform.Program.image?, Heif.Tr
   #214acb7c4d495bac
 sato-expression Heif.Transform.run, Heif.Transform.Binary.of, Heif.Transform.Unary.of
   #5043579c66142d09
+sample-transform-syntax/data-1 Heif.Transform.read
+  #033b7bb79b2aadbb
 sato-version Heif.Transform.read, Heif.Transform.Wrong
   #8def1030d6ba1dbe
 sato-reserved Heif.Transform.read

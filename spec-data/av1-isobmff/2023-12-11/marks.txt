@@ -30,8 +30,12 @@ brands/requirement-5 out it is for whoever writes a file, and a reader takes any
   #f80a29db2a6cb2dc
 brands/requirement-6 Mp4.fullMovie?, Mp4.samplesOf
   #bf962c6a3830fb10
+av1sampleentry-definition/data-1 Heif.File.pictures
+  #9496be0b85508567
 av1sampleentry Heif.entry?, Heif.File.pictures
   #fb06d45ecb7abfea
+av1sampleentry-syntax/data-1 Heif.entry?
+  #9c04772853eaf0c1
 width out it is for whoever writes a file, and a reader takes any
   #bfd37bd9f5518f64
 height out it is for whoever writes a file, and a reader takes any
@@ -40,14 +44,20 @@ av1sampleentry-semantics/prose-1 reader
   #44b1351d2edaf739
 av1sampleentry-semantics/requirement-1 out it is for whoever writes a file, and a reader takes any
   #d7ce68ec8d460a2b
+av1sampleentry-semantics/data-1 out it is for whoever writes a file, and a reader takes any
+  #31f8a032ff74e665
 compressorname reader
   #4a65eed8c8b64647
 config Heif.entry?, Heif.File.pictures
   #2a6b509260a27ca6
 av1sampleentry-semantics/requirement-2 Heif.entry?
   #d8a09214c1f2b20a
+av1codecconfigurationbox-definition/data-1 Heif.Property.of, Heif.configuration?
+  #7957c45e114dea2e
 av1codecconfigurationbox Heif.Property.of, Heif.configuration?
   #d656a6be61a49dae
+av1codecconfigurationbox-syntax/data-1 Heif.Property.of, Heif.entry?
+  #8d1de5db3da3fe89
 marker out it is for whoever writes a file, and a reader takes any
   #fdccfa7a28221365
 version out it is for whoever writes a file, and a reader takes any
@@ -214,6 +224,8 @@ subsample-encryption-illustration/prose-2 reader
   #65810d2bb83b6f0e
 codecsparam/prose-1 head
   #0a10d3072fb2da41
+codecsparam/data-1 Codecs.Av1.Parameter.write, Codecs.Av1.Parameter.read
+  #048a2fc2999ad4ac
 codecsparam/prose-2 Codecs.Av1.Parameter.twoDigits, Codecs.Av1.Parameter.number?
   #7202ecb413cb3a19
 codecsparam/requirement-1 Codecs.Av1.Parameter.of, Codecs.Av1.Parameter.write, Codecs.Av1.Parameter.optional

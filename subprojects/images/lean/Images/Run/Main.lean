@@ -3,6 +3,7 @@ import Images.Jpeg.Libjpeg.Shown
 import Images.Webp.Decode
 import Images.Bmp.Browser
 import Images.Bmp.Check
+import Images.Png.Browser.Frames
 import Crypto.Hash.Function
 import Protocol.Batch
 
@@ -11,16 +12,19 @@ import Protocol.Batch
 
 `lean-web-images` answers a line of JSON for each line of JSON. `{"format": "jpeg", "file": "<path>"}` asks for an image, or with `"data": "<hexadecimal digits>"` in the place of the path, and may say
 
-* `"profile": "browser"`, for what browsers show of a JPEG file, by libjpeg-turbo's rules, or of a WebP file, in the place of what the text says, and for a bitmap or an icon `"chromium"`, `"firefox"` or `"webkit"`, for the picture that a
+* `"profile": "browser"`, for what browsers show of a JPEG file, by libjpeg-turbo's rules, or of a WebP file, in the place of what the text says, and for a bitmap, an icon or a PNG file `"chromium"`, `"firefox"` or `"webkit"`, for what a
   page has of it there;
 * `"side"` and `"pixels"`, the largest image that is decoded (FR9);
-* `"to": "<path>"`, for a file with the pixels of a bitmap, or of all pictures of an icon or a cursor, each as red, green, blue and alpha;
+* `"to": "<path>"`, for a file with the pixels of a bitmap or a PNG file, or of all pictures of an icon, a cursor or an animation, each as red, green, blue and alpha;
 * `"rules": true`, for the rules of Microsoft's pages that a bitmap or an icon breaks, `"problems"`;
 * `"samples": <bytes>`, by the text, for the samples of each component as hexadecimal digits, if it has no more bytes of them.
 
 The answer has `"ended"`, `done` or the name of what stopped it, and then `"profile"`, `"width"`, `"height"` and `"bits"` for a sample. By the text it has also `"process"`, `"arithmetic"`, `"problems"`, `"whole"`, whether the end
 of the image was there, and `"components"`: of each one its identifier, its size and the MD5 of its samples row by row, two bytes for each when it has more than 8 bits, the higher one first. For a browser it has `"colors"`, what the
 components are, and `"shown"`: of each line of the image the MD5 of its pixels, each with its samples beside each other, and of all these sums the MD5.
+
+Of a PNG file the text says how the reading `"stopped"`, whether the image is `"whole"`, its `"problems"`, and of an animation `"plays"`, its `"frames"`, each with the seconds that it is shown as `"num"` and `"den"`, and what is `"wrong"` with it. The pixels are those of the static image and then of the output
+buffer behind each frame, with `"bits"` for each sample, of 16 the higher byte first. A browser's frames have `"milliseconds"`, and one that `"fails"` has no pixels.
 -/
 
 namespace Images.Run
@@ -138,6 +142,60 @@ def icons (hasSum : Bool) (limits : Limits) (data : ByteArray) : Said := match I
 
 end Bmp
 
+namespace Png
+
+open Images.Png
+
+/-- Samples as bytes: as they are where the largest one has 8 bits, of 16 bits the higher byte first, and others as the nearest of 8 bits (PNG 3 §13.12). -/
+def put (most : Nat) (out : ByteArray) (v : Nat) : ByteArray :=
+  if most = 65535 then (out.push (v / 256).toUInt8).push v.toUInt8 else out.push (if most = 255 then v.toUInt8 else (scale v most 255).toUInt8)
+def putPixel (most : Nat) (out : ByteArray) (p : Pixel) : ByteArray := put most (put most (put most (put most out p.red) p.green) p.blue) p.alpha
+
+/-- The pixels of an image. Those that are not there are clear. -/
+def bytesOf (image : Image) (isWhole : Bool) : ByteArray :=
+  let h := image.header
+  (List.range h.height).foldl (init := .emptyWithCapacity (4 * h.width * h.height)) fun out y => (List.range h.width).foldl (init := out) fun out x =>
+    putPixel h.most out (if isWhole || h.isThere image.scanlines x y then image.pixel x y else .transparentBlack)
+
+/-- What the text says of a file: its static image, and the frames of its animation, whose pictures stand behind that. -/
+def shown (limits : Limits) (data : ByteArray) : Said :=
+  let (r, stopped) := read data
+  let problems : Json := .arr (r.problems.toList.map fun one => .str (nameOf one))
+  match r.static? limits with
+  | none => { json := .obj [("ended", .str (if stopped = .fatal then "fatal" else if (r.beyond? limits).isSome then "limit" else nameOf stopped)), ("problems", problems)] }
+  | some d =>
+    let h := d.image.header
+    let frames := ((r.animation? stopped limits).map fun a => (a, a.play h.width h.height)).toList
+    let bytes := frames.foldl (init := bytesOf d.image d.isWhole) fun out (_, play) => play.foldl (init := out) fun out (buffer, _) => buffer.pixels.foldl (putPixel h.most) out
+    { json := .obj ([("ended", .str "done"), ("width", .num h.width), ("height", .num h.height), ("bits", .num (if h.most = 65535 then 16 else 8)), ("stopped", .str (nameOf stopped)), ("whole", .bool d.isWhole),
+        ("problems", .arr (r.problems.toList.map (fun one => .str (nameOf one)) ++ d.problems.map (fun one => .str (nameOf one))))] ++
+        frames.flatMap fun (a, play) => [("plays", a.plays.elim .null fun n => .num n), ("frames", .arr (play.map fun (_, seconds) => .obj [("num", .num seconds.num), ("den", .num seconds.den)])),
+          ("wrong", a.problem.elim .null fun one => .str (nameOf one))])
+      bytes }
+
+/-- A browser by its name. -/
+def profile (name : String) : Except String Browser.Profile := match name with
+  | "chromium" => .ok .chromium
+  | "firefox" => .ok .firefox
+  | "webkit" => .ok .webkit
+  | other => .error s!"no profile `{other}`"
+
+/-- What a page has of a file: its picture, or the canvas of each frame, one after the other, with how long it is shown in milliseconds, and how often all are played, which is nothing for without end. A frame that fails is a picture without bytes. -/
+def onPage (hasSum : Bool) (profile : Browser.Profile) (data : ByteArray) : Said := match profile.film? data with
+  | none => { json := .obj [("ended", .str "refused")] }
+  | some film =>
+    let shown := film.frames.map fun one => (one, (one.picture?.map fun p => (Bmp.shownOf false p).bytes).getD .empty)
+    let sums := fun (b : ByteArray) => if hasSum then [("md5", Json.str (sum b))] else []
+    { json := .obj ([("ended", .str "done"), ("width", .num film.width), ("height", .num film.height)] ++ match shown with
+        | [(one, bytes)] => if one.milliseconds = 0 then sums bytes else framesOf shown film.plays sums
+        | _ => framesOf shown film.plays sums)
+      bytes := shown.foldl (fun out one => out ++ one.2) .empty }
+where
+  framesOf (shown : List (Browser.Shown × ByteArray)) (plays : Option Nat) (sums : ByteArray → List (String × Json)) : List (String × Json) :=
+    [("plays", plays.elim .null fun n => .num n), ("frames", .arr (shown.map fun (one, bytes) => .obj ([("milliseconds", .num one.milliseconds), ("fails", .bool one.picture?.isNone)] ++ sums bytes)))]
+
+end Png
+
 /-- What is said of the bytes of a file, by what the request asks. -/
 def sayer (request : Json) : Except String (ByteArray → Said) := do
   let limits : Limits := { side := ← request.getD "side" (Option.map some ∘ Json.nat?) none, pixels := ← request.getD "pixels" (Option.map some ∘ Json.nat?) none }
@@ -153,6 +211,8 @@ def sayer (request : Json) : Except String (ByteArray → Said) := do
   | "ico", "text" => return fun data => Bmp.Said.breaking (Bmp.icons hasSum ofBitmaps data) (if asksRules then ((Images.Ico.read data).toOption.map (·.problems ofBitmaps)).getD [] else [])
   | "bmp", name => return Bmp.onPage hasSum (← Bmp.profile name).bitmap?
   | "ico", name => return Bmp.onPage hasSum ((← Bmp.profile name).icon? · ofBitmaps)
+  | "png", "text" => return Png.shown limits
+  | "png", name => return Png.onPage hasSum (← Png.profile name)
   | "webp", profile => return fun data => { json := Webp.shown data limits (profile = "browser") }
   | other, _ => throw s!"no format `{other}`"
 
