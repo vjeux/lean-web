@@ -17,25 +17,38 @@ namespace Fonts.TrueType.Engine
 
 /-- What FreeType takes a font to want with ClearType at a size, whether pixels are smoothed up and down and whether glyphs are fitted: what version 1 of `gasp` says, and else the first above 20 pixels and the
 second always, or only the first in a font whose `maxp` has no instructions for glyphs. -/
-def wantedOf (f : Font) (mostInstructions : Nat) : Int → Bool × Bool :=
-  let ranges : List Hints.GaspRange := ((do
-    let some (_, g) ← f.known? (.of "gasp") Hints.GaspHeader.read | return []
-    if g.version = 1 then return (← g.gaspRanges.toArray).toList else return [] : Read (List Hints.GaspRange)).toOption).getD []
-  fun ppem => match ranges.find? fun r => ppem ≤ (r.rangeMaxPPEM : Int) with
-    | some r => (r.rangeGaspBehavior.testBit 3, r.rangeGaspBehavior.testBit 2)
-    | none => (mostInstructions = 0 ∨ ppem > 20, mostInstructions ≠ 0)
+structure Wishes where
+  ranges : List Hints.GaspRange
+  hasInstructions : Bool
 
-/-- The advances in whole pixels that `hdmx` has for a size (`hdmx#`), as engines read it: FreeType leaves it for a font whose advances are all the same, and one whose records have another length than they should. -/
-def widthsOf (f : Font) (r : Fonts.Rounding) : Int → Nat → Option Nat :=
-  let records := ((do
+def Wishes.of (f : Font) (mostInstructions : Nat) : Wishes :=
+  let ranges : Read (List Hints.GaspRange) := do
+    let some (_, g) ← f.known? (.of "gasp") Hints.GaspHeader.read | return []
+    if g.version = 1 then return (← g.gaspRanges.toArray).toList else return []
+  { ranges := ranges.toOption.getD [], hasInstructions := mostInstructions ≠ 0 }
+
+def Wishes.at (w : Wishes) (ppem : Int) : Bool × Bool := match w.ranges.find? fun r => ppem ≤ (r.rangeMaxPPEM : Int) with
+  | some r => (r.rangeGaspBehavior.testBit 3, r.rangeGaspBehavior.testBit 2)
+  | none => (!w.hasInstructions || ppem > 20, w.hasInstructions)
+
+/-- The advances in whole pixels that `hdmx` has for each of its sizes (`hdmx#`), as engines read it: FreeType leaves it for a font whose advances are all the same, and one whose records have another length than they should. -/
+structure Widths where
+  /-- So many pixels for an em, each with the advances of the glyphs. -/
+  records : List (Nat × Elems Nat)
+
+def Widths.of (f : Font) (r : Fonts.Rounding) : Widths :=
+  let records : Read (List (Nat × Elems Nat)) := do
     let some b ← f.table? (.of "hdmx") | return []
     let count ← f.numGlyphs
     let h ← Hints.HdmxHeader.read count b
     if r = .freeType then
       if (← b.u32 4) ≠ (count + 5) / 4 * 4 then return []
       if let some post := ← f.table? (.of "post") then if (← Post.PostHeader.read post).isFixedPitch ≠ 0 then return []
-    return (← h.records.toArray).toList.map fun r => (r.pixelSize, fun glyph => (r.widths.get glyph).toOption) : Read (List (Nat × (Nat → Option Nat)))).toOption).getD []
-  fun ppem glyph => (records.find? fun (size, _) => (size : Int) = ppem).bind fun (_, widths) => widths glyph
+    return (← h.records.toArray).toList.map fun r => (r.pixelSize, r.widths)
+  { records := records.toOption.getD [] }
+
+/-- Those at a size, of which the first record counts. -/
+def Widths.at? (w : Widths) (ppem : Int) : Option (Elems Nat) := (w.records.find? fun (size, _) => (size : Int) = ppem).map (·.2)
 
 /-- A machine with the notes that another one has made since. -/
 def noted (m after : Machine) : Machine := { m with kept.notes := after.kept.notes, kept.steps := after.kept.steps }
@@ -54,11 +67,10 @@ structure Fitter where
   /-- Whether an em has a whole number of pixels: bit 3 of `flags` in `head`. -/
   isWhole : Bool
   numGlyphs : Nat
-  /-- For FreeType, whether glyphs at so many pixels for an em are to be smoothed up and down and whether they are to be fitted, both for ClearType. -/
-  wanted : Int → Bool × Bool
-  /-- The advances of `hdmx` at so many pixels for an em, and those at the size of the font. -/
-  widths? : Int → Nat → Option Nat
-  width? : Nat → Option Nat := fun _ => none
+  wishes : Wishes
+  /-- The advances of `hdmx`, and those at the size of the font. -/
+  widths : Widths
+  ownWidths? : Option (Elems Nat) := none
   /-- How an instruction is done: `stepBeside` also notes what the pages have otherwise. -/
   step : Run Unit := step
 
@@ -68,14 +80,14 @@ def Fitter.atSize (h : Fitter) (options : FitOptions) : Read Fitter := do
   let size (x : Rat) : Rat := if h.isWhole then ((x + 1 / 2).floor : Rat) else x
   let (ppemX, ppemY, r) := (size options.ppemX, size options.ppemY, h.env.numbers)
   let isFreeType := r = .freeType
-  let (isSymmetric, isToFit) := h.wanted (pixels ppemY)
+  let (isSymmetric, isToFit) := h.wishes.at (pixels ppemY)
   let drawn := options.rendering
   let rendering := if isFreeType then { drawn with isSymmetric } else drawn
   let env : Env := { h.env with program := .controlValue, ppemX, ppemY, rendering }
   let env := { env with pointSize := options.pointSize?.getD (mostPixels env) }
   let source := { h.source with isCentered := isFreeType && drawn.isClearType && drawn.isGrayClearType }
   -- skrifa has the advances of `hdmx` only for a size that was asked for without a fraction
-  let h := { h with source, width? := if isFreeType ∨ options.ppemX.den = 1 then h.widths? (pixels ppemX) else fun _ => none }
+  let h := { h with source, ownWidths? := if isFreeType ∨ options.ppemX.den = 1 then h.widths.at? (pixels ppemX) else none }
   let controlValues := h.values.map (controlValueAt r (largest env))
   -- a glyph that is not to be fitted has the size that was asked for, without bit 3 of `flags`
   let asked := { env with ppemX := options.ppemX, ppemY := options.ppemY }
@@ -111,7 +123,7 @@ def Fitter.of? (f : Font) (instance_ : Array Int) (r : Fonts.Rounding) (options 
   let start := { new with kept.mostTwilight := mostTwilight }
   let h : Fitter := {
     source, env, start, values, numGlyphs, fontProgram := ← program "fpgm", program := ← program "prep", isWhole := head.flags.testBit 3
-    wanted := wantedOf f (of (·.maxSizeOfInstructions)), widths? := widthsOf f r, step }
+    wishes := .of f (of (·.maxSizeOfInstructions)), widths := .of f r, step }
   some <$> h.atSize options
 
 /-! ## Glyphs -/
@@ -241,7 +253,7 @@ def Fitter.fit (h : Fitter) (glyph : Nat) (nesting : Nat := mostNesting) : Read 
   let left := own.phantoms[0]!.1
   let own := { own with zone := { own.zone with current := own.zone.current.map fun (x, y) => (cut h.env.numbers (x - left), y) } }
   let width := (own.advances.1 * 64).num
-  let width? := if isBackward ∨ g.inhibitsGlyphs then none else h.width? glyph
+  let width? := if isBackward ∨ g.inhibitsGlyphs then none else h.ownWidths?.bind fun widths => (widths.get glyph).toOption
   -- one in the middle between two goes up, and for a glyph that is not fitted away from 0 in skrifa
   let whole := if isFreeType ∨ !g.inhibitsGlyphs then (width + 32) / 64 else nearest width 64
   let own := own.withWidth (((width?.map fun (w : Nat) => (w : Int)).getD whole) * 64)

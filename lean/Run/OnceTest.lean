@@ -1,4 +1,16 @@
 import Ecma.Meta.Before
+import Fonts.Cff.Said
+import Fonts.Cff.Zones
+import Fonts.Color.Svg
+import Fonts.Gen.Index
+import Fonts.Incremental.Encode
+import Fonts.Interpreter.Engine.Fit
+import Fonts.Layout.HarfBuzz
+import Fonts.Math.Constants
+import Fonts.Math.Stretch
+import Fonts.Rules.All
+import Fonts.Said
+import Fonts.Woff.Metadata
 import Images.Bmp.Browser
 import Images.Jpeg.Libjpeg.Shown
 import Images.Png.Browser.Frames
@@ -9,13 +21,13 @@ import Run.Later
 /-!
 # What is made once
 
-No definition that the programs of ECMA-402 reach makes something before it is the function that its type says, for that would be again with each call, and none of images and colors. The countries of time zones, the plural rules and the genders of a
+No definition that the programs of ECMA-402 reach makes something before it is the function that its type says, for that would be again with each call, and none of images, colors and fonts. The countries of time zones, the plural rules and the genders of a
 locale were made so until Jan 1 2027, and the dates of `am-ET` took `lean-web-locales` 129 s in place of 12.
 -/
 
 namespace Run.OnceTest
 
-nothing_before_a_function within Intl Run Host Ecma EcmaEngine EcmaParse Unicode Protocol Images Raster
+nothing_before_a_function within Intl Run Host Ecma EcmaEngine EcmaParse Unicode Protocol Images Raster Fonts
 
 /-! ## What the command says -/
 

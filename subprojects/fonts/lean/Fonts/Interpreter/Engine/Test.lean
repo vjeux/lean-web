@@ -135,6 +135,28 @@ def far_sides_of_engines : Bool :=
 
 #guard far_sides_of_engines
 
+/-- spec 064 FR4: what an engine reads once of a font for all its glyphs: the advances of `hdmx` at each size, which FreeType leaves for a font whose advances are all the same and for records of another length, and what
+`gasp` wants at a size, of which only its version 1 counts. -/
+def tables_of_a_size : Bool :=
+  open FileTest in
+  -- two sizes with the advances of three glyphs; a record is as long as 8 bytes
+  let hdmx (size : Int) : List UInt8 := words [0, 2] ++ long size.toNat ++ [20, 9, 5, 6, 7, 0, 0, 0, 30, 9, 8, 9, 10, 0, 0, 0]
+  let post (isFixed : Nat) : List UInt8 := words [3, 0, 0, 0, 0, 0] ++ long isFixed ++ (List.replicate 16 0)
+  let font (more : List (String × List UInt8)) := (Font.ofFile (fontFile 0x00010000 ([("maxp", words [0, 0x5000, 3])] ++ more))).toOption
+  let widths (r : Fonts.Rounding) (more : List (String × List UInt8)) := (font more).map fun f =>
+    let own := Widths.of f r
+    [20, 30, 25].map fun ppem => (own.at? ppem).map fun all => (List.range 4).map fun k => (all.get k).toOption
+  let both := some [some [some 5, some 6, some 7, none], some [some 8, some 9, some 10, none], none]
+  let nothing : Option (List (Option (List (Option Nat)))) := some [none, none, none]
+  let wishes (version : Int) (most : Nat) := (font [("gasp", words [version, 2, 8, 2, 0xFFFF, 15])]).map fun f => [8, 9, 50].map (Wishes.of f most).at
+  let without (most : Nat) := (font []).map fun f => [20, 21].map (Wishes.of f most).at
+  widths .skrifa [("hdmx", hdmx 8)] == both && widths .freeType [("hdmx", hdmx 8)] == both && widths .freeType [("hdmx", hdmx 8), ("post", post 0)] == both &&
+    widths .freeType [("hdmx", hdmx 8), ("post", post 1)] == nothing && widths .skrifa [("hdmx", hdmx 8), ("post", post 1)] == both && widths .freeType [] == nothing &&
+    wishes 1 5 == some [(false, false), (true, true), (true, true)] && wishes 0 5 == some [(false, true), (false, true), (true, true)] &&
+    without 5 == some [(false, true), (true, true)] && without 0 == some [(true, false), (true, false)]
+
+#guard tables_of_a_size
+
 /-- spec 064 FR4: the points of the twilight zone stay from one glyph to the next in FreeType, and begin again in skrifa. -/
 theorem twilight_points_of_engines :
     let program : List UInt8 := [0xB0, 0, 0x16, 0xB1, 0, 64, 0x38]
