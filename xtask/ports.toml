@@ -3,6 +3,14 @@
 # an entry that says `open` is said and fails nothing.
 
 [[port]]
+program = "boringssl"
+version = "159.0.8154.112"
+license = "Apache-2.0"
+notice = "subprojects/net/spec-data/boringssl/159.0.8154.112/LICENSE.md"
+[port.modules]
+"subprojects/net/lean/Net/Tls/Hello12.lean" = ["ssl/test/runner/basic_tests.go", "ssl/test/runner/renegotiation_tests.go"]
+
+[[port]]
 program = "brotli"
 version = "1.2.1"
 license = "MIT"
@@ -18,6 +26,14 @@ notice = "subprojects/compression/spec-data/firefox-compression/162.0.2/LICENSE.
 "subprojects/compression/lean/Compression/Encoders/Brotli/Stream.lean" = ["encode.c"]
 "subprojects/compression/lean/Compression/Encoders/Brotli/WayLaws.lean" = ["backward_references_hq.c"]
 "subprojects/compression/lean/Compression/Encoders/Brotli/Zopfli.lean" = ["backward_references_hq.c", "ringbuffer.h"]
+
+[[port]]
+program = "c-ares"
+version = "1.34.9"
+license = "MIT"
+notice = "subprojects/net/spec-data/node-source/26.15.1/LICENSE.md"
+[port.modules]
+"subprojects/net/lean/Net/Dns/Name.lean" = ["src/lib/record/ares_dns_name.c"]
 
 [[port]]
 program = "chromium"
@@ -151,11 +167,40 @@ open = "images writes its notice; its license is libpng-2.0, a zlib-like one tha
 "subprojects/images/lean/Images/Png/Browser/Shown.lean" = ["pngpread.c", "pngrtran.c", "pngrutil.c"]
 
 [[port]]
+program = "llhttp"
+version = "9.5.0"
+license = "MIT"
+notice = "subprojects/net/spec-data/node-source/26.15.1/LICENSE.md"
+[port.modules]
+"subprojects/net/lean/Net/Http/Departures.lean" = ["src/http.c", "src/llhttp.c"]
+"subprojects/net/lean/Net/Http/Http1Messages.lean" = ["src/http.c", "src/llhttp.c"]
+"subprojects/net/lean/Net/Profile/Node.lean" = ["include/llhttp.h"]
+
+[[port]]
+program = "nghttp2"
+version = "1.71.0"
+license = "MIT"
+notice = "subprojects/net/spec-data/node-source/26.15.1/LICENSE.md"
+[port.modules]
+"subprojects/net/lean/Net/Http/Http2Departures.lean" = ["lib/nghttp2_frame.c", "lib/nghttp2_http.c", "lib/nghttp2_session.c"]
+"subprojects/net/lean/Net/Profile/Node.lean" = ["lib/includes/nghttp2/nghttp2.h", "lib/nghttp2_hd.h", "lib/nghttp2_session.c", "lib/nghttp2_session.h"]
+
+[[port]]
+program = "node-source"
+version = "26.15.1"
+license = "MIT"
+notice = "subprojects/net/spec-data/node-source/26.15.1/LICENSE.md"
+[port.modules]
+"subprojects/net/lean/Net/Http/Departures.lean" = ["lib/internal/http/agent.js", "lib/internal/http/client.js", "lib/internal/http/common.js", "lib/internal/http/incoming.js", "lib/internal/http/outgoing.js", "src/node_http_parser.cc", "src/node_options.cc"]
+"subprojects/net/lean/Net/Http/Http1Messages.lean" = ["lib/internal/http/server.js", "src/node_http_parser.cc"]
+"subprojects/net/lean/Net/Http/Http2Departures.lean" = ["lib/internal/http2/core.js", "lib/internal/http2/util.js", "src/node_http2.cc", "src/node_http2.h"]
+
+[[port]]
 program = "openssl"
 version = "3.5.10"
 license = "Apache-2.0"
 notice = "subprojects/net/spec-data/openssl/3.5.10/LICENSE.md"
-open = "net writes its notice, asked Jan 1 2027"
+
 [port.modules]
 "subprojects/net/lean/Net/Tls/Advice.lean" = ["ssl/t1_lib.c"]
 
