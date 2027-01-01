@@ -146,6 +146,9 @@ impl Moved {
                 }
                 // One that waits only for a caller in another text, or for a theorem that is to come, is written.
                 (Some(State::ToWrite(_)), new) if new.is_to_come() => moved.written += 1,
+                // Its Lean is there, and nothing uses it yet: it is no more written than before, and waits for less. `callers` refuses that of a library that a build of everything has, so these
+                // are of one that is built by its name only, whose own reader says so (spec 006 FR17).
+                (Some(State::ToWrite(_)), State::Unused { .. }) => moved.waits_less += 1,
                 (Some(State::ToWrite(_)), State::LeftOut(_) | State::Undecided(_)) => moved.left_out += 1,
                 (Some(State::ToWrite(_) | State::Unused { .. }), State::NothingYet) => moved.marked += 1,
                 (Some(State::Unused { .. }), State::LeftOut(_)) => moved.left_out += 1,
@@ -309,7 +312,7 @@ mod tests {
             ("a:13", State::NothingYet),
             ("a:14", out()),
             ("a:15", State::ReadOnce),
-            // What was written before and is used now is no work of now; what does nothing is not written, unless somebody says which theorem is to come.
+            // What was written before and is used now is no work of now; what does nothing is not written, unless somebody says which theorem is to come, and only waits for less.
             ("a:16", State::ReadOnce),
             ("a:17", State::Done),
             ("a:18", unused("a caller")),
@@ -328,7 +331,7 @@ mod tests {
             used: 2,
             left_out: 1,
             marked: 2,
-            waits_less: 1,
+            waits_less: 2,
             seen: 1,
             taken: 1,
             new: 2,
