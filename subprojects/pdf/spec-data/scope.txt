@@ -6,7 +6,8 @@
 t4 without 1, 2, 2.1, 2.2, 2.3, 3/3-19, 3.1, 3.2, 3.3: nothing that a browser or Node does reaches it: how paper is scanned, and how long the transmission of a line takes
 t4 without 4.3, 4.4/1-2, 4.4.2, 4.4.3/1-1, 4.4.4: nothing that a browser or Node does reaches it: a terminal's use of T.6 and of T.82
 t4 without 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17: nothing that a browser or Node does reaches it: modems, telephone lines and what terminals can do
-t4 without A, B, C, D, E, F, G, H, I, Appendix II: nothing that a browser or Node does reaches it: other things that are sent by a telephone line
+# The white of CIELAB and how an illuminant is called, which T.801 takes from E.6.4 and E.6.7, count.
+t4 without A, B, C, D, E.1, E.2, E.4, E.5, E.6.1, E.6.2, E.6.3, E.6.5, E.6.6, E.6.8, E.6.9, F, G, H, I, Appendix II: nothing that a browser or Node does reaches it: other things that are sent by a telephone line
 t6 without 1.1, 1.2: it only introduces, compares or registers
 
 # JBIG2: the filter of a PDF takes pictures of black and white (ISO 32000-2, 7.4.7), and refuses each segment that says it has colors. The bits
@@ -30,3 +31,9 @@ t800 without J.8: in icc: profiles with a matrix and three curves or with one cu
 # How a decoder is tested: the suite `pdf/jpx` reads the tables of errors of this text (C.6 to C.8 and G.1) and decodes its codestreams and files. What counts asks something of
 # the samples themselves.
 t803 only B.2.3.1.3, B.2.3.1.4: people do it: they test whether decoders and encoders keep to T.800 and T.814, and say so
+# JPX: a PDF can have what the baseline of T.801 has (ISO 32000-2, 7.4.9), which M.9.2.1 to M.9.2.9 say with the sections that they name: the two extensions of a codestream (A.1 to A.3, J.2
+# and J.3.1.1.1 for arrays, K for curves), a codestream in pieces (M.4, M.11.3, M.11.9), references to boxes (M.11.4), the headers of a codestream and of a layer (M.5.1, M.5.2.1, M.11.5
+# to M.11.7), and what a reader passes over (M.11.20, M.12). `Rsiz` names everything else that stops, by A.2.1, and the values of its tables are left out here. Not in the baseline are
+# spaces by the numbers of H.273 (M.11.7.3.4), how codestreams are registered (M.11.7.7) and channels with other formats than whole numbers (M.11.7.8), and CIEJab (M.11.7.4.2) is not in
+# a PDF.
+t801 only A.1, A.2.1, A.2.3/1-43, A.2.3/49-53, A.3/1-6, A.3.6, A.3.7, A.3.8, A.3.9, A.3.10, A.3.13, D.4.2, J/1-5, J.2, J.3/1-5, J.3.1/1-10, J.3.1.1/1-2, J.3.1.1.1, K.1, K.2, M.4, M.5.1, M.5.2.1, M.8, M.9.2/1-4, M.9.2.1, M.9.2.2, M.9.2.3, M.9.2.4, M.9.2.5, M.9.2.6, M.9.2.7, M.9.2.8, M.9.2.9, M.11.3, M.11.4, M.11.5, M.11.6, M.11.7/1-41, M.11.7.1, M.11.7.2, M.11.7.3/1-1, M.11.7.3.1, M.11.7.3.2, M.11.7.3.3, M.11.7.4/1-2, M.11.7.4.1, M.11.7.5, M.11.7.6, M.11.8, M.11.9, M.11.20, M.12: nothing that a browser or Node does reaches it: what a PDF can't have of JPX

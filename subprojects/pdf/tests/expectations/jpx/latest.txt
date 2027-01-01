@@ -13,14 +13,6 @@
 # run says the same.
 
 run codestreams
+run extended
 run files
 run profiles
-
-fail (spec 065 FR14): its colors are said by a profile, which nobody undoes
-  files/8
-
-fail (spec 070 FR7): unsupported "the color space 20 of JPX (7.4.9)"
-  files/7
-
-fail (spec 070 FR7): unsupported "the color space 21 of JPX (7.4.9)"
-  files/5

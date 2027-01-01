@@ -58,7 +58,8 @@ def real (step : Float) (value unknown : Nat) (isNegative : Bool) : Float :=
 
 /-! ## A component of a tile -/
 
-/-- The coefficients of a resolution level, each where the wavelet transform wants it. `of` makes them, from the kind of the sub-band and its step. -/
+/-- The coefficients of a resolution level, each where the wavelet transform wants it. `of` makes them, from the kind of the sub-band and its step. The lowest bit of an index that
+was chosen along a trellis doesn't count (T.801, D.4.2). -/
 @[specialize] def coefficientsOf {S α : Type} [Store S α] (data : ByteArray) (own : TileComponent) (precincts : Array Precinct) (r : Nat)
     (of : (kind : Kind) → (exponent mantissa value unknown : Nat) → Bool → α) : Except Stop (S × Bool) := do
   let level := own.levels[r]?.getD default
@@ -84,6 +85,7 @@ def real (step : Float) (value unknown : Nat) (isNegative : Bool) : Float :=
               area.width.fold (init := plane) fun x _ plane =>
                 let (value, below, isNegative) := decoded.at_ x y
                 let (value, unknown) := lowered planes shift value below
+                let value := if quantization.isTrellis then value - value % 2 else value
                 Store.set plane (first + step * x) (of part.kind exponent mantissa value unknown isNegative)
   return (plane, isWrong)
 
@@ -164,80 +166,5 @@ def unmixed (own : Array TileComponent) (samples : Array Samples) : Except Stop 
     let (a, b, c) := mixReal inverseFactors a b c
     .ok (((samples.setIfInBounds 0 (.real a)).setIfInBounds 1 (.real b)).setIfInBounds 2 (.real c))
   | _, _ => .error (.wrong ⟨0, .jpeg2000 "G.2"⟩)
-
-/-! ## The whole image -/
-
-/-- Whether a component has the steps that belong to its filter: exponents alone for the reversible one (table A.29), and steps for the other one (table A.30). -/
-def Choice.hasItsSteps (own : Choice) : Bool :=
-  own.coding.isReversible = match own.quantization.steps with | .none _ => true | _ => false
-
-/-- A component of an image: its samples row by row. -/
-structure Plane where
-  component : Component
-  width : Nat
-  height : Nat
-  values : Array Int
-deriving Repr, Inhabited
-
-structure Picture where
-  size : Size
-  planes : Array Plane
-  /-- What was wrong with the codestream and left nothing open. -/
-  faults : List Fault := []
-deriving Repr, Inhabited
-
-/-- A tile put into the components of the image, of which each area is one of the same resolution (B-14). -/
-def place (whole area : Area) (plane : Plane) (values : Array Int) : Plane :=
-  let { component, width, height, values := all } := plane
-  let all := area.height.fold (init := all) fun y _ all =>
-    area.width.fold (init := all) fun x _ all =>
-      all.setIfInBounds ((area.y0 + y - whole.y0) * width + (area.x0 + x - whole.x0)) (values[y * area.width + x]?.getD 0)
-  { component, width, height, values := all }
-
-/-- A component of which the last steps of the transform are left out: it has fewer resolution levels, and is the image of the last of these (5.3, B.5). -/
-def TileComponent.reduced (own : TileComponent) (count : Nat) : TileComponent :=
-  let left := own.choice.coding.levels - count
-  { own with area := own.area.over (2 ^ (own.choice.coding.levels - left)) (2 ^ (own.choice.coding.levels - left)), levels := own.levels.take (left + 1) }
-
-/-- A tile: its packets, and the samples that they give, without the last `reduction` steps of the transform. -/
-def decodeTile (stream : Codestream) (index reduction : Nat) : Except Stop (Array (TileComponent × Array Int) × List Fault) := do
-  let size := stream.size
-  if size.tilesWide * size.tilesHigh ≤ index then throw (.wrong ⟨0, .jpeg2000 "A.4.2"⟩)
-  let tile ← tileOf stream index
-  let components := componentsOf size tile
-  let packets ← readPackets size tile components
-  let components := components.map (·.reduced reduction)
-  let all ← components.zipIdx.mapM fun (own, c) => samplesOf tile.data own (packets.precincts.filter (·.component = c))
-  let isWrong := all.any (·.2)
-  let samples := all.map (·.1)
-  let samples ← if tile.style.isTransformed then unmixed components samples else pure samples
-  let faults := if isWrong then ⟨tile.place, .jpeg2000 "D.5"⟩ :: packets.faults else packets.faults
-  let faults := if tile.choices.all (·.hasItsSteps) then faults else ⟨tile.place, .jpeg2000 "A.6.4"⟩ :: faults
-  -- The three have as many bits as each other, too.
-  let depths := (components.toList.take 3).map (·.component.bits)
-  let faults := if tile.style.isTransformed && depths.any (· ≠ depths.headD 0) then ⟨tile.place, .jpeg2000 "G.2"⟩ :: faults else faults
-  return (components.zipWith (bs := samples) fun own samples => (own, finished own.component samples), faults.reverse)
-
-/-- A codestream (annex A), with no more samples than `most`. A tile of which nothing is there has only 0s. With a `reduction` the image has half as many
-samples in both directions for each of its steps, and no more steps than the component with the fewest levels has (5.3). -/
-def decode (data : ByteArray) (most : Nat) (first : Nat := 0) (last : Option Nat := none) (reduction : Nat := 0) : Except Stop Picture := do
-  let (stream, _) ← readCodestream { data, pos := first, stop := last.getD data.size }
-  let size := stream.size
-  if needsMore stream then throw (.unsupported "JPEG 2000 with extensions (ITU-T T.801)")
-  let tiles := (stream.parts.map (·.tile)).eraseDups
-  let levels ← tiles.mapM fun index => return (← tileOf stream index).choices.foldl (init := reduction) fun all own => min all own.coding.levels
-  let reduction := levels.foldl min reduction
-  let areas := size.components.map fun component => (component, (size.ofComponent component).over (2 ^ reduction) (2 ^ reduction))
-  if most < (areas.toList.map fun (_, area) => area.width * area.height).sum then throw (.limit "decoded data")
-  let planes : Array Plane := areas.map fun (component, area) =>
-    { component, width := area.width, height := area.height, values := .replicate (area.width * area.height) 0 }
-  let (planes, faults) ← tiles.foldlM (init := (planes, [])) fun (planes, faults) index => do
-    let (own, more) ← decodeTile stream index reduction
-    let planes := own.zipIdx.foldl (init := planes) fun planes ((own, values), c) => planes.modify c fun plane =>
-      place ((areas[c]?.map (·.2)).getD default) own.area plane values
-    return (planes, faults ++ more)
-  -- Each tile has a part at least (B.11).
-  let isWhole := !stream.isWhole || size.tilesWide * size.tilesHigh ≤ tiles.length
-  return { size, planes, faults := stream.faults ++ disagreements stream ++ (if isWhole then [] else [⟨0, .jpeg2000 "B.11"⟩]) ++ faults }
 
 end Pdf.Jpeg2000

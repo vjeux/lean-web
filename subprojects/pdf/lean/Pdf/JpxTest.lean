@@ -95,7 +95,7 @@ def luminance_has_any_number_of_bits : Bool :=
 #guard luminance_has_any_number_of_bits
 
 /-- spec 070 FR7: a file of JPX has the space with the highest precedence, and the least value of its approximation among several, and in one of JP2 the first one
-counts. A space of JPX that is not built yet stops by its number. -/
+counts. A space that no PDF has (T.801, table M.25) is passed over, as if nothing were said (7.4.9). -/
 def the_best_space_counts : Bool :=
   let three := stream [component, component, component] [gray, gray, gray]
   let whole := file { header 3 18 with colors := [⟨0, 0, .enumerated 18⟩, ⟨1, 2, .enumerated 18⟩, ⟨1, 1, .enumerated 16⟩] } [] three
@@ -103,7 +103,7 @@ def the_best_space_counts : Bool :=
   -- The brand of a file of JPX, in the second box.
   let extended : ByteArray := whole.extract 0 20 ++ ⟨#[0x6A, 0x70, 0x78, 0x20]⟩ ++ whole.extract 24 whole.size
   !shows (read [] whole) 8 own (isName "rgb") && shows (read [] extended) 8 own (isName "rgb")
-    && (match read [] (file (header 3 14) [] three) with | .error (.unsupported what) => what == "the color space 14 of JPX (7.4.9)" | _ => false)
+    && shows (read [] (file (header 3 19) [] three)) 8 own (isName "rgb")
 
 #guard the_best_space_counts
 

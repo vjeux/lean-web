@@ -20,6 +20,8 @@ structure State where
   pos : Nat := 0
   stop : Nat
   faults : List Fault := []
+  /-- What `Rsiz` says that a codestream has of T.801, by which some of its fields mean more (see T.801, A.2.1). -/
+  extended : Option Nat := none
 deriving Inhabited
 
 abbrev Reader := StateT State (Except Stop)
@@ -48,6 +50,11 @@ def number (count : Nat) : Reader Nat := fun s =>
 def left : Reader Nat := do
   let s ← get
   return s.stop - s.pos
+
+def rest : Reader ByteArray := do
+  let s ← get
+  set { s with pos := s.stop }
+  return s.data.extract s.pos s.stop
 
 /-- Whether a parameter can have a value (the tables of annexes A and I). -/
 def _root_.Pdf.Jpeg2000.Gen.Parameter.allows (parameter : Parameter) (value : Nat) : Bool :=
@@ -143,8 +150,10 @@ def readCapabilities : Reader (List (Nat × Nat)) := do
   note "A.5.2" (0 < (← left))
   return own
 
-/-- What a stream needs beside T.800, by the parts of the standard that CAP names. The number of T.814 there is 15 (T.803, 6.4). -/
+/-- What a stream needs beside T.800, by the parts of the standard that CAP names. The number of T.814 there is 15 (T.803, 6.4). Of T.801, which is the
+second part, each segment says by itself what it has. -/
 def textOf (parts : List Nat) : Option String :=
+  let parts := parts.filter (· ≠ 2)
   if parts.isEmpty then none
   else if parts = [15] then some "JPEG 2000 with high throughput (ITU-T T.814)"
   else some s!"JPEG 2000 with what its parts {parts} have beside ITU-T T.800 (A.5.2)"

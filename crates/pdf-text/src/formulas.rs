@@ -569,9 +569,14 @@ fn part(glyphs: &[Glyph], stroke: &Rule, is_above: bool) -> Option<Vec<usize>> {
     };
     let largest = |own: &[usize]| own.iter().map(|i| glyphs[*i].size).fold(0.0, f64::max);
     let mut near = next(if is_above { 1.0 } else { 1.3 });
-    // A high script can be all that is next to it: `1/2^{(a+b)/c}`.
-    if !is_above && largest(&next(2.1)) > 1.3 * largest(&near) {
-        near = next(2.1);
+    // A high script can be all that is next to it: `1/2^{(a+b)/c}`. It has its base beside its letter, and what ends above the letters is a
+    // row of its own. The pieces of a bracket go on further down.
+    let more = next(2.1);
+    let letters = more.iter().filter(|i| glyphs[**i].size > 0.85 * largest(&more));
+    let top = letters.map(|i| far(i) - 0.75 * glyphs[*i].size).fold(f64::INFINITY, f64::min);
+    let is_beside = near.iter().all(|i| far(i) > top || is_piece(&glyphs[*i]));
+    if !is_above && largest(&more) > 1.3 * largest(&near) && is_beside {
+        near = more;
     }
     let most = largest(&near);
     let base = near.iter().filter(|i| glyphs[**i].size > 0.85 * most).map(far).reduce(f64::min)?;

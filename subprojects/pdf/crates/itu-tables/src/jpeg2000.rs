@@ -2,6 +2,9 @@
 //! (annexes A and I), the contexts of the coefficients' bits (annex D), the words for the number of coding passes (table B.4), the 9-7 filter (annex F), the
 //! irreversible transform of components (annex G) and the types of boxes (table I.2).
 //!
+//! Of T.801 it is what a reader of its baseline needs beside that: all markers that it adds (table A.19), what the parameters of the segments for arrays and curves can
+//! be (A.3.6 to A.3.10), the boxes that say what an image is (table M.13) and the illuminants of CIELab (table M.29).
+//!
 //! The arithmetic coder is that of T.88, and both texts have to print the same estimates. The parameters of the 9-7 filter are made from their closed forms too,
 //! and have to be the numbers that are printed.
 
@@ -30,13 +33,26 @@ mod titles {
     pub const LIFTING: u64 = 0xdd30_4d43_a4e3_1eb0;
     pub const FILTER: u64 = 0xaeea_6126_ccc5_1647;
     pub const BOXES: u64 = 0xc6c0_5ff9_faa6_5def;
+    /// Those of T.801: the markers and the boxes that it adds, and the illuminants of a space.
+    pub const MORE_MARKERS: u64 = 0x1e38_9cf5_26c9_dd2f;
+    pub const MORE_BOXES: u64 = 0x1135_b4ba_1ba4_7ccf;
+    pub const ILLUMINANTS: u64 = 0x9464_9796_398e_3ccb;
 }
+
+/// The marker segments of T.801 that a reader of its baseline needs (M.9.2.3), whose parameters are read: the others say what it passes over.
+const NEEDED: [&str; 5] = ["CBD", "MCT", "MCC", "MCO", "NLT"];
 
 /// Parameters whose values are no ranges, but stand in tables of their own, depend on others or are nothing but bytes.
 const OTHERS: usize = 46;
 
 /// The box whose number is another one than its four letters are, in the table; its own section has the right one (docs/spec-issues/).
 const SLIPS: [(&str, u32); 1] = [("ulst", 0x7563_7374)];
+
+/// Two boxes of T.801 whose numbers spell `xmld` and `xmlh`, in the table and in their own sections (docs/spec-issues/). No reader of images needs them.
+const SLIPS_OF_T801: [(&str, u32); 2] = [("dxml", 0x786d_6c64), ("hxml", 0x786d_6c68)];
+
+/// The boxes of T.801 that say what an image is, for a reader of its baseline (M.9.2): all others it passes over (M.12).
+const NEEDED_BOXES: [&str; 9] = ["jpch", "jplh", "cgrp", "opct", "creg", "ftbl", "flst", "cref", "mdat"];
 
 fn plain(text: &str) -> String {
     text.replace(['–', '−'], "-")
@@ -321,15 +337,99 @@ fn boxes(tables: &[Table]) -> Result<Vec<(String, u32)>> {
     Ok(found)
 }
 
+/// The markers that T.801 adds (table A.19): a name, the symbol, the code, and whether each header can have it.
+fn more_markers(table: &Table) -> Result<Vec<(String, u32, &'static str, &'static str)>> {
+    let mut found = Vec::new();
+    for row in 1..table.rows - 1 {
+        let code = text(table, row, 2)?;
+        let own = u32::from_str_radix(code.strip_prefix("0x").context("no hexadecimal number")?, 16)?;
+        let need = |column: usize| -> Result<&'static str> {
+            Ok(match &*text(table, row, column)? {
+                "optional" => ".optional",
+                "no" => ".notAllowed",
+                other => bail!("`{other}` says nothing of a header"),
+            })
+        };
+        found.push((text(table, row, 1)?, own, need(3)?, need(4)?));
+    }
+    ensure!(found.len() == 13, "{} markers of T.801", found.len());
+    Ok(found)
+}
+
+/// The parameters that are ranges in the segments of T.801 that are read. One that only the first segment of several has is said in two lines, the second of which is its
+/// range.
+fn more_parameters(tables: &[Table]) -> Result<Vec<Parameter>> {
+    let mut found: Vec<Parameter> = Vec::new();
+    let mut seen = Vec::new();
+    for table in all(tables, titles::PARAMETERS[0]) {
+        let marker = text(table, 1, 0)?;
+        if !NEEDED.contains(&&*marker) {
+            continue;
+        }
+        for row in 2..table.rows {
+            let (name, value) = (text(table, row, 0)?, text(table, row, 2)?);
+            let Some(own) = ranges(value.lines().last().unwrap_or_default()) else { continue };
+            found.push((bare(&name).to_string(), own));
+        }
+        seen.push(marker);
+    }
+    ensure!(seen == ["CBD", "MCT", "MCC", "MCO", "NLT"], "the segments {seen:?} of T.801 have tables");
+    Ok(found)
+}
+
+/// The boxes that T.801 adds and that are read (table M.13), which has some of T.800, too. In one place a number has no space.
+fn more_boxes(tables: &[&Table], known: &[(String, u32)]) -> Result<Vec<(String, u32)>> {
+    let mut found: Vec<(String, u32)> = Vec::new();
+    for table in tables {
+        for row in 1..table.rows {
+            let own = text(table, row, 1)?.replace('\n', " ");
+            let (letters, number) = own.split_once(" (0").context("a type without its number")?;
+            let letters = letters.trim_matches(['\'', '‘', '’']).replace("\\040", " ");
+            let number: String = number.chars().filter(char::is_ascii_hexdigit).collect();
+            let printed = u32::from_str_radix(&number, 16)?;
+            if known.iter().any(|(_, code)| *code == printed) {
+                continue;
+            }
+            ensure!(letters.len() == 4, "`{letters}` is no type");
+            let made = u32::from_be_bytes(letters.as_bytes().try_into()?);
+            ensure!(
+                made == printed || SLIPS_OF_T801.contains(&(&*letters, printed)),
+                "`{letters}` is {printed:#x}"
+            );
+            if NEEDED_BOXES.contains(&&*letters) {
+                found.push((letters.trim_end().to_string(), made));
+            }
+        }
+    }
+    ensure!(found.len() == NEEDED_BOXES.len(), "{} boxes of T.801", found.len());
+    Ok(found)
+}
+
+/// The illuminants of CIELab by their names, and the four bytes that stand for each (T.801, table M.29).
+fn illuminants(table: &Table) -> Result<Vec<String>> {
+    (1..table.rows)
+        .map(|row| {
+            let name = text(table, row, 0)?;
+            let name = name.split_whitespace().last().context("an illuminant without a name")?;
+            let number: String = text(table, row, 1)?.split_whitespace().collect();
+            let own = u32::from_str_radix(number.strip_prefix("0x").context("no hexadecimal number")?, 16)?;
+            let bytes: Vec<u8> = own.to_be_bytes().into_iter().filter(|byte| *byte != 0).collect();
+            ensure!(name.as_bytes() == bytes || name.as_bytes().ends_with(&bytes), "{name} is {own:#x}");
+            Ok(format!("(\"{name}\", 0x{own:08X})"))
+        })
+        .collect()
+}
+
 /// The rows of a list, so many in a line.
 fn list(rows: &[String], in_a_line: usize) -> String {
     rows.chunks(in_a_line).map(|own| own.join(", ")).collect::<Vec<_>>().join(",\n  ")
 }
 
-/// The module: from the tables of T.800, those of T.88, and the lines of a section by its name.
+/// The module: from the tables of T.800, those of T.88 and of T.801, and the lines of a section of T.800 by its name.
 pub fn module(
     tables: &[Table],
     of_t88: &[Table],
+    of_t801: &[Table],
     lines: impl Fn(&str) -> Result<Vec<String>>,
 ) -> Result<String> {
     let estimates = |tables: &[Table]| -> Result<Vec<String>> {
@@ -356,6 +456,7 @@ pub fn module(
     let parameters = parameters(tables)?;
     let names: Vec<&str> = parameters.iter().map(|(name, _)| &**name).collect();
     let boxes = boxes(tables)?;
+
     let mut out = format!(
         "namespace Pdf.Jpeg2000.Gen\n\n/-- The markers by their symbols (T.800, table A.2). -/\ninductive Marker where\n  | {}\nderiving Repr, DecidableEq, Inhabited\n\n\
          /-- Whether a header has to have a marker, can have it, or can't. -/\ninductive Need where\n  | required\n  | optional\n  | notAllowed\nderiving Repr, DecidableEq, Inhabited\n\n\
@@ -367,6 +468,7 @@ pub fn module(
         .map(|(symbol, code, main, tile)| format!("(.{symbol}, 0x{code:04X}, {main}, {tile})"))
         .collect();
     out += &list(&rows, 3);
+
     let rows: Vec<String> = names.chunks(16).map(|own| own.join(" | ")).collect();
     let _ = write!(
         out,
@@ -374,10 +476,7 @@ pub fn module(
          inductive Parameter where\n  | {}\nderiving Repr, DecidableEq, Inhabited\n\n/-- The least and the largest value of each range. -/\ndef Parameter.ranges : Parameter → List (Nat × Nat)\n",
         rows.join("\n  | ")
     );
-    for (name, own) in &parameters {
-        let own: Vec<String> = own.iter().map(|(least, most)| format!("({least}, {most})")).collect();
-        let _ = writeln!(out, "  | .{name} => [{}]", own.join(", "));
-    }
+    out += &cases(&parameters);
     let offsets = one(tables, titles::OFFSETS)?;
     let gains = one(tables, titles::GAINS)?;
     let mut bands = Vec::new();
@@ -515,11 +614,58 @@ pub fn module(
     let _ = write!(
         out,
         "\n/-- The boxes by their types (T.800, table I.2). -/\ninductive Box where\n  | {}\nderiving Repr, DecidableEq, Inhabited\n\n/-- The four characters of each type as a number. -/\n\
-         def boxes : List (Box × Nat) := [\n  {}]\n\nend Pdf.Jpeg2000.Gen\n",
+         def boxes : List (Box × Nat) := [\n  {}]\n\n{}end Pdf.Jpeg2000.Gen\n",
         types.join(" | "),
-        list(&rows, 6)
+        list(&rows, 6),
+        extended(of_t801, &boxes)?
     );
     Ok(out)
+}
+
+/// What T.801 adds, from its tables: each in a type of its own, so that nobody takes it for something of T.800.
+fn extended(tables: &[Table], boxes: &[(String, u32)]) -> Result<String> {
+    let markers = more_markers(one(tables, titles::MORE_MARKERS)?)?;
+    let parameters = more_parameters(tables)?;
+    let boxes = more_boxes(&all(tables, titles::MORE_BOXES), boxes)?;
+    let symbols: Vec<&str> = markers.iter().map(|(symbol, ..)| &**symbol).collect();
+    let codes: Vec<String> = markers
+        .iter()
+        .map(|(symbol, code, main, tile)| format!("(.{symbol}, 0x{code:04X}, {main}, {tile})"))
+        .collect();
+    let names: Vec<&str> = parameters.iter().map(|(name, _)| &**name).collect();
+    let types: Vec<&str> = boxes.iter().map(|(letters, _)| &**letters).collect();
+    let numbers: Vec<String> =
+        boxes.iter().map(|(letters, code)| format!("(.{letters}, 0x{code:08X})")).collect();
+    let mut out = String::new();
+    let _ = write!(
+        out,
+        "/-! ## What T.801 adds -/\n\n/-- The markers that it adds, by their symbols (T.801, table A.19). -/\ninductive Extension where\n  | {}\nderiving Repr, DecidableEq, Inhabited\n\n\
+         /-- The code of each, and whether the main header and that of a tile-part can have it (T.801, table A.19). -/\n\
+         def extensions : List (Extension × Nat × Need × Need) := [\n  {}]\n\n\
+         /-- The parameters of its marker segments for arrays and curves whose values are ranges, by their names (T.801, tables A.29 to A.41). -/\n\
+         inductive MoreParameter where\n  | {}\nderiving Repr, DecidableEq, Inhabited\n\n/-- The least and the largest value of each range. -/\ndef MoreParameter.ranges : MoreParameter → List (Nat × Nat)\n{}\n\
+         /-- The boxes that it adds and that say what an image is, by their types (T.801, table M.13). -/\ninductive MoreBox where\n  | {}\nderiving Repr, DecidableEq, Inhabited\n\n\
+         /-- The four characters of each type as a number. -/\ndef moreBoxes : List (MoreBox × Nat) := [\n  {}]\n\n\
+         /-- The illuminants that a color in CIELab can be measured under, and the four bytes that stand for each (T.801, table M.29). -/\n\
+         def illuminants : List (String × Nat) := [\n  {}]\n\n",
+        symbols.join(" | "),
+        list(&codes, 3),
+        names.join(" | "),
+        cases(&parameters),
+        types.join(" | "),
+        list(&numbers, 6),
+        list(&illuminants(one(tables, titles::ILLUMINANTS)?)?, 6)
+    );
+    Ok(out)
+}
+
+/// The ranges of some parameters, a line for each.
+fn cases(all: &[Parameter]) -> String {
+    let of = |(name, own): &Parameter| {
+        let own: Vec<String> = own.iter().map(|(least, most)| format!("({least}, {most})")).collect();
+        format!("  | .{name} => [{}]\n", own.join(", "))
+    };
+    all.iter().map(of).collect()
 }
 
 #[cfg(test)]
@@ -603,6 +749,51 @@ mod tests {
         assert_eq!(factors("I_1(x, y) = Y_0(x, y) – 0.25 Y_2(x, y) (G-13)").unwrap(), ["1", "", "-0.25"]);
         assert!(factors("I_1(x, y) = Y_0(x, y) – a Y_2(x, y) (G-13)").is_err());
         assert!(factors("no such line").is_err());
+    }
+
+    /// spec 070 FR7, spec 003 FR8: each marker that T.801 adds has its number and the headers that can have it, and the last row has only notes.
+    #[test]
+    fn markers_of_the_extensions_have_their_headers() {
+        let head: &[&str] = &["", "S", "C", "main", "part"];
+        let end: &[&str] = &["(a note)", "", "", "", ""];
+        let of = |own: &[&str]| more_markers(&rows(5, &[&[head], &vec![own; 13][..], &[end]].concat()));
+        let found = of(&["what it is", "AB", "0xFF70", "optional", "no"]).unwrap();
+        assert_eq!(found[12], ("AB".to_string(), 0xFF70, ".optional", ".notAllowed"));
+        assert!(of(&["what it is", "AB", "FF70", "optional", "no"]).is_err());
+        assert!(of(&["what it is", "AB", "0xFF70", "required", "no"]).is_err());
+        assert!(more_markers(&rows(5, &[head, &["a", "AB", "0xFF70", "no", "no"], end])).is_err());
+    }
+
+    /// spec 070 FR7, spec 003 FR8: an illuminant is called by its bytes, or by letters that end with them, and a number that spells another one is refused.
+    #[test]
+    fn illuminants_are_their_letters() {
+        let of = |own: &[&str]| illuminants(&rows(2, &[&["I", "N"], own]));
+        assert_eq!(of(&["CIE Illuminant D50", "0x0044 3530"]).unwrap(), ["(\"D50\", 0x00443530)"]);
+        assert_eq!(of(&["CIE Illuminant F2", "0x0000 4632"]).unwrap(), ["(\"F2\", 0x00004632)"]);
+        assert!(of(&["CIE Illuminant D55", "0x0044 3530"]).is_err());
+        assert!(of(&["CIE Illuminant D50", "4535 3000"]).is_err());
+    }
+
+    /// spec 070 FR7, spec 003 FR8: of the boxes those are taken that say what an image is. A number has to spell its letters, but for the two that don't
+    /// (`docs/spec-issues/jpeg2000-extension-slips.md`).
+    #[test]
+    fn boxes_of_the_extensions_are_their_letters() {
+        let named = |letters: &str| {
+            let n = u32::from_be_bytes(letters.as_bytes().try_into().unwrap());
+            format!("'{letters}' (0x{:04X} {:04X})", n >> 16, n & 0xFFFF)
+        };
+        let of = |own: &[String]| {
+            let cells: Vec<[&str; 2]> = own.iter().map(|text| ["a box", &**text]).collect();
+            let mut all: Vec<&[&str]> = vec![&["Box", "Type"]];
+            all.extend(cells.iter().map(|row| &row[..]));
+            more_boxes(&[&rows(2, &all)], &[("jp2h".into(), 0x6A70_3268)])
+        };
+        let mut all: Vec<String> = NEEDED_BOXES.iter().map(|letters| named(letters)).collect();
+        all.extend([named("jp2h"), named("free"), "'dxml' (0x786D 6C64)".into()]);
+        let found = of(&all).unwrap();
+        assert_eq!((found.len(), &found[0]), (9, &("jpch".to_string(), 0x6A70_6368)));
+        assert!(of(&[&all[..], &["'fxml' (0x786D 6C64)".into()]].concat()).is_err());
+        assert!(of(&all[1..]).is_err());
     }
 
     /// spec 070 FR7, spec 003 FR8: how far a signal goes on is said for an even end and for an odd one.

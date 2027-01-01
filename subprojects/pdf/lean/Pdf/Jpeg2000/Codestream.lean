@@ -182,11 +182,6 @@ def tileOf (stream : Codestream) (index : Nat) : Except Fault Tile := do
     data := own.foldl (init := .empty) fun all (part, _) => all ++ part.data
     place := first.place }
 
-/-- Whether `Rsiz` says that more is needed than T.800 has (table A.10), and a segment was there that it doesn't have. What such a one says of the samples
-nobody here knows; what it can say in the fields of T.800's own segments is refused there. -/
-def needsMore (stream : Codestream) : Bool :=
-  stream.size.capabilities.testBit 15 && (stream.main.unknown ≠ [] || stream.parts.any (·.settings.unknown ≠ []))
-
 /-- What else a codestream says of itself has to agree with what it is, and changes nothing in the image. A stream of which not all is there has it said once
 (A.4.4), and then nothing is said of the parts that it lacks. -/
 def disagreements (stream : Codestream) : List Fault :=

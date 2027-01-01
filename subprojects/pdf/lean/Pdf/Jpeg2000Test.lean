@@ -435,7 +435,8 @@ def channels_that_cannot_be_are_said : Bool :=
 #guard channels_that_cannot_be_are_said
 
 /-- spec 070 FR7: lengths of packets that are not those that they have are said (A.7.2, A.7.3), and so are a profile that is said twice (A.5.3) and an order by
-places whose distances are no powers of two (B.12.1.3). A stream that needs more than T.800 stops where it has segments that T.800 doesn't know (A.5.1). -/
+places whose distances are no powers of two (B.12.1.3). What a stream has of T.801 stops by its name where `Rsiz` says that nothing can be decoded without it (T.801, A.2.1), and
+without that it says nothing. -/
 def what_does_not_agree_is_said : Bool :=
   let plan := simple (sized 16 16) (reversible 1)
   let planes := #[picture 8 16 16 5]
@@ -447,8 +448,8 @@ def what_does_not_agree_is_said : Bool :=
   problems measured == .inl [] && problems (changed measured (plt + 5) [1]) == .inl [.jpeg2000 "A.7.3"]
     && problems (with_ .empty) == .inl [] && problems (with_ (segment .PRF [be 1 2])) == .inl [.jpeg2000 "A.5.3"]
     && problems (with_ (joinAll [be 0xFF72 2, be 4 2, be 0 2])) == .inl [] && problems (with_ (joinAll [be 0xFF72 2, be 4 2, be 0 2]) 0x8000) ==
-      .inr "JPEG 2000 with extensions (ITU-T T.801)"
-    && problems (with_ .empty 0x8000) == .inl [] && problems (with_ (joinAll [be (codeOf .EPH) 2])) == .inr "A.2"
+      .inl [.jpeg2000 "T.801 A.3.3"]
+    && problems (with_ .empty 0x8020) == .inr "JPEG 2000 with other decompositions (annex F) of ITU-T T.801" && problems (with_ .empty 0x8000) == .inl [] && problems (with_ (joinAll [be (codeOf .EPH) 2])) == .inr "A.2"
     && ordered .LRCP == .inl [] && ordered .RPCL == .inl [.jpeg2000 "B.12.1"]
 
 #guard what_does_not_agree_is_said
@@ -557,12 +558,16 @@ def other_texts_are_named : Bool :=
     problems (own (changed data (placeOf data 0x52) cap.toList 0))
   let set (place : Nat) (value : UInt8) (data : ByteArray) : ByteArray := changed data (placeOf data 0x52 + place) [value]
   let high := "JPEG 2000 with high throughput (ITU-T T.814)"
-  let other := "JPEG 2000 with what its parts [2] have beside ITU-T T.800 (A.5.2)"
+  let other := "JPEG 2000 with what its parts [3] have beside ITU-T T.800 (A.5.2)"
   problems (changed data (style + 10) [0x12]) == .inl [.jpeg2000 "A.1.3"] && problems (changed data (style + 11) [0x82]) == .inl [.jpeg2000 "A.1.3"]
     && problems (changed data (style + 12) [0x40]) == .inl [.jpeg2000 "A.6.1"]
     -- The part 15 is T.814. Without that bit of `Rsiz` the stream is read, as long as nothing in it is of the other text.
-    && with_ 0x4000 0x20000 == .inr high && with_ 0x4000 0x40000000 == .inr other && with_ 0 0x20000 == .inl []
-    && with_ 0 0x20000 (own := set 12 0x40) == .inr high && with_ 0 0x40000000 (own := set 4 8) == .inr other
+    && with_ 0x4000 0x20000 == .inr high && with_ 0x4000 0x20000000 == .inr other && with_ 0 0x20000 == .inl []
+    && with_ 0 0x20000 (own := set 12 0x40) == .inr high && with_ 0 0x20000000 (own := set 4 8) == .inr other
+    -- The part 2 is T.801, of which a style of coding can have something (T.801, A.3.13): only that stops, by its name.
+    && with_ 0x4000 0x40000000 == .inl []
+    && with_ 0x4000 0x40000000 (own := set 4 8) == .inr "JPEG 2000 with code-blocks that begin one sample further (annex I) of ITU-T T.801"
+    && with_ 0x4000 0x40000000 (own := set 4 32) == .inr "JPEG 2000 with another order of the bits that are not coded (annex P) of ITU-T T.801"
     -- Something behind what CAP names, a CAP that names nothing, and none where `Rsiz` says that it is there.
     && with_ 0 0x20000 (be 9 2) == .inl [.jpeg2000 "A.5.2"] && with_ 0x4000 0 == .inl [.jpeg2000 "A.5.2"]
     && problems (codestream { plan with size := { plan.size with capabilities := 0x4000 } } planes) == .inl [.jpeg2000 "A.5.2"]

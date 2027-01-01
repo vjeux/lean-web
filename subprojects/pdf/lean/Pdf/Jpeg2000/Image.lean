@@ -1,5 +1,5 @@
 import Pdf.Jpeg2000.Boxes
-import Pdf.Jpeg2000.Decode
+import Pdf.Jpeg2000.Picture
 
 /-!
 # An image of JPEG 2000 with what its file says of it (ITU-T T.800, I.3 and I.5.3)

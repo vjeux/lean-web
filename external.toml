@@ -10395,6 +10395,17 @@ files = { "t800.pdf" = "https://www.itu.int/rec/dologin_pub.asp?lang=e&id=T-REC-
 hash = "sha256:370f03ef2287c17b93975ffcc82a5a1d7233b12ffce9346fe2480db646bdac61"
 license = "the ITU's, which gives it out free of charge and keeps its rights"
 
+# ISO 32000-2, 7.4.9 asks a PDF for the baseline of JPX, which annex M of this text defines, with its color spaces.
+[t801]
+title = "ITU-T T.801, JPEG 2000: extensions"
+used-by = ["gen", "coverage"]
+latest = { fixed = "the edition of August 2023 is sold, as T.800's of 2024 is (spec 070 DEC-5)" }
+
+[t801.versions.202106]
+files = { "t801.pdf" = "https://www.itu.int/rec/dologin_pub.asp?lang=e&id=T-REC-T.801-202106-S!!PDF-E&type=items" }
+hash = "sha256:c32efba15664a1f96bfce428b02c13bdcdde53b673a91faa6f874d549e16b40d"
+license = "the ITU's, which gives it out free of charge and keeps its rights"
+
 [t803]
 title = "ITU-T T.803, JPEG 2000: how a decoder is tested, and how far it may be off"
 used-by = ["coverage", "conformance pdf/jpx", "conformance pdf/pages"]

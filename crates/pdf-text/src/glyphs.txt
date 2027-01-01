@@ -39,7 +39,7 @@ MT-Extra
 # Ticks in the tables of X.501, Annex O. FIPS 186-4 has a box in Appendix D.2.2 and D.2.3 where its font has no space, and SP 800-56A a
 # space in its glossary.
 Wingdings-Regular
-  57 ✓
+  57 ✓  120 ☒
 PMingLiU
   0 SPACE
 Webdings

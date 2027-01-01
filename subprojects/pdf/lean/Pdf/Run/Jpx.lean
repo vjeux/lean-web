@@ -1,4 +1,5 @@
-import Pdf.Graphics.Jpx
+import Pdf.Graphics.Image
+import Pdf.Graphics.Screen
 import Pdf.Run.Codestreams
 
 /-!
@@ -35,20 +36,44 @@ def ofPicture (picture : Picture) : List (String × Json) := [
 
 def most : Nat := 2 ^ 30
 
+/-- The colors of an image on a screen as the text has them, as red, green and blue of 16 bits each. A color that was there before is not made again. -/
+def onScreen (place : Place) (entries : Dictionary) (samples : ByteArray) : Except Stop ByteArray := do
+  let image ← Image.readImage place [] entries samples { data := most }
+  let count := image.samples.width * image.samples.height
+  let (out, _) ← count.foldM (init := (ByteArray.emptyWithCapacity (6 * count), (∅ : Std.HashMap (List Nat) ByteArray))) fun i _ (out, known) => do
+    let (x, y) := (i % image.samples.width, i / image.samples.width)
+    let own := image.samples.at' x y
+    match known[own]? with
+    | some color => return (out ++ color, known)
+    | none =>
+      let .ok color := Screen.byText.convert {} .rgb image.space (image.colorAt x y) | throw (.unsupported "a color that the screen has none for")
+      let bytes := color.foldl (init := ByteArray.empty) fun all part =>
+        let value := (65535 * ColorSpace.unit.clip part + 1 / 2).floor.toNat
+        (all.push (value / 256).toUInt8).push value.toUInt8
+      return (out ++ bytes, known.insert own bytes)
+  return out
+
 /-- A file as the image of a PDF shows it that says nothing but its size: red, green and blue, or gray, with what is mixed undone and a mask where its data say
-how much of the colors is there. T.803's annex G compares such files. A profile is not undone here. -/
+how much of the colors is there. T.803's annex G compares such files. Where a profile or CIELAB says the colors, they are those of a screen. -/
 def ofImage (data : ByteArray) : Except Stop Json := do
-  let image ← Jpeg2000.readImage data most
+  let image ← Jpeg2000.readAnyImage data most
   let hasMask := image.channels.any fun own => own.kind = 1
   let size : Dictionary := [("Width", .integer image.width), ("Height", .integer image.height)]
   let entries := size ++ [("Filter", .name "JPXDecode")] ++ if hasMask then [("SMaskInData", .integer 1)] else []
-  let (entries, samples, _) ← Filter.Jpx.withoutFilter { version := ⟨2, 0⟩ } entries data { data := most }
+  let place : Place := { version := ⟨2, 0⟩ }
+  let (entries, samples, _) ← Filter.Jpx.withoutFilter place entries data { data := most }
+  let isMeasured := match entries.lookup "ColorSpace" with | some (.array (.name name :: _)) => name = "ICCBased" || name = "Lab" | _ => false
+  let asShown : Dictionary := [("ColorSpace", .name "DeviceRGB"), ("BitsPerComponent", .integer 16)]
+  let (entries, samples) ← if isMeasured then do
+      let samples ← onScreen place entries samples
+      pure (asShown ++ entries.filter fun (key, _) => !["ColorSpace", "BitsPerComponent"].contains key, samples)
+    else pure (entries, samples)
   let number (name : String) : Int := match entries.lookup name with | some (.integer own) => own | _ => 0
   let (space, components) := match entries.lookup "ColorSpace" with
     | some (.name "DeviceGray") => ("gray", 1)
     | some (.name "DeviceRGB") => ("rgb", 3)
     | some (.name "DeviceCMYK") => ("cmyk", 4)
-    | some (.array (.name "ICCBased" :: .stream own _ :: _)) => ("profile", match own.lookup "N" with | some (.integer count) => count | _ => 0)
+
     | _ => ("another one", 0)
   let mask := match entries.lookup "SMask" with | some (.stream _ mask) => hex mask | _ => ""
   return .obj [("width", .num image.width), ("height", .num image.height), ("components", .num components), ("bits", .num (number "BitsPerComponent")),
@@ -56,7 +81,7 @@ def ofImage (data : ByteArray) : Except Stop Json := do
 
 /-- What a comparison has to know of a codestream that is given: whether a component is on the irreversible path, whose arithmetic is each decoder's. -/
 def kindsOfData (data : ByteArray) : List String :=
-  match readCodestream { data, stop := data.size } with
+  match readCodestream (startOf data 0 data.size) with
   | .error _ => []
   | .ok (own, _) =>
     let codings := (own.main :: own.parts.map (·.settings)).flatMap fun own => (own.style.toList.map (·.coding)) ++ own.codings.map (·.2)

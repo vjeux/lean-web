@@ -260,7 +260,7 @@
 ]
 # PNG, AVIF and HEIF give their colors as code points of H.273, or by a profile as ICC.1 has it. Without them the comparisons with browsers end at each file that has one: of 605 PNG files that three browsers were asked about, all but those with a profile or code points are the same (Jan 1 2027). So these three count here and not with Raster (spec 006 DEC-20).
 "Images" = ["avif", "gif89a", "h273", "icc", "icc-v2", "iso18181-1", "iso18181-2", "iso18181-3", "iso21496-1", "iso23000-22", "iso23008-12", "sdk-api", "win32-docs"]
-"PDF" = ["dct-filters", "t4", "t6", "t800", "t803", "t88", "type1"]
+"PDF" = ["dct-filters", "t4", "t6", "t800", "t801", "t803", "t88", "type1"]
 "Codecs" = [
     "ebu-tech-3306",
     "g711",

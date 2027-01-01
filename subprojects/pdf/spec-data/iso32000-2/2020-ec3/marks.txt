@@ -239,11 +239,11 @@ Figure_1 reader
 7.4.9/29 b852ab5a reader
 7.4.9/30 f96c583a reader
 7.4.9/31 48de1df5 reader
-7.4.9/33 150826b8 Pdf.Filter.Jpx.unmixed
+7.4.9/33 150826b8 Pdf.Jpeg2000.mappedBy
 7.4.9/34 4806ca33 reader
 7.4.9/35 19242b6f reader
 7.4.9/36 3a7c2944 out it is for whoever writes a file, and a reader takes any
-7.4.9/42 624fca77 Pdf.Image.readImage, Pdf.Filter.Jpx.spaceOf
+7.4.9/42 624fca77 Pdf.Image.readImage, Pdf.Filter.Jpx.coloredBy
 7.4.9/44 82655294 out it is for whoever writes a file, and a reader takes any
 7.4.9/46 2f929b70 out it is for whoever writes a file, and a reader takes any
 7.4.10/4 99d78e47 reader

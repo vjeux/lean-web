@@ -832,6 +832,47 @@ mod tests {
         assert_eq!(read_all(&glyphs, &strokes, &[]).0, ["(C, (1−D)/4)", "l. If (D/C)"]);
     }
 
+    /// spec 004 FR25: what is small under a stroke is a row of its own, or a script whose letter stands lower: in T.801, equation J-9, `S1` is over
+    /// `t1(l)`, and the letters of the next line are larger. In FIPS 186-4, F.1, page 119, the exponent of the 2 is a fraction itself, and only
+    /// the pieces of its brackets end above it.
+    #[test]
+    fn rows_under_a_stroke_are_told_from_high_scripts() {
+        let row = [
+            glyph("⌊", 246.67, 250.46, 403.70, 10.00),
+            glyph("S", 262.67, 266.54, 397.90, 7.00),
+            glyph("1", 266.08, 269.65, 399.30, 6.00),
+            glyph("t", 250.47, 253.55, 408.70, 7.00),
+            glyph("1", 253.48, 257.05, 410.30, 6.00),
+            glyph("(", 257.27, 259.76, 410.30, 6.00),
+            glyph("l", 259.67, 261.95, 410.30, 6.00),
+            glyph(")", 261.90, 264.39, 410.30, 6.00),
+            glyph("⌋", 282.30, 286.09, 403.70, 10.00),
+            glyph("P", 261.68, 267.88, 421.50, 10.00),
+            glyph("T", 268.08, 274.03, 421.50, 10.00),
+        ];
+        let stroke = [rule(250.48, 282.31, 401.10, 401.10)];
+        assert_eq!(read_all(&row, &stroke, &[]).0, ["⌊S1/t1(l)⌋", "PT"]);
+        let script = [
+            glyph("m", 381.20, 390.53, 634.93, 12.00),
+            glyph("1", 409.56, 415.56, 627.49, 12.00),
+            glyph("2", 392.09, 398.09, 655.62, 12.00),
+            glyph("⎛", 398.22, 400.91, 639.62, 7.00),
+            glyph("⎜", 398.22, 400.91, 644.09, 7.00),
+            glyph("⎜", 398.22, 400.91, 646.87, 7.00),
+            glyph("⎝", 398.22, 400.91, 651.34, 7.00),
+            glyph("j", 403.41, 405.35, 644.27, 7.00),
+            glyph("+", 406.28, 410.12, 644.27, 7.00),
+            glyph("k", 414.25, 417.36, 639.74, 7.00),
+            glyph("j", 419.22, 421.16, 649.77, 7.00),
+            glyph("⎞", 429.47, 432.16, 639.62, 7.00),
+            glyph("⎟", 429.47, 432.16, 644.09, 7.00),
+            glyph("⎟", 429.47, 432.16, 646.87, 7.00),
+            glyph("⎠", 429.47, 432.16, 651.34, 7.00),
+        ];
+        let strokes = [rule(411.00, 428.22, 642.52, 642.52), rule(391.28, 433.87, 631.93, 631.93)];
+        assert_eq!(read_all(&script, &strokes, &[]).0, ["m 1/(2^{( j+k/j )})"]);
+    }
+
     /// spec 004 FR25: a sum's line is that of the nearest letter, and its limits are its own and not those of a letter in the line above:
     /// in FIPS 203, 2.4.2, page 16, `C. Two simple` and then `∑_{i←1}^n(i + 3))`.
     #[test]

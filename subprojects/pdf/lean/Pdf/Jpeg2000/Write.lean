@@ -252,10 +252,10 @@ def progressionByte : Progression → ByteArray
 
 def styleSegment (style : Style) : ByteArray :=
   let own := (if style.coding.precincts.isSome then 1 else 0) + (if style.marksPackets then 2 else 0) + if style.marksHeaders then 4 else 0
-  segment .COD <| [be own 1, progressionByte style.progression, be style.layers 2, be (if style.isTransformed then 1 else 0) 1] ++ codingBytes style.coding
+  segment .COD <| [be own 1, progressionByte style.progression, be style.layers 2, be (if style.hasArrays then 2 else if style.isTransformed then 1 else 0) 1] ++ codingBytes style.coding
 
 def quantizationBytes (own : Quantization) : List ByteArray :=
-  let first (style : Nat) : ByteArray := be (32 * own.guardBits + style) 1
+  let first (style : Nat) : ByteArray := be (32 * own.guardBits + style + if own.isTrellis then 8 else 0) 1
   match own.steps with
   | .none exponents => first 0 :: exponents.toList.map fun exponent => be (8 * exponent) 1
   | .derived exponent mantissa => [first 1, be (2048 * exponent + mantissa) 2]
@@ -358,6 +358,8 @@ def headerBoxes (header : FileHeader) : List ByteArray :=
   (header.colors.map fun own => box .colr <| match own.method with
     | .enumerated space => [be 1 1, be (own.precedence % 256).toNat 1, be own.approximation 1, be space 4]
     | .profile icc => [be 2 1, be (own.precedence % 256).toNat 1, be own.approximation 1, icc]
+    | .lab code => [be 1 1, be (own.precedence % 256).toNat 1, be own.approximation 1, be 14 4] ++
+      code.toList.flatMap fun own => [own.l.1, own.l.2, own.a.1, own.a.2, own.b.1, own.b.2, own.illuminant].map (be · 4)
     | .other method data => [be method 1, be (own.precedence % 256).toNat 1, be own.approximation 1, data]) ++
   (header.palette.toList.map fun own => box .pclr <|
     [be own.entries.size 2, be own.columns.length 1] ++ own.columns.map depthByte ++

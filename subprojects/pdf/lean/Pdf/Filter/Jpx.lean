@@ -1,4 +1,4 @@
-import Pdf.Jpeg2000.Image
+import Pdf.Jpeg2000.Layers
 
 /-!
 # The samples that JPXDecode gives (ISO 32000-2, 7.4.9)
@@ -69,7 +69,7 @@ def plain (image : Jpeg2000.Image) (channels : List ChannelPlane) (areIndices : 
 
 /-- The filter by itself: the colors of the image that the data are, without anything that the data say of them. -/
 def undo (data : ByteArray) (most : Nat) : Except Stop ByteArray := do
-  let image ← Jpeg2000.readImage data most
+  let image ← Jpeg2000.readAnyImage data most
   return (plain image (colorsOf image)).data
 
 end Pdf.Filter.Jpx

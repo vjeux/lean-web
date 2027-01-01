@@ -41,10 +41,20 @@ def boxes {σ : Type} (read : Option Box → σ → Reader σ) : (fuel : Nat) �
 
 /-! ## What the header says (I.5.3) -/
 
+/-- How numbers stand for a color in CIELAB, as a file of JPX can say it: of each of the three its range and its offset, and what it was measured under (see T.801, M.11.7.4.1). -/
+structure LabCode where
+  l : Nat × Nat
+  a : Nat × Nat
+  b : Nat × Nat
+  illuminant : Nat
+deriving Repr, DecidableEq, Inhabited
+
 /-- How the color of an image is said (I.5.3.3, table I.9). -/
 inductive ColorMethod where
   | enumerated (space : Nat)
   | profile (icc : ByteArray)
+  /-- CIELAB in a file of JPX, and how its numbers stand there if that is said. -/
+  | lab (code : Option LabCode)
   /-- One that T.800 leaves to others, with what stands there. -/
   | other (method : Nat) (data : ByteArray)
 deriving DecidableEq, Inhabited
@@ -260,11 +270,6 @@ structure JpFile where
   count : Nat := 0
 deriving Inhabited
 
-def rest : Reader ByteArray := do
-  let s ← get
-  set { s with pos := s.stop }
-  return s.data.extract s.pos s.stop
-
 /-- A box of the file itself. -/
 def readFileBox (kind : Option Box) (file : JpFile) : Reader JpFile := do
   let place := file.count
@@ -324,7 +329,7 @@ def ColorSpecification.isOwn (own : ColorSpecification) : Bool :=
   match own.method with
   | .enumerated space => [16, 17, 18].contains space
   | .profile _ => true
-  | .other .. => false
+  | _ => false
 
 /-- A JP2 file up to its codestream, which stands behind the header (I.5.4). -/
 def readFile : Reader JpFile := do

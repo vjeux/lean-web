@@ -1,4 +1,4 @@
-import Pdf.Jpeg2000.Segment
+import Pdf.Jpeg2000.Extension
 
 /-!
 # The headers of a codestream (ITU-T T.800, A.3 to A.9)
@@ -95,21 +95,27 @@ structure Style where
   layers : Nat := 1
   /-- Whether the first three components were transformed together (annex G). -/
   isTransformed : Bool := false
+  /-- Whether others come out of the components by arrays (see T.801, table A.8). -/
+  hasArrays : Bool := false
   coding : Coding
 deriving Repr, DecidableEq, Inhabited
 
 def readStyle (extension : Option String) : Reader Style := do
   let style ← number 1
+  let extended := (← get).extended
+  if extended.isSome then stopForStyle style
   reserved "A.6.1" extension (8 ≤ style)
   let progression ← readProgression
   let layers ← number 2
   if layers = 0 then refuse "A.6.1"
-  let isTransformed ← match ← number 1 with
-    | 0 => pure false
-    | 1 => pure true
-    | _ => refuse "A.6.1"
+  let (isTransformed, hasArrays) ← match ← number 1, usesArrays extended with
+    | 0, _ => pure (false, false)
+    | 1, _ => pure (true, false)
+    | 2, true => pure (false, true)
+    | 4, true | 6, true => stopFor "wavelets across the components (J.3.2)"
+    | _, _ => refuse "A.6.1"
   return {
-    marksPackets := style.testBit 1, marksHeaders := style.testBit 2, progression, layers, isTransformed
+    marksPackets := style.testBit 1, marksHeaders := style.testBit 2, progression, layers, isTransformed, hasArrays
     coding := ← readCoding extension (style.testBit 0) }
 
 /-- Which component a segment is about: one byte, or two where there are more than 256 of them. -/
@@ -146,13 +152,17 @@ deriving Repr, DecidableEq, Inhabited
 structure Quantization where
   guardBits : Nat
   steps : Steps
+  /-- Whether the indices were chosen along a trellis, and the lowest bit of each says nothing to whoever doesn't follow that (see T.801, D.4.2). -/
+  isTrellis : Bool := false
 deriving Repr, DecidableEq, Inhabited
 
-/-- What QCD has, and QCC behind its component. How many steps there are follows from the length. -/
+/-- What QCD has, and QCC behind its component. How many steps there are follows from the length. Along a trellis the steps stand as they do without one, and a decoder can
+take them as such, which is only less exact (see T.801, A.2.1, A.2.4, D.4.2). -/
 def readQuantization : Reader Quantization := do
   let style ← number 1
   let count ← left
-  let steps ← match style % 32 with
+  let isTrellis := usesTrellis (← get).extended && (style % 32 = 9 || style % 32 = 10)
+  let steps ← match if isTrellis then style % 32 - 8 else style % 32 with
     | 0 => do
       let own ← many (number 1) count
       note "A.6.4" (own.any fun value => value % 8 ≠ 0)
@@ -165,7 +175,7 @@ def readQuantization : Reader Quantization := do
       let own ← many (number 2) count
       pure (.expounded (own.map fun value => (value / 2048, value % 2048)).toArray)
     | _ => refuse "A.6.4"
-  return { guardBits := style / 32, steps }
+  return { guardBits := style / 32, steps, isTrellis }
 
 /-! ## The order of the packets (A.6.6) -/
 
@@ -264,8 +274,8 @@ structure Settings where
   isExtended : Bool := false
   extension : Option String := none
   profile : Option Nat := none
-  /-- The markers that T.800 does not have, whose segments were passed over (A.1). -/
-  unknown : List Nat := []
+  /-- The markers that T.800 does not have, whose segments were passed over (A.1), each with the place and the bytes of its segment for who reads another text. -/
+  unknown : List (Nat × Nat × ByteArray) := []
   /-- The markers that were there, the last one in front. -/
   markers : List Marker := []
 deriving Inhabited
@@ -356,7 +366,7 @@ def readSettings (count : Nat) (isMain : Bool) (ends : List Marker) : (fuel : Na
       if let some (parameter, part) := marker.bind lengthIn then note part (!parameter.allows length)
       let all ← within (length - 2) <| match marker with
         | some marker => readSegment count marker all
-        | none => pure { all with unknown := code :: all.unknown }
+        | none => do return { all with unknown := (code, (← get).pos, ← rest) :: all.unknown }
       readSettings count isMain ends fuel all
 
 end Pdf.Jpeg2000

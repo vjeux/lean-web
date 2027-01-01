@@ -1,8 +1,8 @@
 //! `pdf/jpx`: the codestreams that ISO gives out with ITU-T T.803, each with the picture of every component and how far a decoder of class 1 may be from it
-//! (annex C), and its files of JP2 (annex G; spec 070 FR7, FR21).
+//! (annex C), its files of JP2 (annex G), and those streams and files of annex H that are for T.801 (spec 070 FR7, FR21).
 //!
 //! Which pictures belong to a codestream, how many steps of the transform they leave out, and how far off a decoder may be, is read from the tables of that
-//! text. A file is held to a picture in sRGB. Where a file says its colors by a profile, nobody undoes that here yet, which its case says.
+//! text. A file is held to a picture in sRGB, also where it says its colors by a profile.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -120,6 +120,22 @@ fn rows(table: &Table, end: &str) -> Result<Vec<Allowed>> {
     };
     Ok(names.iter().enumerate().map(row).collect())
 }
+
+/// The streams of annex H, for which the text has no bounds. A picture can be one step away from ours, for nothing says how samples are rounded; behind the curve of `nlt1`, which makes
+/// up to 1.8 steps of one, two. The first two need what only T.801 has and not the baseline of JPX, and have to say so.
+const EXTENDED: [(&str, Result<i64, &str>); 4] = [
+    ("mct1", Err("wavelets across the components (J.3.2)")),
+    ("mct2", Err("wavelets across the components (J.3.2)")),
+    ("mct3o", Ok(1)),
+    ("nlt1", Ok(2)),
+];
+
+/// Its files of JPX, each with the picture of its first layer and the sections of T.801 that it doesn't keep to itself. The third one, `float.jpx`, is none of the baseline: its samples
+/// are no whole numbers.
+const LAYERED: [(&str, &str, &[&str]); 2] = [
+    ("multi_img", "multi_img-0.tif", &["T.801 M.8"]),
+    ("reboxing", "reboxing.tif", &["T.801 M.9.2.7", "T.801 M.9.2.5", "T.801 M.8"]),
+];
 
 /// What the text allows: for each stream the pictures of its components, with how many steps are left out, the peak error and the mean square error, and for
 /// each file its peak error.
@@ -267,11 +283,15 @@ struct Picture {
     values: Vec<i64>,
 }
 
-/// A TIFF of whole samples next to each other, highest byte first, as T.803 has them.
+/// A TIFF of whole samples next to each other, as T.803 has them. What a sample has beside the colors (tag 338) is left out.
 fn tiff(data: &[u8]) -> Result<Picture> {
-    ensure!(data.starts_with(b"MM\0*"), "it is no TIFF with the highest byte first");
+    let is_little = data.starts_with(b"II*\0");
+    ensure!(is_little || data.starts_with(b"MM\0*"), "it is no TIFF");
     let number = |at: usize, size: usize| -> Result<usize> {
-        let own = data.get(at..at + size).context("it ends too early")?;
+        let mut own = data.get(at..at + size).context("it ends too early")?.to_vec();
+        if is_little {
+            own.reverse();
+        }
         Ok(own.iter().fold(0, |all, byte| all << 8 | usize::from(*byte)))
     };
     let start = number(4, 4)?;
@@ -313,6 +333,9 @@ fn tiff(data: &[u8]) -> Result<Picture> {
     let row = width * components * size;
     ensure!(all.len() >= row * height, "{} bytes, and not {}", all.len(), row * height);
     all.truncate(row * height);
+    if is_little {
+        all.chunks_mut(size).for_each(<[u8]>::reverse);
+    }
     let mut values = whole(&all, size, false);
     // Each sample can stand there as what it is more than the one before it.
     if one(317, 1)? == 2 {
@@ -322,7 +345,9 @@ fn tiff(data: &[u8]) -> Result<Picture> {
             }
         }
     }
-    Ok(Picture { components, bits, width, height, values })
+    let colors = components - field(338)?.map_or(0, |beside| beside.len());
+    let values = values.chunks(components).flat_map(|point| point[..colors].to_vec()).collect();
+    Ok(Picture { components: colors, bits, width, height, values })
 }
 
 /// The largest difference and the mean of all squared ones.
@@ -402,8 +427,6 @@ fn judged(case: &Case, answer: &Answer) -> Result<Vec<String>> {
         let most = case.expected["peak"].as_i64().context("no error is allowed")?;
         if (answer.width, answer.height, ours.len()) != (theirs.width, theirs.height, theirs.values.len()) {
             found.push(format!("{components} components of {} by {}", answer.width, answer.height));
-        } else if answer.space == "profile" {
-            found.push("its colors are said by a profile, which nobody undoes".to_string());
         } else {
             let (peak, _) = errors(&ours, &theirs.values);
             if peak > most {
@@ -411,7 +434,10 @@ fn judged(case: &Case, answer: &Answer) -> Result<Vec<String>> {
             }
         }
     }
-    found.extend(answer.faults.iter().map(|part| format!("said to break {part}")));
+    let known =
+        |part: &&String| case.expected["faults"].as_array().is_some_and(|all| all.contains(&json!(part)));
+    found
+        .extend(answer.faults.iter().filter(|part| !known(part)).map(|part| format!("said to break {part}")));
     Ok(found)
 }
 
@@ -465,6 +491,28 @@ impl Suite for Jpx {
                 expected: json!({ "picture": path(format!("reference_jp2/{picture}"))?, "peak": peak }),
             });
         }
+        for (name, bound) in &EXTENDED {
+            let expected = match bound {
+                Err(what) => json!({ "stops": format!("JPEG 2000 with {what} of ITU-T T.801") }),
+                Ok(peak) => {
+                    let of = |i: usize| path(format!("reference_extended/{name}-{i}.pgx"));
+                    let all: Vec<Value> = (0..3)
+                        .map(|i| Ok(json!({ "picture": of(i)?, "peak": peak, "mse": peak * peak })))
+                        .collect::<Result<_>>()?;
+                    json!({ "components": all })
+                }
+            };
+            let request = json!({ "jpx": { "file": path(format!("codestreams_extended/{name}.j2k"))? } });
+            cases.push(Case { id: format!("extended/{name}"), request, expected });
+        }
+        for (name, picture, faults) in &LAYERED {
+            let picture = path(format!("reference_jpx/{picture}"))?;
+            cases.push(Case {
+                id: format!("files/{name}"),
+                request: json!({ "jpx": { "image": path(format!("testfiles_jpx/{name}.jpx"))? } }),
+                expected: json!({ "picture": picture, "peak": 1, "faults": faults }),
+            });
+        }
         for (name, stream) in given(&inputs.own().join(profiles::FROM_OWN).join(PROFILES))? {
             cases.extend(stream.gives.iter().map(|(profile, samples)| Case {
                 id: format!("{}/{name}/{profile}", profiles::CASES),
@@ -487,6 +535,10 @@ impl Suite for Jpx {
                 Ok(false) => Verdict::fail("other samples"),
                 Err(why) => Verdict::fail(format!("{why:#}")),
             };
+        }
+        if let Some(what) = case.expected["stops"].as_str() {
+            let is_said = answer.wrong == format!("unsupported \"{what}\"");
+            return if is_said { Verdict::pass() } else { Verdict::fail(format!("`{}`", answer.wrong)) };
         }
         if !answer.wrong.is_empty() {
             return Verdict::fail(answer.wrong);
@@ -520,6 +572,38 @@ mod tests {
         let bits: String = all.iter().map(|code| format!("{code:09b}")).collect();
         let padded = format!("{bits:0<width$}", width = bits.len().div_ceil(8) * 8);
         (0..padded.len()).step_by(8).map(|i| u8::from_str_radix(&padded[i..i + 8], 2).unwrap()).collect()
+    }
+
+    /// A TIFF of one strip, of the fields of 16 bits `(tag, value)` beside that, in either order of bytes.
+    fn tiff_of(is_little: bool, fields: &[(u16, u16)], samples: &[u8]) -> Vec<u8> {
+        let two = |n: u16| if is_little { n.to_le_bytes() } else { n.to_be_bytes() };
+        let four = |n: u32| if is_little { n.to_le_bytes() } else { n.to_be_bytes() };
+        let strip = [(273, 8), (279, u16::try_from(samples.len()).unwrap())];
+        let all: Vec<(u16, u16)> = fields.iter().copied().chain(strip).collect();
+        let mut out = if is_little { b"II*\0".to_vec() } else { b"MM\0*".to_vec() };
+        out.extend(four(8 + samples.len() as u32));
+        out.extend(samples);
+        out.extend(two(all.len() as u16));
+        for (tag, value) in all {
+            out.extend([two(tag), two(3)].concat());
+            out.extend(four(1));
+            out.extend([two(value), [0, 0]].concat());
+        }
+        out
+    }
+
+    /// spec 070 FR21: a TIFF can have either byte of a sample first, and a component beside the colors, which is left out.
+    #[test]
+    fn pictures_of_tiff_are_read() {
+        let of = |is_little: bool, components: u16, beside: &[(u16, u16)], bits: u16, samples: &[u8]| {
+            let fields = [&[(256, 2), (257, 1), (258, bits), (277, components)], beside].concat();
+            tiff(&tiff_of(is_little, &fields, samples)).unwrap()
+        };
+        assert_eq!(of(false, 1, &[], 16, &[1, 2, 3, 4]).values, [258, 772]);
+        assert_eq!(of(true, 1, &[], 16, &[1, 2, 3, 4]).values, [513, 1027]);
+        let beside = of(true, 2, &[(338, 1)], 8, &[1, 255, 3, 254]);
+        assert_eq!((beside.components, beside.values), (1, vec![1, 3]));
+        assert!(tiff(b"GIF89a").is_err());
     }
 
     /// spec 070 FR21: a word of LZW can be the one that is made by it.
@@ -556,6 +640,15 @@ mod tests {
         assert_ne!(Jpx.judge(&case, &answer("00050006", 1, &[])), Verdict::pass());
         assert_ne!(Jpx.judge(&case, &answer("00050006", 2, &["B.11"])), Verdict::pass());
         assert_eq!(Jpx.judge(&case, &json!({ "wrong": "A.5" })), Verdict::fail("A.5"));
+        // A file can break something itself, and one that needs what isn't built has to say what.
+        let mut broken = case.clone();
+        broken.expected["faults"] = json!(["B.11"]);
+        assert_eq!(Jpx.judge(&broken, &answer("00050006", 2, &["B.11"])), Verdict::pass());
+        assert_ne!(Jpx.judge(&broken, &answer("00050006", 2, &["B.12"])), Verdict::pass());
+        let stops = Case { expected: json!({ "stops": "curves" }), ..case.clone() };
+        assert_eq!(Jpx.judge(&stops, &json!({ "wrong": "unsupported \"curves\"" })), Verdict::pass());
+        assert_ne!(Jpx.judge(&stops, &json!({ "wrong": "unsupported \"arrays\"" })), Verdict::pass());
+        assert_ne!(Jpx.judge(&stops, &answer("00050006", 2, &[])), Verdict::pass());
         std::fs::remove_dir_all(&folder).unwrap();
     }
 

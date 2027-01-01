@@ -1,5 +1,4 @@
-import Pdf.Filter.Jpx
-import Pdf.Graphics.Color
+import Pdf.Graphics.JpxSpace
 
 /-!
 # Images whose data are JPEG 2000 (ISO 32000-2, 7.4.9; table 87)
@@ -14,56 +13,55 @@ namespace Filter.Jpx
 
 open Jpeg2000 (ChannelPlane ColorSpecification)
 
-/-- The factors by which luminance and the two differences of color become red, green and blue: those of T.800, G.3.2, which G.3.1 calls that transform. Whatever its
-bits are, a value stands for that part of 255 which it is of its largest one (I.5.3.3, equation for unsigned values; table I.10), and there a difference of nothing is
-128, as for a component of 8 bits (G.1.2; `docs/open-points.md`). -/
-def ofYcc (y cb cr most : Nat) : List Nat :=
-  let half : Rat := 128 * (most : Rat) / 255
-  let (b, r) := ((cb : Rat) - half, (cr : Rat) - half)
-  Jpeg2000.Gen.inverseComponents.map fun (own, first, second) =>
-    min most ((own * (y : Rat) + first * b + second * r + 1 / 2).floor.toNat)
+/-- What the data of an image say of its colors: their space as a PDF has it, what the least and the largest sample of each component stand for where that isn't the usual thing,
+and the samples. -/
+structure Colored where
+  space : Object
+  decode : Option (List Rat) := none
+  samples : Plain
+deriving Inhabited
 
-/-- An image in one of the spaces of T.800 with luminance (sYCC, I.5.3.3), as red, green and blue. Its samples have 8 bits or 16: with fewer the colors
-would not be where they are. -/
-def unmixed (image : Jpeg2000.Image) (colors : List ChannelPlane) : Plain :=
-  let own := plain image colors (least := 8)
-  let isWide := own.bits = 16
-  let at_ (i : Nat) : Nat := if isWide then 256 * (own.data[2 * i]?.getD 0).toNat + (own.data[2 * i + 1]?.getD 0).toNat else (own.data[i]?.getD 0).toNat
-  let data := (own.width * own.height).fold (init := ByteArray.emptyWithCapacity own.data.size) fun i _ out =>
-    (ofYcc (at_ (3 * i)) (at_ (3 * i + 1)) (at_ (3 * i + 2)) (2 ^ own.bits - 1)).foldl (init := out) fun out value =>
-      if isWide then (out.push (value / 256).toUInt8).push value.toUInt8 else out.push value.toUInt8
-  { own with data }
-
-/-- A color space that the data say, as a PDF would (0xfd726d54, 0x99422282, 0x3ddf8422, 0xe0b4d2f2), and whether its colors have to be turned into red,
-green and blue first. The spaces with numbers are those of T.800 (table I.10) and CMYK (0x1ac61a48). The others of JPX are in ITU-T T.801. -/
-def spaceOf? (components : Nat) (own : ColorSpecification) : Except Stop (Option (Object × Bool)) :=
-  let device (count : Nat) (name : String) (isMixed : Bool := false) : Option (Object × Bool) :=
-    if components = count then some (.name name, isMixed) else none
+/-- What a color specification makes of an image (0xfd726d54, 0x99422282, 0x3ddf8422, 0xf96c583a, 0xe0b4d2f2), if it is of a space with as many colors that somebody knows. Those
+with numbers are the ones of T.800 (table I.10), CMYK (0x1ac61a48), and those that the baseline of JPX adds (0x0c6d9178; T.801, M.9.2.4) but for CIEJab (0xed2f6479). In a file of
+JPX samples can have a sign, and 0 is no light then (T.801, M.11.7.2). -/
+def colored? (image : Jpeg2000.Image) (colors : List ChannelPlane) (own : ColorSpecification) : Except Stop (Option Colored) :=
+  let count := colors.length
+  let plainly (size : Nat) (space : Object) : Option Colored :=
+    if count = size then some { space, samples := plain image (if image.isExtended then colors.map withoutSign else colors) } else none
+  let anew (of : List Int → List Rat) : Option Colored :=
+    if count = 3 then some { space := .name "DeviceRGB", samples := remade image colors (depthFor (colors.map (·.plane.component.bits)) 8) of } else none
+  let byProfile (size : Nat) (icc : ByteArray) : Option Colored := plainly size (.array [.name "ICCBased", .stream [("N", .integer size)] icc])
   match own.method with
-  | .enumerated 12 => .ok (device 4 "DeviceCMYK")
-  | .enumerated 16 => .ok (device 3 "DeviceRGB")
-  | .enumerated 17 => .ok (device 1 "DeviceGray")
-  | .enumerated 18 => .ok (device 3 "DeviceRGB" true)
-  | .enumerated number => .error (.unsupported s!"the color space {number} of JPX (7.4.9)")
-  | .profile icc =>
-    .ok <| if ColorSpace.iccComponents? icc = some components then
-      some (.array [.name "ICCBased", .stream [("N", .integer components)] icc], false) else none
-  | .other _ _ => .ok none
+  | .enumerated 12 => .ok (plainly 4 (.name "DeviceCMYK"))
+  | .enumerated 16 => .ok (plainly 3 (.name "DeviceRGB"))
+  | .enumerated 17 => .ok (plainly 1 (.name "DeviceGray"))
+  | .enumerated 18 => .ok (anew (ofYcc colors))
+  | .enumerated 20 => .ok (anew (ofExtendedRgb colors))
+  | .enumerated 21 => .ok (rommProfile?.bind (byProfile 3))
+  | .enumerated 24 => .ok (anew (ofExtendedYcc colors))
+  | .lab code => do
+    if count ≠ 3 then return none
+    let (space, decode) ← labSpace? code colors
+    return some { space, decode := some decode, samples := plain image colors }
+  -- Any profile for what comes in, which a file of JPX can have (T.801, M.11.7.3.2), stands as a restricted one does.
+  | .profile icc | .other 3 icc => .ok ((ColorSpace.iccComponents? icc).bind (byProfile · icc))
+  | .enumerated _ | .other _ _ => .ok none
 
-/-- The color space of the data. A file of JPX has the one with the highest precedence, and of several with that the one with the least value of its
+/-- The colors of an image by its data. A file of JPX has the specification with the highest precedence, and of several with that the one with the least value of its
 approximation (0x071af08b, 0x861ebc3f); in one of JP2 these say nothing, and the first one counts (T.800, I.5.3.3). One that can't be used is passed over
-(0xe8917387), and without any it is that of a device with as many components (0xe37675df). -/
-def spaceOf (components : Nat) (image : Jpeg2000.Image) : Except Stop (Object × Bool) := do
+(0xe8917387), and without any the space is that of a device with as many components (0xe37675df). -/
+def coloredBy (image : Jpeg2000.Image) (colors : List ChannelPlane) : Except Stop Colored := do
   let isBefore (a b : ColorSpecification) : Bool :=
     b.precedence < a.precedence || (a.precedence = b.precedence && a.approximation ≤ b.approximation)
   let found ← (if image.isExtended then image.colors.mergeSort isBefore else image.colors).foldlM (init := none) fun found own => match found with
     | some found => .ok (some found)
-    | none => spaceOf? components own
-  match found, components with
+    | none => colored? image colors own
+  let device (name : String) : Colored := { space := .name name, samples := plain image colors }
+  match found, colors.length with
   | some found, _ => return found
-  | none, 1 => return (.name "DeviceGray", false)
-  | none, 3 => return (.name "DeviceRGB", false)
-  | none, 4 => return (.name "DeviceCMYK", false)
+  | none, 1 => return device "DeviceGray"
+  | none, 3 => return device "DeviceRGB"
+  | none, 4 => return device "DeviceCMYK"
   | none, _ => throw (.wrong ⟨0, .image⟩)
 
 /-- The channel that says how much of the colors is there, whether they have that in them already or not (0x1544a2e1, 0xd09d8a6b): there is only one, and it is about
@@ -88,7 +86,7 @@ def withoutFilter (place : Place) (entries : Dictionary) (data : ByteArray) (lim
   let wrong : Stop := .wrong ⟨0, .image⟩
   -- Nothing comes behind this filter, for what it gives is an image.
   if (filters.getLast?.map (·.1)) != some "JPXDecode" || (filters.dropLast.any (·.1 == "JPXDecode")) then throw wrong
-  let image ← Jpeg2000.readImage (← undoAll place limits filters.dropLast data) limits.data
+  let image ← Jpeg2000.readAnyImage (← undoAll place limits filters.dropLast data) limits.data
   let get := Gen.Image.get place entries
   let colors := colorsOf image
   if get Gen.Image.Width != some (.integer image.width) || get Gen.Image.Height != some (.integer image.height) then throw wrong
@@ -104,8 +102,9 @@ def withoutFilter (place : Place) (entries : Dictionary) (data : ByteArray) (lim
   let (left, own) ← match get Gen.Image.ColorSpace with
     | some _ => pure (left, own)
     | none => do
-      let (space, isMixed) ← spaceOf colors.length image
-      pure (("ColorSpace", space) :: left.filter (·.1 != "Decode"), if isMixed then unmixed image colors else own)
+      let own ← coloredBy image colors
+      let decode := own.decode.toList.map fun all => ("Decode", Object.array (all.map .real))
+      pure (("ColorSpace", own.space) :: decode ++ left.filter (·.1 != "Decode"), own.samples)
   let left ← match get Gen.Image.SMaskInData with
     | some (.integer 0) | none => pure left
     | some (.integer kind) => do

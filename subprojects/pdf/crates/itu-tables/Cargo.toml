@@ -9,7 +9,7 @@ publish.workspace = true
 
 [package.metadata.gen]
 writes = "lean/Pdf/Itu/Gen/"
-reads = ["adobe-core14-metrics", "adobe-glyph-list", "encoding", "t4", "t6", "t800", "t88"]
+reads = ["adobe-core14-metrics", "adobe-glyph-list", "encoding", "t4", "t6", "t800", "t801", "t88"]
 
 [dependencies]
 anyhow.workspace = true

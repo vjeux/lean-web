@@ -106,8 +106,9 @@ fn made() -> Result<generated::Files> {
     let examples = examples::module(&tables, |section| t88.lines(section)).context("the examples of T.88")?;
     let t800 = Text::read("t800")?;
     let own: Vec<Table> = t800.tables.iter().map(|(_, table)| table.clone()).collect();
-    let jpeg2000 =
-        jpeg2000::module(&own, &tables, |section| t800.lines(section)).context("the tables of T.800")?;
+    let more: Vec<Table> = Text::read("t801")?.tables.into_iter().map(|(_, table)| table).collect();
+    let jpeg2000 = jpeg2000::module(&own, &tables, &more, |section| t800.lines(section))
+        .context("the tables of T.800 and T.801")?;
     let examples_of_t800 = jpeg2000_examples::module(&t800.tables, |section| t800.lines(section))
         .context("the examples of T.800")?;
     generated::files([

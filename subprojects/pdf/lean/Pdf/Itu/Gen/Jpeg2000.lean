@@ -197,4 +197,53 @@ def boxes : List (Box × Nat) := [
   (.jp2c, 0x6A703263), (.jp2i, 0x6A703269), (.xml, 0x786D6C20), (.uuid, 0x75756964), (.uinf, 0x75696E66), (.ulst, 0x756C7374),
   (.url, 0x75726C20)]
 
+/-! ## What T.801 adds -/
+
+/-- The markers that it adds, by their symbols (T.801, table A.19). -/
+inductive Extension where
+  | DCO | VMS | DFS | ADS | ATK | CBD | MCT | MCC | MCO | NLT | QPD | QPC | RLT
+deriving Repr, DecidableEq, Inhabited
+
+/-- The code of each, and whether the main header and that of a tile-part can have it (T.801, table A.19). -/
+def extensions : List (Extension × Nat × Need × Need) := [
+  (.DCO, 0xFF70, .optional, .optional), (.VMS, 0xFF71, .optional, .optional), (.DFS, 0xFF72, .optional, .optional),
+  (.ADS, 0xFF73, .optional, .optional), (.ATK, 0xFF79, .optional, .optional), (.CBD, 0xFF78, .optional, .optional),
+  (.MCT, 0xFF74, .optional, .optional), (.MCC, 0xFF75, .optional, .optional), (.MCO, 0xFF77, .optional, .optional),
+  (.NLT, 0xFF76, .optional, .optional), (.QPD, 0xFF5A, .optional, .optional), (.QPC, 0xFF5B, .optional, .optional),
+  (.RLT, 0xFF94, .notAllowed, .optional)]
+
+/-- The parameters of its marker segments for arrays and curves whose values are ranges, by their names (T.801, tables A.29 to A.41). -/
+inductive MoreParameter where
+  | Lcbd | Lmct | Zmct | Lmcc | Zmcc | Imcc | Omcc | Lmco | Nmco | Imco | Lnlt
+deriving Repr, DecidableEq, Inhabited
+
+/-- The least and the largest value of each range. -/
+def MoreParameter.ranges : MoreParameter → List (Nat × Nat)
+  | .Lcbd => [(5, 16388)]
+  | .Lmct => [(6, 65535)]
+  | .Zmct => [(0, 65535)]
+  | .Lmcc => [(5, 65535)]
+  | .Zmcc => [(0, 65535)]
+  | .Imcc => [(0, 255)]
+  | .Omcc => [(0, 4294967295)]
+  | .Lmco => [(3, 258)]
+  | .Nmco => [(0, 255)]
+  | .Imco => [(0, 255)]
+  | .Lnlt => [(12, 65535)]
+
+/-- The boxes that it adds and that say what an image is, by their types (T.801, table M.13). -/
+inductive MoreBox where
+  | jpch | jplh | cgrp | opct | creg | ftbl | flst | cref | mdat
+deriving Repr, DecidableEq, Inhabited
+
+/-- The four characters of each type as a number. -/
+def moreBoxes : List (MoreBox × Nat) := [
+  (.jpch, 0x6A706368), (.jplh, 0x6A706C68), (.cgrp, 0x63677270), (.opct, 0x6F706374), (.creg, 0x63726567), (.ftbl, 0x6674626C),
+  (.flst, 0x666C7374), (.cref, 0x63726566), (.mdat, 0x6D646174)]
+
+/-- The illuminants that a color in CIELab can be measured under, and the four bytes that stand for each (T.801, table M.29). -/
+def illuminants : List (String × Nat) := [
+  ("D50", 0x00443530), ("D65", 0x00443635), ("D75", 0x00443735), ("SA", 0x00005341), ("SC", 0x00005343), ("F2", 0x00004632),
+  ("F7", 0x00004637), ("F11", 0x00463131)]
+
 end Pdf.Jpeg2000.Gen

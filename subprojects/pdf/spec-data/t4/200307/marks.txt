@@ -181,3 +181,46 @@ Source/2 reader
 4.4.3/6 Pdf.Fax.Examples.withBits
 4.4.3/7 Pdf.Fax.Examples.withBits
 4.4.3/8 Pdf.Fax.Examples.withBits
+E.6.4/1 reader
+E.6.4/2 Pdf.Filter.Jpx.labSpace?
+E.6.4/3 reader
+E.6.4/4 Pdf.Filter.Jpx.usualIlluminant
+E.6.4/5 Pdf.Filter.Jpx.whiteOf?
+E.6.4/6 Pdf.Filter.Jpx.whiteOf?
+E.6.4/7 reader
+E.6.4/8 Pdf.Filter.Jpx.usualCode, Pdf.Filter.Jpx.labRange
+E.6.4/9 Pdf.Filter.Jpx.usualCode, Pdf.Filter.Jpx.labRange
+E.6.4/10 Pdf.Filter.Jpx.usualCode, Pdf.Filter.Jpx.labRange
+E.6.4/11 Pdf.Filter.Jpx.usualCode, Pdf.Filter.Jpx.labRange
+E.6.4/12 Pdf.Filter.Jpx.usualCode, Pdf.Filter.Jpx.labRange
+E.6.4/13 Pdf.Filter.Jpx.usualCode, Pdf.Filter.Jpx.labRange
+E.6.4/14 Pdf.Filter.Jpx.usualCode, Pdf.Filter.Jpx.labRange
+E.6.4/15 Pdf.Filter.Jpx.usualCode, Pdf.Filter.Jpx.labRange
+E.6.4/16 Pdf.Filter.Jpx.usualCode, Pdf.Filter.Jpx.labRange
+E.6.4/17 out it is for whoever writes a file, and a reader takes any
+E.6.4/18 out it is for whoever writes a file, and a reader takes any
+E.6.4/19 Pdf.Filter.Jpx.usualCode, Pdf.Filter.Jpx.labRange
+E.6.4/20 Pdf.Filter.Jpx.usualCode, Pdf.Filter.Jpx.labRange
+E.6.4/21 Pdf.Filter.Jpx.usualCode, Pdf.Filter.Jpx.labRange
+E.6.4/22 Pdf.Filter.Jpx.usualCode, Pdf.Filter.Jpx.labRange
+E.6.4/23 Pdf.Filter.Jpx.usualCode, Pdf.Filter.Jpx.labRange
+E.6.4/24 out it is for whoever writes a file, and a reader takes any
+E.6.4/25 out it is for whoever writes a file, and a reader takes any
+E.6.7/1 out nothing that a browser or Node does reaches it
+E.6.7/2 reader
+E.6.7/3 out nothing that a browser or Node does reaches it
+E.6.7/4 out nothing that a browser or Node does reaches it
+E.6.7/5 out nothing that a browser or Node does reaches it
+E.6.7/6 Pdf.Jpeg2000.Gen.illuminants, Pdf.Filter.Jpx.whiteOf?
+E.6.7/7 Pdf.Jpeg2000.Gen.illuminants, Pdf.Filter.Jpx.whiteOf?
+E.6.7/8 Pdf.Jpeg2000.Gen.illuminants, Pdf.Filter.Jpx.whiteOf?
+E.6.7/9 Pdf.Jpeg2000.Gen.illuminants, Pdf.Filter.Jpx.whiteOf?
+E.6.7/10 Pdf.Jpeg2000.Gen.illuminants, Pdf.Filter.Jpx.whiteOf?
+E.6.7/11 Pdf.Jpeg2000.Gen.illuminants, Pdf.Filter.Jpx.whiteOf?
+E.6.7/12 Pdf.Jpeg2000.Gen.illuminants, Pdf.Filter.Jpx.whiteOf?
+E.6.7/13 Pdf.Jpeg2000.Gen.illuminants, Pdf.Filter.Jpx.whiteOf?
+E.6.7/14 Pdf.Jpeg2000.Gen.illuminants, Pdf.Filter.Jpx.whiteOf?
+E.6.7/15 Pdf.Jpeg2000.Gen.illuminants, Pdf.Filter.Jpx.whiteOf?
+E.6.7/16 Pdf.Filter.Jpx.labSpace?
+E.6.7/17 reader
+E.6.7/18 reader
