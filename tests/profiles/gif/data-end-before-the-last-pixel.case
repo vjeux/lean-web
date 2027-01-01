@@ -1,0 +1,17 @@
+# The data of an image end behind the third of four values, without an End code. Firefox shows them in an element on a white ground, for this
+# picture has no place that lets anything through.
+
+gif 47494638396102000200810000ff000000ff000000ffffff002c00000000020002000002024428003b
+
+standard:
+ff0000ff00ff00ff0000ffff00000000
+0 ms ff0000ff00ff00ff0000ffff00000000
+chromium:
+ff0000ff00ff00ff0000ffff00000000
+0 ms nothing
+firefox:
+ff0000ff00ff00ff0000ffffffffffff
+100 ms ff0000ff00ff00ff0000ffff00000000
+webkit:
+ff0000ff00ff00ff0000000000000000
+100 ms ff0000ff00ff00ff0000000000000000

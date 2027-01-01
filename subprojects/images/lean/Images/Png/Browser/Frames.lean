@@ -36,6 +36,10 @@ def onto (canvas : Picture) (x y width height : Nat) (own : Array UInt32) (f : U
 def clear (canvas : Picture) (c : fcTL) : Picture := onto canvas c.x_offset c.y_offset c.width c.height #[] fun _ _ => 0
 def emptyOf (h : Header) : Picture := { width := h.width, height := h.height, pixels := .replicate (h.width * h.height) 0 }
 
+/-- Whether the rectangle of one frame lies in that of another one. -/
+def isInsideOf (a b : fcTL) : Bool :=
+  b.x_offset ≤ a.x_offset && b.y_offset ≤ a.y_offset && a.x_offset + a.width ≤ b.x_offset + b.width && a.y_offset + a.height ≤ b.y_offset + b.height
+
 /-- Whether a frame covers its image. -/
 def isFull (h : Header) (c : fcTL) : Bool := c.width = h.width && c.height = h.height
 
@@ -126,7 +130,8 @@ def moreFrames (chunks : Array Found) (count : Nat) : (fuel i : Nat) → (own : 
 
 /-- `SkFrameHolder::setAlphaAndRequiredFrame`: the frame whose canvas each one begins with, none for an empty one. `hasAlpha` is whether the file can have transparent pixels. -/
 def requiredFrames (h : Header) (hasAlpha : Bool) (all : Array fcTL) : Array (Option Nat) := Id.run do
-  let inside (a b : fcTL) : Bool := b.x_offset ≤ a.x_offset && b.y_offset ≤ a.y_offset && a.x_offset + a.width ≤ b.x_offset + b.width && a.y_offset + a.height ≤ b.y_offset + b.height
+  -- For Skia nothing lies in anything.
+  let inside (a b : fcTL) : Bool := a.width ≠ 0 && a.height ≠ 0 && isInsideOf a b
   let mut out : Array (Option Nat) := #[]
   for i in [0:all.size] do
     let c := all[i]?.getD default
@@ -230,10 +235,6 @@ def firstControl? (h : Header) (front : List Found) : Option (Option fcTL × Nat
         if own.isSome || c.length ≠ 26 || control.x_offset ≠ 0 || control.y_offset ≠ 0 || control.width ≠ h.width || control.height ≠ h.height then some (own, next + 1)
         else if control.dispose_op ≤ 2 && control.blend_op ≤ 1 then some (some control, next + 1) else none
       | none => some (own, next + 1)
-
-/-- Whether the rectangle of one frame lies in that of another one. -/
-def isInsideOf (a b : fcTL) : Bool :=
-  b.x_offset ≤ a.x_offset && b.y_offset ≤ a.y_offset && a.x_offset + a.width ≤ b.x_offset + b.width && a.y_offset + a.height ≤ b.y_offset + b.height
 
 /-- A new picture of Firefox's before any row has come: white where it can't let anything through, which is one without alpha that covers everything, and clear else. -/
 def blankOf (h : Header) (c : fcTL) (hasAlpha : Bool) : Picture := { emptyOf h with pixels := .replicate (h.width * h.height) (if isFull h c && !hasAlpha then 0xffffffff else 0) }

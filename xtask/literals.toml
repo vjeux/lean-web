@@ -42,6 +42,7 @@
 "GroupsOf" = "our name for what ECMA-402 §16.5.5 leaves to the implementation: how the digits of an integer are grouped"
 "HTTP_STATUS_TEAPOT" = "a constant that a macro of Node's `node_http2.h` puts together (spec 021 FR24)"
 "--random-seed" = "a flag of V8, by its `src/flags/flag-definitions.h` (spec 021 FR26)"
+"NETSCAPE2.0" = "the identifier and the code of Netscape's extension of GIF, which no text describes: `GIFImageReader.cpp` of WebKit and `nsGIFDecoder2.cpp` of Firefox look for it"
 "code_large_object_space" = "the name of a space of V8's heap, by `ToString(AllocationSpace)` in its `src/common/globals.h` (spec 021 FR26)"
 "createTask" = "a function of V8's `console`, by its `src/inspector/v8-console.cc` (spec 021 FR26)"
 "function anonymous(" = "how a function begins that V8 makes from a text, by its `src/codegen/compiler.cc` (spec 021 FR26)"

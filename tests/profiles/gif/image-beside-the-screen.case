@@ -1,0 +1,14 @@
+# An image that is as wide as the logical screen and begins in its second column (GIF89a §20). Chromium makes the screen larger, up to the right
+# and the lower edge of the first image. Firefox and WebKit do so only for an image that is larger than the screen itself.
+
+gif 47494638396102000100810000ff000000ff000000ffffff002c01000000020001000002028c0a003b
+
+standard:
+0000000000ff00ff
+0 ms 0000000000ff00ff
+chromium:
+0000000000ff00ff0000ffff
+0 ms 0000000000ff00ff0000ffff
+firefox, webkit:
+0000000000ff00ff
+100 ms 0000000000ff00ff

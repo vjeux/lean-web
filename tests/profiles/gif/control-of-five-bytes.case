@@ -1,0 +1,13 @@
+# A Graphic Control Extension with five bytes in the place of four (GIF89a §23), which makes the value 1 transparent. Chromium refuses the file.
+# Firefox and WebKit read the first four.
+
+gif 47494638396102000100810000ff000000ff000000ffffff0021f9050100000109002c00000000020001000002028c0a003b
+
+standard:
+00ff00ff0000ffff
+0 ms 00ff00ff0000ffff
+chromium:
+nothing
+firefox, webkit:
+000000000000ffff
+100 ms 000000000000ffff

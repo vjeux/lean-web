@@ -1,0 +1,17 @@
+# The value 2 where the table has two colors. Nothing says what it is (GIF89a §22). It is black in Chromium, white in Firefox, and in WebKit it
+# leaves the pixel as it is.
+
+gif 47494638396102000100800000ff000000ff002c00000000020001000002028c0a003b
+
+standard:
+00ff00ff00000000
+0 ms 00ff00ff00000000
+chromium:
+00ff00ff000000ff
+0 ms 00ff00ff000000ff
+firefox:
+00ff00ffff0000ff
+100 ms 00ff00ffff0000ff
+webkit:
+00ff00ff00000000
+100 ms 00ff00ff00000000

@@ -59,6 +59,16 @@ impl Picture {
         Picture { width, height, samples }
     }
 
+    /// The same picture further to the right and down, where all beyond its old edges is lost.
+    pub fn moved(&self, right: usize, down: usize) -> Picture {
+        let at = |x: usize, y: usize| {
+            let from = (x >= right && y >= down).then(|| 4 * ((y - down) * self.width + x - right));
+            from.map_or([0; 4].as_slice(), |from| &self.samples[from..from + 4])
+        };
+        let samples = (0..self.height).flat_map(|y| (0..self.width).flat_map(move |x| at(x, y))).copied();
+        Picture { samples: samples.collect(), ..*self }
+    }
+
     /// The same picture with the higher byte of each sample.
     pub fn cut(&self) -> Picture {
         Picture { samples: self.samples.iter().map(|v| v / 256 * 257).collect(), ..*self }
@@ -143,5 +153,7 @@ mod tests {
         assert_eq!(half.emptied().bytes(), [200, 0, 0, 128, 0, 0, 0, 0]);
         assert_eq!(two.cut().samples, [257, 257, 0, 65535]);
         assert_eq!(half.within(1, 2).bytes(), [200, 0, 0, 128, 0, 0, 0, 0]);
+        assert_eq!(half.moved(1, 0).bytes(), [0, 0, 0, 0, 200, 0, 0, 128]);
+        assert!(half.moved(0, 1).is_blank() && half.moved(0, 0) == half);
     }
 }

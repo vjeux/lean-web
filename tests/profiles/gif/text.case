@@ -1,0 +1,14 @@
+# Two spaces in yellow, as a plain text over a red image (GIF89a §25). No browser draws texts.
+
+gif 47494638396102000100810000ff000000ff000000ffffff002c0000000002000100000202040a0021010c000000000200010001010203022020003b
+
+standard:
+ff0000ffff0000ff
+0 ms ff0000ffff0000ff
+0 ms ffff00ffffff00ff
+chromium:
+ff0000ffff0000ff
+0 ms ff0000ffff0000ff
+firefox, webkit:
+ff0000ffff0000ff
+100 ms ff0000ffff0000ff

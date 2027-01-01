@@ -1,0 +1,18 @@
+# The End code stands in the place of the fourth of four values (GIF89a §22 and appendix F), which leaves open what is seen of such an image. Chromium
+# shows the three in an element, and the frame fails. In Firefox the first image of a file fails as a whole, and its `ImageDecoder` shows the
+# three. WebKit shows whole rows only; its `ImageDecoder` fails, and what stands here is its first frame as an element has it.
+
+gif 47494638396102000200810000ff000000ff000000ffffff002c000000000200020000020344a802003b
+
+standard:
+ff0000ff00ff00ff0000ffff00000000
+0 ms ff0000ff00ff00ff0000ffff00000000
+chromium:
+ff0000ff00ff00ff0000ffff00000000
+0 ms nothing
+firefox:
+00000000000000000000000000000000
+100 ms ff0000ff00ff00ff0000ffff00000000
+webkit:
+ff0000ff00ff00ff0000000000000000
+100 ms ff0000ff00ff00ff0000000000000000

@@ -1,0 +1,10 @@
+# An image with no column, with a value in its data. Firefox and WebKit take the sides of the screen for it.
+
+gif 47494638396101000100810000ff000000ff000000ffffff002c00000000000001000002024c01003b
+
+standard, chromium:
+00000000
+0 ms 00000000
+firefox, webkit:
+00ff00ff
+100 ms 00ff00ff

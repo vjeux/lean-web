@@ -1,0 +1,19 @@
+# The disposal method 4, which has no meaning yet (GIF89a §23). For the browsers it is the same as 3, by which what was there before comes back.
+
+gif 47494638396102000100810000ff000000ff000000ffffff002c0000000002000100000202440a0021f904100a0000002c0000000002000100000202940a0021f904000a0000002c00000000010001000002025c01003b
+
+standard:
+ff0000ff00ff00ff
+0 ms ff0000ff00ff00ff
+100 ms 0000ffff0000ffff
+100 ms ffff00ff0000ffff
+chromium:
+ff0000ff00ff00ff
+0 ms ff0000ff00ff00ff
+100 ms 0000ffff0000ffff
+100 ms ffff00ff00ff00ff
+firefox, webkit:
+ff0000ff00ff00ff
+100 ms ff0000ff00ff00ff
+100 ms 0000ffff0000ffff
+100 ms ffff00ff00ff00ff

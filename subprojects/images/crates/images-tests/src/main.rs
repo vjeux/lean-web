@@ -4,12 +4,15 @@
 mod answers;
 mod bmp;
 mod folders;
+mod gif_files;
+mod gtests;
 mod lists;
 mod makepng;
 mod numbers;
 mod picture;
 mod png;
 mod png_files;
+mod publishers;
 mod rows;
 mod sums;
 mod tables;
@@ -17,5 +20,5 @@ mod tables;
 use std::process::ExitCode;
 
 fn main() -> ExitCode {
-    conformance::main(&[&bmp::Bmp, &png_files::Png])
+    conformance::main(&[&bmp::Bmp, &png_files::Png, &gif_files::Gif])
 }

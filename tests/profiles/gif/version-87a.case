@@ -1,0 +1,11 @@
+# An image in the corner of a larger screen, in a file of version 87a, which has both, too. Firefox and WebKit take the image for the whole
+# picture there.
+
+gif 47494638376102000200810000ff000000ff000000ffffff002c01000100010001000002025401003b
+
+standard, chromium:
+0000000000000000000000000000ffff
+0 ms 0000000000000000000000000000ffff
+firefox, webkit:
+0000ffff
+100 ms 0000ffff

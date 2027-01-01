@@ -1,7 +1,8 @@
 //! The cases of `tests/profiles/` that are about images (spec 004 FR20, FR26): small files of which the text, a browser or somebody who publishes files says something else than the others, each with a
 //! row in `docs/disagreements.md`. Our program is held to what the text says and to what each browser does, and what others say stands beside that.
 //!
-//! The input is `<format> <bytes>`. What somebody gives is the picture, each pixel as red, green, blue and alpha, or `nothing`; and behind that each frame of an animation with its time, `100 ms 4949496c`.
+//! The input is `<format> <bytes>`. What somebody gives is the picture, each pixel as red, green, blue and alpha, or `nothing`; and behind that each frame of an animation with its time, `100 ms 4949496c`, and where there are more than one of these,
+//! and they aren't played once, `played 3 times` or `played without end`.
 
 use std::path::Path;
 
@@ -85,7 +86,13 @@ fn lines(ours: &Ours) -> Vec<String> {
         .shown
         .iter()
         .map(|(time, picture)| format!("{time} ms {}", picture.as_ref().map_or(NOTHING.to_string(), digits)));
-    std::iter::once(still).chain(frames).collect()
+    let plays = match ours.plays {
+        _ if ours.shown.len() < 2 => None,
+        0 => Some("played without end".to_string()),
+        1 => None,
+        plays => Some(format!("played {plays} times")),
+    };
+    std::iter::once(still).chain(frames).chain(plays).collect()
 }
 
 fn digits(picture: &Picture) -> String {
@@ -97,7 +104,7 @@ fn digits(picture: &Picture) -> String {
 mod tests {
     use super::*;
 
-    const TEXT: &str = "# About it.\n\npng 8950\n\nstandard, webkit:\n01020380\n100 ms 01020380\n50 ms nothing\nchromium:\nnothing\npngsuite:\nffffffff\n";
+    const TEXT: &str = "# About it.\n\npng 8950\n\nstandard, webkit:\n01020380\n100 ms 01020380\n50 ms nothing\nplayed 3 times\nchromium:\nnothing\npngsuite:\nffffffff\n";
 
     /// spec 004 FR20, FR26: each profile of our program is a case of its own, and has to give every line; what others say is no case.
     #[test]
@@ -106,14 +113,14 @@ mod tests {
         let names: Vec<&str> = cases.iter().map(|case| case.id.as_str()).collect();
         assert_eq!(names, ["rows/a/chromium", "rows/a/standard", "rows/a/webkit"]);
         assert_eq!(cases[1].request, json!({ "format": "png", "data": "8950", "profile": "text" }));
-        let film = json!({ "ended": "done", "width": 1, "height": 1, "frames": [{ "milliseconds": 100 }, { "milliseconds": 50, "fails": true }] });
+        let film = json!({ "ended": "done", "width": 1, "height": 1, "plays": 3, "frames": [{ "milliseconds": 100 }, { "milliseconds": 50, "fails": true }] });
         let pixels = [1, 2, 3, 128, 1, 2, 3, 128];
         assert_eq!(judge(&cases[1], &film, &pixels), Verdict::pass());
         let refused = json!({ "ended": "refused" });
         assert_eq!(judge(&cases[0], &refused, &[]), Verdict::pass());
         assert_eq!(judge(&cases[1], &refused, &[]), Verdict::fail("it gives nothing"));
         let other = judge(&cases[1], &film, &[1, 2, 3, 128, 1, 2, 4, 128]);
-        assert_eq!(other, Verdict::fail("it gives 01020380, 100 ms 01020480, 50 ms nothing"));
+        assert_eq!(other, Verdict::fail("it gives 01020380, 100 ms 01020480, 50 ms nothing, played 3 times"));
         assert!(judge(&cases[1], &film, &pixels[..4]).why.starts_with("no answer"));
         assert!(of("a", &TEXT.replace("chromium", "somebody")).is_err());
         assert!(of("a", &TEXT.replace("png 8950", "8950")).is_err());

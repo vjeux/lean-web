@@ -265,4 +265,19 @@ def Stream.play (s : Stream) (d : Decoder := {}) (limits : Limits := {}) : Excep
   | some which => .error which
   | none => .ok (s.blocks.foldl (fun p b => p.block d s.colors b) { screen := .start width height }, { d with saved := s.colors.or d.saved })
 
+/-! ## How often -/
+
+/-- Whose extension says how often a file is played: an application's identifier and its authentication code, one behind the other. GIF89a has nothing of this (§26). Netscape's browser began with it under the first name, and all
+browsers of today take both (`docs/open-points.md`). -/
+def loopers : List ByteArray := ["NETSCAPE2.0".toUTF8, "ANIMEXTS1.0".toUTF8]
+
+/-- How many times a file is played again when all of its frames have been there, and 0 for without an end, by the last of these extensions: in a sub-block of 3 bytes, of which the first one is 1 and the others are the number, the
+lower one in front. None for a file that is played once. -/
+def Stream.repetitions (s : Stream) : Option Nat := s.blocks.foldl (init := none) fun known block => match block with
+  | .application a =>
+    if loopers.contains (a.applicationIdentifier ++ a.applAuthenticationCode) then
+      a.applicationData.foldl (init := known) fun known own => if own.size = 3 && own[0]? = some 1 then some (littleEndian own 1 2) else known
+    else known
+  | _ => known
+
 end Images.Gif

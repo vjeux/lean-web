@@ -1,0 +1,15 @@
+# Delays of 0, 1 and 2 hundredths of a second (GIF89a §23). In Firefox and WebKit everything below 11 ms is 100 ms. Chromium's `ImageDecoder`
+# gives what the file says, and its page takes 100 ms in the place of up to 10 (`DeferredImageDecoder::FrameDurationAtIndex`).
+
+gif 47494638396101000100810000ff000000ff000000ffffff0021f90400000000002c000000000100010000020244010021f90400010000002c00000000010001000002024c010021f90400020000002c00000000010001000002025401003b
+
+standard, chromium:
+ff0000ff
+0 ms ff0000ff
+10 ms 00ff00ff
+20 ms 0000ffff
+firefox, webkit:
+ff0000ff
+100 ms ff0000ff
+100 ms 00ff00ff
+20 ms 0000ffff

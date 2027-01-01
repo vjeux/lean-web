@@ -1,0 +1,17 @@
+# A code above the next one of the table in the place of the fourth of four values, and behind that another image. Chromium stops at the code, and
+# all later frames fail with this one. Firefox and WebKit take it for the next one of the table.
+
+gif 47494638396102000200810000ff000000ff000000ffffff002c000000000200020000020344a80f002c00000000010001000002025c01003b
+
+standard:
+ff0000ff00ff00ff0000ffff00000000
+0 ms ff0000ff00ff00ff0000ffff00000000
+0 ms ffff00ff00ff00ff0000ffff00000000
+chromium:
+ff0000ff00ff00ff0000ffff00000000
+0 ms nothing
+0 ms nothing
+firefox, webkit:
+ff0000ff00ff00ff0000ffff0000ffff
+100 ms ff0000ff00ff00ff0000ffff0000ffff
+100 ms ffff00ff00ff00ff0000ffff0000ffff

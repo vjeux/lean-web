@@ -27,6 +27,17 @@ pub fn ending(path: &Path) -> String {
     path.extension().unwrap_or_default().to_string_lossy().to_lowercase()
 }
 
+/// The name by which our program knows the format of a file, by its ending. An ending that nobody has asked about yet is its own name.
+pub fn format(path: &Path) -> String {
+    match ending(path).as_str() {
+        "apng" => "png",
+        "cur" => "ico",
+        "jpg" => "jpeg",
+        own => own,
+    }
+    .to_string()
+}
+
 /// The name without its ending.
 pub fn stem(path: &Path) -> String {
     path.file_stem().unwrap_or_default().to_string_lossy().into_owned()

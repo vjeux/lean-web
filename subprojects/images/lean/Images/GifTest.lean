@@ -192,4 +192,13 @@ def terminals_are_asked : Bool :=
     (Dialogue.Capabilities.read? "#87a;1;0,320,200,4,0\r").isSome && (Dialogue.Capabilities.read? "#87a;1;0,3_2,200,4,0\r").isNone && (Dialogue.Capabilities.read? "#87a;1;0,,200,4,0\r").isNone
 #guard terminals_are_asked
 
+/-- spec 066 FR2, FR12: how often a file is played is what the last extension of Netscape or of the makers of ANIMEXTS says, whose sub-block has 3 bytes and begins with 1. Another application's, another sub-block and another size say nothing. -/
+def files_say_how_often_they_are_played : Bool :=
+  let first := Block.image (image 0 0 1 1 fun _ _ => 1)
+  let app (name code : String) (data : List (List UInt8)) : Block := .application { applicationIdentifier := name.toUTF8, applAuthenticationCode := code.toUTF8, applicationData := (data.map fun own => ⟨own.toArray⟩).toArray }
+  let of (blocks : List Block) : Option Nat := match read (bytesOf (file 1 1 (first :: blocks))) with | .ok r => r.stream.repetitions | .error _ => some 99
+  of [] = none && of [app "NETSCAPE" "2.0" [[1, 2, 1]]] = some 258 && of [app "ANIMEXTS" "1.0" [[1, 0, 0]]] = some 0 && of [app "NETSCAPE" "2.0" [[1, 2, 0], [2, 9, 9, 9, 9]], first, app "ANIMEXTS" "1.0" [[1, 7, 0]], first] = some 7 &&
+    of [app "NETSCAPE" "2.1" [[1, 2, 0]]] = none && of [app "NETSCAPE" "2.0" [[2, 2, 0], [1, 2], [1, 2, 0, 0], [0, 1, 0]]] = none
+#guard files_say_how_often_they_are_played
+
 end Images.GifTest

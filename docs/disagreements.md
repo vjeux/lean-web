@@ -760,6 +760,34 @@ What browsers make of an image whose codes GIF89a does not describe (its appendi
 | `gif89a/code-size-of-9` | an image has at most 8 bits for a value | Firefox takes sizes up to 12 and WebKit up to 11, where values lose their upper bits. Chromium shows nothing of the image | |
 | `gif89a/code-size-of-12` | the same | only Firefox takes 12 | |
 
+## GIF89a
+
+What browsers do with GIF files otherwise than the text (July 31 1990), or where it says nothing. Seen in Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413 on Jan 1 2027 with the 134 smaller ones of 136 published files, and with 11,918 that were made of random blocks, frames and codes, half of them damaged. Each case has the picture that an element gives a canvas, and then what `ImageDecoder` gives of each frame. No browser has a background color, and the text says only what it is for, so a place where nothing is drawn is clear for all.
+
+| Case | What the text says | What they do | Not yet here |
+|---|---|---|---|
+| `gif/image-beyond-the-screen` | Every image fits into the logical screen (§20), and nothing of one that doesn't | The screen gets the size of the first image where that is larger | |
+| `gif/image-beside-the-screen` | The same | In Chromium the screen reaches to the right and the lower edge of the first image. Firefox and WebKit change it only for an image that is larger than the screen itself, which begins in the upper left corner then | |
+| `gif/version-87a` | The logical screen and the place of an image are the same in both versions (§18, §20) | For Firefox and WebKit the first image of a file of version 87a is the whole picture | |
+| `gif/unknown-version` | A decoder does what it can with a file whose version it doesn't know (§17) | No browser reads it | |
+| `gif/text` | A plain text is drawn letter by letter (§25) | No browser draws one. A control in front of it is for the next image | |
+| `gif/delays` | A graphic stays for as many hundredths of a second as the control says (§23) | Firefox and WebKit take 100 ms for everything below 11 ms. So does a page of Chromium; its `ImageDecoder` has what the file says | |
+| `gif/image-without-width` | Nothing of an image without a column or a row (§20) | Firefox and WebKit give it the size of the screen. In Chromium it has nothing to show | |
+| `gif/end-before-the-last-pixel` | Nothing of an image with fewer values than pixels, but that End of Information is the last code (appendix F) | Chromium shows what there is in an element, and the frame fails. In Firefox the first image fails as a whole, and behind another one it ends the file with what was there. WebKit shows the whole rows, and later frames fail | |
+| `gif/data-end-before-the-last-pixel` | The same, for an image whose data end without that code | Chromium as before. Firefox shows what there is, on white where the picture lets nothing through, and WebKit the whole rows; the file goes on in both | |
+| `gif/wrong-code` | Nothing of a code that the table doesn't have | Chromium shows what came before it, and the frame fails with all that begin with what it shows. Firefox and WebKit go on (`gif89a/code-above-the-table`) | |
+| `gif/value-without-a-color` | Nothing of a value beyond the color table (§22) | It is black in Chromium and white in Firefox, and WebKit leaves the pixel as it is | |
+| `gif/no-color-table` | A decoder uses its own table, whose first two colors are black and white (§11) | All colors are black in Chromium and white in Firefox, and WebKit draws nothing | |
+| `gif/control-of-five-bytes` | A control has four bytes (§23) | Chromium refuses a file with another number of them. Firefox and WebKit read the first four, also where there are fewer and something else follows | |
+| `gif/disposal-4` | The methods from 4 to 7 have no meaning yet (§23) | 4 is the same as 3 in all three. Others mean nothing, but that WebKit keeps what an earlier control of the same image says | |
+| `gif/loops-in-four-bytes` | Nothing of how often a file is played. Netscape's extension has three bytes for it | Chromium takes only three, and Firefox and WebKit three or more | |
+| `gif/loops-behind-the-last-image` | Nothing | The last number of the file counts in the three browsers. Wuffs' program, which made the sums of its tests, stops looking with the last image, as its own file `multiple-loop-counts.gif` shows | |
+| `gif/netscape-extension-nobody-knows` | A decoder goes past extensions that it doesn't know (§12, §26) | Firefox and WebKit refuse a file with a sub-block in Netscape's extension that begins with another number than 1 and 2 | |
+| `gif/interlaced-and-cut` | The rows of an interlaced image come in four passes (appendix E), and nothing says what stands in the place of those that are not there | In the first image of a file each row fills others until theirs come: those below it in Chromium, and in Firefox and WebKit up to three above it, too | |
+| `gif/control-and-unknown-block` | A block with a label below 0x80 draws something, and ends what the control in front of it is for (§12, §23) | The control is for the next image | |
+| – | What stands behind End of Information or the last pixel of an image means nothing (appendix F) | In Firefox a sub-block of 59 bytes, which is the number of the trailer, ends the file there | |
+| – | A file is as large as its logical screen says (§18) | No browser shows one of 2 GB and more, with four bytes for each pixel | |
+
 ## PNG 3, the third edition
 
 What browsers do otherwise than the text (June 24 2025). Seen in Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413 from Dec 30 2026 to Jan 1 2027 with 616 files of five projects, the small ones of `Images.PngBrowserTest` and `Images.PngColorTest`, and 2,234 that were made with the profiles of skcms, with all numbers of `cICP` and with curves for bright lights, and read in their sources. `Images.Png.Browser` has the rules of the three. PngSuite and the program Wuffs say of a file what it shows, too, and where the text says something else the suite `images/png` holds our answer to the text.

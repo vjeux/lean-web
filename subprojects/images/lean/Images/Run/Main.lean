@@ -4,6 +4,8 @@ import Images.Webp.Decode
 import Images.Bmp.Browser
 import Images.Bmp.Check
 import Images.Png.Browser.Frames
+import Images.Gif.Browser
+import Images.Gif.Check
 import Crypto.Hash.Function
 import Protocol.Batch
 
@@ -12,11 +14,11 @@ import Protocol.Batch
 
 `lean-web-images` answers a line of JSON for each line of JSON. `{"format": "jpeg", "file": "<path>"}` asks for an image, or with `"data": "<hexadecimal digits>"` in the place of the path, and may say
 
-* `"profile": "browser"`, for what browsers show of a JPEG file, by libjpeg-turbo's rules, or of a WebP file, in the place of what the text says, and for a bitmap, an icon or a PNG file `"chromium"`, `"firefox"` or `"webkit"`, for what a
+* `"profile": "browser"`, for what browsers show of a JPEG file, by libjpeg-turbo's rules, or of a WebP file, in the place of what the text says, and for a bitmap, an icon, a PNG file or a GIF file `"chromium"`, `"firefox"` or `"webkit"`, for what a
   page has of it there;
 * `"side"` and `"pixels"`, the largest image that is decoded (FR9);
-* `"to": "<path>"`, for a file with the pixels of a bitmap or a PNG file, or of all pictures of an icon, a cursor or an animation, each as red, green, blue and alpha;
-* `"rules": true`, for the rules of Microsoft's pages that a bitmap or an icon breaks, `"problems"`;
+* `"to": "<path>"`, for a file with the pixels of a bitmap, a PNG file or a GIF file, or of all pictures of an icon, a cursor or an animation, each as red, green, blue and alpha;
+* `"rules": true`, for the rules of Microsoft's pages that a bitmap or an icon breaks, or those of GIF89a that a GIF file does, `"problems"`;
 * `"samples": <bytes>`, by the text, for the samples of each component as hexadecimal digits, if it has no more bytes of them.
 
 The answer has `"ended"`, `done` or the name of what stopped it, and then `"profile"`, `"width"`, `"height"` and `"bits"` for a sample. By the text it has also `"process"`, `"arithmetic"`, `"icc"`, the MD5 sum of its ICC profile, `"problems"`, `"whole"`, whether the end
@@ -25,6 +27,8 @@ components are, and `"shown"`: of each line of the image the MD5 of its pixels, 
 
 Of a PNG file the text says how the reading `"stopped"`, whether the image is `"whole"`, its `"problems"`, and of an animation `"plays"`, its `"frames"`, each with the seconds that it is shown as `"num"` and `"den"`, and what is `"wrong"` with it. The pixels are those of the static image and then of the output
 buffer behind each frame, with `"bits"` for each sample, of 16 the higher byte first. A browser's frames have `"milliseconds"`, and one that `"fails"` has no pixels. In front of them stands the picture that an element gives a canvas.
+
+A GIF file is its frames, by the text too, which has no picture for the whole file: in front of them stands the first one again. Where nothing is drawn it is clear, for GIF89a says of a background color only what it is for, and no browser has one.
 -/
 
 namespace Images.Run
@@ -183,7 +187,7 @@ def profile (name : String) : Except String Browser.Profile := match name with
   | other => .error s!"no profile `{other}`"
 
 /-- What a page has of a file: its picture, and behind that the canvas of each frame, one after the other, with how long it is shown in milliseconds, and how often all are played, which is nothing for without end. A frame that fails is a picture without bytes. -/
-def onPage (hasSum : Bool) (profile : Browser.Profile) (data : ByteArray) : Said := match profile.film? data with
+def onPage (hasSum : Bool) (film? : Option Browser.Film) : Said := match film? with
   | none => { json := .obj [("ended", .str "refused")] }
   | some film =>
     let still := (Bmp.shownOf false film.still).bytes
@@ -196,6 +200,29 @@ where
     [("plays", plays.elim .null fun n => .num n), ("frames", .arr (shown.map fun (one, bytes) => .obj ([("milliseconds", .num one.milliseconds), ("fails", .bool one.picture?.isNone)] ++ sums bytes)))]
 
 end Png
+
+namespace Gif
+
+open Images.Gif
+
+/-- What the text says of a file, and with `asksRules` which of its rules the file breaks: its frames, each with the hundredths of a second for which it stays and whether it waits for somebody. -/
+def shown (limits : Limits) (asksRules : Bool) (data : ByteArray) : Said := match read data with
+  | .error why => { json := .obj [("ended", .str (nameOf why))] }
+  | .ok r => match r.stream.play {} limits with
+    | .error why => { json := .obj [("ended", .str (nameOf why))] }
+    | .ok (play, _) =>
+      let bytesOf (s : Screen) : ByteArray := s.pixels.foldl (init := .emptyWithCapacity (4 * s.pixels.size)) fun out color => match color with
+        | none => (((out.push 0).push 0).push 0).push 0
+        | some c => (((out.push c.red.toUInt8).push c.green.toUInt8).push c.blue.toUInt8).push 255
+      let frames := play.frames.toList
+      let first := (frames.head?.map (·.shown)).getD play.screen
+      { json := .obj ([("ended", .str "done"), ("width", .num first.width), ("height", .num first.height), ("stopped", .str (nameOf r.stopped)),
+          ("plays", r.stream.repetitions.elim (.num 1) fun n => if n = 0 then .null else .num (n + 1)),
+          ("frames", .arr (frames.map fun f => .obj [("num", .num f.delay), ("den", .num 100), ("waits", .bool f.waitsForUser)]))] ++
+          if asksRules then [("problems", .arr (r.problems.map (.str <| nameOf ·)))] else [])
+        bytes := frames.foldl (init := bytesOf first) fun out f => out ++ bytesOf f.shown }
+
+end Gif
 
 /-- What is said of the bytes of a file, by what the request asks. -/
 def sayer (request : Json) : Except String (ByteArray → Said) := do
@@ -213,7 +240,9 @@ def sayer (request : Json) : Except String (ByteArray → Said) := do
   | "bmp", name => return Bmp.onPage hasSum (← Bmp.profile name).bitmap?
   | "ico", name => return Bmp.onPage hasSum ((← Bmp.profile name).icon? · ofBitmaps)
   | "png", "text" => return Png.shown limits
-  | "png", name => return Png.onPage hasSum (← Png.profile name)
+  | "png", name => do let profile ← Png.profile name; return fun data => Png.onPage hasSum (profile.film? data)
+  | "gif", "text" => return Gif.shown limits asksRules
+  | "gif", name => do let profile ← Png.profile name; return fun data => Png.onPage hasSum (Images.Gif.Browser.film? profile data)
   | "webp", profile => return fun data => { json := Webp.shown data limits (profile = "browser") }
   | other, _ => throw s!"no format `{other}`"
 

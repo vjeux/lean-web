@@ -4,25 +4,18 @@
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context as _, Result, ensure};
-use conformance::{Asked, Case, Cause, Inputs, NO_TEST, Over, Suite, Verdict};
+use conformance::{Asked, Case, Cause, Inputs, Over, Suite, Verdict};
 use serde_json::Value;
 
-use crate::answers::{self, Files, Profile, Said, What};
-use crate::folders::{self, ending};
+use crate::answers::{self, Files, Profile, What};
+use crate::folders::{self, ending, format};
+use crate::publishers::{self, said};
 use crate::{lists, rows};
 
 pub struct Bmp;
 
 /// The endings of the files of this suite.
 const ENDINGS: [&str; 3] = ["bmp", "ico", "cur"];
-
-fn format(path: &Path) -> &'static str {
-    if ending(path) == "bmp" { "bmp" } else { "ico" }
-}
-
-fn said(who: &str, profile: Profile, what: What) -> Option<Said> {
-    Some(Said { who: who.to_string(), profile, what })
-}
 
 /// Whose rules a file of BMP Suite is read by: those of Microsoft's pages, or where they have no such header, number of bits or compression those of Chromium, which takes the most of them.
 fn form(path: &Path) -> Result<Profile> {
@@ -64,7 +57,7 @@ impl Suite for Bmp {
     }
 
     fn cases(&self, inputs: &Inputs) -> Result<Vec<Case>> {
-        let mut all = files(inputs)?.cases(format).0;
+        let mut all = files(inputs)?.cases().0;
         all.extend(rows::cases(inputs.own(), "win32-docs")?);
         Ok(all)
     }
@@ -82,13 +75,7 @@ impl Suite for Bmp {
     }
 
     fn left_out(&self, inputs: &Inputs) -> Result<Vec<(String, Cause)>> {
-        let why = "nobody says what it shows";
-        Ok(files(inputs)?
-            .cases(format)
-            .1
-            .into_iter()
-            .map(|id| (id, Cause::left_out(why, Some(NO_TEST))))
-            .collect())
+        Ok(publishers::left_out(files(inputs)?.cases().1))
     }
 }
 
@@ -126,8 +113,10 @@ fn files(inputs: &Inputs) -> Result<Files> {
             files.say(&format!("firefox/{name}"), &line.file, said("Firefox", Profile::Firefox, what))?;
         }
     }
+    let name = |path: &Path| Ok(format!("firefox/{}", path.strip_prefix(&firefox)?.display()));
+    publishers::programs(&mut files, &firefox, &ENDINGS, &name)?;
     for path in &folders::of(&firefox, &ENDINGS)? {
-        files.say(&format!("firefox/{}", path.strip_prefix(&firefox)?.display()), path, None)?;
+        files.say(&name(path)?, path, None)?;
     }
     let image = inputs.directory("image-rs-tests")?.join("tests");
     for path in &folders::of(&image, &ENDINGS)? {

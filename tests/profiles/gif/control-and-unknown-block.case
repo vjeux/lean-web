@@ -1,0 +1,17 @@
+# Between a control and its image stands a block with the label 0x42, which nobody knows. By its range it is one that draws, and ends what the
+# control is for (GIF89a §12 and §23). For the browsers the control is for the image.
+
+gif 47494638396102000100810000ff000000ff000000ffffff002c0000000002000100000202040a0021f904010a00010021420100002c00000000020001000002028c0a003b
+
+standard:
+ff0000ffff0000ff
+0 ms ff0000ffff0000ff
+0 ms 00ff00ff0000ffff
+chromium:
+ff0000ffff0000ff
+0 ms ff0000ffff0000ff
+100 ms ff0000ff0000ffff
+firefox, webkit:
+ff0000ffff0000ff
+100 ms ff0000ffff0000ff
+100 ms ff0000ff0000ffff

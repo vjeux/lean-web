@@ -1,0 +1,17 @@
+# The values 0 and 1 in a file without any color table. A decoder has a table of its own then, which begins with black and white (GIF89a §11). In
+# Chromium all colors are black, in Firefox all are white, and WebKit draws nothing.
+
+gif 474946383961020001000100002c0000000002000100000202440a003b
+
+standard:
+000000ffffffffff
+0 ms 000000ffffffffff
+chromium:
+000000ff000000ff
+0 ms 000000ff000000ff
+firefox:
+ffffffffffffffff
+100 ms ffffffffffffffff
+webkit:
+0000000000000000
+100 ms 0000000000000000

@@ -9,6 +9,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest as _, Sha256};
 
+use crate::folders::{ending, format};
+use crate::gtests::Painted;
 use crate::picture::Picture;
 use crate::{makepng, numbers, png, sums, tables};
 
@@ -38,12 +40,18 @@ pub enum What {
     Picture { files: Vec<PathBuf>, most: u16, pixels: usize, ground: Option<[u8; 3]> },
     /// Each of its frames shows one of these pictures, in their order.
     Frames(Vec<PathBuf>),
-    /// Its last frame shows this picture, which can be smaller: beyond it nothing is seen.
-    Last(PathBuf),
+    /// Its last frame shows the picture of this file, which can be smaller: beyond it nothing is seen. Both are seen on this ground.
+    Last { file: PathBuf, ground: [u8; 3] },
+    /// It shows this, and each sample may be off by so much.
+    Shows(Painted, u16),
+    /// Each of its frames does.
+    Plays(Vec<Painted>, u16),
     /// It shows every pixel as somebody else says it, with as many bits as it has.
     Exact(Source),
     /// It shows what this file of the same format shows.
     Like(PathBuf),
+    /// It shows what this file does, as far to the right and down as it says here, and nothing where that isn't.
+    Moved { file: PathBuf, by: (usize, usize) },
     /// It is broken: nothing of it can be shown, or our program says which rule of the text it breaks.
     Broken,
     /// It is shown, and breaks no rule.
@@ -84,7 +92,7 @@ impl Files {
     }
 
     /// The cases, and the names of files of which nobody says anything.
-    pub fn cases(self, format: impl Fn(&Path) -> &'static str) -> (Vec<Case>, Vec<String>) {
+    pub fn cases(self) -> (Vec<Case>, Vec<String>) {
         let (said, silent): (Vec<_>, Vec<_>) =
             self.all.into_values().partition(|(.., said)| !said.is_empty());
         let case = |(id, path, said): (String, PathBuf, Vec<Said>)| Case {
@@ -186,7 +194,8 @@ pub struct Ours {
     frames: Vec<(u64, Picture)>,
     /// The same with how many milliseconds each is shown, and with those of which nothing can be.
     pub shown: Vec<(f64, Option<Picture>)>,
-    plays: u32,
+    /// How often all frames are shown, 0 for without an end.
+    pub plays: u32,
 }
 
 /// Our program, asked about a case and only once by each profile.
@@ -204,6 +213,7 @@ impl Conversation<'_, '_> {
         if !self.known.contains_key(&key) {
             let to = Pixels::of(self.case);
             let mut request = self.case.request.clone();
+            request["format"] = json!(format(file));
             request["file"] = json!(file);
             request["profile"] = json!(profile);
             request["to"] = json!(to.0);
@@ -232,8 +242,20 @@ pub fn converse(case: &Case, program: &mut Asked<'_>) -> Result<Verdict, Over> {
             What::Like(other) => {
                 let theirs = own.ask(*profile, other)?.pictures.clone();
                 let ours = own.ask(*profile, &file)?;
-                let name = other.file_name().unwrap_or_default().display();
-                (ours.pictures != theirs || theirs.is_empty()).then(|| format!("it isn't like {name}"))
+                (ours.pictures != theirs || theirs.is_empty()).then(|| unlike(other))
+            }
+            What::Moved { file: other, by: (right, down) } => {
+                let moved = |own: &Picture| own.moved(*right, *down);
+                let theirs: Vec<Picture> = own.ask(*profile, other)?.pictures.iter().map(moved).collect();
+                let ours = own.ask(*profile, &file)?;
+                (ours.pictures != theirs || theirs.is_empty()).then(|| unlike(other))
+            }
+            What::Last { file: other, ground } => {
+                let theirs = match is_reference(other) {
+                    true => Some(reference(other)?),
+                    false => own.ask(*profile, other)?.pictures.first().cloned(),
+                };
+                own.ask(*profile, &file)?.last_fault(theirs, *ground, other)
             }
             What::Sum(_) => {
                 let all = [*profile, Profile::Text, Profile::Chromium, Profile::Firefox, Profile::Webkit];
@@ -251,6 +273,10 @@ pub fn converse(case: &Case, program: &mut Asked<'_>) -> Result<Verdict, Over> {
         faults.extend(fault.map(|fault| format!("{who}: {fault}")));
     }
     Ok(if faults.is_empty() { Verdict::pass() } else { Verdict::fail(faults.join("; ")) })
+}
+
+fn unlike(other: &Path) -> String {
+    format!("it isn't like {}", other.file_name().unwrap_or_default().display())
 }
 
 impl Ours {
@@ -282,17 +308,31 @@ impl Ours {
     /// Every sum that Wuffs could have of it: of the frames where it has some, else of its pictures; on black, or with what they let through, whose color is kept or is none. Of 16 bits it
     /// takes the higher byte.
     fn sums(&self) -> impl Iterator<Item = String> {
+        // A file without any frame has the sum of nothing but its size.
+        let empty = self.pictures.first().filter(|_| self.frames.is_empty());
+        let empty = empty.map(|own| sums::nia(&[], own.width, own.height, 0));
         let all: Vec<(Vec<(u64, Picture)>, u32)> = match &self.frames[..] {
             [] => self.pictures.iter().map(|own| (vec![(0, own.clone())], 0)).collect(),
             frames => vec![(frames.to_vec(), self.plays)],
         };
         let grounds: [fn(&Picture) -> Picture; 3] = [Picture::on_black, Picture::cut, Picture::emptied];
-        all.into_iter().flat_map(move |(frames, plays)| {
+        empty.into_iter().chain(all.into_iter().flat_map(move |(frames, plays)| {
             grounds.map(|ground| {
                 let own: Vec<(u64, Picture)> = frames.iter().map(|(end, own)| (*end, ground(own))).collect();
                 sums::nia(&own, own[0].1.width, own[0].1.height, plays)
             })
-        })
+        }))
+    }
+
+    /// What is wrong with the last frame, which has to look like this picture of another file.
+    fn last_fault(&self, theirs: Option<Picture>, ground: [u8; 3], other: &Path) -> Option<String> {
+        let own = self.frames.last().map(|(_, own)| own).or(self.pictures.first());
+        let (Some(own), Some(theirs)) = (own, theirs) else {
+            return Some(format!("it ends with `{}`", self.ended));
+        };
+        let difference = own.on(ground).difference(&theirs.within(own.width, own.height).on(ground));
+        let most = difference.filter(|own| own.pixels > 0)?.most;
+        Some(format!("{}: pixels are off by up to {most}", unlike(other)))
     }
 
     /// What is wrong with it by what somebody says of this file, if anything is.
@@ -311,13 +351,17 @@ impl Ours {
             What::Right => (!self.problems.is_empty())
                 .then(|| format!("it is right, and not {}", self.problems.join(", "))),
             What::Picture { files, most, pixels, ground } => apart(ours, files, *most, *pixels, *ground)?,
-            What::Last(file) => {
-                let own = &self.frames.last().map_or(&ours[0], |(_, own)| own);
-                let theirs = reference(file)?.within(own.width, own.height);
-                own.narrow()
-                    .difference(&theirs)
-                    .filter(|own| own.pixels > 0)
-                    .map(|own| format!("pixels are off by up to {}", own.most))
+            What::Shows(painted, most) => off(&ours[0], painted, *most)?,
+            What::Plays(painted, most) => {
+                let frames: Vec<&Picture> = self.frames.iter().map(|(_, own)| own).collect();
+                let wrong = frames.iter().zip(painted).enumerate().map(|(i, (own, painted))| {
+                    Ok(off(own, painted, *most)?.map(|fault| format!("in frame {i} {fault}")))
+                });
+                let wrong: Vec<String> = wrong.filter_map(Result::transpose).collect::<Result<_>>()?;
+                match frames.len() == painted.len() {
+                    false => Some(format!("it has {} frames, and not {}", frames.len(), painted.len())),
+                    true => (!wrong.is_empty()).then(|| wrong.join(", ")),
+                }
             }
             What::Frames(files) if files.len() != self.frames.len() => {
                 Some(format!("it has {} frames, and not {}", self.frames.len(), files.len()))
@@ -332,7 +376,9 @@ impl Ours {
             }
             What::Exact(source) => exactly(&ours[0], &source.picture(file)?),
             What::Sum(crc) => (!self.sums().any(|sum| sum == *crc)).then(|| "another sum".to_string()),
-            What::Like(_) => unreachable!("two files are asked for that"),
+            What::Like(_) | What::Moved { .. } | What::Last { .. } => {
+                unreachable!("two files are asked for that")
+            }
         })
     }
 }
@@ -360,6 +406,20 @@ fn exactly(ours: &Picture, theirs: &Picture) -> Option<String> {
     }
     let wrong = ours.pixels().zip(theirs.pixels()).filter(|(a, b)| a != b).count();
     (wrong > 0).then(|| "its numbers are others".to_string())
+}
+
+/// How far a picture is from one that is painted by a rule, if that is more than `most`.
+fn off(ours: &Picture, painted: &Painted, most: u16) -> Result<Option<String>> {
+    let theirs = Picture::of_bytes(painted.width, painted.height, 8, &painted.bytes())?;
+    Ok(match ours.narrow().difference(&theirs) {
+        None => Some(format!("another size than {} by {}", theirs.width, theirs.height)),
+        Some(own) => (own.most > most).then(|| format!("pixels are off by up to {}", own.most)),
+    })
+}
+
+/// Whether we read a file with a right picture ourselves, and not with our program.
+fn is_reference(file: &Path) -> bool {
+    ["png", "html"].contains(&ending(file).as_str())
 }
 
 /// The picture in a file that somebody gives as the right one: a PNG file, or a page with a cell for each pixel.
@@ -474,7 +534,7 @@ mod tests {
         files.say("one/a", &folder.join("a.bmp"), said("one")).unwrap();
         files.say("two/b", &folder.join("b.bmp"), said("two")).unwrap();
         files.say("two/c", &folder.join("c.bmp"), None).unwrap();
-        let (cases, silent) = files.cases(|_| "bmp");
+        let (cases, silent) = files.cases();
         assert_eq!((cases.len(), cases[0].id.as_str(), silent), (1, "one/a", vec!["two/c".to_string()]));
         assert_eq!(cases[0].expected.as_array().unwrap().len(), 2);
         std::fs::remove_dir_all(&folder).unwrap();

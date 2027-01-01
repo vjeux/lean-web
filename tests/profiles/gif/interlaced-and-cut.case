@@ -1,0 +1,18 @@
+# An interlaced image of six rows, of which the one of the first pass and the one of the second are there. Each browser fills the rows between
+# them in the first image of a file, as it does while it comes: Chromium those below, the others some above, too. Firefox's `ImageDecoder` begins
+# each pass with what was there before.
+
+gif 47494638396101000600810000ff000000ff000000ffffff002c0000000001000600400703800102003b
+
+standard:
+00ff00ff0000000000000000000000000000ffff00000000
+0 ms 00ff00ff0000000000000000000000000000ffff00000000
+chromium:
+00ff00ff00ff00ff00ff00ff00ff00ff0000ffff0000ffff
+0 ms nothing
+firefox:
+00ff00ff00ff00ff00ff00ff0000ffff0000ffff0000ffff
+100 ms 00ff00ff00ff00ff000000000000ffff0000ffff0000ffff
+webkit:
+00ff00ff00ff00ff00ff00ff0000ffff0000ffff0000ffff
+100 ms 00ff00ff00ff00ff00ff00ff0000ffff0000ffff0000ffff

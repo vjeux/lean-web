@@ -1,0 +1,9 @@
+# A file of version 90a, which nobody knows. GIF89a §17 asks a decoder to do what it can with such a file. No browser reads it.
+
+gif 47494639306101000100810000ff000000ff000000ffffff002c00000000010001000002024c01003b
+
+standard:
+00ff00ff
+0 ms 00ff00ff
+chromium, firefox, webkit:
+nothing

@@ -1,0 +1,10 @@
+# A sub-block of Netscape's extension that begins with 3, which is neither how often a file is played nor how much of it to wait for. Firefox and
+# WebKit refuse the file.
+
+gif 47494638396101000100810000ff000000ff000000ffffff0021ff0b4e45545343415045322e3003030200002c00000000010001000002024c01003b
+
+standard, chromium:
+00ff00ff
+0 ms 00ff00ff
+firefox, webkit:
+nothing
