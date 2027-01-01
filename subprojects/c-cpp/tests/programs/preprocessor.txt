@@ -1,0 +1,35 @@
+# <name> | <options> | <how it ends> | <the program>
+# The preprocessor of C23 6.10. What a program gives is what it has written as text, by the operator `#` of a macro.
+object | - | exits 3 | #define A 1 + 2⏎int main(void) { return A; }
+function | - | exits 7 | #define F(x, y) x * y⏎int main(void) { return F(1 + 2, 3); }
+name-without-parenthesis | - | exits 5 | #define F(x) x⏎int main(void) { int F = 5; return F; }
+parenthesis-in-the-next-line | - | exits 4 | #define F(x) x⏎int main(void) { return F⏎(4); }
+string | - | exits 0: a + "b\n" '\'' | #include <stdio.h>⏎#define S(x) #x⏎int main(void) { fputs(S(  a  +   "b\n" '\''  ), stdout); }
+string-of-nothing | - | exits 1 | #define S(x) #x⏎int main(void) { return sizeof S(); }
+string-of-a-macro | - | exits 0: A1 | #include <stdio.h>⏎#define A 1⏎#define S(x) #x⏎#define T(x) S(x)⏎int main(void) { fputs(S(A) T(A), stdout); }
+paste | - | exits 12 | #define C(a, b) a ## b⏎int main(void) { int C(x, 1) = C(1, 2); return x1; }
+paste-of-nothing | - | exits 3 | #define C(a, b) a ## b⏎int main(void) { return C(3, ) C(, ); }
+paste-then-replaced | - | exits 9 | #define AB 9⏎#define C(a, b) a ## b⏎int main(void) { return C(A, B); }
+not-again | - | exits 4 | #define f(x) (x + f)⏎int f = 1; int main(void) { return f(3); }
+names-that-change | - | exits 0: 5 + (7 + 7)(2) 7 + 7 | #include <stdio.h>⏎#define b 7⏎#define twice(a) a + b⏎#define text(a) #a⏎#define shown(a) text(a)⏎#define five() 5⏎#define call(f) f⏎int main(void) { fputs(shown(five() + (call(b) + b)(2) call(twice)(b)), stdout); }
+nested-or-not | runs=12 | exits 0: 2*9*g or exits 0: 2*f(9) | #include <stdio.h>⏎#define f(a) a*g⏎#define g(a) f(a)⏎#define S(x) #x⏎#define T(x) S(x)⏎int main(void) { fputs(T(f(2)(9)), stdout); }
+variadic | - | exits 0: 1 2 | #include <stdio.h>⏎#define P(f, ...) printf(f, __VA_ARGS__)⏎int main(void) { P("%d %d", 1, 2); }
+va-opt | - | exits 0: a 1 | #include <stdio.h>⏎#define P(f, ...) printf(f __VA_OPT__(,) __VA_ARGS__)⏎int main(void) { P("a "); P("%d", 1); }
+conditions | - | exits 3 | #if defined A || 2 < 1⏎#error no⏎#elif (1 ? 2 : 1 / 0) == 2 && !defined(B) && 'a' == 97⏎int x = 3;⏎#else⏎#error no⏎#endif⏎int main(void) { return x; }
+unsigned-condition | - | exits 1 | #if -1 > 0u⏎int main(void) { return 1; }⏎#endif
+elifdef | - | exits 2 | #define B⏎#ifdef A⏎#elifndef B⏎#elifdef B⏎int main(void) { return 2; }⏎#endif
+skipped-group | - | exits 0 | #if 0⏎#foo @ b⏎#if 1⏎#else garbage⏎#endif⏎#endif⏎int main(void) { }
+has-include | - | exits 1 | #if __has_include(<stdio.h>) && !__has_include(<nothing.h>) && __has_include("main.c")⏎int main(void) { return 1; }⏎#endif
+has-attribute | - | exits 1 | #if __has_c_attribute(nodiscard) == 202311L && !__has_c_attribute(gnu::foo)⏎int main(void) { return 1; }⏎#endif
+embed | - | exits 1 | const unsigned char a[] = {⏎#embed "main.c" limit(5) suffix(, 0)⏎}; int main(void) { return sizeof a == 6 && a[0] == 'c' && a[5] == 0; }
+embed-of-nothing | - | exits 7 | int main(void) { return⏎#embed "main.c" limit(0) if_empty(7)⏎; }
+line | - | exits 100 | #line 99 "b.c"⏎int main(void) {⏎return __LINE__ * (__FILE__[0] == 'b'); }
+line-of-an-invocation | - | exits 3 | #define L __LINE__⏎int x;⏎int main(void) { return L; }
+predefined | - | exits 1 | int main(void) { return __STDC__ && __STDC_VERSION__ == 202311L && __STDC_HOSTED__ && sizeof __DATE__ == 12 && sizeof __TIME__ == 9; }
+pragma-operator | - | exits 0 | _Pragma("STDC FP_CONTRACT OFF") int main(void) { }
+error | - | refused: 6.10.7p1 | #error no⏎int main(void) { }
+warning | - | exits 0 | #warning careful⏎int main(void) { }
+null-directive | - | exits 0 | #⏎  #  /* */⏎int main(void) { }
+keywords-are-names | - | exits 1 | #define int long⏎#if int == 0 && true⏎#undef int⏎int main(void) { return 1; }⏎#endif
+header-twice | - | exits 0 | #include <stddef.h>⏎#include <stddef.h>⏎int main(void) { size_t n = 0; return n; }
+include-by-a-macro | - | exits 0 | #define H <stddef.h>⏎#include H⏎int main(void) { size_t n = 0; return n; }

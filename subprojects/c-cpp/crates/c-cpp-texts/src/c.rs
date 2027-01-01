@@ -88,7 +88,11 @@ pub fn read(pages: &[Page]) -> Result<Edition> {
                     && (line.size - size).abs() < 0.2
                     && line.base - base < 1.4 * size
                     && line.base > base;
-                if goes_on && numbered(&text).is_none() && line.number.is_none() {
+                if goes_on
+                    && numbered(&text).is_none()
+                    && line.number.is_none()
+                    && !PARTS.contains(&text.trim())
+                {
                     section.title += " ";
                     section.title += &text;
                     open = Some((size, line.base));
@@ -162,6 +166,10 @@ pub fn read(pages: &[Page]) -> Result<Edition> {
     }
     Ok(edition)
 }
+
+/// The heads of the parts of a clause, which can stand as near below its title as a second line of that.
+const PARTS: [&str; 7] =
+    ["Synopsis", "Description", "Returns", "Syntax", "Constraints", "Semantics", "Runtime-constraints"];
 
 /// What a line begins with that makes it an item of a list: a dash, a dot, `(3)`, `3.`.
 fn marker(line: &Line) -> Option<(&'static str, Option<u32>)> {

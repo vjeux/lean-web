@@ -234,8 +234,16 @@ fn check_versions(tree: &Tree, names: &BTreeSet<&str>) -> Vec<Finding> {
             // Every second piece of a line split at quotes is the text of a literal. One of a few digits can be anything: `08` is a
             // revision of a draft, and a token that a program can have; `2020` is the edition of a standard, and a year.
             let is_a_number = |text: &str| text.len() < 5 && text.bytes().all(|byte| byte.is_ascii_digit());
-            let names =
-                line.split('"').skip(1).step_by(2).filter(|text| names.contains(text) && !is_a_number(text));
+            // In front of the number of a paragraph it is a clause, `undefined "7.1.2" 5`: the standards of ISO call what they say by such numbers, and the clauses of C have the form of a version.
+            let pieces: Vec<&str> = line.split('"').collect();
+            let is_a_clause = |rest: &str| {
+                path.ends_with(".lean")
+                    && rest.trim_start_matches([' ', ',']).starts_with(|c: char| c.is_ascii_digit())
+            };
+            let literals = pieces.iter().zip(pieces.iter().skip(1)).skip(1).step_by(2);
+            let names = literals
+                .filter(|(text, rest)| names.contains(*text) && !is_a_number(text) && !is_a_clause(rest))
+                .map(|(text, _)| text);
             for name in names {
                 let message = format!(
                     "names the version `{name}`: ask the version set, or put what differs in a record (spec 003 FR13)"
@@ -573,7 +581,7 @@ mod tests {
     }
 
     /// spec 003 FR13: a version is named only where versions are recorded; tests may name them, and what is generated from a version says so. A number of one to four digits is not
-    /// taken for one, for a program that a test writes can have it as well.
+    /// taken for one, for a program that a test writes can have it as well; nor is the clause of a standard in front of the number of a paragraph.
     #[test]
     fn no_version_checks_outside_records() {
         let tree = Tree::of(&[
@@ -589,11 +597,19 @@ mod tests {
             ("lean/Ecma/Gen/Es2026/Tables.lean", "def edition := \"es2026\""),
             ("external.toml", "\"es2026\""),
             ("crates/a/src/tokens.rs", "[\"010\", \"08\", \"2020\", \"1.4\"]"),
+            // The clause of a standard, in front of a paragraph's number; and a version where none is.
+            ("subprojects/a/lean/A/Clauses.lean", "undefined \"7.1.2\" 5\n(\"7.1.2\", 5)\nask \"7.1.2\""),
         ]);
-        let names = BTreeSet::from(["es2026", "26.15.1", "08", "010", "2020", "1.4"]);
+        let names = BTreeSet::from(["es2026", "26.15.1", "08", "010", "2020", "1.4", "7.1.2"]);
         let findings = check_versions(&tree, &names);
         let found: Vec<String> = findings.iter().map(|f| format!("{}:{}", f.path, f.line)).collect();
-        assert_eq!(found, ["crates/a/src/lib.rs:2", "crates/a/src/tokens.rs:1", "lean/Run/Main.lean:1"]);
+        let wrong = [
+            "crates/a/src/lib.rs:2",
+            "crates/a/src/tokens.rs:1",
+            "lean/Run/Main.lean:1",
+            "subprojects/a/lean/A/Clauses.lean:3",
+        ];
+        assert_eq!(found, wrong);
     }
 
     /// spec 003 FR15: a link to what is not there is refused, from wherever the page is.

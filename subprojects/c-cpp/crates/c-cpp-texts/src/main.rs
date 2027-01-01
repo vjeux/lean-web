@@ -15,12 +15,14 @@
 mod both;
 mod c;
 mod check;
+mod cites;
 mod compare;
 mod coverage;
 mod differences;
 mod draft;
 mod edition;
 mod entries;
+mod headers;
 mod lean;
 mod page;
 mod paired;
@@ -56,6 +58,9 @@ const CPP: &str = "iso14882";
 
 /// Which paragraphs some entries of Annex J are about.
 const ANNEX_J: &str = "subprojects/c-cpp/spec-data/iso9899/2024/annex-j.txt";
+
+/// What makes the sentences of C true.
+const MARKS_OF_C: &str = "subprojects/c-cpp/spec-data/iso9899/2024/marks.txt";
 
 /// Where the generated Lean goes, from the root of the repository.
 const LEAN_OF_C: &str = "subprojects/c-cpp/lean/IsoC/Gen";
@@ -164,6 +169,53 @@ fn run(arguments: &[String]) -> Result<bool> {
             }
             for own in joined.differences.iter().filter(|own| rest.contains(&own.label.as_str())) {
                 println!("[{}] {} page {}: {:?} -> {:?}", own.label, own.place, own.page, own.old, own.new);
+            }
+        }
+        ["cites", C, rest @ ..] => {
+            // Without clauses, a mark for each sentence that our Lean cites; with some, what of them nothing cites yet.
+            let text = pinned()?.read(C)?.joined.text;
+            let counted = coverage::counted(&text, C, "iso9899.pdf");
+            let (found, unknown) = cites::read(
+                &counted,
+                &[Path::new("subprojects/c-cpp/lean/IsoC"), Path::new("subprojects/c-cpp/lean/Atomics")],
+                "C23 ",
+            )?;
+            unknown.iter().for_each(|line| eprintln!("{line}"));
+            if rest.is_empty() {
+                found.iter().for_each(|(unit, names)| {
+                    println!("{unit} {}", names.iter().cloned().collect::<Vec<_>>().join(", "))
+                });
+            }
+            let marks = std::fs::read_to_string(MARKS_OF_C).unwrap_or_default();
+            let by_hand: std::collections::BTreeSet<&str> = marks
+                .lines()
+                .filter_map(|line| line.split_once(' '))
+                .filter(|(_, mark)| !mark.contains("IsoC."))
+                .map(|(unit, _)| unit)
+                .collect();
+            let (mut open, mut all) = (0, 0);
+            for said in &counted.units {
+                let name = &said.unit.unit;
+                let is_asked = |clause: &&str| {
+                    name.starts_with(clause)
+                        && !name[clause.len()..].starts_with(|c: char| c.is_ascii_digit())
+                };
+                for (number, (_, words)) in said.passage.parts().into_iter().enumerate() {
+                    let unit = format!("{name}/{}", number + 1);
+                    all += 1;
+                    if !found.contains_key(&unit) && !by_hand.contains(unit.as_str()) {
+                        open += 1;
+                        if rest.iter().any(is_asked) {
+                            println!("{unit}\t{words}");
+                        }
+                    }
+                }
+            }
+            eprintln!("{} of {all} sentences are cited, and {open} wait", found.len());
+        }
+        ["headers", C] => {
+            for (place, words) in headers::others(&pinned()?.read(C)?.joined.text) {
+                println!("{place}\t{words}");
             }
         }
         ["gen", rest @ ..] => {
@@ -303,10 +355,10 @@ mod tests {
                     ("paragraphs", 3698),
                     ("sentences", 7736),
                     ("a production", 189),
-                    ("a declaration", 2033),
+                    ("a declaration", 2094),
                     ("a row of a table", 403),
                     ("a formula", 15),
-                    ("code", 347),
+                    ("code", 331),
                 ],
             ),
             (

@@ -460,6 +460,7 @@ pub fn of_c(text: &Text, annex: &[Entry]) -> Result<Files> {
     generated::files([
         ("Grammar.lean".to_string(), grammar(text, "IsoC.Grammar", "C23", "C23 6.1p1")?),
         ("Lists.lean".to_string(), lists_of_c(text, annex)?),
+        ("Headers.lean".to_string(), crate::headers::file(text)?),
     ])
 }
 

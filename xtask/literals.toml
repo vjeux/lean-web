@@ -64,6 +64,7 @@
 "Illegal seek" = "what glibc's `strerror` says of ESPIPE"
 "Interrupted system call" = "what glibc's `strerror` says of EINTR"
 "No locks available" = "what glibc's `strerror` says of ENOLCK"
+"refused: " = "our own word for a program that breaks a rule of C"
 "No space left on device" = "what glibc's `strerror` says of ENOSPC"
 "No such device" = "what glibc's `strerror` says of ENODEV"
 "No such device or address" = "what glibc's `strerror` says of ENXIO"
