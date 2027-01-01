@@ -12,7 +12,7 @@ use crate::diff::{self, Added};
 use crate::repo::{self, Repo};
 use crate::specs::{self, Entry, Spec};
 use crate::tree::{Finding, Tree};
-use crate::{gates, generate, layout};
+use crate::{gates, generate, layout, same};
 
 /// One commit of a branch.
 #[derive(Clone, Debug)]
@@ -193,10 +193,19 @@ pub const WHOLE_FROM: u64 = 1_798_524_000;
 /// The files that have who has read which marks (`units::marks`).
 const READINGS: &str = "readings.txt";
 
-/// Whether a commit has signatures and nothing else: somebody says there of units that another one wrote that they are right. It is a reading itself, so that
+/// Whether a commit has signatures and nothing else: somebody says there of units that another one wrote that they are right, or of mutations that nobody can tell them from the original (`same.rs`), which the record of these counts. It is a reading itself, so that
 /// nobody has to read it again, and it builds no requirement (spec 006 FR14, `Second-reading:`).
 pub fn is_a_reading(commit: &Commit) -> bool {
-    let is_one = |path: &String| path.rsplit('/').next() == Some(READINGS) && path.contains("spec-data/");
+    let of_mutations = |path: &str| {
+        let own = path.strip_prefix("tests/measured/").and_then(|own| own.split_once('/'));
+        own.filter(|(_, file)| [same::FILE, "mutations.toml"].contains(file))
+            .map(|(entry, _)| entry.to_string())
+    };
+    let is_signed = |entry: &str| commit.changed.contains(&same::file(entry));
+    let is_one = |path: &String| {
+        path.rsplit('/').next() == Some(READINGS) && path.contains("spec-data/")
+            || of_mutations(path).is_some_and(|entry| is_signed(&entry))
+    };
     !commit.changed.is_empty()
         && commit.changed.iter().all(is_one)
         && has_line(&commit.message, "Second-reading:")
@@ -766,6 +775,11 @@ mod tests {
         );
         assert_eq!(of(signs, &[readings]), [""; 0]);
         assert_eq!(of(signs, &[readings, marks]).len(), 2);
+        // Those of mutations (spec 004 FR13), with the record that counts them.
+        let [same, record] = ["same", "mutations"].map(|name| format!("tests/measured/wgsl/{name}.toml"));
+        assert_eq!(of(signs, &[&same, &record]), [""; 0]);
+        assert_eq!(of(signs, &[&record]).len(), 2);
+        assert_eq!(of(signs, &[&same, "tests/measured/wgsl/shaders/node.toml"]).len(), 2);
         assert_eq!(of(signs, &["subprojects/codecs/crates/codecs-notation/src/readings.txt"]).len(), 2);
         assert_eq!(of(&signs.replace("Second-reading: wgsl\n", ""), &[readings]).len(), 2);
         assert_eq!(of("Read WGSL\n\nSecond-reading: wgsl", &[readings]).len(), 2);

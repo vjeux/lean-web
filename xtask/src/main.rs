@@ -58,6 +58,7 @@ mod replay;
 mod repo;
 mod room;
 mod rust_tests;
+mod same;
 mod second_tree;
 mod seen;
 mod spec_check;
@@ -246,13 +247,27 @@ pub const COMMANDS: &[Command] = &[
         summary: "Try every single change of a text's Lean on the runs of its suites that come to it, and name what nothing notices.",
         serves: &[Req(4, 13), Req(6, 16)],
         args: &[
-            Arg::Value { name: "suite", value: "suite", help: "only this suite, which writes no record" },
+            Arg::Value {
+                name: "suite",
+                value: "suite",
+                help: "only this suite, or the library's own `tests`; either writes no record",
+            },
             Arg::Value {
                 name: "most",
                 value: "number",
                 help: "how many runs a change is asked at most, 100 without it; with it nothing is recorded",
             },
-            Arg::Flag { name: "all", help: "Name everything that nothing notices" },
+            Arg::Flag { name: "all", help: "name everything that nothing notices" },
+            Arg::Flag {
+                name: "show",
+                help: "try nothing, and print the lines about what nobody can tell from the original that wait for a second agent, each with its Lean",
+            },
+            Arg::Value {
+                name: "sign",
+                value: "lane",
+                help: "try nothing, and say that this lane has read these lines",
+            },
+            Arg::Values { name: "but", value: "change", help: "with `--sign`: those that are not signed" },
             Arg::Positional {
                 name: "text",
                 help: "an entry of xtask/measures.toml",

@@ -64,29 +64,19 @@ pub fn cases_of(module: &Module) -> Vec<Case> {
             let name = full_name(&spaces, term);
             cases.push(Case { holds: name.clone(), name, module: module.name.clone() });
         } else if let Some(rest) = line.strip_prefix("theorem ") {
-            // The statement stands between the name and `:=`, over several lines, and the proof after it, over the lines that are indented.
-            let mut text = rest.to_string();
-            let mut j = i;
-            while !text.contains(":=") && j + 1 < lines.len() {
-                j += 1;
-                text.push('\n');
-                text.push_str(lines[j]);
-            }
-            if let Some((head, proof)) = text.split_once(":=") {
-                let mut proof = proof.to_string();
-                while j + 1 < lines.len() && lines[j + 1].starts_with("  ") {
-                    j += 1;
-                    proof.push(' ');
-                    proof.push_str(lines[j].trim());
-                }
+            // All of it stands in its first line and in the ones that are indented below that. A `let` of the statement has a `:=` too, so the proof is behind the last one.
+            let more = lines[i + 1..].iter().take_while(|line| line.starts_with("  ")).count();
+            let text = std::iter::once(rest).chain(lines[i + 1..=i + more].iter().copied());
+            let text = text.collect::<Vec<_>>().join("\n");
+            if let Some((head, proof)) = text.rsplit_once(":=") {
                 let (name, statement) = head.split_once(char::is_whitespace).unwrap_or((head, ""));
-                if is_decided(&proof) && statement.trim().starts_with(':') {
+                if is_decided(proof) && statement.trim().starts_with(':') {
                     let name = full_name(&spaces, name);
                     let holds = format!("Mutate.Tests.decides (type_of% @{name})");
                     cases.push(Case { name, module: module.name.clone(), holds });
                 }
             }
-            i = j;
+            i += more;
         }
         i += 1;
     }
@@ -147,11 +137,11 @@ pub fn program_module(modules: &[&Module], left_out: &BTreeSet<String>) -> (Stri
 mod tests {
     use super::*;
 
-    /// spec 004 FR13: a `#guard` of a name is a case and one of another term none; a theorem that `decide` proves is one, and one with arguments or that another
+    /// spec 004 FR13: a `#guard` of a name is a case and one of another term none; a theorem that `decide` proves is one, with a `let` in its statement too, and one with arguments or that another
     /// tactic proves none; each by its name in its namespaces.
     #[test]
     fn cases_are_the_decided_tests() {
-        let text = "import A\n\nnamespace A.B\n\ndef ok : Bool := true\n\n#guard ok\n#guard 1 + 1 == 2\n\ntheorem small : 2 < 3 := by decide\n\ntheorem two (n : Nat) : n = n := rfl\n\ntheorem long :\n    1 = 1 ∧\n    2 = 2 := by\n  decide +kernel\n\ntheorem other : True := by trivial\n\nend A.B\n";
+        let text = "import A\n\nnamespace A.B\n\ndef ok : Bool := true\n\n#guard ok\n#guard 1 + 1 == 2\n\ntheorem small : 2 < 3 := by decide\n\ntheorem two (n : Nat) : n = n := rfl\n\ntheorem long :\n    let one := 1\n    one = 1 ∧\n    2 = 2 := by\n  decide +kernel\n\ntheorem other :\n    let yes := True\n    yes := by\n  trivial\n\nend A.B\n";
         let module = Module::new("lean/A/BTest.lean", text);
         let cases = cases_of(&module);
         let names: Vec<&str> = cases.iter().map(|case| case.name.as_str()).collect();

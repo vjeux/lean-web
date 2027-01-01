@@ -15,7 +15,7 @@ use crate::commits::{self, Commit};
 use crate::coverage::{self, Listed, Listing, State, Texts};
 use crate::lanes::{self, At, Lacks, Lane, Lanes, Part, Step};
 use crate::layout;
-use crate::measures::{self, Measures, Progress};
+use crate::measures::{self, Lack, Measures, Progress};
 use crate::repo::{self, Repo};
 use crate::tree::{self, Finding, Tree};
 use crate::written::{self, Homes, Moved, by_name};
@@ -80,8 +80,12 @@ pub fn units_first(repo: &Repo, args: &Args) -> Result<Verdict> {
     let read = |way: Way| if let Way::SecondReading(text) = way { Some(text) } else { None };
     let read: BTreeSet<String> =
         commits.iter().flat_map(|commit| Way::of(&commit.message).0).filter_map(read).collect();
+    // What is said of an entry, or recorded of it, is about each of its texts.
+    let of_entries = entries_of(&commits);
     let is_asked = |text: &str, subsystem: &str| {
+        let entry = entries.entry_of(text, subsystem);
         read.contains(text)
+            || entry.is_some_and(|entry| read.contains(entry) || of_entries.contains(entry))
             || waited_for.contains(text)
             || work.0.contains_key(text)
             || steps.iter().chain(&later).any(|step| step.is_for(text, subsystem))
@@ -101,6 +105,18 @@ pub fn units_first(repo: &Repo, args: &Args) -> Result<Verdict> {
         findings.extend(judged.findings);
     }
     Ok(tree::report("units first", &mut findings))
+}
+
+/// The entries of `xtask/measures.toml` that some commits bring a record of, or say that they unlock something of.
+fn entries_of(commits: &[Commit]) -> BTreeSet<String> {
+    let of = |commit: &Commit| {
+        let records = commit.changed.iter().filter_map(|path| measures::entry_of_a_record(path));
+        let ways = Way::of(&commit.message).0.into_iter();
+        let unlocks =
+            ways.filter_map(|way| if let Way::Unlocks(entry, _) = way { Some(entry) } else { None });
+        records.map(str::to_string).chain(unlocks).collect::<Vec<_>>()
+    };
+    commits.iter().flat_map(of).collect()
 }
 
 /// The texts that some commits work on, each with the last commit that does: by a file of its transcription or its marks, `spec-data/css-values-4/20240312/marks.txt`, or by a
@@ -476,13 +492,25 @@ struct Unlocked {
     then: Listing,
 }
 
+/// Whether fewer mutations of a text's Lean are open than before, or of the entry that is called so: somebody has signed that nobody can tell them from the original (spec 004 FR13).
+fn has_read_mutations(name: &str, before: &Listing, now: &Listing) -> bool {
+    let of = |all: &Listing| {
+        let own = all.measured.iter().flat_map(|(text, by)| by.values().map(move |own| (text, own)));
+        let own = own.filter(|(text, own)| *text == name || own.entry == name);
+        own.filter_map(|(_, own)| own.mutations.as_ref()).map(Lack::progress).min()
+    };
+    let mut counted = now.measured.iter().flat_map(|(text, by)| by.values().map(move |own| (text, own)));
+    let is_counted = counted.any(|(text, own)| *text == name || own.entry == name);
+    is_counted && of(before).is_some_and(|old| of(now).is_none_or(|new| new > old))
+}
+
 /// Whether a commit does nothing but say which sections of texts do not count.
 fn is_only_of_scope(commit: &Commit) -> bool {
     let is_one = |path: &String| layout::part(path).1.strip_prefix("spec-data/") == Some(units::scope::FILE);
     !commit.changed.is_empty() && commit.changed.iter().all(is_one)
 }
 
-/// What some steps lack to be measured, before a hand-off and after it, and what else the lane measures: suites of texts that others write.
+/// What some steps lack to be measured, before a hand-off and after it, and what else the lane measures: suites of texts that others write, and the mutations of what it has written besides.
 struct Measuring<'a> {
     name: &'a str,
     lane: &'a Lane,
@@ -499,9 +527,16 @@ impl<'a> Measuring<'a> {
         before: &Listing,
         now: &Listing,
     ) -> Measuring<'a> {
+        // Of the texts of other steps only those are counted now that this hand-off says something of: nothing is known of the others, and nothing of them has come further.
+        let counted: BTreeSet<&str> =
+            now.measured.values().flat_map(BTreeMap::values).map(|own| own.entry.as_str()).collect();
         let of = |all: &Listing| -> Vec<Lacks> {
             let own = steps.iter().map(|step| Lacks::of(name, step, &all.units, &all.measured));
-            own.chain([Lacks::for_others(name, lane, &all.measured)]).collect()
+            let others = [
+                Lacks::for_others(name, lane, &all.measured),
+                Lacks::of_mutations(name, lane, &steps, all, &counted),
+            ];
+            own.chain(others).collect()
         };
         let (old, new) = (of(before), of(now));
         Measuring { name, lane, steps, old, new }
@@ -818,7 +853,8 @@ impl Judge<'_> {
                 // The whole text can have come with the hand-off.
                 let is_new = !self.before.units.iter().any(|unit| unit.text == *text);
                 let has_read = old.difference(&new).next().is_some()
-                    || done.any(|unit| is_new || open.contains(unit.unit.as_str()));
+                    || done.any(|unit| is_new || open.contains(unit.unit.as_str()))
+                    || has_read_mutations(text, self.before, self.now);
                 (!has_read).then(|| {
                     format!(
                         "says that it reads units of {text} a second time, and all {} that wait for that still do",
@@ -1216,6 +1252,42 @@ mod tests {
         assert_eq!(judged(&next, (&two, &through), &["Run it to its end, and write VP8"], None).0, [""; 0]);
         let found = judged(&written, (&through, &through), &["Run more"], None).0;
         assert!(found[0].contains("media writes vp8, opus, of which 2 are to be written"), "{found:?}");
+    }
+
+    /// spec 006 FR16, spec 004 FR13: the mutations of a text hold no lane, and a lane that writes its next one brings those of the last one further all the same: a commit says so until they are, and then the record does. And whoever signs that nobody can tell some
+    /// of them from the original has read for another lane.
+    #[test]
+    fn mutations_land_wherever_their_lane_is() {
+        let units = listing(&["av1:1 done", "av1:2 read once", "vp8:1 a table", "opus:1 a table"]);
+        let with = |open: usize| {
+            let mut all = Listing { measured: measures::through().all(&units.units), ..units.clone() };
+            let of = all.measured.get_mut("av1").unwrap().get_mut("Codecs").unwrap();
+            of.mutations = (open > 0).then_some(Lack::NotNoticed { open, all: 10 });
+            all
+        };
+        let found =
+            |old: usize, new: usize, message: &str| judged(&with(old), &with(new), &[message], None).0;
+        let (says, tests) = ("Change each step\n\nUnlocks: av1: mutations", "Test what the last block says");
+        assert_eq!(found(4, 4, says), [""; 0]);
+        assert_eq!(found(4, 1, tests), [""; 0]);
+        assert_eq!(found(4, 0, tests), [""; 0]);
+        assert_eq!(found(4, 4, tests).len(), 1);
+        assert_eq!(found(0, 0, says).len(), 1);
+        // One that the hand-off says nothing of isn't counted now, and has come no further by that.
+        let mut others = with(4);
+        others.measured.remove("av1");
+        let found = judged(&with(4), &others, &[tests], None);
+        assert_eq!(found.0.len(), 1);
+        assert!(found.1.iter().all(|says| !says.contains("further")), "{:?}", found.1);
+        assert!(!has_read_mutations("av1", &with(4), &others));
+        let mut brings = commit("1", says, &["tests/measured/vp8/mutations.toml", "docs/a.md"]);
+        assert_eq!(entries_of(std::slice::from_ref(&brings)), ["av1", "vp8"].map(str::to_string).into());
+        brings.changed = vec!["tests/measured/opus/codecs/libopus.toml".into()];
+        assert_eq!(entries_of(&[brings]), ["av1", "opus"].map(str::to_string).into());
+        for (old, new, is_read) in [(4, 3, true), (1, 0, true), (4, 4, false), (0, 0, false), (3, 4, false)] {
+            let is_so = ["av1", "vp8"].map(|name| has_read_mutations(name, &with(old), &with(new)));
+            assert_eq!(is_so, [is_read, false], "{old} {new}");
+        }
     }
 
     /// spec 006 FR14, FR16: all texts of a subsystem are written before any of them has to be measured. A suite of one that is written holds nobody back, and what brings

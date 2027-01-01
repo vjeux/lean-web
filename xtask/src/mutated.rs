@@ -23,6 +23,8 @@ const FRONT: &str = "import Mutate.Choose\n";
 pub struct Found {
     /// By the module, in the order in which they are asked for.
     pub modules: BTreeMap<String, Module>,
+    /// The declarations that only theorems use: what is changed there no run can notice.
+    pub of_theorems: BTreeSet<String>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -124,7 +126,7 @@ impl Found {
         let with = |(name, text): (&String, &String)| {
             (name.clone(), Module { text: text.clone(), ..Module::default() })
         };
-        let mut found = Found { modules: texts.iter().map(with).collect() };
+        let mut found = Found { modules: texts.iter().map(with).collect(), of_theorems: BTreeSet::new() };
         for line in said.lines() {
             let fields: Vec<&str> = line.split('\t').collect();
             match fields[..] {
@@ -174,6 +176,9 @@ impl Found {
                         now,
                     });
                 }
+                ["of-theorems", _, name] => {
+                    found.of_theorems.insert(name.to_string());
+                }
                 ["not-parsed", module, why] => bail!("{module} can't be read: {}", unescaped(why)),
                 _ => bail!("{PROGRAM} says `{line}`"),
             }
@@ -183,6 +188,18 @@ impl Found {
 
     fn of(&mut self, name: &str) -> Result<&mut Module> {
         self.modules.get_mut(name).with_context(|| format!("{PROGRAM} speaks of {name}"))
+    }
+
+    /// The text of every declaration by its name. Private ones of several modules can have one name, and then it has the texts of all.
+    pub fn definitions(&self) -> BTreeMap<String, String> {
+        let mut found: BTreeMap<String, String> = BTreeMap::new();
+        for module in self.modules.values() {
+            for own in &module.declared {
+                let text = module.text.get(own.from..own.to).unwrap_or_default();
+                found.entry(own.name.clone()).or_default().push_str(text);
+            }
+        }
+        found
     }
 
     /// Every change, with why those are none that were left out.
@@ -661,7 +678,6 @@ mod tests {
                 "A.f neighbor/3: 2 -> 1",
                 "A.f early/1: throw \"small\" -> ",
                 "A.f step/2: i := i + n * n -> ",
-                "A.f bang/1: xs[n]! -> ((xs)[n]?).getD default",
                 "A.f exchange/3: i - x -> (x) - (i)",
                 "g condition/1: b && true -> !(b && true)",
                 "g condition/2: b && true -> (b) || (true)",
@@ -677,7 +693,7 @@ mod tests {
         let ask = "\ndef main : IO Unit := IO.println (repr (A.f 3 #[1, 2, 3, 4]))\n";
         let with = |number| tried.printed(&Left::default(), number, ask);
         assert_eq!(
-            [with(0), with(3), with(9), with(11)],
+            [with(0), with(3), with(9), with(10)],
             ["Except.ok 5", "Except.error \"small\"", "Except.ok 0", "Except.ok 0"]
         );
     }
@@ -740,6 +756,33 @@ mod tests {
             tried.found.values(&["ask".to_string()], &left).into_iter().collect::<Vec<_>>(),
             ["Rules.first", "Rules.second"]
         );
+    }
+
+    /// spec 004 FR13: what only a statement or a proof uses, and what that uses, is told from what a program comes to: by its calls, through what is compiled for a recursive definition, by what runs in the place of another, and by the value that a field has when
+    /// nobody says one. What nothing uses at all is neither.
+    #[test]
+    fn what_only_theorems_use_is_named() {
+        let tried = Tried::of(
+            "of-theorems",
+            "def half (n : Nat) : Nat := n / 2\n\
+             def count (n : Nat) : Nat := if h : n = 0 then 0 else 1 + count (half n)\n\
+             termination_by n\ndecreasing_by unfold half; omega\n\
+             def fast (n : Nat) : Nat := n + 1\n\
+             @[implemented_by fast] def slow (n : Nat) : Nat := 1 + n\n\
+             def most : Nat := 7\n\
+             structure Rules where\n  most : Nat := most\n\
+             def bound (n : Nat) : Nat := n + 3\n\
+             def weight (n : Nat) : Nat := 2 * bound n\n\
+             def unused (n : Nat) : Nat := n + 4\n\
+             def given (n : Nat) : Nat := n + 5\n\
+             theorem one (n : Nat) : n ≤ weight n := by unfold weight bound; omega\n\
+             theorem two : ∃ n, 5 < n := ⟨given 1, by decide⟩\n\
+             theorem three (n : Nat) : half n ≤ n := by unfold half; omega\n\
+             def main : IO Unit := IO.println (repr (count 9 + slow 1 + ({} : Rules).most))\n",
+        );
+        let all: Vec<&str> = tried.found.of_theorems.iter().map(String::as_str).collect();
+        assert_eq!(all, ["bound", "given", "weight"]);
+        assert!(tried.found.definitions()["weight"].contains("2 * bound n"));
     }
 
     /// spec 004 FR13: a place that is left as it is keeps its number, and the text there stays as it was, with the places inside of it.

@@ -153,6 +153,13 @@ impl Judged {
     }
 }
 
+/// Every declaration that a program of the project comes to, or an algorithm of a text, for who has looked at some of the programs alone (`mutate`). It builds all that there is.
+pub fn asked(repo: &Repo) -> Result<BTreeSet<String>> {
+    let judged = Judged::of(repo)?;
+    let names = judged.by_name().into_iter().filter(|(_, asks)| *asks == Asks::Asked);
+    Ok(names.map(|(name, _)| name.to_string()).collect())
+}
+
 /// Ask Lean: first what each program and each text comes to, and then what that makes of every declaration.
 fn judge(repo: &Repo, stock: &Stock, program: &Path, built: &Path, modules: &[Module]) -> Result<Judged> {
     let start = |arguments: &[&str], input: &str| -> Result<String> {

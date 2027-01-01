@@ -23,6 +23,8 @@ use serde::{Deserialize, Serialize};
 use versions::{DEFAULT_SET, Versions};
 
 use crate::cli::{Args, Verdict};
+use crate::coverage::Texts;
+use crate::lanes::Lanes;
 use crate::measures::{self, Measure, Measures, Mutated};
 use crate::modules::{self, Module};
 use crate::mutated::{CHOOSE, Failed, Found, Left, file_of};
@@ -30,9 +32,10 @@ use crate::own_comparisons::{self, OwnComparison};
 use crate::own_suites::{self, OwnSuite};
 use crate::repo::Repo;
 use crate::room::{self, Needs};
+use crate::same::{self, Same, Stands};
 use crate::stock::Toolchain;
 use crate::tree::Tree;
-use crate::{deps, generate, keep, lake, layout, lean, mutate_tests, mutated, processes, suites};
+use crate::{callers, deps, generate, keep, lake, layout, lean, mutate_tests, mutated, processes, suites};
 
 /// Where the copies are, each with its build.
 const COPIES: &str = "target/mutate";
@@ -48,6 +51,9 @@ const ROUNDS: usize = 40;
 
 /// How many runs a change is asked at most, those that take least.
 const MOST: usize = 100;
+
+/// What `--suite` calls the library's own tests.
+const ITS_TESTS: &str = "tests";
 
 /// How many changes that nothing has noticed are shown.
 const SHOWN: usize = 40;
@@ -77,25 +83,44 @@ struct Reported {
     /// The suite that noticed it first, and the run there.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     noticed: Option<(String, Noticed)>,
+    /// What is said of one that nothing notices.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    said: Option<Said>,
 }
 
 pub fn mutate(repo: &Repo, args: &Args) -> Result<Verdict> {
     let measures = Measures::of(&Tree::load(repo)?)?.with_context(|| format!("no {}", measures::FILE))?;
     let [entry] = &args.positional[..] else { bail!("which entry of {}?", measures::FILE) };
     let measure = measures.get_entry(entry)?;
+    if args.flag("show") || args.value("sign").is_some() {
+        return read_lines(repo, args, &measures, entry, measure);
+    }
     let most = args.value("most").map_or(Ok(MOST), str::parse).context("`--most` is a number of runs")?;
     generate::write_silently(repo)?;
-    let suites = suites_of(repo, measure, args.value("suite"))?;
-    let (comparisons, is_without) = comparisons_of(repo, measure, args.value("suite").is_some())?;
+    // The tests of the library alone take seconds, and have the places that all runners come to.
+    let is_of_tests = args.value("suite") == Some(ITS_TESTS);
+    let only = args.value("suite").filter(|_| !is_of_tests);
+    let mut suites = suites_of(repo, measure, only)?;
+    let (mut comparisons, is_without) = comparisons_of(repo, measure, only.is_some())?;
     ensure!(
         !suites.is_empty() || !comparisons.is_empty(),
         "{entry} has no suite and no comparison of a crate, and only these can be asked yet"
     );
     let runners = suites.iter().map(|(suite, _)| suite.runner());
-    let runners: BTreeSet<&str> = runners.chain(comparisons.iter().map(OwnComparison::runner)).collect();
+    let runners = runners.chain(comparisons.iter().map(OwnComparison::runner)).map(str::to_string);
+    let runners: BTreeSet<String> = runners.collect();
+    if is_of_tests {
+        (suites, comparisons) = (Vec::new(), Vec::new());
+    }
     let copy = Copy::of(repo, entry, measure, &runners)?;
     let started = Instant::now();
-    let places = copy.build()?;
+    let (mut found, places) = copy.build()?;
+    let is_all = args.value("suite").is_none() && args.value("most").is_none() && !is_without;
+    if is_all && !found.of_theorems.is_empty() {
+        // A program of another part of the project can run one of them, which these modules don't say.
+        let asked = callers::asked(repo)?;
+        found.of_theorems.retain(|name| !asked.contains(name));
+    }
     let broken = places.iter().filter(|own| own.broken.is_some()).count();
     println!(
         "{entry}: {} single changes in {} definitions, {} of them no program; built in {:.0} s",
@@ -108,7 +133,7 @@ pub fn mutate(repo: &Repo, args: &Args) -> Result<Verdict> {
     let units = |own: &Mutation| units.get(&own.declaration).cloned().unwrap_or_default();
     let mut report: Vec<Reported> = places
         .into_iter()
-        .map(|own| Reported { units: units(&own), own, reach: 0, asked: 0, noticed: None })
+        .map(|own| Reported { units: units(&own), own, reach: 0, asked: 0, noticed: None, said: None })
         .collect();
     let mut unlike = Vec::new();
     // What another one has noticed is asked no more.
@@ -162,19 +187,58 @@ pub fn mutate(repo: &Repo, args: &Args) -> Result<Verdict> {
         let tried = OfAComparison { name: &name, cases: &cases }.try_all(&asks, &left(&report))?;
         take(&mut report, &name, "cases have the same answer", tried, started);
     }
-    let path = copy.root.join("report.jsonl");
+    let lanes = measures.lanes_of(entry, &Lanes::of(repo)?, &Texts::of(repo)?);
+    let mut same = Same::of(repo, entry)?;
+    let definitions = found.definitions();
+    for own in report.iter_mut().filter(|own| own.own.broken.is_none() && own.noticed.is_none()) {
+        own.said = match same.stands(&own.own, &definitions, &lanes) {
+            Stands::Same => Some(Said::Same),
+            Stands::Waits => Some(Said::Waits),
+            // A run that comes to it says that something does run it, whatever this has made of its callers.
+            Stands::Open if own.reach == 0 && found.of_theorems.contains(&own.own.declaration) => {
+                Some(Said::OfTheorems)
+            }
+            Stands::Open => None,
+        };
+    }
+    let write = |name: &str, text: String| -> Result<PathBuf> {
+        let path = copy.root.join(name);
+        std::fs::write(&path, text).with_context(|| format!("writing {}", path.display()))?;
+        Ok(path)
+    };
     let lines: Vec<String> = report.iter().map(serde_json::to_string).collect::<Result<_, _>>()?;
-    std::fs::write(&path, lines.join("\n") + "\n").with_context(|| format!("writing {}", path.display()))?;
+    let path = write("report.jsonl", lines.join("\n") + "\n")?;
+    let open = report.iter().filter(|own| own.is_open() && own.said.is_none());
+    let lines = open.map(|own| same::Line::of(&own.own).show(&own.own.name()));
+    let lines = write("open.toml", lines.collect::<Result<String>>()?)?;
     print!("{}", shown(&report, args.flag("all")));
-    println!("every change: {}", path.display());
+    println!(
+        "every change: {}\nwhat is open, as lines without their reasons: {}",
+        path.display(),
+        lines.display()
+    );
     for (suite, own) in &unlike {
         println!(
             "NOT AS IN THE PROJECT, without any change: {suite} {}: {}. What the copy does so, another compiler can do too: some definition goes by what the compiler does",
             own.run, own.why
         );
     }
-    let open = report.iter().filter(|own| own.own.broken.is_none() && own.noticed.is_none()).count();
-    let is_all = args.value("suite").is_none() && args.value("most").is_none() && !is_without;
+    let noticed: BTreeMap<String, String> = report
+        .iter()
+        .filter_map(|own| {
+            own.noticed.as_ref().map(|(suite, by)| (own.own.name(), format!("{} of {suite}", by.run)))
+        })
+        .collect();
+    let wrong = same.wrong(&same::by_name(report.iter().map(|own| &own.own)), &noticed);
+    for (name, why) in &wrong {
+        let goes = if is_all { ", so that the line goes" } else { "" };
+        println!("{}: {name}: {why}{goes}", same::file(entry));
+    }
+    if is_all && !wrong.is_empty() {
+        same.forget(&wrong);
+        same.write(repo, entry)?;
+    }
+    let open = report.iter().filter(|own| own.is_open()).count();
     if is_all && unlike.is_empty() {
         let record = record(repo, entry, measure, &report)?;
         println!("{}", measures::write_mutated(repo, entry, &record)?);
@@ -182,6 +246,102 @@ pub fn mutate(repo: &Repo, args: &Args) -> Result<Verdict> {
         println!("no record, for the copy is another program than the project's");
     }
     Ok(Verdict::pass_if(open == 0 && unlike.is_empty()))
+}
+
+impl Reported {
+    /// Whether it is a change that nothing notices, and of which nobody has signed why.
+    fn is_open(&self) -> bool {
+        self.own.broken.is_none()
+            && self.noticed.is_none()
+            && !matches!(self.said, Some(Said::Same | Said::OfTheorems))
+    }
+}
+
+/// What is said of a change that nothing notices.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+enum Said {
+    /// A second agent has signed that nobody can tell it from the original (`same.rs`).
+    Same,
+    /// It has a line about that, which waits for a second agent.
+    Waits,
+    /// Only theorems use the definition, so that no run comes to it.
+    OfTheorems,
+}
+
+/// `--show`: the lines about what nobody can tell from the original that wait for a second agent, each with the Lean that it rests on. `--sign <lane>`: sign them, and say so in the record.
+fn read_lines(
+    repo: &Repo,
+    args: &Args,
+    measures: &Measures,
+    entry: &str,
+    measure: &Measure,
+) -> Result<Verdict> {
+    generate::write_silently(repo)?;
+    let all = Lanes::of(repo)?;
+    let lanes = measures.lanes_of(entry, &all, &Texts::of(repo)?);
+    let mut same = Same::of(repo, entry)?;
+    let runners = suites_of(repo, measure, None)?.into_iter().map(|(suite, _)| suite.runner().to_string());
+    let (comparisons, _) = comparisons_of(repo, measure, false)?;
+    let runners = runners.chain(comparisons.iter().map(|own| own.runner().to_string())).collect();
+    let copy = Copy::of(repo, entry, measure, &runners)?;
+    let found = copy.found_as_built(&Toolchain::pinned(repo)?)?;
+    let definitions = found.definitions();
+    let there = same::by_name(&found.mutations(&Left::default()));
+    let waits = |same: &Same, name: &str| {
+        there.get(name).is_some_and(|own| same.stands(own, &definitions, &lanes) == Stands::Waits)
+    };
+    if let Some(by) = args.value("sign") {
+        ensure!(by == COORDINATOR || all.names().contains(by), "no lane is called `{by}`");
+        let signed = same.sign(by, &lanes, args.values("but"), &there, &definitions)?;
+        same.write(repo, entry)?;
+        let left = same.lines().filter(|(name, _)| waits(&same, name)).count();
+        println!("{}: {} lines signed by {by}, {} wait", same::file(entry), grouped(signed), grouped(left));
+        return sign_in_record(repo, entry, measure, (same.lines().count() - left, left));
+    }
+    let wrong = same.wrong(&there, &BTreeMap::new());
+    wrong.iter().for_each(|(name, why)| println!("{name}: {why}"));
+    let mut shown: BTreeSet<String> = BTreeSet::new();
+    let waiting: Vec<_> = same.lines().filter(|(name, _)| waits(&same, name)).collect();
+    for (name, line) in &waiting {
+        let own = &there[*name];
+        for (name, text) in same::rests_on(&own.declaration, line, &definitions) {
+            if shown.insert(name.to_string()) {
+                println!("\n{}\n", text.trim());
+            }
+        }
+        println!("{name}, {}: `{}` as `{}`\n    {}", own.place, line.was, line.now, line.why);
+    }
+    println!("\n{entry}: {} lines wait for a second agent", grouped(waiting.len()));
+    Ok(Verdict::pass_if(wrong.is_empty()))
+}
+
+/// Who reads for every lane, and is none of those that write texts.
+const COORDINATOR: &str = "coordinator";
+
+/// Say in the record of an entry how many of its lines are signed now, and how many wait. It has to be about this Lean and these lines, for nothing is asked again here.
+fn sign_in_record(
+    repo: &Repo,
+    entry: &str,
+    measure: &Measure,
+    (same, waits): (usize, usize),
+) -> Result<Verdict> {
+    let mut record = match measures::mutated_of(repo, entry)? {
+        Some(own)
+            if own.lean == measures::number_of(repo, measure)? && own.same + own.waits == same + waits =>
+        {
+            own
+        }
+        _ => {
+            println!(
+                "no record is about this Lean with these lines: `cargo xtask mutate {entry}` writes one"
+            );
+            return Ok(Verdict::Pass);
+        }
+    };
+    (record.same, record.waits) = (same, waits);
+    println!("{}", measures::write_mutated(repo, entry, &record)?);
+    Ok(Verdict::Pass)
 }
 
 /// The suites of an entry that a crate has, each with the slices of it that are this entry's, or the one that is asked for.
@@ -271,7 +431,7 @@ fn all_modules(repo: &Repo) -> Result<&'static [Module]> {
 }
 
 impl<'a> Copy<'a> {
-    fn of(repo: &'a Repo, entry: &str, measure: &Measure, runners: &BTreeSet<&str>) -> Result<Copy<'a>> {
+    fn of(repo: &'a Repo, entry: &str, measure: &Measure, runners: &BTreeSet<String>) -> Result<Copy<'a>> {
         let all = all_modules(repo)?;
         let by_name: BTreeMap<&str, &Module> =
             all.iter().map(|module| (module.name.as_str(), module)).collect();
@@ -315,7 +475,7 @@ impl<'a> Copy<'a> {
         let reached = modules::reached(&owned, &sources);
         let about =
             here.iter().copied().filter(|name| reached.contains(name) && !changed.contains(name)).collect();
-        let runners = runners.iter().map(|runner| runner.to_string()).collect();
+        let runners = runners.iter().cloned().collect();
         Ok(Copy { repo, root: repo.path(COPIES).join(entry), modules, changed, about, runners })
     }
 
@@ -428,8 +588,18 @@ impl<'a> Copy<'a> {
         std::fs::write(&path, text).with_context(|| format!("writing {}", path.display()))
     }
 
-    /// Write the copies and build them, and leave the places as they are written that don't type, until it builds. Gives every change, with why those are none.
-    fn build(&self) -> Result<Vec<Mutation>> {
+    /// What the modules have, which are built first: the runners, and the tests, which no runner has. What is asked of a module below reads it as it is built here.
+    fn found_as_built(&self, toolchain: &Toolchain) -> Result<Found> {
+        let tests = self.modules.iter().filter(|own| mutate_tests::is_tests(own));
+        let built: Vec<String> =
+            self.runners.iter().cloned().chain(tests.map(|own| format!("+{}", own.name))).collect();
+        let built: Vec<&str> = built.iter().map(String::as_str).collect();
+        ensure!(lake::lake(self.repo, &["--quiet"], &built)? == Verdict::Pass, "the project does not build");
+        self.found(toolchain)
+    }
+
+    /// Write the copies and build them, and leave the places as they are written that don't type, until it builds. Gives what the modules have, and every change, with why those are none.
+    fn build(&self) -> Result<(Found, Vec<Mutation>)> {
         self.write("lakefile.toml", &self.lakefile()?)?;
         self.write("lake-manifest.json", MANIFEST)?;
         self.write("lean-toolchain", &std::fs::read_to_string(self.repo.path("lean-toolchain"))?)?;
@@ -443,9 +613,7 @@ impl<'a> Copy<'a> {
         }
         self.leave_only(&here)?;
         let toolchain = Toolchain::pinned(self.repo)?;
-        let built: Vec<&str> = self.runners.iter().map(String::as_str).collect();
-        ensure!(lake::lake(self.repo, &["--quiet"], &built)? == Verdict::Pass, "the project does not build");
-        let found = self.found(&toolchain)?;
+        let found = self.found_as_built(&toolchain)?;
         ensure!(
             self.lake(&toolchain, &["+Mutate.Choose".to_string()])?.is_empty(),
             "{CHOOSE} does not build"
@@ -464,7 +632,10 @@ impl<'a> Copy<'a> {
                 self.write(&file_of(name), &found.copy(name, &left)?)?;
             }
             let failed = self.lake(&toolchain, &self.runners)?;
-            let Some(name) = failed.first() else { return Ok(found.mutations(&left)) };
+            let Some(name) = failed.first() else {
+                let all = found.mutations(&left);
+                return Ok((found, all));
+            };
             let copies = self.root.join(lake::BUILD).join(lake::MODULES);
             let errors = self.check(&toolchain, name, &found.copy(name, &left)?, &copies)?;
             // There is one copy, so one is asked at a time.
@@ -597,6 +768,7 @@ impl<'a> Copy<'a> {
             let name = module.name.as_str();
             let what = match (self.changed.contains(name), self.about.contains(name)) {
                 (true, _) => "places",
+                (_, true) if mutate_tests::is_tests(module) => "tests",
                 (_, true) => "proofs",
                 _ => continue,
             };
@@ -688,34 +860,40 @@ const MANIFEST: &str = "{\"version\": \"1.1.0\",\n \"packagesDir\": \".lake/pack
 /// How many there are of each kind and what came of them, and those that nothing has noticed, by the definitions that have most of them.
 fn shown(report: &[Reported], is_all: bool) -> String {
     let mut out = String::from(
-        "\n| Kind | Changes | No program | Noticed | Survive | No run comes to them |\n|---|---|---|---|---|---|\n",
+        "\n| Kind | Changes | No program | Noticed | Nobody can tell them | Only theorems use them | Survive | No run comes to them |\n|---|---|---|---|---|---|---|---|\n",
     );
-    let mut by: BTreeMap<Kind, [usize; 5]> = BTreeMap::new();
-    let what = |own: &Reported| match () {
-        () if own.own.broken.is_some() => 1,
-        () if own.noticed.is_some() => 2,
-        () if own.reach > 0 => 3,
-        () => 4,
+    let mut by: BTreeMap<Kind, [usize; 7]> = BTreeMap::new();
+    let what = |own: &Reported| match own.said {
+        _ if own.own.broken.is_some() => 1,
+        _ if own.noticed.is_some() => 2,
+        Some(Said::Same) => 3,
+        Some(Said::OfTheorems) => 4,
+        _ if own.reach > 0 => 5,
+        _ => 6,
     };
     for own in report {
         let count = by.entry(own.own.kind).or_default();
         count[0] += 1;
         count[what(own)] += 1;
     }
-    let mut all = [0; 5];
+    let mut all = [0; 7];
     for (kind, count) in &by {
         all.iter_mut().zip(count).for_each(|(all, own)| *all += own);
         let _ = writeln!(out, "| {} | {} |", kind.name(), count.map(grouped).join(" | "));
     }
     let _ = writeln!(out, "| **All** | {} |", all.map(grouped).join(" | "));
     let mut open: BTreeMap<&str, Vec<&Reported>> = BTreeMap::new();
-    for own in report.iter().filter(|own| what(own) > 2) {
+    for own in report.iter().filter(|own| own.is_open()) {
         open.entry(&own.own.declaration).or_default().push(own);
     }
     let mut open: Vec<(&str, Vec<&Reported>)> = open.into_iter().collect();
     open.sort_by_key(|(name, own)| (std::cmp::Reverse(own.len()), *name));
     if !open.is_empty() {
         let _ = writeln!(out, "\nWhat nothing notices, by the definitions that have most of it:");
+    }
+    let mut of_theorems: BTreeMap<&str, usize> = BTreeMap::new();
+    for own in report.iter().filter(|own| own.said == Some(Said::OfTheorems)) {
+        *of_theorems.entry(&own.own.declaration).or_default() += 1;
     }
     let one_line = |text: &str| {
         let text = text.split_whitespace().collect::<Vec<_>>().join(" ");
@@ -739,8 +917,11 @@ fn shown(report: &[Reported], is_all: bool) -> String {
             writeln!(out, "- {name}: {}, {} of them reached{of_units}", grouped(own.len()), grouped(reached));
         for own in own.iter().take(if is_all { usize::MAX } else { 3 }) {
             let Mutation { place, was, now, .. } = &own.own;
-            let how =
+            let mut how =
                 if own.reach > 0 { format!("{} runs", grouped(own.asked)) } else { "no run".to_string() };
+            if own.said == Some(Said::Waits) {
+                how += ", and its line waits for a second agent";
+            }
             let _ = writeln!(
                 out,
                 "    - {place}, {}: `{}` as `{}` ({how})",
@@ -753,6 +934,11 @@ fn shown(report: &[Reported], is_all: bool) -> String {
     if !is_all && open.len() > SHOWN {
         let _ = writeln!(out, "- and {} definitions more: `--all` names them", grouped(open.len() - SHOWN));
     }
+    if !of_theorems.is_empty() {
+        let names = of_theorems.iter().map(|(name, count)| format!("{name} ({count})"));
+        let names = names.collect::<Vec<_>>().join(", ");
+        let _ = writeln!(out, "\nOnly theorems use these, so that no run comes to them: {names}");
+    }
     out
 }
 
@@ -764,7 +950,8 @@ fn record(repo: &Repo, entry: &str, measure: &Measure, report: &[Reported]) -> R
         .iter()
         .filter_map(|own| own.noticed.as_ref())
         .for_each(|(suite, _)| *noticed.entry(suite.clone()).or_default() += 1);
-    let is_open = |own: &Reported| own.own.broken.is_none() && own.noticed.is_none();
+    let is_said = |said: Said| move |own: &Reported| own.said == Some(said);
+    let is_open = |own: &Reported| own.own.broken.is_none() && own.noticed.is_none() && own.said.is_none();
     let versions = Versions::load(&repo.root)?;
     let _ = versions.set(DEFAULT_SET)?;
     Ok(Mutated {
@@ -777,7 +964,9 @@ fn record(repo: &Repo, entry: &str, measure: &Measure, report: &[Reported]) -> R
             .collect(),
         broken: count(&|own| own.own.broken.is_some()),
         noticed,
-        same: 0,
+        same: count(&is_said(Said::Same)),
+        waits: count(&is_said(Said::Waits)),
+        of_theorems: count(&is_said(Said::OfTheorems)),
         not_reached: count(&|own| is_open(own) && own.reach == 0),
         survived: count(&|own| is_open(own) && own.reach > 0),
         time: measures::now().with_context(|| format!("the record of {entry}"))?,
@@ -802,7 +991,8 @@ pub fn write_places(path: &Path, places: &[Mutation]) -> Result<()> {
 mod tests {
     use super::*;
 
-    /// spec 004 FR13, spec 006 FR16: what is noticed, survives, is reached by no run and is no program is counted for each kind, and together these are all; and what nothing notices is named with the units whose marks name the definition.
+    /// spec 004 FR13, spec 006 FR16: what is noticed, survives, is reached by no run and is no program is counted for each kind, and together these are all; and what nothing notices is named with the units whose marks name the definition, but for what
+    /// another lane has signed and what only theorems use.
     #[test]
     fn a_report_names_what_nothing_notices() {
         let own =
@@ -821,6 +1011,7 @@ mod tests {
                 units: vec!["rfc1951:3.2.1/4".into()],
                 reach,
                 asked: reach,
+                said: None,
                 noticed: is_noticed.then(|| {
                     let by = Noticed {
                         run: "a".into(),
@@ -831,14 +1022,30 @@ mod tests {
                     ("s/a".to_string(), by)
                 }),
             };
+        let said = |number: u32, declaration: &str, reach: usize, said: Said| Reported {
+            said: Some(said),
+            ..own(number, declaration, reach, false, None)
+        };
         let report = [
             own(1, "A.f", 2, true, None),
             own(2, "A.f", 3, false, None),
             own(3, "A.g", 0, false, None),
             own(4, "A.g", 0, false, Some("it does not type")),
+            said(5, "A.same", 4, Said::Same),
+            said(6, "A.waits", 4, Said::Waits),
+            said(7, "A.proved", 0, Said::OfTheorems),
         ];
         let out = shown(&report, false);
-        assert!(out.contains("| step | 1 | 0 | 1 | 0 | 0 |\n| neighbor | 3 | 1 | 0 | 1 | 1 |\n| **All** | 4 | 1 | 1 | 1 | 1 |"), "{out}");
+        assert!(
+            out.contains("| step | 1 | 0 | 1 | 0 | 0 | 0 | 0 |\n| neighbor | 6 | 1 | 0 | 1 | 1 | 2 | 1 |\n| **All** | 7 | 1 | 1 | 1 | 1 | 2 | 1 |"),
+            "{out}"
+        );
+        assert!(out.contains("(4 runs, and its line waits for a second agent)"), "{out}");
+        assert!(
+            !out.contains("A.same")
+                && out.contains("\nOnly theorems use these, so that no run comes to them: A.proved (1)\n"),
+            "{out}"
+        );
         assert!(out.contains("- A.f: 1, 1 of them reached, for rfc1951:3.2.1/4\n    - A.lean:3, A.f neighbor/2: `1` as `2` (3 runs)"), "{out}");
         assert!(out.contains("- A.g: 1, 0 of them reached") && out.contains("(no run)"), "{out}");
     }

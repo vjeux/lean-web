@@ -19,6 +19,7 @@ use crate::lanes::{Lanes, Name};
 use crate::modules::{self, Module};
 use crate::own_suites::OwnSuite;
 use crate::repo::{self, Repo};
+use crate::same::{self, Same};
 use crate::tree::{Finding, Tree};
 use crate::{clock, differential, generate, layout, own_comparisons, own_suites, suites};
 
@@ -142,13 +143,30 @@ impl Measures {
         })
     }
 
-    /// The entry of a text, or of what is one subsystem's of it, with its name. One that names the text itself comes before one for many.
+    /// What the entry of a text is called, or of what is one subsystem's of it.
+    pub fn entry_of(&self, text: &str, subsystem: &str) -> Option<&str> {
+        self.get(text, subsystem).map(|(entry, _)| entry.as_str())
+    }
+
+    /// The lanes whose entry it is: the one that it names, or else whoever writes its texts. None of them signs what it says of its own Lean.
+    pub fn lanes_of(&self, entry: &str, lanes: &Lanes, texts: &Texts) -> BTreeSet<String> {
+        let mut found: BTreeSet<String> =
+            self.0.get(entry).and_then(|own| own.by.clone()).into_iter().collect();
+        for (text, subsystem) in texts.names() {
+            if self.get(text, subsystem).is_some_and(|(own, _)| own == entry) {
+                found.extend(lanes.of_text(text, subsystem).into_iter().map(str::to_string));
+            }
+        }
+        found
+    }
+
     /// An entry by its name.
     pub fn get_entry(&self, name: &str) -> Result<&Measure> {
         let all = || self.0.keys().map(String::as_str).collect::<Vec<_>>().join(", ");
         self.0.get(name).with_context(|| format!("{FILE} has no `{name}`: there are {}", all()))
     }
 
+    /// The entry of a text, or of what is one subsystem's of it, with its name. One that names the text itself comes before one for many.
     fn get(&self, text: &str, subsystem: &str) -> Option<(&String, &Measure)> {
         let own = |is_one: bool| {
             self.each().find(|(name, _)| name.is_one() == is_one && name.is_for(text, subsystem))
@@ -209,10 +227,17 @@ impl Measures {
 
     /// All that is wrong with the entries, held against the texts, the lanes and the modules of this checkout. No suite is asked for that.
     pub fn all_wrong(&self, repo: &Repo, texts: &Texts, lanes: &Lanes) -> Result<Vec<Finding>> {
-        let texts = texts.names().collect();
-        let mut wrong = self.wrong(&modules::load(repo)?, &texts);
-        wrong.extend(self.wrong_lanes(lanes, &texts));
-        Ok(wrong.into_iter().map(|what| Finding::new(FILE, 0, format!("{what} (spec 006 FR16)"))).collect())
+        let names = texts.names().collect();
+        let mut wrong = self.wrong(&modules::load(repo)?, &names);
+        wrong.extend(self.wrong_lanes(lanes, &names));
+        let mut found: Vec<Finding> =
+            wrong.into_iter().map(|what| Finding::new(FILE, 0, format!("{what} (spec 006 FR16)"))).collect();
+        for entry in self.0.keys() {
+            let Some(record) = mutated_of(repo, entry)? else { continue };
+            let signed = Same::of(repo, entry)?.signed(&self.lanes_of(entry, lanes, texts));
+            found.extend(too_many_signed(entry, &record, signed));
+        }
+        Ok(found)
     }
 
     /// What is wrong with the names, held against the texts, each with a subsystem, and the modules that there are.
@@ -245,6 +270,16 @@ impl Measures {
         }
         found
     }
+}
+
+/// A record of mutations that counts more of them as signed than other lanes have signed lines of.
+fn too_many_signed(entry: &str, record: &Mutated, signed: usize) -> Option<Finding> {
+    let why = format!(
+        "counts {} mutations as signed, and {} has {signed} lines that another lane has signed (spec 004 FR13)",
+        record.same,
+        same::file(entry)
+    );
+    (record.same > signed).then(|| Finding::new(&format!("{RECORDS}{entry}/{MUTATIONS}.toml"), 0, why))
 }
 
 /// What each entry is asked for, by the names of its suites and comparisons: how many tests or cases, and the text that one waits for. Its modules are there as
@@ -682,11 +717,29 @@ pub fn write_mutated(repo: &Repo, entry: &str, record: &Mutated) -> Result<Strin
     let head = format!("# Written by `cargo xtask mutate {entry}` (spec 004 FR13), and by nobody else.\n");
     std::fs::write(&path, head + &toml::to_string(record)?).with_context(|| format!("writing {file}"))?;
     let all: usize = record.places.values().sum();
-    Ok(format!(
-        "{entry}: {} changes, {} that nothing notices: {file}",
-        grouped(all),
-        grouped(record.not_reached + record.survived)
-    ))
+    Ok(format!("{entry}: {} changes, {} that nothing notices: {file}", grouped(all), grouped(record.open())))
+}
+
+/// The entry that a record is of, by its path.
+pub fn entry_of_a_record(path: &str) -> Option<&str> {
+    path.strip_prefix(RECORDS)?.split_once('/').map(|(entry, _)| entry)
+}
+
+/// The record of an entry's mutations, where there is one.
+pub fn mutated_of(repo: &Repo, entry: &str) -> Result<Option<Mutated>> {
+    let file = format!("{RECORDS}{entry}/{MUTATIONS}.toml");
+    match std::fs::read_to_string(repo.path(&file)) {
+        Ok(text) => Ok(Some(toml::from_str(&text).with_context(|| format!("reading {file}"))?)),
+        Err(why) if why.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(why) => Err(why).with_context(|| format!("reading {file}")),
+    }
+}
+
+impl Mutated {
+    /// How many nothing notices, without those that nobody can tell from the original and those that only theorems could see.
+    pub fn open(&self) -> usize {
+        self.waits + self.not_reached + self.survived
+    }
 }
 
 /// The record of an entry's mutations, `tests/measured/<entry>/mutations.toml` (spec 004 FR13): `cargo xtask mutate` writes it and nobody else.
@@ -704,9 +757,14 @@ pub struct Mutated {
     pub broken: usize,
     /// How many each suite and comparison noticed, the first that did.
     pub noticed: BTreeMap<String, usize>,
-    /// How many have a line, signed by a second agent, that says why nobody can tell them from the original.
+    /// How many have a line that says why nobody can tell them from the original (`same.rs`): one that a second agent has signed, and one that waits for that.
     pub same: usize,
-    /// How many no run comes to, and how many some do and none notices, without those.
+    #[serde(default)]
+    pub waits: usize,
+    /// How many others are in definitions that only theorems use, so that no run comes to them: what the theorems see of these is a campaign of its own (spec 005 FR13).
+    #[serde(default)]
+    pub of_theorems: usize,
+    /// How many no run comes to, and how many some do and none notices, without all of those.
     pub not_reached: usize,
     pub survived: usize,
     /// When that was, in seconds since 1970.
@@ -721,7 +779,9 @@ fn records(tree: &Tree) -> Result<BTreeMap<String, Record>> {
     let own = tree.files.iter().filter_map(|(path, text)| {
         Some((path, path.strip_prefix(RECORDS)?.strip_suffix(".toml")?.to_string(), text))
     });
-    own.filter(|(_, name, _)| !name.ends_with(&format!("/{MUTATIONS}")))
+    let is_of_mutations =
+        |path: &str| [same::FILE, "mutations.toml"].contains(&path.rsplit('/').next().unwrap_or_default());
+    own.filter(|(path, ..)| !is_of_mutations(path))
         .map(|(path, name, text)| {
             Ok((name, toml::from_str(text).with_context(|| format!("reading {path}"))?))
         })
@@ -1121,7 +1181,7 @@ impl Gate {
         if self.lean.get(entry) != Some(&record.lean) || !record.inputs.iter().all(is_as_now) {
             return Some(Lack::NotMutated { is_void: true });
         }
-        let open = record.not_reached + record.survived;
+        let open = record.open();
         (open > 0).then(|| Lack::NotNoticed { open, all: record.places.values().sum() })
     }
 }
@@ -1385,27 +1445,52 @@ pub mod tests {
         assert_eq!(lacks(&with(&[(RECORD, record(199, 0)), (FILE, few)])).len(), 1);
     }
 
+    /// spec 004 FR13: a record counts no more mutations as signed than another lane has signed lines of, whoever has written it.
+    #[test]
+    fn a_record_counts_what_is_signed() {
+        let same = Same::read(
+            "\"A.f step/1\" = { was = \"a\", now = \"\", why = \"b\", by = \"crypto\", number = \"00ff\" }\n\
+             \"A.f step/2\" = { was = \"a\", now = \"\", why = \"b\", by = \"net\", number = \"00ff\" }\n\
+             \"A.f step/3\" = { was = \"a\", now = \"\", why = \"b\" }\n",
+        )
+        .unwrap();
+        let signed = same.signed(&BTreeSet::from(["net".to_string()]));
+        let of = |same: usize| {
+            let text = format!(
+                "lean = \"1\"\nseed = \"1\"\nbroken = 0\nsame = {same}\nnot-reached = 0\nsurvived = 0\ntime = 1\n[inputs]\n[places]\n[noticed]\n"
+            );
+            too_many_signed("a", &toml::from_str(&text).unwrap(), signed).map(|own| (own.path, own.message))
+        };
+        assert_eq!([of(0), of(1)], [None, None]);
+        let (path, why) = of(2).unwrap();
+        assert_eq!(path, "tests/measured/a/mutations.toml");
+        assert!(why.contains("tests/measured/a/same.toml has 1 lines that another lane has signed"), "{why}");
+    }
+
     /// spec 006 FR16, spec 004 FR13: a text that lacks nothing else is not through before every mutation of its Lean is noticed, or a second agent has signed why nobody can tell it from the original: a record of other Lean or of other
-    /// inputs says nothing, one that no run comes to is open as much as one that all runs pass with, and what is no program was never tried. Until the command is there it holds no lane.
+    /// inputs says nothing, one that no run comes to is open as much as one that all runs pass with, one whose line waits for that agent too, and what is no program was never tried. Until the command is there it holds no lane.
     #[test]
     fn a_text_is_not_through_before_its_mutations_are() {
         let path = "tests/measured/av1/mutations.toml";
         let lean = number_of_lean(&[Module::new(LEAN, "def a := 1\n")], &["Codecs.Av1".to_string()]);
-        let of = |not_reached: usize, survived: usize| {
+        let with = |waits: usize, not_reached: usize, survived: usize| {
             let record = Mutated {
                 lean: lean.clone(),
                 inputs: [("dav1d".to_string(), format!("1 sha256:{}", "0".repeat(64)))].into(),
                 seed: "1".into(),
                 places: [("condition".to_string(), 6), ("step".to_string(), 4)].into(),
                 broken: 1,
-                noticed: [("codecs/av1".to_string(), 9 - not_reached - survived)].into(),
-                same: 0,
+                noticed: [("codecs/av1".to_string(), 7 - waits - not_reached - survived)].into(),
+                same: 1,
+                waits,
+                of_theorems: 1,
                 not_reached,
                 survived,
                 time: BEFORE,
             };
             (path, toml::to_string(&record).unwrap())
         };
+        let of = |not_reached: usize, survived: usize| with(0, not_reached, survived);
         let gate = |files: &[(&str, String)]| gate_of(&[&[compared()], files].concat(), &suite(120, 0));
         let lack = |files: &[(&str, String)]| {
             let measured = gate(files).measured(("av1", "Codecs"), &|_| true);
@@ -1414,7 +1499,7 @@ pub mod tests {
         };
         assert_eq!(lack(&[]), "mutations: nobody has tried one of its Lean (spec 004 FR13)");
         assert_eq!(lack(&[of(0, 0)]), "");
-        for open in [of(2, 0), of(0, 2), of(1, 1)] {
+        for open in [of(2, 0), of(0, 2), of(1, 1), with(1, 1, 0)] {
             assert_eq!(lack(&[open]), "mutations: 2 of 10 are noticed by nothing");
         }
         let (_, good) = of(0, 0);

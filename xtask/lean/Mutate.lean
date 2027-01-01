@@ -7,8 +7,8 @@ import Std
 `cargo xtask mutate` runs this program on modules that are built. It parses each with Lean's own parser, which knows the syntax that the modules it imports declare, and says where one change can be made, and where a proof stands. That command
 writes a copy then in which every such place asks `Mutate.at <number>` which of the two is meant, so that one build has all changes, and a variable of the environment chooses one while the program runs (`Choose.lean`).
 
-Its standard input has a line for each file: its path, a tab, its module, a tab, and `places`, or `proofs` for one that only has to have its proofs put aside, for it is about what has places. It prints lines with tabs between the fields, in which `\t`, `\n`
-and `\\` stand for what they say. `<from>` and `<to>` are bytes of the file.
+Its standard input has a line for each file: its path, a tab, its module, a tab, and `places`, or `proofs` for one that only has to have its proofs put aside, for it is about what has places, or `tests` for such a one whose definitions and theorems are asked whether they hold. It
+prints lines with tabs between the fields, in which `\t`, `\n` and `\\` stand for what they say. `<from>` and `<to>` are bytes of the file.
 
 * `place  <number>  <module>  <declaration>  <kind>  <which of its kind there>  <line>  <from>  <to>  <step or value>  <was>  <now>`. A step that is left out has nothing there `now`.
 * `other  <module>  <from>  <to>  <now>`: a proof, and what stands there in the copy.
@@ -16,6 +16,7 @@ and `\\` stand for what they say. `<from>` and `<to>` are bytes of the file.
   of these modules, with `;` between them.
 * `constant  <module>  <declaration>  <behind its name>  <behind the command>  <its name>  <words in front of its name>  <its type>`: a declaration that the compiler takes for a value and no function. A program works it out while it starts, whatever it is asked, unless it
   is made a function that whoever needs it calls: with `_now (_ : Unit)` behind its name, and behind the command `<words> <its name> <its type> := <its name>_now ()`.
+* `of-theorems  <module>  <declaration>`: one that only theorems use: no program of these modules comes to it from its `main`, and no test uses it, and a statement or a proof has it. A run can't notice what is changed there.
 * `not-parsed  <module>  <why>`
 
 The kinds, each with what it is made of:
@@ -23,7 +24,7 @@ The kinds, each with what it is made of:
 * `condition`: `if c`, `while c`, `unless c` and `guard c`, turned around; and `a && b` with `||` and the other way round.
 * `exchange`: `a - b` as `b - a`, for each operator that isn't the same both ways, and of a comparison also the one with the border (`<` as `≤`).
 * `neighbor`: a number as the next one and the one before, `true` as `false`, a character and `none`/`some` aren't touched.
-* `bang`: `xs[i]!` that stops, as one that goes on with the default value, and `x?.getD d` as `x`'s stop: what doesn't stop where it should, or does.
+* `bang`: `x?.getD d` as `x?.get!`, which stops where there is nothing. The other way round is no place: by `getElem!_def`, `xs[i]!` is `(xs[i]?).getD default`, so no theorem can tell the two apart, and a program of ours ends where an index is outside, so no run that passes can.
 * `step`: a step of `do` that binds nothing, left out: the last one only where it has no value.
 * `return`: a `return e` moved before the step before it, which is then left out.
 * `early`: a `throw`, a `.error e` or a `.fail e`, left out where it is a step, and as the other branch where it is one of an `if`.
@@ -217,10 +218,6 @@ partial def look (stx : Syntax) : Look Unit := do
     if let (some a, some b) := (← saysOf args[0]!, ← saysOf args[2]!) then
       if a != b then own.forM fun op => add "exchange" stx s!"({b}) {op} ({a})"
       if let some (_, other) := border.find? (·.1 == kind) then add "exchange" stx s!"({a}) {other} ({b})"
-  if kind == `«term__[_]_!» then
-    -- Its words are the array, a group for the space, `[`, the index, `]` and `!`.
-    if let (some xs, some i) := (← saysOf args[0]!, ← (args.toList.drop 1).findSomeM? fun arg => if arg.isAtom || arg.getNumArgs == 0 && !arg.isIdent then return none else saysOf arg) then
-      add "bang" stx s!"(({xs})[{i}]?).getD default"
   if let some n := stx.isNatLit? then
     add "neighbor" stx (toString (n + 1))
     if n > 0 then add "neighbor" stx (toString (n - 1))
@@ -349,6 +346,46 @@ def isValue (env : Environment) (own : ConstantInfo) : IO Bool := do
   | .ok isSo => return isSo
   | .error _ => return false
 
+/-- Everything of these modules that something comes to when it runs: what its value uses, what is compiled in the place of a definition, and what runs instead of one. What only a statement or a proof has is none of it. -/
+def comesTo (env : Environment) (isHere : Name → Bool) (roots : List Name) : NameSet := Id.run do
+  let mut seen : NameSet := {}
+  let mut open_ := roots
+  while !open_.isEmpty do
+    let name := open_.head!
+    open_ := open_.tail!
+    if seen.contains name || !isHere name then continue
+    seen := seen.insert name
+    let instead := (Compiler.getImplementedBy? env name).toList
+    open_ := Compiler.mkUnsafeRecName name :: instead ++ open_
+    match env.find? name with
+    | some (.defnInfo own) => open_ := own.value.getUsedConstants.toList ++ open_
+    | some (.opaqueInfo own) => open_ := own.value.getUsedConstants.toList ++ open_
+    -- The values that fields have when nobody says another one are definitions of their own.
+    | some (.ctorInfo own) => open_ := own.induct :: open_
+    | _ => pure ()
+  return seen
+
+/-- The declarations of these modules that only theorems use, by their names as they are written (spec 004 FR13). `isTest` says it of a module. -/
+def ofTheorems (env : Environment) (modules : List (Name × Bool)) : NameSet := Id.run do
+  let here : NameSet := modules.foldl (fun all (module, _) => all.insert module) {}
+  let of (name : Name) : Option Name := (env.getModuleIdxFor? name).bind fun index => env.header.moduleNames[index.toNat]?
+  let isHere (name : Name) : Bool := (of name).any here.contains
+  let constants (isOne : Name × Bool → Bool) : List (Name × ConstantInfo) := (modules.filter isOne).flatMap fun (module, _) =>
+    match (env.getModuleIdx? module).bind fun index => env.header.moduleData[index.toNat]? with
+    | some data => data.constNames.toList.zip data.constants.toList
+    | none => []
+  -- A test is asked whether it holds, and its statement is what runs then.
+  let ofTests := (constants (·.2)).flatMap fun (name, own) => name :: (if own matches .thmInfo _ then own.type.getUsedConstants.toList else [])
+  let mains := (constants fun _ => true).filterMap fun (name, _) => if name == `main then some name else none
+  let asked := comesTo env isHere (mains ++ ofTests)
+  let mut found : NameSet := {}
+  for (_, own) in constants fun _ => true do
+    let .thmInfo proved := own | continue
+    for name in proved.type.getUsedConstants ++ proved.value.getUsedConstants do
+      if isHere name && !asked.contains name then found := found.insert name
+  -- And what these are made of.
+  return (comesTo env isHere found.toList).filter fun name => !asked.contains name
+
 /-- What would break a line or a field. -/
 def escaped (text : String) : String :=
   text.foldl (init := "") fun out c => match c with
@@ -362,6 +399,7 @@ structure File where
   path : String
   module : String
   hasPlaces : Bool
+  isTest : Bool
 
 /-- Say what a file has. Gives the number of the next place. -/
 def run (env : Environment) (here : NameSet) (file : File) (first : Nat) : IO Nat := do
@@ -436,10 +474,16 @@ unsafe def main : IO UInt32 := do
   initSearchPath (← findSysroot)
   enableInitializersExecution
   let files ← ((← (← IO.getStdin).readToEnd).splitOn "\n" |>.filter (!·.isEmpty)).mapM fun line => match line.splitOn "\t" with
-    | [path, module, what] => return { path, module, hasPlaces := what == "places" : Mutate.File }
+    | [path, module, what] => return { path, module, hasPlaces := what == "places", isTest := what == "tests" : Mutate.File }
     | _ => throw (.userError s!"`{line}` is no file with its module")
   let env ← importModules (files.map ({ module := ·.module.toName })).toArray {} (loadExts := true)
   let mut next := 1
   let here : NameSet := files.foldl (fun all file => all.insert file.module.toName) {}
   for file in files do next ← Mutate.run env here file next
+  let ofTheorems := Mutate.ofTheorems env (files.map fun file => (file.module.toName, file.isTest))
+  for name in ofTheorems.toList do
+    if let some index := env.getModuleIdxFor? name then
+      -- Of what somebody has written, and no proof.
+      if !(env.find? name matches some (.thmInfo _)) && (Mutate.namesOf env env.header.moduleNames[index.toNat]!).any fun _ own => own == name then
+        IO.println s!"of-theorems\t{env.header.moduleNames[index.toNat]!}\t{privateToUserName name}"
   return 0

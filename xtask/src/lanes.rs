@@ -12,7 +12,7 @@ use serde::Deserialize;
 use crate::callers::Unused;
 use crate::cli::{Args, Verdict};
 use crate::coverage::{
-    self, CALLER, DEFINITION, Explains, Listed, State, THEOREM, Texts, UNSEEN, what_does_nothing,
+    self, CALLER, DEFINITION, Explains, Listed, Listing, State, THEOREM, Texts, UNSEEN, what_does_nothing,
 };
 use crate::measures::{All, Gate, Lack, Measured, Progress};
 use crate::progress;
@@ -384,6 +384,28 @@ impl Lacks {
                     lacks.of.insert(entry.clone(), Measured { entry, lacks: own, ..Measured::default() });
                 }
             }
+        }
+        lacks
+    }
+
+    /// The mutations of what else a lane has written, without these steps, as far as they are of these entries. They hold it nowhere (spec 006 FR16), and what brings them further can land wherever it is.
+    pub fn of_mutations(
+        name: &str,
+        lane: &Lane,
+        but: &[&Step],
+        all: &Listing,
+        entries: &BTreeSet<&str>,
+    ) -> Lacks {
+        let mut lacks = Lacks::default();
+        for step in lane.steps.iter().filter(|step| !but.contains(step)) {
+            let own = Lacks::of(name, step, &all.units, &all.measured).of.into_iter();
+            let is_it = |(entry, own): &(String, Measured)| {
+                own.mutations.is_some() && entries.contains(entry.as_str())
+            };
+            lacks.of.extend(own.filter(is_it).map(|(entry, own)| {
+                let only = Measured { entry: own.entry, mutations: own.mutations, ..Measured::default() };
+                (entry, only)
+            }));
         }
         lacks
     }
