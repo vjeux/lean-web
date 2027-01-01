@@ -1,0 +1,28 @@
+asked openssl 3.5.10
+5.1/6
+  {"op":"aead","name":"AEAD_AES_128_GCM","key":"00*16","iv":"07*12","aad":"0102","text":"616263"}
+    openssl {"tag":"1f8472654a5572f4b379ee4d49c03808","text":"c73a89"}
+  {"op":"aead","name":"AEAD_AES_128_GCM","key":"00*24","iv":"07*12","aad":"0102","text":"616263"}
+    openssl {"error":"ERR_CRYPTO_INVALID_KEYLEN: Invalid key length"}
+
+5.2/2
+  {"op":"aead","name":"AEAD_AES_256_GCM","key":"00*32","iv":"07*12","aad":"0102","text":"616263"}
+    openssl {"tag":"ac64241291fb90557fcd76b50c7e6b27","text":"1caacb"}
+  {"op":"aead","name":"AEAD_AES_256_GCM","key":"00*16","iv":"07*12","aad":"0102","text":"616263"}
+    openssl {"error":"ERR_CRYPTO_INVALID_KEYLEN: Invalid key length"}
+
+5.3/10
+  {"op":"aead","name":"AEAD_AES_128_CCM","key":"00*16","iv":"07*12","aad":"0102","text":"616263"}
+    openssl {"tag":"d777610f947e7fc541f03f70252dc3e4","text":"596ece"}
+  {"op":"aead","name":"AEAD_AES_128_CCM","key":"00*32","iv":"07*12","aad":"0102","text":"616263"}
+    openssl {"error":"ERR_CRYPTO_INVALID_KEYLEN: Invalid key length"}
+  {"op":"aead","name":"AEAD_AES_128_CCM_8","key":"00*16","iv":"07*12","aad":"0102","text":"616263"}
+    openssl {"tag":"aca35cf0628e7a15","text":"596ece"}
+  {"op":"aead","name":"AEAD_AES_256_CCM_8","key":"00*32","iv":"07*12","aad":"0102","text":"616263"}
+    openssl {"tag":"a297992d20821869","text":"db1fdd"}
+
+5.4/2
+  {"op":"aead","name":"AEAD_AES_256_CCM","key":"00*32","iv":"07*12","aad":"0102","text":"616263"}
+    openssl {"tag":"4adb4bfdfa07fb152beeef4992ab4b4a","text":"db1fdd"}
+  {"op":"aead","name":"AEAD_AES_256_CCM","key":"00*16","iv":"07*12","aad":"0102","text":"616263"}
+    openssl {"error":"ERR_CRYPTO_INVALID_KEYLEN: Invalid key length"}

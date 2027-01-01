@@ -1,0 +1,40 @@
+asked openssl 3.5.10
+# One lane at least.
+3.1/9
+  {"op":"argon2","kind":"id","password":"6162","salt":"07*16","lanes":0,"memory":32,"passes":1,"size":32}
+    openssl {"error":"ERR_OUT_OF_RANGE: The value of \"parameters.parallelism\" is out of range. It must be >= 1 && <= 16777215. Received 0"}
+  {"op":"argon2","kind":"id","password":"6162","salt":"07*16","lanes":1,"memory":32,"passes":1,"size":32}
+    openssl {"tag":"9c678cac6cb6ed5493f3d59730d40d72c1abbc50e23b6a599f5569e403553f60"}
+
+# A tag of 4 octets at least, and one longer than a digest of BLAKE2b.
+3.1/10
+  {"op":"argon2","kind":"i","password":"6162","salt":"07*16","lanes":1,"memory":32,"passes":1,"size":3}
+    openssl {"error":"ERR_OUT_OF_RANGE: The value of \"parameters.tagLength\" is out of range. It must be >= 4 && <= 4294967295. Received 3"}
+  {"op":"argon2","kind":"i","password":"6162","salt":"07*16","lanes":1,"memory":32,"passes":1,"size":4}
+    openssl {"tag":"dbb4b665"}
+  {"op":"argon2","kind":"d","password":"6162","salt":"07*16","lanes":1,"memory":32,"passes":1,"size":64}
+    openssl {"tag":"6f2d7f4ff8577e1bc8ec2088099a52ee01300576693cd55009faac3fe2c104105ee5bbc6b446f5db49326b020954b362eeacc09faefd97ef8f742a16f90dfc16"}
+  {"op":"argon2","kind":"d","password":"6162","salt":"07*16","lanes":1,"memory":32,"passes":1,"size":65}
+    openssl {"tag":"422f159ede9c4f03212833cd355e3782737ee354ac4874c0c6f7dc26123ae9b9f2539decba65da5a0caec5a384c9b7b089e9c3f94f26f2322a02ddf4f5a80c5fa3"}
+
+# 8 KiB for each lane, and a number of blocks that is no multiple of 4 p.
+3.1/11
+  {"op":"argon2","kind":"id","password":"6162","salt":"07*16","lanes":2,"memory":15,"passes":1,"size":32}
+    openssl {"error":"ERR_OUT_OF_RANGE: The value of \"parameters.memory\" is out of range. It must be >= 16 && <= 4294967295. Received 15"}
+  {"op":"argon2","kind":"id","password":"6162","salt":"07*16","lanes":2,"memory":16,"passes":1,"size":32}
+    openssl {"tag":"ece2cce5298b31688cdd019553c1b287c92b8fa1e93d436b3f732ea46d465186"}
+  {"op":"argon2","kind":"id","password":"6162","salt":"07*16","lanes":2,"memory":23,"passes":1,"size":32}
+    openssl {"tag":"b9430abc301662102c917cee2dfe36dcda004deff956d75524bbee1e68237856"}
+
+# One pass at least.
+3.1/13
+  {"op":"argon2","kind":"i","password":"6162","salt":"07*16","lanes":1,"memory":32,"passes":0,"size":32}
+    openssl {"error":"ERR_OUT_OF_RANGE: The value of \"parameters.passes\" is out of range. It must be >= 1 && <= 4294967295. Received 0"}
+  {"op":"argon2","kind":"i","password":"6162","salt":"07*16","lanes":1,"memory":32,"passes":2,"size":32}
+    openssl {"tag":"253c2ac99a99a13be1caadd1650f12ae99c7c50721388892a0047a2265bc9980"}
+
+3.1/17
+  {"op":"argon2","kind":"id","password":"6162","salt":"07*16","lanes":1,"memory":32,"passes":1,"size":32,"secret":"01*8","data":"02*9"}
+    openssl {"tag":"36d2aa89eaba62dfd0fd8fe75dd128456626ece12f73098f258ceacc13977585"}
+  {"op":"argon2","kind":"id","password":"6162","salt":"07*16","lanes":1,"memory":32,"passes":1,"size":32,"secret":"01*8"}
+    openssl {"tag":"3b889591b4171b5dd88b6cf938bfa8d3f4861306fe3ac4d52c7800d206c11224"}

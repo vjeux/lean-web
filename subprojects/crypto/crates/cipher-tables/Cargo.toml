@@ -1,0 +1,23 @@
+[package]
+name = "cipher-tables"
+description = "The tables of block ciphers and hash functions, from the texts that print them: ARIA, Camellia, SM4, Triple DES, BLAKE2, RIPEMD-160 and SM3 (spec 063 FR1, FR19)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[package.metadata.gen]
+writes = "lean/Crypto/Cipher/Gen/"
+reads = [
+  "rfc3713", "rfc5794", "rfc7693", "sp800-67", "sm3", "sm4", "ripemd160", "adobe-core14-metrics", "adobe-glyph-list", "encoding",
+]
+
+[dependencies]
+anyhow.workspace = true
+generated.workspace = true
+pdf-text = { path = "../../../../crates/pdf-text" }
+versions.workspace = true
+
+[lints]
+workspace = true

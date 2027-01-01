@@ -6,13 +6,14 @@
 use std::collections::BTreeMap;
 
 use anyhow::{Context as _, Result, bail, ensure};
-use conformance::{Asked, Case, Inputs, Over, Status, Suite, Verdict};
+use conformance::{Asked, Case, Cause, Inputs, Over, Status, Suite, Verdict};
 use serde_json::{Value, json};
 
 use crate::ascii_der;
 use crate::files;
 use crate::jose;
 use crate::judge::{judge, no_result};
+use crate::worked;
 
 pub struct Printed;
 
@@ -360,6 +361,7 @@ impl Suite for Printed {
         }
         cases.extend(labelled.iter().flat_map(of_label));
         cases.extend(jose::cases(inputs)?);
+        cases.extend(worked::cases(inputs)?);
         cases.extend(codes(&std::fs::read_to_string(inputs.directory("rfc9879")?.join("rfc9879.txt"))?)?);
         for (public, others) in PAIRS {
             for own in others {
@@ -391,6 +393,10 @@ impl Suite for Printed {
 
     fn judge(&self, case: &Case, answer: &Value) -> Verdict {
         judge(&case.expected, answer)
+    }
+
+    fn left_out(&self, _: &Inputs) -> Result<Vec<(String, Cause)>> {
+        Ok(worked::left_out())
     }
 
     /// A block in BER is a key as well, "valid, but it may not be accepted by many systems" (RFC 8410, A), and DER refuses it.

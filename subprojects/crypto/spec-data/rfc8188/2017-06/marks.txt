@@ -30,6 +30,8 @@
   The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
 2/1 reader
   The "aes128gcm" HTTP content coding indicates that a payload has been
+2/2 Crypto.Aes128Gcm.keys, Crypto.Aes.withKey
+  The AEAD_AES_128_GCM algorithm uses a 128-bit content- encryption key.
 2/3 reader
   Using this content coding requires knowledge of a key.
 2/4 reader
@@ -40,8 +42,42 @@
   Cipher agility is achieved by defining a new content- coding scheme.
 2/7 reader
   This ensures that only the HTTP Accept-Encoding header field is necessary
+2/8 Crypto.Aes128Gcm.encryptRecords, Crypto.Aes128Gcm.Header
+  The "aes128gcm" content coding uses a fixed record size.
+2/9 Crypto.Aes128Gcm.encryptRecords, Crypto.Aes128Gcm.Header
+  The final encoding consists of a header (see Section 2.1) and zero or
+2/10 Crypto.Aes128Gcm.encryptRecords, Crypto.Aes128Gcm.Header
+  The record size determines the length of each portion of plaintext that
+2/11 Crypto.Aes128Gcm.encryptRecords, Crypto.Aes128Gcm.Header
+  The record size ("rs") is included in the content-coding header (see
+2/12 Crypto.Aes128Gcm.encryptRecords, Crypto.Aes128Gcm.decryptRecords
+  +-----------+ content | data | any length up to rs-17 octets
+2/13 Crypto.Aes128Gcm.encryptRecords, Crypto.Aes128Gcm.decryptRecords
+  AEAD_AES_128_GCM produces ciphertext 16 octets longer than its input
+2/14 Crypto.Aes128Gcm.encryptRecords, Crypto.Aes128Gcm.decryptRecords
+  Therefore, the unencrypted content of each record is shorter than the
+2/15 Crypto.Aes128Gcm.decryptRecords
+  Valid records always contain at least a padding delimiter octet and a
+2/16 Crypto.Aes128Gcm.pad
+  Each record contains a single padding delimiter octet followed by any
+2/17 Crypto.Aes128Gcm.pad
+  The last record uses a padding delimiter octet set to the value 2, all
+2/18 Crypto.Aes128Gcm.unpad
+  On decryption, the padding delimiter is the last non-zero-valued octet of
+2/19 Crypto.Aes128Gcm.unpad
+  A decrypter MUST fail if the record contains no non-zero octet.
+2/20 Crypto.Aes128Gcm.unpad
+  A decrypter MUST fail if the last record contains a padding delimiter
+2/21 Crypto.Aes128Gcm.nonce
+  The nonce for each record is a 96-bit value constructed from the record
+2/22 Crypto.Aes128Gcm.nonce
+  Nonce derivation is covered in Section 2.3.
+2/23 Crypto.Aes128Gcm.decryptRecords, Crypto.Aes128Gcm.encryptRecords
+  The additional data passed to each invocation of AEAD_AES_128_GCM is a
 2/24 reader
   A consequence of this record structure is that range requests [RFC7233]
+2/25 Crypto.Aes128Gcm.decode
+  Partial records at the ends of a range cannot be decrypted.
 2/26 reader
   Thus, it is best if range requests start and end on record boundaries.
 2/27 reader
@@ -58,16 +94,36 @@
   A larger record size reduces processing and data overheads.
 2.1/1 reader
   The content coding uses a header block that includes all parameters
+2.1/2 Crypto.Aes128Gcm.Header, Crypto.Aes128Gcm.readHeader, Crypto.Aes128Gcm.Header.bytes
+  The header block is placed in the body of a message ahead of the sequence
+2.1/4 Crypto.Aes128Gcm.Header, Crypto.Aes128Gcm.readHeader, Crypto.Aes128Gcm.Header.bytes
+  salt: The "salt" parameter comprises the first 16 octets of the
 2.1/5 out it says what others may consider
   The same "salt" parameter value MUST NOT be reused for two different
+2.1/6 Crypto.Aes128Gcm.Header, Crypto.Aes128Gcm.readHeader, Crypto.Aes128Gcm.Header.bytes
+  rs: The "rs" or record size parameter contains an unsigned 32-bit integer
 2.1/7 reader
   Note that it is, therefore, impossible to exceed the 2^36-31 limit on
+2.1/8 Crypto.Aes128Gcm.Header, Crypto.Aes128Gcm.readHeader, Crypto.Aes128Gcm.Header.bytes
+  Values smaller than 18 are invalid.
+2.1/9 Crypto.Aes128Gcm.Header, Crypto.Aes128Gcm.readHeader, Crypto.Aes128Gcm.Header.bytes
+  idlen: The "idlen" parameter is an unsigned 8-bit integer that defines
+2.1/10 Crypto.Aes128Gcm.Header, Crypto.Aes128Gcm.readHeader, Crypto.Aes128Gcm.Header.bytes
+  keyid: The "keyid" parameter can be used to identify the keying material
+2.1/11 Crypto.Aes128Gcm.Header, Crypto.Aes128Gcm.readHeader, Crypto.Aes128Gcm.Header.bytes
+  This field is the length determined by the "idlen" parameter.
 2.1/12 reader
   Recipients that receive a message are expected to know how to retrieve
 2.1/13 out it says what others may consider
   A "keyid" parameter SHOULD be a UTF-8-encoded [RFC3629] string,
 2.2/1 reader
   In order to allow the reuse of keying material for multiple different
+2.2/2 Crypto.Aes128Gcm.keys
+  The content-encryption key is derived from the "salt" parameter using the
+2.2/3 Crypto.Aes128Gcm.keys
+  The value of the "salt" parameter is the salt input to the HKDF.
+2.2/4 Crypto.Aes128Gcm.keys
+  The keying material identified by the "keyid" parameter is the input-
 2.2/5 reader
   Input-keying material is expected to be provided to recipients
 2.2/6 head
@@ -76,14 +132,74 @@
   The info parameter to HKDF is set to the ASCII-encoded string
 2.2/10 reader
   Note(1): Concatenation of octet sequences is represented by the "||"
+2.2/11 Crypto.Aes128Gcm.keys
+  Note(2): The strings used here and in Section 2.3 do not include a
+2.2/12 Crypto.Aes128Gcm.keys
+  AEAD_AES_128_GCM requires a 16-octet (128-bit) content-encryption key
 2.2/13 head
   The second step of HKDF can, therefore, be simplified to the first 16
+2.3/1 Crypto.Aes128Gcm.keys, Crypto.Aes128Gcm.nonce
+  The nonce input to AEAD_AES_128_GCM is constructed for each record.
+2.3/2 Crypto.Aes128Gcm.keys, Crypto.Aes128Gcm.nonce
+  The nonce for each record is a 12-octet (96-bit) value that is derived
+2.3/3 Crypto.Aes128Gcm.keys, Crypto.Aes128Gcm.nonce
+  The input-keying material and "salt" parameter are input to HKDF with
+2.3/4 Crypto.Aes128Gcm.keys, Crypto.Aes128Gcm.nonce
+  The length (L) parameter is 12 octets.
 2.3/5 head
   The info parameter for the nonce is the ASCII-encoded string
+2.3/7 Crypto.Aes128Gcm.nonce
+  The result is combined with the record sequence number -- using exclusive
+2.3/8 Crypto.Aes128Gcm.nonce
+  The record sequence number (SEQ) is a 96-bit unsigned integer in network
 2.3/9 head
   Thus, the final nonce for each record is a 12-octet value:
 2.3/11 reader
   This nonce construction prevents removal or reordering of records.
+3/1 head
+  This section shows a few examples of the encrypted-content coding.
+3/2 reader
+  Note: All binary values in the examples in this section use base64
+3/3 reader
+  This includes the bodies of requests.
+3/4 reader
+  Whitespace and line wrapping is added to fit formatting constraints.
+3.1/1 Crypto.Aes128Gcm.encode, Crypto.Aes128Gcm.decode
+  Here, a successful HTTP GET response has been encrypted.
+3.1/2 Crypto.Aes128Gcm.encode, Crypto.Aes128Gcm.decode
+  This uses a record size of 4096 octets and no padding (just the
+3.1/3 Crypto.Aes128Gcm.encode, Crypto.Aes128Gcm.decode
+  The input- keying material is identified by an empty string (that is, the
+3.1/4 Crypto.Aes128Gcm.encode, Crypto.Aes128Gcm.decode
+  The encrypted data in this example is the UTF-8-encoded string "I am the
+3.1/5 Crypto.Aes128Gcm.encode, Crypto.Aes128Gcm.decode
+  The input-keying material is the value "yqdlZ- tYemfogSmv7Ws5PQ" (in
+3.1/6 Crypto.Aes128Gcm.encode, Crypto.Aes128Gcm.decode
+  The 54-octet content body contains a single record and is shown here
+3.1/7 Crypto.Aes128Gcm.encode, Crypto.Aes128Gcm.decode
+  HTTP/1.1 200 OK Content-Type: application/octet-stream Content-Length: 54
+3.1/8 Crypto.Aes128Gcm.encode, Crypto.Aes128Gcm.decode
+  I1BsxtFttlv3u_Oo94xnmwAAEAAA-NAVub2qFgBEuQKRapoZu-IxkIva3MEB1PD- ly8Thjg
+3.1/9 reader
+  Alternatively (and equivalently), the Content-Type header field can be
+3.1/10 head
+  Intermediate values for this example (all shown using base64url):
+3.1/11 Crypto.Aes128Gcm.keys, Crypto.Aes128Gcm.pad
+  salt (from header) = I1BsxtFttlv3u_Oo94xnmw PRK =
+3.2/1 Crypto.Aes128Gcm.encode, Crypto.Aes128Gcm.decode
+  This example shows the same message with input-keying material of
+3.2/2 Crypto.Aes128Gcm.encode, Crypto.Aes128Gcm.decode
+  In this example, the plaintext is split into records of 25 octets each
+3.2/3 Crypto.Aes128Gcm.encode, Crypto.Aes128Gcm.decode
+  The first record includes one 0x00 padding octet.
+3.2/4 Crypto.Aes128Gcm.encode, Crypto.Aes128Gcm.decode
+  This means that there are 7 octets of message in the first record and 8
+3.2/5 Crypto.Aes128Gcm.encode, Crypto.Aes128Gcm.decode
+  A key identifier of the UTF-8-encoded string "a1" is also included in the
+3.2/6 Crypto.Aes128Gcm.encode, Crypto.Aes128Gcm.decode
+  HTTP/1.1 200 OK Content-Length: 73 Content-Encoding: aes128gcm
+3.2/7 Crypto.Aes128Gcm.encode, Crypto.Aes128Gcm.decode
+  uNCkWiNYzKTnBN9ji3-qWAAAABkCYTHOG8chz_gnvgOqdGYovxyjuqRyJFjEDyoF
 4/1 reader
   This mechanism assumes the presence of a key management framework that is
 4/2 reader
@@ -108,6 +224,8 @@
   For instance, a partially delivered message cannot be cached as though it
 4.2/6 reader
   An attacker might exploit willingness to process partial messages to
+4.2/7 Crypto.Aes128Gcm.decode
+  Implementations performing processing on partial messages need to ensure
 4.3/1 reader
   Encrypting different plaintext with the same content-encryption key and
 4.3/2 reader
@@ -194,6 +312,8 @@
   Distributing non-padding data across records is recommended to avoid
 5.1/1 reader
   This memo registers the "aes128gcm" HTTP content coding in the "HTTP
+5.1/2 reader
+  o Name: aes128gcm
 5.1/3 reader
   o Description: AES-GCM encryption with a 128-bit content-encryption key
 5.1/4 reader
@@ -224,3 +344,4 @@ A/12 reader
   Where the first line represents the fixed JWE Protected Header, an empty
 A/13 reader
   The second line contains the encoded body, split into JWE Ciphertext and
+erratum_5516 reader

@@ -104,6 +104,8 @@
   Since BLAKE2 is very similar to BLAKE, we first describe the changes
 2/7 reader
   The specification is complete with elements shared with BLAKE in Appendix
+2.1/1 Crypto.Blake2.Words
+  BLAKE2b does 12 rounds, and BLAKE2s does 10 rounds, against 16 and 14
 2.1/2 reader
   Based on the security analysis performed so far, and on reasonable
 2.1/3 reader
@@ -112,6 +114,8 @@
   This change gives a direct speed-up of about 25% and 29%, respectively,
 2.1/5 reader
   Speed on short data also significantly improves.
+2.2/1 reader
+  The G function of BLAKE-512 performs four 64-bit word rotations of
 2.2/2 head
   BLAKE2b replaces 25 with 24, and 11 with 63:
 2.2/3 reader
@@ -130,22 +134,78 @@
   For an in-depth analysis of optimized implementations of rotations, we
 2.2/10 reader
   Past experiments by the BLAKE designers as well as third parties suggest
+2.3/1 Crypto.Blake2.final
+  BLAKE2 pads the last data block if and only if necessary, with null
+2.3/2 Crypto.Blake2.final
+  If the data length is a multiple of the block length, no padding byte is
 2.3/3 head
   BLAKE2 introduces finalization flags f_0 and f_1, as auxiliary inputs to
+2.3/4 Crypto.Blake2.compress
+  • The security functionality of the padding is transferred to a
+2.3/5 Crypto.Blake2.compress
+  The flag f_0 is 64-bit for BLAKE2b, and 32-bit for BLAKE2s.
+2.3/6 out nothing that a browser or Node does reaches it
+  • A second finalization flag f_1 is used to signal the last node of a
+2.3/7 out nothing that a browser or Node does reaches it
+  When processing the last block—that is, when f_0 is ff...ff—the flag
+2.3/8 Crypto.Blake2.compress
+  The finalization flags are processed by the compression function as
 2.3/9 reader
   BLAKE2s thus supports hashing of data of at most 2^{64} − 1 bytes, that
 2.3/10 reader
   The upper bound for BLAKE2b is even more ridiculous, with up to 2^{128}
+2.4/1 Crypto.Blake2.Words
+  Whereas BLAKE used 8 word constants as IV plus 16 word constants for use
 2.4/2 reader
   This saves 128 ROM bytes and 128 RAM bytes in BLAKE2b implementations,
+2.4/3 Crypto.Blake2.compress
+  The compression function initialization phase is modified to: ⎛ ⎞ ⎛
+2.4/4 Crypto.Blake2.compress
+  v_0 v_1 v_2 v_3 h_0 h_1 h_2 h_3 ⎜⎜v_4 v_5 v_6 v_7 ⎟ ⎜ h_4 h_5 h_6
+2.4/5 Crypto.Blake2.compress
+  ⎟⎠ ← ⎜⎝ ⎝v_8 v_9 v_{10} v_{11} IV_0 IV_1 IV_2 IV_3 ⎠
+2.4/6 Crypto.Blake2.compress
+  v_{12} v_{13} v_{14} v_{15} t_0 ⊕ IV_4 t_1 ⊕ IV_5 f_0 ⊕ IV_6 f_1
 2.4/7 reader
   Note the introduction of finalization flags f_0 and f_1, in place of
 2.4/8 head
   The G function of BLAKE2b is defined as:
+2.4/9 Crypto.Blake2.g, Crypto.Blake2.Words
+  a ← a + b + m_{σ_r(2i)}
+2.4/10 Crypto.Blake2.g, Crypto.Blake2.Words
+  d ← (d ⊕ a) ≫ 32
+2.4/11 Crypto.Blake2.g, Crypto.Blake2.Words
+  c ← c + d
+2.4/12 Crypto.Blake2.g, Crypto.Blake2.Words
+  b ← (b ⊕ c) ≫ 24
+2.4/13 Crypto.Blake2.g, Crypto.Blake2.Words
+  a ← a + b + m_{σ_r(2i+1)}
+2.4/14 Crypto.Blake2.g, Crypto.Blake2.Words
+  d ← (d ⊕ a) ≫ 16
+2.4/15 Crypto.Blake2.g, Crypto.Blake2.Words
+  c ← c + d
+2.4/16 Crypto.Blake2.g, Crypto.Blake2.Words
+  b ← (b ⊕ c) ≫ 63
 2.4/17 reader
   Note the aforementioned change of rotation counts.
 2.4/18 head
   Similarly, the G function of BLAKE2s is simplified to:
+2.4/19 Crypto.Blake2.g, Crypto.Blake2.Words
+  a ← a + b + m_{σ_r(2i)}
+2.4/20 Crypto.Blake2.g, Crypto.Blake2.Words
+  d ← (d ⊕ a) ≫ 16
+2.4/21 Crypto.Blake2.g, Crypto.Blake2.Words
+  c ← c + d
+2.4/22 Crypto.Blake2.g, Crypto.Blake2.Words
+  b ← (b ⊕ c) ≫ 12
+2.4/23 Crypto.Blake2.g, Crypto.Blake2.Words
+  a ← a + b + m_{σ_r(2i+1)}
+2.4/24 Crypto.Blake2.g, Crypto.Blake2.Words
+  d ← (d ⊕ a) ≫ 8
+2.4/25 Crypto.Blake2.g, Crypto.Blake2.Words
+  c ← c + d
+2.4/26 Crypto.Blake2.g, Crypto.Blake2.Words
+  b ← (b ⊕ c) ≫ 7
 2.4/27 reader
   Omitting the constants in G gives an algorithm similar to the
 2.4/28 reader
@@ -154,14 +214,22 @@
   This change saves two xors and two loads per G, that is, 16% of the total
 2.5/1 reader
   BLAKE, like SHA-1 and SHA-2, parses data blocks in the big-endian byte
+2.5/2 Crypto.Blake2.Words
+  Like MD5, BLAKE2 is little-endian, because the large majority of target
 2.5/3 reader
   Switching to little-endian may provide a slight speed-up, and often
 2.5/4 reader
   Note that in BLAKE, the counter t is composed of two words t_0 and t_1,
+2.5/5 Crypto.Blake2.Words
+  This little-endian convention is preserved in BLAKE2.
+2.6/1 Crypto.Blake2.blocks
+  The counter t counts bytes rather than bits.
 2.6/2 reader
   This simplifies implementations and reduce the risk of error, since
 2.6/3 reader
   This change increases the amount of data that can be processed by 8
+2.6/4 reader
+  ^3See https://131002.net/blake/toyblake.pdf.
 2.7/1 reader
   BLAKE’s predecessor LAKE [3] introduced the built-in support for a
 2.7/2 reader
@@ -170,26 +238,142 @@
   This simplifies the compression function, and saves a few instructions as
 2.7/4 reader
   Using salt-independent compression functions has only negligible, and
+2.8/1 Crypto.Blake2.final
+  The parameter block of BLAKE2 is xored with the IV prior to the
+2.8/2 Crypto.Blake2.parameterBlock
+  It encodes parameters for secure tree hashing, as well as key length (in
 2.8/3 head
   The parameters are described below, and the block structure is shown in
+2.8/4 head
+  • General parameters:
+2.8/5 Crypto.Blake2.supported, Crypto.Blake2.parameterBlock
+  – Digest byte length (1 byte): an integer in [1, 64] for BLAKE2b, in
+2.8/6 Crypto.Blake2.supported, Crypto.Blake2.parameterBlock
+  – Key byte length (1 byte): an integer in [0, 64] for BLAKE2b, in [0,
+2.8/7 Crypto.Blake2.supported, Crypto.Blake2.parameterBlock
+  – Salt (16 or 8 bytes): an arbitrary string of 16 bytes for BLAKE2b,
+2.8/8 Crypto.Blake2.supported, Crypto.Blake2.parameterBlock
+  – Personalization (16 or 8 bytes): an arbitrary string of 16 bytes for
 2.8/9 head
   • Tree hashing parameters:
+2.8/10 Crypto.Blake2.parameterBlock
+  – Fanout (1 byte): an integer in [0, 255] (set to 0 if unlimited, and
+2.8/11 Crypto.Blake2.parameterBlock
+  – Maximal depth (1 byte): an integer in [1, 255] (set to 255 if
+2.8/12 Crypto.Blake2.parameterBlock
+  – Leaf maximal byte length (4 bytes): an integer in [0, 2^{32} − 1],
+2.8/13 Crypto.Blake2.parameterBlock
+  – Node offset (8 or 6 bytes): an integer in [0, 2^{64} −1] for
+2.8/14 Crypto.Blake2.parameterBlock
+  – Node depth (1 byte): an integer in [0, 255] (set to 0 for the leaves,
+2.8/15 Crypto.Blake2.parameterBlock
+  – Inner hash byte length (1 byte): an integer in [0, 64] for BLAKE2b,
+2.8/16 Crypto.Blake2.parameterBlock
+  This is 50 bytes in total for BLAKE2b, and 32 bytes for BLAKE2s.
+2.8/17 Crypto.Blake2.parameterBlock
+  Any bytes left are reserved for future and/or application-specific use,
+2.8/18 Crypto.Blake2.parameterBlock
+  Values spanning more than one byte are written in little-endian.
 2.8/19 reader
   Note that tree hashing may be keyed, in which case leaf instances hash
+2.8/20 Crypto.Blake2.parameterBlock
+  Offset 0 1 2 3
+2.8/21 Crypto.Blake2.parameterBlock
+  0 Digest length Key length Fanout Depth 4 Leaf length
+2.8/22 Crypto.Blake2.parameterBlock
+  8
+2.8/23 Crypto.Blake2.parameterBlock
+  Node offset
+2.8/24 Crypto.Blake2.parameterBlock
+  12
+2.8/25 Crypto.Blake2.parameterBlock
+  16 Node depth Inner length RFU
+2.8/26 Crypto.Blake2.parameterBlock
+  20
+2.8/27 Crypto.Blake2.parameterBlock
+  24 RFU
+2.8/28 Crypto.Blake2.parameterBlock
+  28 32
+2.8/29 Crypto.Blake2.parameterBlock
+  . . . Salt
+2.8/30 Crypto.Blake2.parameterBlock
+  44 48
+2.8/31 Crypto.Blake2.parameterBlock
+  . . . Personalization
+2.8/32 Crypto.Blake2.parameterBlock
+  60
 2.8/33 head
   Table 1: BLAKE2b parameter block structure (offsets in bytes).
+2.8/34 Crypto.Blake2.parameterBlock
+  Offset 0 1 2 3
+2.8/35 Crypto.Blake2.parameterBlock
+  0 Digest length Key length Fanout Depth 4 Leaf length 8 Node offset 12
+2.8/36 Crypto.Blake2.parameterBlock
+  16
+2.8/37 Crypto.Blake2.parameterBlock
+  Salt
+2.8/38 Crypto.Blake2.parameterBlock
+  20 24
+2.8/39 Crypto.Blake2.parameterBlock
+  Personalization
+2.8/40 Crypto.Blake2.parameterBlock
+  28
 2.8/41 head
   Table 2: BLAKE2s parameter block structure (offsets in bytes).
 2.8/42 reader
   Example parameter block of BLAKE2b.
+2.8/43 Crypto.Test.Symmetric.blake2_parameter_blocks
+  We take as example an instance of BLAKE2b with
+2.8/44 Crypto.Test.Symmetric.blake2_parameter_blocks
+  • 64-byte digests, that is, with parameter digest length set to 40,
+2.8/45 Crypto.Test.Symmetric.blake2_parameter_blocks
+  • a 256-bit key, that is, with the parameter key length set to 20,
+2.8/46 Crypto.Test.Symmetric.blake2_parameter_blocks
+  • a salt set to the all-55 string,
+2.8/47 Crypto.Test.Symmetric.blake2_parameter_blocks
+  • a personalization set to the all-ee string.
+2.8/48 Crypto.Test.Symmetric.blake2_parameter_blocks
+  BLAKE2b hashes data sequentially, thus tree parameters are set to the
 2.8/49 head
   The parameter block for this instance of BLAKE2b is thus the following^4:
+2.8/50 Crypto.Test.Symmetric.blake2_parameter_blocks
+  40200101 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+2.8/51 Crypto.Test.Symmetric.blake2_parameter_blocks
+  55555555 55555555 55555555 55555555 eeeeeeee eeeeeeee eeeeeeee eeeeeeee
 2.8/52 reader
   Example parameter block of BLAKE2s.
+2.8/53 Crypto.Test.Symmetric.blake2_parameter_blocks
+  We take as example an instance of BLAKE2s with
+2.8/54 Crypto.Test.Symmetric.blake2_parameter_blocks
+  • 32-byte digests, that is, with parameter digest length set to 20,
+2.8/55 Crypto.Test.Symmetric.blake2_parameter_blocks
+  • no key, that is, with the parameter key length set to 00,
+2.8/56 Crypto.Test.Symmetric.blake2_parameter_blocks
+  • no salt, and no personalization, that is, with all respective bytes
+2.8/57 Crypto.Test.Symmetric.blake2_parameter_blocks
+  BLAKE2s hashes data sequentially, thus tree parameters are set to the
+2.8/58 Crypto.Test.Symmetric.blake2_parameter_blocks
+  The parameter block for this instance of BLAKE2s is thus
+2.8/59 Crypto.Test.Symmetric.blake2_parameter_blocks
+  20000101 00000000 00000000 00000000 00000000 00000000 00000000 00000000
 2.9/1 head
   When keyed (that is, when the field key length is non-zero), BLAKE2 sets
+2.9/2 Crypto.Blake2.final, Crypto.Blake2.blocks
+  • The counter t includes the 64 (or 128) bytes of the key block,
+2.9/3 Crypto.Blake2.final, Crypto.Blake2.blocks
+  • When hashing the empty message with a key, BLAKE2b and BLAKE2s make
 2.9/4 reader
   ^4For readability we add a space between each 4-byte block, however the
+2.9/5 out nothing that a browser or Node does reaches it
+  3:0
+2.9/6 out nothing that a browser or Node does reaches it
+  2:0
+2.9/7 out nothing that a browser or Node does reaches it
+  2:0 2:1
+2.9/8 out nothing that a browser or Node does reaches it
+  1:0 1:1 1:0 1:1 1:2
+2.9/9 out nothing that a browser or Node does reaches it
+  0:0 0:1 0:2 0:0 0:1 0:2 0:3 0:4
 2.9/10 reader
   (a) Hashing 3 blocks: the tree has depth 3.
 2.9/11 reader
@@ -526,13 +710,89 @@
   Springer, 2009.
 A/1 reader
   To make the document self-contained, we complete the specification of
+A/2 Crypto.Blake2.Words
+  Recall that BLAKE2b works with 64-bit words, and BLAKE2s works with
+A.1/1 Crypto.Blake2.final, Crypto.Blake2.blocks
+  BLAKE2b supports data of any byte length 0 ≤ ℓ < 2^{128}.
+A.1/2 Crypto.Blake2.final, Crypto.Blake2.blocks
+  Data is first padded as per §§2.3 to form a sequence of N =
+A.1/5 Crypto.Blake2.final, Crypto.Blake2.blocks
+  , m^{N−1}, and then hashed by doing
+A.1/6 Crypto.Blake2.final, Crypto.Blake2.blocks
+  h^0 ← IV ⊕ P for i = 0, . . . , N − 1
+A.1/7 Crypto.Blake2.final, Crypto.Blake2.blocks
+  h^{i+1} ← compress(h^i, m^i, ℓ^i)
+A.1/8 Crypto.Blake2.final, Crypto.Blake2.blocks
+  return h^N
+A.1/9 Crypto.Blake2.final, Crypto.Blake2.blocks
+  where ℓ^i denotes the number of data bytes in m^0, m_1, .
 A.1/12 head
   , m^i (that is, not counting any padding byte), P is the parameter block
+A.1/13 Crypto.Blake2.Words
+  IV_0 = 6a09e667f3bcc908 IV_1 = bb67ae8584caa73b IV_2 = 3c6ef372fe94f82b
+A.1/14 Crypto.Blake2.compress
+  The compression function compress takes as input
+A.1/15 Crypto.Blake2.compress
+  • a 64-byte chain value h = h_0, . . . , h_7
+A.1/16 Crypto.Blake2.compress
+  • a 128-byte message block m = m_0, . . . , m_{15}
+A.1/17 Crypto.Blake2.compress
+  • a counter t = t_0, t_1, and finalization flags f_0, f_1
+A.1/18 Crypto.Blake2.compress
+  First, compress initializes a 16-word internal state v_0, . . . , v_{15}
+A.1/19 Crypto.Blake2.compress
+  v_0 v_1 v_2 v_3 h_0 h_1 h_2 h_3 ⎜⎜v_4 v_5 v_6 v_7 ⎟ ⎜ h_4 h_5 h_6
+A.1/20 Crypto.Blake2.compress
+  ⎟⎠ ← ⎜⎝ ⎝v_8 v_9 v_{10} v_{11} IV_0 IV_1 IV_2 IV_3 ⎠
+A.1/21 Crypto.Blake2.compress
+  v_{12} v_{13} v_{14} v_{15} t_0 ⊕ IV_4 t_1 ⊕ IV_5 f_0 ⊕ IV_6 f_1
+A.1/22 Crypto.Blake2.compress
+  where f_0 and f_1 are the finalization flags defined in §§2.3.
+A.1/23 Crypto.Blake2.round
+  The internal state v is then transformed through a sequence of 12 rounds,
+A.1/24 Crypto.Blake2.round
+  G_0(v_0 , v_4 , v_8 , v_{12}) G_1(v_1 , v_5 , v_9 , v_{13}) G_2(v_2 , v_6
+A.1/25 Crypto.Blake2.round
+  G_4(v_0 , v_5 , v_{10}, v_{15}) G_5(v_1 , v_6 , v_{11}, v_{12}) G_6(v_2 ,
 A.1/26 reader
   That is, a round applies a G function to each of the columns in parallel,
+A.1/27 Crypto.Blake2.g
+  The G function of BLAKE2b is defined in §§2.4, and uses the constants
+A.1/28 Crypto.Blake2.sigma
+  σ_0 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 σ_1 14 10 4 8 9 15 13 6 1 12
 A.1/29 head
   Table 5: Permutations of {0, .
+A.1/32 Crypto.Blake2.sigma
+  , 15} used by the BLAKE2 functions.
+A.1/33 Crypto.Blake2.compress
+  After the 12 rounds, the new chain value h_0^′, .
+A.1/36 Crypto.Blake2.compress
+  , h_7^′ is defined as
+A.1/37 Crypto.Blake2.compress
+  h_0^′ ← h_0 ⊕ v_0 ⊕ v_8
+A.1/38 Crypto.Blake2.compress
+  h_1^′ ← h_1 ⊕ v_1 ⊕ v_9
+A.1/39 Crypto.Blake2.compress
+  h_2^′ ← h_2 ⊕ v_2 ⊕ v_{10}
+A.1/40 Crypto.Blake2.compress
+  h_3^′ ← h_3 ⊕ v_3 ⊕ v_{11}
+A.1/41 Crypto.Blake2.compress
+  h_4^′ ← h_4 ⊕ v_4 ⊕ v_{12}
+A.1/42 Crypto.Blake2.compress
+  h_5^′ ← h_5 ⊕ v_5 ⊕ v_{13}
+A.1/43 Crypto.Blake2.compress
+  h_6^′ ← h_6 ⊕ v_6 ⊕ v_{14}
+A.1/44 Crypto.Blake2.compress
+  h_7^′ ← h_7 ⊕ v_7 ⊕ v_{15}
 A.1/45 reader
   Note the absence of the salt, compared to BLAKE.
+A.2/1 Crypto.Blake2.final, Crypto.Blake2.Words
+  BLAKE2s supports data of any byte length 0 ≤ ℓ < 2^{64}.
+A.2/2 Crypto.Blake2.final, Crypto.Blake2.Words
+  It works similarly to BLAKE2b, but on 32-bit words instead of 64-bit
 A.2/3 head
   BLAKE2s uses the following IV:
+A.2/4 Crypto.Blake2.Words, Crypto.Blake2.g
+  IV_0 = 6a09e667 IV_1 = bb67ae85 IV_2 = 3c6ef372 IV_3 = a54ff53a IV_4 =
+A.2/5 Crypto.Blake2.Words, Crypto.Blake2.g
+  BLAKE2s does 10 rounds, and uses the G function defined in §§2.4.

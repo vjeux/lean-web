@@ -1,0 +1,28 @@
+asked openssl 3.5.10
+# A nonce has no more than 120 bits. One of no octet is not for the named algorithms (3.1), and OpenSSL has none.
+4.2/3
+  {"op":"wide cipher","cipher":"aes","mode":"ocb","key":"00*16","iv":"07*0","aad":"0102","text":"616263","tag size":16}
+    openssl {"error":"ERR_CRYPTO_INVALID_IV: Invalid initialization vector"}
+  {"op":"wide cipher","cipher":"aes","mode":"ocb","key":"00*16","iv":"07*1","aad":"0102","text":"616263","tag size":16}
+    openssl {"tag":"2aca5880fbe47225e346f3a189ce49c7","text":"4b0fbe"}
+  {"op":"wide cipher","cipher":"aes","mode":"ocb","key":"00*16","iv":"07*12","aad":"0102","text":"616263","tag size":16}
+    openssl {"tag":"81c1cf0cdc87540b7bafb61470c6c1a0","text":"d37b65"}
+  {"op":"wide cipher","cipher":"aes","mode":"ocb","key":"00*16","iv":"07*15","aad":"0102","text":"616263","tag size":16}
+    openssl {"tag":"fc1ec64da2c90e4a9dfea8e086328137","text":"93cf0b"}
+  {"op":"wide cipher","cipher":"aes","mode":"ocb","key":"00*16","iv":"07*16","aad":"0102","text":"616263","tag size":16}
+    openssl {"error":"ERR_CRYPTO_INVALID_IV: Invalid initialization vector"}
+
+# A tag has up to 128 bits.
+3/6
+  {"op":"wide cipher","cipher":"aes","mode":"ocb","key":"00*16","iv":"07*12","aad":"0102","text":"616263","tag size":0}
+    openssl {"error":"ERR_CRYPTO_INVALID_STATE: Invalid state for operation setAAD"}
+  {"op":"wide cipher","cipher":"aes","mode":"ocb","key":"00*16","iv":"07*12","aad":"0102","text":"616263","tag size":1}
+    openssl {"tag":"18","text":"726dca"}
+  {"op":"wide cipher","cipher":"aes","mode":"ocb","key":"00*16","iv":"07*12","aad":"0102","text":"616263","tag size":8}
+    openssl {"tag":"6e042966918fa2b3","text":"060415"}
+  {"op":"wide cipher","cipher":"aes","mode":"ocb","key":"00*16","iv":"07*12","aad":"0102","text":"616263","tag size":15}
+    openssl {"tag":"c9361c4982e90b75b28b294b968b0b","text":"65f5ae"}
+  {"op":"wide cipher","cipher":"aes","mode":"ocb","key":"00*16","iv":"07*12","aad":"0102","text":"616263","tag size":16}
+    openssl {"tag":"81c1cf0cdc87540b7bafb61470c6c1a0","text":"d37b65"}
+  {"op":"wide cipher","cipher":"aes","mode":"ocb","key":"00*16","iv":"07*12","aad":"0102","text":"616263","tag size":17}
+    openssl {"error":"ERR_CRYPTO_INVALID_AUTH_TAG: Invalid authentication tag length: 17"}

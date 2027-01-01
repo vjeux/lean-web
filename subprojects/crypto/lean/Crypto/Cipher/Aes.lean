@@ -371,4 +371,60 @@ def withKey (key : ByteArray) : Option BlockCipher :=
       decrypt_encrypt := fun b => by simp [reversed, invCipher_cipher]
       encrypt_decrypt := fun b => by simp [reversed, cipher_invCipher] }
 
+/-! ## The equivalent inverse cipher (5.3.5) -/
+
+/-- The modified key schedule dw of KEYEXPANSIONEIC() (Algorithm 5), here from the last round key to the first: INVMIXCOLUMNS() on all but the first and the last one. -/
+def invSchedule : List State → List State
+  | [] => []
+  | k :: ks => k :: inner ks
+where
+  inner : List State → List State
+    | [] => []
+    | [k] => [k]
+    | k :: ks => k.invMixColumns :: inner ks
+
+/-- The rounds of EQINVCIPHER() (Algorithm 4, lines 4 to 12), in the order of those of CIPHER(). -/
+def eqInvRounds : List State → State → State
+  | [], s => s
+  | [k], s => (s.invSubBytes.invShiftRows).addRoundKey k
+  | k :: ks, s => eqInvRounds ks ((s.invSubBytes.invShiftRows.invMixColumns).addRoundKey k)
+
+/-- EQINVCIPHER() (Algorithm 4), with the modified schedule from the last round key to the first. -/
+def eqInvCipher (schedule : List State) (s : State) : State :=
+  match schedule with
+  | [] => s
+  | k :: ks => eqInvRounds ks (s.addRoundKey k)
+
+/-- The state that a ciphertext is decrypted to in this way, with the schedule of a key for so many rounds. -/
+def eqInvBlock (key : ByteArray) (rounds : Nat) (b : Block) : Block := (eqInvCipher (invSchedule (expandKey key rounds).reverse) (.ofBlock b)).toBlock
+
+/-- INVSUBBYTES() and INVSHIFTROWS() can change places. -/
+theorem State.invShiftRows_invSubBytes (s : State) : s.invShiftRows.invSubBytes = s.invSubBytes.invShiftRows := by
+  simp only [State.invShiftRows, State.invSubBytes, Word.invSub]
+
+theorem Word.invMix_xor (v w : Word) : (v.xor w).invMix = v.invMix.xor w.invMix := by
+  simp only [Word.invMix, Word.xor, times_xor, Word.mk.injEq]
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> simp only [UInt8.xor_assoc, xor_left_comm, UInt8.xor_comm]
+
+/-- INVMIXCOLUMNS() is linear. -/
+theorem State.invMixColumns_addRoundKey (s k : State) : (s.addRoundKey k).invMixColumns = s.invMixColumns.addRoundKey k.invMixColumns := by
+  simp [State.invMixColumns, State.addRoundKey, Word.invMix_xor]
+
+/-- spec 063 FR5: the equivalent inverse cipher is the inverse cipher (5.3.5). -/
+theorem eqInvCipher_eq (reversed : List State) (s : State) : eqInvCipher (invSchedule reversed) s = invCipher reversed s := by
+  have inner (ks : List State) (s : State) : eqInvRounds (invSchedule.inner ks) s = invRounds ks s := by
+    induction ks generalizing s with
+    | nil => rfl
+    | cons k ks ih =>
+      cases ks with
+      | nil => simp [invSchedule.inner, eqInvRounds, invRounds, State.invShiftRows_invSubBytes]
+      | cons k' ks =>
+        have more : invSchedule.inner (k' :: ks) ≠ [] := by cases ks <;> simp [invSchedule.inner]
+        rw [show invSchedule.inner (k :: k' :: ks) = k.invMixColumns :: invSchedule.inner (k' :: ks) from rfl]
+        rw [eqInvRounds.eq_3 _ _ _ more, ih, show invRounds (k :: k' :: ks) s = invRounds (k' :: ks) ((s.invShiftRows.invSubBytes).addRoundKey k).invMixColumns from rfl,
+          State.invMixColumns_addRoundKey, State.invShiftRows_invSubBytes]
+  cases reversed with
+  | nil => rfl
+  | cons k ks => rw [invSchedule, eqInvCipher, inner, invCipher]
+
 end Crypto.Aes

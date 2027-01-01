@@ -140,11 +140,19 @@ def keyAgreement (r : Json) : Answer := do
 def hmacId (hash : String) : Option (List Nat) :=
   ([("SHA-1", 7), ("SHA-224", 8), ("SHA-256", 9), ("SHA-384", 10), ("SHA-512", 11), ("SHA-512/224", 12), ("SHA-512/256", 13)].lookup hash).map fun n => [1, 2, 840, 113549, 2, n]
 
-/-- PBES2's parameters, each by its name; the function is HMAC with the hash function `hash`. -/
+/-- PBES2's parameters, each by its name: PBKDF2 with HMAC of the hash function `hash`, or scrypt where `block size` is there; and the cipher, which is AES if `cipher` does not say another one. -/
 def passwordParameters (r : Json) : Except String (Option Pbes2Parameters) := do
-  let prf := hmacId (← string r "hash")
-  let (salt, iterations, keyLength, iv) := (← bytes r "salt", ← nat r "iterations", ← nat r "key length", ← bytes r "iv")
-  return prf.bind fun prf => if iv.size = 16 then some { derivation := { salt, iterations, prf }, keyLength, iv := Block.read iv 0 } else none
+  let (salt, keyLength, iv) := (← bytes r "salt", ← nat r "key length", ← bytes r "iv")
+  let derivation : Option Derivation ← match nat? r "block size" with
+    | some blockSize => pure (some (.scrypt { salt, cost := ← nat r "iterations", blockSize, parallelism := ← nat r "parallelism" }))
+    | none =>
+      let iterations ← nat r "iterations"
+      pure ((hmacId (← string r "hash")).map fun prf => .pbkdf2 { salt, iterations, prf })
+  let cipher : Option PasswordCipher := match (r.field? "cipher").bind Json.str? with
+    | none => some (.of128 .aes keyLength)
+    | some "des-ede3" => if keyLength = 24 then some .desEde3 else none
+    | some name => (Blocks128.named name).map (.of128 · keyLength)
+  return do return { derivation := ← derivation, cipher := ← cipher, iv }
 
 /-- A private key under a password (RFC 5958, 3): `key` in any format, and the parameters of PBES2. -/
 def keyEncryption (r : Json) : Answer := do

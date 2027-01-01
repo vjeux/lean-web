@@ -1,0 +1,21 @@
+asked openssl 3.5.10
+# A key of 1 to 64 octets for BLAKE2b and to 32 for BLAKE2s, and a digest of as many. OpenSSL's BLAKE2 by itself has no key, so it says nothing of one without octets.
+2.1/2
+  {"op":"blake2","function":"BLAKE2b","key":"07*1","message":"616263","size":64}
+    openssl {"digest":"6a4ca5b72af2591a63ab5f01e251384f993f3ba1cf82ff0cbe29c60bb0aac3ae217f9d4e703cb6bfeeefebe61f273f7a075532a1361424d5d6be8315cdc294a7"}
+  {"op":"blake2","function":"BLAKE2b","key":"07*64","message":"616263","size":64}
+    openssl {"digest":"aef6837f6dffd42bb500ce574a512de1f1cb03a6023e3b8eca6285e8993d8b57c9deb1c380cb6581908b0e4c7b1efcd48c15631fd46b480814f2a719d95de05f"}
+  {"op":"blake2","function":"BLAKE2b","key":"07*65","message":"616263","size":64}
+    openssl {"error":"ERR_OSSL_INVALID_KEY_LENGTH: error:1C800069:Provider routines::invalid key length"}
+  {"op":"blake2","function":"BLAKE2b","key":"07*1","message":"616263","size":1}
+    openssl {"digest":"73"}
+  {"op":"blake2","function":"BLAKE2b","key":"07*1","message":"616263","size":65}
+    openssl {"error":"ERR_OSSL_NOT_XOF_OR_INVALID_LENGTH: error:1C800071:Provider routines::not xof or invalid length"}
+  {"op":"blake2","function":"BLAKE2s","key":"07*32","message":"616263","size":32}
+    openssl {"digest":"a7bcf1900a3f3b084ad27e6aa74771ed66ac3e94d7489967d692118532d2fc2a"}
+  {"op":"blake2","function":"BLAKE2s","key":"07*33","message":"616263","size":32}
+    openssl {"error":"ERR_OSSL_INVALID_KEY_LENGTH: error:1C800069:Provider routines::invalid key length"}
+  {"op":"blake2","function":"BLAKE2s","key":"07*1","message":"616263","size":33}
+    openssl {"error":"ERR_OSSL_NOT_XOF_OR_INVALID_LENGTH: error:1C800071:Provider routines::not xof or invalid length"}
+  {"op":"blake2","function":"BLAKE2s","key":"07*16","message":"616263","size":16}
+    openssl {"digest":"7baf2099bb3cab6377f4ac9d1d2946a3"}

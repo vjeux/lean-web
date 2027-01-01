@@ -178,7 +178,7 @@ license = "CC-BY-4.0; BSD-3-Clause for portions in source code"
 
 [encoding]
 title = "Encoding Standard"
-used-by = ["gen", "conformance codecs/notation", "conformance pdf/jpx", "conformance pdf/pages", "conformance crypto/modules", "conformance crypto/x509"]
+used-by = ["gen", "conformance codecs/notation", "conformance pdf/jpx", "conformance pdf/pages", "conformance crypto/modules", "conformance crypto/x509", "conformance crypto/printed"]
 latest = { page = "https://encoding.spec.whatwg.org/review-drafts/", pattern = '"{version}/"' }
 
 [encoding.without]
@@ -2795,7 +2795,7 @@ license = "the Internet Society's, which permits copying it and implementing it 
 
 [rfc3217]
 title = "RFC 3217, Triple-DES and RC2 Key Wrapping"
-used-by = ["gen", "coverage", "conformance crypto/modules"]
+used-by = ["gen", "coverage", "conformance crypto/modules", "conformance crypto/printed"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc3217.versions.2001-12]
@@ -2875,7 +2875,7 @@ license = "the Internet Society's, which permits copying it and implementing it 
 
 [rfc3713]
 title = "RFC 3713, A Description of the Camellia Encryption Algorithm"
-used-by = ["gen", "coverage", "conformance crypto/modules"]
+used-by = ["gen", "coverage", "conformance crypto/modules", "conformance crypto/printed"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc3713.versions.2004-04]
@@ -2995,7 +2995,7 @@ license = "BCP 78's, which permits copying it and implementing it (\"Full Copyri
 
 [rfc5297]
 title = "RFC 5297, Synthetic Initialization Vector (SIV) Authenticated Encryption Using the Advanced Encryption Standard (AES)"
-used-by = ["coverage"]
+used-by = ["coverage", "conformance crypto/printed"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc5297.versions.2008-10]
@@ -3035,7 +3035,7 @@ license = "IETF Trust's Legal Provisions (its section \"Copyright Notice\")"
 
 [rfc5649]
 title = "RFC 5649, Advanced Encryption Standard (AES) Key Wrap with Padding Algorithm"
-used-by = ["gen", "coverage", "conformance crypto/modules"]
+used-by = ["gen", "coverage", "conformance crypto/modules", "conformance crypto/printed"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc5649.versions.2009-08]
@@ -3085,7 +3085,7 @@ license = "IETF Trust's Legal Provisions, with Simplified BSD for code (its sect
 
 [rfc5794]
 title = "RFC 5794, A Description of the ARIA Encryption Algorithm"
-used-by = ["gen", "coverage", "conformance crypto/modules"]
+used-by = ["gen", "coverage", "conformance crypto/modules", "conformance crypto/printed"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc5794.versions.2010-03]
@@ -3145,7 +3145,7 @@ license = "IETF Trust's Legal Provisions, with Simplified BSD for code (its sect
 
 [rfc6070]
 title = "RFC 6070, PKCS #5: Password-Based Key Derivation Function 2 (PBKDF2) Test Vectors"
-used-by = ["coverage"]
+used-by = ["coverage", "conformance crypto/printed"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc6070.versions.2011-01]
@@ -3205,7 +3205,7 @@ license = "IETF Trust's Legal Provisions, with Simplified BSD for code (its sect
 
 [rfc7253]
 title = "RFC 7253, The OCB Authenticated-Encryption Algorithm"
-used-by = ["coverage"]
+used-by = ["coverage", "conformance crypto/printed"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc7253.versions.2014-05]
@@ -3295,7 +3295,7 @@ license = "IETF Trust's Legal Provisions, with Simplified BSD for code (its sect
 
 [rfc7693]
 title = "RFC 7693, The BLAKE2 Cryptographic Hash and Message Authentication Code (MAC)"
-used-by = ["gen", "coverage", "conformance crypto/modules"]
+used-by = ["gen", "coverage", "conformance crypto/modules", "conformance crypto/printed"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc7693.versions.2015-11]
@@ -3315,7 +3315,7 @@ license = "IETF Trust's Legal Provisions (its section \"Copyright Notice\")"
 
 [rfc7914]
 title = "RFC 7914, The scrypt Password-Based Key Derivation Function"
-used-by = ["gen", "coverage", "conformance crypto/modules"]
+used-by = ["gen", "coverage", "conformance crypto/modules", "conformance crypto/printed"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc7914.versions.2016-08]
@@ -3385,7 +3385,7 @@ license = "IETF Trust's Legal Provisions, with Simplified BSD for code (its sect
 
 [rfc8188]
 title = "RFC 8188, Encrypted Content-Encoding for HTTP"
-used-by = ["coverage"]
+used-by = ["coverage", "conformance crypto/printed"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc8188.versions.2017-06]
@@ -3405,7 +3405,7 @@ license = "IETF Trust's Legal Provisions, with Simplified BSD for code (its sect
 
 [rfc8291]
 title = "RFC 8291, Message Encryption for Web Push"
-used-by = ["coverage"]
+used-by = ["coverage", "conformance crypto/printed"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc8291.versions.2017-11]
@@ -3425,7 +3425,7 @@ license = "IETF Trust's Legal Provisions, with Simplified BSD for code (its sect
 
 [rfc8439]
 title = "RFC 8439, ChaCha20 and Poly1305 for IETF Protocols"
-used-by = ["coverage"]
+used-by = ["coverage", "conformance crypto/printed"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc8439.versions.2018-06]
@@ -3435,7 +3435,7 @@ license = "IETF Trust's Legal Provisions (its section \"Copyright Notice\")"
 
 [rfc8452]
 title = "RFC 8452, AES-GCM-SIV: Nonce Misuse-Resistant Authenticated Encryption"
-used-by = ["coverage"]
+used-by = ["coverage", "conformance crypto/printed"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc8452.versions.2019-04]
@@ -3495,7 +3495,7 @@ license = "IETF Trust's Legal Provisions, with Simplified BSD for code (its sect
 
 [rfc8998]
 title = "RFC 8998, ShangMi (SM) Cipher Suites for TLS 1.3"
-used-by = ["gen", "coverage"]
+used-by = ["gen", "coverage", "conformance crypto/printed"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc8998.versions.2021-03]
@@ -3525,7 +3525,7 @@ license = "IETF Trust's Legal Provisions, with Revised BSD for code (its section
 
 [rfc9106]
 title = "RFC 9106, Argon2 Memory-Hard Function for Password Hashing and Proof-of-Work Applications"
-used-by = ["coverage"]
+used-by = ["coverage", "conformance crypto/printed"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc9106.versions.2021-09]
@@ -3665,7 +3665,7 @@ license = "IETF Trust's Legal Provisions, with Revised BSD for code (its section
 
 [rfc9861]
 title = "RFC 9861, KangarooTwelve and TurboSHAKE"
-used-by = ["coverage"]
+used-by = ["coverage", "conformance crypto/printed"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc9861.versions.2025-10]
@@ -3779,7 +3779,7 @@ license = "IETF Trust's Legal Provisions, with Revised BSD for code (its section
 
 [rfc-errata]
 title = "The RFC Editor's errata, all of them, as of February 12 2026"
-used-by = ["gen", "coverage", "conformance crypto/modules"]
+used-by = ["gen", "coverage", "conformance crypto/modules", "conformance crypto/printed"]
 latest = { fixed = "its address gives the list of today, so this repository has the copy that is read" }
 
 [rfc-errata.versions.2026-02-12]
@@ -3851,7 +3851,7 @@ license = "Public domain in the United States, as works of the National Institut
 
 [fips197]
 title = "FIPS 197, Advanced Encryption Standard (AES), with its update of May 9 2023"
-used-by = ["coverage", "conformance pdf/pages"]
+used-by = ["coverage", "conformance pdf/pages", "conformance crypto/printed"]
 latest = { fixed = "NIST gives a new edition another number or another file" }
 
 [fips197.versions.2023-05]
@@ -3901,7 +3901,7 @@ license = "Public domain in the United States, as works of the National Institut
 
 [sp800-38a]
 title = "NIST SP 800-38A, Recommendation for Block Cipher Modes of Operation: Methods and Techniques, with its addendum on ciphertext stealing"
-used-by = ["coverage", "conformance pdf/files", "conformance pdf/pages"]
+used-by = ["coverage", "conformance pdf/files", "conformance pdf/pages", "conformance crypto/printed"]
 latest = { fixed = "NIST gives a new edition another number or another file" }
 
 [sp800-38a.versions.2010-10.files]
@@ -3924,7 +3924,7 @@ license = "Public domain in the United States, as works of the National Institut
 
 [sp800-38c]
 title = "NIST SP 800-38C, Recommendation for Block Cipher Modes of Operation: The CCM Mode for Authentication and Confidentiality"
-used-by = ["coverage", "conformance pdf/files", "conformance pdf/pages"]
+used-by = ["coverage", "conformance pdf/files", "conformance pdf/pages", "conformance crypto/printed"]
 latest = { fixed = "NIST gives a new edition another number or another file" }
 
 [sp800-38c.versions.2007-07]
@@ -3994,7 +3994,7 @@ license = "Public domain in the United States, as works of the National Institut
 
 [sp800-67]
 title = "NIST SP 800-67, revision 2, Recommendation for the Triple Data Encryption Algorithm (TDEA) Block Cipher"
-used-by = ["coverage", "conformance pdf/pages"]
+used-by = ["gen", "coverage", "conformance pdf/pages"]
 latest = { fixed = "the last revision: NIST has withdrawn it" }
 
 [sp800-67.versions.2017-11]
@@ -4037,7 +4037,7 @@ license = "Public domain in the United States, as works of the National Institut
 
 [nist-corrections]
 title = "NIST's lists of corrections to FIPS 186-5, FIPS 203, FIPS 204 and SP 800-186 that are not in the texts yet"
-used-by = ["coverage"]
+used-by = ["coverage", "conformance crypto/printed"]
 kept-for = "as long as it adds no correction"
 latest = { fixed = "NIST changes the sheets in place; the day is that of its newest note on the pages of the four" }
 
@@ -4210,7 +4210,7 @@ license = "not named in the text"
 
 [sm3]
 title = "SM3 Cryptographic Hash Algorithm"
-used-by = ["coverage", "conformance pdf/pages"]
+used-by = ["gen", "coverage", "conformance pdf/pages", "conformance crypto/printed"]
 latest = { fixed = "the server that had it no longer answers" }
 
 [sm3.versions.2018-07-24.files]
@@ -4222,7 +4222,7 @@ license = "not named in the text"
 
 [sm4]
 title = "SM4 Block Cipher Algorithm"
-used-by = ["coverage", "conformance pdf/files", "conformance pdf/pages"]
+used-by = ["gen", "coverage", "conformance pdf/files", "conformance pdf/pages", "conformance crypto/printed"]
 latest = { fixed = "the server that had it no longer answers" }
 
 [sm4.versions.2018-04-04.files]
@@ -4266,7 +4266,7 @@ license = "IETF Trust's Legal Provisions (its section \"Copyright Notice\")"
 
 [arcfour-draft]
 title = "draft-kaukonen-cipher-arcfour, A Stream Cipher Encryption Algorithm \"Arcfour\""
-used-by = ["coverage"]
+used-by = ["coverage", "conformance crypto/printed"]
 latest = { fixed = "it expired in 1999" }
 
 [arcfour-draft.versions."03"]
@@ -4276,7 +4276,7 @@ license = "the Internet Society's, which permits copying it and implementing it 
 
 [ripemd160]
 title = "RIPEMD-160: A Strengthened Version of RIPEMD, the paper of its authors"
-used-by = ["coverage", "conformance pdf/files", "conformance pdf/pages"]
+used-by = ["gen", "coverage", "conformance pdf/files", "conformance pdf/pages"]
 latest = { fixed = "the paper with its corrections of April 18 1996" }
 
 [ripemd160.versions.1996-04]
@@ -4288,7 +4288,7 @@ license = "its authors', only to read"
 # stand for, and how wide the letters of the 14 fonts are that a file can name without having them.
 [adobe-glyph-list]
 title = "Adobe's lists of the names of glyphs, with their characters"
-used-by = ["gen", "conformance codecs/notation", "coverage", "conformance pdf/jpx", "conformance pdf/pages", "conformance crypto/modules", "conformance crypto/x509"]
+used-by = ["gen", "conformance codecs/notation", "coverage", "conformance pdf/jpx", "conformance pdf/pages", "conformance crypto/modules", "conformance crypto/x509", "conformance crypto/printed"]
 latest = { head = "https://github.com/adobe-type-tools/agl-aglfn" }
 
 # No releases since: a version is the day of its commit, the newest one.
@@ -4302,7 +4302,7 @@ license = "BSD-3-Clause (in each file)"
 
 [adobe-core14-metrics]
 title = "The metrics of the 14 standard fonts of PostScript, by Adobe, as Apache PDFBox has them"
-used-by = ["gen", "conformance codecs/notation", "coverage", "conformance pdf/jpx", "conformance pdf/pages", "conformance crypto/modules", "conformance crypto/x509"]
+used-by = ["gen", "conformance codecs/notation", "coverage", "conformance pdf/jpx", "conformance pdf/pages", "conformance crypto/modules", "conformance crypto/x509", "conformance crypto/printed"]
 latest = { fixed = "Adobe's of May 1997, which no longer change" }
 
 [adobe-core14-metrics.versions.1997-05]
@@ -4338,7 +4338,7 @@ license = "its authors', only to read"
 
 [siphash]
 title = "SipHash: a fast short-input PRF, the paper"
-used-by = ["coverage", "conformance pdf/files", "conformance pdf/pages"]
+used-by = ["coverage", "conformance pdf/files", "conformance pdf/pages", "conformance crypto/printed"]
 latest = { fixed = "the paper as it was published" }
 
 [siphash.versions.2012-09]
@@ -4573,6 +4573,61 @@ paths = [
 hash = "sha256:085fb6cced58f1c8367bea82ca3c6568e176a1179acf362df3d01bacce0833e9"
 license = "NIST Software License, and public domain in the United States (README.md)"
 
+# The modes of AES and Triple DES that Node reaches: out of `acvp-unread` and `cavp-unread`.
+[acvp-ciphers]
+title = "NIST's Automated Cryptographic Validation Protocol: the vectors of the modes of block ciphers"
+used-by = ["conformance crypto/acvp"]
+latest = { head = "https://github.com/usnistgov/ACVP-Server" }
+
+[acvp-ciphers.versions.2026-12-28]
+git = "https://github.com/usnistgov/ACVP-Server"
+commit = "3adf0837732eab0f801b387692b2db2166687208"
+paths = [
+  "README.md",
+  "gen-val/json-files/ACVP-AES-CBC-1.0/internalProjection.json",
+  "gen-val/json-files/ACVP-AES-CBC-CS1-1.0/internalProjection.json",
+  "gen-val/json-files/ACVP-AES-CBC-CS2-1.0/internalProjection.json",
+  "gen-val/json-files/ACVP-AES-CBC-CS3-1.0/internalProjection.json",
+  "gen-val/json-files/ACVP-AES-CCM-1.0/internalProjection.json",
+  "gen-val/json-files/ACVP-AES-CFB1-1.0/internalProjection.json",
+  "gen-val/json-files/ACVP-AES-CFB128-1.0/internalProjection.json",
+  "gen-val/json-files/ACVP-AES-CFB8-1.0/internalProjection.json",
+  "gen-val/json-files/ACVP-AES-ECB-1.0/internalProjection.json",
+  "gen-val/json-files/ACVP-AES-GCM-1.0/internalProjection.json",
+  "gen-val/json-files/ACVP-AES-GCM-SIV-1.0/internalProjection.json",
+  "gen-val/json-files/ACVP-AES-KWP-1.0/internalProjection.json",
+  "gen-val/json-files/ACVP-AES-OFB-1.0/internalProjection.json",
+  "gen-val/json-files/ACVP-AES-XTS-1.0/internalProjection.json",
+  "gen-val/json-files/ACVP-AES-XTS-2.0/internalProjection.json",
+  "gen-val/json-files/ACVP-TDES-CBC-1.0/internalProjection.json",
+  "gen-val/json-files/ACVP-TDES-CFB1-1.0/internalProjection.json",
+  "gen-val/json-files/ACVP-TDES-CFB64-1.0/internalProjection.json",
+  "gen-val/json-files/ACVP-TDES-CFB8-1.0/internalProjection.json",
+  "gen-val/json-files/ACVP-TDES-ECB-1.0/internalProjection.json",
+  "gen-val/json-files/ACVP-TDES-OFB-1.0/internalProjection.json",
+  "gen-val/json-files/CMAC-AES-1.0/internalProjection.json",
+  "gen-val/json-files/CMAC-TDES-1.0/internalProjection.json",
+]
+hash = "sha256:4c39f70a7df0c906897f36e6bf3ba108024cc5d826bb53105185cbfc19259f88"
+license = "NIST Software License, and public domain in the United States (README.md)"
+
+[cavp-ciphers]
+title = "NIST's Cryptographic Algorithm Validation Program: the response files of CCM, CMAC, XTS and Triple DES"
+used-by = ["conformance crypto/cavp"]
+latest = { fixed = "the files of the system that NIST validated with before ACVP, written from 2009 to 2020" }
+
+[cavp-ciphers.versions.2026-12-29.archives]
+ccm = "https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Algorithm-Validation-Program/documents/mac/ccmtestvectors.zip"
+cmac = "https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Algorithm-Validation-Program/documents/mac/cmactestvectors.zip"
+xts = "https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Algorithm-Validation-Program/documents/aes/XTSTestVectors.zip"
+tdes-kat = "https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Algorithm-Validation-Program/documents/des/KAT_TDES.zip"
+tdes-mct = "https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Algorithm-Validation-Program/documents/des/tdesmct.zip"
+tdes-mmt = "https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Algorithm-Validation-Program/documents/des/tdesmmt.zip"
+
+[cavp-ciphers.versions.2026-12-29]
+hash = "sha256:89134d71613b01d72ef8929fba4cacddf3b94c735c3d1d6740af8c8687d5191b"
+license = "Public domain in the United States, as works of the National Institute of Standards and Technology"
+
 [wycheproof]
 title = "Project Wycheproof: test vectors for cryptography"
 used-by = ["conformance crypto/wycheproof"]
@@ -4675,7 +4730,7 @@ hash = "sha256:e149cfaad527f0c4d68dde52661fda742097cbac75348a10f99631fb106351ed"
 license = "MPL-2.0 (in the files)"
 
 # What the two suites of NIST above have besides, about algorithms of spec 063 (FR6, FR19), and no reader takes yet. A
-# file moves to `acvp` or `cavp` with its reader, or to an input of its own, as `acvp-slh-dsa` and `acvp-groups` are: those
+# file moves to `acvp` or `cavp` with its reader, or to an input of its own, as `acvp-slh-dsa`, `acvp-groups`, `acvp-ciphers` and `cavp-ciphers` are: those
 # are among these still, for what a version has stays as it is. Until then `fetch` brings it only by name, for ACVP's here
 # are 244 MB.
 
@@ -4846,7 +4901,7 @@ license = "Apache-2.0 (LICENSE)"
 
 [openssl-vectors]
 title = "What OpenSSL tests its algorithms with, of the version that the pinned Node has"
-used-by = ["conformance crypto/examples"]
+used-by = ["conformance crypto/evp"]
 latest = { fixed = "the version that `process.versions.openssl` of the Node above gives" }
 
 [openssl-vectors.versions."3.5.10"]
@@ -4858,7 +4913,7 @@ license = "Apache-2.0 (LICENSE.txt)"
 
 [blake2-vectors]
 title = "The outputs of BLAKE2 for a text of each length up to 255 bytes, with and without a key, by its authors"
-used-by = ["conformance crypto/examples"]
+used-by = ["conformance crypto/evp"]
 latest = { head = "https://github.com/BLAKE2/BLAKE2" }
 
 [blake2-vectors.versions.2023-02-12]
@@ -4870,7 +4925,7 @@ license = "CC0-1.0 (COPYING)"
 
 [siphash-vectors]
 title = "The outputs of SipHash for a text of each length up to 63 bytes, by its authors"
-used-by = ["conformance crypto/examples"]
+used-by = ["conformance crypto/evp"]
 latest = { head = "https://github.com/veorq/SipHash" }
 
 [siphash-vectors.versions.2026-03-07]

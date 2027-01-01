@@ -94,6 +94,8 @@ announcement_14/3 reader
   Other computer security publications issued by NIST are available at the
 announcement_14/4 reader
   Federal Information Processing Standards Publication 202
+announcement_14/5 head
+  Specifications for the
 announcement_14/6 reader
   SHA-3 STANDARD: PERMUTATION-BASED HASH AND EXTENDABLE-OUTPUT FUNCTIONS
 1/1 reader
@@ -370,12 +372,16 @@ announcement_14/6 reader
   The specifications in this Standard contain two other quantities related
 3.1/3 reader
   The seven possible values for these variables that are defined for the
+3.1/4 reader
+  b 25 50 100 200 400 800 1600 w 1 2 4 8 16 32 64 l 0 1 2 3 4 5 6
 3.1/5 head
   Table 1: KECCAK-p permutation widths and related quantities
 3.1/6 reader
   It is convenient to represent the input and output states of the
 3.1/7 reader
   If S denotes a string that represents the state, then its bits are
+3.1/8 Crypto.Sha3.State, Crypto.Sha3.State.bytes
+  S = S[0] || S[1] || … || S[b-2] || S[b-1].
 3.1/9 reader
   If A denotes a 5-by-5-by-w array of bits that represents the state, then
 3.1/10 Crypto.Sha3.State.bytes
@@ -704,6 +710,8 @@ Algorithm_7/10 Crypto.Sha3.permute
   The analogy to a sponge is that an arbitrary number of input bits are
 4/9 reader
   The sponge construction is illustrated in Figure 7 below, adapted from
+4/10 reader
+  ▯
 4/11 head
   Figure 7: The sponge construction: Z=SPONGE[f, pad, r](N, d) [4]
 4/12 Crypto.Sha3.keccak
@@ -804,6 +812,18 @@ Algorithm_9/6 Crypto.Sha3.pad
   The purposes of the additional bits, 1111, are discussed in Sec. 6.3.
 6.3/1 head
   Two additional sponge functions, called RawSHAKE128 and RawSHAKE256, are
+6.3/2 Crypto.Sha3.rawShake, Crypto.Test.Symmetric.raw_shakes
+  RawSHAKE128(J, d) = KECCAK[256] (J || 11, d), RawSHAKE256(J, d) =
+6.3/3 Crypto.Sha3.rawShake, Crypto.Test.Symmetric.raw_shakes
+  These functions enable alternate definitions of SHAKE128 and SHAKE256
+6.3/4 Crypto.Sha3.rawShake, Crypto.Test.Symmetric.raw_shakes
+  In particular,
+6.3/5 Crypto.Sha3.rawShake, Crypto.Test.Symmetric.raw_shakes
+  SHAKE128(M, d) = RawSHAKE128 (M || 11, d), SHAKE256(M, d) = RawSHAKE256
+6.3/6 Crypto.Sha3.rawShake, Crypto.Test.Symmetric.raw_shakes
+  The following input N to KECCAK[c] results from the padding of these
+6.3/7 Crypto.Sha3.rawShake, Crypto.Test.Symmetric.raw_shakes
+  N = J ||11 = M || 11 || 11.
 6.3/8 reader
   The bolded suffix (i.e., 11) supports domain separation: it distinguishes
 6.3/9 reader
@@ -816,24 +836,102 @@ Algorithm_9/6 Crypto.Sha3.pad
   Implementations of the KECCAK-p[1600, 24] permutation and the six SHA-3
 7/2 reader
   SHA3-224, SHA3-256, SHA3-384, and SHA3-512 are approved cryptographic
+7/3 Crypto.Hash.sha3_224, Crypto.Hash.sha3_256, Crypto.Hash.sha3_384, Crypto.Hash.sha3_512
+  One of the approved uses of cryptographic hash functions occurs within
 7/4 head
   The input block size in bytes, denoted by B in the HMAC specification
+7/5 Crypto.Hash.sha3_224, Crypto.Hash.sha3_256, Crypto.Hash.sha3_384, Crypto.Hash.sha3_512
+  Hash Function SHA3-224 SHA3-256 SHA3-384 SHA3-512 Block Size (bytes) 144
 7/6 head
   Table 3: Input block sizes for HMAC
+7/7 reader
+  SHAKE128 and SHAKE256 are approved XOFs, whose approved uses will be
+7/8 reader
+  Although some of those uses may overlap with the uses of approved hash
+7/9 reader
+  The KECCAK-p[1600, 24] permutation is approved for use in the context of
+7/10 reader
+  Similarly, the other intermediate functions that are defined in this
+7/11 reader
+  The KECCAK-p[1600, 24] permutation may become approved for other uses,
+7/12 reader
+  The SHA-3 functions are defined on messages of any bit length, including
+7/13 reader
+  A conforming implementation of a SHA-3 function may restrict the set of
+7/14 reader
+  Similarly, a conforming implementation of a SHA-3 XOF may restrict the
+7/15 reader
+  In both cases, any such restrictions may affect interoperability with
+7/16 reader
+  For every computational procedure that is specified in this Standard, a
 7/17 reader
   In other words, different procedures that produce the correct output for
+7/18 reader
+  ^5 In general, the input block size (in bits) of a sponge function is its
+A/1 reader
+  The detailed analysis of the security properties of KECCAK in [8] applies
+A/2 reader
+  The SHA-3 family also inherits security properties from the sponge
+A/3 reader
+  Applications of hash functions often require collision resistance,
+A/4 reader
+  XOFs differ from hash functions in the generation of closely related
+A.2/1 reader
+  An XOF is a powerful new kind of cryptographic primitive that offers the
+A.2/2 reader
+  Technically, it is possible to use an XOF as a hash function by selecting
+A.2/3 reader
+  However, XOFs have the potential for generating related outputs—a
+A.2/4 reader
+  This property is important to consider in the development of applications
+A.2/5 reader
+  By design, the output length for an XOF does not affect the bits that it
 A.2/6 reader
   Conceptually, the output can be an infinite string, and the
+A.2/7 reader
+  Consequently, when two different output lengths are chosen for a common
 A.2/8 reader
   For example, given any positive integers d and e, and any message M,
+A.2/9 reader
+  The same property holds for SHAKE256.
+A.2/10 reader
+  No two distinct SHA-3 functions would be expected to ever exhibit this
 A.2/11 reader
   For example, for a randomly chosen message M, SHA3-256(M) will almost
+A.2/12 reader
+  The same statement applies to previously approved hash functions,
+A.2/13 reader
+  However, existing mechanisms for constructing functions with arbitrary
+A.2/14 reader
+  The possibility of closely related outputs can affect the security of the
 A.2/15 reader
   For example, a naïve (and non-approved) way for two parties to agree to
 A.2/16 head
   However, if an attacker is able to induce one of the parties to use a
+A.2/18 reader
+  where the bolded letters of the digest represent 56-bit strings, e.g.,
+A.2/19 reader
+  Because of the structure of Triple DES, these keys are vulnerable to
 A.2/20 reader
   In practice, the use of an XOF as a key derivation function (KDF) could
+A.2/21 reader
+  In that case, a disagreement or misunderstanding between two users of the
+A.2/22 reader
+  Where extended digests are problematic, a more general solution is domain
+A.2/23 reader
+  All of the SHA-3 functions are designed to allow variants for new,
+B/1 reader
+  Examples of the five step mappings and of the six SHA-3 functions are
+B/2 reader
+  The bit strings for these examples are represented as hexadecimal
+B/3 reader
+  The convention for interpreting hexadecimal strings as bit strings for
+B/4 head
+  The conversion functions between hexadecimal strings and SHA-3 bit
+B/5 head
+  For byte-aligned messages, the hexadecimal forms of the padding for the
+B/6 reader
+  Specific hexadecimal strings in these sections are written in the Courier
 B.1/1 Crypto.Test.Examples.Keccak.digits_and_bits
   The conversion function from hexadecimal strings to the SHA-3 strings
 B.1/2 Crypto.Test.Examples.Keccak.digits_and_bits
@@ -906,3 +1004,5 @@ B.1/39 Crypto.Test.Examples.Keccak.digits_and_bits
   5. Return H = H_0 H_1 H_2 H_3 … H_{2m-2} H_{2m-1.}
 B.1/40 reader
   The formal bit-reordering function that was specified in [12]—for the
+C/1 reader
+  Object identifiers (OIDs) for SHA3-224, SHA3-256, SHA3-384, SHA3-512,

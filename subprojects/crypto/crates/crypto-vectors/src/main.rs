@@ -8,6 +8,7 @@ mod acvp;
 mod ascii_der;
 mod cavp;
 mod diagnostic;
+mod evp;
 mod examples;
 mod files;
 mod held;
@@ -19,6 +20,7 @@ mod modules;
 mod pkits;
 mod printed;
 mod response;
+mod worked;
 mod wycheproof;
 mod x509;
 
@@ -29,6 +31,7 @@ fn main() -> ExitCode {
         &[
             &acvp::Acvp,
             &cavp::Cavp,
+            &evp::Evp,
             &examples::Examples,
             &held::Held,
             &modules::Modules,

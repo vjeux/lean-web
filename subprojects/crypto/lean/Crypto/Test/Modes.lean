@@ -34,8 +34,9 @@ theorem ctr_example :
 theorem cbc_limits (c : BlockCipher) (iv : Block) :
     (Cbc.encrypt c iv (zeros 32)).isSome ∧ Cbc.encrypt c iv (zeros 31) = none ∧ Cbc.decrypt c iv (zeros 17) = none ∧
       (Cbc.encryptPadded c iv .empty).size = 16 ∧ Cbc.decryptPadded c iv .empty = none := by
-  refine ⟨by simp [Cbc.encrypt], by simp [Cbc.encrypt], by simp [Cbc.decrypt], by simp [Cbc.encryptPadded, Cbc.pad], ?_⟩
-  simp [Cbc.decryptPadded, Cbc.decrypt, Cbc.decryptBlocks, Cbc.unpad?]
+  have size : BlockType.size Block = 16 := rfl
+  refine ⟨by simp [Cbc.encrypt, size], by simp [Cbc.encrypt, size], by simp [Cbc.decrypt, size], by simp [Cbc.encryptPadded, Cbc.pad, size], ?_⟩
+  simp [Cbc.decryptPadded, Cbc.decrypt, Cbc.decryptBlocks, Cbc.unpad?, size]
 
 /-- spec 063 FR15: a padding is 1 to 16 bytes that each say how many they are (RFC 5652, 6.3). -/
 theorem padding_limits :

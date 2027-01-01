@@ -1,0 +1,46 @@
+# crypto/evp with the version set `latest`: the slices that run, and every run in them that does not
+# pass, or not while a landing waits (spec 004 FR4, FR5, FR10), under what it says.
+# `cargo xtask conformance crypto/evp --update` writes this file from a run with the cycle's budget;
+# a commit that adds runs says why in its message.
+#
+# <status>: <why>
+# <status> (<what explains it>): <why>
+#   <test> [<modes>], or only the name of a case that has none
+#   <directory>/ (<all its runs> runs)
+#
+# What explains a run is a page of this repository, a requirement, or `after <version>` for a test
+# of what came after that version (spec 004 FR16). It is written by hand, and stays as long as the
+# run says the same.
+
+run blake2
+run evpciph_aes_ccm_cavs
+run evpciph_aes_common
+run evpciph_aes_cts
+run evpciph_aes_gcm_siv
+run evpciph_aes_ocb
+run evpciph_aes_siv
+run evpciph_aes_wrap
+run evpciph_aria
+run evpciph_camellia
+run evpciph_camellia_cts
+run evpciph_chacha
+run evpciph_des3_common
+run evpciph_sm4
+run evpkdf_argon2
+run evpkdf_hkdf
+run evpkdf_pbkdf2
+run evpkdf_scrypt
+run evpmac_blake
+run evpmac_cmac_des
+run evpmac_common
+run evpmac_poly1305
+run evpmac_siphash
+run evpmac_sm3
+run evpmd_blake
+run evpmd_md
+run evpmd_ripemd
+run evpmd_sha
+run evpmd_sm3
+run evppbe_pbkdf2
+run evppbe_scrypt
+run siphash

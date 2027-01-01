@@ -148,16 +148,62 @@
   However, its design criteria and the attack on the first version are
 3/1 reader
   In this section we briefly describe RIPEMD-160, RIPEMD-128, and two
+3/2 reader
+  We assume that the reader is familiar with the structure and notation of
+3.1/1 Crypto.Ripemd160.step, Crypto.Ripemd160.State
+  The bitsize of the hash-result and chaining variable for RIPEMD-160 are
 3.1/2 head
   This results in the following parameters (pseudo-code for RIPEMD-160 is
+3.1/4 Crypto.Ripemd160.line
+  Operations in one step.
+3.1/5 Crypto.Ripemd160.line
+  A := (A + f(B, C, D) + X + K)^{≪s} + E and C := C^{≪10}.
+3.1/6 Crypto.Ripemd160.line
+  Here^{≪s} denotes cyclic shift (rotation) over s positions.
+3.1/8 Crypto.Ripemd160.left, Crypto.Ripemd160.right
+  Ordering of the message words.
+3.1/9 Crypto.Ripemd160.left, Crypto.Ripemd160.right
+  Take the following permutation ρ:
+3.1/10 Crypto.Ripemd160.left, Crypto.Ripemd160.right
+  i 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 ρ(i) 7 4 13 1 10 6 15 3 12 0 9 5
+3.1/11 Crypto.Ripemd160.left, Crypto.Ripemd160.right
+  Further define the permutation π by setting π(i) = 9i + 5 (mod 16). The
+3.1/12 Crypto.Ripemd160.left, Crypto.Ripemd160.right
+  Line Round 1 Round 2 Round 3 Round 4 Round 5 left id ρ ρ^2 ρ^3 ρ^4
+3.1/14 Crypto.Ripemd160.f
+  Boolean functions.
 3.1/15 head
   Define the following Boolean functions:
+3.1/16 Crypto.Ripemd160.f
+  f_1(x, y, z) = x ⊕ y ⊕ z,
+3.1/17 Crypto.Ripemd160.f
+  f_2(x, y, z) = (x ∧ y) ∨ (¬x ∧ z),
+3.1/18 Crypto.Ripemd160.f
+  f_3(x, y, z) = (x ∨ ¬y) ⊕ z,
+3.1/19 Crypto.Ripemd160.f
+  f_4(x, y, z) = (x ∧ z) ∨ (y ∧ ¬z),
+3.1/20 Crypto.Ripemd160.f
+  f_5(x, y, z) = x ⊕ (y ∨ ¬z).
 3.1/21 head
   These Boolean functions are applied as follows:
+3.1/22 Crypto.Ripemd160.f, Crypto.Ripemd160.left, Crypto.Ripemd160.right
+  Line Round 1 Round 2 Round 3 Round 4 Round 5 left f_1 f_2 f_3 f_4 f_5
+3.1/24 Crypto.Ripemd160.left, Crypto.Ripemd160.right
+  Shifts.
 3.1/25 head
   For both lines we take the following shifts:
+3.1/26 Crypto.Ripemd160.left, Crypto.Ripemd160.right
+  Round X_0 X_1 X_2 X_3 X_4 X_5 X_6 X_7 X_8 X_9 X_{10} X_{11} X_{12} X_{13}
+3.1/27 Crypto.Ripemd160.left, Crypto.Ripemd160.right
+  1 11 14 15 12 5 8 7 9 11 13 14 15 6 7 9 8 2 12 13 11 15 6 9 9 7 12 15 11
+3.1/29 Crypto.Ripemd160.left, Crypto.Ripemd160.right
+  Constants.
 3.1/30 head
   Take the integer parts of the following numbers:
+3.1/31 Crypto.Ripemd160.left, Crypto.Ripemd160.right
+  Line Round 1 Round 2 Round 3 Round 4 Round 5
+3.1/32 Crypto.Ripemd160.left, Crypto.Ripemd160.right
+  left 0 2^{30} · √2 2^{30} · √3 2^{30} · √5 2^{30} · √7 right
 4/1 reader
   The main design principle of RIPEMD-160 is to overcome the problems
 4/2 reader
@@ -314,6 +360,8 @@
   S. Vaudenay, “On the need for multipermutations: cryptanalysis of MD4
 6/58 reader
   19. G. Yuval, “How to swindle Rabin,” Cryptologia, Vol. 3, No. 3,
+A/1 Crypto.Ripemd160.digest
+  RIPEMD-160 is an iterative hash function that operates on 32-bit words.
 A/2 reader
   The round function takes as input a 5-word chaining variable and a
 A/3 reader
@@ -322,11 +370,59 @@ A/4 reader
   Padding is identical to that of MD4 [13, 14].
 A/5 reader
   Test values are listed in Appendix B. First we define all the constants
+A/6 head
+  RIPEMD-160: definitions
+A/7 Crypto.Ripemd160.f
+  nonlinear functions at bit level: exor, mux, -, mux, - f(j, x, y, z) = x
+A/8 Crypto.Ripemd160.left, Crypto.Ripemd160.right
+  added constants (hexadecimal) K(j) = 00000000x (0 ≤ j ≤ 15) K(j) =
+A/9 Crypto.Ripemd160.left, Crypto.Ripemd160.right
+  selection of message word r(j) = j (0 ≤ j ≤ 15) r(16..31) = 7, 4, 13,
+A/10 Crypto.Ripemd160.initial
+  initial value (hexadecimal) h_0 = 67452301x; h_1 = EFCDAB89x; h_2 =
 A/11 reader
   It is assumed that the message after padding consists of t 16-word blocks
+A/12 Crypto.Ripemd160.step, Crypto.Ripemd160.line
+  The symbol ⊞ denotes addition modulo 2^{32} and rol_s denotes cyclic
+A/13 Crypto.Ripemd160.step, Crypto.Ripemd160.line
+  The pseudo-code for RIPEMD-160 is then given below, and an outline of the
+A/14 Crypto.Ripemd160.step, Crypto.Ripemd160.line
+  RIPEMD-160: pseudo-code
+A/15 Crypto.Ripemd160.step, Crypto.Ripemd160.line
+  for i := 0 to t − 1 { A := h_0; B := h_1; C := h_2; D = h_3; E = h_4;
+A/16 Crypto.Ripemd160.step, Crypto.Ripemd160.line
+  }
+A/17 Crypto.Ripemd160.step, Crypto.Ripemd160.line
+  h_0h_1h_2h_3h_4
+A/18 Crypto.Ripemd160.step, Crypto.Ripemd160.line
+  X_i f_1, K_1 f_5, K_1^′ X_{π(i)}
+A/19 Crypto.Ripemd160.step, Crypto.Ripemd160.line
+  X_{ρ(i)} f_2, K_2 f_4, K_2^′ X_{ρπ(i)}
+A/20 Crypto.Ripemd160.step, Crypto.Ripemd160.line
+  X_{ρ^2} f_3, K_3 f_3, K_3^′ X_{ρ^2}
+A/21 Crypto.Ripemd160.step, Crypto.Ripemd160.line
+  (i) π(i)
+A/22 Crypto.Ripemd160.step, Crypto.Ripemd160.line
+  X_{ρ^3} f_4, K_4 f_2, K_4^′ X_{ρ^3}
+A/23 Crypto.Ripemd160.step, Crypto.Ripemd160.line
+  (i) π(i)
+A/24 Crypto.Ripemd160.step, Crypto.Ripemd160.line
+  X_{ρ^4} f_5, K_5 f_1, K_5^′ X_{ρ^4}
+A/25 Crypto.Ripemd160.step, Crypto.Ripemd160.line
+  (i) π(i)
+A/26 Crypto.Ripemd160.step, Crypto.Ripemd160.line
+  h_0h_1h_2h_3h_4
 A/27 reader
   Fig. 1.
 A/28 reader
   Outline of the compression function of RIPEMD-160.
 A/29 reader
   Inputs are a 16-word message block X_i and a 5-word chaining variable
+B/1 head
+  RIPEMD-160:
+B/2 Crypto.Ripemd160.digest
+  "" 9c1185a5c5e9fc54612808977ee8f548b2258d31 "a"
+B/3 out nothing that a browser or Node does reaches it
+  RIPEMD-128:
+B/4 out nothing that a browser or Node does reaches it
+  "" cdf26213a150dc3ecb610f18f6b38b46 "a" 86be7afa339d0fc7cfc785e72f578d33

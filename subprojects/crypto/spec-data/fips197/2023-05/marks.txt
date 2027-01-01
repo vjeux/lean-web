@@ -48,6 +48,8 @@ announcement_8/4 reader
   The specific implementation may depend on several factors, such as the
 announcement_8/5 reader
   Object Identifiers (OIDs) and any associated parameters for AES used in
+announcement_8/6 reader
+  NIST has developed a validation program to test implementations for
 announcement_9/2 reader
   Implementation Schedule.
 announcement_9/3 reader
@@ -96,8 +98,18 @@ announcement_15/5 reader
   National Institute of Standards and Technology (2001) Advanced Encryption
 announcement_15/6 reader
   (Department of Commerce, Washington, D.C.), Federal Information
+announcement_15/7 head
+  Federal Information
+announcement_15/8 head
+  Processing Standards Publication 197
+announcement_15/9 head
+  Specification for the
 announcement_15/10 reader
   ADVANCED ENCRYPTION STANDARD (AES)
+announcement_15/11 head
+  1 Introduction 1
+announcement_15/12 head
+  2 Definitions 2
 1/1 reader
   A block is a sequence of bits of a given fixed length.
 1/2 reader
@@ -332,6 +344,12 @@ announcement_15/10 reader
   Table 2.
 3.3/18 reader
   Indices for bytes and bits
+3.3/19 Crypto.Aes.State.ofBlock, Crypto.Block.read
+  Bit index in sequence 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 . . .
+3.3/20 Crypto.Aes.State.ofBlock, Crypto.Block.read
+  Byte index 0 1 . . .
+3.3/21 Crypto.Aes.State.ofBlock, Crypto.Block.read
+  Bit index in byte 7 6 5 4 3 2 1 0 7 6 5 4 3 2 1 0 . . .
 3.4/1 Crypto.Aes.State.ofBlock, Crypto.Aes.State.toBlock
   Internally, the algorithms for the AES block ciphers are performed on a
 3.4/2 Crypto.Aes.State.ofBlock, Crypto.Aes.State.toBlock
@@ -378,6 +396,8 @@ announcement_15/10 reader
   For some transformations of the AES algorithms specified in Sec. 5, each
 4/2 head
   In order to define addition and multiplication in GF(2^8), each byte {b_7
+4/3 Crypto.Aes.xtimes
+  b(x) = b_7 x^7 + b_6 x^6 + b_5 x^5 + b_4 x^4 + b_3 x^3 + b_2 x^2 + b_1 x
 4/4 reader
   For example, {01100011} is represented by the polynomial x^6 + x^5 + x +
 4.1/1 Crypto.Aes.Word.xor
@@ -482,6 +502,8 @@ announcement_15/10 reader
   b(x)a(x)+ m(x)c(x) = 1. (4.12)
 4.4/7 reader
   It follows that a(x) is the polynomial that represents b^{−1}.
+5/1 Crypto.Aes.cipher, Crypto.Aes.invCipher
+  The general function for executing AES-128, AES-192, or AES-256 is
 5/2 reader
   The core of the algorithms for CIPHER() and INVCIPHER() is a sequence of
 5/3 reader
@@ -894,6 +916,86 @@ announcement_15/10 reader
   4, uses a modified key schedule, denoted by the word array dw.
 5.3.5/8 reader
   The routine to generate dw is an extension of KEYEXPANSION(), denoted by
+5.3.5/10 Crypto.Aes.eqInvCipher
+  Algorithm 4 Pseudocode for EQINVCIPHER()
+5.3.5/11 Crypto.Aes.eqInvCipher
+  1: procedure EQINVCIPHER(in, Nr, dw)
+5.3.5/12 Crypto.Aes.eqInvCipher
+  2: state ← in
+5.3.5/13 Crypto.Aes.eqInvCipher
+  3: state ← ADDROUNDKEY(state,dw[4 ∗ Nr..4 ∗ Nr + 3])
+5.3.5/14 Crypto.Aes.eqInvCipher
+  4: for round from Nr − 1 downto 1 do
+5.3.5/15 Crypto.Aes.eqInvCipher
+  5: state ← INVSUBBYTES(state)
+5.3.5/16 Crypto.Aes.eqInvCipher
+  6: state ← INVSHIFTROWS(state)
+5.3.5/17 Crypto.Aes.eqInvCipher
+  7: state ← INVMIXCOLUMNS(state)
+5.3.5/18 Crypto.Aes.eqInvCipher
+  8: state ← ADDROUNDKEY(state,dw[4 ∗ round..4 ∗ round + 3])
+5.3.5/19 Crypto.Aes.eqInvCipher
+  9: end for
+5.3.5/20 Crypto.Aes.eqInvCipher
+  10: state ← INVSUBBYTES(state)
+5.3.5/21 Crypto.Aes.eqInvCipher
+  11: state ← INVSHIFTROWS(state)
+5.3.5/22 Crypto.Aes.eqInvCipher
+  12: state ← ADDROUNDKEY(state,dw[0..3])
+5.3.5/23 Crypto.Aes.eqInvCipher
+  13: return state
+5.3.5/24 Crypto.Aes.eqInvCipher
+  14: end procedure
+5.3.5/25 Crypto.Aes.invSchedule
+  Algorithm 5 Pseudocode for KEYEXPANSIONEIC()
+5.3.5/26 Crypto.Aes.invSchedule
+  1: procedure KEYEXPANSIONEIC(key)
+5.3.5/27 Crypto.Aes.invSchedule
+  2: i ← 0
+5.3.5/28 Crypto.Aes.invSchedule
+  3: while i ≤ Nk − 1 do
+5.3.5/29 Crypto.Aes.invSchedule
+  4: w[i] ← key[4i..4i + 3]
+5.3.5/30 Crypto.Aes.invSchedule
+  5: dw[i] ← w[i]
+5.3.5/31 Crypto.Aes.invSchedule
+  6: i ← i + 1
+5.3.5/32 Crypto.Aes.invSchedule
+  7: end while ▷ When the loop concludes, i = Nk.
+5.3.5/33 Crypto.Aes.invSchedule
+  8: while i ≤ 4 ∗ Nr + 3 do
+5.3.5/34 Crypto.Aes.invSchedule
+  9: temp ← w[i − 1]
+5.3.5/35 Crypto.Aes.invSchedule
+  10: if i mod Nk = 0 then
+5.3.5/36 Crypto.Aes.invSchedule
+  11: temp ← SUBWORD(ROTWORD(temp)) ⊕ Rcon[i/Nk]
+5.3.5/37 Crypto.Aes.invSchedule
+  12: else if Nk > 6 and i mod Nk = 4 then
+5.3.5/38 Crypto.Aes.invSchedule
+  13: temp ← SUBWORD(temp)
+5.3.5/39 Crypto.Aes.invSchedule
+  14: end if
+5.3.5/40 Crypto.Aes.invSchedule
+  15: w[i] ← w[i − Nk] ⊕temp
+5.3.5/41 Crypto.Aes.invSchedule
+  16: dw[i] ← w[i]
+5.3.5/42 Crypto.Aes.invSchedule
+  17: i ← i + 1
+5.3.5/43 Crypto.Aes.invSchedule
+  18: end while
+5.3.5/44 Crypto.Aes.invSchedule
+  19: for round from 1 to Nr − 1 do
+5.3.5/45 Crypto.Aes.invSchedule
+  20: i ← 4 ∗ round
+5.3.5/46 Crypto.Aes.invSchedule
+  21: dw[i..i + 3] ← INVMIXCOLUMNS(dw[i..i + 3]) ▷ Note change of type.
+5.3.5/47 Crypto.Aes.invSchedule
+  22: end for
+5.3.5/48 Crypto.Aes.invSchedule
+  23: return dw
+5.3.5/49 Crypto.Aes.invSchedule
+  24: end procedure
 5.3.5/50 reader
   The first and last round keys in dw are the same as in w; the
 5.3.5/51 reader
@@ -936,6 +1038,88 @@ announcement_15/10 reader
   NIST-recommended modes of operation are specified in the 800-38 series of
 6.5/3 reader
   Further information is available at
+A/1 reader
+  This appendix shows the development of the key schedule for each key
+A/2 reader
+  Note that multi-byte values are presented using the notation described in
+A/3 reader
+  The intermediate values produced during the development of the key
+A.1/1 head
+  This section contains the key expansion of the following key:
+A.1/2 Crypto.Aes.expandKey
+  Key = 2b 7e 15 16 28 ae d2 a6 ab f7 15 88 09 cf 4f 3c
+A.1/3 head
+  for Nk = 4, which results in
+A.1/4 Crypto.Aes.expandKey
+  w_0 = 2b7e1516 w_1 = 28aed2a6 w_2 = abf71588 w_3 = 09cf4f3c
+A.1/5 Crypto.Aes.expandKey
+  w[i] = i After After After XOR
+A.1/6 Crypto.Aes.expandKey
+  temp Rcon[i/Nk] w[i − Nk] temp ⊕ (dec) ROTWORD() SUBWORD() with Rcon
+A.1/7 Crypto.Aes.expandKey
+  w[i − Nk]
+A.1/8 Crypto.Aes.expandKey
+  4 09cf4f3c cf4f3c09 8a84eb01 01000000 8b84eb01 2b7e1516 a0fafe17 5
+A.1/9 Crypto.Aes.expandKey
+  21 d4d1c6f8 a8525b7f 7c839d87 22 7c839d87 b671253b caf2b8bc 23 caf2b8bc
+A.1/10 Crypto.Aes.expandKey
+  41 d014f9a8 19fadc21 c9ee2589 42 c9ee2589 28d12941 e13f0cc8 43 e13f0cc8
+A.2/1 head
+  This section contains the key expansion of the following key:
+A.2/2 Crypto.Aes.expandKey
+  Key = 8e 73 b0 f7 da 0e 64 52 c8 10 f3 2b
+A.2/3 Crypto.Aes.expandKey
+  80 90 79 e5 62 f8 ea d2 52 2c 6b 7b
+A.2/4 head
+  for Nk = 6, which results in
+A.2/5 Crypto.Aes.expandKey
+  w_0 = 8e73b0f7 w_1 = da0e6452 w_2 = c810f32b w_3 = 809079e5 w_4 =
+A.2/6 Crypto.Aes.expandKey
+  w[i] = i After After After XOR
+A.2/7 Crypto.Aes.expandKey
+  temp Rcon[i/Nk] w[i − Nk] temp ⊕ (dec) ROTWORD() SUBWORD() with Rcon
+A.2/8 Crypto.Aes.expandKey
+  w[i − Nk]
+A.2/9 Crypto.Aes.expandKey
+  6 522c6b7b 2c6b7b52 717f2100 01000000 707f2100 8e73b0f7 fe0c91f7 7
+A.2/10 Crypto.Aes.expandKey
+  11 0e7a95b9 522c6b7b 5c56fec2 12 5c56fec2 56fec25c b1bb254a 02000000
+A.2/11 Crypto.Aes.expandKey
+  21 a448f6d9 e92538fd 4d6dce24 22 4d6dce24 e75fad44 aa326360 23 aa326360
+A.2/12 Crypto.Aes.expandKey
+  31 ec1786eb 83b1cf9a 6fa64971 32 6fa64971 27f93943 485f7032 33 485f7032
+A.2/13 Crypto.Aes.expandKey
+  41 a7e1466c 33f0b7b3 9411f1df 42 9411f1df 11f1df94 82a19e22 40000000
+A.2/14 Crypto.Aes.expandKey
+  51 8ecc7204 8fcc5006 01002202
+A.3/1 head
+  This section contains the key expansion of the following key:
+A.3/2 Crypto.Aes.expandKey
+  Key = 60 3d eb 10 15 ca 71 be 2b 73 ae f0 85 7d 77 81
+A.3/3 Crypto.Aes.expandKey
+  1f 35 2c 07 3b 61 08 d7 2d 98 10 a3 09 14 df f4
+A.3/4 head
+  for Nk = 8, which results in
+A.3/5 Crypto.Aes.expandKey
+  w_0 = 603deb10 w_1 = 15ca71be w_2 = 2b73aef0 w_3 = 857d7781 w_4 =
+A.3/6 Crypto.Aes.expandKey
+  w[i] = i After After After XOR
+A.3/7 Crypto.Aes.expandKey
+  temp Rcon[i/Nk] w[i − Nk] temp ⊕ (dec) RO TWO R D() SU BWO R D() with
+A.3/8 Crypto.Aes.expandKey
+  w[i − Nk]
+A.3/9 Crypto.Aes.expandKey
+  8 0914dff4 14dff409 fa9ebf01 01000000 fb9ebf01 603deb10 9ba35411 9
+A.3/10 Crypto.Aes.expandKey
+  11 a51a8b5f 857d7781 2067fcde 12 2067fcde b785b01d 1f352c07 a8b09c1a 13
+A.3/11 Crypto.Aes.expandKey
+  21 b5a9328a 93d194cd 2678a647 22 2678a647 be49846e 98312229 23 98312229
+A.3/12 Crypto.Aes.expandKey
+  31 268c3ba7 2f6c79b3 09e04214 32 09e04214 e0421409 e12cfa01 08000000
+A.3/13 Crypto.Aes.expandKey
+  41 de136967 b2df3316 6ccc5a71 42 6ccc5a71 96e939e4 fa256395 43 fa256395
+A.3/14 Crypto.Aes.expandKey
+  51 e2757e4f 9674ee15 7401905a 52 7401905a 927c60be 5886ca5d cafaaae3 53
 B/1 Crypto.Test.Examples.Aes.rounds
   The following diagram shows the values in the state array as the cipher
 B/2 Crypto.Test.Examples.Aes.rounds
@@ -966,6 +1150,8 @@ B/14 Crypto.Test.Examples.Aes.rounds
   eb 59 8b 1b e9 cb 3d af e9 cb 3d af d0 c9 e1 b6 40 2e a1 c3 09 31 32 2e
 B/15 Crypto.Test.Examples.Aes.rounds
   39 02 dc 19 25 dc 11 6a output 84 09 85 0b 1d fb 97 32
+C/1 reader
+  The NIST Computer Security Resource Center provides a website with
 D/1 reader
   The original FIPS 197 (November 26, 2001) was reviewed and updated under
 D/2 reader

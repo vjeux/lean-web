@@ -208,6 +208,16 @@
   TDEA Triple Data Encryption Algorithm.
 4.2/18 reader
   TKW TDEA Key Wrap.
+4.3/1 reader
+  C The ciphertext.
+4.3/2 Crypto.KeyWrap.initialValue
+  ICV1 The 64-bit default ICV for KW: 0xA6A6A6A6A6A6A6A6.
+4.3/3 Crypto.KeyWrapPadded.icv2
+  ICV2 The 32-bit default ICV for KWP: 0xA65959A6.
+4.3/4 out nothing that a browser or Node does reaches it
+  ICV3 The 32-bit default ICV for TKW: 0xA6A6A6A6.
+4.3/5 reader
+  P The plaintext.
 4.4/1 reader
   0^s The bit string that consists of s consecutive ‘0’ bits.
 4.4/2 reader
@@ -312,10 +322,18 @@
   For KWP-AE, the domain of possible inputs is extended to nonempty octet
 5.2/19 reader
   The upper bounds on the lengths of the inputs to these functions are
+5.2/20 Crypto.KeyWrap.unwrap, Crypto.KeyWrapPadded.unwrap
+  KW-AD and TKW-AD are defined on three or more semiblocks, and KWP-AD is
 5.3/1 reader
   Mandatory limits on plaintext lengths for each key-wrap variant, and the
 5.3/2 reader
   Additional, implementation-specific limits on the data lengths are
+5.3.1/1 Crypto.KeyWrapPadded.wrap
+  The plaintext for KWP shall be an octet string, and KWP-AE is only
+5.3.1/2 Crypto.KeyWrap.wrap
+  KW can accept longer inputs; nevertheless, the plaintext for KW-AE shall
+5.3.1/3 out nothing that a browser or Node does reaches it
+  The plaintext for TKW-AE shall be limited to fewer than 2^{28}
 5.3.1/4 reader
   Consequently, the ciphertext for KW-AD is 2^{54} or fewer semiblocks, and
 5.3.1/5 reader
@@ -326,6 +344,8 @@
   Table 1: Summary of Limits on Data Length
 5.3.1/9 reader
   KW 2 to 2^{54}-1 semiblocks 3 to 2^{54} semiblocks requirement—see
+5.3.1/11 out nothing that a browser or Node does reaches it
+  TKW 2 to 2^{28}-1 semiblocks 3 to 2^{28} semiblocks requirement—see
 5.3.1/12 reader
   Compliance with these requirements is the responsibility of the entities
 5.3.2/1 reader
@@ -512,6 +532,28 @@ Algorithm_4/10 Crypto.KeyWrap.unwrap
   Algorithm 6 specifies the authenticated-decryption function for KWP for a
 6.3/4 reader
   The unwrapping function, W^{-1}, specified in Algorithm 2 above, is
+Algorithm_5/2 Crypto.KeyWrapPadded.wrap
+  Prerequisites: KEK, K, for an approved, 128-bit block cipher; designated
+Algorithm_5/3 Crypto.KeyWrapPadded.wrap
+  Input: plaintext P, with valid length.
+Algorithm_5/4 Crypto.KeyWrapPadded.wrap
+  Output: ciphertext C.
+Algorithm_5/11 Crypto.KeyWrapPadded.wrap
+  If len(P) ≤ 64, then return C = CIPH_K(S); if len(P) > 64, then return
+Algorithm_6/3 Crypto.KeyWrapPadded.unwrap, Crypto.KeyWrapPadded.unwrapped
+  Input: purported ciphertext, C, with valid length.
+Algorithm_6/4 Crypto.KeyWrapPadded.unwrap, Crypto.KeyWrapPadded.unwrapped
+  Output: Plaintext P or indication of inauthenticity, FAIL.
+Algorithm_6/7 Crypto.KeyWrapPadded.unwrap, Crypto.KeyWrapPadded.unwrapped
+  Let n be the number of semiblocks in C.
+Algorithm_6/10 Crypto.KeyWrapPadded.unwrap, Crypto.KeyWrapPadded.unwrapped
+  If n = 2, then let S = CIPH_K^{-1}(C); if n > 2, then let S = W^{-1}(C).
+Algorithm_6/12 Crypto.KeyWrapPadded.unwrap, Crypto.KeyWrapPadded.unwrapped
+  If MSB_{32}(S) ≠ ICV2, then return FAIL and stop.
+Algorithm_6/16 Crypto.KeyWrapPadded.unwrap, Crypto.KeyWrapPadded.unwrapped
+  If padlen < 0 or padlen > 7, then return FAIL and stop.
+Algorithm_6/18 Crypto.KeyWrapPadded.unwrap, Crypto.KeyWrapPadded.unwrapped
+  If LSB_{8padlen}(S) ≠ 0^{8padlen}, then return FAIL and stop.
 8/1 reader
   An implementation may claim conformance to one or more of the following
 8/2 reader

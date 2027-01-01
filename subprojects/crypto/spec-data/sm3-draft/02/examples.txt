@@ -1,0 +1,6 @@
+asked openssl 3.5.10
+8.1.2/5
+  {"op":"digest","oid":[1,2,156,10197,1,401],"message":"616263"}
+    openssl {"digest":"66c7f0f462eeedd9d1f2d46bdc10e4e24167c4875cf2f7a2297da02b8f4ba8e0"}
+  {"op":"digest","oid":[1,2,156,10197,1,400],"message":"616263"}
+    openssl {"error":"Digest method not supported"}

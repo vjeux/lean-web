@@ -1,0 +1,33 @@
+asked openssl 3.5.10
+# N is a power of 2, larger than 1 and less than 2^(128 r / 8).
+2/5
+  {"op":"scrypt","password":"6162","salt":"6364","cost":0,"block size":8,"parallelism":1,"size":32}
+    text {"error":"must be larger than 1"}
+    openssl {"key":"ad9bb1a034ae3074d988b0dbfd3a43ceb56f9c6eec74c2c0909fe593799a828e"}
+  {"op":"scrypt","password":"6162","salt":"6364","cost":1,"block size":8,"parallelism":1,"size":32}
+    openssl {"error":"ERR_CRYPTO_INVALID_SCRYPT_PARAMS: Invalid scrypt params"}
+  {"op":"scrypt","password":"6162","salt":"6364","cost":2,"block size":8,"parallelism":1,"size":32}
+    openssl {"key":"69ab97cac762ce40e5fcffb152eab35a8705db93c7bc972f7b22049ae2fdb2dd"}
+  {"op":"scrypt","password":"6162","salt":"6364","cost":3,"block size":8,"parallelism":1,"size":32}
+    openssl {"error":"ERR_CRYPTO_INVALID_SCRYPT_PARAMS: Invalid scrypt params"}
+  {"op":"scrypt","password":"6162","salt":"6364","cost":16,"block size":8,"parallelism":1,"size":32}
+    openssl {"key":"35e4a1fcde2f3a6bcf3f15642a8d73b6d72cefe058d413a0e283f77b7e677282"}
+  {"op":"scrypt","password":"6162","salt":"6364","cost":32768,"block size":1,"parallelism":1,"size":32}
+    openssl {"key":"7cc1e50bf2e083b11dc8c68f7cdc14ba3405a653d856f4ee0880c24b9fe8f504"}
+  {"op":"scrypt","password":"6162","salt":"6364","cost":65536,"block size":1,"parallelism":1,"size":32}
+    openssl {"error":"ERR_CRYPTO_INVALID_SCRYPT_PARAMS: Invalid scrypt params: error:030000AC:digital envelope routines::memory limit exceeded"}
+
+# p is at least 1.
+2/6
+  {"op":"scrypt","password":"6162","salt":"6364","cost":16,"block size":1,"parallelism":0,"size":32}
+    text {"error":"a positive integer"}
+    openssl {"key":"91c5190065a89e0a3c42663a0bd3d42c662869f579a64d6d49f5a7ed0ac00e11"}
+  {"op":"scrypt","password":"6162","salt":"6364","cost":16,"block size":1,"parallelism":2,"size":32}
+    openssl {"key":"a5c537368945c4b9606ab0c0a49e7a79522703985d5e3c98e389900857dfe3dc"}
+
+# A key has one octet at least. Node gives one of none.
+2/7
+  {"op":"scrypt","password":"6162","salt":"6364","cost":16,"block size":1,"parallelism":1,"size":1}
+    openssl {"key":"91"}
+  {"op":"scrypt","password":"6162","salt":"6364","cost":16,"block size":1,"parallelism":1,"size":65}
+    openssl {"key":"91c5190065a89e0a3c42663a0bd3d42c662869f579a64d6d49f5a7ed0ac00e11b7cb7fd413766e08a1eebd6d7357d150f3729c25f7f9f435022db5ef9f1c9bf8f5"}

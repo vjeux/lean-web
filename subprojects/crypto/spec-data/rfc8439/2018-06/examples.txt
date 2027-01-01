@@ -1,0 +1,18 @@
+asked openssl 3.5.10
+# A key has 256 bits.
+2.4/13
+  {"op":"chacha20","key":"00*31","iv":"07*12","counter":1,"text":"61*3"}
+    openssl {"error":"ERR_CRYPTO_INVALID_KEYLEN: Invalid key length"}
+  {"op":"chacha20","key":"00*32","iv":"07*12","counter":1,"text":"61*3"}
+    openssl {"text":"2fee8e"}
+  {"op":"chacha20","key":"00*33","iv":"07*12","counter":1,"text":"61*3"}
+    openssl {"error":"ERR_CRYPTO_INVALID_KEYLEN: Invalid key length"}
+
+# And so has Poly1305's.
+2.5/19
+  {"op":"poly1305","key":"07*31","message":"616263"}
+    openssl {"error":"ERR_OSSL_INVALID_KEY_LENGTH: error:1C800069:Provider routines::invalid key length"}
+  {"op":"poly1305","key":"07*32","message":"616263"}
+    openssl {"mac":"7a902220fdf8f51bfdf8f51bfdf8f51b"}
+  {"op":"poly1305","key":"07*33","message":"616263"}
+    openssl {"error":"ERR_OSSL_INVALID_KEY_LENGTH: error:1C800069:Provider routines::invalid key length"}

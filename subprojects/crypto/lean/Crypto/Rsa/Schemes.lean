@@ -119,10 +119,17 @@ def pkcs1Decrypt (key : PrivateKey) (ciphertext : ByteArray) : Option ByteArray 
 /-- A hash function with its object identifier, which DigestInfo names (9.2; see A.2.4). -/
 structure DigestAlgorithm where
   hash : Hash
+  /-- Its object identifier, and no number for the two digests that stand by themselves. -/
   oid : List Nat
 
 def DigestAlgorithm.md5 : DigestAlgorithm := ⟨.md5, [1, 2, 840, 113549, 2, 5]⟩
+/-- "In RSA signing, a 36-byte structure of two hashes (one SHA and one MD5) is signed", "encoded with PKCS #1 block type 1" (see RFC 4346, 4.7): the digests stand in the encoding by themselves. -/
+def DigestAlgorithm.md5Sha1 : DigestAlgorithm := ⟨.md5Sha1, []⟩
 def DigestAlgorithm.sha1 : DigestAlgorithm := ⟨.sha1, [1, 3, 14, 3, 2, 26]⟩
+/-- RIPEMD-160 by the identifier that OpenSSL has for it (`crypto/objects/objects.txt`), which Node signs and verifies with (spec 063 FR19). -/
+def DigestAlgorithm.ripemd160 : DigestAlgorithm := ⟨.ripemd160, [1, 3, 36, 3, 2, 1]⟩
+/-- SM3 as Node signs and verifies with it, by OpenSSL: in place of an identifier of the hash function (see 9.2, step 2) it has that of the signature algorithm, `id-dsa-rsasm3` (see draft-sca-cfrg-sm3, 8.1.3; docs/disagreements.md). -/
+def DigestAlgorithm.sm3 : DigestAlgorithm := ⟨.sm3, [1, 2, 156, 10197, 1, 504]⟩
 def DigestAlgorithm.sha224 : DigestAlgorithm := ⟨.sha224, [2, 16, 840, 1, 101, 3, 4, 2, 4]⟩
 def DigestAlgorithm.sha256 : DigestAlgorithm := ⟨.sha256, [2, 16, 840, 1, 101, 3, 4, 2, 1]⟩
 def DigestAlgorithm.sha384 : DigestAlgorithm := ⟨.sha384, [2, 16, 840, 1, 101, 3, 4, 2, 2]⟩
@@ -137,6 +144,7 @@ def DigestAlgorithm.sha3_512 : DigestAlgorithm := ⟨.sha3_512, [2, 16, 840, 1, 
 /-- The DER of a message's DigestInfo (9.2, step 2): the algorithm with parameters NULL, and the digest. Without `hasNull` the parameters are not there: nobody
 is to write that (see B.1, the exception for EMSA-PKCS1-v1_5), and `pkcs1Verify` can accept it. -/
 def digestInfo (algorithm : DigestAlgorithm) (message : ByteArray) (hasNull : Bool := true) : ByteArray :=
+  if algorithm.oid.isEmpty then algorithm.hash.digest message else
   Der.sequence [Der.sequence (Der.objectIdentifier algorithm.oid :: if hasNull then [Der.null] else []), Der.octetString (algorithm.hash.digest message)]
 
 /-- EMSA-PKCS1-v1_5-ENCODE (9.2): `none` when emLen is less than tLen + 11. -/

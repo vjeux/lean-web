@@ -39,7 +39,7 @@ def mgfOf (r : Json) : Except String Rsa.Mgf := do
 def digestAlgorithms : List (String × Rsa.DigestAlgorithm) := [
   ("MD5", .md5), ("SHA-1", .sha1), ("SHA-224", .sha224), ("SHA-256", .sha256), ("SHA-384", .sha384), ("SHA-512", .sha512),
   ("SHA-512/224", .sha512_224), ("SHA-512/256", .sha512_256), ("SHA3-224", .sha3_224), ("SHA3-256", .sha3_256),
-  ("SHA3-384", .sha3_384), ("SHA3-512", .sha3_512)]
+  ("SHA3-384", .sha3_384), ("SHA3-512", .sha3_512), ("RIPEMD-160", .ripemd160), ("SM3", .sm3), ("MD5-SHA-1", .md5Sha1)]
 
 def digestAlgorithmOf (r : Json) : Except String Rsa.DigestAlgorithm := do
   let name ← string r "hash"

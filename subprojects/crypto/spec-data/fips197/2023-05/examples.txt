@@ -1,0 +1,15 @@
+asked openssl 3.5.10
+# The equivalent inverse cipher gives what the inverse cipher gives, for keys of each length and two blocks.
+5.3.5/1
+  {"op":"aes","decrypt":true,"equivalent":true,"key":"000102030405060708090a0b0c0d0e0f","text":"00*16"}
+    openssl {"text":"7b1d29a16cf8ccab84f0b8a598e42fa6"}
+  {"op":"aes","decrypt":true,"equivalent":true,"key":"000102030405060708090a0b0c0d0e0f","text":"00112233445566778899aabbccddeeff"}
+    openssl {"text":"762a5ab50929189cefdb99434790aad8"}
+  {"op":"aes","decrypt":true,"equivalent":true,"key":"000102030405060708090a0b0c0d0e0f1011121314151617","text":"00*16"}
+    openssl {"text":"6287f7fa9e21f5a462fd12862922ac24"}
+  {"op":"aes","decrypt":true,"equivalent":true,"key":"000102030405060708090a0b0c0d0e0f1011121314151617","text":"00112233445566778899aabbccddeeff"}
+    openssl {"text":"3369eb82973635e9c2e96d687724c790"}
+  {"op":"aes","decrypt":true,"equivalent":true,"key":"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f","text":"00*16"}
+    openssl {"text":"6d9f08eb2a2e277ab48984cff1ab9a09"}
+  {"op":"aes","decrypt":true,"equivalent":true,"key":"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f","text":"00112233445566778899aabbccddeeff"}
+    openssl {"text":"eab487e68ec92db4ac288a24757b0262"}

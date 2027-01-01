@@ -12,17 +12,23 @@ anyhow.workspace = true
 asn1-gen = { path = "../asn1-gen" }
 conformance.workspace = true
 pdf-text = { path = "../../../../crates/pdf-text" }
+rfc-text = { path = "../../../../crates/rfc-text" }
 serde_json.workspace = true
+units.workspace = true
 
 [lints]
 workspace = true
 
 [package.metadata.suites.acvp]
 runner = "lean-web-crypto"
-inputs = ["acvp", "acvp-slh-dsa", "acvp-groups"]
-# All but the signatures of SLH-DSA with other parameter sets than the quickest two: half an hour of a processor.
+inputs = ["acvp", "acvp-slh-dsa", "acvp-groups", "acvp-ciphers"]
+# All but the signatures of SLH-DSA with other parameter sets than the quickest two: 161 minutes of a processor, and 69 seconds of 174 of them.
 landing = [
-  "ACVP-AES-CTR-1.0", "ACVP-AES-GMAC-1.0", "ACVP-AES-KW-1.0", "DSA-KeyGen-1.0", "DSA-SigGen-1.0", "DSA-SigVer-1.0",
+  "ACVP-AES-CBC-1.0", "ACVP-AES-CBC-CS1-1.0", "ACVP-AES-CBC-CS2-1.0", "ACVP-AES-CBC-CS3-1.0", "ACVP-AES-CCM-1.0", "ACVP-AES-CFB1-1.0",
+  "ACVP-AES-CFB128-1.0", "ACVP-AES-CFB8-1.0", "ACVP-AES-CTR-1.0", "ACVP-AES-ECB-1.0", "ACVP-AES-GCM-1.0", "ACVP-AES-GCM-SIV-1.0", "ACVP-AES-GMAC-1.0",
+  "ACVP-AES-KW-1.0", "ACVP-AES-KWP-1.0", "ACVP-AES-OFB-1.0", "ACVP-AES-XTS-1.0", "ACVP-AES-XTS-2.0", "ACVP-TDES-CBC-1.0", "ACVP-TDES-CFB1-1.0",
+  "ACVP-TDES-CFB64-1.0", "ACVP-TDES-CFB8-1.0", "ACVP-TDES-ECB-1.0", "ACVP-TDES-OFB-1.0", "CMAC-AES-1.0", "CMAC-TDES-1.0", "KMAC-128-1.0",
+  "KMAC-256-1.0", "cSHAKE-128-1.0", "cSHAKE-256-1.0", "DSA-KeyGen-1.0", "DSA-SigGen-1.0", "DSA-SigVer-1.0",
   "DetECDSA-SigGen-FIPS186-5", "ECDSA-KeyGen-FIPS186-5",
   "ECDSA-KeyVer-FIPS186-5", "ECDSA-SigGen-FIPS186-5", "ECDSA-SigVer-FIPS186-5", "EDDSA-KeyGen-1.0",
   "EDDSA-KeyVer-1.0", "EDDSA-SigGen-1.0", "EDDSA-SigVer-1.0", "KAS-ECC-CDH-Component-1.0",
@@ -40,7 +46,14 @@ megabytes = 400
 
 [package.metadata.suites.cavp]
 runner = "lean-web-crypto"
-inputs = ["cavp"]
+inputs = ["cavp", "cavp-ciphers"]
+seconds = 60
+megabytes = 400
+
+# OpenSSL's own vectors, and those of the authors of BLAKE2 and SipHash (spec 063 FR19).
+[package.metadata.suites.evp]
+runner = "lean-web-crypto"
+inputs = ["openssl-vectors", "blake2-vectors", "siphash-vectors"]
 seconds = 60
 megabytes = 400
 
@@ -75,14 +88,17 @@ inputs = [
 seconds = 60
 megabytes = 400
 
-# The keys and certificates that the texts print in PEM (spec 063 FR9, FR10).
+# The keys and certificates that the texts print in PEM (spec 063 FR9, FR10), and their examples with numbers (FR6, FR19).
 [package.metadata.suites.printed]
 runner = "lean-web-crypto"
 inputs = [
-  "rfc7468", "rfc7515", "rfc7517", "rfc7519", "rfc7638", "rfc8037", "rfc8410", "rfc8949", "rfc9052", "rfc9879", "rfc9881", "rfc9909", "rfc9935",
-  "rfc9964", "webauthn-3",
+  "adobe-core14-metrics", "adobe-glyph-list", "arcfour-draft", "encoding", "fips197", "nist-corrections", "rfc-errata", "rfc3217", "rfc3713", "rfc5297",
+  "rfc5649", "rfc5794", "rfc6070", "rfc7253", "rfc7468", "rfc7515", "rfc7517", "rfc7519", "rfc7638", "rfc7693", "rfc7914", "rfc8037", "rfc8188", "rfc8291",
+  "rfc8410", "rfc8439", "rfc8452", "rfc8949", "rfc8998", "rfc9052", "rfc9106", "rfc9861", "rfc9879", "rfc9881", "rfc9909", "rfc9935", "rfc9964", "siphash", "sm3",
+  "sm4", "sp800-38a", "sp800-38c", "webauthn-3",
 ]
-seconds = 60
+# RFC 6070 has an example with 16,777,216 iterations, which takes about one minute.
+seconds = 120
 megabytes = 400
 
 [package.metadata.suites.wycheproof]

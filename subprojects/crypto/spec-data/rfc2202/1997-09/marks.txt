@@ -116,3 +116,11 @@ Appendix/23 reader
   /* Pad the key for outter digest */ for (i = 0 ; i < lk ; ++i) buf[i] =
 Appendix/24 reader
   SHAUpdate(&octx, buf, SHA_BLOCKSIZE) ; SHAUpdate(&octx, isha,
+Appendix/25 Crypto.hmacTruncated
+  SHAFinal(osha, &octx) ;
+Appendix/26 Crypto.hmacTruncated
+  /* truncate and print the results */ t = t > SHA_DIGESTSIZE ?
+Appendix/27 Crypto.hmacTruncated
+  }
+erratum_480 reader
+erratum_481 reader

@@ -258,6 +258,8 @@
   This section specifies an approved (two-step) extraction-then-expansion
 5/2 reader
   Like the one-step key-derivation functions described in Section 4, the
+5/3 Crypto.Hkdf.extract
+  In contrast to the one-step methods, a salt value is required to be
 5/4 reader
   The extraction-then-expansion key-derivation procedure is pictured in
 5/5 reader
@@ -288,46 +290,144 @@
   ▯
 5/18 reader
   The first (randomness-extraction) step uses either HMAC (as defined in
+5/19 Crypto.Hkdf.extract
+  In either case, there are two inputs: salt, which serves as a MAC key and
+5/20 Crypto.Hkdf.derive, Crypto.Hkdf.expand
+  The resulting MAC output is used as a key-derivation key, K_{DK}.
+5/21 Crypto.Hkdf.derive, Crypto.Hkdf.expand
+  The use of the K_{DK} shall be restricted to the execution of the
+5/22 Crypto.Hkdf.derive, Crypto.Hkdf.expand
+  The second (key-expansion) step uses the key-derivation key, K_{DK},
 5/23 reader
   The output returned by that key-derivation function is either secret
 5.1/1 head
   The extraction-then-expansion key-derivation procedure is specified as
+5.1/2 Crypto.Hkdf.derive
+  Function call: KDM( Z, OtherInput).
 5.1/3 head
   Options for the Auxiliary MAC Algorithm:
+5.1/4 Crypto.Hkdf.extract
+  The MAC algorithm employed for randomness extraction shall be either an
 5.1/5 reader
   In either case, the (untruncated) output of the MAC algorithm is used as
 5.1/6 reader
   Tables 4 and 5 in Section 5.2 describe the possibilities for the
 5.1/7 head
   Implementation-Dependent Auxiliary PRF-based KDF:
+5.1/8 Crypto.Hkdf.expand
+  One of the general-purpose, PRF-based key-derivation functions defined in
 5.1/9 reader
   These key-derivation functions employ an approved MAC algorithm as the
 5.1/10 reader
   In this Recommendation, the PRF used by the KDF in key expansion is
 5.1/11 head
   Specifically:
+5.1/12 Crypto.Hkdf.derive, Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  a. If HMAC-hash is used in the randomness-extraction step, then the same
+5.1/13 out nothing that a browser or Node does reaches it
+  b. If AES-128-CMAC, AES-192-CMAC, or AES-256-CMAC is used in the
 5.1/14 reader
   The rationale for these rules is discussed in Section 8.3.
+5.1/15 Crypto.Hkdf.extract
+  Input:
+5.1/17 Crypto.Hkdf.extract
+  Z – A byte string that represents the shared secret.
+5.1/18 Crypto.Hkdf.extract
+  It is used as the “message” during the execution of the MAC algorithm
+5.1/20 Crypto.Hkdf.extract
+  OtherInput, which includes:
+5.1/21 Crypto.Hkdf.extract
+  a. salt – A non-null (secret or non-secret) byte string used as the MAC
+5.1/22 Crypto.Hkdf.extract
+  This salt could be, for example, a value computed from nonces exchanged
+5.1/23 Crypto.Hkdf.extract, Crypto.hmacKey
+  The possibilities for the length of salt are determined by the auxiliary
+5.1/24 Crypto.Hkdf.extract, Crypto.hmacKey
+  (1) The HMAC-hash algorithm as defined in [FIPS 198] can accommodate keys
+5.1/25 Crypto.Hkdf.extract, Crypto.hmacKey
+  Therefore, the length of the byte string salt can be as large as allowed
+5.1/26 Crypto.Hkdf.extract, Crypto.hmacKey
+  However, if the bit length of salt is greater than the bit length
 5.1/27 reader
   (Input-block lengths for the approved hash functions that can be employed
+5.1/28 Crypto.Hkdf.extract, Crypto.hmacKey
+  In the absence of an agreed-upon alternative, the input salt value shall
+5.1/29 out nothing that a browser or Node does reaches it
+  (2) AES-N-CMAC requires keys that are N bits long (for N = 128, 192, or
+5.1/30 out nothing that a browser or Node does reaches it
+  The bit length of salt shall be the bit length required of a key for that
+5.1/31 out nothing that a browser or Node does reaches it
+  In the absence of an agreed-upon alternative, the input salt value shall
+5.1/32 Crypto.Hkdf.expand
+  b. L – A positive integer that indicates the length (in bits) of the
+5.1/33 Crypto.Hkdf.expand
+  The maximum value allowed for L is determined by the mode (i.e., Counter
+5.1/34 Crypto.Hkdf.expand
+  An error event will occur during the execution of the KDF if L is too
 5.1/35 reader
   (Note that L = keydatalen in the notation of previous versions of [SP
+5.1/37 out nothing that a browser or Node does reaches it
+  {IV} – A bit string included (if required) for use as an initial value
+5.1/38 out nothing that a browser or Node does reaches it
+  It can either be secret or non-secret.
 5.1/39 reader
   It may be an empty string.
+5.1/40 out nothing that a browser or Node does reaches it
+  If the PRF-based KDF is operating in either Counter Mode or
 5.1/41 reader
   (See [SP 800-108] for details.)
+5.1/42 Crypto.Hkdf.expand
+  d. FixedInfo, including:
+5.1/43 Crypto.Hkdf.expand
+  (1) Label – A bit string that identifies the purpose for the derived
 5.1/44 reader
   For example, it can be the ASCII encoding of a character string
 5.1/45 reader
   The value and encoding method used for the Label are defined in a larger
+5.1/46 Crypto.Hkdf.expand
+  As an alternative to including this string as a separate component of
+5.1/47 Crypto.Hkdf.expand
+  (2) Context – A bit string of context-specific data appropriate for the
 5.1/48 reader
   For recommendations concerning the format and context-specific content of
+5.1/49 Crypto.Hkdf.expand
+  (3) [L]_2 – An agreed-upon encoding of L as a bit string that is
+5.1/50 Crypto.Hkdf.expand
+  As an alternative to including this string as a separate component of
 5.1/51 reader
   ^{13} The restrictions on the size of L that are given in [SP 800-108]
 5.1/52 reader
   In the case of Counter Mode, the restriction is n ≤ 2^r – 1, where r
 5.1/53 reader
   For the other KDF modes, the restriction is simply n ≤ 2^{32} – 1.
+5.1/54 Crypto.Hkdf.derive, Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  Process:
+5.1/55 Crypto.Hkdf.derive, Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  [Randomness Extraction]
+5.1/57 Crypto.Hkdf.derive
+  Call MAC(salt, Z, …) to obtain K_{DK} or an error indicator.
+5.1/58 Crypto.Hkdf.derive, Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  If an error occurs, output an error indicator, and exit from this process
+5.1/59 Crypto.Hkdf.derive, Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  [Key Expansion]
+5.1/61 Crypto.Hkdf.derive
+  Call KDF(K_{DK}, L, {IV,} FixedInfo ) to obtain DerivedKeyingMaterial or
+5.1/62 Crypto.Hkdf.derive, Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  If an error occurs, output an error indicator; otherwise output
+5.1/63 Crypto.Hkdf.derive, Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  Output:
+5.1/64 Crypto.Hkdf.derive
+  The bit string DerivedKeyingMaterial of length L bits (or an error
+5.1/65 head
+  Notes:
+5.1/66 Crypto.Hkdf.extract
+  When HMAC-hash is used as the auxiliary MAC algorithm, the length of
+5.1/67 out nothing that a browser or Node does reaches it
+  When AES-CMAC is used, then (regardless of the AES variant employed)
+5.1/68 choice; Crypto.Hkdf.derive
+  K_{DK} is used (locally) as a key-derivation key by the auxiliary KDF
+5.1/69 choice; Crypto.Hkdf.derive
+  Its value shall not be an output of the key-derivation procedure.
 5.1/70 reader
   [RFC 5869] specifies a version of the above extraction-then-expansion
 5.1/71 reader
@@ -364,30 +464,158 @@
   To accommodate the use of this 128-bit K_{DK} as a key-derivation key,
 5.3/1 reader
   The two-step key-derivation procedure specified in Section 5.1 can be
+5.3/2 Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  L_1, {IV_1,} FixedInfo_1
+5.3/3 Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  ▯
+5.3/4 Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  Key DerivedKeyingMaterial_1
+5.3/5 Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  ▯
+5.3/6 Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  Expansion
+5.3/7 Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  ▯
+5.3/8 Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  K_{DK}
+5.3/9 Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  ▯
+5.3/10 Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  Z L_2, {IV_2,} FixedInfo_2
+5.3/11 Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  ▯
+5.3/12 Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  ▯
+5.3/13 Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  Randomness K_{DK} Key
+5.3/14 Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  ▯
+5.3/15 Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  salt DerivedKeyingMaterial_2
+5.3/16 Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  ▯
+5.3/17 Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  ▯
+5.3/18 Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  Extraction Expansion
+5.3/19 Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  ▯
+5.3/20 Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  ▯
+5.3/21 Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  •
+5.3/22 Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  •
+5.3/23 Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  •
+5.3/24 Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  ▯
+5.3/25 Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  K_{DK}
+5.3/26 Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  ▯
+5.3/27 Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  L_m, {IV_m,} FixedInfo_m
+5.3/28 Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  ▯
+5.3/29 Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  Key DerivedKeyingMaterial_m
+5.3/30 Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  ▯
+5.3/31 Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  Expansion
+5.3/32 Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  ▯
 5.3/33 head
   Figure 2: Randomness Extraction followed by Multiple Key Expansions
+5.3/34 Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  ▯
 5.3/35 head
   For conformance with this Recommendation, the following restrictions
+5.3/36 Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  • The auxiliary MAC algorithm employed for randomness extraction shall
+5.3/37 Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  In either case, the (untruncated) output of the MAC algorithm shall be
 5.3/38 reader
   Tables 4 and 5 in Section 5.2 describe the possibilities for the
+5.3/39 Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  • One of the general-purpose, PRF-based key-derivation functions
+5.3/40 Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  The same KDF shall be used to implement all m expansion operations.
+5.3/41 Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  In particular, the same key-derivation mode (counter mode, feedback mode,
 5.3/42 reader
   • The PRF used by the KDF in key expansion is determined by the MAC
 5.3/43 head
   Specifically:
+5.3/44 Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  a. If HMAC-hash is used for randomness extraction, then the same
+5.3/45 reader
+  and
+5.3/46 out nothing that a browser or Node does reaches it
+  b. If either AES-128-CMAC, AES-192-CMAC, or AES-256-CMAC is used for
+5.3/47 Crypto.Hkdf.expand
+  • The OtherInput provided during the key-derivation request shall
+5.3/48 Crypto.Hkdf.expand
+  In particular, for i = 1, .., m, OtherInput shall include (subject to the
+5.3/49 Crypto.Hkdf.expand
+  a. L_i – A positive integer that indicates the length (in bits) of the
+5.3/50 Crypto.Hkdf.expand
+  (See the description of L in Section 5.1 for additional details.)
+5.3/52 out nothing that a browser or Node does reaches it
+  {IV_i} – A bit string included (if required) for use as an initial
+5.3/53 out nothing that a browser or Node does reaches it
+  (See the description of IV in Section 5.1 for additional details.)
+5.3/54 Crypto.Hkdf.expand
+  c. FixedInfo_i – The FixedInfo data to be employed during the i-th call
+5.3/55 Crypto.Hkdf.expand
+  (See the description of FixedInfo in Section 5.1 for details.)
+5.3/56 out it says what others may consider
+  • The values of FixedInfo_1, FixedInfo_2, … , and FixedInfo_m shall
 5.3/57 reader
   (See Section 7.5, item 2 in [SP 800-108].)
+5.3/58 Crypto.Hkdf.expand
+  • The derived keying material, DerivedKeyingMaterial_1,
+5.3/59 Crypto.Hkdf.expand
+  If an error occurs during randomness extraction or key expansion, then
 5.3/60 head
   To incorporate m key-expansion operations into an extract-then-expand
+5.3/61 Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  Process:
+5.3/62 Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  [Randomness Extraction]
+5.3/64 Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  Call MAC( salt, Z, …) to obtain K_{DK} or an error indicator; if an
+5.3/65 Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  [Key Expansion]
 5.3/67 head
   For i = 1 to m, do the following:
+5.3/68 Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  2.1 Call KDF( K_{DK}, L_i, {IV_i,} FixedInfo_i) to obtain
+5.3/69 Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  If an error occurs, output an error indicator and exit this process
 5.3/71 head
   For i = 1 to m, do the following:
+5.3/72 Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  3.1 Output DerivedKeyingMaterial_i.
+5.3/73 Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  Output:
+5.3/74 Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  The bit strings DerivedKeyingMaterial_1, DerivedKeyingMaterial_2, … ,
+5.3/75 head
+  Notes:
 5.3/76 reader
   As specified in Section 5.1: When HMAC-hash is used as the auxiliary MAC
 5.3/77 reader
   When AES-CMAC is used, then (regardless of the AES variant employed)
+5.3/78 choice; Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  The extracted K_{DK} is used (locally) as a key-derivation key by the
+5.3/79 choice; Crypto.Hkdf.extract, Crypto.Hkdf.expand
+  Its value shall not be an output of the key-derivation procedure.
 6/1 reader
   Additional approved, application-specific key-derivation methods are
+6/2 out it says what others may consider
+  Unless an explicit exception is made in [SP 800-135], any hash function
 7/1 reader
   The key-derivation methods specified in this Recommendation, as well as
 7/2 reader
@@ -512,7 +740,29 @@ A.2/12 reader
   Given the extent to which SP 800-56C had been revised, it is impractical
 A.2/13 reader
   It is recommended that SP 800-56C, Revision 1 be read in its entirety in
+A.3/1 reader
+  The 2020 revision of SP 800-56C involves just a few changes to the 2018
+A.3/2 reader
+  In Section 2, the applicability of the various key-derivation methods
+A.3/3 reader
+  This is not a substantive change in the case of one-step key-derivation
+A.3/4 reader
+  Implementations of approved key-establishment schemes have considerable
+A.3/5 reader
+  Replacing Z with Z′ = Z|| T is equivalent to replacing FixedInfo with
+A.3/6 reader
+  As in previous versions of this document, T could instead be used as a
 A.3/7 reader
   (See Section 4.1 and Section 4.2 for details.)
+A.3/8 reader
+  In the case of the two-step key-derivation methods, the extraction of a
+A.3/9 reader
+  Prior to this revision, T could only have been included either as a salt
 A.3/10 reader
   (See Section 5.1 and Section 5.2 for details.)
+A.3/11 reader
+  The other change made in the 2020 revision affects the key-expansion step
+A.3/12 reader
+  The newly added Section 5.3 specifies the conditions under which multiple
+A.3/13 reader
+  A specific change: In Section 3.1, the definition for hash function was

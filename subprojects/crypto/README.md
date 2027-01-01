@@ -29,7 +29,36 @@ def hex (bytes : ByteArray) : String :=
 -- some "0c60c80f961f0e71f3a9b524af6012062fe037a6"
 ```
 
-`Hash` has MD4, MD5, SHA-1, SHA-2 and SHA-3, and SHAKE with outputs of 256 and 512 bits (`shake128_256`, `shake256_512`). `Sha3.shake128` and `Sha3.shake256` give as many bits as you ask for.
+`Hash` has MD4, MD5, SHA-1, SHA-2, SHA-3, RIPEMD-160, SM3 and BLAKE2, and SHAKE with outputs of 256 and 512 bits (`shake128_256`, `shake256_512`). `Sha3.shake128` and `Sha3.shake256` give as many bits as you ask for.
+
+Keyed codes and keys from passwords have functions of their own: KMAC and cSHAKE (`Crypto.Hash.Cshake`), TurboSHAKE, KT128 and KT256 (`Crypto.Hash.TurboShake`), BLAKE2 with a key (`Crypto.Hash.Blake2`), CMAC (`Crypto.Mac.Cmac`), SipHash (`Crypto.Mac.SipHash`), scrypt (`Crypto.Kdf.Scrypt`) and Argon2 (`Crypto.Kdf.Argon2`):
+
+```lean
+import Crypto.Cipher.Aes
+import Crypto.Kdf.Argon2
+import Crypto.Kdf.Scrypt
+import Crypto.Mac.Cmac
+
+open Crypto
+
+def hex (bytes : ByteArray) : String :=
+  String.join (bytes.toList.map fun b => String.ofList (Nat.toDigits 16 (256 + b.toNat)).tail!)
+
+-- 16 bytes with N = 16, r = 1 and p = 1, for no password and no salt (RFC 7914, 12)
+#eval (Scrypt.derive .empty .empty 16 1 1 16).map hex
+-- some "77d6576238657b203b19ca42c18a0497"
+
+-- Argon2id with one lane, 32 KiB and three passes
+def parameters : Argon2.Parameters := { kind := .id, lanes := 1, memory := 32, passes := 3, tagLength := 16 }
+#eval (Argon2.derive parameters "password".toUTF8 "somesalt".toUTF8).map (·.size)
+-- some 16
+#eval (Argon2.derive { parameters with memory := 7 } "password".toUTF8 "somesalt".toUTF8).isNone
+-- true
+
+-- CMAC takes any block cipher under a key.
+#eval (Aes.withKey (zeros 16)).map fun aes => hex (Cmac.mac aes .empty)
+-- some "4387c14b46ef7e176dceefa862d72ff9"
+```
 
 **Encrypt and decrypt.** The tag comes last in what `encrypt` gives, and `decrypt` gives `none` when it is wrong, or when the key or the nonce has another length:
 
@@ -67,6 +96,33 @@ def sealed (key : ByteArray) : Option ByteArray := do
 -- true
 #eval (sealed (zeros 15)).isNone
 -- true
+```
+
+**Every cipher in every mode.** AES, ARIA (`Crypto.Cipher.Aria`), Camellia (`Crypto.Cipher.Camellia`) and SM4 (`Crypto.Cipher.Sm4`) give a `BlockCipher` for a key, Triple DES (`Crypto.Cipher.Des`) one with blocks of 64 bits, and a mode takes any of them: `Ecb`, `Cbc`, `Cfb`, `Ofb`, `Ctr`, `Cts`, `Xts`, `Gcm`, `Ccm`, `Ocb`, `Siv`, `GcmSiv`, `KeyWrap` and `KeyWrapPadded`, each in the module of its name.
+
+```lean
+import Crypto.Cipher.Cfb
+import Crypto.Cipher.Named
+import Crypto.Cipher.Ocb
+
+open Crypto
+
+def text : ByteArray := "attack at dawn".toUTF8
+
+/-- What comes out again of OCB with each cipher, with a tag of 12 bytes. -/
+def backAndForth (cipher : Blocks128) : Option String := do
+  let own ← cipher.withKey (zeros 16)
+  let sealed ← Ocb.encrypt own 12 (zeros 12) text .empty
+  return String.fromUTF8! (← Ocb.decrypt own 12 (zeros 12) sealed .empty)
+
+#eval [Blocks128.aes, .aria, .camellia, .sm4].map backAndForth
+-- [some "attack at dawn", some "attack at dawn", some "attack at dawn", some "attack at dawn"]
+
+/-- Triple DES with three keys, in CFB mode with segments of one byte. -/
+def old : Option ByteArray := do Cfb.encrypt (← TripleDes.withKey (ofNatBE 24 0x0123456789abcdef23456789abcdef01456789abcdef0123)) 1 0 text
+
+#eval old.map (·.size)
+-- some 14
 ```
 
 **Sign and verify, and agree on a key:**
@@ -292,7 +348,7 @@ def group : Pkcs3 := modp14.pkcs3
 -- some (true, 256)
 ```
 
-There are keys of RSA, DSA, Diffie-Hellman with both kinds of parameters, all curves, Ed25519, Ed448, X25519, X448, ML-DSA, SLH-DSA and ML-KEM. `Crypto.Pkix.Passwords` has private keys under a password (PBES2 with AES), and `Crypto.Encoding.Base` the bases 64, 32 and 16.
+There are keys of RSA, DSA, Diffie-Hellman with both kinds of parameters, all curves, Ed25519, Ed448, X25519, X448, ML-DSA, SLH-DSA and ML-KEM. `Crypto.Pkix.Passwords` has private keys under a password (PBES2 with PBKDF2 or scrypt, and AES, Triple DES, Camellia, ARIA or SM4), and `Crypto.Encoding.Base` the bases 64, 32 and 16.
 
 **JSON Web Keys, signatures and tokens.** `WebKey.read` and `WebKey.write` are for keys, `Jws.readCompact`, `Jws.readJson` and `Jws.check` for signatures, and `Token.read` and `Token.write` for tokens. Who checks one says what is acceptable: nothing is taken that nothing secures, and no parameter that the header calls critical, unless an argument says so. This key signs a text, and its public half checks that:
 
@@ -340,12 +396,13 @@ example (key nonce text aad sealed : ByteArray) (h : ChaCha20Poly1305.encrypt ke
   ChaCha20Poly1305.decrypt_encrypt h
 ```
 
-There are also CBC, CTR and key wrap (`Crypto.Cipher.Cbc`, `Crypto.Cipher.Ctr`, `Crypto.Cipher.KeyWrap`), RC4 for old files (`Crypto.Cipher.Rc4`), HKDF (`Crypto.Kdf.Hkdf`), ECDH on P-256, P-384 and P-521 (`Crypto.Curve.Ecdh`), X448 (`Crypto.Curve.X448`), RSA (`Crypto.Rsa.Schemes`), DSA (`Crypto.Dsa.Dsa`), ML-DSA (`Crypto.Lattice.MlDsa`) and SLH-DSA (`Crypto.HashBased.SlhDsa`).
+There are also the message encryption of Web Push (`Crypto.Http.WebPush`) and the content coding it is made of (`Crypto.Http.Aes128Gcm`), RC4 for old files (`Crypto.Cipher.Rc4`), HKDF (`Crypto.Kdf.Hkdf`), ECDH on P-256, P-384 and P-521 (`Crypto.Curve.Ecdh`), X448 (`Crypto.Curve.X448`), RSA (`Crypto.Rsa.Schemes`), DSA (`Crypto.Dsa.Dsa`), ML-DSA (`Crypto.Lattice.MlDsa`) and SLH-DSA (`Crypto.HashBased.SlhDsa`).
 
-**Not there yet:** PKCS #12, OCSP, timestamps of certificates, TLS, SM2 to SM4, Argon2, OCB, and most of what only Node has; the [plan](specs/063-cryptography/plan.md) has the whole list. This library says what the right answers are, to compare with and to prove things about. It isn't made to keep secrets from somebody who measures how long it takes.
+**Not there yet:** PKCS #12, CMS, OCSP, timestamps of certificates, TLS, HPKE, SM2's signatures, and what makes primes and checks the parameters of curves; the [plan](specs/063-cryptography/plan.md) has the whole list. This library says what the right answers are, to compare with and to prove things about. It isn't made to keep secrets from somebody who measures how long it takes.
 
 - [Spec 063](specs/063-cryptography/spec.md) says what it has to do, and which tests hold it to that.
 - `lean/Crypto/` is its library, `Crypto`. It imports nothing but Lean's own library.
+- `crates/cipher-tables` reads the tables of ciphers and hash functions from the texts that print them, into `lean/Crypto/Cipher/Gen/`.
 - `crates/asn1-gen` reads the grammar and the tables of ASN.1 from the ITU's texts, and the modules that the texts of cryptography print. What it writes is in `lean/Crypto/Gen/`.
 - `crates/crypto-vectors` reads the test vectors that others publish, and `lean/Crypto/Run/` answers them. `tests/expectations/` has what does not pass, and why.
 - `spec-data/` has the notices of the texts that the project quotes, and is for what it transcribes from them.
@@ -366,13 +423,19 @@ cargo xtask conformance crypto/acvp
 cargo xtask conformance crypto/wycheproof
 ```
 
+To run what OpenSSL, BLAKE2's authors and SipHash's authors test with:
+
+```
+cargo xtask conformance crypto/evp
+```
+
 To look for paths among the certificates of C2SP's x509-limbo and NIST's PKITS:
 
 ```
 cargo xtask conformance crypto/x509
 ```
 
-To read the keys, certificates, signatures, tokens and items of CBOR that the texts themselves print:
+To read the keys, certificates, signatures, tokens and items of CBOR that the texts themselves print, and to compute their examples with every number between the input and the output:
 
 ```
 cargo xtask conformance crypto/printed

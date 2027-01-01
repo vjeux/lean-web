@@ -20,14 +20,36 @@ Abstract/3 reader
   The algorithm consists of a key scheduling part and data randomizing
 2.1/1 reader
   The following notations are used in this document to describe the
+2.1/2 reader
+  ^ bitwise XOR operation <<< left circular rotation >>> right circular
+2.2/1 Crypto.Aria.keysFor
+  Let K denote a master key of 128, 192, or 256 bits.
+2.2/2 Crypto.Aria.keysFor
+  Given the master key K, we first define 128-bit values KL and KR as
+2.2/4 Crypto.Aria.keysFor
+  where the number of zeros is 128, 64, or 0, depending on the size of K.
+2.2/5 Crypto.Aria.keysFor, Crypto.Aria.fo, Crypto.Aria.fe
+  Then, we define four 128-bit values (W0, W1, W2, and W3) as the
 2.2/7 reader
   Here, FO and FE, respectively called odd and even round functions, are
+2.2/8 Crypto.Aria.c1, Crypto.Aria.c2, Crypto.Aria.c3, Crypto.Aria.keysFor
+  CK1, CK2, and CK3 are 128-bit constants, taking one of the following
 2.2/10 reader
   These values are obtained from the first 128*3 bits of the fractional
+2.2/11 Crypto.Aria.c1, Crypto.Aria.c2, Crypto.Aria.c3, Crypto.Aria.keysFor
+  Now the constants CK1, CK2, and CK3 are defined by the following table.
 2.2/13 reader
   For example, if the key size is 192 bits, CK1 = C2, CK2 = C3, and CK3 =
+2.2/14 Crypto.Aria.encryptionKeys
+  Once W0, W1, W2, and W3 are determined, we compute encryption round keys
+2.2/16 Crypto.Aria.rounds
+  The number of rounds depends on the size of the master key as follows.
 2.2/18 reader
   Due to an extra key addition layer in the last round, 12-, 14-, and
+2.2/19 Crypto.Aria.Keys.inverse
+  Decryption round keys are derived from the encryption round keys.
+2.2/21 Crypto.Aria.Keys.inverse
+  Here, A and n denote the diffusion layer of ARIA and the number of
 2.2/22 reader
   The diffusion layer A is defined in Section 2.4.3.
 2.3/1 reader
@@ -36,12 +58,58 @@ Abstract/3 reader
   The encryption and decryption processes use functions FO, FE, A, SL1, and
 2.3/3 reader
   These functions are defined in Section 2.4.
+2.3.1.1/1 Crypto.Aria.Keys.apply
+  Let P be a 128-bit plaintext and K be a 128-bit master key.
+2.3.1.1/2 Crypto.Aria.Keys.apply
+  Let ek1, ..., ek13 be the encryption round keys defined by K. Then the
+2.3.1.1/3 Crypto.Aria.Keys.apply
+  P1 = FO(P , ek1 ); // Round 1 P2 = FE(P1 , ek2 ); // Round 2 P3 = FO(P2 ,
+2.3.1.2/1 Crypto.Aria.Keys.apply
+  Let P be a 128-bit plaintext and K be a 192-bit master key.
+2.3.1.2/2 Crypto.Aria.Keys.apply
+  Let ek1, ..., ek15 be the encryption round keys defined by K. Then the
+2.3.1.2/3 Crypto.Aria.Keys.apply
+  P1 = FO(P , ek1 ); // Round 1 P2 = FE(P1 , ek2 ); // Round 2 P3 = FO(P2 ,
+2.3.1.3/1 Crypto.Aria.Keys.apply
+  Let P be a 128-bit plaintext and K be a 256-bit master key.
+2.3.1.3/2 Crypto.Aria.Keys.apply
+  Let ek1, ..., ek17 be the encryption round keys defined by K. Then the
+2.3.1.3/3 Crypto.Aria.Keys.apply
+  P1 = FO(P , ek1 ); // Round 1 P2 = FE(P1 , ek2 ); // Round 2 P3 = FO(P2 ,
+2.3.2/1 Crypto.Aria.Keys.cipher, Crypto.Aria.Keys.inverse
+  The decryption process of ARIA is the same as the encryption process
 2.3.2/2 reader
   For example, encryption round keys ek1, ..., ek13 of the 12-round ARIA
+2.4.1/1 Crypto.Aria.fo, Crypto.Aria.fe
+  There are two types of round functions for ARIA.
+2.4.1/2 Crypto.Aria.fo
+  One is called an odd round function and is denoted by FO.
+2.4.1/3 Crypto.Aria.fo
+  It takes as input a pair (D,RK) of two 128-bit strings and outputs
+2.4.1/5 Crypto.Aria.fe
+  The other is called an even round function and is denoted by FE.
+2.4.1/6 Crypto.Aria.fe
+  It takes as input a pair (D,RK) of two 128-bit strings and outputs
 2.4.1/8 reader
   Functions SL1 and SL2, called substitution layers, are described in
 2.4.1/9 reader
   Function A, called a diffusion layer, is described in Section 2.4.3.
+2.4.2/1 Crypto.Aria.sl1, Crypto.Aria.sl2, Crypto.Aria.fo, Crypto.Aria.fe
+  ARIA has two types of substitution layers that alternate between rounds.
+2.4.2/2 Crypto.Aria.sl1, Crypto.Aria.sl2, Crypto.Aria.fo, Crypto.Aria.fe
+  Type 1 is used in the odd rounds, and type 2 is used in the even rounds.
+2.4.2/3 Crypto.Aria.sl1
+  Type 1 substitution layer SL1 is an algorithm that takes a 16-byte string
+2.4.2/5 Crypto.Aria.sl2
+  Type 2 substitution layer SL2 is an algorithm that takes a 16-byte string
+2.4.2/7 Crypto.Aria.sb1, Crypto.Aria.sb2, Crypto.Aria.sb3, Crypto.Aria.sb4
+  Here, SB1, SB2, SB3, and SB4 are S-boxes that take an 8-bit string as
+2.4.2/8 Crypto.Aria.sb1, Crypto.Aria.sb2, Crypto.Aria.sb3, Crypto.Aria.sb4
+  These S-boxes are defined by the following look-up tables.
+2.4.3/1 Crypto.Aria.a
+  Diffusion layer A is an algorithm that takes a 16-byte string x0 || x1 ||
+2.4.3/2 Crypto.Aria.a
+  || x15 as input and outputs a 16-byte string y0 || y1 ||...|| y15 by the
 2.4.3/4 reader
   Note that A is an involution.
 2.4.3/5 reader
@@ -50,6 +118,24 @@ Abstract/3 reader
   ARIA is designed to be resistant to all known attacks on block ciphers
 3/2 reader
   Its security was analyzed by the COSIC group of K.U.Leuven in Belgium
+A/1 head
+  Here are test data for ARIA in hexadecimal form.
+A.1/1 Crypto.Aria.generators, Crypto.Aria.encryptionKeys, Crypto.Aria.withKey
+  - Key : 000102030405060708090a0b0c0d0e0f
+A.1/2 Crypto.Aria.generators, Crypto.Aria.encryptionKeys, Crypto.Aria.withKey
+  - Plaintext : 00112233445566778899aabbccddeeff
+A.1/3 Crypto.Aria.generators, Crypto.Aria.encryptionKeys, Crypto.Aria.withKey
+  - Ciphertext: d718fbd6ab644c739da95f3be6451778
+A.1/4 Crypto.Aria.generators, Crypto.Aria.encryptionKeys, Crypto.Aria.withKey
+  - Round key generators W0: 000102030405060708090a0b0c0d0e0f W1:
+A.1/5 Crypto.Aria.generators, Crypto.Aria.encryptionKeys, Crypto.Aria.withKey
+  - Encryption round keys e1: d415a75c794b85c5e0d2a0b3cb793bf6 e2:
+A.1/6 Crypto.Aria.generators, Crypto.Aria.encryptionKeys, Crypto.Aria.withKey
+  - Intermediate round values P1: 7fc7f12befd0a0791de87fa96b469f52 P2:
+A.2/1 Crypto.Aria.withKey
+  Key : 000102030405060708090a0b0c0d0e0f 1011121314151617 Plaintext :
+A.3/1 Crypto.Aria.withKey
+  Key : 000102030405060708090a0b0c0d0e0f 101112131415161718191a1b1c1d1e1f
 B/1 reader
   Here is an ASN.1 module conforming to the 2002 version of ASN.1
 B/5 reader

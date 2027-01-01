@@ -1,6 +1,7 @@
 import Crypto.Hash.Xof
 import Crypto.Kdf.Hkdf
 import Crypto.Kdf.Pbkdf2
+import Crypto.Mac.Poly1305
 import Crypto.Run.Request
 
 /-! # Hash functions, message authentication codes and key derivation -/
@@ -12,6 +13,10 @@ open Request
 
 /-- The digest of a message, or of its first `length` bits. -/
 def digest (r : Json) : Answer := do
+  -- A hash function by its object identifier, a list of numbers.
+  if let some oid := (r.field? "oid").bind Json.arr? then
+    let message ← bytes r "message"
+    return value? "digest" ((Hash.identifiers.lookup (oid.filterMap Json.nat?)).map (·.digest message)) "no function with this identifier"
   let (h, onBits) ← hash r
   let message ← bytes r "message"
   let length ← lengthOf r message
@@ -31,6 +36,8 @@ def xofOf (r : Json) : Except String (ByteArray → Nat → Nat → ByteArray) :
   match ← string r "function" with
   | "SHAKE128" => return fun m bits length => Sha3.shake128 m bits length
   | "SHAKE256" => return fun m bits length => Sha3.shake256 m bits length
+  | "RawSHAKE128" => return fun m bits length => Sha3.rawShake 168 m bits length
+  | "RawSHAKE256" => return fun m bits length => Sha3.rawShake 136 m bits length
   | other => throw s!"no function `{other}`"
 
 /-- An output of SHAKE. With `pieces`, a list of lengths, the message is absorbed and the output squeezed in pieces as long as that, the last one over and over (FIPS 203, 4.1; FIPS 204, 3.7). -/
@@ -88,6 +95,15 @@ def macVerify (r : Json) : Answer := do
 def hkdf (r : Json) : Answer := do
   let key := Hkdf.derive (← hash r).1 (← bytes r "ikm") (← bytes r "salt") (← bytes r "info") (← nat r "size")
   return value? "key" key "too long"
+
+/-- HKDF-Extract and HKDF-Expand by themselves. -/
+def hkdfExtract (r : Json) : Answer := do
+  return value "key" (Hkdf.extract (← hash r).1 (← bytes r "salt") (← bytes r "ikm"))
+@[inherit_doc hkdfExtract] def hkdfExpand (r : Json) : Answer := do
+  return value? "key" (Hkdf.expand (← hash r).1 (← bytes r "ikm") (← bytes r "info") (← nat r "size")) "too long"
+
+def poly1305 (r : Json) : Answer := do
+  return value? "mac" (Poly1305.mac (← bytes r "key") (← bytes r "message")) "no key of 32 bytes"
 
 /-- The two steps of HKDF apart: one key is extracted, and expanded for each of the `uses`. -/
 def hkdfSteps (r : Json) : Answer := do

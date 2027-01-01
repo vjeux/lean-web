@@ -492,6 +492,8 @@ Algorithm_2/18 Crypto.Gcm.ghash
   In Step 7, the sequence of results is concatenated to form the output.
 6.5/8 head
   Figure 2 below illustrates the GCTR function.
+6.5/9 Crypto.Ctr.combine
+  X_1 ⊕ X_2 ⊕ X_{n-1} ⊕ X_n^* ⊕
 Algorithm_3/1 Crypto.Ctr.apply
   Algorithm 3: GCTR_K (ICB, X)
 Algorithm_3/2 Crypto.Ctr.apply
@@ -1052,6 +1054,10 @@ C/24 reader
   Tables 1 and 2 below quantify the recommendations in Item 4 above, for
 C/25 reader
   Each row has two entries: 1) a maximum combined length for the ciphertext
+C/26 Crypto.Gcm.shortTags, Crypto.Gcm.isWithinRow
+  For any implementation that supports 32-bit or 64-bit tags, one of the
+C/27 Crypto.Gcm.shortTags, Crypto.Gcm.isWithinRow
+  In particular, the supported lengths for the plaintext/ciphertext and the
 C/28 reader
   A smaller maximum may also be enforced.
 C/29 reader

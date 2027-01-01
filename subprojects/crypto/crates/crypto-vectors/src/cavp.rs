@@ -29,6 +29,12 @@ const READ: &[(&str, &str, Reader)] = &[
     ("aes-mct/", ".rsp", aes),
     ("gcm/", ".rsp", gcm),
     ("kw/", ".txt", key_wrap),
+    ("ccm/", ".rsp", ccm),
+    ("cmac/", ".rsp", cmac),
+    ("tdes-kat/", ".rsp", tdes),
+    ("tdes-mmt/", ".rsp", tdes),
+    ("tdes-mct/", ".rsp", tdes),
+    ("xts/", ".rsp", xts),
     ("ecdsa/", "KeyPair.rsp", ec_key_pairs),
     ("ecdsa/", "PKV.rsp", ec_public_keys),
     ("ecdsa/", "SigGen.txt", ecdsa_signatures),
@@ -62,10 +68,16 @@ const READ: &[(&str, &str, Reader)] = &[
 const LEFT_OUT: &[(&str, &str, &str, Option<&str>)] = &[
     ("", "Readme", "it says what the files are", Some(NO_TEST)),
     ("", "readme", "it says what the files are", Some(NO_TEST)),
-    ("aes-", "CFB", "AES in CFB mode is not there yet (spec 063 FR19)", None),
-    ("aes-", "OFB", "AES in OFB mode is not there yet (spec 063 FR19)", None),
     ("aes-kat/", ".html", "it says what the files are", Some(NO_TEST)),
-    ("kw/", "KWP_", "key wrap with padding is not there yet (spec 063 FR19)", None),
+    (
+        "ccm/",
+        ".txt",
+        "it has what the file of the same name with `.rsp` has, without the answers",
+        Some(NO_TEST),
+    ),
+    ("tdes-", "TCBCI", INTERLEAVED, Some("spec 063 DEC-3")),
+    ("tdes-", "TOFBI", INTERLEAVED, Some("spec 063 DEC-3")),
+    ("tdes-", "TCFBP", INTERLEAVED, Some("spec 063 DEC-3")),
     ("kw/", "TKW_", "nothing in scope wraps keys with Triple DES as SP 800-38F does", Some("spec 063 DEC-3")),
     ("rsa/", "931", X931, None),
     ("rsa-186-2/", "931", X931, None),
@@ -80,6 +92,7 @@ const LEFT_OUT: &[(&str, &str, &str, Option<&str>)] = &[
     ),
 ];
 
+const INTERLEAVED: &str = "nothing in scope has the interleaved and pipelined modes of Triple DES";
 const X931: &str = "RSA with the padding of X9.31 is not there yet (spec 063 FR19)";
 
 fn what(name: &str) -> Option<Use<Reader>> {
@@ -91,8 +104,13 @@ fn what(name: &str) -> Option<Use<Reader>> {
     READ.iter().find(reads).map(|(_, _, reader)| Use::Read(*reader))
 }
 
+/// The files of the two inputs that there are of the system.
 fn sorted(inputs: &Inputs) -> Result<Sorted<Reader>> {
-    files::sort(inputs.directory("cavp")?, what)
+    let mut all = files::sort(inputs.directory("cavp")?, what)?;
+    let more = files::sort(inputs.directory("cavp-ciphers")?, what)?;
+    all.read.extend(more.read);
+    all.left_out.extend(more.left_out);
+    Ok(all)
 }
 
 impl Suite for Cavp {
@@ -278,6 +296,12 @@ fn aes(file: &File) -> Result<Vec<Case>> {
             _ => bail!("neither encryption nor decryption: {:?}", group.sections),
         };
         let (from, to) = if decrypt { ("CIPHERTEXT", "PLAINTEXT") } else { ("PLAINTEXT", "CIPHERTEXT") };
+        if ["CFB", "OFB"].iter().any(|mode| file.name.starts_with(mode)) {
+            let request =
+                chained(file, "aes", group.get("KEY")?, group, from, decrypt, is_chain.then_some(1000))?;
+            cases.push(file.case(i, request, json!({ "text": bits_of(file, group.get(to)?)?.0 })));
+            continue;
+        }
         let mut request =
             json!({ "op": "aes", "key": group.get("KEY")?, "text": group.get(from)?, "decrypt": decrypt });
         if file.name.starts_with("CBC") {
@@ -317,15 +341,205 @@ fn gcm(file: &File) -> Result<Vec<Case>> {
 
 /// Key wrap, with the cipher and with its inverse as the function that wraps (KWVS, 6).
 fn key_wrap(file: &File) -> Result<Vec<Case>> {
-    let decrypt = file.name.starts_with("KW_AD");
+    let padded = file.name.starts_with("KWP_");
+    let decrypt = file.name.contains("_AD_");
     let inverse = file.name.ends_with("_inv");
     let mut cases = Vec::new();
     for (i, group) in file.groups.iter().enumerate() {
         let (from, to) = if decrypt { ("C", "P") } else { ("P", "C") };
-        let request = json!({ "op": "aes-kw", "key": group.get("K")?, "text": group.get(from)?, "decrypt": decrypt,
+        let mut request = json!({ "op": "aes-kw", "key": group.get("K")?, "text": group.get(from)?, "decrypt": decrypt,
                               "inverse": inverse });
+        if padded {
+            request["op"] = json!("wide cipher");
+            request["cipher"] = json!("aes");
+            request["mode"] = json!("wrap padded");
+        }
         let expected = if group.has("FAIL") { no_result() } else { json!({ "text": group.get(to)? }) };
         cases.push(file.case(i, request, expected));
+    }
+    Ok(cases)
+}
+
+/// A text and how many bits it has: in the files of CFB with segments of one bit each digit is a bit.
+fn bits_of(file: &File, text: &str) -> Result<(String, usize)> {
+    if !file.name.contains("CFB1") || file.name.contains("CFB128") {
+        return Ok((text.to_string(), 4 * text.len()));
+    }
+    ensure!(text.bytes().all(|b| b == b'0' || b == b'1'), "`{text}` are no bits");
+    let bytes = text.as_bytes().chunks(8).map(|bits| {
+        let byte = bits.iter().enumerate().map(|(i, bit)| (bit - b'0') << (7 - i)).sum::<u8>();
+        format!("{byte:02x}")
+    });
+    Ok((bytes.collect(), text.len()))
+}
+
+/// What a file asks of a mode that chains: a text, or the last of `count` of them, one made of the other.
+fn chained(
+    file: &File,
+    cipher: &str,
+    key: &str,
+    group: &Group,
+    from: &str,
+    decrypt: bool,
+    count: Option<usize>,
+) -> Result<Value> {
+    let name = file.name.trim_start_matches('T');
+    let modes = [
+        ("ECB", "ecb", 0),
+        ("CBC", "cbc", 0),
+        ("OFB", "ofb", 0),
+        ("CFB128", "cfb", 128),
+        ("CFB64", "cfb", 64),
+        ("CFB8", "cfb", 8),
+        ("CFB1", "cfb", 1),
+    ];
+    let (_, mode, segment) = modes
+        .iter()
+        .find(|(start, ..)| name.starts_with(start))
+        .with_context(|| format!("which mode is `{name}`?"))?;
+    let (text, length) = bits_of(file, group.get(from)?)?;
+    let mut request = json!({ "op": if count.is_some() { "cipher chain" } else { "block cipher" }, "cipher": cipher, "mode": mode, "key": key,
+                              "text": text, "length": length, "decrypt": decrypt });
+    if *mode != "ecb" {
+        request["iv"] = json!(group.get("IV")?);
+    }
+    if *segment > 0 {
+        request["segment"] = json!(segment);
+    }
+    if let Some(count) = count {
+        request["count"] = json!(count);
+        // In the tests of Triple DES that decrypt, and in those of OFB, the next text is another one than in those of AES (TDESVS, 5).
+        request["takes the last"] = json!(cipher != "aes" && (decrypt || *mode == "ofb"));
+    }
+    Ok(request)
+}
+
+/// The key of a group of Triple DES: three of eight bytes, or one that is all three.
+fn tdes_key(group: &Group) -> Result<String> {
+    if group.has("KEYs") {
+        return Ok(group.get("KEYs")?.repeat(3));
+    }
+    let own = |upper: &str, lower: &str| {
+        group.get(if group.has(upper) { upper } else { lower }).map(str::to_string)
+    };
+    Ok(own("KEY1", "Key1")? + &own("KEY2", "Key2")? + &own("KEY3", "Key3")?)
+}
+
+/// Triple DES in the modes that chain (TDESVS, 3 to 5): a checkpoint is the last of 10,000.
+fn tdes(file: &File) -> Result<Vec<Case>> {
+    let mut cases = Vec::new();
+    for (i, group) in file.groups.iter().enumerate() {
+        let decrypt = match (group.is_under("ENCRYPT"), group.is_under("DECRYPT")) {
+            (true, false) => false,
+            (false, true) => true,
+            _ => bail!("neither encryption nor decryption: {:?}", group.sections),
+        };
+        let (from, to) = if decrypt { ("CIPHERTEXT", "PLAINTEXT") } else { ("PLAINTEXT", "CIPHERTEXT") };
+        let count = file.name.contains("Monte").then_some(10_000);
+        let request = chained(file, "des-ede3", &tdes_key(group)?, group, from, decrypt, count)?;
+        cases.push(file.case(i, request, json!({ "text": bits_of(file, group.get(to)?)?.0 })));
+    }
+    Ok(cases)
+}
+
+/// CCM (CCMVS, 6). A key and a nonce can stand in a group of their own before those that they are for.
+fn ccm(file: &File) -> Result<Vec<Case>> {
+    let mut cases = Vec::new();
+    let mut shared = std::collections::BTreeMap::new();
+    for (i, group) in file.groups.iter().enumerate() {
+        if !group.has("Payload") && !group.has("CT") {
+            shared.extend(group.values.clone());
+            continue;
+        }
+        let own = |name: &str| -> Result<&str> {
+            let value = group.values.get(name).or_else(|| shared.get(name)).map(String::as_str);
+            value.with_context(|| format!("a group has no `{name}`"))
+        };
+        // `[Alen = 0, Plen = 0, Nlen = 7, Tlen = 4]` is a section with four values.
+        let size = |name: &str| -> Result<usize> {
+            let listed = group
+                .sections
+                .iter()
+                .flat_map(|section| section.split(','))
+                .filter_map(|part| part.split_once('='));
+            let found =
+                listed.filter(|(own, _)| own.trim() == name).map(|(_, value)| value.trim()).next_back();
+            Ok(found.map_or_else(|| own(name), Ok)?.parse::<usize>()?)
+        };
+        let (aad, text, tag) = (size("Alen")?, size("Plen")?, size("Tlen")?);
+        // A string of no byte is written as `00`.
+        let cut = |value: &str, size: usize| {
+            value.get(..2 * size).map(str::to_string).context("a string that is too short")
+        };
+        let (sealed, all) = (own("CT")?, 2 * (text + tag));
+        ensure!(sealed.len() == all, "a ciphertext of {} digits, where {all} were expected", sealed.len());
+        let mut request = json!({ "op": "wide cipher", "cipher": "aes", "mode": "ccm", "key": own("Key")?, "iv": own("Nonce")?,
+                                  "aad": cut(own("Adata")?, aad)?, "tag size": tag, "text": &sealed[..2 * text], "tag": &sealed[2 * text..],
+                                  "decrypt": true });
+        let is_right = match group.values.get("Result").map(String::as_str) {
+            None | Some("Pass") => true,
+            Some("Fail") => false,
+            Some(other) => bail!("a result `{other}`"),
+        };
+        if !is_right {
+            cases.push(file.case(i, request, no_result()));
+            continue;
+        }
+        let plain = cut(own("Payload")?, text)?;
+        cases.push(file.case(i, request.clone(), json!({ "text": plain })));
+        request["decrypt"] = json!(false);
+        request["text"] = json!(plain);
+        let mut case =
+            file.case(i, request, json!({ "text": &sealed[..2 * text], "tag": &sealed[2 * text..] }));
+        case.id += "/encrypt";
+        cases.push(case);
+    }
+    Ok(cases)
+}
+
+/// CMAC with AES and with Triple DES (CMACVS, 6).
+fn cmac(file: &File) -> Result<Vec<Case>> {
+    let verify = file.name.starts_with("CMACVer");
+    let is_aes = file.name.contains("AES");
+    let mut cases = Vec::new();
+    for (i, group) in file.groups.iter().enumerate() {
+        let (bytes, tag) = (group.number("Mlen")?, group.number("Tlen")?);
+        let message = group.get("Msg")?.get(..2 * bytes).context("a message that is too short")?;
+        let key = if is_aes { group.get("Key")?.to_string() } else { tdes_key(group)? };
+        let mut request = json!({ "op": "cmac", "cipher": if is_aes { "aes" } else { "des-ede3" }, "key": key, "message": message, "bits": 8 * tag });
+        let mac = group.get("Mac")?;
+        let expected = if verify {
+            request["op"] = json!("cmac verify");
+            request["mac"] = json!(mac);
+            json!({ "valid": group.get("Result")?.starts_with('P') })
+        } else {
+            json!({ "mac": mac })
+        };
+        cases.push(file.case(i, request, expected));
+    }
+    Ok(cases)
+}
+
+/// Data units of XTS (XTSVS, 5), whose tweak value is a string of 16 bytes or the number of the data unit.
+fn xts(file: &File) -> Result<Vec<Case>> {
+    let by_number = file.groups.iter().all(|group| group.has("DataUnitSeqNumber"));
+    let mut cases = Vec::new();
+    for (i, group) in file.groups.iter().enumerate() {
+        let decrypt = group.is_under("DECRYPT");
+        ensure!(decrypt != group.is_under("ENCRYPT"), "neither encryption nor decryption");
+        let iv = if by_number {
+            let number = group.number("DataUnitSeqNumber")? as u128;
+            number.to_le_bytes().iter().map(|byte| format!("{byte:02x}")).collect()
+        } else {
+            group.get("i")?.to_string()
+        };
+        let (from, to) = if decrypt { ("CT", "PT") } else { ("PT", "CT") };
+        let request = json!({ "op": "xts", "cipher": "aes", "key": group.get("Key")?, "iv": iv, "text": group.get(from)?,
+                              "length": group.number("DataUnitLen")?, "decrypt": decrypt });
+        let mut case = file.case(i, request, json!({ "text": group.get(to)? }));
+        // Two directories have files of the same names.
+        case.id = format!("xts/{}/{}/{i}", if by_number { "number" } else { "string" }, file.name);
+        cases.push(case);
     }
     Ok(cases)
 }

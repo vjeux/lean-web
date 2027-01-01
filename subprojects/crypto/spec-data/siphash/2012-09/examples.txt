@@ -1,0 +1,11 @@
+asked openssl 3.5.10
+# A key of 128 bits.
+2/3
+  {"op":"siphash","c":2,"d":4,"key":"07*15","message":"616263"}
+    openssl {"error":"ERR_CRYPTO_OPERATION_FAILED: Failed to initialize MAC"}
+  {"op":"siphash","c":2,"d":4,"key":"07*16","message":"616263"}
+    openssl {"mac":"eac19d8252b8ecaa"}
+  {"op":"siphash","c":2,"d":4,"key":"07*17","message":"616263"}
+    openssl {"error":"ERR_CRYPTO_OPERATION_FAILED: Failed to initialize MAC"}
+  {"op":"siphash","c":2,"d":4,"key":"07*16","message":"","long":true}
+    openssl {"mac":"d06fa9b061c07d074f6ecf5de655a67a"}

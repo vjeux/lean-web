@@ -26,6 +26,42 @@ function authenticated(cipher, r, size) {
   return { ...out("text", sealed), ...out("tag", own.getAuthTag()) };
 }
 
+// A cipher by Node's name for it. Without a key that it has, there is no name.
+const sizes = (key) => `${8 * key.length}`;
+const cipherName = (r, key, mode) => ({ sm4: `sm4-${mode}`, "des-ede": mode === "ecb" ? "des-ede" : `des-ede-${mode}`, "des-ede3": mode === "ecb" ? "des-ede3" : `des-ede3-${mode}` })[r.cipher] ?? `${r.cipher}-${sizes(key)}-${mode}`;
+
+function through(name, key, iv, r, options = {}) {
+  const own = (r.decrypt ? crypto.createDecipheriv : crypto.createCipheriv)(name, key, iv, options);
+  own.setAutoPadding(r.padded === true);
+  return out("text", Buffer.concat([own.update(hex(r.text)), own.final()]));
+}
+
+// The synthetic vector stands in front in the text's own form, and is Node's tag.
+function synthetic(r) {
+  const key = hex(r.key);
+  const name = `${r.cipher}-${4 * key.length}-siv`;
+  const own = (r.decrypt ? crypto.createDecipheriv : crypto.createCipheriv)(name, key, null, { authTagLength: 16 });
+  const text = hex(r.text);
+  if (r.decrypt) own.setAuthTag(text.subarray(0, 16));
+  for (const data of r.strings) own.setAAD(hex(data));
+  const done = Buffer.concat([own.update(r.decrypt ? text.subarray(16) : text), own.final()]);
+  return out("text", r.decrypt ? done : Buffer.concat([own.getAuthTag(), done]));
+}
+
+function code(name, key, options, text) {
+  const own = crypto.createMac(name, key, options);
+  own.update(text);
+  return own.final();
+}
+
+// The registry's names, and Node's ciphers for them, each with the length of its tag.
+const REGISTRY = {
+  AEAD_AES_128_GCM: ["aes-128-gcm", 16], AEAD_AES_256_GCM: ["aes-256-gcm", 16], AEAD_AES_128_CCM: ["aes-128-ccm", 16], AEAD_AES_256_CCM: ["aes-256-ccm", 16],
+  AEAD_AES_128_CCM_8: ["aes-128-ccm", 8], AEAD_AES_256_CCM_8: ["aes-256-ccm", 8], AEAD_CHACHA20_POLY1305: ["chacha20-poly1305", 16],
+  AEAD_AES_128_GCM_SIV: ["aes-128-gcm-siv", 16], AEAD_AES_256_GCM_SIV: ["aes-256-gcm-siv", 16], AEAD_SM4_GCM: ["sm4-gcm", 16], AEAD_SM4_CCM: ["sm4-ccm", 16],
+};
+for (const bits of [128, 192, 256]) for (const tag of [128, 96, 64]) REGISTRY[`AEAD_AES_${bits}_OCB_TAGLEN${tag}`] = [`aes-${bits}-ocb`, tag / 8];
+
 // A number without zeros in front, and a point by its coordinates.
 const number = (bytes) => bytes.toString("hex").replace(/^0+(?=.)/, "");
 const point = (own) => {
@@ -90,7 +126,55 @@ const OPERATIONS = {
     const key = crypto.createPublicKey({ key: hex(r.public), format: "raw-public", asymmetricKeyType: "ec", namedCurve: r.curve });
     return { valid: crypto.verify(hashOf(r.hash), hex(r.message), key, der(0x30, Buffer.concat([integer(hex(r.r)), integer(hex(r.s))]))) };
   },
-  digest: (r) => (r.length === undefined ? out("digest", crypto.createHash(hashOf(r.hash)).update(hex(r.message)).digest()) : null),
+  digest: (r) => (r.length === undefined ? out("digest", crypto.createHash(r.oid === undefined ? hashOf(r.hash) : r.oid.join(".")).update(hex(r.message)).digest()) : null),
+  aes: (r) => through(`aes-${sizes(hex(r.key))}-ecb`, hex(r.key), null, r),
+  "block cipher": (r) => {
+    if (r.length !== undefined || r.cipher === undefined) return null;
+    const key = hex(r.key);
+    const mode = { ecb: "ecb", cbc: "cbc", ofb: "ofb", cs1: "cbc-cts", cs2: "cbc-cts", cs3: "cbc-cts", cfb: `cfb${r.segment === 64 || r.segment === 128 ? "" : r.segment}` }[r.mode];
+    return mode === "cbc-cts" && r.mode !== "cs1" ? null : through(cipherName(r, key, mode), key, r.mode === "ecb" ? null : hex(r.iv), r);
+  },
+  "wide cipher": (r) => {
+    const key = hex(r.key);
+    if (r.mode === "ccm" || r.mode === "ocb" || r.mode === "gcm") return authenticated(cipherName(r, key, r.mode), r, r["tag size"]);
+    if (r.mode === "wrap") return through(`id-${r.cipher}${sizes(key)}-wrap`, key, hex(r.iv ?? "a6a6a6a6a6a6a6a6"), r);
+    if (r.mode === "wrap padded") return through(`id-${r.cipher}${sizes(key)}-wrap-pad`, key, hex(r.iv ?? "a65959a6"), r);
+    return null;
+  },
+  xts: (r) => (r.unit === undefined && r.length === undefined ? through(r.cipher === "sm4" ? "sm4-xts" : `${r.cipher}-${4 * hex(r.key).length}-xts`, hex(r.key), hex(r.iv), r) : null),
+  siv: synthetic,
+  "gcm-siv": (r) => authenticated(aes(hex(r.key), "gcm-siv"), r, 16),
+  aead: (r) => (Object.hasOwn(REGISTRY, r.name) ? authenticated(REGISTRY[r.name][0], r, REGISTRY[r.name][1]) : null),
+  // With `any`, and with a vector that somebody gives, it can't be asked: it draws its own.
+  "triple des wrap": (r) => (r.decrypt ? through("des3-wrap", hex(r.key), null, r) : null),
+  cmac: (r) => (r.length === undefined && r.bits % 8 === 0 ? out("mac", code("cmac", hex(r.key), { cipher: cipherName(r, hex(r.key), "cbc") }, hex(r.message)).subarray(0, r.bits / 8)) : null),
+  siphash: (r) => out("mac", code("siphash", hex(r.key), { outputLength: r.long ? 16 : 8 }, hex(r.message))),
+  blake2: (r) => out("digest", code(r.function === "BLAKE2b" ? "blake2bmac" : "blake2smac", hex(r.key), { outputLength: r.size, ...(r.salt && { salt: hex(r.salt) }), ...(r.personalization && { customization: hex(r.personalization) }) }, hex(r.message))),
+  kmac: (r) => (r["any length"] || r.bits % 8 !== 0 ? null : out("mac", code(`kmac-${r.strength}`, hex(r.key), { outputLength: r.bits / 8, ...(r.customization && { customization: hex(r.customization) }) }, hex(r.message)))),
+  poly1305: (r) => out("mac", code("poly1305", hex(r.key), {}, hex(r.message))),
+  scrypt: (r) => out("key", crypto.scryptSync(hex(r.password), hex(r.salt), r.size, { N: r.cost, r: r["block size"], p: r.parallelism, maxmem: 2 ** 30 })),
+  argon2: (r) => out("tag", crypto.argon2Sync(`argon2${r.kind}`, {
+    message: hex(r.password), nonce: hex(r.salt), parallelism: r.lanes, tagLength: r.size, memory: r.memory, passes: r.passes, ...(r.secret && { secret: hex(r.secret) }), ...(r.data && { associatedData: hex(r.data) }),
+  })),
+  chacha20: (r) => {
+    const counter = Buffer.alloc(4);
+    counter.writeUInt32LE(r.counter);
+    return through("chacha20", hex(r.key), Buffer.concat([counter, hex(r.iv)]), r);
+  },
+  // PBES2 as far as it is a key from a password and a cipher with it.
+  "password encryption": (r) => {
+    const [password, salt] = [hex(r.password), hex(r.salt)];
+    const key = r["block size"] === undefined ? crypto.pbkdf2Sync(password, salt, r.iterations, r["key length"], hashOf(r.hash))
+      : crypto.scryptSync(password, salt, r["key length"], { N: r.iterations, r: r["block size"], p: r.parallelism });
+    return through(cipherName({ cipher: r.cipher ?? "aes" }, key, "cbc"), key, hex(r.iv), { ...r, padded: true });
+  },
+  // Of a key that has both of its forms in the request, as Node wants it.
+  "rsa pkcs1 sign": (r) => {
+    if (r.p === undefined || r.n === undefined) return null;
+    const key = crypto.createPrivateKey({ key: { kty: "RSA", ...Object.fromEntries(["n", "e", "d", "p", "q", "dp", "dq", "qi"].map((x) => [x, hex(r[x]).toString("base64url")])) }, format: "jwk" });
+    const name = { "RIPEMD-160": "ripemd160", "MD5-SHA-1": "md5-sha1" }[r.hash] ?? hashOf(r.hash);
+    return out("signature", crypto.sign(name, hex(r.message), { key, padding: crypto.constants.RSA_PKCS1_PADDING }));
+  },
   hmac: (r) => (r.bits === undefined ? out("mac", crypto.createHmac(hashOf(r.hash), hex(r.key)).update(hex(r.text)).digest()) : null),
 };
 

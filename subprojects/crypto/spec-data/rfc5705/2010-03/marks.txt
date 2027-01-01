@@ -56,12 +56,28 @@
   The output of the exporter is intended to be used in a single scope,
 4/2 reader
   The exporter takes three input values:
+4/3 Net.Tls12.exporter
+  o a disambiguating label string,
+4/4 Net.Tls12.exporter
+  o a per-association context value provided by the application using the
+4/5 Net.Tls12.exporter
+  o a length value.
 4/6 head
   If no context is provided, it then computes:
+4/7 Net.Tls12.exporter
+  PRF(SecurityParameters.master_secret, label,
 4/8 head
   If context is provided, it computes:
+4/9 Net.Tls12.exporter
+  PRF(SecurityParameters.master_secret, label,
+4/10 Net.Tls12.exporter
+  Where PRF is the TLS Pseudorandom Function in use for the session.
+4/11 Net.Tls12.exporter
+  The output is a pseudorandom bit string of length bytes generated from
 4/12 reader
   (This construction allows for interoperability with older exporter-type
+4/13 Net.Tls12.exporter
+  Labels here have the same definition as in TLS, i.e., an ASCII string
 4/14 reader
   Label values beginning with "EXPERIMENTAL" MAY be used for private use
 4/15 reader
@@ -76,6 +92,10 @@
   The context value allows the application using the exporter to mix its
 4/20 reader
   One example of where this might be useful is an authentication setting
+4/21 Net.Tls12.exporter
+  The context value length is encoded as an unsigned, 16-bit quantity
+4/22 Net.Tls12.exporter
+  The context MAY be zero length.
 4/23 reader
   Because the context value is mixed with the master_secret via the PRF, it
 5/1 out it says what others may consider

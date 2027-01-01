@@ -38,4 +38,10 @@ theorem der_digest_info :
       prefix_ .sha512_256 = ofNatBE 19 0x3031300d060960864801650304020605000420 := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
 
+/-- spec 063 FR19: what stands before the digest of "abc" in the signatures that Node 26 makes with RIPEMD-160 and with SM3, as `crypto.publicDecrypt` shows it; and that MD5's and SHA-1's digests stand by themselves, one after the other (RFC 4346, 4.7). -/
+theorem der_digest_info_of_node :
+    prefix_ .ripemd160 = ofNatBE 15 0x3021300906052b2403020105000414 ∧ prefix_ .sm3 = ofNatBE 18 0x3030300c06082a811ccf5501837805000420 ∧
+      Rsa.digestInfo .md5Sha1 "abc".toUTF8 = ofNatBE 36 0x900150983cd24fb0d6963f7d28e17f72a9993e364706816aba3e25717850c26c9cd0d89d := by
+  refine ⟨?_, ?_, ?_⟩ <;> decide +kernel
+
 end Crypto.Test.Der

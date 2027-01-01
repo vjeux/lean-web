@@ -1,0 +1,18 @@
+asked openssl 3.5.10
+# From one octet on, and padding where the number is no multiple of 8.
+4.1/2
+  {"op":"wide cipher","cipher":"aes","mode":"wrap padded","key":"00*24","text":"61*0"}
+    text {"error":"between one and 2^32 octets"}
+    openssl {"text":""}
+  {"op":"wide cipher","cipher":"aes","mode":"wrap padded","key":"00*24","text":"61*1"}
+    openssl {"text":"4250272fe68bf0962c312fd1fafbd065"}
+  {"op":"wide cipher","cipher":"aes","mode":"wrap padded","key":"00*24","text":"61*7"}
+    openssl {"text":"f9121c7ecdf8bd54fec31e53cb93506a"}
+  {"op":"wide cipher","cipher":"aes","mode":"wrap padded","key":"00*24","text":"61*8"}
+    openssl {"text":"5d87effec741d08c8123405ab646a7db"}
+  {"op":"wide cipher","cipher":"aes","mode":"wrap padded","key":"00*24","text":"61*9"}
+    openssl {"text":"168200f2895b2960b5af37159c55cf2a1a120f1a6e4e337f"}
+  {"op":"wide cipher","cipher":"aes","mode":"wrap padded","key":"00*24","text":"61*16"}
+    openssl {"text":"d78cd4f2b8cf702b655fec2a67225ce7891df9f368a238b9"}
+  {"op":"wide cipher","cipher":"aes","mode":"wrap padded","key":"00*24","text":"61*20"}
+    openssl {"text":"cfed255809b76df2ddeda03513a8400e74338dd186ba2cd81e9fe07b7af10296"}

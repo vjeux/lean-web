@@ -1,0 +1,15 @@
+asked openssl 3.5.10
+# As many of the last block's first bits as the MAC is long, for blocks of 128 and of 64 bits.
+6.2/17
+  {"op":"cmac","cipher":"aes","key":"00*16","message":"616263","bits":64}
+    openssl {"mac":"36539e108b28e049"}
+  {"op":"cmac","cipher":"aes","key":"00*32","message":"616263","bits":128}
+    openssl {"mac":"474509234371bcb287bc867d505983a3"}
+  {"op":"cmac","cipher":"aria","key":"00*16","message":"616263","bits":128}
+    openssl {"mac":"40fda8695c98ce06beb6ba4f30288264"}
+  {"op":"cmac","cipher":"camellia","key":"00*24","message":"616263","bits":128}
+    openssl {"mac":"c965fc2b0b6c29819756662a1a802f15"}
+  {"op":"cmac","cipher":"sm4","key":"00*16","message":"616263","bits":128}
+    openssl {"mac":"f0f66a587bd5d260be760d355bfd3197"}
+  {"op":"cmac","cipher":"des-ede3","key":"0123456789abcdef23456789abcdef01456789abcdef0123","message":"616263","bits":64}
+    openssl {"mac":"f7b99a2963eaf253"}

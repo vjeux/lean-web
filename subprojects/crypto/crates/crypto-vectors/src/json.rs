@@ -8,10 +8,14 @@ use serde_json::Value;
 
 /// What a test and its group ask, each with what it is called besides the test's number, the request, and what is
 /// expected.
-pub type Asked = Vec<(&'static str, Value, Value)>;
+pub type Asked<Name = &'static str> = Vec<(Name, Value, Value)>;
 
 /// The cases of a file, which are called by a name and the test's number.
-pub fn cases(path: &Path, name: &str, ask: impl Fn(&Value, &Value) -> Result<Asked>) -> Result<Vec<Case>> {
+pub fn cases<Name: AsRef<str>>(
+    path: &Path,
+    name: &str,
+    ask: impl Fn(&Value, &Value) -> Result<Asked<Name>>,
+) -> Result<Vec<Case>> {
     let text = std::fs::read_to_string(path).with_context(|| format!("reading {}", path.display()))?;
     let whole: Value = serde_json::from_str(&text).with_context(|| format!("reading {}", path.display()))?;
     let mut cases = Vec::new();
@@ -20,6 +24,7 @@ pub fn cases(path: &Path, name: &str, ask: impl Fn(&Value, &Value) -> Result<Ask
             let number = test["tcId"].as_u64().context("a test without a number")?;
             let id = format!("{name}/{number}");
             for (part, request, expected) in ask(group, test).with_context(|| format!("in {id}"))? {
+                let part = part.as_ref();
                 let id = if part.is_empty() { id.clone() } else { format!("{id}/{part}") };
                 cases.push(Case { id, request, expected });
             }

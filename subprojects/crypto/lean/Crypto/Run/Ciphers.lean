@@ -25,7 +25,9 @@ def blockOf (r : Json) (name : String) : Except String Block := do
 
 /-- Whole blocks, one by one (SP 800-38A, 6.1). -/
 def aesBlocks (r : Json) : Answer := withAes r fun c => do
-  let f := if flag r "decrypt" then c.decrypt else c.encrypt
+  let key ← bytes r "key"
+  -- With `equivalent`, by the equivalent inverse cipher (FIPS 197, 5.3.5).
+  let f := if flag r "decrypt" then (if flag r "equivalent" then Aes.eqInvBlock key (key.size / 4 + 6) else c.decrypt) else c.encrypt
   let text ← bytes r "text"
   let mut out := ByteArray.empty
   for i in [0 : text.size / 16] do out := (f (Block.read text (16 * i))).push out

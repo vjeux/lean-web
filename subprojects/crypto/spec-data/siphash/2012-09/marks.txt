@@ -130,16 +130,70 @@
   A compression round is identical to a finalization round and this round
 2/3 head
   Given a 128-bit key k and a (possibly empty) byte string m, SipHash-c-d
+2/5 Crypto.SipHash.mac
+  Initialization: Four 64-bit words of internal state v_0, v_1, v_2, v_3
+2/6 Crypto.SipHash.mac
+  v_0 = k_0 ⊕ 736f6d6570736575
+2/7 Crypto.SipHash.mac
+  v_1 = k_1 ⊕ 646f72616e646f6d
+2/8 Crypto.SipHash.mac
+  v_2 = k_0 ⊕ 6c7967656e657261
+2/9 Crypto.SipHash.mac
+  v_3 = k_1 ⊕ 7465646279746573
+2/10 Crypto.SipHash.mac
+  where k_0 and k_1 are the little-endian 64-bit words encoding the key k.
+2/11 Crypto.SipHash.compress, Crypto.SipHash.padded
+  2. Compression: SipHash-c-d processes the b-byte string m by parsing it
+2/12 Crypto.SipHash.compress, Crypto.SipHash.padded
+  v_3 ⊕ = m_i
+2/13 Crypto.SipHash.compress, Crypto.SipHash.padded
+  and then c iterations of SipRound, followed by
+2/14 Crypto.SipHash.compress, Crypto.SipHash.padded
+  v_0 ⊕ = m_i
 2/16 head
   Finalization: After all the message words have been processed,
+2/17 Crypto.SipHash.mac
+  v_2 ⊕ = ff
+2/18 Crypto.SipHash.mac
+  then does d iterations of SipRound, and returns the 64-bit value
+2/19 Crypto.SipHash.mac
+  v_0 ⊕ v_1 ⊕ v_2 ⊕ v_3 .
 2/20 reader
   Fig. 2.1 shows SipHash-2-4 hashing a 15-byte m.
 2/21 head
   The function SipRound transforms the internal state as follows (see also
+2/22 Crypto.SipHash.round
+  v_0 + = v_1 v_2 + = v_3 v_1 ≪= 13 v_3 ≪= 16 v_1 ⊕ = v_0 v_3 ⊕ =
+2/23 Crypto.SipHash.mac, Crypto.SipHash.compress
+  k_0 k_1 m_0 m_1
+2/24 Crypto.SipHash.mac, Crypto.SipHash.compress
+  736f6d6570736575
+2/25 Crypto.SipHash.mac, Crypto.SipHash.compress
+  646f72616e646f6d
+2/26 Crypto.SipHash.mac, Crypto.SipHash.compress
+  6c7967656e657261
+2/27 Crypto.SipHash.mac, Crypto.SipHash.compress
+  7465646279746573
+2/28 Crypto.SipHash.mac, Crypto.SipHash.compress
+  k_0 k_1 m_0 m_1 ff
 2/29 reader
   Fig. 2.1.
 2/30 reader
   SipHash-2-4 processing a 15-byte message.
+2/31 Crypto.SipHash.mac, Crypto.SipHash.compress
+  SipHash-2-4(k, m) is the output from the final ⊕ on the right.
+2/32 Crypto.SipHash.round
+  v_1 v_1
+2/33 Crypto.SipHash.round
+  ≪ 13 ≪ 17
+2/34 Crypto.SipHash.round
+  v_0 v_0
+2/35 Crypto.SipHash.round
+  ≪ 32 ≪ 32
+2/36 Crypto.SipHash.round
+  v_2 v_2
+2/37 Crypto.SipHash.round
+  v_3 v_3 ≪ 16 ≪ 21
 2/38 reader
   Fig. 2.2.
 2/39 reader
@@ -206,12 +260,16 @@
   SipHash’s input injection is inspired by another SHA-3 finalist, JH
 4/4 reader
   Choice of constants.
+4/5 Crypto.SipHash.mac
+  The initial state constant corresponds to the ASCII string
 4/6 reader
   There is nothing special about this value; the only requirement was some
 4/7 reader
   This constant may be set to a “personalization string” but we have
 4/8 reader
   Note that two nonzero words of initialization constants would have been
+4/9 Crypto.SipHash.mac
+  The other constant in SipHash is ff, as xored to v_2 in finalization.
 4/10 reader
   We could have chosen any other non-zero value.
 4/11 reader
@@ -260,6 +318,8 @@
   A disadvantage is that each message block must be retained while the
 4/35 reader
   Choice of padding rule.
+4/36 Crypto.SipHash.padded
+  SipHash’s padding appends a byte encoding the message length modulo
 4/37 reader
   We could have chosen a slightly simpler padding rule, such as appending a
 4/38 reader
@@ -942,6 +1002,42 @@
   Citations in this document:
 7/197 reader
   §1. [35] Michael Wiener (editor), Advances in cryptology—CRYPTO ’99,
+A/1 Crypto.SipHash.mac, Crypto.SipHash.compress, Crypto.SipHash.rounds
+  This appendix shows intermediate values of SipHash-2-4 hashing the
+A/2 Crypto.SipHash.mac, Crypto.SipHash.compress, Crypto.SipHash.rounds
+  Initialization little-endian reads the key as
+A/3 Crypto.SipHash.mac, Crypto.SipHash.compress, Crypto.SipHash.rounds
+  k_0 = 0706050403020100
+A/4 Crypto.SipHash.mac, Crypto.SipHash.compress, Crypto.SipHash.rounds
+  k_1 = 0f0e0d0c0b0a0908
+A/5 Crypto.SipHash.mac, Crypto.SipHash.compress, Crypto.SipHash.rounds
+  The key is then xored to the four constants to produces the following
+A/6 Crypto.SipHash.mac, Crypto.SipHash.compress, Crypto.SipHash.rounds
+  7469686173716475 6b617f6d656e6665 6b7f62616d677361 7b6b696e727e6c7b
+A/7 Crypto.SipHash.mac, Crypto.SipHash.compress, Crypto.SipHash.rounds
+  The first message block 0706050403020100 is xored to v_3 to give
+A/8 Crypto.SipHash.mac, Crypto.SipHash.compress, Crypto.SipHash.rounds
+  7469686173716475 6b617f6d656e6665 6b7f62616d677361 7c6d6c6a717c6d7b
+A/9 Crypto.SipHash.mac, Crypto.SipHash.compress, Crypto.SipHash.rounds
+  and after two SipRounds the internal state is:
+A/10 Crypto.SipHash.mac, Crypto.SipHash.compress, Crypto.SipHash.rounds
+  4d07749cdd0858e0 0d52f6f62a4f59a4 634cb3577b01fd3d a5224d6f55c7d9c8
+A/11 Crypto.SipHash.mac, Crypto.SipHash.compress, Crypto.SipHash.rounds
+  Xoring the first message block to v_0 concludes the compression phase:
+A/12 Crypto.SipHash.mac, Crypto.SipHash.compress, Crypto.SipHash.rounds
+  4a017198de0a59e0 0d52f6f62a4f59a4 634cb3577b01fd3d a5224d6f55c7d9c8
+A/13 Crypto.SipHash.mac, Crypto.SipHash.compress, Crypto.SipHash.rounds
+  The second and last block is the last seven message bytes followed by the
+A/14 Crypto.SipHash.mac, Crypto.SipHash.compress, Crypto.SipHash.rounds
+  After xoring this block to v_3, doing two SipRounds, xoring it to v_0 and
+A/15 Crypto.SipHash.mac, Crypto.SipHash.compress, Crypto.SipHash.rounds
+  3c85b3ab6f55be51 414fc3fb98efe374 ccf13ea527b9f442 5293f5da84008f82
+A/16 Crypto.SipHash.mac, Crypto.SipHash.compress, Crypto.SipHash.rounds
+  After the four iterations of SipRound, the internal state is
+A/17 Crypto.SipHash.mac, Crypto.SipHash.compress, Crypto.SipHash.rounds
+  f6bcd53893fecff1 54b9964c7ea0d937 1b38329c099bb55a 1814bb89ad7be679
+A/18 Crypto.SipHash.mac, Crypto.SipHash.compress, Crypto.SipHash.rounds
+  and the four words are xored together to return a129ca6149be45e5.
 B/1 reader
   The Python script below can be used to compute the key used in the
 B/2 reader

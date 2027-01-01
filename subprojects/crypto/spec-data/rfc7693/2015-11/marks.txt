@@ -30,26 +30,50 @@
   The following table summarizes various parameters and their ranges:
 2.2/1 head
   These variables are used in the algorithm description:
+2.2/2 Crypto.Blake2.Words
+  IV[0..7] Initialization Vector (constant).
+2.2/3 Crypto.Blake2.sigma
+  SIGMA[0..9] Message word permutations (constant).
+2.2/4 Crypto.Blake2.parameterBlock
+  p[0..7] Parameter block (defines hash and key sizes).
 2.2/5 reader
   m[0..15] Sixteen words of a single message block.
+2.2/6 Crypto.Blake2.compress
+  h[0..7] Internal state of the hash.
 2.2/7 reader
   d[0..dd-1] Padded input blocks.
 2.2/8 reader
   Each has "bb" bytes.
 2.2/9 reader
   t Message byte offset at the end of the current block.
+2.2/10 Crypto.Blake2.compress
+  f Flag indicating the last block.
 2.3/1 head
   For real-valued x, we define the following functions:
 2.3/2 reader
   floor(x) Floor, the largest integer <= x.
 2.3/3 reader
   ceil(x) Ceiling, the smallest integer >= x.
+2.3/4 reader
+  frac(x) Positive fractional part of x, frac(x) = x - floor(x).
 2.3/5 head
   Operator notation in pseudocode:
+2.3/6 reader
+  2**n = 2 to the power "n". 2**0=1, 2**1=2, 2**2=4, 2**3=8, etc.
 2.3/7 reader
   a ^ b = Bitwise exclusive-or operation between "a" and "b".
 2.3/8 reader
   a mod b = Remainder "a" modulo "b", always in range [0, b-1].
+2.3/9 reader
+  x >> n = floor(x / 2**n).
+2.3/10 reader
+  Logical shift "x" right by "n" bits.
+2.3/11 reader
+  x << n = (x * 2**n) mod (2**w).
+2.3/12 reader
+  Logical shift "x" left by "n".
+2.3/13 Crypto.Blake2.Words, Crypto.Blake2.g
+  x >>> n = (x >> n) ^ (x << (w - n)). Rotate "x" right by "n".
 2.4/1 reader
   All mathematical operations are on 64-bit words in BLAKE2b and on 32-bit
 2.4/2 reader
@@ -58,30 +82,74 @@
   Vector indexing is zero based; the first element of an n-element vector
 2.4/4 reader
   All elements are denoted by v[0..n-1].
+2.4/5 Crypto.Blake2.Words
+  Byte (octet) streams are interpreted as words in little-endian order,
 2.4/6 head
   Consider this sequence of eight hexadecimal bytes:
+2.4/7 Crypto.Blake2.Words
+  x[0..7] = 0x01 0x23 0x45 0x67 0x89 0xAB 0xCD 0xEF
 2.4/8 reader
   When interpreted as a 32-bit word from the beginning memory address,
 2.4/9 reader
   When interpreted as a 64-bit word, bytes x[0..7] have a numerical value
 2.5/1 head
   We specify the parameter block words p[0..7] as follows:
+2.5/3 Crypto.Blake2.parameterBlock
+  Here the "nn" byte specifies the hash size in bytes.
+2.5/4 Crypto.Blake2.parameterBlock
+  The second (little-endian) byte of the parameter block, "kk", specifies
+2.5/5 Crypto.Blake2.parameterBlock
+  Set kk = 00 for unkeyed hashing.
+2.5/6 Crypto.Blake2.parameterBlock
+  Bytes 2 and 3 are set as 01.
+2.5/7 Crypto.Blake2.parameterBlock
+  All other bytes in the parameter block are set as zero.
 2.5/8 reader
   Note: [BLAKE2] defines additional variants of BLAKE2 with features such
+2.5/9 Crypto.Blake2.Parameters
+  These OPTIONAL features use fields in the parameter block that are not
 2.6/1 head
   We define the Initialization Vector constant IV mathematically as:
 2.6/3 reader
   The numerical values of IV can also be found in implementations in
 2.6/4 reader
   Note: BLAKE2b IV is the same as SHA-512 IV, and BLAKE2s IV is the same as
+2.7/1 Crypto.Blake2.sigma, Crypto.Blake2.rounds
+  Message word schedule permutations for each round of both BLAKE2b and
+2.7/2 Crypto.Blake2.sigma, Crypto.Blake2.rounds
+  For BLAKE2b, the two extra permutations for rounds 10 and 11 are
+3.1/1 Crypto.Blake2.g
+  The G primitive function mixes two input words, "x" and "y", into four
+3.1/2 Crypto.Blake2.g
+  The full modified vector is returned.
 3.1/3 reader
   The rotation constants (R1, R2, R3, R4) are given in Section 2.1.
+3.2/1 Crypto.Blake2.compress
+  Compression function F takes as an argument the state vector "h", message
 3.2/2 reader
   Local vector v[0..15] is used in processing.
+3.2/3 Crypto.Blake2.compress
+  F returns a new state vector.
+3.2/4 Crypto.Blake2.Words
+  The number of rounds, "r", is 12 for BLAKE2b and 10 for BLAKE2s.
 3.2/5 reader
   Rounds are numbered from 0 to r - 1.
 3.3/1 reader
   We refer the reader to Appendices C and D for reference C language
+3.3/2 Crypto.Blake2.final, Crypto.Blake2.blocks
+  Key and data input are split and padded into "dd" message blocks
+3.3/3 Crypto.Blake2.final, Crypto.Blake2.blocks
+  If a secret key is used (kk > 0), it is padded with zero bytes and set as
+3.3/4 Crypto.Blake2.final, Crypto.Blake2.blocks
+  Otherwise, d[0] is the first data block.
+3.3/5 Crypto.Blake2.final, Crypto.Blake2.blocks
+  The final data block d[dd-1] is also padded with zero to "bb" bytes (16
+3.3/6 Crypto.Blake2.final, Crypto.Blake2.blocks
+  The number of blocks is therefore dd = ceil(kk / bb) + ceil(ll / bb).
+3.3/7 Crypto.Blake2.final, Crypto.Blake2.blocks
+  However, in the special case of an unkeyed empty message (kk = 0 and ll =
+3.3/8 Crypto.Blake2.final, Crypto.Blake2.blocks
+  The following procedure processes the padded data blocks into an
 3.3/9 reader
   See Section 2 for a description of various variables and constants used.
 4/1 out it says what others may consider
@@ -92,6 +160,8 @@
   Developers adapting BLAKE2 to ASN.1-based message formats SHOULD use the
 4/4 reader
   The same OID can be used for both keyed and unkeyed hashing since in the
+4/5 Crypto.Hash.identifiers
+  Algorithm | Target | Collision | Hash | Hash ASN.1 | Identifier | Arch |
 4/6 Crypto.Pieces.Rfc7693.section_4.part1
   hashAlgs OBJECT IDENTIFIER ::= { iso(1) identified-organization(3) dod(6)
 4/7 Crypto.Pieces.Rfc7693.section_4.part2
@@ -110,6 +180,70 @@
   In order to avoid bloat, the reference implementations in Appendices C
 5/5 reader
   Such cleanup can be added if needed.
+A/1 head
+  We compute the unkeyed hash of three ASCII bytes "abc" with BLAKE2b-512
+A/2 Crypto.Blake2.rounds, Crypto.Blake2.compress, Crypto.Blake2.final
+  m[16] = 0000000000636261 0000000000000000 0000000000000000
+A/3 Crypto.Blake2.rounds, Crypto.Blake2.compress, Crypto.Blake2.final
+  (i= 0) v[16] = 6A09E667F2BDC948 BB67AE8584CAA73B 3C6EF372FE94F82B
+A/4 Crypto.Blake2.rounds, Crypto.Blake2.compress, Crypto.Blake2.final
+  (i= 1) v[16] = 86B7C1568029BB79 C12CBCC809FF59F3 C6A5214CC0EACA8E
+A/5 Crypto.Blake2.rounds, Crypto.Blake2.compress, Crypto.Blake2.final
+  (i= 2) v[16] = 53281E83806010F2 3594B403F81B4393 8CD63C7462DE0DFF
+A/6 Crypto.Blake2.rounds, Crypto.Blake2.compress, Crypto.Blake2.final
+  (i= 3) v[16] = 60ED96AA7AD41725 E46A743C71800B9D 1A04B543A01F156B
+A/7 Crypto.Blake2.rounds, Crypto.Blake2.compress, Crypto.Blake2.final
+  (i= 4) v[16] = BB2A77D3A8382351 45EB47971F23B103 98BE297F6E45C684
+A/8 Crypto.Blake2.rounds, Crypto.Blake2.compress, Crypto.Blake2.final
+  (i= 5) v[16] = C79C15B3D423B099 2DA2224E8DA97556 77D2B26DF1C45C55
+A/9 Crypto.Blake2.rounds, Crypto.Blake2.compress, Crypto.Blake2.final
+  (i= 6) v[16] = E58F97D6385BAEE4 7640AA9764DA137A DEB4C7C23EFE287E
+A/10 Crypto.Blake2.rounds, Crypto.Blake2.compress, Crypto.Blake2.final
+  (i= 7) v[16] = 6E2D286EEADEDC81 BCF02C0787E86358 57D56A56DD015EDF
+A/11 Crypto.Blake2.rounds, Crypto.Blake2.compress, Crypto.Blake2.final
+  (i= 8) v[16] = FFC83ECE76024D01 1BE7BFFB8C5CC5F9 A35A18CBAC4C65B7
+A/12 Crypto.Blake2.rounds, Crypto.Blake2.compress, Crypto.Blake2.final
+  (i= 9) v[16] = 753A70A1E8FAEADD 6B0D43CA2C25D629 F8343BA8B94F8C0B
+A/13 Crypto.Blake2.rounds, Crypto.Blake2.compress, Crypto.Blake2.final
+  (i=10) v[16] = E630C747CCD59C4F BC713D41127571CA 46DB183025025078
+A/14 Crypto.Blake2.rounds, Crypto.Blake2.compress, Crypto.Blake2.final
+  (i=11) v[16] = E801F73B9768C760 35C6D22320BE511D 306F27584F65495E
+A/15 Crypto.Blake2.rounds, Crypto.Blake2.compress, Crypto.Blake2.final
+  (i=12) v[16] = 12EF8A641EC4F6D6 BCED5DE977C9FAF5 733CA476C5148639
+A/16 Crypto.Blake2.rounds, Crypto.Blake2.compress, Crypto.Blake2.final
+  h[8] = 0D4D1C983FA580BA E9F6129FB697276A B7C45A68142F214C
+A/17 Crypto.Blake2.rounds, Crypto.Blake2.compress, Crypto.Blake2.final
+  BLAKE2b-512("abc") = BA 80 A5 3F 98 1C 4D 0D 6A 27 97 B6 9F 12 F6 E9 4C
+B/1 head
+  We compute the unkeyed hash of three ASCII bytes "abc" with BLAKE2s-256
+B/2 Crypto.Blake2.rounds, Crypto.Blake2.compress, Crypto.Blake2.final
+  m[16] = 00636261 00000000 00000000 00000000 00000000 00000000 00000000
+B/3 Crypto.Blake2.rounds, Crypto.Blake2.compress, Crypto.Blake2.final
+  (i=0) v[16] = 6B08E647 BB67AE85 3C6EF372 A54FF53A 510E527F 9B05688C
+B/4 Crypto.Blake2.rounds, Crypto.Blake2.compress, Crypto.Blake2.final
+  (i=1) v[16] = 16A3242E D7B5E238 CE8CE24B 927AEDE1 A7B430D9 93A4A14E
+B/5 Crypto.Blake2.rounds, Crypto.Blake2.compress, Crypto.Blake2.final
+  (i=2) v[16] = 3AE30FE3 0982A96B E88185B4 3E339B16 F24338CD 0E66D326
+B/6 Crypto.Blake2.rounds, Crypto.Blake2.compress, Crypto.Blake2.final
+  (i=3) v[16] = 7A3BE783 997546C1 D45246DF EDB5F821 7F98A742 10E864E2
+B/7 Crypto.Blake2.rounds, Crypto.Blake2.compress, Crypto.Blake2.final
+  (i=4) v[16] = 2A8B8CB7 1ACA82B2 14045D7F CC7258ED 383CF67C E090E7F9
+B/8 Crypto.Blake2.rounds, Crypto.Blake2.compress, Crypto.Blake2.final
+  (i=5) v[16] = C4AA2DDB 111343A3 D54A700A 574A00A9 857D5A48 B1E11989
+B/9 Crypto.Blake2.rounds, Crypto.Blake2.compress, Crypto.Blake2.final
+  (i=6) v[16] = 3453921C D7595EE1 592E776D 3ED6A974 4D997CB3 DE9212C3
+B/10 Crypto.Blake2.rounds, Crypto.Blake2.compress, Crypto.Blake2.final
+  (i=7) v[16] = BE851B2D A85F6358 81E6FC3B 0BB28000 FA55A33A 87BE1FAD
+B/11 Crypto.Blake2.rounds, Crypto.Blake2.compress, Crypto.Blake2.final
+  (i=8) v[16] = 07E5B85A 069CC164 F9DE3141 A56F4680 9E440AD2 9AB659EA
+B/12 Crypto.Blake2.rounds, Crypto.Blake2.compress, Crypto.Blake2.final
+  (i=9) v[16] = 435148C4 A5AA2D11 4B354173 D543BC9E BDA2591C BF1D2569
+B/13 Crypto.Blake2.rounds, Crypto.Blake2.compress, Crypto.Blake2.final
+  (i=10) v[16] = D9C994AA CFEC3AA6 700D0AB2 2C38670E AF6A1F66 1D023EF3
+B/14 Crypto.Blake2.rounds, Crypto.Blake2.compress, Crypto.Blake2.final
+  h[8] = 8C5E8C50 E2147C32 A32BA7E1 2F45EB4E 208B4537 293AD69E 4C9B994D
+B/15 Crypto.Blake2.rounds, Crypto.Blake2.compress, Crypto.Blake2.final
+  BLAKE2s-256("abc") = 50 8C 5E 8C 32 7C 14 E2 E1 A7 2B A3 4E EB 45 2F 37
 C.1/1 reader
   // blake2b.h // BLAKE2b Hashing Context and API Prototypes
 C.1/2 reader

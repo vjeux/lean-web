@@ -96,6 +96,10 @@
   an indication that the requested encryption operation could not be
 2.1/11 head
   All of the inputs and outputs are variable-length octet strings, whose
+2.1/12 Crypto.NamedAead.withKey, Crypto.namedAeads
+  The number of octets in the key K is between 1 and 255.
+2.1/13 Crypto.NamedAead.withKey, Crypto.namedAeads
+  For each AEAD algorithm, the length of K MUST be fixed.
 2.1/14 out it says what others may consider
   For any particular value of the key, either 1) each nonce provided to
 2.1/15 out it says what others may consider
@@ -220,6 +224,8 @@
   For each fixed key, the length of each of these fields, and thus the
 3.2/4 out it says what others may consider
   Implementations SHOULD support 12-octet nonces in which the Counter field
+3.2/5 reader
+  <----- variable ----> <----------- variable ----------->
 3.2/6 reader
   Figure 1: Recommended nonce format
 3.2/7 reader
@@ -264,6 +270,8 @@
   The Fixed-Common field MAY be in the implicit part of the nonce.
 3.2.1/12 reader
   These conventions ensure that the nonce is easy to reconstruct from the
+3.2.1/13 reader
+  +-------------------+--------------------+---------------+ | Fixed-Common
 3.2.1/14 reader
   Figure 2: Partially implicit nonce format
 3.2.1/15 reader
@@ -292,6 +300,34 @@
   Similarly, if the plaintext is constructed out of multiple data elements,
 3.3/8 reader
   Note that data included in the AD may be used when parsing the plaintext,
+3.4/1 out it says how standards are to be written
+  To make use of an AEAD algorithm, an application must define how the
+3.4/2 reader
+  The clearest way to do this is to express each input in terms of the data
+3.4/3 reader
+  For example, AES-GCM ESP [RFC4106] can be expressed as follows.
+3.4/4 reader
+  The AEAD inputs are
+3.4/5 reader
+  P = RestOfPayloadData || TFCpadding || Padding || PadLength || NextHeader
+3.4/6 reader
+  N = Salt || IV
+3.4/7 reader
+  A = SPI || SequenceNumber
+3.4/8 reader
+  where the symbol "||" denotes the concatenation operation, and the fields
+3.4/9 reader
+  The field RestOfPayloadData contains the plaintext data that is described
+3.4/10 reader
+  (Recall that the PayloadData field contains both the IV and the
+3.4/11 reader
+  The format of the ESP packet can be expressed as
+3.4/12 reader
+  ESP = SPI || SequenceNumber || IV || C
+3.4/13 reader
+  where C is the AEAD ciphertext (which in this case incorporates the
+3.4/14 reader
+  Please note that here we have not described the use of the ESP Extended
 4/1 out it says how standards are to be written
   Each AEAD algorithm MUST only accept keys with a fixed key length K_LEN,
 4/2 out it says how standards are to be written
@@ -406,12 +442,30 @@
   K_LEN is 32 octets, instead of 16 octets, and
 5.2/3 Crypto.Gcm.aead
   AES-256 GCM is used instead of AES-128 GCM.
+5.3/1 Crypto.Ccm.aead, Crypto.Ccm.supported
+  The AEAD_AES_128_CCM authenticated encryption algorithm works as
 5.3/2 head
   The formatting and counter generation function are as specified in
+5.3/3 Crypto.Ccm.aead, Crypto.Ccm.supported
+  the nonce length n is 12,
+5.3/4 Crypto.Ccm.aead, Crypto.Ccm.supported
+  the tag length t is 16, and
+5.3/5 Crypto.Ccm.aead, Crypto.Ccm.supported
+  the value of q is 3.
+5.3/6 Crypto.Ccm.aead, Crypto.Ccm.supported
+  An authentication tag with a length of 16 octets (128 bits) is used.
+5.3/7 Crypto.Ccm.encrypt, Crypto.Ccm.size_encrypt
+  The AEAD_AES_128_CCM ciphertext is formed by appending the authentication
 5.3/8 reader
   Test cases are provided in [CCM].
 5.3/9 head
   The input and output lengths are as follows:
+5.3/10 Crypto.Aes.withKey
+  K_LEN is 16 octets,
+5.3/13 Crypto.Ccm.aead, Crypto.Ccm.supported
+  N_MIN and N_MAX are both 12 octets, and
+5.3/15 Crypto.Ccm.encrypt, Crypto.Ccm.size_encrypt
+  An AEAD_AES_128_CCM ciphertext is exactly 16 octets longer than its
 5.3/16 reader
   A security analysis of AES CCM is available in [J02].
 5.3.1/1 reader
@@ -420,13 +474,17 @@
   A loss of confidentiality ensues because an adversary will be able to
 5.4/1 head
   This algorithm is identical to AEAD_AES_128_CCM, but with the following
+5.4/2 Crypto.Ccm.aead, Crypto.Aes.withKey
+  K_LEN is 32 octets, instead of 16, and
+5.4/3 Crypto.Ccm.aead, Crypto.Aes.withKey
+  AES-256 CCM is used instead of AES-128 CCM.
 6/1 reader
   The Internet Assigned Numbers Authority (IANA) has defined the "AEAD
 6/2 reader
   An algorithm designer MAY register an algorithm in order to facilitate
 6/3 reader
   Additions to the AEAD Registry require that a specification be documented
-6/4 head
+6/4 Crypto.NamedAead
   Each entry in the registry contains the following elements:
 6/5 reader
   a short name, such as "AEAD_AES_128_GCM", that starts with the string
@@ -448,6 +506,8 @@
   The numbers between 32,768 (binary 1000000000000000) and 65,535 (binary
 6/14 reader
   IANA has added the following entries to the AEAD Registry:
+6/15 out nothing that a browser or Node does reaches it
+  +------------------+-------------+--------------------+ | Name |
 6/16 reader
   An IANA registration of an AEAD does not constitute an endorsement of
 7/1 reader

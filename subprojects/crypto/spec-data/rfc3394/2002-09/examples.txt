@@ -1,0 +1,26 @@
+asked openssl 3.5.10
+# Two blocks of 64 bits at least, and whole ones.
+2/4
+  {"op":"wide cipher","cipher":"aes","mode":"wrap","key":"00*16","text":"61*8"}
+    openssl {"error":"Trying to add data in unsupported state"}
+  {"op":"wide cipher","cipher":"aes","mode":"wrap","key":"00*16","text":"61*15"}
+    openssl {"error":"Trying to add data in unsupported state"}
+  {"op":"wide cipher","cipher":"aes","mode":"wrap","key":"00*16","text":"61*16"}
+    openssl {"text":"7141cc76eb0fe822f9b5ea68a92ca551a742177cebf90c74"}
+  {"op":"wide cipher","cipher":"aes","mode":"wrap","key":"00*16","text":"61*17"}
+    openssl {"error":"Trying to add data in unsupported state"}
+  {"op":"wide cipher","cipher":"aes","mode":"wrap","key":"00*16","text":"61*24"}
+    openssl {"text":"3878263f360002cad3266acedbf8d69e798c023f91b7f1ca6738d3553511adc0"}
+
+# Each size of AES's keys, and two that it has not.
+2/6
+  {"op":"wide cipher","cipher":"aes","mode":"wrap","key":"00*15","text":"61*16"}
+    openssl {"error":"ERR_CRYPTO_UNKNOWN_CIPHER: Unknown cipher"}
+  {"op":"wide cipher","cipher":"aes","mode":"wrap","key":"00*16","text":"61*16"}
+    openssl {"text":"7141cc76eb0fe822f9b5ea68a92ca551a742177cebf90c74"}
+  {"op":"wide cipher","cipher":"aes","mode":"wrap","key":"00*24","text":"61*16"}
+    openssl {"text":"c256e8d4f6b4072ca177d8c920e25edc6d8f1f6a2e5c6fbb"}
+  {"op":"wide cipher","cipher":"aes","mode":"wrap","key":"00*32","text":"61*16"}
+    openssl {"text":"7e891522164e865347b7ac36af7e8c05938e88a1c62b4ea0"}
+  {"op":"wide cipher","cipher":"aes","mode":"wrap","key":"00*33","text":"61*16"}
+    openssl {"error":"ERR_CRYPTO_UNKNOWN_CIPHER: Unknown cipher"}

@@ -12,10 +12,31 @@
 # of what came after that version (spec 004 FR16). It is written by hand, and stays as long as the
 # run says the same.
 
+run blake2
+run fips197
 run pkcs3
 run rfc2104
 run rfc2409
+run rfc3394
 run rfc3526
+run rfc5116
+run rfc5297
+run rfc5649
+run rfc7253
+run rfc7693
+run rfc7914
+run rfc8017
+run rfc8018
+run rfc8439
+run rfc8452
+run rfc9106
 run sec1
+run siphash
+run sm3-draft
+run sp800-38a
+run sp800-38b
+run sp800-38c
 run sp800-38d
+run sp800-38e
 run sp800-56a
+run sp800-67

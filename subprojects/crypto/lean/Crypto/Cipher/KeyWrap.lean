@@ -33,21 +33,21 @@ def words (bytes : ByteArray) : Array UInt64 := Array.ofFn fun i : Fin (bytes.si
 /-- The bytes of words. -/
 def bytes (words : Array UInt64) : ByteArray := words.foldl push64BE .empty
 
-/-- Key wrap (2.2.1); `none` when the key data is not whole blocks of 64 bits, two of them at least (2). -/
-def wrap (cipher : BlockCipher) (keyData : ByteArray) : Option ByteArray :=
+/-- Key wrap (2.2.1); `none` when the key data is not whole blocks of 64 bits, two of them at least (2). A standard can have another initial value (2.2.3.2), and Node takes any. -/
+def wrap (cipher : BlockCipher) (keyData : ByteArray) (initial : UInt64 := initialValue) : Option ByteArray :=
   if keyData.size % 8 = 0 ∧ 16 ≤ keyData.size then
     let r := words keyData
-    let (a, r) := wrapSteps cipher (6 * r.size) 0 initialValue r
+    let (a, r) := wrapSteps cipher (6 * r.size) 0 initial r
     some (push64BE .empty a ++ bytes r)
   else none
 
 /-- Key unwrap (2.2.2): the key data; `none` when the ciphertext is of no key data that can be wrapped, and when what comes out in
 the first register is not the initial value (2.2.3). -/
-def unwrap (cipher : BlockCipher) (ciphertext : ByteArray) : Option ByteArray :=
+def unwrap (cipher : BlockCipher) (ciphertext : ByteArray) (initial : UInt64 := initialValue) : Option ByteArray :=
   if ciphertext.size % 8 = 0 ∧ 24 ≤ ciphertext.size then
     let r := words (ciphertext.extract 8 ciphertext.size)
     let (a, r) := unwrapSteps cipher (6 * r.size) (read64BE ciphertext 0) r
-    if a = initialValue then some (bytes r) else none
+    if a = initial then some (bytes r) else none
   else none
 
 /-! ## What is wrapped is unwrapped -/
@@ -160,16 +160,16 @@ theorem bytes_words {data : ByteArray} (h : data.size % 8 = 0) : bytes (words da
   simpa [words, size, hi] using this
 
 /-- spec 063 FR5: what is wrapped is unwrapped, under any key. -/
-theorem unwrap_wrap {cipher : BlockCipher} {keyData ciphertext : ByteArray} (h : wrap cipher keyData = some ciphertext) :
-    unwrap cipher ciphertext = some keyData := by
+theorem unwrap_wrap {cipher : BlockCipher} {keyData ciphertext : ByteArray} {initial : UInt64} (h : wrap cipher keyData initial = some ciphertext) :
+    unwrap cipher ciphertext initial = some keyData := by
   unfold wrap at h
   split at h
   · next allowed =>
     simp only [Option.some.injEq] at h
     subst h
     have size : (words keyData).size = keyData.size / 8 := by simp [words]
-    have back := unwrapSteps_wrapSteps cipher (6 * (words keyData).size) 0 initialValue (words keyData) (by omega)
-    generalize hw : wrapSteps cipher (6 * (words keyData).size) 0 initialValue (words keyData) = w at back
+    have back := unwrapSteps_wrapSteps cipher (6 * (words keyData).size) 0 initial (words keyData) (by omega)
+    generalize hw : wrapSteps cipher (6 * (words keyData).size) 0 initial (words keyData) = w at back
     have size' : w.2.size = (words keyData).size := by rw [← hw, size_wrapSteps]
     have first : (push64BE .empty w.1 ++ bytes w.2).extract 8 (push64BE .empty w.1 ++ bytes w.2).size = bytes w.2 :=
       ByteArray.extract_append_eq_right (by simp) (by simp)
@@ -182,8 +182,8 @@ theorem unwrap_wrap {cipher : BlockCipher} {keyData ciphertext : ByteArray} (h :
   · simp at h
 
 /-- spec 063 FR5: only what is wrapped is unwrapped. -/
-theorem wrap_unwrap {cipher : BlockCipher} {keyData ciphertext : ByteArray} (h : unwrap cipher ciphertext = some keyData) :
-    wrap cipher keyData = some ciphertext := by
+theorem wrap_unwrap {cipher : BlockCipher} {keyData ciphertext : ByteArray} {initial : UInt64} (h : unwrap cipher ciphertext initial = some keyData) :
+    wrap cipher keyData initial = some ciphertext := by
   unfold unwrap at h
   split at h
   · next allowed =>

@@ -1,0 +1,23 @@
+# Three keys that differ; the first two or the last two the same; the first and the last the same.
+3.1/3
+  {"op":"key use","of":"triple des","key":"0123456789abcdef23456789abcdef01456789abcdef0123"}
+    text {"allowed":true}
+  {"op":"key use","of":"triple des","key":"0123456789abcdef0123456789abcdef456789abcdef0123"}
+    text {"allowed":false}
+  {"op":"key use","of":"triple des","key":"0123456789abcdef23456789abcdef0123456789abcdef01"}
+    text {"allowed":false}
+  {"op":"key use","of":"triple des","key":"0123456789abcdef23456789abcdef010123456789abcdef"}
+    text {"allowed":false}
+# The last of them is a bundle for who takes two keys.
+3.1/4
+  {"op":"key use","of":"triple des","key":"0123456789abcdef23456789abcdef010123456789abcdef","takes two":true}
+    text {"allowed":true}
+  {"op":"key use","of":"triple des","key":"0123456789abcdef0123456789abcdef23456789abcdef01","takes two":true}
+    text {"allowed":false}
+3.1/5
+  {"op":"key use","of":"triple des","key":"0123456789abcdef0123456789abcdef0123456789abcdef","takes two":true}
+    text {"allowed":false}
+  {"op":"key use","of":"triple des","key":"0123456789abcdef0123456789abcdef0123456789abcdef"}
+    text {"allowed":false}
+  {"op":"key use","of":"triple des","key":"456789abcdef012323456789abcdef01456789abcdef0123","takes two":true}
+    text {"allowed":true}

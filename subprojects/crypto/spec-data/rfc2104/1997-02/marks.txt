@@ -184,5 +184,37 @@ Abstract/3 reader
   (In the above examples, if one uses a hash function with, say, 160 bit of
 6/20 reader
   A correct implementation of the above construction, the choice of random
+Appendix_--_Sample_Code/1 Crypto.hmac, Crypto.hmacKey, Crypto.HmacKey.mac
+  For the sake of illustration we provide the following sample code for the
+Appendix_--_Sample_Code/2 Crypto.hmac, Crypto.hmacKey, Crypto.HmacKey.mac
+  /* ** Function: hmac_md5 */
+Appendix_--_Sample_Code/3 Crypto.hmac, Crypto.hmacKey, Crypto.HmacKey.mac
+  void hmac_md5(text, text_len, key, key_len, digest) unsigned char* text;
+Appendix_--_Sample_Code/4 Crypto.hmac, Crypto.hmacKey, Crypto.HmacKey.mac
+  { MD5_CTX context; unsigned char k_ipad[65]; /* inner padding - * key
+Appendix_--_Sample_Code/5 Crypto.hmac, Crypto.hmacKey, Crypto.HmacKey.mac
+  MD5_CTX tctx;
+Appendix_--_Sample_Code/6 Crypto.hmac, Crypto.hmacKey, Crypto.HmacKey.mac
+  MD5Init(&tctx); MD5Update(&tctx, key, key_len); MD5Final(tk, &tctx);
+Appendix_--_Sample_Code/7 Crypto.hmac, Crypto.hmacKey, Crypto.HmacKey.mac
+  key = tk; key_len = 16; }
+Appendix_--_Sample_Code/8 Crypto.hmac, Crypto.hmacKey, Crypto.HmacKey.mac
+  /* * the HMAC_MD5 transform looks like: * * MD5(K XOR opad, MD5(K XOR
+Appendix_--_Sample_Code/9 Crypto.hmac, Crypto.hmacKey, Crypto.HmacKey.mac
+  * opad is the byte 0x5c repeated 64 times
+Appendix_--_Sample_Code/10 Crypto.hmac, Crypto.hmacKey, Crypto.HmacKey.mac
+  * and text is the data being protected */
+Appendix_--_Sample_Code/11 Crypto.hmac, Crypto.hmacKey, Crypto.HmacKey.mac
+  /* start out by storing key in pads */ bzero( k_ipad, sizeof k_ipad);
+Appendix_--_Sample_Code/12 Crypto.hmac, Crypto.hmacKey, Crypto.HmacKey.mac
+  /* XOR key with ipad and opad values */ for (i=0; i<64; i++) { k_ipad[i]
 Appendix_--_Sample_Code/13 head
   Test Vectors (Trailing '\0' of a character string not included in test):
+Appendix_--_Sample_Code/14 Crypto.Test.Symmetric.hmac_examples
+  key = 0x0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b key_len = 16 bytes data = "Hi
+Appendix_--_Sample_Code/15 Crypto.Test.Symmetric.hmac_examples
+  key = "Jefe" data = "what do ya want for nothing?" data_len = 28 bytes
+Appendix_--_Sample_Code/16 Crypto.Test.Symmetric.hmac_examples
+  key = 0xAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA key_len 16 bytes data =
+erratum_2794 reader
+erratum_4809 Crypto.hmacKey

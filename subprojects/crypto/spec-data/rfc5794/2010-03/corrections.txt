@@ -1,0 +1,4 @@
+# What is read of RFC 5794 otherwise than it is written (spec 063 FR8): an erratum that the RFC Editor verified belongs to the text. Its words are the RFC
+# Editor's, and read from there.
+
+erratum 2064 (§B)

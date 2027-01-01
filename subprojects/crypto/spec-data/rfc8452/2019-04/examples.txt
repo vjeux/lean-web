@@ -1,0 +1,18 @@
+asked openssl 3.5.10
+# A key of 16 or 32 bytes and a nonce of 96 bits. OpenSSL also has one of 24 bytes, which no text has.
+4/1
+  {"op":"gcm-siv","key":"00*15","iv":"07*12","aad":"0102","text":"616263"}
+    openssl {"error":"ERR_CRYPTO_UNKNOWN_CIPHER: Unknown cipher"}
+  {"op":"gcm-siv","key":"00*16","iv":"07*12","aad":"0102","text":"616263"}
+    openssl {"tag":"5fdb13cd823f0e9246db36a850ab2c00","text":"b0775f"}
+  {"op":"gcm-siv","key":"00*24","iv":"07*12","aad":"0102","text":"616263"}
+    text {"error":"a 16- or 32-byte key-generating key"}
+    openssl {"tag":"b82d44df82f21b66224ea444a215563a","text":"2af88f"}
+  {"op":"gcm-siv","key":"00*32","iv":"07*12","aad":"0102","text":"616263"}
+    openssl {"tag":"789d9302e4a79047c8e32de9dddbcda7","text":"bc1af5"}
+  {"op":"gcm-siv","key":"00*33","iv":"07*12","aad":"0102","text":"616263"}
+    openssl {"error":"ERR_CRYPTO_UNKNOWN_CIPHER: Unknown cipher"}
+  {"op":"gcm-siv","key":"00*16","iv":"07*11","aad":"0102","text":"616263"}
+    openssl {"error":"ERR_CRYPTO_INVALID_IV: Invalid initialization vector"}
+  {"op":"gcm-siv","key":"00*16","iv":"07*13","aad":"0102","text":"616263"}
+    openssl {"error":"ERR_CRYPTO_INVALID_IV: Invalid initialization vector"}

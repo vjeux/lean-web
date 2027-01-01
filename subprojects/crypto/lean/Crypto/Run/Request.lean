@@ -40,7 +40,14 @@ def hashes : List (String × Hash × (ByteArray → (length : Nat) → ByteArray
    ("SHA-384", .sha384, onBits Sha2.digest384), ("SHA-512", .sha512, onBits Sha2.digest512),
    ("SHA-512/224", .sha512_224, onBits Sha2.digest512_224), ("SHA-512/256", .sha512_256, onBits Sha2.digest512_256),
    ("SHA3-224", .sha3_224, (Sha3.digest 28 · ·)), ("SHA3-256", .sha3_256, (Sha3.digest 32 · ·)),
-   ("SHA3-384", .sha3_384, (Sha3.digest 48 · ·)), ("SHA3-512", .sha3_512, (Sha3.digest 64 · ·))]
+   ("SHA3-384", .sha3_384, (Sha3.digest 48 · ·)), ("SHA3-512", .sha3_512, (Sha3.digest 64 · ·)),
+   ("RIPEMD-160", .ripemd160, onBits Ripemd160.digest), ("SM3", .sm3, onBits Sm3.digest),
+   ("BLAKE2b-512", .blake2b512, fun m _ => Hash.blake2b512.digest m), ("BLAKE2s-256", .blake2s256, fun m _ => Hash.blake2s256.digest m),
+   ("MD5-SHA-1", .md5Sha1, fun m length => Md5.digest (Bits.first length m) ++ Sha1.digest (Bits.first length m)),
+   ("SHA-256/192", .sha256_192, fun m length => (Sha2.digest256 (Bits.first length m)).extract 0 24),
+   ("KECCAK-224", .keccak224, (Sha3.keccak 144 .none · · 224)), ("KECCAK-256", .keccak256, (Sha3.keccak 136 .none · · 256)),
+   ("KECCAK-384", .keccak384, (Sha3.keccak 104 .none · · 384)), ("KECCAK-512", .keccak512, (Sha3.keccak 72 .none · · 512)),
+   ("KECCAK-KMAC-128", .keccakKmac128, (Sha3.keccak 168 .custom · · 256)), ("KECCAK-KMAC-256", .keccakKmac256, (Sha3.keccak 136 .custom · · 512))]
 
 /-- The hash function that a request names. -/
 def hash (r : Json) : Except String (Hash × (ByteArray → (length : Nat) → ByteArray)) := do

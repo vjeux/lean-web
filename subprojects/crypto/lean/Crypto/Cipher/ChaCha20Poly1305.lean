@@ -10,10 +10,13 @@ RFC 8439, 2.8: authenticated encryption with additional data.
 
 namespace Crypto.ChaCha20Poly1305
 
+/-- What Poly1305 reads (2.8): the additional data and the ciphertext, each with zeros up to sixteen bytes, and their lengths. -/
+def tagInput (aad ciphertext : ByteArray) : ByteArray := fillTo 16 aad ++ fillTo 16 ciphertext ++ ofNatLE 8 aad.size ++ ofNatLE 8 ciphertext.size
+
 /-- The tag of a ciphertext and additional data (2.8), under the one-time key that the block for the counter 0 gives (2.6). -/
 def tag (key nonce aad ciphertext : ByteArray) : ByteArray :=
   let oneTimeKey := (ChaCha20.block key 0 nonce).extract 0 32
-  Poly1305.tag oneTimeKey (fillTo 16 aad ++ fillTo 16 ciphertext ++ ofNatLE 8 aad.size ++ ofNatLE 8 ciphertext.size)
+  Poly1305.tag oneTimeKey (tagInput aad ciphertext)
 
 /-- Whether these lengths in bytes are those that the algorithm has (2.8): a key of 32, a nonce of 12, a text that the block
 counter reaches, of 2^32 - 1 blocks of 64 at most, and additional data whose length is a word of 64 bits. -/

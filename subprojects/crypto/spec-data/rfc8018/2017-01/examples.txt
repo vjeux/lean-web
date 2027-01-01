@@ -1,0 +1,80 @@
+asked openssl 3.5.10
+# Each cipher that PBES2 has here, with the key from PBKDF2 and from scrypt; texts of no octet, of a block less one, of a block, and one that is longer than what OpenSSL takes at a time.
+6.2.1/10
+  {"op":"password encryption","cipher":"aes","password":"70617373","salt":"73616c7473616c74","iterations":1,"hash":"SHA-1","key length":16,"iv":"0a*16","text":"61*0"}
+    openssl {"text":"71d04e29ee830fcce9c2b989fe103b2f"}
+  {"op":"password encryption","cipher":"aes","password":"70617373","salt":"73616c7473616c74","iterations":2,"hash":"SHA-224","key length":24,"iv":"0a*16","text":"61*15"}
+    openssl {"text":"fe8f339de71b58cc36f70c9d051b54b7"}
+  {"op":"password encryption","cipher":"aes","password":"70617373","salt":"73616c7473616c74","iterations":3,"hash":"SHA-256","key length":32,"iv":"0a*16","text":"61*16"}
+    openssl {"text":"cdf1041b7d71dca2aa45d56f6869483ba40b3ba07bbd0a88b68fae5faf8e162f"}
+  {"op":"password encryption","cipher":"des-ede3","password":"70617373","salt":"73616c7473616c74","iterations":4,"hash":"SHA-384","key length":24,"iv":"0a*8","text":"61*100"}
+    openssl {"text":"6b3743e2537144fc26aec5ce58ec575dfc693ffb962cc3040c73146853faa63b5a19e50a85b9f016ba7ea9f9e2379e8705370295d0fa5d2f196c06d15a84801e7119814f433ec093606708f7b62cd127156fd362de051d4abf229b1a876aa220208c80eb711a82a3"}
+  {"op":"password encryption","cipher":"camellia","password":"70617373","salt":"73616c7473616c74","iterations":5,"hash":"SHA-512","key length":16,"iv":"0a*16","text":"61*0"}
+    openssl {"text":"3b915c90aa6322f169f15393dc46d64f"}
+  {"op":"password encryption","cipher":"camellia","password":"70617373","salt":"73616c7473616c74","iterations":6,"hash":"SHA-512/224","key length":24,"iv":"0a*16","text":"61*15"}
+    openssl {"text":"dadca0b2fb9ece7c365b7ef1e2e3af69"}
+  {"op":"password encryption","cipher":"camellia","password":"70617373","salt":"73616c7473616c74","iterations":7,"hash":"SHA-512/256","key length":32,"iv":"0a*16","text":"61*16"}
+    openssl {"text":"c1f767d30b7da0a1ce0b4a7582e2ccbb1506b41855c82014fb7d76cc0a40ef97"}
+  {"op":"password encryption","cipher":"aria","password":"70617373","salt":"73616c7473616c74","iterations":8,"hash":"SHA-1","key length":16,"iv":"0a*16","text":"61*100"}
+    openssl {"text":"755ad17136d0f7b6f47e7aaa3757f8dd08c942a677511b730f646c695bc9501d78945da2664212a704e28014b65035674d01f06baf9d26c808152a9586882c0408a2ba9d77379dc09c14687979bc21c047ff74c471617225907dfe2166498a2d488d4d8527ec83701a541f062d99e06e"}
+  {"op":"password encryption","cipher":"aria","password":"70617373","salt":"73616c7473616c74","iterations":9,"hash":"SHA-224","key length":24,"iv":"0a*16","text":"61*0"}
+    openssl {"text":"848800194937501330c682a683926040"}
+  {"op":"password encryption","cipher":"aria","password":"70617373","salt":"73616c7473616c74","iterations":10,"hash":"SHA-256","key length":32,"iv":"0a*16","text":"61*15"}
+    openssl {"text":"5fbee5c05c4b189589686d84c6c17a4d"}
+  {"op":"password encryption","cipher":"sm4","password":"70617373","salt":"73616c7473616c74","iterations":11,"hash":"SHA-384","key length":16,"iv":"0a*16","text":"61*16"}
+    openssl {"text":"2eb67c1a8d052dc539a1f857c997ce4b3dce04d8c38f76e75539fbfe407398b0"}
+6.2.1/7
+  {"op":"password encryption","cipher":"aes","password":"70617373","salt":"73616c7473616c74","iterations":2,"block size":1,"parallelism":1,"key length":16,"iv":"0b*16","text":"61*1"}
+    openssl {"text":"7e1df63824e6ef925e42ed4beeb2fe92"}
+  {"op":"password encryption","cipher":"aes","password":"70617373","salt":"73616c7473616c74","iterations":4,"block size":2,"parallelism":2,"key length":24,"iv":"0b*16","text":"61*15"}
+    openssl {"text":"569a6c00ffdb328020ebc33f6a44185a"}
+  {"op":"password encryption","cipher":"aes","password":"70617373","salt":"73616c7473616c74","iterations":8,"block size":3,"parallelism":3,"key length":32,"iv":"0b*16","text":"61*16"}
+    openssl {"text":"7e2f72e45ae466c41770cf63ec67e4bcbc8e5f51b90148dc5fe38ac9ff72df62"}
+  {"op":"password encryption","cipher":"des-ede3","password":"70617373","salt":"73616c7473616c74","iterations":16,"block size":4,"parallelism":1,"key length":24,"iv":"0b*8","text":"61*33"}
+    openssl {"text":"d8b436b1faf5a70afcd9fb3855f1ccb6ff59f7f9c30c4a2a95a20ba9fecabd8ae3c2ade613fc5ba9"}
+  {"op":"password encryption","cipher":"camellia","password":"70617373","salt":"73616c7473616c74","iterations":2,"block size":5,"parallelism":2,"key length":16,"iv":"0b*16","text":"61*1"}
+    openssl {"text":"ddef6531c38826c05630c0fe8d6878a4"}
+  {"op":"password encryption","cipher":"camellia","password":"70617373","salt":"73616c7473616c74","iterations":4,"block size":6,"parallelism":3,"key length":24,"iv":"0b*16","text":"61*15"}
+    openssl {"text":"aefe9adcf1c9580ce4df03f774840b1b"}
+  {"op":"password encryption","cipher":"camellia","password":"70617373","salt":"73616c7473616c74","iterations":8,"block size":7,"parallelism":1,"key length":32,"iv":"0b*16","text":"61*16"}
+    openssl {"text":"5198c930d7b8c5705bb000c98a3f105f074fa2999125122dab1b61af84d157cd"}
+  {"op":"password encryption","cipher":"aria","password":"70617373","salt":"73616c7473616c74","iterations":16,"block size":8,"parallelism":2,"key length":16,"iv":"0b*16","text":"61*33"}
+    openssl {"text":"0afbc04964a8f53bc18af0324dc574521befe04eec2e59dbf700b266d2f25aec209bf25d9868ef5a4a146277a69185de"}
+  {"op":"password encryption","cipher":"aria","password":"70617373","salt":"73616c7473616c74","iterations":2,"block size":1,"parallelism":3,"key length":24,"iv":"0b*16","text":"61*1"}
+    openssl {"text":"794917e128d46207c5739f28a9386f13"}
+  {"op":"password encryption","cipher":"aria","password":"70617373","salt":"73616c7473616c74","iterations":4,"block size":2,"parallelism":1,"key length":32,"iv":"0b*16","text":"61*15"}
+    openssl {"text":"66ac0e94bcf326183a5c64cc2ec9ba22"}
+  {"op":"password encryption","cipher":"sm4","password":"70617373","salt":"73616c7473616c74","iterations":8,"block size":3,"parallelism":2,"key length":16,"iv":"0b*16","text":"61*16"}
+    openssl {"text":"9d2912fd2e41d79bf9793f9fca5d8160b117373f062934e8c57349dc2ebc5e14"}
+# A ciphertext of no octet, of half a block, and one whose last octets are no padding.
+6.2.2/12
+  {"op":"password encryption","decrypt":true,"cipher":"aes","password":"70617373","salt":"73616c7473616c74","iterations":2,"hash":"SHA-256","key length":16,"iv":"0a*16","text":"61*0"}
+    openssl {"error":"ERR_OSSL_WRONG_FINAL_BLOCK_LENGTH: error:1C80006B:Provider routines::wrong final block length"}
+  {"op":"password encryption","decrypt":true,"cipher":"aes","password":"70617373","salt":"73616c7473616c74","iterations":2,"hash":"SHA-256","key length":16,"iv":"0a*16","text":"61*8"}
+    openssl {"error":"ERR_OSSL_WRONG_FINAL_BLOCK_LENGTH: error:1C80006B:Provider routines::wrong final block length"}
+  {"op":"password encryption","decrypt":true,"cipher":"aes","password":"70617373","salt":"73616c7473616c74","iterations":2,"hash":"SHA-256","key length":16,"iv":"0a*16","text":"61*16"}
+    openssl {"error":"ERR_OSSL_BAD_DECRYPT: error:1C800064:Provider routines::bad decrypt"}
+  {"op":"password encryption","decrypt":true,"cipher":"des-ede3","password":"70617373","salt":"73616c7473616c74","iterations":2,"hash":"SHA-256","key length":24,"iv":"0a*8","text":"61*0"}
+    openssl {"error":"ERR_OSSL_WRONG_FINAL_BLOCK_LENGTH: error:1C80006B:Provider routines::wrong final block length"}
+  {"op":"password encryption","decrypt":true,"cipher":"des-ede3","password":"70617373","salt":"73616c7473616c74","iterations":2,"hash":"SHA-256","key length":24,"iv":"0a*8","text":"61*4"}
+    openssl {"error":"ERR_OSSL_WRONG_FINAL_BLOCK_LENGTH: error:1C80006B:Provider routines::wrong final block length"}
+  {"op":"password encryption","decrypt":true,"cipher":"des-ede3","password":"70617373","salt":"73616c7473616c74","iterations":2,"hash":"SHA-256","key length":24,"iv":"0a*8","text":"61*8"}
+    openssl {"error":"ERR_OSSL_BAD_DECRYPT: error:1C800064:Provider routines::bad decrypt"}
+  {"op":"password encryption","decrypt":true,"cipher":"camellia","password":"70617373","salt":"73616c7473616c74","iterations":2,"hash":"SHA-256","key length":32,"iv":"0a*16","text":"61*0"}
+    openssl {"error":"ERR_OSSL_WRONG_FINAL_BLOCK_LENGTH: error:1C80006B:Provider routines::wrong final block length"}
+  {"op":"password encryption","decrypt":true,"cipher":"camellia","password":"70617373","salt":"73616c7473616c74","iterations":2,"hash":"SHA-256","key length":32,"iv":"0a*16","text":"61*8"}
+    openssl {"error":"ERR_OSSL_WRONG_FINAL_BLOCK_LENGTH: error:1C80006B:Provider routines::wrong final block length"}
+  {"op":"password encryption","decrypt":true,"cipher":"camellia","password":"70617373","salt":"73616c7473616c74","iterations":2,"hash":"SHA-256","key length":32,"iv":"0a*16","text":"61*16"}
+    openssl {"error":"ERR_OSSL_BAD_DECRYPT: error:1C800064:Provider routines::bad decrypt"}
+  {"op":"password encryption","decrypt":true,"cipher":"aria","password":"70617373","salt":"73616c7473616c74","iterations":2,"hash":"SHA-256","key length":16,"iv":"0a*16","text":"61*0"}
+    openssl {"error":"ERR_OSSL_WRONG_FINAL_BLOCK_LENGTH: error:1C80006B:Provider routines::wrong final block length"}
+  {"op":"password encryption","decrypt":true,"cipher":"aria","password":"70617373","salt":"73616c7473616c74","iterations":2,"hash":"SHA-256","key length":16,"iv":"0a*16","text":"61*8"}
+    openssl {"error":"ERR_OSSL_WRONG_FINAL_BLOCK_LENGTH: error:1C80006B:Provider routines::wrong final block length"}
+  {"op":"password encryption","decrypt":true,"cipher":"aria","password":"70617373","salt":"73616c7473616c74","iterations":2,"hash":"SHA-256","key length":16,"iv":"0a*16","text":"61*16"}
+    openssl {"error":"ERR_OSSL_BAD_DECRYPT: error:1C800064:Provider routines::bad decrypt"}
+  {"op":"password encryption","decrypt":true,"cipher":"sm4","password":"70617373","salt":"73616c7473616c74","iterations":2,"hash":"SHA-256","key length":16,"iv":"0a*16","text":"61*0"}
+    openssl {"error":"ERR_OSSL_WRONG_FINAL_BLOCK_LENGTH: error:1C80006B:Provider routines::wrong final block length"}
+  {"op":"password encryption","decrypt":true,"cipher":"sm4","password":"70617373","salt":"73616c7473616c74","iterations":2,"hash":"SHA-256","key length":16,"iv":"0a*16","text":"61*8"}
+    openssl {"error":"ERR_OSSL_WRONG_FINAL_BLOCK_LENGTH: error:1C80006B:Provider routines::wrong final block length"}
+  {"op":"password encryption","decrypt":true,"cipher":"sm4","password":"70617373","salt":"73616c7473616c74","iterations":2,"hash":"SHA-256","key length":16,"iv":"0a*16","text":"61*16"}
+    openssl {"error":"ERR_OSSL_BAD_DECRYPT: error:1C800064:Provider routines::bad decrypt"}

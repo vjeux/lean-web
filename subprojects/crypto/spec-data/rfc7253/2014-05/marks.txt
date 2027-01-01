@@ -86,10 +86,32 @@
   Whenever a variable is followed by an underscore ("_"), the underscore is
 2/6 reader
   For example, when i == 2, then P_i refers to the variable P_2.
+2/7 reader
+  c^i The integer c raised to the i-th power.
+2/8 reader
+  bitlen(S) The length of string S in bits (e.g., bitlen(101) == 3).
+2/9 reader
+  zeros(n) The string made of n zero bits.
+2/10 Crypto.Ocb.atNtz
+  ntz(n) The number of trailing zero bits in the base-2 representation of
+2/11 reader
+  S xor T The string that is the bitwise exclusive-or of S and T. Strings S
+2/13 reader
+  S[i..j] The substring of S consisting of bits i through j, inclusive.
+2/16 reader
+  num2str(i,n) The n-bit string whose base-2 interpretation is i (e.g.,
 3/1 reader
   To be complete, the algorithms in this document require specification of
 3/2 reader
   Specifying a blockcipher implicitly defines the following symbols.
+3/3 Crypto.BlockCipher, Crypto.Ocb.encrypt
+  KEYLEN The blockcipher's key length in bits.
+3/4 Crypto.BlockCipher, Crypto.Ocb.encrypt
+  ENCIPHER(K,P) The blockcipher function mapping 128-bit plaintext block P
+3/5 Crypto.BlockCipher, Crypto.Ocb.encrypt
+  DECIPHER(K,C) The inverse blockcipher function mapping 128-bit ciphertext
+3/6 Crypto.Ocb.supported
+  The TAGLEN parameter specifies the length of authentication tag used by
 3/7 reader
   Greater values for TAGLEN provide greater assurances of authenticity, but
 3/8 reader
@@ -100,10 +122,16 @@
   The following table gives names to common OCB global parameter sets.
 3.1/2 reader
   Each of the AES variants is defined in [AES].
+3.1/3 Crypto.namedAeads
+  +----------------------------+-------------+--------+ | Name |
 3.1/4 reader
   RFC 5116 defines an interface for authenticated-encryption schemes
 3.1/5 reader
   RFC 5116 requires the specification of certain constants for each named
+3.1/6 Crypto.Ocb.supported
+  For each of the OCB parameter sets listed above: P_MAX, A_MAX, and C_MAX
+3.1/7 Crypto.namedAeads
+  The parameter sets indicating the use of AES-128, AES-192, and AES-256
 3.1/8 reader
   Each ciphertext is longer than its corresponding plaintext by exactly
 3.1/9 reader
@@ -116,14 +144,34 @@
   OCB has the ability to authenticate unencrypted associated data at the
 4.1/2 reader
   The following hash function is central to providing this functionality.
+4.1/3 Crypto.Ocb.encrypt
+  If an application has no associated data, then the associated data should
 4.1/4 reader
   HASH, conveniently, always returns zeros(128) when the associated data is
+4.1/5 Crypto.Ocb.hash, Crypto.Ocb.hashBlocks
+  Function name: HASH Input: K, string of KEYLEN bits // Key A, string of
+4.1/6 Crypto.Ocb.hash, Crypto.Ocb.hashBlocks
+  Sum is defined as follows.
 4.2/1 reader
   This function computes a ciphertext (which includes a bundled
+4.2/2 out it says what others may consider
+  For each invocation of OCB-ENCRYPT using the same key K, the value of the
+4.2/3 Crypto.Ocb.encrypt, Crypto.Ocb.blocks
+  Function name: OCB-ENCRYPT Input: K, string of KEYLEN bits // Key N,
+4.2/4 Crypto.Ocb.encrypt, Crypto.Ocb.blocks
+  C is defined as follows.
 4.3/1 reader
   This function computes a plaintext when given a ciphertext, associated
 4.3/2 reader
   An authentication tag is embedded in the ciphertext.
+4.3/3 Crypto.Ocb.decrypt, Crypto.Ocb.blocks
+  If the tag is not correct for the ciphertext, associated data, nonce, and
+4.3/4 Crypto.Ocb.decrypt, Crypto.Ocb.blocks
+  Function name: OCB-DECRYPT Input: K, string of KEYLEN bits // Key N,
+4.3/5 Crypto.Ocb.decrypt, Crypto.Ocb.blocks
+  P is defined as follows.
+4.3/11 Crypto.Ocb.decrypt, Crypto.Ocb.blocks
+  else P_* = <empty string> Tag = ENCIPHER(K, Checksum_m xor Offset_m xor
 5/1 reader
   OCB achieves two security properties, confidentiality and authenticity.
 5/2 reader
@@ -212,6 +260,8 @@
   The IANA has added the following entries to the AEAD Registry.
 6/3 reader
   Each name refers to a set of parameters defined in Section 3.1.
+6/4 Crypto.namedAeads
+  +----------------------------+-------------+------------+ | Name |
 A/1 reader
   This section gives sample output values for various inputs when using OCB
 A/2 reader
@@ -224,6 +274,36 @@ A/5 reader
   K : 000102030405060708090A0B0C0D0E0F
 A/6 reader
   An empty entry indicates the empty string.
+A/7 Crypto.Ocb.encrypt, Crypto.Ocb.decrypt
+  N: BBAA99887766554433221100 A: P: C: 785407BFFFC8AD9EDCC5520AC9111EE6
+A/8 Crypto.Ocb.encrypt, Crypto.Ocb.decrypt
+  N: BBAA99887766554433221101 A: 0001020304050607 P: 0001020304050607 C:
+A/9 Crypto.Ocb.encrypt, Crypto.Ocb.decrypt
+  N: BBAA99887766554433221102 A: 0001020304050607 P: C:
+A/10 Crypto.Ocb.encrypt, Crypto.Ocb.decrypt
+  N: BBAA99887766554433221103 A: P: 0001020304050607 C:
+A/11 Crypto.Ocb.encrypt, Crypto.Ocb.decrypt
+  N: BBAA99887766554433221104 A: 000102030405060708090A0B0C0D0E0F P:
+A/12 Crypto.Ocb.encrypt, Crypto.Ocb.decrypt
+  N: BBAA99887766554433221105 A: 000102030405060708090A0B0C0D0E0F P: C:
+A/13 Crypto.Ocb.encrypt, Crypto.Ocb.decrypt
+  N: BBAA99887766554433221107 A:
+A/14 Crypto.Ocb.encrypt, Crypto.Ocb.decrypt
+  N: BBAA99887766554433221108 A:
+A/15 Crypto.Ocb.encrypt, Crypto.Ocb.decrypt
+  N: BBAA99887766554433221109 A: P:
+A/16 Crypto.Ocb.encrypt, Crypto.Ocb.decrypt
+  N: BBAA9988776655443322110A A:
+A/17 Crypto.Ocb.encrypt, Crypto.Ocb.decrypt
+  N: BBAA9988776655443322110B A:
+A/18 Crypto.Ocb.encrypt, Crypto.Ocb.decrypt
+  N: BBAA9988776655443322110C A: P:
+A/19 Crypto.Ocb.encrypt, Crypto.Ocb.decrypt
+  N: BBAA9988776655443322110D A:
+A/20 Crypto.Ocb.encrypt, Crypto.Ocb.decrypt
+  N: BBAA9988776655443322110E A:
+A/21 Crypto.Ocb.encrypt, Crypto.Ocb.decrypt
+  N: BBAA9988776655443322110F A: P:
 A/22 reader
   Next are several internal values generated during the OCB-ENCRYPT
 A/23 reader
@@ -244,3 +324,5 @@ A/30 reader
   Iteration i of the loop adds 2i + (3 * TAGLEN / 8) bytes to C, resulting
 A/31 reader
   The final OCB-ENCRYPT has an empty plaintext component, so serves only to
+A/32 Crypto.Ocb.encrypt, Crypto.Ocb.decrypt
+  AEAD_AES_128_OCB_TAGLEN128 Output: 67E944D23256C5E0B6C61FA22FDF1EA2

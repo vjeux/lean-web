@@ -115,7 +115,7 @@ def groups_cases (_ : Unit) : Bool :=
 def password_cases (_ : Unit) : Bool :=
   let (password, salt) := ("password".toUTF8, ofNatBE 8 0x0102030405060708)
   let parameters (prf : List Nat := [1, 2, 840, 113549, 2, 9]) (length : Option Nat := none) (iterations : Nat := 3) : Pbes2Parameters :=
-    { derivation := { salt, iterations, length, prf }, keyLength := 16, iv := .zero }
+    { derivation := .pbkdf2 { salt, iterations, length, prf }, cipher := .of128 .aes 16, iv := zeros 16 }
   let message := ofNatBE 20 (2 ^ 150 + 9)
   hmacs.all (fun (prf, _) => [none, some 16].all fun length =>
     let own := parameters prf length

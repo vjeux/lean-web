@@ -30,6 +30,10 @@ Abstract/3 reader
   The key checksum algorithm is used to provide a key integrity check
 2/2 head
   The algorithm is:
+2/4 Crypto.TripleDesWrap.checksum
+  Compute a 20 octet SHA-1 [SHA1] message digest on the key that is to be
+2/6 Crypto.TripleDesWrap.checksum
+  Use the most significant (first) eight octets of the message digest value
 3/1 reader
   This section specifies the algorithms for wrapping and unwrapping one
 3/2 reader
@@ -38,20 +42,92 @@ Abstract/3 reader
   When a Two-key Triple-DES key is to be wrapped, a third DES key with the
 3/4 reader
   Thus, all wrapped Triple-DES keys include three DES keys.
+3/5 Crypto.TripleDesWrap.mayWrap
+  However, a Two-key Triple-DES key MUST NOT be used to wrap a Three- key
 3.1/1 reader
   The Triple-DES key wrap algorithm encrypts a Triple-DES key with a
 3.1/2 head
   The Triple-DES key wrap algorithm is:
+3.1/4 Crypto.TripleDesWrap.wrap, Crypto.TripleDesWrap.wrapText
+  Set odd parity for each of the DES key octets comprising the Three-Key
+3.1/6 Crypto.TripleDesWrap.wrap, Crypto.TripleDesWrap.wrapText
+  Compute an 8 octet key checksum value on CEK as described above in
+3.1/8 Crypto.TripleDesWrap.wrap, Crypto.TripleDesWrap.wrapText
+  Let CEKICV = CEK || ICV.
+3.1/10 Crypto.TripleDesWrap.wrap, Crypto.TripleDesWrap.wrapText
+  Generate 8 octets at random, call the result IV.
+3.1/12 Crypto.TripleDesWrap.wrap, Crypto.TripleDesWrap.wrapText
+  Encrypt CEKICV in CBC mode using the key-encryption key.
+3.1/13 Crypto.TripleDesWrap.wrap, Crypto.TripleDesWrap.wrapText
+  Use the random value generated in the previous step as the initialization
+3.1/14 Crypto.TripleDesWrap.wrap, Crypto.TripleDesWrap.wrapText
+  Call the ciphertext TEMP1.
+3.1/17 Crypto.TripleDesWrap.wrap, Crypto.TripleDesWrap.wrapText
+  Reverse the order of the octets in TEMP2.
+3.1/18 Crypto.TripleDesWrap.wrap, Crypto.TripleDesWrap.wrapText
+  That is, the most significant (first) octet is swapped with the least
+3.1/19 Crypto.TripleDesWrap.wrap, Crypto.TripleDesWrap.wrapText
+  Call the result TEMP3.
+3.1/21 Crypto.TripleDesWrap.wrap, Crypto.TripleDesWrap.wrapText
+  Encrypt TEMP3 in CBC mode using the key-encryption key.
+3.1/22 Crypto.TripleDesWrap.wrap, Crypto.TripleDesWrap.wrapText
+  Use an initialization vector (IV) of 0x4adda22c79e82105.
+3.1/23 Crypto.TripleDesWrap.wrap, Crypto.TripleDesWrap.wrapText
+  The ciphertext is 40 octets long.
 3.1/24 out it says what others may consider
   Note: When the same Three-Key Triple-DES key is wrapped in different
 3.2/1 reader
   The Triple-DES key unwrap algorithm decrypts a Triple-DES key using a
 3.2/2 head
   The Triple-DES key unwrap algorithm is:
+3.2/4 Crypto.TripleDesWrap.unwrap, Crypto.TripleDesWrap.unwrapText
+  If the wrapped key is not 40 octets, then error.
+3.2/6 Crypto.TripleDesWrap.unwrap, Crypto.TripleDesWrap.unwrapText
+  Decrypt the wrapped key in CBC mode using the key-encryption key.
+3.2/7 Crypto.TripleDesWrap.unwrap, Crypto.TripleDesWrap.unwrapText
+  Use an initialization vector (IV) of 0x4adda22c79e82105.
+3.2/8 Crypto.TripleDesWrap.unwrap, Crypto.TripleDesWrap.unwrapText
+  Call the output TEMP3.
+3.2/10 Crypto.TripleDesWrap.unwrap, Crypto.TripleDesWrap.unwrapText
+  Reverse the order of the octets in TEMP3.
+3.2/11 Crypto.TripleDesWrap.unwrap, Crypto.TripleDesWrap.unwrapText
+  That is, the most significant (first) octet is swapped with the least
+3.2/12 Crypto.TripleDesWrap.unwrap, Crypto.TripleDesWrap.unwrapText
+  Call the result TEMP2.
+3.2/14 Crypto.TripleDesWrap.unwrap, Crypto.TripleDesWrap.unwrapText
+  Decompose TEMP2 into IV and TEMP1.
+3.2/15 Crypto.TripleDesWrap.unwrap, Crypto.TripleDesWrap.unwrapText
+  IV is the most significant (first) 8 octets, and TEMP1 is the least
+3.2/17 Crypto.TripleDesWrap.unwrap, Crypto.TripleDesWrap.unwrapText
+  Decrypt TEMP1 in CBC mode using the key-encryption key.
+3.2/18 Crypto.TripleDesWrap.unwrap, Crypto.TripleDesWrap.unwrapText
+  Use the IV value from the previous step as the initialization vector.
+3.2/19 Crypto.TripleDesWrap.unwrap, Crypto.TripleDesWrap.unwrapText
+  Call the ciphertext CEKICV.
+3.2/21 Crypto.TripleDesWrap.unwrap, Crypto.TripleDesWrap.unwrapText
+  Decompose CEKICV into CEK and ICV.
+3.2/22 Crypto.TripleDesWrap.unwrap, Crypto.TripleDesWrap.unwrapText
+  CEK is the most significant (first) 24 octets, and ICV is the least
+3.2/24 Crypto.TripleDesWrap.unwrap, Crypto.TripleDesWrap.unwrapText
+  Compute an 8 octet key checksum value on CEK as described above in
+3.2/25 Crypto.TripleDesWrap.unwrap, Crypto.TripleDesWrap.unwrapText
+  If the computed key checksum value does not match the decrypted key
+3.2/27 Crypto.TripleDesWrap.unwrap, Crypto.TripleDesWrap.unwrapText
+  Check for odd parity each of the DES key octets comprising CEK.
+3.2/28 Crypto.TripleDesWrap.unwrap, Crypto.TripleDesWrap.unwrapText
+  If parity is incorrect, then error.
+3.2/30 Crypto.TripleDesWrap.unwrap, Crypto.TripleDesWrap.unwrapText
+  Use CEK as a Triple-DES key.
 3.3/1 reader
   Some security protocols employ ASN.1 [X.208-88, X.209-88], and these
 3.3/2 head
   To support these protocols, the Triple-DES key wrap algorithm has been
+3.4/1 head
+  This section contains a Triple-DES Key Wrap example.
+3.4/2 head
+  Intermediate values corresponding to the named items in section 3.1 are
+3.4/3 Crypto.TripleDesWrap.wrap, Crypto.TripleDesWrap.checksum, Crypto.TripleDesWrap.reverse
+  CEK: 2923 bf85 e06d d6ae 5291 49f1 f1ba e9ea b3a7 da3d 860d 3e98 KEK:
 6/1 out it says what others may consider
   Implementations must protect the key-encryption key.
 6/2 reader

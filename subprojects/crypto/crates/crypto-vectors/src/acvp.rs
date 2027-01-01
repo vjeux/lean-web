@@ -7,18 +7,49 @@ use serde_json::{Value, json};
 
 use crate::cavp::{even, number as canonical};
 use crate::files::{self, Sorted, Use};
-use crate::json::{self, Asked, list, number, text};
+use crate::json::{self, list, number, text};
 use crate::judge::{another, judge, no_result};
 
 pub struct Acvp;
 
-type Reader = fn(group: &Value, test: &Value) -> Result<Asked>;
+/// What a test asks. A checkpoint of a chain is called by its number.
+type Asked = json::Asked<String>;
+
+/// What asks a test of a file with this algorithm.
+type Reader = fn(algorithm: &str, group: &Value, test: &Value) -> Result<Asked>;
 
 /// Who reads the file of an algorithm.
 const READ: &[(&str, Reader)] = &[
     ("ACVP-AES-CTR-1.0", aes_ctr),
     ("ACVP-AES-GMAC-1.0", aes_gmac),
     ("ACVP-AES-KW-1.0", aes_wrap),
+    ("ACVP-AES-ECB-1.0", chained),
+    ("ACVP-AES-CBC-1.0", chained),
+    ("ACVP-AES-CBC-CS1-1.0", chained),
+    ("ACVP-AES-CBC-CS2-1.0", chained),
+    ("ACVP-AES-CBC-CS3-1.0", chained),
+    ("ACVP-AES-CFB1-1.0", chained),
+    ("ACVP-AES-CFB8-1.0", chained),
+    ("ACVP-AES-CFB128-1.0", chained),
+    ("ACVP-AES-OFB-1.0", chained),
+    ("ACVP-TDES-ECB-1.0", chained),
+    ("ACVP-TDES-CBC-1.0", chained),
+    ("ACVP-TDES-CFB1-1.0", chained),
+    ("ACVP-TDES-CFB8-1.0", chained),
+    ("ACVP-TDES-CFB64-1.0", chained),
+    ("ACVP-TDES-OFB-1.0", chained),
+    ("ACVP-AES-GCM-1.0", aes_gmac),
+    ("ACVP-AES-GCM-SIV-1.0", sealed),
+    ("ACVP-AES-CCM-1.0", sealed),
+    ("ACVP-AES-KWP-1.0", aes_wrap_padded),
+    ("ACVP-AES-XTS-1.0", aes_xts),
+    ("ACVP-AES-XTS-2.0", aes_xts),
+    ("CMAC-AES-1.0", cmac),
+    ("CMAC-TDES-1.0", cmac),
+    ("cSHAKE-128-1.0", cshake),
+    ("cSHAKE-256-1.0", cshake),
+    ("KMAC-128-1.0", kmac),
+    ("KMAC-256-1.0", kmac),
     ("KDA-HKDF-Sp800-56Cr1", hkdf),
     ("KDA-HKDF-Sp800-56Cr2", hkdf),
     ("PBKDF-1.0", pbkdf2),
@@ -62,8 +93,6 @@ const READ: &[(&str, Reader)] = &[
 
 /// The algorithms that spec 063 has, and the library not yet, by the beginnings of their names.
 const NOT_YET: &[(&str, &str)] = &[
-    ("cSHAKE-", "cSHAKE is not there yet"),
-    ("KMAC-", "KMAC is not there yet"),
     ("ECDSA-", "ECDSA of FIPS 186-4 is not there yet (spec 063 FR19)"),
     ("X-WING-", "ML-KEM with X25519 is not there yet"),
     ("TLS-", "TLS's key derivation is not there yet"),
@@ -86,10 +115,10 @@ fn what(name: &str) -> Option<Use<Reader>> {
     NOT_YET.iter().find(|(start, _)| algorithm.starts_with(start)).map(|(_, why)| Use::LeftOut(why, None))
 }
 
-/// The files of the three inputs that there are of the server.
+/// The files of the four inputs that there are of the server.
 fn sorted(inputs: &Inputs) -> Result<Sorted<Reader>> {
     let mut all = files::sort(inputs.directory("acvp")?, what)?;
-    for name in ["acvp-slh-dsa", "acvp-groups"] {
+    for name in ["acvp-slh-dsa", "acvp-groups", "acvp-ciphers"] {
         let more = files::sort(inputs.directory(name)?, what)?;
         all.read.extend(more.read);
         // All have the same README.
@@ -107,7 +136,8 @@ impl Suite for Acvp {
         let mut cases = Vec::new();
         for found in sorted(inputs)?.read {
             let name = algorithm(&found.name).context("a file of no algorithm")?;
-            let mut own = json::cases(&found.path, name, found.reader)?;
+            let reader = found.reader;
+            let mut own = json::cases(&found.path, name, |group, test| reader(name, group, test))?;
             // A signature of SLH-DSA takes from 0.2 to 8 seconds, by its parameter set: so a landing can run the quick ones.
             for case in own.iter_mut().filter(|_| name.starts_with("SLH-DSA-")) {
                 let (_, number) = case.id.rsplit_once('/').context("a case without a number")?;
@@ -161,19 +191,206 @@ fn is_right(test: &Value) -> Result<bool> {
 }
 
 /// Counter mode on texts of any number of bits, with the counter blocks of IPsec, whose last 32 bits count (RFC 3686, 4).
-fn aes_ctr(group: &Value, test: &Value) -> Result<Asked> {
+fn aes_ctr(_: &str, group: &Value, test: &Value) -> Result<Asked> {
     ensure!(group["rfcTestMode"] == true, "which bits of the counter block count?");
     let (from, to) = if is_decryption(group)? { ("ct", "pt") } else { ("pt", "ct") };
     let request = json!({ "op": "aes-ctr", "key": hex(test, "key")?, "counter": hex(test, "iv")?, "bits": 32,
                           "text": hex(test, from)?, "length": number(test, "payloadLen")? });
-    Ok(vec![("", request, json!({ "text": hex(test, to)? }))])
+    Ok(vec![("".into(), request, json!({ "text": hex(test, to)? }))])
 }
 
-/// GMAC is GCM without a plaintext (SP 800-38D, 5.2).
-fn aes_gmac(group: &Value, test: &Value) -> Result<Asked> {
+/// The cipher, the mode and how many bits a segment of CFB has, in the name of an algorithm.
+fn mode_of(algorithm: &str) -> Result<(&'static str, &'static str, u64)> {
+    let (cipher, rest) = match algorithm.strip_prefix("ACVP-").and_then(|rest| rest.split_once('-')) {
+        Some(("AES", rest)) => ("aes", rest),
+        Some(("TDES", rest)) => ("des-ede3", rest),
+        _ => bail!("which cipher is `{algorithm}`?"),
+    };
+    let modes = [
+        ("ECB-", "ecb", 0),
+        ("CBC-CS1-", "cs1", 0),
+        ("CBC-CS2-", "cs2", 0),
+        ("CBC-CS3-", "cs3", 0),
+        ("CBC-", "cbc", 0),
+        ("OFB-", "ofb", 0),
+        ("CFB1-", "cfb", 1),
+        ("CFB8-", "cfb", 8),
+        ("CFB64-", "cfb", 64),
+        ("CFB128-", "cfb", 128),
+    ];
+    let found = modes.iter().find(|(start, ..)| rest.starts_with(start));
+    found
+        .map(|(_, mode, segment)| (cipher, *mode, *segment))
+        .with_context(|| format!("which mode is `{rest}`?"))
+}
+
+/// A key, or the three of Triple DES one after the other.
+fn key_of(test: &Value) -> Result<String> {
+    if test["key1"].is_string() {
+        return Ok(hex(test, "key1")? + &hex(test, "key2")? + &hex(test, "key3")?);
+    }
+    hex(test, "key")
+}
+
+/// A text in a mode that chains, and the checkpoints of the tests that chain 1,000 or 10,000 texts: each is a case of its own.
+fn chained(algorithm: &str, group: &Value, test: &Value) -> Result<Asked> {
+    let (cipher, mode, segment) = mode_of(algorithm)?;
+    let decrypt = is_decryption(group)?;
+    let (from, to) = if decrypt { ("ct", "pt") } else { ("pt", "ct") };
+    let ask = |own: &Value| -> Result<Value> {
+        let mut request = json!({ "op": "block cipher", "cipher": cipher, "mode": mode, "key": key_of(own)?, "text": hex(own, from)?,
+                                  "decrypt": decrypt });
+        if mode != "ecb" {
+            request["iv"] = json!(hex(own, "iv")?);
+        }
+        if segment > 0 {
+            request["segment"] = json!(segment);
+        }
+        if let Some(length) = test["payloadLen"].as_u64() {
+            request["length"] = json!(length);
+        }
+        Ok(request)
+    };
+    let Some(checkpoints) = test["resultsArray"].as_array() else {
+        return Ok(vec![(String::new(), ask(test)?, json!({ "text": hex(test, to)? }))]);
+    };
+    let of_checkpoint = |(i, own): (usize, &Value)| {
+        let mut request = ask(own)?;
+        request["op"] = json!("cipher chain");
+        request["count"] = json!(if cipher == "aes" { 1_000 } else { 10_000 });
+        request["takes the last"] = json!(cipher != "aes" && (decrypt || mode == "ofb"));
+        Ok((format!("{i}"), request, json!({ "text": hex(own, to)? })))
+    };
+    checkpoints.iter().enumerate().map(of_checkpoint).collect()
+}
+
+/// GCM-SIV and CCM, whose ciphertexts have the tag behind them.
+fn sealed(algorithm: &str, group: &Value, test: &Value) -> Result<Asked> {
+    let decrypt = is_decryption(group)?;
+    let size = if group["tagLen"].is_u64() { bytes(group, "tagLen")? } else { 16 };
+    let whole = hex(test, "ct")?;
+    let (text, tag) = whole.split_at(whole.len().checked_sub(2 * size as usize).context("no tag")?);
+    let mut request = json!({ "op": "gcm-siv", "key": hex(test, "key")?, "iv": hex(test, "iv")?, "aad": hex(test, "aad")?,
+                              "tag size": size, "decrypt": decrypt });
+    if algorithm.contains("-CCM-") {
+        request["op"] = json!("wide cipher");
+        request["cipher"] = json!("aes");
+        request["mode"] = json!("ccm");
+    }
+    let expected = if !decrypt {
+        request["text"] = json!(hex(test, "pt")?);
+        json!({ "text": text, "tag": tag })
+    } else {
+        request["text"] = json!(text);
+        request["tag"] = json!(tag);
+        if is_right(test)? { json!({ "text": hex(test, "pt")? }) } else { no_result() }
+    };
+    Ok(vec![(String::new(), request, expected)])
+}
+
+/// Key wrap with padding (SP 800-38F, 6.3).
+fn aes_wrap_padded(algorithm: &str, group: &Value, test: &Value) -> Result<Asked> {
+    let mut asked = aes_wrap(algorithm, group, test)?;
+    for (_, request, _) in &mut asked {
+        request["op"] = json!("wide cipher");
+        request["cipher"] = json!("aes");
+        request["mode"] = json!("wrap padded");
+    }
+    Ok(asked)
+}
+
+/// XTS on one data unit, or on several that are one after the other.
+fn aes_xts(_: &str, group: &Value, test: &Value) -> Result<Asked> {
+    let decrypt = is_decryption(group)?;
+    let (from, to) = if decrypt { ("ct", "pt") } else { ("pt", "ct") };
+    let length =
+        if test["payloadLen"].is_u64() { number(test, "payloadLen")? } else { number(group, "payloadLen")? };
+    let unit = test["dataUnitLen"].as_u64().unwrap_or(length);
+    let request = json!({ "op": "xts", "cipher": "aes", "key": hex(test, "key")?, "iv": hex(test, "tweakValue")?,
+                          "text": hex(test, from)?, "length": length, "unit": unit, "decrypt": decrypt });
+    Ok(vec![(String::new(), request, json!({ "text": hex(test, to)? }))])
+}
+
+/// CMAC, made and checked.
+fn cmac(algorithm: &str, group: &Value, test: &Value) -> Result<Asked> {
+    let (cipher, key) =
+        if algorithm.contains("TDES") { ("des-ede3", hex(test, "key")?) } else { ("aes", hex(test, "key")?) };
+    let mut request = json!({ "op": "cmac", "cipher": cipher, "key": key, "message": hex(test, "message")?,
+                              "length": number(group, "msgLen")?, "bits": number(group, "macLen")? });
+    let mac = hex(test, "mac")?;
+    let expected = match text(group, "direction")? {
+        "gen" => json!({ "mac": mac }),
+        "ver" => {
+            request["op"] = json!("cmac verify");
+            request["mac"] = json!(mac);
+            json!({ "valid": is_right(test)? })
+        }
+        other => bail!("a direction `{other}`"),
+    };
+    Ok(vec![(String::new(), request, expected)])
+}
+
+/// A customization, which is a text or a string of bytes.
+fn customization(group: &Value, test: &Value) -> Result<String> {
+    if group["hexCustomization"] == true {
+        return hex(test, "customizationHex");
+    }
+    Ok(octets(text(test, "customization")?))
+}
+
+/// The bytes of a text, in hexadecimal digits.
+fn octets(text: &str) -> String {
+    text.bytes().map(|byte| format!("{byte:02x}")).collect()
+}
+
+/// A string of bits as FIPS 202, B.1 has it in bytes: in the last byte the bits that there are stand lowest. The server's files have them highest in the strings of cSHAKE and KMAC.
+fn low_bits(test: &Value, name: &str, length: u64) -> Result<String> {
+    let whole = hex(test, name)?;
+    let rest = length % 8;
+    if rest == 0 {
+        return Ok(whole);
+    }
+    let (start, last) = whole.split_at(whole.len().checked_sub(2).context("a string of no byte")?);
+    let last = u8::from_str_radix(last, 16)?;
+    ensure!(last.trailing_zeros() as u64 >= 8 - rest, "`{name}` has more than {length} bits");
+    Ok(format!("{start}{:02x}", last >> (8 - rest)))
+}
+
+/// cSHAKE on messages and outputs of any number of bits, and what its chain of calls gives after each thousand.
+fn cshake(algorithm: &str, group: &Value, test: &Value) -> Result<Asked> {
+    let strength = if algorithm.contains("-128-") { 128 } else { 256 };
+    if let Some(checkpoints) = test["resultsArray"].as_array() {
+        let of_checkpoint = |(i, own): (usize, &Value)| {
+            let request = json!({ "op": "cshake chain", "strength": strength, "message": hex(test, "msg")?, "rounds": i + 1,
+                                  "least": number(group, "minOutLen")?, "most": number(group, "maxOutLen")?, "step": number(group, "outLenIncrement")? });
+            Ok((format!("{i}"), request, json!({ "output": low_bits(own, "md", number(own, "outLen")?)? })))
+        };
+        return checkpoints.iter().enumerate().map(of_checkpoint).collect();
+    }
+    let (length, bits) = (number(test, "len")?, number(test, "outLen")?);
+    let request = json!({ "op": "cshake", "strength": strength, "message": low_bits(test, "msg", length)?, "message length": length,
+                          "bits": bits, "name": octets(text(test, "functionName")?),
+                          "customization": customization(group, test)? });
+    Ok(vec![(String::new(), request, json!({ "output": low_bits(test, "md", bits)? }))])
+}
+
+/// KMAC and KMACXOF on keys, messages and outputs of any number of bits.
+fn kmac(algorithm: &str, group: &Value, test: &Value) -> Result<Asked> {
+    let strength = if algorithm.contains("-128-") { 128 } else { 256 };
+    let (key, message, bits) = (number(test, "keyLen")?, number(test, "msgLen")?, number(test, "macLen")?);
+    let request = json!({ "op": "kmac", "strength": strength, "key": low_bits(test, "key", key)?, "key length": key,
+                          "message": low_bits(test, "msg", message)?, "message length": message, "bits": bits,
+                          "customization": customization(group, test)?, "any length": group["xof"] });
+    let mac = json!({ "mac": low_bits(test, "mac", bits)? });
+    let is_wrong = test["testPassed"] == false;
+    Ok(vec![(String::new(), request, if is_wrong { another(mac) } else { mac })])
+}
+
+/// GCM, and GMAC, which is GCM without a plaintext (SP 800-38D, 5.2).
+fn aes_gmac(_: &str, group: &Value, test: &Value) -> Result<Asked> {
     let decrypt = is_decryption(group)?;
     let request = json!({ "op": "aes-gcm", "key": hex(test, "key")?, "iv": hex(test, "iv")?, "aad": hex(test, "aad")?,
-                          "text": hex(test, "pt")?, "tag": hex(test, "tag")?, "tag size": bytes(group, "tagLen")?,
+                          "text": hex(test, if decrypt { "ct" } else { "pt" })?, "tag": hex(test, "tag")?, "tag size": bytes(group, "tagLen")?,
                           "decrypt": decrypt });
     let expected = match (decrypt, is_right(test)?) {
         (false, true) => json!({ "text": hex(test, "ct")?, "tag": hex(test, "tag")? }),
@@ -181,11 +398,11 @@ fn aes_gmac(group: &Value, test: &Value) -> Result<Asked> {
         (true, false) => no_result(),
         (false, false) => bail!("an encryption that is wrong"),
     };
-    Ok(vec![("", request, expected)])
+    Ok(vec![("".into(), request, expected)])
 }
 
 /// Key wrap, with the cipher and with its inverse as the function that wraps (SP 800-38F, 5.1).
-fn aes_wrap(group: &Value, test: &Value) -> Result<Asked> {
+fn aes_wrap(_: &str, group: &Value, test: &Value) -> Result<Asked> {
     let decrypt = is_decryption(group)?;
     let inverse = match text(group, "kwCipher")? {
         "cipher" => false,
@@ -196,12 +413,12 @@ fn aes_wrap(group: &Value, test: &Value) -> Result<Asked> {
     let request = json!({ "op": "aes-kw", "key": hex(test, "key")?, "text": hex(test, from)?, "decrypt": decrypt,
                           "inverse": inverse });
     let expected = if is_right(test)? { json!({ "text": hex(test, to)? }) } else { no_result() };
-    Ok(vec![("", request, expected)])
+    Ok(vec![("".into(), request, expected)])
 }
 
 /// HKDF as a key agreement uses it (SP 800-56C, 5): on the shared secret, or on two, one after the other (2), and for one key or for
 /// several. What a key is for says who the two parties are and how many bits it has.
-fn hkdf(group: &Value, test: &Value) -> Result<Asked> {
+fn hkdf(_: &str, group: &Value, test: &Value) -> Result<Asked> {
     let several = group["multiExpansion"] == true;
     let of = &test[if several { "kdfMultiExpansionParameter" } else { "kdfParameter" }];
     let mut secret = hex(of, "z")?;
@@ -227,7 +444,7 @@ fn hkdf(group: &Value, test: &Value) -> Result<Asked> {
     let keys = if several { list(test, "dkms")?.clone() } else { vec![test["dkm"].clone()] };
     let keys = keys.iter().map(|key| Ok(key.as_str().context("a key that is no text")?.to_ascii_lowercase()));
     let expected = json!({ "keys": keys.collect::<Result<Vec<String>>>()? });
-    Ok(vec![("", request, if is_right(test)? { expected } else { another(expected) })])
+    Ok(vec![("".into(), request, if is_right(test)? { expected } else { another(expected) })])
 }
 
 /// A party by its name and, where it has some, its public key or number of this one agreement.
@@ -242,11 +459,11 @@ fn party(party: &Value) -> Result<String> {
     Ok(hex(party, "partyId")? + &ephemeral)
 }
 
-fn pbkdf2(group: &Value, test: &Value) -> Result<Asked> {
+fn pbkdf2(_: &str, group: &Value, test: &Value) -> Result<Asked> {
     let password: String = text(test, "password")?.bytes().map(|byte| format!("{byte:02x}")).collect();
     let request = json!({ "op": "pbkdf2", "hash": hash(group)?, "password": password, "salt": hex(test, "salt")?,
                           "iterations": number(test, "iterationCount")?, "size": bytes(test, "keyLen")? });
-    Ok(vec![("", request, json!({ "key": hex(test, "derivedKey")? }))])
+    Ok(vec![("".into(), request, json!({ "key": hex(test, "derivedKey")? }))])
 }
 
 /// A hash function of signatures, by NIST's name.
@@ -263,17 +480,17 @@ fn even_number(value: &Value, name: &str) -> Result<String> {
     Ok(even(&hex(value, name)?))
 }
 
-fn ec_key_pair(group: &Value, test: &Value) -> Result<Asked> {
+fn ec_key_pair(_: &str, group: &Value, test: &Value) -> Result<Asked> {
     let request =
         json!({ "op": "ec public key", "curve": text(group, "curve")?, "d": even_number(test, "d")? });
     let expected = json!({ "x": canonical(&hex(test, "qx")?), "y": canonical(&hex(test, "qy")?) });
-    Ok(vec![("", request, expected)])
+    Ok(vec![("".into(), request, expected)])
 }
 
-fn ec_public_key(group: &Value, test: &Value) -> Result<Asked> {
+fn ec_public_key(_: &str, group: &Value, test: &Value) -> Result<Asked> {
     let request = json!({ "op": "ec check", "curve": text(group, "curve")?, "x": even_number(test, "qx")?,
                           "y": even_number(test, "qy")? });
-    Ok(vec![("", request, json!({ "valid": is_right(test)? }))])
+    Ok(vec![("".into(), request, json!({ "valid": is_right(test)? }))])
 }
 
 /// The operation of a group of signatures: with SP 800-106's randomized hashing, which nothing in scope signs with (spec 063
@@ -296,43 +513,43 @@ fn signing(group: &Value, op: &str) -> Result<String> {
 }
 
 /// Signing, with the number k that the file gives. A component test would give a digest instead of a message.
-fn ecdsa_sign(group: &Value, test: &Value) -> Result<Asked> {
+fn ecdsa_sign(_: &str, group: &Value, test: &Value) -> Result<Asked> {
     let request = json!({ "op": signing(group, "ecdsa sign")?, "curve": text(group, "curve")?, "hash": signature_hash(group)?,
                           "d": even_number(group, "d")?, "k": even_number(test, "k")?, "message": hex(test, "message")? });
     let expected = json!({ "r": canonical(&hex(test, "r")?), "s": canonical(&hex(test, "s")?) });
-    Ok(vec![("", request, expected)])
+    Ok(vec![("".into(), request, expected)])
 }
 
 /// Deterministic ECDSA: the number k that the private key and the message give, and the signature.
-fn ecdsa_sign_deterministic(group: &Value, test: &Value) -> Result<Asked> {
+fn ecdsa_sign_deterministic(_: &str, group: &Value, test: &Value) -> Result<Asked> {
     let request = json!({ "op": signing(group, "ecdsa sign deterministic")?, "curve": text(group, "curve")?, "hash": signature_hash(group)?,
                           "d": even_number(group, "d")?, "message": hex(test, "message")? });
     let expected = json!({ "k": canonical(&hex(test, "k")?), "r": canonical(&hex(test, "r")?),
                            "s": canonical(&hex(test, "s")?) });
-    Ok(vec![("", request, expected)])
+    Ok(vec![("".into(), request, expected)])
 }
 
-fn ecdsa_verify(group: &Value, test: &Value) -> Result<Asked> {
+fn ecdsa_verify(_: &str, group: &Value, test: &Value) -> Result<Asked> {
     let request = json!({ "op": "ecdsa verify", "curve": text(group, "curve")?, "hash": signature_hash(group)?,
                           "x": even_number(test, "qx")?, "y": even_number(test, "qy")?, "message": hex(test, "message")?,
                           "r": even_number(test, "r")?, "s": even_number(test, "s")? });
-    Ok(vec![("", request, json!({ "valid": is_right(test)? }))])
+    Ok(vec![("".into(), request, json!({ "valid": is_right(test)? }))])
 }
 
 /// The shared secret of ECDH's primitive (SP 800-56A, 5.7.1.2), with the public key of the server and the private key of the
 /// side that is tested.
-fn ecc_cdh(group: &Value, test: &Value) -> Result<Asked> {
+fn ecc_cdh(_: &str, group: &Value, test: &Value) -> Result<Asked> {
     let curve = text(group, "curve")?;
     let request = json!({ "op": "ecdh", "curve": curve, "d": even_number(test, "privateIut")?,
                           "x": even_number(test, "publicServerX")?, "y": even_number(test, "publicServerY")? });
     let expected = if is_right(test)? { json!({ "secret": hex(test, "z")? }) } else { no_result() };
-    Ok(vec![("", request, expected)])
+    Ok(vec![("".into(), request, expected)])
 }
 
 /// A scheme that the runner answers as unsupported, by its name: MQV, which nothing in scope has (spec 063 DEC-3).
 fn of_mqv(scheme: &str) -> Result<Asked> {
     ensure!(scheme.to_ascii_lowercase().contains("mqv"), "the scheme {scheme}");
-    Ok(vec![("", json!({ "op": format!("the scheme {scheme} of SP 800-56A") }), json!({}))])
+    Ok(vec![("".into(), json!({ "op": format!("the scheme {scheme} of SP 800-56A") }), json!({}))])
 }
 
 /// What a test of a shared secret expects. One that is not passed has another secret than the two keys make.
@@ -342,7 +559,7 @@ fn shared(test: &Value) -> Result<Value> {
 }
 
 /// A scheme over elliptic curves (SP 800-56A, 6). Where a side has one pair of keys, new or not, the secret is that of the primitive alone.
-fn ecc_scheme(group: &Value, test: &Value) -> Result<Asked> {
+fn ecc_scheme(_: &str, group: &Value, test: &Value) -> Result<Asked> {
     let scheme = text(group, "scheme")?;
     let (keys, op) = match scheme {
         "ephemeralUnified" => ("ephemeral", "ecdh ephemeral"),
@@ -351,11 +568,11 @@ fn ecc_scheme(group: &Value, test: &Value) -> Result<Asked> {
     };
     let request = json!({ "op": op, "curve": text(group, "domainParameterGenerationMode")?, "d": even_number(test, &format!("{keys}PrivateIut"))?,
                           "x": even_number(test, &format!("{keys}PublicServerX"))?, "y": even_number(test, &format!("{keys}PublicServerY"))? });
-    Ok(vec![("", request, shared(test)?)])
+    Ok(vec![("".into(), request, shared(test)?)])
 }
 
 /// A scheme over finite fields, in the same way.
-fn ffc_scheme(group: &Value, test: &Value) -> Result<Asked> {
+fn ffc_scheme(_: &str, group: &Value, test: &Value) -> Result<Asked> {
     let scheme = text(group, "scheme")?;
     let keys = match scheme {
         "dhEphem" => "ephemeral",
@@ -364,7 +581,7 @@ fn ffc_scheme(group: &Value, test: &Value) -> Result<Asked> {
     };
     let request = json!({ "op": "group agreement", "p": even_number(group, "p")?, "q": even_number(group, "q")?, "g": even_number(group, "g")?,
                           "x": even_number(test, &format!("{keys}PrivateIut"))?, "y": even_number(test, &format!("{keys}PublicServer"))? });
-    Ok(vec![("", request, shared(test)?)])
+    Ok(vec![("".into(), request, shared(test)?)])
 }
 
 /// The name that the texts give a group: `MODP-2048` is group 14 of RFC 3526.
@@ -380,21 +597,21 @@ fn safe_prime_group(group: &Value) -> Result<&str> {
     })
 }
 
-fn safe_prime_key_pair(group: &Value, test: &Value) -> Result<Asked> {
+fn safe_prime_key_pair(_: &str, group: &Value, test: &Value) -> Result<Asked> {
     let request =
         json!({ "op": "group public key", "group": safe_prime_group(group)?, "x": even_number(test, "x")? });
-    Ok(vec![("", request, json!({ "y": canonical(&hex(test, "y")?) }))])
+    Ok(vec![("".into(), request, json!({ "y": canonical(&hex(test, "y")?) }))])
 }
 
 /// Whether two keys are a pair, in a group whose numbers the file has too: they have to be those of its name.
-fn safe_prime_check(group: &Value, test: &Value) -> Result<Asked> {
+fn safe_prime_check(_: &str, group: &Value, test: &Value) -> Result<Asked> {
     let name = safe_prime_group(group)?;
     let own = &group["domainParameters"];
     let numbers = json!({ "p": canonical(&hex(own, "p")?), "q": canonical(&hex(own, "q")?), "g": canonical(&hex(own, "g")?) });
     let request = json!({ "op": "group check", "group": name, "x": even_number(test, "x")?, "y": even_number(test, "y")? });
     Ok(vec![
-        ("group", json!({ "op": "group", "group": name }), numbers),
-        ("", request, json!({ "valid": is_right(test)? })),
+        ("group".into(), json!({ "op": "group", "group": name }), numbers),
+        ("".into(), request, json!({ "valid": is_right(test)? })),
     ])
 }
 
@@ -405,14 +622,14 @@ fn dsa(group: &Value, op: &str) -> Result<Value> {
     )
 }
 
-fn dsa_key_pair(group: &Value, test: &Value) -> Result<Asked> {
+fn dsa_key_pair(_: &str, group: &Value, test: &Value) -> Result<Asked> {
     let mut request = dsa(group, "dsa public key")?;
     request["x"] = json!(even_number(test, "x")?);
-    Ok(vec![("", request, json!({ "y": canonical(&hex(test, "y")?) }))])
+    Ok(vec![("".into(), request, json!({ "y": canonical(&hex(test, "y")?) }))])
 }
 
 /// Whether a signature is right (FIPS 186-4, 4.7). The file of signing has signatures that are, without the numbers that they were made with.
-fn dsa_verify(group: &Value, test: &Value) -> Result<Asked> {
+fn dsa_verify(_: &str, group: &Value, test: &Value) -> Result<Asked> {
     let mut request = dsa(group, &randomized(group, "dsa verify")?)?;
     let y = if group.get("y").is_some() { group } else { test };
     request["y"] = json!(even_number(y, "y")?);
@@ -420,7 +637,7 @@ fn dsa_verify(group: &Value, test: &Value) -> Result<Asked> {
     request["message"] = json!(hex(test, "message")?);
     request["r"] = json!(even_number(test, "r")?);
     request["s"] = json!(even_number(test, "s")?);
-    Ok(vec![("", request, json!({ "valid": is_right(test)? }))])
+    Ok(vec![("".into(), request, json!({ "valid": is_right(test)? }))])
 }
 
 /// The curve of a group of XECDH.
@@ -433,23 +650,23 @@ fn xecdh_op(group: &Value, op: &'static str) -> Result<String> {
 }
 
 /// The shared secret of X25519 or X448 with the private key of the side that is tested (RFC 7748, 6).
-fn xecdh(group: &Value, test: &Value) -> Result<Asked> {
+fn xecdh(_: &str, group: &Value, test: &Value) -> Result<Asked> {
     let request = json!({ "op": xecdh_op(group, "x25519")?, "private": hex(test, "privateIut")?,
                           "public": hex(test, "publicServer")? });
     let expected = if is_right(test)? { json!({ "secret": hex(test, "z")? }) } else { no_result() };
-    Ok(vec![("", request, expected)])
+    Ok(vec![("".into(), request, expected)])
 }
 
 /// The public key of a private key.
-fn xecdh_key_pair(group: &Value, test: &Value) -> Result<Asked> {
+fn xecdh_key_pair(_: &str, group: &Value, test: &Value) -> Result<Asked> {
     let request = json!({ "op": xecdh_op(group, "x25519 public key")?, "private": hex(test, "privateKey")? });
-    Ok(vec![("", request, json!({ "public": hex(test, "publicKey")? }))])
+    Ok(vec![("".into(), request, json!({ "public": hex(test, "publicKey")? }))])
 }
 
 /// Whether a public key is one: of the right length (RFC 7748, 5).
-fn xecdh_public_key(group: &Value, test: &Value) -> Result<Asked> {
+fn xecdh_public_key(_: &str, group: &Value, test: &Value) -> Result<Asked> {
     let request = json!({ "op": xecdh_op(group, "x25519 check")?, "public": hex(test, "publicKey")? });
-    Ok(vec![("", request, json!({ "valid": is_right(test)? }))])
+    Ok(vec![("".into(), request, json!({ "valid": is_right(test)? }))])
 }
 
 /// The operation for a group of EdDSA. The variants that sign a digest of the message, Ed25519ph and Ed448ph, have names of
@@ -464,46 +681,46 @@ fn eddsa_op(group: &Value, op: &str) -> Result<String> {
     Ok(format!("{curve}{ph} {op}"))
 }
 
-fn eddsa_key_pair(group: &Value, test: &Value) -> Result<Asked> {
+fn eddsa_key_pair(_: &str, group: &Value, test: &Value) -> Result<Asked> {
     let request = json!({ "op": eddsa_op(group, "public key")?, "private": hex(test, "d")? });
-    Ok(vec![("", request, json!({ "public": hex(test, "q")? }))])
+    Ok(vec![("".into(), request, json!({ "public": hex(test, "q")? }))])
 }
 
 /// Whether a public key is one: a point that decodes (RFC 8032, 5.1.3).
-fn eddsa_public_key(group: &Value, test: &Value) -> Result<Asked> {
+fn eddsa_public_key(_: &str, group: &Value, test: &Value) -> Result<Asked> {
     let request = json!({ "op": eddsa_op(group, "check")?, "public": hex(test, "q")? });
-    Ok(vec![("", request, json!({ "valid": is_right(test)? }))])
+    Ok(vec![("".into(), request, json!({ "valid": is_right(test)? }))])
 }
 
 /// Signing, which is deterministic: the signature is the file's. A context goes with Ed25519ctx and Ed448.
-fn eddsa_sign(group: &Value, test: &Value) -> Result<Asked> {
+fn eddsa_sign(_: &str, group: &Value, test: &Value) -> Result<Asked> {
     let mut request = json!({ "op": eddsa_op(group, "sign")?, "private": hex(group, "d")?, "message": hex(test, "message")? });
     let context = hex(test, "context")?;
     if !context.is_empty() {
         request["context"] = json!(context);
     }
-    Ok(vec![("", request, json!({ "signature": hex(test, "signature")? }))])
+    Ok(vec![("".into(), request, json!({ "signature": hex(test, "signature")? }))])
 }
 
-fn eddsa_verify(group: &Value, test: &Value) -> Result<Asked> {
+fn eddsa_verify(_: &str, group: &Value, test: &Value) -> Result<Asked> {
     let request = json!({ "op": eddsa_op(group, "verify")?, "public": hex(test, "q")?, "message": hex(test, "message")?,
                           "signature": hex(test, "signature")? });
-    Ok(vec![("", request, json!({ "valid": is_right(test)? }))])
+    Ok(vec![("".into(), request, json!({ "valid": is_right(test)? }))])
 }
 
 /// A key of RSA from its primes and e, with what its second form has besides them (RFC 8017, 3.2). How the primes came from the
 /// seed is FIPS 186-5's, A.1, which leaves an implementation the choice (spec 063 FR14).
-fn rsa_key(_: &Value, test: &Value) -> Result<Asked> {
+fn rsa_key(_: &str, _: &Value, test: &Value) -> Result<Asked> {
     let request = json!({ "op": "rsa key", "p": even_number(test, "p")?, "q": even_number(test, "q")?,
                           "e": even_number(test, "e")? });
     let expected = json!({ "n": canonical(&hex(test, "n")?), "dp": canonical(&hex(test, "dmp1")?),
                            "dq": canonical(&hex(test, "dmq1")?), "qi": canonical(&hex(test, "iqmp")?) });
-    Ok(vec![("", request, expected)])
+    Ok(vec![("".into(), request, expected)])
 }
 
 /// Whether a signature is right, by RSASSA-PKCS1-v1_5 or RSASSA-PSS (FIPS 186-5, 5.4). The files of signing give no private key: what
 /// they have is a signature that is right.
-fn rsa_verify(group: &Value, test: &Value) -> Result<Asked> {
+fn rsa_verify(_: &str, group: &Value, test: &Value) -> Result<Asked> {
     let hash = signature_hash(group)?;
     let mut request = json!({ "n": even_number(group, "n")?, "e": even_number(group, "e")?, "hash": hash,
                               "message": hex(test, "message")?, "signature": hex(test, "signature")? });
@@ -521,54 +738,54 @@ fn rsa_verify(group: &Value, test: &Value) -> Result<Asked> {
         request["mgf hash"] = json!(hash);
         request["salt length"] = json!(number(group, "saltLen")?);
     }
-    Ok(vec![("", request, json!({ "valid": is_right(test)? }))])
+    Ok(vec![("".into(), request, json!({ "valid": is_right(test)? }))])
 }
 
 /// The keys of ML-KEM from the random d and z (FIPS 203, Algorithm 16).
-fn ml_kem_key_pair(group: &Value, test: &Value) -> Result<Asked> {
+fn ml_kem_key_pair(_: &str, group: &Value, test: &Value) -> Result<Asked> {
     let request = json!({ "op": "ml-kem key pair", "set": text(group, "parameterSet")?, "d": hex(test, "d")?, "z": hex(test, "z")? });
-    Ok(vec![("", request, json!({ "ek": hex(test, "ek")?, "dk": hex(test, "dk")? }))])
+    Ok(vec![("".into(), request, json!({ "ek": hex(test, "ek")?, "dk": hex(test, "dk")? }))])
 }
 
 /// Encapsulation with the m that the file gives, decapsulation with the key or with the d and z that make it, and the checks of keys
 /// (FIPS 203, 7.2 and 7.3).
-fn ml_kem(group: &Value, test: &Value) -> Result<Asked> {
+fn ml_kem(_: &str, group: &Value, test: &Value) -> Result<Asked> {
     let set = text(group, "parameterSet")?;
     Ok(match text(group, "function")? {
         "encapsulation" => {
             let request = json!({ "op": "ml-kem encapsulate", "set": set, "ek": hex(test, "ek")?, "m": hex(test, "m")? });
-            vec![("", request, json!({ "secret": hex(test, "k")?, "ciphertext": hex(test, "c")? }))]
+            vec![("".into(), request, json!({ "secret": hex(test, "k")?, "ciphertext": hex(test, "c")? }))]
         }
         "decapsulation" => {
             // What the test calls failed is an implicit rejection: `k` is the secret that it gives.
             let expected = json!({ "secret": hex(test, "k")? });
             let mut request = json!({ "op": "ml-kem decapsulate", "set": set, "ciphertext": hex(test, "c")?, "dk": hex(test, "dk")? });
-            let mut asked = vec![("", request.clone(), expected.clone())];
+            let mut asked = vec![("".into(), request.clone(), expected.clone())];
             if group.get("keyFormat") == Some(&json!("seed")) {
                 request.as_object_mut().context("no request")?.remove("dk");
                 request["d"] = json!(hex(test, "d")?);
                 request["z"] = json!(hex(test, "z")?);
-                asked.push(("seed", request, expected));
+                asked.push(("seed".into(), request, expected));
             }
             asked
         }
         "encapsulationKeyCheck" => {
             let request = json!({ "op": "ml-kem check", "set": set, "ek": hex(test, "ek")? });
-            vec![("", request, json!({ "valid": is_right(test)? }))]
+            vec![("".into(), request, json!({ "valid": is_right(test)? }))]
         }
         "decapsulationKeyCheck" => {
             let request = json!({ "op": "ml-kem check", "set": set, "dk": hex(test, "dk")? });
-            vec![("", request, json!({ "valid": is_right(test)? }))]
+            vec![("".into(), request, json!({ "valid": is_right(test)? }))]
         }
         other => bail!("a function `{other}`"),
     })
 }
 
 /// The keys of ML-DSA from the seed (FIPS 204, Algorithm 6).
-fn ml_dsa_key_pair(group: &Value, test: &Value) -> Result<Asked> {
+fn ml_dsa_key_pair(_: &str, group: &Value, test: &Value) -> Result<Asked> {
     let request =
         json!({ "op": "ml-dsa key pair", "set": text(group, "parameterSet")?, "seed": hex(test, "seed")? });
-    Ok(vec![("", request, json!({ "pk": hex(test, "pk")?, "sk": hex(test, "sk")? }))])
+    Ok(vec![("".into(), request, json!({ "pk": hex(test, "pk")?, "sk": hex(test, "sk")? }))])
 }
 
 /// What a test of ML-DSA signs or verifies, in the fields of a request: a message with its context through the external interface, and
@@ -595,7 +812,7 @@ fn ml_dsa(group: &Value, test: &Value, what: &str) -> Result<Value> {
 
 /// Signatures with the random value of the file, or with zeros for the deterministic variant; by the private key, and by its seed where the
 /// group says so.
-fn ml_dsa_sign(group: &Value, test: &Value) -> Result<Asked> {
+fn ml_dsa_sign(_: &str, group: &Value, test: &Value) -> Result<Asked> {
     let mut request = ml_dsa(group, test, "sign")?;
     request["rnd"] = match group["deterministic"].as_bool() {
         Some(true) => json!("00".repeat(32)),
@@ -605,26 +822,26 @@ fn ml_dsa_sign(group: &Value, test: &Value) -> Result<Asked> {
     let expected = json!({ "signature": hex(test, "signature")? });
     let mut by_seed = request.clone();
     request["sk"] = json!(hex(test, "sk")?);
-    let mut asked = vec![("", request, expected.clone())];
+    let mut asked = vec![("".into(), request, expected.clone())];
     if group.get("keyFormat") == Some(&json!("seed")) {
         by_seed["seed"] = json!(hex(test, "seed")?);
-        asked.push(("seed", by_seed, expected));
+        asked.push(("seed".into(), by_seed, expected));
     }
     Ok(asked)
 }
 
-fn ml_dsa_verify(group: &Value, test: &Value) -> Result<Asked> {
+fn ml_dsa_verify(_: &str, group: &Value, test: &Value) -> Result<Asked> {
     let mut request = ml_dsa(group, test, "verify")?;
     request["pk"] = json!(hex(test, "pk")?);
     request["signature"] = json!(hex(test, "signature")?);
-    Ok(vec![("", request, json!({ "valid": is_right(test)? }))])
+    Ok(vec![("".into(), request, json!({ "valid": is_right(test)? }))])
 }
 
 /// The keys of SLH-DSA from its three random strings (FIPS 205, Algorithm 21).
-fn slh_dsa_key_pair(group: &Value, test: &Value) -> Result<Asked> {
+fn slh_dsa_key_pair(_: &str, group: &Value, test: &Value) -> Result<Asked> {
     let request = json!({ "op": "slh-dsa key pair", "set": text(group, "parameterSet")?, "secret": hex(test, "skSeed")?,
                           "prf": hex(test, "skPrf")?, "seed": hex(test, "pkSeed")? });
-    Ok(vec![("", request, json!({ "pk": hex(test, "pk")?, "sk": hex(test, "sk")? }))])
+    Ok(vec![("".into(), request, json!({ "pk": hex(test, "pk")?, "sk": hex(test, "sk")? }))])
 }
 
 /// What a test of SLH-DSA signs or verifies: a message with its context through the external interface, and through the internal one the formatted message. HashSLH-DSA, which
@@ -643,7 +860,7 @@ fn slh_dsa(group: &Value, test: &Value, what: &str) -> Result<Value> {
     Ok(request)
 }
 
-fn slh_dsa_sign(group: &Value, test: &Value) -> Result<Asked> {
+fn slh_dsa_sign(_: &str, group: &Value, test: &Value) -> Result<Asked> {
     let mut request = slh_dsa(group, test, "sign")?;
     match group["deterministic"].as_bool() {
         Some(true) => {}
@@ -651,14 +868,14 @@ fn slh_dsa_sign(group: &Value, test: &Value) -> Result<Asked> {
         None => bail!("no `deterministic`"),
     }
     request["sk"] = json!(hex(test, "sk")?);
-    Ok(vec![("", request, json!({ "signature": hex(test, "signature")? }))])
+    Ok(vec![("".into(), request, json!({ "signature": hex(test, "signature")? }))])
 }
 
-fn slh_dsa_verify(group: &Value, test: &Value) -> Result<Asked> {
+fn slh_dsa_verify(_: &str, group: &Value, test: &Value) -> Result<Asked> {
     let mut request = slh_dsa(group, test, "verify")?;
     request["pk"] = json!(hex(test, "pk")?);
     request["signature"] = json!(hex(test, "signature")?);
-    Ok(vec![("", request, json!({ "valid": is_right(test)? }))])
+    Ok(vec![("".into(), request, json!({ "valid": is_right(test)? }))])
 }
 
 #[cfg(test)]
@@ -671,7 +888,7 @@ mod tests {
         let test = json!({ "message": "AA", "context": "BB", "additionalRandomness": "DD", "sk": "EE", "signature": "11" });
         let asked = |interface: &str, pre: &str, deterministic: bool| {
             let group = json!({ "parameterSet": "SLH-DSA-SHA2-128s", "signatureInterface": interface, "preHash": pre, "deterministic": deterministic });
-            slh_dsa_sign(&group, &test).map(|own| own[0].1.clone())
+            slh_dsa_sign("", &group, &test).map(|own| own[0].1.clone())
         };
         let external = asked("external", "pure", false).unwrap();
         assert_eq!(
@@ -691,7 +908,8 @@ mod tests {
     fn a_file_of_an_unknown_algorithm_stops_the_suite() {
         let of = |algorithm: &str| what(&format!("gen-val/json-files/{algorithm}/internalProjection.json"));
         assert!(matches!(of("ACVP-AES-CTR-1.0"), Some(Use::Read(_))));
-        assert!(matches!(of("KMAC-128-1.0"), Some(Use::LeftOut(_, None))));
+        assert!(matches!(of("KMAC-128-1.0"), Some(Use::Read(_))));
+        assert!(matches!(of("TLS-v1.2-KDF-RFC7627"), Some(Use::LeftOut(_, None))));
         assert!(of("ACVP-AES-CTR-2.0").is_none());
         assert!(what("gen-val/json-files/ACVP-AES-CTR-1.0/prompt.json").is_none());
     }
@@ -706,7 +924,7 @@ mod tests {
                               "fixedInfoPattern": "uPartyInfo||vPartyInfo||l", "fixedInputEncoding": "concatenation" },
             "fixedInfoPartyU": { "partyId": "01", "ephemeralData": "02" }, "fixedInfoPartyV": { "partyId": "03" },
             "dkm": "CC", "testPassed": false });
-        let [(_, request, expected)] = &hkdf(&group, &test).unwrap()[..] else { panic!("one question") };
+        let [(_, request, expected)] = &hkdf("", &group, &test).unwrap()[..] else { panic!("one question") };
         assert_eq!(request["hash"], "SHA-512/224");
         assert_eq!(request["ikm"], "aabb");
         assert_eq!(request["uses"], json!([{ "info": "01020300000400", "size": 128 }]));
@@ -720,7 +938,7 @@ mod tests {
     #[test]
     fn ml_dsa_is_asked_by_its_interface() {
         let test = json!({ "message": "AA", "context": "BB", "mu": "CC", "rnd": "DD", "sk": "EE", "seed": "FF", "signature": "11" });
-        let asked = |group: Value| ml_dsa_sign(&group, &test).unwrap();
+        let asked = |group: Value| ml_dsa_sign("", &group, &test).unwrap();
         let group = |interface: &str, pre: &str, mu: bool| {
             json!({ "parameterSet": "ML-DSA-65", "signatureInterface": interface, "preHash": pre, "externalMu": mu,
                     "deterministic": false })
@@ -742,6 +960,6 @@ mod tests {
         seeded["keyFormat"] = json!("seed");
         let both = asked(seeded);
         assert_eq!((both.len(), &both[0].1["sk"], &both[1].1["seed"]), (2, &json!("ee"), &json!("ff")));
-        assert!(ml_dsa_sign(&group("external", "none", false), &test).is_err());
+        assert!(ml_dsa_sign("", &group("external", "none", false), &test).is_err());
     }
 }

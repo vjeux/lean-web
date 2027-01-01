@@ -1,0 +1,30 @@
+asked openssl 3.5.10
+# A data unit has one block at least, and can end inside one.
+3/10
+  {"op":"xts","cipher":"aes","key":"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f","iv":"01*16","text":"61*0"}
+    openssl {"error":"Trying to add data in unsupported state"}
+  {"op":"xts","cipher":"aes","key":"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f","iv":"01*16","text":"61*15"}
+    openssl {"error":"Trying to add data in unsupported state"}
+  {"op":"xts","cipher":"aes","key":"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f","iv":"01*16","text":"61*16"}
+    openssl {"text":"fb43c1e9dff0563ee5534399bed63339"}
+  {"op":"xts","cipher":"aes","key":"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f","iv":"01*16","text":"61*17"}
+    openssl {"text":"85e34f38788d665f5a176b0f58a9e5cffb"}
+  {"op":"xts","cipher":"aes","key":"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f","iv":"01*16","text":"61*31"}
+    openssl {"text":"bec48e976db45f6a64892d21708f27e2fb43c1e9dff0563ee5534399bed633"}
+  {"op":"xts","cipher":"aes","key":"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f","iv":"01*16","text":"61*32"}
+    openssl {"text":"fb43c1e9dff0563ee5534399bed633396d5ca1a0e7255ba56059638a40535807"}
+  {"op":"xts","cipher":"aes","key":"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f","iv":"01*16","text":"61*33"}
+    openssl {"text":"fb43c1e9dff0563ee5534399bed6333943d6edd24e8d53011e6052b989a10c656d"}
+
+# One key twice: it can be read with, and by whom it is asked for written.
+4/3
+  {"op":"xts","cipher":"aes","key":"000102030405060708090a0b0c0d0e0f000102030405060708090a0b0c0d0e0f","iv":"01*16","text":"61*17"}
+    openssl {"error":"ERR_OSSL_XTS_DUPLICATED_KEYS: error:1C800095:Provider routines::xts duplicated keys"}
+  {"op":"xts","cipher":"aes","decrypt":true,"key":"000102030405060708090a0b0c0d0e0f000102030405060708090a0b0c0d0e0f","iv":"01*16","text":"61*17"}
+    openssl {"text":"60ccccc4f3bc60c69565dc4d6a45d3c445"}
+  {"op":"xts","cipher":"aes","decrypt":true,"key":"000102030405060708090a0b0c0d0e0f000102030405060708090a0b0c0d0e0f","iv":"01*16","text":"61*32"}
+    openssl {"text":"cc9a370ef500e6db3682eef25e5eae4d45f73590880b6f9c3ea5263b946969e4"}
+  {"op":"xts","cipher":"sm4","gb":true,"takes equal halves":true,"key":"000102030405060708090a0b0c0d0e0f000102030405060708090a0b0c0d0e0f","iv":"01*16","text":"61*33"}
+    openssl {"text":"1f925d00f84407ba0076ad7c0aaa3a8a125db5f6f827e3def4151894774935275f"}
+
+4/6 none: 2^20 blocks are 16 MiB, and a text here has 8 at most; `Crypto.Test.Symmetric.data_units` has the two sides of it

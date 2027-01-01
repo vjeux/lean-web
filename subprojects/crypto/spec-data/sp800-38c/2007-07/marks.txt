@@ -228,6 +228,8 @@
   The inverse of this process is called the inverse cipher function;
 5.1/13 reader
   The forward cipher function is a function on bit strings of a fixed bit
+5.1/14 Crypto.BlockCipher, Crypto.Ccm.encrypt
+  For CCM, the block size of the block cipher algorithm shall be 128 bits;
 5.1/15 reader
   The CCM key, denoted K, is the block cipher key; the forward cipher
 5.1/16 reader
@@ -274,6 +276,18 @@
   The MAC that is generated within CCM is an internal variable, denoted T.
 5.3/10 reader
   The requirements for the selection of Tlen are discussed in Appendix B.
+5.4/1 Crypto.Ccm.format
+  The CCM data elements N, P, and A shall be formatted into a non-empty
+5.4/2 Crypto.Ccm.format
+  The value of r depends on the formatting function and the input elements.
+5.4/3 Crypto.Ccm.nonce_of_firstBlock, Crypto.Ccm.format_prefix_free, Crypto.Ccm.firstBlock_ne_counter
+  For any given key, the following three properties shall hold for the
+5.4/5 Crypto.Ccm.nonce_of_firstBlock
+  The first block, B_0, uniquely determines the nonce N.
+5.4/7 Crypto.Ccm.format_prefix_free
+  The formatted data uniquely determines P and A; moreover, if (N, P, A)
+5.4/9 Crypto.Ccm.firstBlock_ne_counter
+  The first block, B_0, is distinct from any counter blocks that are used
 5.4/10 out it says what others may consider
   The third property suggests that the formatting function and the counter
 5.4/11 reader
@@ -282,8 +296,12 @@
   For example, the bit lengths may be restricted to multiples of eight and
 5.4/13 reader
   Values that satisfy the restrictions of the formatting function are
+5.4/14 Crypto.Ccm.supported
+  No value of Tlen smaller than 32 shall be valid.
 5.4/15 reader
   An example of a formatting function and counter generation function that
+5.5/6 reader
+  Although the legitimate source/sender of the data is already required to
 6/1 reader
   The two CCM processes are called generation-encryption and
 6/2 reader
@@ -298,11 +316,231 @@
   For example, the generation of the counter blocks can occur at any time
 6.1/1 head
   The following is a specification of the generation-encryption process of
+6.1/2 Crypto.Ccm.encrypt
+  Prerequisites: block cipher algorithm; key K; counter generation
+6.1/3 Crypto.Ccm.encrypt
+  Input: valid nonce N; valid payload P of length Plen bits; valid
+6.1/4 Crypto.Ccm.encrypt
+  Output: ciphertext C.
+6.1/7 Crypto.Ccm.format
+  Apply the formatting function to (N, A, P) to produce the blocks B_0,
+6.1/12 Crypto.Ccm.counter, Crypto.Ccm.combine
+  Apply the counter generation function to generate the counter blocks
+6.1/16 Crypto.Ccm.encrypt
+  The input data to the generation-encryption process are a valid nonce, a
+6.1/17 Crypto.Ccm.encrypt
+  The CBC-MAC mechanism is applied to the formatted data to generate a MAC,
+6.1/18 Crypto.Ccm.encrypt
+  Counter mode encryption, which requires a sufficiently long sequence of
+6.1/19 Crypto.Ccm.encrypt
+  The resulting data, called the ciphertext, denoted C, is the output of
+6.2/1 Crypto.Ccm.decrypt
+  Prerequisites: block cipher algorithm; key K; counter generation
+6.2/2 Crypto.Ccm.decrypt
+  Input: nonce N; associated data A; purported ciphertext C of length Clen
+6.2/3 Crypto.Ccm.decrypt
+  Output: either the payload P or INVALID.
+6.2/6 Crypto.Ccm.decrypt; issue ccm-empty-payload
+  If Clen≤Tlen, then return INVALID.
+6.2/8 Crypto.Ccm.combine
+  Apply the counter generation function to generate the counter blocks
+6.2/14 Crypto.Ccm.decrypt
+  If N, A, or P is not valid, as discussed in Section 5.4, then return
+6.2/18 Crypto.Ccm.decrypt
+  If T≠ MSB_{Tlen}(Y_r), then return INVALID, else return P.
+6.2/19 Crypto.Ccm.decrypt
+  The input to the decryption-verification process is a purported
+6.2/20 Crypto.Ccm.decrypt
+  Counter mode decryption is applied to the purported ciphertext to produce
+6.2/21 Crypto.Ccm.decrypt
+  If the nonce, the associated data string, and the payload are valid, as
+6.2/22 Crypto.Ccm.decrypt
+  If verification succeeds, the decryption-verification process returns the
+6.2/23 Crypto.Ccm.decrypt
+  When the error message INVALID is returned, the payload P and the MAC T
+6.2/24 Crypto.Ccm.decrypt
+  Moreover, the implementation shall ensure that an unauthorized party
+A.1/1 Crypto.Ccm.encrypt, Crypto.Ccm.supported
+  The bit length of each input string, i.e., N, A, and P, shall be a
+A.2.1/3 Crypto.Ccm.firstBlock
+  Note that the encoding 000 in both cases does not correspond to a
+A.2.3/1 Crypto.Ccm.format
+  The associated data blocks, if any, are followed in the sequence of
+A.2.3/2 Crypto.Ccm.format
+  The payload is concatenated with the minimum number of ‘0’ bits,
+A.2.3/3 Crypto.Ccm.format
+  These blocks are denoted in the formatted data as B_{u+1}, B_{u+2} …
+A.3/10 Crypto.Ccm.counter
+  The Reserved bits are reserved for future expansions and shall be set to
+A.3/11 Crypto.Ccm.counter
+  Bits 3, 4, and 5 shall also be set to 0, to ensure that all the counter
+B/1 reader
+  The length, Tlen, of the MAC within CCM is an important security
 B/2 reader
   The role of this parameter in providing authentication assurance is
+B.1/1 reader
+  The decryption-verification process determines whether a purported
+B.1/2 reader
+  The basis of the CCM authentication assurance is the scarcity of
+B.1/3 reader
+  Therefore, any purported ciphertext that passes the
+B.1/4 reader
+  For any purported ciphertext that is at least Tlen bits long, the
+B.1/5 reader
+  The decryption-verification process checks the correctness of the MAC for
+B.1/6 reader
+  Depending on the result, the output is either the error message INVALID
 B.1/7 head
   The nature of the authentication assurance, in turn, depends on the
+B.1/8 reader
+  • If the output is INVALID, then the payload and the associated data
+B.1/9 reader
+  • If the output is the payload, then the design of the mode provides
+B.1/10 reader
+  This assurance, however, is not absolute: an attacker can generate a
+B.1/11 reader
+  In the second case, the scarcity of ciphertexts and, thus, the expected
+B.1/12 reader
+  In particular, the probability is no greater than 1 in 2^{Tlen} that a
+B.1/13 reader
+  Of course, an attacker may attempt to present many purported ciphertexts
+B.1/14 reader
+  Moreover, an attacker may be able to choose the purported ciphertext in
+B.1/15 reader
+  ^* In particular, given a single valid ciphertext, and the corresponding
+B.1/16 reader
+  The attacker then tries to induce the decryption-verification process to
+B.1/17 reader
+  When the counter blocks are generated as in Appendix A, this step is
+B.1/18 reader
+  In principle, a system could monitor the nonces that are presented to the
+B.1/19 reader
+  decryption-verification process is a payload, the contents of the payload
+B.1/20 reader
+  Also, an attacker may be able to intercept a legitimate ciphertext and
+B.1/21 out it says what others may consider
+  To defend against such an event, the controlling protocol or application
+B.2/1 reader
+  Larger values of Tlen provide greater authentication assurance, as
+B.2/2 reader
+  The performance tradeoff is that larger values of Tlen require more
+B.2/3 out it says what others may consider
+  Although the formatting function in Appendix A permits Tlen to be any
+B.2/4 out it says what others may consider
+  In particular, a value of Tlen smaller than 64 should not be used unless
 B.2/5 reader
   For example, the short duration of a session or, more generally, the low
+B.2/6 out it says what others may consider
+  Similarly, for larger values of Tlen, the controlling protocol or the
+B.2/7 reader
+  This guidance can be quantified in terms of the following two bounds: 1)
+B.2/8 out it says what others may consider
+  Given estimates of these quantities, denoted Risk and MaxErrs,
+B.2/9 reader
+  Tlen ≥ lg(MaxErrs / Risk) .
 B.2/10 reader
   For example, suppose that a system will not output INVALID for more than
+B.2/11 reader
+  In this case, Tlen may be as low as 32.
+B.2/12 out it says what others may consider
+  On the other hand, if MaxErrs=2^{32} and Risk=2^{-32}, then Tlen should
+C/1 reader
+  In this appendix, four examples are provided for the
+C/2 reader
+  The MACs, the nonces, the associated data strings, and the payload
+C/3 reader
+  The bit strings are represented in hexadecimal notation.
+C/4 reader
+  From each example, a corresponding example of the decryption-verification
+C.1/1 Crypto.Ccm.format, Crypto.Ccm.code, Crypto.Ccm.counterBlock, Crypto.Ccm.encrypt, Crypto.Ccm.decrypt
+  In the following example, Klen = 128, Tlen=32, Nlen = 56, Alen = 64, and
+C.1/2 Crypto.Ccm.format, Crypto.Ccm.code, Crypto.Ccm.counterBlock, Crypto.Ccm.encrypt, Crypto.Ccm.decrypt
+  K: 40414243 44454647 48494a4b 4c4d4e4f
+C.1/3 Crypto.Ccm.format, Crypto.Ccm.code, Crypto.Ccm.counterBlock, Crypto.Ccm.encrypt, Crypto.Ccm.decrypt
+  N: 10111213 141516
+C.1/4 Crypto.Ccm.format, Crypto.Ccm.code, Crypto.Ccm.counterBlock, Crypto.Ccm.encrypt, Crypto.Ccm.decrypt
+  A: 00010203 04050607
+C.1/5 Crypto.Ccm.format, Crypto.Ccm.code, Crypto.Ccm.counterBlock, Crypto.Ccm.encrypt, Crypto.Ccm.decrypt
+  P: 20212223
+C.1/6 Crypto.Ccm.format, Crypto.Ccm.code, Crypto.Ccm.counterBlock, Crypto.Ccm.encrypt, Crypto.Ccm.decrypt
+  B: 4f101112 13141516 00000000 00000004 00080001 02030405 06070000
+C.1/7 Crypto.Ccm.format, Crypto.Ccm.code, Crypto.Ccm.counterBlock, Crypto.Ccm.encrypt, Crypto.Ccm.decrypt
+  T: 6084341b
+C.1/8 Crypto.Ccm.format, Crypto.Ccm.code, Crypto.Ccm.counterBlock, Crypto.Ccm.encrypt, Crypto.Ccm.decrypt
+  Ctr_0: 07101112 13141516 00000000 00000000 S_0: 2d281146 10676c26
+C.1/9 Crypto.Ccm.format, Crypto.Ccm.code, Crypto.Ccm.counterBlock, Crypto.Ccm.encrypt, Crypto.Ccm.decrypt
+  Ctr_1: 07101112 13141516 00000000 00000001 S_1: 51432378 e474b339
+C.1/10 Crypto.Ccm.format, Crypto.Ccm.code, Crypto.Ccm.counterBlock, Crypto.Ccm.encrypt, Crypto.Ccm.decrypt
+  C: 7162015b 4dac255d
+C.2/1 Crypto.Ccm.format, Crypto.Ccm.code, Crypto.Ccm.counterBlock, Crypto.Ccm.encrypt, Crypto.Ccm.decrypt
+  In the following example, Klen = 128, Tlen=48, Nlen = 64, Alen = 128, and
+C.2/2 Crypto.Ccm.format, Crypto.Ccm.code, Crypto.Ccm.counterBlock, Crypto.Ccm.encrypt, Crypto.Ccm.decrypt
+  K: 40414243 44454647 48494a4b 4c4d4e4f
+C.2/3 Crypto.Ccm.format, Crypto.Ccm.code, Crypto.Ccm.counterBlock, Crypto.Ccm.encrypt, Crypto.Ccm.decrypt
+  N: 10111213 14151617
+C.2/4 Crypto.Ccm.format, Crypto.Ccm.code, Crypto.Ccm.counterBlock, Crypto.Ccm.encrypt, Crypto.Ccm.decrypt
+  A: 00010203 04050607 08090a0b 0c0d0e0f
+C.2/5 Crypto.Ccm.format, Crypto.Ccm.code, Crypto.Ccm.counterBlock, Crypto.Ccm.encrypt, Crypto.Ccm.decrypt
+  P: 20212223 24252627 28292a2b 2c2d2e2f
+C.2/6 Crypto.Ccm.format, Crypto.Ccm.code, Crypto.Ccm.counterBlock, Crypto.Ccm.encrypt, Crypto.Ccm.decrypt
+  B: 56101112 13141516 17000000 00000010 00100001 02030405 06070809
+C.2/7 Crypto.Ccm.format, Crypto.Ccm.code, Crypto.Ccm.counterBlock, Crypto.Ccm.encrypt, Crypto.Ccm.decrypt
+  T: 7f479ffc a464
+C.2/8 Crypto.Ccm.format, Crypto.Ccm.code, Crypto.Ccm.counterBlock, Crypto.Ccm.encrypt, Crypto.Ccm.decrypt
+  Ctr_0: 06101112 13141516 17000000 00000000 S_0: 6081d043 08a97dcc
+C.2/9 Crypto.Ccm.format, Crypto.Ccm.code, Crypto.Ccm.counterBlock, Crypto.Ccm.encrypt, Crypto.Ccm.decrypt
+  Ctr_1: 06101112 13141516 17000000 00000001 S_1: f280d2c3 75cf7945
+C.2/10 Crypto.Ccm.format, Crypto.Ccm.code, Crypto.Ccm.counterBlock, Crypto.Ccm.encrypt, Crypto.Ccm.decrypt
+  C: d2a1f0e0 51ea5f62 081a7792 073d593d 1fc64fbf accd
+C.3/1 Crypto.Ccm.format, Crypto.Ccm.code, Crypto.Ccm.counterBlock, Crypto.Ccm.encrypt, Crypto.Ccm.decrypt
+  In the following example, Klen = 128, Tlen=64, Nlen = 96, Alen = 160, and
+C.3/2 Crypto.Ccm.format, Crypto.Ccm.code, Crypto.Ccm.counterBlock, Crypto.Ccm.encrypt, Crypto.Ccm.decrypt
+  K: 40414243 44454647 48494a4b 4c4d4e4f
+C.3/3 Crypto.Ccm.format, Crypto.Ccm.code, Crypto.Ccm.counterBlock, Crypto.Ccm.encrypt, Crypto.Ccm.decrypt
+  N: 10111213 14151617 18191a1b
+C.3/4 Crypto.Ccm.format, Crypto.Ccm.code, Crypto.Ccm.counterBlock, Crypto.Ccm.encrypt, Crypto.Ccm.decrypt
+  A: 00010203 04050607 08090a0b 0c0d0e0f 10111213
+C.3/5 Crypto.Ccm.format, Crypto.Ccm.code, Crypto.Ccm.counterBlock, Crypto.Ccm.encrypt, Crypto.Ccm.decrypt
+  P: 20212223 24252627 28292a2b 2c2d2e2f 30313233 34353637
+C.3/6 Crypto.Ccm.format, Crypto.Ccm.code, Crypto.Ccm.counterBlock, Crypto.Ccm.encrypt, Crypto.Ccm.decrypt
+  B: 5a101112 13141516 1718191a 1b000018 00140001 02030405 06070809
+C.3/7 Crypto.Ccm.format, Crypto.Ccm.code, Crypto.Ccm.counterBlock, Crypto.Ccm.encrypt, Crypto.Ccm.decrypt
+  T: 67c99240 c7d51048
+C.3/8 Crypto.Ccm.format, Crypto.Ccm.code, Crypto.Ccm.counterBlock, Crypto.Ccm.encrypt, Crypto.Ccm.decrypt
+  Ctr_0: 02101112 13141516 1718191a 1b000000 S_0: 2f8a00bb 06658919
+C.3/9 Crypto.Ccm.format, Crypto.Ccm.code, Crypto.Ccm.counterBlock, Crypto.Ccm.encrypt, Crypto.Ccm.decrypt
+  Ctr_1: 02101112 13141516 1718191a 1b000001 S_1: c393238a d1923c5d
+C.3/10 Crypto.Ccm.format, Crypto.Ccm.code, Crypto.Ccm.counterBlock, Crypto.Ccm.encrypt, Crypto.Ccm.decrypt
+  Ctr_2: 02101112 13141516 1718191a 1b000002 S_2: 514798ea 9077bc92
+C.3/11 Crypto.Ccm.format, Crypto.Ccm.code, Crypto.Ccm.counterBlock, Crypto.Ccm.encrypt, Crypto.Ccm.decrypt
+  C: e3b201a9 f5b71a7a 9b1ceaec cd97e70b 6176aad9 a4428aa5 484392fb
+C.4/1 Crypto.Ccm.format, Crypto.Ccm.code, Crypto.Ccm.counterBlock, Crypto.Ccm.encrypt, Crypto.Ccm.decrypt
+  In the following example, Klen = 128, Tlen=112, Nlen = 104, Alen =
+C.4/2 Crypto.Ccm.format, Crypto.Ccm.code, Crypto.Ccm.counterBlock, Crypto.Ccm.encrypt, Crypto.Ccm.decrypt
+  The associated data string is too large to comfortably present in its
+C.4/3 Crypto.Ccm.format, Crypto.Ccm.code, Crypto.Ccm.counterBlock, Crypto.Ccm.encrypt, Crypto.Ccm.decrypt
+  Similarly, only the beginning and the end of the resulting formatted data
+C.4/4 Crypto.Ccm.format, Crypto.Ccm.code, Crypto.Ccm.counterBlock, Crypto.Ccm.encrypt, Crypto.Ccm.decrypt
+  K: 40414243 44454647 48494a4b 4c4d4e4f
+C.4/5 Crypto.Ccm.format, Crypto.Ccm.code, Crypto.Ccm.counterBlock, Crypto.Ccm.encrypt, Crypto.Ccm.decrypt
+  N: 10111213 14151617 18191a1b 1c
+C.4/6 Crypto.Ccm.format, Crypto.Ccm.code, Crypto.Ccm.counterBlock, Crypto.Ccm.encrypt, Crypto.Ccm.decrypt
+  A: 00010203 04050607 08090a0b 0c0d0e0f 10111213 14151617 18191a1b
+C.4/7 Crypto.Ccm.format, Crypto.Ccm.code, Crypto.Ccm.counterBlock, Crypto.Ccm.encrypt, Crypto.Ccm.decrypt
+  P: 20212223 24252627 28292a2b 2c2d2e2f 30313233 34353637 38393a3b
+C.4/8 Crypto.Ccm.format, Crypto.Ccm.code, Crypto.Ccm.counterBlock, Crypto.Ccm.encrypt, Crypto.Ccm.decrypt
+  B: 71101112 13141516 1718191a 1b1c0020 07-20-2007: fffe0001 00000001
+C.4/9 Crypto.Ccm.format, Crypto.Ccm.code, Crypto.Ccm.counterBlock, Crypto.Ccm.encrypt, Crypto.Ccm.decrypt
+  dadbdcdd dedfe0e1 e2e3e4e5 e6e7e8e9 eaebeced eeeff0f1 f2f3f4f5 f6f7f8f9
+C.4/10 Crypto.Ccm.format, Crypto.Ccm.code, Crypto.Ccm.counterBlock, Crypto.Ccm.encrypt, Crypto.Ccm.decrypt
+  This is the only change to the original May 2004 release of this
+C.4/11 Crypto.Ccm.format, Crypto.Ccm.code, Crypto.Ccm.counterBlock, Crypto.Ccm.encrypt, Crypto.Ccm.decrypt
+  T: f4dd5d0e e4046172 25ffe34f ce91
+C.4/12 Crypto.Ccm.format, Crypto.Ccm.code, Crypto.Ccm.counterBlock, Crypto.Ccm.encrypt, Crypto.Ccm.decrypt
+  Ctr_0: 01101112 13141516 1718191a 1b1c0000 S_0: 407136e2 77ec38fc
+C.4/13 Crypto.Ccm.format, Crypto.Ccm.code, Crypto.Ccm.counterBlock, Crypto.Ccm.encrypt, Crypto.Ccm.decrypt
+  Ctr_1: 01101112 13141516 1718191a 1b1c0001 S_1: 49b07f8e 3aa1e010
+C.4/14 Crypto.Ccm.format, Crypto.Ccm.code, Crypto.Ccm.counterBlock, Crypto.Ccm.encrypt, Crypto.Ccm.decrypt
+  Ctr_2: 01101112 13141516 1718191a 1b1c0002 S_2: 6ad1cf2c 9af17af3
+C.4/15 Crypto.Ccm.format, Crypto.Ccm.code, Crypto.Ccm.counterBlock, Crypto.Ccm.encrypt, Crypto.Ccm.decrypt
+  C: 69915dad 1e84c637 6a68c296 7e4dab61 5ae0fd1f aec44cc4 84828529

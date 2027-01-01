@@ -1,0 +1,11 @@
+asked openssl 3.5.10
+# A salt and a personalization of 16 octets each for BLAKE2b and of 8 for BLAKE2s.
+2.8/7
+  {"op":"blake2","function":"BLAKE2b","key":"07*1","message":"616263","size":64,"salt":"01*16","personalization":"02*16"}
+    openssl {"digest":"ef3b1728965934d412b9653130d8a106bd6887349af233b298daf698728a1e185cb424710c884c3dd8685c5e1a52f7549d3abb5a30f70497df7423614eda10f3"}
+  {"op":"blake2","function":"BLAKE2s","key":"07*1","message":"616263","size":32,"salt":"01*8","personalization":"02*8"}
+    openssl {"digest":"cabed6c39ea1799127126bc6ea4e19a81538634636f4657f629eff7bd69410e3"}
+  {"op":"blake2","function":"BLAKE2b","key":"07*1","message":"616263","size":64,"salt":"01*17"}
+    openssl {"error":"ERR_OSSL_INVALID_SALT_LENGTH: error:1C800070:Provider routines::invalid salt length"}
+  {"op":"blake2","function":"BLAKE2s","key":"07*1","message":"616263","size":32,"personalization":"02*9"}
+    openssl {"error":"ERR_OSSL_INVALID_CUSTOM_LENGTH: error:1C80006F:Provider routines::invalid custom length"}

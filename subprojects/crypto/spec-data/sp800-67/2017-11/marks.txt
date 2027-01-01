@@ -98,12 +98,18 @@ Foreword/22 reader
   Appendices are included that define the DEA primitives, indicate where
 2/1 reader
   The DEA cryptographic engine is used by TDEA to cryptographically protect
+2/2 Crypto.Des.schedule, Crypto.Des.oddParity
+  Each 64-bit key shall contain 56 bits that are randomly generated and
 2/3 reader
   The other eight bits, which are not used by the algorithm, may be used
 2/4 reader
   The eight error-detecting bits are set to make the parity of each 8-bit
 2/5 reader
   That is, there is an odd number of "1"s in each 8-bit byte.^{11}
+2/6 Crypto.Des.cipher, Crypto.Des.ip, Crypto.Des.ipInverse
+  During each application of the DEA engine, a block is subjected to an
+2/7 Crypto.Des.cipher, Crypto.Des.ip, Crypto.Des.ipInverse
+  The key-dependent computation can be simply defined in terms of a
 2/8 reader
   The DEA engine can be run in two directions - as a forward
 2/9 reader
@@ -128,26 +134,60 @@ Foreword/22 reader
   The 64 bits of the input block for the forward transformation are first
 2.1/21 reader
   That is, the permuted input has bit 58 of the input as its first bit, bit
+2.1/22 Crypto.Des.round, Crypto.Des.cipher
+  The permuted input block is then input to a complex key-dependent
 2.1/23 head
   The output of that computation, called the pre-output, is then subjected
 2.1/33 reader
   That is, the output of the algorithm has bit 40 of the pre-output block
+2.1/34 Crypto.Des.round, Crypto.Des.cipher
+  The key-dependent computation that uses the permuted input block as its
+2.1/35 Crypto.Des.round, Crypto.Des.cipher
+  Let the 64 bits of the input block to an iteration consist of a 32-bit
+2.1/36 Crypto.Des.round, Crypto.Des.cipher
+  Let K be a block of 48 bits chosen from the 64-bit key.
 2.1/37 head
   Then the output L'R' of an iteration with input LR is defined by:
+2.1/40 Crypto.Des.round, Crypto.Des.cipher
+  where ⊕ denotes bit-by-bit addition modulo 2 (also known as
 2.1/41 reader
   As remarked before, the input of the first iteration of the calculation
+2.1/42 Crypto.Des.round, Crypto.Des.cipher
+  If L'R' is the output of the 16th iteration, then R'L' is the pre-output
+2.1/43 Crypto.Des.schedule
+  At each iteration, a different block K of key bits is chosen from the
+2.1/44 Crypto.Des.schedule
+  With more notation, the iterations of the computation can be described in
+2.1/45 Crypto.Des.schedule
+  Let KS be a function that takes an integer n in the range from 1 to 16
+2.1/46 Crypto.Des.schedule
+  The output of KS is a 48-bit block Kn that is a permuted selection of
 2.1/47 head
   That is:
+2.1/49 Crypto.Des.schedule
+  with Kn determined by the bits in 48 distinct bit positions of KEY.
 2.1/50 reader
   KS is called the key schedule because the block K used in the n^{'th}
 2.1/51 reader
   As before, let the permuted input block be LR.
+2.1/52 Crypto.Des.cipher
+  Finally, let L() and R() be respectively L and R, and let Ln and Rn be
+2.1/55 Crypto.Des.cipher
+  The pre-output block is then R16L16.
 2.1/56 reader
   The key schedule KS of the algorithm is described in detail in Appendix
+2.2/1 Crypto.Des.ipInverse
+  The permutation IP^{-1} applied to the pre-output block is the inverse of
+2.2/4 Crypto.Des.cipher
+  Consequently, to apply the inverse transformation, it is only necessary
 2.2/5 head
   Using the notation of the previous section, this can be expressed by the
+2.2/8 Crypto.Des.cipher
+  where R16L16 is the permuted input block for the inverse transformation,
 2.2/9 reader
   That is, for the inverse transformation with R16L16 as the permuted
+2.3/1 Crypto.Des.f
+  A sketch of the calculation of f(R, K) is given in Figure 2.
 2.3/2 head
   Let E be the function that maps 32 bits to 48 bits as specified in Table
 2.3/4 head
@@ -156,16 +196,56 @@ Foreword/22 reader
   Calculation of f(R, K)
 2.3/6 head
   Table 1: E BIT-SELECTION TABLE
+2.3/15 Crypto.Des.Gen.e
+  Thus, the first three bits of E(R) are the bits in positions 32, 1 and 2
+2.3/16 Crypto.Des.selected, Crypto.Des.functions
+  Each of the unique selection functions S1, S2, , ..., S8, takes a 6-bit
+2.3/17 Crypto.Des.selected, Crypto.Des.functions
+  Table 2 contains S1.
+2.3/25 Crypto.Des.selected, Crypto.Des.functions
+  If S1 is the function defined in this table, and B is a block of 6 bits,
+2.3/26 Crypto.Des.selected, Crypto.Des.functions
+  Let that number be i. The middle 4 bits of B represent, in base 2, a
+2.3/27 Crypto.Des.selected, Crypto.Des.functions
+  Let that number be j. Using the table, look up the number in the i^{th}
+2.3/28 Crypto.Des.selected, Crypto.Des.functions
+  It is a number in the range 0 to 15 and is uniquely represented by a
+2.3/29 Crypto.Des.selected, Crypto.Des.functions
+  That block is the output S1(B) of S1 for the input B. For example, for
 2.3/30 reader
   The number 5 appears in row 1, column 13, so the output is 0101.
 2.3/31 reader
   Selection functions S1, S2, ..., S8 of the algorithm appear in Appendix
+2.3/32 Crypto.Des.Gen.p
+  The permutation function P yields a 32-bit output from a 32-bit input by
 2.3/33 head
   Such a function is defined by Table 3:
+2.3/43 Crypto.Des.Gen.p
+  The output P(L) for the function P defined by this table is obtained from
 2.3/44 reader
   The permutation function P of the algorithm is repeated in Appendix A.
+2.3/45 Crypto.Des.f
+  Now let S1, ..., S8 be eight distinct selection functions, let P be the
+2.3/46 Crypto.Des.f
+  To define f(R, K), let B1, ..., B8 be blocks of six bits each for which
+2.3/48 Crypto.Des.f
+  The block f(R, K) is then defined to be
+2.3/50 Crypto.Des.f
+  Thus, K ⊕ E(R) is first divided into the eight blocks as indicated in
+2.3/51 Crypto.Des.f
+  Then each Bi is taken as an input to Si, and the eight blocks S1(B1),
+3.1/1 Crypto.TripleDes.ofKeys
+  In this Recommendation, each TDEA forward and inverse cipher operation is
+3.1/2 Crypto.TripleDes.withKey
+  A TDEA key consists of three DEA keys for the cryptographic engine
+3.1/3 Crypto.TripleDes.isBundle
+  The use of three unique keys is defined for the TDEA forward and inverse
 3.1/4 reader
   A second option for the selection of the keys (commonly known as two-key
+3.1/5 Crypto.TripleDes.isBundle
+  A key bundle shall not consist of three identical keys.
+3.1/6 Crypto.TripleDes.ofKeys
+  Let F_{KeyX} (d) and I_{KeyY} (d), respectively, represent the DEA
 3.1/7 head
   The following operations are used:
 3.1/9 head
@@ -280,10 +360,110 @@ Foreword/22 reader
   These prior limitations should be considered when processing information
 A/1 reader
   The choice of the primitive functions KS, S1, ...,S8 and P is critical to
+A/2 Crypto.Des.functions, Crypto.Des.Gen.p
+  The tables below specify the functions S1 , .., S8 and
+A/3 Crypto.Des.functions, Crypto.Des.Gen.p
+  P. For the interpretation of the tables describing these functions, see
 A/4 head
   The primitive functions S1, ..., S8 are:
+A/5 Crypto.Des.functions
+  S1
+A/6 Crypto.Des.functions
+  14 4 13 1 2 15 11 8 3 10 6 12 5 9 0 7
+A/7 Crypto.Des.functions
+  0 15 7 4 14 2 13 1 10 6 12 11 9 5 3 8
+A/8 Crypto.Des.functions
+  4 1 14 8 13 6 2 11 15 12 9 7 3 10 5 0
+A/9 Crypto.Des.functions
+  15 12 8 2 4 9 1 7 5 11 3 14 10 0 6 13
+A/10 Crypto.Des.functions
+  S2
+A/11 Crypto.Des.functions
+  15 1 8 14 6 11 3 4 9 7 2 13 12 0 5 10
+A/12 Crypto.Des.functions
+  3 13 4 7 15 2 8 14 12 0 1 10 6 9 11 5
+A/13 Crypto.Des.functions
+  0 14 7 11 10 4 13 1 5 8 12 6 9 3 2 15
+A/14 Crypto.Des.functions
+  13 8 10 1 3 15 4 2 11 6 7 12 0 5 14 9
+A/15 Crypto.Des.functions
+  S3
+A/16 Crypto.Des.functions
+  10 0 9 14 6 3 15 5 1 13 12 7 11 4 2 8
+A/17 Crypto.Des.functions
+  13 7 0 9 3 4 6 10 2 8 5 14 12 11 15 1
+A/18 Crypto.Des.functions
+  13 6 4 9 8 15 3 0 11 1 2 12 5 10 14 7
+A/19 Crypto.Des.functions
+  1 10 13 0 6 9 8 7 4 15 14 3 11 5 2 12
+A/20 Crypto.Des.functions
+  S4
+A/21 Crypto.Des.functions
+  7 13 14 3 0 6 9 10 1 2 8 5 11 12 4 15
+A/22 Crypto.Des.functions
+  13 8 11 5 6 15 0 3 4 7 2 12 1 10 14 9
+A/23 Crypto.Des.functions
+  10 6 9 0 12 11 7 13 15 1 3 14 5 2 8 4
+A/24 Crypto.Des.functions
+  3 15 0 6 10 1 13 8 9 4 5 11 12 7 2 14
+A/25 Crypto.Des.functions
+  S5
+A/26 Crypto.Des.functions
+  2 12 4 1 7 10 11 6 8 5 3 15 13 0 14 9
+A/27 Crypto.Des.functions
+  14 11 2 12 4 7 13 1 5 0 15 10 3 9 8 6
+A/28 Crypto.Des.functions
+  4 2 1 11 10 13 7 8 15 9 12 5 6 3 0 14
+A/29 Crypto.Des.functions
+  11 8 12 7 1 14 2 13 6 15 0 9 10 4 5 3
+A/30 Crypto.Des.functions
+  S6
+A/31 Crypto.Des.functions
+  12 1 10 15 9 2 6 8 0 13 3 4 14 7 5 11
+A/32 Crypto.Des.functions
+  10 15 4 2 7 12 9 5 6 1 13 14 0 11 3 8
+A/33 Crypto.Des.functions
+  9 14 15 5 2 8 12 3 7 0 4 10 1 13 11 6
+A/34 Crypto.Des.functions
+  4 3 2 12 9 5 15 10 11 14 1 7 6 0 8 13
+A/35 Crypto.Des.functions
+  S7
+A/36 Crypto.Des.functions
+  4 11 2 14 15 0 8 13 3 12 9 7 5 10 6 1
+A/37 Crypto.Des.functions
+  13 0 11 7 4 9 1 10 14 3 5 12 2 15 8 6
+A/38 Crypto.Des.functions
+  1 4 11 13 12 3 7 14 10 15 6 8 0 5 9 2
+A/39 Crypto.Des.functions
+  6 11 13 8 1 4 10 7 9 5 0 15 14 2 3 12
+A/40 Crypto.Des.functions
+  S8
+A/41 Crypto.Des.functions
+  13 2 8 4 6 15 11 1 10 9 3 14 5 0 12 7
+A/42 Crypto.Des.functions
+  1 15 13 8 10 3 7 4 12 5 6 11 0 14 9 2
+A/43 Crypto.Des.functions
+  7 11 4 1 9 12 14 2 0 6 10 13 15 3 5 8
+A/44 Crypto.Des.functions
+  2 1 14 7 4 10 8 13 15 12 9 0 3 5 6 11
 A/45 head
   The primitive function P is:
+A/46 Crypto.Des.Gen.p
+  16 7 20 21
+A/47 Crypto.Des.Gen.p
+  29 12 28 17
+A/48 Crypto.Des.Gen.p
+  1 15 23 26
+A/49 Crypto.Des.Gen.p
+  5 18 31 10
+A/50 Crypto.Des.Gen.p
+  2 8 24 14
+A/51 Crypto.Des.Gen.p
+  32 27 3 9
+A/52 Crypto.Des.Gen.p
+  19 13 30 6
+A/53 Crypto.Des.Gen.p
+  22 11 4 25
 A/54 reader
   Recall that Kn, for 1 ≤ n ≤ 16, is the block of 48 bits of the
 A/55 reader
@@ -292,20 +472,106 @@ A/57 reader
   That calculation is illustrated in Figure 3.
 A/58 reader
   To complete the definition of KS, it is therefore sufficient to describe
+A/59 Crypto.Des.oddParity
+  One bit in each 8-bit byte of Key_i may be utilized for error detection
 A/60 reader
   Bits 8, 16, ..., 64 are used for assuring that each byte is of odd
 A/61 reader
   (Note that these eight parity bits have no effect on the operation of the
+A/62 Crypto.Des.schedule
+  ▯
 A/63 head
   Figure 3: Key Schedule Calculation
 A/64 head
   Permuted choice 1 is determined by the following table:
+A/65 Crypto.Des.Gen.pc1, Crypto.Des.schedule
+  PC-1
+A/66 Crypto.Des.Gen.pc1, Crypto.Des.schedule
+  57 49 41 33 25 17 9
+A/67 Crypto.Des.Gen.pc1, Crypto.Des.schedule
+  1 58 50 42 34 26 18
+A/68 Crypto.Des.Gen.pc1, Crypto.Des.schedule
+  10 2 59 51 43 35 27
+A/69 Crypto.Des.Gen.pc1, Crypto.Des.schedule
+  19 11 3 60 52 44 36
+A/70 Crypto.Des.Gen.pc1, Crypto.Des.schedule
+  63 55 47 39 31 23 15
+A/71 Crypto.Des.Gen.pc1, Crypto.Des.schedule
+  7 62 54 46 38 30 22
+A/72 Crypto.Des.Gen.pc1, Crypto.Des.schedule
+  14 6 61 53 45 37 29
+A/73 Crypto.Des.Gen.pc1, Crypto.Des.schedule
+  21 13 5 28 20 12 4
+A/74 Crypto.Des.Gen.pc1, Crypto.Des.schedule
+  The table has been divided into two parts, with the first part
+A/75 Crypto.Des.Gen.pc1, Crypto.Des.schedule
+  The bits of Key_i are numbered 1 through 64.
+A/76 Crypto.Des.Gen.pc1, Crypto.Des.schedule
+  The bits of C( ) are respectively bits 57, 49, 41, ..., 44 and 36 of
 A/77 head
   With C( ) and D( ) defined, the blocks Cn and Dn are obtained from the
+A/78 Crypto.Des.Gen.shifts, Crypto.Des.turn28
+  Iteration Number of Number Left Shifts
+A/79 Crypto.Des.Gen.shifts, Crypto.Des.turn28
+  1 1
+A/80 Crypto.Des.Gen.shifts, Crypto.Des.turn28
+  2 1
+A/81 Crypto.Des.Gen.shifts, Crypto.Des.turn28
+  3 2
+A/82 Crypto.Des.Gen.shifts, Crypto.Des.turn28
+  4 2
+A/83 Crypto.Des.Gen.shifts, Crypto.Des.turn28
+  5 2
+A/84 Crypto.Des.Gen.shifts, Crypto.Des.turn28
+  6 2
+A/85 Crypto.Des.Gen.shifts, Crypto.Des.turn28
+  7 2
+A/86 Crypto.Des.Gen.shifts, Crypto.Des.turn28
+  8 2
+A/87 Crypto.Des.Gen.shifts, Crypto.Des.turn28
+  9 1
+A/88 Crypto.Des.Gen.shifts, Crypto.Des.turn28
+  10 2
+A/89 Crypto.Des.Gen.shifts, Crypto.Des.turn28
+  11 2
+A/90 Crypto.Des.Gen.shifts, Crypto.Des.turn28
+  12 2
+A/91 Crypto.Des.Gen.shifts, Crypto.Des.turn28
+  13 2 14 2
+A/92 Crypto.Des.Gen.shifts, Crypto.Des.turn28
+  15 2
+A/93 Crypto.Des.Gen.shifts, Crypto.Des.turn28
+  16 1
 A/94 reader
   For example, C3 and D3 are obtained from C2 and D2, respectively, by two
+A/95 Crypto.Des.Gen.shifts, Crypto.Des.turn28
+  In all cases, by a single left shift is meant a rotation of the bits one
 A/96 head
   Permuted choice 2 is determined by the following table:
+A/97 Crypto.Des.Gen.pc2, Crypto.Des.choose
+  PC-2
+A/98 Crypto.Des.Gen.pc2, Crypto.Des.choose
+  14 17 11 24 1 5
+A/99 Crypto.Des.Gen.pc2, Crypto.Des.choose
+  3 28 15 6 21 10
+A/100 Crypto.Des.Gen.pc2, Crypto.Des.choose
+  23 19 12 4 26 8
+A/101 Crypto.Des.Gen.pc2, Crypto.Des.choose
+  16 7 27 20 13 2
+A/102 Crypto.Des.Gen.pc2, Crypto.Des.choose
+  41 52 31 37 47 55
+A/103 Crypto.Des.Gen.pc2, Crypto.Des.choose
+  30 40 51 45 33 48
+A/104 Crypto.Des.Gen.pc2, Crypto.Des.choose
+  44 49 39 56 34 53
+A/105 Crypto.Des.Gen.pc2, Crypto.Des.choose
+  46 42 50 36 29 32
+A/106 Crypto.Des.Gen.pc2, Crypto.Des.choose
+  Therefore, the first bit of Kn is the 14^{th} bit of CnDn, the second bit
+B/1 reader
+  Examples of the TDEA modes of operation specified in SP 800-38A, SP
+B/2 reader
+  Examples for the use of TDEA in the CTR_DRBG specified in SP 800-90A are
 C.1/1 reader
   Approved FIPS-approved or NIST-recommended: an algorithm or technique
 C.1/2 reader

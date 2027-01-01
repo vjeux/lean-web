@@ -51,6 +51,12 @@ namespace Crypto
 /-- The bits of a word, moved to the right by `n` places, 0 < n < 64; those that fall out come back on the left. -/
 @[inline] def rotr64 (x n : UInt64) : UInt64 := x >>> n ||| x <<< (64 - n)
 
+/-- The word with its eight bytes in the other order. -/
+@[inline] def reverse64 (w : UInt64) : UInt64 :=
+  let w := (w &&& 0x00ff00ff00ff00ff) <<< 8 ||| (w >>> 8 &&& 0x00ff00ff00ff00ff)
+  let w := (w &&& 0x0000ffff0000ffff) <<< 16 ||| (w >>> 16 &&& 0x0000ffff0000ffff)
+  w <<< 32 ||| w >>> 32
+
 @[simp] theorem size_push32BE (bytes : ByteArray) (w : UInt32) : (push32BE bytes w).size = bytes.size + 4 := by
   simp [push32BE]
 

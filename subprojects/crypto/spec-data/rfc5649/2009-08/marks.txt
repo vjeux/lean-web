@@ -10,8 +10,12 @@ Abstract/2 reader
   The operation is often called key wrapping.
 1/3 reader
   This document specifies an extension of the Advanced Encryption Standard
+1/4 Crypto.KeyWrap.wrap
+  Without this extension, the input to the AES Key Wrap algorithm, called
 1/5 reader
   The AES Key Wrap with Padding algorithm can be used to wrap a key of any
+1/6 Crypto.Aes.withKey
+  The AES key-encryption key (KEK) must be 128, 192, or 256 bits.
 1/7 reader
   The input key data may be as short as one octet, which will result in an
 1/8 reader
@@ -28,14 +32,34 @@ Abstract/2 reader
   Alternative definitions of the initial value can be used to address such
 2/1 head
   The following notation is used in the algorithm descriptions:
+2/2 reader
+  MSB(j, W) Return the most significant j bits of W LSB(j, W) Return the
+3/1 Crypto.KeyWrapPadded.icv2, Crypto.KeyWrapPadded.wrap
+  The Alternative Initial Value (AIV) required by this specification is a
+3/2 Crypto.KeyWrapPadded.icv2, Crypto.KeyWrapPadded.wrap
+  The constant is (in hexadecimal) A65959A6 and occupies the high-order
 3/3 reader
   Note that this differs from the high order 32 bits of the default IV in
+3/4 Crypto.KeyWrapPadded.icv2, Crypto.KeyWrapPadded.wrap
+  The 32-bit MLI, which occupies the low-order half of the AIV, is an
+3/5 Crypto.KeyWrapPadded.icv2, Crypto.KeyWrapPadded.wrap
+  When the MLI is not a multiple of 8, the key data is padded on the right
+3/6 Crypto.KeyWrapPadded.icv2, Crypto.KeyWrapPadded.wrap
+  The value of each padding octet shall be 0 (eight binary zeros).
 3/7 reader
   Notice that for a given number of 64-bit plaintext blocks, there are only
 3/8 reader
   For example, the only MLI values that are valid with four 64-bit
+3/9 Crypto.KeyWrapPadded.unwrap
+  When the unwrapping process specified below yields n 64-bit blocks of
 3/10 head
   Therefore, integrity checking of the AIV, which is contained in a 64-bit
+3/13 Crypto.KeyWrapPadded.unwrap
+  3) Let b = (8*n)-MLI, and then check that the rightmost b octets of the
+3/14 Crypto.KeyWrapPadded.unwrap
+  If all three checks pass, then the AIV is valid.
+3/15 Crypto.KeyWrapPadded.unwrap
+  If any of the checks fail, then the AIV is invalid and the unwrapping
 4/1 reader
   The AES Key Wrap with Padding algorithm consists of a wrapping process
 4/2 reader
@@ -44,24 +68,102 @@ Abstract/2 reader
   The next two sections specify the wrapping and unwrapping processes,
 4/4 reader
   These names distinguish these processes from the ones specified in
+4.1/1 Crypto.KeyWrapPadded.wrap
+  The inputs to the extended key wrapping process are the KEK and the
+4.1/2 Crypto.KeyWrapPadded.wrap
+  The plaintext consists of between one and 2^32 octets, containing the key
+4.1/3 Crypto.KeyWrapPadded.wrap
+  The key wrapping process is described below.
+4.1/4 Crypto.KeyWrapPadded.wrap
+  Inputs: Plaintext, m octets {Q[1], Q[2], ..., Q[m]}, and Key, K (the
+4.1/5 Crypto.KeyWrapPadded.wrap
+  1) Append padding
+4.1/6 Crypto.KeyWrapPadded.wrap
+  If m is not a multiple of 8, pad the plaintext octet string on the right
+4.1/7 Crypto.KeyWrapPadded.wrap
+  Set n = r/8, which is the same as CEILING(m/8).
+4.1/8 Crypto.KeyWrapPadded.wrap
+  For i = 1, ..., n j = 8*(i-1) P[i] = Q[j+1] | Q[j+2] | ... | Q[j+8].
+4.1/9 Crypto.KeyWrapPadded.wrap
+  2) Wrapping
+4.1/10 Crypto.KeyWrapPadded.wrap
+  If the padded plaintext contains exactly eight octets, then prepend the
 4.1/11 head
   In this case, the output is two 64-bit blocks C[0] and C[1]:
+4.1/12 Crypto.KeyWrapPadded.wrap
+  C[0] | C[1] = ENC(K, A | P[1]).
+4.1/13 Crypto.KeyWrapPadded.wrap
+  Otherwise, apply the wrapping process specified in Section 2.2.1 of
+4.1/14 Crypto.KeyWrapPadded.wrap
+  The result is n+1 64-bit blocks {C[0], C[1], ..., C[n]}.
+4.2/1 Crypto.KeyWrapPadded.unwrap, Crypto.KeyWrapPadded.unwrapped
+  The inputs to the extended key unwrapping process are the KEK and (n+1)
+4.2/2 Crypto.KeyWrapPadded.unwrap, Crypto.KeyWrapPadded.unwrapped
+  If the ciphertext is a validly wrapped key, then the unwrapping process
+4.2/3 Crypto.KeyWrapPadded.unwrap, Crypto.KeyWrapPadded.unwrapped
+  Inputs: Ciphertext, (n+1) 64-bit blocks {C[0], C[1], ..., C[n]}, and Key,
+4.2/4 Crypto.KeyWrapPadded.unwrap, Crypto.KeyWrapPadded.unwrapped
+  1) Key unwrapping
 4.2/5 head
   When n is one (n=1), the ciphertext contains exactly two 64-bit blocks
+4.2/6 Crypto.KeyWrapPadded.unwrap, Crypto.KeyWrapPadded.unwrapped
+  A | P[1] = DEC(K, C[0] | C[1]).
+4.2/7 Crypto.KeyWrapPadded.unwrap, Crypto.KeyWrapPadded.unwrapped
+  Otherwise, apply Steps 1 and 2 of the unwrapping process specified in
 4.2/8 reader
   Note that checking "If A[0] is an appropriate value" is slightly delayed
+4.2/9 Crypto.KeyWrapPadded.unwrap, Crypto.KeyWrapPadded.unwrapped
+  2) AIV verification
+4.2/10 Crypto.KeyWrapPadded.unwrap, Crypto.KeyWrapPadded.unwrapped
+  Perform the three checks described in Section 3 above on the padded
+4.2/11 Crypto.KeyWrapPadded.unwrap, Crypto.KeyWrapPadded.unwrapped
+  If any of the checks fail, then return an error.
+4.2/12 Crypto.KeyWrapPadded.unwrap, Crypto.KeyWrapPadded.unwrapped
+  3) Remove padding
+4.2/13 Crypto.KeyWrapPadded.unwrap, Crypto.KeyWrapPadded.unwrapped
+  Let m = the MLI value extracted from A.
+4.2/14 Crypto.KeyWrapPadded.unwrap, Crypto.KeyWrapPadded.unwrapped
+  Let P = P[1] | P[2] | ... | P[n].
+4.2/15 Crypto.KeyWrapPadded.unwrap, Crypto.KeyWrapPadded.unwrapped
+  For i = 1, ... , m Q[i] = LSB(8, MSB(8*i, P))
 5/1 reader
   Some security protocols employ ASN.1 [X.680] and employ algorithm
 5/3 reader
   The AES Key Wrap (without padding) algorithm identifiers are also
+6/1 reader
+  The examples in this section were generated using the index-based
+6/2 reader
+  All values are shown in hexadecimal.
+6/3 head
+  The first example wraps 20 octets of key data with a 192-bit KEK.
+6/4 Crypto.KeyWrapPadded.wrap, Crypto.KeyWrapPadded.unwrap
+  KEK : 5840df6e29b02af1 ab493b705bf16ea1 ae8338f4dcc176a8
+6/5 Crypto.KeyWrapPadded.wrap, Crypto.KeyWrapPadded.unwrap
+  Key : c37b7e6492584340 bed1220780894115 5068f738
+6/6 Crypto.KeyWrapPadded.wrap, Crypto.KeyWrapPadded.unwrap
+  Wrap : 138bdeaa9b8fa7fc 61f97742e72248ee 5ae6ae5360d1ae6a :
+6/7 head
+  The second example wraps 7 octets of key data with a 192-bit KEK.
+6/8 Crypto.KeyWrapPadded.wrap, Crypto.KeyWrapPadded.unwrap
+  KEK : 5840df6e29b02af1 ab493b705bf16ea1 ae8338f4dcc176a8
+6/9 Crypto.KeyWrapPadded.wrap, Crypto.KeyWrapPadded.unwrap
+  Key : 466f7250617369
+6/10 Crypto.KeyWrapPadded.wrap, Crypto.KeyWrapPadded.unwrap
+  Wrap : afbeb0f07dfbf541 9200f2ccb50bb24f
+7/1 out it says what others may consider
+  Implementations must protect the key-encryption key (KEK).
 7/2 reader
   Compromise of the KEK may result in the disclosure of all keys that have
+7/3 out it says what others may consider
+  The KEK must be at least as good as the keying material it is protecting.
 7/4 reader
   If the KEK and wrapped key are associated with different cryptographic
 7/5 reader
   If, for example, data is encrypted with 128-bit AES and that AES key is
 7/6 reader
   If, for another example, a 128-bit AES key is used to wrap a 4096-bit RSA
+7/7 out it says what others may consider
+  Thus, implementers must ensure that key-encryption algorithms are at
 7/8 reader
   The AES Key Wrap and the AES Key Wrap with Padding algorithms use
 7/9 reader
@@ -80,6 +182,8 @@ Abstract/2 reader
   The use of a specific cryptographic mechanism solely for the protection
 7/16 reader
   The AES Key Wrap and the AES Key Wrap with Padding are such mechanisms.
+7/17 out it says what others may consider
+  System designers should not use these algorithms to encrypt anything
 A/1 reader
   This appendix includes two ASN.1 modules.
 A/2 reader
@@ -122,3 +226,4 @@ A.2/11 reader
   -- Content Encryption Algorithms
 A.2/15 reader
   -- Key Wrap Algorithms
+erratum_6943 Crypto.KeyWrapPadded.wrap

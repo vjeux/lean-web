@@ -54,6 +54,32 @@ Addendum,_1/29 reader
   For example, the set of lengths may be restricted to multiples of 8, so
 Addendum,_1/30 reader
   The input lengths that an implementation allows are called the valid
+Addendum,_2/1 Crypto.Cts.encrypt1, Crypto.Cts.encryptBits
+  Algorithm: CBC-CS1-Encrypt
+Addendum,_2/2 Crypto.Cts.encrypt1, Crypto.Cts.encryptBits
+  Input: plaintext P, such that len(P) is valid; initialization vector IV;
+Addendum,_2/3 Crypto.Cts.encrypt1, Crypto.Cts.encryptBits
+  Output: ciphertext C, such that len(C)=len(P).
+Addendum,_2/4 Crypto.Cts.encrypt1, Crypto.Cts.encryptBits
+  Steps:
+Addendum,_2/6 Crypto.Cts.encrypt1, Crypto.Cts.encryptBits
+  Let n be the smallest integer such that n⋅b≥len(P), let
+Addendum,_2/7 Crypto.Cts.encrypt1, Crypto.Cts.encryptBits
+  a) P = P_1||P_2||…||P_{n-1}||P_n^*; and
+Addendum,_2/8 Crypto.Cts.encrypt1, Crypto.Cts.encryptBits
+  b) P_1, P_2, … and P_{n-1} are complete blocks.
+Addendum,_2/9 Crypto.Cts.encrypt1, Crypto.Cts.encryptBits
+  Consequently, len(P_n^*)=d, and 1≤d≤b, so that P_n^* is either a
+Addendum,_2/11 Crypto.Cts.encrypt1, Crypto.Cts.encryptBits
+  Let PAD be the bit string consisting of b-d ‘0’ bits, and let P_n=
+Addendum,_2/12 Crypto.Cts.encrypt1, Crypto.Cts.encryptBits
+  Note that if P_n^* is a complete block, then PAD is the empty string, and
+Addendum,_2/14 Crypto.Cts.encrypt1, Crypto.Cts.encryptBits
+  Apply CBC encryption to the plaintext (P_1, P_2, … P_{n-1}, P_n) with
+Addendum,_2/15 Crypto.Cts.encrypt1, Crypto.Cts.encryptBits
+  4. Let C_{n-1}^* = MSB_d(C_{n-1}).
+Addendum,_2/16 Crypto.Cts.encrypt1, Crypto.Cts.encryptBits
+  5. Return C_1||C_2||…||C_{n-2}||C_{n-1}^*||C_n.
 Addendum,_2/17 reader
   When P_n^* is a complete block, CBC-CS1-Encrypt is equivalent to CBC
 Addendum,_2/18 reader
@@ -66,22 +92,154 @@ Addendum,_2/21 reader
   In particular, the string of the b-d rightmost bits of C_{n-1}, denoted
 Addendum,_2/22 reader
   The ciphertext that is returned in Step 5 above omits C_{n-1}^{**},
+Addendum,_2/23 Crypto.Cts.encrypt1, Crypto.Cts.encryptBits
+  ▯
+Addendum,_2/24 Crypto.Cts.encrypt1, Crypto.Cts.encryptBits
+  Figure 1: CBC-CS1-Encrypt
+Addendum,_2/25 Crypto.Cts.decrypt1, Crypto.Cts.parts, Crypto.Cts.decryptBits
+  Algorithm: CBC-CS1-Decrypt
+Addendum,_2/26 Crypto.Cts.decrypt1, Crypto.Cts.parts, Crypto.Cts.decryptBits
+  Input: ciphertext C, such that len(C) is valid; initialization vector IV;
+Addendum,_2/27 Crypto.Cts.decrypt1, Crypto.Cts.parts, Crypto.Cts.decryptBits
+  Output: plaintext P, such that len(P) = len(C).
+Addendum,_2/28 Crypto.Cts.decrypt1, Crypto.Cts.parts, Crypto.Cts.decryptBits
+  Steps:
+Addendum,_2/30 Crypto.Cts.decrypt1, Crypto.Cts.parts, Crypto.Cts.decryptBits
+  Let n be the smallest integer such that n⋅b≥len(C), let
+Addendum,_2/31 Crypto.Cts.decrypt1, Crypto.Cts.parts, Crypto.Cts.decryptBits
+  a) C=C_1||C_2||…||C_{n-2} ||C_{n-1}^*||C_n;
+Addendum,_2/32 Crypto.Cts.decrypt1, Crypto.Cts.parts, Crypto.Cts.decryptBits
+  b) C_n is a complete block; and
+Addendum,_2/33 Crypto.Cts.decrypt1, Crypto.Cts.parts, Crypto.Cts.decryptBits
+  c) if n>2, then C_{1,}…,C_{n-2}, are complete blocks.
+Addendum,_2/34 Crypto.Cts.decrypt1, Crypto.Cts.parts, Crypto.Cts.decryptBits
+  Consequently, len(C_{n-1}^*)=d, and 1≤d≤b, so that C_{n-1}^* is
+Addendum,_2/35 Crypto.Cts.decrypt1, Crypto.Cts.parts, Crypto.Cts.decryptBits
+  2. Let Z^*=MSB_d(CIPH_K^{-1}(C_n)), and
+Addendum,_2/37 Crypto.Cts.decrypt1, Crypto.Cts.parts, Crypto.Cts.decryptBits
+  Let C_{n-1}=C_{n-1}^*||Z^{**}.
+Addendum,_2/38 Crypto.Cts.decrypt1, Crypto.Cts.parts, Crypto.Cts.decryptBits
+  Note that if C_{n-1}^* is a complete block, then Z^{**} is the empty
+Addendum,_2/40 Crypto.Cts.decrypt1, Crypto.Cts.parts, Crypto.Cts.decryptBits
+  Apply CBC decryption to (C_1, C_2, …, C_{n-1}) with initialization
+Addendum,_2/41 Crypto.Cts.decrypt1, Crypto.Cts.parts, Crypto.Cts.decryptBits
+  5. Let P_n^*=C_{n-1}^* ⊕ Z^*.
+Addendum,_2/42 Crypto.Cts.decrypt1, Crypto.Cts.parts, Crypto.Cts.decryptBits
+  6. Return P_1||P_2||…||P_{n-1}||P_n^*.
+Addendum,_2/43 Crypto.Cts.decrypt1, Crypto.Cts.parts, Crypto.Cts.decryptBits
+  When C_{n-1}^* is a complete block, CBC-CS1-Decrypt is equivalent to CBC
+Addendum,_2/44 Crypto.Cts.decrypt1, Crypto.Cts.parts, Crypto.Cts.decryptBits
+  Diagram:
 Addendum,_2/45 head
   Figure 2 below illustrates the CBC-CS1-Decrypt algorithm for the case
 Addendum,_2/46 reader
   As in the previous diagram, the bolded rectangles contain the inputs and
+Addendum,_2/47 Crypto.Cts.decrypt1, Crypto.Cts.parts, Crypto.Cts.decryptBits
+  C_{n-1}^* Z^{**}
+Addendum,_2/48 Crypto.Cts.decrypt1, Crypto.Cts.parts, Crypto.Cts.decryptBits
+  C_1 C_2 C_{n-1} C_n
+Addendum,_2/49 Crypto.Cts.decrypt1, Crypto.Cts.parts, Crypto.Cts.decryptBits
+  CIPH_K^{-1} CIPH_K^{-1} CIPH_K^{-1} CIPH_K^{-1}
+Addendum,_2/50 Crypto.Cts.decrypt1, Crypto.Cts.parts, Crypto.Cts.decryptBits
+  …
+Addendum,_2/51 Crypto.Cts.decrypt1, Crypto.Cts.parts, Crypto.Cts.decryptBits
+  IV ⊕ ⊕ ⊕ Z^* Z^{**}
+Addendum,_2/52 Crypto.Cts.decrypt1, Crypto.Cts.parts, Crypto.Cts.decryptBits
+  P_1 P_2 P_{n-1} ⊕
+Addendum,_2/53 Crypto.Cts.decrypt1, Crypto.Cts.parts, Crypto.Cts.decryptBits
+  P_n^*
+Addendum,_2/54 Crypto.Cts.decrypt1, Crypto.Cts.parts, Crypto.Cts.decryptBits
+  Figure 2: CBC-CS1-Decrypt
+Addendum,_3/1 Crypto.Cts.encryptBits
+  Algorithm: CBC-CS2-Encrypt
+Addendum,_3/2 Crypto.Cts.encryptBits
+  Input: plaintext P, such that len(P) is valid; initialization vector IV;
+Addendum,_3/3 Crypto.Cts.encryptBits
+  Output: ciphertext C, such that len(C) = len(P).
+Addendum,_3/4 Crypto.Cts.encryptBits
+  Steps:
+Addendum,_3/6 Crypto.Cts.encryptBits
+  Let n be the smallest integer such that n⋅b≥len(P), let
+Addendum,_3/7 Crypto.Cts.encryptBits
+  a) P=P_1||P_2||…||P_{n-1}||P_n^*; and
+Addendum,_3/8 Crypto.Cts.encryptBits
+  b) P_1, P_2, … and P_{n-1} are complete blocks.
+Addendum,_3/9 Crypto.Cts.encryptBits
+  Consequently, len(P_n^*)=d, and 1≤d≤b, so that P_n^* is either a
+Addendum,_3/11 Crypto.Cts.encryptBits
+  Apply CBC-CS1-Encrypt to the plaintext P with initialization vector IV
+Addendum,_3/12 Crypto.Cts.encryptBits
+  3. If d=b, return C_1||C_2||…||C_{n-2} ||C_{n-1}^*||C_n; if d<b, return
 Addendum,_3/13 reader
   When P_n^* is a complete block, then CBC-CS2-Encrypt, like
 Addendum,_3/14 reader
   When P_n^* is a partial block, then CBC-CS2-Encrypt and CBC-CS1-Encrypt
+Addendum,_3/15 Crypto.Cts.decryptBits, Crypto.Cts.parts
+  Algorithm: CBC-CS2-Decrypt
+Addendum,_3/16 Crypto.Cts.decryptBits, Crypto.Cts.parts
+  Input: ciphertext C, such that len(C) is valid; initialization vector IV;
+Addendum,_3/17 Crypto.Cts.decryptBits, Crypto.Cts.parts
+  Output: plaintext P, such that len(P)=len(C).
+Addendum,_3/18 Crypto.Cts.decryptBits, Crypto.Cts.parts
+  Steps:
+Addendum,_3/20 Crypto.Cts.decryptBits, Crypto.Cts.parts
+  Let n be the smallest integer such that n⋅b≥len(C), let
+Addendum,_3/21 Crypto.Cts.decryptBits, Crypto.Cts.parts
+  a) C=C_1||C_2||…||C_{n-2} ||C_{n-1}||C_n^*;
+Addendum,_3/22 Crypto.Cts.decryptBits, Crypto.Cts.parts
+  b) C_{n-1} is a complete block; and
+Addendum,_3/23 Crypto.Cts.decryptBits, Crypto.Cts.parts
+  c) If n>2, then C_{1,}…,C_{n-2}, are complete blocks.
+Addendum,_3/24 Crypto.Cts.decryptBits, Crypto.Cts.parts
+  Consequently, len(C_n^*)=d, and 1 ≤ d ≤ b, so that C_n^* is either a
+Addendum,_3/26 Crypto.Cts.decryptBits, Crypto.Cts.parts
+  If d=b, i.e., C_n^* is a complete block, then apply CBC-CS1-Decrypt to C
+Addendum,_3/28 Crypto.Cts.decryptBits, Crypto.Cts.parts
+  If d<b, i.e., C_n^* is a partial block, then let C′=
+Addendum,_3/30 Crypto.Cts.decryptBits, Crypto.Cts.parts
+  Apply CBC-CS1-Decrypt to C′, and return the result, P.
 Addendum,_3/31 reader
   Note that in Step 3, C_n^* precedes C_{n-1} in order to undo the
+Addendum,_4/1 Crypto.Cts.encryptBits
+  Algorithm: CBC-CS3-Encrypt
+Addendum,_4/2 Crypto.Cts.encryptBits
+  Input: plaintext P, such that len(P) is valid; initialization vector IV;
+Addendum,_4/3 Crypto.Cts.encryptBits
+  Output: ciphertext C, such that len(C)=len(P).
+Addendum,_4/4 Crypto.Cts.encryptBits
+  Steps:
+Addendum,_4/6 Crypto.Cts.encryptBits
+  Apply CBC-CS1-Encrypt to the plaintext P with initialization vector IV
+Addendum,_4/7 Crypto.Cts.encryptBits
+  2. Return C_1||C_2||…||C_{n-2}||C_n||C_{n-1}^*.
 Addendum,_4/8 reader
   Note that in Step 2, C_{n-1}^* and C_n are unconditionally swapped, i.e.,
 Addendum,_4/9 reader
   In the other case, i.e., when C_{n-1}^* is a nonempty partial block,
+Addendum,_4/10 Crypto.Cts.decryptBits, Crypto.Cts.parts
+  Algorithm: CBC-CS3-Decrypt
+Addendum,_4/11 Crypto.Cts.decryptBits, Crypto.Cts.parts
+  Input: ciphertext C, such that len(C) is valid; initialization vector IV;
+Addendum,_4/12 Crypto.Cts.decryptBits, Crypto.Cts.parts
+  Output: plaintext P, such that len(P)=len(C).
+Addendum,_4/13 Crypto.Cts.decryptBits, Crypto.Cts.parts
+  Steps:
+Addendum,_4/15 Crypto.Cts.decryptBits, Crypto.Cts.parts
+  Let n be the smallest integer such that n⋅b≥len(C), let
+Addendum,_4/16 Crypto.Cts.decryptBits, Crypto.Cts.parts
+  a) C=C_1||C_2||…||C_{n-2} ||C_{n-1}||C_n^*;
+Addendum,_4/17 Crypto.Cts.decryptBits, Crypto.Cts.parts
+  b) C_{n-1} is a complete block; and
+Addendum,_4/18 Crypto.Cts.decryptBits, Crypto.Cts.parts
+  c) If n>2, then C_{1,}…,C_{n-2}, are complete blocks.
+Addendum,_4/19 Crypto.Cts.decryptBits, Crypto.Cts.parts
+  Consequently, len(C_n^*)=d, and 1≤d≤b, so that C_n^* is either a
+Addendum,_4/21 Crypto.Cts.decryptBits, Crypto.Cts.parts
+  Apply the CBC-CS1-Decrypt algorithm with initialization vector IV and key
 Addendum,_4/22 reader
   Note that in Step 2, C_n^* precedes C_{n-1} in order to undo the
+Addendum,_4/23 head
+  References
 Addendum,_4/24 reader
   [1] Dworkin, M., NIST Special Publication 800-38A, 2001 Edition:
 Addendum,_4/25 reader
@@ -244,6 +402,8 @@ Addendum,_4/30 reader
   P_n^* The last block of the plaintext, which may be a partial block.
 4.2.1/17 reader
   T_j The j^{th} counter block.
+4.2.2/1 reader
+  X | Y The concatenation of two bit strings X and Y.
 4.2.2/2 reader
   X ⊕ Y The bitwise exclusive-OR of two bit strings X and Y of the same
 4.2.2/3 reader
@@ -254,6 +414,8 @@ Addendum,_4/30 reader
   LSB_m(X) The bit string consisting of the m least significant bits of the
 4.2.2/6 reader
   MSB_m(X) The bit string consisting of the m most significant bits of the
+4.2.2/7 Crypto.ofNatBE
+  [x]_m The binary representation of the non-negative integer x, in m bits,
 5.1/1 reader
   This recommendation assumes that a FIPS-approved symmetric key block
 5.1/2 reader
@@ -280,6 +442,8 @@ Addendum,_4/30 reader
   For the ECB and CBC modes, the total number of bits in the plaintext must
 5.2/3 reader
   The plaintext consists of a sequence of n bit strings, each with bit
+5.2/4 Crypto.Cfb.encrypt, Crypto.Cfb.encryptBits
+  For the CFB mode, the total number of bits in the plaintext must be a
 5.2/5 reader
   The plaintext consists of a sequence of n bit strings, each with bit
 5.2/6 reader
@@ -302,10 +466,34 @@ Addendum,_4/30 reader
   The IV need not be secret; however, for the CBC and CFB modes, the IV for
 5.3/4 reader
   The generation of IVs is discussed in Appendix C.
+5.4/1 Crypto.Test.Symmetric.strings_of_bits
+  The concatenation operation on bit strings is denoted | ; for example,
+5.4/2 Crypto.Test.Symmetric.strings_of_bits
+  Given bit strings of equal length, the exclusive-OR operation, denoted
+5.4/3 Crypto.Test.Symmetric.strings_of_bits
+  Thus, 10011 ⊕ 10101= 00110, for example.
+5.4/4 Crypto.Test.Symmetric.strings_of_bits
+  The functions LSB_s and MSB_s return the s least significant bits and the
+5.4/5 Crypto.Test.Symmetric.strings_of_bits
+  For example, LSB_3(111011010) = 010, and MSB_4(111011010) = 1110.
+5.4/6 Crypto.Test.Symmetric.strings_of_bits
+  Given a positive integer m and a non-negative (decimal) integer x that is
+5.4/7 Crypto.Test.Symmetric.strings_of_bits
+  For example, [45]_8 = 00101101.
 6/1 reader
   The mathematical specifications of the five modes are given in Sections
+6.1/1 Crypto.Ecb.blocks, Crypto.Ecb.encrypt
+  The Electronic Codebook (ECB) mode is a confidentiality mode that
 6.1/2 head
   The Electronic Codebook (ECB) mode is defined as follows:
+6.1/5 Crypto.Ecb.blocks, Crypto.Ecb.encrypt
+  In ECB encryption, the forward cipher function is applied directly and
+6.1/6 Crypto.Ecb.blocks, Crypto.Ecb.encrypt
+  The resulting sequence of output blocks is the ciphertext.
+6.1/7 Crypto.Ecb.decrypt
+  In ECB decryption, the inverse cipher function is applied directly and
+6.1/8 Crypto.Ecb.decrypt
+  The resulting sequence of output blocks is the plaintext.
 6.1/9 reader
   ECB Encryption ECB Decryption
 6.1/10 reader
@@ -378,12 +566,22 @@ Addendum,_4/30 reader
   The value of s is sometimes incorporated into the name of the mode, e.g.,
 6.3/6 head
   The CFB mode is defined as follows:
+6.3/10 Crypto.Cfb.encryptSegments, Crypto.Cfb.encryptList
+  In CFB encryption, the first input block is the IV, and the forward
+6.3/11 Crypto.Cfb.encryptSegments, Crypto.Cfb.encryptList
+  The first ciphertext segment is produced by exclusive-ORing the first
 6.3/12 reader
   (The remaining b-s bits of the first output block are discarded.)
+6.3/13 Crypto.Cfb.encryptSegments, Crypto.Cfb.encryptList
+  The b-s least significant bits of the IV are then concatenated with the s
 6.3/14 reader
   An alternative description of the formation of the second input block is
 6.3/15 reader
   The process is repeated with the successive input blocks until a
+6.3/16 Crypto.Cfb.encryptSegments, Crypto.Cfb.encryptList
+  In general, each successive input block is enciphered to produce an
+6.3/17 Crypto.Cfb.encryptSegments, Crypto.Cfb.encryptList
+  The s most significant bits of each output block are exclusive-ORed with
 6.3/18 reader
   Each ciphertext segment (except the last one) is “fed back” into the
 6.3/19 reader
@@ -428,6 +626,10 @@ Addendum,_4/30 reader
   D E C R YP T E N C R YP T
 6.3/39 reader
   the s most significant bits of the previous ciphertext.
+6.3/40 Crypto.Cfb.decryptSegments, Crypto.Cfb.decryptList
+  The forward cipher function is applied to each input block to produce the
+6.3/41 Crypto.Cfb.decryptSegments, Crypto.Cfb.decryptList
+  The s most significant bits of the output blocks are exclusive-ORed with
 6.3/42 reader
   In CFB encryption, like CBC encryption, the input block to each forward
 6.3/43 reader
@@ -438,6 +640,30 @@ Addendum,_4/30 reader
   The Output Feedback (OFB) mode is a confidentiality mode that features
 6.4/2 out it says what others may consider
   The OFB mode requires that the IV is a nonce, i.e., the IV must be unique
+6.4/5 Crypto.Ofb.keyStream, Crypto.Ofb.applyBits
+  In OFB encryption, the IV is transformed by the forward cipher function
+6.4/6 Crypto.Ofb.keyStream, Crypto.Ofb.applyBits
+  The first output block is exclusive-ORed with the first plaintext block
+6.4/7 Crypto.Ofb.keyStream, Crypto.Ofb.applyBits
+  The forward cipher function is then invoked on the first output block to
+6.4/8 Crypto.Ofb.keyStream, Crypto.Ofb.applyBits
+  The second output block is exclusive-ORed with the second plaintext block
+6.4/9 Crypto.Ofb.keyStream, Crypto.Ofb.applyBits
+  Thus, the successive output blocks are produced from applying the forward
+6.4/10 Crypto.Ofb.keyStream, Crypto.Ofb.applyBits
+  For the last block, which may be a partial block of u bits, the most
+6.4/11 Crypto.Ofb.keyStream, Crypto.Ofb.applyBits
+  In OFB decryption, the IV is transformed by the forward cipher function
+6.4/12 Crypto.Ofb.keyStream, Crypto.Ofb.applyBits
+  The first output block is exclusive-ORed with the first ciphertext block
+6.4/13 Crypto.Ofb.keyStream, Crypto.Ofb.applyBits
+  The first output block is then transformed by the forward cipher function
+6.4/14 Crypto.Ofb.keyStream, Crypto.Ofb.applyBits
+  The second output block is exclusive-ORed with the second ciphertext
+6.4/15 Crypto.Ofb.keyStream, Crypto.Ofb.applyBits
+  Thus, the successive output blocks are produced from applying the forward
+6.4/16 Crypto.Ofb.keyStream, Crypto.Ofb.applyBits
+  For the last block, which may be a partial block of u bits, the most
 6.4/31 head
   Figure 4: The OFB Mode
 6.4/32 reader
@@ -744,6 +970,22 @@ E/9 reader
   However, the Triple DES algorithm, i.e., TDEA, as described above, may be
 E/10 reader
   One of the resulting modes of Triple DES is new, i.e., not specified in
+F/1 reader
+  In this appendix, three examples are provided for each of the modes in
+F/2 reader
+  Some intermediate results are presented.
+F/3 reader
+  For the five confidentiality modes, examples are provided for both
+F/4 reader
+  Examples are provided for 1-bit, 8-bit, and 128 bit CFB.
+F/5 reader
+  The plaintext for all but two of these examples is equivalent to the
+F/6 reader
+  6bc1bee22e409f96e93d7e117393172a ae2d8a571e03ac9c9eb76fac45af8e51
+F/7 reader
+  For the example of 1-bit CFB, the plaintext is the first 16 bits in the
+F/8 reader
+  All strings are presented in hexadecimal notation, except in the example
 F.1.1/1 Crypto.Test.Examples.Modes.ecb_encrypt_128
   Key 2b7e151628aed2a6abf7158809cf4f3c Block #1 Plaintext
 F.1.2/1 Crypto.Test.Examples.Modes.ecb_decrypt_128
@@ -769,6 +1011,54 @@ F.2.5/1 Crypto.Test.Examples.Modes.cbc_encrypt_256
 F.2.5/2 Crypto.Test.Examples.Modes.cbc_encrypt_256
   1f352c073b6108d72d9810a30914dff4 IV 000102030405060708090a0b0c0d0e0f
 F.2.6/1 Crypto.Test.Examples.Modes.cbc_decrypt_256
+  Key 603deb1015ca71be2b73aef0857d7781 1f352c073b6108d72d9810a30914dff4 IV
+F.3.1/1 Crypto.Cfb.encryptBits
+  Key 2b7e151628aed2a6abf7158809cf4f3c IV 000102030405060708090a0b0c0d0e0f
+F.3.2/1 Crypto.Cfb.decryptBits
+  Key 2b7e151628aed2a6abf7158809cf4f3c IV 000102030405060708090a0b0c0d0e0f
+F.3.3/1 Crypto.Cfb.encryptBits
+  Key 8e73b0f7da0e6452c810f32b809079e562f8ead2522c6b7b IV
+F.3.4/1 Crypto.Cfb.decryptBits
+  Key 8e73b0f7da0e6452c810f32b809079e562f8ead2522c6b7b IV
+F.3.5/1 Crypto.Cfb.encryptBits
+  Key 603deb1015ca71be2b73aef0857d7781 1f352c073b6108d72d9810a30914dff4 IV
+F.3.6/1 Crypto.Cfb.decryptBits
+  Key 603deb1015ca71be2b73aef0857d7781 1f352c073b6108d72d9810a30914dff4 IV
+F.3.7/1 Crypto.Cfb.encrypt, Crypto.Cfb.encryptBits
+  Key 2b7e151628aed2a6abf7158809cf4f3c IV 000102030405060708090a0b0c0d0e0f
+F.3.8/1 Crypto.Cfb.decrypt, Crypto.Cfb.decryptBits
+  Key 2b7e151628aed2a6abf7158809cf4f3c IV 000102030405060708090a0b0c0d0e0f
+F.3.9/1 Crypto.Cfb.encrypt, Crypto.Cfb.encryptBits
+  Key 8e73b0f7da0e6452c810f32b809079e562f8ead2522c6b7b IV
+F.3.10/1 Crypto.Cfb.decrypt, Crypto.Cfb.decryptBits
+  Key 8e73b0f7da0e6452c810f32b809079e562f8ead2522c6b7b IV
+F.3.11/1 Crypto.Cfb.encrypt, Crypto.Cfb.encryptBits
+  Key 603deb1015ca71be2b73aef0857d7781 1f352c073b6108d72d9810a30914dff4 IV
+F.3.12/1 Crypto.Cfb.decrypt, Crypto.Cfb.decryptBits
+  Key 603deb1015ca71be2b73aef0857d7781 1f352c073b6108d72d9810a30914dff4 IV
+F.3.13/1 Crypto.Cfb.encrypt, Crypto.Cfb.encryptBits
+  Key 2b7e151628aed2a6abf7158809cf4f3c IV 000102030405060708090a0b0c0d0e0f
+F.3.14/1 Crypto.Cfb.decrypt, Crypto.Cfb.decryptBits
+  Key 2b7e151628aed2a6abf7158809cf4f3c IV 000102030405060708090a0b0c0d0e0f
+F.3.15/1 Crypto.Cfb.encrypt, Crypto.Cfb.encryptBits
+  Key 8e73b0f7da0e6452c810f32b809079e562f8ead2522c6b7b IV
+F.3.16/1 Crypto.Cfb.decrypt, Crypto.Cfb.decryptBits
+  Key 8e73b0f7da0e6452c810f32b809079e562f8ead2522c6b7b IV
+F.3.17/1 Crypto.Cfb.encrypt, Crypto.Cfb.encryptBits
+  Key 603deb1015ca71be2b73aef0857d7781 1f352c073b6108d72d9810a30914dff4 IV
+F.3.18/1 Crypto.Cfb.decrypt, Crypto.Cfb.decryptBits
+  Key 603deb1015ca71be2b73aef0857d7781 1f352c073b6108d72d9810a30914dff4 IV
+F.4.1/1 Crypto.Ofb.applyBits
+  Key 2b7e151628aed2a6abf7158809cf4f3c IV 000102030405060708090a0b0c0d0e0f
+F.4.2/1 Crypto.Ofb.applyBits
+  Key 2b7e151628aed2a6abf7158809cf4f3c IV 000102030405060708090a0b0c0d0e0f
+F.4.3/1 Crypto.Ofb.applyBits
+  Key 8e73b0f7da0e6452c810f32b809079e562f8ead2522c6b7b IV
+F.4.4/1 Crypto.Ofb.applyBits
+  Key 8e73b0f7da0e6452c810f32b809079e562f8ead2522c6b7b IV
+F.4.5/1 Crypto.Ofb.applyBits
+  Key 603deb1015ca71be2b73aef0857d7781 1f352c073b6108d72d9810a30914dff4 IV
+F.4.6/1 Crypto.Ofb.applyBits
   Key 603deb1015ca71be2b73aef0857d7781 1f352c073b6108d72d9810a30914dff4 IV
 F.5.1/1 Crypto.Test.Examples.Modes.ctr_encrypt_128
   Key 2b7e151628aed2a6abf7158809cf4f3c Init. Counter

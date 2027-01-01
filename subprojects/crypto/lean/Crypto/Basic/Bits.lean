@@ -15,6 +15,7 @@ structure Bits where
   bytes : ByteArray
   /-- How many bits of the last byte are not part of it: at most 7, and 0 when there is no byte. -/
   unused : Nat := 0
+deriving DecidableEq
 
 namespace Bits
 

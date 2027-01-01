@@ -66,6 +66,8 @@
   These bit-ordering conventions follow the conventions established in Sec.
 2/6 reader
   Character strings appear in this document in double-quotes.
+2/7 Crypto.Sha3.BitString.ofBytes
+  Character strings are interpreted as bit strings whose length is a
 2.1/1 reader
   Bit A binary digit: 0 or 1.
 2.1/2 reader
@@ -132,8 +134,20 @@
   Two internal functions, left_encode and right_encode, are defined to
 2.3.1/2 reader
   Both functions can encode integers up to an extremely large maximum,
+2.3.1/3 Crypto.Sha3.leftEncode, Crypto.Sha3.bytesOf
+  left_encode(x) encodes the integer x as a byte string in a way that can
+2.3.1/4 Crypto.Sha3.rightEncode, Crypto.Sha3.bytesOf
+  right_encode(x) encodes the integer x as a byte string in a way that can
 2.3.1/5 head
   Using the function enc_8() to encode the individual bytes, these two
+2.3.1/9 Crypto.Sha3.leftEncode, Crypto.Sha3.bytesOf
+  Let n be the smallest positive integer for which 2^{8n} > x.
+2.3.1/11 Crypto.Sha3.leftEncode, Crypto.Sha3.bytesOf
+  Let x_1, x_2,…, x_n be the base-256 encoding of x satisfying: x = ∑
+2.3.1/18 Crypto.Sha3.rightEncode, Crypto.Sha3.bytesOf
+  Let n be the smallest positive integer for which 2^{8n} > x.
+2.3.1/20 Crypto.Sha3.rightEncode, Crypto.Sha3.bytesOf
+  Let x_1, x_2, …, x_n be the base-256 encoding of x satisfying: x = ∑
 2.3.1/24 reader
   As an example, right_encode(0) will yield 00000000 10000000, and
 2.3.2/1 head
@@ -142,20 +156,60 @@
   As an example, encode_string(S) where S is the empty string "" will yield
 2.3.2/6 reader
   Note that if the bit string S is not byte-oriented (i.e., len(S) is not a
+2.3.2/7 reader
+  However, if len(S) is a multiple of 8, then the length of the output of
+2.3.3/1 Crypto.Sha3.bytepad
+  The bytepad(X, w) function prepends an encoding of the integer w to an
 2.3.3/2 head
   The definition of bytepad() is as follows:
+2.3.4/1 out nothing that a browser or Node does reaches it
+  Let parameters a and b be non-negative integers that denote a specific
+2.3.4/2 out nothing that a browser or Node does reaches it
+  More precisely, the substring function operates as defined below.
 2.3.4/3 reader
   Note that all bit positions in the input and output strings are indexed
+2.3.4/4 out nothing that a browser or Node does reaches it
+  Thus, the first bit in a string is in position 0, and the last bit in an
 2.3.4/5 head
   substring(X, a, b):
+2.3.4/7 out nothing that a browser or Node does reaches it
+  If a ≥ b or a ≥ len(X): return the empty string.
+2.3.4/9 out nothing that a browser or Node does reaches it
+  Else if b ≤ len(X): return the bits of X from position a to position
+2.3.4/11 out nothing that a browser or Node does reaches it
+  Else: return the bits of X from position a to position len(X)−1,
 3.1/1 reader
   The two variants of cSHAKE—cSHAKE128 and cSHAKE256—are defined in
 3.2/1 head
   Both cSHAKE functions take four parameters:
+3.2/2 Crypto.Sha3.cshake
+  • X is the main input bit string.
+3.2/3 Crypto.Sha3.cshake
+  It may be of any length^3, including zero.
+3.2/4 Crypto.Sha3.cshake
+  • L is an integer representing the requested output length^4 in bits.
+3.2/5 Crypto.Sha3.cshake
+  • N is a function-name bit string, used by NIST to define functions
+3.2/6 Crypto.Sha3.cshake
+  When no function other than cSHAKE is desired, N is set to the empty
+3.2/7 Crypto.Sha3.cshake
+  • S is a customization bit string.
+3.2/8 Crypto.Sha3.cshake
+  The user selects this string to define a variant of the function.
+3.2/9 Crypto.Sha3.cshake
+  When no customization is desired, S is set to the empty string^5.
 3.2/10 reader
   An implementation of cSHAKE may reasonably support only input strings and
+3.2/11 Crypto.Sha3.cshake
+  When N and S are both empty strings, cSHAKE(X, L, N, S) is equivalent to
+3.2/12 Crypto.Sha3.cshake
+  Thus,
+3.2/13 Crypto.Sha3.cshake
+  cSHAKE128(X, L, "", "") = SHAKE128(X, L) and cSHAKE256(X, L, "", "") =
 3.2/14 head
   cSHAKE is designed so that for any two instances:
+3.2/15 Crypto.Sha3.cshake
+  cSHAKE(X1, L1, N1, S1) and cSHAKE(X1, L1, N2, S2),
 3.2/16 reader
   ^3 When a string is specified to be “of any length” in this document,
 3.2/17 reader
@@ -176,6 +230,8 @@
   Note that this includes the case where N1 and S1 are empty strings.
 3.2/25 reader
   That is, cSHAKE with any customization is domain-separated from the
+3.3/1 Crypto.Sha3.cshake
+  cSHAKE is defined in terms of SHAKE or KECCAK[c], as follows: it either
 3.3/10 reader
   Note that the numbers 168 and 136 are rates (in bytes) of the KECCAK[256]
 3.4/1 reader
@@ -220,14 +276,34 @@
   Nonetheless, for most applications, both variants can support any
 4.2/1 head
   Both KMAC functions take the following parameters:
+4.2/2 Crypto.Sha3.kmac
+  • K is a key bit string of any length^7, including zero.
+4.2/3 Crypto.Sha3.kmac
+  • X is the main input bit string.
+4.2/4 Crypto.Sha3.kmac
+  It may be of any length, including zero.
+4.2/5 Crypto.Sha3.kmac
+  • L is an integer representing the requested output length^8 in bits.
+4.2/6 Crypto.Sha3.kmac
+  • S is an optional customization bit string of any length, including
+4.2/7 Crypto.Sha3.kmac
+  If no customization is desired, S is set to the empty string.
+4.3/1 Crypto.Sha3.kmac
+  KMAC concatenates a padded version of the key K with the input X and an
+4.3/7 Crypto.Sha3.kmac
+  Approved uses of KMAC require the length of K to be at least the required
 4.3/9 reader
   Note that there is a limit of 2^{2040}−1 bits of output from this
+4.3/10 Crypto.Sha3.kmac
+  ^9 Note that in binary representation, bytes are written with the
 4.3/15 reader
   Note that the numbers 168 and 136 are rates (in bytes) of the KECCAK[256]
 4.3.1/1 reader
   Some applications of KMAC may not know the number of output bits they
 4.3.1/2 reader
   For these applications, KMAC can also be used as a XOF (i.e., the output
+4.3.1/3 Crypto.Sha3.kmac
+  When used as a XOF, KMAC is computed by setting the encoded output length
 4.3.1/4 reader
   Conceptually, KMAC in XOF mode produces an infinite-length output string,
 4.3.1/5 head
@@ -250,6 +326,8 @@
   Additionally, implementations intended for only a specific, limited use
 7.2/5 reader
   For example, an implementation of TupleHash256 used only to process a
+7.2/6 Crypto.Sha3.cshake, Crypto.Sha3.kmac
+  If it is possible for an implementation of one of these functions to be
 8.1/1 reader
   cSHAKE, KMAC, TupleHash, and ParallelHash are all defined for two claimed
 8.1/2 reader
@@ -354,8 +432,202 @@ A/4 reader
   These definitions are exactly equivalent to the definitions made in terms
 A/5 reader
   4, 5, and 6.
+A/6 Crypto.Sha3.kmac, Crypto.Sha3.cshake
+  KMAC128(K, X, L, S):
+A/7 Crypto.Sha3.kmac, Crypto.Sha3.cshake
+  Validity Conditions: len(K) < 2^{2040} and 0 ≤ L < 2^{2040} and len(S)
+A/8 Crypto.Sha3.kmac, Crypto.Sha3.cshake
+  1. newX = bytepad(encode_string(K), 168) || X || right_encode(L).
+A/9 Crypto.Sha3.kmac, Crypto.Sha3.cshake
+  2. T = bytepad(encode_string(“KMAC”) || encode_string(S), 168).
+A/10 Crypto.Sha3.kmac, Crypto.Sha3.cshake
+  3. return KECCAK[256](T || newX || 00, L).
+A/11 Crypto.Sha3.kmac, Crypto.Sha3.cshake
+  KMAC256(K, X, L, S):
+A/12 Crypto.Sha3.kmac, Crypto.Sha3.cshake
+  Validity Conditions: len(K) < 2^{2040} and 0 ≤ L < 2^{2040} and len(S)
+A/13 Crypto.Sha3.kmac, Crypto.Sha3.cshake
+  1. newX = bytepad(encode_string(K), 136) || X || right_encode(L).
+A/14 Crypto.Sha3.kmac, Crypto.Sha3.cshake
+  2. T = bytepad(encode_string(“KMAC”) || encode_string(S), 136).
+A/15 Crypto.Sha3.kmac, Crypto.Sha3.cshake
+  3. return KECCAK[512](T || newX || 00, L).
+A/16 Crypto.Sha3.kmac, Crypto.Sha3.cshake
+  KMACXOF128(K, X, L, S):
+A/17 Crypto.Sha3.kmac, Crypto.Sha3.cshake
+  Validity Conditions: len(K) < 2^{2040} and 0 ≤ L and len(S) < 2^{2040}
+A/18 Crypto.Sha3.kmac, Crypto.Sha3.cshake
+  1. newX = bytepad(encode_string(K), 168) || X || right_encode(0).
+A/19 Crypto.Sha3.kmac, Crypto.Sha3.cshake
+  2. T = bytepad(encode_string(“KMAC”) || encode_string(S), 168).
+A/20 Crypto.Sha3.kmac, Crypto.Sha3.cshake
+  3. return KECCAK[256](T || newX || 00, L).
+A/21 Crypto.Sha3.kmac, Crypto.Sha3.cshake
+  KMACXOF256(K, X, L, S):
+A/22 Crypto.Sha3.kmac, Crypto.Sha3.cshake
+  Validity Conditions: len(K) <2^{2040} and 0 ≤ L and len(S) < 2^{2040}
+A/23 Crypto.Sha3.kmac, Crypto.Sha3.cshake
+  1. newX = bytepad(encode_string(K), 136) || X || right_encode(0).
+A/24 Crypto.Sha3.kmac, Crypto.Sha3.cshake
+  2. T = bytepad(encode_string(“KMAC”) || encode_string(S), 136).
+A/25 Crypto.Sha3.kmac, Crypto.Sha3.cshake
+  3. return KECCAK[512](T || newX || 00, L).
+A/26 out nothing that a browser or Node does reaches it
+  TupleHash128(X, L, S):
+A/27 out nothing that a browser or Node does reaches it
+  Validity Conditions: 0 ≤ L < 2^{2040} and len(S) < 2^{2040}
+A/28 out nothing that a browser or Node does reaches it
+  1. z = "".
+A/29 out nothing that a browser or Node does reaches it
+  2. n = the number of input strings in the tuple X.
+A/30 out nothing that a browser or Node does reaches it
+  3. for i = 1 to n: z = z || encode_string(X[i]).
+A/31 out nothing that a browser or Node does reaches it
+  4. newX = z || right_encode(L).
+A/32 out nothing that a browser or Node does reaches it
+  5. T = bytepad(encode_string(“TupleHash”) || encode_string(S), 168).
+A/33 out nothing that a browser or Node does reaches it
+  6. return KECCAK[256](T || newX || 00, L).
+A/34 out nothing that a browser or Node does reaches it
+  TupleHash256(X, L, S):
+A/35 out nothing that a browser or Node does reaches it
+  Validity Conditions: 0 ≤ L < 2^{2040} and len(S) < 2^{2040}
+A/36 out nothing that a browser or Node does reaches it
+  1. z = "".
+A/37 out nothing that a browser or Node does reaches it
+  2. n = the number of input strings in the tuple X.
+A/38 out nothing that a browser or Node does reaches it
+  3. for i = 1 to n: z = z || encode_string(X[i]).
+A/39 out nothing that a browser or Node does reaches it
+  4. newX = z || right_encode(L).
+A/40 out nothing that a browser or Node does reaches it
+  5. T = bytepad(encode_string(“TupleHash”) || encode_string(S), 136).
+A/41 out nothing that a browser or Node does reaches it
+  6. return KECCAK[512](T || newX || 00, L).
+A/42 out nothing that a browser or Node does reaches it
+  TupleHashXOF128(X, L, S):
+A/43 out nothing that a browser or Node does reaches it
+  Validity Conditions: 0 ≤ L and len(S) < 2^{2040}
+A/44 out nothing that a browser or Node does reaches it
+  1. z = "".
+A/45 out nothing that a browser or Node does reaches it
+  2. n = the number of input strings in the tuple X.
+A/46 out nothing that a browser or Node does reaches it
+  3. for i = 1 to n: z = z || encode_string(X[i]).
+A/47 out nothing that a browser or Node does reaches it
+  4. newX = z || right_encode(0).
+A/48 out nothing that a browser or Node does reaches it
+  5. T = bytepad(encode_string(“TupleHash”) || encode_string(S), 168).
+A/49 out nothing that a browser or Node does reaches it
+  6. return KECCAK[256](T || newX || 00, L).
+A/50 out nothing that a browser or Node does reaches it
+  TupleHashXOF256(X, L, S):
+A/51 out nothing that a browser or Node does reaches it
+  Validity Conditions: 0 ≤ L and len(S) < 2^{2040}
+A/52 out nothing that a browser or Node does reaches it
+  1. z = "".
+A/53 out nothing that a browser or Node does reaches it
+  2. n = the number of input strings in the tuple X.
+A/54 out nothing that a browser or Node does reaches it
+  3. for i = 1 to n: z = z || encode_string(X[i]).
+A/55 out nothing that a browser or Node does reaches it
+  4. newX = z || right_encode(0).
+A/56 out nothing that a browser or Node does reaches it
+  5. T = bytepad(encode_string(“TupleHash”) || encode_string(S), 136).
+A/57 out nothing that a browser or Node does reaches it
+  6. return KECCAK[512](T || newX || 00, L).
+A/58 out nothing that a browser or Node does reaches it
+  ParallelHash128(X, B, L, S):
+A/59 out nothing that a browser or Node does reaches it
+  Validity Conditions: 0 < B < 2^{2040} and ⌈ len(X)/B ⌉ < 2^{2040} and
+A/60 out nothing that a browser or Node does reaches it
+  0 ≤ L < 2^{2040} and len(S) < 2^{2040}
+A/61 out nothing that a browser or Node does reaches it
+  1. n = ⌈ (len(X)/8) / B ⌉.
+A/62 out nothing that a browser or Node does reaches it
+  2. z = left_encode(B).
+A/63 out nothing that a browser or Node does reaches it
+  3. for i = 0 to n−1: z = z || KECCAK[256]( substring(X, i*B*8,
+A/64 out nothing that a browser or Node does reaches it
+  4. z = z || right_encode(n) || right_encode(L).
+A/65 out nothing that a browser or Node does reaches it
+  5. newX = z.
+A/66 out nothing that a browser or Node does reaches it
+  6. T = bytepad(encode_string(“ParallelHash”) || encode_string(S),
+A/67 out nothing that a browser or Node does reaches it
+  7. return KECCAK[256](T || newX || 00, L).
+A/68 out nothing that a browser or Node does reaches it
+  ParallelHash256(X, B, L, S):
+A/69 out nothing that a browser or Node does reaches it
+  Validity Conditions: 0 < B < 2^{2040} and ⌈ len(X)/B ⌉ < 2^{2040} and
+A/70 out nothing that a browser or Node does reaches it
+  0 ≤ L < 2^{2040} and len(S) < 2^{2040}
+A/71 out nothing that a browser or Node does reaches it
+  1. n = ⌈ (len(X)/8) / B ⌉.
+A/72 out nothing that a browser or Node does reaches it
+  2. z = left_encode(B).
+A/73 out nothing that a browser or Node does reaches it
+  3. for i = 0 to n−1: z = z || KECCAK[512]( substring(X, i*B*8,
+A/74 out nothing that a browser or Node does reaches it
+  4. z = z || right_encode(n) || right_encode(L).
+A/75 out nothing that a browser or Node does reaches it
+  5. newX = z.
+A/76 out nothing that a browser or Node does reaches it
+  6. T = bytepad(encode_string(“ParallelHash”) || encode_string(S),
+A/77 out nothing that a browser or Node does reaches it
+  7. return KECCAK[512](T || newX || 00, L).
+A/78 out nothing that a browser or Node does reaches it
+  ParallelHashXOF128(X, B, L, S):
+A/79 out nothing that a browser or Node does reaches it
+  Validity Conditions: 0 < B < 2^{2040} and ⌈ len(X)/B ⌉ < 2^{2040} and
+A/80 out nothing that a browser or Node does reaches it
+  0 ≤ L and len(S) < 2^{2040}
+A/81 out nothing that a browser or Node does reaches it
+  1. n = ⌈ (len(X)/8) / B ⌉.
+A/82 out nothing that a browser or Node does reaches it
+  2. z = left_encode(B).
+A/83 out nothing that a browser or Node does reaches it
+  3. for i = 0 to n−1: z = z || KECCAK[256]( substring(X, i*B*8,
+A/84 out nothing that a browser or Node does reaches it
+  4. z = z || right_encode(n) || right_encode(0).
+A/85 out nothing that a browser or Node does reaches it
+  5. newX = z.
+A/86 out nothing that a browser or Node does reaches it
+  6. T = bytepad(encode_string(“ParallelHash”) || encode_string(S),
+A/87 out nothing that a browser or Node does reaches it
+  7. return KECCAK[256](T || newX || 00, L).
+A/88 out nothing that a browser or Node does reaches it
+  ParallelHashXOF256(X, B, L, S):
+A/89 out nothing that a browser or Node does reaches it
+  Validity Conditions: 0 < B < 2^{2040} and ⌈ len(X)/B ⌉ < 2^{2040} and
+A/90 out nothing that a browser or Node does reaches it
+  0 ≤ L and len(S) < 2^{2040}
+A/91 out nothing that a browser or Node does reaches it
+  1. n = ⌈ (len(X)/8) / B ⌉.
+A/92 out nothing that a browser or Node does reaches it
+  2. z = left_encode(B).
+A/93 out nothing that a browser or Node does reaches it
+  3. for i = 0 to n−1: z = z || KECCAK[512]( substring(X, i*B*8,
+A/94 out nothing that a browser or Node does reaches it
+  4. z = z || right_encode(n) || right_encode(0).
+A/95 out nothing that a browser or Node does reaches it
+  5. newX = z.
+A/96 out nothing that a browser or Node does reaches it
+  6. T = bytepad(encode_string(“ParallelHash”) || encode_string(S),
+A/97 out nothing that a browser or Node does reaches it
+  7. return KECCAK[512](T || newX || 00, L).
+B/1 out nothing that a browser or Node does reaches it
+  XOFs, PRFs, and hash functions with variable-length output like cSHAKE,
 B/2 head
   In order to hash into an integer in the range 0..R−1, do the following:
+B/3 out nothing that a browser or Node does reaches it
+  1. Let k = ⌈ lg(R) ⌉ + 128.
+B/5 out nothing that a browser or Node does reaches it
+  Call the hash function with a requested length of at least k bits.
+B/6 out nothing that a browser or Node does reaches it
+  Let the resulting bit string be Z.
+B/8 out nothing that a browser or Node does reaches it
+  Let N = bits_to_integer(Z) mod R, where the bits_to_integer function is
 B/9 reader
   At the end of this process, the variable N contains an integer that is
 B/10 reader
@@ -370,6 +642,16 @@ B/14 reader
   This technique can be applied to SHAKE, cSHAKE, KMAC, TupleHash, or
 B/15 head
   The bits_to_integer function converts a bit string to an integer as
+B/16 out nothing that a browser or Node does reaches it
+  bits_to_integer (b_1, b_2,…, b_n):
+B/18 out nothing that a browser or Node does reaches it
+  Let (b_1, b_2,…, b_n) be the bits of a bit string from the most
+B/19 out nothing that a browser or Node does reaches it
+  2. x = ∑_{i=1}^n2^{(n-i)}b_{i.}
+B/20 out nothing that a browser or Node does reaches it
+  3. Return (x).
+B/21 out nothing that a browser or Node does reaches it
+  12
 B/22 reader
   In fact, the bound is slightly tighter than this.
 B/23 reader

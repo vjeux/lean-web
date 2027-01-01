@@ -265,7 +265,9 @@ private theorem size_sealKey {secret key sealed : ByteArray} (h : Handler.sealKe
   · next hmod =>
     simp only [Option.some.injEq] at henc
     subst henc
-    rw [Crypto.Cbc.size_encryptBlocks, ByteArray.size_empty, Nat.zero_add]
+    have size : Crypto.BlockType.size Crypto.Block = 16 := rfl
+    rw [size] at hmod
+    rw [Crypto.Cbc.size_encryptBlocks, ByteArray.size_empty, Nat.zero_add, size]
     omega
   · simp at henc
 

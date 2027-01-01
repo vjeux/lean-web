@@ -111,6 +111,15 @@ def Suffix.hash : Suffix := ⟨0b10, 2⟩
 /-- 1111, for the extendable-output functions (6.2). -/
 def Suffix.xof : Suffix := ⟨0b1111, 4⟩
 
+/-- 00, for cSHAKE and what is made of it (SP 800-185, 3.3). -/
+def Suffix.custom : Suffix := ⟨0b00, 2⟩
+
+/-- 11, for the two functions of 6.3. -/
+def Suffix.raw : Suffix := ⟨0b11, 2⟩
+
+/-- No bits: KECCAK[c] of a message by itself (5.2), which Node has as `keccak-224` to `keccak-512`. -/
+def Suffix.none : Suffix := ⟨0, 0⟩
+
 /-- The first `length` bits of a message, which has as many, its suffix, and the padding (5.1): a bit 1, the fewest bits 0 that make
 whole blocks of `rate` bytes, and a bit 1. -/
 def pad (rate : Nat) (message : ByteArray) (length : Nat) (suffix : Suffix) : ByteArray :=
@@ -140,6 +149,10 @@ def digest (size : Nat) (message : ByteArray) (length : Nat := 8 * message.size)
 /-- SHAKE128(M, d) (6.2): the first `d` bits of its output. -/
 def shake128 (message : ByteArray) (d : Nat) (length : Nat := 8 * message.size) : ByteArray :=
   keccak 168 .xof message length d
+
+/-- RawSHAKE128(J, d), and RawSHAKE256(J, d) for the rate of 136 bytes (6.3): the first `d` bits for an input of `length` bits. -/
+def rawShake (rate : Nat) (j : ByteArray) (d : Nat) (length : Nat := 8 * j.size) : ByteArray :=
+  keccak rate .raw j length d
 
 /-- SHAKE256(M, d) (6.2): the first `d` bits of its output. -/
 def shake256 (message : ByteArray) (d : Nat) (length : Nat := 8 * message.size) : ByteArray :=

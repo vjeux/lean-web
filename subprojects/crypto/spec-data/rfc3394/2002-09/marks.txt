@@ -60,6 +60,8 @@
   The extraction functions will be used to split the 128-bit output from
 2.2/1 reader
   The specification of the key wrap algorithm requires the use of the AES
+2.2/2 reader
+  The next three sections will describe the key wrap algorithm, the key
 2.2.1/1 Crypto.KeyWrap.wrap
   The inputs to the key wrapping process are the KEK and the plaintext to
 2.2.1/2 Crypto.KeyWrap.wrap
@@ -136,6 +138,10 @@
   In order to accommodate a set of alternatives that may evolve over time,
 3/1 reader
   NIST has assigned the following object identifiers to identify the key
+4/1 reader
+  The examples in this section were generated using the index-based
+4/2 reader
+  The use of this approach allows a straightforward software implementation
 4.1/1 Crypto.Test.Examples.KeyWrap.wrap_4_1
   Input: KEK: 000102030405060708090A0B0C0D0E0F Key Data:
 4.1/2 Crypto.Test.Examples.KeyWrap.wrap_4_1

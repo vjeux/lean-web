@@ -12,10 +12,27 @@
 # of what came after that version (spec 004 FR16). It is written by hand, and stays as long as the
 # run says the same.
 
+run aead_aes_siv_cmac
 run aes_cbc_pkcs5
+run aes_ccm
+run aes_cmac
 run aes_gcm
+run aes_gcm_siv
 run aes_gmac
+run aes_kwp
+run aes_siv_cmac
 run aes_wrap
+run aes_xts
+run aria_cbc_pkcs5
+run aria_ccm
+run aria_cmac
+run aria_gcm
+run aria_kwp
+run aria_wrap
+run camellia_cbc_pkcs5
+run camellia_ccm
+run camellia_cmac
+run camellia_wrap
 run chacha20_counter
 run chacha20_poly1305
 run dsa_2048_224_sha224
@@ -145,9 +162,12 @@ run hmac_sha3_512
 run hmac_sha512
 run hmac_sha512_224
 run hmac_sha512_256
+run hmac_sm3
 run json_web_crypto
 run json_web_key
 run json_web_signature
+run kmac128_no_customization
+run kmac256_no_customization
 run mldsa_44_sign_noseed
 run mldsa_44_sign_seed
 run mldsa_44_verify
@@ -272,6 +292,10 @@ run rsa_signature_8192_sha512
 run rsa_three_primes_oaep_2048_sha1_mgf1sha1
 run rsa_three_primes_oaep_3072_sha224_mgf1sha224
 run rsa_three_primes_oaep_4096_sha256_mgf1sha256
+run siphash_2_4
+run siphashx_2_4
+run sm4_ccm
+run sm4_gcm
 run x25519
 run x25519_asn
 run x25519_jwk

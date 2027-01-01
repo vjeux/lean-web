@@ -26,6 +26,10 @@
   Input: P = "password" (8 octets) S = "salt" (4 octets) c = 4096 dkLen =
 2/9 Crypto.Test.Examples.Pbkdf2.often
   Output: DK = 4b 00 79 01 b7 65 48 9a be ad 49 d9 26 f7 21 d0 65 a4 29 c1
+2/10 Crypto.Pbkdf2.derive
+  Input: P = "password" (8 octets) S = "salt" (4 octets) c = 16777216 dkLen
+2/11 Crypto.Pbkdf2.derive
+  Output: DK = ee fe 3d 61 cd 4d a4 e4 e9 94 5b 3d 6b a2 15 8c 26 34 e9 84
 2/12 Crypto.Test.Examples.Pbkdf2.two_blocks
   Input: P = "passwordPASSWORDpassword" (24 octets) S =
 2/13 Crypto.Test.Examples.Pbkdf2.two_blocks
@@ -34,6 +38,8 @@
   Input: P = "pass\0word" (9 octets) S = "sa\0lt" (5 octets) c = 4096 dkLen
 2/15 Crypto.Test.Examples.Pbkdf2.with_zeros
   Output: DK = 56 fa 6a a7 55 48 09 9d cc 37 d7 f0 34 25 e0 c3 (16 octets)
+4/1 out it is a condition of the license, and the documentation has what that asks for
+  This document should be considered a Code Component and is thus available
 5/1 reader
   The security considerations in [RFC2898] apply.
 5/2 reader

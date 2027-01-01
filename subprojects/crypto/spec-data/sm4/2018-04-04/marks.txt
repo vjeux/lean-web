@@ -16,9 +16,63 @@
 4/1 reader
 4/2 reader
 4/3 reader
+4/4 Crypto.Sm4.apply, Crypto.Sm4.round
 4/5 reader
 4/6 reader
 4/7 reader
 4/8 reader
+5/1 Crypto.Sm4.expand, Crypto.Sm4.roundKeys
+5/2 Crypto.Sm4.expand, Crypto.Sm4.roundKeys
+5/3 Crypto.Sm4.expand, Crypto.Sm4.roundKeys
+5/4 Crypto.Sm4.expand, Crypto.Sm4.roundKeys
+6.1/1 Crypto.Sm4.round
+6.2/1 Crypto.Sm4.round, Crypto.Sm4.l, Crypto.Sm4.tau
 6.2/22 reader
+6.2/23 Crypto.Sm4.sbox
+6.2/25 Crypto.Sm4.l
+7.1/1 Crypto.Sm4.apply, Crypto.Sm4.State.reverse
 7.1/2 head
+7.2/1 Crypto.Sm4.withKey
+7.2/2 Crypto.Sm4.withKey
+7.2/3 Crypto.Sm4.withKey
+A.1/1 Crypto.Sm4.withKey, Crypto.Sm4.roundKeys, Crypto.Sm4.round
+A.1/2 Crypto.Sm4.withKey, Crypto.Sm4.roundKeys, Crypto.Sm4.round
+A.1/3 Crypto.Sm4.withKey, Crypto.Sm4.roundKeys, Crypto.Sm4.round
+A.1/4 Crypto.Sm4.withKey, Crypto.Sm4.roundKeys, Crypto.Sm4.round
+A.1/5 Crypto.Sm4.withKey, Crypto.Sm4.roundKeys, Crypto.Sm4.round
+A.1/6 Crypto.Sm4.withKey, Crypto.Sm4.roundKeys, Crypto.Sm4.round
+A.1/7 Crypto.Sm4.withKey, Crypto.Sm4.roundKeys, Crypto.Sm4.round
+A.1/8 Crypto.Sm4.withKey, Crypto.Sm4.roundKeys, Crypto.Sm4.round
+A.1/9 Crypto.Sm4.withKey, Crypto.Sm4.roundKeys, Crypto.Sm4.round
+A.1/10 Crypto.Sm4.withKey, Crypto.Sm4.roundKeys, Crypto.Sm4.round
+A.1/11 Crypto.Sm4.withKey, Crypto.Sm4.roundKeys, Crypto.Sm4.round
+A.1/12 Crypto.Sm4.withKey, Crypto.Sm4.roundKeys, Crypto.Sm4.round
+A.1/13 Crypto.Sm4.withKey, Crypto.Sm4.roundKeys, Crypto.Sm4.round
+A.1/14 Crypto.Sm4.withKey, Crypto.Sm4.roundKeys, Crypto.Sm4.round
+A.1/15 Crypto.Sm4.withKey, Crypto.Sm4.roundKeys, Crypto.Sm4.round
+A.1/16 Crypto.Sm4.withKey, Crypto.Sm4.roundKeys, Crypto.Sm4.round
+A.1/17 Crypto.Sm4.withKey, Crypto.Sm4.roundKeys, Crypto.Sm4.round
+A.1/18 Crypto.Sm4.withKey, Crypto.Sm4.roundKeys, Crypto.Sm4.round
+A.1/19 Crypto.Sm4.withKey, Crypto.Sm4.roundKeys, Crypto.Sm4.round
+A.1/20 Crypto.Sm4.withKey, Crypto.Sm4.roundKeys, Crypto.Sm4.round
+A.1/21 Crypto.Sm4.withKey, Crypto.Sm4.roundKeys, Crypto.Sm4.round
+A.1/22 Crypto.Sm4.withKey, Crypto.Sm4.roundKeys, Crypto.Sm4.round
+A.1/23 Crypto.Sm4.withKey, Crypto.Sm4.roundKeys, Crypto.Sm4.round
+A.1/24 Crypto.Sm4.withKey, Crypto.Sm4.roundKeys, Crypto.Sm4.round
+A.1/25 Crypto.Sm4.withKey, Crypto.Sm4.roundKeys, Crypto.Sm4.round
+A.1/26 Crypto.Sm4.withKey, Crypto.Sm4.roundKeys, Crypto.Sm4.round
+A.1/27 Crypto.Sm4.withKey, Crypto.Sm4.roundKeys, Crypto.Sm4.round
+A.1/28 Crypto.Sm4.withKey, Crypto.Sm4.roundKeys, Crypto.Sm4.round
+A.1/29 Crypto.Sm4.withKey, Crypto.Sm4.roundKeys, Crypto.Sm4.round
+A.1/30 Crypto.Sm4.withKey, Crypto.Sm4.roundKeys, Crypto.Sm4.round
+A.1/31 Crypto.Sm4.withKey, Crypto.Sm4.roundKeys, Crypto.Sm4.round
+A.1/32 Crypto.Sm4.withKey, Crypto.Sm4.roundKeys, Crypto.Sm4.round
+A.1/33 Crypto.Sm4.withKey, Crypto.Sm4.roundKeys, Crypto.Sm4.round
+A.1/34 Crypto.Sm4.withKey, Crypto.Sm4.roundKeys, Crypto.Sm4.round
+A.1/35 Crypto.Sm4.withKey, Crypto.Sm4.roundKeys, Crypto.Sm4.round
+A.1/36 Crypto.Sm4.withKey, Crypto.Sm4.roundKeys, Crypto.Sm4.round
+A.2/1 Crypto.Sm4.withKey, Crypto.Sm4.roundKeys, Crypto.Sm4.round
+A.2/2 Crypto.Sm4.withKey, Crypto.Sm4.roundKeys, Crypto.Sm4.round
+A.2/3 Crypto.Sm4.withKey, Crypto.Sm4.roundKeys, Crypto.Sm4.round
+A.2/4 Crypto.Sm4.withKey, Crypto.Sm4.roundKeys, Crypto.Sm4.round
+A.2/5 Crypto.Sm4.withKey, Crypto.Sm4.roundKeys, Crypto.Sm4.round

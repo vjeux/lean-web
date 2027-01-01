@@ -7,8 +7,8 @@ use conformance::{Case, Cause, Inputs, NO_TEST, Suite, Verdict};
 use serde_json::{Value, json};
 
 use crate::files::{self, Sorted, Use};
-use crate::json::{self, Asked, number};
-use crate::judge::{judge, no_result};
+use crate::json::{self, Asked, number, text};
+use crate::judge::{another, judge, no_result};
 
 pub struct Wycheproof;
 
@@ -20,17 +20,42 @@ struct File {
     set: Option<&'static str>,
     /// The bytes of AES's key behind a password.
     key_size: Option<u64>,
+    /// Its name, without `_test.json`.
+    name: String,
 }
 
 /// Who reads the files whose names begin so. The first line that fits counts, here and below, before `NOT_YET` and `LEFT_OUT`.
 const READ: &[(&str, Reader)] = &[
     ("hmac_sha", mac),
+    ("hmac_sm3", mac),
+    ("kmac", kmac),
+    ("siphash_2_4", siphash),
+    ("siphashx_2_4", siphash),
+    ("aes_cmac", cmac),
+    ("aria_cmac", cmac),
+    ("camellia_cmac", cmac),
     ("hkdf_sha", hkdf),
     ("pbkdf2_hmacsha", pbkdf2),
     ("aes_cbc_pkcs5", aes_cbc),
     ("aes_gcm_test", aes_gcm),
     ("aes_gmac", aes_gmac),
     ("aes_wrap", aes_wrap),
+    ("aes_kwp", wrap),
+    ("aria_wrap", wrap),
+    ("aria_kwp", wrap),
+    ("camellia_wrap", wrap),
+    ("aria_cbc_pkcs5", cbc),
+    ("camellia_cbc_pkcs5", cbc),
+    ("aria_gcm", wide_aead),
+    ("sm4_gcm", wide_aead),
+    ("aes_ccm", wide_aead),
+    ("aria_ccm", wide_aead),
+    ("camellia_ccm", wide_aead),
+    ("sm4_ccm", wide_aead),
+    ("aes_gcm_siv", gcm_siv),
+    ("aes_xts", xts),
+    ("aes_siv_cmac", siv),
+    ("aead_aes_siv_cmac", siv_aead),
     ("chacha20_counter", chacha20),
     ("chacha20_poly1305", chacha20_poly1305),
     ("ec_prime_order_curves", curve_parameters),
@@ -75,20 +100,6 @@ const READ: &[(&str, Reader)] = &[
 const NOT_YET: &[(&str, &str)] = &[
     ("primality", "Node's tests of primality are not there yet (spec 063 FR19)"),
     ("hpke_", "HPKE is not there yet"),
-    ("kmac", "KMAC is not there yet"),
-    ("aria_", "ARIA is not there yet (spec 063 FR19)"),
-    ("camellia_", "Camellia is not there yet (spec 063 FR19)"),
-    ("sm4_", "SM4 is not there yet (spec 063 FR19)"),
-    ("hmac_sm3", "SM3 is not there yet (spec 063 FR19)"),
-    ("aes_ccm", "AES in CCM mode is not there yet (spec 063 FR19)"),
-    ("aes_xts", "AES in XTS mode is not there yet (spec 063 FR19)"),
-    ("aes_gcm_siv", "AES-GCM-SIV is not there yet (spec 063 FR19)"),
-    ("aes_siv_cmac", "AES-SIV is not there yet (spec 063 FR19)"),
-    ("aead_aes_siv_cmac", "AES-SIV is not there yet (spec 063 FR19)"),
-    ("aes_cmac", "CMAC is not there yet (spec 063 FR19)"),
-    ("aes_kwp", "key wrap with padding is not there yet (spec 063 FR19)"),
-    ("siphash_2_4", "SipHash is not there yet (spec 063 FR19)"),
-    ("siphashx_2_4", "SipHash is not there yet (spec 063 FR19)"),
 ];
 
 /// The files whose algorithms nothing in scope reaches (spec 063 DEC-3).
@@ -158,8 +169,12 @@ impl Suite for Wycheproof {
                 found.path.file_stem().and_then(|name| name.to_str()).context("a file without a name")?;
             let name = stem.strip_suffix("_test").unwrap_or(stem);
             let bits = name.rsplit_once("_aes_").and_then(|(_, bits)| bits.parse::<u64>().ok());
-            let file =
-                File { hash: hash(name), set: parameter_set(name), key_size: bits.map(|bits| bits / 8) };
+            let file = File {
+                hash: hash(name),
+                set: parameter_set(name),
+                key_size: bits.map(|bits| bits / 8),
+                name: name.to_string(),
+            };
             cases.extend(json::cases(&found.path, name, |group, test| (found.reader)(&file, group, test))?);
             cases.extend(formats(&found.path, name)?);
         }
@@ -250,6 +265,7 @@ fn hash(name: &str) -> Option<&'static str> {
         ("sha3_256", "SHA3-256"),
         ("sha3_384", "SHA3-384"),
         ("sha3_512", "SHA3-512"),
+        ("sm3", "SM3"),
     ];
     names.iter().find(|(part, _)| name.contains(part)).map(|(_, name)| *name)
 }
@@ -352,6 +368,139 @@ fn aes_wrap(_: &File, _: &Value, test: &Value) -> Result<Asked> {
         cases.push(("encrypt", request(&test["msg"], false), json!({ "text": test["ct"] })));
     } else if has_flag(test, "WrongDataSize") || has_flag(test, "EmptyKey") {
         cases.push(("encrypt", request(&test["msg"], false), error));
+    }
+    Ok(cases)
+}
+
+/// The block cipher in the name of a file.
+fn cipher(file: &File) -> Result<&'static str> {
+    let found =
+        ["aes", "aria", "camellia", "sm4"].into_iter().find(|name| file.name.contains(&format!("{name}_")));
+    found.with_context(|| format!("which cipher is `{}` of?", file.name))
+}
+
+/// A code made with a block cipher, checked (SP 800-38B, 6.3).
+fn cmac(file: &File, group: &Value, test: &Value) -> Result<Asked> {
+    let request = json!({ "op": "cmac verify", "cipher": cipher(file)?, "key": test["key"], "message": test["msg"],
+                          "mac": test["tag"], "bits": number(group, "tagSize")? });
+    // A key of a size that the cipher does not have gives no answer at all.
+    let expected =
+        if has_flag(test, "InvalidKeySize") { no_result() } else { json!({ "valid": is_valid(test)? }) };
+    Ok(vec![("", request, expected)])
+}
+
+/// A code of KMAC (SP 800-185, 4). Of an invalid test the code is another one.
+fn kmac(file: &File, group: &Value, test: &Value) -> Result<Asked> {
+    let strength = if file.name.starts_with("kmac128") { 128 } else { 256 };
+    let request = json!({ "op": "kmac", "strength": strength, "key": test["key"], "message": test["msg"],
+                          "bits": number(group, "tagSize")? });
+    let mac = json!({ "mac": test["tag"] });
+    Ok(vec![("", request, if is_valid(test)? { mac } else { another(mac) })])
+}
+
+/// SipHash with an output of 8 bytes, and `siphashx` with one of 16.
+fn siphash(file: &File, _: &Value, test: &Value) -> Result<Asked> {
+    let request = json!({ "op": "siphash", "c": 2, "d": 4, "key": test["key"], "message": test["msg"],
+                          "long": file.name.starts_with("siphashx") });
+    let mac = json!({ "mac": test["tag"] });
+    Ok(vec![("", request, if is_valid(test)? { mac } else { another(mac) })])
+}
+
+/// CBC with padding, as `aes_cbc` asks it, for the other ciphers.
+fn cbc(file: &File, _: &Value, test: &Value) -> Result<Asked> {
+    let cipher = cipher(file)?;
+    let request = |text: &Value, decrypt: bool| {
+        json!({ "op": "block cipher", "cipher": cipher, "mode": "cbc", "key": test["key"], "iv": test["iv"],
+                "text": text, "decrypt": decrypt, "padded": true })
+    };
+    let mut cases =
+        vec![("decrypt", request(&test["ct"], true), right_or_error(test, json!({ "text": test["msg"] }))?)];
+    if is_valid(test)? {
+        cases.push(("encrypt", request(&test["msg"], false), json!({ "text": test["ct"] })));
+    }
+    Ok(cases)
+}
+
+/// GCM and CCM with any cipher.
+fn wide_aead(file: &File, group: &Value, test: &Value) -> Result<Asked> {
+    let mode = if file.name.contains("_ccm") { "ccm" } else { "gcm" };
+    let cipher = cipher(file)?;
+    let mut cases = aead("wide cipher", group, test, "msg")?;
+    for (_, request, _) in &mut cases {
+        request["cipher"] = json!(cipher);
+        request["mode"] = json!(mode);
+    }
+    // A length that CCM does not have is none for encryption either (SP 800-38C, A.1).
+    if has_flag(test, "InvalidTagSize") || mode == "ccm" && has_flag(test, "InvalidNonceSize") {
+        cases.retain(|(name, ..)| *name != "encrypt");
+        let mut request = cases[0].1.clone();
+        request["decrypt"] = json!(false);
+        request["text"] = test["msg"].clone();
+        cases.push(("encrypt", request, no_result()));
+    }
+    Ok(cases)
+}
+
+fn gcm_siv(_: &File, group: &Value, test: &Value) -> Result<Asked> {
+    aead("gcm-siv", group, test, "msg")
+}
+
+/// A data unit of XTS. The tweak value is a number of 64 bits with its lowest byte first, which zeros fill.
+fn xts(_: &File, _: &Value, test: &Value) -> Result<Asked> {
+    let iv = format!("{:0<32}", text(test, "iv")?);
+    let request = |text: &Value, decrypt: bool| json!({ "op": "xts", "cipher": "aes", "key": test["key"], "iv": iv, "text": text, "decrypt": decrypt });
+    let mut cases =
+        vec![("decrypt", request(&test["ct"], true), right_or_error(test, json!({ "text": test["msg"] }))?)];
+    if is_valid(test)? {
+        cases.push(("encrypt", request(&test["msg"], false), json!({ "text": test["ct"] })));
+    }
+    Ok(cases)
+}
+
+/// SIV with one string of associated data: the synthetic vector stands before the ciphertext (RFC 5297, 2.6).
+fn siv(_: &File, _: &Value, test: &Value) -> Result<Asked> {
+    siv_with(test, &json!([test["aad"]]), text(test, "ct")?)
+}
+
+/// SIV with a nonce, which is the last string before the plaintext (RFC 5297, 3). Here the synthetic vector is the tag.
+fn siv_aead(_: &File, _: &Value, test: &Value) -> Result<Asked> {
+    siv_with(test, &json!([test["aad"], test["iv"]]), &format!("{}{}", text(test, "tag")?, text(test, "ct")?))
+}
+
+fn siv_with(test: &Value, strings: &Value, sealed: &str) -> Result<Asked> {
+    let request = |text: &Value, decrypt: bool| json!({ "op": "siv", "cipher": "aes", "key": test["key"], "strings": strings, "text": text, "decrypt": decrypt });
+    let sealed = json!(sealed);
+    let mut cases =
+        vec![("decrypt", request(&sealed, true), right_or_error(test, json!({ "text": test["msg"] }))?)];
+    if is_valid(test)? {
+        cases.push(("encrypt", request(&test["msg"], false), json!({ "text": sealed })));
+    }
+    Ok(cases)
+}
+
+/// Key wrap with any cipher, and with padding (RFC 5649).
+fn wrap(file: &File, group: &Value, test: &Value) -> Result<Asked> {
+    let padded = file.name.contains("_kwp");
+    let mut cases = if padded { wrap_padded(test)? } else { aes_wrap(file, group, test)? };
+    for (_, request, _) in &mut cases {
+        request["op"] = json!("wide cipher");
+        request["cipher"] = json!(cipher(file)?);
+        request["mode"] = json!(if padded { "wrap padded" } else { "wrap" });
+    }
+    Ok(cases)
+}
+
+fn wrap_padded(test: &Value) -> Result<Asked> {
+    let request =
+        |text: &Value, decrypt: bool| json!({ "key": test["key"], "text": text, "decrypt": decrypt });
+    // A key that is shorter than what it wraps, and a wrapped key of fewer than 16 bytes, are right by the standard, which asks nothing of them.
+    let is_right = test["result"] != "invalid";
+    let plaintext = if is_right { json!({ "text": test["msg"] }) } else { no_result() };
+    let mut cases = vec![("decrypt", request(&test["ct"], true), plaintext)];
+    if is_right {
+        cases.push(("encrypt", request(&test["msg"], false), json!({ "text": test["ct"] })));
+    } else if has_flag(test, "EmptyKey") {
+        cases.push(("encrypt", request(&test["msg"], false), no_result()));
     }
     Ok(cases)
 }

@@ -1517,9 +1517,9 @@ mod tests {
             with_imports(&imports_of(&modules), &set(&["EcmaParse"])),
             set(&["Ecma", "EcmaEngine", "EcmaParse"])
         );
-        assert_eq!(of(&["Crypto"]), ["asn1-gen", "curve-gen"]);
+        assert_eq!(of(&["Crypto"]), ["asn1-gen", "cipher-tables", "curve-gen"]);
         assert_eq!(of(&["EcmaParse"]), ["unicode", "notation"]);
-        assert_eq!(of(&["Unicode", "Crypto"]), ["asn1-gen", "curve-gen", "unicode-tables"]);
+        assert_eq!(of(&["Unicode", "Crypto"]), ["asn1-gen", "cipher-tables", "curve-gen", "unicode-tables"]);
         assert_eq!(library_of("subprojects/unicode/lean/Unicode/Gen/"), "Unicode");
 
         let repo = Repo::find().unwrap();
@@ -1528,7 +1528,10 @@ mod tests {
         assert_eq!(inputs(&["Unicode"]).unwrap(), set(&["cldr", "unicode"]));
         // A generator can read many texts, and its own `reads` has them all.
         let all = reads(&Tree::load(&repo).unwrap()).unwrap();
-        let own: BTreeSet<String> = all["asn1-gen"].union(&all["curve-gen"]).cloned().collect();
+        let own: BTreeSet<String> = ["asn1-gen", "cipher-tables", "curve-gen"]
+            .iter()
+            .flat_map(|name| all[*name].iter().cloned())
+            .collect();
         assert_eq!(inputs(&["Crypto"]).unwrap(), own);
         assert!(set(&["encoding", "rfc5280", "x680"]).is_subset(&own));
         assert_eq!(
@@ -1623,11 +1626,15 @@ mod tests {
                 "rfc9919",
                 "rfc9925",
                 "rfc9935",
+                "ripemd160",
                 "sdk-api",
                 "sec1",
                 "sec2",
                 "sm2",
+                "sm3",
+                "sm4",
                 "sp800-186",
+                "sp800-67",
                 "t81",
                 "t871",
                 "t872",

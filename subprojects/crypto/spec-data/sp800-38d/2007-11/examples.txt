@@ -86,3 +86,99 @@ asked openssl 3.5.10
     openssl {"tag":"823c6572a813cc75731666cfa3ae8569","text":"fc7725319f495c6d0cd73d468e4d0187"}
   {"op":"aes-gcm","key":"00*16","iv":"00*12","aad":"ff*17","text":"ff*17","tag size":16}
     openssl {"tag":"2b4ae875785b510b763be8528412cb4d","text":"fc7725319f495c6d0cd73d468e4d018708"}
+
+# The limits of a row of each table, and one more of both: a packet of 2^5 bytes may be longer only with fewer calls.
+C/30
+  {"op":"key use","of":"short tags","tag size":4,"most bytes":32,"calls":4194304}
+    text {"allowed":true}
+  {"op":"key use","of":"short tags","tag size":4,"most bytes":32,"calls":4194305}
+    text {"allowed":false}
+  {"op":"key use","of":"short tags","tag size":4,"most bytes":33,"calls":4194304}
+    text {"allowed":false}
+  {"op":"key use","of":"short tags","tag size":4,"most bytes":33,"calls":1048576}
+    text {"allowed":true}
+  {"op":"key use","of":"short tags","tag size":4,"most bytes":64,"calls":1048576}
+    text {"allowed":true}
+  {"op":"key use","of":"short tags","tag size":4,"most bytes":64,"calls":1048577}
+    text {"allowed":false}
+  {"op":"key use","of":"short tags","tag size":4,"most bytes":65,"calls":1048576}
+    text {"allowed":false}
+  {"op":"key use","of":"short tags","tag size":4,"most bytes":65,"calls":262144}
+    text {"allowed":true}
+  {"op":"key use","of":"short tags","tag size":4,"most bytes":128,"calls":262144}
+    text {"allowed":true}
+  {"op":"key use","of":"short tags","tag size":4,"most bytes":128,"calls":262145}
+    text {"allowed":false}
+  {"op":"key use","of":"short tags","tag size":4,"most bytes":129,"calls":262144}
+    text {"allowed":false}
+  {"op":"key use","of":"short tags","tag size":4,"most bytes":129,"calls":32768}
+    text {"allowed":true}
+  {"op":"key use","of":"short tags","tag size":4,"most bytes":256,"calls":32768}
+    text {"allowed":true}
+  {"op":"key use","of":"short tags","tag size":4,"most bytes":256,"calls":32769}
+    text {"allowed":false}
+  {"op":"key use","of":"short tags","tag size":4,"most bytes":257,"calls":32768}
+    text {"allowed":false}
+  {"op":"key use","of":"short tags","tag size":4,"most bytes":257,"calls":8192}
+    text {"allowed":true}
+  {"op":"key use","of":"short tags","tag size":4,"most bytes":512,"calls":8192}
+    text {"allowed":true}
+  {"op":"key use","of":"short tags","tag size":4,"most bytes":512,"calls":8193}
+    text {"allowed":false}
+  {"op":"key use","of":"short tags","tag size":4,"most bytes":513,"calls":8192}
+    text {"allowed":false}
+  {"op":"key use","of":"short tags","tag size":4,"most bytes":513,"calls":2048}
+    text {"allowed":true}
+  {"op":"key use","of":"short tags","tag size":4,"most bytes":1024,"calls":2048}
+    text {"allowed":true}
+  {"op":"key use","of":"short tags","tag size":4,"most bytes":1024,"calls":2049}
+    text {"allowed":false}
+  {"op":"key use","of":"short tags","tag size":4,"most bytes":1025,"calls":1}
+    text {"allowed":false}
+C/32
+  {"op":"key use","of":"short tags","tag size":8,"most bytes":32768,"calls":4294967296}
+    text {"allowed":true}
+  {"op":"key use","of":"short tags","tag size":8,"most bytes":32768,"calls":4294967297}
+    text {"allowed":false}
+  {"op":"key use","of":"short tags","tag size":8,"most bytes":32769,"calls":4294967296}
+    text {"allowed":false}
+  {"op":"key use","of":"short tags","tag size":8,"most bytes":32769,"calls":536870912}
+    text {"allowed":true}
+  {"op":"key use","of":"short tags","tag size":8,"most bytes":131072,"calls":536870912}
+    text {"allowed":true}
+  {"op":"key use","of":"short tags","tag size":8,"most bytes":131072,"calls":536870913}
+    text {"allowed":false}
+  {"op":"key use","of":"short tags","tag size":8,"most bytes":131073,"calls":536870912}
+    text {"allowed":false}
+  {"op":"key use","of":"short tags","tag size":8,"most bytes":131073,"calls":67108864}
+    text {"allowed":true}
+  {"op":"key use","of":"short tags","tag size":8,"most bytes":524288,"calls":67108864}
+    text {"allowed":true}
+  {"op":"key use","of":"short tags","tag size":8,"most bytes":524288,"calls":67108865}
+    text {"allowed":false}
+  {"op":"key use","of":"short tags","tag size":8,"most bytes":524289,"calls":67108864}
+    text {"allowed":false}
+  {"op":"key use","of":"short tags","tag size":8,"most bytes":524289,"calls":8388608}
+    text {"allowed":true}
+  {"op":"key use","of":"short tags","tag size":8,"most bytes":2097152,"calls":8388608}
+    text {"allowed":true}
+  {"op":"key use","of":"short tags","tag size":8,"most bytes":2097152,"calls":8388609}
+    text {"allowed":false}
+  {"op":"key use","of":"short tags","tag size":8,"most bytes":2097153,"calls":8388608}
+    text {"allowed":false}
+  {"op":"key use","of":"short tags","tag size":8,"most bytes":2097153,"calls":1048576}
+    text {"allowed":true}
+  {"op":"key use","of":"short tags","tag size":8,"most bytes":8388608,"calls":1048576}
+    text {"allowed":true}
+  {"op":"key use","of":"short tags","tag size":8,"most bytes":8388608,"calls":1048577}
+    text {"allowed":false}
+  {"op":"key use","of":"short tags","tag size":8,"most bytes":8388609,"calls":1048576}
+    text {"allowed":false}
+  {"op":"key use","of":"short tags","tag size":8,"most bytes":8388609,"calls":131072}
+    text {"allowed":true}
+  {"op":"key use","of":"short tags","tag size":8,"most bytes":33554432,"calls":131072}
+    text {"allowed":true}
+  {"op":"key use","of":"short tags","tag size":8,"most bytes":33554432,"calls":131073}
+    text {"allowed":false}
+  {"op":"key use","of":"short tags","tag size":8,"most bytes":33554433,"calls":1}
+    text {"allowed":false}

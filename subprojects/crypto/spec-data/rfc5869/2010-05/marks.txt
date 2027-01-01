@@ -162,6 +162,8 @@ Abstract/2 reader
   This analysis, however, does not imply the absolute security of any
 5/7 reader
   Yet, it serves as a strong indication of the correct structure of the
+A/1 head
+  This appendix provides test vectors for SHA-256 and SHA-1 hash functions
 A.2/1 Crypto.Test.Examples.Hmac.hkdf_case2
   Test with SHA-256 and longer inputs/outputs
 A.2/2 Crypto.Test.Examples.Hmac.hkdf_case2

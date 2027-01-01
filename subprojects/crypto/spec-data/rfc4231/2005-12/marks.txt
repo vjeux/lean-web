@@ -18,6 +18,12 @@
   http://www.rsasecurity.com/rsalabs/pkcs/schemas/pkcs-5#hmac-sha-224
 3.2/3 reader
   As usual, when used in the context of [5], the <ds:HMACOutputLength>
+4.1/1 reader
+  The test vectors in this document have been cross-verified by three
+4.1/2 reader
+  An implementation that concurs with the results provided in this document
+4.1/3 reader
+  Keys, data, and digests are provided in hex.
 4.2/1 Crypto.Test.Examples.Hmac.hmac_sha2_case1
   Key = 0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b 0b0b0b0b (20 bytes) Data =
 4.2/2 Crypto.Test.Examples.Hmac.hmac_sha2_case1

@@ -59,6 +59,16 @@ theorem lengths (iv data aad tagSize : Nat) : supported iv data aad tagSize = tr
   simp only [supported, tagSizes, Bool.and_eq_true, decide_eq_true_eq, List.contains_iff_mem, List.mem_cons, List.not_mem_nil, or_false]
   omega
 
+/-- Tables 1 and 2 (C): for a tag of 4 or 8 bytes, each row with the most bytes that the ciphertext and the additional data of a packet may have together, and how many times the authenticated decryption may be called with one key. -/
+def shortTags (tagSize : Nat) : List (Nat × Nat) :=
+  if tagSize = 4 then [(2 ^ 5, 2 ^ 22), (2 ^ 6, 2 ^ 20), (2 ^ 7, 2 ^ 18), (2 ^ 8, 2 ^ 15), (2 ^ 9, 2 ^ 13), (2 ^ 10, 2 ^ 11)]
+  else if tagSize = 8 then [(2 ^ 15, 2 ^ 32), (2 ^ 17, 2 ^ 29), (2 ^ 19, 2 ^ 26), (2 ^ 21, 2 ^ 23), (2 ^ 23, 2 ^ 20), (2 ^ 25, 2 ^ 17)]
+  else []
+
+/-- Whether a key may go on after `calls` decryptions whose longest packet had `bytes` bytes: "one of the rows in Table 1 or Table 2, respectively, shall be enforced" (C), and no row is there for a longer tag. Who counts the calls is who has the key. -/
+def isWithinRow (tagSize bytes calls : Nat) : Bool :=
+  (shortTags tagSize).isEmpty || (shortTags tagSize).any fun (most, times) => bytes ≤ most && calls ≤ times
+
 /-- GCM-AE (7.1): the ciphertext, and after it its tag of `tagSize` bytes; `none` for lengths that GCM does not have. -/
 def encrypt (cipher : BlockCipher) (iv plaintext aad : ByteArray) (tagSize : Nat) : Option ByteArray :=
   if supported iv.size plaintext.size aad.size tagSize then

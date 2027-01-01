@@ -606,6 +606,30 @@ What Node's `DiffieHellman` does otherwise than PKCS #3, on the examples of `sub
 | – | a private value is from 1 to *p* − 2 (§7.1; `pkcs3/7.1/2/1`, `pkcs3/7.1/2/6`, `pkcs3/7.1/2/7`) | `setPrivateKey` takes any number, and `generateKeys` raises the base to it. So do keys in DER, and a secret is made with them unless it is 1 or *p* − 1: nor does `Crypto.Group.Pkcs3.secretKey` ask what a private value is | |
 | – | a public value has as many octets as the prime (§7.3 and §8.1; `pkcs3/8.1/1/10`, `pkcs3/8.1/1/11`) | `computeSecret` takes any number of octets that are a number of the range | |
 
+## Ciphers, codes and keys from passwords
+
+What Node takes or refuses otherwise than the texts of these algorithms, on inputs that lie on either side of a limit. Those with a name are in the `examples.txt` of the text, `subprojects/crypto/spec-data/<text>/`, and the suite `crypto/examples` has them, with the text's answer. Seen in Node 26.15.1 (OpenSSL 3.5.10) on Jan 1 2027.
+
+| Case | What the text says | What they do | Not yet here |
+|---|---|---|---|
+| – | the key of AES-GCM-SIV has 16 or 32 bytes (RFC 8452 §4; `rfc8452/4/1/3`) | there is `aes-192-gcm-siv`, whose derived key has the next 8 bytes of the key stream. Here `Crypto.GcmSiv.encrypt` does that with `takes192` | |
+| – | scrypt's *N* is larger than 1 and *p* is positive (RFC 7914 §2; `rfc7914/2/5/1`, `rfc7914/2/6/1`) | `scrypt` takes 0 for “not given”, and computes with *N* = 16384 and *p* = 1, and with *r* = 8 for 0 | |
+| – | a derived key has at least one octet (RFC 7914 §2) | `scrypt` gives no octets when it is asked for none, and `pbkdf2` an error | |
+| – | key wrap with padding is for one octet and more (RFC 5649 §4.1; `rfc5649/4.1/2/1`) | `update` and `final` of `aes*-wrap-pad` give nothing for no octets, and no error | |
+| – | the key of KMAC has any length (SP 800-185 §4.2) | `createMac` refuses fewer than 4 and more than 512 octets, `ERR_OSSL_INVALID_KEY_LENGTH` | |
+| – | a tag of OCB has any number of bits up to 128 (RFC 7253 §3), and one of GCM a number that SP 800-38D §5.2.1.2 lists | OCB's has whole octets, of which `Crypto.Ocb` has all too | |
+| – | nothing in SP 800-38E is against using one key twice, and GB/T 17964-2021, which `sm4-xts` follows, was not read | `aes-*-xts` refuses two equal halves of a key when it encrypts, `ERR_OSSL_XTS_DUPLICATED_KEYS`, and takes them when it decrypts; `sm4-xts` takes them. Here `Crypto.Xts.withKey` refuses them unless `takesEqual` | |
+| – | a text of CFB is whole segments (SP 800-38A §5.2) | a shorter last segment is taken, with the first octets of its output block. So does `Crypto.Cfb` | |
+| – | “A key bundle shall not consist of three identical keys” (SP 800-67 §3.1), and a key of two keys must not wrap one of three (RFC 3217 §3) | any key of 24 or 16 octets is taken. Here `Crypto.TripleDes.withKey` takes them too, and `isBundle` and `Crypto.TripleDesWrap.mayWrap` say what the texts do | |
+
+## SM3 in signatures with RSA
+
+What `crypto.sign` and `verify` of Node 26.15.1 (OpenSSL 3.5.10) write into the DigestInfo of RSASSA-PKCS1-v1_5 for SM3. Seen on Jan 1 2027.
+
+| Case | What the text says | What they do | Not yet here |
+|---|---|---|---|
+| – | DigestInfo has the identifier of the hash function (RFC 8017 §9.2, step 2), which for SM3 is 1.2.156.10197.1.401 | it has that of the signature, 1.2.156.10197.1.504. Here `Crypto.Rsa.DigestAlgorithm.sm3` has Node's | |
+
 ## RFC 5246, TLS 1.2, with RFC 8017 and RFC 4055
 
 What verifiers of RSASSA-PKCS1-v1_5 do with a DigestInfo that the texts allow and nobody writes. Seen in Node 22.23.4 and 26.15.1 (OpenSSL 3.5), in `crypto.verify` and in Web Crypto, and by Web Crypto in Chromium 159.0.8154.112 (BoringSSL) and Firefox 162.0.2 (NSS), on Dec 31 2026. Nobody has looked at what their TLS does.

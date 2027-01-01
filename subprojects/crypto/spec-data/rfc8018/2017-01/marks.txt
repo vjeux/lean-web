@@ -528,26 +528,58 @@ B.1.2/5 head
   Object identifiers for HMAC are defined as follows:
 B.2/1 reader
   An example encryption scheme for PBES2 (Section 6.2) is AES-CBC-Pad.
+B.2/2 Crypto.Pkix.PasswordCipher
+  The schemes defined in PKCS #5 v2.0 [RFC2898], DES-CBC-Pad,
 B.2/3 reader
   The object identifiers given in this section are intended to be employed
+B.2.1/1 out nothing that a browser or Node does reaches it
+  DES-CBC-Pad is single-key DES [NIST46] in CBC mode [NIST81] with the
+B.2.1/2 out nothing that a browser or Node does reaches it
+  DES-CBC-Pad has an eight-octet encryption key and an eight-octet
+B.2.1/3 out nothing that a browser or Node does reaches it
+  The key is considered as a 64-bit encoding of a 56-bit DES key with
 B.2.1/4 head
   The object identifier desCBC (defined in the NIST/OSI Implementors'
+B.2.1/6 out nothing that a browser or Node does reaches it
+  The parameters field associated with this OID in an AlgorithmIdentifier
+B.2.2/1 Crypto.Pkix.PasswordCipher, Crypto.Cbc.pad
+  DES-EDE3-CBC-Pad is three-key triple-DES in CBC mode [ANSIX952] with the
+B.2.2/2 Crypto.Pkix.PasswordCipher, Crypto.Cbc.pad
+  DES-EDE3-CBC-Pad has a 24-octet encryption key and an eight-octet
+B.2.2/3 Crypto.Pkix.PasswordCipher, Crypto.Cbc.pad
+  The key is considered as the concatenation of three eight-octet keys,
 B.2.2/4 head
   The object identifier des-EDE3-CBC identifies the DES-EDE3-CBC-Pad
+B.2.2/6 Crypto.Pkix.pbes2Of
+  The parameters field associated with this OID in an AlgorithmIdentifier
 B.2.2/7 reader
   Note: An OID for DES-EDE3-CBC without padding is given in ANSI X9.52
+B.2.3/1 out nothing that a browser or Node does reaches it
+  RC2-CBC-Pad is the RC2 encryption algorithm [RFC2268] in CBC mode with
+B.2.3/2 out nothing that a browser or Node does reaches it
+  RC2-CBC-Pad has a variable key length, from one to 128 octets, a separate
 B.2.3/3 head
   The object identifier rc2CBC identifies the RC2-CBC-Pad encryption
 B.2.3/4 Crypto.Pieces.Rfc8018.section_B_2_3
   rc2CBC OBJECT IDENTIFIER ::= {encryptionAlgorithm 2}
+B.2.3/5 out nothing that a browser or Node does reaches it
+  The parameters field associated with OID in an AlgorithmIdentifier shall
 B.2.3/6 Crypto.Pieces.Rfc8018.section_B_2_3'1
   RC2-CBC-Parameter ::= SEQUENCE { rc2ParameterVersion INTEGER OPTIONAL, iv
 B.2.3/7 head
   The fields of type RC2-CBCParameter have the following meanings:
+B.2.3/8 out nothing that a browser or Node does reaches it
+  - rc2ParameterVersion is a proprietary RSA Security Inc. encoding of the
 B.2.3/9 head
   The following encodings are defined:
+B.2.3/10 out nothing that a browser or Node does reaches it
+  Effective Key Bits Encoding 40 160 64 120 128 58 b >= 256 b
+B.2.3/11 out nothing that a browser or Node does reaches it
+  If the rc2ParameterVersion field is omitted, the "effective key bits"
 B.2.3/12 reader
   (This is for backward compatibility with certain very old
+B.2.3/13 out nothing that a browser or Node does reaches it
+  - iv is the eight-octet initialization vector.
 B.2.5/1 Crypto.Pkix.passwordCiphers, Crypto.Pkix.pbes2Of
   AES-CBC-Pad is the AES encryption algorithm [NIST197] in CBC mode with
 B.2.5/2 Crypto.Pkix.passwordCiphers, Crypto.Pkix.pbes2Of

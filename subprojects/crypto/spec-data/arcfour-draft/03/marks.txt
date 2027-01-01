@@ -56,6 +56,15 @@
 8.2/3 reader
 8.3/1 reader
 8.3/2 reader
+A/2 head
+A/3 Crypto.Rc4.apply
+A/4 Crypto.Rc4.apply
+A/6 head
+A/7 Crypto.Rc4.apply
+A/9 head
+A/10 Crypto.Rc4.apply
+A/11 Crypto.Rc4.apply
+A/12 Crypto.Rc4.apply
 B/1 reader
 B/2 reader
 B/3 reader

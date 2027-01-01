@@ -12,18 +12,41 @@
 # of what came after that version (spec 004 FR16). It is written by hand, and stays as long as the
 # run says the same.
 
+run arcfour-draft
+run fips197
+run rfc3217
+run rfc3713
+run rfc5297
+run rfc5649
+run rfc5794
+run rfc6070
+run rfc7253
 run rfc7468
 run rfc7515
 run rfc7517
 run rfc7519
 run rfc7638
+run rfc7693
+run rfc7914
 run rfc8037
+run rfc8188
+run rfc8291
 run rfc8410
+run rfc8439
+run rfc8452
 run rfc8949
+run rfc8998
 run rfc9052
+run rfc9106
+run rfc9861
 run rfc9879
 run rfc9881
 run rfc9909
 run rfc9935
 run rfc9964
+run siphash
+run sm3
+run sm4
+run sp800-38a
+run sp800-38c
 run webauthn-3

@@ -1,6 +1,7 @@
 import Crypto.Run.Asn1
 import Crypto.Run.Certificates
 import Crypto.Run.Ciphers
+import Crypto.Run.Codes
 import Crypto.Run.Curves
 import Crypto.Run.Digests
 import Crypto.Run.Groups
@@ -8,6 +9,8 @@ import Crypto.Run.HashBased
 import Crypto.Run.Jose
 import Crypto.Run.Keys
 import Crypto.Run.Lattice
+import Crypto.Run.Modes
+import Crypto.Run.Steps
 import Crypto.Run.Modules
 import Crypto.Run.Rsa
 import Crypto.Test.Held
@@ -32,8 +35,12 @@ def heldOf (r : Json) : Answer := do
 /-- What there is to ask for. -/
 def operations : List (String × (Json → Answer)) := [
   ("digest", digest), ("digest chain", digestChain), ("xof", xof), ("xof chain", xofChain), ("hmac", mac),
-  ("hmac verify", macVerify), ("hkdf", hkdf), ("hkdf steps", hkdfSteps), ("pbkdf2", pbkdf2),
+  ("hmac verify", macVerify), ("hkdf", hkdf), ("hkdf steps", hkdfSteps), ("hkdf extract", hkdfExtract), ("hkdf expand", hkdfExpand), ("poly1305", poly1305), ("pbkdf2", pbkdf2),
   ("aes", aesBlocks), ("aes chain", aesChain), ("aes-cbc", aesCbc), ("aes-ctr", aesCtr), ("aes-gcm", aesGcm),
+  ("block cipher", blockMode), ("wide cipher", wideMode), ("xts", xtsMode), ("siv", sivMode), ("gcm-siv", gcmSivMode), ("triple des wrap", tripleDesWrap), ("aead", namedAead), ("key use", keyUse),
+  ("cmac", cmac), ("cmac verify", cmacVerify), ("cipher chain", modeChain), ("cshake", cshake), ("cshake chain", cshakeChain), ("kmac", kmac),
+  ("turboshake", turboShake), ("kangaroo", kangaroo), ("blake2", blake2), ("siphash", sipHash), ("scrypt", scrypt),
+  ("argon2", argon2), ("content coding", contentCoding), ("steps", steps), ("rc4", rc4), ("web push", webPush),
   ("aes-kw", aesWrap), ("chacha20", chacha20), ("chacha20-poly1305", chacha20Poly1305),
   ("ec public key", ecPublicKey), ("ec check", ecCheck), ("ec decode", ecDecode), ("ecdh", ecdh), ("ecdsa sign", ecdsaSign),
   ("ecdsa sign deterministic", ecdsaSignDeterministic), ("ecdsa verify", ecdsaVerify), ("x25519", x25519),
