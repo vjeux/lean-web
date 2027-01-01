@@ -52,6 +52,9 @@
     "pointerlock-2",
     "prefetch",
     "psl-format",
+    # Every fetch asks for the referrer of its request, and each redirect sets its policy anew: without this text both stop, and 26 files of web-platform-tests' `fetch/api/` are about it. So it
+    # counts here and not with Security policies (spec 006 DEC-20).
+    "referrer-policy",
     "public-suffix-list",
     "quirks",
     "requestidlecallback",
