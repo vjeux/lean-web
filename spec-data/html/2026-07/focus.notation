@@ -1,0 +1,46 @@
+# The focus (§6.6), and what can be edited (§6.8.1). Which element of a document has the focus is in `[[focused area]]` of `documents.notation`: an element, or ~viewport~ for that of the document itself.
+
+# What a program sees of the focus (§6.6.6).
+
+clause dom-documentorshadowroot-activeelement: The `DocumentOrShadowRoot` `activeElement` getter steps are:
+
+  operation get DocumentOrShadowRoot.activeElement(thisObject)
+    let candidate = TheDOMAnchorOfTheFocusedAreaOf(thisObject.[[node document]])
+    set candidate = Retarget(candidate, thisObject)
+    if Root(candidate) is not thisObject then return null
+    if candidate is not an Object with slot [[Document]] then return candidate
+    if TheBodyElement(candidate) is not null then return TheBodyElement(candidate)
+    if DocumentElement(candidate) is not null then return DocumentElement(candidate)
+    return null
+
+prose dom-anchor: Each focusable area has a DOM anchor, which is a `Node` object that represents the position of the focusable area in the DOM. (When the focusable area is itself a `Node`, it is its own DOM anchor.) The DOM anchor is used in some APIs as a substitute for the focusable area when there is no other DOM object to represent the focusable area.
+
+  operation TheDOMAnchorOfTheFocusedAreaOf(document)
+    if document.[[focused area]] is ~viewport~ then return document
+    return document.[[focused area]]
+
+# What can be edited (§6.8.1).
+
+prose dom-contenteditable: The `contentEditable` IDL attribute, on getting, must return the string *"true"* if the content attribute is set to the True state, *"plaintext-only"* if the content attribute is set to the Plaintext-Only state, *"false"* if the content attribute is set to the False state, and *"inherit"* otherwise.
+
+  operation get ElementContentEditable.contentEditable(thisObject)
+    let state = StateOfTheAttribute(thisObject, "contenteditable")
+    if state is ~Inherit~ then return "inherit" else return state
+
+prose dom-contenteditable: On setting, if the new value is an ASCII case-insensitive match for the string *"inherit"*, then the content attribute must be removed, if the new value is an ASCII case-insensitive match for the string *"true"*, then the content attribute must be set to the string *"true"*, if the new value is an ASCII case-insensitive match for the string *"plaintext-only"*, then the content attribute must be set to the string *"plaintext-only"*, if the new value is an ASCII case-insensitive match for the string *"false"*, then the content attribute must be set to the string *"false"*, and otherwise the attribute setter must throw a *"SyntaxError"* `DOMException`.
+
+  operation set ElementContentEditable.contentEditable(thisObject, givenValue): normal | throw
+    let value = AsciiLowercase(givenValue)
+    if value is "inherit" then perform RemoveAnAttributeByName("contenteditable", thisObject)
+    else if value is one of ("true", "plaintext-only", "false") then perform SetAnAttributeValue(thisObject, "contenteditable", value)
+    else return ThrowCompletion(NewDOMException("SyntaxError"))
+
+prose dom-iscontenteditable: The `isContentEditable` IDL attribute, on getting, must return true if the element is either an editing host or editable, and false otherwise.
+
+  operation get ElementContentEditable.isContentEditable(thisObject)
+    if IsAnEditingHost(thisObject) is true or IsEditable(thisObject) is true then return true else return false
+
+prose designMode: The `designMode` getter steps are to return *"on"* if this's design mode enabled is true; otherwise *"off"*.
+
+  operation get Document.designMode(thisObject)
+    if thisObject.[[design mode enabled]] is true then return "on" else return "off"

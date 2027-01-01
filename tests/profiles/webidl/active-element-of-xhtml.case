@@ -1,0 +1,10 @@
+# not yet: firefox
+# A document of the type `application/xhtml+xml` without a `body` has no active element, as one of HTML has none (docs/spec-issues/active-element-without-a-body.md). Firefox gives the root of one that a program has made, and *null* in a
+# page that was loaded. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, Jan 1 2027.
+
+document.implementation.createDocument('http://www.w3.org/1999/xhtml', 'html').activeElement === null
+
+standard, chromium, webkit:
+true
+firefox:
+false

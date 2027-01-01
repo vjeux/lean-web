@@ -921,6 +921,8 @@ ResolveAModuleIntegrityMetadata($a, $b)
 ResolveAURLLikeModuleSpecifier($a, $b)
   the result of ⟦resolving a URL-like module specifier⟧(#resolving-a-url-like-module-specifier) given $a and $b
   the result of ⟦resolving a URL-like module specifier⟧(#resolving-a-url-like-module-specifier), given $a and $b
+Retarget($a, $b)
+  the result of ⟦retargeting⟧(dom#retarget) $a against $b
 SameLoopWindows($a)
   the ⟦same-loop windows⟧(#same-loop-windows) for $a
 SameValue($a, $b)
@@ -1490,6 +1492,8 @@ $a is not $b
   $a is not set to $b
 $a is not a $b
   $a is not $b
+$a is not an Object with slot [[Document]]
+  $a is not a ⟦`Document`⟧(#document) object
 $a is not an Object with slot [[Text]]
   $a is not a ⟦`Text`⟧(dom#interface-text) node
 $a is not an Object with slot [[Window]]
@@ -3265,6 +3269,8 @@ if ContributesAScriptBlockingStyleSheet($a) is true then perform AddToSet($a, $a
   If $a ⟦contributes a script-blocking style sheet⟧(#contributes-a-script-blocking-style-sheet), ⟦append⟧(infra#set-append) $a to its ⟦node document⟧(dom#concept-node-document)'s ⟦script-blocking style sheet set⟧(#script-blocking-style-sheet-set).
 if CurrentNode() is #first(TheParser().[[stack of open elements]]) then perform HTMLParseError(); return ~unused~
   If the ⟦current node⟧(#current-node) is the root ⟦`html`⟧(#the-html-element) element, then this is a ⟦parse error⟧(#parse-errors); ignore the token. (⟦fragment case⟧(#fragment-case))
+if DocumentElement($a) is not null then return DocumentElement($a)
+  If $a's ⟦document element⟧(dom#document-element) is non-null, then return that ⟦document element⟧(dom#document-element).
 if DoesItPointTo($a, « 0x3C, 0x3F, 0x78, 0x6D, 0x6C ») is false then return ~failure~
   If $a does not point to the start of a byte sequence 0x3C, 0x3F, 0x78, 0x6D, 0x6C (``<?xml``), then return failure.
 if DoesItPointTo(position, « 0x3C, 0x0, 0x3F, 0x0, 0x78, 0x0 ») is true then
@@ -3706,6 +3712,8 @@ if NavigableOfAWindow(thisObject) is null then return ~unused~
   If ⟦this⟧(webidl#this)'s ⟦navigable⟧(#window-navigable) is null, then return.
 if Root($a) is not an Object with slot [[ShadowRoot]] then set $b.[[currentScript]] = $a
   If $a's ⟦root⟧(dom#concept-tree-root) is not a ⟦shadow root⟧(dom#concept-shadow-root), then set $b's ⟦`currentScript`⟧(#dom-document-currentscript) attribute to $a.
+if Root($a) is not thisObject then return null
+  If $a's ⟦root⟧(dom#concept-tree-root) is not ⟦this⟧(webidl#this), then return null.
 if Root($a).[[browsing context]] is null then return ~unused~
   If $a's ⟦root⟧(dom#concept-tree-root)'s ⟦browsing context⟧(#concept-document-bc) is null, then return.
 if SameOrigin($a.[[origin]], $b.[[origin]]) is true and IsUTF16BEOrLE($a.[[encoding]]) is false then return Record { [[encoding]]: $a.[[encoding]], [[confidence]]: ~tentative~ }
@@ -3748,6 +3756,8 @@ if TheBidirectionalCharacterType($a) is one of (~AL~, ~R~) then return "rtl"
   If $a is of bidirectional character type AL or R, then return '⟦rtl⟧(#concept-rtl)'.
 if TheBidirectionalCharacterType($a) is ~L~ then return "ltr"
   If $a is of bidirectional character type L, then return '⟦ltr⟧(#concept-ltr)'.
+if TheBodyElement($a) is not null then return TheBodyElement($a)
+  If $a has a ⟦body element⟧(#the-body-element-2), then return that ⟦body element⟧(#the-body-element-2).
 if TheCustomElementDefinitionIn($a, $b, $b) is not null then return TheCustomElementDefinitionIn($a, $b, $b)
   If $a's ⟦custom element definition set⟧(#custom-element-definition-set) ⟦contains⟧(infra#list-contain) an item with ⟦name⟧(#concept-custom-element-definition-name) and ⟦local name⟧(#concept-custom-element-definition-local-name) both equal to $b, then return that item.
 if TheCustomElementDefinitionIn($a, $b, $c) is not null then return TheCustomElementDefinitionIn($a, $b, $c)
@@ -4178,6 +4188,8 @@ let $a = RenderedOnAnInfiniteTransparentBlackBitmap(context, shapeOrImage)
   Render the shape or image onto an infinite ⟦transparent black⟧(css-color#transparent-black) bitmap, creating image _$a_, as described in the previous sections. For shapes, the current fill, stroke, and line styles must be honored, and the stroke must itself also be subjected to the current transformation matrix.
 let $a = ResultOf(closure())
   Let _$a_ be the result of running these steps:
+let $a = TheDOMAnchorOfTheFocusedAreaOf(thisObject.[[node document]])
+  Let _$a_ be ⟦this⟧(webidl#this)'s ⟦node document⟧(dom#concept-node-document)'s ⟦focused area⟧(#focused-area-of-the-document)'s ⟦DOM anchor⟧(#dom-anchor).
 let $a = TheDefaultScriptFetchOptions()
   Let _$a_ be the ⟦default script fetch options⟧(#default-script-fetch-options).
 let $a = TheDefaultURLSearchVariance()

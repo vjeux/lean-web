@@ -1,0 +1,10 @@
+# not yet: webkit
+# An element can be edited where its `contenteditable` attribute says so, in every document (HTML §6.8.1, `isContentEditable`). WebKit asks the document's style, and nothing can be edited in a document without a window. Chromium
+# 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, Jan 1 2027.
+
+(() => { const D = document.implementation.createHTMLDocument(''), p = D.body.appendChild(D.createElement('p')); p.contentEditable = 'true'; return p.isContentEditable; })()
+
+standard, chromium, firefox:
+true
+webkit:
+false

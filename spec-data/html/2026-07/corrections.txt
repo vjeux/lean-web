@@ -727,6 +727,14 @@ correction handlers-in-a-document-without-scripting
   becomes
     if IsScriptingDisabledFor(document) is true then return null
 
+# Without a body a document of HTML has no active element: docs/spec-issues/active-element-without-a-body.md.
+correction active-element-without-a-body
+  in dom-documentorshadowroot-activeelement get DocumentOrShadowRoot.activeElement
+  step 6
+    if DocumentElement(candidate) is not null then return DocumentElement(candidate)
+  becomes
+    if DocumentElement(candidate) is not null and IsAnHTMLDocument(candidate) is false and candidate.[[content type]] is not "application/xhtml+xml" then return DocumentElement(candidate)
+
 # A `click()` on a disabled `option` or `optgroup` does nothing: docs/spec-issues/click-on-a-disabled-option.md.
 correction click-on-a-disabled-option
   in dom-click HTMLElement.click

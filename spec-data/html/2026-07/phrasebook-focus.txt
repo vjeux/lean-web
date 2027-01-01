@@ -1,0 +1,11 @@
+# The words of the focus (§6.6), and of what can be edited (§6.8).
+
+[line]
+let candidate = TheDOMAnchorOfTheFocusedAreaOf(thisObject.[[node document]])
+  Let _candidate_ be this's node document's focused area's DOM anchor.
+if Root(candidate) is not thisObject then return null
+  If _candidate_'s root is not this, then return null.
+if TheBodyElement(candidate) is not null then return TheBodyElement(candidate)
+  If _candidate_ has a body element, then return that body element.
+if DocumentElement(candidate) is not null then return DocumentElement(candidate)
+  If _candidate_'s document element is non-null, then return that document element.

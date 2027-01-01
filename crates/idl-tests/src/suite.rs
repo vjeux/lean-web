@@ -28,9 +28,9 @@ const PROFILES: &str = "profiles/webidl";
 /// The profile that does as the texts say: the one that there is.
 const STANDARD: &str = "standard";
 
-/// What no browser is asked by the page of the suite, and has to be so of a realm: the names in `Run.InterfacesTest`, `Run.FetchTest`, `Run.ReflectingTest`, `Run.StreamsTest`, `Run.StructuredTest`, `Run.HandlersTest`, `Run.WindowTest`, `Run.TimersTest`, `Run.MessagesTest` and `Run.ClicksTest`. The program refuses one that they don't have.
+/// What no browser is asked by the page of the suite, and has to be so of a realm: the names in `Run.InterfacesTest`, `Run.FetchTest`, `Run.ReflectingTest`, `Run.StreamsTest`, `Run.StructuredTest`, `Run.HandlersTest`, `Run.WindowTest`, `Run.TimersTest`, `Run.MessagesTest`, `Run.ClicksTest` and `Run.FocusTest`. The program refuses one that they don't have.
 /// spec 013 FR5, spec 016 FR5: the functions that only a table of WebAssembly refers to, the task source that `WebAssembly.compile` does not provide, and what ECMAScript modules ask of the class `Module`; spec 020 FR1, spec 002 FR1: what DOM and Fetch were corrected for, and Fetch's own tables; spec 020 FR1: headers and
-/// responses that a script makes, and programs with streams, with clones of values, with event handlers, with timers, with messages, with clicks and about the window; spec 020 FR2: what Web IDL was corrected for, and an extended attribute at a part of an interface.
+/// responses that a script makes, and programs with streams, with clones of values, with event handlers, with timers, with messages, with clicks, with the focus and about the window; spec 020 FR2: what Web IDL was corrected for, and an extended attribute at a part of an interface.
 const HELD: &[&str] = &[
     "a_page_keeps_the_functions_of_a_table",
     "names_of_attributes_in_a_processing_instruction",
@@ -120,6 +120,8 @@ const HELD: &[&str] = &[
     "labels_and_their_controls",
     "details_open_and_close",
     "handlers_without_a_window",
+    "the_body_is_active_at_first",
+    "what_can_be_edited",
 ];
 
 pub struct Idl;

@@ -562,6 +562,15 @@ What it says of canvases and pictures stands under [Pictures and geometry](#pict
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
 - **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `groups_of_radio_buttons` in `lean/Run/ClicksTest.lean`.
 
+### A document of HTML without a body has no active element (HTML §6.6.6, the `activeElement` getter steps, step 6)
+
+- **The reference**: without a body, `document.activeElement` is the root of the document while nothing has the focus.
+- **Here** ([active-element-without-a-body](docs/spec-issues/active-element-without-a-body.md)): *null* in a document of HTML or `application/xhtml+xml`, and the root in one of other XML. The correction is in `spec-data/html/2026-07/corrections.txt`, and holds in every profile.
+- **Why**: no browser gives the root of such a document.
+- **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit, run on Jan 1 2027.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `the_body_is_active_at_first` in `lean/Run/FocusTest.lean`.
+
 ### `click()` does nothing at a disabled `option` (HTML §6.5, step 1)
 
 - **The reference**: `click()` does nothing at a form control that is disabled, and an `option` is no form control.

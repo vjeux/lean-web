@@ -1,0 +1,10 @@
+# not yet: chromium, webkit
+# In a document of XML without a `body` the active element is its root while nothing has the focus (HTML §6.6.6, the `activeElement` getter steps, step 6). Chromium and WebKit give *null*. In a document of HTML all three do
+# (docs/spec-issues/active-element-without-a-body.md). Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, Jan 1 2027.
+
+document.implementation.createDocument(null, 'r').activeElement === null
+
+standard, firefox:
+false
+chromium, webkit:
+true

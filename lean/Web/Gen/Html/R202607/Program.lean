@@ -26,6 +26,7 @@ import Web.Gen.Html.R202607.Clauses.EventHandlers
 import Web.Gen.Html.R202607.Clauses.EventLoops
 import Web.Gen.Html.R202607.Clauses.Events
 import Web.Gen.Html.R202607.Clauses.FetchingScripts
+import Web.Gen.Html.R202607.Clauses.Focus
 import Web.Gen.Html.R202607.Clauses.ForWebgpu
 import Web.Gen.Html.R202607.Clauses.FormStates
 import Web.Gen.Html.R202607.Clauses.Forms
@@ -71,10 +72,10 @@ open Ecma Ecma.Notation
 set_option maxRecDepth 100000 in
 /-- The algorithms, by id. -/
 def algs : NameMap Alg :=
-  .node n%"TransparentBlackOutside" «TransparentBlackOutside»
-    (.node n%"TransformedBitmap" «TransformedBitmap»
-      (.node n%"UnsafeResponse" «UnsafeResponse»
-        (.node n%"MatchesValid" «MatchesValid»
+  .node n%"get Document.designMode" «get Document.designMode»
+    (.node n%"TransformedPoints" «TransformedPoints»
+      (.node n%"get Window.top" «get Window.top»
+        (.node n%"RAWTEXTState" «RAWTEXTState»
           (.node n%"AddThePoint" «AddThePoint»
             (.node n%"TheParser" «TheParser»
               (.node n%"ResultOf" «ResultOf»
@@ -126,7 +127,7 @@ def algs : NameMap Alg :=
                       (.node n%"ANewTimerID" «ANewTimerID» .leaf .leaf))
                     (.node n%"AddTheCapAt" «AddTheCapAt»
                       (.node n%"AddASegment" «AddASegment» .leaf .leaf) .leaf)))))
-            (.node n%"TaskQueueOf" «TaskQueueOf»
+            (.node n%"TheCosineOf" «TheCosineOf»
               (.node n%"IsOnTheLine" «IsOnTheLine»
                 (.node n%"HasNoLength" «HasNoLength»
                   (.node n%"CutOffAlike" «CutOffAlike»
@@ -142,2123 +143,2130 @@ def algs : NameMap Alg :=
                       (.node n%"InTheColumn" «InTheColumn» .leaf .leaf))
                     (.node n%"IsLabelable" «IsLabelable»
                       (.node n%"IsAStartTag" «IsAStartTag» .leaf .leaf) .leaf)))
-                (.node n%"ReconsumeIn" «ReconsumeIn»
+                (.node n%"RunTheState" «RunTheState»
                   (.node n%"MatchesOpen" «MatchesOpen»
                     (.node n%"MarkAsReady" «MarkAsReady»
                       (.node n%"IsOnThePath" «IsOnThePath» .leaf .leaf)
                       (.node n%"MatchesLink" «MatchesLink» .leaf .leaf))
                     (.node n%"RCDATAState" «RCDATAState»
-                      (.node n%"MovedShapes" «MovedShapes» .leaf .leaf) .leaf))
-                  (.node n%"StartATimer" «StartATimer»
-                    (.node n%"ScaledRadii" «ScaledRadii»
-                      (.node n%"RunTheState" «RunTheState» .leaf .leaf)
-                      (.node n%"SetThePixel" «SetThePixel» .leaf .leaf))
-                    (.node n%"StrokeSteps" «StrokeSteps»
-                      (.node n%"StopParsing" «StopParsing» .leaf .leaf) .leaf))))
-              (.node n%"CommentToken" «CommentToken»
-                (.node n%"AbortAParser" «AbortAParser»
-                  (.node n%"TheShadowOf" «TheShadowOf»
-                    (.node n%"TheHeightAt" «TheHeightAt»
-                      (.node n%"TheCosineOf" «TheCosineOf» .leaf .leaf)
-                      (.node n%"ThePixelsOf" «ThePixelsOf» .leaf .leaf))
-                    (.node n%"WithAHeight" «WithAHeight»
-                      (.node n%"TheTokenFor" «TheTokenFor» .leaf .leaf)
-                      (.node n%"ALineThrough" «ALineThrough» .leaf .leaf)))
-                  (.node n%"BytesToSniff" «BytesToSniff»
-                    (.node n%"ByteOrTheEnd" «ByteOrTheEnd»
-                      (.node n%"AreMadeAlike" «AreMadeAlike» .leaf .leaf)
-                      (.node n%"BytesBetween" «BytesBetween» .leaf .leaf))
-                    (.node n%"CommentState" «CommentState»
-                      (.node n%"CloseTheCell" «CloseTheCell» .leaf .leaf) .leaf)))
-                (.node n%"IsDesignated" «IsDesignated»
-                  (.node n%"HowManyLines" «HowManyLines»
-                    (.node n%"ElementAbove" «ElementAbove»
-                      (.node n%"DOCTYPEState" «DOCTYPEState» .leaf .leaf)
-                      (.node n%"GaussianBlur" «GaussianBlur» .leaf .leaf))
-                    (.node n%"IntendedPath" «IntendedPath»
-                      (.node n%"InsideBefore" «InsideBefore» .leaf .leaf) .leaf))
-                  (.node n%"MatchesModal" «MatchesModal»
-                    (.node n%"MatchesFocus" «MatchesFocus»
-                      (.node n%"IsInTheRange" «IsInTheRange» .leaf .leaf)
-                      (.node n%"MatchesHover" «MatchesHover» .leaf .leaf))
-                    (.node n%"MatchesState" «MatchesState»
-                      (.node n%"MatchesMuted" «MatchesMuted» .leaf .leaf) .leaf))))))
-          (.node n%"AdvanceToOneOf" «AdvanceToOneOf»
-            (.node n%"MatchesActive" «MatchesActive»
-              (.node n%"DefaultButton" «DefaultButton»
-                (.node n%"TheLinesNear" «TheLinesNear»
-                  (.node n%"TagNameState" «TagNameState»
-                    (.node n%"ReflectALong" «ReflectALong»
-                      (.node n%"RAWTEXTState" «RAWTEXTState» .leaf .leaf)
-                      (.node n%"RunTheParser" «RunTheParser» .leaf .leaf))
-                    (.node n%"TheEssenceOf" «TheEssenceOf»
-                      (.node n%"TagOpenState" «TagOpenState» .leaf .leaf)
-                      (.node n%"TheKeysAmong" «TheKeysAmong» .leaf .leaf)))
-                  (.node n%"ANewModuleMap" «ANewModuleMap»
-                    (.node n%"TracedShapes" «TracedShapes»
-                      (.node n%"ThePromiseOf" «ThePromiseOf» .leaf .leaf)
-                      (.node n%"WhatIsSaidOf" «WhatIsSaidOf» .leaf .leaf))
-                    (.node n%"CopyOfABitmap" «CopyOfABitmap»
-                      (.node n%"AnImageFileOf" «AnImageFileOf» .leaf .leaf) .leaf)))
-                (.node n%"HasAMicrotask" «HasAMicrotask»
-                  (.node n%"EscapeAString" «EscapeAString»
-                    (.node n%"DoesItPointTo" «DoesItPointTo»
-                      (.node n%"Document.open" «Document.open» .leaf .leaf)
-                      (.node n%"EndToWorkWith" «EndToWorkWith» .leaf .leaf))
-                    (.node n%"FixTheAlphaOf" «FixTheAlphaOf»
-                      (.node n%"FillTheBitmap" «FillTheBitmap» .leaf .leaf)
-                      (.node n%"GetTheElement" «GetTheElement» .leaf .leaf)))
-                  (.node n%"InsertAMarker" «InsertAMarker»
-                    (.node n%"HasTheEssence" «HasTheEssence»
-                      (.node n%"HasNoSubpaths" «HasNoSubpaths» .leaf .leaf)
-                      (.node n%"HasTheKeyword" «HasTheKeyword» .leaf .leaf))
-                    (.node n%"IsUTF16BEOrLE" «IsUTF16BEOrLE»
-                      (.node n%"IsFullyActive" «IsFullyActive» .leaf .leaf) .leaf))))
-              (.node n%"TheColorAlong" «TheColorAlong»
-                (.node n%"RunInParallel" «RunInParallel»
-                  (.node n%"NewHTMLParser" «NewHTMLParser»
-                    (.node n%"MatchesDirRtl" «MatchesDirRtl»
-                      (.node n%"MatchesDirLtr" «MatchesDirLtr» .leaf .leaf)
-                      (.node n%"MatchesPaused" «MatchesPaused» .leaf .leaf))
-                    (.node n%"PlaceANewStop" «PlaceANewStop»
-                      (.node n%"NodeNavigable" «NodeNavigable» .leaf .leaf)
-                      (.node n%"RelevantAgent" «RelevantAgent» .leaf .leaf)))
-                  (.node n%"The2DMatrixOf" «The2DMatrixOf»
-                    (.node n%"StartTagToken" «StartTagToken»
-                      (.node n%"SortedNumbers" «SortedNumbers» .leaf .leaf)
-                      (.node n%"StateOfAValue" «StateOfAValue» .leaf .leaf))
-                    (.node n%"TheBitmapOver" «TheBitmapOver»
-                      (.node n%"TheBaselineOf" «TheBaselineOf» .leaf .leaf) .leaf)))
-                (.node n%"WithEachColor" «WithEachColor»
-                  (.node n%"TheStateOfDir" «TheStateOfDir»
-                    (.node n%"TheLeftEdgeOf" «TheLeftEdgeOf»
-                      (.node n%"TheEntryRealm" «TheEntryRealm» .leaf .leaf)
-                      (.node n%"TheRawValueOf" «TheRawValueOf» .leaf .leaf))
-                    (.node n%"TheUnitVector" «TheUnitVector»
-                      (.node n%"TheSubpathsOf" «TheSubpathsOf» .leaf .leaf) .leaf))
-                  (.node n%"ATimesTheAlpha" «ATimesTheAlpha»
-                    (.node n%"new ImageData" «new ImageData»
-                      (.node n%"new DOMParser" «new DOMParser» .leaf .leaf)
-                      (.node n%"ASyntaxErrorAt" «ASyntaxErrorAt» .leaf .leaf))
-                    (.node n%"AddTheSubpaths" «AddTheSubpaths»
-                      (.node n%"ActiveDocument" «ActiveDocument» .leaf .leaf) .leaf)))))
-            (.node n%"MatchesPlaying" «MatchesPlaying»
-              (.node n%"InitialLineCap" «InitialLineCap»
-                (.node n%"Document.close" «Document.close»
-                  (.node n%"ClearThePixels" «ClearThePixels»
-                    (.node n%"BlockRendering" «BlockRendering»
-                      (.node n%"AttributeValue" «AttributeValue» .leaf .leaf)
-                      (.node n%"CanvasPath.arc" «CanvasPath.arc» .leaf .leaf))
-                    (.node n%"Directionality" «Directionality»
-                      (.node n%"CloseAPElement" «CloseAPElement» .leaf .leaf)
-                      (.node n%"Document.clear" «Document.clear» .leaf .leaf)))
-                  (.node n%"GetAnAttribute" «GetAnAttribute»
-                    (.node n%"EmptyIfMissing" «EmptyIfMissing»
-                      (.node n%"Document.write" «Document.write» .leaf .leaf)
-                      (.node n%"FetchByTheHook" «FetchByTheHook» .leaf .leaf))
-                    (.node n%"HTMLParseError" «HTMLParseError»
-                      (.node n%"GlobalObjectOf" «GlobalObjectOf» .leaf .leaf) .leaf)))
-                (.node n%"MatchesChecked" «MatchesChecked»
-                  (.node n%"IsATokenOfKind" «IsATokenOfKind»
-                    (.node n%"InsertAComment" «InsertAComment»
-                      (.node n%"InitialSpacing" «InitialSpacing» .leaf .leaf)
-                      (.node n%"IsADropDownBox" «IsADropDownBox» .leaf .leaf))
-                    (.node n%"LinearFunction" «LinearFunction»
-                      (.node n%"LabeledControl" «LabeledControl» .leaf .leaf) .leaf))
-                  (.node n%"MatchesHeading" «MatchesHeading»
-                    (.node n%"MatchesDefined" «MatchesDefined»
-                      (.node n%"MatchesDefault" «MatchesDefault» .leaf .leaf)
-                      (.node n%"MatchesEnabled" «MatchesEnabled» .leaf .leaf))
-                    (.node n%"MatchesInvalid" «MatchesInvalid»
-                      (.node n%"MatchesInRange" «MatchesInRange» .leaf .leaf) .leaf))))
-              (.node n%"TheBodyElement" «TheBodyElement»
-                (.node n%"PlaintextState" «PlaintextState»
-                  (.node n%"MixedByThePart" «MixedByThePart»
-                    (.node n%"MatchesStalled" «MatchesStalled»
-                      (.node n%"MatchesSeeking" «MatchesSeeking» .leaf .leaf)
-                      (.node n%"MatchesVisited" «MatchesVisited» .leaf .leaf))
-                    (.node n%"NextDescendant" «NextDescendant»
-                      (.node n%"NewAnchorPoint" «NewAnchorPoint» .leaf .leaf)
-                      (.node n%"Path2D.addPath" «Path2D.addPath» .leaf .leaf)))
-                  (.node n%"ReflectAString" «ReflectAString»
-                    (.node n%"PopAllNodesOff" «PopAllNodesOff»
-                      (.node n%"PointerToAByte" «PointerToAByte» .leaf .leaf)
-                      (.node n%"ReflectADouble" «ReflectADouble» .leaf .leaf))
-                    (.node n%"TextNodeBefore" «TextNodeBefore»
-                      (.node n%"ScaledAtALevel" «ScaledAtALevel» .leaf .leaf) .leaf)))
-                (.node n%"ThePartOfALine" «ThePartOfALine»
-                  (.node n%"TheInlineBoxOf" «TheInlineBoxOf»
-                    (.node n%"TheHeadElement" «TheHeadElement»
-                      (.node n%"TheEllipseWith" «TheEllipseWith» .leaf .leaf)
-                      (.node n%"TheHtmlElement" «TheHtmlElement» .leaf .leaf))
-                    (.node n%"TheLastPointOf" «TheLastPointOf»
-                      (.node n%"TheKernelOfAll" «TheKernelOfAll» .leaf .leaf) .leaf))
-                  (.node n%"TheRightEdgeOf" «TheRightEdgeOf»
-                    (.node n%"ThePointBefore" «ThePointBefore»
-                      (.node n%"ThePlaceBefore" «ThePlaceBefore» .leaf .leaf)
-                      (.node n%"ThePointBeside" «ThePointBeside» .leaf .leaf))
-                    (.node n%"ThoseMadeAlike" «ThoseMadeAlike»
-                      (.node n%"TheSourceWidth" «TheSourceWidth» .leaf .leaf) .leaf)))))))
-        (.node n%"RunAModuleScript" «RunAModuleScript»
-          (.node n%"TheDimensionsOf" «TheDimensionsOf»
-            (.node n%"IsInsideByTurns" «IsInsideByTurns»
-              (.node n%"HasNoBodyToRead" «HasNoBodyToRead»
-                (.node n%"DoInTheSameTask" «DoInTheSameTask»
-                  (.node n%"AreShadowsDrawn" «AreShadowsDrawn»
-                    (.node n%"initial Path2D" «initial Path2D»
-                      (.node n%"get Window.top" «get Window.top» .leaf .leaf)
-                      (.node n%"ANewDOMMatrixOf" «ANewDOMMatrixOf» .leaf .leaf))
-                    (.node n%"CanvasPath.rect" «CanvasPath.rect»
-                      (.node n%"BeginToWorkWith" «BeginToWorkWith» .leaf .leaf)
-                      (.node n%"CommentEndState" «CommentEndState» .leaf .leaf)))
-                  (.node n%"EndTagOpenState" «EndTagOpenState»
-                    (.node n%"DocumentBaseURL" «DocumentBaseURL»
-                      (.node n%"Document.open#2" «Document.open#2» .leaf .leaf)
-                      (.node n%"Element.getHTML" «Element.getHTML» .leaf .leaf))
-                    (.node n%"FromLeftToRight" «FromLeftToRight»
-                      (.node n%"FallbackBaseURL" «FallbackBaseURL» .leaf .leaf) .leaf)))
-                (.node n%"IsAMediaElement" «IsAMediaElement»
-                  (.node n%"InitialLineJoin" «InitialLineJoin»
-                    (.node n%"InitialDashList" «InitialDashList»
-                      (.node n%"InCreationOrder" «InCreationOrder» .leaf .leaf)
-                      (.node n%"InitialLanguage" «InitialLanguage» .leaf .leaf))
-                    (.node n%"IsADoctypeToken" «IsADoctypeToken»
-                      (.node n%"IsACommentToken" «IsACommentToken» .leaf .leaf)
-                      (.node n%"IsAMarkerOrOpen" «IsAMarkerOrOpen» .leaf .leaf)))
-                  (.node n%"IsAnEndTagNamed" «IsAnEndTagNamed»
-                    (.node n%"IsASubmitButton" «IsASubmitButton»
-                      (.node n%"IsANavigationID" «IsANavigationID» .leaf .leaf)
-                      (.node n%"IsAnEditingHost" «IsAnEditingHost» .leaf .leaf))
-                    (.node n%"IsInTheTopLayer" «IsInTheTopLayer»
-                      (.node n%"IsAnXMLDocument" «IsAnXMLDocument» .leaf .leaf) .leaf))))
-              (.node n%"ReflectABoolean" «ReflectABoolean»
-                (.node n%"MatchesAutofill" «MatchesAutofill»
-                  (.node n%"IsRenderBlocked" «IsRenderBlocked»
-                    (.node n%"IsLessEagerThan" «IsLessEagerThan»
-                      (.node n%"IsInsideThePath" «IsInsideThePath» .leaf .leaf)
-                      (.node n%"IsRedundantWith" «IsRedundantWith» .leaf .leaf))
-                    (.node n%"IsThePickerOpen" «IsThePickerOpen»
-                      (.node n%"IsTheKeyPressed" «IsTheKeyPressed» .leaf .leaf)
-                      (.node n%"LangNamespaceOf" «LangNamespaceOf» .leaf .leaf)))
-                  (.node n%"MatchesRequired" «MatchesRequired»
-                    (.node n%"MatchesOptional" «MatchesOptional»
-                      (.node n%"MatchesDisabled" «MatchesDisabled» .leaf .leaf)
-                      (.node n%"MatchesReadOnly" «MatchesReadOnly» .leaf .leaf))
-                    (.node n%"QueueAMicrotask" «QueueAMicrotask»
-                      (.node n%"NewDocumentWith" «NewDocumentWith» .leaf .leaf) .leaf)))
-                (.node n%"ScaledToTheSize" «ScaledToTheSize»
-                  (.node n%"RunTheTokenizer" «RunTheTokenizer»
-                    (.node n%"ReplaceInString" «ReplaceInString»
-                      (.node n%"ReflectElements" «ReflectElements» .leaf .leaf)
-                      (.node n%"ResizeTheBitmap" «ResizeTheBitmap» .leaf .leaf))
-                    (.node n%"ScaledPixelated" «ScaledPixelated»
-                      (.node n%"SameLoopWindows" «SameLoopWindows» .leaf .leaf) .leaf))
-                  (.node n%"TheActiveScript" «TheActiveScript»
-                    (.node n%"SupportsAPicker" «SupportsAPicker»
-                      (.node n%"ScriptDataState" «ScriptDataState» .leaf .leaf)
-                      (.node n%"TheActiveParser" «TheActiveParser» .leaf .leaf))
-                    (.node n%"TheColorBetween" «TheColorBetween»
-                      (.node n%"TheCharactersOf" «TheCharactersOf» .leaf .leaf) .leaf)))))
-            (.node n%"Document.writeln" «Document.writeln»
-              (.node n%"get Window.self" «get Window.self»
-                (.node n%"TheSquareRootOf" «TheSquareRootOf»
-                  (.node n%"TheLinesBetween" «TheLinesBetween»
-                    (.node n%"TheFontSourceOf" «TheFontSourceOf»
-                      (.node n%"TheElementAbove" «TheElementAbove» .leaf .leaf)
-                      (.node n%"TheFunctionWith" «TheFunctionWith» .leaf .leaf))
-                    (.node n%"TheRangeLimitOf" «TheRangeLimitOf»
-                      (.node n%"ThePointsAround" «ThePointsAround» .leaf .leaf)
-                      (.node n%"TheSourceHeight" «TheSourceHeight» .leaf .leaf)))
-                  (.node n%"WhereLinesCross" «WhereLinesCross»
-                    (.node n%"TransformedPath" «TransformedPath»
-                      (.node n%"TheTitleElement" «TheTitleElement» .leaf .leaf)
-                      (.node n%"WeakReferenceTo" «WeakReferenceTo» .leaf .leaf))
-                    (.node n%"get Window.name" «get Window.name»
-                      (.node n%"a new navigable" «a new navigable» .leaf .leaf) .leaf)))
-                (.node n%"CanonicalKeyword" «CanonicalKeyword»
-                  (.node n%"ANewOutputBitmap" «ANewOutputBitmap»
-                    (.node n%"ACopyOfTheScopes" «ACopyOfTheScopes»
-                      (.node n%"set Window.name" «set Window.name» .leaf .leaf)
-                      (.node n%"ANewImageRequest" «ANewImageRequest» .leaf .leaf))
-                    (.node n%"AttributeOfToken" «AttributeOfToken»
-                      (.node n%"AnInfiniteBitmap" «AnInfiniteBitmap» .leaf .leaf) .leaf))
-                  (.node n%"DOCTYPENameState" «DOCTYPENameState»
-                    (.node n%"CanvasState.save" «CanvasState.save»
-                      (.node n%"CanvasPath.arcTo" «CanvasPath.arcTo» .leaf .leaf)
-                      (.node n%"CouldBecomeOneOf" «CouldBecomeOneOf» .leaf .leaf))
-                    (.node n%"DisentangleSteps" «DisentangleSteps»
-                      (.node n%"DescribeTheError" «DescribeTheError» .leaf .leaf) .leaf))))
-              (.node n%"IsFullyDecodable" «IsFullyDecodable»
-                (.node n%"IsAClassicScript" «IsAClassicScript»
-                  (.node n%"HaveTheSameItems" «HaveTheSameItems»
-                    (.node n%"GetAnXMLEncoding" «GetAnXMLEncoding»
-                      (.node n%"FireAnErrorEvent" «FireAnErrorEvent» .leaf .leaf)
-                      (.node n%"HasAKeyOtherThan" «HasAKeyOtherThan» .leaf .leaf))
-                    (.node n%"InitialTextAlign" «InitialTextAlign»
-                      (.node n%"InitialDirection" «InitialDirection» .leaf .leaf)
-                      (.node n%"InsertACharacter" «InsertACharacter» .leaf .leaf)))
-                  (.node n%"IsAnOpaqueOrigin" «IsAnOpaqueOrigin»
-                    (.node n%"IsASecureContext" «IsASecureContext»
-                      (.node n%"IsAListedElement" «IsAListedElement» .leaf .leaf)
-                      (.node n%"IsAStartTagNamed" «IsAStartTagNamed» .leaf .leaf))
-                    (.node n%"IsCORSSameOrigin" «IsCORSSameOrigin»
-                      (.node n%"IsBeingActivated" «IsBeingActivated» .leaf .leaf) .leaf)))
-                (.node n%"MatchesReadWrite" «MatchesReadWrite»
-                  (.node n%"IsTheFormOwnerOf" «IsTheFormOwnerOf»
-                    (.node n%"IsOutsideThePath" «IsOutsideThePath»
-                      (.node n%"IsNotOriginClean" «IsNotOriginClean» .leaf .leaf)
-                      (.node n%"IsRenderBlocking" «IsRenderBlocking» .leaf .leaf))
-                    (.node n%"MatchesBuffering" «MatchesBuffering»
-                      (.node n%"IsTheTagLessThan" «IsTheTagLessThan» .leaf .leaf) .leaf))
-                  (.node n%"QueueAGlobalTask" «QueueAGlobalTask»
-                    (.node n%"NewCanvasPattern" «NewCanvasPattern»
-                      (.node n%"MatchesUserValid" «MatchesUserValid» .leaf .leaf)
-                      (.node n%"PopElementsUntil" «PopElementsUntil» .leaf .leaf))
-                    (.node n%"ReflectAnElement" «ReflectAnElement»
-                      (.node n%"RadioButtonGroup" «RadioButtonGroup» .leaf .leaf) .leaf))))))
-          (.node n%"IsADisabledOption" «IsADisabledOption»
-            (.node n%"AppendToTaskQueue" «AppendToTaskQueue»
-              (.node n%"TheRunningScript" «TheRunningScript»
-                (.node n%"TheContextModeOf" «TheContextModeOf»
-                  (.node n%"SerializesAsVoid" «SerializesAsVoid»
-                    (.node n%"SameOriginDomain" «SameOriginDomain»
-                      (.node n%"RunStepsInARealm" «RunStepsInARealm» .leaf .leaf)
-                      (.node n%"ScaledBilinearly" «ScaledBilinearly» .leaf .leaf))
-                    (.node n%"SubSerialization" «SubSerialization»
-                      (.node n%"SpinTheEventLoop" «SpinTheEventLoop» .leaf .leaf)
-                      (.node n%"TargetElementsOf" «TargetElementsOf» .leaf .leaf)))
-                  (.node n%"TheImageOfAShape" «TheImageOfAShape»
-                    (.node n%"TheFirstLegendOf" «TheFirstLegendOf»
-                      (.node n%"TheExpectLinksOf" «TheExpectLinksOf» .leaf .leaf)
-                      (.node n%"TheGlyphShapesOf" «TheGlyphShapesOf» .leaf .leaf))
-                    (.node n%"TheListOfOptions" «TheListOfOptions»
-                      (.node n%"TheLastSubpathOf" «TheLastSubpathOf» .leaf .leaf) .leaf)))
-                (.node n%"UponRejectionRun" «UponRejectionRun»
-                  (.node n%"TransformedPoint" «TransformedPoint»
-                    (.node n%"TheSourceImageOf" «TheSourceImageOf»
-                      (.node n%"TheShapeOfAnArea" «TheShapeOfAnArea» .leaf .leaf)
-                      (.node n%"TheStoredColorAt" «TheStoredColorAt» .leaf .leaf))
-                    (.node n%"UpgradeAnElement" «UpgradeAnElement»
-                      (.node n%"UnblockRendering" «UnblockRendering» .leaf .leaf) .leaf))
-                  (.node n%"ACopyOfADataBlock" «ACopyOfADataBlock»
-                    (.node n%"a new event loop" «a new event loop»
-                      (.node n%"WhatGoesOnItsWay" «WhatGoesOnItsWay» .leaf .leaf)
-                      (.node n%"a new import map" «a new import map» .leaf .leaf))
-                    (.node n%"AddTheJoinBetween" «AddTheJoinBetween»
-                      (.node n%"ActiveWindowProxy" «ActiveWindowProxy» .leaf .leaf) .leaf))))
-              (.node n%"DocumentOpenSteps" «DocumentOpenSteps»
-                (.node n%"CanvasState.reset" «CanvasState.reset»
-                  (.node n%"BogusDOCTYPEState" «BogusDOCTYPEState»
-                    (.node n%"AsksForQuirksMode" «AsksForQuirksMode»
-                      (.node n%"AppendToTheDataOf" «AppendToTheDataOf» .leaf .leaf)
-                      (.node n%"BogusCommentState" «BogusCommentState» .leaf .leaf))
-                    (.node n%"CanvasPath.lineTo" «CanvasPath.lineTo»
-                      (.node n%"CDATASectionState" «CDATASectionState» .leaf .leaf)
-                      (.node n%"CanvasPath.moveTo" «CanvasPath.moveTo» .leaf .leaf)))
-                  (.node n%"ContainerDocument" «ContainerDocument»
-                    (.node n%"CommentStartState" «CommentStartState»
-                      (.node n%"ChangeTheEncoding" «ChangeTheEncoding» .leaf .leaf)
-                      (.node n%"ConsumeCharacters" «ConsumeCharacters» .leaf .leaf))
-                    (.node n%"DequeueAMicrotask" «DequeueAMicrotask»
-                      (.node n%"CopyOfTheSubpaths" «CopyOfTheSubpaths» .leaf .leaf) .leaf)))
-                (.node n%"HTMLElement.click" «HTMLElement.click»
-                  (.node n%"EnqueueAMicrotask" «EnqueueAMicrotask»
-                    (.node n%"DrawFocusIfNeeded" «DrawFocusIfNeeded»
-                      (.node n%"DoesItPointToATag" «DoesItPointToATag» .leaf .leaf)
-                      (.node n%"EncodingParseAURL" «EncodingParseAURL» .leaf .leaf))
-                    (.node n%"GivesItsClickAway" «GivesItsClickAway»
-                      (.node n%"FindMatchingLinks" «FindMatchingLinks» .leaf .leaf) .leaf))
-                  (.node n%"InitialMiterLimit" «InitialMiterLimit»
-                    (.node n%"ImageBitmap.close" «ImageBitmap.close»
-                      (.node n%"HasAReversedRange" «HasAReversedRange» .leaf .leaf)
-                      (.node n%"InTheColorSpaceOf" «InTheColorSpaceOf» .leaf .leaf))
-                    (.node n%"IsACharacterToken" «IsACharacterToken»
-                      (.node n%"InitialShadowBlur" «InitialShadowBlur» .leaf .leaf) .leaf)))))
-            (.node n%"TheBitmapAsStored" «TheBitmapAsStored»
-              (.node n%"PaintTheRectangle" «PaintTheRectangle»
-                (.node n%"MatchesAboutBlank" «MatchesAboutBlank»
-                  (.node n%"IsTheVolumeLocked" «IsTheVolumeLocked»
-                    (.node n%"IsCORSCrossOrigin" «IsCORSCrossOrigin»
-                      (.node n%"IsAnyTaskRunnable" «IsAnyTaskRunnable» .leaf .leaf)
-                      (.node n%"IsLowerOnTheStack" «IsLowerOnTheStack» .leaf .leaf))
-                    (.node n%"ItIsInAnotherTree" «ItIsInAnotherTree»
-                      (.node n%"IsYetToBeInserted" «IsYetToBeInserted» .leaf .leaf)
-                      (.node n%"KeywordsMappingTo" «KeywordsMappingTo» .leaf .leaf)))
-                  (.node n%"ModuleTypeAllowed" «ModuleTypeAllowed»
-                    (.node n%"MessagePort.close" «MessagePort.close»
-                      (.node n%"MatchesOutOfRange" «MatchesOutOfRange» .leaf .leaf)
-                      (.node n%"MessagePort.start" «MessagePort.start» .leaf .leaf))
-                    (.node n%"MovingStepsOfHTML" «MovingStepsOfHTML»
-                      (.node n%"MoveTheChildNodes" «MoveTheChildNodes» .leaf .leaf) .leaf)))
-                (.node n%"RunAClassicScript" «RunAClassicScript»
-                  (.node n%"ReportAnException" «ReportAnException»
-                    (.node n%"PopTheCurrentNode" «PopTheCurrentNode»
-                      (.node n%"PopAllNodesDownTo" «PopAllNodesDownTo» .leaf .leaf)
-                      (.node n%"ReflectATokenList" «ReflectATokenList» .leaf .leaf))
-                    (.node n%"ResetTheFormOwner" «ResetTheFormOwner»
-                      (.node n%"ReprocessTheToken" «ReprocessTheToken» .leaf .leaf) .leaf))
-                  (.node n%"SetThePixelValues" «SetThePixelValues»
-                    (.node n%"SetTheCheckedness" «SetTheCheckedness»
-                      (.node n%"SetAReflectedLong" «SetAReflectedLong» .leaf .leaf)
-                      (.node n%"SetTheColorTypeOf" «SetTheColorTypeOf» .leaf .leaf))
-                    (.node n%"TheAscentMetricOf" «TheAscentMetricOf»
-                      (.node n%"TextInsertionMode" «TextInsertionMode» .leaf .leaf) .leaf))))
-              (.node n%"TheNearestPixelTo" «TheNearestPixelTo»
-                (.node n%"TheEventHandlerIn" «TheEventHandlerIn»
-                  (.node n%"TheComputedFontOf" «TheComputedFontOf»
-                    (.node n%"TheColorOfACopyAt" «TheColorOfACopyAt»
-                      (.node n%"TheBlurredAlphaAt" «TheBlurredAlphaAt» .leaf .leaf)
-                      (.node n%"TheColorOnTheCone" «TheColorOnTheCone» .leaf .leaf))
-                    (.node n%"TheDefaultImageOf" «TheDefaultImageOf»
-                      (.node n%"TheDataPropertyOf" «TheDataPropertyOf» .leaf .leaf)
-                      (.node n%"TheDrawingStateOf" «TheDrawingStateOf» .leaf .leaf)))
-                  (.node n%"TheImageOnABitmap" «TheImageOnABitmap»
-                    (.node n%"TheFunctionBodyIn" «TheFunctionBodyIn»
-                      (.node n%"TheFirstSummaryOf" «TheFirstSummaryOf» .leaf .leaf)
-                      (.node n%"TheHeadingLevelOf" «TheHeadingLevelOf» .leaf .leaf))
-                    (.node n%"TheLineOfASegment" «TheLineOfASegment»
-                      (.node n%"TheJustQueuedTask" «TheJustQueuedTask» .leaf .leaf) .leaf)))
-                (.node n%"TheScriptLocation" «TheScriptLocation»
-                  (.node n%"ThePointOfALineAt" «ThePointOfALineAt»
-                    (.node n%"TheNumericValueOf" «TheNumericValueOf»
-                      (.node n%"TheNumberOfAValue" «TheNumberOfAValue» .leaf .leaf)
-                      (.node n%"ThePixelOfACopyAt" «ThePixelOfACopyAt» .leaf .leaf))
-                    (.node n%"TheResetAlgorithm" «TheResetAlgorithm»
-                      (.node n%"ThePopoverStateOf" «ThePopoverStateOf» .leaf .leaf) .leaf))
-                  (.node n%"TheTagNameToWrite" «TheTagNameToWrite»
-                    (.node n%"TheStartOfTheText" «TheStartOfTheText»
-                      (.node n%"TheShapeOnABitmap" «TheShapeOnABitmap» .leaf .leaf)
-                      (.node n%"TheStateOfAnInput" «TheStateOfAnInput» .leaf .leaf))
-                    (.node n%"ThrowAwayTheInput" «ThrowAwayTheInput»
-                      (.node n%"TheWidthOfACanvas" «TheWidthOfACanvas» .leaf .leaf) .leaf))))))))
-      (.node n%"get ImageData.height" «get ImageData.height»
-        (.node n%"HasRangeLimitations" «HasRangeLimitations»
-          (.node n%"PrepareToRunScript" «PrepareToRunScript»
-            (.node n%"EllipseMethodSteps" «EllipseMethodSteps»
-              (.node n%"new XMLSerializer" «new XMLSerializer»
-                (.node n%"get Window.closed" «get Window.closed»
-                  (.node n%"WithTheLeastFirst" «WithTheLeastFirst»
-                    (.node n%"TransformedPoints" «TransformedPoints»
-                      (.node n%"TransformedGlyphs" «TransformedGlyphs» .leaf .leaf)
-                      (.node n%"UpdateAStyleBlock" «UpdateAStyleBlock» .leaf .leaf))
-                    (.node n%"get Document.body" «get Document.body»
-                      (.node n%"a new HTML parser" «a new HTML parser» .leaf .leaf)
-                      (.node n%"get Document.head" «get Document.head» .leaf .leaf)))
-                  (.node n%"get Window.parent" «get Window.parent»
-                    (.node n%"get Window.length" «get Window.length»
-                      (.node n%"get Window.frames" «get Window.frames» .leaf .leaf)
-                      (.node n%"get Window.opener" «get Window.opener» .leaf .leaf))
-                    (.node n%"get Window.window" «get Window.window»
-                      (.node n%"get Window.status" «get Window.status» .leaf .leaf) .leaf)))
-                (.node n%"AutoDirectionality" «AutoDirectionality»
-                  (.node n%"AddASubpathOfLines" «AddASubpathOfLines»
-                    (.node n%"set Window.opener" «set Window.opener»
-                      (.node n%"set Document.body" «set Document.body» .leaf .leaf)
-                      (.node n%"set Window.status" «set Window.status» .leaf .leaf))
-                    (.node n%"AssociateWithAForm" «AssociateWithAForm»
-                      (.node n%"AsAddedToThePathOf" «AsAddedToThePathOf» .leaf .leaf)
-                      (.node n%"AttributeNameState" «AttributeNameState» .leaf .leaf)))
-                  (.node n%"DelaysTheLoadEvent" «DelaysTheLoadEvent»
-                    (.node n%"CanvasPath.ellipse" «CanvasPath.ellipse»
-                      (.node n%"BeginTheActivation" «BeginTheActivation» .leaf .leaf)
-                      (.node n%"CodePointLowercase" «CodePointLowercase» .leaf .leaf))
-                    (.node n%"DocumentWriteSteps" «DocumentWriteSteps»
-                      (.node n%"DoInATaskOfItsPage" «DoInATaskOfItsPage» .leaf .leaf) .leaf))))
-              (.node n%"IsAtLeastAsEagerAs" «IsAtLeastAsEagerAs»
-                (.node n%"IsAMetaContentType" «IsAMetaContentType»
-                  (.node n%"InfiniteBitmapWith" «InfiniteBitmapWith»
-                    (.node n%"HasADatalistAround" «HasADatalistAround»
-                      (.node n%"EndsWithASemicolon" «EndsWithASemicolon» .leaf .leaf)
-                      (.node n%"InRowInsertionMode" «InRowInsertionMode» .leaf .leaf))
-                    (.node n%"InitialFontKerning" «InitialFontKerning»
-                      (.node n%"InitialCanvasState" «InitialCanvasState» .leaf .leaf)
-                      (.node n%"InitialFontStretch" «InitialFontStretch» .leaf .leaf)))
-                  (.node n%"IsAnAboutAddressOf" «IsAnAboutAddressOf»
-                    (.node n%"IsAWorkerEventLoop" «IsAWorkerEventLoop»
-                      (.node n%"IsAWindowEventLoop" «IsAWindowEventLoop» .leaf .leaf)
-                      (.node n%"IsActuallyDisabled" «IsActuallyDisabled» .leaf .leaf))
-                    (.node n%"IsAnEndOfFileToken" «IsAnEndOfFileToken»
-                      (.node n%"IsAnActiveDocument" «IsAnActiveDocument» .leaf .leaf) .leaf)))
-                (.node n%"MatchesPopoverOpen" «MatchesPopoverOpen»
-                  (.node n%"IsTheFocusedAreaOf" «IsTheFocusedAreaOf»
-                    (.node n%"IsPointInPathSteps" «IsPointInPathSteps»
-                      (.node n%"IsInNoPopoverState" «IsInNoPopoverState» .leaf .leaf)
-                      (.node n%"IsScriptingEnabled" «IsScriptingEnabled» .leaf .leaf))
-                    (.node n%"MatchesAboutSrcdoc" «MatchesAboutSrcdoc»
-                      (.node n%"ItsGroupHasChanged" «ItsGroupHasChanged» .leaf .leaf) .leaf))
-                  (.node n%"NextInputCharacter" «NextInputCharacter»
-                    (.node n%"NavigableOfAWindow" «NavigableOfAWindow»
-                      (.node n%"MatchesUserInvalid" «MatchesUserInvalid» .leaf .leaf)
-                      (.node n%"NewBlankBitmapLike" «NewBlankBitmapLike» .leaf .leaf))
-                    (.node n%"PopTheElementQueue" «PopTheElementQueue»
-                      (.node n%"PaintAShapeOrImage" «PaintAShapeOrImage» .leaf .leaf) .leaf)))))
-            (.node n%"Window.postMessage" «Window.postMessage»
-              (.node n%"TheFirstStrongType" «TheFirstStrongType»
-                (.node n%"TheBilinearColorAt" «TheBilinearColorAt»
-                  (.node n%"ShadowRoot.getHTML" «ShadowRoot.getHTML»
-                    (.node n%"RemoveFromTheStack" «RemoveFromTheStack»
-                      (.node n%"QueueAnElementTask" «QueueAnElementTask» .leaf .leaf)
-                      (.node n%"SetTheDrawingState" «SetTheDrawingState» .leaf .leaf))
-                    (.node n%"SubDeserialization" «SubDeserialization»
-                      (.node n%"StartANewAttribute" «StartANewAttribute» .leaf .leaf)
-                      (.node n%"TemplateContentsOf" «TemplateContentsOf» .leaf .leaf)))
-                  (.node n%"TheDescentMetricOf" «TheDescentMetricOf»
-                    (.node n%"TheChosenTaskQueue" «TheChosenTaskQueue»
-                      (.node n%"TheBookmarkWithout" «TheBookmarkWithout» .leaf .leaf)
-                      (.node n%"TheColorOfAStyleAt" «TheColorOfAStyleAt» .leaf .leaf))
-                    (.node n%"TheEndOfThePrescan" «TheEndOfThePrescan»
-                      (.node n%"TheDoubleClosestTo" «TheDoubleClosestTo» .leaf .leaf) .leaf)))
-                (.node n%"TheStartTagTokenOf" «TheStartTagTokenOf»
-                  (.node n%"TheLevelOfAQuality" «TheLevelOfAQuality»
-                    (.node n%"TheHeightOfACanvas" «TheHeightOfACanvas»
-                      (.node n%"TheGlyphsAsOnePath" «TheGlyphsAsOnePath» .leaf .leaf)
-                      (.node n%"TheKeyInAModuleMap" «TheKeyInAModuleMap» .leaf .leaf))
-                    (.node n%"TheSelectedOptions" «TheSelectedOptions»
-                      (.node n%"TheScriptThatThrew" «TheScriptThatThrew» .leaf .leaf) .leaf))
-                  (.node n%"TransformedSegment" «TransformedSegment»
-                    (.node n%"TheTopOfTheEmBoxOf" «TheTopOfTheEmBoxOf»
-                      (.node n%"TheStateOfACommand" «TheStateOfACommand» .leaf .leaf)
-                      (.node n%"TheValueOfAnOption" «TheValueOfAnOption» .leaf .leaf))
-                    (.node n%"WhereTwoLinesCross" «WhereTwoLinesCross»
-                      (.node n%"UponFulfillmentRun" «UponFulfillmentRun» .leaf .leaf) .leaf))))
-              (.node n%"CanvasDrawPath.clip" «CanvasDrawPath.clip»
-                (.node n%"ANewObjectWithSlots" «ANewObjectWithSlots»
-                  (.node n%"get Document.title" «get Document.title»
-                    (.node n%"get Document.forms" «get Document.forms»
-                      (.node n%"WithAnotherKeyword" «WithAnotherKeyword» .leaf .leaf)
-                      (.node n%"get Document.links" «get Document.links» .leaf .leaf))
-                    (.node n%"new MessageChannel" «new MessageChannel»
-                      (.node n%"get ImageData.data" «get ImageData.data» .leaf .leaf)
-                      (.node n%"set Document.title" «set Document.title» .leaf .leaf)))
-                  (.node n%"AppendEachAttribute" «AppendEachAttribute»
-                    (.node n%"AdjustTheSVGTagName" «AdjustTheSVGTagName»
-                      (.node n%"AdjustSVGAttributes" «AdjustSVGAttributes» .leaf .leaf)
-                      (.node n%"AdjustedCurrentNode" «AdjustedCurrentNode» .leaf .leaf))
-                    (.node n%"CancelTheActivation" «CancelTheActivation»
-                      (.node n%"CanTheTokenizerGoOn" «CanTheTokenizerGoOn» .leaf .leaf) .leaf)))
-                (.node n%"CreateAnImageBitmap" «CreateAnImageBitmap»
-                  (.node n%"CanvasText.fillText" «CanvasText.fillText»
-                    (.node n%"CanvasRect.fillRect" «CanvasRect.fillRect»
-                      (.node n%"CanvasDrawPath.fill" «CanvasDrawPath.fill» .leaf .leaf)
-                      (.node n%"CanvasState.restore" «CanvasState.restore» .leaf .leaf))
-                    (.node n%"CommentEndDashState" «CommentEndDashState»
-                      (.node n%"CommentEndBangState" «CommentEndBangState» .leaf .leaf) .leaf))
-                  (.node n%"FetchAClassicScript" «FetchAClassicScript»
-                    (.node n%"EmitACharacterToken" «EmitACharacterToken»
-                      (.node n%"DrawAStraightLineTo" «DrawAStraightLineTo» .leaf .leaf)
-                      (.node n%"EnumeratedAttribute" «EnumeratedAttribute» .leaf .leaf))
-                    (.node n%"HasContentAttribute" «HasContentAttribute»
-                      (.node n%"HasAnElementInScope" «HasAnElementInScope» .leaf .leaf) .leaf))))))
-          (.node n%"CanvasPath.closePath" «CanvasPath.closePath»
-            (.node n%"TheColorOfARegionAt" «TheColorOfARegionAt»
-              (.node n%"MoveTheTasksOfAPort" «MoveTheTasksOfAPort»
-                (.node n%"IsANonSecureContext" «IsANonSecureContext»
-                  (.node n%"InHeadInsertionMode" «InHeadInsertionMode»
-                    (.node n%"InBodyInsertionMode" «InBodyInsertionMode»
-                      (.node n%"HaveTheSameContents" «HaveTheSameContents» .leaf .leaf)
-                      (.node n%"InCellInsertionMode" «InCellInsertionMode» .leaf .leaf))
-                    (.node n%"InsertAnHTMLElement" «InsertAnHTMLElement»
-                      (.node n%"InitialTextBaseline" «InitialTextBaseline» .leaf .leaf)
-                      (.node n%"IsADisabledFieldset" «IsADisabledFieldset» .leaf .leaf)))
-                  (.node n%"IsScriptingDisabled" «IsScriptingDisabled»
-                    (.node n%"IsNoneOfThemInvalid" «IsNoneOfThemInvalid»
-                      (.node n%"IsInADisabledSelect" «IsInADisabledSelect» .leaf .leaf)
-                      (.node n%"IsNothingSelectedIn" «IsNothingSelectedIn» .leaf .leaf))
-                    (.node n%"MatchesVolumeLocked" «MatchesVolumeLocked»
-                      (.node n%"MappingOfTheKeyword" «MappingOfTheKeyword» .leaf .leaf) .leaf)))
-                (.node n%"SetAReflectedDouble" «SetAReflectedDouble»
-                  (.node n%"RemovingStepsOfHTML" «RemovingStepsOfHTML»
-                    (.node n%"OnlyStepsOfATaskRun" «OnlyStepsOfATaskRun»
-                      (.node n%"NeedsMoreCharacters" «NeedsMoreCharacters» .leaf .leaf)
-                      (.node n%"RegisterAnImportMap" «RegisterAnImportMap» .leaf .leaf))
-                    (.node n%"ResetAnInputElement" «ResetAnInputElement»
-                      (.node n%"ResetASelectElement" «ResetASelectElement» .leaf .leaf)
-                      (.node n%"RunTheEventLoopOnce" «RunTheEventLoopOnce» .leaf .leaf)))
-                  (.node n%"StateOfTheAttribute" «StateOfTheAttribute»
-                    (.node n%"SetBitmapDimensions" «SetBitmapDimensions»
-                      (.node n%"SetAReflectedString" «SetAReflectedString» .leaf .leaf)
-                      (.node n%"SetTheFrozenBaseURL" «SetTheFrozenBaseURL» .leaf .leaf))
-                    (.node n%"TheAlphaComponentOf" «TheAlphaComponentOf»
-                      (.node n%"StructuredSerialize" «StructuredSerialize» .leaf .leaf) .leaf))))
-              (.node n%"get Document.embeds" «get Document.embeds»
-                (.node n%"TheShadowRootModeOf" «TheShadowRootModeOf»
-                  (.node n%"TheLargestStretchOf" «TheLargestStretchOf»
-                    (.node n%"TheFormatForTheType" «TheFormatForTheType»
-                      (.node n%"TheEventInTheNameOf" «TheEventInTheNameOf» .leaf .leaf)
-                      (.node n%"TheInsertionPointOf" «TheInsertionPointOf» .leaf .leaf))
-                    (.node n%"TheOtherCheckedness" «TheOtherCheckedness»
-                      (.node n%"TheLiveListOfLabels" «TheLiveListOfLabels» .leaf .leaf)
-                      (.node n%"TheRectangleAsAPath" «TheRectangleAsAPath» .leaf .leaf)))
-                  (.node n%"a new agent of html" «a new agent of html»
-                    (.node n%"TheURLPatternOrNull" «TheURLPatternOrNull»
-                      (.node n%"TheStyleToPaintWith" «TheStyleToPaintWith» .leaf .leaf)
-                      (.node n%"TheWidthOfTheBitmap" «TheWidthOfTheBitmap» .leaf .leaf))
-                    (.node n%"a new module script" «a new module script»
-                      (.node n%"a new event handler" «a new event handler» .leaf .leaf) .leaf)))
-                (.node n%"set HTMLElement.dir" «set HTMLElement.dir»
-                  (.node n%"get Window.document" «get Window.document»
-                    (.node n%"get HTMLElement.dir" «get HTMLElement.dir»
-                      (.node n%"get Document.images" «get Document.images» .leaf .leaf)
-                      (.node n%"get ImageData.width" «get ImageData.width» .leaf .leaf))
-                    (.node n%"new OffscreenCanvas" «new OffscreenCanvas»
-                      (.node n%"initial ImageBitmap" «initial ImageBitmap» .leaf .leaf) .leaf))
-                  (.node n%"AreOnOneStraightLine" «AreOnOneStraightLine»
-                    (.node n%"AddTheAreaSweptAlong" «AddTheAreaSweptAlong»
-                      (.node n%"AddTheArcOfAnEllipse" «AddTheArcOfAnEllipse» .leaf .leaf)
-                      (.node n%"AddTheOtherModifiers" «AddTheOtherModifiers» .leaf .leaf))
-                    (.node n%"CDATASectionEndState" «CDATASectionEndState»
-                      (.node n%"AreTheNextCharacters" «AreTheNextCharacters» .leaf .leaf) .leaf)))))
-            (.node n%"ReplaceAtTheBookmark" «ReplaceAtTheBookmark»
-              (.node n%"IsAnHTMLElementNamed" «IsAnHTMLElementNamed»
-                (.node n%"InTableInsertionMode" «InTableInsertionMode»
-                  (.node n%"CreateAClassicScript" «CreateAClassicScript»
-                    (.node n%"CanvasRect.clearRect" «CanvasRect.clearRect»
-                      (.node n%"CanvasPath.roundRect" «CanvasPath.roundRect» .leaf .leaf)
-                      (.node n%"CheckPopoverValidity" «CheckPopoverValidity» .leaf .leaf))
-                    (.node n%"HTMLParseErrorOfCode" «HTMLParseErrorOfCode»
-                      (.node n%"EmitAnEndOfFileToken" «EmitAnEndOfFileToken» .leaf .leaf)
-                      (.node n%"HasTheElementInScope" «HasTheElementInScope» .leaf .leaf)))
-                  (.node n%"InitialTextRendering" «InitialTextRendering»
-                    (.node n%"InitialInsertionMode" «InitialInsertionMode»
-                      (.node n%"InitialCanvasFilters" «InitialCanvasFilters» .leaf .leaf)
-                      (.node n%"InitialShadowOffsets" «InitialShadowOffsets» .leaf .leaf))
-                    (.node n%"IsAValidEmailAddress" «IsAValidEmailAddress»
-                      (.node n%"IsAResettableElement" «IsAResettableElement» .leaf .leaf) .leaf)))
-                (.node n%"MatchesLinkOrVisited" «MatchesLinkOrVisited»
-                  (.node n%"IsPointInStrokeSteps" «IsPointInStrokeSteps»
-                    (.node n%"IsInteractiveContent" «IsInteractiveContent»
-                      (.node n%"IsInTheHTMLNamespace" «IsInTheHTMLNamespace» .leaf .leaf)
-                      (.node n%"IsItPossibleToInsert" «IsItPossibleToInsert» .leaf .leaf))
-                    (.node n%"MatchesIndeterminate" «MatchesIndeterminate»
-                      (.node n%"IsTheIdentifierOneOf" «IsTheIdentifierOneOf» .leaf .leaf) .leaf))
-                  (.node n%"PerformTheStepsGiven" «PerformTheStepsGiven»
-                    (.node n%"ParentDirectionality" «ParentDirectionality»
-                      (.node n%"PaintARadialGradient" «PaintARadialGradient» .leaf .leaf)
-                      (.node n%"ParseHTMLFromAString" «ParseHTMLFromAString» .leaf .leaf))
-                    (.node n%"PremultipliedByAlpha" «PremultipliedByAlpha»
-                      (.node n%"PopoverTargetElement" «PopoverTargetElement» .leaf .leaf) .leaf))))
-              (.node n%"TheProductOfMatrices" «TheProductOfMatrices»
-                (.node n%"TheCanvasAttributeOf" «TheCanvasAttributeOf»
-                  (.node n%"SetAReflectedBoolean" «SetAReflectedBoolean»
-                    (.node n%"ResetAnOutputElement" «ResetAnOutputElement»
-                      (.node n%"ReplaceTheEntriesFor" «ReplaceTheEntriesFor» .leaf .leaf)
-                      (.node n%"ResetTheDrawingState" «ResetTheDrawingState» .leaf .leaf))
-                    (.node n%"SetReflectedElements" «SetReflectedElements»
-                      (.node n%"SetAReflectedElement" «SetAReflectedElement» .leaf .leaf)
-                      (.node n%"TheBlockingTokensSet" «TheBlockingTokensSet» .leaf .leaf)))
-                  (.node n%"TheFallbackContentOf" «TheFallbackContentOf»
-                    (.node n%"TheEccentricCircleOf" «TheEccentricCircleOf»
-                      (.node n%"TheContentsOfACanvas" «TheContentsOfACanvas» .leaf .leaf)
-                      (.node n%"TheEntryGlobalObject" «TheEntryGlobalObject» .leaf .leaf))
-                    (.node n%"ThePortEntangledWith" «ThePortEntangledWith»
-                      (.node n%"TheHeightOfTheBitmap" «TheHeightOfTheBitmap» .leaf .leaf) .leaf)))
-                (.node n%"a new document state" «a new document state»
-                  (.node n%"TransformTheSubpaths" «TransformTheSubpaths»
-                    (.node n%"TheResultOfTheFilter" «TheResultOfTheFilter»
-                      (.node n%"TheProductsOfWeights" «TheProductsOfWeights» .leaf .leaf)
-                      (.node n%"TheSizeThatIsDrawnOf" «TheSizeThatIsDrawnOf» .leaf .leaf))
-                    (.node n%"a new classic script" «a new classic script»
-                      (.node n%"WhatTheAttributeDoes" «WhatTheAttributeDoes» .leaf .leaf) .leaf))
-                  (.node n%"get Document.scripts" «get Document.scripts»
-                    (.node n%"get Document.applets" «get Document.applets»
-                      (.node n%"get Document.anchors" «get Document.anchors» .leaf .leaf)
-                      (.node n%"get Document.plugins" «get Document.plugins» .leaf .leaf))
-                    (.node n%"get ErrorEvent.error" «get ErrorEvent.error»
-                      (.node n%"get ErrorEvent.colno" «get ErrorEvent.colno» .leaf .leaf) .leaf)))))))
-        (.node n%"IsADisabledFormControl" «IsADisabledFormControl»
-          (.node n%"TheColorOfTheElements" «TheColorOfTheElements»
-            (.node n%"IsScriptingEnabledFor" «IsScriptingEnabledFor»
-              (.node n%"DoesItPointToAMetaTag" «DoesItPointToAMetaTag»
-                (.node n%"CanvasText.strokeText" «CanvasText.strokeText»
-                  (.node n%"ActiveBrowsingContext" «ActiveBrowsingContext»
-                    (.node n%"moving steps of html" «moving steps of html»
-                      (.node n%"get TrackEvent.track" «get TrackEvent.track» .leaf .leaf)
-                      (.node n%"new BroadcastChannel" «new BroadcastChannel» .leaf .leaf))
-                    (.node n%"CanvasDrawPath.stroke" «CanvasDrawPath.stroke»
-                      (.node n%"AfterDOCTYPENameState" «AfterDOCTYPENameState» .leaf .leaf)
-                      (.node n%"CanvasRect.strokeRect" «CanvasRect.strokeRect» .leaf .leaf)))
-                  (.node n%"CommentStartDashState" «CommentStartDashState»
-                    (.node n%"CheckIfWeCanRunScript" «CheckIfWeCanRunScript»
-                      (.node n%"CanvasTransform.scale" «CanvasTransform.scale» .leaf .leaf)
-                      (.node n%"ClearASelectedcontent" «ClearASelectedcontent» .leaf .leaf))
-                    (.node n%"CrossOriginProperties" «CrossOriginProperties»
-                      (.node n%"CopyTheAlphaComponent" «CopyTheAlphaComponent» .leaf .leaf) .leaf)))
-                (.node n%"InsertAForeignElement" «InsertAForeignElement»
-                  (.node n%"HasTheFunctionAnError" «HasTheFunctionAnError»
-                    (.node n%"DrawTheArcOfACornerTo" «DrawTheArcOfACornerTo»
-                      (.node n%"DoesThePredicateMatch" «DoesThePredicateMatch» .leaf .leaf)
-                      (.node n%"EnsureThereIsASubpath" «EnsureThereIsASubpath» .leaf .leaf))
-                    (.node n%"InitialClippingRegion" «InitialClippingRegion»
-                      (.node n%"InitialCanvasSettings" «InitialCanvasSettings» .leaf .leaf)
-                      (.node n%"InitialLineDashOffset" «InitialLineDashOffset» .leaf .leaf)))
-                  (.node n%"IsATransferableObject" «IsATransferableObject»
-                    (.node n%"IsASerializableObject" «IsASerializableObject»
-                      (.node n%"IsANavigableContainer" «IsANavigableContainer» .leaf .leaf)
-                      (.node n%"IsASpeculationRuleTag" «IsASpeculationRuleTag» .leaf .leaf))
-                    (.node n%"IsInADisabledFieldset" «IsInADisabledFieldset»
-                      (.node n%"IsAnElementOfSVGNamed" «IsAnElementOfSVGNamed» .leaf .leaf) .leaf))))
-              (.node n%"ResolveAnImportsMatch" «ResolveAnImportsMatch»
-                (.node n%"PlaceCopiesOfTheImage" «PlaceCopiesOfTheImage»
-                  (.node n%"MatchesWebkitAutofill" «MatchesWebkitAutofill»
-                    (.node n%"MatchesHeadingOfLevel" «MatchesHeadingOfLevel»
-                      (.node n%"IsTheLoadEventDelayed" «IsTheLoadEventDelayed» .leaf .leaf)
-                      (.node n%"MatchesTheEnvironment" «MatchesTheEnvironment» .leaf .leaf))
-                    (.node n%"ParseASpeculationRule" «ParseASpeculationRule»
-                      (.node n%"MoveTheTasksToThePort" «MoveTheTasksToThePort» .leaf .leaf)
-                      (.node n%"PerformASecurityCheck" «PerformASecurityCheck» .leaf .leaf)))
-                  (.node n%"RCDATAEndTagOpenState" «RCDATAEndTagOpenState»
-                    (.node n%"ProcessWhatWasWritten" «ProcessWhatWasWritten»
-                      (.node n%"PrepareToRunACallback" «PrepareToRunACallback» .leaf .leaf)
-                      (.node n%"RCDATAEndTagNameState" «RCDATAEndTagNameState» .leaf .leaf))
-                    (.node n%"ResetATextareaElement" «ResetATextareaElement»
-                      (.node n%"ReflectAnUnsignedLong" «ReflectAnUnsignedLong» .leaf .leaf) .leaf)))
-                (.node n%"TheActivationHasEnded" «TheActivationHasEnded»
-                  (.node n%"SetTheUrlOfAHyperlink" «SetTheUrlOfAHyperlink»
-                    (.node n%"SetTheBitmapOfACanvas" «SetTheBitmapOfACanvas»
-                      (.node n%"RunStepsAfterATimeout" «RunStepsAfterATimeout» .leaf .leaf)
-                      (.node n%"SetTheColorComponents" «SetTheColorComponents» .leaf .leaf))
-                    (.node n%"SupportsColorProfiles" «SupportsColorProfiles»
-                      (.node n%"StructuredDeserialize" «StructuredDeserialize» .leaf .leaf) .leaf))
-                  (.node n%"TheCSSConicGradientOf" «TheCSSConicGradientOf»
-                    (.node n%"TheBitmapOfANewObject" «TheBitmapOfANewObject»
-                      (.node n%"TheBitDepthForTheFile" «TheBitDepthForTheFile» .leaf .leaf)
-                      (.node n%"TheBottomOfTheEmBoxOf" «TheBottomOfTheEmBoxOf» .leaf .leaf))
-                    (.node n%"TheColorOfAGradientAt" «TheColorOfAGradientAt»
-                      (.node n%"TheColorBetweenPixels" «TheColorBetweenPixels» .leaf .leaf) .leaf)))))
-            (.node n%"AFrozenArrayOfThePorts" «AFrozenArrayOfThePorts»
-              (.node n%"TryToUpgradeAnElement" «TryToUpgradeAnElement»
-                (.node n%"ThePartOfAStripInside" «ThePartOfAStripInside»
-                  (.node n%"TheLanguagesOfTheUser" «TheLanguagesOfTheUser»
-                    (.node n%"TheDestinationAsAPath" «TheDestinationAsAPath»
-                      (.node n%"TheContextReturnedFor" «TheContextReturnedFor» .leaf .leaf)
-                      (.node n%"TheHeightsOfTheStrips" «TheHeightsOfTheStrips» .leaf .leaf))
-                    (.node n%"TheMatrixAfterScaling" «TheMatrixAfterScaling»
-                      (.node n%"TheLengthOfTheLinesOf" «TheLengthOfTheLinesOf» .leaf .leaf)
-                      (.node n%"TheNearestFormElement" «TheNearestFormElement» .leaf .leaf)))
-                  (.node n%"ThePositionOfTheBytes" «ThePositionOfTheBytes»
-                    (.node n%"ThePixelOfAnImageData" «ThePixelOfAnImageData»
-                      (.node n%"ThePathOfTheRectangle" «ThePathOfTheRectangle» .leaf .leaf)
-                      (.node n%"ThePortHasBeenShipped" «ThePortHasBeenShipped» .leaf .leaf))
-                    (.node n%"TheTitleOfAStyleSheet" «TheTitleOfAStyleSheet»
-                      (.node n%"TheSourceDimensionsOf" «TheSourceDimensionsOf» .leaf .leaf) .leaf)))
-                (.node n%"get ErrorEvent.lineno" «get ErrorEvent.lineno»
-                  (.node n%"cloning steps of html" «cloning steps of html»
-                    (.node n%"WhatACanvasRepresents" «WhatACanvasRepresents»
-                      (.node n%"WaitForTheEarlierOnes" «WaitForTheEarlierOnes» .leaf .leaf)
-                      (.node n%"WhatStepsGiveInARealm" «WhatStepsGiveInARealm» .leaf .leaf))
-                    (.node n%"get Element.outerHTML" «get Element.outerHTML»
-                      (.node n%"get Element.innerHTML" «get Element.innerHTML» .leaf .leaf) .leaf))
-                  (.node n%"initial CanvasPattern" «initial CanvasPattern»
-                    (.node n%"get MessageEvent.data" «get MessageEvent.data»
-                      (.node n%"get ImageBitmap.width" «get ImageBitmap.width» .leaf .leaf)
-                      (.node n%"get TextMetrics.width" «get TextMetrics.width» .leaf .leaf))
-                    (.node n%"set Element.outerHTML" «set Element.outerHTML»
-                      (.node n%"set Element.innerHTML" «set Element.innerHTML» .leaf .leaf) .leaf))))
-              (.node n%"Document.captureEvents" «Document.captureEvents»
-                (.node n%"BroadcastChannel.close" «BroadcastChannel.close»
-                  (.node n%"AdjustMathMLAttributes" «AdjustMathMLAttributes»
-                    (.node n%"APlaceInTheInputStream" «APlaceInTheInputStream»
-                      (.node n%"ANewQuotaExceededError" «ANewQuotaExceededError» .leaf .leaf)
-                      (.node n%"ActivateAnEventHandler" «ActivateAnEventHandler» .leaf .leaf))
-                    (.node n%"AfterHeadInsertionMode" «AfterHeadInsertionMode»
-                      (.node n%"AfterBodyInsertionMode" «AfterBodyInsertionMode» .leaf .leaf)
-                      (.node n%"BeforeDOCTYPENameState" «BeforeDOCTYPENameState» .leaf .leaf)))
-                  (.node n%"ConvertedToAColorSpace" «ConvertedToAColorSpace»
-                    (.node n%"CanvasTransform.rotate" «CanvasTransform.rotate»
-                      (.node n%"CanvasText.measureText" «CanvasText.measureText» .leaf .leaf)
-                      (.node n%"ConvertToPremultiplied" «ConvertToPremultiplied» .leaf .leaf))
-                    (.node n%"DestroyAChildNavigable" «DestroyAChildNavigable»
-                      (.node n%"CreateACSSModuleScript" «CreateACSSModuleScript» .leaf .leaf) .leaf)))
-                (.node n%"HTMLElementMovingSteps" «HTMLElementMovingSteps»
-                  (.node n%"ExtendWithTheRedundant" «ExtendWithTheRedundant»
-                    (.node n%"EmitTheTemporaryBuffer" «EmitTheTemporaryBuffer»
-                      (.node n%"Document.releaseEvents" «Document.releaseEvents» .leaf .leaf)
-                      (.node n%"EmptyTheListOfSubpaths" «EmptyTheListOfSubpaths» .leaf .leaf))
-                    (.node n%"GetTheContentAttribute" «GetTheContentAttribute»
-                      (.node n%"GenerateImpliedEndTags" «GenerateImpliedEndTags» .leaf .leaf) .leaf))
-                  (.node n%"InCaptionInsertionMode" «InCaptionInsertionMode»
-                    (.node n%"HasAnOptgroupInBetween" «HasAnOptgroupInBetween»
-                      (.node n%"HasAnElementOnTheStack" «HasAnElementOnTheStack» .leaf .leaf)
-                      (.node n%"HaveTheSameNameAndForm" «HaveTheSameNameAndForm» .leaf .leaf))
-                    (.node n%"InitialFontVariantCaps" «InitialFontVariantCaps»
-                      (.node n%"InitialCanvasTransform" «InitialCanvasTransform» .leaf .leaf) .leaf))))))
-          (.node n%"get ToggleEvent.source" «get ToggleEvent.source»
-            (.node n%"TheBitmapOfAnImageData" «TheBitmapOfAnImageData»
-              (.node n%"NormalizeASpecifierKey" «NormalizeASpecifierKey»
-                (.node n%"IsItsFullscreenFlagSet" «IsItsFullscreenFlagSet»
-                  (.node n%"IsExposedInTheDocument" «IsExposedInTheDocument»
-                    (.node n%"IsATopLevelTraversable" «IsATopLevelTraversable»
-                      (.node n%"IsANodeWithoutValidity" «IsANodeWithoutValidity» .leaf .leaf)
-                      (.node n%"IsEligibleForMessaging" «IsEligibleForMessaging» .leaf .leaf))
-                    (.node n%"IsInTheSpecialCategory" «IsInTheSpecialCategory»
-                      (.node n%"IsInOneOfTheseElements" «IsInOneOfTheseElements» .leaf .leaf)
-                      (.node n%"IsItsDesignModeEnabled" «IsItsDesignModeEnabled» .leaf .leaf)))
-                  (.node n%"MarkTheSubpathAsClosed" «MarkTheSubpathAsClosed»
-                    (.node n%"IsScriptingDisabledFor" «IsScriptingDisabledFor»
-                      (.node n%"IsOneOfTheElementTypes" «IsOneOfTheElementTypes» .leaf .leaf)
-                      (.node n%"KeepForWhatTheUserDoes" «KeepForWhatTheUserDoes» .leaf .leaf))
-                    (.node n%"NewUniqueInternalValue" «NewUniqueInternalValue»
-                      (.node n%"NamesOfWhatAnObjectHas" «NamesOfWhatAnObjectHas» .leaf .leaf) .leaf)))
-                (.node n%"ReflectTheUnsignedLong" «ReflectTheUnsignedLong»
-                  (.node n%"RAWTEXTEndTagNameState" «RAWTEXTEndTagNameState»
-                    (.node n%"ParseAnImportMapString" «ParseAnImportMapString»
-                      (.node n%"PaintTheShapesOfGlyphs" «PaintTheShapesOfGlyphs» .leaf .leaf)
-                      (.node n%"PerformStepsForPassing" «PerformStepsForPassing» .leaf .leaf))
-                    (.node n%"ReflectANullableString" «ReflectANullableString»
-                      (.node n%"RAWTEXTEndTagOpenState" «RAWTEXTEndTagOpenState» .leaf .leaf) .leaf))
-                  (.node n%"SortAndNormalizeScopes" «SortAndNormalizeScopes»
-                    (.node n%"ScriptDataEscapedState" «ScriptDataEscapedState»
-                      (.node n%"RemoveFromItsTaskQueue" «RemoveFromItsTaskQueue» .leaf .leaf)
-                      (.node n%"SetTheContentAttribute" «SetTheContentAttribute» .leaf .leaf))
-                    (.node n%"TextNodeDirectionality" «TextNodeDirectionality»
-                      (.node n%"TargetNameOfANavigable" «TargetNameOfANavigable» .leaf .leaf) .leaf))))
-              (.node n%"TheRectangleOnThePlane" «TheRectangleOnThePlane»
-                (.node n%"TheFontFacesToDrawWith" «TheFontFacesToDrawWith»
-                  (.node n%"TheCrossingsOfARayFrom" «TheCrossingsOfARayFrom»
+                      (.node n%"MovedShapes" «MovedShapes» .leaf .leaf)
+                      (.node n%"ReconsumeIn" «ReconsumeIn» .leaf .leaf)))
+                  (.node n%"StopParsing" «StopParsing»
+                    (.node n%"SetThePixel" «SetThePixel»
+                      (.node n%"ScaledRadii" «ScaledRadii» .leaf .leaf)
+                      (.node n%"StartATimer" «StartATimer» .leaf .leaf))
+                    (.node n%"TaskQueueOf" «TaskQueueOf»
+                      (.node n%"StrokeSteps" «StrokeSteps» .leaf .leaf) .leaf))))
+              (.node n%"DOCTYPEState" «DOCTYPEState»
+                (.node n%"AreMadeAlike" «AreMadeAlike»
+                  (.node n%"TheTokenFor" «TheTokenFor»
+                    (.node n%"ThePixelsOf" «ThePixelsOf»
+                      (.node n%"TheHeightAt" «TheHeightAt» .leaf .leaf)
+                      (.node n%"TheShadowOf" «TheShadowOf» .leaf .leaf))
+                    (.node n%"ALineThrough" «ALineThrough»
+                      (.node n%"WithAHeight" «WithAHeight» .leaf .leaf)
+                      (.node n%"AbortAParser" «AbortAParser» .leaf .leaf)))
+                  (.node n%"CloseTheCell" «CloseTheCell»
+                    (.node n%"BytesBetween" «BytesBetween»
+                      (.node n%"ByteOrTheEnd" «ByteOrTheEnd» .leaf .leaf)
+                      (.node n%"BytesToSniff" «BytesToSniff» .leaf .leaf))
+                    (.node n%"CommentToken" «CommentToken»
+                      (.node n%"CommentState" «CommentState» .leaf .leaf) .leaf)))
+                (.node n%"IsInTheRange" «IsInTheRange»
+                  (.node n%"InsideBefore" «InsideBefore»
+                    (.node n%"GaussianBlur" «GaussianBlur»
+                      (.node n%"ElementAbove" «ElementAbove» .leaf .leaf)
+                      (.node n%"HowManyLines" «HowManyLines» .leaf .leaf))
+                    (.node n%"IsDesignated" «IsDesignated»
+                      (.node n%"IntendedPath" «IntendedPath» .leaf .leaf) .leaf))
+                  (.node n%"MatchesMuted" «MatchesMuted»
+                    (.node n%"MatchesHover" «MatchesHover»
+                      (.node n%"MatchesFocus" «MatchesFocus» .leaf .leaf)
+                      (.node n%"MatchesModal" «MatchesModal» .leaf .leaf))
+                    (.node n%"MatchesValid" «MatchesValid»
+                      (.node n%"MatchesState" «MatchesState» .leaf .leaf) .leaf))))))
+          (.node n%"AttributeValue" «AttributeValue»
+            (.node n%"MatchesDirLtr" «MatchesDirLtr»
+              (.node n%"Document.open" «Document.open»
+                (.node n%"ThePromiseOf" «ThePromiseOf»
+                  (.node n%"TagOpenState" «TagOpenState»
+                    (.node n%"RunTheParser" «RunTheParser»
+                      (.node n%"ReflectALong" «ReflectALong» .leaf .leaf)
+                      (.node n%"TagNameState" «TagNameState» .leaf .leaf))
+                    (.node n%"TheKeysAmong" «TheKeysAmong»
+                      (.node n%"TheEssenceOf" «TheEssenceOf» .leaf .leaf)
+                      (.node n%"TheLinesNear" «TheLinesNear» .leaf .leaf)))
+                  (.node n%"AnImageFileOf" «AnImageFileOf»
+                    (.node n%"WhatIsSaidOf" «WhatIsSaidOf»
+                      (.node n%"TracedShapes" «TracedShapes» .leaf .leaf)
+                      (.node n%"ANewModuleMap" «ANewModuleMap» .leaf .leaf))
+                    (.node n%"DefaultButton" «DefaultButton»
+                      (.node n%"CopyOfABitmap" «CopyOfABitmap» .leaf .leaf) .leaf)))
+                (.node n%"HasNoSubpaths" «HasNoSubpaths»
+                  (.node n%"FillTheBitmap" «FillTheBitmap»
+                    (.node n%"EndToWorkWith" «EndToWorkWith»
+                      (.node n%"DoesItPointTo" «DoesItPointTo» .leaf .leaf)
+                      (.node n%"EscapeAString" «EscapeAString» .leaf .leaf))
+                    (.node n%"GetTheElement" «GetTheElement»
+                      (.node n%"FixTheAlphaOf" «FixTheAlphaOf» .leaf .leaf)
+                      (.node n%"HasAMicrotask" «HasAMicrotask» .leaf .leaf)))
+                  (.node n%"IsFullyActive" «IsFullyActive»
+                    (.node n%"HasTheKeyword" «HasTheKeyword»
+                      (.node n%"HasTheEssence" «HasTheEssence» .leaf .leaf)
+                      (.node n%"InsertAMarker" «InsertAMarker» .leaf .leaf))
+                    (.node n%"MatchesActive" «MatchesActive»
+                      (.node n%"IsUTF16BEOrLE" «IsUTF16BEOrLE» .leaf .leaf) .leaf))))
+              (.node n%"TheEntryRealm" «TheEntryRealm»
+                (.node n%"SortedNumbers" «SortedNumbers»
+                  (.node n%"NodeNavigable" «NodeNavigable»
+                    (.node n%"MatchesPaused" «MatchesPaused»
+                      (.node n%"MatchesDirRtl" «MatchesDirRtl» .leaf .leaf)
+                      (.node n%"NewHTMLParser" «NewHTMLParser» .leaf .leaf))
+                    (.node n%"RelevantAgent" «RelevantAgent»
+                      (.node n%"PlaceANewStop" «PlaceANewStop» .leaf .leaf)
+                      (.node n%"RunInParallel" «RunInParallel» .leaf .leaf)))
+                  (.node n%"TheBaselineOf" «TheBaselineOf»
+                    (.node n%"StateOfAValue" «StateOfAValue»
+                      (.node n%"StartTagToken" «StartTagToken» .leaf .leaf)
+                      (.node n%"The2DMatrixOf" «The2DMatrixOf» .leaf .leaf))
+                    (.node n%"TheColorAlong" «TheColorAlong»
+                      (.node n%"TheBitmapOver" «TheBitmapOver» .leaf .leaf) .leaf)))
+                (.node n%"new DOMParser" «new DOMParser»
+                  (.node n%"TheSubpathsOf" «TheSubpathsOf»
+                    (.node n%"TheRawValueOf" «TheRawValueOf»
+                      (.node n%"TheLeftEdgeOf" «TheLeftEdgeOf» .leaf .leaf)
+                      (.node n%"TheStateOfDir" «TheStateOfDir» .leaf .leaf))
+                    (.node n%"WithEachColor" «WithEachColor»
+                      (.node n%"TheUnitVector" «TheUnitVector» .leaf .leaf) .leaf))
+                  (.node n%"ActiveDocument" «ActiveDocument»
+                    (.node n%"ASyntaxErrorAt" «ASyntaxErrorAt»
+                      (.node n%"new ImageData" «new ImageData» .leaf .leaf)
+                      (.node n%"ATimesTheAlpha" «ATimesTheAlpha» .leaf .leaf))
+                    (.node n%"AdvanceToOneOf" «AdvanceToOneOf»
+                      (.node n%"AddTheSubpaths" «AddTheSubpaths» .leaf .leaf) .leaf)))))
+            (.node n%"MatchesSeeking" «MatchesSeeking»
+              (.node n%"InitialSpacing" «InitialSpacing»
+                (.node n%"Document.write" «Document.write»
+                  (.node n%"CloseAPElement" «CloseAPElement»
+                    (.node n%"CanvasPath.arc" «CanvasPath.arc»
+                      (.node n%"BlockRendering" «BlockRendering» .leaf .leaf)
+                      (.node n%"ClearThePixels" «ClearThePixels» .leaf .leaf))
+                    (.node n%"Document.clear" «Document.clear»
+                      (.node n%"Directionality" «Directionality» .leaf .leaf)
+                      (.node n%"Document.close" «Document.close» .leaf .leaf)))
+                  (.node n%"GlobalObjectOf" «GlobalObjectOf»
+                    (.node n%"FetchByTheHook" «FetchByTheHook»
+                      (.node n%"EmptyIfMissing" «EmptyIfMissing» .leaf .leaf)
+                      (.node n%"GetAnAttribute" «GetAnAttribute» .leaf .leaf))
+                    (.node n%"InitialLineCap" «InitialLineCap»
+                      (.node n%"HTMLParseError" «HTMLParseError» .leaf .leaf) .leaf)))
+                (.node n%"MatchesDefault" «MatchesDefault»
+                  (.node n%"LabeledControl" «LabeledControl»
+                    (.node n%"IsADropDownBox" «IsADropDownBox»
+                      (.node n%"InsertAComment" «InsertAComment» .leaf .leaf)
+                      (.node n%"IsATokenOfKind" «IsATokenOfKind» .leaf .leaf))
+                    (.node n%"MatchesChecked" «MatchesChecked»
+                      (.node n%"LinearFunction" «LinearFunction» .leaf .leaf) .leaf))
+                  (.node n%"MatchesInRange" «MatchesInRange»
+                    (.node n%"MatchesEnabled" «MatchesEnabled»
+                      (.node n%"MatchesDefined" «MatchesDefined» .leaf .leaf)
+                      (.node n%"MatchesHeading" «MatchesHeading» .leaf .leaf))
+                    (.node n%"MatchesPlaying" «MatchesPlaying»
+                      (.node n%"MatchesInvalid" «MatchesInvalid» .leaf .leaf) .leaf))))
+              (.node n%"TheEllipseWith" «TheEllipseWith»
+                (.node n%"PointerToAByte" «PointerToAByte»
+                  (.node n%"NewAnchorPoint" «NewAnchorPoint»
+                    (.node n%"MatchesVisited" «MatchesVisited»
+                      (.node n%"MatchesStalled" «MatchesStalled» .leaf .leaf)
+                      (.node n%"MixedByThePart" «MixedByThePart» .leaf .leaf))
+                    (.node n%"Path2D.addPath" «Path2D.addPath»
+                      (.node n%"NextDescendant" «NextDescendant» .leaf .leaf)
+                      (.node n%"PlaintextState" «PlaintextState» .leaf .leaf)))
+                  (.node n%"ScaledAtALevel" «ScaledAtALevel»
+                    (.node n%"ReflectADouble" «ReflectADouble»
+                      (.node n%"PopAllNodesOff" «PopAllNodesOff» .leaf .leaf)
+                      (.node n%"ReflectAString" «ReflectAString» .leaf .leaf))
+                    (.node n%"TheBodyElement" «TheBodyElement»
+                      (.node n%"TextNodeBefore" «TextNodeBefore» .leaf .leaf) .leaf)))
+                (.node n%"ThePlaceBefore" «ThePlaceBefore»
+                  (.node n%"TheKernelOfAll" «TheKernelOfAll»
+                    (.node n%"TheHtmlElement" «TheHtmlElement»
+                      (.node n%"TheHeadElement" «TheHeadElement» .leaf .leaf)
+                      (.node n%"TheInlineBoxOf" «TheInlineBoxOf» .leaf .leaf))
+                    (.node n%"ThePartOfALine" «ThePartOfALine»
+                      (.node n%"TheLastPointOf" «TheLastPointOf» .leaf .leaf) .leaf))
+                  (.node n%"TheSourceWidth" «TheSourceWidth»
+                    (.node n%"ThePointBeside" «ThePointBeside»
+                      (.node n%"ThePointBefore" «ThePointBefore» .leaf .leaf)
+                      (.node n%"TheRightEdgeOf" «TheRightEdgeOf» .leaf .leaf))
+                    (.node n%"UnsafeResponse" «UnsafeResponse»
+                      (.node n%"ThoseMadeAlike" «ThoseMadeAlike» .leaf .leaf) .leaf)))))))
+        (.node n%"RunStepsInARealm" «RunStepsInARealm»
+          (.node n%"TheElementAbove" «TheElementAbove»
+            (.node n%"IsInsideThePath" «IsInsideThePath»
+              (.node n%"InCreationOrder" «InCreationOrder»
+                (.node n%"Document.open#2" «Document.open#2»
+                  (.node n%"BeginToWorkWith" «BeginToWorkWith»
+                    (.node n%"ANewDOMMatrixOf" «ANewDOMMatrixOf»
+                      (.node n%"initial Path2D" «initial Path2D» .leaf .leaf)
+                      (.node n%"AreShadowsDrawn" «AreShadowsDrawn» .leaf .leaf))
+                    (.node n%"CommentEndState" «CommentEndState»
+                      (.node n%"CanvasPath.rect" «CanvasPath.rect» .leaf .leaf)
+                      (.node n%"DoInTheSameTask" «DoInTheSameTask» .leaf .leaf)))
+                  (.node n%"FallbackBaseURL" «FallbackBaseURL»
+                    (.node n%"Element.getHTML" «Element.getHTML»
+                      (.node n%"DocumentBaseURL" «DocumentBaseURL» .leaf .leaf)
+                      (.node n%"EndTagOpenState" «EndTagOpenState» .leaf .leaf))
+                    (.node n%"HasNoBodyToRead" «HasNoBodyToRead»
+                      (.node n%"FromLeftToRight" «FromLeftToRight» .leaf .leaf) .leaf)))
+                (.node n%"IsANavigationID" «IsANavigationID»
+                  (.node n%"IsACommentToken" «IsACommentToken»
+                    (.node n%"InitialLanguage" «InitialLanguage»
+                      (.node n%"InitialDashList" «InitialDashList» .leaf .leaf)
+                      (.node n%"InitialLineJoin" «InitialLineJoin» .leaf .leaf))
+                    (.node n%"IsAMarkerOrOpen" «IsAMarkerOrOpen»
+                      (.node n%"IsADoctypeToken" «IsADoctypeToken» .leaf .leaf)
+                      (.node n%"IsAMediaElement" «IsAMediaElement» .leaf .leaf)))
+                  (.node n%"IsAnXMLDocument" «IsAnXMLDocument»
+                    (.node n%"IsAnEditingHost" «IsAnEditingHost»
+                      (.node n%"IsASubmitButton" «IsASubmitButton» .leaf .leaf)
+                      (.node n%"IsAnEndTagNamed" «IsAnEndTagNamed» .leaf .leaf))
+                    (.node n%"IsInsideByTurns" «IsInsideByTurns»
+                      (.node n%"IsInTheTopLayer" «IsInTheTopLayer» .leaf .leaf) .leaf))))
+              (.node n%"ReflectElements" «ReflectElements»
+                (.node n%"MatchesDisabled" «MatchesDisabled»
+                  (.node n%"IsTheKeyPressed" «IsTheKeyPressed»
+                    (.node n%"IsRedundantWith" «IsRedundantWith»
+                      (.node n%"IsLessEagerThan" «IsLessEagerThan» .leaf .leaf)
+                      (.node n%"IsRenderBlocked" «IsRenderBlocked» .leaf .leaf))
+                    (.node n%"LangNamespaceOf" «LangNamespaceOf»
+                      (.node n%"IsThePickerOpen" «IsThePickerOpen» .leaf .leaf)
+                      (.node n%"MatchesAutofill" «MatchesAutofill» .leaf .leaf)))
+                  (.node n%"NewDocumentWith" «NewDocumentWith»
+                    (.node n%"MatchesReadOnly" «MatchesReadOnly»
+                      (.node n%"MatchesOptional" «MatchesOptional» .leaf .leaf)
+                      (.node n%"MatchesRequired" «MatchesRequired» .leaf .leaf))
+                    (.node n%"ReflectABoolean" «ReflectABoolean»
+                      (.node n%"QueueAMicrotask" «QueueAMicrotask» .leaf .leaf) .leaf)))
+                (.node n%"ScriptDataState" «ScriptDataState»
+                  (.node n%"SameLoopWindows" «SameLoopWindows»
+                    (.node n%"ResizeTheBitmap" «ResizeTheBitmap»
+                      (.node n%"ReplaceInString" «ReplaceInString» .leaf .leaf)
+                      (.node n%"RunTheTokenizer" «RunTheTokenizer» .leaf .leaf))
+                    (.node n%"ScaledToTheSize" «ScaledToTheSize»
+                      (.node n%"ScaledPixelated" «ScaledPixelated» .leaf .leaf) .leaf))
+                  (.node n%"TheCharactersOf" «TheCharactersOf»
+                    (.node n%"TheActiveParser" «TheActiveParser»
+                      (.node n%"SupportsAPicker" «SupportsAPicker» .leaf .leaf)
+                      (.node n%"TheActiveScript" «TheActiveScript» .leaf .leaf))
+                    (.node n%"TheDimensionsOf" «TheDimensionsOf»
+                      (.node n%"TheColorBetween" «TheColorBetween» .leaf .leaf) .leaf)))))
+            (.node n%"FireAnErrorEvent" «FireAnErrorEvent»
+              (.node n%"set Window.name" «set Window.name»
+                (.node n%"TheTitleElement" «TheTitleElement»
+                  (.node n%"ThePointsAround" «ThePointsAround»
+                    (.node n%"TheFunctionWith" «TheFunctionWith»
+                      (.node n%"TheFontSourceOf" «TheFontSourceOf» .leaf .leaf)
+                      (.node n%"TheLinesBetween" «TheLinesBetween» .leaf .leaf))
+                    (.node n%"TheSourceHeight" «TheSourceHeight»
+                      (.node n%"TheRangeLimitOf" «TheRangeLimitOf» .leaf .leaf)
+                      (.node n%"TheSquareRootOf" «TheSquareRootOf» .leaf .leaf)))
+                  (.node n%"a new navigable" «a new navigable»
+                    (.node n%"WeakReferenceTo" «WeakReferenceTo»
+                      (.node n%"TransformedPath" «TransformedPath» .leaf .leaf)
+                      (.node n%"WhereLinesCross" «WhereLinesCross» .leaf .leaf))
+                    (.node n%"get Window.self" «get Window.self»
+                      (.node n%"get Window.name" «get Window.name» .leaf .leaf) .leaf)))
+                (.node n%"CanvasPath.arcTo" «CanvasPath.arcTo»
+                  (.node n%"AnInfiniteBitmap" «AnInfiniteBitmap»
+                    (.node n%"ANewImageRequest" «ANewImageRequest»
+                      (.node n%"ACopyOfTheScopes" «ACopyOfTheScopes» .leaf .leaf)
+                      (.node n%"ANewOutputBitmap" «ANewOutputBitmap» .leaf .leaf))
+                    (.node n%"CanonicalKeyword" «CanonicalKeyword»
+                      (.node n%"AttributeOfToken" «AttributeOfToken» .leaf .leaf) .leaf))
+                  (.node n%"DescribeTheError" «DescribeTheError»
+                    (.node n%"CouldBecomeOneOf" «CouldBecomeOneOf»
+                      (.node n%"CanvasState.save" «CanvasState.save» .leaf .leaf)
+                      (.node n%"DOCTYPENameState" «DOCTYPENameState» .leaf .leaf))
+                    (.node n%"Document.writeln" «Document.writeln»
+                      (.node n%"DisentangleSteps" «DisentangleSteps» .leaf .leaf) .leaf))))
+              (.node n%"IsNotOriginClean" «IsNotOriginClean»
+                (.node n%"IsAListedElement" «IsAListedElement»
+                  (.node n%"InitialDirection" «InitialDirection»
+                    (.node n%"HasAKeyOtherThan" «HasAKeyOtherThan»
+                      (.node n%"GetAnXMLEncoding" «GetAnXMLEncoding» .leaf .leaf)
+                      (.node n%"HaveTheSameItems" «HaveTheSameItems» .leaf .leaf))
+                    (.node n%"InsertACharacter" «InsertACharacter»
+                      (.node n%"InitialTextAlign" «InitialTextAlign» .leaf .leaf)
+                      (.node n%"IsAClassicScript" «IsAClassicScript» .leaf .leaf)))
+                  (.node n%"IsBeingActivated" «IsBeingActivated»
+                    (.node n%"IsAStartTagNamed" «IsAStartTagNamed»
+                      (.node n%"IsASecureContext" «IsASecureContext» .leaf .leaf)
+                      (.node n%"IsAnOpaqueOrigin" «IsAnOpaqueOrigin» .leaf .leaf))
+                    (.node n%"IsFullyDecodable" «IsFullyDecodable»
+                      (.node n%"IsCORSSameOrigin" «IsCORSSameOrigin» .leaf .leaf) .leaf)))
+                (.node n%"MatchesUserValid" «MatchesUserValid»
+                  (.node n%"IsTheTagLessThan" «IsTheTagLessThan»
+                    (.node n%"IsRenderBlocking" «IsRenderBlocking»
+                      (.node n%"IsOutsideThePath" «IsOutsideThePath» .leaf .leaf)
+                      (.node n%"IsTheFormOwnerOf" «IsTheFormOwnerOf» .leaf .leaf))
+                    (.node n%"MatchesReadWrite" «MatchesReadWrite»
+                      (.node n%"MatchesBuffering" «MatchesBuffering» .leaf .leaf) .leaf))
+                  (.node n%"RadioButtonGroup" «RadioButtonGroup»
+                    (.node n%"PopElementsUntil" «PopElementsUntil»
+                      (.node n%"NewCanvasPattern" «NewCanvasPattern» .leaf .leaf)
+                      (.node n%"QueueAGlobalTask" «QueueAGlobalTask» .leaf .leaf))
+                    (.node n%"RunAModuleScript" «RunAModuleScript»
+                      (.node n%"ReflectAnElement" «ReflectAnElement» .leaf .leaf) .leaf))))))
+          (.node n%"IsCORSCrossOrigin" «IsCORSCrossOrigin»
+            (.node n%"AsksForQuirksMode" «AsksForQuirksMode»
+              (.node n%"TheShapeOfAnArea" «TheShapeOfAnArea»
+                (.node n%"TheExpectLinksOf" «TheExpectLinksOf»
+                  (.node n%"SpinTheEventLoop" «SpinTheEventLoop»
+                    (.node n%"ScaledBilinearly" «ScaledBilinearly»
+                      (.node n%"SameOriginDomain" «SameOriginDomain» .leaf .leaf)
+                      (.node n%"SerializesAsVoid" «SerializesAsVoid» .leaf .leaf))
+                    (.node n%"TargetElementsOf" «TargetElementsOf»
+                      (.node n%"SubSerialization" «SubSerialization» .leaf .leaf)
+                      (.node n%"TheContextModeOf" «TheContextModeOf» .leaf .leaf)))
+                  (.node n%"TheLastSubpathOf" «TheLastSubpathOf»
+                    (.node n%"TheGlyphShapesOf" «TheGlyphShapesOf»
+                      (.node n%"TheFirstLegendOf" «TheFirstLegendOf» .leaf .leaf)
+                      (.node n%"TheImageOfAShape" «TheImageOfAShape» .leaf .leaf))
+                    (.node n%"TheRunningScript" «TheRunningScript»
+                      (.node n%"TheListOfOptions" «TheListOfOptions» .leaf .leaf) .leaf)))
+                (.node n%"a new event loop" «a new event loop»
+                  (.node n%"UnblockRendering" «UnblockRendering»
+                    (.node n%"TheStoredColorAt" «TheStoredColorAt»
+                      (.node n%"TheSourceImageOf" «TheSourceImageOf» .leaf .leaf)
+                      (.node n%"TransformedPoint" «TransformedPoint» .leaf .leaf))
+                    (.node n%"UponRejectionRun" «UponRejectionRun»
+                      (.node n%"UpgradeAnElement" «UpgradeAnElement» .leaf .leaf)
+                      (.node n%"WhatGoesOnItsWay" «WhatGoesOnItsWay» .leaf .leaf)))
+                  (.node n%"AddTheJoinBetween" «AddTheJoinBetween»
+                    (.node n%"ACopyOfADataBlock" «ACopyOfADataBlock»
+                      (.node n%"a new import map" «a new import map» .leaf .leaf)
+                      (.node n%"ActiveWindowProxy" «ActiveWindowProxy» .leaf .leaf))
+                    (.node n%"AppendToTheDataOf" «AppendToTheDataOf»
+                      (.node n%"AppendToTaskQueue" «AppendToTaskQueue» .leaf .leaf) .leaf))))
+              (.node n%"DrawFocusIfNeeded" «DrawFocusIfNeeded»
+                (.node n%"CommentStartState" «CommentStartState»
+                  (.node n%"CanvasPath.lineTo" «CanvasPath.lineTo»
+                    (.node n%"BogusDOCTYPEState" «BogusDOCTYPEState»
+                      (.node n%"BogusCommentState" «BogusCommentState» .leaf .leaf)
+                      (.node n%"CDATASectionState" «CDATASectionState» .leaf .leaf))
+                    (.node n%"CanvasState.reset" «CanvasState.reset»
+                      (.node n%"CanvasPath.moveTo" «CanvasPath.moveTo» .leaf .leaf)
+                      (.node n%"ChangeTheEncoding" «ChangeTheEncoding» .leaf .leaf)))
+                  (.node n%"DequeueAMicrotask" «DequeueAMicrotask»
+                    (.node n%"ContainerDocument" «ContainerDocument»
+                      (.node n%"ConsumeCharacters" «ConsumeCharacters» .leaf .leaf)
+                      (.node n%"CopyOfTheSubpaths" «CopyOfTheSubpaths» .leaf .leaf))
+                    (.node n%"DoesItPointToATag" «DoesItPointToATag»
+                      (.node n%"DocumentOpenSteps" «DocumentOpenSteps» .leaf .leaf) .leaf)))
+                (.node n%"ImageBitmap.close" «ImageBitmap.close»
+                  (.node n%"GivesItsClickAway" «GivesItsClickAway»
+                    (.node n%"EnqueueAMicrotask" «EnqueueAMicrotask»
+                      (.node n%"EncodingParseAURL" «EncodingParseAURL» .leaf .leaf)
+                      (.node n%"FindMatchingLinks" «FindMatchingLinks» .leaf .leaf))
+                    (.node n%"HasAReversedRange" «HasAReversedRange»
+                      (.node n%"HTMLElement.click" «HTMLElement.click» .leaf .leaf) .leaf))
+                  (.node n%"IsACharacterToken" «IsACharacterToken»
+                    (.node n%"InitialMiterLimit" «InitialMiterLimit»
+                      (.node n%"InTheColorSpaceOf" «InTheColorSpaceOf» .leaf .leaf)
+                      (.node n%"InitialShadowBlur" «InitialShadowBlur» .leaf .leaf))
+                    (.node n%"IsAnyTaskRunnable" «IsAnyTaskRunnable»
+                      (.node n%"IsADisabledOption" «IsADisabledOption» .leaf .leaf) .leaf)))))
+            (.node n%"TheColorOfACopyAt" «TheColorOfACopyAt»
+              (.node n%"PopTheCurrentNode" «PopTheCurrentNode»
+                (.node n%"MessagePort.close" «MessagePort.close»
+                  (.node n%"ItIsInAnotherTree" «ItIsInAnotherTree»
+                    (.node n%"IsTheVolumeLocked" «IsTheVolumeLocked»
+                      (.node n%"IsLowerOnTheStack" «IsLowerOnTheStack» .leaf .leaf)
+                      (.node n%"IsYetToBeInserted" «IsYetToBeInserted» .leaf .leaf))
+                    (.node n%"MatchesAboutBlank" «MatchesAboutBlank»
+                      (.node n%"KeywordsMappingTo" «KeywordsMappingTo» .leaf .leaf)
+                      (.node n%"MatchesOutOfRange" «MatchesOutOfRange» .leaf .leaf)))
+                  (.node n%"MovingStepsOfHTML" «MovingStepsOfHTML»
+                    (.node n%"ModuleTypeAllowed" «ModuleTypeAllowed»
+                      (.node n%"MessagePort.start" «MessagePort.start» .leaf .leaf)
+                      (.node n%"MoveTheChildNodes" «MoveTheChildNodes» .leaf .leaf))
+                    (.node n%"PopAllNodesDownTo" «PopAllNodesDownTo»
+                      (.node n%"PaintTheRectangle" «PaintTheRectangle» .leaf .leaf) .leaf)))
+                (.node n%"SetTheCheckedness" «SetTheCheckedness»
+                  (.node n%"ResetTheFormOwner" «ResetTheFormOwner»
+                    (.node n%"ReportAnException" «ReportAnException»
+                      (.node n%"ReflectATokenList" «ReflectATokenList» .leaf .leaf)
+                      (.node n%"ReprocessTheToken" «ReprocessTheToken» .leaf .leaf))
+                    (.node n%"SetAReflectedLong" «SetAReflectedLong»
+                      (.node n%"RunAClassicScript" «RunAClassicScript» .leaf .leaf) .leaf))
+                  (.node n%"TheAscentMetricOf" «TheAscentMetricOf»
+                    (.node n%"SetThePixelValues" «SetThePixelValues»
+                      (.node n%"SetTheColorTypeOf" «SetTheColorTypeOf» .leaf .leaf)
+                      (.node n%"TextInsertionMode" «TextInsertionMode» .leaf .leaf))
+                    (.node n%"TheBlurredAlphaAt" «TheBlurredAlphaAt»
+                      (.node n%"TheBitmapAsStored" «TheBitmapAsStored» .leaf .leaf) .leaf))))
+              (.node n%"TheNumericValueOf" «TheNumericValueOf»
+                (.node n%"TheFunctionBodyIn" «TheFunctionBodyIn»
+                  (.node n%"TheDefaultImageOf" «TheDefaultImageOf»
+                    (.node n%"TheComputedFontOf" «TheComputedFontOf»
+                      (.node n%"TheColorOnTheCone" «TheColorOnTheCone» .leaf .leaf)
+                      (.node n%"TheDataPropertyOf" «TheDataPropertyOf» .leaf .leaf))
+                    (.node n%"TheEventHandlerIn" «TheEventHandlerIn»
+                      (.node n%"TheDrawingStateOf" «TheDrawingStateOf» .leaf .leaf)
+                      (.node n%"TheFirstSummaryOf" «TheFirstSummaryOf» .leaf .leaf)))
+                  (.node n%"TheLineOfASegment" «TheLineOfASegment»
+                    (.node n%"TheImageOnABitmap" «TheImageOnABitmap»
+                      (.node n%"TheHeadingLevelOf" «TheHeadingLevelOf» .leaf .leaf)
+                      (.node n%"TheJustQueuedTask" «TheJustQueuedTask» .leaf .leaf))
+                    (.node n%"TheNumberOfAValue" «TheNumberOfAValue»
+                      (.node n%"TheNearestPixelTo" «TheNearestPixelTo» .leaf .leaf) .leaf)))
+                (.node n%"TheStartOfTheText" «TheStartOfTheText»
+                  (.node n%"TheResetAlgorithm" «TheResetAlgorithm»
+                    (.node n%"ThePointOfALineAt" «ThePointOfALineAt»
+                      (.node n%"ThePixelOfACopyAt" «ThePixelOfACopyAt» .leaf .leaf)
+                      (.node n%"ThePopoverStateOf" «ThePopoverStateOf» .leaf .leaf))
+                    (.node n%"TheShapeOnABitmap" «TheShapeOnABitmap»
+                      (.node n%"TheScriptLocation" «TheScriptLocation» .leaf .leaf) .leaf))
+                  (.node n%"ThrowAwayTheInput" «ThrowAwayTheInput»
+                    (.node n%"TheTagNameToWrite" «TheTagNameToWrite»
+                      (.node n%"TheStateOfAnInput" «TheStateOfAnInput» .leaf .leaf)
+                      (.node n%"TheWidthOfACanvas" «TheWidthOfACanvas» .leaf .leaf))
+                    (.node n%"TransformedGlyphs" «TransformedGlyphs»
+                      (.node n%"TransformedBitmap" «TransformedBitmap» .leaf .leaf) .leaf))))))))
+      (.node n%"moving steps of html" «moving steps of html»
+        (.node n%"InBodyInsertionMode" «InBodyInsertionMode»
+          (.node n%"RemoveFromTheStack" «RemoveFromTheStack»
+            (.node n%"HasADatalistAround" «HasADatalistAround»
+              (.node n%"set Window.opener" «set Window.opener»
+                (.node n%"get Window.length" «get Window.length»
+                  (.node n%"get Document.body" «get Document.body»
+                    (.node n%"WithTheLeastFirst" «WithTheLeastFirst»
+                      (.node n%"UpdateAStyleBlock" «UpdateAStyleBlock» .leaf .leaf)
+                      (.node n%"a new HTML parser" «a new HTML parser» .leaf .leaf))
+                    (.node n%"get Window.closed" «get Window.closed»
+                      (.node n%"get Document.head" «get Document.head» .leaf .leaf)
+                      (.node n%"get Window.frames" «get Window.frames» .leaf .leaf)))
+                  (.node n%"get Window.window" «get Window.window»
+                    (.node n%"get Window.parent" «get Window.parent»
+                      (.node n%"get Window.opener" «get Window.opener» .leaf .leaf)
+                      (.node n%"get Window.status" «get Window.status» .leaf .leaf))
+                    (.node n%"set Document.body" «set Document.body»
+                      (.node n%"new XMLSerializer" «new XMLSerializer» .leaf .leaf) .leaf)))
+                (.node n%"CanvasPath.ellipse" «CanvasPath.ellipse»
+                  (.node n%"AssociateWithAForm" «AssociateWithAForm»
+                    (.node n%"AddASubpathOfLines" «AddASubpathOfLines»
+                      (.node n%"set Window.status" «set Window.status» .leaf .leaf)
+                      (.node n%"AsAddedToThePathOf" «AsAddedToThePathOf» .leaf .leaf))
+                    (.node n%"AutoDirectionality" «AutoDirectionality»
+                      (.node n%"AttributeNameState" «AttributeNameState» .leaf .leaf)
+                      (.node n%"BeginTheActivation" «BeginTheActivation» .leaf .leaf)))
+                  (.node n%"DocumentWriteSteps" «DocumentWriteSteps»
+                    (.node n%"DelaysTheLoadEvent" «DelaysTheLoadEvent»
+                      (.node n%"CodePointLowercase" «CodePointLowercase» .leaf .leaf)
+                      (.node n%"DoInATaskOfItsPage" «DoInATaskOfItsPage» .leaf .leaf))
+                    (.node n%"EndsWithASemicolon" «EndsWithASemicolon»
+                      (.node n%"EllipseMethodSteps" «EllipseMethodSteps» .leaf .leaf) .leaf))))
+              (.node n%"IsPointInPathSteps" «IsPointInPathSteps»
+                (.node n%"IsAWorkerEventLoop" «IsAWorkerEventLoop»
+                  (.node n%"InitialFontKerning" «InitialFontKerning»
+                    (.node n%"InfiniteBitmapWith" «InfiniteBitmapWith»
+                      (.node n%"InRowInsertionMode" «InRowInsertionMode» .leaf .leaf)
+                      (.node n%"InitialCanvasState" «InitialCanvasState» .leaf .leaf))
+                    (.node n%"IsAMetaContentType" «IsAMetaContentType»
+                      (.node n%"InitialFontStretch" «InitialFontStretch» .leaf .leaf)
+                      (.node n%"IsAWindowEventLoop" «IsAWindowEventLoop» .leaf .leaf)))
+                  (.node n%"IsAnEndOfFileToken" «IsAnEndOfFileToken»
+                    (.node n%"IsAnAboutAddressOf" «IsAnAboutAddressOf»
+                      (.node n%"IsActuallyDisabled" «IsActuallyDisabled» .leaf .leaf)
+                      (.node n%"IsAnActiveDocument" «IsAnActiveDocument» .leaf .leaf))
+                    (.node n%"IsInNoPopoverState" «IsInNoPopoverState»
+                      (.node n%"IsAtLeastAsEagerAs" «IsAtLeastAsEagerAs» .leaf .leaf) .leaf)))
+                (.node n%"NavigableOfAWindow" «NavigableOfAWindow»
+                  (.node n%"MatchesAboutSrcdoc" «MatchesAboutSrcdoc»
+                    (.node n%"IsTheFocusedAreaOf" «IsTheFocusedAreaOf»
+                      (.node n%"IsScriptingEnabled" «IsScriptingEnabled» .leaf .leaf)
+                      (.node n%"ItsGroupHasChanged" «ItsGroupHasChanged» .leaf .leaf))
+                    (.node n%"MatchesUserInvalid" «MatchesUserInvalid»
+                      (.node n%"MatchesPopoverOpen" «MatchesPopoverOpen» .leaf .leaf) .leaf))
+                  (.node n%"PopTheElementQueue" «PopTheElementQueue»
+                    (.node n%"NextInputCharacter" «NextInputCharacter»
+                      (.node n%"NewBlankBitmapLike" «NewBlankBitmapLike» .leaf .leaf)
+                      (.node n%"PaintAShapeOrImage" «PaintAShapeOrImage» .leaf .leaf))
+                    (.node n%"QueueAnElementTask" «QueueAnElementTask»
+                      (.node n%"PrepareToRunScript" «PrepareToRunScript» .leaf .leaf) .leaf)))))
+            (.node n%"get Document.forms" «get Document.forms»
+              (.node n%"TheHeightOfACanvas" «TheHeightOfACanvas»
+                (.node n%"TheChosenTaskQueue" «TheChosenTaskQueue»
+                  (.node n%"SubDeserialization" «SubDeserialization»
+                    (.node n%"ShadowRoot.getHTML" «ShadowRoot.getHTML»
+                      (.node n%"SetTheDrawingState" «SetTheDrawingState» .leaf .leaf)
+                      (.node n%"StartANewAttribute" «StartANewAttribute» .leaf .leaf))
+                    (.node n%"TheBilinearColorAt" «TheBilinearColorAt»
+                      (.node n%"TemplateContentsOf" «TemplateContentsOf» .leaf .leaf)
+                      (.node n%"TheBookmarkWithout" «TheBookmarkWithout» .leaf .leaf)))
+                  (.node n%"TheEndOfThePrescan" «TheEndOfThePrescan»
+                    (.node n%"TheDescentMetricOf" «TheDescentMetricOf»
+                      (.node n%"TheColorOfAStyleAt" «TheColorOfAStyleAt» .leaf .leaf)
+                      (.node n%"TheDoubleClosestTo" «TheDoubleClosestTo» .leaf .leaf))
+                    (.node n%"TheGlyphsAsOnePath" «TheGlyphsAsOnePath»
+                      (.node n%"TheFirstStrongType" «TheFirstStrongType» .leaf .leaf) .leaf)))
+                (.node n%"TheTopOfTheEmBoxOf" «TheTopOfTheEmBoxOf»
+                  (.node n%"TheSelectedOptions" «TheSelectedOptions»
+                    (.node n%"TheLevelOfAQuality" «TheLevelOfAQuality»
+                      (.node n%"TheKeyInAModuleMap" «TheKeyInAModuleMap» .leaf .leaf)
+                      (.node n%"TheScriptThatThrew" «TheScriptThatThrew» .leaf .leaf))
+                    (.node n%"TheStateOfACommand" «TheStateOfACommand»
+                      (.node n%"TheStartTagTokenOf" «TheStartTagTokenOf» .leaf .leaf) .leaf))
+                  (.node n%"WhereTwoLinesCross" «WhereTwoLinesCross»
+                    (.node n%"TransformedSegment" «TransformedSegment»
+                      (.node n%"TheValueOfAnOption" «TheValueOfAnOption» .leaf .leaf)
+                      (.node n%"UponFulfillmentRun" «UponFulfillmentRun» .leaf .leaf))
+                    (.node n%"WithAnotherKeyword" «WithAnotherKeyword»
+                      (.node n%"Window.postMessage" «Window.postMessage» .leaf .leaf) .leaf))))
+              (.node n%"CanvasRect.fillRect" «CanvasRect.fillRect»
+                (.node n%"AdjustTheSVGTagName" «AdjustTheSVGTagName»
+                  (.node n%"new MessageChannel" «new MessageChannel»
+                    (.node n%"get Document.title" «get Document.title»
+                      (.node n%"get Document.links" «get Document.links» .leaf .leaf)
+                      (.node n%"get ImageData.data" «get ImageData.data» .leaf .leaf))
+                    (.node n%"ANewObjectWithSlots" «ANewObjectWithSlots»
+                      (.node n%"set Document.title" «set Document.title» .leaf .leaf)
+                      (.node n%"AdjustSVGAttributes" «AdjustSVGAttributes» .leaf .leaf)))
+                  (.node n%"CancelTheActivation" «CancelTheActivation»
+                    (.node n%"AppendEachAttribute" «AppendEachAttribute»
+                      (.node n%"AdjustedCurrentNode" «AdjustedCurrentNode» .leaf .leaf)
+                      (.node n%"CanTheTokenizerGoOn" «CanTheTokenizerGoOn» .leaf .leaf))
+                    (.node n%"CanvasDrawPath.fill" «CanvasDrawPath.fill»
+                      (.node n%"CanvasDrawPath.clip" «CanvasDrawPath.clip» .leaf .leaf) .leaf)))
+                (.node n%"EmitACharacterToken" «EmitACharacterToken»
+                  (.node n%"CommentEndDashState" «CommentEndDashState»
+                    (.node n%"CanvasText.fillText" «CanvasText.fillText»
+                      (.node n%"CanvasState.restore" «CanvasState.restore» .leaf .leaf)
+                      (.node n%"CommentEndBangState" «CommentEndBangState» .leaf .leaf))
+                    (.node n%"DrawAStraightLineTo" «DrawAStraightLineTo»
+                      (.node n%"CreateAnImageBitmap" «CreateAnImageBitmap» .leaf .leaf) .leaf))
+                  (.node n%"HasContentAttribute" «HasContentAttribute»
+                    (.node n%"FetchAClassicScript" «FetchAClassicScript»
+                      (.node n%"EnumeratedAttribute" «EnumeratedAttribute» .leaf .leaf)
+                      (.node n%"HasAnElementInScope" «HasAnElementInScope» .leaf .leaf))
+                    (.node n%"HaveTheSameContents" «HaveTheSameContents»
+                      (.node n%"HasRangeLimitations" «HasRangeLimitations» .leaf .leaf) .leaf))))))
+          (.node n%"CanvasRect.clearRect" «CanvasRect.clearRect»
+            (.node n%"TheFormatForTheType" «TheFormatForTheType»
+              (.node n%"OnlyStepsOfATaskRun" «OnlyStepsOfATaskRun»
+                (.node n%"IsNoneOfThemInvalid" «IsNoneOfThemInvalid»
+                  (.node n%"InsertAnHTMLElement" «InsertAnHTMLElement»
+                    (.node n%"InHeadInsertionMode" «InHeadInsertionMode»
+                      (.node n%"InCellInsertionMode" «InCellInsertionMode» .leaf .leaf)
+                      (.node n%"InitialTextBaseline" «InitialTextBaseline» .leaf .leaf))
+                    (.node n%"IsANonSecureContext" «IsANonSecureContext»
+                      (.node n%"IsADisabledFieldset" «IsADisabledFieldset» .leaf .leaf)
+                      (.node n%"IsInADisabledSelect" «IsInADisabledSelect» .leaf .leaf)))
+                  (.node n%"MatchesVolumeLocked" «MatchesVolumeLocked»
+                    (.node n%"IsScriptingDisabled" «IsScriptingDisabled»
+                      (.node n%"IsNothingSelectedIn" «IsNothingSelectedIn» .leaf .leaf)
+                      (.node n%"MappingOfTheKeyword" «MappingOfTheKeyword» .leaf .leaf))
+                    (.node n%"NeedsMoreCharacters" «NeedsMoreCharacters»
+                      (.node n%"MoveTheTasksOfAPort" «MoveTheTasksOfAPort» .leaf .leaf) .leaf)))
+                (.node n%"SetBitmapDimensions" «SetBitmapDimensions»
+                  (.node n%"ResetAnInputElement" «ResetAnInputElement»
+                    (.node n%"RemovingStepsOfHTML" «RemovingStepsOfHTML»
+                      (.node n%"RegisterAnImportMap" «RegisterAnImportMap» .leaf .leaf)
+                      (.node n%"ResetASelectElement" «ResetASelectElement» .leaf .leaf))
+                    (.node n%"SetAReflectedDouble" «SetAReflectedDouble»
+                      (.node n%"RunTheEventLoopOnce" «RunTheEventLoopOnce» .leaf .leaf)
+                      (.node n%"SetAReflectedString" «SetAReflectedString» .leaf .leaf)))
+                  (.node n%"TheAlphaComponentOf" «TheAlphaComponentOf»
+                    (.node n%"StateOfTheAttribute" «StateOfTheAttribute»
+                      (.node n%"SetTheFrozenBaseURL" «SetTheFrozenBaseURL» .leaf .leaf)
+                      (.node n%"StructuredSerialize" «StructuredSerialize» .leaf .leaf))
+                    (.node n%"TheEventInTheNameOf" «TheEventInTheNameOf»
+                      (.node n%"TheColorOfARegionAt" «TheColorOfARegionAt» .leaf .leaf) .leaf))))
+              (.node n%"get HTMLElement.dir" «get HTMLElement.dir»
+                (.node n%"TheURLPatternOrNull" «TheURLPatternOrNull»
+                  (.node n%"TheOtherCheckedness" «TheOtherCheckedness»
+                    (.node n%"TheLargestStretchOf" «TheLargestStretchOf»
+                      (.node n%"TheInsertionPointOf" «TheInsertionPointOf» .leaf .leaf)
+                      (.node n%"TheLiveListOfLabels" «TheLiveListOfLabels» .leaf .leaf))
+                    (.node n%"TheShadowRootModeOf" «TheShadowRootModeOf»
+                      (.node n%"TheRectangleAsAPath" «TheRectangleAsAPath» .leaf .leaf)
+                      (.node n%"TheStyleToPaintWith" «TheStyleToPaintWith» .leaf .leaf)))
+                  (.node n%"a new module script" «a new module script»
+                    (.node n%"a new agent of html" «a new agent of html»
+                      (.node n%"TheWidthOfTheBitmap" «TheWidthOfTheBitmap» .leaf .leaf)
+                      (.node n%"a new event handler" «a new event handler» .leaf .leaf))
+                    (.node n%"get Document.images" «get Document.images»
+                      (.node n%"get Document.embeds" «get Document.embeds» .leaf .leaf) .leaf)))
+                (.node n%"AddTheAreaSweptAlong" «AddTheAreaSweptAlong»
+                  (.node n%"new OffscreenCanvas" «new OffscreenCanvas»
+                    (.node n%"get Window.document" «get Window.document»
+                      (.node n%"get ImageData.width" «get ImageData.width» .leaf .leaf)
+                      (.node n%"initial ImageBitmap" «initial ImageBitmap» .leaf .leaf))
+                    (.node n%"AddTheArcOfAnEllipse" «AddTheArcOfAnEllipse»
+                      (.node n%"set HTMLElement.dir" «set HTMLElement.dir» .leaf .leaf) .leaf))
+                  (.node n%"CDATASectionEndState" «CDATASectionEndState»
+                    (.node n%"AreOnOneStraightLine" «AreOnOneStraightLine»
+                      (.node n%"AddTheOtherModifiers" «AddTheOtherModifiers» .leaf .leaf)
+                      (.node n%"AreTheNextCharacters" «AreTheNextCharacters» .leaf .leaf))
+                    (.node n%"CanvasPath.roundRect" «CanvasPath.roundRect»
+                      (.node n%"CanvasPath.closePath" «CanvasPath.closePath» .leaf .leaf) .leaf)))))
+            (.node n%"ResetAnOutputElement" «ResetAnOutputElement»
+              (.node n%"IsInteractiveContent" «IsInteractiveContent»
+                (.node n%"InitialInsertionMode" «InitialInsertionMode»
+                  (.node n%"HTMLParseErrorOfCode" «HTMLParseErrorOfCode»
+                    (.node n%"CreateAClassicScript" «CreateAClassicScript»
+                      (.node n%"CheckPopoverValidity" «CheckPopoverValidity» .leaf .leaf)
+                      (.node n%"EmitAnEndOfFileToken" «EmitAnEndOfFileToken» .leaf .leaf))
+                    (.node n%"InTableInsertionMode" «InTableInsertionMode»
+                      (.node n%"HasTheElementInScope" «HasTheElementInScope» .leaf .leaf)
+                      (.node n%"InitialCanvasFilters" «InitialCanvasFilters» .leaf .leaf)))
+                  (.node n%"IsAValidEmailAddress" «IsAValidEmailAddress»
+                    (.node n%"InitialTextRendering" «InitialTextRendering»
+                      (.node n%"InitialShadowOffsets" «InitialShadowOffsets» .leaf .leaf)
+                      (.node n%"IsAResettableElement" «IsAResettableElement» .leaf .leaf))
+                    (.node n%"IsInTheHTMLNamespace" «IsInTheHTMLNamespace»
+                      (.node n%"IsAnHTMLElementNamed" «IsAnHTMLElementNamed» .leaf .leaf) .leaf)))
+                (.node n%"ParentDirectionality" «ParentDirectionality»
+                  (.node n%"MatchesIndeterminate" «MatchesIndeterminate»
+                    (.node n%"IsPointInStrokeSteps" «IsPointInStrokeSteps»
+                      (.node n%"IsItPossibleToInsert" «IsItPossibleToInsert» .leaf .leaf)
+                      (.node n%"IsTheIdentifierOneOf" «IsTheIdentifierOneOf» .leaf .leaf))
+                    (.node n%"PaintARadialGradient" «PaintARadialGradient»
+                      (.node n%"MatchesLinkOrVisited" «MatchesLinkOrVisited» .leaf .leaf) .leaf))
+                  (.node n%"PremultipliedByAlpha" «PremultipliedByAlpha»
+                    (.node n%"PerformTheStepsGiven" «PerformTheStepsGiven»
+                      (.node n%"ParseHTMLFromAString" «ParseHTMLFromAString» .leaf .leaf)
+                      (.node n%"PopoverTargetElement" «PopoverTargetElement» .leaf .leaf))
+                    (.node n%"ReplaceTheEntriesFor" «ReplaceTheEntriesFor»
+                      (.node n%"ReplaceAtTheBookmark" «ReplaceAtTheBookmark» .leaf .leaf) .leaf))))
+              (.node n%"TheResultOfTheFilter" «TheResultOfTheFilter»
+                (.node n%"TheEccentricCircleOf" «TheEccentricCircleOf»
+                  (.node n%"SetReflectedElements" «SetReflectedElements»
+                    (.node n%"SetAReflectedBoolean" «SetAReflectedBoolean»
+                      (.node n%"ResetTheDrawingState" «ResetTheDrawingState» .leaf .leaf)
+                      (.node n%"SetAReflectedElement" «SetAReflectedElement» .leaf .leaf))
+                    (.node n%"TheCanvasAttributeOf" «TheCanvasAttributeOf»
+                      (.node n%"TheBlockingTokensSet" «TheBlockingTokensSet» .leaf .leaf)
+                      (.node n%"TheContentsOfACanvas" «TheContentsOfACanvas» .leaf .leaf)))
+                  (.node n%"ThePortEntangledWith" «ThePortEntangledWith»
+                    (.node n%"TheFallbackContentOf" «TheFallbackContentOf»
+                      (.node n%"TheEntryGlobalObject" «TheEntryGlobalObject» .leaf .leaf)
+                      (.node n%"TheHeightOfTheBitmap" «TheHeightOfTheBitmap» .leaf .leaf))
+                    (.node n%"TheProductsOfWeights" «TheProductsOfWeights»
+                      (.node n%"TheProductOfMatrices" «TheProductOfMatrices» .leaf .leaf) .leaf)))
+                (.node n%"get Document.applets" «get Document.applets»
+                  (.node n%"a new classic script" «a new classic script»
+                    (.node n%"TransformTheSubpaths" «TransformTheSubpaths»
+                      (.node n%"TheSizeThatIsDrawnOf" «TheSizeThatIsDrawnOf» .leaf .leaf)
+                      (.node n%"WhatTheAttributeDoes" «WhatTheAttributeDoes» .leaf .leaf))
+                    (.node n%"get Document.anchors" «get Document.anchors»
+                      (.node n%"a new document state" «a new document state» .leaf .leaf) .leaf))
+                  (.node n%"get ErrorEvent.error" «get ErrorEvent.error»
+                    (.node n%"get Document.scripts" «get Document.scripts»
+                      (.node n%"get Document.plugins" «get Document.plugins» .leaf .leaf)
+                      (.node n%"get ErrorEvent.colno" «get ErrorEvent.colno» .leaf .leaf))
+                    (.node n%"get TrackEvent.track" «get TrackEvent.track»
+                      (.node n%"get ImageData.height" «get ImageData.height» .leaf .leaf) .leaf)))))))
+        (.node n%"IsATopLevelTraversable" «IsATopLevelTraversable»
+          (.node n%"TheDestinationAsAPath" «TheDestinationAsAPath»
+            (.node n%"MatchesHeadingOfLevel" «MatchesHeadingOfLevel»
+              (.node n%"DrawTheArcOfACornerTo" «DrawTheArcOfACornerTo»
+                (.node n%"CheckIfWeCanRunScript" «CheckIfWeCanRunScript»
+                  (.node n%"CanvasDrawPath.stroke" «CanvasDrawPath.stroke»
+                    (.node n%"ActiveBrowsingContext" «ActiveBrowsingContext»
+                      (.node n%"new BroadcastChannel" «new BroadcastChannel» .leaf .leaf)
+                      (.node n%"AfterDOCTYPENameState" «AfterDOCTYPENameState» .leaf .leaf))
+                    (.node n%"CanvasText.strokeText" «CanvasText.strokeText»
+                      (.node n%"CanvasRect.strokeRect" «CanvasRect.strokeRect» .leaf .leaf)
+                      (.node n%"CanvasTransform.scale" «CanvasTransform.scale» .leaf .leaf)))
+                  (.node n%"CrossOriginProperties" «CrossOriginProperties»
+                    (.node n%"CommentStartDashState" «CommentStartDashState»
+                      (.node n%"ClearASelectedcontent" «ClearASelectedcontent» .leaf .leaf)
+                      (.node n%"CopyTheAlphaComponent" «CopyTheAlphaComponent» .leaf .leaf))
+                    (.node n%"DoesThePredicateMatch" «DoesThePredicateMatch»
+                      (.node n%"DoesItPointToAMetaTag" «DoesItPointToAMetaTag» .leaf .leaf) .leaf)))
+                (.node n%"IsASerializableObject" «IsASerializableObject»
+                  (.node n%"InitialClippingRegion" «InitialClippingRegion»
+                    (.node n%"HasTheFunctionAnError" «HasTheFunctionAnError»
+                      (.node n%"EnsureThereIsASubpath" «EnsureThereIsASubpath» .leaf .leaf)
+                      (.node n%"InitialCanvasSettings" «InitialCanvasSettings» .leaf .leaf))
+                    (.node n%"InsertAForeignElement" «InsertAForeignElement»
+                      (.node n%"InitialLineDashOffset" «InitialLineDashOffset» .leaf .leaf)
+                      (.node n%"IsANavigableContainer" «IsANavigableContainer» .leaf .leaf)))
+                  (.node n%"IsInADisabledFieldset" «IsInADisabledFieldset»
+                    (.node n%"IsATransferableObject" «IsATransferableObject»
+                      (.node n%"IsASpeculationRuleTag" «IsASpeculationRuleTag» .leaf .leaf)
+                      (.node n%"IsAnElementOfSVGNamed" «IsAnElementOfSVGNamed» .leaf .leaf))
+                    (.node n%"IsTheLoadEventDelayed" «IsTheLoadEventDelayed»
+                      (.node n%"IsScriptingEnabledFor" «IsScriptingEnabledFor» .leaf .leaf) .leaf))))
+              (.node n%"SetTheBitmapOfACanvas" «SetTheBitmapOfACanvas»
+                (.node n%"ProcessWhatWasWritten" «ProcessWhatWasWritten»
+                  (.node n%"ParseASpeculationRule" «ParseASpeculationRule»
+                    (.node n%"MatchesWebkitAutofill" «MatchesWebkitAutofill»
+                      (.node n%"MatchesTheEnvironment" «MatchesTheEnvironment» .leaf .leaf)
+                      (.node n%"MoveTheTasksToThePort" «MoveTheTasksToThePort» .leaf .leaf))
+                    (.node n%"PlaceCopiesOfTheImage" «PlaceCopiesOfTheImage»
+                      (.node n%"PerformASecurityCheck" «PerformASecurityCheck» .leaf .leaf)
+                      (.node n%"PrepareToRunACallback" «PrepareToRunACallback» .leaf .leaf)))
+                  (.node n%"ResetATextareaElement" «ResetATextareaElement»
+                    (.node n%"RCDATAEndTagOpenState" «RCDATAEndTagOpenState»
+                      (.node n%"RCDATAEndTagNameState" «RCDATAEndTagNameState» .leaf .leaf)
+                      (.node n%"ReflectAnUnsignedLong" «ReflectAnUnsignedLong» .leaf .leaf))
+                    (.node n%"RunStepsAfterATimeout" «RunStepsAfterATimeout»
+                      (.node n%"ResolveAnImportsMatch" «ResolveAnImportsMatch» .leaf .leaf) .leaf)))
+                (.node n%"TheBitmapOfANewObject" «TheBitmapOfANewObject»
+                  (.node n%"SupportsColorProfiles" «SupportsColorProfiles»
+                    (.node n%"SetTheUrlOfAHyperlink" «SetTheUrlOfAHyperlink»
+                      (.node n%"SetTheColorComponents" «SetTheColorComponents» .leaf .leaf)
+                      (.node n%"StructuredDeserialize" «StructuredDeserialize» .leaf .leaf))
+                    (.node n%"TheBitDepthForTheFile" «TheBitDepthForTheFile»
+                      (.node n%"TheActivationHasEnded" «TheActivationHasEnded» .leaf .leaf) .leaf))
+                  (.node n%"TheColorOfAGradientAt" «TheColorOfAGradientAt»
+                    (.node n%"TheCSSConicGradientOf" «TheCSSConicGradientOf»
+                      (.node n%"TheBottomOfTheEmBoxOf" «TheBottomOfTheEmBoxOf» .leaf .leaf)
+                      (.node n%"TheColorBetweenPixels" «TheColorBetweenPixels» .leaf .leaf))
+                    (.node n%"TheContextReturnedFor" «TheContextReturnedFor»
+                      (.node n%"TheColorOfTheElements" «TheColorOfTheElements» .leaf .leaf) .leaf)))))
+            (.node n%"APlaceInTheInputStream" «APlaceInTheInputStream»
+              (.node n%"WhatACanvasRepresents" «WhatACanvasRepresents»
+                (.node n%"ThePixelOfAnImageData" «ThePixelOfAnImageData»
+                  (.node n%"TheMatrixAfterScaling" «TheMatrixAfterScaling»
+                    (.node n%"TheLanguagesOfTheUser" «TheLanguagesOfTheUser»
+                      (.node n%"TheHeightsOfTheStrips" «TheHeightsOfTheStrips» .leaf .leaf)
+                      (.node n%"TheLengthOfTheLinesOf" «TheLengthOfTheLinesOf» .leaf .leaf))
+                    (.node n%"ThePartOfAStripInside" «ThePartOfAStripInside»
+                      (.node n%"TheNearestFormElement" «TheNearestFormElement» .leaf .leaf)
+                      (.node n%"ThePathOfTheRectangle" «ThePathOfTheRectangle» .leaf .leaf)))
+                  (.node n%"TheTitleOfAStyleSheet" «TheTitleOfAStyleSheet»
+                    (.node n%"ThePositionOfTheBytes" «ThePositionOfTheBytes»
+                      (.node n%"ThePortHasBeenShipped" «ThePortHasBeenShipped» .leaf .leaf)
+                      (.node n%"TheSourceDimensionsOf" «TheSourceDimensionsOf» .leaf .leaf))
+                    (.node n%"WaitForTheEarlierOnes" «WaitForTheEarlierOnes»
+                      (.node n%"TryToUpgradeAnElement" «TryToUpgradeAnElement» .leaf .leaf) .leaf)))
+                (.node n%"get MessageEvent.data" «get MessageEvent.data»
+                  (.node n%"get Element.outerHTML" «get Element.outerHTML»
+                    (.node n%"cloning steps of html" «cloning steps of html»
+                      (.node n%"WhatStepsGiveInARealm" «WhatStepsGiveInARealm» .leaf .leaf)
+                      (.node n%"get Element.innerHTML" «get Element.innerHTML» .leaf .leaf))
+                    (.node n%"get ImageBitmap.width" «get ImageBitmap.width»
+                      (.node n%"get ErrorEvent.lineno" «get ErrorEvent.lineno» .leaf .leaf) .leaf))
+                  (.node n%"set Element.outerHTML" «set Element.outerHTML»
+                    (.node n%"initial CanvasPattern" «initial CanvasPattern»
+                      (.node n%"get TextMetrics.width" «get TextMetrics.width» .leaf .leaf)
+                      (.node n%"set Element.innerHTML" «set Element.innerHTML» .leaf .leaf))
+                    (.node n%"ANewQuotaExceededError" «ANewQuotaExceededError»
+                      (.node n%"AFrozenArrayOfThePorts" «AFrozenArrayOfThePorts» .leaf .leaf) .leaf))))
+              (.node n%"EmitTheTemporaryBuffer" «EmitTheTemporaryBuffer»
+                (.node n%"CanvasTransform.rotate" «CanvasTransform.rotate»
+                  (.node n%"AfterHeadInsertionMode" «AfterHeadInsertionMode»
+                    (.node n%"AdjustMathMLAttributes" «AdjustMathMLAttributes»
+                      (.node n%"ActivateAnEventHandler" «ActivateAnEventHandler» .leaf .leaf)
+                      (.node n%"AfterBodyInsertionMode" «AfterBodyInsertionMode» .leaf .leaf))
+                    (.node n%"BroadcastChannel.close" «BroadcastChannel.close»
+                      (.node n%"BeforeDOCTYPENameState" «BeforeDOCTYPENameState» .leaf .leaf)
+                      (.node n%"CanvasText.measureText" «CanvasText.measureText» .leaf .leaf)))
+                  (.node n%"DestroyAChildNavigable" «DestroyAChildNavigable»
+                    (.node n%"ConvertedToAColorSpace" «ConvertedToAColorSpace»
+                      (.node n%"ConvertToPremultiplied" «ConvertToPremultiplied» .leaf .leaf)
+                      (.node n%"CreateACSSModuleScript" «CreateACSSModuleScript» .leaf .leaf))
+                    (.node n%"Document.releaseEvents" «Document.releaseEvents»
+                      (.node n%"Document.captureEvents" «Document.captureEvents» .leaf .leaf) .leaf)))
+                (.node n%"HasAnOptgroupInBetween" «HasAnOptgroupInBetween»
+                  (.node n%"GetTheContentAttribute" «GetTheContentAttribute»
+                    (.node n%"ExtendWithTheRedundant" «ExtendWithTheRedundant»
+                      (.node n%"EmptyTheListOfSubpaths" «EmptyTheListOfSubpaths» .leaf .leaf)
+                      (.node n%"GenerateImpliedEndTags" «GenerateImpliedEndTags» .leaf .leaf))
+                    (.node n%"HasAnElementOnTheStack" «HasAnElementOnTheStack»
+                      (.node n%"HTMLElementMovingSteps" «HTMLElementMovingSteps» .leaf .leaf) .leaf))
+                  (.node n%"InitialFontVariantCaps" «InitialFontVariantCaps»
+                    (.node n%"InCaptionInsertionMode" «InCaptionInsertionMode»
+                      (.node n%"HaveTheSameNameAndForm" «HaveTheSameNameAndForm» .leaf .leaf)
+                      (.node n%"InitialCanvasTransform" «InitialCanvasTransform» .leaf .leaf))
+                    (.node n%"IsANodeWithoutValidity" «IsANodeWithoutValidity»
+                      (.node n%"IsADisabledFormControl" «IsADisabledFormControl» .leaf .leaf) .leaf))))))
+          (.node n%"set HTMLLinkElement.as" «set HTMLLinkElement.as»
+            (.node n%"TheCoordinateLineAlong" «TheCoordinateLineAlong»
+              (.node n%"ParseAnImportMapString" «ParseAnImportMapString»
+                (.node n%"IsScriptingDisabledFor" «IsScriptingDisabledFor»
+                  (.node n%"IsInTheSpecialCategory" «IsInTheSpecialCategory»
+                    (.node n%"IsExposedInTheDocument" «IsExposedInTheDocument»
+                      (.node n%"IsEligibleForMessaging" «IsEligibleForMessaging» .leaf .leaf)
+                      (.node n%"IsInOneOfTheseElements" «IsInOneOfTheseElements» .leaf .leaf))
+                    (.node n%"IsItsFullscreenFlagSet" «IsItsFullscreenFlagSet»
+                      (.node n%"IsItsDesignModeEnabled" «IsItsDesignModeEnabled» .leaf .leaf)
+                      (.node n%"IsOneOfTheElementTypes" «IsOneOfTheElementTypes» .leaf .leaf)))
+                  (.node n%"NewUniqueInternalValue" «NewUniqueInternalValue»
+                    (.node n%"MarkTheSubpathAsClosed" «MarkTheSubpathAsClosed»
+                      (.node n%"KeepForWhatTheUserDoes" «KeepForWhatTheUserDoes» .leaf .leaf)
+                      (.node n%"NamesOfWhatAnObjectHas" «NamesOfWhatAnObjectHas» .leaf .leaf))
+                    (.node n%"PaintTheShapesOfGlyphs" «PaintTheShapesOfGlyphs»
+                      (.node n%"NormalizeASpecifierKey" «NormalizeASpecifierKey» .leaf .leaf) .leaf)))
+                (.node n%"SetTheContentAttribute" «SetTheContentAttribute»
+                  (.node n%"ReflectANullableString" «ReflectANullableString»
+                    (.node n%"RAWTEXTEndTagNameState" «RAWTEXTEndTagNameState»
+                      (.node n%"PerformStepsForPassing" «PerformStepsForPassing» .leaf .leaf)
+                      (.node n%"RAWTEXTEndTagOpenState" «RAWTEXTEndTagOpenState» .leaf .leaf))
+                    (.node n%"RemoveFromItsTaskQueue" «RemoveFromItsTaskQueue»
+                      (.node n%"ReflectTheUnsignedLong" «ReflectTheUnsignedLong» .leaf .leaf)
+                      (.node n%"ScriptDataEscapedState" «ScriptDataEscapedState» .leaf .leaf)))
+                  (.node n%"TheBitmapOfAnImageData" «TheBitmapOfAnImageData»
+                    (.node n%"TargetNameOfANavigable" «TargetNameOfANavigable»
+                      (.node n%"SortAndNormalizeScopes" «SortAndNormalizeScopes» .leaf .leaf)
+                      (.node n%"TextNodeDirectionality" «TextNodeDirectionality» .leaf .leaf))
                     (.node n%"TheColorAtTheSamePoint" «TheColorAtTheSamePoint»
-                      (.node n%"TheBoundingRectangleOf" «TheBoundingRectangleOf» .leaf .leaf)
-                      (.node n%"TheCoordinateLineAlong" «TheCoordinateLineAlong» .leaf .leaf))
-                    (.node n%"TheEntrySettingsObject" «TheEntrySettingsObject»
-                      (.node n%"TheElementsWithTheName" «TheElementsWithTheName» .leaf .leaf)
-                      (.node n%"TheEnumeratedAttribute" «TheEnumeratedAttribute» .leaf .leaf)))
-                  (.node n%"TheMatrixAfterRotating" «TheMatrixAfterRotating»
-                    (.node n%"TheItemsOfAFrozenArray" «TheItemsOfAFrozenArray»
-                      (.node n%"TheImagesOverEachOther" «TheImagesOverEachOther» .leaf .leaf)
-                      (.node n%"TheLastPointOfASubpath" «TheLastPointOfASubpath» .leaf .leaf))
-                    (.node n%"ThePointWithoutLinesAt" «ThePointWithoutLinesAt»
-                      (.node n%"TheNearestAncestorForm" «TheNearestAncestorForm» .leaf .leaf) .leaf)))
-                (.node n%"a new browsing context" «a new browsing context»
-                  (.node n%"WindowPostMessageSteps" «WindowPostMessageSteps»
+                      (.node n%"TheBoundingRectangleOf" «TheBoundingRectangleOf» .leaf .leaf) .leaf))))
+              (.node n%"UpdateSpeculationRules" «UpdateSpeculationRules»
+                (.node n%"TheLastPointOfASubpath" «TheLastPointOfASubpath»
+                  (.node n%"TheEnumeratedAttribute" «TheEnumeratedAttribute»
+                    (.node n%"TheElementsWithTheName" «TheElementsWithTheName»
+                      (.node n%"TheCrossingsOfARayFrom" «TheCrossingsOfARayFrom» .leaf .leaf)
+                      (.node n%"TheEntrySettingsObject" «TheEntrySettingsObject» .leaf .leaf))
+                    (.node n%"TheImagesOverEachOther" «TheImagesOverEachOther»
+                      (.node n%"TheFontFacesToDrawWith" «TheFontFacesToDrawWith» .leaf .leaf)
+                      (.node n%"TheItemsOfAFrozenArray" «TheItemsOfAFrozenArray» .leaf .leaf)))
+                  (.node n%"TheRectangleOnThePlane" «TheRectangleOnThePlane»
+                    (.node n%"TheNearestAncestorForm" «TheNearestAncestorForm»
+                      (.node n%"TheMatrixAfterRotating" «TheMatrixAfterRotating» .leaf .leaf)
+                      (.node n%"ThePointWithoutLinesAt" «ThePointWithoutLinesAt» .leaf .leaf))
                     (.node n%"TheWidthOfTheRectangle" «TheWidthOfTheRectangle»
-                      (.node n%"TheScriptCreatedParser" «TheScriptCreatedParser» .leaf .leaf)
-                      (.node n%"UpdateSpeculationRules" «UpdateSpeculationRules» .leaf .leaf))
-                    (.node n%"WithOpenSubpathsClosed" «WithOpenSubpathsClosed»
-                      (.node n%"WithATimerNestingLevel" «WithATimerNestingLevel» .leaf .leaf) .leaf))
-                  (.node n%"get HTMLLinkElement.as" «get HTMLLinkElement.as»
+                      (.node n%"TheScriptCreatedParser" «TheScriptCreatedParser» .leaf .leaf) .leaf)))
+                (.node n%"get ErrorEvent.message" «get ErrorEvent.message»
+                  (.node n%"a new browsing context" «a new browsing context»
+                    (.node n%"WithATimerNestingLevel" «WithATimerNestingLevel»
+                      (.node n%"WindowPostMessageSteps" «WindowPostMessageSteps» .leaf .leaf)
+                      (.node n%"WithOpenSubpathsClosed" «WithOpenSubpathsClosed» .leaf .leaf))
                     (.node n%"adopting steps of html" «adopting steps of html»
-                      (.node n%"a new speculation rule" «a new speculation rule» .leaf .leaf)
-                      (.node n%"get ErrorEvent.message" «get ErrorEvent.message» .leaf .leaf))
-                    (.node n%"get MessageEvent.ports" «get MessageEvent.ports»
-                      (.node n%"get ImageBitmap.height" «get ImageBitmap.height» .leaf .leaf) .leaf)))))
-            (.node n%"MatchesPlaceholderShown" «MatchesPlaceholderShown»
-              (.node n%"ConsumeTheNextCharacter" «ConsumeTheNextCharacter»
-                (.node n%"AmbiguousAmpersandState" «AmbiguousAmpersandState»
-                  (.node n%"ACallbackFunctionObject" «ACallbackFunctionObject»
+                      (.node n%"a new speculation rule" «a new speculation rule» .leaf .leaf) .leaf))
+                  (.node n%"get ToggleEvent.source" «get ToggleEvent.source»
+                    (.node n%"get ImageBitmap.height" «get ImageBitmap.height»
+                      (.node n%"get HTMLLinkElement.as" «get HTMLLinkElement.as» .leaf .leaf)
+                      (.node n%"get MessageEvent.ports" «get MessageEvent.ports» .leaf .leaf))
                     (.node n%"removing steps of html" «removing steps of html»
-                      (.node n%"initial CanvasGradient" «initial CanvasGradient» .leaf .leaf)
-                      (.node n%"set HTMLLinkElement.as" «set HTMLLinkElement.as» .leaf .leaf))
-                    (.node n%"AdoptionAgencyAlgorithm" «AdoptionAgencyAlgorithm»
-                      (.node n%"AdjustForeignAttributes" «AdjustForeignAttributes» .leaf .leaf)
-                      (.node n%"AfterAttributeNameState" «AfterAttributeNameState» .leaf .leaf)))
-                  (.node n%"CharacterReferenceState" «CharacterReferenceState»
-                    (.node n%"BeforeHeadInsertionMode" «BeforeHeadInsertionMode»
-                      (.node n%"AreAllOpenElementsNamed" «AreAllOpenElementsNamed» .leaf .leaf)
-                      (.node n%"BeforeHtmlInsertionMode" «BeforeHtmlInsertionMode» .leaf .leaf))
-                    (.node n%"CompletelyFinishLoading" «CompletelyFinishLoading»
-                      (.node n%"ClearToTransparentBlack" «ClearToTransparentBlack» .leaf .leaf)
-                      .leaf)))
-                (.node n%"HyperlinkReferrerPolicy" «HyperlinkReferrerPolicy»
-                  (.node n%"ExecuteTheScriptElement" «ExecuteTheScriptElement»
+                      (.node n%"initial CanvasGradient" «initial CanvasGradient» .leaf .leaf) .leaf)))))
+            (.node n%"NotPremultipliedByAlpha" «NotPremultipliedByAlpha»
+              (.node n%"DrawTheCirclesOfTheCone" «DrawTheCirclesOfTheCone»
+                (.node n%"BeforeHtmlInsertionMode" «BeforeHtmlInsertionMode»
+                  (.node n%"AfterAttributeNameState" «AfterAttributeNameState»
+                    (.node n%"AdjustForeignAttributes" «AdjustForeignAttributes»
+                      (.node n%"ACallbackFunctionObject" «ACallbackFunctionObject» .leaf .leaf)
+                      (.node n%"AdoptionAgencyAlgorithm" «AdoptionAgencyAlgorithm» .leaf .leaf))
+                    (.node n%"AreAllOpenElementsNamed" «AreAllOpenElementsNamed»
+                      (.node n%"AmbiguousAmpersandState" «AmbiguousAmpersandState» .leaf .leaf)
+                      (.node n%"BeforeHeadInsertionMode" «BeforeHeadInsertionMode» .leaf .leaf)))
+                  (.node n%"ConsumeTheNextCharacter" «ConsumeTheNextCharacter»
+                    (.node n%"ClearToTransparentBlack" «ClearToTransparentBlack»
+                      (.node n%"CharacterReferenceState" «CharacterReferenceState» .leaf .leaf)
+                      (.node n%"CompletelyFinishLoading" «CompletelyFinishLoading» .leaf .leaf))
                     (.node n%"CreateATextModuleScript" «CreateATextModuleScript»
                       (.node n%"CreateAJSONModuleScript" «CreateAJSONModuleScript» .leaf .leaf)
-                      (.node n%"DrawTheCirclesOfTheCone" «DrawTheCirclesOfTheCone» .leaf .leaf))
-                    (.node n%"HasAnActivationBehavior" «HasAnActivationBehavior»
-                      (.node n%"ExtractErrorInformation" «ExtractErrorInformation» .leaf .leaf)
-                      .leaf))
-                  (.node n%"InsideAfterTheLastChild" «InsideAfterTheLastChild»
+                      .leaf)))
+                (.node n%"InsertIntoTheStackBelow" «InsertIntoTheStackBelow»
+                  (.node n%"HyperlinkReferrerPolicy" «HyperlinkReferrerPolicy»
+                    (.node n%"ExtractErrorInformation" «ExtractErrorInformation»
+                      (.node n%"ExecuteTheScriptElement" «ExecuteTheScriptElement» .leaf .leaf)
+                      (.node n%"HasAnActivationBehavior" «HasAnActivationBehavior» .leaf .leaf))
                     (.node n%"InTemplateInsertionMode" «InTemplateInsertionMode»
                       (.node n%"InFramesetInsertionMode" «InFramesetInsertionMode» .leaf .leaf)
-                      (.node n%"InsertIntoTheStackBelow" «InsertIntoTheStackBelow» .leaf .leaf))
-                    (.node n%"IsInADocumentOrHasAForm" «IsInADocumentOrHasAForm»
-                      (.node n%"IsAFontTagThatBreaksOut" «IsAFontTagThatBreaksOut» .leaf .leaf)
-                      .leaf))))
-              (.node n%"TheAngleThatAnArcCovers" «TheAngleThatAnArcCovers»
-                (.node n%"RCDATALessThanSignState" «RCDATALessThanSignState»
-                  (.node n%"PerformTheTransferSteps" «PerformTheTransferSteps»
+                      .leaf))
+                  (.node n%"MatchesPlaceholderShown" «MatchesPlaceholderShown»
+                    (.node n%"IsAFontTagThatBreaksOut" «IsAFontTagThatBreaksOut»
+                      (.node n%"InsideAfterTheLastChild" «InsideAfterTheLastChild» .leaf .leaf)
+                      (.node n%"IsInADocumentOrHasAForm" «IsInADocumentOrHasAForm» .leaf .leaf))
                     (.node n%"NamedObjectsOfTheWindow" «NamedObjectsOfTheWindow»
                       (.node n%"MessagePort.postMessage" «MessagePort.postMessage» .leaf .leaf)
-                      (.node n%"NotPremultipliedByAlpha" «NotPremultipliedByAlpha» .leaf .leaf))
-                    (.node n%"PopElementsUntilTheNode" «PopElementsUntilTheNode»
-                      (.node n%"PlaceIntoTheInputStream" «PlaceIntoTheInputStream» .leaf .leaf)
-                      (.node n%"PrepareTheScriptElement" «PrepareTheScriptElement» .leaf .leaf)))
-                  (.node n%"SatisfiesItsConstraints" «SatisfiesItsConstraints»
-                    (.node n%"RespondToBaseURLChanges" «RespondToBaseURLChanges»
-                      (.node n%"ResolveAModuleSpecifier" «ResolveAModuleSpecifier» .leaf .leaf)
-                      (.node n%"RulesForParsingIntegers" «RulesForParsingIntegers» .leaf .leaf))
-                    (.node n%"TakeAPortFromItsChannel" «TakeAPortFromItsChannel»
-                      (.node n%"SerializationOfAnOrigin" «SerializationOfAnOrigin» .leaf .leaf)
-                      .leaf)))
-                (.node n%"TheMessageEventTargetOf" «TheMessageEventTargetOf»
-                  (.node n%"TheFontSizeForTheFilter" «TheFontSizeForTheFilter»
+                      .leaf))))
+              (.node n%"TheFirstStrongCodePoint" «TheFirstStrongCodePoint»
+                (.node n%"RulesForParsingIntegers" «RulesForParsingIntegers»
+                  (.node n%"PrepareTheScriptElement" «PrepareTheScriptElement»
+                    (.node n%"PlaceIntoTheInputStream" «PlaceIntoTheInputStream»
+                      (.node n%"PerformTheTransferSteps" «PerformTheTransferSteps» .leaf .leaf)
+                      (.node n%"PopElementsUntilTheNode" «PopElementsUntilTheNode» .leaf .leaf))
+                    (.node n%"ResolveAModuleSpecifier" «ResolveAModuleSpecifier»
+                      (.node n%"RCDATALessThanSignState" «RCDATALessThanSignState» .leaf .leaf)
+                      (.node n%"RespondToBaseURLChanges" «RespondToBaseURLChanges» .leaf .leaf)))
+                  (.node n%"TheAngleThatAnArcCovers" «TheAngleThatAnArcCovers»
+                    (.node n%"SerializationOfAnOrigin" «SerializationOfAnOrigin»
+                      (.node n%"SatisfiesItsConstraints" «SatisfiesItsConstraints» .leaf .leaf)
+                      (.node n%"TakeAPortFromItsChannel" «TakeAPortFromItsChannel» .leaf .leaf))
                     (.node n%"TheElementOfATypedArray" «TheElementOfATypedArray»
                       (.node n%"TheColorOfFloatElements" «TheColorOfFloatElements» .leaf .leaf)
-                      (.node n%"TheFirstStrongCodePoint" «TheFirstStrongCodePoint» .leaf .leaf))
-                    (.node n%"TheInlineBoxNoWiderThan" «TheInlineBoxNoWiderThan»
-                      (.node n%"TheHeightOfTheRectangle" «TheHeightOfTheRectangle» .leaf .leaf)
-                      .leaf))
-                  (.node n%"ThePlaceByAnOrientation" «ThePlaceByAnOrientation»
+                      .leaf)))
+                (.node n%"ThePixelsInTheRectangle" «ThePixelsInTheRectangle»
+                  (.node n%"TheMessageEventTargetOf" «TheMessageEventTargetOf»
+                    (.node n%"TheHeightOfTheRectangle" «TheHeightOfTheRectangle»
+                      (.node n%"TheFontSizeForTheFilter" «TheFontSizeForTheFilter» .leaf .leaf)
+                      (.node n%"TheInlineBoxNoWiderThan" «TheInlineBoxNoWiderThan» .leaf .leaf))
                     (.node n%"ThePartOfThePixelInside" «ThePartOfThePixelInside»
                       (.node n%"ThePaintSourceOfACanvas" «ThePaintSourceOfACanvas» .leaf .leaf)
-                      (.node n%"ThePixelsInTheRectangle" «ThePixelsInTheRectangle» .leaf .leaf))
-                    (.node n%"TheValueOfABaseTenDigit" «TheValueOfABaseTenDigit»
-                      (.node n%"ThePremultipliedColorAt" «ThePremultipliedColorAt» .leaf .leaf)
-                      .leaf)))))))))
-    (.node n%"TheReflectionOfTheSizeOfAnInput" «TheReflectionOfTheSizeOfAnInput»
-      (.node n%"HasAnElementInListItemScope" «HasAnElementInListItemScope»
-        (.node n%"IsOutsideByTheEvenOddRule" «IsOutsideByTheEvenOddRule»
-          (.node n%"SelfClosingStartTagState" «SelfClosingStartTagState»
-            (.node n%"ElementsWhoseFormOwnerIs" «ElementsWhoseFormOwnerIs»
-              (.node n%"AsShownOnTheOutputDevice" «AsShownOnTheOutputDevice»
-                (.node n%"get PopStateEvent.state" «get PopStateEvent.state»
-                  (.node n%"get ErrorEvent.filename" «get ErrorEvent.filename»
+                      .leaf))
+                  (.node n%"TransparentBlackOutside" «TransparentBlackOutside»
+                    (.node n%"ThePremultipliedColorAt" «ThePremultipliedColorAt»
+                      (.node n%"ThePlaceByAnOrientation" «ThePlaceByAnOrientation» .leaf .leaf)
+                      (.node n%"TheValueOfABaseTenDigit" «TheValueOfABaseTenDigit» .leaf .leaf))
                     (.node n%"get CommandEvent.source" «get CommandEvent.source»
                       (.node n%"WasCreatedByTheParserOf" «WasCreatedByTheParserOf» .leaf .leaf)
-                      (.node n%"get Document.readyState" «get Document.readyState» .leaf .leaf))
-                    (.node n%"get MessageEvent.origin" «get MessageEvent.origin»
-                      (.node n%"get HTMLElement.popover" «get HTMLElement.popover» .leaf .leaf)
-                      (.node n%"get MessageEvent.source" «get MessageEvent.source» .leaf .leaf)))
-                  (.node n%"set HTMLElement.popover" «set HTMLElement.popover»
-                    (.node n%"initial OffscreenCanvas" «initial OffscreenCanvas»
-                      (.node n%"get Window.frameElement" «get Window.frameElement» .leaf .leaf)
-                      (.node n%"insertion steps of html" «insertion steps of html» .leaf .leaf))
-                    (.node n%"AddToThePortMessageQueue" «AddToThePortMessageQueue»
-                      (.node n%"ANodeIsPoppedOffTheStack" «ANodeIsPoppedOffTheStack» .leaf .leaf)
+                      .leaf)))))))))
+    (.node n%"XMLSerializer.serializeToString" «XMLSerializer.serializeToString»
+      (.node n%"InitialCanvasImageSmoothing" «InitialCanvasImageSmoothing»
+        (.node n%"MultiplyTheAlphaComponent" «MultiplyTheAlphaComponent»
+          (.node n%"SwitchTheInsertionModeTo" «SwitchTheInsertionModeTo»
+            (.node n%"FetchASingleModuleScript" «FetchASingleModuleScript»
+              (.node n%"BeforeAttributeNameState" «BeforeAttributeNameState»
+                (.node n%"initial OffscreenCanvas" «initial OffscreenCanvas»
+                  (.node n%"get MessageEvent.origin" «get MessageEvent.origin»
+                    (.node n%"get ErrorEvent.filename" «get ErrorEvent.filename»
+                      (.node n%"get Document.readyState" «get Document.readyState» .leaf .leaf)
+                      (.node n%"get HTMLElement.popover" «get HTMLElement.popover» .leaf .leaf))
+                    (.node n%"get PopStateEvent.state" «get PopStateEvent.state»
+                      (.node n%"get MessageEvent.source" «get MessageEvent.source» .leaf .leaf)
+                      (.node n%"get Window.frameElement" «get Window.frameElement» .leaf .leaf)))
+                  (.node n%"AddToThePortMessageQueue" «AddToThePortMessageQueue»
+                    (.node n%"set HTMLElement.popover" «set HTMLElement.popover»
+                      (.node n%"insertion steps of html" «insertion steps of html» .leaf .leaf)
+                      (.node n%"ANodeIsPoppedOffTheStack" «ANodeIsPoppedOffTheStack» .leaf .leaf))
+                    (.node n%"AsksForLimitedQuirksMode" «AsksForLimitedQuirksMode»
+                      (.node n%"AsShownOnTheOutputDevice" «AsShownOnTheOutputDevice» .leaf .leaf)
                       .leaf)))
-                (.node n%"ConsiderSpeculativeLoads" «ConsiderSpeculativeLoads»
-                  (.node n%"CDATASectionBracketState" «CDATASectionBracketState»
-                    (.node n%"BeforeAttributeNameState" «BeforeAttributeNameState»
-                      (.node n%"AsksForLimitedQuirksMode" «AsksForLimitedQuirksMode» .leaf .leaf)
-                      (.node n%"BrowsingContextOfAWindow" «BrowsingContextOfAWindow» .leaf .leaf))
-                    (.node n%"CanvasPath.bezierCurveTo" «CanvasPath.bezierCurveTo»
-                      (.node n%"CanvasDrawPath.beginPath" «CanvasDrawPath.beginPath» .leaf .leaf)
-                      (.node n%"CommentLessThanSignState" «CommentLessThanSignState» .leaf .leaf)))
-                  (.node n%"CreateAnElementForAToken" «CreateAnElementForAToken»
-                    (.node n%"CountAsARelevantMutation" «CountAsARelevantMutation»
-                      (.node n%"ConvertFromPremultiplied" «ConvertFromPremultiplied» .leaf .leaf)
-                      (.node n%"CreateANewSubpathOfLines" «CreateANewSubpathOfLines» .leaf .leaf))
-                    (.node n%"DoesTheUserAgentPrefetch" «DoesTheUserAgentPrefetch»
-                      (.node n%"DeactivateAnEventHandler" «DeactivateAnEventHandler» .leaf .leaf)
+                (.node n%"CountAsARelevantMutation" «CountAsARelevantMutation»
+                  (.node n%"CanvasPath.bezierCurveTo" «CanvasPath.bezierCurveTo»
+                    (.node n%"CDATASectionBracketState" «CDATASectionBracketState»
+                      (.node n%"BrowsingContextOfAWindow" «BrowsingContextOfAWindow» .leaf .leaf)
+                      (.node n%"CanvasDrawPath.beginPath" «CanvasDrawPath.beginPath» .leaf .leaf))
+                    (.node n%"ConsiderSpeculativeLoads" «ConsiderSpeculativeLoads»
+                      (.node n%"CommentLessThanSignState" «CommentLessThanSignState» .leaf .leaf)
+                      (.node n%"ConvertFromPremultiplied" «ConvertFromPremultiplied» .leaf .leaf)))
+                  (.node n%"DoesTheUserAgentPrefetch" «DoesTheUserAgentPrefetch»
+                    (.node n%"CreateAnElementForAToken" «CreateAnElementForAToken»
+                      (.node n%"CreateANewSubpathOfLines" «CreateANewSubpathOfLines» .leaf .leaf)
+                      (.node n%"DeactivateAnEventHandler" «DeactivateAnEventHandler» .leaf .leaf))
+                    (.node n%"ExplicitlySetAttrElement" «ExplicitlySetAttrElement»
+                      (.node n%"ElementsWhoseFormOwnerIs" «ElementsWhoseFormOwnerIs» .leaf .leaf)
                       .leaf))))
-              (.node n%"IsADisabledOptionOrGroup" «IsADisabledOptionOrGroup»
-                (.node n%"HasAnElementInTableScope" «HasAnElementInTableScope»
-                  (.node n%"FireAPageTransitionEvent" «FireAPageTransitionEvent»
-                    (.node n%"FetchASingleModuleScript" «FetchASingleModuleScript»
-                      (.node n%"ExplicitlySetAttrElement" «ExplicitlySetAttrElement» .leaf .leaf)
-                      (.node n%"FetchAWorkletScriptGraph" «FetchAWorkletScriptGraph» .leaf .leaf))
-                    (.node n%"HTMLCanvasElement.toBlob" «HTMLCanvasElement.toBlob»
-                      (.node n%"GetTheElementOfAnElement" «GetTheElementOfAnElement» .leaf .leaf)
-                      (.node n%"HTMLElementRemovingSteps" «HTMLElementRemovingSteps» .leaf .leaf)))
-                  (.node n%"InTheColorSpaceOfTheFile" «InTheColorSpaceOfTheFile»
-                    (.node n%"InTableTextInsertionMode" «InTableTextInsertionMode»
-                      (.node n%"InTableBodyInsertionMode" «InTableBodyInsertionMode» .leaf .leaf)
-                      (.node n%"InTheColorSpaceOfABitmap" «InTheColorSpaceOfABitmap» .leaf .leaf))
-                    (.node n%"InsertIntoTheInputStream" «InsertIntoTheInputStream»
-                      (.node n%"InitialCanvasCompositing" «InitialCanvasCompositing» .leaf .leaf)
+              (.node n%"IsALabelOfAnEmailAddress" «IsALabelOfAnEmailAddress»
+                (.node n%"InTableTextInsertionMode" «InTableTextInsertionMode»
+                  (.node n%"HTMLCanvasElement.toBlob" «HTMLCanvasElement.toBlob»
+                    (.node n%"FireAPageTransitionEvent" «FireAPageTransitionEvent»
+                      (.node n%"FetchAWorkletScriptGraph" «FetchAWorkletScriptGraph» .leaf .leaf)
+                      (.node n%"GetTheElementOfAnElement" «GetTheElementOfAnElement» .leaf .leaf))
+                    (.node n%"HasAnElementInTableScope" «HasAnElementInTableScope»
+                      (.node n%"HTMLElementRemovingSteps" «HTMLElementRemovingSteps» .leaf .leaf)
+                      (.node n%"InTableBodyInsertionMode" «InTableBodyInsertionMode» .leaf .leaf)))
+                  (.node n%"InsertIntoTheInputStream" «InsertIntoTheInputStream»
+                    (.node n%"InTheColorSpaceOfTheFile" «InTheColorSpaceOfTheFile»
+                      (.node n%"InTheColorSpaceOfABitmap" «InTheColorSpaceOfABitmap» .leaf .leaf)
+                      (.node n%"InitialCanvasCompositing" «InitialCanvasCompositing» .leaf .leaf))
+                    (.node n%"IsAFormAssociatedElement" «IsAFormAssociatedElement»
+                      (.node n%"IsADisabledOptionOrGroup" «IsADisabledOptionOrGroup» .leaf .leaf)
                       .leaf)))
-                (.node n%"IsInInteractiveContentOf" «IsInInteractiveContentOf»
-                  (.node n%"IsAnHTMLIntegrationPoint" «IsAnHTMLIntegrationPoint»
-                    (.node n%"IsALabelOfAnEmailAddress" «IsALabelOfAnEmailAddress»
-                      (.node n%"IsAFormAssociatedElement" «IsAFormAssociatedElement» .leaf .leaf)
-                      (.node n%"IsAnElementOfMathMLNamed" «IsAnElementOfMathMLNamed» .leaf .leaf))
-                    (.node n%"IsBeingActivelyPointedAt" «IsBeingActivelyPointedAt»
-                      (.node n%"IsAnIframeSrcdocDocument" «IsAnIframeSrcdocDocument» .leaf .leaf)
+                (.node n%"LimitedToOnlyKnownValues" «LimitedToOnlyKnownValues»
+                  (.node n%"IsBeingActivelyPointedAt" «IsBeingActivelyPointedAt»
+                    (.node n%"IsAnHTMLIntegrationPoint" «IsAnHTMLIntegrationPoint»
+                      (.node n%"IsAnElementOfMathMLNamed" «IsAnElementOfMathMLNamed» .leaf .leaf)
+                      (.node n%"IsAnIframeSrcdocDocument" «IsAnIframeSrcdocDocument» .leaf .leaf))
+                    (.node n%"IsOnAStackOfOpenElements" «IsOnAStackOfOpenElements»
+                      (.node n%"IsInInteractiveContentOf" «IsInInteractiveContentOf» .leaf .leaf)
                       .leaf))
-                  (.node n%"PaintTheRegionOfTheImage" «PaintTheRegionOfTheImage»
-                    (.node n%"LimitedToOnlyKnownValues" «LimitedToOnlyKnownValues»
-                      (.node n%"IsOnAStackOfOpenElements" «IsOnAStackOfOpenElements» .leaf .leaf)
-                      (.node n%"MergeModuleSpecifierMaps" «MergeModuleSpecifierMaps» .leaf .leaf))
-                    (.node n%"RegisterSpeculationRules" «RegisterSpeculationRules»
-                      (.node n%"RAWTEXTLessThanSignState" «RAWTEXTLessThanSignState» .leaf .leaf)
+                  (.node n%"RegisterSpeculationRules" «RegisterSpeculationRules»
+                    (.node n%"PaintTheRegionOfTheImage" «PaintTheRegionOfTheImage»
+                      (.node n%"MergeModuleSpecifierMaps" «MergeModuleSpecifierMaps» .leaf .leaf)
+                      (.node n%"RAWTEXTLessThanSignState" «RAWTEXTLessThanSignState» .leaf .leaf))
+                    (.node n%"SetThePixelOfAnImageData" «SetThePixelOfAnImageData»
+                      (.node n%"SelfClosingStartTagState" «SelfClosingStartTagState» .leaf .leaf)
                       .leaf)))))
-            (.node n%"get ShadowRoot.innerHTML" «get ShadowRoot.innerHTML»
-              (.node n%"TheLineOfTheTextBaseline" «TheLineOfTheTextBaseline»
-                (.node n%"TheCurrentSettingsObject" «TheCurrentSettingsObject»
-                  (.node n%"TheBitmapWithoutAContext" «TheBitmapWithoutAContext»
-                    (.node n%"SwitchTheInsertionModeTo" «SwitchTheInsertionModeTo»
-                      (.node n%"SetThePixelOfAnImageData" «SetThePixelOfAnImageData» .leaf .leaf)
-                      (.node n%"TakeTheFirstRunnableTask" «TakeTheFirstRunnableTask» .leaf .leaf))
-                    (.node n%"TheColorConvertedBetween" «TheColorConvertedBetween»
-                      (.node n%"TheCollectionOfADocument" «TheCollectionOfADocument» .leaf .leaf)
-                      (.node n%"TheColorSpaceOfTheDevice" «TheColorSpaceOfTheDevice» .leaf .leaf)))
-                  (.node n%"TheIDsInATreeHaveChanged" «TheIDsInATreeHaveChanged»
-                    (.node n%"TheFirstChildNamedOrNull" «TheFirstChildNamedOrNull»
-                      (.node n%"TheEntryExecutionContext" «TheEntryExecutionContext» .leaf .leaf)
-                      (.node n%"TheFirstElementWithTheID" «TheFirstElementWithTheID» .leaf .leaf))
-                    (.node n%"TheLevelOfAResizeQuality" «TheLevelOfAResizeQuality»
-                      (.node n%"TheLastElementOnTheStack" «TheLastElementOnTheStack» .leaf .leaf)
+            (.node n%"initial BroadcastChannel" «initial BroadcastChannel»
+              (.node n%"TheNearestAncestorSelect" «TheNearestAncestorSelect»
+                (.node n%"TheFirstChildNamedOrNull" «TheFirstChildNamedOrNull»
+                  (.node n%"TheColorConvertedBetween" «TheColorConvertedBetween»
+                    (.node n%"TheBitmapWithoutAContext" «TheBitmapWithoutAContext»
+                      (.node n%"TakeTheFirstRunnableTask" «TakeTheFirstRunnableTask» .leaf .leaf)
+                      (.node n%"TheCollectionOfADocument" «TheCollectionOfADocument» .leaf .leaf))
+                    (.node n%"TheCurrentSettingsObject" «TheCurrentSettingsObject»
+                      (.node n%"TheColorSpaceOfTheDevice" «TheColorSpaceOfTheDevice» .leaf .leaf)
+                      (.node n%"TheEntryExecutionContext" «TheEntryExecutionContext» .leaf .leaf)))
+                  (.node n%"TheLevelOfAResizeQuality" «TheLevelOfAResizeQuality»
+                    (.node n%"TheIDsInATreeHaveChanged" «TheIDsInATreeHaveChanged»
+                      (.node n%"TheFirstElementWithTheID" «TheFirstElementWithTheID» .leaf .leaf)
+                      (.node n%"TheLastElementOnTheStack" «TheLastElementOnTheStack» .leaf .leaf))
+                    (.node n%"TheNamespaceThatIsCalled" «TheNamespaceThatIsCalled»
+                      (.node n%"TheLineOfTheTextBaseline" «TheLineOfTheTextBaseline» .leaf .leaf)
                       .leaf)))
-                (.node n%"a new prefetch candidate" «a new prefetch candidate»
-                  (.node n%"TheStyleSheetIsProcessed" «TheStyleSheetIsProcessed»
-                    (.node n%"TheNearestAncestorSelect" «TheNearestAncestorSelect»
-                      (.node n%"TheNamespaceThatIsCalled" «TheNamespaceThatIsCalled» .leaf .leaf)
-                      (.node n%"TheStartTagWithoutItsEnd" «TheStartTagWithoutItsEnd» .leaf .leaf))
-                    (.node n%"WhatIsRenderedOfAPattern" «WhatIsRenderedOfAPattern»
-                      (.node n%"TimerInitializationSteps" «TimerInitializationSteps» .leaf .leaf)
-                      .leaf))
-                  (.node n%"get ImageData.colorSpace" «get ImageData.colorSpace»
-                    (.node n%"get CommandEvent.command" «get CommandEvent.command»
-                      (.node n%"get CanvasFilters.filter" «get CanvasFilters.filter» .leaf .leaf)
-                      (.node n%"get Document.defaultView" «get Document.defaultView» .leaf .leaf))
-                    (.node n%"get MessageChannel.port2" «get MessageChannel.port2»
-                      (.node n%"get MessageChannel.port1" «get MessageChannel.port1» .leaf .leaf)
-                      .leaf))))
-              (.node n%"CompositedOntoOpaqueBlack" «CompositedOntoOpaqueBlack»
-                (.node n%"AsStoredInTheOutputBitmap" «AsStoredInTheOutputBitmap»
-                  (.node n%"initial HTMLImageElement" «initial HTMLImageElement»
+                (.node n%"get Document.defaultView" «get Document.defaultView»
+                  (.node n%"WhatIsRenderedOfAPattern" «WhatIsRenderedOfAPattern»
+                    (.node n%"TheStyleSheetIsProcessed" «TheStyleSheetIsProcessed»
+                      (.node n%"TheStartTagWithoutItsEnd" «TheStartTagWithoutItsEnd» .leaf .leaf)
+                      (.node n%"TimerInitializationSteps" «TimerInitializationSteps» .leaf .leaf))
+                    (.node n%"get CanvasFilters.filter" «get CanvasFilters.filter»
+                      (.node n%"a new prefetch candidate" «a new prefetch candidate» .leaf .leaf)
+                      (.node n%"get CommandEvent.command" «get CommandEvent.command» .leaf .leaf)))
+                  (.node n%"get ShadowRoot.innerHTML" «get ShadowRoot.innerHTML»
+                    (.node n%"get MessageChannel.port1" «get MessageChannel.port1»
+                      (.node n%"get ImageData.colorSpace" «get ImageData.colorSpace» .leaf .leaf)
+                      (.node n%"get MessageChannel.port2" «get MessageChannel.port2» .leaf .leaf))
                     (.node n%"get ToggleEvent.oldState" «get ToggleEvent.oldState»
                       (.node n%"get ToggleEvent.newState" «get ToggleEvent.newState» .leaf .leaf)
-                      (.node n%"initial BroadcastChannel" «initial BroadcastChannel» .leaf .leaf))
-                    (.node n%"set ShadowRoot.innerHTML" «set ShadowRoot.innerHTML»
-                      (.node n%"set CanvasFilters.filter" «set CanvasFilters.filter» .leaf .leaf)
-                      (.node n%"AdjustedInsertionLocation" «AdjustedInsertionLocation» .leaf .leaf)))
-                  (.node n%"CanvasTransform.transform" «CanvasTransform.transform»
-                    (.node n%"CanvasDrawImage.drawImage" «CanvasDrawImage.drawImage»
-                      (.node n%"BeforeAttributeValueState" «BeforeAttributeValueState» .leaf .leaf)
-                      (.node n%"CanvasState.isContextLost" «CanvasState.isContextLost» .leaf .leaf))
-                    (.node n%"CleanUpAfterRunningScript" «CleanUpAfterRunningScript»
-                      (.node n%"CanvasTransform.translate" «CanvasTransform.translate» .leaf .leaf)
-                      .leaf)))
-                (.node n%"FlippedVerticallyAsStored" «FlippedVerticallyAsStored»
-                  (.node n%"EncodingSniffingAlgorithm" «EncodingSniffingAlgorithm»
+                      .leaf))))
+              (.node n%"EnableThePortMessageQueue" «EnableThePortMessageQueue»
+                (.node n%"CanvasState.isContextLost" «CanvasState.isContextLost»
+                  (.node n%"AdjustedInsertionLocation" «AdjustedInsertionLocation»
+                    (.node n%"set CanvasFilters.filter" «set CanvasFilters.filter»
+                      (.node n%"initial HTMLImageElement" «initial HTMLImageElement» .leaf .leaf)
+                      (.node n%"set ShadowRoot.innerHTML" «set ShadowRoot.innerHTML» .leaf .leaf))
+                    (.node n%"BeforeAttributeValueState" «BeforeAttributeValueState»
+                      (.node n%"AsStoredInTheOutputBitmap" «AsStoredInTheOutputBitmap» .leaf .leaf)
+                      (.node n%"CanvasDrawImage.drawImage" «CanvasDrawImage.drawImage» .leaf .leaf)))
+                  (.node n%"CompositedOntoOpaqueBlack" «CompositedOntoOpaqueBlack»
+                    (.node n%"CanvasTransform.translate" «CanvasTransform.translate»
+                      (.node n%"CanvasTransform.transform" «CanvasTransform.transform» .leaf .leaf)
+                      (.node n%"CleanUpAfterRunningScript" «CleanUpAfterRunningScript» .leaf .leaf))
                     (.node n%"DeleteTheContentAttribute" «DeleteTheContentAttribute»
                       (.node n%"DOMParser.parseFromString" «DOMParser.parseFromString» .leaf .leaf)
-                      (.node n%"EnableThePortMessageQueue" «EnableThePortMessageQueue» .leaf .leaf))
-                    (.node n%"FetchAClassicWorkerScript" «FetchAClassicWorkerScript»
-                      (.node n%"ExplicitlySetAttrElements" «ExplicitlySetAttrElements» .leaf .leaf)
-                      .leaf))
-                  (.node n%"InitialCanvasShadowStyles" «InitialCanvasShadowStyles»
+                      .leaf)))
+                (.node n%"HasTheElementInTableScope" «HasTheElementInTableScope»
+                  (.node n%"FlippedVerticallyAsStored" «FlippedVerticallyAsStored»
+                    (.node n%"ExplicitlySetAttrElements" «ExplicitlySetAttrElements»
+                      (.node n%"EncodingSniffingAlgorithm" «EncodingSniffingAlgorithm» .leaf .leaf)
+                      (.node n%"FetchAClassicWorkerScript" «FetchAClassicWorkerScript» .leaf .leaf))
                     (.node n%"HasAnElementInButtonScope" «HasAnElementInButtonScope»
                       (.node n%"HTMLElementInsertionSteps" «HTMLElementInsertionSteps» .leaf .leaf)
-                      (.node n%"HasTheElementInTableScope" «HasTheElementInTableScope» .leaf .leaf))
-                    (.node n%"IsAnHTMLElementNamedOneOf" «IsAnHTMLElementNamedOneOf»
-                      (.node n%"IsAnAttributeFromTheMixin" «IsAnAttributeFromTheMixin» .leaf .leaf)
-                      .leaf))))))
-          (.node n%"IsSufferingFromAnUnderflow" «IsSufferingFromAnUnderflow»
-            (.node n%"get HTMLInputElement.type" «get HTMLInputElement.type»
-              (.node n%"StandsInAnExcludedElement" «StandsInAnExcludedElement»
-                (.node n%"ReportToADeveloperConsole" «ReportToADeveloperConsole»
-                  (.node n%"NewTransparentBlackBitmap" «NewTransparentBlackBitmap»
+                      .leaf))
+                  (.node n%"IsOutsideByTheEvenOddRule" «IsOutsideByTheEvenOddRule»
+                    (.node n%"IsAnAttributeFromTheMixin" «IsAnAttributeFromTheMixin»
+                      (.node n%"InitialCanvasShadowStyles" «InitialCanvasShadowStyles» .leaf .leaf)
+                      (.node n%"IsAnHTMLElementNamedOneOf" «IsAnHTMLElementNamedOneOf» .leaf .leaf))
                     (.node n%"MoveTheFocusToTheViewport" «MoveTheFocusToTheViewport»
                       (.node n%"IsSufferingFromAnOverflow" «IsSufferingFromAnOverflow» .leaf .leaf)
-                      (.node n%"MultiplyTheAlphaComponent" «MultiplyTheAlphaComponent» .leaf .leaf))
-                    (.node n%"PrescanOrGetAnXMLEncoding" «PrescanOrGetAnXMLEncoding»
-                      (.node n%"PremultipliedAsForDrawing" «PremultipliedAsForDrawing» .leaf .leaf)
-                      (.node n%"ReflectAScalarValueString" «ReflectAScalarValueString» .leaf .leaf)))
-                  (.node n%"ScriptDataEndTagOpenState" «ScriptDataEndTagOpenState»
-                    (.node n%"SanitizeAValueWithASyntax" «SanitizeAValueWithASyntax»
-                      (.node n%"RepresentsEmbeddedContent" «RepresentsEmbeddedContent» .leaf .leaf)
-                      (.node n%"ScriptDataEndTagNameState" «ScriptDataEndTagNameState» .leaf .leaf))
-                    (.node n%"SetAReflectedUnsignedLong" «SetAReflectedUnsignedLong»
-                      (.node n%"SerializeTheBitmapAsAFile" «SerializeTheBitmapAsAFile» .leaf .leaf)
-                      .leaf)))
-                (.node n%"TheMatrixAfterTranslating" «TheMatrixAfterTranslating»
-                  (.node n%"TheEntryForAnyOtherEndTag" «TheEntryForAnyOtherEndTag»
+                      .leaf))))))
+          (.node n%"NamedElementsOfTheDocument" «NamedElementsOfTheDocument»
+            (.node n%"get ImageData.pixelFormat" «get ImageData.pixelFormat»
+              (.node n%"TheDefaultValueOfAnOutput" «TheDefaultValueOfAnOutput»
+                (.node n%"ScriptDataEndTagNameState" «ScriptDataEndTagNameState»
+                  (.node n%"ReflectAScalarValueString" «ReflectAScalarValueString»
+                    (.node n%"PremultipliedAsForDrawing" «PremultipliedAsForDrawing»
+                      (.node n%"NewTransparentBlackBitmap" «NewTransparentBlackBitmap» .leaf .leaf)
+                      (.node n%"PrescanOrGetAnXMLEncoding" «PrescanOrGetAnXMLEncoding» .leaf .leaf))
+                    (.node n%"RepresentsEmbeddedContent" «RepresentsEmbeddedContent»
+                      (.node n%"ReportToADeveloperConsole" «ReportToADeveloperConsole» .leaf .leaf)
+                      (.node n%"SanitizeAValueWithASyntax" «SanitizeAValueWithASyntax» .leaf .leaf)))
+                  (.node n%"StandsInAnExcludedElement" «StandsInAnExcludedElement»
+                    (.node n%"SerializeTheBitmapAsAFile" «SerializeTheBitmapAsAFile»
+                      (.node n%"ScriptDataEndTagOpenState" «ScriptDataEndTagOpenState» .leaf .leaf)
+                      (.node n%"SetAReflectedUnsignedLong" «SetAReflectedUnsignedLong» .leaf .leaf))
                     (.node n%"TheColorWithTheComponents" «TheColorWithTheComponents»
                       (.node n%"TheCallbackFunctionTypeOf" «TheCallbackFunctionTypeOf» .leaf .leaf)
-                      (.node n%"TheDefaultValueOfAnOutput" «TheDefaultValueOfAnOutput» .leaf .leaf))
-                    (.node n%"TheFormattingElementNamed" «TheFormattingElementNamed»
-                      (.node n%"TheFirstSelectedcontentIn" «TheFirstSelectedcontentIn» .leaf .leaf)
-                      (.node n%"TheInterpolationQualityOf" «TheInterpolationQualityOf» .leaf .leaf)))
-                  (.node n%"WhenTheSizeOfACanvasIsSet" «WhenTheSizeOfACanvasIsSet»
-                    (.node n%"TopLevelBrowsingContextOf" «TopLevelBrowsingContextOf»
-                      (.node n%"TheRulesForForeignContent" «TheRulesForForeignContent» .leaf .leaf)
-                      (.node n%"UserNavigationInvolvement" «UserNavigationInvolvement» .leaf .leaf))
-                    (.node n%"get HTMLInputElement.size" «get HTMLInputElement.size»
-                      (.node n%"get BroadcastChannel.name" «get BroadcastChannel.name» .leaf .leaf)
-                      .leaf))))
-              (.node n%"Document.getElementsByName" «Document.getElementsByName»
-                (.node n%"set HTMLInputElement.size" «set HTMLInputElement.size»
-                  (.node n%"get OffscreenCanvas.width" «get OffscreenCanvas.width»
+                      .leaf)))
+                (.node n%"UserNavigationInvolvement" «UserNavigationInvolvement»
+                  (.node n%"TheInterpolationQualityOf" «TheInterpolationQualityOf»
+                    (.node n%"TheFirstSelectedcontentIn" «TheFirstSelectedcontentIn»
+                      (.node n%"TheEntryForAnyOtherEndTag" «TheEntryForAnyOtherEndTag» .leaf .leaf)
+                      (.node n%"TheFormattingElementNamed" «TheFormattingElementNamed» .leaf .leaf))
+                    (.node n%"TheRulesForForeignContent" «TheRulesForForeignContent»
+                      (.node n%"TheMatrixAfterTranslating" «TheMatrixAfterTranslating» .leaf .leaf)
+                      (.node n%"TopLevelBrowsingContextOf" «TopLevelBrowsingContextOf» .leaf .leaf)))
+                  (.node n%"get HTMLInputElement.type" «get HTMLInputElement.type»
+                    (.node n%"get BroadcastChannel.name" «get BroadcastChannel.name»
+                      (.node n%"WhenTheSizeOfACanvasIsSet" «WhenTheSizeOfACanvasIsSet» .leaf .leaf)
+                      (.node n%"get HTMLInputElement.size" «get HTMLInputElement.size» .leaf .leaf))
                     (.node n%"get HTMLTrackElement.kind" «get HTMLTrackElement.kind»
                       (.node n%"get HTMLLabelElement.form" «get HTMLLabelElement.form» .leaf .leaf)
-                      (.node n%"get ImageData.pixelFormat" «get ImageData.pixelFormat» .leaf .leaf))
-                    (.node n%"initial HTMLCanvasElement" «initial HTMLCanvasElement»
-                      (.node n%"get SubmitEvent.submitter" «get SubmitEvent.submitter» .leaf .leaf)
-                      (.node n%"initial HTMLScriptElement" «initial HTMLScriptElement» .leaf .leaf)))
-                  (.node n%"AfterFramesetInsertionMode" «AfterFramesetInsertionMode»
-                    (.node n%"set HTMLTrackElement.kind" «set HTMLTrackElement.kind»
-                      (.node n%"set HTMLInputElement.type" «set HTMLInputElement.type» .leaf .leaf)
-                      (.node n%"set OffscreenCanvas.width" «set OffscreenCanvas.width» .leaf .leaf))
-                    (.node n%"CanvasPattern.setTransform" «CanvasPattern.setTransform»
-                      (.node n%"AnInfiniteBitmapInTheSpace" «AnInfiniteBitmapInTheSpace» .leaf .leaf)
-                      .leaf)))
-                (.node n%"InDescendingOrderOfItsKeys" «InDescendingOrderOfItsKeys»
-                  (.node n%"HasAnInternalSlotOtherThan" «HasAnInternalSlotOtherThan»
+                      .leaf))))
+              (.node n%"FireASyntheticPointerEvent" «FireASyntheticPointerEvent»
+                (.node n%"set OffscreenCanvas.width" «set OffscreenCanvas.width»
+                  (.node n%"initial HTMLScriptElement" «initial HTMLScriptElement»
+                    (.node n%"get SubmitEvent.submitter" «get SubmitEvent.submitter»
+                      (.node n%"get OffscreenCanvas.width" «get OffscreenCanvas.width» .leaf .leaf)
+                      (.node n%"initial HTMLCanvasElement" «initial HTMLCanvasElement» .leaf .leaf))
+                    (.node n%"set HTMLInputElement.type" «set HTMLInputElement.type»
+                      (.node n%"set HTMLInputElement.size" «set HTMLInputElement.size» .leaf .leaf)
+                      (.node n%"set HTMLTrackElement.kind" «set HTMLTrackElement.kind» .leaf .leaf)))
+                  (.node n%"Document.getElementsByName" «Document.getElementsByName»
+                    (.node n%"AnInfiniteBitmapInTheSpace" «AnInfiniteBitmapInTheSpace»
+                      (.node n%"AfterFramesetInsertionMode" «AfterFramesetInsertionMode» .leaf .leaf)
+                      (.node n%"CanvasPattern.setTransform" «CanvasPattern.setTransform» .leaf .leaf))
                     (.node n%"Element.insertAdjacentHTML" «Element.insertAdjacentHTML»
                       (.node n%"DoesSomethingWhenActivated" «DoesSomethingWhenActivated» .leaf .leaf)
-                      (.node n%"FireASyntheticPointerEvent" «FireASyntheticPointerEvent» .leaf .leaf))
-                    (.node n%"InColumnGroupInsertionMode" «InColumnGroupInsertionMode»
-                      (.node n%"HasTheElementInButtonScope" «HasTheElementInButtonScope» .leaf .leaf)
-                      .leaf))
-                  (.node n%"IsInAFormalActivationState" «IsInAFormalActivationState»
+                      .leaf)))
+                (.node n%"IsAnAppropriateEndTagToken" «IsAnAppropriateEndTagToken»
+                  (.node n%"InDescendingOrderOfItsKeys" «InDescendingOrderOfItsKeys»
+                    (.node n%"HasTheElementInButtonScope" «HasTheElementInButtonScope»
+                      (.node n%"HasAnInternalSlotOtherThan" «HasAnInternalSlotOtherThan» .leaf .leaf)
+                      (.node n%"InColumnGroupInsertionMode" «InColumnGroupInsertionMode» .leaf .leaf))
                     (.node n%"IsANamedElementOfTheWindow" «IsANamedElementOfTheWindow»
                       (.node n%"InitialCompositingOperator" «InitialCompositingOperator» .leaf .leaf)
-                      (.node n%"IsAnAppropriateEndTagToken" «IsAnAppropriateEndTagToken» .leaf .leaf))
-                    (.node n%"IsPlatformObjectSameOrigin" «IsPlatformObjectSameOrigin»
-                      (.node n%"IsOneOfTheWhitespaceTokens" «IsOneOfTheWhitespaceTokens» .leaf .leaf)
-                      .leaf)))))
-            (.node n%"a new script fetch options" «a new script fetch options»
-              (.node n%"TheFontStyleSourceObjectOf" «TheFontStyleSourceObjectOf»
-                (.node n%"ScriptDataEscapeStartState" «ScriptDataEscapeStartState»
-                  (.node n%"OffscreenCanvas.getContext" «OffscreenCanvas.getContext»
+                      .leaf))
+                  (.node n%"IsSufferingFromAnUnderflow" «IsSufferingFromAnUnderflow»
+                    (.node n%"IsOneOfTheWhitespaceTokens" «IsOneOfTheWhitespaceTokens»
+                      (.node n%"IsInAFormalActivationState" «IsInAFormalActivationState» .leaf .leaf)
+                      (.node n%"IsPlatformObjectSameOrigin" «IsPlatformObjectSameOrigin» .leaf .leaf))
                     (.node n%"MarkupDeclarationOpenState" «MarkupDeclarationOpenState»
                       (.node n%"LeaveTheAttributeNameState" «LeaveTheAttributeNameState» .leaf .leaf)
-                      (.node n%"NamedElementsOfTheDocument" «NamedElementsOfTheDocument» .leaf .leaf))
-                    (.node n%"RemoveTheFormattingElement" «RemoveTheFormattingElement»
-                      (.node n%"ProcessingInstructionToken" «ProcessingInstructionToken» .leaf .leaf)
-                      (.node n%"ScaledByTheNearestNeighbor" «ScaledByTheNearestNeighbor» .leaf .leaf)))
-                  (.node n%"TheEndAngleAheadOfTheStart" «TheEndAngleAheadOfTheStart»
-                    (.node n%"TheBaseElementsHaveChanged" «TheBaseElementsHaveChanged»
-                      (.node n%"ScriptDataEscapedDashState" «ScriptDataEscapedDashState» .leaf .leaf)
-                      (.node n%"TheColorOfAFilteredImageAt" «TheColorOfAFilteredImageAt» .leaf .leaf))
-                    (.node n%"TheEventTypeInTheTablesFor" «TheEventTypeInTheTablesFor»
-                      (.node n%"TheEventHandlerEventTypeOf" «TheEventHandlerEventTypeOf» .leaf .leaf)
-                      .leaf)))
-                (.node n%"TheTypeOfAReflectedElement" «TheTypeOfAReflectedElement»
-                  (.node n%"ThePixelOfAnInfiniteBitmap" «ThePixelOfAnInfiniteBitmap»
+                      .leaf)))))
+            (.node n%"get DragEvent.dataTransfer" «get DragEvent.dataTransfer»
+              (.node n%"ThePartInTheClippingRegion" «ThePartInTheClippingRegion»
+                (.node n%"TheColorOfAFilteredImageAt" «TheColorOfAFilteredImageAt»
+                  (.node n%"ScaledByTheNearestNeighbor" «ScaledByTheNearestNeighbor»
+                    (.node n%"ProcessingInstructionToken" «ProcessingInstructionToken»
+                      (.node n%"OffscreenCanvas.getContext" «OffscreenCanvas.getContext» .leaf .leaf)
+                      (.node n%"RemoveTheFormattingElement" «RemoveTheFormattingElement» .leaf .leaf))
+                    (.node n%"ScriptDataEscapedDashState" «ScriptDataEscapedDashState»
+                      (.node n%"ScriptDataEscapeStartState" «ScriptDataEscapeStartState» .leaf .leaf)
+                      (.node n%"TheBaseElementsHaveChanged" «TheBaseElementsHaveChanged» .leaf .leaf)))
+                  (.node n%"TheFontStyleSourceObjectOf" «TheFontStyleSourceObjectOf»
+                    (.node n%"TheEventHandlerEventTypeOf" «TheEventHandlerEventTypeOf»
+                      (.node n%"TheEndAngleAheadOfTheStart" «TheEndAngleAheadOfTheStart» .leaf .leaf)
+                      (.node n%"TheEventTypeInTheTablesFor" «TheEventTypeInTheTablesFor» .leaf .leaf))
                     (.node n%"TheLikelyEncodingOfThePage" «TheLikelyEncodingOfThePage»
                       (.node n%"TheIncumbentSettingsObject" «TheIncumbentSettingsObject» .leaf .leaf)
-                      (.node n%"ThePartInTheClippingRegion" «ThePartInTheClippingRegion» .leaf .leaf))
-                    (.node n%"TheTimeoutOfRenderBlocking" «TheTimeoutOfRenderBlocking»
-                      (.node n%"TheRectangleWithTheCorners" «TheRectangleWithTheCorners» .leaf .leaf)
-                      .leaf))
-                  (.node n%"ValueSanitizationAlgorithm" «ValueSanitizationAlgorithm»
+                      .leaf)))
+                (.node n%"UnregisterSpeculationRules" «UnregisterSpeculationRules»
+                  (.node n%"TheTypeOfAReflectedElement" «TheTypeOfAReflectedElement»
+                    (.node n%"TheRectangleWithTheCorners" «TheRectangleWithTheCorners»
+                      (.node n%"ThePixelOfAnInfiniteBitmap" «ThePixelOfAnInfiniteBitmap» .leaf .leaf)
+                      (.node n%"TheTimeoutOfRenderBlocking" «TheTimeoutOfRenderBlocking» .leaf .leaf))
                     (.node n%"TreeConstructionDispatcher" «TreeConstructionDispatcher»
                       (.node n%"TransferStepsOfMessagePort" «TransferStepsOfMessagePort» .leaf .leaf)
-                      (.node n%"UnregisterSpeculationRules" «UnregisterSpeculationRules» .leaf .leaf))
-                    (.node n%"a new enumerated attribute" «a new enumerated attribute»
-                      (.node n%"WhatWasBeforeTheActivation" «WhatWasBeforeTheActivation» .leaf .leaf)
-                      .leaf))))
-              (.node n%"AfterAfterBodyInsertionMode" «AfterAfterBodyInsertionMode»
-                (.node n%"get HashChangeEvent.newURL" «get HashChangeEvent.newURL»
-                  (.node n%"get FormDataEvent.formData" «get FormDataEvent.formData»
+                      .leaf))
+                  (.node n%"a new script fetch options" «a new script fetch options»
+                    (.node n%"WhatWasBeforeTheActivation" «WhatWasBeforeTheActivation»
+                      (.node n%"ValueSanitizationAlgorithm" «ValueSanitizationAlgorithm» .leaf .leaf)
+                      (.node n%"a new enumerated attribute" «a new enumerated attribute» .leaf .leaf))
                     (.node n%"get Document.currentScript" «get Document.currentScript»
                       (.node n%"a new speculation rule set" «a new speculation rule set» .leaf .leaf)
-                      (.node n%"get DragEvent.dataTransfer" «get DragEvent.dataTransfer» .leaf .leaf))
-                    (.node n%"get HTMLFormElement.method" «get HTMLFormElement.method»
-                      (.node n%"get HTMLButtonElement.form" «get HTMLButtonElement.form» .leaf .leaf)
-                      (.node n%"get HTMLScriptElement.text" «get HTMLScriptElement.text» .leaf .leaf)))
-                  (.node n%"set HTMLScriptElement.text" «set HTMLScriptElement.text»
-                    (.node n%"get OffscreenCanvas.height" «get OffscreenCanvas.height»
-                      (.node n%"get HashChangeEvent.oldURL" «get HashChangeEvent.oldURL» .leaf .leaf)
-                      (.node n%"set HTMLFormElement.method" «set HTMLFormElement.method» .leaf .leaf))
-                    (.node n%"AdvanceToTheEndOfTheComment" «AdvanceToTheEndOfTheComment»
-                      (.node n%"set OffscreenCanvas.height" «set OffscreenCanvas.height» .leaf .leaf)
-                      .leaf)))
-                (.node n%"ConformingKeywordsMappingTo" «ConformingKeywordsMappingTo»
-                  (.node n%"CanvasGradient.addColorStop" «CanvasGradient.addColorStop»
+                      .leaf))))
+              (.node n%"AttributeValueUnquotedState" «AttributeValueUnquotedState»
+                (.node n%"set HTMLFormElement.method" «set HTMLFormElement.method»
+                  (.node n%"get HTMLScriptElement.text" «get HTMLScriptElement.text»
+                    (.node n%"get HTMLButtonElement.form" «get HTMLButtonElement.form»
+                      (.node n%"get FormDataEvent.formData" «get FormDataEvent.formData» .leaf .leaf)
+                      (.node n%"get HTMLFormElement.method" «get HTMLFormElement.method» .leaf .leaf))
+                    (.node n%"get HashChangeEvent.oldURL" «get HashChangeEvent.oldURL»
+                      (.node n%"get HashChangeEvent.newURL" «get HashChangeEvent.newURL» .leaf .leaf)
+                      (.node n%"get OffscreenCanvas.height" «get OffscreenCanvas.height» .leaf .leaf)))
+                  (.node n%"AfterAfterBodyInsertionMode" «AfterAfterBodyInsertionMode»
+                    (.node n%"set OffscreenCanvas.height" «set OffscreenCanvas.height»
+                      (.node n%"set HTMLScriptElement.text" «set HTMLScriptElement.text» .leaf .leaf)
+                      (.node n%"AdvanceToTheEndOfTheComment" «AdvanceToTheEndOfTheComment» .leaf
+                        .leaf))
                     (.node n%"AreTheExternalFiltersLoaded" «AreTheExternalFiltersLoaded»
                       (.node n%"AnExecutionContextOfAScript" «AnExecutionContextOfAScript» .leaf
+                        .leaf) .leaf)))
+                (.node n%"DirectionalityOfAnAttribute" «DirectionalityOfAnAttribute»
+                  (.node n%"ConformingKeywordsMappingTo" «ConformingKeywordsMappingTo»
+                    (.node n%"CanvasPath.quadraticCurveTo" «CanvasPath.quadraticCurveTo»
+                      (.node n%"CanvasGradient.addColorStop" «CanvasGradient.addColorStop» .leaf
                         .leaf)
-                      (.node n%"AttributeValueUnquotedState" «AttributeValueUnquotedState» .leaf
+                      (.node n%"CheckPopoverValidityOrFalse" «CheckPopoverValidityOrFalse» .leaf
                         .leaf))
-                    (.node n%"CheckPopoverValidityOrFalse" «CheckPopoverValidityOrFalse»
-                      (.node n%"CanvasPath.quadraticCurveTo" «CanvasPath.quadraticCurveTo» .leaf
-                        .leaf) .leaf))
-                  (.node n%"DocumentTreeChildNavigables" «DocumentTreeChildNavigables»
                     (.node n%"CreateAPotentialCORSRequest" «CreateAPotentialCORSRequest»
                       (.node n%"CreateADocumentForAFragment" «CreateADocumentForAFragment» .leaf
+                        .leaf) .leaf))
+                  (.node n%"HasAnElementInListItemScope" «HasAnElementInListItemScope»
+                    (.node n%"GetTheAttrAssociatedElement" «GetTheAttrAssociatedElement»
+                      (.node n%"DocumentTreeChildNavigables" «DocumentTreeChildNavigables» .leaf
                         .leaf)
-                      (.node n%"DirectionalityOfAnAttribute" «DirectionalityOfAnAttribute» .leaf
+                      (.node n%"HTMLCanvasElement.toDataURL" «HTMLCanvasElement.toDataURL» .leaf
                         .leaf))
-                    (.node n%"HTMLCanvasElement.toDataURL" «HTMLCanvasElement.toDataURL»
-                      (.node n%"GetTheAttrAssociatedElement" «GetTheAttrAssociatedElement» .leaf
-                        .leaf) .leaf)))))))
-        (.node n%"ContributesItsNameToTheWindow" «ContributesItsNameToTheWindow»
-          (.node n%"HasTheElementInListItemScope" «HasTheElementInListItemScope»
-            (.node n%"get HTMLCanvasElement.width" «get HTMLCanvasElement.width»
-              (.node n%"RemoveAndRememberWhereItWas" «RemoveAndRememberWhereItWas»
-                (.node n%"IsSufferingFromBeingMissing" «IsSufferingFromBeingMissing»
-                  (.node n%"InitializeAnImageDataObject" «InitializeAnImageDataObject»
                     (.node n%"IndexOfTheFormattingElement" «IndexOfTheFormattingElement»
                       (.node n%"InHeadNoscriptInsertionMode" «InHeadNoscriptInsertionMode» .leaf
+                        .leaf) .leaf)))))))
+        (.node n%"CreateASpeculativeMockElement" «CreateASpeculativeMockElement»
+          (.node n%"InsertionStepsOfAnImgElement" «InsertionStepsOfAnImgElement»
+            (.node n%"set HTMLCanvasElement.width" «set HTMLCanvasElement.width»
+              (.node n%"SetAReflectedNullableString" «SetAReflectedNullableString»
+                (.node n%"NewImageBitmapWithTheDataOf" «NewImageBitmapWithTheDataOf»
+                  (.node n%"IsPotentiallyRenderBlocking" «IsPotentiallyRenderBlocking»
+                    (.node n%"IsASpeculationRuleEagerness" «IsASpeculationRuleEagerness»
+                      (.node n%"InitializeAnImageDataObject" «InitializeAnImageDataObject» .leaf
                         .leaf)
-                      (.node n%"InitialCanvasImageSmoothing" «InitialCanvasImageSmoothing» .leaf
+                      (.node n%"IsAnInputInOneOfTheseStates" «IsAnInputInOneOfTheseStates» .leaf
                         .leaf))
-                    (.node n%"IsAnInputInOneOfTheseStates" «IsAnInputInOneOfTheseStates»
-                      (.node n%"IsASpeculationRuleEagerness" «IsASpeculationRuleEagerness» .leaf
+                    (.node n%"MessagePortPostMessageSteps" «MessagePortPostMessageSteps»
+                      (.node n%"IsSufferingFromBeingMissing" «IsSufferingFromBeingMissing» .leaf
                         .leaf)
-                      (.node n%"IsPotentiallyRenderBlocking" «IsPotentiallyRenderBlocking» .leaf
+                      (.node n%"ModuleTypeFromModuleRequest" «ModuleTypeFromModuleRequest» .leaf
                         .leaf)))
-                  (.node n%"NotifyAboutRejectedPromises" «NotifyAboutRejectedPromises»
-                    (.node n%"ModuleTypeFromModuleRequest" «ModuleTypeFromModuleRequest»
-                      (.node n%"MessagePortPostMessageSteps" «MessagePortPostMessageSteps» .leaf
+                  (.node n%"RemoveAndRememberWhereItWas" «RemoveAndRememberWhereItWas»
+                    (.node n%"ParseADocumentRulePredicate" «ParseADocumentRulePredicate»
+                      (.node n%"NotifyAboutRejectedPromises" «NotifyAboutRejectedPromises» .leaf
                         .leaf)
-                      (.node n%"NewImageBitmapWithTheDataOf" «NewImageBitmapWithTheDataOf» .leaf
+                      (.node n%"PerformAMicrotaskCheckpoint" «PerformAMicrotaskCheckpoint» .leaf
                         .leaf))
-                    (.node n%"PerformAMicrotaskCheckpoint" «PerformAMicrotaskCheckpoint»
-                      (.node n%"ParseADocumentRulePredicate" «ParseADocumentRulePredicate» .leaf
-                        .leaf) .leaf)))
-                (.node n%"TheIntegerMultipleClosestTo" «TheIntegerMultipleClosestTo»
-                  (.node n%"SetUpTheModuleScriptRequest" «SetUpTheModuleScriptRequest»
                     (.node n%"ScriptDataLessThanSignState" «ScriptDataLessThanSignState»
                       (.node n%"RemovingStepsOfAnImgElement" «RemovingStepsOfAnImgElement» .leaf
+                        .leaf) .leaf)))
+                (.node n%"TheTextPreparationAlgorithm" «TheTextPreparationAlgorithm»
+                  (.node n%"TheFirstLabelableDescendant" «TheFirstLabelableDescendant»
+                    (.node n%"StructuredSerializeInternal" «StructuredSerializeInternal»
+                      (.node n%"SetUpTheModuleScriptRequest" «SetUpTheModuleScriptRequest» .leaf
                         .leaf)
-                      (.node n%"SetAReflectedNullableString" «SetAReflectedNullableString» .leaf
+                      (.node n%"TheColorThatAGradientPaints" «TheColorThatAGradientPaints» .leaf
                         .leaf))
-                    (.node n%"TheColorThatAGradientPaints" «TheColorThatAGradientPaints»
-                      (.node n%"StructuredSerializeInternal" «StructuredSerializeInternal» .leaf
+                    (.node n%"ThePlaceholderLabelOptionOf" «ThePlaceholderLabelOptionOf»
+                      (.node n%"TheIntegerMultipleClosestTo" «TheIntegerMultipleClosestTo» .leaf
                         .leaf)
-                      (.node n%"TheFirstLabelableDescendant" «TheFirstLabelableDescendant» .leaf
+                      (.node n%"TheRegionThatReachesABitmap" «TheRegionThatReachesABitmap» .leaf
                         .leaf)))
-                  (.node n%"WaitUntilItHasBeenActiveFor" «WaitUntilItHasBeenActiveFor»
-                    (.node n%"TheRegionThatReachesABitmap" «TheRegionThatReachesABitmap»
-                      (.node n%"ThePlaceholderLabelOptionOf" «ThePlaceholderLabelOptionOf» .leaf
+                  (.node n%"get HTMLCanvasElement.width" «get HTMLCanvasElement.width»
+                    (.node n%"WithoutColorSpaceConversion" «WithoutColorSpaceConversion»
+                      (.node n%"WaitUntilItHasBeenActiveFor" «WaitUntilItHasBeenActiveFor» .leaf
                         .leaf)
-                      (.node n%"TheTextPreparationAlgorithm" «TheTextPreparationAlgorithm» .leaf
+                      (.node n%"activation behavior of html" «activation behavior of html» .leaf
                         .leaf))
-                    (.node n%"activation behavior of html" «activation behavior of html»
-                      (.node n%"WithoutColorSpaceConversion" «WithoutColorSpaceConversion» .leaf
-                        .leaf) .leaf))))
-              (.node n%"CanvasTransform.setTransform" «CanvasTransform.setTransform»
-                (.node n%"AnElementWithAnIDComesOrGoes" «AnElementWithAnIDComesOrGoes»
-                  (.node n%"set HTMLFormElement.enctype" «set HTMLFormElement.enctype»
                     (.node n%"get HTMLScriptElement.async" «get HTMLScriptElement.async»
                       (.node n%"get HTMLFormElement.enctype" «get HTMLFormElement.enctype» .leaf
+                        .leaf) .leaf))))
+              (.node n%"CreateAnImportMapParseResult" «CreateAnImportMapParseResult»
+                (.node n%"CanvasDrawPath.isPointInPath" «CanvasDrawPath.isPointInPath»
+                  (.node n%"AddModuleToResolvedModuleSet" «AddModuleToResolvedModuleSet»
+                    (.node n%"set HTMLScriptElement.async" «set HTMLScriptElement.async»
+                      (.node n%"set HTMLFormElement.enctype" «set HTMLFormElement.enctype» .leaf
                         .leaf)
-                      (.node n%"set HTMLCanvasElement.width" «set HTMLCanvasElement.width» .leaf
+                      (.node n%"ANewTypedArrayOnItsOwnBuffer" «ANewTypedArrayOnItsOwnBuffer» .leaf
                         .leaf))
-                    (.node n%"ANewTypedArrayOnItsOwnBuffer" «ANewTypedArrayOnItsOwnBuffer»
-                      (.node n%"set HTMLScriptElement.async" «set HTMLScriptElement.async» .leaf
+                    (.node n%"BroadcastChannel.postMessage" «BroadcastChannel.postMessage»
+                      (.node n%"AnElementWithAnIDComesOrGoes" «AnElementWithAnIDComesOrGoes» .leaf
                         .leaf)
-                      (.node n%"AddModuleToResolvedModuleSet" «AddModuleToResolvedModuleSet» .leaf
+                      (.node n%"CachedAttrAssociatedElements" «CachedAttrAssociatedElements» .leaf
                         .leaf)))
-                  (.node n%"CanvasImageData.getImageData" «CanvasImageData.getImageData»
-                    (.node n%"CachedAttrAssociatedElements" «CachedAttrAssociatedElements»
-                      (.node n%"BroadcastChannel.postMessage" «BroadcastChannel.postMessage» .leaf
+                  (.node n%"CanvasTransform.setTransform" «CanvasTransform.setTransform»
+                    (.node n%"CanvasImageData.putImageData" «CanvasImageData.putImageData»
+                      (.node n%"CanvasImageData.getImageData" «CanvasImageData.getImageData» .leaf
                         .leaf)
-                      (.node n%"CanvasDrawPath.isPointInPath" «CanvasDrawPath.isPointInPath» .leaf
+                      (.node n%"CanvasTransform.getTransform" «CanvasTransform.getTransform» .leaf
                         .leaf))
-                    (.node n%"CanvasTransform.getTransform" «CanvasTransform.getTransform»
-                      (.node n%"CanvasImageData.putImageData" «CanvasImageData.putImageData» .leaf
-                        .leaf) .leaf)))
-                (.node n%"FetchWithAModuleResponsesMap" «FetchWithAModuleResponsesMap»
-                  (.node n%"CurrentTemplateInsertionMode" «CurrentTemplateInsertionMode»
                     (.node n%"CommentLessThanSignBangState" «CommentLessThanSignBangState»
                       (.node n%"CleanUpAfterRunningACallback" «CleanUpAfterRunningACallback» .leaf
+                        .leaf) .leaf)))
+                (.node n%"HTMLCanvasElement.getContext" «HTMLCanvasElement.getContext»
+                  (.node n%"FetchWithAModuleResponsesMap" «FetchWithAModuleResponsesMap»
+                    (.node n%"EstablishTheTemplateContents" «EstablishTheTemplateContents»
+                      (.node n%"CurrentTemplateInsertionMode" «CurrentTemplateInsertionMode» .leaf
                         .leaf)
-                      (.node n%"CreateAnImportMapParseResult" «CreateAnImportMapParseResult» .leaf
+                      (.node n%"FetchTheDescendantsOfAndLink" «FetchTheDescendantsOfAndLink» .leaf
                         .leaf))
-                    (.node n%"FetchTheDescendantsOfAndLink" «FetchTheDescendantsOfAndLink»
-                      (.node n%"EstablishTheTemplateContents" «EstablishTheTemplateContents» .leaf
-                        .leaf) .leaf))
-                  (.node n%"HTMLFragmentParsingAlgorithm" «HTMLFragmentParsingAlgorithm»
                     (.node n%"GetTheAttrAssociatedElements" «GetTheAttrAssociatedElements»
                       (.node n%"FlatTreeInclusiveDescendants" «FlatTreeInclusiveDescendants» .leaf
+                        .leaf) .leaf))
+                  (.node n%"HasTheElementInListItemScope" «HasTheElementInListItemScope»
+                    (.node n%"HasAMediaElementAsAnAncestor" «HasAMediaElementAsAnAncestor»
+                      (.node n%"HTMLFragmentParsingAlgorithm" «HTMLFragmentParsingAlgorithm» .leaf
                         .leaf)
-                      (.node n%"HTMLCanvasElement.getContext" «HTMLCanvasElement.getContext» .leaf
+                      (.node n%"HasAnIncumbentSettingsObject" «HasAnIncumbentSettingsObject» .leaf
                         .leaf))
-                    (.node n%"HasAnIncumbentSettingsObject" «HasAnIncumbentSettingsObject»
-                      (.node n%"HasAMediaElementAsAnAncestor" «HasAMediaElementAsAnAncestor» .leaf
-                        .leaf) .leaf)))))
-            (.node n%"TheInterfaceOfTheElementType" «TheInterfaceOfTheElementType»
-              (.node n%"ProcessInternalResourceLinks" «ProcessInternalResourceLinks»
-                (.node n%"IsStillInItsRadioButtonGroup" «IsStillInItsRadioButtonGroup»
-                  (.node n%"InvokeCustomElementReactions" «InvokeCustomElementReactions»
                     (.node n%"InsertAProcessingInstruction" «InsertAProcessingInstruction»
                       (.node n%"InitialImageSmoothingQuality" «InitialImageSmoothingQuality» .leaf
+                        .leaf) .leaf)))))
+            (.node n%"WithSpacesForASCIIWhitespace" «WithSpacesForASCIIWhitespace»
+              (.node n%"ScriptDataDoubleEscapedState" «ScriptDataDoubleEscapedState»
+                (.node n%"LookUpACustomElementRegistry" «LookUpACustomElementRegistry»
+                  (.node n%"IsAnEqualsSignOrAlphanumeric" «IsAnEqualsSignOrAlphanumeric»
+                    (.node n%"IsAFormControlThatIsDisabled" «IsAFormControlThatIsDisabled»
+                      (.node n%"InvokeCustomElementReactions" «InvokeCustomElementReactions» .leaf
                         .leaf)
-                      (.node n%"InsertionStepsOfAnImgElement" «InsertionStepsOfAnImgElement» .leaf
+                      (.node n%"IsANamedElementOfTheDocument" «IsANamedElementOfTheDocument» .leaf
                         .leaf))
-                    (.node n%"IsANamedElementOfTheDocument" «IsANamedElementOfTheDocument»
-                      (.node n%"IsAFormControlThatIsDisabled" «IsAFormControlThatIsDisabled» .leaf
+                    (.node n%"IsSufferingFromATypeMismatch" «IsSufferingFromATypeMismatch»
+                      (.node n%"IsStillInItsRadioButtonGroup" «IsStillInItsRadioButtonGroup» .leaf
                         .leaf)
-                      (.node n%"IsAnEqualsSignOrAlphanumeric" «IsAnEqualsSignOrAlphanumeric» .leaf
+                      (.node n%"IsTheObjectPrototypeOfARealm" «IsTheObjectPrototypeOfARealm» .leaf
                         .leaf)))
-                  (.node n%"NamedCharacterReferenceState" «NamedCharacterReferenceState»
-                    (.node n%"IsTheObjectPrototypeOfARealm" «IsTheObjectPrototypeOfARealm»
-                      (.node n%"IsSufferingFromATypeMismatch" «IsSufferingFromATypeMismatch» .leaf
+                  (.node n%"ProcessInternalResourceLinks" «ProcessInternalResourceLinks»
+                    (.node n%"NormalizeAModuleIntegrityMap" «NormalizeAModuleIntegrityMap»
+                      (.node n%"NamedCharacterReferenceState" «NamedCharacterReferenceState» .leaf
                         .leaf)
-                      (.node n%"LookUpACustomElementRegistry" «LookUpACustomElementRegistry» .leaf
+                      (.node n%"PerformTheSerializationSteps" «PerformTheSerializationSteps» .leaf
                         .leaf))
-                    (.node n%"PerformTheSerializationSteps" «PerformTheSerializationSteps»
-                      (.node n%"NormalizeAModuleIntegrityMap" «NormalizeAModuleIntegrityMap» .leaf
-                        .leaf) .leaf)))
-                (.node n%"StopTheSpeculativeHTMLParser" «StopTheSpeculativeHTMLParser»
-                  (.node n%"SelectednessSettingAlgorithm" «SelectednessSettingAlgorithm»
                     (.node n%"ReplaceTheInnerPointsByJoins" «ReplaceTheInnerPointsByJoins»
                       (.node n%"QueueADetailsToggleEventTask" «QueueADetailsToggleEventTask» .leaf
+                        .leaf) .leaf)))
+                (.node n%"TheAncestorsFromTheNearestOn" «TheAncestorsFromTheNearestOn»
+                  (.node n%"StopTheSpeculativeHTMLParser" «StopTheSpeculativeHTMLParser»
+                    (.node n%"SetUpTheClassicScriptRequest" «SetUpTheClassicScriptRequest»
+                      (.node n%"SelectednessSettingAlgorithm" «SelectednessSettingAlgorithm» .leaf
                         .leaf)
-                      (.node n%"ScriptDataDoubleEscapedState" «ScriptDataDoubleEscapedState» .leaf
+                      (.node n%"StateOfAnEnumeratedAttribute" «StateOfAnEnumeratedAttribute» .leaf
                         .leaf))
-                    (.node n%"StateOfAnEnumeratedAttribute" «StateOfAnEnumeratedAttribute»
-                      (.node n%"SetUpTheClassicScriptRequest" «SetUpTheClassicScriptRequest» .leaf
-                        .leaf) .leaf))
-                  (.node n%"TheAttributeOrTheEmptyString" «TheAttributeOrTheEmptyString»
                     (.node n%"SynchronizeReflectedElements" «SynchronizeReflectedElements»
                       (.node n%"SynchronizeAReflectedElement" «SynchronizeAReflectedElement» .leaf
+                        .leaf) .leaf))
+                  (.node n%"TheInterfaceOfTheElementType" «TheInterfaceOfTheElementType»
+                    (.node n%"TheCustomElementDefinitionIn" «TheCustomElementDefinitionIn»
+                      (.node n%"TheAttributeOrTheEmptyString" «TheAttributeOrTheEmptyString» .leaf
                         .leaf)
-                      (.node n%"TheAncestorsFromTheNearestOn" «TheAncestorsFromTheNearestOn» .leaf
+                      (.node n%"TheDefaultScriptFetchOptions" «TheDefaultScriptFetchOptions» .leaf
                         .leaf))
-                    (.node n%"TheDefaultScriptFetchOptions" «TheDefaultScriptFetchOptions»
-                      (.node n%"TheCustomElementDefinitionIn" «TheCustomElementDefinitionIn» .leaf
-                        .leaf) .leaf))))
-              (.node n%"set HTMLCanvasElement.height" «set HTMLCanvasElement.height»
-                (.node n%"get HTMLImageElement.loading" «get HTMLImageElement.loading»
-                  (.node n%"a new document rule negation" «a new document rule negation»
                     (.node n%"TheValueAsAScalarValueString" «TheValueAsAScalarValueString»
                       (.node n%"ThePortMessageQueueIsEnabled" «ThePortMessageQueueIsEnabled» .leaf
+                        .leaf) .leaf))))
+              (.node n%"set HTMLInputElement.checked" «set HTMLInputElement.checked»
+                (.node n%"get HTMLMediaElement.loading" «get HTMLMediaElement.loading»
+                  (.node n%"get HTMLFormElement.encoding" «get HTMLFormElement.encoding»
+                    (.node n%"get HTMLButtonElement.labels" «get HTMLButtonElement.labels»
+                      (.node n%"a new document rule negation" «a new document rule negation» .leaf
                         .leaf)
-                      (.node n%"WithSpacesForASCIIWhitespace" «WithSpacesForASCIIWhitespace» .leaf
+                      (.node n%"get HTMLCanvasElement.height" «get HTMLCanvasElement.height» .leaf
                         .leaf))
-                    (.node n%"get HTMLCanvasElement.height" «get HTMLCanvasElement.height»
-                      (.node n%"get HTMLButtonElement.labels" «get HTMLButtonElement.labels» .leaf
+                    (.node n%"get HTMLInputElement.checked" «get HTMLInputElement.checked»
+                      (.node n%"get HTMLImageElement.loading" «get HTMLImageElement.loading» .leaf
                         .leaf)
-                      (.node n%"get HTMLFormElement.encoding" «get HTMLFormElement.encoding» .leaf
+                      (.node n%"get HTMLLabelElement.control" «get HTMLLabelElement.control» .leaf
                         .leaf)))
-                  (.node n%"get HTMLMediaElement.preload" «get HTMLMediaElement.preload»
-                    (.node n%"get HTMLLabelElement.control" «get HTMLLabelElement.control»
-                      (.node n%"get HTMLInputElement.checked" «get HTMLInputElement.checked» .leaf
+                  (.node n%"set HTMLCanvasElement.height" «set HTMLCanvasElement.height»
+                    (.node n%"get MessageEvent.lastEventId" «get MessageEvent.lastEventId»
+                      (.node n%"get HTMLMediaElement.preload" «get HTMLMediaElement.preload» .leaf
                         .leaf)
-                      (.node n%"get HTMLMediaElement.loading" «get HTMLMediaElement.loading» .leaf
+                      (.node n%"get PageSwapEvent.activation" «get PageSwapEvent.activation» .leaf
                         .leaf))
-                    (.node n%"get PageSwapEvent.activation" «get PageSwapEvent.activation»
-                      (.node n%"get MessageEvent.lastEventId" «get MessageEvent.lastEventId» .leaf
-                        .leaf) .leaf)))
-                (.node n%"AddATaskToThePortMessageQueue" «AddATaskToThePortMessageQueue»
-                  (.node n%"set HTMLMediaElement.loading" «set HTMLMediaElement.loading»
                     (.node n%"set HTMLImageElement.loading" «set HTMLImageElement.loading»
                       (.node n%"set HTMLFormElement.encoding" «set HTMLFormElement.encoding» .leaf
+                        .leaf) .leaf)))
+                (.node n%"CloseTheClosedSubpathsByLines" «CloseTheClosedSubpathsByLines»
+                  (.node n%"AddATaskToThePortMessageQueue" «AddATaskToThePortMessageQueue»
+                    (.node n%"set HTMLMediaElement.preload" «set HTMLMediaElement.preload»
+                      (.node n%"set HTMLMediaElement.loading" «set HTMLMediaElement.loading» .leaf
                         .leaf)
-                      (.node n%"set HTMLInputElement.checked" «set HTMLInputElement.checked» .leaf
+                      (.node n%"AcknowledgeTheSelfClosingFlag" «AcknowledgeTheSelfClosingFlag» .leaf
                         .leaf))
-                    (.node n%"AcknowledgeTheSelfClosingFlag" «AcknowledgeTheSelfClosingFlag»
-                      (.node n%"set HTMLMediaElement.preload" «set HTMLMediaElement.preload» .leaf
-                        .leaf) .leaf))
-                  (.node n%"ConsiderTheObjectElementAgain" «ConsiderTheObjectElementAgain»
                     (.node n%"AttributeChangeStepsForExpect" «AttributeChangeStepsForExpect»
                       (.node n%"AreTheRulesThoseOfHTMLContent" «AreTheRulesThoseOfHTMLContent» .leaf
+                        .leaf) .leaf))
+                  (.node n%"ContributesItsNameToTheWindow" «ContributesItsNameToTheWindow»
+                    (.node n%"ContainerDocumentOfANavigable" «ContainerDocumentOfANavigable»
+                      (.node n%"ConsiderTheObjectElementAgain" «ConsiderTheObjectElementAgain» .leaf
                         .leaf)
-                      (.node n%"CloseTheClosedSubpathsByLines" «CloseTheClosedSubpathsByLines» .leaf
+                      (.node n%"ContributesItsIdToTheDocument" «ContributesItsIdToTheDocument» .leaf
                         .leaf))
-                    (.node n%"ContributesItsIdToTheDocument" «ContributesItsIdToTheDocument»
-                      (.node n%"ContainerDocumentOfANavigable" «ContainerDocumentOfANavigable» .leaf
-                        .leaf) .leaf))))))
-          (.node n%"HTMLElementPostConnectionSteps" «HTMLElementPostConnectionSteps»
-            (.node n%"TheBidirectionalCharacterType" «TheBidirectionalCharacterType»
-              (.node n%"KeepOnlyTheLastSelectedOption" «KeepOnlyTheLastSelectedOption»
-                (.node n%"InitialCanvasFillStrokeStyles" «InitialCanvasFillStrokeStyles»
-                  (.node n%"CutTheLineShortAndPlaceAPoint" «CutTheLineShortAndPlaceAPoint»
                     (.node n%"CreateANewSubpathWithThePoint" «CreateANewSubpathWithThePoint»
                       (.node n%"CreateAJavaScriptModuleScript" «CreateAJavaScriptModuleScript» .leaf
+                        .leaf) .leaf))))))
+          (.node n%"InitialCanvasTextDrawingStyles" «InitialCanvasTextDrawingStyles»
+            (.node n%"TheShortestStringForAnInteger" «TheShortestStringForAnInteger»
+              (.node n%"OffscreenCanvas.convertToBlob" «OffscreenCanvas.convertToBlob»
+                (.node n%"IsAProcessingInstructionToken" «IsAProcessingInstructionToken»
+                  (.node n%"FragmentParsingAlgorithmSteps" «FragmentParsingAlgorithmSteps»
+                    (.node n%"EncodingParseAndSerializeAURL" «EncodingParseAndSerializeAURL»
+                      (.node n%"CutTheLineShortAndPlaceAPoint" «CutTheLineShortAndPlaceAPoint» .leaf
                         .leaf)
-                      (.node n%"CreateASpeculativeMockElement" «CreateASpeculativeMockElement» .leaf
+                      (.node n%"FetchAModuleWorkerScriptGraph" «FetchAModuleWorkerScriptGraph» .leaf
                         .leaf))
-                    (.node n%"FetchAModuleWorkerScriptGraph" «FetchAModuleWorkerScriptGraph»
-                      (.node n%"EncodingParseAndSerializeAURL" «EncodingParseAndSerializeAURL» .leaf
+                    (.node n%"InsertionStepsOfAFrameElement" «InsertionStepsOfAFrameElement»
+                      (.node n%"InitialCanvasFillStrokeStyles" «InitialCanvasFillStrokeStyles» .leaf
                         .leaf)
-                      (.node n%"FragmentParsingAlgorithmSteps" «FragmentParsingAlgorithmSteps» .leaf
+                      (.node n%"IsAMathMLTextIntegrationPoint" «IsAMathMLTextIntegrationPoint» .leaf
                         .leaf)))
-                  (.node n%"IsASpeculationRuleRequirement" «IsASpeculationRuleRequirement»
-                    (.node n%"IsAMathMLTextIntegrationPoint" «IsAMathMLTextIntegrationPoint»
-                      (.node n%"InsertionStepsOfAFrameElement" «InsertionStepsOfAFrameElement» .leaf
+                  (.node n%"KeepOnlyTheLastSelectedOption" «KeepOnlyTheLastSelectedOption»
+                    (.node n%"IsAnEnvironmentSettingsObject" «IsAnEnvironmentSettingsObject»
+                      (.node n%"IsASpeculationRuleRequirement" «IsASpeculationRuleRequirement» .leaf
                         .leaf)
-                      (.node n%"IsAProcessingInstructionToken" «IsAProcessingInstructionToken» .leaf
+                      (.node n%"IsFormAssociatedCustomElement" «IsFormAssociatedCustomElement» .leaf
                         .leaf))
-                    (.node n%"IsFormAssociatedCustomElement" «IsFormAssociatedCustomElement»
-                      (.node n%"IsAnEnvironmentSettingsObject" «IsAnEnvironmentSettingsObject» .leaf
-                        .leaf) .leaf)))
-                (.node n%"RemovingStepsOfAScriptElement" «RemovingStepsOfAScriptElement»
-                  (.node n%"PushTheBitmapToThePlaceholder" «PushTheBitmapToThePlaceholder»
                     (.node n%"MessageEvent.initMessageEvent" «MessageEvent.initMessageEvent»
                       (.node n%"MergeExistingAndNewImportMaps" «MergeExistingAndNewImportMaps» .leaf
+                        .leaf) .leaf)))
+                (.node n%"StartTheSpeculativeHTMLParser" «StartTheSpeculativeHTMLParser»
+                  (.node n%"RemovingStepsOfAScriptElement" «RemovingStepsOfAScriptElement»
+                    (.node n%"RemoveTheSubpathsWithoutLines" «RemoveTheSubpathsWithoutLines»
+                      (.node n%"PushTheBitmapToThePlaceholder" «PushTheBitmapToThePlaceholder» .leaf
                         .leaf)
-                      (.node n%"OffscreenCanvas.convertToBlob" «OffscreenCanvas.convertToBlob» .leaf
+                      (.node n%"RemovingStepsOfADialogElement" «RemovingStepsOfADialogElement» .leaf
                         .leaf))
-                    (.node n%"RemovingStepsOfADialogElement" «RemovingStepsOfADialogElement»
-                      (.node n%"RemoveTheSubpathsWithoutLines" «RemoveTheSubpathsWithoutLines» .leaf
-                        .leaf) .leaf))
-                  (.node n%"StartTheSpeculativeHTMLParser" «StartTheSpeculativeHTMLParser»
                     (.node n%"RunTheInputActivationBehavior" «RunTheInputActivationBehavior»
                       (.node n%"RemovingStepsOfASourceElement" «RemovingStepsOfASourceElement» .leaf
                         .leaf)
                       (.node n%"SetAnEventHandlerIDLAttribute" «SetAnEventHandlerIDLAttribute» .leaf
-                        .leaf))
+                        .leaf)))
+                  (.node n%"TheFirstBaseElementWithAnHref" «TheFirstBaseElementWithAnHref»
                     (.node n%"The2DContextCreationAlgorithm" «The2DContextCreationAlgorithm»
                       (.node n%"StructuredSerializeForStorage" «StructuredSerializeForStorage» .leaf
-                        .leaf) .leaf))))
-              (.node n%"set HTMLIFrameElement.loading" «set HTMLIFrameElement.loading»
-                (.node n%"Window.postMessageWithOptions" «Window.postMessageWithOptions»
-                  (.node n%"TheShortestStringForAnInteger" «TheShortestStringForAnInteger»
-                    (.node n%"TheNamedElementsAsACollection" «TheNamedElementsAsACollection»
-                      (.node n%"TheFirstBaseElementWithAnHref" «TheFirstBaseElementWithAnHref» .leaf
                         .leaf)
-                      (.node n%"TheNaturalDimensionsOfACanvas" «TheNaturalDimensionsOfACanvas» .leaf
+                      (.node n%"TheBidirectionalCharacterType" «TheBidirectionalCharacterType» .leaf
                         .leaf))
+                    (.node n%"TheNaturalDimensionsOfACanvas" «TheNaturalDimensionsOfACanvas»
+                      (.node n%"TheNamedElementsAsACollection" «TheNamedElementsAsACollection» .leaf
+                        .leaf) .leaf))))
+              (.node n%"AfterAttributeValueQuotedState" «AfterAttributeValueQuotedState»
+                (.node n%"get HTMLIFrameElement.loading" «get HTMLIFrameElement.loading»
+                  (.node n%"Window.postMessageWithOptions" «Window.postMessageWithOptions»
                     (.node n%"TheUserAgentSupportsScripting" «TheUserAgentSupportsScripting»
                       (.node n%"TheTopmostSpecialElementBelow" «TheTopmostSpecialElementBelow» .leaf
                         .leaf)
                       (.node n%"UpdateASelectsSelectedcontent" «UpdateASelectsSelectedcontent» .leaf
-                        .leaf)))
-                  (.node n%"get HTMLIFrameElement.loading" «get HTMLIFrameElement.loading»
+                        .leaf))
                     (.node n%"a new import map parse result" «a new import map parse result»
                       (.node n%"WithOpenSubpathsClosedByALine" «WithOpenSubpathsClosedByALine» .leaf
                         .leaf)
                       (.node n%"a new reflected IDL attribute" «a new reflected IDL attribute» .leaf
-                        .leaf))
+                        .leaf)))
+                  (.node n%"set HTMLImageElement.decoding" «set HTMLImageElement.decoding»
                     (.node n%"post-connection steps of html" «post-connection steps of html»
                       (.node n%"get HTMLImageElement.decoding" «get HTMLImageElement.decoding» .leaf
-                        .leaf) .leaf)))
-                (.node n%"CanvasDrawPath.isPointInStroke" «CanvasDrawPath.isPointInStroke»
-                  (.node n%"AfterAttributeValueQuotedState" «AfterAttributeValueQuotedState»
-                    (.node n%"the first event loop of agent" «the first event loop of agent»
-                      (.node n%"set HTMLImageElement.decoding" «set HTMLImageElement.decoding» .leaf
                         .leaf)
-                      (.node n%"AFictionalNodeWhoseOnlyChildIs" «AFictionalNodeWhoseOnlyChildIs»
-                        .leaf .leaf))
+                      (.node n%"set HTMLIFrameElement.loading" «set HTMLIFrameElement.loading» .leaf
+                        .leaf))
+                    (.node n%"AFictionalNodeWhoseOnlyChildIs" «AFictionalNodeWhoseOnlyChildIs»
+                      (.node n%"the first event loop of agent" «the first event loop of agent» .leaf
+                        .leaf) .leaf)))
+                (.node n%"FetchAnInlineModuleScriptGraph" «FetchAnInlineModuleScriptGraph»
+                  (.node n%"CanvasTransform.resetTransform" «CanvasTransform.resetTransform»
                     (.node n%"AfterDOCTYPESystemKeywordState" «AfterDOCTYPESystemKeywordState»
                       (.node n%"AfterDOCTYPEPublicKeywordState" «AfterDOCTYPEPublicKeywordState»
-                        .leaf .leaf) .leaf))
-                  (.node n%"FetchAnInlineModuleScriptGraph" «FetchAnInlineModuleScriptGraph»
-                    (.node n%"CreateAWebAssemblyModuleScript" «CreateAWebAssemblyModuleScript»
-                      (.node n%"CanvasTransform.resetTransform" «CanvasTransform.resetTransform»
                         .leaf .leaf)
-                      (.node n%"DecimalCharacterReferenceState" «DecimalCharacterReferenceState»
+                      (.node n%"CanvasDrawPath.isPointInStroke" «CanvasDrawPath.isPointInStroke»
                         .leaf .leaf))
+                    (.node n%"DecimalCharacterReferenceState" «DecimalCharacterReferenceState»
+                      (.node n%"CreateAWebAssemblyModuleScript" «CreateAWebAssemblyModuleScript»
+                        .leaf .leaf) .leaf))
+                  (.node n%"HasAnElementInTheSpecificScope" «HasAnElementInTheSpecificScope»
                     (.node n%"GenericElementParsingAlgorithm" «GenericElementParsingAlgorithm»
                       (.node n%"FetchDestinationFromModuleType" «FetchDestinationFromModuleType»
-                        .leaf .leaf) .leaf)))))
-            (.node n%"get HTMLTableCellElement.scope" «get HTMLTableCellElement.scope»
-              (.node n%"ProcessingInstructionOpenState" «ProcessingInstructionOpenState»
-                (.node n%"IsTheNextCharacterAnASCIIDigit" «IsTheNextCharacterAnASCIIDigit»
-                  (.node n%"InitialCanvasTextDrawingStyles" «InitialCanvasTextDrawingStyles»
-                    (.node n%"InfiniteTransparentBlackBitmap" «InfiniteTransparentBlackBitmap»
-                      (.node n%"HasAnElementInTheSpecificScope" «HasAnElementInTheSpecificScope»
                         .leaf .leaf)
-                      (.node n%"InitialCanvasPathDrawingStyles" «InitialCanvasPathDrawingStyles»
+                      (.node n%"HTMLElementPostConnectionSteps" «HTMLElementPostConnectionSteps»
                         .leaf .leaf))
+                    (.node n%"InitialCanvasPathDrawingStyles" «InitialCanvasPathDrawingStyles»
+                      (.node n%"InfiniteTransparentBlackBitmap" «InfiniteTransparentBlackBitmap»
+                        .leaf .leaf) .leaf)))))
+            (.node n%"the first import map of Window" «the first import map of Window»
+              (.node n%"ScriptDataDoubleEscapeEndState" «ScriptDataDoubleEscapeEndState»
+                (.node n%"PerformTheDeserializationSteps" «PerformTheDeserializationSteps»
+                  (.node n%"IsTheNextCharacterAnASCIIDigit" «IsTheNextCharacterAnASCIIDigit»
                     (.node n%"InsertionStepsOfASourceElement" «InsertionStepsOfASourceElement»
                       (.node n%"InsertionStepsOfADialogElement" «InsertionStepsOfADialogElement»
                         .leaf .leaf)
                       (.node n%"InsertionStepsOfAnInputElement" «InsertionStepsOfAnInputElement»
-                        .leaf .leaf)))
-                  (.node n%"PerformTheDeserializationSteps" «PerformTheDeserializationSteps»
+                        .leaf .leaf))
                     (.node n%"NumericCharacterReferenceState" «NumericCharacterReferenceState»
                       (.node n%"LookUpACustomElementDefinition" «LookUpACustomElementDefinition»
                         .leaf .leaf)
                       (.node n%"ParseASpeculationRuleSetString" «ParseASpeculationRuleSetString»
-                        .leaf .leaf))
+                        .leaf .leaf)))
+                  (.node n%"PruneAllZeroLengthLineSegments" «PruneAllZeroLengthLineSegments»
                     (.node n%"ProcessingInstructionDataState" «ProcessingInstructionDataState»
                       (.node n%"PlacedOnATransparentBlackPlane" «PlacedOnATransparentBlackPlane»
-                        .leaf .leaf) .leaf)))
-                (.node n%"SetAReflectedScalarValueString" «SetAReflectedScalarValueString»
-                  (.node n%"ScriptDataDoubleEscapeEndState" «ScriptDataDoubleEscapeEndState»
-                    (.node n%"Range.createContextualFragment" «Range.createContextualFragment»
-                      (.node n%"PruneAllZeroLengthLineSegments" «PruneAllZeroLengthLineSegments»
                         .leaf .leaf)
-                      (.node n%"ResolveAURLLikeModuleSpecifier" «ResolveAURLLikeModuleSpecifier»
+                      (.node n%"ProcessingInstructionOpenState" «ProcessingInstructionOpenState»
                         .leaf .leaf))
+                    (.node n%"ResolveAURLLikeModuleSpecifier" «ResolveAURLLikeModuleSpecifier»
+                      (.node n%"Range.createContextualFragment" «Range.createContextualFragment»
+                        .leaf .leaf) .leaf)))
+                (.node n%"TheParametersOfTheEventHandler" «TheParametersOfTheEventHandler»
+                  (.node n%"TheColorOfAGradientOnTheBitmap" «TheColorOfAGradientOnTheBitmap»
                     (.node n%"ScriptDataEscapedDashDashState" «ScriptDataEscapedDashDashState»
                       (.node n%"ScriptDataEscapeStartDashState" «ScriptDataEscapeStartDashState»
-                        .leaf .leaf) .leaf))
-                  (.node n%"WasConsumedAsPartOfAnAttribute" «WasConsumedAsPartOfAnAttribute»
-                    (.node n%"TheOthersOfTheDetailsNameGroup" «TheOthersOfTheDetailsNameGroup»
-                      (.node n%"TheColorOfAGradientOnTheBitmap" «TheColorOfAGradientOnTheBitmap»
                         .leaf .leaf)
-                      (.node n%"TheParametersOfTheEventHandler" «TheParametersOfTheEventHandler»
+                      (.node n%"SetAReflectedScalarValueString" «SetAReflectedScalarValueString»
                         .leaf .leaf))
-                    (.node n%"children changed steps of html" «children changed steps of html»
-                      (.node n%"attribute change steps of html" «attribute change steps of html»
-                        .leaf .leaf) .leaf))))
-              (.node n%"ContributesItsNameToTheDocument" «ContributesItsNameToTheDocument»
-                (.node n%"AttributeChangeStepsForTheNonce" «AttributeChangeStepsForTheNonce»
-                  (.node n%"the first scopes of import map" «the first scopes of import map»
+                    (.node n%"TheOthersOfTheDetailsNameGroup" «TheOthersOfTheDetailsNameGroup»
+                      (.node n%"TheDOMAnchorOfTheFocusedAreaOf" «TheDOMAnchorOfTheFocusedAreaOf»
+                        .leaf .leaf) .leaf))
+                  (.node n%"get HTMLTableCellElement.scope" «get HTMLTableCellElement.scope»
+                    (.node n%"attribute change steps of html" «attribute change steps of html»
+                      (.node n%"WasConsumedAsPartOfAnAttribute" «WasConsumedAsPartOfAnAttribute»
+                        .leaf .leaf)
+                      (.node n%"children changed steps of html" «children changed steps of html»
+                        .leaf .leaf))
                     (.node n%"set HTMLTableCellElement.scope" «set HTMLTableCellElement.scope»
                       (.node n%"get TextMetrics.emHeightAscent" «get TextMetrics.emHeightAscent»
+                        .leaf .leaf) .leaf))))
+              (.node n%"InsertionStepsOfADetailsElement" «InsertionStepsOfADetailsElement»
+                (.node n%"CanvasImageData.createImageData" «CanvasImageData.createImageData»
+                  (.node n%"AfterAfterFramesetInsertionMode" «AfterAfterFramesetInsertionMode»
+                    (.node n%"AStringThatRepresentsTheStackOf" «AStringThatRepresentsTheStackOf»
+                      (.node n%"the first scopes of import map" «the first scopes of import map»
                         .leaf .leaf)
-                      (.node n%"the first import map of Window" «the first import map of Window»
+                      (.node n%"AddTheAttributesThatAreNotThere" «AddTheAttributesThatAreNotThere»
                         .leaf .leaf))
-                    (.node n%"AddTheAttributesThatAreNotThere" «AddTheAttributesThatAreNotThere»
-                      (.node n%"AStringThatRepresentsTheStackOf" «AStringThatRepresentsTheStackOf»
+                    (.node n%"AttributeValueDoubleQuotedState" «AttributeValueDoubleQuotedState»
+                      (.node n%"AttributeChangeStepsForTheNonce" «AttributeChangeStepsForTheNonce»
                         .leaf .leaf)
-                      (.node n%"AfterAfterFramesetInsertionMode" «AfterAfterFramesetInsertionMode»
+                      (.node n%"AttributeValueSingleQuotedState" «AttributeValueSingleQuotedState»
                         .leaf .leaf)))
-                  (.node n%"CloningStepsForTemplateElements" «CloningStepsForTemplateElements»
-                    (.node n%"AttributeValueSingleQuotedState" «AttributeValueSingleQuotedState»
-                      (.node n%"AttributeValueDoubleQuotedState" «AttributeValueDoubleQuotedState»
+                  (.node n%"ContributesItsNameToTheDocument" «ContributesItsNameToTheDocument»
+                    (.node n%"ConsumeANamedCharacterReference" «ConsumeANamedCharacterReference»
+                      (.node n%"CloningStepsForTemplateElements" «CloningStepsForTemplateElements»
                         .leaf .leaf)
-                      (.node n%"CanvasImageData.createImageData" «CanvasImageData.createImageData»
+                      (.node n%"ContainedTextAutoDirectionality" «ContainedTextAutoDirectionality»
                         .leaf .leaf))
-                    (.node n%"ContainedTextAutoDirectionality" «ContainedTextAutoDirectionality»
-                      (.node n%"ConsumeANamedCharacterReference" «ConsumeANamedCharacterReference»
-                        .leaf .leaf) .leaf)))
-                (.node n%"NewOffscreenCanvasWithTheSizeOf" «NewOffscreenCanvasWithTheSizeOf»
-                  (.node n%"IsAnHtmlElementOfAnHTMLDocument" «IsAnHtmlElementOfAnHTMLDocument»
                     (.node n%"GetTheElementOfElementInternals" «GetTheElementOfElementInternals»
                       (.node n%"DoesTheIdentifierStartWithOneOf" «DoesTheIdentifierStartWithOneOf»
+                        .leaf .leaf) .leaf)))
+                (.node n%"SetThePixelsOfTheDirtyRectangle" «SetThePixelsOfTheDirtyRectangle»
+                  (.node n%"NewOffscreenCanvasWithTheSizeOf" «NewOffscreenCanvasWithTheSizeOf»
+                    (.node n%"IsTheSummaryForItsParentDetails" «IsTheSummaryForItsParentDetails»
+                      (.node n%"IsAnHtmlElementOfAnHTMLDocument" «IsAnHtmlElementOfAnHTMLDocument»
                         .leaf .leaf)
-                      (.node n%"InsertionStepsOfADetailsElement" «InsertionStepsOfADetailsElement»
+                      (.node n%"JustBeforeTheNextInputCharacter" «JustBeforeTheNextInputCharacter»
                         .leaf .leaf))
-                    (.node n%"JustBeforeTheNextInputCharacter" «JustBeforeTheNextInputCharacter»
-                      (.node n%"IsTheSummaryForItsParentDetails" «IsTheSummaryForItsParentDetails»
-                        .leaf .leaf) .leaf))
-                  (.node n%"StructuredSerializeWithTransfer" «StructuredSerializeWithTransfer»
                     (.node n%"ResolveAModuleIntegrityMetadata" «ResolveAModuleIntegrityMetadata»
                       (.node n%"ProcessTheTokenUsingTheRulesFor" «ProcessTheTokenUsingTheRulesFor»
+                        .leaf .leaf) .leaf))
+                  (.node n%"TheReflectionOfTheSizeOfAnInput" «TheReflectionOfTheSizeOfAnInput»
+                    (.node n%"TheEdgeOfTheAreaThatALineSweeps" «TheEdgeOfTheAreaThatALineSweeps»
+                      (.node n%"StructuredSerializeWithTransfer" «StructuredSerializeWithTransfer»
                         .leaf .leaf)
-                      (.node n%"SetThePixelsOfTheDirtyRectangle" «SetThePixelsOfTheDirtyRectangle»
+                      (.node n%"TheInterfaceOfAReflectedElement" «TheInterfaceOfAReflectedElement»
                         .leaf .leaf))
-                    (.node n%"TheInterfaceOfAReflectedElement" «TheInterfaceOfAReflectedElement»
-                      (.node n%"TheEdgeOfTheAreaThatALineSweeps" «TheEdgeOfTheAreaThatALineSweeps»
-                        .leaf .leaf) .leaf))))))))
-      (.node n%"supported property names of Document" «supported property names of Document»
-        (.node n%"ConnectTheLastPointByAStraightLine" «ConnectTheLastPointByAStraightLine»
-          (.node n%"set HTMLImageElement.crossOrigin" «set HTMLImageElement.crossOrigin»
-            (.node n%"IsOutsideByTheNonzeroWindingRule" «IsOutsideByTheNonzeroWindingRule»
-              (.node n%"the first imports of import map" «the first imports of import map»
-                (.node n%"get HTMLInputElement.colorSpace" «get HTMLInputElement.colorSpace»
-                  (.node n%"a new custom element definition" «a new custom element definition»
                     (.node n%"WithoutAlphaWhereTheTypeHasNone" «WithoutAlphaWhereTheTypeHasNone»
                       (.node n%"TopLevelTraversableOfANavigable" «TopLevelTraversableOfANavigable»
+                        .leaf .leaf) .leaf))))))))
+      (.node n%"AttributeChangeStepsForDialogElements" «AttributeChangeStepsForDialogElements»
+        (.node n%"DetermineTheTargetOfAnEventHandler" «DetermineTheTargetOfAnEventHandler»
+          (.node n%"the first module map of Document" «the first module map of Document»
+            (.node n%"MightHavePendingRenderingUpdates" «MightHavePendingRenderingUpdates»
+              (.node n%"AMediaElementIsPoppedOffTheStack" «AMediaElementIsPoppedOffTheStack»
+                (.node n%"get TextMetrics.emHeightDescent" «get TextMetrics.emHeightDescent»
+                  (.node n%"a new document rule disjunction" «a new document rule disjunction»
+                    (.node n%"a new document load timing info" «a new document load timing info»
+                      (.node n%"a new custom element definition" «a new custom element definition»
                         .leaf .leaf)
-                      (.node n%"XMLSerializer.serializeToString" «XMLSerializer.serializeToString»
+                      (.node n%"a new document rule conjunction" «a new document rule conjunction»
                         .leaf .leaf))
-                    (.node n%"a new document rule conjunction" «a new document rule conjunction»
-                      (.node n%"a new document load timing info" «a new document load timing info»
+                    (.node n%"get HTMLLinkElement.crossOrigin" «get HTMLLinkElement.crossOrigin»
+                      (.node n%"get HTMLInputElement.colorSpace" «get HTMLInputElement.colorSpace»
                         .leaf .leaf)
-                      (.node n%"a new document rule disjunction" «a new document rule disjunction»
+                      (.node n%"get HTMLTemplateElement.content" «get HTMLTemplateElement.content»
                         .leaf .leaf)))
-                  (.node n%"get TextMetrics.hangingBaseline" «get TextMetrics.hangingBaseline»
-                    (.node n%"get HTMLTemplateElement.content" «get HTMLTemplateElement.content»
-                      (.node n%"get HTMLLinkElement.crossOrigin" «get HTMLLinkElement.crossOrigin»
+                  (.node n%"the first imports of import map" «the first imports of import map»
+                    (.node n%"set HTMLInputElement.colorSpace" «set HTMLInputElement.colorSpace»
+                      (.node n%"get TextMetrics.hangingBaseline" «get TextMetrics.hangingBaseline»
                         .leaf .leaf)
-                      (.node n%"get TextMetrics.emHeightDescent" «get TextMetrics.emHeightDescent»
+                      (.node n%"set HTMLLinkElement.crossOrigin" «set HTMLLinkElement.crossOrigin»
                         .leaf .leaf))
-                    (.node n%"set HTMLLinkElement.crossOrigin" «set HTMLLinkElement.crossOrigin»
-                      (.node n%"set HTMLInputElement.colorSpace" «set HTMLInputElement.colorSpace»
-                        .leaf .leaf) .leaf)))
-                (.node n%"CommentLessThanSignBangDashState" «CommentLessThanSignBangDashState»
-                  (.node n%"AdoptingStepsForTemplateElements" «AdoptingStepsForTemplateElements»
                     (.node n%"the first top layer of Document" «the first top layer of Document»
                       (.node n%"the first ports of MessageEvent" «the first ports of MessageEvent»
+                        .leaf .leaf) .leaf)))
+                (.node n%"FetchASingleImportedModuleScript" «FetchASingleImportedModuleScript»
+                  (.node n%"ClearTheStackBackToATableContext" «ClearTheStackBackToATableContext»
+                    (.node n%"CanTheConverterBeChangedOnTheFly" «CanTheConverterBeChangedOnTheFly»
+                      (.node n%"AdoptingStepsForTemplateElements" «AdoptingStepsForTemplateElements»
                         .leaf .leaf)
-                      (.node n%"AMediaElementIsPoppedOffTheStack" «AMediaElementIsPoppedOffTheStack»
+                      (.node n%"ChildTextContentOrTheEmptyString" «ChildTextContentOrTheEmptyString»
                         .leaf .leaf))
-                    (.node n%"ChildTextContentOrTheEmptyString" «ChildTextContentOrTheEmptyString»
-                      (.node n%"CanTheConverterBeChangedOnTheFly" «CanTheConverterBeChangedOnTheFly»
+                    (.node n%"CompositeWithinTheClippingRegion" «CompositeWithinTheClippingRegion»
+                      (.node n%"CommentLessThanSignBangDashState" «CommentLessThanSignBangDashState»
                         .leaf .leaf)
-                      (.node n%"ClearTheStackBackToATableContext" «ClearTheStackBackToATableContext»
+                      (.node n%"ConnectTheLastPointByACubicCurve" «ConnectTheLastPointByACubicCurve»
                         .leaf .leaf)))
-                  (.node n%"FetchAnExternalModuleScriptGraph" «FetchAnExternalModuleScriptGraph»
-                    (.node n%"ConnectTheLastPointByACubicCurve" «ConnectTheLastPointByACubicCurve»
-                      (.node n%"CompositeWithinTheClippingRegion" «CompositeWithinTheClippingRegion»
+                  (.node n%"IsOutsideByTheNonzeroWindingRule" «IsOutsideByTheNonzeroWindingRule»
+                    (.node n%"FollowTheCanvasRenderingOfWebGPU" «FollowTheCanvasRenderingOfWebGPU»
+                      (.node n%"FetchAnExternalModuleScriptGraph" «FetchAnExternalModuleScriptGraph»
                         .leaf .leaf)
-                      (.node n%"FetchASingleImportedModuleScript" «FetchASingleImportedModuleScript»
+                      (.node n%"GetAttributesUntilThereAreNoMore" «GetAttributesUntilThereAreNoMore»
                         .leaf .leaf))
-                    (.node n%"GetAttributesUntilThereAreNoMore" «GetAttributesUntilThereAreNoMore»
-                      (.node n%"FollowTheCanvasRenderingOfWebGPU" «FollowTheCanvasRenderingOfWebGPU»
-                        .leaf .leaf) .leaf))))
-              (.node n%"get CanvasTextDrawingStyles.lang" «get CanvasTextDrawingStyles.lang»
-                (.node n%"ScriptDataDoubleEscapeStartState" «ScriptDataDoubleEscapeStartState»
-                  (.node n%"PerformTheTransferReceivingSteps" «PerformTheTransferReceivingSteps»
                     (.node n%"LeavesAloneWhatIsOutsideOfAShape" «LeavesAloneWhatIsOutsideOfAShape»
                       (.node n%"LanguageFromAHigherLevelProtocol" «LanguageFromAHigherLevelProtocol»
+                        .leaf .leaf) .leaf))))
+              (.node n%"get HTMLImageElement.crossOrigin" «get HTMLImageElement.crossOrigin»
+                (.node n%"ScriptDataEscapedEndTagOpenState" «ScriptDataEscapedEndTagOpenState»
+                  (.node n%"RemovingStepsOfAHyperlinkElement" «RemovingStepsOfAHyperlinkElement»
+                    (.node n%"ProcessTheSpeculationRulesHeader" «ProcessTheSpeculationRulesHeader»
+                      (.node n%"PerformTheTransferReceivingSteps" «PerformTheTransferReceivingSteps»
                         .leaf .leaf)
-                      (.node n%"MightHavePendingRenderingUpdates" «MightHavePendingRenderingUpdates»
+                      (.node n%"ProcessingInstructionTargetState" «ProcessingInstructionTargetState»
                         .leaf .leaf))
-                    (.node n%"ProcessingInstructionTargetState" «ProcessingInstructionTargetState»
-                      (.node n%"ProcessTheSpeculationRulesHeader" «ProcessTheSpeculationRulesHeader»
+                    (.node n%"ScriptDataDoubleEscapedDashState" «ScriptDataDoubleEscapedDashState»
+                      (.node n%"ScriptDataDoubleEscapeStartState" «ScriptDataDoubleEscapeStartState»
                         .leaf .leaf)
-                      (.node n%"RemovingStepsOfAHyperlinkElement" «RemovingStepsOfAHyperlinkElement»
+                      (.node n%"ScriptDataEscapedEndTagNameState" «ScriptDataEscapedEndTagNameState»
                         .leaf .leaf)))
-                  (.node n%"TheFetchOptionsOfAScriptInATimer" «TheFetchOptionsOfAScriptInATimer»
-                    (.node n%"ScriptDataEscapedEndTagNameState" «ScriptDataEscapedEndTagNameState»
-                      (.node n%"ScriptDataDoubleEscapedDashState" «ScriptDataDoubleEscapedDashState»
+                  (.node n%"get CanvasTextDrawingStyles.lang" «get CanvasTextDrawingStyles.lang»
+                    (.node n%"TheUserAgentSupportsTheImageType" «TheUserAgentSupportsTheImageType»
+                      (.node n%"TheFetchOptionsOfAScriptInATimer" «TheFetchOptionsOfAScriptInATimer»
                         .leaf .leaf)
-                      (.node n%"ScriptDataEscapedEndTagOpenState" «ScriptDataEscapedEndTagOpenState»
+                      (.node n%"get CanvasTextDrawingStyles.font" «get CanvasTextDrawingStyles.font»
                         .leaf .leaf))
-                    (.node n%"get CanvasTextDrawingStyles.font" «get CanvasTextDrawingStyles.font»
-                      (.node n%"TheUserAgentSupportsTheImageType" «TheUserAgentSupportsTheImageType»
-                        .leaf .leaf) .leaf)))
-                (.node n%"get PromiseRejectionEvent.reason" «get PromiseRejectionEvent.reason»
-                  (.node n%"get HTMLMediaElement.crossOrigin" «get HTMLMediaElement.crossOrigin»
                     (.node n%"get HTMLFormElement.autocomplete" «get HTMLFormElement.autocomplete»
                       (.node n%"get HTMLButtonElement.formMethod" «get HTMLButtonElement.formMethod»
+                        .leaf .leaf) .leaf)))
+                (.node n%"set CanvasTextDrawingStyles.font" «set CanvasTextDrawingStyles.font»
+                  (.node n%"get PromiseRejectionEvent.reason" «get PromiseRejectionEvent.reason»
+                    (.node n%"get MessageEventTarget.onmessage" «get MessageEventTarget.onmessage»
+                      (.node n%"get HTMLMediaElement.crossOrigin" «get HTMLMediaElement.crossOrigin»
                         .leaf .leaf)
-                      (.node n%"get HTMLImageElement.crossOrigin" «get HTMLImageElement.crossOrigin»
+                      (.node n%"get PageSwapEvent.viewTransition" «get PageSwapEvent.viewTransition»
                         .leaf .leaf))
-                    (.node n%"get PageSwapEvent.viewTransition" «get PageSwapEvent.viewTransition»
-                      (.node n%"get MessageEventTarget.onmessage" «get MessageEventTarget.onmessage»
-                        .leaf .leaf) .leaf))
-                  (.node n%"set CanvasTextDrawingStyles.lang" «set CanvasTextDrawingStyles.lang»
                     (.node n%"initial SVGScriptElement of html" «initial SVGScriptElement of html»
                       (.node n%"initial CanvasRenderingContext2D" «initial CanvasRenderingContext2D»
+                        .leaf .leaf) .leaf))
+                  (.node n%"set HTMLImageElement.crossOrigin" «set HTMLImageElement.crossOrigin»
+                    (.node n%"set HTMLButtonElement.formMethod" «set HTMLButtonElement.formMethod»
+                      (.node n%"set CanvasTextDrawingStyles.lang" «set CanvasTextDrawingStyles.lang»
                         .leaf .leaf)
-                      (.node n%"set CanvasTextDrawingStyles.font" «set CanvasTextDrawingStyles.font»
+                      (.node n%"set HTMLFormElement.autocomplete" «set HTMLFormElement.autocomplete»
                         .leaf .leaf))
-                    (.node n%"set HTMLFormElement.autocomplete" «set HTMLFormElement.autocomplete»
-                      (.node n%"set HTMLButtonElement.formMethod" «set HTMLButtonElement.formMethod»
-                        .leaf .leaf) .leaf)))))
-            (.node n%"TheSourceAndDestinationRectangles" «TheSourceAndDestinationRectangles»
-              (.node n%"FragmentSerializingAlgorithmSteps" «FragmentSerializingAlgorithmSteps»
-                (.node n%"AreTheCharactersFromTheCurrentOne" «AreTheCharactersFromTheCurrentOne»
-                  (.node n%"ActivationBehaviorOfALabelElement" «ActivationBehaviorOfALabelElement»
                     (.node n%"set MessageEventTarget.onmessage" «set MessageEventTarget.onmessage»
                       (.node n%"set HTMLMediaElement.crossOrigin" «set HTMLMediaElement.crossOrigin»
-                        .leaf .leaf)
-                      (.node n%"the first module map of Document" «the first module map of Document»
-                        .leaf .leaf))
-                    (.node n%"AfterDOCTYPESystemIdentifierState" «AfterDOCTYPESystemIdentifierState»
-                      (.node n%"AfterDOCTYPEPublicIdentifierState"
-                        «AfterDOCTYPEPublicIdentifierState» .leaf .leaf)
-                      (.node n%"AppropriatePlaceForInsertingANode"
-                        «AppropriatePlaceForInsertingANode» .leaf .leaf)))
-                  (.node n%"DetermineThePointOnAnEllipseSteps" «DetermineThePointOnAnEllipseSteps»
-                    (.node n%"CloneAnOptionIntoASelectedcontent" «CloneAnOptionIntoASelectedcontent»
-                      (.node n%"AttributeChangeStepsForThePopover"
-                        «AttributeChangeStepsForThePopover» .leaf .leaf)
-                      (.node n%"CutTheLinesAndRemoveWhatIsBetween"
-                        «CutTheLinesAndRemoveWhatIsBetween» .leaf .leaf))
-                    (.node n%"FetchAClassicWorkerImportedScript" «FetchAClassicWorkerImportedScript»
-                      (.node n%"EraseAllEventListenersAndHandlers"
-                        «EraseAllEventListenersAndHandlers» .leaf .leaf) .leaf)))
-                (.node n%"SetTheContentAttributeOfAnElement" «SetTheContentAttributeOfAnElement»
-                  (.node n%"IsADirectionalityCapableAttribute" «IsADirectionalityCapableAttribute»
+                        .leaf .leaf) .leaf)))))
+            (.node n%"a new specifier resolution record" «a new specifier resolution record»
+              (.node n%"InsertionStepsOfAHyperlinkElement" «InsertionStepsOfAHyperlinkElement»
+                (.node n%"CutTheLinesAndRemoveWhatIsBetween" «CutTheLinesAndRemoveWhatIsBetween»
+                  (.node n%"AppropriatePlaceForInsertingANode" «AppropriatePlaceForInsertingANode»
+                    (.node n%"AfterDOCTYPEPublicIdentifierState" «AfterDOCTYPEPublicIdentifierState»
+                      (.node n%"ActivationBehaviorOfALabelElement"
+                        «ActivationBehaviorOfALabelElement» .leaf .leaf)
+                      (.node n%"AfterDOCTYPESystemIdentifierState"
+                        «AfterDOCTYPESystemIdentifierState» .leaf .leaf))
+                    (.node n%"AttributeChangeStepsForThePopover" «AttributeChangeStepsForThePopover»
+                      (.node n%"AreTheCharactersFromTheCurrentOne"
+                        «AreTheCharactersFromTheCurrentOne» .leaf .leaf)
+                      (.node n%"CloneAnOptionIntoASelectedcontent"
+                        «CloneAnOptionIntoASelectedcontent» .leaf .leaf)))
+                  (.node n%"FragmentSerializingAlgorithmSteps" «FragmentSerializingAlgorithmSteps»
+                    (.node n%"EraseAllEventListenersAndHandlers" «EraseAllEventListenersAndHandlers»
+                      (.node n%"DetermineThePointOnAnEllipseSteps"
+                        «DetermineThePointOnAnEllipseSteps» .leaf .leaf)
+                      (.node n%"FetchAClassicWorkerImportedScript"
+                        «FetchAClassicWorkerImportedScript» .leaf .leaf))
                     (.node n%"GetTheContentAttributeOfAnElement" «GetTheContentAttributeOfAnElement»
                       (.node n%"GetASelectsEnabledSelectedcontent"
-                        «GetASelectsEnabledSelectedcontent» .leaf .leaf)
-                      (.node n%"InsertionStepsOfAHyperlinkElement"
-                        «InsertionStepsOfAHyperlinkElement» .leaf .leaf))
-                    (.node n%"ProcessTheTokenByTheInsertionMode" «ProcessTheTokenByTheInsertionMode»
-                      (.node n%"NumericCharacterReferenceEndState"
-                        «NumericCharacterReferenceEndState» .leaf .leaf) .leaf))
-                  (.node n%"TheInterfaceInOtherSpecifications" «TheInterfaceInOtherSpecifications»
+                        «GetASelectsEnabledSelectedcontent» .leaf .leaf) .leaf)))
+                (.node n%"TheColorOfARadialGradientAtAPoint" «TheColorOfARadialGradientAtAPoint»
+                  (.node n%"SetTheContentAttributeOfAnElement" «SetTheContentAttributeOfAnElement»
+                    (.node n%"NumericCharacterReferenceEndState" «NumericCharacterReferenceEndState»
+                      (.node n%"IsADirectionalityCapableAttribute"
+                        «IsADirectionalityCapableAttribute» .leaf .leaf)
+                      (.node n%"ProcessTheTokenByTheInsertionMode"
+                        «ProcessTheTokenByTheInsertionMode» .leaf .leaf))
                     (.node n%"TheColorOfALinearGradientAtAPoint" «TheColorOfALinearGradientAtAPoint»
                       (.node n%"StructuredDeserializeWithTransfer"
-                        «StructuredDeserializeWithTransfer» .leaf .leaf)
-                      (.node n%"TheColorOfARadialGradientAtAPoint"
-                        «TheColorOfARadialGradientAtAPoint» .leaf .leaf))
-                    (.node n%"TheReplacementOfANumericReference" «TheReplacementOfANumericReference»
-                      (.node n%"TheNestingLevelOfTheTimerThatRuns"
-                        «TheNestingLevelOfTheTimerThatRuns» .leaf .leaf) .leaf))))
-              (.node n%"set CanvasShadowStyles.shadowBlur" «set CanvasShadowStyles.shadowBlur»
-                (.node n%"get HTMLButtonElement.formEnctype" «get HTMLButtonElement.formEnctype»
-                  (.node n%"extract an origin of MessageEvent" «extract an origin of MessageEvent»
+                        «StructuredDeserializeWithTransfer» .leaf .leaf) .leaf))
+                  (.node n%"TheSourceAndDestinationRectangles" «TheSourceAndDestinationRectangles»
+                    (.node n%"TheNestingLevelOfTheTimerThatRuns" «TheNestingLevelOfTheTimerThatRuns»
+                      (.node n%"TheInterfaceInOtherSpecifications"
+                        «TheInterfaceInOtherSpecifications» .leaf .leaf)
+                      (.node n%"TheReplacementOfANumericReference"
+                        «TheReplacementOfANumericReference» .leaf .leaf))
                     (.node n%"UpdateTheCurrentDocumentReadiness" «UpdateTheCurrentDocumentReadiness»
                       (.node n%"TheTransferStepsOfOffscreenCanvas"
-                        «TheTransferStepsOfOffscreenCanvas» .leaf .leaf)
-                      (.node n%"a new specifier resolution record"
-                        «a new specifier resolution record» .leaf .leaf))
-                    (.node n%"get CanvasCompositing.globalAlpha" «get CanvasCompositing.globalAlpha»
-                      (.node n%"get BeforeUnloadEvent.returnValue"
-                        «get BeforeUnloadEvent.returnValue» .leaf .leaf)
-                      (.node n%"get CanvasShadowStyles.shadowBlur"
-                        «get CanvasShadowStyles.shadowBlur» .leaf .leaf)))
-                  (.node n%"get PromiseRejectionEvent.promise" «get PromiseRejectionEvent.promise»
-                    (.node n%"get HTMLScriptElement.crossOrigin" «get HTMLScriptElement.crossOrigin»
-                      (.node n%"get HTMLLinkElement.fetchPriority"
-                        «get HTMLLinkElement.fetchPriority» .leaf .leaf)
-                      (.node n%"get PageTransitionEvent.persisted"
-                        «get PageTransitionEvent.persisted» .leaf .leaf))
-                    (.node n%"set CanvasCompositing.globalAlpha" «set CanvasCompositing.globalAlpha»
-                      (.node n%"set BeforeUnloadEvent.returnValue"
-                        «set BeforeUnloadEvent.returnValue» .leaf .leaf) .leaf)))
-                (.node n%"ActivationBehaviorOfAButtonElement" «ActivationBehaviorOfAButtonElement»
-                  (.node n%"static HTMLScriptElement.supports" «static HTMLScriptElement.supports»
+                        «TheTransferStepsOfOffscreenCanvas» .leaf .leaf) .leaf))))
+              (.node n%"set HTMLScriptElement.crossOrigin" «set HTMLScriptElement.crossOrigin»
+                (.node n%"get PageTransitionEvent.persisted" «get PageTransitionEvent.persisted»
+                  (.node n%"get CanvasShadowStyles.shadowBlur" «get CanvasShadowStyles.shadowBlur»
+                    (.node n%"get BeforeUnloadEvent.returnValue" «get BeforeUnloadEvent.returnValue»
+                      (.node n%"extract an origin of MessageEvent"
+                        «extract an origin of MessageEvent» .leaf .leaf)
+                      (.node n%"get CanvasCompositing.globalAlpha"
+                        «get CanvasCompositing.globalAlpha» .leaf .leaf))
+                    (.node n%"get HTMLLinkElement.fetchPriority" «get HTMLLinkElement.fetchPriority»
+                      (.node n%"get HTMLButtonElement.formEnctype"
+                        «get HTMLButtonElement.formEnctype» .leaf .leaf)
+                      (.node n%"get HTMLScriptElement.crossOrigin"
+                        «get HTMLScriptElement.crossOrigin» .leaf .leaf)))
+                  (.node n%"set CanvasShadowStyles.shadowBlur" «set CanvasShadowStyles.shadowBlur»
+                    (.node n%"set BeforeUnloadEvent.returnValue" «set BeforeUnloadEvent.returnValue»
+                      (.node n%"get PromiseRejectionEvent.promise"
+                        «get PromiseRejectionEvent.promise» .leaf .leaf)
+                      (.node n%"set CanvasCompositing.globalAlpha"
+                        «set CanvasCompositing.globalAlpha» .leaf .leaf))
                     (.node n%"set HTMLLinkElement.fetchPriority" «set HTMLLinkElement.fetchPriority»
                       (.node n%"set HTMLButtonElement.formEnctype"
-                        «set HTMLButtonElement.formEnctype» .leaf .leaf)
-                      (.node n%"set HTMLScriptElement.crossOrigin"
-                        «set HTMLScriptElement.crossOrigin» .leaf .leaf))
-                    (.node n%"ActivationBehaviorForInputElements"
-                      «ActivationBehaviorForInputElements»
-                      (.node n%"the first integrity of import map"
-                        «the first integrity of import map» .leaf .leaf) .leaf))
-                  (.node n%"BeforeDOCTYPESystemIdentifierState" «BeforeDOCTYPESystemIdentifierState»
+                        «set HTMLButtonElement.formEnctype» .leaf .leaf) .leaf)))
+                (.node n%"BeforeDOCTYPEPublicIdentifierState" «BeforeDOCTYPEPublicIdentifierState»
+                  (.node n%"ActivationBehaviorOfAButtonElement" «ActivationBehaviorOfAButtonElement»
+                    (.node n%"the first integrity of import map" «the first integrity of import map»
+                      (.node n%"static HTMLScriptElement.supports"
+                        «static HTMLScriptElement.supports» .leaf .leaf)
+                      (.node n%"ActivationBehaviorForInputElements"
+                        «ActivationBehaviorForInputElements» .leaf .leaf))
                     (.node n%"AllowsAddingRenderBlockingElements"
                       «AllowsAddingRenderBlockingElements»
                       (.node n%"AddAStraightLineToTheStartOfTheArc"
-                        «AddAStraightLineToTheStartOfTheArc» .leaf .leaf)
-                      (.node n%"BeforeDOCTYPEPublicIdentifierState"
-                        «BeforeDOCTYPEPublicIdentifierState» .leaf .leaf))
-                    (.node n%"CanvasDrawImage.drawImageWithASize"
-                      «CanvasDrawImage.drawImageWithASize»
-                      (.node n%"CachedAttrAssociatedElementsObject"
-                        «CachedAttrAssociatedElementsObject» .leaf .leaf) .leaf))))))
-          (.node n%"TopmostScriptHavingExecutionContext" «TopmostScriptHavingExecutionContext»
-            (.node n%"get PageRevealEvent.viewTransition" «get PageRevealEvent.viewTransition»
-              (.node n%"IsThePlaceholderPresentedToTheUser" «IsThePlaceholderPresentedToTheUser»
-                (.node n%"HTMLFragmentSerializationAlgorithm" «HTMLFragmentSerializationAlgorithm»
-                  (.node n%"DoesTheUserAgentCreateAMockElement" «DoesTheUserAgentCreateAMockElement»
+                        «AddAStraightLineToTheStartOfTheArc» .leaf .leaf) .leaf))
+                  (.node n%"ConnectTheLastPointByAStraightLine" «ConnectTheLastPointByAStraightLine»
+                    (.node n%"CachedAttrAssociatedElementsObject"
+                      «CachedAttrAssociatedElementsObject»
+                      (.node n%"BeforeDOCTYPESystemIdentifierState"
+                        «BeforeDOCTYPESystemIdentifierState» .leaf .leaf)
+                      (.node n%"CanvasDrawImage.drawImageWithASize"
+                        «CanvasDrawImage.drawImageWithASize» .leaf .leaf))
                     (.node n%"CreateASpeculationRulesParseResult"
                       «CreateASpeculationRulesParseResult»
                       (.node n%"ConvertedToTheColorSpaceForDrawing"
-                        «ConvertedToTheColorSpaceForDrawing» .leaf .leaf)
-                      (.node n%"DetermineTheTargetOfAnEventHandler"
-                        «DetermineTheTargetOfAnEventHandler» .leaf .leaf))
-                    (.node n%"DoesTheUserAgentPreloadDescendants"
-                      «DoesTheUserAgentPreloadDescendants»
-                      (.node n%"DoesTheUserAgentParseSpeculatively"
-                        «DoesTheUserAgentParseSpeculatively» .leaf .leaf)
-                      (.node n%"GetTheDescendantScriptFetchOptions"
-                        «GetTheDescendantScriptFetchOptions» .leaf .leaf)))
-                  (.node n%"InputActivationBehaviorOfACheckbox" «InputActivationBehaviorOfACheckbox»
-                    (.node n%"InfiniteTransparentBlackBitmapLike"
-                      «InfiniteTransparentBlackBitmapLike»
-                      (.node n%"HexadecimalCharacterReferenceState"
-                        «HexadecimalCharacterReferenceState» .leaf .leaf)
-                      (.node n%"InnerConsiderSpeculativeLoadsSteps"
-                        «InnerConsiderSpeculativeLoadsSteps» .leaf .leaf))
-                    (.node n%"IsCandidateForConstraintValidation"
-                      «IsCandidateForConstraintValidation»
-                      (.node n%"IsAnAttributeWithAValueWithoutCase"
-                        «IsAnAttributeWithAValueWithoutCase» .leaf .leaf) .leaf)))
-                (.node n%"TheEventHandlerProcessingAlgorithm" «TheEventHandlerProcessingAlgorithm»
-                  (.node n%"ResetTheInsertionModeAppropriately" «ResetTheInsertionModeAppropriately»
+                        «ConvertedToTheColorSpaceForDrawing» .leaf .leaf) .leaf))))))
+          (.node n%"get CanvasPathDrawingStyles.lineCap" «get CanvasPathDrawingStyles.lineCap»
+            (.node n%"set HTMLAreaElement.referrerPolicy" «set HTMLAreaElement.referrerPolicy»
+              (.node n%"PopulateTheListOfPendingTextTracks" «PopulateTheListOfPendingTextTracks»
+                (.node n%"InnerConsiderSpeculativeLoadsSteps" «InnerConsiderSpeculativeLoadsSteps»
+                  (.node n%"GetTheDescendantScriptFetchOptions" «GetTheDescendantScriptFetchOptions»
+                    (.node n%"DoesTheUserAgentParseSpeculatively"
+                      «DoesTheUserAgentParseSpeculatively»
+                      (.node n%"DoesTheUserAgentCreateAMockElement"
+                        «DoesTheUserAgentCreateAMockElement» .leaf .leaf)
+                      (.node n%"DoesTheUserAgentPreloadDescendants"
+                        «DoesTheUserAgentPreloadDescendants» .leaf .leaf))
+                    (.node n%"HexadecimalCharacterReferenceState"
+                      «HexadecimalCharacterReferenceState»
+                      (.node n%"HTMLFragmentSerializationAlgorithm"
+                        «HTMLFragmentSerializationAlgorithm» .leaf .leaf)
+                      (.node n%"InfiniteTransparentBlackBitmapLike"
+                        «InfiniteTransparentBlackBitmapLike» .leaf .leaf)))
+                  (.node n%"IsThePlaceholderPresentedToTheUser" «IsThePlaceholderPresentedToTheUser»
+                    (.node n%"IsAnAttributeWithAValueWithoutCase"
+                      «IsAnAttributeWithAValueWithoutCase»
+                      (.node n%"InputActivationBehaviorOfACheckbox"
+                        «InputActivationBehaviorOfACheckbox» .leaf .leaf)
+                      (.node n%"IsCandidateForConstraintValidation"
+                        «IsCandidateForConstraintValidation» .leaf .leaf))
                     (.node n%"PerformAutomaticTextTrackSelection"
                       «PerformAutomaticTextTrackSelection»
                       (.node n%"MessagePort.postMessageWithOptions"
-                        «MessagePort.postMessageWithOptions» .leaf .leaf)
-                      (.node n%"PopulateTheListOfPendingTextTracks"
-                        «PopulateTheListOfPendingTextTracks» .leaf .leaf))
-                    (.node n%"ScriptDataEscapedLessThanSignState"
-                      «ScriptDataEscapedLessThanSignState»
-                      (.node n%"RulesForParsingNonNegativeIntegers"
-                        «RulesForParsingNonNegativeIntegers» .leaf .leaf)
-                      (.node n%"TheCheckedOneOfItsRadioButtonGroup"
-                        «TheCheckedOneOfItsRadioButtonGroup» .leaf .leaf)))
-                  (.node n%"get HTMLImageElement.fetchPriority" «get HTMLImageElement.fetchPriority»
-                    (.node n%"get CanvasShadowStyles.shadowColor"
-                      «get CanvasShadowStyles.shadowColor»
-                      (.node n%"ThePerpendicularFromTheMajorAxisTo"
-                        «ThePerpendicularFromTheMajorAxisTo» .leaf .leaf)
-                      (.node n%"get HTMLAreaElement.referrerPolicy"
-                        «get HTMLAreaElement.referrerPolicy» .leaf .leaf))
-                    (.node n%"get HTMLLinkElement.referrerPolicy"
-                      «get HTMLLinkElement.referrerPolicy»
-                      (.node n%"get HTMLInputElement.indeterminate"
-                        «get HTMLInputElement.indeterminate» .leaf .leaf) .leaf))))
-              (.node n%"ConvertTheTemporaryBufferToAComment" «ConvertTheTemporaryBufferToAComment»
-                (.node n%"ActivationBehaviorOfSummaryElements" «ActivationBehaviorOfSummaryElements»
-                  (.node n%"set HTMLImageElement.fetchPriority" «set HTMLImageElement.fetchPriority»
+                        «MessagePort.postMessageWithOptions» .leaf .leaf) .leaf)))
+                (.node n%"get HTMLAreaElement.referrerPolicy" «get HTMLAreaElement.referrerPolicy»
+                  (.node n%"TheCheckedOneOfItsRadioButtonGroup" «TheCheckedOneOfItsRadioButtonGroup»
+                    (.node n%"RulesForParsingNonNegativeIntegers"
+                      «RulesForParsingNonNegativeIntegers»
+                      (.node n%"ResetTheInsertionModeAppropriately"
+                        «ResetTheInsertionModeAppropriately» .leaf .leaf)
+                      (.node n%"ScriptDataEscapedLessThanSignState"
+                        «ScriptDataEscapedLessThanSignState» .leaf .leaf))
+                    (.node n%"ThePerpendicularFromTheMajorAxisTo"
+                      «ThePerpendicularFromTheMajorAxisTo»
+                      (.node n%"TheEventHandlerProcessingAlgorithm"
+                        «TheEventHandlerProcessingAlgorithm» .leaf .leaf)
+                      (.node n%"get CanvasShadowStyles.shadowColor"
+                        «get CanvasShadowStyles.shadowColor» .leaf .leaf)))
+                  (.node n%"get PageRevealEvent.viewTransition" «get PageRevealEvent.viewTransition»
+                    (.node n%"get HTMLInputElement.indeterminate"
+                      «get HTMLInputElement.indeterminate»
+                      (.node n%"get HTMLImageElement.fetchPriority"
+                        «get HTMLImageElement.fetchPriority» .leaf .leaf)
+                      (.node n%"get HTMLLinkElement.referrerPolicy"
+                        «get HTMLLinkElement.referrerPolicy» .leaf .leaf))
                     (.node n%"set CanvasShadowStyles.shadowColor"
                       «set CanvasShadowStyles.shadowColor»
                       (.node n%"get TextMetrics.alphabeticBaseline"
-                        «get TextMetrics.alphabeticBaseline» .leaf .leaf)
-                      (.node n%"set HTMLAreaElement.referrerPolicy"
-                        «set HTMLAreaElement.referrerPolicy» .leaf .leaf))
-                    (.node n%"set HTMLLinkElement.referrerPolicy"
-                      «set HTMLLinkElement.referrerPolicy»
-                      (.node n%"set HTMLInputElement.indeterminate"
-                        «set HTMLInputElement.indeterminate» .leaf .leaf)
-                      (.node n%"supported property names of Window"
-                        «supported property names of Window» .leaf .leaf)))
-                  (.node n%"CheckTheUsabilityOfTheImageArgument"
-                    «CheckTheUsabilityOfTheImageArgument»
-                    (.node n%"CanvasPathDrawingStyles.setLineDash"
-                      «CanvasPathDrawingStyles.setLineDash»
-                      (.node n%"CanvasPathDrawingStyles.getLineDash"
-                        «CanvasPathDrawingStyles.getLineDash» .leaf .leaf)
-                      (.node n%"CanvasSettings.getContextAttributes"
-                        «CanvasSettings.getContextAttributes» .leaf .leaf))
-                    (.node n%"ClearTheStackBackToATableRowContext"
-                      «ClearTheStackBackToATableRowContext»
-                      (.node n%"ClearTheImageDataToTransparentBlack"
-                        «ClearTheImageDataToTransparentBlack» .leaf .leaf) .leaf)))
-                (.node n%"IsTheDocumentElementAnSVGSvgElement" «IsTheDocumentElementAnSVGSvgElement»
-                  (.node n%"GetTheCurrentValueOfTheEventHandler"
-                    «GetTheCurrentValueOfTheEventHandler»
+                        «get TextMetrics.alphabeticBaseline» .leaf .leaf) .leaf))))
+              (.node n%"GenerateAllImpliedEndTagsThoroughly" «GenerateAllImpliedEndTagsThoroughly»
+                (.node n%"CanvasSettings.getContextAttributes" «CanvasSettings.getContextAttributes»
+                  (.node n%"supported property names of Window" «supported property names of Window»
+                    (.node n%"set HTMLInputElement.indeterminate"
+                      «set HTMLInputElement.indeterminate»
+                      (.node n%"set HTMLImageElement.fetchPriority"
+                        «set HTMLImageElement.fetchPriority» .leaf .leaf)
+                      (.node n%"set HTMLLinkElement.referrerPolicy"
+                        «set HTMLLinkElement.referrerPolicy» .leaf .leaf))
+                    (.node n%"CanvasPathDrawingStyles.getLineDash"
+                      «CanvasPathDrawingStyles.getLineDash»
+                      (.node n%"ActivationBehaviorOfSummaryElements"
+                        «ActivationBehaviorOfSummaryElements» .leaf .leaf)
+                      (.node n%"CanvasPathDrawingStyles.setLineDash"
+                        «CanvasPathDrawingStyles.setLineDash» .leaf .leaf)))
+                  (.node n%"ConvertTheTemporaryBufferToAComment"
+                    «ConvertTheTemporaryBufferToAComment»
+                    (.node n%"ClearTheImageDataToTransparentBlack"
+                      «ClearTheImageDataToTransparentBlack»
+                      (.node n%"CheckTheUsabilityOfTheImageArgument"
+                        «CheckTheUsabilityOfTheImageArgument» .leaf .leaf)
+                      (.node n%"ClearTheStackBackToATableRowContext"
+                        «ClearTheStackBackToATableRowContext» .leaf .leaf))
                     (.node n%"DoesTheUserPreferTheFallbackContent"
                       «DoesTheUserPreferTheFallbackContent»
                       (.node n%"DecimalCharacterReferenceStartState"
-                        «DecimalCharacterReferenceStartState» .leaf .leaf)
-                      (.node n%"GenerateAllImpliedEndTagsThoroughly"
-                        «GenerateAllImpliedEndTagsThoroughly» .leaf .leaf))
-                    (.node n%"IsExcludedFromTheAutoDirectionality"
-                      «IsExcludedFromTheAutoDirectionality»
-                      (.node n%"HasAStyleSheetThatIsBlockingScripts"
-                        «HasAStyleSheetThatIsBlockingScripts» .leaf .leaf) .leaf))
-                  (.node n%"TheColorOfACSSConicGradientAtAPoint"
-                    «TheColorOfACSSConicGradientAtAPoint»
+                        «DecimalCharacterReferenceStartState» .leaf .leaf) .leaf)))
+                (.node n%"SortAndNormalizeAModuleSpecifierMap" «SortAndNormalizeAModuleSpecifierMap»
+                  (.node n%"IsTheDocumentElementAnSVGSvgElement"
+                    «IsTheDocumentElementAnSVGSvgElement»
+                    (.node n%"HasAStyleSheetThatIsBlockingScripts"
+                      «HasAStyleSheetThatIsBlockingScripts»
+                      (.node n%"GetTheCurrentValueOfTheEventHandler"
+                        «GetTheCurrentValueOfTheEventHandler» .leaf .leaf)
+                      (.node n%"IsExcludedFromTheAutoDirectionality"
+                        «IsExcludedFromTheAutoDirectionality» .leaf .leaf))
                     (.node n%"PutPixelsFromAnImageDataOntoABitmap"
                       «PutPixelsFromAnImageDataOntoABitmap»
                       (.node n%"PostConnectionStepsOfAScriptElement"
-                        «PostConnectionStepsOfAScriptElement» .leaf .leaf)
-                      (.node n%"SortAndNormalizeAModuleSpecifierMap"
-                        «SortAndNormalizeAModuleSpecifierMap» .leaf .leaf))
-                    (.node n%"TheLastPointBeforeTheTransformation"
-                      «TheLastPointBeforeTheTransformation»
-                      (.node n%"TheEncodingThatTheUserHasInstructed"
-                        «TheEncodingThatTheUserHasInstructed» .leaf .leaf) .leaf)))))
-            (.node n%"FormattingElementsAfterTheLastMarker" «FormattingElementsAfterTheLastMarker»
-              (.node n%"AttributeChangeStepsForEventHandlers" «AttributeChangeStepsForEventHandlers»
-                (.node n%"initial ImageBitmapRenderingContext" «initial ImageBitmapRenderingContext»
-                  (.node n%"get CanvasRenderingContext2D.canvas"
-                    «get CanvasRenderingContext2D.canvas»
+                        «PostConnectionStepsOfAScriptElement» .leaf .leaf) .leaf))
+                  (.node n%"TopmostScriptHavingExecutionContext"
+                    «TopmostScriptHavingExecutionContext»
+                    (.node n%"TheEncodingThatTheUserHasInstructed"
+                      «TheEncodingThatTheUserHasInstructed»
+                      (.node n%"TheColorOfACSSConicGradientAtAPoint"
+                        «TheColorOfACSSConicGradientAtAPoint» .leaf .leaf)
+                      (.node n%"TheLastPointBeforeTheTransformation"
+                        «TheLastPointBeforeTheTransformation» .leaf .leaf))
                     (.node n%"WhenTheSizeOfAnOffscreenCanvasIsSet"
                       «WhenTheSizeOfAnOffscreenCanvasIsSet»
                       (.node n%"TransferReceivingStepsOfMessagePort"
-                        «TransferReceivingStepsOfMessagePort» .leaf .leaf)
-                      (.node n%"get CanvasPathDrawingStyles.lineCap"
-                        «get CanvasPathDrawingStyles.lineCap» .leaf .leaf))
-                    (.node n%"get HTMLScriptElement.fetchPriority"
-                      «get HTMLScriptElement.fetchPriority»
-                      (.node n%"get HTMLImageElement.referrerPolicy"
-                        «get HTMLImageElement.referrerPolicy» .leaf .leaf)
-                      (.node n%"get TextMetrics.ideographicBaseline"
-                        «get TextMetrics.ideographicBaseline» .leaf .leaf)))
-                  (.node n%"set HTMLScriptElement.fetchPriority"
-                    «set HTMLScriptElement.fetchPriority»
-                    (.node n%"set CanvasPathDrawingStyles.lineCap"
-                      «set CanvasPathDrawingStyles.lineCap»
-                      (.node n%"new ImageDataOfDomImagedataWithData"
-                        «new ImageDataOfDomImagedataWithData» .leaf .leaf)
-                      (.node n%"set HTMLImageElement.referrerPolicy"
-                        «set HTMLImageElement.referrerPolicy» .leaf .leaf))
-                    (.node n%"AttachTheInterestingAccompanyingData"
-                      «AttachTheInterestingAccompanyingData»
-                      (.node n%"ActivationBehaviorOfAnAOrAreaElement"
-                        «ActivationBehaviorOfAnAOrAreaElement» .leaf .leaf) .leaf)))
-                (.node n%"ContributesAScriptBlockingStyleSheet"
-                  «ContributesAScriptBlockingStyleSheet»
-                  (.node n%"ClearTheStackBackToATableBodyContext"
-                    «ClearTheStackBackToATableBodyContext»
+                        «TransferReceivingStepsOfMessagePort» .leaf .leaf) .leaf)))))
+            (.node n%"PostConnectionStepsOfAnIframeElement" «PostConnectionStepsOfAnIframeElement»
+              (.node n%"CanvasFillStrokeStyles.createPattern" «CanvasFillStrokeStyles.createPattern»
+                (.node n%"set HTMLImageElement.referrerPolicy" «set HTMLImageElement.referrerPolicy»
+                  (.node n%"get TextMetrics.ideographicBaseline"
+                    «get TextMetrics.ideographicBaseline»
+                    (.node n%"get HTMLImageElement.referrerPolicy"
+                      «get HTMLImageElement.referrerPolicy»
+                      (.node n%"get CanvasRenderingContext2D.canvas"
+                        «get CanvasRenderingContext2D.canvas» .leaf .leaf)
+                      (.node n%"get HTMLScriptElement.fetchPriority"
+                        «get HTMLScriptElement.fetchPriority» .leaf .leaf))
+                    (.node n%"new ImageDataOfDomImagedataWithData"
+                      «new ImageDataOfDomImagedataWithData»
+                      (.node n%"initial ImageBitmapRenderingContext"
+                        «initial ImageBitmapRenderingContext» .leaf .leaf)
+                      (.node n%"set CanvasPathDrawingStyles.lineCap"
+                        «set CanvasPathDrawingStyles.lineCap» .leaf .leaf)))
+                  (.node n%"AttributeChangeStepsForEventHandlers"
+                    «AttributeChangeStepsForEventHandlers»
+                    (.node n%"ActivationBehaviorOfAnAOrAreaElement"
+                      «ActivationBehaviorOfAnAOrAreaElement»
+                      (.node n%"set HTMLScriptElement.fetchPriority"
+                        «set HTMLScriptElement.fetchPriority» .leaf .leaf)
+                      (.node n%"AttachTheInterestingAccompanyingData"
+                        «AttachTheInterestingAccompanyingData» .leaf .leaf))
                     (.node n%"CanvasDrawImage.drawImageWithASource"
                       «CanvasDrawImage.drawImageWithASource»
                       (.node n%"CORSSettingsAttributeCredentialsMode"
-                        «CORSSettingsAttributeCredentialsMode» .leaf .leaf)
-                      (.node n%"CanvasFillStrokeStyles.createPattern"
-                        «CanvasFillStrokeStyles.createPattern» .leaf .leaf))
-                    (.node n%"ConnectTheLastPointByAQuadraticCurve"
-                      «ConnectTheLastPointByAQuadraticCurve»
-                      (.node n%"CommentLessThanSignBangDashDashState"
-                        «CommentLessThanSignBangDashDashState» .leaf .leaf) .leaf))
-                  (.node n%"EnqueueACustomElementUpgradeReaction"
-                    «EnqueueACustomElementUpgradeReaction»
+                        «CORSSettingsAttributeCredentialsMode» .leaf .leaf) .leaf)))
+                (.node n%"ElementInterfaceForAnElementWithName"
+                  «ElementInterfaceForAnElementWithName»
+                  (.node n%"ContributesAScriptBlockingStyleSheet"
+                    «ContributesAScriptBlockingStyleSheet»
+                    (.node n%"CommentLessThanSignBangDashDashState"
+                      «CommentLessThanSignBangDashDashState»
+                      (.node n%"ClearTheStackBackToATableBodyContext"
+                        «ClearTheStackBackToATableBodyContext» .leaf .leaf)
+                      (.node n%"ConnectTheLastPointByAQuadraticCurve"
+                        «ConnectTheLastPointByAQuadraticCurve» .leaf .leaf))
                     (.node n%"DetermineIfACommandIsValidForATarget"
                       «DetermineIfACommandIsValidForATarget»
                       (.node n%"DeleteTheContentAttributeOfAnElement"
-                        «DeleteTheContentAttributeOfAnElement» .leaf .leaf)
-                      (.node n%"ElementInterfaceForAnElementWithName"
-                        «ElementInterfaceForAnElementWithName» .leaf .leaf))
-                    (.node n%"FetchAWorkletModuleWorkerScriptGraph"
-                      «FetchAWorkletModuleWorkerScriptGraph»
-                      (.node n%"FetchAModulepreloadModuleScriptGraph"
-                        «FetchAModulepreloadModuleScriptGraph» .leaf .leaf) .leaf))))
-              (.node n%"get CanvasShadowStyles.shadowOffsetY" «get CanvasShadowStyles.shadowOffsetY»
-                (.node n%"WhereTheChordCrossesTheCircumference"
-                  «WhereTheChordCrossesTheCircumference»
-                  (.node n%"ScriptDataDoubleEscapedDashDashState"
-                    «ScriptDataDoubleEscapedDashDashState»
+                        «DeleteTheContentAttributeOfAnElement» .leaf .leaf) .leaf))
+                  (.node n%"FormattingElementsAfterTheLastMarker"
+                    «FormattingElementsAfterTheLastMarker»
+                    (.node n%"FetchAModulepreloadModuleScriptGraph"
+                      «FetchAModulepreloadModuleScriptGraph»
+                      (.node n%"EnqueueACustomElementUpgradeReaction"
+                        «EnqueueACustomElementUpgradeReaction» .leaf .leaf)
+                      (.node n%"FetchAWorkletModuleWorkerScriptGraph"
+                        «FetchAWorkletModuleWorkerScriptGraph» .leaf .leaf))
                     (.node n%"IsValidCommandStepsForDialogElements"
                       «IsValidCommandStepsForDialogElements»
                       (.node n%"IsAnXMLParserOrNotNestedMoreThanOnce"
-                        «IsAnXMLParserOrNotNestedMoreThanOnce» .leaf .leaf)
-                      (.node n%"PostConnectionStepsOfAnIframeElement"
-                        «PostConnectionStepsOfAnIframeElement» .leaf .leaf))
-                    (.node n%"TheValueOfAnEventHandlerIDLAttribute"
-                      «TheValueOfAnEventHandlerIDLAttribute»
-                      (.node n%"TheImageBitmapInterfaceTransferSteps"
-                        «TheImageBitmapInterfaceTransferSteps» .leaf .leaf)
-                      (.node n%"UpdateAnOptionsNearestAncestorSelect"
-                        «UpdateAnOptionsNearestAncestorSelect» .leaf .leaf)))
-                  (.node n%"get CanvasFillStrokeStyles.fillStyle"
-                    «get CanvasFillStrokeStyles.fillStyle»
-                    (.node n%"a new custom element reactions stack"
-                      «a new custom element reactions stack»
-                      (.node n%"WindowOrWorkerGlobalScope.setTimeout"
-                        «WindowOrWorkerGlobalScope.setTimeout» .leaf .leaf)
-                      (.node n%"a new speculation rules parse result"
-                        «a new speculation rules parse result» .leaf .leaf))
-                    (.node n%"get CanvasShadowStyles.shadowOffsetX"
-                      «get CanvasShadowStyles.shadowOffsetX»
-                      (.node n%"get CanvasPathDrawingStyles.lineJoin"
-                        «get CanvasPathDrawingStyles.lineJoin» .leaf .leaf) .leaf)))
-                (.node n%"set CanvasPathDrawingStyles.lineJoin"
-                  «set CanvasPathDrawingStyles.lineJoin»
-                  (.node n%"get HTMLScriptElement.referrerPolicy"
-                    «get HTMLScriptElement.referrerPolicy»
+                        «IsAnXMLParserOrNotNestedMoreThanOnce» .leaf .leaf) .leaf))))
+              (.node n%"get HTMLIFrameElement.referrerPolicy" «get HTMLIFrameElement.referrerPolicy»
+                (.node n%"a new speculation rules parse result"
+                  «a new speculation rules parse result»
+                  (.node n%"UpdateAnOptionsNearestAncestorSelect"
+                    «UpdateAnOptionsNearestAncestorSelect»
+                    (.node n%"TheImageBitmapInterfaceTransferSteps"
+                      «TheImageBitmapInterfaceTransferSteps»
+                      (.node n%"ScriptDataDoubleEscapedDashDashState"
+                        «ScriptDataDoubleEscapedDashDashState» .leaf .leaf)
+                      (.node n%"TheValueOfAnEventHandlerIDLAttribute"
+                        «TheValueOfAnEventHandlerIDLAttribute» .leaf .leaf))
+                    (.node n%"WindowOrWorkerGlobalScope.setTimeout"
+                      «WindowOrWorkerGlobalScope.setTimeout»
+                      (.node n%"WhereTheChordCrossesTheCircumference"
+                        «WhereTheChordCrossesTheCircumference» .leaf .leaf)
+                      (.node n%"a new custom element reactions stack"
+                        «a new custom element reactions stack» .leaf .leaf)))
+                  (.node n%"get CanvasShadowStyles.shadowOffsetY"
+                    «get CanvasShadowStyles.shadowOffsetY»
+                    (.node n%"get CanvasPathDrawingStyles.lineJoin"
+                      «get CanvasPathDrawingStyles.lineJoin»
+                      (.node n%"get CanvasFillStrokeStyles.fillStyle"
+                        «get CanvasFillStrokeStyles.fillStyle» .leaf .leaf)
+                      (.node n%"get CanvasShadowStyles.shadowOffsetX"
+                        «get CanvasShadowStyles.shadowOffsetX» .leaf .leaf))
                     (.node n%"get HTMLAnchorElement.referrerPolicy"
                       «get HTMLAnchorElement.referrerPolicy»
                       (.node n%"get ElementContentEditable.inputMode"
-                        «get ElementContentEditable.inputMode» .leaf .leaf)
-                      (.node n%"get HTMLIFrameElement.referrerPolicy"
-                        «get HTMLIFrameElement.referrerPolicy» .leaf .leaf))
-                    (.node n%"set CanvasFillStrokeStyles.fillStyle"
-                      «set CanvasFillStrokeStyles.fillStyle»
-                      (.node n%"get WindowOrWorkerGlobalScope.origin"
-                        «get WindowOrWorkerGlobalScope.origin» .leaf .leaf) .leaf))
-                  (.node n%"set HTMLAnchorElement.referrerPolicy"
-                    «set HTMLAnchorElement.referrerPolicy»
+                        «get ElementContentEditable.inputMode» .leaf .leaf) .leaf)))
+                (.node n%"set ElementContentEditable.inputMode"
+                  «set ElementContentEditable.inputMode»
+                  (.node n%"set CanvasPathDrawingStyles.lineJoin"
+                    «set CanvasPathDrawingStyles.lineJoin»
+                    (.node n%"get WindowOrWorkerGlobalScope.origin"
+                      «get WindowOrWorkerGlobalScope.origin»
+                      (.node n%"get HTMLScriptElement.referrerPolicy"
+                        «get HTMLScriptElement.referrerPolicy» .leaf .leaf)
+                      (.node n%"set CanvasFillStrokeStyles.fillStyle"
+                        «set CanvasFillStrokeStyles.fillStyle» .leaf .leaf))
                     (.node n%"set CanvasShadowStyles.shadowOffsetY"
                       «set CanvasShadowStyles.shadowOffsetY»
                       (.node n%"set CanvasShadowStyles.shadowOffsetX"
-                        «set CanvasShadowStyles.shadowOffsetX» .leaf .leaf)
-                      (.node n%"set ElementContentEditable.inputMode"
-                        «set ElementContentEditable.inputMode» .leaf .leaf))
-                    (.node n%"set HTMLScriptElement.referrerPolicy"
-                      «set HTMLScriptElement.referrerPolicy»
-                      (.node n%"set HTMLIFrameElement.referrerPolicy"
-                        «set HTMLIFrameElement.referrerPolicy» .leaf .leaf) .leaf)))))))
-        (.node n%"set CanvasTextDrawingStyles.letterSpacing"
-          «set CanvasTextDrawingStyles.letterSpacing»
-          (.node n%"IsADescendantOfAShadowIncludingAncestor"
-            «IsADescendantOfAShadowIncludingAncestor»
-            (.node n%"the first broadcast channels of agent" «the first broadcast channels of agent»
-              (.node n%"SelectTheFirstOptionThatIsNotDisabled"
-                «SelectTheFirstOptionThatIsNotDisabled»
-                (.node n%"InitializeACanvasSettingsOutputBitmap"
-                  «InitializeACanvasSettingsOutputBitmap»
-                  (.node n%"AttributeChangeStepsForScriptElements"
-                    «AttributeChangeStepsForScriptElements»
+                        «set CanvasShadowStyles.shadowOffsetX» .leaf .leaf) .leaf))
+                  (.node n%"supported property names of Document"
+                    «supported property names of Document»
+                    (.node n%"set HTMLIFrameElement.referrerPolicy"
+                      «set HTMLIFrameElement.referrerPolicy»
+                      (.node n%"set HTMLAnchorElement.referrerPolicy"
+                        «set HTMLAnchorElement.referrerPolicy» .leaf .leaf)
+                      (.node n%"set HTMLScriptElement.referrerPolicy"
+                        «set HTMLScriptElement.referrerPolicy» .leaf .leaf))
                     (.node n%"AtMostAnImplementationSpecificMaximum"
                       «AtMostAnImplementationSpecificMaximum»
                       (.node n%"AfterProcessingInstructionTargetState"
-                        «AfterProcessingInstructionTargetState» .leaf .leaf)
-                      (.node n%"AttributeChangeStepsForDialogElements"
-                        «AttributeChangeStepsForDialogElements» .leaf .leaf))
-                    (.node n%"ComputeASpeculativeLoadReferrerPolicy"
-                      «ComputeASpeculativeLoadReferrerPolicy»
-                      (.node n%"CanvasUserInterface.drawFocusIfNeeded"
-                        «CanvasUserInterface.drawFocusIfNeeded» .leaf .leaf)
-                      (.node n%"EnqueueACustomElementCallbackReaction"
-                        «EnqueueACustomElementCallbackReaction» .leaf .leaf)))
-                  (.node n%"IsInTheListOfActiveFormattingElements"
-                    «IsInTheListOfActiveFormattingElements»
-                    (.node n%"InputActivationBehaviorOfAResetButton"
-                      «InputActivationBehaviorOfAResetButton»
-                      (.node n%"InputActivationBehaviorOfARadioButton"
-                        «InputActivationBehaviorOfARadioButton» .leaf .leaf)
-                      (.node n%"IsImplicitlyPotentiallyRenderBlocking"
-                        «IsImplicitlyPotentiallyRenderBlocking» .leaf .leaf))
-                    (.node n%"OffscreenCanvas.transferToImageBitmap"
-                      «OffscreenCanvas.transferToImageBitmap»
-                      (.node n%"MaybeCloneAnOptionIntoSelectedcontent"
-                        «MaybeCloneAnOptionIntoSelectedcontent» .leaf .leaf) .leaf)))
-                (.node n%"get CanvasTextDrawingStyles.direction"
-                  «get CanvasTextDrawingStyles.direction»
-                  (.node n%"UncheckTheOthersOfItsRadioButtonGroup"
-                    «UncheckTheOthersOfItsRadioButtonGroup»
+                        «AfterProcessingInstructionTargetState» .leaf .leaf) .leaf)))))))
+        (.node n%"the first module map of WorkerGlobalScope"
+          «the first module map of WorkerGlobalScope»
+          (.node n%"TheImageDataInterfaceSerializationSteps"
+            «TheImageDataInterfaceSerializationSteps»
+            (.node n%"InputActivationBehaviorOfASubmitButton"
+              «InputActivationBehaviorOfASubmitButton»
+              (.node n%"ThePointAtAnAngleFromTheSemiMajorAxis"
+                «ThePointAtAnAngleFromTheSemiMajorAxis»
+                (.node n%"IsImplicitlyPotentiallyRenderBlocking"
+                  «IsImplicitlyPotentiallyRenderBlocking»
+                  (.node n%"EnqueueACustomElementCallbackReaction"
+                    «EnqueueACustomElementCallbackReaction»
+                    (.node n%"CanvasUserInterface.drawFocusIfNeeded"
+                      «CanvasUserInterface.drawFocusIfNeeded»
+                      (.node n%"AttributeChangeStepsForScriptElements"
+                        «AttributeChangeStepsForScriptElements» .leaf .leaf)
+                      (.node n%"ComputeASpeculativeLoadReferrerPolicy"
+                        «ComputeASpeculativeLoadReferrerPolicy» .leaf .leaf))
+                    (.node n%"InputActivationBehaviorOfARadioButton"
+                      «InputActivationBehaviorOfARadioButton»
+                      (.node n%"InitializeACanvasSettingsOutputBitmap"
+                        «InitializeACanvasSettingsOutputBitmap» .leaf .leaf)
+                      (.node n%"InputActivationBehaviorOfAResetButton"
+                        «InputActivationBehaviorOfAResetButton» .leaf .leaf)))
+                  (.node n%"SelectTheFirstOptionThatIsNotDisabled"
+                    «SelectTheFirstOptionThatIsNotDisabled»
+                    (.node n%"MaybeCloneAnOptionIntoSelectedcontent"
+                      «MaybeCloneAnOptionIntoSelectedcontent»
+                      (.node n%"IsInTheListOfActiveFormattingElements"
+                        «IsInTheListOfActiveFormattingElements» .leaf .leaf)
+                      (.node n%"OffscreenCanvas.transferToImageBitmap"
+                        «OffscreenCanvas.transferToImageBitmap» .leaf .leaf))
                     (.node n%"SkipWhenDeterminingIncumbentCounterOf"
                       «SkipWhenDeterminingIncumbentCounterOf»
                       (.node n%"SetThePixelsOutsideToTransparentBlack"
-                        «SetThePixelsOutsideToTransparentBlack» .leaf .leaf)
-                      (.node n%"ThePointAtAnAngleFromTheSemiMajorAxis"
-                        «ThePointAtAnAngleFromTheSemiMajorAxis» .leaf .leaf))
-                    (.node n%"WindowOrWorkerGlobalScope.setInterval"
-                      «WindowOrWorkerGlobalScope.setInterval»
-                      (.node n%"WindowOrWorkerGlobalScope.reportError"
-                        «WindowOrWorkerGlobalScope.reportError» .leaf .leaf)
-                      (.node n%"get CanvasPathDrawingStyles.lineWidth"
-                        «get CanvasPathDrawingStyles.lineWidth» .leaf .leaf)))
-                  (.node n%"set CanvasPathDrawingStyles.lineWidth"
-                    «set CanvasPathDrawingStyles.lineWidth»
-                    (.node n%"get TextMetrics.actualBoundingBoxLeft"
-                      «get TextMetrics.actualBoundingBoxLeft»
-                      (.node n%"get CanvasTextDrawingStyles.textAlign"
-                        «get CanvasTextDrawingStyles.textAlign» .leaf .leaf)
-                      (.node n%"get TextMetrics.fontBoundingBoxAscent"
-                        «get TextMetrics.fontBoundingBoxAscent» .leaf .leaf))
-                    (.node n%"set CanvasTextDrawingStyles.textAlign"
-                      «set CanvasTextDrawingStyles.textAlign»
-                      (.node n%"set CanvasTextDrawingStyles.direction"
-                        «set CanvasTextDrawingStyles.direction» .leaf .leaf) .leaf))))
-              (.node n%"get HTMLTemplateElement.shadowRootMode"
-                «get HTMLTemplateElement.shadowRootMode»
-                (.node n%"TheEventTypeOfAnOffscreenCanvasHandler"
-                  «TheEventTypeOfAnOffscreenCanvasHandler»
-                  (.node n%"InputActivationBehaviorOfAnImageButton"
-                    «InputActivationBehaviorOfAnImageButton»
+                        «SetThePixelsOutsideToTransparentBlack» .leaf .leaf) .leaf)))
+                (.node n%"get TextMetrics.fontBoundingBoxAscent"
+                  «get TextMetrics.fontBoundingBoxAscent»
+                  (.node n%"get CanvasPathDrawingStyles.lineWidth"
+                    «get CanvasPathDrawingStyles.lineWidth»
+                    (.node n%"WindowOrWorkerGlobalScope.reportError"
+                      «WindowOrWorkerGlobalScope.reportError»
+                      (.node n%"UncheckTheOthersOfItsRadioButtonGroup"
+                        «UncheckTheOthersOfItsRadioButtonGroup» .leaf .leaf)
+                      (.node n%"WindowOrWorkerGlobalScope.setInterval"
+                        «WindowOrWorkerGlobalScope.setInterval» .leaf .leaf))
+                    (.node n%"get CanvasTextDrawingStyles.textAlign"
+                      «get CanvasTextDrawingStyles.textAlign»
+                      (.node n%"get CanvasTextDrawingStyles.direction"
+                        «get CanvasTextDrawingStyles.direction» .leaf .leaf)
+                      (.node n%"get TextMetrics.actualBoundingBoxLeft"
+                        «get TextMetrics.actualBoundingBoxLeft» .leaf .leaf)))
+                  (.node n%"the first broadcast channels of agent"
+                    «the first broadcast channels of agent»
+                    (.node n%"set CanvasTextDrawingStyles.direction"
+                      «set CanvasTextDrawingStyles.direction»
+                      (.node n%"set CanvasPathDrawingStyles.lineWidth"
+                        «set CanvasPathDrawingStyles.lineWidth» .leaf .leaf)
+                      (.node n%"set CanvasTextDrawingStyles.textAlign"
+                        «set CanvasTextDrawingStyles.textAlign» .leaf .leaf))
                     (.node n%"AttributeChangeStepsForDetailsElements"
                       «AttributeChangeStepsForDetailsElements»
                       (.node n%"AnEventListenerThatRunsTheEventHandler"
-                        «AnEventListenerThatRunsTheEventHandler» .leaf .leaf)
-                      (.node n%"InputActivationBehaviorOfASubmitButton"
-                        «InputActivationBehaviorOfASubmitButton» .leaf .leaf))
-                    (.node n%"ReconstructTheActiveFormattingElements"
-                      «ReconstructTheActiveFormattingElements»
-                      (.node n%"ProcessingInstructionQuestionableState"
-                        «ProcessingInstructionQuestionableState» .leaf .leaf)
-                      (.node n%"RemovingStepsOfASelectedcontentElement"
-                        «RemovingStepsOfASelectedcontentElement» .leaf .leaf)))
-                  (.node n%"a new document rule selector predicate"
-                    «a new document rule selector predicate»
-                    (.node n%"TheOffscreen2DContextCreationAlgorithm"
-                      «TheOffscreen2DContextCreationAlgorithm»
-                      (.node n%"TheFirstElementWithTheIDThatImplements"
-                        «TheFirstElementWithTheIDThatImplements» .leaf .leaf)
-                      (.node n%"WindowOrWorkerGlobalScope.clearTimeout"
-                        «WindowOrWorkerGlobalScope.clearTimeout» .leaf .leaf))
-                    (.node n%"get CanvasPathDrawingStyles.miterLimit"
-                      «get CanvasPathDrawingStyles.miterLimit»
-                      (.node n%"get CanvasFillStrokeStyles.strokeStyle"
-                        «get CanvasFillStrokeStyles.strokeStyle» .leaf .leaf) .leaf)))
-                (.node n%"set HTMLTemplateElement.shadowRootMode"
-                  «set HTMLTemplateElement.shadowRootMode»
-                  (.node n%"legacy-pre-activation behavior of html"
-                    «legacy-pre-activation behavior of html»
-                    (.node n%"get TextMetrics.actualBoundingBoxRight"
-                      «get TextMetrics.actualBoundingBoxRight»
-                      (.node n%"get ImageBitmapRenderingContext.canvas"
-                        «get ImageBitmapRenderingContext.canvas» .leaf .leaf)
+                        «AnEventListenerThatRunsTheEventHandler» .leaf .leaf) .leaf))))
+              (.node n%"get TextMetrics.actualBoundingBoxRight"
+                «get TextMetrics.actualBoundingBoxRight»
+                (.node n%"WindowOrWorkerGlobalScope.clearTimeout"
+                  «WindowOrWorkerGlobalScope.clearTimeout»
+                  (.node n%"RemovingStepsOfASelectedcontentElement"
+                    «RemovingStepsOfASelectedcontentElement»
+                    (.node n%"ProcessingInstructionQuestionableState"
+                      «ProcessingInstructionQuestionableState»
+                      (.node n%"InputActivationBehaviorOfAnImageButton"
+                        «InputActivationBehaviorOfAnImageButton» .leaf .leaf)
+                      (.node n%"ReconstructTheActiveFormattingElements"
+                        «ReconstructTheActiveFormattingElements» .leaf .leaf))
+                    (.node n%"TheFirstElementWithTheIDThatImplements"
+                      «TheFirstElementWithTheIDThatImplements»
+                      (.node n%"TheEventTypeOfAnOffscreenCanvasHandler"
+                        «TheEventTypeOfAnOffscreenCanvasHandler» .leaf .leaf)
+                      (.node n%"TheOffscreen2DContextCreationAlgorithm"
+                        «TheOffscreen2DContextCreationAlgorithm» .leaf .leaf)))
+                  (.node n%"get DocumentOrShadowRoot.activeElement"
+                    «get DocumentOrShadowRoot.activeElement»
+                    (.node n%"get CanvasFillStrokeStyles.strokeStyle"
+                      «get CanvasFillStrokeStyles.strokeStyle»
+                      (.node n%"a new document rule selector predicate"
+                        «a new document rule selector predicate» .leaf .leaf)
+                      (.node n%"get CanvasPathDrawingStyles.miterLimit"
+                        «get CanvasPathDrawingStyles.miterLimit» .leaf .leaf))
+                    (.node n%"get ImageBitmapRenderingContext.canvas"
+                      «get ImageBitmapRenderingContext.canvas»
+                      (.node n%"get HTMLTemplateElement.shadowRootMode"
+                        «get HTMLTemplateElement.shadowRootMode» .leaf .leaf) .leaf)))
+                (.node n%"the first prefetch records of Document"
+                  «the first prefetch records of Document»
+                  (.node n%"set CanvasPathDrawingStyles.miterLimit"
+                    «set CanvasPathDrawingStyles.miterLimit»
+                    (.node n%"legacy-pre-activation behavior of html"
+                      «legacy-pre-activation behavior of html»
                       (.node n%"get TextMetrics.fontBoundingBoxDescent"
-                        «get TextMetrics.fontBoundingBoxDescent» .leaf .leaf))
-                    (.node n%"set CanvasPathDrawingStyles.miterLimit"
-                      «set CanvasPathDrawingStyles.miterLimit»
+                        «get TextMetrics.fontBoundingBoxDescent» .leaf .leaf)
                       (.node n%"set CanvasFillStrokeStyles.strokeStyle"
-                        «set CanvasFillStrokeStyles.strokeStyle» .leaf .leaf) .leaf))
-                  (.node n%"DetermineWhatTheObjectElementRepresents"
-                    «DetermineWhatTheObjectElementRepresents»
-                    (.node n%"the first prefetch records of Document"
-                      «the first prefetch records of Document»
-                      (.node n%"the first load timing info of Document"
-                        «the first load timing info of Document» .leaf .leaf)
+                        «set CanvasFillStrokeStyles.strokeStyle» .leaf .leaf))
+                    (.node n%"the first load timing info of Document"
+                      «the first load timing info of Document»
+                      (.node n%"set HTMLTemplateElement.shadowRootMode"
+                        «set HTMLTemplateElement.shadowRootMode» .leaf .leaf) .leaf))
+                  (.node n%"HexadecimalCharacterReferenceStartState"
+                    «HexadecimalCharacterReferenceStartState»
+                    (.node n%"DetermineWhatTheObjectElementRepresents"
+                      «DetermineWhatTheObjectElementRepresents»
                       (.node n%"DeserializeAndAttachTheAccompanyingData"
-                        «DeserializeAndAttachTheAccompanyingData» .leaf .leaf))
-                    (.node n%"HexadecimalCharacterReferenceStartState"
-                      «HexadecimalCharacterReferenceStartState»
+                        «DeserializeAndAttachTheAccompanyingData» .leaf .leaf)
                       (.node n%"DoesTheUserAgentFallBackWithoutFetching"
-                        «DoesTheUserAgentFallBackWithoutFetching» .leaf .leaf) .leaf)))))
-            (.node n%"PopoverTargetAttributeActivationBehavior"
-              «PopoverTargetAttributeActivationBehavior»
-              (.node n%"set HTMLButtonElement.commandForElement"
-                «set HTMLButtonElement.commandForElement»
-                (.node n%"get HTMLButtonElement.commandForElement"
-                  «get HTMLButtonElement.commandForElement»
-                  (.node n%"get CanvasTextDrawingStyles.fontKerning"
-                    «get CanvasTextDrawingStyles.fontKerning»
-                    (.node n%"TheImageDataInterfaceSerializationSteps"
-                      «TheImageDataInterfaceSerializationSteps»
-                      (.node n%"RunTheActivationBehaviorOfAnHTMLElement"
-                        «RunTheActivationBehaviorOfAnHTMLElement» .leaf .leaf)
+                        «DoesTheUserAgentFallBackWithoutFetching» .leaf .leaf))
+                    (.node n%"RunTheActivationBehaviorOfAnHTMLElement"
+                      «RunTheActivationBehaviorOfAnHTMLElement»
+                      (.node n%"IsADescendantOfAShadowIncludingAncestor"
+                        «IsADescendantOfAShadowIncludingAncestor» .leaf .leaf) .leaf)))))
+            (.node n%"RulesForParsingFloatingPointNumberValues"
+              «RulesForParsingFloatingPointNumberValues»
+              (.node n%"AddTheShortestArcBetweenTheTangentPoints"
+                «AddTheShortestArcBetweenTheTangentPoints»
+                (.node n%"get TextMetrics.actualBoundingBoxAscent"
+                  «get TextMetrics.actualBoundingBoxAscent»
+                  (.node n%"get CanvasTextDrawingStyles.wordSpacing"
+                    «get CanvasTextDrawingStyles.wordSpacing»
+                    (.node n%"get CanvasTextDrawingStyles.fontKerning"
+                      «get CanvasTextDrawingStyles.fontKerning»
                       (.node n%"WindowOrWorkerGlobalScope.clearInterval"
-                        «WindowOrWorkerGlobalScope.clearInterval» .leaf .leaf))
-                    (.node n%"get CanvasTextDrawingStyles.wordSpacing"
-                      «get CanvasTextDrawingStyles.wordSpacing»
+                        «WindowOrWorkerGlobalScope.clearInterval» .leaf .leaf)
                       (.node n%"get CanvasTextDrawingStyles.fontStretch"
-                        «get CanvasTextDrawingStyles.fontStretch» .leaf .leaf)
+                        «get CanvasTextDrawingStyles.fontStretch» .leaf .leaf))
+                    (.node n%"get HTMLButtonElement.commandForElement"
+                      «get HTMLButtonElement.commandForElement»
                       (.node n%"get ElementContentEditable.enterKeyHint"
-                        «get ElementContentEditable.enterKeyHint» .leaf .leaf)))
-                  (.node n%"set CanvasTextDrawingStyles.fontStretch"
-                    «set CanvasTextDrawingStyles.fontStretch»
-                    (.node n%"get TextMetrics.actualBoundingBoxAscent"
-                      «get TextMetrics.actualBoundingBoxAscent»
+                        «get ElementContentEditable.enterKeyHint» .leaf .leaf)
                       (.node n%"get PopStateEvent.hasUAVisualTransition"
-                        «get PopStateEvent.hasUAVisualTransition» .leaf .leaf)
+                        «get PopStateEvent.hasUAVisualTransition» .leaf .leaf)))
+                  (.node n%"set ElementContentEditable.enterKeyHint"
+                    «set ElementContentEditable.enterKeyHint»
+                    (.node n%"set CanvasTextDrawingStyles.fontStretch"
+                      «set CanvasTextDrawingStyles.fontStretch»
                       (.node n%"set CanvasTextDrawingStyles.fontKerning"
-                        «set CanvasTextDrawingStyles.fontKerning» .leaf .leaf))
-                    (.node n%"set ElementContentEditable.enterKeyHint"
-                      «set ElementContentEditable.enterKeyHint»
+                        «set CanvasTextDrawingStyles.fontKerning» .leaf .leaf)
                       (.node n%"set CanvasTextDrawingStyles.wordSpacing"
-                        «set CanvasTextDrawingStyles.wordSpacing» .leaf .leaf) .leaf)))
-                (.node n%"CollectTagsFromSpeculativeLoadCandidates"
-                  «CollectTagsFromSpeculativeLoadCandidates»
-                  (.node n%"AttributeChangeStepsForHyperlinkElements"
-                    «AttributeChangeStepsForHyperlinkElements»
-                    (.node n%"AddTheShortestArcBetweenTheTangentPoints"
-                      «AddTheShortestArcBetweenTheTangentPoints»
-                      (.node n%"the first resolved module set of Window"
-                        «the first resolved module set of Window» .leaf .leaf)
+                        «set CanvasTextDrawingStyles.wordSpacing» .leaf .leaf))
+                    (.node n%"the first resolved module set of Window"
+                      «the first resolved module set of Window»
+                      (.node n%"set HTMLButtonElement.commandForElement"
+                        «set HTMLButtonElement.commandForElement» .leaf .leaf) .leaf)))
+                (.node n%"DOCTYPEPublicIdentifierDoubleQuotedState"
+                  «DOCTYPEPublicIdentifierDoubleQuotedState»
+                  (.node n%"BestRepresentationAsAFloatingPointNumber"
+                    «BestRepresentationAsAFloatingPointNumber»
+                    (.node n%"AttributeChangeStepsForHyperlinkElements"
+                      «AttributeChangeStepsForHyperlinkElements»
                       (.node n%"AppropriateTemplateContentsOwnerDocument"
-                        «AppropriateTemplateContentsOwnerDocument» .leaf .leaf))
-                    (.node n%"BestRepresentationAsAFloatingPointNumber"
-                      «BestRepresentationAsAFloatingPointNumber»
+                        «AppropriateTemplateContentsOwnerDocument» .leaf .leaf)
                       (.node n%"AttributeChangeStepsForReflectedElements"
-                        «AttributeChangeStepsForReflectedElements» .leaf .leaf) .leaf))
-                  (.node n%"DOCTYPESystemIdentifierDoubleQuotedState"
-                    «DOCTYPESystemIdentifierDoubleQuotedState»
-                    (.node n%"DOCTYPEPublicIdentifierDoubleQuotedState"
-                      «DOCTYPEPublicIdentifierDoubleQuotedState»
-                      (.node n%"ConnectToThePreviousPointByAStraightLine"
-                        «ConnectToThePreviousPointByAStraightLine» .leaf .leaf)
+                        «AttributeChangeStepsForReflectedElements» .leaf .leaf))
+                    (.node n%"ConnectToThePreviousPointByAStraightLine"
+                      «ConnectToThePreviousPointByAStraightLine»
+                      (.node n%"CollectTagsFromSpeculativeLoadCandidates"
+                        «CollectTagsFromSpeculativeLoadCandidates» .leaf .leaf) .leaf))
+                  (.node n%"GetTheContentAttributeOfElementInternals"
+                    «GetTheContentAttributeOfElementInternals»
+                    (.node n%"DOCTYPESystemIdentifierDoubleQuotedState"
+                      «DOCTYPESystemIdentifierDoubleQuotedState»
                       (.node n%"DOCTYPEPublicIdentifierSingleQuotedState"
-                        «DOCTYPEPublicIdentifierSingleQuotedState» .leaf .leaf))
-                    (.node n%"GetTheContentAttributeOfElementInternals"
-                      «GetTheContentAttributeOfElementInternals»
+                        «DOCTYPEPublicIdentifierSingleQuotedState» .leaf .leaf)
                       (.node n%"DOCTYPESystemIdentifierSingleQuotedState"
-                        «DOCTYPESystemIdentifierSingleQuotedState» .leaf .leaf) .leaf))))
-              (.node n%"CroppedToTheSourceRectangleWithFormatting"
-                «CroppedToTheSourceRectangleWithFormatting»
-                (.node n%"get TextMetrics.actualBoundingBoxDescent"
-                  «get TextMetrics.actualBoundingBoxDescent»
-                  (.node n%"SetTheContentAttributeOfElementInternals"
-                    «SetTheContentAttributeOfElementInternals»
-                    (.node n%"RulesForParsingFloatingPointNumberValues"
-                      «RulesForParsingFloatingPointNumberValues»
-                      (.node n%"PrescanAByteStreamToDetermineItsEncoding"
-                        «PrescanAByteStreamToDetermineItsEncoding» .leaf .leaf)
+                        «DOCTYPESystemIdentifierSingleQuotedState» .leaf .leaf))
+                    (.node n%"PrescanAByteStreamToDetermineItsEncoding"
+                      «PrescanAByteStreamToDetermineItsEncoding»
+                      (.node n%"PopoverTargetAttributeActivationBehavior"
+                        «PopoverTargetAttributeActivationBehavior» .leaf .leaf) .leaf))))
+              (.node n%"PushOntoTheListOfActiveFormattingElements"
+                «PushOntoTheListOfActiveFormattingElements»
+                (.node n%"set CanvasTextDrawingStyles.textBaseline"
+                  «set CanvasTextDrawingStyles.textBaseline»
+                  (.node n%"WindowOrWorkerGlobalScope.queueMicrotask"
+                    «WindowOrWorkerGlobalScope.queueMicrotask»
+                    (.node n%"SetTheContentAttributeOfElementInternals"
+                      «SetTheContentAttributeOfElementInternals»
                       (.node n%"ScriptDataDoubleEscapedLessThanSignState"
-                        «ScriptDataDoubleEscapedLessThanSignState» .leaf .leaf))
-                    (.node n%"WindowOrWorkerGlobalScope.queueMicrotask"
-                      «WindowOrWorkerGlobalScope.queueMicrotask»
+                        «ScriptDataDoubleEscapedLessThanSignState» .leaf .leaf)
                       (.node n%"TheNamedElementsOfTheWindowAsACollection"
-                        «TheNamedElementsOfTheWindowAsACollection» .leaf .leaf)
+                        «TheNamedElementsOfTheWindowAsACollection» .leaf .leaf))
+                    (.node n%"get TextMetrics.actualBoundingBoxDescent"
+                      «get TextMetrics.actualBoundingBoxDescent»
                       (.node n%"get CanvasTextDrawingStyles.textBaseline"
-                        «get CanvasTextDrawingStyles.textBaseline» .leaf .leaf)))
-                  (.node n%"the first pressed modifier keys of agent"
-                    «the first pressed modifier keys of agent»
-                    (.node n%"set CanvasTextDrawingStyles.textBaseline"
-                      «set CanvasTextDrawingStyles.textBaseline»
+                        «get CanvasTextDrawingStyles.textBaseline» .leaf .leaf)
                       (.node n%"get and set of a reflected IDL attribute"
-                        «get and set of a reflected IDL attribute» .leaf .leaf)
+                        «get and set of a reflected IDL attribute» .leaf .leaf)))
+                  (.node n%"CanvasDrawPath.fillOfDomContext2dFillPath"
+                    «CanvasDrawPath.fillOfDomContext2dFillPath»
+                    (.node n%"the first pressed modifier keys of agent"
+                      «the first pressed modifier keys of agent»
                       (.node n%"the first owner set of WorkerGlobalScope"
-                        «the first owner set of WorkerGlobalScope» .leaf .leaf))
-                    (.node n%"CanvasDrawPath.fillOfDomContext2dFillPath"
-                      «CanvasDrawPath.fillOfDomContext2dFillPath»
+                        «the first owner set of WorkerGlobalScope» .leaf .leaf)
                       (.node n%"CanvasDrawPath.clipOfDomContext2dClipPath"
-                        «CanvasDrawPath.clipOfDomContext2dClipPath» .leaf .leaf) .leaf)))
-                (.node n%"TheImageDataInterfaceDeserializationSteps"
-                  «TheImageDataInterfaceDeserializationSteps»
-                  (.node n%"ReprocessTheCharactersWithFosterParenting"
-                    «ReprocessTheCharactersWithFosterParenting»
-                    (.node n%"PushOntoTheListOfActiveFormattingElements"
-                      «PushOntoTheListOfActiveFormattingElements»
-                      (.node n%"IsTheNameOfAnEventHandlerContentAttribute"
-                        «IsTheNameOfAnEventHandlerContentAttribute» .leaf .leaf)
+                        «CanvasDrawPath.clipOfDomContext2dClipPath» .leaf .leaf))
+                    (.node n%"IsTheNameOfAnEventHandlerContentAttribute"
+                      «IsTheNameOfAnEventHandlerContentAttribute»
+                      (.node n%"CroppedToTheSourceRectangleWithFormatting"
+                        «CroppedToTheSourceRectangleWithFormatting» .leaf .leaf) .leaf)))
+                (.node n%"a new document rule URL pattern predicate"
+                  «a new document rule URL pattern predicate»
+                  (.node n%"TheImageBitmapInterfaceSerializationSteps"
+                    «TheImageBitmapInterfaceSerializationSteps»
+                    (.node n%"ReprocessTheCharactersWithFosterParenting"
+                      «ReprocessTheCharactersWithFosterParenting»
                       (.node n%"RemoveAnElementFromTheTopLayerImmediately"
-                        «RemoveAnElementFromTheTopLayerImmediately» .leaf .leaf))
-                    (.node n%"TheImageBitmapInterfaceSerializationSteps"
-                      «TheImageBitmapInterfaceSerializationSteps»
+                        «RemoveAnElementFromTheTopLayerImmediately» .leaf .leaf)
                       (.node n%"ResetTheRenderingContextToItsDefaultState"
-                        «ResetTheRenderingContextToItsDefaultState» .leaf .leaf) .leaf))
-                  (.node n%"get CanvasTextDrawingStyles.letterSpacing"
-                    «get CanvasTextDrawingStyles.letterSpacing»
-                    (.node n%"a new document rule URL pattern predicate"
-                      «a new document rule URL pattern predicate»
-                      (.node n%"WindowOrWorkerGlobalScope.structuredClone"
-                        «WindowOrWorkerGlobalScope.structuredClone» .leaf .leaf)
+                        «ResetTheRenderingContextToItsDefaultState» .leaf .leaf))
+                    (.node n%"WindowOrWorkerGlobalScope.structuredClone"
+                      «WindowOrWorkerGlobalScope.structuredClone»
+                      (.node n%"TheImageDataInterfaceDeserializationSteps"
+                        «TheImageDataInterfaceDeserializationSteps» .leaf .leaf) .leaf))
+                  (.node n%"initial OffscreenCanvasRenderingContext2D"
+                    «initial OffscreenCanvasRenderingContext2D»
+                    (.node n%"get CanvasTextDrawingStyles.letterSpacing"
+                      «get CanvasTextDrawingStyles.letterSpacing»
                       (.node n%"a new similar-origin window agent of html"
-                        «a new similar-origin window agent of html» .leaf .leaf))
-                    (.node n%"initial OffscreenCanvasRenderingContext2D"
-                      «initial OffscreenCanvasRenderingContext2D»
+                        «a new similar-origin window agent of html» .leaf .leaf)
                       (.node n%"get CanvasTextDrawingStyles.textRendering"
-                        «get CanvasTextDrawingStyles.textRendering» .leaf .leaf) .leaf))))))
+                        «get CanvasTextDrawingStyles.textRendering» .leaf .leaf))
+                    (.node n%"set CanvasTextDrawingStyles.textRendering"
+                      «set CanvasTextDrawingStyles.textRendering»
+                      (.node n%"set CanvasTextDrawingStyles.letterSpacing"
+                        «set CanvasTextDrawingStyles.letterSpacing» .leaf .leaf) .leaf))))))
           (.node n%"the first active sandboxing flag set of Document"
             «the first active sandboxing flag set of Document»
             (.node n%"CanvasDrawPath.strokeOfDomContext2dStrokePath"
               «CanvasDrawPath.strokeOfDomContext2dStrokePath»
               (.node n%"IsAnAutoDirectionalityFormAssociatedElement"
                 «IsAnAutoDirectionalityFormAssociatedElement»
-                (.node n%"get CanvasPathDrawingStyles.lineDashOffset"
-                  «get CanvasPathDrawingStyles.lineDashOffset»
-                  (.node n%"IsBeingUsedAsRelevantCanvasFallbackContent"
-                    «IsBeingUsedAsRelevantCanvasFallbackContent»
-                    (.node n%"the first module map of WorkerGlobalScope"
-                      «the first module map of WorkerGlobalScope»
-                      (.node n%"set CanvasTextDrawingStyles.textRendering"
-                        «set CanvasTextDrawingStyles.textRendering» .leaf .leaf)
+                (.node n%"get NavigationCurrentEntryChangeEvent.from"
+                  «get NavigationCurrentEntryChangeEvent.from»
+                  (.node n%"RenderedOnAnInfiniteTransparentBlackBitmap"
+                    «RenderedOnAnInfiniteTransparentBlackBitmap»
+                    (.node n%"IsBeingUsedAsRelevantCanvasFallbackContent"
+                      «IsBeingUsedAsRelevantCanvasFallbackContent»
                       (.node n%"CanvasFillStrokeStyles.createConicGradient"
-                        «CanvasFillStrokeStyles.createConicGradient» .leaf .leaf))
-                    (.node n%"RenderedOnAnInfiniteTransparentBlackBitmap"
-                      «RenderedOnAnInfiniteTransparentBlackBitmap»
+                        «CanvasFillStrokeStyles.createConicGradient» .leaf .leaf)
                       (.node n%"LegacyPreActivationBehaviorOfInputElements"
-                        «LegacyPreActivationBehaviorOfInputElements» .leaf .leaf)
+                        «LegacyPreActivationBehaviorOfInputElements» .leaf .leaf))
+                    (.node n%"get CanvasPathDrawingStyles.lineDashOffset"
+                      «get CanvasPathDrawingStyles.lineDashOffset»
                       (.node n%"TheTransferReceivingStepsOfOffscreenCanvas"
-                        «TheTransferReceivingStepsOfOffscreenCanvas» .leaf .leaf)))
+                        «TheTransferReceivingStepsOfOffscreenCanvas» .leaf .leaf)
+                      (.node n%"get ElementContentEditable.contentEditable"
+                        «get ElementContentEditable.contentEditable» .leaf .leaf)))
                   (.node n%"CanvasFillStrokeStyles.createLinearGradient"
                     «CanvasFillStrokeStyles.createLinearGradient»
-                    (.node n%"set CanvasPathDrawingStyles.lineDashOffset"
-                      «set CanvasPathDrawingStyles.lineDashOffset»
-                      (.node n%"get NavigationCurrentEntryChangeEvent.from"
-                        «get NavigationCurrentEntryChangeEvent.from» .leaf .leaf)
+                    (.node n%"set ElementContentEditable.contentEditable"
+                      «set ElementContentEditable.contentEditable»
+                      (.node n%"set CanvasPathDrawingStyles.lineDashOffset"
+                        «set CanvasPathDrawingStyles.lineDashOffset» .leaf .leaf)
                       (.node n%"the first event handler map of EventTarget"
                         «the first event handler map of EventTarget» .leaf .leaf))
                     (.node n%"DeleteTheContentAttributeOfElementInternals"
                       «DeleteTheContentAttributeOfElementInternals»
                       (.node n%"CanvasFillStrokeStyles.createRadialGradient"
                         «CanvasFillStrokeStyles.createRadialGradient» .leaf .leaf) .leaf)))
-                (.node n%"EnqueueAnElementOnTheAppropriateElementQueue"
-                  «EnqueueAnElementOnTheAppropriateElementQueue»
+                (.node n%"FlushCodePointsConsumedAsACharacterReference"
+                  «FlushCodePointsConsumedAsACharacterReference»
                   (.node n%"legacy-canceled-activation behavior of html"
                     «legacy-canceled-activation behavior of html»
                     (.node n%"UpdateUserInterfaceElementsWithAffectedURLs"
@@ -2270,15 +2278,17 @@ def algs : NameMap Alg :=
                     (.node n%"the first speculation rule sets of Document"
                       «the first speculation rule sets of Document»
                       (.node n%"set CanvasTextDrawingStyles.fontVariantCaps"
-                        «set CanvasTextDrawingStyles.fontVariantCaps» .leaf .leaf) .leaf))
+                        «set CanvasTextDrawingStyles.fontVariantCaps» .leaf .leaf)
+                      (.node n%"EnqueueAnElementOnTheAppropriateElementQueue"
+                        «EnqueueAnElementOnTheAppropriateElementQueue» .leaf .leaf)))
                   (.node n%"get OffscreenCanvasRenderingContext2D.canvas"
                     «get OffscreenCanvasRenderingContext2D.canvas»
-                    (.node n%"HTMLCanvasElement.transferControlToOffscreen"
-                      «HTMLCanvasElement.transferControlToOffscreen»
-                      (.node n%"FlushCodePointsConsumedAsACharacterReference"
-                        «FlushCodePointsConsumedAsACharacterReference» .leaf .leaf)
-                      (.node n%"PostConnectionStepsOfASelectedcontentElement"
-                        «PostConnectionStepsOfASelectedcontentElement» .leaf .leaf))
+                    (.node n%"PostConnectionStepsOfASelectedcontentElement"
+                      «PostConnectionStepsOfASelectedcontentElement»
+                      (.node n%"HTMLCanvasElement.transferControlToOffscreen"
+                        «HTMLCanvasElement.transferControlToOffscreen» .leaf .leaf)
+                      (.node n%"get ElementContentEditable.isContentEditable"
+                        «get ElementContentEditable.isContentEditable» .leaf .leaf))
                     (.node n%"BetweenDOCTYPEPublicAndSystemIdentifiersState"
                       «BetweenDOCTYPEPublicAndSystemIdentifiersState»
                       (.node n%"the first selected files of HTMLInputElement"
