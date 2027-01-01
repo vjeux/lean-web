@@ -1,6 +1,7 @@
 import Intl.Answers.Values
 import Intl.Implementation
 import Intl.Numbers.Format
+import Intl.Zones.Formatter
 
 /-!
 # Answers about time zones
@@ -37,7 +38,7 @@ def wholeOf (v : Val O.toSorts) : Option Int :=
 /-- A named zone at an instant, as its name depends on it. -/
 def momentIn (I : Implementation) (zone : String) (seconds : Int) : Option Moment := do
   let d := I.directory.get
-  some (momentOf d I.zones.find ((d.canonical[zone]?).getD zone) (← I.zones.find zone) seconds)
+  some (momentOf d I.zones.find (nameByIcu d I.zones zone) (← I.zones.find zone) seconds)
 
 /-- `IsInDaylightSavingTime ( _epochNs_, _calendar_, _timeZoneIdentifier_ )` -/
 def isInDaylightSavingTime (I : Implementation) : Operation O
@@ -72,16 +73,29 @@ def timeZoneInLocale (I : Implementation) : Operation O
         else v.nameOf moment isLong (if style.endsWith "Generic" then .generic else if moment.isDaylight then .daylight else .standard)))) σ
   | _ => .missing n%"TimeZoneInLocale"
 
-/-- `TimeZonesOfRegion ( _region_ )`: the primary names of the zones that `zone.tab` has for a region. -/
+/-- `ZoneOfAFormatter ( _name_, _isOfAnObject_ )`: the name that a formatter keeps for its time zone, where the engine has it in another way than the text. -/
+def zoneOfAFormatter (I : Implementation) : Operation O
+  | [name, isOfAnObject] => match (textOf name).bind (keptName I.choices.zoneNames I.zones · (match isOfAnObject with | .bool b => b | _ => false)) with
+    | some name => .text name
+    | none => .pure (.enum n%"empty")
+  | _ => .missing n%"ZoneOfAFormatter"
+
+/-- `ShownNameOfZone ( _name_ )`: the name that a formatter gives for a zone that it has kept. -/
+def shownNameOfZone (I : Implementation) : Operation O := ofName n%"ShownNameOfZone" fun name => .text (shownName I.choices.zoneNames I.directory.get I.zones name)
+
+/-- `TimeZonesOfRegion ( _region_ )`: the primary names of the zones that `zone.tab` has for a region, or ICU's own names of those that it has there. -/
 def zonesOfRegion (I : Implementation) (region : String) : List String :=
-  let own := (I.zones.source.file "zone.tab").filterMap fun line => match tableFields line with
-    | code :: _ :: zone :: _ => if code == region then some ((I.zones.primary zone).getD zone) else none
-    | _ => none
-  (own.mergeSort (· ≤ ·)).eraseReps
+  if I.choices.zonesOfRegionByIcu then ownNamesIn I.directory.get I.zones region
+  else
+    let own := (I.zones.source.file "zone.tab").filterMap fun line => match tableFields line with
+      | code :: _ :: zone :: _ => if code == region then some ((I.zones.primary zone).getD zone) else none
+      | _ => none
+    (own.mergeSort (· ≤ ·)).eraseReps
 
 def ofZones (I : Implementation) : List (Name × Operation O) :=
   [(n%"AvailableNamedTimeZoneIdentifiers", fun _ => availableZones I), (n%"IsInDaylightSavingTime", isInDaylightSavingTime I), (n%"TimeZoneInLocale", timeZoneInLocale I),
-    (n%"TimeZonesOfRegion", ofName n%"TimeZonesOfRegion" fun region => .texts (zonesOfRegion I region)),
+    (n%"TimeZonesOfRegion", ofName n%"TimeZonesOfRegion" fun region => .texts (zonesOfRegion I region)), (n%"ZoneOfAFormatter", zoneOfAFormatter I),
+    (n%"ShownNameOfZone", shownNameOfZone I), (n%"ZonesInRegions", fun _ => .texts (zonesInRegions I.directory.get I.zones)),
     -- What the steps of AvailableNamedTimeZoneIdentifiers ask.
     (n%"ZonesAndLinks", fun _ => .texts I.zones.names),
     (n%"IsLinkName", ofName n%"IsLinkName" fun name => .bool (I.zones.target name).isSome),

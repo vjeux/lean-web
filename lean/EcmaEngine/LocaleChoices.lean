@@ -105,6 +105,16 @@ inductive LanguageTags where
   | byBoth (notKept : List String)
 deriving DecidableEq, Repr
 
+/-- Which name a formatter has for its time zone, where the texts of Temporal let it keep the one that it was given. -/
+inductive ZoneNames where
+  /-- The given one, in the letters of the time zone database. -/
+  | given
+  /-- The primary one. -/
+  | primary
+  /-- That of ICU, which has names of its own, and calls a zone by the name that the locale data have for it. -/
+  | byIcu
+deriving DecidableEq, Repr
+
 /-- What an engine chooses where ECMA-402 leaves the texts of a locale to it. ECMA-262 alone reads nothing of it. What a field has by default is what the texts say. -/
 structure LocaleChoices where
   /-- Whether a service has only the locales for which the locale data have something of it, with two that are other names, `ars` and `no-NO`, and not all that ICU takes (`locales-of-each-service`). -/
@@ -158,6 +168,12 @@ structure LocaleChoices where
   languageTags : LanguageTags := .byAliases
   /-- Values of the key `tz` that stay, although the locale data have another one for them (`old-codes-of-icu`). -/
   keptZones : List String := []
+  /-- How a formatter names its time zone (`names-of-a-time-zone`). -/
+  zoneNames : ZoneNames := .given
+  /-- Whether the cities of time zones have their names from the locale data, and not by the names of the zones alone (`cities-of-time-zones`). -/
+  hasCitiesOfZones : Bool := true
+  /-- Whether `getTimeZones` gives the zones of a region by the names that ICU has for them, and not by the primary ones (`zones-of-a-region`). -/
+  zonesOfRegionByIcu : Bool := false
   /-- Whether the direction of a locale is that of the layout in its data, and not that of its script, for an engine that has it from ICU (`direction-of-a-locale`). -/
   hasDirectionOfLayout : Bool := false
   /-- Whether `maximize` leaves an identifier whose maximal form is as long as it is (`likely-subtags-of-the-same-length`). -/

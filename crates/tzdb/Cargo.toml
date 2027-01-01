@@ -9,7 +9,7 @@ publish.workspace = true
 
 [package.metadata.gen]
 writes = "lean/Intl/Zones/Gen/"
-reads = ["tzdb"]
+reads = ["icu", "icu-data", "tzdb"]
 
 [package.metadata.coverage]
 inputs = ["tzdb"]

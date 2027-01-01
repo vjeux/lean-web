@@ -249,6 +249,20 @@ def «CreateDateTimeFormat» : Alg :=
           [
             .let_ 0x2001 n%"timeZoneIdentifierRecord"
               (.call n%"GetAvailableNamedTimeZoneIdentifier" [.var n%"timeZone"]),
+            .if_ 0x2001 (.pred .has [.lit (.enum n%"intl-zone-of-a-formatter")])
+              [
+                .let_ 0x200101 n%"isOfAnObject" (.lit (.bool false)),
+                .if_ 0x200102 (.isPresent (.var n%"toLocaleStringTimeZone"))
+                  [.set 0x20010200 (.var n%"isOfAnObject") (.lit (.bool true))] [],
+                .let_ 0x200103 n%"zoneHere"
+                  (.call n%"ZoneOfAFormatter" [.var n%"timeZone", .var n%"isOfAnObject"]),
+                .if_ 0x200104 (.is (.var n%"zoneHere") (.lit (.enum n%"empty")))
+                  [.set 0x20010400 (.var n%"timeZoneIdentifierRecord") (.lit (.enum n%"empty"))]
+                  [
+                    .set 0x20010500 (.var n%"timeZoneIdentifierRecord")
+                      (.record n%"Time Zone Identifier Record"
+                        [n%"Identifier", n%"PrimaryIdentifier"]
+                        [.var n%"zoneHere", .var n%"zoneHere"])]] [],
             .if_ 0x2002 (.is (.var n%"timeZoneIdentifierRecord") (.lit (.enum n%"empty")))
               [.throw_ 0x200201 n%"RangeError"] [],
             .set 0x2003 (.var n%"timeZone")

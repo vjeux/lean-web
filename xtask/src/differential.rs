@@ -24,7 +24,7 @@ pub const OWN: &[(&str, &[&str])] = &[
     (NUMERIC, &["node"]),
     (LINES[0], &["node", "spidermonkey", "javascriptcore"]),
     (LINES[1], &["node", "spidermonkey", "javascriptcore"]),
-    (LINES[2], &["node", "spidermonkey", "javascriptcore", "tzdb"]),
+    (LINES[2], &["node", "spidermonkey", "javascriptcore", "tzdb", "icu"]),
     (LINES[3], &["node", "spidermonkey", "javascriptcore", "ecma404", "json-checker"]),
     (LINES[4], &["node", "spidermonkey", "javascriptcore"]),
     (LINES[5], &["node", "spidermonkey", "javascriptcore"]),
@@ -235,6 +235,8 @@ fn programs(repo: &Repo, set: &str, what: What, options: Vec<&str>) -> Result<bo
     }
     if let What::Lines(2) = what {
         command.arg("--zones").arg(picked.directory("tzdb")?.join("tzdata"));
+        let icu = picked.directory_of_profiles("icu")?.join("icu4c/source/tools/tzcode/icuzones");
+        command.arg("--icu-zones").arg(icu);
     }
     if let What::Lines(3) = what {
         command.arg("--json").arg(picked.directory("ecma404")?.join("spec.html"));

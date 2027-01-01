@@ -195,3 +195,40 @@ correction intl-hour-of-a-cycle
       for each slot in « [[DateTimeFormat]], [[TemporalPlainTimeFormat]], [[TemporalPlainDateTimeFormat]], [[TemporalInstantFormat]] »
         let format = #fieldNamed(dateTimeFormat, slot)
         if format is not null and #hasFieldNamed(format, "FormatOfTwelveHours") then set #fieldNamed(dateTimeFormat, slot) = #fieldNamed(format, "FormatOfTwelveHours")
+
+# V8 and SpiderMonkey take another name for the time zone of a formatter than the one that it was given: V8 that of ICU, and SpiderMonkey the primary one. V8 has a few names here that Temporal does not have there.
+
+correction intl-zone-of-a-formatter
+  in sec-tolocaltime
+  adds
+    implementation operation ZoneOfAFormatter(name: String, isOfAnObject: Boolean): String | ~empty~
+
+correction intl-zone-of-a-formatter
+  in sec-tolocaltime
+  adds
+    implementation operation ShownNameOfZone(name: String): String
+
+correction intl-zone-of-a-formatter
+  in sec-createdatetimeformat CreateDateTimeFormat
+  step 31.1 #0cbd9aa307abe308
+  becomes
+    let timeZoneIdentifierRecord = GetAvailableNamedTimeZoneIdentifier(timeZone)
+    if #has(~intl-zone-of-a-formatter~) then
+      let isOfAnObject = false
+      if toLocaleStringTimeZone is present then set isOfAnObject = true
+      let zoneHere = ZoneOfAFormatter(timeZone, isOfAnObject)
+      if zoneHere is ~empty~ then set timeZoneIdentifierRecord = ~empty~
+      else set timeZoneIdentifierRecord = Time Zone Identifier Record { [[Identifier]]: zoneHere, [[PrimaryIdentifier]]: zoneHere }
+
+correction intl-zone-of-a-formatter
+  in sec-tolocaltime ToLocalTime
+  step 2.1 #df81ff5866338a70
+  becomes
+    if not #has(~intl-zone-of-a-formatter~) then assert GetAvailableNamedTimeZoneIdentifier(timeZoneIdentifier) is not ~empty~
+
+correction intl-zone-of-a-formatter
+  in sec-intl.datetimeformat.prototype.resolvedoptions Intl.DateTimeFormat.prototype.resolvedOptions
+  step 5.2.1 #be2290c1e647c727
+  becomes
+    if p is one of ("hourCycle", "hour12") and dtf.[[DateTimeFormat]] has no field [[hour]] then let v = undefined else let v = #fieldNamed(dtf, row.[[Internal Slot]])
+    if #has(~intl-zone-of-a-formatter~) and p is "timeZone" then set v = ShownNameOfZone(v)

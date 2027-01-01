@@ -183,10 +183,14 @@ def isRuleName (name : String) : Bool := name.toList.head?.any fun c => !(c.isDi
 /-- A name of a zone has no part that is empty, `.` or `..`: it is the path of a file. -/
 def isZoneName (name : String) : Bool := (name.splitOn "/").all fun part => part != "" && part != "." && part != ".."
 
+/-- The first year of a rule. ICU's file has the word `minimum` there, which the manual no longer names: it is treated as the year 1900, as the file `NEWS` of the database's code says (Release 2024a, "Changes to code"). It was first seen in
+`zic.c`. -/
+def readFirstYear (s : String) : Option Int := if keyword ["minimum"] s == some 0 then some 1900 else readYear s
+
 /-- The fields of a rule behind the word `Rule`. -/
 def readRule : List String → Option (String × Rule)
   | [name, first, last, _, month, day, time, save, letters] => do
-    let first ← readYear first
+    let first ← readFirstYear first
     let last ← match keyword ["maximum", "only"] last with
       | some 0 => some none
       | some _ => some (some first)

@@ -38,7 +38,15 @@ def «AvailablePrimaryTimeZoneIdentifiers» : Alg :=
               [
                 .act 0x030101 .append
                   [.field (.var n%"timeZoneIdentifierRecord") n%"Identifier", .var n%"result"]] []],
+        .if_ 0x04 (.pred .has [.lit (.enum n%"intl-zones-in-regions")])
+          [.return_ 0x0400 (.call n%"ZonesInRegions" [])] [],
         .return_ 0x04 (.var n%"result")] }
+
+def «ZonesInRegions» : Alg :=
+  { id := n%"ZonesInRegions",
+    clause := n%"sec-availableprimarytimezoneidentifiers",
+    returns := .listOf .string,
+    body := .hostDefined }
 
 def «StringSplitToList» : Alg :=
   { id := n%"StringSplitToList",

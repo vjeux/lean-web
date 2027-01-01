@@ -1,6 +1,6 @@
 import Ecma.Notation.Program
 import EcmaEngine.Answers
-import Intl.Zones.Database
+import Intl.Zones.ByIcu
 
 /-!
 # What an implementation with time zones answers
@@ -17,6 +17,8 @@ open Ecma EcmaEngine
 /-- The time zones of an implementation, by the names that it knows. -/
 structure Zoned where
   database : Database
+  /-- What ICU's data say of zones with this version of the database, for an engine that has them. -/
+  byIcu : Option (Thunk Directory) := none
   /-- The time zone of the environment. -/
   system : Utf16 := u%"UTC"
 

@@ -48,6 +48,8 @@ structure Naming where
   linked : List (String × String) := []
   /-- The zones that an implementation does not have. -/
   refused : List String := []
+  /-- The zones that only a formatter of an implementation has. -/
+  hidden : List String := []
 
 /-- A version of the database, ready to be asked. -/
 structure Database where
@@ -109,7 +111,7 @@ def Database.of (source : Source) (naming : Naming) : Database :=
       | some target => follow fuel target
       | none => name
   let target (name : String) : Option String := if targets.contains name then some (follow 8 name) else none
-  let names := ((lines.zones.map (·.name) ++ lines.links.map (·.1)).filter fun name => !naming.refused.contains name).mergeSort (· ≤ ·)
+  let names := ((lines.zones.map (·.name) ++ lines.links.map (·.1)).filter fun name => !naming.refused.contains name && !naming.hidden.contains name).mergeSort (· ≤ ·)
   let primary := names.foldl (init := (∅ : Std.HashMap String (Thunk String))) fun all name =>
     all.insert name (Thunk.mk fun _ => primaryName source target naming name)
   { source, naming, names, target

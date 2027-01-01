@@ -1503,10 +1503,13 @@ def «ToLocalTime» : Alg :=
             .let_ 0x0101 n%"offsetNs"
               (.mustBeNormal (.call n%"ParseDateTimeUTCOffset" [.var n%"timeZoneIdentifier"]))]
           [
-            .assert 0x0201
-              (.not
-                (.is (.call n%"GetAvailableNamedTimeZoneIdentifier" [.var n%"timeZoneIdentifier"])
-                  (.lit (.enum n%"empty")))),
+            .if_ 0x0201 (.not (.pred .has [.lit (.enum n%"intl-zone-of-a-formatter")]))
+              [
+                .assert 0x020100
+                  (.not
+                    (.is
+                      (.call n%"GetAvailableNamedTimeZoneIdentifier" [.var n%"timeZoneIdentifier"])
+                      (.lit (.enum n%"empty"))))] [],
             .let_ 0x0202 n%"offsetNs"
               (.call n%"GetNamedTimeZoneOffsetNanoseconds"
                 [.var n%"timeZoneIdentifier", .var n%"epochNs"])],
@@ -1627,6 +1630,20 @@ def «ToLocalTime» : Alg :=
             .return_ 0x0501
               (.call n%"LocalTimeInCalendar"
                 [.var n%"tz", .var n%"epochNs", .var n%"timeZoneIdentifier", .var n%"calendar"])]] }
+
+def «ZoneOfAFormatter» : Alg :=
+  { id := n%"ZoneOfAFormatter",
+    clause := n%"sec-tolocaltime",
+    params := [{ name := n%"name", type := .string }, { name := n%"isOfAnObject", type := .boolean }],
+    returns := .either [.string, .lit (.enum n%"empty")],
+    body := .hostDefined }
+
+def «ShownNameOfZone» : Alg :=
+  { id := n%"ShownNameOfZone",
+    clause := n%"sec-tolocaltime",
+    params := [{ name := n%"name", type := .string }],
+    returns := .string,
+    body := .hostDefined }
 
 def «table-datetimeformat-tolocaltime-record:1» : List (Lit × Lit) :=
   [

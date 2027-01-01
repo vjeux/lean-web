@@ -15,9 +15,10 @@ namespace Intl.CorrectionsTest
 
 /-- spec 002 FR1, spec 012 FR8: `EcmaEngine.ProfileTest` has the list of these corrections, for its library stands below this one. The chapter of Temporal has the same ones, for its steps are those of ECMA-402. -/
 theorem corrections_are_those_of_the_profiles :
-    Ecma.Gen.Es2026.AnnexB.Intl.corrections = EcmaEngine.ProfileTest.askedByIntl ∧ Ecma.Gen.Es2026.AnnexB.Next.Later.Intl.corrections = EcmaEngine.ProfileTest.askedByIntl ∧
+    Ecma.Gen.Es2026.AnnexB.Intl.corrections = EcmaEngine.ProfileTest.askedByIntl.filter (· != n%"intl-zone-of-a-formatter") ∧ Ecma.Gen.Es2026.AnnexB.Next.Later.Intl.corrections = EcmaEngine.ProfileTest.askedByIntl ∧
       EcmaEngine.ProfileTest.askedByIntl.map (fun c => [EcmaEngine.Profile.v8, .spidermonkey, .javascriptcore, .test262].map (·.corrections.contains c)) =
-        [[true, false, true, false], [true, false, true, false], [true, false, false, false], [false, false, false, true], [true, false, false, false]] := by
+        [[true, false, true, false], [true, false, true, false], [true, false, false, false], [false, false, false, true], [true, true, false, false],
+          [true, false, false, false], [true, false, false, false]] := by
   decide +kernel
 
 /-- Arabic with a region that has its native digits by default, Hindi, which has the default of the root, Tamil with a system for traditional numbers, and a language that says nothing. -/

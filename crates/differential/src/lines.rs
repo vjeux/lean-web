@@ -67,6 +67,8 @@ const LINES_OF_LOCALES: usize = 8;
 /// What stops a line of ours. Most take some ten thousand steps. The text counts the days between two dates one by one, so a line about ten
 /// thousand years takes too many, and is told apart.
 const LIMITS: Limits = Limits { steps: 4_000_000, time: Duration::from_secs(120), memory: 4096 };
+/// The same for a line about the words of a time zone, which writes two hundred texts.
+const ZONES_LIMITS: Limits = Limits { steps: 40_000_000, ..LIMITS };
 /// The same for a line about JSON: the texts of others have up to 36,000 characters.
 const JSON_LIMITS: Limits = Limits { steps: 100_000_000, ..LIMITS };
 /// The same for a line about a locale, which writes a hundred texts and more. What is read of the locale data stays with the runner.
@@ -199,7 +201,12 @@ impl Lines {
             .zones
             .iter()
             .flat_map(|zone| parts.clone().map(move |part| format!("same('{zone}', {part})")));
-        let mut found: Vec<String> = changes.chain(same).skip(before).take(LINES).collect();
+        // What ECMA-402 has of them: the words of a formatter, and the lists.
+        let words = self.zones.iter().map(|zone| format!("words('{zone}')"));
+        let listed = (0..=self.zones.len() / PART).map(|part| format!("listed({part})"));
+        let regions = ('A'..='Z').map(|first| format!("ofRegions('{first}')"));
+        let all = words.chain(listed).chain(regions).chain(changes).chain(same);
+        let mut found: Vec<String> = all.skip(before).take(LINES).collect();
         while found.len() < LINES {
             let mut one = || {
                 let from: &[_] = if random.below(4) == 0 { &LONG_DAYS } else { &[] };
@@ -238,11 +245,10 @@ const FILES: [&str; 9] = [
     "backward",
 ];
 
-/// The names of all zones and links in the files of the time zone database.
-pub fn names_of_zones(directory: &Path) -> Result<Vec<String>> {
+/// The names of all zones and links in the files of the time zone database, and in the file that ICU has beside them.
+pub fn names_of_zones(directory: &Path, icu: &Path) -> Result<Vec<String>> {
     let mut names = std::collections::BTreeSet::new();
-    for file in FILES {
-        let path = directory.join(file);
+    for path in FILES.iter().map(|file| directory.join(file)).chain([icu.to_path_buf()]) {
         let text = std::fs::read_to_string(&path).with_context(|| format!("reading {}", path.display()))?;
         for line in text.lines() {
             let mut words = line.split_whitespace();
@@ -635,6 +641,7 @@ pub fn search(
         About::Json => JSON_LIMITS,
         About::Locales => LOCALES_LIMITS,
         About::BuiltIns => BUILTINS_LIMITS,
+        About::Zones => ZONES_LIMITS,
         _ => LIMITS,
     };
     // Each engine brings its own time zones, what it chooses for a locale, and the functions that it has.
@@ -867,14 +874,42 @@ mod tests {
         }
     }
 
-    /// spec 004 FR6, spec 006 FR16: every name has a line for each of the times, and one for each part of the names, before the calls begin.
+    /// spec 004 FR6, spec 006 FR16, spec 017 FR12: every name has a line for the words of a formatter, one for each of the times, and one for each part of the names, and the lists that engines give have theirs, before the calls begin.
     #[test]
     fn every_change_and_name_comes_first() {
         let zones = lines(About::Zones);
-        let all: Vec<String> = (5..6).flat_map(|seed| zones.of_calls(seed)).collect();
-        assert_eq!(all.iter().filter(|line| line.starts_with("changes(")).count(), 3 * TIMES.len());
-        assert_eq!(all.iter().filter(|line| line.starts_with("same(")).count(), 3);
-        assert!(all[3 * TIMES.len() + 3..].iter().all(|line| !line.contains(ZONE) && !line.contains('$')));
+        let all: Vec<String> = (5..8).flat_map(|seed| zones.of_calls(seed)).collect();
+        let count = |begin: &str| all.iter().filter(|line| line.starts_with(begin)).count();
+        let first =
+            [count("words("), count("listed("), count("ofRegions("), count("changes("), count("same(")];
+        assert_eq!(first, [3, 1, 26, 3 * TIMES.len(), 3]);
+        let first: usize = first.iter().sum();
+        let left: Vec<&String> = all[first..]
+            .iter()
+            .filter(|line| line.contains(ZONE) || line.replace("${", "").contains('$'))
+            .collect();
+        assert!(left.is_empty(), "{left:?}");
+    }
+
+    /// spec 004 FR6, spec 017 FR12: the names are those of zones and links, in the files of the database and in that of ICU, each once.
+    #[test]
+    fn names_of_zones_are_from_both() {
+        let directory = std::env::temp_dir().join(format!("lean-web-zones-{}", std::process::id()));
+        std::fs::create_dir_all(&directory).unwrap();
+        let many: String = (0..600).map(|n| format!("Link\tA/B\tC/{n}\n")).collect();
+        for file in FILES {
+            let own =
+                if file == "asia" { &many[..] } else { "Zone A/B 1 - CET\n\t1 EU CE%sT\n# Zone D 0 - X\n" };
+            std::fs::write(directory.join(file), own).unwrap();
+        }
+        let icu = directory.join("icuzones");
+        std::fs::write(&icu, "Zone SystemV/X 0 - X\nLink A/B C/7\n#Link A/B Y\n").unwrap();
+        let names = names_of_zones(&directory, &icu).unwrap();
+        assert_eq!(names.len(), 602);
+        assert!(["A/B", "C/7", "SystemV/X"].iter().all(|name| names.contains(&name.to_string())));
+        std::fs::write(&icu, "").unwrap();
+        assert_eq!(names_of_zones(&directory, &icu).unwrap().len(), 601);
+        std::fs::remove_dir_all(&directory).unwrap();
     }
 
     /// spec 004 FR6, FR26, spec 006 FR16: a row explains what an engine does only where another one does as the semantics.

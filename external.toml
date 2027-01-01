@@ -1047,23 +1047,50 @@ license = "Unicode-3.0 (LICENSE)"
 
 # ICU's own tests of collation with rules (spec 061 FR17), and of where a text breaks, which are not run yet. `icuver.txt` says which locale data a release has, and `config.xml` which locales it takes from them (spec 017 FR5).
 [icu]
-title = "The test data of ICU, Unicode's library for its algorithms and its locale data, which all three engines are built with, the lists of its locales, and its tables of old codes"
-used-by = ["gen", "conformance tailorings"]
+title = "The test data of ICU, Unicode's library for its algorithms and its locale data, which all three engines are built with, the lists of its locales, its tables of old codes and of currencies, and the time zones that only it has"
+used-by = ["gen", "conformance tailorings", "differential zones"]
 latest = { tags = "https://github.com/unicode-org/icu", pattern = "refs/tags/release-{version}\n" }
 
 [icu.versions."79.1"]
 git = "https://github.com/unicode-org/icu"
 commit = "ddc6b66926bfac6036144ca9902992a0d6d50af9"
-paths = ["LICENSE", "icu4c/source/common/uloc.cpp", "icu4c/source/common/uloc_tag.cpp", "icu4c/source/data/misc/icuver.txt", "icu4c/source/data/misc/langInfo.txt", "icu4c/source/test/testdata/collationtest.txt", "icu4c/source/test/testdata/rbbitst.txt", "tools/cldr/cldr-to-icu/config.xml"]
-hash = "sha256:007862cc517416f6a98b97c9848303d78b59ebef891b8019c78a4bf2d508565d"
+paths = ["LICENSE", "icu4c/source/common/ucurr.cpp", "icu4c/source/common/uloc.cpp", "icu4c/source/common/uloc_tag.cpp", "icu4c/source/data/misc/icuver.txt", "icu4c/source/data/misc/langInfo.txt", "icu4c/source/test/testdata/collationtest.txt", "icu4c/source/test/testdata/rbbitst.txt", "icu4c/source/tools/tzcode/icuzones", "tools/cldr/cldr-to-icu/config.xml"]
+hash = "sha256:5127920aec6204f804808eef183ca0d2131c82c427ca9ae2b8aa1a9db79a285b"
 license = "Unicode-3.0 (https://www.unicode.org/license.txt)"
 
 # What V8 and SpiderMonkey have.
 [icu.versions."78.3"]
 git = "https://github.com/unicode-org/icu"
 commit = "21d1eb0f306e1141c10931e914dfc038c06121da"
-paths = ["LICENSE", "icu4c/source/common/uloc.cpp", "icu4c/source/common/uloc_tag.cpp", "icu4c/source/data/misc/icuver.txt", "icu4c/source/data/misc/langInfo.txt", "icu4c/source/test/testdata/collationtest.txt", "icu4c/source/test/testdata/rbbitst.txt", "tools/cldr/cldr-to-icu/config.xml"]
-hash = "sha256:5b9d33eccfdb5eecd41920b7bbd4b9e892697e61bf34dcb903b27f91becf5d01"
+paths = ["LICENSE", "icu4c/source/common/ucurr.cpp", "icu4c/source/common/uloc.cpp", "icu4c/source/common/uloc_tag.cpp", "icu4c/source/data/misc/icuver.txt", "icu4c/source/data/misc/langInfo.txt", "icu4c/source/test/testdata/collationtest.txt", "icu4c/source/test/testdata/rbbitst.txt", "icu4c/source/tools/tzcode/icuzones", "tools/cldr/cldr-to-icu/config.xml"]
+hash = "sha256:657dc723a02a6cf79baaaa2d859dbd19c30d494c4cb4224c143ad5ed9395fdb8"
+license = "Unicode-3.0 (https://www.unicode.org/license.txt)"
+
+
+# What ICU's data say of time zones, in updates between its releases, one for each version of the time zone database. V8 and SpiderMonkey have them with that version, and not as the release of ICU has them: names of zones, regions, groups of zones
+# with a common name, and clocks.
+[icu-data]
+title = "ICU's data of time zones, updated with each version of the time zone database"
+used-by = ["gen"]
+latest = { head = "https://github.com/unicode-org/icu-data" }
+
+# By the newest version of the database in it.
+[icu-data.versions.2026f]
+git = "https://github.com/unicode-org/icu-data"
+commit = "6eac2f4d349d9f4a0825103bb41845d8e5ab7add"
+paths = [
+    "LICENSE",
+    "tzdata/icunew/2025c/44/metaZones.txt",
+    "tzdata/icunew/2025c/44/timezoneTypes.txt",
+    "tzdata/icunew/2025c/44/zoneinfo64.txt",
+    "tzdata/icunew/2026e/44/metaZones.txt",
+    "tzdata/icunew/2026e/44/timezoneTypes.txt",
+    "tzdata/icunew/2026e/44/zoneinfo64.txt",
+    "tzdata/icunew/2026f/44/metaZones.txt",
+    "tzdata/icunew/2026f/44/timezoneTypes.txt",
+    "tzdata/icunew/2026f/44/zoneinfo64.txt",
+]
+hash = "sha256:472403aa819be25e6c2392d17f52c3963b85bc5e16aeb0c2a0cf20b9cab4aeb6"
 license = "Unicode-3.0 (https://www.unicode.org/license.txt)"
 
 [uax11]

@@ -14,6 +14,8 @@ def corrections : List Name :=
     n%"intl-identifiers-of-icu",
     n%"intl-locale-of-an-inner-object",
     n%"intl-native-numbering-systems",
+    n%"intl-zone-of-a-formatter",
+    n%"intl-zones-in-regions",
     n%"no-variants-of-a-locale"]
 
 end Ecma.Gen.Es2026.AnnexB.Next.Later.Intl

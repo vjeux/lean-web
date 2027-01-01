@@ -1,4 +1,3 @@
-// not yet: v8, spidermonkey
 // The names of the zone of Greenwich, which the database has under many names (ECMA-402 §11.5.5 leaves the words to the implementation): UTC has a name of its own in the locale data, and Etc/GMT has another one.
 const name = (timeZone, timeZoneName) => new Intl.DateTimeFormat('en', { timeZone, timeZoneName }).formatToParts(0).find((part) => part.type === 'timeZoneName').value;
 for (const zone of ['UTC', 'Etc/GMT', 'GMT', 'Etc/GMT0', 'Africa/Abidjan', 'Europe/London']) log(zone, name(zone, 'long'), name(zone, 'short'), name(zone, 'longOffset'));

@@ -234,6 +234,12 @@ def instantsOf (T : Timeline) (clock : Int) : List Int :=
   let offsets := ((T.between (clock - 86400) (clock + 86400)).map (·.offset)).eraseDups
   ((offsets.map (clock - ·)).filter fun t => t + (transitionAt T t).offset == clock).mergeSort (· ≤ ·)
 
+/-- The instant at which a clock shows a local time, the last one where it does so twice, and where it never does, the one with the offset from before the gap: what holds then is the last change whose own time it is not before. -/
+def Timeline.lastInstantOf (T : Timeline) (clock : Int) : Int :=
+  let back := T.cyclesBehind (clock + 86400) * cycle
+  let held := (T.between (clock - 86400) (clock + 86400)).filter fun x => x.start.all fun start => start + back + x.offset ≤ clock
+  clock - ((held.getLast?).map (·.offset)).getD 0
+
 /-- Whether the offset is another one from the transition at a place on than before it. -/
 def Timeline.isChange (T : Timeline) (i : Nat) : Bool := match i with
   | 0 => false

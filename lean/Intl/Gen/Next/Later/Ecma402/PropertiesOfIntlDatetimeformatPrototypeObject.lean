@@ -86,7 +86,13 @@ def «%Intl.DateTimeFormat.prototype.resolvedOptions%» : Alg :=
                   [.let_ 0x05020100 n%"v" (.lit .undefined)]
                   [
                     .let_ 0x05020100 n%"v"
-                      (.prim .fieldNamed [.var n%"dtf", .field (.var n%"row") n%"1"])]]
+                      (.prim .fieldNamed [.var n%"dtf", .field (.var n%"row") n%"1"])],
+                .if_ 0x050201
+                  (.and
+                    [
+                      .pred .has [.lit (.enum n%"intl-zone-of-a-formatter")],
+                      .is (.var n%"p") (.lit (.string u%"timeZone"))])
+                  [.set 0x05020100 (.var n%"v") (.call n%"ShownNameOfZone" [.var n%"v"])] []]
               [
                 .let_ 0x050301 n%"format" (.field (.var n%"dtf") n%"DateTimeFormat"),
                 .if_ 0x050302

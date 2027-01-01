@@ -566,3 +566,17 @@ correction intl-direction-by-icu
   becomes
     let locale = loc.[[Locale]]
     if #has(~intl-direction-by-icu~) then return DirectionByIcu(locale)
+
+# V8 gives the zones that are in a region, by the names of ICU.
+
+correction intl-zones-in-regions
+  in sec-availableprimarytimezoneidentifiers
+  adds
+    implementation operation ZonesInRegions(): List of String
+
+correction intl-zones-in-regions
+  in sec-availableprimarytimezoneidentifiers AvailablePrimaryTimeZoneIdentifiers
+  step 4 #205844aa8eb8e412
+  becomes
+    if #has(~intl-zones-in-regions~) then return ZonesInRegions()
+    return result

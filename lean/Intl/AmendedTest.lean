@@ -26,9 +26,9 @@ theorem nothing_is_lost :
     (I.algs.toList.filter fun p => (P.algs.find? p.1).isNone).map (·.1) =
       [n%"ToDurationRecord", n%"ModuleRequestsEqual", n%"IsTimeZoneOffsetString", n%"ParseTimeZoneOffsetString"] := by decide +kernel
 
-/-- spec 017 FR23, spec 010 FR10 (`sec-temporal-intl`): the operations that the chapter adds, and no others. -/
+/-- spec 017 FR23, spec 010 FR10 (`sec-temporal-intl`): the operations that the chapter adds, and no others, but for the two of our correction `intl-zone-of-a-formatter`. -/
 theorem what_is_new : (P.algs.toList.filter fun p => (I.algs.find? p.1).isNone && (T.algs.find? p.1).isNone).map (·.1) =
-    [n%"IsTemporalObject", n%"SameTemporalType", n%"GetDateTimeFormat", n%"HandleDateTimeValue", n%"HandleDateTimeOthers", n%"ToDateTimeFormattable",
+    [n%"ShownNameOfZone", n%"IsTemporalObject", n%"SameTemporalType", n%"ZoneOfAFormatter", n%"GetDateTimeFormat", n%"HandleDateTimeValue", n%"HandleDateTimeOthers", n%"ToDateTimeFormattable",
       n%"AdjustDateTimeStyleFormat", n%"HandleDateTimeTemporalDate", n%"HandleDateTimeTemporalTime", n%"HandleDateTimeTemporalInstant",
       n%"HandleDateTimeTemporalDateTime", n%"HandleDateTimeTemporalMonthDay", n%"HandleDateTimeTemporalYearMonth"] := by decide +kernel
 

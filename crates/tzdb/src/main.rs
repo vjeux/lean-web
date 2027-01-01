@@ -2,6 +2,7 @@
 //! The IANA time zone database, as its files are published (spec 017 FR3): `tzdb gen [--check]` writes the lines of its source files as Lean, and
 //! `tzdb coverage --input tzdb=<directory>` prints what these files and the page about them say, as units (`units::run`, spec 004 FR25).
 
+mod icu;
 mod text;
 mod zones;
 
@@ -51,6 +52,14 @@ fn run(arguments: &[String]) -> Result<bool> {
         let lean =
             zones::module(version, &directory).with_context(|| format!("the time zones of {version}"))?;
         modules.push((format!("V{version}.lean"), lean));
+    }
+    // What the two engines have that go by it.
+    let icu = set.version_of_profiles("icu")?;
+    modules.push(("Icu.lean".to_string(), zones::icu(icu, &versions.fetched("icu", icu)?)?));
+    for version in set.versions_of_profiles("tzdb")? {
+        let lean = icu::module(version, &set.directory("icu-data")?)
+            .with_context(|| format!("what ICU says of the time zones of {version}"))?;
+        modules.push((format!("Icu{version}.lean"), lean));
     }
     let (files, directory) = (generated::files(modules)?, Path::new(DIRECTORY));
     if is_check {

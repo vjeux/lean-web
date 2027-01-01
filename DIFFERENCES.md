@@ -1614,6 +1614,15 @@ Each difference here is a correction in `spec-data/ecma402/13/corrections.txt`, 
 - **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
 - **Tests**: `corrections_have_a_page_and_fit`, `corrections_are_those_of_the_profiles`, `directionOfLayouts`; `tests/profiles/direction-of-a-locale.js`.
 
+### The time zone of a formatter, by profile (§11.1.2, §6.5.2, with Temporal)
+
+- **The reference**: with Temporal a formatter keeps the name of a time zone that it was given, in the letters of the time zone database. `Intl.supportedValuesOf("timeZone")` has the primary names of all zones.
+- **Here** ([intl-zone-of-a-formatter](docs/spec-issues/intl-zone-of-a-formatter.md), [intl-zones-in-regions](docs/spec-issues/intl-zones-in-regions.md)): with the profile `spidermonkey` it has the primary name of the zone, and with `v8` the name that ICU has for it, for which it also knows ICU's own names; the list of `v8` has ICU's names of the zones in countries. `javascriptcore` and `test262` follow the text.
+- **Why**: each engine profile does what its engine does.
+- **The engines**: for `Asia/Kolkata` and `EST5EDT`, V8 (Node 26.15.1) gives `Asia/Calcutta` and `EST5EDT`, SpiderMonkey 162.0.2 `Asia/Kolkata` and `America/New_York`, and JavaScriptCore 331672@main the two as they are. Of the 639 names that the database and ICU have together, each as it is and in small letters, no engine has another answer than its profile.
+- **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
+- **Tests**: `corrections_have_a_page_and_fit`, `corrections_are_those_of_the_profiles`, `zonesOfFormatters`, `zonesOfLists`; `tests/profiles/names-of-a-time-zone.js`, `tests/profiles/zones-in-regions.js`.
+
 ### The exponent of a number has the digits of its numbering system (§16.5.5)
 
 - **The reference**: the digits of a number are those of the numbering system, and the exponent behind them has those of ASCII.
@@ -1694,6 +1703,8 @@ UTS #35 says how a value is found in the locale data. ICU finds some by other ru
 | Part 1, `#RG_KEY_VALUE`, `#SUBDIVISION_CODE`, a value of `rg` or `sd` that is no subdivision for that key | Nothing | The region of its first two letters, if there is one |
 | Part 2, `#ListPatterns`, the last two of a list in Spanish and Hebrew | "o" is "u" before each number that begins with eleven; a hyphen stands before all but Hebrew letters | Before 11 alone or with a space behind it; and none before any character of the Hebrew script |
 | Part 4, `#Time_Zone_Goals`, the name of a time zone | A form without a name has another form's; behind the generic name of a metazone stands a place, wherever the zone is not the preferred one of the locale's country; countries have their short names | The standard name stands for the generic one where a zone has no daylight saving time, also when the generic one is there; a place stands behind it only where the clocks show something else than those of the preferred zone; countries have their full names |
+| Part 4, `#Metazone_Names`, when a zone has the names of its group | From the beginning, or for ever, where the data have no `from` or no `to` | From January 1, 1970 until the last minute of the year 9999: New York has no Eastern Standard Time in 1969 |
+| Part 4, `#Metazone_Names`, which time of a zone is the standard one | The data say it for Ireland, Namibia and Vancouver, and for all others it is that of the time zone database | The one in ICU's own data of time zones, where no time is behind it: Ireland was an hour ahead from 1968 to 1971 as its standard time, so it has no Irish Standard Time then |
 | Part 4, `#Date_Format_Patterns`, the narrow space in a time | It is written as the data have it, U+202F | An ordinary space |
 | Part 2, `#locale_display_name_algorithm`, the name of a language with its script and its region | The longest part of the identifier that has a name gives it: "Traditional Chinese (Hong Kong SAR China)", and "Unknown language" for `und` | Only a name with one of the two is looked for, and where both are there the language's own: "Chinese (Traditional, Hong Kong SAR China)"; `und` has the name that the locale has for `root`, which Kaingang and Nheengatu alone have, and else none |
 | Part 1, `#Lateral_Inheritance`, the short name of a region or a language | A locale that has the ordinary name alone has that one for the short one | The parents of the locale are asked for a short one first: `Hongkong` in the Serbian of Kosovo, whose own long name is `SAR Hongkong` |
@@ -1714,6 +1725,8 @@ UTS #35 says how a value is found in the locale data. ICU finds some by other ru
 | Input | By the text | In each of the three engines |
 |---|---|---|
 | `new Intl.DateTimeFormat("es", { hour: "numeric", minute: "numeric", second: "numeric", hour12: true, timeZoneName: "long", timeZone: "Europe/Paris" }).format(1782869400000)` | `3:30:00 a. m. (hora de verano de Europa central)`, by the pattern for `hmsvvvv` | `3:30:00 a. m. hora de verano de Europa central`, by the one for `hmsv` |
+| `new Intl.DateTimeFormat("en", { timeZone: "America/New_York", timeZoneName: "long", year: "numeric" }).format(-17193600000)`, June 1969 | `1969, Eastern Daylight Time` | `1969, GMT-04:00` |
+| `new Intl.DateTimeFormat("en", { timeZone: "Europe/Dublin", timeZoneName: "long", year: "numeric" }).format(45792000000)`, June 1971 | `1971, Irish Standard Time` | `1971, GMT+01:00` |
 | `new Intl.DateTimeFormat("zh-Hant", { hour: "numeric", hour12: true, timeZone: "UTC" }).format(1782869400000)` | `凌晨1時`, by the pattern `Bh時` | `上午1時` |
 | `new Intl.DisplayNames("en", { type: "language" }).of("hi-Latn")` | `Hindi [Latin]` | `Hindi (Latin)`, as the data have the name |
 | `new Intl.DisplayNames("en", { type: "language" }).of("zh-Hant-HK")` | `Traditional Chinese (Hong Kong SAR China)` | `Chinese (Traditional, Hong Kong SAR China)` |
@@ -1727,6 +1740,7 @@ UTS #35 says how a value is found in the locale data. ICU finds some by other ru
 | `new Intl.DateTimeFormat("en", { calendar: "chinese", month: "short", day: "numeric", timeZone: "UTC" }).formatRange(423273600000, 491702400000)`, June 1, 1983, and August 1, 1985 | `Mo4 20, gui-hai – Mo6 15, yi-chou`: the years are different, so the interval of the data for that is taken | `Mo4 20 – Mo6 15`: the eras are, for which the data have no interval, so each date is as it is alone |
 
 - **The last three rows** are what CLDR's own tests have shown, which `cargo xtask conformance cldr` runs by the text (Jan 1 2027).
+- **The two rows about `#Metazone_Names`** are of Jan 1 2027. The words of every zone in January and July of 1969 to 2043, and of every zone of `Intl.supportedValuesOf` at eight times around 1970, are the same in the three engines and here, each with its own data.
 - **Page**: [uts35-as-icu-finds-it](docs/spec-issues/uts35-as-icu-finds-it.md) has the sentences.
 - **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md". Coordinator's decisions, Dec 31 2026: it covers the first twelve rows, with these numbers, since all three engines have ICU and were run, and the rules of UTS #35 stay behind the switch; and five of the others, where all three do the same. The name of `und`, the short names and the cycles of years were found later that day, and the last three rows on Jan 1 2027; they are of the same kind.
 - **Tests**: `tests/profiles/locale-data-as-icu-reads-them.js`, `tests/profiles/large-numbers-of-things.js`, `tests/profiles/names-of-longest-parts.js`, `tests/profiles/patterns-as-icu-finds-them.js`, `tests/profiles/cycles-of-the-chinese-calendar.js`, `tests/profiles/requests-as-icu-answers-them.js`; `Intl.IdentifiersTest` has both ways of the lists, `Intl.BehaviourTest` those of the short names and of the cycles, and `Intl.RequestsTest` those of the last three rows.

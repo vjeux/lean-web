@@ -96,6 +96,8 @@ struct Settings {
     known: Option<PathBuf>,
     /// The files of the time zone database, whose names the lines about time zones have.
     zones: Option<PathBuf>,
+    /// The file of the zones that only ICU has.
+    icu_zones: Option<PathBuf>,
     /// The source of ECMA-404, whose grammar writes the lines about JSON, and texts of others for them.
     json: Option<PathBuf>,
     texts: PathBuf,
@@ -132,6 +134,7 @@ fn settings(args: &[String]) -> Result<Settings> {
             "--edition" => settings.edition = value.into(),
             "--known" => settings.known = Some(value.into()),
             "--zones" => settings.zones = Some(value.into()),
+            "--icu-zones" => settings.icu_zones = Some(value.into()),
             "--json" => settings.json = Some(value.into()),
             "--texts" => settings.texts = value.into(),
             _ => bail!("no option {arg}"),
@@ -185,7 +188,10 @@ fn run(args: &[String]) -> Result<bool> {
     if let Some((_, about)) = lines::ABOUT.iter().find(|(name, _)| *name == settings.engine) {
         remove_programs(&settings.directory)?;
         let search = (settings.seed, settings.seconds, settings.jobs);
-        let zones = settings.zones.as_deref().map_or(Ok(Vec::new()), lines::names_of_zones)?;
+        let zones = match (&settings.zones, &settings.icu_zones) {
+            (Some(files), Some(icu)) => lines::names_of_zones(files, icu)?,
+            _ => Vec::new(),
+        };
         let texts =
             settings.json.as_ref().map(|source| json::Texts::load(source, &settings.texts)).transpose()?;
         // The names of the first one are those that every engine is asked for.

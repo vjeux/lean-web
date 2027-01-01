@@ -1552,6 +1552,7 @@ mod tests {
                 "icc",
                 "icc-v2",
                 "icu",
+                "icu-data",
                 "iso-4217",
                 "khronos-data-format",
                 "node-source",

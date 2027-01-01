@@ -164,6 +164,17 @@ notice = "subprojects/fonts/spec-data/harfbuzz/15.2.0/LICENSE.md"
 "subprojects/fonts/lean/Fonts/Cff/Table.lean" = ["hb-subset-cff2.cc"]
 
 [[port]]
+program = "icu"
+version = "78.3"
+license = "Unicode-3.0"
+notice = "spec-data/icu/79.1/LICENSE.md"
+[port.modules]
+"lean/Intl/Locale/Codes.lean" = ["icu4c/source/common/uloc.cpp", "icu4c/source/common/uloc_tag.cpp"]
+"lean/Intl/Zones/ByIcu.lean" = ["icu4c/source/i18n/zonemeta.cpp"]
+"lean/Intl/Zones/Formatter.lean" = ["icu4c/source/i18n/zonemeta.cpp"]
+"lean/Intl/Zones/Names.lean" = ["icu4c/source/i18n/tzgnames.cpp"]
+
+[[port]]
 program = "image-crate"
 version = "0.25.10"
 license = "MIT"
@@ -409,6 +420,7 @@ notice = "spec-data/v8/14.6.202.34/LICENSE.md"
 "lean/EcmaEngine/V8/Dates.lean" = ["src/date/dateparser.h"]
 "lean/EcmaEngine/V8/Fdlibm.lean" = ["src/base/ieee754.cc"]
 "lean/EcmaEngine/V8/Power.lean" = ["src/numbers/ieee754.cc"]
+"lean/Intl/Zones/Formatter.lean" = ["src/objects/js-date-time-format.cc"]
 
 [[port]]
 program = "webkit"
@@ -473,6 +485,9 @@ notice = "subprojects/images/spec-data/wuffs/0.3.3/LICENSE.md"
 "subprojects/images/lean/Images/Gif/Browser.lean" = ["std/gif/decode_gif.wuffs", "std/lzw/decode_lzw.wuffs"]
 
 # Modules that name a source file of a program and follow nothing of it.
+[mentions."lean/Intl/Zones/Source.lean"]
+files = ["zic.c"]
+why = "the rule is in the file `NEWS` of the same code (Release 2024a), which the module cites; the code is in the public domain, by its `LICENSE`"
 [mentions."lean/NodeHost/Base64.lean"]
 files = ["simdutf.h"]
 why = "it quotes what the header says the decoder follows, Infra's forgiving-base64; the steps are Infra's"

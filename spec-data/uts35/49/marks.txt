@@ -1730,11 +1730,11 @@ Time_Zone_Identifiers/prose-5 head
   #6b38e7617d1a2328
 Time_Zone_Identifiers/prose-6 reader
   #907b332e5ea52fc2
-Time_Zone_Identifiers/prose-7 Intl.Zones.Directory.addZone; Intl.Zones.Directory.nameToday
+Time_Zone_Identifiers/prose-7 Intl.Zones.Directory.addZone
   #4c762410939467de
 Time_Zone_Identifiers/prose-8 head
   #7458c3e835ad08bc
-Time_Zone_Identifiers/prose-9 Intl.Zones.Directory.addZone; Intl.Zones.Directory.nameToday
+Time_Zone_Identifiers/prose-9 Intl.Zones.Directory.addZone
   #1268a2c5f0de2730
 Time_Zone_Identifiers/prose-10 head
   #688f0b00eede6039
@@ -1844,7 +1844,7 @@ PRIVATE_USE/requirement-4 head
   #d615e0958dd09c89
 PRIVATE_USE/prose-24 head
   #ca6bd1c56219cfa6
-PRIVATE_USE/prose-25 Intl.Zones.Directory.addZone; Intl.Zones.Directory.nameToday
+PRIVATE_USE/prose-25 Intl.Zones.Directory.addZone
   #346cb77b0834f879
 Unicode_Subdivision_Codes/prose-1 reader
   #cb2eed5344c82fdf
@@ -6242,15 +6242,15 @@ Time_Zone_Names/requirement-6 reader
   #a420dbd710ce502e
 Time_Zone_Names/prose-13 reader
   #1e4b1fc2a3143b5a
-Metazone_Names/prose-1 Intl.Zones.Directory; Intl.Zones.Directory.use?
+Metazone_Names/prose-1 Intl.Zones.Directory; Intl.Zones.Directory.use?; issue uts35-as-icu-finds-it
   #c1767d8039f2b41a
-Metazone_Names/prose-2 Intl.Zones.Directory; Intl.Zones.Directory.use?
+Metazone_Names/prose-2 Intl.Zones.Directory; Intl.Zones.Directory.use?; issue uts35-as-icu-finds-it
   #0154e2ebab33cb73
 Metazone_Names/data-1 reader
   #b34d4fa17a02fc9e
 Metazone_Names/prose-3 Intl.Zones.readInstant
   #cf75d76eea2e94a3
-Metazone_Names/requirement-1 Intl.Zones.Use; Intl.Zones.momentOf
+Metazone_Names/requirement-1 Intl.Zones.Use; Intl.Zones.isAhead; issue uts35-as-icu-finds-it
   #bb527ceb64643e2c
 Metazone_Names/data-2 reader
   #a338f35da4cb8a4f
@@ -6258,7 +6258,7 @@ Metazone_Names/prose-4 head
   #f9c8383b64c82d55
 Metazone_Names/data-3 reader
   #be98e596c9c32533
-Metazone_Names/prose-5 Intl.Zones.Directory; Intl.Zones.Directory.use?
+Metazone_Names/prose-5 Intl.Zones.Directory; Intl.Zones.Directory.use?; issue uts35-as-icu-finds-it
   #df03b351f99ffb81
 Metazone_Names/prose-6 Intl.Dates.zoneText
   #fc689991c3d4b677
