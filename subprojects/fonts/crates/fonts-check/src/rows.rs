@@ -11,12 +11,13 @@ use std::process::ExitCode;
 use anyhow::{Context as _, Result, bail, ensure};
 use conformance::{Case, GIVEN, Given, Inputs, Suite, Verdict, Worker};
 use serde::{Deserialize, Serialize};
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 
 use crate::colors::{self, Op};
 use crate::engines::{Options, answer, freetype, harfbuzz, skrifa, worker};
 use crate::hinting::path_of;
 use crate::outlines::{array, number, of_freetype, of_path};
+use crate::shaping;
 
 /// The units of an em in the fonts that have pictures.
 const EM: f64 = 1000.0;
@@ -52,6 +53,8 @@ enum Kind {
     Stems,
     /// The least heights of a formula in parentheses and of a large operator, which `MATH` says.
     Heights,
+    /// The glyphs of a text: the character that each stands for, its place on the line in units of the font, and how far the pen goes on.
+    Text,
 }
 
 /// How pixels are made, which a program can ask for.
@@ -94,6 +97,11 @@ struct Asked {
     /// A point in units of the font.
     #[serde(default)]
     at: [i64; 2],
+    /// A text, and what is asked of it beside its characters, as `fonts/shaping` has it: its script and direction, and features for parts of it.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    text: Vec<u32>,
+    #[serde(default, skip_serializing_if = "Map::is_empty")]
+    how: Map<String, Value>,
     /// How many bytes of 0 stand behind the font.
     #[serde(default)]
     zeros: usize,
@@ -138,6 +146,7 @@ impl Who {
     fn answers(self, asked: &Asked) -> bool {
         match (self, asked.asks) {
             (Who::Standard, _) => true,
+            (who, Kind::Text) => who == Who::HarfBuzz,
             (Who::FreeType35, kind) => kind == Kind::Fit,
             (Who::HarfBuzz, kind) => !matches!(kind, Kind::Fit | Kind::Bitmap | Kind::Gasp | Kind::Stems),
             // colors are mixed by whoever draws with these two
@@ -197,9 +206,16 @@ impl Asked {
             Kind::Colors => json!({ "said": "painted", "glyph": self.glyph, "points": [self.at] }),
             Kind::Stems => json!({ "said": "stems", "glyph": self.glyph, "size": self.size }),
             Kind::Heights => json!({ "said": "mathematics", "glyph": self.glyph }),
+            Kind::Text => {
+                let mut request = self.laid();
+                request["client"] = json!(if who == Who::HarfBuzz { "harfbuzz" } else { "standard" });
+                request
+            }
         };
         request["font"] = json!(self.digits());
-        request["axes"] = json!(axes);
+        if self.asks != Kind::Text {
+            request["axes"] = json!(axes);
+        }
         let names = match self.asks {
             Kind::Outline | Kind::Fit => Some("rounding"),
             Kind::Lines => Some("choice"),
@@ -209,6 +225,16 @@ impl Asked {
             request[name] = json!(rounding);
         }
         request
+    }
+
+    /// The text with all that is asked of it.
+    fn laid(&self) -> Value {
+        let mut request = self.how.clone();
+        request.insert("shape".to_string(), json!(self.text));
+        if !self.axes.is_empty() {
+            request.insert("axes".to_string(), json!(self.axes));
+        }
+        Value::Object(request)
     }
 
     /// The first glyph that is fitted.
@@ -252,6 +278,11 @@ impl Asked {
             }
             Kind::Colors => format!("color|{path}|{glyph}|{}|{}", self.at[0], self.at[1]),
             Kind::Heights => format!("math|{path}|0|{glyph}|0"),
+            Kind::Text => {
+                let mut request = self.laid();
+                request["of"] = json!(path);
+                shaping::question(&request, None)
+            }
         }
     }
 }
@@ -377,6 +408,23 @@ fn edges(mut all: Vec<f64>) -> Vec<String> {
     ]
 }
 
+/// The glyphs of a text, a line for each.
+fn line(answer: &shaping::Answer) -> Vec<String> {
+    let of = |(a, b): shaping::Fraction| a as f64 / b as f64;
+    let one = |(glyph, _, character, x, y, on): &shaping::Placed| {
+        format!(
+            "glyph {glyph} of character {character} at {}, and {} on",
+            list(&[of(*x), of(*y)]),
+            shown(of(*on))
+        )
+    };
+    if answer.glyphs.is_empty() {
+        vec!["no glyph".to_string()]
+    } else {
+        answer.glyphs.iter().map(one).collect()
+    }
+}
+
 /// What our program has given, in lines.
 fn ours(asked: &Asked, answer: &Value) -> Result<Vec<String>> {
     let nothing = || vec![NOTHING.to_string()];
@@ -462,6 +510,7 @@ fn ours(asked: &Asked, answer: &Value) -> Result<Vec<String>> {
             None => nothing(),
             Some(own) => vec![list(&[number(&own["constants"][2])?, number(&own["constants"][3])?])],
         },
+        Kind::Text => line(&shaping::Answer::deserialize(answer).context("no answer about a text")?),
         Kind::Gasp => match own("wanted") {
             None => nothing(),
             Some(own) => {
@@ -573,6 +622,8 @@ fn theirs(asked: &Asked, who: Who, answer: &Value) -> Result<Vec<String>> {
             true => nothing,
             false => vec![list(&[number(&answer["constants"][2])?, number(&answer["constants"][3])?])],
         },
+        Kind::Text if answer.is_null() => nothing,
+        Kind::Text => line(&shaping::theirs(answer, None)?),
         Kind::Lines if answer.is_null() => nothing,
         Kind::Lines => vec![list(&numbers::<3>(answer)?)],
         Kind::Gasp => match answer.as_i64() {
@@ -744,6 +795,8 @@ mod tests {
             color: false,
             draws: Draws::Black,
             at: [0, 0],
+            text: vec![],
+            how: Map::new(),
             zeros: 0,
             font: String::new(),
         }
@@ -767,6 +820,30 @@ mod tests {
         let wanted = json!({ "wanted": [true, true, false, true] });
         assert_eq!(ours(&asked(Kind::Gasp), &wanted).unwrap(), ["11"]);
         assert_eq!(theirs(&asked(Kind::Gasp), Who::FreeType, &json!(-1)).unwrap(), [NOTHING]);
+        // a text in both forms: HarfBuzz says how far each glyph is from the pen, and our program where it is on the line
+        let text = asked(Kind::Text);
+        let own = json!({ "direction": "ltr", "unitsPerEm": 1000, "glyphs": [[7, "", 0, [0, 1], [0, 1], [500, 1]], [8, "", 1, [490, 1], [20, 1], [0, 1]]] });
+        let other = json!({ "direction": "ltr", "unitsPerEm": 1000, "glyphs": [[7, "a", 0, 0, 0, 500, 0], [8, "gid8", 1, -10, 20, 0, 0]] });
+        let lines = ours(&text, &own).unwrap();
+        assert_eq!(
+            lines,
+            ["glyph 7 of character 0 at 0 0, and 500 on", "glyph 8 of character 1 at 490 20, and 0 on"]
+        );
+        assert_eq!(theirs(&text, Who::HarfBuzz, &other).unwrap(), lines);
+        for (from, to) in [
+            ("8,\"gid8\",1", "9,\"gid8\",1"),
+            ("8,\"gid8\",1", "8,\"gid8\",0"),
+            ("-10", "-11"),
+            ("20", "21"),
+            ("500", "501"),
+        ] {
+            let wrong = serde_json::from_str(&other.to_string().replacen(from, to, 1)).unwrap();
+            assert_ne!(theirs(&text, Who::HarfBuzz, &wrong).unwrap(), lines, "{from}");
+        }
+        assert_eq!(
+            ours(&text, &json!({ "direction": "ltr", "unitsPerEm": 1, "glyphs": [] })).unwrap(),
+            ["no glyph"]
+        );
     }
 
     /// spec 064 FR22; spec 004 FR20: a case that says `not yet` fails when our program does so already, and any other one when it does not.

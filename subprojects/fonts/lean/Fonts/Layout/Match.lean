@@ -69,6 +69,10 @@ structure Item where
   isDeleted : Bool := false
   /-- Whether it is a ligature: a virama that became part of one is no longer seen. -/
   isLigature : Bool := false
+  /-- Whether it is a ligature of more than marks, and so no mark itself, whatever its first character is. -/
+  isLetter : Bool := false
+  /-- Whether that ligature is of one component: of a letter alone, of one with its marks, or of marks alone (`Manner.countsLetters`). -/
+  isSingle : Bool := false
   /-- Whether it is the main consonant of its syllable, or a ligature with it, for script models that look for one. -/
   isMain : Bool := false
   /-- Whether it begins a new cluster, as the sequence that it ends is forbidden. -/
@@ -82,7 +86,7 @@ structure Item where
   circle? : Option Nat := none
   /-- Which of the page's kinds of clusters it is part of. -/
   kind : String := ""
-  /-- Which one it is of the glyphs that came of one, from 1 on. -/
+  /-- Which one it is of the glyphs that came of one, from 1 on; for those of a glyph on a component of a ligature one more than the number of that. -/
   part : Nat := 0
 deriving Repr, DecidableEq, Inhabited
 
@@ -93,6 +97,8 @@ structure Definitions where
   classes? : Option Ranges := none
   markClasses : Ranges := []
   markSets : Array Ranges := #[]
+  /-- Whether a lookup that names a set which the font does not have goes over all marks, or by its other flags, as though it named none. By the page a set says which marks are seen, and one that is not there has none. -/
+  forgivesSets : Bool := false
   variations? : Option ItemVariations := none
 deriving Inhabited
 
@@ -141,7 +147,7 @@ def Flags.skips (f : Flags) (d : Definitions) (x : Item) : Bool :=
   else if x.class_ = Gdef.GlyphClass.ligatureGlyph then has f.flag LookupFlag.IGNORE_LIGATURES
   else if x.class_ = Gdef.GlyphClass.markGlyph then
     if has f.flag LookupFlag.IGNORE_MARKS then true
-    else if has f.flag LookupFlag.USE_MARK_FILTERING_SET then
+    else if has f.flag LookupFlag.USE_MARK_FILTERING_SET && !(d.forgivesSets && (f.markSet?.bind (d.markSets[·]?)).isNone) then
       (coverageIndex ((f.markSet?.bind (d.markSets[·]?)).getD []) x.glyph).isNone
     else
       let class_ := (f.flag &&& LookupFlag.MARK_ATTACHMENT_CLASS_FILTER) / 0x100
@@ -239,6 +245,15 @@ structure Manner where
   deletes : Bool := false
   /-- Whether a mark behind several glyphs that came of one can be on any of them: on the last one that the lookup has an anchor for. -/
   passesParts : Bool := false
+  /-- Whether the search for what a mark is on passes over marks alone, and for another mark over no base and no ligature, whatever the flags of the lookup say. By the page a lookup sees no glyph that they name
+  (`chapter2#lookup-table:3`). -/
+  seesBases : Bool := false
+  /-- Whether only a mark by its class can carry another one, whatever the coverage table says. -/
+  needsMarks : Bool := false
+  /-- Whether the glyphs that came of one letter are one component of a ligature together, and a mark behind a ligature is on its last one without being counted among its components. -/
+  countsLetters : Bool := false
+  /-- Whether a lookup that goes from the end of a text to its start does nothing where a context asks for it. -/
+  lacksReverseInside : Bool := false
 deriving Repr, DecidableEq, Inhabited
 
 /-- Whether a glyph is passed over that no rule names. -/
@@ -306,13 +321,29 @@ def View.precede (v : View) : List Test → (k : Nat) → Bool
     | some k => v.items[k]?.any (v.fits false is) && v.precede rest k
     | none => false
 
+/-- Whether two glyphs of one sequence can be marks on different things: with `Manner.keepsComponents` a mark on a component of a ligature goes together with others on that one alone, unless a lookup of `GSUB` passes over the
+ligature itself, and one that is on no component never with one that is. That `GPOS` has no such exception follows `match_input` of HarfBuzz 15.2.0 (https://github.com/harfbuzz/harfbuzz/blob/ed51d202cfd0c29372d3ee056eb0dc715688a410/src/hb-ot-layout-gsubgpos.hh#L2056). -/
+def View.areTogether (v : View) (k : Nat) (rest : List Nat) : Bool := !v.manner.keepsComponents || match v.items[k]? with
+  | none => true
+  | some x =>
+    let isOn (z : Item) : Bool := z.ligature ≠ 0 && z.component ≠ 0
+    rest.all fun j => v.items[j]?.any fun y =>
+      if isOn x then y.ligature = x.ligature && y.component = x.component || !v.manner.isPositioning && (ligatureOf x k).any v.skips else !isOn y || y.ligature = x.ligature
+where
+  /-- The ligature that a glyph before a place is on. -/
+  ligatureOf (x : Item) : Nat → Option Item
+    | 0 => none
+    | j + 1 => match v.items[j]? with
+      | some z => if z.ligature = x.ligature && z.component = 0 then some z else ligatureOf x j
+      | none => none
+
 /-- The places of the glyphs of a rule's sequence, its first one at a place. All of it has to be there before anything is done
 (`chapter2#common-formats-for-contextual-lookup-subtables:1,2`). -/
 def View.places? (v : View) (r : Rule) (k : Nat) : Option (List Nat) := do
   let rest ← v.follow true r.input (k + 1)
   let last := rest.getLast?.getD k
   let _ ← v.follow false r.after (last + 1)
-  if v.precede r.before k then some (k :: rest) else none
+  if v.areTogether k rest && v.precede r.before k then some (k :: rest) else none
 
 end Layout
 end Fonts

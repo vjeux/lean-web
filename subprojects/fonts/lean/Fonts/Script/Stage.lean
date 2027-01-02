@@ -22,7 +22,26 @@ structure Substitutions where
   replaced : List (Nat × Common.Feature) := []
   /-- What somebody asks for the whole text, for an engine in which that counts for each glyph, whatever its place says (`Layout.Profile.usersDecide`). -/
   asked? : String → Option Nat := fun _ => none
+  /-- The features that somebody has off everywhere: they have no part in how a lookup goes over the text that another feature has too. -/
+  isOff : String → Bool := fun _ => false
+  /-- For an engine that has one number of some bits for all features of a glyph: which of them have bits of their own there, each with the first one and how many. The others are one bit together, the last one of all
+  (`Layout.Profile.bits`). -/
+  fields? : Option (List (String × Nat × Nat)) := none
 deriving Inhabited
+
+/-- Features that a model gives to single glyphs by their place, so that they are on somewhere also where nobody asks for them. -/
+def ofPlaces : List String := ["isol", "fina", "fin2", "fin3", "medi", "med2", "init", "rphf", "pref", "rkrf", "abvf", "blwf", "half", "pstf", "cfar", "ljmo", "vjmo", "tjmo", "numr", "dnom", "frac", "mset", "stch"]
+
+/-- How many bits an engine has for features that need some of their own. -/
+def bitsOfFeatures : Nat := 27
+
+/-- The value of a lookup that several features share, by the bits that they have: those of all of them, from the first bit that one of them has. -/
+def ofFields (most : Nat) (fields : List (String × Nat × Nat)) (own : List (String × Nat)) : Nat :=
+  let places := own.map fun (tag, value) => match fields.find? (·.1 = tag) with
+    | some (_, start, size) => (start, value % 2 ^ size)
+    | none => (most, if value = 0 then 0 else 1)
+  let first := places.foldl (min · ·.1) most
+  (places.eraseDups.map fun (start, value) => value * 2 ^ (start - first)).foldl (· + ·) 0
 
 /-- The value of a feature for a glyph: what the glyph has itself, or what the text has. What somebody asks for a part of the text counts beside the first of these. -/
 def valueOf (text : String → Nat) (x : Item) (tag : String) (asked? : String → Option Nat := fun _ => none) : Nat :=
@@ -46,8 +65,11 @@ def apply (s : Substitutions) (features : List String) (text : String → Nat) (
     | some tag => features.any (Tag.of · = tag)
   lookups.foldlM (init := b) fun b (lookup, tags) => do
     let own := tags.map fun tag => tag.map (·.toString)
-    let value (x : Item) : Nat := (own.map fun | none => 1 | some tag => valueOf text x tag s.asked?).foldl max 0
-    substituteAll s.definitions s.steps value lookup b (.ofAll (own.map fun | none => required?.getD {} | some tag => manner tag))
+    let values (x : Item) : List (String × Nat) := own.map fun | none => ("", 1) | some tag => (tag, valueOf text x tag s.asked?)
+    let value (x : Item) : Nat := match s.fields? with
+      | some fields => if own.length > 1 then ofFields bitsOfFeatures fields (values x) else ((values x).map fun (tag, value) => if fields.any fun (other, _, size) => other = tag && size = 0 then 0 else value).foldl max 0
+      | none => ((values x).map (·.2)).foldl max 0
+    substituteAll s.definitions s.steps value lookup b (.ofAll ((own.filter (·.all fun tag => !s.isOff tag)).map fun | none => required?.getD {} | some tag => manner tag))
 
 /-- The features that come before all others, of which only single substitutions are processed, and "any other lookup types are ignored" (`features_pt#tag-rvrn`, `features_pt#tag-rvrn:4`). An engine can
 process all (`Layout.Profile.firstWithAllTypes`). -/

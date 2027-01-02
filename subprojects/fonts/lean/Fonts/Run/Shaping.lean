@@ -104,7 +104,7 @@ def shape (f : Font) (request : Json) : Except String Json := do
     | some other => throw s!"nobody is called {other}"
   let (whole, parts) := if text? "client" == some "standard" then (whole, parts) else Layout.HarfBuzz.asked (features.map fun (tag, value, first, last?) =>
     (tag, value, if first = 0 ∧ last?.isNone then none else some (first, last?.getD text.length)))
-  let options : TextOptions := { isAtStart := request.field? "begins" == some (.bool true), before := around "before", after := around "after", script, language := (text? "language").getD "", direction, features := whole, parts, removesInvisible := text? "ignorables" == some "remove", clusters := clusters? ((request.field? "clusters").bind Json.nat?), profile, size? := (request.field? "size").bind Json.nat?, points? := points }
+  let options : TextOptions := { isAtStart := request.field? "begins" == some (.bool true), before := around "before", after := around "after", script, language := (text? "language").getD "", direction, features := whole, parts, keepsInvisible := text? "ignorables" == some "keep", removesInvisible := text? "ignorables" == some "remove", clusters := clusters? ((request.field? "clusters").bind Json.nat?), profile, size? := (request.field? "size").bind Json.nat?, points? := points }
   let result : Read (List PlacedGlyph × Nat × List (Option String)) := do
     let instance_ ← f.instance axes
     let glyphs ← f.layout instance_ text options db

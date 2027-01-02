@@ -6,11 +6,12 @@
 //! fonts-check coverage --input opentype=<directory> [--sentences]
 //! fonts-check units [<page or unit> …]
 //! fonts-check mark <file>
-//! fonts-check shape [<beginning of a test's name> …] [--all]
+//! fonts-check shape [--all] [--harfbuzz] [--standard] [--lines] [<beginning of a test's name> …]
 //! fonts-check compare <comparison> …
 //! ```
 //!
-//! `units` prints what units say for people, with what ties them to the library, and `mark` puts marks into `marks.txt` (`marks.rs`). `shape` prints tests of `fonts/shaping` with what the library makes of them.
+//! `units` prints what units say for people, with what ties them to the library, and `mark` puts marks into `marks.txt` (`marks.rs`). `shape` prints tests of `fonts/shaping` with what the library makes of them,
+//! with `--harfbuzz` what HarfBuzz itself does and with `--standard` what the texts say; with `--lines` its tests come from the input.
 
 mod bitmaps;
 mod charstrings;
@@ -21,6 +22,7 @@ mod engines;
 mod examples;
 mod hinting;
 mod ift;
+mod layouts;
 mod made;
 mod marks;
 mod mathematics;
@@ -30,6 +32,7 @@ mod rows;
 mod shaping;
 mod structures;
 mod tables;
+mod texts;
 mod woff;
 
 use std::process::ExitCode;
@@ -64,9 +67,10 @@ fn compare(arguments: &[String]) -> ExitCode {
         Some(("outlines", rest)) => outlines::main(rest),
         Some(("hinting", rest)) => hinting::main(rest),
         Some(("rows", rest)) => rows::main(rest),
+        Some(("texts", rest)) => texts::main(rest),
         other => {
             eprintln!(
-                "no comparison `{}`: there are `ift`, `bitmaps`, `mathematics`, `colors`, `outlines`, `hinting` and `rows`",
+                "no comparison `{}`: there are `ift`, `bitmaps`, `mathematics`, `colors`, `outlines`, `hinting`, `rows` and `texts`",
                 other.map_or("", |(name, _)| name)
             );
             ExitCode::from(2)

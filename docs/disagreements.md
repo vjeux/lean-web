@@ -498,11 +498,11 @@ What a program can ask:
 | Case | What the text says | FreeType | skrifa | Not yet here |
 |---|---|---|---|---|
 | `opentype/the-size-in-points` | `MPS` gives the size in points (`tt_instructions#measure-point-size`) | version 35 gives the pixels for an em, as `MPPEM` does. Version 40: as the text says | gives the pixels for an em, in 64ths, and knows no points | |
-| – | `GETINFO` tells about turned and stretched glyphs (`tt_instructions#get-information`) | tells nothing about them | the same. It has one size for both directions | |
-| – | It tells about axes from version 41 of a scaler on (`tt_instructions#get-information`) | tells in every version whether the font has axes | the same | |
-| – | The same | the same | tells of no axis in a font without `gvar`, and `GETVARIATION` and the code 0x92 stop the program there. Why is open | `skrifa` |
-| – | Selector 8 asks about smoothing up and down in the prose of `tt_instructions#get-information`, and about stripes that lie in its table | tells whether the stripes lie, in version 40 | the same | |
-| – | Selector 10 asks whether glyphs stand between pixels (`tt_instructions#get-information`) | always yes with ClearType, in version 40 | the same | |
+| `opentype/a-stretched-glyph` | `GETINFO` tells about turned and stretched glyphs (`tt_instructions#get-information`) | tells nothing about them | the same. It has one size for both directions | |
+| `opentype/a-font-with-axes` | It tells about axes from version 41 of a scaler on (`tt_instructions#get-information`) | tells in every version whether the font has axes | the same | |
+| `opentype/axes-without-gvar` | The same | the same | tells of no axis in a font without `gvar`, and `GETVARIATION` and the code 0x92 stop the program there. Why is open | `skrifa` |
+| `opentype/stripes-above-each-other` | Selector 8 asks about smoothing up and down in the prose of `tt_instructions#get-information`, and about stripes that lie in its table | tells whether the stripes lie, in version 40 | the same | |
+| `opentype/places-between-pixels` | Selector 10 asks whether glyphs stand between pixels (`tt_instructions#get-information`) | always yes with ClearType, in version 40 | the same | |
 | `opentype/the-place-on-an-axis` | `GETVARIATION` came with version 42 (`tt_instructions#get-variation`) | has it in every version for a font with axes | the same | |
 | `opentype/an-instruction-without-a-name` | No code is for the instruction 0x92 | has it for a font with axes, and it gives 17 | the same | |
 | `opentype/a-code-that-does-nothing` | 0x7F, `AA`, is no longer supported (`tt_instructions#adjust-angle`) | takes a number and does nothing | does nothing | |
@@ -511,10 +511,10 @@ Programs, and how glyphs are drawn:
 
 | Case | What the text says | FreeType | skrifa | Not yet here |
 |---|---|---|---|---|
-| – | `INSTCTRL` with selector 2 has the programs of glyphs begin with the default values, and with selector 1 they don't run (`tt_instructions#instruction-execution-control`) | as the text says for the first glyph behind the control value program. From the second one on it also forgets selector 1, and that the font knows ClearType | as the text says | |
-| – | `INSTCTRL` with selector 3 tells in the program of a glyph that this one knows ClearType, and that is forgotten where the program ends | counts for the parts of a composite glyph that come behind it as well | as the text says, so that nothing goes across in the second part (below) | |
-| – | The same | version 40: with 0 for that the glyph is one of an old font (below) in black and white, too | the same | |
-| – | – | has not done `IUP` any more behind `INSTCTRL` with selector 3, so that points can go up again (below) | has done it | |
+| `opentype/glyphs-that-are-not-to-be-fitted` | `INSTCTRL` with selector 2 has the programs of glyphs begin with the default values, and with selector 1 they don't run (`tt_instructions#instruction-execution-control`) | as the text says for the first glyph behind the control value program. From the second one on it also forgets selector 1, and that the font knows ClearType | as the text says | |
+| `opentype/a-part-that-knows-stripes` | `INSTCTRL` with selector 3 tells in the program of a glyph that this one knows ClearType, and that is forgotten where the program ends | counts for the parts of a composite glyph that come behind it as well | as the text says, so that nothing goes across in the second part (below) | |
+| `opentype/a-glyph-of-an-old-font` | The same | version 40: with 0 for that the glyph is one of an old font (below) in black and white, too | the same | |
+| `opentype/an-interpolation-that-begins-again` | – | has not done `IUP` any more behind `INSTCTRL` with selector 3, so that points can go up again (below) | has done it | |
 | `opentype/an-old-font-with-stripes` | With ClearType an old font keeps what it does, but for some instructions along the finer grid (`cleartype#backwards-compatible-cleartype` and the sections behind it) | version 40: in an old font nothing goes across at all. Version 35 has no ClearType | the same as version 40 | |
 | `opentype/a-move-behind-both-interpolations` | The same | version 40: once `IUP` has run in both directions nothing goes up or down | the same | |
 | `opentype/a-shift-beside-the-twilight-zone` | The exceptions and `SHPIX` move only points that were touched (`cleartype#deltap-and-shpix`) | version 40: those that were touched up or down, or any of a composite glyph; with the twilight zone in `zp0`, `zp1` or `zp2` `SHPIX` moves all | the same | |
@@ -534,7 +534,7 @@ Programs, and how glyphs are drawn:
 | `opentype/the-height-of-the-upper-side` | The same | as the text says, and then to a whole pixel | the third and the fourth one of a glyph without points do not go along with `gvar` | |
 | `opentype/a-control-value-between-units` | The deltas of `cvar` are added to control values as they come (`cvar#`) | cuts a control value to a whole unit then | rounds it to a 64th of a unit | |
 | `opentype/two-bytes-for-control-values` | The data of a variation are as long as they have to be (`otvarcommonformats#packed-deltas`) | a font whose `cvar` has less than 4 bytes of data for a variation has no glyph at an instance | as the text says | `freetype`, `freetype-35` |
-| – | The deltas of `cvar` count by where an instance is (`cvar#`) | as the text says | in a font without `gvar` they count whole at every place, also in the font as it is. Why is open | `skrifa` |
+| `opentype/control-values-without-gvar` | The deltas of `cvar` count by where an instance is (`cvar#`) | as the text says | in a font without `gvar` they count whole at every place, also in the font as it is. Why is open | `skrifa` |
 
 ## OpenType, laying out text
 
@@ -551,7 +551,6 @@ What HarfBuzz 15.2.0 does otherwise than OpenType 1.9.1 and Microsoft's pages ab
 | – | Characters are mirrored by OpenType's own list, which has the 362 pairs of Unicode 5.1 and doesn't change (`ompl#`) | by the 438 pairs of Unicode 18, also in a line that goes up | `mirrorOf?`, `mirrors`: `mirrored_by_unicode`, `in-house/rotation/4` |
 | – | The page of each script has the order in which its features are applied; ligatures and `calt` come together (`script-standard#shaping-engine`) | other stages for each model: in Arabic `calt` comes before the ligatures, in a font without `rclt`; `liga` comes with what a user asks for; vertical text in Arabic letters has no forms. In a sequence a lookup passes over `U+200D`, and around one over `U+200C`, but for the features of syllables | `staging?`: `in-house/arabic-feature-order/1` |
 | – | A lookup sees every glyph that its flags don't leave out (`chapter2#lookup-table`) | It also passes over characters with Default_Ignorable_Code_Point, but the fillers of Hangul and the controls of shorthand are seen, and Mongolian's selectors and the tags hide in `GPOS` alone | `veils`: `in-house/indic-joiners/7` |
-| – | "The use of multiple substitution for deletion of an input glyph is prohibited" (`gsub#lookup-type-2-subtable-multiple-substitution`) | A sequence of no glyphs deletes the glyph | `Manner.deletes`: `a_glyph_that_goes_away`, `in-house/use-javanese/3` |
 
 ### Characters
 
@@ -603,11 +602,44 @@ What HarfBuzz 15.2.0 does otherwise than OpenType 1.9.1 and Microsoft's pages ab
 |---|---|---|---|
 | – | "Layout cancels the width of a mark" with the feature `dist` or before `GPOS` (`script-use#positional-feature-application-gpos:7`) | A mark loses its width behind `GPOS`, with whatever was added to it, but in the Universal engine and Myanmar before. In a font without `GPOS` it goes back by its width. Without `GDEF` only characters of the category `Mn` are marks | `marksLoseWidthsLate`, `marksGoBack`, `isMark`: `widths_of_marks_last`, `in-house/use-syllable/14`, `in-house/glyph-props-no-gdef/1` |
 | – | A mark that no lookup places stays where it is | In a font without `GPOS` it is put above or below its letter by the boxes of the two and by its class, a sixteenth of an em away | `placesMarks`: `in-house/fallback-positioning/2` |
-| – | A mark is put on an anchor of its base, wherever that is in the end (`gpos#lookup-type-4-subtable-mark-to-base-attachment-positioning`) | It follows its base along the line. Across the line it goes with what the base had been moved by when the mark was attached, but for a base that `curs` moved | `attachesAtOnce`: `in-house/khmer-misc/46` |
-| – | Two joined glyphs stand with their points on each other (`gpos#lookup-type-3-subtable-cursive-attachment-positioning`) | Both also end at the joint, so that the line gets shorter. One that a second lookup joins again turns its chain round | `cutsAtJoints`: `in-house/cursive-positioning/1` |
-| – | Glyphs that came of one glyph are glyphs like others | A mark hangs on any of them that the lookup covers, the last one first, and marks on two components of a ligature neither become one nor stand on each other | `positioningManner`: `in-house/ligature-id/37` |
 | – | `kern` counts in every font whose `GPOS` has no kerning (`recom#kern-table:2`), and changes the space behind the first glyph | only in the standard model, Arabic, Syriac, Hebrew, Thaana and Hangul, half on each of the two glyphs. In a vertical line its values count upwards, so one below 0 moves two glyphs apart, and one above 0 closer together (`kern#format-0` has it the other way round) | `usesKern`, `apple.kern.isSplit`, `apple.kern.isUpwards`: `in-house/per-script-kern-fallback/14`, `in-house/fallback-positioning/4`, `kerning_of_a_vertical_line` |
 | – | A vertical line has the advances of `vmtx`, and the glyphs their places by `VORG` or their top side bearings (`vorg#`) | A glyph stands half of its width to the left. In a font without `vmtx` each has the height from the ascender to the descender, and stands in the middle of it | `hasVerticalOrigins`: `in-house/kern-vertical/1` |
+
+### Lookups
+
+Each has a small font, and its field of `Fonts.Layout.Profile`, `Manner` or `Setting` in parentheses. They were found by asking HarfBuzz for texts in fonts with random rules (`fonts/texts`), and then with a font for each question that was left.
+
+| Case | What the text says | What HarfBuzz does | Not yet here |
+|---|---|---|---|
+| `opentype/two-joined-glyphs` | Two joined glyphs stand with their points on each other (`gpos#lookup-type-3-subtable-cursive-attachment-positioning`) | Both also end at the joint, so that the line gets shorter (`cutsAtJoints`) | |
+| `opentype/a-joint-in-a-context` | A glyph is joined with "the following glyph" (`gpos#lookup-type-3-subtable-cursive-attachment-positioning`) | with the one before it, which makes a difference where a context names one glyph (`joinsBackwards`) | |
+| `opentype/a-joint-over-another-one` | Nothing of a glyph that two lookups join (`docs/open-points.md`) | The chain of the glyph that is joined again turns round, up to the glyph that it hangs on from then on (`turnRound`) | |
+| `opentype/a-letter-that-hangs-on-its-mark` | Nothing of two glyphs that hang on each other | The one that the other hangs on from now on is free, and stands on the line again (`attachesAtOnce`) | |
+| `opentype/a-chain-of-seventy` | Every two joined glyphs have their points on each other | goes 64 steps along a chain, and the glyph at which they end stays where it is by then (`mostChain?`) | |
+| `opentype/a-mark-on-a-joined-letter` | A mark is put on an anchor of its base, wherever that is in the end (`gpos#lookup-type-4-subtable-mark-to-base-attachment-positioning`) | It follows its base along the line. Across the line it goes with where the base was when the mark was attached (`attachesAtOnce`) | |
+| `opentype/a-base-that-is-passed-over` | Glyphs that the flags of a lookup leave out are as though they "were not present" (`chapter2#lookup-table`) | The search for what a mark is on passes over marks and nothing else, whatever the flags say (`seesBases`) | |
+| `opentype/a-mark-behind-a-letter-that-is-passed-over` | The mark that carries another one is the glyph before it, "skipping glyphs according to LookupFlags" (`gpos#lookup-type-6-subtable-mark-to-mark-attachment-positioning`) | Of the flags only the class of marks and the set of marks count, so there can be no letter between the two (`seesBases`) | |
+| `opentype/a-letter-that-carries-a-mark` | The second coverage table says what carries a mark (`gpos#lookup-type-6-subtable-mark-to-mark-attachment-positioning`) | only a glyph that is a mark by its class does (`needsMarks`) | |
+| `opentype/a-mark-on-the-first-part` | A mark is on "the preceding base glyph" (`gpos#lookup-type-4-subtable-mark-to-base-attachment-positioning`) | Of several glyphs that came of one it is on the last one that the subtable knows (`passesParts`) | |
+| `opentype/a-mark-on-a-part-by-the-second-subtable` | The subtables of a lookup are tried one after the other (`chapter2#lookup-table`) | What the first one of them found before a mark counts for the others as well, also when they know another part (`Page.found?`) | |
+| `opentype/two-marks-on-parts` | The same | And it counts for the next marks up to the next letter | |
+| `opentype/marks-on-two-components` | The mark that carries another one is the glyph before it (`gpos#lookup-type-6-subtable-mark-to-mark-attachment-positioning`) | not when the two are on two components of a ligature, or one of them on a component and the other one on none (`keepsComponents`) | |
+| `opentype/a-context-over-two-components` | A sequence is one of glyphs (`chapter2#common-formats-for-contextual-lookup-subtables`) | Such marks are in no sequence together, neither of a context nor of a ligature, but where the lookup leaves out the ligature that they are on (`keepsComponents`) | |
+| `opentype/a-ligature-with-the-parts-of-a-letter` | A client has to "keep track of the component associated with the mark" (`gpos#lookup-type-5-subtable-mark-to-ligature-attachment-positioning`) | The glyphs that came of one letter are one component together (`countsLetters`) | |
+| `opentype/a-letter-with-its-mark-as-a-ligature` | The same | A letter that became one glyph with its own marks is one component (`countsLetters`) | |
+| `opentype/a-letter-inside-of-a-ligature` | The same, and it is said of marks | A letter that the lookup passed over is on the component before it, too, and so makes no sequence with a mark that is on none (`countsLetters`) | |
+| `opentype/a-letter-and-a-mark-without-classes` | In a font without classes of glyphs a client has to "define and maintain" them (`gdef#overview`), and not how. Here a glyph that several were made into is a ligature | A letter with its own marks stays a base glyph (`countsLetters`) | |
+| `opentype/a-ligature-of-one-glyph` | The same | A glyph that becomes a ligature alone keeps its class (`countsLetters`) | |
+| `opentype/a-sequence-of-no-glyphs` | "The use of multiple substitution for deletion of an input glyph is prohibited" (`gsub#lookup-type-2-subtable-multiple-substitution`) | deletes the glyph, and looks at the one that comes into its place next (`deletes`) | |
+| `opentype/a-context-whose-glyph-goes-away` | The lookups of a context are for the glyphs of its sequence (`chapter2#sequence-lookup-record`) | When the last one of these goes away, the next glyph of the text has its place (`deletes`) | |
+| `opentype/a-ligature-beyond-its-context` | A lookup goes on behind the sequence of a context (`chapter2#lookup-table`) | When a ligature took in more glyphs than that sequence has, it goes on with the ligature (`nested`) | |
+| `opentype/a-reverse-lookup-in-a-context` | A context can name every lookup (`chapter2#sequence-lookup-record`) | One that goes from the end of a text to its start does nothing there (`lacksReverseInside`) | |
+| `opentype/a-set-of-marks-that-the-font-lacks` | "Only glyphs in the specified mark glyph set are processed" of all marks (`chapter2#lookup-table`), and a set that is not there has none | as though the lookup named no set (`forgivesSets`) | |
+| `opentype/one-lookup-of-two-features` | The value of a feature says which one of several forms is asked for (`gsub#lookup-type-3-subtable-alternate-substitution`), and nothing of two features with one lookup. Here the greatest value counts | The value is made of the bits of both features, and no form has such a number (`sharesBits`) | |
+| `opentype/a-feature-without-room` | A feature that is asked for is applied | All features with values or parts of their own share 27 bits, at most eight for each, and one that finds no room is off (`sharesBits`) | |
+| `opentype/a-feature-for-a-part-of-a-letter` | A feature is applied to the characters that it is asked for | to the glyphs whose numbers of their clusters are in that part, so that a mark goes with its letter where it has the number of that (`usersDecide`) | |
+| `opentype/a-joiner-that-gets-a-width` | Nothing of characters that nobody sees. Here they have no width, and lookups can give them one | They lose their widths behind `GPOS`, with whatever was added to them, and their places along the line (`hidesLate`) | |
+| `opentype/a-joiner-under-a-mark` | A lookup sees every glyph that its flags don't leave out (`chapter2#lookup-table`) | For `mark` and `mkmk` a lookup sees joiners, and for other features it passes over them. Where several features have it, those count that nobody has off (`isOff`) | |
 
 ## Apple's TrueType manual
 

@@ -15,7 +15,11 @@
  *
  * `"picture|<path>|<glyph>|<pixels per em>"`: the size of the PNG of a glyph, of `sbix` or of `CBDT`, and where it is in units of the font: its left edge, its upper edge, its width and its height; or null.
  *
- * `"color|<path>|<glyph>|<x>|<y>"`: the color of a color glyph at a point by HarfBuzz's own rasterizer, in 255ths and multiplied by alpha; or null. */
+ * `"color|<path>|<glyph>|<x>|<y>"`: the color of a color glyph at a point by HarfBuzz's own rasterizer, in 255ths and multiplied by alpha; or null.
+ *
+ * `"shape|<path>|<which font of a collection>|<before>|<text>|<after>|<direction>|<script>|<language>|<features>|<axes>|<cluster level>|<flags>|<pixels per em>|<65536ths of a point>|<width>|<height>"`: what
+ * becomes of a text: its direction, and for each glyph its number, its name, its cluster, how far it is moved across and up, and how far the pen goes across and up, for an em as large as the last two
+ * numbers, or as the font has it where they are 0. Characters are numbers with commas, a feature is `<tag>:<value>:<first>:<last, or -1>`, an axis `<tag>:<65536ths>`; what is empty HarfBuzz guesses. */
 
 #include "hb-ot.h"
 #include "hb.h"
@@ -308,6 +312,73 @@ static std::string color_at(const std::vector<std::string> &asked) {
   return out;
 }
 
+static std::vector<hb_codepoint_t> characters(const std::string &s) {
+  std::vector<hb_codepoint_t> all;
+  if (s.empty()) return all;
+  for (const std::string &one : split(s, ',')) all.push_back((hb_codepoint_t)strtoul(one.c_str(), nullptr, 10));
+  return all;
+}
+
+static std::string shaped(const std::vector<std::string> &asked) {
+  hb_blob_t *blob = hb_blob_create_from_file(asked[1].c_str());
+  hb_face_t *face = hb_face_create(blob, (unsigned)atoi(asked[2].c_str()));
+  hb_font_t *font = hb_font_create(face);
+  int width = atoi(asked[15].c_str()), height = atoi(asked[16].c_str());
+  if (width && height) hb_font_set_scale(font, width, height);
+  unsigned ppem = (unsigned)atoi(asked[13].c_str());
+  hb_font_set_ppem(font, ppem, ppem);
+  hb_font_set_ptem(font, (float)(atof(asked[14].c_str()) / 65536));
+  std::vector<hb_variation_t> axes;
+  for (const std::string &one : split(asked[10], ',')) {
+    if (one.empty()) continue;
+    std::vector<std::string> own = split(one, ':');
+    axes.push_back({hb_tag_from_string(own[0].c_str(), -1), (float)(atof(own[1].c_str()) / 65536)});
+  }
+  hb_font_set_variations(font, axes.data(), (unsigned)axes.size());
+  std::vector<hb_feature_t> features;
+  for (const std::string &one : split(asked[9], ',')) {
+    if (one.empty()) continue;
+    std::vector<std::string> own = split(one, ':');
+    // characters have their numbers from the first one before the text on
+    unsigned more = (unsigned)characters(asked[3]).size(), start = (unsigned)atoi(own[2].c_str());
+    unsigned end = own[3] == "-1" ? HB_FEATURE_GLOBAL_END : (unsigned)atoi(own[3].c_str()) + more;
+    features.push_back({hb_tag_from_string(own[0].c_str(), -1), (uint32_t)atoi(own[1].c_str()), start || end != HB_FEATURE_GLOBAL_END ? start + more : 0, end});
+  }
+  std::vector<hb_codepoint_t> before = characters(asked[3]), text = characters(asked[4]), after = characters(asked[5]), all = before;
+  all.insert(all.end(), text.begin(), text.end());
+  all.insert(all.end(), after.begin(), after.end());
+  hb_buffer_t *buffer = hb_buffer_create();
+  hb_buffer_set_cluster_level(buffer, (hb_buffer_cluster_level_t)atoi(asked[11].c_str()));
+  hb_buffer_set_flags(buffer, (hb_buffer_flags_t)atoi(asked[12].c_str()));
+  hb_buffer_add_codepoints(buffer, all.data(), (int)all.size(), (unsigned)before.size(), (int)text.size());
+  if (!asked[6].empty()) hb_buffer_set_direction(buffer, hb_direction_from_string(asked[6].c_str(), -1));
+  if (!asked[7].empty()) hb_buffer_set_script(buffer, hb_script_from_string(asked[7].c_str(), -1));
+  if (!asked[8].empty()) hb_buffer_set_language(buffer, hb_language_from_string(asked[8].c_str(), -1));
+  hb_buffer_guess_segment_properties(buffer);
+  const char *shapers[] = {"ot", nullptr};
+  std::string out = "null";
+  if (hb_shape_full(font, buffer, features.data(), (unsigned)features.size(), shapers)) {
+    unsigned count = 0;
+    const hb_glyph_info_t *infos = hb_buffer_get_glyph_infos(buffer, &count);
+    const hb_glyph_position_t *places = hb_buffer_get_glyph_positions(buffer, &count);
+    out = std::string("{\"direction\":\"") + hb_direction_to_string(hb_buffer_get_direction(buffer)) + "\",\"unitsPerEm\":" + std::to_string(hb_face_get_upem(face)) + ",\"glyphs\":[";
+    for (unsigned i = 0; i < count; i++) {
+      char name[128];
+      hb_font_glyph_to_string(font, infos[i].codepoint, name, sizeof name);
+      std::string own;
+      for (const char *c = name; *c; c++) own += *c == '"' || *c == '\\' ? std::string("\\") + *c : std::string(1, *c);
+      out += std::string(i ? "," : "") + "[" + std::to_string(infos[i].codepoint) + ",\"" + own + "\"," + std::to_string((long)infos[i].cluster - (long)before.size()) + "," + std::to_string(places[i].x_offset) + "," +
+             std::to_string(places[i].y_offset) + "," + std::to_string(places[i].x_advance) + "," + std::to_string(places[i].y_advance) + "]";
+    }
+    out += "]}";
+  }
+  hb_buffer_destroy(buffer);
+  hb_font_destroy(font);
+  hb_face_destroy(face);
+  hb_blob_destroy(blob);
+  return out;
+}
+
 int main() {
   hb_paint_funcs_t *funcs = paint_funcs();
   hb_draw_funcs_t *drawn = draw_funcs();
@@ -326,6 +397,7 @@ int main() {
     else if (asked[0] == "lines" && asked.size() == 3) answer = lines(asked);
     else if (asked[0] == "picture" && asked.size() == 4) answer = picture(asked);
     else if (asked[0] == "color" && asked.size() == 5) answer = color_at(asked);
+    else if (asked[0] == "shape" && asked.size() == 17) answer = shaped(asked);
     else return 2;
     puts(answer.c_str());
     fflush(stdout);

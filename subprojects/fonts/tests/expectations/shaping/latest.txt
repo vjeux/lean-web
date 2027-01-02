@@ -23,7 +23,6 @@ fail: glyphs are missing
   text-rendering-tests/SHKNDA-3/32
 
 fail: other advances and other places
-  in-house/cursive-positioning/5
   in-house/myanmar-zawgyi/1
   in-house/nested-mark-filtering-sets/1
   in-house/nested-mark-filtering-sets/2
@@ -90,10 +89,6 @@ fail: other places
   in-house/arabic-stch/47
   in-house/arabic-stch/6
   in-house/fallback-positioning/1
-  in-house/mark-attachment/2
-  in-house/mark-attachment/31
-  in-house/mark-attachment/4
-  in-house/mark-attachment/5
   text-rendering-tests/SHLANA-2/8
 
 fail: other places, in vertical text
@@ -138,7 +133,6 @@ fail: there are too many glyphs
   in-house/indic-syllable/15
   in-house/indic-zero-context/3
   in-house/khmer-misc/92
-  in-house/ligature-id/36
   in-house/use-syllable/21
   text-rendering-tests/SHLANA-1/25
   text-rendering-tests/SHLANA-1/26

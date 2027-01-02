@@ -13,6 +13,8 @@ use conformance::{Case, Cause, GIVEN, Given, Inputs, Suite, Verdict};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
+use crate::engines::worker;
+
 pub struct Shaping;
 
 const DIRECTORY: &str = "test/shape/data";
@@ -38,16 +40,16 @@ struct Expected {
 }
 
 /// Two numbers as a fraction, and a glyph as the Lean program has it: its number, its name, its cluster, where it is moved to, and how far the pen goes on.
-type Fraction = (i64, i64);
-type Placed = (u32, String, u32, Fraction, Fraction, Fraction);
+pub type Fraction = (i64, i64);
+pub type Placed = (u32, String, u32, Fraction, Fraction, Fraction);
 
 /// What the Lean program says.
 #[derive(Debug, Deserialize)]
-struct Answer {
+pub struct Answer {
     direction: String,
     #[serde(rename = "unitsPerEm")]
     units_per_em: i64,
-    glyphs: Vec<Placed>,
+    pub glyphs: Vec<Placed>,
 }
 
 /// A glyph as a test has it.
@@ -359,7 +361,7 @@ fn case(directory: &Path, line: &str) -> Result<Result<(Value, Expected), String
         request["language"] = json!("en");
     }
     // Any glyphs are right here, and the test is whether it comes to an end.
-    if expected.glyphs == "*" {
+    if expected.glyphs == "*" && !directory.as_os_str().is_empty() {
         request["whether"] = json!("ends");
     }
     Ok(Ok((request, expected)))
@@ -477,9 +479,86 @@ fn judged(answer: &Answer, expected: &Expected, glyphs: &[Glyph]) -> Option<Stri
         .then(|| format!("{}{}", wrong.join(" and "), if is_vertical { ", in vertical text" } else { "" }))
 }
 
-/// `shape`: the tests whose names begin so, with what the library makes of each beside what is expected. `--all` shows those that pass, too.
+/// The question about a text to HarfBuzz itself (`harfbuzz_driver.cc`), for a font that stands at its path and at the size that is expected.
+pub fn question(request: &Value, size: Option<(i64, i64)>) -> String {
+    let list = |name: &str| {
+        let all = request[name].as_array().into_iter().flatten();
+        all.map(Value::to_string).collect::<Vec<_>>().join(",")
+    };
+    let word = |name: &str| request[name].as_str().unwrap_or_default().to_string();
+    let number = |name: &str| request[name].as_i64().unwrap_or_default();
+    let parts = |name: &str| -> Vec<String> {
+        let all = request[name].as_array().into_iter().flatten();
+        let one = |own: &Value| {
+            let own = own.as_array().into_iter().flatten();
+            let own = own.map(|part| part.as_str().map_or_else(|| part.to_string(), str::to_string));
+            own.map(|part| if part == "null" { "-1".to_string() } else { part }).collect::<Vec<_>>().join(":")
+        };
+        all.map(one).collect()
+    };
+    let mut flags = 0;
+    flags |= i64::from(request["begins"] == true) | (2 * i64::from(request["ends"] == true));
+    flags |= match request["ignorables"].as_str() {
+        Some("keep") => 4,
+        Some("remove") => 8,
+        _ => 0,
+    };
+    let (width, height) = size.unwrap_or_default();
+    [
+        "shape".to_string(),
+        word("of"),
+        number("index").to_string(),
+        list("before"),
+        list("shape"),
+        list("after"),
+        word("direction"),
+        word("script"),
+        word("language"),
+        parts("features").join(","),
+        parts("axes").join(","),
+        number("clusters").to_string(),
+        flags.to_string(),
+        number("size").to_string(),
+        number("points").to_string(),
+        width.to_string(),
+        height.to_string(),
+    ]
+    .join("|")
+}
+
+/// What HarfBuzz gives, in the form of our program: each glyph has its place on the line, as a fraction of an em.
+pub fn theirs(answer: &Value, size: Option<(i64, i64)>) -> Result<Answer> {
+    let direction = answer["direction"].as_str().context("HarfBuzz has laid out nothing")?.to_string();
+    let units_per_em = answer["unitsPerEm"].as_i64().context("no units")?;
+    let size = size.unwrap_or((units_per_em, units_per_em));
+    let is_vertical = matches!(direction.as_str(), "ttb" | "btt");
+    let (mut pen, mut glyphs) = ((0, 0), Vec::new());
+    for own in answer["glyphs"].as_array().context("no glyphs")? {
+        let n = |k: usize| own[k].as_i64().with_context(|| format!("no number in {own}"));
+        let (x, y) = (pen.0 + n(3)?, pen.1 + n(4)?);
+        let advance =
+            if is_vertical { (-n(6)? * units_per_em, size.1) } else { (n(5)? * units_per_em, size.0) };
+        let name = own[1].as_str().unwrap_or_default();
+        let name = if name.starts_with("gid") { String::new() } else { name.to_string() };
+        glyphs.push((
+            u32::try_from(n(0)?)?,
+            name,
+            u32::try_from(n(2)?)?,
+            (x * units_per_em, size.0),
+            (y * units_per_em, size.1),
+            advance,
+        ));
+        pen = (pen.0 + n(5)?, pen.1 + n(6)?);
+    }
+    Ok(Answer { direction, units_per_em, glyphs })
+}
+
+/// `shape`: the tests whose names begin so, with what the library makes of each beside what is expected. `--all` shows those that pass, too, `--harfbuzz` what HarfBuzz itself makes of each, and
+/// `--standard` what the texts say. `--lines` takes its tests from the input in place of those of HarfBuzz, one on each line, with `*` for glyphs that nobody expects; its fonts are there from the
+/// root of the checkout.
 pub fn show(arguments: &[String]) -> Result<()> {
-    let is_all = arguments.iter().any(|word| word == "--all");
+    let has_lines = arguments.iter().any(|word| word == "--lines");
+    let is_all = has_lines || arguments.iter().any(|word| word == "--all");
     let names: Vec<&String> = arguments.iter().filter(|word| !word.starts_with("--")).collect();
     let root = Path::new("external/harfbuzz")
         .read_dir()?
@@ -487,9 +566,29 @@ pub fn show(arguments: &[String]) -> Result<()> {
         .filter(|path| path.is_dir())
         .max()
         .context("no HarfBuzz in external")?;
-    let mut cases = read(&root.canonicalize()?)?.0;
-    for text in TEXTS {
-        cases.extend(given(&Path::new(PROFILES).join(text), text)?);
+    let mut cases = Vec::new();
+    if has_lines {
+        for (at, line) in std::io::stdin().lines().enumerate() {
+            let line = line?;
+            if line.trim().is_empty() || line.starts_with('#') {
+                continue;
+            }
+            match case(Path::new(""), &line)? {
+                Ok((request, expected)) => {
+                    cases.push(Case {
+                        id: format!("line {}", at + 1),
+                        request,
+                        expected: serde_json::to_value(expected)?,
+                    });
+                }
+                Err(why) => println!("line {}: {why}", at + 1),
+            }
+        }
+    } else {
+        cases = read(&root.canonicalize()?)?.0;
+        for text in TEXTS {
+            cases.extend(given(&Path::new(PROFILES).join(text), text)?);
+        }
     }
     let cases: Vec<Case> = cases
         .into_iter()
@@ -501,17 +600,29 @@ pub fn show(arguments: &[String]) -> Result<()> {
         .spawn()
         .context("the program is built with `lake build lean-web-fonts`")?;
     let mut input = child.stdin.take().context("no input")?;
-    let requests: Vec<String> = cases.iter().map(|case| case.request.to_string()).collect();
+    let has_standard = arguments.iter().any(|word| word == "--standard");
+    let mut requests: Vec<String> = cases.iter().map(|case| case.request.to_string()).collect();
+    if has_standard {
+        // behind them the same of the texts
+        requests.extend(cases.iter().map(|case| {
+            let mut request = case.request.clone();
+            request["client"] = json!("standard");
+            request.to_string()
+        }));
+    }
     let writer = std::thread::spawn(move || requests.iter().try_for_each(|line| writeln!(input, "{line}")));
     let output = std::io::BufReader::new(child.stdout.take().context("no output")?);
     let answers: Vec<Value> =
         output.lines().map(|line| Ok(serde_json::from_str(&line?)?)).collect::<Result<_>>()?;
     let _ = writer.join();
     child.wait()?;
+    let has_harfbuzz = arguments.iter().any(|word| word == "--harfbuzz");
+    let mut harfbuzz = if has_harfbuzz { Some(worker(crate::engines::harfbuzz(&root)?)) } else { None };
+    let mut kinds: std::collections::BTreeMap<&str, usize> = std::collections::BTreeMap::new();
     let (mut passed, mut failed) = (0, 0);
     for (k, case) in cases.iter().enumerate() {
         let answer = answers.get(k).cloned().unwrap_or(Value::Null);
-        let why = Shaping.judge(case, &answer).why;
+        let why = if has_lines { String::new() } else { Shaping.judge(case, &answer).why };
         if why.is_empty() {
             passed += 1
         } else {
@@ -536,7 +647,7 @@ pub fn show(arguments: &[String]) -> Result<()> {
             .map(|(name, value)| format!("{name}={value}"))
             .collect();
         let font = case.request["of"].as_str().and_then(|path| path.rsplit('/').next()).unwrap_or_default();
-        let own = Answer::deserialize(&answer).map(|own| {
+        let shown = |own: &Answer| {
             let glyphs = own.glyphs.iter().map(|g| {
                 let at = |(a, b): (i64, i64)| (a as f64 / b as f64 * 100.0).round() / 100.0;
                 format!(
@@ -549,6 +660,12 @@ pub fn show(arguments: &[String]) -> Result<()> {
                 )
             });
             glyphs.collect::<Vec<_>>().join("|")
+        };
+        let ours = Answer::deserialize(&answer);
+        let own = ours.as_ref().map(shown);
+        let standard = answers.get(cases.len() + k).filter(|_| has_standard).map(|answer| {
+            let own = Answer::deserialize(answer).map(|own| shown(&own));
+            own.unwrap_or_else(|_| answer.to_string())
         });
         println!(
             "{}: {}\n  {font} {} {}\n  - {}\n  + [{}]",
@@ -559,8 +676,63 @@ pub fn show(arguments: &[String]) -> Result<()> {
             case.expected["glyphs"].as_str().unwrap_or_default(),
             own.unwrap_or_else(|_| answer.to_string())
         );
+        if let Some(standard) = standard {
+            println!("  s [{standard}]");
+        }
+        let Some(harfbuzz) = &mut harfbuzz else { continue };
+        let expected = Expected::deserialize(&case.expected)?;
+        // such a test only asks whether it comes to an end
+        if expected.glyphs == "*" && !has_lines {
+            continue;
+        }
+        let mut asked = case.request.clone();
+        // our own cases have their font in digits
+        if let Some(digits) = asked["font"].as_str() {
+            let bytes: Vec<u8> = (0..digits.len() / 2)
+                .map(|k| u8::from_str_radix(&digits[2 * k..2 * k + 2], 16))
+                .collect::<Result<_, _>>()
+                .with_context(|| format!("{}: no digits", case.id))?;
+            let path = Path::new("target").join(format!("shape-{}.ttf", std::process::id()));
+            std::fs::write(&path, bytes)?;
+            asked["of"] = json!(path);
+        }
+        let line = question(&asked, expected.size);
+        let their: Value = crate::engines::answer(harfbuzz.ask(&line)?)?;
+        let kind = match theirs(&their, expected.size) {
+            Err(why) => {
+                println!("  h {why:#}");
+                "HarfBuzz lays out nothing"
+            }
+            Ok(their) => {
+                println!("  h [{}]", shown(&their));
+                if has_lines {
+                    continue;
+                }
+                let is_expected = judged(&their, &expected, &glyphs(&expected)?).is_none();
+                // the same glyphs, each within a unit of the size that is asked for
+                let is_ours = ours.is_ok_and(|ours| {
+                    let near = |a: Fraction, b: Fraction| {
+                        let of = |(n, d): Fraction| n as f64 / d as f64;
+                        let unit = expected.size.map_or(1.0, |(x, _)| ours.units_per_em as f64 / x as f64);
+                        (of(a) - of(b)).abs() <= 1.01 * unit * ours.glyphs.len().max(1) as f64
+                    };
+                    ours.glyphs.len() == their.glyphs.len()
+                        && ours.glyphs.iter().zip(&their.glyphs).all(|(a, b)| {
+                            (a.0, a.2) == (b.0, b.2) && near(a.3, b.3) && near(a.4, b.4) && near(a.5, b.5)
+                        })
+                });
+                match (is_expected, is_ours) {
+                    (true, _) => "HarfBuzz gives what the test expects",
+                    (false, true) => "HarfBuzz gives our glyphs, and not what the test expects",
+                    (false, false) => "HarfBuzz gives neither",
+                }
+            }
+        };
+        println!("  = {kind}");
+        *kinds.entry(kind).or_default() += 1;
     }
     println!("{passed} pass, {failed} do not");
+    kinds.iter().for_each(|(kind, count)| println!("{count:>5}  {kind}"));
     Ok(())
 }
 

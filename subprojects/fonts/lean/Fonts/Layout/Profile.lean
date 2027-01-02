@@ -66,6 +66,11 @@ structure Profile where
   /-- Whether what a user asks counts more than what the page of a script requires, and more than the place of a glyph: a feature for the start of a word is on for each letter then, or for none. In a part of
   the text it counts beside the place, and for the forms of letters that join in its place. -/
   usersDecide : Bool := false
+  /-- Whether all features of a glyph are one number of some bits, in which one that somebody asks for with a value above 1, or for a part of the text, has bits of its own, at most eight. Then a lookup that several features share
+  has the bits of all of them for its value, and one that finds no room is off. By the page of `salt` the value is "an index into the array" (`features_pt#tag-salt`), and nothing is said of several. -/
+  sharesBits : Bool := false
+  /-- Whether characters that nobody sees have the widths of their glyphs while `GPOS` goes over the text, and lose them, with their places along the line, only then. -/
+  hidesLate : Bool := false
   /-- Features that a user can't change after all, each with the name of its model. -/
   fixed : List (String × String) := []
   /-- By a script in small letters: how its letters get their forms. -/
@@ -96,9 +101,14 @@ structure Profile where
   usesKern : String → Bool := fun _ => true
   /-- What it does with Apple's tables, and with `kern`, which both have. By the page a value of `kern` changes the space behind the first of two glyphs, and one below 0 moves them "closer together" (`kern#format-0`). -/
   apple : Apple.Manner := {}
-  /-- Whether two joined glyphs both end at the joint (`Setting.cutsAtJoints`), and how marks follow their bases (`Setting.attachesAtOnce`). -/
+  /-- Whether two joined glyphs both end at the joint (`Setting.cutsAtJoints`), how marks follow their bases (`Setting.attachesAtOnce`), and which two glyphs a cursive lookup joins (`Setting.joinsBackwards`). -/
   cutsAtJoints : Bool := false
   attachesAtOnce : Bool := false
+  joinsBackwards : Bool := false
+  /-- Whether a lookup whose set of marks the font lacks is as one without a set (`Definitions.forgivesSets`). -/
+  forgivesSets : Bool := false
+  /-- How many steps it goes along a chain of glyphs that are attached to each other (`Page.settledWithin`). -/
+  mostChain? : Option Nat := none
   /-- Whether a character of vertical text is asked for as the one that Unicode has for its vertical form, in a font without the feature `vert`. -/
   hasVerticalForms : Bool := false
   /-- Whether a subscript Ro of Khmer goes before the base only as the first one and behind one other subscript at most. -/

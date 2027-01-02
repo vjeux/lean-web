@@ -10205,7 +10205,7 @@ source-sans-variable = "https://github.com/adobe-fonts/source-sans/releases/down
 
 [harfbuzz]
 title = "HarfBuzz, the shaping engine of browsers: its sources, and its tests with their fonts"
-used-by = ["conformance fonts/shaping", "conformance fonts/tables", "differential fonts/colors", "differential fonts/mathematics", "differential fonts/outlines", "differential fonts/rows", "readmes fonts"]
+used-by = ["conformance fonts/shaping", "conformance fonts/tables", "differential fonts/colors", "differential fonts/mathematics", "differential fonts/outlines", "differential fonts/rows", "differential fonts/texts", "readmes fonts"]
 latest = { tags = "https://github.com/harfbuzz/harfbuzz", pattern = "refs/tags/{version}\n" }
 
 [harfbuzz.versions."15.2.0"]

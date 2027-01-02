@@ -119,6 +119,8 @@ structure TextOptions where
   endsLine : Bool := false
   /-- Whether characters that nobody sees leave the line, or stay in it as a space without a width: that is for an application to choose (`script-buginese#terms`, "Format controls"). -/
   removesInvisible : Bool := false
+  /-- Whether they stay as what the font has for them, with the widths of their glyphs. -/
+  keepsInvisible : Bool := false
   /-- Whether Buginese, Javanese, Sinhala and Tibetan are shaped as their own pages have it, and not with the Universal engine (`Script.modelOf`). -/
   isOlder : Bool := false
   /-- How glyphs tell which characters they stand for (spec 064 FR16). -/
@@ -384,7 +386,7 @@ def verticalOriginOf (f : Font) (outlines? : Option Outlines) (instance_ : Coord
 which such a mark has none of: it goes with that of its letter. -/
 def withMarks (db : Database) (boxOf : Nat → Option Box) (hasOutlines : Bool) (goingBack : Spot → Spot) (widthOf : Nat → Read Rat) (d : Direction) (unitsPerEm : Nat) (page : Page) : Read Page := do
   -- a glyph that was deleted is no mark any more
-  let isMarkOf (db : Database) (x : Item) : Bool := isMarkOf db x.char && !x.isDeleted
+  let isMarkOf (db : Database) (x : Item) : Bool := isMarkOf db x.char && !x.isDeleted && !x.isLetter
   if !hasOutlines then
     -- letters whose boxes nobody knows: the marks behind them lose their widths alone
     let behind := (page.items.foldl (init := (#[], false)) fun (all, isBehind) x => let isMark := isMarkOf db x; (all.push (isBehind && isMark && db.generalCategory x.char = .Mn), isBehind || !isMark)).1
@@ -456,7 +458,7 @@ or from top to bottom.
 4. `GPOS`: every lookup of the features that are on, in the order of the font, on the widths of the glyphs in this instance. -/
 def Font.layout (f : Font) (instance_ : Coordinates) (text : List Nat) (o : TextOptions := {}) (db : Database := Unicode.reference) :
     Read (List PlacedGlyph) := do
-  let d ← definitionsOf f
+  let d := { ← definitionsOf f with forgivesSets := o.profile.forgivesSets }
   let scripts := o.profile.tagsOf (scriptTagsOf o.script) o.script
   let languages := languageTagsOf o.language
   let subs ← substitutions f d instance_ scripts languages
@@ -482,8 +484,8 @@ def Font.layout (f : Font) (instance_ : Coordinates) (text : List Nat) (o : Text
     let own := (List.range' x.cluster (x.last + 1 - x.cluster)).map fun k => places.getD k k
     { x with origin := own.foldl min (own.headD 0), cluster := own.foldl min (own.headD 0), last := own.foldl max 0, veil := o.profile.veils db x.char }
   -- what the user asks for a part of the text
-  let items := items.map fun x => o.parts.foldl (init := x) fun x (first, stop, tag, value) =>
-    if !(first ≤ x.cluster ∧ x.cluster < stop) then x else if o.profile.usersDecide then { x with asked := (Tag.of tag, value) :: x.asked } else x.set tag value
+  let items := if o.profile.usersDecide then items else items.map fun x => o.parts.foldl (init := x) fun x (first, stop, tag, value) =>
+    if first ≤ x.cluster ∧ x.cluster < stop then x.set tag value else x
   -- upright glyphs and those on their side have different features, where the client turns glyphs
   let items := if isVertical && o.turnsGlyphs && o.profile.default?.isNone then items.map fun x => x.set (Occasion.verticalOff db x.char) 0 else items
   -- what is for the ends of a line and for words in capitals
@@ -526,7 +528,8 @@ def Font.layout (f : Font) (instance_ : Coordinates) (text : List Nat) (o : Text
   let occasion := if o.profile.fixed.isEmpty then occasion else { occasion with asked := occasion.asked.filter fun (tag, _) => !o.profile.fixed.contains (shaper.name, tag) }
   let items := if o.profile.fixed.isEmpty then items else items.map fun x => { x with asked := x.asked.filter fun (own, _) => !o.profile.fixed.any fun (model, tag) => model = shaper.name && Tag.of tag = own }
   let asked? (tag : String) : Option Nat := if o.profile.usersDecide then occasion.says? tag else none
-  let subs := { subs with asked? }
+  let isOff (tag : String) : Bool := o.profile.usersDecide && occasion.value tag = 0 && (occasion.says? tag).isSome && o.parts.all (fun (_, _, own, value) => own ≠ tag || value = 0) && !Script.ofPlaces.contains tag
+  let subs := { subs with asked?, isOff }
   -- a dotted circle in a sequence that is forbidden
   let items := if o.profile.circlesForForbidden.contains shaper.name then
       (Script.Universal.apart db items).flatMap fun x =>
@@ -544,6 +547,23 @@ def Font.layout (f : Font) (instance_ : Coordinates) (text : List Nat) (o : Text
   let own := o.profile.of shaper
   let own ← if own.joinsUnlessMarked shaper.name && occasion.says? "mark" ≠ some 0 && (← pos.choices?.mapM fun c => return (← c.record? scripts).any (scriptTagsOf o.script |>.contains ·.scriptTag)).getD false && (← Shaping.tagsOf pos.choices? pos.language).contains "mark" then pure { own with composition := .throughParts, composesExcluded := fun _ => false } else pure own
   let items := normalized db own (shaper = .arabic) glyphOf (fun glyph c => d.classOf glyph (o.profile.isMark db c) false) items
+  -- a part of a text is of the numbers that its glyphs have by now: what a reader sees as one is asked for as one, and so are marks that changed their order
+  let starts := graphemes db text.toArray
+  let items := if !o.profile.usersDecide then items else
+    let isWhole := o.clusters.isMonotone && (o.clusters.isByGrapheme || turned?.isSome)
+    let ends := starts.zipIdx.foldl (init := (starts.map fun _ => 0)) fun ends (start, k) => ends.set! start k
+    let items := if !isWhole then items else items.map fun x =>
+      let (a, b) := (starts.getD x.cluster x.cluster, starts.getD x.last x.last)
+      { x with cluster := min a b, last := max (ends.getD a 0) (ends.getD b 0) }
+    let inText {α : Type} (all : List α) : List α := if turned?.isSome then all.reverse else all
+    let numbers := inText (o.clusters.numbers starts (inText (items.map fun x => (x.origin, x.cluster, x.last))))
+    -- marks that changed their order are of one number from now on, also when one of them goes away
+    let lasts := (items.zip numbers).foldl (init := Array.replicate (text.length + 1) 0) fun lasts (x, number) => lasts.modify number (max · x.last)
+    let items := if !o.clusters.isMonotone then items else (items.zip numbers).map fun (x, number) => { x with cluster := number, last := max x.last (lasts.getD number 0) }
+    let parts := o.parts.filter fun (_, _, tag, _) => !o.profile.fixed.contains (shaper.name, tag)
+    (items.zip numbers).map fun (x, number) =>
+      let own := parts.filter fun (first, stop, _) => first ≤ number && number < stop
+      { x with asked := (own.reverse.map fun (_, _, tag, value) => (Tag.of tag, value)) ++ x.asked }
   let items := if o.profile.replacesSpaces then items.map fun x => match if x.glyph = 0 then (standsFor x.char).bind glyphOf else none with
       | some glyph => { x with glyph, class_ := d.classOf glyph false false }
       | none => x
@@ -561,7 +581,19 @@ def Font.layout (f : Font) (instance_ : Coordinates) (text : List Nat) (o : Text
     (fun glyph => match f.horizontalMetrics.bind (·.get glyph) with | .ok m => m.advance ≠ 0 | .error _ => false) shaper
   let value (tag : String) : Nat := occasion.value tag
   let staging? := o.profile.staging? shaper.name isVertical there
-  let b : Buffer := { items := items.toArray, work := o.mostWork }
+  let fields? := if !o.profile.sharesBits then none else some <| ((("kern" :: there).eraseDups.mergeSort (· ≤ ·)).foldl (init := (([] : List (String × Nat × Nat)), 0)) fun (fields, next) tag =>
+    let parts := (o.parts.filter (·.2.2.1 = tag)).map (·.2.2.2)
+    let whole := occasion.value tag
+    -- the parts of a fraction have a bit of their own, whoever asks for them; one that nobody has on is none
+    let isFraction := ["frac", "numr", "dnom"].contains tag
+    if parts.isEmpty && whole ≤ 1 && !isFraction || tag = "rand" then (fields, next)
+    -- one that somebody has off in a part of the text, and nobody on anywhere, has none
+    else if whole = 0 && parts.all (· = 0) && !Script.ofPlaces.contains tag then ((tag, Script.bitsOfFeatures, 0) :: fields, next)
+    else
+      let size := min 8 ((parts.foldl max whole).log2 + 1)
+      if next + size ≤ Script.bitsOfFeatures then ((tag, next, size) :: fields, next + size) else ((tag, Script.bitsOfFeatures, 0) :: fields, next)).1
+  let subs := { subs with fields? }
+  let b : Buffer := { items := items.toArray, work := o.mostWork, isMonotone := o.clusters.isMonotone }
   let b ← match chains? with
     | some (chains, isExtended) => do
       let named ← match ← f.table? (.of "feat") with
@@ -655,10 +687,10 @@ def Font.layout (f : Font) (instance_ : Coordinates) (text : List Nat) (o : Text
     -- what `GPOS` adds to a width of 0 counts
     let isStretched := o.profile.stretchesInFront && x.classes.contains "stch"
     let own : Spot := if isVertical then { yAdvance := width } else { xAdvance := width }
-    return if isInvisible db x.char && !x.isMade || isStretched then ({} : Spot)
+    return if isInvisible db x.char && !x.isMade && !o.profile.hidesLate || isStretched then ({} : Spot)
       else if isMark && !o.profile.marksLoseWidthsLate shaper.name then goingBack own else own
-  let s : Setting := { definitions := d, direction, cutsAtJoints := o.profile.cutsAtJoints, attachesAtOnce := o.profile.attachesAtOnce, instance_, unitsPerEm := head.unitsPerEm, xPpem? := o.size?, yPpem? := o.size?
-                       pointOf }
+  let s : Setting := { definitions := d, direction, cutsAtJoints := o.profile.cutsAtJoints, attachesAtOnce := o.profile.attachesAtOnce, joinsBackwards := o.profile.joinsBackwards, instance_
+                       unitsPerEm := head.unitsPerEm, xPpem? := o.size?, yPpem? := o.size?, pointOf }
   -- glyphs whose own widths are fixed have no kerning unless somebody asks for it
   let alternates ← if o.profile.default?.isSome || occasion.kernsAlternates then pure [] else coveredBy pos (if isVertical then "vpal" else "palt")
   let items := if alternates.isEmpty || (occasion.says? kernTag).isSome then b.items else b.items.map fun x => if (Common.coverageIndex alternates x.glyph).isSome then x.set kernTag 0 else x
@@ -695,23 +727,25 @@ def Font.layout (f : Font) (instance_ : Coordinates) (text : List Nat) (o : Text
           | none => true
           | some tag =>
             let tag := tag.toString
-            let isAlways := needed tag && !["kern", "vkrn", "apkn", "vapk"].contains tag && (occasion.says? tag).isNone
+            let isAlways := occasion.default?.isNone && needed tag && !["kern", "vkrn", "apkn", "vapk"].contains tag && (occasion.says? tag).isNone
             Script.valueOf (fun tag => if isAlways then 1 else value tag) x tag asked? ≠ 0
-        positionAll s pos.steps isOn lookup page (.ofAll (tags.map fun | none => {} | some tag => o.profile.positioningManner tag.toString))
+        positionAll s pos.steps isOn lookup page (.ofAll ((tags.filter (·.all fun tag => !isOff tag.toString)).map fun | none => {} | some tag => o.profile.positioningManner tag.toString))
   let page := if marksHaveWidths || !o.profile.marksLoseWidthsLate shaper.name then page
     else { page with spots := (page.items.zip page.spots).map fun (x, p) => if x.class_ = Gdef.GlyphClass.markGlyph then goingBack p else p }
   -- marks in a font that places nothing
   let hasOutlines := outlines?.any fun | .none _ => false | _ => true
   let page ← if !o.profile.placesMarks scriptModel.name || !movesMarks then pure page
     else withMarks db (boxOf? outlines?) hasOutlines goingBack (fun glyph => if glyph ≥ count then pure 0 else do advance f instance_ metrics (← f.hvar?) outlines? false glyph) direction head.unitsPerEm page
-  let spots := page.settle direction
+  let page := if !o.profile.hidesLate || o.keepsInvisible || o.removesInvisible then page else
+    { page with spots := (page.items.zip page.spots).map fun (x, p) =>
+        if !isInvisible db x.char || x.isMade then p else if isVertical then { p with yPlacement := 0, yAdvance := 0 } else { p with xPlacement := 0, xAdvance := 0 } }
+  let spots := page.settle direction o.profile.mostChain?
   -- the pen goes along the line
   let space? := glyphOf 0x20
   -- a glyph that Apple's rules took away goes, and with it whatever width it has
-  let isGone (x : Item) : Bool := isDeleted x || isInvisible db x.char && !x.isMade && (o.removesInvisible || space?.isNone)
-  let glyphs := (page.items.toList.zip spots.toList).map fun (x, p) => if isInvisible db x.char && !x.isMade && !isDeleted x then ({ x with glyph := space?.getD x.glyph }, p) else (x, p)
+  let isGone (x : Item) : Bool := isDeleted x || !o.keepsInvisible && isInvisible db x.char && !x.isMade && (o.removesInvisible || space?.isNone)
+  let glyphs := (page.items.toList.zip spots.toList).map fun (x, p) => if !o.keepsInvisible && isInvisible db x.char && !x.isMade && !isDeleted x then ({ x with glyph := space?.getD x.glyph }, p) else (x, p)
   let inText {α : Type} (all : List α) : List α := if turned?.isSome then all.reverse else all
-  let starts := graphemes db text.toArray
   let starts := if shaper = .hangul && o.profile.hasSingleJamo then Script.wholeSyllables text.toArray starts else starts
   let numbers := inText (o.clusters.numbers starts (inText (glyphs.map fun (x, _) => (x.origin, x.cluster, x.last))))
   let glyphs := (glyphs.zip numbers).map fun ((x, p), cluster) => ({ x with cluster }, p)

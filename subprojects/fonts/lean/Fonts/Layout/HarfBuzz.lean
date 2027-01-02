@@ -268,13 +268,18 @@ def HarfBuzz.apple : Apple.Manner where
 
 /-- HarfBuzz 15.2.0. -/
 def Profile.harfBuzz : Profile where
-  staging? model isVertical there := some { stages := HarfBuzz.stages isVertical (there.contains "rclt") model, manner := fun tag => { HarfBuzz.manner model tag with keepsComponents := true, deletes := true } }
-  positioningManner tag := { passesJoiner := !["mark", "mkmk"].contains tag, keepsComponents := true, passesParts := true }
+  staging? model isVertical there := some { stages := HarfBuzz.stages isVertical (there.contains "rclt") model, manner := fun tag => { HarfBuzz.manner model tag with keepsComponents := true, deletes := true, countsLetters := true, lacksReverseInside := true } }
+  positioningManner tag := { passesJoiner := !["mark", "mkmk"].contains tag, keepsComponents := true, passesParts := true, seesBases := true, needsMarks := true }
+  sharesBits := true
+  hidesLate := true
   veils := HarfBuzz.veil
   hasAllKhmerForms := true
   isLastKhmerFirst := true
   cutsAtJoints := true
   attachesAtOnce := true
+  joinsBackwards := true
+  forgivesSets := true
+  mostChain? := some 64
   hasVerticalForms := true
   hasOneRo := true
   hasOldRules := true

@@ -54,6 +54,9 @@ structure Setting where
   /-- Whether a mark follows its base only along the line, and across it goes with what the base had been moved by when the mark was attached. By the page a mark is put on an anchor of its base, wherever that
   is in the end (`gpos#lookup-type-4-subtable-mark-to-base-attachment-positioning`). -/
   attachesAtOnce : Bool := false
+  /-- Whether a cursive lookup at a glyph joins it with the one before it. The page joins a glyph with "the following glyph" (`gpos#lookup-type-3-subtable-cursive-attachment-positioning`), and either way a whole
+  line comes out the same; but a context names the one glyph at which the lookup is applied. -/
+  joinsBackwards : Bool := false
   /-- A point of the outline of a glyph at this size, in font units. -/
   pointOf : (glyph point : Nat) → Read (Option (Rat × Rat)) := fun _ _ => return none
 
@@ -134,11 +137,24 @@ structure Page where
   items : Array Item
   spots : Array Spot
   work : Nat := 1000000
+  /-- For an engine that remembers what a mark was on (`Manner.passesParts`): up to which place the lookup has looked for that, and what it came to, if to anything. -/
+  found? : Option (Nat × Option Nat) := none
 deriving Inhabited
 
 def Page.change (p : Page) (k : Nat) (f : Spot → Read Spot) : Read Page := do
   let some s := p.spots[k]? | return p
   return { p with spots := p.spots.set! k (← f s) }
+
+/-- Where a glyph is across the line by now, with all that it hangs on; a mark knows that since it was attached. -/
+def acrossNow (isHorizontal : Bool) (spots : Array Spot) : (left k : Nat) → Rat
+  | 0, _ => 0
+  | left + 1, k => match spots[k]? with
+    | none => 0
+    | some q =>
+      let own := if isHorizontal then q.yPlacement else q.xPlacement
+      match q.on? with
+      | none => own
+      | some j => if q.isJoined then own + acrossNow isHorizontal spots left j else own + q.across?.getD 0
 
 /-- A mark at the anchor of another glyph. Its own advance and what the other one has do not change. What is between the two pens is taken
 away at the end (`Page.settle`). -/
@@ -146,16 +162,12 @@ def attach (s : Setting) (p : Page) (k other : Nat) (mark base : Anchor) : Read 
   let (some x, some y) := (p.items[k]?, p.items[other]?) | return p
   let (mx, my) ← s.anchor x.glyph mark
   let (bx, by_) ← s.anchor y.glyph base
-  let place (q : Spot) : Rat := if s.direction.isHorizontal then q.yPlacement else q.xPlacement
-  let across? : Option Rat := if !s.attachesAtOnce then none else (p.spots[other]?).bind fun o => match o.on? with
-    -- one in a chain is where the chain is in the end, and so is a mark on it
-    | some _ => o.across?.map (· + place o)
-    | none => some (place o)
+  let across? : Option Rat := if s.attachesAtOnce then some (acrossNow s.direction.isHorizontal p.spots p.spots.size other) else none
   p.change k fun q => return { q with xPlacement := bx - mx, yPlacement := by_ - my, on? := some other, isJoined := false, across? }
 
 /-- The glyphs that hang on each other from one on, turned round: what it hung on hangs on it now, and so on, each with the way between them in the other direction. A glyph that is joined to two others
-in two lookups with different flags stands in the middle of such a chain (`docs/open-points.md`). -/
-def turnRound (isHorizontal : Bool) (spots : Array Spot) (child : Nat) : Array Spot := go spots.size spots child
+in two lookups with different flags stands in the middle of such a chain (`docs/open-points.md`). With `stop?` the chain ends before that glyph, which keeps what it hangs on. -/
+def turnRound (isHorizontal : Bool) (spots : Array Spot) (child : Nat) (stop? : Option Nat := none) : Array Spot := go spots.size spots child
 where
   across (q : Spot) : Rat := if isHorizontal then q.yPlacement else q.xPlacement
   go : (left : Nat) → Array Spot → (child : Nat) → Array Spot
@@ -165,9 +177,13 @@ where
         | some parent =>
           if !q.isJoined then spots
           else
-            let spots := go left spots parent
-            let back := -(across q)
-            spots.modify parent fun o => { (if isHorizontal then { o with yPlacement := back } else { o with xPlacement := back }) with on? := some child, isJoined := true }
+            let spots := if stop?.isSome then spots.modify child fun q => { q with on? := none, isJoined := false } else spots
+            if stop? = some parent then spots
+            else
+              let spots := go left spots parent
+              -- in a circle this one has turned already
+              let back := -(across (if stop?.isSome then spots[child]?.getD q else q))
+              spots.modify parent fun o => { (if isHorizontal then { o with yPlacement := back } else { o with xPlacement := back }) with on? := some child, isJoined := true, across? := none }
         | none => spots
       | none => spots
 
@@ -179,8 +195,8 @@ def connect (s : Setting) (p : Page) (i j : Nat) (isRightToLeft : Bool) (exit en
   let (some x, some y) := (p.items[i]?, p.items[j]?) | return p
   -- the one that moves hangs on the other one from now on, and that one not on it
   let (child, parent) := if isRightToLeft then (i, j) else (j, i)
-  let free (q : Spot) : Spot := if q.on? = some child && q.isJoined then { (if s.direction.isHorizontal then { q with yPlacement := 0 } else { q with xPlacement := 0 }) with on? := none, isJoined := false } else q
-  let spots := if p.spots[child]?.any (·.on? = some parent) then p.spots else turnRound s.direction.isHorizontal p.spots child
+  let free (q : Spot) : Spot := if q.on? = some child && (q.isJoined || s.attachesAtOnce) then { (if s.direction.isHorizontal then { q with yPlacement := 0 } else { q with xPlacement := 0 }) with on? := none, isJoined := false, across? := none } else q
+  let spots := if p.spots[child]?.any (·.on? = some parent) then p.spots else turnRound s.direction.isHorizontal p.spots child (if s.attachesAtOnce then some parent else none)
   let p := { p with spots := spots.modify parent free }
   let (some a, some b) := (p.spots[i]?, p.spots[j]?) | return p
   let (ex, ey) ← s.anchor x.glyph exit
@@ -212,28 +228,32 @@ def connect (s : Setting) (p : Page) (i j : Nat) (isRightToLeft : Bool) (exit en
       ({ a with yAdvance := a.yAdvance + own, yPlacement := a.yPlacement - own }, { b with yAdvance := b.yAdvance - own })
   let along (q : Spot) (d : Rat) : Spot := if s.direction.isHorizontal then { q with yPlacement := d } else { q with xPlacement := d }
   let across := if s.direction.isHorizontal then ey - ny else ex - nx
-  let (a, b) := if isRightToLeft then ({ along a (-across) with on? := some j, isJoined := true }, b)
-    else (a, { along b across with on? := some i, isJoined := true })
+  let (a, b) := if isRightToLeft then ({ along a (-across) with on? := some j, isJoined := true, across? := none }, b)
+    else (a, { along b across with on? := some i, isJoined := true, across? := none })
   return { p with spots := (p.spots.set! i a).set! j b }
 
 /-- The last glyph before a mark that is no mark itself: the base that it combines with
 (`gpos#lookup-type-4-subtable-mark-to-base-attachment-positioning:1`, `gpos#lookup-type-5-subtable-mark-to-ligature-attachment-positioning:2`). -/
 def baseBefore (v : View) (k : Nat) : Option Nat :=
-  { v with skips := fun x => v.skips x || x.class_ = Gdef.GlyphClass.markGlyph }.last? k
+  { v with skips := fun x => !v.manner.seesBases && v.skips x || x.class_ = Gdef.GlyphClass.markGlyph }.last? k
 
-/-- The base of a mark by a lookup that has anchors for some glyphs: that one, or with `Manner.passesParts` one that came of the same glyph and that the lookup knows. -/
-def baseOf (v : View) (covers : Nat → Bool) (k : Nat) : Option Nat := go v.items.size k
+/-- The base of a mark by a lookup that has anchors for some glyphs: that one, or with `Manner.passesParts` one of those before it, when it is one of several that came of a glyph and the lookup doesn't know it. A base alone
+has to stand right behind the part before its own; for a ligature it is enough that it is not the first part. -/
+def baseOf (v : View) (covers : Nat → Bool) (isLigature : Bool) (k : Nat) (found? : Option (Nat × Option Nat) := none) : Option Nat :=
+  -- what was looked at before is not looked at again
+  let last? := found?.filter (·.1 ≤ k)
+  match { v with isOn := fun _ => true } |> (baseBefore · k) with
+  | some b => if last?.any (b < ·.1) then last?.bind (·.2) else if v.items[b]?.any (v.isThere true) then goOn b else none
+  | none => last?.bind (·.2)
 where
-  go : (left k : Nat) → Option Nat
+  goOn (b : Nat) : Option Nat := go v.items.size b
+  go : (left b : Nat) → Option Nat
     | 0, _ => none
-    | left + 1, k => do
-      let b ← baseBefore v k
+    | left + 1, b => do
       let y ← v.items[b]?
       if !v.manner.passesParts || covers y.glyph || y.part ≤ 1 then return b
-      -- only one that came of the same glyph
-      match go left b with
-      | some a => if v.items[a]?.any fun z => z.origin = y.origin && 0 < z.part && z.part < y.part then some a else some b
-      | none => some b
+      let isNext := 0 < b && v.items[b - 1]?.any fun z => z.class_ ≠ Gdef.GlyphClass.markGlyph && z.part + 1 = y.part && z.ligature = y.ligature
+      if isLigature || isNext then (baseBefore v b).bind (go left) else return b
 
 /-- The subtable that an extension leads to, in the place of the extension (`gpos#lookup-type-9-subtable-positioning-subtable-extension:3`), and
 never one more extension (`gpos#lookup-type-9-subtable-positioning-subtable-extension:1`). All of a lookup have one type
@@ -258,26 +278,39 @@ def positionSteps (lookups : Elems (Link Lookup)) : Read (Array (Step Gpos.Looku
     let some l ← l.get? | return ⟨{}, []⟩
     return ⟨⟨l.lookupFlag, l.markFilteringSet⟩, ← positionSubtables l⟩
 
-/-- A lookup of `GPOS` at one glyph, by the first subtable that fits: the places after it, and the next glyph. -/
+/-- A lookup of `GPOS` at one glyph, by the first subtable that fits: the places after it, and the next glyph if there was one that did. -/
 def position (s : Setting) (all : Array (Step Gpos.LookupSubtable)) (isOn : Item → Bool) (manner : Manner := {}) :
-    (nesting : Nat) → (lookup k : Nat) → Page → Read (Option (Page × Nat))
+    (nesting : Nat) → (lookup k : Nat) → Page → Read (Page × Option Nat)
   | 0, _, _, _ => .error (.limit "lookups inside of each other")
   | nesting + 1, lookup, k, p => do
-    let some step := all[lookup]? | return none
-    let some x := p.items[k]? | return none
+    let some step := all[lookup]? | return (p, none)
+    let some x := p.items[k]? | return (p, none)
     let v : View := { items := p.items, skips := step.flags.skips s.definitions, isOn, manner := { manner with isPositioning := true } }
     let cost := 1 + step.subtables.length
     if cost > p.work then .error (.limit "work for a text")
+    let before := p.work
     let p := { p with work := p.work - cost }
     let context (rules : List Rule) : Read (Option (Page × Nat)) := do
       let some (r, places) := rules.findSome? fun r => (v.places? r k).map (r, ·) | return none
       let p ← r.lookups.foldlM (init := p) fun p l => do
         let some k := places[l.sequenceIndex]? | return p
-        return (← position s all isOn manner nesting l.lookupListIndex k p).elim p (·.1)
+        return (← position s all isOn manner nesting l.lookupListIndex k p).1
       return some (p, (places.getLast?.getD k) + 1)
-    let rec first : List Gpos.LookupSubtable → Read (Option (Page × Nat))
-      | [] => return none
-      | t :: rest => do
+    -- what a mark is on is looked for once by all subtables of a lookup, and for the marks behind it from there on
+    let look (t : Gpos.LookupSubtable) (p : Page) : Read Page := do
+      if !manner.passesParts then return p
+      let search (marks others : Link Coverage) (isLigature : Bool) : Read Page := do
+        if (coverageIndex (← (← marks.get).ranges) x.glyph).isNone then return p
+        let covered ← (← others.get).ranges
+        return { p with found? := some (k, baseOf v (fun glyph => (coverageIndex covered glyph).isSome) isLigature k p.found?) }
+      match t with
+      | .markToBase (.format1 t) => search t.markCoverageOffset t.baseCoverageOffset false
+      | .markToLigature (.format1 t) => search t.markCoverageOffset t.ligatureCoverageOffset true
+      | _ => return p
+    let rec first : List Gpos.LookupSubtable → Page → Read (Page × Option Nat)
+      | [], p => return ({ p with work := before }, none)
+      | t :: rest, p => do
+        let p ← look t p
         let found ← match t with
           | .single t => do
             let some r ← singleValue x.glyph t | pure none
@@ -289,16 +322,15 @@ def position (s : Setting) (all : Array (Step Gpos.LookupSubtable)) (isOn : Item
             let p ← p.change k (s.adjust · one)
             if hasSecond then pure (some (← p.change j (s.adjust · two), j + 1)) else pure (some (p, j))
           | .cursive t => do
-            let some own ← joints x.glyph t | pure none
-            let some j := v.next? (k + 1) | pure none
-            let some y := v.items[j]? | pure none
-            let some other ← joints y.glyph t | pure none
+            let some (i, j) := if s.joinsBackwards then (v.last? k).map (·, k) else (v.next? (k + 1)).map (k, ·) | pure none
+            let (some x, some y) := (v.items[i]?, v.items[j]?) | pure none
+            let (some own, some other) := (← joints x.glyph t, ← joints y.glyph t) | pure none
             let (some exit, some entry) := (← own.exitAnchorOffset.get?, ← other.entryAnchorOffset.get?) | pure none
-            pure (some (← connect s p k j (has step.flags.flag LookupFlag.RIGHT_TO_LEFT) exit entry, k + 1))
+            pure (some (← connect s p i j (has step.flags.flag LookupFlag.RIGHT_TO_LEFT) exit entry, k + 1))
           | .markToBase (.format1 t) => do
             let some (class_, mark) ← markOf t.markCoverageOffset t.markArrayOffset x.glyph | pure none
             let covered ← (← t.baseCoverageOffset.get).ranges
-            let some b := baseOf v (fun glyph => (coverageIndex covered glyph).isSome) k | pure none
+            let some b := baseOf v (fun glyph => (coverageIndex covered glyph).isSome) false k p.found? | pure none
             let some y := v.items[b]? | pure none
             let some index := coverageIndex covered y.glyph | pure none
             let bases ← t.baseArrayOffset.get
@@ -307,9 +339,10 @@ def position (s : Setting) (all : Array (Step Gpos.LookupSubtable)) (isOn : Item
             pure (some (← attach s p k b mark base, k + 1))
           | .markToLigature (.format1 t) => do
             let some (class_, mark) ← markOf t.markCoverageOffset t.markArrayOffset x.glyph | pure none
-            let some b := baseBefore v k | pure none
+            let covered ← (← t.ligatureCoverageOffset.get).ranges
+            let some b := baseOf v (fun glyph => (coverageIndex covered glyph).isSome) true k p.found? | pure none
             let some y := v.items[b]? | pure none
-            let some index := coverageIndex (← (← t.ligatureCoverageOffset.get).ranges) y.glyph | pure none
+            let some index := coverageIndex covered y.glyph | pure none
             let some parts ← (← t.ligatureArrayOffset.get).ligatureAttachOffsets.linked? index | pure none
             if parts.componentCount = 0 then pure none else
             -- the component that the mark was on, or the last one
@@ -319,8 +352,10 @@ def position (s : Setting) (all : Array (Step Gpos.LookupSubtable)) (isOn : Item
             pure (some (← attach s p k b mark base, k + 1))
           | .markToMark (.format1 t) => do
             let some (class_, mark) ← markOf t.mark1CoverageOffset t.mark1ArrayOffset x.glyph | pure none
-            let some b := v.last? k | pure none
+            let flags : Flags := if manner.seesBases then { step.flags with flag := step.flags.flag - step.flags.flag % 0x10 } else step.flags
+            let some b := { v with skips := flags.skips s.definitions }.last? k | pure none
             let some y := v.items[b]? | pure none
+            if manner.needsMarks && y.class_ ≠ Gdef.GlyphClass.markGlyph then pure none else
             let some index := coverageIndex (← (← t.mark2CoverageOffset.get).ranges) y.glyph | pure none
             let marks ← t.mark2ArrayOffset.get
             if index ≥ marks.mark2Count || manner.keepsComponents && x.isApartFrom y then pure none else
@@ -329,13 +364,15 @@ def position (s : Setting) (all : Array (Step Gpos.LookupSubtable)) (isOn : Item
           | .contextual t => context (← rulesOf x.glyph t)
           | .chainedContexts t => context (← chainedRulesOf x.glyph t)
           | .extension _ => pure none
-        if found.isSome then return found else first rest
-    first step.subtables
+        match found with
+        | some (p, next) => return (p, some next)
+        | none => first rest p
+    first step.subtables p
 
 /-- A lookup over a whole text. -/
 def positionAll (s : Setting) (all : Array (Step Gpos.LookupSubtable)) (isOn : Item → Bool) (lookup : Nat) (p : Page) (manner : Manner := {}) : Read Page := do
   let some step := all[lookup]? | return p
-  go (fun x => isOn x && !step.flags.skips s.definitions x) p.work 0 p
+  go (fun x => isOn x && !step.flags.skips s.definitions x) p.work 0 { p with found? := none }
 where
   go (is : Item → Bool) : (left k : Nat) → Page → Read Page
     | 0, _, _ => .error (.limit "work for a text")
@@ -343,37 +380,59 @@ where
       if k ≥ p.items.size then return p
       if !p.items[k]?.any is then return ← go is left (k + 1) p
       match ← position s all isOn manner mostNesting lookup k p with
-      | some (p, next) => go is left (max next (k + 1)) p
-      | none => go is left (k + 1) p
+      | (p, some next) => go is left (max next (k + 1)) p
+      | (p, none) => go is left (k + 1) p
 
-/-- Where a glyph that is attached to another one is in the end: with the other one's placement, and for a mark without what is between
-their pens. Glyphs can be attached in chains, so the ones that they are on come first. -/
+/-- Where a glyph `q` that is attached to another one, `o`, is in the end: with the other one's placement, and for a mark without what is between their pens. -/
+def Page.beside (p : Page) (d : Direction) (k j : Nat) (q o : Spot) : Spot :=
+  if q.isJoined then
+    if d.isHorizontal then { q with yPlacement := q.yPlacement + o.yPlacement } else { q with xPlacement := q.xPlacement + o.xPlacement }
+  else
+    -- the pen goes over the glyphs from the left and from the top, also where the text begins at the other end: then it is behind a glyph before it comes to the ones before that in the text
+    let low := min j k
+    let between := if d.isReversed then List.range' (low + 1) (max j k - low) else List.range' low (max j k - low)
+    let sum (f : Spot → Rat) := (between.map fun i => f (p.spots[i]?.getD {})).foldl (· + ·) 0
+    let sign : Rat := (if d.isReversed then 1 else -1) * (if j ≤ k then 1 else -1)
+    let (ox, oy) := match q.across? with
+      | some across => if d.isHorizontal then (o.xPlacement, across) else (across, o.yPlacement)
+      | none => (o.xPlacement, o.yPlacement)
+    -- a height above 0 moves the pen down
+    { q with xPlacement := q.xPlacement + ox + sign * sum (·.xAdvance)
+             yPlacement := q.yPlacement + oy - sign * sum (·.yAdvance) }
+
+/-- Glyphs can be attached in chains, so the ones that they are on come first. -/
 def Page.settled (p : Page) (d : Direction) : (left k : Nat) → Spot
   | 0, k => p.spots[k]?.getD {}
   | left + 1, k =>
     let q := p.spots[k]?.getD {}
     match q.on? with
     | none => q
-    | some j =>
-      let o := p.settled d left j
-      if q.isJoined then
-        if d.isHorizontal then { q with yPlacement := q.yPlacement + o.yPlacement } else { q with xPlacement := q.xPlacement + o.xPlacement }
-      else
-        -- the pen goes over the glyphs from the left and from the top, also where the text begins at the other end: then it is behind a glyph before it comes to the ones before that in the text
-        let low := min j k
-        let between := if d.isReversed then List.range' (low + 1) (max j k - low) else List.range' low (max j k - low)
-        let sum (f : Spot → Rat) := (between.map fun i => f (p.spots[i]?.getD {})).foldl (· + ·) 0
-        let sign : Rat := (if d.isReversed then 1 else -1) * (if j ≤ k then 1 else -1)
-        let (ox, oy) := match q.across? with
-          | some across => if d.isHorizontal then (o.xPlacement, across) else (across, o.yPlacement)
-          | none => (o.xPlacement, o.yPlacement)
-        -- a height above 0 moves the pen down
-        { q with xPlacement := q.xPlacement + ox + sign * sum (·.xAdvance)
-                 yPlacement := q.yPlacement + oy - sign * sum (·.yAdvance) }
+    | some j => p.beside d k j q (p.settled d left j)
+
+/-- The same for an engine that goes only so many steps along a chain: one glyph after the other is put where it belongs, and the one at which the steps end keeps the place that it has. -/
+def Page.settledWithin (p : Page) (d : Direction) (most : Nat) : Array Spot := (List.range p.spots.size).foldl (fun spots k => go most spots k) (p.spots.map whole)
+where
+  -- what a mark had from its base when it was attached is its own from then on, also where glyphs hang on each other in a circle
+  whole (q : Spot) : Spot := match q.on?, q.across? with
+    | some _, some across => { (if d.isHorizontal then { q with yPlacement := q.yPlacement + across } else { q with xPlacement := q.xPlacement + across }) with across? := some 0 }
+    | _, _ => q
+  go : (left : Nat) → Array Spot → (k : Nat) → Array Spot
+    | left, spots, k =>
+      let q := spots[k]?.getD {}
+      match q.on? with
+      | none => spots
+      | some j =>
+        let spots := spots.modify k fun q => { q with on? := none }
+        match left with
+        | 0 => spots
+        | left + 1 =>
+          let spots := go left spots j
+          spots.modify k fun _ => { p.beside d k j q (spots[j]?.getD {}) with on? := none }
 
 /-- The places of all glyphs when every lookup is done. -/
-def Page.settle (p : Page) (d : Direction) : Array Spot :=
-  (Array.range p.spots.size).map fun k => p.settled d p.spots.size k
+def Page.settle (p : Page) (d : Direction) (most? : Option Nat := none) : Array Spot := match most? with
+  | some most => p.settledWithin d most
+  | none => (Array.range p.spots.size).map fun k => p.settled d p.spots.size k
 
 /-- Where a caret can stand inside of a ligature (`gdef#ligature-caret-list-table`): one place less than it has components, in the order of the
 coordinates, each in design units, by a point of the outline, or with corrections. The coordinate is along the line. -/

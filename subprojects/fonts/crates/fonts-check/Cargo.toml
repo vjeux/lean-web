@@ -33,6 +33,13 @@ inputs = ["harfbuzz", "font-corpus"]
 seconds = 60
 refuses = "wrong_mathematics_are_refused"
 
+# What HarfBuzz makes of random texts, in fonts with every type of lookup that nobody wrote.
+[package.metadata.comparisons.texts]
+runner = "lean-web-fonts"
+inputs = ["harfbuzz"]
+seconds = 60
+refuses = "other_glyphs_of_a_text_are_refused"
+
 # The outlines of glyphs in FreeType, skrifa and HarfBuzz, of all fonts of the corpus at any place on their axes.
 [package.metadata.comparisons.outlines]
 runner = "lean-web-fonts"
