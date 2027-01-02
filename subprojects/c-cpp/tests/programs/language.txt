@@ -58,3 +58,184 @@ order-of-an-initializer | runs=12 | exits 12 or exits 21 | int n; int next(void)
 calls-do-not-interleave | runs=40 | exits 0: aabb or exits 0: bbaa | #include <stdio.h>⏎int f(int c) { putchar(c); putchar(c); return 0; } int main(void) { return f('a') + f('b'); }
 size-expression | runs=12 | exits 0 or exits 1 | int main(void) { int n = 0, m = 2; (void)sizeof(int (*)[(n++, m)]); return n; }
 unnamed-padding | - | exits 1 | struct { char a; int b; } s; int main(void) { return sizeof s == 8 && ((unsigned char *)&s)[5] == 0; }
+equal-literals | runs=20 | exits 0 or exits 1 | int main(void) { const char *a = "x", *b = "x"; return a == b; }
+end-of-another-literal | runs=20 | exits 0 or exits 1 | int main(void) { const char *a = "abc", *b = "bc"; return b == a + 1; }
+literals-of-two-types | runs=20 | exits 0 | int main(void) { const void *a = "", *b = L""; return a == b; }
+constant-compound-literals | runs=20 | exits 0 or exits 1 | int main(void) { const int *a = (const int[]){1, 2}, *b = (const int[]){1, 2}; return a == b; }
+literals-that-are-written | runs=20 | exits 0 | int main(void) { int *a = (int[]){1}, *b = (int[]){1}; return a == b; }
+assignment-from-itself | - | exits 7 | union { int i; unsigned u; } x = {7}; struct S { int a, b; } s = {1, 2}; int main(void) { x.i = x.i; s = s; return x.i; }
+flexible-array-of-a-part | - | exits 3 | #include <stdlib.h>⏎#include <string.h>⏎struct S { char n; int a[]; }; int main(void) { static union { struct S s; char room[9]; } own; return own.s.n + 3; }
+lengths-that-agree | - | exits 6 | int sum(int n, int m, int (*a)[m]) { int s = 0; for (int i = 0; i < n; i++) for (int j = 0; j < m; j++) s += a[i][j]; return s; } int main(void) { int n = 3; int a[2][3] = {{1, 1, 1}, {1, 1, 1}}; int (*p)[n] = a; return sum(2, n, p); }
+pragma-ends-with-its-block | - | exits 0 | #include <fenv.h>⏎int main(void) { {⏎#pragma STDC FENV_ROUND FE_UPWARD⏎ } double a = 1, b = 3; return a / b != 1.0 / 3; }
+byte-of-a-bit-precise-integer | runs=40 | exits 5 | #include <string.h>⏎int main(void) { unsigned _BitInt(3) a = 5; unsigned char c; memcpy(&c, &a, 1); return c & 7; }
+padding-after-an-initializer | runs=40 | exits 0 or exits 1 | #include <string.h>⏎struct S { char c; int i; }; int main(void) { struct S s = {1, 2}; unsigned char b[sizeof s]; memcpy(b, &s, sizeof s); return b[1] != 0; }
+padding-after-an-empty-initializer | runs=40 | exits 0 | #include <string.h>⏎struct S { char c; int i; }; int main(void) { struct S s = {}; unsigned char b[sizeof s]; memcpy(b, &s, sizeof s); return b[1] != 0; }
+length-of-the-other-operand | - | exits 12 | int main(void) { int n = 3, k = 0; int a[3]; int (*p)[n] = &a; return sizeof *(k ? p : (int (*)[n + 0])&a); }
+value-of-padding-stays | runs=12 | exits 1 | #include <string.h>⏎struct S { char c; int i; }; int main(void) { struct S s = {1, 2}; unsigned char a[sizeof s], b[sizeof s]; memcpy(a, &s, sizeof s); memcpy(b, &s, sizeof s); return memcmp(a, b, sizeof s) == 0; }
+padding-of-a-copy | runs=40 | exits 0 or exits 1 | #include <string.h>⏎struct S { char c; int i; }; int main(void) { struct S s = {1, 2}, t = s; return memcmp(&s, &t, sizeof s) == 0; }
+read-behind-and | - | exits 1 | int main(void) { int x = 1, y = 1; x = y && x; return x; }
+alignment-of-a-compound-literal | runs=12 | exits 0 | char *g = (alignas(16) char [3]){1}; int main(void) { int *p = &(alignas(16) int){3}; return (unsigned long)g % 16 + (unsigned long)p % 16; }
+member-of-an-anonymous-atomic-type | - | exits 4 | struct S { _Atomic struct { int a; }; int b; }; int main(void) { struct S s; return sizeof s.a; }
+main-with-constant-strings | arguments=a,b | exits 97 | int main(int c, const char **v) { return v[1][0]; }
+main-with-the-environment | - | exits 1 | int main(int c, char **v, char **e) { return e != nullptr; }
+main-with-one-parameter | - | exits 1 | int main(int n) { return n; }
+enum-sees-the-old-name | - | exits 4 | enum { x = 3 }; int main(void) { enum { x = x + 1 }; return x; }
+tag-from-its-own-place | - | exits 1 | struct S { int a; }; int main(void) { struct S { struct S *p; } s; return _Generic(s.p, struct S *: 1, default: 2); }
+name-in-its-initializer | - | exits 1 | int main(void) { void *p = &p; return p == &p; }
+sizeof-in-its-initializer | - | exits 4 | int x[3]; int main(void) { int x = sizeof x; return x; }
+typedef-hidden-by-member | - | exits 5 | typedef int t; struct S { t t; }; int main(void) { struct S s = {5}; return s.t; }
+typedef-hidden-in-block | - | exits 6 | typedef int t; int main(void) { t t = 6; return t; }
+prototype-scope-ends | - | exits 1 | int f(int n, int (*p)[n]); int n = 1; int main(void) { return n; }
+parameter-used-in-the-next | - | exits 8 | int f(int n, int a[n]) { return sizeof(int [n]); } int main(void) { int a[2]; return f(2, a); }
+labels-have-their-own-names | - | exits 3 | int main(void) { int a = 3; goto a; a: return a; }
+tag-member-and-object | - | exits 7 | struct a { int a; } a = {7}; int main(void) { return a.a; }
+extern-after-static | - | exits 9 | static int x = 9; extern int x; int main(void) { extern int x; return x; }
+extern-block-external | - | exits 2 | int x = 2; int main(void) { int y; { extern int x; y = x; } return y; }
+functions-in-blocks | - | exits 4 | int main(void) { int f(void); return f(); } int f(void) { return 4; }
+thread-local-is-per-thread | - | exits 5 | #include <threads.h>⏎thread_local int x = 5; int f(void *p) { x = 1; return 0; } int main(void) { thrd_t t; thrd_create(&t, f, nullptr); thrd_join(t, nullptr); return x; }
+recursion-has-its-own-objects | - | exits 6 | int f(int n) { int a = n; if (n) f(n - 1); return a; } int main(void) { return f(6); }
+char-can-hold-them | - | exits 1 | int main(void) { const char *s = "ABCabc 019!\"#%&'()*+,-./:;<=>?[\\]^_{|}~@$`"; while (*s) if (*s++ < 0) return 0; return 1; }
+same-size-of-char-and-schar | - | exits 1 | int main(void) { return sizeof(char) == sizeof(signed char) && sizeof(unsigned char) == 1; }
+pointers-to-structures-alike | - | exits 1 | struct a; struct b; int main(void) { return sizeof(struct a *) == sizeof(struct b *) && alignof(struct a *) == alignof(struct b *) && sizeof(void *) == sizeof(char *); }
+array-gets-its-size-later | - | exits 12 | extern int a[]; int a[3]; int main(void) { return sizeof a; }
+zero-bytes-are-zero | - | exits 1 | #include <string.h>⏎int main(void) { long long x = 5; memset(&x, 0, sizeof x); return x == 0; }
+composite-of-functions | - | exits 12 | int f(int (*)[], int (*)[3]); int f(int (*)[3], int (*)[]); int main(void) { int a[3]; return sizeof *(0 ? (int (*)[])&a : (int (*)[3])&a); }
+anonymous-members-compatible | - | exits 1 | struct S { int x; union { int a; float b; }; }; int main(void) { struct S { int x; union { int a; float b; }; } s; return _Generic(&s, struct S *: 1, default: 2); }
+wide-same-values | - | exits 1 | int main(void) { return L'A' == 'A' && L'0' == '0'; }
+alignof-max | - | exits 1 | #include <stddef.h>⏎int main(void) { return alignof(max_align_t) >= alignof(long double) && alignof(max_align_t) >= alignof(long long); }
+over-aligned | runs=8 | exits 0 | int main(void) { alignas(64) char c; return (unsigned long)&c % 64; }
+alignment-of-size-t | - | exits 1 | int main(void) { return _Generic(alignof(int), typeof(sizeof 1): 1, default: 0); }
+folded-conversion-raises | - | exits 1 | #include <fenv.h>⏎#pragma STDC FENV_ACCESS ON⏎int main(void) { feclearexcept(FE_ALL_EXCEPT); volatile float x = (float)0.1; return fetestexcept(FE_INEXACT) != 0; }
+folded-sum-raises | - | exits 1 | #include <fenv.h>⏎#pragma STDC FENV_ACCESS ON⏎int main(void) { feclearexcept(FE_ALL_EXCEPT); volatile double x = 1.0 / 3.0; return fetestexcept(FE_INEXACT) != 0; }
+folded-assignment-raises | - | exits 1 | #include <fenv.h>⏎#pragma STDC FENV_ACCESS ON⏎int main(void) { feclearexcept(FE_ALL_EXCEPT); volatile float x = 0.1; return fetestexcept(FE_INEXACT) != 0; }
+integer-to-float-raises | - | exits 1 | #include <fenv.h>⏎#pragma STDC FENV_ACCESS ON⏎int main(void) { feclearexcept(FE_ALL_EXCEPT); volatile float x = 16777217; return fetestexcept(FE_INEXACT) != 0; }
+constant-of-wide-range | - | exits 1 | #include <fenv.h>⏎#pragma STDC FENV_ACCESS ON⏎int main(void) { feclearexcept(FE_ALL_EXCEPT); volatile int x = (int)1e30; return fetestexcept(FE_INVALID) != 0; }
+decimal-of-wide-range | - | exits 1 | #include <fenv.h>⏎#pragma STDC FENV_ACCESS ON⏎int main(void) { feclearexcept(FE_ALL_EXCEPT); volatile int x = (int)1e30DD; return fetestexcept(FE_INVALID) != 0; }
+unreserved-member | - | exits 0 | struct a { int _x; }; int main(void) { struct a s = {0}; return s._x; }
+unreserved-local | - | exits 0 | int main(void) { int _x = 0; struct _y { int a; } s = {0}; _l: return _x + s.a; }
+typeof-of-an-array | - | exits 12 | int main(void) { int a[3]; typeof(a) b; return sizeof b; }
+typeof-of-a-function | - | exits 3 | int f(void) { return 3; } typeof(f) g; int main(void) { return g(); } int g(void) { return 3; }
+function-pointer-and-back | - | exits 4 | int f(int a) { return a; } int main(void) { void (*p)(void) = (void (*)(void))f; return ((int (*)(int))p)(4); }
+lowest-byte-first | - | exits 1 | int main(void) { int x = 1; unsigned char *p = (unsigned char *)&x; return p[0] + p[1] + p[2] + p[3]; }
+nullptr-to-bool | - | exits 0 | int main(void) { return (bool)nullptr; }
+zero-to-nullptr-t | - | exits 1 | int main(void) { return (typeof(nullptr))0 == nullptr; }
+types-of-constants | - | exits 1 | #define T(x, t) _Generic(x, t: 1, default: 0)⏎int main(void) { return T(2147483648, long) && T(0x80000000, unsigned) && T(1u, unsigned) && T(1L, long) && T(0xffffffffffffffff, unsigned long) && T(1ull, unsigned long long) && T(3wb, _BitInt(3)) && T(0uwb, unsigned _BitInt(1)); }
+types-of-floating-constants | - | exits 1 | #define T(x, t) _Generic(x, t: 1, default: 0)⏎int main(void) { return T(1.0, double) && T(1.f, float) && T(1e0L, long double) && T(1.df, _Decimal32) && T(1.dd, _Decimal64) && T(1.DL, _Decimal128); }
+types-of-characters | - | exits 1 | #include <uchar.h>⏎#include <stddef.h>⏎#define T(x, t) _Generic(x, t: 1, default: 0)⏎int main(void) { return T('a', int) && T(u8'a', char8_t) && T(u'a', char16_t) && T(U'a', char32_t) && T(L'a', wchar_t); }
+pinned-at-the-least-quantum | - | exits 0 | int main(void) { return 1.5e-101DF == 2e-101DF && 1e-102DF == 0; }
+digits-are-kept | - | exits 0: 1.20 | #include <stdio.h>⏎int main(void) { printf("%Ha", 1.20DF); }
+octal-and-hexadecimal | - | exits 1 | int main(void) { return '\101' == 'A' && '\x41' == 'A' && "\1012"[1] == '2' && '\?' == '?' && '\'' == 39; }
+joined-literals-with-one-prefix | - | exits 1 | int main(void) { return sizeof("a" L"b") == 3 * sizeof(L'a'); }
+quotes-in-literals | - | exits 1 | int main(void) { return "'"[0] == '\'' && "\""[0] == '"'; }
+digraphs | - | exits 3 | %:define S(x) %:x⏎int main(void) <% int a<:3:> = <% 1, 2, 3 %>; return a<:2:>; %>
+number-with-letters | - | exits 1 | #define S(x) #x⏎int main(void) { return sizeof(S(1e+x.y'z_)) == 10; }
+comment-in-a-literal | - | exits 2 | int main(void) { return sizeof("//") - 1; }
+line-comment-goes-on | - | exits 0 | int main(void) { int x = 0; // one \⏎x = 1;⏎return x; }
+slashes-in-a-comment | - | exits 0 | int main(void) { /* // */ return 0; /* /* */ }
+keyword-spelled-in-a-string | runs=8 | exits 0: _Bool or exits 0: bool | #include <stdio.h>⏎#define S(x) #x⏎int main(void) { fputs(S(bool), stdout); }
+static-of-a-quotient | - | exits 0 | #include <fenv.h>⏎#pragma STDC FENV_ACCESS ON⏎static double a = 1.0 / 3; int main(void) { static float b = 0.1; return fetestexcept(FE_ALL_EXCEPT); }
+constexpr-raises-nothing | - | exits 0 | #include <fenv.h>⏎#pragma STDC FENV_ACCESS ON⏎int main(void) { feclearexcept(FE_ALL_EXCEPT); constexpr double a = 1.0 / 3; static double b = (float)0.1; return fetestexcept(FE_ALL_EXCEPT); }
+static-in-the-default-direction | - | exits 1 | #include <fenv.h>⏎#pragma STDC FENV_ACCESS ON⏎int main(void) { fesetround(FE_UPWARD); static double a = 1.0 / 3; double b = 1.0 / 3; return a < b; }
+thread-in-the-default-direction | - | exits 0 | #include <fenv.h>⏎#include <threads.h>⏎#pragma STDC FENV_ACCESS ON⏎thread_local double a = 1.0 / 3; int f(void *p) { return fetestexcept(FE_INEXACT) != 0; } int main(void) { thrd_t t; int r; feclearexcept(FE_ALL_EXCEPT); thrd_create(&t, f, nullptr); thrd_join(t, &r); return r; }
+flags-at-the-start | - | exits 0 | #include <fenv.h>⏎#pragma STDC FENV_ACCESS ON⏎int main(void) { return fetestexcept(FE_ALL_EXCEPT); }
+flags-with-a-static | - | exits 0 | #include <fenv.h>⏎#pragma STDC FENV_ACCESS ON⏎int main(void) { static float b = 0.1; return fetestexcept(FE_ALL_EXCEPT); }
+flags-with-a-static-outside | - | exits 0 | #include <fenv.h>⏎#pragma STDC FENV_ACCESS ON⏎static double a = 1.0 / 3; int main(void) { return fetestexcept(FE_ALL_EXCEPT); }
+keyword-in-a-paste | - | exits 1 or exits 2 | #define C(a, b) a##b⏎enum { x_bool = 1, x__Bool = 2 }; int main(void) { return C(x_, bool); }
+generic-array-becomes-pointer | - | exits 1 | int main(void) { const int a[2] = {}; return _Generic(a, const int *: 1, default: 2); }
+generic-drops-qualifiers | - | exits 1 | int main(void) { const int a = 1; return _Generic(a, int: 1, const int: 2); }
+generic-of-a-function | - | exits 1 | int f(void); int main(void) { return _Generic(f, int (*)(void): 1, default: 2); }
+generic-not-evaluated | - | exits 0 | int main(void) { int x = 0; _Generic(x++, int: 1); return x; }
+generic-is-an-lvalue | - | exits 5 | int main(void) { int x = 0; _Generic(1, int: x) = 5; return x; }
+comma-of-an-array | - | exits 8 | int main(void) { int a[3]; return sizeof(0, a); }
+index-in-front | - | exits 7 | int main(void) { int a[2] = {3, 7}; return 1[a]; }
+two-dimensions | - | exits 6 | int main(void) { int a[2][3] = {{1, 2, 3}, {4, 5, 6}}; return a[1][2] + sizeof a[0] - 12; }
+address-of-what-null-points-to | - | exits 1 | int main(void) { int *p = nullptr; return &*p == nullptr; }
+address-right-behind | - | exits 1 | int main(void) { int a[3]; return &a[3] == a + 3; }
+object-as-an-array-of-one | - | exits 1 | int main(void) { int x, *p = &x + 1; return p - &x == 1 && p > &x; }
+members-in-order | - | exits 1 | int main(void) { struct { int a, b; } s; return &s.a < &s.b; }
+union-members-equal | - | exits 1 | int main(void) { union { int a; unsigned b; } u; return &u.a == (int *)&u.b && &u.a <= (int *)&u.b; }
+type-of-a-condition-with-void | - | exits 1 | int main(void) { const int *p = 0; void *q = 0; return _Generic(1 ? p : q, const void *: 1, default: 2); }
+type-of-a-condition-with-null | - | exits 1 | int main(void) { volatile int *p = 0; return _Generic(1 ? p : 0, volatile int *: 1, default: 2) && _Generic(1 ? p : (void *)0, volatile int *: 1, default: 2); }
+qualifiers-of-both | - | exits 1 | int main(void) { const int *p = 0; volatile int *q = 0; return _Generic(1 ? p : q, const volatile int *: 1, default: 2); }
+void-operands | - | exits 0 | void f(void) {} int main(void) { 1 ? f() : f(); return 0; }
+pointer-to-bool | - | exits 1 | int main(void) { int x; bool b = &x; return b; }
+int-gets-a-product-of-doubles | - | exits 7 | int main(void) { int x = 3; x *= 2.5; return x; }
+char-plus-int | - | exits 44 | int main(void) { unsigned char c = 200; c += 100; return c; }
+shift-by-the-promoted-width | - | exits 0 | int main(void) { unsigned char c = 255; c <<= 8; return c; }
+negative-unsigned | - | exits 1 | int main(void) { return -1u == 4294967295u && ~0u == 4294967295u; }
+remainder-has-the-sign | - | exits 1 | int main(void) { return -7 / 2 == -3 && -7 % 2 == -1 && 7 % -2 == 1; }
+not-of-a-pointer | - | exits 1 | int main(void) { int *p = nullptr; return !p; }
+sizeof-with-padding | - | exits 8 | int main(void) { struct { int a; char b; } s; return sizeof s; }
+variadic-arguments-promoted | - | exits 3 or undefined: 7.16.2.2p2 | #include <stdarg.h>⏎int f(int n, ...) { va_list p; va_start(p, n); int r = va_arg(p, int) + va_arg(p, double); va_end(p); return r; } int main(void) { char c = 1; float d = 2; return f(0, c, d); }
+constexpr-literal-is-constant | - | exits 4 | int main(void) { static int x = (constexpr struct { int a; }){4}.a; return x; }
+member-of-a-named-constant | - | exits 4 | constexpr struct { struct { int a; } b; } s = {{4}}; int a[s.b.a]; int main(void) { return sizeof a / 4; }
+cast-to-itself | - | exits 1 | int main(void) { int x = 1; return (int)x; }
+equal-with-nan | - | exits 1 | #include <math.h>⏎int main(void) { double x = NAN; return !(x == x) && x != x && !(x < x) && 0.0 == -0.0; }
+complex-equal | - | exits 1 | #include <complex.h>⏎int main(void) { double complex x = CMPLX(1, 2); return x == CMPLX(1, 2) && x != CMPLX(1, 3); }
+initial-sequence | - | exits 3 | int main(void) { union { struct { int a; float b; } x; struct { int a; int c; } y; } u; u.x.a = 3; return u.y.a; }
+other-sign | - | exits 1 | int main(void) { int x = 1; return *(unsigned *)&x; }
+enum-alone-with-a-list | - | exits 1 | enum { A = 1 }; int main(void) { return A; }
+typedef-twice | - | exits 0 | typedef int t; typedef int t; int main(void) { t x = 0; return x; }
+static-auto-infers | - | exits 3 | int main(void) { static auto x = 3; return x; }
+auto-at-file-scope | - | exits 3 | auto x = 3; int main(void) { extern int x; return x; }
+all-the-words | - | exits 1 | int main(void) { return sizeof(unsigned long long int) == 8 && sizeof(long int long) == 8 && sizeof(short signed int) == 2 && sizeof(double long) == 16 && _Generic((int long signed)0, long: 1); }
+inferred-with-alignment | runs=8 | exits 0 | int main(void) { alignas(64) auto x = 3; return (unsigned long)&x % 64; }
+bool-field | - | exits 1 | int main(void) { struct { bool a : 1; } s = {5}; return s.a; }
+fields-in-one-unit | - | exits 4 | int main(void) { return sizeof(struct { unsigned a : 3, b : 29; }); }
+first-member | - | exits 5 | int main(void) { struct { int a; char b; } s = {5}; return *(int *)&s; }
+union-members-at-one-byte | - | exits 1 | int main(void) { union { int a; char b; } u; return (char *)&u.a == &u.b && sizeof u == 4; }
+fixed-enum | - | exits 1 | enum E : unsigned char { A = 255 }; int main(void) { return sizeof(enum E) == 1 && _Generic(A, enum E: 1, default: 0) && (enum E)256 == 0; }
+enum-of-a-qualified | - | exits 2 | enum B : const short { Y }; int main(void) { enum B x = Y; x = 1; return sizeof x; }
+enum-forward-fixed | - | exits 3 | enum E : int; enum E x; enum E : int { A = 3 }; int main(void) { x = A; return x; }
+enum-values-go-on | - | exits 1 | enum { A, B, C = 5, D, E = 5, F = -1, G }; int main(void) { return A == 0 && B == 1 && D == 6 && E == C && G == 0; }
+enum-beyond-int | - | exits 1 | enum { A = 0x7fffffff, B }; int main(void) { return B == 0x80000000 && sizeof(A) > 3 && _Generic(A, int: 0, default: 1); }
+enum-constant-type-before-the-end | - | exits 1 | enum { A = 0xffffffffffff, B = sizeof(A), C = 1, D = sizeof(C) }; int main(void) { return B == 8 && D == 4; }
+types-in-other-scopes | - | exits 0 | struct S { int a; } x; int main(void) { struct S { int a; } y = x; }
+tags-without-a-tag | - | exits 0 | int main(void) { struct { int a; } x; struct { int a; } y; return _Generic(&x, typeof(y) *: 1, default: 0); }
+atomic-in-front-of-a-parenthesis | - | exits 1 | int main(void) { _Atomic (int) x = 1; return x; }
+atomic-qualifier-of-a-pointer | - | exits 1 | int main(void) { int a = 1; int *_Atomic p = &a; return *p; }
+typeof-unqual | - | exits 1 | int main(void) { const _Atomic int a = 1; typeof_unqual(a) b = 2; b = 1; return b && _Generic(&b, int *: 1); }
+const-twice | - | exits 1 | typedef const int t; int main(void) { const t const x = 1; return x; }
+inline-twice | - | exits 1 | static inline inline int f(void) { return 1; } int main(void) { return f(); }
+strictest-alignment | runs=8 | exits 0 | int main(void) { alignas(8) alignas(64) alignas(0) char x; return (unsigned long)&x % 64; }
+parentheses-in-a-declarator | - | exits 1 | int main(void) { int (*p)[2], *(q[2]); return sizeof p == 8 && sizeof q == 16 && sizeof *p == 8; }
+attribute-of-a-pointer | - | exits 1 | int main(void) { int x = 1, *[[]] p = &x; return *p; }
+vla-keeps-its-size | - | exits 12 | int main(void) { int n = 3; int a[n]; n = 9; return sizeof a; }
+vla-in-alignof | - | exits 3 | int main(void) { int n = 3; alignof(int [n++]); return n; }
+vla-in-a-typedef | - | exits 12 | int main(void) { int n = 3; typedef int t[n]; n = 9; t a; return sizeof a; }
+star-in-a-prototype | - | exits 5 | int f(int n, int a[*]); int main(void) { int a[1] = {5}; return f(1, a); } int f(int n, int a[n]) { return a[0]; }
+parameter-with-register | - | exits 2 | int f(register int); int main(void) { return f(2); } int f(register int x) { return x; }
+inferred-in-parentheses | - | exits 4 | int main(void) { auto ((x)) = 4; return x; }
+empty-initializer-of-a-vla | - | exits 0 | int main(void) { int n = 2; int a[n] = {}; return a[0] + a[1]; }
+unnamed-members-stay-out | - | exits 2 | int main(void) { struct { int a; int : 4; int b; } s = {1, 2}; return s.b; }
+designators-go-on | - | exits 7 | int main(void) { int a[] = {[2] = 3, 4, [0] = 1}; return a[2] + a[3] + sizeof a / 4 - 4; }
+designators-in-designators | - | exits 9 | int main(void) { struct { int a; struct { int x, y; } b[2]; } s = {.b[1].y = 9, .a = 1}; return s.b[1].y; }
+string-without-room | - | exits 99 | int main(void) { char a[3] = "abc"; return a[2]; }
+string-in-braces | - | exits 4 | int main(void) { char a[] = {"abc"}; return sizeof a; }
+attribute-of-others | - | exits 0 | [[some::thing(1, 2)]] int x; int main(void) { return x; }
+anonymous-members-differ | - | exits 2 | struct S { int x; union { int a; float b; }; } a; int main(void) { struct S { int x; union { int a; double b; }; } s; return _Generic(&s, typeof(a) *: 1, default: 2); }
+label-before-a-declaration | - | exits 2 | int main(void) { goto l; l: int x = 2; return x; }
+if-entered-by-a-label | - | exits 1 | int main(void) { int n = 0; goto l; if (0) { l: n++; } else n = 9; return n; }
+else-goes-with-the-nearest | - | exits 0 | int main(void) { int n = 0; if (0) if (1) n = 1; else n = 2; return n; }
+switch-in-a-switch | - | exits 12 | int main(void) { int r = 0; switch (1) { case 1: switch (2) { case 1: r = 5; break; default: r = 2; } r += 10; break; default: r = 9; } return r; }
+switch-past-its-body | - | exits 3 | int main(void) { int r = 3; switch (7) { case 1: r = 4; } return r; }
+switch-into-a-loop-2 | - | exits 7 | int main(void) { int n = 0, i = 3; switch (1) { case 0: do { n++; case 1: n += 2; } while (--i); } return n - 1; }
+switch-of-a-char | - | exits 1 | int main(void) { unsigned char c = 255; switch (c) { case 255: return 1; default: return 0; } }
+loop-entered-by-a-jump | - | exits 3 | int main(void) { int n = 0; goto in; while (n < 3) { in: n++; } return n; }
+do-once | - | exits 1 | int main(void) { int n = 0; do n++; while (0); return n; }
+for-scope | - | exits 5 | int main(void) { int i = 5; for (int i = 0; i < 3; i++) ; return i; }
+for-hidden-in-its-body | - | exits 3 | int main(void) { int n = 0; for (int i = 0; i < 3; i++) { int i = 9; n++; } return n; }
+for-without-a-condition | - | exits 4 | int main(void) { int i; for (i = 0; ; i++) if (i == 4) break; return i; }
+continue-goes-to-the-step | - | exits 3 | int main(void) { int i, n = 0; for (i = 0; i < 6; i++) { if (i % 2) continue; n++; } return n; }
+continue-in-do | - | exits 2 | int main(void) { int n = 0; do { n++; if (n == 1) continue; n = n; } while (n < 2); return n; }
+return-converts | - | exits 1 | unsigned char f(void) { return 257; } int main(void) { return f(); }
+undefined-object-in-sizeof | - | exits 4 | extern int x; int main(void) { return sizeof x; }
+undefined-object-in-generic | - | exits 1 | extern int x; int main(void) { return _Generic(x, int: 1, default: x); }
+undefined-object-in-typeof | - | exits 0 | extern int x; int main(void) { typeof(x) y = 0; return y; }
+parameter-adjusted | - | exits 8 | int f(int a[3]) { return sizeof a; } int main(void) { int a[3]; return f(a); }
+parameter-changed | - | exits 4 | int f(int a) { a++; return a; } int main(void) { int x = 3; return f(x); }
+tentative-array | - | exits 4 | int a[]; int main(void) { return sizeof(int) + a[0]; }
+tentative-and-defined | - | exits 3 | int x; int x = 3; int x; int main(void) { return x; }
+loop-that-goes-on | steps=100000 | out of steps | int main(void) { while (1) ; }
+constants-as-before | - | exits 1 | int main(void) { return 0.1 + 0.2 != 0.3 && 1e-400 == 0 && 0x1p-1 == .5 && 1e16 + 1 != 1e16 + 2; }
+specifier-said-later | - | exits 0 | void f(void); _Noreturn void f(void); int main(void) { return 0; }

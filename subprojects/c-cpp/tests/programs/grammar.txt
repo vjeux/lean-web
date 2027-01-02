@@ -6,3 +6,4 @@ no-parenthesis | - | refused: 6.5.3.1p1 | int main(void) { return (1; }
 typedef-name-as-a-value | - | refused: 6.5.2p1 | typedef int T; int main(void) { return T; }
 else-alone | - | refused: 6.8.3p1 | int main(void) { else ; }
 empty-file | - | refused: 6.9.1p1 | /* nothing */
+keyword-as-a-name | - | refused: 6.7.13.2p1 | int main(void) { int for = 1; }

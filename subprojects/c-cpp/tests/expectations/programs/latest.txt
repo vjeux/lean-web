@@ -12,6 +12,7 @@
 # of what came after that version (spec 004 FR16). It is written by hand, and stays as long as the
 # run says the same.
 
+run annexes
 run constraints
 run grammar
 run language

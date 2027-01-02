@@ -175,7 +175,7 @@
 6.9.2p4 | - | refused: 6.9.2p4 | typedef int f(void) { return 0; }
 6.9.2p5 | - | refused: 6.9.2p5 | int f(void x) { return 0; }
 6.9.2p6 | - | refused: 6.9.2p6 | int f(int a[*]) { return 0; }
-6.10.1p8-replaced | - | exits 1 | #define␋A 1⏎int main(void) { return A; }
+6.10.1p8 | - | refused: 6.10.1p8 | #define␋A 1⏎int main(void) { return A; }
 6.10.1p9 | - | refused: 6.10.1p9 | #embed "main.c" foo(1)
 6.10.2p3 | - | refused: 6.10.2p3 | #if 1.5⏎#endif
 6.10.2p3-empty | - | refused: 6.10.2p3 | #if⏎#endif
@@ -201,3 +201,76 @@
 6.10.5.3p1 | - | refused: 6.10.5.3p1 | #define F(x) #y
 6.10.5.4p1 | - | refused: 6.10.5.4p1 | #define F(x) ## x
 6.10.6p1 | - | refused: 6.10.6p1 | #line 1 L"a"
+6.10.1p8-skipped | - | exits 0 | #if 0⏎#define␋A 1⏎#endif⏎int main(void) { }
+6.7.6p4 | - | refused: 6.7.6p3 | int main(void) { _Alignas(1073741824) int i; }
+6.7.10p2 | - | refused: 6.7.10p2 | int x; void f(void) { auto *p = &x; }
+6.7.10p2-several | - | refused: 6.7.10p2 | void f(void) { auto x = 1, y = 2; }
+6.5.3.6p4-extern | - | refused: 6.5.3.6p4 | int main(void) { int *p = (extern int [2]){1}; }
+6.7.3.1p3 | least | refused: 6.7.3.1p3 | double _Complex x;
+6.7.3.1p3-decimal | least | refused: 6.7.3.1p3 | _Decimal64 x;
+6.7.3.5p2 | least | refused: 6.7.3.5p2 | _Atomic(int) x;
+6.7.4.1p3 | least | refused: 6.7.4.1p3 | _Atomic int x;
+6.7.7.3p4 | least | refused: 6.7.7.3p4 | void f(int n) { int a[n]; }
+6.10.3p1-header | least | refused: 6.10.3p1 | #include <threads.h>
+6.7.6p2-type-name | - | refused: 6.7.6p2 | int main(void) { return sizeof(alignas(8) int); }
+6.7.6p5-literal | - | refused: 6.7.6p5 | int main(void) { int *p = &(alignas(2) int){1}; }
+file-scope-constexpr-is-internal | - | refused: 6.7.1p5 | constexpr int x = 3; extern int x; int main(void) { return x; }
+element-has-to-be-complete | - | refused: 6.7.7.3p1 | struct S; extern struct S a[3]; int main(void) { return 0; }
+decimal-of-wide-range-constant | - | refused: 6.6p4 | enum { A = (int)1e30DD }; int main(void) { return A == A + 1; }
+static-of-wide-range | - | refused: 6.6p4 | static int x = (int)1e30; int main(void) { return x == x + 1; }
+typeof-keeps-qualifiers | - | refused: 6.5.17.1p2 | int main(void) { const int a = 1; typeof(a) b = 2; b = 3; }
+void-operand | - | refused: 6.5.5p2 | void f(void) {} int main(void) { (int)f(); }
+one-to-nullptr-t | - | refused: 6.5.5p4 | int main(void) { (typeof(nullptr))1; }
+no-type-for-a-constant | - | refused: 6.4.5.1p2 | int main(void) { 18446744073709551616; }
+too-wide-an-escape | - | refused: 6.4.5.5p9 | int main(void) { return '\x100'; }
+two-characters-in-utf-16 | - | refused: 6.4.5.5p10 | int main(void) { return u'ab'; }
+imaginary-as-a-name | - | refused: 6.7.13.2p1 | int main(void) { int _Imaginary = 1; return 0; }
+universal-name-alone | - | refused: 6.4.1p2 | #define D(x)⏎D(\u00A8)⏎int main(void) { return 0; }
+universal-name-in-a-skipped-group | - | refused: 6.4.1p2 | #if 0⏎\u00A8⏎#endif⏎int main(void) { return 0; }
+generic-twice-the-same | - | refused: 6.5.2.1p2 | int main(void) { return _Generic(1, int: 1, signed: 2); }
+generic-of-a-vla | - | refused: 6.5.2.1p2 | int main(void) { int n = 1; return _Generic(1, int [n]: 1, int: 2); }
+generic-of-nothing | - | refused: 6.5.2.1p2 | int main(void) { return _Generic(1, long: 1); }
+pointer-to-enum-of-bool | - | refused: 6.7.11p12 | enum E : bool { A }; int main(void) { int x; enum E e = &x; }
+sizeof-a-bit-field | - | refused: 6.5.4.5p1 | int main(void) { struct { int a : 3; } s; return sizeof s.a; }
+cast-is-no-lvalue | - | refused: 6.5.3.1p1 | int main(void) { int x; (int)x = 1; }
+nothing-declared | - | refused: 6.7.1p2 | int; int main(void) { return 0; }
+struct-alone-without-tag | - | refused: 6.7.1p2 | struct { int a; }; int main(void) { return 0; }
+constexpr-of-a-volatile-member | - | refused: 6.7.2p5 | struct S { volatile int a; }; constexpr struct S s = {1}; int main(void) { return 0; }
+constexpr-without-initializer | - | refused: 6.7.2p5 | constexpr int a; int main(void) { return 0; }
+register-array-member | - | refused: 6.5.4.3p1 | int main(void) { register struct { int a; } s; &s.a; }
+long-float | - | refused: 6.7.3.1p2 | int main(void) { long float x; }
+bitint-of-one | - | refused: 6.7.3.1p4 | int main(void) { _BitInt(1) x; }
+bitint-too-wide | - | refused: 6.7.3.1p4 | int main(void) { _BitInt(70000) x; }
+inferred-const | - | refused: 6.5.17.1p2 | int main(void) { const auto x = 3; x = 4; }
+zero-width-with-a-name | - | refused: 6.7.3.2p4 | struct S { int a : 0; int b; }; int main(void) { return 0; }
+too-wide-a-field | - | refused: 6.7.3.2p4 | struct S { int a : 33; }; int main(void) { return 0; }
+fixed-enum-too-great | - | refused: 6.7.3.3p3 | enum E : unsigned char { A = 256 }; int main(void) { return 0; }
+enum-of-an-enum | - | refused: 6.7.3.4p1 | enum A { X }; enum B : enum A { Y }; int main(void) { return 0; }
+enum-bits | - | refused: 6.7.3.3p6 | struct S { enum E : int; int a; }; int main(void) { return 1; }
+qualified-array | - | refused: 6.5.17.1p2 | typedef int A[2]; int main(void) { const A a = {}; a[0] = 1; }
+alignment-weaker | - | refused: 6.7.6p5 | int main(void) { alignas(2) int x; }
+alignment-no-power | - | refused: 6.7.6p3 | int main(void) { alignas(3) char x; }
+vla-static | - | refused: 6.7.7.3p2 | int main(void) { int n = 1; static int a[n]; }
+function-without-parameters | - | refused: 6.5.3.3p2 | int f(); int main(void) { return f(1); } int f() { return 0; }
+initializer-of-a-vla | - | refused: 6.7.11p4 | int main(void) { int n = 2; int a[n] = {1}; }
+designator-of-no-array | - | refused: 6.7.11p7 | struct S { int a; } s = {[0] = 1}; int main(void) { return 0; }
+designator-of-no-member | - | refused: 6.7.11p8 | struct S { int a; } s = {.b = 1}; int main(void) { return 0; }
+static-assert-fails | - | refused: 6.7.12p2 | static_assert(0, "no"); int main(void) { return 0; }
+keyword-as-an-attribute | - | refused: 6.7.13.2p2 | [[while]] int x; int main(void) { return 0; }
+nodiscard-with-two | - | refused: 6.7.13.3p1 | [[nodiscard("a" "b", 1)]] int f(void); int main(void) { return 0; }
+case-outside-of-a-switch | - | refused: 6.8.2p2 | int main(void) { case 1: return 0; }
+case-twice-after-conversion | - | refused: 6.8.5.3p3 | int main(void) { switch (1) { case 1: case 4294967297: return 0; } }
+case-not-constant | - | refused: 6.8.5.3p3 | int main(void) { int n = 1; switch (1) { case n: return 0; } }
+label-nowhere | - | refused: 6.8.7.2p1 | int main(void) { goto l; }
+label-in-another-function | - | refused: 6.8.7.2p1 | void f(void) { l: ; } int main(void) { goto l; }
+return-of-nothing-in-int | - | refused: 6.8.7.5p1 | int f(void) { return; } int main(void) { return 0; }
+return-of-something-in-void | - | refused: 6.8.7.5p1 | void f(void) { return 1; } int main(void) { return 0; }
+register-at-file-scope | - | refused: 6.9.1p2 | register int x; int main(void) { return 0; }
+auto-at-file-scope-with-a-type | - | refused: 6.7.2p4 | auto int x; int main(void) { return 0; }
+internal-function-undefined-used | - | refused: 6.9.1p3 | static int f(void); int main(void) { return f(); }
+block-of-a-body-of-a-loop | - | refused: 6.8.1p1 | int main(void) { if (1) int x = 1; return x; }
+va-list-without-its-header | - | refused: 6.7.9p1 | #include <stdio.h>⏎int f(va_list a) { return 0; } int main(void) { return 0; }
+search-in-a-const-array | - | refused: 6.7.11p12 | #include <stdlib.h>⏎int f(const void *a, const void *b) { return 0; } const int a[2]; int main(void) { int k = 0; int *p = bsearch(&k, a, 2, sizeof *a, f); }
+search-keeps-const | - | refused: 6.7.11p12 | #include <string.h>⏎int main(void) { const char *s = "ab"; char *p = strchr(s, 'a'); }
+search-in-a-volatile-array | - | refused: 6.5.3.3p2 | #include <string.h>⏎int main(void) { volatile char s[2] = "a"; strchr(s, 'a'); }
+bounds-asked-differently | whole | refused: 6.10.7p1 | #define __STDC_WANT_LIB_EXT1__ 1⏎#include <string.h>⏎#undef __STDC_WANT_LIB_EXT1__⏎#define __STDC_WANT_LIB_EXT1__ 0⏎#include <string.h>⏎int main(void) { return 1; }

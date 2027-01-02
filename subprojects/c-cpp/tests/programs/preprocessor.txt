@@ -33,3 +33,62 @@ null-directive | - | exits 0 | #⏎  #  /* */⏎int main(void) { }
 keywords-are-names | - | exits 1 | #define int long⏎#if int == 0 && true⏎#undef int⏎int main(void) { return 1; }⏎#endif
 header-twice | - | exits 0 | #include <stddef.h>⏎#include <stddef.h>⏎int main(void) { size_t n = 0; return n; }
 include-by-a-macro | - | exits 0 | #define H <stddef.h>⏎#include H⏎int main(void) { size_t n = 0; return n; }
+one-name-by-two-spellings | - | exits 8 | int é = 1;⏎#define \u00fc 7⏎int main(void) { return \u00e9 + ü; }
+name-as-it-was-spelled | - | exits 0: "\u00e9""é" | #include <stdio.h>⏎#define S(x) #x⏎#define T(x) S(x)⏎int main(void) { fputs(T(S(\u00e9)) T(S(é)), stdout); }
+line-of-a-directive-on-two-lines | - | exits 0: 4 9 | #include <stdio.h>⏎#define one \⏎ 1⏎int line = __LINE__;⏎#line \⏎ 9⏎int other = __LINE__; int main(void) { printf("%d %d", line, other); }
+line-of-a-token-on-two-lines | runs=12 | exits 2 or exits 3 | int main(void) {⏎return __LI\⏎NE__; }
+spliced-argument | - | exits 3 | #define sum(a, b) a + \⏎ b⏎int main(void) { return sum(1, 2); }
+what-there-is-not | least | exits 15 | int main(void) { return __STDC_NO_ATOMICS__ + 2 * __STDC_NO_COMPLEX__ + 4 * __STDC_NO_THREADS__ + 8 * __STDC_NO_VLA__ + 16 * __STDC_HOSTED__; }
+directive-behind-a-comment | - | exits 1 | /* a */ # /* b */ define X 1⏎int main(void) { return X; }
+directive-from-a-macro | - | refused: 6.9.1p1 | #define HASH #⏎HASH define X 1⏎int main(void) { return X; }
+directive-in-arguments | - | undefined: 6.10.5.1p11 | #define F(x) x⏎int main(void) { return F(⏎#define X 1⏎1); }
+name-of-a-macro-is-not-replaced | - | exits 3 | #define A B⏎#define B 3⏎#undef A⏎#define A 3⏎int main(void) { return A; }
+odd-directive-in-a-skipped-group | - | exits 0 | #if 0⏎#nonsense 1 2 3⏎#include⏎#else⏎#endif⏎int main(void) { return 0; }
+has-include-2 | - | exits 1 | #if __has_include(<stdio.h>) && !__has_include("nowhere.h") && __has_include("stdio.h")⏎int main(void) { return 1; }⏎#endif
+has-c-attribute-of-others | - | exits 1 | #if !__has_c_attribute(a::b) && __has_c_attribute(nodiscard) == 202311L && __has_c_attribute(__nodiscard__)⏎int main(void) { return 1; }⏎#endif
+names-in-a-condition | - | exits 1 | #if true && !false && !int && !X⏎int main(void) { return 1; }⏎#endif
+defined-from-a-macro | - | undefined: 6.10.2p13 | #define D defined(X)⏎#if D⏎#endif⏎int main(void) { return 0; }
+characters-in-a-condition | - | exits 1 | #if 'A' == 65 && '\x41' == 'A' && '\n' == 10⏎int main(void) { return 1; }⏎#endif
+wide-integers-in-a-condition | - | exits 1 | #if 0x7fffffffffffffff > 0 && -1 > 0u && (1 << 40) > 0⏎int main(void) { return 1; }⏎#endif
+first-group-that-holds | - | exits 2 | #define B⏎#if 0⏎#elifdef B⏎int main(void) { return 2; }⏎#elif 1/0⏎#else⏎int main(void) { return 3; }⏎#endif
+nested-and-skipped | - | exits 1 | #if 0⏎#if 1⏎#else⏎#endif⏎int x⏎#elifndef Y⏎int main(void) { return 1; }⏎#endif
+include-by-a-macro-2 | - | exits 1 | #define H <limits.h>⏎#include H⏎int main(void) { return CHAR_BIT == 8; }
+include-by-odd-tokens | - | undefined: 6.10.3p4 | #include 1⏎int main(void) { return 0; }
+object-like-again | - | exits 1 | #define A 1 /* x */⏎#define A   1⏎int main(void) { return A; }
+object-like-otherwise | - | refused: 6.10.5.1p2 | #define A 1⏎#define A 2⏎int main(void) { return A; }
+function-like-with-other-names | - | refused: 6.10.5.1p2 | #define F(x) x⏎#define F(y) y⏎int main(void) { return 0; }
+function-like-and-object-like | - | refused: 6.10.5.1p2 | #define F (x) x⏎#define F(x) x⏎int main(void) { return 0; }
+too-few-arguments | - | refused: 6.10.5.1p4 | #define F(x, y) x⏎int main(void) { return F(1); }
+one-empty-argument | - | exits 1 | #define F(x) x 1⏎int main(void) { return F(); }
+no-argument-for-none | - | exits 1 | #define F() 1⏎int main(void) { return F( ); }
+arguments-in-parentheses | - | exits 3 | #define F(x, y) y⏎int main(void) { return F((1, 2), 3); }
+name-without-parentheses | - | exits 2 | #define F(x) 9⏎int main(void) { int F = 2; return F; }
+invocation-over-lines | - | exits 2 | #define F(x) x⏎int main(void) { return F⏎(⏎2⏎)⏎; }
+variable-arguments-none | - | exits 1 | #define F(x, ...) x __VA_ARGS__⏎int main(void) { return F(1); }
+variable-arguments-merge | - | exits 0: 1, 2 | #include <stdio.h>⏎#define S(...) #__VA_ARGS__⏎int main(void) { fputs(S(1, 2), stdout); }
+va-opt-2 | - | exits 7 | #define F(x, ...) x __VA_OPT__(+) __VA_ARGS__⏎int main(void) { return F(3) + F(1, 3); }
+va-opt-of-an-empty-macro | - | exits 1 | #define E⏎#define F(...) 1 __VA_OPT__(+ 1)⏎int main(void) { return F(E); }
+va-opt-pasted | - | exits 12 | #define F(x, ...) x ## __VA_OPT__(2)⏎int main(void) { return F(1, 0); }
+va-opt-in-va-opt | - | refused: 6.10.5.2p3 | #define F(...) __VA_OPT__(__VA_OPT__())⏎int main(void) { return F(1); }
+string-of-an-argument | - | exits 0: a "b\n" '\\' | #include <stdio.h>⏎#define S(x) #x⏎int main(void) { fputs(S( a   "b\n"   '\\' ), stdout); }
+paste-of-nothing-2 | - | exits 3 | #define C(a, b) a ## b⏎int main(void) { return C(3, ) + C(, 0) + C(, ) 0; }
+paste-makes-a-macro | - | exits 5 | #define AB 5⏎#define C(a, b) a ## b⏎int main(void) { return C(A, B); }
+paste-of-no-token | - | undefined: 6.10.5.4p3 | #define C(a, b) a ## b⏎int main(void) { return C(+, 1); }
+hash-hash-from-an-argument | - | exits 2 | #define S(x) sizeof #x⏎int main(void) { return S(#) ; }
+macro-in-itself | - | exits 4 | int f(int x) { return x + 1; }⏎#define f(x) f(f(x))⏎int main(void) { return f(2); }
+macros-in-one-another | - | refused: 6.5.2p2 | #define A B⏎#define B A⏎int main(void) { return A; }
+undef-of-nothing | - | exits 0 | #undef NOTHING⏎int main(void) { return 0; }
+line-2 | - | exits 42 | #line 42⏎int main(void) { return __LINE__; }
+line-by-a-macro | - | exits 1 | #define L 10 "x.c"⏎#line L⏎int main(void) { return __LINE__ == 10 && __FILE__[0] == 'x'; }
+line-of-zero | - | undefined: 6.10.6p4 | #line 0⏎int main(void) { return 0; }
+unknown-pragma | - | exits 0 | #pragma something else⏎int main(void) { return 0; }
+odd-pragma-of-the-standard | - | undefined: 6.10.8p2 | #pragma STDC SOMETHING ON⏎int main(void) { return 0; }
+pragma-operator-2 | - | exits 0 | _Pragma(L"STDC FP_CONTRACT OFF") int main(void) { return 0; }
+define-of-a-predefined-one | - | undefined: 6.10.10.1p2 | #define __STDC__ 2⏎int main(void) { return 0; }
+predefined-ones | - | exits 1 | int main(void) { return __STDC__ == 1 && __STDC_HOSTED__ == 1 && __STDC_VERSION__ == 202311L && __STDC_UTF_16__ && __STDC_UTF_32__ && sizeof __DATE__ == 12 && sizeof __TIME__ == 9 && __STDC_EMBED_NOT_FOUND__ == 0 && __STDC_EMBED_FOUND__ == 1 && __STDC_EMBED_EMPTY__ == 2; }
+no-cplusplus | - | exits 1 | #ifndef __cplusplus⏎int main(void) { return 1; }⏎#endif
+embed-by-a-macro | - | exits 1 | #define R "main.c"⏎const char a[] = {⏎#embed R limit(1 + 1) prefix(1,) __suffix__(, 2)⏎}; int main(void) { return sizeof a == 4 && a[0] == 1 && a[1] == '#' && a[3] == 2; }
+embed-of-a-parameter-that-is-not-known | - | exits 1 | #if __has_embed("main.c" x::y(1)) == 0 && __has_embed("main.c") == 1 && __has_embed("main.c" limit(0)) == 2 && __has_embed("no") == 0⏎int main(void) { return 1; }⏎#endif
+embed-negative-limit | - | refused: 6.10.4.2p1 | const char a[] = {⏎#embed "main.c" limit(-1)⏎}; int main(void) { return 0; }
+embed-prefix-of-nothing | - | exits 4 | int main(void) { return 4⏎#embed "main.c" limit(0) prefix(+ 1) suffix(+ 2)⏎; }
+embed-limit-twice | - | refused: 6.10.4.2p1 | const char a[] = {⏎#embed "main.c" limit(1) limit(2)⏎}; int main(void) { return 0; }

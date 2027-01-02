@@ -4,8 +4,9 @@
 //!
 //! Larger programs are files, `<name>.c`, with what they write in `<name>.out`. Their options stand in a first line, `//! <options>`.
 //!
-//! The options are `runs=<n>`, how often a program is run, each time with other answers to what the text leaves open, `whole` for the profile that has every annex, `ahead` for loads that take their
-//! values from stores that are still to come, `arguments=<a>,<b>`, `input=<text>`, `steps=<n>`, `signal=<number>@<step>`, and `unit=<file>` for another translation unit, a file beside this one.
+//! The options are `runs=<n>`, how often a program is run, each time with other answers to what the text leaves open, `whole` for the profile that has every annex and `least` for the one
+//! that has nothing that C23 leaves to it, `ahead` for loads that take their values from stores that are still to come, `arguments=<a>,<b>`, `input=<text>`, `steps=<n>`, `signal=<number>@<step>`, `reads=<n>` and `writes=<n>` for so many bytes of
+//! the input and the output that come through before there is an error, `unit=<file>` for another translation unit, a file beside this one, and `file=<file>` for any other one.
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -46,8 +47,8 @@ fn with_options(
     for word in words.split_whitespace().filter(|word| *word != "-") {
         let (name, value) = word.split_once('=').unwrap_or((word, ""));
         match name {
-            "whole" | "ahead" => options[name] = json!(true),
-            "runs" | "steps" => {
+            "whole" | "least" | "ahead" => options[name] = json!(true),
+            "runs" | "steps" | "reads" | "writes" => {
                 options[name] = json!(value.parse::<u64>().with_context(|| format!("`{word}`"))?)
             }
             "arguments" => options[name] = json!(value.split(',').collect::<Vec<_>>()),
