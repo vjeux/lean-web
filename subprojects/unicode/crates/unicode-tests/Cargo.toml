@@ -53,7 +53,7 @@ inputs = ["unicode-tests"]
 [package.metadata.suites.unicode-examples]
 runner = "lean-web-unicode"
 inputs = ["unicode"]
-examples = ["uax14", "uax29"]
+examples = ["css-text-4", "uax14", "uax29"]
 
 [dependencies]
 anyhow.workspace = true

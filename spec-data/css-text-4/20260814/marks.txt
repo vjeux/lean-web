@@ -24,6 +24,8 @@ characters/prose-2 reader
   In turn, a single encoding character can be represented in the data
 characters/requirement-1 reader
   Therefore the term character is fairly ambiguous where technical
+typographic-letter-unit Unicode.Segmentation.CssCharacter.isLetter
+  #7f79cd6278377cda
 text-transform-property/requirement-2 out it asks something of authors, and nothing of who reads what they make
   Authors must not rely on text-transform for semantic purposes; rather the
 text-transform-property/prose-1 head
@@ -84,12 +86,78 @@ line-breaking/prose-9 reader
   The overflow-wrap property allows the UA to take a break anywhere in
 word-break-property/requirement-1 reader
   This property specifies soft wrap opportunities between and within
+word-break-property/prose-1 Unicode.Segmentation.CssCharacter.isLetter
+  #0768718582970c0e
 word-break-property/prose-2 head
   Values have the following meanings:
+word-break-property/prose-3 Unicode.Segmentation.cssDecision, Unicode.Segmentation.letters_by_word_break
+  #0d3ab1039d26098f
 word-break-property/prose-4 reader
   Some writing systems require specific processing to obtain the
+word-break-property/prose-5 Unicode.Segmentation.CssCharacter.traits, Unicode.Segmentation.letters_by_word_break
+  #31f5a0ddb87a5f81
+word-break-property/prose-6 Unicode.Segmentation.cssDecision, Unicode.Segmentation.letters_by_word_break
+  #ffb5f4bdcd87c667
+word-break-property/requirement-2 Unicode.Segmentation.CssCharacter.isOfWords, Unicode.Segmentation.resolve
+  #a6ecb4e63da099b4
+word-break-property/prose-8 Unicode.Segmentation.CssWordBreak
+  #f3a332941cda449a
+word-break-property/requirement-3 Unicode.Segmentation.CssWordBreak
+  #f6a28dd4301c5fde
+word-break-property/prose-10 Unicode.Segmentation.CssCharacter.isLetter, Unicode.Segmentation.letters_by_word_break
+  #9c7adae0fe5d6beb
+word-break-property/requirement-4 Unicode.Segmentation.cssDecision, Unicode.Segmentation.letters_by_word_break
+  #8927fddfb2889b21
+word-break-property/prose-11 Unicode.Segmentation.cssDecision, Unicode.Segmentation.letters_by_word_break
+  #647f5adfdb483721
+word-break-property/requirement-5 Unicode.Segmentation.cssDecision, Unicode.Segmentation.anywhere_is_stronger
+  #50bd4133699f2e97
+word-break-property/prose-12 Unicode.Segmentation.cssDecision, Unicode.Segmentation.letters_by_word_break
+  #f6ea6680e6af67c0
+valdef-word-break-break-word Unicode.Segmentation.CssWordBreak
+  #65da634012efc2c5
+lexical-breaking/requirement-1 Unicode.Segmentation.CssCharacter.isOfWords, Unicode.Segmentation.resolve, Unicode.Segmentation.cssNeedsDictionary
+  #38d80e2a64145da6
+fallback-breaking/requirement-1 Unicode.Segmentation.cssDecision, Unicode.Segmentation.where_a_dictionary_helps
+  #0147e2b96180b130
 line-break-property/prose-1 head
   This property specifies the strictness of line-breaking rules applied
+line-break-property/requirement-1 Unicode.Segmentation.cssRules, Unicode.Segmentation.CssCharacter.traits
+  #731ef70ba9d98587
+line-break-property/prose-2 Unicode.Segmentation.CssCharacter.traits, Unicode.Segmentation.levels_of_strictness
+  #b77dec7ba0055c88
+line-break-property/prose-3 Unicode.Segmentation.CssCharacter.traits, Unicode.Segmentation.levels_of_strictness
+  #40f85c0f8c8e0c13
+line-break-property/prose-4 Unicode.Segmentation.CssCharacter.traits, Unicode.Segmentation.levels_of_strictness
+  #30d82e248a378cc8
+line-break-property/requirement-2 Unicode.Segmentation.cssDecision, Unicode.Segmentation.anywhere_is_stronger
+  #51d54a0b790e7528
+line-break-property/requirement-3 Unicode.Segmentation.CssCharacter.traits, Unicode.Segmentation.levels_of_strictness
+  #62480c9115a028c6
+line-break-property/prose-5 Unicode.Segmentation.CssCharacter.traits, Unicode.Segmentation.levels_of_strictness
+  #f87352fff3fde727
+line-break-property/prose-6 Unicode.Segmentation.CssCharacter.traits, Unicode.Segmentation.levels_of_strictness
+  #5ea9e9128f4c5d3d
+line-break-property/prose-7 Unicode.Segmentation.cssDecision, Unicode.Segmentation.levels_of_strictness
+  #34ff3689398816ad
+line-break-property/prose-8 Unicode.Segmentation.cssDecision, Unicode.Segmentation.levels_of_strictness
+  #0e2c029a8633d491
+line-break-property/prose-9 issue css-lines; Unicode.Segmentation.CssCharacter.traits, Unicode.Segmentation.levels_of_strictness
+  #30a3d7e4b78aa281
+line-break-property/prose-10 issue css-lines; Unicode.Segmentation.CssCharacter.traits, Unicode.Segmentation.levels_of_strictness
+  #9952d01006e4bfe5
+line-break-property/prose-11 Unicode.Segmentation.CssCharacter.traits, Unicode.Segmentation.levels_of_strictness
+  #9953695ba679040b
+line-break-property/prose-12 Unicode.Segmentation.cssDecision, Unicode.Segmentation.levels_of_strictness
+  #dbe67c20eed83f07
+line-break-property/prose-13 Unicode.Segmentation.CssCharacter.traits, Unicode.Segmentation.levels_of_strictness
+  #0166403e2f02910c
+line-break-property/prose-14 Unicode.Segmentation.CssCharacter.traits, Unicode.Segmentation.levels_of_strictness
+  #bace9e68b27d781b
+line-break-property/prose-15 Unicode.Segmentation.CssCharacter.traits, Unicode.Segmentation.levels_of_strictness
+  #4f211f79bb996d22
+line-break-property/prose-16 Unicode.Segmentation.CssCharacter.traits, Unicode.Segmentation.levels_of_strictness
+  #2aa0c5cac4030cfd
 hyphens-property/prose-2 head
   This property controls whether hyphenation is allowed to create more soft
 hyphens-property/requirement-4 out it asks something of authors, and nothing of who reads what they make
@@ -102,6 +170,10 @@ line-break-details/prose-1 head
   When determining line breaks:
 line-break-details/prose-2 reader
   The interaction of line breaking and bidirectional text is defined by CSS
+line-break-details/requirement-2 Unicode.Segmentation.cssDecision
+  #3963991b531bf24e
+line-break-details/requirement-3 Unicode.Segmentation.insideUnits, Unicode.Segmentation.anywhere_is_stronger
+  #4a79acbfeb54818a
 line-break-details/prose-6 reader
   Line breaking in/around Ruby is defined in CSS Ruby Annotation Layout 1
 justification/prose-1 reader
@@ -164,6 +236,18 @@ script-tagging/prose-2 reader
   In HTML or any other document language using BCP47 tags for identifying
 script-tagging/prose-3 reader
   However, BCP47 script subtags are not typically used (and are in fact
+script-tagging/requirement-2 Unicode.Segmentation.writingSystem, Unicode.Segmentation.writing_systems
+  #710e9c1c2b88739e
+script-tagging/requirement-3 head
+  #79394f48ca15f9fe
+writing-system-chinese Unicode.Segmentation.writingSystem, Unicode.Segmentation.writing_systems
+  #5108b0e60a834705
+writing-system-japanese Unicode.Segmentation.writingSystem, Unicode.Segmentation.writing_systems
+  #7be0a518bfb8efde
+writing-system-korean Unicode.Segmentation.writingSystem, Unicode.Segmentation.writing_systems
+  #4d5de521f91967e5
+writing-system-known Unicode.Segmentation.writingSystem, Unicode.Segmentation.writing_systems
+  #667e747720bb4509
 small-kana/prose-1 out it says how standards are to be written
   This appendix is normative.
 word-phrase-detection/prose-1 out it says how standards are to be written

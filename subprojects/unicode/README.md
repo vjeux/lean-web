@@ -304,6 +304,23 @@ def points (s : String) : List Nat := s.toList.map Char.toNat
 -- (3, 2)
 ```
 
+**Lines of a page** (CSS Text 4 §5 and §6): the same with `line-break` and `word-break`, which every character can have from another element, with its language:
+
+```lean
+import Unicode.Segmentation.CssLines
+open Unicode Unicode.Segmentation
+
+def element (s : String) (lineBreak : CssLineBreak) (wordBreak : CssWordBreak) : List CssCharacter :=
+  s.toList.map fun c => { point := c.toNat, language := "ja", lineBreak, wordBreak }
+
+#eval cssLineBreaks reference (element "一ぁ" .strict .normal) == [.no, .mandatory]
+-- true
+#eval cssLineBreaks reference (element "一" .loose .normal ++ element "ぁb" .loose .breakAll) == [.allowed, .allowed, .mandatory]
+-- true
+#eval cssNeedsDictionary reference (element "กาแฟดำ" .auto .normal)
+-- true
+```
+
 **What isn't here yet:** the division of texts into words and sentences, the order of bidirectional texts and the orders of single languages; [the plan](specs/061-unicode/plan.md) has their order. The data for them are here already, as `reference.wordBreak` and `reference.bidiClass`. The names of characters, such as LATIN SMALL LETTER E, are left out on purpose, because nothing in a browser reads them ([spec 061](specs/061-unicode/spec.md) FR18).
 
 ## What is in this folder

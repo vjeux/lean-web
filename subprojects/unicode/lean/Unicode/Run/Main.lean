@@ -7,6 +7,7 @@ import Unicode.Gen.Roots
 import Unicode.Idna.Derivation
 import Unicode.Idna.Idna2008
 import Unicode.Run.Kinds
+import Unicode.Segmentation.CssLines
 import Unicode.Segmentation.Lines
 import Unicode.Text
 
@@ -46,6 +47,8 @@ says what is asked. Values are written as the files of the Character Database wr
 * `breaks`, with `"of"` that is `lines`, and a `"text"` or its `"units"` of UTF-16: `{"breaks": ["× LB2", …, "! LB3"]}`: what stands at every place of the text, from its start to its end, and the rule that decides there (UAX #14 §6); with `"example"`
   for a tailoring by its number in §8.2, `"context"` that is `east asian`, and `"classes"`, `{"1": "GL"}`, for the classes that somebody else gives to some characters;
 * `pair`, with a `"text"` of two characters: `{"pair": …}`: whether a break between their classes is `direct`, `indirect` or `prohibited` (UAX #14 §2);
+* `css lines`, with a `"text"`, its `"language"`, and the values of `"line-break"` and `"word-break"`: `{"behind": ["prohibited", "allowed", …]}`, what is behind each character by CSS Text 4; and with `"rules": true` also what decided
+  each, and whether somebody with a dictionary would know better;
 * `number`, with a `"text"`: `{"number": …}`: whether its classes have the form of a number that no line should divide (UAX #14 §6.2);
 * `lines`, with a `"text"`, its `"room"`, and `"emergency"`: `{"lines": […]}`: the text on lines with so many characters each (UAX #14 §3);
 * `offsets`, with `"pairs"`, each `[x, p, y, q]`: whether x and y are canonically equivalent at those places;
@@ -347,6 +350,19 @@ def respond (request : Json) : Except String (IO Json) := do
   | "pair" =>
     let [c, d] ← request.get "text" numbersOf | .error "two characters"
     return pure (.obj [("pair", .str (shownPair (Segmentation.pair db c d)))])
+  | "css lines" =>
+    let some lineBreak := [("auto", Segmentation.CssLineBreak.auto), ("loose", .loose), ("normal", .normal), ("strict", .strict), ("anywhere", .anywhere)].lookup (← request.getD "line-break" Json.str? "auto") | .error "no value of `line-break`"
+    let some wordBreak := [("normal", Segmentation.CssWordBreak.normal), ("break-all", .breakAll), ("keep-all", .keepAll), ("manual", .manual), ("auto-phrase", .autoPhrase), ("break-word", .breakWord)].lookup (← request.getD "word-break" Json.str? "normal") | .error "no value of `word-break`"
+    let language ← request.getD "language" Json.str? ""
+    let text := (← request.get "text" numbersOf).map fun point => { point, language, lineBreak, wordBreak : Segmentation.CssCharacter }
+    let decisions := Segmentation.cssDecisions db text
+    let behind := ("behind", Json.arr ((Segmentation.cssLineBreaks db text).map fun
+      | .no => .str "prohibited"
+      | .allowed => .str "allowed"
+      | .mandatory => .str "mandatory"))
+    if ← request.getD "rules" Json.bool? false then
+      return pure (.obj [behind, ("rules", .arr (decisions.map (.str ·.rule))), ("words", .bool (Segmentation.cssNeedsDictionary db text))])
+    else return pure (.obj [behind])
   | "number" => return pure (.obj [("number", .bool (Segmentation.isNumber ((← request.get "text" numbersOf).map (Segmentation.traits db · |>.lineBreak))))])
   | "lines" =>
     let m : Segmentation.Measure := { db, room := ← request.get "room" Json.nat?, isEmergency := ← request.getD "emergency" Json.bool? false }
