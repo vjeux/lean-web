@@ -70,3 +70,51 @@ not recorded: 246 of these 308 passed, 56 were refused by another rule than the 
 not recorded: these were written after the first run of the others, in the same commit, for what had come out wrong in it
   macro.decl.intro/6/3 macro.decl.transcription.intro/2/4 macro.decl.transcription.syntax/5/5 macro.decl.transcription.syntax/5/6 macro.decl.repetition.separator/1/3
   macro.decl.repetition.fragment/1/3 macro.decl.scope.macro_use.duplicates/1/3 macro.decl.hygiene.crate/2/3
+
+0c0b8d24bdadf017: 40 of 79 passed
+  type.bool.intro/1/1 type.bool.intro/2/1 type.bool.literal/1/1 type.bool.literal/1/2 type.bool.namespace/1/1 type.bool.namespace/1/2 type.bool.namespace/1/4 type.bool.layout/1/1
+  type.bool.repr/1/1 type.bool.repr/1/2 type.bool.repr/2/1 type.bool.repr/2/2 type.bool.use-in-condition/1/1 type.bool.use-in-lazy-operator/1/1 type.bool.use-in-lazy-operator/3/1
+  type.bool.use-in-lazy-operator/3/2 type.bool.traits/1/1 type.bool.traits/1/2 type.bool.expr.intro/1/1 type.bool.expr.not/1/1 type.bool.expr.or/1/4 type.bool.expr.and/1/2
+  type.bool.expr.and/1/3 type.bool.expr.and/1/4 type.bool.expr.xor/1/1 type.bool.expr.xor/1/4 type.bool.expr.cmp.eq/1/2 type.bool.expr.cmp.eq/1/3 type.bool.expr.cmp.greater/1/1
+  type.bool.expr.cmp.greater/1/3 type.bool.expr.cmp.greater/1/4 type.bool.expr.cmp.not-eq/1/1 type.bool.expr.cmp.not-eq/1/3 type.bool.expr.cmp.greater-eq/1/1
+  type.bool.expr.cmp.greater-eq/1/3 type.bool.expr.cmp.greater-eq/1/4 type.bool.expr.cmp.less/1/1 type.bool.expr.cmp.less/1/3 type.bool.expr.cmp.less-eq/1/1
+  type.bool.expr.cmp.less-eq/1/3
+  type.bool.intro/1/2 fail: "ok" in place of "types-and-traits.fls_7IsrfUoPXSZU"
+  type.bool.intro/1/3 fail: "ok" in place of "types-and-traits.fls_dhksyjrvx9a"
+  type.bool.intro/2/2 fail: "ok" in place of "expressions.fls_e02um1gb89d0"
+  type.bool.intro/2/3 fail: "ok" in place of "expressions.fls_e02um1gb89d0"
+  type.bool.literal/1/3 fail: "ok" in place of "const-eval.const-expr.error"
+  type.bool.literal/1/4 fail: "ok" in place of "types-and-traits.fls_dhksyjrvx9a"
+  type.bool.namespace/1/3 fail: "ok" in place of ["types-and-traits.fls_dhksyjrvx9a","types-and-traits.fls_so2cgqmawlm7"]
+  type.bool.layout/1/2 fail: "names.scopes.intro" in place of "ok"
+  type.bool.layout/1/3 fail: "ok" in place of "const-eval.const-expr.error"
+  type.bool.layout/1/4 fail: "names.scopes.intro" in place of "const-eval.const-expr.error"
+  type.bool.repr/1/3 fail: "ok" in place of "const-eval.const-expr.error"
+  type.bool.repr/2/3 fail: "ok" in place of ["type.bool.repr","undefined.validity.bool"]
+  type.bool.use-in-condition/1/2 fail: "ok" in place of "expr.if.condition"
+  type.bool.use-in-condition/1/3 fail: "ok" in place of "expr.loop.while.condition"
+  type.bool.use-in-lazy-operator/1/2 fail: "ok" in place of ["expr.bool-logic.intro","expressions.fls_u0gwo0s2l0tn"]
+  type.bool.use-in-lazy-operator/1/3 fail: "ok" in place of ["expr.bool-logic.intro","expressions.fls_u0gwo0s2l0tn"]
+  type.bool.use-in-lazy-operator/3/3 fail: "ok" in place of "names.scopes.associated-items.scope"
+  type.bool.traits/1/3 fail: "ok" in place of "bound.satisfaction"
+  type.bool.expr.intro/1/2 fail: "ok" in place of "const-eval.const-expr.error"
+  type.bool.expr.intro/1/3 fail: "ok" in place of "expr.arith-logic.behavior"
+  type.bool.expr.intro/1/4 fail: "ok" in place of "expr.negate.results"
+  type.bool.expr.not/1/2 fail: "ok" in place of "const-eval.const-expr.error"
+  type.bool.expr.or/1/1 fail: "ok" in place of "const-eval.const-expr.error"
+  type.bool.expr.or/1/2 fail: "ok" in place of "const-eval.const-expr.error"
+  type.bool.expr.or/1/3 fail: "ok" in place of "const-eval.const-expr.error"
+  type.bool.expr.and/1/1 fail: "ok" in place of "const-eval.const-expr.error"
+  type.bool.expr.xor/1/2 fail: "ok" in place of "const-eval.const-expr.error"
+  type.bool.expr.xor/1/3 fail: "ok" in place of "const-eval.const-expr.error"
+  type.bool.expr.cmp.eq/1/1 fail: "ok" in place of "const-eval.const-expr.error"
+  type.bool.expr.cmp.eq/1/4 fail: "ok" in place of "const-eval.const-expr.error"
+  type.bool.expr.cmp.greater/1/2 fail: "ok" in place of "const-eval.const-expr.error"
+  type.bool.expr.cmp.not-eq/1/2 fail: "ok" in place of "const-eval.const-expr.error"
+  type.bool.expr.cmp.greater-eq/1/2 fail: "ok" in place of "const-eval.const-expr.error"
+  type.bool.expr.cmp.less/1/2 fail: "ok" in place of "const-eval.const-expr.error"
+  type.bool.expr.cmp.less-eq/1/2 fail: "ok" in place of "const-eval.const-expr.error"
+  type.bool.validity/1/1 fail: "names.scopes.intro" in place of "ok"
+  type.bool.validity/1/2 fail: "names.scopes.intro" in place of "ok"
+  type.bool.validity/1/3 fail: "names.scopes.intro" in place of ["type.bool.repr","undefined.validity.bool"]
+  type.bool.validity/1/4 fail: "ok" in place of ["type.bool.validity","undefined.validity.bool","undefined.validity.undef"]
