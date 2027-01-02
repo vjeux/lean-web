@@ -1,0 +1,23 @@
+# How the program of this part answered each example the first time that it was asked (spec 006 FR17, DEC-27). `cargo xtask conformance` writes this, and nobody else. The number in front of a run is
+# one of its examples as they were then: a commit before it has them, so that everybody sees what was changed after somebody had seen the answers.
+
+57b6f9f07f6a35bc: 66 of 71 passed
+  availableFormats_appendItems/requirement-1/1 availableFormats_appendItems/requirement-1/2 availableFormats_appendItems/requirement-2/2 availableFormats_appendItems/requirement-2/3
+  availableFormats_appendItems/prose-1/1 availableFormats_appendItems/prose-1/2 availableFormats_appendItems/prose-2/1 availableFormats_appendItems/prose-2/2
+  availableFormats_appendItems/prose-3/1 availableFormats_appendItems/prose-3/2 availableFormats_appendItems/requirement-6/1 availableFormats_appendItems/requirement-6/2
+  availableFormats_appendItems/requirement-8/1 availableFormats_appendItems/requirement-8/2 availableFormats_appendItems/requirement-8/3 availableFormats_appendItems/prose-11/1
+  availableFormats_appendItems/prose-11/2 availableFormats_appendItems/prose-11/3 availableFormats_appendItems/table-1/1 availableFormats_appendItems/table-1/2
+  availableFormats_appendItems/prose-12/2 availableFormats_appendItems/prose-13/1 availableFormats_appendItems/prose-13/2 Matching_Skeletons/1/item-1/1 Matching_Skeletons/1/item-1/2
+  Matching_Skeletons/1/item-2/1 Matching_Skeletons/1/item-2/2 Matching_Skeletons/1/item-3/1 Matching_Skeletons/1/item-3/2 Matching_Skeletons/1/item-4/1 Matching_Skeletons/1/item-4/2
+  Matching_Skeletons/1/item-5/1 Matching_Skeletons/1/item-5/2 Matching_Skeletons/1/item-6/1 Matching_Skeletons/1/item-7/1 Matching_Skeletons/1/item-7/2 Matching_Skeletons/1/item-8/1
+  Matching_Skeletons/1/item-8/2 Matching_Skeletons/2/item-1/1 Matching_Skeletons/2/item-1/2 Matching_Skeletons/2/item-2/1 Matching_Skeletons/2/item-2/2 Matching_Skeletons/2/item-3/1
+  Matching_Skeletons/2/item-3/2 Matching_Skeletons/prose-1/1 Matching_Skeletons/prose-1/2 Matching_Skeletons/requirement-1/1 Matching_Skeletons/requirement-1/2
+  Matching_Skeletons/requirement-2/1 Matching_Skeletons/requirement-2/2 Matching_Skeletons/requirement-3/1 Matching_Skeletons/requirement-3/2 Matching_Skeletons/requirement-4/1
+  Matching_Skeletons/requirement-4/2 Missing_Skeleton_Fields/1/item-1/1 Missing_Skeleton_Fields/1/item-1/2 Missing_Skeleton_Fields/1/item-2/1 Missing_Skeleton_Fields/1/item-2/2
+  Missing_Skeleton_Fields/1/item-2/4 Missing_Skeleton_Fields/1/item-3/1 Missing_Skeleton_Fields/1/item-3/2 Missing_Skeleton_Fields/1/item-3/3 Missing_Skeleton_Fields/prose-1/1
+  Missing_Skeleton_Fields/prose-1/2 Missing_Skeleton_Fields/requirement-1/1 Missing_Skeleton_Fields/requirement-1/2
+  availableFormats_appendItems/requirement-1/3 fail: {"patterns":["y"]}, and the text has {"patterns":["G yy MMMM"]}
+  availableFormats_appendItems/requirement-2/1 fail: {"patterns":["y","d MMM","d MMM"]}, and the text has {"patterns":["y G","d MMM y G","d MMM"]}
+  availableFormats_appendItems/prose-12/1 fail: {"patterns":["h a","h:mm a","hh:mm","h b","h:mm b"]}, and the text has {"patterns":["h a","h:mm a","h:mm","h b","h:mm b"]}
+  Matching_Skeletons/1/item-6/2 fail: {"patterns":["'no'. dd","'part' W"]}, and the text has {"patterns":["dd","'part' W"]}
+  Missing_Skeleton_Fields/1/item-2/3 fail: {"patterns":["y G"]}, and the text has {"patterns":["G MMM y"]}
