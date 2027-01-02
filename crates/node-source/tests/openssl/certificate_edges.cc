@@ -88,6 +88,35 @@ void OddNames() {
   X509_free(own);
 }
 
+// Certificates that `d2i_X509` takes although RFC 5280 asks more of their version and their times (4.1.2.1, 4.1.2.5): their extensions say the same as those of others (4.2).
+void Unusual() {
+  Fields all[5];
+  all[0].version = "a0030201ff";
+  all[1].validity = "1711323630313032303330343035" "2b30313030" "170d3336303130323033303430355a";
+  all[2].validity = "170d3236303130323033303430355a" "181132303336303130323033303430352e355a";
+  all[3].validity = "170d3236303130323033303430355a" "181332303336303130323033303430352b30313030";
+  for (int i = 0; i < 5; i++) {
+    Fields own = all[i];
+    own.subject = own.issuer;
+    own.inner = "300a06082a8648ce3d040302";
+    extensions[0] = 0;
+    Extend(kSubjectNames, "", "3003820161");
+    Extend(kConstraints, kCritical, "30030101ff");
+    X509* certificate = Certificate(own);
+    N(i);
+    N(certificate != nullptr);
+    if (certificate != nullptr) {
+      N(X509_check_host(certificate, "a", 0, 0, nullptr));
+      N(X509_check_host(certificate, "b", 0, 0, nullptr));
+      N(X509_check_ca(certificate));
+      N(X509_check_issued(certificate, certificate));
+    }
+    Line();
+    End();
+    X509_free(certificate);
+  }
+}
+
 // X509_NAME_print_ex(3) with an indentation and with identifiers, for a name of one character, and for a character that only controls.
 void Printed(const char* subject, int indent, unsigned long flags) {
   X509* own = Named(nullptr, subject);
@@ -306,6 +335,28 @@ void Encodings() {
   }
 }
 
+// A string in pieces seven deep, of which RFC 5280 says nothing, in a certificate without an algorithm for its signature: it is none, and which error comes first says how deep the release looks.
+void Deep() {
+  for (const char* value : {"2c0f240d240b2409240724052403040178", "2c0d240b2409240724052403040178"}) {
+    char pair[100];
+    char set[100];
+    char subject[100];
+    snprintf(pair, sizeof pair, "%s%s", kCommon, value);
+    Wrap(set, sizeof set, "30", pair);
+    Wrap(subject, sizeof subject, "31", set);
+    Fields own;
+    own.subject = subject;
+    own.outer = "";
+    extensions[0] = 0;
+    X509* certificate = Certificate(own);
+    S(value);
+    N(certificate != nullptr);
+    Line();
+    End();
+    X509_free(certificate);
+  }
+}
+
 // d2i_X509(3) with an object that is there already, X509_get_ext_d2i(3) from one place on, and ASN1_item_pack(3) into a string that is given.
 void Given() {
   Fields own;
@@ -455,4 +506,6 @@ void calls() {
   Given();
   Keys();
   Nameless();
+  Unusual();
+  Deep();
 }
