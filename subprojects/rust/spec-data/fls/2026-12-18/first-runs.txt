@@ -47,3 +47,14 @@
   types-and-traits.fls_l1G52a0qqEes/1/1 fail: "ok" in place of "bound.satisfaction"
   types-and-traits.fls_Kv0dzoMODtdy/1/2 fail: "ok" in place of ["types-and-traits.fls_mpq64eal9jo3","types-and-traits.fls_dhksyjrvx9a"]
   types-and-traits.fls_YppNCEPMYqWJ/1/3 fail: "ok" in place of "expressions.fls_8echqk9po1cf"
+
+cf546b5c71816c9b: 8 of 15 passed
+  types-and-traits.fls_hf0cfkrmt655/1/4 types-and-traits.fls_hf0cfkrmt655/1/5 types-and-traits.fls_mizmcykgdisb/1/1 types-and-traits.fls_x9933rjecrna/1/1
+  types-and-traits.fls_74cug5zfv2wv/1/1 types-and-traits.fls_keezxl8v4snf/1/1 types-and-traits.fls_Tx4Sx4Qy8y2d/1/1 types-and-traits.fls_ZFQhOxO3jpby/1/1
+  types-and-traits.fls_mizmcykgdisb/1/2 fail: "ok" in place of ["types-and-traits.fls_dhksyjrvx9a","types-and-traits.fls_ismr7wwvek4q"]
+  types-and-traits.fls_x9933rjecrna/1/2 fail: "ok" in place of "types-and-traits.fls_ismr7wwvek4q"
+  types-and-traits.fls_74cug5zfv2wv/1/2 fail: "ok" in place of ["types-and-traits.fls_i221hm7rssik","type.fn-item.name"]
+  types-and-traits.fls_keezxl8v4snf/1/2 fail: "ok" in place of ["types-and-traits.fls_i221hm7rssik","types-and-traits.fls_dhksyjrvx9a","type.fn-item.name"]
+  types-and-traits.fls_Tx4Sx4Qy8y2d/1/2 fail: "ok" in place of "types-and-traits.fls_Tx4Sx4Qy8y2d"
+  types-and-traits.fls_Tx4Sx4Qy8y2d/1/3 fail: "ok" in place of "types-and-traits.fls_Tx4Sx4Qy8y2d"
+  types-and-traits.fls_ZFQhOxO3jpby/1/2 fail: "ok" in place of "const-eval.const-expr.error"

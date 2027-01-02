@@ -185,3 +185,68 @@ dd87bbb92f87bc82: 180 of 213 passed
   layout.repr.c.union.size-align/1/3 fail: "ok" in place of "const-eval.const-expr.error"
   type.inferred.intro/1/3 fail: "ok" in place of "types-and-traits.fls_Tx4Sx4Qy8y2d"
   patterns.ident.binding.default-mode/1/2 fail: "ok" in place of ["types-and-traits.fls_dhksyjrvx9a","types-and-traits.fls_paoh0wttde2z"]
+
+cb85b70eff50a4ed: 56 of 108 passed
+  expr.arith-logic.behavior/4/11 expr.cmp.behavior/1/7 bound.satisfaction/7/4 expr.arith-logic.behavior/5/1 expr.arith-logic.behavior/6/1 expr.arith-logic.behavior/7/1
+  expr.arith-logic.behavior/8/1 expr.arith-logic.behavior/9/3 expr.operator.int-overflow.binary-arith/1/1 expr.operator.int-overflow.binary-arith/1/5
+  expr.operator.int-overflow.unary-neg/1/1 expr.operator.int-overflow.unary-neg/1/2 expr.operator.int-overflow.div/1/1 expr.operator.int-overflow.shift/1/1 expr.negate.results/2/1
+  expr.deref.result/1/1 const-eval.const-expr.const-fn/1/1 const-eval.const-expr.const-fn/1/3 coerce.types.transitive/1/1 coerce.types.mut-reborrow/1/1 coerce.types.mut-pointer/1/1
+  coerce.types.ref-to-pointer/1/1 coerce.types.ref-to-pointer/1/3 coerce.types.mut-to-pointer/1/1 coerce.types.deref/1/1 coerce.unsize.slice/1/1 coerce.site.let/1/1
+  coerce.site.value/1/1 coerce.site.constructor/1/1 coerce.site.return/1/1 coerce.site.assignment/1/1 coerce.site.array/2/1 coerce.site.parenthesis/1/1 coerce.site.block/1/1
+  coerce.site.block/2/1 coerce.least-upper-bound.computation-identity/1/1 coerce.least-upper-bound.computation-replace/1/1 layout.array/1/1 layout.pointer.thin/1/1
+  layout.primitive.size-align/1/1 layout.primitive.size-align/1/2 layout.primitive.integer-alignment/1/1 layout.primitive.integer-alignment/1/2 type.never.layout/1/1
+  expr.literal.int.suffix/1/1 expr.literal.int.suffix/1/2 expr.literal.int.inference-unique-type/1/1 expr.literal.int.inference-unique-type/1/2 expr.literal.int.inference-default/1/1
+  expr.literal.int.inference-default/1/2 expr.literal.int.inference-error/1/1 expr.literal.int.inference-error/1/2 expr.literal.float.inference-unique-type/1/1
+  expr.literal.float.inference-default/1/1 expr.literal.float.inference-error/1/1 expr.literal.float.inference-error/1/2
+  expr.arith-logic.behavior/4/12 fail: "ok" in place of "const-eval.const-expr.error"
+  expr.cmp.behavior/1/8 fail: "ok" in place of "const-eval.const-expr.error"
+  bound.satisfaction/7/3 fail: "ok" in place of "bound.satisfaction"
+  bound.satisfaction/7/5 fail: "ok" in place of "bound.satisfaction"
+  expr.arith-logic.behavior/5/2 fail: "ok" in place of "const-eval.const-expr.error"
+  expr.arith-logic.behavior/6/2 fail: "ok" in place of "const-eval.const-expr.error"
+  expr.arith-logic.behavior/7/2 fail: "ok" in place of "const-eval.const-expr.error"
+  expr.arith-logic.behavior/8/2 fail: "ok" in place of "const-eval.const-expr.error"
+  expr.arith-logic.behavior/8/3 fail: "ok" in place of "const-eval.const-expr.error"
+  expr.arith-logic.behavior/9/1 fail: "ok" in place of ["expr.arith-logic.behavior","const-eval.const-expr.error"]
+  expr.arith-logic.behavior/9/2 fail: "ok" in place of ["expr.arith-logic.behavior","const-eval.const-expr.error"]
+  expr.operator.int-overflow.binary-arith/1/2 fail: "ok" in place of ["expr.operator.int-overflow.binary-arith","const-eval.const-expr.error"]
+  expr.operator.int-overflow.binary-arith/1/3 fail: "ok" in place of ["expr.operator.int-overflow.binary-arith","const-eval.const-expr.error"]
+  expr.operator.int-overflow.binary-arith/1/4 fail: "ok" in place of ["expr.operator.int-overflow.binary-arith","const-eval.const-expr.error"]
+  expr.operator.int-overflow.binary-arith/1/6 fail: "ok" in place of ["expr.operator.int-overflow.binary-arith","const-eval.const-expr.error"]
+  expr.operator.int-overflow.unary-neg/1/3 fail: "ok" in place of ["expr.operator.int-overflow.unary-neg","const-eval.const-expr.error"]
+  expr.operator.int-overflow.div/1/2 fail: "ok" in place of ["expr.operator.int-overflow.div","const-eval.const-expr.error"]
+  expr.operator.int-overflow.div/1/3 fail: "ok" in place of ["expr.operator.int-overflow.div","const-eval.const-expr.error"]
+  expr.operator.int-overflow.shift/1/2 fail: "ok" in place of ["expr.operator.int-overflow.shift","const-eval.const-expr.error"]
+  expr.operator.int-overflow.shift/1/3 fail: "ok" in place of ["expr.operator.int-overflow.shift","const-eval.const-expr.error"]
+  expr.operator.int-overflow.shift/1/4 fail: "ok" in place of ["expr.operator.int-overflow.shift","const-eval.const-expr.error"]
+  expr.negate.results/2/2 fail: "ok" in place of "const-eval.const-expr.error"
+  expr.negate.results/2/3 fail: "ok" in place of "const-eval.const-expr.error"
+  expr.deref.result/1/2 fail: "ok" in place of "types-and-traits.fls_dhksyjrvx9a"
+  expr.deref.result/1/3 fail: "ok" in place of ["expr.deref.result","expr.deref.traits"]
+  const-eval.const-expr.const-fn/1/2 fail: "ok" in place of ["const-eval.const-expr.const-fn","const-eval.const-expr.const-context"]
+  coerce.types.transitive/1/2 fail: "ok" in place of ["types-and-traits.fls_dhksyjrvx9a","types-and-traits.fls_paoh0wttde2z","types-and-traits.fls_ismr7wwvek4q"]
+  coerce.types.mut-reborrow/1/2 fail: "ok" in place of "types-and-traits.fls_paoh0wttde2z"
+  coerce.types.mut-pointer/1/2 fail: "ok" in place of "types-and-traits.fls_ismr7wwvek4q"
+  coerce.types.ref-to-pointer/1/2 fail: "ok" in place of ["types-and-traits.fls_paoh0wttde2z","types-and-traits.fls_ismr7wwvek4q"]
+  coerce.types.mut-to-pointer/1/2 fail: "ok" in place of ["types-and-traits.fls_dhksyjrvx9a","types-and-traits.fls_paoh0wttde2z","types-and-traits.fls_ismr7wwvek4q"]
+  coerce.types.deref/1/2 fail: "ok" in place of ["types-and-traits.fls_dhksyjrvx9a","types-and-traits.fls_paoh0wttde2z"]
+  coerce.unsize.slice/1/2 fail: "ok" in place of ["types-and-traits.fls_dhksyjrvx9a","types-and-traits.fls_k9dag68qpe93","types-and-traits.fls_ni296ev8x9v9"]
+  coerce.unsize.slice/1/3 fail: "ok" in place of ["types-and-traits.fls_k9dag68qpe93","types-and-traits.fls_ni296ev8x9v9"]
+  coerce.site.let/1/2 fail: "ok" in place of "types-and-traits.fls_7IsrfUoPXSZU"
+  coerce.site.value/1/2 fail: "ok" in place of ["types-and-traits.fls_7IsrfUoPXSZU","types-and-traits.fls_paoh0wttde2z","types-and-traits.fls_ismr7wwvek4q"]
+  coerce.site.constructor/1/2 fail: "ok" in place of "types-and-traits.fls_7IsrfUoPXSZU"
+  coerce.site.return/1/2 fail: "ok" in place of "types-and-traits.fls_dhksyjrvx9a"
+  coerce.site.assignment/1/2 fail: "ok" in place of "types-and-traits.fls_paoh0wttde2z"
+  coerce.site.array/2/2 fail: "ok" in place of "types-and-traits.fls_paoh0wttde2z"
+  coerce.site.parenthesis/1/2 fail: "ok" in place of "types-and-traits.fls_dhksyjrvx9a"
+  coerce.site.block/1/2 fail: "ok" in place of "types-and-traits.fls_dhksyjrvx9a"
+  coerce.site.block/2/2 fail: "ok" in place of "types-and-traits.fls_paoh0wttde2z"
+  coerce.least-upper-bound.computation-identity/1/2 fail: "ok" in place of "types-and-traits.fls_paoh0wttde2z"
+  coerce.least-upper-bound.computation-replace/1/2 fail: "ok" in place of "types-and-traits.fls_paoh0wttde2z"
+  layout.array/1/2 fail: "ok" in place of "const-eval.const-expr.error"
+  layout.array/1/3 fail: "ok" in place of "const-eval.const-expr.error"
+  layout.pointer.thin/1/2 fail: "ok" in place of "const-eval.const-expr.error"
+  layout.pointer.thin/1/3 fail: "ok" in place of "const-eval.const-expr.error"
+  type.never.layout/1/2 fail: "ok" in place of "const-eval.const-expr.error"
+  expr.literal.float.inference-unique-type/1/2 fail: "ok" in place of "const-eval.const-expr.error"
+  expr.literal.float.inference-default/1/2 fail: "ok" in place of "const-eval.const-expr.error"
