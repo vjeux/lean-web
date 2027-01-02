@@ -31,9 +31,7 @@ pub struct Front {
 impl Front {
     /// Begin to take connections for a server, and have the profile of a browser take the certificate for the address, as if somebody had said so there.
     pub fn start(own: &Certificate, server: &Server, profile: &Path) -> Result<Front> {
-        let text = std::fs::read_to_string(&own.certificate)
-            .with_context(|| format!("reading {}", own.certificate.display()))?;
-        let certificate = certificate(&text).with_context(|| own.certificate.display().to_string())?;
+        let certificate = read(&own.certificate)?;
         let mut child = Command::new(&own.node)
             .args(["-e", FRONT, &server.port().to_string()])
             .args([&own.certificate, &own.key])
@@ -48,7 +46,7 @@ impl Front {
         let mut front = Front { child, port: 0 };
         said.context("its output is not there")??;
         front.port = line.trim().parse().with_context(|| format!("`{}` is no port", line.trim()))?;
-        std::fs::write(profile.join(TAKEN), taken(front.port, &certificate))
+        std::fs::write(profile.join(TAKEN), taken("localhost", front.port, &certificate))
             .with_context(|| format!("writing {TAKEN}"))?;
         Ok(front)
     }
@@ -70,10 +68,16 @@ impl Drop for Front {
 pub const TAKEN: &str = "cert_override.txt";
 
 /// A line of it: the address, the number of SHA-256, and the digest of the certificate as `3E:E5:…`.
-pub fn taken(port: u16, certificate: &[u8]) -> String {
+pub fn taken(host: &str, port: u16, certificate: &[u8]) -> String {
     let digest = Sha256::digest(certificate);
     let digest = digest.iter().map(|byte| format!("{byte:02X}")).collect::<Vec<_>>().join(":");
-    format!("localhost:{port}:\tOID.2.16.840.1.101.3.4.2.1\t{digest}\t\n")
+    format!("{host}:{port}:\tOID.2.16.840.1.101.3.4.2.1\t{digest}\t\n")
+}
+
+/// The first certificate of a file.
+pub fn read(path: &Path) -> Result<Vec<u8>> {
+    let text = std::fs::read_to_string(path).with_context(|| format!("reading {}", path.display()))?;
+    certificate(&text).with_context(|| path.display().to_string())
 }
 
 /// The first certificate of a file in PEM (RFC 7468 §5.1).
@@ -114,7 +118,7 @@ mod tests {
         assert_eq!(all, ["", "f", "fo", "foo", "foob", "fooba", "foobar"].map(|text| Some(text.to_string())));
         assert!(read("Z").is_none() && read("Zm9_").is_none());
         let own = certificate("x\n-----BEGIN CERTIFICATE-----\nYWJj\n-----END CERTIFICATE-----\n").unwrap();
-        let line = taken(443, &own);
+        let line = taken("localhost", 443, &own);
         assert!(
             line.starts_with("localhost:443:\tOID.") && line.contains("\tBA:78:16:BF:8F:01:CF:EA:"),
             "{line}"

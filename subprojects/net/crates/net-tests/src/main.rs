@@ -15,6 +15,8 @@
 
 mod cache;
 mod compare;
+mod cookies;
+mod examples;
 mod h2spec;
 mod hpack;
 mod http1;
@@ -32,6 +34,8 @@ mod websocket;
 use std::process::ExitCode;
 
 use anyhow::{Context as _, Result, bail};
+use conformance::examples::Asks;
+use serde_json::Value;
 
 fn compared(mut arguments: impl Iterator<Item = String>) -> Result<bool> {
     let name = arguments.next().context("which comparison?")?;
@@ -46,6 +50,29 @@ fn compared(mut arguments: impl Iterator<Item = String>) -> Result<bool> {
         _ => bail!(
             "no comparison `{name}`: there are `openssl`, `http1`, `messages`, `http2`, `quic`, `chromium`, `firefox` and `webkit`"
         ),
+    }
+}
+
+/// A browser, as the examples of each text have it asked.
+struct Asked {
+    websocket: websocket::Page,
+    cookies: cookies::Page,
+}
+
+impl Asks for Asked {
+    fn name(&self) -> &str {
+        self.websocket.name()
+    }
+
+    fn version(&mut self) -> Result<String> {
+        self.websocket.version()
+    }
+
+    fn ask(&mut self, request: &Value) -> Result<Option<Value>> {
+        match self.websocket.ask(request)? {
+            Some(said) => Ok(Some(said)),
+            None => self.cookies.ask(request),
+        }
     }
 }
 
@@ -72,9 +99,14 @@ fn main() -> ExitCode {
                 &hpack::Hpack,
                 &profiles::Profiles::default(),
                 &structured::Structured,
-                &websocket::ours::Examples,
+                &examples::Examples,
             ],
-            &|input| Ok(Box::new(websocket::Page::of(input)?)),
+            &|input| {
+                Ok(Box::new(Asked {
+                    websocket: websocket::Page::of(input)?,
+                    cookies: cookies::Page::of(input)?,
+                }))
+            },
         );
     };
     match done {

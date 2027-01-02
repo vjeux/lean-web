@@ -2296,6 +2296,69 @@ The references are the RFCs and drafts of spec 069. Each difference with a page 
 - **Approval**: vjeux, Jan 1 2027: "I already said that we should follow what all the browsers agree on if they do and the spec is wrong. Write down the spec" (spec 002 FR1).
 - **Tests**: `Net.Test.WebSocket.addresses_of_rfc6455`; `rfc6455/3/9/2` of `cargo xtask conformance net/examples`.
 
+### A cookie with a path goes to what is below it (draft-ietf-httpbis-layered-cookies-02 §5.3.4)
+
+- **The reference**: the last step has the two paths turned around: a `/` is put behind the request's path, and that has to begin with the cookie's, so that a cookie for `/foo` would go to `/foobar`, and not to `/foo/bar`.
+- **Here**: it goes to `/foo`, `/foo/` and `/foo/bar`, and not to `/foobar`.
+- **Why**: the draft that it replaces says so: the cookie's path is a prefix, and the character behind it is a `/` (draft-ietf-httpbis-rfc6265bis-22 §5.1.4).
+- **Who does so**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413, on Jan 2 2027.
+- **Approval**: vjeux, Jan 1 2027: "I already said that we should follow what all the browsers agree on if they do and the spec is wrong. Write down the spec" (spec 002 FR1).
+- **Tests**: `Net.Test.Cookies.paths_of_cookies`; `layered-cookies/5.3.4/12` of `cargo xtask conformance net/examples`.
+
+### `__Http-` is for cookies that no script sees (draft-ietf-httpbis-layered-cookies-02 §5.1.2.1)
+
+- **The reference**: such a cookie is kept when it is secure and scripts may see it.
+- **Here**: it is kept when it is secure and its `HttpOnly` is there.
+- **Why**: the same draft says in §4.1.3.3 that a server can rely on both attributes when it sees such a name.
+- **Who does so**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413, on Jan 2 2027.
+- **Approval**: vjeux, Jan 1 2027: "I already said that we should follow what all the browsers agree on if they do and the spec is wrong. Write down the spec" (spec 002 FR1).
+- **Tests**: `Net.Test.Cookies.prefixes_of_cookies`; `layered-cookies/5.4.3/60`.
+
+### A cookie with the same attributes replaces the one that is there (draft-ietf-httpbis-layered-cookies-02 §5.4.3)
+
+- **The reference**: when `Secure`, `SameSite` and the time are the same, nothing is stored, so that `a=c` would leave `a=b` as it is.
+- **Here**: the new value takes the place of the old one.
+- **Why**: a server that sets a cookie again means its value, which the step does not look at.
+- **Who does so**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413, on Jan 2 2027.
+- **Approval**: vjeux, Jan 1 2027: "I already said that we should follow what all the browsers agree on if they do and the spec is wrong. Write down the spec" (spec 002 FR1).
+- **Tests**: `Net.Test.Cookies.cookies_that_replace_others`; `layered-cookies/5.4.3/75`.
+
+### An attribute that says nothing undoes the one before it (draft-ietf-httpbis-layered-cookies-02 §5.4.2)
+
+- **The reference**: a `Path` that doesn't begin with `/`, and an `Expires` that is no date, are left out, and the one before them stays.
+- **Here**: behind `Path=/; Path=x` a cookie has the default path, and behind a date and `Expires=x` it lasts for the session. An empty `Domain` undoes the one before it too.
+- **Why**: the last attribute of a name counts, and the older draft says so of `Path` and `Domain` (draft-ietf-httpbis-rfc6265bis-22 §5.6.3, §5.6.4, §5.7).
+- **Who does so**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413, on Jan 2 2027.
+- **Approval**: vjeux, Jan 1 2027: "I already said that we should follow what all the browsers agree on if they do and the spec is wrong. Write down the spec" (spec 002 FR1).
+- **Tests**: `Net.Test.Cookies.attributes_of_cookies`; `layered-cookies/5.4.2/64`, `5.4.2/103` and `5.4.2/107`.
+
+### A cookie for `/x` goes before one for `/` (draft-ietf-httpbis-layered-cookies-02 §5.4.5)
+
+- **The reference**: the cookie whose path has the greater size goes first, and the size of a path is how many segments it has, which is one for both.
+- **Here**: the longer path goes first, as it is written.
+- **Why**: the older draft goes by how long the paths are (draft-ietf-httpbis-rfc6265bis-22 §5.8.3).
+- **Who does so**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413, on Jan 2 2027.
+- **Approval**: vjeux, Jan 1 2027: "I already said that we should follow what all the browsers agree on if they do and the spec is wrong. Write down the spec" (spec 002 FR1).
+- **Tests**: `Net.Test.Cookies.order_of_cookies`; `layered-cookies/5.4.5/26`.
+
+### The host of a cookie is compared as it is written (draft-ietf-httpbis-layered-cookies-02 §5.4.2)
+
+- **The reference**: the value of `Domain` goes through the host parser of the URL Standard, for which `%73ite.example` is `site.example`, and `10.1` an address.
+- **Here**: it is put in lower case, and nothing else is done to it.
+- **Why**: the older draft says so (draft-ietf-httpbis-rfc6265bis-22 §5.6.3).
+- **Who does so**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413, on Jan 2 2027.
+- **Approval**: vjeux, Jan 1 2027: "I already said that we should follow what all the browsers agree on if they do and the spec is wrong. Write down the spec" (spec 002 FR1).
+- **Tests**: `Net.Test.Cookies.hosts_of_cookies`; `layered-cookies/5.4.2/101`.
+
+### Dates of cookies have numbers in a few more forms, and fewer signs behind them (draft-ietf-httpbis-layered-cookies-02 §5.3.1)
+
+- **The reference**: a number of a time has one digit or two, a year two to four and not before 1601, and behind a day and a year any sign may stand that is no digit.
+- **Here**: zeros may stand in front of a number of a time and of a year, as in `00:00:000` and `01970`; a year before 1601 is read when it has four digits; and a day or a year with a sign of ASCII behind it is none, as in `1st` or `1970x`.
+- **Why**: what a date says is only whether a cookie is gone, and a server that writes such a one meets browsers that agree about it.
+- **Who does so**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413, on Jan 2 2027.
+- **Approval**: vjeux, Jan 1 2027: "I already said that we should follow what all the browsers agree on if they do and the spec is wrong. Write down the spec" (spec 002 FR1).
+- **Tests**: `Net.Test.Cookies.dates_of_cookies`; `layered-cookies/5.3.1/12`, `5.3.1/15`, `5.3.1/21` and `5.3.1/33`.
+
 ## WebAssembly
 
 The reference is the source of the core specification in SpecTec, at the commit of the W3C draft of Dec 11 2026. Where it leaves a function to the document, the reference is the document's chapter on numerics at the same commit, `document/core/exec/numerics.rst`. Each difference here is a correction in `subprojects/wasm/spec-data/wasm/20261211/corrections.txt`, with the name in brackets: the reader reads the source as it is, byte for byte what the official tool reads, and the generated Lean is from the source and the document with these changes. The first one is in the binary format. The next twenty are in the text format, and none of them changes what a module in the binary format means; the ten after them are in the chapter on numerics, and the last one is about the form that the official tool prints. V8 and JavaScriptCore have no parser of the text format. The two that there are, the reference interpreter of the same commit and SpiderMonkey's shell of 162.0.2, read the modules of each page on Dec 29 2026 and agree with what is here; where we found that they differ from each other, the page says so. The interpreter passes all 260 files of the core suite.

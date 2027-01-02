@@ -52,6 +52,15 @@ const FIREFOX_WITH_WEBGPU: &str = r#"user_pref("dom.webgpu.enabled", true);
 user_pref("gfx.webgpu.ignore-blocklist", true);
 "#;
 
+/// What Firefox is told when there is a proxy.
+const FIREFOX_WITH_A_PROXY: &str = r#"user_pref("network.proxy.type", 1);
+user_pref("network.proxy.http", "127.0.0.1");
+user_pref("network.proxy.http_port", {port});
+user_pref("network.proxy.ssl", "127.0.0.1");
+user_pref("network.proxy.ssl_port", {port});
+
+"#;
+
 /// What Firefox is told when somebody is before it: how to be spoken to, and nothing that a new user is asked, for such a question takes the keys.
 const FIREFOX_WITH_A_USER: &str = r#"user_pref("browser.preonboarding.enabled", false);
 user_pref("datareporting.policy.dataSubmissionPolicyBypassNotification", true);
@@ -76,6 +85,8 @@ pub struct With {
     pub modules: Option<PathBuf>,
     /// Which certificates of other servers it takes, each as a line of Firefox's file for them.
     pub trusts: Vec<String>,
+    /// The port on this machine of a proxy for all other addresses than those of this machine.
+    pub proxy: Option<u16>,
 }
 
 /// What says where SwiftShader's driver is, in the directory of the pinned Chromium that has it.
@@ -169,7 +180,8 @@ impl Kind {
                     ]),
                 };
                 command.args(["--disable-background-networking", "--disable-field-trial-config"]);
-                if !with.trusts.is_empty() {
+                command.args(with.proxy.map(|port| format!("--proxy-server=http://127.0.0.1:{port}")));
+                if !with.trusts.is_empty() || with.proxy.is_some() {
                     command.arg("--ignore-certificate-errors");
                 }
                 // A page is only shown and left open when something may still ask for it.
@@ -188,7 +200,10 @@ impl Kind {
                 let now = SystemTime::now().duration_since(UNIX_EPOCH).context("the clock is wrong")?;
                 // A profile in which nobody has ever looked for an update has Firefox look for one after half a minute, and for that it tries whether it can write beside itself: a lock stayed there, and the input was not as pinned any more.
                 let looked = format!("user_pref(\"{LOOKED_FOR_AN_UPDATE}\", {});\n", now.as_secs());
-                std::fs::write(&settings, format!("{FIREFOX}{looked}{more}{asked}"))
+                let proxy = with.proxy.map_or_else(String::new, |port| {
+                    FIREFOX_WITH_A_PROXY.replace("{port}", &port.to_string())
+                });
+                std::fs::write(&settings, format!("{FIREFOX}{looked}{more}{asked}{proxy}"))
                     .with_context(|| format!("writing {}", settings.display()))?;
                 if !with.trusts.is_empty() {
                     std::fs::write(profile.join(TAKEN), with.trusts.concat())
@@ -250,7 +265,16 @@ impl Kind {
                 } else {
                     command
                         .args(["--headless"])
-                        .args((!with.trusts.is_empty()).then_some("--ignore-tls-errors"))
+                        .args(
+                            (!with.trusts.is_empty() || with.proxy.is_some())
+                                .then_some("--ignore-tls-errors"),
+                        )
+                        .args(with.proxy.iter().flat_map(|port| {
+                            [
+                                format!("--proxy=http://127.0.0.1:{port}"),
+                                "--ignore-host=127.0.0.1".to_string(),
+                            ]
+                        }))
                         .arg(address);
                 }
             }

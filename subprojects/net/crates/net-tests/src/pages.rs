@@ -125,6 +125,14 @@ fn of_the_system(packages: &Path, (package, file): (&str, &str)) -> Result<PathB
     Ok(library.parent().context("a library is in a directory")?.to_path_buf())
 }
 
+/// WebKit's build with the TLS of these packages.
+pub fn with_tls(browser: Browser, packages: &Path) -> Result<Browser> {
+    let browser = browser.with_modules(of_the_system(packages, OF_THE_SYSTEM[0])?);
+    OF_THE_SYSTEM[1..]
+        .iter()
+        .try_fold(browser, |browser, library| Ok(browser.with_libraries(of_the_system(packages, *library)?)))
+}
+
 /// The answer in as many pieces as a case asks for, and the last one behind them.
 fn pieces(count: usize) -> Vec<String> {
     let lines = (1..count.max(1)).map(|i| format!("X-Line: {i}\r\n"));
@@ -262,11 +270,7 @@ impl Comparison for Pages {
         let mut browser = Browser::new(kind, options.input(&options.name)?, Site::new(PAGE), LIMITS)
             .trusting(&certificate, &[listener.local_addr()?.port()]);
         if kind == Kind::Webkit {
-            let packages = options.input("ubuntu-tls")?;
-            browser = browser.with_modules(of_the_system(packages, OF_THE_SYSTEM[0])?);
-            for library in &OF_THE_SYSTEM[1..] {
-                browser = browser.with_libraries(of_the_system(packages, *library)?);
-            }
+            browser = with_tls(browser, options.input("ubuntu-tls")?)?;
         }
         let (server, client) = (Side::ours(&options.runner), Side::ours(&options.runner));
         Ok(Pages { kind, name: options.name.clone(), browser, listener, server, client, node })

@@ -1,0 +1,1443 @@
+asked chromium 159.0.8154.112
+asked firefox 162.0.2
+asked webkit 2413
+# A date that is read is past here, so that no cookie is there; one that is none leaves it for the session.
+5.3.1/12
+  {"cookies":["https://site.example/ < a=b; Expires=Thu, 01 Jan 1970 00:00:00 GMT","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; Expires=1 Jan 1970 0:0:0","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; Expires=1 Jan 1970 00:00","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":[null]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://site.example/ < a=b; Expires=1 Jan 1970 000:00:00","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; Expires=1 Jan 1970 00:00:00am","https://site.example/"]}
+    text {"sent":[null]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; Expires=1 Jan 1970 00:00:000","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; Expires=1 Jan 1970 00:00:0000","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+5.3.1/13
+  {"cookies":["https://site.example/ < a=b; Expires=00:00:00 1 Jan 1970","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://site.example/ < a=b; Expires=00:00:00 24:00:00 1 Jan 1970","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://site.example/ < a=b; Expires=24:00:00 00:00:00 1 Jan 1970","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":[null]}
+    webkit {"sent":["a=b"]}
+5.3.1/15
+  {"cookies":["https://site.example/ < a=b; Expires=1 Jan 1970 00:00:00","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; Expires=1st Jan 1970 00:00:00","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://site.example/ < a=b; Expires=001 Jan 1970 00:00:00","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; Expires=01x Jan 1970 00:00:00","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://site.example/ < a=b; Expires=x1 Jan 1970 00:00:00","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":[null]}
+5.3.1/16
+  {"cookies":["https://site.example/ < a=b; Expires=70 1 Jan 00:00:00","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":[null]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://site.example/ < a=b; Expires=1 70 Jan 00:00:00","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://site.example/ < a=b; Expires=1970 1 Jan 00:00:00","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":["a=b"]}
+5.3.1/18
+  {"cookies":["https://site.example/ < a=b; Expires=1 january 1970 00:00:00","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://site.example/ < a=b; Expires=1 JANx 1970 00:00:00","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://site.example/ < a=b; Expires=1 ja 1970 00:00:00","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://site.example/ < a=b; Expires=1 xjan 1970 00:00:00","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://site.example/ < a=b; Expires=1 Jan Feb 1970 00:00:00","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":["a=b"]}
+5.3.1/21
+  {"cookies":["https://site.example/ < a=b; Expires=1 Jan 70 00:00:00","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; Expires=1 Jan 7 00:00:00","https://site.example/"]}
+    text {"sent":["a=b"]}
+    chromium {"sent":[null]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; Expires=1 Jan 970 00:00:00","https://site.example/"]}
+    text {"sent":["a=b"]}
+    chromium {"sent":[null]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://site.example/ < a=b; Expires=1 Jan 19700 00:00:00","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://site.example/ < a=b; Expires=1 Jan 1970x 00:00:00","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://site.example/ < a=b; Expires=1 Jan 70x 00:00:00","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://site.example/ < a=b; Expires=1 Jan 1970 1969 00:00:00","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":["a=b"]}
+5.3.1/24
+  {"cookies":["https://site.example/ < a=b; Expires=1 Jan 70 00:00:00","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; Expires=1 Jan 99 00:00:00","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; Expires=1 Jan 69 00:00:00","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+5.3.1/26
+  {"cookies":["https://site.example/ < a=b; Expires=1 Jan 00 00:00:00","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; Expires=1 Jan 69 00:00:00","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+# What stands between the parts.
+5.3.1/5
+  {"cookies":["https://site.example/ < a=b; Expires=1-Jan-1970 00:00:00","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; Expires=1/Jan/1970/00:00:00","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://site.example/ < a=b; Expires=1.Jan.1970.00:00:00","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://site.example/ < a=b; Expires=1_Jan_1970_00:00:00","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://site.example/ < a=b; Expires=,1,Jan,1970,00:00:00,","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://site.example/ < a=b; Expires=\"1 Jan 1970 00:00:00\"","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://site.example/ < a=b; Expires=1:Jan:1970:00:00:00","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://site.example/ < a=b; Expires=1|Jan|1970|00:00:00","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+5.3.1/32
+  {"cookies":["https://site.example/ < a=b; Expires=0 Jan 1970 00:00:00","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":[null]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://site.example/ < a=b; Expires=1 Jan 1970 00:00:00","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; Expires=31 Jan 1970 00:00:00","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; Expires=32 Jan 1970 00:00:00","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+5.3.1/33
+  {"cookies":["https://site.example/ < a=b; Expires=31 Dec 1600 00:00:00","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; Expires=1 Jan 1601 00:00:00","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; Expires=1 Jan 1000 00:00:00","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; Expires=1 Jan 0999 00:00:00","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; Expires=1 Jan 0100 00:00:00","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; Expires=1 Jan 160 00:00:00","https://site.example/"]}
+    text {"sent":["a=b"]}
+    chromium {"sent":[null]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+5.3.1/34
+  {"cookies":["https://site.example/ < a=b; Expires=1 Jan 1970 23:00:00","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; Expires=1 Jan 1970 24:00:00","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":[null]}
+    webkit {"sent":["a=b"]}
+5.3.1/35
+  {"cookies":["https://site.example/ < a=b; Expires=1 Jan 1970 00:59:00","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; Expires=1 Jan 1970 00:60:00","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":[null]}
+    webkit {"sent":["a=b"]}
+5.3.1/36
+  {"cookies":["https://site.example/ < a=b; Expires=1 Jan 1970 00:00:59","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; Expires=1 Jan 1970 00:00:60","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":[null]}
+    webkit {"sent":["a=b"]}
+5.3.1/41
+  {"cookies":["https://site.example/ < a=b; Expires=28 Feb 1970 00:00:00","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; Expires=29 Feb 1970 00:00:00","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":[null]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://site.example/ < a=b; Expires=29 Feb 1972 00:00:00","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; Expires=30 Feb 1972 00:00:00","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":[null]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://site.example/ < a=b; Expires=30 Apr 1970 00:00:00","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; Expires=31 Apr 1970 00:00:00","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":[null]}
+    webkit {"sent":["a=b"]}
+5.3.2/5
+  {"cookies":["https://www.site.example/ < a=b; Domain=site.example","https://www.site.example/","https://site.example/","https://a.www.site.example/"]}
+    chromium {"sent":["a=b","a=b","a=b"]}
+    firefox {"sent":["a=b","a=b","a=b"]}
+    webkit {"sent":["a=b","a=b","a=b"]}
+  {"cookies":["https://www.site.example/ < a=b; Domain=www.site.example","https://www.site.example/","https://site.example/","https://a.www.site.example/"]}
+    chromium {"sent":["a=b",null,"a=b"]}
+    firefox {"sent":["a=b",null,"a=b"]}
+    webkit {"sent":["a=b",null,"a=b"]}
+  {"cookies":["https://www.site.example/ < a=b; Domain=ite.example","https://www.site.example/","https://site.example/","https://a.www.site.example/"]}
+    chromium {"sent":[null,null,null]}
+    firefox {"sent":[null,null,null]}
+    webkit {"sent":[null,null,null]}
+  {"cookies":["https://www.site.example/ < a=b; Domain=a.www.site.example","https://www.site.example/","https://site.example/","https://a.www.site.example/"]}
+    chromium {"sent":[null,null,null]}
+    firefox {"sent":[null,null,null]}
+    webkit {"sent":[null,null,null]}
+  {"cookies":["https://www.site.example/ < a=b; Domain=other.example","https://www.site.example/","https://site.example/","https://a.www.site.example/"]}
+    chromium {"sent":[null,null,null]}
+    firefox {"sent":[null,null,null]}
+    webkit {"sent":[null,null,null]}
+# An address has no domains below it.
+5.3.2/4
+  {"cookies":["http://10.0.0.1/ < a=b; Domain=10.0.0.1","http://10.0.0.1/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["http://10.0.0.1/ < a=b; Domain=0.0.1","http://10.0.0.1/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["http://10.0.0.1/ < a=b; Domain=.10.0.0.1","http://10.0.0.1/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+5.3.3/6
+  {"cookies":["https://site.example/a/b < c=d","https://site.example/a","https://site.example/a/","https://site.example/a/c/d","https://site.example/ab","https://site.example/"]}
+    chromium {"sent":["c=d","c=d","c=d",null,null]}
+    firefox {"sent":["c=d","c=d","c=d",null,null]}
+    webkit {"sent":["c=d","c=d","c=d",null,null]}
+  {"cookies":["https://site.example/a/b/ < c=d","https://site.example/a","https://site.example/a/b","https://site.example/a/b/c"]}
+    chromium {"sent":[null,"c=d","c=d"]}
+    firefox {"sent":[null,"c=d","c=d"]}
+    webkit {"sent":[null,"c=d","c=d"]}
+5.3.3/8
+  {"cookies":["https://site.example/a < c=d","https://site.example/","https://site.example/b"]}
+    chromium {"sent":["c=d","c=d"]}
+    firefox {"sent":["c=d","c=d"]}
+    webkit {"sent":["c=d","c=d"]}
+  {"cookies":["https://site.example/ < c=d","https://site.example/","https://site.example/b"]}
+    chromium {"sent":["c=d","c=d"]}
+    firefox {"sent":["c=d","c=d"]}
+    webkit {"sent":["c=d","c=d"]}
+  {"cookies":["https://site.example/a?b/c < c=d","https://site.example/b"]}
+    chromium {"sent":["c=d"]}
+    firefox {"sent":["c=d"]}
+    webkit {"sent":["c=d"]}
+5.3.4/8
+  {"cookies":["https://site.example/ < a=b; Path=/foo","https://site.example/foo","https://site.example/Foo","https://site.example/fo","https://site.example/foo?x"]}
+    chromium {"sent":["a=b",null,null,"a=b"]}
+    firefox {"sent":["a=b",null,null,"a=b"]}
+    webkit {"sent":["a=b",null,null,"a=b"]}
+  {"cookies":["https://site.example/ < a=b; Path=/a%20b","https://site.example/a%20b"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://site.example/ < a=b; Path=/a b","https://site.example/a%20b"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; Path=/%66oo","https://site.example/foo","https://site.example/%66oo"]}
+    chromium {"sent":[null,"a=b"]}
+    firefox {"sent":[null,"a=b"]}
+    webkit {"sent":[null]}
+5.3.4/10
+  {"cookies":["https://site.example/ < a=b; Path=/foo","https://site.example/foo","https://site.example/foo/","https://site.example/foo/bar"]}
+    chromium {"sent":["a=b","a=b","a=b"]}
+    firefox {"sent":["a=b","a=b","a=b"]}
+    webkit {"sent":["a=b","a=b","a=b"]}
+  {"cookies":["https://site.example/ < a=b; Path=/foo/","https://site.example/foo","https://site.example/foo/","https://site.example/foo/bar"]}
+    chromium {"sent":[null,"a=b","a=b"]}
+    firefox {"sent":[null,"a=b","a=b"]}
+    webkit {"sent":[null,"a=b","a=b"]}
+# The text has the two turned around: by its words `/foobar` would match `/foo`.
+5.3.4/12
+  {"cookies":["https://site.example/ < a=b; Path=/foo","https://site.example/foo/","https://site.example/foo/bar","https://site.example/foobar"]}
+    chromium {"sent":["a=b","a=b",null]}
+    firefox {"sent":["a=b","a=b",null]}
+    webkit {"sent":["a=b","a=b",null]}
+  {"cookies":["https://site.example/ < a=b; Path=/foo/bar","https://site.example/foo","https://site.example/foo/","https://site.example/foo/bar"]}
+    chromium {"sent":[null,null,"a=b"]}
+    firefox {"sent":[null,null,"a=b"]}
+    webkit {"sent":[null,null,"a=b"]}
+5.4.2/4
+  {"cookies":["https://site.example/ < a=b\\x01c","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b\\x1f","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b\\x7fc","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b\\x09c","https://site.example/"]}
+    text {"sent":["a=b\tc"]}
+    chromium {"sent":[null]}
+    firefox {"sent":["a=b\tc"]}
+    webkit {"sent":["a=b\tc"]}
+  {"cookies":["https://site.example/ < a=b\\x80c","https://site.example/"]}
+    chromium {"sent":["a=b\\x80c"]}
+    firefox {"sent":["a=b�c"]}
+    webkit {"sent":["a=b�c"]}
+  {"cookies":["https://site.example/ < a=b; Path=/\\x01","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a\\x01=b","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+5.4.2/10
+  {"cookies":["https://site.example/ < a=b;c=d","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://site.example/ < a=b ; c","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://site.example/ < ;a=b","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b;;;","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+5.4.2/20
+  {"cookies":["https://site.example/ < a","https://site.example/"]}
+    chromium {"sent":["a"]}
+    firefox {"sent":["a="]}
+    webkit {"sent":["a"]}
+  {"cookies":["https://site.example/ < =a","https://site.example/"]}
+    chromium {"sent":["a"]}
+    firefox {"sent":[null]}
+    webkit {"sent":["a"]}
+  {"cookies":["https://site.example/ < a; Path=/","https://site.example/"]}
+    chromium {"sent":["a"]}
+    firefox {"sent":["a="]}
+    webkit {"sent":["a"]}
+  {"cookies":["https://site.example/ < a=b","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+5.4.2/22
+  {"cookies":["https://site.example/ < a=b=c","https://site.example/"]}
+    chromium {"sent":["a=b=c"]}
+    firefox {"sent":["a=b=c"]}
+    webkit {"sent":["a=b=c"]}
+  {"cookies":["https://site.example/ < a=","https://site.example/"]}
+    chromium {"sent":["a="]}
+    firefox {"sent":["a="]}
+    webkit {"sent":["a="]}
+  {"cookies":["https://site.example/ < ==a","https://site.example/"]}
+    text {"sent":["=a"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":["=a"]}
+  {"cookies":["https://site.example/ < =a=b","https://site.example/"]}
+    text {"sent":["a=b"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":["a=b"]}
+5.4.2/24
+  {"cookies":["https://site.example/ <   a  =  b  ; Path=/","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://site.example/ < a b = c d","https://site.example/"]}
+    chromium {"sent":["a b=c d"]}
+    firefox {"sent":["a b=c d"]}
+    webkit {"sent":["a b=c d"]}
+  {"cookies":["https://site.example/ < \\x09a\\x09=\\x09b\\x09","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://site.example/ < \"a b\"=\" c \"","https://site.example/"]}
+    chromium {"sent":["\"a b\"=\" c \""]}
+    firefox {"sent":["\"a b\"=\" c \""]}
+    webkit {"sent":["\"a b\"=\" c \""]}
+5.4.2/26
+  {"cookies":["https://site.example/ < =","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ <  = ","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < ; Path=/","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < {a*4096}","https://site.example/"]}
+    chromium {"sent":["{a*4096}"]}
+    firefox {"sent":["{a*4096}="]}
+    webkit {"sent":["{a*4096}"]}
+  {"cookies":["https://site.example/ < {a*4097}","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a={b*4095}","https://site.example/"]}
+    chromium {"sent":["a={b*4095}"]}
+    firefox {"sent":["a={b*4095}"]}
+    webkit {"sent":["a={b*4095}"]}
+  {"cookies":["https://site.example/ < a={b*4096}","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < {a*4096}=","https://site.example/"]}
+    chromium {"sent":["{a*4096}="]}
+    firefox {"sent":["{a*4096}="]}
+    webkit {"sent":["{a*4096}="]}
+  {"cookies":["https://site.example/ < {a*4096}=b","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a={b*4095}; Path=/; x={c*1000}","https://site.example/"]}
+    chromium {"sent":["a={b*4095}"]}
+    firefox {"sent":["a={b*4095}"]}
+    webkit {"sent":["a={b*4095}"]}
+5.4.2/56
+  {"cookies":["https://site.example/ < a=b; Path=/{x*1023}","https://site.example/","https://site.example/{x*1023}"]}
+    chromium {"sent":[null,"a=b"]}
+    firefox {"sent":[null,"a=b"]}
+    webkit {"sent":[null,"a=b"]}
+  {"cookies":["https://site.example/ < a=b; Path=/{x*1024}","https://site.example/","https://site.example/{x*1024}"]}
+    chromium {"sent":["a=b","a=b"]}
+    firefox {"sent":["a=b","a=b"]}
+    webkit {"sent":["a=b","a=b"]}
+  {"cookies":["https://site.example/ < a=b; Path=/x; Path=/{x*1024}","https://site.example/","https://site.example/x"]}
+    chromium {"sent":[null,"a=b"]}
+    firefox {"sent":[null,"a=b"]}
+    webkit {"sent":[null,"a=b"]}
+5.4.2/58
+  {"cookies":["https://site.example/ < a=b; expires=Thu, 01 Jan 1970 00:00:00 GMT","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; EXPIRES=Thu, 01 Jan 1970 00:00:00 GMT","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; Expires =Thu, 01 Jan 1970 00:00:00 GMT","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; Expire=Thu, 01 Jan 1970 00:00:00 GMT","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+# By the words of the text nobody remembers that there was a Max-Age.
+5.4.2/60
+  {"cookies":["https://site.example/ < a=b; Max-Age=1000; Expires=Thu, 01 Jan 1970 00:00:00 GMT","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=1000","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://site.example/ < a=b; Max-Age=0; Expires=Fri, 01 Jan 2038 00:00:00 GMT","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://site.example/ < a=b; Expires=Fri, 01 Jan 2038 00:00:00 GMT; Max-Age=0","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; Max-Age=x; Expires=Thu, 01 Jan 1970 00:00:00 GMT","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+5.4.2/64
+  {"cookies":["https://site.example/ < a=b; Expires=x","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://site.example/ < a=b; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Expires=x","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://site.example/ < a=b; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Expires=","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://site.example/ < a=b; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Expires","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Expires=Fri, 01 Jan 2038 00:00:00 GMT","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://site.example/ < a=b; Expires=Fri, 01 Jan 2038 00:00:00 GMT; Expires=Thu, 01 Jan 1970 00:00:00 GMT","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+# A Max-Age that counts keeps a cookie whose Expires is past.
+5.4.2/74
+  {"cookies":["https://site.example/ < a=b; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=1000","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+5.4.2/76
+  {"cookies":["https://site.example/ < a=b; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=+1000","https://site.example/"]}
+    text {"sent":[null]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":[null]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://site.example/ < a=b; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age= 1000","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://site.example/ < a=b; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=--1","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=\"1000\"","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=a","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; Max-Age=-1","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; Max-Age=-","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":[null]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://site.example/ < a=b; Max-Age=--1","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":[null]}
+    webkit {"sent":["a=b"]}
+5.4.2/78
+  {"cookies":["https://site.example/ < a=b; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=1000a","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=1000.5","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=1 000","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=01000","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://site.example/ < a=b; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=1e3","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; Max-Age=-1a","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":[null]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://site.example/ < a=b; Max-Age=0x10","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+5.4.2/82
+  {"cookies":["https://site.example/ < a=b; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=99999999999999999999","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://site.example/ < a=b; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=2147483648","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://site.example/ < a=b; Max-Age=-99999999999999999999","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+5.4.2/84
+  {"cookies":["https://site.example/ < a=b; Max-Age=0","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; Max-Age=-0","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; Max-Age=00","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; Max-Age=0; Max-Age=1000","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://site.example/ < a=b; Max-Age=1000; Max-Age=0","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; Max-Age=0; Max-Age=x","https://site.example/"]}
+    text {"sent":[null]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; Max-Age=0; Max-Age=","https://site.example/"]}
+    text {"sent":[null]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; Max-Age=0; Max-Age","https://site.example/"]}
+    text {"sent":[null]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; Max-Age=2","https://site.example/","wait 2100","https://site.example/"]}
+    chromium {"sent":["a=b",null]}
+    firefox {"sent":["a=b",null]}
+    webkit {"sent":["a=b","a=b"]}
+5.4.2/95
+  {"cookies":["https://www.site.example/ < a=b; Domain=ü.site.example","https://www.site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://www.site.example/ < a=b; Domain=site.example\\xff","https://www.site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://www.site.example/ < a=b; Domain=site.example","https://www.site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+5.4.2/99
+  {"cookies":["https://www.site.example/ < a=b; Domain=.site.example","https://www.site.example/","https://site.example/","https://a.www.site.example/"]}
+    chromium {"sent":["a=b","a=b","a=b"]}
+    firefox {"sent":["a=b","a=b","a=b"]}
+    webkit {"sent":["a=b","a=b","a=b"]}
+  {"cookies":["https://www.site.example/ < a=b; Domain=..site.example","https://www.site.example/","https://site.example/","https://a.www.site.example/"]}
+    chromium {"sent":[null,null,null]}
+    firefox {"sent":[null,null,null]}
+    webkit {"sent":[null,null,null]}
+  {"cookies":["https://www.site.example/ < a=b; Domain=.","https://www.site.example/","https://site.example/","https://a.www.site.example/"]}
+    chromium {"sent":[null,null,null]}
+    firefox {"sent":[null,null,null]}
+    webkit {"sent":[null,null,null]}
+  {"cookies":["https://www.site.example/ < a=b; Domain=","https://www.site.example/","https://site.example/","https://a.www.site.example/"]}
+    chromium {"sent":["a=b",null,null]}
+    firefox {"sent":["a=b",null,null]}
+    webkit {"sent":["a=b",null,null]}
+5.4.2/101
+  {"cookies":["https://www.site.example/ < a=b; Domain=SITE.example","https://www.site.example/","https://site.example/"]}
+    chromium {"sent":["a=b","a=b"]}
+    firefox {"sent":["a=b","a=b"]}
+    webkit {"sent":[null,null]}
+  {"cookies":["https://www.site.example/ < a=b; Domain=%73ite.example","https://www.site.example/","https://site.example/"]}
+    chromium {"sent":[null,null]}
+    firefox {"sent":[null,null]}
+    webkit {"sent":[null,null]}
+  {"cookies":["https://www.site.example/ < a=b; Domain=site.example.","https://www.site.example/","https://site.example/"]}
+    chromium {"sent":[null,null]}
+    firefox {"sent":[null,null]}
+    webkit {"sent":[null,null]}
+  {"cookies":["https://www.site.example/ < a=b; Domain=site.example:443","https://www.site.example/","https://site.example/"]}
+    chromium {"sent":[null,null]}
+    firefox {"sent":[null,null]}
+    webkit {"sent":[null,null]}
+  {"cookies":["https://www.site.example/ < a=b; Domain=\"site.example\"","https://www.site.example/","https://site.example/"]}
+    chromium {"sent":[null,null]}
+    firefox {"sent":[null,null]}
+    webkit {"sent":[null,null]}
+  {"cookies":["https://www.site.example/ < a=b; Domain=site.example/","https://www.site.example/","https://site.example/"]}
+    chromium {"sent":[null,null]}
+    firefox {"sent":[null,null]}
+    webkit {"sent":[null,null]}
+  {"cookies":["https://www.site.example/ < a=b; Domain=https://site.example","https://www.site.example/","https://site.example/"]}
+    chromium {"sent":[null,null]}
+    firefox {"sent":[null,null]}
+    webkit {"sent":[null,null]}
+  {"cookies":["https://www.site.example/ < a=b; Domain= site.example ","https://www.site.example/","https://site.example/"]}
+    chromium {"sent":["a=b","a=b"]}
+    firefox {"sent":["a=b","a=b"]}
+    webkit {"sent":["a=b","a=b"]}
+# The last one counts.
+5.4.2/103
+  {"cookies":["https://www.site.example/ < a=b; Domain=site.example; Domain=www.site.example","https://www.site.example/","https://site.example/"]}
+    chromium {"sent":["a=b",null]}
+    firefox {"sent":["a=b",null]}
+    webkit {"sent":["a=b",null]}
+  {"cookies":["https://www.site.example/ < a=b; Domain=other.example; Domain=site.example","https://www.site.example/","https://site.example/"]}
+    chromium {"sent":["a=b","a=b"]}
+    firefox {"sent":["a=b","a=b"]}
+    webkit {"sent":["a=b","a=b"]}
+  {"cookies":["https://www.site.example/ < a=b; Domain=site.example; Domain=other.example","https://www.site.example/","https://site.example/"]}
+    chromium {"sent":[null,null]}
+    firefox {"sent":[null,null]}
+    webkit {"sent":[null,null]}
+  {"cookies":["https://www.site.example/ < a=b; Domain=site.example; Domain=","https://www.site.example/","https://site.example/"]}
+    chromium {"sent":["a=b",null]}
+    firefox {"sent":["a=b",null]}
+    webkit {"sent":["a=b",null]}
+  {"cookies":["https://www.site.example/ < a=b; Domain=; Domain=site.example","https://www.site.example/","https://site.example/"]}
+    chromium {"sent":["a=b","a=b"]}
+    firefox {"sent":["a=b","a=b"]}
+    webkit {"sent":["a=b","a=b"]}
+  {"cookies":["https://www.site.example/ < a=b; Domain=site.example; Domain","https://www.site.example/","https://site.example/"]}
+    chromium {"sent":["a=b",null]}
+    firefox {"sent":["a=b",null]}
+    webkit {"sent":["a=b","a=b"]}
+  {"cookies":["https://www.site.example/ < a=b; domain=site.example","https://www.site.example/","https://site.example/"]}
+    chromium {"sent":["a=b","a=b"]}
+    firefox {"sent":["a=b","a=b"]}
+    webkit {"sent":["a=b","a=b"]}
+5.4.2/107
+  {"cookies":["https://site.example/a/b < c=d; Path=x","https://site.example/a","https://site.example/"]}
+    chromium {"sent":["c=d",null]}
+    firefox {"sent":["c=d",null]}
+    webkit {"sent":["c=d",null]}
+  {"cookies":["https://site.example/a/b < c=d; Path=","https://site.example/a","https://site.example/"]}
+    chromium {"sent":["c=d",null]}
+    firefox {"sent":["c=d",null]}
+    webkit {"sent":["c=d",null]}
+  {"cookies":["https://site.example/a/b < c=d; Path=/","https://site.example/a","https://site.example/"]}
+    chromium {"sent":["c=d","c=d"]}
+    firefox {"sent":["c=d","c=d"]}
+    webkit {"sent":["c=d","c=d"]}
+  {"cookies":["https://site.example/a/b < c=d; Path=/; Path=x","https://site.example/a","https://site.example/"]}
+    chromium {"sent":["c=d",null]}
+    firefox {"sent":["c=d",null]}
+    webkit {"sent":["c=d",null]}
+  {"cookies":["https://site.example/a/b < c=d; Path=/; Path=","https://site.example/a","https://site.example/"]}
+    chromium {"sent":["c=d",null]}
+    firefox {"sent":["c=d",null]}
+    webkit {"sent":["c=d",null]}
+5.4.2/109
+  {"cookies":["https://site.example/ < a=b; Path=/x; Path=/y","https://site.example/x","https://site.example/y"]}
+    chromium {"sent":[null,"a=b"]}
+    firefox {"sent":[null,"a=b"]}
+    webkit {"sent":[null,"a=b"]}
+  {"cookies":["https://site.example/ < a=b; path=/x","https://site.example/x","https://site.example/"]}
+    chromium {"sent":["a=b",null]}
+    firefox {"sent":["a=b",null]}
+    webkit {"sent":["a=b",null]}
+  {"cookies":["https://site.example/ < a=b; Path=//","https://site.example/","https://site.example//","https://site.example//x"]}
+    chromium {"sent":[null,"a=b","a=b"]}
+    firefox {"sent":[null,"a=b","a=b"]}
+    webkit {"sent":[null,"a=b","a=b"]}
+  {"cookies":["https://site.example/ < a=b; Path=/x/../y","https://site.example/y"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; Path=\"/x\"","https://site.example/","https://site.example/x"]}
+    chromium {"sent":["a=b","a=b"]}
+    firefox {"sent":["a=b","a=b"]}
+    webkit {"sent":["a=b","a=b"]}
+  {"cookies":["https://site.example/ < a=b; Path=/x?y","https://site.example/x?y","https://site.example/"]}
+    chromium {"sent":[null,null]}
+    firefox {"sent":[null,null]}
+    webkit {"sent":[null,null]}
+5.4.2/115
+  {"cookies":["https://site.example/ < a=b; Secure","https://site.example/","http://site.example/"]}
+    chromium {"sent":["a=b",null]}
+    firefox {"sent":["a=b",null]}
+    webkit {"sent":["a=b",null]}
+  {"cookies":["https://site.example/ < a=b","https://site.example/","http://site.example/"]}
+    chromium {"sent":["a=b","a=b"]}
+    firefox {"sent":["a=b","a=b"]}
+    webkit {"sent":["a=b","a=b"]}
+  {"cookies":["https://site.example/ < a=b; secure=no","https://site.example/","http://site.example/"]}
+    chromium {"sent":["a=b",null]}
+    firefox {"sent":["a=b",null]}
+    webkit {"sent":["a=b",null]}
+  {"cookies":["https://site.example/ < a=b; Secured","https://site.example/","http://site.example/"]}
+    chromium {"sent":["a=b","a=b"]}
+    firefox {"sent":["a=b","a=b"]}
+    webkit {"sent":["a=b","a=b"]}
+5.4.2/119
+  {"cookies":["https://site.example/ < a=b; HttpOnly","https://site.example/","https://site.example/ ?"]}
+    chromium {"sent":["a=b",""]}
+    firefox {"sent":["a=b",""]}
+    webkit {"sent":["a=b",""]}
+  {"cookies":["https://site.example/ < a=b","https://site.example/","https://site.example/ ?"]}
+    chromium {"sent":["a=b","a=b"]}
+    firefox {"sent":["a=b","a=b"]}
+    webkit {"sent":["a=b","a=b"]}
+  {"cookies":["https://site.example/ < a=b; httponly=no","https://site.example/","https://site.example/ ?"]}
+    chromium {"sent":["a=b",""]}
+    firefox {"sent":["a=b",""]}
+    webkit {"sent":["a=b",""]}
+5.4.2/123
+  {"cookies":["https://site.example/ < a=b; SameSite=None; Secure","https://other.example => https://site.example/","https://other.example -> https://site.example/"]}
+    chromium {"sent":["a=b","a=b"]}
+    firefox {"sent":["a=b",null]}
+    webkit {"sent":["a=b","a=b"]}
+  {"cookies":["https://site.example/ < a=b; samesite=none; Secure","https://other.example => https://site.example/","https://other.example -> https://site.example/"]}
+    chromium {"sent":["a=b","a=b"]}
+    firefox {"sent":["a=b",null]}
+    webkit {"sent":["a=b","a=b"]}
+  {"cookies":["https://site.example/ < a=b; SameSite=Strict; Secure","https://other.example => https://site.example/","https://other.example -> https://site.example/"]}
+    chromium {"sent":[null,null]}
+    firefox {"sent":[null,null]}
+    webkit {"sent":[null,null]}
+5.4.2/125
+  {"cookies":["https://site.example/ < a=b; SameSite=Strict","https://other.example => https://site.example/","https://site.example/"]}
+    chromium {"sent":[null,"a=b"]}
+    firefox {"sent":[null,"a=b"]}
+    webkit {"sent":[null,"a=b"]}
+  {"cookies":["https://site.example/ < a=b; SameSite=STRICT","https://other.example => https://site.example/","https://site.example/"]}
+    chromium {"sent":[null,"a=b"]}
+    firefox {"sent":[null,"a=b"]}
+    webkit {"sent":[null,"a=b"]}
+  {"cookies":["https://site.example/ < a=b; SameSite=Strict2","https://other.example => https://site.example/","https://site.example/"]}
+    chromium {"sent":["a=b","a=b"]}
+    firefox {"sent":["a=b","a=b"]}
+    webkit {"sent":["a=b","a=b"]}
+  {"cookies":["https://site.example/ < a=b; SameSite=Strict; SameSite=x","https://other.example => https://site.example/","https://site.example/"]}
+    text {"sent":[null,"a=b"]}
+    chromium {"sent":["a=b","a=b"]}
+    firefox {"sent":["a=b","a=b"]}
+    webkit {"sent":[null,"a=b"]}
+  {"cookies":["https://site.example/ < a=b; SameSite=Strict; SameSite=Lax","https://other.example => https://site.example/","https://site.example/"]}
+    chromium {"sent":["a=b","a=b"]}
+    firefox {"sent":["a=b","a=b"]}
+    webkit {"sent":[null,"a=b"]}
+5.4.2/127
+  {"cookies":["https://site.example/ < a=b; SameSite=Lax","https://other.example => https://site.example/","https://other.example =>> https://site.example/","https://other.example -> https://site.example/"]}
+    chromium {"sent":["a=b",null,null]}
+    firefox {"sent":["a=b",null,null]}
+    webkit {"sent":["a=b",null,null]}
+  {"cookies":["https://site.example/ < a=b; SameSite=Strict","https://other.example => https://site.example/","https://other.example =>> https://site.example/","https://other.example -> https://site.example/"]}
+    chromium {"sent":[null,null,null]}
+    firefox {"sent":[null,null,null]}
+    webkit {"sent":[null,null,null]}
+# The suffixes are those of the Public Suffix List, and every last label.
+5.4.3/11
+  {"cookies":["https://site.example/ < a=b; Domain=example","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; Domain=site.example","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://a.github.io/ < a=b; Domain=github.io","https://a.github.io/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://a.site.co.uk/ < a=b; Domain=site.co.uk","https://a.site.co.uk/","https://site.co.uk/"]}
+    chromium {"sent":["a=b","a=b"]}
+    firefox {"sent":["a=b","a=b"]}
+    webkit {"sent":["a=b","a=b"]}
+5.4.3/13
+  {"cookies":["https://github.io/ < a=b; Domain=github.io","https://github.io/","https://a.github.io/"]}
+    chromium {"sent":["a=b",null]}
+    firefox {"sent":["a=b",null]}
+    webkit {"sent":[null,null]}
+  {"cookies":["https://co.uk/ < a=b; Domain=co.uk","https://co.uk/","https://a.co.uk/"]}
+    chromium {"sent":["a=b",null]}
+    firefox {"sent":["a=b",null]}
+    webkit {"sent":[null,null]}
+  {"cookies":["https://a.github.io/ < a=b; Domain=a.github.io","https://a.github.io/","https://b.a.github.io/"]}
+    chromium {"sent":["a=b","a=b"]}
+    firefox {"sent":["a=b","a=b"]}
+    webkit {"sent":["a=b","a=b"]}
+5.4.3/21
+  {"cookies":["https://site.example/ < a=b","https://site.example/","https://www.site.example/"]}
+    chromium {"sent":["a=b",null]}
+    firefox {"sent":["a=b",null]}
+    webkit {"sent":["a=b",null]}
+  {"cookies":["https://site.example/ < a=b; Domain=site.example","https://site.example/","https://www.site.example/"]}
+    chromium {"sent":["a=b","a=b"]}
+    firefox {"sent":["a=b","a=b"]}
+    webkit {"sent":["a=b","a=b"]}
+5.4.3/32
+  {"cookies":["https://site.example/ ! a=b; HttpOnly","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ ! a=b","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+5.4.3/36
+  {"cookies":["http://site.example/ < a=b; Secure","http://site.example/","https://site.example/"]}
+    chromium {"sent":[null,null]}
+    firefox {"sent":[null,null]}
+    webkit {"sent":[null,null]}
+  {"cookies":["https://site.example/ < a=b; Secure","http://site.example/","https://site.example/"]}
+    chromium {"sent":[null,"a=b"]}
+    firefox {"sent":[null,"a=b"]}
+    webkit {"sent":[null,"a=b"]}
+  {"cookies":["http://site.example/ ! a=b; Secure","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+# A cookie that came over `http` does not stand in front of a secure one.
+5.4.3/38
+  {"cookies":["https://site.example/ < a=b; Secure","http://site.example/ < a=c","https://site.example/","http://site.example/"]}
+    chromium {"sent":["a=b",null]}
+    firefox {"sent":["a=b",null]}
+    webkit {"sent":["a=b",null]}
+  {"cookies":["https://site.example/ < a=b","http://site.example/ < a=c","https://site.example/","http://site.example/"]}
+    chromium {"sent":["a=c","a=c"]}
+    firefox {"sent":["a=c","a=c"]}
+    webkit {"sent":["a=c","a=c"]}
+  {"cookies":["https://site.example/ < a=b; Secure","https://site.example/ < a=c","https://site.example/","http://site.example/"]}
+    chromium {"sent":["a=c","a=c"]}
+    firefox {"sent":["a=c","a=c"]}
+    webkit {"sent":["a=c","a=c"]}
+5.4.3/40
+  {"cookies":["https://site.example/ < a=b; Secure","http://site.example/ < A=c","https://site.example/"]}
+    chromium {"sent":["a=b; A=c"]}
+    firefox {"sent":["a=b; A=c"]}
+    webkit {"sent":["a=b; A=c"]}
+  {"cookies":["https://site.example/ < a=b; Secure","http://site.example/ < a=c","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+5.4.3/44
+  {"cookies":["https://www.site.example/ < a=b; Secure; Domain=site.example","http://www.site.example/ < a=c","https://www.site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=c; a=b"]}
+  {"cookies":["https://www.site.example/ < a=b; Secure","http://www.site.example/ < a=c; Domain=site.example","https://www.site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b; a=c"]}
+  {"cookies":["https://www.site.example/ < a=b; Secure","http://site.example/ < a=c","https://www.site.example/","http://site.example/"]}
+    chromium {"sent":["a=b",null]}
+    firefox {"sent":["a=b","a=c"]}
+    webkit {"sent":["a=b","a=c"]}
+5.4.3/46
+  {"cookies":["https://site.example/ < a=b; Secure; Path=/x","http://site.example/ < a=c","https://site.example/x","http://site.example/"]}
+    chromium {"sent":["a=b; a=c","a=c"]}
+    firefox {"sent":["a=b; a=c","a=c"]}
+    webkit {"sent":["a=b; a=c","a=c"]}
+  {"cookies":["https://site.example/ < a=b; Secure; Path=/x","http://site.example/ < a=c; Path=/x/y","https://site.example/x/y","http://site.example/x/y"]}
+    chromium {"sent":["a=b",null]}
+    firefox {"sent":["a=b",null]}
+    webkit {"sent":["a=c; a=b","a=c"]}
+  {"cookies":["https://site.example/ < a=b; Secure; Path=/x","http://site.example/ < a=c; Path=/xy","https://site.example/xy","http://site.example/xy"]}
+    chromium {"sent":["a=c","a=c"]}
+    firefox {"sent":["a=c","a=c"]}
+    webkit {"sent":["a=c","a=c"]}
+5.4.3/51
+  {"cookies":["https://other.example -> https://site.example/ < a=b; SameSite=Lax","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://other.example -> https://site.example/ < a=b; SameSite=Strict","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://other.example -> https://site.example/ < a=b","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://other.example -> https://site.example/ < a=b; SameSite=None; Secure","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://other.example => https://site.example/ < a=b; SameSite=Strict","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://other.example =>> https://site.example/ < a=b; SameSite=Strict","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://www.site.example -> https://site.example/ < a=b; SameSite=Strict","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":[null]}
+5.4.3/53
+  {"cookies":["https://site.example/ < a=b; SameSite=None","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < a=b; SameSite=None; Secure","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://site.example/ < a=b; SameSite=Lax","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+5.4.3/55
+  {"cookies":["https://site.example/ < __Secure-a=b","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < __Secure-a=b; Secure","https://site.example/"]}
+    chromium {"sent":["__Secure-a=b"]}
+    firefox {"sent":["__Secure-a=b"]}
+    webkit {"sent":["__Secure-a=b"]}
+  {"cookies":["https://site.example/ < __secure-a=b","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < __SECURE-a=b","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < __Secure-=b","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < __Secure=b","https://site.example/"]}
+    chromium {"sent":["__Secure=b"]}
+    firefox {"sent":["__Secure=b"]}
+    webkit {"sent":["__Secure=b"]}
+  {"cookies":["https://site.example/ < x__Secure-a=b","https://site.example/"]}
+    chromium {"sent":["x__Secure-a=b"]}
+    firefox {"sent":["x__Secure-a=b"]}
+    webkit {"sent":["x__Secure-a=b"]}
+  {"cookies":["http://site.example/ < __Secure-a=b; Secure","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+5.4.3/58
+  {"cookies":["https://site.example/ < __Host-a=b; Secure; Path=/","https://site.example/"]}
+    chromium {"sent":["__Host-a=b"]}
+    firefox {"sent":["__Host-a=b"]}
+    webkit {"sent":["__Host-a=b"]}
+  {"cookies":["https://site.example/ < __Host-a=b; Path=/","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < __Host-a=b; Secure","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":["__Host-a=b"]}
+  {"cookies":["https://site.example/ < __Host-a=b; Secure; Path=/x; Path=/","https://site.example/"]}
+    chromium {"sent":["__Host-a=b"]}
+    firefox {"sent":["__Host-a=b"]}
+    webkit {"sent":["__Host-a=b"]}
+  {"cookies":["https://site.example/ < __host-a=b; Secure","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":["__host-a=b"]}
+  {"cookies":["https://site.example/ < __Host-a=b; Secure; Path=/; Domain=site.example","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < __Host-a=b; Secure; Path=/; Domain=","https://site.example/"]}
+    chromium {"sent":["__Host-a=b"]}
+    firefox {"sent":["__Host-a=b"]}
+    webkit {"sent":["__Host-a=b"]}
+  {"cookies":["https://site.example/ < __Host-a=b; Secure; Path=","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":["__Host-a=b"]}
+  {"cookies":["https://site.example/ < __Host-a=b; Secure; Path=/; Path=","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":["__Host-a=b"]}
+  {"cookies":["https://site.example/ < __Host-a=b; Secure; Path=/; Path=x","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":["__Host-a=b"]}
+  {"cookies":["https://site.example/x/y < __Host-a=b; Secure; Path=/x","https://site.example/x/y"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+# By the words of the text such a cookie would have to be one that scripts can read.
+5.4.3/60
+  {"cookies":["https://site.example/ < __Http-a=b; Secure; HttpOnly","https://site.example/"]}
+    chromium {"sent":["__Http-a=b"]}
+    firefox {"sent":["__Http-a=b"]}
+    webkit {"sent":["__Http-a=b"]}
+  {"cookies":["https://site.example/ < __Http-a=b; Secure","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":["__Http-a=b"]}
+  {"cookies":["https://site.example/ < __Http-a=b; HttpOnly","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":["__Http-a=b"]}
+  {"cookies":["https://site.example/ < __http-a=b; Secure","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":["__http-a=b"]}
+  {"cookies":["https://site.example/ < __Http-a=b","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":["__Http-a=b"]}
+  {"cookies":["https://site.example/ ! __Http-a=b; Secure","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":["__Http-a=b"]}
+5.4.3/62
+  {"cookies":["https://site.example/ < __Host-Http-a=b; Secure; HttpOnly; Path=/","https://site.example/"]}
+    chromium {"sent":["__Host-Http-a=b"]}
+    firefox {"sent":["__Host-Http-a=b"]}
+    webkit {"sent":["__Host-Http-a=b"]}
+  {"cookies":["https://site.example/ < __Host-Http-a=b; Secure; Path=/","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":["__Host-Http-a=b"]}
+  {"cookies":["https://site.example/ < __Host-Http-a=b; Secure; HttpOnly","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":["__Host-Http-a=b"]}
+  {"cookies":["https://site.example/ < __host-http-a=b; Secure; Path=/","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":["__host-http-a=b"]}
+5.4.3/64
+  {"cookies":["https://site.example/ < __Secure-a","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < =__Secure-a","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < =__Secure-a=b; Secure","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < =__Host-a; Secure; Path=/","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < =__host-a","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+  {"cookies":["https://site.example/ < =__Http-a; Secure; HttpOnly","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":["__Http-a"]}
+  {"cookies":["https://site.example/ < =x__Host-a","https://site.example/"]}
+    chromium {"sent":["x__Host-a"]}
+    firefox {"sent":[null]}
+    webkit {"sent":["x__Host-a"]}
+  {"cookies":["https://site.example/ < =__Secure","https://site.example/"]}
+    chromium {"sent":["__Secure"]}
+    firefox {"sent":[null]}
+    webkit {"sent":["__Secure"]}
+5.4.3/71
+  {"cookies":["https://site.example/ < a=b","https://site.example/ < a=c; Path=/x","https://site.example/x"]}
+    chromium {"sent":["a=c; a=b"]}
+    firefox {"sent":["a=c; a=b"]}
+    webkit {"sent":["a=c; a=b"]}
+  {"cookies":["https://site.example/ < a=b","https://site.example/ < a=c; Domain=site.example","https://site.example/"]}
+    chromium {"sent":["a=b; a=c"]}
+    firefox {"sent":["a=b; a=c"]}
+    webkit {"sent":["a=c; a=b"]}
+  {"cookies":["https://site.example/ < a=b","https://site.example/ < A=c","https://site.example/"]}
+    chromium {"sent":["a=b; A=c"]}
+    firefox {"sent":["a=b; A=c"]}
+    webkit {"sent":["a=b; A=c"]}
+  {"cookies":["https://site.example/ < a=b","https://site.example/ < a=c; Max-Age=1000","https://site.example/"]}
+    chromium {"sent":["a=c"]}
+    firefox {"sent":["a=c"]}
+    webkit {"sent":["a=c"]}
+5.4.3/73
+  {"cookies":["https://site.example/ < a=b; HttpOnly","https://site.example/ ! a=c","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://site.example/ < a=b","https://site.example/ ! a=c","https://site.example/"]}
+    chromium {"sent":["a=c"]}
+    firefox {"sent":["a=c"]}
+    webkit {"sent":["a=c"]}
+  {"cookies":["https://site.example/ < a=b; HttpOnly","https://site.example/ < a=c","https://site.example/"]}
+    chromium {"sent":["a=c"]}
+    firefox {"sent":["a=c"]}
+    webkit {"sent":["a=c"]}
+# By the words of the text a cookie whose attributes are the same would keep its old value.
+5.4.3/75
+  {"cookies":["https://site.example/ < a=b","https://site.example/ < a=c","https://site.example/"]}
+    chromium {"sent":["a=c"]}
+    firefox {"sent":["a=c"]}
+    webkit {"sent":["a=c"]}
+  {"cookies":["https://site.example/ < a=b | a=c","https://site.example/"]}
+    chromium {"sent":["a=c"]}
+    firefox {"sent":["a=c"]}
+    webkit {"sent":["a=c"]}
+  {"cookies":["https://site.example/ < a=b","https://site.example/ ! a=c","https://site.example/"]}
+    chromium {"sent":["a=c"]}
+    firefox {"sent":["a=c"]}
+    webkit {"sent":["a=c"]}
+  {"cookies":["https://site.example/ < a=b; Secure","https://site.example/ < a=c","https://site.example/"]}
+    chromium {"sent":["a=c"]}
+    firefox {"sent":["a=c"]}
+    webkit {"sent":["a=c"]}
+  {"cookies":["https://site.example/ < a=b; Max-Age=1000","https://site.example/ < a=b; Max-Age=1000","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+# One that is replaced keeps its place.
+5.4.3/77
+  {"cookies":["https://site.example/ < a=b","https://site.example/ < c=d","https://site.example/ < a=e; Secure","https://site.example/"]}
+    text {"sent":["a=e; c=d"]}
+    chromium {"sent":["c=d; a=e"]}
+    firefox {"sent":["a=e; c=d"]}
+    webkit {"sent":["a=e; c=d"]}
+  {"cookies":["https://site.example/ < a=b","https://site.example/ < c=d","https://site.example/ < a=e; Max-Age=0","https://site.example/ < a=f","https://site.example/"]}
+    chromium {"sent":["c=d; a=f"]}
+    firefox {"sent":["c=d; a=f"]}
+    webkit {"sent":["c=d; a=f"]}
+5.4.5/14
+  {"cookies":["https://site.example/ < a=b; Secure; Path=/x | c=d; Path=/x","http://site.example/x","https://site.example/x"]}
+    chromium {"sent":["c=d","a=b; c=d"]}
+    firefox {"sent":["c=d","a=b; c=d"]}
+    webkit {"sent":["c=d","a=b; c=d"]}
+  {"cookies":["https://site.example/ < a=b; Secure | c=d","https://site.example/","http://site.example/"]}
+    chromium {"sent":["a=b; c=d","c=d"]}
+    firefox {"sent":["a=b; c=d","c=d"]}
+    webkit {"sent":["a=b; c=d","c=d"]}
+5.4.5/17
+  {"cookies":["https://site.example/ < a=b; HttpOnly; Path=/x","https://site.example/x ?","https://site.example/x"]}
+    chromium {"sent":["","a=b"]}
+    firefox {"sent":["","a=b"]}
+    webkit {"sent":["","a=b"]}
+  {"cookies":["https://site.example/ < a=b; HttpOnly | c=d","https://site.example/","https://site.example/ ?"]}
+    chromium {"sent":["a=b; c=d","c=d"]}
+    firefox {"sent":["a=b; c=d","c=d"]}
+    webkit {"sent":["a=b; c=d","c=d"]}
+# Who asks is of another site, or of the same one.
+5.4.5/20
+  {"cookies":["https://site.example/ < a=b; SameSite=Strict","https://other.example =>> https://site.example/","https://site.example =>> https://site.example/"]}
+    chromium {"sent":[null,"a=b"]}
+    firefox {"sent":[null,"a=b"]}
+    webkit {"sent":[null,"a=b"]}
+  {"cookies":["https://site.example/ < a=b; SameSite=Strict","https://other.example => https://site.example/","https://other.example -> https://site.example/","https://www.site.example => https://site.example/","https://www.site.example -> https://site.example/","https://www.site.example =>> https://site.example/"]}
+    chromium {"sent":[null,null,"a=b","a=b","a=b"]}
+    firefox {"sent":[null,null,"a=b","a=b","a=b"]}
+    webkit {"sent":[null,null,"a=b","a=b","a=b"]}
+5.4.5/21
+  {"cookies":["https://site.example/ < a=b; SameSite=Lax","https://other.example =>> https://site.example/","https://site.example =>> https://site.example/"]}
+    chromium {"sent":[null,"a=b"]}
+    firefox {"sent":[null,"a=b"]}
+    webkit {"sent":[null,"a=b"]}
+  {"cookies":["https://site.example/ < a=b; SameSite=Lax","https://other.example => https://site.example/","https://other.example -> https://site.example/","https://other.example =>> https://site.example/","https://www.site.example -> https://site.example/"]}
+    chromium {"sent":["a=b",null,null,"a=b"]}
+    firefox {"sent":["a=b",null,null,"a=b"]}
+    webkit {"sent":["a=b",null,null,"a=b"]}
+5.4.5/22
+  {"cookies":["https://site.example/ < a=b","https://other.example -> https://site.example/","https://site.example -> https://site.example/"]}
+    chromium {"sent":[null,"a=b"]}
+    firefox {"sent":[null,"a=b"]}
+    webkit {"sent":[null,"a=b"]}
+  {"cookies":["https://site.example/ < a=b","https://other.example => https://site.example/","https://other.example -> https://site.example/","https://www.site.example -> https://site.example/","https://other.example =>> https://site.example/"]}
+    chromium {"sent":["a=b",null,"a=b","a=b"]}
+    firefox {"sent":["a=b",null,"a=b","a=b"]}
+    webkit {"sent":["a=b",null,"a=b",null]}
+5.4.5/23
+  {"cookies":["https://site.example/ < a=b; SameSite=Strict","https://other.example => https://site.example/","https://other.example -> https://site.example/"]}
+    chromium {"sent":[null,null]}
+    firefox {"sent":[null,null]}
+    webkit {"sent":[null,null]}
+  {"cookies":["https://site.example/ < a=b; SameSite=None; Secure","https://other.example => https://site.example/","https://other.example -> https://site.example/","https://other.example =>> https://site.example/"]}
+    chromium {"sent":["a=b","a=b","a=b"]}
+    firefox {"sent":["a=b",null,"a=b"]}
+    webkit {"sent":["a=b","a=b","a=b"]}
+5.4.5/26
+  {"cookies":["https://site.example/ < c=3; Path=/x | b=2; Path=/x/y | a=1","https://site.example/x/y"]}
+    chromium {"sent":["b=2; c=3; a=1"]}
+    firefox {"sent":["b=2; c=3; a=1"]}
+    webkit {"sent":["b=2; c=3; a=1"]}
+  {"cookies":["https://site.example/ < a=1; Path=/ | b=2; Path=/x/y | c=3; Path=/x","https://site.example/x/y","https://site.example/x"]}
+    chromium {"sent":["b=2; c=3; a=1","c=3; a=1"]}
+    firefox {"sent":["b=2; c=3; a=1","c=3; a=1"]}
+    webkit {"sent":["b=2; c=3; a=1","c=3; a=1"]}
+5.4.5/27
+  {"cookies":["https://site.example/ < a=1 | b=2 | c=3","https://site.example/"]}
+    chromium {"sent":["a=1; b=2; c=3"]}
+    firefox {"sent":["a=1; b=2; c=3"]}
+    webkit {"sent":["a=1; b=2; c=3"]}
+  {"cookies":["https://site.example/ < c=3 | b=2 | a=1","https://site.example/"]}
+    chromium {"sent":["c=3; b=2; a=1"]}
+    firefox {"sent":["c=3; b=2; a=1"]}
+    webkit {"sent":["c=3; b=2; a=1"]}
+5.4.6/7
+  {"cookies":["https://site.example/ < a=1 | b=2","https://site.example/"]}
+    chromium {"sent":["a=1; b=2"]}
+    firefox {"sent":["a=1; b=2"]}
+    webkit {"sent":["a=1; b=2"]}
+  {"cookies":["https://site.example/ < a=1","https://site.example/"]}
+    chromium {"sent":["a=1"]}
+    firefox {"sent":["a=1"]}
+    webkit {"sent":["a=1"]}
+5.4.6/9
+  {"cookies":["https://site.example/ < a | b=2","https://site.example/"]}
+    chromium {"sent":["a; b=2"]}
+    firefox {"sent":["a=; b=2"]}
+    webkit {"sent":["a; b=2"]}
+  {"cookies":["https://site.example/ < =a | b=","https://site.example/"]}
+    chromium {"sent":["a; b="]}
+    firefox {"sent":["b="]}
+    webkit {"sent":["a; b="]}
+  {"cookies":["https://site.example/ < a=1 | =2","https://site.example/"]}
+    chromium {"sent":["a=1; 2"]}
+    firefox {"sent":["a=1"]}
+    webkit {"sent":["a=1; 2"]}
+  {"cookies":["https://site.example/ < b= | a","https://site.example/"]}
+    chromium {"sent":["b=; a"]}
+    firefox {"sent":["b=; a="]}
+    webkit {"sent":["b=; a"]}
+5.5.1/3
+  {"cookies":["https://site.example/ <200 a=b","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://site.example/ <404 a=b","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://site.example/ <500 a=b","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://site.example/ <204 a=b","https://site.example/"]}
+    chromium {"sent":["a=b"]}
+    firefox {"sent":["a=b"]}
+    webkit {"sent":["a=b"]}
+  {"cookies":["https://site.example/ <404 a=b; Max-Age=0","https://site.example/"]}
+    chromium {"sent":[null]}
+    firefox {"sent":[null]}
+    webkit {"sent":[null]}
+# Several would stand with `||` between them.
+5.5.2/2
+  {"cookies":["https://site.example/ < a=1 | b=2 | c=3 | d=4","https://site.example/"]}
+    chromium {"sent":["a=1; b=2; c=3; d=4"]}
+    firefox {"sent":["a=1; b=2; c=3; d=4"]}
+    webkit {"sent":["a=1; b=2; c=3; d=4"]}
+  {"cookies":["https://site.example/ < a=1","https://site.example/"]}
+    chromium {"sent":["a=1"]}
+    firefox {"sent":["a=1"]}
+    webkit {"sent":["a=1"]}
+5.5.3/1
+  {"cookies":["https://site.example/ < a=b; Max-Age=1","wait 1200","https://site.example/","https://site.example/ ?"]}
+    chromium {"sent":[null,""]}
+    firefox {"sent":[null,""]}
+    webkit {"sent":["a=b","a=b"]}
+  {"cookies":["https://site.example/ < a=b; Max-Age=1000","wait 1200","https://site.example/","https://site.example/ ?"]}
+    chromium {"sent":["a=b","a=b"]}
+    firefox {"sent":["a=b","a=b"]}
+    webkit {"sent":["a=b","a=b"]}

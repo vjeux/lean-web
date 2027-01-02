@@ -1,37 +1,12 @@
 //! The client here in the place of a browser: the same scripts, with the answers in the words of a page. Every byte of the server comes by itself, so that no answer hangs on where a network cuts them.
 
 use anyhow::{Context as _, Result};
-use conformance::examples::{self, is_same};
-use conformance::{Asked, Case, Inputs, Over, Suite, Verdict};
+use conformance::Over;
 use serde_json::{Value, json};
 
 use super::server::{self, Does, bytes_of};
 use super::{Script, told};
 use crate::sides::{Ask, show_hex, unhex};
-
-pub struct Examples;
-
-impl Suite for Examples {
-    fn name(&self) -> &str {
-        "examples"
-    }
-
-    fn cases(&self, inputs: &Inputs) -> Result<Vec<Case>> {
-        examples::cases(&inputs.own().join("../spec-data"))
-    }
-
-    fn converse(&self, case: &Case, program: &mut Asked<'_>) -> Result<Verdict, Over> {
-        let ours = answer(&mut |request| program.ask(request), &case.request)?;
-        Ok(match is_same(&case.expected, &ours) {
-            true => Verdict::pass(),
-            false => Verdict::fail(format!("{ours} instead of {}", case.expected)),
-        })
-    }
-
-    fn judge(&self, _: &Case, _: &Value) -> Verdict {
-        unreachable!("a case is judged where it is asked")
-    }
-}
 
 /// Where a page comes from that asks, in the address of a server that listens nowhere.
 const PORT: &str = "127.0.0.1:1";

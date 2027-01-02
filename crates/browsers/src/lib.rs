@@ -191,8 +191,22 @@ impl Browser {
     /// The same where servers that are none of this program's have this certificate, its bytes in DER, at these ports of `localhost`, and the page may ask them. Chromium and WebKit take any
     /// certificate then.
     pub fn trusting(mut self, certificate: &[u8], ports: &[u16]) -> Browser {
-        self.with.trusts = ports.iter().map(|port| taken(*port, certificate)).collect();
+        self.with.trusts = ports.iter().map(|port| taken("localhost", *port, certificate)).collect();
         self
+    }
+
+    /// The same behind a proxy, at this port of this machine, which so is every host that there is. It gets whole requests for `http`, and a `CONNECT` for `https`, behind which it has this certificate, a file
+    /// in PEM, whatever the name of the host is. Firefox takes it for these hosts only. The browser's own page, at 127.0.0.1, goes past the proxy.
+    pub fn through(
+        mut self,
+        port: u16,
+        certificate: &Path,
+        hosts: impl Iterator<Item = String>,
+    ) -> Result<Browser> {
+        let certificate = front::read(certificate)?;
+        self.with.proxy = Some(port);
+        self.with.trusts = hosts.map(|host| taken(&host, 443, &certificate)).collect();
+        Ok(self)
     }
 
     /// The same with a page that comes over TLS, which Firefox wants for dictionaries (RFC 9842). Its profile takes this one certificate for the address.

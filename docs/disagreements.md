@@ -997,6 +997,21 @@ What Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413 do otherwise, seen
 | – | a text that is not UTF-8 fails the connection, for which 1007 is the code (§7.4.1, §8.1) (`rfc6455/5.6/8/3`, `rfc6455/5.6/8/4`, `rfc6455/5.6/8/5`, `rfc6455/5.6/8/6`, `rfc6455/5.6/8/7`, `rfc6455/7.4.1/20/1`, `rfc6455/8.1/1/1`) | WebKit sends 1007, Chromium 1002, and Firefox no Close frame, here and wherever it fails a connection | |
 | – | the list of extensions has the syntax of RFC 2616, in which members may be empty (`rfc6455/9.1/5/3`, `rfc6455/9.1/5/4`) | Chromium fails the connection for an empty one. Firefox takes an empty line beside another one, and fails for empty members within a line. WebKit takes both | |
 
+## Cookies
+
+What Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413 do otherwise than draft-ietf-httpbis-layered-cookies-02 and draft-ietf-httpbis-rfc6265bis-22, seen on Jan 2 2027 by pages whose hosts are all behind a proxy made for it. Each name is an example in `subprojects/net/spec-data/layered-cookies/02/examples.txt` or `subprojects/net/spec-data/httpbis-rfc6265bis/22/examples.txt`, which have the answers of all three. Where they agree with each other and not with the draft, the library does as they do, and `DIFFERENCES.md` has the entry. WebKit's build for Linux keeps its cookies with libsoup, and differs in many more places than these: the examples say where.
+
+| Case | What the text says | What they do | Not yet here |
+|---|---|---|---|
+| – | a sign that is no digit may stand behind the seconds of a date (§5.3.1; `layered-cookies/5.3.1/12/5`, `httpbis-rfc6265bis/5.1.1/11/5`) | Chromium reads no date with a letter there | |
+| – | a year has two digits at least, and none is before 1601 (§5.3.1; `layered-cookies/5.3.1/21/2`, `layered-cookies/5.3.1/21/3`, `layered-cookies/5.3.1/33/6`, `httpbis-rfc6265bis/5.1.1/20/2`, `httpbis-rfc6265bis/5.1.1/20/3`, `httpbis-rfc6265bis/5.1.1/32/6`) | Chromium reads one of one digit and one of three, and WebKit one of one | |
+| – | a tab may stand in a value (§5.4.2; `layered-cookies/5.4.2/4/4`, `httpbis-rfc6265bis/5.6/13/4`) | Chromium keeps no such cookie | |
+| – | what stands behind the first `=` is the value, also when that begins with `=` or has another one (§5.4.2; `layered-cookies/5.4.2/22/3`, `layered-cookies/5.4.2/22/4`, `httpbis-rfc6265bis/5.6/23/3`, `httpbis-rfc6265bis/5.6/23/4`) | Chromium and Firefox keep no cookie without a name whose value has a `=`, which would come back as another name and value | |
+| – | a `Max-Age` has digits behind at most a `-` (§5.4.2; `layered-cookies/5.4.2/76/1`, `httpbis-rfc6265bis/5.6.2/5/1`) | Chromium and WebKit take a `+` too | |
+| – | a `Max-Age` that says nothing leaves the one before it as it was (§5.4.2; `layered-cookies/5.4.2/84/6`, `layered-cookies/5.4.2/84/7`, `layered-cookies/5.4.2/84/8`, `httpbis-rfc6265bis/5.6.2/15/6`, `httpbis-rfc6265bis/5.6.2/15/7`, `httpbis-rfc6265bis/5.6.2/15/8`) | for Chromium and Firefox the last one counts, whatever it says | |
+| – | a `SameSite` that says nothing known leaves the one before it as it was (§5.4.2; `layered-cookies/5.4.2/125/4`, `httpbis-rfc6265bis/5.7/97/4`) | for Chromium and Firefox the last one counts | |
+| – | a cookie that replaces another one has its place (§5.4.3; `layered-cookies/5.4.3/77/1`, `httpbis-rfc6265bis/5.7/134/1`) | with Chromium it goes behind the others when its value is another one | |
+
 ## RFC 9659 and RFC 9842 in the browsers
 
 | Case | What the text says | What they do | Not yet here |
