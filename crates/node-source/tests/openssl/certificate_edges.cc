@@ -54,6 +54,9 @@ void Hosts() {
   Host("*.*.example.com", "a.b.example.com", 0);
   Host("www.example.com", "www.example.com", 16);
   Host("", "", 0);
+  // An A-label stands in front of the star, or only behind it.
+  Host("xn--a*.example.com", "xn--a*.example.com", 0);
+  Host("*xn--a.example.com", "bxn--a.example.com", 0);
 }
 
 // Names that aren't plain: one with a zero in it, two extensions with names, a mailbox in UTF-8 (the page: "The mailbox syntax of RFC 6531 is supported for SmtpUTF8Mailbox address in subjectAltName"), and a common name that is no text.
@@ -137,6 +140,7 @@ void Pair(const char* what, const char* subject, const char* issuer) {
 }
 void Issuers() {
   Pair("another-space", "310d300b06035504030c0461c2a062", "310c300a06035504030c03612062");
+  Pair("a-line-separator", "310e300c06035504030c0561e280a862", "310c300a06035504030c03612062");
   Pair("a-mark-behind-a-space", "310e300c06035504030c056120cc8162", "310f300d06035504030c06612020cc8162");
   Pair("a-private-character", "310d300b06035504030c04ee808061", "310d300b06035504030c04ee808041");
   Pair("a-character-of-later", "310c300a06035504030c03c8a161", "310c300a06035504030c03c8a141");
@@ -356,27 +360,26 @@ void Given() {
   X509_ALGOR_free(algorithm);
 }
 
-// A key on a curve that has no identifier, and a signature whose mask is made with another digest than the one that the algorithm says (RFC 4055, 3.1).
-void Keys() {
-  EVP_PKEY* key = CurveKey("Oakley-EC2N-3", "04000000000000000000000000000000000000007b00000000000000000000000000000000000001c8", nullptr, shown);
+// A key on a curve without an identifier that is to be written by one all the same.
+void Nameless() {
+  Begin();
+  WithText("group", "Oakley-EC2N-3");
+  WithText("encoding", "named_curve");
+  WithOctets("pub", "04000000000000000000000000000000000000007b00000000000000000000000000000000000001c8");
+  EVP_PKEY* key = Made("EC", shown);
   End();
   X509_PUBKEY* information = nullptr;
   N(key != nullptr);
   if (key != nullptr) N(X509_PUBKEY_set(&information, key));
   End();
-  // Without an identifier a curve is written by its numbers, as ECParameters (RFC 3279, 2.3.5).
-  unsigned char* octets = nullptr;
-  const int written = i2d_X509_PUBKEY(information, &octets);
-  N(written);
-  if (written > 0) Bytes(octets, written);
-  Line();
-  OPENSSL_free(octets);
-  End();
   X509_PUBKEY_free(information);
   EVP_PKEY_free(key);
-  const char* const algorithm = "304106092a864886f70d01010a3034a00f300d06096086480165030402010500a11c301a06092a864886f70d010108300d06096086480165030402010500a203020120";
+}
+
+// Two signatures by an algorithm for RSASSA-PSS (RFC 4055, 3.1), with the one digest and with the other one for the mask.
+void Masked(const char* algorithm) {
   for (const EVP_MD* mask : {EVP_sha256(), EVP_sha1()}) {
-    key = Rsa1024("RSA", pair);
+    EVP_PKEY* key = Rsa1024("RSA", pair);
     Fields own;
     extensions[0] = 0;
     own.inner = algorithm;
@@ -413,6 +416,29 @@ void Keys() {
   }
 }
 
+// A key on a curve that has no identifier, and a signature whose mask is made with another digest than the one that the algorithm says (RFC 4055, 3.1).
+void Keys() {
+  EVP_PKEY* key = CurveKey("Oakley-EC2N-3", "04000000000000000000000000000000000000007b00000000000000000000000000000000000001c8", nullptr, shown);
+  End();
+  X509_PUBKEY* information = nullptr;
+  N(key != nullptr);
+  if (key != nullptr) N(X509_PUBKEY_set(&information, key));
+  End();
+  // Without an identifier a curve is written by its numbers, as ECParameters (RFC 3279, 2.3.5).
+  unsigned char* octets = nullptr;
+  const int written = i2d_X509_PUBKEY(information, &octets);
+  N(written);
+  if (written > 0) Bytes(octets, written);
+  Line();
+  OPENSSL_free(octets);
+  End();
+  X509_PUBKEY_free(information);
+  EVP_PKEY_free(key);
+  Masked("304106092a864886f70d01010a3034a00f300d06096086480165030402010500a11c301a06092a864886f70d010108300d06096086480165030402010500a203020120");
+  // The same without the mask, which is MGF1 with SHA-1 then.
+  Masked("302306092a864886f70d01010a3016a00f300d06096086480165030402010500a203020120");
+}
+
 }  // namespace
 
 void calls() {
@@ -427,4 +453,5 @@ void calls() {
   Encodings();
   Given();
   Keys();
+  Nameless();
 }
