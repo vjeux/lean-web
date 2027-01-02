@@ -433,6 +433,7 @@ What SVG 2 leaves open, and what holds here, the same everywhere (spec 065). Wha
 |---|---|---|---|
 | §5.5, `UseElement`, documents that a `use` may take | “User agents may restrict external resource documents for security reasons” | A data URL draws nothing in all three | Another origin and a data URL are refused |
 | §5.7.1, `DescriptionDefinitions`, a title that isn't rendered | It “may be referenced as part of the accessible name or description of a rendered element” | not asked: no program sees it | It counts where a rendered element names it |
+| §9.3.2, `TheDProperty`, how a declared `d` or `path()` is written: no text describes the spacing, or which digits a number has | “The `<string>` value specifies a shape using a path data string”, and CSSOM §6.7.2 writes a string as it is | All three write each command anew, with its own letter, one space in front of each number, and numbers of six digits: `path("M0,0 1,1")` is `path("M 0 0 L 1 1")` | The same ([values-that-browsers-write-otherwise](spec-issues/values-that-browsers-write-otherwise.md)) |
 | §9.3.9, `PathDataBNF`, a number that ends in a point | “user agents may continue to accept numbers with trailing decimal points when parsing is unambiguous” | None does: `M0 0L10. 0` has length 0 in all three | It ends the data, as in the grammar |
 | §11.8.2, `TextPathAttributes`, `spacing="auto"` | “the user agent should use text-on-a-path layout algorithms to adjust the spacing” | The same places as with `exact` in all three | The same as `exact` |
 | §11.12.1, `TextSelectionImplementationNotes`, a selection that begins inside of a ligature | “the user agent can either disallow the selection to start in the middle of the glyph set or can attempt to allocate portions of the area” | not asked | It begins at the edge of the ligature |
@@ -502,6 +503,7 @@ What the Working Draft of Aug 26 2021 leaves open, and what holds here, the same
 
 | Place | What the text leaves open | What the engines do | Here |
 |---|---|---|---|
+| §6.7.2, `serialize-a-css-component-value`, a color with a calculation that waits for an element, such as `rgb(calc(sign(1em - 1px) * 10) 0 0)` | “return the original, author specified color value”; CSS Color 4 §15.1 says only what it is when the calculation “resolves to a single value”; and “some properties serialize in a different manner, which is intentionally undefined” | All three write the function without an `a` at the end of its name and with spaces in the place of commas. What they do with the other arguments differs (`docs/disagreements.md`, § Declarations of CSS as text) | The function with spaces, and its other arguments as CSS Color 4 reads them: clamped, and as numbers |
 | §3, `cssomstring-type`, whether a `CSSOMString` can have half of a surrogate pair | “Most strings in CSSOM interfaces use the `CSSOMString` type. Each implementation chooses to define it as either `USVString` or `DOMString`” | `style.setProperty("--x", "a\ud800b")` gives the half back in Chromium, and U+FFFD in its place in Firefox and WebKit. `CSS.escape()` and the strings of `AnimationEvent` keep it in all three | `DOMString` |
 
 ## CSS Fonts Module Level 4
@@ -510,6 +512,12 @@ What the Working Draft of Aug 26 2021 leaves open, and what holds here, the same
 |---|---|---|
 | [§2.1](https://www.w3.org/TR/2026/WD-css-fonts-4-20261203/#font-family-prop) `font-family-prop` | The initial value of `font-family`, which “depends on user agent” | `serif`, as Firefox 162.0.2 computes it; Chromium 159.0.8154.112 gives `"Times New Roman"` and WebKit 2413 `-webkit-standard` (Jan 1 2027) |
 | [§2.7](https://www.w3.org/TR/2026/WD-css-fonts-4-20261203/#font-prop) `font-prop` | What `font: caption` and the other names of system fonts stand for, where the system has no preferences | each property has its initial value: in the three engines on a machine without a desktop the size, the weight and the style are those of the initial values, and the family is the one that the engine takes for no family |
+
+## CSS Text Module Level 4
+
+| Where | What the text leaves open | What the engines do | Here |
+|---|---|---|---|
+| [§6.3.4](https://www.w3.org/TR/2026/WD-css-text-4-20260814/#hyphenate-char-limits) `valdef-hyphenate-limit-chars-auto`, what `auto` means in `hyphenate-limit-chars` | “The `auto` value means that the UA chooses a value that adapts to the current layout.” A note suggests 2 characters before and after the place, and 5 in the word | Chromium 159.0.8154.112 and Firefox 162.0.2 break “table” into “ta” and “ble”, and no word of four letters that was asked; with `6 2 2` they don't break “table” either (Jan 2 2027) | A value of its own: no word is broken by hyphenation here yet, and the one that does it has to choose, as the note says |
 
 ## CSS Color 4
 

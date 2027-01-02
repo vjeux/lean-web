@@ -24,7 +24,7 @@ helper valdef-radial-shape-circle: “If <radial-shape> is omitted, the ending s
       if #listLength(sizes[0]) > 1 or sizes[0][0] is not ~farthest-corner~ then #append(sizes[0], out)
     return #listConcat(out, WithoutTheCenter(all one in values satisfying (one is not ~circle~ and one is not ~ellipse~ and sizes does not contain one)))
 
-helper radial-gradient-syntax: whether a part of a gradient stands behind `at`
+helper radial-gradient-syntax: “[ <radial-shape> || <radial-size> ]? [ at <position> ]?”: whether a part of a gradient is the position, which stands behind `at`
 
   operation IsAPositionOfAGradient(values, part)
     for each index in TheExclusiveRange(1, #listLength(values))

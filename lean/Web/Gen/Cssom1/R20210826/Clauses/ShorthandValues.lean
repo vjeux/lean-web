@@ -552,11 +552,23 @@ def «TheValueOfAPageBreak» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01
-          (.is (.call n%"TheTextFor" [.var n%"given", .var n%"name"]) (.lit (.string u%"page")))
-          [.return_ 0x0100 (.lit (.string u%"always"))]
-          [.return_ 0x0100 (.call n%"TheTextFor" [.var n%"given", .var n%"name"])],
-        .return_ 0x02 (.lit (.enum n%"unused"))] }
+        .let_ 0x01 n%"text" (.call n%"TheTextFor" [.var n%"given", .var n%"name"]),
+        .if_ 0x02
+          (.and
+            [
+              .is (.var n%"text") (.lit (.string u%"page")),
+              .not (.is (.var n%"name") (.lit (.string u%"break-inside")))])
+          [.return_ 0x0200 (.lit (.string u%"always"))] [],
+        .if_ 0x03
+          (.or
+            [
+              .isOneOf (.var n%"text") [.lit (.string u%"auto"), .lit (.string u%"avoid")],
+              .and
+                [
+                  .isOneOf (.var n%"text") [.lit (.string u%"left"), .lit (.string u%"right")],
+                  .not (.is (.var n%"name") (.lit (.string u%"break-inside")))]])
+          [.return_ 0x0300 (.var n%"text")] [],
+        .return_ 0x04 (.lit (.string u%""))] }
 
 set_option exponentiation.threshold 16777216 in
 def «TheValueOfLineClamp» : Alg :=
@@ -615,28 +627,38 @@ def «TheValueOfLayers» : Alg :=
                       [.field (.var n%"given") n%"declarations", .var n%"name"]) n%"value"]),
             .perform 0x0302 (.call n%"SetItemAt" [.var n%"lists", .var n%"name", .var n%"list"]),
             .if_ 0x0303
-              (.is (.call n%"IsWithOneValueForAll" [.var n%"name", .var n%"list"])
-                (.lit (.bool false)))
+              (.is (.call n%"IsWithOneValueForAll" [.var n%"shorthand", .var n%"name"])
+                (.lit (.bool true)))
               [
-                .if_ 0x030301 (.compare .eq (.var n%"count") (.lit (.math 0 1)))
-                  [.set 0x03030100 (.var n%"count") (.call n%"SizeOf" [.var n%"list"])]
+                .if_ 0x030301
+                  (.or
+                    [
+                      .not (.is (.call n%"SizeOf" [.var n%"list"]) (.lit (.math 1 1))),
+                      .and
+                        [
+                          .not (.is (.var n%"name") (.lit (.string u%"background-color"))),
+                          .not
+                            (.is (.call n%"ItemAt" [.var n%"list", .lit (.math 0 1)])
+                              (.call n%"TheInitialTextOf" [.var n%"name"]))]])
+                  [.return_ 0x03030100 (.lit (.string u%""))] []]
+              [
+                .if_ 0x0304 (.compare .eq (.var n%"count") (.lit (.math 0 1)))
+                  [.set 0x030400 (.var n%"count") (.call n%"SizeOf" [.var n%"list"])]
                   [
-                    .if_ 0x030302 (.not (.is (.call n%"SizeOf" [.var n%"list"]) (.var n%"count")))
-                      [.return_ 0x03030200 (.lit (.string u%""))] []]] []],
-        .if_ 0x04 (.compare .eq (.var n%"count") (.lit (.math 0 1)))
-          [.set 0x0400 (.var n%"count") (.lit (.math 1 1))] [],
-        .let_ 0x05 n%"layers" (.list []),
-        .forEach 0x06 n%"at" (.call n%"TheExclusiveRange" [.lit (.math 0 1), .var n%"count"])
+                    .if_ 0x0305 (.not (.is (.call n%"SizeOf" [.var n%"list"]) (.var n%"count")))
+                      [.return_ 0x030500 (.lit (.string u%""))] []]]],
+        .let_ 0x04 n%"layers" (.list []),
+        .forEach 0x05 n%"at" (.call n%"TheExclusiveRange" [.lit (.math 0 1), .var n%"count"])
           [
-            .let_ 0x0601 n%"layer"
+            .let_ 0x0501 n%"layer"
               (.call n%"TheTextOfALayer"
                 [
                   .var n%"shorthand",
                   .call n%"TheLayerAt" [.var n%"lists", .var n%"at", .var n%"count"]]),
-            .if_ 0x0602 (.is (.var n%"layer") (.lit (.string u%"")))
-              [.return_ 0x060200 (.lit (.string u%""))] [],
-            .act 0x0603 .append [.var n%"layer", .var n%"layers"]],
-        .return_ 0x07 (.call n%"Concatenate" [.var n%"layers", .lit (.string u%", ")])] }
+            .if_ 0x0502 (.is (.var n%"layer") (.lit (.string u%"")))
+              [.return_ 0x050200 (.lit (.string u%""))] [],
+            .act 0x0503 .append [.var n%"layer", .var n%"layers"]],
+        .return_ 0x06 (.call n%"Concatenate" [.var n%"layers", .lit (.string u%", ")])] }
 
 def «TheTextsOfTheItems» : Alg :=
   { id := n%"TheTextsOfTheItems",
@@ -693,23 +715,33 @@ def «HasItemsBetweenCommas» : Alg :=
           [.return_ 0x0200 (.lit (.bool true))] [.return_ 0x0200 (.lit (.bool false))],
         .return_ 0x03 (.lit (.enum n%"unused"))] }
 
+set_option exponentiation.threshold 16777216 in
 def «IsWithOneValueForAll» : Alg :=
   { id := n%"IsWithOneValueForAll",
     clause := n%"serialize-a-css-value",
-    params := [{ name := n%"name" }, { name := n%"list" }],
+    params := [{ name := n%"shorthand" }, { name := n%"name" }],
     quantities := true,
     body := .steps
       [
-        .if_ 0x01 (.isOneOf (.var n%"name") [.lit (.string u%"background-color")])
+        .if_ 0x01 (.is (.var n%"name") (.lit (.string u%"background-color")))
           [.return_ 0x0100 (.lit (.bool true))] [],
         .if_ 0x02
           (.and
             [
-              .compare .eq (.call n%"SizeOf" [.var n%"list"]) (.lit (.math 1 1)),
-              .is (.call n%"ItemAt" [.var n%"list", .lit (.math 0 1)])
-                (.call n%"TheInitialTextOf" [.var n%"name"])]) [.return_ 0x0200 (.lit (.bool true))]
-          [.return_ 0x0200 (.lit (.bool false))],
-        .return_ 0x03 (.lit (.enum n%"unused"))] }
+              .is (.var n%"shorthand") (.lit (.string u%"animation")),
+              .isOneOf (.var n%"name")
+                [
+                  .lit (.string u%"animation-timeline"),
+                  .lit (.string u%"animation-range-start"),
+                  .lit (.string u%"animation-range-end")]]) [.return_ 0x0200 (.lit (.bool true))] [],
+        .if_ 0x03
+          (.and
+            [
+              .is (.var n%"shorthand") (.lit (.string u%"mask")),
+              .is (.call n%"StartsWith" [.var n%"name", .lit (.string u%"mask-border")])
+                (.lit (.bool true))]) [.return_ 0x0300 (.lit (.bool true))]
+          [.return_ 0x0300 (.lit (.bool false))],
+        .return_ 0x04 (.lit (.enum n%"unused"))] }
 
 def «TheLayerAt» : Alg :=
   { id := n%"TheLayerAt",
@@ -1111,21 +1143,23 @@ def «TheTextOfARange» : Alg :=
           (.call n%"ItemAt"
             [.call n%"StrictlySplit" [.var n%"start", .lit (.codePoint 0x0020)], .lit (.math 0 1)]),
         .if_ 0x04
-          (.and
+          (.isOneOf (.var n%"name")
             [
-              .is (.var n%"end") (.lit (.string u%"normal")),
-              .or
-                [
-                  .is (.var n%"name") (.lit (.string u%"normal")),
-                  .is (.call n%"EndsWith" [.var n%"name", .lit (.string u%"%")]) (.lit (.bool true))]])
-          [.return_ 0x0400 (.var n%"start")] [],
-        .if_ 0x05
-          (.and
-            [
-              .not (.is (.var n%"name") (.lit (.string u%"normal"))),
-              .isOneOf (.var n%"end")
-                [.var n%"name", .prim .stringConcat [.var n%"name", .lit (.string u%" 100%")]]])
-          [.return_ 0x0500 (.var n%"start")] [],
+              .lit (.string u%"cover"),
+              .lit (.string u%"contain"),
+              .lit (.string u%"entry"),
+              .lit (.string u%"exit"),
+              .lit (.string u%"entry-crossing"),
+              .lit (.string u%"exit-crossing"),
+              .lit (.string u%"scroll")])
+          [
+            .if_ 0x0401
+              (.isOneOf (.var n%"end")
+                [.var n%"name", .prim .stringConcat [.var n%"name", .lit (.string u%" 100%")]])
+              [.return_ 0x040100 (.var n%"start")] []]
+          [
+            .if_ 0x05 (.is (.var n%"end") (.lit (.string u%"normal")))
+              [.return_ 0x0500 (.var n%"start")] []],
         .return_ 0x06 (.prim .stringConcat [.var n%"start", .lit (.string u%" "), .var n%"end"])] }
 
 def «TheValueOfTheRadii» : Alg :=
@@ -1183,44 +1217,80 @@ def «TheValueOfFont» : Alg :=
             (.isOneOf (.call n%"TheTextFor" [.var n%"given", .lit (.string u%"font-variant-caps")])
               [.lit (.string u%"normal"), .lit (.string u%"small-caps")]))
           [.return_ 0x0200 (.lit (.string u%""))] [],
-        .if_ 0x03
-          (.is
-            (.call n%"EndsWith"
-              [
-                .call n%"TheTextFor" [.var n%"given", .lit (.string u%"font-width")],
-                .lit (.string u%"%")]) (.lit (.bool true))) [.return_ 0x0300 (.lit (.string u%""))]
-          [],
-        .let_ 0x04 n%"out" (.list []),
-        .forEach 0x05 n%"name"
+        .let_ 0x03 n%"width"
+          (.call n%"TheKeywordForAFontWidth"
+            [
+              .field
+                (.call n%"TheDeclarationOf"
+                  [.field (.var n%"given") n%"declarations", .lit (.string u%"font-width")])
+                n%"value"]),
+        .if_ 0x04 (.is (.var n%"width") (.lit .null)) [.return_ 0x0400 (.lit (.string u%""))] [],
+        .let_ 0x05 n%"out" (.list []),
+        .forEach 0x06 n%"name"
           (.list
             [
               .lit (.string u%"font-style"),
               .lit (.string u%"font-variant-caps"),
-              .lit (.string u%"font-weight"),
-              .lit (.string u%"font-width")])
+              .lit (.string u%"font-weight")])
           [
-            .if_ 0x0501
+            .if_ 0x0601
               (.is (.call n%"HasTheInitialText" [.var n%"given", .var n%"name"])
                 (.lit (.bool false)))
               [
-                .act 0x050100 .append
+                .act 0x060100 .append
                   [.call n%"TheTextFor" [.var n%"given", .var n%"name"], .var n%"out"]] []],
-        .act 0x06 .append
+        .if_ 0x07 (.not (.is (.var n%"width") (.lit (.string u%"normal"))))
+          [.act 0x0700 .append [.var n%"width", .var n%"out"]] [],
+        .act 0x08 .append
           [.call n%"TheTextFor" [.var n%"given", .lit (.string u%"font-size")], .var n%"out"],
-        .if_ 0x07
+        .if_ 0x09
           (.is (.call n%"HasTheInitialText" [.var n%"given", .lit (.string u%"line-height")])
             (.lit (.bool false)))
           [
-            .act 0x0700 .append
+            .act 0x0900 .append
               [
                 .prim .stringConcat
                   [
                     .lit (.string u%"/ "),
                     .call n%"TheTextFor" [.var n%"given", .lit (.string u%"line-height")]],
                 .var n%"out"]] [],
-        .act 0x08 .append
+        .act 0x0A .append
           [.call n%"TheTextFor" [.var n%"given", .lit (.string u%"font-family")], .var n%"out"],
-        .return_ 0x09 (.call n%"Concatenate" [.var n%"out", .lit (.string u%" ")])] }
+        .return_ 0x0B (.call n%"Concatenate" [.var n%"out", .lit (.string u%" ")])] }
+
+def «TheKeywordForAFontWidth» : Alg :=
+  { id := n%"TheKeywordForAFontWidth",
+    clause := n%"serialize-a-css-value",
+    params := [{ name := n%"value" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.var n%"value") (.lit (.enum n%"left out")))
+          [.return_ 0x0100 (.lit (.string u%"normal"))] [],
+        .let_ 0x02 n%"one" (.var n%"value"),
+        .if_ 0x03 (.isA (.var n%"one") (.kind .list))
+          [.set 0x0300 (.var n%"one") (.call n%"ItemAt" [.var n%"one", .lit (.math 0 1)])] [],
+        .if_ 0x04 (.isA (.var n%"one") (.record n%"percentage"))
+          [
+            .let_ 0x0401 n%"rows"
+              (.list
+                [
+                  .list [.lit (.math 50 1), .lit (.string u%"ultra-condensed")],
+                  .list [.lit (.math 625 10), .lit (.string u%"extra-condensed")],
+                  .list [.lit (.math 75 1), .lit (.string u%"condensed")],
+                  .list [.lit (.math 875 10), .lit (.string u%"semi-condensed")],
+                  .list [.lit (.math 100 1), .lit (.string u%"normal")],
+                  .list [.lit (.math 1125 10), .lit (.string u%"semi-expanded")],
+                  .list [.lit (.math 125 1), .lit (.string u%"expanded")],
+                  .list [.lit (.math 150 1), .lit (.string u%"extra-expanded")],
+                  .list [.lit (.math 200 1), .lit (.string u%"ultra-expanded")]]),
+            .if_ 0x0402
+              (.exists_ n%"row" (.var n%"rows")
+                (.compare .eq (.call n%"ItemAt" [.var n%"row", .lit (.math 0 1)])
+                  (.field (.var n%"one") n%"percentage")))
+              [.return_ 0x040200 (.call n%"ItemAt" [.var n%"row", .lit (.math 1 1)])] [],
+            .return_ 0x0403 (.lit .null)] [],
+        .return_ 0x05 (.call n%"TheNameOfAnEnum" [.var n%"one"])] }
 
 set_option exponentiation.threshold 16777216 in
 def «TheValueOfFontVariant» : Alg :=
@@ -1429,8 +1499,47 @@ def «TheValueOfGridTemplate» : Alg :=
               .is (.var n%"text") (.lit (.string u%"")),
               .is (.var n%"columns") (.lit (.string u%"none"))]) [.return_ 0x0500 (.var n%"text")]
           [],
-        .return_ 0x06
+        .if_ 0x06
+          (.is
+            (.call n%"IsAnExplicitTrackList"
+              [
+                .field
+                  (.call n%"TheDeclarationOf"
+                    [
+                      .field (.var n%"given") n%"declarations",
+                      .lit (.string u%"grid-template-columns")]) n%"value"]) (.lit (.bool false)))
+          [.return_ 0x0600 (.lit (.string u%""))] [],
+        .return_ 0x07
           (.prim .stringConcat [.var n%"text", .lit (.string u%" / "), .var n%"columns"])] }
+
+set_option exponentiation.threshold 16777216 in
+def «IsAnExplicitTrackList» : Alg :=
+  { id := n%"IsAnExplicitTrackList",
+    clause := n%"serialize-a-css-value",
+    params := [{ name := n%"value" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.not (.isA (.var n%"value") (.kind .list)))
+          [.return_ 0x0100 (.lit (.bool false))] [],
+        .let_ 0x02 n%"values" (.var n%"value"),
+        .if_ 0x03
+          (.and
+            [
+              .compare .eq (.call n%"SizeOf" [.var n%"value"]) (.lit (.math 1 1)),
+              .isA (.call n%"ItemAt" [.var n%"value", .lit (.math 0 1)]) (.kind .list)])
+          [.set 0x0300 (.var n%"values") (.call n%"ItemAt" [.var n%"value", .lit (.math 0 1)])] [],
+        .if_ 0x04
+          (.is
+            (.call n%"TheComponentValuesOfATree"
+              [
+                .call n%"TheGrammarOf"
+                  [.call n%"TheDefinitionOf" [.lit (.string u%"<explicit-track-list>")]],
+                .call n%"TheShortestValueOf"
+                  [.lit (.string u%"grid-template-columns"), .var n%"values"]])
+            (.lit (.enum n%"failure"))) [.return_ 0x0400 (.lit (.bool false))]
+          [.return_ 0x0400 (.lit (.bool true))],
+        .return_ 0x05 (.lit (.enum n%"unused"))] }
 
 set_option exponentiation.threshold 16777216 in
 def «TheStringsWithTheirRows» : Alg :=

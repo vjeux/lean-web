@@ -1,9 +1,18 @@
 # What limits of hyphenation are without the parts that they have anyway (§6.3.3).
 
-prose valdef-hyphenate-limit-chars-auto: If the third value is missing, it is the same as the second. If the second value is missing, then it is auto.
+prose valdef-hyphenate-limit-chars-auto: If three values are specified, the first value is the required minimum for the total characters in a word, the second value is the minimum for characters before the hyphenation point, and the third value is the minimum for characters after the hyphenation point. If the third value is missing, it is the same as the second. If the second value is missing, then it is auto.
+
+  operation TheLimitsOfHyphenation(values)
+    let before = ~auto~
+    if #listLength(values) > 1 then set before = values[1]
+    let after = before
+    if #listLength(values) > 2 then set after = values[2]
+    return hyphenation limits { [[total]]: values[0], [[before]]: before, [[after]]: after }
+
+helper valdef-hyphenate-limit-chars-auto: the values without those that would be the same when they are missing: “If the third value is missing, it is the same as the second. If the second value is missing, then it is auto.”
 
   operation TheShortestLimits(values)
-    let out = #copy(values)
-    if #listLength(out) = 3 and out[2] is out[1] then #removeLast(out)
-    if #listLength(out) = 2 and out[1] is ~auto~ then #removeLast(out)
-    return out
+    let limits = TheLimitsOfHyphenation(values)
+    if limits.[[after]] is not limits.[[before]] then return « limits.[[total]], limits.[[before]], limits.[[after]] »
+    if limits.[[before]] is not ~auto~ then return « limits.[[total]], limits.[[before]] »
+    return « limits.[[total]] »

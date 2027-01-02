@@ -1327,3 +1327,21 @@ CSS.escape()
   throws TypeError
 CSS[Symbol.toStringTag] + typeof CSS + CSS.escape.length
   "CSSobject1"
+(() => { const s = document.createElement('div').style; return ['auto', 'page', 'left', 'right', 'avoid', 'column', 'recto', 'verso', 'avoid-page', 'avoid-column'].map((v) => { s.cssText = 'break-after: ' + v; return s.pageBreakAfter; }).join('|'); })()
+  "auto|always|left|right|avoid|||||"
+(() => { const s = document.createElement('div').style; return ['auto', 'avoid', 'avoid-page', 'avoid-column'].map((v) => { s.cssText = 'break-inside: ' + v; return s.pageBreakInside; }).join('|'); })()
+  "auto|avoid||"
+(() => { const s = document.createElement('div').style; return ['always', 'left', 'right', 'avoid', 'auto', 'page', 'recto'].map((v) => { s.cssText = 'page-break-before: ' + v; return s.breakBefore + s.pageBreakBefore; }).join('|'); })()
+  "pagealways|leftleft|rightright|avoidavoid|autoauto||"
+(() => { const s = document.createElement('div').style; return ['repeat(2, 1fr)', '1fr repeat(1, 1px)', 'repeat(auto-fill, 1px)', '1fr 1fr', '[a] 1fr [b]', 'minmax(1px, 2px)', 'fit-content(1px)', 'auto', 'none'].map((v) => { s.cssText = 'grid-template-areas: "a"; grid-template-rows: auto; grid-template-columns: ' + v; return s.gridTemplate; }).join('|'); })()
+  "|||\"a\" / 1fr 1fr|\"a\" / [a] 1fr [b]|\"a\" / minmax(1px, 2px)|\"a\" / fit-content(1px)|\"a\" / auto|\"a\""
+(() => { const s = document.createElement('div').style; return ['50%', '62.5%', '75%', '87.5%', '100%', '112.5%', '125%', '150%', '200%', '55%'].map((v) => { s.cssText = 'font: 1px a; font-stretch: ' + v; return s.font; }).join('|'); })()
+  "ultra-condensed 1px a|extra-condensed 1px a|condensed 1px a|semi-condensed 1px a|1px a|semi-expanded 1px a|expanded 1px a|extra-expanded 1px a|ultra-expanded 1px a|"
+(() => { const s = document.createElement('div').style; return ['10px', '10%', 'entry', 'entry 10%', 'entry 0% entry 100%', 'normal', 'entry 10% exit', '10px 20px'].map((v) => { s.cssText = 'animation-range: ' + v; return s.animationRange; }).join('|'); })()
+  "10px|10%|entry|entry 10%|entry|normal|entry 10% exit|10px 20px"
+(() => { const s = document.createElement('div').style; s.cssText = 'animation-range-start: entry, exit; animation-range-end: normal'; return JSON.stringify(s.animationRange); })()
+  "\"\""
+(() => { const s = document.createElement('div').style; s.cssText = 'transition: a 1s, b 2s; transition-delay: 0s, 0s'; return s.transition; })()
+  "a 1s, b 2s"
+(() => { const s = document.createElement('div').style; return ['rgba(calc(sign(1em - 1px) * 10), 0, 0)', 'rgba(calc(sign(1em - 1px) * 10), 2, 3, .5)', 'rgb(1 2 3 / calc(sign(1em - 1px) * 10%))', 'color(SRGB 2 calc(sign(1em - 1px) * 10) -1)'].map((v) => { s.color = v; return s.color; }).join('|'); })()
+  "rgb(calc(10 * sign(1em - 1px)) 0 0)|rgb(calc(10 * sign(1em - 1px)) 2 3 / 0.5)|rgb(1 2 3 / calc(10% * sign(1em - 1px)))|color(srgb 2 calc(10 * sign(1em - 1px)) -1)"

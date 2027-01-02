@@ -212,7 +212,7 @@ prose dom-cssstyledeclaration-camel-cased-attribute: For each CSS property _prop
       if ContainsAHyphen(property) is true then #append(TheDashedAttributeFor(model, property), attributes)
     perform DefineTheAttributes(attributes, interface, ! Get(interfaceObject, "prototype"), interfaceObject.[[Realm]])
 
-helper dom-cssstyledeclaration-camel-cased-attribute: the attribute of a property by its name with capital letters
+helper dom-cssstyledeclaration-camel-cased-attribute: “For each CSS property _property_ that is a supported CSS property, the following partial interface applies where _camel-cased attribute_ is obtained by running the CSS property to IDL attribute algorithm for _property_.”
 
   operation TheCamelCasedAttributeFor(model, property)
     let camelCasedAttribute = CSSPropertyToIDLAttribute(property, false)
@@ -222,7 +222,7 @@ helper dom-cssstyledeclaration-camel-cased-attribute: the attribute of a propert
       return SetACamelCasedAttribute(camelCasedAttribute, thisObject, givenValue)
     return AnAttributeForAProperty(model, camelCasedAttribute, getter, setter)
 
-helper dom-cssstyledeclaration-camel-cased-attribute: the Record of an attribute with the line of IDL of another one
+helper dom-cssstyledeclaration-camel-cased-attribute: the attribute that one of these partial interfaces declares: “[CEReactions] attribute [LegacyNullToEmptyString] CSSOMString _camel_cased_attribute;”, which is the line of `cssFloat` with another name
 
   operation AnAttributeForAProperty(model, name, getter, setter)
     let attribute = #copy(model)

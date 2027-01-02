@@ -665,7 +665,13 @@ def «TheShortestArgumentsOf» : Alg :=
                       .return_ 0x00 (.var n%"the one there are")]) []))] [],
         .if_ 0x06 (.isOneOf (.var n%"name") [.lit (.string u%"scroll"), .lit (.string u%"view")])
           [.return_ 0x0600 (.call n%"TheShortestArgumentsOfATimeline" [.var n%"values"])] [],
-        .return_ 0x07 (.var n%"values")] }
+        .if_ 0x07
+          (.isOneOf (.var n%"name")
+            [.lit (.string u%"translate"), .lit (.string u%"scale"), .lit (.string u%"skew")])
+          [
+            .return_ 0x0700
+              (.call n%"TheShortestArgumentsOfATransform" [.var n%"name", .var n%"values"])] [],
+        .return_ 0x08 (.var n%"values")] }
 
 set_option exponentiation.threshold 16777216 in
 def «TheTextOfAValueOfAType» : Alg :=
@@ -867,42 +873,159 @@ def «SerializeAnOpenColor» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"texts" (.list []),
-        .forEach 0x02 n%"one" (.field (.var n%"color") n%"arguments")
+        .note 0x01,
+        .let_ 0x02 n%"texts" (.list []),
+        .forEach 0x03 n%"index"
+          (.call n%"TheExclusiveRange"
+            [.lit (.math 0 1), .call n%"SizeOf" [.field (.var n%"color") n%"arguments"]])
           [
-            .act 0x0200 .append
-              [.call n%"SerializeTheComponentValue" [.var n%"one"], .var n%"texts"]],
-        .if_ 0x03 (.is (.field (.var n%"color") n%"has commas") (.lit (.bool true)))
-          [
-            .if_ 0x0301 (.not (.is (.field (.var n%"color") n%"alpha") (.lit (.enum n%"omitted"))))
+            .act 0x0300 .append
               [
-                .act 0x030100 .append
-                  [
-                    .call n%"SerializeTheComponentValue" [.field (.var n%"color") n%"alpha"],
-                    .var n%"texts"]] [],
-            .return_ 0x0302
-              (.prim .stringConcat
-                [
-                  .field (.var n%"color") n%"name",
-                  .lit (.string u%"("),
-                  .call n%"Concatenate" [.var n%"texts", .lit (.string u%", ")],
-                  .lit (.string u%")")])] [],
+                .call n%"TheTextOfAnArgumentOfAnOpenColor" [.var n%"color", .var n%"index"],
+                .var n%"texts"]],
         .let_ 0x04 n%"text" (.call n%"Concatenate" [.var n%"texts", .lit (.string u%" ")]),
-        .if_ 0x05 (.not (.is (.field (.var n%"color") n%"alpha") (.lit (.enum n%"omitted"))))
+        .let_ 0x05 n%"alpha" (.field (.var n%"color") n%"alpha"),
+        .if_ 0x06
+          (.is
+            (.call n%"HasAnOpenCalculation"
+              [
+                .record n%"color function" [n%"name", n%"arguments", n%"alpha"]
+                  [.lit (.string u%"rgb"), .list [], .var n%"alpha"]]) (.lit (.bool true)))
           [
-            .set 0x0500 (.var n%"text")
+            .set 0x0600 (.var n%"text")
               (.prim .stringConcat
                 [
                   .var n%"text",
                   .lit (.string u%" / "),
-                  .call n%"SerializeTheComponentValue" [.field (.var n%"color") n%"alpha"]])] [],
-        .return_ 0x06
+                  .call n%"SerializeTheComponentValue" [.var n%"alpha"]])]
+          [
+            .if_ 0x07 (.not (.is (.call n%"TheAlphaOf" [.var n%"color"]) (.lit (.math 1 1))))
+              [
+                .set 0x0700 (.var n%"text")
+                  (.prim .stringConcat
+                    [
+                      .var n%"text",
+                      .lit (.string u%" / "),
+                      .call n%"TheSerializedModernAlpha" [.call n%"TheAlphaOf" [.var n%"color"]]])]
+              []],
+        .return_ 0x08
           (.prim .stringConcat
             [
-              .field (.var n%"color") n%"name",
+              .call n%"TheNameWithoutAnAlpha" [.field (.var n%"color") n%"name"],
               .lit (.string u%"("),
               .var n%"text",
               .lit (.string u%")")])] }
+
+def «TheTextOfAnArgumentOfAnOpenColor» : Alg :=
+  { id := n%"TheTextOfAnArgumentOfAnOpenColor",
+    clause := n%"serialize-a-css-component-value",
+    params := [{ name := n%"color" }, { name := n%"index" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"one"
+          (.call n%"ItemAt" [.field (.var n%"color") n%"arguments", .var n%"index"]),
+        .if_ 0x02
+          (.is
+            (.call n%"HasAnOpenCalculation"
+              [
+                .record n%"color function" [n%"name", n%"arguments", n%"alpha"]
+                  [.lit (.string u%"rgb"), .list [.var n%"one"], .lit (.enum n%"omitted")]])
+            (.lit (.bool true)))
+          [.return_ 0x0200 (.call n%"SerializeTheComponentValue" [.var n%"one"])] [],
+        .let_ 0x03 n%"name" (.call n%"TheNameWithoutAnAlpha" [.field (.var n%"color") n%"name"]),
+        .if_ 0x04 (.is (.var n%"name") (.lit (.string u%"color")))
+          [
+            .if_ 0x0401 (.compare .eq (.var n%"index") (.lit (.math 0 1)))
+              [
+                .return_ 0x040100
+                  (.call n%"ThePredefinedSpaceNamed" [.call n%"AsciiLowercase" [.var n%"one"]])]
+              [
+                .return_ 0x040100
+                  (.call n%"TheSerializedComponent"
+                    [.call n%"TheNumberFor" [.var n%"one", .lit (.math 1 1)]])]] [],
+        .if_ 0x05 (.is (.var n%"name") (.lit (.string u%"rgb")))
+          [
+            .return_ 0x0500
+              (.call n%"TheSerializedComponent"
+                [
+                  .call n%"TheNumberBetween"
+                    [.var n%"one", .lit (.math 255 1), .lit (.math 0 1), .lit (.math 255 1)]])] [],
+        .if_ 0x06
+          (.or
+            [
+              .and
+                [
+                  .isOneOf (.var n%"name") [.lit (.string u%"hsl"), .lit (.string u%"hwb")],
+                  .compare .eq (.var n%"index") (.lit (.math 0 1))],
+              .and
+                [
+                  .isOneOf (.var n%"name") [.lit (.string u%"lch"), .lit (.string u%"oklch")],
+                  .compare .eq (.var n%"index") (.lit (.math 2 1))]])
+          [.return_ 0x0600 (.call n%"TheSerializedComponent" [.call n%"TheHueOf" [.var n%"one"]])]
+          [],
+        .if_ 0x07
+          (.and
+            [
+              .is (.var n%"name") (.lit (.string u%"hsl")),
+              .compare .eq (.var n%"index") (.lit (.math 1 1))])
+          [
+            .return_ 0x0700
+              (.call n%"TheSerializedComponent" [.call n%"TheSaturationOf" [.var n%"one"]])] [],
+        .if_ 0x08 (.isOneOf (.var n%"name") [.lit (.string u%"hsl"), .lit (.string u%"hwb")])
+          [
+            .return_ 0x0800
+              (.call n%"TheSerializedComponent"
+                [.call n%"TheNumberFor" [.var n%"one", .lit (.math 100 1)]])] [],
+        .if_ 0x09
+          (.and
+            [
+              .isOneOf (.var n%"name") [.lit (.string u%"lab"), .lit (.string u%"lch")],
+              .compare .eq (.var n%"index") (.lit (.math 0 1))])
+          [
+            .return_ 0x0900
+              (.call n%"TheSerializedComponent"
+                [
+                  .call n%"TheNumberBetween"
+                    [.var n%"one", .lit (.math 100 1), .lit (.math 0 1), .lit (.math 100 1)]])] [],
+        .if_ 0x0A (.compare .eq (.var n%"index") (.lit (.math 0 1)))
+          [
+            .return_ 0x0A00
+              (.call n%"TheSerializedComponent"
+                [
+                  .call n%"TheNumberBetween"
+                    [.var n%"one", .lit (.math 1 1), .lit (.math 0 1), .lit (.math 1 1)]])] [],
+        .if_ 0x0B (.is (.var n%"name") (.lit (.string u%"lab")))
+          [
+            .return_ 0x0B00
+              (.call n%"TheSerializedComponent"
+                [.call n%"TheNumberFor" [.var n%"one", .lit (.math 125 1)]])] [],
+        .if_ 0x0C (.is (.var n%"name") (.lit (.string u%"lch")))
+          [
+            .return_ 0x0C00
+              (.call n%"TheSerializedComponent"
+                [.call n%"TheChromaOf" [.var n%"one", .lit (.math 150 1)]])] [],
+        .if_ 0x0D (.is (.var n%"name") (.lit (.string u%"oklab")))
+          [
+            .return_ 0x0D00
+              (.call n%"TheSerializedComponent"
+                [.call n%"TheNumberFor" [.var n%"one", .lit (.math 4 10)]])] [],
+        .return_ 0x0E
+          (.call n%"TheSerializedComponent"
+            [.call n%"TheChromaOf" [.var n%"one", .lit (.math 4 10)]])] }
+
+def «TheNameWithoutAnAlpha» : Alg :=
+  { id := n%"TheNameWithoutAnAlpha",
+    clause := n%"serialize-a-css-component-value",
+    params := [{ name := n%"name" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.var n%"name") (.lit (.string u%"rgba")))
+          [.return_ 0x0100 (.lit (.string u%"rgb"))] [],
+        .if_ 0x02 (.is (.var n%"name") (.lit (.string u%"hsla")))
+          [.return_ 0x0200 (.lit (.string u%"hsl"))] [],
+        .return_ 0x03 (.var n%"name")] }
 
 def «SerializeANumberInCSS» : Alg :=
   { id := n%"SerializeANumberInCSS",

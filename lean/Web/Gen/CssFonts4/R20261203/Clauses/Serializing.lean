@@ -44,6 +44,23 @@ def «TheShortestFontStyle» : Alg :=
                 (.lit (.math 0 1))]) [.return_ 0x0100 (.list [.lit (.enum n%"normal")])] [],
         .return_ 0x02 (.var n%"value")] }
 
+def «TheIndexOfAFeature» : Alg :=
+  { id := n%"TheIndexOfAFeature",
+    clause := n%"valdef-feature-tag-value-on",
+    params := [{ name := n%"value" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.or
+            [
+              .compare .eq (.call n%"SizeOf" [.var n%"value"]) (.lit (.math 1 1)),
+              .is (.call n%"ItemAt" [.var n%"value", .lit (.math 1 1)]) (.lit (.enum n%"on"))])
+          [.return_ 0x0100 (.lit (.math 1 1))] [],
+        .if_ 0x02 (.is (.call n%"ItemAt" [.var n%"value", .lit (.math 1 1)]) (.lit (.enum n%"off")))
+          [.return_ 0x0200 (.lit (.math 0 1))] [],
+        .return_ 0x03 (.call n%"ItemAt" [.var n%"value", .lit (.math 1 1)])] }
+
 def «TheShortestFeature» : Alg :=
   { id := n%"TheShortestFeature",
     clause := n%"valdef-feature-tag-value-on",
@@ -51,17 +68,13 @@ def «TheShortestFeature» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01 (.compare .eq (.call n%"SizeOf" [.var n%"value"]) (.lit (.math 1 1)))
-          [.return_ 0x0100 (.var n%"value")] [],
-        .if_ 0x02
-          (.isOneOf (.call n%"ItemAt" [.var n%"value", .lit (.math 1 1)])
-            [.lit (.math 1 1), .lit (.enum n%"on")])
-          [.return_ 0x0200 (.list [.call n%"ItemAt" [.var n%"value", .lit (.math 0 1)]])] [],
-        .if_ 0x03 (.is (.call n%"ItemAt" [.var n%"value", .lit (.math 1 1)]) (.lit (.enum n%"off")))
+        .let_ 0x01 n%"index" (.call n%"TheIndexOfAFeature" [.var n%"value"]),
+        .if_ 0x02 (.is (.var n%"index") (.lit (.math 1 1)))
+          [.return_ 0x0200 (.list [.call n%"ItemAt" [.var n%"value", .lit (.math 0 1)]])]
           [
-            .return_ 0x0300
-              (.list [.call n%"ItemAt" [.var n%"value", .lit (.math 0 1)], .lit (.math 0 1)])] [],
-        .return_ 0x04 (.var n%"value")] }
+            .return_ 0x0200
+              (.list [.call n%"ItemAt" [.var n%"value", .lit (.math 0 1)], .var n%"index"])],
+        .return_ 0x03 (.lit (.enum n%"unused"))] }
 
 def «SerializeAFontFamilyName» : Alg :=
   { id := n%"SerializeAFontFamilyName",

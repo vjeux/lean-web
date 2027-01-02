@@ -29,7 +29,7 @@ prose color-stop-syntax: A color stop with two positions is equivalent to specif
         if at = 0 then #append(#listConcat(#take(item, #listLength(item) - 1), « own[0] »), out) else #append(« own[at] », out)
     return out
 
-helper color-stop-syntax: the stops that one stop stands for. The first one of a gradient stands by itself, and each other one in a List that can have a hint in front of it
+helper color-stop-syntax: “A color stop with two positions is equivalent to specifying two color stops with the same color, one for each position.”: the stops that one stop stands for
 
   operation WithAStopForEachPositionOf(stop)
     if #listLength(stop) < 2 then return « stop »
@@ -37,7 +37,7 @@ helper color-stop-syntax: the stops that one stop stands for. The first one of a
     if #listLength(stop[1]) < 2 then return « stop »
     return « « stop[0], « stop[1][0] » », « stop[0], « stop[1][1] » » »
 
-helper coloring-gradient-line: the colors of a list of stops
+helper coloring-gradient-line: “At each color stop position, the gradient line is the color of the color stop.”: the colors of all stops. “<color-stop-list> = <linear-color-stop> , [ <linear-color-hint>? , <linear-color-stop> ]#?”, so the first one stands by itself and each other one is the last in its List
 
   operation TheColorsIn(stops)
     let out = « stops[0][0] »
@@ -47,18 +47,19 @@ helper coloring-gradient-line: the colors of a list of stops
 prose coloring-gradient-line: If no <color-interpolation-method> is specified in the gradient function, the color space used for gradient interpolation is the default interpolation color space, Oklab, as defined in.
 
   operation IsTheColorSpaceThatIsMeantAnyway(method, colors)
-    note "“legacy sRGB content interpolates in the sRGB space by default” (CSS Color 4, 12.1)."
+    note "“legacy sRGB content interpolates in the sRGB space by default” (CSS Color 4, 13.3)."
     if every color in colors satisfies (IsLegacySRGBContent(color) is true) then let space = ~srgb~ else let space = ~oklab~
     if method[1] is space then return true else return false
 
-helper coloring-gradient-line: “legacy sRGB content”: a name, a hash, and the functions whose colors have been sRGB since CSS Color 3
+helper coloring-gradient-line: “Thus, hex colors, named colors, and rgb(), rgba(), hsl(), hsla() and hwb() values with no missing components are all sRGB-interpolating colors, whether written in the legacy or the modern syntax.” “All other colors are not sRGB-interpolating colors.” (CSS Color 4, 13.3)
 
   operation IsLegacySRGBContent(color)
     if color is a color function then
+      if color.[[arguments]] contains ~none~ or color.[[alpha]] is ~none~ then return false
       if color.[[name]] is one of ("rgb", "rgba", "hsl", "hsla", "hwb") then return true else return false
     return true
 
-helper coloring-gradient-line: “Unless otherwise specified, if no specific hue interpolation algorithm is selected by the host syntax, the default is shorter.” (CSS Color 4, 12.4)
+helper coloring-gradient-line: “Unless otherwise specified, if no specific hue interpolation algorithm is selected by the host syntax, the default is shorter.” (CSS Color 4, 13.6)
 
   operation WithoutTheShorterHue(method)
     if #listLength(method) = 3 then
@@ -85,7 +86,7 @@ prose conic-gradient-gradient-center: If this argument is omitted, it defaults t
         set index = index + 1
     return out
 
-helper conic-gradient-gradient-center: whether a position is the center, by its keyword or by percentages
+helper conic-gradient-gradient-center: whether a position is the center, by its keyword or by percentages: `center` “Computes to 50% (left 50%) for the horizontal position if the horizontal position is not otherwise specified, or 50% (top 50%) for the vertical position if it is.” (CSS Backgrounds 3, 2.6)
 
   operation IsTheCenter(position)
     if position is not a List then return IsTheCenter(« position »)

@@ -67,7 +67,7 @@ helper serialize-a-css-component-value: “If the color was explicitly specified
   operation IsAColorThatIsKept(value)
     if value is a String then return true else return false
 
-helper serialize-a-css-component-value: the same of the values that later texts have added: the functions of transforms and of filters, a math function, and a part of a value that stands for its own text
+helper serialize-a-css-component-value: the same of the values that later texts have added: “To serialize the <transform-function>s, serialize as per their individual grammars” (CSS Transforms 1, 4.1), “To serialize the <filter-function>, serialize as per their individual grammars” (Filter Effects 1, 6.3), “To serialize a math function” (CSS Values 4, 10.13). A part of a value that no grammar reads stands for its own text: “The only requirement for serialization is that it must "round-trip" with parsing” (CSS Syntax 3, 9)
 
   operation SerializeTheComponentValue(value)
     if value is a transform function then return SerializeATransformFunction(value)
@@ -76,7 +76,7 @@ helper serialize-a-css-component-value: the same of the values that later texts 
     if value is a math function or value is a dimension then return SerializeANumericCSSValue(value)
     return SerializeACSSComponentValue(value)
 
-helper serialize-a-css-component-value: whether a value is one that a type gives, so that of several alternatives of a grammar the one is written that matched
+helper serialize-a-css-component-value: “Basic data types, which appear between < and >” (CSS Values 4, 2.1): whether a value is one that a type gives, so that of several alternatives of a grammar the one is written that matched
 
   operation IsAValueOfTheType(value, type)
     if type is "<color>" then
@@ -95,7 +95,7 @@ helper serialize-a-css-component-value: whether a value is one that a type gives
       if value is a CSS token or value is a CSS function then return true else return false
     return IsANumericValueOfTheType(value, type)
 
-helper serialize-a-css-component-value: a number, a percentage or a dimension of the type that a grammar asks for
+helper serialize-a-css-component-value: a number, a percentage or a dimension of the type that a grammar asks for. `<length-percentage>` is “Equivalent to [ <length> | <percentage> ]” (CSS Values 4, 5.6), and a math function “can be used wherever such a value would be valid” (10)
 
   operation IsANumericValueOfTheType(value, type)
     if value is a math function then
@@ -128,7 +128,7 @@ helper serialize-a-css-component-value: a function of a transform (CSS Transform
     let name = TheNameOfATransformFunctionAsWritten(function)
     return #stringConcat(name, #substringFrom(text, StringLength(name)))
 
-helper serialize-a-css-component-value: the name of a function of a transform in its grammar, which writes some with capital letters: `translateX()`
+helper serialize-a-css-component-value: the name of a function of a transform in its grammar, which writes some with capital letters: “translateX() = translateX( <length-percentage> )” (CSS Transforms 1, 9.1). The author may write it otherwise: “Like keywords, function names are ASCII case-insensitive.” (CSS Values 4, 9)
 
   operation TheNameOfATransformFunctionAsWritten(function)
     let name = TheNameOfAnEnum(function.[[name]])
@@ -169,7 +169,7 @@ helper serialize-a-css-value: “If component values can be omitted or replaced 
     if name is "<image-set-option>" then return TheWholeOptionOfAnImageSet(value)
     return value
 
-helper serialize-a-css-value: the same of what stands in a function
+helper serialize-a-css-value: the same of what stands in a function, as the texts of the functions say it: “omitting components when possible without changing the meaning” (CSS Images 4, 8; CSS Transforms 1, 4.1)
 
   operation TheShortestArgumentsOf(name, values)
     if #isEmpty(values) then return values
@@ -178,6 +178,7 @@ helper serialize-a-css-value: the same of what stands in a function
     if name is one of ("counter", "counters") then return WithoutTheDecimalStyle(values)
     if name is "ray" then return all one in values satisfying (one is not ~closest-side~)
     if name is one of ("scroll", "view") then return TheShortestArgumentsOfATimeline(values)
+    if name is one of ("translate", "scale", "skew") then return TheShortestArgumentsOfATransform(name, values)
     return values
 
 helper serialize-a-css-value: a value whose text says how it is written, or ~no form of its own~. A `0` of the type `<zero>` stands for an angle: “The unit identifier may be omitted if the <angle> is zero.” (CSS Images 3, 3.1.1)
@@ -197,7 +198,7 @@ helper serialize-a-css-value: a value whose text says how it is written, or ~no 
     if name is "<zero>" and value is 0 then return "0deg"
     return ~no form of its own~
 
-helper serialize-a-css-value: whether a value is a position: keywords and lengths, and no keyword that stands for something else, such as `auto`
+helper serialize-a-css-value: whether a value is a position: “<position> = [ [ left | center | right | top | bottom | <length-percentage> ] | …” (CSS Values 4, 8.3) has these keywords and lengths, and none that stands for something else, such as `auto`
 
   operation IsAPositionAsAValue(value)
     for each one in ThePositionIn(value)
@@ -206,7 +207,7 @@ helper serialize-a-css-value: whether a value is a position: keywords and length
       if name is null and IsANumericValueOfTheType(one, "<length-percentage>") is false then return false
     return true
 
-helper serialize-a-css-value: a position as a List, also where it has one value
+helper serialize-a-css-value: the components of a position, also where it has one: “If only one component is specified: The implied center keyword is added, and a 2-component value is serialized.” (CSS Values 4, 8.3.2)
 
   operation ThePositionIn(value)
     if value is not a List then return « value »
@@ -214,14 +215,14 @@ helper serialize-a-css-value: a position as a List, also where it has one value
     return value
 
 
-helper serialize-a-css-value: the names of the keywords of a value, where a List is for a type with several
+helper serialize-a-css-value: the keywords of `display`, which “uses the “Short display” column” for values that are equivalent (CSS Display 3, 2): `<display-outside>`, `<display-inside>` and `<display-listitem>` have several, each in a List of its own
 
   operation TheNamesOfTheEnums(values)
     let out = « »
     for each one in TheSingleValuesIn(values) do #append(TheNameOfAnEnum(one), out)
     return out
 
-helper serialize-a-css-value: the values in a List and in the Lists in it
+helper serialize-a-css-value: the values in a List and in the Lists in it. “Brackets ([ ]) are for grouping.” (CSS Values 4, 2.2), and the value of a group is a List here
 
   operation TheSingleValuesIn(values)
     let out = « »
@@ -229,7 +230,7 @@ helper serialize-a-css-value: the values in a List and in the Lists in it
       if one is a List then set out = #listConcat(out, TheSingleValuesIn(one)) else #append(one, out)
     return out
 
-helper serialize-a-css-value: whether two values are written the same
+helper serialize-a-css-value: whether two values are the same, so that one of them can be left out: “A missing left is the same as right, a missing bottom is the same as top, and a missing right is also the same as top.” (CSS Borders 4, 2.1)
 
   operation AreWrittenTheSame(first, second)
     if first is a String and second is a String then
@@ -242,17 +243,43 @@ helper serialize-a-css-value: a second number that is “defaulting to 1” (CSS
   operation WithTheSecondNumber(ratio)
     if #listLength(ratio) = 1 then return « ratio[0], 1 » else return ratio
 
-helper serialize-a-css-component-value: a color with a calculation that nobody can resolve before there is an element: its function with its arguments, as all engines write it
+helper serialize-a-css-component-value: a color with a calculation that isn't a single number before there is an element, such as `rgb(calc(sign(1em - 1px) * 255) 0 0)`. No text says how it is written: this one says to return “the original, author specified color value”, CSS Color 4 (15.1) says only what it is when its calculation “resolves to a single value”, and here “some properties serialize in a different manner, which is intentionally undefined”. It is its function with its arguments between spaces, without an `a` at the end of its name, as Chromium 159, Firefox 162 and WebKit's build 2413 write it
 
   operation SerializeAnOpenColor(color)
+    note "“If, after clamping to the range [0, 1] the alpha is 1, it is omitted from the serialization” (CSS Color 4, 16.1)"
     let texts = « »
-    for each one in color.[[arguments]] do #append(SerializeTheComponentValue(one), texts)
-    if color.[[has commas]] is true then
-      if color.[[alpha]] is not ~omitted~ then #append(SerializeTheComponentValue(color.[[alpha]]), texts)
-      return #stringConcat(color.[[name]], "(", Concatenate(texts, ", "), ")")
+    for each index in TheExclusiveRange(0, #listLength(color.[[arguments]])) do #append(TheTextOfAnArgumentOfAnOpenColor(color, index), texts)
     let text = Concatenate(texts, " ")
-    if color.[[alpha]] is not ~omitted~ then set text = #stringConcat(text, " / ", SerializeTheComponentValue(color.[[alpha]]))
-    return #stringConcat(color.[[name]], "(", text, ")")
+    let alpha = color.[[alpha]]
+    if HasAnOpenCalculation(color function { [[name]]: "rgb", [[arguments]]: « », [[alpha]]: alpha }) is true then set text = #stringConcat(text, " / ", SerializeTheComponentValue(alpha))
+    else if TheAlphaOf(color) is not 1 then set text = #stringConcat(text, " / ", TheSerializedModernAlpha(TheAlphaOf(color)))
+    return #stringConcat(TheNameWithoutAnAlpha(color.[[name]]), "(", text, ")")
+
+helper serialize-a-css-component-value: one argument, which is “clamped to the ranges defined here at parsed-value time” (CSS Color 4, 5.1, and so are those of the other functions), and a percentage or an angle is the number that it stands for. A calculation that waits for an element is as it is
+
+  operation TheTextOfAnArgumentOfAnOpenColor(color, index)
+    let one = color.[[arguments]][index]
+    if HasAnOpenCalculation(color function { [[name]]: "rgb", [[arguments]]: « one », [[alpha]]: ~omitted~ }) is true then return SerializeTheComponentValue(one)
+    let name = TheNameWithoutAnAlpha(color.[[name]])
+    if name is "color" then
+      if index = 0 then return ThePredefinedSpaceNamed(AsciiLowercase(one)) else return TheSerializedComponent(TheNumberFor(one, 1))
+    if name is "rgb" then return TheSerializedComponent(TheNumberBetween(one, 255, 0, 255))
+    if name is one of ("hsl", "hwb") and index = 0 or name is one of ("lch", "oklch") and index = 2 then return TheSerializedComponent(TheHueOf(one))
+    if name is "hsl" and index = 1 then return TheSerializedComponent(TheSaturationOf(one))
+    if name is one of ("hsl", "hwb") then return TheSerializedComponent(TheNumberFor(one, 100))
+    if name is one of ("lab", "lch") and index = 0 then return TheSerializedComponent(TheNumberBetween(one, 100, 0, 100))
+    if index = 0 then return TheSerializedComponent(TheNumberBetween(one, 1, 0, 1))
+    if name is "lab" then return TheSerializedComponent(TheNumberFor(one, 125))
+    if name is "lch" then return TheSerializedComponent(TheChromaOf(one, 150))
+    if name is "oklab" then return TheSerializedComponent(TheNumberFor(one, 0.4))
+    return TheSerializedComponent(TheChromaOf(one, 0.4))
+
+helper serialize-a-css-component-value: “rgb() and its rgba() alias”, “hsl() and its hsla() alias” (CSS Color 4, 4)
+
+  operation TheNameWithoutAnAlpha(name)
+    if name is "rgba" then return "rgb"
+    if name is "hsla" then return "hsl"
+    return name
 
 helper serialize-a-css-component-value: “A base-ten number using digits 0-9 (U+0030 to U+0039) in the shortest form possible, using *"."* to separate decimals (if any), rounding the value if necessary to not produce more than 6 decimals, preceded by *"-"* (U+002D) if it is negative.”
 

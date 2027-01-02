@@ -165,14 +165,23 @@ def «IsLegacySRGBContent» : Alg :=
         .if_ 0x01 (.isA (.var n%"color") (.record n%"color function"))
           [
             .if_ 0x0101
+              (.or
+                [
+                  .is
+                    (.call n%"IsAnItemOf"
+                      [.lit (.enum n%"none"), .field (.var n%"color") n%"arguments"])
+                    (.lit (.bool true)),
+                  .is (.field (.var n%"color") n%"alpha") (.lit (.enum n%"none"))])
+              [.return_ 0x010100 (.lit (.bool false))] [],
+            .if_ 0x0102
               (.isOneOf (.field (.var n%"color") n%"name")
                 [
                   .lit (.string u%"rgb"),
                   .lit (.string u%"rgba"),
                   .lit (.string u%"hsl"),
                   .lit (.string u%"hsla"),
-                  .lit (.string u%"hwb")]) [.return_ 0x010100 (.lit (.bool true))]
-              [.return_ 0x010100 (.lit (.bool false))]] [],
+                  .lit (.string u%"hwb")]) [.return_ 0x010200 (.lit (.bool true))]
+              [.return_ 0x010200 (.lit (.bool false))]] [],
         .return_ 0x02 (.lit (.bool true))] }
 
 def «WithoutTheShorterHue» : Alg :=

@@ -15,13 +15,18 @@ helper font-style-prop: “normal animates as oblique 0deg” (the last line of 
     if #listLength(value) = 2 and value[1] is a dimension and value[1].[[value]] = 0 then return « ~normal~ »
     return value
 
-prose valdef-feature-tag-value-on: A value of on is synonymous with 1 and off is synonymous with 0. If the value is omitted, a value of 1 is assumed.
+prose valdef-feature-tag-value-on: If present, a value indicates an index used for glyph selection. An <integer> value must be 0 or greater. A value of 0 indicates that the feature is disabled. For boolean features, a value of 1 enables the feature. For non-boolean features, a value of 1 or greater enables the feature and indicates the feature selection index. A value of on is synonymous with 1 and off is synonymous with 0. If the value is omitted, a value of 1 is assumed.
+
+  operation TheIndexOfAFeature(value)
+    if #listLength(value) = 1 or value[1] is ~on~ then return 1
+    if value[1] is ~off~ then return 0
+    return value[1]
+
+helper valdef-feature-tag-value-on: a feature without the 1 that is assumed when it is omitted
 
   operation TheShortestFeature(value)
-    if #listLength(value) = 1 then return value
-    if value[1] is one of (1, ~on~) then return « value[0] »
-    if value[1] is ~off~ then return « value[0], 0 »
-    return value
+    let index = TheIndexOfAFeature(value)
+    if index is 1 then return « value[0] » else return « value[0], index »
 
 prose font-family-name-syntax: Font family names that happen to be the same as a font-family keyword value (e.g. CSS-wide keywords such as inherit, or <generic-font-family> keywords such as serif) must be quoted to prevent confusion with the keywords of the same names.
 

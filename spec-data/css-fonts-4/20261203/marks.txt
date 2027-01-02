@@ -396,6 +396,10 @@ font-feature-settings-prop/prose-3 reader
   Some higher-level properties can be synthesized for fonts that do not
 font-feature-settings-prop/prose-4 head
   Feature tag values have the following syntax:
+valdef-feature-tag-value-on steps valdef-feature-tag-value-on
+  #289e7a51dfc19add
+valdef-feature-tag-value-off steps valdef-feature-tag-value-on
+  #289e7a51dfc19add
 font-feature-settings-prop/requirement-6 out it says how standards are to be written
   Although specifically defined for OpenType feature tags, feature tags for
 font-language-override-prop/prose-1 reader

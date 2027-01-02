@@ -55,7 +55,7 @@ helper parse-a-css-declaration-block: “the result of parsing _declaration_ acc
     if IsASupportedCSSProperty(property) is false then return null
     return TheDeclarationsOfAValue(property, declaration.[[value]], declaration.[[important]])
 
-helper parse-a-css-declaration-block: the declarations that a property gives with some component values, or null where its grammar doesn't match them
+helper parse-a-css-declaration-block: “Let _parsed declaration_ be the result of parsing _declaration_ according to the appropriate CSS specifications, dropping parts that are said to be ignored. If the whole _declaration_ is dropped, let _parsed declaration_ be null.” A shorthand “sets all of its longhand sub-properties, exactly as if expanded in place” (CSS Cascade 5, 3)
 
   operation TheDeclarationsOfAValue(property, values, important)
     if IsAShorthand(property) is false then

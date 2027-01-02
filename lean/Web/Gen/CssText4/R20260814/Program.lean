@@ -13,7 +13,8 @@ open Ecma Ecma.Notation
 /-- The algorithms, by id. -/
 def algs : NameMap Alg :=
   .node n%"TheValuesOfWhiteSpace" «TheValuesOfWhiteSpace»
-    (.node n%"TheShortestLimits" «TheShortestLimits» .leaf .leaf) .leaf
+    (.node n%"TheShortestLimits" «TheShortestLimits» .leaf .leaf)
+    (.node n%"TheLimitsOfHyphenation" «TheLimitsOfHyphenation» .leaf .leaf)
 
 /-- The syntax-directed operations, by name. -/
 def sdos : NameMap Sdo :=

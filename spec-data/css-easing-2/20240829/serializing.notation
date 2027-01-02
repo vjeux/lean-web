@@ -82,7 +82,7 @@ prose linear-easing-function-syntax: linear() is parsed into a linear easing fun
   operation IsALinearEasingFunction(values)
     if CreateALinearEasingFunction(TheLinearStopsIn(values)) is ~failure~ then return false else return true
 
-helper linear-easing-function-syntax: the <linear-stop>s of a `linear()`: each has a number, and none, one or two percentages
+helper linear-easing-function-syntax: “<linear-stop> = <number> && <linear-stop-length>?” and “<linear-stop-length> = <percentage>{1,2}”: each has a number, and none, one or two percentages
 
   operation TheLinearStopsIn(values)
     let out = « »
@@ -93,7 +93,7 @@ helper linear-easing-function-syntax: the <linear-stop>s of a `linear()`: each h
       #append(stop, out)
     return out
 
-helper linear-easing-function-syntax: the items of the list, which is one argument
+helper linear-easing-function-syntax: “<linear-stop-list> = [ <linear-stop> ]#”: the items of the list, which is one argument
 
   operation TheItemsOfALinearStopList(values)
     if #listLength(values) = 1 and values[0] is a List then return values[0]

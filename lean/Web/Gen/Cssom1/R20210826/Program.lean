@@ -16,91 +16,94 @@ open Ecma Ecma.Notation
 
 /-- The algorithms, by id. -/
 def algs : NameMap Alg :=
-  .node n%"IsUsedWhenSerializing" «IsUsedWhenSerializing»
-    (.node n%"TheTextOfALiteral" «TheTextOfALiteral»
-      (.node n%"TheOneTextOfAll" «TheOneTextOfAll»
-        (.node n%"AWritingBehind" «AWritingBehind»
-          (.node n%"MapsToOneOf" «MapsToOneOf»
+  .node n%"MatchedForTheProperty" «MatchedForTheProperty»
+    (.node n%"WrittenAsOneValue" «WrittenAsOneValue»
+      (.node n%"TheShorthandsOf" «TheShorthandsOf»
+        (.node n%"AddTheTwoBoxes" «AddTheTwoBoxes»
+          (.node n%"TheTextsFor" «TheTextsFor»
             (.node n%"TheTextFor" «TheTextFor»
               (.node n%"TheLayerAt" «TheLayerAt» (.node n%"WrittenAt" «WrittenAt» .leaf .leaf) .leaf)
-              (.node n%"AddWritings" «AddWritings» .leaf .leaf))
-            (.node n%"MapsExactlyTo" «MapsExactlyTo»
-              (.node n%"WrittenFrom" «WrittenFrom» (.node n%"TheTextsFor" «TheTextsFor» .leaf .leaf)
-                .leaf) (.node n%"ThePositionIn" «ThePositionIn» .leaf .leaf)))
-          (.node n%"TheValueOfGrid" «TheValueOfGrid»
-            (.node n%"ParseACSSValue" «ParseACSSValue»
-              (.node n%"IsTheSameValue" «IsTheSameValue»
-                (.node n%"AddTheTwoBoxes" «AddTheTwoBoxes» .leaf .leaf) .leaf)
-              (.node n%"TheValueOfFont" «TheValueOfFont» .leaf .leaf))
-            (.node n%"SerializeALocal" «SerializeALocal»
-              (.node n%"ContainsAHyphen" «ContainsAHyphen»
-                (.node n%"ACSSDeclaration" «ACSSDeclaration» .leaf .leaf) .leaf)
-              (.node n%"TheNameOfAnEnum" «TheNameOfAnEnum» .leaf .leaf))))
-        (.node n%"IsAPriorityGiven" «IsAPriorityGiven»
-          (.node n%"WrittenAsSomeOf" «WrittenAsSomeOf»
-            (.node n%"TheTextOfARange" «TheTextOfARange»
-              (.node n%"TheTextOfALayer" «TheTextOfALayer»
-                (.node n%"TheShorthandsOf" «TheShorthandsOf» .leaf .leaf) .leaf)
-              (.node n%"WrittenAsAnItem" «WrittenAsAnItem» .leaf .leaf))
-            (.node n%"InPreferredOrder" «InPreferredOrder»
-              (.node n%"GetPropertyValue" «GetPropertyValue»
-                (.node n%"EscapeACharacter" «EscapeACharacter» .leaf .leaf) .leaf)
-              (.node n%"InSpecifiedOrder" «InSpecifiedOrder» .leaf .leaf)))
-          (.node n%"AreWrittenTheSame" «AreWrittenTheSame»
-            (.node n%"TheValueOfLayers" «TheValueOfLayers»
-              (.node n%"TheInitialTextOf" «TheInitialTextOf»
-                (.node n%"TheDeclarationOf" «TheDeclarationOf» .leaf .leaf) .leaf)
-              (.node n%"TheValueOfOffset" «TheValueOfOffset» .leaf .leaf))
-            (.node n%"TheChangedPartsOf" «TheChangedPartsOf»
-              (.node n%"IsAValueOfTheType" «IsAValueOfTheType»
-                (.node n%"HasTheInitialText" «HasTheInitialText» .leaf .leaf) .leaf)
-              (.node n%"TheSingleValuesIn" «TheSingleValuesIn» .leaf .leaf)))))
-      (.node n%"SetPropertyOfABlock" «SetPropertyOfABlock»
-        (.node n%"TheNamesOfTheEnums" «TheNamesOfTheEnums»
-          (.node n%"SerializeACSSValue" «SerializeACSSValue»
-            (.node n%"static CSS.escape" «static CSS.escape»
-              (.node n%"WrittenRepeatedly" «WrittenRepeatedly»
-                (.node n%"WrittenAsOneValue" «WrittenAsOneValue» .leaf .leaf) .leaf)
-              (.node n%"IsAColorThatIsKept" «IsAColorThatIsKept» .leaf .leaf))
-            (.node n%"SetACSSDeclaration" «SetACSSDeclaration»
-              (.node n%"SerializeAURLValue" «SerializeAURLValue»
-                (.node n%"SerializeAURLInCSS" «SerializeAURLInCSS» .leaf .leaf) .leaf)
-              (.node n%"TheLineWhenLeftOut" «TheLineWhenLeftOut» .leaf .leaf)))
-          (.node n%"GetADashedAttribute" «GetADashedAttribute»
-            (.node n%"TheValueOfItsParts" «TheValueOfItsParts»
-              (.node n%"TheTextsOfTheItems" «TheTextsOfTheItems»
-                (.node n%"TheShortestValueOf" «TheShortestValueOf» .leaf .leaf) .leaf)
-              (.node n%"TheValueOfTheRadii" «TheValueOfTheRadii» .leaf .leaf))
-            (.node n%"IsAPositionAsAValue" «IsAPositionAsAValue»
-              (.node n%"IsAControlCharacter" «IsAControlCharacter»
-                (.node n%"GetPropertyPriority" «GetPropertyPriority» .leaf .leaf) .leaf)
-              (.node n%"SetADashedAttribute" «SetADashedAttribute» .leaf .leaf))))
-        (.node n%"SerializeAnOpenColor" «SerializeAnOpenColor»
-          (.node n%"TheValueOfListStyle" «TheValueOfListStyle»
-            (.node n%"TheTextOfAMaskLayer" «TheTextOfAMaskLayer»
-              (.node n%"TheTextBehindASpace" «TheTextBehindASpace»
-                (.node n%"TheComponentsJoined" «TheComponentsJoined» .leaf .leaf) .leaf)
-              (.node n%"TheValueOfLineClamp" «TheValueOfLineClamp» .leaf .leaf))
-            (.node n%"IsWithOneValueForAll" «IsWithOneValueForAll»
-              (.node n%"AreAllLonghandsThere" «AreAllLonghandsThere»
-                (.node n%"WithTheSecondNumber" «WithTheSecondNumber» .leaf .leaf) .leaf)
-              (.node n%"SerializeACSSValueAs" «SerializeACSSValueAs» .leaf .leaf)))
-          (.node n%"TheValueOfAPageBreak" «TheValueOfAPageBreak»
-            (.node n%"TheTextOfAnAnimation" «TheTextOfAnAnimation»
-              (.node n%"TheTextOfATransition" «TheTextOfATransition»
-                (.node n%"TheComponentValuesOf" «TheComponentValuesOf» .leaf .leaf) .leaf)
-              (.node n%"TheValueForALonghand" «TheValueForALonghand» .leaf .leaf))
-            (.node n%"TheValueOfWhiteSpace" «TheValueOfWhiteSpace»
-              (.node n%"TheValueOfAPlacement" «TheValueOfAPlacement» .leaf .leaf)
-              (.node n%"HasItemsBetweenCommas" «HasItemsBetweenCommas» .leaf .leaf))))))
+              (.node n%"MapsToOneOf" «MapsToOneOf» (.node n%"AddWritings" «AddWritings» .leaf .leaf)
+                .leaf))
+            (.node n%"ThePositionIn" «ThePositionIn»
+              (.node n%"MapsExactlyTo" «MapsExactlyTo»
+                (.node n%"WrittenFrom" «WrittenFrom» .leaf .leaf) .leaf)
+              (.node n%"AWritingBehind" «AWritingBehind» .leaf .leaf)))
+          (.node n%"ACSSDeclaration" «ACSSDeclaration»
+            (.node n%"TheValueOfFont" «TheValueOfFont»
+              (.node n%"ParseACSSValue" «ParseACSSValue»
+                (.node n%"IsTheSameValue" «IsTheSameValue» .leaf .leaf) .leaf)
+              (.node n%"TheValueOfGrid" «TheValueOfGrid» .leaf .leaf))
+            (.node n%"TheNameOfAnEnum" «TheNameOfAnEnum»
+              (.node n%"SerializeALocal" «SerializeALocal»
+                (.node n%"ContainsAHyphen" «ContainsAHyphen» .leaf .leaf) .leaf)
+              (.node n%"TheOneTextOfAll" «TheOneTextOfAll» .leaf .leaf))))
+        (.node n%"TheDeclarationOf" «TheDeclarationOf»
+          (.node n%"EscapeACharacter" «EscapeACharacter»
+            (.node n%"WrittenAsAnItem" «WrittenAsAnItem»
+              (.node n%"TheTextOfARange" «TheTextOfARange»
+                (.node n%"TheTextOfALayer" «TheTextOfALayer» .leaf .leaf) .leaf)
+              (.node n%"WrittenAsSomeOf" «WrittenAsSomeOf» .leaf .leaf))
+            (.node n%"InSpecifiedOrder" «InSpecifiedOrder»
+              (.node n%"InPreferredOrder" «InPreferredOrder»
+                (.node n%"GetPropertyValue" «GetPropertyValue» .leaf .leaf) .leaf)
+              (.node n%"IsAPriorityGiven" «IsAPriorityGiven» .leaf .leaf)))
+          (.node n%"HasTheInitialText" «HasTheInitialText»
+            (.node n%"TheValueOfOffset" «TheValueOfOffset»
+              (.node n%"TheValueOfLayers" «TheValueOfLayers»
+                (.node n%"TheInitialTextOf" «TheInitialTextOf» .leaf .leaf) .leaf)
+              (.node n%"AreWrittenTheSame" «AreWrittenTheSame» .leaf .leaf))
+            (.node n%"TheSingleValuesIn" «TheSingleValuesIn»
+              (.node n%"TheChangedPartsOf" «TheChangedPartsOf»
+                (.node n%"IsAValueOfTheType" «IsAValueOfTheType» .leaf .leaf) .leaf)
+              (.node n%"TheTextOfALiteral" «TheTextOfALiteral» .leaf .leaf)))))
+      (.node n%"TheComponentsJoined" «TheComponentsJoined»
+        (.node n%"TheShortestValueOf" «TheShortestValueOf»
+          (.node n%"SerializeAURLInCSS" «SerializeAURLInCSS»
+            (.node n%"IsAColorThatIsKept" «IsAColorThatIsKept»
+              (.node n%"static CSS.escape" «static CSS.escape»
+                (.node n%"WrittenRepeatedly" «WrittenRepeatedly» .leaf .leaf) .leaf)
+              (.node n%"SerializeACSSValue" «SerializeACSSValue» .leaf .leaf))
+            (.node n%"TheLineWhenLeftOut" «TheLineWhenLeftOut»
+              (.node n%"SetACSSDeclaration" «SetACSSDeclaration»
+                (.node n%"SerializeAURLValue" «SerializeAURLValue» .leaf .leaf) .leaf)
+              (.node n%"TheNamesOfTheEnums" «TheNamesOfTheEnums» .leaf .leaf)))
+          (.node n%"GetPropertyPriority" «GetPropertyPriority»
+            (.node n%"TheValueOfTheRadii" «TheValueOfTheRadii»
+              (.node n%"TheValueOfItsParts" «TheValueOfItsParts»
+                (.node n%"TheTextsOfTheItems" «TheTextsOfTheItems» .leaf .leaf) .leaf)
+              (.node n%"GetADashedAttribute" «GetADashedAttribute» .leaf .leaf))
+            (.node n%"SetADashedAttribute" «SetADashedAttribute»
+              (.node n%"IsAPositionAsAValue" «IsAPositionAsAValue»
+                (.node n%"IsAControlCharacter" «IsAControlCharacter» .leaf .leaf) .leaf)
+              (.node n%"SetPropertyOfABlock" «SetPropertyOfABlock» .leaf .leaf))))
+        (.node n%"TheComponentValuesOf" «TheComponentValuesOf»
+          (.node n%"WithTheSecondNumber" «WithTheSecondNumber»
+            (.node n%"TheValueOfLineClamp" «TheValueOfLineClamp»
+              (.node n%"TheTextOfAMaskLayer" «TheTextOfAMaskLayer»
+                (.node n%"TheTextBehindASpace" «TheTextBehindASpace» .leaf .leaf) .leaf)
+              (.node n%"TheValueOfListStyle" «TheValueOfListStyle» .leaf .leaf))
+            (.node n%"SerializeACSSValueAs" «SerializeACSSValueAs»
+              (.node n%"IsWithOneValueForAll" «IsWithOneValueForAll»
+                (.node n%"AreAllLonghandsThere" «AreAllLonghandsThere» .leaf .leaf) .leaf)
+              (.node n%"SerializeAnOpenColor" «SerializeAnOpenColor» .leaf .leaf)))
+          (.node n%"TheValueOfAPlacement" «TheValueOfAPlacement»
+            (.node n%"TheValueForALonghand" «TheValueForALonghand»
+              (.node n%"TheTextOfAnAnimation" «TheTextOfAnAnimation»
+                (.node n%"TheTextOfATransition" «TheTextOfATransition» .leaf .leaf) .leaf)
+              (.node n%"TheValueOfAPageBreak" «TheValueOfAPageBreak» .leaf .leaf))
+            (.node n%"IsAnExplicitTrackList" «IsAnExplicitTrackList»
+              (.node n%"HasItemsBetweenCommas" «HasItemsBetweenCommas»
+                (.node n%"TheValueOfWhiteSpace" «TheValueOfWhiteSpace» .leaf .leaf) .leaf)
+              (.node n%"IsUsedWhenSerializing" «IsUsedWhenSerializing» .leaf .leaf))))))
     (.node n%"TheTextOfABackgroundLayer" «TheTextOfABackgroundLayer»
       (.node n%"TheComponentValuesOfAll" «TheComponentValuesOfAll»
         (.node n%"TheShortestArgumentsOf" «TheShortestArgumentsOf»
-          (.node n%"TheDashedAttributeFor" «TheDashedAttributeFor»
-            (.node n%"SerializeAStringInCSS" «SerializeAStringInCSS»
-              (.node n%"SerializeANumberInCSS" «SerializeANumberInCSS»
-                (.node n%"MatchedForTheProperty" «MatchedForTheProperty» .leaf .leaf) .leaf)
-              (.node n%"SerializeAnIdentifier" «SerializeAnIdentifier» .leaf .leaf))
+          (.node n%"TheNameWithoutAnAlpha" «TheNameWithoutAnAlpha»
+            (.node n%"SerializeAnIdentifier" «SerializeAnIdentifier»
+              (.node n%"SerializeAStringInCSS" «SerializeAStringInCSS»
+                (.node n%"SerializeANumberInCSS" «SerializeANumberInCSS» .leaf .leaf) .leaf)
+              (.node n%"TheDashedAttributeFor" «TheDashedAttributeFor» .leaf .leaf))
             (.node n%"IsAWideKeywordAsAValue" «IsAWideKeywordAsAValue»
               (.node n%"TheValueOfFontVariant" «TheValueOfFontVariant»
                 (.node n%"TheShortestOfTheSides" «TheShortestOfTheSides» .leaf .leaf) .leaf)
@@ -114,23 +117,24 @@ def algs : NameMap Alg :=
               (.node n%"IsAFlowRelativeProperty" «IsAFlowRelativeProperty»
                 (.node n%"GetACamelCasedAttribute" «GetACamelCasedAttribute» .leaf .leaf) .leaf)
               (.node n%"SetACamelCasedAttribute" «SetACamelCasedAttribute» .leaf .leaf))))
-        (.node n%"SerializeACSSDeclaration" «SerializeACSSDeclaration»
-          (.node n%"WithoutWhitespaceTokens" «WithoutWhitespaceTokens»
-            (.node n%"TheValueOfFontSynthesis" «TheValueOfFontSynthesis»
-              (.node n%"TheStringsWithTheirRows" «TheStringsWithTheirRows»
+        (.node n%"IsANumericValueOfTheType" «IsANumericValueOfTheType»
+          (.node n%"UpdateStyleAttributeFor" «UpdateStyleAttributeFor»
+            (.node n%"TheStringsWithTheirRows" «TheStringsWithTheirRows»
+              (.node n%"TheKeywordForAFontWidth" «TheKeywordForAFontWidth»
                 (.node n%"TheDeclarationsOfAValue" «TheDeclarationsOfAValue» .leaf .leaf) .leaf)
-              (.node n%"UpdateStyleAttributeFor" «UpdateStyleAttributeFor» .leaf .leaf))
-            (.node n%"GetAWebkitCasedAttribute" «GetAWebkitCasedAttribute»
-              (.node n%"CSSStyleDeclaration.item" «CSSStyleDeclaration.item»
-                (.node n%"AddThePositionAndTheSize" «AddThePositionAndTheSize» .leaf .leaf) .leaf)
-              (.node n%"IsANumericValueOfTheType" «IsANumericValueOfTheType» .leaf .leaf)))
-          (.node n%"IDLAttributeToCSSProperty" «IDLAttributeToCSSProperty»
-            (.node n%"CSSPropertyToIDLAttribute" «CSSPropertyToIDLAttribute»
-              (.node n%"TheValueOfAShorthandFrom" «TheValueOfAShorthandFrom»
-                (.node n%"SetAWebkitCasedAttribute" «SetAWebkitCasedAttribute» .leaf .leaf) .leaf)
-              (.node n%"HasADifferentMappingLogic" «HasADifferentMappingLogic» .leaf .leaf))
+              (.node n%"TheValueOfFontSynthesis" «TheValueOfFontSynthesis» .leaf .leaf))
+            (.node n%"CSSStyleDeclaration.item" «CSSStyleDeclaration.item»
+              (.node n%"AddThePositionAndTheSize" «AddThePositionAndTheSize»
+                (.node n%"WithoutWhitespaceTokens" «WithoutWhitespaceTokens» .leaf .leaf) .leaf)
+              (.node n%"GetAWebkitCasedAttribute" «GetAWebkitCasedAttribute» .leaf .leaf)))
+          (.node n%"HasADifferentMappingLogic" «HasADifferentMappingLogic»
+            (.node n%"TheValueOfAShorthandFrom" «TheValueOfAShorthandFrom»
+              (.node n%"SetAWebkitCasedAttribute" «SetAWebkitCasedAttribute»
+                (.node n%"SerializeACSSDeclaration" «SerializeACSSDeclaration» .leaf .leaf) .leaf)
+              (.node n%"CSSPropertyToIDLAttribute" «CSSPropertyToIDLAttribute» .leaf .leaf))
             (.node n%"TheCamelCasedAttributeFor" «TheCamelCasedAttributeFor»
-              (.node n%"ParseACSSDeclarationBlock" «ParseACSSDeclarationBlock» .leaf .leaf)
+              (.node n%"ParseACSSDeclarationBlock" «ParseACSSDeclarationBlock»
+                (.node n%"IDLAttributeToCSSProperty" «IDLAttributeToCSSProperty» .leaf .leaf) .leaf)
               (.node n%"TheComponentValuesOfATree" «TheComponentValuesOfATree» .leaf .leaf)))))
       (.node n%"TheShorthandThatMapsExactlyTo" «TheShorthandThatMapsExactlyTo»
         (.node n%"SerializeACSSComponentValue" «SerializeACSSComponentValue»
@@ -156,31 +160,32 @@ def algs : NameMap Alg :=
                 (.node n%"WithASolidusInFrontOfTheLast" «WithASolidusInFrontOfTheLast» .leaf .leaf)
                 .leaf)
               (.node n%"TheComponentValuesOfAProperty" «TheComponentValuesOfAProperty» .leaf .leaf))))
-        (.node n%"SerializeAWhitespaceSeparatedList" «SerializeAWhitespaceSeparatedList»
+        (.node n%"set CSSStyleDeclaration.cssFloat" «set CSSStyleDeclaration.cssFloat»
           (.node n%"get CSSStyleDeclaration.cssText" «get CSSStyleDeclaration.cssText»
             (.node n%"IsAnotherMappingLogicInBetween" «IsAnotherMappingLogicInBetween»
               (.node n%"TheTextOfAnUnsubstitutedValue" «TheTextOfAnUnsubstitutedValue»
                 (.node n%"TheShorthandsInPreferredOrder" «TheShorthandsInPreferredOrder» .leaf .leaf)
                 .leaf)
               (.node n%"get CSSStyleDeclaration.length" «get CSSStyleDeclaration.length» .leaf .leaf))
-            (.node n%"get CSSStyleDeclaration.cssFloat" «get CSSStyleDeclaration.cssFloat»
+            (.node n%"TheTextOfAnArgumentOfAnOpenColor" «TheTextOfAnArgumentOfAnOpenColor»
               (.node n%"set CSSStyleDeclaration.cssText" «set CSSStyleDeclaration.cssText»
                 (.node n%"get ElementCSSInlineStyle.style" «get ElementCSSInlineStyle.style» .leaf
                   .leaf) .leaf)
-              (.node n%"set CSSStyleDeclaration.cssFloat" «set CSSStyleDeclaration.cssFloat» .leaf
+              (.node n%"get CSSStyleDeclaration.cssFloat" «get CSSStyleDeclaration.cssFloat» .leaf
                 .leaf)))
-          (.node n%"MayBeTheValueOfAnotherPartOfAnAnimation"
-            «MayBeTheValueOfAnotherPartOfAnAnimation»
-            (.node n%"get CSSStyleDeclaration.parentRule" «get CSSStyleDeclaration.parentRule»
-              (.node n%"after creating CSSStyleDeclaration" «after creating CSSStyleDeclaration»
-                (.node n%"attribute change steps of cssom-1" «attribute change steps of cssom-1»
+          (.node n%"TheNameOfATransformFunctionAsWritten" «TheNameOfATransformFunctionAsWritten»
+            (.node n%"after creating CSSStyleDeclaration" «after creating CSSStyleDeclaration»
+              (.node n%"attribute change steps of cssom-1" «attribute change steps of cssom-1»
+                (.node n%"SerializeAWhitespaceSeparatedList" «SerializeAWhitespaceSeparatedList»
                   .leaf .leaf) .leaf)
-              (.node n%"TheNameOfATransformFunctionAsWritten" «TheNameOfATransformFunctionAsWritten»
+              (.node n%"get CSSStyleDeclaration.parentRule" «get CSSStyleDeclaration.parentRule»
                 .leaf .leaf))
             (.node n%"the first declarations of CSSStyleDeclaration"
               «the first declarations of CSSStyleDeclaration»
               (.node n%"WhenACSSDeclarationBlockObjectIsCreated"
-                «WhenACSSDeclarationBlockObjectIsCreated» .leaf .leaf)
+                «WhenACSSDeclarationBlockObjectIsCreated»
+                (.node n%"MayBeTheValueOfAnotherPartOfAnAnimation"
+                  «MayBeTheValueOfAnotherPartOfAnAnimation» .leaf .leaf) .leaf)
               (.node n%"supported property indices of CSSStyleDeclaration"
                 «supported property indices of CSSStyleDeclaration» .leaf .leaf))))))
 

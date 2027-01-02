@@ -95,32 +95,66 @@ def «TheArcWithoutItsDefaults» : Alg :=
     body := .steps
       [
         .let_ 0x01 n%"out" (.list []),
-        .forEach 0x02 n%"one" (.var n%"arc")
+        .forEach 0x02 n%"index"
+          (.call n%"TheExclusiveRange" [.lit (.math 0 1), .call n%"SizeOf" [.var n%"arc"]])
           [
-            .if_ 0x0201 (.isA (.var n%"one") (.kind .list))
+            .let_ 0x0201 n%"one" (.call n%"ItemAt" [.var n%"arc", .var n%"index"]),
+            .if_ 0x0202 (.isA (.var n%"one") (.kind .list))
               [
-                .act 0x020100 .append
+                .act 0x020200 .append
                   [
                     .call n%"TheArcWithoutItsDefaults" [.var n%"one", .var n%"isTurned"],
                     .var n%"out"]]
               [
-                .if_ 0x0202 (.isOneOf (.var n%"one") [.lit (.enum n%"ccw"), .lit (.enum n%"small")])
-                  [.continue_ 0x020200]
+                .if_ 0x0203
+                  (.is (.call n%"IsTheFirstRadiusAgain" [.var n%"arc", .var n%"index"])
+                    (.lit (.bool true))) [.continue_ 0x020300]
                   [
-                    .if_ 0x0203
-                      (.and
-                        [
-                          .is (.var n%"isTurned") (.lit (.bool false)),
-                          .or
+                    .if_ 0x0204
+                      (.isOneOf (.var n%"one") [.lit (.enum n%"ccw"), .lit (.enum n%"small")])
+                      [.continue_ 0x020400]
+                      [
+                        .if_ 0x0205
+                          (.and
                             [
-                              .is (.var n%"one") (.lit (.enum n%"rotate")),
-                              .and
+                              .is (.var n%"isTurned") (.lit (.bool false)),
+                              .or
                                 [
-                                  .isA (.var n%"one") (.record n%"dimension"),
-                                  .is (.call n%"TheBaseTypeOf" [.field (.var n%"one") n%"unit"])
-                                    (.lit (.string u%"angle"))]]]) [.continue_ 0x020300]
-                      [.act 0x020400 .append [.var n%"one", .var n%"out"]]]]],
+                                  .is (.var n%"one") (.lit (.enum n%"rotate")),
+                                  .and
+                                    [
+                                      .isA (.var n%"one") (.record n%"dimension"),
+                                      .is (.call n%"TheBaseTypeOf" [.field (.var n%"one") n%"unit"])
+                                        (.lit (.string u%"angle"))]]]) [.continue_ 0x020500]
+                          [.act 0x020600 .append [.var n%"one", .var n%"out"]]]]]],
         .return_ 0x03 (.var n%"out")] }
+
+def «IsTheFirstRadiusAgain» : Alg :=
+  { id := n%"IsTheFirstRadiusAgain",
+    clause := n%"shape-function",
+    params := [{ name := n%"arc" }, { name := n%"index" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.compare .lt (.var n%"index") (.lit (.math 2 1)))
+          [.return_ 0x0100 (.lit (.bool false))] [],
+        .if_ 0x02
+          (.not
+            (.is (.call n%"ItemAt" [.var n%"arc", .prim .sub [.var n%"index", .lit (.math 2 1)]])
+              (.lit (.enum n%"of")))) [.return_ 0x0200 (.lit (.bool false))] [],
+        .if_ 0x03
+          (.and
+            [
+              .isA (.call n%"ItemAt" [.var n%"arc", .prim .sub [.var n%"index", .lit (.math 1 1)]])
+                (.record n%"dimension"),
+              .isA (.call n%"ItemAt" [.var n%"arc", .var n%"index"]) (.record n%"dimension"),
+              .is
+                (.call n%"AreWrittenTheSame"
+                  [
+                    .call n%"ItemAt" [.var n%"arc", .prim .sub [.var n%"index", .lit (.math 1 1)]],
+                    .call n%"ItemAt" [.var n%"arc", .var n%"index"]]) (.lit (.bool true))])
+          [.return_ 0x0300 (.lit (.bool true))] [.return_ 0x0300 (.lit (.bool false))],
+        .return_ 0x04 (.lit (.enum n%"unused"))] }
 
 def «TheShortestPath» : Alg :=
   { id := n%"TheShortestPath",

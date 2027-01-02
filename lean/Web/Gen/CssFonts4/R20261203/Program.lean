@@ -12,16 +12,17 @@ open Ecma Ecma.Notation
 
 /-- The algorithms, by id. -/
 def algs : NameMap Alg :=
-  .node n%"TheShortestPartOfAFont" «TheShortestPartOfAFont»
-    (.node n%"TheShortestFontStyle" «TheShortestFontStyle»
-      (.node n%"TheShortestFeature" «TheShortestFeature»
+  .node n%"TheInitialValueInProse" «TheInitialValueInProse»
+    (.node n%"TheNameOfAFontFamily" «TheNameOfAFontFamily»
+      (.node n%"TheIndexOfAFeature" «TheIndexOfAFeature»
         (.node n%"TheValuesOfFont" «TheValuesOfFont» .leaf .leaf)
-        (.node n%"TheNameOfAFontFamily" «TheNameOfAFontFamily» .leaf .leaf))
-      (.node n%"TheInitialValueInProse" «TheInitialValueInProse»
-        (.node n%"MayStandAsIdentifiers" «MayStandAsIdentifiers» .leaf .leaf) .leaf))
+        (.node n%"TheShortestFeature" «TheShortestFeature» .leaf .leaf))
+      (.node n%"MayStandAsIdentifiers" «MayStandAsIdentifiers»
+        (.node n%"TheShortestFontStyle" «TheShortestFontStyle» .leaf .leaf) .leaf))
     (.node n%"SerializeAFontFamilyName" «SerializeAFontFamilyName»
-      (.node n%"TheValuesOfFontVariant" «TheValuesOfFontVariant»
-        (.node n%"TheValuesOfASystemFont" «TheValuesOfASystemFont» .leaf .leaf) .leaf)
+      (.node n%"TheValuesOfASystemFont" «TheValuesOfASystemFont»
+        (.node n%"TheShortestPartOfAFont" «TheShortestPartOfAFont» .leaf .leaf)
+        (.node n%"TheValuesOfFontVariant" «TheValuesOfFontVariant» .leaf .leaf))
       (.node n%"IsTheNameOfAGenericFamily" «IsTheNameOfAGenericFamily»
         (.node n%"TheValuesOfFontSynthesis" «TheValuesOfFontSynthesis» .leaf .leaf) .leaf))
 

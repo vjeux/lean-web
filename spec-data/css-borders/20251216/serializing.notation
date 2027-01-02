@@ -1,6 +1,6 @@
 # Values with two or four sides, without those that are the same anyway (§3.5, §5).
 
-helper border-radii: “If the second value is omitted it is copied from the first.”; “If the left is missing, it is the same as the right; if the bottom is missing, it is the same as the top; if the right is missing, it is the same as the top.” (CSS Backgrounds 3, 5.3)
+helper border-radii: “If the second value is omitted it is copied from the first.”, and of values for four sides: “A missing left is the same as right, a missing bottom is the same as top, and a missing right is also the same as top.” (CSS Borders 4, 2.1)
 
   operation TheShortestSides(values)
     let out = #copy(values)
@@ -16,7 +16,7 @@ helper border-radii: the radii of one corner. The form with a solidus is new in 
     for each one in TheShortestSides(radii) do #append(SerializeANumericCSSValue(one), parts)
     return Concatenate(parts, " ")
 
-helper border-image-slice: the same of the slices of an image, which can have `fill` behind them
+helper border-image-slice: “If there is only one component value, it applies to all sides. If there are two values, the top and bottom are set to the first value and the right and left are set to the second. If there are three values, the top is set to the first value, the left and right are set to the second, and the bottom is set to the third.” `fill` stands behind them
 
   operation TheShortestSlices(values)
     if #last(values) is ~fill~ then return #listConcat(TheShortestSides(#take(values, #listLength(values) - 1)), « ~fill~ »)

@@ -3,4 +3,4 @@
 # operation stops and names it. `notation web lists` writes this list, and `gen --check` compares it.
 
 [operations]
-TheNameOfAnEnum: IsAPositionAsAValue, IsAWideKeywordAsAValue, SerializeACSSComponentValue, SerializeACSSValueAs, SerializeATransformFunction, TheComponentValuesOf, TheNameOfATransformFunctionAsWritten, TheNamesOfTheEnums
+TheNameOfAnEnum: IsAPositionAsAValue, IsAWideKeywordAsAValue, SerializeACSSComponentValue, SerializeACSSValueAs, SerializeATransformFunction, TheComponentValuesOf, TheKeywordForAFontWidth, TheNameOfATransformFunctionAsWritten, TheNamesOfTheEnums

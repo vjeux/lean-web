@@ -80,7 +80,7 @@ helper serialize-a-css-value: a value with `var()` is written as its author wrot
     if value.[[shorthand]] is not null then return ""
     return TheSourceTextOf(value.[[values]])
 
-helper serialize-a-css-value: whether a value is one of the CSS-wide keywords
+helper serialize-a-css-value: “If a shorthand is specified as one of the CSS-wide keywords …, it sets all of its sub-properties to that keyword” (CSS Cascade 5, 3): whether a value is one of these
 
   operation IsAWideKeywordAsAValue(value)
     let name = TheNameOfAnEnum(value)
@@ -99,7 +99,7 @@ helper serialize-a-css-value: “Join the items of _components_ into a single st
 
 # Going through a grammar. The values stand in its order already, whatever order their author wrote them in.
 
-helper serialize-a-css-value: the component values of a value by a grammar that is read already, where a List stands for several values
+helper serialize-a-css-value: “a list of CSS component values _components_ that, when parsed according to the property's grammar, would represent that value”, by a grammar that is read already. Where it can take several values, they are a List
 
   operation TheComponentValuesOfATree(tree, value)
     let values = « value »
@@ -108,7 +108,7 @@ helper serialize-a-css-value: the component values of a value by a grammar that 
       set values = value
     return TheComponentValuesOfAll(tree, values)
 
-helper serialize-a-css-value: the component values of a whole List by a part of a grammar
+helper serialize-a-css-value: “when parsed according to the property's grammar, would represent that value”: a grammar stands for the whole value, so a way through it counts only where no value is left
 
   operation TheComponentValuesOfAll(tree, values)
     for each writing in WrittenAt(values, tree, writing { [[at]]: 0, [[text]]: « » })
@@ -124,19 +124,19 @@ helper serialize-a-css-value: a comma stands only between two values (CSS Values
     while not #isEmpty(out) and #last(out) is "," do #removeLast(out)
     return out
 
-helper serialize-a-css-value: a place behind some more values
+helper serialize-a-css-value: “Juxtaposing components means that all of them must occur, in the given order.” (CSS Values 4, 2.2): a place behind some more values, with what was written for them
 
   operation AWritingBehind(writing, count, text)
     return writing { [[at]]: writing.[[at]] + count, [[text]]: #listConcat(writing.[[text]], text) }
 
-helper serialize-a-css-value: some more places, each once
+helper serialize-a-css-value: “A bar (|) separates two or more alternatives: exactly one of them must occur.” (CSS Values 4, 2.2). Of two that end at one place the first one is written
 
   operation AddWritings(writings, ends)
     for each writing in writings
       if every other in ends satisfies (other.[[at]] is not writing.[[at]]) then #append(writing, ends)
     return ~unused~
 
-helper serialize-a-css-value: where a part of a grammar can end that begins at one of some places
+helper serialize-a-css-value: “all of them must occur, in the given order” (CSS Values 4, 2.2): where a part of a grammar can end that begins where the one before it did
 
   operation WrittenFrom(values, grammar, writings)
     let ends = « »
@@ -161,14 +161,14 @@ helper serialize-a-css-value: “If certain component values can appear in any o
     if grammar.[[kind]] is ~literal~ then return « AWritingBehind(writing, 0, « TheTextOfALiteral(grammar.[[token]]) ») »
     return WrittenAsOneValue(values, grammar, writing)
 
-helper serialize-a-css-value: a token that the grammar has between two values
+helper serialize-a-css-value: “Some property value definitions also include the slash (/), the comma (,), and/or parentheses as literals. These represent their corresponding tokens.” (CSS Values 4, 2.1)
 
   operation TheTextOfALiteral(token)
     if token.[[type]] is "comma-token" then return ","
     if token.[[type]] is "ident-token" then return token.[[value]]
     return CodePointsToString(« token.[[value]] »)
 
-helper serialize-a-css-value: items of which each can be there or not, in their order, and at least one is
+helper serialize-a-css-value: “A double bar (||) separates two or more options: one or more of them must occur, in any order.” (CSS Values 4, 2.2), and here they are in the order of the grammar
 
   operation WrittenAsSomeOf(values, items, writing)
     let writings = « writing »
@@ -180,7 +180,7 @@ helper serialize-a-css-value: items of which each can be there or not, in their 
       set writings = ends
     return all end in writings satisfying (end.[[at]] > writing.[[at]])
 
-helper serialize-a-css-value: as many times as the values allow it, and with commas between them where the grammar says so. The longest one comes first
+helper serialize-a-css-value: “at least A and at most B times”, and for a hash mark “separated by comma tokens” (CSS Values 4, 2.3). The longest way comes first
 
   operation WrittenRepeatedly(values, grammar, writing)
     let counted = « »
@@ -200,7 +200,7 @@ helper serialize-a-css-value: as many times as the values allow it, and with com
     for each some in counted do perform AddWritings(some, ends)
     return ends
 
-helper serialize-a-css-value: an item of a list. Between commas it is one value, a List where it can have several
+helper serialize-a-css-value: “the preceding type, word, or group” (CSS Values 4, 2.3), once. Between commas it is one value, a List where it can have several
 
   operation WrittenAsAnItem(values, grammar, writing)
     let item = grammar.[[items]][0]
@@ -210,7 +210,7 @@ helper serialize-a-css-value: an item of a list. Between commas it is one value,
     if text is ~failure~ then return « »
     return « AWritingBehind(writing, 1, text) »
 
-helper serialize-a-css-value: one value that a keyword, a type, a function or a block has made, or none
+helper serialize-a-css-value: “Component value types are designated in several ways” (CSS Values 4, 2.1): one value that a keyword, a type, a property, a function or a block has made, or none
 
   operation WrittenAsOneValue(values, grammar, writing)
     if writing.[[at]] >= #listLength(values) then return « »
@@ -219,7 +219,7 @@ helper serialize-a-css-value: one value that a keyword, a type, a function or a 
     if text is ~failure~ then return « »
     return « AWritingBehind(writing, 1, text) »
 
-helper serialize-a-css-value: a type or a property with a grammar of its own goes on with that one
+helper serialize-a-css-value: “Keyword values (such as auto, disc, etc.), which appear literally”, “Basic data types”, “Property value ranges”, “Functional notations and their arguments” and “Other non-terminals” (CSS Values 4, 2.1): a type with a grammar of its own goes on with that one
 
   operation TheComponentValuesOfOneValue(value, grammar)
     let name = grammar.[[name]]
@@ -235,7 +235,7 @@ helper serialize-a-css-value: a type or a property with a grammar of its own goe
     if IsAValueOfTheType(value, name) is false then return ~failure~
     return « SerializeTheComponentValue(value) »
 
-helper serialize-a-css-value: a value of another property, which is one item where that one has a list with commas
+helper serialize-a-css-value: “Property value ranges, which represent the same pattern of values as a property bearing the same name.” “Additionally, if the property's value grammar is a comma-separated repetition, the corresponding type does not include the top-level comma-separated list multiplier.” (CSS Values 4, 2.1)
 
   operation TheComponentValuesOfAProperty(name, value)
     let whole = TheGrammarOf(TheGrammarOfTheValueOf(name))
@@ -243,7 +243,7 @@ helper serialize-a-css-value: a value of another property, which is one item whe
     if whole.[[kind]] is ~repeated~ and whole.[[commas]] is true then return TheComponentValuesOfATree(TheGrammarOfOneValueOf(name), TheShortestValueOf(name, « value »)[0])
     return TheComponentValuesOfATree(whole, TheShortestValueOf(name, value))
 
-helper serialize-a-css-value: a function: its name, and what is in it in parentheses, without a space beside these
+helper serialize-a-css-value: “The function's name written as an identifier followed by an open parenthesis”, “The function's arguments, if any, expressed using the value definition syntax” and “A literal closing parenthesis” (CSS Values 4, 2.6)
 
   operation TheComponentValuesOfAFunction(value, grammar)
     if value is not a function value or value.[[name]] is not TheNameAsAnEnum(grammar.[[name]]) then return ~failure~
@@ -251,7 +251,7 @@ helper serialize-a-css-value: a function: its name, and what is in it in parenth
     if inside is ~failure~ then return ~failure~
     return « #stringConcat(grammar.[[name]], "(", TheComponentsJoined(inside), ")") »
 
-helper serialize-a-css-value: a block in brackets, such as the names of a line
+helper serialize-a-css-value: “<line-names> = '[' <custom-ident>* ']'” (CSS Grid Layout 2, 7.2), the only block that a grammar has
 
   operation TheComponentValuesOfABlock(value, grammar)
     if value is not a List then return ~failure~

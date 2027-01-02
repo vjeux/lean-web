@@ -1,5 +1,15 @@
 # What transforms and origins are without the values that they have anyway (§4, §5).
 
+prose serialization-of-transform-functions: To serialize the <transform-function>s, serialize as per their individual grammars, in the order the grammars are written in, avoiding <calc()> expressions where possible, avoiding <calc()> transformations, omitting components when possible without changing the meaning, joining space-separated tokens with a single space, and following each serialized comma with a single space.
+
+  operation TheShortestArgumentsOfATransform(name, values)
+    note "“If <ty> is not provided, ty has zero as a value.”, “If the second parameter is not provided, it takes a value equal to the first.” and “If the second parameter is not provided, it has a zero value.” (9.1). A percentage of zero is no length, and stays."
+    if #listLength(values) is not 2 then return values
+    if name is "scale" then
+      if AreWrittenTheSame(values[0], values[1]) is true then return « values[0] » else return values
+    if values[1] is 0 or values[1] is a dimension and values[1].[[value]] = 0 then return « values[0] »
+    return values
+
 prose transform-origin-property: If only one value is specified, the second value is assumed to be center. If one or two values are specified, the third value is assumed to be 0px.
 
   operation TheShortestOrigin(values)

@@ -7,6 +7,23 @@ namespace Web.Gen.CssText4.R20260814
 
 open Ecma Ecma.Notation
 
+def «TheLimitsOfHyphenation» : Alg :=
+  { id := n%"TheLimitsOfHyphenation",
+    clause := n%"valdef-hyphenate-limit-chars-auto",
+    params := [{ name := n%"values" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"before" (.lit (.enum n%"auto")),
+        .if_ 0x02 (.compare .gt (.call n%"SizeOf" [.var n%"values"]) (.lit (.math 1 1)))
+          [.set 0x0200 (.var n%"before") (.call n%"ItemAt" [.var n%"values", .lit (.math 1 1)])] [],
+        .let_ 0x03 n%"after" (.var n%"before"),
+        .if_ 0x04 (.compare .gt (.call n%"SizeOf" [.var n%"values"]) (.lit (.math 2 1)))
+          [.set 0x0400 (.var n%"after") (.call n%"ItemAt" [.var n%"values", .lit (.math 2 1)])] [],
+        .return_ 0x05
+          (.record n%"hyphenation limits" [n%"total", n%"before", n%"after"]
+            [.call n%"ItemAt" [.var n%"values", .lit (.math 0 1)], .var n%"before", .var n%"after"])] }
+
 def «TheShortestLimits» : Alg :=
   { id := n%"TheShortestLimits",
     clause := n%"valdef-hyphenate-limit-chars-auto",
@@ -14,20 +31,20 @@ def «TheShortestLimits» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"out" (.call n%"CloneOf" [.var n%"values"]),
+        .let_ 0x01 n%"limits" (.call n%"TheLimitsOfHyphenation" [.var n%"values"]),
         .if_ 0x02
-          (.and
-            [
-              .compare .eq (.call n%"SizeOf" [.var n%"out"]) (.lit (.math 3 1)),
-              .is (.call n%"ItemAt" [.var n%"out", .lit (.math 2 1)])
-                (.call n%"ItemAt" [.var n%"out", .lit (.math 1 1)])])
-          [.act 0x0200 .removeLast [.var n%"out"]] [],
-        .if_ 0x03
-          (.and
-            [
-              .compare .eq (.call n%"SizeOf" [.var n%"out"]) (.lit (.math 2 1)),
-              .is (.call n%"ItemAt" [.var n%"out", .lit (.math 1 1)]) (.lit (.enum n%"auto"))])
-          [.act 0x0300 .removeLast [.var n%"out"]] [],
-        .return_ 0x04 (.var n%"out")] }
+          (.not (.is (.field (.var n%"limits") n%"after") (.field (.var n%"limits") n%"before")))
+          [
+            .return_ 0x0200
+              (.list
+                [
+                  .field (.var n%"limits") n%"total",
+                  .field (.var n%"limits") n%"before",
+                  .field (.var n%"limits") n%"after"])] [],
+        .if_ 0x03 (.not (.is (.field (.var n%"limits") n%"before") (.lit (.enum n%"auto"))))
+          [
+            .return_ 0x0300
+              (.list [.field (.var n%"limits") n%"total", .field (.var n%"limits") n%"before"])] [],
+        .return_ 0x04 (.list [.field (.var n%"limits") n%"total"])] }
 
 end Web.Gen.CssText4.R20260814

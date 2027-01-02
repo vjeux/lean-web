@@ -22,13 +22,13 @@ prose StrokeDashing: Specifies a dashing pattern to use. A <dasharray> is a list
 
 # Path data.
 
-helper PathDataErrorHandling: whether path data have no error: then one more command behind them is read, too
+helper PathDataErrorHandling: “the SVG user agent shall render a ‘path’ element up to (but not including) the path command containing the first error in the path data specification”: path data have no error if one more command behind them is read, too
 
   operation HasNoErrorInItsPathData(data)
     let count = #listLength(TheCommandsOf(data))
     if #listLength(TheCommandsOf(#stringConcat(data, " M 0 0"))) = count + 1 then return true else return false
 
-helper TheDProperty: path data as all engines write them: each command with its own letter, and one space in front of each number
+helper TheDProperty: “The <string> value specifies a shape using a path data string.” No text says how its commands and numbers are written again: each command has its own letter, and each number one space in front of it, as Chromium 159, Firefox 162 and WebKit's build 2413 write path data
 
   operation SerializePathData(data)
     let parts = « »
@@ -37,7 +37,7 @@ helper TheDProperty: path data as all engines write them: each command with its 
       for each one in command.[[parameters]] do #append(SerializeAParameterOfPathData(one), parts)
     return Concatenate(parts, " ")
 
-helper TheDProperty: a number of path data: six digits that count, with a power of ten where it has more than six in front of its point, or six zeros behind it. A flag is 0 or 1
+helper TheDProperty: a number of path data, of which no text says how many digits it has: six that count, with a power of ten where it has more than six in front of its point, or six zeros behind it, as the three write it. A flag is 0 or 1
 
   operation SerializeAParameterOfPathData(value)
     if value is true then return "1"
@@ -47,7 +47,7 @@ helper TheDProperty: a number of path data: six digits that count, with a power 
       if value is a Number then return TheNumberWithDigits(#toMath(value), 11) else return TheNumberWithDigits(value, 11)
     return WithoutAZeroInThePowerOfTen(text)
 
-helper TheDProperty: `1e+6` in the place of `1e+06`
+helper TheDProperty: the same with `1e+6` in the place of `1e+06`, as the three write it
 
   operation WithoutAZeroInThePowerOfTen(text)
     for each sign in « "e+0", "e-0" »

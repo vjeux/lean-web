@@ -23,16 +23,25 @@ helper shape-function: a command of `shape()` without what an arc has anyway: �
       else #append(one, out)
     return out
 
-helper shape-function: the parts of an arc but those that are meant without them
+helper shape-function: “omitted when possible without changing the meaning” (3.3): the parts of an arc but those that it has anyway, `ccw`, `small`, an angle of 0 and a second radius that is the first one
 
   operation TheArcWithoutItsDefaults(arc, isTurned)
     let out = « »
-    for each one in arc
+    for each index in TheExclusiveRange(0, #listLength(arc))
+      let one = arc[index]
       if one is a List then #append(TheArcWithoutItsDefaults(one, isTurned), out)
+      else if IsTheFirstRadiusAgain(arc, index) is true then continue
       else if one is one of (~ccw~, ~small~) then continue
       else if isTurned is false and (one is ~rotate~ or one is a dimension and TheBaseTypeOf(one.[[unit]]) is "angle") then continue
       else #append(one, out)
     return out
+
+helper shape-function: “If only one <length-percentage> is provided, both radiuses use the provided value.” A percentage is another length then: “In that case, <percentage> values are resolved against the direction-agnostic size of the reference box”
+
+  operation IsTheFirstRadiusAgain(arc, index)
+    if index < 2 then return false
+    if arc[index - 2] is not ~of~ then return false
+    if arc[index - 1] is a dimension and arc[index] is a dimension and AreWrittenTheSame(arc[index - 1], arc[index]) is true then return true else return false
 
 prose supported-basic-shapes: The <'fill-rule'> specifies the filling rule used to determine the interior. Defaults to nonzero if omitted
 

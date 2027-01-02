@@ -16,7 +16,7 @@ helper serialize-a-css-value: “serialize a CSS value from a hypothetical decla
     return TheValueOfAShorthandFrom(shorthand, longhand texts { [[declarations]]: list, [[texts]]: texts })
 
 
-helper serialize-a-css-value: the same of values that are none of these, by the form that the table `css-shorthands` has for the shorthand
+helper serialize-a-css-value: the same of values that are none of these. “A shorthand property sets all of its longhand sub-properties, exactly as if expanded in place.” (CSS Cascade 5, 3), and the table `css-shorthands` has the form in which each text says how
 
   operation TheValueOfAShorthandFrom(shorthand, given)
     let form = TheRowOfAShorthand(shorthand).[[Form]]
@@ -31,20 +31,20 @@ helper serialize-a-css-value: the same of values that are none of these, by the 
     if form is "parts" or shorthand is one of ("column-rule", "row-rule", "text-box") then return TheValueOfItsParts(shorthand, given)
     return TheValueInTheFormOfItsText(shorthand, given)
 
-helper serialize-a-css-value: the text of a longhand, or that of a shorthand within another one
+helper serialize-a-css-value: “the combined values of the declarations in _list_”: the text of one of them, or that of a shorthand within another one, such as `border-style` in `border`
 
   operation TheTextFor(given, name)
     if IsAShorthand(name) is true then return TheValueOfAShorthandFrom(name, given)
     return MapGet(given.[[texts]], name, "")
 
-helper serialize-a-css-value: the texts for some names
+helper serialize-a-css-value: “the combined values of the declarations in _list_”: the texts for some names
 
   operation TheTextsFor(given, names)
     let out = « »
     for each name in names do #append(TheTextFor(given, name), out)
     return out
 
-helper serialize-a-css-value: the text of the initial value of a property, which the agent keeps once somebody has asked for it; of a shorthand that of its first longhand
+helper serialize-a-css-value: “Each property has an initial value, defined in the property's definition table.” (CSS Cascade 5, 7.1): its text, which the agent keeps once somebody has asked for it; of a shorthand that of its first longhand
 
   operation TheInitialTextOf(property)
     if IsAShorthand(property) is true then return TheInitialTextOf(TheLonghandsOf(property)[0])
@@ -53,7 +53,7 @@ helper serialize-a-css-value: the text of the initial value of a property, which
     if MapHas(known, property) is false then set known[property] = TheComponentsJoined(TheComponentValuesOf(property, TheInitialValueFor(property, null)))
     return MapGet(known, property)
 
-helper serialize-a-css-value: whether a longhand, or all longhands of a shorthand, have the initial value
+helper serialize-a-css-value: “When values are omitted from a shorthand form, unless otherwise defined, each “missing” sub-property is assigned its initial value.” (CSS Cascade 5, 3): whether a longhand, or all longhands of a shorthand, can be left out by that
 
   operation HasTheInitialText(given, name)
     if IsAShorthand(name) is false then
@@ -72,12 +72,12 @@ helper serialize-a-css-value: “If component values can be omitted or replaced 
     if #listLength(out) = 2 and out[1] is out[0] then #removeLast(out)
     return Concatenate(out, " ")
 
-helper serialize-a-css-value: one text, where all are the same, or none
+helper serialize-a-css-value: a shorthand that gives all of them one value, as `border-block` sets its two sides “both to the same style” (CSS Logical Properties 1, 4.5.4): the one text, or none where they differ
 
   operation TheOneTextOfAll(texts)
     if every one in texts satisfies (one is texts[0]) then return texts[0] else return ""
 
-helper serialize-a-css-value: a shorthand whose longhands stand in any order, each of which may be left out: those that have another value than the initial one, in the order of the grammar, or the first one where none has. Where one that the shorthand only resets has another value, it can't say that
+helper serialize-a-css-value: a shorthand whose longhands stand in any order, each of which may be left out: those that have another value than the initial one, in the order of the grammar, or the first one where none has. A reset-only sub-property “is reset to its initial value by the shorthand when unspecified, but the shorthand might not include syntax to set the sub-property to any of its other values” (CSS Cascade 5, 3): where it has another one, the shorthand can't say that
 
   operation TheValueOfItsParts(shorthand, given)
     let names = TheSubPropertiesOf(shorthand)
@@ -95,13 +95,13 @@ helper serialize-a-css-value: a shorthand whose longhands stand in any order, ea
 
 # Forms with a solidus.
 
-helper serialize-a-css-value: two longhands with a solidus between them, where the second one can be left out (CSS Conditional Rules 5, 4.3: “<'container-name'> [ / <'container-type'> ]?”)
+helper serialize-a-css-value: two longhands with a solidus between them, where the second one can be left out (CSS Conditional Rules 5, 5.3: “<'container-name'> [ / <'container-type'> ]?”)
 
   operation WithASolidusInFrontOfTheLast(given, names)
     if HasTheInitialText(given, names[1]) is true then return TheTextFor(given, names[0])
     return #stringConcat(TheTextFor(given, names[0]), " / ", TheTextFor(given, names[1]))
 
-helper serialize-a-css-value: an image around a border (CSS Backgrounds 3, 5.6: “<'border-image-source'> || <'border-image-slice'> [ / <'border-image-width'> | / <'border-image-width'>? / <'border-image-outset'> ]? || <'border-image-repeat'>”)
+helper serialize-a-css-value: an image around a border (CSS Backgrounds 3, 5.7: “<'border-image-source'> || <'border-image-slice'> [ / <'border-image-width'> | / <'border-image-width'>? / <'border-image-outset'> ]? || <'border-image-repeat'>”)
 
   operation TheValueOfABorderImage(given, shorthand)
     let names = TheSubPropertiesOf(shorthand)
@@ -134,7 +134,7 @@ helper serialize-a-css-value: the path that a box goes along (Motion Path 1, 4.6
 
 # Shorthands whose own texts say more than a form.
 
-helper serialize-a-css-value: the value of a shorthand with steps of its own, by the words of its text
+helper serialize-a-css-value: “In some cases, a shorthand might have different syntax or special keywords that don't directly correspond to values of its sub-properties. (In such cases, the shorthand will explicitly define the expansion of its values.)” (CSS Cascade 5, 3)
 
   operation TheValueInTheFormOfItsText(shorthand, given)
     if shorthand is one of ("background", "mask", "transition", "animation", "scroll-timeline", "view-timeline", "animation-range", "background-position") then return TheValueOfLayers(shorthand, given)
@@ -153,10 +153,13 @@ helper serialize-a-css-value: the value of a shorthand with steps of its own, by
     if shorthand is one of ("line-clamp", "-webkit-line-clamp") then return TheValueOfLineClamp(shorthand, given)
     return TheChangedPartsOf(given, TheSubPropertiesOf(shorthand), TheTextFor(given, TheSubPropertiesOf(shorthand)[0]))
 
-helper serialize-a-css-value: `always` is what a page break was called (CSS Fragmentation 4, 3.5)
+helper serialize-a-css-value: “treating the page-break-* properties as legacy shorthands for the break-* properties with the following value mappings: … auto | left | right | avoid … always … page” (CSS Fragmentation 4, 3.4). What isn't in this table, such as `column`, the shorthand can't say
 
   operation TheValueOfAPageBreak(given, name)
-    if TheTextFor(given, name) is "page" then return "always" else return TheTextFor(given, name)
+    let text = TheTextFor(given, name)
+    if text is "page" and name is not "break-inside" then return "always"
+    if text is one of ("auto", "avoid") or text is one of ("left", "right") and name is not "break-inside" then return text
+    return ""
 
 helper serialize-a-css-value: “none | <integer [1,∞]> <'block-ellipsis'>?” (CSS Overflow 4, 5.3): an ellipsis that isn't there is `auto`, and `continue` is what the shorthand sets
 
@@ -172,7 +175,7 @@ helper serialize-a-css-value: “none | <integer [1,∞]> <'block-ellipsis'>?”
 
 # Comma-separated lists that belong together.
 
-helper serialize-a-css-value: one layer after the other, each with the values of its place in the lists of all longhands; where these are not of one length, the shorthand can't say that
+helper serialize-a-css-value: “for each layer the shorthand first sets the corresponding value of each of background-image, background-position, background-size, background-repeat, background-origin, background-clip and background-attachment to that property's initial value, then assigns any explicit values specified for this layer in the declaration.” (CSS Backgrounds 4, 2.12), and the other shorthands for layers do the same: each list has an item for each layer. Where they are not of one length, the shorthand can't say that, although it would be the same when used: “The computed values of the coordinating list properties are not affected by such truncation or repetition.” (CSS Values 4, Appendix A)
 
   operation TheValueOfLayers(shorthand, given)
     let lists = ordered map { [[entries]]: « » }
@@ -180,10 +183,10 @@ helper serialize-a-css-value: one layer after the other, each with the values of
     for each name in TheLonghandsOf(shorthand)
       let list = TheTextsOfTheItems(name, TheDeclarationOf(given.[[declarations]], name).[[value]])
       set lists[name] = list
-      if IsWithOneValueForAll(name, list) is false then
-        if count = 0 then set count = #listLength(list)
-        else if #listLength(list) is not count then return ""
-    if count = 0 then set count = 1
+      if IsWithOneValueForAll(shorthand, name) is true then
+        if #listLength(list) is not 1 or name is not "background-color" and list[0] is not TheInitialTextOf(name) then return ""
+      else if count = 0 then set count = #listLength(list)
+      else if #listLength(list) is not count then return ""
     let layers = « »
     for each at in TheExclusiveRange(0, count)
       let layer = TheTextOfALayer(shorthand, TheLayerAt(lists, at, count))
@@ -191,7 +194,7 @@ helper serialize-a-css-value: one layer after the other, each with the values of
       #append(layer, layers)
     return Concatenate(layers, ", ")
 
-helper serialize-a-css-value: the texts of the items in a comma-separated value, or the one text of another
+helper serialize-a-css-value: “each item in their value list applies to a distinct effect” (CSS Values 4, Appendix A): the texts of the items in a comma-separated value, or the one text of another
 
   operation TheTextsOfTheItems(property, value)
     if value is ~left out~ then return « TheInitialTextOf(property) »
@@ -200,19 +203,20 @@ helper serialize-a-css-value: the texts of the items in a comma-separated value,
     for each item in value do #append(SerializeACSSValue(ACSSDeclaration(property, « item », false)), out)
     return out
 
-helper serialize-a-css-value: whether the values of a grammar stand between commas, as those of `none | <single-transition-property>#` do
+helper serialize-a-css-value: “A hash mark (#) indicates that the preceding type, word, or group occurs one or more times, separated by comma tokens” (CSS Values 4, 2.3): whether the values of a grammar stand so, as those of `none | <single-transition-property>#` do
 
   operation HasItemsBetweenCommas(tree)
     if tree.[[kind]] is ~repeated~ then return tree.[[commas]]
     if tree.[[kind]] is ~one of them~ and some item in tree.[[items]] satisfies (HasItemsBetweenCommas(item) is true) then return true else return false
 
-helper serialize-a-css-value: a longhand that has one value for all layers: the color of a background, or one that the shorthand has left out
+helper serialize-a-css-value: a longhand that has one value for all layers: the color of a background, “permitted in <final-bg-layer>, but not in <bg-layer>” (CSS Backgrounds 4, 2.12), or a reset-only sub-property, which “is reset to its initial value by the shorthand when unspecified” (CSS Cascade 5, 3)
 
-  operation IsWithOneValueForAll(name, list)
-    if name is one of ("background-color") then return true
-    if #listLength(list) = 1 and list[0] is TheInitialTextOf(name) then return true else return false
+  operation IsWithOneValueForAll(shorthand, name)
+    if name is "background-color" then return true
+    if shorthand is "animation" and name is one of ("animation-timeline", "animation-range-start", "animation-range-end") then return true
+    if shorthand is "mask" and StartsWith(name, "mask-border") is true then return true else return false
 
-helper serialize-a-css-value: what the longhands have for one layer, as a Record of texts: the initial text where a list has one value for all, and the color with the last layer
+helper serialize-a-css-value: “a value from each property in the group” (CSS Values 4, Appendix A), as a Record of texts: the initial text where a list has one value for all, and the color with the last layer
 
   operation TheLayerAt(lists, at, count)
     let texts = ordered map { [[entries]]: « » }
@@ -223,7 +227,7 @@ helper serialize-a-css-value: what the longhands have for one layer, as a Record
       set texts[name] = text
     return longhand texts { [[declarations]]: « », [[texts]]: texts }
 
-helper serialize-a-css-value: one layer of a shorthand: the parts that haven't their initial value, in the order of the grammar
+helper serialize-a-css-value: “a single entry in a list-valued shorthand property” (CSS Values 4, Appendix A): the parts that haven't their initial value, in the order of the grammar
 
   operation TheTextOfALayer(shorthand, layer)
     if shorthand is "background-position" then return Concatenate(« TheTextFor(layer, "background-position-x"), TheTextFor(layer, "background-position-y") », " ")
@@ -234,7 +238,7 @@ helper serialize-a-css-value: one layer of a shorthand: the parts that haven't t
     if shorthand is "animation-range" then return TheTextOfARange(layer)
     return TheChangedPartsOf(layer, TheSubPropertiesOf(shorthand), TheTextFor(layer, TheSubPropertiesOf(shorthand)[0]))
 
-helper serialize-a-css-value: the texts of those longhands that haven't the initial value, or another text where all have it
+helper serialize-a-css-value: “When values are omitted from a shorthand form, unless otherwise defined, each “missing” sub-property is assigned its initial value.” (CSS Cascade 5, 3): the texts of those longhands that haven't it, or another text where all have it
 
   operation TheChangedPartsOf(layer, names, otherwise)
     let out = « »
@@ -243,7 +247,7 @@ helper serialize-a-css-value: the texts of those longhands that haven't the init
     if #isEmpty(out) then return otherwise
     return Concatenate(out, " ")
 
-helper serialize-a-css-value: a layer of a background (CSS Backgrounds 4, 2.11: “<bg-image> || <bg-position> [ / <bg-size> ]? || <repeat-style> || <attachment> || <bg-clip> || <visual-box>”, and the color behind them in the last one)
+helper serialize-a-css-value: a layer of a background (CSS Backgrounds 4, 2.12: “<bg-image> || <bg-position> [ / <bg-size> ]? || <repeat-style> || <attachment> || <bg-clip> || <visual-box>”, and the color behind them in the last one)
 
   operation TheTextOfABackgroundLayer(layer)
     let out = « »
@@ -257,7 +261,7 @@ helper serialize-a-css-value: a layer of a background (CSS Backgrounds 4, 2.11: 
     if #isEmpty(out) then return "none"
     return Concatenate(out, " ")
 
-helper serialize-a-css-value: a layer of a mask (CSS Masking 1, 7.10: “<mask-reference> || <position> [ / <bg-size> ]? || <repeat-style> || <geometry-box> || [ <geometry-box> | no-clip ] || <compositing-operator> || <masking-mode>”)
+helper serialize-a-css-value: a layer of a mask (CSS Masking 1, 7.9: “<mask-reference> || <position> [ / <bg-size> ]? || <repeat-style> || <geometry-box> || [ <geometry-box> | no-clip ] || <compositing-operator> || <masking-mode>”)
 
   operation TheTextOfAMaskLayer(layer)
     let out = « »
@@ -278,7 +282,7 @@ helper serialize-a-css-value: “<bg-position> [ / <bg-size> ]?”: a size needs
     if size is not "auto" then #append(#stringConcat("/ ", size), out)
     return ~unused~
 
-helper serialize-a-css-value: “If one <visual-box> value is present, then it sets both background-origin and background-clip to that value.” (CSS Backgrounds 4, 2.11)
+helper serialize-a-css-value: “If one <visual-box> value is present, then it sets both background-origin and background-clip to that value.” (CSS Backgrounds 4, 2.12)
 
   operation AddTheTwoBoxes(out, origin, clip, initialOrigin, initialClip)
     if origin is initialOrigin and clip is initialClip then return ~unused~
@@ -319,19 +323,20 @@ helper serialize-a-css-value: “an animation-name that could be a value of anot
       if MatchAgainstTheGrammar(values, grammar) is not ~failure~ then return true
     return false
 
-helper serialize-a-css-value: where an animation begins and ends on its timeline (Scroll-driven Animations 1, 4.3.3: “If <'animation-range-end'> is omitted and <'animation-range-start'> includes a <timeline-range-name> component, then animation-range-end is set to that same <timeline-range-name> and 100%. Otherwise, any omitted longhand is set to its initial value.”)
+helper serialize-a-css-value: where an animation begins and ends on its timeline (Scroll-driven Animations 1, Appendix A, “Specifying an Animation's Timeline Range”: “If <'animation-range-end'> is omitted and <'animation-range-start'> includes a <timeline-range-name> component, then animation-range-end is set to that same <timeline-range-name> and 100%. Otherwise, any omitted longhand is set to its initial value.”)
 
   operation TheTextOfARange(layer)
     let start = TheTextFor(layer, "animation-range-start")
     let end = TheTextFor(layer, "animation-range-end")
     let name = StrictlySplit(start, <U+0020 SPACE>)[0]
-    if end is "normal" and (name is "normal" or EndsWith(name, "%") is true) then return start
-    if name is not "normal" and end is one of (name, #stringConcat(name, " 100%")) then return start
+    if name is one of ("cover", "contain", "entry", "exit", "entry-crossing", "exit-crossing", "scroll") then
+      if end is one of (name, #stringConcat(name, " 100%")) then return start
+    else if end is "normal" then return start
     return #stringConcat(start, " ", end)
 
 # Corners, fonts, lists, and spaces.
 
-helper serialize-a-css-value: the radii of corners (CSS Backgrounds 3, 4.1): those for the horizontal axis, and behind a solidus those for the vertical one where they are others
+helper serialize-a-css-value: “If values are given before and after the slash, then the values before the slash set the horizontal radii and the values after the slash set the vertical radii. If there is no slash, then the values set the radii in both axes equally.” (CSS Borders 4, 3.6.2)
 
   operation TheValueOfTheRadii(given, names)
     let horizontal = « »
@@ -352,14 +357,28 @@ helper serialize-a-css-value: a font (CSS Fonts 4, 2.7: “[ [ <'font-style'> ||
     for each name in #drop(TheSubPropertiesOf("font"), 7)
       if HasTheInitialText(given, name) is false then return ""
     if TheTextFor(given, "font-variant-caps") is not one of ("normal", "small-caps") then return ""
-    if EndsWith(TheTextFor(given, "font-width"), "%") is true then return ""
+    let width = TheKeywordForAFontWidth(TheDeclarationOf(given.[[declarations]], "font-width").[[value]])
+    if width is null then return ""
     let out = « »
-    for each name in « "font-style", "font-variant-caps", "font-weight", "font-width" »
+    for each name in « "font-style", "font-variant-caps", "font-weight" »
       if HasTheInitialText(given, name) is false then #append(TheTextFor(given, name), out)
+    if width is not "normal" then #append(width, out)
     #append(TheTextFor(given, "font-size"), out)
     if HasTheInitialText(given, "line-height") is false then #append(#stringConcat("/ ", TheTextFor(given, "line-height")), out)
     #append(TheTextFor(given, "font-family"), out)
     return Concatenate(out, " ")
+
+helper serialize-a-css-value: “Values are specified either as percentages or as keywords which map to a percentage as defined in the following table” (CSS Fonts 4, 2.3): the keyword for a width, or null
+
+  operation TheKeywordForAFontWidth(value)
+    if value is ~left out~ then return "normal"
+    let one = value
+    if one is a List then set one = one[0]
+    if one is a percentage then
+      let rows = « « 50, "ultra-condensed" », « 62.5, "extra-condensed" », « 75, "condensed" », « 87.5, "semi-condensed" », « 100, "normal" », « 112.5, "semi-expanded" », « 125, "expanded" », « 150, "extra-expanded" », « 200, "ultra-expanded" » »
+      if some row in rows satisfies (row[0] = one.[[percentage]]) then return row[1]
+      return null
+    return TheNameOfAnEnum(one)
 
 helper serialize-a-css-value: “The none value sets font-variant-ligatures to 'font-variant-ligatures/none' and resets all other font feature properties to their initial value.” (CSS Fonts 4, 6.11)
 
@@ -381,12 +400,12 @@ helper serialize-a-css-value: “none | [ weight || [ style | oblique-only ] || 
     if #isEmpty(out) then return "none"
     return Concatenate(out, " ")
 
-helper serialize-a-css-value: a list (CSS Lists 3, 3.4: “a value of none in the shorthand must be applied to whichever of the two properties aren't otherwise set by the shorthand”), so one `none` stands for both
+helper serialize-a-css-value: a list (CSS Lists 3, 3.6: “a value of none in the shorthand must be applied to whichever of the two properties aren't otherwise set by the shorthand”), so one `none` stands for both
 
   operation TheValueOfListStyle(given)
     return TheChangedPartsOf(given, « "list-style-position", "list-style-image", "list-style-type" », TheTextFor(given, "list-style-position"))
 
-helper serialize-a-css-value: white space (CSS Text 4, 3.1, with the table of the keywords of `white-space`)
+helper serialize-a-css-value: “The following table gives the normative mapping of the values of the shorthand's special keywords to their equivalent longhand values.” (CSS Text 4, 3)
 
   operation TheValueOfWhiteSpace(given)
     let collapse = TheTextFor(given, "white-space-collapse")
@@ -409,7 +428,7 @@ helper serialize-a-css-value: the place of a grid item (CSS Grid Layout 2, 8.4: 
     while #listLength(lines) > 1 and #last(lines) is TheLineWhenLeftOut(given, names[places[#listLength(lines) - 1]]) do #removeLast(lines)
     return Concatenate(lines, " / ")
 
-helper serialize-a-css-value: what a line is when it is left out: a name that stands in front of it, or `auto`
+helper serialize-a-css-value: “if the first value is a <custom-ident>, the grid-row-end/grid-column-end longhand is also set to that <custom-ident>; otherwise, it is set to auto” (CSS Grid Layout 2, 8.4)
 
   operation TheLineWhenLeftOut(given, name)
     let value = TheDeclarationOf(given.[[declarations]], name).[[value]]
@@ -425,9 +444,18 @@ helper serialize-a-css-value: “none | [ <'grid-template-rows'> / <'grid-templa
       return #stringConcat(rows, " / ", columns)
     let text = TheStringsWithTheirRows(given)
     if text is "" or columns is "none" then return text
+    if IsAnExplicitTrackList(TheDeclarationOf(given.[[declarations]], "grid-template-columns").[[value]]) is false then return ""
     return #stringConcat(text, " / ", columns)
 
-helper serialize-a-css-value: each string with the size of its row behind it, and the names of the lines around it; the empty String where the rows are not as many, or are repeated
+helper serialize-a-css-value: “[ / <explicit-track-list> ]?”. “Note that the repeat() function isn't allowed in these track listings” (CSS Grid Layout 2, 7.4), and neither is `subgrid`
+
+  operation IsAnExplicitTrackList(value)
+    if value is not a List then return false
+    let values = value
+    if #listLength(value) = 1 and value[0] is a List then set values = value[0]
+    if TheComponentValuesOfATree(TheGrammarOf(TheDefinitionOf("<explicit-track-list>")), TheShortestValueOf("grid-template-columns", values)) is ~failure~ then return false else return true
+
+helper serialize-a-css-value: “Sets grid-template-rows to the <track-size>s following each string (filling in auto for any missing sizes), and splicing in the named lines defined before/after each size.” (CSS Grid Layout 2, 7.4). The empty String where the rows are not as many, or are repeated
 
   operation TheStringsWithTheirRows(given)
     let strings = TheDeclarationOf(given.[[declarations]], "grid-template-areas").[[value]]
@@ -464,7 +492,7 @@ helper serialize-a-css-value: “When serializing, if all the grid-auto-* longha
     if TheTextFor(given, "grid-template-rows") is not "none" or HasTheInitialText(given, "grid-auto-columns") is false then return ""
     return #stringConcat(flow, TheTextBehindASpace(given, "grid-auto-rows"), " / ", TheTextFor(given, "grid-template-columns"))
 
-helper serialize-a-css-value: a longhand that hasn't the initial value, with a space in front
+helper serialize-a-css-value: “setting either grid-auto-rows or grid-auto-columns as specified, and setting the other to auto” (CSS Grid Layout 2, 7.8): one that isn't `auto`, with a space in front
 
   operation TheTextBehindASpace(given, name)
     if HasTheInitialText(given, name) is true then return ""

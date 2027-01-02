@@ -96,6 +96,8 @@ hyphens-property/requirement-4 out it asks something of authors, and nothing of 
   Authors should correctly tag their content's language (e.g. using the
 hyphenate-character/prose-1 head
   This property specifies the string that is shown between parts of
+valdef-hyphenate-limit-chars-auto steps valdef-hyphenate-limit-chars-auto; choice hyphenate-char-limits
+  #85cf203623c04058
 line-break-details/prose-1 head
   When determining line breaks:
 line-break-details/prose-2 reader

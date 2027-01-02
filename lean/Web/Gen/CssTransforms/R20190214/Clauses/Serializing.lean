@@ -7,6 +7,40 @@ namespace Web.Gen.CssTransforms.R20190214
 
 open Ecma Ecma.Notation
 
+def «TheShortestArgumentsOfATransform» : Alg :=
+  { id := n%"TheShortestArgumentsOfATransform",
+    clause := n%"serialization-of-transform-functions",
+    params := [{ name := n%"name" }, { name := n%"values" }],
+    quantities := true,
+    body := .steps
+      [
+        .note 0x01,
+        .if_ 0x02 (.not (.is (.call n%"SizeOf" [.var n%"values"]) (.lit (.math 2 1))))
+          [.return_ 0x0200 (.var n%"values")] [],
+        .if_ 0x03 (.is (.var n%"name") (.lit (.string u%"scale")))
+          [
+            .if_ 0x0301
+              (.is
+                (.call n%"AreWrittenTheSame"
+                  [
+                    .call n%"ItemAt" [.var n%"values", .lit (.math 0 1)],
+                    .call n%"ItemAt" [.var n%"values", .lit (.math 1 1)]]) (.lit (.bool true)))
+              [.return_ 0x030100 (.list [.call n%"ItemAt" [.var n%"values", .lit (.math 0 1)]])]
+              [.return_ 0x030100 (.var n%"values")]] [],
+        .if_ 0x04
+          (.or
+            [
+              .is (.call n%"ItemAt" [.var n%"values", .lit (.math 1 1)]) (.lit (.math 0 1)),
+              .and
+                [
+                  .isA (.call n%"ItemAt" [.var n%"values", .lit (.math 1 1)])
+                    (.record n%"dimension"),
+                  .compare .eq
+                    (.field (.call n%"ItemAt" [.var n%"values", .lit (.math 1 1)]) n%"value")
+                    (.lit (.math 0 1))]])
+          [.return_ 0x0400 (.list [.call n%"ItemAt" [.var n%"values", .lit (.math 0 1)]])] [],
+        .return_ 0x05 (.var n%"values")] }
+
 def «TheShortestOrigin» : Alg :=
   { id := n%"TheShortestOrigin",
     clause := n%"transform-origin-property",

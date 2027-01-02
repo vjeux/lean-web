@@ -11,7 +11,8 @@ open Ecma Ecma.Notation
 
 /-- The algorithms, by id. -/
 def algs : NameMap Alg :=
-  .node n%"TheShortestOrigin" «TheShortestOrigin» .leaf .leaf
+  .node n%"TheShortestArgumentsOfATransform" «TheShortestArgumentsOfATransform»
+    (.node n%"TheShortestOrigin" «TheShortestOrigin» .leaf .leaf) .leaf
 
 /-- The syntax-directed operations, by name. -/
 def sdos : NameMap Sdo :=

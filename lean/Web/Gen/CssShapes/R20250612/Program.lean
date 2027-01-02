@@ -11,13 +11,14 @@ open Ecma Ecma.Notation
 
 /-- The algorithms, by id. -/
 def algs : NameMap Alg :=
-  .node n%"IsAPathDataStringOfAShape" «IsAPathDataStringOfAShape»
-    (.node n%"TheBoxThatIsMeantAnyway" «TheBoxThatIsMeantAnyway»
+  .node n%"TheArcWithoutItsDefaults" «TheArcWithoutItsDefaults»
+    (.node n%"IsTheFirstRadiusAgain" «IsTheFirstRadiusAgain»
       (.node n%"TheShortestRectangle" «TheShortestRectangle»
         (.node n%"TheShortestPath" «TheShortestPath» .leaf .leaf) .leaf)
-      (.node n%"TheArcWithoutItsDefaults" «TheArcWithoutItsDefaults» .leaf .leaf))
+      (.node n%"TheBoxThatIsMeantAnyway" «TheBoxThatIsMeantAnyway» .leaf .leaf))
     (.node n%"WithoutTheDefaultsOfItsParts" «WithoutTheDefaultsOfItsParts»
-      (.node n%"TheShortestArgumentsOfAShape" «TheShortestArgumentsOfAShape» .leaf .leaf)
+      (.node n%"TheShortestArgumentsOfAShape" «TheShortestArgumentsOfAShape»
+        (.node n%"IsAPathDataStringOfAShape" «IsAPathDataStringOfAShape» .leaf .leaf) .leaf)
       (.node n%"WithoutTheBoxThatIsMeantAnyway" «WithoutTheBoxThatIsMeantAnyway» .leaf .leaf))
 
 /-- The syntax-directed operations, by name. -/
