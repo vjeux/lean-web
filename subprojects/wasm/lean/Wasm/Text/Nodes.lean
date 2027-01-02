@@ -31,7 +31,7 @@ def nodesFrom : (open_ : List (List Char × List Node)) → (acc : List Node) �
       | (source, before) :: open_ => nodesFrom open_ (.list source acc.reverse :: before) ts
     | _ => nodesFrom open_ (.atom t :: acc) ts
 
-/-- The names of a module, by their indices, with the definitions of its types: an identifier context without locals and labels. -/
+/-- The names of a module, by their indices, and its types: an identifier context without locals and labels. -/
 structure Scope where
   types : List (Option Name) := []
   tags : List (Option Name) := []
@@ -42,14 +42,10 @@ structure Scope where
   datas : List (Option Name) := []
   elems : List (Option Name) := []
   fields : List (List (Option Name)) := []
-
-/-- The definitions of the types so far. A type use without an index can add one. -/
-structure Types where
+  /-- The definitions of all types, those with them that type uses insert. -/
   defs : Array (Option DefType) := #[]
-  /-- Whether all of them are there. Until then nobody asks what a type is that is used by its index, since a later use can add it. -/
-  settled : Bool := false
 
-abbrev P := EStateM Fault Types
+abbrev P := Except Fault
 
 def fail {α : Type} (why : Malformed) (source : List Char) : P α := throw ⟨why, source⟩
 
@@ -253,6 +249,9 @@ def signature (s : Scope) (nodes : List Node) : P (List (ValType × Option Name)
 /-- A list of the grammars has less than 2^32 elements (`Tlist`). -/
 def few {α : Type} (xs : List α) (nodes : List Node) : P Unit := if xs.length < 2 ^ 32 then pure () else fail (.indexRange 32) ((nodes.head?.map Node.source).getD [])
 
+/-- The names of the fields of a type that has none: the grammars give it one that no identifier is. -/
+def noFields : List (Option Name) := [some []]
+
 /-- `Tcomptype_`, with the names of the fields. -/
 def comptype (s : Scope) (nodes : List Node) : P (CompType × List (Option Name)) := do
   match nodes with
@@ -264,13 +263,13 @@ def comptype (s : Scope) (nodes : List Node) : P (CompType × List (Option Name)
   | [.list _ (.atom ⟨"array", .word, _⟩ :: inside)] => do
     let (ft, rest) ← fieldtype s inside
     done rest
-    pure (.ARRAY ft, [])
+    pure (.ARRAY ft, noFields)
   | [.list _ (.atom ⟨"func", .word, _⟩ :: inside)] => do
     let (params, results, rest) ← signature s inside
     done rest
     few params nodes
     few results nodes
-    pure (.FUNC (params.map (·.1)) results, [])
+    pure (.FUNC (params.map (·.1)) results, noFields)
   | nodes => unexpected nodes
 
 /-- The indices in front of what is no index. -/
@@ -278,8 +277,8 @@ def supertypes (s : Scope) : (fuel : Nat) → (acc : List TypeUse) → List Node
   | 0, acc, nodes => pure (acc.reverse, nodes)
   | n + 1, acc, nodes => if isIndex nodes then do let (x, rest) ← index "type" s.types nodes; supertypes s n (.IDX x :: acc) rest else pure (acc.reverse, nodes)
 
-/-- `Tsubtype_`: a type without `(sub …)` is final and has no supertype. -/
-def subtype (s : Scope) (nodes : List Node) : P SubType := do
+/-- `Tsubtype_`, with the names of the fields: a type without `(sub …)` is final and has no supertype. -/
+def subtype (s : Scope) (nodes : List Node) : P (SubType × List (Option Name)) := do
   match nodes with
   | [.list _ (.atom ⟨"sub", .word, _⟩ :: inside)] => do
     let (final?, inside) := match inside with
@@ -287,20 +286,9 @@ def subtype (s : Scope) (nodes : List Node) : P SubType := do
       | inside => (none, inside)
     let (supers, inside) ← supertypes s inside.length [] inside
     few supers nodes
-    pure (.SUB final? supers (← comptype s inside).1)
-  | nodes => pure (.SUB (some .FINAL) [] (← comptype s nodes).1)
-
-/-- The names of the fields of a type definition, whatever its types are. -/
-def fieldNames : (fuel : Nat) → List Node → List (Option Name)
-  | 0, _ => []
-  | n + 1, nodes => match nodes.getLast? with
-    | some (.list _ (.atom ⟨"sub", .word, _⟩ :: inside)) => fieldNames n inside
-    | some (.list _ (.atom ⟨"struct", .word, _⟩ :: inside)) => inside.flatMap fun
-      | .list _ (.atom ⟨"field", .word, _⟩ :: inside) => match id? inside with
-        | (some x, _) => [some x]
-        | (none, inside) => inside.map fun _ => none
-      | _ => []
-    | _ => []
+    let (ct, names) ← comptype s inside
+    pure (.SUB final? supers ct, names)
+  | nodes => do let (ct, names) ← comptype s nodes; pure (.SUB (some .FINAL) [] ct, names)
 
 /-- `Taddrtype` -/
 def addrtype : List Node → AddrType × List Node
@@ -338,20 +326,19 @@ def tabletype (s : Scope) (nodes : List Node) : P (TableType × List Node) := do
 def alone (t_1s t_2s : List ValType) : DefType := .DEF (.REC [.SUB (some .FINAL) [] (.FUNC t_1s t_2s)]) 0
 
 /-- The parameters and results of the type with this index, as it is written. -/
-def functionAt (x : Idx) : P (Option (List ValType × List ValType)) := do
-  match (← get).defs[x.toNat]? with
-  | some (some (.DEF (.REC sts) i)) => pure (match sts[i]? with
+def Scope.functionAt (s : Scope) (x : Idx) : Option (List ValType × List ValType) :=
+  match s.defs[x.toNat]? with
+  | some (some (.DEF (.REC sts) i)) => match sts[i]? with
     | some (.SUB _ _ (.FUNC t_1s t_2s)) => some (t_1s, t_2s)
-    | _ => none)
-  | _ => pure none
+    | _ => none
+  | _ => none
 
-/-- "The smallest existing type index whose recursive type definition parses into a singular, final function type with the same parameters and results. If no such index exists, then a new recursive type of the same form
-is inserted at the end of the module" (`text/types.rst`). -/
-def implicit (t_1s t_2s : List ValType) : P Idx := do
-  let defs := (← get).defs
-  match defs.findIdx? (· == some (alone t_1s t_2s)) with
+/-- "The smallest existing type index whose recursive type definition parses into a singular, final function type with the same parameters and results" (`text/types.rst`). Where there was none, one has been inserted before
+anything else is read (`Inserted.lean`). -/
+def implicit (s : Scope) (t_1s t_2s : List ValType) : P Idx :=
+  match s.defs.findIdx? (· == some (alone t_1s t_2s)) with
   | some i => if i < 2 ^ 32 then pure (BitVec.ofNat 32 i) else fail (.indexRange 32) []
-  | none => do modify fun t => { t with defs := defs.push (some (alone t_1s t_2s)) }; pure (BitVec.ofNat 32 defs.size)
+  | none => fail .inlineType []
 
 /-- The first name that is there twice. -/
 def twice : List (Option Name) → Option Name
@@ -372,21 +359,22 @@ def typeuse (s : Scope) (nodes : List Node) : P (Idx × List (Option Name) × Li
     done more
     let (params, results, rest') ← signature s rest
     let source := (nodes.head?.map Node.source).getD []
-    if !(← get).settled then pure (x, params.map (·.2), rest') else do
-      let there ← functionAt x
-      -- `(param)` stands for nothing, and is expanded before anybody compares.
-      if params.isEmpty ∧ results.isEmpty then pure (x, List.replicate ((there.map (·.1.length)).getD 0) none, rest')
-      else if (← get).defs.size ≤ x.toNat then fail (.unknown "type" (toString x.toNat)) source
-      else if there = some (params.map (·.1), results) then pure (x, params.map (·.2), rest')
-      else fail .inlineType source
+    let there := s.functionAt x
+    -- `(param)` stands for nothing, and is expanded before anybody compares.
+    if params.isEmpty ∧ results.isEmpty then pure (x, List.replicate ((there.map (·.1.length)).getD 0) none, rest')
+    else if s.defs.size ≤ x.toNat then fail (.unknown "type" (toString x.toNat)) source
+    else if there = some (params.map (·.1), results) then pure (x, params.map (·.2), rest')
+    else fail .inlineType source
   | none => do
     let (params, results, rest) ← signature s nodes
-    pure (← implicit (params.map (·.1)) results, params.map (·.2), rest)
+    let x ← implicit s (params.map (·.1)) results
+    pure (x, params.map (·.2), rest)
 
 /-- Which index a local with a name has depends on how many parameters there are, so the type has to be one of a function. -/
-def countable (x : Idx) (locals : List (Option Name)) (source : List Char) : P Unit := do
-  if (← get).settled ∧ locals.any Option.isSome ∧ (← functionAt x).isNone then
-    if (← get).defs.size ≤ x.toNat then fail (.unknown "type" (toString x.toNat)) source else fail .inlineType source
+def countable (s : Scope) (x : Idx) (locals : List (Option Name)) (source : List Char) : P Unit :=
+  if locals.any Option.isSome ∧ (s.functionAt x).isNone then
+    if s.defs.size ≤ x.toNat then fail (.unknown "type" (toString x.toNat)) source else fail .inlineType source
+  else pure ()
 
 /-- A type use whose parameters have no names, as a call and a block have it. -/
 def typeuseUnnamed (s : Scope) (nodes : List Node) : P (Idx × List Node) := do

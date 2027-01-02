@@ -224,14 +224,6 @@ def sameLabel (name : Option Name) (nodes : List Node) : P (List Node) :=
 /-- The label that can be repeated in front of an index. One identifier alone is the index. -/
 def labelBeforeIndex (name : Option Name) (nodes : List Node) : P (List Node) := if isIndex (nodes.drop 1) then sameLabel name nodes else pure nodes
 
-/-- What a reader leaves, without the types that it adds. Abbreviations are expanded "recursively and in order of appearance" (`text/conventions.rst`), and a folded instruction is one that begins at its bracket: once it is written out, its operands
-stand before it, so the types that they insert come first. -/
-def leftBy {α : Type} (p : P (α × List Node)) : P (List Node) := do
-  let types ← get
-  let (_, rest) ← p
-  set types
-  pure rest
-
 mutual
 /-- Instructions up to the end of the nodes. `acc` has those that are read, the last one first. -/
 def instrs (fuel : Nat) (I : Around) (open_ : List Open) (acc : List Instr) (nodes : List Node) : P (List Instr) := do
@@ -289,9 +281,8 @@ def folded (fuel : Nat) (I : Around) (source : List Char) (nodes : List Node) : 
     match t.kind with
     | .word =>
       if t.text == "if" then do
-        let behind ← leftBy (head I t.text rest)
+        let (b, behind) ← head I t.text rest
         let (conditions, behind) ← foldedUpToThen n I [] behind
-        let (b, _) ← head I t.text rest
         let inner := I.inBlock b.name
         match b.withElse, behind with
         | some f, .list _ (.atom ⟨"then", .word, _⟩ :: first) :: rest => do
@@ -314,9 +305,8 @@ def folded (fuel : Nat) (I : Around) (source : List Char) (nodes : List Node) : 
           | nodes => unexpected nodes
         | none => do let body ← instrs n inner [] [] rest; pure [b.close body]
       else do
-        let operands ← leftBy (plain I t.text t.source rest)
+        let (i, operands) ← plain I t.text t.source rest
         let before ← instrs n I [] [] operands
-        let (i, _) ← plain I t.text t.source rest
         pure (before ++ [i])
     | _ => unexpected nodes
   | _, .list inner _ :: _ => fail (.unexpectedToken "(") inner

@@ -236,7 +236,7 @@ def Declared.add (ids : Bool) (d : Declared) (n : Node) : Except Fault Declared 
     | "import" => do
       match inside.findSome? note? with
       | some (source, _) => throw ⟨.misplacedName, source⟩
-      | none => (← P.answer (writtenOut ⟨source, word, inside⟩)).foldlM (init := d) fun d one => one.nodes.foldlM (init := d) fun d n => match n with
+      | none => (← writtenOut ⟨source, word, inside⟩).foldlM (init := d) fun d one => one.nodes.foldlM (init := d) fun d n => match n with
         | .list _ (.atom ⟨word, .word, _⟩ :: inside) => d.thing ids word inside
         | n => do nothing [n]; pure d
     | "elem" => do let (nm, rest) ← binding ids .elem inside; nothing rest; pure { d with elems := d.elems.push nm }

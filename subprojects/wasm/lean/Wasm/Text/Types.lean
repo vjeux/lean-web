@@ -11,15 +11,17 @@ namespace Wasm.Text
 
 variable {α : Type}
 
-/-- That a reader answers with this, whatever types are there, and adds none. -/
-def Reads (p : P α) (a : α) : Prop := ∀ s, p.run s = .ok a s
+/-- That a reader answers with this. -/
+def Reads (p : P α) (a : α) : Prop := p = .ok a
 
-theorem reads_pure {a b : α} : Reads (pure a) b ↔ a = b := by
-  constructor
-  · intro h; have := h {}; exact (EStateM.Result.ok.inj this).1
-  · rintro rfl s; rfl
+theorem reads_pure {a b : α} : Reads (pure a) b ↔ a = b := ⟨fun h => by cases h; rfl, fun h => by cases h; rfl⟩
 
-theorem reads_fail {why : Malformed} {source : List Char} {a : α} : ¬Reads (fail why source) a := fun h => by cases h {}
+theorem reads_fail {why : Malformed} {source : List Char} {a : α} : ¬Reads (fail why source) a := nofun
+
+theorem reads_bind {β : Type} {p : P α} {f : α → P β} {b : β} : Reads (p >>= f) b ↔ ∃ a, Reads p a ∧ Reads (f a) b := by
+  cases p with
+  | error e => exact ⟨nofun, fun ⟨_, h, _⟩ => by cases h⟩
+  | ok a => exact ⟨fun h => ⟨a, rfl, h⟩, fun ⟨_, h, h'⟩ => by cases h; exact h'⟩
 
 theorem reads_unexpected {nodes : List Node} {a : α} : ¬Reads (unexpected nodes) a := by
   intro h
@@ -216,65 +218,6 @@ theorem index_iff {what : String} {names : List (Option Name)} {ns rest : List N
         rw [ite_eq_left small]
         exact reads_pure.mpr (by simp)
 
-/-! ## Readers that are put together -/
-
-/-- An answer together with the types that are there. -/
-def answered (s : Types) : Except Fault α → EStateM.Result Fault Types α
-  | .ok a => .ok a s
-  | .error e => .error e s
-
-/-- That a reader answers the same whatever types are there, and leaves these as they are. That is so of each but those of type uses. -/
-def Steady (p : P α) : Prop := ∃ r : Except Fault α, ∀ s, p.run s = answered s r
-
-theorem steady_pure {a : α} : Steady (pure a) := ⟨.ok a, fun _ => rfl⟩
-theorem steady_fail {why : Malformed} {source : List Char} : Steady (fail why source : P α) := ⟨.error ⟨why, source⟩, fun _ => rfl⟩
-theorem steady_unexpected {nodes : List Node} : Steady (unexpected nodes : P α) := by unfold unexpected; split <;> exact steady_fail
-
-theorem bind_ok {β : Type} {p : P α} {f : α → P β} {a : α} {s : Types} (h : p.run s = .ok a s) : (p >>= f).run s = (f a).run s := by
-  show EStateM.bind p f s = _
-  unfold EStateM.bind
-  rw [show p s = _ from h]; rfl
-
-theorem bind_error {β : Type} {p : P α} {f : α → P β} {e : Fault} {s : Types} (h : p.run s = .error e s) : (p >>= f).run s = .error e s := by
-  show EStateM.bind p f s = _
-  unfold EStateM.bind
-  rw [show p s = _ from h]
-
-theorem Steady.bind {β : Type} {p : P α} {f : α → P β} (hp : Steady p) (hf : ∀ a, Steady (f a)) : Steady (p >>= f) := by
-  obtain ⟨r, hr⟩ := hp
-  cases r with
-  | error e => exact ⟨.error e, fun s => bind_error (hr s)⟩
-  | ok a => obtain ⟨r', h'⟩ := hf a; exact ⟨r', fun s => (bind_ok (hr s)).trans (h' s)⟩
-
-theorem reads_bind {β : Type} {p : P α} {f : α → P β} {b : β} (hp : Steady p) : Reads (p >>= f) b ↔ ∃ a, Reads p a ∧ Reads (f a) b := by
-  obtain ⟨r, hr⟩ := hp
-  constructor
-  · intro h
-    cases r with
-    | error e => have := (bind_error (f := f) (hr {})).symm.trans (h {}); cases this
-    | ok a => exact ⟨a, hr, fun s => (bind_ok (hr s)).symm.trans (h s)⟩
-  · rintro ⟨a, ha, h⟩ s
-    exact (bind_ok (ha s)).trans (h s)
-
-theorem steady_natural {N : Nat} {ns : List Node} : Steady (natural N ns) := by
-  unfold natural
-  split
-  · split
-    · exact steady_pure
-    · exact steady_fail
-    · exact steady_fail
-  · exact steady_unexpected
-
-theorem steady_index {what : String} {names : List (Option Name)} {ns : List Node} : Steady (index what names ns) := by
-  unfold index
-  split
-  · split
-    · split
-      · exact steady_pure
-      · exact steady_fail
-    · exact steady_fail
-  · exact steady_natural
-
 /-! ## Heap types and reference types -/
 
 /-- A token that begins with a small letter is a word. -/
@@ -322,7 +265,7 @@ theorem index_no_letter {names : List (Option Name)} {t : String} {x : Idx} (g :
 theorem heaptype_iff {s : Scope} {I : IdCtxt} (same : s.types = I.TYPES) (once : Once I.TYPES) {ns rest : List Node} (ok : OkAll ns) {ht : HeapType} :
     Reads (heaptype s ns) (ht, rest) ↔ ∃ t, ns = .atom t :: rest ∧ Spec.Theaptype_ I [t.text] ht := by
   have byIndex : Reads (do let (x, rest) ← index "type" s.types ns; pure (HeapType.IDX x, rest)) (ht, rest) ↔ ∃ t x, ns = .atom t :: rest ∧ ht = .IDX x ∧ Spec.Tidx_ I.TYPES [t.text] x := by
-    rw [reads_bind steady_index]
+    rw [reads_bind]
     constructor
     · rintro ⟨⟨x, rest'⟩, hx, h⟩
       obtain ⟨rfl, rfl⟩ := Prod.mk.inj (reads_pure.mp h)
@@ -369,20 +312,6 @@ theorem reads_done {ns : List Node} {u : Unit} : Reads (done ns) u ↔ ns = [] :
     · rfl
     · exact absurd h reads_unexpected
   · rintro rfl; exact reads_pure.mpr rfl
-
-theorem steady_done {ns : List Node} : Steady (done ns) := by
-  unfold done
-  split
-  · exact steady_pure
-  · exact steady_unexpected
-
-theorem steady_heaptype {s : Scope} {ns : List Node} : Steady (heaptype s ns) := by
-  unfold heaptype
-  split
-  · split
-    · exact steady_pure
-    · exact steady_index.bind fun _ => steady_pure
-  · exact steady_index.bind fun _ => steady_pure
 
 /-- The words of a node in brackets that begin with a word: so its first node is that word. -/
 theorem list_head {inside : List Node} {w : String} {more : List String} (ok : OkAll inside) (letter : (w.toList.head?.any fun c => 'a' ≤ c && c ≤ 'z') = true) (e : wordsOf inside = w :: more) :
@@ -558,10 +487,10 @@ theorem long_iff {s : Scope} {I : IdCtxt} (same : s.types = I.TYPES) (once : Onc
     Reads (reftype? s (.list source (.atom ⟨"ref", .word, src⟩ :: inside) :: more)) (some (rt, rest)) ↔ more = rest ∧ Spec.Treftype_ I ("(" :: "ref" :: (wordsOf inside ++ [")"])) rt := by
   have ok' : OkAll (nullFirst inside).2 := by unfold nullFirst; split <;> first | exact ok.2 | exact ok
   have words : wordsOf inside = (if (nullFirst inside).1 = none then [] else ["null"]) ++ wordsOf (nullFirst inside).2 := by unfold nullFirst; split <;> rfl
-  rw [long_eq, reads_bind steady_heaptype]
+  rw [long_eq, reads_bind]
   constructor
   · rintro ⟨⟨ht, left⟩, h, h'⟩
-    obtain ⟨_, h_1, h_2⟩ := (reads_bind steady_done).mp h'
+    obtain ⟨_, h_1, h_2⟩ := reads_bind.mp h'
     obtain rfl : left = [] := reads_done.mp h_1
     obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj (reads_pure.mp h_2))
     obtain ⟨t, e, g⟩ := (heaptype_iff same once ok').mp h
@@ -605,7 +534,7 @@ theorem long_iff {s : Scope} {I : IdCtxt} (same : s.types = I.TYPES) (once : Onc
           | cons m ms => cases m <;> simp [wordsOf, Node.words] at e₄
         | list _ inner => have := congrArg List.length e₂; simp [wordsOf, Node.words] at this
     obtain ⟨e₃, rfl⟩ := e₃
-    refine ⟨(ht, []), (heaptype_iff same once ok').mpr ⟨node, e₃, g⟩, (reads_bind steady_done).mpr ⟨(), reads_done.mpr rfl, ?_⟩⟩
+    refine ⟨(ht, []), (heaptype_iff same once ok').mpr ⟨node, e₃, g⟩, reads_bind.mpr ⟨(), reads_done.mpr rfl, ?_⟩⟩
     rw [e₁]; exact reads_pure.mpr rfl
 
 /-- spec 016 FR2: a reference type, where one stands. -/
@@ -640,22 +569,10 @@ theorem reftype?_iff {s : Scope} {I : IdCtxt} (same : s.types = I.TYPES) (once :
       obtain ⟨src, inner, rfl, _⟩ := list_head ok.1 (by decide) e
       exact (long_iff same once ok.1.2).mpr ⟨rfl, by simpa [wordsOf, Node.words] using g⟩
 
-theorem steady_reftype? {s : Scope} {ns : List Node} : Steady (reftype? s ns) := by
-  unfold reftype?
-  split
-  · exact steady_pure
-  · exact steady_heaptype.bind fun _ => steady_done.bind fun _ => steady_pure
-  · exact steady_pure
-
-theorem steady_reftype {s : Scope} {ns : List Node} : Steady (reftype s ns) := steady_reftype?.bind fun o => by
-  cases o with
-  | none => exact steady_unexpected
-  | some _ => exact steady_pure
-
 /-- What a reader that says whether something stands there answers, as one that fails where nothing does. -/
-theorem reads_some {p : P (Option (α × List Node))} {f : Option (α × List Node) → P (α × List Node)} {ns : List Node} (steady : Steady p) (found : ∀ out, f (some out) = pure out) (none_ : f none = unexpected ns) {a : α} {rest : List Node} :
+theorem reads_some {p : P (Option (α × List Node))} {f : Option (α × List Node) → P (α × List Node)} {ns : List Node} (found : ∀ out, f (some out) = pure out) (none_ : f none = unexpected ns) {a : α} {rest : List Node} :
     Reads (p >>= f) (a, rest) ↔ Reads p (some (a, rest)) := by
-  rw [reads_bind steady]
+  rw [reads_bind]
   constructor
   · rintro ⟨o, h, h'⟩
     cases o with
@@ -667,7 +584,7 @@ theorem reads_some {p : P (Option (α × List Node))} {f : Option (α × List No
 theorem reftype_iff {s : Scope} {I : IdCtxt} (same : s.types = I.TYPES) (once : Once I.TYPES) {ns rest : List Node} (ok : OkAll ns) {rt : RefType} :
     Reads (reftype s ns) (rt, rest) ↔ ∃ n, ns = n :: rest ∧ Spec.Treftype_ I n.words rt := by
   rw [← reftype?_iff same once ok]
-  exact reads_some steady_reftype? (fun _ => rfl) rfl
+  exact reads_some (fun _ => rfl) rfl
 
 /-- The types of values that are no references, by their words. -/
 def plainType? : String → Option ValType
@@ -730,7 +647,7 @@ theorem valtype?_iff {s : Scope} {I : IdCtxt} (same : s.types = I.TYPES) (once :
     Reads (valtype? s ns) (some (t, rest)) ↔ ∃ n, ns = n :: rest ∧ Spec.Tvaltype_ I n.words t := by
   have ref : Reads (refAsVal s ns) (some (t, rest)) ↔ ∃ n, ns = n :: rest ∧ ∃ rt, Spec.Treftype_ I n.words rt ∧ t = rt.toValType := by
     unfold refAsVal
-    rw [reads_bind steady_reftype?]
+    rw [reads_bind]
     constructor
     · rintro ⟨o, h, h'⟩
       obtain ⟨⟨rt, rest'⟩, rfl, e⟩ := Option.map_eq_some_iff.mp (reads_pure.mp h')
@@ -779,21 +696,11 @@ theorem valtype?_iff {s : Scope} {I : IdCtxt} (same : s.types = I.TYPES) (once :
         · exact h
       · exact h
 
-theorem steady_refAsVal {s : Scope} {ns : List Node} : Steady (refAsVal s ns) := steady_reftype?.bind fun _ => steady_pure
-
-theorem steady_valtype? {s : Scope} {ns : List Node} : Steady (valtype? s ns) := by
-  rw [valtype?_eq]
-  split
-  · split
-    · exact steady_pure
-    · exact steady_refAsVal
-  · exact steady_refAsVal
-
 /-- spec 016 FR2: a value type. -/
 theorem valtype_iff {s : Scope} {I : IdCtxt} (same : s.types = I.TYPES) (once : Once I.TYPES) {ns rest : List Node} (ok : OkAll ns) {t : ValType} :
     Reads (valtype s ns) (t, rest) ↔ ∃ n, ns = n :: rest ∧ Spec.Tvaltype_ I n.words t := by
   rw [← valtype?_iff same once ok]
-  exact reads_some steady_valtype? (fun _ => rfl) rfl
+  exact reads_some (fun _ => rfl) rfl
 
 /-! ## Storage types, and what can be changed -/
 
@@ -828,11 +735,6 @@ theorem storagetype_eq {s : Scope} {ns : List Node} : storagetype s ns = match n
       exact congrArg _ (funext fun p => by obtain ⟨t, r⟩ := p; cases t <;> rfl)
     · exact congrArg _ (funext fun p => by obtain ⟨t, r⟩ := p; cases t <;> rfl)
 
-theorem steady_valtype {s : Scope} {ns : List Node} : Steady (valtype s ns) := steady_valtype?.bind fun o => by
-  cases o with
-  | none => exact steady_unexpected
-  | some _ => exact steady_pure
-
 /-- No value type is a packed one. -/
 theorem packed_no_value {I : IdCtxt} {w : String} {zt : StorageType} {t : ValType} (h : packed? w = some zt) : ¬Spec.Tvaltype_ I [w] t := by
   intro g
@@ -848,7 +750,7 @@ theorem packed_no_value {I : IdCtxt} {w : String} {zt : StorageType} {t : ValTyp
 theorem storagetype_iff {s : Scope} {I : IdCtxt} (same : s.types = I.TYPES) (once : Once I.TYPES) {ns rest : List Node} (ok : OkAll ns) {zt : StorageType} :
     Reads (storagetype s ns) (zt, rest) ↔ ∃ n, ns = n :: rest ∧ Spec.Tstoragetype_ I n.words zt := by
   have value : Reads (valtype s ns >>= fun p => pure (p.1.toStorageType, p.2)) (zt, rest) ↔ ∃ n, ns = n :: rest ∧ ∃ t, Spec.Tvaltype_ I n.words t ∧ zt = t.toStorageType := by
-    rw [reads_bind steady_valtype]
+    rw [reads_bind]
     constructor
     · rintro ⟨⟨t, rest'⟩, h, h'⟩
       cases reads_pure.mp h'
@@ -896,14 +798,6 @@ theorem storagetype_iff {s : Scope} {I : IdCtxt} (same : s.types = I.TYPES) (onc
         · exact h
       · exact h
 
-theorem steady_storagetype {s : Scope} {ns : List Node} : Steady (storagetype s ns) := by
-  rw [storagetype_eq]
-  split
-  · split
-    · exact steady_pure
-    · exact steady_valtype.bind fun _ => steady_pure
-  · exact steady_valtype.bind fun _ => steady_pure
-
 /-- Whether the first node is in brackets and begins with this word. -/
 theorem group_some {word : String} {ns inside rest : List Node} (h : group? word ns = some (inside, rest)) : ∃ n, ns = n :: rest ∧ n.words = "(" :: word :: (wordsOf inside ++ [")"]) ∧ (OkAll ns → OkAll inside ∧ OkAll rest) := by
   unfold group? at h
@@ -921,7 +815,7 @@ theorem group_found {word : String} {ms rest : List Node} {inner : List String} 
   obtain ⟨source, src, inside, rfl, e'⟩ := group_node ok letter balanced e
   exact ⟨inside, by simp [group?], e', ok.1.2⟩
 
-theorem reads_mutable {β : Type} {read : List Node → P (β × List Node)} (steady : ∀ ns, Steady (read ns)) {ns rest : List Node} {m : Option Mut} {b : β} : Reads (mutable read ns) (m, b, rest) ↔
+theorem reads_mutable {β : Type} {read : List Node → P (β × List Node)} {ns rest : List Node} {m : Option Mut} {b : β} : Reads (mutable read ns) (m, b, rest) ↔
     (∃ inside, group? "mut" ns = some (inside, rest) ∧ Reads (read inside) (b, []) ∧ m = some .MUT) ∨ group? "mut" ns = none ∧ Reads (read ns) (b, rest) ∧ m = none := by
   have unfolded : mutable read ns = match group? "mut" ns with
       | some (inside, rest) => read inside >>= fun p => done p.2 >>= fun _ => pure (some .MUT, p.1, rest)
@@ -929,7 +823,7 @@ theorem reads_mutable {β : Type} {read : List Node → P (β × List Node)} (st
   rw [unfolded]
   cases h : group? "mut" ns with
   | none =>
-    simp only [reads_bind (steady ns)]
+    simp only [reads_bind]
     constructor
     · rintro ⟨⟨b', r⟩, g, h'⟩; cases reads_pure.mp h'; exact .inr ⟨trivial, g, rfl⟩
     · rintro (⟨_, g, _⟩ | ⟨_, g, rfl⟩)
@@ -937,7 +831,7 @@ theorem reads_mutable {β : Type} {read : List Node → P (β × List Node)} (st
       · exact ⟨(b, rest), g, reads_pure.mpr rfl⟩
   | some p =>
     obtain ⟨inside, rest'⟩ := p
-    simp only [reads_bind (steady inside), reads_bind steady_done]
+    simp only [reads_bind, reads_bind]
     constructor
     · rintro ⟨⟨b', r⟩, g, _, h', h''⟩
       obtain rfl : r = [] := reads_done.mp h'
@@ -946,12 +840,6 @@ theorem reads_mutable {β : Type} {read : List Node → P (β × List Node)} (st
     · rintro (⟨_, g, h', rfl⟩ | ⟨g, _⟩)
       · cases g; exact ⟨(b, []), h', (), reads_done.mpr rfl, reads_pure.mpr rfl⟩
       · cases g
-
-theorem steady_mutable {β : Type} {read : List Node → P (β × List Node)} (steady : ∀ ns, Steady (read ns)) {ns : List Node} : Steady (mutable read ns) := by
-  unfold mutable
-  split
-  · exact (steady _).bind fun _ => steady_done.bind fun _ => steady_pure
-  · exact (steady _).bind fun _ => steady_pure
 
 /-- Words in brackets that begin a value type begin with `ref`. -/
 theorem value_bracket {I : IdCtxt} {w : String} {more : List String} {t : ValType} (g : Spec.Tvaltype_ I ("(" :: w :: more) t) : w = "ref" := by
@@ -1009,10 +897,10 @@ theorem ref_one {I : IdCtxt} : OneNode (Spec.Treftype_ I) := by
       refine ⟨balanced_word ⟨h, by rintro rfl; exact absurd letter (by decide)⟩, by simp, fun ms _ e => one_token e⟩
 
 /-- What can stand in `(mut …)`: one node of a type, and where there is no `mut`, its words are not in such brackets. -/
-theorem mutable_iff {β : Type} {read : List Node → P (β × List Node)} {G : List String → β → Prop} (steady : ∀ ns, Steady (read ns)) (reads : ∀ {ns rest : List Node} {b : β}, OkAll ns → (Reads (read ns) (b, rest) ↔ ∃ n, ns = n :: rest ∧ G n.words b))
+theorem mutable_iff {β : Type} {read : List Node → P (β × List Node)} {G : List String → β → Prop} (reads : ∀ {ns rest : List Node} {b : β}, OkAll ns → (Reads (read ns) (b, rest) ↔ ∃ n, ns = n :: rest ∧ G n.words b))
     (other : ∀ {more : List String} {b : β}, ¬G ("(" :: "mut" :: more) b) (one : OneNode G) {ns rest : List Node} (ok : OkAll ns) {m : Option Mut} {b : β} :
     Reads (mutable read ns) (m, b, rest) ↔ ∃ n, ns = n :: rest ∧ (m = none ∧ G n.words b ∨ ∃ us, m = some .MUT ∧ n.words = "(" :: "mut" :: (us ++ [")"]) ∧ G us b) := by
-  rw [reads_mutable steady]
+  rw [reads_mutable]
   constructor
   · rintro (⟨inside, h, g, rfl⟩ | ⟨_, g, rfl⟩)
     · obtain ⟨n, rfl, words, ok'⟩ := group_some h
@@ -1052,8 +940,8 @@ theorem storage_one {I : IdCtxt} : OneNode (Spec.Tstoragetype_ I) := by
 theorem fieldtype_iff {s : Scope} {I : IdCtxt} (same : s.types = I.TYPES) (once : Once I.TYPES) {ns rest : List Node} (ok : OkAll ns) {ft : FieldType} :
     Reads (fieldtype s ns) (ft, rest) ↔ ∃ n, ns = n :: rest ∧ Spec.Tfieldtype_ I n.words ft := by
   have unfolded : fieldtype s ns = mutable (storagetype s) ns >>= fun p => pure (.mk p.1 p.2.1, p.2.2) := rfl
-  rw [unfolded, reads_bind (steady_mutable fun _ => steady_storagetype)]
-  have parts {m : Option Mut} {zt : StorageType} {rest : List Node} := mutable_iff (read := storagetype s) (G := Spec.Tstoragetype_ I) (fun _ => steady_storagetype) (fun ok => storagetype_iff same once ok)
+  rw [unfolded, reads_bind]
+  have parts {m : Option Mut} {zt : StorageType} {rest : List Node} := mutable_iff (read := storagetype s) (G := Spec.Tstoragetype_ I) (fun ok => storagetype_iff same once ok)
     (fun g => absurd (storage_bracket g) (by decide)) storage_one ok (m := m) (b := zt) (rest := rest)
   constructor
   · rintro ⟨⟨m, zt, rest'⟩, h, h'⟩
@@ -1071,8 +959,8 @@ theorem fieldtype_iff {s : Scope} {I : IdCtxt} (same : s.types = I.TYPES) (once 
 theorem globaltype_iff {s : Scope} {I : IdCtxt} (same : s.types = I.TYPES) (once : Once I.TYPES) {ns rest : List Node} (ok : OkAll ns) {gt : GlobalType} :
     Reads (globaltype s ns) (gt, rest) ↔ ∃ n, ns = n :: rest ∧ Spec.Tglobaltype_ I n.words gt := by
   have unfolded : globaltype s ns = mutable (valtype s) ns >>= fun p => pure (.mk p.1 p.2.1, p.2.2) := rfl
-  rw [unfolded, reads_bind (steady_mutable fun _ => steady_valtype)]
-  have parts {m : Option Mut} {t : ValType} {rest : List Node} := mutable_iff (read := valtype s) (G := Spec.Tvaltype_ I) (fun _ => steady_valtype) (fun ok => valtype_iff same once ok)
+  rw [unfolded, reads_bind]
+  have parts {m : Option Mut} {t : ValType} {rest : List Node} := mutable_iff (read := valtype s) (G := Spec.Tvaltype_ I) (fun ok => valtype_iff same once ok)
     (fun g => absurd (value_bracket g) (by decide)) value_one ok (m := m) (b := t) (rest := rest)
   constructor
   · rintro ⟨⟨m, t, rest'⟩, h, h'⟩
@@ -1135,21 +1023,14 @@ theorem limits_eq {ns : List Node} : limits ns = natural 64 ns >>= fun p => if n
     | list _ _ => rfl
     | atom t => obtain ⟨text, kind, source⟩ := t; cases kind <;> rfl
 
-theorem steady_limits {ns : List Node} : Steady (limits ns) := by
-  rw [limits_eq]
-  refine steady_natural.bind fun p => ?_
-  split
-  · exact steady_natural.bind fun _ => steady_pure
-  · exact steady_pure
-
 /-- spec 016 FR2: limits: one number or two, where a second one that stands there is taken. -/
 theorem limits_iff {ns rest : List Node} (ok : OkAll ns) {lim : Limits} : Reads (limits ns) (lim, rest) ↔ ∃ ms, ns = ms ++ rest ∧ Spec.Tlimits (wordsOf ms) lim ∧ (ms.length = 1 → numberFirst rest = false) := by
-  rw [limits_eq, reads_bind steady_natural]
+  rw [limits_eq, reads_bind]
   constructor
   · rintro ⟨⟨n, r⟩, h, h'⟩
     obtain ⟨t, _, rfl, g⟩ := (natural_iff ok).mp h
     split at h'
-    · obtain ⟨⟨m, r'⟩, h, h'⟩ := (reads_bind steady_natural).mp h'
+    · obtain ⟨⟨m, r'⟩, h, h'⟩ := reads_bind.mp h'
       cases reads_pure.mp h'
       obtain ⟨t', _, e, g'⟩ := (natural_iff ok.2).mp h
       have e : r = .atom t' :: r' := e
@@ -1176,7 +1057,7 @@ theorem limits_iff {ns rest : List Node} (ok : OkAll ns) {lim : Limits} : Reads 
       refine ⟨(_, .atom t' :: rest), (natural_iff ok).mpr ⟨t, rfl, rfl, h⟩, ?_⟩
       show Reads (if numberFirst (.atom t' :: rest) then _ else _) _
       rw [number_first okt' h' rest]
-      exact (reads_bind steady_natural).mpr ⟨(_, rest), (natural_iff ok.2).mpr ⟨t', rfl, rfl, h'⟩, reads_pure.mpr rfl⟩
+      exact reads_bind.mpr ⟨(_, rest), (natural_iff ok.2).mpr ⟨t', rfl, rfl, h'⟩, reads_pure.mpr rfl⟩
 
 theorem addrtype_words {us : List String} {a : AddrType} : Spec.Taddrtype us a ↔ us = ["i32"] ∧ a = .I32 ∨ us = ["i64"] ∧ a = .I64 ∨ us = [] ∧ a = .I32 := by
   have i32 {a : AddrType} (g : Spec.Taddrtype ["i32"] a) : a = .I32 := by
@@ -1309,7 +1190,7 @@ theorem memtype_iff {I : IdCtxt} {ns : List Node} (ok : OkAll ns) {mt : MemType}
   have unfolded : memtype ns = limits (addrtype ns).2 >>= fun p => match p.2 with
       | .atom ⟨"shared", .word, _⟩ :: rest => pure (.PAGE (addrtype ns).1 p.1 (some .SHARED), rest)
       | _ => pure (.PAGE (addrtype ns).1 p.1 none, p.2) := rfl
-  rw [unfolded, reads_bind steady_limits]
+  rw [unfolded, reads_bind]
   constructor
   · rintro ⟨⟨lim, rest⟩, h, h'⟩
     have h' : Reads (match rest with
@@ -1374,10 +1255,10 @@ theorem reference_no_number {I : IdCtxt} {n : Node} {rt : RefType} (g : Spec.Tre
 theorem tabletype_iff {s : Scope} {I : IdCtxt} (same : s.types = I.TYPES) (once : Once I.TYPES) {ns rest : List Node} (ok : OkAll ns) {tt : TableType} :
     Reads (tabletype s ns) (tt, rest) ↔ ∃ ms, ns = ms ++ rest ∧ Spec.Ttabletype_ I (wordsOf ms) tt := by
   have unfolded : tabletype s ns = limits (addrtype ns).2 >>= fun p => reftype s p.2 >>= fun q => pure (.mk (addrtype ns).1 p.1 q.1, q.2) := rfl
-  rw [unfolded, reads_bind steady_limits]
+  rw [unfolded, reads_bind]
   constructor
   · rintro ⟨⟨lim, r⟩, h, h'⟩
-    obtain ⟨⟨rt, r'⟩, h'', h'⟩ := (reads_bind steady_reftype).mp h'
+    obtain ⟨⟨rt, r'⟩, h'', h'⟩ := reads_bind.mp h'
     obtain ⟨rfl, rfl⟩ := Prod.mk.inj (reads_pure.mp h')
     have okr : OkAll r := by
       obtain ⟨ms, e, _⟩ := (limits_iff (by
@@ -1401,6 +1282,6 @@ theorem tabletype_iff {s : Scope} {I : IdCtxt} (same : s.types = I.TYPES) (once 
       obtain rfl : n.words = _ := by simpa [wordsOf] using e₂
       obtain ⟨h, rfl⟩ := (sized_iff ok (rest := n :: rest) (reference_no_number g'' _)).mpr ⟨ms₁, _, _, by simp, e₁, g, g'⟩
       have okn : OkAll (n :: rest) := ⟨ok₂.1, okr⟩
-      exact ⟨(_, n :: rest), h, (reads_bind steady_reftype).mpr ⟨(_, rest), (reftype_iff same once okn).mpr ⟨n, rfl, g''⟩, reads_pure.mpr rfl⟩⟩
+      exact ⟨(_, n :: rest), h, reads_bind.mpr ⟨(_, rest), (reftype_iff same once okn).mpr ⟨n, rfl, g''⟩, reads_pure.mpr rfl⟩⟩
 
 end Wasm.Text

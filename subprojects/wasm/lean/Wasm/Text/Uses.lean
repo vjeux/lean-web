@@ -3,97 +3,13 @@ import Wasm.Text.Definitions
 /-!
 # Type uses are read as the grammar has them
 
-A module is read twice. Behind the first time all its types are there, those included that type uses without an index insert, so the second time no reader adds one. What a reader answers then is a statement about these types, `At`, and it is
-held against the grammar in a context with the same ones (spec 016 FR2).
+The reader looks a type up that a use names, and holds the parameters and results beside it against that type. Without an index it takes the first type that is the same. So what it answers is held against the grammar in a context with the
+same types (spec 016 FR2).
 -/
 
 namespace Wasm.Text
 
 variable {α β : Type}
-
-/-! ## Readers at the types of a module -/
-
-/-- That a reader answers with this where these types are there, and adds none. -/
-def At (T : Types) (p : P α) (a : α) : Prop := p.run T = .ok a T
-
-/-- That a reader takes no type away. -/
-def Grows (p : P α) : Prop := ∀ s a s', p.run s = .ok a s' → s.defs.toList <+: s'.defs.toList ∧ s'.settled = s.settled
-
-theorem Steady.at_ {p : P α} (h : Steady p) {T : Types} {a : α} : At T p a ↔ Reads p a := by
-  obtain ⟨r, hr⟩ := h
-  constructor
-  · intro h s
-    unfold At at h
-    rw [hr] at h
-    cases r with
-    | ok b => cases h; exact hr s
-    | error => cases h
-  · exact fun h => h T
-
-theorem Steady.grows {p : P α} (h : Steady p) : Grows p := by
-  obtain ⟨r, hr⟩ := h
-  intro s a s' e
-  rw [hr] at e
-  cases r with
-  | ok b => cases e; exact ⟨List.prefix_refl _, rfl⟩
-  | error => cases e
-
-theorem run_bind {p : P α} {f : α → P β} {s : Types} : (p >>= f).run s = match p.run s with
-    | .ok a s' => (f a).run s'
-    | .error e s' => .error e s' := by
-  show EStateM.bind p f s = _
-  unfold EStateM.bind EStateM.run
-  cases p s <;> rfl
-
-theorem Grows.bind {p : P α} {f : α → P β} (hp : Grows p) (hf : ∀ a, Grows (f a)) : Grows (p >>= f) := by
-  intro s b s' e
-  rw [run_bind] at e
-  split at e
-  · next a s₁ h =>
-    obtain ⟨pre, same⟩ := hp _ _ _ h
-    obtain ⟨pre', same'⟩ := hf _ _ _ _ e
-    exact ⟨pre.trans pre', same'.trans same⟩
-  · cases e
-
-theorem same_types {s t : Types} (pre : s.defs.toList <+: t.defs.toList) (pre' : t.defs.toList <+: s.defs.toList) (same : t.settled = s.settled) : t = s := by
-  have e : t.defs.toList = s.defs.toList := pre'.eq_of_length (Nat.le_antisymm pre'.length_le pre.length_le)
-  obtain ⟨⟨td⟩, ts⟩ := t
-  obtain ⟨⟨sd⟩, ss⟩ := s
-  obtain rfl : td = sd := e
-  obtain rfl : ts = ss := same
-  rfl
-
-theorem at_bind {T : Types} {p : P α} {f : α → P β} {b : β} (hp : Grows p) (hf : ∀ a, Grows (f a)) : At T (p >>= f) b ↔ ∃ a, At T p a ∧ At T (f a) b := by
-  unfold At
-  rw [run_bind]
-  constructor
-  · intro h
-    split at h
-    · next a s' e =>
-      obtain ⟨pre, same⟩ := hp _ _ _ e
-      obtain ⟨pre', _⟩ := hf _ _ _ _ h
-      obtain rfl := same_types pre pre' same
-      exact ⟨a, e, h⟩
-    · cases h
-  · rintro ⟨a, h, h'⟩; rw [h]; exact h'
-
-/-- A step that adds no type, whatever follows it. -/
-theorem at_step {T : Types} {p : P α} {f : α → P β} {b : β} (hp : Steady p) : At T (p >>= f) b ↔ ∃ a, Reads p a ∧ At T (f a) b := by
-  constructor
-  · intro h
-    obtain ⟨r, hr⟩ := hp
-    unfold At at h
-    rw [run_bind, hr] at h
-    cases r with
-    | ok a => exact ⟨a, hr, h⟩
-    | error => cases h
-  · rintro ⟨a, h, h'⟩; unfold At; rw [run_bind, h T]; exact h'
-
-theorem at_pure {T : Types} {a b : α} : At T (pure a) b ↔ a = b := steady_pure.at_.trans reads_pure
-theorem not_at_fail {T : Types} {why : Malformed} {source : List Char} {a : α} : ¬At T (fail why source) a := fun h => reads_fail (steady_fail.at_.mp h)
-theorem not_at_unexpected {T : Types} {nodes : List Node} {a : α} : ¬At T (unexpected nodes) a := fun h => reads_unexpected (steady_unexpected.at_.mp h)
-theorem at_get {T : Types} {f : Types → P β} {b : β} : At T (get >>= f) b ↔ At T (f T) b := Iff.rfl
-theorem grows_get {f : Types → P β} (h : ∀ s, Grows (f s)) : Grows (get >>= f) := fun s a s' e => h s s a s' e
 
 /-! ## Names that are there once -/
 
@@ -111,11 +27,6 @@ theorem twice_iff {names : List (Option Name)} : twice names = none ↔ Once nam
       show (if names.contains (some x) then some x else twice names) = none ↔ _
       by_cases h : some x ∈ names <;> simp [h]
 
-theorem steady_unique {what : String} {names : List (Option Name)} {source : List Char} : Steady (unique what names source) := by
-  unfold unique; split
-  · exact steady_fail
-  · exact steady_pure
-
 theorem reads_unique {what : String} {names : List (Option Name)} {source : List Char} {u : Unit} : Reads (unique what names source) u ↔ Once names := by
   rw [← twice_iff]
   unfold unique
@@ -126,40 +37,13 @@ theorem reads_unique {what : String} {names : List (Option Name)} {source : List
 /-! ## The types of a module -/
 
 /-- That each type is there with the group that it is of. -/
-def Types.Whole (T : Types) : Prop := ∀ (x : Nat) (d : Option DefType), T.defs.toList[x]? = some d → ∃ sts i st, d = some (.DEF (.REC sts) i) ∧ sts[i]? = some st
+def Scope.Whole (s : Scope) : Prop := ∀ (x : Nat) (d : Option DefType), s.defs.toList[x]? = some d → ∃ sts i st, d = some (.DEF (.REC sts) i) ∧ sts[i]? = some st
 
-/-- The parameters and results of a type, as `functionAt` answers them. -/
-def functionOf (T : Types) (x : Idx) : Option (List ValType × List ValType) := match T.defs.toList[x.toNat]? with
-  | some (some (.DEF (.REC sts) i)) => match sts[i]? with
-    | some (.SUB _ _ (.FUNC t_1s t_2s)) => some (t_1s, t_2s)
-    | _ => none
-  | _ => none
-
-theorem functionAt_run {T : Types} {x : Idx} : (functionAt x).run T = .ok (functionOf T x) T := by
-  have unfolded : functionAt x = get >>= fun s => match s.defs[x.toNat]? with
-      | some (some (.DEF (.REC sts) i)) => pure (match sts[i]? with | some (.SUB _ _ (.FUNC t_1s t_2s)) => some (t_1s, t_2s) | _ => none)
-      | _ => pure none := rfl
-  rw [unfolded]
-  show EStateM.run (match T.defs[x.toNat]? with
-      | some (some (.DEF (.REC sts) i)) => (pure (match sts[i]? with | some (.SUB _ _ (.FUNC t_1s t_2s)) => some (t_1s, t_2s) | _ => none) : P _)
-      | _ => pure none) T = _
-  unfold functionOf
-  rw [← Array.getElem?_toList]
-  generalize T.defs.toList[x.toNat]? = there
-  cases there with
-  | none => rfl
-  | some d => cases d with
-    | none => rfl
-    | some d => obtain ⟨⟨sts⟩, i⟩ := d; rfl
-
-theorem grows_functionAt {x : Idx} : Grows (functionAt x) := fun s a s' e => by rw [functionAt_run] at e; cases e; exact ⟨List.prefix_refl _, rfl⟩
-theorem at_functionAt {T : Types} {x : Idx} {f : Option (List ValType × List ValType) → P β} {b : β} : At T (functionAt x >>= f) b ↔ At T (f (functionOf T x)) b := by
-  unfold At; rw [run_bind, functionAt_run]
-
-theorem functionOf_some {T : Types} {x : Idx} {t_1s t_2s : List ValType} : functionOf T x = some (t_1s, t_2s) ↔ ∃ sts i final? yys, T.defs.toList[x.toNat]? = some (some (.DEF (.REC sts) i)) ∧ sts[i]? = some (.SUB final? yys (.FUNC t_1s t_2s)) := by
+theorem functionAt_some {s : Scope} {x : Idx} {t_1s t_2s : List ValType} : s.functionAt x = some (t_1s, t_2s) ↔ ∃ sts i final? yys, s.defs.toList[x.toNat]? = some (some (.DEF (.REC sts) i)) ∧ sts[i]? = some (.SUB final? yys (.FUNC t_1s t_2s)) := by
+  rw [Array.getElem?_toList]
   constructor
   · intro h
-    unfold functionOf at h
+    unfold Scope.functionAt at h
     split at h
     · next sts i e =>
       split at h
@@ -167,55 +51,29 @@ theorem functionOf_some {T : Types} {x : Idx} {t_1s t_2s : List ValType} : funct
       · cases h
     · cases h
   · rintro ⟨sts, i, final?, yys, e, e'⟩
-    unfold functionOf; simp only [e, e']
+    unfold Scope.functionAt; simp only [e, e']
 
 /-! ## Type uses -/
 
-theorem grows_modify_settled : Grows (modify fun t : Types => { t with defs := t.defs } : P Unit) := fun s a s' e => by cases e; exact ⟨List.prefix_refl _, rfl⟩
-
-theorem grows_implicit {t_1s t_2s : List ValType} : Grows (implicit t_1s t_2s) := by
-  intro s a s' e
-  have unfolded : implicit t_1s t_2s = get >>= fun s => match s.defs.findIdx? (· == some (alone t_1s t_2s)) with
-      | some i => if i < 2 ^ 32 then pure (BitVec.ofNat 32 i) else fail (.indexRange 32) []
-      | none => modify (fun t => { t with defs := s.defs.push (some (alone t_1s t_2s)) }) >>= fun _ => pure (BitVec.ofNat 32 s.defs.size) := rfl
-  rw [unfolded] at e
-  have e : EStateM.run (match s.defs.findIdx? (· == some (alone t_1s t_2s)) with
-      | some i => (if i < 2 ^ 32 then pure (BitVec.ofNat 32 i) else fail (.indexRange 32) [] : P Idx)
-      | none => modify (fun t => { t with defs := s.defs.push (some (alone t_1s t_2s)) }) >>= fun _ => pure (BitVec.ofNat 32 s.defs.size)) s = .ok a s' := e
-  split at e
-  · split at e
-    · cases e; exact ⟨List.prefix_refl _, rfl⟩
-    · exact absurd e (by simp [fail, throw, throwThe, MonadExceptOf.throw, EStateM.throw, EStateM.run])
-  · cases e
-    refine ⟨?_, rfl⟩
-    show s.defs.toList <+: (s.defs.push _).toList
-    rw [Array.toList_push]; exact List.prefix_append ..
-
-/-- spec 016 FR2: where the types of a module are all there, a type use without an index has "the smallest existing type index whose recursive type definition parses into a singular, final function type with the same parameters and results". -/
-theorem at_implicit {T : Types} {t_1s t_2s : List ValType} {x : Idx} : At T (implicit t_1s t_2s) x ↔ T.defs.toList[x.toNat]? = some (some (alone t_1s t_2s)) ∧ ∀ i < x.toNat, ∃ d ∈ T.defs.toList[i]?, d ≠ some (alone t_1s t_2s) := by
-  have unfolded : implicit t_1s t_2s = get >>= fun s => match s.defs.findIdx? (· == some (alone t_1s t_2s)) with
-      | some i => if i < 2 ^ 32 then pure (BitVec.ofNat 32 i) else fail (.indexRange 32) []
-      | none => modify (fun t => { t with defs := s.defs.push (some (alone t_1s t_2s)) }) >>= fun _ => pure (BitVec.ofNat 32 s.defs.size) := rfl
-  rw [unfolded, at_get]
+/-- spec 016 FR2: a type use without an index has "the smallest existing type index whose recursive type definition parses into a singular, final function type with the same parameters and results". -/
+theorem implicit_iff {s : Scope} {t_1s t_2s : List ValType} {x : Idx} : Reads (implicit s t_1s t_2s) x ↔ s.defs.toList[x.toNat]? = some (some (alone t_1s t_2s)) ∧ ∀ i < x.toNat, ∃ d ∈ s.defs.toList[i]?, d ≠ some (alone t_1s t_2s) := by
   constructor
   · intro h
+    unfold implicit at h
     split at h
     · next i hi =>
       split at h
       · next small =>
-        obtain rfl := at_pure.mp h
+        obtain rfl := reads_pure.mp h
         rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt small]
         rw [Array.findIdx?_eq_some_iff_getElem] at hi
         obtain ⟨lt, e, no⟩ := hi
         refine ⟨by rw [Array.getElem?_toList, Array.getElem?_eq_getElem lt]; simpa using e, fun j hj => ?_⟩
-        exact ⟨T.defs[j]'(by omega), by rw [Array.getElem?_toList, Array.getElem?_eq_getElem (by omega)]; rfl, by simpa using no j hj⟩
-      · exact absurd h not_at_fail
-    · -- A type that is added is a change.
-      have := congrArg (fun r : EStateM.Result Fault Types Idx => match r with | .ok _ s => s.defs.size | .error _ s => s.defs.size) h
-      have : (T.defs.push (some (alone t_1s t_2s))).size = T.defs.size := this
-      simp at this
+        exact ⟨s.defs[j]'(by omega), by rw [Array.getElem?_toList, Array.getElem?_eq_getElem (by omega)]; rfl, by simpa using no j hj⟩
+      · exact absurd h reads_fail
+    · exact absurd h reads_fail
   · rintro ⟨there, no⟩
-    have found : T.defs.findIdx? (· == some (alone t_1s t_2s)) = some x.toNat := by
+    have found : s.defs.findIdx? (· == some (alone t_1s t_2s)) = some x.toNat := by
       rw [Array.findIdx?_eq_some_iff_getElem]
       rw [Array.getElem?_toList] at there
       obtain ⟨lt, e⟩ := Array.getElem?_eq_some_iff.mp there
@@ -224,9 +82,10 @@ theorem at_implicit {T : Types} {t_1s t_2s : List ValType} {x : Idx} : At T (imp
       rw [Array.getElem?_toList, Array.getElem?_eq_getElem (by omega)] at hd
       cases hd; simpa using ne
     have small : x.toNat < 2 ^ 32 := x.isLt
+    unfold implicit
     simp only [found]
     rw [ite_eq_left small]
-    exact at_pure.mpr (by simp)
+    exact reads_pure.mpr (by simp)
 
 /-! ## Groups have one reading -/
 
@@ -289,32 +148,18 @@ theorem grouped_unique {word : String} {G : List String → β → Prop} (one : 
 def withLocals (names : List (Option Name)) : IdCtxt := { TYPES := [], TAGS := [], GLOBALS := [], MEMS := [], TABLES := [], FUNCS := [], DATAS := [], ELEMS := [], LOCALS := names, LABELS := [], FIELDS := [], TYPEDEFS := [] }
 
 /-- The reader knows the names and the types of this context. -/
-structure Knows (s : Scope) (T : Types) (I : IdCtxt) : Prop where
+structure Knows (s : Scope) (I : IdCtxt) : Prop where
   types : s.types = I.TYPES
   once : Once I.TYPES
-  defs : T.defs.toList = I.TYPEDEFS
-  whole : T.Whole
-  settled : T.settled = true
+  defs : s.defs.toList = I.TYPEDEFS
+  whole : s.Whole
 
 /-- The words of a type use, with its index and the names of its parameters: an index beside which nothing is declared, one with the parameters and results of its type, or these alone. -/
-inductive Used (I : IdCtxt) (T : Types) : List String → Idx → List (Option Name) → Prop where
-  | index {w : String} {x : Idx} {us vs : List String} : Spec.Tidx_ I.TYPES [w] x → Spec.Tparam_.many I us [] → Spec.Tresult_.many I vs [] → Used I T (["(", "type", w, ")"] ++ us ++ vs) x (List.replicate (((functionOf T x).map (·.1.length)).getD 0) none)
+inductive Used (I : IdCtxt) (s : Scope) : List String → Idx → List (Option Name) → Prop where
+  | index {w : String} {x : Idx} {us vs : List String} : Spec.Tidx_ I.TYPES [w] x → Spec.Tparam_.many I us [] → Spec.Tresult_.many I vs [] → Used I s (["(", "type", w, ")"] ++ us ++ vs) x (List.replicate (((s.functionAt x).map (·.1.length)).getD 0) none)
   | both {w : String} {x : Idx} {us vs : List String} {ps : List (ValType × Option Name)} {ts : List ValType} : Spec.Tidx_ I.TYPES [w] x → Spec.Tparam_.many I us ps → Spec.Tresult_.many I vs ts → ¬(ps = [] ∧ ts = []) →
-      functionOf T x = some (ps.map (·.1), ts) → Used I T (["(", "type", w, ")"] ++ us ++ vs) x (ps.map (·.2))
-  | inline {x : Idx} {us vs : List String} {ps : List (ValType × Option Name)} {ts : List ValType} : Spec.Tparam_.many I us ps → Spec.Tresult_.many I vs ts → At T (implicit (ps.map (·.1)) ts) x → Used I T (us ++ vs) x (ps.map (·.2))
-
-theorem index_words {names : List (Option Name)} {us : List String} {x : Idx} (g : Spec.Tidx_ names us x) : ∃ w, us = [w] ∧ w ≠ "(" ∧ w ≠ ")" := by
-  cases g with
-  | u32 g => cases g with
-    | nothing g => obtain ⟨g⟩ := g; obtain ⟨_, _, e, _⟩ := uN_head g; cases e
-    | token _ g =>
-      obtain ⟨g⟩ := g
-      obtain ⟨d, cs, e, digit⟩ := uN_head g
-      have plain := digit_plain digit
-      exact ⟨_, rfl, by rintro rfl; cases e; exact plain.2.2.1 rfl, by rintro rfl; cases e; exact plain.2.2.2 rfl⟩
-  | id g _ => cases g with
-    | nothing g => obtain ⟨_, ⟨e, _⟩ | ⟨u, e, _⟩⟩ := id_iff.mp g <;> cases e
-    | token _ g => exact ⟨_, rfl, id_word g⟩
+      s.functionAt x = some (ps.map (·.1), ts) → Used I s (["(", "type", w, ")"] ++ us ++ vs) x (ps.map (·.2))
+  | inline {x : Idx} {us vs : List String} {ps : List (ValType × Option Name)} {ts : List ValType} : Spec.Tparam_.many I us ps → Spec.Tresult_.many I vs ts → Reads (implicit s (ps.map (·.1)) ts) x → Used I s (us ++ vs) x (ps.map (·.2))
 
 theorem locals_ok {names : List (Option Name)} : Spec.Idctxt_ok (withLocals names) ↔ Once names := by
   rw [← once_iff]
@@ -365,14 +210,14 @@ theorem signature_no_type {I : IdCtxt} (once : Once I.TYPES) {us vs : List Strin
   · simp at e
 
 /-- spec 016 FR2: what the grammar derives a type use from is one of these three. -/
-theorem used_of_grammar {s : Scope} {T : Types} {I : IdCtxt} (k : Knows s T I) {us : List String} {v : TypeIdx × IdCtxt} (g : Spec.Ttypeuse_ I us v) : ∃ names, Used I T us v.1 names ∧ v.2 = withLocals names := by
+theorem used_of_grammar {s : Scope} {I : IdCtxt} (k : Knows s I) {us : List String} {v : TypeIdx × IdCtxt} (g : Spec.Ttypeuse_ I us v) : ∃ names, Used I s us v.1 names ∧ v.2 = withLocals names := by
   have function {x : Idx} {sts : List SubType} {i : Nat} {final? : Option Final} {yys : List TypeUse} {t_1s t_2s : List ValType} (h : I.TYPEDEFS[x.toNat]? = some (some (.DEF (.REC sts) i))) (e : sts[i]? = some (.SUB final? yys (.FUNC t_1s t_2s))) :
-      functionOf T x = some (t_1s, t_2s) := functionOf_some.mpr ⟨_, _, _, _, by rw [k.defs]; exact h, e⟩
-  have other {x : Idx} {bs bs_1 bs_2 : List String} (h : functionOf T x = none) (g : Spec.Ttypeidx_ I bs x) (hp : Spec.Tparam_.many I bs_1 []) (hr : Spec.Tresult_.many I bs_2 []) :
-      ∃ names, Used I T (["(", "type"] ++ bs ++ [")"] ++ bs_1 ++ bs_2) x names ∧ withLocals [] = withLocals names := by
+      s.functionAt x = some (t_1s, t_2s) := functionAt_some.mpr ⟨_, _, _, _, by rw [k.defs]; exact h, e⟩
+  have other {x : Idx} {bs bs_1 bs_2 : List String} (h : s.functionAt x = none) (g : Spec.Ttypeidx_ I bs x) (hp : Spec.Tparam_.many I bs_1 []) (hr : Spec.Tresult_.many I bs_2 []) :
+      ∃ names, Used I s (["(", "type"] ++ bs ++ [")"] ++ bs_1 ++ bs_2) x names ∧ withLocals [] = withLocals names := by
     obtain ⟨g⟩ := g
     obtain ⟨w, rfl, _⟩ := index_words g
-    have := Used.index (T := T) g hp hr
+    have := Used.index (s := s) g hp hr
     rw [h] at this
     exact ⟨_, this, rfl⟩
   induction g with
@@ -380,7 +225,7 @@ theorem used_of_grammar {s : Scope} {T : Types} {I : IdCtxt} (k : Knows s T I) {
     subst e'
     obtain ⟨g⟩ := g
     obtain ⟨w, rfl, _⟩ := index_words g
-    have := Used.index (T := T) g hp hr
+    have := Used.index (s := s) g hp hr
     rw [function h e] at this
     exact ⟨_, this, rfl⟩
   | @result_2 x I' ids t_1s t_2s sts i final? yys bs bs_1 bs_2 g same hp hr h e e' =>
@@ -393,16 +238,16 @@ theorem used_of_grammar {s : Scope} {T : Types} {I : IdCtxt} (k : Knows s T I) {
     subst z₁ z₂
     by_cases some_ : ps = [] ∧ t_2s = []
     · obtain ⟨rfl, rfl⟩ := some_
-      have := Used.index (T := T) g hp hr
+      have := Used.index (s := s) g hp hr
       rw [f] at this
       exact ⟨_, by simpa using this, rfl⟩
     · exact ⟨_, by simpa using Used.both g hp hr some_ f, rfl⟩
   | result_3 g hp hr far =>
     refine other ?_ g hp hr
-    unfold functionOf
-    rw [k.defs, List.getElem?_eq_none far]
-  | result_4 g hp hr h e => refine other ?_ g hp hr; unfold functionOf; simp only [k.defs, h, e]
-  | result_5 g hp hr h e => refine other ?_ g hp hr; unfold functionOf; simp only [k.defs, h, e]
+    unfold Scope.functionAt
+    rw [← Array.getElem?_toList, k.defs, List.getElem?_eq_none far]
+  | result_4 g hp hr h e => refine other ?_ g hp hr; unfold Scope.functionAt; rw [← Array.getElem?_toList, k.defs, h]; simp only [e]
+  | result_5 g hp hr h e => refine other ?_ g hp hr; unfold Scope.functionAt; rw [← Array.getElem?_toList, k.defs, h]; simp only [e]
   | @abbrev_param ids t_1s t_2s x bs bs_1 bs_2 v same hp hr h first g _ ih =>
     obtain ⟨names, u, e⟩ := ih
     obtain ⟨g⟩ := g
@@ -410,8 +255,8 @@ theorem used_of_grammar {s : Scope} {T : Types} {I : IdCtxt} (k : Knows s T I) {
     obtain ⟨z₁, z₂⟩ := names_zip same
     generalize (List.zip ids t_1s).map (fun (id?, t_1) => (t_1, id?)) = ps at hp z₁ z₂
     subst z₁ z₂
-    have found : At T (implicit (ps.map (·.1)) t_2s) x := at_implicit.mpr (by rw [k.defs]; exact ⟨h, first⟩)
-    have f : functionOf T x = some (ps.map (·.1), t_2s) := functionOf_some.mpr ⟨_, _, _, _, by rw [k.defs]; exact h, rfl⟩
+    have found : Reads (implicit s (ps.map (·.1)) t_2s) x := implicit_iff.mpr (by rw [k.defs]; exact ⟨h, first⟩)
+    have f : s.functionAt x = some (ps.map (·.1), t_2s) := functionAt_some.mpr ⟨_, _, _, _, by rw [k.defs]; exact h, rfl⟩
     refine ⟨names, ?_, e⟩
     generalize ew : ["(", "type"] ++ [w] ++ [")"] ++ bs ++ bs_1 = all at u
     generalize hx : v.1 = x' at u
@@ -462,25 +307,25 @@ theorem index_written (names : List (Option Name)) (x : Idx) : ∃ w, Spec.Tidx_
   exact ⟨w, .u32 (.token some_ (.mk g))⟩
 
 /-- spec 016 FR2: each of the three forms of a type use has a derivation. -/
-theorem grammar_of_used {s : Scope} {T : Types} {I : IdCtxt} (k : Knows s T I) {us : List String} {x : Idx} {names : List (Option Name)} (u : Used I T us x names) : Spec.Ttypeuse_ I us (x, withLocals names) := by
+theorem grammar_of_used {s : Scope} {I : IdCtxt} (k : Knows s I) {us : List String} {x : Idx} {names : List (Option Name)} (u : Used I s us x names) : Spec.Ttypeuse_ I us (x, withLocals names) := by
   have both {w : String} {x : Idx} {us vs : List String} {ps : List (ValType × Option Name)} {ts : List ValType} (g : Spec.Tidx_ I.TYPES [w] x) (hp : Spec.Tparam_.many I us ps) (hr : Spec.Tresult_.many I vs ts)
-      (f : functionOf T x = some (ps.map (·.1), ts)) : Spec.Ttypeuse_ I (["(", "type", w, ")"] ++ us ++ vs) (x, withLocals (ps.map (·.2))) := by
-    obtain ⟨sts, i, final?, yys, h, e⟩ := functionOf_some.mp f
+      (f : s.functionAt x = some (ps.map (·.1), ts)) : Spec.Ttypeuse_ I (["(", "type", w, ")"] ++ us ++ vs) (x, withLocals (ps.map (·.2))) := by
+    obtain ⟨sts, i, final?, yys, h, e⟩ := functionAt_some.mp f
     rw [k.defs] at h
     have := Spec.Ttypeuse_.result_2 (I := I) (I' := withLocals (ps.map (·.2))) (id?s := ps.map (·.2)) (t_1s := ps.map (·.1)) (.mk g) (by simp) (by rw [zip_names]; exact hp) hr h e rfl
     simpa using this
   cases u with
   | @index w x us vs g hp hr =>
-    cases f : functionOf T x with
+    cases f : s.functionAt x with
     | some p =>
       obtain ⟨t_1s, t_2s⟩ := p
-      obtain ⟨sts, i, final?, yys, h, e⟩ := functionOf_some.mp f
+      obtain ⟨sts, i, final?, yys, h, e⟩ := functionAt_some.mp f
       rw [k.defs] at h
       have := Spec.Ttypeuse_.result (I := I) (.mk g) hp hr h e rfl
       simpa [withLocals] using this
     | none =>
       -- A type that is there is a structure or an array, for none of a module is open.
-      cases h : T.defs.toList[x.toNat]? with
+      cases h : s.defs.toList[x.toNat]? with
       | none =>
         have := Spec.Ttypeuse_.result_3 (I := I) (.mk g) hp hr (by rw [← k.defs]; exact List.getElem?_eq_none_iff.mp h)
         simpa [withLocals] using this
@@ -491,39 +336,28 @@ theorem grammar_of_used {s : Scope} {T : Types} {I : IdCtxt} (k : Knows s T I) {
         cases ct with
         | STRUCT fts => simpa [withLocals] using Spec.Ttypeuse_.result_4 (I := I) (.mk g) hp hr h' e
         | ARRAY ft => simpa [withLocals] using Spec.Ttypeuse_.result_5 (I := I) (.mk g) hp hr h' e
-        | FUNC t_1s t_2s => rw [functionOf_some.mpr ⟨_, _, _, _, h, e⟩] at f; cases f
+        | FUNC t_1s t_2s => rw [functionAt_some.mpr ⟨_, _, _, _, h, e⟩] at f; cases f
   | both g hp hr _ f => exact both g hp hr f
   | @inline x us vs ps ts hp hr found =>
-    obtain ⟨there, first⟩ := at_implicit.mp found
-    have f := functionOf_some.mpr ⟨_, _, _, _, there, rfl⟩
+    obtain ⟨there, first⟩ := implicit_iff.mp found
+    have f := functionAt_some.mpr ⟨_, _, _, _, there, rfl⟩
     obtain ⟨w, g⟩ := index_written I.TYPES x
     rw [k.defs] at there first
     have := Spec.Ttypeuse_.abbrev_param (I := I) (id?s := ps.map (·.2)) (bs_2 := [w]) (by simp) (by rw [zip_names]; exact hp) hr there first (.mk g) (by simpa using both g hp hr f)
     simpa using this
 
 /-- spec 016 FR2: the grammar derives a type use exactly where its words have one of these three forms. -/
-theorem typeuse_words {s : Scope} {T : Types} {I : IdCtxt} (k : Knows s T I) {us : List String} {x : Idx} {I' : IdCtxt} : Spec.Ttypeuse_ I us (x, I') ↔ ∃ names, Used I T us x names ∧ I' = withLocals names :=
+theorem typeuse_words {s : Scope} {I : IdCtxt} (k : Knows s I) {us : List String} {x : Idx} {I' : IdCtxt} : Spec.Ttypeuse_ I us (x, I') ↔ ∃ names, Used I s us x names ∧ I' = withLocals names :=
   ⟨fun g => used_of_grammar k g, by rintro ⟨names, u, rfl⟩; exact grammar_of_used k u⟩
 
 /-! ## The reader of type uses -/
 
 theorem typeuse_eq {s : Scope} {ns : List Node} : typeuse s ns = match group? "type" ns with
-    | some (inside, rest) => index "type" s.types inside >>= fun p => done p.2 >>= fun _ => signature s rest >>= fun q => get >>= fun t =>
-      if !t.settled then pure (p.1, q.1.map (·.2), q.2.2) else functionAt p.1 >>= fun there =>
-        if q.1.isEmpty ∧ q.2.1.isEmpty then pure (p.1, List.replicate ((there.map (·.1.length)).getD 0) none, q.2.2)
-        else get >>= fun t => if t.defs.size ≤ p.1.toNat then fail (.unknown "type" (toString p.1.toNat)) ((ns.head?.map Node.source).getD [])
-          else if there = some (q.1.map (·.1), q.2.1) then pure (p.1, q.1.map (·.2), q.2.2) else fail .inlineType ((ns.head?.map Node.source).getD [])
-    | none => signature s ns >>= fun q => implicit (q.1.map (·.1)) q.2.1 >>= fun x => pure (x, q.1.map (·.2), q.2.2) := rfl
-
-theorem grows_ite {c : Prop} [Decidable c] {p q : P α} (hp : Grows p) (hq : Grows q) : Grows (if c then p else q) := by split <;> assumption
-
-theorem grows_typeuse {s : Scope} {ns : List Node} : Grows (typeuse s ns) := by
-  rw [typeuse_eq]
-  split
-  · refine steady_index.grows.bind fun _ => steady_done.grows.bind fun _ => steady_signature.grows.bind fun _ => grows_get fun _ => ?_
-    refine grows_ite steady_pure.grows (grows_functionAt.bind fun _ => ?_)
-    refine grows_ite steady_pure.grows (grows_get fun _ => grows_ite steady_fail.grows (grows_ite steady_pure.grows steady_fail.grows))
-  · exact steady_signature.grows.bind fun _ => grows_implicit.bind fun _ => steady_pure.grows
+    | some (inside, rest) => index "type" s.types inside >>= fun p => done p.2 >>= fun _ => signature s rest >>= fun q =>
+      if q.1.isEmpty ∧ q.2.1.isEmpty then pure (p.1, List.replicate (((s.functionAt p.1).map (·.1.length)).getD 0) none, q.2.2)
+      else if s.defs.size ≤ p.1.toNat then fail (.unknown "type" (toString p.1.toNat)) ((ns.head?.map Node.source).getD [])
+      else if s.functionAt p.1 = some (q.1.map (·.1), q.2.1) then pure (p.1, q.1.map (·.2), q.2.2) else fail .inlineType ((ns.head?.map Node.source).getD [])
+    | none => signature s ns >>= fun q => implicit s (q.1.map (·.1)) q.2.1 >>= fun x => pure (x, q.1.map (·.2), q.2.2) := rfl
 
 theorem group_none {word : String} {ns : List Node} (ok : OkAll ns) (letter : (word.toList.head?.any fun c => 'a' ≤ c && c ≤ 'z') = true) : group? word ns = none ↔ ¬["(", word] <+: wordsOf ns := by
   constructor
@@ -553,11 +387,10 @@ theorem group_none {word : String} {ns : List Node} (ok : OkAll ns) (letter : (w
       obtain ⟨n, rfl, words, _⟩ := group_some e
       exact absurd ⟨wordsOf p.1 ++ ")" :: wordsOf p.2, by simp [wordsOf, words]⟩ h
 
-/-- spec 016 FR2: where the types of a module are all there, a type use is read exactly as the grammar has it, up to where no parameter and no result follows. -/
-theorem at_typeuse {s : Scope} {T : Types} {I : IdCtxt} (k : Knows s T I) {ns rest : List Node} (ok : OkAll ns) {x : Idx} {names : List (Option Name)} :
-    At T (typeuse s ns) (x, names, rest) ↔ ∃ ms, ns = ms ++ rest ∧ Spec.Ttypeuse_ I (wordsOf ms) (x, withLocals names) ∧ group? "param" rest = none ∧ group? "result" rest = none ∧ (ms = [] → group? "type" rest = none) := by
+/-- spec 016 FR2: a type use is read exactly as the grammar has it, up to where no parameter and no result follows. -/
+theorem typeuse_spec {s : Scope} {I : IdCtxt} (k : Knows s I) {ns rest : List Node} (ok : OkAll ns) {x : Idx} {names : List (Option Name)} :
+    Reads (typeuse s ns) (x, names, rest) ↔ ∃ ms, ns = ms ++ rest ∧ Spec.Ttypeuse_ I (wordsOf ms) (x, withLocals names) ∧ group? "param" rest = none ∧ group? "result" rest = none ∧ (ms = [] → group? "type" rest = none) := by
   have once' : Once s.types := k.types ▸ k.once
-  have settled : (!T.settled) = true ↔ False := by rw [k.settled]; simp
   rw [typeuse_eq]
   constructor
   · intro h
@@ -565,39 +398,37 @@ theorem at_typeuse {s : Scope} {T : Types} {I : IdCtxt} (k : Knows s T I) {ns re
     · next inside rest₀ found =>
       obtain ⟨n, rfl, words, ok'⟩ := group_some found
       obtain ⟨oki, okr⟩ := ok' ok
-      obtain ⟨⟨x', r⟩, h₁, ha⟩ := (at_step steady_index).mp h
-      obtain ⟨_, h₂, hb⟩ := (at_step steady_done).mp ha
+      obtain ⟨⟨x', r⟩, h₁, ha⟩ := reads_bind.mp h
+      obtain ⟨_, h₂, hb⟩ := reads_bind.mp ha
       obtain rfl : r = [] := reads_done.mp h₂
       obtain ⟨t, rfl, g⟩ := (index_iff oki once').mp h₁
       rw [k.types] at g
-      obtain ⟨⟨ps, ts, r⟩, h₃, hc⟩ := (at_step steady_signature).mp hb
+      obtain ⟨⟨ps, ts, r⟩, h₃, hc⟩ := reads_bind.mp hb
       clear h ha hb
       replace h := hc
-      rw [at_get, ite_eq_right (fun e => (settled.mp e).elim), at_functionAt] at h
       obtain ⟨ms, ms', rfl, hp, hr, no, no'⟩ := (signature_iff k.types k.once okr).mp h₃
       have words : wordsOf (n :: (ms ++ ms')) = ["(", "type", t.text, ")"] ++ wordsOf ms ++ wordsOf ms' := by simp [wordsOf, words, wordsOf_append, Node.words]
       split at h
       · next none_ =>
-        obtain ⟨rfl, rfl, rfl⟩ : x' = x ∧ _ = names ∧ r = rest := by simpa using at_pure.mp h
+        obtain ⟨rfl, rfl, rfl⟩ : x' = x ∧ _ = names ∧ r = rest := by simpa using reads_pure.mp h
         refine ⟨n :: (ms ++ ms'), by simp, ?_, no, no', nofun⟩
         obtain ⟨rfl, rfl⟩ : ps = [] ∧ ts = [] := by simpa using none_
         rw [words]
         exact grammar_of_used k (.index g hp hr)
       · next some_ =>
-        rw [at_get] at h
         split at h
-        · exact absurd h not_at_fail
+        · exact absurd h reads_fail
         · split at h
           · next f =>
-            obtain ⟨rfl, rfl, rfl⟩ : x' = x ∧ _ = names ∧ r = rest := by simpa using at_pure.mp h
+            obtain ⟨rfl, rfl, rfl⟩ : x' = x ∧ _ = names ∧ r = rest := by simpa using reads_pure.mp h
             refine ⟨n :: (ms ++ ms'), by simp, ?_, no, no', nofun⟩
             rw [words]
             exact grammar_of_used k (.both g hp hr (fun e => some_ (by simp [e.1, e.2])) f)
-          · exact absurd h not_at_fail
+          · exact absurd h reads_fail
     · next noType =>
-      obtain ⟨⟨ps, ts, r⟩, h₃, h⟩ := (at_step steady_signature).mp h
-      obtain ⟨x', h₅, h⟩ := (at_bind grows_implicit fun _ => steady_pure.grows).mp h
-      obtain ⟨rfl, rfl, rfl⟩ : x' = x ∧ ps.map (·.2) = names ∧ r = rest := by simpa using at_pure.mp h
+      obtain ⟨⟨ps, ts, r⟩, h₃, h⟩ := reads_bind.mp h
+      obtain ⟨x', h₅, h⟩ := reads_bind.mp h
+      obtain ⟨rfl, rfl, rfl⟩ : x' = x ∧ ps.map (·.2) = names ∧ r = rest := by simpa using reads_pure.mp h
       obtain ⟨ms, ms', rfl, hp, hr, no, no'⟩ := (signature_iff k.types k.once ok).mp h₃
       refine ⟨ms ++ ms', rfl, ?_, no, no', fun e => by rw [e] at noType; exact noType⟩
       rw [wordsOf_append]
@@ -626,26 +457,26 @@ theorem at_typeuse {s : Scope} {T : Types} {I : IdCtxt} (k : Knows s T I) {ns re
       obtain ⟨a, b, rfl, rfl, rfl⟩ := nodes_cut ok₁ (param_balanced k.once hp) e₁
       obtain ⟨inside, found, h₁⟩ := typed (rest := a ++ b ++ rest) ok₀ e₀ gx
       exact ⟨inside, a ++ b ++ rest, by rw [List.append_assoc]; exact found, h₁, (signature_iff k.types k.once (okAll_append.mpr ⟨ok₁, okr⟩)).mpr ⟨a, b, rfl, hp, hr, no, no'⟩⟩
-    replace u : Used I T (wordsOf ms) x names := u
+    replace u : Used I s (wordsOf ms) x names := u
     clear g e
     generalize ew : wordsOf ms = us at u
     cases u with
     | @index w _ us vs g hp hr =>
       obtain ⟨inside, rest₀, found, h₁, h₂⟩ := begins ew g hp hr
       rw [found]
-      refine (at_step steady_index).mpr ⟨_, h₁, (at_step steady_done).mpr ⟨(), reads_done.mpr rfl, (at_step steady_signature).mpr ⟨_, h₂, ?_⟩⟩⟩
-      rw [at_get, ite_eq_right (fun e => (settled.mp e).elim), at_functionAt, ite_eq_left ⟨rfl, rfl⟩]
-      exact at_pure.mpr rfl
+      refine reads_bind.mpr ⟨_, h₁, reads_bind.mpr ⟨(), reads_done.mpr rfl, reads_bind.mpr ⟨_, h₂, ?_⟩⟩⟩
+      rw [ite_eq_left ⟨rfl, rfl⟩]
+      exact reads_pure.mpr rfl
     | @both w _ us vs ps ts g hp hr some_ f =>
       obtain ⟨inside, rest₀, found, h₁, h₂⟩ := begins ew g hp hr
       rw [found]
-      refine (at_step steady_index).mpr ⟨_, h₁, (at_step steady_done).mpr ⟨(), reads_done.mpr rfl, (at_step steady_signature).mpr ⟨_, h₂, ?_⟩⟩⟩
-      have there : ¬T.defs.size ≤ x.toNat := by
-        obtain ⟨_, _, _, _, h, _⟩ := functionOf_some.mp f
+      refine reads_bind.mpr ⟨_, h₁, reads_bind.mpr ⟨(), reads_done.mpr rfl, reads_bind.mpr ⟨_, h₂, ?_⟩⟩⟩
+      have there : ¬s.defs.size ≤ x.toNat := by
+        obtain ⟨_, _, _, _, h, _⟩ := functionAt_some.mp f
         have := (List.getElem?_eq_some_iff.mp h).1
         rw [Array.length_toList] at this; omega
-      rw [at_get, ite_eq_right (fun e => (settled.mp e).elim), at_functionAt, ite_eq_right (fun e => some_ (by simpa using e)), at_get, ite_eq_right there, ite_eq_left f]
-      exact at_pure.mpr rfl
+      rw [ite_eq_right (fun e => some_ (by simpa using e)), ite_eq_right there, ite_eq_left f]
+      exact reads_pure.mpr rfl
     | @inline _ us vs ps ts hp hr found =>
       have none_ : group? "type" (ms ++ rest) = none := by
         cases h : group? "type" (ms ++ rest) with
@@ -659,6 +490,6 @@ theorem at_typeuse {s : Scope} {T : Types} {I : IdCtxt} (k : Knows s T I) {ns re
             exact absurd (show us ++ vs = "(" :: "type" :: (wordsOf p.1 ++ [")"] ++ wordsOf ms) by rw [← ew]; simp [wordsOf, words]) (signature_no_type k.once hp hr)
       rw [none_]
       obtain ⟨a, b, rfl, rfl, rfl⟩ := nodes_cut okm (param_balanced k.once hp) ew
-      exact (at_step steady_signature).mpr ⟨(ps, ts, rest), (signature_iff k.types k.once ok).mpr ⟨a, b, rfl, hp, hr, no, no'⟩, (at_bind grows_implicit fun _ => steady_pure.grows).mpr ⟨x, found, at_pure.mpr rfl⟩⟩
+      exact reads_bind.mpr ⟨(ps, ts, rest), (signature_iff k.types k.once ok).mpr ⟨a, b, rfl, hp, hr, no, no'⟩, reads_bind.mpr ⟨x, found, reads_pure.mpr rfl⟩⟩
 
 end Wasm.Text

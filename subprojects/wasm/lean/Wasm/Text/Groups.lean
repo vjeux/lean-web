@@ -214,6 +214,20 @@ theorem value_whole {I : IdCtxt} {us : List String} {t : ValType} (g : Spec.Tval
         subst single
         exact .inl ⟨w, rfl, h, by rintro rfl; exact absurd (short_letter g) (by decide)⟩
 
+/-- An index is one token. -/
+theorem index_words {names : List (Option Name)} {us : List String} {x : Idx} (g : Spec.Tidx_ names us x) : ∃ w, us = [w] ∧ w ≠ "(" ∧ w ≠ ")" := by
+  cases g with
+  | u32 g => cases g with
+    | nothing g => obtain ⟨g⟩ := g; obtain ⟨_, _, e, _⟩ := uN_head g; cases e
+    | token _ g =>
+      obtain ⟨g⟩ := g
+      obtain ⟨d, cs, e, digit⟩ := uN_head g
+      have plain := digit_plain digit
+      exact ⟨_, rfl, by rintro rfl; cases e; exact plain.2.2.1 rfl, by rintro rfl; cases e; exact plain.2.2.2 rfl⟩
+  | id g _ => cases g with
+    | nothing g => obtain ⟨_, ⟨e, _⟩ | ⟨u, e, _⟩⟩ := id_iff.mp g <;> cases e
+    | token _ g => exact ⟨_, rfl, id_word g⟩
+
 theorem index_unique {names : List (Option Name)} (once : Once names) {t : String} {x y : Idx} (hx : Spec.Tidx_ names [t] x) (hy : Spec.Tidx_ names [t] y) : x = y := by
   have number {x : Idx} (h : Lexeme Spec.Tu32 [t] x) : nat? t.toList = some x.toNat := by cases h with | token _ g => obtain ⟨g⟩ := g; exact uN_iff.mp g
   have name {nm : Name} (h : Lexeme Spec.Tid [t] nm) : Spec.Tid t.toList nm := by cases h with | token _ g => exact g
@@ -454,7 +468,7 @@ theorem field_no_id {I : IdCtxt} {t : String} {nm : Name} {b : FieldType} (h : S
 /-! ## The reader -/
 
 /-- What `allOf` takes: one thing after the other, up to the end. -/
-theorem allOf_iff {read : List Node → P (β × List Node)} {G : List String → β → Prop} (steady : ∀ ns, Steady (read ns)) (reads : ∀ {ns rest : List Node} {b : β}, OkAll ns → (Reads (read ns) (b, rest) ↔ ∃ n, ns = n :: rest ∧ G n.words b))
+theorem allOf_iff {read : List Node → P (β × List Node)} {G : List String → β → Prop} (reads : ∀ {ns rest : List Node} {b : β}, OkAll ns → (Reads (read ns) (b, rest) ↔ ∃ n, ns = n :: rest ∧ G n.words b))
     {fuel : Nat} {acc bs : List β} {ns : List Node} (ok : OkAll ns) (enough : ns.length ≤ fuel) :
     Reads (allOf read fuel acc ns) bs ↔ ∃ more, bs = acc.reverse ++ more ∧ ns.length = more.length ∧ ∀ n b, (n, b) ∈ List.zip ns more → G n.words b := by
   induction ns generalizing fuel acc bs with
@@ -469,7 +483,7 @@ theorem allOf_iff {read : List Node → P (β × List Node)} {G : List String �
     | zero => simp at enough
     | succ k =>
       have e : allOf read (k + 1) acc (n :: ns) = read (n :: ns) >>= fun p => allOf read k (p.1 :: acc) p.2 := rfl
-      rw [e, reads_bind (steady _)]
+      rw [e, reads_bind]
       constructor
       · rintro ⟨⟨b, rest⟩, h, h'⟩
         obtain ⟨_, e, g⟩ := (reads ok).mp h
@@ -485,11 +499,6 @@ theorem allOf_iff {read : List Node → P (β × List Node)} {G : List String �
         | nil => cases same
         | cons b more =>
           refine ⟨(b, ns), (reads ok).mpr ⟨n, rfl, each n b (by simp)⟩, (ih ok.2 (by simpa using enough)).mpr ⟨more, by simp, by simpa using same, fun n' b' h => each n' b' (by simp [h])⟩⟩
-
-theorem steady_allOf {read : List Node → P (β × List Node)} (steady : ∀ ns, Steady (read ns)) {fuel : Nat} {acc : List β} {ns : List Node} : Steady (allOf read fuel acc ns) := by
-  induction fuel generalizing acc ns with
-  | zero => cases ns with | nil => exact steady_pure | cons => exact steady_unexpected
-  | succ k ih => cases ns with | nil => exact steady_pure | cons => exact (steady _).bind fun _ => ih
 
 theorem id_first {ns rest : List Node} {nm : Name} (ok : OkAll ns) : id? ns = (some nm, rest) ↔ ∃ t, ns = .atom t :: rest ∧ Spec.Tid t.text.toList nm := by
   constructor
@@ -526,19 +535,8 @@ theorem groups_step {word : String} {read : List Node → P (β × List Node)} {
       | (some x, inside) => read inside >>= fun p => done p.2 >>= fun _ => groups word read k ((p.1, some x) :: acc) rest
       | (none, inside) => allOf read inside.length [] inside >>= fun ts => groups word read k ((ts.map (·, none)).reverse ++ acc) rest := rfl
 
-theorem steady_groups {word : String} {read : List Node → P (β × List Node)} (steady : ∀ ns, Steady (read ns)) {fuel : Nat} {acc : List (β × Option Name)} {ns : List Node} : Steady (groups word read fuel acc ns) := by
-  induction fuel generalizing acc ns with
-  | zero => exact steady_pure
-  | succ k ih =>
-    rw [groups_step]
-    split
-    · exact steady_pure
-    · split
-      · exact (steady _).bind fun _ => steady_done.bind fun _ => ih
-      · exact (steady_allOf steady).bind fun _ => ih
-
 /-- spec 016 FR2: groups are read as their grammars have them, each with its name or without one, up to where none of them follows. -/
-theorem groups_iff {word : String} (letter : (word.toList.head?.any fun c => 'a' ≤ c && c ≤ 'z') = true) {read : List Node → P (β × List Node)} {G : List String → β → Prop} (steady : ∀ ns, Steady (read ns))
+theorem groups_iff {word : String} (letter : (word.toList.head?.any fun c => 'a' ≤ c && c ≤ 'z') = true) {read : List Node → P (β × List Node)} {G : List String → β → Prop}
     (reads : ∀ {ns rest : List Node} {b : β}, OkAll ns → (Reads (read ns) (b, rest) ↔ ∃ n, ns = n :: rest ∧ G n.words b)) (one : ∀ {us : List String} {b : β}, G us b → Whole us)
     (noId : ∀ {t : String} {nm : Name} {b : β}, Spec.Tid t.toList nm → ¬G [t] b) {fuel : Nat} {acc ps : List (β × Option Name)} {ns rest : List Node} (ok : OkAll ns) (enough : ns.length ≤ fuel) :
     Reads (groups word read fuel acc ns) (ps, rest) ↔ ∃ ms more, ns = ms ++ rest ∧ ps = acc.reverse ++ more ∧ Grouped word G (wordsOf ms) more ∧ group? word rest = none := by
@@ -568,8 +566,8 @@ theorem groups_iff {word : String} (letter : (word.toList.head?.any fun c => 'a'
         split at h
         · next x inside' hid =>
           obtain ⟨t, rfl, g⟩ := (id_first oki).mp hid
-          obtain ⟨⟨b, r⟩, h, h'⟩ := (reads_bind (steady _)).mp h
-          obtain ⟨_, h₁, h₂⟩ := (reads_bind steady_done).mp h'
+          obtain ⟨⟨b, r⟩, h, h'⟩ := reads_bind.mp h
+          obtain ⟨_, h₁, h₂⟩ := reads_bind.mp h'
           obtain rfl : r = [] := reads_done.mp h₁
           obtain ⟨n', e, g'⟩ := (reads oki.2).mp h
           subst e
@@ -582,8 +580,8 @@ theorem groups_iff {word : String} (letter : (word.toList.head?.any fun c => 'a'
             have := id_rest (ns := inside) (by rw [hid])
             rw [hid] at this; exact (Prod.mk.inj this).2
           subst e
-          obtain ⟨ts, h, h'⟩ := (reads_bind (steady_allOf steady)).mp h
-          obtain ⟨bs, e, same, each⟩ := (allOf_iff steady reads oki (Nat.le_refl _)).mp h
+          obtain ⟨ts, h, h'⟩ := reads_bind.mp h
+          obtain ⟨bs, e, same, each⟩ := (allOf_iff reads oki (Nat.le_refl _)).mp h
           obtain rfl : ts = bs := by simpa using e
           obtain ⟨ms, more, rfl, rfl, g'', none_⟩ := (ih okr shorter).mp h'
           refine ⟨n :: ms, ts.map (·, none) ++ more, rfl, by simp, ?_, none_⟩
@@ -627,7 +625,7 @@ theorem groups_iff {word : String} (letter : (word.toList.head?.any fun c => 'a'
           | cons n b' =>
             obtain ⟨_, e⟩ := whole_cut (x := wordsOf b') (y := []) (node_is_whole okb.1) whole (by simp [wordsOf])
             rw [no_words e]; exact ⟨n, rfl⟩
-        refine (reads_bind (steady _)).mpr ⟨(b, []), (reads okb).mpr ⟨n, rfl, by simpa [wordsOf, ← eb] using g⟩, (reads_bind steady_done).mpr ⟨(), reads_done.mpr rfl, ?_⟩⟩
+        refine reads_bind.mpr ⟨(b, []), (reads okb).mpr ⟨n, rfl, by simpa [wordsOf, ← eb] using g⟩, reads_bind.mpr ⟨(), reads_done.mpr rfl, ?_⟩⟩
         exact (ih (okAll_append.mpr ⟨ok₂, okr⟩) size).mpr ⟨ms₂, vs, rfl, by simp, by rw [e₂]; exact h, none_⟩
       | @plain uss bs rest' vs same each h =>
         have wholes := all_whole one same each
@@ -656,7 +654,7 @@ theorem groups_iff {word : String} (letter : (word.toList.head?.any fun c => 'a'
               | nil => cases same
               | cons b bs => exact absurd (each [t.text] b (by simp)) (noId g)
         simp only [noId]
-        refine (reads_bind (steady_allOf steady)).mpr ⟨bs, (allOf_iff steady reads oki (Nat.le_refl _)).mpr ⟨bs, by simp, by rw [← same, words]; simp, fun n b h' => ?_⟩, ?_⟩
+        refine reads_bind.mpr ⟨bs, (allOf_iff reads oki (Nat.le_refl _)).mpr ⟨bs, by simp, by rw [← same, words]; simp, fun n b h' => ?_⟩, ?_⟩
         · obtain ⟨i, hi, e⟩ := List.mem_iff_getElem.mp h'
           simp only [List.getElem_zip, Prod.mk.injEq] at e
           rw [List.length_zip] at hi
@@ -664,12 +662,10 @@ theorem groups_iff {word : String} (letter : (word.toList.head?.any fun c => 'a'
           simp [words, e.1, e.2]
         · exact (ih (okAll_append.mpr ⟨ok₂, okr⟩) size).mpr ⟨ms₂, vs, rfl, by simp, by rw [e₂]; exact h, none_⟩
 
-theorem steady_fieldtype {s : Scope} {ns : List Node} : Steady (fieldtype s ns) := (steady_mutable fun _ => steady_storagetype).bind fun _ => steady_pure
-
 /-- spec 016 FR2: parameters, or other groups of value types. -/
 theorem values_iff {word : String} (letter : (word.toList.head?.any fun c => 'a' ≤ c && c ≤ 'z') = true) {s : Scope} {I : IdCtxt} (same : s.types = I.TYPES) (once : Once I.TYPES) {ps : List (ValType × Option Name)} {ns rest : List Node} (ok : OkAll ns) :
     Reads (groups word (valtype s) ns.length [] ns) (ps, rest) ↔ ∃ ms, ns = ms ++ rest ∧ Grouped word (Spec.Tvaltype_ I) (wordsOf ms) ps ∧ group? word rest = none := by
-  rw [groups_iff letter (fun _ => steady_valtype) (fun ok => valtype_iff same once ok) value_whole value_no_id ok (Nat.le_refl _)]
+  rw [groups_iff letter (fun ok => valtype_iff same once ok) value_whole value_no_id ok (Nat.le_refl _)]
   constructor
   · rintro ⟨ms, more, e, rfl, g, none_⟩; exact ⟨ms, e, by simpa using g, none_⟩
   · rintro ⟨ms, e, g, none_⟩; exact ⟨ms, ps, e, by simp, g, none_⟩
@@ -677,7 +673,7 @@ theorem values_iff {word : String} (letter : (word.toList.head?.any fun c => 'a'
 /-- spec 016 FR2: the fields of a structure. -/
 theorem fields_iff {s : Scope} {I : IdCtxt} (same : s.types = I.TYPES) (once : Once I.TYPES) {ps : List (FieldType × Option Name)} {ns rest : List Node} (ok : OkAll ns) :
     Reads (groups "field" (fieldtype s) ns.length [] ns) (ps, rest) ↔ ∃ ms, ns = ms ++ rest ∧ Grouped "field" (Spec.Tfieldtype_ I) (wordsOf ms) ps ∧ group? "field" rest = none := by
-  rw [groups_iff (by decide) (fun _ => steady_fieldtype) (fun ok => fieldtype_iff same once ok) field_whole field_no_id ok (Nat.le_refl _)]
+  rw [groups_iff (by decide) (fun ok => fieldtype_iff same once ok) field_whole field_no_id ok (Nat.le_refl _)]
   constructor
   · rintro ⟨ms, more, e, rfl, g, none_⟩; exact ⟨ms, e, by simpa using g, none_⟩
   · rintro ⟨ms, e, g, none_⟩; exact ⟨ms, ps, e, by simp, g, none_⟩

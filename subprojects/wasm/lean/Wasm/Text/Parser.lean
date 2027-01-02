@@ -1,11 +1,11 @@
+import Wasm.Text.Inserted
 import Wasm.Text.Instructions
 
 /-!
 # The modules of a text
 
-Names are found in three steps, since a module can use what it declares later: a first one goes over all declarations and collects the names of each kind; a second one reads the types, from whose
-definitions type uses take their parameters; a third one reads everything else in its order. It does so twice: a type use without an index can add a type at the end, and one before it can name that type by its index
-(spec 016 FR2).
+A module can use what it declares later, so it is read in four steps: the first one collects the names of each kind from all declarations; the second one reads the types; the third one inserts a type at the end for each type use
+without an index that needs one; and the fourth one reads everything else in its order, where every type is there (spec 016 FR2).
 -/
 
 namespace Wasm.Text
@@ -70,13 +70,16 @@ where
     | _ :: .atom _ :: _ => false
     | _ => true
 
+/-- What stands in `(type …)`. -/
+def typeNode : Node → Option (List Node)
+  | .list _ (.atom ⟨"type", .word, _⟩ :: nodes) => some nodes
+  | _ => none
+
 /-- The definitions of types in a declaration, `(type …)` or `(rec …)`. -/
 def typedefs (d : Declaration) : List (List Node) :=
   match d.word with
   | "type" => [d.nodes]
-  | "rec" => d.nodes.filterMap fun
-    | .list _ (.atom ⟨"type", .word, _⟩ :: nodes) => some nodes
-    | _ => none
+  | "rec" => d.nodes.filterMap typeNode
   | _ => []
 
 /-- The names that a declaration adds. A table or a memory with its contents adds a segment, too. -/
@@ -91,8 +94,8 @@ def Scope.add (s : Scope) (d : Declaration) : Scope :=
     | _ => s
   match d.word with
   | "type" | "rec" => (typedefs d).foldl (init := s) fun s nodes =>
-    let (name, rest) := id? nodes
-    { s with types := name :: s.types, fields := fieldNames (rest.length + 8) rest :: s.fields }
+    let (name, _) := id? nodes
+    { s with types := name :: s.types }
   | "import" => match d.nodes with
     | [_, _, .list _ (.atom ⟨word, .word, _⟩ :: inside)] => ofKind s word (id? inside).1
     | _ => s
@@ -107,7 +110,7 @@ def Scope.add (s : Scope) (d : Declaration) : Scope :=
 /-- All names, in the order of the declarations. No name may be there twice in one kind. -/
 def scopeOf (ds : List Declaration) : P Scope := do
   let s := ds.foldl Scope.add ({} : Scope)
-  let s : Scope := ⟨s.types.reverse, s.tags.reverse, s.globals.reverse, s.mems.reverse, s.tables.reverse, s.funcs.reverse, s.datas.reverse, s.elems.reverse, s.fields.reverse⟩
+  let s : Scope := ⟨s.types.reverse, s.tags.reverse, s.globals.reverse, s.mems.reverse, s.tables.reverse, s.funcs.reverse, s.datas.reverse, s.elems.reverse, [], #[]⟩
   let source := (ds.getLast?.map (·.source)).getD []
   unique "type" s.types source
   unique "tag" s.tags source
@@ -117,16 +120,38 @@ def scopeOf (ds : List Declaration) : P Scope := do
   unique "function" s.funcs source
   unique "data segment" s.datas source
   unique "element segment" s.elems source
-  s.fields.forM fun names => unique "field" names source
   pure s
 
-/-- The recursive type of a declaration of types. Its definitions are there from then on. -/
-def recursive (s : Scope) (d : Declaration) : P RecType := do
-  if d.word = "rec" ∧ (typedefs d).length ≠ d.nodes.length then unexpected (d.nodes.filter fun n => (group? "type" [n]).isNone)
+/-- The recursive type of a declaration of types, with the names of the fields of each of its definitions. -/
+def recursive (s : Scope) (d : Declaration) : P (RecType × List (List (Option Name))) := do
+  if d.word = "rec" ∧ (typedefs d).length ≠ d.nodes.length then unexpected (d.nodes.filter fun n => (typeNode n).isNone)
   let sts ← (typedefs d).mapM fun nodes => subtype s (id? nodes).2
-  let rt : RecType := .REC sts
-  modify fun t => { t with defs := t.defs ++ (List.range sts.length).toArray.map fun i => some (.DEF rt i) }
-  pure rt
+  few sts [.list d.source []]
+  pure (.REC (sts.map (·.1)), sts.map (·.2))
+
+/-- The definitions of a recursive type. -/
+def definitions : RecType → List (Option DefType)
+  | .REC sts => (List.range sts.length).map fun i => some (.DEF (.REC sts) i)
+
+/-- The type use in front of these nodes, if it has no index. -/
+def useOf (nodes : List Node) : List Use := if (group? "type" nodes).isSome then [] else [(false, nodes)]
+
+/-- What stands behind the inline exports and the inline import of a function or a tag. -/
+def behindDots : List Node → List Node
+  | [] => []
+  | n :: ns => if (group? "export" [n]).isSome ∨ (group? "import" [n]).isSome then behindDots ns else n :: ns
+
+/-- The type uses without an index of a declaration, in the order in which they appear once all abbreviations are expanded. -/
+def usesOf (d : Declaration) : List Use :=
+  match d.word with
+  | "type" | "rec" | "export" | "start" => []
+  | "import" => match d.nodes.getLast? with
+    | some (.list _ (.atom t :: inside)) => if t.text = "func" ∨ t.text = "tag" then useOf (behindId inside) else []
+    | _ => []
+  | "func" | "tag" =>
+    let rest := behindDots (behindId d.nodes)
+    (usesAll (useOf rest) rest).reverse
+  | _ => (usesAll [] d.nodes).reverse
 
 /-! ## The other declarations -/
 
@@ -321,7 +346,7 @@ def Parts.add (s : Scope) (p : Parts) (d : Declaration) : P Parts := do
       | _ => do
         let (x, params, more) ← typeuse s rest
         let (ls, body) ← locals s more
-        countable x (ls.map (·.2)) d.source
+        countable s x (ls.map (·.2)) d.source
         let names := params ++ ls.map (·.2)
         unique "local" names d.source
         let e ← expr ⟨s, names, []⟩ body
@@ -332,20 +357,16 @@ def moduleOf (nodes : List Node) : P Module := do
   let ds := (← (← nodes.mapM declaration).mapM writtenOut).flatten
   let s ← scopeOf ds
   let types ← (ds.filter fun d => d.word = "type" ∨ d.word = "rec").mapM (recursive s)
-  let there := (← get).defs.size
-  let _ ← ds.foldlM (Parts.add s) ({} : Parts)
-  modify fun t => { t with settled := true }
+  let fields := (types.map (·.2)).flatten
+  fields.forM fun names => unique "field" names ((ds.getLast?.map (·.source)).getD [])
+  let written := (types.flatMap fun t => definitions t.1).toArray
+  let defs := insertTypes s written (ds.flatMap usesOf)
+  let s := { s with fields, defs }
   let p ← ds.foldlM (Parts.add s) ({} : Parts)
-  let added := ((← get).defs.toList.drop there).filterMap fun
+  let added := (defs.toList.drop written.size).filterMap fun
     | some (.DEF rt _) => some rt
     | none => none
-  pure (.MODULE ((types ++ added).map .TYPE) p.imports.reverse p.tags.reverse p.globals.reverse p.mems.reverse p.tables.reverse p.funcs.reverse p.datas.reverse p.elems.reverse p.start p.exports.reverse)
-
-/-- What a reader answers, without the types that it kept. -/
-def P.answer {α : Type} (p : P α) : Except Fault α :=
-  match p.run {} with
-  | .ok a _ => .ok a
-  | .error e _ => .error e
+  pure (.MODULE ((types.map (·.1) ++ added).map .TYPE) p.imports.reverse p.tags.reverse p.globals.reverse p.mems.reverse p.tables.reverse p.funcs.reverse p.datas.reverse p.elems.reverse p.start p.exports.reverse)
 
 /-- Of two mistakes the one that comes first in the text. What is wrong with names shows only once all of it is read, so a word that no grammar has comes before that. -/
 def firstMistake {α : Type} (nodes : List Node) (answer : Except Fault α) : Except Fault α :=
@@ -362,8 +383,8 @@ def moduleOfAll (nodes : List Node) : Except Fault (Option Name × Module) :=
   match nodes with
   | [.list _ (.atom ⟨"module", .word, _⟩ :: inside)] =>
     let (name, rest) := id? inside
-    firstMistake rest (P.answer (do pure (name, ← moduleOf rest)))
-  | nodes => firstMistake nodes (P.answer (do pure (none, ← moduleOf nodes)))
+    firstMistake rest (do pure (name, ← moduleOf rest))
+  | nodes => firstMistake nodes (do pure (none, ← moduleOf nodes))
 
 /-! ## With some proposals on -/
 

@@ -69,10 +69,10 @@ structure State where
 /-- A value that a script writes. -/
 def value : Node → Except Fault Val
   | .list source inside => match inside with
-    | [.atom ⟨"ref.extern", _, _⟩, n] => (P.answer (natural 32 [n])).map fun (n, _) => .REF_EXTERN (.REF_HOST_ADDR n.toNat)
-    | [.atom ⟨"ref.host", _, _⟩, n] => (P.answer (natural 32 [n])).map fun (n, _) => .REF_HOST_ADDR n.toNat
+    | [.atom ⟨"ref.extern", _, _⟩, n] => (natural 32 [n]).map fun (n, _) => .REF_EXTERN (.REF_HOST_ADDR n.toNat)
+    | [.atom ⟨"ref.host", _, _⟩, n] => (natural 32 [n]).map fun (n, _) => .REF_HOST_ADDR n.toNat
     | .atom ⟨"ref.null", _, _⟩ :: _ => .ok .REF_NULL_ADDR
-    | _ => match P.answer (oneFolded ⟨{}, [], []⟩ [.list source inside]) with
+    | _ => match oneFolded ⟨{}, [], []⟩ [.list source inside] with
       | .ok ([.CONST nt c], _) => .ok (.CONST nt c)
       | .ok ([.VCONST vt c], _) => .ok (.VCONST vt c)
       | .ok _ => .error ⟨.unexpectedToken "(", source⟩
@@ -196,7 +196,7 @@ def State.instantiate (st : State) (name : Option Name) (m : Module) : Begun :=
 def State.act (st : State) : Node → Begun
   | .list _ (.atom ⟨word, _, _⟩ :: rest) =>
     let (id, rest) := id? rest
-    match P.answer (Text.name rest), st.instance? id with
+    match Text.name rest, st.instance? id with
     | .ok (name, arguments), some i => match st.exported i name, word with
       | some (.FUNC a), "invoke" => match arguments.mapM value with
         | .error e => .over st (.broken e.why.text)
@@ -234,7 +234,7 @@ def State.begin (st : State) : Node → Begun
         | .ok m, .ok _ =>
           let st := { st with modules := (d.name, m) :: st.modules }
           if d.only then .over st .done else st.instantiate d.name m
-    | "register" => match P.answer (Text.name plain) with
+    | "register" => match Text.name plain with
       | .ok (name, rest) => match st.instance? (id? rest).1 with
         | some i => .over { st with registered := (name, i) :: st.registered } .done
         | none => .over st (.broken "no module has an instance of this name")
