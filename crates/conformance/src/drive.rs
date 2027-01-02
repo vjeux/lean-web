@@ -545,30 +545,55 @@ struct Alike<'a, R> {
     left: VecDeque<(&'a (Key, R), Option<f64>)>,
     /// How long all of them took the last time, in seconds.
     took: f64,
-    /// How many runners have begun with it and go on with it.
+    /// How many runners have begun with it and go on with it, and how many of these are at their first run.
     runners: usize,
-    /// How long the first run of a runner took here, in seconds, the shortest of these; and how many others there were, and how long all of those took.
+    beginning: usize,
+    /// How long the first run of a runner took here, in seconds, the shortest of these, and as long as none is over the longest run of the last time; and how many others there were, and how long all of those took.
     first: Option<f64>,
     others: (usize, f64),
 }
 
 impl<R> Default for Alike<'_, R> {
     fn default() -> Self {
-        Alike { left: VecDeque::new(), took: 0.0, runners: 0, first: None, others: (0, 0.0) }
+        Alike { left: VecDeque::new(), took: 0.0, runners: 0, beginning: 0, first: None, others: (0, 0.0) }
     }
 }
 
+/// So much of a beginning has one more runner to save, which makes it again, when nothing else is to be done.
+const WORTH: f64 = 0.1;
+
 impl<R> Alike<'_, R> {
-    /// Whether one more runner begins with it: when nobody has, or when those that are left take each runner longer than the beginning, as far as somebody knows. Each of these takes as long as the last time;
-    /// one that took as long as a beginning was one then, and that and one that nobody knows take as long as the others here do on average.
-    fn is_worth(&self) -> bool {
+    /// How long the beginning took the last time, as far as somebody knows: the longest of several had it.
+    fn beginning_before(&self) -> Option<f64> {
+        let known: Vec<f64> = self.left.iter().filter_map(|(_, took)| *took).collect();
+        known.iter().copied().max_by(f64::total_cmp).filter(|_| known.len() > 1)
+    }
+
+    /// How many seconds sooner all of them are over with one more runner, which begins with it now, as far as somebody knows; for ever when nobody has begun. Each of those that are left takes as long as the last time,
+    /// but one that took nearly as long as a beginning was one then, and that and one that nobody knows take as long as the others here do on average.
+    fn saves(&self) -> f64 {
+        if self.runners == 0 {
+            return f64::INFINITY;
+        }
+        let Some(first) = self.first else { return 0.0 };
         let (count, seconds) = self.others;
         let usual = if count > 0 { seconds / count as f64 } else { 0.0 };
-        let of_all = |first: f64| -> f64 {
-            self.left.iter().map(|(_, took)| took.filter(|took| *took < first).unwrap_or(usual)).sum()
+        let left: f64 =
+            self.left.iter().map(|(_, took)| took.filter(|took| *took < first / 2.0).unwrap_or(usual)).sum();
+        // Those that are at their first run are taken to have all of it before them.
+        let (ready, beginning) = ((self.runners - self.beginning) as f64, self.beginning as f64);
+        let over = |beginning: f64| match ready > 0.0 && left <= ready * first {
+            true => left / ready,
+            false => (left + beginning * first) / (ready + beginning),
         };
-        let is_enough = |first: f64| of_all(first) / (self.runners + 1) as f64 > first;
-        !self.left.is_empty() && (self.runners == 0 || self.first.is_some_and(is_enough))
+        over(beginning) - over(beginning + 1.0)
+    }
+
+    /// Whether one more runner begins with it: when nobody has, or when that saves enough.
+    fn is_worth(&self) -> bool {
+        !self.left.is_empty()
+            && (self.runners == 0
+                || self.first.is_some_and(|first| self.saves() >= WORTH * first && self.saves() > 0.0))
     }
 }
 
@@ -666,7 +691,7 @@ impl<'a, R> Queue<'a, R> {
     }
 
     /// Where the next one is that is no long run: among those that begin with what the runner keeps; or else where most time went the last time, with one of those that nobody has begun with or one that begins
-    /// with nothing; or where enough is left for one more runner, most of it for each.
+    /// with nothing; or where one more runner saves most.
     fn place(&self, on: Option<&str>) -> Option<(Place, &'a (Key, R))> {
         let of =
             |(what, own): (&String, &Alike<'a, R>)| Some((Place::Alike(what.clone()), own.left.front()?.0));
@@ -682,7 +707,7 @@ impl<'a, R> Queue<'a, R> {
             (_, Some((run, _))) => Some((Place::Other, *run)),
             (_, None) => {
                 let worth = self.alike.iter().filter(|(_, own)| own.is_worth());
-                worth.max_by_key(|(_, own)| own.left.len() / (own.runners + 1)).and_then(of)
+                worth.max_by(|(_, a), (_, b)| a.saves().total_cmp(&b.saves())).and_then(of)
             }
         }
     }
@@ -700,9 +725,17 @@ impl<'a, R> Queue<'a, R> {
         if let Some(own) = self.alike.get_mut(&what) {
             own.left.pop_front();
             own.runners += usize::from(begins);
+            own.beginning += usize::from(begins);
         }
         *on = Some(what);
         begins
+    }
+
+    /// The first run of a runner is over, however it has ended.
+    fn has_begun(&mut self, on: &Option<String>) {
+        if let Some(own) = on.as_ref().and_then(|what| self.alike.get_mut(what)) {
+            own.beginning = own.beginning.saturating_sub(1);
+        }
     }
 
     /// The runner of a thread is gone, or begins with something else.
@@ -809,6 +842,7 @@ fn execute<S: Runs>(
             }
         }
     }
+    alike.values_mut().for_each(|own| own.first = own.beginning_before());
     let queue = Mutex::new(Queue {
         slow: slow.iter().map(|run| (*run, expected_of(run))).collect(),
         others: alone,
@@ -895,6 +929,9 @@ fn execute<S: Runs>(
             let is_one_of_them = suite.begins_with(&planned.1) == on;
             let ended = one(&mut worker, planned, place)?;
             let mut queue = queue.lock().expect("no thread panicked");
+            if begins {
+                queue.has_begun(&on);
+            }
             match ended {
                 Ok(seconds) if is_one_of_them => queue.took(&on, begins, seconds),
                 Ok(_) => {}
@@ -1357,32 +1394,35 @@ mod tests {
         assert_eq!(ask(&mut one, &mut queue), "r00 begins");
         // Somebody is at it, so the next one has what begins with nothing, and then the other script.
         assert_eq!((ask(&mut two, &mut queue), two.as_deref()), ("r30".to_string(), None));
+        queue.has_begun(&one);
         queue.took(&one, true, 10.0);
         assert_eq!(ask(&mut one, &mut queue), "r01");
         for i in 31..40 {
             assert_eq!(ask(&mut two, &mut queue), format!("r{i}"));
         }
         assert_eq!(ask(&mut two, &mut queue), "r20 begins");
-        // The beginning took 10 s, and each of the 18 that are left half a second: nobody else begins with them. With two seconds each of both would have 18.
+        // The beginning took 10 s, and each of the 18 that are left half a second: nobody else begins with them, for they are over before. With two seconds each they take one runner 36 s, and two of them 23.
         let mut three = None;
         queue.took(&one, false, 0.5);
         assert_eq!(ask(&mut three, &mut queue), "waits");
         queue.took(&one, false, 3.5);
         assert_eq!((ask(&mut three, &mut queue), three.as_deref()), ("r02 begins".to_string(), Some("long")));
-        // A third one would have 11 s, and a fourth 8.
+        // With a third one all of it is over after 18 s and not 22, with a fourth after 15.5 and with a fifth after 14; and one more would save less than a tenth of its beginning.
         let (mut four, mut five) = (None, None);
-        assert_eq!(
-            (ask(&mut four, &mut queue), ask(&mut five, &mut queue)),
-            ("r03 begins".to_string(), "waits".to_string())
-        );
+        assert_eq!(ask(&mut four, &mut queue), "r03 begins");
+        let more = ["r04 begins", "r05 begins", "waits"].map(|what| (what, ask(&mut None, &mut queue)));
+        assert!(more.iter().all(|(what, said)| what == said), "{more:?}");
         // Whoever is over with one script goes to another one that is worth it, and a runner that was stopped has nothing of what it had begun with.
         for i in 21..30 {
             assert_eq!(ask(&mut two, &mut queue), format!("r{i}"));
         }
         assert_eq!((ask(&mut two, &mut queue), two), ("waits".to_string(), None));
-        queue.leaves(&mut four);
-        assert_eq!(ask(&mut five, &mut queue), "r04 begins");
-        for i in 5..20 {
+        for on in [&mut four, &mut Some("long".to_string()), &mut Some("long".to_string())] {
+            queue.has_begun(on);
+            queue.leaves(on);
+        }
+        assert_eq!(ask(&mut five, &mut queue), "r06 begins");
+        for i in 7..20 {
             assert_eq!(ask(&mut one, &mut queue), format!("r{i:02}"));
         }
         assert_eq!(ask(&mut one, &mut queue), "waits");
@@ -1400,11 +1440,54 @@ mod tests {
                 .collect(),
             took: 0.0,
             runners,
+            beginning: 0,
             first: Some(10.0),
             others: (2, 23.0),
         };
-        assert!(of(5, 433).is_worth() && of(20, 433).is_worth() && !of(30, 433).is_worth());
-        assert!(!of(1, 30).is_worth() && of(0, 30).is_worth());
+        assert!(of(5, 433).is_worth() && of(11, 433).is_worth() && !of(12, 433).is_worth());
+        assert!(of(1, 30).is_worth() && !of(1, 20).is_worth() && of(0, 20).is_worth());
+    }
+
+    /// spec 004 FR10: where somebody has run them before, as many runners begin with the same at once as it takes to be over soon, and nobody waits until the first one is through with the beginning. Each file of WebGPU's suite takes 73 s to load, and then its cases went one after
+    /// the other: a landing waited 260 s for 221 of them with 3.8 of 32 processors busy (Jan 2 2027).
+    #[test]
+    fn runners_begin_at_once_where_it_is_over_sooner() {
+        let files = [("scopes", 46, 3.65), ("javascript", 93, 1.72), ("labels", 19, 2.5), ("submit", 3, 1.7)];
+        let names: Vec<(&str, Vec<(Key, ())>)> = files
+            .iter()
+            .map(|(file, count, _)| {
+                (*file, (0..=*count).map(|i| ((format!("{file}{i}"), Mode::Only), ())).collect())
+            })
+            .collect();
+        let of = |known: bool| -> Queue<'_, ()> {
+            let alike = names.iter().zip(files).map(|((file, runs), (.., each))| {
+                let mut own = Alike::default();
+                for (i, run) in runs.iter().enumerate() {
+                    own.left.push_back((run, known.then_some(if i == 0 { 75.0 } else { each })));
+                }
+                own.took = own.left.iter().filter_map(|(_, took)| *took).sum();
+                own.first = own.beginning_before();
+                (file.to_string(), own)
+            });
+            Queue {
+                slow: VecDeque::new(),
+                others: VecDeque::new(),
+                alike: alike.collect(),
+                shares: None,
+                going: 0,
+            }
+        };
+        let room = Room::new(u64::MAX);
+        let began = |mut queue: Queue<'_, ()>| -> Vec<usize> {
+            let mut all: Vec<Option<String>> = vec![None; 32];
+            for on in &mut all {
+                queue.next(&room, on);
+            }
+            files.iter().map(|(file, ..)| all.iter().flatten().filter(|on| on == file).count()).collect()
+        };
+        assert_eq!(began(of(true)), [5, 5, 3, 1]);
+        // Of what nobody has run nobody knows how long the beginning takes.
+        assert_eq!(began(of(false)), [1, 1, 1, 1]);
     }
 
     /// spec 004 FR10: the runs of a suite without long ones share the memory by what each had the last time, and not by what it may have, and those that took long the last time start first. So do long runs, and when the others are over they have more.
