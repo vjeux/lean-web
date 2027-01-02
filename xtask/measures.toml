@@ -684,7 +684,7 @@ lean = ["JpegXl"]
 "images/jxl" = "files that a program writes with every way of coding: trees, predictors, transforms and palettes of modular images, every transform of cosines, passes, groups, orders and tables of its own, filters, patches, splines, noise, upsampling, blending and animation, whole and damaged, in Chromium's decoder"
 
 [h273]
-lean = ["Raster.CodePoints", "Raster.CodePointsTest"]
+lean = ["Raster.CodePoints", "Raster.CodePointsTest", "Raster.Luma", "Raster.LumaTest", "Raster.Signals", "Raster.SignalsTest"]
 suites = "none: the ITU publishes no tests of it"
 
 [h273.comparisons]

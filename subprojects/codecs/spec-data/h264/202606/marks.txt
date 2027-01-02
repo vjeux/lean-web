@@ -577,7 +577,7 @@
 5.7/20 Codecs.H264.InverseRasterScan
 5.7/21 Codecs.H264.FilmGrain.ln
 5.7/22 Codecs.H264.bits_for
-5.7/23 Codecs.H264.Color.Meaning.curve?, Raster.Coded.number
+5.7/23 Raster.Signals.Meaning.curve?, Raster.Coded.number
 5.7/25 Codecs.Notation.primitive
 5.7/26 Codecs.Notation.primitive
 5.7/27 Codecs.Notation.primitive
@@ -4793,10 +4793,10 @@ E.2.1/19 reader
 E.2.1/20 reader
 E.2.1/22 reader
 E.2.1/24 reader
-E.2.1/25 Codecs.H264.colorsSaid, Codecs.H264.Color.Meaning
-E.2.1/28 Codecs.H264.colorsSaid, Codecs.H264.Color.Meaning
-E.2.1/30 Raster.Primaries.ofCode?, Codecs.H264.Color.Meaning.weights?
-E.2.1/31 Raster.Curve.ofCode?, Codecs.H264.Color.Meaning.hasNumber, Codecs.H264.Color.Meaning.curve?
+E.2.1/25 Codecs.H264.colorsSaid, Raster.Signals.Meaning
+E.2.1/28 Codecs.H264.colorsSaid, Raster.Signals.Meaning
+E.2.1/30 Raster.Primaries.ofCode?, Raster.Luma.weights?
+E.2.1/31 Raster.Curve.ofCode?, Raster.Signals.Meaning.hasNumber, Raster.Signals.Meaning.curve?
 E.2.1/32 Raster.Coded.joint, Raster.Curve.alphaOf
 E.2.1/33 Codecs.H264.Checked.vui_parameters
 E.2.1/34 Codecs.H264.Checked.vui_parameters
@@ -4805,10 +4805,10 @@ E.2.1/37 Codecs.H264.Checked.vui_parameters
 E.2.1/38 Codecs.H264.colorsSaid
 E.2.1/39 reader
 E.2.1/40 reader
-E.2.1/41 Raster.Curve.ofCode?, Codecs.H264.Color.Meaning.hasNumber, Codecs.H264.Color.Meaning.curve?
+E.2.1/41 Raster.Curve.ofCode?, Raster.Signals.Meaning.hasNumber, Raster.Signals.Meaning.curve?
 E.2.1/42 reader
 E.2.1/43 reader
-E.2.1/44 Codecs.H264.colorsSaid, Codecs.H264.Color.Meaning
+E.2.1/44 Codecs.H264.colorsSaid, Raster.Signals.Meaning
 E.2.1/45 Codecs.H264.Checked.vui_parameters
 E.2.1/46 Codecs.H264.Checked.vui_parameters
 E.2.1/47 Codecs.H264.Checked.vui_parameters
@@ -4819,153 +4819,153 @@ E.2.1/51 Codecs.H264.Checked.vui_parameters
 E.2.1/52 reader
 E.2.1/54 head
 E.2.1/55 reader
-E.2.1/56 Codecs.H264.Color.Meaning.samples?
-E.2.1/57 Codecs.H264.Color.Meaning.samples?
-E.2.1/58 Codecs.H264.Color.Meaning.samples?
-E.2.1/59 Codecs.H264.Color.prime, Codecs.H264.Color.signals?
+E.2.1/56 Raster.Signals.Meaning.samples?
+E.2.1/57 Raster.Signals.Meaning.samples?
+E.2.1/58 Raster.Signals.Meaning.samples?
+E.2.1/59 Raster.Signals.prime, Raster.Signals.signals?
 E.2.1/60 head
-E.2.1/61 Codecs.H264.Color.prime, Codecs.H264.Color.signals?
-E.2.1/62 Codecs.H264.Color.prime, Codecs.H264.Color.signals?
-E.2.1/63 Codecs.H264.Color.prime, Codecs.H264.Color.signals?
+E.2.1/61 Raster.Signals.prime, Raster.Signals.signals?
+E.2.1/62 Raster.Signals.prime, Raster.Signals.signals?
+E.2.1/63 Raster.Signals.prime, Raster.Signals.signals?
 E.2.1/64 head
-E.2.1/65 Codecs.H264.Color.Meaning.isWithin
-E.2.1/66 Codecs.H264.Color.Meaning.isWithin
-E.2.1/67 Codecs.H264.Color.signals?
+E.2.1/65 Raster.Signals.Meaning.isWithin
+E.2.1/66 Raster.Signals.Meaning.isWithin
+E.2.1/67 Raster.Signals.signals?
 E.2.1/68 head
-E.2.1/69 Codecs.H264.Color.cones
-E.2.1/70 Codecs.H264.Color.cones
-E.2.1/71 Codecs.H264.Color.cones
-E.2.1/72 Codecs.H264.Color.cones
-E.2.1/73 Codecs.H264.Color.cones
-E.2.1/74 Codecs.H264.Color.cones
-E.2.1/75 Codecs.H264.Color.cones
-E.2.1/76 Codecs.H264.Color.cones
+E.2.1/69 Raster.Signals.cones
+E.2.1/70 Raster.Signals.cones
+E.2.1/71 Raster.Signals.cones
+E.2.1/72 Raster.Signals.cones
+E.2.1/73 Raster.Signals.cones
+E.2.1/74 Raster.Signals.cones
+E.2.1/75 Raster.Signals.cones
+E.2.1/76 Raster.Signals.cones
 E.2.1/77 head
-E.2.1/78 Codecs.H264.Color.signals?
-E.2.1/79 Codecs.H264.Color.signals?
-E.2.1/80 Codecs.H264.Color.signals?
+E.2.1/78 Raster.Signals.signals?
+E.2.1/79 Raster.Signals.signals?
+E.2.1/80 Raster.Signals.signals?
 E.2.1/81 head
 E.2.1/82 head
 E.2.1/83 head
-E.2.1/84 Codecs.H264.Color.Meaning.colorDepth
+E.2.1/84 Raster.Luma.colorBits
 E.2.1/85 head
-E.2.1/86 Codecs.H264.Color.Meaning.colorDepth
+E.2.1/86 Raster.Luma.colorBits
 E.2.1/87 head
-E.2.1/88 Codecs.H264.Color.Meaning.colorDepth
+E.2.1/88 Raster.Luma.colorBits
 E.2.1/89 head
-E.2.1/90 Codecs.H264.Color.scaled
+E.2.1/90 Raster.Signals.scaled
 E.2.1/91 head
 E.2.1/92 head
 E.2.1/93 head
-E.2.1/94 Codecs.H264.Color.Meaning.samples?, Codecs.H264.Color.sample?
-E.2.1/95 Codecs.H264.Color.Meaning.samples?, Codecs.H264.Color.sample?
-E.2.1/96 Codecs.H264.Color.Meaning.samples?, Codecs.H264.Color.sample?
+E.2.1/94 Raster.Signals.Meaning.samples?, Raster.Signals.sample?
+E.2.1/95 Raster.Signals.Meaning.samples?, Raster.Signals.sample?
+E.2.1/96 Raster.Signals.Meaning.samples?, Raster.Signals.sample?
 E.2.1/97 head
-E.2.1/98 Codecs.H264.Color.scaled
-E.2.1/99 Codecs.H264.Color.scaled
-E.2.1/100 Codecs.H264.Color.scaled
+E.2.1/98 Raster.Signals.scaled
+E.2.1/99 Raster.Signals.scaled
+E.2.1/100 Raster.Signals.scaled
 E.2.1/101 reader
 E.2.1/102 reader
 E.2.1/103 head
 E.2.1/104 head
-E.2.1/105 Codecs.H264.Color.Meaning.samples?, Codecs.H264.Color.sample?
-E.2.1/106 Codecs.H264.Color.Meaning.samples?, Codecs.H264.Color.sample?
-E.2.1/107 Codecs.H264.Color.Meaning.samples?, Codecs.H264.Color.sample?
+E.2.1/105 Raster.Signals.Meaning.samples?, Raster.Signals.sample?
+E.2.1/106 Raster.Signals.Meaning.samples?, Raster.Signals.sample?
+E.2.1/107 Raster.Signals.Meaning.samples?, Raster.Signals.sample?
 E.2.1/108 head
-E.2.1/109 Codecs.H264.Color.scaled
-E.2.1/110 Codecs.H264.Color.scaled
-E.2.1/111 Codecs.H264.Color.scaled
+E.2.1/109 Raster.Signals.scaled
+E.2.1/110 Raster.Signals.scaled
+E.2.1/111 Raster.Signals.scaled
 E.2.1/112 reader
 E.2.1/113 reader
 E.2.1/114 Codecs.H264.Checked.vui_parameters
 E.2.1/115 Codecs.H264.colorsSaid
 E.2.1/116 Codecs.H264.Checked.vui_parameters
 E.2.1/117 head
-E.2.1/118 Codecs.H264.Color.Meaning.weights?
-E.2.1/119 Codecs.H264.Color.Meaning.weights?
-E.2.1/120 Codecs.H264.Color.Meaning.weights?
-E.2.1/121 Codecs.H264.Color.Meaning.weights?
-E.2.1/122 Codecs.H264.Color.Meaning.weights?
-E.2.1/123 Codecs.H264.Color.Meaning.weights?
-E.2.1/124 Codecs.H264.Color.Meaning.weights?
-E.2.1/125 Codecs.H264.Color.Meaning.weights?
-E.2.1/126 Codecs.H264.Color.Meaning.weights?
-E.2.1/127 Codecs.H264.Color.Meaning.weights?
-E.2.1/128 Codecs.H264.Color.Meaning.weights?
+E.2.1/118 Raster.Luma.weights?
+E.2.1/119 Raster.Luma.weights?
+E.2.1/120 Raster.Luma.weightsOf
+E.2.1/121 Raster.Luma.weightsOf
+E.2.1/122 Raster.Luma.weightsOf
+E.2.1/123 Raster.Luma.weightsOf
+E.2.1/124 Raster.Luma.weightsOf
+E.2.1/125 Raster.Luma.weightsOf
+E.2.1/126 Raster.Luma.weightsOf
+E.2.1/127 Raster.Luma.weightsOf
+E.2.1/128 Raster.Luma.weightsOf
 E.2.1/129 head
 E.2.1/130 head
-E.2.1/131 Codecs.H264.Color.lumaChroma?, Codecs.H264.Color.unlumaChroma?
-E.2.1/132 Codecs.H264.Color.lumaChroma?, Codecs.H264.Color.unlumaChroma?
-E.2.1/133 Codecs.H264.Color.lumaChroma?, Codecs.H264.Color.unlumaChroma?
+E.2.1/131 Raster.Signals.lumaChroma?, Raster.Signals.unlumaChroma?
+E.2.1/132 Raster.Signals.lumaChroma?, Raster.Signals.unlumaChroma?
+E.2.1/133 Raster.Signals.lumaChroma?, Raster.Signals.unlumaChroma?
 E.2.1/134 reader
 E.2.1/135 reader
 E.2.1/136 reader
 E.2.1/137 reader
 E.2.1/138 reader
 E.2.1/139 head
-E.2.1/140 Codecs.H264.Color.Meaning.samples?
-E.2.1/141 Codecs.H264.Color.Meaning.samples?
-E.2.1/142 Codecs.H264.Color.Meaning.samples?
+E.2.1/140 Raster.Signals.Meaning.samples?
+E.2.1/141 Raster.Signals.Meaning.samples?
+E.2.1/142 Raster.Signals.Meaning.samples?
 E.2.1/143 head
-E.2.1/144 Codecs.H264.Color.Meaning.samples?
-E.2.1/145 Codecs.H264.Color.Meaning.samples?
-E.2.1/146 Codecs.H264.Color.Meaning.samples?
+E.2.1/144 Raster.Signals.Meaning.samples?
+E.2.1/145 Raster.Signals.Meaning.samples?
+E.2.1/146 Raster.Signals.Meaning.samples?
 E.2.1/147 reader
 E.2.1/148 reader
 E.2.1/149 reader
 E.2.1/150 head
-E.2.1/151 Codecs.H264.Color.Meaning.color?
-E.2.1/152 Codecs.H264.Color.Meaning.color?
-E.2.1/153 Codecs.H264.Color.Meaning.color?
-E.2.1/154 Codecs.H264.Color.Meaning.color?
+E.2.1/151 Raster.Signals.Meaning.color?
+E.2.1/152 Raster.Signals.Meaning.color?
+E.2.1/153 Raster.Signals.Meaning.color?
+E.2.1/154 Raster.Signals.Meaning.color?
 E.2.1/155 head
-E.2.1/156 Codecs.H264.Color.Meaning.samples?
-E.2.1/157 Codecs.H264.Color.Meaning.samples?
-E.2.1/158 Codecs.H264.Color.Meaning.samples?
-E.2.1/159 Codecs.H264.Color.Meaning.samples?
+E.2.1/156 Raster.Signals.Meaning.samples?
+E.2.1/157 Raster.Signals.Meaning.samples?
+E.2.1/158 Raster.Signals.Meaning.samples?
+E.2.1/159 Raster.Signals.Meaning.samples?
 E.2.1/160 reader
 E.2.1/161 head
-E.2.1/162 Codecs.H264.Color.Meaning.color?
-E.2.1/163 Codecs.H264.Color.Meaning.color?
-E.2.1/164 Codecs.H264.Color.Meaning.color?
-E.2.1/165 Codecs.H264.Color.Meaning.color?
-E.2.1/166 Codecs.H264.Color.lumaChroma?
-E.2.1/167 Codecs.H264.Color.lumaChroma?
-E.2.1/168 Codecs.H264.Color.lumaChroma?
+E.2.1/162 Raster.Signals.Meaning.color?
+E.2.1/163 Raster.Signals.Meaning.color?
+E.2.1/164 Raster.Signals.Meaning.color?
+E.2.1/165 Raster.Signals.Meaning.color?
+E.2.1/166 Raster.Signals.lumaChroma?
+E.2.1/167 Raster.Signals.lumaChroma?
+E.2.1/168 Raster.Signals.lumaChroma?
 E.2.1/169 reader
 E.2.1/170 reader
 E.2.1/171 head
-E.2.1/172 Codecs.H264.Color.part, Codecs.H264.Color.lumaChroma?
-E.2.1/173 Codecs.H264.Color.part, Codecs.H264.Color.lumaChroma?
-E.2.1/174 Codecs.H264.Color.part, Codecs.H264.Color.lumaChroma?
-E.2.1/175 Codecs.H264.Color.part, Codecs.H264.Color.lumaChroma?
-E.2.1/176 Codecs.H264.Color.constants?
-E.2.1/177 Codecs.H264.Color.constants?
-E.2.1/178 Codecs.H264.Color.constants?
-E.2.1/179 Codecs.H264.Color.constants?
-E.2.1/180 Codecs.H264.Color.constants?
-E.2.1/181 Codecs.H264.Color.lumaChroma?
-E.2.1/182 Codecs.H264.Color.lumaChroma?
-E.2.1/183 Codecs.H264.Color.lumaChroma?
-E.2.1/184 Codecs.H264.Color.lumaChroma?
+E.2.1/172 Raster.Signals.part, Raster.Signals.lumaChroma?
+E.2.1/173 Raster.Signals.part, Raster.Signals.lumaChroma?
+E.2.1/174 Raster.Signals.part, Raster.Signals.lumaChroma?
+E.2.1/175 Raster.Signals.part, Raster.Signals.lumaChroma?
+E.2.1/176 Raster.Signals.constants?
+E.2.1/177 Raster.Signals.constants?
+E.2.1/178 Raster.Signals.constants?
+E.2.1/179 Raster.Signals.constants?
+E.2.1/180 Raster.Signals.constants?
+E.2.1/181 Raster.Signals.lumaChroma?
+E.2.1/182 Raster.Signals.lumaChroma?
+E.2.1/183 Raster.Signals.lumaChroma?
+E.2.1/184 Raster.Signals.lumaChroma?
 E.2.1/185 reader
-E.2.1/186 Codecs.H264.Color.opponents, Codecs.H264.Color.lumaChroma?
-E.2.1/187 Codecs.H264.Color.opponents, Codecs.H264.Color.lumaChroma?
-E.2.1/188 Codecs.H264.Color.opponents, Codecs.H264.Color.lumaChroma?
-E.2.1/189 Codecs.H264.Color.opponents, Codecs.H264.Color.lumaChroma?
-E.2.1/190 Codecs.H264.Color.opponents, Codecs.H264.Color.lumaChroma?
-E.2.1/191 Codecs.H264.Color.opponents, Codecs.H264.Color.lumaChroma?
-E.2.1/192 Codecs.H264.Color.opponents, Codecs.H264.Color.lumaChroma?
-E.2.1/193 Codecs.H264.Color.opponents, Codecs.H264.Color.lumaChroma?
-E.2.1/194 Codecs.H264.Color.opponents, Codecs.H264.Color.lumaChroma?
+E.2.1/186 Raster.Signals.opponents, Raster.Signals.lumaChroma?
+E.2.1/187 Raster.Signals.opponents, Raster.Signals.lumaChroma?
+E.2.1/188 Raster.Signals.opponents, Raster.Signals.lumaChroma?
+E.2.1/189 Raster.Signals.opponents, Raster.Signals.lumaChroma?
+E.2.1/190 Raster.Signals.opponents, Raster.Signals.lumaChroma?
+E.2.1/191 Raster.Signals.opponents, Raster.Signals.lumaChroma?
+E.2.1/192 Raster.Signals.opponents, Raster.Signals.lumaChroma?
+E.2.1/193 Raster.Signals.opponents, Raster.Signals.lumaChroma?
+E.2.1/194 Raster.Signals.opponents, Raster.Signals.lumaChroma?
 E.2.1/195 reader
 E.2.1/196 reader
-E.2.1/197 Codecs.H264.Color.opponents, Codecs.H264.Color.lumaChroma?
-E.2.1/198 Codecs.H264.Color.opponents, Codecs.H264.Color.lumaChroma?
-E.2.1/199 Codecs.H264.Color.opponents, Codecs.H264.Color.lumaChroma?
-E.2.1/200 Codecs.H264.Color.opponents, Codecs.H264.Color.lumaChroma?
+E.2.1/197 Raster.Signals.opponents, Raster.Signals.lumaChroma?
+E.2.1/198 Raster.Signals.opponents, Raster.Signals.lumaChroma?
+E.2.1/199 Raster.Signals.opponents, Raster.Signals.lumaChroma?
+E.2.1/200 Raster.Signals.opponents, Raster.Signals.lumaChroma?
 E.2.1/201 reader
-E.2.1/202 Codecs.H264.Color.Meaning.weights?, Codecs.H264.Color.lumaChroma?
+E.2.1/202 Raster.Luma.weights?, Raster.Signals.lumaChroma?
 E.2.1/204 out it asks something of authors, and nothing of who reads what they make
 E.2.1/205 head
 E.2.1/206 Codecs.H264.colorsSaid

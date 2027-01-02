@@ -1,6 +1,6 @@
 import Codecs.Av1.Tiles
 import Codecs.H264.Check
-import Codecs.H264.Color
+import Raster.Signals
 import Codecs.H264.Held
 import Codecs.Run.Counted
 import Codecs.Vp8.Decode
@@ -226,7 +226,7 @@ def ofHeld (name : String) (request : Json) (file : Option ByteArray := none) : 
   return .obj [if ended = .done && count > 0 then ("kept", .bool true) else ("error", .str (if ended = .done then "no picture" else ending H264.nameOf ended))]
 
 /-- What the samples behind the last sequence of some headers mean (H.264 §E.2.1): their depths, and the numbers that say how they came of light, whether they are written there or inferred. -/
-def meaningOf (stream : ByteArray) : Except String Codecs.H264.Color.Meaning := do
+def meaningOf (stream : ByteArray) : Except String Raster.Signals.Meaning := do
   let names := ["BitDepth_Y", "BitDepth_C", "video_full_range_flag", "colour_primaries", "transfer_characteristics", "matrix_coefficients"]
   match ← Codecs.H264.valuesOf stream names with
   | [some luma, some chroma, some full, some primaries, some transfer, some matrix] =>

@@ -131,13 +131,13 @@ Introduction/21 reader
 8.2/13 reader
 8.2/14 reader
 8.3/1 reader
-8.3/2 Raster.Luma.samples?, Raster.Luma.color?
+8.3/2 Raster.Signals.Meaning, Raster.Signals.Meaning.samples?
 8.3/3 Raster.Luma.scaled, Raster.Luma.unscaled
 8.3/4 Raster.Luma.scaled, Raster.Luma.unscaled
 8.3/5 reader
 8.3/6 out it says how standards are to be written
 8.3/7 reader
-8.3/8 Raster.Luma.samples?, Raster.Luma.color?
+8.3/8 Raster.Signals.Meaning, Raster.Signals.Meaning.samples?
 8.3/9 reader
 8.3/10 Raster.Luma.samples?, Raster.Luma.color?
 8.3/11 Raster.Coding.light
@@ -150,6 +150,20 @@ Introduction/21 reader
 8.3/18 head
 8.3/19 Raster.Coded.number
 8.3/20 Raster.Coding.numbers
+8.3/21 Raster.Signals.signals?
+8.3/22 head
+8.3/23 Raster.Signals.cones
+8.3/24 Raster.Signals.cones
+8.3/25 Raster.Signals.cones
+8.3/26 Raster.Signals.cones
+8.3/27 Raster.Signals.cones
+8.3/28 Raster.Signals.cones
+8.3/29 Raster.Signals.cones
+8.3/30 Raster.Signals.cones
+8.3/31 Raster.Signals.signals?
+8.3/32 Raster.Signals.signals?
+8.3/33 Raster.Signals.signals?
+8.3/34 Raster.Signals.signals?
 8.3/35 head
 8.3/36 Raster.Luma.colorBits
 8.3/37 Raster.Luma.colorBits
@@ -234,8 +248,43 @@ Introduction/21 reader
 8.3/116 Raster.Luma.color?
 8.3/117 Raster.Luma.color?
 8.3/118 Raster.Luma.color?
-8.3/154 Raster.Luma.weights?
-8.3/155 Raster.Luma.weights?
+8.3/119 Raster.Signals.lumaChroma?
+8.3/120 Raster.Signals.lumaChroma?
+8.3/121 Raster.Signals.lumaChroma?
+8.3/122 reader
+8.3/123 reader
+8.3/124 Raster.Signals.part
+8.3/125 Raster.Signals.part
+8.3/126 Raster.Signals.part
+8.3/127 Raster.Signals.part
+8.3/128 Raster.Signals.constants?
+8.3/129 Raster.Signals.constants?
+8.3/130 Raster.Signals.constants?
+8.3/131 Raster.Signals.constants?
+8.3/132 Raster.Signals.constants?
+8.3/133 Raster.Signals.lumaChroma?
+8.3/134 Raster.Signals.lumaChroma?
+8.3/135 Raster.Signals.lumaChroma?
+8.3/136 Raster.Signals.lumaChroma?
+8.3/137 reader
+8.3/138 Raster.Signals.opponents
+8.3/139 Raster.Signals.opponents
+8.3/140 Raster.Signals.opponents
+8.3/141 Raster.Signals.opponents
+8.3/142 Raster.Signals.opponents
+8.3/143 Raster.Signals.opponents
+8.3/144 Raster.Signals.opponents
+8.3/145 Raster.Signals.opponents
+8.3/146 Raster.Signals.opponents
+8.3/147 reader
+8.3/148 reader
+8.3/149 Raster.Signals.opponents
+8.3/150 Raster.Signals.opponents
+8.3/151 Raster.Signals.opponents
+8.3/152 Raster.Signals.opponents
+8.3/153 reader
+8.3/154 Raster.Luma.weights?, Raster.Signals.Meaning.samples?
+8.3/155 Raster.Luma.weights?, Raster.Signals.Meaning.samples?, Raster.Signals.lumaChroma?
 8.3/156 reader
 8.3/157 reader
 8.3/158 reader

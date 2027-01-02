@@ -4,7 +4,7 @@ import Raster.Space
 # Luma and chroma (ITU-T H.273, 8.3)
 
 What a picture has in the place of red, green and blue, by the number of its matrix. The numbers of a color go from 0 for black to 1 for white, as its transfer function gives them. All is exact, and rounded only where
-the text has `Round`. The matrices 10, 11, 13, 14 and 15 need the transfer function itself, and are not here.
+the text has `Round`. The matrices 10, 11, 13, 14 and 15 need the transfer function itself, and are in `Raster.Signals`, which goes from light to samples.
 -/
 
 namespace Raster
@@ -14,7 +14,7 @@ def roundAway (x : Rat) : Int := if x < 0 then -(-x + 1/2).floor else (x + 1/2).
 
 namespace Luma
 
-/-- How much of red and of blue is in luma for some primaries (equations 39 to 44). -/
+/-- How much of red and of blue is in luma for some primaries (equations 39 to 44). [H.264: E.2.1/120 to 128] -/
 def weightsOf (p : Primaries) : Rat × Rat :=
   -- [H.273: 8.3/77 to 81]
   let z (c : Chromaticity) : Rat := 1 - (c.x + c.y)
@@ -25,14 +25,15 @@ def weightsOf (p : Primaries) : Rat × Rat :=
    -- [H.273: 8.3/75, 76]
    b.y * (w.x * (r.y * z g - g.y * z r) + w.y * (g.x * z r - r.x * z g) + z w * (r.x * g.y - g.x * r.y)) / below)
 
-/-- `KR` and `KB` of Table 4, and for 12 those of the primaries. -/
+/-- `KR` and `KB` of Table 4, and for 12 and 13 those of the primaries. [H.273: 8.3/71, 154, 155; H.264: E.2.1/118, 119; E.2.1/202/1 to 8] -/
 def weights? (number : Nat) (primaries : Option Primaries := none) : Option (Rat × Rat) := match number with
   | 1 => some (2126 / 10000, 722 / 10000)
   | 4 => some (30 / 100, 11 / 100)
   | 5 | 6 => some (299 / 1000, 114 / 1000)
   | 7 => some (212 / 1000, 87 / 1000)
-  | 9 => some (2627 / 10000, 593 / 10000)
-  | 12 => primaries.map weightsOf
+  | 9 | 10 => some (2627 / 10000, 593 / 10000)
+  -- [H.273: 8.3/72]
+  | 12 | 13 => primaries.map weightsOf
   -- [H.273: 8.3/56, 57, 68, 69]
   | _ => none
 
@@ -82,10 +83,10 @@ def unscaled (bits : Nat) (isFull : Bool) (n : Rat) : Rat :=
   -- [H.273: 8.3/3, 4]
   if isFull then n / ((2 ^ bits : Nat) - 1) else (n / (2 ^ (bits - 8) : Nat) - 16) / 219
 
-/-- How many bits the colors have with matrix 0, 8, 16 and 17, where luma has `bits` (equations 23 to 25). [H.273: 8.3/36 to 42] -/
+/-- How many bits the colors have with matrix 0, 8, 16 and 17, where luma has `bits` (equations 23 to 25). [H.273: 8.3/36 to 42; H.264: E.2.1/84, 86, 88] -/
 def colorBits (number bits : Nat) : Nat := if number = 16 then bits - 2 else if number = 17 then bits - 1 else bits
 
-/-- The three samples of a color, all of so many bits; none for a matrix that is not here. -/
+/-- The three samples of a color, all of so many bits; none for a matrix that is not here, such as 10 and 13, for which the numbers of a color say too little. -/
 def samples? (number : Nat) (weights : Option (Rat × Rat)) (bits : Nat) (isFull : Bool) (r g b : Rat) : Option (Nat × Nat × Nat) :=
   let half : Int := (2 ^ (bits - 1) : Nat)
   let own := scaled (colorBits number bits) isFull
@@ -109,6 +110,7 @@ def samples? (number : Nat) (weights : Option (Rat × Rat)) (bits : Nat) (isFull
     let cg := g - t
     -- [H.273: 8.3/112]
     some (clip bits (t + cg / 2), clip bits (cg + half), clip bits (co + half))
+  | 10 | 13 => none
   | _ => weights.map fun weights =>
     let (y, pb, pr) := ofColor weights r g b
     let step : Rat := (2 ^ (bits - 8) : Nat)
@@ -143,6 +145,7 @@ def color? (number : Nat) (weights : Option (Rat × Rat)) (bits : Nat) (isFull :
     let b : Int := clip deep (t - co / 2)
     -- [H.273: 8.3/116, 118]
     some (own (b + co), own (t + cg), own b)
+  | 10 | 13 => none
   | _ => weights.map fun weights =>
     let step : Rat := (2 ^ (bits - 8) : Nat)
     let most : Rat := (2 ^ bits : Nat) - 1
