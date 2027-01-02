@@ -625,26 +625,26 @@ L.2.p2/13
     text {"ends":["exits 1"]}
   {"files":{"main.c":"#define __STDC_WANT_IEC_60559_EXT__ 1\n#include <math.h>\nint main(void) { _Decimal64 x = 1.50dd, y; unsigned char a[8]; encodebind64(a, &x); decodebind64(&y, a); return samequantumd64(y, 1.50dd) + 2 * samequantumd64(y, 1.5dd); }\n"},"units":["main.c"],"runs":3}
     text {"ends":["exits 1"]}
-  {"files":{"main.c":"#define __STDC_WANT_IEC_60559_EXT__ 1\n#include <math.h>\nint main(void) { _Decimal64 x = 2e7dd, y; unsigned char a[8]; encodebind64(a, &x); decodebind64(&y, a); return samequantumd64(y, 1e7dd) + 2 * samequantumd64(y, 1dd); }\n"},"units":["main.c"],"runs":3}
+  {"files":{"main.c":"#define __STDC_WANT_IEC_60559_EXT__ 1\n#include <math.h>\nint main(void) { _Decimal64 x = 2e7dd, y; unsigned char a[8]; encodebind64(a, &x); decodebind64(&y, a); return samequantumd64(y, 1e7dd) + 2 * samequantumd64(y, 1.dd); }\n"},"units":["main.c"],"runs":3}
     text {"ends":["exits 1"]}
   {"files":{"main.c":"#define __STDC_WANT_IEC_60559_EXT__ 1\n#include <math.h>\nint main(void) { _Decimal64 x = 1.50dd, y; unsigned char a[8]; encodedecd64(a, &x); decodedecd64(&y, a); return samequantumd64(y, 1.5dd); }\n"},"units":["main.c"],"runs":3}
     text {"ends":["exits 0"]}
 7.6.4.p2/20
-  {"files":{"main.c":"#include <math.h>\n#include <fenv.h>\n#pragma STDC FENV_DEC_ROUND FE_DEC_DOWNWARD\n_Decimal32 a(_Decimal64 x) { return d32divd64(x, 3); }\n#pragma STDC FENV_DEC_ROUND FE_DEC_UPWARD\n_Decimal32 b(_Decimal64 x) { return d32divd64(x, 3); }\nint main(void) { return a(1dd) < b(1dd); }\n"},"units":["main.c"],"runs":3}
+  {"files":{"main.c":"#include <math.h>\n#include <fenv.h>\n#pragma STDC FENV_DEC_ROUND FE_DEC_DOWNWARD\n_Decimal32 a(_Decimal64 x) { return d32divd64(x, 3); }\n#pragma STDC FENV_DEC_ROUND FE_DEC_UPWARD\n_Decimal32 b(_Decimal64 x) { return d32divd64(x, 3); }\nint main(void) { return a(1.0dd) < b(1.0dd); }\n"},"units":["main.c"],"runs":3}
     text {"ends":["exits 1"]}
-  {"files":{"main.c":"#include <math.h>\n#include <fenv.h>\n#pragma STDC FENV_DEC_ROUND FE_DEC_DOWNWARD\n_Decimal32 a(_Decimal64 x) { return d32divd64(x, 4); }\n#pragma STDC FENV_DEC_ROUND FE_DEC_UPWARD\n_Decimal32 b(_Decimal64 x) { return d32divd64(x, 4); }\nint main(void) { return a(1dd) < b(1dd); }\n"},"units":["main.c"],"runs":3}
+  {"files":{"main.c":"#include <math.h>\n#include <fenv.h>\n#pragma STDC FENV_DEC_ROUND FE_DEC_DOWNWARD\n_Decimal32 a(_Decimal64 x) { return d32divd64(x, 4); }\n#pragma STDC FENV_DEC_ROUND FE_DEC_UPWARD\n_Decimal32 b(_Decimal64 x) { return d32divd64(x, 4); }\nint main(void) { return a(1.0dd) < b(1.0dd); }\n"},"units":["main.c"],"runs":3}
     text {"ends":["exits 0"]}
-  {"files":{"main.c":"#include <math.h>\n#include <fenv.h>\n#pragma STDC FENV_DEC_ROUND FE_DEC_DOWNWARD\n_Decimal32 a(_Decimal64 x) { return d32addd64(x, 1e-9dd); }\n#pragma STDC FENV_DEC_ROUND FE_DEC_UPWARD\n_Decimal32 b(_Decimal64 x) { return d32addd64(x, 1e-9dd); }\nint main(void) { return a(1dd) < b(1dd); }\n"},"units":["main.c"],"runs":3}
+  {"files":{"main.c":"#include <math.h>\n#include <fenv.h>\n#pragma STDC FENV_DEC_ROUND FE_DEC_DOWNWARD\n_Decimal32 a(_Decimal64 x) { return d32addd64(x, 1e-9dd); }\n#pragma STDC FENV_DEC_ROUND FE_DEC_UPWARD\n_Decimal32 b(_Decimal64 x) { return d32addd64(x, 1e-9dd); }\nint main(void) { return a(1.0dd) < b(1.0dd); }\n"},"units":["main.c"],"runs":3}
     text {"ends":["exits 1"]}
-  {"files":{"main.c":"#include <math.h>\n#include <fenv.h>\n#pragma STDC FENV_DEC_ROUND FE_DEC_DOWNWARD\n_Decimal32 a(_Decimal64 x) { return d32subd64(x, 1e-9dd); }\n#pragma STDC FENV_DEC_ROUND FE_DEC_UPWARD\n_Decimal32 b(_Decimal64 x) { return d32subd64(x, 1e-9dd); }\nint main(void) { return a(1dd) < b(1dd); }\n"},"units":["main.c"],"runs":3}
+  {"files":{"main.c":"#include <math.h>\n#include <fenv.h>\n#pragma STDC FENV_DEC_ROUND FE_DEC_DOWNWARD\n_Decimal32 a(_Decimal64 x) { return d32subd64(x, 1e-9dd); }\n#pragma STDC FENV_DEC_ROUND FE_DEC_UPWARD\n_Decimal32 b(_Decimal64 x) { return d32subd64(x, 1e-9dd); }\nint main(void) { return a(1.0dd) < b(1.0dd); }\n"},"units":["main.c"],"runs":3}
     text {"ends":["exits 1"]}
   {"files":{"main.c":"#include <math.h>\n#include <fenv.h>\n#pragma STDC FENV_DEC_ROUND FE_DEC_DOWNWARD\n_Decimal32 a(_Decimal64 x) { return d32muld64(x, x); }\n#pragma STDC FENV_DEC_ROUND FE_DEC_UPWARD\n_Decimal32 b(_Decimal64 x) { return d32muld64(x, x); }\nint main(void) { return a(1.234567dd) < b(1.234567dd); }\n"},"units":["main.c"],"runs":3}
     text {"ends":["exits 1"]}
   {"files":{"main.c":"#include <math.h>\n#include <fenv.h>\n#pragma STDC FENV_DEC_ROUND FE_DEC_DOWNWARD\n_Decimal32 a(_Decimal64 x) { return d32fmad64(x, x, 0); }\n#pragma STDC FENV_DEC_ROUND FE_DEC_UPWARD\n_Decimal32 b(_Decimal64 x) { return d32fmad64(x, x, 0); }\nint main(void) { return a(1.234567dd) < b(1.234567dd); }\n"},"units":["main.c"],"runs":3}
     text {"ends":["exits 1"]}
-  {"files":{"main.c":"#include <math.h>\n#include <fenv.h>\n#pragma STDC FENV_DEC_ROUND FE_DEC_DOWNWARD\n_Decimal32 a(_Decimal64 x) { return d32sqrtd64(x); }\n#pragma STDC FENV_DEC_ROUND FE_DEC_UPWARD\n_Decimal32 b(_Decimal64 x) { return d32sqrtd64(x); }\nint main(void) { return a(2dd) < b(2dd); }\n"},"units":["main.c"],"runs":3}
+  {"files":{"main.c":"#include <math.h>\n#include <fenv.h>\n#pragma STDC FENV_DEC_ROUND FE_DEC_DOWNWARD\n_Decimal32 a(_Decimal64 x) { return d32sqrtd64(x); }\n#pragma STDC FENV_DEC_ROUND FE_DEC_UPWARD\n_Decimal32 b(_Decimal64 x) { return d32sqrtd64(x); }\nint main(void) { return a(2.0dd) < b(2.0dd); }\n"},"units":["main.c"],"runs":3}
     text {"ends":["exits 1"]}
-  {"files":{"main.c":"#include <math.h>\n#include <fenv.h>\n#pragma STDC FENV_DEC_ROUND FE_DEC_DOWNWARD\n_Decimal32 a(_Decimal64 x) { return d32sqrtd64(x); }\n#pragma STDC FENV_DEC_ROUND FE_DEC_UPWARD\n_Decimal32 b(_Decimal64 x) { return d32sqrtd64(x); }\nint main(void) { return a(4dd) < b(4dd); }\n"},"units":["main.c"],"runs":3}
+  {"files":{"main.c":"#include <math.h>\n#include <fenv.h>\n#pragma STDC FENV_DEC_ROUND FE_DEC_DOWNWARD\n_Decimal32 a(_Decimal64 x) { return d32sqrtd64(x); }\n#pragma STDC FENV_DEC_ROUND FE_DEC_UPWARD\n_Decimal32 b(_Decimal64 x) { return d32sqrtd64(x); }\nint main(void) { return a(4.0dd) < b(4.0dd); }\n"},"units":["main.c"],"runs":3}
     text {"ends":["exits 0"]}
   {"files":{"main.c":"#include <math.h>\n#include <fenv.h>\n#pragma STDC FENV_DEC_ROUND FE_DEC_DOWNWARD\n_Decimal64 a(_Decimal128 x) { return d64divd128(x, 3); }\n#pragma STDC FENV_DEC_ROUND FE_DEC_UPWARD\n_Decimal64 b(_Decimal128 x) { return d64divd128(x, 3); }\nint main(void) { return a(1) < b(1); }\n"},"units":["main.c"],"runs":3}
     text {"ends":["exits 1"]}
