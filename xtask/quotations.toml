@@ -186,12 +186,6 @@
 "spec-data/svg2/20261006/paths.notation" = [
     "a list of points. Each point is represented by two number values",
 ]
-"spec-data/wasm-js-api/20261211/ecmascript-modules.notation" = [
-    "always returns ToJSValue(global_read(_store_, _globaladdr_)) for the current surrounding agent's associated store _store_.",
-]
-"spec-data/wasm-js-api/20261211/promise-integration.notation" = [
-    "The Execution Context Status map is used to map execution contexts to stack status values.",
-]
 "spec-data/webidl/2026-09/types.notation" = [
     "the value that is used by default when author code or specification text does not provide a value for that member",
 ]

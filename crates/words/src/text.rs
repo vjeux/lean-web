@@ -41,9 +41,8 @@ pub fn text_of(path: &str, bytes: Vec<u8>, names: Option<&Names>) -> Result<Opti
             // Some files with comments have this name too.
             Err(_) => Ok(decoded(bytes)),
         },
-        "html" | "htm" | "xhtml" | "xml" | "svg" | "bs" | "emu" => {
-            Ok(decoded(bytes).map(|text| of_page(&text)))
-        }
+        "html" | "htm" | "xhtml" | "xml" | "svg" | "emu" => Ok(decoded(bytes).map(|text| of_page(&text))),
+        "bs" => Ok(decoded(bytes).map(|text| of_page(&of_bikeshed(&text)))),
         "md" | "markdown" => Ok(decoded(bytes).map(|text| of_page(&of_markdown(&text)))),
         "rst" => Ok(decoded(bytes).map(|text| of_restructured(&text))),
         // What an RFC has at the end and at the beginning of each page is no word of its text.
@@ -98,6 +97,38 @@ fn of_asciidoc(text: &str) -> String {
         }
     }
     of_page(&out)
+}
+
+/// A page of Bikeshed as its reader sees it: of a link its words, `[=lamp=]`, `[=harbour/lamp=]`, `[=lamp|the lamps=]`, `{{Lamp/light()}}` and `[$Light$]`, without the kind of what it leads to, `{{lamp!!event}}`.
+/// The lines stay as they are, also of a link that goes on in the next one.
+fn of_bikeshed(text: &str) -> String {
+    const LINKS: [(&str, &str); 3] = [("[=", "=]"), ("{{", "}}"), ("[$", "$]")];
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some((at, (open, close))) =
+        LINKS.iter().filter_map(|link| Some((rest.find(link.0)?, *link))).min_by_key(|(at, _)| *at)
+    {
+        out.push_str(&rest[..at]);
+        rest = &rest[at + open.len()..];
+        // What never ends, or has the end of a paragraph in it, is no link.
+        let inside = rest.split_once(close).map(|(inside, _)| inside);
+        let Some(inside) = inside.filter(|inside| !inside.contains("\n\n") && !inside.contains(open)) else {
+            out.push_str(open);
+            continue;
+        };
+        rest = &rest[inside.len() + close.len()..];
+        let shown = match inside.split_once('|') {
+            Some((_, shown)) => shown,
+            None => {
+                let name = inside.split_once("!!").map_or(inside, |(name, _)| name);
+                name.rsplit_once('/').map_or(name, |(_, name)| name)
+            }
+        };
+        let is_cut = inside.matches('\n').count() > shown.matches('\n').count();
+        out.extend(is_cut.then_some('\n'));
+        out.push_str(shown);
+    }
+    out + rest
 }
 
 /// Markdown as its reader sees it: of a reference its words, `[lamp][harbour.lamps]`, `[lamp](lamps.md)`, and nothing for where it leads. The lines stay as they are.
@@ -356,6 +387,25 @@ mod tests {
         ] {
             assert_eq!(of_restructured(source), shown);
         }
+    }
+
+    /// spec 003 FR14: what a link of Bikeshed has shows its words: those behind `|`, or the last part of a name without its kind; what never ends is none, and every line stays one.
+    #[test]
+    fn a_link_of_bikeshed_is_its_words() {
+        for (source, shown) in [
+            ("The [=surrounding agent=]'s [=harbour/lamp=].", "The surrounding agent's lamp."),
+            ("Of [=lamp|the lamps=] and [=/lid=], [=?=] x.", "Of the lamps and lid, ? x."),
+            (
+                "{{Lamp/light()}} or {{Lamp/light()|lamp.light()}} at {{lit!!event}}",
+                "light() or lamp.light() at lit",
+            ),
+            ("[$Light$](|lamp|), |lamp|.\\[[Lit]] [[!LAMPS]]", "Light(|lamp|), |lamp|.\\[[Lit]] [[!LAMPS]]"),
+            ("a [=metal\n  lamp=] b [=harbour\n/lamp=]\nc", "a metal\n  lamp b \nlamp\nc"),
+            ("a [= b\n\nc =] {{", "a [= b\n\nc =] {{"),
+        ] {
+            assert_eq!(of_bikeshed(source), shown);
+        }
+        assert_eq!(text("a.bs", b"<p>A [=lamp|lamps=]").as_deref(), Some(" A lamps"));
     }
 
     /// spec 003 FR14: every kind of file that a text comes in is read, and what is no text has none.
