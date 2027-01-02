@@ -1,0 +1,8 @@
+# How the program of this part answered each example the first time that it was asked (spec 006 FR17, DEC-27). `cargo xtask conformance` writes this, and nobody else. The number in front of a run is that of
+# its examples as they were then: a commit before it has them, so that everybody sees what was changed after somebody had seen the answers. Of `not recorded` ones nobody has written it down.
+
+not recorded: 5 of 9 were taken or refused as by `rustc`, by a run of Jan 2 2027 on the Lean of 656075f2b0, before a commit had them
+  gap-nfc-format gap-nfc-format-args gap-nfc-format-name gap-zwj gap-zwj-first gap-zwj-life gap-zwj-other gap-zwj-raw gap-zwnj
+
+not recorded: 19 of the 24 with `plus-p-` in the list were taken or refused as by `rustc` the first time; those with `plus-q-` were asked after their repair; no commit had them then
+  plus-p-zwj-eq

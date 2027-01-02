@@ -86,7 +86,10 @@ def exprIn (go : Read) (env : Env) (tree : Node) : L Expr := do
   /- "Const blocks have the ability to reference generic parameters in scope" (expr.block.const.generic-params), and no variables. -/
   | .ConstBlockExpression => node (.constant (← go.block { env with ribs := .constant :: env.ribs } first))
   | .UnsafeBlockExpression => blockIn go env none true first
-  | .TryBlockExpression => attemptIn go env tree
+  /- No production has one (expr.syntax): it's read for what isn't compiled (`docs/spec-issues/rust-what-is-not-compiled.md`). -/
+  | .TryBlockExpression =>
+    if !(← crateAt env).isLibrary && !(← getThe World).isOfLibrary (markOf tree) then wrong "expr.syntax" place
+    attemptIn go env tree
   | .BlockExpression | .BlockExpressionNoInnerAttributes => blockIn go env none false tree
   | .LoopExpression => loopIn go env tree
   | .IfExpression => ifIn go env tree

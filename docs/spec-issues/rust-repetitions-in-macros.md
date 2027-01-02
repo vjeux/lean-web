@@ -20,6 +20,6 @@
 | `($($v:vis)?)`, `($($(a)*)?)` | refused: “repetition matches empty token tree”, though with `?` no two copies can stand next to each other |
 | `$t:ty` on `A + B` in the 2024 edition | matched, though a type needs `dyn` there |
 
-**What the transcription does.** As `rustc`, but for two: `($(),*)` and `($crate:ident)`, which no production has, are refused. What a transcriber does with its variables is looked at when it’s transcribed (`transcribe` in `Rust/Macro/Transcribe.lean`), and a repetition without a separator that can be empty breaks macro.ambiguity.invariant.unseparated-complex-nt (`wrongIn` in `Rust/Macro/Follow.lean`).
+**What the transcription does.** As `rustc`, also with `($(),*)` and `($crate:ident)`, which no production has (`.MacroMatch` in `ruleOf`, `Rust/Syntax/Words.lean`). What a transcriber does with its variables is looked at when it’s transcribed (`transcribe` in `Rust/Macro/Transcribe.lean`), and a repetition without a separator that can be empty breaks macro.ambiguity.invariant.unseparated-complex-nt (`wrongIn` in `Rust/Macro/Follow.lean`).
 
 **Known elsewhere.** Not searched yet.

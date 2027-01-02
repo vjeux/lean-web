@@ -13,7 +13,7 @@ open Lexer
 
 /-- "argument := integer | identifier": which argument a placeholder is about. -/
 inductive Which where
-  /-- "If you don't say which, it's the next one": an iterator over the arguments. -/
+  /-- The next one, if none is named: this "can be thought of as an iterator over the argument" (std::fmt). -/
   | next
   | index (n : Nat)
   | name (own : String)

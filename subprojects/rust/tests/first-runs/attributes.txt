@@ -1,0 +1,7 @@
+# How the program of this part answered each example the first time that it was asked (spec 006 FR17, DEC-27). `cargo xtask conformance` writes this, and nobody else. The number in front of a run is that of
+# its examples as they were then: a commit before it has them, so that everybody sees what was changed after somebody had seen the answers. Of `not recorded` ones nobody has written it down.
+
+not recorded: all 22 were taken or refused as by `rustc`, on the Lean that had been written for others of their kind; no commit had them then
+  named-self-v-allow named-self-v-allow-path named-self-v-allow-off named-self-v-derive-two named-self-v-derive-path named-self-v-macro-use named-self-v-cfg named-self-v-cfg-attr
+  named-self-v-cfg-attr-off named-self-v-param named-self-v-field named-self-v-expr named-self-v-type-macro named-self-v-pat-macro named-self-v-impl-macro named-self-v-foreign-macro
+  named-self-v-unsafe named-self-v-inner named-self-v-vis-field named-self-v-vis-assoc named-self-v-use-nested named-self-v-written

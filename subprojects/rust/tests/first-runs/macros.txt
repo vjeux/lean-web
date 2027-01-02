@@ -1,0 +1,46 @@
+# How the program of this part answered each example the first time that it was asked (spec 006 FR17, DEC-27). `cargo xtask conformance` writes this, and nobody else. The number in front of a run is that of
+# its examples as they were then: a commit before it has them, so that everybody sees what was changed after somebody had seen the answers. Of `not recorded` ones nobody has written it down.
+
+not recorded: 50 of 86 were taken or refused as by `rustc`, by a run of Jan 2 2027 on the Lean of 656075f2b0, before a commit had them
+  gap-m-any-spec gap-m-empty-inner gap-m-empty-plus gap-m-empty-semi gap-m-empty-star-alone gap-m-empty-star-sep-a gap-m-empty-star-write gap-m-follow gap-m-follow-vis gap-m-raw
+  gap-m-rep gap-m-sep-question gap-m-used-as-one gap-m-vis-sep gap-m-vis-sep-none gap-m-written-alone gap-m-written-by gap-m-written-other gap-c-d-expr-self gap-c-d-item-auto
+  gap-c-d-meta-self gap-c-d-path-self gap-c-d-stmt-alias gap-c-d-stmt-auto gap-c-d-stmt-default gap-c-d-stmt-macro gap-c-d-try-15 gap-c-d-try-18 gap-c-d-vis-self gap-c-e-opt-a-a
+  gap-c-e-opt-comma gap-c-e-opt-none gap-c-e-plus-write gap-c-e-star-a gap-c-e-star-a-comma gap-c-e-star-comma gap-c-e-star-comma-a gap-c-e-star-none gap-c-e-two-semi gap-c-w-alias
+  gap-c-w-auto gap-c-w-default gap-c-w-dyn gap-c-w-foreign gap-c-w-macro gap-c-w-plain-auto gap-c-w-plain-auto-off gap-c-w-plain-try-off gap-c-w-try gap-nfc-both-dec gap-nfc-code-dec
+  gap-nfc-com-captured gap-nfc-dec-captured gap-nfc-named-both-dec gap-nfc-named-com gap-nfc-named-dec gap-nfc-width-dec gap-crate-def gap-crate-other gap-crate-rep gap-crate-tt
+  gap-crate-use gap-crate-use-crate gap-crate-write gap-dup-deep gap-dup-rules gap-rep-plus gap-rep-plus-none gap-rep-plus-three gap-rep-star gap-rep-star-more gap-rep-star-none
+  gap-rep-star-write gap-rep-two gap-stmt-no-semi gap-stmt-semi-more gap-stmt-struct-semi-more gap-vis-empty gap-vis-empty-behind gap-vis-empty-comma gap-vis-empty-inner
+  gap-vis-empty-later gap-vis-empty-rep gap-vis-empty-rep-two gap-vis-empty-two gap-vis-opt-more
+
+not recorded: of 178 programs about what stands behind attributes, of which three need types and are not here, 95 were taken or refused as by `rustc` the first time, on the Lean as it was before they were asked, and all 10 of those about two macros on the Lean of this hand-over; no commit had them then
+  behind-w-body-struct behind-w-body-default-name behind-w-body-default-off behind-w-body-default-const behind-w-body-default-two behind-w-body-default-inside behind-w-body-mid
+  behind-w-mod-default-off behind-w-stmt-default-off behind-w-stmt-passed behind-w-stmt-passed-attr behind-w-item-passed-attr behind-x-stmt-struct behind-x-stmt-struct-off
+  behind-x-stmt-fn-mid behind-x-stmt-items behind-x-pass-item behind-x-pass-stmt behind-x-pass-written behind-x-stmt-in-stmt behind-x-stmt-expr behind-x-stmt-block behind-x-field-vis
+  behind-x-assoc behind-b-stmt-let behind-b-stmt-let-off behind-b-stmt-let-last behind-b-stmt-item behind-b-stmt-item-off behind-b-stmt-expr behind-b-stmt-expr-off
+  behind-b-stmt-macro behind-b-stmt-own-attr behind-b-stmt-own-off behind-b-item-own-attr behind-b-item-own-off behind-b-item-two behind-b-item-call behind-b-item-wrong
+  behind-b-item-wrong-mod behind-b-item-semi behind-b-item-used behind-b-item-derive behind-b-item-pass-two behind-b-item-pass-mod behind-b-item-pass-wrong behind-b-item-pass-many
+  behind-b-stmt-pass behind-b-vis-item behind-b-assoc-pass behind-b-expr-attr behind-b-block-attr behind-b-doc behind-b-doc-written behind-g-impl-pub behind-g-impl-attr
+  behind-g-impl-struct behind-g-trait-bodyless behind-g-trait-type behind-g-foreign behind-g-foreign-static behind-g-foreign-safe behind-g-foreign-const behind-g-attr-pub
+  behind-g-pub-own behind-g-unsafe behind-g-const behind-g-body-pub behind-g-mod-inner behind-g-let-inline behind-g-let-doc behind-g-stmt-derive behind-g-stmt-two
+  behind-g-stmt-macro-brace behind-g-stmt-macro-off behind-g-stmt-value behind-g-stmt-value-plain behind-g-stmt-value-off behind-g-stmt-binary behind-g-stmt-binary-off
+  behind-g-stmt-block behind-g-stmt-if behind-g-stmt-at-item behind-g-stmt-at-item-plain behind-g-stmt-pass-item behind-g-stmt-pass-item-attr behind-g-stmt-pass-let
+  behind-g-stmt-pass-expr behind-g-item-pass-stmt behind-g-item-pass-vis behind-g-item-pass-vis-there behind-g-item-pass-pub behind-g-item-pass-meta behind-g-item-test
+  behind-g-item-macro-use behind-g-item-path behind-g-item-cfg-attr behind-g-item-in-expr behind-g-item-in-closure behind-g-item-define behind-g-item-define-mod
+  behind-g-item-export-body behind-g-assoc-pub-trait behind-g-field-vis behind-g-arm-attr behind-g-arg-attr behind-g-variant-attr behind-g-meta-attr behind-g-meta-wrong
+  behind-h-let-last behind-h-let-last-attr behind-h-let-mid behind-h-let-mid-attr behind-h-expr-last behind-h-expr-last-attr behind-h-expr-mid-attr behind-h-block-mid
+  behind-h-block-mid-attr behind-h-macro-mid behind-h-macro-mid-attr behind-h-macro-last-attr behind-h-item-mid behind-h-item-mid-attr behind-h-let-off-last behind-h-let-semi-semi
+  behind-h-attr-semi behind-h-attr-semi-off behind-h-attr-end behind-h-stmt-in-block behind-h-stmt-in-block-let behind-h-stmt-in-block-value behind-h-stmt-in-block-value-attr
+  behind-h-expr-attr-binary behind-h-expr-attr-assign behind-h-expr-attr-call behind-h-expr-frag-binary behind-k-impl-rules behind-k-impl-call behind-k-impl-call-attr
+  behind-k-impl-const behind-k-impl-static behind-k-impl-use behind-k-foreign-call behind-k-foreign-struct behind-k-foreign-pub behind-k-off-impl-struct behind-k-off-foreign-const
+  behind-k-deep behind-k-deep-body behind-k-deep-impl behind-k-deep-stmt behind-k-tt behind-k-tt-body behind-k-args-two behind-k-stmt-two behind-k-trait-default behind-k-mod-nested
+  behind-k-impl-trait behind-k-impl-trait-pub behind-k-impl-default behind-k-foreign-default behind-k-struct-field behind-k-attr-alone behind-k-stmt-attr-alone behind-k-inner
+  behind-k-doc-body behind-m-body-impl behind-m-body-impl-attr behind-m-body-trait behind-m-body-foreign behind-m-body-mod behind-m-expr-block behind-m-expr-passed
+  behind-m-impl-struct behind-m-impl-pub behind-n-let-twice behind-n-let-twice-semi behind-n-let-twice-mid behind-n-expr-twice-mid behind-n-expr-twice-last behind-n-block-twice-mid
+  behind-n-item-as-stmt-twice behind-n-item-impl-twice behind-n-item-impl-struct-twice behind-n-item-foreign-twice
+
+not recorded: 19 of the 24 with `plus-p-` in the list were taken or refused as by `rustc` the first time; those with `plus-q-` were asked after their repair; no commit had them then
+  plus-p-macro plus-p-macro-cast plus-p-body-default-call plus-p-body-default-path plus-p-body-default-assign plus-p-body-auto-call plus-p-item-default-call plus-p-assoc-default-call
+  plus-p-stmt-default-name plus-p-item-auto-struct plus-p-try-15 plus-q-stmt-default-attr
+
+not recorded: all 5 were taken or refused as by `rustc`, on the Lean of this hand-over; no commit had them then
+  plus-r-plus-later-rule plus-r-plus-later-rule-minus plus-r-plus-in-matcher plus-r-stmt-default-later plus-r-stmt-default-later-plain

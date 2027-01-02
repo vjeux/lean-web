@@ -490,6 +490,7 @@ def wrongAttributes (target : Target) (allowsTools : Bool) (helpers : List Strin
       else if target == .variadic && attributeNames.contains name.name && !attributeMacros.contains name.name && !own.isComment then []
       else if target == .variadic then problem "items.extern.attributes.fn-parameters"
       else if target == .param && !isForParams own then problem "items.fn.param-attributes.intro"
+      else if name.isWord "Self" then problem "paths.simple.syntax"
       else if !attributeNames.contains name.name then if world.isOfLibrary name.mark then [] else problem "attributes.kind"
       else if isShadowed world module scope name then problem "names.resolution.expansion.macros.ambiguity.built-in-attr"
       /- "Meta items … `(` MetaSeq? `)`" (attributes.meta.syntax): a list of an attribute of the language stands in parentheses. -/
@@ -504,7 +505,8 @@ def wrongAttributes (target : Target) (allowsTools : Bool) (helpers : List Strin
             && ((all.find? (·.is "macro_use")).any fun first => first.offset != own.offset && first.input matches .none)
           if isLater then [] else wrongBuiltin world grammar module target form own
         | none => []
-    | first :: _ :: _, false => if leadsToTool world module scope first then wrongTool target allowsTools own else problem "attributes.kind"
+    | first :: _ :: _, false =>
+      if own.path.any (·.isWord "Self") then problem "paths.simple.syntax" else if leadsToTool world module scope first then wrongTool target allowsTools own else problem "attributes.kind"
     | _, _ => problem "attributes.kind"
   let twice := (List.range all.length).filterMap fun i => do
     let own ← all[i]?

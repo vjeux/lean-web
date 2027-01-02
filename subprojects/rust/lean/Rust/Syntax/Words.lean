@@ -26,10 +26,10 @@ def behindDyn : Expr Name :=
 
 /-- What a production says in an edition, where a footnote or a rule says that it depends on that. `isLibrary` is for the library's own source, which has features that are not stable. -/
 def ruleOf (edition : Edition) (isLibrary : Bool) (n : Name) : Expr Name :=
-  let plain := if isLibrary then (libraryRule n).getD (rule n) else rule n
+  let plain := ((if isLibrary then libraryRule n else unstableRule (edition.isFrom .e2018) n)).getD (rule n)
   match n with
-  | .TraitObjectType => if edition.isFrom .e2018 then plain else ofDyn .Bounds
-  | .TraitObjectTypeOneBound => if edition.isFrom .e2018 then plain else ofDyn .TraitBound
+  | .TraitObjectType => if edition.isFrom .e2018 then plain else ofDyn (.name .Bounds) (.name .Bounds)
+  | .TraitObjectTypeOneBound => if edition.isFrom .e2018 then plain else ofDyn (.name .TraitBound) (.seq [anyBound, noPlus])
   /- "`dyn` must be followed by PathIdentSegment, LIFETIME_TOKEN, `for`, `(` or `?` to be interpreted as a keyword instead of a regular identifier" (type.trait-object.syntax-edition2018), and there it's no
   name of a type. -/
   | .TypePath => if edition.isFrom .e2018 then plain else .seq [.notNext (.seq [.text "dyn", behindDyn]), plain]
@@ -47,8 +47,10 @@ def ruleOf (edition : Edition) (isLibrary : Bool) (n : Name) : Expr Name :=
       .seq ([.text opening, .any (.name .TokenTree), .text closing] ++ rest))
     | other => other
   /- No production of a matcher has a `$` by itself. `rustc` takes one that is the last token of its tree, and it matches a `$` (`docs/spec-issues/rust-dollars-in-macros.md`). -/
+  /- Nor has it a repetition of nothing, or `$crate`. `rustc` takes the first where there is a separator, and the second is a token like others (`docs/spec-issues/rust-repetitions-in-macros.md`). -/
   | .MacroMatch => match plain with
-    | .choice ways => .choice (ways ++ [.seq [.text "$", .isNext (.choice [.text ")", .text "]", .text "}"])]])
+    | .choice ways => .choice (ways ++ [.seq [.text "$", .isNext (.choice [.text ")", .text "]", .text "}"])],
+        .seq [.text "$", .text "(", .text ")", .name .MacroRepSep, .name .MacroRepOp], .seq [.text "$", .text "crate"]])
     | other => other
   /- "Structs of assignee expressions" can end with `..` alone, which this production doesn't have (`docs/spec-issues/rust-rest-in-a-struct-assignment.md`). -/
   | .StructBase => .seq [.text "..", .optional (.name .Expression)]
@@ -57,7 +59,7 @@ def ruleOf (edition : Edition) (isLibrary : Bool) (n : Name) : Expr Name :=
   | _ => plain
 where
   /-- `dyn` before the 2018 edition. Alone it's a name: "`dyn`, `dyn::T` and `dyn<T>` will all be treated as type paths" (type.trait-object.syntax-edition2018). -/
-  ofDyn (bounds : Name) : Expr Name := .choice [.name bounds, .seq [.text "dyn", .isNext behindDyn, .name bounds]]
+  ofDyn (bare bounds : Expr Name) : Expr Name := .choice [bare, .seq [.text "dyn", .isNext behindDyn, bounds]]
 
 mutual
 /-- The texts that a part of a production has. -/
@@ -134,6 +136,7 @@ def mayTake : (n fragment : Name) → Bool
   | .TokenTree, _ | .MacroMatch, _ => true
   /- No text says so: `rustc` takes a type that is a path in an attribute, and a string as an ABI (`docs/spec-issues/rust-fragments-that-are-passed-on.md`). -/
   | .SimplePath, .«Type» | .Abi, .Expression | .Abi, .LiteralExpression => true
+  | .AssociatedItem, .Item | .ExternalItem, .Item => true
   | _, _ => false
 
 /-- What a production reads at one place: a token with the number of its class and the expansion that it's from, or what a macro has matched as a whole. "When forwarding a matched fragment to another
@@ -168,7 +171,37 @@ def hasBelowAny (n : Name) : List (Tree Name Word) → Bool
   | part :: parts => hasBelow n part || hasBelowAny n parts
 end
 
-/-- Whether a production takes a whole fragment. A pattern takes an expression if it's a literal, for "arbitrary expressions aren't allowed in patterns", and a path takes a type that is one
+/-- An item that a macro has matched, where an associated or external one stands. These have no `VisItem` around their parts, and only some kinds of items can be one (items.associated.syntax,
+items.extern.syntax). -/
+def itemAs? (n : Name) : Tree Name Word → Option (Tree Name Word)
+  | .node .Item [.leaf (.fragment _ inside)] => itemAs? n inside
+  | .node .Item parts =>
+    let parts := parts.flatMap fun part => match part with
+      | .node .VisItem inside | .node .MacroItem inside => inside
+      | other => [other]
+    let isOne := parts.any fun part => match part with
+      | .node .Function _ | .node .TypeAlias _ | .node .MacroInvocationSemi _ => true
+      | .node .ConstantItem _ => n == .AssociatedItem
+      | .node .StaticItem _ => n == .ExternalItem
+      | _ => false
+    if isOne then some (.node n parts) else none
+  | _ => none
+
+/-- An item or a statement that a macro has matched, with these attributes in front of its own. An expression stays one operand behind them, and an invocation is one that stands as a statement. -/
+def withAttributes (attributes : List (Tree Name Word)) : Tree Name Word → Tree Name Word
+  | .node n [.leaf (.fragment is tree)] => .node n [.leaf (.fragment is (withAttributes attributes tree))]
+  | .node .Statement [one] => .node .Statement [withAttributes attributes one]
+  | .node .Expression [.node n parts] =>
+    let before := attributes ++ parts.dropLast
+    match (parts.getLast?).bind (below? .MacroInvocation) with
+    | some (.node _ invocation) => .node .Item (before ++ [.node .MacroItem [.node .MacroInvocationSemi invocation]])
+    | _ =>
+      let operand : Tree Name Word := .node .Expression [.node n (parts.drop (parts.length - 1))]
+      .node .Expression [.node .ExpressionWithoutBlock (before ++ [.node .ExpressionWithoutBlockNoAttrs [.node .GroupedExpression [.leaf (.fragment .Expression operand)]]])]
+  | .node n parts => .node n (attributes ++ parts)
+  | .leaf word => .leaf word
+
+/-- Whether a production takes a whole fragment. A pattern takes an expression if it's a literal, for no other is one (patterns.literal.syntax), and a path takes a type that is one
 (`docs/spec-issues/rust-fragments-that-are-passed-on.md`). -/
 def takes (n is : Name) (tree : Tree Name Word) : Bool :=
   mayTake n is && match n, is with
@@ -177,6 +210,7 @@ def takes (n is : Name) (tree : Tree Name Word) : Bool :=
     /- `SimplePathSegment` has no generic arguments (paths.simple.syntax). -/
     | .SimplePath, .TypePath => !hasBelow .GenericArgs tree
     | .SimplePath, .«Type» => (below? .TypePath tree).any (!hasBelow .GenericArgs ·)
+    | .AssociatedItem, _ | .ExternalItem, _ => (itemAs? n tree).isSome
     | .Abi, _ => match below? .LiteralExpression tree with
       | some (.node _ [.leaf (.token own _ _)]) => own.is == .STRING_LITERAL || own.is == .RAW_STRING_LITERAL
       | _ => false

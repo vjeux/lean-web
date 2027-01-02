@@ -60,7 +60,8 @@ def settle (place : Nat) : (most : Nat) → List Thread → List Thread
     | .again parts separator how since :: todo, one :: all :: frame :: frames =>
       let all := gathered all one
       let out : Thread := ⟨todo, (turned all ++ frame) :: frames⟩
-      let more := if how == .optional || since == place then [] else
+      /- With a separator a repetition gets on, also one that matches nothing between two of them. -/
+      let more := if how == .optional || (since == place && separator.isNone) then [] else
         let begin' := match separator with
           | some own => [Todo.separator own]
           | none => []
@@ -202,7 +203,10 @@ def Fragment.take (fragment : Fragment) (place : Nat) (memo : Memo) : Option (Li
   let has (i : Nat) (text : String) : Bool := (words[place + i]?).any (·.hasText text)
   /- "A Statement without the trailing semicolon (except for item statements that require semicolons)" (macro.decl.meta.specifier) -/
   let statement (memo : Memo) : Option (List Word × Spot) × Memo :=
-    let (items, memo) := parse grammar words depth ⟨.Item, .free, place * 64⟩ memo
+    /- No item begins with `default` there, which is a name (`unstableRule`). -/
+    let first := behindAttributes words.size place
+    let isName := (words[first]?).any (·.hasText "default") && !((words[first + 1]?).any fun own => own.hasText "!" || own.hasText "::")
+    let (items, memo) := if isName then (#[], memo) else parse grammar words depth ⟨.Item, .free, place * 64⟩ memo
     let items := items.filter fun one => !(one.tree.leaves.getLast?.any (·.hasText ";") && (part? .MacroItem one.tree).any (fun own => (part? .MacroInvocationSemi own).isSome))
     let withoutLast := match grammar.rules[(Name.LetStatement).ctorIdx]! with
       | .seq parts => .seq parts.dropLast
@@ -210,7 +214,11 @@ def Fragment.take (fragment : Fragment) (place : Nat) (memo : Memo) : Option (Li
     let (lets, memo) := run grammar words (parse grammar words depth) .free 1000 withoutLast { trees := [], to := place * 64 } memo
     let (others, memo) := parse grammar words depth ⟨.Expression, .free, place * 64⟩ memo
     let all := items ++ lets.map (fun one => { tree := .node .LetStatement one.trees.reverse, to := one.to }) ++ others
-    (notChained (whole (longest (all.map fun one => { one with tree := .node .Statement [one.tree] })) memo), memo)
+    let all := all.map fun one => { one with tree := .node .Statement [one.tree] }
+    /- And one that was matched before, with attributes in front of it. -/
+    match if all.isEmpty then matchedBehind grammar words (parse grammar words depth) .Statement (place * 64) memo else none with
+    | some own => (some ([.fragment .Statement own.tree], own.to), memo)
+    | none => (notChained (whole (longest all) memo), memo)
   match words[place]? with
   | some word =>
     match fragment, word with
@@ -247,6 +255,11 @@ def Fragment.take (fragment : Fragment) (place : Nat) (memo : Memo) : Option (Li
       (notChained (whole (longest all) memo), memo)
   | none => (none, memo)
 where
+  /-- Where the first word behind the attributes at a place is. -/
+  behindAttributes : (most : Nat) → Nat → Nat
+    | 0, i => i
+    | most + 1, i =>
+      if (words[i]?).any (·.hasText "#") && (words[i + 1]?).any (·.hasText "[") then behindAttributes most (i + 1 + treeLength 0 (words.toList.drop (i + 1))) else i
   /-- Comparisons "require parentheses" to stand in one another, so a second one is none that is left for the next part of the matcher. -/
   notChained (own : Option (List Word × Spot)) : Option (List Word × Spot) := own.filter fun (taken, behind) =>
     !(taken.any fun word => match word with

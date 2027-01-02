@@ -138,7 +138,7 @@ def constOf (most : Nat) (env : Env) (tree : Node) : L Const := do
     | .node .GenericArgsConst [one] => one
     | own => own
   discard (isCompiled env .nowhere true own)
-  /- "… as a standalone argument, possibly inside a block" (items.generics.const.standalone): in parentheses it's an operand, but for `_`. -/
+  /- "Const parameters may only appear as a standalone argument inside of a type or array repeat expression", and there "possibly inside a block" (items.generics.const.standalone): in parentheses it's an operand, but for `_`. -/
   if isGrouped own && (below? .UnderscoreExpression (unwrappedExpr own)).isNone then return ← anonymous env own
   let own := unwrappedExpr own
   let isInBraces := isA .BlockExpression own
@@ -177,7 +177,7 @@ def boundsOf (most : Nat) (env : Env) (tree : Option Node) : L (List Bound) := d
   | 0 => wrong "attributes.limits.recursion_limit.intro" 0
   | most + 1 => (((tree.map inner).getD []).mapM (boundOf most env))
 
-/-- A bound: "a lifetime, a trait, or a use bound" (bound). -/
+/-- "Bound -> Lifetime | TraitBound | UseBound" (bound.syntax). -/
 def boundOf (most : Nat) (env : Env) (tree : Node) : L Bound := do
   match most with
   | 0 => wrong "attributes.limits.recursion_limit.intro" (env.at tree)
@@ -278,11 +278,14 @@ def functionType (env : Env) (tree : Node) : L Ty := do
   if abi == "custom" && (!hasSign "unsafe" qualifiers || !all.isEmpty || !isUnit) then wrong "type.fn-pointer.extern-custom" (env.at tree)
   return .function names (hasSign "unsafe" qualifiers) abi params' isVariadic result
 
+/-- The bound of a type that has only one. -/
+def onlyBound (tree : Node) : List Node := (partsOf tree).filter fun part => [Name.TraitBound, .Lifetime, .UseBound].any (isA · part)
+
 /-- `impl Trait`: "in argument position, … an anonymous type parameter", and behind `->` "an abstract return type" (type.impl-trait). -/
 def implType (env : Env) (tree : Node) : L Ty := do
   let bounds ← match part? .Bounds tree with
     | some own => boundsOf go nested { env with isInImpl := true } (some own)
-    | none => ((part? .TraitBound tree).toList).mapM (boundOf go nested { env with isInImpl := true })
+    | none => (onlyBound tree).mapM (boundOf go nested { env with isInImpl := true })
   let build ← getThe Build
   let lives := livesIn env tree
   let isResult := env.impls == .opaque
@@ -313,7 +316,7 @@ def implType (env : Env) (tree : Node) : L Ty := do
 def onlyPath? (tree : Node) : Option Node :=
   let bounds := match part? .Bounds tree with
     | some own => (inner own).map innerOf
-    | none => (part? .TraitBound tree).toList
+    | none => onlyBound tree
   match hasSign "dyn" tree, bounds with
   | false, [bound] => if isA .TraitBound bound && !hasSign "?" bound && (part? .ForLifetimes bound).isNone && (part? .BoundConstness bound).isNone then part? .TypePath bound else none
   | _, _ => none
@@ -347,7 +350,7 @@ def typeIn (env : Env) (tree : Node) : L Ty := do
     if !hasSign "dyn" tree && ((← getThe World).editionOf (markOf tree) env.module).isFrom .e2021 then wrong "type.trait-object.syntax-edition2021" (env.at tree)
     let bounds ← match part? .Bounds tree with
       | some own => boundsOf go nested env (some own)
-      | none => ((part? .TraitBound tree).toList).mapM (boundOf go nested env)
+      | none => (onlyBound tree).mapM (boundOf go nested env)
     checkBounds env (env.at tree) .object bounds
     return .object bounds
   | .node .MacroInvocation _ =>

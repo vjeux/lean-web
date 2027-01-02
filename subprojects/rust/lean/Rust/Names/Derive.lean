@@ -167,7 +167,7 @@ def derived (name : String) (isConst : Bool) (mark : Nat → Nat) (item : Item) 
   let others := if name == "Default" && isEnum then [] else others.map fun path => path ++ [plainWord ":"] ++ trait'
   let isPacked := item.attributes.any fun own => own.is "repr" && match own.input with | .list words => words.any (·.hasText "packed") | _ => false
   let chosen ← if name == "Default" && isEnum then do
-      /- "The default variant is the one with `#[default]`" (core::default::Default). -/
+      /- "You do this by placing the `#[default]` attribute on the variant." (core::default::Default) -/
       let withMark := (children.zip variants).filter fun (child, _) => hasAttribute' "default" child.attributes
       /- "You need to choose which unit variant will be default": one, with nothing behind the name of the attribute, and of which nobody has to expect more fields. -/
       match withMark with

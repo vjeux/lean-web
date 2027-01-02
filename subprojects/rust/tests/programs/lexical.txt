@@ -124,7 +124,7 @@ nfc-variable | 2024 | ok | ok | fn f() { let \U{E9} = 1; let _ = e\U{301}; }
 nfc-life | 2024 | ok | ok | const _: () = assert!(stringify!('e\U{301}).len() == 3);
 ws-all | 2024 | ok | ok | fn\U{B}f\U{C}(\U{85}x\U{200E}:\U{200F}u8\U{2028})\U{2029}{\U{9}}
 ws-no-break | 2024 | error | lex.token.syntax | fn\U{A0}f() {}
-doc-nowhere | 2024 | E0585 | crate.syntax | fn f() { /// a\n}
+doc-nowhere | 2024 | E0585 | ?crate.syntax | fn f() { /// a\n}
 doc-statement | 2024 | ok | ok | fn f() { /// a\n let x = 1; }
 doc-inner-behind | 2024 | E0753 | crate.syntax | fn f() {} //! a
 gap-nfc-format | 2024 | ok | ok | fn f() { let \U{E9} = 1; let s = format!("{\U{E9}}"); }

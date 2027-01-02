@@ -1,7 +1,7 @@
 /-!
 # Editions
 
-"The Rust editions are 2015, 2018, 2021 and 2024": a crate chooses one, and some rules of the Reference begin or end with one. They stand in the text in blocks of their own, `[!EDITION-2018]`.
+There are four, 2015, 2018, 2021 and 2024: a crate chooses one, and some rules of the Reference begin or end with one. They stand in the text in blocks of their own, `[!EDITION-2018]`.
 -/
 
 namespace Rust

@@ -156,7 +156,9 @@ def derivesOf (grammar : Ready.Grammar) (all : List Attribute) : Checked (List (
   let lists ← all.mapM fun own =>
     if own.is "derive" || own.is "derive_const" then
       match read grammar .MetaListPaths (own.words grammar).toArray with
-      | .ok tree => .ok ((partsNamed .SimplePath tree).map fun path => (pathOf path, own.offset))
+      | .ok tree =>
+        let paths := (partsNamed .SimplePath tree).map pathOf
+        if paths.any (·.names.any (·.isWord "Self")) then .refuse "paths.simple.syntax" ⟨0, own.offset⟩ else .ok (paths.map (·, own.offset))
       | .error _ => .refuse "attributes.derive.syntax" ⟨0, own.offset⟩
     else .ok []
   return lists.flatten
@@ -507,6 +509,9 @@ def collectItem (go : Collect) (own : Found') : M ScopeId := do
   | _ => problem "items.syntax" own.offset
   return own.scope
 
+/-- Whether the path of an attribute has `Self` in it, which no SimplePath has (paths.simple.syntax). -/
+def Attribute.hasSelf (own : Attribute) : Bool := !own.isFound && own.path.any (·.isWord "Self")
+
 /-- Whether an attribute can be a macro: its name is none of the language's other ones, and its path doesn't begin with a tool. -/
 def Attribute.isOpen (own : Attribute) : Bool :=
   !own.isFound && (own.isGlobal || match own.path with
@@ -535,6 +540,8 @@ def collectWith (go : Collect) (module : ModId) (place : Place') (scope : ScopeI
   let grammar ← grammarOfModule module
   let crate := (← get).crates[← crateOf module]!
   let target := targetOf (← get) place (formOf tree)
+  if !crate.isLibrary then
+    if let some own := attributes.find? Attribute.hasSelf then refuse "paths.simple.syntax" own.offset
   /- What a test harness has is not compiled without it (cfg.test, attributes.testing.test). -/
   if crate.isLibrary then
     if ["test", "bench", "test_case"].any (hasAttribute · attributes) then return scope
@@ -552,7 +559,11 @@ def collectWith (go : Collect) (module : ModId) (place : Place') (scope : ScopeI
     checkAttributes module scope target [] (if testing.isEmpty || target == .macroCall then attributes else testing)
     if !testing.isEmpty && target != .macroCall then return scope
   let tree ← ofChecked (pruned grammar crate.options tree)
-  if !crate.isLibrary then modify fun world => world.complain (wrongIn tree)
+  if !crate.isLibrary then
+    if let some (rule, place) := withoutProduction? tree then refuse rule place
+    let wrong := wrongIn tree
+    if let some (rule, place) := wrong.find? (·.1 == "paths.simple.syntax") then refuse rule place
+    modify fun world => world.complain wrong
   let plain := (partsOf tree).filter fun part => !isA .OuterAttribute part
   match plain with
   | [.node .VisItem parts] =>
@@ -591,12 +602,28 @@ def collectOne (go : Collect) (module : ModId) (place : Place') (scope : ScopeId
   let some attributes ← ofChecked (active grammar crate.options (attributesOf tree ++ attributesInBody (formOf tree))) | return scope
   collectWith go module place scope tree attributes
 
+/-- Whether what stands at a place is in a trait. -/
+def World.isTrait (world : World) : Place' → Bool
+  | .associated owner => ((world.items[owner]!).kind matches .trait _)
+  | _ => false
+
+/-- What a macro has matched as an item, as it stands in a trait, an implementation or an external block. What is wrong there as soon as it's read couldn't be seen when it was matched. -/
+def matchedItem (module : ModId) (place : Place') (n : Name) (inside : Node) : M Node := do
+  let world ← get
+  match if n == .Item then none else itemAs? n inside with
+  | none => return inside
+  | some own =>
+    if (world.crateAt module).isLibrary then return own
+    match wrongAsReadAt? (world.editionOf · module) (world.isTrait place) own with
+    | some (rule, offset) => refuse rule offset
+    | none => return own
+
 /-- Collect one after the other. What a macro has matched as an item stands there as a whole. -/
 def collectAll : (most : Nat) → Collect
   | 0, _, _, _, trees => refuse "attributes.limits.recursion_limit.intro" ((trees.head?.map offsetOf).getD 0)
   | most + 1, module, place, scope, trees => trees.foldlM (fun scope tree =>
     match tree with
-    | .node _ [.leaf (.fragment _ inside)] => collectAll most module place scope [inside]
+    | .node n [.leaf (.fragment _ inside)] => do collectAll most module place scope [← matchedItem module place n inside]
     | _ => collectOne (collectAll most) module place scope tree) scope
 
 end Rust.Names

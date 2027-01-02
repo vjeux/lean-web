@@ -76,52 +76,15 @@ def newMarks (source : MacroId) (expansion : Nat) (before : List Nat) : M (Nat �
 /-- The marks in all rules of a macro. Nearly all have the one of a file. -/
 def marksOfRules (rules : List Macro.Rule) : List Nat := rules.foldl (fun seen rule => marksIn rule.transcriber seen) []
 
-/-- Where one is among words: how many brackets are open of an invocation or of the definition of a macro, and how much of what stands in front of these has come: `name`, `name !` and `name ! name`. -/
-structure Among where
-  opened : Nat := 0
-  come : Nat := 0
-
-def Among.behind (at' : Among) (grammar : Ready.Grammar) (word : Word) : Among :=
-  let isOpening := Macro.isOpening word
-  if 0 < at'.opened then { at' with opened := if isOpening then at'.opened + 1 else if Macro.isClosing word then at'.opened - 1 else at'.opened }
-  else if isOpening && 2 ≤ at'.come then { opened := 1 }
-  else if word.hasText "!" then { come := if at'.come == 1 then 2 else 0 }
-  else if grammar.isOne .IDENTIFIER word then { come := if at'.come == 2 then 3 else 1 }
-  else {}
-
-section
-variable (grammar : Ready.Grammar)
-
-mutual
-/-- The words of an item that a macro has matched, in its place: it can stand behind attributes, and in a trait or an implementation, and it reads as the same item there. What an invocation has between its
-brackets is for the next macro, "an opaque AST of the fragment type" (macro.decl.transcription.fragment), and stays so. -/
-def unwrapped (at' : Among) : Node → List Word × Among
-  | .leaf (.fragment .Item tree) => if 0 < at'.opened then ([.fragment .Item tree], at') else unwrapped at' tree
-  | .leaf word => ([word], at'.behind grammar word)
-  | .node _ parts => unwrappedAll at' parts
-
-def unwrappedAll (at' : Among) : List Node → List Word × Among
-  | [] => ([], at')
-  | part :: parts =>
-    let (own, at') := unwrapped at' part
-    let (rest, at') := unwrappedAll at' parts
-    (own ++ rest, at')
-end
-end
-
 /-- The production of what stands where a macro is invoked. -/
 def Place'.production : Place' → Name
   | .items | .derived _ | .attributed .. => .Item
   | .associated _ => .AssociatedItem
   | .foreign _ => .ExternalItem
 
-/-- Words with the items that a macro has matched taken apart. -/
-def withItems (grammar : Ready.Grammar) (words : List Word) : Array Word := (unwrappedAll grammar {} (words.map .leaf)).1.toArray
-
 /-- Words as the one production that stands for a place where a macro is invoked: "Items including associated items" (macro.invocation.item), "External blocks" (macro.invocation.extern). -/
 def readAt (grammar : Ready.Grammar) (place : Place') (words : List Word) (offset : Nat) : M (List Node) := do
   let n := place.production
-  let words := (withItems grammar words).toList
   match readMany grammar n words.toArray with
   | .ok trees => return trees
   | .error i =>
@@ -181,11 +144,6 @@ def select (grammar : Ready.Grammar) (options : List Option') (offset : Nat) (is
   let some (_, payload) := arms.find? (·.1) | .refuse "cfg.cfg_select.fallthrough" ⟨0, offset⟩
   if arms.all fun (_, payload) => isValid payload then return payload else .refuse "cfg.cfg_select.well-formed" ⟨0, offset⟩
 
-/-- Whether what stands at a place is in a trait. -/
-def World.isTrait (world : World) : Place' → Bool
-  | .associated owner => ((world.items[owner]!).kind matches .trait _)
-  | _ => false
-
 /-- Expand an invocation whose macro was found, and collect what comes out: "a macro invocation expands a macro at compile time and replaces the invocation with the result of the macro"
 (macro.invocation.intro). -/
 def expandOne (own : Pending) (id : MacroId) : M Unit := do
@@ -226,7 +184,7 @@ def expandOne (own : Pending) (id : MacroId) : M Unit := do
       let children := type.children.toList.map fun child => world.items[child]!
       ofChecked (derived name false mark type children (fieldsOf grammar here.options))
     | .builtin name, _ =>
-      if name == "cfg_select" then ofChecked (select grammar here.options own.offset (fun words => (readMany grammar own.place.production (withItems grammar words)).toOption.any fun trees =>
+      if name == "cfg_select" then ofChecked (select grammar here.options own.offset (fun words => (readMany grammar own.place.production words.toArray).toOption.any fun trees =>
         (wrongAsReadIn? (world.editionOf · own.module) isInTrait trees).isNone) own.words)
       else if name == "global_asm" then
         discard (newItem { kind := .globalAsm, name := { name := "", offset := own.offset }, parent := own.module, tree := .node .Item (own.words.map .leaf), vis := .everyone, scope := own.scope })
@@ -345,8 +303,8 @@ def loadCrate (source : Source) : M Nat := do
   let externs := given.filterMap fun name => (rootOfCrate name).map fun root => (name, root, Vis.everyone)
   /- "`std::prelude::rust_2024`", or that of `core` (names.preludes.std.module). -/
   let base := if hasAttribute "no_core" attributes then none else if hasNoStd then rootOfCrate "core" else rootOfCrate "std"
-  let macroUse := (base.map (exportedMacros world)).getD []
-  modify fun world => { world with crates := world.crates.push { crate with root, externs, macroUse, attributes, hasStd := crate.hasStd || !hasNoStd } }
+  let macroUseOfStd := (base.map (exportedMacros world)).getD []
+  modify fun world => { world with crates := world.crates.push { crate with root, externs, macroUseOfStd, attributes, hasStd := crate.hasStd || !hasNoStd } }
   if let some base := base then
     match ← lookupIn base .type "prelude" with
     | some { res := .module prelude, .. } =>

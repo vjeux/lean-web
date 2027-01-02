@@ -21,15 +21,13 @@ run cfg.unheld
 run items
 run items.unheld
 run lexical
+run lexical.unheld
 run macros
 run macros.unheld
 run names
 run names.unheld
 run removed
 run removed.unheld
-
-fail: "macro.decl.syntax" in place of "ok"
-  macros/rep-empty-separated
 
 fail: "ok" in place of "asm.operand-type.naked_asm-restriction"
   attributes/more-naked-operand

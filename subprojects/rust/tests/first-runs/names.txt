@@ -1,0 +1,7 @@
+# How the program of this part answered each example the first time that it was asked (spec 006 FR17, DEC-27). `cargo xtask conformance` writes this, and nobody else. The number in front of a run is that of
+# its examples as they were then: a commit before it has them, so that everybody sees what was changed after somebody had seen the answers. Of `not recorded` ones nobody has written it down.
+
+not recorded: 20 of 29 were taken or refused as by `rustc`, by a run of Jan 2 2027 on the Lean of 656075f2b0, before a commit had them
+  gap-c-p-15-after gap-c-p-15-inner gap-c-p-15-list gap-c-p-15-list-there gap-c-p-15-nineteen gap-c-p-15-nostd gap-c-p-15-shadow gap-c-p-15-std gap-c-p-15-todo gap-c-p-18-std
+  gap-c-p-21-nineteen gap-c-p-21-todo gap-implicit-15 gap-implicit-15-alloc gap-implicit-15-alloc-mod gap-implicit-15-assert gap-implicit-15-below gap-implicit-15-matches
+  gap-implicit-15-module gap-implicit-15-path gap-implicit-15-println gap-implicit-15-try gap-implicit-15-vec gap-implicit-18 gap-implicit-18-alloc

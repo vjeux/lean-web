@@ -74,6 +74,7 @@ def gather (isWritten : Bool) : (most : Nat) → Env → List Node → L (List E
                 | _ => []
               pure (entries, scope)
             else
+              if (invocationOf own).1.names.any (·.isWord "Self") then wrong "paths.simple.syntax" (env.at own)
               let slot ← (newSlot : M Nat)
               let scope ← (newScope (.expansion slot env.scope) : M ScopeId)
               pure ([.waiting own env slot ((own.leaves.getLast?).any (·.hasText ";"))], scope)

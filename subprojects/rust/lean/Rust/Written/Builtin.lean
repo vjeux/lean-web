@@ -91,7 +91,7 @@ def stringArgument (env : Env) (tree : Option Node) (place : Nat) : L String := 
   | (.str text, _, _) => return text
   | _ => wrong "core::concat" place
 
-/-- "Concatenates literals into a static string slice. … Integer and floating point literals are stringified in order to be concatenated." (core::concat) -/
+/-- "Concatenates literals into a static string slice." (core::concat) Numbers are in it as `stringify!` gives them. -/
 def concatenated (env : Env) (grammar : Ready.Grammar) (words : List Word) (place : Nat) : L String := do
   let parts ← (← argumentsIn env grammar words place).mapM fun own => do
     /- A floating point literal keeps the digits that it's written with. -/
@@ -139,6 +139,9 @@ def formatIn (env : Env) (grammar : Ready.Grammar) (words : List Word) (isLine :
     | _ => none
   if mark.isNone && !build.captured.isEmpty then wrong "std::fmt" place
   let captured ← build.captured.toList.mapM fun name => do
+    /- "Identifiers are normalized using Normalization Form C" (ident.normalization), and `rustc` leaves those in a format string as they are: one that isn't in that form is no variable's name
+    (`docs/spec-issues/rust-lexical-differences.md`). -/
+    if ({ is := .IDENTIFIER_OR_KEYWORD, body := name, offset := place } : Token).normalized != name then wrong "names.scopes.intro" place
     let name : Ident := { name, mark := mark.getD 0, offset := place }
     /- A variable with that name can be `r#type`, whose name is `type`. -/
     let isKeyword := grammar.classes.keywords.contains name.name && name.name != "self"
@@ -203,7 +206,7 @@ def macroIn (env : Env) (spot : Spot) (tree : Node) : L Expr := do
     let all := if 1 < all.length && (all.getLast?).any (·.hasText ";") then all.dropLast else all
     go.expr { inside with spot } (← readAs inside grammar .Expression all)
   | .builtin name id inside =>
-    /- "The maximum depth for recursive compile-time operations like macro expansion" (attributes.limits.recursion_limit.intro): what stands in its arguments is one deeper. -/
+    /- "The maximum depth for potentially infinitely-recursive compile-time operations like macro expansion" (attributes.limits.recursion_limit.intro): what stands in its arguments is one deeper. -/
     let env := { env with depth := inside.depth }
     let world ← getThe World
     let crate ← crateAt env

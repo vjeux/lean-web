@@ -77,6 +77,20 @@ def isNonempty (visibility : Option Node) : Bool := visibility.any fun own => ow
   | .fragment _ inside => !inside.leaves.isEmpty
   | _ => true
 
+/-- Whether an item has a form that no production has, and the rule of the production that lacks it. Such a form is read, for `rustc` takes it where nothing compiles it
+(`docs/spec-issues/rust-what-is-not-compiled.md`). -/
+def withoutProduction? (tree : Node) : Option Wrong :=
+  let parts := partsOf tree
+  let plain := (parts.find? (isA .VisItem)).getD tree
+  let isDefault := (part? .Defaultness plain).isSome
+  let has (n : Name) : Bool := (part? n plain).isSome
+  if isA .ExternalItem tree && (isDefault || has .TypeAlias) then some ("items.extern.syntax", offsetOf tree)
+  else if isA .AssociatedItem tree && isDefault then some ("items.associated.syntax", offsetOf tree)
+  else if isDefault then some (if has .TraitImpl then "items.impl.syntax" else "items.syntax", offsetOf tree)
+  else if has .TraitAlias || has .MacroDefinition then some ("items.syntax", offsetOf tree)
+  else if ((part? .Trait plain).map (hasSign "auto")).getD false then some ("items.traits.syntax", offsetOf tree)
+  else none
+
 /-- What is wrong with a tree by its form, as far as its own production says. -/
 def wrongAt (tree : Node) : List Wrong :=
   match tree with
@@ -89,6 +103,8 @@ def wrongAt (tree : Node) : List Wrong :=
   /- "The name of a record struct field shall be unique within the related `RecordStructDeclaration`.", and the same of a union field: the Reference has no rule for it. -/
   | .node .StructFields parts =>
     (repeatedNames ((parts.filter (isA .StructField)).filterMap ident?)).map fun place => ("types-and-traits.fls_r885av95eivp", place)
+  /- "SimplePathSegment -> IDENTIFIER | `super` | `self` | `crate` | `$crate`" (paths.simple.syntax): `Self` is read there, too, where nothing compiles it. -/
+  | .node .SimplePathSegment _ => if hasSign "Self" tree then [("paths.simple.syntax", offsetOf tree)] else []
   | _ => []
 
 mutual

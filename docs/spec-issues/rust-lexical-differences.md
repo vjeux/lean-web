@@ -21,6 +21,6 @@ Both texts say that identifiers are normalized to NFC, and `rustc` doesn’t do 
 
 Both texts say that identifiers are those of Unicode 17.0, and `rustc` keeps to that: it takes U+16EA0, which is new in 17.0, and refuses U+0558, which is new in 18.0. Its library has the data of 18.0 (`UNICODE_VERSION`).
 
-**What the transcription does.** What the Reference says, in each of these. In the last line it refuses what `rustc` takes, and it takes such a name in a format string.
+**What the transcription does.** What the Reference says, in each of these but two, where it does as `rustc`: U+200C and U+200D are taken in names, in lifetimes and in raw names, though not as their first character, and a name in a format string that isn't in NFC is no variable's name.
 
 **Known elsewhere.** Not searched yet.

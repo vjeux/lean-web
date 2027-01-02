@@ -112,9 +112,11 @@ def World.lookupIn (world : World) (module : ModId) (space : Space) (name : Stri
   | none => .no
 
 /-- A macro of the `macro_use` prelude. "In the 2015 edition, the `no_implicit_prelude` attribute does not affect the `macro_use` prelude. Starting in the 2018 edition, the attribute does remove the
-`macro_use` prelude." (names.preludes.no_implicit_prelude.edition2018) -/
+`macro_use` prelude." (names.preludes.no_implicit_prelude.edition2018) With `rustc` the attribute leaves only those of the 2015 edition that an `extern crate` has imported, and not "all macros exported from the
+standard library" (`docs/spec-issues/rust-macros-without-a-prelude.md`). -/
 def Crate.used? (crate : Crate) (hasNoPrelude : Bool) (name : String) : Option MacroId :=
-  if !hasNoPrelude || !crate.edition.isFrom .e2018 || macrosWithoutPrelude.contains name then crate.macroUse.lookup name else none
+  let all := (crate.macroUse.lookup name).or (crate.macroUseOfStd.lookup name)
+  if !hasNoPrelude || macrosWithoutPrelude.contains name then all else if crate.edition.isFrom .e2018 then none else crate.macroUse.lookup name
 
 /-- A name of the language prelude, which "is always in scope" (names.preludes.lang). -/
 def World.ofLanguage? (world : World) (space : Space) (name : String) : Option Res :=

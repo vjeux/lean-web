@@ -222,38 +222,51 @@ def signsOfAll : List Node → List Char
   | part :: parts => signsOf part ++ signsOfAll parts
 end
 
-/-- Whether the leaves of a tree are some words, one after the other, or taken apart into several where a sign of two characters stands for two. -/
-def spells : (most : Nat) → (leaves : List Word) → (taken : List Char) → (words : List Word) → Bool
-  | _, [], [], [] => true
-  | 0, _, _, _ => false
-  | most + 1, leaf :: leaves, [], word :: words =>
-    let own := leaf.signs
-    let all := word.signs
-    own.isPrefixOf all && spells most leaves (all.drop own.length) words
-  | most + 1, leaf :: leaves, taken, words =>
-    let own := leaf.signs
-    own.isPrefixOf taken && spells most leaves (taken.drop own.length) words
-  | _, _, _, _ => false
+/-- Whether the signs of some words are those of others, however each are cut into words: a sign of two characters can stand for two, and an item that was matched has the attributes in front of it. `left` and
+`right` are what the last word of each has beyond the other. -/
+def spells : (most : Nat) → (left : List Char) → (leaves : List Word) → (right : List Char) → (words : List Word) → Bool
+  | 0, _, _, _, _ => false
+  | most + 1, left, leaves, right, words =>
+    if left.isPrefixOf right then
+      match leaves with
+      | leaf :: leaves => spells most leaf.signs leaves (right.drop left.length) words
+      | [] => (right.drop left.length).isEmpty && words.all (·.signs.isEmpty)
+    else if right.isPrefixOf left then
+      match words with
+      | word :: words => spells most (left.drop right.length) leaves word.signs words
+      | [] => false
+    else false
 
 theorem prefix_append_drop {own all : List Char} (h : own.isPrefixOf all = true) : own ++ all.drop own.length = all := by
   obtain ⟨rest, rfl⟩ := List.isPrefixOf_iff_prefix.mp h
   simp
 
-theorem spells_sound : ∀ (most : Nat) (leaves : List Word) (taken : List Char) (words : List Word), spells most leaves taken words = true →
-    leaves.flatMap Word.signs = taken ++ words.flatMap Word.signs := by
-  intro most leaves taken words h
-  fun_induction spells most leaves taken words with
-  | case1 => simp
-  | case2 => simp at h
-  | case3 most leaf leaves word words own all ih =>
-    simp only [Bool.and_eq_true] at h
-    simp only [List.flatMap_cons, List.nil_append, ih h.2]
-    rw [← List.append_assoc, prefix_append_drop h.1]
-  | case4 most leaf leaves taken words _ own ih =>
-    simp only [Bool.and_eq_true] at h
-    simp only [List.flatMap_cons, ih h.2]
-    rw [← List.append_assoc, prefix_append_drop h.1]
-  | case5 => simp at h
+theorem spells_sound : ∀ (most : Nat) (left : List Char) (leaves : List Word) (right : List Char) (words : List Word), spells most left leaves right words = true →
+    left ++ leaves.flatMap Word.signs = right ++ words.flatMap Word.signs
+  | 0, _, _, _, _, h => by simp [spells] at h
+  | most + 1, left, leaves, right, words, h => by
+    unfold spells at h
+    split at h
+    · rename_i hp
+      split at h
+      · rename_i leaf leaves
+        have ih := spells_sound most _ _ _ _ h
+        rw [List.flatMap_cons, ih, ← List.append_assoc, prefix_append_drop hp]
+      · simp only [Bool.and_eq_true, List.isEmpty_iff, List.all_eq_true] at h
+        have hr := prefix_append_drop hp
+        rw [h.1, List.append_nil] at hr
+        have hw : words.flatMap Word.signs = [] := List.flatMap_eq_nil_iff.mpr fun word hm => h.2 word hm
+        simp [hr, hw]
+    · split at h
+      · rename_i hp
+        split at h
+        · rename_i word words
+          have ih := spells_sound most _ _ _ _ h
+          rw [List.flatMap_cons, ← ih, ← List.append_assoc, prefix_append_drop hp]
+        · simp at h
+      · simp at h
+
+def isSpelled (leaves words : List Word) : Bool := spells (leaves.length + words.length + 1) [] leaves [] words
 
 /-- Which words are one of a name of the lexer. -/
 def Ready.Grammar.isOne (grammar : Ready.Grammar) (n : Name) (word : Word) : Bool := (grammar.lexical.getD word.cls []).contains n
@@ -261,7 +274,7 @@ def Ready.Grammar.isOne (grammar : Ready.Grammar) (n : Name) (word : Word) : Boo
 /-- Read all of these words as one production: the first way in which it matches them all, or the number of the word where it goes wrong. -/
 def read (grammar : Ready.Grammar) (n : Name) (words : Array Word) : Except Nat Node :=
   match parseAll grammar n words with
-  | .ok tree => if isValid grammar.isOne (ruleOf grammar.edition grammar.isLibrary) tree && spells (words.size * 64 + 1) tree.leaves [] words.toList then .ok tree else .error 0
+  | .ok tree => if isValid grammar.isOne (ruleOf grammar.edition grammar.isLibrary) tree && isSpelled tree.leaves words.toList then .ok tree else .error 0
   | .error place => .error place
 
 /-- spec 073 FR7, FR20: **what is read is a tree of the Reference's grammar, and has the tokens that were given**: each node is what its production says, and the signs of its leaves are
@@ -275,7 +288,7 @@ theorem read_sound {grammar : Ready.Grammar} {n : Name} {words : Array Word} {tr
       simp only [Bool.and_eq_true] at hc
       simp only [Except.ok.injEq] at h
       subst h
-      exact ⟨isValid_sound _ _ hc.1, by simpa using spells_sound _ _ _ _ hc.2⟩
+      exact ⟨isValid_sound _ _ hc.1, by simpa using spells_sound _ _ _ _ _ hc.2⟩
     · simp at h
   · simp at h
 

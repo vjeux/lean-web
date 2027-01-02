@@ -43,7 +43,7 @@ def World.wrongInImport (world : World) (id : Nat) : List Wrong :=
     let spaces : List Space := if isSingle then (if use.isSelf then [.type] else [.type, .value, .macro]) else [.type]
     /- The first name of the path, among all that it could refer to. -/
     let ambiguous := if isLed then [] else spaces.filterMap fun space =>
-      /- A macro of textual scope can be imported, too: "re-export with path-based scope from within its textual scope" (macro.decl.scope.path.reexport). -/
+      /- A macro of textual scope can be imported, too: "Reexport with path-based scope from within `m`'s textual scope." (macro.decl.scope.path.reexport) -/
       let textual := if space == .macro then world.textualAt first use.module use.scope else []
       (world.ambiguity? use.expansion (textual ++ world.candidates space (fun _ => true) (some id) world.modules.size use.module use.scope first)).map fun rule => (rule, first.offset)
     /- "When `self` is used within brace syntax, the path preceding the brace group must resolve to a module, enumeration, or trait." (items.use.self.module) -/

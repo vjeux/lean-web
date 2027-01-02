@@ -13,6 +13,6 @@
 | `macro_rules! m { ($crate:ident) => {} }` | taken |
 | The same with `m!(S);` | refused: no rule expects `S` |
 
-**What the transcription does.** What the production says: each keyword but `crate` can be one, and `$crate:ident` is refused where it stands.
+**What the transcription does.** The same: each keyword but `crate` can be one, as the production says, and `$crate:ident` binds nothing: it is three tokens, of which the first is a `$crate` that only another macro can have written ([rust-repetitions-in-macros](rust-repetitions-in-macros.md)).
 
 **Known elsewhere.** Not searched yet.

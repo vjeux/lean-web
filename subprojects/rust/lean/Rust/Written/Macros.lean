@@ -36,6 +36,7 @@ def panicOf (name : String) (edition : Edition) : String :=
 def expand (env : Env) (path : Names.Path) (words : List Word) (offset : Nat) (n : Name := .Expression) : L Expanded := do
   let outer := env.outer.getD offset
   let crate ← crateAt env
+  if path.names.any (·.isWord "Self") then wrong "paths.simple.syntax" outer
   if recursionLimit crate.attributes ≤ env.depth then wrong "attributes.limits.recursion_limit.intro" outer
   match ← (seek env.module env.scope path : M Sought) with
   | .wait | .language _ => wrong "names.resolution.expansion.unresolved-invocations" outer

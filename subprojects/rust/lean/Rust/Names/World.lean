@@ -232,8 +232,10 @@ structure Crate where
   externs : List (String × ModId × Vis) := []
   /-- "Each crate has a standard library prelude, which consists of the names from a single standard library module." (names.preludes.std.intro) -/
   prelude : Option ModId := none
-  /-- The `macro_use` prelude (names.preludes.macro_use.intro). -/
+  /-- The `macro_use` prelude (names.preludes.macro_use.intro): what an `extern crate` of the program has imported. -/
   macroUse : List (String × MacroId) := []
+  /-- And what comes into it from `std` or `core` by itself. -/
+  macroUseOfStd : List (String × MacroId) := []
   attributes : List Attribute := []
   /-- Whether `std` is among the crates that it's made of, which has a panic handler. -/
   hasStd : Bool := false

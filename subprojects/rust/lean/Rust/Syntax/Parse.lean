@@ -292,6 +292,35 @@ def keyOfExpressions : Nat := 1000
 def Memo.find? (memo : Memo) (key : Nat) (spot : Spot) : Option (Array Parsed × Spot) := (memo.known.getD (spot / 64) []).lookup key
 def Memo.keep (memo : Memo) (key : Nat) (spot : Spot) (all : Array Parsed) : Memo := { memo with known := memo.known.modify (spot / 64) ((key, all, memo.furthest) :: ·) }
 
+/-- What a macro has matched as an item or a statement, behind attributes that stand at a place. "Item -> OuterAttribute* ( VisItem | MacroItem )" (items.syntax): one that was matched is the same item with
+these in front of its own, and so is a statement. Nothing else goes in front of it, no `pub` either (`docs/spec-issues/rust-attributes-before-what-was-matched.md`). -/
+def matchedBehind (grammar : Ready.Grammar) (words : Array Word) (parse : Ask → Memo → Array Parsed × Memo) (n : Name) (spot : Spot) (memo : Memo) : Option Parsed :=
+  let (attributes, _) := run grammar words parse .free 0 (.many (.name .OuterAttribute true)) { trees := [], to := spot } memo
+  attributes[0]?.bind fun found =>
+    match words[found.to / 64]?, found.to % 64 with
+    | some (.fragment is tree), 0 => if takes n is tree then some { tree := .node n [.leaf (.fragment is (withAttributes found.trees.reverse tree))], to := found.to + 64 } else none
+    | _, _ => none
+
+/-- Whether a statement that was matched is whole behind attributes: one with `let` needs its semicolon there, and so does an expression if it isn't the last. -/
+def isWholeBehind (words : Array Word) (own : Parsed) : Bool :=
+  let next := words[own.to / 64]?
+  match matched own.tree with
+  | .node .LetStatement _ => next.any (·.hasText ";")
+  | .node .Expression one => endsInBlock one || next.all fun word => word.hasText ";" || word.hasText "}"
+  | _ => true
+where
+  /-- The statement itself, which can have come through several macros. -/
+  matched : Node → Node
+    | .node .Statement [one] => matched one
+    | .leaf (.fragment .Statement tree) => matched tree
+    | other => other
+  /-- Whether the expression that was matched, and is an operand behind its attributes now, has a block, which ends its statement. -/
+  endsInBlock : List Node → Bool
+    | [.node _ parts] => match parts.getLast? with
+      | some (.node _ [.node _ [.leaf (.fragment _ (.node _ [.node kind _]))]]) => kind == .ExpressionWithBlock
+      | _ => false
+    | _ => false
+
 /-- All ways in which a production matches from a place on, in the order in which the parser comes to them. `depth` says how deep it may go. -/
 def parse (grammar : Ready.Grammar) (words : Array Word) : (depth : Nat) → Ask → Memo → Array Parsed × Memo
   | 0, _, memo => (#[], memo)
@@ -347,6 +376,17 @@ def parse (grammar : Ready.Grammar) (words : Array Word) : (depth : Nat) → Ask
           match words[spot / 64]?, spot % 64 with
           | some (.fragment is tree), 0 =>
             if takes n is tree then (#[{ tree := .node n [.leaf (.fragment is tree)], to := spot + 64 }], memo) else others memo
+          | some word, 0 =>
+            let hasAttributes := match n with
+              | .Item | .AssociatedItem | .ExternalItem | .Statement => word.hasText "#"
+              | _ => false
+            if hasAttributes then
+              let (all, memo) := others memo
+              if !all.isEmpty then (all, memo) else
+                match matchedBehind grammar words (parse grammar words depth) n spot memo with
+                | some own => if isWholeBehind words own then (#[own], memo.at' own.to) else (all, memo)
+                | none => (all, memo)
+            else others memo
           | _, _ => others memo
       (all, (memo.keep key spot all).at' before)
 

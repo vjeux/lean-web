@@ -1580,7 +1580,7 @@ expr.syntax/3 Rust.Grammar.Reference.Name.ExpressionWithoutBlockNoAttrs, Rust.Sy
   ExpressionWithoutBlockNoAttrs -> LiteralExpression | PathExpression |
 expr.syntax/4 Rust.Grammar.Reference.Name.ExpressionWithBlock, Rust.Syntax.read
   ExpressionWithBlock -> OuterAttribute* ExpressionWithBlockNoAttrs
-expr.syntax/5 Rust.Grammar.Reference.Name.ExpressionWithBlockNoAttrs, Rust.Syntax.read
+expr.syntax/5 Rust.Grammar.Reference.Name.ExpressionWithBlockNoAttrs, Rust.Syntax.read; issue rust-what-is-not-compiled
   ExpressionWithBlockNoAttrs -> BlockExpression | ConstBlockExpression |
 expr.precedence/1 Rust.Grammar.Reference.precedence, Rust.Syntax.Form.allows
   The precedence of Rust operators and expressions is ordered as follows,
@@ -1736,7 +1736,7 @@ expr.call.syntax/2 Rust.Grammar.Reference.Name.CallParams, Rust.Syntax.read
   CallParams -> Expression ( `,` Expression )* `,`?
 expr.call.intro/2 Rust.Grammar.Reference.Name.CallExpression
   The syntax of a call expression is an expression, called the function
-expr.closure.syntax/1 Rust.Grammar.Reference.Name.ClosureExpression, Rust.Syntax.read
+expr.closure.syntax/1 Rust.Grammar.Reference.Name.ClosureExpression, Rust.Syntax.read; issue rust-plus-behind-one-bound
   ClosureExpression -> `async`?[^cl-async-edition] `move`? ( `||` | `|`
 expr.closure.syntax/2 Rust.Grammar.Reference.Name.ClosureParameters, Rust.Syntax.read
   ClosureParameters -> ClosureParam (`,` ClosureParam)* `,`?
@@ -2338,7 +2338,7 @@ expr.cmp.paren-chaining/2 Rust.Syntax.Form.allows, Rust.Grammar.Reference.preced
   For example, the expression `a == b == c` is invalid and may be written
 expr.bool-logic.syntax/1 Rust.Grammar.Reference.Name.LazyBooleanExpression, Rust.Syntax.read
   LazyBooleanExpression -> Expression `||` Expression | Expression `&&`
-expr.as.syntax/1 Rust.Grammar.Reference.Name.TypeCastExpression, Rust.Syntax.read
+expr.as.syntax/1 Rust.Grammar.Reference.Name.TypeCastExpression, Rust.Syntax.read; issue rust-plus-behind-one-bound
   TypeCastExpression -> Expression `as` TypeNoBounds
 expr.assign.syntax/1 Rust.Grammar.Reference.Name.AssignmentExpression, Rust.Syntax.read
   AssignmentExpression -> Expression `=` Expression
@@ -2548,7 +2548,7 @@ ident.ascii-limitations/5 Rust.Written.wrongByAttributes
   * `no_mangle` attributed items
 ident.ascii-limitations/6 Rust.Names.collectForeign
   * Item names in external blocks
-ident.normalization/1 Rust.Lexer.Token.name
+ident.normalization/1 Rust.Lexer.Token.name; issue rust-lexical-differences
   Identifiers are normalized using Normalization Form C (NFC) as defined in
 ident.normalization/2 Rust.Lexer.Token.name
   Two identifiers are equal if their NFC forms are equal.
@@ -2790,9 +2790,9 @@ introduction.contributing/4 reader
   Knowing what people use this book for the most helps direct our attention
 introduction.contributing/5 reader
   And of course, if you see anything that is wrong or is non-normative but
-items.syntax/1 Rust.Grammar.Reference.Name.Item, Rust.Syntax.read
+items.syntax/1 Rust.Grammar.Reference.Name.Item, Rust.Syntax.read; issue rust-attributes-before-what-was-matched
   Item -> OuterAttribute* ( VisItem | MacroItem )
-items.syntax/2 Rust.Grammar.Reference.Name.VisItem, Rust.Syntax.read
+items.syntax/2 Rust.Grammar.Reference.Name.VisItem, Rust.Syntax.read; issue rust-what-is-not-compiled
   VisItem -> Visibility? ( Module | ExternCrate | UseDeclaration | Function
 items.syntax/3 Rust.Grammar.Reference.Name.MacroItem, Rust.Syntax.read
   MacroItem -> MacroInvocationSemi | MacroRulesDefinition
@@ -2838,7 +2838,7 @@ items.associated-locations/1 Rust.Names.associate
   A subset of items, called associated items, may be declared in traits and
 items.extern-locations/1 Rust.Names.collectForeign
   A subset of items, called external items, may be declared in `extern`
-items.associated.syntax/1 Rust.Grammar.Reference.Name.AssociatedItem, Rust.Syntax.read
+items.associated.syntax/1 Rust.Grammar.Reference.Name.AssociatedItem, Rust.Syntax.read; issue rust-what-is-not-compiled
   AssociatedItem -> OuterAttribute* ( MacroInvocationSemi | ( Visibility? (
 items.associated.intro/1 Rust.Names.associate
   Associated Items are the items declared in traits or defined in
@@ -3076,7 +3076,7 @@ items.extern-crate.no_link.duplicates/3 reader
   This may become an error in the future.
 items.extern.syntax/1 Rust.Grammar.Reference.Name.ExternBlock, Rust.Syntax.read
   ExternBlock -> `unsafe`?[^unsafe-2024] `extern` Abi? `{` InnerAttribute*
-items.extern.syntax/2 Rust.Grammar.Reference.Name.ExternalItem, Rust.Syntax.read
+items.extern.syntax/2 Rust.Grammar.Reference.Name.ExternalItem, Rust.Syntax.read; issue rust-what-is-not-compiled
   ExternalItem -> OuterAttribute* ( MacroInvocationSemi | Visibility?
 items.extern.syntax/3 reader
   Footnote: Starting with the 2024 Edition, the `unsafe` keyword is
@@ -3984,7 +3984,7 @@ items.struct.unit/6 reader
   struct Cookie {} const Cookie: Cookie = Cookie {}; let c = [Cookie,
 items.struct.layout/2 reader
   One can specify a particular layout using the `repr` attribute.
-items.traits.syntax/1 Rust.Grammar.Reference.Name.Trait, Rust.Syntax.read
+items.traits.syntax/1 Rust.Grammar.Reference.Name.Trait, Rust.Syntax.read; issue rust-what-is-not-compiled
   Trait -> `unsafe`? `trait` IDENTIFIER GenericParams? ( `:` Bounds? )?
 items.traits.intro/1 reader
   A trait describes an abstract interface that types can implement.
@@ -4756,7 +4756,7 @@ macro.decl.syntax/4 Rust.Grammar.Reference.Name.MacroRule, Rust.Syntax.read
   MacroRule -> MacroMatcher `=>` MacroTranscriber
 macro.decl.syntax/5 Rust.Grammar.Reference.Name.MacroMatcher, Rust.Syntax.read
   MacroMatcher -> `(` MacroMatch* `)` | `[` MacroMatch* `]` | `{`
-macro.decl.syntax/6 Rust.Grammar.Reference.Name.MacroMatch, Rust.Syntax.read
+macro.decl.syntax/6 Rust.Grammar.Reference.Name.MacroMatch, Rust.Syntax.read; issue rust-repetitions-in-macros
   MacroMatch -> Token _except `$` and [delimiters][lex.token.delim]_ |
 macro.decl.syntax/7 Rust.Grammar.Reference.Name.MacroFragSpec, Rust.Syntax.read
   MacroFragSpec -> `block` | `expr` | `expr_2021` | `ident` | `item` |
@@ -5784,7 +5784,7 @@ names.preludes.no_implicit_prelude.implicitly-imported-macros/26 reader
   For details, see Rust PR #62086 and Rust PR #139493.
 names.preludes.no_implicit_prelude.lang/1 Rust.Names.World.ofLanguage?
   The `no_implicit_prelude` attribute does not affect the language prelude.
-names.preludes.no_implicit_prelude.edition2018/1 Rust.Names.Crate.used?
+names.preludes.no_implicit_prelude.edition2018/1 Rust.Names.Crate.used?; issue rust-macros-without-a-prelude
   Edition 2018: In the 2015 edition, the `no_implicit_prelude` attribute
 names.preludes.no_implicit_prelude.edition2018/2 Rust.Names.Crate.used?
   Starting in the 2018 edition, the attribute does remove the `macro_use`
@@ -6000,7 +6000,7 @@ paths.intro/4 reader
   x; x::y::z;
 paths.simple.syntax/1 Rust.Grammar.Reference.Name.SimplePath, Rust.Syntax.read
   SimplePath -> `::`? SimplePathSegment (`::` SimplePathSegment)*
-paths.simple.syntax/2 Rust.Grammar.Reference.Name.SimplePathSegment, Rust.Syntax.read
+paths.simple.syntax/2 Rust.Grammar.Reference.Name.SimplePathSegment, Rust.Syntax.read; issue rust-what-is-not-compiled
   SimplePathSegment -> IDENTIFIER | `super` | `self` | `crate` | `$crate`
 paths.simple.intro/1 reader
   Simple paths are used in visibility markers, attributes, macros, and
@@ -6540,7 +6540,7 @@ shebang.syntax-description/8 Rust.Grammar.Reference.Name.SHEBANG
   Likewise, text following `#!` that resembles an unterminated block
 shebang.position/1 Rust.Lexer.charactersOf
   The shebang may appear immediately at the start of the file or after the
-statement.syntax/1 Rust.Grammar.Reference.Name.Statement, Rust.Syntax.read
+statement.syntax/1 Rust.Grammar.Reference.Name.Statement, Rust.Syntax.read; issue rust-attributes-before-what-was-matched
   Statement -> `;` | Item | LetStatement | ExpressionStatement |
 statement.intro/1 Rust.Written.Block
   A statement is a component of a block, which is in turn a component of an
@@ -7340,7 +7340,7 @@ type.fn-pointer.extern-custom/1 Rust.Written.functionType
   An `extern "custom"` function pointer must follow the rules in
 type.impl-trait.syntax/1 Rust.Grammar.Reference.Name.ImplTraitType, Rust.Syntax.read
   ImplTraitType -> `impl` Bounds?
-type.impl-trait.syntax/2 Rust.Grammar.Reference.Name.ImplTraitTypeOneBound, Rust.Syntax.read
+type.impl-trait.syntax/2 Rust.Grammar.Reference.Name.ImplTraitTypeOneBound, Rust.Syntax.read; issue rust-plus-behind-one-bound
   ImplTraitTypeOneBound -> `impl` TraitBound?
 type.impl-trait.intro/1 reader
   `impl Trait` provides ways to specify unnamed but concrete types that
@@ -7494,7 +7494,7 @@ type.struct.unit/3 reader
   Footnote: `struct` types are analogous to `struct` types in C, the record
 type.trait-object.syntax/1 Rust.Grammar.Reference.Name.TraitObjectType, Rust.Syntax.read
   TraitObjectType -> Bounds[^bare-2021] | `dyn`[^dyn-2018] Bounds?
-type.trait-object.syntax/2 Rust.Grammar.Reference.Name.TraitObjectTypeOneBound, Rust.Syntax.read
+type.trait-object.syntax/2 Rust.Grammar.Reference.Name.TraitObjectTypeOneBound, Rust.Syntax.read; issue rust-plus-behind-one-bound
   TraitObjectTypeOneBound -> TraitBound[^bare-2021] | `dyn`[^dyn-2018]
 type.trait-object.syntax/3 reader
   Footnote: See type.trait-object.syntax-edition2021.

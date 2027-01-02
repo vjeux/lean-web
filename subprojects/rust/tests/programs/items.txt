@@ -129,7 +129,7 @@ foreign-static-safe-plain | 2021 | error | ?items.extern.edition2024 | extern "C
 foreign-static-unsafe | 2024 | ok | ok | unsafe extern "C" { unsafe static A: u8; }
 foreign-custom-safe | 2024 | error | ?items.extern.fn.qualifiers | unsafe extern "custom" { safe fn f(); }
 foreign-custom | 2024 | ok | ok | unsafe extern "custom" { fn f(); }
-foreign-type | 2024 | E0658 | ?crate.syntax | unsafe extern "C" { type A; }
+foreign-type | 2024 | E0658 | items.extern.syntax | unsafe extern "C" { type A; }
 foreign-abi-unknown | 2024 | E0703 | ?items.extern.abi.intro | unsafe extern "D" { }
 foreign-abi-stdcall | 2024 | E0570 | ?items.extern.abi.stdcall | unsafe extern "stdcall" { }
 foreign-pub | 2024 | ok | ok | unsafe extern "C" { pub fn f(); }
@@ -184,11 +184,11 @@ trait-async-2015 | 2015 | E0670 | ?items.fn.async.edition2018 | trait T { async 
 trait-unsafe | 2024 | ok | ok | unsafe trait T {} struct S; unsafe impl T for S {}
 trait-unsafe-missing | 2024 | E0200 | ?items.impl.trait.safety | unsafe trait T {} struct S; impl T for S {}
 trait-unsafe-extra | 2024 | E0199 | ?items.impl.trait.safety | trait T {} struct S; unsafe impl T for S {}
-trait-auto | 2024 | E0658 | ?crate.syntax | auto trait T {}
+trait-auto | 2024 | E0658 | items.traits.syntax | auto trait T {}
 impl-negative | 2024 | E0658 | ?lang-types.auto-traits.negative | trait T {} struct S; impl !T for S {}
 impl-negative-inherent | 2024 | error | ?crate.syntax | struct S; impl !S {}
 impl-struct-as-trait | 2024 | E0404 | ?bound.intro | struct S; struct U; impl S for U {}
-impl-default-fn | 2024 | E0658 | ?crate.syntax | trait T { fn f() {} } struct S; impl T for S { default fn f() {} }
+impl-default-fn | 2024 | E0658 | items.associated.syntax | trait T { fn f() {} } struct S; impl T for S { default fn f() {} }
 impl-const-trait | 2024 | E0658 | ?crate.syntax | trait T {} struct S; const impl T for S {}
 union-one | 2024 | ok | ok | union U { a: u8 }
 union-tuple | 2024 | error | ?crate.syntax | union U(u8);
@@ -298,7 +298,7 @@ bounds-dyn-two | 2024 | E0225 | ?type.trait-object.bounds | trait A {} trait B {
 bounds-dyn-auto | 2024 | ok | ok | trait A {} fn f(x: &(dyn A + Send + Sync)) {}
 bounds-dyn-only-auto | 2024 | ok | ok | fn f(x: &(dyn Send + Sync)) {}
 bounds-dyn-twice | 2024 | E0225 | ?type.trait-object.bounds | trait A {} fn f(x: &(dyn A + A)) {}
-bounds-dyn-lifetime | 2024 | E0224 | ?crate.syntax | fn f(x: &dyn 'static) {}
+bounds-dyn-lifetime | 2024 | E0224 | type.trait-object.bounds | fn f(x: &dyn 'static) {}
 bounds-dyn-two-lifetimes | 2024 | E0226 | ?type.trait-object.bounds | trait A {} fn f<'a>(x: &(dyn A + 'static + 'a)) {}
 bounds-dyn-relaxed | 2024 | error | ?type.trait-object.bounds | trait A {} fn f(x: &(dyn A + ?Sized)) {}
 bounds-dyn-use | 2024 | error | ?type.trait-object.bounds | trait A {} fn f(x: &(dyn A + use<>)) {}

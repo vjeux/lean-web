@@ -1070,7 +1070,7 @@ behind-n-item-as-stmt-twice | 2024 | ok | ok | macro_rules! a { ($i:stmt) => { #
 behind-n-item-impl-twice | 2024 | ok | ok | macro_rules! a { ($i:item) => { struct S; impl S { $i } } } macro_rules! b { ($i:item) => { a!($i); } } b!(fn g() {}); fn h() { S::g() }
 behind-n-item-impl-struct-twice | 2024 | error | items.syntax | macro_rules! a { ($i:item) => { struct S; impl S { $i } } } macro_rules! b { ($i:item) => { a!($i); } } b!(struct T;);
 behind-n-item-foreign-twice | 2024 | ok | ok | macro_rules! a { ($i:item) => { unsafe extern "C" { #[allow(unused)] $i } } } macro_rules! b { ($i:item) => { a!($i); } } b!(fn g(););
-plus-p-macro | 2024 | error | macro.decl.transcription.intro | macro_rules! m { ($t:ty) => {} } m!(&dyn A + B);
+plus-p-macro | 2024 | error | ?macro.decl.meta.specifier | macro_rules! m { ($t:ty) => {} } m!(&dyn A + B);
 plus-p-macro-cast | 2024 | error | ?macro.decl.meta.specifier | macro_rules! m { ($t:expr) => {} } m!(1 as dyn A + 1);
 plus-p-body-default-call | 2024 | ok | ok | macro_rules! default { () => {} } fn f() { default!{} default!(); }
 plus-p-body-default-path | 2024 | ok | ok | mod default { pub fn g() {} } fn f() { default::g(); }
@@ -1081,4 +1081,9 @@ plus-p-assoc-default-call | 2024 | ok | ok | macro_rules! default { () => {} } s
 plus-p-stmt-default-name | 2024 | ok | ok | macro_rules! m { ($s:stmt) => {} } m!(default); m!(default = 1);
 plus-p-item-auto-struct | 2024 | ok | ok | struct auto; struct default; fn f(x: auto, y: default) {}
 plus-p-try-15 | 2015 | ok | ok | macro_rules! try { ($x:tt) => { $x } } fn f() -> u8 { try!(1) }
-plus-q-stmt-default-attr | 2024 | error | ?macro.decl.meta.specifier | macro_rules! z { ($i:stmt) => {} } z!(#[allow(unused)] default fn f() {});
+plus-q-stmt-default-attr | 2024 | error | ?macro.decl.transcription.intro | macro_rules! z { ($i:stmt) => {} } z!(#[allow(unused)] default fn f() {});
+plus-r-plus-later-rule | 2024 | error | ?macro.decl.meta.specifier | macro_rules! m { ($t:ty) => {}; ($($t:tt)*) => {} } m!(&dyn A + B);
+plus-r-plus-later-rule-minus | 2024 | ok | ok | macro_rules! m { ($t:ty) => {}; ($($t:tt)*) => {} } m!(&dyn A - B);
+plus-r-plus-in-matcher | 2024 | error | ?macro.decl.meta.specifier | macro_rules! m { ($t:ty => +) => {}; ($($t:tt)*) => {} } m!(&dyn A +);
+plus-r-stmt-default-later | 2024 | ok | ok | macro_rules! m { ($i:stmt) => {}; ($($t:tt)*) => {} } m!(#[allow(unused)] default fn f() {});
+plus-r-stmt-default-later-plain | 2024 | ok | ok | macro_rules! m { ($i:stmt) => {}; ($($t:tt)*) => {} } m!(default fn f() {});

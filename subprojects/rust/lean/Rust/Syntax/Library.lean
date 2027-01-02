@@ -67,4 +67,50 @@ def libraryRule : Name → Option (Expr Name)
       seq [optional (name .Visibility), name .TypeAlias]]])
   | _ => none
 
+/-- What stands in a one-bound type behind `dyn` and `impl`: `rustc` reads any bound there, also a lifetime. -/
+def anyBound : Expr Name := choice [name .TraitBound, name .Lifetime, name .UseBound]
+
+/-- No `+` comes behind such a type: `rustc` says there that it is ambiguous, also where only an operator could follow, as in `a as dyn T + 1`
+(`docs/spec-issues/rust-plus-behind-one-bound.md`). -/
+def noPlus : Expr Name := notNext (choice [text "+", text "+="])
+
+/-- The forms of a program that no production of the Reference has and that `rustc` reads all the same. Where a `cfg` is false, or a macro has matched them and drops them, nothing more is asked of them;
+where they are compiled they are refused, for the features that they belong to aren't stable (`withoutProduction?` in `Rust/Syntax/Check.lean`, `docs/spec-issues/rust-what-is-not-compiled.md`).
+`isFrom2018` says whether `try` is a keyword. -/
+def unstableRule (isFrom2018 : Bool) : Name → Option (Expr Name)
+  | .Trait => Option.some (seq [optional (text "unsafe"), optional (text "auto"), match rule .Trait with
+    | .seq (_ :: rest) => .seq rest
+    | other => other])
+  | .TraitAlias => libraryRule .TraitAlias
+  | .Defaultness => Option.some (text "default")
+  | .MacroDefinition => Option.some (seq [text "macro", name .IDENTIFIER, optional (seq [text "(", any (name .TokenTree), text ")"]), text "{", any (name .TokenTree), text "}"])
+  | .VisItem => Option.some (match rule .VisItem with
+    | .seq [visibility, .choice kinds] => seq [visibility, .choice (kinds ++ [name .MacroDefinition, name .TraitAlias,
+        seq [name .Defaultness, choice [name .Function, name .ConstantItem, name .TypeAlias, name .TraitImpl]]])]
+    | other => other)
+  | .AssociatedItem => Option.some (seq [any (name .OuterAttribute), choice [name .MacroInvocationSemi,
+      seq [optional (name .Visibility), optional (name .Defaultness), choice [name .TypeAlias, name .ConstantItem, name .Function]]]])
+  | .ExternalItem => Option.some (seq [any (name .OuterAttribute), choice [name .MacroInvocationSemi, seq [optional (name .Visibility), name .StaticItem],
+      seq [optional (name .Visibility), optional (name .Defaultness), choice [name .Function, name .TypeAlias]]]])
+  /- As a statement no item begins with `default`, which is a name there. -/
+  | .Statement => Option.some (match rule .Statement with
+    | .choice ways => .choice (ways.map fun way => match way with
+      | .name .Item => .seq [.notNext (.seq [.any (.name .OuterAttribute), .text "default", .notNext (.choice [.text "!", .text "::"])]), .name .Item]
+      | other => other)
+    | other => other)
+  | .TryBlockExpression => if isFrom2018 then libraryRule .TryBlockExpression else none
+  | .ExpressionWithBlockNoAttrs => if isFrom2018 then libraryRule .ExpressionWithBlockNoAttrs else none
+  | .SimplePathSegment => Option.some (match rule .SimplePathSegment with
+    | .choice ways => .choice (ways ++ [text "Self"])
+    | other => other)
+  | .ImplTraitTypeOneBound => Option.some (seq [text "impl", optional anyBound, noPlus])
+  | .TraitObjectTypeOneBound => Option.some (choice [name .TraitBound, seq [text "dyn", optional anyBound, noPlus]])
+  /- The type behind the `->` of a closure is read as that of a function, with all of its bounds. -/
+  | .ClosureExpression => Option.some (match rule .ClosureExpression with
+    | .seq parts => .seq (parts.map fun part => match part with
+      | .choice [one, .seq [arrow, .name .TypeNoBounds, body]] => .choice [one, .seq [arrow, .name .«Type», body]]
+      | other => other)
+    | other => other)
+  | _ => none
+
 end Rust.Syntax

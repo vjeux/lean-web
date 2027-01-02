@@ -112,6 +112,12 @@ def oftenOf? (parts : List Node) : Option Often :=
     | .node .MacroRepOp [.leaf word] => Often.ofText word.text
     | _ => none
 
+/-- The class of `$crate`, which is one token of the productions and that no lexer gives. -/
+def crateClass : Nat := (texts.findIdx? (· == "$crate")).getD 0
+
+/-- `$crate` as one token, from the word behind the `$`. -/
+def crateWord (word : Word) : Word := .token { is := .PUNCTUATION, body := "$crate", offset := (word.token?.map (·.offset)).getD 0 } crateClass word.mark
+
 mutual
 /-- The parts of a `MacroMatcher` with its brackets, or of a `MacroMatch`. "In both the matcher and transcriber, repetitions are indicated by placing the tokens to be repeated inside `$(`…`)`, followed by a
 repetition operator, optionally with a separator token between." (macro.decl.repetition.intro) "Nested repetitions are permitted." (macro.decl.repetition.separator) "In both the matcher and the transcriber,
@@ -122,7 +128,9 @@ def matchersOf (edition : Edition) : Node → List Matcher
     match oftenOf? parts, bindOf? edition parts with
     | some how, _ => [.often (repeatedIn edition parts) (separatorOf? parts) how]
     | none, some own => [own]
-    | none, none => matchersOfAll edition parts
+    | none, none => match parts with
+      | [.leaf dollar, .leaf word] => if dollar.hasText "$" && word.hasText "crate" then [.word (crateWord word)] else [.word dollar, .word word]
+      | _ => matchersOfAll edition parts
   | .node _ parts => matchersOfAll edition parts
 
 def matchersOfAll (edition : Edition) : List Node → List Matcher
@@ -134,9 +142,6 @@ def repeatedIn (edition : Edition) : List Node → List Matcher
   | [] => []
   | part :: parts => (if isA .MacroMatch part then matchersOf edition part else []) ++ repeatedIn edition parts
 end
-
-/-- The class of `$crate`, which is one token of the productions and that no lexer gives. -/
-def crateClass : Nat := (texts.findIdx? (· == "$crate")).getD 0
 
 def isOpening (word : Word) : Bool := ["(", "[", "{"].any word.hasText
 def isClosing (word : Word) : Bool := [")", "]", "}"].any word.hasText
@@ -200,8 +205,7 @@ def transcribersOf (isLibrary : Bool) (bound : List String) : (most : Nat) → L
           | some name =>
             if name.name == "crate" && !name.isRaw then
               /- "The keyword metavariable `$crate` can be used to refer to the current crate." (macro.decl.meta.dollar-crate) -/
-              let token : Token := { is := .PUNCTUATION, body := "$crate", offset := name.offset }
-              .word (.token token crateClass name.mark) :: transcribersOf isLibrary bound most rest'
+              .word (crateWord next) :: transcribersOf isLibrary bound most rest'
             else if bound.contains name.name then .use name word :: transcribersOf isLibrary bound most rest'
             else .word word :: .word next :: transcribersOf isLibrary bound most rest'
           | none => .dollar word :: transcribersOf isLibrary bound most rest

@@ -234,36 +234,11 @@
 "subprojects/images/lean/Images/Png/Browser/Firefox.lean" = [
     "bad adaptive filter value",
 ]
-"subprojects/rust/lean/Rust/Edition.lean" = [
-    "The Rust editions are 2015, 2018, 2021 and 2024",
-]
-"subprojects/rust/lean/Rust/Names/Derive.lean" = [
-    "The default variant is the one with `#[default]`",
-]
-"subprojects/rust/lean/Rust/Names/Validate.lean" = [
-    "re-export with path-based scope from within its textual scope",
-]
-"subprojects/rust/lean/Rust/Syntax/Words.lean" = [
-    "arbitrary expressions aren't allowed in patterns",
-]
 "subprojects/rust/lean/Rust/Written/Builtin.lean" = [
-    "Concatenates literals into a static string slice. … Integer and floating point literals are stringified in order to be concatenated.",
     "Returns a string that represents the current module path … leading back up to the crate root. The first component of the path returned is the name of the crate currently being compiled.",
-    "The maximum depth for recursive compile-time operations like macro expansion",
-]
-"subprojects/rust/lean/Rust/Written/Expressions.lean" = [
-    "A try block creates a new scope one can use the `?` operator in",
-    "tuples of assignee expressions, slices of assignee expressions, tuple structs of assignee expressions, structs of assignee expressions, unit structs",
-]
-"subprojects/rust/lean/Rust/Written/Format.lean" = [
-    "If you don't say which, it's the next one",
 ]
 "subprojects/rust/lean/Rust/Written/Scope.lean" = [
     "A block expression … is … an anonymous namespace scope for items and variable declarations.",
-]
-"subprojects/rust/lean/Rust/Written/Types.lean" = [
-    "a lifetime, a trait, or a use bound",
-    "… as a standalone argument, possibly inside a block",
 ]
 "subprojects/shaders/lean/Shaders/Run/Main.lean" = [
     "reference for the stencil",

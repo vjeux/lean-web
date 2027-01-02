@@ -1,0 +1,40 @@
+# How the program of this part answered each example the first time that it was asked (spec 006 FR17, DEC-27). `cargo xtask conformance` writes this, and nobody else. The number in front of a run is that of
+# its examples as they were then: a commit before it has them, so that everybody sees what was changed after somebody had seen the answers. Of `not recorded` ones nobody has written it down.
+
+not recorded: 131 of 221 were taken or refused as by `rustc`, by a run of Jan 2 2027 on the Lean of 656075f2b0, before a commit had them
+  gap-a-a-in-body gap-a-a-in-body-on gap-a-a-in-mod gap-a-a-name gap-a-a-off gap-a-a-off-15 gap-a-a-off-items gap-a-a-off-pub gap-a-al-off gap-a-al-off-empty gap-a-al-off-unsafe
+  gap-a-al-off-where gap-a-d-const-bound gap-a-d-const-impl gap-a-d-const-maybe gap-a-d-const-trait gap-a-d-impl-const gap-a-d-impl-neg gap-a-d-impl-own gap-a-d-impl-unsafe
+  gap-a-d-item-off gap-a-d-off-async gap-a-d-off-const gap-a-d-off-free gap-a-d-off-mod gap-a-d-off-pub gap-a-d-off-struct gap-a-d-off-trait gap-a-d-off-type gap-a-d-off-unsafe
+  gap-a-dyn-off gap-a-dyn-off-none gap-a-dyn-off-sized gap-a-e-item-off gap-a-e-off-bound gap-a-e-off-gen gap-a-e-off-value gap-a-m-off gap-a-m-off-15 gap-a-m-off-many
+  gap-a-m-off-pub gap-a-self-off gap-a-self-off-glob gap-a-self-off-list gap-a-self-off-mid gap-a-self-off-path gap-a-t-off gap-a-t-off-15 gap-a-t-off-async gap-a-t-off-bikeshed
+  gap-a-x-ascription gap-a-x-assoc-const-eq gap-a-x-await-for gap-a-x-become gap-a-x-box gap-a-x-box-pat gap-a-x-const-closure gap-a-x-const-item gap-a-x-const-none
+  gap-a-x-const-value gap-a-x-contract gap-a-x-decl-super gap-a-x-delegation gap-a-x-deref-pat gap-a-x-do-yeet gap-a-x-field-default gap-a-x-field-vis gap-a-x-for-closure gap-a-x-gen
+  gap-a-x-gen-block gap-a-x-generic-const gap-a-x-half-open gap-a-x-impl-restrict gap-a-x-inherit gap-a-x-let-else gap-a-x-mut-ref gap-a-x-never gap-a-x-or-guard gap-a-x-pin
+  gap-a-x-postfix gap-a-x-return-type gap-a-x-safe gap-a-x-static-closure gap-a-x-static-none gap-a-x-tuple-default gap-a-x-unsafe-binder gap-a-x-variadic gap-a-x-where-eq
+  gap-a-x-yield gap-b-as-auto gap-b-as-static gap-b-as-struct gap-b-as-use gap-b-c-first gap-b-c-nested gap-b-c-rep-name gap-b-c-sep gap-b-c-top gap-b-d-15 gap-b-d-assoc-before-pub
+  gap-b-d-assoc-macro gap-b-d-foreign gap-b-d-foreign-type gap-b-d-free-before-pub gap-b-d-free-call gap-b-d-free-const gap-b-d-free-crate gap-b-d-free-enum gap-b-d-free-extern
+  gap-b-d-free-macro gap-b-d-free-pub gap-b-d-free-static gap-b-d-free-trait gap-b-d-free-type gap-b-d-free-union gap-b-d-free-use gap-b-d-impl-gen gap-b-d-impl-neg-too
+  gap-b-d-in-body gap-b-d-in-body-impl gap-b-d-macro-name gap-b-d-name gap-b-d-on-assoc gap-b-d-on-const gap-b-d-on-fn gap-b-d-on-impl gap-b-d-twice gap-b-e-const gap-b-e-const-none
+  gap-b-e-struct gap-b-e-type-pub gap-b-e-type-safe gap-b-e-type-where gap-b-e-use gap-b-m-body-round gap-b-m-body-square gap-b-m-brackets gap-b-m-empty gap-b-m-in-body
+  gap-b-m-in-extern gap-b-m-in-impl gap-b-m-in-trait gap-b-m-on gap-b-m-rule-none gap-b-m-rule-semi gap-b-m-unsafe gap-b-m-wrong-inside gap-b-r-dyn-drop gap-b-r-dyn-life-15
+  gap-b-r-dyn-life-box gap-b-r-dyn-life-two gap-b-r-dyn-none gap-b-r-dyn-use gap-b-r-impl-life gap-b-r-impl-life-box gap-b-t-15 gap-b-t-auto gap-b-t-body gap-b-t-bound gap-b-t-const
+  gap-b-t-gen gap-b-t-life gap-b-t-on gap-b-t-pub gap-b-t-try-18 gap-b-t-try-arm gap-b-t-try-drop gap-b-t-try-drop-block gap-b-t-try-head gap-b-t-try-inner gap-b-t-try-label
+  gap-b-t-try-on gap-b-t-try-op gap-b-t-try-stmt gap-b-t-try-stmt-op gap-b-u-attr gap-b-u-attr-one gap-b-u-body-macro gap-b-u-macro gap-b-u-macro-deep gap-b-u-macro-path gap-b-u-on
+  gap-b-u-on-macro gap-b-u-on-path gap-b-u-on-vis gap-b-u-use-crate gap-b-u-use-deep gap-b-u-vis gap-b-u-vis-deep gap-c-on-alias-body gap-c-on-attr-self gap-c-on-attr-self-path
+  gap-c-on-auto-body gap-c-on-body-self gap-c-on-default-foreign gap-c-on-default-inherent gap-c-on-default-neg gap-c-on-default-trait gap-c-on-dyn-life-15 gap-c-on-dyn-use
+  gap-c-on-foreign-bound gap-c-on-impl-life gap-c-on-macro-body gap-c-on-self-deep gap-c-on-try-15 gap-c-on-try-stmt gap-c-on-use-crate gap-c-on-use-list gap-drop-alias gap-drop-auto
+  gap-drop-default-fn gap-drop-foreign-type gap-off-alias gap-off-auto gap-off-default-fn gap-off-default-impl gap-off-dyn-life gap-off-foreign-type gap-off-macro gap-off-try
+  gap-off-use-self
+
+not recorded: 19 of the 24 with `plus-p-` in the list were taken or refused as by `rustc` the first time; those with `plus-q-` were asked after their repair; no commit had them then
+  plus-p-cast-dyn plus-p-cast-dyn-minus plus-p-cast-impl plus-p-cast-ref-dyn plus-p-cast-paren plus-p-cast-path plus-p-ref-dyn plus-p-ref-impl plus-p-fn-ret plus-p-closure-ret
+  plus-p-impl-for plus-p-field plus-q-assign plus-q-closure-impl plus-q-closure-bare plus-q-closure-ref plus-q-cast-dyn-end plus-q-bare-cast-15 plus-q-bare-for-15 plus-q-ptr
+  plus-q-array plus-q-generic plus-q-bound-impl plus-q-where plus-q-impl-ref plus-q-fn-ret-item plus-q-item-fragment
+
+04c53c526141e073: 30 of 32 passed
+  gap-s-pub-default gap-s-default-const gap-s-default-unsafe gap-s-default-name gap-s-auto-name gap-s-macro-semi gap-s-derive-self gap-s-derive-self-on gap-s-vis-list gap-s-impl-use
+  gap-s-ret-dyn gap-s-cast-dyn gap-s-ptr-dyn gap-s-ref-dyn-two gap-s-type-life-gen gap-s-mod-file gap-s-trait-alias-life gap-s-trait-alias-plus gap-s-trait-alias-relaxed
+  gap-s-auto-safe gap-s-auto-gen gap-s-try-const gap-s-try-method gap-s-try-question gap-s-try-move gap-s-try-15-macro gap-s-try-18-macro gap-s-self-raw gap-s-super-self
+  gap-s-self-crate-root
+  gap-s-default-written fail: "items.syntax" in place of "ok"
+  gap-s-cast-dyn-plus fail: "ok" in place of "crate.syntax"

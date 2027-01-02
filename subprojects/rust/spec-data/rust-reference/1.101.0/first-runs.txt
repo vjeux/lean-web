@@ -1,0 +1,72 @@
+# How the program of this part answered each example the first time that it was asked (spec 006 FR17, DEC-27). `cargo xtask conformance` writes this, and nobody else. The number in front of a run is that of
+# its examples as they were then: a commit before it has them, so that everybody sees what was changed after somebody had seen the answers. Of `not recorded` ones nobody has written it down.
+
+not recorded: 246 of these 308 passed, 56 were refused by another rule than the example had, and 6 were taken instead of refused or the reverse, by the head of subprojects/rust/tests/examples-as-first-written/macros.txt
+  macro.intro/2/1 macro.intro/2/2 macro.invocation.syntax/1/1 macro.invocation.syntax/1/2 macro.invocation.syntax/2/1 macro.invocation.syntax/2/2 macro.invocation.syntax/4/1
+  macro.invocation.syntax/4/2 macro.invocation.syntax/4/3 macro.invocation.intro/1/1 macro.invocation.intro/1/2 macro.invocation.expr/1/1 macro.invocation.expr/1/2
+  macro.invocation.expr/1/3 macro.invocation.pattern/1/1 macro.invocation.pattern/1/2 macro.invocation.type/1/1 macro.invocation.type/1/2 macro.invocation.item/1/1
+  macro.invocation.item/1/2 macro.invocation.item/1/3 macro.invocation.nested/1/1 macro.invocation.nested/1/2 macro.invocation.extern/1/1 macro.invocation.extern/1/2
+  macro.invocation.item-statement/1/1 macro.invocation.item-statement/1/2 macro.invocation.item-statement/1/3 macro.invocation.item-statement/2/1 macro.invocation.item-statement/2/2
+  macro.invocation.item-statement/2/3 macro.invocation.name-resolution/2/1 macro.invocation.name-resolution/2/2 macro.invocation.name-resolution/4/1
+  macro.invocation.name-resolution/4/2 macro.decl.syntax/1/1 macro.decl.syntax/1/2 macro.decl.syntax/1/3 macro.decl.syntax/2/1 macro.decl.syntax/2/2 macro.decl.syntax/3/1
+  macro.decl.syntax/3/2 macro.decl.syntax/3/3 macro.decl.syntax/4/1 macro.decl.syntax/4/2 macro.decl.syntax/4/3 macro.decl.syntax/5/1 macro.decl.syntax/5/2 macro.decl.syntax/6/1
+  macro.decl.syntax/6/2 macro.decl.syntax/6/3 macro.decl.syntax/7/1 macro.decl.syntax/7/2 macro.decl.syntax/9/1 macro.decl.syntax/9/2 macro.decl.syntax/10/1 macro.decl.syntax/10/2
+  macro.decl.intro/3/1 macro.decl.intro/3/2 macro.decl.intro/5/1 macro.decl.intro/5/2 macro.decl.intro/5/3 macro.decl.intro/6/1 macro.decl.intro/6/2
+  macro.decl.transcription.intro/1/1 macro.decl.transcription.intro/1/2 macro.decl.transcription.intro/2/1 macro.decl.transcription.intro/2/2 macro.decl.transcription.intro/2/3
+  macro.decl.transcription.lookahead/1/1 macro.decl.transcription.lookahead/1/2 macro.decl.transcription.lookahead/1/3 macro.decl.transcription.syntax/2/1
+  macro.decl.transcription.syntax/2/2 macro.decl.transcription.syntax/3/1 macro.decl.transcription.syntax/3/2 macro.decl.transcription.syntax/4/1 macro.decl.transcription.syntax/4/2
+  macro.decl.transcription.syntax/5/1 macro.decl.transcription.syntax/5/2 macro.decl.transcription.syntax/5/3 macro.decl.transcription.syntax/5/4
+  macro.decl.transcription.fragment/1/1 macro.decl.transcription.fragment/1/2 macro.decl.transcription.fragment/2/1 macro.decl.transcription.fragment/2/2
+  macro.decl.transcription.fragment/2/3 macro.decl.transcription.fragment/3/1 macro.decl.transcription.fragment/3/2 macro.decl.meta.intro/1/1 macro.decl.meta.intro/1/2
+  macro.decl.meta.specifier/2/1 macro.decl.meta.specifier/2/2 macro.decl.meta.specifier/2/3 macro.decl.meta.specifier/3/1 macro.decl.meta.specifier/3/2 macro.decl.meta.specifier/3/3
+  macro.decl.meta.specifier/4/1 macro.decl.meta.specifier/4/2 macro.decl.meta.specifier/4/3 macro.decl.meta.specifier/5/1 macro.decl.meta.specifier/5/2 macro.decl.meta.specifier/5/3
+  macro.decl.meta.specifier/6/1 macro.decl.meta.specifier/6/2 macro.decl.meta.specifier/6/3 macro.decl.meta.specifier/7/1 macro.decl.meta.specifier/7/2 macro.decl.meta.specifier/7/3
+  macro.decl.meta.specifier/8/1 macro.decl.meta.specifier/8/2 macro.decl.meta.specifier/8/3 macro.decl.meta.specifier/9/1 macro.decl.meta.specifier/9/2 macro.decl.meta.specifier/9/3
+  macro.decl.meta.specifier/10/1 macro.decl.meta.specifier/10/2 macro.decl.meta.specifier/11/1 macro.decl.meta.specifier/11/2 macro.decl.meta.specifier/12/1
+  macro.decl.meta.specifier/12/2 macro.decl.meta.specifier/12/3 macro.decl.meta.specifier/13/1 macro.decl.meta.specifier/13/2 macro.decl.meta.specifier/13/3
+  macro.decl.meta.specifier/14/1 macro.decl.meta.specifier/14/2 macro.decl.meta.specifier/14/3 macro.decl.meta.specifier/15/1 macro.decl.meta.specifier/15/2
+  macro.decl.meta.specifier/16/1 macro.decl.meta.specifier/16/2 macro.decl.meta.transcription/1/1 macro.decl.meta.transcription/1/2 macro.decl.meta.transcription/2/1
+  macro.decl.meta.transcription/2/2 macro.decl.meta.transcription/3/1 macro.decl.meta.transcription/3/2 macro.decl.meta.dollar-crate/1/1 macro.decl.meta.dollar-crate/1/2
+  macro.decl.meta.edition2021/1/1 macro.decl.meta.edition2021/1/2 macro.decl.meta.edition2021/2/1 macro.decl.meta.edition2021/2/2 macro.decl.meta.edition2024/1/1
+  macro.decl.meta.edition2024/1/2 macro.decl.meta.edition2024/1/3 macro.decl.meta.edition2024/2/1 macro.decl.meta.edition2024/2/2 macro.decl.repetition.intro/1/1
+  macro.decl.repetition.intro/1/2 macro.decl.repetition.separator/1/1 macro.decl.repetition.separator/1/2 macro.decl.repetition.separator/2/1 macro.decl.repetition.separator/2/2
+  macro.decl.repetition.separator/2/3 macro.decl.repetition.separator/3/1 macro.decl.repetition.separator/3/2 macro.decl.repetition.operators/2/1 macro.decl.repetition.operators/2/2
+  macro.decl.repetition.operators/3/1 macro.decl.repetition.operators/3/2 macro.decl.repetition.operators/4/1 macro.decl.repetition.operators/4/2
+  macro.decl.repetition.optional-restriction/1/1 macro.decl.repetition.optional-restriction/1/2 macro.decl.repetition.fragment/1/1 macro.decl.repetition.fragment/1/2
+  macro.decl.repetition.fragment/2/1 macro.decl.repetition.fragment/2/2 macro.decl.repetition.fragment/5/1 macro.decl.repetition.fragment/5/2 macro.decl.repetition.fragment/5/3
+  macro.decl.repetition.fragment/5/4 macro.decl.repetition.fragment/8/1 macro.decl.repetition.fragment/8/2 macro.decl.repetition.fragment/8/3 macro.decl.repetition.fragment/9/1
+  macro.decl.repetition.fragment/9/2 macro.decl.repetition.fragment/12/1 macro.decl.repetition.fragment/12/2 macro.decl.scope.intro/3/1 macro.decl.scope.intro/3/2
+  macro.decl.scope.intro/5/1 macro.decl.scope.intro/5/2 macro.decl.scope.unqualified/1/1 macro.decl.scope.unqualified/1/2 macro.decl.scope.unqualified/2/1
+  macro.decl.scope.unqualified/2/2 macro.decl.scope.unqualified/3/1 macro.decl.scope.unqualified/3/2 macro.decl.scope.unqualified/3/3 macro.decl.scope.textual.intro/2/1
+  macro.decl.scope.textual.intro/2/2 macro.decl.scope.textual.intro/3/1 macro.decl.scope.textual.intro/3/2 macro.decl.scope.textual.intro/3/3 macro.decl.scope.textual.shadow/1/1
+  macro.decl.scope.textual.shadow/1/2 macro.decl.scope.textual.shadow/1/3 macro.decl.scope.textual.function-local/1/1 macro.decl.scope.textual.function-local/1/2
+  macro.decl.scope.textual.function-local/1/3 macro.decl.scope.textual.shadow-path-based/1/1 macro.decl.scope.textual.shadow-path-based/1/2 macro.decl.scope.path-based.intro/1/1
+  macro.decl.scope.path-based.intro/1/2 macro.decl.scope.path-based.intro/3/1 macro.decl.scope.path-based.intro/3/2 macro.decl.scope.path-based.intro/4/1
+  macro.decl.scope.path-based.intro/4/2 macro.decl.scope.path.reexport/1/1 macro.decl.scope.path.reexport/1/2 macro.decl.scope.path-based.visibility/1/1
+  macro.decl.scope.path-based.visibility/1/2 macro.decl.scope.path-based.visibility/2/1 macro.decl.scope.path-based.visibility/2/2 macro.decl.scope.macro_use.intro/1/1
+  macro.decl.scope.macro_use.intro/1/2 macro.decl.scope.macro_use.syntax/1/1 macro.decl.scope.macro_use.syntax/1/2 macro.decl.scope.macro_use.syntax/1/3
+  macro.decl.scope.macro_use.syntax/2/1 macro.decl.scope.macro_use.syntax/2/2 macro.decl.scope.macro_use.syntax/2/3 macro.decl.scope.macro_use.extern-crate-self/1/1
+  macro.decl.scope.macro_use.extern-crate-self/1/2 macro.decl.scope.macro_use.duplicates/1/1 macro.decl.scope.macro_use.duplicates/1/2 macro.decl.scope.macro_use.duplicates/3/1
+  macro.decl.scope.macro_use.duplicates/3/2 macro.decl.scope.macro_use.mod-decl/1/1 macro.decl.scope.macro_use.mod-decl/1/2 macro.decl.scope.macro_use.prelude/1/1
+  macro.decl.scope.macro_use.prelude/1/2 macro.decl.scope.macro_use.prelude/2/1 macro.decl.scope.macro_use.prelude/2/2 macro.decl.scope.macro_use.prelude/3/1
+  macro.decl.scope.macro_use.prelude/3/2 macro.decl.scope.macro_use.prelude/9/1 macro.decl.scope.macro_use.prelude/9/2 macro.decl.scope.macro_use.prelude/10/1
+  macro.decl.scope.macro_use.prelude/10/2 macro.decl.scope.macro_use.export/1/1 macro.decl.scope.macro_use.export/1/2 macro.decl.scope.macro_export.intro/1/1
+  macro.decl.scope.macro_export.intro/1/2 macro.decl.scope.macro_export.syntax/1/1 macro.decl.scope.macro_export.syntax/1/2 macro.decl.scope.macro_export.duplicates/1/1
+  macro.decl.scope.macro_export.duplicates/1/2 macro.decl.scope.macro_export.path-based/1/1 macro.decl.scope.macro_export.path-based/1/2 macro.decl.scope.macro_export.path-based/2/1
+  macro.decl.scope.macro_export.path-based/2/2 macro.decl.scope.macro_export.export/1/1 macro.decl.scope.macro_export.export/1/2 macro.decl.scope.macro_export.macro_use/1/1
+  macro.decl.scope.macro_export.macro_use/1/2 macro.decl.scope.macro_export.local_inner_macros/1/1 macro.decl.scope.macro_export.local_inner_macros/1/2 macro.decl.hygiene.intro/2/1
+  macro.decl.hygiene.intro/2/2 macro.decl.hygiene.intro/2/3 macro.decl.hygiene.intro/2/4 macro.decl.hygiene.intro/5/1 macro.decl.hygiene.intro/5/2 macro.decl.hygiene.intro/5/3
+  macro.decl.hygiene.crate/2/1 macro.decl.hygiene.crate/2/2 macro.decl.hygiene.crate/4/1 macro.decl.hygiene.crate/4/2 macro.decl.hygiene.vis/2/1 macro.decl.hygiene.vis/2/2
+  macro.decl.follow-set.token-restriction/2/1 macro.decl.follow-set.token-restriction/2/2 macro.decl.follow-set.token-expr-stmt/1/1 macro.decl.follow-set.token-expr-stmt/1/2
+  macro.decl.follow-set.token-expr-stmt/1/3 macro.decl.follow-set.token-pat_param/1/1 macro.decl.follow-set.token-pat_param/1/2 macro.decl.follow-set.token-pat_param/1/3
+  macro.decl.follow-set.token-pat/1/1 macro.decl.follow-set.token-pat/1/2 macro.decl.follow-set.token-pat/1/3 macro.decl.follow-set.token-path-ty/1/1
+  macro.decl.follow-set.token-path-ty/1/2 macro.decl.follow-set.token-path-ty/1/3 macro.decl.follow-set.token-path-ty/1/4 macro.decl.follow-set.token-vis/1/1
+  macro.decl.follow-set.token-vis/1/2 macro.decl.follow-set.token-vis/1/3 macro.decl.follow-set.token-vis/1/4 macro.decl.follow-set.token-other/1/1
+  macro.decl.follow-set.token-other/1/2 macro.decl.follow-set.edition2021/1/1 macro.decl.follow-set.edition2021/1/2 macro.decl.follow-set.repetition/3/1
+  macro.decl.follow-set.repetition/3/2 macro.decl.follow-set.repetition/3/3 macro.decl.follow-set.repetition/4/1 macro.decl.follow-set.repetition/4/2
+  macro.decl.follow-set.repetition/5/1 macro.decl.follow-set.repetition/5/2 macro.decl.follow-set.repetition/5/3 macro.decl.follow-set.repetition/6/1
+  macro.decl.follow-set.repetition/6/2 macro.decl.follow-set.repetition/6/3
+
+not recorded: these were written after the first run of the others, in the same commit, for what had come out wrong in it
+  macro.decl.intro/6/3 macro.decl.transcription.intro/2/4 macro.decl.transcription.syntax/5/5 macro.decl.transcription.syntax/5/6 macro.decl.repetition.separator/1/3
+  macro.decl.repetition.fragment/1/3 macro.decl.scope.macro_use.duplicates/1/3 macro.decl.hygiene.crate/2/3

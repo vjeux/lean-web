@@ -62,7 +62,7 @@ def is (n : Name) (text : String) (edition : Edition := .e2024) : Bool := Token.
 -- ident.syntax, ident.unicode, ident.profile, ident.keyword, ident.zero-width-chars
 #guard ["foo", "_identifier", "r#true", "Москва", "東京", "_"].map (is .IDENTIFIER) == [true, true, true, true, true, false]
 #guard is .IDENTIFIER "async" .e2015 && !is .IDENTIFIER "async" && !is .IDENTIFIER "abstract"
-#guard !is .IDENTIFIER_OR_KEYWORD "a\u200Cb" && !is .IDENTIFIER_OR_KEYWORD "a\u200Db" && !is .IDENTIFIER_OR_KEYWORD "1a"
+#guard is .IDENTIFIER_OR_KEYWORD "a\u200Cb" && is .IDENTIFIER_OR_KEYWORD "a\u200Db" && !is .IDENTIFIER_OR_KEYWORD "\u200Da" && !is .IDENTIFIER_OR_KEYWORD "1a"
 -- ident.normalization, ident.raw.intro
 #guard (tokens .e2024 identifiers "e\u0301 r#fn 'r#x 'y".toList).toOption.map (·.map Token.name) == some ["\u00E9", "fn", "x", "y"]
 -- ident.raw.allowed, ident.raw.reserved

@@ -72,8 +72,9 @@ def characters (edition : Edition) (unicode : Unicode.Database) : Reads Char whe
   /- "The profile used from UAX #31 is: Start := `XID_Start`, plus the underscore character (U+005F)", which the production adds, "Continue := `XID_Continue`", "Medial := empty" (ident.profile). -/
   has
     | .xidStart, c => if c.toNat < 128 then c.isAlpha else unicode.isXidStart c.toNat
-    /- "Zero width non-joiner (ZWNJ U+200C) and zero width joiner (ZWJ U+200D) characters are not allowed in identifiers." (ident.zero-width-chars) Unicode has had them in XID_Continue since 15.1. -/
-    | .xidContinue, c => if c.toNat < 128 then c.isAlphanum || c == '_' else unicode.isXidContinue c.toNat && c != '\u200C' && c != '\u200D'
+    /- "Zero width non-joiner (ZWNJ U+200C) and zero width joiner (ZWJ U+200D) characters are not allowed in identifiers." (ident.zero-width-chars) But Unicode has had them in XID_Continue since 15.1, and `rustc`
+    takes them like the others there (`docs/spec-issues/rust-lexical-differences.md`). -/
+    | .xidContinue, c => if c.toNat < 128 then c.isAlphanum || c == '_' else unicode.isXidContinue c.toNat
   number _ _ _ := none
   endsInBrace items := items.getLast? == some '}'
   isKeyword items := (keywords edition).any (·.toList == items)

@@ -83,8 +83,8 @@ def isPlace (world : World) (own : Expr) : Bool :=
   | .path (.resolved (.item id) _ []) => (world.items[id]!).kind == .static
   | _ => false
 
-/-- Whether an expression can only be the left side of a destructuring assignment: "tuples of assignee expressions, slices of assignee expressions, tuple structs of assignee expressions, structs of
-assignee expressions, unit structs", and underscores (expr.place-value.assignee). -/
+/-- Whether an expression can only be the left side of a destructuring assignment: "Tuples of assignee expressions", "Slices of assignee expressions", "Tuple structs of assignee expressions",
+"Structs of assignee expressions (with optionally named fields)", unit structs and underscores (expr.place-value.assignee). -/
 def isDestructuring (tree : Node) : Bool :=
   match unwrappedExpr tree with
   | .node .TupleExpression _ | .node .ArrayExpression _ | .node .StructExpression _ | .node .CallExpression _ | .node .UnderscoreExpression _ => true
@@ -198,7 +198,7 @@ def blockIn (env : Env) (label : Option LabelId) (isUnsafe : Bool) (tree : Node)
   match ← go.block env tree with
   | .mk _ statements result module isNew offset => return .mk offset (.block label (.mk isUnsafe statements result module isNew offset))
 
-/-- "A try block creates a new scope one can use the `?` operator in" (the Unstable Book, try_blocks), and its value is wrapped by `Try::from_output`. -/
+/-- A `try` block, which a `?` inside of it leaves, and whose value `Try::from_output` wraps (rust-lang/rfcs 3721, try_blocks). -/
 def attemptIn (env : Env) (tree : Node) : L Expr := do
   let place := env.at tree
   let id ← newLabel

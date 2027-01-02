@@ -4497,3 +4497,51 @@ The reference is the Rust Reference as the release 1.101.0 has it, beside the FL
 - **Who does so**: `rustc` 1.101.0, asked for all 225 pairs of kinds on Jan 2 2027.
 - **Approval**: vjeux, Jan 1 2027, 23:24 Paris, the words at the top of this page; for Rust its one compiler takes the place of the browsers (spec 002 FR1, spec 073 FR1).
 - **Tests**: the 225 programs `pairs-<kind>-as-<kind>` of `rust/programs/macros`.
+
+### A matcher can have `$crate`, and a repetition of nothing with a separator (macro.decl.syntax)
+
+- **The reference**: in the production `MacroMatch` a `$` is followed by any name “except `crate`”, and a repetition has at least one `MacroMatch` in it.
+- **Here** ([rust-repetitions-in-macros](docs/spec-issues/rust-repetitions-in-macros.md)): `macro_rules! m { ($crate:ident) => {}; }` is taken and binds nothing, for `$crate`, `:` and `ident` are three tokens, and `macro_rules! m { ($(),*) => {}; } m!(,,);` is taken. `$()*` without a separator is refused, as the text says.
+- **Who does so**: `rustc` 1.101.0, asked on Jan 2 2027.
+- **Approval**: vjeux, Jan 1 2027, 23:24 Paris, the words at the top of this page; for Rust its one compiler takes the place of the browsers (spec 002 FR1, spec 073 FR1).
+- **Tests**: `gap-crate-use`, `gap-m-empty-plus`, `gap-c-e-star-comma` and the others with `gap-m-` and `gap-c-e-` of `rust/programs/macros`.
+
+### U+200C and U+200D can be in a name (ident.zero-width-chars)
+
+- **The reference**: “Zero width non-joiner (ZWNJ U+200C) and zero width joiner (ZWJ U+200D) characters are not allowed in identifiers.”
+- **Here** ([rust-lexical-differences](docs/spec-issues/rust-lexical-differences.md)): they are taken in names, lifetimes and raw names as what they are in Unicode since 15.1, `XID_Continue`, and so not as the first character. `a\u{200D}b` and `ab` are two names.
+- **Who does so**: `rustc` 1.101.0, asked on Jan 2 2027.
+- **Approval**: vjeux, Jan 1 2027, 23:24 Paris, the words at the top of this page; for Rust its one compiler takes the place of the browsers (spec 002 FR1, spec 073 FR1).
+- **Tests**: the programs `gap-zwj` and `gap-zwnj` of `rust/programs/lexical`.
+
+### A name in a format string is not normalized (ident.normalization)
+
+- **The reference**: “Identifiers are normalized using Normalization Form C (NFC)”, and “two identifiers are equal if their NFC forms are equal”.
+- **Here** ([rust-lexical-differences](docs/spec-issues/rust-lexical-differences.md)): `format!("{e\u{301}}")` finds no variable `\u{E9}`, nor one that is written like it, since that one's name is normalized.
+- **Who does so**: `rustc` 1.101.0, asked on Jan 2 2027.
+- **Approval**: vjeux, Jan 1 2027, 23:24 Paris, the words at the top of this page; for Rust its one compiler takes the place of the browsers (spec 002 FR1, spec 073 FR1).
+- **Tests**: the programs `gap-nfc` of `rust/programs/macros`.
+
+### `no_implicit_prelude` takes macros of the standard library away in the 2015 edition, too (names.preludes.no_implicit_prelude.edition2018)
+
+- **The reference**: “In the 2015 edition, the `no_implicit_prelude` attribute does not affect the `macro_use` prelude, and all macros exported from the standard library are still included in the `macro_use` prelude.”
+- **Here** ([rust-macros-without-a-prelude](docs/spec-issues/rust-macros-without-a-prelude.md)): only what an `extern crate` of the program has imported stays, and the 19 macros that the same section names for every edition. `thread_local!`, `vec!` and `println!` are refused.
+- **Who does so**: `rustc` 1.101.0, asked on Jan 2 2027.
+- **Approval**: vjeux, Jan 1 2027, 23:24 Paris, the words at the top of this page; for Rust its one compiler takes the place of the browsers (spec 002 FR1, spec 073 FR1).
+- **Tests**: the programs `gap-implicit` and `gap-c-p` of `rust/programs/names`.
+
+### No `+` comes behind a type with one bound, and a closure's result can have several (expr.as.syntax, expr.closure.syntax)
+
+- **The reference**: the type of a cast is a `TypeNoBounds`, so that `1 as dyn T + 1` is a sum, and so is the type behind the `->` of a closure, so that `dyn A + B` is none there.
+- **Here** ([rust-plus-behind-one-bound](docs/spec-issues/rust-plus-behind-one-bound.md)): the first is refused, and the second is taken.
+- **Who does so**: `rustc` 1.101.0, asked on Jan 2 2027.
+- **Approval**: vjeux, Jan 1 2027, 23:24 Paris, the words at the top of this page; for Rust its one compiler takes the place of the browsers (spec 002 FR1, spec 073 FR1).
+- **Tests**: the programs `plus-` of `rust/programs/cfg`.
+
+### What nothing compiles may have forms that no production has (cfg.attr.effect, items.syntax)
+
+- **The reference**: no production has `auto trait`, `trait A = B;`, `macro m() {}`, `default fn`, a type in an external block, `try { }`, a lifetime alone behind `dyn`, or `Self` in a `SimplePath`. So no program that has one can be read.
+- **Here** ([rust-what-is-not-compiled](docs/spec-issues/rust-what-is-not-compiled.md)): they are read where a `cfg` is false and where a macro drops what it has matched, and break the production that lacks them where they are compiled.
+- **Who does so**: `rustc` 1.101.0, asked on Jan 2 2027.
+- **Approval**: vjeux, Jan 1 2027, 23:24 Paris, the words at the top of this page; for Rust its one compiler takes the place of the browsers (spec 002 FR1, spec 073 FR1).
+- **Tests**: the programs `gap-` of `rust/programs/cfg`.
