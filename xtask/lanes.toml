@@ -75,7 +75,8 @@ steps = [["t81", "t871", "t872"], "png", "gif89a", "rfc9649", "Images: *"]
 # H.265 is the last text of Codecs, since no browser plays it on Linux (spec 068 DEC-8).
 steps = [
     "rfc6386", "av1-spec", "vp9-bitstream", "h264",
-    ["rfc6716", "rfc8251", "rfc7845"], "rfc9639", ["vorbis-1", "rfc3533"], ["rfc8794", "rfc9559"],
+    # Ogg, which carries Opus and Vorbis, is written with the first of the two.
+    ["rfc6716", "rfc8251", "rfc7845", "rfc3533"], "rfc9639", "vorbis-1", ["rfc8794", "rfc9559"],
     ["g711", "ebu-tech-3306", "id3v2"],
     ["iso14496-12", "iso14496-14", "iso14496-15", "iso14496-1", "iso23001-7"],
     ["h222-0", "rfc8216"], "iamf",
