@@ -1,0 +1,8 @@
+# Behind user_canceled one should go on reading until the end is said (RFC 9846 §6.1).
+
+client 1301 TLS_AES_128_GCM_SHA256 behind 015a
+
+standard, chromium, firefox, node:
+the client goes on
+webkit:
+the client ends the connection

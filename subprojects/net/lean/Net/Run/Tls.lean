@@ -1,3 +1,4 @@
+import Net.Profile.Browsers
 import Net.Run.Read
 import Net.Tls.Versions
 import Protocol.Batch
@@ -13,7 +14,8 @@ hexadecimal digits:
   `protocols` strings, and `name` is that of the server. `takesTickets`, `takesStatus`, `startsEarly` and `renegotiates` can be
   true, and `limit` is that of a record. `greases` has the places of values that mean nothing, `suite`, `group`, `version`,
   `scheme`, `mode`, `protocol`, `first` and `last`. With `again` the newest session or ticket goes into it, in TLS 1.2 with an
-  ID of its own unless `namesTicket` is false. `choices` has what a stack chooses, by the names of `Net.Tls12.Choices`, `early`
+  ID of its own unless `namesTicket` is false. `choices` has what a stack chooses, by the names of `Net.Tls12.Choices`, where it is none of the
+  `profile`, `chromium`, `firefox` or `webkit`, or of the texts, `early`
   in it by those of `Net.Tls12.EarlyRules`, and `records` by those of `Net.Tls13.RecordChoices`, where `padding` is how many
   zeros go behind application data. `keys` has the certificates that the server may have, each with its `kind` and its `key`,
   for nobody checks a certificate here; `own` has that of the client with its `secret`. `exports` says which value of an
@@ -28,7 +30,7 @@ hexadecimal digits:
 - `close` ends what the client sends, and `end` says that the transport is over.
 
 The answer has the bytes for the server, `out`, the `data` that it has sent, and `events`. A `connect` with an offer that nobody
-may make has the event `noOffer`, and `why` in it says `oldVersion` or `weakSuite` where it is one of these.
+may make has the event `noOffer`, and `why` in it says `oldVersion`, `weakSuite` or `oldKey` where it is one of these.
 -/
 
 namespace Net.Run
@@ -131,9 +133,14 @@ def places : List (String × Tls13.Place) :=
   [("suite", .suite), ("group", .group), ("version", .version), ("scheme", .scheme), ("mode", .mode), ("protocol", .protocol),
     ("first", .first), ("last", .last)]
 
+/-- What the texts say, or a browser's rules by its name. -/
+def readProfile (r : Json) : Except String Profile.Browser := do
+  let some own := Profile.browser? (← r.getD "profile" Json.str? "") | throw "no such profile"
+  return own
+
 /-- What a stack chooses about TLS 1.2: `startsEarly` stands beside it, too. -/
 def readChoices (r : Json) (startsEarly : Bool) : Except String Tls12.Choices := do
-  let own : Tls12.Choices := {}
+  let own := (← readProfile r).older
   let r ← r.getD "choices" some (.obj [])
   r.only ["takesOldSecret", "takesOldServer", "early", "leastField", "takesOtherCertificate", "renegotiatesIdentified",
     "encryptsFirst", "takesMacFirst", "upgradesMac", "moreBlocks", "takesAbsentParameters"]
@@ -149,7 +156,8 @@ def readChoices (r : Json) (startsEarly : Bool) : Except String Tls12.Choices :=
     renegotiatesIdentified := ← r.getD "renegotiatesIdentified" Json.bool? own.renegotiatesIdentified
     encryptsFirst := ← r.getD "encryptsFirst" Json.bool? own.encryptsFirst
     takesMacFirst := ← r.getD "takesMacFirst" Json.bool? own.takesMacFirst
-    upgradesMac := ← r.getD "upgradesMac" Json.bool? own.upgradesMac, moreBlocks := ← r.getD "moreBlocks" Json.nat? own.moreBlocks
+    upgradesMac := ← r.getD "upgradesMac" Json.bool? own.upgradesMac
+    moreBlocks := ← r.getD "moreBlocks" Json.nat? own.moreBlocks
     takesAbsentParameters := ← r.getD "takesAbsentParameters" Json.bool? own.takesAbsentParameters
     early := {
       exchanges := ← early.getD "exchanges" (fun own => own.arr?.bind (·.mapM exchange)) own.early.exchanges
@@ -159,7 +167,7 @@ def readChoices (r : Json) (startsEarly : Bool) : Except String Tls12.Choices :=
 
 /-- What one chooses about records. -/
 def readRecords (r : Json) : Except String Tls13.RecordChoices := do
-  let own : Tls13.RecordChoices := {}
+  let own := (← readProfile r).records
   let r ← r.getD "records" some (.obj [])
   r.only ["firstVersion", "padding", "coalesces", "takesLongLimit"]
   let padding ← r.getD "padding" Json.nat? 0
@@ -360,7 +368,7 @@ def State.take (own : State) (said : Said) : Event → State × Said × Option O
     match own.connection with
     | some (.tls12 connection) => let (own, outcome) := own.renew connection; (own, said.add "asked", outcome)
     | _ => (own, said, none)
-  | .tls12 (.warned alert) => (own, said.add "warned" [("alert", .num alert.value)], none)
+  | .tls13 (.warned alert) | .tls12 (.warned alert) => (own, said.add "warned" [("alert", .num alert.value)], none)
   | .tls12 (.forget sessions) =>
     ({ own with sessions := own.sessions.filter fun (one, _) => !sessions.contains one }, said.add "forget", none)
   | .tls13 .ended | .tls12 .ended => (own, said.add "ended", none)

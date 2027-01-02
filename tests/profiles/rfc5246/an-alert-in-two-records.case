@@ -1,0 +1,10 @@
+# And one message may come in several records (RFC 5246 §6.2.1). This is a warning.
+
+client c02f ECDHE-RSA-AES128-GCM-SHA256 behind 01 70
+
+standard, chromium, firefox:
+the client ends the connection with the alert 50
+node:
+the client ends the connection with the alert 10
+webkit:
+the client ends the connection

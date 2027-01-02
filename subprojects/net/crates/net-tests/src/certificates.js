@@ -33,6 +33,7 @@ const KINDS = {
   ed25519: ["ed25519", {}],
   rsa: ["rsa", { modulusLength: 2048 }],
   "rsa-pss": ["rsa-pss", { modulusLength: 2048 }],
+  dsa: ["dsa", { modulusLength: 2048, divisorLength: 256 }],
   "ml-dsa-44": ["ml-dsa-44", {}],
   "ml-dsa-65": ["ml-dsa-65", {}],
   "ml-dsa-87": ["ml-dsa-87", {}],
@@ -61,6 +62,8 @@ function said(kind, { publicKey, privateKey }) {
     }
     return { kind, key: numbers[1], exponent: numbers[2], secret: numbers[3] };
   }
+  // Nobody here has one: this is for both ends in Node (RFC 9846, 4.3.3).
+  if (kind === "dsa") return { kind, key: "", secret: "" };
   const own = privateKey.export({ format: "jwk" });
   // Its private key is the seed that both keys come from.
   if (kind.startsWith("ml-dsa")) return { kind, key: hex(own.pub), secret: hex(own.priv) };

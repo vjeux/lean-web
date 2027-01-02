@@ -103,6 +103,7 @@ def short : Event → Option String
   | .handshake _ => none
   | .ended => some "ended"
   | .canceled => some "canceled"
+  | .warned why => some s!"warned {why.value}"
   | .failed isOurs why => some s!"failed {isOurs} {why.value}"
   | .older _ => some "older"
 

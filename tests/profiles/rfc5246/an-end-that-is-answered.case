@@ -1,0 +1,8 @@
+# Who gets close_notify has to answer it with its own (RFC 5246 §7.2.1).
+
+client c02f ECDHE-RSA-AES128-GCM-SHA256 behind 0100
+
+standard, firefox, node, webkit:
+the client ends the connection and answers
+chromium:
+the client ends the connection

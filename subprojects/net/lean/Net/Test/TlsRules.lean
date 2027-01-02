@@ -102,6 +102,8 @@ def offers_that_nobody_may_make : Bool :=
     (false, some .oldVersion)) && why (datagrams 0xfeff) == (false, some .oldVersion) &&
   [.TLS_ECDHE_RSA_WITH_NULL_SHA, .TLS_RSA_WITH_NULL_SHA256, .TLS_RSA_WITH_RC4_128_SHA].all (fun suite =>
     why { old with suites := old.suites ++ [suite] } == (false, some .weakSuite)) &&
+  -- DSA, whose suites are for TLS 1.2 alone (RFC 9846, 4.3.3): the offer has the rules of a text, and there is no suite for it.
+  why { old with suites := old.suites ++ [.TLS_DHE_DSS_WITH_AES_128_GCM_SHA256] } == (true, some .oldKey) &&
   -- TLS_RSA_WITH_DES_CBC_SHA, whose name no text of TLS 1.2 has: a number that nobody knows.
   why { old with suites := old.suites ++ [⟨0x0009⟩] } == (false, none)
 
@@ -218,7 +220,15 @@ def records_behind_a_handshake : Bool :=
   let data := (Tls.ContentType.application_data, "abc".toUTF8)
   events [data, (.application_data, .empty), data] == some [.data "abc".toUTF8, .data "abc".toUTF8] &&
   events [(.alert, hex "0100"), data] == some [.ended] &&
-    events [(.alert, hex "015a"), data] == some [.canceled, .data "abc".toUTF8] &&
+    events [(.alert, hex "015a"), data] == some [.canceled, .data "abc".toUTF8] && events [(.alert, hex "005a"), data] == some [.canceled, .data "abc".toUTF8] &&
+    -- All browsers end the connection where it says that it is fatal.
+    events [(.alert, hex "025a"), data] == some [.failed false .user_canceled] &&
+  -- A stack that takes two of them in a row: data begin the count again, and an empty record doesn't.
+  (let canceled := (Tls.ContentType.alert, hex "015a")
+   let limited (contents : List (Tls.ContentType × Bytes)) :=
+     (answer contents fun own => { own with choices := { own.choices with mostWarnings := some 2 } }).map (·.1)
+   limited [canceled, canceled, data, canceled, canceled] == some [.canceled, .canceled, .data "abc".toUTF8, .canceled, .canceled] &&
+     limited [canceled, canceled, (.application_data, .empty), canceled] == some [.canceled, .canceled, .failed true .unexpected_message]) &&
   events [(.alert, hex "0128"), data] == some [.failed false .handshake_failure] &&
     events [(.alert, hex "01ff"), data] == some [.failed false ⟨255⟩] &&
   events [(.alert, hex "0100 0100")] == some [.failed true .decode_error] &&
@@ -236,6 +246,28 @@ def records_behind_a_handshake : Bool :=
         [.data "abc".toUTF8])
 
 #guard records_behind_a_handshake
+
+/-- spec 069 FR10: alerts before the ServerHello, at a connection: behind a warning it goes on, also where TLS 1.3 alone was offered. Behind a HelloRetryRequest, which only TLS 1.3 has, and
+behind the ServerHello every error ends it. `close_notify` closes one direction (RFC 9846, 6.1), and is answered in neither case. -/
+def alerts_before_a_server_hello : Bool :=
+  let record (own : Bytes) : Bytes := Tls13.recordHeader .alert 0x0303 own.size ++ own
+  let heard (versions : List ProtocolVersion) (bytes : Bytes) : Option (List Event × Bytes × Bool × Bool) := do
+    let (own, _, _) ← Connection.start {} { versions, suites := [.TLS_AES_128_GCM_SHA256] } chance
+    let (own, out, events) := own.received bytes
+    return (events, out, own.isOver, own.isReadClosed)
+  let (both, newer) := ([0x0304, 0x0303], [0x0304])
+  [both, newer].all (fun versions =>
+    heard versions (record (hex "0170") ++ record (hex "0128")) == some ([.warned .unrecognized_name, .warned .handshake_failure], .empty, false, false) &&
+      heard versions (record (hex "0228")) == some ([.failed false .handshake_failure], .empty, true, false)) &&
+  [both, newer].all (fun versions => heard versions (record (hex "0100")) == some ([.ended], .empty, false, true)) &&
+    heard both (record (hex "0170 0228")) == some ([.warned .unrecognized_name, .failed false .handshake_failure], .empty, true, false) &&
+    heard newer (record (hex "0170 0228")) == some ([.failed true .decode_error], record (hex "0232"), true, false) &&
+  (do let own ← Connection.start {} {} chance
+      let behind (stage : Stage) := (({ own.1 with client := { own.1.client with stage } }).received (record (hex "0170"))).2.2
+      return behind (.hello false) == [.warned .unrecognized_name] && behind (.hello true) == [.failed false .unrecognized_name] &&
+        behind .extensions == [.failed false .unrecognized_name]) == some true
+
+#guard alerts_before_a_server_hello
 
 /-- A request behind the handshake with this context. -/
 def lateRequest (context : Bytes) : Bytes :=

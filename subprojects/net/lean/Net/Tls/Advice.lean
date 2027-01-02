@@ -131,8 +131,8 @@ ClientHello that offers version 1.2 (`Net.Test.OpenSslMessages`). -/
 def encryptThenMac : ExtensionType := .encrypt_then_mac
 
 /-- The curves of less than 224 bits, by their numbers: those of 163 and 193 bits, and those of 160 and 192. They are the first and
-the 15th to 19th of the 25 that RFC 4492 had, in whose order OpenSSL lists them (`ssl/t1_lib.c`). RFC 8422, 5.1.1 deprecates them
-with all others up to 22. -/
+the 15th to 19th of the 25 that RFC 4492 had, in whose order OpenSSL lists them, in
+<https://github.com/openssl/openssl/blob/938b2b47eb2a7c2d12fd0f23aa14b560249883ca/ssl/t1_lib.c>. RFC 8422, 5.1.1 deprecates them with all others up to 22. -/
 def shortCurves : List NamedGroup := ([1, 2, 3, 4, 5, 15, 16, 17, 18, 19] : List Nat).map NamedGroup.mk
 
 /-- What a ClientHello does against the advice, in the order of the text. What only version 1.2 has counts where that is

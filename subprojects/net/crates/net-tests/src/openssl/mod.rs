@@ -7,20 +7,27 @@ mod back;
 mod case;
 mod hello;
 mod offer;
+mod pair;
 mod served;
 mod sides;
+mod strange;
+mod ticket;
 
 use anyhow::Result;
 
 use crate::compare::{Comparison, Options};
 use crate::random::Random;
+
 pub use back::Back;
 use case::{Case, NEW, OLD};
 pub use case::{GROUPS, SCHEMES};
 pub use hello::Greeting;
-pub use offer::{Offer, lines, lines_there};
+pub use offer::{Offer, lines, lines_there, name_of};
+pub use pair::{Suite, choices_of, events};
 pub use sides::theirs as node;
 use sides::{Connection, Event, Ran, Reference, Sides, show};
+pub use strange::{Made, Strange};
+pub use ticket::Ticket;
 
 pub struct OpenSsl(Sides);
 

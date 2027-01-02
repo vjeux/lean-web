@@ -1,0 +1,11 @@
+# not yet: webkit
+# With no_renegotiation a server says that it wants no other handshake (RFC 5246 §7.2.2). Here it says so before the first one. It is always a warning.
+
+client c02f ECDHE-RSA-AES128-GCM-SHA256 before 0164
+
+standard, chromium, firefox:
+the client goes on
+node:
+the client ends the connection with the alert 40
+webkit:
+the client sends another ClientHello

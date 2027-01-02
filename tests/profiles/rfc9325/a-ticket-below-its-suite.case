@@ -1,0 +1,8 @@
+# A ticket is sealed with a cipher that is at least as strong as the one of the connection (RFC 9325 §3.4), which has a key of 256 bits here.
+
+ticket c030 ECDHE-RSA-AES256-GCM-SHA384
+
+standard:
+its ticket is under AES-256 in CBC mode and HMAC-SHA-256
+node:
+its ticket is under AES-128 in CBC mode and HMAC-SHA-256

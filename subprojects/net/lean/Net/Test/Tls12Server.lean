@@ -235,8 +235,8 @@ def versions_of_a_server : Bool :=
 /-! ## Sessions -/
 
 /-- The keys of the tickets here, and another set of them. -/
-def vault : TicketVault := { keys := ((TicketKeys.of (body 64) 0).toList) }
-def others : TicketKeys := (TicketKeys.of (⟨Array.replicate 64 1⟩) 0).getD { name := .empty, cipher := .empty, mac := .empty }
+def vault : TicketVault := { keys := ((TicketKeys.of (body 80) 0).toList) }
+def others : TicketKeys := (TicketKeys.of (⟨Array.replicate 80 1⟩) 0).getD { name := .empty, cipher := .empty, mac := .empty }
 
 /-- A server that gives tickets, and knows its own; and one that keeps its sessions. -/
 def withTickets (now : Nat := 6000) (vault : TicketVault := vault) : Ways :=
@@ -309,7 +309,9 @@ def tickets_of_a_server : Bool :=
       let bytes ← keys.seal (body 16) session
       let parts ← (ticket.codec.parse bytes).toOption
       guard (parts.key_name == body 16 && parts.iv == body 16 && parts.encrypted_state.size % 16 == 0)
-      guard (parts.mac == hmac .sha256 ((body 64).extract 32 64) (bytes.extract 0 (bytes.size - 32)))
+      guard (parts.mac == hmac .sha256 ((body 80).extract 48 80) (bytes.extract 0 (bytes.size - 32)))
+      -- Under 256 bits, as strong as any suite (RFC 9325, 3.4).
+      guard (((Aes.withKey ((body 80).extract 16 48)).bind (Cbc.decryptPadded · (Block.read (body 16) 0) parts.encrypted_state)).any fun inside => inside.extract 5 53 == body 48)
       guard (keys.open? bytes == some session && (others.open? bytes).isNone && (keys.seal (body 15) session).isNone)
       guard ((List.range bytes.size).all fun i => (keys.open? (bytes.set! i ((bytes[i]?.getD 0) ^^^ 1))).isNone)
       guard (session.fragment == some 512 && session.chain == ["a client".toUTF8] && session.isExtended && session.serverName.isNone)
@@ -319,7 +321,7 @@ def tickets_of_a_server : Bool :=
       guard (!vault.needsKeys 43199999 && vault.needsKeys 43200000 && ({} : TicketVault).needsKeys 0)
       let next := vault.change { others with made := day } day
       guard ((next.open? bytes 6000) == some session && (next.seal (body 16) session).bind others.open? == some session)
-      guard ((next.change { others with made := 2 * day } (2 * day)).keys.length == 2 && (TicketKeys.of (body 63) 0).isNone)
+      guard ((next.change { others with made := 2 * day } (2 * day)).keys.length == 2 && (TicketKeys.of (body 79) 0).isNone && (TicketKeys.of (body 64) 0).isNone)
       return (next.open? bytes (2 * day)).isNone) == some true
 
 #guard tickets_of_a_server

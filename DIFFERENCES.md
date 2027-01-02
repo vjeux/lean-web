@@ -2055,6 +2055,51 @@ The references are the RFCs and drafts of spec 069. Each difference with a page 
 - **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md". Coordinator's decision that it covers two standards that contradict each other, Dec 31 2026.
 - **Tests**: `Net.Test.Http1.addresses_of_the_url_standard`, `tests/profiles/rfc9112/a-target-of-the-url-standard.case`.
 
+### An alert of TLS 1.2 that is always fatal ends no connection when it comes as a warning (RFC 5246 §7.2.2, RFC 6066 §8)
+
+- **The reference**: of sixteen alerts it is said that each “is always fatal”, and a fatal one ends the connection. Of an alert with the level of a warning it is said that “generally the connection can continue normally”. Nothing says what one of the sixteen is that has this level.
+- **Here**: the level alone says it. Any alert but `close_notify` that comes as a warning is told to whoever asked, and the connection goes on, before the ServerHello and under keys, at a client and at a server. What goes out has the level that the text gives it.
+- **Why**: what has to be fatal is so by who sends it, and all browsers read it so.
+- **Who does so**: Chromium 159.0.8154.112, Firefox 162.0.2, WebKit 2413 and the client of Node 26.15.1, on Jan 2 2027. Each met a server here that says 10, 20, 40, 42, 47, 50, 51, 70, 80, 112 and 255 as warnings.
+- **Approval**: vjeux, Jan 1 2027: "I already said that we should follow what all the browsers agree on if they do and the spec is wrong. Write down the spec" (spec 002 FR1).
+- **Tests**: `Net.Test.Alerts.alerts_of_an_older_peer`, `Net.Test.Tls12Server.ends_of_a_server`, `tests/profiles/rfc5246/an-error-that-only-warns.case`.
+
+### No alert of TLS 1.2 comes in two records (RFC 5246 §6.2.1)
+
+- **The reference**: “a single message MAY be fragmented across several records”, which holds for an alert as for every other type.
+- **Here**: a record with one byte of an alert, by itself or behind whole ones, ends the connection with `decode_error`. Several whole ones in a record are read one after the other, as the same sentence has it.
+- **Why**: no browser puts two such records together, and RFC 9846 §5.1 forbids them in TLS 1.3.
+- **Who does so**: Chromium and Firefox answer `decode_error`, or Firefox `illegal_parameter` before the ServerHello, WebKit ends the connection without an error, and Node answers `unexpected_message`, all on Jan 2 2027.
+- **Approval**: vjeux, Jan 1 2027: "I already said that we should follow what all the browsers agree on if they do and the spec is wrong. Write down the spec" (spec 002 FR1).
+- **Tests**: `Net.Test.Alerts.alerts_in_their_records`, `Net.Test.Tls12Server.ends_of_a_server`, `tests/profiles/rfc5246/an-alert-in-two-records.case`.
+
+### A warning before the ServerHello ends no connection, also where only TLS 1.3 was offered (RFC 9846 §6)
+
+- **The reference**: an error alert is one “regardless of the AlertLevel in the message”, so that it ends the connection.
+- **Here**: until a server has said its version, an alert with the level of a warning ends nothing but for `close_notify`. Behind a HelloRetryRequest, which only TLS 1.3 has, and behind the ServerHello the text holds.
+- **Why**: a client that offers both versions doesn't know yet which rule counts. One that offers TLS 1.3 alone does, and browsers make no difference there.
+- **Who does so**: Chromium, Firefox, WebKit and Node, with both versions and with TLS 1.3 alone, on Jan 2 2027. Behind a HelloRetryRequest all four end the connection.
+- **Approval**: vjeux, Jan 1 2027: "I already said that we should follow what all the browsers agree on if they do and the spec is wrong. Write down the spec" (spec 002 FR1).
+- **Tests**: `Net.Test.Alerts.alerts_before_a_version`, `Net.Test.TlsRules.alerts_before_a_server_hello`, `tests/profiles/rfc9846/a-warning-before-the-server-hello.case`.
+
+### `user_canceled` ends a connection of TLS 1.3 when it says that it is fatal (RFC 9846 §6, §6.1)
+
+- **The reference**: “the "level" field can safely be ignored”, and behind this alert one “SHOULD continue to read data from the peer until a "close_notify" is received”.
+- **Here**: with the level of a fatal alert it ends the connection, and with every other one a client goes on reading.
+- **Why**: “This alert generally has AlertLevel=warning.” Who says otherwise means the end, and all browsers take it so.
+- **Who does so**: Chromium, Firefox and WebKit, on Jan 2 2027. Node goes on.
+- **Approval**: vjeux, Jan 1 2027: "I already said that we should follow what all the browsers agree on if they do and the spec is wrong. Write down the spec" (spec 002 FR1).
+- **Tests**: `Net.Test.Alerts.alerts_of_a_newer_peer`, `Net.Test.TlsRules.records_behind_a_handshake`, `tests/profiles/rfc9846/user-canceled-that-is-fatal.case`.
+
+### A `close_notify` before the ServerHello is not answered (RFC 5246 §7.2.1)
+
+- **The reference**: “The other party MUST respond with a close_notify alert of its own and close down the connection immediately”. Before the ServerHello a client that has offered TLS 1.2 may be talking to a server of that version.
+- **Here**: a client reads nothing more, tells the application that the connection has ended, and answers nothing. Once the server has said TLS 1.2, `close_notify` is answered.
+- **Why**: no connection was there yet, and RFC 9846 §6.1 asks for no answer.
+- **Who does so**: Chromium, Firefox and WebKit, which offer both versions, and Node with both and with TLS 1.2 alone, on Jan 2 2027.
+- **Approval**: vjeux, Jan 1 2027: "I already said that we should follow what all the browsers agree on if they do and the spec is wrong. Write down the spec" (spec 002 FR1).
+- **Tests**: `Net.Test.Alerts.alerts_before_a_version`, `Net.Test.Tls12Rules.ends_before_a_server_hello`, `tests/profiles/rfc5246/an-end-before-the-server-hello.case`.
+
 ## WebAssembly
 
 The reference is the source of the core specification in SpecTec, at the commit of the W3C draft of Dec 11 2026. Where it leaves a function to the document, the reference is the document's chapter on numerics at the same commit, `document/core/exec/numerics.rst`. Each difference here is a correction in `subprojects/wasm/spec-data/wasm/20261211/corrections.txt`, with the name in brackets: the reader reads the source as it is, byte for byte what the official tool reads, and the generated Lean is from the source and the document with these changes. The first one is in the binary format. The next sixteen are in the text format, and none of them changes what a module in the binary format means; the ten after them are in the chapter on numerics, and the last one is about the form that the official tool prints. V8 and JavaScriptCore have no parser of the text format. The two that there are, the reference interpreter of the same commit and SpiderMonkey's shell of 162.0.2, read the modules of each page on Dec 29 2026 and agree with what is here; where we found that they differ from each other, the page says so. The interpreter passes all 260 files of the core suite.
@@ -3802,6 +3847,13 @@ Those about the network were seen with Node 26.15.1 (llhttp 9.5.0, nghttp2 1.71.
 - **Node** has the extension on both sides, and goes on without it.
 - **Tests**: `tests/profiles/rfc9325/a-mac-that-goes-first.case`.
 
+### A ticket is sealed as strongly as the connection (RFC 9325 §3.4)
+
+- **The standard**: “A strong cipher MUST be used when encrypting the ticket (at least as strong as the main TLS cipher suite).”
+- **Here** tickets of TLS 1.2 are under AES-256, with every suite. RFC 5077 §4 recommends AES-128, and says that one may diverge from its format.
+- **Node** seals them with AES-128, also those of a connection with a key of 256 bits.
+- **Tests**: `tests/profiles/rfc9325/a-ticket-below-its-suite.case`, `Net.Test.Tls12Server.tickets_of_a_server`.
+
 ### `encrypt_then_mac` has nothing in it (RFC 7366 §2)
 
 - **The standard**: “the "extension_data" field of this extension SHALL be empty.” Anything else is a `decode_error` (RFC 5246 §7.2.2).
@@ -3856,6 +3908,13 @@ Those about the network were seen with Node 26.15.1 (llhttp 9.5.0, nghttp2 1.71.
 - **The standard**: “If an implementation receives an extension which it recognizes and which is not specified for the message in which it appears, it MUST abort the handshake with an "illegal_parameter" alert.”
 - **Node** does not know `oid_filters`, which is for a CertificateRequest, so that it counts for nothing in a ClientHello.
 - **Tests**: `tests/profiles/rfc9846/an-extension-in-another-message.case`.
+
+### There is no DSA and no SHA-224 in TLS 1.2 (RFC 9846 §4.3.3)
+
+- **The standard**: of pairs that TLS 1.2 had, “They MUST NOT be offered or negotiated by any implementation. In particular, MD5 [SLOTH], SHA-224, and DSA MUST NOT be used.” So what RFC 5246 says of DSA is done by nobody.
+- **Here** no offer has such a scheme, and one that asks for a suite with DSA is told why it is none (`oldKey` of `Net.Tls13.Refusal`).
+- **Node** has both: a server with a key for DSA speaks `DHE-DSS-AES128-GCM-SHA256`, and a client whose only scheme is RSA with SHA-224 gets a signature with it.
+- **Tests**: `tests/profiles/rfc9846/a-key-for-dsa.case`, `tests/profiles/rfc9846/a-signature-with-sha-224.case`, `Net.Test.TlsRules.offers_that_nobody_may_make`.
 
 ### Two names of a server are no error of the syntax (RFC 9846 §6)
 

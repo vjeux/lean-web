@@ -1,4 +1,4 @@
-import Net.Tls.Records
+import Net.Tls.Alerts
 
 /-!
 # The records of a connection in both directions
@@ -43,6 +43,15 @@ structure RecordChoices where
   the handshake with an "illegal_parameter" alert if the record_size_limit extension includes a value greater than the maximum
   record size permitted by the negotiated protocol version and extensions" (RFC 8449, 4). -/
   takesLongLimit : Bool := true
+  /-- What a record of alerts asks for: by the texts, or as a browser has it (`Net.Profile.Browsers`). -/
+  hears : Tls.Known → Bytes → List Tls.Heard := Tls.heard
+  /-- How many alerts one behind the other are taken behind which the connection goes on, if there is a limit: "If the receiving party decides not to proceed with the connection (e.g.,
+  after having received a no_renegotiation alert that it is not willing to accept), it SHOULD send a fatal alert to terminate the connection" (RFC 5246, 7.2.2). -/
+  mostWarnings : Option Nat := none
+
+/-- The count with one more of them, and `none` where that is one too many. -/
+def RecordChoices.goesOn (own : RecordChoices) (warned : Nat) : Option Nat :=
+  if own.mostWarnings.any (· ≤ warned) then none else some (warned + 1)
 
 /-- The records of one end of a connection. -/
 structure Channel where
@@ -55,6 +64,8 @@ structure Channel where
   /-- Handshake messages that are not whole: "Handshake messages MAY be coalesced into a single TLSPlaintext record or
   fragmented across several records" (RFC 9846, 5.1). -/
   pending : Bytes := .empty
+  /-- How many alerts have come one behind the other behind which the connection went on (`RecordChoices.goesOn`). A record with something else in it ends their row. -/
+  warned : Nat := 0
   /-- We have asked for new keys of the peer and have not got them. -/
   isWaitingForKeys : Bool := false
   /-- A `KeyUpdate` is owed "prior to sending its next Application Data record" (RFC 9846, 4.7.3). -/
@@ -209,24 +220,5 @@ def Channel.messages (own : Channel) (content : Bytes) (most : Nat) : Except Fai
   let (all, _) := messages.foldl (fun (all, at_) message =>
     (all ++ [(message, whole.extract (at_ + message.size) whole.size)], at_ + message.size)) ([], 0)
   return ({ own with pending := rest }, all)
-
-/-- What an alert of the peer says. -/
-inductive Alerted where
-  /-- `close_notify` ends its direction only. -/
-  | ended
-  /-- `user_canceled` says nothing yet. -/
-  | canceled
-  /-- "[A]ll the alerts listed in Section 6.2 […] MUST be treated as error alerts when received regardless of the AlertLevel in the
-  message. Unknown Alert types MUST be treated as error alerts" (RFC 9846, 6). -/
-  | failed (why : Tls.AlertDescription)
-deriving DecidableEq, Repr
-
-/-- An alert of the peer: "a record with an Alert type MUST contain exactly one message" (RFC 9846, 5.1). -/
-def alertOf (content : Bytes) : Except Failure Alerted :=
-  if content.size = 0 then .error .unexpected_message
-  else match Tls.Alert.codec.parse content with
-    | .error _ => .error .decode_error
-    | .ok alert => .ok (if alert.description == .close_notify then .ended
-        else if alert.description == .user_canceled then .canceled else .failed alert.description)
 
 end Net.Tls13

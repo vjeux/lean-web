@@ -1,0 +1,6 @@
+# Every error alert is one, whatever its level says (RFC 9846 §6), and older versions have warnings. Here the client does not know yet which version the server speaks.
+
+client 1301 TLS_AES_128_GCM_SHA256 before 0128
+
+standard, chromium, firefox, node, webkit:
+the client goes on

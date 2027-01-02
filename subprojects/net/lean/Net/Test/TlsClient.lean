@@ -127,6 +127,7 @@ def shown (own : Option Run) : String :=
     | .handshake _ => "other"
     | .ended => "ended"
     | .canceled => "canceled"
+    | .warned why => s!"warned {why.value}"
     | .failed isOurs why => s!"failed {isOurs} {why.value}"
     | .older _ => "older"
   own.elim "none" fun own => s!"{own.isRight} {own.count} {own.out.size}: {", ".intercalate (own.events.map short)}"

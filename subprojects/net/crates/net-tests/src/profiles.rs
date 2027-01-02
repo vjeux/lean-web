@@ -11,7 +11,9 @@
 //! A profile gives a line for each request of HTTP/1.1, or for each message that a server reads, and for HTTP/2 one for each stream and one for the connection. A case of TLS is an offer, `1.0 c013 ECDHE-RSA-AES128-SHA`, and says
 //! what becomes of it; with `1024` behind it, the server's group for Diffie-Hellman has so few bits. Or it is one ClientHello and the server that gets it (`openssl::Greeting`), and says what that
 //! answers: `server 1.2 rsa AES128-SHA X25519; hello 1.2 002f; signature_algorithms 0403`. `back 002f AES128-SHA` is a connection with this suite, in whose second handshake one end goes
-//! back to the older way of the MAC, and says what a server and a client make of that (`openssl::Back`).
+//! back to the older way of the MAC, and says what a server and a client make of that (`openssl::Back`). `client c02f ECDHE-RSA-AES128-GCM-SHA256 before 0170 behind 01 70` has a server that says such records
+//! of alerts before its ServerHello and behind the handshake, and says what a client makes of them (`openssl::Strange`): the one here, Node's, or a browser (`pages`). `ticket c030 ECDHE-RSA-AES256-GCM-SHA384` says
+//! what the ticket of a server of TLS 1.2 is sealed with (`openssl::Ticket`).
 
 use std::path::Path;
 use std::sync::{Mutex, PoisonError};
@@ -27,10 +29,14 @@ use crate::{http1, http2, messages, openssl};
 /// The profile that does what the text says, and the one of Node.
 const STANDARD: &str = "standard";
 const NODE: &str = "node";
+/// Those of the browsers, each with the name that the program here has for it, which are for a client of TLS. The comparison with each holds the browser itself to them.
+const BROWSERS: [&str; 3] = ["chromium", "firefox", "webkit"];
 
 /// What Node does against a text and its profile here has nothing for, since that is for the comparison alone and these would be Lean for nobody (spec 069 DEC-15): only Node itself is held to them. So is
 /// what its server of TLS answers to a ClientHello.
-const ONLY_IN_NODE: [&str; 11] = [
+const ONLY_IN_NODE: [&str; 13] = [
+    "rfc9325/a-ticket-below-its-suite",
+    "rfc9846/a-key-for-dsa",
     "rfc8336/a-set-of-129-origins",
     "rfc8336/an-origin-that-is-none",
     "rfc8996/tls-1-0",
@@ -59,6 +65,8 @@ enum Input {
     Tls(openssl::Offer),
     Hello(openssl::Greeting),
     Back(openssl::Back),
+    Strange(openssl::Strange),
+    Ticket(openssl::Ticket),
 }
 
 /// The words of a line: strings, blocks in braces, and what is between spaces.
@@ -270,7 +278,13 @@ impl Input {
         if line.starts_with("back ") {
             return Ok(Input::Back(openssl::Back::read(&words(line)?)?));
         }
-        if ["rfc8996", "rfc9325"].contains(&text) {
+        if line.starts_with("client ") {
+            return Ok(Input::Strange(openssl::Strange::read(&words(line)?)?));
+        }
+        if line.starts_with("ticket ") {
+            return Ok(Input::Ticket(openssl::Ticket::read(&words(line)?)?));
+        }
+        if ["rfc8996", "rfc9325", "rfc9846"].contains(&text) {
             return Ok(Input::Tls(openssl::Offer::read(line)?));
         }
         let statements = statements(line)?;
@@ -339,8 +353,9 @@ impl Nodes {
             Input::Http2(case) => http2::lines_there(&mut self.http2, case),
             Input::Tls(offer) => openssl::lines_there(&mut self.tls, offer),
             Input::Hello(own) => own.lines_there(&mut self.tls),
-            Input::Back(_) => {
-                bail!("Node never goes back by itself, so the program here has to be asked too")
+            Input::Ticket(own) => own.lines_there(&mut self.tls),
+            Input::Back(_) | Input::Strange(_) => {
+                bail!("the other end is the program here, which has to be asked too")
             }
         }
     }
@@ -382,9 +397,14 @@ impl Suite for Profiles {
                 let given = Given::read(&std::fs::read_to_string(&path)?).with_context(|| id.clone())?;
                 let input = Input::read(text, &given.input).with_context(|| id.clone())?;
                 for (profile, gives) in &given.gives {
-                    ensure!([STANDARD, NODE].contains(&profile.as_str()), "{id}: no profile `{profile}`");
-                    // What Node makes of an end that goes back is asked in `converse`, where there is one.
-                    if profile == NODE && !matches!(input, Input::Back(_)) {
+                    let is_of_browser =
+                        BROWSERS.contains(&profile.as_str()) && matches!(input, Input::Strange(_));
+                    ensure!(
+                        is_of_browser || [STANDARD, NODE].contains(&profile.as_str()),
+                        "{id}: no profile `{profile}`"
+                    );
+                    // What Node makes of an end that does what none does by itself is asked in `converse`, where there is one.
+                    if profile == NODE && !matches!(input, Input::Back(_) | Input::Strange(_)) {
                         let theirs = nodes.lines(&input).with_context(|| id.clone())?;
                         ensure!(
                             theirs == *gives,
@@ -438,6 +458,16 @@ impl Suite for Profiles {
                 let mut server = self.server.lock().unwrap_or_else(PoisonError::into_inner);
                 own.lines(&mut ask, server.as_mut().context("Node was started")?, profile == NODE)?
             }
+            Input::Strange(own) => {
+                let mut server = self.server.lock().unwrap_or_else(PoisonError::into_inner);
+                let server = server.as_mut().context("Node was started")?;
+                let whose = BROWSERS.iter().find(|own| **own == name("profile"));
+                vec![own.made(&mut ask, server, whose.unwrap_or(&""), profile == NODE)?.shown()]
+            }
+            Input::Ticket(own) => {
+                let mut server = self.server.lock().unwrap_or_else(PoisonError::into_inner);
+                own.lines(&mut ask, server.as_mut().context("Node was started")?)?
+            }
         };
         Ok(match (json!(ours) == case.expected["gives"], case.expected["notYet"] == true) {
             (true, false) | (false, true) => Verdict::pass(),
@@ -451,6 +481,26 @@ impl Suite for Profiles {
     }
 }
 
+/// The cases that say what a browser makes of a strange server, each with its name.
+pub fn of_browser(name: &str) -> Result<Vec<(String, openssl::Strange, Vec<String>)>> {
+    let mut all = Vec::new();
+    for text in TEXTS {
+        let folder = Path::new("tests/profiles").join(text);
+        for entry in std::fs::read_dir(&folder).with_context(|| format!("reading {}", folder.display()))? {
+            let path = entry?.path();
+            let shown = path.display().to_string();
+            let given = Given::read(&std::fs::read_to_string(&path)?).with_context(|| shown.clone())?;
+            let Some(gives) = given.gives.get(name) else { continue };
+            let Input::Strange(own) = Input::read(text, &given.input).with_context(|| shown.clone())? else {
+                bail!("{shown}: no browser can be asked for that");
+            };
+            all.push((shown, own, gives.clone()));
+        }
+    }
+    all.sort_by(|a, b| a.0.cmp(&b.0));
+    Ok(all)
+}
+
 /// What the program here gives for a line with a profile, or Node itself: for who writes a case, `net-tests given <whom> <text> <line>`, where whom is
 /// `standard`, `node-here` or `node`.
 pub fn given(options: &Options, whom: &str, text: &str, line: &str) -> Result<()> {
@@ -459,6 +509,10 @@ pub fn given(options: &Options, whom: &str, text: &str, line: &str) -> Result<()
     let mut ask = |request: &Value| ours.ask::<Value>(request);
     let lines = match (whom, &input) {
         (_, Input::Back(own)) => own.lines(&mut ask, &mut openssl::node(&options.node)?, whom == NODE)?,
+        (_, Input::Strange(own)) => {
+            let profile = if whom == STANDARD { "" } else { whom };
+            vec![own.made(&mut ask, &mut openssl::node(&options.node)?, profile, whom == NODE)?.shown()]
+        }
         (NODE, _) => Nodes::new(&options.node)?.lines(&input)?,
         (_, Input::Http1(case)) => http1::lines(&mut ask, case, if whom == STANDARD { "" } else { NODE })?,
         (_, Input::Requests(case)) => {
@@ -468,6 +522,7 @@ pub fn given(options: &Options, whom: &str, text: &str, line: &str) -> Result<()
         (_, Input::Http2(case)) => http2::lines(&mut ask, case, if whom == STANDARD { "" } else { NODE })?,
         (_, Input::Tls(offer)) => openssl::lines(&mut ask, &mut openssl::node(&options.node)?, offer)?,
         (_, Input::Hello(own)) => own.lines(&mut ask, &mut openssl::node(&options.node)?)?,
+        (_, Input::Ticket(own)) => own.lines(&mut ask, &mut openssl::node(&options.node)?)?,
     };
     lines.iter().for_each(|line| println!("{line}"));
     Ok(())

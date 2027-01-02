@@ -1,0 +1,8 @@
+# An alert is a warning or fatal (RFC 5246 §7.2). This one is neither.
+
+client c02f ECDHE-RSA-AES128-GCM-SHA256 behind 0070
+
+standard, chromium, node:
+the client ends the connection with the alert 47
+firefox, webkit:
+the client goes on

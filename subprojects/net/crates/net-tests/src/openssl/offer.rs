@@ -16,7 +16,7 @@ pub struct Offer {
 /// The number of TLS 1.0. The next version has the next one, and so on.
 const FIRST: u16 = 0x0301;
 
-pub(super) fn name_of(version: u64) -> String {
+pub fn name_of(version: u64) -> String {
     format!("TLS 1.{}", version.wrapping_sub(u64::from(FIRST)))
 }
 
@@ -35,8 +35,10 @@ impl Offer {
 
     /// What Node's server has, below the level that OpenSSL has by itself, as a program asks for it.
     fn server(&self) -> Value {
+        // OpenSSL's names of suites that are signed with DSA say DSS.
+        let kind = if self.name.contains("-DSS-") { "dsa" } else { "rsa" };
         json!({
-            "versions": [self.version], "kinds": ["rsa"], "ciphers": self.ciphers(0), "groups": "X25519:P-256", "protocols": [], "prefers": false, "hasTickets": true, "status": "",
+            "versions": [self.version], "kinds": [kind], "ciphers": self.ciphers(0), "groups": "X25519:P-256", "protocols": [], "prefers": false, "hasTickets": true, "status": "",
             "fragment": 0, "certificate": "none", "hasSmallField": self.has_small_field,
         })
     }
@@ -123,7 +125,7 @@ pub fn lines_there(theirs: &mut Side, offer: &Offer) -> Result<Vec<String>> {
     client["versions"] = json!([offer.version]);
     client["ciphers"] = json!(ciphers);
     client["groupNames"] = json!("X25519:P-256");
-    client["schemeNames"] = json!("rsa_pss_rsae_sha256:rsa_pkcs1_sha256:rsa_pkcs1_sha1");
+    client["schemeNames"] = json!("rsa_pss_rsae_sha256:rsa_pkcs1_sha256:rsa_pkcs1_sha1:DSA+SHA256");
     let said: Value = theirs.ask(&json!({ "ask": "both", "client": client, "connections": 1 }))?;
     ensure!(said["why"].is_null(), "Node makes no such client: {}", said["why"]);
     let events = |side: &str| said["outcomes"][0][side].as_array().cloned().unwrap_or_default();

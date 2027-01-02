@@ -22,6 +22,8 @@ with bytes in hexadecimal digits:
 - `receive` has `bytes` of the client, `send` bytes for it, `update` changes the keys, and `close` and `end` are as for a client.
 - `ticket` sends one more, and `request` asks for a certificate behind the handshake, with this `context`. `renew` asks a client of TLS 1.2 for
   another handshake, and `giveUp` ends a connection whose client hasn't followed that. `turn` is as for a client.
+  `say` sends a record with a `type` and `bytes` that no server would send by itself, for a look at how a client takes that.
+- `ticketKeys` gives the newest keys of the tickets of TLS 1.2, for somebody else who opens one: their `name`, `mac` and `cipher`.
 - `seen` says of the connection what an application gets to know, and the values of both exporters; with `keeps` it keeps the exporters for
   these labels only.
 
@@ -243,7 +245,7 @@ def Serving.olderStock (own : Serving) (greeting : Tls12.Greeting) : Serving × 
   let (keys, usesName, knowsName) := told.keysFor greeting.serverName
   let (own, bytes) := own.draw
   let own := if !own.vault.needsKeys own.now then own else
-    (Tls12.TicketKeys.of (bytes "keys" 64) own.now).elim own fun keys => { own with vault := own.vault.change keys own.now }
+    (Tls12.TicketKeys.of (bytes "keys" 80) own.now).elim own fun keys => { own with vault := own.vault.change keys own.now }
   (own, {
     protocols := told.protocols, certificates := keys.map (·.candidate bytes), usesName, knowsName
     session := greeting.session? own.vault own.sessions own.now, id := if told.isKept then bytes "session" 32 else .empty
@@ -436,6 +438,14 @@ def respondServer (own : Serving) (request : Json) : Except String (Json × Serv
     | some (connection, out) => kept (some (.tls12 connection, out))
     | none => nothing "noRenewal"
   | "turn", some (.tls12 connection) => kept (some (.tls12 (turnedServer connection), .empty))
+  | "say", some connection =>
+    let (type, bytes) := (⟨← request.get "type" Json.nat?⟩, ← request.get "bytes" Json.hex?)
+    kept (match connection with
+      | .tls12 connection => (connection.write type bytes).map fun (channel, out) => (.tls12 { connection with toChannel := channel }, out)
+      | .tls13 connection older => (connection.write type bytes).map fun (channel, out) => (.tls13 { connection with toChannel := channel } older, out))
+  | "ticketKeys", _ =>
+    let some keys := own.vault.keys.head? | nothing "noTicket"
+    return (.obj [("name", .ofHex keys.name), ("mac", .ofHex keys.mac), ("cipher", .ofHex keys.cipher)], own)
   | "giveUp", some (.tls12 connection) => settled own (ServerConnection.old connection.giveUp)
   | "ticket", some (.tls13 connection older) =>
     let (own, bytes) := own.draw

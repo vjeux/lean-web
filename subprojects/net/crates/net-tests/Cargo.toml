@@ -50,8 +50,25 @@ runner = "lean-web-net"
 inputs = ["node", "node-source"]
 refuses = "wrong_connections_of_quic_are_refused"
 
+# Each asks a server of TLS here, for which Node makes the certificate.
+[package.metadata.comparisons.chromium]
+runner = "lean-web-net"
+inputs = ["node", "chromium"]
+refuses = "what_a_browser_does_otherwise_is_refused"
+
+[package.metadata.comparisons.firefox]
+runner = "lean-web-net"
+inputs = ["node", "firefox"]
+refuses = "what_a_browser_does_otherwise_is_refused"
+
+[package.metadata.comparisons.webkit]
+runner = "lean-web-net"
+inputs = ["node", "webkit", "ubuntu-tls"]
+refuses = "what_a_browser_does_otherwise_is_refused"
+
 [dependencies]
 anyhow.workspace = true
+browsers.workspace = true
 conformance.workspace = true
 processors.workspace = true
 serde.workspace = true

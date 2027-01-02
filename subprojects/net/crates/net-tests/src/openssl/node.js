@@ -155,6 +155,7 @@ async function both(own, times) {
     near.on("session", (data) => (session = data));
     await settle();
     if (near.getProtocol() === "TLSv1.2" && events.some((event) => event.is === "complete")) session = near.getSession();
+    ticket = near.getTLSTicket();
     outcomes.push({ ours: events, theirs });
     near.end();
     await settle();
@@ -167,6 +168,7 @@ async function both(own, times) {
 
 let connection;
 let kept;
+let ticket;
 let out = [];
 let data = [];
 // Another connection than the one before. What it writes waits for whoever asks.
@@ -194,6 +196,23 @@ async function answer(request) {
       }
     case "both":
       return both(request.client, request.connections);
+    case "ticket": {
+      const { why } = await both(request.client, 1);
+      return { ticket: why ? null : ticket?.toString("hex") ?? null };
+    }
+    case "ticketKeys": {
+      // A name, a key for HMAC-SHA-256 and one for the cipher, 16 bytes each.
+      const own = server.context.context.getTicketKeys().toString("hex");
+      return { name: own.slice(0, 32), mac: own.slice(32, 64), cipher: own.slice(64) };
+    }
+    case "open": {
+      // RFC 5077, 4: a name and an initialization vector of 16 bytes, the state with its length, and the MAC of all that, where OpenSSL says no length.
+      const [ticket, mac, cipher] = [request.ticket, request.mac, request.cipher].map((own) => Buffer.from(own, "hex"));
+      const [body, tag] = [ticket.subarray(0, -32), ticket.subarray(-32)];
+      if (!crypto.createHmac("sha256", mac).update(body).digest().equals(tag)) return { name: ticket.toString("hex", 0, 16), size: null };
+      const inside = crypto.createDecipheriv(`aes-${8 * cipher.length}-cbc`, cipher, ticket.subarray(16, 32));
+      return { name: ticket.toString("hex", 0, 16), size: Buffer.concat([inside.update(body.subarray(request.hasLength ? 34 : 32)), inside.final()]).length };
+    }
     case "accept":
       await begin((write) => accept(write, request.exports));
       break;

@@ -1,0 +1,8 @@
+# Nor SHA-224 (RFC 9846 §4.3.3): this client has no other hash.
+
+server 1.2 rsa ECDHE-RSA-AES128-GCM-SHA256 X25519; hello 1.2 c02f; supported_groups 001d; signature_algorithms 0301
+
+standard:
+alert 40
+node:
+TLS 1.2 with c02f and the group 001d

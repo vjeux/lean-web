@@ -62,7 +62,8 @@ structure EarlyRules where
   leastField : Nat := 3072
   /-- Whether they go out when the client has signed too: "Client certificate types: none" (RFC 7918, 5.3). -/
   withCertificate : Bool := false
-  /-- Only where the server has chosen a protocol of ALPN, as BoringSSL has it for browsers. -/
+  /-- Only where the server has chosen a protocol of ALPN, as BoringSSL has it for browsers: `NoFalseStart-NoALPN` in
+  <https://boringssl.googlesource.com/boringssl/+/7968531b8f882e3ab4c38fac8d8674231f40442e/ssl/test/runner/basic_tests.go>. -/
   needsProtocol : Bool := false
 deriving DecidableEq, Repr
 
@@ -83,7 +84,8 @@ structure Choices where
   leastField : Nat := 2048
   /-- Whether the server may have other certificates in another handshake of the same connection. Stacks "may also wish to offer
   the applications the option to abort the renegotiation if the peer tries to authenticate with a different certificate" (RFC
-  5746, 5), as BoringSSL does for browsers. -/
+  5746, 5), as BoringSSL does for browsers: `Renegotiation-CertificateChange` in
+  <https://boringssl.googlesource.com/boringssl/+/7968531b8f882e3ab4c38fac8d8674231f40442e/ssl/test/runner/renegotiation_tests.go>. -/
   takesOtherCertificate : Bool := true
   /-- Whether there are other handshakes once the client has said who it is. They "may alternatively offer the option to disable
   renegotiation once the client certificate has been authenticated" (RFC 5746, 5). -/

@@ -731,9 +731,8 @@ def ends_of_a_handshake : Bool :=
 
 #guard ends_of_a_handshake
 
-/-- spec 069 FR10: alerts and records behind the handshake (RFC 5246, 7.2): what only warns and what ends the connection
-whatever its level says, `close_notify` with our own behind it (7.2.1), sessions that a failure takes with it (7.2.2), empty
-records, and a type of record that nobody knows (6). -/
+/-- spec 069 FR10: alerts and records behind the handshake (RFC 5246, 7.2): what only warns and what ends the connection, `close_notify` with our own behind it at either level (7.2.1), the
+sessions that a fatal alert takes with it (7.2 and 7.2.2), several alerts in a record, behind whose end nothing counts, empty records, and a type of record that nobody knows (6). -/
 def alerts_of_a_server : Bool :=
   let of (contents : List (Tls.ContentType × Bytes)) : Option (List String × List (Tls.ContentType × Bytes)) := do
     let own ← connected { id := hex "0102" }
@@ -746,10 +745,13 @@ def alerts_of_a_server : Bool :=
     of [(.alert, hex "0170"), data] == some (["warned 112", "data 3"], []) &&
     of [(.alert, hex "0164"), data] == some (["warned 100", "data 3"], []) &&
     of [(.alert, hex "0228"), data] == some (["forget 1", "failed theirs 40"], []) &&
-    of [(.alert, hex "0128"), data] == some (["forget 1", "failed theirs 40"], []) &&
-    of [(.alert, hex "0200"), data] == some (["forget 1", "failed theirs 0"], []) &&
+    of [(.alert, hex "0128"), data] == some (["warned 40", "data 3"], []) &&
+    of [(.alert, hex "0200"), data] == some (["forget 1", "ended"], [(.alert, hex "0100")]) &&
     of [(.alert, hex "0300")] == some (ours 47) && of [(.alert, hex "01")] == some (ours 50) &&
-    of [(.alert, hex "0100 0100")] == some (ours 50) &&
+    of [(.alert, hex "0170 015a"), data] == some (["warned 112", "warned 90", "data 3"], []) && of [(.alert, hex "0170 01")] == some ("warned 112" :: (ours 50).1, (ours 50).2) &&
+    of [(.alert, hex "0100 0228"), data] == some (["ended"], [(.alert, hex "0100")]) && of [(.alert, hex "0228 0100"), data] == some (["forget 1", "failed theirs 40"], []) &&
+    -- Nobody here writes an empty one, so it is given to the client without a record.
+    (connected { id := hex "0102" }).any (fun own => shown (own.client.takeContent .alert .empty).2.2 == ["forget 1", "failed ours 10"]) &&
   of [(.application_data, .empty), data] == some (["data 3"], []) && of [(⟨25⟩, hex "00")] == some (ours 10) &&
     of [(.change_cipher_spec, hex "01")] == some (ours 10) && of [(.handshake, hex "0400 0000")] == some (ours 10) &&
     -- A message in two records with data between them (RFC 5246, 6.2.1): a HelloRequest, which this client answers with a
@@ -758,6 +760,35 @@ def alerts_of_a_server : Bool :=
     of [(.handshake, hex "0000 0001 00")] == some (ours 50)
 
 #guard alerts_of_a_server
+
+/-- spec 069 FR10: a stack that "decides not to proceed with the connection" (RFC 5246, 7.2.2) behind so many warnings in a row: four, and no fifth one. Data between them begin the count again,
+and an empty record doesn't. The count begins with the connection: the fifth one ends it where no version is known yet too, and those before a ServerHello of TLS 1.2 count with what comes
+behind it. -/
+def warnings_are_counted : Bool :=
+  let records (most : Option Nat) : Tls13.RecordChoices := { mostWarnings := most }
+  let of (contents : List (Tls.ContentType × Bytes)) (most : Option Nat := none) : Option (List String × List (Tls.ContentType × Bytes)) := do
+    let own ← connected { id := hex "0102" }
+    let after := contents.foldl (fun (own : Pair) (type, content) => own.say type content) { own with client := { own.client with records := records most } }
+    return ((shown after.events).drop (shown own.events).length, after.got)
+  let data := (Tls.ContentType.application_data, "abc".toUTF8)
+  let warning := (Tls.ContentType.alert, hex "0170")
+  let all (n : Nat) := List.replicate n warning
+  of (all 9) == some (List.replicate 9 "warned 112", []) && of (all 4) (some 4) == some (List.replicate 4 "warned 112", []) &&
+    of (all 5) (some 4) == some (List.replicate 4 "warned 112" ++ ["forget 1", "failed ours 10"], [(.alert, hex "020a")]) &&
+    of [(.alert, hex "0170 0170 0170 0170 0170")] (some 4) == of (all 5) (some 4) &&
+    of (all 4 ++ [data] ++ all 4) (some 4) == some (List.replicate 4 "warned 112" ++ ["data 3"] ++ List.replicate 4 "warned 112", []) &&
+    of (all 4 ++ [(.application_data, .empty), warning]) (some 4) == of (all 5) (some 4) &&
+  (let record : Bytes := hex "1503 03 0002 0170"
+   let after (n : Nat) (most : Option Nat) : Option (List Nat × Nat × Nat) := do
+     let (own, _, _) ← Net.Tls.Connection.start (records most) { versions := [0x0304, 0x0303], suites := [.TLS_AES_128_GCM_SHA256, .TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256] } first
+     let (own, _, events) := own.received ((List.replicate n record).foldl (· ++ ·) .empty)
+     let .tls13 next _ := own | none
+     let (old, _, _) := Connection.of { next with isOver := false } .empty {} chance fun _ => .empty
+     return (events.map fun | .tls13 (.warned own) => own.value | .tls13 (.failed true own) => 1000 + own.value | _ => 0, next.warned, old.warned)
+   after 4 (some 4) == some ([112, 112, 112, 112], 4, 4) && after 5 (some 4) == some ([112, 112, 112, 112, 1010], 0, 0) &&
+     after 6 none == some (List.replicate 6 112, 6, 6))
+
+#guard warnings_are_counted
 
 /-- spec 069 FR10: a certificate of the client (RFC 5246, 7.4.6 and 7.4.8): its messages in their order, a signature over all
 messages before it, and an empty chain for a client that has none; and which scheme goes with a request (RFC 5246, 7.4.4; RFC
@@ -796,6 +827,36 @@ def certificates_of_a_client : Bool :=
 def session : Session :=
   { id := hex "0102", suite := .TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256, master, isExtended := true
     serverName := some "a.test".toUTF8, chain := ["a certificate".toUTF8] }
+
+/-- spec 069 FR10: no connection begins with an offer that nobody may make: one with a suite of DSA, which "MUST NOT be offered or negotiated by any implementation" (RFC 9846, 4.3.3), and one
+with an older version (RFC 8996, 4 and 5). -/
+def beginnings_that_nobody_makes : Bool :=
+  -- Each differs from the first one in this alone.
+  let begins (suites : List Tls.CipherSuite := []) (versions : List Tls13.ProtocolVersion := [0x0304, 0x0303]) : Bool :=
+    (Net.Tls.Connection.start {} { versions, suites := [.TLS_AES_128_GCM_SHA256, .TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256] ++ suites } first).isSome
+  begins && begins [.TLS_DHE_RSA_WITH_AES_128_GCM_SHA256] && !begins [.TLS_DHE_DSS_WITH_AES_128_GCM_SHA256] && !begins [] [0x0304, 0x0303, 0x0302]
+
+#guard beginnings_that_nobody_makes
+
+/-- spec 069 FR10: an alert that an older server may have sent before its ServerHello: behind `close_notify` nothing more is read, and no browser answers it then. The session that the ClientHello
+has offered is kept, but where the alert is fatal (RFC 5246, 7.2). -/
+def ends_before_a_server_hello : Bool :=
+  let after (level what : UInt8) : Option (List String × Bytes × Bool) := do
+    let (offer, id) ← helloFor offer true (some session) first.session
+    let (own, _, _) ← Net.Tls.Connection.start {} offer { first with session := id } { chance, session := some session }
+    let (own, bytes, events) := own.received (hex "1503 03 0002" ++ ⟨#[level, what]⟩)
+    let isOver := match own with | .tls13 own _ => (own.isOver || own.isReadClosed) && (own.send (hex "00")).isNone | .tls12 own => own.isOver
+    let said : Net.Tls.Event → List String := fun
+      | .tls12 own => shown [own]
+      | .tls13 .ended => ["ended"]
+      | .tls13 (.warned own) => [s!"warned {own.value}"]
+      | .tls13 (.failed false own) => [s!"failed theirs {own.value}"]
+      | _ => ["other"]
+    return (events.flatMap said, bytes, isOver)
+  after 1 0 == some (["ended"], .empty, true) && after 2 0 == some (["forget 1", "ended"], .empty, true) &&
+    after 1 40 == some (["warned 40"], .empty, false) && after 2 40 == some (["forget 1", "failed theirs 40"], .empty, true)
+
+#guard ends_before_a_server_hello
 
 /-- spec 069 FR10: a session that goes on (RFC 5246, 7.3; RFC 5077, 3.4): the server's Finished first, and then the client's
 over that one too; with an ID and with a ticket, and a new ticket for it; and what a server may not change (RFC 5246, F.1.4; RFC

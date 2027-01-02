@@ -266,6 +266,8 @@
   For hash algorithms without parameters (which includes SHA-1), the
 4.7/14 reader
   Note that earlier versions of TLS used a different RSA signature scheme
+4.7/15 text rfc9846#4.3.3
+  In DSA, the 20 bytes of the SHA-1 hash are run directly through the
 4.7/16 Net.Tls.ecdsaSignature?, Net.Tls.writeEcdsa
   This produces two values, r and s. The DSA signature is an opaque vector,
 4.7/18 reader
@@ -274,6 +276,8 @@
   In the original SSL and TLS specs, "DSS" was used universally.
 4.7/20 reader
   This document uses "DSA" to refer to the algorithm, "DSS" to refer to the
+4.7/21 text rfc9325#4.1
+  In stream cipher encryption, the plaintext is exclusive-ORed with an
 4.7/22 Net.Tls12.Direction.seal, Net.Tls12.Direction.unseal
   In block cipher encryption, every block of plaintext encrypts to a block
 4.7/23 Net.Tls12.Direction.seal, Net.Tls12.Direction.unseal
@@ -414,6 +418,8 @@
   cipher state The current state of the encryption algorithm.
 6.1/39 Net.Tls12.Direction
   This will consist of the scheduled key for that connection.
+6.1/40 text rfc9325#4.1
+  For stream ciphers, this will also contain whatever state information is
 6.1/41 Net.Tls12.Direction
   MAC key The MAC key for this connection, as generated above.
 6.1/42 Net.Tls12.Direction.seal, Net.Tls12.Direction.unseal
@@ -506,6 +512,10 @@
   MAC The MAC algorithm specified by SecurityParameters.mac_algorithm.
 6.2.3.1/8 Net.Tls12.GenericStreamCipher.Plain.codec
   Note that the MAC is computed before encryption.
+6.2.3.1/9 text rfc9325#4.1
+  The stream cipher encrypts the entire block, including the MAC.
+6.2.3.1/10 text rfc9325#4.1
+  For stream ciphers that do not use a synchronization vector (such as
 6.2.3.1/11 Net.Tls12.Channel.write, Net.Tls12.Channel.unprotect
   If the cipher suite is TLS_NULL_WITH_NULL_NULL, encryption consists of
 6.2.3.1/12 Net.Tls12.GenericStreamCipher.Plain.codec
@@ -708,7 +718,7 @@
   For all errors where an alert level is not explicitly specified, the
 7.2.2/8 Net.Tls12.Channel.alert
   If the implementation chooses to send an alert but intends to close the
-7.2.2/9 Net.Tls12.alertOf
+7.2.2/9 Net.Tls.heardOfOlder
   If an alert with a level of warning is sent and received, generally the
 7.2.2/11 reader
   Given this, the sending party cannot, in general, know how the receiving
@@ -730,11 +740,11 @@
   It MUST NOT be sent by compliant implementations.
 7.2.2/22 Net.Tls12.readRecord, Net.Tls12.Direction.unseal
   record_overflow A TLSCiphertext record was received that had a length
-7.2.2/24 Net.Tls12.alwaysFatal
+7.2.2/24 Net.Tls12.Client.start
   decompression_failure The decompression function received improper input
-7.2.2/26 Net.Tls12.alwaysFatal
+7.2.2/26 Net.Tls12.Greeting.choose
   handshake_failure Reception of a handshake_failure alert message
-7.2.2/27 Net.Tls12.alwaysFatal
+7.2.2/27 Net.Tls12.Channel.alert, Net.Tls.heardOfOlder
   This is a fatal error.
 7.2.2/28 Net.Tls.AlertDescription.codec
   no_certificate_RESERVED This alert was used in SSLv3 but not any version
@@ -752,21 +762,21 @@
   certificate_unknown Some other (unspecified) issue arose in processing
 7.2.2/35 Net.Tls13.Problem.alert
   illegal_parameter A field in the handshake was out of range or
-7.2.2/36 Net.Tls12.alwaysFatal
+7.2.2/36 Net.Tls12.Channel.alert, Net.Tls.heardOfOlder
   This message is always fatal.
 7.2.2/37 Net.Tls13.Problem.alert
   unknown_ca A valid certificate chain or partial chain was received, but
-7.2.2/38 Net.Tls12.alwaysFatal
+7.2.2/38 Net.Tls12.Channel.alert, Net.Tls.heardOfOlder
   This message is always fatal.
 7.2.2/39 Net.Tls13.Problem.alert
   access_denied A valid certificate was received, but when access control
-7.2.2/40 Net.Tls12.alwaysFatal
+7.2.2/40 Net.Tls12.Channel.alert, Net.Tls.heardOfOlder
   This message is always fatal.
 7.2.2/41 Net.Tls13.parseAs
   decode_error A message could not be decoded because some field was out of
 7.2.2/43 Net.Tls12.checkSigned, Net.Tls12.Client.takeFinished, Net.Tls12.Server.takeFinished
   decrypt_error A handshake cryptographic operation failed, including being
-7.2.2/44 Net.Tls12.alwaysFatal
+7.2.2/44 Net.Tls12.Channel.alert, Net.Tls.heardOfOlder
   This message is always fatal.
 7.2.2/45 Net.Tls.AlertDescription.codec
   export_restriction_RESERVED This alert was used in some earlier versions
@@ -776,15 +786,15 @@
   protocol_version The protocol version the client has attempted to
 7.2.2/48 reader
   (For example, old protocol versions might be avoided for security
-7.2.2/49 Net.Tls12.alwaysFatal
+7.2.2/49 Net.Tls12.Channel.alert, Net.Tls.heardOfOlder
   This message is always fatal.
-7.2.2/50 Net.Tls12.alwaysFatal
+7.2.2/50 Net.Tls12.Greeting.choose
   insufficient_security Returned instead of handshake_failure when a
-7.2.2/51 Net.Tls12.alwaysFatal
+7.2.2/51 Net.Tls12.Channel.alert, Net.Tls.heardOfOlder
   This message is always fatal.
 7.2.2/52 Net.Tls13.sure
   internal_error An internal error unrelated to the peer or the correctness
-7.2.2/53 Net.Tls12.alwaysFatal
+7.2.2/53 Net.Tls12.Channel.alert, Net.Tls.heardOfOlder
   This message is always fatal.
 7.2.2/54 Net.Tls12.Channel.close
   user_canceled This handshake is being canceled for some reason unrelated
@@ -804,7 +814,7 @@
   This message is always a warning.
 7.2.2/63 Net.Tls12.checkExtensions
   unsupported_extension sent by clients that receive an extended server
-7.2.2/64 Net.Tls12.alwaysFatal
+7.2.2/64 Net.Tls12.Channel.alert, Net.Tls.heardOfOlder
   This message is always fatal.
 7.2.2/65 reader
   New Alert values are assigned by IANA as described in Section 12.
@@ -1140,6 +1150,8 @@
   If the client does not support the default algorithms, or supports other
 7.4.1.4.1/22 Net.Tls12.Greeting.takenFor
   - If the negotiated key exchange algorithm is one of (RSA, DHE_RSA,
+7.4.1.4.1/23 text rfc9846#4.3.3
+  - If the negotiated key exchange algorithm is one of (DHE_DSS, DH_DSS),
 7.4.1.4.1/24 Net.Tls12.Greeting.takenFor
   - If the negotiated key exchange algorithm is one of (ECDH_ECDSA,
 7.4.1.4.1/25 reader
@@ -1200,6 +1212,12 @@
   DHE_RSA RSA public key; the certificate MUST allow the ECDHE_RSA key to
 7.4.2/26 reader
   Note: ECDHE_RSA is defined in [TLSECC].
+7.4.2/27 text rfc9846#4.3.3
+  DHE_DSS DSA public key; the certificate MUST allow the key to be used for
+7.4.2/28 text rfc9325#4.1
+  DH_DSS Diffie-Hellman public key; the keyAgreement bit DH_RSA MUST be set
+7.4.2/29 text rfc9325#4.1
+  ECDH_ECDSA ECDH-capable public key; the public key MUST ECDH_RSA use a
 7.4.2/30 Net.Tls12.isForSuite
   ECDHE_ECDSA ECDSA-capable public key; the certificate MUST allow the key
 7.4.2/31 Net.Tls12.isForSuite, Net.Tls12.hasPlainPoint, Net.Tls12.Greeting.chosenFor
@@ -1214,6 +1232,8 @@
   This is a departure from TLS 1.1, which required that the algorithms be
 7.4.2/36 reader
   Note that this also implies that the DH_DSS, DH_RSA, ECDH_ECDSA, and
+7.4.2/37 text rfc9325#4.1
+  Fixed DH certificates MAY be signed with any hash/signature algorithm
 7.4.2/38 reader
   The names DH_DSS, DH_RSA, ECDH_ECDSA, and ECDH_RSA are historical.
 7.4.2/39 Net.Tls12.Greeting.choose
@@ -1262,6 +1282,8 @@
   RSA keys MAY be used with any permitted hash algorithm, subject to
 7.4.3/27 reader
   Because DSA signatures do not contain any secure indication of hash
+7.4.3/28 text rfc9846#4.3.3
+  Currently, DSA [DSS] may only be used with SHA-1.
 7.4.3/29 reader
   Future revisions of DSS [DSS-3] are expected to allow the use of other
 7.4.3/30 reader
@@ -1300,6 +1322,8 @@
   For example, in earlier versions of TLS, rsa_fixed_dh meant a certificate
 7.4.4/22 Net.Tls12.schemeFor, Net.Tls12.isOfType
   In TLS 1.2, this functionality has been obsoleted by the
+7.4.4/23 text rfc9325#4.1
+  For example, if the server sends dss_fixed_dh certificate type and
 7.4.4/24 reader
   New ClientCertificateType values are assigned by IANA as described in
 7.4.4/25 Net.Tls12.isOfType
@@ -1344,8 +1368,14 @@
   Type Certificate Key Type
 7.4.6/17 Net.Tls12.isWanted, Net.Tls12.Server.checkClient
   rsa_sign RSA public key; the certificate MUST allow the key to be used
+7.4.6/18 text rfc9846#4.3.3
+  dss_sign DSA public key; the certificate MUST allow the key to be used
 7.4.6/19 Net.Tls12.schemeFor, Net.Tls12.hasPlainPoint, Net.Tls12.Server.checkClient
   ecdsa_sign ECDSA-capable public key; the certificate MUST allow the key
+7.4.6/20 text rfc9325#4.1
+  rsa_fixed_dh Diffie-Hellman public key; MUST use the same dss_fixed_dh
+7.4.6/21 text rfc9325#4.1
+  rsa_fixed_ecdh ECDH-capable public key; MUST use the ecdsa_fixed_ecdh
 7.4.6/22 Net.Tls12.isWanted
   - If the certificate_authorities list in the certificate request message
 7.4.6/23 Net.Tls12.isWanted
@@ -1368,6 +1398,8 @@
   With this message, the premaster secret is set, either by direct
 7.4.7/7 Net.Tls12.Client.finish
   When the client is using an ephemeral Diffie-Hellman exponent, then this
+7.4.7/8 text rfc9325#4.1
+  If the client is sending a certificate containing a static DH exponent
 7.4.7/9 head
   Structure of this message:
 7.4.7/10 Net.Tls12.ClientKeyExchange.codec
@@ -1466,6 +1498,10 @@
   Structure of this message:
 7.4.7.2/6 Net.Tls.PublicValueEncoding
   enum { implicit, explicit } PublicValueEncoding;
+7.4.7.2/7 text rfc9325#4.1
+  implicit If the client has sent a certificate which contains a suitable
+7.4.7.2/8 text rfc9325#4.1
+  In this case, the client key exchange message will be sent, but it MUST
 7.4.7.2/9 Net.Tls12.ClientDiffieHellmanPublic.codec
   explicit Yc needs to be sent.
 7.4.7.2/10 Net.Tls12.ClientDiffieHellmanPublic.codec
@@ -1496,6 +1532,8 @@
   RSA keys MAY be used with any permitted hash algorithm, subject to
 7.4.8/14 reader
   Because DSA signatures do not contain any secure indication of hash
+7.4.8/15 text rfc9846#4.3.3
+  Currently, DSA [DSS] may only be used with SHA-1.
 7.4.8/16 reader
   Future revisions of DSS [DSS-3] are expected to allow the use of other
 7.4.8/17 reader
@@ -1658,6 +1696,8 @@ A.5/10 reader
   DHE denotes ephemeral Diffie-Hellman, where the Diffie-Hellman parameters
 A.5/12 reader
   The server can request any signature-capable certificate from the client
+A.5/13 text rfc9325#4.1
+  Any Diffie-Hellman certificate provided by the client must use the
 A.5/15 reader
   The following cipher suites are used for completely anonymous
 A.5/16 reader
@@ -2036,6 +2076,18 @@ E.2/26 out it says what others may consider
   If the challenge length is less than 32, the TLS server will pad the data
 E.2/27 out it says what others may consider
   Note: Requests to resume a TLS session MUST use a TLS client hello.
+E.3/1 text rfc9846#E.5
+  When TLS clients fall back to Version 2.0 compatibility mode, they MUST
+E.3/2 text rfc9846#E.5
+  This is done so that TLS servers will reject Version 2.0 sessions with
+E.3/3 text rfc9846#E.5
+  When a client negotiates SSL 2.0 but also supports TLS, it MUST set the
+E.3/4 text rfc9846#E.5
+  When a TLS-capable server negotiates SSL 2.0 it SHOULD, after decrypting
+E.3/5 text rfc9846#E.5
+  If they are not, the server SHOULD generate a random value for
+E.3/6 text rfc9846#E.5
+  Note that reporting the error situation to the client could make the
 F/1 reader
   The TLS protocol is designed to establish a secure connection between a
 F/2 reader

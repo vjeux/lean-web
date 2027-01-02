@@ -39,7 +39,7 @@ use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
 
 pub use crate::front::Certificate;
-use crate::front::Front;
+use crate::front::{Front, taken};
 use crate::group::Group;
 use crate::server::Server;
 pub use crate::server::{Answers, Request, Response};
@@ -139,6 +139,19 @@ impl Browser {
     /// The same with the libraries of a directory in front of the system's. WebKit's build for Linux takes some from there that a page can see, such as zlib, so they are pinned beside it (spec 062 FR14).
     pub fn with_libraries(mut self, directory: PathBuf) -> Browser {
         self.with.libraries.push(directory);
+        self
+    }
+
+    /// The same with modules of GIO from a directory. WebKit's build for Linux has its TLS from there, and none without them.
+    pub fn with_modules(mut self, directory: PathBuf) -> Browser {
+        self.with.modules = Some(directory);
+        self
+    }
+
+    /// The same where servers that are none of this program's have this certificate, its bytes in DER, at these ports of `localhost`, and the page may ask them. Chromium and WebKit take any
+    /// certificate then.
+    pub fn trusting(mut self, certificate: &[u8], ports: &[u16]) -> Browser {
+        self.with.trusts = ports.iter().map(|port| taken(*port, certificate)).collect();
         self
     }
 

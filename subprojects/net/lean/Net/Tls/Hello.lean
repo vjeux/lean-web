@@ -346,13 +346,17 @@ inductive Refusal where
   /-- A suite of those that "[i]mplementations MUST NOT negotiate" (RFC 9325, 4.1): one that encrypts nothing, or one with RC4. Those
   with a key that is too short have no name in the texts of TLS 1.2, so they are numbers that nobody knows here. -/
   | weakSuite
+  /-- A suite whose server has a key for DSA: "MD5 [SLOTH], SHA-224, and DSA MUST NOT be used" (RFC 9846, 4.3.3). -/
+  | oldKey
 deriving DecidableEq, Repr
 
 /-- Why an offer is none, where it asks for one of these. -/
 def Offer.refusal? (own : Offer) : Option Refusal :=
   let isOld (version : ProtocolVersion) : Bool := !Tls.isGrease version && if own.carrier == .datagrams then 0xfefd < version
     else version < 0x0303
-  if own.versions.any isOld then some .oldVersion else if own.suites.any (isValid.isWeak ·) then some .weakSuite else none
+  let isOfDsa (suite : Tls.CipherSuite) : Bool := ((isValid.nameOf suite).splitOn "_").contains "DSS"
+  if own.versions.any isOld then some .oldVersion else if own.suites.any (isValid.isWeak ·) then some .weakSuite
+  else if own.suites.any isOfDsa then some .oldKey else none
 
 /-- A place of a ClientHello where a client can put a value of nobody (RFC 8701, 3.1). -/
 inductive Place where

@@ -33,6 +33,8 @@ structure Channel where
   /-- The beginning of a handshake message that is not whole: "a single message MAY be fragmented across several records" (RFC
   5246, 6.2.1). -/
   pending : Bytes := .empty
+  /-- How many alerts have come one behind the other behind which the connection went on (`Tls13.RecordChoices.goesOn`). -/
+  warned : Nat := 0
   /-- How many bytes of content a record has at most, for what we send and for what we get, and those of the handshake that goes
   on: "Records are subject to the limits that were set in the handshake that produces the keys that are used to protect those
   records" (RFC 8449, 4). -/
@@ -151,35 +153,14 @@ def Channel.messages (own : Channel) (content : Bytes) (most : Nat) : Except Fai
   if 4 ≤ rest.size && most < length then throw .decode_error
   return ({ own with pending := rest }, messages)
 
-/-- The alerts that are "always fatal" whatever their level is (RFC 5246, 7.2.2; RFC 6066, 8). -/
-def alwaysFatal : List Tls.AlertDescription :=
-  [.unexpected_message, .bad_record_mac, .record_overflow, .decompression_failure, .handshake_failure, .illegal_parameter,
-    .unknown_ca, .access_denied, .decode_error, .decrypt_error, .protocol_version, .insufficient_security, .internal_error,
-    .unsupported_extension, .bad_certificate_status_response, .no_application_protocol]
-
-/-- What an alert of the peer says. -/
-inductive Alerted where
-  /-- `close_notify` -/
-  | ended
-  /-- Only a warning: "generally the connection can continue normally" (RFC 5246, 7.2.2). -/
-  | warned (what : Tls.AlertDescription)
-  /-- "Upon transmission or receipt of a fatal alert message, both parties immediately close the connection" (RFC 5246, 7.2.2). -/
-  | failed (why : Tls.AlertDescription)
-deriving DecidableEq, Repr
-
-/-- An alert of the peer, by its level, and by itself where it is fatal at any. -/
-def alertOf (content : Bytes) : Except Failure Alerted :=
-  match Tls.Alert.codec.parse content with
-  | .error _ => .error (if content.size = 0 then .unexpected_message else .decode_error)
-  | .ok alert =>
-    if alert.level == .fatal || alert.level == .warning && alwaysFatal.contains alert.description then .ok (.failed alert.description)
-    else if alert.level != .warning then .error .illegal_parameter
-    else .ok (if alert.description == .close_notify then .ended else .warned alert.description)
+/-- How many of them there are behind a record of this type: one with something else in it ends their row. -/
+def Channel.warnedBehind (own : Channel) (type : Tls.ContentType) (content : Bytes) : Nat :=
+  if type == .alert || content.isEmpty then own.warned else 0
 
 /-- To `close_notify` "[t]he other party MUST respond with a close_notify alert of its own and close down the connection
-immediately, discarding any pending writes" (RFC 5246, 7.2.1). -/
-def Channel.end_ (own : Channel) : Channel × Bytes :=
-  let (own, bytes) := own.alert .close_notify
+immediately, discarding any pending writes" (RFC 5246, 7.2.1): `isAnswered`, which one browser doesn't do. -/
+def Channel.end_ (own : Channel) (isAnswered : Bool) : Channel × Bytes :=
+  let (own, bytes) := if isAnswered then own.alert .close_notify else (own, .empty)
   ({ own with isWriteClosed := true, isEnded := true, isOver := true }, bytes)
 
 end Net.Tls12

@@ -168,21 +168,32 @@ def ServerConnection.takeHandshake (own : ServerConnection) (content : Bytes) : 
   | .ok (channel, messages) =>
     messages.foldl (fun now message => andThen now (·.takeMessage message)) ({ own with toChannel := channel }, .empty, [])
 
-/-- An alert of the client (`alertOf`). With `no_renegotiation` it refuses what the server has asked for, and the connection goes on: "At that point, the
-original requester can decide whether to proceed with the connection" (RFC 5246, 7.2.2). -/
-def ServerConnection.takeAlert (own : ServerConnection) (content : Bytes) : Outcome.OfServer :=
-  match alertOf content with
-  | .error why => own.fail why
-  | .ok (.failed why) => own.lost false why .empty
-  | .ok .ended => let (own, bytes) := own.on own.toChannel.end_; (own, bytes, [.ended])
-  | .ok (.warned what) =>
-    if what == .no_renegotiation && own.isAsked then ({ own with isAsked := false }, .empty, [.refused]) else (own, .empty, [.warned what])
+/-- What one alert of the client asks for, as at a client (`Connection.takeAlert`). With `no_renegotiation` it refuses what the server has asked for, and the connection goes on: "At that point,
+the original requester can decide whether to proceed with the connection" (RFC 5246, 7.2.2). -/
+def ServerConnection.takeAlert (own : ServerConnection) : Tls.Heard → Outcome.OfServer
+  | .refused why => own.fail why
+  | .failed why => own.lost false why .empty
+  | .ended isAnswered isForgotten =>
+    let (over, bytes) := own.on (own.toChannel.end_ isAnswered)
+    if isForgotten then
+      let (lost, _, events) := own.lost false .close_notify .empty
+      ({ lost with isEnded := true }, bytes, events.filter (· matches .forget _) ++ [.ended])
+    else (over, bytes, [.ended])
+  | .warned what =>
+    if what == .no_renegotiation && own.isAsked then ({ own with isAsked := false }, .empty, [.refused])
+    else match own.records.goesOn own.warned with
+      | some warned => ({ own with warned }, .empty, [.warned what])
+      | none => own.fail .unexpected_message
+
+/-- The alerts of a record, one after the other. -/
+def ServerConnection.takeAlerts (own : ServerConnection) (content : Bytes) : Outcome.OfServer :=
+  (own.records.hears .older content).foldl (fun now one => andThen now (·.takeAlert one)) (own, .empty, [])
 
 /-- What a record has, by its type, as for a client (`Connection.takeContent`). Data come behind the first handshake, also between the messages of
 another one, but not under new keys before the Finished that says that they are right. -/
 def ServerConnection.takeContent (own : ServerConnection) (type : Tls.ContentType) (content : Bytes) : Outcome.OfServer :=
   if type == .handshake then own.takeHandshake content
-  else if type == .alert then own.takeAlert content
+  else if type == .alert then own.takeAlerts content
   else if type == .change_cipher_spec then
     if !own.pending.isEmpty || content.size = 0 then own.fail .unexpected_message
     else own.follow (own.server.takeChange content)
@@ -195,7 +206,8 @@ def ServerConnection.takeContent (own : ServerConnection) (type : Tls.ContentTyp
 def ServerConnection.takeRecord (own : ServerConnection) (record : RawRecord) : Outcome.OfServer :=
   match own.take record with
   | .error why => own.fail why
-  | .ok (channel, content) => { own with toChannel := channel }.takeContent record.type content
+  | .ok (channel, content) =>
+    { own with toChannel := { channel with warned := channel.warnedBehind record.type content } }.takeContent record.type content
 
 /-- With more bytes of the transport. While the server waits for what there is for a ClientHello, for what is said of a certificate, or for a ticket, what
 comes is kept. A record has the version that the stack takes there (`Tls13.RecordChoices.takesVersion`): that of a ClientHello says nothing,

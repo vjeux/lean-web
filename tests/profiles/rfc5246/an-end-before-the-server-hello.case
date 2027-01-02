@@ -1,0 +1,6 @@
+# A server that speaks TLS 1.2 may want an answer to this too (RFC 5246 §7.2.1). The client does not know yet which version it has.
+
+client c02f ECDHE-RSA-AES128-GCM-SHA256 before 0100
+
+standard, chromium, firefox, node, webkit:
+the client ends the connection

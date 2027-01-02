@@ -1,0 +1,8 @@
+# So it has to where close_notify says that it is fatal (RFC 5246 §7.2.1), and its session is forgotten (RFC 5246 §7.2).
+
+client c02f ECDHE-RSA-AES128-GCM-SHA256 behind 0200
+
+standard, firefox, webkit:
+the client ends the connection and answers
+chromium, node:
+the client ends the connection

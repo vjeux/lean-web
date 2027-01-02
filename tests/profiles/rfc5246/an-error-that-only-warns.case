@@ -1,0 +1,6 @@
+# Some alerts are always fatal (RFC 5246 §7.2.2). This server sends two of them as warnings: handshake_failure before its ServerHello, and unexpected_message behind the handshake.
+
+client c02f ECDHE-RSA-AES128-GCM-SHA256 before 0128 behind 010a
+
+standard, chromium, firefox, node, webkit:
+the client goes on

@@ -1,0 +1,8 @@
+# Nobody uses DSA any more, in TLS 1.2 either (RFC 9846 §4.3.3).
+
+1.2 00a2 DHE-DSS-AES128-GCM-SHA256
+
+standard:
+offers nothing: oldKey
+node:
+both ends speak TLS 1.2 with DHE-DSS-AES128-GCM-SHA256

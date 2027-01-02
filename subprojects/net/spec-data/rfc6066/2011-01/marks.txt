@@ -198,7 +198,7 @@
   Only one OCSP response may be sent.
 8/26 Net.Tls12.Client.start, Net.Tls12.Stage.expected, Net.Tls12.Server.answer
   Note in addition that a server MUST NOT send the "CertificateStatus"
-8/28 Net.Tls12.alwaysFatal
+8/28 Net.Tls12.Channel.alert, Net.Tls.heardOfOlder
   This alert is always fatal.
 9/1 reader
   Four new error alerts are defined for use with the TLS extensions defined

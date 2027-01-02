@@ -1,0 +1,8 @@
+# Behind user_canceled one should go on reading, and its level can be ignored (RFC 9846 §6 and §6.1). This one says that it is fatal.
+
+client 1301 TLS_AES_128_GCM_SHA256 behind 025a
+
+standard, chromium, firefox, webkit:
+the client ends the connection
+node:
+the client goes on

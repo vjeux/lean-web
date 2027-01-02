@@ -31,6 +31,8 @@ inductive Event where
   /-- The peer cancels the handshake: it "SHOULD continue to read data from the peer until a "close_notify" is received, though
   they MAY log or otherwise record them" (RFC 9846, 6.1). -/
   | canceled
+  /-- An alert before the server has said its version, behind which the connection goes on (`Tls.heardFirst`). -/
+  | warned (alert : Tls.AlertDescription)
   /-- The connection is over by an alert of the peer or, `isOurs`, by one of ours: "Upon receiving an error alert, the TLS
   implementation SHOULD indicate an error to the application" (RFC 9846, 6). -/
   | failed (isOurs : Bool) (alert : Tls.AlertDescription)
@@ -173,23 +175,32 @@ def Connection.takeHandshake (own : Connection) (content : Bytes) (ages : List N
         if after.client.stage == .older then ({ after with isOver := true }, bytes, events ++ [.older message]) else outcome)
       ({ own with toChannel := channel }, .empty, [])
 
-/-- An alert of the peer (`alertOf`). "Upon transmission or receipt of a fatal alert message, both parties MUST immediately close
-the connection" (RFC 9846, 6.2). -/
-def Connection.takeAlert (own : Connection) (content : Bytes) : Outcome :=
-  match alertOf content with
-  | .error why => own.fail why
-  | .ok .ended => ({ own with isReadClosed := true }, .empty, [.ended])
-  | .ok .canceled => (own, .empty, [.canceled])
-  | .ok (.failed why) =>
-    ({ client := { offer := own.client.offer, chance := { random := .empty }, stage := .failed }, isOver := true }, .empty,
-      [.failed false why])
+/-- The connection when an alert of the peer has ended it: "Servers and clients MUST forget the secret values and keys established in failed connections" (RFC 9846, 6). -/
+def Connection.lost (own : Connection) : Connection :=
+  { client := { offer := own.client.offer, chance := { random := .empty }, stage := .failed }, isOver := true }
+
+/-- What one alert of the peer asks for (`Tls.heard`). "Upon receiving an error alert, the TLS implementation SHOULD indicate an error to the application and MUST NOT allow any further data to
+be sent or received on the connection" (RFC 9846, 6). Behind a `close_notify` the other direction stays open, and nothing is answered: of TLS 1.2 no such one comes here (`Tls.heardFirst`). -/
+def Connection.takeAlert (own : Connection) : Tls.Heard → Outcome
+  | .refused why => own.fail why
+  | .failed why => (own.lost, .empty, [.failed false why])
+  | .ended _ isForgotten => ({ if isForgotten then own.lost else own with isReadClosed := true }, .empty, [.ended])
+  | .warned what => match own.choices.goesOn own.warned with
+    | some warned => ({ own with warned }, .empty, [if what == .user_canceled then .canceled else .warned what])
+    | none => own.fail .unexpected_message
+
+/-- The alerts of a record, one after the other. Until there is a ServerHello or a HelloRetryRequest nobody knows the version. -/
+def Connection.takeAlerts (own : Connection) (content : Bytes) : Outcome :=
+  let known : Tls.Known :=
+    if own.client.stage == .hello false then .nothing (own.client.offer.versions.contains own.client.offer.carrier.version12) else .newer
+  (own.choices.hears known content).foldl (fun now one => andThen now (·.takeAlert one)) (own, .empty, [])
 
 /-- What a record has, by its type. Between the pieces of a handshake message no other record may come (RFC 9846, 5.1), and
 application data only under their own keys: "Application Data messages are always protected" (RFC 9846, 5.1). -/
 def Connection.takeContent (own : Connection) (type : Tls.ContentType) (content : Bytes) (ages : List Nat) : Outcome :=
   if type != .handshake && !own.pending.isEmpty then own.fail .unexpected_message
   else if type == .handshake then own.takeHandshake content ages
-  else if type == .alert then own.takeAlert content
+  else if type == .alert then own.takeAlerts content
   else if type == .application_data then
     if own.reads.any (·.1 == .application) then (own, .empty, if content.size = 0 then [] else [.data content])
       else own.fail .unexpected_message
@@ -214,7 +225,7 @@ def Connection.takeRecord (own : Connection) (record : RawRecord) (ages : List N
       else if own.ourLimit ≤ largestContent && own.ourLimit + 16 < record.body.size then own.fail .record_overflow
       else match direction.unseal record own.ourLimit with
         | .error why => own.fail why
-        | .ok (direction, type, content) => { own with reads := some (level, direction) }.takeContent type content ages
+        | .ok (direction, type, content) => { own with reads := some (level, direction), warned := if type == Tls.ContentType.alert || content.isEmpty then own.warned else 0 }.takeContent type content ages
 
 /-- With more bytes of the transport. "Any data received after a closure alert has been received MUST be ignored" (RFC 9846,
 6.1). While the client waits for what is said of the certificates, or for its own, what comes is kept: "[o]nce a side has sent

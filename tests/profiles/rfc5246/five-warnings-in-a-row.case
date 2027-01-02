@@ -1,0 +1,8 @@
+# Behind a warning a connection can go on, and who does not want that should say a fatal alert (RFC 5246 §7.2.2). Nothing says how many may come.
+
+client c02f ECDHE-RSA-AES128-GCM-SHA256 behind 0170 0170 0170 0170 0170
+
+standard, firefox, webkit:
+the client goes on
+chromium, node:
+the client ends the connection with the alert 10

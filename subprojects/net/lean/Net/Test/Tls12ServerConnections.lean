@@ -173,7 +173,7 @@ def bindings_at_a_server : Bool :=
 
 /-! ## Records and the end -/
 
-/-- spec 069 FR10: alerts of a client and the end of a connection (RFC 5246, 7.2): a warning, one that is fatal at any level and its session, which goes; the end that
+/-- spec 069 FR10: alerts of a client and the end of a connection (RFC 5246, 7.2): warnings, a fatal one and the session, which goes; the end that
 the client says and that of the server; what comes at a time when it may not; records that are not right; and what a server sends when (RFC 5246, 7.3 and
 7.1). -/
 def ends_of_a_server : Bool :=
@@ -186,8 +186,16 @@ def ends_of_a_server : Bool :=
   let events (own : Option Both) (type : Tls.ContentType) (content : Bytes) := (said own type content).map (·.1)
   events meet .alert (hex "0100") == some ["ended"] && (said meet .alert (hex "0100")).map (·.2.head?) == some (some "0") &&
     events meet .alert (hex "015a") == some ["warned 90"] && events meet .alert (hex "0164") == some ["warned 100"] &&
-    events meet .alert (hex "0228") == some ["forget", "failed theirs 40"] && events meet .alert (hex "010a") == some ["forget", "failed theirs 10"] &&
+    events meet .alert (hex "0228") == some ["forget", "failed theirs 40"] && events meet .alert (hex "010a") == some ["warned 10"] &&
     events meet .alert (hex "0528") == some ["forget", "failed ours 47"] && events meet .alert (hex "01") == some ["forget", "failed ours 50"] &&
+    events meet .alert (hex "015a 0164 0100") == some ["warned 90", "warned 100", "ended"] &&
+    -- At the level of a fatal alert the session goes, and it is answered all the same (RFC 5246, 7.2 and 7.2.1).
+    events meet .alert (hex "0200") == some ["forget", "ended"] && (said meet .alert (hex "0200")).map (·.2) == (said meet .alert (hex "0100")).map (·.2) &&
+    (do let (_, server) ← (← meet).older
+        return (server.takeContent .alert .empty).2.2.getLast?) == some (some (.failed true .unexpected_message)) &&
+    (do let (_, server) ← (← meet).older
+        let after (own : Bytes) := ({ server with records := { server.records with mostWarnings := some 1 } }.takeContent .alert own).2.2.filterMap (shortOfServer ∘ .tls12)
+        return after (hex "015a") == ["warned 90"] && after (hex "015a 015a") == ["warned 90", "forget", "failed ours 10"]) == some true &&
   events meet ⟨24⟩ (hex "01") == some ["forget", "failed ours 10"] && events meet .change_cipher_spec (hex "01") == some ["forget", "failed ours 10"] &&
     events meet .handshake (hex "1400 000c" ++ body 12) == some ["forget", "failed ours 10"] &&
     events meet .handshake (hex "0100 0000") == some [] && events meet .application_data .empty == some [] &&

@@ -84,7 +84,8 @@ def Sessions.forget (own : Sessions) (id : Bytes) : Sessions :=
 /-! ## Tickets -/
 
 /-- The keys that protect tickets, "one 128-bit key for Advanced Encryption Standard (AES) [AES] in Cipher Block Chaining (CBC) mode [CBC]
-encryption and one 256-bit key for HMAC-SHA-256" (RFC 5077, 4), with their name, which "serves to identify a particular set of keys used to
+encryption and one 256-bit key for HMAC-SHA-256" (RFC 5077, 4), where the first has 256 bits here: "A strong cipher MUST be used when encrypting the
+ticket (at least as strong as the main TLS cipher suite)" (RFC 9325, 3.4), and there are suites with such keys. They come with their name, which "serves to identify a particular set of keys used to
 protect the ticket". All three are random, and "[t]he keys should not be used for any purpose other than generating and verifying tickets"
 (RFC 5077, 5.5). -/
 structure TicketKeys where
@@ -95,10 +96,10 @@ structure TicketKeys where
   made : Nat := 0
 deriving DecidableEq
 
-/-- The keys in 64 random bytes: "One possibility is to generate new random keys and key_name every time the server is started" (RFC 5077,
+/-- The keys in 80 random bytes: "One possibility is to generate new random keys and key_name every time the server is started" (RFC 5077,
 4). -/
 def TicketKeys.of (random : Bytes) (made : Nat) : Option TicketKeys :=
-  if random.size = 64 then some { name := random.extract 0 16, cipher := random.extract 16 32, mac := random.extract 32 64, made }
+  if random.size = 80 then some { name := random.extract 0 16, cipher := random.extract 16 48, mac := random.extract 48 80, made }
   else none
 
 /-- What a ticket has inside. -/
@@ -111,7 +112,7 @@ def TicketKeys.macOf (own : TicketKeys) (iv encrypted : Bytes) : Bytes :=
   hmac .sha256 own.mac (own.name ++ iv ++ ofNatBE 2 encrypted.size ++ encrypted)
 
 /-- A session as a ticket: "The actual state information in encrypted_state is encrypted using 128-bit AES in CBC mode with the given IV"
-(RFC 5077, 4), which is 16 random bytes. "Tickets must be authenticated and encrypted to prevent modification or eavesdropping by an
+(RFC 5077, 4), which is 16 random bytes, and here with 256 bits (`TicketKeys`). "Tickets must be authenticated and encrypted to prevent modification or eavesdropping by an
 attacker" (RFC 5077, 5). `none` for a vector of another length, and for a state that has no room in a ticket. -/
 def TicketKeys.seal (own : TicketKeys) (iv : Bytes) (session : Kept) : Option Bytes := do
   guard (iv.size = 16)

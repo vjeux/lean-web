@@ -216,15 +216,27 @@ def Connection.takeHandshake (own : Connection) (content : Bytes) : Outcome :=
   | .ok (channel, messages) =>
     messages.foldl (fun now message => andThen now (·.takeMessage message)) ({ own with toChannel := channel }, .empty, [])
 
-/-- An alert of the server (`alertOf`). A `no_renegotiation` in the middle of another handshake is one that this client "is not
-willing to accept", so that "it SHOULD send a fatal alert to terminate the connection" (RFC 5246, 7.2.2). -/
-def Connection.takeAlert (own : Connection) (content : Bytes) : Outcome :=
-  match alertOf content with
-  | .error why => own.fail why
-  | .ok (.failed why) => own.lost false why .empty
-  | .ok .ended => let (own, bytes) := own.on own.toChannel.end_; (own, bytes, [.ended])
-  | .ok (.warned what) =>
-    if what == .no_renegotiation && own.greeting.isSome then own.fail .handshake_failure else (own, .empty, [.warned what])
+/-- What one alert of the server asks for (`Tls.heard`). A fatal one ends the connection, and its sessions are forgotten (`Connection.lost`): also those of a `close_notify` with this level,
+which is answered all the same. Behind a warning it goes on, but for a `no_renegotiation` in the middle of another handshake: that is one that this client "is not willing to accept", so that
+"it SHOULD send a fatal alert to terminate the connection" (RFC 5246, 7.2.2). -/
+def Connection.takeAlert (own : Connection) : Tls.Heard → Outcome
+  | .refused why => own.fail why
+  | .failed why => own.lost false why .empty
+  | .ended isAnswered isForgotten =>
+    let (own, bytes) := own.on (own.toChannel.end_ isAnswered)
+    if isForgotten then
+      let (own, _, events) := own.lost false .close_notify .empty
+      (own, bytes, events.filter (· matches .forget _) ++ [.ended])
+    else (own, bytes, [.ended])
+  | .warned what =>
+    if what == .no_renegotiation && own.greeting.isSome then own.fail .handshake_failure
+    else match own.records.goesOn own.warned with
+      | some warned => ({ own with warned }, .empty, [.warned what])
+      | none => own.fail .unexpected_message
+
+/-- The alerts of a record, one after the other. -/
+def Connection.takeAlerts (own : Connection) (content : Bytes) : Outcome :=
+  (own.records.hears .older content).foldl (fun now one => andThen now (·.takeAlert one)) (own, .empty, [])
 
 /-- What a record has, by its type. "Data of different TLS record layer content types MAY be interleaved" (RFC 5246, 6.2.1), so
 an alert or data can come between the pieces of a handshake message, but no ChangeCipherSpec, which would put them under two
@@ -233,7 +245,7 @@ traffic during handshakes subsequent to the first one on a connection" (RFC 5246
 Finished that says that they are right (RFC 5246, 7.4.9). -/
 def Connection.takeContent (own : Connection) (type : Tls.ContentType) (content : Bytes) : Outcome :=
   if type == .handshake then own.takeHandshake content
-  else if type == .alert then own.takeAlert content
+  else if type == .alert then own.takeAlerts content
   else if type == .change_cipher_spec then
     if !own.pending.isEmpty || content.size = 0 then own.fail .unexpected_message
     else own.follow (own.client.takeChange content)
@@ -247,7 +259,8 @@ def Connection.takeContent (own : Connection) (type : Tls.ContentType) (content 
 def Connection.takeRecord (own : Connection) (record : RawRecord) : Outcome :=
   match own.take record with
   | .error why => own.fail why
-  | .ok (channel, content) => { own with toChannel := channel }.takeContent record.type content
+  | .ok (channel, content) =>
+    { own with toChannel := { channel with warned := channel.warnedBehind record.type content } }.takeContent record.type content
 
 /-- With more bytes of the transport. While the client waits for what is said of the certificates, or for its own, what comes is
 kept. -/
@@ -307,7 +320,7 @@ def Connection.of (own : Tls13.Connection) (message : Bytes) (choices : Choices)
   let first := own.client
   let sessions := session.elim [] ([·])
   let from_ (client : Client) : Connection :=
-    { client, records := own.choices, moreBlocks := choices.moreBlocks, renegotiates, ivs, sessions }
+    { client, records := own.choices, moreBlocks := choices.moreBlocks, warned := own.warned, renegotiates, ivs, sessions }
   let started : Step := do
     Client.start first.offer choices chance (first.messages ++ [message]) (← Tls13.serverHelloOf message) first.chance.random
       first.chance.session session

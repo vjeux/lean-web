@@ -2,7 +2,7 @@
 
 use std::collections::{BTreeMap, HashSet};
 use std::hash::{DefaultHasher, Hash, Hasher as _};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
@@ -22,18 +22,30 @@ const ALIKE: usize = 2;
 const TRIES: usize = 400;
 
 pub struct Options {
+    /// What is compared: `openssl`, or a browser.
+    pub name: String,
     pub runner: PathBuf,
     pub node: PathBuf,
     /// The source of Node, for a comparison that compiles against its headers.
     pub source: Option<PathBuf>,
+    /// And what a browser needs.
+    others: BTreeMap<String, PathBuf>,
     found: PathBuf,
     seed: u64,
     seconds: u64,
-    cases: Vec<PathBuf>,
+    pub cases: Vec<PathBuf>,
 }
 
-pub fn options(mut arguments: impl Iterator<Item = String>) -> Result<Options> {
+impl Options {
+    /// The directory of an input.
+    pub fn input(&self, name: &str) -> Result<&Path> {
+        Ok(self.others.get(name).with_context(|| format!("no --input {name}=<directory>"))?)
+    }
+}
+
+pub fn options(name: &str, mut arguments: impl Iterator<Item = String>) -> Result<Options> {
     let (mut runner, mut node, mut source, mut found) = (None, None, None, None);
+    let mut others = BTreeMap::new();
     let (mut seed, mut seconds, mut cases) = (0, 30, Vec::new());
     while let Some(argument) = arguments.next() {
         let value = arguments.next().with_context(|| format!("{argument} has no value"))?;
@@ -43,7 +55,10 @@ pub fn options(mut arguments: impl Iterator<Item = String>) -> Result<Options> {
             "--input" => match value.split_once('=') {
                 Some(("node", own)) => node = Some(PathBuf::from(own)),
                 Some(("node-source", own)) => source = Some(PathBuf::from(own)),
-                _ => bail!("no input `{value}`"),
+                Some((other, own)) => {
+                    others.insert(other.to_string(), PathBuf::from(own));
+                }
+                None => bail!("no input `{value}`"),
             },
             "--found" => found = Some(value.into()),
             "--seed" => seed = number()?,
@@ -53,6 +68,8 @@ pub fn options(mut arguments: impl Iterator<Item = String>) -> Result<Options> {
         }
     }
     Ok(Options {
+        name: name.to_string(),
+        others,
         runner: runner.context("no --runner <executable>")?,
         node: node.context("no --input node=<directory>")?,
         source,
@@ -67,6 +84,10 @@ pub fn options(mut arguments: impl Iterator<Item = String>) -> Result<Options> {
 pub trait Ran {
     /// What is not as it has to be.
     fn wrong(&self) -> Option<String>;
+    /// The case of `tests/profiles/` that says why it is not, where that is known: such a one is counted, and is no agreement.
+    fn known(&self) -> Option<&'static str> {
+        None
+    }
     /// How it ended, in a few words: a comparison is worth what it reaches.
     fn ended(&self) -> String;
     /// What each side came to, for a reader.
@@ -76,6 +97,8 @@ pub trait Ran {
 pub trait Comparison {
     type Case: Clone + PartialEq + Hash + Serialize + DeserializeOwned;
     type Ran: Ran;
+    /// How many processors one of them keeps busy.
+    const PROCESSORS: usize = 1;
 
     fn new(options: &Options) -> Result<Self>
     where
@@ -104,8 +127,10 @@ pub fn run<C: Comparison>(options: &Options) -> Result<bool> {
         match own.run(&case)? {
             None => println!("{shown}: the other program cannot do this"),
             Some(ran) => {
-                let wrong = ran.wrong();
-                good &= wrong.is_none();
+                let wrong = ran.known().map(|name| format!("known, {name}"));
+                let is_known = wrong.is_some();
+                let wrong = wrong.or_else(|| ran.wrong());
+                good &= wrong.is_none() || is_known;
                 println!("{shown}: {}\n{}", wrong.as_deref().unwrap_or("alike"), ran.shown());
             }
         }
@@ -123,10 +148,12 @@ fn search<C: Comparison>(options: &Options) -> Result<bool> {
     let finds = AtomicUsize::new(0);
     let left_out = AtomicUsize::new(0);
     let kinds: Mutex<BTreeMap<String, usize>> = Mutex::default();
+    let known: Mutex<BTreeMap<&str, usize>> = Mutex::default();
     std::thread::scope(|scope| {
-        let workers: Vec<_> = (0..processors::share())
+        let workers: Vec<_> = (0..processors::share().div_ceil(C::PROCESSORS))
             .map(|thread| {
-                let (counts, seen, finds, kinds, left_out) = (&counts, &seen, &finds, &kinds, &left_out);
+                let (counts, seen, finds, kinds, left_out, known) =
+                    (&counts, &seen, &finds, &kinds, &left_out, &known);
                 scope.spawn(move || -> Result<()> {
                     let mut own = C::new(options)?;
                     let mut random = Random(options.seed.wrapping_mul(1_000).wrapping_add(thread as u64));
@@ -138,7 +165,10 @@ fn search<C: Comparison>(options: &Options) -> Result<bool> {
                             left_out.fetch_add(1, Ordering::Relaxed);
                             continue;
                         };
-                        if let Some(what) = ran.wrong() {
+                        if let Some(name) = ran.known() {
+                            let mut known = known.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+                            *known.entry(name).or_default() += 1;
+                        } else if let Some(what) = ran.wrong() {
                             let number = finds.fetch_add(1, Ordering::Relaxed);
                             let mut kinds = kinds.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
                             let count = kinds.entry(what.clone()).or_default();
@@ -170,7 +200,9 @@ fn search<C: Comparison>(options: &Options) -> Result<bool> {
     let kinds = kinds.into_inner().unwrap_or_else(|poisoned| poisoned.into_inner());
     kinds.iter().for_each(|(what, count)| println!("{count:>9}  differ: {what}"));
     let differ = finds.into_inner();
-    Compared::of(std::path::Path::new("."), (cases, differ), [])?.say()?;
+    let known = known.into_inner().unwrap_or_else(|poisoned| poisoned.into_inner());
+    known.iter().for_each(|(name, count)| println!("{count:>9}  known: {name}"));
+    Compared::of(std::path::Path::new("."), (cases, differ), known)?.say()?;
     if differ > 0 {
         println!("{differ} differences, in {}", options.found.display());
     }

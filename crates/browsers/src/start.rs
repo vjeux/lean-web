@@ -8,6 +8,8 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use anyhow::{Context as _, Result, bail, ensure};
 
+use crate::front::TAKEN;
+
 /// A browser, by the name that its input has in `external.toml`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
@@ -54,8 +56,11 @@ user_pref("gfx.webgpu.ignore-blocklist", true);
 pub struct With {
     /// The directory that has SwiftShader's driver: a page has WebGPU then, which computes on the processor.
     pub swiftshader: Option<PathBuf>,
-    /// Where WebKit's build for Linux looks first for the libraries that it takes from the system.
+    /// Where WebKit's build for Linux looks first for the libraries that it takes from the system, and for modules of GIO.
     pub libraries: Vec<PathBuf>,
+    pub modules: Option<PathBuf>,
+    /// Which certificates of other servers it takes, each as a line of Firefox's file for them.
+    pub trusts: Vec<String>,
 }
 
 /// What says where SwiftShader's driver is, in the directory of the pinned Chromium that has it.
@@ -146,6 +151,9 @@ impl Kind {
                     ]),
                 };
                 command.args(["--disable-background-networking", "--disable-field-trial-config"]);
+                if !with.trusts.is_empty() {
+                    command.arg("--ignore-certificate-errors");
+                }
                 // A page is only shown and left open when something may still ask for it.
                 command.arg("--remote-debugging-port=0");
                 command.arg([OsString::from("--user-data-dir="), profile.into()].join(&OsString::new()));
@@ -159,6 +167,10 @@ impl Kind {
                 let looked = format!("user_pref(\"{LOOKED_FOR_AN_UPDATE}\", {});\n", now.as_secs());
                 std::fs::write(&settings, format!("{FIREFOX}{looked}{more}"))
                     .with_context(|| format!("writing {}", settings.display()))?;
+                if !with.trusts.is_empty() {
+                    std::fs::write(profile.join(TAKEN), with.trusts.concat())
+                        .with_context(|| format!("writing {TAKEN}"))?;
+                }
                 if let Some(own) = swiftshader {
                     // Where the system's `libvulkan.so.1` looks for a driver.
                     command.env("VK_ICD_FILENAMES", own.join(DRIVER));
@@ -185,7 +197,10 @@ impl Kind {
                     .env("WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS", "1")
                     .env("LIBGL_ALWAYS_SOFTWARE", "1")
                     .env("LD_LIBRARY_PATH", libraries.join(&OsString::from(":")))
-                    .args(["--headless", address]);
+                    .envs(with.modules.as_ref().map(|own| ("GIO_EXTRA_MODULES", own)))
+                    .args(["--headless"])
+                    .args((!with.trusts.is_empty()).then_some("--ignore-tls-errors"))
+                    .arg(address);
             }
         }
         Ok(command)

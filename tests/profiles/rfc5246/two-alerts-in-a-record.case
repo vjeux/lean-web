@@ -1,0 +1,10 @@
+# Messages of one type may share a record (RFC 5246 §6.2.1). These are two warnings.
+
+client c02f ECDHE-RSA-AES128-GCM-SHA256 behind 01700170
+
+standard, webkit:
+the client goes on
+node:
+the client ends the connection with the alert 10
+chromium, firefox:
+the client ends the connection with the alert 50

@@ -829,6 +829,35 @@ What verifiers of RSASSA-PKCS1-v1_5 do with a DigestInfo that the texts allow an
 |---|---|---|---|
 | – | “implementations MUST accept both without parameters and with NULL parameters” (RFC 5246 §4.7; RFC 8017 §B.1 and RFC 4055 §2.1 say the same of the SHA functions). The steps of RFC 8017 §8.2.2, which Web Crypto refers to, compare with the encoding that has NULL | all refuse a signature whose DigestInfo has no parameters, as those steps do. Here `Crypto.Rsa.pkcs1Verify` has both rules, `takesAbsent` | |
 
+What clients make of a server that says alerts as nobody does, in Chromium 159.0.8154.112, Firefox 162.0.2, WebKit 2413 (GnuTLS 3.8.3 of Ubuntu 24.04) and Node 26.15.1 (OpenSSL 3.5.10), on Jan 2 2027. `cargo xtask differential net/chromium`, `net/firefox` and `net/webkit` ask the browsers, with such servers that nobody wrote, and hold them to `Net.Profile`. Where all browsers do the same against the text, it is in [DIFFERENCES.md](../DIFFERENCES.md#network-protocols).
+
+| Case | What the text says | What they do | Not yet here |
+|---|---|---|---|
+| `rfc5246/two-alerts-in-a-record` | “multiple client messages of the same ContentType MAY be coalesced into a single TLSPlaintext record” (§6.2.1) | Chromium and Firefox end the connection with `decode_error`, Firefox before the ServerHello with `illegal_parameter`, and Node with `unexpected_message`. WebKit reads the first one and passes over what stands behind it | |
+| `rfc5246/an-alert-in-two-records` | “a single message MAY be fragmented across several records” (§6.2.1) | nobody puts an alert together from two. Chromium and Firefox end the connection with `decode_error`, and Node with `unexpected_message`. WebKit ends it without an alert | |
+| `rfc5246/an-end-that-is-answered` | “The other party MUST respond with a close_notify alert of its own” (§7.2.1) | Chromium ends the connection without an answer. Firefox, WebKit and Node answer | |
+| `rfc5246/an-end-that-is-fatal` | the same sentence, which says nothing of the level, for a `close_notify` that says that it is fatal | Chromium and Node end the connection without an answer. Firefox and WebKit answer | |
+| `rfc5246/an-alert-of-level-0` | an alert is “warning or fatal” (§7.2), and nothing is said of any other level | Chromium and Node end the connection with `illegal_parameter`. Firefox and WebKit take it for a warning | |
+| `rfc5246/no-renegotiation-before-a-handshake` | `no_renegotiation` answers somebody who wants another handshake, and “is always a warning” (§7.2.2). Nothing is said of one before the first handshake | Chromium and Firefox go on. Node ends the connection with `handshake_failure`. WebKit sends another ClientHello, also where the server speaks TLS 1.3 | `webkit` |
+
+## RFC 9325, recommendations for TLS
+
+The same four, on the same day.
+
+| Case | What the text says | What they do | Not yet here |
+|---|---|---|---|
+| `rfc9325/a-mac-that-goes-first-in-browsers` | a suite in CBC mode “SHOULD NOT be used unless the encrypt_then_mac extension [RFC7366] is also successfully negotiated” (§4.2) | the browsers offer such suites and don't ask for the extension, and Node asks for it. All four take a server without it | |
+
+## RFC 9846, TLS 1.3
+
+The same four, on the same day.
+
+| Case | What the text says | What they do | Not yet here |
+|---|---|---|---|
+| `rfc9846/an-error-that-only-warns` | an error alert ends the connection “regardless of the AlertLevel in the message” (§6), and nothing says that somebody should answer it | Chromium answers with `decode_error` | |
+| `rfc9846/user-canceled-that-is-fatal` | the same alert with the level of a fatal one, where “the "level" field can safely be ignored” (§6) | Node goes on reading. The three browsers end the connection | |
+| `rfc9846/user-canceled-behind-a-handshake` | one “SHOULD continue to read data from the peer until a "close_notify" is received” (§6.1) | WebKit ends the connection | |
+
 ## RFC 9000, QUIC
 
 What OpenSSL's QUIC does otherwise, as Node 26.15.1 has it (OpenSSL 3.5.10). Node itself offers none of it: it was asked as a library, for `cargo xtask differential net/quic`, whose connections go on beside each of these. Seen on Jan 1 2027, there and with packets written by hand.

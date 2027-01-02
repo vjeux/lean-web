@@ -45,7 +45,7 @@ def Connection.follow (older : Older) (outcome : Tls13.Outcome) : Outcome :=
   | none =>
     -- A connection that fails before it has done its handshake was to go on with the session that it has offered.
     let isDone := events.any fun | .handshake .complete => true | _ => false
-    let isLost := events.any fun | .failed .. => true | _ => false
+    let isLost := own.client.stage == .failed
     (.tls13 own (if isDone || isLost then { older with session := none } else older), bytes,
       (if isLost && !isDone then (Tls12.forgotten older.session).map .tls12 else []) ++ events.map .tls13)
   | some message =>
@@ -58,12 +58,11 @@ def Connection.old (outcome : Tls12.Outcome) : Outcome :=
   let (own, bytes, events) := outcome
   (.tls12 own, bytes, events.map .tls12)
 
-/-- A connection from its beginning. What is for QUIC stands in no offer of it: "Endpoints MUST NOT send this extension in a TLS
-connection that does not use QUIC (such as the use of TLS with TCP defined in [TLS13])" (RFC 9001, 8.2), which are the transport
-parameters. Where the offer has suites of TLS 1.2 in CBC mode it asks for `encrypt_then_mac` (`Tls12.askingFirst`), if the stack wants that. -/
+/-- A connection from its beginning. What is for QUIC stands in no offer of it: "Endpoints MUST NOT send this extension in a TLS connection that does not use QUIC (such as the use of TLS with TCP defined in [TLS13])" (RFC 9001, 8.2), which are the transport
+parameters. Nor does one begin with what nobody may offer (`Offer.refusal?`). Where the offer has suites of TLS 1.2 in CBC mode it asks for `encrypt_then_mac` (`Tls12.askingFirst`), if the stack wants that. -/
 def Connection.start (records : RecordChoices) (offer : Offer) (chance : Tls13.Chance) (older : Older := {})
     (psks : List (Tls13.PreShared × Nat) := []) (hasEarly : Bool := false) (now : Nat := 0) : Option Outcome :=
-  if offer.others.any (·.extension_type == .quic_transport_parameters) then none
+  if offer.refusal?.isSome || offer.others.any (·.extension_type == .quic_transport_parameters) then none
   else
     let offer := if older.choices.encryptsFirst then Tls12.askingFirst offer else offer
     (Tls13.Connection.start records offer chance psks hasEarly now).map (Connection.follow older)

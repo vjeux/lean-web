@@ -1,0 +1,8 @@
+# An error alert is one whatever its level says (RFC 9846 §6).
+
+client 1301 TLS_AES_128_GCM_SHA256 behind 0170
+
+standard, firefox, node, webkit:
+the client ends the connection
+chromium:
+the client ends the connection with the alert 50
