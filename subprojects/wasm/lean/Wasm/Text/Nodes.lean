@@ -60,8 +60,17 @@ def isKnown (word : String) : Bool :=
 where
   isPlace (pre : String) : Bool := word.startsWith pre && (nat? (word.toList.drop pre.length)).isSome
 
+/-- What is wrong with a word that the grammars do not have. One that begins with `$` was to be an identifier. -/
+def unknownWord (word : String) : Malformed :=
+  match word.toList with
+  | ['$'] => .emptyId
+  | '$' :: cs => match string? cs with
+    | some (bytes, []) => if (nameOf bytes).isNone then .utf8 else .emptyId
+    | _ => .reserved word
+  | _ => .reserved word
+
 /-- What is wrong with a word that the grammar does not go on with. -/
-def misplaced (word : String) : Malformed := if isKnown word then .unexpectedToken word else .reserved word
+def misplaced (word : String) : Malformed := if isKnown word then .unexpectedToken word else unknownWord word
 
 /-- What stands there is not what the grammar goes on with. -/
 def unexpected {α : Type} : List Node → P α
@@ -124,7 +133,7 @@ def natural (N : Nat) : List Node → P (uN N × List Node)
 def index (what : String) (names : List (Option Name)) (nodes : List Node) : P (Idx × List Node) :=
   match nodes with
   | .atom ⟨_, .id name, source⟩ :: rest => match names.findIdx? (· == some name) with
-    | some i => pure (BitVec.ofNat 32 i, rest)
+    | some i => if i < 2 ^ 32 then pure (BitVec.ofNat 32 i, rest) else fail (.indexRange 32) source
     | none => fail (.unknown what (String.ofList name)) source
   | nodes => natural 32 nodes
 

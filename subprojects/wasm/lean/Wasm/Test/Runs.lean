@@ -154,6 +154,21 @@ def tail_calls_do_not_grow_the_stack : Bool :=
 
 #guard tail_calls_do_not_grow_the_stack
 
+/-! ## Annotations -/
+
+/-- spec 016 FR2: in an annotation everything stands that the grammar derives there, also a dollar sign without a name and `@` without an id, and it is white space. A comment in one goes to the end of its line, over the
+bracket that would close the annotation. Outside of annotations a dollar sign needs a name. -/
+def annotations_are_read_as_the_grammar_has_them : Bool :=
+  let empty (text : String) : Bool := match Text.parse text with
+    | .ok (.MODULE [] [] [] [] [] [] [] [] [] none []) => true
+    | _ => false
+  let because (text : String) (why : Text.Malformed) : Bool := call text = .malformed why
+  empty "(module (@a $))" ∧ empty "(module (@a $\"\"))" ∧ empty "(module (@a $\"\\ff\"))" ∧ empty "(module (@a (@)))" ∧ empty "(module (@a (@\"\")))" ∧ empty "(module (@a,))" ∧ empty "(module (@\"x\"y))" ∧ empty "(module (@a (@b) $))" ∧
+  because "(module (@a ;;))" .unclosedAnnotation ∧ empty "(module (@a ;;)\n))" ∧ because "(module (@\"\"))" .emptyAnnotation ∧ because "(module (@a))\n$" .emptyId ∧
+  because "(func $)" .emptyId ∧ because "(func $\"\")" .emptyId ∧ because "(func $\"\\ff\")" .utf8
+
+#guard annotations_are_read_as_the_grammar_has_them
+
 /-! ## Refusals -/
 
 /-- spec 016 FR2, FR12: why a text is no module, with the condition that failed. -/

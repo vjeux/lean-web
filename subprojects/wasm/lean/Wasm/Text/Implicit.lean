@@ -86,7 +86,7 @@ def Compact (ts : List String) : Prop := ∃ pre nm rest, ts = pre ++ ["(", "imp
 symbol in literal form", and "any token that does not fall into any of the other categories is considered *reserved*, and cannot occur in source text": what stands in no production is in no module. The grammar has the words of four proposals, too,
 and which of them are on is for `f` to say: without one, a text that has anything of them is none (spec 016 FR4). Beside legacy instructions for exceptions there is nothing of another. -/
 def IsText (source : List Char) (m : Module) (f : Features := {}) : Prop :=
-  ∃ ts, Tokens source ts ∧ IsModule ts m ∧ f.Allow m ∧ (Compact ts → f.compactImports = true) ∧
+  ∃ ts, Tokens false [] source ts ∧ IsModule ts m ∧ f.Allow m ∧ (Compact ts → f.compactImports = true) ∧
     (m.uses .legacyExceptions = true → ¬Compact ts ∧ m.uses .threads = false ∧ m.uses .wideArithmetic = false)
 
 end Wasm.Text

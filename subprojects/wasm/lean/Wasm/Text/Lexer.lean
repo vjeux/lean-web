@@ -192,21 +192,19 @@ def run : (fuel : Nat) → (acc : List Char) → (alone : Option (List Byte)) �
 /-- The name that bytes spell in UTF-8. -/
 def nameOf (bytes : List Byte) : Option Name := (String.fromUTF8? ⟨bytes.toArray⟩).map String.toList
 
-/-- What a sequence is. A `$` with nothing behind it is the beginning of an identifier that is empty. -/
-def kindOf (text : List Char) (alone : Option (List Byte)) : Except Malformed Kind :=
+/-- What a sequence is. A `$` with nothing behind it, or with a string that is no name, is no identifier, and nothing else either. -/
+def kindOf (text : List Char) (alone : Option (List Byte)) : Kind :=
   match alone with
-  | some bytes => .ok (.string bytes)
+  | some bytes => .string bytes
   | none => match text with
     | '$' :: cs =>
-      if cs.isEmpty then .error .emptyId
-      else if cs.all isIdchar then .ok (.id cs)
+      if !cs.isEmpty && cs.all isIdchar then .id cs
       else match string? cs with
         | some (bytes, []) => match nameOf bytes with
-          | none => .error .utf8
-          | some [] => .error .emptyId
-          | some name => .ok (.id name)
-        | _ => .ok .word
-    | _ => .ok .word
+          | some (c :: name) => .id (c :: name)
+          | _ => .word
+        | _ => .word
+    | _ => .word
 
 /-- The id of an annotation and what stands behind it: an error if there is no id. -/
 def behindAnnotationId (cs : List Char) : Except Malformed (Name × List Char) :=
@@ -220,8 +218,14 @@ def behindAnnotationId (cs : List Char) : Except Malformed (Name × List Char) :
   | _ =>
     if (cs.head?.map isIdchar).getD false then .ok (cs.takeWhile isIdchar, cs.dropWhile isIdchar) else .error .emptyAnnotation
 
-/-- The tokens of a text. `inside` has the brackets that are open in the annotation around a place. An annotation is read and thrown away, unless `keep` says that it stays: then it is in brackets like everything
-else, with its id in front. In it `@` is a sign like others. -/
+/-- Whether somebody asks for the tokens of a place: those outside of annotations, and with `keep` those of an annotation that is in no other. -/
+def shown (keep : Bool) : (inside : List Nat) → Bool
+  | [] => true
+  | [_] => keep
+  | _ => false
+
+/-- The tokens of a text. `inside` has for each annotation around a place how many brackets are open in it, the innermost first. An annotation is read and thrown away, unless `keep` says that it stays: then it is in
+brackets like everything else, with its id in front, and one in it is white space. In an annotation `@` is a sign like others, where no id follows. -/
 def tokensFrom (keep : Bool) : (fuel : Nat) → (inside : List Nat) → (acc : List Token) → List Char → Except Fault (List Token)
   | 0, _, _, cs => .error ⟨.unexpectedToken "", cs⟩
   | n + 1, inside, acc, cs =>
@@ -232,29 +236,25 @@ def tokensFrom (keep : Bool) : (fuel : Nat) → (inside : List Nat) → (acc : L
     | '(' :: ';' :: rest => match behindBlock 0 rest with
       | some rest => tokensFrom keep n inside acc rest
       | none => .error ⟨.unclosedComment, cs⟩
-    | '(' :: '@' :: rest => match inside with
-      | d :: ds => tokensFrom keep n ((d + 1) :: ds) (if keep then ⟨"(", .opening, cs⟩ :: acc else acc) rest
-      | [] => match behindAnnotationId rest with
-        | .ok (id, rest) => tokensFrom keep n [0] (if keep then ⟨"@" ++ String.ofList id, .annotation id, cs⟩ :: ⟨"(", .opening, cs⟩ :: acc else acc) rest
-        | .error why => .error ⟨why, cs⟩
+    | '(' :: '@' :: rest => match behindAnnotationId rest with
+      | .ok (id, rest) => tokensFrom keep n (0 :: inside) (if inside.isEmpty && keep then ⟨"@" ++ String.ofList id, .annotation id, cs⟩ :: ⟨"(", .opening, cs⟩ :: acc else acc) rest
+      | .error why => match inside with
+        | [] => .error ⟨why, cs⟩
+        | d :: ds => tokensFrom keep n ((d + 1) :: ds) (if shown keep inside then ⟨"(", .opening, cs⟩ :: acc else acc) ('@' :: rest)
     | ';' :: ';' :: rest => tokensFrom keep n inside acc (behindLine rest)
     | '(' :: rest => match inside with
       | [] => tokensFrom keep n [] (⟨"(", .opening, cs⟩ :: acc) rest
-      | d :: ds => tokensFrom keep n ((d + 1) :: ds) (if keep then ⟨"(", .opening, cs⟩ :: acc else acc) rest
+      | d :: ds => tokensFrom keep n ((d + 1) :: ds) (if shown keep inside then ⟨"(", .opening, cs⟩ :: acc else acc) rest
     | ')' :: rest => match inside with
       | [] => tokensFrom keep n [] (⟨")", .closing, cs⟩ :: acc) rest
-      | 0 :: ds => tokensFrom keep n ds (if keep then ⟨")", .closing, cs⟩ :: acc else acc) rest
-      | (d + 1) :: ds => tokensFrom keep n (d :: ds) (if keep then ⟨")", .closing, cs⟩ :: acc else acc) rest
+      | 0 :: ds => tokensFrom keep n ds (if shown keep inside then ⟨")", .closing, cs⟩ :: acc else acc) rest
+      | (d + 1) :: ds => tokensFrom keep n (d :: ds) (if shown keep inside then ⟨")", .closing, cs⟩ :: acc else acc) rest
     | c :: rest =>
       if c = ' ' ∨ c = '\n' ∨ c = '\t' ∨ c = '\r' then tokensFrom keep n inside acc rest
-      else match run n [] none cs with
+      else match run (n + 1) [] none cs with
         | .error why => .error ⟨why, cs⟩
         | .ok ([], _, _) => .error ⟨.illegalCharacter, cs⟩
-        | .ok (text, alone, rest) =>
-          let text := text.reverse
-          match kindOf text alone with
-          | .error why => .error ⟨why, cs⟩
-          | .ok kind => tokensFrom keep n inside (if inside.isEmpty || keep then ⟨String.ofList text, kind, cs⟩ :: acc else acc) rest
+        | .ok (text, alone, rest) => tokensFrom keep n inside (if shown keep inside then ⟨String.ofList text.reverse, kindOf text.reverse alone, cs⟩ :: acc else acc) rest
 
 /-- The tokens of a text, or what is wrong with it. -/
 def tokens (source : List Char) (keep : Bool := false) : Except Fault (List Token) := tokensFrom keep (source.length + 1) [] [] source

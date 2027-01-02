@@ -395,4 +395,41 @@ theorem closures_closed {C : Context} {cs : List DefType} (v : ValidTypes C) (k 
   have h := closure_stays v k (τ := noIndex) (fun _ => rfl) x _ e
   exact rec_closed (.REC ts) (congrArg DefType.rectype h)
 
+/-- spec 016 FR16: a valid value type whose indices are replaced by the closures of a module's types is closed: "all type indices have been substituted with their defined type and all free recursive type indices have been
+unrolled". The algorithm's representation is of such types, "all types have been closed by substituting all type indices". -/
+theorem valtype_closed {C : Context} {cs : List DefType} (v : ValidTypes C) (k : Closures C cs) (alone : C.RECS = []) {t : ValType} (h : Spec.Valtype_ok C t) : (t.subst (closing cs)).Closed := by
+  have defined {d : DefType} (h : d.Closed) : d.toHeapType.ClosedIn false := by obtain ⟨⟩ := d; exact h
+  have heap {ht : HeapType} (h : Spec.Heaptype_ok C ht) : (ht.subst (closing cs)).ClosedIn false := by
+    cases h with
+    | abs => rename_i a; cases a <;> trivial
+    | bot => trivial
+    | typeuse h =>
+      cases h with
+      | typeidx e =>
+        rename_i x d
+        show ((closing cs (.IDX x)).toHeapType).ClosedIn false
+        rw [closing_index k e, use_heap]
+        exact defined (closures_closed v k _ (List.mem_of_getElem? (k.index e)))
+      | rec_ e => rw [alone] at e; simp at e
+      | deftype h =>
+        -- Each index in it is one of the context, so it is another closure.
+        rename_i d
+        rw [use_heap, def_subst]
+        refine defined ?_
+        have again : (d.subst (closing cs)).subst noIndex = d.subst (closing cs) := by
+          rw [show (d.subst (closing cs)).subst noIndex = d.subst ((closing cs).andThen noIndex) by
+            obtain ⟨rt, i⟩ := d; simp only [DefType.subst, RecType.subst_subst rt (closing_apart cs)]]
+          refine agree_of_valid h _ _ ⟨fun x l => ?_, fun _ => rfl⟩
+          obtain ⟨d', e⟩ : ∃ d', C.TYPES[x.toNat]? = some d' := ⟨_, List.getElem?_eq_getElem l⟩
+          have same := closure_stays v k (τ := noIndex) (fun _ => rfl) x.toNat _ (k.index e)
+          show (closing cs (.IDX x)).subst noIndex = closing cs (.IDX x)
+          rw [closing_index k e, def_use_subst, same]
+        obtain ⟨rt, i⟩ := d
+        exact rec_closed _ (congrArg DefType.rectype again)
+  cases h with
+  | num => rename_i n _; cases n <;> trivial
+  | vec => rename_i n _; cases n; trivial
+  | bot => trivial
+  | ref h => cases h with | mk h => exact heap h
+
 end Wasm.Types

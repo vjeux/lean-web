@@ -348,7 +348,7 @@ def firstMistake {α : Type} (nodes : List Node) (answer : Except Fault α) : Ex
   match reservedIn? nodes with
   | none => answer
   | some t =>
-    let reserved : Except Fault α := .error ⟨.reserved t.text, t.source⟩
+    let reserved : Except Fault α := .error ⟨unknownWord t.text, t.source⟩
     match answer with
     | .error ⟨.unexpectedToken _, source⟩ => if source.length > t.source.length then answer else reserved
     | _ => reserved

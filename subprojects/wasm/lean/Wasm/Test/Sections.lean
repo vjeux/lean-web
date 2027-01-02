@@ -42,6 +42,14 @@ def sections_stand_where_annotations_place_them : Bool :=
 
 #guard sections_stand_where_annotations_place_them
 
+/-- spec 016 FR17: an annotation in another one is white space, so `(@before first)` is no placement, and a section without one goes last. -/
+def annotations_in_annotations_are_white_space : Bool :=
+  order "(module (@custom \"a\" (@before first) \"x\") (type (func)))" = some ([.known .type, .custom "a"], []) ∧
+  order "(module (@custom \"a\" (before first) \"x\") (type (func)))" = some ([.custom "a", .known .type], []) ∧
+  order "(module (@name (@b $) \"M\"))" = some ([.names { module := some (nm "M") }], [])
+
+#guard annotations_in_annotations_are_white_space
+
 /-! ## Branch hints in bytes -/
 
 /-- A module with one function of type `(func (param i32))` and this declaration, and in front of its code a section of hints with these contents. -/
