@@ -928,3 +928,43 @@ the-style-element:critical-subresources
     chromium {"printed":["load","load","load","over"]}
     firefox {"printed":["load","load","over"]}
     webkit {"printed":["load","load","load","over"]}
+
+# What a `select` makes of its children: which of them are disabled with it, and which one is inert (§4.10.6, §4.15).
+disabled-elements/prose-5
+  {"html":"","script":"const el = (name, ...all) => { const e = document.createElement(name); e.append(...all); return e; }; const g = el('optgroup'), s = el('select', g); document.body.append(s); print(g.matches(':disabled'), g.matches(':enabled')); s.disabled = true; print(g.matches(':disabled'), g.matches(':enabled')); s.remove();"}
+    text {"printed":["false true","true false"]}
+    chromium {"printed":["false true","true false"]}
+    firefox {"printed":["false true","false true"]}
+    webkit {"printed":["false true","true false"]}
+  {"html":"","script":"const el = (name, ...all) => { const e = document.createElement(name); e.append(...all); return e; }; const g = el('optgroup'), s = el('select', el('datalist', g)); s.disabled = true; document.body.append(s); print(g.matches(':disabled'), g.matches(':enabled')); s.remove();"}
+    text {"printed":["false true"]}
+    chromium {"printed":["false true"]}
+    firefox {"printed":["false true"]}
+    webkit {"printed":["false true"]}
+  {"html":"","script":"const el = (name, ...all) => { const e = document.createElement(name); e.append(...all); return e; }; const g = el('optgroup'), s = el('select', g); g.disabled = true; document.body.append(s); print(g.matches(':disabled'), s.matches(':disabled')); s.remove();"}
+    text {"printed":["true false"]}
+    chromium {"printed":["true false"]}
+    firefox {"printed":["true false"]}
+    webkit {"printed":["true false"]}
+disabled-elements/prose-6
+  {"html":"","script":"const el = (name, ...all) => { const e = document.createElement(name); e.append(...all); return e; }; const o = el('option'), s = el('select', o); s.disabled = true; document.body.append(s); print(o.matches(':disabled'), o.matches(':enabled'), o.disabled); s.remove();"}
+    text {"printed":["true false false"]}
+    chromium {"printed":["true false false"]}
+    firefox {"printed":["false true false"]}
+    webkit {"printed":["true false false"]}
+  {"html":"","script":"const el = (name, ...all) => { const e = document.createElement(name); e.append(...all); return e; }; const o = el('option'), s = el('select', el('optgroup', el('optgroup', o))); s.disabled = true; document.body.append(s); print(o.matches(':disabled'), o.matches(':enabled')); s.remove();"}
+    text {"printed":["false true"]}
+    chromium {"printed":["false true"]}
+    firefox {"printed":["false true"]}
+    webkit {"printed":["false true"]}
+the-button-element/prose-41
+  {"html":"","script":"const el = (name, ...all) => { const e = document.createElement(name); e.append(...all); return e; }; const i = el('span', 'x'), b = el('button', i), s = el('select', 'a text', b, el('option', 'a')); i.tabIndex = 0; document.body.append(s); b.focus(); print(document.activeElement === b); i.focus(); print(document.activeElement === i); s.remove();"}
+    text {"printed":["false","false"]}
+    chromium {"printed":["false","false"]}
+    firefox {"printed":["false","false"]}
+    webkit {"printed":["false","false"]}
+  {"html":"<button id=b>x</button>","script":"b.focus(); print(document.activeElement === b);"}
+    text {"printed":["true"]}
+    chromium {"printed":["true"]}
+    firefox {"printed":["true"]}
+    webkit {"printed":["true"]}
