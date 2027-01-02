@@ -159,7 +159,10 @@ fn is_apart(section: &Section, blocks: &[&Block], document: &Document) -> bool {
     let is_list =
         |section: &Section| is_one_of(&LISTS, section) || says_nothing_of_its_subject(&section.title);
     let is_cover = section.number.is_none() && section.page < 3;
-    let is_aside = with_parents(section, document).any(is_list) || is_one_of(&IN_FRONT, section) || is_cover;
+    // A clause with a number that is about keywords is about those of a language, and is no list for a library.
+    let is_of_a_language = is_one_of(&["keywords"], section) && section.number.is_some();
+    let is_in_front = is_one_of(&IN_FRONT, section) && !is_of_a_language;
+    let is_aside = with_parents(section, document).any(is_list) || is_in_front || is_cover;
     // The ITU's normative references say only how they are to be read, by their place: a paragraph in front of the list and notes.
     let is_foreword = |block: &Block| rfc_text::units::title(&block.text()) == "foreword";
     let is_itu = document.front.iter().any(is_foreword)
@@ -500,6 +503,18 @@ mod tests {
             "correction 1 Requirement: a correction; 2.1",
         ];
         assert_eq!(shown(&standard(), &[correction], &Tree::default()), expected);
+    }
+
+    /// spec 004 FR25: the keywords of a language are a clause of its text. In front of a text, without a number, they are what it can be found by.
+    #[test]
+    fn keywords_of_a_language_count() {
+        for (number, found) in [("3.8", 1), ("", 0)] {
+            let document = Document {
+                sections: vec![section(number, "Keywords", 9, &["if else while"])],
+                ..Document::default()
+            };
+            assert_eq!(shown(&document, &[], &Tree::default()).len(), found, "{number}");
+        }
     }
 
     /// spec 004 FR25: what is cited and quoted in a library is done, by the names that a text gives its parts.
