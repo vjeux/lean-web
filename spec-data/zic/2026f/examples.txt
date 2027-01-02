@@ -620,7 +620,7 @@ tzset-DESCRIPTION/7
     text {"found":[[7200,0,"BBB"]]}
 tzset-DESCRIPTION/9
   {"ask":"machine","at":[946684800],"files":{"/usr/share/zoneinfo/A/../EST5":"x545a69660000000000000000000000000000000000000000000000000000000000000000000000010000000400000e10000041414100"},"tz":"A/../EST5"}
-    text {"found":[[0,0,"UTC"]]}
+    text {"found":[[-18000,0,"A/../EST"]]}
   {"ask":"machine","at":[946684800],"files":{"/usr/share/zoneinfo/A/EST5":"x545a69660000000000000000000000000000000000000000000000000000000000000000000000010000000400000e10000041414100"},"tz":"A/EST5"}
     text {"found":[[3600,0,"AAA"]]}
 tzset-DESCRIPTION/10
@@ -850,9 +850,9 @@ tzset-DESCRIPTION/56
   {"ask":"machine","at":[1793512799,1793512800],"files":{},"tz":"AAA5BBB"}
     text {"found":[[-14400,1,"BBB"],[-18000,0,"AAA"]]}
 tzset-DESCRIPTION/58
-  {"ask":"machine","at":[991353600],"files":{},"tz":"AAA0BBB;J100/0,J200/0"}
+  {"ask":"machine","at":[991353600],"files":{},"tz":"AAA0BBB-1;J100/0,J200/0"}
     text {"found":[[3600,1,"BBB"]]}
-  {"ask":"machine","at":[991353600],"files":{},"tz":"AAA0BBB.J100/0,J200/0"}
+  {"ask":"machine","at":[991353600],"files":{},"tz":"AAA0BBB-1.J100/0,J200/0"}
     text {"found":[[0,0,"UTC"]]}
 tzset-FILES/1
   {"ask":"machine","at":[946684800],"files":{"/etc/localtime":"x545a69660000000000000000000000000000000000000000000000000000000000000000000000010000000400000e10000041414100","/etc/timezone":"x545a69660000000000000000000000000000000000000000000000000000000000000000000000010000000400001c20000042424200"}}
