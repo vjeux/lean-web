@@ -28,7 +28,7 @@ private def pairs : List Rat → List (Rat × Rat)
   | _ => []
 
 /-- The zones of a Private DICT: the first pair of `BlueValues` and all of `OtherBlues` are at the bottom, and the others at the top.
-[`cff2#privatedict-hinting-operators/3,5,6,8,9,28,30-32,34-36`] -/
+[`cff2#privatedict-hinting-operators/3,5,6,8-11,28,30-32,34-36`] -/
 def zones (blueValues otherBlues : List Rat) : List AlignmentZone :=
   (match pairs blueValues with
     | [] => []

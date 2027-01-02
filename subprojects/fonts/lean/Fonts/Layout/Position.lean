@@ -115,7 +115,7 @@ def singleValue (glyph : Nat) : SinglePos → Read (Option ValueRecord)
 (`gpos#lookup-type-2-subtable-pair-adjustment-positioning/12,15`). By classes there is a record for each pair of them, class 0 included
 (`gpos#lookup-type-2-subtable-pair-adjustment-positioning/53,57`), and the two tables of classes can be one
 (`gpos#lookup-type-2-subtable-pair-adjustment-positioning/45`).
-[`gpos#lookup-type-2-subtable-pair-adjustment-positioning/1,4,6,19,27,30,32,37,41,42,50`] -/
+[`gpos#lookup-type-2-subtable-pair-adjustment-positioning/1,4,6,19,27,30,32,37,41,42,50,51,56`] -/
 def pairValues (first second : Nat) : PairPos → Read (Option (ValueRecord × ValueRecord × Bool))
   | .format1 t => do
     let some k := coverageIndex (← (← t.coverageOffset.get).ranges) first | return none

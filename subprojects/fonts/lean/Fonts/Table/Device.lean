@@ -10,7 +10,7 @@ namespace Fonts.Common
 
 /-- By how many pixels the size `startSize + k` is corrected: a number of 2, 4 or 8 bits with a sign. The first ones are in the highest bits
 of each `uint16`.
-[`chapter2#device-and-variationindex-tables/14,26`, `chapter2#example-9-device-table/3`, `chapter2/DeltaFormat values/1-3`] -/
+[`chapter2#device-and-variationindex-tables/14,26`, `chapter2#example-9-device-table/3`, `chapter2/DeltaFormat values/1-3`, `math#mathvaluerecord/17`] -/
 def Device.correction (d : Device) (k : Nat) : Read Int := do
   let bits := 2 ^ d.deltaFormat
   let perWord := 16 / bits

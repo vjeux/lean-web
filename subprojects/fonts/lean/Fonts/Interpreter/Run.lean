@@ -142,7 +142,8 @@ def shiftOf (a : Nat) : Run (Nat × Nat × Int) := do
 
 /-- The value for one width, if a distance is near to it, which has its place then (`tt_instructing_glyphs#the-single_width_cut_in`). Both have a sign (`tt_instructing_glyphs#determining-distances`), and the page changes none here.
 [`tt_graphics_state#/11,12`, `tt_instructing_glyphs#controlling-regularization-using-the-cut_in/11,12`, `tt_instructing_glyphs#the-single_width_cut_in/1,4`,
-`tt_instructing_glyphs#the-single_width_value/1`, `tt_instructions#move-direct-relative-point/14,15`, `tt_instructions#move-indirect-relative-point/14`, `tt_instructions#set-single-width/3`] -/
+`tt_instructing_glyphs#the-single_width_value/1,2`, `tt_instructions#move-direct-relative-point/14,15`, `tt_instructions#move-indirect-relative-point/14`,
+`tt_instructions#set-single-width/3`] -/
 def singleWidth? (distance : Int) : Run (Option Int) := do
   let g ← graphics
   let own ← scaled g.singleWidthValue
@@ -213,7 +214,7 @@ def popZone : Run Nat := do
 /-- What `GETINFO` answers (`tt_instructions#get-information`): the version in the low byte, and for each bit that is asked for the one 7 places above it.
 A scaler answers only the questions that its version knows, by the last column of the table there.
 [`cleartype#bgr-cleartype-selector-bit-9-return-bit-16/5-7`, `cleartype#cleartype-selector-bit-6-return-bit-13/1-3`, `cleartype#compatible-width-cleartype-selector-bit-7-return-bit-14/1`,
-`cleartype#symmetrically-smoothed-cleartype-selector-bit-8-return-bit-15/5-7`, `tt_instructing_glyphs#managing-anti-aliasing/3`,
+`cleartype#getinfo-usage-with-cleartype/3,4`, `cleartype#symmetrically-smoothed-cleartype-selector-bit-8-return-bit-15/5-7`, `tt_instructing_glyphs#managing-anti-aliasing/3`,
 `tt_instructions#get-information/4-15,17-22,25,29-46,49,50,52-56,58-60`] -/
 def information (selector : Nat) : Run Nat := do
   let env ← read
@@ -585,7 +586,7 @@ def Instruction.run (i : Instruction) (flags : Nat) : Run Unit := do
   -- [`tt_instructions#roll-the-top-three-stack-elements/1-4`]
   | .ROLL => let a ← pop; let b ← pop; let c ← pop; push b; push a; push c
   -- the order (`tt_instructions#managing-the-flow-of-control`)
-  -- [`tt_instructions#if-test/1,3,9`]
+  -- [`tt_instructions#if-test/1,3,8,9`]
   | .IF => if !isTrue (← pop) then skipTo true (← get).cursor.code.size 0
   -- [`tt_instructions#else/1,2`, `tt_instructions#if-test/4,5,12`]
   | .ELSE => skipTo false (← get).cursor.code.size 0
@@ -602,7 +603,7 @@ def Instruction.run (i : Instruction) (flags : Nat) : Run Unit := do
   | .LT => compare (· < ·)
   -- [`tt_instructions#less-than-or-equal/1-5,8`]
   | .LTEQ => compare (· ≤ ·)
-  -- [`tt_instructions#greater-than/1-5,8`]
+  -- [`tt_instructions#anatomy-of-a-truetype-instruction/38`, `tt_instructions#greater-than/1-5,8`, `tt_instructions#logical-functions/7`]
   | .GT => compare (· > ·)
   -- [`tt_instructions#equal/2`, `tt_instructions#greater-than-or-equal/1-4,8`]
   | .GTEQ => compare (· ≥ ·)
@@ -623,7 +624,7 @@ def Instruction.run (i : Instruction) (flags : Nat) : Run Unit := do
   -- numbers in 1/64 (`tt_instructions#arithmetic-and-math-instructions`)
   -- [`tt_instructions#add/1-3`, `tt_instructions#arithmetic-and-math-instructions/2`, `tt_instructions#divide/5`, `tt_instructions#multiply/3`, `tt_instructions#subtract/3`]
   | .ADD => compute fun n₂ n₁ => return n₂ + n₁
-  -- [`tt_instructions#arithmetic-and-math-instructions/8`, `tt_instructions#subtract/1,2`]
+  -- [`tt_instructions#anatomy-of-a-truetype-instruction/36,37,39`, `tt_instructions#arithmetic-and-math-instructions/8`, `tt_instructions#logical-functions/8`, `tt_instructions#subtract/1,2`]
   | .SUB => compute fun n₂ n₁ => return n₂ - n₁
   -- [`tt_instructions#divide/1-4`]
   | .DIV => compute fun n₂ n₁ => if n₁ = 0 then stop "a division by 0" else return (n₂ * 64).tdiv n₁

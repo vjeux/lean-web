@@ -127,7 +127,7 @@ def labels (h : Stat.Header) : Read (List AxisLabel) := do
 
 private def pairs {α : Type} (l : List α) : List (α × α) := l.zipIdx.flatMap fun (a, k) => (l.drop (k + 1)).map (a, ·)
 
-/-- [`fvar#/17`, `stat#axis-value-tables/6`, `stat#flags/16,17`] -/
+/-- [`fvar#/17`, `stat#axis-value-tables/6,50,52`, `stat#flags/16,17`] -/
 def ofStat : List Rule :=
   let labels? (f : Font) : Read (Option (List AxisLabel)) := do (← stat? f).mapM labels
   let axes? (f : Font) : Read (Option (List Stat.AxisRecord)) := do (← stat? f).mapM axes

@@ -154,7 +154,7 @@ def popInt (s : State) : Read (Int × State) := do
   return (v.num, s)
 
 /-- No operator puts more on the stack than fits (Appendix B; `cff2#stack-based-cff2-decoding`).
-[`cff2#stack-based-cff2-decoding/11`, `glyphformatcomparison#other-cff2-versus-cff-differences/11`] -/
+[`cff2#paths/2`, `cff2#stack-based-cff2-decoding/11`, `glyphformatcomparison#other-cff2-versus-cff-differences/11`] -/
 def push (env : Env) (s : State) (v : Rat) : Read State :=
   if s.stack.size ≥ (if env.cff2 then 513 else Limit.stack) then throw "too many numbers on the stack"
   else return { s with stack := s.stack.push (← bounded env.mostBits v) }
@@ -255,7 +255,7 @@ def beginMask (env : Env) (s : State) (isHint : Bool) : Read State := do
 
 /-- The bits of a mask, one for each stem, the highest bit of the first byte first, and whether one of those that are left is set: they have to be 0 (§4.3), and mean nothing when
 they are not.
-[`cff2#blended-stem-and-edge-hints/13`, `cff2#charstring-hint-operators/19,20,22,24-31,36,46,49,50,55-58,60,62-64,73,75,76,78,79,81,82`, `cff2#hints/5,11,17`, `errata#/14`] -/
+[`cff2#blended-stem-and-edge-hints/13`, `cff2#charstring-hint-operators/19,20,22,24-31,36,46,49,50,55-58,60-64,73,75,76,78,79,81,82`, `cff2#hints/5,11,17`, `errata#/14`] -/
 def readMask (b : Bytes) (offset stems : Nat) : Read (Array Bool × Bool) := do
   let bits ← (List.range ((stems + 7) / 8 * 8)).mapM fun k => return (← b.u8 (offset + k / 8)).testBit (7 - k % 8)
   return ((bits.take stems).toArray, (bits.drop stems).any id)

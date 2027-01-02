@@ -469,7 +469,7 @@ or from top to bottom.
 2. `GSUB`: first `rvrn`, then what is for the direction, the language and the composition, and then what the model of the script does.
 3. The kerning of the old table `kern`, for a font whose `GPOS` has none for the text (`recom#kern-table/6-8`).
 4. `GPOS`: every lookup of the features that are on, in the order of the font, on the widths of the glyphs in this instance.
-[`ttochap1#text-processing-with-opentype-layout/1,3-5`] -/
+[`ttochap1#text-processing-with-opentype-layout/1,3-5`, `vmtx#overview/19`] -/
 def Font.layout (f : Font) (instance_ : Coordinates) (text : List Nat) (o : TextOptions := {}) (db : Database := Unicode.reference) :
     Read (List PlacedGlyph) := do
   let d := { ← definitionsOf f with forgivesSets := o.profile.forgivesSets }

@@ -26,7 +26,7 @@ def unit (v : Vector) : Vector :=
     (part v.1, part v.2)
 
 /-- How far a point is along a vector (`tt_instructing_glyphs#determining-distances/31`).
-[`tt_instructing_glyphs#determining-distances/7,36,37,39,42-44`] -/
+[`tt_instructing_glyphs#determining-distances/7,36,37,39,42-44,46,47`] -/
 def along (v p : Vector) : Int := nearest (v.1 * p.1 + v.2 * p.2) 0x4000
 
 /-! ## Zones (`tt_instructing_glyphs#zones`) -/

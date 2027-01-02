@@ -39,7 +39,7 @@ namespace Choices
 
 /-- The table of a script: that of the first tag that the font has, or else that of `DFLT` (`chapter2#scriptlist-table/11`). A script can have
 several tags, the newest one first.
-[`chapter2#scriptlist-table/10,15`, `gpos#gpos-table-organization/11`, `gsub#gsub-table-organization/11`] -/
+[`chapter2#scriptlist-table/10,13-15`, `gpos#gpos-table-organization/11`, `gsub#gsub-table-organization/11`] -/
 def record? (c : Choices) (tags : List Tag) : Read (Option ScriptRecord) := do
   let records := (← c.scripts.scriptRecords.toArray).toList
   return (tags ++ [Tag.of "DFLT"]).findSome? fun tag => records.find? fun r => r.scriptTag = tag

@@ -583,7 +583,7 @@ namespace Table
 
 /-- The Private DICT that a Top DICT or a Font DICT points to, with its subroutines, whose offset is from the start of
 the Private DICT. `scalars` are those of `blend`, by `vsindex`.
-[`cff2#privatedict/3,4,6,8-10`, `cff2#privatedict-subroutine-operator/3,4`, `cff2#subroutines/19`, `cff2#variation-operators/1,7`] -/
+[`cff2#privatedict/3,4,6,8-10`, `cff2#privatedict-subroutine-operator/3,4`, `cff2#privatedict-variation-operators/10`, `cff2#subroutines/19`, `cff2#variation-operators/1,7`] -/
 def readFont (b : Bytes) (cff2 : Bool) (dict : Dict) (scalars : Nat → Read (Array Rat)) (mostBits : Nat := Fonts.mostBits) :
     Read FontDict := do
   -- "The Private operator" has a size and an offset. Without glyphs a font needs none; CFF2 requires it.
@@ -691,7 +691,7 @@ def readVariations (b : Bytes) (offset axisCount : Nat) : Read ItemVariations :=
 
 /-- The table `CFF2` at an instance, whose coordinates are in 1/16384, of a font with so many axes.
 [`cff#/14`, `cff2#fontdict/1-6`, `cff2#fontdictindex/1-4,7`, `cff2#fontdictselect/1,3,4`, `cff2#header/2-5`, `cff2#organization-of-the-cff2-table/10-15,23,24,26,31`, `cff2#subroutines/16`,
-`cff2#topdict/1,3`, `cff2#topdict-operator-specifications/3-5,7,9,11,12,14`, `cff2#variationstore/2`, `glyphformatcomparison#other-cff2-versus-cff-differences/3-8`] -/
+`cff2#topdict/1,3`, `cff2#topdict-operator-specifications/3-7,9-14`, `cff2#variationstore/2`, `glyphformatcomparison#other-cff2-versus-cff-differences/3-8`] -/
 def read2 (b : Bytes) (instance_ : Array Int) (axisCount : Nat) (mostBits : Nat := Fonts.mostBits) : Read Table := do
   let header ← Cff2Header.read b
   let top ← Dict.read true (← b.sub header.headerSize header.topDICTSize) none mostBits
@@ -734,7 +734,7 @@ the Top DICT alone.
 A Font DICT can have a matrix too, for its glyphs alone (§18 gives it a DICT of its own). With both, a point goes through the matrix of the
 Font DICT and then through that of the Top DICT, as in PostScript (PostScript Language Reference, third edition, §5.11). So only what they do
 together counts, and not which part of the scale is in which.
-[`cff2#head-table/4,6`, `cff2#topdict-operator-specifications/16,17,21,22`] -/
+[`cff2#head-table/4,6`, `cff2#topdict-operator-specifications/16-19,21,22`] -/
 def matrix? (t : Table) (unitsPerEm : Nat) (glyph : Nat) : Read (Option FontMatrix) := do
   let read (d : Dict) : Read (Option FontMatrix) := match d.get? TopDict.FontMatrix with
     | none => return none

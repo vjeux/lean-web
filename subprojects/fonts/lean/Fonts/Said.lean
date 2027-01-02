@@ -82,7 +82,8 @@ def isUtf16 (platform encoding : Nat) : Bool :=
 end Name
 
 /-- The texts that a font has for one of its names, in the order of its records: those in UTF-16. The others, which are in the code pages of East Asia or of the Macintosh, are left out (`docs/open-points.md`).
-[`name#/6`, `name#naming-table-header/2-4`, `name#naming-table-version-1/2-5,12,13,16,17`, `name/Naming table version 0/5`, `name/Naming table version 1/7`] -/
+[`name#/6`, `name#naming-table-header/2-4`, `name#naming-table-version-1/2-5,12,13,16,17`, `name#unicode-platform-platform-id--0/9`, `name/Naming table version 0/5`,
+`name/Naming table version 1/7`] -/
 def Font.texts (f : Font) (name : Nat) : Read (List NameText) := do
   let some (_, t) ← f.known? (.of "name") Name.NamingTable.read | return []
   let textOf (units? : Option (List Nat)) : Option String := (units?.bind Name.charactersOf?).map String.ofList

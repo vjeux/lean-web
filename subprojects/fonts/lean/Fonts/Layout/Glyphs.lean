@@ -133,7 +133,7 @@ def ClassDef.ranges : ClassDef → Read Ranges
 
 /-- The class of a glyph, by the first range that has it. A glyph that is in none has class 0, in both formats.
 [`chapter2#class-definition-format-1/6`, `chapter2#class-definition-format-2/6`, `chapter2#class-definition-table/7,8`, `chapter2#example-8-classdefformat2-table-class-ranges/2`,
-`gdef#glyph-class-definition-table/3`, `merg#table-formats/15`] -/
+`gdef#glyph-class-definition-table/3,5`, `merg#table-formats/15`] -/
 def classOf (ranges : Ranges) (glyph : Nat) : Nat :=
   ((ranges.find? fun (first, last, _) => first ≤ glyph ∧ glyph ≤ last).map (·.2.2)).getD 0
 

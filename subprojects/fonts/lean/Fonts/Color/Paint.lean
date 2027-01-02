@@ -165,7 +165,7 @@ all the same (`colr#color-glyphs-as-a-directed-acyclic-graph/37,38`); so does a 
 counts for the whole glyph: `depth` (spec 064, Annex G) and the number of paints.
 [`colr#color-glyphs-as-a-directed-acyclic-graph/1-4,6-11,24-27,30,33,34`, `colr#colors-and-solid-color-fills/10`, `colr#filling-shapes/1,2,4-6,10-12,15`,
 `colr#format-1-paintcolrlayers/1-3,7`, `colr#format-10-paintglyph/1,2,6,7`, `colr#format-11-paintcolrglyph/1,4`, `colr#format-32-paintcomposite/1,2,8`,
-`colr#formats-12-and-13-painttransform-paintvartransform/1,6-10,12,13`, `colr#formats-14-and-15-painttranslate-paintvartranslate/1,8,10,12`,
+`colr#formats-12-and-13-painttransform-paintvartransform/1,6-10,12,13,15`, `colr#formats-14-and-15-painttranslate-paintvartranslate/1,8,10,12`,
 `colr#formats-16-to-23-paintscale-and-variant-scaling-formats/1,3,4,6,8,10,16,20`, `colr#formats-2-and-3-paintsolid-paintvarsolid/1`,
 `colr#formats-24-to-27-paintrotate-paintvarrotate-paintrotatearoundcenter-paintvarrotatearoundcenter/12,21,28`,
 `colr#formats-28-to-31-paintskew-paintvarskew-paintskewaroundcenter-paintvarskewaroundcenter/12,17,20,27`, `colr#formats-4-and-5-paintlineargradient-paintvarlineargradient/1`,
@@ -319,7 +319,7 @@ an outline that keeps the rest away, a transform that says where the point comes
 [`colr#colr-table-and-opentype-font-variations/2`, `colr#colr-version-1-rendering-algorithm/4,8-12`, `colr#compositing-and-blending/5-7,28,29`, `colr#format-32-paintcomposite/9`,
 `colr#formats-12-and-13-painttransform-paintvartransform/16-18`, `colr#formats-14-and-15-painttranslate-paintvartranslate/13`,
 `colr#formats-24-to-27-paintrotate-paintvarrotate-paintrotatearoundcenter-paintvarrotatearoundcenter/31`,
-`colr#formats-28-to-31-paintskew-paintvarskew-paintskewaroundcenter-paintvarskewaroundcenter/30`, `colr#radial-gradients/50`, `colr#transformations/1-3,8,9,26,27`] -/
+`colr#formats-28-to-31-paintskew-paintvarskew-paintskewaroundcenter-paintvarskewaroundcenter/30`, `colr#linear-gradients/21`, `colr#radial-gradients/50`, `colr#transformations/1-3,8,9,26,27`] -/
 def Painting.color (halvings : Nat) : Painting → Point → Color
   | .nothing, _ => .clear
   | .layers all, p => all.attach.foldl (init := .clear) fun below ⟨paint, _⟩ => over (paint.color halvings p) below

@@ -197,7 +197,7 @@ def scaledOffset16 (c : Component) (rounding : Rounding) (own : Int × Int) (off
   else (scaled offset.1 c.xscale c.scale10, scaled offset.2 c.yscale c.scale01)
 
 /-- A point of a component, or its offset, through its matrix.
-[`glyf#composite-glyph-description/23,57-59`, `gvar#point-numbers-and-processing-for-composite-glyphs/19`] -/
+[`glyf#composite-glyph-description/23,57-59,61`, `gvar#point-numbers-and-processing-for-composite-glyphs/19`] -/
 def turn (c : Component) (p : Rat × Rat) : Rat × Rat :=
   let unit (x : Int) : Rat := mkRat x 0x4000
   (unit c.xscale * p.1 + unit c.scale10 * p.2, unit c.scale01 * p.1 + unit c.yscale * p.2)
@@ -233,7 +233,7 @@ def isTurned (c : Component) : Bool := c.scale01 ≠ 0 ∨ c.xscale < 0 ∧ c.ys
 /-- The glyph, and what is left of `work`, which counts numbers that are read and computed: 1 for a glyph and for each point that is read,
 what its variations take, and 8 for each point of a component when it is placed. `nesting` is how many glyphs can still be inside of each
 other, and `parents` are those around this one: none of them is inside of itself (`glyf#composite-glyph-description/8`).
-[`glyf#composite-glyph-description/6,7,17,18,40,47,66`, `glyf/Component Glyph flags/11,12`, `gvar#inferred-deltas-for-un-referenced-point-numbers/5`,
+[`glyf#composite-glyph-description/6,7,17,18,40,47,66,69`, `glyf/Component Glyph flags/11,12`, `gvar#inferred-deltas-for-un-referenced-point-numbers/5`,
 `gvar#point-numbers-and-processing-for-composite-glyphs/3,5,8,12,13,21-24,31-36,44-46`, `gvar#processing-the-gvar-table/10,11`, `gvar#the-glyphvariationdata-table-array/10`,
 `otvarcommonformats#processing-tuple-variation-store-data/1,2`] -/
 def glyph (s : Source) : (nesting : Nat) → (parents : List Nat) → (glyph work : Nat) → Read (ExactGlyph × Nat)

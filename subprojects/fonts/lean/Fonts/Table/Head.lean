@@ -31,7 +31,7 @@ def ofHmtx (b : Bytes) (numGlyphs numberOfHMetrics : Nat) : Read Metrics := do
   return ⟨t.hMetrics.map fun r => ⟨r.advanceWidth, r.lsb⟩, t.leftSideBearings⟩
 
 /-- `vmtx`, the same for heights.
-[`vmtx#overview/8`, `vmtx#table-formats/1,4-6,8,10-12,14,15`] -/
+[`vmtx#overview/8`, `vmtx#table-formats/1,3-6,8,10-12,14,15`] -/
 def ofVmtx (b : Bytes) (numGlyphs numOfLongVerMetrics : Nat) : Read Metrics := do
   let long ← Elems.of LongVerMetric.shape b 0 numOfLongVerMetrics
   let rest ← TopSideBearings.read (numGlyphs - numOfLongVerMetrics) b (numOfLongVerMetrics * LongVerMetric.shape.size)

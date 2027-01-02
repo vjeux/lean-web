@@ -14,7 +14,7 @@ namespace Fonts
 /-! ## Packed numbers -/
 
 /-- Numbers of points: a count, then runs of differences. `none` stands for all points. Gives the offset after them.
-[`otvarcommonformats#packed-point-numbers/11,12,14-20,22-27,29-33`] -/
+[`otvarcommonformats#packed-point-numbers/11,12,14-27,29-34`] -/
 def readPackedPoints (b : Bytes) (offset : Nat) : Read (Option (Array Nat) × Nat) := do
   let first ← b.u8 offset
   if first = 0 then return (none, offset + 1)

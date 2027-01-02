@@ -17,7 +17,7 @@ def zoneOf? (all : List AlignmentZone) (blueFuzz edge : Rat) (isUpper : Bool) : 
 def AlignmentZone.overshoot (z : AlignmentZone) (edge : Rat) : Rat := max 0 (if z.isBottom then z.flat - edge else edge - z.flat)
 
 /-- Whether an edge in a zone goes to the flat place at a size, whose pixels for a unit are `scale`: below the size of `blueScale` always, and from there on for one that is less than `blueShift` beyond that place and less than half a pixel.
-[`cff2#privatedict-hinting-operators/66-69,71,73,75,86,89,90,92,93`] -/
+[`cff2#privatedict-hinting-operators/66-69,71-73,75,86,89-93`] -/
 def isSuppressed (z : AlignmentZone) (blueScale blueShift scale edge : Rat) : Bool :=
   let far := z.overshoot edge
   scale < blueScale || (far < blueShift && far * scale < 1 / 2)
@@ -38,7 +38,7 @@ def familyZone (family : List AlignmentZone) (scale : Rat) (own : AlignmentZone)
   ((nearest? (family.filter (·.isBottom = own.isBottom)) far).filter fun z => far z * scale < 1).getD own
 
 /-- The width of a stem: the common one that is nearest to it, if both are less than a pixel apart. The page says that their difference is small, and has no number for that (`docs/open-points.md`).
-[`cff2#privatedict-hinting-operators/110,111,113,114,116,117,119,120,124,128,130,134,136,144`, `errata#/12`] -/
+[`cff2#privatedict-hinting-operators/110,111,113,114,116,117,119,120,122-124,128,130,134,136,144`, `errata#/12`] -/
 def stemWidth (common : List Rat) (scale width : Rat) : Rat :=
   let far (x : Rat) : Rat := (x - width).abs
   ((nearest? common far).filter fun x => far x * scale < 1).getD width

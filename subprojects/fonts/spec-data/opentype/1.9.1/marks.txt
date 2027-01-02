@@ -111,7 +111,7 @@ base#base-table-and-opentype-font-variations/18 84825927 reader
 base#base-table-and-opentype-font-variations/20 09b1634b reader
 base#base-table-and-opentype-font-variations/21 078141f8 reader
 base#base-table-and-opentype-font-variations/22 acf4078f reader
-base#base-table-and-opentype-font-variations/23 15ca4d3e reader
+base#base-table-and-opentype-font-variations/23 15ca4d3e open
 base#base-table-and-opentype-font-variations/25 15d2b71a reader
 base#base-table-organization/1 4726d70f Fonts.Base.Header
 base#base-table-organization/2 929ea581 head
@@ -291,7 +291,7 @@ baselinetags#ideographic-em-box/8 d182ea5e head
 baselinetags#ideographic-em-box/12 d182ea5e head
 baselinetags#ideographic-em-box/18 d182ea5e head
 baselinetags#ideographic-em-box/20 9692b8a9 open
-baselinetags#ideographic-em-box/21 96054aed reader
+baselinetags#ideographic-em-box/21 96054aed open
 baselinetags#ideographic-em-box/25 3c25e051 out it asks something of authors, and nothing of who reads what they make
 baselinetags#compatibility-notes/1 757f63fd out it asks something of authors, and nothing of who reads what they make
 baselinetags#compatibility-notes/2 80a97b0e reader
@@ -486,13 +486,8 @@ cff2#topdict/4 211f8f74 reader
 cff2#topdict-operator-summary/1 e3f2338d Fonts.Cff.TopDict2
 cff2#topdict-operator-specifications/1 c379b997 head
 cff2#topdict-operator-specifications/2 109aae17 head
-cff2#topdict-operator-specifications/6 d87a07f0 reader
 cff2#topdict-operator-specifications/8 638fcb58 Fonts.Rules.ofCff2
-cff2#topdict-operator-specifications/10 531004d3 reader
-cff2#topdict-operator-specifications/13 f02e796e reader
 cff2#topdict-operator-specifications/15 b0a9a2ed Fonts.Rules.ofCff2
-cff2#topdict-operator-specifications/18 63368dab reader
-cff2#topdict-operator-specifications/19 9a709865 reader
 cff2#topdict-operator-specifications/23 3aa9df93 Fonts.Rules.ofCff2
 cff2#topdict-operator-specifications/26 e4010986 Fonts.Rules.ofCff2
 cff2#topdict-operator-specifications/27 b68cd8bb reader
@@ -531,7 +526,7 @@ cff2#privatedict/13 d6e99d3f reader
 cff2#privatedict/14 c6cd0261 reader
 cff2#privatedict/18 37a08f89 reader
 cff2#privatedict/21 eeab6d81 reader
-cff2#privatedict/22 d5dd062f reader
+cff2#privatedict/22 d5dd062f open
 cff2#privatedict/23 e50e21a3 reader
 cff2#privatedict/24 74419efe reader
 cff2#privatedict/25 7b7ebc1e reader
@@ -547,7 +542,6 @@ cff2#privatedict-variation-operators/2 11b30d0a reader
 cff2#privatedict-variation-operators/3 0603c43f reader
 cff2#privatedict-variation-operators/4 83f5b812 head
 cff2#privatedict-variation-operators/9 e64284f3 reader
-cff2#privatedict-variation-operators/10 839d047d reader
 cff2#privatedict-variation-operators/12 122693f3 reader
 cff2#privatedict-variation-operators/13 cdd74b78 head
 cff2#privatedict-variation-operators/20 e852e062 reader
@@ -556,32 +550,30 @@ cff2#privatedict-hinting-operators/1 7d436341 reader
 cff2#privatedict-hinting-operators/2 566e01b3 head
 cff2#privatedict-hinting-operators/7 d4f09c41 Fonts.Rules.ofCff2
 cff2#privatedict-hinting-operators/8 bd96aec6 Fonts.Cff.zones, Fonts.Rules.everyPrivate
-cff2#privatedict-hinting-operators/10 68c872b2 reader
-cff2#privatedict-hinting-operators/11 e41c223a reader
 cff2#privatedict-hinting-operators/12 8d172b36 reader
 cff2#privatedict-hinting-operators/13 db29fe2f Fonts.Rules.ofCff2
 cff2#privatedict-hinting-operators/14 a509067d Fonts.Rules.ofCff2
-cff2#privatedict-hinting-operators/16 9235bb0d reader
+cff2#privatedict-hinting-operators/16 9235bb0d open
 cff2#privatedict-hinting-operators/17 9ee4f7f4 reader
 cff2#privatedict-hinting-operators/18 135c8c15 reader
 cff2#privatedict-hinting-operators/19 660857a1 reader
-cff2#privatedict-hinting-operators/20 4a13ddd4 reader
-cff2#privatedict-hinting-operators/21 5ea7eb31 head
+cff2#privatedict-hinting-operators/20 4a13ddd4 open
+cff2#privatedict-hinting-operators/21 5ea7eb31 open
 cff2#privatedict-hinting-operators/22 d1ecab1b head
-cff2#privatedict-hinting-operators/23 d06c7fb9 reader
-cff2#privatedict-hinting-operators/24 e8e4fac8 reader
+cff2#privatedict-hinting-operators/23 d06c7fb9 open
+cff2#privatedict-hinting-operators/24 e8e4fac8 open
 cff2#privatedict-hinting-operators/25 388bb797 reader
 cff2#privatedict-hinting-operators/26 ca8844d0 reader
 cff2#privatedict-hinting-operators/27 70732d6a reader
 cff2#privatedict-hinting-operators/33 7944c43b reader
 cff2#privatedict-hinting-operators/35 5e008a53 Fonts.Cff.zones, Fonts.Rules.everyPrivate
 cff2#privatedict-hinting-operators/36 3094087d Fonts.Cff.zones, Fonts.Rules.areApart
-cff2#privatedict-hinting-operators/38 4a61a5a1 reader
+cff2#privatedict-hinting-operators/38 4a61a5a1 open
 cff2#privatedict-hinting-operators/39 d3a5f14e head
 cff2#privatedict-hinting-operators/43 541a1627 reader
-cff2#privatedict-hinting-operators/44 82ce1a8d reader
-cff2#privatedict-hinting-operators/45 f0bb812e reader
-cff2#privatedict-hinting-operators/46 b46c8166 reader
+cff2#privatedict-hinting-operators/44 82ce1a8d open
+cff2#privatedict-hinting-operators/45 f0bb812e open
+cff2#privatedict-hinting-operators/46 b46c8166 open
 cff2#privatedict-hinting-operators/47 906777c9 reader
 cff2#privatedict-hinting-operators/51 ece2a5d2 reader
 cff2#privatedict-hinting-operators/52 0706aa55 reader
@@ -591,19 +583,17 @@ cff2#privatedict-hinting-operators/60 1e780efe reader
 cff2#privatedict-hinting-operators/64 669e80be reader
 cff2#privatedict-hinting-operators/65 fdfe8b79 reader
 cff2#privatedict-hinting-operators/70 33db6c57 reader
-cff2#privatedict-hinting-operators/72 e38f1301 reader
 cff2#privatedict-hinting-operators/74 47e13a39 reader
 cff2#privatedict-hinting-operators/76 ac35db5d Fonts.Cff.privateDefaults
 cff2#privatedict-hinting-operators/77 9dd9ebfd reader
-cff2#privatedict-hinting-operators/78 79899aa5 out it asks something of authors, and nothing of who reads what they make
-cff2#privatedict-hinting-operators/79 bb7da22e out it asks something of authors, and nothing of who reads what they make
-cff2#privatedict-hinting-operators/81 f8ae0fd8 reader
+cff2#privatedict-hinting-operators/78 79899aa5 open
+cff2#privatedict-hinting-operators/79 bb7da22e open
+cff2#privatedict-hinting-operators/81 f8ae0fd8 open
 cff2#privatedict-hinting-operators/82 3a14d70f out it asks something of authors, and nothing of who reads what they make
 cff2#privatedict-hinting-operators/84 7507fd4a reader
 cff2#privatedict-hinting-operators/85 98fb1e3f reader
 cff2#privatedict-hinting-operators/87 2943c68d reader
 cff2#privatedict-hinting-operators/88 7f6f2406 reader
-cff2#privatedict-hinting-operators/91 e83106a0 reader
 cff2#privatedict-hinting-operators/94 93fe41ac out it asks something of authors, and nothing of who reads what they make
 cff2#privatedict-hinting-operators/95 cfed1fca out it asks something of authors, and nothing of who reads what they make
 cff2#privatedict-hinting-operators/96 78400f6c reader
@@ -618,10 +608,8 @@ cff2#privatedict-hinting-operators/112 c563f561 reader
 cff2#privatedict-hinting-operators/115 257da73c reader
 cff2#privatedict-hinting-operators/118 257d963e reader
 cff2#privatedict-hinting-operators/121 049e1b65 reader
-cff2#privatedict-hinting-operators/122 0f166f7c reader
-cff2#privatedict-hinting-operators/123 740096bf reader
-cff2#privatedict-hinting-operators/125 61322886 reader
-cff2#privatedict-hinting-operators/126 78d059c7 reader
+cff2#privatedict-hinting-operators/125 61322886 open
+cff2#privatedict-hinting-operators/126 78d059c7 open
 cff2#privatedict-hinting-operators/127 7d4ee43a reader
 cff2#privatedict-hinting-operators/129 06996967 Fonts.Rules.ofCff2
 cff2#privatedict-hinting-operators/131 06996967 Fonts.Rules.ofCff2
@@ -688,7 +676,7 @@ cff2#hints/20 709b9794 reader
 cff2#hints/21 d56dc0f2 head
 cff2#hints/22 77de8b24 reader
 cff2#hints/24 0e38176f Fonts.Rules.ofCff2
-cff2#hints/28 9b1cc1be reader
+cff2#hints/28 9b1cc1be open
 cff2#hints/31 9e1c9c84 reader
 cff2#hints/33 2c70531d reader
 cff2#hints/34 4ff32dda head
@@ -698,21 +686,20 @@ cff2#hints/37 15f10e61 reader
 cff2#hints/39 43c66acd reader
 cff2#hints/40 10ec8a0b reader
 cff2#hints/44 dd11583b reader
-cff2#hints/47 efb485ba reader
+cff2#hints/47 efb485ba open
 cff2#hints/51 660857a1 reader
 cff2#hints/52 2758a7ac reader
 cff2#hints/53 61b3d058 reader
-cff2#hints/54 561a9003 reader
-cff2#hints/55 23f3b822 reader
+cff2#hints/54 561a9003 open
+cff2#hints/55 23f3b822 open
 cff2#hints/57 660857a1 reader
 cff2#hints/58 d8d770ee reader
-cff2#hints/59 af0d91e4 reader
-cff2#hints/61 62ea15e1 reader
+cff2#hints/59 af0d91e4 open
+cff2#hints/61 62ea15e1 open
 cff2#hints/63 e7fc7f03 out it asks something of authors, and nothing of who reads what they make
 cff2#hints/64 2c70531d reader
 cff2#hints/65 0bdde141 head
 cff2#hints/67 df156751 reader
-cff2#paths/2 85669d5b reader
 cff2#paths/3 44f38451 head
 cff2#paths/8 6869d3e0 reader
 cff2#paths/13 6e820c8a reader
@@ -797,21 +784,20 @@ cff2#charstring-hint-operators/23 d05196fb reader
 cff2#charstring-hint-operators/31 1b342d16 Fonts.Cff.readMask
 cff2#charstring-hint-operators/32 4de028d1 out it asks something of authors, and nothing of who reads what they make
 cff2#charstring-hint-operators/33 660857a1 reader
-cff2#charstring-hint-operators/34 d8fd18f5 reader
-cff2#charstring-hint-operators/35 0a5399ef reader
+cff2#charstring-hint-operators/34 d8fd18f5 open
+cff2#charstring-hint-operators/35 0a5399ef open
 cff2#charstring-hint-operators/37 660857a1 reader
-cff2#charstring-hint-operators/38 fbd8e1d9 reader
+cff2#charstring-hint-operators/38 fbd8e1d9 open
 cff2#charstring-hint-operators/39 f061dead reader
-cff2#charstring-hint-operators/40 a2d4095b reader
+cff2#charstring-hint-operators/40 a2d4095b open
 cff2#charstring-hint-operators/41 13f2eef9 Fonts.Rules.ofCff2, Fonts.Rules.broken
-cff2#charstring-hint-operators/42 9fcaff4e reader
+cff2#charstring-hint-operators/42 9fcaff4e open
 cff2#charstring-hint-operators/43 4b142f2e Fonts.Rules.ofCff2, Fonts.Rules.broken
 cff2#charstring-hint-operators/44 4b7ec8f0 reader
 cff2#charstring-hint-operators/47 7ff36146 reader
-cff2#charstring-hint-operators/48 85a70a8a reader
+cff2#charstring-hint-operators/48 85a70a8a open
 cff2#charstring-hint-operators/54 76a245c6 head
 cff2#charstring-hint-operators/59 99cf5f0d reader
-cff2#charstring-hint-operators/61 0dfad37d reader
 cff2#charstring-hint-operators/65 b1389ac6 reader
 cff2#charstring-hint-operators/66 c5a91f6f Fonts.Rules.ofCff2, Fonts.Cff.hasCounterOverlap
 cff2#charstring-hint-operators/67 660857a1 reader
@@ -870,17 +856,17 @@ cff2#variation-operators/15 cdd74b78 head
 cff2#variation-operators/17 1dbc2a3f reader
 cff2#variation-operators/31 792b668b reader
 cff2#variation-operators/32 660857a1 reader
-cff2#variation-operators/33 956d9a46 reader
-cff2#variation-operators/34 ed1ca5fc reader
-cff2#variation-operators/35 1e80e4b4 reader
-cff2#variation-operators/36 5fe8656c reader
-cff2#variation-operators/37 65133d57 reader
+cff2#variation-operators/33 956d9a46 open
+cff2#variation-operators/34 ed1ca5fc open
+cff2#variation-operators/35 1e80e4b4 open
+cff2#variation-operators/36 5fe8656c open
+cff2#variation-operators/37 65133d57 open
 cff2#variation-operators/42 660857a1 reader
-cff2#variation-operators/43 99ea1d10 reader
+cff2#variation-operators/43 99ea1d10 open
 cff2#variation-operators/44 a11a7454 Fonts.Cff.blend
 cff2#variation-operators/45 934e2d23 Fonts.Cff.blend
-cff2#variation-operators/46 562c7583 reader
-cff2#variation-operators/48 63921f68 reader
+cff2#variation-operators/46 562c7583 open
+cff2#variation-operators/48 63921f68 open
 cff2#blended-stem-and-edge-hints/1 a7dd32a7 reader
 cff2#blended-stem-and-edge-hints/2 a724cfe5 reader
 cff2#blended-stem-and-edge-hints/3 1ec18458 reader
@@ -1095,7 +1081,7 @@ chapter2/LookupFlag_bit_enumeration/3 0b0182c4 Fonts.Common.LookupFlag.USE_MARK_
 chapter2/LookupFlag_bit_enumeration/4 e1ab5da4 Fonts.Common.LookupFlag.USE_MARK_FILTERING_SET
 chapter2/LookupFlag_bit_enumeration/5 6a070fcb Fonts.Common.LookupFlag.MARK_ATTACHMENT_CLASS_FILTER
 chapter2/DeltaFormat_values/4 8118b3b1 Fonts.Common.DeltaFormat.VARIATION_INDEX
-chapter2/DeltaFormat_values/5 7cedc757 out it asks something of authors, and nothing of who reads what they make
+chapter2/DeltaFormat_values/5 7cedc757 open
 chapter2#/1 4742af3c reader
 chapter2#/2 f1132b98 reader
 chapter2#/3 c1129b7f reader
@@ -1166,8 +1152,6 @@ chapter2#scriptlist-table/7 4c4f101e Fonts.Common.ScriptList
 chapter2#scriptlist-table/8 68f5490c Fonts.Common.ScriptRecord
 chapter2#scriptlist-table/9 4bd3810a open
 chapter2#scriptlist-table/12 2f9fefdf reader
-chapter2#scriptlist-table/13 2485a57a reader
-chapter2#scriptlist-table/14 a6e98ee4 reader
 chapter2#scriptlist-table/16 98a01078 Fonts.Layout.Choices.language
 chapter2#scriptlist-table/17 4be0f115 reader
 chapter2#scriptlist-table/18 86db423f Fonts.Layout.Choices.language
@@ -1253,11 +1237,11 @@ chapter2#lookup-table/49 2be7931a Fonts.Common.LookupFlag
 chapter2#lookup-table/52 f0eb6d6c reader
 chapter2#lookup-table/54 15c72224 reader
 chapter2#lookup-table/56 ef3322b9 open
-chapter2#lookup-table/67 6b4429bc reader
-chapter2#lookup-table/68 f9ac617e reader
-chapter2#lookup-table/69 d2f67e33 reader
-chapter2#lookup-table/70 526e9302 reader
-chapter2#lookup-table/71 38b290f8 reader
+chapter2#lookup-table/67 6b4429bc open
+chapter2#lookup-table/68 f9ac617e open
+chapter2#lookup-table/69 d2f67e33 open
+chapter2#lookup-table/70 526e9302 open
+chapter2#lookup-table/71 38b290f8 open
 chapter2#lookup-table/72 3efcccf8 reader
 chapter2#lookup-table/75 2845bafe reader
 chapter2#lookup-table/78 5efc21a6 reader
@@ -1267,7 +1251,7 @@ chapter2#coverage-format-1/1 220ba3c6 Fonts.Common.CoverageFormat1
 chapter2#coverage-format-1/4 eb5d1319 reader
 chapter2#coverage-format-2/1 bc7c639b Fonts.Common.CoverageFormat2
 chapter2#coverage-format-2/2 edb1fdd2 Fonts.Common.RangeRecord
-chapter2#coverage-format-2/5 b837c99f out it asks something of authors, and nothing of who reads what they make
+chapter2#coverage-format-2/5 b837c99f open
 chapter2#coverage-format-2/8 46c47291 reader
 chapter2#class-definition-table/1 9ac17160 reader
 chapter2#class-definition-table/2 a1c15f0e reader
@@ -1306,9 +1290,9 @@ chapter2#common-formats-for-contextual-lookup-subtables/30 04c2ad22 reader
 chapter2#sequence-lookup-record/1 56c34478 Fonts.Common.SequenceLookup
 chapter2#sequence-lookup-record/2 e5d13e11 Fonts.Common.SequenceLookup
 chapter2#sequence-context-format-1-simple-glyph-contexts/16 ae185110 reader
-chapter2#sequence-context-format-1-simple-glyph-contexts/17 f2ee52bc reader
-chapter2#sequence-context-format-1-simple-glyph-contexts/18 f437241c reader
-chapter2#sequence-context-format-1-simple-glyph-contexts/19 92001168 reader
+chapter2#sequence-context-format-1-simple-glyph-contexts/17 f2ee52bc open
+chapter2#sequence-context-format-1-simple-glyph-contexts/18 f437241c open
+chapter2#sequence-context-format-1-simple-glyph-contexts/19 92001168 open
 chapter2#sequence-context-format-1-simple-glyph-contexts/20 72d55df1 Fonts.Common.SequenceRule
 chapter2#sequence-context-format-1-simple-glyph-contexts/21 32cf4891 Fonts.Common.SequenceRule
 chapter2#sequence-context-format-2-class-based-glyph-contexts/3 9c46189d reader
@@ -1335,7 +1319,7 @@ chapter2#chained-sequence-context-format-2-class-based-glyph-contexts/16 4ffbe57
 chapter2#chained-sequence-context-format-2-class-based-glyph-contexts/22 ae185110 reader
 chapter2#chained-sequence-context-format-2-class-based-glyph-contexts/23 a0e9d6ee Fonts.Common.ChainedClassSequenceRule
 chapter2#chained-sequence-context-format-2-class-based-glyph-contexts/24 38cd1404 Fonts.Common.ClassSequenceRule
-chapter2#device-and-variationindex-tables/2 b80807cc reader
+chapter2#device-and-variationindex-tables/2 b80807cc open
 chapter2#device-and-variationindex-tables/4 300c2f4f reader
 chapter2#device-and-variationindex-tables/5 c5fdeb0b reader
 chapter2#device-and-variationindex-tables/7 2bde793f reader
@@ -1511,8 +1495,6 @@ cleartype#bgr-cleartype-selector-bit-9-return-bit-16/3 112fe4b6 reader
 cleartype#bgr-cleartype-selector-bit-9-return-bit-16/4 2f4bb08d reader
 cleartype#getinfo-usage-with-cleartype/1 0e8e1f72 reader
 cleartype#getinfo-usage-with-cleartype/2 9ab286ed out it asks something of authors, and nothing of who reads what they make
-cleartype#getinfo-usage-with-cleartype/3 fb05ffdc reader
-cleartype#getinfo-usage-with-cleartype/4 f5553645 reader
 cleartype#getinfo-usage-with-cleartype/5 29dc61b8 reader
 cleartype#getinfo-usage-with-cleartype/6 4da1f8b6 reader
 cleartype#getinfo-usage-with-cleartype/7 6ba42593 reader
@@ -1609,12 +1591,12 @@ cmap#encoding-records-and-encodings/4 4eb9b155 Fonts.Rules.ofCharacters, Fonts.R
 cmap#platform-ids/1 4f6c0127 reader
 cmap#platform-ids/2 75d1b387 Fonts.Rules.ofCharacters, Fonts.Rules.broken
 cmap#unicode-platform-platform-id--0/1 7e0b95ac reader
-cmap#unicode-platform-platform-id--0/2 b0220b07 reader
+cmap#unicode-platform-platform-id--0/2 b0220b07 open
 cmap#unicode-platform-platform-id--0/7 6b529774 Fonts.Rules.ofCharacters, Fonts.Rules.broken
 cmap#macintosh-platform-platform-id--1/1 ff2ce18a reader
 cmap#macintosh-platform-platform-id--1/2 4b0d70b4 out it asks something of authors, and nothing of who reads what they make
 cmap#macintosh-platform-platform-id--1/3 11ec9a2e reader
-cmap#iso-platform-platform-id--2/1 8925df5c reader
+cmap#iso-platform-platform-id--2/1 8925df5c open
 cmap#iso-platform-platform-id--2/2 e35a14ce head
 cmap#windows-platform-platform-id--3/1 1d97eda8 reader
 cmap#windows-platform-platform-id--3/3 d81a76dd reader
@@ -1631,7 +1613,7 @@ cmap#custom-platform-platform-id--4-and-otf-windows-nt-compatibility-mapping/4 7
 cmap#custom-platform-platform-id--4-and-otf-windows-nt-compatibility-mapping/5 ee74b097 reader
 cmap#custom-platform-platform-id--4-and-otf-windows-nt-compatibility-mapping/6 046d0491 out it asks something of authors, and nothing of who reads what they make
 cmap#custom-platform-platform-id--4-and-otf-windows-nt-compatibility-mapping/7 2aeed43f reader
-cmap#custom-platform-platform-id--4-and-otf-windows-nt-compatibility-mapping/8 d60a025d reader
+cmap#custom-platform-platform-id--4-and-otf-windows-nt-compatibility-mapping/8 d60a025d open
 cmap#format-0-byte-encoding-table/1 fe1e0306 out it asks something of authors, and nothing of who reads what they make
 cmap#format-2-high-byte-mapping-through-table/1 71a48b87 reader
 cmap#format-2-high-byte-mapping-through-table/2 aaa55d74 reader
@@ -1675,7 +1657,7 @@ cmap#format-8-mixed-16-bit-and-32-bit-coverage/11 71a160eb reader
 cmap#format-8-mixed-16-bit-and-32-bit-coverage/12 f2adcfd2 reader
 cmap#format-8-mixed-16-bit-and-32-bit-coverage/15 0a991b97 open
 cmap#format-8-mixed-16-bit-and-32-bit-coverage/16 956b56a6 open
-cmap#format-8-mixed-16-bit-and-32-bit-coverage/17 51450c1f reader
+cmap#format-8-mixed-16-bit-and-32-bit-coverage/17 51450c1f open
 cmap#format-8-mixed-16-bit-and-32-bit-coverage/18 036c682f out it asks something of authors, and nothing of who reads what they make
 cmap#format-8-mixed-16-bit-and-32-bit-coverage/19 d59027d0 reader
 cmap#format-8-mixed-16-bit-and-32-bit-coverage/20 ac6934ea reader
@@ -2025,14 +2007,14 @@ colr#color-lines/13 7eea1951 reader
 colr#color-lines/16 d7c63db0 reader
 colr#color-lines/17 afcacdd8 Fonts.Colr.Line.sorted
 colr#color-lines/18 5d0f77c0 Fonts.Colr.Line.sorted, Fonts.Colr.Source.varLine
-colr#color-lines/22 8267f8f3 reader
-colr#color-lines/23 6e84047e reader
+colr#color-lines/22 8267f8f3 open
+colr#color-lines/23 6e84047e open
 colr#color-lines/25 83be1bb0 Fonts.Colr.Line.color
 colr#color-lines/26 ac5ff9d7 Fonts.Colr.Line.color
 colr#color-lines/27 72194546 Fonts.Colr.Line.sorted, Fonts.Colr.Line.color
 colr#color-lines/29 26c1ed7d head
 colr#color-lines/31 f4209e3f reader
-colr#color-lines/33 539f760a reader
+colr#color-lines/33 539f760a open
 colr#color-lines/34 c01d3997 reader
 colr#color-lines/37 7af4e2f7 reader
 colr#color-lines/38 da23300c reader
@@ -2062,7 +2044,6 @@ colr#linear-gradients/17 63db7ae2 reader
 colr#linear-gradients/18 ffe7e29b reader
 colr#linear-gradients/19 c6638432 reader
 colr#linear-gradients/20 cf04a42b reader
-colr#linear-gradients/21 e46431c3 reader
 colr#linear-gradients/23 109e3ce7 reader
 colr#linear-gradients/24 4d8752c7 reader
 colr#linear-gradients/25 486b31f3 head
@@ -2106,10 +2087,10 @@ colr#radial-gradients/47 1e178562 reader
 colr#radial-gradients/48 0ff426f4 reader
 colr#radial-gradients/49 13c5295d reader
 colr#radial-gradients/50 0a3fc7b1 Fonts.Colr.Painting.color
-colr#radial-gradients/51 fab4cee1 reader
+colr#radial-gradients/51 fab4cee1 open
 colr#radial-gradients/52 8a76ebe3 reader
-colr#radial-gradients/53 40b0b59b reader
-colr#radial-gradients/54 ccc34835 reader
+colr#radial-gradients/53 40b0b59b open
+colr#radial-gradients/54 ccc34835 open
 colr#radial-gradients/55 f8407780 reader
 colr#radial-gradients/56 d5c9de79 reader
 colr#radial-gradients/57 f94b61c1 reader
@@ -2118,7 +2099,7 @@ colr#radial-gradients/59 6f502389 reader
 colr#radial-gradients/60 b2a5466e reader
 colr#radial-gradients/61 1f715526 reader
 colr#radial-gradients/62 0d412908 out it asks something of authors, and nothing of who reads what they make
-colr#radial-gradients/65 32e03ee5 reader
+colr#radial-gradients/65 32e03ee5 issue opentype-negative-radii
 colr#radial-gradients/67 59ea9df2 reader
 colr#radial-gradients/69 d07b0419 reader
 colr#radial-gradients/74 6fcd5f27 reader
@@ -2146,13 +2127,13 @@ colr#sweep-gradients/18 27fb9dc4 Fonts.Colr.sweep?
 colr#sweep-gradients/19 fde91a93 reader
 colr#sweep-gradients/20 176eae9c reader
 colr#sweep-gradients/21 3b46b999 reader
-colr#sweep-gradients/22 b65cef1c reader
-colr#sweep-gradients/23 45c7d991 reader
-colr#sweep-gradients/24 be94188e reader
-colr#sweep-gradients/25 ddd0c7cd reader
-colr#sweep-gradients/28 b8fe8a15 reader
-colr#sweep-gradients/33 958cf9da reader
-colr#sweep-gradients/34 c1873637 reader
+colr#sweep-gradients/22 b65cef1c open
+colr#sweep-gradients/23 45c7d991 open
+colr#sweep-gradients/24 be94188e issue opentype-examples-of-gradients
+colr#sweep-gradients/25 ddd0c7cd open
+colr#sweep-gradients/28 b8fe8a15 open
+colr#sweep-gradients/33 958cf9da open
+colr#sweep-gradients/34 c1873637 open
 colr#sweep-gradients/35 7c607c12 reader
 colr#sweep-gradients/36 5bbd9c57 reader
 colr#sweep-gradients/37 5df3629a reader
@@ -2395,7 +2376,6 @@ colr#formats-12-and-13-painttransform-paintvartransform/4 dd73f6c8 out it asks s
 colr#formats-12-and-13-painttransform-paintvartransform/5 22148576 reader
 colr#formats-12-and-13-painttransform-paintvartransform/11 91aed627 reader
 colr#formats-12-and-13-painttransform-paintvartransform/14 344b2224 reader
-colr#formats-12-and-13-painttransform-paintvartransform/15 262b646d reader
 colr#formats-14-and-15-painttranslate-paintvartranslate/2 fa561a49 reader
 colr#formats-14-and-15-painttranslate-paintvartranslate/3 43042b1a reader
 colr#formats-14-and-15-painttranslate-paintvartranslate/4 9f3c652e out it asks something of authors, and nothing of who reads what they make
@@ -2487,7 +2467,7 @@ cpal/Palette_labels_array/1 9d31a94a Fonts.Cpal.PaletteLabels.paletteLabels
 cpal/Palette_labels_array/2 491481b6 Fonts.Cpal.PaletteLabels.paletteLabels
 cpal/Palette_entry_label_array/1 9d31a94a Fonts.Cpal.PaletteEntryLabels.paletteEntryLabels
 cpal/Palette_entry_label_array/2 93a214b1 Fonts.Cpal.PaletteEntryLabels.paletteEntryLabels
-cpal/Palette_types_array_(values)/3 e0cdce29 out it asks something of authors, and nothing of who reads what they make
+cpal/Palette_types_array_(values)/3 e0cdce29 open
 cpal#/2 1e09b02b Fonts.Cpal.Header
 cpal#/4 2bf598ca Fonts.Cpal.ColorRecord
 cpal#/5 a56944e2 reader
@@ -2524,8 +2504,8 @@ cpal#svg-and-cpal/6 b4a94798 reader
 cpal#svg-and-cpal/7 5354972c reader
 cpal#svg-and-cpal/8 4612bccc reader
 cpal#interpolation-of-colors/1 ec1f78e5 reader
-cpal#interpolation-of-colors/4 0bf3078d reader
-cpal#interpolation-of-colors/5 4590cc12 reader
+cpal#interpolation-of-colors/4 0bf3078d issue opentype-examples-of-gradients
+cpal#interpolation-of-colors/5 4590cc12 issue opentype-examples-of-gradients
 cpal#interpolation-of-colors/7 d9dce6f5 head
 cpal#interpolation-of-colors/8 3f1018bb reader
 cpal#interpolation-of-colors/9 e33ac43e reader
@@ -2851,7 +2831,7 @@ eblc/GlyphIdOffsetPair_record/2 baf6027e Fonts.Bitmap.GlyphIdOffsetPair.sbitOffs
 eblc/IndexSubtableFormat5_table/1 a51f3487 Fonts.Bitmap.IndexSubtableFormat5.imageSize
 eblc/IndexSubtableFormat5_table/2 4252d88f Fonts.Bitmap.IndexSubtableFormat5.bigMetrics
 eblc/IndexSubtableFormat5_table/3 2a274f1f Fonts.Bitmap.IndexSubtableFormat5.glyphIdArray
-eblc/Bitmap_flags_enumeration/1 7cedc757 out it asks something of authors, and nothing of who reads what they make
+eblc/Bitmap_flags_enumeration/1 7cedc757 open
 eblc#/1 a55b01ca reader
 eblc#/2 cc194bdf reader
 eblc#/3 e0e28ed5 reader
@@ -2870,7 +2850,7 @@ eblc#table-structure/13 d5e5d074 reader
 eblc#table-structure/14 d2530827 reader
 eblc#table-structure/15 9eaae73c Fonts.Bitmap.SbitLineMetrics
 eblc#table-structure/16 f4c1c7fa reader
-eblc#table-structure/20 18785b6c reader
+eblc#table-structure/20 18785b6c open
 eblc#table-structure/21 f7f6c58e reader
 eblc#table-structure/22 761f62b4 reader
 eblc#table-structure/23 b5cb1db5 head
@@ -2959,7 +2939,7 @@ features_ae#tag-abvf/10 8b92701f Fonts.Script.Khmer.shape
 features_ae#tag-abvf/11 e5b24c7f Fonts.Registry.features, Fonts.Layout.Occasion.isDefault, Fonts.Layout.Occasion.value
 features_ae#tag-abvf/12 1b91f060 reader
 features_ae#tag-abvf/13 ee2ec795 reader
-features_ae#tag-abvf/14 7ca789a0 reader
+features_ae#tag-abvf/14 7ca789a0 open
 features_ae#tag-abvm/2 011175a0 head
 features_ae#tag-abvm/3 491a8a20 reader
 features_ae#tag-abvm/4 8468ba49 reader
@@ -2987,7 +2967,7 @@ features_ae#tag-afrc/4 79f0cbeb reader
 features_ae#tag-afrc/5 01a65168 out it asks something of authors, and nothing of who reads what they make
 features_ae#tag-afrc/8 dbf4faaa Fonts.Registry.features, Fonts.Layout.Occasion.isDefault, Fonts.Layout.Occasion.value
 features_ae#tag-afrc/9 39ac3948 reader
-features_ae#tag-afrc/10 7ca789a0 reader
+features_ae#tag-afrc/10 7ca789a0 open
 features_ae#tag-akhn/2 011175a0 head
 features_ae#tag-akhn/3 dd8329ee reader
 features_ae#tag-akhn/4 942ab8ba reader
@@ -3043,7 +3023,7 @@ features_ae#tag-blws/7 86136175 reader
 features_ae#tag-blws/8 3a4c21cb Fonts.Script.Substitutions.apply, Fonts.Script.valueOf
 features_ae#tag-blws/9 e5b24c7f Fonts.Registry.features, Fonts.Layout.Occasion.isDefault, Fonts.Layout.Occasion.value
 features_ae#tag-blws/10 d1b06219 reader
-features_ae#tag-blws/11 7ca789a0 reader
+features_ae#tag-blws/11 7ca789a0 open
 features_ae#tag-calt/2 8ace6bd7 head
 features_ae#tag-calt/3 0377cfb3 reader
 features_ae#tag-calt/4 59001f8f reader
@@ -3063,7 +3043,7 @@ features_ae#tag-case/9 7b765a15 out it asks something of authors, and nothing of
 features_ae#tag-case/11 755112e4 out it is about a user interface, which no program can see
 features_ae#tag-case/12 59f326bb out it is about a user interface, which no program can see
 features_ae#tag-case/13 c716bf55 reader
-features_ae#tag-case/14 8b2b0643 reader
+features_ae#tag-case/14 8b2b0643 open
 features_ae#tag-ccmp/2 011175a0 head
 features_ae#tag-ccmp/3 81b6e29e reader
 features_ae#tag-ccmp/4 903a2b8b reader
@@ -3389,7 +3369,7 @@ features_fj#tag-haln/6 86136175 reader
 features_fj#tag-haln/7 3a4c21cb Fonts.Script.Substitutions.apply, Fonts.Script.valueOf
 features_fj#tag-haln/8 e5b24c7f Fonts.Registry.features, Fonts.Layout.Occasion.isDefault, Fonts.Layout.Occasion.value
 features_fj#tag-haln/9 d1b06219 reader
-features_fj#tag-haln/10 7ca789a0 reader
+features_fj#tag-haln/10 7ca789a0 open
 features_fj#tag-halt/2 8ace6bd7 head
 features_fj#tag-halt/3 e93d8e05 reader
 features_fj#tag-halt/4 7c1a2dfd reader
@@ -3436,7 +3416,7 @@ features_fj#tag-hlig/6 116e4c7e reader
 features_fj#tag-hlig/7 8fbad007 out it asks something of authors, and nothing of who reads what they make
 features_fj#tag-hlig/9 dbf4faaa Fonts.Registry.features, Fonts.Layout.Occasion.isDefault, Fonts.Layout.Occasion.value
 features_fj#tag-hlig/10 39ac3948 reader
-features_fj#tag-hlig/11 7ca789a0 reader
+features_fj#tag-hlig/11 7ca789a0 open
 features_fj#tag-hngl-deprecated/2 8ace6bd7 head
 features_fj#tag-hngl-deprecated/3 c245940d reader
 features_fj#tag-hngl-deprecated/4 7058dd79 reader
@@ -3609,7 +3589,7 @@ features_ko#tag-ljmo/7 9317b1ad reader
 features_ko#tag-ljmo/8 3a4c21cb Fonts.Script.Substitutions.apply, Fonts.Script.valueOf
 features_ko#tag-ljmo/9 e5b24c7f Fonts.Registry.features, Fonts.Layout.Occasion.isDefault, Fonts.Layout.Occasion.value
 features_ko#tag-ljmo/10 c011c957 reader
-features_ko#tag-ljmo/11 7ca789a0 reader
+features_ko#tag-ljmo/11 7ca789a0 open
 features_ko#tag-lnum/2 bea4fbe9 head
 features_ko#tag-lnum/3 fda72641 reader
 features_ko#tag-lnum/4 109f5c23 reader
@@ -3758,7 +3738,6 @@ features_ko#tag-onum/9 5e4f5690 Fonts.Registry.features, Fonts.Layout.Occasion.i
 features_ko#tag-onum/11 afa65c38 reader
 features_ko#tag-onum/12 22428c6f out it is about a user interface, which no program can see
 features_ko#tag-onum/13 39ac3948 reader
-features_ko#tag-onum/14 132ab2f0 reader
 features_ko#tag-opbd-deprecated/2 8ace6bd7 head
 features_ko#tag-opbd-deprecated/3 6e937f3f reader
 features_ko#tag-opbd-deprecated/4 87919b40 reader
@@ -3858,7 +3837,7 @@ features_pt#tag-pnum/8 c13b2560 out it asks something of authors, and nothing of
 features_pt#tag-pnum/10 dbf4faaa Fonts.Registry.features, Fonts.Layout.Occasion.isDefault, Fonts.Layout.Occasion.value
 features_pt#tag-pnum/11 721af89d out it is about a user interface, which no program can see
 features_pt#tag-pnum/12 39ac3948 reader
-features_pt#tag-pnum/13 a36b5afa reader
+features_pt#tag-pnum/13 a36b5afa open
 features_pt#tag-pref/2 011175a0 head
 features_pt#tag-pref/3 c550bfcd reader
 features_pt#tag-pref/4 53af58d2 reader
@@ -3888,7 +3867,7 @@ features_pt#tag-pres/10 86136175 reader
 features_pt#tag-pres/11 3a4c21cb Fonts.Script.Substitutions.apply, Fonts.Script.valueOf
 features_pt#tag-pres/12 e5b24c7f Fonts.Registry.features, Fonts.Layout.Occasion.isDefault, Fonts.Layout.Occasion.value
 features_pt#tag-pres/13 d1b06219 reader
-features_pt#tag-pres/14 7ca789a0 reader
+features_pt#tag-pres/14 7ca789a0 open
 features_pt#tag-pstf/2 011175a0 head
 features_pt#tag-pstf/3 2b671980 reader
 features_pt#tag-pstf/4 2231b986 reader
@@ -3911,7 +3890,7 @@ features_pt#tag-psts/7 86136175 reader
 features_pt#tag-psts/8 3a4c21cb Fonts.Script.Substitutions.apply, Fonts.Script.valueOf
 features_pt#tag-psts/9 e5b24c7f Fonts.Registry.features, Fonts.Layout.Occasion.isDefault, Fonts.Layout.Occasion.value
 features_pt#tag-psts/10 d1b06219 reader
-features_pt#tag-psts/11 7ca789a0 reader
+features_pt#tag-psts/11 7ca789a0 open
 features_pt#tag-pwid/2 8ace6bd7 head
 features_pt#tag-pwid/3 96f72c32 reader
 features_pt#tag-pwid/4 64b27b82 reader
@@ -4028,7 +4007,7 @@ features_pt#tag-ruby/11 cd78b492 reader
 features_pt#tag-ruby/12 5e4f5690 Fonts.Registry.features, Fonts.Layout.Occasion.isDefault, Fonts.Layout.Occasion.value
 features_pt#tag-ruby/13 3e7dc0d4 out it is about a user interface, which no program can see
 features_pt#tag-ruby/14 4481e049 reader
-features_pt#tag-ruby/15 bd563aee reader
+features_pt#tag-ruby/15 bd563aee open
 features_pt#tag-rvrn/2 011175a0 head
 features_pt#tag-rvrn/3 4411494c reader
 features_pt#tag-rvrn/4 6a5f7f8e reader
@@ -4043,7 +4022,7 @@ features_pt#tag-rvrn/14 bb21fd52 out it asks something of authors, and nothing o
 features_pt#tag-rvrn/15 933a6822 out it asks something of authors, and nothing of who reads what they make
 features_pt#tag-rvrn/19 568e9b0f out it asks something of authors, and nothing of who reads what they make
 features_pt#tag-rvrn/20 3b3fa84a reader
-features_pt#tag-rvrn/25 9d10552d reader
+features_pt#tag-rvrn/25 9d10552d open
 features_pt#tag-rvrn/29 1506e6c2 reader
 features_pt#tag-rvrn/32 1eff3203 Fonts.Registry.features, Fonts.Layout.Occasion.isDefault, Fonts.Layout.Occasion.value
 features_pt#tag-rvrn/33 39ac3948 reader
@@ -4096,12 +4075,12 @@ features_pt#tag-size/36 30120b43 out nothing that a browser or Node does reaches
 features_pt#tag-size/37 641b2530 out nothing that a browser or Node does reaches it
 features_pt#tag-size/39 1ec97236 out nothing that a browser or Node does reaches it
 features_pt#tag-size/40 2305b697 out it asks something of authors, and nothing of who reads what they make
-features_pt#tag-size/42 bc837ab9 out nothing that a browser or Node does reaches it
+features_pt#tag-size/42 bc837ab9 open
 features_pt#tag-size/43 d345f9b8 out nothing that a browser or Node does reaches it
 features_pt#tag-size/44 e45dc913 open
-features_pt#tag-size/45 0e0dfcce out nothing that a browser or Node does reaches it
-features_pt#tag-size/46 054054b7 out nothing that a browser or Node does reaches it
-features_pt#tag-size/47 239d3535 out nothing that a browser or Node does reaches it
+features_pt#tag-size/45 0e0dfcce open
+features_pt#tag-size/46 054054b7 open
+features_pt#tag-size/47 239d3535 open
 features_pt#tag-size/48 e2526fd5 out it is about a user interface, which no program can see
 features_pt#tag-size/49 5a1b25df Fonts.Registry.features, Fonts.Layout.Occasion.isDefault, Fonts.Layout.Occasion.value
 features_pt#tag-size/50 625fdf56 out nothing that a browser or Node does reaches it
@@ -4188,7 +4167,6 @@ features_pt#tag-stch/8 9aef93ed out it asks something of authors, and nothing of
 features_pt#tag-stch/9 e57fbb25 reader
 features_pt#tag-stch/10 65840b60 out it asks something of authors, and nothing of who reads what they make
 features_pt#tag-stch/11 d809d7a4 out it asks something of authors, and nothing of who reads what they make
-features_pt#tag-stch/12 e361777c reader
 features_pt#tag-stch/13 b0e22766 out it asks something of authors, and nothing of who reads what they make
 features_pt#tag-stch/20 44bcd678 Fonts.Script.syriac, Fonts.Layout.stretch, Fonts.Shaping.stretched
 features_pt#tag-stch/21 36466db6 reader
@@ -4240,7 +4218,7 @@ features_pt#tag-tjmo/7 8eed288b reader
 features_pt#tag-tjmo/8 3a4c21cb Fonts.Script.Substitutions.apply, Fonts.Script.valueOf
 features_pt#tag-tjmo/9 44bcd678 Fonts.Registry.features, Fonts.Layout.Occasion.isDefault, Fonts.Layout.Occasion.value
 features_pt#tag-tjmo/10 c011c957 reader
-features_pt#tag-tjmo/11 7ca789a0 reader
+features_pt#tag-tjmo/11 7ca789a0 open
 features_pt#tag-tnam/2 8ace6bd7 head
 features_pt#tag-tnam/3 53737905 reader
 features_pt#tag-tnam/4 b627fa61 reader
@@ -4262,7 +4240,7 @@ features_pt#tag-tnum/8 b2b33826 out it asks something of authors, and nothing of
 features_pt#tag-tnum/10 dbf4faaa Fonts.Registry.features, Fonts.Layout.Occasion.isDefault, Fonts.Layout.Occasion.value
 features_pt#tag-tnum/11 721af89d out it is about a user interface, which no program can see
 features_pt#tag-tnum/12 39ac3948 reader
-features_pt#tag-tnum/13 41a8d7aa reader
+features_pt#tag-tnum/13 41a8d7aa open
 features_pt#tag-trad/2 8ace6bd7 head
 features_pt#tag-trad/3 380356d9 reader
 features_pt#tag-trad/4 3c991899 reader
@@ -4386,7 +4364,7 @@ features_uz#tag-vjmo/7 9317b1ad reader
 features_uz#tag-vjmo/8 3a4c21cb Fonts.Script.Substitutions.apply, Fonts.Script.valueOf
 features_uz#tag-vjmo/9 e5b24c7f Fonts.Registry.features, Fonts.Layout.Occasion.isDefault, Fonts.Layout.Occasion.value
 features_uz#tag-vjmo/10 c011c957 reader
-features_uz#tag-vjmo/11 7ca789a0 reader
+features_uz#tag-vjmo/11 7ca789a0 open
 features_uz#tag-vkna/2 8ace6bd7 head
 features_uz#tag-vkna/3 10a374da reader
 features_uz#tag-vkna/4 54a3ae3c reader
@@ -4522,7 +4500,7 @@ fvar/InstanceRecord/1 aa8d60e4 Fonts.InstanceRecord.subfamilyNameID
 fvar/InstanceRecord/2 e0cdce29 Fonts.InstanceRecord.flags
 fvar/InstanceRecord/3 ce8448bb Fonts.InstanceRecord.coordinates
 fvar/InstanceRecord/4 be86b049 Fonts.InstanceRecord.postScriptNameID
-fvar/VariationAxisRecord_(values)/2 e0cdce29 out it asks something of authors, and nothing of who reads what they make
+fvar/VariationAxisRecord_(values)/2 e0cdce29 open
 fvar#/1 43eb9e08 reader
 fvar#/2 fff0345d reader
 fvar#/3 334d0d60 reader
@@ -4699,7 +4677,7 @@ gdef#overview/59 5d562174 reader
 gdef#overview/60 67d3ff9b reader
 gdef#overview/61 84825927 reader
 gdef#overview/63 feab4168 reader
-gdef#overview/64 15ca4d3e reader
+gdef#overview/64 15ca4d3e open
 gdef#gdef-header/1 6afd5dc2 Fonts.Gdef.Header
 gdef#gdef-header/2 0d0a661b reader
 gdef#gdef-header/3 b94a6e87 Fonts.Gdef.Header
@@ -4708,7 +4686,6 @@ gdef#gdef-header/5 3a3c53b2 Fonts.Gdef.Header
 gdef#gdef-header/6 61db19cb reader
 gdef#glyph-class-definition-table/1 3ac2df92 reader
 gdef#glyph-class-definition-table/4 213e8864 reader
-gdef#glyph-class-definition-table/5 11976756 reader
 gdef#glyph-class-definition-table/6 afdac9bd reader
 gdef#glyph-class-definition-table/7 cee33d85 reader
 gdef#glyph-class-definition-table/8 fc8a9765 reader
@@ -4762,11 +4739,10 @@ glyf/Simple_Glyph_flags/13 e3c07327 reader
 glyf/Simple_Glyph_flags/17 662cc7c3 reader
 glyf/Simple_Glyph_flags/21 9c6dc904 open
 glyf/Simple_Glyph_flags/24 a74e156c reader
-glyf/Simple_Glyph_flags/25 96e0a5fa out it asks something of authors, and nothing of who reads what they make
-glyf/Component_Glyph_flags/4 1544d840 reader
+glyf/Simple_Glyph_flags/25 96e0a5fa open
 glyf/Component_Glyph_flags/13 b47116d3 open
 glyf/Component_Glyph_flags/16 69d63a46 reader
-glyf/Component_Glyph_flags/19 3c0aaeb8 out it asks something of authors, and nothing of who reads what they make
+glyf/Component_Glyph_flags/19 3c0aaeb8 open
 glyf#/1 3823d203 reader
 glyf#/2 6d75f4c9 reader
 glyf#/3 fa054479 reader
@@ -4816,10 +4792,8 @@ glyf#composite-glyph-description/49 0de990d3 reader
 glyf#composite-glyph-description/50 2269041a open
 glyf#composite-glyph-description/52 ec79e10d reader
 glyf#composite-glyph-description/60 f287752a reader
-glyf#composite-glyph-description/61 5074875a reader
 glyf#composite-glyph-description/67 24fa324d reader
 glyf#composite-glyph-description/68 89388cde reader
-glyf#composite-glyph-description/69 9156904e reader
 glyf#composite-glyph-description/75 6a638b04 Fonts.TrueType.Source.offsetOf
 glyf#composite-glyph-description/76 e7fd28c8 Fonts.Rules.ofGlyphs, Fonts.Rules.broken, Fonts.TrueType.Source.offsetOf
 glyphformatcomparison#/2 66207c0d Fonts.Font.outlines, Fonts.Rules.ofOthers
@@ -4944,7 +4918,7 @@ gpos/ValueFormat_flags/5 c7d5cb84 Fonts.Gpos.ValueFormat.X_PLACEMENT_DEVICE
 gpos/ValueFormat_flags/6 02fe70ee Fonts.Gpos.ValueFormat.Y_PLACEMENT_DEVICE
 gpos/ValueFormat_flags/7 d0ac9f47 Fonts.Gpos.ValueFormat.X_ADVANCE_DEVICE
 gpos/ValueFormat_flags/8 06a026ad Fonts.Gpos.ValueFormat.Y_ADVANCE_DEVICE
-gpos/ValueFormat_flags/9 be91fada out it asks something of authors, and nothing of who reads what they make
+gpos/ValueFormat_flags/9 be91fada open
 gpos#overview/1 53b61459 reader
 gpos#overview/2 6fde7456 reader
 gpos#overview/3 c73d2219 reader
@@ -5017,7 +4991,7 @@ gpos#gpos-table-and-opentype-font-variations/17 5d562174 reader
 gpos#gpos-table-and-opentype-font-variations/18 67d3ff9b reader
 gpos#gpos-table-and-opentype-font-variations/19 84825927 reader
 gpos#gpos-table-and-opentype-font-variations/22 b4360b56 reader
-gpos#gpos-table-and-opentype-font-variations/23 15ca4d3e reader
+gpos#gpos-table-and-opentype-font-variations/23 15ca4d3e open
 gpos#gpos-table-organization/1 5f5e957a Fonts.Gpos.Header
 gpos#gpos-table-organization/2 d60f3ba0 reader
 gpos#gpos-table-organization/3 a01cb7d2 reader
@@ -5098,11 +5072,9 @@ gpos#lookup-type-2-subtable-pair-adjustment-positioning/46 08f79aff Fonts.Gpos.P
 gpos#lookup-type-2-subtable-pair-adjustment-positioning/47 172df46d Fonts.Gpos.Class1
 gpos#lookup-type-2-subtable-pair-adjustment-positioning/48 994cc6de Fonts.Gpos.Class1
 gpos#lookup-type-2-subtable-pair-adjustment-positioning/49 3d6d554c reader
-gpos#lookup-type-2-subtable-pair-adjustment-positioning/51 5481472d reader
 gpos#lookup-type-2-subtable-pair-adjustment-positioning/52 1089d4b3 Fonts.Gpos.Class1
 gpos#lookup-type-2-subtable-pair-adjustment-positioning/54 2471af79 Fonts.Gpos.Class2
 gpos#lookup-type-2-subtable-pair-adjustment-positioning/55 4763a4c2 Fonts.Gpos.Class2
-gpos#lookup-type-2-subtable-pair-adjustment-positioning/56 f3283421 reader
 gpos#lookup-type-2-subtable-pair-adjustment-positioning/58 db8bbdc5 reader
 gpos#lookup-type-3-subtable-cursive-attachment-positioning/1 b6eccb5a reader
 gpos#lookup-type-3-subtable-cursive-attachment-positioning/3 92ffa983 reader
@@ -5226,22 +5198,22 @@ gpos#value-record/7 837c099d Fonts.Gpos.ValueRecord
 gpos#value-record/8 369b3c8d Fonts.Gpos.ValueRecord
 gpos#value-record/9 07907268 Fonts.Gpos.ValueRecord
 gpos#value-record/11 2a538f97 reader
-gpos#value-record/12 e9ff50c5 reader
+gpos#value-record/12 e9ff50c5 open
 gpos#value-record/13 f94b75d5 reader
 gpos#value-record/14 869804ca reader
 gpos#value-record/16 14cb87a9 reader
 gpos#value-record/17 b24c00a4 reader
 gpos#value-record/18 6df9e673 reader
 gpos#value-record/19 79cad66b head
-gpos#value-record/20 82bf4845 reader
-gpos#value-record/21 2f4fce17 reader
-gpos#value-record/22 fffbc13e reader
+gpos#value-record/20 82bf4845 Fonts.Gpos.ValueRecord
+gpos#value-record/21 2f4fce17 Fonts.Gpos.ValueRecord
+gpos#value-record/22 fffbc13e Fonts.Gpos.ValueRecord
 gpos#value-record/23 0966b6af Fonts.Gpos.ValueRecord
 gpos#value-record/24 0a7eb1b0 Fonts.Gpos.ValueRecord
-gpos#value-record/25 5353ff81 reader
-gpos#value-record/26 6ea10c1c reader
-gpos#value-record/27 5264049b reader
-gpos#value-record/28 9eebfdd6 reader
+gpos#value-record/25 5353ff81 Fonts.Gpos.ValueRecord
+gpos#value-record/26 6ea10c1c Fonts.Gpos.ValueRecord
+gpos#value-record/27 5264049b Fonts.Gpos.ValueRecord
+gpos#value-record/28 9eebfdd6 Fonts.Gpos.ValueRecord
 gpos#value-record/29 f9bfe7d6 Fonts.Gpos.ValueRecord
 gpos#anchor-table/2 d94bc08d reader
 gpos#anchor-table/6 f799afb7 head
@@ -5272,7 +5244,7 @@ gpos#example-11-contextual-positioning-format-2/6 906656d8 reader
 gpos#example-11-contextual-positioning-format-2/8 a6b8ce30 reader
 gpos#example-12-contextual-positioning-format-3/4 e3c7a8e3 reader
 gpos#example-13-sequencelookup-record/1 847fa3d0 reader
-gpos#example-14-valueformat-and-valuerecord/3 edb05889 reader
+gpos#example-14-valueformat-and-valuerecord/3 edb05889 Fonts.Gpos.ValueRecord
 gsub/GSUB_Header,_version_1.0/1 da8d3a0b Fonts.Gsub.Header.majorVersion
 gsub/GSUB_Header,_version_1.0/2 1f858eda Fonts.Gsub.Header.minorVersion
 gsub/GSUB_Header,_version_1.0/3 a1aaac5f Fonts.Gsub.Header.scriptListOffset
@@ -5439,9 +5411,9 @@ gsub#lookup-type-5-subtable-contextual-substitution/22 a37ce642 open
 gsub#lookup-type-5-subtable-contextual-substitution/23 1ac1ef01 open
 gsub#lookup-type-5-subtable-contextual-substitution/24 eb27f025 head
 gsub#lookup-type-5-subtable-contextual-substitution/26 f41563b6 reader
-gsub#lookup-type-5-subtable-contextual-substitution/27 de246aac reader
-gsub#lookup-type-5-subtable-contextual-substitution/28 ddf79ac4 reader
-gsub#lookup-type-5-subtable-contextual-substitution/29 ad1df508 reader
+gsub#lookup-type-5-subtable-contextual-substitution/27 de246aac open
+gsub#lookup-type-5-subtable-contextual-substitution/28 ddf79ac4 open
+gsub#lookup-type-5-subtable-contextual-substitution/29 ad1df508 open
 gsub#lookup-type-5-subtable-contextual-substitution/31 91d8fff0 reader
 gsub#lookup-type-5-subtable-contextual-substitution/32 a990c490 reader
 gsub#lookup-type-5-subtable-contextual-substitution/33 01678882 head
@@ -5676,7 +5648,7 @@ head#/14 c63e920f reader
 head#/17 4f2ce460 Fonts.Rules.ofHead, Fonts.Rules.broken
 head#/18 075f61e9 open
 head#/19 b2dbbb94 open
-head#/20 0441991f reader
+head#/20 0441991f open
 head#/21 44c5a0f6 open
 head#/24 ab44f990 Fonts.Rules.ofHead, Fonts.Rules.broken
 head#/25 f98fedf3 Fonts.Rules.ofHead, Fonts.Rules.broken
@@ -5957,7 +5929,7 @@ kern/KernSubtableFormat2/3 466a7377 Fonts.Kern.KernSubtableFormat2.rightClassOff
 kern/KernSubtableFormat2/4 77d119b9 Fonts.Kern.KernSubtableFormat2.kerningArrayOffset
 kern/Format_2/1 a8e11e33 Fonts.Kern.KernClassTable.firstGlyph
 kern/Format_2/2 fd47fab3 Fonts.Kern.KernClassTable.nGlyphs
-kern/table_(values)/11 12d064d8 reader
+kern/table_(values)/11 12d064d8 open
 kern#/1 a8bbd302 reader
 kern#/2 0392c1e4 open
 kern#/3 98a3e5a1 reader
@@ -6046,7 +6018,7 @@ ltsh#/16 09e8f3b5 out it asks something of authors, and nothing of who reads wha
 math/MathValueRecord/1 918c732b Fonts.MathTable.MathValueRecord.value
 math/MathValueRecord/2 539d4601 Fonts.MathTable.MathValueRecord.deviceOffset
 math/MathValueRecord/3 a6264a66 Fonts.MathTable.MathValueRecord.deviceOffset
-math/MathValueRecord/4 3b2587b9 reader
+math/MathValueRecord/4 3b2587b9 open
 math/MATH_Header/1 379b21a0 Fonts.MathTable.Header.majorVersion
 math/MATH_Header/2 7e4747a9 Fonts.MathTable.Header.minorVersion
 math/MATH_Header/3 51a46c85 Fonts.MathTable.Header.mathConstantsOffset
@@ -6157,8 +6129,7 @@ math#mathvaluerecord/11 de29dcef reader
 math#mathvaluerecord/12 2fc0522c reader
 math#mathvaluerecord/15 5fdab5a5 reader
 math#mathvaluerecord/16 469702ba out it asks something of authors, and nothing of who reads what they make
-math#mathvaluerecord/17 0b87da99 reader
-math#mathvaluerecord/18 e43db58f reader
+math#mathvaluerecord/18 e43db58f open
 math#coverage-table/1 7d9aaf47 reader
 math#math-header/1 0eea12ea Fonts.MathTable.Header
 math#math-header/2 b415947d Fonts.MathTable.Header
@@ -6169,7 +6140,6 @@ math#mathconstants-table/2 01ecde4d reader
 math#mathconstants-table/3 8a29e999 reader
 math#mathconstants-table/4 23f38543 reader
 math#mathconstants-table/5 ba0883dc reader
-math#mathconstants-table/6 a6dcd4b5 reader
 math#mathconstants-table/9 3fc31d86 head
 math#mathconstants-table/10 298113d8 reader
 math#mathconstants-table/11 099ec186 reader
@@ -6201,7 +6171,6 @@ math#mathtopaccentattachment-table/2 c436cd57 head
 math#mathtopaccentattachment-table/3 68f0d3f6 Fonts.MathTable.MathTopAccentAttachment
 math#mathtopaccentattachment-table/5 4817edcc Fonts.MathTable.MathItalicsCorrectionInfo
 math#mathtopaccentattachment-table/6 09c9e2f6 Fonts.MathTable.MathTopAccentAttachment
-math#mathtopaccentattachment-table/9 bdfb51dd reader
 math#extendedshapecoverage-table/3 c15b1e22 reader
 math#extendedshapecoverage-table/5 3a3a6c5d reader
 math#extendedshapecoverage-table/6 f8659cbd reader
@@ -6257,8 +6226,8 @@ math#glyphassembly-table/14 2328b720 out it asks something of authors, and nothi
 math#glyphassembly-table/15 79da5eae Fonts.MathTable.GlyphPart
 math#glyphassembly-table/17 a2dea5f4 Fonts.MathTable.GlyphPart
 math#glyphassembly-table/19 26c97788 reader
-math#glyphassembly-table/26 9d966051 reader
-math#glyphassembly-table/27 6e930388 reader
+math#glyphassembly-table/26 9d966051 choice
+math#glyphassembly-table/27 6e930388 choice
 math#opentype-layout-tags-used-with-the-math-table/1 ec9e3a02 reader
 math#opentype-layout-tags-used-with-the-math-table/2 6f4bfd65 reader
 math#opentype-layout-tags-used-with-the-math-table/7 e32c10b6 Fonts.MathTable.formFeatures, Fonts.MathTable.scriptScale
@@ -6578,7 +6547,7 @@ name/Name_IDs/95 b915926a out it is about a user interface, which no program can
 name/Name_IDs/96 802de6ce open
 name/Name_IDs/97 fef92c51 open
 name/Name_IDs/98 76bd6a89 open
-name/Name_IDs/99 3b519cae reader
+name/Name_IDs/99 3b519cae open
 name/Name_IDs/100 d3999490 open
 name/Name_IDs/102 f2f676ec reader
 name/Name_IDs/103 c40280ab reader
@@ -6650,7 +6619,6 @@ name#unicode-platform-platform-id--0/5 f7c922b1 reader
 name#unicode-platform-platform-id--0/6 b754a02b reader
 name#unicode-platform-platform-id--0/7 7e8ce039 reader
 name#unicode-platform-platform-id--0/8 d680f4ed reader
-name#unicode-platform-platform-id--0/9 b684c496 reader
 name#unicode-platform-platform-id--0/10 760e53d4 Fonts.Rules.ofNames, Fonts.Rules.broken
 name#macintosh-encoding-ids-script-manager-codes/1 79eff53d head
 name#macintosh-encoding-ids-script-manager-codes/2 e469e2f8 open
@@ -6860,7 +6828,7 @@ os2#stypoascender/6 6d3b42a5 reader
 os2#stypoascender/9 e4a3ae83 reader
 os2#stypoascender/10 526183ed reader
 os2#stypoascender/11 cbbe6b97 out it asks something of authors, and nothing of who reads what they make
-os2#stypoascender/12 27d2246c out it asks something of authors, and nothing of who reads what they make
+os2#stypoascender/12 27d2246c open
 os2#stypoascender/13 50043656 Fonts.Base.ideographicEmBox?
 os2#stypoascender/14 78070a3a reader
 os2#stypoascender/15 79883a1e reader
@@ -6872,7 +6840,7 @@ os2#stypodescender/6 6d3b42a5 reader
 os2#stypodescender/9 e4a3ae83 reader
 os2#stypodescender/10 526183ed reader
 os2#stypodescender/11 cbbe6b97 out it asks something of authors, and nothing of who reads what they make
-os2#stypodescender/12 b302cacc out it asks something of authors, and nothing of who reads what they make
+os2#stypodescender/12 b302cacc open
 os2#stypodescender/13 d78d7e5e Fonts.Base.ideographicEmBox?
 os2#stypodescender/14 78070a3a reader
 os2#stypodescender/15 79883a1e reader
@@ -6887,10 +6855,9 @@ os2#uswinascent/2 2e4b406f Fonts.Os2Typo.usWinAscent
 os2#uswinascent/4 a8febd39 reader
 os2#uswinascent/5 32c0b582 reader
 os2#uswinascent/6 9ffae436 reader
-os2#uswinascent/7 749c6417 reader
 os2#uswinascent/8 cbb1d364 Fonts.Rules.ofOs2, Fonts.Rules.broken
 os2#uswinascent/9 cab90f50 reader
-os2#uswinascent/10 e0053134 reader
+os2#uswinascent/10 e0053134 open
 os2#uswinascent/11 9176eafe reader
 os2#uswinascent/12 5e6e636d Fonts.Metrics.lines
 os2#uswinascent/13 a509dd8a Fonts.Metrics.lines
@@ -6905,10 +6872,9 @@ os2#uswindescent/4 bf9b4ee3 reader
 os2#uswindescent/5 32c0b582 reader
 os2#uswindescent/6 4cb3ae85 reader
 os2#uswindescent/8 baa73918 reader
-os2#uswindescent/9 d33dc336 reader
 os2#uswindescent/10 fa57124c Fonts.Rules.ofOs2, Fonts.Rules.broken
 os2#uswindescent/11 cab90f50 reader
-os2#uswindescent/12 e0053134 reader
+os2#uswindescent/12 e0053134 open
 os2#uswindescent/13 9176eafe reader
 os2#uswindescent/14 5e6e636d Fonts.Metrics.lines
 os2#uswindescent/15 a509dd8a Fonts.Metrics.lines
@@ -7134,7 +7100,7 @@ otvarcommonformats/ItemVariationData_subtable/3 0f53f9e1 Fonts.ItemVariationData
 otvarcommonformats/ItemVariationData_subtable/4 081c951f Fonts.ItemVariationData.regionIndexes
 otvarcommonformats/Tuple_Variation_Store_Header/1 8ef4542b Fonts.TupleVariationCount.SHARED_POINT_NUMBERS
 otvarcommonformats/Tuple_Variation_Store_Header/2 bc0fa4b3 Fonts.TupleVariationCount.SHARED_POINT_NUMBERS
-otvarcommonformats/Tuple_Variation_Store_Header/3 e0cdce29 out it asks something of authors, and nothing of who reads what they make
+otvarcommonformats/Tuple_Variation_Store_Header/3 e0cdce29 open
 otvarcommonformats/Tuple_Variation_Store_Header/4 a2e95d08 Fonts.TupleVariationCount.COUNT_MASK
 otvarcommonformats/tupleIndex_format/1 e2a9ba99 Fonts.TupleIndex.EMBEDDED_PEAK_TUPLE
 otvarcommonformats/tupleIndex_format/2 1fe9e31f Fonts.TupleIndex.EMBEDDED_PEAK_TUPLE
@@ -7142,7 +7108,7 @@ otvarcommonformats/tupleIndex_format/4 f68e0091 Fonts.TupleIndex.INTERMEDIATE_RE
 otvarcommonformats/tupleIndex_format/5 01fb36f4 Fonts.TupleIndex.INTERMEDIATE_REGION
 otvarcommonformats/tupleIndex_format/6 c6f771dc Fonts.TupleIndex.PRIVATE_POINT_NUMBERS
 otvarcommonformats/tupleIndex_format/7 c35aeb66 Fonts.TupleIndex.PRIVATE_POINT_NUMBERS
-otvarcommonformats/tupleIndex_format/8 994d5e99 out it asks something of authors, and nothing of who reads what they make
+otvarcommonformats/tupleIndex_format/8 994d5e99 open
 otvarcommonformats/tupleIndex_format/9 86154bc2 Fonts.TupleIndex.TUPLE_INDEX_MASK
 otvarcommonformats/Packed_“Point”_Numbers/1 39168d4e Fonts.PointRun.POINTS_ARE_WORDS
 otvarcommonformats/Packed_“Point”_Numbers/2 266a2c6a Fonts.PointRun.POINTS_ARE_WORDS
@@ -7153,7 +7119,7 @@ otvarcommonformats/Packed_Deltas/3 20cb6a37 Fonts.DeltaRun.DELTAS_ARE_WORDS
 otvarcommonformats/Packed_Deltas/4 2184389f Fonts.DeltaRun.DELTA_RUN_COUNT_MASK
 otvarcommonformats/entryFormat_field_masks/1 20f90253 Fonts.EntryFormat.INNER_INDEX_BIT_COUNT_MASK
 otvarcommonformats/entryFormat_field_masks/2 e47e6806 Fonts.EntryFormat.MAP_ENTRY_SIZE_MASK
-otvarcommonformats/entryFormat_field_masks/3 e0cdce29 out it asks something of authors, and nothing of who reads what they make
+otvarcommonformats/entryFormat_field_masks/3 e0cdce29 open
 otvarcommonformats/Item_Variation_Store_Header_and_Item_Variation_Data_Subtables/1 786b3203 Fonts.WordDeltaCount.LONG_WORDS
 otvarcommonformats#/1 eab1e3b7 reader
 otvarcommonformats#/2 7d0d4251 reader
@@ -7161,8 +7127,8 @@ otvarcommonformats#/3 e41a22db reader
 otvarcommonformats#overview/1 134e6339 reader
 otvarcommonformats#overview/2 4e6ff604 reader
 otvarcommonformats#overview/3 d9232c6c reader
-otvarcommonformats#overview/6 1fc22caf reader
-otvarcommonformats#overview/7 ec235bee reader
+otvarcommonformats#overview/6 1fc22caf open
+otvarcommonformats#overview/7 ec235bee open
 otvarcommonformats#overview/18 0bc8fc46 reader
 otvarcommonformats#overview/19 5adc7879 reader
 otvarcommonformats#overview/20 3003eb74 reader
@@ -7228,9 +7194,7 @@ otvarcommonformats#packed-point-numbers/3 b6300493 reader
 otvarcommonformats#packed-point-numbers/7 be3f408e reader
 otvarcommonformats#packed-point-numbers/9 cb3f795d reader
 otvarcommonformats#packed-point-numbers/13 62fc7163 reader
-otvarcommonformats#packed-point-numbers/21 27401d13 reader
 otvarcommonformats#packed-point-numbers/28 aeecdadc head
-otvarcommonformats#packed-point-numbers/34 79d274f9 reader
 otvarcommonformats#packed-point-numbers/36 29afc92f Fonts.TrueType.glyphDeltas
 otvarcommonformats#packed-deltas/2 7fb3bdd2 reader
 otvarcommonformats#packed-deltas/3 0c6290be reader
@@ -7457,14 +7421,14 @@ otvaroverview#variation-data/34 c6100028 reader
 otvaroverview#variation-data/35 bff74ee9 reader
 otvaroverview#variation-data/36 cd84e7a4 reader
 otvaroverview#variation-data/37 e9ce05f5 reader
-otvaroverview#variation-data/38 72d11a37 reader
+otvaroverview#variation-data/38 72d11a37 open
 otvaroverview#variation-data/41 e8255e62 reader
 otvaroverview#variation-data/46 a955e52b reader
 otvaroverview#variation-data/47 f5e9e851 reader
 otvaroverview#variation-data/51 715276bc reader
 otvaroverview#variation-data/54 0adc9af2 reader
 otvaroverview#variation-data/55 be443707 reader
-otvaroverview#variation-data/68 fda4bbb1 reader
+otvaroverview#variation-data/68 fda4bbb1 open
 otvaroverview#variation-data/70 630eb753 reader
 otvaroverview#variation-data/72 ad3f2904 reader
 otvaroverview#variation-data/73 847a5738 reader
@@ -7539,9 +7503,9 @@ otvaroverview#algorithm-for-interpolation-of-instance-values/20 5202053a reader
 otvaroverview#algorithm-for-interpolation-of-instance-values/21 520c0e90 reader
 otvaroverview#algorithm-for-interpolation-of-instance-values/22 4dde38d3 reader
 otvaroverview#algorithm-for-interpolation-of-instance-values/24 296dccff reader
-otvaroverview#algorithm-for-interpolation-of-instance-values/27 beb1bee3 reader
+otvaroverview#algorithm-for-interpolation-of-instance-values/27 beb1bee3 open
 otvaroverview#algorithm-for-interpolation-of-instance-values/28 aa2ae607 reader
-otvaroverview#algorithm-for-interpolation-of-instance-values/29 a512741f reader
+otvaroverview#algorithm-for-interpolation-of-instance-values/29 a512741f open
 otvaroverview#algorithm-for-interpolation-of-instance-values/31 ae037beb reader
 otvaroverview#algorithm-for-interpolation-of-instance-values/33 8dc50172 head
 otvaroverview#algorithm-for-interpolation-of-instance-values/41 90e6fa38 head
@@ -7711,7 +7675,6 @@ post/Version_2.5/2 cd0e5260 Fonts.Post.PostOffsets.offset
 post#overview/1 0e3ff515 reader
 post#overview/2 967d9e5a reader
 post#overview/3 c5e74d65 reader
-post#overview/4 98406033 reader
 post#overview/5 7f4ae04c reader
 post#overview/6 9727adbb Fonts.Rules.ofNames, Fonts.Rules.broken
 post#header/1 52038b56 head
@@ -7725,8 +7688,7 @@ post#header/8 46a3e74d reader
 post#header/9 8d8b5beb reader
 post#header/10 087dec4f reader
 post#header/12 6035c2c7 head
-post#header/13 5b5b78f3 reader
-post#version-10/1 3b303daf reader
+post#version-10/1 3b303daf open
 post#version-20/4 34d6a25a head
 post#version-20/15 7c8300bc open
 post#version-20/16 55ddf847 open
@@ -7941,8 +7903,8 @@ sbix#strikes/14 9e64c9f1 reader
 sbix#strikes/15 203e8ddf reader
 sbix#strikes/16 9524dee9 reader
 sbix#glyph-data/1 2ac2e748 head
-sbix#glyph-data/12 10a75840 reader
-sbix#glyph-data/13 720c24e6 reader
+sbix#glyph-data/12 10a75840 open
+sbix#glyph-data/13 720c24e6 open
 script-arabic#/1 1344be5c reader
 script-arabic#glossary/1 949a6749 head
 script-arabic#glossary/2 b76c8872 reader
@@ -11666,7 +11628,7 @@ stat/AxisValueFormat4/4 64c1a04a Fonts.Stat.AxisValueFormat4.valueNameID
 stat/AxisValueFormat4/5 3f8853f8 Fonts.Stat.AxisValueFormat4.axisValues
 stat/AxisValue_record/1 62e229f6 Fonts.Stat.AxisValue.axisIndex
 stat/AxisValue_record/3 10ea54ec Fonts.Stat.AxisValue.value
-stat/Flags/5 0bcd177d out it asks something of authors, and nothing of who reads what they make
+stat/Flags/5 0bcd177d open
 stat#/1 30585db3 reader
 stat#/2 1a810bd1 reader
 stat#/3 7977b74b reader
@@ -11699,7 +11661,6 @@ stat#alternate-font-family-models/3 91a38f5b Fonts.Font.styleName?
 stat#alternate-font-family-models/4 bb18a52e reader
 stat#alternate-font-family-models/5 7c107f69 reader
 stat#alternate-font-family-models/6 15c74a7a reader
-stat#alternate-font-family-models/9 6fc3a4ac reader
 stat#alternate-font-family-models/10 b271d847 reader
 stat#alternate-font-family-models/14 df8f7c85 reader
 stat#alternate-font-family-models/15 8282fb74 reader
@@ -11712,7 +11673,7 @@ stat#alternate-font-family-models/28 0a2af619 reader
 stat#alternate-font-family-models/32 13aa2f0f reader
 stat#style-attributes-header/1 02ea23fa head
 stat#style-attributes-header/2 6bb1cfc1 Fonts.Stat.Header
-stat#style-attributes-header/3 49218c6d reader
+stat#style-attributes-header/3 49218c6d open
 stat#style-attributes-header/4 862fd10d Fonts.Stat.Header
 stat#style-attributes-header/5 077782d6 Fonts.Stat.Header
 stat#style-attributes-header/10 77c88826 head
@@ -11784,9 +11745,7 @@ stat#axis-value-tables/46 e713389a Fonts.Rules.ofStat, Fonts.Rules.broken
 stat#axis-value-tables/47 94edd6b5 Fonts.Rules.ofStat, Fonts.Rules.broken
 stat#axis-value-tables/48 c4f47df2 Fonts.Rules.ofStat, Fonts.Rules.broken
 stat#axis-value-tables/49 77372b93 Fonts.Rules.ofStat, Fonts.Rules.broken
-stat#axis-value-tables/50 46ea9da0 reader
 stat#axis-value-tables/51 948ce499 Fonts.Rules.ofStat, Fonts.Rules.broken
-stat#axis-value-tables/52 41dfc10d reader
 stat#axis-value-tables/53 d04d922c Fonts.Rules.ofStat, Fonts.Rules.broken
 stat#axis-value-table-format-1/1 d95e638c head
 stat#axis-value-table-format-2/1 3af5274b head
@@ -11804,12 +11763,10 @@ stat#axis-value-table-format-4/1 993d76f1 head
 stat#axis-value-table-format-4/2 c0443315 Fonts.Rules.ofStat, Fonts.Rules.broken
 stat#axis-value-table-format-4/3 287cdc18 head
 stat#axis-value-table-format-4/4 e675e248 Fonts.Rules.ofStat, Fonts.Rules.broken
-stat#axis-value-table-format-4/5 6dea8448 reader
 stat#flags/1 0b2b2955 head
 stat#flags/3 1519e006 out it asks something of authors, and nothing of who reads what they make
 stat#flags/4 98d16437 out it asks something of authors, and nothing of who reads what they make
 stat#flags/8 9cc80872 reader
-stat#flags/9 8e22a157 reader
 stat#flags/10 f13725a4 out it asks something of authors, and nothing of who reads what they make
 stat#flags/12 15de9ce1 reader
 stat#flags/13 5efea8c2 reader
@@ -11899,7 +11856,7 @@ svg#document-encoding-and-format/4 76332f1d Fonts.Svg.isCompressed
 svg#document-encoding-and-format/6 7d0595ae Fonts.Svg.text
 svg#document-encoding-and-format/7 93f2201e reader
 svg#document-encoding-and-format/8 62de6f78 reader
-svg#document-encoding-and-format/9 9a5fe3ef reader
+svg#document-encoding-and-format/9 9a5fe3ef open
 svg#document-encoding-and-format/10 56c44e74 reader
 svg#document-encoding-and-format/11 be3b4154 out it asks something of authors, and nothing of who reads what they make
 svg#document-encoding-and-format/12 e80b1e72 reader
@@ -11909,7 +11866,7 @@ svg#document-encoding-and-format/15 3dd88cf5 out it asks something of authors, a
 svg#document-encoding-and-format/16 3fbb09a4 out it asks something of authors, and nothing of who reads what they make
 svg#document-encoding-and-format/17 7c90b0d3 out it asks something of authors, and nothing of who reads what they make
 svg#document-encoding-and-format/18 3b326113 out it asks something of authors, and nothing of who reads what they make
-svg#svg-capability-requirements-and-restrictions/1 1eab507c reader
+svg#svg-capability-requirements-and-restrictions/1 1eab507c open
 svg#svg-capability-requirements-and-restrictions/2 7d158a9f reader
 svg#svg-capability-requirements-and-restrictions/3 2cb9baca out it asks something of authors, and nothing of who reads what they make
 svg#svg-capability-requirements-and-restrictions/4 38adf716 out it asks something of authors, and nothing of who reads what they make
@@ -11922,20 +11879,20 @@ svg#svg-capability-requirements-and-restrictions/16 ccc6c4d0 open
 svg#svg-capability-requirements-and-restrictions/19 98633807 reader
 svg#svg-capability-requirements-and-restrictions/20 530874c1 out it asks something of authors, and nothing of who reads what they make
 svg#svg-capability-requirements-and-restrictions/21 1e136177 out it asks something of authors, and nothing of who reads what they make
-svg#svg-capability-requirements-and-restrictions/22 90dce088 reader
-svg#svg-capability-requirements-and-restrictions/23 afcd2e33 reader
-svg#svg-capability-requirements-and-restrictions/24 378b5d99 reader
-svg#svg-capability-requirements-and-restrictions/25 7bb4d2ee reader
-svg#svg-capability-requirements-and-restrictions/26 44e1e2e8 reader
-svg#svg-capability-requirements-and-restrictions/27 4ada0aa0 reader
-svg#svg-capability-requirements-and-restrictions/28 87fb10e2 reader
-svg#svg-capability-requirements-and-restrictions/29 5669d66c reader
-svg#svg-capability-requirements-and-restrictions/30 e4d73778 reader
-svg#svg-capability-requirements-and-restrictions/31 3dc5afb6 reader
-svg#svg-capability-requirements-and-restrictions/32 f09518b4 reader
-svg#svg-capability-requirements-and-restrictions/33 25f68fef reader
-svg#svg-capability-requirements-and-restrictions/34 2d0aaeaf reader
-svg#svg-capability-requirements-and-restrictions/35 b41ad036 reader
+svg#svg-capability-requirements-and-restrictions/22 90dce088 open
+svg#svg-capability-requirements-and-restrictions/23 afcd2e33 open
+svg#svg-capability-requirements-and-restrictions/24 378b5d99 open
+svg#svg-capability-requirements-and-restrictions/25 7bb4d2ee open
+svg#svg-capability-requirements-and-restrictions/26 44e1e2e8 open
+svg#svg-capability-requirements-and-restrictions/27 4ada0aa0 open
+svg#svg-capability-requirements-and-restrictions/28 87fb10e2 open
+svg#svg-capability-requirements-and-restrictions/29 5669d66c open
+svg#svg-capability-requirements-and-restrictions/30 e4d73778 open
+svg#svg-capability-requirements-and-restrictions/31 3dc5afb6 open
+svg#svg-capability-requirements-and-restrictions/32 f09518b4 open
+svg#svg-capability-requirements-and-restrictions/33 25f68fef open
+svg#svg-capability-requirements-and-restrictions/34 2d0aaeaf open
+svg#svg-capability-requirements-and-restrictions/35 b41ad036 open
 svg#svg-capability-requirements-and-restrictions/36 a8e5e352 out it asks something of authors, and nothing of who reads what they make
 svg#svg-capability-requirements-and-restrictions/37 de889de3 out it asks something of authors, and nothing of who reads what they make
 svg#svg-capability-requirements-and-restrictions/38 09a9c60b out it asks something of authors, and nothing of who reads what they make
@@ -11943,15 +11900,14 @@ svg#svg-capability-requirements-and-restrictions/39 8d81648c reader
 svg#svg-capability-requirements-and-restrictions/40 0dd2fb29 Fonts.Svg.customProperties
 svg#svg-capability-requirements-and-restrictions/41 83da6a2d out it asks something of authors, and nothing of who reads what they make
 svg#svg-capability-requirements-and-restrictions/42 bfbf9a4a reader
-svg#svg-capability-requirements-and-restrictions/43 a56b213a reader
-svg#svg-capability-requirements-and-restrictions/44 cdf2f9b0 reader
+svg#svg-capability-requirements-and-restrictions/43 a56b213a open
+svg#svg-capability-requirements-and-restrictions/44 cdf2f9b0 open
 svg#color-and-color-palettes/1 ff2c2be6 reader
 svg#color-and-color-palettes/2 c8449ba3 reader
 svg#color-and-color-palettes/3 78c59e73 reader
-svg#colors/1 66021c81 reader
-svg#colors/2 a837cf6a reader
+svg#colors/1 66021c81 open
+svg#colors/2 a837cf6a open
 svg#colors/3 cfd3dc90 Fonts.Svg.isSupportedColor, Fonts.Svg.systemColors
-svg#colors/4 1298d86d reader
 svg#colors/6 1c334bf7 reader
 svg#colors/7 9f057946 Fonts.Svg.properties
 svg#colors/8 6f45d0ff Fonts.Svg.properties
@@ -11965,26 +11921,26 @@ svg#color-palettes/6 eacce74e Fonts.Svg.properties
 svg#color-palettes/7 b69ca854 out it asks something of authors, and nothing of who reads what they make
 svg#color-palettes/8 84d3cb72 out it asks something of authors, and nothing of who reads what they make
 svg#color-palettes/9 c3dc8946 out it asks something of authors, and nothing of who reads what they make
-svg#color-palettes/10 83d3685e reader
+svg#color-palettes/10 83d3685e open
 svg#color-palettes/11 df52d6e2 reader
 svg#color-palettes/13 fcc93be4 Fonts.Svg.customProperties
 svg#color-palettes/14 b9cb1d2e Fonts.Svg.customProperties
 svg#color-palettes/15 0fc5afb0 Fonts.Svg.defaultPalette
 svg#color-palettes/17 71dd54c4 Fonts.Svg.colorNames, Fonts.Svg.properties
 svg#color-palettes/18 7f67dca2 Fonts.Svg.colorNames
-svg#color-palettes/20 29abaa40 reader
-svg#color-palettes/21 eb30672b reader
-svg#color-palettes/23 2107f4a8 reader
-svg#color-palettes/24 22622831 reader
+svg#color-palettes/20 29abaa40 open
+svg#color-palettes/21 eb30672b open
+svg#color-palettes/23 2107f4a8 open
+svg#color-palettes/24 22622831 open
 svg#color-palettes/27 472b0848 reader
 svg#color-palettes/30 a0a14233 Fonts.Svg.customProperties
 svg#glyph-identifiers/1 4e8a05a7 reader
 svg#glyph-identifiers/2 f91b01c3 out it asks something of authors, and nothing of who reads what they make
-svg#glyph-identifiers/4 531ba4dc reader
-svg#glyph-identifiers/5 e8aa7495 reader
-svg#glyph-identifiers/6 db54f9ee reader
+svg#glyph-identifiers/4 531ba4dc open
+svg#glyph-identifiers/5 e8aa7495 open
+svg#glyph-identifiers/6 db54f9ee open
 svg#glyph-identifiers/10 3a0a65b1 Fonts.Svg.Drawing, Fonts.Svg.drawing?
-svg#glyph-identifiers/11 1689bb60 reader
+svg#glyph-identifiers/11 1689bb60 open
 svg#glyph-identifiers/13 21cb092d reader
 svg#glyph-identifiers/14 3c8c0c96 Fonts.Svg.Drawing
 svg#glyph-semantics-and-text-layout-processing/2 1df2e23e out it asks something of authors, and nothing of who reads what they make
@@ -12006,7 +11962,7 @@ svg#animations/1 d3339c5c reader
 svg#animations/2 9be5f071 out it asks something of authors, and nothing of who reads what they make
 svg#animations/3 70ce27e4 reader
 svg#animations/4 5a6642fe reader
-svg#animations/5 1d72c701 reader
+svg#animations/5 1d72c701 open
 svg#animations/7 1875106e out it asks something of authors, and nothing of who reads what they make
 svg#svg-glyph-examples/1 5b10db59 reader
 svg#svg-glyph-examples/2 59d70a51 reader
@@ -12037,8 +11993,8 @@ svg#example-4-common-elements-shared-across-glyphs-in-same-svg-doc/7 674c5bed re
 svg#example-4-common-elements-shared-across-glyphs-in-same-svg-doc/8 4b9cdbba open
 svg#example-4-common-elements-shared-across-glyphs-in-same-svg-doc/9 d7dd101e reader
 svg#example-4-common-elements-shared-across-glyphs-in-same-svg-doc/10 b4111863 reader
-svg#example-5-specifying-currentcolor-in-glyphs/1 38373596 reader
-svg#example-5-specifying-currentcolor-in-glyphs/2 e01e9b80 reader
+svg#example-5-specifying-currentcolor-in-glyphs/1 38373596 open
+svg#example-5-specifying-currentcolor-in-glyphs/2 e01e9b80 open
 svg#example-5-specifying-currentcolor-in-glyphs/3 67493b98 reader
 svg#example-5-specifying-currentcolor-in-glyphs/4 aea92f89 open
 svg#example-5-specifying-currentcolor-in-glyphs/5 072c6c3b reader
@@ -12046,11 +12002,11 @@ svg#example-5-specifying-currentcolor-in-glyphs/6 151fab0e reader
 svg#example-6-specifying-color-palette-variables-in-glyphs/1 432588b0 reader
 svg#example-6-specifying-color-palette-variables-in-glyphs/2 241d1914 reader
 svg#example-6-specifying-color-palette-variables-in-glyphs/3 46f0effa reader
-svg#example-6-specifying-color-palette-variables-in-glyphs/4 933ab435 reader
-svg#example-6-specifying-color-palette-variables-in-glyphs/5 4062713b reader
-svg#example-6-specifying-color-palette-variables-in-glyphs/6 7f9a17d3 reader
-svg#example-6-specifying-color-palette-variables-in-glyphs/7 2637c09b reader
-svg#example-6-specifying-color-palette-variables-in-glyphs/8 d8c7bbe0 reader
+svg#example-6-specifying-color-palette-variables-in-glyphs/4 933ab435 open
+svg#example-6-specifying-color-palette-variables-in-glyphs/5 4062713b open
+svg#example-6-specifying-color-palette-variables-in-glyphs/6 7f9a17d3 open
+svg#example-6-specifying-color-palette-variables-in-glyphs/7 2637c09b open
+svg#example-6-specifying-color-palette-variables-in-glyphs/8 d8c7bbe0 open
 svg#example-6-specifying-color-palette-variables-in-glyphs/9 8b6ceb7c reader
 svg#example-6-specifying-color-palette-variables-in-glyphs/10 961c5ff9 reader
 svg#example-6-specifying-color-palette-variables-in-glyphs/11 20b8fe48 reader
@@ -12058,18 +12014,18 @@ svg#example-6-specifying-color-palette-variables-in-glyphs/12 67463d3f reader
 svg#example-6-specifying-color-palette-variables-in-glyphs/13 5c4b75d6 open
 svg#example-6-specifying-color-palette-variables-in-glyphs/14 44342bcf reader
 svg#example-6-specifying-color-palette-variables-in-glyphs/15 6e60cc9b reader
-svg#example-6-specifying-color-palette-variables-in-glyphs/16 adf8240f reader
-svg#example-6-specifying-color-palette-variables-in-glyphs/17 81f9a3b9 reader
-svg#example-6-specifying-color-palette-variables-in-glyphs/18 2de34990 reader
-svg#example-6-specifying-color-palette-variables-in-glyphs/19 3ff85ce7 reader
-svg#example-6-specifying-color-palette-variables-in-glyphs/20 07a33405 reader
-svg#example-6-specifying-color-palette-variables-in-glyphs/21 9e4e4d88 reader
-svg#example-6-specifying-color-palette-variables-in-glyphs/22 151afc82 reader
-svg#example-6-specifying-color-palette-variables-in-glyphs/23 bd194197 reader
+svg#example-6-specifying-color-palette-variables-in-glyphs/16 adf8240f open
+svg#example-6-specifying-color-palette-variables-in-glyphs/17 81f9a3b9 open
+svg#example-6-specifying-color-palette-variables-in-glyphs/18 2de34990 open
+svg#example-6-specifying-color-palette-variables-in-glyphs/19 3ff85ce7 open
+svg#example-6-specifying-color-palette-variables-in-glyphs/20 07a33405 open
+svg#example-6-specifying-color-palette-variables-in-glyphs/21 9e4e4d88 open
+svg#example-6-specifying-color-palette-variables-in-glyphs/22 151afc82 open
+svg#example-6-specifying-color-palette-variables-in-glyphs/23 bd194197 open
 svg#example-7-embedding-a-png-in-an-svg-glyph/1 186d689e reader
 svg#example-7-embedding-a-png-in-an-svg-glyph/2 56c6fa61 reader
 svg#example-7-embedding-a-png-in-an-svg-glyph/3 67440402 reader
-svg#example-7-embedding-a-png-in-an-svg-glyph/4 c8748222 reader
+svg#example-7-embedding-a-png-in-an-svg-glyph/4 c8748222 open
 svg#example-7-embedding-a-png-in-an-svg-glyph/5 86041434 reader
 svg#example-7-embedding-a-png-in-an-svg-glyph/6 89eb4757 reader
 tt_graphics_state#/1 32d2d972 head
@@ -12111,8 +12067,6 @@ tt_instructing_glyphs#determining-distances/35 1220febe reader
 tt_instructing_glyphs#determining-distances/40 c866b28b open
 tt_instructing_glyphs#determining-distances/41 71dab118 open
 tt_instructing_glyphs#determining-distances/45 e98dbd8f reader
-tt_instructing_glyphs#determining-distances/46 1fb20e15 reader
-tt_instructing_glyphs#determining-distances/47 4239a3bd reader
 tt_instructing_glyphs#determining-distances/48 0dee33a2 reader
 tt_instructing_glyphs#determining-distances/49 9968dbd0 reader
 tt_instructing_glyphs#moving-points/2 aa2c0a7f reader
@@ -12168,7 +12122,6 @@ tt_instructing_glyphs#control_value_cut_in/13 0ca97009 reader
 tt_instructing_glyphs#control_value_cut_in/14 98c766f2 reader
 tt_instructing_glyphs#the-single_width_cut_in/2 128111f2 reader
 tt_instructing_glyphs#the-single_width_cut_in/3 ab8a7aa7 reader
-tt_instructing_glyphs#the-single_width_value/2 7f57ae6b reader
 tt_instructing_glyphs#managing-at-specific-sizes/1 c98730f9 reader
 tt_instructing_glyphs#managing-at-specific-sizes/2 abf828ef reader
 tt_instructing_glyphs#managing-at-specific-sizes/3 6f13fdfa reader
@@ -12215,10 +12168,6 @@ tt_instructions#anatomy-of-a-truetype-instruction/31 d2b28c3a reader
 tt_instructions#anatomy-of-a-truetype-instruction/33 345b9d4c reader
 tt_instructions#anatomy-of-a-truetype-instruction/34 8bbec5d4 reader
 tt_instructions#anatomy-of-a-truetype-instruction/35 7b19fb37 reader
-tt_instructions#anatomy-of-a-truetype-instruction/36 a521a1ac reader
-tt_instructions#anatomy-of-a-truetype-instruction/37 21f43640 reader
-tt_instructions#anatomy-of-a-truetype-instruction/38 cc6af80b reader
-tt_instructions#anatomy-of-a-truetype-instruction/39 d85c4da1 reader
 tt_instructions#anatomy-of-a-truetype-instruction/40 d9f94145 reader
 tt_instructions#anatomy-of-a-truetype-instruction/41 73aa9cb6 reader
 tt_instructions#anatomy-of-a-truetype-instruction/42 587be857 reader
@@ -12240,9 +12189,9 @@ tt_instructions#the-stack/7 6946dd93 reader
 tt_instructions#the-stack/9 921866df reader
 tt_instructions#the-stack/10 80974c21 reader
 tt_instructions#the-stack/15 b9f8ce73 reader
-tt_instructions#the-stack/16 4a177f86 reader
+tt_instructions#the-stack/16 4a177f86 open
 tt_instructions#the-stack/17 bc75c20f reader
-tt_instructions#the-stack/18 1334d0b0 reader
+tt_instructions#the-stack/18 1334d0b0 open
 tt_instructions#the-stack/19 e7430623 reader
 tt_instructions#the-stack/20 b1c4869e reader
 tt_instructions#the-stack/21 198b49ef reader
@@ -12311,7 +12260,7 @@ tt_instructions#get-freedom_vector/11 4eb3bfac reader
 tt_instructions#get-freedom_vector/12 dd2a6223 reader
 tt_instructions#get-freedom_vector/14 602cdc61 head
 tt_instructions#get-freedom_vector/15 529c0dd4 head
-tt_instructions#get-freedom_vector/16 81908564 reader
+tt_instructions#get-freedom_vector/16 81908564 open
 tt_instructions#set-reference-point-0/2 b8eab38f reader
 tt_instructions#set-reference-point-1/2 0c196740 reader
 tt_instructions#set-zone-pointer-0/2 9184a1f8 reader
@@ -12360,7 +12309,7 @@ tt_instructions#set-angle_weight/2 890e09a5 reader
 tt_instructions#set-angle_weight/3 75ad8804 reader
 tt_instructions#get-coordinate-projected-onto-the-projection_vector/4 660857a1 head
 tt_instructions#get-coordinate-projected-onto-the-projection_vector/5 6b46cdd1 reader
-tt_instructions#get-coordinate-projected-onto-the-projection_vector/6 006f97db reader
+tt_instructions#get-coordinate-projected-onto-the-projection_vector/6 006f97db open
 tt_instructions#get-coordinate-projected-onto-the-projection_vector/7 b26e9eb6 reader
 tt_instructions#get-coordinate-projected-onto-the-projection_vector/8 6ab036a9 head
 tt_instructions#get-coordinate-projected-onto-the-projection_vector/9 85889466 open
@@ -12390,43 +12339,43 @@ tt_instructions#move-indirect-absolute-point/11 6e26aa94 out it asks something o
 tt_instructions#move-indirect-absolute-point/13 602cdc61 head
 tt_instructions#move-indirect-absolute-point/14 04f12010 head
 tt_instructions#move-indirect-absolute-point/15 8d829124 head
-tt_instructions#move-indirect-absolute-point/16 132feb46 reader
+tt_instructions#move-indirect-absolute-point/16 132feb46 open
 tt_instructions#move-indirect-absolute-point/17 3f0e2f98 reader
-tt_instructions#move-indirect-absolute-point/19 882174b3 reader
+tt_instructions#move-indirect-absolute-point/19 882174b3 open
 tt_instructions#move-indirect-absolute-point/20 8d80511b head
-tt_instructions#move-indirect-absolute-point/21 018af695 reader
-tt_instructions#move-indirect-absolute-point/23 f85057fa reader
+tt_instructions#move-indirect-absolute-point/21 018af695 open
+tt_instructions#move-indirect-absolute-point/23 f85057fa open
 tt_instructions#move-indirect-absolute-point/24 8d7d3e5e head
-tt_instructions#move-indirect-absolute-point/25 8e2b065f reader
-tt_instructions#move-indirect-absolute-point/27 86184a79 reader
+tt_instructions#move-indirect-absolute-point/25 8e2b065f open
+tt_instructions#move-indirect-absolute-point/27 86184a79 open
 tt_instructions#move-indirect-absolute-point/28 8d9107bd head
-tt_instructions#move-indirect-absolute-point/29 3a0b37b1 reader
-tt_instructions#move-indirect-absolute-point/31 5f524cb0 reader
+tt_instructions#move-indirect-absolute-point/29 3a0b37b1 open
+tt_instructions#move-indirect-absolute-point/31 5f524cb0 open
 tt_instructions#move-direct-relative-point/12 ac00defc reader
 tt_instructions#move-direct-relative-point/24 673de554 head
 tt_instructions#move-direct-relative-point/25 c75de5fa head
-tt_instructions#move-direct-relative-point/26 1c62636f reader
-tt_instructions#move-direct-relative-point/27 2c9524e5 reader
+tt_instructions#move-direct-relative-point/26 1c62636f open
+tt_instructions#move-direct-relative-point/27 2c9524e5 open
 tt_instructions#move-direct-relative-point/28 b5439e84 head
-tt_instructions#move-direct-relative-point/29 999f7cb3 reader
+tt_instructions#move-direct-relative-point/29 999f7cb3 open
 tt_instructions#move-direct-relative-point/31 b54084fb head
-tt_instructions#move-direct-relative-point/32 f66fe675 reader
+tt_instructions#move-direct-relative-point/32 f66fe675 open
 tt_instructions#move-direct-relative-point/34 673acbcb head
 tt_instructions#move-indirect-relative-point/18 428f1edc out it asks something of authors, and nothing of who reads what they make
 tt_instructions#move-indirect-relative-point/22 673de554 head
 tt_instructions#move-indirect-relative-point/23 a1975fca head
 tt_instructions#move-indirect-relative-point/24 8d829124 head
-tt_instructions#move-indirect-relative-point/25 e1a80cdb reader
-tt_instructions#move-indirect-relative-point/27 f8f7649e reader
+tt_instructions#move-indirect-relative-point/25 e1a80cdb open
+tt_instructions#move-indirect-relative-point/27 f8f7649e open
 tt_instructions#move-indirect-relative-point/28 8d80511b head
-tt_instructions#move-indirect-relative-point/29 6a2f9ba2 reader
-tt_instructions#move-indirect-relative-point/31 83e1fdf0 reader
+tt_instructions#move-indirect-relative-point/29 6a2f9ba2 open
+tt_instructions#move-indirect-relative-point/31 83e1fdf0 open
 tt_instructions#move-indirect-relative-point/32 8d7d3e5e head
-tt_instructions#move-indirect-relative-point/33 3cda5e72 reader
-tt_instructions#move-indirect-relative-point/35 22d4e4a3 reader
+tt_instructions#move-indirect-relative-point/33 3cda5e72 open
+tt_instructions#move-indirect-relative-point/35 22d4e4a3 open
 tt_instructions#move-indirect-relative-point/36 8d9107bd head
-tt_instructions#move-indirect-relative-point/37 1e3b78c0 reader
-tt_instructions#move-indirect-relative-point/39 380a4900 reader
+tt_instructions#move-indirect-relative-point/37 1e3b78c0 open
+tt_instructions#move-indirect-relative-point/39 380a4900 open
 tt_instructions#align-relative-point/6 8d829124 head
 tt_instructions#align-relative-point/8 8d80511b head
 tt_instructions#move-point-p-to-the-intersection-of-two-lines/5 602cdc61 head
@@ -12469,7 +12418,6 @@ tt_instructions#managing-the-flow-of-control/1 1c08b511 reader
 tt_instructions#managing-the-flow-of-control/2 f5ab41a9 reader
 tt_instructions#if-test/6 8d829124 head
 tt_instructions#if-test/7 8052234b reader
-tt_instructions#if-test/8 92af5004 reader
 tt_instructions#if-test/10 8d80511b head
 tt_instructions#if-test/11 5c8507fe reader
 tt_instructions#if-test/13 a792c010 reader
@@ -12490,8 +12438,6 @@ tt_instructions#logical-functions/3 876d63f3 reader
 tt_instructions#logical-functions/4 7b19fb37 reader
 tt_instructions#logical-functions/5 35ad08bc head
 tt_instructions#logical-functions/6 d23105bd reader
-tt_instructions#logical-functions/7 cc6af80b reader
-tt_instructions#logical-functions/8 d85c4da1 reader
 tt_instructions#less-than/5 602cdc61 head
 tt_instructions#less-than/6 02d2b341 head
 tt_instructions#less-than-or-equal/6 602cdc61 head
@@ -12668,7 +12614,7 @@ ttch01#display-device-characteristics/14 2c10d9a7 open
 ttch01#display-device-characteristics/15 1a709753 open
 ttch01#display-device-characteristics/16 e9fcd288 open
 ttch01#display-device-characteristics/17 bbf6afa2 open
-ttch01#display-device-characteristics/18 0055b26b reader
+ttch01#display-device-characteristics/18 0055b26b open
 ttch01#display-device-characteristics/19 7ce4ae63 reader
 ttch01#display-device-characteristics/22 43b13285 open
 ttch01#what-are-instructions/1 d690757e reader
@@ -12728,7 +12674,6 @@ ttch01#the-scan-converter/19 cc454e75 reader
 ttch01#the-scan-converter/20 36a60b33 reader
 ttch01#the-scan-converter/21 d2bff274 reader
 ttch01#the-scan-converter/22 91535647 reader
-ttch01#what-is-a-dropout/1 86e4c2e3 reader
 ttch01#what-is-a-dropout/2 b3be8164 reader
 ttch01#preventing-dropouts/1 012b8154 reader
 ttch01#preventing-dropouts/2 2e23538e reader
@@ -12770,7 +12715,7 @@ ttochap1#left-to-right-and-right-to-left-text/10 fb9195fa open
 ttochap1#left-to-right-and-right-to-left-text/11 e5ddac4f open
 ttochap1#left-to-right-and-right-to-left-text/12 6f0137cb head
 ttochap1#left-to-right-and-right-to-left-text/14 456e2072 reader
-ttochap1#left-to-right-and-right-to-left-text/15 d0947bfd reader
+ttochap1#left-to-right-and-right-to-left-text/15 d0947bfd Fonts.Registry.mirrored
 ttochap1#left-to-right-and-right-to-left-text/16 7448626f reader
 ttochap1#left-to-right-and-right-to-left-text/17 176b9dbd reader
 ttochap1#left-to-right-and-right-to-left-text/18 2d678540 head
@@ -12832,7 +12777,7 @@ vhea/VheaHeader,_version_1.0/3 e257da6a Fonts.Vhea10.descent
 vhea/VheaHeader,_version_1.0/4 f76775c9 Fonts.Vhea10.advanceHeightMax
 vhea/VheaHeader,_version_1.0/6 45377c32 Fonts.Vhea10.minTopSideBearing
 vhea/VheaHeader,_version_1.0/7 823f27ba Fonts.Vhea10.minBottomSideBearing
-vhea/VheaHeader,_version_1.0/8 2909ab5f reader
+vhea/VheaHeader,_version_1.0/8 2909ab5f open
 vhea/VheaHeader,_version_1.0/9 8765fdf6 Fonts.Vhea10.caretSlopeRise
 vhea/VheaHeader,_version_1.0/10 0ce6458c Fonts.Vhea10.caretSlopeRise
 vhea/VheaHeader,_version_1.0/11 f7d9b03e Fonts.Vhea10.caretSlopeRise
@@ -12842,7 +12787,7 @@ vhea/VheaHeader,_version_1.0/14 4943b030 Fonts.Vhea10.caretSlopeRun
 vhea/VheaHeader,_version_1.0/15 2eed18b3 Fonts.Vhea10.caretSlopeRun
 vhea/VheaHeader,_version_1.0/16 c52076f0 Fonts.Vhea10.caretOffset
 vhea/VheaHeader,_version_1.0/17 d7440760 Fonts.Vhea10.caretOffset
-vhea/VheaHeader,_version_1.0/18 ed9fb4e2 reader
+vhea/VheaHeader,_version_1.0/18 ed9fb4e2 open
 vhea/VheaHeader,_version_1.0/19 b25d61ce Fonts.Vhea10.numOfLongVerMetrics
 vhea/VheaHeader,_version_1.1/1 7617fad1 Fonts.Vhea.version
 vhea/VheaHeader,_version_1.1/2 e790c5bb Fonts.Vhea.vertTypoAscender
@@ -12853,11 +12798,11 @@ vhea/VheaHeader,_version_1.1/6 81b71c33 Fonts.Vhea.vertTypoDescender
 vhea/VheaHeader,_version_1.1/7 d16bf4b4 reader
 vhea/VheaHeader,_version_1.1/8 83634131 reader
 vhea/VheaHeader,_version_1.1/9 5e856748 Fonts.Vhea.vertTypoLineGap
-vhea/VheaHeader,_version_1.1/10 bc165802 reader
+vhea/VheaHeader,_version_1.1/10 bc165802 open
 vhea/VheaHeader,_version_1.1/11 f76775c9 Fonts.Vhea.advanceHeightMax
 vhea/VheaHeader,_version_1.1/13 45377c32 Fonts.Vhea.minTopSideBearing
 vhea/VheaHeader,_version_1.1/14 823f27ba Fonts.Vhea.minBottomSideBearing
-vhea/VheaHeader,_version_1.1/15 2909ab5f reader
+vhea/VheaHeader,_version_1.1/15 2909ab5f open
 vhea/VheaHeader,_version_1.1/16 8765fdf6 Fonts.Vhea.caretSlopeRise
 vhea/VheaHeader,_version_1.1/17 0ce6458c Fonts.Vhea.caretSlopeRise
 vhea/VheaHeader,_version_1.1/18 f7d9b03e Fonts.Vhea.caretSlopeRise
@@ -12867,7 +12812,7 @@ vhea/VheaHeader,_version_1.1/21 4943b030 Fonts.Vhea.caretSlopeRun
 vhea/VheaHeader,_version_1.1/22 2eed18b3 Fonts.Vhea.caretSlopeRun
 vhea/VheaHeader,_version_1.1/23 c52076f0 Fonts.Vhea.caretOffset
 vhea/VheaHeader,_version_1.1/24 d7440760 Fonts.Vhea.caretOffset
-vhea/VheaHeader,_version_1.1/25 ed9fb4e2 reader
+vhea/VheaHeader,_version_1.1/25 ed9fb4e2 open
 vhea/VheaHeader,_version_1.1/26 b25d61ce Fonts.Vhea.numOfLongVerMetrics
 vhea#overview/1 5482913e reader
 vhea#overview/2 710e4362 reader
@@ -12900,10 +12845,8 @@ vmtx#overview/6 2c689448 reader
 vmtx#overview/7 3f51ba6d reader
 vmtx#overview/9 3d324ec4 reader
 vmtx#overview/10 99bd4de3 reader
-vmtx#overview/17 a095192c reader
-vmtx#overview/19 a1c68e83 reader
+vmtx#overview/17 a095192c open
 vmtx#overview/20 cb6ee8e3 reader
-vmtx#table-formats/3 63254b9f reader
 vmtx#table-formats/8 ab0394b8 Fonts.Metrics.ofVmtx, Fonts.Metrics.get
 vmtx#table-formats/9 9fd23c6b head
 vmtx#table-formats/11 3d3ffd8f Fonts.Metrics.ofVmtx, Fonts.Metrics.get

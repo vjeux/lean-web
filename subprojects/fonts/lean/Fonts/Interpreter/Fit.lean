@@ -141,7 +141,7 @@ def Hinting.scale (h : Hinting) (points : Array (Rat × Rat)) : Array Vector :=
 
 /-- A glyph, fitted (`glyf#composite-glyph-description`): a simple one is scaled and its program runs, and so does one without a description, as one without points. Of a composite one each component is fitted by itself,
 turned and put to its place, which goes to whole pixels with ROUND_XY_TO_GRID; then its own program runs over all points. Each glyph and each of its points is some work, as are the numbers of its variations.
-[`glyf#composite-glyph-description/25-29,42`, `glyf/Component Glyph flags/3`, `prep#/5`, `ttch01#from-font-file-to-paper/5`] -/
+[`glyf#composite-glyph-description/25-29,42`, `glyf/Component Glyph flags/3,4`, `prep#/5`, `ttch01#from-font-file-to-paper/5`] -/
 def Hinting.glyph (h : Hinting) : (nesting : Nat) → (parents : List Nat) → (glyph : Nat) → Machine → Read (FittedGlyph × Machine)
   | 0, _, _, _ => .error (.limit "composite glyphs inside of each other")
   | nesting + 1, parents, glyph, m => do

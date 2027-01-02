@@ -106,7 +106,7 @@ def isDefault (o : Occasion) (tag : String) : Bool :=
 others all that are not needed for the script, but for the exceptions of its page (`features_ae#tag-expt/12`, `features_fj#tag-hngl-deprecated/17`, `features_fj#tag-jp78/15`, `features_fj#tag-jp83/10`,
 `features_fj#tag-jp90/13`, `features_ko#tag-nalt/13`, `features_pt#tag-smpl/12`). One can exclude the others of `GSUB` alone (`features_ko#tag-ornm/19`), and `cpct` all that are about widths, of which
 its page names some (`features_ae#tag-cpct/10`).
-[`features_pt#tag-ss01---ss20/28`] -/
+[`features_ko#tag-onum/14`, `features_pt#tag-ss01---ss20/28`] -/
 def excludes (feature other : String) : Bool :=
   let isNeeded (b : String) : Bool := !(registered? b).any (·.activation ≠ .always)
   let names (a b : String) : Bool := (registered? a).any fun f =>
@@ -219,7 +219,7 @@ def enclose {α : Type} (parts enclosed : List α) : List α := parts.dropLast +
 
 /-- Where its parts are, over a width: those with an odd number at even distances from the start to the end, and those between them as often
 as they fill the space (`features_pt#tag-stch`). A part is its number from 0 on, and its place. `widths` are those of the parts.
-[`features_pt#tag-stch/5,6,18,19`, `script-syriac#stretching-glyph-decomposition/7,8,13`] -/
+[`features_pt#tag-stch/5,6,12,18,19`, `script-syriac#stretching-glyph-decomposition/7,8,13`] -/
 def stretch (widths : List Rat) (width : Rat) : List (Nat × Rat) :=
   let fixed := (List.range widths.length).filter (· % 2 = 0)
   let total := (fixed.map fun k => widths.getD k 0).foldl (· + ·) 0

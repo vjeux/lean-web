@@ -190,7 +190,7 @@ theorem superscriptShift_le (k : Constant → Rat) (style : MathStyle) (script :
   cases box? <;> simp [superscriptShift] <;> grind
 
 /-- How far a subscript goes down.
-[`math#mathconstants-table/8,14`, `math/MathConstants table/18-20,22-24`] -/
+[`math#mathconstants-table/6,8,14`, `math/MathConstants table/18-20,22-24`] -/
 def subscriptShift (k : Constant → Rat) (script : InkBox) (box? : Option InkBox) : Rat :=
   let shift := max (k .subscriptShiftDown) (script.height - k .subscriptTopMax)
   match box? with

@@ -153,7 +153,7 @@ def ofCharacters : List Rule :=
 /-- The identity of a string: its platform, encoding, language and what it is. -/
 private def key (r : Name.NameRecord) : List Nat := [r.platformID, r.encodingID, r.languageID, r.nameID]
 
-/-- [`name#naming-table-version-0/2`, `name#platform-encoding-and-language/9,10`, `name#windows-encoding-ids/4`, `recom#post-table/1`] -/
+/-- [`name#naming-table-version-0/2`, `name#platform-encoding-and-language/9,10`, `name#windows-encoding-ids/4`, `post#overview/4`, `recom#post-table/1`] -/
 def ofNames : List Rule := [
   .about names? "name#name-records/7" fun _ t => return isChain (fun a b => List.le (key a) (key b)) (← list t.nameRecord),
   .about names? "name#platform-encoding-and-language/8" fun _ t => do

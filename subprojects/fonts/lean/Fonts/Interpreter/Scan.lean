@@ -101,7 +101,7 @@ def goesOn (edges : List Edge) (row k : Int) : Bool :=
 
 /-- Whether a dropout turns on the pixel `i` of a row whose parts are `all`: something goes through between its center and the one before it or behind it, and both are off. Of the two it is the left one by rule 3, which is the lower one in
 a column, and by rule 5 the one that is nearer to the middle of what goes through, or the left one if both are as near (`docs/open-points.md`).
-[`tt_instructions#scantype/18,25`, `ttch01#preventing-dropouts/6,7,11`] -/
+[`tt_instructions#scantype/18,25`, `ttch01#preventing-dropouts/6,7,11`, `ttch01#what-is-a-dropout/1`] -/
 def isDropout (d : Dropout) (edges : List Edge) (all : List (Rat × Rat)) (row i : Int) : Bool := [i - 1, i].any fun k =>
   let own := if isOn all k || isOn all (k + 1) then [] else all.filter fun part => touches [part] (center k) (center (k + 1))
   own.any (fun (a, b) => i = if d.isSmart && (a + b) / 2 > center k + 1 / 2 then k + 1 else k) && (d.hasStubs || goesOn edges row k)

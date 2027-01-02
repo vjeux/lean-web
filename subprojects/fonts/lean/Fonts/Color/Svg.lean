@@ -86,6 +86,7 @@ def systemColors : List String := ["activeborder", "activecaption", "appworkspac
   "buttontext", "captiontext", "graytext", "highlight", "highlighttext", "inactiveborder", "inactivecaption", "inactivecaptiontext", "infobackground",
   "infotext", "menu", "menutext", "scrollbar", "threeddarkshadow", "threedface", "threedhighlight", "threedlightshadow", "threedshadow", "window",
   "windowframe", "windowtext"]
+/-- [`svg#colors/4`] -/
 def isSupportedColor (value : String) : Bool := let own := value.toLower; !systemColors.contains own && !own.startsWith "rgba("
 
 /-- Where a point of the document is on the design grid (`svg#coordinate-systems-and-glyph-metrics`): the origins are the same and so are the

@@ -127,7 +127,7 @@ def lines (choice : LineChoice) (unitsPerEm : Nat) (hhea? : Option (Int × Int �
 
 /-- The box to which a line of glyphs is cut where something has to be (`os2#uswinascent/3`, `os2#uswindescent/3`): from this far above the
 baseline to this far below it.
-[`os2#os2-table-and-opentype-font-variations/3`, `os2#uswinascent/17,19`, `os2#uswindescent/7,19,21`] -/
+[`os2#os2-table-and-opentype-font-variations/3`, `os2#uswinascent/7,17,19`, `os2#uswindescent/7,9,19,21`] -/
 def clipping (usWinAscent usWinDescent : Nat) (v? : Option ValueVariations) (instance_ : Array Int) : Read (Rat × Rat) := do
   return (← valueAt v? instance_ "hcla" usWinAscent, ← valueAt v? instance_ "hcld" usWinDescent)
 

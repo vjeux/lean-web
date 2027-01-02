@@ -61,7 +61,7 @@ def labelOf? (all : List AxisLabel) (axis : Nat) (value : Int) : Option AxisLabe
 those for several axes together the one that has the most of them counts, and the first of two with as many; every axis that it leaves has the
 label of its own value. Labels that say something of older fonts are not about this one (`stat#flags/6`). They come in the order of
 `axisOrdering`, and one for several axes has the lowest of theirs (`stat#axis-value-table-format-4/11`).
-[`stat#alternate-font-family-models/31`, `stat#axis-records/13,15,16`, `stat#axis-value-table-format-1/2`, `stat#axis-value-table-format-3/2`, `stat#axis-value-table-format-4/9,10`,
+[`stat#alternate-font-family-models/31`, `stat#axis-records/13,15,16`, `stat#axis-value-table-format-1/2`, `stat#axis-value-table-format-3/2`, `stat#axis-value-table-format-4/5,9,10`,
 `stat#flags/2,5`] -/
 def labelsOf (axes : List AxisRecord) (all : List AxisLabel) (values : List (Nat × Int)) : List AxisLabel :=
   let all := all.filter fun x => x.flags % 2 = 0
@@ -76,7 +76,7 @@ def labelsOf (axes : List AxisRecord) (all : List AxisLabel) (values : List (Nat
 
 /-- The numbers of the names of a style: without those that need not be said (`stat#flags/7`), and if that leaves none, the name that the font has for this (`stat#style-attributes-header`), or in a table of version 1.0, which has no such
 name, that of the weight (`stat#flags`).
-[`stat#flags/11`, `stat#style-attributes-header/6-9`, `stat/Flags/4`] -/
+[`stat#flags/9,11`, `stat#style-attributes-header/6-9`, `stat/Flags/4`] -/
 def nameOf (h : Header) (axes : List AxisRecord) (own : List AxisLabel) : List Nat :=
   let said := own.filter fun x => x.flags / 2 % 2 = 0
   if !said.isEmpty then said.map (·.name)
@@ -87,7 +87,7 @@ def nameOf (h : Header) (axes : List AxisRecord) (own : List AxisLabel) : List N
 /-- The two names that an application with a smaller model of families needs (`stat#alternate-font-family-models/7,8,18,36`): what is no weight,
 width, italic or slant goes to the family, and in a model of four styles also every weight but regular and bold, and every width. Names that need not be said are left out of both, and a style that has none left is called as
 in `nameOf`: a light font is the regular one of a light family.
-[`stat#alternate-font-family-models/11-13,33-35`] -/
+[`stat#alternate-font-family-models/9,11-13,33-35`] -/
 def projected (h : Header) (axes : List AxisRecord) (own : List AxisLabel) (isOfFour : Bool) : List Nat × List Nat :=
   let tagsOf (x : AxisLabel) : List Tag := x.values.filterMap fun (axis, _) => (axes[axis]?).map (·.axisTag)
   let isStyle (x : AxisLabel) : Bool :=

@@ -79,7 +79,7 @@ def runWidth (advance correction : Rat) (isBeforeUpright : Bool) : Rat := if isB
 def limitMoves (correction : Rat) : Rat × Rat := (correction / 2, -(correction / 2))
 
 /-- How far an accent is moved to the right over its base, so that the places where they are joined come together.
-[`math#mathtopaccentattachment-table/7,8`] -/
+[`math#mathtopaccentattachment-table/7-9`] -/
 def accentMove (base accent : Rat) : Rat := base - accent
 
 /-! ## Kerning of scripts (`math#mathkerninfo-table`) -/
