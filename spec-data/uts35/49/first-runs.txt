@@ -276,3 +276,6 @@ b9607b79b76330d0: 3 of 8 passed
   Collapsing_Number_Ranges/2/intro/5 fail: {"text":"1–2 days"}, and the text has {"text":"day 1–2 days"}
   Range_Pattern_Processing/2/item-1/5 fail: {"text":null}, and the text has {"text":"5 – ∞"}
   Approximate_Number_Formatting/prose-2/3 fail: {"texts":["~$5.00","($5.00)"]}, and the text has {"texts":["$5.00","($5.00)"]}
+
+2cdbc2786a4e6a08: 0 of 1 passed
+  Compact_Number_Formats/requirement-3/3 fail: {"texts":["1%"]}, and the text has {"texts":["1,234%"]}
