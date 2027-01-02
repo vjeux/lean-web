@@ -37,3 +37,18 @@
 # 2: "Textual encoding begins with a line comprising" the boundary, so one in the middle of a line begins nothing.
 170 | 0 0 (0480006C Expecting: A)
 174 | 0 0 (0480006C Expecting: A)
+# These ten calls and their lines by the text were written before the release was asked for them. 2: lines end with CR alone, too, and a file can have several blocks.
+221 | 1 A 3 000102 1 A 3 030405 0 0 (0480006C Expecting: A)
+222 | 1 A 3 000102 0 0 (0480006C Expecting: A)
+# 2: behind a boundary come blanks, and no letters, whatever a program takes their bytes for.
+223 | 0 0 (0480006C Expecting: A)
+224 | 0 0 (04800066)
+# 2: a first line begins a block, and the label at the end is not the one of it.
+225 | 0 0 (04800066)
+# 2 permits no headers, and more than one empty line is space as one is.
+226 | 0 0 (0480006B)
+227 | 1 A 192 0 0 (0480006C Expecting: A)
+# 2: labels are "formally case-sensitive".
+228 | 0 0 (0480006C Expecting: ANY PRIVATE KEY)
+229 | 0 0 (0480006C Expecting: ANY PRIVATE KEY)
+230 | 0 0 (0480006C Expecting: ANY PRIVATE KEY)

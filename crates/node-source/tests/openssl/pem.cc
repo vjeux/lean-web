@@ -194,6 +194,20 @@ void Encrypted() {
   Blocks(text, -1, "A", nullptr, const_cast<char*>(another));
 }
 
+// More for the sentences of section 2: a file whose lines end with CR alone, two blocks in it, and a CRLF that stands where the library's buffer ends; letters of another alphabet behind a boundary; a block that begins in another one and doesn't end as it began; and labels in small letters.
+void More() {
+  Each({"-----BEGIN A-----\rAAEC\r-----END A-----\r-----BEGIN A-----\rAwQF\r-----END A-----\r", "x\r-----BEGIN A-----\rAAEC\r-----END A-----\rx\r", "-----BEGIN A-----\xC3\xA9\nAAEC\n-----END A-----\n",
+        "-----BEGIN A-----\nAAEC\n-----END A-----\xC3\xA9\n", "-----BEGIN A-----\nAAEC\n-----BEGIN B-----\nAwQF\n-----END A-----\n", "-----BEGIN A-----\nKey: value\n\n\nAAEC\n-----END A-----\n"});
+  int n = sprintf(text, "-----BEGIN A-----\r\n");
+  for (int i = 0; i < 253; i++) text[n++] = i < 252 ? 'A' : ' ';
+  sprintf(text + n, "\r\nAAEC\r\n-----END A-----\r\n");
+  Blocks(text, -1, "A", Nothing, nullptr);
+  for (const char* label : {"rsa PRIVATE KEY", "Ec PRIVATE KEY", "RSA private key"}) {
+    sprintf(text, "-----BEGIN %s-----\nAAEC\n-----END %s-----\n", label, label);
+    Blocks(text, -1, "ANY PRIVATE KEY", Nothing, nullptr);
+  }
+}
+
 }  // namespace
 
 void calls() {
@@ -209,4 +223,5 @@ void calls() {
   Older();
   Headers();
   Encrypted();
+  More();
 }
