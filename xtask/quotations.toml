@@ -234,31 +234,6 @@
 "subprojects/images/lean/Images/Png/Browser/Firefox.lean" = [
     "bad adaptive filter value",
 ]
-"subprojects/net/lean/Net/Quic/Acks.lean" = [
-    "ECN counts are only incremented when QUIC packets from the received IP packet are processed. As such, packets detected as duplicates are not processed and do not increase ECN counts",
-]
-"subprojects/net/lean/Net/Quic/Connection.lean" = [
-    "Endpoints MUST NOT coalesce QUIC packets with different connection IDs into a single UDP datagram",
-]
-"subprojects/net/lean/Net/Tls/Channel.lean" = [
-    "0-RTT Application and EndOfEarlyData",
-]
-"subprojects/net/lean/Net/Tls/Greeting.lean" = [
-    "[I]f the server cannot produce a certificate chain that is signed only via the indicated supported algorithms, then it SHOULD continue the handshake by sending a certificate chain of its choice that may include algorithms that are not known to be supported by the client. This fallback chain MUST NOT use the deprecated SHA-1 hash, unless the client specifically advertises that it is willing to accept SHA-1",
-]
-"subprojects/net/lean/Net/Tls/Server.lean" = [
-    "a server which is requesting certificate-based client authentication",
-]
-"subprojects/net/lean/Net/Tls/ServerConnection.lean" = [
-    "[T]he server might wish to treat data received after the handshake is complete differently",
-    "[t]his type of ticket issuance",
-]
-"subprojects/net/lean/Net/Tls/ServerConnection12.lean" = [
-    "the recipient should respond with a no_renegotiation alert",
-]
-"subprojects/net/lean/Net/Tls/Session12.lean" = [
-    "RSA public key; the certificate MUST allow the key to be used for encryption (the keyEncipherment bit MUST be set if the key usage extension is present)",
-]
 "subprojects/rust/lean/Rust/Edition.lean" = [
     "The Rust editions are 2015, 2018, 2021 and 2024",
 ]

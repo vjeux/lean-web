@@ -144,6 +144,29 @@ def orders_that_contradict : Bool :=
 
 #guard orders_that_contradict
 
+/-- spec 069 FR10: a server of TLS 1.2 takes a suite with a new key for each connection and an AEAD where there is one (RFC 9846, E.5), whatever stands before it in its own list or in the client's; among such suites, and among the others, the order counts
+that the stack goes by; and groups take the place of no such suite. One that is told not to looks at the order alone. -/
+def suites_that_are_preferred : Bool :=
+  let chosen (theirs ours : List Tls.CipherSuite) (prefersOwn : Bool) (choices : Choices.OfServer := {}) (groups : List Tls.NamedGroup := [.ffdhe2048, .secp256r1]) : Option Tls.CipherSuite :=
+    let own : Greeting := { suites := theirs, groups := some groups, schemes := some [.rsa_pkcs1_sha256, .ecdsa_secp256r1_sha256] }
+    ((own.choose { service with suites := ours, groups := [.secp256r1, .ffdhe2048], prefersOwn } choices [withRsa]).toOption).map (·.number)
+  let (gcm, cbc, fixed, chaCha, field) := (Tls.CipherSuite.TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256, Tls.CipherSuite.TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA, Tls.CipherSuite.TLS_RSA_WITH_AES_256_GCM_SHA384,
+    Tls.CipherSuite.TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256, Tls.CipherSuite.TLS_DHE_RSA_WITH_AES_128_CBC_SHA)
+  [true, false].all fun prefersOwn =>
+    chosen [cbc, fixed, gcm] [fixed, cbc, gcm] prefersOwn == some gcm && chosen [cbc, fixed, gcm] [fixed, cbc, gcm] prefersOwn { prefersStrong := false } == some (if prefersOwn then fixed else cbc) &&
+      chosen [chaCha, cbc, gcm] [cbc, gcm, chaCha] prefersOwn == some (if prefersOwn then gcm else chaCha) && chosen [cbc, fixed] [fixed, cbc] prefersOwn == some (if prefersOwn then fixed else cbc) &&
+      -- The field stands first among the groups, and its suite is none of these.
+      chosen [gcm, field] [gcm, field] prefersOwn == some gcm && chosen [cbc, field] [cbc, field] false == some field
+
+#guard suites_that_are_preferred
+
+/-- spec 069 FR10: what nobody may speak makes no server (RFC 9846, E.5): a suite with RC4, or one that encrypts nothing. Others that a list can name and that are not here are taken, and never chosen. -/
+def servers_that_nobody_may_run : Bool :=
+  let is (suite : Tls.CipherSuite) : Bool := { service with suites := service.suites ++ [suite] }.isValid
+  [.TLS_RSA_WITH_RC4_128_SHA, .TLS_ECDHE_RSA_WITH_NULL_SHA, .TLS_RSA_WITH_NULL_SHA256].all (!is ·) && is .TLS_RSA_WITH_AES_256_CBC_SHA && is .TLS_DHE_DSS_WITH_AES_128_GCM_SHA256 && is ⟨0x0009⟩
+
+#guard servers_that_nobody_may_run
+
 /-- spec 069 FR10: what stands in the ServerHello (RFC 5246, 7.4.1.3 and 7.4.1.4): answers to extensions that the client has, and to no others; the
 signaling suite has one too (RFC 5746, 3.6); the limits of records (RFC 8449, 4; RFC 6066, 4); the status of the certificate, as a message
 behind it (RFC 6066, 8), and its timestamps (RFC 6962, 3.3.1). -/
@@ -163,6 +186,10 @@ def answers_to_a_client : Bool :=
     types (drop .extended_master_secret ∘ drop .ec_point_formats) == [.renegotiation_info, .application_layer_protocol_negotiation] &&
     types (put .heartbeat (hex "01")) { stock with others := [ext .heartbeat (hex "01")] } == plain ++ [.heartbeat] &&
     types id { stock with others := [ext .heartbeat (hex "01")] } == plain &&
+    -- Nobody gets an answer to `truncated_hmac` (RFC 9846, E.5).
+    types (put .truncated_hmac .empty) { stock with others := [ext .truncated_hmac .empty] } == plain &&
+    -- Two answers to one extension are none (7.4.1.4).
+    types (put .heartbeat (hex "01")) { stock with others := [ext .heartbeat (hex "01"), ext .heartbeat (hex "02")] } == [] &&
   data .renegotiation_info id == some (hex "00") && data .ec_point_formats id == some (hex "0100") &&
     data .application_layer_protocol_negotiation id == some (hex "0003 02 6832") &&
     data .record_size_limit (put .record_size_limit (hex "0040")) == some (hex "4000") && alertFor (put .record_size_limit (hex "003f")) == 47 &&

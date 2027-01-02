@@ -57,6 +57,12 @@ def offers : Bool :=
     -- The short tag is for records alone (RFC 9001, 5.3; RFC 9147, 4.5.3).
     [Carrier.quic, .datagrams].all (fun carrier => (Suite.of .TLS_AES_128_CCM_SHA256 carrier).isSome && (Suite.of .TLS_AES_128_CCM_8_SHA256 carrier).isNone) &&
     !{ own with suites := [.TLS_SM4_GCM_SM3] }.isValid &&
+  -- Of the suites of TLS 1.2 that have a name just those that are here (9.3), and the signal, which is none.
+    Tls.CipherSuite.names.all (fun (number, _) => let suite : Tls.CipherSuite := ⟨number⟩
+      { own with suites := [.TLS_AES_128_GCM_SHA256, suite], versions := [0x0304, 0x0303] }.isValid ==
+        ((Suite.of suite).isSome || (Tls12.Suite.of suite).isSome || suite == .TLS_EMPTY_RENEGOTIATION_INFO_SCSV)) &&
+    [Tls.CipherSuite.TLS_PSK_WITH_AES_128_CBC_SHA, .TLS_DH_anon_WITH_AES_256_GCM_SHA384, .TLS_RSA_WITH_3DES_EDE_CBC_SHA].all (fun suite =>
+      !{ own with suites := [.TLS_AES_128_GCM_SHA256, suite], versions := [0x0304, 0x0303] }.isValid) &&
   -- Versions (E.5), and extensions that may not be there: a cookie (4.3.2), `truncated_hmac` (E.5), one twice (4.3),
   -- `trusted_ca_keys` (4.3.4).
   !{ own with versions := [0x0304, 0x0302] }.isValid && !{ own with others := [extension .cookie (hex "0001 00")] }.isValid &&
@@ -105,10 +111,12 @@ def offers_that_nobody_may_make : Bool :=
     (false, some .oldVersion)) && why (datagrams 0xfeff) == (false, some .oldVersion) &&
   [.TLS_ECDHE_RSA_WITH_NULL_SHA, .TLS_RSA_WITH_NULL_SHA256, .TLS_RSA_WITH_RC4_128_SHA].all (fun suite =>
     why { old with suites := old.suites ++ [suite] } == (false, some .weakSuite)) &&
-  -- DSA, whose suites are for TLS 1.2 alone (RFC 9846, 4.3.3): the offer has the rules of a text, and there is no suite for it.
-  why { old with suites := old.suites ++ [.TLS_DHE_DSS_WITH_AES_128_GCM_SHA256] } == (true, some .oldKey) &&
+  -- DSA, whose suites are for TLS 1.2 alone (RFC 9846, 4.3.3).
+  why { old with suites := old.suites ++ [.TLS_DHE_DSS_WITH_AES_128_GCM_SHA256] } == (false, some .oldKey) &&
   -- TLS_RSA_WITH_DES_CBC_SHA, whose name no text of TLS 1.2 has: a number that nobody knows.
-  why { old with suites := old.suites ++ [⟨0x0009⟩] } == (false, none)
+  why { old with suites := old.suites ++ [⟨0x0009⟩] } == (false, none) &&
+  -- No name has single DES or is for export, so that `isWeak` needs no word for them (see RFC 5246, 1.2).
+  Tls.CipherSuite.names.all (fun (_, name) => ["_DES_", "DES40", "EXPORT", "IDEA"].all fun part => (name.splitOn part).length == 1)
 
 #guard offers_that_nobody_may_make
 

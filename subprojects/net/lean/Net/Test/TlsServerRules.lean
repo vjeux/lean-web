@@ -274,4 +274,31 @@ def certificates_of_a_server : Bool :=
 
 #guard certificates_of_a_server
 
+/-- spec 069 FR10: extensions that somebody else has made go out only where the table has them, once each, and beside none that is made here (4.3): in a ClientHello, in a request for a certificate, in
+a ticket, in the `EncryptedExtensions` and with a certificate. One that nobody knows may stand in any. -/
+def extensions_from_outside : Bool :=
+  let of (type : Tls.ExtensionType) : Tls.Extension := ⟨type, hex "00"⟩
+  let unknown : Tls.ExtensionType := ⟨0x1234⟩
+  let places (all : List Tls.ExtensionType) : List Bool := ["CH", "CR", "NST", "EE", "CT"].map fun place => mayGoOut place [.early_data] (all.map of)
+  places [unknown] == [true, true, true, true, true] && places [unknown, unknown] == [false, false, false, false, false] && places [.early_data] == [false, false, false, false, false] &&
+    places [.oid_filters] == [false, true, false, false, false] && places [.server_name] == [true, true, false, true, false] && places [.supported_groups] == [true, false, false, true, false] && places [.status_request] == [true, true, false, false, true] &&
+  ({ others := [of unknown] } : Offer).isValid && !({ others := [of .oid_filters] } : Offer).isValid && !({ others := [of unknown, of unknown] } : Offer).isValid &&
+  ({ others := [of unknown] } : Wish).isValid && !({ others := [of unknown, of unknown] } : Wish).isValid && !({ others := [of .supported_groups] } : Wish).isValid &&
+    !({ others := [of .signature_algorithms] } : Wish).isValid && !({ others := [of .oid_filters] } : Wish).isValid &&
+  (do let now ← meet {}
+      let can (all : List Tls.Extension) : Bool := (now.server.server.ticket "a".toUTF8 1 5 9 all).isSome
+      return can [] && can [of ⟨0x0a0a⟩] && !can [of ⟨0x0a0a⟩, of ⟨0x0a0a⟩] && !can [of .early_data] && !can [of .server_name]) == some true &&
+  (let answered (all : List Tls.Extension) : Option String := (shown (meet { others := [of unknown] } {} { stock := fun _ => { stock with others := all } })).2.getLast?
+   answered [of unknown] == some "complete" && answered [of unknown, of unknown] == some "failed true 80") &&
+  -- No answer stands in `EncryptedExtensions` for what may not stand there, though the client has asked: this client would end the handshake (4.3).
+  (let takes : Offer := { takesLaterRequests := true }
+   (shown (meet takes {} { stock := fun _ => { stock with others := [of .post_handshake_auth] } })).1.getLast? == some "complete") &&
+  -- Of the extensions beside a certificate the first that the client has asked for, and none that may not stand there.
+  (let status : Tls.Extension := ⟨.status_request, hex "0102"⟩
+   let entry (all : List Tls.Extension) : Candidate := { candidate with first := { candidate.first with entry := { candidate.first.entry with extensions := all } } }
+   let request : CertificateRequest := { certificate_request_context := .empty, extensions := (({} : Wish).request? .empty).elim [] (·.extensions) ++ [of .status_request, of .server_name] }
+   (Identity.of request (some (entry [of .server_name, status, of .status_request, of unknown]))).chain.head?.map (·.extensions) == some [status])
+
+#guard extensions_from_outside
+
 end Net.Test.TlsServer

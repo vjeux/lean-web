@@ -149,14 +149,14 @@ def readOlder (r : Json) : Except String Tls12.Choices.OfServer := do
   let own : Tls12.Choices.OfServer := {}
   let more ← r.getD "choices" some (.obj [])
   more.only ["takesOldSecret", "resumesOldSecret", "takesOldClient", "renegotiates", "renegotiatesUnbound", "takesOtherCertificate", "signsWithSha1",
-    "assumesCurves", "fields", "groupsFirst", "hidesVersion", "encryptsFirst", "takesMacFirst", "upgradesMac", "moreBlocks", "takesAbsentParameters"]
+    "assumesCurves", "fields", "groupsFirst", "prefersStrong", "hidesVersion", "encryptsFirst", "takesMacFirst", "upgradesMac", "moreBlocks", "takesAbsentParameters"]
   let fields ← if (more.field? "fields").isSome then some <$> numbers more "fields" else pure none
   return {
     takesOldSecret := ← flag more "takesOldSecret" own.takesOldSecret, resumesOldSecret := ← flag more "resumesOldSecret"
     takesOldClient := ← flag more "takesOldClient" own.takesOldClient, renegotiates := ← flag more "renegotiates"
     renegotiatesUnbound := ← flag more "renegotiatesUnbound", takesOtherCertificate := ← flag more "takesOtherCertificate" own.takesOtherCertificate
     signsWithSha1 := ← flag more "signsWithSha1", hidesVersion := ← flag more "hidesVersion", assumesCurves := ← flag more "assumesCurves"
-    fields := fields.elim own.fields (·.map NamedGroup.mk), groupsFirst := ← flag more "groupsFirst" own.groupsFirst
+    fields := fields.elim own.fields (·.map NamedGroup.mk), groupsFirst := ← flag more "groupsFirst" own.groupsFirst, prefersStrong := ← flag more "prefersStrong" own.prefersStrong
     encryptsFirst := ← flag more "encryptsFirst" own.encryptsFirst, takesMacFirst := ← flag more "takesMacFirst" own.takesMacFirst
     upgradesMac := ← flag more "upgradesMac", moreBlocks := ← more.getD "moreBlocks" Json.nat? own.moreBlocks
     takesAbsentParameters := ← flag more "takesAbsentParameters" own.takesAbsentParameters }

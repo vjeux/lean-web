@@ -74,10 +74,15 @@ def requests_of_an_older_server : Bool :=
   let fails (wish : Wish) (scheme : Tls.SignatureScheme) (key : Tls.PeerKey := onCurve.1) : Nat :=
     match (server wish).checkClient key (body 9) (signed scheme) with | .ok _ => 0 | .error why => why.value
   let compressed : Tls.PeerKey := .ecdsa .secp256r1 (((Curves.P256.publicKey 7).map (·.encode true)).getD .empty)
-  ((writeMessage .certificate_request (.certificate_request some_.request)).toOption ==
+  ((some_.request?.bind fun one => (writeMessage .certificate_request (.certificate_request one)).toOption) ==
       some (hex "0d00 0019 02 0140 0004 1a1a 0403 000e 000c" ++ "an authority".toUTF8)) &&
     fails some_ .ecdsa_secp256r1_sha256 == 0 && fails some_ ⟨0x1a1a⟩ == 47 && fails { some_ with types := [.rsa_sign] } .ecdsa_secp256r1_sha256 == 47 &&
-    fails some_ .ecdsa_secp384r1_sha384 == 47 && fails some_ .ecdsa_secp256r1_sha256 compressed == 47
+    fails some_ .ecdsa_secp384r1_sha384 == 47 && fails some_ .ecdsa_secp256r1_sha256 compressed == 47 &&
+  -- None for schemes that nobody may ask for, in TLS 1.2 either (RFC 9846, 4.3.3), nor for a type of certificates without a key here.
+  [[⟨0x0101⟩], [⟨0x0302⟩, .ecdsa_secp256r1_sha256], [.ecdsa_secp256r1_sha256, ⟨0x0402⟩], [.ecdsa_sha1, .ecdsa_secp256r1_sha256]].all (fun schemes => ({ some_ with schemes } : Wish).request?.isNone) &&
+    ({ some_ with types := [.rsa_sign, .dss_sign] } : Wish).request?.isNone && ({ some_ with schemes := [.ecdsa_secp256r1_sha256, .ecdsa_sha1] } : Wish).request?.isSome &&
+  -- A server that has such a wish ends the handshake, and sends nothing of it.
+  (shown (meet offer service (asking { some_ with schemes := [⟨0x0402⟩] } (some onPoint)))).2 == ["greeted", "failed ours 80"]
 
 #guard requests_of_an_older_server
 

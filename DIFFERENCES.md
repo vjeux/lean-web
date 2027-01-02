@@ -4160,9 +4160,16 @@ Those about the network were seen with Node 26.15.1 (llhttp 9.5.0, nghttp2 1.71.
 ### There is no DSA and no SHA-224 in TLS 1.2 (RFC 9846 §4.3.3)
 
 - **The standard**: of pairs that TLS 1.2 had, “They MUST NOT be offered or negotiated by any implementation. In particular, MD5 [SLOTH], SHA-224, and DSA MUST NOT be used.” So what RFC 5246 says of DSA is done by nobody.
-- **Here** no offer has such a scheme, and one that asks for a suite with DSA is told why it is none (`oldKey` of `Net.Tls13.Refusal`).
+- **Here** no offer has such a scheme, no server asks a client for one (`Net.Tls13.Wish.isValid`), and an offer that asks for a suite with DSA is told why it is none (`oldKey` of `Net.Tls13.Refusal`).
 - **Node** has both: a server with a key for DSA speaks `DHE-DSS-AES128-GCM-SHA256`, and a client whose only scheme is RSA with SHA-224 gets a signature with it.
 - **Tests**: `tests/profiles/rfc9846/a-key-for-dsa.case`, `tests/profiles/rfc9846/a-signature-with-sha-224.case`, `Net.Test.TlsRules.offers_that_nobody_may_make`.
+
+### Suites with new keys and an AEAD go first in TLS 1.2 (RFC 9846 §E.5)
+
+- **The standard**: “Implementations negotiating the use of older versions of TLS SHOULD prefer forward secret and AEAD cipher suites, when available.”
+- **Here** a server takes such a suite where both sides have one, whatever stands before it in its own list or in the client's (`prefersStrong` of `Net.Tls12.Choices.OfServer`), and an offer has them first.
+- **Node** goes by its `ciphers`, or by the client's order. Its own default has `DHE-RSA-AES128-SHA256`, which is none of these, before `DHE-RSA-AES256-GCM-SHA384`, which is one.
+- **Tests**: `tests/profiles/rfc9846/a-weaker-suite-first.case`, `Net.Test.Tls12Server.suites_that_are_preferred`.
 
 ### Two names of a server are no error of the syntax (RFC 9846 §6)
 

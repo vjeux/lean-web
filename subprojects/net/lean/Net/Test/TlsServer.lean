@@ -326,9 +326,13 @@ def certificates_of_a_client : Bool :=
   -- What a request can have: names, filters once each, and never `anyExtendedKeyUsage` (4.3.4, 4.3.5).
   (({ authorities := ["an authority".toUTF8], filters := [⟨keyUsage, hex "0302 0780"⟩] } : Wish).request? .empty).any (fun own =>
     own.extensions.map (·.extension_type) == [.signature_algorithms, .certificate_authorities, .oid_filters]) &&
-    (({ filters := [⟨keyUsage, .empty⟩, ⟨keyUsage, .empty⟩] } : Wish).request? .empty).isNone && (({ schemes := [] } : Wish).request? .empty).isNone &&
-    (({ filters := [⟨extendedKeyUsage, hex "3006 0604 551d 2500"⟩] } : Wish).request? .empty).isNone &&
-    (({ filters := [⟨extendedKeyUsage, hex "300a 0608 2b06 0105 0507 0302"⟩] } : Wish).request? .empty).isSome &&
+    ([{}, { filters := [⟨extendedKeyUsage, hex "300a 0608 2b06 0105 0507 0302"⟩] }, { filters := [⟨keyUsage, .empty⟩, ⟨extendedKeyUsage, .empty⟩] },
+      { schemes := [.ecdsa_secp256r1_sha256, .ecdsa_sha1], certificateSchemes := some [.rsa_pkcs1_sha256, .rsa_pkcs1_sha1] }] : List Wish).all (·.isValid) &&
+    ([{ schemes := [] }, { filters := [⟨keyUsage, .empty⟩, ⟨keyUsage, .empty⟩] }, { filters := [⟨extendedKeyUsage, hex "3006 0604 551d 2500"⟩] }] : List Wish).all (!·.isValid) &&
+    -- Schemes that nobody may ask for (4.3.3): with MD5, with SHA-224, with DSA, and SHA-1 before others.
+    [[⟨0x0101⟩], [⟨0x0302⟩, .ecdsa_secp256r1_sha256], [.ecdsa_secp256r1_sha256, ⟨0x0402⟩], [.ecdsa_sha1, .ecdsa_secp256r1_sha256]].all (fun schemes =>
+      !({ schemes } : Wish).isValid && !({ certificateSchemes := some schemes } : Wish).isValid &&
+        fails (said { schemes } (some candidate)) == (some "failed false 80", some "failed true 80")) &&
   (let wish : Wish := { filters := [⟨keyUsage, hex "0302 0780"⟩] }
    wish.isMet [(keyUsage, hex "0302 05a0")] && !wish.isMet [(keyUsage, hex "0302 0520")] && !wish.isMet [] && ({} : Wish).isMet [])
 
@@ -348,6 +352,9 @@ def requests_behind_the_handshake : Bool :=
   asked takes (some candidate) ["a"] == some (["wanted"], ["answered 1"]) && asked takes none ["a"] == some (["wanted"], ["answered 0"]) &&
     asked takes (some candidate) ["a", "b"] == some (["wanted", "wanted"], ["answered 1", "answered 1"]) &&
   asked {} none ["a"] == none && asked takes none ["a", "a"] == none && asked takes none [""] == none &&
+  -- A request with a scheme that nobody may ask for (4.3.3) does not go out.
+  (do let now ← meet takes {} {}
+      return (now.server.request { schemes := [.ecdsa_secp256r1_sha256, ⟨0x0402⟩] } "a".toUTF8).isNone && (now.server.request {} "a".toUTF8).isSome) == some true &&
   asked takes (some candidate) ["a"] { judges := .error .expired } == some (["wanted", "failed false 45"], ["answered 1", "failed true 45"]) &&
   -- A `Certificate` that nobody has asked for.
   (do let now ← meet takes

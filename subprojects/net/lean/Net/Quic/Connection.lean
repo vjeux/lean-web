@@ -204,7 +204,7 @@ def isNearlySpent (own : Connection) : Bool :=
 def canWrite (own : Connection) : Bool :=
   own.paths.now.hasRoom leastProbe && (own.theirs.on own.paths.active).isSome
 
-/-- Packets of all levels that have something to say, for one datagram on the path in use. "Endpoints MUST NOT coalesce QUIC packets with different connection IDs into a single UDP datagram" (see RFC 9000, 12.2): all have the one of this path. `isSkipped` and `isBitSet` are for the packet with a short header.
+/-- Packets of all levels that have something to say, for one datagram on the path in use. "Senders MUST NOT coalesce QUIC packets with different connection IDs into a single UDP datagram" (RFC 9000, 12.2): all have the one of this path. `isSkipped` and `isBitSet` are for the packet with a short header.
 [RFC 9000: 12.2/4, 12; RFC 9002: 6.2.3/6] -/
 def gather (own : Connection) (most : Nat) (mayFly : Bool) (isSkipped isBitSet : Bool) (destination : Bytes) (now : Nat) : Connection × List Draft :=
   own.writable.foldl (init := (own, [])) fun (own, drafts) (kind, keys) =>

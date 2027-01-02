@@ -91,14 +91,14 @@ deriving DecidableEq, Repr
 
 /-- Whether what a server speaks is here and allowed: TLS 1.3 and TLS 1.2 by the numbers of its carrier, for TLS 1.0 and TLS 1.1
 "MUST NOT be negotiated for any reason" (RFC 9846, E.5), and RFC 8996 takes both out of use; suites of TLS 1.3 that are here, or, where TLS
-1.2 is spoken, others; groups and modes that are here, none twice; and a limit for records of 64 to 2^14 + 1 bytes (RFC 8449,
+1.2 is spoken, others that are not too weak (`isWeak`); groups and modes that are here, none twice; and a limit for records of 64 to 2^14 + 1 bytes (RFC 8449,
 4). -/
 def Service.isValid (own : Service) : Bool :=
   let (new, old) := (own.carrier.version13, own.carrier.version12)
   let isOnce {α : Type} [BEq α] (all : List α) : Bool := all.all fun one => all.count one = 1
   !own.versions.isEmpty && own.versions.all [new, old].contains && isOnce own.versions &&
     isOnce own.suites && (!own.versions.contains new || own.suites.any fun suite => (Suite.of suite own.carrier).isSome) &&
-    own.suites.all (fun suite => (Suite.of suite own.carrier).isSome || own.versions.contains old && !Offer.isValid.isWeak suite) &&
+    own.suites.all (fun suite => (Suite.of suite own.carrier).isSome || own.versions.contains old && !isWeak suite) &&
     isOnce own.groups && own.groups.all isGroup && own.pskModes.all [.psk_ke, .psk_dhe_ke].contains && isOnce own.pskModes &&
     own.recordLimit.all fun limit => 64 ≤ limit && limit ≤ largestContent + 1
 
@@ -313,7 +313,7 @@ def Candidate.hasOldHash (own : Candidate) : Bool :=
 /-- The certificate that a server answers with, of those that it has for the name that was asked for, in their order (RFC 9846,
 4.5.1.2): its key signs with a scheme that the client takes, its chain is signed with such ones, and one of the authorities that the
 client names has issued it. "TLS 1.3 servers MUST NOT offer a SHA-1 signed certificate unless no valid certificate chain can be
-produced without it" (RFC 9846, 4.3.3), so those go last. "[I]f the server cannot produce a certificate chain that is signed only via
+produced without it" (RFC 9846, 4.3.3), so those go last. "If the sender is the server, and the server cannot produce a certificate chain that is signed only via
 the indicated supported algorithms, then it SHOULD continue the handshake by sending a certificate chain of its choice that may
 include algorithms that are not known to be supported by the client. This fallback chain MUST NOT use the deprecated SHA-1 hash,
 unless the client specifically advertises that it is willing to accept SHA-1", and who does has such a chain before that. An authority

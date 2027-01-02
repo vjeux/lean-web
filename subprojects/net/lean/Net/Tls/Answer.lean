@@ -65,14 +65,18 @@ def Wish.isMet (own : Wish) (extensions : List (Bytes × Bytes)) : Bool :=
   own.filters.all fun one => (extensions.lookup one.certificate_extension_oid).any
     (hasValues one.certificate_extension_oid one.certificate_extension_values)
 
-/-- The request that says so, with this context. `none` for filters that the text forbids: "Any given OID MUST NOT appear more than
-once in the filters list", and "[t]he special anyExtendedKeyUsage OID MUST NOT be used in the request" (RFC 9846, 4.3.5). -/
-def Wish.request? (own : Wish) (context : Bytes) : Option CertificateRequest := do
+/-- Whether a request keeps the rules of the text: its schemes are those that somebody may ask for (`areSchemes`), "Any given OID MUST NOT appear more than once in the filters list", and "[t]he special
+anyExtendedKeyUsage OID MUST NOT be used in the request" (RFC 9846, 4.3.5). Its other extensions may stand in a request, once each (`mayGoOut`). [RFC 9846: 4.3.3/58, 59; C.3/10] -/
+def Wish.isValid (own : Wish) : Bool :=
   let types := own.filters.map (·.certificate_extension_oid)
-  guard (!own.schemes.isEmpty && types.all (types.count · = 1))
-  guard !(own.filters.any fun one => one.certificate_extension_oid == extendedKeyUsage &&
-    (List.range one.certificate_extension_values.size).any fun i =>
-      one.certificate_extension_values.extract i (i + anyExtendedKeyUsage.size) == anyExtendedKeyUsage)
+  !own.schemes.isEmpty && areSchemes own.schemes && own.certificateSchemes.all areSchemes && types.all (types.count · = 1) &&
+    !(own.filters.any fun one => one.certificate_extension_oid == extendedKeyUsage &&
+      (List.range one.certificate_extension_values.size).any fun i =>
+        one.certificate_extension_values.extract i (i + anyExtendedKeyUsage.size) == anyExtendedKeyUsage) &&
+    mayGoOut "CR" [.signature_algorithms, .signature_algorithms_cert, .certificate_authorities, .oid_filters] own.others
+
+/-- The request that says so, with this context. This is for any request; `Server.answerAt` and `Server.request` hold it to the rules. -/
+def Wish.request? (own : Wish) (context : Bytes) : Option CertificateRequest := do
   let list (type : Tls.ExtensionType) (all : List Tls.SignatureScheme) : Option Tls.Extension :=
     extensionOf type SignatureSchemeList.codec { supported_signature_algorithms := all }
   let extensions := [
@@ -302,8 +306,9 @@ extension requests" (RFC 9846, 4.3), and is one that may stand there, so never `
 SHOULD send "supported_groups" to update the client's view of its preferences; this extension SHOULD contain all groups the server
 supports" (RFC 9846, 4.3.7). A server that has used the name of the ClientHello says so behind a ticket too: "In TLS 1.3, the SNI value
 is always explicitly specified in the resumption handshake" (RFC 9846, 4.3.11), so what RFC 6066, 3 forbids there is for the sessions
-of TLS 1.2, which keep their names. -/
+of TLS 1.2, which keep their names. Who has two answers to one extension has made a mistake: "There MUST NOT be more than one extension of the same type in a given extension block" (RFC 9846, 4.3). -/
 def Server.encrypted (own : Server) (stock : Stock) (isEarly : Bool) : Except Failure (List Tls.Extension) := do
+  if !isEachOnce stock.others then throw .internal_error
   let greeting := own.greeting
   let when_ (is : Bool) (one : Option Tls.Extension) : Except Failure (List Tls.Extension) :=
     if is then (fun one => [one]) <$> sure one else pure []
@@ -320,7 +325,7 @@ def Server.encrypted (own : Server) (stock : Stock) (isEarly : Bool) : Except Fa
     ← when_ isEarly (extensionOf .early_data (EarlyDataIndication.codec .encrypted_extensions) (.encrypted_extensions {}))].flatten
   let others := stock.others.filter fun one => !made.any (·.extension_type == one.extension_type)
   return own.service.inOrder ((made ++ others).filter fun one =>
-    greeting.has one.extension_type && !Tls.isGrease one.extension_type.value && (placesOf one.extension_type).all (·.contains "EE"))
+    greeting.has one.extension_type && !Tls.isGrease one.extension_type.value && mayStand "EE" one.extension_type)
 
 /-- What goes out for a ClientHello, once somebody has said what there is for it (RFC 9846, 4.2.1 and A.2).
 
@@ -416,8 +421,10 @@ def Server.answer (own : Server) (stock : Stock) (chance : Chance.OfServer) : St
 
 /-- The same at `now`, in milliseconds. Where no ticket was used, keys begin with this handshake, whose own signature is made here, and what
 comes of them later counts from now (`Known.isAlive`); with one they still count from where its own began. When the client signs too, that
-is the time (`Server.certified`). -/
-def Server.answerAt (own : Server) (stock : Stock) (chance : Chance.OfServer) (now : Nat) : Step.OfServer :=
-  (own.answer stock chance).map fun (own, outputs) => ({ own with signedAt := (own.chosen.map (·.2.signedAt)).getD now }, outputs)
+is the time (`Server.certified`). A request for a certificate that nobody may send ends the handshake (`Wish.isValid`). -/
+def Server.answerAt (own : Server) (stock : Stock) (chance : Chance.OfServer) (now : Nat) : Step.OfServer := do
+  if own.stage == .greeted && !stock.wish.all (·.isValid) then throw .internal_error
+  let (own, outputs) ← own.answer stock chance
+  return ({ own with signedAt := (own.chosen.map (·.2.signedAt)).getD now }, outputs)
 
 end Net.Tls13

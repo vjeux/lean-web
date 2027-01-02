@@ -412,7 +412,7 @@
   This message is sent when requesting client authentication.
 5.5/3 head
   Meaning of this message:
-5.5/4 Net.Tls12.Wish.request
+5.5/4 Net.Tls12.Wish.request?
   The server uses this message to suggest acceptable client authentication
 5.5/5 head
   Structure of this message:
@@ -428,7 +428,7 @@
   These mechanisms saw very little implementation, so this specification is
 5.5/11 head
   Actions of the sender:
-5.5/12 Net.Tls12.Wish.request
+5.5/12 Net.Tls12.Wish.request?
   The server decides which client authentication methods it would like to
 5.5/13 head
   Actions of the receiver:

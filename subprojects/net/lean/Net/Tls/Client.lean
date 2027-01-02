@@ -65,14 +65,14 @@ structure Identity where
 
 /-- The answer with a certificate that the request wants, and with none for `none`: "If it declines, it MUST send a Certificate
 message containing no certificates followed by Finished" (RFC 9846, 4.7.2). Its extensions "MUST correspond to extensions in the
-CertificateRequest message" (RFC 9846, 4.5.1), so others go. -/
+CertificateRequest message" (RFC 9846, 4.5.1), so others go, and so do those that may not stand with a certificate (`mayStand`) and a second one of a type. -/
 def Identity.of (request : CertificateRequest) (own : Option Candidate) : Identity :=
   match own.bind fun own => (own.scheme? request).map (own, ·) with
   | none => {}
   | some (own, scheme) =>
     let asked := request.extensions.map (·.extension_type)
     { chain := (own.links.map (·.entry)).map fun one =>
-      { one with extensions := one.extensions.filter fun one => asked.contains one.extension_type }
+      { one with extensions := (one.extensions.filter fun one => asked.contains one.extension_type && mayStand "CT" one.extension_type).eraseDupsBy (·.extension_type == ·.extension_type) }
       sign := some (scheme, own.sign scheme) }
 
 /-- Where a handshake is (RFC 9846, A.1). -/

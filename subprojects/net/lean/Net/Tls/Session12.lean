@@ -116,9 +116,8 @@ def hasPlainPoint : Tls.PeerKey → Bool
   | .ecdsa _ point => point[0]? == some 4
   | _ => true
 
-/-- Whether the key of a certificate goes with a suite (RFC 5246, 7.4.2; RFC 8422, 5.3): "RSA public key; the certificate MUST
-allow the key to be used for encryption (the keyEncipherment bit MUST be set if the key usage extension is present)" for an
-exchange with RSA; for the ephemeral ones a key that signs, "the digitalSignature bit MUST be set if the key usage extension is
+/-- Whether the key of a certificate goes with a suite (RFC 5246, 7.4.2; RFC 8422, 5.3): one of RSA that may encrypt, for which "the
+keyEncipherment bit MUST be set if the key usage extension is present", for an exchange with RSA; for the ephemeral ones a key that signs, "the digitalSignature bit MUST be set if the key usage extension is
 present": of RSA, or "an ECDSA- or EdDSA-capable public key". The curve of such a key is one that the client has offered: "the
 public key in the server's certificate MUST respect the client's choice of elliptic curves" (RFC 8422, 5.3). -/
 def isForSuite (suite : Suite) (groups : List Tls.NamedGroup) (subject : Subject) : Bool :=

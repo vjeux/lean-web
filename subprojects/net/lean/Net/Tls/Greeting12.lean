@@ -45,6 +45,9 @@ structure Choices.OfServer where
   /-- Whether the client's groups go before its suites where its order counts and the two contradict each other: a server "SHOULD give priority to
   the Supported Groups extension […] but MAY resolve the contradiction any way it sees fit" (RFC 7919, 6.1). -/
   groupsFirst : Bool := true
+  /-- Whether suites with new keys for each connection and an AEAD go before the others, whoever's order counts (`Tls13.strongFirst`): "Implementations negotiating the use of older versions of TLS SHOULD prefer forward secret and AEAD cipher
+  suites, when available" (RFC 9846, E.5). -/
+  prefersStrong : Bool := true
   /-- Whether an RSA-encrypted secret with a wrong version is taken as one with wrong padding, which is the second of the two ways
   (`openedSecret`). -/
   hidesVersion : Bool := false
@@ -275,15 +278,19 @@ the server does not recognize, support, or wish to use, the server MUST ignore t
 extension is present with FFDHE groups, none of the client's offered groups are acceptable by the server, and none of the client's
 proposed non-FFDHE cipher suites are acceptable to the server, the server MUST end the connection with a fatal TLS alert of type
 insufficient_security(71)" (RFC 7919, 4), which says it of these fields and of no curve. Where the client's order counts, and its first suite has a
-group, that of its groups goes first (`Greeting.byGroups`). -/
+group, that of its groups goes first (`Greeting.byGroups`).
+
+In both orders those with new keys and an AEAD come before the others (`Choices.OfServer.prefersStrong`), and no group takes the place of that: RFC 7919, 6.1 lets a server "resolve the contradiction any way it sees fit". [RFC 9846: E.5/1] -/
 def Greeting.choose (own : Greeting) (service : Tls13.Service) (choices : Choices.OfServer) (certificates : List Tls13.Candidate) :
     Except Failure Chosen :=
-  let suites := service.shared service.suites own.suites
+  let shared := service.shared service.suites own.suites
+  let suites := if choices.prefersStrong then Tls13.strongFirst shared else shared
   let chosen (number : Tls.CipherSuite) := certificates.findSome? (own.chosenFor service choices number)
   match suites.findSome? chosen with
   | some first =>
     let goesByGroups := !service.prefersOwn && choices.groupsFirst && first.ephemeral.isSome
-    .ok (if goesByGroups then (own.byGroups (suites.filterMap chosen)).getD first else first)
+    let isAsGood (number : Tls.CipherSuite) : Bool := !choices.prefersStrong || Tls13.isStrong number == Tls13.isStrong first.number
+    .ok (if goesByGroups then (own.byGroups ((suites.filter isAsGood).filterMap chosen)).getD first else first)
   | none =>
     let hasWeakFields := !own.fields.isEmpty && own.fields.all (!service.groups.contains ·)
     .error (if own.suites.any service.weakSuites.contains || hasWeakFields then .insufficient_security else .handshake_failure)

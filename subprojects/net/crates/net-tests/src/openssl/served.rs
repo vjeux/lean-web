@@ -58,7 +58,7 @@ fn told(case: &Case, served: &Served, keys: &[Value], own: Option<&Value>, seed:
         "records": { "padding": served.padding, "coalesces": served.coalesces },
         // What OpenSSL's server does where a text leaves it open.
         "choices": {
-            "renegotiates": true, "signsWithSha1": false, "groupsFirst": false, "hidesVersion": served.hides_version, "moreBlocks": served.more_blocks,
+            "renegotiates": true, "signsWithSha1": false, "groupsFirst": false, "prefersStrong": false, "hidesVersion": served.hides_version, "moreBlocks": served.more_blocks,
         },
         // It takes a ticket as often as it comes, and without tickets it has sessions of its own.
         "tickets": { "isAhead": served.is_ahead, "once": false, "isOlder": server.has_tickets, "isKept": !server.has_tickets },

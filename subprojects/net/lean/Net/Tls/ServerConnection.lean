@@ -15,8 +15,8 @@ open Crypto
 
 /-- What whoever runs a server gets to know, and what it has to do. -/
 inductive Event.OfServer where
-  /-- Bytes of the application, and whether they are early data, which somebody may have sent twice. "[T]he server might wish to treat
-  data received after the handshake is complete differently" is why it is said. -/
+  /-- Bytes of the application, and whether they are early data, which somebody may have sent twice. So that it can
+  treat what came before the handshake was complete in another way, it is said. -/
   | data (bytes : Bytes) (isEarly : Bool)
   /-- What the handshake says (`Output.OfServer`), but for the messages and the keys. -/
   | handshake (what : Output.OfServer)
@@ -259,7 +259,7 @@ def ServerConnection.ticket (own : ServerConnection) (identity : Bytes) (ageAdd 
   else (own.server.ticket identity ageAdd lifetime mostEarly others).map fun step => own.follow (.ok step)
 
 /-- The tickets of a connection, as many as the server gives for one (`Service.tickets`): "Servers that issue tickets SHOULD offer at least
-as many tickets as the number of connections that a client might use" (RFC 9846, C.4), and "[t]his type of ticket issuance" goes out
+as many tickets as the number of connections that a client might use" (RFC 9846, C.4), and they go out
 again on each connection, for "[s]ervers SHOULD issue new tickets with every connection". Each has an identity and a `ticket_age_add` of
 its own, which come from outside. -/
 def ServerConnection.giveTickets (own : ServerConnection) (chance : Nat → Bytes × Nat) (lifetime : Nat) (mostEarly : Nat := 0)

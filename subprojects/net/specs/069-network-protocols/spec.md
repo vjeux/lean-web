@@ -498,7 +498,142 @@ end Cookies
 | FR9 | `theorem Net.Test.QuicPaths.spin_bits` | conformance, unit |
 | FR9 | `TODO quic_interop_client_cases` | conformance, unit |
 | FR9 | `TODO suite net/qifs` | conformance, unit |
-| FR10 | `pairs_of_bytes_are_numbers` (the codes of cipher suites), `values_of_a_trace_have_their_size`; the five connections of RFC 8448, byte for byte: `Net.Test.TlsTraces.steps_of_rfc8448`, `Net.Test.TlsTraces.records_of_rfc8448`, `Net.Test.TlsClient.connections_of_rfc8448`; what a server may not do: `Net.Test.TlsClient.faults_of_a_server`, `Net.Test.TlsClient.values_of_extensions`, `Net.Test.TlsClient.contexts_of_requests`, `Net.Test.TlsClient.types_of_certificates`, `Net.Test.TlsClient.ends_of_early_data`, `Net.Test.TlsClient.second_client_hellos`; rule by rule: `Net.Test.TlsRules.offers`, what an alert asks for, by its sentences: `Net.Test.Alerts.alerts_of_an_older_peer`, `Net.Test.Alerts.alerts_of_a_newer_peer`, `Net.Test.Alerts.alerts_before_a_version`, `Net.Test.Alerts.alerts_in_their_records`, `Net.Test.TlsRules.alerts_before_a_server_hello`, `Net.Test.TlsRules.first_flights`, `Net.Test.TlsRules.tickets`, `Net.Test.TlsRules.records_behind_a_handshake`, `Net.Test.TlsRules.messages_behind_a_handshake`, `Net.Test.TlsRules.key_updates`, `Net.Test.TlsRules.limits_of_keys`, `Net.Test.TlsRules.padding_of_records`, `Net.Test.TlsRules.limits_of_records`, `Net.Test.TlsRules.sizes_and_limits_of_suites`, `Net.Test.TlsRules.limits_by_extensions`, `Net.Test.TlsRules.certificates_for_a_request`, `Net.Test.TlsRules.signatures_of_paths`, `Net.Test.TlsRules.parameters_of_pss_in_der`, `Net.Test.TlsRules.compressed_certificates`, `Net.Test.TlsRules.signatures_in_der`, `Net.Test.TlsRules.secrets_of_groups`, `Net.Test.TlsRules.exporters`; its server, in the same five connections: `Net.Test.TlsServerTraces.key_of_rfc8448`, `Net.Test.TlsServerTraces.server_in_rfc8448`; what it refuses, rule by rule: `Net.Test.TlsServer.parameters_of_a_client`, `Net.Test.TlsServer.parameters_of_quic_over_tcp`, `Net.Test.TlsServer.extensions_of_a_client`, `Net.Test.TlsServer.shares_of_a_client`, `Net.Test.TlsServer.keys_of_a_client`, `Net.Test.TlsServer.second_hellos_of_a_client`, `Net.Test.TlsServer.server_without_state`, `Net.Test.TlsServer.certificates_of_a_server`; with the client: `Net.Test.TlsServer.whole_connections`, `Net.Test.TlsServer.tickets_of_a_server`, `Net.Test.TlsServer.tickets_by_the_clock`, `Net.Test.TlsServer.early_data_at_a_server`, `Net.Test.TlsServer.certificates_of_a_client`, `Net.Test.TlsServer.requests_behind_the_handshake`, `Net.Test.TlsServer.ends_of_keys_at_a_server`; what BCP 195 says of an offer, and which of it browsers do not do: `Net.Test.TlsAdvice.advice_and_browsers`; TLS 1.2, rule by rule: `Net.Test.Tls12Rules.pseudorandom_functions`, `Net.Test.Tls12Rules.suites_by_their_names`, `Net.Test.Tls12Rules.suites_of_other_texts`, `Net.Test.Tls12Rules.keys_from_the_block`, `Net.Test.Tls12Rules.records_come_back`, `Net.Test.Tls12Rules.what_stands_in_a_record`, `Net.Test.Tls12Rules.paddings`, `Net.Test.Tls12Rules.limits_of_records`, `Net.Test.Tls12Rules.server_hellos`, `Net.Test.Tls12Rules.order_of_messages`, `Net.Test.Tls12Rules.shares_of_a_server`, `Net.Test.Tls12Rules.keys_for_suites`, `Net.Test.Tls12Rules.exchanges_over_fields`, `Net.Test.Tls12Rules.secrets_under_a_key`, `Net.Test.Tls12Rules.whole_connections`, `Net.Test.Tls12Rules.ends_of_a_handshake`, `Net.Test.Tls12Rules.alerts_of_a_server`, `Net.Test.Tls12Rules.warnings_are_counted`, `Net.Test.Tls12Rules.beginnings_that_nobody_makes`, `Net.Test.Tls12Rules.ends_before_a_server_hello`, `Net.Test.Tls12Rules.certificates_of_a_client`, `Net.Test.Tls12Rules.sessions_that_go_on`, `Net.Test.Tls12Rules.client_hellos`, `Net.Test.Tls12Rules.names_of_servers`, `Net.Test.Tls12Rules.false_starts`, `Net.Test.Tls12Rules.lists_for_early_data`, `Net.Test.Tls12Rules.choices_about_a_server`, `Net.Test.HttpFields.names_on_the_way`, `Net.Test.Tls12Rules.other_handshakes`, `Net.Test.Tls12Rules.before_the_server_is_known`, `Net.Test.Tls12Rules.points_and_groups`, `Net.Test.Tls12Rules.parameters_of_a_digest`, `Net.Test.Tls12Rules.answers_that_nobody_follows`, `Net.Test.Tls12Rules.longest_records`, `Net.Test.Tls12Rules.examples_of_the_language`; its server, with the client: `Net.Test.Tls12Server.whole_connections`, `Net.Test.Tls12Server.versions_of_a_server`, `Net.Test.Tls12Server.sessions_of_a_server`, `Net.Test.Tls12Server.tickets_of_a_server`, `theorem Net.Tls12.opens_what_it_sealed`, `Net.Test.Tls12Server.older_secrets_at_a_server`, `Net.Test.Tls12Server.certificates_of_an_older_client`, `Net.Test.Tls12Server.other_handshakes_at_a_server`, `Net.Test.Tls12Server.records_of_an_older_server`, `Net.Test.Tls12Server.fragments_at_once`, `Net.Test.TlsServer.server_hello_in_pieces`; what it refuses, rule by rule: `Net.Test.Tls12Server.parameters_of_an_older_client`, `Net.Test.Tls12Server.suites_with_all_that_belongs_to_them`, `Net.Test.Tls12Server.primes_for_a_key`, `Net.Test.Tls12Server.orders_that_contradict`, `Net.Test.Tls12Server.answers_to_a_client`, `Net.Test.Tls12Server.shares_of_an_older_client`, `Net.Test.Tls12Server.secrets_that_are_wrong`, `theorem Net.Tls.decryptBlinded_eq`, `Net.Test.Tls12Server.requests_of_an_older_server`, `Net.Test.Tls12Server.bindings_at_a_server`, `Net.Test.Tls12Server.ends_of_a_server`; values that mean nothing: `Net.Test.Grease.greased_as_chromium`, `Net.Test.Grease.greased_offers`, `Net.Test.Grease.greased_again`, `theorem Net.Tls.isGrease_grease`; records of DTLS 1.2: `Net.Test.Datagrams12.records_of_openssl`, `Net.Test.Datagrams12.records_are_written_again`, `Net.Test.Datagrams12.records_are_thrown_away`, `Net.Test.Datagrams12.failures_end_a_connection`, `Net.Test.Datagrams12.windows`, `Net.Test.Datagrams12.writing_of_records`, `theorem Net.Dtls.Window.never_twice`; the MAC behind what is encrypted: `Net.Test.EncryptThenMac.records_with_the_mac_behind`, `theorem Net.Tls12.Direction.unsealFirst_protectFirst`, `Net.Test.EncryptThenMac.records_that_are_refused`, `Net.Test.EncryptThenMac.lengths_with_the_mac_behind`, `Net.Test.EncryptThenMac.ways_of_the_mac`, `Net.Test.EncryptThenMac.hellos_about_the_mac`, `Net.Test.EncryptThenMac.connections_with_an_older_end`, `Net.Test.EncryptThenMac.offers_about_the_mac`, `Net.Test.EncryptThenMac.other_handshakes_and_the_mac`; against OpenSSL: `xtask differential net/openssl`; `TODO suite net/bogo`, `TODO suite net/tls-anvil` | unit, conformance |
+| FR10 | `Net.Test.Alerts.alerts_before_a_version` | unit, conformance |
+| FR10 | `Net.Test.Alerts.alerts_in_their_records` | unit, conformance |
+| FR10 | `Net.Test.Alerts.alerts_of_a_newer_peer` | unit, conformance |
+| FR10 | what an alert asks for, by its sentences: `Net.Test.Alerts.alerts_of_an_older_peer` | unit, conformance |
+| FR10 | `Net.Test.Datagrams12.failures_end_a_connection` | unit, conformance |
+| FR10 | `Net.Test.Datagrams12.records_are_thrown_away` | unit, conformance |
+| FR10 | `Net.Test.Datagrams12.records_are_written_again` | unit, conformance |
+| FR10 | records of DTLS 1.2: `Net.Test.Datagrams12.records_of_openssl` | unit, conformance |
+| FR10 | `Net.Test.Datagrams12.windows` | unit, conformance |
+| FR10 | `Net.Test.Datagrams12.writing_of_records` | unit, conformance |
+| FR10 | `Net.Test.EncryptThenMac.connections_with_an_older_end` | unit, conformance |
+| FR10 | `Net.Test.EncryptThenMac.hellos_about_the_mac` | unit, conformance |
+| FR10 | `Net.Test.EncryptThenMac.lengths_with_the_mac_behind` | unit, conformance |
+| FR10 | `Net.Test.EncryptThenMac.offers_about_the_mac` | unit, conformance |
+| FR10 | `Net.Test.EncryptThenMac.other_handshakes_and_the_mac` | unit, conformance |
+| FR10 | `Net.Test.EncryptThenMac.records_that_are_refused` | unit, conformance |
+| FR10 | the MAC behind what is encrypted: `Net.Test.EncryptThenMac.records_with_the_mac_behind` | unit, conformance |
+| FR10 | `Net.Test.EncryptThenMac.ways_of_the_mac` | unit, conformance |
+| FR10 | `Net.Test.Grease.greased_again` | unit, conformance |
+| FR10 | values that mean nothing: `Net.Test.Grease.greased_as_chromium` | unit, conformance |
+| FR10 | `Net.Test.Grease.greased_offers` | unit, conformance |
+| FR10 | `Net.Test.HttpFields.names_on_the_way` | unit, conformance |
+| FR10 | `Net.Test.Tls12Rules.alerts_of_a_server` | unit, conformance |
+| FR10 | `Net.Test.Tls12Rules.answers_that_nobody_follows` | unit, conformance |
+| FR10 | `Net.Test.Tls12Rules.before_the_server_is_known` | unit, conformance |
+| FR10 | `Net.Test.Tls12Rules.beginnings_that_nobody_makes` | unit, conformance |
+| FR10 | `Net.Test.Tls12Rules.certificates_of_a_client` | unit, conformance |
+| FR10 | `Net.Test.Tls12Rules.choices_about_a_server` | unit, conformance |
+| FR10 | `Net.Test.Tls12Rules.client_hellos` | unit, conformance |
+| FR10 | `Net.Test.Tls12Rules.ends_before_a_server_hello` | unit, conformance |
+| FR10 | `Net.Test.Tls12Rules.ends_of_a_handshake` | unit, conformance |
+| FR10 | `Net.Test.Tls12Rules.examples_of_the_language` | unit, conformance |
+| FR10 | `Net.Test.Tls12Rules.exchanges_over_fields` | unit, conformance |
+| FR10 | `Net.Test.Tls12Rules.false_starts` | unit, conformance |
+| FR10 | `Net.Test.Tls12Rules.keys_for_suites` | unit, conformance |
+| FR10 | `Net.Test.Tls12Rules.keys_from_the_block` | unit, conformance |
+| FR10 | `Net.Test.Tls12Rules.limits_of_records` | unit, conformance |
+| FR10 | `Net.Test.Tls12Rules.lists_for_early_data` | unit, conformance |
+| FR10 | `Net.Test.Tls12Rules.longest_records` | unit, conformance |
+| FR10 | `Net.Test.Tls12Rules.names_of_servers` | unit, conformance |
+| FR10 | `Net.Test.Tls12Rules.order_of_messages` | unit, conformance |
+| FR10 | `Net.Test.Tls12Rules.other_handshakes` | unit, conformance |
+| FR10 | `Net.Test.Tls12Rules.paddings` | unit, conformance |
+| FR10 | `Net.Test.Tls12Rules.parameters_of_a_digest` | unit, conformance |
+| FR10 | `Net.Test.Tls12Rules.points_and_groups` | unit, conformance |
+| FR10 | TLS 1.2, rule by rule: `Net.Test.Tls12Rules.pseudorandom_functions` | unit, conformance |
+| FR10 | `Net.Test.Tls12Rules.records_come_back` | unit, conformance |
+| FR10 | `Net.Test.Tls12Rules.secrets_under_a_key` | unit, conformance |
+| FR10 | `Net.Test.Tls12Rules.server_hellos` | unit, conformance |
+| FR10 | `Net.Test.Tls12Rules.sessions_that_go_on` | unit, conformance |
+| FR10 | `Net.Test.Tls12Rules.shares_of_a_server` | unit, conformance |
+| FR10 | `Net.Test.Tls12Rules.suites_by_their_names` | unit, conformance |
+| FR10 | `Net.Test.Tls12Rules.suites_of_other_texts` | unit, conformance |
+| FR10 | `Net.Test.Tls12Rules.warnings_are_counted` | unit, conformance |
+| FR10 | `Net.Test.Tls12Rules.what_stands_in_a_record` | unit, conformance |
+| FR10 | `Net.Test.Tls12Rules.whole_connections` | unit, conformance |
+| FR10 | `Net.Test.Tls12Server.answers_to_a_client` | unit, conformance |
+| FR10 | `Net.Test.Tls12Server.bindings_at_a_server` | unit, conformance |
+| FR10 | `Net.Test.Tls12Server.certificates_of_an_older_client` | unit, conformance |
+| FR10 | `Net.Test.Tls12Server.ends_of_a_server` | unit, conformance |
+| FR10 | `Net.Test.Tls12Server.fragments_at_once` | unit, conformance |
+| FR10 | `Net.Test.Tls12Server.older_secrets_at_a_server` | unit, conformance |
+| FR10 | `Net.Test.Tls12Server.orders_that_contradict` | unit, conformance |
+| FR10 | `Net.Test.Tls12Server.other_handshakes_at_a_server` | unit, conformance |
+| FR10 | what it refuses, rule by rule: `Net.Test.Tls12Server.parameters_of_an_older_client` | unit, conformance |
+| FR10 | `Net.Test.Tls12Server.primes_for_a_key` | unit, conformance |
+| FR10 | `Net.Test.Tls12Server.records_of_an_older_server` | unit, conformance |
+| FR10 | `Net.Test.Tls12Server.requests_of_an_older_server` | unit, conformance |
+| FR10 | `Net.Test.Tls12Server.secrets_that_are_wrong` | unit, conformance |
+| FR10 | `Net.Test.Tls12Server.servers_that_nobody_may_run` | unit, conformance |
+| FR10 | `Net.Test.Tls12Server.sessions_of_a_server` | unit, conformance |
+| FR10 | `Net.Test.Tls12Server.shares_of_an_older_client` | unit, conformance |
+| FR10 | `Net.Test.Tls12Server.suites_that_are_preferred` | unit, conformance |
+| FR10 | `Net.Test.Tls12Server.suites_with_all_that_belongs_to_them` | unit, conformance |
+| FR10 | `Net.Test.Tls12Server.tickets_of_a_server` | unit, conformance |
+| FR10 | `Net.Test.Tls12Server.versions_of_a_server` | unit, conformance |
+| FR10 | its server, with the client: `Net.Test.Tls12Server.whole_connections` | unit, conformance |
+| FR10 | what BCP 195 says of an offer, and which of it browsers do not do: `Net.Test.TlsAdvice.advice_and_browsers` | unit, conformance |
+| FR10 | `Net.Test.TlsClient.connections_of_rfc8448` | unit, conformance |
+| FR10 | `Net.Test.TlsClient.contexts_of_requests` | unit, conformance |
+| FR10 | `Net.Test.TlsClient.ends_of_early_data` | unit, conformance |
+| FR10 | what a server may not do: `Net.Test.TlsClient.faults_of_a_server` | unit, conformance |
+| FR10 | `Net.Test.TlsClient.second_client_hellos` | unit, conformance |
+| FR10 | `Net.Test.TlsClient.types_of_certificates` | unit, conformance |
+| FR10 | `Net.Test.TlsClient.values_of_extensions` | unit, conformance |
+| FR10 | `Net.Test.TlsRules.alerts_before_a_server_hello` | unit, conformance |
+| FR10 | `Net.Test.TlsRules.certificates_for_a_request` | unit, conformance |
+| FR10 | `Net.Test.TlsRules.compressed_certificates` | unit, conformance |
+| FR10 | `Net.Test.TlsRules.exporters` | unit, conformance |
+| FR10 | `Net.Test.TlsRules.first_flights` | unit, conformance |
+| FR10 | `Net.Test.TlsRules.key_updates` | unit, conformance |
+| FR10 | `Net.Test.TlsRules.limits_by_extensions` | unit, conformance |
+| FR10 | `Net.Test.TlsRules.limits_of_keys` | unit, conformance |
+| FR10 | `Net.Test.TlsRules.limits_of_records` | unit, conformance |
+| FR10 | `Net.Test.TlsRules.messages_behind_a_handshake` | unit, conformance |
+| FR10 | rule by rule: `Net.Test.TlsRules.offers` | unit, conformance |
+| FR10 | `Net.Test.TlsRules.padding_of_records` | unit, conformance |
+| FR10 | `Net.Test.TlsRules.parameters_of_pss_in_der` | unit, conformance |
+| FR10 | `Net.Test.TlsRules.records_behind_a_handshake` | unit, conformance |
+| FR10 | `Net.Test.TlsRules.secrets_of_groups` | unit, conformance |
+| FR10 | `Net.Test.TlsRules.signatures_in_der` | unit, conformance |
+| FR10 | `Net.Test.TlsRules.signatures_of_paths` | unit, conformance |
+| FR10 | `Net.Test.TlsRules.sizes_and_limits_of_suites` | unit, conformance |
+| FR10 | `Net.Test.TlsRules.tickets` | unit, conformance |
+| FR10 | `Net.Test.TlsServer.certificates_of_a_client` | unit, conformance |
+| FR10 | `Net.Test.TlsServer.certificates_of_a_server` | unit, conformance |
+| FR10 | `Net.Test.TlsServer.early_data_at_a_server` | unit, conformance |
+| FR10 | `Net.Test.TlsServer.ends_of_keys_at_a_server` | unit, conformance |
+| FR10 | `Net.Test.TlsServer.extensions_from_outside` | unit, conformance |
+| FR10 | `Net.Test.TlsServer.extensions_of_a_client` | unit, conformance |
+| FR10 | `Net.Test.TlsServer.keys_of_a_client` | unit, conformance |
+| FR10 | what it refuses, rule by rule: `Net.Test.TlsServer.parameters_of_a_client` | unit, conformance |
+| FR10 | `Net.Test.TlsServer.parameters_of_quic_over_tcp` | unit, conformance |
+| FR10 | `Net.Test.TlsServer.requests_behind_the_handshake` | unit, conformance |
+| FR10 | `Net.Test.TlsServer.second_hellos_of_a_client` | unit, conformance |
+| FR10 | `Net.Test.TlsServer.server_hello_in_pieces` | unit, conformance |
+| FR10 | `Net.Test.TlsServer.server_without_state` | unit, conformance |
+| FR10 | `Net.Test.TlsServer.shares_of_a_client` | unit, conformance |
+| FR10 | `Net.Test.TlsServer.tickets_by_the_clock` | unit, conformance |
+| FR10 | `Net.Test.TlsServer.tickets_of_a_server` | unit, conformance |
+| FR10 | with the client: `Net.Test.TlsServer.whole_connections` | unit, conformance |
+| FR10 | its server, in the same five connections: `Net.Test.TlsServerTraces.key_of_rfc8448` | unit, conformance |
+| FR10 | `Net.Test.TlsServerTraces.old_request_of_rfc8448` | unit, conformance |
+| FR10 | `Net.Test.TlsServerTraces.server_in_rfc8448` | unit, conformance |
+| FR10 | `Net.Test.TlsTraces.records_of_rfc8448` | unit, conformance |
+| FR10 | the five connections of RFC 8448, byte for byte: `Net.Test.TlsTraces.steps_of_rfc8448` | unit, conformance |
+| FR10 | `pairs_of_bytes_are_numbers` (the codes of cipher suites) | unit, conformance |
+| FR10 | `theorem Net.Dtls.Window.never_twice` | unit, conformance |
+| FR10 | `theorem Net.Tls.decryptBlinded_eq` | unit, conformance |
+| FR10 | `theorem Net.Tls.isGrease_grease` | unit, conformance |
+| FR10 | `theorem Net.Tls12.Direction.unsealFirst_protectFirst` | unit, conformance |
+| FR10 | `theorem Net.Tls12.opens_what_it_sealed` | unit, conformance |
+| FR10 | `TODO suite net/bogo` | unit, conformance |
+| FR10 | `TODO suite net/tls-anvil` | unit, conformance |
+| FR10 | `values_of_a_trace_have_their_size` | unit, conformance |
+| FR10 | against OpenSSL: `xtask differential net/openssl` | unit, conformance |
 | FR11 | `TODO suite crypto/x509` (its `limbo` and `pkits` slices); `TODO certificate_errors_are_blocked_effects` | conformance, unit |
 | FR12 | where a service is (RFC 2782): `Net.Test.Dns.names_of_domains`, `Net.Test.Dns.servers_of_rfc2782`, `Net.Test.Dns.weights_of_rfc2782`, `Net.Test.Dns.records_of_a_name`, `Net.Run.DnsTest.answers_about_names`, `theorem Net.Dns.Srv.ordered_perm`, `theorem Net.Dns.Srv.ordered_sorted`; `TODO happy_eyeballs_cases`; `TODO svcb_rfc9460_appendix_d` | unit, proof |
 | FR13 | `TODO suite wpt/cookies`; `TODO theorem Net.secure_cookies_never_cleartext`, `TODO theorem Net.strict_cookies_same_site` | conformance, proof |

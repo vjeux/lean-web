@@ -51,9 +51,11 @@ structure Wish where
   isNeeded : Bool := false
 deriving DecidableEq
 
-/-- The request that says so. Values that mean nothing may be among its schemes (RFC 8701, 4.1). -/
-def Wish.request (own : Wish) : CertificateRequest :=
-  { certificate_types := own.types, supported_signature_algorithms := own.schemes.map pairOf, certificate_authorities := own.authorities }
+/-- The request that says so. Values that mean nothing may be among its schemes (RFC 8701, 4.1). `none` for a type that there are no keys for, as those of DSS, and for schemes that nobody may ask for (`Tls13.areSchemes`), also not in
+TLS 1.2. [RFC 9846: 4.3.3/58, 59; C.3/10] -/
+def Wish.request? (own : Wish) : Option CertificateRequest := do
+  guard (own.types.all [.rsa_sign, .ecdsa_sign].contains && Tls13.areSchemes own.schemes)
+  return { certificate_types := own.types, supported_signature_algorithms := own.schemes.map pairOf, certificate_authorities := own.authorities }
 
 /-- What whoever runs a server has for a ClientHello (`Output.OfServer.greeted`). -/
 structure Stock where
@@ -183,7 +185,8 @@ def Server.takeHello (own : Server) (raw : Bytes) : Step.OfServer := do
 field: a server that negotiates this version "MUST set ServerHello.version and MUST NOT send the "supported_versions" extension" (RFC 9846,
 4.3.1). Where the server has TLS 1.3 too, "[t]he last 8 bytes MUST be overwritten as described below if negotiating TLS 1.2 or TLS 1.1, but
 the remaining bytes MUST be random" (RFC 9846, 4.2.3). Of its extensions each is one that the client has sent (RFC 5246, 7.4.1.4), but for
-`renegotiation_info` (`boundBy`). [RFC 8996: 4/6; 5/4; RFC 9846: 4.2.3/11, 29] -/
+`renegotiation_info` (`boundBy`), and `truncated_hmac` is never there, whoever asks for it: "Implementations MUST NOT use the Truncated HMAC extension, defined in Section 7 of [RFC6066], as it is not applicable to AEAD algorithms and has been
+shown to be insecure in some scenarios" (RFC 9846, E.5). [RFC 8996: 4/6; 5/4; RFC 9846: 4.2.3/11, 29] -/
 def Server.writeHello (own : Server) (random : Bytes) (made : List Tls.Extension) : Except Failure (Bytes × Bytes × List Tls.Extension) := do
   let carrier := own.service.carrier
   let hasNew := own.service.versions.contains carrier.version13
@@ -191,7 +194,7 @@ def Server.writeHello (own : Server) (random : Bytes) (made : List Tls.Extension
   let bound ← if own.isSecure then (fun one => [one]) <$> sure (boundBy own.before) else pure []
   let extensions := own.service.inOrder (bound ++ made.filter fun one =>
     own.greeting.has one.extension_type && !Tls.isGrease one.extension_type.value && one.extension_type != .renegotiation_info &&
-      !onlyInOthers.contains one.extension_type)
+      one.extension_type != .truncated_hmac && !onlyInOthers.contains one.extension_type)
   let message ← writeMessage .server_hello (.server_hello {
     server_version := version
     random := { gmt_unix_time := toNatBE (random.extract 0 4), random_bytes := random.extract 4 32 }
@@ -223,7 +226,7 @@ def Server.kept (own : Server) : Kept :=
     extensions := own.resumed.elim (own.greeting.extensions.filter (ofSession.contains ·.extension_type)) (·.extensions) }
 
 /-- The answer to `encrypt_then_mac`: "If the server is capable of meeting this requirement, it responds with an encrypt_then_mac in its server_hello" (RFC
-7366, 2), and "[i]f a server receives an encrypt-then-MAC request extension from a client and then selects a stream or Authenticated Encryption
+7366, 2), and "If a server receives an encrypt-then-MAC request extension from a client and then selects a stream or Authenticated Encryption
 with Associated Data (AEAD) ciphersuite, it MUST NOT send an encrypt-then-MAC response extension back to the client" (RFC 7366, 3). It is about the
 keys of a connection, so that a session that goes on has it too. One with bytes in it is wrong with any suite. [RFC 7366: 3/20] -/
 def Server.firstOut (own : Server) : Except Failure (List Tls.Extension) := do
@@ -349,6 +352,8 @@ def Server.answer (own : Server) (stock : Stock) (chance : Chance.OfServer) : St
     entry.extensions.filter (·.extension_type == .signed_certificate_timestamp) ++
     -- "[A] "MaxFragmentLength" whose value is the same as the requested maximum fragment length" (RFC 6066, 4).
     if greeting.fragmentLength.isSome then greeting.extensions.filter (·.extension_type == .max_fragment_length) else []
+  -- "There MUST NOT be more than one extension of the same type" (RFC 5246, 7.4.1.4): who has two answers to one has made a mistake.
+  if !Tls13.isEachOnce stock.others then throw .internal_error
   let others := stock.others.filter fun one => !made.any (·.extension_type == one.extension_type)
   let (serverRandom, hello, extensions) ← own.writeHello chance.random (made ++ others)
   let own := { own with serverRandom }
@@ -360,8 +365,8 @@ def Server.answer (own : Server) (stock : Stock) (chance : Chance.OfServer) : St
   let share ← match chosen.ephemeral with
     | none => pure []
     | some (scheme, group) => (fun one => [one]) <$> own.writeShare chosen.certificate scheme group (chance.share group)
-  let request ← stock.wish.elim (pure []) fun wish =>
-    (fun one => [one]) <$> writeMessage .certificate_request (.certificate_request wish.request)
+  let request ← stock.wish.elim (pure []) fun wish => do
+    (fun one => [one]) <$> writeMessage .certificate_request (.certificate_request (← sure wish.request?))
   let done ← writeMessage .server_hello_done (.server_hello_done {})
   let flight := certificate :: status ++ share ++ request ++ [done]
   return ({ own with

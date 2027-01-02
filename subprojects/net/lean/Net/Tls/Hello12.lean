@@ -55,8 +55,8 @@ whitelists of key exchange methods, parameters, and client certificate types (an
 to specify whitelists)" (RFC 7918, 5.3). What stands here is what the text recommends. -/
 structure EarlyRules where
   /-- "DHE_RSA, ECDHE_RSA, DHE_DSS, ECDHE_ECDSA", for they have forward secrecy. Others are a choice too: implementations "might
-  whitelist further key exchange methods and client certificate types", and "if an implementation […] does not support any of
-  the above key exchange methods, all of its supported key exchange methods can be whitelisted" (RFC 7918, 5.3). -/
+  whitelist further key exchange methods and client certificate types", and "if an implementation that supports only key exchange methods from [RFC5246] and [RFC4492] does not support any of
+  the above key exchange methods, all of its supported key exchange methods can be whitelisted for False Start use" (RFC 7918, 5.3). -/
   exchanges : List Tls.KeyExchangeAlgorithm := [.dhe_rsa, .ec_diffie_hellman]
   /-- How many bits a prime has at least: "well-known DH groups (at least 3,072 bits)" (RFC 7918, 5.3). -/
   leastField : Nat := 3072

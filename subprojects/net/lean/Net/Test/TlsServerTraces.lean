@@ -108,7 +108,8 @@ def Run.step (stock : Stock) (chance : Chance.OfServer) (now : Run) (step : Step
     let old := now.events.length
     let now := now.with (now.own.received record)
     (now.events.drop old).foldl (fun now event => match event with
-      | .handshake (.greeted _) => now.with (now.own.answer stock chance 0)
+      -- As it was asked in 2018: with SHA-1 and DSA among the schemes of the fourth connection, which nobody may ask for any more (RFC 9846, 4.3.3; `Server.answerAt`).
+      | .handshake (.greeted _) => now.with (ServerConnection.andThen (now.own.follow (now.own.server.answer stock chance)) (·.received .empty))
       | .handshake (.certificate chain) =>
         -- The client of the fourth connection has a key of 1,024 bits in its certificate.
         now.with (now.own.certified ((chain.head?.bind fun one => rsaIn one.variant).elim (.error .corrupt) fun key => .ok { key }) 0)
@@ -176,5 +177,16 @@ def server_in_rfc8448 : Bool :=
   given?.map (·.key) == Net.Test.TlsClient.ticket?.map (·.key)
 
 #guard server_in_rfc8448
+
+/-- spec 069 FR10: the same server ends the fourth connection when it is held to the rules of today (RFC 9846, 4.3.3). -/
+def old_request_of_rfc8448 : Bool :=
+  (stockOf authenticated []).any (fun stock => stock.wish.any fun wish => !wish.isValid && (wish.request? .empty).isSome) &&
+    ((serviceOf authenticated).bind fun service => (ServerConnection.start {} service).bind fun own => do
+      let hello ← authenticated.find? fun step => step.side == "client" && !(value step "complete record").isEmpty
+      let (own, _, events) := own.received (value hello "complete record")
+      let (_, _, more) := own.answer (← stockOf authenticated []) (← chanceOf authenticated) 0
+      return events.length == 1 && more.any fun | .failed isOurs why => isOurs && why == .internal_error | _ => false) == some true
+
+#guard old_request_of_rfc8448
 
 end Net.Test.TlsServerTraces

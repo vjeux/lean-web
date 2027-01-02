@@ -167,7 +167,7 @@ structure Arrived where
   largest : Option (Nat × Nat) := none
   /-- The largest one that had to be acknowledged. -/
   largestEliciting : Option Nat := none
-  /-- "ECN counts are only incremented when QUIC packets from the received IP packet are processed. As such, packets detected as duplicates are not processed and do not increase ECN counts" (see RFC 9000, 13.4.1). -/
+  /-- "ECN counts are only incremented when QUIC packets from the received IP packet are processed. As such, duplicate QUIC packets are not processed and do not increase ECN counts" (RFC 9000, 13.4.1). -/
   counts : EcnCount := {}
   /-- How many packets wait that have to be acknowledged, and when the ACK frame has to be out at the latest. -/
   waiting : Nat := 0

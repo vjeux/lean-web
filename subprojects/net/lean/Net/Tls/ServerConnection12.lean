@@ -153,7 +153,7 @@ def ServerConnection.giveUp (own : ServerConnection) : Outcome.OfServer :=
 /-! ## What comes in -/
 
 /-- A handshake message. A ClientHello behind a handshake begins another one, if the server has asked for it or the stack lets a client do that, and else
-"the recipient should respond with a no_renegotiation alert", which is a warning (RFC 5246, 7.2.2). -/
+gets the warning `no_renegotiation`: "Either of these would normally lead to renegotiation; when that is not appropriate, the recipient should respond with this alert" (RFC 5246, 7.2.2). -/
 def ServerConnection.takeMessage (own : ServerConnection) (message : Bytes) : Outcome.OfServer :=
   if message[0]? == some Tls.HandshakeType.client_hello.value.toUInt8 && own.server.stage == .connected then
     if own.canRenegotiate && (own.isAsked || own.server.choices.renegotiates) then

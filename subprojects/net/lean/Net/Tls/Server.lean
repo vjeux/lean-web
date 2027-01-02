@@ -52,8 +52,8 @@ def checkClientSignature (wish : Wish) (key : Tls.PeerKey) (content : Bytes) (ve
   if !Tls.isCompatible true verify.algorithm key then throw .illegal_parameter
   if !Tls.verify verify.algorithm key content verify.signature then throw .decrypt_error
 
-/-- The handshake is complete once the client's `Finished` is there and somebody has said what its certificate is: "a server which is
-requesting certificate-based client authentication" has to wait for both (see RFC 9846, 4.5.3). The secrets that nobody needs any more
+/-- The handshake is complete once the client's `Finished` is there and somebody has said what its certificate is: a server that asks
+for a certificate has to wait for both (RFC 9846, 4.5.3). The secrets that nobody needs any more
 go (RFC 9846, 7.1). -/
 def Server.finish (own : Server) : Server × List Output.OfServer :=
   if own.stage != .waiting || own.pending.isSome || !own.chain.isEmpty && own.peerKey.isNone then (own, [])
@@ -109,11 +109,12 @@ compatible with the advertised modes" (RFC 9846, 4.3.9). It lives for `lifetime`
 value greater than 604800 seconds (7 days)"; `ageAdd` is "[a] securely generated, random 32-bit value", which "MUST" be "a fresh value
 for each ticket"; its nonce is how many there were before. `identity` is what names it in the server's database, and the key is the one
 that the client computes. With `mostEarly` it is good for so many bytes of early data, where "[a] server MAY select one or more GREASE
-extension values", `others`, too (RFC 8701, 4.1). `none` where no ticket can go out. -/
+extension values", `others`, too (RFC 8701, 4.1). `none` where no ticket can go out, or not with these (`mayGoOut`). -/
 def Server.ticket (own : Server) (identity : Bytes) (ageAdd lifetime : Nat) (mostEarly : Nat := 0) (others : List Tls.Extension := []) :
     Option (Server × List Output.OfServer) := do
   let resumption ← if own.stage == .connected then some own.resumption else own.resumptionAhead
   guard (own.service.pskModes.any own.greeting.modes.contains && 0 < lifetime && identity.size != 0)
+  guard (mayGoOut "NST" [.early_data] others)
   -- A nonce never comes again.
   guard (own.service.nonceSize < 256 && own.tickets < 256 ^ own.service.nonceSize)
   let nonce := ofNatBE own.service.nonceSize own.tickets
@@ -131,9 +132,9 @@ def Server.ticket (own : Server) (identity : Bytes) (ageAdd lifetime : Nat) (mos
 /-- A request for a certificate behind the handshake (RFC 9846, 4.7.2), for a client that has offered that: "Servers MUST NOT send a
 post-handshake CertificateRequest to clients which do not offer this extension" (RFC 9846, 4.3.6); never on a connection with a key from
 outside: these servers "MUST NOT […] request post-handshake authentication" (RFC 9846, 4.4.2). `context` is random, which "the server
-SHOULD make […] unpredictable to the client", and none that was there before. -/
+SHOULD make […] unpredictable to the client", and none that was there before. `none` too for a request that nobody may send (`Wish.isValid`). -/
 def Server.request (own : Server) (wish : Wish) (context : Bytes) : Option (Server × List Output.OfServer) := do
-  guard (own.stage == .connected && own.greeting.takesLaterRequests && context.size != 0 && !own.contexts.contains context)
+  guard (own.stage == .connected && own.greeting.takesLaterRequests && context.size != 0 && !own.contexts.contains context && wish.isValid)
   guard !(own.chosen.any (·.2.kind == .external))
   let message ← writeMessage .certificate_request (.certificate_request (← wish.request? context))
   return ({ own with contexts := context :: own.contexts, later := own.later ++ [{ context, wish, messages := [message] }] },

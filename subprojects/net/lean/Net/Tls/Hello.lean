@@ -5,6 +5,7 @@ import Net.Gen.Tls.Ech
 import Net.Tls.Advice
 import Net.Tls.Agreement
 import Net.Tls.Keys
+import Net.Tls.Keys12
 import Net.Tls.Records
 import Net.Tls.Signature
 
@@ -139,6 +140,14 @@ def isEachOnce (all : List Tls.Extension) : Bool :=
   let types := all.map (·.extension_type)
   types.all fun type => types.count type = 1
 
+/-- Whether an extension may stand in a message, by the table (`placesOf`). One that nobody here knows may stand in any. -/
+def mayStand (place : String) (type : Tls.ExtensionType) : Bool :=
+  (placesOf type).all (·.contains place)
+
+/-- Whether extensions that somebody else has made may go out in a message of ours: each may stand there, no type comes twice, and none is one of those that are made here. [RFC 9846: 4.3/20, 26] -/
+def mayGoOut (place : String) (made : List Tls.ExtensionType) (others : List Tls.Extension) : Bool :=
+  isEachOnce others && others.all fun one => mayStand place one.extension_type && !made.contains one.extension_type
+
 /-- Whether the extensions of a message may be there. In an answer each has been asked for: "Upon receiving such an extension,
 an endpoint MUST abort the handshake with an "unsupported_extension" alert", but for `cookie` in a HelloRetryRequest, and one of
 nobody never comes back, for "the client MUST fail the connection" there (RFC 8701, 3.1); and "[i]f an implementation receives
@@ -269,23 +278,48 @@ structure Chance where
   /-- The same for the share that a HelloRetryRequest asks for. -/
   later : Tls.NamedGroup → Bytes := fun _ => .empty
 
+/-- Whether these may stand in `signature_algorithms`: each is one that is here or a value of nobody, so that none has MD5, SHA-224 or DSA, and SHA-1 only
+behind all others: "Clients offering these values MUST list them as the lowest priority" (RFC 9846, 4.3.3). What a server asks for in a certificate has the same rules (`Wish.isValid`, and
+`Net.Tls12.Wish.request?`), for of such old pairs the text says: "They MUST NOT be offered or negotiated by any implementation. In particular, MD5 [SLOTH], SHA-224, and DSA MUST NOT be used" (RFC 9846, 4.3.3). [RFC 9846: C.3/10] -/
+def areSchemes (all : List Tls.SignatureScheme) : Bool :=
+  let isOld (scheme : Tls.SignatureScheme) : Bool := [.rsa_pkcs1_sha1, .ecdsa_sha1].contains scheme
+  all.all (fun scheme => (Tls.algorithm? scheme).isSome || Tls.isGrease scheme.value) && !(all.dropWhile (!isOld ·)).any (!isOld ·)
+
+/-- The name of a suite, empty for a number without one. -/
+def suiteName (suite : Tls.CipherSuite) : String :=
+  (Tls.CipherSuite.names.lookup suite.value).getD ""
+
+/-- Whether a suite is too weak for every version, by its name: one with RC4, for "Implementations MUST NOT offer or negotiate RC4 cipher suites for any version of TLS for any reason" (RFC 9846, E.5), or one that only
+authenticates, for "Ciphers with a strength less than 112 bits MUST NOT be offered or negotiated for any version of TLS for any reason" (RFC 9846, E.5). Those with single DES and those for export have no name here, since TLS 1.2
+has them no more: "Removed IDEA and DES cipher suites" (see RFC 5246, 1.2). So nobody can offer them, and no server chooses them. -/
+def isWeak (suite : Tls.CipherSuite) : Bool :=
+  ["RC4", "NULL"].any fun part => ((suiteName suite).splitOn part).length > 1
+
+/-- Whether a suite of TLS 1.2 has a new key for each connection and an AEAD, by its name. -/
+def isStrong (suite : Tls.CipherSuite) : Bool :=
+  ((suiteName suite).startsWith "TLS_ECDHE_" || (suiteName suite).startsWith "TLS_DHE_") &&
+    ["_GCM_", "_CCM", "_POLY1305_"].any fun part => ((suiteName suite).splitOn part).length > 1
+
+/-- Suites of TLS 1.2 in the order in which they are preferred: "Implementations negotiating the use of older versions of TLS SHOULD prefer forward secret and AEAD cipher suites, when available" (RFC 9846, E.5). Among those, and
+among the others, they stay as they were. -/
+def strongFirst (suites : List Tls.CipherSuite) : List Tls.CipherSuite :=
+  suites.filter isStrong ++ suites.filter (!isStrong ·)
+
 /-- Whether an offer keeps the rules of the text:
 
 * "The "named_group_list" MUST NOT contain any duplicate entries" (RFC 9846, 4.3.7), no group of older versions stands there
   (RFC 9846, B.3.1.4), and each is one that is here or a value of nobody (RFC 8701): "A client sending a ClientHello MUST
   support all non-GREASE [RFC8701] parameters advertised in it" (RFC 9846, 9.3).
 * The shares are for some of these groups "and MUST appear in the same order", one for each (RFC 9846, 4.3.8).
-* MD5, SHA-224 and DSA are in no scheme, and SHA-1 only behind all others: "Clients offering these values MUST list them as the
-  lowest priority" (RFC 9846, 4.3.3).
+* The schemes of signatures are those that may stand there (`areSchemes`).
 * Without a pre-shared key there are `signature_algorithms` and `supported_groups`, and one of `supported_groups` and
   `key_share` brings the other (RFC 9846, 9.2).
-* Each suite is one that is here, or a value of nobody, or one for TLS 1.2, with a name, where that is offered. Those of TLS 1.3
-  have no exchange of keys in their names, also the two of RFC 8998 that begin with another byte. None has RC4 or a strength
-  below 112 bits, and of those for TLS 1.2 "forward secret and AEAD cipher suites" come first. No version is older than TLS 1.2:
+* Each suite is one that is here, or a value of nobody, and it is for a version that is offered: "A client sending a ClientHello MUST support all non-GREASE
+  [RFC8701] parameters advertised in it" (RFC 9846, 9.3). `TLS_EMPTY_RENEGOTIATION_INFO_SCSV` is a signal and no suite. None is too weak (`isWeak`), and those for TLS 1.2 stand as `strongFirst` has them. No version is older than TLS 1.2:
   SSL 2.0 and 3.0, TLS 1.0 and 1.1 "MUST NOT be negotiated for any reason" (RFC 9846, E.5).
 * The modes for pre-shared keys are the two of the text or values of nobody, which are other ones there (RFC 8701, 2). Types of
   certificates are X.509 and raw keys: "The OpenPGP certificate type [RFC6091] MUST NOT be used with TLS 1.3" (RFC 9846, 4.5.1).
-* The extensions that are made here do not stand in `others`: so there is no cookie, for "[c]lients MUST NOT use cookies in
+* Those in `others` may stand in a ClientHello, once each, and none is made here (`mayGoOut`): so there is no cookie, for "[c]lients MUST NOT use cookies in
   their initial ClientHello in subsequent connections" (RFC 9846, 4.3.2). `truncated_hmac` never stands there (RFC 9846, E.5),
   and `trusted_ca_keys`, which "is not used in TLS 1.3", only where TLS 1.2 is offered (RFC 9846, 4.3.4). Compressions of
   certificates are those that are here. A `record_size_limit` is one of 64 to 2^14 + 1 bytes: "Endpoints MUST NOT send a
@@ -295,24 +329,19 @@ def Offer.isValid (own : Offer) : Bool :=
   let (new, old) := (own.carrier.version13, own.carrier.version12)
   let isGrease := Tls.isGrease
   let isOnce (all : List Tls.NamedGroup) : Bool := all.all fun group => all.count group = 1
-  let isOld (scheme : Tls.SignatureScheme) : Bool := [.rsa_pkcs1_sha1, .ecdsa_sha1].contains scheme
-  let isScheme (scheme : Tls.SignatureScheme) : Bool := (Tls.algorithm? scheme).isSome || isGrease scheme.value
-  let areSchemes (all : List Tls.SignatureScheme) : Bool := all.all isScheme && !(all.dropWhile (!isOld ·)).any (!isOld ·)
   let made : List Tls.ExtensionType :=
     [.supported_versions, .supported_groups, .key_share, .signature_algorithms, .signature_algorithms_cert,
     .server_name, .application_layer_protocol_negotiation, .psk_key_exchange_modes, .post_handshake_auth, .cookie, .early_data,
       .pre_shared_key,
     .padding, .truncated_hmac]
-  let isNew (suite : Tls.CipherSuite) : Bool :=
-    nameOf suite != "" && suite != .TLS_EMPTY_RENEGOTIATION_INFO_SCSV && !((nameOf suite).splitOn "_").contains "WITH"
   let isMode (mode : Tls.PskKeyExchangeMode) : Bool := [.psk_ke, .psk_dhe_ke].contains mode || mode.value % 31 = 11
   let areTypes (type : Tls.ExtensionType) : Bool := (extension? type own.others).isNone ||
     !(own.certificateTypes type).isEmpty && (own.certificateTypes type).all [.X509, .RawPublicKey].contains
-  let olders := own.suites.filter fun suite => !isNew suite && !isGrease suite.value &&
-    suite != .TLS_EMPTY_RENEGOTIATION_INFO_SCSV
+  let isOfOld (suite : Tls.CipherSuite) : Bool := (Tls12.Suite.of suite).isSome
   let isKnown (suite : Tls.CipherSuite) : Bool :=
-    if isNew suite then own.versions.contains new && (Suite.of suite own.carrier).isSome
-    else isGrease suite.value || own.versions.contains old && nameOf suite != ""
+    isGrease suite.value || own.versions.contains new && (Suite.of suite own.carrier).isSome ||
+      own.versions.contains old && (isOfOld suite || suite == .TLS_EMPTY_RENEGOTIATION_INFO_SCSV)
+  let olders := own.suites.filter isOfOld
   let compressions := ((extension? .compress_certificate own.others).bind fun data =>
     (CertificateCompressionAlgorithms.codec.parse data).toOption).elim [] (·.algorithms)
   let isLimit (type : Tls.ExtensionType) (first last : Nat) : Bool := (extension? type own.others).all fun data =>
@@ -321,23 +350,14 @@ def Offer.isValid (own : Offer) : Bool :=
     isLimit .record_size_limit 64 (largestContent + 1) && isLimit .max_fragment_length 1 4 &&
     compressions.all (fun algorithm => [.zlib, .brotli, .zstd].contains algorithm || isGrease algorithm.value) &&
     (own.versions.contains old || (extension? .trusted_ca_keys own.others).isNone) &&
-    own.suites.all isKnown && !(olders.dropWhile isPreferred).any isPreferred &&
+    own.suites.all isKnown && olders == strongFirst olders &&
     own.pskModes.all isMode && areTypes .server_certificate_type && areTypes .client_certificate_type &&
   !own.versions.isEmpty && own.versions.all (fun version => version = new || version = old || isGrease version) &&
     isOnce own.groups && own.groups.all (fun group => isGroup group || isGrease group.value) &&
     own.shares.isSublist own.groups &&
     !own.schemes.isEmpty && !own.groups.isEmpty && areSchemes own.schemes && own.certificateSchemes.all areSchemes &&
     !own.suites.isEmpty && own.suites.all (fun suite => !isWeak suite) &&
-    !own.others.any (fun one => made.contains one.extension_type) && isEachOnce own.others
-where
-  nameOf (suite : Tls.CipherSuite) : String := (Tls.CipherSuite.names.lookup suite.value).getD ""
-  /-- By their names: RC4, those that only authenticate, single DES, and those for export. -/
-  isWeak (suite : Tls.CipherSuite) : Bool :=
-    ["RC4", "NULL", "EXPORT", "WITH_DES_"].any fun part => ((nameOf suite).splitOn part).length > 1
-  /-- By their names: a new key for each connection, and an AEAD. -/
-  isPreferred (suite : Tls.CipherSuite) : Bool :=
-    ((nameOf suite).startsWith "TLS_ECDHE_" || (nameOf suite).startsWith "TLS_DHE_") &&
-      ["_GCM_", "_CCM", "_POLY1305_"].any fun part => ((nameOf suite).splitOn part).length > 1
+    mayGoOut "CH" made own.others
 
 /-- What somebody can ask for in an offer that no text here lets one have, for who has to say why there is none. -/
 inductive Refusal where
@@ -354,8 +374,8 @@ deriving DecidableEq, Repr
 def Offer.refusal? (own : Offer) : Option Refusal :=
   let isOld (version : ProtocolVersion) : Bool := !Tls.isGrease version && if own.carrier == .datagrams then 0xfefd < version
     else version < 0x0303
-  let isOfDsa (suite : Tls.CipherSuite) : Bool := ((isValid.nameOf suite).splitOn "_").contains "DSS"
-  if own.versions.any isOld then some .oldVersion else if own.suites.any (isValid.isWeak ·) then some .weakSuite
+  let isOfDsa (suite : Tls.CipherSuite) : Bool := ((suiteName suite).splitOn "_").contains "DSS"
+  if own.versions.any isOld then some .oldVersion else if own.suites.any isWeak then some .weakSuite
   else if own.suites.any isOfDsa then some .oldKey else none
 
 /-- A place of a ClientHello where a client can put a value of nobody (RFC 8701, 3.1). -/

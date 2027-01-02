@@ -196,7 +196,7 @@ def Known.misdirected (all : List Known) (origin : Origin) (service : Service) :
 
 /-! ## Which one a request takes -/
 
-/-- Whether a protocol has no TLS below it: "the "h2c" protocol […] there is no mechanism (at the time of the publication of this
+/-- Whether a protocol has no TLS below it: "the "h2c" protocol, the client cannot use it, because there is no mechanism (at the time of the publication of this
 specification) in that protocol to establish the relationship between the origin and the alternative" (RFC 7838, 2.1). All other names
 have TLS in them: "an ALPN protocol name implicitly includes TLS in the suite of protocols it identifies, unless specified otherwise in its
 definition" (RFC 7838, 2), `http/1.1` too: it "identifies HTTP/1.1 over TLS". -/

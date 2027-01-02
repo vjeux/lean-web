@@ -16,7 +16,7 @@ open Crypto
 inductive Level where
   /-- None yet. -/
   | plain
-  /-- `client_early_traffic_secret`: "0-RTT Application and EndOfEarlyData". -/
+  /-- `client_early_traffic_secret`, for 0-RTT data and EndOfEarlyData (RFC 9846, 4.1). -/
   | early
   /-- `[sender]_handshake_traffic_secret`. -/
   | handshake

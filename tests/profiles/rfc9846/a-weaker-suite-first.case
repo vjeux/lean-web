@@ -1,0 +1,8 @@
+# Suites with a new key for each connection and an AEAD go before the others in older versions, whatever the order of a list is (RFC 9846 §E.5).
+
+server 1.2 rsa AES128-SHA:ECDHE-RSA-AES128-GCM-SHA256 X25519; hello 1.2 002f,c02f; supported_groups 001d; signature_algorithms 0403,0804
+
+standard:
+TLS 1.2 with c02f and the group 001d
+node:
+TLS 1.2 with 002f
