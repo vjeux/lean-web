@@ -446,6 +446,10 @@ L.2.p2/4
     text {"ends":["undefined: *, critical"]}
   {"files":{"main.c":"int f(int n) { return n; }\nint main(void) { return ((int (*)(int))(void (*)(void))f)(1); }\n"},"units":["main.c"],"runs":3,"whole":true}
     text {"ends":["exits 1"]}
+  {"files":{"main.c":"int f(void);\nint main(void) { return f(); }\n","b.c":"long f(void) { return 1; }\n"},"units":["main.c","b.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: *, critical"]}
+  {"files":{"main.c":"int f(void);\nint main(void) { return 1; }\n","b.c":"long f(void) { return 1; }\n"},"units":["main.c","b.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 6.2.7p2, bounded"]}
 L.2.p2/5
   {"files":{"main.c":"int main(void) { int a[2] = {1, 2}; int *p = a + 2; return *p; }\n"},"units":["main.c"],"runs":3,"whole":true}
     text {"ends":["undefined: *, critical"]}
@@ -473,6 +477,8 @@ L.2.p2/9
     text {"ends":["undefined: 6.7.4.1p7, critical"]}
   {"files":{"main.c":"const int c = 1;\nint main(void) { return *(int *)&c; }\n"},"units":["main.c"],"runs":3,"whole":true}
     text {"ends":["exits 1"]}
+  {"files":{"main.c":"volatile int v = 1;\nint main(void) { return *(int *)&v; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 6.7.4.1p7, bounded"]}
 L.2.p2/10
   {"files":{"main.c":"#include <string.h>\nint main(void) { return strlen(nullptr); }\n"},"units":["main.c"],"runs":3,"whole":true}
     text {"ends":["undefined: 7.1.4p1, critical"]}
@@ -480,6 +486,8 @@ L.2.p2/10
     text {"ends":["undefined: *, critical"]}
   {"files":{"main.c":"#include <stdio.h>\nint main(void) { printf(\"%d\", 15); }\n"},"units":["main.c"],"runs":3,"whole":true}
     text {"ends":["exits 0: 15"]}
+  {"files":{"main.c":"#include <ctype.h>\nint main(void) { return isdigit(1000); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 7.4.1p1, critical"]}
 L.2.p2/11
   {"files":{"main.c":"#include <setjmp.h>\njmp_buf b;\nint f(void) { if (setjmp(b) == 0) return 0; return 1; }\nint main(void) { if (f() == 0) longjmp(b, 1); }\n"},"units":["main.c"],"runs":3,"whole":true}
     text {"ends":["undefined: 7.13.3.1p2, critical"]}
@@ -488,10 +496,12 @@ L.2.p2/11
   {"files":{"main.c":"#include <setjmp.h>\njmp_buf b;\nint main(void) { if (setjmp(b) == 0) longjmp(b, 1); return 6; }\n"},"units":["main.c"],"runs":3,"whole":true}
     text {"ends":["exits 6"]}
 L.2.p2/12
-  {"files":{"main.c":"#include <stdlib.h>\nint main(void) { int *p = malloc(sizeof *p); free(p); return p == 0; }\n"},"units":["main.c"],"runs":3,"whole":true}
-    text {"ends":["undefined: 6.2.4p2, critical"]}
+  {"files":{"main.c":"#include <stdlib.h>\nint main(void) { int *p = malloc(sizeof *p); if (!p) return 5; free(p); return p == 0; }\n"},"units":["main.c"],"runs":20,"whole":true}
+    text {"ends":["exits 5","undefined: 6.2.4p2, critical"]}
   {"files":{"main.c":"#include <stdlib.h>\nint main(void) { int *p = malloc(sizeof *p); free(p); p = 0; return p == 0; }\n"},"units":["main.c"],"runs":3,"whole":true}
     text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdlib.h>\nint main(void) { int *p = malloc(sizeof *p); if (!p) return 5; free(p); free(p); }\n"},"units":["main.c"],"runs":20,"whole":true}
+    text {"ends":["exits 5","undefined: *, critical"]}
 L.2.p2/13
   {"files":{"main.c":"#include <string.h>\nint main(void) { char a[3] = \"abc\"; return strlen(a); }\n"},"units":["main.c"],"runs":3,"whole":true}
     text {"ends":["undefined: 7.26.1p1, critical"]}
@@ -499,6 +509,56 @@ L.2.p2/13
     text {"ends":["undefined: 7.31.4.1p1, critical"]}
   {"files":{"main.c":"#include <string.h>\nint main(void) { char a[4] = \"abc\"; return strlen(a); }\n"},"units":["main.c"],"runs":3,"whole":true}
     text {"ends":["exits 3"]}
+  {"files":{"main.c":"#include <string.h>\nint main(void) { char a[2]; memcpy(a, \"abc\", 4); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: *, critical"]}
+7.12.1.p20/7
+  {"files":{"main.c":"#include <math.h>\n#ifdef math_errhandling\nint main(void) { return 1; }\n#else\nint main(void) { return 2; }\n#endif\n"},"units":["main.c"],"runs":20}
+    text {"ends":["exits 1","exits 2"]}
+  {"files":{"main.c":"#include <math.h>\n#ifdef MATH_ERRNO\nint main(void) { return 1; }\n#else\nint main(void) { return 2; }\n#endif\n"},"units":["main.c"],"runs":20}
+    text {"ends":["exits 1"]}
+7.13.1.p4/1
+  {"files":{"main.c":"#include <setjmp.h>\n#ifdef setjmp\nint main(void) { return 1; }\n#else\nint main(void) { return 2; }\n#endif\n"},"units":["main.c"],"runs":20}
+    text {"ends":["exits 1","exits 2"]}
+  {"files":{"main.c":"#include <setjmp.h>\njmp_buf b;\nint main(void) { if (setjmp(b)) return 1; longjmp(b, 1); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+7.16.2.1.p1/1
+  {"files":{"main.c":"#include <stdarg.h>\n#ifdef va_start\nint main(void) { return 1; }\n#else\nint main(void) { return 2; }\n#endif\n"},"units":["main.c"],"runs":20}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdarg.h>\n#ifdef va_arg\nint main(void) { return 1; }\n#else\nint main(void) { return 2; }\n#endif\n"},"units":["main.c"],"runs":20}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#ifdef va_arg\nint main(void) { return 1; }\n#else\nint main(void) { return 2; }\n#endif\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 2"]}
+7.16.2.1.p1/2
+  {"files":{"main.c":"#include <stdarg.h>\n#ifdef va_end\nint main(void) { return 1; }\n#else\nint main(void) { return 2; }\n#endif\n"},"units":["main.c"],"runs":20}
+    text {"ends":["exits 1","exits 2"]}
+  {"files":{"main.c":"#include <stdarg.h>\n#ifdef va_copy\nint main(void) { return 1; }\n#else\nint main(void) { return 2; }\n#endif\n"},"units":["main.c"],"runs":20}
+    text {"ends":["exits 1","exits 2"]}
+  {"files":{"main.c":"#include <stdarg.h>\n#ifdef va_arg\nint main(void) { return 1; }\n#else\nint main(void) { return 2; }\n#endif\n"},"units":["main.c"],"runs":20}
+    text {"ends":["exits 1"]}
+7.17.1.p7/1
+  {"files":{"main.c":"#include <stdatomic.h>\n#ifdef atomic_load\nint main(void) { return 1; }\n#else\nint main(void) { return 2; }\n#endif\n"},"units":["main.c"],"runs":20}
+    text {"ends":["exits 1","exits 2"]}
+  {"files":{"main.c":"#include <stdatomic.h>\n#ifdef atomic_fetch_add_explicit\nint main(void) { return 1; }\n#else\nint main(void) { return 2; }\n#endif\n"},"units":["main.c"],"runs":20}
+    text {"ends":["exits 1","exits 2"]}
+  {"files":{"main.c":"#include <stdatomic.h>\nint main(void) { _Atomic int x = 3; return atomic_load(&x); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 3"]}
+6.7.1.p5/1
+  {"files":{"main.c":"#include <math.h>\nint cos(int);\nint main(void) { }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["refused: 6.7.1p5"]}
+  {"files":{"main.c":"#include <math.h>\ndouble cos(double);\nint main(void) { }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"int f(int);\nint f(long);\nint main(void) { }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["refused: 6.7.1p5"]}
+5.2.1.3.p1/1
+  {"files":{"main.c":"#include <math.h>\nint cos(int n) { return n; }\nint main(void) { }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["refused: 6.7.1p5"]}
+  {"files":{"main.c":"int cos(int n) { return n; }\nint main(void) { }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 6.4.3.1p8"]}
+7.12.16.2.p3/1
+  {"files":{"main.c":"#include <math.h>\nint main(void) { return samequantumd64(1.0dd, 2.0dd); }\n"},"units":["main.c"],"runs":20}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <math.h>\nint main(void) { return samequantumd64(1.0dd, 2.00dd); }\n"},"units":["main.c"],"runs":20}
+    text {"ends":["exits 0"]}
 7.18.1.p1/1
   {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_ones_uc(3); }\n"},"units":["main.c"],"runs":3}
     text {"ends":["exits 2"]}
