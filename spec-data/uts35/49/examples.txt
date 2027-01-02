@@ -1871,6 +1871,8 @@ RBNF_Syntax_Rule_Set/prose-9
     text {"texts":["2 hundred","2 hundred 3"]}
   {"ask":"words","data":{"rbnf/en":{"rulesetGrouping[SpelloutRules]/rbnfRules":"%main:\n0: =0=;\n100: hundred;\n101: hundred plus >>;"}},"kind":"SpelloutRules","locale":"en","numbers":["200"],"set":"%main"}
     text {"texts":["hundred plus 0"]}
+  {"ask":"words","data":{"rbnf/en":{"rulesetGrouping[SpelloutRules]/rbnfRules":"%main:\n0: =0=;\n100: << hundred;\n101: << hundred, all in all =0=;"}},"kind":"SpelloutRules","locale":"en","numbers":["200","203"],"set":"%main"}
+    text {"texts":["2 hundred","2 hundred, all in all 203"]}
 RBNF_Syntax_Rule_Set/prose-11
   {"ask":"words","data":{"rbnf/en":{"rulesetGrouping[SpelloutRules]/rbnfRules":"%main:\nx.x: << and >%%parts>;\n0.x: >%%parts>;\n0: zero;\n%%parts:\n-x: never;\nx.x: never;\n2: half;\n3: third;"}},"kind":"SpelloutRules","locale":"en","numbers":["0.5"],"set":"%main"}
     text {"texts":["half"]}
@@ -1919,6 +1921,8 @@ RBNF_Syntax_Rule_Set/table-2
     text {"texts":["2 point five","2"]}
   {"ask":"words","data":{"rbnf/en":{"rulesetGrouping[SpelloutRules]/rbnfRules":"%main:\n0.x: >%%parts>;\n0: zero;\n%%parts:\n2: half;\n4: <0< quarter[s];"}},"kind":"SpelloutRules","locale":"en","numbers":["0.5","0.75"],"set":"%main"}
     text {"texts":["half","3 quarters"]}
+  {"ask":"words","data":{"main/en":{"decimalFormats[latn]/pattern":"#,##0.###","percentFormats[latn]/pattern":"#,##0%","symbols[latn]":{"/approximatelySign":"~","/decimal":".","/exponential":"E","/group":",","/infinity":"∞","/minusSign":"-","/nan":"NaN","/perMille":"‰","/percentSign":"%","/plusSign":"+"}},"rbnf/en":{"rulesetGrouping[SpelloutRules]/rbnfRules":"%main:\n0: =0=;\n60/60: <0.0< minutes;"}},"kind":"SpelloutRules","locale":"en","numbers":["90","100"],"set":"%main"}
+    text {"texts":["1.5 minutes","1.7 minutes"]}
 RBNF_Syntax_Rule_Set/table-3
   {"ask":"words","data":{"rbnf/en":{"rulesetGrouping[SpelloutRules]/rbnfRules":"%main:\n0.x: >%%parts>;\n0: zero;\n1: one;\n3: three;\n%%parts:\n4: << quarters;"}},"kind":"SpelloutRules","locale":"en","numbers":["0.75"],"set":"%main"}
     text {"texts":["three quarters"]}
