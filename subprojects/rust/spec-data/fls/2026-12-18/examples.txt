@@ -1,0 +1,334 @@
+# The base that every type needs: unification and inference, 118 examples, written from the sentences on Jan 2 2027. The Lean for these sentences was there before them, which is the wrong order; neither this program
+# nor `rustc` had been asked for any of them. A refused program has every sentence that forbids it, and `text` is what the sentences ask.
+
+expressions.fls_jTMQa6AJSMpE/1
+  {"edition":"2024","check":"fn g(a: u8, b: u8) {} fn f() { g(1, 2) }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn g(a: u8, b: u8) {} fn f() { g(1) }"}
+    text {"error":"expressions.fls_jTMQa6AJSMpE"}
+  {"edition":"2024","check":"fn g(a: u8) {} fn f() { g(1, 2) }"}
+    text {"error":"expressions.fls_jTMQa6AJSMpE"}
+  {"edition":"2024","check":"struct S(u8, u8); fn f() { S(1); }"}
+    text {"error":"expressions.fls_jTMQa6AJSMpE"}
+
+expressions.fls_e02um1gb89d0/1
+  {"edition":"2024","check":"fn f(x: bool) { match x { true => {} false => {} } }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f(x: bool) { match x { true | false => {} } }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f(x: bool) { match x { true => {} false if x => {} } }"}
+    text {"error":"expressions.fls_e02um1gb89d0"}
+  {"edition":"2024","check":"fn f(x: u8) { match x { 0 => {} } }"}
+    text {"error":"expressions.fls_e02um1gb89d0"}
+  {"edition":"2024","check":"fn f(x: (bool, bool)) { match x { (true, _) => {} (false, true) => {} } }"}
+    text {"error":"expressions.fls_e02um1gb89d0"}
+
+patterns.fls_cma5t8waon0x/1
+  {"edition":"2024","check":"fn f(x: u16) -> u16 { match x { y => y } }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f(x: u16) -> u8 { match x { y => y } }"}
+    text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+
+types-and-traits.fls_69zyas59o8ff/1
+  {"edition":"2024","check":"fn f(x: char) { let y: char = x; }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f(x: char) { let y: u32 = x; }"}
+    text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+
+types-and-traits.fls_ryvdhkgm7vzj/1
+  {"edition":"2024","check":"fn f() -> u8 { let x = 1; let y = x; y }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f() -> u8 { let x = 1; let y = x; let z: u16 = y; x }"}
+    text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+
+types-and-traits.fls_67VZrx6dw68H/1
+  {"edition":"2024","check":"fn f(x: [u8; 2]) -> [u8; 2] { x }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f(x: [u8; 2]) -> (u8, u8) { x }"}
+    text {"error":["types-and-traits.fls_mpq64eal9jo3","types-and-traits.fls_k9dag68qpe93"]}
+
+types-and-traits.fls_EoEbldkKBQW0/1
+  {"edition":"2024","check":"fn f() -> u16 { let x; x = 1u16; x }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f() -> u8 { let x; x = 1u16; x }"}
+    text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+
+types-and-traits.fls_16ZDp8PaKi5P/1
+  {"edition":"2024","check":"fn g<A>() -> A { loop {} } fn f(b: bool) -> u8 { if b { return 1 } else { g() } }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f(b: bool) { let x = if b { return } else { 1u8 }; let y: u8 = x; }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f(b: bool) { let x = if b { return } else { 1u8 }; let y: u16 = x; }"}
+    text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+
+types-and-traits.fls_fTy3FVt0fK9g/1
+  {"edition":"2024","check":"fn f() -> i64 { let x = 1; let y = 2; let z = [x, y]; x }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f() -> i64 { let x = 1; let y = 2; let z = [x, y]; let w: u8 = y; x }"}
+    text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+
+types-and-traits.fls_7IsrfUoPXSZU/1
+  {"edition":"2024","check":"fn f() -> isize { 1 }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f() -> char { 1 }"}
+    text {"error":"types-and-traits.fls_7IsrfUoPXSZU"}
+  {"edition":"2024","check":"fn f() -> f32 { 1 }"}
+    text {"error":"types-and-traits.fls_7IsrfUoPXSZU"}
+  {"edition":"2024","check":"fn f() { 1 }"}
+    text {"error":["types-and-traits.fls_7IsrfUoPXSZU","types-and-traits.fls_mpq64eal9jo3"]}
+
+types-and-traits.fls_jEZVWlfVPevb/1
+  {"edition":"2024","check":"fn f() -> f32 { 1.0 }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f() { let x = 1.0; let y: f32 = x; }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f() { let x = 1.0; let y: f32 = x; let z: f64 = x; }"}
+    text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+
+types-and-traits.fls_nKcqFo7yIDBe/1
+  {"edition":"2024","check":"fn f() -> f64 { 1.0 }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f() -> u8 { 1.0 }"}
+    text {"error":"types-and-traits.fls_nKcqFo7yIDBe"}
+  {"edition":"2024","check":"fn f() -> bool { 1.0 }"}
+    text {"error":"types-and-traits.fls_nKcqFo7yIDBe"}
+
+types-and-traits.fls_dhksyjrvx9a/1
+  {"edition":"2024","check":"fn f(x: u8) -> u8 { x }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f(x: u8) -> u16 { x }"}
+    text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+  {"edition":"2024","check":"fn f(x: f32) -> f64 { x }"}
+    text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+  {"edition":"2024","check":"fn f(x: char) -> u32 { x }"}
+    text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+  {"edition":"2024","check":"fn f(x: u8) -> &'static u8 { x }"}
+    text {"error":["types-and-traits.fls_dhksyjrvx9a","types-and-traits.fls_paoh0wttde2z"]}
+
+types-and-traits.fls_hf0cfkrmt655/1
+  {"edition":"2024","check":"fn f(x: !) -> bool { x }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f(b: bool) -> char { if b { panic!() } else { 'a' } }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f(b: bool) -> char { if b { panic!() } else { 1u8 } }"}
+    text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+
+types-and-traits.fls_k9dag68qpe93/1
+  {"edition":"2024","check":"fn f(x: [u8; 2]) { let y: [u8; 2] = x; }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f(x: &[u8]) { let y: [u8; 2] = *x; }"}
+    text {"error":["types-and-traits.fls_k9dag68qpe93","types-and-traits.fls_ni296ev8x9v9"]}
+  {"edition":"2024","check":"fn f(x: [u8; 1]) -> u8 { x }"}
+    text {"error":["types-and-traits.fls_k9dag68qpe93","types-and-traits.fls_dhksyjrvx9a"]}
+
+types-and-traits.fls_m6d9qj9q9u1i/1
+  {"edition":"2024","check":"fn f() { let y: [u16; 2] = [1, 2]; }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f(x: [u8; 2]) { let y: [u16; 2] = x; }"}
+    text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+
+types-and-traits.fls_gg3x25qvymmq/1
+  {"edition":"2024","check":"fn f() { let y: [u8; 3] = [1, 2, 3]; }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f() { let y: [u8; 3] = [1, 2]; }"}
+    text {"error":"types-and-traits.fls_k9dag68qpe93"}
+  {"edition":"2024","check":"fn f(x: [u8; 2]) -> [u8; 3] { x }"}
+    text {"error":"types-and-traits.fls_k9dag68qpe93"}
+
+types-and-traits.fls_ni296ev8x9v9/1
+  {"edition":"2024","check":"fn f(x: &[u8]) { let y: &[u8] = x; }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f(x: &[u8]) { let y: &[u16] = x; }"}
+    text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+
+types-and-traits.fls_i1m41c4wkfc0/1
+  {"edition":"2024","check":"fn f(x: &str) { let y: &str = x; }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f(x: &str) { let y: &[u8] = x; }"}
+    text {"error":["types-and-traits.fls_i1m41c4wkfc0","types-and-traits.fls_ni296ev8x9v9"]}
+
+types-and-traits.fls_mpq64eal9jo3/1
+  {"edition":"2024","check":"fn f(x: (u8, char)) -> (u8, char) { x }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f(x: (u8, char)) -> u8 { x }"}
+    text {"error":["types-and-traits.fls_mpq64eal9jo3","types-and-traits.fls_dhksyjrvx9a"]}
+
+types-and-traits.fls_kcr8npsmy0e5/1
+  {"edition":"2024","check":"fn f() -> (u8, u8) { (1, 2) }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f() -> (u8, u8) { (1, 2, 3) }"}
+    text {"error":"types-and-traits.fls_mpq64eal9jo3"}
+  {"edition":"2024","check":"fn f(x: (u8, u8)) -> () { x }"}
+    text {"error":"types-and-traits.fls_mpq64eal9jo3"}
+
+types-and-traits.fls_kq3lv1zbangz/1
+  {"edition":"2024","check":"fn f(x: (u8, u16)) -> (u8, u16) { x }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f(x: (u8, u16)) -> (u16, u8) { x }"}
+    text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+
+types-and-traits.fls_so2cgqmawlm7/1
+  {"edition":"2024","check":"struct S; fn f(x: S) -> S { x }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"struct S; fn f(x: S) -> u8 { x }"}
+    text {"error":["types-and-traits.fls_so2cgqmawlm7","types-and-traits.fls_dhksyjrvx9a"]}
+
+types-and-traits.fls_vsax8w6y794m/1
+  {"edition":"2024","check":"struct S; enum E { A } fn f(x: E) -> E { x }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"struct S; struct T; fn f(x: S) -> T { x }"}
+    text {"error":"types-and-traits.fls_so2cgqmawlm7"}
+  {"edition":"2024","check":"enum S { A } enum T { A } fn f(x: S) -> T { x }"}
+    text {"error":"types-and-traits.fls_so2cgqmawlm7"}
+
+types-and-traits.fls_1j1wc3uxs7h6/1
+  {"edition":"2024","check":"struct S<A>(A); fn f(x: S<u8>) -> S<u8> { x }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"struct S<A>(A); fn f(x: S<u8>) -> S<u16> { x }"}
+    text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+
+types-and-traits.fls_i221hm7rssik/1
+  {"edition":"2024","check":"fn g() {} fn f() { let mut x = g; x = g; }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn g() {} fn h() {} fn f() { let mut x = g; x = h; }"}
+    text {"error":["types-and-traits.fls_i221hm7rssik","type.fn-item.name"]}
+  {"edition":"2024","check":"fn g() {} fn f() -> u8 { g }"}
+    text {"error":["types-and-traits.fls_i221hm7rssik","types-and-traits.fls_dhksyjrvx9a"]}
+
+types-and-traits.fls_ismr7wwvek4q/1
+  {"edition":"2024","check":"fn f(x: *const u8) -> *const u8 { x }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f(x: *const u8) -> *const u16 { x }"}
+    text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+  {"edition":"2024","check":"fn f(x: *const u8) -> *mut u8 { x }"}
+    text {"error":"types-and-traits.fls_ismr7wwvek4q"}
+  {"edition":"2024","check":"fn f(x: *const u8) -> &'static u8 { x }"}
+    text {"error":["types-and-traits.fls_ismr7wwvek4q","types-and-traits.fls_paoh0wttde2z"]}
+
+types-and-traits.fls_paoh0wttde2z/1
+  {"edition":"2024","check":"fn f(x: &u8) -> &u8 { x }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f(x: &u8) -> u8 { x }"}
+    text {"error":["types-and-traits.fls_paoh0wttde2z","types-and-traits.fls_dhksyjrvx9a"]}
+
+types-and-traits.fls_akko4dmp4nkw/1
+  {"edition":"2024","check":"fn f(x: &mut u8) -> &mut u8 { x }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f(x: &u8) -> &mut u8 { x }"}
+    text {"error":"types-and-traits.fls_paoh0wttde2z"}
+
+types-and-traits.fls_8gldjjxbyyb4/1
+  {"edition":"2024","check":"fn f(x: &u16) -> &u16 { x }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f(x: &u8) -> &u16 { x }"}
+    text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+
+types-and-traits.fls_w5pjcj9qmgbv/2
+  {"edition":"2024","check":"fn f(x: &mut u8) { let y: *mut u8 = x; let z = y as *const u8; }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f(x: u8) { let y: u16 = x; }"}
+    text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+
+types-and-traits.fls_zi5311z1w7re/1
+  {"edition":"2024","check":"fn f(b: bool, x: &mut u8, y: &u8) { let z = if b { y } else { x }; }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f(b: bool, x: u8, y: char) { let z = if b { x } else { y }; }"}
+    text {"error":["types-and-traits.fls_dhksyjrvx9a","expr.if.type"]}
+
+types-and-traits.fls_5d4hw3gj4w4n/1
+  {"edition":"2024","check":"const A: u16 = 1;"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"const A: u16 = 1u8;"}
+    text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+
+types-and-traits.fls_qlovdtcj1v1b/1
+  {"edition":"2024","check":"static A: (u8, bool) = (1, true);"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"static A: (u8, bool) = (1, 1);"}
+    text {"error":"types-and-traits.fls_7IsrfUoPXSZU"}
+
+types-and-traits.fls_RJIeW597XRvS/1
+  {"edition":"2024","check":"fn f() -> (u8, f32) { (1, 1.0) }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f() -> (u8, f32) { (1, 1.0f64) }"}
+    text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+
+types-and-traits.fls_gDalJm1XS0mi/1
+  {"edition":"2024","check":"struct S; fn f() -> S { let x; x = S; x }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"struct S; fn f() -> S { let x; x = 'a'; x }"}
+    text {"error":["types-and-traits.fls_so2cgqmawlm7","types-and-traits.fls_dhksyjrvx9a"]}
+
+types-and-traits.fls_7ov36fpd9mwe/1
+  {"edition":"2024","check":"fn f() { let x = 1; let y: u128 = x; }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f() { let x = 1; let y: f64 = x; }"}
+    text {"error":"types-and-traits.fls_7IsrfUoPXSZU"}
+
+types-and-traits.fls_3hv3wxkhjjp1/1
+  {"edition":"2024","check":"fn f() { let x = 1.5; let y: f32 = x; }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f() { let x = 1.5; let y: u32 = x; }"}
+    text {"error":"types-and-traits.fls_nKcqFo7yIDBe"}
+
+types-and-traits.fls_rvj3XspFZ1u3/2
+  {"edition":"2024","check":"fn g(a: u8) {} fn f() { let x = 1; g(x) }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn g(a: u8) {} fn h(a: u16) {} fn f() { let x = 1; g(x); h(x) }"}
+    text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+
+types-and-traits.fls_9dSltJ6U98Fo/2
+  {"edition":"2024","check":"trait T {} impl T for u8 {} fn g<A: T>(a: A) {} fn f() { let x = 1; g(x); let y: u8 = x; }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"trait T {} impl T for u8 {} fn g<A: T>(a: A) {} fn f() { let x = 1; g(x); let y: u16 = x; }"}
+    text {"error":"bound.satisfaction"}
+
+types-and-traits.fls_XYY1U9h9HlAa/1
+  {"edition":"2024","check":"fn f() -> u8 { let x = 1; { let y: u8 = x; } x }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f() -> u8 { let x = 1; { let y: u16 = x; } x }"}
+    text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+
+types-and-traits.fls_X8kLC7JwiF0A/1
+  {"edition":"2024","check":"trait T {} impl T for i32 {} impl T for u8 {} fn g<A: T>(a: A) {} fn f() { g(1) }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"trait T {} impl T for u16 {} impl T for u8 {} fn g<A: T>(a: A) {} fn f() { g(1) }"}
+    text {"error":"bound.satisfaction"}
+
+types-and-traits.fls_l1G52a0qqEes/1
+  {"edition":"2024","check":"trait T {} impl T for () {} fn g<A: T>() -> A { loop {} } fn f(b: bool) { let x = if b { g() } else { return }; }"}
+    text {"error":"bound.satisfaction"}
+  {"edition":"2024","check":"trait T {} impl T for ! {} fn g<A: T>() -> A { loop {} } fn f(b: bool) { let x = if b { g() } else { return }; }"}
+    text {"verdict":"ok"}
+
+types-and-traits.fls_Kv0dzoMODtdy/1
+  {"edition":"2024","check":"fn f() { let (x, y): (u8, char) = (1, 'a'); }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f(z: u8) { let (x, y): u8 = z; }"}
+    text {"error":["types-and-traits.fls_mpq64eal9jo3","types-and-traits.fls_dhksyjrvx9a"]}
+
+types-and-traits.fls_J6ydUCCJp1Sn/3
+  {"edition":"2024","check":"fn f() -> bool { { true } }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f() -> bool { { 'a' } }"}
+    text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+
+types-and-traits.fls_YppNCEPMYqWJ/1
+  {"edition":"2024","check":"fn f(a: char, b: char) -> bool { a == b }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f(a: char, b: u8) -> bool { a == b }"}
+    text {"error":["expr.cmp.behavior","types-and-traits.fls_dhksyjrvx9a"]}
+  {"edition":"2024","check":"struct S; fn f(a: S, b: S) -> bool { a == b }"}
+    text {"error":"expressions.fls_8echqk9po1cf"}
+
+types-and-traits.fls_YppNCEPMYqWJ/2
+  {"edition":"2024","check":"fn f(a: u8) { let x: bool = a < 1; }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f(a: u8) { let x: u8 = a < 1; }"}
+    text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+
+types-and-traits.fls_SZmiJjI43fQL/1
+  {"edition":"2024","check":"fn f() { let mut x = 1; x = 2u8; let y: u8 = x; }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f() { let mut x = 1u16; x = 2u8; }"}
+    text {"error":"types-and-traits.fls_dhksyjrvx9a"}
