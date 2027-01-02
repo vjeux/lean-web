@@ -14,7 +14,7 @@ namespace Intl.Syntax
 
 open Ecma (Name)
 
-/-- A set of code points and strings. A string of one code point is that code point. -/
+/-- A set of code points and strings. A string of one code point is that code point. [UTS #18: 0.1.1/requirement-1/1 to 4] -/
 structure CharSet where
   has : Nat → Bool
   strings : List (List Nat) := []
@@ -34,11 +34,14 @@ def contains (s : CharSet) : List Nat → Bool
   | [c] => s.has c
   | text => s.strings.contains text
 
+/-- [UTS #18: 1.3/table-1] -/
 def union (a b : CharSet) : CharSet := { has := fun c => a.has c || b.has c, strings := a.strings ++ b.strings }
+/-- [UTS #18: 1.3/table-1] -/
 def inter (a b : CharSet) : CharSet := { has := fun c => a.has c && b.has c, strings := a.strings.filter b.strings.contains }
+/-- [UTS #18: 1.3/table-1; 1.3/table-3; annex-d/prose-14; annex-d/prose-15/1, 2] -/
 def diff (a b : CharSet) : CharSet := { has := fun c => a.has c && !b.has c, strings := a.strings.filter (!b.strings.contains ·) }
 
-/-- All code points that are not in a set. Strings are in no such set. -/
+/-- All code points that are not in a set. Strings are in no such set. [UTS #18: 0.1/prose-3/1, 2; 0.1.1/prose-3/1 to 4; 1.3/table-3; 1.3/prose-7/1, 2; annex-d/prose-12/1, 2; annex-d/prose-13; annex-d/prose-14; annex-d/prose-15/1, 2] -/
 def complement (a : CharSet) : CharSet := { has := fun c => c ≤ 0x10FFFF && !a.has c }
 
 theorem contains_union (a b : CharSet) (t : List Nat) : (a.union b).contains t = (a.contains t || b.contains t) := by
@@ -75,7 +78,7 @@ def Meaning.toSet : Meaning → CharSet
   | .several points => points.foldl (fun s c => s.union (.ofPoint c)) .empty
 
 /-- What a set is read with: the properties of a version of Unicode, and what variables stand for, by their names without the `$`. Two names are the same variable when they are the same in Normalization Form C, so
-`variables` is asked for a name in this form. `named` finds a character by its name. -/
+`variables` is asked for a name in this form. `named` finds a character by its name. [UTS #18: 1.2.4/requirement-5/1 to 3] -/
 structure Reading where
   database : Unicode.Database
   variables : String → Option Meaning := fun _ => none
@@ -103,7 +106,7 @@ def escaped (c : Nat) : Nat :=
   | 'r' => 13
   | _ => c
 
-/-- The code points that an escape stands for: several numbers in braces are as many. `none` for a name that no character has, and for a number that is no code point. -/
+/-- The code points that an escape stands for: several numbers in braces are as many. `none` for a name that no character has, and for a number that is no code point. [UTS #18: 0.1.1/table-2; 1.1/table-1; 1.1/requirement-2/1 to 3; 1.1/table-2; 1.1/table-3] -/
 def escapedPoints (reading : Reading) (quoted : Tree) : Option (List Nat) :=
   let whole (numbers : List Nat) : Option (List Nat) := if numbers.all (· ≤ 0x10FFFF) then some numbers else none
   match quoted.deep n%"bracketedHex" with
@@ -123,16 +126,16 @@ def pointsOfChar (reading : Reading) (t : Tree) : Option (List Nat) :=
 
 /-! ## Properties (`#Unicode_Properties`) -/
 
-/-- The categories of a group, by its short name: those that begin with its letter, and the three of letters that have case for `LC` (UAX #44 §5.7.1). -/
+/-- The categories of a group, by its short name: those that begin with its letter, and the three of letters that have case for `LC` (UAX #44 §5.7.1). [UTS #18: 1.2.5/table-1] -/
 def ofGroup (db : Unicode.Database) (group : String) (c : Nat) : Bool :=
   let own := db.generalCategory c
   if group == "LC" then own = .Lu || own = .Ll || own = .Lt else ((Unicode.Named.names own).headD "").startsWith group
 
-/-- Which code points have a category, whose group can be named too. -/
+/-- Which code points have a category, whose group can be named too. [UTS #18: 1.2.5/table-1] -/
 def ofCategory (db : Unicode.Database) (value : String) : Option (Nat → Bool) :=
   (Unicode.Named.ofLooseName? Unicode.GeneralCategory value).map fun category => ofGroup db ((Unicode.Named.names category).headD "")
 
-/-- A number as the files of the database write one, `7`, `-0.5` or `1/2`. Those with one value are the same (UAX #44 §5.9.1, UAX44-LM1). [UAX #44: 5.9.1/prose-2/1, 2, prose-3, prose-4] -/
+/-- A number as the files of the database write one, `7`, `-0.5` or `1/2`. Those with one value are the same (UAX #44 §5.9.1, UAX44-LM1). [UAX #44: 5.9.1/prose-2/1, 2, prose-3, prose-4; UTS #18: 1.2.5/requirement-1/3] -/
 def readRational (s : String) : Option Rat := do
   let (sign, s) : Int × String := if s.startsWith "-" then (-1, (s.drop 1).toString) else (1, s)
   match s.splitOn "/", s.splitOn "." with
@@ -141,7 +144,7 @@ def readRational (s : String) : Option Rat := do
   | _, [n, part] => some (mkRat (sign * Int.ofNat (← readNumber (n ++ part))) (10 ^ part.length))
   | _, _ => none
 
-/-- The code points with a property that has a value. An age stands for all characters that a version has, those of earlier versions too (UTS #18 §1.2.7). -/
+/-- The code points with a property that has a value. An age stands for all characters that a version has, those of earlier versions too (UTS #18 §1.2.7). [UTS #18: 1.2.2/requirement-1/1, 2; 1.2.3/prose-3; 1.2.3/requirement-1/1 to 5; 1.2.4/prose-3/1, 2; 1.2.4/table-3; 1.2.4/requirement-5/1; 1.2.6/requirement-1/1 to 3; 1.2.6/prose-1/1 to 3; 1.2.6/prose-2/1, 2; 1.2.6/prose-4; 1.2.6/prose-5/1 to 4; 1.2.7/prose-2/1 to 5; 1.2.8/requirement-1/1 to 3] -/
 def ofValue (db : Unicode.Database) (name value : String) : Option (Nat → Bool) := do
   let p ← Unicode.propertyByLooseName? name
   if p.names.contains "General_Category" then ofCategory db value
@@ -156,7 +159,7 @@ def ofValue (db : Unicode.Database) (name value : String) : Option (Nat → Bool
       | _ => false
 
 /-- The names that POSIX has for sets of characters, as UTS #18 recommends them for Unicode (Annex C, the column "Standard"). The other names there are names of the database, too: `alpha`, `lower`, `upper`, `punct`, `digit`,
-`cntrl` and `space`. ICU has all of them but `word`. -/
+`cntrl` and `space`. ICU has all of them but `word`. [UTS #18: 1.2.4/table-3; annex-c/requirement-1/1 to 5; annex-c/table-1] -/
 def ofCompatibleName (db : Unicode.Database) (name : String) : Option (Nat → Bool) :=
   let is (own : String) : Bool := Unicode.looseName name = Unicode.looseName own
   let has (c : Nat) (categories : List Unicode.GeneralCategory) : Bool := categories.contains (db.generalCategory c)
@@ -171,7 +174,7 @@ def ofCompatibleName (db : Unicode.Database) (name : String) : Option (Nat → B
   else none
 
 /-- What a name without a value stands for: a category of characters, a script, or a property that a code point has or has not. Three such properties are not in the database: `Any`, `Assigned` and `ASCII`
-(UTS #18, "General Category Property"), and neither are some of POSIX's names. -/
+(UTS #18, "General Category Property"), and neither are some of POSIX's names. [UTS #18: 1.2.4/requirement-3/1 to 3; 1.2.4/prose-3/2; 1.2.4/requirement-4/1 to 3; 1.2.4/table-3; heading-20/table-1; 1.2.8/requirement-1/3; annex-c/table-1] -/
 def ofBareName (db : Unicode.Database) (name : String) : Option (Nat → Bool) :=
   let is (own : String) : Bool := Unicode.looseName name = Unicode.looseName own
   if is "Any" then some fun _ => true
@@ -179,7 +182,7 @@ def ofBareName (db : Unicode.Database) (name : String) : Option (Nat → Bool) :
   else if is "ASCII" then some (· ≤ 0x7F)
   else ofCategory db name <|> ofValue db "Script" name <|> ofValue db name "Yes" <|> ofCompatibleName db name
 
-/-- `[:gc=L:]`, `\p{gc=L}` and their negations by `^`, by `\P` and by `≠`. -/
+/-- `[:gc=L:]`, `\p{gc=L}` and their negations by `^`, by `\P` and by `≠`. [UTS #18: 1.2.4/table-1] -/
 def propertySet (reading : Reading) (t : Tree) : Option CharSet := do
   let text (n : Name) : String := String.join ((t.all n).map (·.text))
   let name := (← (t.all n%"propName").head?).text
@@ -195,7 +198,7 @@ def propertySet (reading : Reading) (t : Tree) : Option CharSet := do
 
 mutual
 
-/-- What an element, a variable or a set in brackets stands for. -/
+/-- What an element, a variable or a set in brackets stands for. [UTS #18: 0.1.1/prose-3/1, 2; 1.1/table-3] -/
 def meaningOf (reading : Reading) : Tree → Option Meaning
   | .unit _ => none
   | .node n parts =>
@@ -237,7 +240,7 @@ def setOfAll (reading : Reading) (soFar : CharSet) : List Tree → Option CharSe
       | none => none
     else setOfAll reading soFar ts
 
-/-- One `seq` with the sets that `operator`, `&` or `-`, joins to what is there. -/
+/-- One `seq` with the sets that `operator`, `&` or `-`, joins to what is there. [UTS #18: 0.1.1/table-2; 1.3/table-1] -/
 def setOfSeq (reading : Reading) (soFar : CharSet) (operator : Option Nat) : List Tree → Option CharSet
   | [] => some soFar
   | .unit c :: ts => setOfSeq reading soFar (some c) ts
@@ -257,7 +260,7 @@ def setOfSeq (reading : Reading) (soFar : CharSet) (operator : Option Nat) : Lis
     else setOfSeq reading soFar operator ts
 
 /-- `a-z`: both ends are strings of one code point, the first one no greater than the second. One element alone is itself. Two variables for sets with a `-` between them
-are the difference of these. -/
+are the difference of these. [UTS #18: 0.1.1/table-2; 1.1/table-3] -/
 def setOfRange (reading : Reading) (first : Option Meaning) : List Tree → Option CharSet
   | [] => first.map Meaning.toSet
   | .unit _ :: ts => setOfRange reading first ts

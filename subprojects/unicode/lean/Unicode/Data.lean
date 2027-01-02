@@ -17,7 +17,7 @@ class Named (α : Type) where
   all : List (α × List String)
 
 /-- What of a name counts in loose matching (UAX44-LM3): all of it but white space, `_`, `-` and a first `is`, in small letters.
-The name of a value that is only `IS` keeps it. [UAX #44: 5.8/prose-3/2; 5.9.3/prose-2/1, 2, prose-6/1, 4; explains: 5.8/prose-3/3 to 5; 5.9.3/prose-6/2, 3, 5] -/
+The name of a value that is only `IS` keeps it. [UAX #44: 5.8/prose-3/2; 5.9.3/prose-2/1, 2, prose-6/1, 4; explains: 5.8/prose-3/3 to 5; 5.9.3/prose-6/2, 3, 5; UTS #18: 1.2.4/requirement-1/3; 1.2.4/requirement-7/1 to 3; 1.2.5/requirement-1/1, 2] -/
 def looseName (name : String) : List Char :=
   let own := (name.toList.filter fun c => !c.isWhitespace && c != '_' && c != '-').map Char.toLower
   match own with
@@ -35,7 +35,7 @@ def Named.ofName? (α : Type) [Named α] (name : String) : Option α :=
   ((Named.all (α := α)).find? (·.2.contains name)).map (·.1)
 
 /-- The value with a name, by loose matching. No two values of a type have names that are the same then: `cargo xtask gen`
-looks. [UAX #24: 2.5/requirement-2/3; 4.3/requirement-1/2; explains: 2.5/requirement-2/2, 4; UAX #44: 5.9/requirement-1/2; 5.9.3/prose-1/1, 2, requirement-1/1; Unicode Standard: 3.4/prose-26/1 to 3] -/
+looks. [UAX #24: 2.5/requirement-2/3; 4.3/requirement-1/2; explains: 2.5/requirement-2/2, 4; UAX #44: 5.9/requirement-1/2; 5.9.3/prose-1/1, 2, requirement-1/1; Unicode Standard: 3.4/prose-26/1 to 3; UTS #18: 1.2.2/requirement-1/3, 4; 1.2.4/requirement-1/1 to 3] -/
 def Named.ofLooseName? (α : Type) [Named α] (name : String) : Option α :=
   ((Named.all (α := α)).find? (·.2.any (looseName · = looseName name))).map (·.1)
 

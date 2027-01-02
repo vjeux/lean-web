@@ -20,7 +20,7 @@
   #c181e2351a063ba6
 0.1.1/prose-2 reader
   #976e540bc068dba5
-0.1.1/prose-3 Intl.Syntax.CharSet.complement
+0.1.1/prose-3 Intl.Syntax.CharSet.complement; Intl.Syntax.meaningOf
   #2fe79b73e5411aa9
 0.1.1/prose-4 reader
   #f64c5955689f5b9e
@@ -34,7 +34,7 @@
   #6250dafe4bf4f2c1
 0.1.1/prose-9 head
   #f2e5f31075879bb0
-0.1.1/table-2 Intl.Syntax.readSet
+0.1.1/table-2 Intl.Syntax.escapedPoints; Intl.Syntax.setOfSeq; Intl.Syntax.setOfRange
   #2d1b0966c0894a0d
 0.1.1/prose-10 reader
   #a408f39e222babce
@@ -62,7 +62,7 @@
   #c42c776231161797
 1.1/prose-3 head
   #cf4b6144575bb9ce
-1.1/table-3 Intl.Syntax.readSet
+1.1/table-3 Intl.Syntax.escapedPoints; Intl.Syntax.meaningOf; Intl.Syntax.setOfRange
   #7767bf4b1f14aadf
 1.1/prose-4 reader
   #4f551598a6f4988e
@@ -96,7 +96,7 @@
   #340c06474d38c3ec
 1.2.2/prose-1 reader
   #11919d71e0d35907
-1.2.2/requirement-1 Unicode.Named.ofLooseName?
+1.2.2/requirement-1 Intl.Syntax.ofValue; Unicode.Named.ofLooseName?
   #a3ef50313b0eebbc
 1.2.2/prose-2 reader
   #7ba286500a8d96f2
@@ -120,7 +120,7 @@
   #cdacfc4bde37e91c
 1.2.3/prose-5 reader
   #a399bfbc040a579d
-1.2.4/requirement-1 Unicode.propertyByLooseName?; Unicode.Named.ofLooseName?; Unicode.looseName
+1.2.4/requirement-1 Unicode.looseName; Unicode.Named.ofLooseName?; Unicode.propertyByLooseName?
   #aafd0da244711fda
 1.2.4/requirement-2 out it says what others may consider
   #293de7347ab3c5e7
@@ -134,11 +134,11 @@
   #2332e5f21b4108df
 1.2.4/requirement-3 Intl.Syntax.ofBareName
   #1fc789a28667de20
-1.2.4/prose-3 Intl.Syntax.ofBareName; Intl.Syntax.ofValue
+1.2.4/prose-3 Intl.Syntax.ofValue; Intl.Syntax.ofBareName
   #222466d01c80b598
 1.2.4/requirement-4 Intl.Syntax.ofBareName
   #f9b8c9dab74a26d7
-1.2.4/table-3 Intl.Syntax.ofBareName; Intl.Syntax.ofValue; Intl.Syntax.ofCompatibleName
+1.2.4/table-3 Intl.Syntax.ofValue; Intl.Syntax.ofCompatibleName; Intl.Syntax.ofBareName
   #344ec102a9e8e793
 1.2.4/requirement-5 Intl.Syntax.Reading; Intl.Syntax.ofValue
   #c9e0063518e74421
@@ -154,7 +154,7 @@
   #4226a4c3918c8376
 1.2.5/prose-2 reader
   #839709b54e648a47
-1.2.5/requirement-1 Unicode.looseName; Intl.Syntax.readRational
+1.2.5/requirement-1 Intl.Syntax.readRational; Unicode.looseName
   #c68127edc7836962
 1.2.5/prose-3 head
   #0673fb2fb28affc2
@@ -186,11 +186,11 @@ heading-20/table-1 Intl.Syntax.ofBareName
   #e65e0d18f9fc5f72
 1.2.7/prose-2 Intl.Syntax.ofValue
   #18c042c408ab733b
-1.2.8/requirement-1 Intl.Syntax.ofBareName; Intl.Syntax.ofValue
+1.2.8/requirement-1 Intl.Syntax.ofValue; Intl.Syntax.ofBareName
   #afaa927ef41ccef1
 1.3/requirement-1 reader
   #ec29e9502b3450ae
-1.3/table-1 Intl.Syntax.CharSet.contains_union; Intl.Syntax.CharSet.contains_inter; Intl.Syntax.CharSet.contains_diff; Intl.Syntax.setOfSeq
+1.3/table-1 Intl.Syntax.CharSet.union; Intl.Syntax.CharSet.inter; Intl.Syntax.CharSet.diff; Intl.Syntax.setOfSeq
   #4d44beaeb115b699
 1.3/prose-1 head
   #4939b13e4843eadb
@@ -234,7 +234,7 @@ heading-20/table-1 Intl.Syntax.ofBareName
   #7e1dfba693a58492
 1.3/prose-16 reader
   #c27dae128965181d
-annex-c/requirement-1 Intl.Syntax.ofCompatibleName; Intl.Syntax.ofBareName
+annex-c/requirement-1 Intl.Syntax.ofCompatibleName
   #dd07ccfdc28171a5
 annex-c/prose-1 reader
   #733f44d475930bc4
@@ -266,9 +266,9 @@ annex-d/prose-12 Intl.Syntax.CharSet.complement
   #3a84913edb04da73
 annex-d/prose-13 Intl.Syntax.CharSet.complement
   #d351ddfe70d437aa
-annex-d/prose-14 Intl.Syntax.CharSet.complement
+annex-d/prose-14 Intl.Syntax.CharSet.diff; Intl.Syntax.CharSet.complement
   #707b42603795ef94
-annex-d/prose-15 Intl.Syntax.CharSet.complement
+annex-d/prose-15 Intl.Syntax.CharSet.diff; Intl.Syntax.CharSet.complement
   #4c1b38354b28fb0a
 annex-d/requirement-1 out it says what others may consider
   #7f7e2b378381dc89

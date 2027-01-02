@@ -13,7 +13,7 @@ namespace Unicode
 /-- The property with a name, exactly as `PropertyAliases.txt` has it. No two have the same (UAX #44 §5.8.1). [UAX #44: 2/requirement-1/1, requirement-2; 5.3/table-1; Unicode Standard: 3.2.2/requirement-1; 3.4/prose-17; 3.5.1/prose-3, prose-15/1; 3.5.5/requirement-2/2; explains: 3.5.1/prose-15/2; 3.5.5/requirement-2/1] -/
 def property? (name : String) : Option Property := properties.find? (·.names.contains name)
 
-/-- The property with a name, by loose matching (UAX44-LM3). -/
+/-- The property with a name, by loose matching (UAX44-LM3). [UTS #18: 1.2.4/requirement-1/1 to 3] -/
 def propertyByLooseName? (name : String) : Option Property := properties.find? (·.names.any (looseName · = looseName name))
 
 /-- The place of a named value of a property by one of its names, exactly as `PropertyValueAliases.txt` has it. -/
