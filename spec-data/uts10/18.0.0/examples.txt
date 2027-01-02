@@ -1,0 +1,60 @@
+# What UTS #10 says of its table, of the file `allkeys.txt` that has it, and of a table that is not well-formed. An element is whether it is variable, and its three weights.
+6.7/data-1
+  {"ask":"entries","strings":[[4018,3953],[4018],[3953]],"version":"18.0.0"}
+    text {"elements":[[[0,14609,32,2],[0,14631,32,2]],[[0,14609,32,2]],[[0,14631,32,2]]]}
+  {"ask":"entries","strings":[[4019,3953],[4019]],"version":"18.0.0"}
+    text {"elements":[[[0,14612,32,2],[0,14631,32,2]],[[0,14612,32,2]]]}
+  {"ask":"entries","strings":[[4018,3953],[4019,3953]],"version":"17.0.0"}
+    text {"elements":[null,null]}
+6.7/data-2
+  {"ask":"entries","strings":[[4018,3953,3954],[3953,3954]],"version":"18.0.0"}
+    text {"elements":[[[0,14609,32,2],[0,14633,32,2]],[[0,14633,32,2]]]}
+  {"ask":"entries","strings":[[4018,3955]],"version":"18.0.0"}
+    text {"elements":[[[0,14609,32,2],[0,14633,32,2]]]}
+  {"ask":"entries","strings":[[4018,3953,3956],[3953,3956]],"version":"18.0.0"}
+    text {"elements":[[[0,14609,32,2],[0,14637,32,2]],[[0,14637,32,2]]]}
+  {"ask":"entries","strings":[[4018,3957]],"version":"18.0.0"}
+    text {"elements":[[[0,14609,32,2],[0,14637,32,2]]]}
+  {"ask":"entries","strings":[[4019,3953,3954]],"version":"18.0.0"}
+    text {"elements":[[[0,14612,32,2],[0,14633,32,2]]]}
+  {"ask":"entries","strings":[[4019,3955]],"version":"18.0.0"}
+    text {"elements":[[[0,14612,32,2],[0,14633,32,2]]]}
+  {"ask":"entries","strings":[[4019,3953,3956]],"version":"18.0.0"}
+    text {"elements":[[[0,14612,32,2],[0,14637,32,2]]]}
+  {"ask":"entries","strings":[[4019,3957]],"version":"18.0.0"}
+    text {"elements":[[[0,14612,32,2],[0,14637,32,2]]]}
+  {"ask":"entries","strings":[[4018,3953,3954],[4018,3955],[4019,3953,3956],[4019,3957]],"version":"17.0.0"}
+    text {"elements":[null,null,null,null]}
+  {"ask":"elements","strings":[[4018,3953,3954]],"version":"18.0.0"}
+    text {"elements":[[[0,14609,32,2],[0,14633,32,2]]]}
+  {"ask":"elements","strings":[[4018,3953,3954]],"version":"17.0.0"}
+    text {"elements":[[[0,14391,32,2],[0,14415,32,2]]]}
+7.5/data-1
+  {"ask":"by a table","entries":[[[768],[[0,0,53,2]]],[[97],[[0,5615,32,2]]],[[98],[[0,5615,64,2]]]],"strings":[[97,97],[97,768,97],[97,98]]}
+    text {"relations":["<","<"]}
+  {"ask":"by a table","entries":[[[768],[[0,0,53,2]]],[[97],[[0,5615,32,2]]],[[98],[[0,5615,33,2]]]],"strings":[[97,97],[97,98],[97,768,97]]}
+    text {"relations":["<","<"]}
+  {"ask":"by a table","entries":[[[768],[[0,0,53,2]]],[[97],[[0,5615,32,2]]],[[98],[[0,5615,33,2]]]],"strings":[[97,97],[97,768,97],[97,98]]}
+    text {"relations":["<",">"]}
+12.1/data-1
+  {"ask":"entries","strings":[[97],[94208]],"version":"18.0.0"}
+    text {"elements":[[[0,9349,32,2]],null]}
+  {"ask":"entries","strings":[[97],[94208]],"version":"17.0.0"}
+    text {"elements":[[[0,9196,32,2]],null]}
+  {"ask":"elements","strings":[[94208],[94209],[100352],[249856]],"version":"18.0.0"}
+    text {"elements":[[[0,64256,32,2],[0,32768,0,0]],[[0,64256,32,2],[0,32769,0,0]],[[0,64257,32,2],[0,32768,0,0]],[[0,64261,32,2],[0,32768,0,0]]]}
+  {"ask":"elements","strings":[[249856]],"version":"17.0.0"}
+    text {"elements":[[[0,64455,32,2],[0,53248,0,0]]]}
+12.1/data-4
+  {"ask":"entries","strings":[[97]],"version":"18.0.0"}
+    text {"elements":[[[0,9349,32,2]]]}
+  {"ask":"entries","strings":[[32],[40]],"version":"18.0.0"}
+    text {"elements":[[[1,521,32,2]],[[1,832,32,2]]]}
+  {"ask":"entries","strings":[[820]],"version":"18.0.0"}
+    text {"elements":[[[0,0,74,2]]]}
+  {"ask":"entries","strings":[[223],[198]],"version":"18.0.0"}
+    text {"elements":[[[0,9978,32,4],[0,0,287,4],[0,9978,32,4]],[[0,9349,32,10],[0,0,287,4],[0,9464,32,10]]]}
+  {"ask":"entries","strings":[[4018,3953,3968],[4018,3968],[3953,3968],[3968]],"version":"18.0.0"}
+    text {"elements":[[[0,14639,32,2]],[[0,14638,32,2]],[[0,14635,32,2]],[[0,14634,32,2]]]}
+  {"ask":"entries","strings":[[97,97]],"version":"18.0.0"}
+    text {"elements":[null]}
