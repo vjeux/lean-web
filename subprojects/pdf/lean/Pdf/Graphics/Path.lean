@@ -39,6 +39,14 @@ def point? (path : CurrentPath) : Option Point :=
   | .going start segments => some ((segments.head?.map Segment.stop).getD start)
   | .ended start => some start
 
+/-- The path with all its points taken elsewhere. -/
+def transformed (path : CurrentPath) (t : Raster.Transform) : CurrentPath where
+  done := Raster.Path.transform t path.done
+  last := match path.last with
+    | .nothing => .nothing
+    | .going start segments => .going (t.apply start) (segments.map (·.map t.apply))
+    | .ended start => .ended (t.apply start)
+
 /-- The subpaths with the last one, if it has a segment: a single point that `m` leaves behind is nothing (table 58, 0x294d21d5; 8.5.3.2,
 0xc0c96780; 8.5.3.3.1, 0xad2cf474). -/
 def contours (path : CurrentPath) : List Contour :=

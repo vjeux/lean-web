@@ -1229,15 +1229,9 @@ private theorem literal_char_step (c : UInt8) (pre suf out : ByteArray) (start f
           simp only [Bool.or_eq_true, beq_iff_eq, not_or] at hsp; exact beq_false_of_ne hsp.1.2
         have hne_bs : (c == '\\'.toUInt8) = false := by
           simp only [Bool.or_eq_true, beq_iff_eq, not_or] at hsp; exact beq_false_of_ne hsp.2
-        have hne_le : isLineEnd c = false := by
-          simp only [Bool.and_eq_true, decide_eq_true_eq, UInt8.le_iff_toNat_le] at hpr
-          unfold isLineEnd
-          have hc32 : 32 ≤ c.toNat := hpr.1
-          have h13 : (c == 0x0d) = false := beq_false_of_ne (fun e => by rw [e] at hc32; exact absurd hc32 (by decide))
-          have h10 : (c == 0x0a) = false := beq_false_of_ne (fun e => by rw [e] at hc32; exact absurd hc32 (by decide))
-          rw [h13, h10]; rfl
+
         rw [literal, h0]
-        simp only [hne_rp, hne_lp, hne_bs, hne_le, Bool.false_eq_true, ↓reduceIte]
+        simp only [hne_rp, hne_lp, hne_bs, Bool.false_eq_true, ↓reduceIte]
         rw [hw]; rfl
       · let d0 := ('0'.toNat + c.toNat / 64).toUInt8
         let d1 := ('0'.toNat + c.toNat / 8 % 8).toUInt8

@@ -88,7 +88,7 @@ def endText (machine : Machine) (before : List Mark) (isForScreen : Bool := fals
         .group false true none own.reverse { state.look with clip := [], alpha := 1, blend := .normal
                                                              softMask := none, alphaIsShape := false, overprint := false } :: before
       else own ++ before
-  let next := { machine with marks, textClip := [], textMatrix := {}, lineMatrix := {} }
+  let next := { machine with marks, textClip := [], hasTextClip := false, textMatrix := {}, lineMatrix := {} }
   if machine.textClip.isEmpty then next else next.withState (·.clipped .nonzero machine.textClip)
 
 /-- `Td`: to the beginning of the next line (table 106: 0x8fd979b8, 0xab5c9cd6, 0x18efb3fe; 9.2.2: 0xf2bb53d4, 0x65e949a9; 9.4.2,
@@ -96,6 +96,23 @@ def endText (machine : Machine) (before : List Mark) (isForScreen : Bool := fals
 def nextLine (machine : Machine) (tx ty : Rat) : Machine :=
   let matrix := Matrix.concatenated (Matrix.translation tx ty) machine.lineMatrix
   { machine with textMatrix := matrix, lineMatrix := matrix }
+
+/-- What a text object has for the clip at its end, as Chromium's viewer takes it: nothing unless the mode of then is one that clips, and all of the page is hidden if the only glyphs had no
+outline (spec 070 FR17; [`cpdf_streamcontentparser.cpp`](https://pdfium.googlesource.com/pdfium/+/0e1e2a6f7b72d979f6771d922c61c3c52323632a/core/fpdfapi/page/cpdf_streamcontentparser.cpp),
+`Handle_EndText`). By the text both don't count, a mode that is changed back (9.3.6, 0x005c490f) and glyphs without outlines (0xa976da3b). -/
+def textClipInChromium (machine : Machine) : Raster.Path :=
+  if machine.state.text.mode < 4 then []
+  else if machine.textClip.isEmpty && machine.hasTextClip then [⟨⟨0, 0⟩, [], true⟩]
+  else machine.textClip
+
+/-- The font with a name (7.8.3). Where the resources have none each viewer takes another one of the system, so for the standards profile text in it is wrong, and it has nothing in its place. -/
+def fontNamed (context : Context) (name : String) : Object :=
+  let none : Object := if context.profile = .standard then .null else Amiss.standIn
+  match context.resource "Font" name with
+  | .ok object => match context.place.follow object with
+    | .dictionary _ => object
+    | _ => none
+  | .error _ => none
 
 /-- An operator of the text state or for places of text (tables 103 and 106): what it makes of its operands, or nothing for operands that it
 does not take. -/
@@ -110,9 +127,7 @@ def setText (context : Context) (machine : Machine) (operator : String) (operand
   -- 0xc825382c, 0x9d5e8ff4; 9.3.5: 0x47f96cff, 0x51247369
   | "TL", [_], [x] => return set fun text => { text with leading := x }
   -- 0x8595551c, 0x3fb064c6; 9.2.2, 0x54ad1aa8
-  | "Tf", [.name name, _], [size] =>
-    let font ← context.resource "Font" name
-    return set fun text => { text with font := some font, size }
+  | "Tf", [.name name, _], [size] => return set fun text => { text with font := some (fontNamed context name), size }
   -- 0xb361c1f4
   | "Tr", [.integer mode], _ => if 0 ≤ mode && mode ≤ 7 then
     return set fun text => { text with mode := mode.toNat } else throw (wrong operator)

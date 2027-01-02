@@ -608,15 +608,38 @@ def read? (place : Place) (object : Object) (limits : Limits := {}) : Except Sto
   return some { rate := ((get Gen.Sound.R).bind Object.number?).getD 0, channels := natural Gen.Sound.C 1, bits := natural Gen.Sound.B 8
                 encoding := nameIn (get Gen.Sound.E) "Raw", data }
 
-/-- What a number of μ-law or A-law stands for, from -1 to 1 (ITU-T G.711): a sign, three bits that say how large, and four that count
-within that. -/
-def ofLaw (isMu : Bool) (code : Nat) : Rat :=
-  let code := if isMu then 255 - code else (code ^^^ 0x55)
-  let (exponent, mantissa) := (code / 16 % 8, code % 16)
-  let size : Rat := if isMu then (((2 * mantissa + 33) * 2 ^ exponent - 33 : Nat) : Rat) / 8159
-    else (if exponent = 0 then ((2 * mantissa + 1 : Nat) : Rat) else (((2 * mantissa + 33) * 2 ^ (exponent - 1) : Nat) : Rat)) / 4096
-  let isNegative := if isMu then 128 ≤ code else code < 128
-  if isNegative then -size else size
+/-- The segments of A-law: how many intervals each has and how large they are (ITU-T G.711, table 1a, column 2). -/
+def aLaw : List (Nat × Nat) := [(32, 2), (16, 4), (16, 8), (16, 16), (16, 32), (16, 64), (16, 128)]
+
+/-- Those of μ-law (ITU-T G.711, table 2a, column 2). -/
+def muLaw : List (Nat × Nat) := [(1, 1), (15, 2), (16, 4), (16, 8), (16, 16), (16, 32), (16, 64), (16, 128), (16, 256)]
+
+/-- The decision value with a number, `x n`: as far from 0 as all intervals before it reach (ITU-T G.711, tables 1a and 2a, column 5). That with the number 128 is the largest one. -/
+def decisionValue : List (Nat × Nat) → Nat → Nat
+  | [], _ => 0
+  | (count, size) :: rest, n => min n count * size + decisionValue rest (n - count)
+
+/-- What a character signal stands for, as a part of the largest value of its law. Its first bit says whether it is positive. Of A-law the even bits are inverted, and then the signal of the
+interval from `x n` to `x (n + 1)` is `128 + n`, or `n` for a negative one; of μ-law it is `255 - n` and `127 - n` (ITU-T G.711, tables 1a to 2b, note 2). The value at the output of a
+decoder is the middle of that interval (note 3), and 0 for the first one of μ-law. -/
+def ofLaw (isMu : Bool) (signal : Nat) : Rat :=
+  let law := if isMu then muLaw else aLaw
+  let own := if isMu then signal else signal ^^^ 0x55
+  let n := if isMu then 127 - own % 128 else own % 128
+  let size : Rat := if isMu && n = 0 then 0 else ((decisionValue law n + decisionValue law (n + 1) : Nat) : Rat) / 2
+  (if 128 ≤ own then size else -size) / decisionValue law 128
+
+/-- spec 070 FR24: the two laws have the values of the tables of ITU-T G.711: decision values and values at the output of a decoder for the signals that are printed in tables 1a to 2b, whose
+largest values are 4096 and 8159. -/
+theorem laws_have_the_printed_values :
+    ([0, 1, 32, 33, 48, 49, 64, 65, 80, 81, 96, 97, 112, 113, 127, 128].map (decisionValue aLaw)
+        = [0, 2, 64, 68, 128, 136, 256, 272, 512, 544, 1024, 1088, 2048, 2176, 3968, 4096])
+      ∧ ([0, 1, 2, 16, 17, 32, 33, 48, 49, 64, 65, 80, 81, 96, 97, 112, 113, 126, 127, 128].map (decisionValue muLaw)
+        = [0, 1, 3, 31, 35, 95, 103, 223, 239, 479, 511, 991, 1055, 2015, 2143, 4063, 4319, 7647, 7903, 8159])
+      ∧ ([255, 240, 224, 208, 192, 176, 160, 128, 0, 32, 48, 64, 80, 96, 112, 127].map (fun own => ofLaw false (own ^^^ 0x55) * 4096)
+        = [4032, 2112, 1056, 528, 264, 132, 66, 1, -1, -66, -132, -264, -528, -1056, -2112, -4032])
+      ∧ ([128, 143, 159, 175, 191, 207, 223, 239, 254, 255, 127, 126, 111, 95, 79, 63, 47, 31, 15, 1, 0].map (fun own => ofLaw true own * 8159)
+        = [8031, 4191, 2079, 1023, 495, 231, 99, 33, 2, 0, 0, -2, -33, -99, -231, -495, -1023, -2079, -4191, -7775, -8031]) := by decide +kernel
 
 /-- The value of a sample of a channel, from -1 to 1 (0x7451e59e, 0x9c5c4365, 0x6b33c865, 0x7523b1af): the high bits first, without anything
 between two samples, and the left channel before the right one. -/

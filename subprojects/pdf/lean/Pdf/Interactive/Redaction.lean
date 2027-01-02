@@ -299,7 +299,7 @@ def Walk.closed (walk : Walk) : Walk := match walk.marked with
     | some _, some _, none => { walk with written := { written with isWhole := false } }
     | _, _, _ => walk
 
-/-- The end of a stream: what is still open is closed, for whoever reads pairs that are not nested (`Pairing`). -/
+/-- The end of a stream: what is still open is closed. -/
 def Walk.ended (walk : Walk) : Walk :=
   let walk := walk.machine.pairs.foldl (init := walk) fun walk pair => walk.say (match pair with
     | .saved .. => "Q" | .text _ => "ET" | .compatibility => "EX" | .content .. => "EMC")
@@ -615,7 +615,7 @@ def paintImage (around : Around) (walk : Walk) (entries : Dictionary) (data : By
 
 def unitSquare (matrix : Transform) : List Point := ([⟨0, 0⟩, ⟨1, 0⟩, ⟨1, 1⟩, ⟨0, 1⟩] : List Point).map matrix.apply
 
-/-- Whether an operator ends a pair that isn't open: then it says nothing (`Pairing`), and isn't written. -/
+/-- Whether an operator ends a pair that isn't open: then it says nothing, and isn't written. -/
 def endsNothing (machine : Machine) (operator : String) : Bool :=
   let isOpen (of : OpenPair → Bool) : Bool := machine.pairs.any of
   match operator with

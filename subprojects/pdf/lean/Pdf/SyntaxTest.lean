@@ -32,11 +32,12 @@ theorem numbers_are_read :
 theorem others_are_no_numbers :
     ∀ text ∈ ["1.2.3", "1e3", "16#ff", "+", ".", "--1", "1-2"], reads text [] (.word text) := by decide +kernel
 
-/-- spec 070 FR1: literal strings with parentheses, escapes, numbers of characters, and lines of every kind (7.3.4.2). -/
+/-- spec 070 FR1: literal strings with parentheses, escapes, numbers of characters, and lines of every kind (7.3.4.2). An end of a line behind `\` is no part of the string, and any other one
+stays as it is written. -/
 theorem literal_strings_are_read :
     reads "(a(b)c)(\\)\\(\\\\)(\\101\\60\\0608\\501)(\\n\\r\\t\\b\\f\\x)"
         [string "a(b)c", string ")(\\", string "A008A", .string ⟨#[10, 13, 9, 8, 12, 120]⟩]
-      ∧ reads "(a\\\r\nb\\\nc\rd\r\ne\nf)" [string "abc\nd\ne\nf"] := by decide +kernel
+      ∧ reads "(a\\\r\nb\\\nc\rd\r\ne\nf)" [string "abc\rd\r\ne\nf"] := by decide +kernel
 
 /-- spec 070 FR1: hexadecimal strings, with white space and with a digit too few (7.3.4.3). -/
 theorem hexadecimal_strings_are_read :

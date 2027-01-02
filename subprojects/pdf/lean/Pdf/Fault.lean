@@ -103,6 +103,8 @@ inductive Wrong where
   | operands (operator : String)
   /-- An operator that can't stand where it does (8.2, Figure 9), and a pair of them without its other half. -/
   | misplaced (operator : String)
+  /-- Fewer numbers than a color space has components (8.6.8). -/
+  | fewNumbers (operator : String)
   | unbalanced (operator : String)
   /-- A pattern (8.7), a shading (8.7.4), an image (8.9), a form (8.10) or a soft mask (11.6.5) that is none. -/
   | pattern

@@ -136,7 +136,7 @@ def colors_are_of_their_space : Bool :=
 
 /-- spec 070 FR13: where colors say nothing, in a cell without its own and in a glyph behind `d1`, every operator for them is left out, also
 one whose space nobody has and one with other numbers than it takes, and so are images and shadings (8.6.8: 0x53f628e2, 0x584c4fc1).
-Elsewhere each of these is an error. -/
+Elsewhere both viewers pass over most of these, too, and only one with no number in front of it is another thing to each (spec 070 DEC-12). -/
 def colors_say_nothing_where_none_count : Bool :=
   let wrongs := ["/Nowhere cs", "/Nowhere CS", "1 2 scn", "(a) SCN", "/Nowhere sc", "1 0 rg", "0 RG", "g", "(a) G", "1 1 k", "K", "1 ri",
     "/Nowhere sh", "BI /W 1 /H 1 /CS /G /BPC 8 ID \x00 EI"]
@@ -149,7 +149,7 @@ def colors_say_nothing_where_none_count : Bool :=
   let isRefused (draws : String) : Bool := (Case.mk (draws ++ " 0 0 5 5 re f") [] [] [] []).at [(1, 1)] == none
   wrongs.all (fun draws => (inCell draws).has [(2, 2, blue), (7, 7, white)])
     && (inCell "1 0 0 rg /DeviceGray cs 0 sc").has [(2, 2, blue), (7, 7, white)]
-    && (wrongs.filter (!isRefused ·)) == ["BI /W 1 /H 1 /CS /G /BPC 8 ID \x00 EI"]
+    && wrongs.filter isRefused == ["g", "(a) G"]
 
 #guard colors_say_nothing_where_none_count
 

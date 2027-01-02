@@ -272,240 +272,64 @@ def every_valid_operator_is_read : Bool :=
 
 /-! ## Operands that an operator does not take -/
 
-/-- Too few operands, a name where a number is asked for, a number where a name is asked for, and other operands that the operator refuses.
-Each is `.operands` of that operator, or another fault that the machine names. -/
-def wrongOperands : List (String × Wrong) := [
-  -- Graphics state (table 56)
-  ("1 q Q", .operands "q"),
-  ("q 1 Q", .operands "Q"),
-  ("1 0 0 1 0 cm", .operands "cm"),
-  ("/A 0 0 1 0 0 cm", .operands "cm"),
-  ("w", .operands "w"),
-  ("/A w", .operands "w"),
-  ("J", .operands "J"),
-  ("/A J", .operands "J"),
-  ("3 J", .operands "J"),
-  ("1.0 J", .operands "J"),
-  ("j", .operands "j"),
-  ("/A j", .operands "j"),
-  ("3 j", .operands "j"),
-  ("M", .operands "M"),
-  ("/A M", .operands "M"),
-  ("d", .operands "d"),
-  ("[3 1] d", .operands "d"),
-  ("3 0 d", .operands "d"),
-  ("[3 /A] 0 d", .operands "d"),
-  ("[-1 1] 0 d", .operands "d"),
-  ("[0 0] 0 d", .operands "d"),
-  ("ri", .operands "ri"),
-  ("1 ri", .operands "ri"),
-  ("i", .operands "i"),
-  ("/A i", .operands "i"),
-  ("gs", .operands "gs"),
-  ("1 gs", .operands "gs"),
-  -- Path construction (table 58), after a beginning so that they stand at a path
-  ("0 0 m 10 l S", .operands "l"),
-  ("0 0 m /A 10 l S", .operands "l"),
-  ("0 0 m 1 2 3 4 5 c S", .operands "c"),
-  ("0 0 m /A 0 1 1 2 2 c S", .operands "c"),
-  ("0 0 m 1 2 3 v S", .operands "v"),
-  ("0 0 m /A 2 3 4 v S", .operands "v"),
-  ("0 0 m 1 2 3 y S", .operands "y"),
-  ("0 0 m /A 2 3 4 y S", .operands "y"),
-  ("0 0 m 1 h S", .operands "h"),
-  ("0 m 10 0 l S", .operands "m"),
-  ("/A 0 m 10 0 l S", .operands "m"),
-  ("0 0 10 re f", .operands "re"),
-  ("/A 0 10 10 re f", .operands "re"),
-  -- Path painting (table 59)
-  ("0 0 10 10 re 1 S", .operands "S"),
-  ("0 0 10 10 re 1 s", .operands "s"),
-  ("0 0 10 10 re 1 f", .operands "f"),
-  ("0 0 10 10 re 1 F", .operands "F"),
-  ("0 0 10 10 re 1 f*", .operands "f*"),
-  ("0 0 10 10 re 1 B", .operands "B"),
-  ("0 0 10 10 re 1 B*", .operands "B*"),
-  ("0 0 10 10 re 1 b", .operands "b"),
-  ("0 0 10 10 re 1 b*", .operands "b*"),
-  ("0 0 10 10 re 1 n", .operands "n"),
-  -- Clipping (table 60)
-  ("0 0 10 10 re 1 W n", .operands "W"),
-  ("0 0 10 10 re 1 W* n", .operands "W*"),
-  -- Text objects (table 105)
-  ("1 BT ET", .operands "BT"),
-  ("BT 1 ET", .operands "ET"),
-  -- Text state (table 103)
-  ("BT Tc ET", .operands "Tc"),
-  ("BT /A Tc ET", .operands "Tc"),
-  ("BT Tw ET", .operands "Tw"),
-  ("BT /A Tw ET", .operands "Tw"),
-  ("BT Tz ET", .operands "Tz"),
-  ("BT /A Tz ET", .operands "Tz"),
-  ("BT TL ET", .operands "TL"),
-  ("BT /A TL ET", .operands "TL"),
-  ("BT Tf ET", .operands "Tf"),
-  ("BT 12 /F Tf ET", .operands "Tf"),
-  ("BT /F /A Tf ET", .operands "Tf"),
-  ("BT Tr ET", .operands "Tr"),
-  ("BT /A Tr ET", .operands "Tr"),
-  ("BT 8 Tr ET", .operands "Tr"),
-  ("BT 1.0 Tr ET", .operands "Tr"),
-  ("BT Ts ET", .operands "Ts"),
-  ("BT /A Ts ET", .operands "Ts"),
-  -- Text positioning (table 106)
-  ("BT Td ET", .operands "Td"),
-  ("BT 10 Td ET", .operands "Td"),
-  ("BT /A 10 Td ET", .operands "Td"),
-  ("BT TD ET", .operands "TD"),
-  ("BT 10 TD ET", .operands "TD"),
-  ("BT /A 10 TD ET", .operands "TD"),
-  ("BT 1 0 0 1 0 Tm ET", .operands "Tm"),
-  ("BT /A 0 0 1 0 0 Tm ET", .operands "Tm"),
-  ("BT 1 T* ET", .operands "T*"),
-  -- Text showing (table 107)
-  ("BT /F 12 Tf Tj ET", .operands "Tj"),
-  ("BT /F 12 Tf /A Tj ET", .operands "Tj"),
-  ("BT /F 12 Tf 1 Tj ET", .operands "Tj"),
-  ("BT /F 12 Tf TJ ET", .operands "TJ"),
-  ("BT /F 12 Tf (a) TJ ET", .operands "TJ"),
-  ("BT /F 12 Tf [/A] TJ ET", .operands "TJ"),
-  ("BT /F 12 Tf ' ET", .operands "'"),
-  ("BT /F 12 Tf /A ' ET", .operands "'"),
-  ("BT /F 12 Tf \" ET", .operands "\""),
-  ("BT /F 12 Tf 1 2 \" ET", .operands "\""),
-  ("BT /F 12 Tf 1 2 /A \" ET", .operands "\""),
-  ("BT /F 12 Tf /A 2 (a) \" ET", .operands "Tw"),
-  -- Type 3 (table 111)
-  ("d0", .operands "d0"),
-  ("0 d0", .operands "d0"),
-  ("d1", .operands "d1"),
-  ("0 0 0 0 1 d1", .operands "d1"),
-  ("0 0 d0", .misplaced "d0"),
-  ("0 0 0 0 1 1 d1", .misplaced "d1"),
-  ("BT /T 12 Tf (c) Tj ET", .misplaced "d0"),
-  -- Colour (table 73)
-  ("CS", .operands "CS"),
-  ("1 CS", .operands "CS"),
-  ("cs", .operands "cs"),
-  ("1 cs", .operands "cs"),
-  ("SC", .operands "SC"),
-  ("/A SC", .operands "SC"),
-  ("0 0 0 SC", .operands "SC"),
-  ("SCN", .operands "SCN"),
-  ("/A SCN", .operands "SCN"),
-  ("sc", .operands "sc"),
-  ("/A sc", .operands "sc"),
-  ("0 0 0 sc", .operands "sc"),
-  ("scn", .operands "scn"),
-  ("/A scn", .operands "scn"),
-  ("G", .operands "G"),
-  ("/A G", .operands "G"),
-  ("g", .operands "g"),
-  ("/A g", .operands "g"),
-  ("RG", .operands "RG"),
-  ("1 0 RG", .operands "RG"),
-  ("/A 0 0 RG", .operands "RG"),
-  ("rg", .operands "rg"),
-  ("1 0 rg", .operands "rg"),
-  ("/A 0 0 rg", .operands "rg"),
-  ("K", .operands "K"),
-  ("0 0 0 K", .operands "K"),
-  ("/A 0 0 0 K", .operands "K"),
-  ("k", .operands "k"),
-  ("0 0 0 k", .operands "k"),
-  ("/A 0 0 0 k", .operands "k"),
-  ("/DeviceRGB CS 0 SC", .operands "SC"),
-  ("/DeviceRGB cs 0 sc", .operands "sc"),
-  ("/Pattern CS 0 SCN", .operands "SCN"),
-  ("/Pattern cs 0 scn", .operands "scn"),
-  -- Shading, XObjects, marked content, compatibility
-  ("sh", .operands "sh"),
-  ("1 sh", .operands "sh"),
-  ("Do", .operands "Do"),
-  ("1 Do", .operands "Do"),
-  ("MP", .operands "MP"),
-  ("1 MP", .operands "MP"),
-  ("DP", .operands "DP"),
-  ("/Tag DP", .operands "DP"),
-  ("1 << >> DP", .operands "DP"),
-  ("BMC", .operands "BMC"),
-  ("1 BMC EMC", .operands "BMC"),
-  ("BDC", .operands "BDC"),
-  ("/Tag BDC EMC", .operands "BDC"),
-  ("1 << >> BDC EMC", .operands "BDC"),
-  ("/Tag 1 BDC EMC", .operands "BDC"),
-  ("/Tag BMC 1 EMC", .operands "EMC"),
-  ("1 BX EX", .operands "BX"),
-  ("BX 1 EX", .operands "EX"),
-  -- Names that the resources do not have, and showing without a font
-  ("/Nope gs", .resource "Nope"),
-  ("/Nope CS", .resource "Nope"),
-  ("/Nope cs", .resource "Nope"),
-  ("/Nope sh", .resource "Nope"),
-  ("/Nope Do", .resource "Nope"),
-  ("BT /Nope 12 Tf ET", .resource "Nope"),
-  ("/Tag /Nope DP", .resource "Nope"),
-  ("/Tag /Nope BDC EMC", .resource "Nope"),
-  ("BT (a) Tj ET", .font),
-  ("BT [(a)] TJ ET", .font),
-  ("BT (a) ' ET", .font),
-  ("BT 1 2 (a) \" ET", .font)]
+/-- Operators that are wrong, and that the two viewers take in different ways: one fills in what is missing and the other leaves the operator out, or both find another number or string in
+it. The standards profile refuses such a page by the operator (spec 070 DEC-12). Asked of both on Jan 2 2027. -/
+def refused : List (String × Wrong) := [
+  ("1 0 0 1 0 cm", .operands "cm"), ("/A 0 0 1 0 0 cm", .operands "cm"), ("w", .operands "w"), ("/A w", .operands "w"), ("J", .operands "J"),
+  ("/A J", .operands "J"), ("j", .operands "j"), ("/A j", .operands "j"), ("M", .operands "M"), ("/A M", .operands "M"), ("[3 /A] 0 d", .operands "d"),
+  ("i", .operands "i"), ("/A i", .operands "i"), ("0 0 m /A 10 l S", .operands "l"), ("0 0 m 1 2 3 4 5 c S", .operands "c"),
+  ("0 0 m /A 0 1 1 2 2 c S", .operands "c"), ("0 0 m 1 2 3 v S", .operands "v"), ("0 0 m /A 2 3 4 v S", .operands "v"), ("0 0 m 1 2 3 y S", .operands "y"),
+  ("0 0 m /A 2 3 4 y S", .operands "y"), ("/A 0 m 10 0 l S", .operands "m"), ("0 0 10 re f", .operands "re"), ("/A 0 10 10 re f", .operands "re"),
+  ("BT Tc ET", .operands "Tc"), ("BT /A Tc ET", .operands "Tc"), ("BT Tw ET", .operands "Tw"), ("BT /A Tw ET", .operands "Tw"), ("BT /A Tz ET", .operands "Tz"),
+  ("BT TL ET", .operands "TL"), ("BT /A TL ET", .operands "TL"), ("BT /F /A Tf ET", .operands "Tf"), ("BT Tr ET", .operands "Tr"), ("BT 8 Tr ET", .operands "Tr"),
+  ("BT Ts ET", .operands "Ts"), ("BT /A Ts ET", .operands "Ts"), ("BT Td ET", .operands "Td"), ("BT 10 Td ET", .operands "Td"), ("BT /A 10 Td ET", .operands "Td"),
+  ("BT TD ET", .operands "TD"), ("BT 10 TD ET", .operands "TD"), ("BT /A 10 TD ET", .operands "TD"), ("BT 1 0 0 1 0 Tm ET", .operands "Tm"),
+  ("BT /A 0 0 1 0 0 Tm ET", .operands "Tm"), ("BT /F 12 Tf /A Tj ET", .operands "Tj"), ("BT /F 12 Tf (a) TJ ET", .operands "TJ"),
+  ("BT /F 12 Tf ' ET", .operands "'"), ("BT /F 12 Tf /A ' ET", .operands "'"), ("BT /F 12 Tf \" ET", .operands "\""), ("BT /F 12 Tf 1 2 \" ET", .operands "\""),
+  ("BT /F 12 Tf 1 2 /A \" ET", .operands "\""), 
+  ("G", .operands "G"), ("/A G", .operands "G"), ("g", .operands "g"), ("/A g", .operands "g"), ("/A 0 0 RG", .operands "RG"), ("/A 0 0 rg", .operands "rg"),
+  ("/A 0 0 0 K", .operands "K"), ("/A 0 0 0 k", .operands "k"), ("/DeviceRGB CS 0 SC", .fewNumbers "SC"), ("/DeviceRGB cs 0 sc", .fewNumbers "sc"),
+  ("BT re 0 0 1 1 ET", .operands "re"), ("Td 10 10", .operands "Td"), ("BI /W 1 /H 1 /CS /G /BPC 8", .misplaced "BI"), ("BI /W /H 1 ID \x00 EI", .image)]
 
-/-- Pairs without their other half, operators that can't stand where they do, leftover operands, and an unknown operator outside a
-compatibility section. Inside `BX`/`EX` an unknown operator is left out with its operands. -/
-def recovery : List (String × Wrong) := [
-  ("Q", .unbalanced "Q"),
-  ("q", .unbalanced "q"),
-  ("ET", .misplaced "ET"),
-  ("BT q ET Q", .unbalanced "ET"),
-  ("BT", .unbalanced "BT"),
-  ("EX", .unbalanced "EX"),
-  ("BX", .unbalanced "BX"),
-  ("EMC", .unbalanced "EMC"),
-  ("/Tag BMC", .unbalanced "BMC"),
-  ("/Tag /P BDC", .unbalanced "BMC"),
-  ("0 0 m", .unbalanced "m"),
-  ("0 0 10 10 re", .unbalanced "m"),
-  ("0 0 10 10 re W", .unbalanced "m"),
-  ("l 10 10", .misplaced "l"),
-  ("W", .misplaced "W"),
-  ("W*", .misplaced "W*"),
-  ("h", .misplaced "h"),
-  ("c 1 2 3 4 5 6", .misplaced "c"),
-  ("BT m 0 0 ET", .misplaced "m"),
-  ("BT re 0 0 1 1 ET", .misplaced "re"),
-  ("BT Do /Im ET", .misplaced "Do"),
-  ("BT sh /Sh ET", .misplaced "sh"),
-  ("Tj (a)", .misplaced "Tj"),
-  ("Td 10 10", .misplaced "Td"),
-  ("T* ", .misplaced "T*"),
-  ("(a) Tj", .misplaced "Tj"),
-  ("ID", .misplaced "ID"),
-  ("EI", .misplaced "EI"),
-  ("BT BI /W 1 /H 1 /CS /G /BPC 8 ID \x00 EI ET", .misplaced "BI"),
-  ("1 BI /W 1 /H 1 /CS /G /BPC 8 ID \x00 EI", .misplaced "BI"),
-  ("BI /W 1 /H 1 /CS /G /BPC 8", .misplaced "BI"),
-  ("BI /W /H 1 ID \x00 EI", .image),
-  ("1 2 3", .operands ""),
-  ("zz", .operator "zz"),
-  ("1 2 zz", .operator "zz"),
-  ("BX EX zz", .operator "zz"),
-  ("BX zz", .unbalanced "BX")]
+/-- Operators that are wrong in other ways: too many operands, a place where none can stand, a pair without its other half, a name that the resources don't have, a word that is no operator, and
+operands that are left over. Both viewers go on, and so does every profile (`docs/spec-issues/pdf-wrong-operators.md`). -/
+def passedOver : List String := [
+  "d0", "0 d0", "d1", "0 0 0 0 1 d1", "0 0 d0", "0 0 0 0 1 1 d1", "BT /T 12 Tf (c) Tj ET",
+  "1 q Q", "q 1 Q", "3 J", "1.0 J", "3 j", "d", "[3 1] d", "3 0 d", "[-1 1] 0 d", "[0 0] 0 d", "ri", "1 ri", "gs", "1 gs", "0 0 m 10 l S", "0 0 m 1 h S",
+  "0 m 10 0 l S", "0 0 10 10 re 1 S", "0 0 10 10 re 1 s", "0 0 10 10 re 1 f", "0 0 10 10 re 1 F", "0 0 10 10 re 1 f*", "0 0 10 10 re 1 B", "0 0 10 10 re 1 B*",
+  "0 0 10 10 re 1 b", "0 0 10 10 re 1 b*", "0 0 10 10 re 1 n", "0 0 10 10 re 1 W n", "0 0 10 10 re 1 W* n", "1 BT ET", "BT 1 ET", "BT Tz ET", "BT Tf ET",
+  "BT 12 /F Tf ET", "BT /A Tr ET", "BT 1.0 Tr ET", "BT 1 T* ET", "BT /F 12 Tf Tj ET", "BT /F 12 Tf 1 Tj ET", "BT /F 12 Tf TJ ET", "BT /F 12 Tf [/A] TJ ET",
+  "BT /F 12 Tf /A 2 (a) \" ET", "CS", "1 CS", "cs", "1 cs", "SC", "/A SC", "0 0 0 SC", "SCN", "/A SCN", "sc", "/A sc", "0 0 0 sc", "scn", "/A scn", "RG", "1 0 RG",
+  "rg", "1 0 rg", "K", "0 0 0 K", "k", "0 0 0 k", "/Pattern CS 0 SCN", "/Pattern cs 0 scn", "sh", "1 sh", "Do", "1 Do", "MP", "1 MP", "DP", "/Tag DP", "1 << >> DP",
+  "BMC", "1 BMC EMC", "BDC", "/Tag BDC EMC", "1 << >> BDC EMC", "/Tag 1 BDC EMC", "/Tag BMC 1 EMC", "1 BX EX", "BX 1 EX", "/Nope gs", "/Nope CS", "/Nope cs",
+  "/Nope sh", "/Nope Do", "BT /Nope 12 Tf ET", "/Tag /Nope DP", "/Tag /Nope BDC EMC", "BT (a) Tj ET", "BT [(a)] TJ ET", "BT (a) ' ET", "BT 1 2 (a) \" ET", "Q", "q",
+  "ET", "BT q ET Q", "BT", "EX", "BX", "EMC", "/Tag BMC", "/Tag /P BDC", "0 0 m", "0 0 10 10 re", "0 0 10 10 re W", "l 10 10", "W", "W*", "h", "c 1 2 3 4 5 6",
+  "BT m 0 0 ET", "BT Do /Im ET", "BT sh /Sh ET", "Tj (a)", "T* ", "(a) Tj", "ID", "EI", "BT BI /W 1 /H 1 /CS /G /BPC 8 ID \x00 EI ET",
+  "1 BI /W 1 /H 1 /CS /G /BPC 8 ID \x00 EI", "1 2 3", "zz", "1 2 zz", "BX EX zz", "BX zz"]
 
-def every_wrong_operand_is_said : Bool :=
-  wrongOperands.all (fun (draws, wrong) => fails draws wrong)
-    && recovery.all (fun (draws, wrong) => fails draws wrong)
+/-- How many marks there are, with those in others. -/
+def countOf : List Mark → Nat := go 100
+where
+  go : Nat → List Mark → Nat
+    | 0, _ => 0
+    | fuel + 1, marks => (marks.map fun | .part _ _ own | .group _ _ _ own _ => go fuel own | _ => 1).sum
+
+/-- Whether behind this a square is painted, as by a page that goes on. -/
+def goesOn (draws : String) : Bool := (marks? draws).any fun before => (marks? (draws ++ " 0 g 0 0 9 9 re f")).any fun all => countOf before < countOf all
+
+/-- spec 070 FR4: what both viewers pass over stops no page, and what they take in two ways is said. -/
+def wrong_operators_as_both : Bool :=
+  refused.all (fun (draws, wrong) => fails draws wrong) && passedOver.all goesOn
     -- 8.5.3.1, 0xa41cf5ed: what paints a path does nothing without one.
-    && ["S", "s", "f", "F", "f*", "B", "B*", "b", "b*", "n", "n f S", "BT f ET", "BT n ET f"].all succeeds && fails "1 f" (.operands "f")
-    && succeeds "BX zz EX"
-    && succeeds "BX 1 /A (x) [0] << /K 1 >> unknown EX"
+    && ["S", "s", "f", "F", "f*", "B", "B*", "b", "b*", "n", "n f S", "BT f ET", "BT n ET f"].all goesOn
+    && goesOn "BX zz EX" && goesOn "BX 1 /A (x) [0] << /K 1 >> unknown EX"
 
-/-- What a page is made of, for whoever takes pairs of operators apart (`Pairing.apart`): each fill with its color and what is around it. -/
+/-- What a page is made of: each fill with its color and what is around it. -/
 def shapeOf (draws : String) : Option (List String) := do
   let file ← (File.read (bytes draws)).toOption
   let page ← (file.pages.toOption.bind (·.head?))
   let box ← page.shownBox? file
-  let (_, _, marks, _) ← (page.marks file { reading with pairing := .apart } {} box).toOption
+  let (_, _, marks, _) ← (page.marks file reading {} box).toOption
   return marks.flatMap (go 100)
 where
   go : Nat → Mark → List String
@@ -517,9 +341,8 @@ where
       | .part (.text ..) _ marks => "text (" :: marks.flatMap (go fuel) ++ [")"]
       | .part _ _ marks | .group _ _ _ marks _ => marks.flatMap (go fuel)
 
-/-- spec 070 FR4, FR12: for a reader who does as both viewers do, `q` with `Q` and the operators of marked content are pairs for
-themselves: they can cross each other, an end without its beginning says nothing, and what is open at the end is closed there. The standard
-has them nested (7.8.2, 0xc03b945f), so it is no reading of a page by itself. -/
+/-- spec 070 FR4, FR12: `q` with `Q` and the operators of marked content are pairs for themselves, as both viewers have them: they can cross each other, an end without its beginning says
+nothing, and what is open at the end is closed there. The text asks a file to nest them (7.8.2, 0xc03b945f), and says nothing to who reads others. -/
 def pairs_can_cross : Bool :=
   let square := " 0 0 10 10 re f "
   let green := " 0 1 0 rg "
@@ -530,17 +353,16 @@ def pairs_can_cross : Bool :=
     && shapeOf ("/A BMC BT /F 10 Tf (a) Tj EMC (a) Tj ET" ++ square)
       == some ["A (", "text (", "fill [0]", ")", ")", "text (", "fill [0]", ")", "fill [0]"]
     && shapeOf ("BT /F 10 Tf /A BMC (a) Tj ET" ++ square ++ "EMC") == some ["A (", "text (", "fill [0]", ")", "fill [0]", ")"]
-    && !succeeds ("q /A BMC" ++ square ++ "Q EMC") && !succeeds (square ++ "Q")
+    && shapeOf ("q /A BMC" ++ square ++ "Q EMC") == some ["A (", "fill [0]", ")"] && shapeOf (square ++ "Q") == some ["fill [0]"]
 
 #guard pairs_can_cross
 
-/-- spec 070 FR12: each operator of a content stream is interpreted, and operands that are wrong are said, also for an unknown operator
-outside and inside `BX`/`EX`. -/
+/-- spec 070 FR12: each operator of a content stream is interpreted, and one that is wrong is said or passed over, also one that there isn't, outside and inside `BX`/`EX`. -/
 def every_operator_interpreted : Bool :=
-  every_valid_operator_is_read && every_wrong_operand_is_said
+  every_valid_operator_is_read && wrong_operators_as_both
 
 #guard every_valid_operator_is_read
-#guard every_wrong_operand_is_said
+#guard wrong_operators_as_both
 #guard every_operator_interpreted
 
 end Pdf.OperatorTest

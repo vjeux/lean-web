@@ -71,9 +71,9 @@ def setState (context : Context) (machine : Machine) (operator : String) (operan
     let saved? : OpenPair → Option (GraphicsState × Transform × Transform)
       | .saved state textMatrix lineMatrix => some (state, textMatrix, lineMatrix)
       | _ => none
-    match machine.opened? context.pairing saved? with
+    match machine.opened? saved? with
     | some (inner, (state, textMatrix, lineMatrix), outer) => return { machine with state, textMatrix, lineMatrix, pairs := inner ++ outer }
-    | none => machine.unopened context.pairing "Q"
+    | none => return machine
   -- Table 56, 0x11b851f8
   | "cm", [_, _, _, _, _, _] => match numbers with
     | [a, b, c, d, e, f] => return machine.withState (·.concatenated ⟨a, b, c, d, e, f⟩)
@@ -180,17 +180,8 @@ def plainSize (place : Place) (entries : Dictionary) : Nat :=
   if (place.find? entries "Filter").isSome then 0
   else (number "Width" * components * max 1 (number "BitsPerComponent") + 7) / 8 * number "Height"
 
-/-- The end of a content stream: all pairs are closed, and no object is half done (7.8.2, 0xc03b945f). -/
-def finished (machine : Machine) (pairing : Pairing) : Except Stop (List Mark) :=
-  match pairing, machine.pairs, machine.level with
-  | .apart, pairs, _ => .ok (OpenPair.closed pairs machine.marks).reverse
-  | .nested, [], .page => .ok machine.marks.reverse
-  | .nested, pair :: _, _ => .error (.wrong ⟨0, .unbalanced (match pair with
-    | .saved .. => "q"
-    | .text _ => "BT"
-    | .compatibility => "BX"
-    | .content .. => "BMC")⟩)
-  | .nested, [], _ => .error (.wrong ⟨0, .unbalanced "m"⟩)
+/-- The marks at the end of a content stream. By the text all pairs are closed there and no object is half done (7.8.2, 0xc03b945f); what is open all the same is closed, as both viewers do. -/
+def finished (machine : Machine) : List Mark := (OpenPair.closed machine.pairs machine.marks).reverse
 
 /-- The end of a text object, `inner` being the pairs that began in it: marked content that is still open goes on behind it. -/
 def closeText (machine : Machine) (inner : List OpenPair) (before : List Mark) (outer : List OpenPair) (isForScreen : Bool := false) : Machine :=
@@ -229,6 +220,42 @@ def groupOf (context : Context) (resources : Dictionary) (object : Option Object
     blendingSpace context.profile (← ColorSpace.read context.place spaces object context.limits)
   return some (get Gen.TransparencyGroup.I == some (.boolean true), get Gen.TransparencyGroup.K == some (.boolean true), space)
 
+/-- What becomes of the operands in front of a word that is no operator: in a compatibility section they go with it (table 33, 0x434d9dcf), but in Firefox's viewer they always wait for the
+next operator, which the standards profile then can't do as both (`Amiss.operands`). -/
+def leaving (context : Context) (machine : Machine) (operands : List Object) : Machine :=
+  if context.profile = .firefox || context.profile = .standard && !machine.isCompatible then { machine with waiting := machine.waiting ++ operands } else machine
+
+/-- A path that is not painted yet, behind an operator that has changed the matrix, where by the text none can stand: both viewers take its points by the matrix of the end. -/
+def following (before after : Machine) : Machine :=
+  if after.path = {} || before.state.matrix = after.state.matrix then after
+  else match Matrix.inverse? before.state.matrix with
+    | some back => { after with path := after.path.transformed (Matrix.concatenated back after.state.matrix) }
+    | none => after
+
+/-- An operator with operands as one viewer takes them, or without any for one that it leaves out, and whether it did. -/
+def tried (context : Context) (step : Machine → Nat → String → List Object → Except Stop (Machine × Nat)) (next : Machine) (budget : Nat) (operator : String) :
+    Option (List Object) → Except Stop (Machine × Nat × Bool)
+  | none => .ok (next, budget, true)
+  | some own => match step next budget operator own with
+    | .error (.wrong fault) => if Amiss.isLeftOut context.profile fault.wrong then .ok (next, budget, true) else .error (.wrong fault)
+    | .error stop => .error stop
+    | .ok (after, budget) => .ok (following next after, budget, false)
+
+/-- One operator as whoever shows the page takes it. By the text it has the operands in front of it. What a reader does with one that is wrong the text doesn't say, and both viewers go on
+(`Amiss`; `docs/spec-issues/pdf-wrong-operators.md`). Where they take the operands in two ways, the standards profile goes on only if both leave the operator out. -/
+def taken (context : Context) (step : Machine → Nat → String → List Object → Except Stop (Machine × Nat)) (machine : Machine) (budget : Nat) (operator : String) (operands : List Object) :
+    Except Stop (Machine × Nat) := do
+  let (own, other, kept) := Amiss.operands context.profile machine.kept machine.waiting operands operator
+  let next := { machine with kept, waiting := [] }
+  -- 8.6.8, 0x53f628e2: where colors say nothing, what is wrong about an operator for them says nothing either.
+  if machine.isUncolored && Level.isIn operator .color then return (next, budget)
+  let (after, left, isOut) ← tried context step next budget operator own
+  match other with
+  | none => return (after, left)
+  | some other =>
+    let (_, _, isOutThere) ← tried context step next budget operator other
+    if isOut && isOutThere then return (after, left) else throw (.wrong ⟨0, .operands operator⟩)
+
 /-- All operators of a content stream from a place on (7.8.2: 0x2c709310, 0xf21e5aa2, 0x8c8a5731; 7.8.3, 0x9c501778). An unknown one is an
 error (0x5357a55e), but not in a compatibility section, where it is left out with its operands (table 33, 0x434d9dcf): each that stands
 between `BX` and the `EX` that closes it (0xb038bc2b), since this is asked while that is open. `budget` bounds the operators left for the
@@ -239,12 +266,12 @@ def run (context : Context) (bytes : ByteArray) (step : Machine → Nat → Stri
   | fuel + 1, pos, budget, machine => do
     let ((operands, ending), next) ← objectsAt bytes pos false context.limits.depth
     match ending with
-    | .dataEnd => if operands.isEmpty then return (← machine.finished context.pairing, budget) else throw (.wrong ⟨pos, .operands ""⟩)
+    | .dataEnd => return (machine.finished, budget)
     | .word "BI" =>
       match budget with
       | 0 => .error (.limit "operators on a page")
       | budget + 1 => do
-        if !operands.isEmpty || machine.level != .page then throw (.wrong ⟨pos, .misplaced "BI"⟩)
+
         let ((objects, ending), next) ← objectsAt bytes next false context.limits.depth
         let some own := inlineDictionary objects | throw (.wrong ⟨next, .image⟩)
         if ending != .word "ID" then throw (.wrong ⟨next, .misplaced "BI"⟩)
@@ -256,10 +283,11 @@ def run (context : Context) (bytes : ByteArray) (step : Machine → Nat → Stri
       match budget with
       | 0 => .error (.limit "operators on a page")
       | budget + 1 => do
-        if !isOperator operator && machine.isCompatible then run context bytes step fuel next budget machine
-        else if !isOperator operator then throw (.wrong ⟨pos, .operator operator⟩)
+        if !isOperator operator then run context bytes step fuel next budget (leaving context machine operands)
+        else if context.profile != .chromium && Amiss.isLastInFirefox machine.kept (machine.waiting ++ operands) operator then
+          if context.profile = .standard then .error (.wrong ⟨pos, .operands operator⟩) else .ok (machine.finished, budget)
         else
-          let (machine, left) ← step machine budget operator operands
+          let (machine, left) ← taken context step machine budget operator operands
           run context bytes step fuel next left machine
 
 mutual
@@ -297,7 +325,7 @@ def paintForm (context : Context) : (depth budget : Nat) → (machine : Machine)
 def paintObject (context : Context) : (depth budget : Nat) → (machine : Machine) → (object : Object) → Except Stop (Machine × Nat)
   | 0, _, _, _ => .error (.limit "content streams in each other")
   | depth + 1, budget, machine, object => do
-    let .stream entries data := context.place.follow object | throw (.wrong ⟨0, .form⟩)
+    let .stream entries data := context.place.follow object | throw (wrong "Do")
     let isSeen ← isVisible context (context.place.find? entries "OC")
     let own := { machine with marks := [] }
     let (painted, left) ← match (context.place.find? entries "Subtype").map context.place.follow with
@@ -307,7 +335,7 @@ def paintObject (context : Context) : (depth budget : Nat) → (machine : Machin
           | _ => throw (.wrong ⟨0, .image⟩)
         | none => (·, budget) <$> paintImage context own entries data
       | some (.name "Form") => paintForm context depth budget own entries data
-      | _ => throw (.wrong ⟨0, .form⟩)
+      | _ => throw (wrong "Do")
     return ({ painted with marks := .part (.xobject (context.place.identifier? object) entries) isSeen painted.marks.reverse
                                 :: machine.marks }, left)
 
@@ -317,14 +345,14 @@ def paintGlyphs (context : Context) : (depth budget : Nat) → (machine : Machin
   | depth + 1, budget, machine, font, glyphs => do
     let state := machine.state
     let mode := state.text.mode
-    -- Table 103, 0x0dff8369
-    if state.text.size = 0 then return (machine, budget)
+    -- Table 103, 0x0dff8369. In a mode that clips Chromium's viewer has glyphs without an outline then.
+    if state.text.size = 0 then return ({ machine with hasTextClip := machine.hasTextClip || 4 ≤ mode && !glyphs.isEmpty }, budget)
     let fill ← context.paintOf state.nonstroking
     let stroke ← context.paintOf state.stroking
     glyphs.foldlM (init := (machine, budget)) fun (machine, budget) glyph => match glyph with
       | .outline path =>
         let machine := (markOf context.overprints context.profile state fill stroke path).foldl paint machine
-        return (if 4 ≤ mode then { machine with textClip := machine.textClip ++ path } else machine, budget)
+        return (if 4 ≤ mode then { machine with textClip := machine.textClip ++ path, hasTextClip := true } else machine, budget)
       -- What is neither painted nor a part of the clip isn't needed.
       | .unread stop => if mode = 3 then return (machine, budget) else throw stop
       | .content stream matrix => do
@@ -338,12 +366,12 @@ and its operators take strings like any others (9.4.2, 0x18805139; 9.4.3, 0xba34
 def step (context : Context) : (depth budget : Nat) → (machine : Machine) → (operator : String) → (operands : List Object) → Except Stop (Machine × Nat)
   | 0, _, _, _, _ => .error (.limit "content streams in each other")
   | depth + 1, budget, machine, operator, operands => do
-    let some level := machine.level.after operator | throw (.wrong ⟨0, .misplaced operator⟩)
-    let machine := { machine with level }
+    let machine := { machine with level := machine.levelAfter operator }
     let numbers := operands.filterMap Object.number?
     -- 9.2.2; table 107
     let shows (machine : Machine) (budget : Nat) (string : ByteArray) : Except Stop (Machine × Nat) := do
-      let some object := machine.state.text.font | throw (.wrong ⟨0, .font⟩)
+      -- Table 103, 0x3fb064c6
+      let some object := machine.state.text.font | throw (.wrong ⟨0, .misplaced operator⟩)
       let (font, program) ← context.font object
       let (glyphs, texts, next) := glyphsAt machine font program (← font.glyphsOf program context.unicode string)
       let (painted, left) ← paintGlyphs context depth budget { next with marks := [] } font glyphs
@@ -351,14 +379,21 @@ def step (context : Context) : (depth budget : Nat) → (machine : Machine) → 
     match operator, operands with
     -- Tables 105 and 33
     | "BT", [] => return ({ machine with pairs := .text machine.marks :: machine.pairs, marks := [], textMatrix := {}, lineMatrix := {}
-                                         textClip := [] }, budget)
-    | "ET", [] => match machine.opened? context.pairing fun | .text before => some before | _ => none with
-      | some (inner, before, outer) => return (machine.closeText inner before outer context.isForScreen, budget)
-      | none => (·, budget) <$> machine.unopened context.pairing "ET"
+                                         textClip := [], hasTextClip := false }, budget)
+    | "ET", [] =>
+      -- 9.3.6, 0x005c490f: a mode that clips isn't taken back in a text object. Firefox's viewer clips to the glyphs before that all the same, and Chromium's doesn't.
+      if context.profile = .standard && machine.state.text.mode < 4 && !machine.textClip.isEmpty then throw (.wrong ⟨0, .unbalanced "Tr"⟩)
+      let machine := if context.profile = .chromium then { machine with textClip := machine.textClipInChromium } else machine
+      match machine.opened? fun | .text before => some before | _ => none with
+      | some (inner, before, outer) =>
+        let closed := machine.closeText inner before outer context.isForScreen
+        -- Operators for text behind `ET`, where by the text none can stand, go on from there in both viewers.
+        return ({ closed with textMatrix := machine.textMatrix, lineMatrix := machine.lineMatrix }, budget)
+      | none => return (machine, budget)
     | "BX", [] => return ({ machine with pairs := .compatibility :: machine.pairs }, budget)
-    | "EX", [] => match machine.opened? context.pairing fun | .compatibility => some () | _ => none with
+    | "EX", [] => match machine.opened? fun | .compatibility => some () | _ => none with
       | some (inner, _, outer) => return ({ machine with pairs := inner ++ outer }, budget)
-      | none => (·, budget) <$> machine.unopened context.pairing "EX"
+      | none => return (machine, budget)
     -- Table 352: 0x676b0790, 0x74dbed7a, 0xace6e8c1, 0x1853dbe9, 0x2235af7e, 0x40cb6105, 0x0accce8a; 14.6.1: 0xaae62d6f, 0xbc22e4c4,
     -- 0x350256fd
     | "MP", [.name tag] => return (machine.paint (.part (.point tag none) true []), budget)
@@ -373,10 +408,10 @@ def step (context : Context) : (depth budget : Nat) → (machine : Machine) → 
       let content? : OpenPair → Option (String × Option (Object × Dictionary) × Bool × List Mark)
         | .content tag properties isShown before => some (tag, properties, isShown, before)
         | _ => none
-      match machine.opened? context.pairing content? with
+      match machine.opened? content? with
       | some (inner, (tag, properties, isShown, before), outer) =>
         return (machine.closeContent inner tag properties isShown before outer, budget)
-      | none => (·, budget) <$> machine.unopened context.pairing "EMC"
+      | none => return (machine, budget)
     -- 8.7.4.2; table 76: 0xf1daed80, 0x6a161193, 0x6054db74, 0xe9118849, 0x27b90423, 0x3e001f55
     | "sh", [.name name] =>
       if machine.isUncolored then return (machine, budget)

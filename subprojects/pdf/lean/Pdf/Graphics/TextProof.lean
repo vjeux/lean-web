@@ -1029,29 +1029,21 @@ theorem setText_Ts (context : Context) (machine : Machine) (o : Object) (x : Rat
   rfl
 
 theorem setText_Tf_ok (context : Context) (machine : Machine) (name : String) (o : Object)
-    (size : Rat) (font : Object) (ho : o.number? = some size)
-    (hf : context.resource "Font" name = .ok font) :
+    (size : Rat) (ho : o.number? = some size) :
     setText context machine "Tf" [.name name, o] =
-    .ok (machine.withState fun s => { s with text := { s.text with font := some font, size } }) := by
+    .ok (machine.withState fun s => { s with text := { s.text with font := some (fontNamed context name), size } }) := by
   have hnums : List.filterMap Object.number? [.name name, o] = [size] := by
     simp only [List.filterMap_cons, List.filterMap_nil, ho]
     rfl
   unfold setText
   dsimp only
   rw [hnums]
-  simp only [hf, bind, Except.bind, pure, Except.pure]
+  rfl
 
-theorem setText_Tf_error (context : Context) (machine : Machine) (name : String) (o : Object)
-    (size : Rat) (err : Stop) (ho : o.number? = some size)
-    (hf : context.resource "Font" name = .error err) :
-    setText context machine "Tf" [.name name, o] = .error err := by
-  have hnums : List.filterMap Object.number? [.name name, o] = [size] := by
-    simp only [List.filterMap_cons, List.filterMap_nil, ho]
-    rfl
-  unfold setText
-  dsimp only
-  rw [hnums]
-  simp only [hf, bind, Except.bind]
+/-- spec 070 FR12: a font that the resources have as a dictionary is the one that text is shown in. -/
+theorem fontNamed_of_resource (context : Context) (name : String) (object : Object) (entries : Dictionary) (h : context.resource "Font" name = .ok object)
+    (hd : context.place.follow object = .dictionary entries) : fontNamed context name = object := by
+  simp [fontNamed, h, hd]
 
 theorem setText_Tr_valid (context : Context) (machine : Machine) (mode : Int)
     (h0 : 0 ≤ mode) (h7 : mode ≤ 7) :

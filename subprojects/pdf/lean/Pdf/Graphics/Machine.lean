@@ -1,3 +1,4 @@
+import Pdf.Graphics.Amiss
 import Pdf.Graphics.LayersInViewers
 import Pdf.Graphics.Order
 import Pdf.Graphics.State
@@ -109,15 +110,6 @@ inductive OpenPair where
   /-- `BMC` or `BDC`: its tag, its properties, whether what is in it is seen, and what was painted before it. -/
   | content (tag : String) (properties : Option (Object × Dictionary)) (isVisible : Bool) (before : List Mark)
 
-/-- What becomes of pairs that cross each other or lack their other half. The text only forbids them (7.8.2, 0xc03b945f), and says nothing
-to who reads them. -/
-inductive Pairing where
-  /-- The page is wrong. -/
-  | nested
-  /-- Each kind of pair closes by itself, an end without its beginning says nothing, and what is open at the end is closed there. PDFium
-  and pdf.js do so (`docs/open-points.md`). -/
-  | apart
-deriving Repr, DecidableEq, Inhabited
 
 
 /-- What a content stream is read with. -/
@@ -142,7 +134,7 @@ structure Context where
   clipped to, and the remaining operator budget; nothing where nobody has that page. -/
   elsewhere : (form : Dictionary) → Transform → Clip → (budget : Nat) → Except Stop (Option (List Mark) × Nat) :=
     fun _ _ _ budget => .ok (none, budget)
-  pairing : Pairing := .nested
+
   profile : Profile := .standard
   /-- Whether the device that the page is for can leave inks as they are (`Device.supportsOverprint`). -/
   overprints : Bool := false
@@ -303,6 +295,11 @@ structure Machine where
   lineMatrix : Transform := {}
   /-- The outlines that a text object gathers for the clip (9.3.6, 0x8c8d5a67). -/
   textClip : Raster.Path := []
+  /-- Whether a glyph was shown for it, also one without an outline. -/
+  hasTextClip : Bool := false
+  /-- Operands that Firefox's viewer keeps for an operator that has too few, and those in front of a word that is no operator, which count for the next one (`Amiss`). -/
+  kept : List Object := []
+  waiting : List Object := []
   /-- The last first. -/
   marks : List Mark := []
   /-- Colors say nothing here: in a cell without its own (table 74, 0x7e0d6ff2), and in a glyph behind `d1` (8.6.8, 0xf991aac8; table 111,
@@ -332,22 +329,22 @@ end OpenPair
 
 namespace Machine
 
-/-- The innermost open pair of a kind, with those that began in it and those around it. Where pairs have to be nested nothing is open in it
-(7.8.2, 0xc03b945f). -/
-def opened? {α : Type} (machine : Machine) (pairing : Pairing) (of : OpenPair → Option α) : Option (List OpenPair × α × List OpenPair) :=
+/-- The innermost open pair of a kind, with those that began in it and those around it. By the text pairs are nested (7.8.2, 0xc03b945f), and nothing says what a reader does with others.
+Both viewers keep each kind by itself, so that two can cross, and let an end without its beginning say nothing (`docs/spec-issues/pdf-wrong-operators.md`). -/
+def opened? {α : Type} (machine : Machine) (of : OpenPair → Option α) : Option (List OpenPair × α × List OpenPair) :=
   go [] machine.pairs
 where
   go (inner : List OpenPair) : List OpenPair → Option (List OpenPair × α × List OpenPair)
     | [] => none
     | pair :: rest => match of pair with
       | some own => some (inner.reverse, own, rest)
-      | none => if pairing = .nested then none else go (pair :: inner) rest
-
-/-- An end whose beginning is not open. -/
-def unopened (machine : Machine) (pairing : Pairing) (operator : String) : Except Stop Machine :=
-  if pairing = .apart then .ok machine else .error (.wrong ⟨0, .unbalanced operator⟩)
+      | none => go (pair :: inner) rest
 
 def wrong (operator : String) : Stop := .wrong ⟨0, .operands operator⟩
+
+/-- The box of Figure 9 behind an operator. Where by the text none can stand, both viewers take it all the same: a path, for instance, waits for the operator that paints it, whatever stands
+between them (`docs/spec-issues/pdf-wrong-operators.md`). -/
+def levelAfter (machine : Machine) (operator : String) : Level := (machine.level.after operator).getD machine.level
 
 def paint (machine : Machine) (mark : Mark) : Machine := { machine with marks := mark :: machine.marks }
 
@@ -416,12 +413,15 @@ def number? : Object → Option Rat := Object.number?
 /-- `SC`, `SCN` and theirs for everything but strokes (table 73: 0x895fcdec, 0x21d3b1ba, 0x68c20633, 0x34f007ba, 0x374f5207, 0x2f79ded8,
 0x6a7c2f9d; 8.6.3, 0x8203bdd3; 8.6.6.4, 0xe43903eb; 8.6.6.5: 0x73afabef, 0x51c1cdd9; 8.7.3.2: 0x1a18e3da, 0x9b3c4118, 0x16f7f946). -/
 def withColor (context : Context) (operator : String) (operands : List Object) (color : Color) : Except Stop Color := do
-  let some numbers := (operands.filter fun | .name _ => false | _ => true).mapM number? | throw (wrong operator)
+  let some given := (operands.filter fun | .name _ => false | _ => true).mapM number? | throw (wrong operator)
+  let numbers := Amiss.components context.profile (match color.space with | .pattern (some space) => space.size | .pattern none => 0 | space => space.size) given
   match color.space, operands.getLast? with
   | .pattern _, some (.name name) => return { color with values := numbers, pattern := some (← context.resource "Pattern" name) }
   | .pattern _, _ => throw (wrong operator)
   | space, some (.name _) => let _ := space; throw (wrong operator)
-  | space, _ => if numbers.length = space.size then return { color with values := space.nearest numbers } else throw (wrong operator)
+  | space, _ =>
+    if numbers.length = space.size then return { color with values := space.nearest numbers }
+    throw (if numbers.isEmpty then wrong operator else .wrong ⟨0, .fewNumbers operator⟩)
 
 /-- A color in one of the device's spaces, or in the one that stands for it (table 73: 0xaf9cd79c, 0x2593c49b, 0x44d459cb, 0x2ab00d2d,
 0xa1ff1cfb; 8.6.3, 0x7f25d2fb; 8.6.4.2: 0x47c0950f, 0x978c37d3; 8.6.4.3: 0x9bb67342, 0xa708a41b; 8.6.4.4: 0x907fee69, 0xc8cf9b07; 8.6.5.6,

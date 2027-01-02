@@ -78,10 +78,10 @@ theorem run_of_no_budget (context : Context) (bytes : ByteArray)
 /-- Helper for the `BI` inline image branch of `run`. -/
 private theorem run_inline_ok_budget_le (context : Context) (bytes : ByteArray)
     (step : Machine → Nat → String → List Object → Except Stop (Machine × Nat))
-    (fuel pos budget next : Nat) (machine : Machine) (operands : List Object) (marks : List Mark) (left : Nat)
+    (fuel pos budget next : Nat) (machine : Machine) (marks : List Mark) (left : Nat)
     (ih : ∀ p b m, run context bytes step fuel p b m = .ok (marks, left) → left ≤ b)
     (h : (do
-      if !operands.isEmpty || machine.level != Level.page then throw (Stop.wrong ⟨pos, .misplaced "BI"⟩)
+
       let ((objects, ending), next) ← objectsAt bytes next false context.limits.depth
       let some own := inlineDictionary objects | throw (Stop.wrong ⟨next, .image⟩)
       if ending != Ending.word "ID" then throw (Stop.wrong ⟨next, .misplaced "BI"⟩)
@@ -97,6 +97,39 @@ private theorem run_inline_ok_budget_le (context : Context) (bytes : ByteArray)
     | exact Nat.le_trans (ih _ budget _ h) (Nat.le_succ budget)
     | cases h
     | split at h)
+
+theorem tried_ok_budget_le (context : Context) (step : Machine → Nat → String → List Object → Except Stop (Machine × Nat))
+    (hstep : ∀ m b op ops m' left, step m b op ops = .ok (m', left) → left ≤ b) (next : Machine) (budget : Nat) (operator : String) (own : Option (List Object))
+    (after : Machine) (left : Nat) (isOut : Bool) (h : tried context step next budget operator own = .ok (after, left, isOut)) : left ≤ budget := by
+  unfold tried at h
+  split at h
+  · cases h; exact Nat.le_refl _
+  · split at h
+    · split at h
+      · cases h; exact Nat.le_refl _
+      · cases h
+    · cases h
+    · rename_i hs
+      cases h; exact hstep _ _ _ _ _ _ hs
+
+/-- spec 070 FR4, FR15, FR22: an operator that a viewer takes in its own way leaves no more of the operator budget than one that is taken as it stands. -/
+theorem taken_ok_budget_le (context : Context) (step : Machine → Nat → String → List Object → Except Stop (Machine × Nat))
+    (hstep : ∀ m b op ops m' left, step m b op ops = .ok (m', left) → left ≤ b) (machine : Machine) (budget : Nat) (operator : String) (operands : List Object)
+    (machine' : Machine) (left : Nat) (h : taken context step machine budget operator operands = .ok (machine', left)) : left ≤ budget := by
+  unfold taken at h
+  simp only at h
+  split at h
+  · cases h; exact Nat.le_refl _
+  obtain ⟨⟨after, left', isOut⟩, hs, h⟩ := except_bind_ok h
+  have own := tried_ok_budget_le context step hstep _ _ _ _ _ _ _ hs
+  simp only at h
+  split at h
+  · cases h; exact own
+  · obtain ⟨⟨_, _, isOutThere⟩, _, h⟩ := except_bind_ok h
+    simp only at h
+    split at h
+    · cases h; exact own
+    · cases h
 
 /-- spec 070 FR15, FR22: if `step` never increases the operator budget, then `run` never increases it either, so the number of operators
 executed (`budget - left`) is at most `budget`. -/
@@ -116,35 +149,31 @@ theorem run_ok_budget_le (context : Context) (bytes : ByteArray)
     obtain ⟨⟨⟨operands, ending⟩, next⟩, _, hrest⟩ := except_bind_ok h
     cases ending with
     | dataEnd =>
-      by_cases hemp : operands.isEmpty
-      · simp only [hemp, ↓reduceIte] at hrest
-        obtain ⟨ms, _, hret⟩ := except_bind_ok hrest
-        cases hret
-        exact Nat.le_refl budget
-      · simp only [hemp, Bool.false_eq_true, ↓reduceIte] at hrest
-        cases hrest
+      cases hrest
+      exact Nat.le_refl budget
     | word operator =>
       by_cases hbi : operator = "BI"
       · subst hbi
         cases budget with
         | zero => cases hrest
         | succ budget =>
-          exact run_inline_ok_budget_le context bytes step fuel pos budget next machine operands marks left
+          exact run_inline_ok_budget_le context bytes step fuel pos budget next machine marks left
             (fun p b m hc => ih p b m marks left hc) hrest
       · cases budget with
         | zero => simp at hrest
         | succ budget =>
           simp only [Bind.bind, Except.bind] at hrest
-          by_cases h1 : (!isOperator operator && machine.isCompatible) = true
+          by_cases h1 : (!isOperator operator) = true
           · simp only [h1, ↓reduceIte] at hrest
-            exact Nat.le_trans (ih next budget machine marks left hrest) (Nat.le_succ budget)
+            exact Nat.le_trans (ih next budget _ marks left hrest) (Nat.le_succ budget)
           · simp only [h1, Bool.false_eq_true, ↓reduceIte] at hrest
-            by_cases h2 : (!isOperator operator) = true
-            · simp [h2, throw, throwThe, MonadExceptOf.throw] at hrest
-            · simp only [h2, Bool.false_eq_true, ↓reduceIte] at hrest
-              obtain ⟨⟨m', b'⟩, hs, hcall⟩ := except_bind_ok' hrest
+            split at hrest
+            · split at hrest
+              · cases hrest
+              · cases hrest; exact Nat.le_succ _
+            · obtain ⟨⟨m', b'⟩, hs, hcall⟩ := except_bind_ok' hrest
               exact Nat.le_trans (ih next b' m' marks left hcall)
-                (Nat.le_trans (hstep machine budget operator operands m' b' hs) (Nat.le_succ budget))
+                (Nat.le_trans (taken_ok_budget_le context step hstep machine budget operator operands m' b' hs) (Nat.le_succ budget))
 
 /-- spec 070 FR15, FR22: every operator token (`BI` or any word operator) strictly consumes at least one unit of the operator budget. -/
 theorem run_ok_budget_lt_of_word (context : Context) (bytes : ByteArray)
@@ -165,35 +194,33 @@ theorem run_ok_budget_lt_of_word (context : Context) (bytes : ByteArray)
     simp only [Bind.bind, Except.bind] at hrun
     by_cases hbi : operator = "BI"
     · subst hbi
-      by_cases h1 : (!operands.isEmpty || machine.level != .page) = true
-      · simp [h1, throw, throwThe, MonadExceptOf.throw] at hrun
-      · simp only [h1, Bool.false_eq_true, ↓reduceIte] at hrun
-        obtain ⟨⟨⟨objects, ending⟩, next1⟩, _, hrun⟩ := except_bind_ok' hrun
-        cases hd : inlineDictionary objects with
-        | none => simp [hd, throw, throwThe, MonadExceptOf.throw] at hrun
-        | some own =>
-          simp only [hd] at hrun
-          by_cases h2 : (ending != .word "ID") = true
-          · simp [h2, throw, throwThe, MonadExceptOf.throw] at hrun
-          · simp only [h2, Bool.false_eq_true, ↓reduceIte] at hrun
-            obtain ⟨⟨data, next2⟩, _, hrun⟩ := except_bind_ok' hrun
-            obtain ⟨filters, _, hrun⟩ := except_bind_ok' hrun
-            by_cases h3 : (filters.any fun (name, _) => !Image.isForInline name) = true
-            · simp [h3, throw, throwThe, MonadExceptOf.throw] at hrun
-            · simp only [h3, Bool.false_eq_true, ↓reduceIte] at hrun
-              obtain ⟨m', _, hcall⟩ := except_bind_ok' hrun
-              exact Nat.lt_succ_of_le (run_ok_budget_le context bytes step hstep fuel next2 budget m' marks left hcall)
-    · by_cases h1 : (!isOperator operator && machine.isCompatible) = true
-      · simp only [h1, ↓reduceIte] at hrun
-        exact Nat.lt_succ_of_le (run_ok_budget_le context bytes step hstep fuel next budget machine marks left hrun)
-      · simp only [h1, Bool.false_eq_true, ↓reduceIte] at hrun
-        by_cases h2 : (!isOperator operator) = true
+      obtain ⟨⟨⟨objects, ending⟩, next1⟩, _, hrun⟩ := except_bind_ok' hrun
+      cases hd : inlineDictionary objects with
+      | none => simp [hd, throw, throwThe, MonadExceptOf.throw] at hrun
+      | some own =>
+        simp only [hd] at hrun
+        by_cases h2 : (ending != .word "ID") = true
         · simp [h2, throw, throwThe, MonadExceptOf.throw] at hrun
-        · simp only [h2, Bool.false_eq_true] at hrun
-          obtain ⟨⟨m', b'⟩, hs, hcall⟩ := except_bind_ok' hrun
+        · simp only [h2, Bool.false_eq_true, ↓reduceIte] at hrun
+          obtain ⟨⟨data, next2⟩, _, hrun⟩ := except_bind_ok' hrun
+          obtain ⟨filters, _, hrun⟩ := except_bind_ok' hrun
+          by_cases h3 : (filters.any fun (name, _) => !Image.isForInline name) = true
+          · simp [h3, throw, throwThe, MonadExceptOf.throw] at hrun
+          · simp only [h3, Bool.false_eq_true, ↓reduceIte] at hrun
+            obtain ⟨m', _, hcall⟩ := except_bind_ok' hrun
+            exact Nat.lt_succ_of_le (run_ok_budget_le context bytes step hstep fuel next2 budget m' marks left hcall)
+    · by_cases h1 : (!isOperator operator) = true
+      · simp only [h1, ↓reduceIte] at hrun
+        exact Nat.lt_succ_of_le (run_ok_budget_le context bytes step hstep fuel next budget _ marks left hrun)
+      · simp only [h1, Bool.false_eq_true, ↓reduceIte] at hrun
+        split at hrun
+        · split at hrun
+          · cases hrun
+          · cases hrun; exact Nat.lt_succ_self _
+        · obtain ⟨⟨m', b'⟩, hs, hcall⟩ := except_bind_ok' hrun
           exact Nat.lt_succ_of_le (Nat.le_trans
             (run_ok_budget_le context bytes step hstep fuel next b' m' marks left hcall)
-            (hstep machine budget operator operands m' b' hs))
+            (taken_ok_budget_le context step hstep machine budget operator operands m' b' hs))
 
 /-- spec 070 FR12, FR22: with no depth left, a content stream is not read. -/
 theorem runStream_of_no_depth (context : Context) (budget : Nat) (state : GraphicsState) (isUncolored : Bool) (bytes : ByteArray) :
@@ -445,16 +472,13 @@ theorem budget_le_all (depth : Nat) :
                       omega) glyphs machine budget out left h
     · -- step
       intro context helse budget machine operator operands out left h
-      rw [step] at h
+      rw [step.eq_def] at h
       simp only [Bind.bind, Except.bind, pure, Except.pure, throw, throwThe, MonadExceptOf.throw,
         Functor.map, Except.map] at h
-      cases hlev : machine.level.after operator with
-      | none => simp [hlev] at h
-      | some level =>
-        simp only [hlev] at h
-        have hshow_wrap : ∀ (m : Machine) (b : Nat) (string : ByteArray),
+      generalize machine.levelAfter operator = level at h
+      · have hshow_wrap : ∀ (m : Machine) (b : Nat) (string : ByteArray),
             (match m.state.text.font with
-              | none => Except.error (Stop.wrong ⟨0, .font⟩)
+              | none => Except.error (Stop.wrong ⟨0, .misplaced operator⟩)
               | some object =>
                 match context.font object with
                 | Except.error err => Except.error err

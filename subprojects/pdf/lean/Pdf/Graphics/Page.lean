@@ -118,9 +118,7 @@ structure Reading where
   makes of the documents that somebody has. -/
   elsewhere : (form : Dictionary) → Transform → Clip → (budget : Nat) → Except Stop (Option (List Mark) × Nat) :=
     fun _ _ _ budget => .ok (none, budget)
-  /-- What becomes of pairs of operators that are not nested: the standards profile refuses them, and a viewer's does what that does (spec
-  070 FR4). -/
-  pairing : Pairing := .nested
+
   /-- Who shows it, for all else that the viewers of browsers do in ways of their own (spec 070 FR17). -/
   profile : Profile := .standard
   /-- The page is shown as on the device of its output intent, whoever shows it: a program can choose to (14.11.5, 0xbb3bc879; 11.4.7, 0xfbf624a5; P,
@@ -173,7 +171,7 @@ def context (page : Page) (file : File) (reading : Reading) (matrix : Transform)
     unicode := reading.unicode
     predefined := reading.predefined
     optional := viewing? file reading
-    occasion := reading.occasion, elsewhere := reading.elsewhere, pairing := reading.pairing, profile := reading.profile
+    occasion := reading.occasion, elsewhere := reading.elsewhere, profile := reading.profile
     overprints := reading.overprints, isForScreen := reading.isForScreen, hasImages := reading.hasImages }
 
 /-- The marks of a page, and how many operators remain in its budget. -/

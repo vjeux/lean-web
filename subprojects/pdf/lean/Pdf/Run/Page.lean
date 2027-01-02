@@ -23,22 +23,17 @@ namespace Pdf.Run
 
 open Protocol (Json)
 
-/-- What everything here is shown with: the program of each font, Adobe's names of glyphs and collections of characters, pairs of operators
-that cross each other as Chromium's and Firefox's viewers take them, and a map of a font that is shorter than it says as FreeType and pdf.js
-do. For all else it is the text's reading. -/
+/-- What everything here is shown with: the program of each font, Adobe's names of glyphs and collections of characters, and a map of a font that is shorter than it says as FreeType and pdf.js
+take it. For all else it is the text's reading. -/
 def reading : Page.Reading where
   program := (Program.of · (cutsMaps := true))
   unicode := { Adobe.glyphList with ofCollection? := Adobe.textOfCollection? }
   predefined := Adobe.predefined?
-  pairing := .apart
-
-/-- The same for one who does as the text says, where that is what none of the viewers does. -/
-def standard : Page.Reading := { reading with pairing := .nested }
 
 /-- What a request wants a page shown with: `"profile"` is `standard`, `chromium` or `firefox`. -/
 def readingOf (request : Json) : Except String Page.Reading := match request.field? "profile" with
   | none => .ok reading
-  | some (.str "standard") => .ok standard
+  | some (.str "standard") => .ok reading
   | some (.str "chromium") => .ok { reading with profile := .chromium }
   | some (.str "firefox") => .ok { reading with profile := .firefox }
   | _ => .error "`profile` is none of `standard`, `chromium` and `firefox`"
