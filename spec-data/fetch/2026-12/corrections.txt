@@ -50,6 +50,35 @@ correction keepalive-request-that-counts-itself
   becomes
     let inflightRecords = all record in group.[[fetch records]] satisfying (record.[[request]] is not request and record.[[request]].[[keepalive]] is true and record.[[request]].[[done flag]] is false)
 
+# A stream is changed by a task, and not by steps that run in parallel: a read request that waits settles its promise then, and that queues a microtask.
+correction streams-that-steps-in-parallel-change
+  in concept-bodyinit-extract ExtractABodyWithTypeFrom
+  step 12.1
+    perform ? EnqueueWhatComesAndClose(action, stream)
+  becomes
+    perform QueueAGlobalTask(~networking task source~, stream.[[Realm]].[[GlobalObject]], steps(perform ? EnqueueWhatComesAndClose(action, stream)))
+
+correction streams-that-steps-in-parallel-change
+  in concept-http-network-fetch HTTPNetworkFetch
+  step 18.1.1.2
+    else if IsReadable(stream) is true and TheMessageBodyIsDone(exchange) is true then perform ? CloseAReadableStream(stream); return ~unused~
+  becomes
+    else if IsReadable(stream) is true and TheMessageBodyIsDone(exchange) is true then perform QueueAGlobalTask(~networking task source~, stream.[[Realm]].[[GlobalObject]], steps(perform ? CloseAReadableStream(stream))); return ~unused~
+
+correction streams-that-steps-in-parallel-change
+  in concept-http-network-fetch HTTPNetworkFetch
+  step 18.2.1.2
+    if IsReadable(stream) is true then perform ErrorAReadableStream(stream, DeserializeASerializedAbortReason(fetchParams.[[controller]].[[serialized abort reason]], ARealmForTheReason(request)))
+  becomes
+    if IsReadable(stream) is true then perform QueueAGlobalTask(~networking task source~, stream.[[Realm]].[[GlobalObject]], steps(perform ErrorAReadableStream(stream, DeserializeASerializedAbortReason(fetchParams.[[controller]].[[serialized abort reason]], ARealmForTheReason(request)))))
+
+correction streams-that-steps-in-parallel-change
+  in concept-http-network-fetch HTTPNetworkFetch
+  step 18.2.2
+    else if IsReadable(stream) is true then perform ErrorAReadableStream(stream, #newError(~TypeError~))
+  becomes
+    else if IsReadable(stream) is true then perform QueueAGlobalTask(~networking task source~, stream.[[Realm]].[[GlobalObject]], steps(perform ErrorAReadableStream(stream, #newError(~TypeError~))))
+
 # The slips, each by its place, as the page has them in its table.
 
 # Main fetch and the header of this algorithm say *"scheme-fetch"* and *"http-fetch"*.
@@ -182,3 +211,11 @@ correction fetch-slips
     let foundPreloadedResource = ConsumeAPreloadedResource(request.[[client]], request.[[URL]], request.[[destination]], request.[[mode]], request.[[credentials mode]], request.[[integrity metadata]], onPreloadedResponseAvailable)
   becomes
     let foundPreloadedResource = ConsumeAPreloadedResource(GlobalObjectOf(request.[[client]]), request.[[URL]], request.[[destination]], request.[[mode]], request.[[credentials mode]], request.[[integrity metadata]], onPreloadedResponseAvailable)
+
+# The serializer of URL §5.2 gives a string, and the next step asks for a byte sequence. What it gives is ASCII.
+correction fetch-slips
+  in concept-bodyinit-extract ExtractABodyWithTypeFrom
+  step 10.5.1.1
+    set source = ApplicationXWwwFormUrlencodedSerializer(object.[[list]])
+  becomes
+    set source = IsomorphicEncode(ApplicationXWwwFormUrlencodedSerializer(object.[[list]]))

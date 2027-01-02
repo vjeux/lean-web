@@ -45,9 +45,12 @@ def spinTheEventLoop : Alg := operation n%"SpinTheEventLoop" [n%"goal"] [
 
 /-! ## The network -/
 
+/-- An operation whose parameters behind the first ones can be left out. -/
+def optionalBehind (count : Nat) (a : Alg) : Alg := { a with params := a.params.zipIdx.map fun (one, at_) => if at_ < count then one else { one with mode := .optional } }
+
 /-- Fetch (§4) as far as a page sees it whose requests are answered by files: the request goes to the host, and its answer comes in a task on the networking task source. A response has what the steps behind it ask for:
 its status, its headers, its URL, and its body, which comes with it as a whole. A file that isn't there is a network error. -/
-def fetch : Alg := operation n%"Fetch" [n%"request", n%"processRequestBodyChunkLength", n%"processRequestEndOfBody", n%"processEarlyHintsResponse", n%"processResponse", n%"processResponseEndOfBody", n%"processResponseConsumeBody"] [
+def fetch : Alg := optionalBehind 1 <| operation n%"Fetch" [n%"request", n%"processRequestBodyChunkLength", n%"processRequestEndOfBody", n%"processEarlyHintsResponse", n%"processResponse", n%"processResponseEndOfBody", n%"processResponseConsumeBody"] [
   .let_ 1 n%"url" (.field (var n%"request") n%"URL"),
   .let_ 2 n%"global" (.call n%"GlobalObjectOf" [.field (var n%"request") n%"client"]),
   .perform 3 (.call n%"WaitForAnAnswer" [.field (var n%"request") n%"method", .call n%"URLSerializer" [var n%"url", yes],
@@ -62,7 +65,9 @@ def takeTheAnswer : Alg := operation n%"Page.TakeTheAnswer" [n%"url", n%"answer"
     [.let_ 0x0101 n%"response" (.call n%"ANetworkError" []), .let_ 0x0102 n%"body" null]
     [.let_ 0x0103 n%"response" (.call n%"a new response" [.record n%"Record" [n%"type", n%"status", n%"status message", n%"header list", n%"URL list"]
         [text u%"basic", .field (var n%"answer") n%"status", .field (var n%"answer") n%"status message", .field (var n%"answer") n%"headers", .list [var n%"url"]]]),
-      .let_ 0x0104 n%"body" (.field (var n%"answer") n%"body")],
+      .let_ 0x0104 n%"body" (.field (var n%"answer") n%"body"),
+      -- Who asks for the body alone gets its bytes; the steps of `fetch()` read it from a stream.
+      .if_ 0x0105 (.isPresent (var n%"processResponseConsumeBody")) [] [.set 0x010501 (.field (var n%"response") n%"body") (.call n%"ByteSequenceAsABody" [var n%"body"])]],
   .if_ 2 (.isPresent (var n%"processResponse")) [.if_ 0x0201 (.is (var n%"processResponse") null) [] [.perform 0x020101 (.apply (var n%"processResponse") [var n%"response"])]] [],
   .if_ 3 (.isPresent (var n%"processResponseConsumeBody")) [.if_ 0x0301 (.is (var n%"processResponseConsumeBody") null) [] [.perform 0x030101 (.apply (var n%"processResponseConsumeBody") [var n%"response", var n%"body"])]] [],
   .return_ 4 unused]
@@ -142,11 +147,15 @@ structure Opened where
 /-- What a server says of an address where it has nothing. -/
 def notFound : Host.ResponseSpec := .response { status := 404, statusText := "Not Found".toUTF8 }
 
-/-- The routes that the server has none of, for the requests that wait: each gets `notFound`, since a server answers every request. -/
+/-- Where an address begins that a page's own server answers: its files are at `http://localhost/`. -/
+def own : List Nat := Utf16.unitsOfString "http://localhost/"
+
+/-- The routes that the server has none of, for the requests that wait: each gets `notFound`, since a server answers every request, and one for another server a network error, for there is no other. -/
 def missingRoutes (s : Web.State M) : List Web.Route :=
   let isKnown (method url : Utf16) : Bool := s.server.any fun one => decide (one.method = method ∧ one.url = url)
   s.parallel.filterMap fun one => match one.waiting with
-    | .request method url => if isKnown method url then none else some { method, url, responses := [notFound] }
+    | .request method url => if isKnown method url then none else
+      some { method, url, responses := [if own.isPrefixOf url.units then notFound else .networkError] }
     | _ => none
 
 /-- The choices of a run that nobody else makes: what goes next is `theNext`, the clock begins at noon of Jan 1 2027 (UTC), stands still while a task runs (`Interfaces.still`) and goes on when a timer's time comes, and each random number is another one. Nothing is collected. -/

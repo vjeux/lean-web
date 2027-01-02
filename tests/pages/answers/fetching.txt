@@ -1,0 +1,28 @@
+[a text]
+= 200 true basic false a.txt text/plain; charset=utf-8 ⏎ some text, ä ⏎ true ⏎ <!DOCTYPE html><html><head><script>↵(async () => { const r = await fetch('a.txt'); print(r.status, r.ok, r.type, r.redirected, r.url.split('/').pop(), r.headers.get('content-type')); print(await r.text()); print(r.bodyUsed); })();↵</script></head><body></body></html>
+[a value of JSON]
+= {"a":[1,2,{"b":null}]} 3 ⏎ <!DOCTYPE html><html><head><script>↵(async () => { const r = await fetch('a.json'); const v = await r.json(); print(JSON.stringify(v), v.a.length); })();↵</script></head><body></body></html>
+[a text that is no JSON]
+= SyntaxError ⏎ <!DOCTYPE html><html><head><script>↵fetch('a.json').then((r) => r.json()).then((v) => print('fine'), (e) => print(e.name));↵</script></head><body></body></html>
+[two at once, and both are waited for]
+= a|b ⏎ <!DOCTYPE html><html><head><script>↵Promise.all([fetch('a.txt'), fetch('b.txt')]).then((all) => Promise.all(all.map((r) => r.text()))).then((all) => print(all.join('|').replaceAll('\n', '')));↵</script></head><body></body></html>
+[the chunks of a body]
+= 10 ⏎ closed ⏎ <!DOCTYPE html><html><head><script>↵(async () => { const r = (await fetch('a.txt')).body.getReader(); let n = 0; for (;;) { const { value, done } = await r.read(); if (done) break; n += value.length; } print(n); await r.closed; print('closed'); })();↵</script></head><body></body></html>
+[a body that was read already]
+= TypeError ⏎ TypeError ⏎ <!DOCTYPE html><html><head><script>↵(async () => { const r = await fetch('a.txt'); await r.text(); try { await r.text(); } catch (e) { print(e.name); } try { r.clone(); } catch (e) { print(e.name); } })();↵</script></head><body></body></html>
+[a clone has the body, too]
+= a*2 ⏎ <!DOCTYPE html><html><head><script>↵(async () => { const r = await fetch('a.txt'), s = r.clone(); print((await s.text()).trim(), (await r.text()).trim()); })();↵</script></head><body></body></html>
+[a program that comes as text]
+= ran 1 ⏎ undefined ⏎ <!DOCTYPE html><html><head><script>↵(async () => { const text = await (await fetch('a.js')).text(); new Function('print', text)(print); print(typeof own); })();↵</script></head><body></body></html>
+[an element from the text]
+= y ⏎ <!DOCTYPE html><html><head></head><body><div id="a"><p>x <b>y</b></p></div>↵<script>↵(async () => { a.innerHTML = await (await fetch('part.html')).text(); print(a.querySelector('b').textContent); })();↵</script></body></html>
+[bodies without the network]
+= a [1] 97,98 2 ⏎ true a=b+c x ⏎ ["","",null] ⏎ <!DOCTYPE html><html><head><script>↵(async () => {↵  print(await new Response('a').text(), JSON.stringify(await new Response('[1]').json()), await new Response('ab').bytes(), (await new Response('ab').arrayBuffer()).byteLength);↵  print(await new Response(new Uint8Array([0x61, 0xff])).text() === 'a\ufffd', await new Response(new URLSearchParams({ a: 'b c' })).text(), await new Request('x', { method: 'POST', body: 'x' }).text());↵  print(JSON.stringify([await new Response('').text(), await new Response().text(), new Response().body]));↵})();↵</script></head><body></body></html>
+[a body of a form]
+= a,1;b,2 ⏎ <!DOCTYPE html><html><head><script>↵(async () => print([...await new Response('a=1&b=2', { headers: { 'content-type': 'application/x-www-form-urlencoded' } }).formData()].join(';')))();↵</script></head><body></body></html>
+[a body from a stream]
+= ab ⏎ TypeError ⏎ ab*2 ⏎ ab ⏎ <!DOCTYPE html><html><head><script>↵(async () => {↵  const of = (...chunks) => new Response(new ReadableStream({ start(c) { for (const one of chunks) c.enqueue(one); c.close(); } }));↵  print(await of(new Uint8Array([97]), new Uint8Array([98])).text());↵  try { await of('a').text(); } catch (e) { print(e.name); }↵  const [x, y] = new Response('ab').body.tee(); print(await new Response(x).text(), await new Response(y).text());↵  print((await new Response('ab').body.pipeThrough(new TextDecoderStream()).getReader().read()).value);↵})();↵</script></head><body></body></html>
+[a server that isn't there]
+= TypeError ⏎ <!DOCTYPE html><html><head><script>↵fetch('http://localhost:1/').then(() => print('fine'), (e) => print(e.name));↵</script></head><body></body></html>
+[code that is made of strings]
+= 2*2 undefined ⏎ SyntaxError ⏎ a timer with a text ⏎ <!DOCTYPE html><html><head><script>↵print(new Function('a', 'return a + 1')(1), eval('1 + 1'), (0, eval)('typeof own')); try { new Function('}'); } catch (e) { print(e.name); } setTimeout('print("a timer with a text")', 0);↵</script></head><body></body></html>

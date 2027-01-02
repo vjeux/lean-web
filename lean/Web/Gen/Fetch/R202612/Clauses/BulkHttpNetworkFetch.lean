@@ -699,8 +699,16 @@ def «HTTPNetworkFetch» : Alg :=
                                       (.lit (.bool true))])
                                 [
                                   .perform 0x1201010200
-                                    (.returnIfAbrupt
-                                      (.call n%"CloseAReadableStream" [.var n%"stream"])),
+                                    (.call n%"QueueAGlobalTask"
+                                      [
+                                        .lit (.enum n%"networking task source"),
+                                        .field (.field (.var n%"stream") n%"Realm") n%"GlobalObject",
+                                        .closure false [] [n%"stream"]
+                                          [
+                                            .perform 0x120101020000
+                                              (.returnIfAbrupt
+                                                (.call n%"CloseAReadableStream" [.var n%"stream"])),
+                                            .return_ 0x120101020000 (.lit (.enum n%"unused"))]]),
                                   .return_ 0x1201010200 (.lit (.enum n%"unused"))] []]],
                       .if_ 0x120101
                         (.is (.var n%"whether step 18.1 was aborted") (.lit (.bool true)))
@@ -722,22 +730,40 @@ def «HTTPNetworkFetch» : Alg :=
                             (.is (.call n%"IsReadable" [.var n%"stream"]) (.lit (.bool true)))
                             [
                               .perform 0x1202010200
-                                (.call n%"ErrorAReadableStream"
+                                (.call n%"QueueAGlobalTask"
                                   [
-                                    .var n%"stream",
-                                    .call n%"DeserializeASerializedAbortReason"
+                                    .lit (.enum n%"networking task source"),
+                                    .field (.field (.var n%"stream") n%"Realm") n%"GlobalObject",
+                                    .closure false [] [n%"fetchParams", n%"request", n%"stream"]
                                       [
-                                        .field (.field (.var n%"fetchParams") n%"controller")
-                                          n%"serialized abort reason",
-                                        .call n%"ARealmForTheReason" [.var n%"request"]]])] []]
+                                        .perform 0x120201020000
+                                          (.call n%"ErrorAReadableStream"
+                                            [
+                                              .var n%"stream",
+                                              .call n%"DeserializeASerializedAbortReason"
+                                                [
+                                                  .field
+                                                    (.field (.var n%"fetchParams") n%"controller")
+                                                    n%"serialized abort reason",
+                                                  .call n%"ARealmForTheReason" [.var n%"request"]]]),
+                                        .return_ 0x120201020000 (.lit (.enum n%"unused"))]])] []]
                         [
                           .if_ 0x120202
                             (.is (.call n%"IsReadable" [.var n%"stream"]) (.lit (.bool true)))
                             [
                               .perform 0x12020200
-                                (.call n%"ErrorAReadableStream"
-                                  [.var n%"stream", .prim .newError [.lit (.enum n%"TypeError")]])]
-                            []],
+                                (.call n%"QueueAGlobalTask"
+                                  [
+                                    .lit (.enum n%"networking task source"),
+                                    .field (.field (.var n%"stream") n%"Realm") n%"GlobalObject",
+                                    .closure false [] [n%"stream"]
+                                      [
+                                        .perform 0x1202020000
+                                          (.call n%"ErrorAReadableStream"
+                                            [
+                                              .var n%"stream",
+                                              .prim .newError [.lit (.enum n%"TypeError")]]),
+                                        .return_ 0x1202020000 (.lit (.enum n%"unused"))]])] []],
                       .if_ 0x120203
                         (.is (.call n%"UsesHTTP2" [.var n%"connection"]) (.lit (.bool true)))
                         [

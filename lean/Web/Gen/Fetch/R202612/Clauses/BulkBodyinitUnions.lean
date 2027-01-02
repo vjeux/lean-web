@@ -134,8 +134,10 @@ def «ExtractABodyWithTypeFrom» : Alg :=
                         .if_ 0x0A05 (.isA (.var n%"object") (.withSlot n%"URLSearchParams"))
                           [
                             .set 0x0A0501 (.field (.var n%"source") n%"value")
-                              (.call n%"ApplicationXWwwFormUrlencodedSerializer"
-                                [.field (.var n%"object") n%"list"]),
+                              (.call n%"IsomorphicEncode"
+                                [
+                                  .call n%"ApplicationXWwwFormUrlencodedSerializer"
+                                    [.field (.var n%"object") n%"list"]]),
                             .set 0x0A0501 (.var n%"type")
                               (.lit
                                 (.text
@@ -250,9 +252,20 @@ def «ExtractABodyWithTypeFrom» : Alg :=
                   .closure false [] [n%"action", n%"stream"]
                     [
                       .perform 0x0C0001
-                        (.returnIfAbrupt
-                          (.call n%"EnqueueWhatComesAndClose"
-                            [.field (.var n%"action") n%"value", .field (.var n%"stream") n%"value"])),
+                        (.call n%"QueueAGlobalTask"
+                          [
+                            .lit (.enum n%"networking task source"),
+                            .field (.field (.field (.var n%"stream") n%"value") n%"Realm")
+                              n%"GlobalObject",
+                            .closure false [] [n%"action", n%"stream"]
+                              [
+                                .perform 0x0C000100
+                                  (.returnIfAbrupt
+                                    (.call n%"EnqueueWhatComesAndClose"
+                                      [
+                                        .field (.var n%"action") n%"value",
+                                        .field (.var n%"stream") n%"value"])),
+                                .return_ 0x0C000100 (.lit (.enum n%"unused"))]]),
                       .return_ 0x0C0002 (.lit (.enum n%"unused"))]])] [],
         .let_ 0x0D n%"body"
           (.call n%"a new body"

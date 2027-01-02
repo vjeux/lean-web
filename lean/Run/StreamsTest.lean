@@ -24,6 +24,12 @@ def notes (R : Ready) (source expected : String) : Bool := match noted R source 
   | .ok given => given == expected
   | .error _ => false
 
+/-- The same when nothing waits any more: behind the tasks that come of the script, too. -/
+def notesInTheEnd (R : Ready) (source expected : String) : Bool :=
+  match runScripts R "Window" ["const log = [], note = (...all) => log.push(all.join(' '));" ++ source, "print(log.join(', '))"] with
+  | ([given], none) => given == expected
+  | _ => false
+
 /-- spec 020 FR1, spec 002 FR7 (Streams §4, Web IDL §3.2.24.1): chunks come in the order in which they were enqueued, the last read and `closed` say that the stream has ended, and what `cancel` gives is not what the source
 gives: a promise that reacts to the source's. -/
 def a_stream_is_read_to_its_end (R : Ready) : Bool := notes R "
@@ -119,6 +125,16 @@ def steps_of_microtasks_have_a_realm (R : Ready) : Bool := notes R "
   Promise.all([x, y].map((one) => one.getReader().read())).then((all) => all.forEach(({ value }) => note(value instanceof other.Uint8Array)));"
   "true, true"
 
+/-- spec 020 FR1, spec 002 FR7 (Fetch §5.2, extract a body with type, steps 10 and 12; §5.3): the bytes of a body go into its stream in a task, as Chromium, Firefox and WebKit give each of these. -/
+def a_body_has_its_bytes (R : Ready) : Bool := notesInTheEnd R "
+  (async () => {
+    note(await new Response('ab').text(), await new Response(new Uint8Array([97, 255])).text() === 'a\\ufffd', await new Response(new URLSearchParams({ a: 'b c' })).text());
+    note(JSON.stringify(await new Response('[1]').json()), (await new Response('ab').arrayBuffer()).byteLength, await new Response('').text() === '');
+    note(await new Request('http://a/', { method: 'POST', body: 'x' }).text());
+    const reader = new Response('ab').body.getReader(), one = await reader.read(), two = await reader.read(); note(one.value.length, one.done, two.done);
+  })();"
+  "ab true a=b+c, [1] 2 true, x, 2 false true"
+
 /-- spec 020 FR1, spec 002 FR7 (HTML §8.1.6.6.6, HostMakeJobCallback, step 1): the handler of a promise gives another promise, for which no script and no callback runs. -/
 def a_handler_gives_a_promise (R : Ready) : Bool := notes R "
   Promise.resolve(1).then((x) => Promise.resolve(x + 1)).then(note);
@@ -183,7 +199,7 @@ def rejections_wait_to_be_told (R : Ready) : Bool :=
 def all : List (String × (Ready → Bool)) :=
   [("a_stream_is_read_to_its_end", a_stream_is_read_to_its_end), ("pipes_and_transforms", pipes_and_transforms), ("a_pipe_is_aborted", a_pipe_is_aborted), ("a_stream_is_iterated", a_stream_is_iterated),
     ("byte_streams_are_filled_and_read", byte_streams_are_filled_and_read), ("a_stream_is_teed", a_stream_is_teed), ("a_writer_writes", a_writer_writes),
-    ("steps_of_microtasks_have_a_realm", steps_of_microtasks_have_a_realm), ("a_handler_gives_a_promise", a_handler_gives_a_promise), ("what_nobody_gives_is_undefined", what_nobody_gives_is_undefined),
+    ("steps_of_microtasks_have_a_realm", steps_of_microtasks_have_a_realm), ("a_handler_gives_a_promise", a_handler_gives_a_promise), ("a_body_has_its_bytes", a_body_has_its_bytes), ("what_nobody_gives_is_undefined", what_nobody_gives_is_undefined),
     ("what_a_stream_makes_is_of_its_realm", what_a_stream_makes_is_of_its_realm), ("rejections_wait_to_be_told", rejections_wait_to_be_told), ("a_body_that_is_a_stream", a_body_that_is_a_stream)]
 
 end Run.StreamsTest

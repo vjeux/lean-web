@@ -79,6 +79,7 @@ const HELD: &[&str] = &[
     "a_writer_writes",
     "steps_of_microtasks_have_a_realm",
     "a_handler_gives_a_promise",
+    "a_body_has_its_bytes",
     "what_nobody_gives_is_undefined",
     "what_a_stream_makes_is_of_its_realm",
     "rejections_wait_to_be_told",

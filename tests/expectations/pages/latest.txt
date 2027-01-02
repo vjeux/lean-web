@@ -12,6 +12,7 @@
 # of what came after that version (spec 004 FR16). It is written by hand, and stays as long as the
 # run says the same.
 
+run fetching
 run scripts
 run writing
 
@@ -20,6 +21,13 @@ fail: “opened in DOMContentLoaded” shows closed and not complete at 2 (chrom
 
 skip: unsupported: CreateANewChildNavigable
   writing/28
+
+skip: unsupported: FormData
+  fetching/11
+
+skip: unsupported: HostEnsureCanCompileStrings
+  fetching/14
+  fetching/8
 
 skip: unsupported: get Window.location
   scripts/28

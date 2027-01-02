@@ -136,7 +136,7 @@ helper concept-bodyinit-extract: “Whenever one or more bytes are available”:
 helper concept-bodyinit-extract: “Run _action_. Whenever one or more bytes are available and _stream_ is not errored, enqueue …. When running _action_ is done, close _stream_”: it is closed once, behind all pieces, and also when there are none
 
   operation EnqueueWhatComesAndClose(action, stream): normal | throw
-    for each bytes in ThePiecesThatAreAvailable(action.())
+    for each bytes in ThePiecesThatAreAvailable(? action.())
       if IsErrored(stream) is false then perform ? EnqueueTheJavaScriptValue(? CreateAnArrayBufferView(TheIDLType("Uint8Array"), bytes, stream.[[Realm]]), stream)
     perform ? CloseAReadableStream(stream)
 
@@ -300,7 +300,7 @@ helper dom-window-fetchlater: “a new `FetchLaterResult` whose activated getter
 prose dom-fetchlaterresult-activated: The `activated` getter steps are to return the result of running this's activated getter steps.
 
   operation get FetchLaterResult.activated(thisObject)
-    return thisObject.[[activated getter steps]].()
+    return ! thisObject.[[activated getter steps]].()
 
 helper dom-window-fetchlater: “a `QuotaExceededError` whose quota is _quota_ and requested is _requested_”
 

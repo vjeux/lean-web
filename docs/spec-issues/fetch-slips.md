@@ -1,8 +1,8 @@
-# Ten places in Fetch that ask for something that isn't there
+# Eleven places in Fetch that ask for something that isn't there
 
-**Section**: Fetch (Review Draft of December 2026) §3.1, §3.5, §4, §4.2, §4.3, §4.6, §4.7, §4.8, §4.11, §4.12 and §5.6.
+**Section**: Fetch (Review Draft of December 2026) §3.1, §3.5, §4, §4.2, §4.3, §4.6, §4.7, §4.8, §4.11, §4.12, §5.2 and §5.6.
 
-**What the text says.** Ten places have a name, a kind of value or a null that the steps around them don't have. Each is read as those have it.
+**What the text says.** Eleven places have a name, a kind of value or a null that the steps around them don't have. Each is read as those have it.
 
 | Section, and where in it | What is there | What is read | What shows it |
 |---|---|---|---|
@@ -16,6 +16,7 @@
 | §4.6, HTTP-network-or-cache fetch, step 8.10.4.2 | “Increment _inflightKeepaliveBytes_ by _inflightRequest_'s body's length” | nothing for a request without a body | step 8.6 asks first whether there is one |
 | §4.12, total request length, steps 2 and 4, and §5.6, `fetchLater()`, step 6 | the referrer is serialized, the body has a length, and _activateAfter_ is compared with 0 | the referrer as the `referrer` getter has it, nothing for a body that isn't there, and no comparison for null | a referrer can be *"client"* or *"no-referrer"* (§2.2.5), and step 4 of `fetchLater()` makes _activateAfter_ null |
 | §5.6, `fetchLater()`, step 11, and §4, step 11.3 | what wants a document (§4.12) and what wants a `Window` (HTML §4.6.7.7) are given _request_'s client | the client's global object, and its document | a client is an environment settings object |
+| §5.2, extract a body with type, step 10 | the source of a `URLSearchParams` is what its serializer gives, an ASCII string, and step 11 asks whether it is a byte sequence | its bytes, isomorphic encoded | without them the body has no action, and its stream never ends |
 
 **The problem.** Read as written, the first returns null for every fetch, and the next two stop for most responses, which have none of these headers. The others stop where their case comes up.
 
@@ -30,6 +31,7 @@ console.log(response.status);
 
 - `fetch()` of an address that answers gives its status in all three, with a preflight whose answer has no ``` `Access-Control-Allow-Methods` ``` as well.
 - A `PUT` from a page with cookies gives 200 in all three.
+- `new Response(new URLSearchParams({ a: "b c" })).text()` gives `a=b+c` in all three (Jan 2 2027).
 - `fetch()` of a Blob with the type `text/X` has ``` `Content-Type` ``` `text/x`, and one of a Blob without a type an empty value, in all three.
 - `fetch("/", { keepalive: true })` beside a `POST` of 65,536 bytes with `keepalive`: both are answered in Chromium and WebKit. Firefox refuses the second.
 - `fetchLater()` is there in Chromium only. Of its 65,536 bytes a request takes the length of its address without the fragment, that of its body, that of its headers' names and values, and for the referrer 12 when nobody has said one or `about:client`, and none for an empty one. 12 is the length of `about:client`, as the `referrer` getter has it. Another referrer, `/12345` of the same origin, takes the length of its address.

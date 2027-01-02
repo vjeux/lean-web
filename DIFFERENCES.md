@@ -298,6 +298,15 @@ Each entry gives: the reference and the clause or API, what the reference does, 
 - **Approval**: the rule for the web at the top of this page: "the standards profile does what WPT asserts, and follows the text where WPT is silent".
 - **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `locations` in `lean/Run/FetchTest.lean`.
 
+### A body's stream changes in a task, not in parallel (Fetch §5.2, extract a body with type, step 12; §4.7, HTTP-network fetch, step 18)
+
+- **The reference**: steps in parallel enqueue the bytes of a body into its stream and close or error it. A read request that waits settles its promise then, and "queue a microtask" asserts that it isn't called in parallel.
+- **Here** ([streams-that-steps-in-parallel-change](docs/spec-issues/streams-that-steps-in-parallel-change.md)): they do so in a task on the networking task source, for the global object of the stream's realm. Four corrections in `spec-data/fetch/2026-12/corrections.txt`, in every profile.
+- **Why**: read as written, `new Response("a").text()` ends the run.
+- **Browsers**: none stops. `text()`, `json()` and `bytes()` settle behind a message that was posted before and behind a timer of 0 ms in Chromium 159.0.8154.112 and Firefox 162.0.2. Playwright's build 2413 of WebKit settles them before either (Jan 2 2027).
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; the suite `pages`, `fetching/…`.
+
 ### An HTTP quoted string ends with its quotation mark (Fetch §2.2, "collect an HTTP quoted string", step 7)
 
 - **The reference**: it returns the code points from the start to the position, "inclusive", when the position is behind the quotation mark already.
@@ -316,9 +325,9 @@ Each entry gives: the reference and the clause or API, what the reference does, 
 - **Approval**: the rule for the web at the top of this page: "the standards profile does what WPT asserts, and follows the text where WPT is silent".
 - **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`, which holds that the correction fits the text. No test runs a keepalive request yet: it needs a network.
 
-### Ten places that ask for something that isn't there (Fetch §3.1, §3.5, §4, §4.2, §4.3, §4.6, §4.7, §4.8, §4.11, §4.12, §5.6)
+### Eleven places that ask for something that isn't there (Fetch §3.1, §3.5, §4, §4.2, §4.3, §4.6, §4.7, §4.8, §4.11, §4.12, §5.2, §5.6)
 
-- **The reference**: ten places name a kind of fetch as nobody else names it, ask null what it contains, compare bytes with a string, read a parameter of a MIME type where it isn't, or give a settings object to what wants a document or a window.
+- **The reference**: eleven places name a kind of fetch as nobody else names it, ask null what it contains, compare bytes with a string, read a parameter of a MIME type where it isn't, or give a settings object to what wants a document or a window.
 - **Here** ([fetch-slips](docs/spec-issues/fetch-slips.md)): each as the steps around it have it. The page has what shows it for each.
 - **Why**: read as written, the first makes every fetch give null, two more stop for most responses, and the others stop where their case comes up.
 - **All three browsers** fetch an address, send a `PUT` with cookies, and send a preflight whose answer says nothing of methods or headers. What `fetchLater` counts was run in Chromium, which alone has it. Dec 31 2026 and Jan 1 2027, Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit; the page has the runs.

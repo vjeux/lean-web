@@ -445,7 +445,8 @@ def «EnqueueWhatComesAndClose» : Alg :=
     quantities := true,
     body := .steps
       [
-        .forEach 0x01 n%"bytes" (.call n%"ThePiecesThatAreAvailable" [.apply (.var n%"action") []])
+        .forEach 0x01 n%"bytes"
+          (.call n%"ThePiecesThatAreAvailable" [.returnIfAbrupt (.apply (.var n%"action") [])])
           [
             .if_ 0x0101 (.is (.call n%"IsErrored" [.var n%"stream"]) (.lit (.bool false)))
               [
@@ -903,7 +904,10 @@ def «get FetchLaterResult.activated» : Alg :=
     returns := .either [.completion .normal .any, .completion .throw_ .any],
     completion := true,
     quantities := true,
-    body := .steps [.return_ 0x01 (.apply (.field (.var n%"thisObject") n%"activated getter steps") [])] }
+    body := .steps
+      [
+        .return_ 0x01
+          (.mustBeNormal (.apply (.field (.var n%"thisObject") n%"activated getter steps") []))] }
 
 set_option exponentiation.threshold 16777216 in
 def «AQuotaExceededErrorWith» : Alg :=

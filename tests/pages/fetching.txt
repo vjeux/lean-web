@@ -1,0 +1,89 @@
+What a page gets with `fetch()`, whose files stand beside it, and what the bodies of answers and requests give (Fetch §5.2 to §5.6).
+
+== a text
+<!DOCTYPE html><script>
+(async () => { const r = await fetch('a.txt'); print(r.status, r.ok, r.type, r.redirected, r.url.split('/').pop(), r.headers.get('content-type')); print(await r.text()); print(r.bodyUsed); })();
+</script>
+-- a.txt
+some text, ä
+== a value of JSON
+<!DOCTYPE html><script>
+(async () => { const r = await fetch('a.json'); const v = await r.json(); print(JSON.stringify(v), v.a.length); })();
+</script>
+-- a.json
+{ "a": [1, 2, { "b": null }] }
+== a text that is no JSON
+<!DOCTYPE html><script>
+fetch('a.json').then((r) => r.json()).then((v) => print('fine'), (e) => print(e.name));
+</script>
+-- a.json
+{ "a":
+== two at once, and both are waited for
+<!DOCTYPE html><script>
+Promise.all([fetch('a.txt'), fetch('b.txt')]).then((all) => Promise.all(all.map((r) => r.text()))).then((all) => print(all.join('|').replaceAll('\n', '')));
+</script>
+-- a.txt
+a
+-- b.txt
+b
+== the chunks of a body
+<!DOCTYPE html><script>
+(async () => { const r = (await fetch('a.txt')).body.getReader(); let n = 0; for (;;) { const { value, done } = await r.read(); if (done) break; n += value.length; } print(n); await r.closed; print('closed'); })();
+</script>
+-- a.txt
+0123456789
+== a body that was read already
+<!DOCTYPE html><script>
+(async () => { const r = await fetch('a.txt'); await r.text(); try { await r.text(); } catch (e) { print(e.name); } try { r.clone(); } catch (e) { print(e.name); } })();
+</script>
+-- a.txt
+a
+== a clone has the body, too
+<!DOCTYPE html><script>
+(async () => { const r = await fetch('a.txt'), s = r.clone(); print((await s.text()).trim(), (await r.text()).trim()); })();
+</script>
+-- a.txt
+a
+== a program that comes as text
+<!DOCTYPE html><script>
+(async () => { const text = await (await fetch('a.js')).text(); new Function('print', text)(print); print(typeof own); })();
+</script>
+-- a.js
+const own = 1; print('ran', own);
+== an element from the text
+<!DOCTYPE html><div id="a"></div>
+<script>
+(async () => { a.innerHTML = await (await fetch('part.html')).text(); print(a.querySelector('b').textContent); })();
+</script>
+-- part.html
+<p>x <b>y</b></p>
+== bodies without the network
+<!DOCTYPE html><script>
+(async () => {
+  print(await new Response('a').text(), JSON.stringify(await new Response('[1]').json()), await new Response('ab').bytes(), (await new Response('ab').arrayBuffer()).byteLength);
+  print(await new Response(new Uint8Array([0x61, 0xff])).text() === 'a\ufffd', await new Response(new URLSearchParams({ a: 'b c' })).text(), await new Request('x', { method: 'POST', body: 'x' }).text());
+  print(JSON.stringify([await new Response('').text(), await new Response().text(), new Response().body]));
+})();
+</script>
+== a body of a form
+<!DOCTYPE html><script>
+(async () => print([...await new Response('a=1&b=2', { headers: { 'content-type': 'application/x-www-form-urlencoded' } }).formData()].join(';')))();
+</script>
+== a body from a stream
+<!DOCTYPE html><script>
+(async () => {
+  const of = (...chunks) => new Response(new ReadableStream({ start(c) { for (const one of chunks) c.enqueue(one); c.close(); } }));
+  print(await of(new Uint8Array([97]), new Uint8Array([98])).text());
+  try { await of('a').text(); } catch (e) { print(e.name); }
+  const [x, y] = new Response('ab').body.tee(); print(await new Response(x).text(), await new Response(y).text());
+  print((await new Response('ab').body.pipeThrough(new TextDecoderStream()).getReader().read()).value);
+})();
+</script>
+== a server that isn't there
+<!DOCTYPE html><script>
+fetch('http://localhost:1/').then(() => print('fine'), (e) => print(e.name));
+</script>
+== code that is made of strings
+<!DOCTYPE html><script>
+print(new Function('a', 'return a + 1')(1), eval('1 + 1'), (0, eval)('typeof own')); try { new Function('}'); } catch (e) { print(e.name); } setTimeout('print("a timer with a text")', 0);
+</script>
