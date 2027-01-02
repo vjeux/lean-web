@@ -151,14 +151,14 @@ def joined (fallback : String) (items : List Item) : Pieces :=
 a field. Nothing is closer than what is the same, so that one search does both. -/
 def CalendarData.closest (d : CalendarData) (request : Skeleton) : Option (Interval × Available) := do
   let all := d.intervals.map fun i => (i, { skeleton := i.skeleton.whole, items := [], isNamed := true : Available })
-  let found ← { d.generator with asIcu := false, available := all.map (·.2) : Generator }.closest request
+  let found ← bestOf request (all.map (·.2))
   if found.missing.isEmpty then all.find? fun (_, a) => a.skeleton == found.found.skeleton else none
 
 /-- `#Interval_Format_Algorithm/prose-1`, steps 6 and 7, with `#Interval_Format_Algorithm/1/item-2`: the pieces of an item for a difference, in the widths and with the letters of the request, adjusted as the pattern of a single date is (`#Matching_Skeletons`). [Interval_Format_Algorithm/1/item-2/1, 2; Interval_Format_Algorithm/prose-1/12] -/
 def CalendarData.ofItem (d : CalendarData) (request : Skeleton) (difference : Difference) : Interval × Available → Option Pieces
   | (i, a) => (i.patternFor difference).map fun pattern =>
     let pieces := readPieces sameField d.fallback pattern
-    let adjusted (items : List Item) : List Item := adjust false {} request { a with items }
+    let adjusted (items : List Item) : List Item := adjust {} request { a with items }
     { pieces with one := adjusted pieces.one, two := adjusted pieces.two }
 
 /-- `#Interval_Format_Algorithm/prose-1`, the second part of step 3: a date, which is written once, beside an interval of times. A `dateTimeFormat` joins them, for an interval the standard one (`#dateTimeFormat/prose-4`); the example of this step has `'at'`, which is
@@ -168,7 +168,7 @@ def besideDate (glue : String) (date : List Item) (times : Pieces) : Pieces :=
   { times with one := fillPlaces before [('1', date)] ++ times.one, two := times.two ++ fillPlaces after [('1', date)] }
 
 /-- `#dateTimeFormat/prose-4`: in an interval a date and a time are joined by the standard pattern, where a single date has the one for a certain time: `January 3, 9:00 AM – January 6, 11:00 AM`. The patterns are those of a single date for all else. -/
-def CalendarData.inInterval (d : CalendarData) (request : Skeleton) : List Item := { d.generator with join := d.view.join .standard : Generator }.best request
+def CalendarData.inInterval (d : CalendarData) (request : Skeleton) : List Item := { d.generator with join := d.view.join .standard : Generator }.bestByText request
 
 /-- `#Interval_Format_Algorithm`: the pieces for a request and two dates, and `none` where a single date is written. `single` is the pattern for one date of an interval, and `differs` says whether the two have another value for a field.
 

@@ -736,21 +736,21 @@ Range_Pattern_Processing/2/item-2 Intl.Numbers.Range.sign
   #8395c69741a82782
 Matching_Skeletons/1/intro head
   #d2d37f2bc1e20853
-Matching_Skeletons/1/item-1 Intl.Dates.withHours
+Matching_Skeletons/1/item-1 Intl.Dates.withHours; Intl.Dates.Generator.bestInRegion
   #8d242b7c428e6dc1
 Matching_Skeletons/1/item-2 Intl.Dates.matchOf; Intl.Dates.distance
   #a19c9b89d1eeb1da
-Matching_Skeletons/1/item-3 Intl.Dates.matchOf; Intl.Dates.distance; issue uts35-as-icu-finds-it
+Matching_Skeletons/1/item-3 Intl.Dates.distance; issue uts35-as-icu-finds-it
   #74abb17ba3486f8b
-Matching_Skeletons/1/item-4 Intl.Dates.matchOf; Intl.Dates.distance; issue uts35-as-icu-finds-it
+Matching_Skeletons/1/item-4 Intl.Dates.distance; issue uts35-as-icu-finds-it
   #7145a1f62a2987a6
-Matching_Skeletons/1/item-5 Intl.Dates.matchOf; Intl.Dates.distance
+Matching_Skeletons/1/item-5 Intl.Dates.distance
   #a100ffdc21a7e744
-Matching_Skeletons/1/item-6 Intl.Dates.matchOf; Intl.Dates.distance
+Matching_Skeletons/1/item-6 Intl.Dates.distance
   #7eb4ae01afeaff26
-Matching_Skeletons/1/item-7 Intl.Dates.withFraction
+Matching_Skeletons/1/item-7 Intl.Dates.matchOf; Intl.Dates.withFraction; Intl.Dates.Generator.found
   #a6b1dc25ae7cf02d
-Matching_Skeletons/1/item-8 Intl.Dates.matchOf; Intl.Dates.distance
+Matching_Skeletons/1/item-8 Intl.Dates.matchOf
   #ec57b9c52fcb90e6
 Matching_Skeletons/2/intro head
   #76d6c55de5b5c48e
@@ -758,13 +758,13 @@ Matching_Skeletons/2/item-1 Intl.Dates.adjust
   #fc3e71733c49ab84
 Matching_Skeletons/2/item-2 Intl.Dates.adjust
   #ab24911a9b8854e8
-Matching_Skeletons/2/item-3 Intl.Dates.adjust
+Matching_Skeletons/2/item-3 Intl.Dates.adjust; Intl.Dates.Widths
   #c3c32b346fc9c5a9
 Missing_Skeleton_Fields/1/intro head
   #9c501c4604c35ab5
-Missing_Skeleton_Fields/1/item-1 Intl.Dates.Generator.best
+Missing_Skeleton_Fields/1/item-1 Intl.Dates.Generator.bestByText; Intl.Dates.Kind.isOfDate
   #9daf1c183b8beeed
-Missing_Skeleton_Fields/1/item-2 Intl.Dates.Generator.part; Intl.Dates.Match.isBetter; issue uts35-as-icu-finds-it
+Missing_Skeleton_Fields/1/item-2 Intl.Dates.Generator.part; Intl.Dates.Match.isBetter; Intl.Dates.Kind.rank; issue uts35-as-icu-finds-it
   #8ca6c05c06b0d7cc
 Missing_Skeleton_Fields/1/item-3 Intl.Dates.View.join; Intl.Dates.glueLength
   #eba74d0d84d9f907
@@ -5944,17 +5944,17 @@ heading-380/prose-2 out it says what others may consider
   #1489ad86cdc4abed
 availableFormats_appendItems/data-1 out it is for whoever writes a file, and a reader takes any
   #c4c36811002ae582
-availableFormats_appendItems/requirement-1 Intl.Dates.View.available
+availableFormats_appendItems/requirement-1 Intl.Dates.View.available; Intl.Dates.Generator.closest
   #281634e4f7bfd05f
-availableFormats_appendItems/requirement-2 Intl.Dates.CalendarData; Intl.Dates.Generator.best
+availableFormats_appendItems/requirement-2 Intl.Dates.Generator.needsEra; Intl.Dates.Generator.closest
   #c2b7979e76b48f03
-availableFormats_appendItems/prose-1 Intl.Dates.readSkeleton; Intl.Dates.Kind.index
+availableFormats_appendItems/prose-1 Intl.Dates.readSkeleton; Intl.Dates.matchOf
   #5bacf1067f3970ad
-availableFormats_appendItems/prose-2 Intl.Dates.readSkeleton; Intl.Dates.Kind.index
+availableFormats_appendItems/prose-2 Intl.Dates.readSkeleton; Intl.Dates.kindOf
   #8000feca83bc36f9
-availableFormats_appendItems/prose-3 Intl.Dates.readSkeleton; Intl.Dates.Kind.index
+availableFormats_appendItems/prose-3 Intl.Dates.matchOf
   #5aa759e471f68a52
-availableFormats_appendItems/prose-4 Intl.Dates.readSkeleton; Intl.Dates.Kind.index
+availableFormats_appendItems/prose-4 Intl.Dates.Skeleton.whole
   #60ab46fb28e0150a
 availableFormats_appendItems/prose-5 reader
   #aced2434f6917cd9
@@ -5986,9 +5986,9 @@ availableFormats_appendItems/prose-10 reader
   #41dc32bd7cd2f898
 availableFormats_appendItems/prose-11 Intl.Dates.adjust; issue uts35-as-icu-finds-it
   #99401e192aa72896
-availableFormats_appendItems/table-1 Intl.Dates.adjust
+availableFormats_appendItems/table-1 Intl.Dates.adjust; Intl.Dates.Skeleton.whole
   #b2f3472b344b9cd6
-availableFormats_appendItems/prose-12 Intl.Dates.withHours
+availableFormats_appendItems/prose-12 Intl.Dates.withHours; Intl.Dates.Generator.bestInRegion
   #27a96ed067a594c1
 availableFormats_appendItems/prose-13 Intl.Dates.View.available
   #f56b107e5e365c52
@@ -6006,13 +6006,13 @@ Matching_Skeletons/prose-4 head
   #7d739c95517b07c8
 Matching_Skeletons/requirement-3 Intl.Dates.adjust
   #2f30d39d314b2828
-Matching_Skeletons/requirement-4 Intl.Dates.withFraction
+Matching_Skeletons/requirement-4 Intl.Dates.withFraction; Intl.Dates.Generator.found
   #436a9d8abfa84ff1
 Missing_Skeleton_Fields/data-1 out it is for whoever writes a file, and a reader takes any
   #bbb85fe54eb90728
-Missing_Skeleton_Fields/prose-1 Intl.Dates.Generator.appendMissing; issue uts35-as-icu-finds-it
+Missing_Skeleton_Fields/prose-1 Intl.Dates.Generator.appendOne; issue uts35-as-icu-finds-it
   #efb248702c33b30d
-Missing_Skeleton_Fields/requirement-1 Intl.Dates.Generator.appendMissing
+Missing_Skeleton_Fields/requirement-1 Intl.Dates.Generator.part; Intl.Dates.Generator.bestByText
   #a528854334cd5ce9
 intervalFormats/data-1 out it is for whoever writes a file, and a reader takes any
   #1a66727e5bcbc1a1

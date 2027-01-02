@@ -161,7 +161,7 @@ def CalendarData.intervalByIcu (d : CalendarData) (request : Skeleton) (differen
   let ofTime (s : Skeleton) : Skeleton := s.filter fun f => f.kind.any (!·.isOfDate)
   let (date, time) := (ofDate plain, ofTime plain)
   let (date', time') := (ofDate (forInterval plain), ofTime (forInterval plain))
-  let best (request : Skeleton) : List Item := d.generator.best request { hours := false }
+  let best (request : Skeleton) : List Item := d.generator.bestByIcu request { hours := false }
   let single := best request
   let letter (c : Char) : Field := { letter := c, length := 1 }
   let glue := { d.view with type := "gregorian" }.glue "medium" true

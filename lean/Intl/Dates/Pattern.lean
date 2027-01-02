@@ -35,7 +35,7 @@ def Kind.index (k : Kind) : Nat := Kind.all.idxOf k
 /-- The kinds that belong to a date and not to a time (`#Missing_Skeleton_Fields`). -/
 def Kind.isOfDate (k : Kind) : Bool := [.era, .year, .quarter, .month, .week, .day, .weekday].contains k
 
-/-- What a letter of a pattern stands for. -/
+/-- What a letter of a pattern or of a skeleton stands for, by the table of `#Date_Field_Symbol_Table`. [availableFormats_appendItems/prose-2] -/
 def kindOf (letter : Char) : Option Kind :=
   match letter with
   | 'G' => some .era
@@ -119,7 +119,7 @@ def widthOfWord (length : Nat) : Nat :=
 
 /-- How far two fields of one kind are from each other, as UTS #35 has it (`#Matching_Skeletons`): another width and another letter are small differences, a number in the place of a word is a larger one, and
 what means something else, such as the day of a year for that of a month, the largest. The text has no numbers for them. Here a step of a word's width is more than all of a number's, as CLDR's own tests have it, and
-`b` and `B` are each nearer to `a` than to each other (`#availableFormats_appendItems`). -/
+`b` and `B` are each nearer to `a` than to each other (`#availableFormats_appendItems`). [Matching_Skeletons/1/item-2; Matching_Skeletons/1/item-3/1, 2; Matching_Skeletons/1/item-4/1 to 3; Matching_Skeletons/1/item-5/1, 2; Matching_Skeletons/1/item-6/1, 2] -/
 def distance (a b : Field) : Nat :=
   -- All names of a year in a cycle have one width.
   let hasLetters (f : Field) : Bool := f.isNumber || f.isKind .year
@@ -130,36 +130,5 @@ def distance (a b : Field) : Nat :=
     if a.letter == b.letter then 0 else if isOfItsOwn a.letter || isOfItsOwn b.letter then 4096
     else if a.letter != 'a' && b.letter != 'a' && a.isKind .period then 2 else 1
   other + (if hasLetters a && hasLetters b then steps else 16 * steps) + if a.isNumber == b.isNumber then 0 else 256
-
-/-- The letters of one kind by how much they differ from the first in ICU, in steps of 16. Hours up to 12 and up to 24 differ the most.
-
-After the table `dtTypes` of `dtptngen.cpp` in ICU 78.3:
-https://github.com/unicode-org/icu/blob/21d1eb0f306e1141c10931e914dfc038c06121da/icu4c/source/i18n/dtptngen.cpp#L147-L260 -/
-def variant (letter : Char) : Nat :=
-  if "YqLebKgAZOVXx".toList.contains letter then 1
-  else if "ucv".toList.contains letter then 2
-  else if "rB".toList.contains letter then 3
-  else if letter == 'H' then 10
-  else if letter == 'k' then 11
-  else 0
-
-/-- How wide a word is in the same table, where the letters for zones that aren't names have widths of their own. -/
-def widthByIcu (f : Field) : Nat :=
-  match f.letter with
-  | 'Z' => if f.length < 4 then 1 else if f.length == 4 then 4 else 3
-  | 'V' => if f.length == 1 then 3 else f.length + 2
-  | 'X' | 'x' => if f.length == 1 then 1 else if f.length < 4 then 3 else 4
-  | _ => widthOfWord f.length
-
-/-- The place of a field on ICU's scale, on which close ones can take each other's place: numbers above 0 and words below. 256 and 16 are `DT_NUMERIC` and `DT_DELTA` of `dtptngen_impl.h` in ICU 78.3, and `DateTimeMatcher::set` adds the length of a number:
-https://github.com/unicode-org/icu/blob/21d1eb0f306e1141c10931e914dfc038c06121da/icu4c/source/i18n/dtptngen_impl.h#L95-L100 -/
-def Field.scale (f : Field) : Int :=
-  if f.isNumber then 256 + f.length + 16 * variant f.letter else -(256 + widthByIcu f + 16 * variant f.letter : Int)
-
-/-- How far two fields are from each other in ICU, and so in every engine: letter and width are one number there, so that `zzzz` is nearer to `v` than to `vvvv` (`docs/spec-issues/uts35-as-icu-finds-it.md`).
-
-After `DateTimeMatcher::getDistance`, in lines 2436 to 2462 of the same `dtptngen.cpp`. Asking shows that the two numbers are large enough, and not what they are: with any step from 5 and any number from 3 in the place of 256 no request in our lists of CLDR 48.2 has another pattern.
-Of the requests that have one with a smaller step or other widths, 3,435 were asked on Jan 1 2027, and V8 and JavaScriptCore had the pattern by these numbers for each. -/
-def distanceByIcu (a b : Field) : Nat := (a.scale - b.scale).natAbs
 
 end Intl.Dates

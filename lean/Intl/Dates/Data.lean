@@ -1,4 +1,4 @@
-import Intl.Dates.Generator
+import Intl.Dates.GeneratorByIcu
 import Intl.Regions.Preferences
 
 /-!
@@ -99,7 +99,7 @@ def View.joining (v : View) (length : String) (joined : Joined) : String :=
   (own <|> get "standard").getD "{1} {0}"
 
 /-- How the patterns for a date and for a time are joined in the answer to a request (`#Missing_Skeleton_Fields`, step 3): a time zone alone and a day of the week alone have patterns of their own in `appendItems`, where a
-version has them, and all else is joined by the length of the date. -/
+version has them, and all else is joined by the length of the date. [Missing_Skeleton_Fields/1/item-3/1 to 6] -/
 def View.join (v : View) (joined : Joined) (date time : Skeleton) (ofDate ofTime : List Item) : List Item :=
   let append (request : String) : Option String := v.text? ["dateTimeFormats", "appendItems", .of "appendItem" [("request", request)]]
   let isOnly (s : Skeleton) (k : Kind) : Bool := !s.isEmpty && s.all (·.isKind k)
@@ -110,7 +110,8 @@ def View.join (v : View) (joined : Joined) (date time : Skeleton) (ofDate ofTime
   | none, some pattern => fillPlaces pattern [('0', ofTime), ('1', ofDate)]
   | none, none => fillPlaces (v.joining (glueLength date) joined) [('0', ofTime), ('1', ofDate)]
 
-/-- The patterns by which a request is answered: `availableFormats`, and the times and dates of each length. -/
+/-- The patterns by which a request is answered: `availableFormats` with those of the locale's parents, and the times and dates of each length, whose skeletons are their own fields. Of two with the same skeleton the first one counts, and one that the data have a skeleton for before a style.
+[availableFormats_appendItems/requirement-1/2, prose-13] -/
 def View.available (v : View) (hasStyles : Bool := true) : List Available :=
   -- ICU has the entries of a table by their names in ASCII, and of two patterns that are as close to a request the first one counts.
   let sorted (all : List Element) : List Element := if v.I.asIcu then all.mergeSort fun a b => decide (((a.attribute? "id").getD "") ≤ (b.attribute? "id").getD "") else all
@@ -120,7 +121,10 @@ def View.available (v : View) (hasStyles : Bool := true) : List Available :=
     else none
   let styles := if !hasStyles then [] else ["time", "date"].flatMap fun sort => ["full", "long", "medium", "short"].filterMap fun length =>
     (v.style? sort length).map fun p => let items := readPattern p; { skeleton := fieldsOf items, items : Available }
-  inOrder styles named v.I.asIcu
+  if v.I.asIcu then inOrderOfIcu styles named
+  else (named ++ styles).foldl (init := []) fun all a =>
+    let a := { a with skeleton := a.skeleton.whole }
+    if all.any fun b => b.skeleton == a.skeleton then all else all ++ [a]
 
 /-- What the data calls the fields of a date. -/
 def fieldType : Kind → String

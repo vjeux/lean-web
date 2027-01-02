@@ -39,8 +39,9 @@ def I (asIcu : Bool) : Implementation :=
   Implementation.ofRelease Syntax.latest release (Zones.Database.of { version := "", main := [], backzone := "", zoneTab := "" } { countryOf := fun _ => none }) "es" id {} asIcu
 
 /-- The pattern for a request, by the text and by ICU. -/
-def both (locale request : String) (widths : Widths := {}) : List String :=
-  [false, true].map fun asIcu => writePattern (((I asIcu).calendarData locale "gregory").generator.best (readSkeleton request) widths)
+def both (locale request : String) (widths : Widths := {}) (widthsOfIcu : Widths := { widths with hours := true }) : List String :=
+  let g (asIcu : Bool) : Generator := ((I asIcu).calendarData locale "gregory").generator
+  [(g false).bestByText (readSkeleton request) widths, (g true).bestByIcu (readSkeleton request) widthsOfIcu].map writePattern
 
 /-- spec 017 FR12 (UTS #35 Part 4, `#Matching_Skeletons`; `DIFFERENCES.md`, "Unicode's locale data as every engine reads them"): which pattern is the closest. By the text a width and a letter are small steps, so a zone with its
 whole name has the brackets of the pattern for `vvvv`; ICU counts letter and width together, and `v` is nearer. A day of the week with its whole name has the pattern that the data have for it, though the month asked for is a longer one. -/
@@ -49,38 +50,38 @@ def closest : Bool :=
     both "ja" "yMMMMEEEEd" == ["y年M月d日EEEE", "y年M月d日EEEE"] && both "ja" "yMMMMEd" == ["y年M月d日(E)", "y年M月d日(EEE)"]
 
 /-- spec 017 FR12 (UTS #35 Part 4, `#availableFormats_appendItems`, and `#Matching_Skeletons`): the period of a day is the one that the pattern has, unless another one is asked for by `b` or `B`; in ICU it is always the one that
-is asked for, and that of a request without one is `a`. The numbers of a time have the width that is asked for only where somebody wants that. -/
+is asked for, and that of a request without one is `a`. The numbers of a time have the width that is asked for only where somebody wants that, and all engines want it for the hours. -/
 def periodsAndWidths : Bool :=
-  both "es" "h" == ["h B", "h a"] && both "es" "hh" == ["hh B", "hh a"] && both "es" "hb" == ["h b", "h b"] && both "es" "hmBBBB" == ["h:mm BBBB", "h:mm BBBB"] && both "es" "hh" { hours := false } == ["h B", "h a"] &&
-    both "es" "hhmm" { hours := false, minutes := true } == ["h:mm B", "h:mm a"] && both "es" "mm" == ["m", "m"] && both "es" "mm" { minutes := true } == ["mm", "mm"] && both "es" "hmss" { seconds := true } == ["h:mm:ss a", "h:mm:ss a"]
+  both "es" "h" == ["h B", "h a"] && both "es" "hh" == ["h B", "hh a"] && both "es" "hb" == ["h b", "h b"] && both "es" "hmBBBB" == ["h:mm BBBB", "h:mm BBBB"] && both "es" "hh" { hours := true } {} == ["hh B", "h a"] &&
+    both "es" "hhmm" { minutes := true } { minutes := true } == ["h:mm B", "h:mm a"] && both "es" "mm" == ["m", "m"] && both "es" "mm" { minutes := true } == ["mm", "mm"] && both "es" "hmss" { seconds := true } == ["h:mm:ss a", "h:mm:ss a"]
 
 /-- spec 017 FR12 (UTS #35 Part 4, `#Missing_Skeleton_Fields`, step 3, and `#dateTimeFormat`): a date and a time are joined by the length of the date, for a certain time or for the current one; a zone alone and a day of the week
 alone have patterns of their own by the text, where a version of the data has them, and in ICU they are joined as any other time and date. -/
 def joinedDates : Bool :=
   let text (joined : Joined) (locale request : String) : String :=
     let v := (I false).dates locale "gregory"
-    writePattern ((v.generator true joined).best (readSkeleton request))
+    writePattern ((v.generator true joined).bestByText (readSkeleton request))
   both "es" "MMMMdHm" == ["d' de 'MMMM', a 'H:mm", "d' de 'MMMM', a 'H:mm"] && text .standard "es" "MMMMdHm" == "d' de 'MMMM, H:mm" && text .relative "es" "dH" == "d' a 'HH" && text .relative "es" "MMMMdHm" == "d' de 'MMMM, H:mm" &&
-    both "ja" "dv" == ["d [v]", "d v"] && both "ja" "EH" == ["EEEのHH", "EEE HH"] && both "es" "dv" == ["d; v", "d; v"]
+    both "ja" "dv" == ["d [v]", "d v"] && both "ja" "EH" == ["EのHH", "EEE HH"] && both "es" "dv" == ["d; v", "d; v"]
 
 /-- spec 017 FR12 (UTS #35 Part 4, `#Missing_Skeleton_Fields`, its first and its last part; `DIFFERENCES.md`, "Unicode's locale data as every engine reads them"): what becomes of a field that the closest pattern does not have. By the text each one is put behind
-it by what the data have for it, which is nothing for a period of the day and for a fraction without its second. In ICU one more pattern is put behind it and what this one lacks is lost, and a field for which the data have nothing has a form of the engine's own
+it by itself, by what the data have for it, which is nothing for a period of the day and for a fraction without its second. In ICU one more pattern is put behind it and what this one lacks is lost, and a field for which the data have nothing has a form of the engine's own
 (`fields-without-a-pattern`). Of two patterns that are as close ICU has the first one by the name of its skeleton in ASCII, and not by the order of the file. -/
 def fieldsWithoutAPattern : Bool :=
   let chosen (request : String) : String :=
     let I := Implementation.ofRelease Syntax.latest release (Zones.Database.of { version := "", main := [], backzone := "", zoneTab := "" } { countryOf := fun _ => none }) "es" id { appendElse := "{0} ├{2}: {1}┤", nameOfFraction := some "F14" } true
     writePattern ((I.calendarData "es" "gregory").generator.best (readSkeleton request))
-  both "es" "GME" == ["G' (Month': M) ccc", "G' (Month': M)"] && both "es" "hsS" == ["h B' (Second': s.S)", "h a' (Second': s)"] && both "es" "hmsS" == ["h:mm:ss.S a", "h:mm:ss.S a"] &&
+  both "es" "GME" == ["M ccc", "G' (Month': M)"] && both "es" "hsS" == ["h B' (Second': s.S)", "h a' (Second': s)"] && both "es" "hmsS" == ["h:mm:ss.S a", "h:mm:ss.S a"] &&
     both "es" "Bm" == ["m", "m' (AM/PM': B)"] && both "es" "HS" == ["HH", "HH' (Second': S)"] && ["Bm", "HS", "hsS"].map chosen == ["m' ├AM/PM': B┤", "HH' ├F14': S┤", "h a' (Second': s)"] &&
     both "es" "MMMdd" == ["dd MMM", "d' de 'MMM"]
 
-/-- spec 017 FR12 (UTS #35 Part 4, `#Date_Field_Symbol_Table`, hours, and `#Time_Data`): `j` asks for the hours of a region with their period, `J` without it, and `C` for the first ones of those that are allowed there, with their own
-period. An even number of letters asks for two digits, and more than two for a longer period. -/
+/-- spec 017 FR12 (UTS #35 Part 4, `#Date_Field_Symbol_Table`, hours, and `#Time_Data`): `j` asks for the hours of a region with their period, `J` for the same without it, and `C` for the first ones of those that are allowed there, with
+their own period. An even number of letters asks for two digits, which a locale has only where whoever asks wants it, and more than two for a longer period. -/
 def hoursOfARegion : Bool :=
   let ask (preferred : String) (allowed : List String) (requests : List String) : List String :=
     requests.map fun request => writePattern (((I false).calendarData "es" "gregory").generator.bestInRegion preferred allowed (readSkeleton request))
-  ask "h" ["hB", "h", "H"] ["j", "jjm", "jjjm", "jjjjj", "J", "Jm", "C", "CCCm", "CCCCCC"] == ["h B", "h:mm B", "h:mm BBBB", "h BBBBB", "hh", "h:mm", "h B", "h:mm BBBB", "h BBBBB"] &&
-    ask "H" ["H", "hB"] ["j", "jm", "J", "C", "Cm", "jjjj"] == ["HH", "H:mm", "HH", "HH", "H:mm", "HH"] && ask "h" ["hb", "h"] ["C", "Cm", "j"] == ["h b", "h:mm b", "h B"] && ask "K" [] ["J"] == ["KK"] && ask "h" [] ["d"] == ["d"]
+  ask "h" ["hB", "h", "H"] ["j", "jjm", "jjjm", "jjjjj", "J", "Jm", "C", "CCCm", "CCCCCC"] == ["h B", "h:mm B", "h:mm BBBB", "h BBBBB", "h", "h:mm", "h B", "h:mm BBBB", "h BBBBB"] &&
+    ask "H" ["H", "hB"] ["j", "jm", "J", "C", "Cm", "jjjj"] == ["HH", "H:mm", "HH", "HH", "H:mm", "HH"] && ask "h" ["hb", "h"] ["C", "Cm", "j"] == ["h b", "h:mm b", "h B"] && ask "K" [] ["J"] == ["h"] && ask "h" [] ["d"] == ["d"]
 
 /-- spec 017 FR13 (UTS #35 Part 2, `#locale_display_name_algorithm` and `#Nested_Bracket_Replacement`): brackets inside of the brackets of a name, and what has no name. By the text the name of the language itself has other brackets, too, where
 the pattern has some, and a part without a name has its code; the engines leave the first as it is, and ECMA-402 has nothing for the second. -/

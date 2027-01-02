@@ -7,7 +7,7 @@
 //!   nothing asks for;
 //! * `rbnf/<locale>/<kind>/<set>`: all numbers of a set of rules;
 //! * `decimal/<locale>/<style>`: all numbers of a style, or of a compact form, as `decimal-short`;
-//! * `datetime/patterns/<locale>/<calendar>`: the patterns for all skeletons of a calendar, `datetime/patterns-with-allowed-hours/<locale>/<calendar>`: those for skeletons with `C`, and `datetime/dates/<locale>/<n>`: a date
+//! * `datetime/patterns/<locale>/<calendar>`: the patterns for all skeletons of a calendar, `datetime/patterns-with-allowed-hours/<locale>/<calendar>`: those for skeletons with `C`, `datetime/patterns-without-a-period/<locale>/<calendar>`: those with `J`, and `datetime/dates/<locale>/<n>`: a date
 //!   as a style or a skeleton has it, in the order of the file;
 //! * `segmentation/<script>/<n>`: a text with its grapheme clusters;
 //! * `samples/<kind>/<locale>`: the samples of the plural rules of this locale and of all that share them;
@@ -267,7 +267,12 @@ fn patterns(directory: &Path) -> Result<Vec<Asked>> {
             let (locale, calendar, skeleton) = (row[0], row[1], row[2]);
             let ask = json!({ "ask": "pattern", "locale": locale, "calendar": calendar });
             // The makers of the files have overlooked where a language of India has hours of its own, so what asks for them is a case of its own.
-            let kind = if skeleton.contains('C') { "patterns-with-allowed-hours" } else { "patterns" };
+            // And hours without a period are those up to 24 with another letter there, where the text has those of the locale.
+            let kind = match skeleton {
+                one if one.contains('C') => "patterns-with-allowed-hours",
+                one if one.contains('J') => "patterns-without-a-period",
+                _ => "patterns",
+            };
             found.add(format!("datetime/{kind}/{locale}/{calendar}"), ask, skeleton, &plain(row[3]));
         }
     }

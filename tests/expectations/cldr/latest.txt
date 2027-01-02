@@ -130,6 +130,184 @@ fail (docs/spec-issues/cldr-test-data.md): 1 of 1 are others, such as Cms: `h:mm
   datetime/patterns-with-allowed-hours/gu/buddhist
   datetime/patterns-with-allowed-hours/gu/japanese
 
+fail (docs/spec-issues/cldr-test-data.md): 1 of 1 are others, such as J: `h`, and the file has `hh`
+  datetime/patterns-without-a-period/bn/persian
+  datetime/patterns-without-a-period/chr/hebrew
+  datetime/patterns-without-a-period/el/buddhist
+  datetime/patterns-without-a-period/en/ethiopic
+  datetime/patterns-without-a-period/kok_Deva/persian
+  datetime/patterns-without-a-period/ml/buddhist
+  datetime/patterns-without-a-period/pa_Guru/japanese
+  datetime/patterns-without-a-period/qu/persian
+  datetime/patterns-without-a-period/root/islamic-rgsa
+  datetime/patterns-without-a-period/sd/dangi
+  datetime/patterns-without-a-period/sd_Arab/islamic
+  datetime/patterns-without-a-period/te/indian
+  datetime/patterns-without-a-period/ur/ethiopic
+
+fail (docs/spec-issues/cldr-test-data.md): 1 of 1 are others, such as JJ: `h`, and the file has `hh`
+  datetime/patterns-without-a-period/chr/chinese
+  datetime/patterns-without-a-period/fil/chinese
+  datetime/patterns-without-a-period/gu/coptic
+  datetime/patterns-without-a-period/kn/hebrew
+  datetime/patterns-without-a-period/kok/dangi
+  datetime/patterns-without-a-period/kok/hebrew
+  datetime/patterns-without-a-period/kok_Deva/gregorian
+  datetime/patterns-without-a-period/ml/hebrew
+  datetime/patterns-without-a-period/mr/japanese
+  datetime/patterns-without-a-period/or/dangi
+  datetime/patterns-without-a-period/te/buddhist
+  datetime/patterns-without-a-period/ur/buddhist
+
+fail (docs/spec-issues/cldr-test-data.md): 1 of 1 are others, such as JJJ: `h`, and the file has `hh`
+  datetime/patterns-without-a-period/ak/roc
+  datetime/patterns-without-a-period/as/roc
+  datetime/patterns-without-a-period/en/hebrew
+  datetime/patterns-without-a-period/gu/roc
+  datetime/patterns-without-a-period/hi/dangi
+  datetime/patterns-without-a-period/hi/indian
+  datetime/patterns-without-a-period/hi_Latn/hebrew
+  datetime/patterns-without-a-period/kn/buddhist
+  datetime/patterns-without-a-period/kok_Deva/islamic
+  datetime/patterns-without-a-period/mr/hebrew
+  datetime/patterns-without-a-period/ms/gregorian
+  datetime/patterns-without-a-period/or/chinese
+  datetime/patterns-without-a-period/so/coptic
+  datetime/patterns-without-a-period/sq/islamic-rgsa
+  datetime/patterns-without-a-period/ta/islamic-umalqura
+  datetime/patterns-without-a-period/te/hebrew
+  datetime/patterns-without-a-period/ur/dangi
+  datetime/patterns-without-a-period/ur/indian
+
+fail (docs/spec-issues/cldr-test-data.md): 1 of 1 are others, such as JJJJ: `h`, and the file has `hh`
+  datetime/patterns-without-a-period/el/hebrew
+  datetime/patterns-without-a-period/en/buddhist
+  datetime/patterns-without-a-period/fil/japanese
+  datetime/patterns-without-a-period/kn/indian
+  datetime/patterns-without-a-period/kok_Deva/islamic-rgsa
+  datetime/patterns-without-a-period/ml/indian
+  datetime/patterns-without-a-period/or/hebrew
+  datetime/patterns-without-a-period/pa/japanese
+  datetime/patterns-without-a-period/pa_Guru/dangi
+  datetime/patterns-without-a-period/pa_Guru/ethiopic
+  datetime/patterns-without-a-period/pa_Guru/hebrew
+  datetime/patterns-without-a-period/qu/islamic-civil
+  datetime/patterns-without-a-period/qu/islamic-tbla
+  datetime/patterns-without-a-period/root/persian
+  datetime/patterns-without-a-period/sd/japanese
+  datetime/patterns-without-a-period/sd_Arab/islamic-tbla
+  datetime/patterns-without-a-period/so/islamic-tbla
+  datetime/patterns-without-a-period/so/roc
+  datetime/patterns-without-a-period/ta/chinese
+  datetime/patterns-without-a-period/ur/chinese
+
+fail (docs/spec-issues/cldr-test-data.md): 1 of 1 are others, such as JJJJJ: `h`, and the file has `hh`
+  datetime/patterns-without-a-period/as/islamic-civil
+  datetime/patterns-without-a-period/as/islamic-rgsa
+  datetime/patterns-without-a-period/as/islamic-tbla
+  datetime/patterns-without-a-period/chr/ethiopic
+  datetime/patterns-without-a-period/fil/dangi
+  datetime/patterns-without-a-period/fil/ethiopic
+  datetime/patterns-without-a-period/hi_Latn/indian
+  datetime/patterns-without-a-period/kn/japanese
+  datetime/patterns-without-a-period/kok/buddhist
+  datetime/patterns-without-a-period/kok/chinese
+  datetime/patterns-without-a-period/or/japanese
+  datetime/patterns-without-a-period/pa/dangi
+  datetime/patterns-without-a-period/pa_Guru/chinese
+  datetime/patterns-without-a-period/root/gregorian
+  datetime/patterns-without-a-period/ta/dangi
+
+fail (docs/spec-issues/cldr-test-data.md): 1 of 1 are others, such as JJJJJJ: `h`, and the file has `hh`
+  datetime/patterns-without-a-period/bn/islamic-rgsa
+  datetime/patterns-without-a-period/hi_Latn/chinese
+  datetime/patterns-without-a-period/kn/islamic-umalqura
+  datetime/patterns-without-a-period/kok/islamic-umalqura
+  datetime/patterns-without-a-period/ml/dangi
+  datetime/patterns-without-a-period/ms/persian
+  datetime/patterns-without-a-period/root/coptic
+  datetime/patterns-without-a-period/sd/chinese
+  datetime/patterns-without-a-period/sd_Arab/gregorian
+  datetime/patterns-without-a-period/sd_Arab/islamic-rgsa
+  datetime/patterns-without-a-period/sq/coptic
+  datetime/patterns-without-a-period/ta/buddhist
+
+fail (docs/spec-issues/cldr-test-data.md): 1 of 1 are others, such as JJJJJJm: `h:mm`, and the file has `h-mm`
+  datetime/patterns-without-a-period/mr/islamic-tbla
+
+fail (docs/spec-issues/cldr-test-data.md): 1 of 1 are others, such as JJJJJJm: `h:mm`, and the file has `hh:mm`
+  datetime/patterns-without-a-period/am/hebrew
+  datetime/patterns-without-a-period/el/islamic-civil
+  datetime/patterns-without-a-period/pa_Guru/islamic-civil
+
+fail (docs/spec-issues/cldr-test-data.md): 1 of 1 are others, such as JJJJJm: `h:mm`, and the file has `hh:mm`
+  datetime/patterns-without-a-period/en/islamic-tbla
+  datetime/patterns-without-a-period/kok_Deva/hebrew
+  datetime/patterns-without-a-period/ms/buddhist
+
+fail (docs/spec-issues/cldr-test-data.md): 1 of 1 are others, such as JJJJm: `h:mm`, and the file has `h-mm`
+  datetime/patterns-without-a-period/mr/islamic-rgsa
+  datetime/patterns-without-a-period/mr/persian
+
+fail (docs/spec-issues/cldr-test-data.md): 1 of 1 are others, such as JJJJm: `h:mm`, and the file has `hh:mm`
+  datetime/patterns-without-a-period/ar/islamic
+  datetime/patterns-without-a-period/hi_Latn/persian
+  datetime/patterns-without-a-period/kn/islamic-civil
+  datetime/patterns-without-a-period/kn/roc
+  datetime/patterns-without-a-period/ko/ethiopic
+  datetime/patterns-without-a-period/ko/islamic-umalqura
+  datetime/patterns-without-a-period/kok_Deva/ethiopic
+  datetime/patterns-without-a-period/root/buddhist
+  datetime/patterns-without-a-period/sd_Arab/hebrew
+  datetime/patterns-without-a-period/te/islamic-tbla
+
+fail (docs/spec-issues/cldr-test-data.md): 1 of 1 are others, such as JJJm: `h:mm`, and the file has `hh:mm`
+  datetime/patterns-without-a-period/as/buddhist
+  datetime/patterns-without-a-period/bn/chinese
+  datetime/patterns-without-a-period/el/roc
+  datetime/patterns-without-a-period/km/dangi
+  datetime/patterns-without-a-period/kn/gregorian
+  datetime/patterns-without-a-period/kok_Deva/islamic-umalqura
+  datetime/patterns-without-a-period/so/indian
+  datetime/patterns-without-a-period/sq/dangi
+  datetime/patterns-without-a-period/ta/islamic-rgsa
+
+fail (docs/spec-issues/cldr-test-data.md): 1 of 1 are others, such as JJm: `h:mm`, and the file has `hh:mm`
+  datetime/patterns-without-a-period/as/japanese
+  datetime/patterns-without-a-period/el/gregorian
+  datetime/patterns-without-a-period/fil/islamic-tbla
+  datetime/patterns-without-a-period/fil/persian
+  datetime/patterns-without-a-period/ml/coptic
+  datetime/patterns-without-a-period/pa/islamic-tbla
+  datetime/patterns-without-a-period/pa/persian
+  datetime/patterns-without-a-period/qu/indian
+  datetime/patterns-without-a-period/root/japanese
+  datetime/patterns-without-a-period/sd/islamic-tbla
+  datetime/patterns-without-a-period/sd/persian
+
+fail (docs/spec-issues/cldr-test-data.md): 1 of 1 are others, such as Jm: `h:mm`, and the file has `hh:mm`
+  datetime/patterns-without-a-period/ak/dangi
+  datetime/patterns-without-a-period/am/ethiopic
+  datetime/patterns-without-a-period/as/dangi
+  datetime/patterns-without-a-period/bn/islamic-umalqura
+  datetime/patterns-without-a-period/km/japanese
+  datetime/patterns-without-a-period/pa_Guru/gregorian
+  datetime/patterns-without-a-period/sd_Arab/ethiopic
+  datetime/patterns-without-a-period/sd_Arab/islamic-umalqura
+
+fail (docs/spec-issues/cldr-test-data.md): 12 of 12 are others, such as J: `h`, and the file has `hh`
+  datetime/patterns-without-a-period/ar/buddhist
+  datetime/patterns-without-a-period/ar/chinese
+  datetime/patterns-without-a-period/ar/gregorian
+  datetime/patterns-without-a-period/ar/japanese
+  datetime/patterns-without-a-period/en_US/buddhist
+  datetime/patterns-without-a-period/en_US/chinese
+  datetime/patterns-without-a-period/en_US/gregorian
+  datetime/patterns-without-a-period/en_US/japanese
+
+fail (docs/spec-issues/cldr-test-data.md): 12 of 12 are others, such as J: `h時`, and the file has `hh時`
+  datetime/patterns-without-a-period/zh_Hant_TW/chinese
+
 fail (docs/spec-issues/cldr-test-data.md): 2 of 2 are others, such as C: `B h`, and the file has `h a`
   datetime/patterns-with-allowed-hours/hi/roc
   datetime/patterns-with-allowed-hours/ml/islamic
@@ -169,10 +347,114 @@ fail (docs/spec-issues/cldr-test-data.md): 2 of 2 are others, such as Cms: `h:mm
   datetime/patterns-with-allowed-hours/te/chinese
   datetime/patterns-with-allowed-hours/te/gregorian
 
+fail (docs/spec-issues/cldr-test-data.md): 2 of 2 are others, such as J: `h`, and the file has `hh`
+  datetime/patterns-without-a-period/as/gregorian
+  datetime/patterns-without-a-period/el/chinese
+  datetime/patterns-without-a-period/fil/indian
+  datetime/patterns-without-a-period/mr/islamic-umalqura
+  datetime/patterns-without-a-period/or/buddhist
+  datetime/patterns-without-a-period/qu/coptic
+  datetime/patterns-without-a-period/root/islamic-tbla
+  datetime/patterns-without-a-period/so/islamic
+  datetime/patterns-without-a-period/ta/ethiopic
+  datetime/patterns-without-a-period/ta/indian
+  datetime/patterns-without-a-period/te/ethiopic
+  datetime/patterns-without-a-period/ur/hebrew
+  datetime/patterns-without-a-period/yue_Hant/dangi
+
+fail (docs/spec-issues/cldr-test-data.md): 2 of 2 are others, such as JJ: `h`, and the file has `hh`
+  datetime/patterns-without-a-period/as/persian
+  datetime/patterns-without-a-period/bn/islamic-civil
+  datetime/patterns-without-a-period/bn/roc
+  datetime/patterns-without-a-period/chr/buddhist
+  datetime/patterns-without-a-period/ml/islamic-umalqura
+  datetime/patterns-without-a-period/or/indian
+  datetime/patterns-without-a-period/sq/islamic
+  datetime/patterns-without-a-period/yue_Hant/chinese
+
+fail (docs/spec-issues/cldr-test-data.md): 2 of 2 are others, such as JJJ: `h`, and the file has `hh`
+  datetime/patterns-without-a-period/ak/islamic-tbla
+  datetime/patterns-without-a-period/ar/dangi
+  datetime/patterns-without-a-period/gu/islamic-civil
+  datetime/patterns-without-a-period/hi_Latn/islamic-umalqura
+  datetime/patterns-without-a-period/ms/islamic-rgsa
+  datetime/patterns-without-a-period/ms/roc
+  datetime/patterns-without-a-period/pa/ethiopic
+  datetime/patterns-without-a-period/qu/islamic
+
+fail (docs/spec-issues/cldr-test-data.md): 2 of 2 are others, such as JJJJ: `h`, and the file has `hh`
+  datetime/patterns-without-a-period/bn/gregorian
+  datetime/patterns-without-a-period/hi_Latn/buddhist
+  datetime/patterns-without-a-period/pa/chinese
+  datetime/patterns-without-a-period/so/islamic-civil
+  datetime/patterns-without-a-period/te/chinese
+
+fail (docs/spec-issues/cldr-test-data.md): 2 of 2 are others, such as JJJJJJm: `h:mm`, and the file has `hh:mm`
+  datetime/patterns-without-a-period/ak/japanese
+  datetime/patterns-without-a-period/bn/hebrew
+  datetime/patterns-without-a-period/en/islamic
+  datetime/patterns-without-a-period/gu/dangi
+  datetime/patterns-without-a-period/hi_Latn/islamic-rgsa
+  datetime/patterns-without-a-period/hi_Latn/islamic-tbla
+  datetime/patterns-without-a-period/kok/islamic-civil
+  datetime/patterns-without-a-period/kok_Deva/indian
+  datetime/patterns-without-a-period/or/gregorian
+  datetime/patterns-without-a-period/ta/islamic-tbla
+  datetime/patterns-without-a-period/te/islamic-rgsa
+  datetime/patterns-without-a-period/ur/islamic-rgsa
+
+fail (docs/spec-issues/cldr-test-data.md): 2 of 2 are others, such as JJJJJm: `h:mm`, and the file has `hh:mm`
+  datetime/patterns-without-a-period/en/persian
+  datetime/patterns-without-a-period/fil/islamic
+  datetime/patterns-without-a-period/hi/persian
+  datetime/patterns-without-a-period/hi_Latn/islamic
+  datetime/patterns-without-a-period/kok/roc
+  datetime/patterns-without-a-period/pa/islamic
+  datetime/patterns-without-a-period/sd/islamic
+  datetime/patterns-without-a-period/sq/buddhist
+  datetime/patterns-without-a-period/ta/persian
+  datetime/patterns-without-a-period/ur/persian
+
+fail (docs/spec-issues/cldr-test-data.md): 2 of 2 are others, such as JJJJm: `h:mm`, and the file has `hh:mm`
+  datetime/patterns-without-a-period/ar/islamic-tbla
+  datetime/patterns-without-a-period/el/coptic
+  datetime/patterns-without-a-period/ko/hebrew
+  datetime/patterns-without-a-period/ko/indian
+  datetime/patterns-without-a-period/kok/coptic
+  datetime/patterns-without-a-period/so/islamic-umalqura
+
+fail (docs/spec-issues/cldr-test-data.md): 2 of 2 are others, such as JJJm: `h:mm`, and the file has `hh:mm`
+  datetime/patterns-without-a-period/ar/persian
+  datetime/patterns-without-a-period/ms/dangi
+  datetime/patterns-without-a-period/te/islamic
+  datetime/patterns-without-a-period/ur/islamic
+
+fail (docs/spec-issues/cldr-test-data.md): 2 of 2 are others, such as JJm: `h:mm`, and the file has `h-mm`
+  datetime/patterns-without-a-period/mr/islamic
+
+fail (docs/spec-issues/cldr-test-data.md): 2 of 2 are others, such as JJm: `h:mm`, and the file has `hh:mm`
+  datetime/patterns-without-a-period/pa_Guru/roc
+
 fail (docs/spec-issues/cldr-test-data.md): 3 of 3 are others, such as Cms: `B h:mm:ss`, and the file has `h:mm:ss a`
   datetime/patterns-with-allowed-hours/ml/japanese
   datetime/patterns-with-allowed-hours/pa/japanese
   datetime/patterns-with-allowed-hours/ta/gregorian
+
+fail (docs/spec-issues/cldr-test-data.md): 3 of 3 are others, such as J: `h`, and the file has `hh`
+  datetime/patterns-without-a-period/hi_Latn/ethiopic
+
+fail (docs/spec-issues/cldr-test-data.md): 3 of 3 are others, such as JJJJJJm: `h:mm`, and the file has `hh:mm`
+  datetime/patterns-without-a-period/ml/gregorian
+  datetime/patterns-without-a-period/ml/roc
+  datetime/patterns-without-a-period/or/coptic
+
+fail (docs/spec-issues/cldr-test-data.md): 3 of 3 are others, such as JJJJJm: `h:mm`, and the file has `hh:mm`
+  datetime/patterns-without-a-period/en/islamic-rgsa
+  datetime/patterns-without-a-period/hi/islamic-tbla
+  datetime/patterns-without-a-period/or/roc
+
+fail (docs/spec-issues/cldr-test-data.md): 4 of 4 are others, such as JJJJJJm: `h:mm`, and the file has `hh:mm`
+  datetime/patterns-without-a-period/km/buddhist
 
 fail (docs/spec-issues/cldr-test-data.md): 5 of 5 are others, such as 0.0: `[0E0]`, and the file has `0E0`
   decimal/gu/scientific
@@ -186,6 +468,14 @@ fail (docs/spec-issues/cldr-test-data.md): 5 of 5 are others, such as 0.0: `[०
 fail (docs/spec-issues/cldr-test-data.md): 5 of 5 are others, such as 0.0: `nothing`, and the file has `0E0`
   decimal/lo/scientific
   decimal/si/scientific
+
+fail (docs/spec-issues/cldr-test-data.md): 6 of 12 are others, such as JJJJJJm: `h:mm`, and the file has `hh:mm`
+  datetime/patterns-without-a-period/ko/buddhist
+  datetime/patterns-without-a-period/ko/chinese
+  datetime/patterns-without-a-period/ko/gregorian
+  datetime/patterns-without-a-period/ko/japanese
+  datetime/patterns-without-a-period/zh_Hant_TW/gregorian
+  datetime/patterns-without-a-period/zh_Hant_TW/japanese
 
 fail (docs/spec-issues/cldr-test-data.md): most: `qaa-Cyrl-CH`, and the file has `nothing`
   localeIdentifiers/likely/qaa-Cyrl-CH

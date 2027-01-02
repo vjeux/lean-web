@@ -128,7 +128,9 @@ def isTwelve? (items : List Item) : Option Bool := ((fieldsOf items).find? (·.i
 /-- A pattern of the data with the hours that are asked for: the pattern itself, or the one for its fields with the other hours. These are as wide as in the pattern, where the engine keeps their width. -/
 def withHoursOf (d : CalendarData) (isTwelve : Bool) (items : List Item) : List Item :=
   if (isTwelve? items).all (· == isTwelve) then items
-  else d.generator.best (withCycle ((fieldsOf items).filter fun f => !f.isKind .period) isTwelve) { hours := d.keepsWidthOfHours }
+  else
+    let request := withCycle ((fieldsOf items).filter fun f => !f.isKind .period) isTwelve
+    if d.generator.asIcu then d.generator.bestByIcu request { hours := d.keepsWidthOfHours } else d.generator.bestByText request
 
 /-- The pattern of a date style and of a time style. -/
 def ofDate (d : CalendarData) (style : String) : List Item := readPattern ((d.view.style? "date" style).getD "y-MM-dd")

@@ -1,17 +1,12 @@
 import Intl.Dates.Pattern
 import Intl.Locales
+import Unicode.Gen.Editions
 
 /-!
 # The pattern for a request
 
-Which pattern a locale has for the fields that somebody asks for, by the algorithm of UTS #35 Part 4 (`#availableFormats_appendItems`): the closest skeleton that the data has,
-adjusted to the request; a date and a time that are found one by one and joined; and fields that no pattern has, put behind it.
-
-What the text leaves open is as ICU has it, whose `DateTimePatternGenerator` the engines use: which of two patterns is taken that are as close, and in which order missing fields come.
-
-This module is of Dec 30 2026, and nobody wrote down then what of it came from ICU's source and what from the answers of the engines. On Jan 2 2027 all that is for ICU alone here was compared with `dtptngen.cpp` of ICU 78.3, function by function, and
-follows it since then; each place names its function and its lines:
-https://github.com/unicode-org/icu/blob/21d1eb0f306e1141c10931e914dfc038c06121da/icu4c/source/i18n/dtptngen.cpp
+Which pattern a locale has for the fields that somebody asks for, by UTS #35 Part 4, `#availableFormats_appendItems`, `#Matching_Skeletons` and `#Missing_Skeleton_Fields`, written from their sentences on Jan 2 2027: the closest skeleton that the data have, adjusted to the request; a date and a time that are found one by
+one and joined; and fields that no pattern has, put behind it. The numbers in brackets are those of the sentences that each definition does, as `spec-data/uts35/49/marks.txt` counts them. What ICU does otherwise, and with it every engine, is `Intl.Dates.GeneratorByIcu`.
 -/
 
 namespace Intl.Dates
@@ -22,18 +17,18 @@ open Data (Path Step Element)
 structure Available where
   skeleton : Skeleton
   items : List Item
-  /-- Whether the data has the skeleton, and not only the pattern. -/
+  /-- Whether the data have the skeleton for it, and not the pattern alone, as those of the styles. -/
   isNamed : Bool := false
-deriving Repr, Inhabited
+deriving Repr, Inhabited, BEq
 
-/-- What a locale has for a calendar, as `Generator.best` needs it. -/
+/-- What a locale has for a calendar. -/
 structure Generator where
-  /-- Whether the closest pattern is found and adjusted as ICU does it, where the text has another rule. -/
+  /-- Whether requests are answered as ICU does it (`Intl.Dates.GeneratorByIcu`). -/
   asIcu : Bool := false
   available : List Available
   /-- What puts a missing field behind a pattern, by the name of its request. -/
   append : String → Option String
-  /-- What does so where the data have nothing for a field, which are periods of the day and fractions of a second; `none` by the text, which has nothing for them either. -/
+  /-- What does so where the data have nothing for a field, in ICU. -/
   appendElse : Option String := none
   /-- The name of a field, as `append` takes it for `{2}`. -/
   nameOf : Kind → String
@@ -42,7 +37,7 @@ structure Generator where
   /-- What stands between the seconds and their fraction. -/
   decimal : String
 
-/-- What the data calls the request for a field. -/
+/-- What the data call the request for a field. They have nothing for a period of the day and for a fraction. -/
 def requestName : Kind → String
   | .era => "Era"
   | .year => "Year"
@@ -58,16 +53,14 @@ def requestName : Kind → String
   | .fraction => "Fraction"
   | .zone => "Timezone"
 
-/-- A skeleton as it is matched: of two fields of a kind the last one counts, as in `r(U)`, a year with its number and its name in a cycle; hours up to 12 have a period of the day, hours up to 24 have none, and a fraction behind minutes has
-seconds (`DateTimeMatcher::set` of `dtptngen.cpp`, lines 2333 to 2422). -/
+/-- A skeleton as it is matched, with one field of each kind, for two of a kind are no skeleton. Hours up to 12 have a period of the day, which is `a` where the skeleton says none, and hours up to 24 have none, so that one is left out. Of two fields of a kind the last one counts here, as in `r(U)`, a
+year with its number and its name in a cycle. [availableFormats_appendItems/prose-4, requirement-6/1, 2, requirement-8] -/
 def Skeleton.whole (s : Skeleton) : Skeleton :=
   let s : Skeleton := s.reverse.foldl (init := []) fun all f => if f.kind.isSome && all.any fun g => g.kind == f.kind then all else f :: all
-  let isTwelve := (s.find .hour).map fun f => f.letter == 'h' || f.letter == 'K'
-  let s := match isTwelve with
-    | some true => if (s.find .period).isNone then s ++ [{ letter := 'a', length := 1 }] else s
-    | some false => s.filter fun f => !f.isKind .period
-    | none => s
-  if (s.find .minute).isSome && (s.find .fraction).isSome && (s.find .second).isNone then s ++ [{ letter := 's', length := 1 }] else s
+  match (s.find .hour).map fun f => f.letter == 'h' || f.letter == 'K' with
+  | some true => if (s.find .period).isNone then s ++ [{ letter := 'a', length := 1 }] else s
+  | some false => s.filter fun f => !f.isKind .period
+  | none => s
 
 /-! ## Finding the closest one -/
 
@@ -76,44 +69,78 @@ structure Match where
   found : Available
   distance : Nat
   missing : List Kind
-deriving Inhabited
+deriving Inhabited, Repr
 
-/-- How an available pattern fits a request; `none` when it has a field that nobody asked for. -/
-def matchOf (distance : Field → Field → Nat) (request : Skeleton) (a : Available) : Option Match :=
+/-- How an available pattern fits a request, by the distance of their fields of each kind, in whatever order these stand: `none` when it has a field that nobody asked for, and with those that it lacks beside it. A fraction lacks nowhere if seconds are asked for, for it is put behind these.
+[Matching_Skeletons/1/item-2; Matching_Skeletons/1/item-7/1; Matching_Skeletons/1/item-8/1, 2; availableFormats_appendItems/prose-1/1 to 3; availableFormats_appendItems/prose-3] -/
+def matchOf (request : Skeleton) (a : Available) : Option Match :=
   let kinds := a.skeleton.filterMap (·.kind)
   if kinds.any fun k => (request.find k).isNone then none
   else
     let distance := (kinds.filterMap fun k => do some (distance (← request.find k) (← a.skeleton.find k))).sum
-    some { found := a, distance, missing := (request.filterMap (·.kind)).filter (!kinds.contains ·) }
+    let isPutBehind (k : Kind) : Bool := k == .fraction && (request.find .second).isSome
+    some { found := a, distance, missing := (request.filterMap (·.kind)).filter fun k => !kinds.contains k && !isPutBehind k }
 
-/-- A set of fields as a number that is larger the later the last field is. -/
-def weightOf (kinds : List Kind) : Nat := (kinds.map fun k => 2 ^ k.index).sum
+/-- The place of a field in the order of `#Missing_Skeleton_Fields`, those of a date and then those of a time. The text has no fraction there, which stands here behind its second. [Missing_Skeleton_Fields/1/item-1/1 to 3] -/
+def Kind.rank : Kind → Nat := [Kind.year, .month, .day, .era, .week, .quarter, .weekday, .hour, .minute, .second, .fraction, .period, .zone].idxOf
 
-/-- Is a match better than an earlier one: with fewer missing fields, then closer, then with those missing that come late? -/
-def Match.isBetter (a b : Match) : Bool :=
-  if a.missing.length != b.missing.length then a.missing.length < b.missing.length
-  else if a.distance != b.distance then a.distance < b.distance
-  else weightOf b.missing < weightOf a.missing
+/-- The places of the fields that a match has of the request. -/
+def Match.ranks (m : Match) : List Nat := (m.found.skeleton.filterMap fun f => f.kind.map (·.rank)).mergeSort
+
+/-- Whether some numbers come before others, by the first one in which they differ. -/
+def comesFirst : List Nat → List Nat → Bool
+  | a :: as, b :: bs => a < b || a == b && comesFirst as bs
+  | _, _ => false
 
 /-- How far the fields of a request are from those of a pattern, each by itself, from the smallest unit. -/
 def Available.byUnits (request : Skeleton) (a : Available) : List Nat :=
   Kind.all.reverse.map fun k => ((request.find k).bind fun r => (a.skeleton.find k).map (distance r)).getD 0
 
-/-- The closest pattern for a request. Of two that are as close the text takes none: here it is the one that is closer in the smallest unit in which they are not as close, as CLDR's own tests have it, and in ICU the first
-one in its own order (`getBestRaw` of `dtptngen.cpp`, lines 1637 to 1682, and `inOrder`). -/
-def Generator.closest (g : Generator) (request : Skeleton) : Option Match :=
-  g.available.foldl (init := none) fun best a => match matchOf (if g.asIcu then distanceByIcu else distance) request a, best with
+/-- Whether a match is better than another one: with more of the fields; then closer; then by the first field in the order of the text that one of them alone has, as `HB` and not `Hv` for `HBv`. Of two that are as close with the same fields the text takes none. Here it is the
+one that is closer in the smallest unit in which they are not as close, as CLDR's own tests have it. [Missing_Skeleton_Fields/1/item-2/2 to 4] -/
+def Match.isBetter (request : Skeleton) (a b : Match) : Bool :=
+  if a.missing.length != b.missing.length then a.missing.length < b.missing.length
+  else if a.distance != b.distance then a.distance < b.distance
+  else if a.ranks != b.ranks then comesFirst a.ranks b.ranks
+  else a.found.byUnits request < b.found.byUnits request
+
+/-- The best of some patterns for a request, and the first one of those that are as good. -/
+def bestOf (request : Skeleton) (all : List Available) : Option Match :=
+  all.foldl (init := none) fun best a => match matchOf request a, best with
     | none, best => best
     | some m, none => some m
-    | some m, some best =>
-      let isFirst := m.isBetter best || !g.asIcu && !best.isBetter m && decide (m.found.byUnits request < best.found.byUnits request)
-      if isFirst then some m else some best
+    | some m, some best => if m.isBetter request best then some m else some best
+
+/-- Whether the pattern of something has a field of a kind. -/
+def Available.has (a : Available) (k : Kind) : Bool := (fieldsOf a.items).any (·.isKind k)
+
+/-- Whether a request for a year is one for its era, too: in a calendar such as the Japanese one, whose patterns of the data with a year all have an era. [availableFormats_appendItems/requirement-2/1, 2] -/
+def Generator.needsEra (g : Generator) (request : Skeleton) : Bool :=
+  let ofYears := g.available.filter fun a => a.isNamed && a.has .year
+  (request.find .year).isSome && (request.find .era).isNone && !ofYears.isEmpty && ofYears.all (·.has .era)
+
+/-- The best of some patterns for a request, where a field that none of them has alone stands for itself, as in CLDR's own tests. -/
+def bestWithFields (request : Skeleton) (all : List Available) : Option Match :=
+  let isAlone (f : Field) : Bool := f.kind.any fun k => !all.any fun a => a.skeleton.length == 1 && a.skeleton.any (·.isKind k)
+  bestOf request (all ++ (request.filter isAlone).map fun f => { skeleton := [f], items := [.field f] })
+
+/-- The closest pattern for a request, of those that the data have for skeletons and of the styles. Where its year needs an era, it is one for the same fields whose pattern has the era, and otherwise the closest one for them and an era.
+[availableFormats_appendItems/requirement-1/1 to 4, requirement-2/2] -/
+def Generator.closest (g : Generator) (request : Skeleton) : Option Match :=
+  if g.needsEra request then
+    let all := g.available.filter fun a => !a.has .year || a.has .era
+    let era : Field := { letter := 'G', length := 1 }
+    let withEra (a : Available) : Available := if a.has .year && (a.skeleton.find .era).isNone then { a with skeleton := era :: a.skeleton } else a
+    match bestOf request all with
+    | some { found, distance, missing := [] } => some { found, distance, missing := [] }
+    | _ => bestWithFields (era :: request) (all.map withEra)
+  else bestWithFields request g.available
 
 /-! ## Adjusting it -/
 
-/-- Which numbers of a time are as wide as a request has them, and not as the locale writes them, which the text leaves to whoever asks (`#Matching_Skeletons`). In ICU, as the engines ask it, these are the hours alone. -/
+/-- Which numbers of a time are as wide as a request has them, and not as the locale writes them: none, unless whoever asks wants that. [Matching_Skeletons/2/item-3/1, 2] -/
 structure Widths where
-  hours : Bool := true
+  hours : Bool := false
   minutes : Bool := false
   seconds : Bool := false
 deriving DecidableEq, Repr, Inhabited
@@ -125,22 +152,20 @@ def Widths.has (w : Widths) : Kind → Bool
   | .second => w.seconds
   | _ => true
 
-/-- A pattern whose fields are as wide as the request asks for (`#Matching_Skeletons`). A field keeps its width where the data has the skeleton of the pattern and this field has the width there that
-is asked for, or is a number there and a word in the pattern or the other way, and where a number would become a word or a word a number. A period of the day is the one that the pattern has, unless the request has
-`b` or `B` (`#availableFormats_appendItems`); in ICU it is always that of the request, and a short day of the week has three letters there before it is compared (`adjustFieldTypes` of `dtptngen.cpp`, lines 1684 to 1804). -/
-def adjust (asIcu : Bool) (widths : Widths) (request : Skeleton) (a : Available) : List Item :=
+/-- A pattern whose fields are as wide as a request has them. A field keeps its width where that of the skeleton in the data is the one that is asked for, as the whole name of a month of Hebrew has, which is there for a short one; and where a word would become a number or a number a word: of `y年M月`, which is
+there for `yMMM`, `M` stays for `yMMMM`. The letter is that of the pattern for a month, a day of the week and an hour, and for a year but for that of weeks; and for a period of the day, unless the request has `b` or `B`. `E`, `EE` and `EEE` are one width, which has three letters with `c` and `e`.
+[Matching_Skeletons/prose-1; Matching_Skeletons/requirement-1/1, 2; Matching_Skeletons/2/item-1/1, 2; Matching_Skeletons/2/item-2/1, 2; Matching_Skeletons/2/item-3/1; Matching_Skeletons/requirement-2; Matching_Skeletons/requirement-3/1 to 3; availableFormats_appendItems/prose-11; availableFormats_appendItems/table-1] -/
+def adjust (widths : Widths) (request : Skeleton) (a : Available) : List Item :=
   a.items.map fun
     | .literal t => .literal t
     | .field f => match f.kind.bind fun k => (request.find k).map (k, ·) with
       | none => .field f
       | some (k, r) =>
-        let wanted := if r.letter == 'E' && r.length < 3 then 3 else r.length
-        let ofData := (a.skeleton.find k).filter fun _ => a.isNamed
-        let keeps := !widths.has k || ofData.any fun s => s.length == (if asIcu then wanted else r.length) || !asIcu && s.isNumber != f.isNumber || f.isNumber != r.isNumber
-        let isOwn := [.hour, .month, .weekday].contains k || k == .year && r.letter != 'Y' || k == .period && r.letter == 'a' && !asIcu
-        .field { letter := if isOwn then f.letter else r.letter, length := if keeps then f.length else wanted }
+        let keeps := !widths.has k || f.isNumber != r.isNumber || (a.skeleton.find k).any fun s => s.length == r.length || s.isNumber != f.isNumber
+        let isOfPattern := [.hour, .month, .weekday].contains k || k == .year && r.letter != 'Y' || k == .period && r.letter == 'a'
+        .field { letter := if isOfPattern then f.letter else r.letter, length := if keeps then f.length else if r.letter == 'E' && r.length < 3 then 3 else r.length }
 
-/-- A pattern with a fraction behind its seconds. -/
+/-- A pattern with a fraction behind its seconds, and the decimal separator of the locale between them. [Matching_Skeletons/requirement-4; Matching_Skeletons/1/item-7/2] -/
 def withFraction (decimal : String) (fraction : Field) (items : List Item) : List Item :=
   items.flatMap fun
     | .field f => if f.isKind .second then [.field f, .literal decimal, .field fraction] else [.field f]
@@ -157,129 +182,76 @@ def fillIn (places : List (Char × List Item)) : List (Char × Bool) → List It
 /-- Put items in the places of a pattern such as `{1}, {0}`; the rest of it is a pattern like any other. -/
 def fillPlaces (pattern : String) (places : List (Char × List Item)) : List Item := fillIn places (Numbers.readQuotes false pattern.toList)
 
-/-- Put one more pattern behind another: the closest one for the fields that are missing, by what the data have for the last field of it. What it lacks as well is given beside it. -/
-def Generator.appendOne (g : Generator) (widths : Widths) (request : Skeleton) (items : List Item) (missing : List Kind) : List Item × List Kind :=
-  match g.closest (request.filter fun f => f.kind.any missing.contains) with
-  | none => (items, [])
+/-- The closest pattern for a request, adjusted to it, and the fields that it does not have. -/
+def Generator.found (g : Generator) (widths : Widths) (request : Skeleton) : List Item × List Kind := match g.closest request with
+  | none => ([], [])
   | some m =>
-    let found := missing.filter (!m.missing.contains ·)
-    match found.foldl (fun last k => if last.all (·.index < k.index) then some k else last) none with
-    | none => (items, [])
-    | some last =>
-      let own := adjust g.asIcu widths request m.found
-      (match g.append (requestName last) <|> g.appendElse with
-        | some pattern => fillPlaces pattern [('0', items), ('1', own), ('2', [.literal (g.nameOf last)])]
-        | none => items, m.missing)
+    let items := adjust widths request m.found
+    let isWithout := (m.found.skeleton.find .fraction).isNone
+    ((request.find .fraction).filter (fun _ => isWithout && (request.find .second).isSome)).elim items (withFraction g.decimal · items) |> (·, m.missing)
 
-/-- Put the fields that a pattern does not have behind it: the closest pattern for all of them, then the one for those that this one does not have, and so on. -/
-def Generator.appendMissing (g : Generator) (widths : Widths) (request : Skeleton) : (fuel : Nat) → (items : List Item) → (missing : List Kind) → List Item
-  | 0, items, _ => items
-  | fuel + 1, items, missing =>
-    if missing.isEmpty then items
-    else if missing == [.fraction] && (request.find .second).isSome then match request.find .fraction with
-      | some f => withFraction g.decimal f items
-      | none => items
-    else
-      let (items, missing) := g.appendOne widths request items missing
-      g.appendMissing widths request fuel items missing
+/-- One more field behind a pattern, by what the data have for it: `{0}` is the pattern, `{1}` what the field has by itself, and `{2}` its name. Where they have nothing it is left out. [Missing_Skeleton_Fields/prose-1/1 to 3] -/
+def Generator.appendOne (g : Generator) (widths : Widths) (request : Skeleton) (items : List Item) (k : Kind) : List Item := match g.append (requestName k) with
+  | none => items
+  | some pattern =>
+    let own := request.filter fun f => f.isKind k || k == .second && f.isKind .fraction
+    fillPlaces pattern [('0', items), ('1', (g.found widths own).1), ('2', [.literal (g.nameOf k)])]
 
-/-- Put the fields that a pattern does not have behind it, as ICU does it: a fraction behind the seconds, if the pattern has them, and then one more pattern for what else is missing. What this one lacks is left out, so that an era, a month and a
-day of the week together have no month or no day of the week, and an hour with seconds has no fraction of them.
+/-- The pattern for some fields of a date alone or of a time alone: the one that has the most of them, and each other one behind it, in the order of the text. [Missing_Skeleton_Fields/1/item-2/1, 2, requirement-1] -/
+def Generator.part (g : Generator) (widths : Widths) (request : Skeleton) : List Item :=
+  let (items, missing) := g.found widths request
+  (missing.mergeSort fun a b => a.rank ≤ b.rank).foldl (g.appendOne widths request) items
 
-After `getBestAppending` of `dtptngen.cpp` in ICU 78.3, whose loop ends after that pattern, for it compares what is missing with what it has just put down as missing:
-https://github.com/unicode-org/icu/blob/21d1eb0f306e1141c10931e914dfc038c06121da/icu4c/source/i18n/dtptngen.cpp#L1806-L1861
-All three engines gave the same when they were asked (Jan 2 2027). -/
-def Generator.appendByIcu (g : Generator) (widths : Widths) (request : Skeleton) (items : List Item) (missing : List Kind) : List Item :=
-  let ofSeconds := if missing.contains .second || (request.find .second).isNone || !missing.contains .fraction then none else request.find .fraction
-  let items := ofSeconds.elim items fun f => withFraction g.decimal f items
-  let missing := if ofSeconds.isSome then missing.filter (· != .fraction) else missing
-  if missing.isEmpty then items else (g.appendOne widths request items missing).1
-
-/-- The pattern for some fields of a date alone or of a time alone. -/
-def Generator.part (g : Generator) (request : Skeleton) (widths : Widths := {}) : List Item :=
-  match g.closest request with
-  | none => []
-  | some m =>
-    let items := adjust g.asIcu widths request m.found
-    if g.asIcu then g.appendByIcu widths request items m.missing else g.appendMissing widths request 13 items m.missing
-
-/-- Which of the patterns that join a date and a time is taken for a date (`#Missing_Skeleton_Fields`, step 3). -/
+/-- Which of the patterns that join a date and a time is taken for the fields that are asked for: with the whole name of a month the one of the length `full` beside a day of the week and else of `long`, with a short one that of `medium`, and otherwise that of `short`. [Missing_Skeleton_Fields/1/item-3/3 to 6] -/
 def glueLength (date : Skeleton) : String :=
   match date.find .month with
-  | some month =>
-    if month.length == 4 then (if (date.find .weekday).isSome then "full" else "long") else if month.length == 3 then "medium" else "short"
+  | some month => if month.length == 4 then (if (date.find .weekday).isSome then "full" else "long") else if month.length == 3 then "medium" else "short"
   | none => "short"
 
-/-- The pattern for a request. -/
-def Generator.best (g : Generator) (request : Skeleton) (widths : Widths := {}) : List Item :=
+/-- The pattern for a request. A date with a time has the pattern for all its fields, if the data have one, and otherwise one for the fields of each, joined. [Missing_Skeleton_Fields/1/item-1/1 to 3] -/
+def Generator.bestByText (g : Generator) (request : Skeleton) (widths : Widths := {}) : List Item :=
   let request := request.whole
-  match g.closest request with
-  | some { found, missing := [], .. } => adjust g.asIcu widths request found
-  | _ =>
-    let date := request.filter fun f => f.kind.any (·.isOfDate)
-    let time := request.filter fun f => f.kind.any (!·.isOfDate)
-    if time.isEmpty then g.part date widths
-    else if date.isEmpty then g.part time widths
-    else g.join date time (g.part date widths) (g.part time widths)
+  let (items, missing) := g.found widths request
+  let (date, time) := (request.filter fun f => f.kind.any (·.isOfDate), request.filter fun f => f.kind.any (!·.isOfDate))
+  if missing.isEmpty then items else if time.isEmpty || date.isEmpty then g.part widths request else g.join date time (g.part widths date) (g.part widths time)
 
 /-! ## Symbols of a request that no pattern has (`j`, `J`, `C`) -/
 
-/-- A request with the hours of a locale in the place of `j`, `J` and `C`: how many letters there are says whether the hour has two digits, and how wide the period of the day is. `C` takes the first of the
-region's hours, with its own kind of period (`#Time_Data`): all kinds are there. `J` has no period, so a pattern for hours up to 24 is looked for, whose letter `Generator.bestInRegion` puts right. -/
+/-- A request with the hours of a locale in the place of `j`, `J` and `C`, `h` for those up to 12 and `H` for those up to 24: how many letters there are says whether the hour has two digits, and how wide the period of the day is. `C` takes the first of the region's hours, with its own kind of period
+(`#Time_Data`): all kinds are there. [Matching_Skeletons/1/item-1/1, 2; availableFormats_appendItems/prose-12] -/
 def withHours (preferred : String) (allowed : List String) (s : Skeleton) : Skeleton :=
   s.flatMap fun f =>
-    if f.letter == 'j' || f.letter == 'C' then
-      let own := if f.letter == 'j' then preferred else (allowed.head?).getD preferred
-      let hour := (own.toList.head?).getD 'H'
-      let isTwelve := hour == 'h' || hour == 'K'
+    if "jJC".toList.contains f.letter then
+      let own := if f.letter == 'C' then (allowed.head?).getD preferred else preferred
+      let isTwelve := own.toList.head?.any fun c => c == 'h' || c == 'K'
       let period := (own.toList.drop 1).head?.getD 'a'
       let width := if f.length ≤ 2 then 1 else if f.length ≤ 4 then 4 else 5
-      { letter := hour, length := if f.length % 2 == 0 then 2 else 1 } :: if isTwelve then [{ letter := period, length := width }] else []
-    else if f.letter == 'J' then [{ letter := 'H', length := f.length }]
+      { letter := if isTwelve then 'h' else 'H', length := if f.length % 2 == 0 then 2 else 1 } :: if isTwelve then [{ letter := period, length := width }] else []
     else [f]
 
-/-- The pattern for a request that can have `j`, `J` and `C`, by the hours of a region: the one that is preferred, and those that are allowed, `hB` or `H`. Hours that are asked for so are as wide as the locale has them. -/
+/-- A text without the white space at its end, or at its beginning. -/
+def trimmed (atEnd : Bool) (t : String) : String :=
+  let cs := if atEnd then t.toList.reverse else t.toList
+  let cs := cs.dropWhile fun c => Unicode.reference.isWhiteSpace c.toNat
+  String.ofList (if atEnd then cs.reverse else cs)
+
+/-- A pattern without the period of its day, and without the white space that it stood behind, or in front of if nothing stands before it. -/
+def withoutPeriod : List Item → List Item
+  | [] => []
+  | .literal t :: .field f :: items => if f.isKind .period then
+      let rest := trimmed true t
+      (if rest == "" then [] else [.literal rest]) ++ withoutPeriod items
+    else .literal t :: .field f :: withoutPeriod items
+  | .field f :: .literal t :: items => if f.isKind .period then
+      let rest := trimmed false t
+      (if rest == "" then [] else [.literal rest]) ++ withoutPeriod items
+    else .field f :: withoutPeriod (.literal t :: items)
+  | .field f :: items => if f.isKind .period then withoutPeriod items else .field f :: withoutPeriod items
+  | i :: items => i :: withoutPeriod items
+
+/-- The pattern for a request that can have `j`, `J` and `C`, by the hours of a region: the one that is preferred, and those that are allowed, `hB` or `H`. `J` is as `j`, and says no period of the day. [Matching_Skeletons/1/item-1/1, 2; availableFormats_appendItems/prose-12] -/
 def Generator.bestInRegion (g : Generator) (preferred : String) (allowed : List String) (request : Skeleton) (widths : Widths := {}) : List Item :=
-  let isOpen := request.any fun f => "jJC".toList.contains f.letter
-  let items := g.best (withHours preferred allowed request) (if isOpen then { widths with hours := false } else widths)
-  if request.any fun f => f.letter == 'J' then
-    items.map fun
-      | .field f => .field (if f.isKind .hour then { f with letter := (preferred.toList.head?).getD 'H' } else f)
-      | literal => literal
-  else items
-
-/-! ## The patterns of a locale in their order -/
-
-/-- The fields that are a pattern of their own. -/
-def ownFields : List Char := ['G', 'y', 'Q', 'M', 'w', 'E', 'd', 'a', 'H', 'm', 's', 'S', 'v']
-
-/-- What two skeletons have in common that differ in the width of numbers alone. -/
-def Skeleton.base (s : Skeleton) : List (Nat × Char × Nat) :=
-  (s.filterMap fun f => f.kind.map fun k => (k.index, f.letter, if f.isNumber then 0 else widthOfWord f.length)).mergeSort fun x y => x.1 ≤ y.1
-
-/-- A skeleton by its places on the scale that distances are measured on. -/
-def Skeleton.scales (s : Skeleton) : List (Nat × Int) :=
-  (s.filterMap fun f => f.kind.map fun k => (k.index, f.scale)).mergeSort fun x y => x.1 ≤ y.1
-
-/-- The letter of the first field of a pattern, in the order of the kinds. ICU has its patterns in lists by this letter, `A` to `Z` and then `a` to `z`. -/
-def Available.first (a : Available) : Char :=
-  ((a.skeleton.filterMap fun f => f.kind.map fun k => (k.index, f.letter)).mergeSort fun x y => x.1 ≤ y.1).head?.elim ' ' (·.2)
-
-/-- The patterns that a request is answered from: each field alone, the times and dates of each length by the skeletons that they have, and those that the data has with a skeleton, those of a locale
-before those of its parents. Of the lengths only the first one counts of those that differ in the width of numbers alone, and a pattern with a skeleton takes the place of one that has the same.
-
-In ICU it takes this place with the skeleton that stands there already, whose day of the week can have three letters where its own has one, and the lists come one after the other by their letter (`addICUPatterns`, lines 804 to 859 of `dtptngen.cpp`; `addPatternWithOptionalSkeleton`,
-1540 to 1600; `PatternMap::add`, 2100 to 2176; `PatternMapIterator::next`, 2707 to 2739). -/
-def inOrder (styles named : List Available) (asIcu : Bool := false) : List Available :=
-  let own := ownFields.map fun letter => let f : Field := { letter, length := 1 }; { skeleton := [f], items := [.field f] : Available }
-  let all := (styles ++ named).foldl (init := own) fun all a =>
-    let a := { a with skeleton := a.skeleton.whole }
-    if !a.isNamed && all.any fun b => b.skeleton.base == a.skeleton.base then all
-    else match all.findIdx? fun b => b.skeleton.scales == a.skeleton.scales with
-      | some i => match all[i]? with
-        | some b => if b.isNamed then all else all.set i (if asIcu then { a with skeleton := b.skeleton } else a)
-        | none => all
-      | none => all ++ [a]
-  if asIcu then all.mergeSort fun a b => decide (a.first ≤ b.first) else all
+  let items := g.bestByText (withHours preferred allowed request) widths
+  if request.any fun f => f.letter == 'J' then withoutPeriod items else items
 
 end Intl.Dates

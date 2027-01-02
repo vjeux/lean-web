@@ -180,11 +180,12 @@ def hoursOf (I : Implementation) (locale : String) : String × List String :=
     some ((← e.attribute? "preferred"), Locale.words (← e.attribute? "allowed"))
   own.getD ("H", ["H"])
 
-/-- The pattern of a locale for a skeleton (`#availableFormats_appendItems`). The tests have been made with the patterns alone that stand there with a skeleton, with the widths of a time as they are asked for, and with the
+/-- The pattern of a locale for a skeleton (`#availableFormats_appendItems`). The tests have been made with the patterns alone that stand there with a skeleton, with the widths of a time as they are asked for, but for hours by `j`, `J` and `C`, and with the
 standard pattern between a date and a time, which the text offers for the current time. -/
 def itemsFor (I : Implementation) (locale calendar skeleton : String) : List Dates.Item :=
   let (preferred, allowed) := hoursOf I locale
-  ((I.calendarData locale calendar).view.generator false .standard).bestInRegion preferred allowed (Dates.readSkeleton skeleton) { hours := true, minutes := true, seconds := true }
+  let request := Dates.readSkeleton skeleton
+  ((I.calendarData locale calendar).view.generator false .standard).bestInRegion preferred allowed request { hours := !request.any fun f => "jJC".toList.contains f.letter, minutes := true, seconds := true }
 
 /-- A moment as the fields of a pattern need it, by the local time of a zone. -/
 def fieldsAt (I : Implementation) (calendar : String) (local_ : Int) : Option Dates.Fields := do

@@ -21,3 +21,6 @@
   availableFormats_appendItems/prose-12/1 fail: {"patterns":["h a","h:mm a","hh:mm","h b","h:mm b"]}, and the text has {"patterns":["h a","h:mm a","h:mm","h b","h:mm b"]}
   Matching_Skeletons/1/item-6/2 fail: {"patterns":["'no'. dd","'part' W"]}, and the text has {"patterns":["dd","'part' W"]}
   Missing_Skeleton_Fields/1/item-2/3 fail: {"patterns":["y G"]}, and the text has {"patterns":["G MMM y"]}
+
+c2bef976c08b0a1d: 1 of 1 passed
+  Missing_Skeleton_Fields/prose-1/3

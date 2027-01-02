@@ -4,11 +4,12 @@
 
 **What the text says.** The algorithms of UTS #35 and the data of a release give each of these files a result, and `cargo xtask conformance cldr` computes it from the same release.
 
-**The problem.** Of 22,842 cases 145 come out otherwise, by five causes. In each of them the file is at odds with a sentence of the text or with the data that it was released with.
+**The problem.** Of 26,793 cases 373 come out otherwise, by six causes. In each of them the file is at odds with a sentence of the text or with the data that it was released with.
 
 | File | What it has | What the text and the data of the same release give | Cases |
 |---|---|---|---|
 | `datetime/skeletons*.tsv` of 49.1, every skeleton with `C` in Gujarati, Hindi, Kannada, Malayalam, Marathi, Punjabi, Tamil and Telugu | the hours that are allowed first in India, `h a` | The entries of `timeData` are for regions or for locales (Part 4, `#Time_Data`), and these eight languages have one for India, such as `hi_IN`, whose first is `hB`: `B h` in Hindi | 92 of 1,211 |
+| `datetime/skeletons*.tsv` of 49.1, skeletons with `J` where the locale has hours up to 12 | `hh:mm` and `hh`, the pattern for hours up to 24 with the letter `h` | `J` asks for what `j` does without the period of the day, and its example is `6:00` for 18:00 (Part 4, `#Date_Field_Symbol_Table`, hour): `h:mm a` in English without its `a` | 228 of 791 |
 | `datetime/datetime.json`, Thai with hours up to 12 | `12:00:00 ก่อนเที่ยง` for the pattern `h:mm:ss a` | `12:00:00 AM`: the data have `ก่อนเที่ยง` for the stand-alone form and the wide one, and none for the abbreviated form within a pattern, for which `root` has `AM` | 9 of 312 in each version |
 | `datetime/datetime.json` of 48.1 and 48.2, Arabic of Saudi Arabia, a month and a day in numbers with a time | `٢٤/٩، ١٢:٠٠:٠٠ ص`, with the comma of Arabic | `٢٤/٩, ١٢:٠٠:٠٠ ص`: the data of both versions join a short date and a time by `{1}, {0}` in this calendar, and the file of 49.1 has it so | 8 of 312 in both |
 | `decimal/decimals_modern_locales.tsv` of 49.1, numbers in scientific notation in Gujarati, Hindi in both of its scripts, Lao, Marathi, Punjabi and Sinhala | `1.2E0`, by the pattern of `root` | Five of these locales have `[#E0]`, with brackets around the number, and two have `#`, which is no pattern with an exponent (Part 3, `#sci`) | 7 of 105 |

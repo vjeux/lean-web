@@ -163,7 +163,7 @@ def model (p : EcmaEngine.Profile) (I : Implementation) (zones : EcmaEngine.Answ
 | FR22 | `suite test262/intl402/String`, `suite test262/intl402/Array`, `suite test262/intl402/TypedArray` | conformance |
 | FR23 | `xtask gen --check` (round trip of `temporal-intl`); `theorem Intl.AmendedTest.nothing_is_lost`, `Intl.AmendedTest.defined_anew`; `suite test262/intl402/Temporal` | integration, proof, conformance |
 | FR24 | `review: no directory of intl402 is on the skip list` | review |
-| FR25 | `suite test262/intl402`, `suite locales`; `suite cldr` (CLDR's own test data), `lines_of_likely_subtags`, `names_have_a_locale_and_a_form`, `patterns_by_what_they_say`, `moments_have_an_offset_and_a_zone`, `lists_are_held_to_the_file`, `rules_need_samples`, `every_locale_has_lists`; `TODO xtask differential node --intl` | conformance, unit, differential |
+| FR25 | `suite test262/intl402`, `suite locales`; `suite intl-examples` (what the sentences of the texts ask for, spec 006 FR17); `suite cldr` (CLDR's own test data), `lines_of_likely_subtags`, `names_have_a_locale_and_a_form`, `patterns_by_what_they_say`, `moments_have_an_offset_and_a_zone`, `lists_are_held_to_the_file`, `rules_need_samples`, `every_locale_has_lists`; `TODO xtask differential node --intl` | conformance, unit, differential |
 | FR26 | `TODO theorem Intl.canonicalize_idempotent`, `TODO theorem Intl.canonical_is_well_formed`, `TODO theorem Intl.resolveLocale_available`, `TODO theorem Intl.parts_concat`, `TODO theorem Intl.plural_select_in_categories`, `TODO theorem Intl.rounding_exact`, `TODO theorem Intl.segments_partition`, `TODO theorem Intl.compare_is_a_total_preorder` | proof |
 | FR27 | `suite test262/intl402` (the `throws-*` and range tests) | conformance |
 
