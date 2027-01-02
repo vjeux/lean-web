@@ -140,6 +140,11 @@ const HELD: &[&str] = &[
     "performance_has_the_time_of_its_page",
     "the_clock_goes_on_with_the_timers",
     "an_attribute_comes_once",
+    "a_style_block_is_updated_when_its_element_is_connected",
+    "a_select_disables_what_is_its_own",
+    "bodies_go_through_others",
+    "clones_of_checkboxes",
+    "levels_of_headings",
 ];
 
 pub struct Idl;
@@ -424,6 +429,45 @@ mod tests {
         assert_eq!(
             [nothing("A", None), nothing("A", Some(&declares)), nothing("B", Some(&declares))],
             [Status::Skip, Status::Fail, Status::Pass]
+        );
+    }
+
+    /// spec 002 FR7, spec 004 FR4: a test in Lean runs only when somebody asks for its name, so this list has every name that `Run.InterfacesMain` answers for, and no other one. Four of them were written in three commits, and the suite
+    /// had never run them.
+    #[test]
+    fn every_test_in_lean_is_asked_for() {
+        let program =
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../lean/Run/InterfacesMain.lean");
+        let read =
+            |module: &str| std::fs::read_to_string(program.with_file_name(format!("{module}.lean"))).unwrap();
+        let main = read("InterfacesMain");
+        let joined =
+            main.lines().find(|line| line.contains(".lookup name")).expect("the lists joined into one");
+        let word = |word| str::trim_start_matches(word, '(').split_once(".all").map(|(module, _)| module);
+        let modules: Vec<&str> = joined.split_whitespace().filter_map(word).collect();
+        assert_eq!(modules.len(), joined.matches(".all").count(), "{modules:?}");
+        let mut written = BTreeSet::new();
+        for module in modules {
+            // xtask/landing.toml has this test run when one of these files is another one, and knows them by their names.
+            assert!(module.ends_with("Test"), "{module}");
+            let text = read(module);
+            let (_, all) =
+                text.split_once("\ndef all : List").unwrap_or_else(|| panic!("{module} has no list"));
+            let names: Vec<&str> =
+                all.split("(\"").skip(1).map(|rest| rest.split('"').next().unwrap()).collect();
+            assert!(!names.is_empty(), "{module}");
+            written.extend(names.into_iter().map(str::to_string));
+        }
+        let asked: BTreeSet<String> = HELD.iter().map(|name| name.to_string()).collect();
+        assert_eq!(
+            written.difference(&asked).collect::<Vec<_>>(),
+            Vec::<&String>::new(),
+            "written, and nobody asks for them"
+        );
+        assert_eq!(
+            asked.difference(&written).collect::<Vec<_>>(),
+            Vec::<&String>::new(),
+            "asked for, and nobody wrote them"
         );
     }
 

@@ -437,6 +437,32 @@ def «TheShapeOnTheFirstImageOf» : Alg :=
         .return_ 0x04
           (.record n%"area shape" [n%"area element", n%"DOM anchor"] [.var n%"area", .var n%"image"])] }
 
+def «IsTheButtonOfASelect» : Alg :=
+  { id := n%"IsTheButtonOfASelect",
+    clause := n%"the-button-element",
+    params := [{ name := n%"node" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.or
+            [
+              .is (.call n%"IsAnHTMLElementNamed" [.var n%"node", .lit (.string u%"button")])
+                (.lit (.bool false)),
+              .is (.field (.var n%"node") n%"parent") (.lit .null),
+              .is
+                (.call n%"IsAnHTMLElementNamed"
+                  [.field (.var n%"node") n%"parent", .lit (.string u%"select")])
+                (.lit (.bool false))]) [.return_ 0x0100 (.lit (.bool false))] [],
+        .forEach 0x02 n%"child" (.field (.field (.var n%"node") n%"parent") n%"children")
+          [
+            .if_ 0x0201 (.isA (.var n%"child") (.withSlot n%"Element"))
+              [
+                .if_ 0x020101 (.is (.var n%"child") (.var n%"node"))
+                  [.return_ 0x02010100 (.lit (.bool true))]
+                  [.return_ 0x02010100 (.lit (.bool false))]] []],
+        .return_ 0x03 (.lit (.bool false))] }
+
 def «IsInert» : Alg :=
   { id := n%"IsInert",
     clause := n%"inert",
@@ -455,9 +481,11 @@ def «IsInert» : Alg :=
                   .isA (.var n%"at") (.withSlot n%"HTMLElement"),
                   .is (.call n%"HasContentAttribute" [.var n%"at", .lit (.string u%"inert")])
                     (.lit (.bool true))]) [.return_ 0x030100 (.lit (.bool true))] [],
-            .if_ 0x0302 (.is (.var n%"at") (.var n%"modal"))
-              [.return_ 0x030200 (.lit (.bool false))] [],
-            .set 0x0303 (.var n%"at") (.call n%"TheNodeAroundInTheFlatTree" [.var n%"at"])],
+            .if_ 0x0302 (.is (.call n%"IsTheButtonOfASelect" [.var n%"at"]) (.lit (.bool true)))
+              [.return_ 0x030200 (.lit (.bool true))] [],
+            .if_ 0x0303 (.is (.var n%"at") (.var n%"modal"))
+              [.return_ 0x030300 (.lit (.bool false))] [],
+            .set 0x0304 (.var n%"at") (.call n%"TheNodeAroundInTheFlatTree" [.var n%"at"])],
         .if_ 0x04
           (.and
             [

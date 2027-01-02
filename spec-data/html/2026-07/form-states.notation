@@ -13,11 +13,8 @@ prose concept-element-disabled: An element is said to be actually disabled if it
 helper concept-element-disabled: “whose nearest ancestor `select` is disabled”
 
   operation IsInADisabledSelect(element)
-    let node = element.[[parent]]
-    while node is not null
-      if IsAnHTMLElementNamed(node, "select") is true then return IsADisabledFormControl(node)
-      set node = node.[[parent]]
-    return false
+    let select = TheNearestAncestorSelect(element)
+    if select is null then return false else return IsADisabledFormControl(select)
 
 prose concept-fe-disabled: A form control is disabled if any of the following are true:
 

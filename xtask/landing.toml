@@ -57,6 +57,11 @@ checks = ["rust"]
 paths = ["lean/Ecma/Gen/Es2026/**.lean"]
 checks = ["rust"]
 
+# The tests in Lean that the suite `idl` asks for by name: a test of its crate compares its list with theirs, `every_test_in_lean_is_asked_for`.
+[[rule]]
+paths = ["lean/Run/InterfacesMain.lean", "lean/Run/*Test.lean"]
+checks = ["rust"]
+
 # The names of the primitives, which the reader of the texts holds every step against.
 [[rule]]
 paths = ["lean/Ecma/Notation/Prim.lean"]

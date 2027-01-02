@@ -29,8 +29,19 @@ def a_style_block_is_updated_when_its_element_is_connected (R : Ready) : Bool :=
   setTimeout(() => { note('later'); one.remove(); document.body.append(one); setTimeout(() => { note('a type'); one.type = 'text/css'; setTimeout(() => { note('a text'); one.firstChild.data = 'b { }'; }); }); });"
   "in no document, filled, of innerHTML, later, filled, a type, filled, a text, filled"
 
+/-- spec 020 FR18, spec 002 FR7 (HTML §4.10.6, §4.15): a disabled `select` disables the `optgroup` and the `option` elements whose nearest ancestor `select` it is, which one in a `datalist` or in two `optgroup` elements
+has none of; and the `button` that is the first element in a `select` is inert, so that it does not take the focus. -/
+def a_select_disables_what_is_its_own (R : Ready) : Bool := notesInTheEnd R "
+  const el = (name, ...all) => { const e = document.createElement(name); e.append(...all); return e; }, own = el('optgroup'), inList = el('optgroup'), inTwo = el('option');
+  const s = el('select', own, el('datalist', inList), el('optgroup', el('optgroup', inTwo))); s.disabled = true; document.body.append(s);
+  note([own, inList, inTwo].map((e) => e.matches(':disabled')).join(' '));
+  const first = el('button', 'a'), alone = el('button', 'b'); document.body.append(el('select', 'a text', first), alone);
+  note([first, alone].map((e) => { e.focus(); return document.activeElement === e; }).join(' '));"
+  "true false false, false true"
+
 /-- The tests, by the names by which the program is asked for them. -/
 def all : List (String × (Ready → Bool)) :=
-  [("an_attribute_comes_once", an_attribute_comes_once), ("a_style_block_is_updated_when_its_element_is_connected", a_style_block_is_updated_when_its_element_is_connected)]
+  [("an_attribute_comes_once", an_attribute_comes_once), ("a_style_block_is_updated_when_its_element_is_connected", a_style_block_is_updated_when_its_element_is_connected),
+    ("a_select_disables_what_is_its_own", a_select_disables_what_is_its_own)]
 
 end Run.ParserTest

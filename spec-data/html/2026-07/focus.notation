@@ -150,6 +150,15 @@ helper get-the-focusable-area#1: “the shape corresponding to the first `img` e
 
 # Inert nodes (§6.3).
 
+prose the-button-element: If a `button` element is the first child which is an element of a `select` element, then it is inert.
+
+  operation IsTheButtonOfASelect(node)
+    if IsAnHTMLElementNamed(node, "button") is false or node.[[parent]] is null or IsAnHTMLElementNamed(node.[[parent]], "select") is false then return false
+    for each child in node.[[parent]].[[children]]
+      if child is an Object with slot [[Element]] then
+        if child is node then return true else return false
+    return false
+
 prose inert: A node (in particular elements and text nodes) can be inert.
 
   operation IsInert(node)
@@ -157,6 +166,7 @@ prose inert: A node (in particular elements and text nodes) can be inert.
     let at = node
     while at is not null
       if at is an Object with slot [[HTMLElement]] and HasContentAttribute(at, "inert") is true then return true
+      if IsTheButtonOfASelect(at) is true then return true
       if at is modal then return false
       set at = TheNodeAroundInTheFlatTree(at)
     if modal is not null and IsConnected(node) is true then return true

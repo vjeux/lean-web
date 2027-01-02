@@ -62,15 +62,10 @@ def «IsInADisabledSelect» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"node" (.field (.var n%"element") n%"parent"),
-        .while_ 0x02 (.not (.is (.var n%"node") (.lit .null)))
-          [
-            .if_ 0x0201
-              (.is (.call n%"IsAnHTMLElementNamed" [.var n%"node", .lit (.string u%"select")])
-                (.lit (.bool true)))
-              [.return_ 0x020100 (.call n%"IsADisabledFormControl" [.var n%"node"])] [],
-            .set 0x0202 (.var n%"node") (.field (.var n%"node") n%"parent")],
-        .return_ 0x03 (.lit (.bool false))] }
+        .let_ 0x01 n%"select" (.call n%"TheNearestAncestorSelect" [.var n%"element"]),
+        .if_ 0x02 (.is (.var n%"select") (.lit .null)) [.return_ 0x0200 (.lit (.bool false))]
+          [.return_ 0x0200 (.call n%"IsADisabledFormControl" [.var n%"select"])],
+        /- not in the text -/ .return_ 0x03 (.lit (.bool true))] }
 
 def «IsADisabledFormControl» : Alg :=
   { id := n%"IsADisabledFormControl",
