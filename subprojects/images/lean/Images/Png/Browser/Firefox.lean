@@ -20,11 +20,40 @@ open Images.Browser.Firefox (Change divided)
 
 /-! ## Files -/
 
+-- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/media/libpng/pngrutil.c#L2724-L2895
+/-- What the chunks of an animation in front of the image data say: how many frames and plays, the number that comes next, and the frame that the image data are. -/
+structure Begins where
+  counts : Option (Nat × Nat) := none
+  next : Nat := 0
+  first : Option fcTL := none
+
+/-- One of them more (`png_handle_acTL`, `png_handle_fcTL`, `png_ensure_sequence_number`). Nobody asks for their sums. A first frame of another size than the image counts for nothing, and the image data are no frame then. None for an error, with which nothing of the file is shown. -/
+def Begins.add (h : Header) (own : Begins) (c : Found) : Option Begins := do
+  let big (i : Nat) : Nat := Raster.bigEndian c.data i 4
+  match nameOf c.type with
+  | "acTL" =>
+    if own.counts.isSome || c.length ≠ 8 then return own
+    guard (big 0 < 2 ^ 31 && big 4 < 2 ^ 31)
+    return if big 0 = 0 then own else { own with counts := some (big 0, big 4) }
+  | "fcTL" =>
+    guard (4 ≤ c.length && big 0 = own.next)
+    let own := { own with next := own.next + 1 }
+    if own.first.isSome || c.length ≠ 26 then return own
+    guard ([4, 8, 12, 16].all fun i => big i < 2 ^ 31)
+    let control ← controlFrom c.data
+    if control.x_offset ≠ 0 || control.y_offset ≠ 0 || control.width ≠ h.width || control.height ≠ h.height then return own
+    guard (control.dispose_op ≤ 2 && control.blend_op ≤ 1)
+    return { own with first := some control }
+  | _ => return own
+
 /-- A file up to its image data. -/
 structure Opened extends Begun where
   said : Said
+  begins : Begins
   /-- What becomes of its colors; none where nothing does, and then libpng corrects the gamma. -/
   change? : Option Change
+  /-- Whether the last bytes of the file are a chunk `fcTL`. -/
+  endsWithControl : Bool
 
 -- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/image/decoders/nsPNGDecoder.cpp#L459-L566
 /-- What a file says of its colors: from `cICP` on over `iCCP` to `gAMA` with `cHRM` ("the precedence order", PNG 3 §4.3), each passed over where it is missing or can't be used. -/
@@ -46,11 +75,52 @@ def changeOf? (s : Said) : Option Change :=
 def open? (data : ByteArray) : Option Opened := do
   let own ← begun? data
   let h := own.header
-  let said ← own.front.foldlM (init := ({ header := h } : Said)) fun s c => Libpng.chunk s true c
+  let (said, begins) ← own.front.foldlM (init := (({ header := h } : Said), ({} : Begins))) fun (s, b) c => do return (← Libpng.chunk s true c, ← b.add h c)
   guard (!(h.type = .indexedColor && said.palette.isNone) && h.width * h.height < 2 ^ 29)
-  return { own with said, change? := changeOf? said }
+  let size := own.chunks.foldl (fun n c => n + 12 + c.length) 8
+  return { own with said, begins, change? := changeOf? said, endsWithControl := size = data.size && own.chunks.back?.any (nameOf ·.type = "fcTL") }
+
+/-- What its `eXIf` says to a page: the way up, and the size of an element by the resolution. One with `acTL` isn't asked. -/
+def Opened.exif (own : Opened) : Images.Exif.Said := match own.said.exif, own.begins.counts with
+  | some data, none => Images.Exif.inFirefox data own.header.width own.header.height
+  | _, _ => {}
 
 /-! ## Interlaced images -/
+
+-- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/image/decoders/nsPNGDecoder.cpp#L740-L749
+-- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/image/decoders/nsPNGDecoder.cpp#L838-L935
+-- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/media/libpng/pngpread.c#L767-L1039
+-- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/media/libpng/pngrutil.c#L4628-L4880
+/-- The pixels of an interlaced image that Exif turns, before it is turned. Firefox doesn't ask libpng to put the passes together then, so that every row of a pass becomes a row of the image, and each pass begins with the first one again. Behind the pixels of the pass stands what libpng's buffer, which is 0 at first, still has: of 16 bits that have become 8, and of rows before. -/
+def unwoven (s : Said) (colors : Colors) (isCorrected isGray : Bool) (lines : ByteArray) (done : Nat) : Array UInt32 :=
+  let h := s.header
+  let bytes (start k : Nat) : List UInt8 :=
+    let c := colors.pixel lines start k
+    (if isGray then [c.toUInt8] else [(c >>> 16).toUInt8, (c >>> 8).toUInt8, c.toUInt8]) ++ if s.hasAlpha then [(c >>> 24).toUInt8] else []
+  let wide (start k : Nat) : List UInt8 :=
+    let two (i : Nat) : List UInt8 := let v := sampleAt 16 lines start i; [(v / 256).toUInt8, v.toUInt8]
+    let tone (i : Nat) : List UInt8 := if isCorrected then let t := colors.tones.wide (sampleAt 16 lines start i); [t, t] else two i
+    let gray (i : Nat) : List UInt8 := if isGray then tone i else tone i ++ tone i ++ tone i
+    let clear : List UInt8 := if s.hasAlpha then let a := (colors.pixel lines start k >>> 24).toUInt8; [a, a] else []
+    match h.type with
+    | .greyscale => gray k ++ clear
+    | .greyscaleWithAlpha => gray (2 * k) ++ two (2 * k + 1)
+    | .truecolor => tone (3 * k) ++ tone (3 * k + 1) ++ tone (3 * k + 2) ++ clear
+    | .truecolorWithAlpha => tone (4 * k) ++ tone (4 * k + 1) ++ tone (4 * k + 2) ++ two (4 * k + 3)
+    | .indexedColor => []
+  let size := (if isGray then 1 else 3) + if s.hasAlpha then 1 else 0
+  let over (new old : ByteArray) : ByteArray := new ++ old.extract new.size old.size
+  let go := (linesOf h).foldl (init := (Array.replicate (h.width * h.height) (0 : UInt32), (⟨.replicate (8 * h.width) 0⟩ : ByteArray), 0, done)) fun (out, row, start, left) one =>
+    let here := min left one.rows
+    let (out, row) := here.fold (init := (out, row)) fun y _ (out, row) =>
+      let made (f : Nat → Nat → List UInt8) : ByteArray := ⟨((List.range one.pixels).flatMap (f (start + y * one.bytes))).toArray⟩
+      let row := over (made bytes) (if h.bitDepth = 16 then over (made wide) row else row)
+      let at_ (i : Nat) : UInt8 := row[i]?.getD 0
+      (h.width.fold (init := out) fun x _ out =>
+        let (i, a) := (size * x, if s.hasAlpha then at_ (size * x + size - 1) else 255)
+        out.set! (y * h.width + x) (if isGray then argb a (at_ i) (at_ i) (at_ i) else argb a (at_ i) (at_ (i + 1)) (at_ (i + 2))), row)
+    (out, row, start + one.rows * one.bytes, left - here)
+  go.1
 
 -- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/image/SurfaceFilters.h#L1359-L1362
 /-- A color between two others, `k` of `n` parts from the first: each of its bytes without what is behind the point (`InterpolateByte`). -/
@@ -144,8 +214,8 @@ def kept (own : Opened) (h : Header) (run : Run) (isFrame : Bool := false) : Kep
   let s := { own.said with header := h }
   let rows := Libpng.rows false run.chunks (sizesOf h)
   let read := Read.of h rows.data rows.given
-  -- One that is too small or too large is not corrected, and none where qcms does it.
-  let gamma := if own.change?.isNone then s.gamma.filter fun v => 1000 ≤ v && v ≤ 10000000 else none
+  -- One that is too small or too large is not corrected, and none where qcms does it. What is 128 or more counts as it is, in 100,000ths (`convert_gamma_value`).
+  let gamma := if own.change?.isNone then (s.gamma.map fun v => if 2147483000 < v then 0 else if v < 12800000 then v else (v + 50000) / 100000).filter fun v => 1000 ≤ v && v ≤ 10000000 else none
   let colors := Colors.of s (Libpng.tonesOf true gamma 0 (h.bitDepth = 16)) true
   let pixel : Nat → Nat → UInt32 := colors.pixel read.lines
   let (next, isFirstPass) := nextRow h read.count
@@ -156,97 +226,115 @@ def kept (own : Opened) (h : Header) (run : Run) (isFrame : Bool := false) : Kep
   let seen : UInt32 → UInt32 := match own.change? with | some c => fun v => multiply (c.change v) | none => multiply
   let change (all : Array UInt32) : Array UInt32 := converted (fun c => if c >>> 24 = 0 then ground else seen c) all
   let (pixels, next) :=
-    if read.isWhole || isFrame || !h.interlaced then (change (paint h pixel 0 read.count), next)
+    if h.interlaced && own.exif.way ≠ {} then (change (unwoven s colors (gamma.any Libpng.isCorrected) isGrayFirst read.lines read.count), next)
+    else if read.isWhole || isFrame || !h.interlaced then (change (paint h pixel 0 read.count), next)
     -- The colors are interpolated as they stand there: behind what changes them and multiplied by alpha, where a picture has one, and before that otherwise, but for a profile for gray.
     else if s.hasAlpha then interpolated h (fun start k => seen (pixel start k)) ground ground read.count (if own.change?.isSome && !isGrayFirst then 2 else 1)
     else if isGrayFirst then interpolated h (fun start k => seen (pixel start k)) ground ground read.count 0
     else let (all, next) := interpolated h pixel ground 0 read.count 1; (change all, next)
   { isWhole := read.isWhole, isOdd := read.isOdd, next, isFirstPass, pixels }
 
-/-- What its `eXIf` says to a page: the way up, and the size of an element by the resolution. -/
-def Opened.exif (own : Opened) : Images.Exif.Said := match own.said.exif with
-  | some data => Images.Exif.inFirefox data own.header.width own.header.height
-  | none => {}
+/-! ## Behind the first image data -/
 
--- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/image/decoders/nsPNGDecoder.cpp#L1080-L1098
-/-- The static image. An error that isn't a wrong sum takes the whole picture with it: too few compressed data with a chunk behind them, and a filter that isn't one. -/
-def Opened.still (own : Opened) : Picture :=
-  let h := own.header
-  let run := own.run
-  let image := kept own h run
-  let isLost := image.isOdd || run.broken.isNone && !run.isCut && !(Libpng.rows false run.chunks (sizesOf h)).isEnded
-  let pixels := if isLost then .replicate (h.width * h.height) 0 else if own.said.hasAlpha then converted divided image.pixels else image.pixels
-  turned own.exif.way { width := h.width, height := h.height, pixels }
+/-- How the reading of a file ends: with its last chunk, with the file, with an error behind which what came is shown (`mErrorIsRecoverable`: a wrong sum, or a type that isn't one), or with one that takes the picture along. -/
+inductive Ending where
+  | done
+  | cut
+  | forgiven
+  | lost
+deriving DecidableEq
 
-/-! ## Frames -/
+/-- Where libpng is behind the first chunk of image data, and the frames that it has begun, the last one first. One without a control is the image, where that is no frame. -/
+structure Walk where
+  /-- The number that the next chunk of the animation has. -/
+  next : Nat
+  /-- `num_frames_read` and `num_frames`. -/
+  read : Nat := 0
+  total : Nat
+  /-- Whether it is among the image data (`PNG_READ_IDAT_MODE`). -/
+  isIn : Bool := true
+  /-- Whether zlib is through with them (`PNG_FLAG_ZSTREAM_ENDED`). -/
+  isEnded : Bool := false
+  /-- Whether a row had a filter that isn't one. -/
+  isOdd : Bool := false
+  /-- `PNG_HAVE_fcTL`. -/
+  hasControl : Bool
+  frames : List (Option fcTL × Run)
 
--- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/media/libpng/pngrutil.c#L2770-L2849
-/-- What libpng says of a later frame's chunk (`png_handle_fcTL`, `png_ensure_fcTL_is_valid`). None for an error. -/
-def controlOf (h : Header) (next : Nat) (c : Found) : Option fcTL := do
-  guard (c.length = 26)
-  let control ← controlFrom c.data
-  guard (control.sequence_number = next && isInside h control && control.dispose_op ≤ 2 && control.blend_op ≤ 1)
-  return control
-
--- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/media/libpng/pngpread.c#L505-L642
-/-- The chunks of a later frame (`png_push_read_IDAT`): its `fdAT`s, and what else stands between them while its compressed data have no end, which is passed over. Behind them stands the number that comes next, and what ends the file: an error, and whether what came before is kept with it
-(`mErrorIsRecoverable`: a wrong sum, or a type that isn't one). -/
-def laterRun (chunks : Array Found) (sizes : List (Nat × Nat)) : (fuel i next : Nat) → (out : Run) → Run × Nat × Option Bool
-  | 0, _, next, out => (out, next, some true)
-  | fuel + 1, i, next, out => match chunks[i]? with
-    | none => ({ out with isCut := true }, next, some true)
-    | some c =>
-      if nameOf c.type = "fdAT" then
-        if c.length < 4 || 4 ≤ c.data.size && Raster.bigEndian c.data 0 4 ≠ next then (out, next, some false) else
-          let data := c.data.extract 4 c.data.size
-          let own := { out with data := out.data ++ data, chunks := out.chunks ++ [data], next := i + 1 }
-          if c.isRight then laterRun chunks sizes fuel (i + 1) (next + 1) own else ({ own with isCut := !c.isWhole }, next, some true)
-      else if (Libpng.rows false out.chunks sizes).isEnded then ({ out with next := i }, next, none)
-      else if nameOf c.type = "IEND" then (out, next, some false)
-      else if !c.isWhole || !c.isRight && isCritical c.type then ({ out with isCut := !c.isWhole }, next, some true)
-      else laterRun chunks sizes fuel (i + 1) next out
+/-- More compressed data for the last frame. Those behind the end of a stream are passed over. -/
+def Walk.give (own : Walk) (h : Header) (data : ByteArray) : Walk := match own.frames with
+  | (c, run) :: more =>
+    if own.isEnded then own else
+      let run := { run with data := run.data ++ data, chunks := run.chunks ++ [data] }
+      let h := (c.map (sizedAs h)).getD h
+      let rows := Libpng.rows false run.chunks (sizesOf h)
+      { own with frames := (c, run) :: more, isEnded := rows.isEnded, isOdd := (Read.of h rows.data rows.given).isOdd }
+  | [] => own
 
 -- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/media/libpng/pngpread.c#L181-L389
-/-- The frames from a chunk on, up to the one with the number `count` of the file (`png_push_read_chunk`). `done` is how many there were, and `hasControl` whether the chunk of the next one was there. The last one isn't kept where an error ends it that isn't forgiven. -/
-def framesIn (h : Header) (chunks : Array Found) (count : Nat) : (fuel i next done : Nat) → (control : Option fcTL) → (out : List Found.Frame) → List Found.Frame
-  | 0, _, _, _, _, out => out.reverse
-  | fuel + 1, i, next, done, control, out =>
-    if count ≤ done then out.reverse else match chunks[i]? with
-      | none => out.reverse
-      | some c =>
-        let pass (_ : Unit) : List Found.Frame := if !c.isWhole || !c.isRight && isCritical c.type then out.reverse else framesIn h chunks count fuel (i + 1) next done control out
-        match nameOf c.type, control with
-        | "IDAT", control => if control.isSome || 1 < done then out.reverse else pass ()
-        | "fdAT", none => if done < 2 || !c.isRight || c.length < 4 || Raster.bigEndian c.data 0 4 ≠ next then out.reverse else framesIn h chunks count fuel (i + 1) (next + 1) done control out
-        | "fdAT", some control =>
-          let (run, next, error?) := laterRun chunks (sizesOf (sizedAs h control)) chunks.size i next { next := i }
-          let frame : Found.Frame := { control, run }
-          match error? with
-          | none => framesIn h chunks count fuel run.next next (done + 1) none (frame :: out)
-          | some isKept => (if isKept then frame :: out else out).reverse
-        | "fcTL", _ => match if c.isRight then controlOf h next c else none with
-          | none => out.reverse
-          | some own => framesIn h chunks count fuel (i + 1) (next + 1) done (some own) out
-        | "IEND", _ => out.reverse
-        | _, _ => pass ()
+-- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/media/libpng/pngpread.c#L505-L642
+-- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/media/libpng/pngrutil.c#L2724-L2894
+-- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/media/libpng/pngrutil.c#L3295-L3405
+-- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/image/decoders/nsPNGDecoder.cpp#L1080-L1098
+/-- One chunk more (`png_push_read_IDAT`, `png_push_read_chunk`), and the end of the reading, if it is one. -/
+def Walk.step (h : Header) (own : Walk) (c : Found) : Walk × Option Ending :=
+  let name := nameOf c.type
+  let ends (e : Ending) : Walk × Option Ending := (own, some e)
+  -- `png_crc_finish`
+  let pass (own : Walk) : Walk × Option Ending := (own, if !c.isWhole then some .cut else if !c.isRight && isCritical c.type then some .forgiven else none)
+  -- "bad adaptive filter value"
+  let given (own : Walk) : Walk × Option Ending := if own.isOdd then (own, some .lost) else pass own
+  -- `png_ensure_sequence_number`
+  let numbered (f : Walk → Walk × Option Ending) : Walk × Option Ending :=
+    if c.length < 4 then ends .lost else if c.data.size < 4 then ends .cut else if Raster.bigEndian c.data 0 4 ≠ own.next then ends .lost else f { own with next := own.next + 1 }
+  -- Behind image data twelve bytes have to be there before anything is looked at.
+  if own.isIn && c.left < 12 then ends .cut
+  else if 2 ^ 31 ≤ c.length then ends .lost
+  else if own.isIn && name = "IDAT" && own.read = 0 then given (own.give h c.data)
+  else if own.isIn && name = "fdAT" && own.read ≠ 0 then numbered fun own => given (own.give h (c.data.extract 4 c.data.size))
+  else if own.isIn && !own.isEnded then if own.read = 0 || name = "IEND" then ends .lost else pass own
+  -- The type of a chunk right behind image data isn't looked at.
+  else if !own.isIn && !isTypeIn159 c.type then ends .forgiven
+  else
+    let own := if own.isIn then { own with isIn := false, read := own.read + 1 } else own
+    if own.read < own.total then match name with
+      | "IDAT" => if own.hasControl || 1 < own.read then ends .lost else pass own
+      | "fdAT" =>
+        if own.hasControl then numbered fun o => given ({ own with next := o.next, isIn := true }.give h (c.data.extract 4 c.data.size))
+        else if own.read < 2 then ends .lost else if !c.isWhole then ends .cut else numbered fun o => ({ own with next := o.next }, none)
+      | "fcTL" =>
+        if !c.isWhole then ends .cut else numbered fun o =>
+          match if c.length = 26 then controlFrom c.data else none with
+          | some control =>
+            if isInside h control && control.dispose_op ≤ 2 && control.blend_op ≤ 1 then ({ own with next := o.next, hasControl := true, isEnded := false, frames := (some control, { next := 0 }) :: own.frames }, none)
+            else ends .lost
+          | none => ends .lost
+      | "IEND" => if !c.isWhole then ends .cut else if c.isRight then ends .done else ends .forgiven
+      | _ => pass own
+    else match name with
+      | "IDAT" => pass { own with isIn := true }
+      | "IHDR" => if c.length ≠ 13 then ends .lost else if c.isWhole then ends .lost else ends .cut
+      | "IEND" => if c.isWhole then ends .done else ends .cut
+      | "PLTE" => if !c.isWhole then ends .cut else if h.type ≠ .indexedColor then (own, none) else if c.isRight then ends .lost else ends .forgiven
+      | "fcTL" => if !c.isWhole then ends .cut else numbered fun o => ({ own with next := o.next }, none)
+      | _ => if !c.isWhole then ends .cut else if !isCritical c.type then (own, none) else if c.isRight then ends .lost else ends .forgiven
+where
+  isTypeIn159 (type : ByteArray) : Bool := Libpng.hasLetters type && byteAt type 2 / 32 % 2 = 0
+
+/-- All chunks from the image data on. A file that has no end ends with what came. -/
+def Walk.all (h : Header) (own : Walk) : List Found → Walk × Ending
+  | [] => (own, .cut)
+  | c :: more => match own.step h c with
+    | (own, none) => own.all h more
+    | (own, some e) => (own, e)
+
+/-! ## Frames -/
 
 -- From https://github.com/google/skia/blob/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/opts/SkBlitRow_opts.h#L74-L88
 /-- The same by Skia's routine for rows of pixels, which Firefox calls by itself and which approximates the quotient (`SkPMSrcOver`). -/
 def overRow (own below : UInt32) : UInt32 :=
   let rest := (256 : UInt32) - own >>> 24
   bytewise (fun s d => s + d * rest / 256) own below
-
--- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/image/decoders/nsPNGDecoder.cpp#L568-L826
-/-- The numbers of the first frame's chunk in Firefox: one of another size than the image counts for nothing, and the image data are no frame then. -/
-def firstControl? (h : Header) (front : List Found) : Option (Option fcTL × Nat) :=
-  front.foldlM (init := ((none : Option fcTL), 0)) fun (own, next) c =>
-    if nameOf c.type ≠ "fcTL" then some (own, next)
-    else if c.length < 4 || Raster.bigEndian c.data 0 4 ≠ next then none
-    else match controlFrom c.data with
-      | some control =>
-        if own.isSome || c.length ≠ 26 || control.x_offset ≠ 0 || control.y_offset ≠ 0 || control.width ≠ h.width || control.height ≠ h.height then some (own, next + 1)
-        else if control.dispose_op ≤ 2 && control.blend_op ≤ 1 then some (some control, next + 1) else none
-      | none => some (own, next + 1)
 
 -- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/image/imgFrame.cpp#L97-L117
 -- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/image/imgFrame.cpp#L139-L220
@@ -277,27 +365,47 @@ def onCanvas (h : Header) (c : fcTL) (hasAlpha : Bool) (before? : Option (fcTL �
     let laid := onto laid 0 edge h.width 1 (if isFull h c && !isOver then #[] else below.pixels.extract (edge * h.width) ((edge + 1) * h.width)) fun own _ => own
     if image.isFirstPass then onto laid 0 (edge + 1) h.width (h.height - edge - 1) (blankOf h c hasAlpha).pixels fun own _ => own else laid
 
+-- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/image/decoders/nsPNGDecoder.cpp#L386-L457
+-- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/image/decoders/nsPNGDecoder.cpp#L1000-L1098
+-- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/media/libpng/pngrutil.c#L2851-L2861
+/-- All of a file from its image data on: the frames that it has begun, and how the reading ended. An animation whose image data are no frame has one more for libpng. -/
+def Opened.walk (own : Opened) : Walk × Ending :=
+  let b := own.begins
+  let total := match b.counts with | some (count, _) => if b.first.isSome then count else count + 1 | none => 0
+  let start : Walk := { next := b.next, total, hasControl := b.first.isSome, frames := [(b.first, { next := 0 })] }
+  start.all own.header (own.chunks.toList.drop own.first)
+
+/-- The static image. An error that isn't a wrong sum takes the whole picture with it, also one far behind the image data. -/
+def Opened.still (own : Opened) : Picture :=
+  let h := own.header
+  let (walk, ending) := own.walk
+  let pixels := match walk.frames.getLast? with
+    | some (_, run) => if ending = .lost then .replicate (h.width * h.height) 0 else let image := kept own h run; if own.said.hasAlpha then converted divided image.pixels else image.pixels
+    | none => #[]
+  turned own.exif.way { width := h.width, height := h.height, pixels }
+
+-- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/image/decoders/nsPNGDecoder.cpp#L417-L457
 -- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/image/decoders/nsPNGDecoder.cpp#L1000-L1078
+-- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/image/Decoder.cpp#L191-L243
 -- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/image/Decoder.cpp#L338-L429
-/-- The frames of a file with `acTL`, and what an element has of the first one, which it gets by itself (`FIRST_FRAME_ONLY`). A frame lies on the last one before it that isn't taken back (`mRestoreFrame`), and what isn't opaque anywhere replaces what is below it. -/
-def Opened.frames (own : Opened) (count : Nat) : List (fcTL × Option Picture) × Picture := (firstControl? own.header own.front).elim ([], emptyOf own.header) fun (first?, next) =>
+/-- The frames of a file with `acTL`, and what an element has of the first one, which it gets by itself (`FIRST_FRAME_ONLY`): its reader stops where the next one begins, and an error before that leaves nothing, but for a wrong sum with a frame begun. A frame that an error ends stays with the rows that came. It lies on the last one before it that isn't taken back (`mRestoreFrame`), and what isn't opaque anywhere replaces what is below it. -/
+def Opened.frames (own : Opened) : List (fcTL × Option Picture) × Picture :=
   let s := own.said
   let h := own.header
-  let run := own.run
-  let isThrough := run.broken.isNone && !run.isCut && (Libpng.rows false run.chunks (sizesOf h)).isEnded && !(first?.isNone && (kept own h run).isOdd)
-  let isKept := isThrough || run.broken.isSome || run.isCut
-  let more := if isThrough then framesIn h own.chunks (if first?.isSome then count else count + 1) own.chunks.size run.next next 1 none [] else []
-  let first : List Found.Frame := match first? with | some control => if isKept then [{ control, run }] else [] | none => []
-  let go := (first ++ more).foldl (init := (([] : List (fcTL × Option Picture)), (none : Option (fcTL × Picture)), true)) fun (out, base?, isOpen) one =>
-    if !isOpen then (out, base?, isOpen) else
-      let c := one.control
-      let image := kept own (sizedAs h c) one.run (!out.isEmpty)
-      if image.isOdd then (out, base?, false) else
-        let p := onCanvas h c s.hasAlpha base? image
-        ((c, some p) :: out, if c.dispose_op = 2 then base? else some (c, p), true)
-  let still := match first ++ more with
-    | [] => emptyOf h
-    | one :: _ => let image := kept own (sizedAs h one.control) one.run; if image.isOdd then emptyOf h else alone h one.control s.hasAlpha image
+  let (walk, ending) := own.walk
+  let isHidden := own.begins.first.isNone
+  let begun := walk.frames.reverse.filterMap fun (c, run) => c.map (·, run)
+  -- A frame behind another one is made when more of the file comes.
+  let begun := match walk.frames with
+    | (some _, run) :: _ :: _ => if run.chunks.isEmpty && own.endsWithControl && !(isHidden && begun.length = 1) then begun.dropLast else begun
+    | _ => begun
+  let go := (begun.take walk.total).foldl (init := (([] : List (fcTL × Option Picture)), (none : Option (fcTL × Picture)))) fun (out, base?) (c, run) =>
+    let image := kept own (sizedAs h c) run (!out.isEmpty)
+    let p := onCanvas h c s.hasAlpha base? image
+    ((c, some p) :: out, if c.dispose_op = 2 then base? else some (c, p))
+  let still := match begun, ending with
+    | [_], .lost | [], _ => emptyOf h
+    | (c, run) :: _, _ => alone h c s.hasAlpha (kept own (sizedAs h c) run)
   (go.1.reverse, still)
 
 /-! ## A page -/
@@ -305,11 +413,11 @@ def Opened.frames (own : Opened) (count : Nat) : List (fcTL × Option Picture) �
 -- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/image/decoders/nsPNGDecoder.cpp#L52-L68
 -- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/image/decoders/nsPNGDecoder.cpp#L300-L312
 /-- What a page has of a file. -/
-def film? (data : ByteArray) : Option Film := (open? data).map fun own => match own.front.findSome? countsOf with
+def film? (data : ByteArray) : Option Film := (open? data).map fun own => match own.begins.counts with
   | none => { still := own.still, size? := own.exif.size? }
-  | some (count, plays) =>
+  | some (_, plays) =>
     let show_ (p : Picture) : Picture := { p with pixels := converted divided p.pixels }
-    let (all, still) := own.frames count
+    let (all, still) := own.frames
     { still := show_ still, frames := all.map fun (c, p) => { picture? := p.map show_, milliseconds := least (timeOf c) }, plays := if plays = 0 then none else some plays }
 
 end Images.Png.Browser.Firefox

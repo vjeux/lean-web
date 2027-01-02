@@ -4,7 +4,7 @@ These parts of the repository are ported from [libpng](https://github.com/pnggro
 
 - `Images.Png.Browser.Gamma`: tables for a gamma, from `png.c` and `pngrtran.c`;
 - `Images.Png.Browser.Libpng`: what becomes of each chunk, what is looked at in a profile, and how image data are taken apart, from `png.c`, `pngrutil.c` and `pngpread.c`;
-- `Images.Png.Browser.Firefox`: `controlOf`, `laterRun` and `framesIn`, from `pngpread.c` and `pngrutil.c`.
+- `Images.Png.Browser.Firefox`: `Begins` and `Walk`, which go through the chunks of an animation, and `combined`, `nextRow` and `unwoven`, which put the rows of an interlaced image together, from `pngpread.c` and `pngrutil.c`.
 
 What only version 1.6.40 does, which WebKit runs with, has [its notice](../1.6.40/LICENSE.md) beside this one.
 

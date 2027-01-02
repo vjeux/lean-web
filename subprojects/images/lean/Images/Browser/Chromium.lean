@@ -36,6 +36,8 @@ structure Change where
   multiplied? : Option (Skcms.Pixel → UInt32) := none
   /-- What is done when the picture is drawn, with colors that are multiplied by alpha already or with straight ones, … -/
   drawn? : Option (Bool × (UInt32 → UInt32)) := none
+  /-- … what is done when a frame is drawn that `ImageDecoder` gives, which is multiplied by alpha before that, as it was seen, … -/
+  framed? : Option (UInt32 → UInt32) := none
   /-- … and with those of a file of 16 bits, which is kept in binary16 until then. -/
   wide? : Option (Skcms.Pixel → UInt32) := none
 
@@ -51,6 +53,7 @@ def Change.of (profile : Skcms.Profile) (hasAlpha : Bool) (peak : Float32 := 100
   let stored (p : Skcms.Pixel) : UInt32 := argb (Skia.Pipeline.toByte p.a) (Skia.Pipeline.toByte p.r) (Skia.Pipeline.toByte p.g) (Skia.Pipeline.toByte p.b)
   { straight? := decoded? .straight, multiplied? := decoded? (if hasAlpha then .multiplied else .straight)
     drawn? := drawn?.map fun drawn => (drawn.isMultiplied, fun c => if c >>> 24 = 0 then 0 else stored (drawn.run (numbersOf c)))
+    framed? := if hasAlpha && (drawn?.any fun drawn => !drawn.isMultiplied) then let steps : Skia.Steps := .between colors.space .srgb .multiplied .multiplied; some fun c => if c >>> 24 = 0 then 0 else stored (steps.run (numbersOf c)) else none
     wide? := (drawn?.filter (·.isWide)).map fun drawn p => stored (drawn.run ⟨Skia.half (p.r * p.a), Skia.half (p.g * p.a), Skia.half (p.b * p.a), Skia.half p.a⟩) }
 
 /-- What becomes of an opaque color: it is decoded by the profile, and drawn. -/

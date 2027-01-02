@@ -67,18 +67,20 @@ def chunk (s : Said) (isNew : Bool) (c : Found) : Option Said := do
   let isPalette := h.type = .indexedColor
   let isGrey := h.type = .greyscale || h.type = .greyscaleWithAlpha
   if name = "PLTE" then
-    if !c.isRight && isPalette then none
-    if s.palette.isSome then if isPalette || !isNew then none else return s
-    if isGrey then return s
-    if 768 < c.length || c.length % 3 ≠ 0 then if isPalette then none else return s
-    if !c.isRight then if isNew then return s else none
+    if !c.isRight then if isPalette || !isNew then none else return s
+    if s.hasPalette then if isPalette || !isNew then none else return s
+    -- In 1.6.40 one that isn't used counts as one that was there.
+    let passed := if isNew then s else { s with hasPalette := true }
+    if isGrey then return passed
+    if 768 < c.length || c.length % 3 ≠ 0 then if isPalette then none else return passed
+    if isNew && !isPalette && s.clear.isSome then return s
     let colors := colorsFrom c.data (if isPalette then 2 ^ h.bitDepth else 256)
     if colors.isEmpty then none
-    if isNew && !isPalette && s.clear.isSome then return s
-    return { s with palette := some colors, clear := none }
-  if isCritical c.type then none
+    return { s with palette := some colors, hasPalette := true, clear := none }
+  -- WebKit has a function for chunks that libpng doesn't know, and says of each that it is done with it (`readChunks`).
+  if isCritical c.type then if isNew || !c.isRight then none else return s
   let data := c.data
-  let isEarly := s.palette.isNone
+  let isEarly := !s.hasPalette
   -- The sum behind a profile is looked at, and then nobody asks how it was.
   if name = "iCCP" then return if isNew && isEarly && s.profile?.isNone && hasProfile data then { s with profile? := profile? h (2 ^ 28) data } else s
   if !c.isRight then return s
@@ -96,7 +98,7 @@ def chunk (s : Said) (isNew : Bool) (c : Found) : Option Said := do
   | "sRGB" => return if isEarly && !s.isSrgb && c.length = 1 && byteAt data 0 < 4 then { s with isSrgb := true } else s
   | "cICP" => return if isEarly && s.codes.isNone && c.length = 4 then { s with codes := some data } else s
   | "sBIT" => return if isEarly && s.significant.isNone && isSignificant h data then { s with significant := some data } else s
-  | "eXIf" => return if s.exif.isNone && 4 ≤ c.length then { s with exif := some data } else s
+  | "eXIf" => return if s.exif.isNone && 4 ≤ c.length && [0x49492a00, 0x4d4d002a].contains (bigEndian data 0 4) then { s with exif := some data } else s
   | _ => return s
 
 /-! ## Image data -/

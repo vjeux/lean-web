@@ -24,6 +24,8 @@ structure Found where
   /-- Whether the sum behind them is there, and right. -/
   isWhole : Bool
   isRight : Bool
+  /-- How many bytes the file has from its first one on. -/
+  left : Nat := 0
 deriving Inhabited
 
 def nameOf (type : ByteArray) : String := String.ofList (type.toList.map fun b => Char.ofNat b.toNat)
@@ -37,13 +39,15 @@ def chunksFrom (data : ByteArray) : (fuel i : Nat) → (out : Array Found) → A
       let type := data.extract (i + 4) (i + 8)
       let own := data.extract (i + 8) (i + 8 + length)
       let isWhole := i + 12 + length ≤ data.size
-      let out := out.push { type, data := own, length, isWhole, isRight := isWhole && crcOf type own = Raster.bigEndian data (i + 8 + length) 4 }
+      let out := out.push { type, data := own, length, isWhole, isRight := isWhole && crcOf type own = Raster.bigEndian data (i + 8 + length) 4, left := data.size - i }
       if isWhole then chunksFrom data fuel (i + 12 + length) out else out
 
 /-- What a file says of its colors, and what a reader keeps of it. Numbers are those of the chunks. -/
 structure Said where
   header : Header
   palette : Option (Array (UInt8 × UInt8 × UInt8)) := none
+  /-- Whether a chunk `PLTE` has been there for libpng (`PNG_HAVE_PLTE`), which 1.6.40 also says of one that it doesn't use. -/
+  hasPalette : Bool := false
   /-- The bytes of `tRNS`. -/
   clear : Option ByteArray := none
   significant : Option ByteArray := none

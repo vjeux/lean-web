@@ -45,9 +45,10 @@ def Crate.chunk (own : Crate) (c : Found) : Option Crate := do
   let keep (said : Said) : Option Crate := some { own with said }
   let isIn (least most : Nat) : Bool := least ≤ c.length && c.length ≤ most
   -- A length is looked at before the data, and the sum behind them.
-  if name = "IHDR" then none
-  if name = "PLTE" && !isIn 3 768 || name = "IEND" && !isIn 0 0 || name = "fcTL" && !isIn 26 26 then none
-  if isCritical c.type && !["PLTE", "IEND"].contains name then none
+  -- Behind an end nothing is read any more, and data of a frame have to come behind its `fcTL` and the image data.
+  if ["IHDR", "IEND", "fdAT"].contains name then none
+  if name = "PLTE" && !isIn 3 768 || name = "fcTL" && !isIn 26 26 then none
+  if isCritical c.type && name ≠ "PLTE" then none
   if !c.isWhole then none
   if !c.isRight then if isCritical c.type then none else return own
   let isEarly := !own.isBehind
@@ -97,18 +98,25 @@ def givenBefore (data : ByteArray) (used size start : Nat) (ends : List Nat) : N
 
 -- From https://github.com/chromium/chromium/blob/320e043c27115e490236803d38a3bac84239eff5/third_party/rust/chromium_crates_io/vendor/png-v0_18/src/decoder/unfiltering_buffer.rs#L109-L322
 -- From https://github.com/chromium/chromium/blob/320e043c27115e490236803d38a3bac84239eff5/third_party/rust/chromium_crates_io/vendor/png-v0_18/src/decoder/mod.rs#L700-L730
-/-- The filtered lines of an image: their bytes, and of how many of them the lines are given out.
+/-- The filtered lines of an image: their bytes, of how many of them the lines are given out, and whether an error of `fdeflate` ends them, behind which the reader gives nothing any more.
 
 Lines that came before an error are kept, but the crate gives a line only when its bytes are 32 KB behind the last ones, or when the data end: with the file, with their stream, or with all that the image needs. -/
-def inflate (h : Header) (run : Run) (start : Nat) (ends : List Nat) : ByteArray × Nat :=
+def inflate (h : Header) (run : Run) (start : Nat) (ends : List Nat) : ByteArray × Nat × Bool :=
   let needed := h.filteredSize
-  let own := Compression.Zlib.decode run.data { output := some needed } .zlib
+  -- A pass without a column has a byte for the filter of each of its lines there, for which the crate waits, too.
+  let more := (h.passes.filter fun p => p.width h.width = 0).foldl (fun n p => n + (h.height + p.rowStep - 1 - p.row) / p.rowStep) 0
+  let own := Compression.Zlib.decode run.data { output := some (needed + more) } .zlib
   let size := min needed own.output.size
-  let isAll := size = needed || match own.ended with | .done => true | .needsInput => run.isCut | _ => false
-  if isAll then (own.output, size)
+  let isAll := own.output.size = needed + more || match own.ended with
+    | .done => true
+    | .needsInput => run.isCut
+    -- Nobody asks for the check value there.
+    | .error .dataCheck => true
+    | _ => false
+  if isAll then (own.output, size, false)
   else
     let given := match own.ended with | .needsInput => size | _ => givenBefore run.data own.used size start ends
-    (own.output, given - 32768)
+    (own.output, given - 32768, true)
 
 /-! ## Frames -/
 
@@ -119,7 +127,8 @@ def endsOf (run : Run) : List Nat := (run.chunks.foldl (init := (([] : List Nat)
 def placeOf (chunks : Array Found) (i : Nat) : Nat := (List.range i).foldl (fun n k => n + 12 + (chunks[k]?.getD default).length) 16
 
 -- From https://github.com/chromium/chromium/blob/320e043c27115e490236803d38a3bac84239eff5/third_party/rust/chromium_crates_io/vendor/png-v0_18/src/decoder/read_decoder.rs#L113-L134
-/-- Chunks `fdAT` from one on, which have the numbers from `next` on. Behind them stands the number that comes next. -/
+-- From https://github.com/chromium/chromium/blob/320e043c27115e490236803d38a3bac84239eff5/third_party/rust/chromium_crates_io/vendor/png-v0_18/src/decoder/stream.rs#L855-L1037
+/-- Chunks `fdAT` from one on, which have the numbers from `next` on. Nobody minds a wrong sum of theirs. Behind them stands the number that comes next. -/
 def dataRun (chunks : Array Found) : (fuel i next : Nat) → (out : Run) → Run × Nat
   | 0, _, next, out => (out, next)
   | fuel + 1, i, next, out => match chunks[i]? with
@@ -129,8 +138,8 @@ def dataRun (chunks : Array Found) : (fuel i next : Nat) → (out : Run) → Run
         let data := c.data.extract 4 c.data.size
         let own := { out with data := out.data ++ data, chunks := out.chunks ++ [data], next := i + 1 }
         if c.length < 4 || 4 ≤ c.data.size && Raster.bigEndian c.data 0 4 ≠ next then ({ out with broken := some out.data.size }, next)
-        else if c.isRight then dataRun chunks fuel (i + 1) (next + 1) own
-        else ({ own with broken := some own.data.size, isCut := !c.isWhole }, next)
+        else if c.isWhole then dataRun chunks fuel (i + 1) (next + 1) own
+        else ({ own with broken := some own.data.size, isCut := true }, next)
 
 /-- Whether the chunks of a run are right up to the next one behind them, so that the crate comes to the frame behind (`finish_decoding_image_data`). Nobody looks at the compressed data on this way. -/
 def Run.isPassed (own : Run) : Bool := own.broken.isNone && !own.isCut
@@ -145,7 +154,7 @@ def Crate.toNext (chunks : Array Found) : (fuel i : Nat) → (own : Crate) → (
     | some c => match nameOf c.type with
       | "fdAT" => if hasNew && 4 ≤ c.length then some (own, i) else none
       | "IEND" | "IDAT" => none
-      | name => do Crate.toNext chunks fuel (i + 1) (← own.chunk c) (hasNew || name = "fcTL")
+      | name => do Crate.toNext chunks fuel (i + 1) (← own.chunk c) (hasNew || name = "fcTL" && c.isRight)
 
 -- From https://github.com/google/skia/blob/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/codec/SkPngRustCodec.cpp#L582-L593
 -- From https://github.com/google/skia/blob/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/codec/SkPngRustCodec.cpp#L1267-L1303

@@ -3,7 +3,7 @@
 # an entry that says `open` is said and fails nothing.
 
 # Where every module has a link to each file that it follows: one without is refused there.
-linked = ["lean/EcmaEngine/", "subprojects/raster/"]
+linked = ["lean/EcmaEngine/", "subprojects/images/lean/Images/Gif/", "subprojects/images/lean/Images/Png/", "subprojects/raster/"]
 
 [[port]]
 program = "boringssl"
@@ -410,7 +410,6 @@ version = "0.18.1"
 license = "MIT"
 notice = "subprojects/images/spec-data/png-crate/0.18.1/LICENSE.md"
 [port.modules]
-"subprojects/images/lean/Images/Png/Browser/Chromium.lean" = ["decoder/mod.rs"]
 "subprojects/images/lean/Images/Png/Browser/Crate.lean" = ["common.rs", "decoder/mod.rs", "decoder/read_decoder.rs", "decoder/stream.rs", "decoder/unfiltering_buffer.rs", "decompress.rs"]
 
 [[port]]

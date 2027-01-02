@@ -28,7 +28,7 @@ def known : List (UInt32 × UInt32 × Nat × Nat × Nat) := [
 def isSrgb (profile : ByteArray) : Bool :=
   known.any fun (adler, crc, length, md5, intent) => profile.size = length && bigEndian profile 84 16 = md5 && bigEndian profile 64 4 = intent && Adler32.of profile == adler && Crc32.of profile == crc
 
-/-- The gamma of a file in 100,000ths as libpng 1.6.40 has it for WebKit, which takes only chunks that go together: one that contradicts another or that can't be spoils all of them. -/
+/-- What the chunks about colors say together, as libpng 1.6.40 has it for WebKit: one that contradicts another or that can't be spoils all that come behind it, and the profile. A gamma that was there before stays (`png_get_gAMA`). -/
 structure Together where
   isSpoiled : Bool := false
   gamma : Option Nat := none
