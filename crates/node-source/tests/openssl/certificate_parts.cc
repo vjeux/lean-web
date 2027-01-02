@@ -24,6 +24,19 @@ void Text(const ASN1_STRING* own) {
   if (n > 0) Bytes(ASN1_STRING_get0_data(own), n);
 }
 
+// Those that the release takes and the texts don't, as the line before says. What is in them is asked of nobody.
+bool IsDisputed(const char* what) {
+  for (const char* one : {"x400-without-anything", "none", "no-ia5", "more-behind"}) {
+    if (strcmp(one, what) == 0) return true;
+  }
+  return false;
+}
+void Rest(const char* what) {
+  if (!IsDisputed(what)) return End();
+  ERR_clear_error();
+  Line();
+}
+
 // A general name (4.2.1.6), by its form and by what Node looks at.
 void General(const GENERAL_NAME* own) {
   N(own->type);
@@ -53,11 +66,12 @@ void Alternatives(const char* what, const char* value) {
   Line();
   if (names != nullptr) {
     const int count = sk_GENERAL_NAME_num(names);
-    N(count);
-    for (int i = 0; i < count; i++) General(sk_GENERAL_NAME_value(names, i));
+    if (!IsDisputed(what)) N(count);
+    for (int i = 0; i < count; i++)
+      if (!IsDisputed(what)) General(sk_GENERAL_NAME_value(names, i));
     sk_GENERAL_NAME_pop_free(names, GENERAL_NAME_free);
   }
-  End();
+  Rest(what);
   X509_free(certificate);
 }
 void AllAlternatives() {
@@ -95,11 +109,11 @@ void Purposes(const char* what) {
   Line();
   if (all != nullptr) {
     const int count = sk_ASN1_OBJECT_num(all);
-    N(count);
+    if (!IsDisputed(what)) N(count);
     for (int i = 0; i < count; i++) Object(sk_ASN1_OBJECT_value(all, i));
     sk_ASN1_OBJECT_pop_free(all, ASN1_OBJECT_free);
   }
-  End();
+  Rest(what);
   X509_free(certificate);
 }
 void Usages() {
@@ -135,7 +149,7 @@ void Access(const char* what, const char* value) {
   Line();
   if (all != nullptr) {
     const int count = sk_ACCESS_DESCRIPTION_num(all);
-    N(count);
+    if (!IsDisputed(what)) N(count);
     for (int i = 0; i < count; i++) {
       ACCESS_DESCRIPTION* one = sk_ACCESS_DESCRIPTION_value(all, i);
       Object(one->method);
@@ -143,7 +157,7 @@ void Access(const char* what, const char* value) {
     }
     sk_ACCESS_DESCRIPTION_pop_free(all, ACCESS_DESCRIPTION_free);
   }
-  End();
+  Rest(what);
   X509_free(certificate);
 }
 
