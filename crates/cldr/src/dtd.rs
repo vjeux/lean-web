@@ -28,6 +28,10 @@ struct Attribute {
 pub struct DocumentType {
     /// The attributes by the element and the name.
     attributes: BTreeMap<(String, String), Attribute>,
+    /// The attributes that distinguish an element, each element's in the order in which they are declared.
+    keys: BTreeMap<String, Vec<String>>,
+    /// What can stand in an element.
+    inside: BTreeMap<String, BTreeSet<String>>,
     /// The elements whose order means something, and which nothing inherits.
     pub ordered: BTreeSet<String>,
 }
@@ -66,7 +70,13 @@ impl DocumentType {
             let mut words = declaration.split_whitespace();
             match words.next() {
                 Some("<!ELEMENT") => {
-                    last = Some((words.next().context("an element without a name")?.to_string(), None));
+                    let name = words.next().context("an element without a name")?.to_string();
+                    let is_name = |word: &&str| !matches!(*word, "" | "#PCDATA" | "EMPTY" | "ANY");
+                    let inside = words.flat_map(|word| {
+                        word.split(|c: char| !(c.is_ascii_alphanumeric() || matches!(c, '#' | '-' | '_')))
+                    });
+                    found.inside.insert(name.clone(), inside.filter(is_name).map(str::to_string).collect());
+                    last = Some((name, None));
                 }
                 Some("<!ATTLIST") => {
                     let element = words.next().context("an attribute without an element")?.to_string();
@@ -77,6 +87,7 @@ impl DocumentType {
                     let own = (element.clone(), attribute.clone());
                     ensure!(!found.attributes.contains_key(&own), "{element} has `{attribute}` twice");
                     found.attributes.insert(own, Attribute { kind: Kind::Key, default, is_text });
+                    found.keys.entry(element.clone()).or_default().push(attribute.clone());
                     last = Some((element, Some(attribute)));
                 }
                 Some("<!ENTITY") => (),
@@ -93,6 +104,43 @@ impl DocumentType {
 
     pub fn kind(&self, element: &str, attribute: &str) -> Option<Kind> {
         self.attribute(element, attribute).map(|attribute| attribute.kind)
+    }
+
+    /// The attribute that tells an element from others of its name: the first one that is declared, but for `alt`, which makes it another form of one.
+    pub fn first_key(&self, element: &str) -> Option<&str> {
+        let own = self.keys.get(element)?;
+        let is_key = |name: &&String| *name != "alt" && self.kind(element, name) == Some(Kind::Key);
+        own.iter().find(is_key).map(String::as_str)
+    }
+
+    /// The elements that stand between one and another one somewhere in it, where there is a single shortest way.
+    pub fn between(&self, outer: &str, inner: &str) -> Result<Vec<&str>> {
+        let mut ways: Vec<Vec<&str>> = vec![Vec::new()];
+        let mut seen: BTreeSet<&str> = [outer].into();
+        while !ways.is_empty() {
+            let can_hold = |way: &Vec<&str>| {
+                let last = way.last().copied().unwrap_or(outer);
+                self.inside.get(last).is_some_and(|inside| inside.contains(inner))
+            };
+            let good: Vec<&Vec<&str>> = ways.iter().filter(|way| can_hold(way)).collect();
+            match good[..] {
+                [] => {}
+                [way] => return Ok(way.clone()),
+                _ => bail!("a <{inner}> can stand in several places of <{outer}>: {good:?}"),
+            }
+            let mut next = Vec::new();
+            for way in &ways {
+                let last = way.last().copied().unwrap_or(outer);
+                for name in self.inside.get(last).into_iter().flatten().map(String::as_str) {
+                    if !seen.contains(name) {
+                        next.push(way.iter().copied().chain([name]).collect());
+                    }
+                }
+            }
+            seen.extend(next.iter().filter_map(|way: &Vec<&str>| way.last().copied()));
+            ways = next;
+        }
+        bail!("no <{inner}> can stand in a <{outer}>")
     }
 
     /// The value of an attribute as its type has it.

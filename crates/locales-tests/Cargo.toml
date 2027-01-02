@@ -27,6 +27,15 @@ megabytes = 1000
 # Of what a landing waits for, only the patterns of dates take long: every calendar of a locale is made for them, 15 minutes of a processor in all.
 landing = ["localeIdentifiers", "decimal", "datetime/dates/en", "datetime/patterns/ja", "rbnf/fi", "rbnf/root", "samples", "segmentation"]
 
+# What the sentences of the texts ask for (spec 006 FR17). An example has data of its own, and of the release it takes the document types alone.
+[package.metadata.suites.intl-examples]
+runner = "lean-web-locales"
+subsystem = "Intl"
+inputs = ["cldr"]
+examples = ["uts35"]
+seconds = 60
+megabytes = 1000
+
 [package.metadata.suites.tailorings]
 runner = "lean-web-locales"
 subsystem = "Intl"

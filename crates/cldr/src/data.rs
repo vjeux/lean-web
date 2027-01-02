@@ -133,6 +133,116 @@ fn most_confirmed(
     Ok(most)
 }
 
+/// The document type of the files of a directory, and the element that each of them is.
+fn type_of(directory: &str) -> Result<(&'static str, &'static str)> {
+    match directory {
+        "main" | "collation" | "segments" | "rbnf" => Ok(("ldml.dtd", "ldml")),
+        "supplemental" | "validity" => Ok(("ldmlSupplemental.dtd", "supplementalData")),
+        "bcp47" => Ok(("ldmlBCP47.dtd", "ldmlBCP47")),
+        other => bail!("nothing reads a directory `{other}`"),
+    }
+}
+
+/// What a path names between two `/`: an element, with its attributes in brackets. A bracket can have others in it.
+fn steps(path: &str) -> Result<Vec<(String, Vec<String>)>> {
+    let mut found: Vec<(String, Vec<String>)> = vec![Default::default()];
+    let mut depth = 0;
+    for c in path.chars() {
+        let (name, attributes) = found.last_mut().context("it begins with one")?;
+        match (c, depth) {
+            ('/', 0) => found.push(Default::default()),
+            ('[', 0) => {
+                attributes.push(String::new());
+                depth = 1;
+            }
+            (']', 1) => depth = 0,
+            (c, 0) => {
+                ensure!(attributes.is_empty(), "`{path}`: a `/` stands between two elements");
+                name.push(c);
+            }
+            (c, _) => {
+                depth = match c {
+                    '[' => depth + 1,
+                    ']' => depth - 1,
+                    _ => depth,
+                };
+                attributes.last_mut().context("it is in one")?.push(c);
+            }
+        }
+    }
+    ensure!(depth == 0, "`{path}` has a bracket that nothing closes");
+    Ok(found)
+}
+
+/// The same files of a release that has nothing but this, for an example of what the text says (spec 006 FR17): of each document, `main/aa`, its elements by their paths, with their texts. A path names
+/// the elements that somebody has a choice about, `calendar[gregorian]/dateFormatItem[yMMMd]`, and the document type says what stands between them. In brackets is the attribute that tells an element from
+/// others of its name, or any one by its name, `hours[preferred=H][allowed=H hB][regions=001]`.
+pub fn small(
+    release: &Path,
+    documents: &BTreeMap<String, BTreeMap<String, String>>,
+) -> Result<BTreeMap<String, String>> {
+    let mut found = BTreeMap::new();
+    let mut parts = Parts::default();
+    for (name, elements) in documents {
+        let (file, root) = type_of(name.split('/').next().unwrap_or(name))?;
+        let path = release.join("data/common/dtd").join(file);
+        let text = std::fs::read_to_string(&path).with_context(|| format!("reading {}", path.display()))?;
+        let own_type = DocumentType::read(&text).with_context(|| file.to_string())?;
+        let empty = |name: &str, attributes: Vec<(String, String)>| Element {
+            name: name.to_string(),
+            attributes,
+            text: String::new(),
+            children: Vec::new(),
+            line: 0,
+        };
+        let mut tree = empty(root, Vec::new());
+        for (path, text) in elements {
+            let mut at = &mut tree;
+            let mut is_new = false;
+            for (element, attributes) in steps(path)? {
+                let way = own_type.between(&at.name, &element).with_context(|| format!("`{path}`"))?;
+                let mut way: Vec<(String, Vec<(String, String)>)> =
+                    way.into_iter().map(|name| (name.to_string(), Vec::new())).collect();
+                let named = attributes.into_iter().map(|own| match own.split_once('=') {
+                    Some((name, value)) if own_type.kind(&element, name).is_some() => {
+                        Ok((name.to_string(), value.to_string()))
+                    }
+                    _ => {
+                        let key = own_type.first_key(&element);
+                        let key =
+                            key.with_context(|| format!("`{path}`: nothing tells two <{element}> apart"))?;
+                        Ok((key.to_string(), own))
+                    }
+                });
+                let named = named.collect::<Result<Vec<_>>>()?;
+                way.push((element, named));
+                for (name, attributes) in way {
+                    let known = at
+                        .children
+                        .iter()
+                        .position(|child| child.name == name && child.attributes == attributes);
+                    is_new = known.is_none();
+                    if is_new {
+                        at.children.push(empty(&name, attributes));
+                    }
+                    let place = known.unwrap_or(at.children.len() - 1);
+                    at = &mut at.children[place];
+                }
+            }
+            ensure!(is_new, "{name} has `{path}` twice");
+            at.text = text.clone();
+        }
+        if let Some(locale) = name.strip_prefix("main/") {
+            parts.add(locale, &tree).with_context(|| name.clone())?;
+        }
+        let mut lines = String::new();
+        write_element(&mut lines, &tree, 0, &own_type).with_context(|| name.clone())?;
+        found.insert(name.clone(), lines);
+    }
+    found.insert(PARTS.to_string(), parts.write()?);
+    Ok(found)
+}
+
 /// The entries of a table as elements: the first field tells an entry from the others, and each field has its number for a name.
 fn write_table(text: &str) -> Result<String> {
     let mut lines = "0\ttable\n".to_string();
@@ -209,6 +319,42 @@ pub fn write(version: &str, files: &BTreeMap<String, String>) -> Result<String> 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// spec 006 FR17: the data of an example are the same lines as those of a release, with the elements between those that a path names, and without what it says twice or the document type does not have.
+    #[test]
+    fn an_example_has_data_of_its_own() {
+        let directory = std::env::temp_dir().join(format!("cldr-small-{}", std::process::id()));
+        std::fs::create_dir_all(directory.join("data/common/dtd")).unwrap();
+        let types = "<!ELEMENT ldml ( dates?, units? ) ><!ELEMENT dates ( calendar* ) ><!ELEMENT calendar ( alias | ( formats? ) ) ><!ATTLIST calendar alt NMTOKENS #IMPLIED ><!ATTLIST calendar type NMTOKEN #REQUIRED >\
+                     <!ELEMENT formats ( item* ) ><!ELEMENT item ( #PCDATA ) ><!ATTLIST item id CDATA #REQUIRED ><!ATTLIST item note CDATA #IMPLIED ><!--@VALUE--><!ELEMENT alias EMPTY ><!ATTLIST alias path CDATA #IMPLIED >\
+                     <!ELEMENT units ( unit* ) ><!ELEMENT unit ( #PCDATA ) ><!ELEMENT lonely ( #PCDATA ) >";
+        std::fs::write(directory.join("data/common/dtd/ldml.dtd"), types).unwrap();
+        let of = |elements: &[(&str, &str)]| {
+            let own = elements.iter().map(|(path, text)| (path.to_string(), text.to_string())).collect();
+            small(&directory, &[("main/aa".to_string(), own)].into())
+        };
+        let found = of(&[
+            ("calendar[gregorian]/item[yMd]", "d/M/y"),
+            ("calendar[gregorian]/item[yMd=1][note=a=b]", "x"),
+            ("calendar[roc]/alias[../calendar[@type='gregorian']]", ""),
+        ])
+        .unwrap();
+        let expected = "0\tldml\n1\tdates\n2\tcalendar\t@type=gregorian\n3\tformats\n4\titem\t@id=yMd=1\t%note=a=b\t\"x\n4\titem\t@id=yMd\t\"d/M/y\n\
+                        2\tcalendar\t@type=roc\n3\talias\t@path=../calendar[@type='gregorian']\n";
+        assert_eq!(found["main/aa"], expected);
+        assert!(found["parts"].contains("dates/calendar"));
+        for wrong in [
+            &[("calendar[a]/items[b]", "")][..],
+            &[("lonely", "")],
+            &[("unit[a]", "")],
+            &[("calendar[a", "")],
+            &[("calendar[a]b", "")],
+            &[("calendar[a]/item[b]", ""), ("dates/calendar[a]/item[b]", "")],
+        ] {
+            assert!(of(wrong).is_err(), "{wrong:?}");
+        }
+        std::fs::remove_dir_all(&directory).unwrap();
+    }
 
     /// spec 017 FR3, FR5: a part is as confirmed as the most confirmed value in it, what is said of an element holds for what is in it, and a part is told down to three names.
     #[test]

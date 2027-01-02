@@ -22,11 +22,16 @@ implementation with these data says to them, and to the samples that the plural 
 * `words`, with a `"kind"` of rules, `SpelloutRules`, a `"set"`, and `"numbers"` as texts: `{"texts": […]}`;
 * `number`, with a `"style"`, `decimal`, `percent` or `scientific`, a `"compact"` length or none, `"most"` digits of a fraction, and `"numbers"`: `{"texts": […]}`;
 * `pattern`, with a `"calendar"` and `"skeletons"`: `{"patterns": […]}`;
-* `date`, with a `"calendar"`, a local `"time"`, `2000-01-01 00:00`, its `"offset"` and its `"zone"`, and with `"date"` and `"time style"`, `"joined"` as `standard` or `atTime`, or with a `"skeleton"`: `{"text": …}`;
+* `date`, with a `"calendar"`, a local `"time"`, `2000-01-01 00:00`, its `"offset"` and its `"zone"`, and with `"date"` and `"time style"`, `"joined"` as `standard` or `atTime`, or with a `"skeleton"` or a `"pattern"`: `{"text": …}`;
 * `list`, with a `"type"`, `standard-short`, `or` or `unit`, and `"elements"`: `{"text": …}`, or null;
 * `lists of`: `{"wrong": […], "lists": n}`, what is wrong with the patterns that the locale has for lists, and how many types it has;
 * `clusters`, with a `"text"`: `{"pieces": […]}`;
-* `samples`, with an `"ordinal"` flag: `{"wrong": […], "samples": n}`, each sample of the locale's plural rules that has another category than its rule.
+* `samples`, with an `"ordinal"` flag: `{"wrong": […], "samples": n}`, each sample of the locale's plural rules that has another category than its rule;
+* `request`, as `pattern`, but by what the text says of an interface for that, and not by what the tests have: a date and a time are `"joined"` as `atTime`, or as it says there, the patterns of the styles count, and only those of `"hour"`,
+  `"minute"` and `"second"` that `"widths"` names are as wide as in the request;
+* `region`, with a `"tag"`: what is common where the locale is, with what the keys of its tag say: `{"first day"}`, `{"weekend"}`, `{"least days"}`, `{"calendars"}`, `{"cycles"}` or `{"preferred cycle"}`, whichever it is asked `"of"`;
+* `era`, with a `"calendar"` and a `"date"` of the Gregorian one: `{"code", "aliases"}` of the era that the day is in, or null;
+* `field`, with a `"field"`, and with an `"offset"`, or with a `"count"`, a category of plurals, and whether it is `"past"`: `{"text": …}`, its name, that of an instance near the one of today, or the pattern for so many of them.
 -/
 
 namespace Run.LocaleData
@@ -268,6 +273,39 @@ theorem lists_both_ways {I : Implementation} {locale type : String} {p : Lists.P
   · simp [e] at h
   · rfl
 
+/-- What is common in the region of a locale, whose tag can have keys for it (`#Week_Data`, `#Time_Data`, `#Calendar_Preference_Data`): one thing of these, by its name. -/
+def regionOf (I : Implementation) (tag of : String) : Except String Json := do
+  let some id := Locale.Id.read I.grammars.core tag | .error s!"`{tag}` is no locale"
+  let region := Regions.regionOf I id
+  let day (n : Nat) : Json := ((Regions.days[n - 1]?).map Json.str).getD .null
+  let own : Json ← match of with
+    | "first day" => .ok (((Regions.firstDayOf I id).map day).getD .null)
+    | "weekend" => .ok (.arr (((Regions.weekend? I.data region).getD []).map day))
+    | "least days" => .ok (.num (Regions.minDays I.data region))
+    | "calendars" => .ok (.arr (((Regions.calendars? I region).getD []).map .str))
+    | "cycles" => .ok (.arr ((Regions.cyclesOf I id).map .str))
+    | "preferred cycle" => .ok (orNull (Regions.keyOf id "hc" <|> (Regions.cyclesOf I id).head?))
+    | other => .error s!"nothing of a region is called `{other}`"
+  return .obj [(of, own)]
+
+/-- The pattern for a request as the text has it for an interface: a date and a time joined for a certain time if nothing else is said, and the widths of a time those of the data but for the fields that are named. -/
+def requested (I : Implementation) (locale calendar : String) (joined : Option String) (widths : List String) (skeleton : String) : List Dates.Item :=
+  let (preferred, allowed) := hoursOf I locale
+  let joined : Dates.Joined := match joined with
+    | some "standard" => .standard
+    | some "relative" => .relative
+    | _ => .atTime
+  ((I.calendarData locale calendar).view.generator true joined).bestInRegion preferred allowed (Dates.readSkeleton skeleton)
+    { hours := widths.contains "hour", minutes := widths.contains "minute", seconds := widths.contains "second" }
+
+/-- The name of a field, of an instance of it that is so many away, or the pattern for a number of them (`#Calendar_Fields`). -/
+def field (I : Implementation) (locale : String) (request : Json) : Except String (Option String) := do
+  let name ← request.get "field" Json.str?
+  match (request.field? "offset").bind (·.int?), text? "count" request with
+  | some offset, _ => return Dates.relativeName? I locale name offset
+  | none, some category => return Dates.relativePattern? I locale name ((request.field? "past").bind (·.bool?) == some true) category
+  | none, none => return I.text? locale (Dates.fieldPath name ++ (["displayName"] : Data.Path))
+
 /-- The answer to a request; `none` for one of another kind. -/
 def answer? (I : Implementation) (grammars : Option Syntax.Texts) (request : Json) : Except String (Option Json) := do
   let ask ← request.get "ask" Json.str?
@@ -288,15 +326,28 @@ def answer? (I : Implementation) (grammars : Option Syntax.Texts) (request : Jso
   | "pattern" => return some (.obj [("patterns", texts ((← textsAt "skeletons" request).map fun s => some (Dates.writePattern (itemsFor I locale calendar s))))])
   | "date" =>
     let joined : Dates.Joined := if text? "joined" request == some "standard" then .standard else .atTime
-    let items := match text? "skeleton" request with
-      | some skeleton => some (itemsFor I locale calendar skeleton)
-      | none => styled I locale calendar (text? "date" request) (text? "time style" request) joined
+    let items := match text? "skeleton" request, text? "pattern" request with
+      | some skeleton, _ => some (itemsFor I locale calendar skeleton)
+      | none, some pattern => some (Dates.readPattern pattern)
+      | none, none => styled I locale calendar (text? "date" request) (text? "time style" request) joined
     let some local_ := Zones.readInstant (← request.get "time" Json.str?) | .error "a time that nobody can read"
     let some offset := Zones.readAmount ((← request.get "offset" Json.str?).dropPrefix "+").toString | .error "an offset that nobody can read"
     return some (.obj [("text", orNull (items.bind (written I locale calendar (← request.get "zone" Json.str?) (local_ - offset))))])
   | "list" => return some (.obj [("text", orNull (list I locale (← request.get "type" Json.str?) (← textsAt "elements" request)))])
   | "lists of" => let (wrong, count) := wrongInLists I locale; return some (.obj [("wrong", .arr (wrong.map .str)), ("lists", .num count)])
   | "clusters" => return some (.obj [("pieces", .arr ((clusters I locale (← request.get "text" Json.str?)).map .str))])
+  | "request" =>
+    let widths ← if (request.field? "widths").isSome then textsAt "widths" request else .ok []
+    let pattern (s : String) : Option String := some (Dates.writePattern (requested I locale calendar (text? "joined" request) widths s))
+    return some (.obj [("patterns", texts ((← textsAt "skeletons" request).map pattern))])
+  | "region" => return some (← regionOf I (← request.get "tag" Json.str?) (← request.get "of" Json.str?))
+  | "era" =>
+    let some day := Dates.readDay (← request.get "date" Json.str?) | .error "a date that nobody can read"
+    -- The eras are told by the name that the data have for a calendar.
+    let named := (calendar :: I.oldNames calendar).map (Dates.erasOf I.data 4)
+    let era := Dates.eraAt ((named.find? (!·.isEmpty)).getD []) day
+    return some ((era.map fun e => Json.obj [("code", .str e.code), ("aliases", .arr (e.aliases.map .str))]).getD .null)
+  | "field" => return some (.obj [("text", orNull (← field I locale request))])
   | "samples" =>
     let some grammars := grammars | .error s!"nothing says how the locale data {I.data.version} are read"
     let (file, type) := if (request.field? "ordinal").bind (·.bool?) == some true then ("supplemental/ordinals", "ordinal") else ("supplemental/plurals", "cardinal")

@@ -233,7 +233,7 @@ fn numbers(directory: &Path) -> Result<Vec<Asked>> {
 }
 
 /// A pattern of a date with quotation marks around letters of ASCII alone that stand for themselves, since the files have them around more: `'г'. y` is `г. y`, and `'de 'y` is `'de' y`.
-fn plain(pattern: &str) -> String {
+pub fn plain(pattern: &str) -> String {
     let (mut said, mut is_in, mut is_open) = (String::new(), false, false);
     let mut rest = pattern.chars().peekable();
     while let Some(c) = rest.next() {
