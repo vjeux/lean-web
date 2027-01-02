@@ -622,7 +622,7 @@ fn is_by_itself(commit: &Commit) -> bool {
         || !commit.changed.is_empty() && is_of_examples()
 }
 
-/// Whether a commit brings nothing but cases of `tests/profiles/` with their rows, and one behind it in the same hand-off the Lean that they are about: cases come first (FR17, DEC-27), and that other one says what it is for. By themselves they are what a comparison has found, which waits until a text is
+/// Whether a commit brings nothing but cases of `tests/profiles/` with their rows, or calls of a library that Node has, and one behind it in the same hand-off the Lean that they are about: cases come first (FR17, DEC-27), and that other one says what it is for. By themselves they are what a comparison has found, which waits until a text is
 /// written like every other one.
 fn comes_before_its_lean(commit: &Commit, all: &[&Commit]) -> bool {
     let is_one = |path: &String| examples::is_case(path) || path == examples::DISAGREEMENTS;
@@ -1344,6 +1344,13 @@ mod tests {
         assert_eq!(judged(&[("1", &cases, "Bring cases")]), 1);
         assert_eq!(judged(&[("1", &lean, repair), ("2", &cases, "Bring cases")]), 1);
         assert_eq!(judged(&[("1", &cases[1..], "Say more"), ("2", &lean, repair)]), 1);
+        // And so do calls of a library that Node has, with what a text gives for them (spec 021 FR25).
+        let calls = ["crates/node-source/tests/openssl/pem.cc", "crates/node-source/tests/openssl/pem.text"];
+        assert_eq!(
+            judged(&[("1", &calls, "Write calls"), ("2", &calls[1..], "More"), ("3", &lean, repair)]),
+            0
+        );
+        assert_eq!(judged(&[("1", &calls, "Write calls")]), 1);
         // Also when it is about texts of a later step: that nobody has to write a section is no unit of it.
         let before = listing(&["av1:1 a table", "vp8:1 a table", "vp8:2 a table"]);
         let out = "it only introduces, compares or registers";

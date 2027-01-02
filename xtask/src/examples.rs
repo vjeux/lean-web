@@ -122,6 +122,10 @@ const CASES: &str = "tests/profiles/";
 /// What the programs of ECMA-262 are called, which stand in no folder of their own.
 const PROGRAMS: &str = "ecma262";
 
+/// Calls of a library that Node has, in C++ (spec 021 FR25): the pinned release answers them, and our Lean is held to that, but for the lines that a text gives, which stand in `<name>.text` beside them. They have no first runs, for a test
+/// that Lean tries while it builds holds them, and no program that could write them down: the commit with the Lean says how these went.
+const CALLS: &str = "crates/node-source/tests/openssl/";
+
 /// Who says what the text asks for: a case of a text, and a program of ECMA-262.
 const OF_THE_TEXT: [&str; 2] = ["standard", "test262"];
 
@@ -144,12 +148,19 @@ enum Kind {
     Rows,
     /// One that is a file, with what each implementation says; or all of a text, as the folder that they are in.
     Case,
+    /// The calls of a file, with what a text gives for some of them.
+    Calls,
 }
 
 impl Kind {
     /// So many can come with the Lean that they are about.
     fn may_have(self) -> usize {
         if self == Kind::OfText { 0 } else { FEW }
+    }
+
+    /// Whether a program writes down how they went the first time.
+    fn has_first_runs(self) -> bool {
+        matches!(self, Kind::OfText | Kind::Rows)
     }
 }
 
@@ -166,6 +177,10 @@ fn kind(path: &str) -> Option<Kind> {
     if is_of_a_text {
         return Some(Kind::OfText);
     }
+    if let Some(inside) = path.strip_prefix(CALLS) {
+        let is_one = [".cc", ".h", ".text"].iter().any(|end| inside.ends_with(end));
+        return is_one.then_some(Kind::Calls);
+    }
     let is_case = || path.strip_prefix(CASES).is_some_and(is_case);
     is_rows().then_some(Kind::Rows).or_else(|| is_case().then_some(Kind::Case))
 }
@@ -175,9 +190,9 @@ fn text_of_case(path: &str) -> &str {
     path.strip_prefix(CASES).and_then(|inside| inside.rsplit_once('/')).map_or(PROGRAMS, |(text, _)| text)
 }
 
-/// Whether a file is a case of `tests/profiles/`.
+/// Whether a file is a case of `tests/profiles/`, or has calls of a library that Node has.
 pub fn is_case(path: &str) -> bool {
-    kind(path) == Some(Kind::Case)
+    matches!(kind(path), Some(Kind::Case | Kind::Calls))
 }
 
 /// Whether a file has examples of what a text asks for, or says how they went the first time. A case is none of these: it says what somebody does otherwise, and has its row in `docs/disagreements.md`.
@@ -193,6 +208,7 @@ fn called(path: &str) -> &str {
     match kind(path) {
         Some(Kind::OfText) => parts.iter().rev().nth(2).copied().unwrap_or_default(),
         Some(Kind::Case) => text_of_case(path),
+        Some(Kind::Calls) => parts.last().and_then(|name| name.split('.').next()).unwrap_or_default(),
         _ => parts.last().copied().unwrap_or_default().trim_end_matches(".txt"),
     }
 }
@@ -244,8 +260,101 @@ fn of_file(path: &str, text: &str) -> Vec<One> {
             rows.filter_map(of).collect()
         }
         Some(Kind::Case) => of_case(path, text).into_iter().collect(),
+        Some(Kind::Calls) => of_calls(path, text),
         None => Vec::new(),
     }
+}
+
+/// What a file with calls in C++ asks for: each statement, and each thing in a list between braces, `{"a", "b"}`, by the function that it is in and its place there; and of a file with what a text gives, each line, by the number that it has
+/// among all that is printed. One that is there several times counts as often.
+fn of_calls(path: &str, text: &str) -> Vec<One> {
+    let mut times: BTreeMap<String, usize> = BTreeMap::new();
+    let mut one = |asks: &str, name: String| {
+        let asks = asks.split_whitespace().collect::<Vec<_>>().join(" ");
+        let time = times.entry(asks.clone()).or_default();
+        *time += 1;
+        One { asks: format!("{asks} ({time})"), name, says: BTreeMap::new() }
+    };
+    if path.ends_with(".text") {
+        let lines = text.lines().filter(|line| !line.starts_with('#'));
+        return lines
+            .filter_map(|line| line.split_once(" | "))
+            .map(|(number, says)| one(says, number.trim().to_string()))
+            .collect();
+    }
+    let chars: Vec<char> = text.chars().collect();
+    let mut found = Vec::new();
+    // What is open, the name of the function or the table, and the piece that is read. Two functions can have one name.
+    let (mut open, mut of, mut piece) = (Vec::new(), String::new(), String::new());
+    let mut counts: BTreeMap<String, usize> = BTreeMap::new();
+    let mut end = |piece: &mut String, of: &str| {
+        let own = std::mem::take(piece);
+        if own.contains(char::is_alphanumeric) {
+            let of = if of.is_empty() { "top" } else { of };
+            let count = counts.entry(of.to_string()).or_default();
+            *count += 1;
+            found.push(one(&own, format!("{of}/{count}")));
+        }
+    };
+    let mut i = 0;
+    while i < chars.len() {
+        let start = i;
+        let goes_on = |what: &[char]| chars[start..].starts_with(what);
+        let is_first = || chars[..start].iter().rev().take_while(|c| **c != '\n').all(|c| c.is_whitespace());
+        if goes_on(&['/', '/']) || chars[i] == '#' && is_first() {
+            i += chars[i..].iter().take_while(|c| **c != '\n').count();
+        } else if goes_on(&['/', '*']) {
+            i += 2;
+            while i < chars.len() && !chars[i..].starts_with(&['*', '/']) {
+                i += 1;
+            }
+            i += 2;
+        } else if matches!(chars[i], '"' | '\'') {
+            i += 1;
+            while i < chars.len() && chars[i] != chars[start] {
+                i += if chars[i] == '\\' { 2 } else { 1 };
+            }
+            i += 1;
+            piece.extend(&chars[start..i.min(chars.len())]);
+        } else {
+            i += 1;
+            match chars[start] {
+                c @ ('(' | '[' | '{') => {
+                    // A namespace is no function, and everything else that opens there is called by the word in front of its arguments.
+                    let is_outside = open.iter().all(|other| *other == 'n');
+                    let is_a_namespace = is_outside && piece.trim_start().starts_with("namespace");
+                    if c == '{' && is_outside && !is_a_namespace {
+                        let front = piece.split(['(', '[', '=']).next().unwrap_or_default();
+                        let name = front.split_whitespace().last().unwrap_or_default();
+                        of = name.trim_start_matches(['*', '&']).to_string();
+                    }
+                    open.push(if is_a_namespace { 'n' } else { c });
+                    match c {
+                        _ if is_a_namespace => piece.clear(),
+                        '{' => end(&mut piece, &of),
+                        _ => piece.push(c),
+                    }
+                }
+                c @ (')' | ']' | '}') => {
+                    open.pop();
+                    if c == '}' {
+                        end(&mut piece, &of)
+                    } else {
+                        piece.push(c)
+                    }
+                    if open.iter().all(|other| *other == 'n') && c == '}' {
+                        of.clear();
+                    }
+                }
+                // `for (a; b; c)` is one.
+                ';' if !matches!(open.last(), Some('(' | '[')) => end(&mut piece, &of),
+                ',' if open.last() == Some(&'{') => end(&mut piece, &of),
+                c => piece.push(c),
+            }
+        }
+    }
+    end(&mut piece, &of);
+    found
 }
 
 /// The case that a file is: what is asked, and what the text asks for. Everybody else says what a program does, which a comparison holds to that program.
@@ -318,7 +427,7 @@ pub struct Change {
 impl Change {
     /// Whether the order counts for a commit that somebody wrote then.
     pub fn counts(&self, written: u64) -> bool {
-        written >= if kind(&self.path) == Some(Kind::Case) { CASES_FROM } else { ORDER_FROM }
+        written >= if is_case(&self.path) { CASES_FROM } else { ORDER_FROM }
     }
 }
 
@@ -350,14 +459,15 @@ pub fn changes(files: &[(&str, String, String)]) -> Vec<Change> {
     };
     let mut found: Vec<Change> = Vec::new();
     for change in files.iter().filter(|(path, ..)| kind(path).is_some()).map(of) {
-        if kind(&change.path) != Some(Kind::Case) {
-            found.push(change);
-            continue;
-        }
-        // Each case is a file, and the cases of a text count together.
-        let path = match text_of_case(&change.path) {
-            PROGRAMS => CASES.to_string(),
-            text => format!("{CASES}{text}/"),
+        // Each case is a file, and the cases of a text count together; and so do calls and what a text gives for them.
+        let path = match (kind(&change.path), called(&change.path)) {
+            (Some(Kind::Case), PROGRAMS) => CASES.to_string(),
+            (Some(Kind::Case), text) => format!("{CASES}{text}/"),
+            (Some(Kind::Calls), name) => format!("{CALLS}{name}.cc"),
+            _ => {
+                found.push(change);
+                continue;
+            }
         };
         match found.iter_mut().find(|known| known.path == path) {
             Some(known) => {
@@ -686,7 +796,7 @@ pub fn wrong_first_runs(repo: &Repo, base: &str, commits: &[Commit]) -> Result<V
     for commit in commits.iter().filter(|commit| commit.written >= ORDER_FROM) {
         for Change { path, added: names, .. } in &commit.examples {
             // Nobody writes down how a case went first.
-            if kind(path) == Some(Kind::Case) {
+            if !kind(path).is_some_and(Kind::has_first_runs) {
                 continue;
             }
             let (all, by) = added.entry(path).or_default();
@@ -1089,6 +1199,111 @@ mod tests {
         assert!(!counts(one, CASES_FROM - 1) && counts(one, CASES_FROM) && counts(PATH, ORDER_FROM));
         // A commit of cases alone says what it is for: they have their rows, and are no examples of a text.
         assert!(!is_of_examples(one) && is_of_examples(PATH));
+    }
+
+    /// spec 006 FR17, DEC-27, spec 021 FR25: each group of calls that a lane has written is taken apart whole: nothing of the real files is left over, and no two things of one file are called the same.
+    #[test]
+    fn the_calls_that_are_here_are_taken_apart() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+        let mut count = 0;
+        for entry in std::fs::read_dir(root.join(CALLS)).unwrap() {
+            let name = entry.unwrap().file_name().into_string().unwrap();
+            let path = format!("{CALLS}{name}");
+            let text = std::fs::read_to_string(root.join(&path)).unwrap();
+            let all = of_file(&path, &text);
+            let names: BTreeSet<&str> = all.iter().map(|one| one.name.as_str()).collect();
+            assert_eq!(names.len(), all.len(), "{path}");
+            // What stands outside of a function in them is a declaration or a table, and the last function of a file is the one that calls the others.
+            let is_whole = !name.ends_with(".cc")
+                || name == "names.cc"
+                || all.last().is_some_and(|one| one.name.starts_with("calls/"));
+            assert!(is_whole && !all.is_empty(), "{path}: {:?}", all.last());
+            count += all.len();
+        }
+        assert!(count > 3_000, "{count}");
+    }
+
+    /// spec 006 FR17, DEC-27, spec 021 FR25: calls of a library in C++ are examples, too: more than ten new ones come before the Lean, and a commit that changes one, or what a text gives for it, says why. What is a comment, another include or a line that is only laid out in another way is no change.
+    #[test]
+    fn calls_come_before_their_lean() {
+        let file = "// Blocks of PEM.\n#include \"said.h\"\n\nnamespace {\n\nchar text[30];\n\nint Nothing(char*, int) { return 0; }\n\n\
+            // 2: a block begins with a line, \"and ends\" with one; {\nvoid Ends() {\n  Each({\"a, {b};\", \"b\\\"//\", \"a\"}); // one\n  for (int i = 0; i < 2; i++) {\n    N(i);\n    N(i);\n  }\n}\n\n}  // namespace\n\nvoid calls() {\n  Ends();\n}\n";
+        let path = format!("{CALLS}pem.cc");
+        let of = |text: &str| -> Vec<(String, String)> {
+            of_file(&path, text).into_iter().map(|one| (one.name, one.asks)).collect()
+        };
+        let wanted = [
+            ("top/1", "char text[30] (1)"),
+            ("Nothing/1", "int Nothing(char*, int) (1)"),
+            ("Nothing/2", "return 0 (1)"),
+            ("Ends/1", "void Ends() (1)"),
+            ("Ends/2", "Each( (1)"),
+            ("Ends/3", "\"a, {b};\" (1)"),
+            ("Ends/4", "\"b\\\"//\" (1)"),
+            ("Ends/5", "\"a\" (1)"),
+            ("Ends/6", "for (int i = 0; i < 2; i++) (1)"),
+            ("Ends/7", "N(i) (1)"),
+            ("Ends/8", "N(i) (2)"),
+            ("calls/1", "void calls() (1)"),
+            ("calls/2", "Ends() (1)"),
+        ];
+        // The namespace, and a loop's own pieces, are no calls of their own.
+        let own: Vec<(String, String)> =
+            wanted.iter().map(|(name, asks)| (name.to_string(), asks.to_string())).collect();
+        assert_eq!(of(file), own);
+        let change = |path: &str, before: &str, now: &str| {
+            changes(&[(path, before.to_string(), now.to_string())]).remove(0)
+        };
+        let changed = |now: String| {
+            let change = change(&path, file, &now);
+            (change.added, change.others)
+        };
+        let none = || (vec![], vec![]);
+        assert_eq!(
+            changed(file.replace("// one", "// two").replace("N(i);\n    N(i);", "N(i); N(i);")),
+            none()
+        );
+        assert_eq!(changed(file.replace("\"a\"}", "\"a\", \"c\"}")), (vec!["Ends/6".to_string()], vec![]));
+        assert_eq!(
+            changed(file.replace("return 0", "return 1")),
+            (vec!["Nothing/2".to_string()], vec!["Nothing/2".to_string()])
+        );
+        assert_eq!(
+            changed(file.replace("    N(i);\n    N(i);", "    N(i);")),
+            (vec![], vec!["Ends/8".to_string()])
+        );
+        // What a text gives for a line of it is one, too, and both files count together.
+        let text = format!("{CALLS}pem.text");
+        let given = "# 2: so\n16 | 1 A\n43 | 1 A\n";
+        let all = changes(&[
+            (&path, file.into(), file.replace("\"a\"}", "\"a\", \"c\"}")),
+            (&text, given.into(), given.replace("43 | 1 A", "43 | 0")),
+        ]);
+        assert_eq!(all.iter().map(|one| one.path.as_str()).collect::<Vec<_>>(), [path.as_str()]);
+        assert_eq!(
+            (&all[0].added, &all[0].others),
+            (&vec!["Ends/6".to_string(), "43".to_string()], &vec!["43".to_string()])
+        );
+        assert!(
+            wrong_order(&all, &[], false)[0]
+                .contains("takes examples out of `pem` or changes what they say, 1: 43")
+        );
+        assert_eq!(wrong_order(&all, &["pem:43: the sentence says otherwise".to_string()], true), [""; 0]);
+        let many = |count: usize| {
+            let more: String = (0..count).map(|i| format!(", \"x{i}\"")).collect();
+            wrong_order(&[change(&path, file, &file.replace("\"a\"}", &format!("\"a\"{more}}}")))], &[], true)
+        };
+        assert_eq!(many(FEW), [""; 0]);
+        assert!(many(FEW + 1)[0].contains("brings 11 examples of `pem` and changes Lean"));
+        let counts = |path: &str, written: u64| change(path, "", "").counts(written);
+        assert!(!counts(&path, CASES_FROM - 1) && counts(&path, CASES_FROM));
+        // They come before the Lean, and by themselves they are no examples of a text.
+        assert!(
+            is_case(&path)
+                && is_case(&text)
+                && !is_of_examples(&path)
+                && !is_case("crates/node-source/tests/forms/numbers.cc")
+        );
     }
 
     /// spec 006 FR17, DEC-27, spec 004 FR20: our program isn't asked for cases that no commit has as they are, but for a few: whoever has seen its answer writes that down. What stands elsewhere, and what is not a case, stops nothing.
