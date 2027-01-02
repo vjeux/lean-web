@@ -54,6 +54,27 @@ structure Program where
   forgets : Bool := false
 deriving Inhabited
 
+mutual
+/-- A statement without what is said at some places of the text, and without what is kept for that: `.said` has the place of both. -/
+def Stmt.without (isOut : String → Bool) : Stmt → Stmt
+  | .said place all => if isOut place then .skip else .said place (Stmt.withoutAll isOut all)
+  | .block all => .block (Stmt.withoutAll isOut all)
+  | .branch c yes no => .branch c (yes.without isOut) (no.without isOut)
+  | .whileLoop c body => .whileLoop c (body.without isOut)
+  | .doLoop body c => .doLoop (body.without isOut) c
+  | .forLoop first c next body => .forLoop (first.without isOut) c (next.without isOut) (body.without isOut)
+  | other => other
+def Stmt.withoutAll (isOut : String → Bool) : List Stmt → List Stmt
+  | [] => []
+  | .said place all :: rest => if isOut place then Stmt.withoutAll isOut rest else .said place (Stmt.withoutAll isOut all) :: Stmt.withoutAll isOut rest
+  | one :: rest => one.without isOut :: Stmt.withoutAll isOut rest
+end
+
+/-- A program that neither asks what some places of the text ask, nor keeps anything for them. -/
+def Program.without (p : Program) (isOut : String → Bool) : Program :=
+  let of (all : List Stmt) : List Stmt := Stmt.withoutAll isOut all
+  { p with routines := p.routines.map fun r => { r with before := of r.before, after := of r.after, function := { r.function with body := of r.function.body } } }
+
 /-- A program that does something before what one of its functions does, and something after it. -/
 def Program.also (p : Program) (name : String) (before after : List Stmt := []) : Program :=
   { p with routines := p.routines.map fun r =>

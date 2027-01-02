@@ -58,6 +58,8 @@ def begin_picture : Function where
     .branch (.between .eq (.name "PictureCount") (.num 0))
       (.forLoop (.assign (.name "s") .is (.num 0)) (.between .le (.name "s") (.num 16)) (.step (.after (.name "s") true))
         (.step (.call "begin_place" [.name "s"]))) .skip,
+    .branch (.between .and (.between .eq (.name "PictureCount") (.num 0)) (.before .not (.name "IdrPicFlag")))
+      (.step (.call "begin_at_recovery" [])) .skip,
     .assign (.name "IsSecond") .is (.call "is_second_field" []),
     .assign (.name "PairOf") .is (.before .minus (.num 1)),
     .branch (.name "IsSecond")

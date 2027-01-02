@@ -215,7 +215,30 @@ pub fn made(own: &Rows, blocks: &[&Block]) -> Result<Vec<(String, Vec<Expr>)>> {
             ensure!(all.keys().copied().eq(0..all.len() as i64), "a place without a value");
             Ok(vec![(name.clone(), list(&all.into_values().collect::<Vec<_>>()))])
         }
-        // The rows of a table of levels, each at so many times its number; `1b` is the one that its own flag says, and stands at 9.
+        // Two numbers `12:11` for each value from 0 on: `Name_1` has the first ones and `Name_2` the others, and 0 stands in both for a value that has a word.
+        "ratios" => {
+            let (at, value) = (column(0)?, column(1)?);
+            let mut all: [Vec<i64>; 2] = [vec![], vec![]];
+            for row in rows.iter().filter(|row| is_row(row, at)) {
+                // A row with a word behind them is for a value that the word is a name of.
+                if cell(&row[at])? != Some(all[0].len() as i64) {
+                    break;
+                }
+                let own = row.get(value).context("a short row")?;
+                let (first, second) = match own.split_once(':') {
+                    // What stands behind them is a remark.
+                    Some((a, b)) => {
+                        (a.trim().parse()?, b.split_whitespace().next().context("no number")?.parse()?)
+                    }
+                    None => (0, 0),
+                };
+                all[0].push(first);
+                all[1].push(second);
+            }
+            ensure!(all[0].iter().any(|own| *own > 0), "a table without ratios");
+            Ok(all.iter().enumerate().map(|(at, own)| (format!("{name}_{}", at + 1), list(own))).collect())
+        }
+        // The rows of a table of levels, each at so many times its number; `1b` is the one that its own flag says, and stands at 9. A level without a limit has -1, as one that is not there.
         "levels" => {
             let (at, value) = (column(0)?, column(1)?);
             let times: i64 = own.rest.get(2).context("how many times its number")?.parse()?;
@@ -232,7 +255,13 @@ pub fn made(own: &Rows, blocks: &[&Block]) -> Result<Vec<(String, Vec<Expr>)>> {
                     }
                     None => continue,
                 };
-                let value = cell(row.get(value).context("a short row")?)?.context("no value")?;
+                let value = row.get(value).context("a short row")?;
+                let known =
+                    own.rest[3..].iter().find_map(|own| own.strip_prefix(&format!("{}=", value.trim())));
+                let value = match known {
+                    Some(own) => own.parse()?,
+                    None => cell(value)?.unwrap_or(-1),
+                };
                 ensure!(all.insert(place, value).is_none(), "level {place} is there twice");
             }
             let last = all.keys().next_back().copied().context("no level")?;
@@ -1025,11 +1054,14 @@ mod tests {
     /// spec 068 FR9, FR21: a table of levels is an array by ten times their numbers, where `1b` has the place 9 and a number that is no level has none (H.264's Table A-1).
     #[test]
     fn levels_stand_at_ten_times_their_numbers() {
-        let one = |source: &str| all_of("levels", "1 2 10", source).map(|own| own[0].1.clone());
+        let of = |rest: &str, source: &str| all_of("levels", rest, source).map(|own| own[0].1.clone());
+        let one = |source: &str| of("1 2 10", source);
         let own = one("| level | wool |\n| 1 | 5 |\n| 1b | 6 |\n| 1.1 | 7 |\n| 2 | 1 800 |\n").unwrap();
         assert_eq!((own.len(), &own[8..13], own[20]), (21, &[-1, 6, 5, 7, -1][..], 1800));
         assert!(one("| level | wool |\n| 1 | 5 |\n| 1.0 | 6 |\n").is_err(), "a level is there twice");
-        assert!(one("| level | wool |\n| 1 | - |\n").is_err(), "a level without a number");
+        assert_eq!(one("| level | wool |\n| 1 | - |\n| 1.1 | 7 |\n").unwrap()[10..], [-1, 7], "no limit");
+        assert!(one("| level | wool |\n| 1 | 8x8 |\n").is_err(), "a word that nobody says");
+        assert_eq!(of("1 2 10 8x8=8", "| level | wool |\n| 1 | 8x8 |\n").unwrap()[10], 8);
     }
 
     /// spec 068 FR9, FR21: the arrays that a line of `readings.txt` makes of a table have every place once, and a table that says something twice, or leaves a place out, is refused.
@@ -1055,6 +1087,16 @@ mod tests {
         assert!(one("column", "2", "| N | x |\n| A | width |\n").is_err(), "a name that nobody says");
         assert_eq!(one("line", "1 2 3", "| a | 3 | 4 |\n| b | 9 | 8 |\n").unwrap(), [9, 8]);
         assert!(one("line", "1 2 3", "| a | 3 | 5 |\n| b | 9 | 8 |\n").is_err(), "one is left out");
+        let ratios = all_of(
+            "ratios",
+            "1 2",
+            "| n | wool |\n| 0 | No |\n| 1 | 1:1 (\"even\") |\n| 2 | 12:11 |\n| 5 | Ewe |\n",
+        );
+        assert_eq!(
+            ratios.unwrap().into_iter().map(|own| own.1).collect::<Vec<_>>(),
+            [[0, 1, 12], [0, 1, 11]]
+        );
+        assert!(one("ratios", "1 2", "| n | wool |\n| 0 | No |\n").is_err(), "no ratio");
         assert_eq!(one("row", "2", "| a | 3 | -4 |\n| b | 9 | 8 |\n").unwrap(), [9, 8]);
         assert!(one("row", "3", "| a | 3 | 4 |\n| b | 9 | 8 |\n").is_err(), "a row that isn't there");
         assert!(one("row", "1", "| a | 3 | Ewe |\n").is_err(), "a row with a name among its numbers");

@@ -25,6 +25,8 @@ def answer (request : Json) : Except String (IO Json) := do
   if let some (.str name) := request.field? "noted" then return pure (← ofNoted name request)
   if let some (.str name) := request.field? "headers" then return pure (← ofHeaders name request)
   if let some (.str name) := request.field? "pictures" then return pure (← ofPictures name request)
+  if let some (.str name) := request.field? "held" then return pure (← ofHeld name request)
+  if let some (.str name) := request.field? "color" then return pure (← ofColor name request)
   throw "neither a text nor a codec"
 
 end Codecs.Run

@@ -152,6 +152,46 @@ static const Field SLICE[] = {
 #define N(name) FIELD(H264RawNALUnitHeader, #name, name)
 static const Field UNIT[] = {N(nal_ref_idc), N(nal_unit_type), {0}};
 
+/* The messages of a unit, by their types; those whose numbers FFmpeg keeps in other names have the text's here. */
+#define T(name) FIELD(H264RawSEIPicTiming, #name, name)
+#define TT(name) {#name, offsetof(H264RawSEIPicTiming, timestamp[0].name), sizeof(((H264RawSEIPicTiming*)0)->timestamp[0].name), 0, 0, 0}
+#define R(name) FIELD(H264RawSEIRecoveryPoint, #name, name)
+#define G(name) FIELD(H264RawFilmGrainCharacteristics, #name, name)
+#define GS(name) FIELDS(H264RawFilmGrainCharacteristics, #name, name, )
+#define M(name) FIELD(SEIRawMasteringDisplayColourVolume, #name, name)
+#define C(name) FIELD(SEIRawContentLightLevelInfo, #name, name)
+static const Field PERIOD[] = {FIELD(H264RawSEIBufferingPeriod, "seq_parameter_set_id", seq_parameter_set_id), {0}};
+static const Field TIMING[] = {T(cpb_removal_delay), T(dpb_output_delay), T(pic_struct), FIELDS(H264RawSEIPicTiming, "clock_timestamp_flag", clock_timestamp_flag, ),
+  TT(ct_type), TT(nuit_field_based_flag), TT(counting_type), TT(full_timestamp_flag), TT(discontinuity_flag), TT(cnt_dropped_flag), TT(n_frames), TT(seconds_flag),
+  TT(seconds_value), TT(minutes_flag), TT(minutes_value), TT(hours_flag), TT(hours_value), {0}};
+static const Field REGISTERED[] = {FIELD(SEIRawUserDataRegistered, "itu_t_t35_country_code", itu_t_t35_country_code),
+  FIELD(SEIRawUserDataRegistered, "itu_t_t35_country_code_extension_byte", itu_t_t35_country_code_extension_byte), {0}};
+static const Field RECOVERY[] = {R(recovery_frame_cnt), R(exact_match_flag), R(broken_link_flag), R(changing_slice_group_idc), {0}};
+static const Field GRAIN[] = {G(film_grain_characteristics_cancel_flag), G(film_grain_model_id), G(separate_colour_description_present_flag), G(film_grain_bit_depth_luma_minus8),
+  G(film_grain_bit_depth_chroma_minus8), G(film_grain_full_range_flag), G(film_grain_colour_primaries), G(film_grain_transfer_characteristics),
+  G(film_grain_matrix_coefficients), G(blending_mode_id), G(log2_scale_factor), GS(comp_model_present_flag), GS(num_intensity_intervals_minus1), GS(num_model_values_minus1),
+  G(film_grain_characteristics_repetition_period), {0}};
+static const Field MASTERING[] = {FIELDS(SEIRawMasteringDisplayColourVolume, "display_primaries_x", display_primaries_x, ),
+  FIELDS(SEIRawMasteringDisplayColourVolume, "display_primaries_y", display_primaries_y, ), M(white_point_x), M(white_point_y), M(max_display_mastering_luminance),
+  M(min_display_mastering_luminance), {0}};
+static const Field LIGHT[] = {C(max_content_light_level), C(max_pic_average_light_level), {0}};
+static const Field TRANSFER[] = {FIELD(SEIRawAlternativeTransferCharacteristics, "preferred_transfer_characteristics", preferred_transfer_characteristics), {0}};
+
+static const Field* fields_of_message(uint32_t type) {
+  static const Field NONE[] = {{0}};
+  switch (type) {
+    case SEI_TYPE_BUFFERING_PERIOD: return PERIOD;
+    case SEI_TYPE_PIC_TIMING: return TIMING;
+    case SEI_TYPE_USER_DATA_REGISTERED_ITU_T_T35: return REGISTERED;
+    case SEI_TYPE_RECOVERY_POINT: return RECOVERY;
+    case SEI_TYPE_FILM_GRAIN_CHARACTERISTICS: return GRAIN;
+    case SEI_TYPE_MASTERING_DISPLAY_COLOUR_VOLUME: return MASTERING;
+    case SEI_TYPE_CONTENT_LIGHT_LEVEL_INFO: return LIGHT;
+    case SEI_TYPE_ALTERNATIVE_TRANSFER_CHARACTERISTICS: return TRANSFER;
+    default: return NONE;
+  }
+}
+
 static const Field* fields_of(uint32_t type) {
   switch (type) {
     case H264_NAL_SPS: return SEQUENCE;
@@ -193,9 +233,22 @@ static int weighted(const char* name, size_t length, int count, int index, int s
   return 0;
 }
 
+/* How long the first picture of a period waits, by the message that was read last: where both sets of parameters have such times, those of the second one, which come later. */
+static int waited(const char* name, size_t length, int count, int index, const CodedBitstreamH264Context* known, const H264RawSEIBufferingPeriod* own, int64_t* value) {
+  const H264RawSPS* of = own->seq_parameter_set_id < H264_MAX_SPS_COUNT ? known->sps[own->seq_parameter_set_id] : NULL;
+  int is_second, last;
+  if (count != 1 || index < 0 || !of) return 0;
+  is_second = of->vui.vcl_hrd_parameters_present_flag;
+  last = is_second ? of->vui.vcl_hrd_parameters.cpb_cnt_minus1 : of->vui.nal_hrd_parameters.cpb_cnt_minus1;
+  if (index > last) return 0;
+  if (length == 25 && !strncmp(name, "initial_cpb_removal_delay", length)) return *value = (is_second ? own->vcl : own->nal).initial_cpb_removal_delay[index], 1;
+  if (length == 32 && !strncmp(name, "initial_cpb_removal_delay_offset", length)) return *value = (is_second ? own->vcl : own->nal).initial_cpb_removal_delay_offset[index], 1;
+  return 0;
+}
+
 /* What a name stands for behind the last unit; 0 when nothing here answers it. */
-static int find(const char* name, const CodedBitstreamUnit* last, const H264ParamSets* sets, int sequence, int picture, const H264PredWeightTable* weights,
-                int64_t* value) {
+static int find(const char* name, const CodedBitstreamUnit* last, const CodedBitstreamH264Context* known, const H264ParamSets* sets, int sequence, int picture,
+                const H264PredWeightTable* weights, int64_t* value) {
   size_t length = strcspn(name, "[");
   int index = 0, second = 0, count = sscanf(name + length, "[%d][%d]", &index, &second);
   if (weights && weighted(name, length, count, index, second, weights, value)) return 1;
@@ -207,7 +260,36 @@ static int find(const char* name, const CodedBitstreamUnit* last, const H264Para
     *value = listed(sets, sequence, picture, is_large, index, second);
     return 1;
   }
+  /* How wide and how high a sample is, which the decoder gives with each picture: 0 and 0 where nobody says it. */
+  if (last->type == H264_NAL_SPS && sets->sps_list[sequence] && !strcmp(name, "SampleWidth")) return *value = sets->sps_list[sequence]->vui.sar.num, 1;
+  if (last->type == H264_NAL_SPS && sets->sps_list[sequence] && !strcmp(name, "SampleHeight"))
+    return *value = sets->sps_list[sequence]->vui.sar.num ? sets->sps_list[sequence]->vui.sar.den : 0, 1;
   if (!last->content) return 0;
+  if (last->type == H264_NAL_SEI) {
+    const SEIRawMessageList* all = &((const H264RawSEI*)last->content)->message_list;
+    const SEIRawMessage* one = all->nb_messages ? &all->messages[all->nb_messages - 1] : NULL;
+    if (one && !strcmp(name, "last_payload_type_byte")) return *value = one->payload_type % 255, 1;
+    if (one && !strcmp(name, "last_payload_size_byte")) return *value = one->payload_size % 255, 1;
+    /* What is not read has no values: FFmpeg passes over it. */
+    if (!one || !one->payload) return 0;
+    if (one->payload_type == SEI_TYPE_BUFFERING_PERIOD && waited(name, length, count, index, known, one->payload, value)) return 1;
+    /* The text has one name for all bytes behind the first sixteen: it stands for the one that was read last. */
+    if (one->payload_type == SEI_TYPE_USER_DATA_UNREGISTERED && !strcmp(name, "user_data_payload_byte")) {
+      const SEIRawUserDataUnregistered* user = one->payload;
+      return user->data_length > 0 ? (*value = user->data[user->data_length - 1], 1) : 0;
+    }
+    for (own = fields_of_message(one->payload_type); own->name; own++) {
+      if (strlen(own->name) != length || strncmp(own->name, name, length) || (count == 1) != (own->count > 0) || (count == 1 && (index < 0 || index >= own->count))) continue;
+      *value = number((const uint8_t*)one->payload + own->at + index * own->step, own);
+      return 1;
+    }
+    if (count == 2 && one->payload_type == SEI_TYPE_FILM_GRAIN_CHARACTERISTICS && index >= 0 && index < 3 && second >= 0 && second < 256) {
+      const H264RawFilmGrainCharacteristics* grain = one->payload;
+      if (!strncmp(name, "intensity_interval_lower_bound", length)) return *value = grain->intensity_interval_lower_bound[index][second], 1;
+      if (!strncmp(name, "intensity_interval_upper_bound", length)) return *value = grain->intensity_interval_upper_bound[index][second], 1;
+    }
+    return 0;
+  }
   for (own = UNIT; own->name; own++)
     if (strlen(own->name) == length && !strncmp(own->name, name, length)) {
       *value = number((const uint8_t*)last->content + own->at, own);
@@ -304,7 +386,7 @@ static void headers(void) {
   rest = names;
   while ((name = strsep(&rest, ","))) {
     int64_t value = 0;
-    if (!find(name, last, &sets, sequence, picture, has_weights ? &weights : NULL, &value)) {
+    if (!find(name, last, reader->priv_data, &sets, sequence, picture, has_weights ? &weights : NULL, &value)) {
       printf("%s\"unasked\": \"%s\"}\n", count ? ", " : "{", name);
       goto end;
     }

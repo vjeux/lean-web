@@ -27,14 +27,20 @@ def notes (kinds : List String) (isTogether : Bool := false) : List Json :=
 /-- Whether something of a function was carried out. -/
 def has (own : Json) (function : String) : Bool := (own.field? function).isSome
 
-/-- spec 006 FR16, FR17: headers need no more than the tables that read them, and pictures also the macroblocks and what is predicted there: each stream says its own, and all together what
-any of them needs. -/
+/-- How many numbers a function has there. -/
+def count (own : Json) (function : String) : Nat := match own.field? function with
+  | some (.arr all) => all.length
+  | _ => 0
+
+/-- spec 006 FR16, FR17: headers need the tables that read them, and pictures also the macroblocks and what is predicted there: each stream says its own, and all together what any of them
+needs. A decoder does not ask what a profile has; a stream that is held to all that is said of it needs more steps of the same functions. -/
 def streams_say_what_they_need : Bool :=
-  match notes ["headers", "pictures"], notes ["headers", "pictures"] (isTogether := true) with
-  | [headers, pictures], [both] =>
+  match notes ["headers", "pictures", "held"], notes ["headers", "pictures"] (isTogether := true) with
+  | [headers, pictures, held], [both] =>
     has headers "seq_parameter_set_data" && has headers "slice_header" && !has headers "macroblock_layer" &&
     has pictures "seq_parameter_set_data" && has pictures "macroblock_layer" && has pictures "process_8_3_1_2" && !has pictures "process_8_3_3" &&
-    both == pictures
+    ["seq_parameter_set_data", "slice_header", "macroblock_layer"].all (fun f => max (count headers f) (count pictures f) ≤ count both f && count both f ≤ count headers f + count pictures f) &&
+    count pictures "macroblock_layer" < count held "macroblock_layer" && has held "keeps_to_baseline" && !has pictures "keeps_to_baseline"
   | _, _ => false
 #guard streams_say_what_they_need
 

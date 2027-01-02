@@ -12,7 +12,7 @@ use crate::read::Read;
 use crate::readings::{built_in, steps};
 use crate::scopes::Routine;
 use crate::signs::{Form, Piece};
-use crate::tree::{Function, Item, Stmt};
+use crate::tree::{Expr, Function, Item, Stmt};
 
 /// Where in a function.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -22,6 +22,8 @@ enum Where {
     Last,
     /// Behind everything that gives this name a value.
     Behind(String),
+    /// Behind the place where this element is read, and not where its value is inferred.
+    Read(String),
 }
 
 #[derive(Clone, Debug)]
@@ -81,6 +83,7 @@ impl Checks {
                         ["first"] => Where::First,
                         ["last"] => Where::Last,
                         ["behind", name] => Where::Behind(name.to_string()),
+                        ["read", name] => Where::Read(name.to_string()),
                         _ => bail!("{}: no place", what()),
                     };
                     let steps = steps(&code, at + 2).with_context(what)?;
@@ -216,6 +219,10 @@ impl Checks {
                     count + 1
                 }
                 Where::Behind(name) => put(body, &said, &|step| gives(step, name), false),
+                Where::Read(name) => {
+                    let is_read = |step: &Stmt| matches!(step, Stmt::Read(to, _) if to.base() == Some(name));
+                    put(body, &said, &is_read, false)
+                }
             };
             ensure!(count > 0, "checks.txt, line {}: {} has no such place", own.line, own.function);
             // They are no part of what the text has there.
@@ -236,11 +243,15 @@ fn below<'a>(lines: &mut Peekable<impl Iterator<Item = (usize, &'a str)>>) -> St
     code
 }
 
-/// Whether a statement gives a variable or an element with this name a value.
+/// Whether a statement gives a variable or an element with this name a value: `a` is any place of it, and `a[1][i]` that place alone, as it is written.
 pub fn gives(step: &Stmt, name: &str) -> bool {
+    let is_it = |to: &Expr| match name.contains('[') {
+        true => crate::scopes::written(to).replace(' ', "") == name,
+        false => to.base() == Some(name),
+    };
     match step {
-        Stmt::Set(to, ..) | Stmt::Read(to, _) | Stmt::Copy(to, _) => to.base() == Some(name),
-        Stmt::Invoke(_, _, outputs) => outputs.iter().any(|own| own.to.base() == Some(name)),
+        Stmt::Set(to, ..) | Stmt::Read(to, _) | Stmt::Copy(to, _) => is_it(to),
+        Stmt::Invoke(_, _, outputs) => outputs.iter().any(|own| is_it(&own.to)),
         _ => false,
     }
 }
@@ -319,6 +330,11 @@ mod tests {
         assert_eq!((count("a ="), count("return")), (2, 1));
         assert!(put("check 1 1 f first\n  c = 1\n").unwrap().starts_with("said 1/1 { c = 1 } a = n"));
         assert_eq!(put("check 1 1 f behind a\n  c = 1\n").unwrap().matches("c = 1").count(), 2);
+        // One place of an array is not another one of it.
+        let lists = "f( n ) {\n  a[ 0 ][ n ] = 1\n  a[ 1 ][ n ] = 2\n}\n";
+        let mut all = [routine(lists)];
+        Checks::parse("check 1 1 f behind a[1][n]\n  c = 1\n").unwrap().put(&mut all).unwrap();
+        assert!(signs(&all[0]).ends_with("a [ 1 ] [ n ] = 2 said 1/1 { c = 1 }"), "{}", signs(&all[0]));
         let last = put("check 1 1 f last\n  c = 1\ncheck 1 2 f last\n  c = 2\n").unwrap();
         assert_eq!(last.matches("said 1/1 { c = 1 } said 1/2 { c = 2 }").count(), 2, "{last}");
         assert!(

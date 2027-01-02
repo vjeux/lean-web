@@ -368,8 +368,8 @@ impl Readings {
                 [
                     "rows",
                     kind @ ("array" | "names" | "codes" | "places" | "line" | "drawn" | "signs" | "column"
-                    | "levels" | "row" | "contexts" | "bins" | "increments" | "priors" | "halves"
-                    | "lines" | "offsets"),
+                    | "levels" | "ratios" | "row" | "contexts" | "bins" | "increments" | "priors"
+                    | "halves" | "lines" | "offsets"),
                     section,
                     tables,
                     name,

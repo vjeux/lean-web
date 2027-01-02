@@ -1,8 +1,8 @@
 # Signs too many or too few, and a wrong name, in H.264's specification
 
-**Clause**: ITU-T H.264, edition of June 2026: §7.3.5.3, §7.4.2.1.1, §8.3.5, §8.4.2.2, §8.5.11, §8.5.11.2 in three places, §8.5.13.1, §8.5.14 in two places, §8.6.1.2, §9.3.3.1.1.7, and §9.3.3.1.1.9 in three places.
+**Clause**: ITU-T H.264, edition of June 2026: §7.3.5.3, §7.4.2.1.1, §8.3.5, §8.4.2.2, §8.5.11, §8.5.11.2 in three places, §8.5.13.1, §8.5.14 in two places, §8.6.1.2, §9.3.3.1.1.7, §9.3.3.1.1.9 in three places, and §D.1.1.
 
-**What the text says.** Sixteen places of its notation cannot be meant as they are written. A unit is a sentence, a formula or a table, counted in its section from 1.
+**What the text says.** Seventeen places of its notation cannot be meant as they are written. A unit is a sentence, a formula or a table, counted in its section from 1.
 
 | Section, and where in it | What is there | What is read |
 |---|---|---|
@@ -19,6 +19,7 @@
 | §8.6.1.2, unit 10 | the place of a chroma block is in two variables that nothing in the section gives a value | the two that unit 7, just before, puts the place into |
 | §9.3.3.1.1.7, unit 32 | the difference of the vector to the left is compared with 32 twice, and that of the one above never | the one to the left and the one above, as in units 33 to 35 |
 | §9.3.3.1.1.9, unit 52 | between two words the space is missing, so that the number 7 stands in no list | with the space |
+| §D.1.1, its syntax | the last `else` behind all types of messages has nothing under it, so that the alignment behind it would belong to it, and a message of a reserved type would be read as one without a payload | the structure of §D.1.39, which takes the size of a message and reads so many bytes; nothing else of the text refers to it |
 | §9.3.3.1.1.9, units 54 and 69 | the blocks of Cb and Cr in 4:4:4 find those beside them by §6.4.11.5, which is for 4:2:0 and 4:2:2 only (§6.4.11.5, unit 1) | §6.4.11.6, which is for 4:4:4 (§6.4.11.6, unit 1) and has the same names |
 
 **What shows it.** Streams of ITU-T H.264.1 that come to each of these places, decoded on Dec 31 2026 by the JM reference software 19.1 and by FFmpeg 9.1's own decoder, which are written independently of each other. Both give the same bytes.

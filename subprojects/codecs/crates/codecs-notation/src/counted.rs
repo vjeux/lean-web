@@ -217,7 +217,9 @@ fn tables_by_rows<'a>(text: &'a Text, used: &Used) -> Result<BTreeSet<(&'a str, 
     let mut all: BTreeSet<(&str, usize)> = text.spec.modes.iter().copied().collect();
     // Those of contexts are two, for `m` and for `n`.
     let is_used = |own: &&crate::readings::Rows| {
-        used.has(&own.name) || own.kind == "contexts" && used.has(&format!("{}_m", own.name))
+        used.has(&own.name)
+            || own.kind == "contexts" && used.has(&format!("{}_m", own.name))
+            || own.kind == "ratios" && used.has(&format!("{}_1", own.name))
     };
     for own in text.readings.arrays().iter().filter(is_used) {
         for &table in &own.tables {
@@ -234,7 +236,7 @@ fn tables_by_rows<'a>(text: &'a Text, used: &Used) -> Result<BTreeSet<(&'a str, 
                     columns.extend(numbers(&own.rest[0])?);
                     columns.extend(own.rest[1..].iter().flat_map(|own| own.parse::<usize>()));
                 }
-                "array" | "names" => {
+                "array" | "names" | "levels" | "ratios" => {
                     columns.extend(own.rest.iter().take(2).flat_map(|own| own.parse::<usize>()))
                 }
                 "column" => columns.extend([1].into_iter().chain(own.rest[0].parse())),

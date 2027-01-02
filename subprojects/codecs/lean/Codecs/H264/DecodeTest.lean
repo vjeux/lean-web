@@ -4,8 +4,7 @@ import Codecs.H264.Decode
 /-!
 # Tests of H.264's pictures
 
-What stands around the macroblocks: which pictures come out, how large they are, and that whatever is not decoded yet stops with the section of the text that is missing, and gives no
-picture (spec 068 FR9). What each sample is, is the suite `codecs/examples`.
+What stands around the macroblocks: which pictures come out, how large they are, and where a stream stops (spec 068 FR9). What each sample is, is the suite `codecs/examples`.
 
 Each stream has one macroblock of 4x4 blocks, whose first level is 3; its headers are as small as they can be, but for what its name says.
 -/
@@ -22,7 +21,7 @@ def bytes (hex : String) : ByteArray :=
   go hex.toList .empty
 
 /-- The pictures of a stream, each with the sizes of its planes, and how it ended. -/
-def shown (hex : String) : List (List (Nat × Nat)) × Option (End Error) := match checkedLinked with
+def shown (hex : String) : List (List (Nat × Nat)) × Option (End Error) := match decoderLinked with
   | .error _ => ([], none)
   | .ok l =>
     let (frames, own) := decode l (bytes hex)
@@ -34,11 +33,14 @@ def pictures_come_out : Bool :=
     && shown "0000012742000ada7d6d00000128ce3c80000001258884affffc3d14fc" == ([[(14, 12), (7, 6), (7, 6)]], some .done)
 #guard pictures_come_out
 
-/-- spec 068 FR9: what is not decoded yet is said by its section, and gives no picture: planes with other depths than that of the luma. -/
-def what_is_missing_is_said : Bool :=
-  let is (hex «section» : String) := shown hex == ([], some (.unsupported «section»))
-  is "000001276e000aa52d3c8000000128ce3c80000001258884affffc3d14fc" "7.4.2.1.1"
-#guard what_is_missing_is_said
+/-- spec 068 FR9: luma can have another depth than chroma, here 9 bits beside 8 (H.264 §7.4.2.1.1): the frame says both, and its bytes have room for the greater one in all planes. -/
+def planes_have_their_depths : Bool :=
+  let of (hex : String) : List (Nat × Option Nat × List Nat × Nat) := match decoderLinked with
+    | .error _ => []
+    | .ok l => (decode l (bytes hex)).1.map fun f => (f.bitDepth, f.chromaDepth?, f.planes.toList.map fun p => (p.sample 0 0).toNat, f.bytes.size)
+  of "000001276e000aa52d3c8000000128ce3c80000001258884affffc3d14fc" == [(9, some 8, [276, 128, 128], 768)]
+    && of "0000012742000ada7900000128ce3c80000001258884affffc3d14fc" == [(8, none, [138, 128, 128], 384)]
+#guard planes_have_their_depths
 
 /-- spec 068 FR9: a picture is given when each of its macroblocks was there once in it, in whatever order its slices come. When one is missing it is an error, and no picture with something of
 the one before; and one that comes twice is refused, also where a second picture has the number of the first one (H.264 §7.4.1.2.4, §7.4.3). -/
@@ -68,9 +70,10 @@ def decoders_show_pictures_with_many_decisions : Bool :=
     "3403ce53cc82e85c6458a7248db6a6a2ce6b304abde3f8378d432d95b1565745e67560cedb43bf51447bc78b0c6cb0c6cb0c70fe5b368ced46c31b2c31b2c31b2c31c3d8e058af1e2c31b2c31b2c31b2c31c3d39d7d9" ++
     "b2c31b2c31b2c31b2c31b2df9e608f31b2c31b2c31b2c31b2c31add45f58d9618d9618d9618d9618d95a42f9d8c6cb0c6cb0c6cb0c6cb0c6b2144a063658636586365863658635020a0fb0c6cb0c6cb0c6cb0c6cb0b4" ++
     "00196e2c31b2c31b2c31b2c31b2a8007958636586365863658636585a002dbc586365863658636586365ef80"
-  shown many == ([], some (.error (.refused "7.4.2.10/4")))
-    && match decoderLinked with
-      | .ok l => let (frames, own) := decode l (bytes many); frames.length == 1 && own == .done
+  shown many == ([[(16, 16), (8, 8), (8, 8)]], some .done)
+    -- It has more bytes, too, than a stream has that doesn't say how many (§E.2.1).
+    && match (checked.without (·.startsWith "E.")).link with
+      | .ok l => (decode l (bytes many)).2 == .error (.refused "7.4.2.10/4")
       | .error _ => false
 #guard decoders_show_pictures_with_many_decisions
 
@@ -97,10 +100,10 @@ def parameter_sets_stand_between_slices : Bool :=
 /-- spec 068 FR1, FR9: what a sequence says of its colors goes with each of its pictures, and with none of the next sequence: one that says nothing has the numbers for that (H.264 §E.2.1),
 also when it has the others of these parameters. -/
 def colors_are_said : Bool :=
-  let of (hex : String) : List Signals := match checkedLinked with
+  let of (hex : String) : List Signals := match decoderLinked with
     | .error _ => []
     | .ok l => (decode l (bytes hex)).1.map (·.signals)
-  let said : Signals := { primaries := 9, transfer := 16, matrix := 1, isFull := true, chromaPlace := some 2 }
+  let said : Signals := { primaries := 9, transfer := 16, matrix := 1, isFull := true, chromaPlace := some 2, chromaPlaceBelow := some 0 }
   let none : Signals := { primaries := 2, transfer := 2, matrix := 2, isFull := false }
   of "0000012742000ada7a6e122003704000000128ce3c80000001258884affffc3d14fc" == [said]
     && of "0000012742000ada7a6e122003704000000128ce3c80000001258884affffc3d14fc0000012742000ada7900000128ce3c800000012588822bffff0f453f" == [said, none]
@@ -110,7 +113,7 @@ def colors_are_said : Bool :=
 /-- spec 068 FR9: the edge between two flat macroblocks is filtered, or not when their slices say so (`disable_deblocking_filter_idc` 1), and not either when it is one between two
 slices that keep to themselves (2); H.264 §8.7. These are the eight samples around it in the first line. -/
 def edges_are_filtered : Bool :=
-  let across (hex : String) : List Nat := match checkedLinked with
+  let across (hex : String) : List Nat := match decoderLinked with
     | .error _ => []
     | .ok l => match (decode l (bytes hex)).1.head?.bind (·.planes[0]?) with
       | none => []
@@ -123,7 +126,7 @@ def edges_are_filtered : Bool :=
 
 
 /-- The first sample of each picture, in the order in which they are shown, and how the stream ended. In these streams each picture is of one color, so that says which one it is. -/
-def order (hex : String) : List Nat × Option (End Error) := match checkedLinked with
+def order (hex : String) : List Nat × Option (End Error) := match decoderLinked with
   | .error _ => ([], none)
   | .ok l =>
     let (frames, own) := decode l (bytes hex)
@@ -162,7 +165,7 @@ def pictures_before_a_wrong_unit_come_out : Bool :=
 
 
 /-- The first sample of each macroblock in the first line of the last picture. In these streams each picture before it is of one color, so that says which picture each one is from. -/
-def lastLine (hex : String) : List Nat × Option (End Error) := match checkedLinked with
+def lastLine (hex : String) : List Nat × Option (End Error) := match decoderLinked with
   | .error _ => ([], none)
   | .ok l =>
     let (frames, own) := decode l (bytes hex)
@@ -182,7 +185,7 @@ In the first stream the left one takes its samples 8 to the right, and the right
 macroblock lies 12 and a half to the right: where the six taps of §8.4.2.2.1 reach over the border of the two colors, 130 * 36 - 127 * 4, 130 * 16 + 127 * 16 and 127 * 36 - 130 * 4 are divided by 32
 and rounded. What is beyond the edge of the picture has the color at the edge. -/
 def vectors_move_macroblocks : Bool :=
-  let line (hex : String) : List (List Nat) := match checkedLinked with
+  let line (hex : String) : List (List Nat) := match decoderLinked with
     | .error _ => []
     | .ok l => (decode l (bytes hex)).1.map fun f => (f.planes[0]?).elim [] fun own => own.samples.toList.take 32 |>.map (·.toNat)
   let before := List.replicate 16 130 ++ List.replicate 16 127
@@ -212,7 +215,7 @@ def frames_that_stand_in_can_have_the_counts_of_others : Bool :=
 (H.264 §8.2.4.2.3). The pictures have the counts 0, 12 and 4 and the colors 125, 135 and 118, and the slice has the count 8. The last macroblock of the first stream takes the mean of both lists,
 (118 + 135 + 1) / 2. Where the two lists are the same, the first two of the second one change places. -/
 def second_lists_begin_at_the_other_side : Bool :=
-  let last (hex : String) : List Nat × Option (End Error) := match checkedLinked with
+  let last (hex : String) : List Nat × Option (End Error) := match decoderLinked with
     | .error _ => ([], none)
     | .ok l =>
       let (frames, own) := decode l (bytes hex)
@@ -228,7 +231,7 @@ def second_lists_begin_at_the_other_side : Bool :=
 127. Or it takes that of its neighbours (§8.4.1.2.2): the left one moves by 8 samples to the left, and the skipped one does so too, unless the block at the same place stands still, which one that moves by
 a quarter of a sample does. And where the picture that the block was predicted from is not in the list any more, the stream is refused. -/
 def direct_prediction_takes_motion_from_elsewhere : Bool :=
-  let second (hex : String) : List Nat × Option (End Error) := match checkedLinked with
+  let second (hex : String) : List Nat × Option (End Error) := match decoderLinked with
     | .error _ => ([], none)
     | .ok l =>
       let (frames, own) := decode l (bytes hex)
@@ -251,7 +254,7 @@ def weights_go_by_distance : Bool := order "0000012742000aedbc8000000128cebc8000
 and the group 1 another one, so the picture is the map: one that grows out of the middle, by 5 macroblocks, one that grows from the left, and one where they go by turns. Without free order of the
 slices a group does not come back behind another one (§7.4.1.2.5). -/
 def groups_of_slices_have_their_maps : Bool :=
-  let map (hex : String) : List Nat := match checkedLinked with
+  let map (hex : String) : List Nat := match decoderLinked with
     | .error _ => []
     | .ok l => ((decode l (bytes hex)).1[0]?.bind (·.planes[0]?)).elim [] fun p => (List.range 16).map fun (m : Nat) =>
         ((p.samples[16 * (m / 4) * p.width + 16 * (m % 4)]?).getD 0).toNat
@@ -270,7 +273,7 @@ def groups_of_slices_have_their_maps : Bool :=
 transform too, and is quantized before the levels are added. The levels of the two others were worked out from the samples of the first one, as another decoder gives them. Decoded as a P slice, the same
 levels give other samples. -/
 def pictures_that_switch_give_the_same_samples : Bool :=
-  let samples (hex : String) : Option (List (Array UInt16)) := match checkedLinked with
+  let samples (hex : String) : Option (List (Array UInt16)) := match decoderLinked with
     | .error _ => none
     | .ok l => let (all, e) := decode l (bytes hex); if e matches .done then all[1]?.map (·.planes.toList.map (·.samples)) else none
   let primary := samples "0000012758000ada2e4000000128ce3c80000001258884afffff03cc12fe203fc1e1ff14c233080d2189fff14fffff1bc1e3ff14fc1d0b840e8a1183d8af11fc0000012189888182c24100a42e5542928aaa5fb5f2ec41ede81d62c486037a78065e4f89fc"
@@ -283,7 +286,7 @@ def pictures_that_switch_give_the_same_samples : Bool :=
 /-- spec 068 FR9: the same macroblocks with codes of variable length and with CABAC give the same samples, in an I, a P and a B picture with raw levels, both transforms, references, differences of
 vectors, skipped macroblocks and direct prediction (H.264 §9.2, §9.3). -/
 def both_codes_give_the_same_samples : Bool :=
-  let samples (hex : String) : Option (List (List (Array UInt16))) := match checkedLinked with
+  let samples (hex : String) : Option (List (List (Array UInt16))) := match decoderLinked with
     | .error _ => none
     | .ok l => let (all, e) := decode l (bytes hex); if e matches .done then some (all.map (·.planes.toList.map (·.samples))) else none
   let short := samples "0000012764001eacb47c8000000128ce3cb0000001258884abfffe08a0c425f519bfc1845358b8a0fafc5f0860e97f93fff0000001219a22a4a644434532112298462863a422050331229f000001019e5150bd321124722543450ad11b880001007f80"
@@ -296,7 +299,7 @@ no such units. When the slice has such levels and their unit is not there, or th
 §7.4.1.2.5). -/
 def slices_come_in_parts : Bool :=
   let first := "0000012758000ada2e4000000128ce3c80000001258884a2628001084314717fffe0000001"
-  let samples (hex : String) : Nat × List (Array UInt16) × Option (End Error) := match checkedLinked with
+  let samples (hex : String) : Nat × List (Array UInt16) × Option (End Error) := match decoderLinked with
     | .error _ => (0, [], none)
     | .ok l => let (all, e) := decode l (bytes (first ++ hex)); (all.length, (all.getLast?.elim [] (·.planes.toList.map (·.samples))), some e)
   let (whole, other) := (samples "219a22b1171007fe15c53d7fff", samples "219a22b1171007fe000001214688af7d70")
@@ -314,7 +317,7 @@ both together, and a field from the one that its index names, first those of its
 in its turn when it is the last one: here between two pictures that came before it. -/
 def two_fields_make_a_frame : Bool :=
   -- The first samples of the first four lines of each picture.
-  let lines (hex : String) : List (List Nat) × Option (End Error) := match checkedLinked with
+  let lines (hex : String) : List (List Nat) × Option (End Error) := match decoderLinked with
     | .error _ => ([], none)
     | .ok l =>
       let (all, e) := decode l (bytes ("000001274d000af6c900000128ce3c8000000125" ++ hex))
@@ -332,7 +335,7 @@ def two_fields_make_a_frame : Bool :=
 skipped, that is known by the second one alone, also where CABAC says it behind both flags for being skipped (§7.3.4, §7.4.4). -/
 def pairs_are_of_frames_or_fields : Bool :=
   -- The first samples of the first two lines of both halves of each picture.
-  let lines (hex : String) : List (List Nat) × Option (End Error) := match checkedLinked with
+  let lines (hex : String) : List (List Nat) × Option (End Error) := match decoderLinked with
     | .error _ => ([], none)
     | .ok l =>
       let (all, e) := decode l (bytes ("000001274d001ef4d900000128" ++ hex))
@@ -349,7 +352,7 @@ def pairs_are_of_frames_or_fields : Bool :=
 /-- spec 068 FR9, FR21: three planes that are coded apart are three pictures without color, each of its own slices (H.264 §8). Those come in any order to each other, and a picture that lacks one of
 its planes is refused (§6.3). -/
 def planes_are_coded_apart : Bool :=
-  let firsts (hex : String) : List (List Nat) × Option (End Error) := match checkedLinked with
+  let firsts (hex : String) : List (List Nat) × Option (End Error) := match decoderLinked with
     | .error _ => ([], none)
     | .ok l =>
       let (all, e) := decode l (bytes ("00000127f4001e93969e4000000128ce3c8000000125888128914e0000012588c12891407" ++ hex))

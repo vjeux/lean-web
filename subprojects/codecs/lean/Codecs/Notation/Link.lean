@@ -661,13 +661,13 @@ def Stmt.codes (names : Names) (gives : Option Nat) : List Stmt → Make Cmd
   | one :: all => do return .seq (← one.code names gives) (← Stmt.codes names gives all)
 end
 
-/-- The code without what is asked at one place of the text: a run can go on behind a question that failed. -/
-def Cmd.without (place : String) : Cmd → Cmd
-  | .seq a b => .seq (a.without place) (b.without place)
-  | .require c site => if site.function = place then .skip else .require c site
-  | .branch c yes no site => .branch c (yes.without place) (no.without place) site
-  | .loop before c body next site => .loop (before.without place) c (body.without place) (next.without place) site
-  | .doLoop body before c site => .doLoop (body.without place) (before.without place) c site
+/-- The code without what is asked at these places of the text: a run can go on behind a question that failed. -/
+def Cmd.without (isOut : String → Bool) : Cmd → Cmd
+  | .seq a b => .seq (a.without isOut) (b.without isOut)
+  | .require c site => if isOut site.function then .skip else .require c site
+  | .branch c yes no site => .branch c (yes.without isOut) (no.without isOut) site
+  | .loop before c body next site => .loop (before.without isOut) c (body.without isOut) (next.without isOut) site
+  | .doLoop body before c site => .doLoop (body.without isOut) (before.without isOut) c site
   | c => c
 
 /-! ## Programs -/

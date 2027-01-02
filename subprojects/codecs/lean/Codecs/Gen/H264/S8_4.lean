@@ -785,6 +785,7 @@ def process_8_4_2_2 : Function where
     .invoke "process_6_4_2_2" [.name "mbPartIdx", .name "subMbPartIdx"] [{ name := some "x", to := .name "xS", merged := false }, { name := some "y", to := .name "yS", merged := false }],
     .assign (.name "xA_L") .is (.between .plus (.between .plus (.name "xM") (.name "xP")) (.name "xS")),
     .assign (.name "yA_L") .is (.between .plus (.between .plus (.paren (.choice (.between .and (.name "MbaffFrameFlag") (.at (.name "MbIsField") (.name "CurrMbAddr"))) (.between .over (.name "yM") (.num 2)) (.name "yM"))) (.name "yP")) (.name "yS")),
+    .assign (.name "Component") .is (.num 0),
     .forLoop (.assign (.name "x_L") .is (.num 0)) (.between .le (.name "x_L") (.between .minus (.name "partWidth") (.num 1))) (.step (.after (.name "x_L") true))
       (.block [
         .forLoop (.assign (.name "y_L") .is (.num 0)) (.between .le (.name "y_L") (.between .minus (.name "partHeight") (.num 1))) (.step (.after (.name "y_L") true))
@@ -822,7 +823,9 @@ def process_8_4_2_2 : Function where
                     .invoke "process_8_4_2_2_2" [.name "X", .num 1, .name "xInt_C", .name "yInt_C", .name "xFrac_C", .name "yFrac_C"] [{ name := some "predicted", to := .at (.at (.at (.at (.name "predPartL") (.name "X")) (.num 1)) (.name "x_C")) (.name "y_C"), merged := false }],
                     .invoke "process_8_4_2_2_2" [.name "X", .num 2, .name "xInt_C", .name "yInt_C", .name "xFrac_C", .name "yFrac_C"] [{ name := some "predicted", to := .at (.at (.at (.at (.name "predPartL") (.name "X")) (.num 2)) (.name "x_C")) (.name "y_C"), merged := false }]])
                   (.block [
+                    .assign (.name "Component") .is (.num 1),
                     .invoke "process_8_4_2_2_1" [.name "X", .num 1, .name "xInt_C", .name "yInt_C", .name "xFrac_C", .name "yFrac_C"] [{ name := some "predicted", to := .at (.at (.at (.at (.name "predPartL") (.name "X")) (.num 1)) (.name "x_C")) (.name "y_C"), merged := false }],
+                    .assign (.name "Component") .is (.num 2),
                     .invoke "process_8_4_2_2_1" [.name "X", .num 2, .name "xInt_C", .name "yInt_C", .name "xFrac_C", .name "yFrac_C"] [{ name := some "predicted", to := .at (.at (.at (.at (.name "predPartL") (.name "X")) (.num 2)) (.name "x_C")) (.name "y_C"), merged := false }]])])])]) .skip]
 
 /-- H264 8.4.2.2.1, from its words. -/
@@ -849,7 +852,7 @@ def process_8_4_2_2_1 : Function where
           .assign (.name "R") .is (.call "SampleAt" [.name "X", .name "whichPlane", .between .plus (.name "xInt_L") (.at (.name "XDZ") (.num 16)), .between .plus (.name "yInt_L") (.at (.name "YDZ") (.num 16))]),
           .assign (.name "T") .is (.call "SampleAt" [.name "X", .name "whichPlane", .between .plus (.name "xInt_L") (.at (.name "XDZ") (.num 18)), .between .plus (.name "yInt_L") (.at (.name "YDZ") (.num 18))]),
           .assign (.name "h1") .is (.paren (.between .plus (.between .minus (.between .plus (.between .plus (.between .minus (.name "A") (.between .times (.num 5) (.name "C"))) (.between .times (.num 20) (.name "G"))) (.between .times (.num 20) (.name "M"))) (.between .times (.num 5) (.name "R"))) (.name "T"))),
-          .assign (.name "h") .is (.call "Clip1_Y" [.between .right (.paren (.between .plus (.name "h1") (.num 16))) (.num 5)]),
+          .assign (.name "h") .is (.paren (.choice (.between .eq (.name "Component") (.num 0)) (.call "Clip1_Y" [.between .right (.paren (.between .plus (.name "h1") (.num 16))) (.num 5)]) (.call "Clip1_C" [.between .right (.paren (.between .plus (.name "h1") (.num 16))) (.num 5)]))),
           .assign (.name "d") .is (.between .right (.paren (.between .plus (.between .plus (.name "G") (.name "h")) (.num 1))) (.num 1)),
           .assign (.name "predicted") .is (.name "d")])
         (.branch (.between .and (.between .eq (.name "xFrac_L") (.num 0)) (.between .eq (.name "yFrac_L") (.num 2)))
@@ -861,7 +864,7 @@ def process_8_4_2_2_1 : Function where
             .assign (.name "R") .is (.call "SampleAt" [.name "X", .name "whichPlane", .between .plus (.name "xInt_L") (.at (.name "XDZ") (.num 16)), .between .plus (.name "yInt_L") (.at (.name "YDZ") (.num 16))]),
             .assign (.name "T") .is (.call "SampleAt" [.name "X", .name "whichPlane", .between .plus (.name "xInt_L") (.at (.name "XDZ") (.num 18)), .between .plus (.name "yInt_L") (.at (.name "YDZ") (.num 18))]),
             .assign (.name "h1") .is (.paren (.between .plus (.between .minus (.between .plus (.between .plus (.between .minus (.name "A") (.between .times (.num 5) (.name "C"))) (.between .times (.num 20) (.name "G"))) (.between .times (.num 20) (.name "M"))) (.between .times (.num 5) (.name "R"))) (.name "T"))),
-            .assign (.name "h") .is (.call "Clip1_Y" [.between .right (.paren (.between .plus (.name "h1") (.num 16))) (.num 5)]),
+            .assign (.name "h") .is (.paren (.choice (.between .eq (.name "Component") (.num 0)) (.call "Clip1_Y" [.between .right (.paren (.between .plus (.name "h1") (.num 16))) (.num 5)]) (.call "Clip1_C" [.between .right (.paren (.between .plus (.name "h1") (.num 16))) (.num 5)]))),
             .assign (.name "predicted") .is (.name "h")])
           (.branch (.between .and (.between .eq (.name "xFrac_L") (.num 0)) (.between .eq (.name "yFrac_L") (.num 3)))
             (.block [
@@ -872,7 +875,7 @@ def process_8_4_2_2_1 : Function where
               .assign (.name "R") .is (.call "SampleAt" [.name "X", .name "whichPlane", .between .plus (.name "xInt_L") (.at (.name "XDZ") (.num 16)), .between .plus (.name "yInt_L") (.at (.name "YDZ") (.num 16))]),
               .assign (.name "T") .is (.call "SampleAt" [.name "X", .name "whichPlane", .between .plus (.name "xInt_L") (.at (.name "XDZ") (.num 18)), .between .plus (.name "yInt_L") (.at (.name "YDZ") (.num 18))]),
               .assign (.name "h1") .is (.paren (.between .plus (.between .minus (.between .plus (.between .plus (.between .minus (.name "A") (.between .times (.num 5) (.name "C"))) (.between .times (.num 20) (.name "G"))) (.between .times (.num 20) (.name "M"))) (.between .times (.num 5) (.name "R"))) (.name "T"))),
-              .assign (.name "h") .is (.call "Clip1_Y" [.between .right (.paren (.between .plus (.name "h1") (.num 16))) (.num 5)]),
+              .assign (.name "h") .is (.paren (.choice (.between .eq (.name "Component") (.num 0)) (.call "Clip1_Y" [.between .right (.paren (.between .plus (.name "h1") (.num 16))) (.num 5)]) (.call "Clip1_C" [.between .right (.paren (.between .plus (.name "h1") (.num 16))) (.num 5)]))),
               .assign (.name "n") .is (.between .right (.paren (.between .plus (.between .plus (.name "M") (.name "h")) (.num 1))) (.num 1)),
               .assign (.name "predicted") .is (.name "n")])
             (.branch (.between .and (.between .eq (.name "xFrac_L") (.num 1)) (.between .eq (.name "yFrac_L") (.num 0)))
@@ -884,7 +887,7 @@ def process_8_4_2_2_1 : Function where
                 .assign (.name "I") .is (.call "SampleAt" [.name "X", .name "whichPlane", .between .plus (.name "xInt_L") (.at (.name "XDZ") (.num 8)), .between .plus (.name "yInt_L") (.at (.name "YDZ") (.num 8))]),
                 .assign (.name "J") .is (.call "SampleAt" [.name "X", .name "whichPlane", .between .plus (.name "xInt_L") (.at (.name "XDZ") (.num 9)), .between .plus (.name "yInt_L") (.at (.name "YDZ") (.num 9))]),
                 .assign (.name "b1") .is (.paren (.between .plus (.between .minus (.between .plus (.between .plus (.between .minus (.name "E") (.between .times (.num 5) (.name "F"))) (.between .times (.num 20) (.name "G"))) (.between .times (.num 20) (.name "H"))) (.between .times (.num 5) (.name "I"))) (.name "J"))),
-                .assign (.name "b") .is (.call "Clip1_Y" [.between .right (.paren (.between .plus (.name "b1") (.num 16))) (.num 5)]),
+                .assign (.name "b") .is (.paren (.choice (.between .eq (.name "Component") (.num 0)) (.call "Clip1_Y" [.between .right (.paren (.between .plus (.name "b1") (.num 16))) (.num 5)]) (.call "Clip1_C" [.between .right (.paren (.between .plus (.name "b1") (.num 16))) (.num 5)]))),
                 .assign (.name "a") .is (.between .right (.paren (.between .plus (.between .plus (.name "G") (.name "b")) (.num 1))) (.num 1)),
                 .assign (.name "predicted") .is (.name "a")])
               (.branch (.between .and (.between .eq (.name "xFrac_L") (.num 1)) (.between .eq (.name "yFrac_L") (.num 1)))
@@ -896,14 +899,14 @@ def process_8_4_2_2_1 : Function where
                   .assign (.name "I") .is (.call "SampleAt" [.name "X", .name "whichPlane", .between .plus (.name "xInt_L") (.at (.name "XDZ") (.num 8)), .between .plus (.name "yInt_L") (.at (.name "YDZ") (.num 8))]),
                   .assign (.name "J") .is (.call "SampleAt" [.name "X", .name "whichPlane", .between .plus (.name "xInt_L") (.at (.name "XDZ") (.num 9)), .between .plus (.name "yInt_L") (.at (.name "YDZ") (.num 9))]),
                   .assign (.name "b1") .is (.paren (.between .plus (.between .minus (.between .plus (.between .plus (.between .minus (.name "E") (.between .times (.num 5) (.name "F"))) (.between .times (.num 20) (.name "G"))) (.between .times (.num 20) (.name "H"))) (.between .times (.num 5) (.name "I"))) (.name "J"))),
-                  .assign (.name "b") .is (.call "Clip1_Y" [.between .right (.paren (.between .plus (.name "b1") (.num 16))) (.num 5)]),
+                  .assign (.name "b") .is (.paren (.choice (.between .eq (.name "Component") (.num 0)) (.call "Clip1_Y" [.between .right (.paren (.between .plus (.name "b1") (.num 16))) (.num 5)]) (.call "Clip1_C" [.between .right (.paren (.between .plus (.name "b1") (.num 16))) (.num 5)]))),
                   .assign (.name "A") .is (.call "SampleAt" [.name "X", .name "whichPlane", .between .plus (.name "xInt_L") (.at (.name "XDZ") (.num 0)), .between .plus (.name "yInt_L") (.at (.name "YDZ") (.num 0))]),
                   .assign (.name "C") .is (.call "SampleAt" [.name "X", .name "whichPlane", .between .plus (.name "xInt_L") (.at (.name "XDZ") (.num 2)), .between .plus (.name "yInt_L") (.at (.name "YDZ") (.num 2))]),
                   .assign (.name "M") .is (.call "SampleAt" [.name "X", .name "whichPlane", .between .plus (.name "xInt_L") (.at (.name "XDZ") (.num 12)), .between .plus (.name "yInt_L") (.at (.name "YDZ") (.num 12))]),
                   .assign (.name "R") .is (.call "SampleAt" [.name "X", .name "whichPlane", .between .plus (.name "xInt_L") (.at (.name "XDZ") (.num 16)), .between .plus (.name "yInt_L") (.at (.name "YDZ") (.num 16))]),
                   .assign (.name "T") .is (.call "SampleAt" [.name "X", .name "whichPlane", .between .plus (.name "xInt_L") (.at (.name "XDZ") (.num 18)), .between .plus (.name "yInt_L") (.at (.name "YDZ") (.num 18))]),
                   .assign (.name "h1") .is (.paren (.between .plus (.between .minus (.between .plus (.between .plus (.between .minus (.name "A") (.between .times (.num 5) (.name "C"))) (.between .times (.num 20) (.name "G"))) (.between .times (.num 20) (.name "M"))) (.between .times (.num 5) (.name "R"))) (.name "T"))),
-                  .assign (.name "h") .is (.call "Clip1_Y" [.between .right (.paren (.between .plus (.name "h1") (.num 16))) (.num 5)]),
+                  .assign (.name "h") .is (.paren (.choice (.between .eq (.name "Component") (.num 0)) (.call "Clip1_Y" [.between .right (.paren (.between .plus (.name "h1") (.num 16))) (.num 5)]) (.call "Clip1_C" [.between .right (.paren (.between .plus (.name "h1") (.num 16))) (.num 5)]))),
                   .assign (.name "e") .is (.between .right (.paren (.between .plus (.between .plus (.name "b") (.name "h")) (.num 1))) (.num 1)),
                   .assign (.name "predicted") .is (.name "e")])
                 (.branch (.between .and (.between .eq (.name "xFrac_L") (.num 1)) (.between .eq (.name "yFrac_L") (.num 2)))
@@ -915,14 +918,14 @@ def process_8_4_2_2_1 : Function where
                     .assign (.name "R") .is (.call "SampleAt" [.name "X", .name "whichPlane", .between .plus (.name "xInt_L") (.at (.name "XDZ") (.num 16)), .between .plus (.name "yInt_L") (.at (.name "YDZ") (.num 16))]),
                     .assign (.name "T") .is (.call "SampleAt" [.name "X", .name "whichPlane", .between .plus (.name "xInt_L") (.at (.name "XDZ") (.num 18)), .between .plus (.name "yInt_L") (.at (.name "YDZ") (.num 18))]),
                     .assign (.name "h1") .is (.paren (.between .plus (.between .minus (.between .plus (.between .plus (.between .minus (.name "A") (.between .times (.num 5) (.name "C"))) (.between .times (.num 20) (.name "G"))) (.between .times (.num 20) (.name "M"))) (.between .times (.num 5) (.name "R"))) (.name "T"))),
-                    .assign (.name "h") .is (.call "Clip1_Y" [.between .right (.paren (.between .plus (.name "h1") (.num 16))) (.num 5)]),
+                    .assign (.name "h") .is (.paren (.choice (.between .eq (.name "Component") (.num 0)) (.call "Clip1_Y" [.between .right (.paren (.between .plus (.name "h1") (.num 16))) (.num 5)]) (.call "Clip1_C" [.between .right (.paren (.between .plus (.name "h1") (.num 16))) (.num 5)]))),
                     .assign (.name "cc") .is (.call "down" [.name "X", .name "whichPlane", .between .minus (.name "xInt_L") (.num 2), .name "yInt_L"]),
                     .assign (.name "dd") .is (.call "down" [.name "X", .name "whichPlane", .between .minus (.name "xInt_L") (.num 1), .name "yInt_L"]),
                     .assign (.name "m1") .is (.call "down" [.name "X", .name "whichPlane", .between .plus (.name "xInt_L") (.num 1), .name "yInt_L"]),
                     .assign (.name "ee") .is (.call "down" [.name "X", .name "whichPlane", .between .plus (.name "xInt_L") (.num 2), .name "yInt_L"]),
                     .assign (.name "ff") .is (.call "down" [.name "X", .name "whichPlane", .between .plus (.name "xInt_L") (.num 3), .name "yInt_L"]),
                     .assign (.name "j1") .is (.between .plus (.between .minus (.between .plus (.between .plus (.between .minus (.name "cc") (.between .times (.num 5) (.name "dd"))) (.between .times (.num 20) (.name "h1"))) (.between .times (.num 20) (.name "m1"))) (.between .times (.num 5) (.name "ee"))) (.name "ff")),
-                    .assign (.name "j") .is (.call "Clip1_Y" [.between .right (.paren (.between .plus (.name "j1") (.num 512))) (.num 10)]),
+                    .assign (.name "j") .is (.paren (.choice (.between .eq (.name "Component") (.num 0)) (.call "Clip1_Y" [.between .right (.paren (.between .plus (.name "j1") (.num 512))) (.num 10)]) (.call "Clip1_C" [.between .right (.paren (.between .plus (.name "j1") (.num 512))) (.num 10)]))),
                     .assign (.name "i") .is (.between .right (.paren (.between .plus (.between .plus (.name "h") (.name "j")) (.num 1))) (.num 1)),
                     .assign (.name "predicted") .is (.name "i")])
                   (.branch (.between .and (.between .eq (.name "xFrac_L") (.num 1)) (.between .eq (.name "yFrac_L") (.num 3)))
@@ -934,9 +937,9 @@ def process_8_4_2_2_1 : Function where
                       .assign (.name "R") .is (.call "SampleAt" [.name "X", .name "whichPlane", .between .plus (.name "xInt_L") (.at (.name "XDZ") (.num 16)), .between .plus (.name "yInt_L") (.at (.name "YDZ") (.num 16))]),
                       .assign (.name "T") .is (.call "SampleAt" [.name "X", .name "whichPlane", .between .plus (.name "xInt_L") (.at (.name "XDZ") (.num 18)), .between .plus (.name "yInt_L") (.at (.name "YDZ") (.num 18))]),
                       .assign (.name "h1") .is (.paren (.between .plus (.between .minus (.between .plus (.between .plus (.between .minus (.name "A") (.between .times (.num 5) (.name "C"))) (.between .times (.num 20) (.name "G"))) (.between .times (.num 20) (.name "M"))) (.between .times (.num 5) (.name "R"))) (.name "T"))),
-                      .assign (.name "h") .is (.call "Clip1_Y" [.between .right (.paren (.between .plus (.name "h1") (.num 16))) (.num 5)]),
+                      .assign (.name "h") .is (.paren (.choice (.between .eq (.name "Component") (.num 0)) (.call "Clip1_Y" [.between .right (.paren (.between .plus (.name "h1") (.num 16))) (.num 5)]) (.call "Clip1_C" [.between .right (.paren (.between .plus (.name "h1") (.num 16))) (.num 5)]))),
                       .assign (.name "s1") .is (.call "across" [.name "X", .name "whichPlane", .name "xInt_L", .between .plus (.name "yInt_L") (.num 1)]),
-                      .assign (.name "s") .is (.call "Clip1_Y" [.between .right (.paren (.between .plus (.name "s1") (.num 16))) (.num 5)]),
+                      .assign (.name "s") .is (.paren (.choice (.between .eq (.name "Component") (.num 0)) (.call "Clip1_Y" [.between .right (.paren (.between .plus (.name "s1") (.num 16))) (.num 5)]) (.call "Clip1_C" [.between .right (.paren (.between .plus (.name "s1") (.num 16))) (.num 5)]))),
                       .assign (.name "p") .is (.between .right (.paren (.between .plus (.between .plus (.name "h") (.name "s")) (.num 1))) (.num 1)),
                       .assign (.name "predicted") .is (.name "p")])
                     (.branch (.between .and (.between .eq (.name "xFrac_L") (.num 2)) (.between .eq (.name "yFrac_L") (.num 0)))
@@ -948,7 +951,7 @@ def process_8_4_2_2_1 : Function where
                         .assign (.name "I") .is (.call "SampleAt" [.name "X", .name "whichPlane", .between .plus (.name "xInt_L") (.at (.name "XDZ") (.num 8)), .between .plus (.name "yInt_L") (.at (.name "YDZ") (.num 8))]),
                         .assign (.name "J") .is (.call "SampleAt" [.name "X", .name "whichPlane", .between .plus (.name "xInt_L") (.at (.name "XDZ") (.num 9)), .between .plus (.name "yInt_L") (.at (.name "YDZ") (.num 9))]),
                         .assign (.name "b1") .is (.paren (.between .plus (.between .minus (.between .plus (.between .plus (.between .minus (.name "E") (.between .times (.num 5) (.name "F"))) (.between .times (.num 20) (.name "G"))) (.between .times (.num 20) (.name "H"))) (.between .times (.num 5) (.name "I"))) (.name "J"))),
-                        .assign (.name "b") .is (.call "Clip1_Y" [.between .right (.paren (.between .plus (.name "b1") (.num 16))) (.num 5)]),
+                        .assign (.name "b") .is (.paren (.choice (.between .eq (.name "Component") (.num 0)) (.call "Clip1_Y" [.between .right (.paren (.between .plus (.name "b1") (.num 16))) (.num 5)]) (.call "Clip1_C" [.between .right (.paren (.between .plus (.name "b1") (.num 16))) (.num 5)]))),
                         .assign (.name "predicted") .is (.name "b")])
                       (.branch (.between .and (.between .eq (.name "xFrac_L") (.num 2)) (.between .eq (.name "yFrac_L") (.num 1)))
                         (.block [
@@ -959,7 +962,7 @@ def process_8_4_2_2_1 : Function where
                           .assign (.name "I") .is (.call "SampleAt" [.name "X", .name "whichPlane", .between .plus (.name "xInt_L") (.at (.name "XDZ") (.num 8)), .between .plus (.name "yInt_L") (.at (.name "YDZ") (.num 8))]),
                           .assign (.name "J") .is (.call "SampleAt" [.name "X", .name "whichPlane", .between .plus (.name "xInt_L") (.at (.name "XDZ") (.num 9)), .between .plus (.name "yInt_L") (.at (.name "YDZ") (.num 9))]),
                           .assign (.name "b1") .is (.paren (.between .plus (.between .minus (.between .plus (.between .plus (.between .minus (.name "E") (.between .times (.num 5) (.name "F"))) (.between .times (.num 20) (.name "G"))) (.between .times (.num 20) (.name "H"))) (.between .times (.num 5) (.name "I"))) (.name "J"))),
-                          .assign (.name "b") .is (.call "Clip1_Y" [.between .right (.paren (.between .plus (.name "b1") (.num 16))) (.num 5)]),
+                          .assign (.name "b") .is (.paren (.choice (.between .eq (.name "Component") (.num 0)) (.call "Clip1_Y" [.between .right (.paren (.between .plus (.name "b1") (.num 16))) (.num 5)]) (.call "Clip1_C" [.between .right (.paren (.between .plus (.name "b1") (.num 16))) (.num 5)]))),
                           .assign (.name "cc") .is (.call "down" [.name "X", .name "whichPlane", .between .minus (.name "xInt_L") (.num 2), .name "yInt_L"]),
                           .assign (.name "dd") .is (.call "down" [.name "X", .name "whichPlane", .between .minus (.name "xInt_L") (.num 1), .name "yInt_L"]),
                           .assign (.name "A") .is (.call "SampleAt" [.name "X", .name "whichPlane", .between .plus (.name "xInt_L") (.at (.name "XDZ") (.num 0)), .between .plus (.name "yInt_L") (.at (.name "YDZ") (.num 0))]),
@@ -972,7 +975,7 @@ def process_8_4_2_2_1 : Function where
                           .assign (.name "ee") .is (.call "down" [.name "X", .name "whichPlane", .between .plus (.name "xInt_L") (.num 2), .name "yInt_L"]),
                           .assign (.name "ff") .is (.call "down" [.name "X", .name "whichPlane", .between .plus (.name "xInt_L") (.num 3), .name "yInt_L"]),
                           .assign (.name "j1") .is (.between .plus (.between .minus (.between .plus (.between .plus (.between .minus (.name "cc") (.between .times (.num 5) (.name "dd"))) (.between .times (.num 20) (.name "h1"))) (.between .times (.num 20) (.name "m1"))) (.between .times (.num 5) (.name "ee"))) (.name "ff")),
-                          .assign (.name "j") .is (.call "Clip1_Y" [.between .right (.paren (.between .plus (.name "j1") (.num 512))) (.num 10)]),
+                          .assign (.name "j") .is (.paren (.choice (.between .eq (.name "Component") (.num 0)) (.call "Clip1_Y" [.between .right (.paren (.between .plus (.name "j1") (.num 512))) (.num 10)]) (.call "Clip1_C" [.between .right (.paren (.between .plus (.name "j1") (.num 512))) (.num 10)]))),
                           .assign (.name "f") .is (.between .right (.paren (.between .plus (.between .plus (.name "b") (.name "j")) (.num 1))) (.num 1)),
                           .assign (.name "predicted") .is (.name "f")])
                         (.branch (.between .and (.between .eq (.name "xFrac_L") (.num 2)) (.between .eq (.name "yFrac_L") (.num 2)))
@@ -990,7 +993,7 @@ def process_8_4_2_2_1 : Function where
                             .assign (.name "ee") .is (.call "down" [.name "X", .name "whichPlane", .between .plus (.name "xInt_L") (.num 2), .name "yInt_L"]),
                             .assign (.name "ff") .is (.call "down" [.name "X", .name "whichPlane", .between .plus (.name "xInt_L") (.num 3), .name "yInt_L"]),
                             .assign (.name "j1") .is (.between .plus (.between .minus (.between .plus (.between .plus (.between .minus (.name "cc") (.between .times (.num 5) (.name "dd"))) (.between .times (.num 20) (.name "h1"))) (.between .times (.num 20) (.name "m1"))) (.between .times (.num 5) (.name "ee"))) (.name "ff")),
-                            .assign (.name "j") .is (.call "Clip1_Y" [.between .right (.paren (.between .plus (.name "j1") (.num 512))) (.num 10)]),
+                            .assign (.name "j") .is (.paren (.choice (.between .eq (.name "Component") (.num 0)) (.call "Clip1_Y" [.between .right (.paren (.between .plus (.name "j1") (.num 512))) (.num 10)]) (.call "Clip1_C" [.between .right (.paren (.between .plus (.name "j1") (.num 512))) (.num 10)]))),
                             .assign (.name "predicted") .is (.name "j")])
                           (.branch (.between .and (.between .eq (.name "xFrac_L") (.num 2)) (.between .eq (.name "yFrac_L") (.num 3)))
                             (.block [
@@ -1007,9 +1010,9 @@ def process_8_4_2_2_1 : Function where
                               .assign (.name "ee") .is (.call "down" [.name "X", .name "whichPlane", .between .plus (.name "xInt_L") (.num 2), .name "yInt_L"]),
                               .assign (.name "ff") .is (.call "down" [.name "X", .name "whichPlane", .between .plus (.name "xInt_L") (.num 3), .name "yInt_L"]),
                               .assign (.name "j1") .is (.between .plus (.between .minus (.between .plus (.between .plus (.between .minus (.name "cc") (.between .times (.num 5) (.name "dd"))) (.between .times (.num 20) (.name "h1"))) (.between .times (.num 20) (.name "m1"))) (.between .times (.num 5) (.name "ee"))) (.name "ff")),
-                              .assign (.name "j") .is (.call "Clip1_Y" [.between .right (.paren (.between .plus (.name "j1") (.num 512))) (.num 10)]),
+                              .assign (.name "j") .is (.paren (.choice (.between .eq (.name "Component") (.num 0)) (.call "Clip1_Y" [.between .right (.paren (.between .plus (.name "j1") (.num 512))) (.num 10)]) (.call "Clip1_C" [.between .right (.paren (.between .plus (.name "j1") (.num 512))) (.num 10)]))),
                               .assign (.name "s1") .is (.call "across" [.name "X", .name "whichPlane", .name "xInt_L", .between .plus (.name "yInt_L") (.num 1)]),
-                              .assign (.name "s") .is (.call "Clip1_Y" [.between .right (.paren (.between .plus (.name "s1") (.num 16))) (.num 5)]),
+                              .assign (.name "s") .is (.paren (.choice (.between .eq (.name "Component") (.num 0)) (.call "Clip1_Y" [.between .right (.paren (.between .plus (.name "s1") (.num 16))) (.num 5)]) (.call "Clip1_C" [.between .right (.paren (.between .plus (.name "s1") (.num 16))) (.num 5)]))),
                               .assign (.name "q") .is (.between .right (.paren (.between .plus (.between .plus (.name "j") (.name "s")) (.num 1))) (.num 1)),
                               .assign (.name "predicted") .is (.name "q")])
                             (.branch (.between .and (.between .eq (.name "xFrac_L") (.num 3)) (.between .eq (.name "yFrac_L") (.num 0)))
@@ -1021,7 +1024,7 @@ def process_8_4_2_2_1 : Function where
                                 .assign (.name "I") .is (.call "SampleAt" [.name "X", .name "whichPlane", .between .plus (.name "xInt_L") (.at (.name "XDZ") (.num 8)), .between .plus (.name "yInt_L") (.at (.name "YDZ") (.num 8))]),
                                 .assign (.name "J") .is (.call "SampleAt" [.name "X", .name "whichPlane", .between .plus (.name "xInt_L") (.at (.name "XDZ") (.num 9)), .between .plus (.name "yInt_L") (.at (.name "YDZ") (.num 9))]),
                                 .assign (.name "b1") .is (.paren (.between .plus (.between .minus (.between .plus (.between .plus (.between .minus (.name "E") (.between .times (.num 5) (.name "F"))) (.between .times (.num 20) (.name "G"))) (.between .times (.num 20) (.name "H"))) (.between .times (.num 5) (.name "I"))) (.name "J"))),
-                                .assign (.name "b") .is (.call "Clip1_Y" [.between .right (.paren (.between .plus (.name "b1") (.num 16))) (.num 5)]),
+                                .assign (.name "b") .is (.paren (.choice (.between .eq (.name "Component") (.num 0)) (.call "Clip1_Y" [.between .right (.paren (.between .plus (.name "b1") (.num 16))) (.num 5)]) (.call "Clip1_C" [.between .right (.paren (.between .plus (.name "b1") (.num 16))) (.num 5)]))),
                                 .assign (.name "c") .is (.between .right (.paren (.between .plus (.between .plus (.name "H") (.name "b")) (.num 1))) (.num 1)),
                                 .assign (.name "predicted") .is (.name "c")])
                               (.branch (.between .and (.between .eq (.name "xFrac_L") (.num 3)) (.between .eq (.name "yFrac_L") (.num 1)))
@@ -1033,9 +1036,9 @@ def process_8_4_2_2_1 : Function where
                                   .assign (.name "I") .is (.call "SampleAt" [.name "X", .name "whichPlane", .between .plus (.name "xInt_L") (.at (.name "XDZ") (.num 8)), .between .plus (.name "yInt_L") (.at (.name "YDZ") (.num 8))]),
                                   .assign (.name "J") .is (.call "SampleAt" [.name "X", .name "whichPlane", .between .plus (.name "xInt_L") (.at (.name "XDZ") (.num 9)), .between .plus (.name "yInt_L") (.at (.name "YDZ") (.num 9))]),
                                   .assign (.name "b1") .is (.paren (.between .plus (.between .minus (.between .plus (.between .plus (.between .minus (.name "E") (.between .times (.num 5) (.name "F"))) (.between .times (.num 20) (.name "G"))) (.between .times (.num 20) (.name "H"))) (.between .times (.num 5) (.name "I"))) (.name "J"))),
-                                  .assign (.name "b") .is (.call "Clip1_Y" [.between .right (.paren (.between .plus (.name "b1") (.num 16))) (.num 5)]),
+                                  .assign (.name "b") .is (.paren (.choice (.between .eq (.name "Component") (.num 0)) (.call "Clip1_Y" [.between .right (.paren (.between .plus (.name "b1") (.num 16))) (.num 5)]) (.call "Clip1_C" [.between .right (.paren (.between .plus (.name "b1") (.num 16))) (.num 5)]))),
                                   .assign (.name "m1") .is (.call "down" [.name "X", .name "whichPlane", .between .plus (.name "xInt_L") (.num 1), .name "yInt_L"]),
-                                  .assign (.name "m") .is (.call "Clip1_Y" [.between .right (.paren (.between .plus (.name "m1") (.num 16))) (.num 5)]),
+                                  .assign (.name "m") .is (.paren (.choice (.between .eq (.name "Component") (.num 0)) (.call "Clip1_Y" [.between .right (.paren (.between .plus (.name "m1") (.num 16))) (.num 5)]) (.call "Clip1_C" [.between .right (.paren (.between .plus (.name "m1") (.num 16))) (.num 5)]))),
                                   .assign (.name "g") .is (.between .right (.paren (.between .plus (.between .plus (.name "b") (.name "m")) (.num 1))) (.num 1)),
                                   .assign (.name "predicted") .is (.name "g")])
                                 (.branch (.between .and (.between .eq (.name "xFrac_L") (.num 3)) (.between .eq (.name "yFrac_L") (.num 2)))
@@ -1053,16 +1056,16 @@ def process_8_4_2_2_1 : Function where
                                     .assign (.name "ee") .is (.call "down" [.name "X", .name "whichPlane", .between .plus (.name "xInt_L") (.num 2), .name "yInt_L"]),
                                     .assign (.name "ff") .is (.call "down" [.name "X", .name "whichPlane", .between .plus (.name "xInt_L") (.num 3), .name "yInt_L"]),
                                     .assign (.name "j1") .is (.between .plus (.between .minus (.between .plus (.between .plus (.between .minus (.name "cc") (.between .times (.num 5) (.name "dd"))) (.between .times (.num 20) (.name "h1"))) (.between .times (.num 20) (.name "m1"))) (.between .times (.num 5) (.name "ee"))) (.name "ff")),
-                                    .assign (.name "j") .is (.call "Clip1_Y" [.between .right (.paren (.between .plus (.name "j1") (.num 512))) (.num 10)]),
-                                    .assign (.name "m") .is (.call "Clip1_Y" [.between .right (.paren (.between .plus (.name "m1") (.num 16))) (.num 5)]),
+                                    .assign (.name "j") .is (.paren (.choice (.between .eq (.name "Component") (.num 0)) (.call "Clip1_Y" [.between .right (.paren (.between .plus (.name "j1") (.num 512))) (.num 10)]) (.call "Clip1_C" [.between .right (.paren (.between .plus (.name "j1") (.num 512))) (.num 10)]))),
+                                    .assign (.name "m") .is (.paren (.choice (.between .eq (.name "Component") (.num 0)) (.call "Clip1_Y" [.between .right (.paren (.between .plus (.name "m1") (.num 16))) (.num 5)]) (.call "Clip1_C" [.between .right (.paren (.between .plus (.name "m1") (.num 16))) (.num 5)]))),
                                     .assign (.name "k") .is (.between .right (.paren (.between .plus (.between .plus (.name "j") (.name "m")) (.num 1))) (.num 1)),
                                     .assign (.name "predicted") .is (.name "k")])
                                   (.branch (.between .and (.between .eq (.name "xFrac_L") (.num 3)) (.between .eq (.name "yFrac_L") (.num 3)))
                                     (.block [
                                       .assign (.name "m1") .is (.call "down" [.name "X", .name "whichPlane", .between .plus (.name "xInt_L") (.num 1), .name "yInt_L"]),
-                                      .assign (.name "m") .is (.call "Clip1_Y" [.between .right (.paren (.between .plus (.name "m1") (.num 16))) (.num 5)]),
+                                      .assign (.name "m") .is (.paren (.choice (.between .eq (.name "Component") (.num 0)) (.call "Clip1_Y" [.between .right (.paren (.between .plus (.name "m1") (.num 16))) (.num 5)]) (.call "Clip1_C" [.between .right (.paren (.between .plus (.name "m1") (.num 16))) (.num 5)]))),
                                       .assign (.name "s1") .is (.call "across" [.name "X", .name "whichPlane", .name "xInt_L", .between .plus (.name "yInt_L") (.num 1)]),
-                                      .assign (.name "s") .is (.call "Clip1_Y" [.between .right (.paren (.between .plus (.name "s1") (.num 16))) (.num 5)]),
+                                      .assign (.name "s") .is (.paren (.choice (.between .eq (.name "Component") (.num 0)) (.call "Clip1_Y" [.between .right (.paren (.between .plus (.name "s1") (.num 16))) (.num 5)]) (.call "Clip1_C" [.between .right (.paren (.between .plus (.name "s1") (.num 16))) (.num 5)]))),
                                       .assign (.name "r") .is (.between .right (.paren (.between .plus (.between .plus (.name "m") (.name "s")) (.num 1))) (.num 1)),
                                       .assign (.name "predicted") .is (.name "r")]) .skip)))))))))))))))]
 

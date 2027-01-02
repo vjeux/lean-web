@@ -271,6 +271,8 @@ pub const H264: Spec = Spec {
     // `Codecs.H264.unit`, `decodeUnit` and `close`.
     starts: &[
         "nal_unit",
+        "rbsp",
+        "slice_in_parts",
         "seq_parameter_set_rbsp",
         "pic_parameter_set_rbsp",
         "slice_header",
@@ -283,10 +285,21 @@ pub const H264: Spec = Spec {
         "end_of_seq_rbsp",
         "end_of_stream_rbsp",
         "filler_data_rbsp",
+        "sei_rbsp",
     ],
-    // How a stream is tested against a buffer, and what messages and the color of a picture mean: with fractions, by the time of a frame.
-    not_run: &["C.", "D.", "E.2."],
-    not_written: &["C.", "D.", "E.2.", "F.", "G.", "H.", "I."],
+    // How a stream is tested against a buffer, with fractions, by the time of a frame; and the messages that no browser knows (`scope.txt`).
+    not_run: &[
+        "C.", "D.1.4", "D.1.5", "D.1.9", "D.1.10", "D.1.11", "D.1.12", "D.1.13", "D.1.14", "D.1.15",
+        "D.1.16", "D.1.17", "D.1.18", "D.1.19", "D.1.20", "D.1.22", "D.1.23", "D.1.24", "D.1.25", "D.1.26",
+        "D.1.27", "D.1.28", "D.1.30", "D.1.33", "D.1.34", "D.1.35.", "D.1.36", "D.1.37", "D.1.38", "D.2.",
+        "D.3.", "E.2.",
+    ],
+    not_written: &[
+        "C.", "D.1.4", "D.1.5", "D.1.9", "D.1.10", "D.1.11", "D.1.12", "D.1.13", "D.1.14", "D.1.15",
+        "D.1.16", "D.1.17", "D.1.18", "D.1.19", "D.1.20", "D.1.22", "D.1.23", "D.1.24", "D.1.25", "D.1.26",
+        "D.1.27", "D.1.28", "D.1.30", "D.1.33", "D.1.34", "D.1.35.", "D.1.36", "D.1.37", "D.1.38", "D.2.",
+        "D.3.", "E.2.", "F.", "G.", "H.", "I.",
+    ],
     semantics: laid::semantics,
     printed: &[],
     calls_start_processes: false,

@@ -163,6 +163,7 @@ def store_second : Function where
   «section» := "C.4.5.1"
   parameters := ["at"]
   body := [
+    .assign (.at (.name "IsNeeded") (.name "at")) .is (.num 1),
     .assign (.at (.name "HasTop") (.name "at")) .is (.num 1),
     .assign (.at (.name "HasBottom") (.name "at")) .is (.num 1),
     .branch (.name "bottom_field_flag")

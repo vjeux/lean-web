@@ -173,7 +173,7 @@ def again (l : Linked) (f : String) (all : List Int) (before : Notation.State) (
     let after := l.call f all before
     match after.signal, after.why with
     | .stopped, .refused place _ =>
-      let quiet : Linked := { l with bodies := l.bodies.map fun b => { b with run := b.run.without place } }
+      let quiet : Linked := { l with bodies := l.bodies.map fun b => { b with run := b.run.without (· == place) } }
       again quiet f all before (r.with place) count
     | _, _ => (after, r)
 

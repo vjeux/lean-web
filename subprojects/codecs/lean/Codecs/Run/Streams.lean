@@ -1,6 +1,7 @@
 import Codecs.Av1.Tiles
 import Codecs.H264.Check
-import Codecs.H264.Decode
+import Codecs.H264.Color
+import Codecs.H264.Held
 import Codecs.Vp8.Decode
 import Codecs.Vp9.Decode
 import Crypto.Hash.Function
@@ -176,9 +177,13 @@ def unitsOf (request : Json) : Except String (List ByteArray) := do
     | .arr all => all.mapM Json.hex?
     | _ => none
 
-/-- The pictures of some NAL units: how many there are and MD5 of all their samples, or why there are none. A stream that is outside of what the text allows has none. -/
-def answer (all : List ByteArray) : Except String Json := do
-  let (frames, ended) := decodeUnits (← decoderLinked) all
+/-- The pictures of some NAL units: how many there are and MD5 of all their samples, or why there are none. A stream that is outside of what the text allows has none. With a seed they have the
+grain that their messages describe, of random numbers that follow from it. -/
+def answer (all : List ByteArray) (seed : Option Nat := none) : Except String Json := do
+  let l ← decoderLinked
+  let (frames, ended) := match seed with
+    | none => decodeUnits l all
+    | some seed => decodeWithGrain l all fun number => FilmGrain.noiseOf (seed + 3 * number)
   if ended != .done || frames.isEmpty then return .obj [("error", .str (if ended = .done then "no picture" else ending nameOf ended)), ("frames", .num frames.length)]
   return .obj [("frames", .num frames.length), ("md5", .str (sum (frames.foldl (fun out frame => out ++ frame.bytes) .empty)))]
 
@@ -196,7 +201,52 @@ end H264
 
 /-- The answer to `{"pictures": "h264", "stream": "<hexadecimal digits>"}`, or with `"units": ["<hexadecimal digits>", …]` in the place of the stream. -/
 def ofPictures (name : String) (request : Json) : Except String Json := do
-  if name == "h264" then H264.answer (← H264.unitsOf request) else return unsupported name
+  let seed ← match request.field? "grain" with
+    | none => pure none
+    | some _ => some <$> request.get "grain" Json.nat?
+  if name == "h264" then H264.answer (← H264.unitsOf request) seed else return unsupported name
+
+/-- The answer to `{"held": "h264", …}`, with a stream or its units as for pictures: whether it keeps to everything that its text asks of it, and what its own profile and level have
+(§A), or the place of the first thing that it does not. `"without"` has places that are not asked, and with `"all"` it is every place that the stream does not keep to. -/
+def ofHeld (name : String) (request : Json) : Except String Json := do
+  if name != "h264" then return unsupported name
+  let stream ← if (request.field? "units").isSome then pure none else some <$> request.get "stream" Json.hex?
+  if (request.field? "all").isSome then
+    let (places, ended) ← Codecs.H264.brokenBy (← H264.unitsOf request) stream
+    return .obj [("broken", .arr (places.map .str)), ("ended", .str (ending H264.nameOf ended))]
+  let without := ((request.field? "without").bind (·.arr?)).elim [] fun all => all.filterMap (·.str?)
+  let (count, ended) := Codecs.H264.held (← Codecs.H264.checkedLinked) (← H264.unitsOf request) stream without.contains
+  return .obj [if ended = .done && count > 0 then ("kept", .bool true) else ("error", .str (if ended = .done then "no picture" else ending H264.nameOf ended))]
+
+/-- What the samples behind the last sequence of some headers mean (H.264 §E.2.1): their depths, and the numbers that say how they came of light, whether they are written there or inferred. -/
+def meaningOf (stream : ByteArray) : Except String Codecs.H264.Color.Meaning := do
+  let names := ["BitDepth_Y", "BitDepth_C", "video_full_range_flag", "colour_primaries", "transfer_characteristics", "matrix_coefficients"]
+  match ← Codecs.H264.valuesOf stream names with
+  | [some luma, some chroma, some full, some primaries, some transfer, some matrix] =>
+    return { lumaDepth := luma.toNat, chromaDepth := chroma.toNat, isFull := full = 1, primaries := primaries.toNat, transfer := Codecs.H264.knownTransfer transfer.toNat, matrix := matrix.toNat }
+  | _ => throw "no sequence"
+
+/-- The answer to `{"color": "h264", "stream": "<hexadecimal digits>", "light": [<red>, <green>, <blue>]}`, light in parts of 1,000 of full light: the samples of luma and chroma for it. With `"samples"`
+in the place of `"light"` it is the light that three samples stand for, in parts of 10,000. -/
+def ofColor (name : String) (request : Json) : Except String Json := do
+  if name != "h264" then return unsupported name
+  let meaning ← match meaningOf (← request.get "stream" Json.hex?) with
+    | .error why => return .obj [("error", .str why)]
+    | .ok own => pure own
+  let three (own : Option Json) : Option (Int × Int × Int) := match own.bind (·.arr?) with
+    | some [.num a, .num b, .num c] => some (a, b, c)
+    | _ => none
+  let none_ := Json.obj [("error", .str "no meaning")]
+  match three (request.field? "light"), three (request.field? "samples") with
+  | some (r, g, b), _ => return match meaning.samples? ((r : Rat) / 1000, (g : Rat) / 1000, (b : Rat) / 1000) with
+    | some (y, cb, cr) => .obj [("samples", .arr [.num y, .num cb, .num cr])]
+    | none => none_
+  | none, some (y, cb, cr) =>
+    let part (x : Raster.Real.Interval) : Json := .num (Raster.roundAway ((x.low.toRat + x.high.toRat) / 2 * 10000))
+    return match meaning.color? y cb cr with
+      | some (r, g, b) => .obj [("light", .arr [part r, part g, part b])]
+      | none => none_
+  | none, none => throw "neither light nor samples"
 
 /-- The answer to `{"codec": …, "pieces": […], …}`. -/
 def ofCodec (name : String) (request : Json) : Except String Json := do

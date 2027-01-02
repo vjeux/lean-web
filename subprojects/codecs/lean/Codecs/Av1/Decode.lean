@@ -59,7 +59,9 @@ structure Rules where
   leastWidth : Nat := 0
 deriving Repr, Inhabited
 
-/-- libaom and dav1d. -/
+/-- libaom (`av1/common/resize.c`) and dav1d (`src/obu.c`): notices in `spec-data/libaom/abc4ebfd` and `spec-data/dav1d/1.6.0`. -/
+-- From https://aomedia.googlesource.com/aom/+/abc4ebfd768677eae3d34ba08c47538037ed1d36/av1/common/resize.c#1272
+-- From https://github.com/videolan/dav1d/blob/fea5342874fecce9020b0580073962b1e4999b15/src/obu.c#L390-L392
 def Rules.libraries : Rules := { leastWidth := 16 }
 
 structure Limits where

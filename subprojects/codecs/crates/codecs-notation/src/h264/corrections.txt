@@ -1,6 +1,12 @@
 # What H.264's text has by mistake in its notation, and what is read in its place, as `../corrections.txt` says it about AV1's (spec 068 FR21). A piece has the number
 # of its unit in its section, as every place in this text (`laid.rs`).
 7.3.5.3 1 + 337 } h264-slips
+D.1.1 1 + 979 reserved_sei_message h264-slips
+D.1.1 1 + 979 ( h264-slips
+D.1.1 1 + 979 payloadSize h264-slips
+D.1.1 1 + 979 ) h264-slips
+D.1.2 1 = 23 cpb_cnt_minus1 LastNalBuffer h264-two-counts
+D.1.2 1 = 58 cpb_cnt_minus1 LastVclBuffer h264-two-counts
 8.5.11.2 18 - 36 ( h264-slips
 8.5.11.2 18 = 63 qPDC qP_DC h264-slips
 8.5.13.1 10 - 55 ) h264-slips

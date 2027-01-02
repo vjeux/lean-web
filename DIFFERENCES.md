@@ -2588,6 +2588,15 @@ The reference is AV1's specification, last modified on 2023-06-12. It may not be
 - **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md". Coordinator's decision that it covers this case, Dec 30 2026.
 - **Tests**: the suite `codecs/av1`, with the six streams of the page; `corrections_of_av1_have_a_page_and_an_entry`, `readings_have_their_places`.
 
+### Superresolution leaves a frame 16 samples wide, for who asks for the libraries' rules (AV1 §5.9.8, §7.16)
+
+- **The reference**: a frame with superresolution is coded with a width that follows from the one it is shown with, and no width is the least one there. No level allows one below 16 (§A.3).
+- **Here** ([av1-narrow-frames](docs/spec-issues/av1-narrow-frames.md)): the text's width by default. With `Rules.libraries` a frame keeps 16 samples, or all of them when it has fewer, and nothing is scaled where the width stays the same. Pictures in AVIF files, which are for browsers, are decoded with these rules.
+- **Why**: a frame of dav1d's test data has such a width, and the sum beside it is that of the libraries' picture.
+- **Who does so**: libaom 3.15.3 and libdav1d 1.5.4, run on Dec 30 2026, and so every browser that shows AV1.
+- **Approval**: vjeux's rule of Jan 1 2027, 23:24 Paris: "we should follow what all the browsers agree on if they do and the spec is wrong".
+- **Tests**: the suite `codecs/av1` with `dav1d/8-bit/issues/issue_322`.
+
 ## VP9
 
 The reference is VP9's specification, version 0.7 of 22 February 2017. It may not be quoted here, so an entry says in our words what is there, with its section. A slip of the text is a correction in `subprojects/codecs/crates/codecs-notation/src/vp9/corrections.txt`, or in `readings.txt` beside it for a sentence, by its place and with the name of its page, as for AV1. What decoders do otherwise than a clear text is in [docs/disagreements.md](docs/disagreements.md#vp9).
@@ -2623,9 +2632,9 @@ The reference is VP9's specification, version 0.7 of 22 February 2017. It may no
 
 The reference is ITU-T H.264, edition of June 2026. It may not be quoted here, so an entry says in our words what is there, with its section. A slip of the text is a correction in `subprojects/codecs/crates/codecs-notation/src/h264/corrections.txt`, by its place and with the name of its page, as for AV1. What programs do otherwise than a clear text is in [docs/disagreements.md](docs/disagreements.md#itu-t-h264).
 
-### Signs too many or too few, and wrong names (H.264 §7.3.5.3, §7.4.2.1.1, §8.3.5, §8.4.2.2, §8.5.11, §8.5.11.2, §8.5.13.1, §8.5.14, §8.6.1.2, §9.3.3.1.1.7, §9.3.3.1.1.9)
+### Signs too many or too few, and wrong names (H.264 §7.3.5.3, §7.4.2.1.1, §8.3.5, §8.4.2.2, §8.5.11, §8.5.11.2, §8.5.13.1, §8.5.14, §8.6.1.2, §9.3.3.1.1.7, §9.3.3.1.1.9, §D.1.1)
 
-- **The reference**: sixteen places of its notation with a brace or a parenthesis too much or too few, with another name or section than the one that is meant, or with two names exchanged.
+- **The reference**: seventeen places of its notation with a brace or a parenthesis too much or too few, with another name or section than the one that is meant, with two names exchanged, or with an `else` that has nothing under it.
 - **Here** ([h264-slips](docs/spec-issues/h264-slips.md)): the signs and names that are meant, each by its place in `corrections.txt` or `readings.txt`.
 - **Why**: as they are written, those with signs too many or too few give no program at all, five of the names have no value, and the others a wrong one.
 - **Who does so**: the JM reference software 19.1 and FFmpeg 9.1's own decoder, run on Dec 31 2026 and Jan 1 2027, on four streams of ITU-T H.264.1 that come to six of these places, and on small pictures of our own that come to the others. Both give the same bytes.
@@ -2649,6 +2658,15 @@ The reference is ITU-T H.264, edition of June 2026. It may not be quoted here, s
 - **Who does so**: the JM reference software 19.1 and FFmpeg 9.1's own decoder, run on Jan 1 2027 on 414 random streams, and the published samples of the ITU's conformance suite.
 - **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
 - **Tests**: `corrections_of_h264_have_a_page_and_an_entry`; the suite `codecs/examples` with `h264/6.4.1/14` and `h264/8.3.1.2/25`.
+
+### Chroma between samples stays in the range of chroma (H.264 §8.4.2.2.1)
+
+- **The reference**: in 4:4:4 the samples of Cb and Cr between others are made by the process for luma, which cuts them to the range of luma (§8.4.2.2, units 41 and 42, and §8.4.2.2.1, units 24, 29 and 31). Nothing says that chroma's range takes its place, as the text does for intra prediction and residuals.
+- **Here** ([h264-clip-of-chroma](docs/spec-issues/h264-clip-of-chroma.md)): they are cut to the range of chroma.
+- **Why**: luma and chroma can have two depths, and with fewer bits for luma each such sample of chroma would be cut to a fraction of what it is.
+- **Who does so**: the JM reference software 19.1, run on Jan 2 2027 on 1,400 random streams with two depths: all 626 that keep to the text have the same samples here. FFmpeg 9.1 refuses two depths.
+- **Approval**: vjeux's rule of Jan 1 2027, 23:24 Paris: "we should follow what all the browsers agree on if they do and the spec is wrong". For streams the decoders take the place of the browsers, as the coordinator said with it, and JM is the only one of the two that has such pictures.
+- **Tests**: the suite `codecs/examples` with `h264/8.4.2.2.1/24`, `h264/8.4.2.2.1/29` and `h264/8.4.2.2.1/31`.
 
 ### The chroma of SP and SI slices: an index, a sign and a scale (H.264 §8.6.1.2, §8.6.2.2)
 
@@ -2681,10 +2699,37 @@ The reference is ITU-T H.264, edition of June 2026. It may not be quoted here, s
 
 - **The reference**: one more zero stands before the start code of a parameter set and of the first unit of a picture (§B.1.2, units 6 to 8). A unit goes up to the next three bytes `00 00 00` or `00 00 01`, or to the end of the stream (§B.2, units 11 to 14), and its last byte is not zero (§7.4.1, unit 75).
 - **Here** ([h264-zero-byte](docs/spec-issues/h264-zero-byte.md), [h264-zeros-at-the-end](docs/spec-issues/h264-zeros-at-the-end.md)): a unit begins behind three bytes, with or without the fourth, and zeros at the end of a stream are none of its last unit.
-- **Why**: three streams of ITU's conformance suite lack the fourth byte twice each, and end with two zeros. Without this they have no pictures.
+- **Why**: three streams of ITU's conformance suite lack the fourth byte before a parameter set, and end with two zeros, and 14 others lack it before the pictures. Without this they have no pictures.
 - **Who does so**: FFmpeg 9.1 and the JM reference software 19.1, run on Jan 1 2027.
 - **Approval**: vjeux's rule of Jan 1 2027, 23:24 Paris, for what all agree on against the text; for streams the decoders take the place of the browsers, as the coordinator said with it.
-- **Tests**: `zeros_behind_the_last_unit_are_none_of_it`; the suite `codecs/h264` with the three streams.
+- **Tests**: `zeros_behind_the_last_unit_are_none_of_it`; the suite `codecs/h264` with the 17 streams; the suite `codecs/examples` with `h264/B.1.2/7` and `h264/B.1.2/8` for who holds a stream to its text.
+
+### Each loop of a message counts the buffers of its own set (H.264 §D.1.2)
+
+- **The reference**: a message at the start of a period has numbers for the buffers of one set of parameters and then of another. Both loops of its syntax end at the same element, which by then has the count of the set that was read last.
+- **Here** ([h264-two-counts](docs/spec-issues/h264-two-counts.md)): each loop ends at the count of its own set.
+- **Why**: with two counts that differ the message could not be read as §E.2.2 and its own semantics describe it.
+- **Who does so**: the JM reference software 19.1 and FFmpeg 9.1's reader of headers, run on Jan 2 2027 on two such streams. FFmpeg's decoder, by its source, has the last count in both, and uses none of the numbers.
+- **Approval**: vjeux's rule of Jan 1 2027, 23:24 Paris, for what all agree on against the text; for streams the decoders take the place of the browsers, as the coordinator said with it.
+- **Tests**: the suite `codecs/examples` with `h264/D.1.2/1`, `h264/D.2.2/10` and `h264/D.2.2/13`.
+
+### A decoder does not ask whether a stream keeps to its level (H.264 §A.2.3, §A.3)
+
+- **The reference**: a sequence says which profiles and which level it keeps to, and each has limits for the vectors, the slices and the bits of macroblocks.
+- **Here** ([h264-streams-beyond-their-level](docs/spec-issues/h264-streams-beyond-their-level.md)): a decoder shows the pictures of a stream that is beyond them. Who holds a stream to its text is told of it.
+- **Why**: streams of ITU's conformance suite are beyond theirs, and the ITU says what they look like.
+- **Who does so**: FFmpeg 9.1 and the JM reference software 19.1, run on Jan 1 2027.
+- **Approval**: vjeux's rule of Jan 1 2027, 23:24 Paris, for what all agree on against the text; for streams the decoders take the place of the browsers, as the coordinator said with it.
+- **Tests**: the suite `codecs/h264`, whose streams are all shown; the suite `codecs/examples` with `h264/A.3.2/19`, `h264/A.3.3/7` and `h264/A.3.3/8`.
+
+### A message that says another size than it has changes no picture (H.264 §7.4.2.3.1)
+
+- **The reference**: the size that a message says is the number of its bytes (§7.4.2.3.1, unit 3).
+- **Here**: a decoder takes the next message from where the size says it is, and shows the pictures. Who holds a stream to its text is told of it.
+- **Why**: no sample depends on a message.
+- **Who does so**: FFmpeg 9.1 and the JM reference software 19.1, run on Jan 2 2027, for messages that are shorter or longer than their type has. Where a message says more bytes than its unit has, FFmpeg passes over it, and JM did not come to an end.
+- **Approval**: vjeux's rule of Jan 1 2027, 23:24 Paris, for what all agree on against the text; for streams the decoders take the place of the browsers, as the coordinator said with it.
+- **Tests**: the suite `codecs/examples` with `h264/7.4.2.3.1/3`.
 
 ### A decoder does not ask how many decisions the bytes of a picture allow (H.264 §7.4.2.10)
 
@@ -2694,6 +2739,24 @@ The reference is ITU-T H.264, edition of June 2026. It may not be quoted here, s
 - **Who does so**: FFmpeg 9.1 and the JM reference software 19.1, run on Jan 1 2027.
 - **Approval**: vjeux's rule of Jan 1 2027, 23:24 Paris, for what all agree on against the text; for streams the decoders take the place of the browsers, as the coordinator said with it.
 - **Tests**: `decoders_show_pictures_with_many_decisions`; the suite `codecs/h264` with the stream `HCAFR4_HHI_A`.
+
+### A decoder does not ask how large a picture is that nobody spoke of (H.264 §E.2.1)
+
+- **The reference**: where a sequence says nothing about the size of its pictures, none of them may have more than half of the bytes that its samples have without compression (§E.2.1, units 262 to 269).
+- **Here** ([h264-bytes-that-nobody-promised](docs/spec-issues/h264-bytes-that-nobody-promised.md)): it shows them, as it does whatever a sequence says of its colors, its clock and its buffers. Who holds a stream to its text is told of it.
+- **Why**: two streams of ITU's conformance suite have samples without compression and no such parameters, and all of their 32 pictures are larger. So are 9 of a third one.
+- **Who does so**: FFmpeg 9.1 and the JM reference software 19.1, run on Jan 1 2027.
+- **Approval**: vjeux's rule of Jan 1 2027, 23:24 Paris, for what all agree on against the text; for streams the decoders take the place of the browsers, as the coordinator said with it.
+- **Tests**: the suite `codecs/h264` with the streams `CVPCMNL1_SVA_C` and `CVPCMNL2_SVA_C`; the suite `codecs/examples` with `h264/E.2.1/267` and `h264/E.2.1/268`.
+
+### The transform of film grain goes from frequencies to samples (H.264 §D.2.21)
+
+- **The reference**: a block of random numbers of which only some frequencies are left is made into samples by an inverse cosine transform, which is written as the matrix, the block and the transposed matrix (D-24). With the matrix that is given (D-25) that is the forward transform.
+- **Here** ([h264-grain-transform](docs/spec-issues/h264-grain-transform.md)): the transposed matrix, the block and the matrix, which is the inverse one.
+- **Why**: the text contradicts itself. Its words, and the two numbers that say from which frequencies on nothing is left, hold for the inverse transform alone.
+- **Who does so**: FFmpeg 9.1, run on Jan 2 2027, whose grain is smooth when only low frequencies are left and rough with the high ones. It has a fixed program for it and not the text's one, so no sample can be compared. The JM reference software 19.1 puts no grain in.
+- **Approval**: coordinator, Jan 1 2027, 23:27 Paris, with vjeux's rule of that evening: where a text contradicts itself and nothing live decides, the reading that the rest of it supports.
+- **Tests**: `one_frequency_is_even`, `the_matrix_is_orthogonal`, `frequencies_make_grain`.
 
 ### A field without the other one of its frame is shown in the size of a frame (H.264 §C.4.5.3)
 

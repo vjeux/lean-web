@@ -57,4 +57,13 @@ def read_bits : Function where
       (.assign (.name "value") .is (.between .plus (.between .times (.num 2) (.name "value")) (.call "read_bit" []))),
     .give (some (.name "value"))]
 
+/-- H264 7.2, from its words. -/
+def i : Function where
+  name := "i"
+  «section» := "7.2"
+  parameters := ["n"]
+  body := [
+    .assign (.name "value") .is (.call "read_bits" [.name "n"]),
+    .give (some (.choice (.between .and (.between .gt (.name "n") (.num 0)) (.between .ge (.name "value") (.paren (.between .left (.num 1) (.paren (.between .minus (.name "n") (.num 1))))))) (.between .minus (.name "value") (.paren (.between .left (.num 1) (.name "n")))) (.name "value")))]
+
 end Codecs.H264

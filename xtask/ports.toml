@@ -93,6 +93,14 @@ notice = "subprojects/images/spec-data/crabbyavif/c6cd448/LICENSE.md"
 "subprojects/images/lean/Heif/Transform.lean" = ["src/internal_utils/sampletransform.rs"]
 
 [[port]]
+program = "dav1d"
+version = "1.6.0"
+license = "BSD-2-Clause"
+notice = "subprojects/codecs/spec-data/dav1d/1.6.0/LICENSE.md"
+[port.modules]
+"subprojects/codecs/lean/Codecs/Av1/Decode.lean" = ["src/obu.c"]
+
+[[port]]
 program = "fdlibm"
 version = "netbsd-b5abee9b"
 license = "BSD-2-Clause"
@@ -237,6 +245,14 @@ notice = "subprojects/raster/spec-data/lcms2/2.16/LICENSE.md"
 "subprojects/raster/lean/Raster/Color/Lcms/Profile.lean" = ["src/cmsio0.c", "src/cmsio1.c", "src/cmstypes.c"]
 "subprojects/raster/lean/Raster/Color/Lcms/Stage.lean" = ["src/cmsintrp.c", "src/cmslut.c", "src/cmsmtrx.c", "src/cmspcs.c"]
 "subprojects/raster/lean/Raster/Color/Lcms/Transform.lean" = ["src/cmscnvrt.c", "src/cmsopt.c", "src/cmspack.c", "src/cmsvirt.c", "src/cmswtpnt.c", "src/cmsxform.c"]
+
+[[port]]
+program = "libaom"
+version = "abc4ebfd"
+license = "BSD-2-Clause"
+notice = "subprojects/codecs/spec-data/libaom/abc4ebfd/LICENSE.md"
+[port.modules]
+"subprojects/codecs/lean/Codecs/Av1/Decode.lean" = ["av1/common/resize.c"]
 
 [[port]]
 program = "libjpeg-turbo"

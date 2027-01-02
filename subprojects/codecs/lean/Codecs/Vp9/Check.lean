@@ -33,7 +33,7 @@ def again (l : Linked) (size : Nat) (before : Notation.State) (r : Report) : (co
     let after := one l size before
     match after.signal, after.why with
     | .stopped, .refused place _ =>
-      let quiet : Linked := { l with bodies := l.bodies.map fun b => { b with run := b.run.without place } }
+      let quiet : Linked := { l with bodies := l.bodies.map fun b => { b with run := b.run.without (· == place) } }
       again quiet size before (r.with place) count
     | _, _ => (after, r)
 

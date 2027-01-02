@@ -622,7 +622,7 @@ pub fn semantics(section: &str) -> Option<String> {
         let own = section.strip_prefix(from)?;
         (own.is_empty() || own.starts_with('.')).then(|| format!("{to}{own}"))
     };
-    of("7.3", "7.4").or_else(|| of("E.1", "E.2"))
+    of("7.3", "7.4").or_else(|| of("E.1", "E.2")).or_else(|| of("D.1", "D.2"))
 }
 
 /// What each element is read with: `u(v)` has as many bits as `bits_of_<element>` says, which the words about the element define, and `ae(v)` is a function

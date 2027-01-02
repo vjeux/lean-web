@@ -107,6 +107,22 @@ def bits_of_slice_group_id : Function where
   body := [
     .give (some (.call "bits_for" [.between .plus (.name "num_slice_groups_minus1") (.num 1)]))]
 
+/-- H264 7.4.2.3.1, from its words. -/
+def knows_message : Function where
+  name := "knows_message"
+  «section» := "7.4.2.3.1"
+  parameters := ["type"]
+  body := [
+    .give (some (.between .or (.between .or (.between .or (.between .or (.between .or (.between .or (.between .or (.between .or (.between .or (.between .eq (.name "type") (.num 0)) (.between .eq (.name "type") (.num 1))) (.between .eq (.name "type") (.num 4))) (.between .eq (.name "type") (.num 5))) (.between .eq (.name "type") (.num 6))) (.between .eq (.name "type") (.num 19))) (.between .eq (.name "type") (.num 137))) (.between .eq (.name "type") (.num 144))) (.between .eq (.name "type") (.num 147))) (.call "is_reserved_message" [.name "type"])))]
+
+/-- H264 7.4.2.3.1, from its words. -/
+def is_reserved_message : Function where
+  name := "is_reserved_message"
+  «section» := "7.4.2.3.1"
+  parameters := ["type"]
+  body := [
+    .give (some (.between .or (.between .or (.between .or (.between .or (.between .or (.between .or (.between .or (.between .or (.between .or (.between .or (.between .or (.between .or (.between .or (.between .or (.between .or (.between .or (.between .eq (.name "type") (.num 55)) (.between .and (.between .ge (.name "type") (.num 57)) (.between .le (.name "type") (.num 63)))) (.between .and (.between .ge (.name "type") (.num 66)) (.between .le (.name "type") (.num 136)))) (.between .and (.between .ge (.name "type") (.num 138)) (.between .le (.name "type") (.num 141)))) (.between .eq (.name "type") (.num 143))) (.between .eq (.name "type") (.num 145))) (.between .eq (.name "type") (.num 146))) (.between .eq (.name "type") (.num 152))) (.between .eq (.name "type") (.num 153))) (.between .and (.between .ge (.name "type") (.num 157)) (.between .le (.name "type") (.num 180)))) (.between .and (.between .ge (.name "type") (.num 182)) (.between .le (.name "type") (.num 199)))) (.between .eq (.name "type") (.num 203))) (.between .eq (.name "type") (.num 204))) (.between .and (.between .ge (.name "type") (.num 206)) (.between .le (.name "type") (.num 209)))) (.between .eq (.name "type") (.num 217))) (.between .eq (.name "type") (.num 219))) (.between .gt (.name "type") (.num 225))))]
+
 /-- H264 7.4.3, from its words. -/
 def bits_of_frame_num : Function where
   name := "bits_of_frame_num"

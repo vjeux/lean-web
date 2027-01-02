@@ -17,7 +17,6 @@ run itu
 timeout: out of time
   itu/FREH10-1
   itu/FREH10-2
-  itu/MV1_BRCM_D
   itu/PPCV444I1_2008
   itu/PPCV444I2_2008
   itu/PPCV444I3_2008

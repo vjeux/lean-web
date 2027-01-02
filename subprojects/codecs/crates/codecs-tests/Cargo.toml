@@ -65,7 +65,8 @@ landing = [
 seconds = 7200
 megabytes = 8192
 
-# The bitstreams of ITU-T H.264.1, picture by picture. A landing has five short ones. The largest have up to 905 Mbit and would take hours.
+# The bitstreams of ITU-T H.264.1, picture by picture. A landing has five short ones. The largest have up to 905 Mbit and would take hours. Alone on a machine the longest of those that come to an end
+# takes 4,199 s, and beside other suites eleven more of 4:4:4 need over an hour: a stream has twice what stands here.
 [package.metadata.suites.h264]
 runner = "lean-web-codecs"
 inputs = ["h264-conformance"]
@@ -76,7 +77,7 @@ landing = [
   "itu/Hi422FR13_SONY_A",
   "itu/SVA_BA1_B",
 ]
-seconds = 1800
+seconds = 3600
 megabytes = 4096
 
 # The same for VP8, frame by frame.

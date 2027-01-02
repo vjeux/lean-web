@@ -1293,6 +1293,18 @@ Where AV1's specification, last modified on 2023-06-12, leaves a decoder without
 | §E.4.7, §E.6.1, §E.6.6, which shown frames are consecutive in a stream with layers in space | Times grow from one shown frame to the next. But a unit shows a frame of each layer (§7.5), and all of it is for one instant (§2), so no such stream could keep to that | libaom's encoder, by the source of 3.15.3 (`decoder_model_process_frame` in `av1/encoder/level.c`): each shown frame is a picture with a time of its own | A unit is one picture, that of its highest layer, and all of its frames have its time |
 | §7.11.3.4, §7.20, samples and frames that a stream uses and never had | Streams have them | libaom refuses some of these frames, and dav1d others | The run ends by the name of the process that decides something by one of them, or that shows it |
 
+## ITU-T H.264
+
+Where the specification, edition of June 2026, leaves a decoder without an answer or the choice to whoever uses it (spec 068). FFmpeg 9.1 and the JM reference software 19.1 were run on Jan 1 and 2 2027. What they do otherwise than the text is in [disagreements.md](disagreements.md#itu-t-h264), and where the text is wrong in [DIFFERENCES.md](../DIFFERENCES.md#h264).
+
+| Where | What the text says | What decoders do | Here |
+|---|---|---|---|
+| §C.4.5.3, the lines between those of a field that is shown alone | Nothing: it has half the lines | FFmpeg has each of its lines twice, and JM gray lines between them | As FFmpeg: each line twice ([h264-field-alone](spec-issues/h264-field-alone.md)) |
+| §D.2.21, units 94 and 111, the random numbers of film grain | Numbers with a normal distribution, independent of one another. "Synthesis … is optional" | FFmpeg has a table of 2,052 such numbers and one seed for each picture, for pictures in 4:2:0 alone. JM puts no grain in | Whoever asks for grain gives the numbers, and `FilmGrain.noiseOf` makes some of a seed by a generator of its own. Without being asked nothing is put in |
+| §D.2.21, unit 77, the mean of 8×8 samples at an edge where fewer are there | Nothing | FFmpeg, by its source, has the samples that stand behind the edge in memory | The last line or column of the plane stands for those behind it |
+| §D.2.21, unit 11, grain for chroma that has fewer samples than luma | A conversion that is "unspecified" | FFmpeg, by its source (`libavcodec/h274.c`), gives chroma in 4:2:0 half the strength and twice the frequencies, and no other kind of picture any grain | None is put in (`synthesize` gives nothing) |
+| §D.2.21, unit 21, whether the colors of a sequence are told in another way than by the stream | A message may then leave out its own | They don't ask | Who holds a stream to its text is told that the message lacks them, and can leave the place out |
+
 ## VP9
 
 Where VP9's specification, version 0.7 of 22 February 2017, leaves a decoder without an answer or the choice to whoever uses it (spec 068). libvpx 1.17.0 and FFmpeg 7.1.5's own decoder were run on Dec 30 2026, and so were Chromium 159.0.8154.112 and Firefox 162.0.2, both through WebCodecs. What they do otherwise than the text is in [disagreements.md](disagreements.md#vp9).

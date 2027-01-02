@@ -1,5 +1,7 @@
 import Codecs.Gen.H264.Program
-import Codecs.H264.Units
+import Codecs.H264.Messages
+import Codecs.Notation.Collected
+import Codecs.Notation.Noted
 import Codecs.Notation.Link
 
 /-!
@@ -17,8 +19,8 @@ open Notation
 def linked : Except String Linked := program.link
 
 /-- A program that does not ask what these places do. -/
-def _root_.Codecs.Notation.Linked.without (l : Linked) (places : List String) : Linked :=
-  places.foldl (init := l) fun l place => { l with bodies := l.bodies.map fun b => { b with run := b.run.without place } }
+def _root_.Codecs.Notation.Linked.without (l : Linked) (isOut : String → Bool) : Linked :=
+  { l with bodies := l.bodies.map fun b => { b with run := b.run.without isOut } }
 
 /-- What is known of a stream from one NAL unit to the next. -/
 structure State where
@@ -30,6 +32,13 @@ structure State where
   active : Option (ByteArray × ByteArray) := none
   /-- What type the unit before had: one of type 14 takes the next one with it, unless that is a slice. -/
   before : Nat := 0
+  /-- What the units with messages carry that came since the last slice, in their order. They are read when a slice says which sequence is theirs, for how long some of them are stands in
+  that (§D.2.3, units 2 and 3). -/
+  messages : List ByteArray := []
+  /-- What was said since the slice before the last one, and how the reading of the first message ended that could not be read. No sample depends on them, so that a decoder goes on behind
+  one that is wrong. -/
+  said : List Message := []
+  wrong : Option Notation.State := none
 deriving Inhabited
 
 /-- Before the first unit, for a program: its variables have their own places. -/
@@ -52,7 +61,8 @@ def ask (l : Linked) (f : String) (data : ByteArray) (s : Notation.State) : Opti
   let s := { s with signal := .on, why := .none, input := data, position := 0 }
   (l.asked f [] ((l.set "Input_Size" data.size s).getD s)).1
 
-/-- The bytes that a NAL unit carries, without those that only keep a start code from standing among them (§7.3.1). -/
+/-- What a NAL unit carries, its RBSP: byte `i` is `rbsp_byte[ i ]` (§7.4.1, unit 57). The syntax of a NAL unit (§7.3.1) puts each byte there, but for a byte 3 behind two zeros, which only keeps a
+start code from standing among the others: it is read and discarded (units 73 and 74). -/
 def payload (l : Linked) (s : Notation.State) : ByteArray :=
   let bytes := l.array "rbsp_byte" s
   let count := ((l.number "NumBytesInRBSP" s).getD 0).toNat
@@ -124,6 +134,36 @@ def activate (l : Linked) (picture : ByteArray) (s : State) : State :=
       let own := if own.signal = .on then run l "pic_parameter_set_rbsp" [] picture own else own
       { s with own, active := if own.signal = .on then some (sequence, picture) else none }
 
+/-- Put one array of a state into another one. -/
+def carry (l : Linked) (name : String) (from_ into : Notation.State) : Notation.State := match l.names.slots[name]? with
+  | some (.sharedArray x _) => { into with sharedArrays := into.sharedArrays.set! x (from_.sharedArrays.getD x .empty) }
+  | _ => into
+
+/-- The messages of a unit, by what it carries, and what it leaves: each is read with its own table once more when it is known where it stands. -/
+def messagesOf (l : Linked) (bytes : ByteArray) (s : Notation.State) : List Message × Notation.State :=
+  let left := run l "sei_rbsp" [] bytes { s with shown := #[] }
+  let all := left.shown.toList.filterMap fun (numbers, _) => match numbers with
+    | [type, first, size] =>
+      let payload := bytes.extract first.toNat (first + size).toNat
+      Message.of l (run l "sei_payload" [type, size] payload (((l.set "PayloadEnd" (8 * size) s).getD s))) type.toNat payload
+    | _ => none
+  (all, left)
+
+/-- How a unit of messages ended: one whose last message goes on behind the bytes that it has says more of them than there are (§7.4.2.3.1, unit 3). -/
+def endedInMessages (s : Notation.State) : Option Notation.State := match s.signal, s.why with
+  | .on, _ => none
+  | .stopped, .input => some (s.stop (.refused "7.4.2.3.1/3" .skip))
+  | _, _ => some s
+
+/-- Read the messages that wait, for the parameter sets of their picture are in effect now. What they leave in the state is theirs alone: it stays as it was. -/
+def hear (l : Linked) (s : State) : State :=
+  if s.messages.isEmpty then { s with said := [] } else
+    let (said, wrong, own) := s.messages.foldl (init := ([], s.wrong, s.own)) fun (said, wrong, state) bytes =>
+      let (own, left) := messagesOf l bytes state
+      -- A program that notes its steps, or what does not hold, goes on with those of the messages (`Notation.Noted`, `Notation.Collected`).
+      (said ++ own, wrong.orElse fun _ => endedInMessages left, carry l broken left (carry l noted left state))
+    { s with messages := [], said, wrong, own }
+
 /-- One NAL unit: what is known behind it, and what it leaves itself. A slice is read up to its data. -/
 def unit (l : Linked) (data : ByteArray) (s : State) : State × Notation.State :=
   let type := (byte data 0).elim 0 (·.toNat % 32)
@@ -153,11 +193,13 @@ def unit (l : Linked) (data : ByteArray) (s : State) : State × Notation.State :
         | some picture =>
           let s := { activate l picture s with own.shown := own.shown }
           if s.own.signal != .on then (s, s.own) else
+            let s := hear l s
             -- The number of a slice in parts stands behind its header (§7.3.2.9.1).
             let own := run l (if type = 2 then "rbsp" else "slice_header") [] bytes s.own
             ({ s with own }, own)
       -- The parts with its levels go by the parameter sets of the slice before them (§7.3.2.9.2, §7.3.2.9.3).
       | 3 | 4 => let own := run l "rbsp" [] bytes own; ({ s with own }, own)
+      | 6 => ({ s with messages := s.messages ++ [bytes] }, own)
       -- What a delimiter says is asked of the slices behind it (§7.4.2.4).
       | 9 | 10 | 11 | 12 => let own := run l "rbsp" [] bytes own; ({ s with own }, own)
       | _ => (s, own)
