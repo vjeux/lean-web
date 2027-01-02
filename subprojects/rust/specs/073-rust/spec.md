@@ -38,7 +38,7 @@ Nothing about the language comes from anywhere else: not from a compiler's code,
 
 ### The texts
 
-- **FR1 — Two texts, and which one holds.** Both texts MUST be done whole. Where they say different things, the Reference holds: the FLS says of itself that it "is not intended to be used as *the* normative specification of the Rust language" and names the Reference for that (README.rst). Each such place MUST have a page in `docs/spec-issues/` with both sentences, a program, and what the pinned `rustc` does with it. What only one of them says holds.
+- **FR1 — Two texts, and which one holds.** Both texts MUST be done whole. Where they say different things, the Reference holds: the FLS says of itself that it "is not intended to be used as *the* normative specification of the Rust language" and names the Reference for that (README.rst). Each such place MUST have a page in `docs/spec-issues/` with both sentences, a program, and what the pinned `rustc` does with it. What only one of them says holds. Where the pinned `rustc` does otherwise than both, it is followed, and the entry in DIFFERENCES.md says what the text says, what `rustc` does, and the program that shows it (spec 002 FR1).
 - **FR2 — Read by programs, and printed back.** A reader for each text MUST read every file of it into what it is made of: headings, rules and statements with their names and rubrics, sentences, lists, tables, productions, examples with their marks (`compile_fail`, `should_panic`, `no_run`, `ignore`, the edition, the error's code), notes and links. What it has read MUST print as the pinned file, byte by byte. What it doesn't know MUST stop it. Both grammars, the lists of undefined behavior and the tables MUST be generated from what was read (spec 003 FR8), and every change of one of them in a text MUST be noticed.
 
 ### What a text leaves open
@@ -125,6 +125,8 @@ On Jan 1 2027 vjeux asked for C and C++, "It seems that most of the code is writ
 ### DEC-2 — The Reference holds, and the FLS is the second text
 
 The FLS says in its README that it is not meant as the normative specification, and names the Reference. It is often the more exact one: it has a name for every statement, and says for each whether it is about syntax, legality or what happens. So both are written whole, and where they differ the Reference holds, with a page that says so. Coordinator's decision, Jan 1 2027.
+
+That is about the two texts. Rust has one compiler, so what it does otherwise than both is followed like what all browsers do (spec 002 FR1), once the example and the Lean have been written from the sentence. `rustc` takes `$( $i )+` for what a `*` has repeated, which the Reference calls illegal, and macros whose repetitions are not nested as the sentence has it are common in the library itself.
 
 ### DEC-3 — The library runs from its source
 
