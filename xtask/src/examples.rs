@@ -133,6 +133,13 @@ fn kind(path: &str) -> Option<Kind> {
     if is_of_a_text { Some(Kind::OfText) } else { is_rows().then_some(Kind::Rows) }
 }
 
+/// Whether a file has examples, or says how they went the first time.
+pub fn is_of_examples(path: &str) -> bool {
+    kind(path).is_some()
+        || layout::inside(path, FIRST_OF_ROWS).is_some()
+        || layout::inside(path, "spec-data/").is_some_and(|inside| inside.ends_with(&format!("/{FIRST}")))
+}
+
 /// What lines and runs call a file: the text, or the name of a file with rows.
 fn called(path: &str) -> &str {
     let parts: Vec<&str> = path.split('/').collect();

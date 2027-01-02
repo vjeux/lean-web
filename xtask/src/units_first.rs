@@ -15,11 +15,11 @@ use crate::cli::{Args, Verdict};
 use crate::commits::{self, Commit};
 use crate::coverage::{self, Listed, Listing, Opened, State, Texts, Undone};
 use crate::lanes::{self, At, Lacks, Lane, Lanes, Part, Step};
-use crate::layout;
 use crate::measures::{self, Lack, Measures, Progress};
 use crate::repo::{self, Repo};
 use crate::tree::{self, Finding, Tree};
 use crate::written::{self, Homes, Moved, by_name};
+use crate::{examples, layout};
 
 /// `cargo xtask units-first`.
 pub fn units_first(repo: &Repo, args: &Args) -> Result<Verdict> {
@@ -560,6 +560,16 @@ fn is_only_of_scope(commit: &Commit) -> bool {
     !commit.changed.is_empty() && commit.changed.iter().all(is_one)
 }
 
+/// Whether a commit can stand before the units that it is for, and writes none: it says which sections do not count, how something is to be done, or what a text asks for by example. Examples come before the Lean that they are about, and how
+/// they went the first time does, too (FR17, DEC-27), so that whoever brings them can't say yet what they repair. And a theorem that a requirement of the specs asks for by its name is asked for before the next unit rests on it (FR14).
+fn is_by_itself(commit: &Commit) -> bool {
+    let is_of_examples = || commit.changed.iter().all(|path| examples::is_of_examples(path));
+    is_only_of_scope(commit)
+        || is_a_decision(commit)
+        || !commit.proved.is_empty()
+        || !commit.changed.is_empty() && is_of_examples()
+}
+
 /// The page of what the texts leave open.
 const OPEN_POINTS: &str = "docs/open-points.md";
 
@@ -720,8 +730,7 @@ impl Judge<'_> {
             }
             // What only says which sections do not count writes no unit, and is no less needed: how much is left is not known without it. A second agent reads it.
             // A theorem that a requirement of the specs asks for by its name is asked for before the next unit rests on it (FR14).
-            let is_by_itself = is_only_of_scope(commit) || is_a_decision(commit) || !commit.proved.is_empty();
-            if ways.is_empty() && !is_by_itself {
+            if ways.is_empty() && !is_by_itself(commit) {
                 without.push(commit);
             }
         }
@@ -787,8 +796,7 @@ impl Judge<'_> {
             }
             // What brings a suite further is often several commits: its runner, its expectations, what it found.
             // And a theorem that a requirement asks for by its name measures nothing and is no less part of it (FR14).
-            let is_by_itself = is_only_of_scope(commit) || is_a_decision(commit) || !commit.proved.is_empty();
-            if ways.is_empty() && !is_said && further.is_empty() && !is_by_itself {
+            if ways.is_empty() && !is_said && further.is_empty() && !is_by_itself(commit) {
                 judged.findings.push(found(
                     commit,
                     format!(
@@ -1180,6 +1188,17 @@ mod tests {
             assert_eq!(of(units, &[scope]), 0);
             assert_eq!(of(units, &[scope, "crates/a/src/b.rs"]), 1);
             assert_eq!(of(units, &["subprojects/codecs/spec-data/av1/1/marks.txt"]), 1);
+        }
+        // Examples, and how they went the first time, come before the Lean (DEC-27).
+        let (text, rows) = ("subprojects/codecs/spec-data/av1/1", "subprojects/codecs/tests");
+        for of_examples in [
+            vec![format!("{text}/examples.txt")],
+            vec![format!("{text}/first-runs.txt")],
+            vec![format!("{rows}/programs/levels.txt"), format!("{rows}/first-runs/levels.txt")],
+        ] {
+            let all: Vec<&str> = of_examples.iter().map(String::as_str).collect();
+            assert_eq!(of(&BEFORE, &all), 0, "{all:?}");
+            assert_eq!(of(&BEFORE, &[&all[..], &["subprojects/codecs/lean/Codecs/Av1.lean"]].concat()), 1);
         }
         // Also when it is about texts of a later step: that nobody has to write a section is no unit of it.
         let before = listing(&["av1:1 a table", "vp8:1 a table", "vp8:2 a table"]);
