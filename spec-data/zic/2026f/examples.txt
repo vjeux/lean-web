@@ -396,6 +396,8 @@ FILES/72
     text {"refused":true}
   {"ask":"source","at":[633830400],"lines":["Rule R 1980 only - Apr 1 0 1:00 S","Zone A/B 0 - AAA 1990","0 R W%sT"],"zone":"A/B"}
     text {"found":[[3600,1,"WST"]]}
+  {"ask":"source","at":[0],"lines":["Rule R 1990 max - Oct 1 0 0 X","Rule R 1990 max - Apr 1 0 1:00 S","Zone A/B 0 R W%sT 1980","1:00 - BBB"],"zone":"A/B"}
+    text {"found":[[0,0,"WXT"]]}
 FILES/73
   {"ask":"source","at":[946684800],"lines":["Zone A/B 3:00 - %z"],"zone":"A/B"}
     text {"found":[[10800,0,"+03"]]}
