@@ -1,0 +1,456 @@
+asked chromium 159.0.8154.112
+asked firefox 162.0.2
+asked webkit 2413
+
+# Where a line can end by `line-break` and `word-break` (CSS Text 4, §5 and §6): what is behind each character of a text. Where all three browsers do otherwise than the text, theirs is the answer, for that is what is followed, and
+# the page `docs/spec-issues/css-lines.md` says it: a small Kana begins a line with `normal`, and U+0085 ends one that has to end for no browser. White space is preserved here, and U+FFFC stands for an atomic inline.
+
+# The words of `word-break` (§5.2).
+word-break-property/prose-1
+  {"ask":"css lines","text":"aa"}
+    text {"behind":["prohibited","mandatory"]}
+  {"ask":"css lines","text":"一一"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","word-break":"keep-all","text":"一一"}
+    text {"behind":["prohibited","mandatory"]}
+  {"ask":"css lines","word-break":"break-all","text":"aa"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","word-break":"break-all","text":"a1a"}
+    text {"behind":["allowed","allowed","mandatory"]}
+  {"ask":"css lines","word-break":"keep-all","text":"一1一a一"}
+    text {"behind":["prohibited","prohibited","prohibited","prohibited","mandatory"]}
+  {"ask":"css lines","word-break":"keep-all","text":"○一"}
+    text {"behind":["prohibited","mandatory"]}
+word-break-property/prose-3
+  {"ask":"css lines","language":"ko","text":"한국漢"}
+    text {"behind":["allowed","allowed","mandatory"]}
+  {"ask":"css lines","language":"am","text":"ሀሁሂ"}
+    text {"behind":["prohibited","prohibited","mandatory"]}
+  {"ask":"css lines","language":"am","text":"ሀ ሁ"}
+    text {"behind":["prohibited","allowed","mandatory"]}
+  {"ask":"css lines","text":"ab"}
+    text {"behind":["prohibited","mandatory"]}
+word-break-property/prose-5
+  {"ask":"css lines","text":"abc"}
+    text {"behind":["prohibited","prohibited","mandatory"]}
+  {"ask":"css lines","word-break":"break-all","text":"abc"}
+    text {"behind":["allowed","allowed","mandatory"]}
+  {"ask":"css lines","word-break":"break-all","text":"12"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","word-break":"break-all","text":"กข"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","word-break":"break-all","text":"a."}
+    text {"behind":["prohibited","mandatory"]}
+  {"ask":"css lines","word-break":"break-all","text":"(a)"}
+    text {"behind":["prohibited","prohibited","mandatory"]}
+  {"ask":"css lines","word-break":"break-all","text":"1,2"}
+    text {"behind":["prohibited","allowed","mandatory"]}
+  {"ask":"css lines","text":"1,2"}
+    text {"behind":["prohibited","prohibited","mandatory"]}
+  {"ask":"css lines","word-break":"break-all","text":"a b"}
+    text {"behind":["prohibited","allowed","mandatory"]}
+word-break-property/prose-6
+  {"ask":"css lines","word-break":"keep-all","text":"日本語"}
+    text {"behind":["prohibited","prohibited","mandatory"]}
+  {"ask":"css lines","word-break":"keep-all","text":"日本。日本"}
+    text {"behind":["prohibited","prohibited","allowed","prohibited","mandatory"]}
+  {"ask":"css lines","word-break":"keep-all","text":"日 本"}
+    text {"behind":["prohibited","allowed","mandatory"]}
+  {"ask":"css lines","word-break":"keep-all","text":"한국"}
+    text {"behind":["prohibited","mandatory"]}
+  {"ask":"css lines","line-break":"loose","word-break":"keep-all","text":"々々"}
+    text {"behind":["prohibited","mandatory"]}
+  {"ask":"css lines","line-break":"anywhere","word-break":"keep-all","text":"日本"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","text":"日本"}
+    text {"behind":["allowed","mandatory"]}
+word-break-property/requirement-2
+  {"ask":"css lines","word-break":"manual","text":"กข"}
+    text {"behind":["prohibited","mandatory"]}
+  {"ask":"css lines","line-break":"anywhere","word-break":"manual","text":"กข"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","word-break":"manual","text":"日本"}
+    text {"behind":["allowed","mandatory"]}
+word-break-property/prose-8
+  {"ask":"css lines","word-break":"auto-phrase","text":"ab"}
+    text {"behind":["prohibited","mandatory"]}
+  {"ask":"css lines","word-break":"auto-phrase","text":"a b"}
+    text {"behind":["prohibited","allowed","mandatory"]}
+word-break-property/requirement-3
+  {"ask":"css lines","word-break":"auto-phrase","text":"日本"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","word-break":"auto-phrase","text":"ab"}
+    text {"behind":["prohibited","mandatory"]}
+  {"ask":"css lines","language":"de","word-break":"auto-phrase","text":"日本"}
+    text {"behind":["allowed","mandatory"]}
+word-break-property/prose-10
+  {"ask":"css lines","word-break":"break-all","text":"#a"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","text":"#a"}
+    text {"behind":["prohibited","mandatory"]}
+  {"ask":"css lines","word-break":"break-all","text":"$a"}
+    text {"behind":["prohibited","mandatory"]}
+  {"ask":"css lines","word-break":"keep-all","text":"#一"}
+    text {"behind":["prohibited","mandatory"]}
+  {"ask":"css lines","text":"#一"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","word-break":"keep-all","text":"☺一"}
+    text {"behind":["prohibited","mandatory"]}
+word-break-property/requirement-4
+  {"ask":"css lines","word-break":"keep-all","text":"一\u200B一"}
+    text {"behind":["prohibited","allowed","mandatory"]}
+  {"ask":"css lines","word-break":"keep-all","text":"一一"}
+    text {"behind":["prohibited","mandatory"]}
+word-break-property/prose-11
+  {"ask":"css lines","word-break":"keep-all","text":"一\u200B一"}
+    text {"behind":["prohibited","allowed","mandatory"]}
+  {"ask":"css lines","word-break":"keep-all","text":"一一"}
+    text {"behind":["prohibited","mandatory"]}
+word-break-property/requirement-5
+  {"ask":"css lines","line-break":"anywhere","word-break":"keep-all","text":"一一"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","word-break":"keep-all","text":"一一"}
+    text {"behind":["prohibited","mandatory"]}
+word-break-property/prose-12
+  {"ask":"css lines","word-break":"keep-all","text":"一\uFFFC一"}
+    text {"behind":["allowed","allowed","mandatory"]}
+  {"ask":"css lines","word-break":"keep-all","text":"一一"}
+    text {"behind":["prohibited","mandatory"]}
+valdef-word-break-break-word
+  {"ask":"css lines","word-break":"break-word","text":"ab"}
+    text {"behind":["prohibited","mandatory"]}
+  {"ask":"css lines","word-break":"break-word","text":"一一"}
+    text {"behind":["allowed","mandatory"]}
+lexical-breaking/requirement-1
+  {"ask":"css lines","word-break":"manual","text":"ก\u0E32"}
+    text {"behind":["prohibited","mandatory"]}
+  {"ask":"css lines","word-break":"break-all","text":"กข"}
+    text {"behind":["allowed","mandatory"]}
+fallback-breaking/requirement-1
+  {"ask":"css lines","language":"km","text":"\u1780\u1781"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","language":"km","word-break":"manual","text":"\u1780\u1781"}
+    text {"behind":["prohibited","mandatory"]}
+
+# `line-break` (§5.3).
+line-break-property/requirement-1
+  {"ask":"css lines","text":"a$(b"}
+    chromium {"behind":["prohibited","prohibited","prohibited","mandatory"]}
+    firefox {"behind":["prohibited","prohibited","prohibited","mandatory"]}
+    webkit {"behind":["prohibited","prohibited","prohibited","mandatory"]}
+  {"ask":"css lines","text":"a]+b"}
+    chromium {"behind":["prohibited","prohibited","prohibited","mandatory"]}
+    firefox {"behind":["prohibited","prohibited","prohibited","mandatory"]}
+    webkit {"behind":["prohibited","prohibited","prohibited","mandatory"]}
+  {"ask":"css lines","text":"a/1"}
+    chromium {"behind":["prohibited","prohibited","mandatory"]}
+    firefox {"behind":["prohibited","prohibited","mandatory"]}
+    webkit {"behind":["prohibited","prohibited","mandatory"]}
+  {"ask":"css lines","text":"a -b"}
+    chromium {"behind":["prohibited","allowed","allowed","mandatory"]}
+    firefox {"behind":["prohibited","allowed","allowed","mandatory"]}
+    webkit {"behind":["prohibited","allowed","allowed","mandatory"]}
+  {"ask":"css lines","text":"a -#"}
+    chromium {"behind":["prohibited","allowed","allowed","mandatory"]}
+    firefox {"behind":["prohibited","allowed","allowed","mandatory"]}
+    webkit {"behind":["prohibited","allowed","allowed","mandatory"]}
+  {"ask":"css lines","text":"a -1"}
+    chromium {"behind":["prohibited","allowed","prohibited","mandatory"]}
+    firefox {"behind":["prohibited","allowed","prohibited","mandatory"]}
+    webkit {"behind":["prohibited","allowed","prohibited","mandatory"]}
+  {"ask":"css lines","text":"\u05D0|a"}
+    chromium {"behind":["prohibited","prohibited","mandatory"]}
+    firefox {"behind":["prohibited","prohibited","mandatory"]}
+    webkit {"behind":["prohibited","prohibited","mandatory"]}
+  {"ask":"css lines","text":"\u05D0–a"}
+    chromium {"behind":["prohibited","prohibited","mandatory"]}
+    firefox {"behind":["prohibited","prohibited","mandatory"]}
+    webkit {"behind":["prohibited","prohibited","mandatory"]}
+  {"ask":"css lines","text":"\u1950\u1951"}
+    chromium {"behind":["prohibited","mandatory"]}
+    firefox {"behind":["prohibited","mandatory"]}
+    webkit {"behind":["prohibited","mandatory"]}
+line-break-property/prose-2
+  {"ask":"css lines","language":"ja","line-break":"loose","text":"一ぁ"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","language":"ja","line-break":"loose","text":"一々"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","language":"ja","line-break":"loose","text":"一、"}
+    text {"behind":["prohibited","mandatory"]}
+line-break-property/prose-3
+  {"ask":"css lines","language":"ja","line-break":"normal","text":"一〜"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","language":"ja","line-break":"normal","text":"一、"}
+    text {"behind":["prohibited","mandatory"]}
+  {"ask":"css lines","language":"ja","line-break":"normal","text":"一々"}
+    text {"behind":["prohibited","mandatory"]}
+line-break-property/prose-4
+  {"ask":"css lines","language":"ja","line-break":"strict","text":"一ぁ"}
+    text {"behind":["prohibited","mandatory"]}
+  {"ask":"css lines","language":"ja","line-break":"strict","text":"一〜"}
+    text {"behind":["prohibited","mandatory"]}
+  {"ask":"css lines","language":"ja","line-break":"strict","text":"一一"}
+    text {"behind":["allowed","mandatory"]}
+line-break-property/requirement-2
+  {"ask":"css lines","line-break":"anywhere","text":"ab"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","line-break":"anywhere","text":"a  b"}
+    text {"behind":["allowed","allowed","allowed","mandatory"]}
+  {"ask":"css lines","line-break":"anywhere","text":"a\u00A0b"}
+    text {"behind":["allowed","allowed","mandatory"]}
+  {"ask":"css lines","line-break":"anywhere","text":"a\u2060b"}
+    text {"behind":["allowed","allowed","mandatory"]}
+  {"ask":"css lines","line-break":"anywhere","text":"a.)"}
+    text {"behind":["allowed","allowed","mandatory"]}
+  {"ask":"css lines","line-break":"anywhere","text":"👨\u200D👩a"}
+    text {"behind":["prohibited","prohibited","allowed","mandatory"]}
+  {"ask":"css lines","line-break":"anywhere","text":"a\u0308a"}
+    text {"behind":["prohibited","allowed","mandatory"]}
+  {"ask":"css lines","line-break":"anywhere","word-break":"keep-all","text":"一一"}
+    text {"behind":["allowed","mandatory"]}
+line-break-property/requirement-3
+  {"ask":"css lines","language":"ja","line-break":"strict","text":"一ぁ"}
+    text {"behind":["prohibited","mandatory"]}
+  {"ask":"css lines","language":"ja","line-break":"loose","text":"一ぁ"}
+    text {"behind":["allowed","mandatory"]}
+line-break-property/prose-5
+  {"ask":"css lines","language":"ja","line-break":"normal","text":"一〜"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","language":"zh","line-break":"loose","text":"一゠"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","language":"en","line-break":"normal","text":"一〜"}
+    text {"behind":["prohibited","mandatory"]}
+  {"ask":"css lines","line-break":"loose","text":"一゠"}
+    text {"behind":["prohibited","mandatory"]}
+  {"ask":"css lines","language":"ja","line-break":"strict","text":"一〜"}
+    text {"behind":["prohibited","mandatory"]}
+line-break-property/prose-6
+  {"ask":"css lines","language":"zh","line-break":"normal","text":"一〜"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","language":"ja","line-break":"normal","text":"一゠"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","language":"ko","line-break":"normal","text":"一゠"}
+    text {"behind":["prohibited","mandatory"]}
+  {"ask":"css lines","language":"zh","line-break":"strict","text":"一゠"}
+    text {"behind":["prohibited","mandatory"]}
+line-break-property/prose-7
+  {"ask":"css lines","line-break":"loose","text":"一‐"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","line-break":"loose","word-break":"break-all","text":"a‐"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","line-break":"loose","text":"a‐"}
+    text {"behind":["prohibited","mandatory"]}
+  {"ask":"css lines","line-break":"normal","text":"一‐"}
+    text {"behind":["prohibited","mandatory"]}
+line-break-property/prose-8
+  {"ask":"css lines","line-break":"loose","text":"一–"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","language":"ja","line-break":"loose","text":"一‐"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","language":"ja","line-break":"strict","text":"一–"}
+    text {"behind":["prohibited","mandatory"]}
+  {"ask":"css lines","line-break":"loose","text":"1–"}
+    text {"behind":["prohibited","mandatory"]}
+line-break-property/prose-9
+  {"ask":"css lines","language":"ja","line-break":"normal","text":"一ァ"}
+    chromium {"behind":["allowed","mandatory"]}
+    firefox {"behind":["allowed","mandatory"]}
+    webkit {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","language":"ja","line-break":"normal","text":"一々"}
+    text {"behind":["prohibited","mandatory"]}
+  {"ask":"css lines","line-break":"strict","text":"一ァ"}
+    text {"behind":["prohibited","mandatory"]}
+  {"ask":"css lines","line-break":"loose","text":"一ァ"}
+    text {"behind":["allowed","mandatory"]}
+line-break-property/prose-10
+  {"ask":"css lines","line-break":"loose","text":"一ゃ"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","line-break":"loose","text":"一ー"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","language":"ja","line-break":"normal","text":"一ー"}
+    chromium {"behind":["allowed","mandatory"]}
+    firefox {"behind":["allowed","mandatory"]}
+    webkit {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","line-break":"strict","text":"一ゃ"}
+    text {"behind":["prohibited","mandatory"]}
+line-break-property/prose-11
+  {"ask":"css lines","line-break":"loose","text":"一々"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","line-break":"loose","text":"一〻"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","line-break":"loose","text":"一ゝ"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","line-break":"loose","text":"一ヾ"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","line-break":"normal","text":"一々"}
+    text {"behind":["prohibited","mandatory"]}
+  {"ask":"css lines","line-break":"strict","text":"一ゝ"}
+    text {"behind":["prohibited","mandatory"]}
+line-break-property/prose-12
+  {"ask":"css lines","line-break":"loose","text":"……"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","line-break":"loose","text":"‥…"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","line-break":"normal","text":"……"}
+    text {"behind":["prohibited","mandatory"]}
+  {"ask":"css lines","line-break":"strict","text":"…‥"}
+    text {"behind":["prohibited","mandatory"]}
+line-break-property/prose-13
+  {"ask":"css lines","language":"ja","line-break":"loose","text":"一・"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","language":"en","line-break":"loose","text":"一・"}
+    text {"behind":["prohibited","mandatory"]}
+  {"ask":"css lines","language":"ja","line-break":"normal","text":"一・"}
+    text {"behind":["prohibited","mandatory"]}
+line-break-property/prose-14
+  {"ask":"css lines","language":"ja","line-break":"loose","text":"一・一"}
+    text {"behind":["allowed","allowed","mandatory"]}
+  {"ask":"css lines","language":"zh","line-break":"loose","text":"一："}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","language":"ja","line-break":"loose","text":"一；"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","language":"ja","line-break":"loose","text":"一･"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","language":"ja","line-break":"loose","text":"一‼"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","language":"ja","line-break":"loose","text":"一⁇"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","language":"ja","line-break":"loose","text":"一⁈"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","language":"ja","line-break":"loose","text":"一⁉"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","language":"ja","line-break":"loose","text":"一！"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","language":"zh","line-break":"loose","text":"一？"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","language":"ja","line-break":"loose","text":"一!"}
+    text {"behind":["prohibited","mandatory"]}
+  {"ask":"css lines","language":"ja","line-break":"normal","text":"一！"}
+    text {"behind":["prohibited","mandatory"]}
+  {"ask":"css lines","line-break":"loose","text":"一？"}
+    text {"behind":["prohibited","mandatory"]}
+line-break-property/prose-15
+  {"ask":"css lines","language":"ja","line-break":"loose","text":"一％"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","language":"zh","line-break":"loose","text":"1℃"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","language":"ja","line-break":"loose","text":"a℃"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","language":"ja","line-break":"loose","text":"1%"}
+    text {"behind":["prohibited","mandatory"]}
+  {"ask":"css lines","language":"ja","line-break":"normal","text":"一％"}
+    text {"behind":["prohibited","mandatory"]}
+  {"ask":"css lines","line-break":"loose","text":"一％"}
+    text {"behind":["prohibited","mandatory"]}
+line-break-property/prose-16
+  {"ask":"css lines","language":"ja","line-break":"loose","text":"￥一"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","language":"ja","line-break":"loose","text":"№1"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","language":"ja","line-break":"loose","text":"\u20AC1"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","language":"ja","line-break":"loose","text":"$1"}
+    text {"behind":["prohibited","mandatory"]}
+  {"ask":"css lines","language":"ja","line-break":"normal","text":"￥一"}
+    text {"behind":["prohibited","mandatory"]}
+  {"ask":"css lines","line-break":"loose","text":"￥一"}
+    text {"behind":["prohibited","mandatory"]}
+
+# Line breaking details (§5.1).
+line-break-details/requirement-1
+  {"ask":"css lines","text":"a\u000Ab"}
+    text {"behind":["prohibited","mandatory","mandatory"]}
+  {"ask":"css lines","text":"a\u2028b"}
+    text {"behind":["prohibited","mandatory","mandatory"]}
+  {"ask":"css lines","text":"a\u2029b"}
+    text {"behind":["prohibited","mandatory","mandatory"]}
+  {"ask":"css lines","text":"a\u0085b"}
+    chromium {"behind":["prohibited","allowed","mandatory"]}
+    firefox {"behind":["prohibited","allowed","mandatory"]}
+    webkit {"behind":["prohibited","allowed","mandatory"]}
+  {"ask":"css lines","line-break":"anywhere","text":"a\u2028b"}
+    text {"behind":["allowed","mandatory","mandatory"]}
+  {"ask":"css lines","text":"ab"}
+    text {"behind":["prohibited","mandatory"]}
+line-break-details/requirement-2
+  {"ask":"css lines","word-break":"break-all","text":"a\u2060b"}
+    text {"behind":["prohibited","prohibited","mandatory"]}
+  {"ask":"css lines","word-break":"break-all","text":"a\u00A0b"}
+    text {"behind":["prohibited","prohibited","mandatory"]}
+  {"ask":"css lines","word-break":"break-all","text":"a\u200Bb"}
+    text {"behind":["prohibited","allowed","mandatory"]}
+  {"ask":"css lines","word-break":"break-all","text":"ab"}
+    text {"behind":["allowed","mandatory"]}
+line-break-details/requirement-3
+  {"ask":"css lines","line-break":"anywhere","text":"a\u0301b"}
+    text {"behind":["prohibited","allowed","mandatory"]}
+  {"ask":"css lines","word-break":"break-all","text":"a\u0301b"}
+    text {"behind":["prohibited","allowed","mandatory"]}
+  {"ask":"css lines","line-break":"anywhere","text":"\u1100\u1161\u1100\u1161"}
+    text {"behind":["prohibited","allowed","prohibited","mandatory"]}
+  {"ask":"css lines","line-break":"loose","text":"一\u3099一"}
+    text {"behind":["prohibited","allowed","mandatory"]}
+
+line-break-details/requirement-5
+  {"ask":"css lines","text":"(\uFFFC)"}
+    text {"behind":["allowed","allowed","mandatory"]}
+  {"ask":"css lines","text":"\u00A0\uFFFC\u00A0"}
+    text {"behind":["allowed","allowed","mandatory"]}
+  {"ask":"css lines","text":"a\uFFFC."}
+    text {"behind":["allowed","allowed","mandatory"]}
+  {"ask":"css lines","text":"\uFFFC \uFFFC"}
+    text {"behind":["prohibited","allowed","mandatory"]}
+
+# What stands behind white space (§4).
+white-space-processing/prose-3
+  {"ask":"css lines","text":"a\u000Db"}
+    text {"behind":["prohibited","allowed","mandatory"]}
+  {"ask":"css lines","text":"a\u000D\u000Db"}
+    text {"behind":["prohibited","prohibited","allowed","mandatory"]}
+white-space-phase-1/prose-6
+  {"ask":"css lines","text":"a  b"}
+    text {"behind":["prohibited","prohibited","allowed","mandatory"]}
+  {"ask":"css lines","text":"( a"}
+    text {"behind":["prohibited","allowed","mandatory"]}
+  {"ask":"css lines","text":"a )"}
+    text {"behind":["prohibited","allowed","mandatory"]}
+  {"ask":"css lines","text":"a \u0009!"}
+    text {"behind":["prohibited","prohibited","allowed","mandatory"]}
+  {"ask":"css lines","text":"a\u0009,"}
+    text {"behind":["prohibited","allowed","mandatory"]}
+
+# Which writing system a language has (Appendix F).
+script-tagging/requirement-2
+  {"ask":"css lines","language":"ja","line-break":"loose","text":"一・"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","language":"ja-Latn","line-break":"loose","text":"一・"}
+    text {"behind":["prohibited","mandatory"]}
+  {"ask":"css lines","language":"en-Jpan","line-break":"loose","text":"一・"}
+    text {"behind":["allowed","mandatory"]}
+writing-system-chinese
+  {"ask":"css lines","language":"zh","line-break":"loose","text":"一・"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","language":"ZH-Hant-TW","line-break":"loose","text":"一・"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","language":"en-Hani","line-break":"loose","text":"一・"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","language":"ko-Bopo","line-break":"loose","text":"一・"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","language":"zh-Latn","line-break":"loose","text":"一・"}
+    text {"behind":["prohibited","mandatory"]}
+  {"ask":"css lines","language":"cmn","line-break":"loose","text":"一・"}
+    text {"behind":["allowed","mandatory"]}
+writing-system-japanese
+  {"ask":"css lines","language":"ja-JP","line-break":"loose","text":"一・"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","language":"ko-Kana","line-break":"loose","text":"一・"}
+    text {"behind":["allowed","mandatory"]}
+  {"ask":"css lines","language":"ja-Cyrl","line-break":"loose","text":"一・"}
+    text {"behind":["prohibited","mandatory"]}
+writing-system-known
+  {"ask":"css lines","line-break":"loose","text":"一・"}
+    text {"behind":["prohibited","mandatory"]}
+  {"ask":"css lines","language":"ja-Zyyy","line-break":"loose","text":"一・"}
+    text {"behind":["prohibited","mandatory"]}
+  {"ask":"css lines","language":"ja","line-break":"loose","text":"一・"}
+    text {"behind":["allowed","mandatory"]}
