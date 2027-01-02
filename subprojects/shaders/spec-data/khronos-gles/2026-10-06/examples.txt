@@ -5133,6 +5133,8 @@ GLSL_ES_3.00,_4.6.4/5
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){float a;int b=3;if(a>0.5)b=4;else b=4;o=b;}"]}
     text {"open":[0],"out":[4]}
     chromium {"out":[4]}
+  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){int b=3;if(sin(2.0)>0.5)b=4;else b=4;o=b;}"]}
+    text {"out":[4]}
 GLSL_ES_3.00,_4.7/3
   {"ask":"compile","stage":"vertex","source":["#version 300 es\nprecision highp float;precision highp int;invariant smooth centroid out highp vec2 a; void main(){}"]}
     text {"compiles":true}
@@ -8776,15 +8778,20 @@ GLSL_ES_3.00,_8.9/23
 GLSL_ES_3.00,_8.9/29
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=dFdx(gl_FragCoord.x*gl_FragCoord.x*gl_FragCoord.y)>2.0?1:0;}"],"pixel":[1,1]}
     text {"open":[0],"out":[1]}
+    chromium {"out":[0]}
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=dFdx(gl_FragCoord.x*gl_FragCoord.x*gl_FragCoord.y)>10.5?1:0;}"],"pixel":[1,1]}
     text {"out":[0]}
+    chromium {"out":[0]}
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=dFdx(gl_FragCoord.x*gl_FragCoord.x*gl_FragCoord.y)>0.9?1:0;}"],"pixel":[1,1]}
     text {"out":[1]}
+    chromium {"out":[1]}
 GLSL_ES_3.00,_8.9/30
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=dFdy(gl_FragCoord.x*gl_FragCoord.y*gl_FragCoord.y)>2.0?1:0;}"],"pixel":[1,1]}
     text {"open":[0],"out":[1]}
+    chromium {"out":[0]}
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=dFdy(gl_FragCoord.x*gl_FragCoord.y*gl_FragCoord.y)>10.5?1:0;}"],"pixel":[1,1]}
     text {"out":[0]}
+    chromium {"out":[0]}
 GLSL_ES_3.00,_8.9/31
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=int(dFdx(dFdy(gl_FragCoord.x*gl_FragCoord.y)));}"]}
     text {"open":[0],"out":[0]}
