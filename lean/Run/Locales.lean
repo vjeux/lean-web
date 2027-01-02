@@ -131,21 +131,19 @@ def collatorOf (I : Intl.Implementation) (root : RootData) (wanted : Wanted) (se
   let rulesOf (db : Unicode.Database) : Except String (List Rule) := match wanted with
     | .rules rules => (Rules.read db rules).mapError fun e => s!"{e.why}, with {e.left} characters left"
     | .locale id => do
-      let fields := id.extensions.flatMap fun
+      let fields := id.extensions.flatMap fun extension => match extension.meant with
         | .unicode _ fields => fields.map fun (key, value) => (key, Intl.Locale.canonicalValue I.aliases "u" key value)
         | _ => []
       let own ← match source.collation? (Intl.Data.fileName id.language) (fields.lookup "co") with
         | none => .ok []
         | some (_, _, collation) => Intl.Collation.rulesOf db collation
-      -- Of a key that is there twice the first one counts.
-      let keys := (fields.map (·.1)).eraseDups.filter Options.isKey
-      return own ++ keys.filterMap fun key => (fields.lookup key).map (.key key)
+      return own ++ (fields.filter fun (key, _) => Options.isKey key).map fun (key, value) => .key key value
   source.byRules I.grammars.sets root true fun db => return (← rulesOf db) ++ settings.map fun setting => .setting (setting.splitOn " ")
 
 /-- An extension by its parts. -/
 def partsOf (extension : Intl.Locale.Extension) : Json :=
   let pairs (fields : List (String × String)) : Json := .arr (fields.map fun (key, value) => .arr [.str key, .str value])
-  match extension with
+  match extension.meant with
   | .unicode attributes fields => .obj [("singleton", .str "u"), ("attributes", texts attributes), ("fields", pairs fields)]
   | .transformed language fields => .obj ([("singleton", .str "t")] ++ (language.map fun own => ("source", Json.str own.toString.toLower)).toList ++ [("fields", pairs fields)])
   | .other singleton subtags => .obj [("singleton", .str singleton), ("subtags", texts subtags)]

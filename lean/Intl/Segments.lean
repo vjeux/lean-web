@@ -308,7 +308,7 @@ structure Keys where
 deriving DecidableEq, Repr, Inhabited
 
 def Keys.of (id : Locale.Id) : Keys :=
-  let get (key : String) : Option String := id.extensions.findSome? fun
+  let get (key : String) : Option String := id.extensions.findSome? fun extension => match extension.meant with
     | .unicode _ fields => fields.lookup key
     | _ => none
   { lines := (get "lb").bind fun | "strict" => some .strict | "normal" => some .normal | "loose" => some .loose | _ => none

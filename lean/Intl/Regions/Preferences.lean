@@ -48,7 +48,7 @@ def regionOfSubdivision (s : String) : String :=
 
 /-- The value of a key of `-u-`. [Time_Data/prose-5] -/
 def keyOf (id : Locale.Id) (key : String) : Option String :=
-  id.extensions.findSome? fun
+  id.extensions.findSome? fun extension => match extension.meant with
     | .unicode _ fields => fields.lookup key
     | _ => none
 

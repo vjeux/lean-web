@@ -62,13 +62,17 @@ def keyAliases (key : Element) : KeyAliases :=
   let types := key.all "type"
   let name (e : Element) := (e.attribute? "name").getD ""
   let preferred := types.filterMap fun e => (e.attribute? "preferred").map fun p => (name e, p)
+  -- [RFC 6497: 2.9/8]
   { extension := (key.attribute? "extension").getD "u"
+    -- [RFC 6497: 2.9/8, 9]
     key := name key
     dataName := key.attribute? "alias"
     preferred
+    -- [RFC 6497: 2.9/9 to 11]
     names := types.flatMap fun e =>
       -- Another name of a value that was given up is one of what is preferred to it, and a name that is a value stands for itself.
       let to := (preferred.lookup (name e)).getD (name e)
+      -- [RFC 6497: 2.9/11]
       ((words ((e.attribute? "alias").getD "")).filter fun s => !types.any fun t => name t == s).map fun s => (normal s, to) }
 
 /-- Everything that a release says about aliases. -/

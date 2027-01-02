@@ -16,9 +16,9 @@
   There are different types of language range, whose specific attributes
 2/8 Intl.Matching.Subtags
   Language ranges are similar to language tags: they consist of a sequence
-2/9 Intl.Matching.matchesExtended
+2/9 Net.Grammar.LanguageRange.extended_language_range
   In a language range, each subtag MUST either be a sequence of ASCII
-2/10 Intl.Matching.matchesExtended
+2/10 Intl.Matching.matchesRest, Intl.Matching.matchesExtended
   The character '*' is a "wildcard" that matches any sequence of subtags.
 2/11 reader
   The meaning and uses of wildcards vary according to the type of language
@@ -40,21 +40,21 @@
   Note that the ABNF [RFC4234] in [RFC2616] is incorrect, since it
 2.2/1 reader
   Occasionally, users will wish to select a set of language tags based on
-2.2/2 Intl.Matching.matchesExtended
+2.2/2 Intl.Matching.Subtags
   An "extended language range" describes a user's language preference as an
 2.2/3 reader
   For example, a user might wish to select all language tags that contain
 2.2/4 reader
   Extended language ranges are useful for specifying a particular sequence
-2.2/5 Intl.Matching.matchesExtended
+2.2/5 Net.Grammar.LanguageRange.extended_language_range
   An extended language range can be represented by the following ABNF:
-2.2/6 Intl.Matching.matchesExtended
+2.2/6 Net.Grammar.LanguageRange.extended_language_range
   extended-language-range = (1*8ALPHA / "*") *("-" (1*8alphanum / "*"))
-2.2/7 Intl.Matching.matchesExtended
+2.2/7 Intl.Matching.matchesRest, Intl.Matching.matchesExtended
   The wildcard subtag '*' can occur in any position in the extended
-2.2/8 Intl.Matching.matchesExtended
+2.2/8 Intl.Matching.matchesRest
   However, wildcards outside the first position are ignored by Extended
-2.2/9 Intl.Matching.matchesExtended
+2.2/9 Intl.Matching.matchesRest
   The use or absence of one or more wildcards cannot be taken to imply that
 3/1 reader
   Matching language ranges to language tags can be done in many different
@@ -108,7 +108,7 @@
   o For lookup, what the default item is (or the sequence of operations or
 3.2/7 out it says how standards are to be written
   For instance, a protocol might define the result as failure of the
-3.2/8 Intl.Matching.matchesExtended
+3.2/8 Intl.Matching.sameSubtag
   Applications, protocols, and specifications are not required to validate
 3.2/9 reader
   This simplifies implementation.
@@ -144,13 +144,13 @@
   Filtering is used to select the set of language tags that matches a given
 3.3/2 reader
   It is called "filtering" because this set might contain no items at all
-3.3/3 Intl.Matching.matchesExtended
+3.3/3 Intl.Matching.matchesRest
   In filtering, each language range represents the least specific language
-3.3/4 Intl.Matching.matchesExtended
+3.3/4 Intl.Matching.matchesRest
   All of the language tags in the matching set of tags will have an equal
-3.3/5 Intl.Matching.matchesExtended
+3.3/5 Intl.Matching.matchesRest
   Every non-wildcard subtag in the language range will appear in every one
-3.3/6 Intl.Matching.matchesExtended
+3.3/6 Intl.Matching.matchesRest
   For example, if the language priority list consists of the range "de-CH"
 3.3/7 reader
   If the language priority list (see Section 2.3) contains more than one
@@ -174,11 +174,11 @@
   Each extended language range in the language priority list is considered
 3.3.2/3 Intl.Matching.matchesExtended
   A language range matches a particular language tag if each respective
-3.3.2/4 Intl.Matching.matchesExtended
+3.3.2/4 head
   To determine a match:
 3.3.2/6 Intl.Matching.subtags
   Split both the extended language range and the language tag being
-3.3.2/7 Intl.Matching.matchesExtended; Intl.Matching.matchesRest; Intl.Matching.sameSubtag
+3.3.2/7 Intl.Matching.sameSubtag
   Two subtags match if either they are the same when compared
 3.3.2/9 Intl.Matching.matchesExtended
   Begin with the first subtag in each list.
@@ -190,21 +190,21 @@
   While there are more subtags left in the language range's list:
 3.3.2/14 Intl.Matching.matchesRest
   A. If the subtag currently being examined in the range is the wildcard
-3.3.2/15 Intl.Matching.matchesRest
+3.3.2/15 Intl.Matching.behind
   B. Else, if there are no more subtags in the language tag's list, the
-3.3.2/16 Intl.Matching.matchesRest
+3.3.2/16 Intl.Matching.behind
   C. Else, if the current subtag in the range's list matches the current
-3.3.2/17 Intl.Matching.matchesRest
+3.3.2/17 Intl.Matching.behind
   D. Else, if the language tag's subtag is a "singleton" (a single letter
-3.3.2/18 Intl.Matching.matchesRest
+3.3.2/18 Intl.Matching.behind
   E. Else, move to the next subtag in the language tag's list and continue
 3.3.2/20 Intl.Matching.matchesRest
   When the language range's list has no more subtags, the match succeeds.
-3.3.2/21 Intl.Matching.matchesExtended
+3.3.2/21 Intl.Matching.matchesRest
   Subtags not specified, including those at the end of the language range,
-3.3.2/22 Intl.Matching.matchesExtended
+3.3.2/22 Intl.Matching.matchesRest
   Much like basic filtering, extended filtering selects content with
-3.3.2/23 Intl.Matching.matchesExtended
+3.3.2/23 Intl.Matching.behind
   In addition, extended filtering selects language tags that contain any
 3.3.2/24 Intl.Matching.matchesExtended
   For example, the extended language range "de-*-DE" (or its synonym

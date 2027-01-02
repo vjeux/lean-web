@@ -56,7 +56,7 @@
   This extension is formed by the 't' singleton followed by a sequence of
 2.1/3 reader
   This allows the source language or script to be specified to the degree
-2.1/4 Intl.Locale.Extension.read
+2.1/4 Intl.Locale.takeExtensions
   There are restrictions on the sequence of subtags.
 2.1/5 Intl.Syntax.latest
   They MUST form a regular, valid, canonical language tag, and MUST neither
@@ -66,11 +66,11 @@
   For example:
 2.1/8 Intl.Locale.Extension.read
   +---------------------+---------------------------------------------+ |
-2.1/9 Intl.Syntax.latest
+2.1/9 Intl.Locale.takeExtensions
   Note that the sequence of subtags governed by 't' cannot contain a
-2.1/10 Intl.Syntax.latest
+2.1/10 Intl.Locale.takeExtensions
   For example, the tag "ja-t-i-ami" does not indicate that the source is in
-2.1/11 Intl.Syntax.latest
+2.1/11 Intl.Locale.takeExtensions
   That tag would express an empty 't' extension followed by an 'i'
 2.1/12 out it is for whoever writes a file, and a reader takes any
   The 't' extension is not intended for use in structured data that already
@@ -82,17 +82,17 @@
   Instead, one would use the language tag "ja".
 2.1/16 reader
   As noted earlier, it is sometimes necessary to indicate additional
-2.1/17 Intl.Locale.takeFields
+2.1/17 Intl.Locale.Extension.read
   This additional information is optionally supplied after the source in a
 2.1/18 Intl.Locale.takeFields
   Each field separator subtag consists of a single letter followed by a
-2.1/19 Intl.Locale.takeFields
+2.1/19 Intl.Locale.Extension.read
   A transformation mechanism is an optional field that indicates the
-2.1/20 Intl.Locale.takeFields
+2.1/20 Intl.Locale.Extension.read
   It uses the 'm0' field separator followed by certain subtags.
-2.1/21 Intl.Locale.takeFields
+2.1/21 Intl.Locale.Extension.read
   For example:
-2.1/22 Intl.Locale.takeFields
+2.1/22 Intl.Locale.Extension.read
   +------------------------------------+------------------------------+ |
 2.1/23 reader
   The field separator subtags, such as 'm0', were chosen because they are
@@ -138,7 +138,7 @@
   c. There is optionally a sequence of fields, where each field has a
 2.2/13 out it is for whoever writes a file, and a reader takes any
   Two identical field separators MUST NOT be present in the language tag.
-2.2/14 Intl.Locale.Extension.canonicalSyntax
+2.2/14 Intl.Locale.sortFields
   d. The order of the fields in a 't' extension is not significant.
 2.2/15 Intl.Locale.Extension.canonicalSyntax
   The order of subtags within a field is significant.

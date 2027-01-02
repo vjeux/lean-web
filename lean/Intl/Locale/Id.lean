@@ -75,36 +75,83 @@ def LanguageId.read (g : Grammar) (s : String) : Option LanguageId :=
 def takeFields (isKey : String → Bool) : List String → List (String × String)
   | [] => []
   | s :: rest =>
+    -- [RFC 6067: 2.1/9; RFC 6497: 2.1/18]
     if isKey s then
+      -- [RFC 6067: 2.1/6, 10, 11; RFC 6497: 2.2/12; 2.5/10]
       let value := rest.takeWhile fun s => !isKey s
+      -- [RFC 6067: 2.1/6; RFC 6497: 2.2/12; 2.5/10]
       (s, "-".intercalate value) :: takeFields isKey (rest.drop value.length)
     else takeFields isKey rest
 termination_by subtags => subtags.length
 
-/-- An extension from its singleton and the subtags behind it. -/
+/-- An extension from its singleton and the subtags behind it. [RFC 6067: 2.1/13; RFC 6497: 2.1/2, 7] -/
 def Extension.read (g : Grammar) (singleton : String) (subtags : List String) : Extension :=
+  -- [RFC 6067: 2.1/1, 2, 15]
   if singleton == "u" then
+    -- [RFC 6067: 2.1/4, 16]
     let attributes := subtags.takeWhile (isA g n%"uattribute")
+    -- [RFC 6067: 2.1/17]
     .unicode attributes (takeFields (isA g n%"ukey") (subtags.drop attributes.length))
   else if singleton == "t" then
+    -- [RFC 6497: 2.1/8]
     match takeLanguage g subtags with
+    -- [RFC 6497: 2.1/8, 17, 19 to 22]
     | some (language, rest) => .transformed (some language) (takeFields (isA g n%"tkey") rest)
+    -- [RFC 6497: 2.2/11]
     | none => .transformed none (takeFields (isA g n%"tkey") subtags)
   else .other singleton subtags
+
+/-- Of keys with their values the first one of each key. -/
+def firstOfEach : (fuel : Nat) → List (String × String) → List (String × String)
+  -- [RFC 6067: 2.1/18]
+  | fuel + 1, (key, value) :: rest => (key, value) :: firstOfEach fuel (rest.filter (·.1 != key))
+  | _, _ => []
+
+/-- What an extension means. Of an attribute or a key that `-u-` has twice only the first one counts; the tag keeps both, for ECMA-402 writes them as they are. -/
+def Extension.meant : Extension → Extension
+  -- [RFC 6067: 2.1/18, 19]
+  | .unicode attributes fields => .unicode attributes.eraseDups (firstOfEach fields.length fields)
+  | extension => extension
+
+/-- What another key has is no matter for a key. -/
+theorem lookup_filter_ne {key other : String} (ne : (key == other) = false) (fields : List (String × String)) : (fields.filter (·.1 != other)).lookup key = fields.lookup key := by
+  induction fields with
+  | nil => rfl
+  | cons own rest ih =>
+    obtain ⟨k, value⟩ := own
+    cases e : k == other with
+    | true =>
+      have : (key == k) = false := by rw [beq_iff_eq.1 e]; exact ne
+      rw [List.filter_cons_of_neg (by simp [bne, e]), ih, List.lookup_cons, this]
+    | false => rw [List.filter_cons_of_pos (by simp [bne, e]), List.lookup_cons, List.lookup_cons, ih]
+
+/-- spec 017 FR10 (RFC 6067 §2.1): what a key means is its first value in the tag, whoever asks for it. -/
+theorem lookup_firstOfEach (key : String) : ∀ (fuel : Nat) (fields : List (String × String)), fields.length ≤ fuel → (firstOfEach fuel fields).lookup key = fields.lookup key
+  | _, [], _ => by cases ‹Nat› <;> rfl
+  | 0, _ :: _, h => absurd h (by simp)
+  | fuel + 1, (k, value) :: rest, h => by
+    have shorter : (rest.filter (·.1 != k)).length ≤ fuel := Nat.le_trans (List.length_filter_le _ _) (Nat.le_of_succ_le_succ h)
+    rw [firstOfEach, List.lookup_cons, List.lookup_cons]
+    cases e : key == k with
+    | true => rfl
+    | false => exact (lookup_firstOfEach key fuel _ shorter).trans (lookup_filter_ne e rest)
 
 /-- The extensions and the private use in a list of subtags that begins with a singleton. -/
 def takeExtensions (g : Grammar) : List String → List Extension × List String
   | [] => ([], [])
+  -- [RFC 6497: 2.1/4]
   | "x" :: rest => ([], rest)
   | singleton :: rest =>
+    -- [RFC 6497: 2.1/9 to 11]
     let own := rest.takeWhile fun s => s.length != 1
     let (extensions, privateUse) := takeExtensions g (rest.drop own.length)
     (.read g singleton own :: extensions, privateUse)
 termination_by subtags => subtags.length
 
 /-- A text that is a Unicode locale identifier (`unicode_locale_id`), taken apart. Its case does not matter; `none` when it does not begin with a
-languageId. -/
+languageId. [RFC 6067: 2/9] -/
 def Id.read (g : Grammar) (s : String) : Option Id :=
+  -- [RFC 6067: 2.1/14; 2.1.1/1, 2; RFC 6497: 2.3/1]
   match takeLanguageId g ((replaceAll s.toLower "_" "-").splitOn "-") with
   | none => none
   | some (language, rest) =>
@@ -117,7 +164,7 @@ def usesOldSyntax (g : Grammar) (s : String) : Bool := s.toList.contains '_' || 
 
 /-! ## Canonical syntax (Annex C, definition 5) -/
 
-/-- Puts keys into alphabetical order. Two values of one key keep their order: ECMA-402 lets a tag have both, and takes the first. -/
+/-- Puts keys into alphabetical order. Two values of one key keep their order: ECMA-402 lets a tag have both, and takes the first. [RFC 6067: 2.1.1/4; RFC 6497: 2.2/14] -/
 def sortFields (fields : List (String × String)) : List (String × String) := fields.mergeSort fun a b => a.1 ≤ b.1
 
 def Extension.singleton : Extension → String
@@ -125,10 +172,12 @@ def Extension.singleton : Extension → String
   | .transformed .. => "t"
   | .other s _ => s
 
-/-- An extension with its parts in their order, and without a value `true` of `-u-`. -/
+/-- An extension with its parts in their order, and without a value `true` of `-u-`. [RFC 6067: 2/11] -/
 def Extension.canonicalSyntax : Extension → Extension
+  -- [RFC 6067: 2.1/8, 12; 2.1.1/3, 5, 6]
   | .unicode attributes fields =>
     .unicode attributes.mergeSort ((sortFields fields).map fun (key, value) => (key, if value == "true" then "" else value))
+  -- [RFC 6497: 2.2/15; 2.3/2, 3]
   | .transformed language fields => .transformed language (sortFields fields)
   | .other singleton subtags => .other singleton subtags
 

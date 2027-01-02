@@ -20,7 +20,7 @@ structure Texts where
   numbers : Grammar
 
 open Intl.Data.Gen.Syntax in
-/-- The grammars of version 49, the latest one. -/
+/-- The grammars of version 49, the latest one. [RFC 6497: 2.1/5, 24, 26; 2.2/1 to 6, 8 to 10, 17; 2.5/11] -/
 def latest : Texts := { core := V49.core, sets := V49.sets, numbers := V49.numbers }
 
 open Intl.Data.Gen.Syntax in
