@@ -118,3 +118,63 @@ e710b54a0f80d987: 5 of 62 passed
   types-and-traits.fls_Nbdth8N0PSRq/1/2 fail: "ok" in place of ["bound.satisfaction","types-and-traits.fls_Nbdth8N0PSRq"]
   expressions.fls_8ljrgdept7s8/1/2 fail: "ok" in place of "expressions.fls_8ljrgdept7s8"
   expressions.fls_8ljrgdept7s8/1/3 fail: "ok" in place of "expressions.fls_8ljrgdept7s8"
+
+d47e7f70454e6450: 0 of 58 passed
+  macros.fls_mewfehvgm16r/1/1 fail: "items.extern-crate.lookup" in place of ["names.scopes.items.duplicate","macro.proc.proc_macro.namespace"]
+  macros.fls_mewfehvgm16r/1/2 fail: "items.extern-crate.lookup" in place of "ok"
+  macros.fls_ofzql79i9if/1/1 fail: "items.extern-crate.lookup" in place of ["macros.fls_ofzql79i9if","macro.proc.proc_macro.allowed-positions"]
+  macros.fls_ofzql79i9if/1/2 fail: "items.extern-crate.lookup" in place of "ok"
+  macros.fls_j1wsyzip2qb3/1/1 fail: "items.extern-crate.lookup" in place of ["macros.fls_j1wsyzip2qb3","macro.proc.proc_macro.allowed-positions"]
+  macros.fls_j1wsyzip2qb3/1/2 fail: "items.extern-crate.lookup" in place of "ok"
+  macros.fls_etyo9bmzxby6/1/1 fail: "items.extern-crate.lookup" in place of ["macros.fls_etyo9bmzxby6","macro.proc.proc_macro.allowed-positions"]
+  macros.fls_etyo9bmzxby6/1/2 fail: "items.extern-crate.lookup" in place of ["macros.fls_etyo9bmzxby6","macro.proc.proc_macro.allowed-positions"]
+  macros.fls_etyo9bmzxby6/1/3 fail: "items.extern-crate.lookup" in place of ["macros.fls_etyo9bmzxby6","macro.proc.proc_macro.allowed-positions"]
+  macros.fls_etyo9bmzxby6/1/4 fail: "items.extern-crate.lookup" in place of "ok"
+  macros.fls_mkl9b38m0sf1/1/1 fail: "items.extern-crate.lookup" in place of ["macros.fls_mkl9b38m0sf1","macro.proc.proc_macro.allowed-positions"]
+  macros.fls_mkl9b38m0sf1/1/2 fail: "items.extern-crate.lookup" in place of ["macros.fls_mkl9b38m0sf1","macro.proc.proc_macro.allowed-positions"]
+  macros.fls_mkl9b38m0sf1/1/3 fail: "items.extern-crate.lookup" in place of "ok"
+  macros.fls_gr9wugeqyb3b/1/1 fail: "items.extern-crate.lookup" in place of ["macros.fls_gr9wugeqyb3b","macro.proc.derive.allowed-positions"]
+  macros.fls_gr9wugeqyb3b/1/2 fail: "items.extern-crate.lookup" in place of ["macros.fls_gr9wugeqyb3b","macro.proc.derive.allowed-positions"]
+  macros.fls_gr9wugeqyb3b/1/3 fail: "items.extern-crate.lookup" in place of "ok"
+  macros.fls_npnze2cg8ae/1/1 fail: "items.extern-crate.lookup" in place of ["macros.fls_npnze2cg8ae","macro.proc.derive.allowed-positions"]
+  macros.fls_npnze2cg8ae/1/2 fail: "items.extern-crate.lookup" in place of "ok"
+  macros.fls_w2h4lk6bmht/1/1 fail: "items.extern-crate.lookup" in place of ["macros.fls_w2h4lk6bmht","macro.proc.derive.allowed-positions"]
+  macros.fls_w2h4lk6bmht/1/2 fail: "items.extern-crate.lookup" in place of "ok"
+  macros.fls_hhsf1a9p6o55/1/1 fail: "items.extern-crate.lookup" in place of ["macros.fls_hhsf1a9p6o55","macro.proc.attribute.allowed-positions"]
+  macros.fls_hhsf1a9p6o55/1/2 fail: "items.extern-crate.lookup" in place of "ok"
+  macros.fls_4g932k8ueyqp/1/1 fail: "items.extern-crate.lookup" in place of ["macros.fls_4g932k8ueyqp","macro.proc.attribute.allowed-positions"]
+  macros.fls_4g932k8ueyqp/1/2 fail: "items.extern-crate.lookup" in place of ["macros.fls_4g932k8ueyqp","macro.proc.attribute.allowed-positions"]
+  macros.fls_4g932k8ueyqp/1/3 fail: "items.extern-crate.lookup" in place of "ok"
+  macros.fls_f5qy1pnlbpng/1/1 fail: "items.extern-crate.lookup" in place of ["macros.fls_f5qy1pnlbpng","macro.proc.attribute.allowed-positions"]
+  macros.fls_f5qy1pnlbpng/1/2 fail: "items.extern-crate.lookup" in place of "ok"
+  macros.fls_TFDKS0Nl3Rwh/1/1 fail: "names.resolution.expansion.unresolved-invocations" in place of "ok"
+  macros.fls_TFDKS0Nl3Rwh/1/2 fail: "names.resolution.expansion.unresolved-invocations" in place of "names.scopes.intro"
+  macros.fls_nNrs4EC3ff5T/1/1 fail: "names.resolution.expansion.unresolved-invocations" in place of "ok"
+  macros.fls_nNrs4EC3ff5T/1/2 fail: "names.resolution.expansion.unresolved-invocations" in place of "names.scopes.intro"
+  macros.fls_srtqkdceaz5t/1/1 fail: "names.resolution.expansion.unresolved-invocations" in place of "ok"
+  macros.fls_srtqkdceaz5t/1/2 fail: "names.resolution.expansion.unresolved-invocations" in place of "names.scopes.intro"
+  macros.fls_n8beqlt54rhy/1/1 fail: "names.resolution.expansion.unresolved-invocations" in place of "ok"
+  macros.fls_n8beqlt54rhy/1/2 fail: "names.resolution.expansion.unresolved-invocations" in place of ["expr.syntax","macros.fls_n8beqlt54rhy","macros.fls_l8j2jiuuao4f"]
+  macros.fls_xvemyqj5gc6g/1/1 fail: "names.resolution.expansion.unresolved-invocations" in place of "ok"
+  macros.fls_xvemyqj5gc6g/1/2 fail: "names.resolution.expansion.unresolved-invocations" in place of ["patterns.syntax","macros.fls_n8beqlt54rhy"]
+  macros.fls_stseor6tln22/1/1 fail: "names.resolution.expansion.unresolved-invocations" in place of "ok"
+  macros.fls_stseor6tln22/1/2 fail: "names.resolution.expansion.unresolved-invocations" in place of "ok"
+  macros.fls_stseor6tln22/1/3 fail: "names.resolution.expansion.unresolved-invocations" in place of ["statement.syntax","macros.fls_n8beqlt54rhy"]
+  macros.fls_vqIZaEl4EKu5/1/1 fail: "names.resolution.expansion.unresolved-invocations" in place of "ok"
+  macros.fls_vqIZaEl4EKu5/1/2 fail: "names.resolution.expansion.unresolved-invocations" in place of "names.scopes.intro"
+  macros.fls_grtiwf7q8jah/1/1 fail: "names.resolution.expansion.unresolved-invocations" in place of "ok"
+  macros.fls_grtiwf7q8jah/1/2 fail: "names.resolution.expansion.unresolved-invocations" in place of "names.scopes.intro"
+  macros.fls_my93neopj9x0/1/1 fail: "names.resolution.expansion.unresolved-invocations" in place of "ok"
+  macros.fls_my93neopj9x0/1/2 fail: "names.resolution.expansion.unresolved-invocations" in place of "names.scopes.intro"
+  macros.fls_AJmPrhHfZo6J/1/1 fail: "attributes.kind" in place of "ok"
+  macros.fls_AJmPrhHfZo6J/1/2 fail: "attributes.kind" in place of "names.scopes.intro"
+  macros.fls_mpgh22bi8caz/1/1 fail: "attributes.kind" in place of "ok"
+  macros.fls_mpgh22bi8caz/1/2 fail: "attributes.kind" in place of "names.scopes.intro"
+  macros.fls_z6xfhf71w10a/1/1 fail: "attributes.kind" in place of "ok"
+  macros.fls_z6xfhf71w10a/1/2 fail: "attributes.kind" in place of "names.scopes.intro"
+  macros.fls_fku5beu3mr4c/2/1 fail: "attributes.kind" in place of "ok"
+  macros.fls_fku5beu3mr4c/2/2 fail: "attributes.kind" in place of "names.scopes.intro"
+  macros.fls_knjsslplv5ri/1/1 fail: "attributes.kind" in place of "ok"
+  macros.fls_knjsslplv5ri/1/2 fail: "attributes.kind" in place of "names.scopes.intro"
+  macros.fls_yJma4E9orknX/1/1 fail: "attributes.kind" in place of "ok"
+  macros.fls_yJma4E9orknX/1/2 fail: "attributes.kind" in place of "names.scopes.intro"
