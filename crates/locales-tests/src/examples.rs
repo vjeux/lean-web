@@ -70,7 +70,7 @@ impl Suite for Examples {
         Ok(cases)
     }
 
-    /// An answer is the same to the last character, but for the quotation marks of a pattern, which can stand in several places.
+    /// An answer is the same to the last character, but for the quotation marks of a pattern, which can stand in several places. That something is refused is all that an example says of it, and why is ours.
     fn judge(&self, case: &Case, answer: &Value) -> Verdict {
         let as_said = |of: &Value| {
             let mut of = of.clone();
@@ -80,12 +80,15 @@ impl Suite for Examples {
                     *pattern = json!(own);
                 }
             }
+            if let Some(why) = of.get_mut("refused") {
+                *why = json!(true);
+            }
             of
         };
         match as_said(answer) {
             ours if ours == as_said(&case.expected) => Verdict::pass(),
             ours if ours.is_object() => {
-                Verdict::fail(excerpt(&format!("{ours}, and the text has {}", case.expected)))
+                Verdict::fail(excerpt(&format!("{answer}, and the text has {}", case.expected)))
             }
             _ => {
                 Verdict { status: Status::Crash, why: format!("no answer: {}", excerpt(&answer.to_string())) }
