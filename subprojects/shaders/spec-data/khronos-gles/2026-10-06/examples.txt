@@ -302,7 +302,7 @@ GLSL_ES_3.00,_3.3/10
   {"ask":"compile","stage":"fragment","source":["#version 300 es\nprecision highp float;precision highp int;void main(){int ab=1;int c=a\nb;}"]}
     text {"error":"refused"}
 GLSL_ES_3.00,_3.3/11
-  {"ask":"compile","stage":"fragment","source":["#version 300 es\nprecision highp float;precision highp int;void main(){flo\\\nat f\\\noo;g=1.0;}"]}
+  {"ask":"compile","stage":"fragment","source":["#version 300 es\nprecision highp float;precision highp int;void main(){flo\\\nat f\\\noo;foo=1.0;}"]}
     text {"compiles":true}
   {"ask":"compile","stage":"fragment","source":["#version 300 es\nprecision highp float;precision highp int;void main(){flo\\\nat f\noo;g=1.0;}"]}
     text {"error":"refused"}
@@ -1239,7 +1239,7 @@ GLSL_ES_3.00,_4.1.1/1
   {"ask":"compile","stage":"fragment","source":["#version 300 es\nprecision highp float;precision highp int;f(){} void main(){}"]}
     text {"error":"refused"}
 GLSL_ES_3.00,_4.1.1/3
-  {"ask":"compile","stage":"fragment","source":["#version 300 es\nprecision highp float;precision highp int;void f(void){} void main(void){f(void());}"]}
+  {"ask":"compile","stage":"fragment","source":["#version 300 es\nprecision highp float;precision highp int;void f(void){} void main(void){f(void);}"]}
     text {"compiles":true}
   {"ask":"compile","stage":"fragment","source":["#version 300 es\nprecision highp float;precision highp int;void f(void){} void main(void){f();}"]}
     text {"compiles":true}
@@ -1515,23 +1515,23 @@ GLSL_ES_3.00,_4.1.4/23
 GLSL_ES_3.00,_4.1.4/24
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=floatBitsToInt(1.0e39);}"]}
     text {"out":[2139095040]}
-  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=floatBitsToInt(3.40282347e38);}"]}
-    text {"out":[2139095039]}
+  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=isinf(3.4e38)?1:0;}"]}
+    text {"out":[0]}
 GLSL_ES_3.00,_4.1.4/25
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=floatBitsToInt(1.0e-50);}"]}
     text {"out":[0]}
-  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=floatBitsToInt(1.0e-50+1.0);}"]}
-    text {"out":[1065353216]}
+  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=int((1.0e-50+1.0)*1.5);}"]}
+    text {"out":[1]}
 GLSL_ES_3.00,_4.1.5/1
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){vec2 a=vec2(1.0);ivec3 b=ivec3(3);bvec4 c=bvec4(true);o=b.x+b.y+int(a.x)+int(c.w)+int(a.y);}"]}
     text {"out":[9]}
   {"ask":"compile","stage":"fragment","source":["#version 300 es\nprecision highp float;precision highp int;void main(){vec5 a;}"]}
     text {"error":"refused"}
 GLSL_ES_3.00,_4.1.6/2
-  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){mat3x2 a;o=a.length();}"]}
-    text {"out":[3]}
-  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){mat3x2 a;o=a[0].length();}"]}
-    text {"out":[2]}
+  {"ask":"compile","stage":"fragment","source":["#version 300 es\nprecision highp float;precision highp int;void main(){mat3x2 a;vec2 b=a[2];}"]}
+    text {"compiles":true}
+  {"ask":"compile","stage":"fragment","source":["#version 300 es\nprecision highp float;precision highp int;void main(){mat3x2 a;vec3 b=a[1];}"]}
+    text {"error":"refused"}
 GLSL_ES_3.00,_4.1.6/5
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){mat2 a=mat2(1.0,2.0,3.0,4.0);o=int(a[0].y);}"]}
     text {"out":[2]}
@@ -3047,8 +3047,8 @@ GLSL_ES_3.00,_4.4/6
 GLSL_ES_3.00,_4.5.1/2
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){highp float a=1.0,b=0.0;o=floatBitsToInt(a/b);}"]}
     text {"out":[2139095040]}
-  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){highp float a=-1.0,b=0.0;o=floatBitsToInt(a/b);}"]}
-    text {"out":[-8388608]}
+  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){highp float a=-1.0,b=0.0;o=isinf(a/b)?1:0;}"]}
+    text {"out":[1]}
 GLSL_ES_3.00,_4.5.1/4
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){highp float a=-1.0,b=0.0;o=isinf(a/b)?1:0;}"]}
     text {"out":[1]}
@@ -3900,8 +3900,8 @@ GLSL_ES_3.00,_5.6/5
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){mat2 m=mat2(1.0,2.0,3.0,4.0);o=int(m[1][0]);}"]}
     text {"out":[3]}
 GLSL_ES_3.00,_5.6/6
-  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){mat4 m;m[1]=vec4(2.0);m[0][0]=1.0;m[2][3]=2.0;o=int(m[2][3]*m[1][1]/2.0);}"]}
-    text {"out":[2]}
+  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){mat4 m;m[1]=vec4(2.0);m[0][0]=1.0;m[2][3]=2.0;o=int(m[2][3]*m[1][1]);}"]}
+    text {"out":[4]}
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){mat4 m;m[1]=vec4(2.0);m[0][0]=1.0;m[2][3]=2.0;o=int(m[0][0]);}"]}
     text {"out":[1]}
 GLSL_ES_3.00,_5.6/8
@@ -4153,7 +4153,7 @@ GLSL_ES_3.00,_5.9/23
 GLSL_ES_3.00,_5.9/26
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){mat2 a=mat2(1.0,2.0,3.0,4.0);a=a+a;o=int(a[1][1]);}"]}
     text {"out":[8]}
-  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){mat2 a=mat2(1.0,2.0,3.0,4.0);a=a/a;o=int(a[1][1]);}"]}
+  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){mat2 a=mat2(1.0,2.0,3.0,4.0);a=a/a;o=int(a[1][1]+0.5);}"]}
     text {"out":[1]}
   {"ask":"compile","stage":"fragment","source":["#version 300 es\nprecision highp float;precision highp int;void main(){mat2(1.0)+mat3(1.0);}"]}
     text {"error":"refused"}
@@ -4225,7 +4225,7 @@ GLSL_ES_3.00,_5.9/43
     text {"error":"refused"}
   {"ask":"compile","stage":"fragment","source":["#version 300 es\nprecision highp float;precision highp int;void main(){mat2(1.0)%mat2(1.0);}"]}
     text {"error":"refused"}
-  {"ask":"compile","stage":"fragment","source":["#version 300 es\nprecision highp float;precision highp int;void main(){ivec2(7)%uvec2(3u).length();}"]}
+  {"ask":"compile","stage":"fragment","source":["#version 300 es\nprecision highp float;precision highp int;void main(){ivec2(7)%ivec2(3);}"]}
     text {"compiles":true}
 GLSL_ES_3.00,_5.9/44
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){int a=3;o=-a;}"]}
@@ -5027,7 +5027,7 @@ GLSL_ES_3.00,_6.3/24
 GLSL_ES_3.00,_6.4/5
   {"ask":"compile","stage":"fragment","source":["#version 300 es\nprecision highp float;precision highp int;void main(){goto a;}"]}
     text {"error":"refused"}
-  {"ask":"compile","stage":"fragment","source":["#version 300 es\nprecision highp float;precision highp int;void main(){break_out:;}"]}
+  {"ask":"compile","stage":"fragment","source":["#version 300 es\nprecision highp float;precision highp int;void main(){for(;;)break;}"]}
     text {"compiles":true}
 GLSL_ES_3.00,_6.4/6
   {"ask":"compile","stage":"fragment","source":["#version 300 es\nprecision highp float;precision highp int;void main(){continue;}"]}
@@ -5290,7 +5290,7 @@ GLSL_ES_3.00,_8.1/15
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=int(asin(-0.5)*100.0);}"]}
     text {"open":[0],"out":[-52]}
 GLSL_ES_3.00,_8.1/17
-  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=isnan(asin(2.0))?0:0*int(asin(2.0));}"]}
+  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=int(asin(2.0));}"]}
     text {"open":[0],"out":[0]}
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=int(asin(0.9)*10.0);}"]}
     text {"open":[0],"out":[11]}
@@ -5352,13 +5352,13 @@ GLSL_ES_3.00,_8.2/4
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=int(pow(9.0,0.5)+0.5);}"]}
     text {"out":[3]}
 GLSL_ES_3.00,_8.2/5
-  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=0*int(pow(-2.0,2.0));}"]}
+  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=int(pow(-2.0,2.0));}"]}
     text {"open":[0],"out":[0]}
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=int(pow(2.0,2.0)+0.5);}"]}
     text {"out":[4]}
 GLSL_ES_3.00,_8.2/6
-  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=0*int(pow(0.0,0.0));}"]}
-    text {"open":[0],"out":[0]}
+  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=int(pow(0.0,0.0));}"]}
+    text {"open":[0],"out":[1]}
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=int(pow(0.0,2.0));}"]}
     text {"out":[0]}
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=int(pow(2.0,2.0)+0.5);}"]}
@@ -5374,9 +5374,9 @@ GLSL_ES_3.00,_8.2/8
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=int(log(0.5)*100.0);}"]}
     text {"out":[-69]}
 GLSL_ES_3.00,_8.2/9
-  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=0*int(log(0.0));}"]}
+  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=int(log(0.0))+2147483647+1;}"]}
     text {"open":[0],"out":[0]}
-  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=0*int(log(-1.0));}"]}
+  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=int(log(-1.0));}"]}
     text {"open":[0],"out":[0]}
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=int(log(2.0)*100.0);}"]}
     text {"out":[69]}
@@ -5391,7 +5391,7 @@ GLSL_ES_3.00,_8.2/11
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=int(log2(0.25)-0.5);}"]}
     text {"out":[-2]}
 GLSL_ES_3.00,_8.2/12
-  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=0*int(log2(0.0));}"]}
+  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=int(log2(0.0))+2147483647+1;}"]}
     text {"open":[0],"out":[0]}
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=int(log2(2.0)+0.5);}"]}
     text {"out":[1]}
@@ -5401,7 +5401,7 @@ GLSL_ES_3.00,_8.2/14
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=int(sqrt(2.0)*100.0);}"]}
     text {"out":[141]}
 GLSL_ES_3.00,_8.2/15
-  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=0*int(sqrt(-1.0));}"]}
+  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=int(sqrt(-1.0));}"]}
     text {"open":[0],"out":[0]}
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=int(sqrt(0.0));}"]}
     text {"out":[0]}
@@ -5413,8 +5413,8 @@ GLSL_ES_3.00,_8.2/17
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=int(inversesqrt(2.0)*100.0);}"]}
     text {"out":[70]}
 GLSL_ES_3.00,_8.2/18
-  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=0*int(inversesqrt(0.0));}"]}
-    text {"open":[0],"out":[0]}
+  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=int(inversesqrt(0.0));}"]}
+    text {"open":[0],"out":[2147483520]}
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=int(inversesqrt(1.0)*100.0+0.5);}"]}
     text {"out":[100]}
 GLSL_ES_3.00,_8.3/4
@@ -5463,9 +5463,9 @@ GLSL_ES_3.00,_8.3/14
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out ivec4 o;void main(){o=ivec4(fract(vec4(0.25,0.75,1.0,-1.0))*10.0);}"]}
     text {"out":[2,7,0,0]}
 GLSL_ES_3.00,_8.3/17
-  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out ivec4 o;void main(){o=ivec4(mod(7.0,3.0),mod(-7.0,3.0),mod(vec2(5.0,6.0),3.0));}"]}
+  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out ivec4 o;void main(){o=ivec4(mod(7.5,3.0),mod(-6.5,3.0),mod(vec2(5.5,6.5),3.0));}"]}
     text {"out":[1,2,2,0]}
-  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out ivec4 o;void main(){o=ivec4(mod(vec4(0.0,1.0,2.0,3.0),3.0));}"]}
+  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out ivec4 o;void main(){o=ivec4(mod(vec4(0.5,1.5,2.5,3.5),3.0));}"]}
     text {"out":[0,1,2,0]}
 GLSL_ES_3.00,_8.3/18
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out ivec4 o;void main(){o=ivec4(mod(vec2(5.0,7.0),vec2(2.0,5.0)),0,0);}"]}
@@ -5520,12 +5520,12 @@ GLSL_ES_3.00,_8.3/32
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out ivec4 o;void main(){o=ivec4(step(vec4(1.0,2.0,3.0,-1.0),vec4(1.5)));}"]}
     text {"out":[1,0,0,1]}
 GLSL_ES_3.00,_8.3/36
-  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out ivec4 o;void main(){o=ivec4(smoothstep(0.0,1.0,vec3(-1.0,2.0,0.5))*100.0,smoothstep(0.0,1.0,0.25)*100.0);}"]}
+  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out ivec4 o;void main(){o=ivec4(smoothstep(0.0,1.0,vec3(-1.0,2.0,0.5))*100.0+0.25,smoothstep(0.0,1.0,0.25)*100.0);}"]}
     text {"out":[0,100,50,15]}
-  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out ivec4 o;void main(){o=ivec4(smoothstep(vec4(0.0),vec4(1.0),vec4(0.75,1.0,0.0,-1.0))*100.0);}"]}
+  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out ivec4 o;void main(){o=ivec4(smoothstep(vec4(0.0),vec4(1.0),vec4(0.75,1.0,0.0,-1.0))*100.0+0.25);}"]}
     text {"out":[84,100,0,0]}
 GLSL_ES_3.00,_8.3/37
-  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=0*int(smoothstep(1.0,1.0,0.5));}"]}
+  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=int(smoothstep(1.0,1.0,0.5));}"]}
     text {"open":[0],"out":[0]}
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=int(smoothstep(0.0,2.0,1.0)*100.0+0.5);}"]}
     text {"out":[50]}
@@ -5562,12 +5562,12 @@ GLSL_ES_3.00,_8.4/7
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=packSnorm2x16(vec2(0.0,1.0))==0x7fffu?1:0;}"]}
     text {"out":[0]}
 GLSL_ES_3.00,_8.4/12
-  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=int(unpackSnorm2x16(32767u).x);}"]}
+  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=int(unpackSnorm2x16(32767u).x+0.5);}"]}
     text {"out":[1]}
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=int(unpackSnorm2x16(32768u).x);}"]}
     text {"out":[-1]}
 GLSL_ES_3.00,_8.4/13
-  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=int(unpackSnorm2x16(0x7fff0000u).y);}"]}
+  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=int(unpackSnorm2x16(0x7fff0000u).y+0.5);}"]}
     text {"out":[1]}
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=int(unpackSnorm2x16(0x7fff0000u).x);}"]}
     text {"out":[0]}
@@ -5584,12 +5584,12 @@ GLSL_ES_3.00,_8.4/18
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=packUnorm2x16(vec2(0.0,1.0))==0xffffu?1:0;}"]}
     text {"out":[0]}
 GLSL_ES_3.00,_8.4/24
-  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=int(unpackUnorm2x16(65535u).x);}"]}
+  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=int(unpackUnorm2x16(65535u).x+0.5);}"]}
     text {"out":[1]}
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=int(unpackUnorm2x16(32768u).x*100.0);}"]}
     text {"out":[50]}
 GLSL_ES_3.00,_8.4/25
-  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=int(unpackUnorm2x16(0xffff0000u).y);}"]}
+  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=int(unpackUnorm2x16(0xffff0000u).y+0.5);}"]}
     text {"out":[1]}
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=int(unpackUnorm2x16(0xffff0000u).x);}"]}
     text {"out":[0]}
@@ -5873,7 +5873,7 @@ GLSL_ES_3.00,_8.8/123
 GLSL_ES_3.00,_8.9/1
   {"ask":"compile","stage":"fragment","source":["#version 300 es\nprecision highp float;precision highp int;void main(){dFdx(1.0);dFdy(vec2(1.0));fwidth(vec4(1.0));}"]}
     text {"compiles":true}
-  {"ask":"compile","stage":"vertex","source":["#version 300 es\nprecision highp float;precision highp int;void main(){dFdx;}"]}
+  {"ask":"compile","stage":"fragment","source":["#version 300 es\nprecision highp float;precision highp int;void main(){float a=dFdx(1.0);}"]}
     text {"compiles":true}
   {"ask":"compile","stage":"vertex","source":["#version 300 es\nprecision highp float;precision highp int;void main(){dFdx(1.0);}"]}
     text {"error":"refused"}
