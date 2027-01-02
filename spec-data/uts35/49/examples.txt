@@ -2267,6 +2267,12 @@ Interpretation_reordering/requirement-1
     text {"relations":["<1"]}
   {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"rules":"[reorder others digit]","strings":[[49],[97]]}
     text {"relations":[">1"]}
+  {"ask":"compare","data":{"collation/cs":{"collation[standard]/cr":"[reorder others digit]"},"collation/root":{"collation[standard]/cr":"&a=a"}},"locale":"cs","strings":[[49],[97]]}
+    text {"relations":[">1"]}
+  {"ask":"compare","data":{"collation/cs":{"collation[standard]/cr":"[reorder others digit]"},"collation/root":{"collation[standard]/cr":"&a=a"}},"locale":"cs-u-kr-latn","strings":[[49],[97]]}
+    text {"relations":["<1"]}
+  {"ask":"compare","data":{"collation/cs":{"collation[standard]/cr":"[reorder others digit]"},"collation/root":{"collation[standard]/cr":"&a=a"}},"locale":"cs-u-kr-others","strings":[[49],[97]]}
+    text {"relations":["<1"]}
 Interpretation_reordering/table-1
   {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"rules":"","settings":["reorder latn digit"],"strings":[[97],[49],[1073]]}
     text {"relations":["<1","<1"]}
@@ -2275,6 +2281,14 @@ Interpretation_reordering/table-1
   {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"rules":"","settings":["reorder arab cyrl others symbol"],"strings":[[1575],[1073],[49],[97],[96]]}
     text {"relations":["<1",">1","<1","<1"]}
   {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"rules":"[reorder Cyrl]","settings":["reorder others"],"strings":[[1073],[97]]}
+    text {"relations":[">1"]}
+  {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"locale":"en-u-kr-latn-digit","strings":[[97],[49],[1073]]}
+    text {"relations":["<1","<1"]}
+  {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"locale":"en-u-kr-others-digit","strings":[[97],[49],[1073]]}
+    text {"relations":["<1",">1"]}
+  {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"locale":"fr-u-kr-arab-cyrl-others-symbol","strings":[[1575],[1073],[49],[97],[96]]}
+    text {"relations":["<1",">1","<1","<1"]}
+  {"ask":"compare","data":{"collation/cs":{"collation[standard]/cr":"[reorder others digit]"},"collation/root":{"collation[standard]/cr":"&a=a"}},"locale":"cs-u-kr-others","strings":[[1073],[49]]}
     text {"relations":[">1"]}
 Interpretation_reordering/1/item-1
   {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"rules":"[reorder Grek]","strings":[[32],[36],[49],[945]]}
@@ -2305,6 +2319,10 @@ Interpretation_reordering/prose-4
     text {"relations":["<1",">1"]}
   {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"rules":"[reorder Hani]","strings":[[131072],[97]]}
     text {"relations":["<1"]}
+  {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"rules":"&[first Hani]<x[reorder Hani]","strings":[[120],[19968],[97]]}
+    text {"relations":["<1","<1"]}
+  {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"rules":"&[first Hani]<x","strings":[[97],[120],[19968]]}
+    text {"relations":["<1","<1"]}
 Interpretation_reordering/prose-5
   {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"rules":"[reorder others Grek]","strings":[[19968],[888],[945]]}
     text {"relations":["<1","<1"]}
@@ -2338,11 +2356,15 @@ Script_Reordering/table-1
     text {"relations":[">1","<1",">1"]}
   {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"rules":"","strings":[[97],[945],[1073],[49]]}
     text {"relations":["<1","<1",">1"]}
+  {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"locale":"fr-u-kr-grek-latn-digit","strings":[[97],[945],[1073],[49]]}
+    text {"relations":[">1","<1",">1"]}
 Script_Reordering/prose-2
   {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"rules":"[reorder Cyrl  Grek]","strings":[[1073],[945],[97]]}
     text {"relations":["<1","<1"]}
   {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"rules":"[reorder Cyrl-Grek]","strings":[[1073],[945],[97]]}
     text {"refused":true}
+  {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"locale":"en-u-kr-cyrl-grek","strings":[[1073],[945],[97]]}
+    text {"relations":["<1","<1"]}
 Script_Reordering/prose-4
   {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"rules":"[reorder Latn space punct symbol currency digit]","strings":[[97],[32],[45],[96],[36],[49]]}
     text {"relations":["<1","<1","<1","<1","<1"]}
@@ -2378,11 +2400,15 @@ Script_Reordering/prose-7
     text {"refused":true}
   {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"rules":"[reorder Grek Cyrl]","strings":[[945],[97]]}
     text {"relations":["<1"]}
+  {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"locale":"en-u-kr-grek-cyrl-grek","strings":[[945],[97]]}
+    text {"refused":true}
 Script_Reordering/requirement-2
   {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"rules":"","settings":["reorder"],"strings":[[945],[97]]}
     text {"refused":true}
   {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"rules":"","settings":["reorder others"],"strings":[[945],[97]]}
     text {"relations":[">1"]}
+  {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"locale":"en-u-kr","strings":[[945],[97]]}
+    text {"refused":true}
 Script_Reordering/prose-8
   {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"rules":"[alternate shifted][strength 4]","strings":[[97,32,98],[97,45,98]]}
     text {"relations":["<4"]}
@@ -2425,6 +2451,8 @@ non_variable_symbols/prose-4
     text {"relations":["=","="]}
   {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"rules":"[alternate shifted][maxVariable symbol]","strings":[[97],[97,36]]}
     text {"relations":["<1"]}
+  {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"locale":"en-u-ka-shifted-kv-symbol","strings":[[97],[97,96],[97,45]]}
+    text {"relations":["=","="]}
 tailored_noncharacter_weights/prose-2
   {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"rules":"","strings":[[83,99,104,122],[83,99,104,65535],[115,99,105]]}
     text {"relations":["<1","<1"]}
@@ -2891,6 +2919,8 @@ Setting_Options/prose-1
     text {"relations":["=","<2"]}
   {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"rules":"","strings":[[97],[65],[225]]}
     text {"relations":["<3","<2"]}
+  {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"locale":"en-u-ks-level2","strings":[[97],[65],[225]]}
+    text {"relations":["=","<2"]}
 Setting_Options/requirement-1
   {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"rules":"","strings":[[97,98],[97,32,98]]}
     text {"relations":[">1"]}
@@ -2953,6 +2983,46 @@ Setting_Options/table-1
     text {"relations":["<4"]}
   {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"rules":"[alternate shifted][strength 4][hiraganaQ off]&か=カ","strings":[[12363],[12459]]}
     text {"relations":["="]}
+  {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"locale":"en-u-ks-level1","strings":[[97],[225],[98]]}
+    text {"relations":["=","<1"]}
+  {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"locale":"en-u-ks-level3","strings":[[97],[65]]}
+    text {"relations":["<3"]}
+  {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"locale":"en-u-ka-shifted-ks-level4","strings":[[97,98],[97,32,98]]}
+    text {"relations":[">4"]}
+  {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"locale":"en-u-ks-identic","strings":[[97],[97,1]]}
+    text {"relations":["<i"]}
+  {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"locale":"en-u-ka-noignore","strings":[[97,98],[97,32,98]]}
+    text {"relations":[">1"]}
+  {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"locale":"en-u-ka-shifted","strings":[[97,98],[97,32,98]]}
+    text {"relations":["="]}
+  {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"locale":"en-u-kb-true","strings":[[99,111,116,101],[99,244,116,101],[99,111,116,233],[99,244,116,233]]}
+    text {"relations":["<2","<2","<2"]}
+  {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"locale":"en-u-kb-false","strings":[[99,111,116,101],[99,244,116,101],[99,111,116,233],[99,244,116,233]]}
+    text {"relations":["<2",">2","<2"]}
+  {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"locale":"en-u-kc-true-ks-level1","strings":[[97],[225],[65]]}
+    text {"relations":["=","<c"]}
+  {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"locale":"en-u-kc-false-ks-level1","strings":[[97],[65]]}
+    text {"relations":["="]}
+  {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"locale":"en-u-kf-upper","strings":[[97],[65]]}
+    text {"relations":[">3"]}
+  {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"locale":"en-u-kf-lower","strings":[[97],[65]]}
+    text {"relations":["<3"]}
+  {"ask":"compare","data":{"bcp47/collation":{"key[name=co]/type":{"[name=phonebk][alias=phonebook]":"","[name=search]":"","[name=standard]":""}},"collation/da":{"collation[standard]/cr":"[caseFirst upper]"},"collation/de":{"collation[phonebook]/cr":"&c=x","collation[standard]/cr":"&b=x"},"collation/ja":{"collation[private-pieces]/cr":"&a=y","collation[standard]/cr":"[import ja-u-co-private-pieces]&a=z"},"collation/root":{"collation[private-other]/cr":"&a=w","collation[search]/cr":"&a=x","collation[standard]/cr":"&a=a"}},"locale":"da-u-kf-false","strings":[[97],[65]]}
+    text {"relations":["<3"]}
+  {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"locale":"en-u-kn-true","strings":[[65,45,50,49],[65,45,49,50,51]]}
+    text {"relations":["<1"]}
+  {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"locale":"en-u-kn-false","strings":[[65,45,50,49],[65,45,49,50,51]]}
+    text {"relations":[">1"]}
+  {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"locale":"en-u-kr-grek-digit","strings":[[945],[49],[97]]}
+    text {"relations":["<1","<1"]}
+  {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"locale":"en-u-ka-shifted-kv-space","strings":[[97],[97,32],[97,45]]}
+    text {"relations":["=","<1"]}
+  {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"locale":"en-u-ka-shifted-kv-punct","strings":[[97],[97,45],[97,96]]}
+    text {"relations":["=","<1"]}
+  {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"locale":"en-u-ka-shifted-kv-symbol","strings":[[97],[97,96],[97,36]]}
+    text {"relations":["=","<1"]}
+  {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"locale":"en-u-ka-shifted-kv-currency","strings":[[97],[97,36],[97,49]]}
+    text {"relations":["=","<1"]}
 Common_Settings/prose-2
   {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"rules":"[strength 1]","strings":[[97],[225],[98]]}
     text {"relations":["=","<1"]}
