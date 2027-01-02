@@ -1,0 +1,9 @@
+# How the program of this part answered each example the first time that it was asked (spec 006 FR17, DEC-27). `cargo xtask conformance` writes this, and nobody else. The number in front of a run is
+# one of its examples as they were then: a commit before it has them, so that everybody sees what was changed after somebody had seen the answers.
+
+344fe239d42d882d: 0 of 5 passed
+  Part_2,_6.1/12/1 fail: no `signature`
+  Part_2,_6.1/12/2 fail: no `signature`
+  Part_2,_7.1/8/1 crash: the runner ended (exit status: 2): cannot answer `{"curve":"SM2","message":"6d65737361676520646967657374","op":"sm2 verify","signature":"00e871b131ea284964c615f9b95ab47aa8875a4a2d9017a3c2eb7587329cf6ee41102f6f9dfc96380b190aee19d2fe99da…
+  Part_2,_7.1/8/2 crash: the runner ended (exit status: 2): cannot answer `{"curve":"SM2","message":"6d65737361676520646967657374","op":"sm2 verify","signature":"bf2cf506570e5321b96f87ce467aceb6d6f949a6b827817dbda38bbf26854c37006f6fc1b1585ec6483695b5049dbf17bd…
+  Part_2,_7.1/8/3 crash: the runner ended (exit status: 2): cannot answer `{"curve":"SM2","message":"6d65737361676520646967657374","op":"sm2 verify","signature":"006f6fc1b1585ec6483695b5049dbf17bd6ab737ecec85815c1f8cbf5e479f78bf2cf506570e5321b96f87ce467aceb6d6…
