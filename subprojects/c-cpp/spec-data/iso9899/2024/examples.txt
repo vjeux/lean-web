@@ -620,6 +620,74 @@ L.2.p2/13
     text {"ends":["undefined: 7.1.4p1"]}
   {"files":{"main.c":"#include <stdio.h>\nint main(void) { char a[2]; snprintf(a, 2, \"abc\"); return a[0]; }\n"},"units":["main.c"],"runs":3}
     text {"ends":["exits 97"]}
+5.3.5.3.4.p11/26
+  {"files":{"main.c":"#define __STDC_WANT_IEC_60559_EXT__ 1\n#include <math.h>\nint main(void) { _Decimal64 x = 1.50dd, y; unsigned char a[8]; encodedecd64(a, &x); decodedecd64(&y, a); return samequantumd64(y, 1.50dd) + 2 * samequantumd64(y, 1.5dd); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#define __STDC_WANT_IEC_60559_EXT__ 1\n#include <math.h>\nint main(void) { _Decimal64 x = 1.50dd, y; unsigned char a[8]; encodebind64(a, &x); decodebind64(&y, a); return samequantumd64(y, 1.50dd) + 2 * samequantumd64(y, 1.5dd); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#define __STDC_WANT_IEC_60559_EXT__ 1\n#include <math.h>\nint main(void) { _Decimal64 x = 2e7dd, y; unsigned char a[8]; encodebind64(a, &x); decodebind64(&y, a); return samequantumd64(y, 1e7dd) + 2 * samequantumd64(y, 1dd); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#define __STDC_WANT_IEC_60559_EXT__ 1\n#include <math.h>\nint main(void) { _Decimal64 x = 1.50dd, y; unsigned char a[8]; encodedecd64(a, &x); decodedecd64(&y, a); return samequantumd64(y, 1.5dd); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.6.4.p2/20
+  {"files":{"main.c":"#include <math.h>\n#include <fenv.h>\n#pragma STDC FENV_DEC_ROUND FE_DEC_DOWNWARD\n_Decimal32 a(_Decimal64 x) { return d32divd64(x, 3); }\n#pragma STDC FENV_DEC_ROUND FE_DEC_UPWARD\n_Decimal32 b(_Decimal64 x) { return d32divd64(x, 3); }\nint main(void) { return a(1dd) < b(1dd); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <math.h>\n#include <fenv.h>\n#pragma STDC FENV_DEC_ROUND FE_DEC_DOWNWARD\n_Decimal32 a(_Decimal64 x) { return d32divd64(x, 4); }\n#pragma STDC FENV_DEC_ROUND FE_DEC_UPWARD\n_Decimal32 b(_Decimal64 x) { return d32divd64(x, 4); }\nint main(void) { return a(1dd) < b(1dd); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <math.h>\n#include <fenv.h>\n#pragma STDC FENV_DEC_ROUND FE_DEC_DOWNWARD\n_Decimal32 a(_Decimal64 x) { return d32addd64(x, 1e-9dd); }\n#pragma STDC FENV_DEC_ROUND FE_DEC_UPWARD\n_Decimal32 b(_Decimal64 x) { return d32addd64(x, 1e-9dd); }\nint main(void) { return a(1dd) < b(1dd); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <math.h>\n#include <fenv.h>\n#pragma STDC FENV_DEC_ROUND FE_DEC_DOWNWARD\n_Decimal32 a(_Decimal64 x) { return d32subd64(x, 1e-9dd); }\n#pragma STDC FENV_DEC_ROUND FE_DEC_UPWARD\n_Decimal32 b(_Decimal64 x) { return d32subd64(x, 1e-9dd); }\nint main(void) { return a(1dd) < b(1dd); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <math.h>\n#include <fenv.h>\n#pragma STDC FENV_DEC_ROUND FE_DEC_DOWNWARD\n_Decimal32 a(_Decimal64 x) { return d32muld64(x, x); }\n#pragma STDC FENV_DEC_ROUND FE_DEC_UPWARD\n_Decimal32 b(_Decimal64 x) { return d32muld64(x, x); }\nint main(void) { return a(1.234567dd) < b(1.234567dd); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <math.h>\n#include <fenv.h>\n#pragma STDC FENV_DEC_ROUND FE_DEC_DOWNWARD\n_Decimal32 a(_Decimal64 x) { return d32fmad64(x, x, 0); }\n#pragma STDC FENV_DEC_ROUND FE_DEC_UPWARD\n_Decimal32 b(_Decimal64 x) { return d32fmad64(x, x, 0); }\nint main(void) { return a(1.234567dd) < b(1.234567dd); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <math.h>\n#include <fenv.h>\n#pragma STDC FENV_DEC_ROUND FE_DEC_DOWNWARD\n_Decimal32 a(_Decimal64 x) { return d32sqrtd64(x); }\n#pragma STDC FENV_DEC_ROUND FE_DEC_UPWARD\n_Decimal32 b(_Decimal64 x) { return d32sqrtd64(x); }\nint main(void) { return a(2dd) < b(2dd); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <math.h>\n#include <fenv.h>\n#pragma STDC FENV_DEC_ROUND FE_DEC_DOWNWARD\n_Decimal32 a(_Decimal64 x) { return d32sqrtd64(x); }\n#pragma STDC FENV_DEC_ROUND FE_DEC_UPWARD\n_Decimal32 b(_Decimal64 x) { return d32sqrtd64(x); }\nint main(void) { return a(4dd) < b(4dd); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <math.h>\n#include <fenv.h>\n#pragma STDC FENV_DEC_ROUND FE_DEC_DOWNWARD\n_Decimal64 a(_Decimal128 x) { return d64divd128(x, 3); }\n#pragma STDC FENV_DEC_ROUND FE_DEC_UPWARD\n_Decimal64 b(_Decimal128 x) { return d64divd128(x, 3); }\nint main(void) { return a(1) < b(1); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <math.h>\n#include <fenv.h>\n#pragma STDC FENV_DEC_ROUND FE_DEC_DOWNWARD\n_Decimal32 a(_Decimal64 x) { return (d32divd64)(x, 3); }\n#pragma STDC FENV_DEC_ROUND FE_DEC_UPWARD\n_Decimal32 b(_Decimal64 x) { return (d32divd64)(x, 3); }\nint main(void) { return a(1) < b(1); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.27.p15/40
+  {"files":{"main.c":"#include <tgmath.h>\nint main(void) { _Decimal32 d32 = 1.5df; return _Generic(d64add(d32, d32), _Decimal64: 1, default: 2) + 4 * (d64add(d32, d32) == 3); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 5"]}
+  {"files":{"main.c":"#include <tgmath.h>\nint main(void) { _Decimal32 d32 = 1.5df; return _Generic(d32add(d32, d32), _Decimal32: 1, default: 2); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+F.3.p1/10
+  {"files":{"main.c":"#define __STDC_WANT_IEC_60559_EXT__ 1\n#include <math.h>\n#include <fenv.h>\n#pragma STDC FENV_ACCESS ON\nint main(void) { volatile double x = 2.5; feclearexcept(FE_ALL_EXCEPT); double y = rint(x); return (y == 2) + 2 * (fetestexcept(FE_INEXACT) != 0); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 3"]}
+  {"files":{"main.c":"#define __STDC_WANT_IEC_60559_EXT__ 1\n#include <math.h>\n#include <fenv.h>\n#pragma STDC FENV_ACCESS ON\nint main(void) { volatile double x = 2.5; feclearexcept(FE_ALL_EXCEPT); double y = nearbyint(x); return (y == 2) + 2 * (fetestexcept(FE_INEXACT) != 0); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#define __STDC_WANT_IEC_60559_EXT__ 1\n#include <math.h>\n#include <fenv.h>\n#pragma STDC FENV_ACCESS ON\nint main(void) { volatile double x = 3; feclearexcept(FE_ALL_EXCEPT); double y = rint(x); return (y == 3) + 2 * (fetestexcept(FE_INEXACT) != 0); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+F.3.p1/40
+  {"files":{"main.c":"#define __STDC_WANT_IEC_60559_EXT__ 1\n#include <math.h>\n#include <fenv.h>\n#pragma STDC FENV_ACCESS ON\nint main(void) { volatile int n = 16777217; feclearexcept(FE_ALL_EXCEPT); volatile float f = n; return (f == 16777216.0f) + 2 * (fetestexcept(FE_INEXACT) != 0); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 3"]}
+  {"files":{"main.c":"#define __STDC_WANT_IEC_60559_EXT__ 1\n#include <math.h>\n#include <fenv.h>\n#pragma STDC FENV_ACCESS ON\nint main(void) { volatile int n = 16777216; feclearexcept(FE_ALL_EXCEPT); volatile float f = (float)n; return (f == 16777216.0f) + 2 * (fetestexcept(FE_INEXACT) != 0); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+F.3.p1/67
+  {"files":{"main.c":"#define __STDC_WANT_IEC_60559_EXT__ 1\n#include <math.h>\n#include <fenv.h>\n#pragma STDC FENV_ACCESS ON\nint main(void) { volatile double x = NAN; feclearexcept(FE_ALL_EXCEPT); int r = isgreaterequal(x, 1.0); return (r == 0) + 2 * (fetestexcept(FE_INVALID) != 0); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#define __STDC_WANT_IEC_60559_EXT__ 1\n#include <math.h>\n#include <fenv.h>\n#pragma STDC FENV_ACCESS ON\nint main(void) { volatile double x = NAN; feclearexcept(FE_ALL_EXCEPT); int r = x >= 1.0; return (r == 0) + 2 * (fetestexcept(FE_INVALID) != 0); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 3"]}
+  {"files":{"main.c":"#define __STDC_WANT_IEC_60559_EXT__ 1\n#include <math.h>\n#include <fenv.h>\n#pragma STDC FENV_ACCESS ON\nint main(void) { volatile double x = 1; return isgreaterequal(x, 1.0) != 0; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+F.3.p1/98
+  {"files":{"main.c":"#define __STDC_WANT_IEC_60559_EXT__ 1\n#include <math.h>\n#include <fenv.h>\n#pragma STDC FENV_ACCESS ON\nint main(void) { femode_t m; fegetmode(&m); fesetround(FE_UPWARD); fesetmode(&m); return fegetround() == FE_TONEAREST; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#define __STDC_WANT_IEC_60559_EXT__ 1\n#include <math.h>\n#include <fenv.h>\n#pragma STDC FENV_ACCESS ON\nint main(void) { femode_t m; fesetround(FE_UPWARD); fegetmode(&m); fesetround(FE_DOWNWARD); fesetmode(&m); return fegetround() == FE_UPWARD; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#define __STDC_WANT_IEC_60559_EXT__ 1\n#include <math.h>\n#include <fenv.h>\n#pragma STDC FENV_ACCESS ON\nint main(void) { femode_t m; fegetmode(&m); fesetround(FE_UPWARD); fesetmode(&m); return fegetround() == FE_UPWARD; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 0"]}
+G.5.3.p2/3
+  {"files":{"main.c":"#include <complex.h>\nint main(void) { double _Imaginary y = 2 * I; double _Complex a = y + 3; return (creal(a) == 3) + 2 * (cimag(a) == 2); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 3"]}
+  {"files":{"main.c":"#include <complex.h>\nint main(void) { double _Imaginary y = 2 * I, v = 5 * I; double _Imaginary a = y + v; return cimag(a) == 7; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <complex.h>\nint main(void) { double _Imaginary y = 2 * I; double _Complex a = y - (3 + 4 * I); return (creal(a) == -3) + 2 * (cimag(a) == -2); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 3"]}
 7.18.1.p1/1
   {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_ones_uc(3); }\n"},"units":["main.c"],"runs":3}
     text {"ends":["exits 2"]}
