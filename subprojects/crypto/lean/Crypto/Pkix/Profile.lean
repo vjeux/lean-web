@@ -98,16 +98,22 @@ def wrongName : GeneralName → List Departure
 for signatures on lists is one that a certificate can have. -/
 def usesOf (isCa : Bool) : PublicKey → Option (String × List KeyUse × List KeyUse)
   -- "If the keyUsage extension is present in an end entity certificate which conveys an RSA public key, any combination of the following values MAY be present" (RFC 3279, 2.3.1).
+  -- [RFC 3279: 2.3.1/13 to 16]
   | .rsa .any _ => some ("RFC 3279, 2.3.1", [.digitalSignature, .nonRepudiation, .keyEncipherment, .dataEncipherment, .cRLSign] ++ ofCa, [])
   -- "[T]hen the keyUsage extension MUST contain one or both of the following values: nonRepudiation; and digitalSignature", and for a CA "one or more" of these, keyCertSign and cRLSign (RFC 4055, 1.2).
+  -- [RFC 4055: 1.2/19, 21]
   | .rsa (.pss _) _ => let own := [.digitalSignature, .nonRepudiation] ++ if isCa then [.keyCertSign, .cRLSign] else []; some ("RFC 4055, 1.2", [.digitalSignature, .nonRepudiation, .cRLSign] ++ ofCa, own)
   -- "[T]he keyUsage extension MUST contain only the following values: keyEncipherment; and dataEncipherment" (RFC 4055, 1.2).
+  -- [RFC 4055: 1.2/24]
   | .rsa (.oaep _) _ => some ("RFC 4055, 1.2", [.keyEncipherment, .dataEncipherment], [.keyEncipherment, .dataEncipherment])
+  -- [RFC 3279: 2.3.2/15 to 17]
   | .dsa .. => some ("RFC 3279, 2.3.2", [.digitalSignature, .nonRepudiation, .cRLSign] ++ ofCa, [])
   -- "If present, the keyUsage extension MUST assert keyAgreement and MAY assert either encipherOnly and decipherOnly" (RFC 3279, 2.3.3).
+  -- [RFC 3279: 2.3.3/18]
   | .dh .. | .dhKeyAgreement .. => some ("RFC 3279, 2.3.3", [.keyAgreement, .encipherOnly, .decipherOnly], [.keyAgreement])
   -- "If the keyUsage extension is present in a certificate that indicates id-ecPublicKey in SubjectPublicKeyInfo, then the following values MUST NOT be present: keyEncipherment; and dataEncipherment"
   -- (RFC 8813, 3), in RFC 5480, 3, which says for a CA and for an end entity what may be there.
+  -- [RFC 3279: 2.3.5/78, 79, 81, 83, 84; erratum 6672]
   | .ec .any .. => some ("RFC 5480, 3", [.digitalSignature, .nonRepudiation, .keyAgreement, .cRLSign, .encipherOnly, .decipherOnly] ++ ofCa, [])
   -- "If the keyUsage extension is present in a certificate that indicates id-ecDH or id-ecMQV in SubjectPublicKeyInfo, then the following MUST be present: keyAgreement; one of the following MAY be present:
   -- encipherOnly; or decipherOnly" (RFC 5480, 3).
@@ -125,6 +131,7 @@ def usesOf (isCa : Bool) : PublicKey → Option (String × List KeyUse × List K
   -- No certificate can have one.
   | .hybridKem .. => none
 where
+  -- [RFC 3279: 2.3.1/16; 2.3.5/83, 84; erratum 6672]
   ofCa : List KeyUse := if isCa then [.keyCertSign] else []
 
 /-- What is wrong with the key usage for the key. "[T]his specification RECOMMENDS that if keyCertSign or cRLSign is present, both keyEncipherment and dataEncipherment SHOULD NOT be present" (RFC 3279, 2.3.1),
@@ -136,11 +143,16 @@ def wrongUses (key : PublicKey) (isCa : Bool) (uses : List KeyUse) : List Depart
         when (!needed.isEmpty && !needed.any uses.contains) text "the certificate doesn't say what the key is for"
     | none => []
   let isOfACurve := match key with | .ec .. => true | _ => false
+  -- [RFC 3279: 2.3.1/17]
   ofText ++ recommended (signs && [KeyUse.keyEncipherment, .dataEncipherment].any uses.contains) "RFC 3279, 2.3.1" "a key for signing certificates or lists is for encryption, too"
+    -- [RFC 3279: 2.3.5/86]
     ++ recommended (isOfACurve && signs && [KeyUse.keyAgreement, .encipherOnly, .decipherOnly].any uses.contains) "RFC 5480, 3" "a key for signing certificates or lists is for key agreement, too"
+    -- [RFC 3279: 2.3.3/20; 2.3.5/82]
     ++ when (uses.contains .encipherOnly && uses.contains .decipherOnly) "RFC 3279, 2.3.3" "a key is only for encryption and only for decryption"
     ++ (match key with
+      -- [RFC 3279: 2.3.5/80, 85]
       | .ec .any .. => when ([KeyUse.encipherOnly, .decipherOnly].any uses.contains && !uses.contains .keyAgreement) "RFC 5480, 3" "a key is for one side of an agreement, and for no agreement"
+      -- [RFC 4055: 1.2/26]
       | .rsa (.oaep _) _ => recommended ([KeyUse.keyEncipherment, .dataEncipherment].all uses.contains) "RFC 4055, 1.2" "a key for OAEP has both uses"
       | _ => [])
 
@@ -277,6 +289,7 @@ def wrongAttribute (own : Attribute) : List Departure :=
 /-- What is wrong with how a key is written. Who reads a certificate can take all of it. -/
 def wrongKey (own : SubjectPublicKeyInfo) (isCa : Bool) : List Departure :=
   -- "The parameters field MUST have ASN.1 type NULL for this algorithm identifier" (RFC 3279, 2.3.1).
+  -- [RFC 4055: 1.2/6; 6/8]
   when (own.algorithm.algorithm = rsaEncryption && own.algorithm.parameters.isNone) "RFC 3279, 2.3.1" "an RSA key is without the parameters NULL" ++ match publicKeyOf own with
   -- "implicitCurve and specifiedCurve MUST NOT be used in PKIX" (RFC 5480, 2.1.1).
   | some (.ok (.ec use curve _)) => when (!curve.isNamed) "RFC 5480, 2.1.1" "the curve of a key has no name"
@@ -293,6 +306,7 @@ def wrongKey (own : SubjectPublicKeyInfo) (isCa : Bool) : List Departure :=
 RSASSA-PKCS1-v1_5 "the parameters MUST be NULL", which those who read don't need to ask for (RFC 4055, 5): with each of its hash functions, MD2 among them (RFC 8017, C). -/
 def wrongAlgorithm (own : AlgorithmIdentifier) (signature : List Bool) : List Departure :=
   if own.algorithm = idAlgUnsigned then when (own.parameters.isSome || !signature.isEmpty) "RFC 9925, 3.1" "what is not signed has parameters or a signature"
+  -- [RFC 4055: 6/18]
   else when (((pkcs1Algorithms.lookup own.algorithm).isSome && own.parameters.isNone) || own.algorithm = idMd2WithRsa && own.parameters != some nullParameters) "RFC 4055, 5" "the algorithm of an RSA signature is without the parameters NULL"
 
 /-- How many octets the contents of a whole number have. -/

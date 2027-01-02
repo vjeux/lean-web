@@ -49,18 +49,22 @@ def dsaAlgorithms : List (List Nat × Hash) := [([1, 2, 840, 10040, 4, 3], .sha1
 not allow: absent ones, or for RSASSA-PKCS1-v1_5 NULL ones, where "Implementations MUST accept the parameters being absent as well as present" (RFC 4055, 5). [SEC 1: C.5/4] -/
 def signatureAlgorithmOf (own : AlgorithmIdentifier) : Option (Result SignatureAlgorithm) :=
   let id := own.algorithm
+  -- [RFC 3279: 2/3; 2.2/4]
   if let some digest := pkcs1Algorithms.lookup id then some do
+    -- [RFC 3279: 2.2.1/20; RFC 4055: 6/18]
     if own.parameters.any (· != nullParameters) then throw ⟨"RFC 4055, 5", "the parameters have to be NULL"⟩
     return .pkcs1 digest
   else if id = idRsassaPss then some do
     -- "The parameters MUST be present when used in the algorithm identifier associated with a signature value" (RFC 4055, 3.1).
+    -- [RFC 4055: 3/7]
     let some parameters := own.parameters | throw ⟨"RFC 4055, 3.1", "the parameters have to be there"⟩
+    -- [RFC 4055: 3/7]
     return .pss (← pssParametersOf parameters)
   -- "When the id-dsa-with-sha1 algorithm identifier appears as the algorithm field in an AlgorithmIdentifier, the encoding SHALL omit the parameters field" (RFC 3279, 2.2.2; RFC 5758, 3.1), and so for
   -- ECDSA (RFC 3279, 2.2.3; RFC 5758, 3.2).
-  -- [RFC 3370: 3.1/14]
+  -- [RFC 3370: 3.1/14; RFC 3279: 2/3; 2.2/4; 2.2.2/8]
   else if let some hash := dsaAlgorithms.lookup id then some do noParameters own "RFC 5758, 3.1"; return .dsa hash
-  -- [SEC 1: C.5/5, 6]
+  -- [SEC 1: C.5/5, 6; RFC 3279: 2/3; 2.2/4; 2.2.3/9]
   else if let some hash := ecdsaAlgorithms.lookup id then some do noParameters own "RFC 5758, 3.2"; return .ecdsa hash
   -- "The same algorithm identifiers are used for signatures as are used for public keys. When used to identify signature algorithms, the parameters MUST be absent" (RFC 8410, 6).
   else if id = idEd25519 then some do noParameters own "RFC 8410, 6"; return .ed25519
@@ -73,7 +77,9 @@ def signatureAlgorithmOf (own : AlgorithmIdentifier) : Option (Result SignatureA
 /-- Whether an RSA key may be used for RSASSA-PSS with these parameters, by whoever signs and by whoever verifies. One for RSAES-OAEP never is, and one that has parameters for RSASSA-PSS only with the same: "all parameters in the signature structure algorithm identifier MUST match the parameters in the key structure algorithm identifier except the saltLength field. The saltLength
 field in the signature parameters MUST be greater or equal to that in the key parameters field" (RFC 4055, 3.3). -/
 def RsaUse.allowsPss (use : RsaUse) (parameters : PssParameters) : Bool := match use with
+  -- [RFC 4055: 3.3/3, 4, 6, 7]
   | .any | .pss none => true
+  -- [RFC 4055: 3.1/28; 3.3/9]
   | .pss (some of) => of.hash.oid == parameters.hash.oid && of.maskHash.oid == parameters.maskHash.oid && of.saltLength ≤ parameters.saltLength
   | .oaep _ => false
 
@@ -88,9 +94,9 @@ structure SignatureRule where
 /-- The two numbers of a signature of DSA or ECDSA: "they SHALL be ASN.1 encoded using the following ASN.1 structure: Dss-Sig-Value ::= SEQUENCE { r INTEGER, s INTEGER }" (RFC 3279, 2.2.2, and 2.2.3
 for ECDSA). -/
 def pairOf (type : String) (own : ByteArray) : Option (Nat × Nat) := do
-  -- [SEC 1: C.5/66; RFC 3370: 3.1/15]
+  -- [SEC 1: C.5/66; RFC 3370: 3.1/15; RFC 3279: 2.2.3/12]
   let value ← (readIn "PKIX1Algorithms88" type own).toOption
-  -- [RFC 3370: 3.1/16; 7/27]
+  -- [RFC 3370: 3.1/16; 7/27; RFC 3279: 2.2.2/10; 2.2.3/11]
   return (← ((part value "r") >>= natural).toOption, ← ((part value "s") >>= natural).toOption)
 
 /-- Whether a signature by ECDSA is one of a message, on P-256, P-384 and P-521 (see SP 800-186, 3.2.1) with the arithmetic of `Curve`, which is the one with theorems, and on the others with that of `Ec`. -/
@@ -112,8 +118,10 @@ def verifies (rule : SignatureRule) (key : PublicKey) (algorithm : SignatureAlgo
   signature.length % 8 = 0 && match algorithm, key with
   | .pkcs1 digest, .rsa .any key => Rsa.pkcs1Verify key digest message own rule.takesAbsent
   | .pss parameters, .rsa use key => use.allowsPss parameters && Rsa.pssVerify key parameters.hash.hash (.mgf1 parameters.maskHash.hash) message own parameters.saltLength
+  -- [RFC 3279: 2.2.2/9]
   | .dsa hash, .dsa (some domain) y => (pairOf "Dss-Sig-Value" own).any (Dsa.verify domain hash y message)
   | .ecdsa hash, .ec .any _ _ => match key.point?, pairOf "ECDSA-Sig-Value" own with
+    -- [RFC 3279: 2.2.3/10]
     | some (domain, point), some (r, s) => ecdsaVerify domain point hash message r s
     | _, _ => false
   | .ed25519, .ed25519 key => Ed25519.verify rule.ed25519 key message own

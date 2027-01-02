@@ -91,7 +91,7 @@ def each {α : Type} (as : Val → Result α) : Val → Result (List α)
   | .list own | .bag own => own.mapM as
   | _ => wrongShape "a list"
 
-/-- The octets of a string of bits that is made of whole octets. -/
+/-- The octets of a string of bits that is made of whole octets. [RFC 3279: 2.3.5/75; RFC 4055: 3.2/4] -/
 def bytesOfBits (own : List Bool) : ByteArray := octetsOfBits own
 
 /-! ## Algorithms -/

@@ -150,6 +150,7 @@ def DigestAlgorithm.sha3_512 : DigestAlgorithm := ⟨.sha3_512, [2, 16, 840, 1, 
 is to write that (see B.1, the exception for EMSA-PKCS1-v1_5), and `pkcs1Verify` can accept it. -/
 def digestInfo (algorithm : DigestAlgorithm) (message : ByteArray) (hasNull : Bool := true) : ByteArray :=
   if algorithm.oid.isEmpty then algorithm.hash.digest message else
+  -- [RFC 3279: 2.2.1/5 to 8; RFC 4055: 5/10 to 12]
   Der.sequence [Der.sequence (Der.objectIdentifier algorithm.oid :: if hasNull then [Der.null] else []), Der.octetString (algorithm.hash.digest message)]
 
 /-- EMSA-PKCS1-v1_5-ENCODE (9.2): `none` when emLen is less than tLen + 11. -/
@@ -172,6 +173,7 @@ With `takesAbsent` it accepts a DigestInfo whose algorithm has no parameters, to
 4.7), and so say B.1 for the SHA functions and RFC 4055, 2.1. The steps of 8.2.2 compare with the encoding that has NULL and refuse it, which is what Web Crypto asks for and what
 BoringSSL, NSS and OpenSSL do there (docs/disagreements.md). So who verifies says by which of the two. -/
 def pkcs1Verify (key : PublicKey) (algorithm : DigestAlgorithm) (message signature : ByteArray) (takesAbsent : Bool := false) : Bool :=
+  -- [RFC 4055: 8/35]
   let k := byteLength key.n
   signature.size = k && (do
     let em ← i2osp (← ep key (os2ip signature)) k
@@ -219,11 +221,13 @@ def pssVerifyEncoding (hash : Hash) (mgf : Mgf) (message em : ByteArray) (emBits
 /-- RSASSA-PSS-SIGN (8.1.1) with the salt. -/
 def pssSign (key : PrivateKey) (hash : Hash) (mgf : Mgf) (message salt : ByteArray) : Option ByteArray := do
   let em ← pssEncode hash mgf message (modBits key.modulus - 1) salt
+  -- [RFC 4055: 3.2/1]
   i2osp (← dp key (os2ip em)) (byteLength key.modulus)
 
 /-- RSASSA-PSS-VERIFY (8.1.2) with a salt of `sLen` bytes. -/
 def pssVerify (key : PublicKey) (hash : Hash) (mgf : Mgf) (message signature : ByteArray) (sLen : Nat) : Bool :=
   let emBits := modBits key.n - 1
+  -- [RFC 4055: 8/35]
   signature.size = byteLength key.n && (do
     let em ← i2osp (← ep key (os2ip signature)) ((emBits + 7) / 8)
     return pssVerifyEncoding hash mgf message em emBits sLen).getD false

@@ -64,7 +64,7 @@ Abstract/2 reader
   As the first message of this mechanism, the requesting entity requests a
 2.2/2 Crypto.Tsp.Authority.answer
   As the second message, the Time Stamping Authority responds by sending a
-2.2/5 Crypto.Tsp.Token.signer
+2.2/5 Crypto.Tsp.Token.signer, Crypto.Tsp.Response.accept
   The requester SHALL verify that the TimeStampToken contains the correct
 2.2/6 Crypto.Tsp.ClientRule, Crypto.Tsp.Response.accept
   It SHALL then verify the timeliness of the response by verifying either
@@ -120,37 +120,75 @@ Abstract/2 reader
   In situations where the TSA requires the identity of the requesting
 2.4.2/1 head
   A time-stamping response is as follows:
+2.4.2/2 Crypto.Tsp.Response
+  TimeStampResp ::= SEQUENCE { status PKIStatusInfo, timeStampToken
 2.4.2/3 head
   The status is based on the definition of status in section 3.2.3 of
+2.4.2/4 Crypto.Tsp.Response
+  PKIStatusInfo ::= SEQUENCE { status PKIStatus, statusString PKIFreeText
 2.4.2/7 Crypto.Tsp.Status
   One of the following values MUST be contained in status:
+2.4.2/8 Crypto.Tsp.Status, Crypto.Tsp.Status.all
+  PKIStatus ::= INTEGER { granted (0),
+2.4.2/9 Crypto.Tsp.Status.hasToken, Crypto.Tsp.Response.read
+  -- when the PKIStatus contains the value zero a TimeStampToken, as
+2.4.2/10 Crypto.Tsp.Status.hasToken, Crypto.Tsp.Response.read
+  -- when the PKIStatus contains the value one a TimeStampToken, with
+2.4.2/11 Crypto.Tsp.Status
+  -- this message contains a warning that a revocation is -- imminent
+2.4.2/12 Crypto.Tsp.Status
+  -- notification that a revocation has occurred }
 2.4.2/13 Crypto.Tsp.Authority.answer
   Compliant servers SHOULD NOT produce any other values.
 2.4.2/15 Crypto.Tsp.Failure
   When the TimeStampToken is not present, the failInfo indicates the reason
+2.4.2/16 Crypto.Tsp.Failure.bits
+  PKIFailureInfo ::= BIT STRING { badAlg (0),
+2.4.2/17 Crypto.Tsp.Failure.bits
+  -- unrecognized or unsupported Algorithm Identifier badRequest (2),
 2.4.2/18 Crypto.Tsp.Failure
   -- transaction not permitted or supported badDataFormat (5),
+2.4.2/19 Crypto.Tsp.Failure.bits
+  -- the data submitted has the wrong format timeNotAvailable (14),
+2.4.2/20 Crypto.Tsp.Failure.bits
+  -- the TSA's time source is not available unacceptedPolicy (15),
+2.4.2/21 Crypto.Tsp.Failure.bits
+  -- the requested TSA policy is not supported by the TSA
+2.4.2/22 Crypto.Tsp.Failure.bits
+  -- the requested extension is not supported by the TSA
+2.4.2/23 Crypto.Tsp.Failure.bits
+  -- the additional information requested could not be understood -- or is
+2.4.2/24 Crypto.Tsp.Failure.bits
+  -- the request cannot be handled due to system failure }
 2.4.2/25 Crypto.Tsp.Failure
   These are the only values of PKIFailureInfo that SHALL be supported.
 2.4.2/26 Crypto.Tsp.Authority.answer
   Compliant servers SHOULD NOT produce any other values.
 2.4.2/29 head
   A TimeStampToken is as follows.
+2.4.2/31 Crypto.Tsp.Token.read
+  TimeStampToken ::= ContentInfo -- contentType is id-signedData ([CMS]) --
 2.4.2/32 head
   The fields of type EncapsulatedContentInfo of the SignedData construct
 2.4.2/33 Crypto.Tsp.idTstInfo
   eContentType is an object identifier that uniquely specifies the content
 2.4.2/34 head
   For a time-stamp token it is defined as:
+2.4.2/35 Crypto.Tsp.idTstInfo
+  id-ct-TSTInfo OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
 2.4.2/36 Crypto.Tsp.Token.read
   eContent is the content itself, carried as an octet string.
 2.4.2/38 Crypto.Tsp.Token.signer
   The time-stamp token MUST NOT contain any signatures other than the
 2.4.2/39 Crypto.Tsp.Token.signer
   The certificate identifier (ESSCertID) of the TSA certificate MUST be
-2.4.2/41 Crypto.Tsp.TstInfo
+2.4.2/40 Crypto.Tsp.TstInfo
+  TSTInfo ::= SEQUENCE { version INTEGER { v1(1) }, policy TSAPolicyId,
+2.4.2/41 Crypto.Tsp.Response.accept, Crypto.Tsp.Authority.token, Crypto.Tsp.TstInfo
   -- MUST have the same value as the similar field in -- TimeStampReq
-2.4.2/43 Crypto.Tsp.TstInfo
+2.4.2/42 Crypto.Tsp.TstInfo
+  -- Time-Stamping users MUST be ready to accommodate integers -- up to 160
+2.4.2/43 Crypto.Tsp.Response.accept, Crypto.Tsp.TstInfo
   -- MUST be present if the similar field was present -- in TimeStampReq.
 2.4.2/44 Crypto.Tsp.TstInfo
   The version field (currently v1) describes the version of the time- stamp
@@ -170,7 +208,7 @@ Abstract/2 reader
   The messageImprint MUST have the same value as the similar field in
 2.4.2/54 Crypto.Tsp.TstInfo
   The serialNumber field is an integer assigned by the TSA to each
-2.4.2/55 Crypto.Tsp.TstInfo
+2.4.2/55 Crypto.Tsp.Authority.answer
   It MUST be unique for each TimeStampToken issued by a given TSA (i.e.,
 2.4.2/56 out what a server does is a choice
   It should be noticed that the property MUST be preserved even after a
@@ -184,6 +222,8 @@ Abstract/2 reader
   Such syntax, without the restrictions from [RFC 2459] Section 4.1.2.5.2,
 2.4.2/64 Crypto.Tsp.StampTime.value
   However, when there is no need to have a precision better than the
+2.4.2/65 Crypto.Tsp.stampTimeOf
+  The syntax is: YYYYMMDDhhmmss[.s...]Z Example: 19990609001326.34352Z
 2.4.2/66 head
   X.690 | ISO/IEC 8825-1 provides the following restrictions for a
 2.4.2/67 Crypto.Tsp.stampTimeOf
@@ -194,6 +234,10 @@ Abstract/2 reader
   Midnight (GMT) shall be represented in the form: "YYYYMMDD000000Z" where
 2.4.2/71 head
   Here are a few examples of valid representations:
+2.4.2/72 Crypto.Tsp.stampTimeOf
+  "19920521000000Z" "19920622123421Z" "19920722132100.3Z"
+2.4.2/74 Crypto.Tsp.accuracyOf
+  Accuracy ::= SEQUENCE { seconds INTEGER OPTIONAL, millis [0] INTEGER
 2.4.2/75 Crypto.Tsp.accuracyOf
   If either seconds, millis or micros is missing, then a value of zero MUST
 2.4.2/76 Crypto.Tsp.TstInfo.bounds?
@@ -308,8 +352,12 @@ Abstract/2 reader
   This subsection specifies a means for conveying ASN.1-encoded messages
 3.4/2 head
   Two MIME objects are specified as follows.
+3.4/3 Crypto.Tsp.queryType
+  Content-Type: application/timestamp-query
 3.4/4 Crypto.Tsp.post
   <<the ASN.1 DER-encoded Time-Stamp Request message>>
+3.4/5 Crypto.Tsp.replyType
+  Content-Type: application/timestamp-reply
 3.4/6 Crypto.Tsp.reply
   <<the ASN.1 DER-encoded Time-Stamp Response message>>
 3.4/7 reader
@@ -368,9 +416,9 @@ Abstract/2 reader
   Using a nonce always allows to detect replays, and hence its use is
 4/34 Crypto.Tsp.Window
   Another possibility is to use both a local clock and a moving time window
-4/35 Crypto.Tsp.Window
+4/35 Crypto.Tsp.Window.takes
   When receiving a response, the requester ensures both that the time of
-4/36 Crypto.Tsp.Window
+4/36 Crypto.Tsp.Window.add
   If the same hash value is present more than once within a time window,
 5/1 reader
   The IETF takes no position regarding the validity or scope of any
@@ -446,7 +494,7 @@ B/8 head
   To verify a digital signature, the following basic technique may be used:
 B/9 head
   A) Time-stamping information needs to be obtained soon after the
-B/10 Crypto.Tsp.stamped
+B/10 Crypto.Tsp.provenTime?
   1) The signature is presented to the Time Stamping Authority (TSA).
 B/11 Crypto.Tsp.stamped
   The TSA then returns a TimeStampToken (TST) upon that signature.
@@ -472,9 +520,9 @@ C/9 Crypto.Tsp.modules
   PKIFreeText FROM PKIXCMP {iso(1) identified-organization(3) dod(6)
 C/29 Crypto.Tsp.Failure
   -- transaction not permitted or supported badDataFormat (5),
-C/39 Crypto.Tsp.TstInfo
+C/39 Crypto.Tsp.Response.accept, Crypto.Tsp.Authority.token, Crypto.Tsp.TstInfo
   -- MUST have the same value as the similar field in -- TimeStampReq
-C/41 Crypto.Tsp.TstInfo
+C/41 Crypto.Tsp.Response.accept, Crypto.Tsp.TstInfo
   -- MUST be present if the similar field was present -- in TimeStampReq.
 D/1 reader
   [This annex describes an extension based on the SIA extension that will

@@ -104,6 +104,7 @@ key" (RFC 3279, 2.3.2), and for a curve that is inherited (2.3.5). -/
 def PublicKey.inherit (own issuer : PublicKey) : PublicKey :=
   match own, issuer with
   | .dsa none y, .dsa (some domain) _ => .dsa (some domain) y
+  -- [RFC 3279: 2.3.5/48]
   | .ec use .inherited point, .ec _ curve _ => .ec use curve point
   | _, _ => own
 
@@ -111,6 +112,7 @@ def PublicKey.inherit (own issuer : PublicKey) : PublicKey :=
 subject's DSA parameters are not available through other means, then clients MUST reject the certificate" (RFC 3279, 2.3.2). -/
 def PublicKey.inheritOrReject (own issuer : PublicKey) : Result PublicKey :=
   match own.inherit issuer with
+  -- [RFC 3279: 2.3.2/11]
   | .dsa none _ => throw ⟨"RFC 3279, 2.3.2", "a DSA key has no parameters, and its issuer's key has none for it"⟩
   | key => return key
 
@@ -246,6 +248,7 @@ appear more than once in a prospective certification path" (RFC 5280, 6.1). -/
 def validate (own : PathInputs) (path : List Certificate) : Except (Nat × Fault) PathOutput :=
   match (List.range path.length).find? fun i => (path.drop (i + 1)).any fun other => (path[i]?).any (·.encoded == other.encoded) with
   | some i => .error (i + 1, ⟨"RFC 5280, 6.1", "a certificate is there twice"⟩)
+  -- [RFC 3279: 1/4]
   | none => validateFrom own path.length 1 path (.initial own path.length)
 
 end Crypto.Pkix

@@ -37,7 +37,9 @@ def bytes (words : Array UInt64) : ByteArray := words.foldl push64BE .empty
 def wrap (cipher : BlockCipher) (keyData : ByteArray) (initial : UInt64 := initialValue) : Option ByteArray :=
   if keyData.size % 8 = 0 ∧ 16 ≤ keyData.size then
     let r := words keyData
+    -- [RFC 3565: 2.3.2/1]
     let (a, r) := wrapSteps cipher (6 * r.size) 0 initial r
+    -- [RFC 3565: 2.3.2/2]
     some (push64BE .empty a ++ bytes r)
   else none
 
@@ -47,6 +49,7 @@ def unwrap (cipher : BlockCipher) (ciphertext : ByteArray) (initial : UInt64 := 
   if ciphertext.size % 8 = 0 ∧ 24 ≤ ciphertext.size then
     let r := words (ciphertext.extract 8 ciphertext.size)
     let (a, r) := unwrapSteps cipher (6 * r.size) (read64BE ciphertext 0) r
+    -- [RFC 3565: 2.3.2/2]
     if a = initial then some (bytes r) else none
   else none
 

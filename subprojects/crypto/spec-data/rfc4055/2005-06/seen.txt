@@ -1,4 +1,4 @@
 # What somebody has looked at in this text and found to ask for Lean that nobody has written yet: sentences by their names, and a number for the words
 # of all that stand in a line (`xtask/src/seen.rs`). `cargo xtask mark` writes it, from the rules with `?`.
 3.1/12,23,34 de9b65002ee0ea4e
-4.1/3,13,24,31 6a71598d0e7aa970
+4.1/13,24,31 249288ae59cf208d

@@ -90,9 +90,9 @@ def signingTimeIn (own : List Attribute) : Result (Option Moment) := do
 
 /-- "IssuerAndSerialNumber […] identifies a certificate, and thereby an entity and a public key, by the distinguished name of the certificate issuer and an issuer-specific certificate serial number" (RFC 5652, 10.2.4), or a certificate or a key by its identifier (5.3, 6.2.1). -/
 inductive Identifier where
-  /-- [RFC 5652: 5.3/16; 6.2.1/11] -/
+  /-- [RFC 5652: 5.3/16; 6.2.1/11; RFC 3565: 2.2/6, 9] -/
   | issuerAndSerial (issuer : Name) (serial : Int)
-  /-- [RFC 5652: 5.3/16; 6.2.1/11] -/
+  /-- [RFC 5652: 5.3/16; 6.2.1/11; RFC 3565: 2.2/6, 9] -/
   | subjectKey (own : ByteArray)
 deriving DecidableEq
 
@@ -359,9 +359,9 @@ inductive Recipient where
 
 /-- The version that it has to have: 0 or 2 by the identifier (RFC 5652, 6.2.1), 3 (6.2.2), 4 (6.2.3) and 0 (6.2.4). -/
 def Recipient.versionFor : Recipient → Option Nat
-  -- [RFC 5652: 6.2.1/7]
+  -- [RFC 5652: 6.2.1/7; RFC 3565: 2.2/3, 4]
   | .transport _ (.issuerAndSerial ..) _ _ => some 0
-  -- [RFC 5652: 6.2.1/8]
+  -- [RFC 5652: 6.2.1/8; RFC 3565: 2.2/3, 5]
   | .transport _ (.subjectKey _) _ _ => some 2
   -- [RFC 5652: 6.2.2/13]
   | .agreement .. => some 3
@@ -449,7 +449,7 @@ structure EnvelopedData where
   recipients : List Recipient
   /-- [RFC 5652: 6.1/27] -/
   encrypted : Encrypted
-  /-- [RFC 5652: 6.1/28] -/
+  /-- [RFC 5652: 6.1/28; RFC 3565: 2.1/9] -/
   unprotectedAttributes : Option (List Attribute) := none
 
 /-- The version that it has to have (RFC 5652, 6.1). [RFC 5652: 6.1/12] -/
@@ -457,13 +457,13 @@ def EnvelopedData.versionFor (own : EnvelopedData) : Nat :=
   let isNew : Recipient → Bool
     | .password .. | .other .. | .unknown => true
     | _ => false
-  -- [RFC 5652: 6.1/14]
+  -- [RFC 5652: 6.1/14; RFC 3565: 2.1/3]
   if own.originator.any (·.hasOther) then 4
-  -- [RFC 5652: 6.1/14]
+  -- [RFC 5652: 6.1/14; RFC 3565: 2.1/3]
   else if own.originator.any (·.has .attributeV2) || own.recipients.any isNew then 3
-  -- [RFC 5652: 6.1/14]
+  -- [RFC 5652: 6.1/14; RFC 3565: 2.1/3]
   else if own.originator.isNone && own.unprotectedAttributes.isNone && own.recipients.all (·.version? = some 0) then 0
-  -- [RFC 5652: 6.1/14]
+  -- [RFC 5652: 6.1/14; RFC 3565: 2.1/3]
   else 2
 
 def envelopedDataOf (own : Val) : Result EnvelopedData := do
@@ -482,7 +482,7 @@ structure EncryptedData where
   version : Nat
   /-- [RFC 5652: 8/13] -/
   encrypted : Encrypted
-  /-- [RFC 5652: 8/14] -/
+  /-- [RFC 5652: 8/14; RFC 3565: 3/10] -/
   unprotectedAttributes : Option (List Attribute) := none
 deriving DecidableEq
 

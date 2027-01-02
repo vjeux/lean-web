@@ -174,7 +174,7 @@
   The saltLength field is the octet length of the salt.
 3.1/27 out it says what others may consider
   For a given hashAlgorithm, the recommended value of saltLength is the
-3.1/28 Crypto.Pkix.verifies
+3.1/28 Crypto.Pkix.RsaUse.allowsPss
   Unlike the other fields of type RSASSA-PSS-params, saltLength does not
 3.1/30 reader
   The trailerField field is an integer.
@@ -198,15 +198,15 @@
   To convert a signature value to a bit string, the most significant bit of
 3.3/1 reader
   Three possible parameter validation scenarios exist for RSASSA-PSS
-3.3/3 Crypto.Pkix.verifies
+3.3/3 Crypto.Pkix.RsaUse.allowsPss
   The key is identified by the rsaEncryption algorithm identifier.
-3.3/4 Crypto.Pkix.verifies
+3.3/4 Crypto.Pkix.RsaUse.allowsPss
   In this case no parameter validation is needed.
-3.3/6 Crypto.Pkix.verifies
+3.3/6 Crypto.Pkix.RsaUse.allowsPss
   The key is identified by the id-RSASSA-PSS signature algorithm
-3.3/7 Crypto.Pkix.verifies
+3.3/7 Crypto.Pkix.RsaUse.allowsPss
   In this case no parameter validation is needed.
-3.3/9 Crypto.Pkix.verifies
+3.3/9 Crypto.Pkix.RsaUse.allowsPss
   The key is identified by the id-RSASSA-PSS signature algorithm identifier
 4/1 reader
   This section describes the conventions for using the RSAES-OAEP key
@@ -226,7 +226,7 @@
   Entities that use a certificate with a publicKeyAlgorithm value of
 4.1/2 Crypto.Pkix.publicKeyOf
   The parameters may be either absent or present when used as subject
-4.1/3 Crypto.Pkix.RsaUse.algorithm, Crypto.Pkix.oaepParametersOf
+4.1/3 Crypto.Cms.transportOf
   The parameters MUST be present when used in the algorithm identifier
 4.1/8 head
   The fields of type RSAES-OAEP-params have the following meanings:
@@ -258,7 +258,7 @@
   Although mfg1SHA1Identifier is defined as the default value for this
 4.1/27 Crypto.Pkix.oaepParametersOf
   The pSourceFunc field identifies the source (and possibly the value) of
-4.1/29 Crypto.Pkix.oaepParametersOf
+4.1/29 Crypto.Pkix.OaepParameters
   In this case, pHash in EME-OAEP contains the hash of a zero length
 4.1/30 Crypto.Pkix.oaepParametersOf
   Implementations MUST support a zero length P value.
@@ -314,11 +314,11 @@
   -- ============================ -- Basic object identifiers --
 6/8 Crypto.Pkix.publicKeyOf, Crypto.Pkix.wrongKey
   -- When rsaEncryption is used in an AlgorithmIdentifier the -- parameters
-6/10 Crypto.Pkix.oaepParametersOf
+6/10 Crypto.Pkix.publicKeyOf
   -- When id-RSAES-OAEP is used in an AlgorithmIdentifier, -- and the
 6/12 Crypto.Pkix.oaepParametersOf
   -- When id-pSpecified is used in an AlgorithmIdentifier the -- parameters
-6/14 Crypto.Pkix.pssParametersOf
+6/14 Crypto.Pkix.publicKeyOf
   -- When id-RSASSA-PSS is used in an AlgorithmIdentifier, and the --
 6/16 Crypto.Pkix.maskHashOf
   -- When id-mgf1 is used in an AlgorithmIdentifier the parameters -- MUST
@@ -408,7 +408,7 @@
   For this reason, the algorithm identifiers for these one-way hash
 8/35 Crypto.Rsa.pkcs1Verify, Crypto.Rsa.pssVerify
   Current implementations MUST support 1024-bit RSA public key sizes.
-8/36 Crypto.Rsa.pkcs1Verify, Crypto.Rsa.pssVerify
+8/36 Crypto.Pkix.maskedDigests
   Before the end of 2007, implementations SHOULD support RSA public key
 8/37 reader
   This requirement is intended to allow adequate time for users to deploy

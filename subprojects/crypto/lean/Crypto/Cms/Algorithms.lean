@@ -71,8 +71,10 @@ def idTripleDesWrap : List Nat := [1, 2, 840, 113549, 1, 9, 16, 3, 6]
 
 /-- The key wraps of AES: "[t]he OID gives the KEK key size, but does not make any statements as to the size of the wrapped AES CEK" (RFC 3565, 2.3.2); "one for each AES KEK size" with padding too (RFC 5649, 5; RFC 3394, 3); and ARIA's (RFC 5794, B). -/
 def keyWraps : List (List Nat × KeyWrap) :=
+  -- [RFC 3565: A/12]
   let aes (n : Nat) : List Nat := [2, 16, 840, 1, 101, 3, 4, 1, n]
   let aria (n : Nat) : List Nat := [1, 2, 410, 200046, 1, 1, n]
+  -- [RFC 3565: A/12]
   [(aes 5, .of .aes 16 false), (aes 25, .of .aes 24 false), (aes 45, .of .aes 32 false), (aes 8, .of .aes 16 true), (aes 28, .of .aes 24 true), (aes 48, .of .aes 32 true),
    (aria 40, .of .aria 16 false), (aria 41, .of .aria 24 false), (aria 42, .of .aria 32 false), (aria 43, .of .aria 16 true), (aria 44, .of .aria 24 true), (aria 45, .of .aria 32 true)]
 
@@ -83,6 +85,7 @@ def rc2WrapParameter : ByteArray := ⟨#[2, 1, 58]⟩
 (RFC 3211, 2.2), which "SHOULD NOT" be a stream cipher and is none here. [RFC 3211: B/11] -/
 def keyWrapOf (own : AlgorithmIdentifier) (rules : Rules := .basic) : Result KeyWrap := do
   if let some wrap := keyWraps.lookup own.algorithm then
+    -- [RFC 3565: 2.3.2/7; 2.4/7; 2.5/4]
     noParameters own "RFC 3565, 2.3.2"
     return wrap
   if own.algorithm = idTripleDesWrap then
@@ -109,12 +112,13 @@ def KeyWrap.identifier (own : KeyWrap) : Result AlgorithmIdentifier := do
   | .rc2 => return { algorithm := idRc2Wrap, parameters := some rc2WrapParameter }
   | .twice cipher => return { algorithm := idPasswordWrap, parameters := some (← writeAlgorithm (← cipher.identifier)) }
   | own => match keyWraps.find? (·.2 = own) with
+    -- [RFC 3565: 2.4/7; 2.5/4]
     | some (algorithm, _) => return { algorithm }
     | none => throw ⟨"RFC 3565, 2.3.2", "the cipher has no key wrap with a key of this length"⟩
 
 /-- How many octets the key has that wraps others: "Each key encryption algorithm requires a specific size key" (RFC 2631, 2.1.3), 192 bits for Triple DES and 128 for RC2 (2.1.4). -/
 def KeyWrap.keySize : KeyWrap → Nat
-  -- [RFC 2631: 2.1.4/1]
+  -- [RFC 2631: 2.1.4/1; RFC 3565: 2.3.1.1/2; 2.3.1.2/2]
   | .of _ size _ => size
   -- [RFC 2631: 2.1.3/3; 2.1.4/1; 2.1.6/2]
   | .tripleDes => 24
@@ -127,6 +131,7 @@ def KeyWrap.keySize : KeyWrap → Nat
 
 /-- A key under another one. What a wrap draws is `random`: nothing for AES and ARIA, a vector of 8 octets for Triple DES, a vector and the padding for RC2, and the padding alone for the double encryption. -/
 def KeyWrap.wrap (own : KeyWrap) (kek key random : ByteArray) : Option ByteArray := do
+  -- [RFC 3565: 2.3.2/8]
   guard (kek.size = own.keySize)
   match own with
   | .of cipher _ isPadded => if isPadded then KeyWrapPadded.wrap (← cipher.withKey kek) key else Crypto.KeyWrap.wrap (← cipher.withKey kek) key
@@ -174,9 +179,11 @@ inductive Transport where
 def transportOf (own : AlgorithmIdentifier) : Result Transport := do
   if own.algorithm = rsaEncryption then
     if own.parameters = some nullParameters then return .pkcs1 else throw ⟨"RFC 3370, 4.2.1", "the parameters have to be NULL"⟩
-  -- [RFC 5652: 6.2/6]
+  -- [RFC 5652: 6.2/6; RFC 3565: 2.2/10; 4.1/2]
   if own.algorithm = idRsaesOaep then
+    -- [RFC 4055: 4.1/3]
     let some parameters := own.parameters | throw ⟨"RFC 4055, 4.1", "the parameters have to be there"⟩
+    -- [RFC 3565: 2.2/10; 4.1/2]
     return .oaep (← oaepParametersOf parameters)
   -- [RFC 5652: 6.2/5, 6]
   lacks "key transport" own.algorithm
@@ -195,7 +202,9 @@ def Transport.encrypt (own : Transport) (key : PublicKey) (secret random : ByteA
   -- [RFC 3370: 4.2.1/1]
   | .pkcs1, .rsa .any key => Rsa.pkcs1Encrypt key secret random
   | .oaep parameters, key => do
+    -- [RFC 3565: 2.2/7]
     let (key, parameters) ← key.forOaep? (some parameters)
+    -- [RFC 3565: 2.2/8, 11]
     Rsa.oaepEncrypt key parameters.hash.hash (.mgf1 parameters.maskHash.hash) secret parameters.label random
   | _, _ => none
 
@@ -222,17 +231,17 @@ def keyMaterialModule : Thunk Spec := .mk fun _ => Spec.of (readModule "
 
 /-- OtherInfo for a block (RFC 2631, 2.1.2): the key wrap that the key is for, "a 32 bit number, represented in network byte order", what the sender has added to make the key another one each time, and "the length of the generated KEK, in bits". -/
 def otherInfo (wrap : List Nat) (counter : Nat) (partyA : Option ByteArray) (size : Nat) : Result ByteArray :=
-  -- [RFC 2631: 2.1.2/6 to 9, 12, 15; 2.1.6/5, 9; 2.1.7/6]
+  -- [RFC 2631: 2.1.2/6 to 9, 12, 15; 2.1.6/5, 9; 2.1.7/6; RFC 3565: 2.3.1.1/5; 2.3.1.2/6, 10]
   writeAs keyMaterialModule.get "KeyMaterial" "OtherInfo" (.components ([("keyInfo", .components [("algorithm", .arcs wrap), ("counter", .octets (ofNatBE 4 counter))])] ++
-    -- [RFC 2631: 2.1.2/17, 18, 21; 2.1.6/3; 2.1.7/3, 4]
+    -- [RFC 2631: 2.1.2/17, 18, 21; 2.1.6/3; 2.1.7/3, 4; RFC 3565: 2.3.1.1/3; 2.3.1.2/3, 4, 7, 11]
     (partyA.map fun own => ("partyAInfo", Val.octets own)).toList ++ [("suppPubInfo", .octets (ofNatBE 4 (8 * size)))]))
 
 /-- A key of so many octets from the secret that two sides have (RFC 2631, 2.1.2 and 2.1.3): "KM = H ( ZZ || OtherInfo)" for a counter from 1 on, with SHA-1; "[t]he KM blocks are concatenated left to right", and "[t]he KEK is generated by mapping the left n-most bytes of KM onto the
-key". DES doesn't read the parity bits, so that "parity adjusted" says nothing for what comes out. [RFC 2631: 2.1.6/1; 2.1.7/1] -/
+key". DES doesn't read the parity bits, so that "parity adjusted" says nothing for what comes out. [RFC 2631: 2.1.6/1; 2.1.7/1; RFC 3565: 2.3.1.1/1; 2.3.1.2/1] -/
 def keyMaterial (secret : ByteArray) (wrap : List Nat) (partyA : Option ByteArray) (size : Nat) : Result ByteArray := do
-  -- [RFC 2631: 2.1.2/3, 4, 16, 22; 2.1.3/3; 2.1.6/5, 7, 9, 11; 2.1.7/6, 8]
+  -- [RFC 2631: 2.1.2/3, 4, 16, 22; 2.1.3/3; 2.1.6/5, 7, 9, 11; 2.1.7/6, 8; RFC 3565: 2.3.1/1; 2.3.1.1/5, 7; 2.3.1.2/6, 7, 9 to 11, 13]
   let blocks ← (List.range ((size + 19) / 20)).mapM fun i => do return Hash.sha1.digest (secret ++ (← otherInfo wrap (i + 1) partyA size))
-  -- [RFC 2631: 2.1.2/23; 2.1.3/2, 4 to 6; 2.1.6/12; 2.1.7/9]
+  -- [RFC 2631: 2.1.2/23; 2.1.3/2, 4 to 6; 2.1.6/12; 2.1.7/9; RFC 3565: 2.3.1/1; 2.3.1.1/9; 2.3.1.2/15]
   return (blocks.foldl (· ++ ·) ByteArray.empty).extract 0 size
 
 /-! ## Digests and codes -/

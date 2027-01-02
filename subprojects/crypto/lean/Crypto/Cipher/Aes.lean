@@ -363,6 +363,7 @@ def roundsFor : (keyBytes : Nat) → Option Nat
 
 /-- AES-128, AES-192 or AES-256 under a key of 16, 24 or 32 bytes (5.1). -/
 def withKey (key : ByteArray) : Option BlockCipher :=
+  -- [RFC 3565: 1.1/14]
   (roundsFor key.size).map fun rounds =>
     let keys := expandKey key rounds
     let reversed := keys.reverse

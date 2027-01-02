@@ -15,11 +15,12 @@ open Crypto.Cms (SignedData SignerInfo Message signingCertificates signerIn sign
 
 /-! ## Whom a token is from -/
 
-/-- `id-kp-timeStamping`, which "identifies the KeyPurposeID having value id-kp-timeStamping" (RFC 3161, 2.3). -/
+/-- `id-kp-timeStamping`, which "identifies the KeyPurposeID having value id-kp-timeStamping" (RFC 3161, 2.3). [RFC 3161: 2.3/4] -/
 def idKpTimeStamping : List Nat := [1, 3, 6, 1, 5, 5, 7, 3, 8]
 
 /-- Whether a certificate is one of an authority: "The corresponding certificate MUST contain only one instance of the extended key usage field extension […] with KeyPurposeID having value: id-kp-timeStamping. This extension MUST be critical" (RFC 3161, 2.3), for the key is "reserved specifically for that purpose". -/
 def isForStamping (own : Pkix.Certificate) : Result Unit := do
+  -- [RFC 3161: 2.1/11]
   if own.extKeyUsage ≠ some [idKpTimeStamping] then throw ⟨"RFC 3161, 2.3", "the certificate isn't for time stamps alone"⟩
   if !own.all.any fun one => one.id = [2, 5, 29, 37] && one.isCritical then throw ⟨"RFC 3161, 2.3", "what the certificate is for isn't critical"⟩
 
@@ -27,8 +28,10 @@ def isForStamping (own : Pkix.Certificate) : Result Unit := do
 "[t]he requester SHALL verify that the TimeStampToken contains the correct certificate identifier of the TSA" (RFC 3161, 2.2). `others` are certificates beside those of the token. If "the tsa field" is there, "it MUST correspond to one of the subject names included in the certificate that is to be used to verify the token" (RFC 5816, 2.2.2). -/
 def Token.signer (own : Token) (others : List Pkix.Certificate := []) (rule : SignatureRule := {}) (prepare : Preparation := asciiOnly) : Result Pkix.Certificate := do
   let [signer] := own.signed.signers | throw ⟨"RFC 5816, 2.2.1", "a token has one signature, that of its authority"⟩
+  -- [RFC 3161: 2.4.2/39]
   if (← signingCertificates signer).isEmpty then throw ⟨"RFC 5816, 2.2.1", "the token doesn't say by which certificate it is signed"⟩
   let all := (← own.signed.material.x509) ++ others
+  -- [RFC 3161: 2.2/5; 2.4.2/87]
   let certificate ← signerIn signer all prepare
   isForStamping certificate
   signer.verify (some own.signed.content.type) own.content (← Cms.keyOf certificate all prepare) rule
@@ -68,17 +71,22 @@ def Response.accept (own : Response) (request : Request) (others : List Pkix.Cer
   let some token := own.token | throw ⟨"RFC 3161, 2.4.2", s!"there is no stamp: {" ".intercalate (own.failures.map fun one => (reprStr one).splitOn "." |>.getLast!)}"⟩
   let token ← Token.read token
   if let some fault := token.wrong? rule then throw fault
+  -- [RFC 3161: 2.2/5; 2.4.2/41; C/39]
   if !token.info.imprint.same request.imprint then throw ⟨"RFC 3161, 2.2", "the stamp is of other data"⟩
   let _ ← token.info.imprint.hash
+  -- [RFC 3161: 2.4.2/49]
   if request.policy.any (· ≠ token.info.policy) then throw ⟨"RFC 3161, 2.4.2", "the stamp is of another policy than the one that was asked for"⟩
+  -- [RFC 3161: 2.4.1/15; 2.4.2/43, 83, 84; 4/33; C/41]
   if request.nonce.isSome && token.info.nonce ≠ request.nonce then throw ⟨"RFC 3161, 2.4.1", "the answer has another nonce than the request"⟩
   if let some (now, most) := rule.clock then
     if (token.info.time.second - now).natAbs > most then throw ⟨"RFC 3161, 2.2", "the stamp is of another time than now"⟩
   let has := token.signed.material.certificates.isSome
   if request.wantsCertificate && !has then throw ⟨"RFC 3161, 2.4.1", "the certificate that was asked for isn't there"⟩
   if !request.wantsCertificate && has then throw ⟨"RFC 3161, 2.4.1", "the token has certificates that nobody asked for"⟩
+  -- [RFC 3161: B/12]
   let certificate ← token.signer others rule.signatures rule.prepare
   -- "[T]he TSA's public key certificate that is referenced by the ESSCertID identifier inside a SigningCertificate attribute in the response MUST be provided by the TSA in the certificates field" (2.4.1).
+  -- [RFC 3161: 2.4.1/18, 19]
   if request.wantsCertificate && !(← token.signed.material.x509).any (·.encoded = certificate.encoded) then throw ⟨"RFC 3161, 2.4.1", "the token has other certificates than the one that was asked for"⟩
   return (token, certificate)
 
@@ -88,6 +96,7 @@ def Response.accept (own : Response) (request : Request) (others : List Pkix.Cer
 then all the tokens that have been signed with the corresponding key SHALL be considered as invalid" (item 1); and after `keyCompromise` "[a]ny token signed by the TSA using that private key cannot be trusted anymore" (item 2), nor one below a CA whose key is compromised. What comes after `at_` doesn't count. -/
 def whenFor (stamp : Moment) (at_ : When) : When :=
   { at_ with counts := fun since reason => at_.counts since reason && match reason with
+      -- [RFC 3161: 4/13]
       | none | some .keyCompromise | some .cACompromise => true
       | some _ => since ≤ stamp }
 
@@ -104,14 +113,17 @@ def Token.provenTime (own : Token) (evidence : Evidence) (at_ : When) (rule : Cl
 /-- The time that a token proves for some data, if it does: the token covers them, and it is worth something (`provenTime`). -/
 def Token.time (own : Token) (data : ByteArray) (evidence : Evidence) (at_ : When) (rule : ClientRule := {}) : Result Moment := do
   own.covers data
+  -- [RFC 3161: 2.2/9]
   own.provenTime evidence at_ rule
 
 /-- The stamps on a signature, in its unsigned attributes `id-aa-timeStampToken`, each of which has one TimeStampToken: "A sensible place to store a time-stamp is in a [CMS] structure as an unsigned attribute" (RFC 3161, A). A signature can have several. [EN 319 122-1: 5.3/6] -/
 def stampsOn (own : SignerInfo) : List (Result Token) :=
+  -- [RFC 3161: A/7]
   ((own.unsignedAttributes.getD []).filter (·.type = idTimeStampToken)).flatMap fun one => one.values.map Token.read
 
 /-- The earliest time that the stamps on a signature prove for it: "The value of messageImprint field within TimeStampToken shall be a hash of the value of signature field within SignerInfo for the signedData being time-stamped" (RFC 3161, A). None where none of them counts. [EN 319 122-1: 5.3/3, 11] -/
 def provenTime? (own : SignerInfo) (evidence : Evidence) (at_ : When) (rule : ClientRule := {}) : Option Moment :=
+  -- [RFC 3161: B/10]
   let times := (stampsOn own).filterMap fun one => (one >>= fun token => token.time own.signature evidence at_ rule).toOption
   times.foldl (fun best one => some (best.elim one (min one))) none
 
@@ -126,27 +138,34 @@ structure Valid where
 /-- Whether a signature of CMS counts at a time of its own, by the technique of RFC 3161, B: its stamps are verified and apply to it (steps B 1 and 2), its signer's certificate is found (3), by the attributes that name it if there are any, the signature is right by that one's key, and the certificate held at the time of the stamp and wasn't revoked by then (4 to 6): "If all these conditions are
 successful, then the digital signature shall be declared as valid." Without a stamp that counts the time is `at_`. A stamp counts that proves an earlier time than `at_`, which is itself one that is proven where something later has been stamped. `type` is the content's. -/
 def validate (own : SignerInfo) (type : Option (List Nat)) (content : ByteArray) (evidence : Evidence) (at_ : When) (rule : ClientRule := {}) (path : PathRule := {}) : Result Valid := do
+  -- [RFC 5035: 2/12, 21; RFC 3161: B/16]
   let certificate ← signerIn own evidence.certificates rule.prepare
+  -- [RFC 5035: 2/12, 18, 21]
   own.verify type content (← Cms.keyOf certificate evidence.certificates rule.prepare) rule.signatures
   let named ← signingCertificates own
   let path := { path with lacks? := fun all => (path.lacks? all).orElse fun _ => Cms.missingIn named evidence.certificates evidence.attributeCertificates rule.prepare false all }
+  -- [RFC 3161: B/14, 15]
   let proven := provenTime? own evidence at_ rule
+  -- [RFC 3161: B/2, 15, 17 to 19]
   let path ← evidence.path (proven.elim at_ fun time => { When.stamped time with regardsInvalidity := at_.regardsInvalidity }) certificate path (Cms.policiesOf named)
   return { certificate, time := proven.getD at_.time, isStamped := proven.isSome, path }
 
 /-- A signature with one more stamp on it. -/
 def stamped (own : SignerInfo) (token : ByteArray) : SignerInfo :=
+  -- [RFC 3161: B/11]
   { own with unsignedAttributes := some (own.unsignedAttributes.getD [] ++ [{ type := idTimeStampToken, values := [token] }]) }
 
 /-- Between which times a token was made, in microseconds: "By adding the accuracy value to the GeneralizedTime, an upper limit of the time at which the time-stamp token has been created by the TSA can be obtained. In the same way, by subtracting the accuracy to the GeneralizedTime, a lower limit" (RFC 3161, 2.4.2). An accuracy that is not there "may be available through other means,
 e.g., the TSAPolicyId", which is `other`. -/
 def TstInfo.bounds? (own : TstInfo) (other : TstInfo → Option Accuracy := fun _ => none) : Option (Int × Int) :=
+  -- [RFC 3161: 2.4.2/77]
   (own.accuracy.or (other own)).map fun accuracy => (own.time.micros - accuracy, own.time.micros + accuracy)
 
 /-- Which of two stamps is earlier, where that can be said. Of one authority, and where "the ordering field is present and set to true", they "can always be ordered based on the genTime field"; otherwise "only […] when the difference between the genTime of the first time-stamp token and the genTime of the second time-stamp token is greater than the sum of the accuracies"
 (RFC 3161, 2.4.2). -/
 def TstInfo.isBefore? (own second : TstInfo) (isSameAuthority : Bool) (other : TstInfo → Option Accuracy := fun _ => none) : Option Bool :=
   let (a, b) := (own.time.micros, second.time.micros)
+  -- [RFC 3161: 2.4.2/80]
   if isSameAuthority && own.isOrdered && second.isOrdered && a ≠ b then some (a < b)
   else do
     let (first, last) := (← own.bounds? other, ← second.bounds? other)
@@ -162,25 +181,28 @@ def Window.at_ (own : Window) (now : Moment) : List (Moment × Imprint) := own.s
 
 /-- Something more to be sent, or none for the same hash again: "If the same hash value is present more than once within a time window, the requester may either use a nonce, or wait until the time window has moved" (RFC 3161, 4, item 6). -/
 def Window.add (own : Window) (now : Moment) (imprint : Imprint) : Option Window :=
+  -- [RFC 3161: 4/36]
   if (own.at_ now).any (·.2.same imprint) then none else some { own with sent := (now, imprint) :: own.at_ now }
 
 /-- Whether a token is an answer to what is in the window: "the requester ensures both that the time of the response is within the time window and that there is only one occurrence of the hash value in that time window" (RFC 3161, 4, item 6). -/
 def Window.takes (own : Window) (now : Moment) (token : Token) : Bool :=
   let time := token.info.time.second
+  -- [RFC 3161: 4/35]
   now ≤ time + own.length && time ≤ now && ((own.at_ now).filter (·.2.same token.info.imprint)).length = 1
 
 /-! ## An authority -/
 
 /-- A Time Stamping Authority (RFC 3161, 2.1). -/
 structure Authority where
-  /-- "REQUIRED: […] to sign each time-stamp token using a key generated exclusively for this purpose and have this property of the key indicated on the corresponding certificate." -/
+  /-- "REQUIRED: […] to sign each time-stamp token using a key generated exclusively for this purpose and have this property of the key indicated on the corresponding certificate." [RFC 3161: 2.3/1] -/
   certificate : Pkix.Certificate
+  /-- [RFC 3161: 2.3/1] -/
   key : PrivateKey
   digestAlgorithm : AlgorithmIdentifier
   signatureAlgorithm : AlgorithmIdentifier
-  /-- "[A]n identifier to uniquely indicate the security policy under which the token was created": the first is the one of a request that names none. -/
+  /-- "[A]n identifier to uniquely indicate the security policy under which the token was created": the first is the one of a request that names none. [RFC 3161: 2.1/6] -/
   policies : List (List Nat)
-  /-- The hash functions that it takes: "If the TSA does not recognize the hash algorithm or knows that the hash algorithm is weak […], then the TSA SHOULD refuse" (2.4.1). -/
+  /-- The hash functions that it takes: "If the TSA does not recognize the hash algorithm or knows that the hash algorithm is weak […], then the TSA SHOULD refuse" (2.4.1). [RFC 3161: 2.4.1/8 to 10] -/
   hashes : List Rsa.DigestAlgorithm := [.sha256, .sha384, .sha512, .sha512_256, .sha3_256, .sha3_384, .sha3_512]
   accuracy : Option Accuracy := none
   isOrdered : Bool := false
@@ -197,6 +219,7 @@ def refuse (why : Failure) (text : String) : Response := { status := .rejection,
 def Authority.token (own : Authority) (request : Request) (policy : List Nat) (extensions : List Extension) (time : StampTime) (serial : Int) (random : ByteArray := .empty) : Result ByteArray := do
   isForStamping own.certificate
   let info : TstInfo := {
+    -- [RFC 3161: 2.4.2/41, 53; C/39]
     policy, imprint := request.imprint, serial, time, accuracy := own.accuracy, isOrdered := own.isOrdered, nonce := request.nonce
     authority := if own.namesItself then some (.directory own.certificate.subject) else none, extensions := if extensions.isEmpty then none else some extensions }
   let hash ← Cms.messageDigestOf own.digestAlgorithm
@@ -207,21 +230,34 @@ def Authority.token (own : Authority) (request : Request) (policy : List Nat) (e
   (Message.signed (← SignedData.make (← info.write) [signer] idTstInfo (material := material))).write
 
 /-- The answer to a request (RFC 3161, 2.1, 2.4.1 and 2.4.2): "to produce a time-stamp token upon receiving a valid request from the requester, when it is possible", and otherwise the reason why not. A request that can't be decoded has the wrong format; one whose digest has another length than its hash function has it as well; an unknown or weak hash function is `badAlg`; a policy that
-the authority hasn't is `unacceptedPolicy`; and "[i]f an extension, whether it is marked critical or not critical, is used by a requester but is not recognized by a time-stamping server, the server SHALL not issue a token and SHALL return a failure (unacceptedExtension)". Without a time there is none (`timeNotAvailable`). -/
+the authority hasn't is `unacceptedPolicy`; and "[i]f an extension, whether it is marked critical or not critical, is used by a requester but is not recognized by a time-stamping server, the server SHALL not issue a token and SHALL return a failure (unacceptedExtension)". Without a time there is none (`timeNotAvailable`). [RFC 3161: 2/2] -/
 def Authority.answer (own : Authority) (request : ByteArray) (time : Option StampTime) (serial : Int) (random : ByteArray := .empty) : Response := match Request.read request with
+  -- [RFC 3161: 2/2; 2.4.2/26]
   | .error _ => refuse .badDataFormat "the request can't be read"
   | .ok request =>
+    -- [RFC 3161: 2.4.2/26]
     if request.version ≠ 1 then refuse .badRequest "the request is of another version"
+    -- [RFC 3161: 2.1/8; 2.4.2/26]
     else if !own.hashes.any (·.oid = request.imprint.algorithm.algorithm) then refuse .badAlg "the hash function doesn't count here"
+    -- [RFC 3161: 2.1/8; 2.4.2/26]
     else if request.imprint.hash.toOption.isNone then refuse .badDataFormat "messageImprint field is not correctly formatted"
+    -- [RFC 3161: 2.4.2/49]
     else match (match request.policy with | some one => own.policies.find? (· = one) | none => own.policies.head?) with
+      -- [RFC 3161: 2.4.2/26, 49]
       | none => refuse .unacceptedPolicy "the policy is none of this authority's"
+      -- [RFC 3161: 2.1/12; 2.4.1/23]
       | some policy => match (request.extensions.getD []).mapM own.extension? with
+        -- [RFC 3161: 2.1/12, 13; 2.4.1/23; 2.4.2/26]
         | none => refuse .unacceptedExtension "nobody here knows an extension of the request"
+        -- [RFC 3161: 2.1/2]
         | some extensions => match time with
+          -- [RFC 3161: 2.4.2/26]
           | none => refuse .timeNotAvailable "there is no time"
+          -- [RFC 3161: 2.1/2, 3; 2.4.2/55]
           | some time => match own.token request policy extensions time serial random with
+            -- [RFC 3161: 2.2/2; 2.4.2/13]
             | .ok token => { status := .granted, token := some token }
+            -- [RFC 3161: 2.2/2; 2.4.2/13, 26]
             | .error _ => refuse .systemFailure "the token can't be signed"
 
 end Crypto.Tsp

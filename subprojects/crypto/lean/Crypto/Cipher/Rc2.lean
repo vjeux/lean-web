@@ -24,11 +24,16 @@ def backwards (t8 : Nat) : (n : Nat) → List UInt8 → List UInt8
 
 /-- The expanded key K[0] to K[63] (2), of which `bits`, T1, count. The step between the two loops leaves that many of the last bytes. -/
 def expand (key : ByteArray) (bits : Nat) : Array UInt16 :=
+  -- [RFC 2268: 2/11, 15]
   let t8 := (bits + 7) / 8
+  -- [RFC 2268: 2/15, 18]
   let mask : UInt8 := (255 % 2 ^ (8 + bits - 8 * t8)).toUInt8
+  -- [RFC 2268: 2/4, 14]
   let l := lengthen key.size (128 - key.size) key
+  -- [RFC 2268: 2/31]
   let last := (l.extract (128 - t8) 128).toList
   let all := (backwards t8 (128 - t8) (pi (last.headD 0 &&& mask) :: last.drop 1)).toArray
+  -- [RFC 2268: 2/3, 6; 3.5/6; 4.5/6]
   Array.ofFn fun i : Fin 64 => all[2 * i.val]!.toUInt16 + 256 * all[2 * i.val + 1]!.toUInt16
 
 /-- The words R[0] to R[3], from the one that is changed next on. Every step puts the word that it changes behind the others, so that after four of them each is at its own place again. -/
@@ -36,35 +41,42 @@ structure State where
   (a b c d : UInt16)
 deriving DecidableEq
 
-/-- A word of 16 bits rotated to the left: `rol` (3). -/
+/-- A word of 16 bits rotated to the left: `rol` (3). [RFC 2268: 3/2] -/
 def rol (x : UInt16) (n : Nat) : UInt16 := ⟨x.toBitVec.rotateLeft n⟩
-/-- And to the right: `ror` (4). -/
+/-- And to the right: `ror` (4). [RFC 2268: 4/3] -/
 def ror (x : UInt16) (n : Nat) : UInt16 := ⟨x.toBitVec.rotateRight n⟩
 
-/-- A step: to mix a word up with the next one of the key and then rotate it by so many places (3.1), or to mash it (3.3). -/
+/-- A step: to mix a word up with the next one of the key and then rotate it by so many places (3.1), or to mash it (3.3). [RFC 2268: 3/1] -/
 inductive Step where
+  /-- [RFC 2268: 3/1] -/
   | mix (k : UInt16) (places : Nat)
+  /-- [RFC 2268: 3/1] -/
   | mash
 
 /-- What is added to a word R[i]: with b, c and d for R[i-3], R[i-2] and R[i-1] (3.1, 3.3). -/
 def Step.addend (keys : Array UInt16) (b c d : UInt16) : Step → UInt16
+  -- [RFC 2268: 3.1/4 to 6]
   | .mix k _ => k + (d &&& c) + (~~~d &&& b)
+  -- [RFC 2268: 3.3/3, 4; 4.3/4]
   | .mash => keys[(d &&& 63).toNat]!
 
 def Step.places : Step → Nat
   | .mix _ places => places
   | .mash => 0
 
-/-- "Mix up R[i]" and "Mash R[i]" (3.1, 3.3). -/
+/-- "Mix up R[i]" and "Mash R[i]" (3.1, 3.3). [RFC 2268: 3.1/4, 5, 7; 3.3/3] -/
 def Step.apply (keys : Array UInt16) (s : State) (step : Step) : State := ⟨s.b, s.c, s.d, rol (s.a + step.addend keys s.b s.c s.d) step.places⟩
 
-/-- "R-Mix up R[i]" and "R-Mash R[i]" (4.1, 4.3), which undo them. -/
+/-- "R-Mix up R[i]" and "R-Mash R[i]" (4.1, 4.3), which undo them. [RFC 2268: 4/1, 2; 4.1/3, 5 to 7; 4.3/3, 4] -/
 def Step.undo (keys : Array UInt16) (s : State) (step : Step) : State := ⟨ror s.d step.places - step.addend keys s.a s.b s.c, s.a, s.b, s.c⟩
 
 /-- The whole of an encryption (3.5): five mixing rounds, a mashing one, six, one and five. A round changes each of the words once, and a mixing one takes the next four words of the key and rotates by 1, 2, 3 and 5. -/
 def steps (keys : Array UInt16) : List Step :=
+  -- [RFC 2268: 3.1/8; 3.2/2; 3.5/2, 8]
   let mixing := fun (from_ rounds : Nat) => (List.range rounds).flatMap fun r => [1, 2, 3, 5].zipIdx.map fun (places, i) => Step.mix keys[4 * (from_ + r) + i]! places
+  -- [RFC 2268: 3.4/2]
   let mashing := List.replicate 4 Step.mash
+  -- [RFC 2268: 3.5/1, 10, 12, 14, 16, 18]
   mixing 0 5 ++ mashing ++ mixing 5 6 ++ mashing ++ mixing 11 5
 
 /-- A word with its two bytes in the other order. -/
@@ -150,8 +162,11 @@ theorem toBlock_ofBlock (w : UInt64) : (State.ofBlock w).toBlock = w := by
 /-- The cipher under an expanded key. -/
 def cipher (keys : Array UInt16) : CipherOn UInt64 :=
   let all := steps keys
+  -- [RFC 2268: 4.1/4; 4.2/2; 4.4/2; 4.5/2, 8, 10, 12, 14, 16, 18]
   let back := all.reverse
+  -- [RFC 2268: 3.5/4]
   { encrypt := fun w => (all.foldl (Step.apply keys) (.ofBlock w)).toBlock
+    -- [RFC 2268: 4.5/1, 4]
     decrypt := fun w => (back.foldl (Step.undo keys) (.ofBlock w)).toBlock
     decrypt_encrypt := fun w => by rw [ofBlock_toBlock, foldl_reverse (undo_apply keys), toBlock_ofBlock]
     encrypt_decrypt := fun w => by
@@ -166,6 +181,7 @@ def withKey (key : ByteArray) (bits : Nat := 8 * key.size) : Option (CipherOn UI
 
 /-- The number of effective key bits that a version number says (6): by the table below 256, and itself from there to 1,024. [RFC 3370: 4.3.2/9, 10; 5.2/6, 7] -/
 def bitsOfVersion (version : Nat) : Option Nat :=
+  -- [RFC 2268: 6/7; erratum 465]
   if version < 256 then (Gen.versions.toList.idxOf? version.toUInt8).filter (1 ≤ ·) else if version ≤ 1024 then some version else none
 
 /-- The version number for so many bits (6): "If the number EKB of effective key bits is in the range 1-255, then the version number is given by Table[EKB]", and "in the range 256-1024, then the version number is simply EKB". [RFC 3370: 4.3.2/9, 10; 5.2/6, 7] -/

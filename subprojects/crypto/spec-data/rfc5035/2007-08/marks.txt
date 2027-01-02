@@ -48,7 +48,7 @@
   Four cases exist that need to be taken into account when using this
 2/12 Crypto.Cms.signerAmong, Crypto.Tsp.validate
   Signature validates and the hashes match: This is the success case.
-2/14 Crypto.Cms.signerAmong, Crypto.Tsp.validate
+2/14 Crypto.Cms.signerAmong, Crypto.Cms.signerIn
   Signature validates and the hashes do not match: In this case, the
 2/18 Crypto.Cms.signerAmong, Crypto.Tsp.validate
   Signature fails validation and the hashes match: In this case, it can be
@@ -58,23 +58,29 @@
   Signature fails validation and the hashes do not match: In this case, it
 2/22 Crypto.Cms.signerAmong, Crypto.Tsp.validate
   Applications should attempt a search for a different certificate that
+3/1 head
+  Version 2'
 3/2 head
   5.4.1 Signing Certificate Attribute Definition Version 2
 3/3 reader
   The signing certificate attribute is designed to prevent the simple
 3/4 head
   SigningCertificateV2 is identified by the OID:
+3/5 Crypto.Cms.idSigningCertificateV2
+  id-aa-signingCertificateV2 OBJECT IDENTIFIER ::= { iso(1) member-body(2)
 3/6 head
   The attribute has the ASN.1 definition:
+3/7 Crypto.Cms.SigningCertificate
+  SigningCertificateV2 ::= SEQUENCE { certs SEQUENCE OF ESSCertIDv2,
 3/8 Crypto.Cms.SigningCertificate
   certs contains the list of certificates that are to be used in validating
 3/10 Crypto.Cms.CertificateId.of
   The encoding of the ESSCertIDv2 for this certificate SHOULD include the
 3/11 Crypto.Cms.CertificateId.of
   If other constraints ensure that issuerAndSerialNumber will be present in
-3/12 Crypto.Cms.signerAmong
+3/12 Crypto.Cms.SignedData.verify
   The certificate identified is used during the signature verification
-3/13 Crypto.Cms.signerAmong
+3/13 Crypto.Cms.signerIn
   If the hash of the certificate does not match the certificate used to
 3/15 reader
   Certificates can be either attribute certificates (limiting
@@ -94,6 +100,8 @@
   There MUST NOT be zero or multiple instances of AttributeValue present in
 4/1 head
   Insert the following text as a new section.
+4/2 head
+  5.4.1.1 Certificate Identification Version 2
 4/3 reader
   The best way to identify certificates is an often-discussed issue.
 4/4 reader
@@ -124,6 +132,12 @@
   For this reason, these certificates SHOULD be identified by the
 4/18 head
   This document defines a certificate identifier as:
+4/19 Crypto.Cms.CertificateId
+  ESSCertIDv2 ::= SEQUENCE { hashAlgorithm AlgorithmIdentifier DEFAULT
+4/20 Crypto.Cms.CertificateId
+  Hash ::= OCTET STRING
+4/21 Crypto.Cms.CertificateId, Crypto.Cms.issuerSerialOf
+  IssuerSerial ::= SEQUENCE { issuer GeneralNames, serialNumber
 4/22 head
   The fields of ESSCertIDv2 are defined as follows:
 4/23 Crypto.Cms.CertificateId.isOf
@@ -142,6 +156,8 @@
   For attribute certificates, the issuer MUST contain the issuer name field
 4/31 Crypto.Cms.CertificateId.of
   serialNumber holds the serial number that uniquely identifies the
+5/1 head
+  Version 1'
 5/2 head
   (Note: This section does not present new material.
 5/3 head
@@ -154,13 +170,17 @@
   The signing certificate attribute is designed to prevent the simple
 5/7 head
   The definition of SigningCertificate is
+5/8 Crypto.Cms.SigningCertificate
+  SigningCertificate ::= SEQUENCE { certs SEQUENCE OF ESSCertID, policies
+5/9 Crypto.Cms.idSigningCertificate
+  id-aa-signingCertificate OBJECT IDENTIFIER ::= { iso(1) member-body(2)
 5/11 Crypto.Cms.CertificateId.of
   The encoding of the ESSCertID for this certificate SHOULD include the
 5/12 Crypto.Cms.CertificateId.of
   If other constraints ensure that issuerAndSerialNumber will be present in
-5/13 Crypto.Cms.signerAmong
+5/13 Crypto.Cms.SignedData.verify
   The certificate identified is used during the signature verification
-5/14 Crypto.Cms.signerAmong
+5/14 Crypto.Cms.signerIn
   If the hash of the certificate does not match the certificate used to
 5/15 Crypto.Cms.missingIn
   If more than one certificate is present in the sequence of ESSCertIDs,
@@ -186,14 +206,20 @@
   (Note: This section does not present new material.
 6/2 head
   This section contains the original contents of Section 5.4 in [ESS],
+6/3 head
+  Delete old Section 5.4.1
 6/4 head
   Insert the following as new text
+6/5 head
+  5.4.2.1 Certificate Identification Version 1
 6/6 Crypto.Cms.CertificateId
   Certificates are uniquely identified using the information in the
 6/7 reader
   Discussion can be found in Section 5.4.1.1.
 6/8 head
   This document defines a certificate identifier as:
+6/9 Crypto.Cms.CertificateId, Crypto.Cms.SigningCertificate.read
+  ESSCertID ::= SEQUENCE { certHash Hash, issuerSerial IssuerSerial
 6/10 head
   The fields of ESSCertID are defined as follows:
 6/11 Crypto.Cms.CertificateId.isOf

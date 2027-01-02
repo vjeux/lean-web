@@ -46,7 +46,7 @@
   This section describes one-way hash functions and digital signature
 2/3 Crypto.Pkix.publicKeyOf, Crypto.Pkix.signatureAlgorithmOf
   Conforming CAs and applications MUST, at a minimum, support digital
-2/4 Crypto.Pkix.publicKeyOf, Crypto.Pkix.signatureAlgorithmOf
+2/4 reader
   When using any of the algorithms identified in this specification,
 2.1/1 reader
   This section identifies one-way hash functions for use in the Internet
@@ -224,6 +224,8 @@
   digitalSignature; nonRepudiation; keyEncipherment; and dataEncipherment.
 2.3.1/14 Crypto.Pkix.usesOf
   If the keyUsage extension is present in a CA or CRL issuer certificate
+2.3.1/15 Crypto.Pkix.usesOf
+  digitalSignature; nonRepudiation;
 2.3.1/16 Crypto.Pkix.usesOf
   keyEncipherment; dataEncipherment; keyCertSign; and cRLSign.
 2.3.1/17 Crypto.Pkix.wrongUses
@@ -256,6 +258,8 @@
   DSAPublicKey ::= INTEGER -- public key, Y
 2.3.2/15 Crypto.Pkix.usesOf
   If the keyUsage extension is present in an end entity certificate which
+2.3.2/16 Crypto.Pkix.usesOf
+  digitalSignature; nonRepudiation;
 2.3.2/17 Crypto.Pkix.usesOf
   If the keyUsage extension is present in a CA or CRL issuer certificate
 2.3.2/18 Crypto.Pkix.usesOf
@@ -376,11 +380,11 @@
   version specifies the version number of the elliptic curve parameters.
 2.3.5/33 Crypto.Pkix.writtenDomain
   It MUST have the value 1 (ecpVer1).
-2.3.5/34 Crypto.Pkix.fieldOf
+2.3.5/34 Crypto.Pkix.writtenDomain
   fieldID identifies the finite field over which the elliptic curve is
 2.3.5/35 Crypto.Pkix.fieldOf
   Finite fields are represented by values of the parameterized type
-2.3.5/36 Crypto.Pkix.fieldOf
+2.3.5/36 reader
   Additional detail regarding fieldID is provided below.
 2.3.5/37 Crypto.Pkix.writtenDomain
   curve specifies the coefficients a and b of the elliptic curve E. Each
@@ -442,7 +446,7 @@
   If the keyUsage extension is present in a CA or CRL issuer certificate
 2.3.5/79 Crypto.Pkix.usesOf
   digitalSignature; nonRepudiation; and keyAgreement.
-2.3.5/80 Crypto.Pkix.usesOf
+2.3.5/80 Crypto.Pkix.wrongUses
   If the keyAgreement value is present, either of the following values MAY
 2.3.5/81 Crypto.Pkix.usesOf
   encipherOnly; and decipherOnly.
@@ -452,7 +456,7 @@
   If the keyUsage extension is present in a CA certificate which conveys an
 2.3.5/84 Crypto.Pkix.usesOf
   digitalSignature; nonRepudiation; keyAgreement; keyCertSign; and cRLSign.
-2.3.5/85 Crypto.Pkix.usesOf
+2.3.5/85 Crypto.Pkix.wrongUses
   As above, if the keyUsage extension asserts keyAgreement then it MAY
 2.3.5/86 Crypto.Pkix.wrongUses
   However, this specification RECOMMENDS that if keyCertSign or cRLSign is

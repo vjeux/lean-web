@@ -35,6 +35,7 @@ def PasswordCipher.keyLength : PasswordCipher → Nat
   | .desEde3 => 24
 
 @[inherit_doc PasswordCipher.keyLength] def PasswordCipher.ivLength : PasswordCipher → Nat
+  -- [RFC 3565: 4.1/7]
   | .of128 .. => 16
   | .desEde3 => 8
 
@@ -44,10 +45,11 @@ def idSm4 : List Nat := [1, 2, 156, 10197, 1, 104]
 /-- The encryption schemes by their identifiers: AES-CBC-Pad with keys of 16, 24 and 32 octets (RFC 8018, B.2.5), DES-EDE3-CBC-Pad (RFC 8018, B.2.2), Camellia (RFC 3713, 3), ARIA (RFC 5794, B) and SM4.
 PBES2's set of them is open, and OpenSSL, and so Node, has the last three in it. DES and RC2 (RFC 8018, B.2.1 and B.2.3) have a place of their own in `ContentCipher`, and the scheme with RC5 is out of scope (spec 063 DEC-3). -/
 def passwordCiphers : List (List Nat × PasswordCipher) :=
+  -- [RFC 3565: 4.1/5; A/6, 8]
   let aes (n : Nat) : List Nat := [2, 16, 840, 1, 101, 3, 4, 1, n]
   let camellia (n : Nat) : List Nat := [1, 2, 392, 200011, 61, 1, 1, 1, n]
   let aria (n : Nat) : List Nat := [1, 2, 410, 200046, 1, 1, n]
-  -- [RFC 3211: 2.2/9; RFC 3370: 5.1/5, 7; 7/18]
+  -- [RFC 3211: 2.2/9; RFC 3370: 5.1/5, 7; 7/18; RFC 3565: 3/9; 4.1/3, 5; A/8]
   [(aes 2, .of128 .aes 16), (aes 22, .of128 .aes 24), (aes 42, .of128 .aes 32), ([1, 2, 840, 113549, 3, 7], .desEde3),
    (camellia 2, .of128 .camellia 16), (camellia 3, .of128 .camellia 24), (camellia 4, .of128 .camellia 32), (aria 2, .of128 .aria 16), (aria 7, .of128 .aria 24), (aria 12, .of128 .aria 32),
    (idSm4 ++ [2], .of128 .sm4 16)]
@@ -96,11 +98,13 @@ deriving DecidableEq
 /-- RC2's parameters: its version number, which says in how many bits the keys can differ, and the vector (RFC 3370, 5.2; RFC 8018, B.2.3). "If RC2-CBC is being performed with 32 effective key bits, the parameters should be supplied as a simple IV" (RFC 2268, 6), and "[i]f the
 rc2ParameterVersion field is omitted, the "effective key bits" defaults to 32" (RFC 8018, B.2.3). -/
 def rc2Of (parameters : ByteArray) (rules : Rules) : Result (Nat × ByteArray) := do
+  -- [RFC 2268: 6/14]
   if let .ok iv := octetsIn parameters rules then return (32, iv)
   -- [RFC 3370: 5.2/4]
   let value ← readPassword "RC2-CBC-Parameter" parameters rules
   -- [RFC 3370: 5.2/5; 7/37]
   let bits ← match ← optional value "rc2ParameterVersion" natural with
+    -- [RFC 2268: 6/14]
     | none => pure 32
     | some version => match Rc2.bitsOfVersion version with
       | some bits => pure bits
@@ -121,8 +125,9 @@ def contentCipherOf (own : AlgorithmIdentifier) (rules : Rules := .basic) : Resu
     let (bits, iv) ← rc2Of (← parameters) rules
     return .rc2 bits (← vector 8 iv)
   if own.algorithm = idDesCbc then return .des (← vector 8 (← octetsIn (← parameters) rules))
+  -- [RFC 3565: 2.1/7, 8]
   match passwordCiphers.lookup own.algorithm with
-  -- [RFC 3370: 5.1/9, 10; 7/35, 36]
+  -- [RFC 3370: 5.1/9, 10; 7/35, 36; RFC 3565: 4.1/7; A/10]
   | some cipher => return .of cipher (← vector cipher.ivLength (← octetsIn (← parameters) rules))
   | none => lacks "cipher" own.algorithm
 

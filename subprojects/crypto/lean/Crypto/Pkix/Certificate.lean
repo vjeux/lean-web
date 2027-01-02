@@ -336,6 +336,7 @@ structure Certificate where
   subjectUniqueId : Option (List Bool) := none
   /-- "If present, this field is a SEQUENCE of one or more certificate extensions" (RFC 5280, 4.1.2.9). -/
   extensions : Option (List Extension) := none
+  /-- [RFC 3279: 2.2/10] -/
   signature : List Bool
 
 /-- The first element inside of some octets that are one element of DER. -/

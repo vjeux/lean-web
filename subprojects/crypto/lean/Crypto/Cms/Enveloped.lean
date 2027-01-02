@@ -120,6 +120,7 @@ def Reader.keysOf (own : Reader) (recipients : List Recipient) (originator : Opt
 /-- What an encrypted content is under a key (RFC 5652, 6.3). -/
 def Encrypted.decrypt (own : Encrypted) (key : ByteArray) (content : Option ByteArray := none) : Result ByteArray := do
   let some encrypted := own.content.or content | throw ⟨"RFC 5652, 6.1", "the encrypted content isn't in the message"⟩
+  -- [RFC 3565: 3/8]
   let some plain := (← contentCipherOf own.algorithm).decrypt key encrypted | throw ⟨"RFC 5652, 6.3", "the content doesn't decrypt"⟩
   return plain
 
@@ -180,7 +181,7 @@ def To.recipient (own : To) (key : ByteArray) : Result Recipient := do
     -- [RFC 5652: 6.2.1/7 to 9, 18, 19, 21]
     return .transport (match recipient with | .issuerAndSerial .. => 0 | .subjectKey _ => 2) recipient (← by_.identifier) encrypted
   | .agreement sender certificate ukm wrap readers =>
-    -- [RFC 3370: 4.1.1/12; 4.1.2/11]
+    -- [RFC 3370: 4.1.1/12; 4.1.2/11; RFC 3565: 2.3/8]
     let id := if certificate.isSome then idStaticStatic else idEphemeralStatic
     -- [RFC 3370: 4.1.1/13; 4.1.2/12]
     let algorithm : AlgorithmIdentifier := { algorithm := id, parameters := some (← writeAlgorithm (← wrap.identifier)) }
@@ -188,7 +189,7 @@ def To.recipient (own : To) (key : ByteArray) : Result Recipient := do
       -- [RFC 3370: 4.1.2/4]
       | some own, _ => pure (.identified own)
       -- "The originatorKey algorithm field MUST contain the dh-public-number object identifier with absent parameters" (RFC 3370, 4.1.1).
-      -- [RFC 3370: 4.1.1/4, 6]
+      -- [RFC 3370: 4.1.1/4, 6; RFC 3565: 2.3/4, 6]
       | none, some (.dh _ y) => do pure (.key { algorithm := { algorithm := dhPublicNumber }, key := bitsOfOctets (← writeAs algorithmModules.get "PKIX1Algorithms88" "DHPublicKey" (number y)) })
       | none, _ => throw ⟨"RFC 3370, 4.1.1", "the sender's key is for another agreement"⟩
     let keys ← readers.mapM fun (reader, theirs, random) => do
@@ -198,12 +199,12 @@ def To.recipient (own : To) (key : ByteArray) : Result Recipient := do
       let some wrapped := wrap.wrap kek key random | fails
       -- [RFC 5652: 6.2.2/36; RFC 3370: 4.1.1/19, 20; 4.1.2/18, 19]
       return (reader, ({} : KeyHint), wrapped)
-    -- [RFC 3370: 4.1.1/3; 4.1.2/3]
+    -- [RFC 3370: 4.1.1/3; 4.1.2/3; RFC 3565: 2.3/2, 3, 7]
     return .agreement 3 originator ukm algorithm keys
   | .symmetric identifier kek wrap random =>
-    -- [RFC 5652: 6/9, 13; 6.2.3/11; 6.4/1]
+    -- [RFC 5652: 6/9, 13; 6.2.3/11; 6.4/1; RFC 3565: 2.4/8]
     let some wrapped := wrap.wrap kek key random | fails
-    -- [RFC 5652: 6.2.3/9, 11]
+    -- [RFC 5652: 6.2.3/9, 11; RFC 3565: 2.4/2, 5]
     return .symmetric 4 identifier {} (← wrap.identifier) wrapped
   | .password own derivation wrap random =>
     let kek ← match derivation with
@@ -211,22 +212,27 @@ def To.recipient (own : To) (key : ByteArray) : Result Recipient := do
       | none => pure own
       -- [RFC 5652: 6/14; 6.2.4/9; RFC 3211: 1.2.1/8]
       | some derivation => derivation.derive own wrap.keySize
-    -- [RFC 5652: 6/9, 14; 6.2.4/12; 6.4/1; RFC 3211: 1.2.1/11]
+    -- [RFC 5652: 6/9, 14; 6.2.4/12; 6.4/1; RFC 3211: 1.2.1/11; RFC 3565: 2.5/5]
     let some wrapped := wrap.wrap kek key random | fails
-    -- [RFC 5652: 6.2.4/11, 12; RFC 3211: 1.2.1/10, 11]
+    -- [RFC 5652: 6.2.4/11, 12; RFC 3211: 1.2.1/10, 11; RFC 3565: 2.5/2, 3]
     return .password 0 (← derivation.mapM (·.identifier)) (← wrap.identifier) wrapped
 
 /-- What an envelope whose content is under AES asks besides of the way to a reader, for a key of so many octets (RFC 3565): a key that both sides agree on is the ephemeral one, "The EnvelopedData keyEncrytionAlgorithm MUST be the id-alg-ESDH algorithm identifier" (2.3); one that was handed out wraps by AES, whose identifiers alone stand there (2.4); and "the KEK MUST be of equal or greater
 length than the CEK" (2.3.2). Of a password's wrap 2.5 says the same as 2.4, and RFC 3211, 2.2 something else, so that whoever asks says which (`docs/open-points.md`). Who reads a message takes what is there. -/
 def To.checkForAes (own : To) (keySize : Nat) : Result Unit := do
   let isLongEnough : KeyWrap → Bool
+    -- [RFC 3565: 2.3.2/9 to 11]
     | .of .aes size _ => keySize ≤ size
     | _ => true
   let wrap ← match own with
     | .transport .. => return
+    -- [RFC 3565: 2.3/4, 8]
     | .agreement _ certificate _ wrap _ => if certificate.isSome then throw ⟨"RFC 3565, 2.3", "a key of AES is agreed on by the ephemeral way"⟩ else pure wrap
+    -- [RFC 3565: 2.4/6]
     | .symmetric _ _ wrap _ => if wrap matches .of .aes .. then pure wrap else throw ⟨"RFC 3565, 2.4", "a key that was handed out wraps one of AES by AES"⟩
+    -- [RFC 3565: 2.5/3]
     | .password _ _ wrap _ => pure wrap
+  -- [RFC 3565: 2.3.2/11]
   if !isLongEnough wrap then throw ⟨"RFC 3565, 2.3.2", "the key that wraps another one is shorter than that one"⟩
 
 /-- An envelope for some readers (RFC 5652, 6), with a key that somebody has drawn: "[t]he same content-encryption algorithm and content-encryption key are used for all recipients" (6.1). [RFC 5652: 6/7; 6.3/1] -/
@@ -235,18 +241,21 @@ def EnvelopedData.make (content key : ByteArray) (cipher : ContentCipher) (to : 
   checkUnprotected unprotectedAttributes
   if let .of (.of128 .aes size) _ := cipher then to.forM (·.checkForAes size)
   let key := withParity cipher key
-  -- [RFC 5652: 6/18; 6.1/35]
+  -- [RFC 5652: 6/18; 6.1/35; RFC 3565: 4.1/9]
   let some encrypted := cipher.encrypt key content | throw ⟨"RFC 5652, 6.3", "the cipher has no such key"⟩
-  -- [RFC 5652: 6/21; 6.1/35; 6.3/4]
+  -- [RFC 5652: 6/21; 6.1/35; 6.3/4; RFC 3565: 2/3; 4.1/8]
   let own : EnvelopedData := { version := 0, originator, recipients := ← to.mapM (·.recipient key), encrypted := { type, algorithm := ← cipher.identifier, content := some encrypted }, unprotectedAttributes }
-  -- [RFC 5652: 6.1/13]
+  -- [RFC 5652: 6.1/13; RFC 3565: 2/3]
   return { own with version := own.versionFor }
 
 /-- Encrypted data under a key that both sides have (RFC 5652, 8). -/
 def EncryptedData.make (content key : ByteArray) (cipher : ContentCipher) (type : List Nat := idData) (unprotectedAttributes : Option (List Attribute) := none) : Result EncryptedData := do
   checkUnprotected unprotectedAttributes
+  -- [RFC 3565: 4.1/9]
   let some encrypted := cipher.encrypt key content | throw ⟨"RFC 5652, 6.3", "the cipher has no such key"⟩
+  -- [RFC 3565: 3/3; 4.1/8]
   let own : EncryptedData := { version := 0, encrypted := { type, algorithm := ← cipher.identifier, content := some encrypted }, unprotectedAttributes }
+  -- [RFC 3565: 3/3, 6]
   return { own with version := own.versionFor }
 
 /-! ## Authenticated data -/
