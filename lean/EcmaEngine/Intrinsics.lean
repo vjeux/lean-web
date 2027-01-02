@@ -229,7 +229,7 @@ include s
 
 /-- CreateIntrinsics (§9.3.2). -/
 theorem createIntrinsics_sees : PassesOn P H (specs (M := M) P) n%"CreateIntrinsics" ∧ ReturnsWell P H (specs (M := M) P) n%"CreateIntrinsics" := by
-  refine s.both (by decide) rfl (by decide) fun ws σ₀ hlen n => ?_
+  refine s.both (by decide) rfl (by decide) fun ws σ₀ hlen _ n => ?_
   obtain ⟨v, rfl⟩ := List.length_eq_one_iff.1 hlen
   clear hlen
   have at_ := s.has.fetch (a := n%"CreateIntrinsics") (by decide)

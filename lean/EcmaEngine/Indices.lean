@@ -259,10 +259,10 @@ theorem index_digits {i : Nat} (h₀ : 0 < i) (hi : i < 2 ^ 53) (self : NumberVa
 
 /-! ## The text of an index -/
 
-theorem int_small {i : Nat} (hi : i < 4294967295) : ((i : Int).natAbs ≤ 2 ^ 53) := by rw [Int.natAbs_natCast]; exact Nat.le_trans (Nat.le_of_lt hi) (by decide)
+theorem int_small {i : Nat} (hi : i < 9007199254740992) : ((i : Int).natAbs ≤ 2 ^ 53) := by rw [Int.natAbs_natCast]; exact Nat.le_trans (Nat.le_of_lt hi) (by decide)
 
-/-- How Number::toString writes an index: as its decimal digits. -/
-theorem index_text {i : Nat} (hi : i < 4294967295) (room : 21 ≤ M.limits.stringLength) : ∃ s, textOfNumber (M := M) (M.numOf (.int i)) = some s ∧ IsDecimal i (M.strUnits s) := by
+/-- How Number::toString writes an integer index: as its decimal digits. -/
+theorem index_text {i : Nat} (hi : i < 9007199254740992) (room : 21 ≤ M.limits.stringLength) : ∃ s, textOfNumber (M := M) (M.numOf (.int i)) = some s ∧ IsDecimal i (M.strUnits s) := by
   have hv : M.numView (M.numOf (.int i)) = .real (i : Rat) := Dates.view_int (n := i) (int_small hi)
   have view {y : M.Number} {v : NumberView} (hy : M.numView y = v) (hn : NumberView.real (i : Rat) ≠ v) : M.numIs (M.numOf (.int i)) y = false := by
     rw [← Bool.not_eq_true, M.laws.numIs_iff, hv, hy]; exact hn
@@ -286,19 +286,19 @@ theorem index_text {i : Nat} (hi : i < 4294967295) (room : 21 ≤ M.limits.strin
   rw [zero, less]
   have short := M.laws.numDigits_shortest (M.numOf (.int i)) i 10 hv pos (by decide)
   rw [hv] at short
-  have hi' : i < 2 ^ 53 := Nat.lt_trans hi (by decide)
+  have hi' : i < 2 ^ 53 := hi
   rcases hd : M.numDigits (M.numOf (.int i)) 10 with ⟨n, k, s⟩
   rw [hd] at short
   obtain ⟨z, rfl, hs⟩ := index_digits h₀ hi' (value_self M (Nat.le_of_lt hi')) short
   obtain ⟨⟨hk, hlow, hhigh, _⟩, _⟩ := short
   simp only at hk hlow hhigh
   have hs₀ : 0 < s := Nat.pos_of_ne_zero fun h => by rw [h, Nat.zero_mul] at hs; omega
-  -- so it has at most ten digits
-  have ten : k + z ≤ 10 := by
+  -- so it has at most 16 digits
+  have sixteen : k + z ≤ 16 := by
     refine Nat.le_of_not_lt fun h => ?_
     have h₁ : 10 ^ (k - 1 + z) ≤ i := by rw [Nat.pow_add, ← hs]; exact Nat.mul_le_mul_right _ hlow
-    have h₂ : 10 ^ 10 ≤ 10 ^ (k - 1 + z) := Nat.pow_le_pow_right (by decide) (by omega)
-    have : (10 : Nat) ^ 10 = 10000000000 := by decide
+    have h₂ : 10 ^ 16 ≤ 10 ^ (k - 1 + z) := Nat.pow_le_pow_right (by decide) (by omega)
+    have : (10 : Nat) ^ 16 = 10000000000000000 := by decide
     omega
   have decimal := IsDecimal.zeros (z := z) (isDecimal_digits s) hs₀
   rw [hs] at decimal
@@ -410,24 +410,53 @@ theorem Straight.ran {S : AlgId → Prop} (hS : Closed P S) (hc : ∀ g q, S g �
 /-- An array index is a decimal text, and the other way round (§6.1.7). -/
 theorem arrayIndex_iff {t : M.Str} {i : Nat} : Prim.arrayIndex? t = some i ↔ IsDecimal i (M.strUnits t) ∧ i < 4294967295 := indexBelow 10 4294967295 t i (by decide) (by decide) (by decide)
 
+/-- So is an integer index. -/
+theorem integerIndex_iff {t : M.Str} {i : Nat} : Prim.integerIndex? t = some i ↔ IsDecimal i (M.strUnits t) ∧ i < 9007199254740992 := indexBelow 16 9007199254740992 t i (by decide) (by decide) (by decide)
+
+theorem array_integer {t : M.Str} {i : Nat} : Prim.arrayIndex? t = some i ↔ Prim.integerIndex? t = some i ∧ i < 4294967295 := by
+  rw [arrayIndex_iff, integerIndex_iff]; exact ⟨fun h => ⟨⟨h.1, Nat.lt_trans h.2 (by decide)⟩, h.2⟩, fun h => ⟨h.1.1, h.2⟩⟩
+
 section
 variable (hr : ReadsNumbers P) (hi : ReadsIndices M P)
 include hr hi
 
 /-- Number::toString gives the decimal text of an index. -/
-theorem writes_index {i : Nat} (h : i < 4294967295) : ∃ s : M.Str, Writes P (.num (M.numOf (.int i))) (.str s) ∧ Prim.arrayIndex? s = some i := by
+theorem writes_integer {i : Nat} (h : i < 9007199254740992) : ∃ s : M.Str, Writes P (.num (M.numOf (.int i))) (.str s) ∧ Prim.integerIndex? s = some i := by
   obtain ⟨s, hs, hd⟩ := index_text (M := M) h hi.room
   obtain ⟨q, hq, _, hb, v, τ, hst, rfl, _⟩ := Keys.number_text hi.keys (σ := M.empty) hs
   obtain ⟨S, hS, hin, hc⟩ := hr.steady _ (.head _)
   have hid := (hS.ids _ _ hin hq).1
-  exact ⟨s, ⟨M.empty, q, τ, hq, Straight.ran hS hc hst (by rw [hid]; exact hin)⟩, arrayIndex_iff.2 ⟨hd, h⟩⟩
+  exact ⟨s, ⟨M.empty, q, τ, hq, Straight.ran hS hc hst (by rw [hid]; exact hin)⟩, integerIndex_iff.2 ⟨hd, h⟩⟩
+
+/-- "If _x_ is *NaN*, return *"NaN"*." (§6.1.6.1.20, step 1) -/
+theorem writes_nan : Writes P (.num M.numNaN) (.str (M.strLit u%"NaN")) := by
+  have at_ := hi.keys.fetch (a := n%"Number::toString") (by decide)
+  obtain ⟨q, hq, _, hb, v, τ, hst, rfl⟩ : YieldsIn P M.empty n%"Number::toString" [.num M.numNaN, Prim.nat 10] fun v _ => v = .str (M.strLit u%"NaN") :=
+    ⟨_, hi.keys.steps n%"Number::toString" (by decide), rfl, rfl, .yes (at_ 0) (fun E _ => (Dates.test_is (v := .num M.numNaN) (w := .num M.numNaN) rfl rfl).trans (congrArg (Res.ok · M.empty) ((M.laws.numIs_iff _ _).2 rfl)))
+      (.ret (at_ 1) (fun _ _ => rfl) rfl)⟩
+  obtain ⟨S, hS, hin, hc⟩ := hr.steady _ (.head _)
+  exact ⟨M.empty, q, τ, hq, Straight.ran hS hc hst (by rw [(hS.ids _ _ hin hq).1]; exact hin)⟩
+
+/-- A String that the parser refuses as a |StringNumericLiteral| is no Number for the steps of CanonicalNumericIndexString (§7.1.21), but for *"-0"* and *"NaN"*. -/
+theorem refused_key {t : M.Str} {n : Nat} (h : parsedNumber P t = .error (.syntaxError n)) (h₁ : M.strIs t (M.strLit u%"-0") = false) (h₂ : M.strIs t (M.strLit u%"NaN") = false) {x : M.Number} :
+    ¬Canonical P t (.num x) := by
+  intro hc
+  unfold Canonical at hc
+  rw [h₁] at hc
+  obtain ⟨y, s, hy, hw, e⟩ := hc
+  obtain rfl : y = .num M.numNaN := by unfold Reads at hy; rw [h] at hy; exact hy
+  obtain rfl : .str (M.strLit u%"NaN") = s := writes_one hr.settled rfl (writes_nan hr hi) hw rfl
+  have : isSame (.str (M.strLit u%"NaN") : Value M) (.str t) = false := by
+    rw [← Bool.not_eq_true]; intro hs
+    rw [(M.laws.strIs_iff _ _).2 ((M.laws.strIs_iff _ _).1 hs).symm] at h₂; cases h₂
+  rw [this] at e; cases e
 
 /-- StringToNumber gives the index for its text, if it gives anything. -/
-theorem reads_index {t : M.Str} {i : Nat} (h : Prim.arrayIndex? t = some i) {x : Value M} (hx : Reads P t x) : x = .num (M.numOf (.int i)) := by
-  obtain ⟨e₁, e₂⟩ := Keys.encode_digits _ (Keys.digits_of_index h)
+theorem reads_integer {t : M.Str} {i : Nat} (h : Prim.integerIndex? t = some i) {x : Value M} (hx : Reads P t x) : x = .num (M.numOf (.int i)) := by
+  obtain ⟨e₁, e₂⟩ := Keys.encode_digits _ (Keys.digits_below h)
   have hs : sourceOf t = t := M.laws.strUnits_inj _ _ (by unfold sourceOf; rw [e₂, e₁, M.laws.strUnits_of _ (M.laws.strUnits_lt t)])
   have hw := hi.index t i h
-  have hn : i < 4294967296 := Nat.lt_trans (arrayIndex_iff.1 h).2 (by decide)
+  have hn := (integerIndex_iff.1 h).2
   have given := hx
   unfold Reads at given
   split at given
@@ -452,7 +481,7 @@ theorem reads_index {t : M.Str} {i : Nat} (h : Prim.arrayIndex? t = some i) {x :
   · exact given.elim
 
 omit hr hi in
-theorem isIndex_num {i : Nat} (h : i < 4294967295) : indexIn (.num (M.numOf (.int i)) : Value M) = some i := by
+theorem isIndex_num {i : Nat} (h : i < 9007199254740992) : indexIn (.num (M.numOf (.int i)) : Value M) = some i := by
   have hm : Prim.intOfNum (M.numOf (.int i)) = some (i : Int) := by unfold Prim.intOfNum; rw [Dates.math_int (int_small h)]
   have hz : M.numIs (M.numOf (.int i)) M.numNegZero = false := by
     rw [← Bool.not_eq_true, M.laws.numIs_iff, Dates.view_int (int_small h), M.laws.numView_negZero]; exact nofun
@@ -466,9 +495,9 @@ theorem indexIn_num {x : M.Number} {i : Nat} (h : indexIn (.num x : Value M) = s
   · next hz hn => cases h; exact ⟨hz, hn⟩
   · cases h
 
-/-- spec 010 FR12 (§6.1.7, §7.1.21): below 2^32 - 1, the index that a text is, as the steps read it, is the array index. -/
-theorem index_iff {t : M.Str} {v : Value M} (hv : Canonical P t v) {i : Nat} (h : i < 4294967295) : indexIn v = some i ↔ Prim.arrayIndex? t = some i := by
-  obtain ⟨s, hw, hs⟩ := writes_index hr hi h
+/-- spec 010 FR12 (§6.1.7, §7.1.21): below 2^53, the index that a text is, as the steps read it, is the integer index. -/
+theorem integer_iff {t : M.Str} {v : Value M} (hv : Canonical P t v) {i : Nat} (h : i < 9007199254740992) : indexIn v = some i ↔ Prim.integerIndex? t = some i := by
+  obtain ⟨s, hw, hs⟩ := writes_integer hr hi h
   constructor
   · intro hc
     unfold Canonical at hv
@@ -509,20 +538,24 @@ theorem index_iff {t : M.Str} {v : Value M} (hv : Canonical P t v) {i : Nat} (h 
         have := writes_one hr.settled (x := .num (M.numOf (.int i))) rfl hw hs' rfl
         cases this; exact hs
   · intro ht
-    obtain rfl : s = t := M.laws.strUnits_inj _ _ (IsDecimal.unique (arrayIndex_iff.1 hs).1 (arrayIndex_iff.1 ht).1)
+    obtain rfl : s = t := M.laws.strUnits_inj _ _ (IsDecimal.unique (integerIndex_iff.1 hs).1 (integerIndex_iff.1 ht).1)
     have hm : M.strIs s (M.strLit u%"-0") = false := by
       rw [← Bool.not_eq_true, M.laws.strIs_iff, M.laws.strUnits_lit]
       intro e
-      have := (Keys.digits_of_index ht) 0x2D (by rw [e]; exact .head _)
+      have := (Keys.digits_below ht) 0x2D (by rw [e]; exact .head _)
       omega
     unfold Canonical at hv
     rw [hm] at hv
     obtain ⟨x, s', hx, hs', e⟩ := hv
-    obtain rfl := reads_index hr hi ht hx
+    obtain rfl := reads_integer hr hi ht hx
     obtain rfl := writes_one hr.settled (x := .num (M.numOf (.int i))) rfl hw hs' rfl
     rw [show isSame (.str s : Value M) (.str s) = true from (M.laws.strIs_iff _ _).2 rfl] at e
     subst e
     exact isIndex_num h
+
+/-- The same of array indices, which are below 2^32 - 1. -/
+theorem index_iff {t : M.Str} {v : Value M} (hv : Canonical P t v) {i : Nat} (h : i < 4294967295) : indexIn v = some i ↔ Prim.arrayIndex? t = some i := by
+  rw [integer_iff hr hi hv (Nat.lt_trans h (by decide)), array_integer]; exact ⟨fun h' => ⟨h', h⟩, (·.1)⟩
 
 end
 

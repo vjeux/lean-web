@@ -955,9 +955,9 @@ theorem abstractClosure (L : Locals M) (a : AlgId) (captures : List Nat) :
 /-- §6.2.8: "Abstract Closures … are invoked using function application style …. Like abstract operations, invocations perform the algorithm
 steps described by the Abstract Closure": a call of one runs its algorithm, with the values that it captured in front of the arguments. The
 behaviour of a built-in function that refers to its *this* value is called by [[Call]] only (§10.3). -/
-theorem invokeClosure (a : AlgId) (caps args : List (Value M)) (h : isBehaviour E.prog a = false) (hn : isOnlyNamed a = false) :
+theorem invokeClosure (a : AlgId) (caps args : List (Value M)) (h : isBehaviour E.prog a = false) (hn : isOnlyNamed a = false) (hi : isOfItsObject a = false) :
     resolve E σ .value (.closure a caps :: args) = .ok ⟨a, caps ++ args, false⟩ := by
-  simp only [resolve, h, notNamed, hn]
+  simp only [resolve, h, notOfItsObject, notNamed, hn, hi]
 
 /-! ## Execution contexts and agents (§9.4, §9.6) -/
 

@@ -6,8 +6,8 @@ import EcmaEngine.Kept
 A call of an internal method begins with the step that performs it, and ends with the step that gives its value to the activation that performed it. Everything in between runs on top of that one: the
 method itself, the traps and getters that it calls, and what these do. A call that is left by an error further down, or that never ends, has no end here.
 
-`Setting.called`: the value that comes back, and the store then, are what is known of the algorithm that was called. This goes along the run with the activations that wait for the call as the ones that are
-followed (`Sound`): while they wait there is something on top of them, so it can only end with its value.
+`Setting.called`: the value that comes back, and the store then, are what is known of the algorithm that was called. This goes along the run with the activations that wait for the call as the ones
+that are followed (`Sound`): while they wait there is something on top of them, so it can only end with its value.
 -/
 
 namespace EcmaEngine.Invariants
@@ -203,10 +203,10 @@ theorem Setting.called {f : Callee} {c₀ : M.Store} (hr : IsRun P H at_ last) (
     have hq : q.id = n%"MakeBasicObject" := hq
     obtain ⟨t, ws, ht, _, ⟨hdef, _⟩ | ⟨_, k, h, h', c, as, σ₃, ho, hdef, _⟩⟩ := hb
     · have hid := s.checked.ids _ _ hdef
-      have hn := resolve_named ht (fun op table n r n' h₁ h₂ => s.checked.rules op table n r n' h₁ h₂) (by rw [← hid, hq]; rfl)
+      have hn := resolve_named ht (fun op table n r n' h₁ h₂ => (s.checked.rules op table n r n' h₁ h₂).1) (by rw [← hid, hq]; rfl)
       exact hf (by rw [hn, ← hid, hq])
     · have hid := s.checked.ids _ _ hdef
-      have := (s.host.call ho).2
+      have := (s.host.spares.call ho).2.1
       rw [← hid, hq] at this; cases this
   -- the activation that waits, and those below it, are followed from here
   obtain ⟨b₂, h₂, hs₂⟩ : ∃ b₂, Sound P H (specs P) nobody b₂ (at_ (i + 1)) ∧ True := (s.along hr h₀ (i + 1) (by omega)).imp fun _ h => ⟨h.1, trivial⟩
@@ -221,8 +221,10 @@ theorem Setting.called {f : Callee} {c₀ : M.Store} (hr : IsRun P H at_ last) (
         | alg _ hfrom _ => exact ⟨_, _, hfrom⟩
         | part _ hfrom _ _ _ => exact ⟨_, _, hfrom⟩
       exact (s.verified a).calls hfrom hfr hx hbeg
+    have hsit := h₂.alone.sits
+    rw [hbeg] at hsit
     refine ⟨(at_ (i + 1)).store, ?_, fun r => ?_, h₂.alone, .refl _, fun _ => .refl _⟩
-    · rw [hbeg]; exact .alg hq (.start hpre) (.known ⟨rfl, rfl, rfl⟩)
+    · rw [hbeg]; exact .alg hq (.start hpre hsit.1) (.known ⟨rfl, rfl, rfl⟩)
     · exact (h₂.waits r).later (s.now h₂) (h₂.asleep r)
   have hlen : (at_ j).frames.length = (Frame.alg a (pc + 1) L dst :: rest).length := by rw [hend]; rfl
   obtain ⟨b₃, h₃⟩ := s.walks (fs := .alg a (pc + 1) L dst :: rest) hr hj (fun k h h' => hon k h h') hlen hfollow (j - 1) (by omega) (by omega)
@@ -278,11 +280,11 @@ theorem Setting.called_method {m : Name} {g : AlgId} {q : Proc} {o : Ref} {c₀ 
   -- what the call finds
   have found {t : Target M} (ht : resolve E σ₁ (.internalMethod m) (.obj o :: vs) = .ok t) : t = ⟨g, .obj o :: vs, false⟩ := by
     change (match internalMethodOf E σ₁ o m with
-      | .alg a => notNamed ⟨a, .obj o :: vs, false⟩
-      | .closure a caps => notNamed ⟨a, caps ++ Val.obj o :: vs, false⟩
+      | .alg a => ofItsObject m ⟨a, .obj o :: vs, false⟩
+      | .closure a caps => notOfItsObject ⟨a, caps ++ Val.obj o :: vs, false⟩
       | _ => .error (.stuck m)) = _ at ht
     rw [hm₁] at ht
-    exact (notNamed_ok ht).1
+    exact (ofItsObject_ok ht).1
   rcases h with ⟨q₁, L₁, ⟨t, ws, ht, rfl, hb⟩, hg₁, hij, hs, hs'⟩ | ⟨t, ht, hd⟩ | hlim
   · obtain rfl := found ht
     rcases hb with ⟨hd, hbi⟩ | ⟨hd, _⟩

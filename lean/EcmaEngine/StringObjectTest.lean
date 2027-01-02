@@ -26,7 +26,7 @@ open EcmaEngine.OrdinaryTest (M o key one two descriptor call seenIn seen_keeps 
 parser that reads decimal digits as their number (`ReadsLiterals`), in every model that has room for the text of an index, and with every host that does nothing to objects that the rules forbid. -/
 theorem string_objects_keep {text : Notation.Program} (fit : IsFit text) {parser : ParserOps} (reads : ReadsLiterals (lower text parser).plain) {M : Ecma.Model} (bits : 64 ≤ M.limits.bigIntBits)
     (room : 21 ≤ M.limits.stringLength) {H : HostOps M} (ha : Additions.Answers M) (hh : HostKeeps (lower text parser).plain H) {at_ : Nat → Config M H} {last : Nat} {o : Ref} {main : AlgId}
-    {args : List (Value M)} {h : H.State} (hs : start (lower text parser).plain H main args h = .ok (at_ 0)) (hn : isOnlyNamed main = false) (hr : IsRun (lower text parser).plain H at_ last)
+    {args : List (Value M)} {h : H.State} (hs : start (lower text parser).plain H main args h = .ok (at_ 0)) (hn : (isOnlyNamed main || isOfItsObject main) = false) (hr : IsRun (lower text parser).plain H at_ last)
     (calls : List (Seen (lower text parser).plain at_ o)) (order : (calls.map (·.ends)).Pairwise (· < ·)) (hlast : ∀ c ∈ calls, c.ends ≤ last)
     (string : ∀ c ∈ calls, (∀ c' ∈ calls, c.begins ≤ c'.begins) → IsStringObject (at_ c.begins).store o) : ∀ r ∈ rules .undefined (fun _ _ => false), keeps r (history calls) = true :=
   (fit.setting ha hh).program_keeps hs hn hr calls order hlast fun c hc h => fit.string_object reads bits room (string c hc h)
@@ -228,7 +228,7 @@ theorem main_is_checked : flows main (entriesOf main.id) = true ∧ minds main =
 /-- The algorithms that read a key stand before it, too. -/
 theorem keys_are_below : ((naming ++ keying ++ pointing).all fun a => Nat.blt (ownerOf 8 a) main.id) = true := by decide +kernel
 
-theorem setting : Setting M program host := (the_standard answers digitsParser host_keeps).adding host_keeps main_is_checked.1 rfl main_is_checked.2.1 main_is_checked.2.2
+theorem setting : Setting M program host := (the_standard answers digitsParser host_keeps).adding host_keeps main_is_checked.1 rfl main_is_checked.2.1 (by decide) main_is_checked.2.2
 
 set_option maxRecDepth 100000 in
 /-- The steps behind the Numbers of keys are settled in it. -/

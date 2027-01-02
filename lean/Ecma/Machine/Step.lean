@@ -79,13 +79,52 @@ theorem notNamed_ok {t t' : Target M} (h : notNamed t = .ok t') : t' = t ∧ isO
   · cases h
   · next hn => cases h; exact ⟨rfl, hn⟩
 
+/-- The same when it may not be an internal method either that is only found as that of its object. -/
+def notOfItsObject (t : Target M) : Except Fault (Target M) :=
+  match isOfItsObject t.alg with
+  | true => .error (.stuck t.alg)
+  | false => notNamed t
+
+/-- The target of a call of an internal method of an object. -/
+def ofItsObject (m : Name) (t : Target M) : Except Fault (Target M) :=
+  match Nat.beq m n%"DefineOwnProperty" || Nat.beq m n%"PreventExtensions" with
+  | true => notNamed t
+  | false => notOfItsObject t
+
+theorem notOfItsObject_eq {t : Target M} (h : isOnlyNamed t.alg = false) (h' : isOfItsObject t.alg = false) : notOfItsObject t = .ok t := by unfold notOfItsObject; rw [h']; exact notNamed_eq h
+
+theorem notOfItsObject_ok {t t' : Target M} (h : notOfItsObject t = .ok t') : t' = t ∧ isOnlyNamed t.alg = false ∧ isOfItsObject t.alg = false := by
+  unfold notOfItsObject at h
+  split at h
+  · cases h
+  · next hn => exact ⟨(notNamed_ok h).1, (notNamed_ok h).2, hn⟩
+
+/-- Whether an internal method may be found as the one of this name. -/
+def isFoundAs (m : Name) (a : AlgId) : Bool := Nat.beq m n%"DefineOwnProperty" || Nat.beq m n%"PreventExtensions" || !isOfItsObject a
+
+theorem ofItsObject_eq {m : Name} {t : Target M} (h : isOnlyNamed t.alg = false) (h' : isFoundAs m t.alg = true) : ofItsObject m t = .ok t := by
+  unfold ofItsObject
+  unfold isFoundAs at h'
+  rw [Bool.or_eq_true, Bool.not_eq_true'] at h'
+  split
+  · exact notNamed_eq h
+  · next hm => exact notOfItsObject_eq h (h'.resolve_left (by rw [hm]; exact nofun))
+
+theorem ofItsObject_ok {m : Name} {t t' : Target M} (h : ofItsObject m t = .ok t') : t' = t ∧ isOnlyNamed t.alg = false ∧ (isOfItsObject t.alg = true → m = n%"DefineOwnProperty" ∨ m = n%"PreventExtensions") := by
+  unfold ofItsObject at h
+  split at h
+  · next hm =>
+    rw [Bool.or_eq_true] at hm
+    exact ⟨(notNamed_ok h).1, (notNamed_ok h).2, fun _ => hm.imp Nat.eq_of_beq_eq_true Nat.eq_of_beq_eq_true⟩
+  · have := notOfItsObject_ok h; exact ⟨this.1, this.2.1, fun e => absurd e (by rw [this.2.2]; exact nofun)⟩
+
 /-- What a rule of a syntax-directed operation runs for a node. The evaluation of a function in a block can be
 replaced (Annex B.3.2). -/
 def ruleTarget (σ : M.Store) (op : Name) (t : Ref) (args : List (Value M)) (r : Rule) (n : ParseNode) : Target M :=
   let target : Target M := ⟨r.proc, .node t n :: kidArgs t n.kids r.kids ++ args, false⟩
   match Nat.beq op n%"Evaluation" with
   | true => match M.field σ t (evaluationOf n) with
-    | .closure a captured => match isOnlyNamed a with
+    | .closure a captured => match isOnlyNamed a || isOfItsObject a with
       | true => target
       | false => ⟨a, captured, false⟩
     | _ => target
@@ -96,26 +135,26 @@ def resolve (E : Env M) (σ : M.Store) : Callee → List (Value M) → Except Fa
   | .alg a, args => .ok ⟨a, args, false⟩
   | .method m, .record r :: args => match M.kind σ r with
     | some k => match schemaMethod E.prog m 8 k with
-      | some a => notNamed ⟨a, .record r :: args, false⟩
+      | some a => notOfItsObject ⟨a, .record r :: args, false⟩
       | none => .error (.unsupported m)
     | none => .error (.stuck m)
   | .internalMethod m, .obj r :: args => match internalMethodOf E σ r m with
-    | .alg a => notNamed ⟨a, .obj r :: args, false⟩
-    | .closure a caps => notNamed ⟨a, caps ++ .obj r :: args, false⟩
+    | .alg a => ofItsObject m ⟨a, .obj r :: args, false⟩
+    | .closure a caps => notOfItsObject ⟨a, caps ++ .obj r :: args, false⟩
     | _ => .error (.stuck m)
   | .value, .closure a caps :: args => match isBehaviour E.prog a with
     -- The *this* value and NewTarget come from [[Call]] and [[Construct]] (§10.3).
     | true => .error (.stuck a)
-    | false => notNamed ⟨a, caps ++ args, false⟩
-  | .value, .alg a :: args => notNamed ⟨a, args, false⟩
+    | false => notOfItsObject ⟨a, caps ++ args, false⟩
+  | .value, .alg a :: args => notOfItsObject ⟨a, args, false⟩
   | .sdo op, .node t n :: args => match E.prog.sdos.find? op with
     | some table => match findRule table n with
       | some (r, n) => .ok (ruleTarget σ op t args r n)
       | none => .error (.unsupported op)
     | none => .error (.unsupported op)
   | .builtin, [.obj f, this, .list l, newTarget] => match M.field σ f n%"Behaviour" with
-    | .alg a => notNamed ⟨a, this :: newTarget :: M.elems σ l, true⟩
-    | .closure a caps => notNamed ⟨a, caps ++ behaviourArgs E.prog a this newTarget (M.elems σ l), true⟩
+    | .alg a => notOfItsObject ⟨a, this :: newTarget :: M.elems σ l, true⟩
+    | .closure a caps => notOfItsObject ⟨a, caps ++ behaviourArgs E.prog a this newTarget (M.elems σ l), true⟩
     | _ => .error (.stuck n%"Behaviour")
   | _, _ => .error (.stuck n%"callee")
 

@@ -366,7 +366,7 @@ theorem no_errors_in_whole (has : HasKeys P) (t : Ref) {n : ParseNode} {v : Nat}
   rfl
 
 /-- StringNumericValue of decimal digits (§7.1.4.1.2), below 2^53: they are at most 20 digits, so nothing is rounded before 𝔽. -/
-theorem whole_gives (has : HasKeys P) (bits : 64 ≤ M.limits.bigIntBits) {n : ParseNode} {v : Nat} (h : wholeOf n = some v) (hv : v < 4294967296) (σ : M.Store) (t : Ref) :
+theorem whole_gives (has : HasKeys P) (bits : 64 ≤ M.limits.bigIntBits) {n : ParseNode} {v : Nat} (h : wholeOf n = some v) (hv : v < 9007199254740992) (σ : M.Store) (t : Ref) :
     YieldsFor P σ n%"StringNumericValue" t n fun w τ => Keeps σ τ ∧ w = .num (M.numOf (.int v)) := by
   obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, ds, h, rfl⟩ := whole_is h
   have at_ := has.names.fetch (a := n%"StringNumericValue@StrUnsignedDecimalLiteral.4") (by decide)
@@ -413,9 +413,9 @@ theorem digits_of_decimal : ∀ (us : List Nat) (n m : Nat), Prim.decimal n us =
       · exact digits_of_decimal us _ m h v hv
     · cases h
 
-/-- An array index is written in decimal digits. -/
-theorem digits_of_index {s : M.Str} {i : Nat} (h : Prim.arrayIndex? s = some i) : ∀ u ∈ M.strUnits s, 48 ≤ u ∧ u ≤ 57 := by
-  unfold Prim.arrayIndex? Prim.indexBelow? at h
+/-- An index is written in decimal digits. -/
+theorem digits_below {digits bound : Nat} {s : M.Str} {i : Nat} (h : Prim.indexBelow? digits bound s = some i) : ∀ u ∈ M.strUnits s, 48 ≤ u ∧ u ≤ 57 := by
+  unfold Prim.indexBelow? at h
   split at h
   · cases h
   · split at h
@@ -454,7 +454,7 @@ theorem parses {s : M.Str} {i n : Nat} {root : ParseNode} (hi : Prim.arrayIndex?
     (hw : wholeOf root = some n) :
     YieldsIn P σ n%"ParseText" [.str s, .enum n%"StringNumericLiteral"] fun v σ' => Keeps σ σ' ∧ ∃ t, v = .node t root := by
   have at_ := has.fetch (a := n%"ParseText") (by decide)
-  have digits := digits_of_index hi
+  have digits := digits_below hi
   obtain ⟨same₁, same₂⟩ := encode_digits _ digits
   refine ⟨_, has.steps n%"ParseText" (by decide), rfl, rfl, .yes (at_ 0) (fun E _ => rfl) (.gives (at_ 1) (.inl (silent_of (has.points n%"StringToCodePoints" (by decide)) (by decide +kernel))) (vs := [.str s]) (fun E _ => rfl)
     (Points.points_of has.points s) fun v σ₁ ⟨hk, r, e, _, hl⟩ => ?_)⟩
@@ -500,7 +500,7 @@ theorem number_of {s : M.Str} {i n : Nat} {root : ParseNode} (bits : 64 ≤ M.li
   refine ⟨_, has.steps n%"StringToNumber" (by decide), rfl, rfl, .gives (at_ 0) (.inl (silent_of (has.steps n%"ParseText" (by decide)) (by decide +kernel))) (vs := [.str s, .enum n%"StringNumericLiteral"])
     (fun E _ => rfl) (parses has hi hp hw) fun v σ₁ ⟨hk, t, e⟩ => ?_⟩
   subst e
-  refine .no (at_ 1) (fun E _ => rfl) (.sdo (at_ 3) (n := root) rfl (whole_gives has bits hw hn σ₁ t) fun v σ₂ ⟨hk₂, e⟩ => ?_)
+  refine .no (at_ 1) (fun E _ => rfl) (.sdo (at_ 3) (n := root) rfl (whole_gives has bits hw (Nat.lt_trans hn (by decide)) σ₁ t) fun v σ₂ ⟨hk₂, e⟩ => ?_)
   subst e
   exact .ret (at_ 4) (fun E _ => rfl) ⟨hk.trans hk₂, rfl⟩
 

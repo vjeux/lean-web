@@ -3,8 +3,8 @@ import EcmaEngine.Leaves
 /-!
 # What the internal methods that read return (§10.1.1, §10.1.4, §10.1.7 to §10.1.9, §10.1.11)
 
-[[HasProperty]], [[Get]] and [[Set]] ask for the own property of the object first, and that is what binds them: of a property that the object has they say what is in the store when they begin, whatever
-runs after that.
+[[HasProperty]], [[Get]] and [[Set]] ask for the own property of the object first, and that is what binds them: of a property that the object has they say what is in the store when they begin,
+whatever runs after that.
 -/
 
 namespace EcmaEngine.Invariants
@@ -112,13 +112,13 @@ theorem immutablePrototypeMethod_returns (hl : PassesOn P H (specs P) n%"immutab
   exact s.passed (Q := keepsPrototype) (r := r) (by decide) rfl rfl (at_ 1) (at_ 2) (Nat.le_of_ble_eq_true rfl) rfl rfl (h.elim (fun h w x e => absurd e (not_limit h.1)) id)
     (plain := fun u t x (hq : keepsPrototype _ _ _ _) o w e₁ e₂ => nomatch (hq o w e₁ e₂).1)
 
-/-- OrdinaryPreventExtensions (§10.1.4.1). -/
-theorem ordinaryPreventExtensions_returns (hl : PassesOn P H (specs P) n%"OrdinaryPreventExtensions") : ReturnsWell P H (specs P) n%"OrdinaryPreventExtensions" := by
-  refine s.returns (by decide) rfl hl fun ws σ₀ hlen n => ?_
+/-- OrdinaryPreventExtensions (§10.1.4.1). Of a TypedArray it is asked only when that has a fixed length. -/
+theorem ordinaryPreventExtensions_sees : PassesOn P H (specs (M := M) P) n%"OrdinaryPreventExtensions" ∧ ReturnsWell P H (specs (M := M) P) n%"OrdinaryPreventExtensions" :=
+  s.both (by decide) rfl (by decide) fun ws σ₀ hlen hneeds n => by
   obtain ⟨v, rfl⟩ := List.length_eq_one_iff.1 hlen
   have at_ := s.has.fetch (a := n%"OrdinaryPreventExtensions") (by decide)
-  refine .put s.answers (at_ 0) fun E w x σ₁ hE he hl₁ => ⟨False.elim, ?_⟩
-  have hw : (∀ o, v = .obj o → x = o) ∧ w = .bool false ∧ (v = .obj x → isThere (M.field σ₁ x n%"Extensible") = true) := by
+  refine .put s.answers (at_ 0) fun E w x σ₁ hE he hl₁ => ?_
+  have hw : σ₁ = σ₀ ∧ recordIn v = some x ∧ (∀ o, v = .obj o → x = o) ∧ w = .bool false ∧ (v = .obj x → isThere (M.field σ₁ x n%"Extensible") = true) := by
     rcases he with he | ⟨he, ht⟩ <;>
       (obtain ⟨y, σ₂, ws, h₁, h₂, h₃⟩ := evalAll_cons_ok he
        obtain ⟨z, σ₃, ws', h₄, h₅, rfl⟩ := evalAll_cons_ok h₂
@@ -129,10 +129,11 @@ theorem ordinaryPreventExtensions_returns (hl : PassesOn P H (specs P) n%"Ordina
        subst h₆
        have h₃ : v = _ := h₃.symm
        cases h₄)
-    · refine ⟨fun o e => ?_, rfl, fun e => ?_⟩ <;> (rw [h₃] at e; cases e)
-    · refine ⟨fun o e => ?_, rfl, fun _ => ht⟩
+    · refine ⟨rfl, by rw [h₃]; rfl, fun o e => ?_, rfl, fun e => ?_⟩ <;> (rw [h₃] at e; cases e)
+    · refine ⟨rfl, by rw [h₃]; rfl, fun o e => ?_, rfl, fun _ => ht⟩
       rw [h₃] at e; cases e; rfl
-  obtain ⟨hx, rfl, ht⟩ := hw
+  obtain ⟨rfl, hrec, hx, rfl, ht⟩ := hw
+  refine ⟨fun _ => Stays.trans hl₁ (setExtensible_stays (hneeds.2.2.2.2.2 rfl x hrec)), ?_⟩
   refine .gives (at_ 1) rfl fun _ r _ he _ _ => ?_
   cases he
   refine s.post (a := n%"OrdinaryPreventExtensions") (by decide) rfl rfl ⟨⟨true, rfl⟩, fun o e _ => ?_⟩
@@ -143,11 +144,12 @@ theorem ordinaryPreventExtensions_returns (hl : PassesOn P H (specs P) n%"Ordina
   rw [M.laws.fields_eq, show M.fields _ x = _ from congrArg Contents.fields ((M.laws.setField_eq σ₁ x _ _ hk x).trans (ite_eq_left rfl)), find?_setIn, ite_eq_left rfl]
 
 /-- The [[PreventExtensions]] of ordinary objects (§10.1.4). -/
-theorem preventExtensionsMethod_returns (hl : PassesOn P H (specs P) n%"ordinary object.[[PreventExtensions]]") : ReturnsWell P H (specs P) n%"ordinary object.[[PreventExtensions]]" := by
-  refine s.returns (by decide) rfl hl fun ws σ₀ hlen n => ?_
+theorem preventExtensionsMethod_sees : PassesOn P H (specs (M := M) P) n%"ordinary object.[[PreventExtensions]]" ∧ ReturnsWell P H (specs (M := M) P) n%"ordinary object.[[PreventExtensions]]" :=
+  s.both (by decide) rfl (by decide) fun ws σ₀ hlen hneeds n => by
   obtain ⟨v, rfl⟩ := List.length_eq_one_iff.1 hlen
   have at_ := s.has.fetch (a := n%"ordinary object.[[PreventExtensions]]") (by decide)
-  refine s.named (at_ 0) (by decide) rfl rfl rfl rfl (vs := [v]) (fun E => rfl) fun r σ' b' _ _ h => ?_
+  refine s.named_with (at_ 0) (by decide) rfl (by decide) rfl rfl (vs := [v]) (fun E => rfl) (fun _ => needs_passed (g := n%"ordinary object.[[PreventExtensions]]") hneeds rfl (by decide) (by decide) (by decide))
+    fun r σ' b' _ _ h => ?_
   rcases h with ⟨_, h⟩ | h
   · cases h
   have h : prevents [v] σ₀ r σ' := h
@@ -157,15 +159,16 @@ theorem preventExtensionsMethod_returns (hl : PassesOn P H (specs P) n%"ordinary
 
 /-! ## What begins with the object's own property -/
 
-/-- What is known after "Let _ownDesc_ be ? _O_.[[GetOwnProperty]](_P_)", of an object that has that method from ordinary objects or from String objects: the local has a description of the property. -/
+/-- What is known after "Let _ownDesc_ be ? _O_.[[GetOwnProperty]](_P_)", of an object that has that method from ordinary objects or from String objects: the local has a description of the property.
+-/
 theorem Setting.owns {full : Prop} {g : AlgId} {q : Proc} {ws : List (Value M)} {L : Locals M} {d x : Nat} {o : Ref} {k : Key M.toSorts} {p₀ p₁ : Notation.StepPath}
     (h₀ : Machine.fetch P g 0 = some ⟨p₀, .call d (.internalMethod n%"GetOwnProperty") [.var 0, .var 1]⟩) (h₁ : Machine.fetch P g 1 = some ⟨p₁, .returnIfAbrupt x (.var d)⟩)
-    (hx : local? L 0 = .obj o) (hk : local? L 1 = k.val) (hd : d < L.size) (ho : Owns P σ₀ o)
+    (hx : local? L 0 = .obj o) (hk : local? L 1 = k.val) (hd : d < L.size) (ho : Speaks P σ₀ o) (hf : IsTyped σ₀ o → ¬IsNumeric P k)
     (abrupt : ∀ t u r σ', t ≠ n%"normal" → Claims P (specs P) g (initialLocals ws q.size) σ₀ (.completion t u r) σ')
     (next : ∀ r c σ' b', tellsOwn P σ₀ o k c σ' → FineFor P H (specs P) g full (initialLocals ws q.size) σ₀ n b' 2 (setLocal (setLocal L d r) x c) σ') :
     FineFor P H (specs P) g full (initialLocals ws q.size) σ₀ n b 0 L σ₀ := by
   have hargs (E : Env M) : evalArgs E L [.var 0, .var 1] σ₀ = .ok [.obj o, k.val] σ₀ := (args_are [0, 1]).trans (by simp only [List.map, hx, hk])
-  refine s.own_property h₀ hargs ho fun r σ' b' _ h => ?_
+  refine s.own_property h₀ hargs ho hf fun r σ' b' _ h => ?_
   refine .unwrap s.answers h₁ (v := r) (local?_same r hd) (fun c t e => ?_) fun t u r' e ht => by subst e; exact abrupt t u r' σ' ht
   subst e
   rcases h with h | h
@@ -193,13 +196,13 @@ theorem refuses_near {p p' : Property M.toSorts} {v : Value M} (h : Near p p') (
   · exact nofun
 
 omit s in
-/-- An object that is asked for a property: nothing is said of one that answers [[GetOwnProperty]] itself, nor of a key that it does not have. -/
+/-- An object that is asked for a property: nothing is said of one that answers [[GetOwnProperty]] itself, nor of a key for which it has no fixed property. -/
 theorem asked (ws : List (Value M)) (σ₀ : M.Store) :
-    (∃ (o : Ref) (k : Key M.toSorts) (p : Property M.toSorts) (rest : List (Value M)), ws = .obj o :: k.val :: rest ∧ Owns P σ₀ o ∧ own P σ₀ o k = some p) ∨
-    ∀ (o : Ref) (k : Key M.toSorts) p rest, ws = .obj o :: k.val :: rest → Owns P σ₀ o → own P σ₀ o k = some p → False := by
-  by_cases h : ∃ (o : Ref) (k : Key M.toSorts) (p : Property M.toSorts) (rest : List (Value M)), ws = .obj o :: k.val :: rest ∧ Owns P σ₀ o ∧ own P σ₀ o k = some p
+    (∃ (o : Ref) (k : Key M.toSorts) (p : Property M.toSorts) (rest : List (Value M)), ws = .obj o :: k.val :: rest ∧ IsPlain P σ₀ o ∧ own P σ₀ o k = some p ∧ isFixed p = true) ∨
+    ∀ (o : Ref) (k : Key M.toSorts) p rest, ws = .obj o :: k.val :: rest → IsPlain P σ₀ o → own P σ₀ o k = some p → isFixed p = true → False := by
+  by_cases h : ∃ (o : Ref) (k : Key M.toSorts) (p : Property M.toSorts) (rest : List (Value M)), ws = .obj o :: k.val :: rest ∧ IsPlain P σ₀ o ∧ own P σ₀ o k = some p ∧ isFixed p = true
   · exact .inl h
-  · exact .inr fun o k p rest h₁ h₂ h₃ => h ⟨o, k, p, rest, h₁, h₂, h₃⟩
+  · exact .inr fun o k p rest h₁ h₂ h₃ h₄ => h ⟨o, k, p, rest, h₁, h₂, h₃, h₄⟩
 
 omit s in
 /-- What a Record describes is one thing, as far as [[Set]] asks for it. -/
@@ -220,12 +223,12 @@ theorem refuses_same {c : Ref} {p p' : Property M.toSorts} {v : Value M} (h : De
 theorem hasProperty_returns (hl : PassesOn P H (specs P) n%"OrdinaryHasProperty") : ReturnsWell P H (specs P) n%"OrdinaryHasProperty" := by
   refine s.returns (by decide) rfl hl fun ws σ₀ hlen n => ?_
   have at_ := s.has.fetch (a := n%"OrdinaryHasProperty") (by decide)
-  rcases asked ws σ₀ with ⟨o, k, p, rest, rfl, ho, hp⟩ | hv
-  case inr => exact .anything fun r σ' => s.post (a := n%"OrdinaryHasProperty") (by decide) rfl hlen fun _ _ _ o k p e ho hp => (hv o k p [] e ho hp).elim
+  rcases asked ws σ₀ with ⟨o, k, p, rest, rfl, ho, hp, hfix⟩ | hv
+  case inr => exact .anything fun r σ' => s.post (a := n%"OrdinaryHasProperty") (by decide) rfl hlen fun _ _ _ o k p e ho hp hf => (hv o k p [] e ho hp hf).elim
   obtain rfl : rest = [] := List.eq_nil_of_length_eq_zero (Nat.succ.inj (Nat.succ.inj hlen))
   have post_ {r : Value M} {σ' : M.Store} (h : ∀ x y, r = .completion n%"normal" x y → x = .bool true) : (specs P).post n%"OrdinaryHasProperty" (initialLocals [.obj o, k.val] 5) σ₀ r σ' :=
-    s.post (a := n%"OrdinaryHasProperty") (by decide) rfl rfl fun x y e _ _ _ _ _ _ => h x y e
-  refine s.owns (q := { id := 0, size := 5, code := ⟨[]⟩ }) (at_ 0) (at_ 1) (o := o) (k := k) rfl rfl (Nat.le_of_ble_eq_true rfl) ho (fun t u r σ' ht => .inr (post_ fun _ _ e => by injection e with e _ _; exact absurd e ht))
+    s.post (a := n%"OrdinaryHasProperty") (by decide) rfl rfl fun x y e _ _ _ _ _ _ _ => h x y e
+  refine s.owns (q := { id := 0, size := 5, code := ⟨[]⟩ }) (at_ 0) (at_ 1) (o := o) (k := k) rfl rfl (Nat.le_of_ble_eq_true rfl) ho.owns.speaks (ho.free hp hfix) (fun t u r σ' ht => .inr (post_ fun _ _ e => by injection e with e _ _; exact absurd e ht))
     fun r c σ' b' hc => ?_
   refine .ask s.answers (at_ 2) rfl (fun _ _ _ => .gives (at_ 3) rfl fun _ r _ he _ _ => post_ fun x y e => ?_) fun _ _ ht => ?_
   · subst e
@@ -242,7 +245,7 @@ theorem hasPropertyMethod_returns (hl : PassesOn P H (specs P) n%"ordinary objec
   have at_ := s.has.fetch (a := n%"ordinary object.[[HasProperty]]") (by decide)
   refine s.named (at_ 0) (by decide) rfl rfl rfl rfl (vs := [v, w]) (fun E => rfl) fun r σ' b' _ _ h => ?_
   exact s.passed (Q := finds P) (r := r) (by decide) rfl rfl (at_ 1) (at_ 2) (Nat.le_of_ble_eq_true rfl) rfl rfl (h.elim (fun h w x e => absurd e (not_limit h.1)) id)
-    (plain := fun u t w (hq : finds P _ _ _ _) o k p e₁ e₂ e₃ => nomatch hq o k p e₁ e₂ e₃)
+    (plain := fun u t w (hq : finds P _ _ _ _) o k p e₁ e₂ e₃ e₄ => nomatch hq o k p e₁ e₂ e₃ e₄)
 
 omit s in
 /-- A value as what an algorithm returns: itself when it is a Completion Record, and otherwise a normal one with it. -/
@@ -264,15 +267,15 @@ theorem value_plain (v : LanguageValue M.toSorts) {t : Name} {u r : Value M} : v
 theorem get_returns (hl : PassesOn P H (specs P) n%"OrdinaryGet") : ReturnsWell P H (specs P) n%"OrdinaryGet" := by
   refine s.returns (by decide) rfl hl fun ws σ₀ hlen n => ?_
   have at_ := s.has.fetch (a := n%"OrdinaryGet") (by decide)
-  rcases asked ws σ₀ with ⟨o, k, p, rest, rfl, ho, hp⟩ | hv
-  case inr => exact .anything fun r σ' => s.post (a := n%"OrdinaryGet") (by decide) rfl hlen fun _ _ _ o k r p e ho hp => (hv o k p [r] e ho hp).elim
+  rcases asked ws σ₀ with ⟨o, k, p, rest, rfl, ho, hp, hfix⟩ | hv
+  case inr => exact .anything fun r σ' => s.post (a := n%"OrdinaryGet") (by decide) rfl hlen fun _ _ _ o k r p e ho hp hf => (hv o k p [r] e ho hp hf).elim
   obtain ⟨receiver, rfl⟩ := List.length_eq_one_iff.1 (Nat.succ.inj (Nat.succ.inj hlen))
   have post_ {r : Value M} {σ' : M.Store} (h : ∀ x y, r = .completion n%"normal" x y → gets x p) : (specs P).post n%"OrdinaryGet" (initialLocals [.obj o, k.val, receiver] 7) σ₀ r σ' :=
-    s.post (a := n%"OrdinaryGet") (by decide) rfl rfl fun x y e o' k' r' p' e' _ hp' => by
+    s.post (a := n%"OrdinaryGet") (by decide) rfl rfl fun x y e o' k' r' p' e' _ hp' _ => by
       obtain ⟨rfl, rfl, _⟩ := same_call e'
       rw [hp] at hp'; cases hp'
       exact h x y e
-  refine s.owns (q := { id := 0, size := 7, code := ⟨[]⟩ }) (at_ 0) (at_ 1) (o := o) (k := k) rfl rfl (Nat.le_of_ble_eq_true rfl) ho (fun t u r σ' ht => .inr (post_ fun _ _ e => by injection e with e _ _; exact absurd e ht))
+  refine s.owns (q := { id := 0, size := 7, code := ⟨[]⟩ }) (at_ 0) (at_ 1) (o := o) (k := k) rfl rfl (Nat.le_of_ble_eq_true rfl) ho.owns.speaks (ho.free hp hfix) (fun t u r σ' ht => .inr (post_ fun _ _ e => by injection e with e _ _; exact absurd e ht))
     fun r c σ' b' hc => ?_
   obtain ⟨c, p', rfl, hnear, hd⟩ := owned hc hp
   have post_ {r : Value M} {σ' : M.Store} (h : ∀ x y, r = .completion n%"normal" x y → gets x p') : (specs P).post n%"OrdinaryGet" (initialLocals [.obj o, k.val, receiver] 7) σ₀ r σ' :=
@@ -317,8 +320,8 @@ theorem getMethod_returns (hl : PassesOn P H (specs P) n%"ordinary object.[[Get]
   have at_ := s.has.fetch (a := n%"ordinary object.[[Get]]") (by decide)
   refine s.named (at_ 0) (by decide) rfl rfl rfl rfl (vs := [v, w, d]) (fun E => rfl) fun r σ' b' _ _ h => ?_
   refine s.passed (Q := reads P) (r := r) (by decide) rfl rfl (at_ 1) (at_ 2) (Nat.le_of_ble_eq_true rfl) rfl rfl (h.elim (fun h w x e => absurd e (not_limit h.1)) id)
-    (plain := fun u t w (hq : reads P _ _ _ _) o k r p e₁ e₂ e₃ => ?_)
-  have hq := hq o k r p e₁ e₂ e₃
+    (plain := fun u t w (hq : reads P _ _ _ _) o k r p e₁ e₂ e₃ e₄ => ?_)
+  have hq := hq o k r p e₁ e₂ e₃ e₄
   cases p with
   | data w _ _ _ => exact fun hw => absurd (hq hw).symm (value_plain w)
   | accessor g _ _ _ => exact fun hu => nomatch hq hu
@@ -382,15 +385,15 @@ theorem setWithOwnDescriptor_returns (hl : PassesOn P H (specs P) n%"OrdinarySet
 theorem set_returns (hl : PassesOn P H (specs P) n%"OrdinarySet") : ReturnsWell P H (specs P) n%"OrdinarySet" := by
   refine s.returns (by decide) rfl hl fun ws σ₀ hlen n => ?_
   have at_ := s.has.fetch (a := n%"OrdinarySet") (by decide)
-  rcases asked ws σ₀ with ⟨o, k, p, rest, rfl, ho, hp⟩ | hv
-  case inr => exact .anything fun r σ' => s.post (a := n%"OrdinarySet") (by decide) rfl hlen fun _ _ _ o k w r p e ho hp => (hv o k p [w, r] e ho hp).elim
+  rcases asked ws σ₀ with ⟨o, k, p, rest, rfl, ho, hp, hfix⟩ | hv
+  case inr => exact .anything fun r σ' => s.post (a := n%"OrdinarySet") (by decide) rfl hlen fun _ _ _ o k w r p e ho hp hf => (hv o k p [w, r] e ho hp hf).elim
   obtain ⟨w, receiver, rfl⟩ := two (Nat.succ.inj (Nat.succ.inj hlen))
   have post_ {r : Value M} {σ' : M.Store} (h : normally (fun _ _ v _ => refuses v p) [] σ₀ r σ') : (specs P).post n%"OrdinarySet" (initialLocals [.obj o, k.val, w, receiver] 6) σ₀ r σ' :=
-    s.post (a := n%"OrdinarySet") (by decide) rfl rfl fun x y e o' k' w' r' p' e' _ hp' => by
+    s.post (a := n%"OrdinarySet") (by decide) rfl rfl fun x y e o' k' w' r' p' e' _ hp' _ => by
       obtain ⟨rfl, rfl, _⟩ := same_call e'
       rw [hp] at hp'; cases hp'
       exact h x y e
-  refine s.owns (q := { id := 0, size := 6, code := ⟨[]⟩ }) (at_ 0) (at_ 1) (o := o) (k := k) rfl rfl (Nat.le_of_ble_eq_true rfl) ho (fun t u r σ' ht => .inr (post_ fun _ _ e => by injection e with e _ _; exact absurd e ht))
+  refine s.owns (q := { id := 0, size := 6, code := ⟨[]⟩ }) (at_ 0) (at_ 1) (o := o) (k := k) rfl rfl (Nat.le_of_ble_eq_true rfl) ho.owns.speaks (ho.free hp hfix) (fun t u r σ' ht => .inr (post_ fun _ _ e => by injection e with e _ _; exact absurd e ht))
     fun r c σ' b' hc => ?_
   obtain ⟨c, p', rfl, hnear, hd⟩ := owned hc hp
   refine s.named (at_ 2) (by decide) rfl rfl rfl rfl (vs := [.obj o, k.val, w, receiver, .record c]) (fun E => by cases k <;> rfl) fun r σ₁ b₁ _ _ h => ?_
@@ -415,8 +418,8 @@ theorem setMethod_returns (hl : PassesOn P H (specs P) n%"ordinary object.[[Set]
   have at_ := s.has.fetch (a := n%"ordinary object.[[Set]]") (by decide)
   refine s.named (at_ 0) (by decide) rfl rfl rfl rfl (vs := [v, w, d, r]) (fun E => rfl) fun r' σ' b' _ _ h => ?_
   refine s.passed (Q := writes P) (r := r') (by decide) rfl rfl (at_ 1) (at_ 2) (Nat.le_of_ble_eq_true rfl) rfl rfl (h.elim (fun h w x e => absurd e (not_limit h.1)) id)
-    (plain := fun u t w (hq : writes P _ _ _ _) o k w r p e₁ e₂ e₃ => ?_)
-  have hq := hq o k w r p e₁ e₂ e₃
+    (plain := fun u t w (hq : writes P _ _ _ _) o k w r p e₁ e₂ e₃ e₄ => ?_)
+  have hq := hq o k w r p e₁ e₂ e₃ e₄
   cases p <;> exact fun hw => nomatch hq hw
 
 /-! ## Keys -/

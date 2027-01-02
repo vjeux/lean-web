@@ -4,10 +4,10 @@ import EcmaEngine.Ordinary
 /-!
 # What the calls of an ordinary object return over time (§6.1.7.3, §10.1)
 
-`ordinary_objects_keep` is `Setting.program_keeps` for ES2026 itself, without Annex B and with it. Then a program makes an object, gives it a constant and a property that can be written, calls each essential internal method of it,
-closes it, and calls them again. Many calls run inside of others: [[DefineOwnProperty]] asks for the property first, and [[Set]] defines it. Here the calls are found in the run, each with a proof that it
-is one (`seenIn`), so the theorem speaks of this history (`the_program_keeps`), and what it says is computed as well. `tests/profiles/internal-methods-of-an-ordinary-object.js` asks three engines the same.
-Last come texts with one wrong step: the same program breaks a rule in each (spec 005 FR13).
+`ordinary_objects_keep` is `Setting.program_keeps` for ES2026 itself, without Annex B and with it. Then a program makes an object, gives it a constant and a property that can be written, calls each
+essential internal method of it, closes it, and calls them again. Many calls run inside of others: [[DefineOwnProperty]] asks for the property first, and [[Set]] defines it. Here the calls are found
+in the run, each with a proof that it is one (`seenIn`), so the theorem speaks of this history (`the_program_keeps`), and what it says is computed as well.
+`tests/profiles/internal-methods-of-an-ordinary-object.js` asks three engines the same. Last come texts with one wrong step: the same program breaks a rule in each (spec 005 FR13).
 -/
 
 namespace EcmaEngine.OrdinaryTest
@@ -15,9 +15,10 @@ namespace EcmaEngine.OrdinaryTest
 open Ecma Ecma.Machine Ecma.Invariants EcmaEngine.Invariants EcmaEngine.ShortcutCorrect KernelTest
 
 /-- spec 010 FR12 (§6.1.7.3): **in every run, the calls of an ordinary object keep the rules for the essential internal methods.** That is so for ES2026 (`the_standard_is_fit`) and for it with Annex B
-(`annexB_is_fit`), for every parser, with the exact model and with every other one whose answers change nothing that is there, and with every host that does nothing to objects that the rules forbid. -/
+(`annexB_is_fit`), for every parser, with the exact model and with every other one whose answers change nothing that is there, and with every host that does nothing to objects that the rules forbid.
+-/
 theorem ordinary_objects_keep {text : Notation.Program} (fit : IsFit text) (parser : ParserOps) {M : Ecma.Model} {H : HostOps M} (ha : Additions.Answers M) (hh : HostKeeps (lower text parser).plain H) {at_ : Nat → Config M H}
-    {last : Nat} {o : Ref} {main : AlgId} {args : List (Value M)} {h : H.State} (hs : start (lower text parser).plain H main args h = .ok (at_ 0)) (hn : isOnlyNamed main = false)
+    {last : Nat} {o : Ref} {main : AlgId} {args : List (Value M)} {h : H.State} (hs : start (lower text parser).plain H main args h = .ok (at_ 0)) (hn : (isOnlyNamed main || isOfItsObject main) = false)
     (hr : IsRun (lower text parser).plain H at_ last) (calls : List (Seen (lower text parser).plain at_ o)) (order : (calls.map (·.ends)).Pairwise (· < ·)) (hlast : ∀ c ∈ calls, c.ends ≤ last)
     (ordinary : ∀ c ∈ calls, (∀ c' ∈ calls, c.begins ≤ c'.begins) → IsOrdinary (at_ c.begins).store o) :
     ∀ r ∈ rules .undefined (fun _ _ => false), keeps r (history calls) = true :=
@@ -250,7 +251,7 @@ theorem answers : Additions.Answers M := by
   intro what args σ v τ h
   exact calendars_add (p := .v8) (answers := fun _ _ _ => none) what args v τ h
 
-theorem setting : Setting M program host := (the_standard answers KernelTest.parser host_keeps).adding host_keeps main_is_checked.1 rfl main_is_checked.2.1 main_is_checked.2.2
+theorem setting : Setting M program host := (the_standard answers KernelTest.parser host_keeps).adding host_keeps main_is_checked.1 rfl main_is_checked.2.1 (by decide) main_is_checked.2.2
 
 /-- Whether an object is an ordinary one (`IsOrdinary`), to be computed. -/
 def isOrdinary (σ : M.Store) (o : Ref) : Bool :=
@@ -281,25 +282,26 @@ def objectOf (cs : Array (Config M host)) (c : Config M host) : Option Ref := (L
     | _ => none
   | _ => none
 
-/-- How many calls a program sees of the object that the first local of its main algorithm has, and the rules that they break, by their places. `conv` has the values of which the object makes other ones. -/
-def brokenBy (P : Machine.Program) (main : AlgId) (conv : Key M.toSorts → LanguageValue M.toSorts → Bool := fun _ _ => false) : Option (Nat × List Nat) :=
+/-- How many calls a program sees of the object that the first local of its main algorithm has, and the rules that they break, by their places. `conv` has the values of which the object makes other
+ones. -/
+def brokenBy (P : Machine.Program) (main : AlgId) (conv : Key M.toSorts → LanguageValue M.toSorts → Bool := fun _ _ => false) (steps : Nat := 20000) : Option (Nat × List Nat) :=
   match start P host main [] () with
   | .error _ => none
   | .ok c =>
-    let cs := (trail P host 20000 c).toArray
+    let cs := (trail P host steps c).toArray
     (objectOf cs c).map fun o =>
       let calls := seenIn P (at' cs c) (cs.size - 1) o
       let h := history calls
       (calls.length, ((rules (V := LanguageValue M.toSorts) .undefined conv).zipIdx.filter fun r => !keeps r.1 h).map (·.2))
 
 /-- What is seen of an object in a run of any such program breaks no rule, if the object is a faithful one where each call begins. -/
-theorem seen_keeps {P : Machine.Program} (s : Setting M P host) {main : AlgId} (hn : isOnlyNamed main = false) {c : Config M host} (hs : start P host main [] () = .ok c) {cs : Array (Config M host)}
-    (hc : cs = (trail P host 20000 c).toArray) (o : Ref) (order : ((seenIn P (at' cs c) (cs.size - 1) o).map (·.ends)).Pairwise (· < ·)) (ends : ∀ x ∈ seenIn P (at' cs c) (cs.size - 1) o, x.ends ≤ cs.size - 1)
+theorem seen_keeps {P : Machine.Program} (s : Setting M P host) {main : AlgId} (hn : (isOnlyNamed main || isOfItsObject main) = false) {c : Config M host} (hs : start P host main [] () = .ok c) {cs : Array (Config M host)} {steps : Nat}
+    (hc : cs = (trail P host steps c).toArray) (o : Ref) (order : ((seenIn P (at' cs c) (cs.size - 1) o).map (·.ends)).Pairwise (· < ·)) (ends : ∀ x ∈ seenIn P (at' cs c) (cs.size - 1) o, x.ends ≤ cs.size - 1)
     {conv : Key M.toSorts → LanguageValue M.toSorts → Bool} (faithful : ∀ x ∈ seenIn P (at' cs c) (cs.size - 1) o, IsFaithful P conv (at' cs c x.begins).store o) :
     ∀ r ∈ rules .undefined conv, keeps r (history (seenIn P (at' cs c) (cs.size - 1) o)) = true := by
   have h0 : at' cs c 0 = c := by
     subst hc
-    obtain ⟨rest, hr⟩ := trail_cons (P := P) (H := host) (n := 20000) (c := c)
+    obtain ⟨rest, hr⟩ := trail_cons (P := P) (H := host) (n := steps) (c := c)
     simp only [at', List.getElem?_toArray, hr]; rfl
   exact s.program_keeps (hs.trans (by rw [h0])) hn (trail_isRun hc) _ order ends fun x hx _ => faithful x hx
 
@@ -322,8 +324,8 @@ def changed (P : Machine.Program) (a : AlgId) (f : Array Line → Array Line) : 
 /-- The instructions of a step stand in for those at a place. -/
 def putting (i : Nat) (x : Instr) (code : Array Line) : Array Line := code.modify i fun l => { l with instr := x }
 
-/-- spec 010 FR12, spec 005 FR13: the program sees 80 calls of its object, some of them while another one runs, and breaks no rule. In each of these texts one step is wrong, and the same program breaks a
-rule:
+/-- spec 010 FR12, spec 005 FR13: the program sees 80 calls of its object, some of them while another one runs, and breaks no rule. In each of these texts one step is wrong, and the same program
+breaks a rule:
 - [[PreventExtensions]] returns *true* and does nothing (§10.1.4.1, step 1);
 - a property that is not configurable is changed as any other (§10.1.6.3, step 5);
 - and it is deleted (§10.1.10.1, step 3). -/
@@ -333,11 +335,11 @@ def found : List (Option (Nat × List Nat)) := [program, changed program n%"Ordi
 #guard found == [some (80, []), some (80, [3, 7, 9]), some (80, [4, 8, 11]), some (87, [4, 5, 10, 11, 15, 17])]
 
 /-- What `the_program_keeps` asks of a run: the calls are in the order in which they returned, and the object is one of its kind where each of them begins. -/
-def asked (P : Machine.Program) (main : AlgId) (isOne : M.Store → Ref → Bool) : Option Bool :=
+def asked (P : Machine.Program) (main : AlgId) (isOne : M.Store → Ref → Bool) (steps : Nat := 20000) : Option Bool :=
   match start P host main [] () with
   | .error _ => none
   | .ok c =>
-    let cs := (trail P host 20000 c).toArray
+    let cs := (trail P host steps c).toArray
     (objectOf cs c).map fun o =>
       let calls := seenIn P (at' cs c) (cs.size - 1) o
       decide ((calls.map (·.ends)).Pairwise (· < ·)) && calls.all (fun x => Nat.ble x.ends (cs.size - 1)) && calls.all fun x => isOne (at' cs c x.begins).store o

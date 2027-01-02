@@ -216,14 +216,14 @@ theorem stringGetOwnPropertyMethod_returns (hl : PassesOn P H (specs P) n%"Strin
   · have hn : r = .undefined := (is_undefined_ok (not_ok hu)).1 rfl
     obtain ⟨hp, _⟩ := ht.resolve_right fun ⟨_, _, _, _, _, e, _⟩ => by rw [hn] at e; cases e
     refine s.named (at_ 3) (by decide) rfl rfl rfl rfl (vs := [.obj o, k.val]) (fun E => by cases k <;> rfl) fun r' σ₂ b₂ _ _ h => ?_
-    obtain ⟨hk', ht'⟩ : Keeps σ₁ σ₂ ∧ Tells σ₂ (unitOf txt k) r' := h.elim (fun h => nomatch h.2) fun h => h hr hin o k txt rfl ((Properties.kept_field hk there _).trans hs) hle
+    obtain ⟨hk', ht'⟩ : Keeps σ₁ σ₂ ∧ Tells σ₂ (unitOf txt k) r' := h.elim (fun h => nomatch h.2) fun h => h hr hin o k txt rfl ((hk.field o there _).trans hs) hle
     refine .ret (at_ 4) fun E w σ₃ _ he _ _ => ?_
     have he : toCompletion (readLocal r' σ₂) = .ok w σ₃ := he
-    have hown : own P σ₀ o k = unitOf txt k := by unfold own; rw [hp, indexOf_string hm hs]; rfl
+    have hown : own P σ₀ o k = unitOf txt k := by rw [own_plain (not_typed (by rw [hm]; intro e; injection e with e; exact absurd e (by decide))), hp, indexOf_string hm hs]; rfl
     have hq : toCompletion (.ok r' σ₂) = .ok w σ₃ ∧ σ₃ = σ₂ := by
       rcases ht' with ⟨_, rfl⟩ | ⟨_, _, _, _, _, rfl, _⟩ <;> (cases he; exact ⟨rfl, rfl⟩)
     obtain ⟨he, rfl⟩ := hq
-    exact post_ ⟨hk.trans hk', by rw [hown]; exact ht', .inl there⟩ he
+    exact post_ ⟨hk.trans (.of_keeps hk'), by rw [hown]; exact ht', .inl there⟩ he
 
 /-- IsCompatiblePropertyDescriptor (§10.1.6.2). -/
 theorem isCompatible_returns (hl : PassesOn P H (specs P) n%"IsCompatiblePropertyDescriptor") : ReturnsWell P H (specs P) n%"IsCompatiblePropertyDescriptor" := by
@@ -277,7 +277,8 @@ theorem stringDefineOwnProperty_returns (hl : PassesOn P H (specs P) n%"String e
   · -- at an index
     have hn : r ≠ .undefined := fun e => nomatch (is_undefined_ok (not_ok hu)).2 e
     obtain ⟨p, p', c, hq, hnear, rfl, hd⟩ := ht.resolve_left fun h => hn h.2
-    have hown : own P σ₀ o k = some p := by unfold own; rw [hp.apart k (by rw [index, hq]; exact nofun), index, hq]; rfl
+    have hown : own P σ₀ o k = some p := by
+      rw [own_plain (not_typed (by rw [hm]; intro e; injection e with e; exact absurd e (by decide))), hp.apart k (.inl (by rw [index, hq]; exact nofun)), index, hq]; rfl
     obtain ⟨u, rfl⟩ := unitOf_data hq
     have hnear : p' = .data u false true false := by rcases hnear with h | ⟨_, _, _, _, h, _⟩ <;> first | exact h.symm | cases h
     subst hnear
@@ -289,12 +290,12 @@ theorem stringDefineOwnProperty_returns (hl : PassesOn P H (specs P) n%"String e
     have he : toCompletion (.ok r σ₂) = .ok w σ₃ := by obtain ⟨t, rfl⟩ := hb; exact he
     refine post_ hb (fun e => ⟨fun _ => by rw [hown]; exact nofun, fun q hq hf => ?_⟩) he
     rw [hown] at hq; cases hq
-    exact Obeys.before hk ((h _ d _ rfl e).2 c rfl _ hd rfl fun ha => absurd ha hd.data.1)
+    exact Obeys.before (.of_keeps hk) ((h _ d _ rfl e).2 c rfl _ hd rfl fun ha => absurd ha hd.data.1)
   · -- in the store
     have hu : r = .undefined := (is_undefined_ok (not_ok hu)).1 rfl
     have hk' : M.field σ₁ o n%"Extensible" = M.field σ₀ o n%"Extensible" := Properties.kept_field hk there _
     have hargs (E : Env M) : evalArgs E (setLocal (initialLocals [.obj o, k.val, .record d] 6) 3 r) [.var 0, .var 1, .var 2] σ₁ = .ok [.obj o, k.val, .record d] σ₁ := by cases k <;> rfl
-    refine s.named (at_ 5) (by decide) rfl rfl rfl rfl hargs fun r' σ₂ b₂ _ _ h => ?_
+    refine s.named_with (at_ 5) (by decide) rfl (by decide) rfl rfl hargs nofun fun r' σ₂ b₂ _ _ h => ?_
     refine .surely s.answers (at_ 6) (v := r') rfl fun c y e => ?_
     subst e
     obtain ⟨hb, h⟩ : defines P [.obj o, k.val, .record d] σ₁ c σ₂ := h.elim (fun h => absurd rfl (not_limit h.1)) fun h => h c y rfl
@@ -302,8 +303,8 @@ theorem stringDefineOwnProperty_returns (hl : PassesOn P H (specs P) n%"String e
     have he : toCompletion (.ok c σ₂) = .ok w σ₃ := by obtain ⟨t, rfl⟩ := hb; exact he
     refine post_ hb (fun e => ?_) he
     obtain ⟨h₁, h₂⟩ := h o k d rfl (hst.object ho) (hst.plain ho hp) e
-    have hsame : own P σ₁ o k = own P σ₀ o k := own_kept hk there k
-    exact ⟨fun hc => by rw [← hsame]; exact h₁ (hk'.trans hc), fun q hq hf => Obeys.before hk (h₂ q (hsame.trans hq) hf)⟩
+    have hsame : own P σ₁ o k = own P σ₀ o k := own_kept hk there hp.owns k
+    exact ⟨fun hc => by rw [← hsame]; exact h₁ (hk'.trans hc), fun q hq hf => Obeys.before (.of_keeps hk) (h₂ q (hsame.trans hq) hf)⟩
 
 end
 

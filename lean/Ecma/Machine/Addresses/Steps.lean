@@ -6,8 +6,8 @@ import Ecma.Machine.Addresses.Frames
 `step_ends` (spec 013 FR5): what is in the activations, the contexts and the host after a step was there before, or can be got to from there, or is new. That needs a program that keeps to `Keeps`, and
 the same of the host (`HostKeeps`).
 
-A search for garbage and `suspend` look at all locals of the activations below them, also at those that are not read any more. So such a step asks that none of these is a collection that has taken what
-it takes (`isAsking`).
+A search for garbage and `suspend` look at all locals of the activations below them, also at those that are not read any more. So such a step asks that none of these is a collection that has taken
+what it takes (`isAsking`).
 -/
 
 namespace Ecma.Machine.Addresses.Reach
@@ -250,7 +250,7 @@ theorem answered_ends {d : Nat} {σ₀ : M.Store} {h₀ : H.State} (r₀ : G.Rea
 
 omit r in
 theorem evaluationOf_seen (V : View) (n : ParseNode) : V.hides (evaluationOf n) = false := by
-  have : n%"Evaluation" * 2 ^ 64 ≤ evaluationOf n := Nat.le_add_right _ _
+  have : n%"Evaluation" * 2 ^ 64 ≤ evaluationOf n := Nat.le_trans (Nat.le_add_right _ n.id) (Nat.le_mul_of_pos_right _ (by decide))
   apply View.follows_of <;> (intro h; rw [h] at this; exact absurd this (by decide))
 
 /-- What a call runs, and with which arguments. -/
@@ -261,20 +261,20 @@ theorem resolve_in {f : Callee} {args : List (Value M)} {t : Target M} (hf : cal
   · cases h; exact ha
   · split at h
     · split at h
-      · obtain rfl := (notNamed_ok h).1; exact ha
+      · obtain rfl := (notOfItsObject_ok h).1; exact ha
       · cases h
     · cases h
   · next m _ _ =>
     rw [in_cons, in_obj] at ha
     have hm := internalMethodOf_in (E := ⟨P, fs, cx, ag⟩) (m := m) hσ ha.1 (by simpa [callsWell] using hf)
     split at h
-    · obtain rfl := (notNamed_ok h).1; rw [in_cons, in_obj]; exact ha
-    · next hc => obtain rfl := (notNamed_ok h).1; rw [hc, in_closure] at hm; rw [in_append, in_cons, in_obj]; exact ⟨hm, ha⟩
+    · obtain rfl := (ofItsObject_ok h).1; rw [in_cons, in_obj]; exact ha
+    · next hc => obtain rfl := (notOfItsObject_ok h).1; rw [hc, in_closure] at hm; rw [in_append, in_cons, in_obj]; exact ⟨hm, ha⟩
     · cases h
   · split at h
     · cases h
-    · obtain rfl := (notNamed_ok h).1; rw [in_cons, in_closure] at ha; rw [in_append]; exact ha
-  · obtain rfl := (notNamed_ok h).1; rw [in_cons] at ha; exact ha.2
+    · obtain rfl := (notOfItsObject_ok h).1; rw [in_cons, in_closure] at ha; rw [in_append]; exact ha
+  · obtain rfl := (notOfItsObject_ok h).1; rw [in_cons] at ha; exact ha.2
   · next op t n args =>
     rw [in_cons, in_node] at ha
     split at h
@@ -296,9 +296,9 @@ theorem resolve_in {f : Callee} {args : List (Value M)} {t : Target M} (hf : cal
     have hb := field_in (f := n%"Behaviour") hσ ha.1 (by decide)
     have hl := elems_in hσ ha.2.2.1
     split at h
-    · obtain rfl := (notNamed_ok h).1; rw [in_cons, in_cons]; exact ⟨ha.2.1, ha.2.2.2.1, hl⟩
+    · obtain rfl := (notOfItsObject_ok h).1; rw [in_cons, in_cons]; exact ⟨ha.2.1, ha.2.2.2.1, hl⟩
     · next hc =>
-      obtain rfl := (notNamed_ok h).1
+      obtain rfl := (notOfItsObject_ok h).1
       rw [hc, in_closure] at hb
       rw [in_append]
       refine ⟨hb, ?_⟩

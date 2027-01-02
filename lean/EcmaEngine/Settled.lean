@@ -112,7 +112,7 @@ def isSettled (P : Machine.Program) : Bool :=
 number if it has a tree for them. `Run.NumericKeysTest` proves it of the parser that runs. -/
 structure ReadsLiterals (P : Machine.Program) : Prop where
   early : ∀ us root, P.parser.parse n%"StringNumericLiteral" 0 false us = .ok root → ∀ n ∈ root.earlyErrorNodes false [], P.earlyErrors.find? n.alt = none
-  index : ∀ us i, IsDecimal i us → i < 4294967295 → match P.parser.parse n%"StringNumericLiteral" 0 false us with
+  index : ∀ us i, IsDecimal i us → i < 9007199254740992 → match P.parser.parse n%"StringNumericLiteral" 0 false us with
     | .ok root => wholeOf root = some i
     | .error (.syntaxError _) => False
     | .error _ => True
@@ -197,8 +197,8 @@ theorem reads_indices {M : Model} (hp : ReadsLiterals P) (keys : HasKeys P) (bit
   bits := bits
   room := room
   index t i h := by
-    obtain ⟨hd, hi⟩ := arrayIndex_iff.1 h
-    obtain ⟨e₁, e₂⟩ := Keys.encode_digits _ (Keys.digits_of_index h)
+    obtain ⟨hd, hi⟩ := integerIndex_iff.1 h
+    obtain ⟨e₁, e₂⟩ := Keys.encode_digits _ (Keys.digits_below h)
     have hs : sourceOf t = t := M.laws.strUnits_inj _ _ (by unfold sourceOf; rw [e₂, e₁, M.laws.strUnits_of _ (M.laws.strUnits_lt t)])
     unfold parsedNumber
     rw [hs]

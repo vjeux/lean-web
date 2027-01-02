@@ -1,14 +1,18 @@
 import EcmaEngine.Arrays
+import EcmaEngine.TypedKeys
 
 /-!
 # What no run changes (§6.1.7.3)
 
-Every algorithm of a program sees to what is known of it (`Setting.verified`), so whatever a program does, whatever its callbacks, traps and jobs are, and wherever it stops: of every object that was there
-before,
+Every algorithm of a program sees to what is known of it (`Setting.verified`), so whatever a program does, whatever its callbacks, traps and jobs are, and wherever it stops: of every object that was
+there before,
 - the internal methods are the same,
 - [[Extensible]] that was *false* is *false*, and then [[Prototype]] is the same,
-- and when its [[GetOwnProperty]] is that of ordinary objects or of String objects, and its [[IsExtensible]] that of ordinary objects, a property that is not configurable is still there and is what it was,
-  but for the value of one that can be written and for being made one that can't; it has no new property when it can't be extended, and none where its String has a code unit (`Stays`).
+- when its [[GetOwnProperty]] is that of ordinary objects, of String objects or of TypedArrays, and its [[IsExtensible]] that of ordinary objects, a property that is not configurable is still there
+and is what it was, but for the value of one that can be written and for being made one that can't; it has no new property when it can't be extended, none where its String has a code unit, and none
+for a Number when it is a TypedArray,
+- a TypedArray that has got its buffer keeps it, with its place and its length in it, and when it can't be extended, its length is fixed,
+- and a buffer that can't be resized keeps its bytes until it is detached (`Stays`).
 -/
 
 namespace EcmaEngine.Invariants
@@ -155,19 +159,28 @@ theorem Setting.passes (a : AlgId) : PassesOn P H (specs (M := M) P) a := by
         obtain ⟨g, hg, e⟩ := List.any_eq_true.1 hb
         obtain rfl := Nat.eq_of_beq_eq_true e
         simp only [byHand, List.mem_cons, List.not_mem_nil, or_false] at hg
-        rcases hg with rfl | rfl | rfl | rfl | rfl
+        rcases hg with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
         · exact (setPrototypeOf_sees s).1
         · exact (defineOwnProperty_sees s).1
         · exact (delete_sees s).1
         · exact validate_passes s
         · exact (createIntrinsics_sees s).1
+        · exact (ordinaryPreventExtensions_sees s).1
+        · exact (defineMethod_sees s).1
+        · exact (preventExtensionsMethod_sees s).1
+        · exact (typedDefineOwnProperty_sees s).1
+        · exact (typedPreventExtensions_sees s).1
+        · exact allocateArrayBuffer_passes s
+        · exact allocateSharedArrayBuffer_passes s
+        · exact detachArrayBuffer_passes s
+        · exact resize_passes s
 where
   /-- No activation of it begins. -/
   none_ (h : ∀ q, P.def? a ≠ some (.proc q)) : PassesOn P H (specs (M := M) P) a := by
     have no {L₀ : Locals M} {σ₀ b : M.Store} {pc : Nat} {L : Locals M} {σ : M.Store} (hf : From P H (specs P) a L₀ σ₀ b pc L σ) : False := by
       induction hf with
       | start hpre => obtain ⟨q, _, hq, _⟩ := hpre.1; exact h q hq
-      | next _ _ ih => exact ih
+      | next _ _ _ ih => exact ih
     refine ⟨fun hf => (no hf).elim, fun hf => (no hf).elim, fun hq => ?_⟩
     obtain rfl : a = n%"MakeBasicObject" := hq
     obtain ⟨q, _, hq', _⟩ := s.checked.named n%"MakeBasicObject" (by decide)
@@ -181,8 +194,9 @@ theorem Setting.returnsWell (a : AlgId) : ReturnsWell P H (specs (M := M) P) a :
   · subst h₂; exact toPropertyDescriptor_returns s
   by_cases h : a ∈ (posts P).map (fun p : AlgId × Says M => p.1)
   · simp only [posts, List.map, List.mem_cons, List.not_mem_nil, or_false] at h
-    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-      rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+      rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+      rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     · exact isAccessorDescriptor_returns s (s.passes _)
     · exact isDataDescriptor_returns s (s.passes _)
     · exact isGenericDescriptor_returns s (s.passes _)
@@ -192,8 +206,9 @@ theorem Setting.returnsWell (a : AlgId) : ReturnsWell P H (specs (M := M) P) a :
     · exact ordinaryGetOwnProperty_returns s (s.passes _)
     · exact getOwnProperty_method_returns s (s.passes _)
     · exact stringGetOwnPropertyMethod_returns s (s.passes _)
+    · exact typedGetOwnProperty_returns s (s.passes _)
     · exact (defineOwnProperty_sees s).2
-    · exact defineMethod_returns s (s.passes _)
+    · exact (defineMethod_sees s).2
     · exact (delete_sees s).2
     · exact deleteMethod_returns s (s.passes _)
     · exact (setPrototypeOf_sees s).2
@@ -202,8 +217,8 @@ theorem Setting.returnsWell (a : AlgId) : ReturnsWell P H (specs (M := M) P) a :
     · exact getPrototypeOfMethod_returns s (s.passes _)
     · exact setImmutablePrototype_returns s (s.passes _)
     · exact immutablePrototypeMethod_returns s (s.passes _)
-    · exact ordinaryPreventExtensions_returns s (s.passes _)
-    · exact preventExtensionsMethod_returns s (s.passes _)
+    · exact (ordinaryPreventExtensions_sees s).2
+    · exact (preventExtensionsMethod_sees s).2
     · exact hasProperty_returns s (s.passes _)
     · exact hasPropertyMethod_returns s (s.passes _)
     · exact get_returns s (s.passes _)
@@ -227,6 +242,33 @@ theorem Setting.returnsWell (a : AlgId) : ReturnsWell P H (specs (M := M) P) a :
     · exact arrayDefineOwnProperty_returns s (s.passes _)
     · exact toString_returns s (s.passes _)
     · exact canonicalNumericIndexString_returns s (s.passes _)
+    · exact ordinaryObjectCreate_returns s (s.passes _)
+    · exact ordinaryCreateFromConstructor_returns s (s.passes _)
+    · exact agentSignifier_returns s (s.passes _)
+    · exact createByteDataBlock_returns s (s.passes _)
+    · exact createSharedByteDataBlock_returns s (s.passes _)
+    · exact requireInternalSlot_returns s (s.passes _)
+    · exact isDetachedBuffer_returns s (s.passes _)
+    · exact isFixedLengthArrayBuffer_returns s (s.passes _)
+    · exact isSharedArrayBuffer_returns s (s.passes _)
+    · exact isGrowableSharedArrayBuffer_returns s (s.passes _)
+    · exact isTypedArrayFixedLength_returns s (s.passes _)
+    · exact arrayBufferByteLength_returns s (s.passes _)
+    · exact makeWitness_returns s (s.passes _)
+    · exact typedArrayElementSize_returns s (s.passes _)
+    · exact isTypedArrayOutOfBounds_returns s (s.passes _)
+    · exact typedArrayLength_returns s (s.passes _)
+    · exact isValidIntegerIndex_returns s (s.passes _)
+    · exact rawBytesToNumeric_returns s (s.passes _)
+    · exact getValueFromBuffer_returns s (s.passes _)
+    · exact typedArrayGetElement_returns s (s.passes _)
+    · exact (typedDefineOwnProperty_sees s).2
+    · exact (typedPreventExtensions_sees s).2
+    · exact typedHasProperty_returns s (s.passes _)
+    · exact typedGet_returns s (s.passes _)
+    · exact typedSet_returns s (s.passes _)
+    · exact typedDelete_returns s (s.passes _)
+    · exact typedOwnPropertyKeys_returns s (s.passes _)
   · exact Setting.returns_any (says_none h) h₁ h₂
 where
   /-- Nothing is known of an algorithm that is not in the list. -/
@@ -267,16 +309,16 @@ theorem Setting.now {c : Config M H} (h : Sound P H (specs P) nobody b c) : Stay
   | alg _ hf _ => exact ((s.passes _).later hf).2
   | part _ hf _ _ _ => exact ((s.passes _).later hf).2
 
-/-- spec 010 FR12 (§6.1.7.3): an algorithm that begins in a store, and whatever it runs, for as long as it runs: each object keeps what the invariants of the essential internal methods rest on. `waits` says
-that the execution contexts that wait when it begins have got where they are by their own steps; at the beginning of a program there are none. -/
+/-- spec 010 FR12 (§6.1.7.3): an algorithm that begins in a store, and whatever it runs, for as long as it runs: each object keeps what the invariants of the essential internal methods rest on.
+`waits` says that the execution contexts that wait when it begins have got where they are by their own steps; at the beginning of a program there are none. -/
 theorem Setting.kept {c c' : Config M H} {cs : List H.Choice} {L₀ : Locals M} {dst : Nat} (hf : c.frames = [.alg a 0 L₀ dst]) (hpre : (specs P).pre a L₀ c.store) (hq : a ≠ n%"MakeBasicObject")
     (waits : ∀ r, Waits P H (specs P) c.store (M.suspended c.store r)) (alone : Alone P c.store [.alg a 0 L₀ dst]) (hr : Reaches P H c cs c') : Stays P c.store c'.store := by
-  have hs : Sound P H (specs P) nobody c.store c := ⟨by rw [hf]; exact .alg hq (.start hpre) (.known rfl), waits, by rw [hf]; exact alone, by rw [hf]; exact .refl _, fun _ => .refl _⟩
+  have hs : Sound P H (specs P) nobody c.store c := ⟨by rw [hf]; exact .alg hq (.start hpre alone.sits.1) (.known rfl), waits, by rw [hf]; exact alone, by rw [hf]; exact .refl _, fun _ => .refl _⟩
   obtain ⟨b', h', hl⟩ := s.runs hs hr
   exact hl.trans (s.now h')
 
-/-- A step with which control passes on: an algorithm is called, or one returns or gives control to another execution context. That MakeBasicObject returns is no such step, for the object that it has made
-is not complete yet. -/
+/-- A step with which control passes on: an algorithm is called, or one returns or gives control to another execution context. That MakeBasicObject returns is no such step, for the object that it has
+made is not complete yet. -/
 def Hands (c c' : Config M H) : Prop := c'.frames.length ≠ c.frames.length ∧ ∀ pc L dst fs, c.frames ≠ .alg n%"MakeBasicObject" pc L dst :: fs
 
 theorem Setting.hands {c c' : Config M H} {x : Option H.Choice} (h : Sound P H (specs P) nobody b c) (hs : Step P H c x c') (hh : Hands c c') : Sound P H (specs P) nobody c'.store c' ∧ Stays P b c'.store := by
@@ -292,18 +334,27 @@ theorem Setting.hands {c c' : Config M H} {x : Option H.Choice} (h : Sound P H (
   · obtain rfl := hb; cases hlt
 
 /-- A run starts as it has to be. -/
-theorem Setting.start_sound {main : AlgId} {args : List (Value M)} {h : H.State} {c : Config M H} (hs : start P H main args h = .ok c) (hn : isOnlyNamed main = false) : Sound P H (specs P) nobody c.store c := by
+theorem Setting.start_sound {main : AlgId} {args : List (Value M)} {h : H.State} {c : Config M H} (hs : start P H main args h = .ok c) (hn : (isOnlyNamed main || isOfItsObject main) = false) : Sound P H (specs P) nobody c.store c := by
   obtain ⟨⟨q, ws, hq, hl, hf⟩, hw⟩ := start_frames hs
-  refine ⟨?_, fun r => by rw [hw]; exact .none, by rw [hf]; exact .start s.checked.minds hw, by rw [hf]; exact .refl _, fun _ => .refl _⟩
+  obtain ⟨hn, hi⟩ := Bool.or_eq_false_iff.1 hn
+  have hg : wantsForeign main = false := by
+    rw [← Bool.not_eq_true]; intro h; rcases wants_named h with h | h
+    · rw [hi] at h; cases h
+    · rw [hn] at h; cases h
+  refine ⟨?_, fun r => by rw [hw]; exact .none, by rw [hf]; exact .start s.checked.minds hn hw, by rw [hf]; exact .refl _, fun _ => .refl _⟩
   rw [hf]
-  refine .alg (by rintro (rfl : main = _); cases hn) (.start ⟨⟨q, ws, hq, hl, rfl⟩, ?_, ?_⟩) (.known rfl)
+  refine .alg (by rintro (rfl : main = _); cases hn) (.start ⟨⟨q, ws, hq, hl, rfl⟩, ?_, ?_, fun h => ?_, fun h => ?_, ?_, ?_⟩ (begins_sits hn)) (.known rfl)
+  · rintro rfl; cases hn
+  · rintro rfl; cases hn
+  · unfold getsForeign at h; unfold wantsForeign at hg; simp only [Bool.and_eq_true, Bool.or_eq_false_iff] at h hg; rw [hg.1.1] at h; cases h.1.1
+  · rw [hi] at h; cases h
   · rintro rfl; cases hn
   · rintro rfl; cases hn
 
-/-- spec 010 FR12 (§6.1.7.3): **no run changes what the invariants of the essential internal methods rest on.** The run starts with a main algorithm, `c'` is where control has passed on for some time, and `d'`
-is where it has done so later. Then every object that is there in `c'` is as `Stays` says in `d'`, whatever the program does in between. -/
+/-- spec 010 FR12 (§6.1.7.3): **no run changes what the invariants of the essential internal methods rest on.** The run starts with a main algorithm, `c'` is where control has passed on for some time,
+and `d'` is where it has done so later. Then every object that is there in `c'` is as `Stays` says in `d'`, whatever the program does in between. -/
 theorem Setting.keeps_objects {main : AlgId} {args : List (Value M)} {h : H.State} {c₀ c c' d d' : Config M H} {cs ds : List H.Choice} {x y : Option H.Choice} (hs : start P H main args h = .ok c₀)
-    (hn : isOnlyNamed main = false) (hc : Reaches P H c₀ cs c) (hx : Step P H c x c') (hh : Hands c c') (hd : Reaches P H c' ds d) (hy : Step P H d y d') (hh' : Hands d d') : Stays P c'.store d'.store := by
+    (hn : (isOnlyNamed main || isOfItsObject main) = false) (hc : Reaches P H c₀ cs c) (hx : Step P H c x c') (hh : Hands c c') (hd : Reaches P H c' ds d) (hy : Step P H d y d') (hh' : Hands d d') : Stays P c'.store d'.store := by
   obtain ⟨b₁, h₁, _⟩ := s.runs (s.start_sound hs hn) hc
   obtain ⟨b₂, h₂, hl⟩ := s.runs (s.hands h₁ hx hh).1 hd
   exact hl.trans (s.hands h₂ hy hh').2
@@ -344,20 +395,20 @@ theorem def?_below {q : Proc} {a : AlgId} (h : ownerOf 8 a < q.id) : (adding q P
   conv => lhs; unfold Notation.NameMap.find?
   rw [h₁, h₂]; rfl
 
-/-- spec 010 FR12: what is proved of a program holds of it with one more algorithm, when the check accepts that one: whatever it does, it writes to no object in a way that the invariants forbid. So it is for
-the steps of a host. -/
+/-- spec 010 FR12: what is proved of a program holds of it with one more algorithm, when the check accepts that one: whatever it does, it writes to no object in a way that the invariants forbid. So it
+is for the steps of a host. -/
 theorem Setting.adding (s : Setting M P H) {q : Proc} (host : HostKeeps (adding q P) H) (ok : flows q (entriesOf q.id) = true) (plain : q.shortcut = none) (minding : minds q = true)
-    (above : ((writing ++ keeping).all fun a => Nat.blt (ownerOf 8 a) q.id) = true) :
+    (foreign : wantsForeign q.id = false) (above : ((writing ++ keeping).all fun a => Nat.blt (ownerOf 8 a) q.id) = true) :
     Setting M (adding q P) H := by
   have below {a : AlgId} (ha : a ∈ writing ++ keeping) : (Invariants.adding q P).def? a = P.def? a :=
     def?_below (Nat.lt_of_succ_le (Nat.le_of_ble_eq_true (List.all_eq_true.1 above a ha)))
-  have has : HasKeeping (Invariants.adding q P) := ⟨fun a ha => by rw [below ha]; exact s.has.steps a ha, s.has.objects⟩
+  have has : HasKeeping (Invariants.adding q P) := ⟨fun a ha => by rw [below ha]; exact s.has.steps a ha, s.has.objects, s.has.blocks⟩
   have ids : ∀ g q', (Invariants.adding q P).def? g = some (.proc q') → q'.id = g := by
     intro g q' h
     rcases def?_adding h with ⟨rfl, e⟩ | h
     · cases e; rfl
     · exact s.checked.ids g q' h
-  refine ⟨s.answers, host, ⟨ids, ?_, s.checked.rules, ?_, fun g q' h => ?_, s.checked.tables, ?_⟩, ?_, has⟩
+  refine ⟨s.answers, host, ⟨ids, ?_, s.checked.rules, ?_, fun g q' h => ?_, s.checked.tables, fun g hg => ?_, fun g q' hw h => ?_, s.checked.methods, ?_⟩, ?_, has⟩
   · intro g q' h hb
     rcases def?_adding h with ⟨rfl, e⟩ | h
     · cases e; exact ok
@@ -370,6 +421,10 @@ theorem Setting.adding (s : Setting M P H) {q : Proc} (host : HostKeeps (adding 
   · rcases def?_adding h with ⟨rfl, e⟩ | h
     · cases e; exact minding
     · exact s.checked.spares g q' h
+  · rw [below ((show ∀ g ∈ givers, g ∈ writing ++ keeping by decide) g hg)]; exact s.checked.gives g hg
+  · rcases def?_adding h with ⟨rfl, _⟩ | h
+    · rw [foreign] at hw; cases hw
+    · exact s.checked.exact_ g q' hw h
   · have hb := below (a := n%"MakeBasicObject") (by decide)
     refine ⟨fun ⟨q', h, ht⟩ => s.checked.quick.1 ⟨q', by rw [← hb]; exact h, ht⟩, fun pc p i h => s.checked.quick.2 pc p i ?_⟩
     unfold Machine.fetch at h ⊢

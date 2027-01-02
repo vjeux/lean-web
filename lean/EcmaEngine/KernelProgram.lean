@@ -21,7 +21,7 @@ def parser : ParserOps where
 /-- ES2026, for the machine. -/
 def es2026 : Machine.Program := lower Ecma.Gen.Es2026.program parser
 
-/-- A host with an ordinary global object and nothing of its own on it. -/
+/-- A host with an ordinary global object and nothing of its own on it. "The default implementation of HostResizeArrayBuffer is to return NormalCompletion(~unhandled~)." (§25.1.3.8) -/
 def host : HostOps (model .v8) where
   State := Unit
   Choice := Unit
@@ -30,7 +30,9 @@ def host : HostOps (model .v8) where
     | true => .value (.bool false) σ s
     | false => match Nat.beq alg n%"HostDefineGlobalProperties" with
       | true => .value (.enum n%"unused") σ s
-      | false => .stop (.unsupported alg)
+      | false => match Nat.beq alg n%"HostResizeArrayBuffer" with
+        | true => .value (.completion n%"normal" (.enum n%"unhandled") (.enum n%"empty")) σ s
+        | false => .stop (.unsupported alg)
 
 /-- The algorithms that create the realm. -/
 def used : List AlgId :=
@@ -93,7 +95,11 @@ def indexing : List AlgId := [n%"CanonicalNumericIndexString", n%"Number::toStri
   n%"StringGetOwnProperty", n%"String exotic object.[[GetOwnProperty]]", n%"String exotic object.[[DefineOwnProperty]]", n%"String exotic object.[[OwnPropertyKeys]]",
   n%"TypedArray.[[PreventExtensions]]", n%"TypedArray.[[GetOwnProperty]]", n%"TypedArray.[[HasProperty]]", n%"TypedArray.[[DefineOwnProperty]]", n%"TypedArray.[[Get]]", n%"TypedArray.[[Set]]",
   n%"TypedArray.[[Delete]]", n%"TypedArray.[[OwnPropertyKeys]]", n%"TypedArrayGetElement", n%"TypedArraySetElement", n%"IsValidIntegerIndex", n%"IsTypedArrayFixedLength", n%"IsFixedLengthArrayBuffer",
-  n%"IsSharedArrayBuffer", n%"IsDetachedBuffer", n%"MakeTypedArrayWithBufferWitnessRecord", n%"IsTypedArrayOutOfBounds", n%"TypedArrayLength", n%"ArrayBufferByteLength", n%"TypedArrayElementSize"]
+  n%"IsSharedArrayBuffer", n%"IsDetachedBuffer", n%"MakeTypedArrayWithBufferWitnessRecord", n%"IsTypedArrayOutOfBounds", n%"TypedArrayLength", n%"ArrayBufferByteLength", n%"TypedArrayElementSize", n%"TypedArrayElementType", n%"IsGrowableSharedArrayBuffer"]
+
+/-- What makes a buffer and its block, and what changes how long it is. -/
+def buffering : List AlgId := [n%"AgentSignifier", n%"CreateByteDataBlock", n%"CreateSharedByteDataBlock", n%"RequireInternalSlot", n%"AllocateArrayBuffer", n%"AllocateSharedArrayBuffer", n%"DetachArrayBuffer",
+  n%"%ArrayBuffer.prototype.resize%", n%"RawBytesToNumeric", n%"GetValueFromBuffer"]
 
 /-- The internal methods of module namespaces, arguments objects and Proxies, and what those of Proxies ask for. -/
 def answering : List AlgId := [n%"module namespace exotic object.[[GetPrototypeOf]]", n%"module namespace exotic object.[[SetPrototypeOf]]", n%"module namespace exotic object.[[IsExtensible]]",
@@ -105,12 +111,12 @@ def answering : List AlgId := [n%"module namespace exotic object.[[GetPrototypeO
   n%"Proxy exotic object.[[HasProperty]]", n%"Proxy exotic object.[[Get]]", n%"Proxy exotic object.[[Set]]", n%"Proxy exotic object.[[Delete]]", n%"Proxy exotic object.[[OwnPropertyKeys]]",
   n%"ValidateNonRevokedProxy", n%"GetMethod", n%"GetV", n%"FromPropertyDescriptor", n%"CreateListFromArrayLike"]
 
-/-- What the proof of the invariants of the essential internal methods looks at step by step (`EcmaEngine.Invariants`), but for what is in `writing`: the internal methods of all kinds of objects, and what they
-are made of. The shortcuts don't need them, so the texts after ES2026 may have other steps in them. -/
+/-- What the proof of the invariants of the essential internal methods looks at step by step (`EcmaEngine.Invariants`), but for what is in `writing`: the internal methods of all kinds of objects, and
+what they are made of. The shortcuts don't need them, so the texts after ES2026 may have other steps in them. -/
 def keeping : List AlgId := [n%"ordinary object.[[SetPrototypeOf]]", n%"OrdinarySetPrototypeOf", n%"ordinary object.[[PreventExtensions]]", n%"OrdinaryPreventExtensions", n%"ordinary object.[[HasProperty]]",
   n%"OrdinaryHasProperty", n%"ordinary object.[[Get]]", n%"OrdinaryGet", n%"ordinary object.[[Delete]]", n%"OrdinaryDelete", n%"ordinary object.[[OwnPropertyKeys]]", n%"OrdinaryOwnPropertyKeys",
   n%"ArraySetLength", n%"SetImmutablePrototype", n%"immutable prototype exotic object.[[SetPrototypeOf]]", n%"CreateIntrinsics", n%"MakeBasicObject", n%"ToPropertyDescriptor",
-  n%"CompletePropertyDescriptor"] ++ indexing ++ answering
+  n%"CompletePropertyDescriptor", n%"OrdinaryObjectCreate", n%"OrdinaryCreateFromConstructor", n%"TypedArrayCreate", n%"AllocateTypedArray"] ++ indexing ++ buffering ++ answering
 
 /-- The algorithms that proofs speak of. -/
 def named : List AlgId := comparing ++ naming ++ tailing ++ referring ++ pointing ++ keying ++ writing ++ calculating ++ turning ++ mapping ++ reviving

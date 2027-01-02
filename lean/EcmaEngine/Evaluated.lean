@@ -72,4 +72,54 @@ theorem eval_prim_ok {E : Env M} {p : Notation.Prim} {es : List Exp} {v : Value 
   | ok vs σ₁ => rw [ha] at h; exact ⟨vs, σ₁, rfl, h⟩
   | fail _ _ => rw [ha] at h; cases h
 
+/-- There is a value for each argument. -/
+theorem evalArgs_length {E : Env M} : ∀ {es : List Exp} {vs : List (Value M)} {σ σ' : M.Store}, evalArgs E L es σ = .ok vs σ' → vs.length = es.length
+  | [], _, _, _, h => by obtain ⟨rfl, _⟩ := evalArgs_nil_ok h; rfl
+  | e :: es, _, _, _, h => by
+    obtain ⟨v, σ₁, ws, _, h₁, rfl⟩ := evalArgs_cons_ok h
+    rw [List.length_cons, List.length_cons, evalArgs_length h₁]
+
+/-- A first parameter that is required has the first argument, as it is. -/
+theorem bind_first {ps : List Notation.ParamMode} {lenient : Bool} {v : Value M} {args ws : List (Value M)} (h : bindArgs lenient (.required :: ps) (v :: args) σ = .ok ws σ') {size : Nat} :
+    local? (initialLocals ws size) 0 = v := by
+  have h : prependTo v (bindArgs lenient ps args σ) = .ok ws σ' := by unfold bindArgs at h; exact h
+  obtain ⟨ws, _, rfl⟩ := prependTo_ok h
+  rfl
+
+/-- A Completion Record that is written out has the type that stands there. -/
+theorem completion_record_ok {E : Env M} {L : Locals M} {σ σ' : M.Store} {schema t : Name} {fs : List Name} {vs : List Exp} {v : Value M} (hs : Nat.beq schema n%"Completion Record" = true)
+    (he : Machine.eval E L (.record schema (n%"Type" :: fs) (.lit (.enum t) :: vs)) σ = .ok v σ') : ∃ x y, v = .completion t x y := by
+  have he : makeRecord schema (n%"Type" :: fs) (evalAll E L (.lit (.enum t) :: vs) σ) = .ok v σ' := by unfold eval at he; exact he
+  cases hv : evalAll E L (.lit (.enum t) :: vs) σ with
+  | fail _ _ => rw [hv] at he; cases he
+  | ok us σ₁ =>
+    rw [hv] at he
+    obtain ⟨u, σ₂, us', h₁, h₂, rfl⟩ := evalAll_cons_ok hv
+    have h₁ : u = .enum t := by cases h₁; rfl
+    subst h₁
+    unfold makeRecord at he
+    rw [hs] at he
+    replace he : makeCompletion ((n%"Type", .enum t) :: fs.zip us') σ₁ = .ok v σ' := he
+    unfold makeCompletion at he
+    rw [show find? n%"Type" ((n%"Type", (.enum t : Value M)) :: fs.zip us') = some (.enum t) from by unfold find?; rw [Nat.beq_refl]] at he
+    split at he
+    · cases he
+    · next h₁ _ _ => cases h₁; cases he; exact ⟨_, _, rfl⟩
+    · cases he
+
+/-- Parameters that are all required have the arguments, as they are. -/
+theorem bind_exact : ∀ {ps : List Notation.ParamMode} {vs ws : List (Value M)} {σ σ' : M.Store}, ps.all (· == .required) = true → bindArgs false ps vs σ = .ok ws σ' → ws = vs ∧ σ' = σ
+  | [], [], _, _, _, _, h => by unfold bindArgs at h; cases h; exact ⟨rfl, rfl⟩
+  | [], _ :: _, _, _, _, _, h => by unfold bindArgs at h; cases h
+  | p :: ps, vs, ws, _, _, hp, h => by
+    rw [List.all_cons, Bool.and_eq_true] at hp
+    obtain rfl : p = .required := eq_of_beq hp.1
+    cases vs with
+    | nil => unfold bindArgs at h; cases h
+    | cons v vs =>
+      unfold bindArgs at h
+      obtain ⟨us, h', rfl⟩ := prependTo_ok h
+      obtain ⟨rfl, rfl⟩ := bind_exact hp.2 h'
+      exact ⟨rfl, rfl⟩
+
 end EcmaEngine.Invariants

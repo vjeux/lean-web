@@ -52,8 +52,11 @@ theorem frames_length {c' : Config M H} {fs fs' : List (Frame M.toSorts)} (h : c
 theorem resolve_named {E : Env M} {f : Callee} {vs : List (Value M)} {t : Target M} (h : resolve E σ f vs = .ok t) (hs : ∀ op table n r n', E.prog.sdos.find? op = some table → findRule table n = some (r, n') →
     isOnlyNamed r.proc = false) : isOnlyNamed t.alg = true → f = .alg t.alg := by
   intro hn
-  have no {t' : Target M} (h : notNamed t' = .ok t) : False := by
-    obtain ⟨rfl, hf⟩ := notNamed_ok h
+  have no {t' : Target M} (h : notOfItsObject t' = .ok t) : False := by
+    obtain ⟨rfl, hf, _⟩ := notOfItsObject_ok h
+    rw [hf] at hn; cases hn
+  have no' {m : Name} {t' : Target M} (h : ofItsObject m t' = .ok t) : False := by
+    obtain ⟨rfl, hf, _⟩ := ofItsObject_ok h
     rw [hf] at hn; cases hn
   unfold resolve at h
   split at h
@@ -61,7 +64,7 @@ theorem resolve_named {E : Env M} {f : Callee} {vs : List (Value M)} {t : Target
   · split at h
     · split at h <;> first | exact (no h).elim | cases h
     · cases h
-  · split at h <;> first | exact (no h).elim | cases h
+  · split at h <;> first | exact (no h).elim | exact (no' h).elim | cases h
   · split at h <;> first | exact (no h).elim | cases h
   · exact (no h).elim
   · split at h
@@ -76,7 +79,48 @@ theorem resolve_named {E : Env M} {f : Callee} {vs : List (Value M)} {t : Target
         · split at hn
           · split at hn
             · rw [hp] at hn; cases hn
-            · next hc => rw [hc] at hn; cases hn
+            · next hc => rw [Bool.or_eq_false_iff] at hc; rw [hc.1] at hn; cases hn
+          · rw [hp] at hn; cases hn
+        · rw [hp] at hn; cases hn
+      · cases h
+    · cases h
+  · split at h <;> first | exact (no h).elim | cases h
+  · cases h
+
+/-- And an internal method that is found only as that of its object is called by its name, or as the [[DefineOwnProperty]] or [[PreventExtensions]] of the object that it gets first. -/
+theorem resolve_found {E : Env M} {f : Callee} {vs : List (Value M)} {t : Target M} (h : resolve E σ f vs = .ok t) (hs : ∀ op table n r n', E.prog.sdos.find? op = some table → findRule table n = some (r, n') →
+    isOfItsObject r.proc = false) (hn : isOfItsObject t.alg = true) : f = .alg t.alg ∨ ∃ m r args, f = .internalMethod m ∧ (m = n%"DefineOwnProperty" ∨ m = n%"PreventExtensions") ∧ vs = .obj r :: args ∧
+      t.args = vs ∧ t.lenient = false ∧ internalMethodOf E σ r m = .alg t.alg := by
+  have no {t' : Target M} (h : notOfItsObject t' = .ok t) : False := by
+    obtain ⟨rfl, _, hf⟩ := notOfItsObject_ok h
+    rw [hf] at hn; cases hn
+  unfold resolve at h
+  split at h
+  · cases h; exact .inl rfl
+  · split at h
+    · split at h <;> first | exact (no h).elim | cases h
+    · cases h
+  · split at h
+    · next hm =>
+      obtain ⟨rfl, _, hf⟩ := ofItsObject_ok h
+      exact .inr ⟨_, _, _, rfl, hf hn, rfl, rfl, rfl, hm⟩
+    · exact (no h).elim
+    · cases h
+  · split at h <;> first | exact (no h).elim | cases h
+  · exact (no h).elim
+  · split at h
+    · next table ht =>
+      split at h
+      · next r n' hr =>
+        cases h
+        have hp := hs _ _ _ _ _ ht hr
+        unfold ruleTarget at hn
+        simp only at hn
+        split at hn
+        · split at hn
+          · split at hn
+            · rw [hp] at hn; cases hn
+            · next hc => rw [Bool.or_eq_false_iff] at hc; rw [hc.2] at hn; cases hn
           · rw [hp] at hn; cases hn
         · rw [hp] at hn; cases hn
       · cases h
@@ -204,9 +248,9 @@ theorem own_alone {i : Instr} {x : Nat} {k : Known} (hl : leavesAlone x k i = tr
   | act y args => obtain ⟨_, _, _, _, _, _, _, rfl⟩ := h; rfl
   | call d f args =>
     obtain ⟨_, _, _, _, rfl, _⟩ := h
-    have hl : (!Nat.beq d x && !decide (k = .new)) = true := hl
-    rw [Bool.and_eq_true] at hl
-    exact local_set (ne_of_not_beq hl.1)
+    have hl : (!Nat.beq d x && !decide (k = .new) && !decide (k = .seatless)) = true := hl
+    rw [Bool.and_eq_true, Bool.and_eq_true] at hl
+    exact local_set (ne_of_not_beq hl.1.1)
   | jump _ | loop _ => obtain ⟨_, rfl, _⟩ := h; rfl
   | branch t skip => obtain ⟨rfl, _⟩ := h; rfl
   | next y r skip =>

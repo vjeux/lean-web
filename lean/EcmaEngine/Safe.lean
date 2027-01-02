@@ -17,13 +17,10 @@ variable {M : Model} {H : HostOps M} {P : Machine.Program} {S : Specs M} {a : Al
 inductive After (P : Machine.Program) (H : HostOps M) (S : Specs M) (a : AlgId) (i : Instr) (b : M.Store) (pc : Nat) (L : Locals M) (σ : M.Store) : M.Store → Nat → Locals M → M.Store → Prop where
   | own {pc' L' σ'} (h : Own P H i pc L σ pc' L' σ') : After P H S a i b pc L σ b pc' L' σ'
   | call {d f args E vs σ₁ q L₁ σ₂ v σ'} (hi : i = .call d f args) (hE : E.prog = P) (he : evalArgs E L args σ = .ok vs σ₁) (hb : CanBegin P H E σ₁ f vs q L₁ σ₂) (hn : ¬S.quick q.id)
-      (hs : S.later σ₂ σ') (hm : Mine a (pc + 1) L σ₂ σ') (hv : Gives P S q.id L₁ σ₂ v σ') : After P H S a i b pc L σ σ' (pc + 1) (setLocal L d v) σ'
+      (hs : S.later σ₂ σ') (hm : Mine a (pc + 1) (setLocal L d .absent) σ₂ σ') (hv : Gives P S q.id L₁ σ₂ v σ') : After P H S a i b pc L σ σ' (pc + 1) (setLocal L d v) σ'
   | part {d f args E vs σ₁ q L₁ σ₂ v σ'} (hi : i = .call d f args) (hE : E.prog = P) (he : evalArgs E L args σ = .ok vs σ₁) (hb : CanBegin P H E σ₁ f vs q L₁ σ₂) (hq : S.quick q.id)
       (hv : Gives P S q.id L₁ σ₂ v σ') : After P H S a i b pc L σ σ₂ (pc + 1) (setLocal L d v) σ'
   | wait {d v σ'} (hi : (∃ e e', i = .resume d e e') ∨ ∃ e e' e'', i = .suspend d e e' e'') (hs : S.later b σ') : After P H S a i b pc L σ σ' (pc + 1) (setLocal L d v) σ'
-
-/-- What a program's rules are: none of them is an algorithm that is only named. -/
-def NamesItsRules (P : Machine.Program) : Prop := ∀ op table n r n', P.sdos.find? op = some table → findRule table n = some (r, n') → isOnlyNamed r.proc = false
 
 /-- A step that begins an algorithm is a call of it. -/
 theorem step_begins (ha : Answers M) (hp : HasNoShortcuts P) {c c' : Config M H} {x dst fs b₁ L₁ d} (s : Step P H c x c') (hf : c.frames = .alg a pc L dst :: fs)
@@ -195,7 +192,7 @@ theorem From.leadsTo (ha : Answers M) (hp : HasNoShortcuts P) {v : Value M} {τ 
     (hs : Straight P σ₀ a 0 L₀ v τ) : LeadsTo P a pc L σ v τ := by
   induction h with
   | start => exact .inl hs
-  | next _ hn ih =>
+  | next _ hn _ ih =>
     obtain ⟨p, i, hf, hafter⟩ := next_after ha hp hn
     exact ih.after hf hafter
 
@@ -260,7 +257,7 @@ theorem From.ran (ha : Answers M) (hp : HasNoShortcuts P) (hsteady : Steady P a)
   obtain ⟨S', hS, hs, hc⟩ := hsteady
   induction h with
   | start => exact hr
-  | @next pc L pc' L' b b' σ σ' _ hn ih =>
+  | @next pc L pc' L' b b' σ σ' _ hn _ ih =>
     obtain ⟨p, i, hf, hafter⟩ := next_after ha hp hn
     obtain ⟨hi, _⟩ := hS.steps _ _ _ _ hs hf
     refine ih ?_
@@ -312,7 +309,7 @@ theorem From.ran_return (ha : Answers M) (hp : HasNoShortcuts P) (hs : Steady P 
 /-- What an instruction has to see to: an algorithm that it calls, or that a new execution context begins with, gets what it asks for, and control passes on in a later store. -/
 structure Owes (P : Machine.Program) (H : HostOps M) (S : Specs M) (i : Instr) (b : M.Store) (L : Locals M) (σ : M.Store) : Prop where
   calls : ∀ {d f args E vs σ₁ q L₁ σ₂}, i = .call d f args → E.prog = P → evalArgs E L args σ = .ok vs σ₁ → CanBegin P H E σ₁ f vs q L₁ σ₂ → S.later b σ₂ ∧ S.pre q.id L₁ σ₂
-  starts : ∀ {args E r g vs q ws σ₁ σ₂}, i = .act .setResumption args → E.prog = P → evalArgs E L args σ = .ok [.record r, .closure g vs] σ₁ → P.def? g = some (.proc q) → isOnlyNamed g = false →
+  starts : ∀ {args E r g vs q ws σ₁ σ₂}, i = .act .setResumption args → E.prog = P → evalArgs E L args σ = .ok [.record r, .closure g vs] σ₁ → P.def? g = some (.proc q) → (isOnlyNamed g || isOfItsObject g) = false →
     bindArgs false q.params vs σ₁ = .ok ws σ₂ → ¬S.quick q.id ∧ ∀ σ', S.later b σ' → S.pre q.id (initialLocals ws q.size) σ'
   makes : ∀ {args E vs σ₁ cx w σ'}, i = .act .createIntrinsics args → E.prog = P → evalArgs E L args σ = .ok vs σ₁ → Act.run .createIntrinsics E vs σ₁ cx = .fail (.limit w) σ' → S.later b σ'
 
@@ -341,19 +338,19 @@ theorem IsVerified.of (ha : Answers M) (hp : HasNoShortcuts P) (h : PassesOn P H
     obtain ⟨p, f, args, E, vs, σ₁, q, hi, hE, he, rfl, hb⟩ := step_begins ha hp hs hfr hf'
     exact ((h.owes hf hi).calls rfl (hE ▸ rfl) he hb).2
   later := by
-    intro c c' x L₀ σ₀ b pc L dst fs hf hfr hs _
+    intro c c' x L₀ σ₀ b pc L dst fs hf hfr hs hlen
     have hb := (h.later hf).2
     have same {e : Instr} {p : Notation.StepPath} {alg pc₁ L₁ dst₁ fs₁} (i : Runs1 P c alg pc₁ L₁ dst₁ fs₁ p e) : alg = a ∧ pc₁ = pc ∧ L₁ = L ∧ dst₁ = dst ∧ fs₁ = fs := by
       have he := hfr.symm.trans i.frames
       injection he with he hfs
       injection he with h₁ h₂ h₃ h₄
       exact ⟨h₁.symm, h₂.symm, h₃.symm, h₄.symm, hfs.symm⟩
-    -- an instruction that stays in its activation
-    have own {e : Instr} {p : Notation.StepPath} {pc₂ L₂} (i : Runs1 P c a pc L dst fs p e) (hc : c'.frames = .alg a pc₂ L₂ dst :: fs) : S.later b c'.store := (h.later (.next hf (.own hs hfr hc))).2
+    -- no instruction that stays in its activation
+    have own {pc₂ L₂} (hc : c'.frames = .alg a pc₂ L₂ dst :: fs) : S.later b c'.store := absurd (by rw [hc, hfr]; rfl) hlen
     have grows {σ' : M.Store} (hg : Grows c.store σ') : S.later b σ' := S.trans hb (S.grows hg)
     cases hs with
     | eval i | setFieldRecord i | setFieldObject i | setElem i | act i | callTooMuch i | host i | hostChoice i | unwrap i | mustBeNormal i | jump i | loop i | branchYes i | branchNo i | nextElement i
-    | noElement i | nextSuch i | noneSuch i | noneYet i | first i | notFirst i | search i | assert i | known i => obtain ⟨rfl, rfl, rfl, rfl, rfl⟩ := same i; exact own i rfl
+    | noElement i | nextSuch i | noneSuch i | noneYet i | first i | notFirst i | search i | assert i | known i => obtain ⟨rfl, rfl, rfl, rfl, rfl⟩ := same i; exact own rfl
     | call i he hd ht hpr hbi hk =>
       obtain ⟨rfl, rfl, rfl, rfl, rfl⟩ := same i
       have hk : (none, _) = _ := (known_plain (hp _ _ hpr) ..).symm.trans hk
@@ -386,15 +383,15 @@ theorem IsVerified.of (ha : Answers M) (hp : HasNoShortcuts P) (h : PassesOn P H
 /-- A claim about every point that an activation comes to: it holds at the beginning, and each instruction keeps it. -/
 theorem From.inv (ha : Answers M) (hp : HasNoShortcuts P) (Inv : Locals M → M.Store → M.Store → Nat → Locals M → M.Store → Prop)
     (start : ∀ {L₀ σ₀}, S.pre a L₀ σ₀ → Inv L₀ σ₀ σ₀ 0 L₀ σ₀)
-    (step : ∀ {L₀ σ₀ b pc L σ p i}, S.pre a L₀ σ₀ → S.later σ₀ b → S.later b σ → Inv L₀ σ₀ b pc L σ → Machine.fetch P a pc = some ⟨p, i⟩ →
+    (step : ∀ {L₀ σ₀ b pc L σ p i}, S.pre a L₀ σ₀ → S.later σ₀ b → S.later b σ → Seats σ a pc L → Inv L₀ σ₀ b pc L σ → Machine.fetch P a pc = some ⟨p, i⟩ →
       Owes P H S i b L σ ∧ ∀ {b' pc' L' σ'}, After P H S a i b pc L σ b' pc' L' σ' → S.later b' σ' ∧ Inv L₀ σ₀ b' pc' L' σ') {b : M.Store} (hf : From P H S a L₀ σ₀ b pc L σ) :
     S.pre a L₀ σ₀ ∧ S.later σ₀ b ∧ S.later b σ ∧ Inv L₀ σ₀ b pc L σ := by
   induction hf with
   | start h => exact ⟨h, S.refl _, S.refl _, start h⟩
-  | next _ hn ih =>
+  | next hf hn _ ih =>
     obtain ⟨hpre, h₀, h₁, hi⟩ := ih
     obtain ⟨p, i, hfe, hafter⟩ := next_after ha hp hn
-    obtain ⟨ho, hnext⟩ := step hpre h₀ h₁ hi hfe
+    obtain ⟨ho, hnext⟩ := step hpre h₀ h₁ hf.seats hi hfe
     obtain ⟨hl, hi'⟩ := hnext hafter
     refine ⟨hpre, S.trans h₀ ?_, hl, hi'⟩
     cases hafter with
@@ -406,9 +403,9 @@ theorem From.inv (ha : Answers M) (hp : HasNoShortcuts P) (Inv : Locals M → M.
 /-- So an activation owes what the claim sees to. -/
 theorem PassesOn.of_inv (ha : Answers M) (hp : HasNoShortcuts P) (Inv : Locals M → M.Store → M.Store → Nat → Locals M → M.Store → Prop) (hq : S.quick a → ¬Throws P a ∧ ∀ pc p i, Machine.fetch P a pc = some ⟨p, i⟩ → isOwn i = true)
     (start : ∀ {L₀ σ₀}, S.pre a L₀ σ₀ → Inv L₀ σ₀ σ₀ 0 L₀ σ₀)
-    (step : ∀ {L₀ σ₀ b pc L σ p i}, S.pre a L₀ σ₀ → S.later σ₀ b → S.later b σ → Inv L₀ σ₀ b pc L σ → Machine.fetch P a pc = some ⟨p, i⟩ →
+    (step : ∀ {L₀ σ₀ b pc L σ p i}, S.pre a L₀ σ₀ → S.later σ₀ b → S.later b σ → Seats σ a pc L → Inv L₀ σ₀ b pc L σ → Machine.fetch P a pc = some ⟨p, i⟩ →
       Owes P H S i b L σ ∧ ∀ {b' pc' L' σ'}, After P H S a i b pc L σ b' pc' L' σ' → S.later b' σ' ∧ Inv L₀ σ₀ b' pc' L' σ') : PassesOn P H S a :=
   ⟨fun hf => ⟨(hf.inv ha hp Inv start step).2.1, (hf.inv ha hp Inv start step).2.2.1⟩, fun hf hi => by
-    obtain ⟨h₁, h₂, h₃, h₄⟩ := hf.inv ha hp Inv start step; exact (step h₁ h₂ h₃ h₄ hi).1, hq⟩
+    obtain ⟨h₁, h₂, h₃, h₄⟩ := hf.inv ha hp Inv start step; exact (step h₁ h₂ h₃ hf.seats h₄ hi).1, hq⟩
 
 end EcmaEngine.Invariants

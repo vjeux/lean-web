@@ -1,4 +1,5 @@
 import EcmaEngine.ArrayObjectTest
+import EcmaEngine.TypedArrayObjectTest
 import EcmaParse.Es2026.AnnexB.Parser
 import EcmaParse.Es2026.Parser
 
@@ -7,7 +8,7 @@ import EcmaParse.Es2026.Parser
 
 Which Number a key of a String object is is found by parsing it as a |StringNumericLiteral|. Two things of the parser are asked for that (`Invariants.ReadsLiterals`), and here they are proved of the
 one that runs, from what is proved of it for every grammar (`Lexer.whole_spec`): the productions that such a text can be parsed by have no early errors, and the grammar derives decimal digits as the
-literal of their number. So nothing is assumed of a parser in `string_objects_keep` below (spec 010 FR12).
+literal of their number. So nothing is assumed of a parser in `string_objects_keep`, `arrays_keep` and `typed_arrays_keep` below (spec 010 FR12).
 -/
 
 namespace Run.NumericKeysTest
@@ -405,21 +406,31 @@ theorem our_parser_reads_literals : ReadsLiterals es2026 ∧ ReadsLiterals annex
 is the one that runs. It is so in every model that has room for the text of an index, and with every host that does nothing to objects that the rules forbid. -/
 theorem string_objects_keep {P : Machine.Program} (hP : P = es2026 ∨ P = annexB) {M : Ecma.Model} (bits : 64 ≤ M.limits.bigIntBits) (room : 21 ≤ M.limits.stringLength) {H : HostOps M}
     (ha : Additions.Answers M) (hh : HostKeeps P H) {at_ : Nat → Config M H} {last : Nat} {o : Ref} {main : AlgId} {args : List (Value M)} {h : H.State} (hs : start P H main args h = .ok (at_ 0))
-    (hn : isOnlyNamed main = false) (hr : IsRun P H at_ last) (calls : List (Seen P at_ o)) (order : (calls.map (·.ends)).Pairwise (· < ·)) (hlast : ∀ c ∈ calls, c.ends ≤ last)
+    (hn : (isOnlyNamed main || isOfItsObject main) = false) (hr : IsRun P H at_ last) (calls : List (Seen P at_ o)) (order : (calls.map (·.ends)).Pairwise (· < ·)) (hlast : ∀ c ∈ calls, c.ends ≤ last)
     (string : ∀ c ∈ calls, (∀ c' ∈ calls, c.begins ≤ c'.begins) → IsStringObject (at_ c.begins).store o) : ∀ r ∈ Ecma.Invariants.rules .undefined (fun _ _ => false), Ecma.Invariants.keeps r (history calls) = true := by
   rcases hP with rfl | rfl
   · exact StringObjectTest.string_objects_keep the_standard_is_fit our_parser_reads_literals.1 bits room ha hh hs hn hr calls order hlast string
   · exact StringObjectTest.string_objects_keep annexB_is_fit our_parser_reads_literals.2 bits room ha hh hs hn hr calls order hlast string
 
-/-- spec 010 FR12 (§6.1.7.3, §10.4.2): **so do the calls of an array.** Of a value for `length` that is no Number, or *-0*, only the other attributes are compared, for the array makes another value of it
-(`lengthAsNumber`). -/
+/-- spec 010 FR12 (§6.1.7.3, §10.4.2): **so do the calls of an array.** Of a value for `length` that is no Number, or *-0*, only the other attributes are compared, for the array makes another value of
+it (`lengthAsNumber`). -/
 theorem arrays_keep {P : Machine.Program} (hP : P = es2026 ∨ P = annexB) {M : Ecma.Model} (bits : 64 ≤ M.limits.bigIntBits) {H : HostOps M} (ha : Additions.Answers M) (hh : HostKeeps P H)
-    {at_ : Nat → Config M H} {last : Nat} {o : Ref} {main : AlgId} {args : List (Value M)} {h : H.State} (hs : start P H main args h = .ok (at_ 0)) (hn : isOnlyNamed main = false) (hr : IsRun P H at_ last)
+    {at_ : Nat → Config M H} {last : Nat} {o : Ref} {main : AlgId} {args : List (Value M)} {h : H.State} (hs : start P H main args h = .ok (at_ 0)) (hn : (isOnlyNamed main || isOfItsObject main) = false) (hr : IsRun P H at_ last)
     (calls : List (Seen P at_ o)) (order : (calls.map (·.ends)).Pairwise (· < ·)) (hlast : ∀ c ∈ calls, c.ends ≤ last) (array : ∀ c ∈ calls, (∀ c' ∈ calls, c.begins ≤ c'.begins) → IsArray (at_ c.begins).store o) :
     ∀ r ∈ Ecma.Invariants.rules .undefined lengthAsNumber, Ecma.Invariants.keeps r (history calls) = true := by
   rcases hP with rfl | rfl
   · exact ArrayObjectTest.arrays_keep the_standard_is_fit our_parser_reads_literals.1 bits ha hh hs hn hr calls order hlast array
   · exact ArrayObjectTest.arrays_keep annexB_is_fit our_parser_reads_literals.2 bits ha hh hs hn hr calls order hlast array
+
+/-- spec 010 FR12 (§6.1.7.3, §10.4.5): **so do the calls of a TypedArray**, whatever happens to its buffer. It is one that is complete, and its buffer is no SharedArrayBuffer that can grow
+(`IsTypedArray`). -/
+theorem typed_arrays_keep {P : Machine.Program} (hP : P = es2026 ∨ P = annexB) {M : Ecma.Model} (bits : 64 ≤ M.limits.bigIntBits) (room : 21 ≤ M.limits.stringLength) {H : HostOps M}
+    (ha : Additions.Answers M) (hh : HostKeeps P H) {at_ : Nat → Config M H} {last : Nat} {o : Ref} {main : AlgId} {args : List (Value M)} {h : H.State} (hs : start P H main args h = .ok (at_ 0))
+    (hn : (isOnlyNamed main || isOfItsObject main) = false) (hr : IsRun P H at_ last) (calls : List (Seen P at_ o)) (order : (calls.map (·.ends)).Pairwise (· < ·)) (hlast : ∀ c ∈ calls, c.ends ≤ last)
+    (typed : ∀ c ∈ calls, (∀ c' ∈ calls, c.begins ≤ c'.begins) → IsTypedArray P (at_ c.begins).store o) : ∀ r ∈ Ecma.Invariants.rules .undefined (fun _ _ => false), Ecma.Invariants.keeps r (history calls) = true := by
+  rcases hP with rfl | rfl
+  · exact TypedArrayObjectTest.typed_arrays_keep the_standard_is_fit our_parser_reads_literals.1 bits room ha hh hs hn hr calls order hlast typed
+  · exact TypedArrayObjectTest.typed_arrays_keep annexB_is_fit our_parser_reads_literals.2 bits room ha hh hs hn hr calls order hlast typed
 
 /-! ## What the checks refuse -/
 

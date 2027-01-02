@@ -259,6 +259,14 @@ theorem isSame_undefined' {v : Value M} (h : isSame v .undefined = true) : v = .
     | (cases h; done)
     | (rename_i o k; cases k <;> cases h)
 
+theorem isSame_null {v : Value M} (h : isSame v .null = true) : v = .null := by
+  cases v <;> first
+    | rfl
+    | (unfold isSame isSameDeep isSameFlat at h; cases h; done)
+    | (unfold isSame isSameFlat at h; cases h; done)
+    | (cases h; done)
+    | (rename_i o k; cases k <;> cases h)
+
 /-! ## Steps that only read -/
 
 section

@@ -3,8 +3,8 @@ import EcmaEngine.Define
 /-!
 # What a run finds that a key is as a Number (§7.1.21)
 
-What CanonicalNumericIndexString returns for a text is what some steps that only calculate (`Steady`) come to (`Canonical`), whatever runs beside it and whatever the store has. For each text that is one value
-(`canonical_one`).
+What CanonicalNumericIndexString returns for a text is what some steps that only calculate (`Steady`) come to (`Canonical`), whatever runs beside it and whatever the store has. For each text that is
+one value (`canonical_one`).
 -/
 
 namespace EcmaEngine.Invariants
@@ -34,7 +34,7 @@ include s
 
 /-- A call of what only calculates: what comes back is what its steps came to. -/
 theorem Setting.steadily {full : Prop} {p : Notation.StepPath} {d : Nat} {f : Callee} {args : List Exp} {vs : List (Value M)} (hf : Machine.fetch P a pc = some ⟨p, .call d f args⟩)
-    (hn : ∀ g, f = .alg g → isOnlyNamed g = false) (hargs : ∀ E : Env M, evalArgs E L args σ = .ok vs σ) (hs : ∀ (E : Env M) t, E.prog = P → resolve E σ f vs = .ok t → Steady P t.alg ∧ t.lenient = false)
+    (hn : ∀ g, f = .alg g → asksNothing g = true) (hargs : ∀ E : Env M, evalArgs E L args σ = .ok vs σ) (hs : ∀ (E : Env M) t, E.prog = P → resolve E σ f vs = .ok t → Steady P t.alg ∧ t.lenient = false)
     (hm : ∀ cx, tooMuch σ cx f vs = none)
     (next : ∀ v σ' b' (E : Env M) t q us σ₂, E.prog = P → resolve E σ f vs = .ok t → P.def? t.alg = some (.proc q) → bindArgs false q.params t.args σ = .ok us σ₂ → Ran P σ₂ q.id 0 (initialLocals us q.size) v σ' →
       Grows σ σ' → FineFor P H (specs P) a full L₀ σ₀ n b' (pc + 1) (setLocal L d v) σ') : FineFor P H (specs P) a full L₀ σ₀ n b pc L σ := by
@@ -61,7 +61,7 @@ theorem Setting.steadily {full : Prop} {p : Notation.StepPath} {d : Nat} {f : Ca
 
 /-- What a call gives that has steps known to the end. -/
 theorem Setting.swiftly {full : Prop} {p : Notation.StepPath} {d : Nat} {g : AlgId} {args : List Exp} {vs : List (Value M)} {Q : Value M → M.Store → Prop} (hf : Machine.fetch P a pc = some ⟨p, .call d (.alg g) args⟩)
-    (hn : isOnlyNamed g = false) (hargs : ∀ E : Env M, evalArgs E L args σ = .ok vs σ) (hq : YieldsIn P σ g vs Q) (hs : Silent P g)
+    (hn : asksNothing g = true) (hargs : ∀ E : Env M, evalArgs E L args σ = .ok vs σ) (hq : YieldsIn P σ g vs Q) (hs : Silent P g)
     (next : ∀ v σ' b', Stays P σ σ' → Q v σ' → FineFor P H (specs P) a full L₀ σ₀ n b' (pc + 1) (setLocal L d v) σ') : FineFor P H (specs P) a full L₀ σ₀ n b pc L σ := by
   obtain ⟨q, hd, _, hb, w, τ, hst, hw⟩ := hq
   refine .calls s.answers s.host s.checked s.fit hf (by intro e; injection e with e; subst e; cases hn) (fun _ E vs₁ σ₁ q L₁ σ₂ hE _ hb => hb.free s.host s.checked s.fit hE fun _ e => by injection e with e; exact e ▸ hn)

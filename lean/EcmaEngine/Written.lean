@@ -54,11 +54,10 @@ def NamesOk (Ok : Name → Value M → Prop) : Action → List (Value M) → Pro
   | _, _ => True
 
 /-- The numbers that are names of an Evaluation that was replaced are none of the names of fields. -/
-theorem evaluationOf_beq (n : ParseNode) {g : Name} (hg : g < 2 ^ 136) : Nat.beq (evaluationOf n) g = false := by
+theorem evaluationOf_beq (n : ParseNode) {g : Name} (hg : g % 256 ≠ 0) : Nat.beq (evaluationOf n) g = false := by
   rw [← Bool.not_eq_true, Nat.beq_eq]
   intro e
-  have : (n%"Evaluation" : Nat) * 2 ^ 64 ≤ g := e ▸ Nat.le_add_right _ _
-  exact absurd (Nat.lt_of_le_of_lt this hg) (by decide)
+  exact hg (by rw [← e]; exact Nat.mul_mod_left _ _)
 
 section
 variable {R : M.Store → M.Store → Prop} {Ok : Name → Value M → Prop} {props : Prop} (w : Written R Ok props)

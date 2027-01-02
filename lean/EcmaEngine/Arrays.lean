@@ -248,17 +248,19 @@ section
 variable (s : Setting M P H)
 include s
 
-/-- A call of an algorithm by its name: what it gives is known, and the description at `r` that the activation has alone is what it was. `vs` are the values that the arguments have if they have any. -/
+/-- A call of an algorithm by its name: what it gives is known, and the description at `r` that the activation has alone is what it was. `vs` are the values that the arguments have if they have any.
+-/
 theorem Setting.named_as {full : Prop} {p : Notation.StepPath} {d : Nat} {g : AlgId} {q : Proc} {args : List Exp} {vs : List (Value M)} {r : Ref} (hf : Machine.fetch P a pc = some ⟨p, .call d (.alg g) args⟩)
-    (hg : g ∈ writing ++ keeping) (hq : Es2026.def? g = some (.proc q)) (hn : isOnlyNamed g = false) (hp : q.params.all (· == .required) = true) (hl : vs.length = q.params.length)
-    (hargs : ∀ (E : Env M) ws σ₁, evalArgs E L args σ = .ok ws σ₁ → ws = vs ∧ σ₁ = σ) (hr : There σ r) (hc : claimOf a (pc + 1) L = some r)
+    (hg : g ∈ writing ++ keeping) (hq : Es2026.def? g = some (.proc q)) (hn : asksNothing g = true) (hp : q.params.all (· == .required) = true) (hl : vs.length = q.params.length)
+    (hargs : ∀ (E : Env M) ws σ₁, evalArgs E L args σ = .ok ws σ₁ → ws = vs ∧ σ₁ = σ) (hr : There σ r) (hc : claimOf a (pc + 1) (setLocal L d .absent) = some r)
     (next : ∀ v σ' b', Stays P σ σ' → There σ' r → Holds r σ σ' → (IsLimit v ∧ q.onLimit = .throws) ∨ says P g vs σ v σ' → FineFor P H (specs P) a full L₀ σ₀ n b' (pc + 1) (setLocal L d v) σ') :
     FineFor P H (specs P) a full L₀ σ₀ n b pc L σ := by
   have hq' := s.has.def? hg hq
   refine .calls_alone s.answers s.host s.checked s.fit hf (by intro e; injection e with e; subst e; cases hn) (fun _ E vs₁ σ₁ q₁ L₁ σ₂ hE he hb => ?_) fun E vs₁ σ₁ v σ' b' hE he h₀ h₁ hh hcomes => ?_
   · obtain ⟨rfl, _⟩ := canBegin_alg hq' hb
     have hid := s.checked.ids _ _ hq'
-    exact s.fit.free _ _ _ (by intro e; rw [hid] at e; subst e; cases hn) (by intro e; rw [hid] at e; subst e; cases hn) (hb.begins s.checked.ids)
+    have hbe := hb.begins s.checked.ids
+    rw [hid] at hbe ⊢; exact s.fit.nothing hn hbe
   · obtain ⟨rfl, rfl⟩ := hargs E _ _ he
     have kind : M.kind σ₁ r ≠ none := fun hn => hr (M.laws.contents_none σ₁ r hn)
     have h₁ : Stays P σ₁ σ' := h₁
@@ -266,8 +268,8 @@ theorem Setting.named_as {full : Prop} {p : Notation.StepPath} {d : Nat} {g : Al
 
 /-- The same when they have them. -/
 theorem Setting.named_alone {full : Prop} {p : Notation.StepPath} {d : Nat} {g : AlgId} {q : Proc} {args : List Exp} {vs : List (Value M)} {r : Ref} (hf : Machine.fetch P a pc = some ⟨p, .call d (.alg g) args⟩)
-    (hg : g ∈ writing ++ keeping) (hq : Es2026.def? g = some (.proc q)) (hn : isOnlyNamed g = false) (hp : q.params.all (· == .required) = true) (hl : vs.length = q.params.length)
-    (hargs : ∀ E : Env M, evalArgs E L args σ = .ok vs σ) (hr : There σ r) (hc : claimOf a (pc + 1) L = some r)
+    (hg : g ∈ writing ++ keeping) (hq : Es2026.def? g = some (.proc q)) (hn : asksNothing g = true) (hp : q.params.all (· == .required) = true) (hl : vs.length = q.params.length)
+    (hargs : ∀ E : Env M, evalArgs E L args σ = .ok vs σ) (hr : There σ r) (hc : claimOf a (pc + 1) (setLocal L d .absent) = some r)
     (next : ∀ v σ' b', Stays P σ σ' → There σ' r → Holds r σ σ' → (IsLimit v ∧ q.onLimit = .throws) ∨ says P g vs σ v σ' → FineFor P H (specs P) a full L₀ σ₀ n b' (pc + 1) (setLocal L d v) σ') :
     FineFor P H (specs P) a full L₀ σ₀ n b pc L σ :=
   s.named_as hf hg hq hn hp hl (fun E ws σ₁ he => by rw [hargs E] at he; cases he; exact ⟨rfl, rfl⟩) hr hc next
@@ -340,7 +342,7 @@ theorem arraySetLength_returns (hl : PassesOn P H (specs P) n%"ArraySetLength") 
     rw [h0, hx]; rfl
   refine .ask s.answers (at_ 0) rfl (fun _ _ ht => ?_) fun _ _ ht => ?_
   · -- "If _Desc_ does not have a [[Value]] field"
-    refine s.named (at_ 1) (by decide) rfl rfl rfl rfl (args rfl rfl) fun r σ₁ b₁ _ hst h => ?_
+    refine s.named_with (at_ 1) (by decide) rfl (by decide) rfl rfl (args rfl rfl) nofun fun r σ₁ b₁ _ hst h => ?_
     refine .surely s.answers (at_ 2) (v := r) rfl fun c y e => ?_
     subst e
     obtain ⟨hb, h⟩ : defines P [.obj o, lengthKey.val, .record d] σ₀ c σ₁ := h.elim (fun h => absurd rfl (not_limit h.1)) fun h => h c y rfl
@@ -361,13 +363,10 @@ theorem arraySetLength_returns (hl : PassesOn P H (specs P) n%"ArraySetLength") 
     rw [hf]
     revert hw
     cases w <;> first | exact fun _ => rfl | exact fun h => absurd rfl h
-  have claim {pc : Nat} (hp : 5 ≤ pc) {L : Locals M} (h2 : local? L 2 = .record r) : claimOf n%"ArraySetLength" pc L = some r := by
-    have : claimVar n%"ArraySetLength" pc = some 2 := by
-      show (if Nat.ble 5 pc then some 2 else none) = _
-      exact ite_eq_left (Nat.ble_eq_true_of_le hp)
-    unfold claimOf; rw [this]; show recordIn (local? L 2) = _; rw [h2]; rfl
+  have claim {pc : Nat} (hp : claimVar n%"ArraySetLength" pc = some 2) {L : Locals M} (h2 : local? L 2 = .record r) : claimOf n%"ArraySetLength" pc L = some r := by
+    unfold claimOf hasHandedOn; rw [hp]; show ownIn (local? L 2) = _; rw [h2]; rfl
   -- ToUint32 and ToNumber of the value
-  refine s.named_alone (at_ 5) (by decide) rfl rfl rfl rfl (vs := [M.field σ₀ d n%"Value"]) (field rfl hval₁ hval) hr (claim (Nat.le_refl _) rfl) fun u σ₂ b₂ hst₂ hr₂ hh₂ h => ?_
+  refine s.named_alone (at_ 5) (by decide) rfl rfl rfl rfl (vs := [M.field σ₀ d n%"Value"]) (field rfl hval₁ hval) hr (claim (by decide) rfl) fun u σ₂ b₂ hst₂ hr₂ hh₂ h => ?_
   refine .unwrap s.answers (at_ 6) (v := u) rfl (fun len x e => ?_) fun t u' x e ht => by subst e; exact .inr (abrupt ht)
   subst e
   have huint : uint32 P [M.field σ₀ d n%"Value"] σ₁ len σ₂ := h.elim (fun h => absurd rfl (not_limit h.1)) fun h => h len x rfl
@@ -436,14 +435,14 @@ theorem arraySetLength_returns (hl : PassesOn P H (specs P) n%"ArraySetLength") 
   · -- "If _newLen_ ≥ _oldLen_"
     have hst₆ : Stays P σ₀ σ₆ := (hst.trans hst₅).trans (.of_grows hk₆)
     have hh : Holds x₄ σ₁ σ₆ := (((hh₂.trans hh₃).trans hh₄).trans hh₅).trans (.of_keeps hk₆.keeps hr₅)
-    have hval₆ : M.field σ₆ x₄ n%"Value" = w := (Properties.kept_field hk₆.keeps hr₅ _).trans ((Properties.kept_field hk₅ hr₄ _).trans hval₄)
-    refine s.named (at_ 19) (by decide) rfl rfl rfl rfl (args rfl rfl) fun u₇ σ₇ b₇ _ _ h => ?_
+    have hval₆ : M.field σ₆ x₄ n%"Value" = w := (Properties.kept_field hk₆.keeps hr₅ _).trans ((hk₅.field _ hr₄ _).trans hval₄)
+    refine s.named_with (at_ 19) (by decide) rfl (by decide) rfl rfl (args rfl rfl) nofun fun u₇ σ₇ b₇ _ _ h => ?_
     refine .surely s.answers (at_ 20) (v := u₇) rfl fun c y e => ?_
     subst e
     obtain ⟨hb, h⟩ : defines P [.obj o, lengthKey.val, .record x₄] σ₆ c σ₇ := h.elim (fun h => absurd rfl (not_limit h.1)) fun h => h c y rfl
     refine .ret (at_ 21) fun E w' σ₈ _ he _ _ => post_ hb (fun e => ?_) (σ' := σ₇) (by obtain ⟨t, rfl⟩ := hb; exact he)
     obtain ⟨h₁, h₂⟩ := h o lengthKey x₄ rfl (hst₆.object ho) (hst₆.plain ho hp) e
-    have hg₆ : M.field σ₆ o n%"GetOwnProperty" = .absent := (hst₆.method o _ ho (by decide) (by decide) (by decide)).trans hg
+    have hg₆ : M.field σ₆ o n%"GetOwnProperty" = .absent := (hst₆.method o _ ho (by decide)).trans hg
     rw [own_ordinary hg₆] at h₁ h₂
     refine permitted_before hst₆ ho hp hg h₁ fun q hq hf => (h₂ q hq hf).asked (by rw [hval₆]; exact hlen) (fun f hf hn => ?_) (fun f hf hn => ?_) ?_
     · exact (hh.same f hf (by rw [copied hn]; exact hn)).trans (copied hn)
@@ -525,7 +524,7 @@ theorem arrayDefineOwnProperty_returns (hl : PassesOn P H (specs P) n%"Array exo
   refine .ask s.answers (at_ 0) rfl (fun _ _ ht => ?_) fun _ _ ht => ?_ <;> have hk := key_length (h1 _ rfl) ht
   · -- `length`
     obtain rfl := hk.1 rfl
-    refine s.named (at_ 1) (by decide) rfl rfl rfl rfl (vs := [.obj o, .record d]) (fun E => rfl) fun r σ₁ b₁ _ _ h => ?_
+    refine s.named_with (at_ 1) (by decide) rfl (by decide) rfl rfl (vs := [.obj o, .record d]) (fun E => rfl) nofun fun r σ₁ b₁ _ _ h => ?_
     refine .unwrap s.answers (at_ 2) (v := r) rfl (fun c y e => ?_) fun t u x e ht => by subst e; exact .inr (abrupt ht)
     subst e
     obtain ⟨hb, h⟩ : (∃ t, c = .bool t) ∧ (c = .bool true → permitted P σ₀ o lengthKey d) := h.elim (fun h => absurd rfl (not_limit h.1)) fun h =>
@@ -533,11 +532,11 @@ theorem arrayDefineOwnProperty_returns (hl : PassesOn P H (specs P) n%"Array exo
     exact .ret (at_ 3) fun E w' σ₂ _ he _ _ => post_ hb h (σ' := σ₁) (by obtain ⟨t, rfl⟩ := hb; exact he)
   have hne : k ≠ lengthKey := fun e => nomatch hk.2 e
   -- what OrdinaryDefineOwnProperty says of it in a store that has only grown
-  have ordinary {σ σ' : M.Store} {c : Value M} (hk : Keeps σ₀ σ) (hst : Stays P σ₀ σ) (h : defines P [.obj o, k.val, .record d] σ c σ') : (∃ t, c = .bool t) ∧ (c = .bool true → permitted P σ₀ o k d) := by
+  have ordinary {σ σ' : M.Store} {c : Value M} (hk : Rests σ₀ σ) (hst : Stays P σ₀ σ) (h : defines P [.obj o, k.val, .record d] σ c σ') : (∃ t, c = .bool t) ∧ (c = .bool true → permitted P σ₀ o k d) := by
     refine ⟨h.1, fun e => ?_⟩
     obtain ⟨h₁, h₂⟩ := h.2 o k d rfl (hst.object ho) (hst.plain ho hp) e
-    have hsame : own P σ o k = own P σ₀ o k := own_kept hk there k
-    exact ⟨fun hc => by rw [← hsame]; exact h₁ ((Properties.kept_field hk there _).trans hc), fun q hq hf => (Obeys.before hk (h₂ q (hsame.trans hq) hf)).permits⟩
+    have hsame : own P σ o k = own P σ₀ o k := own_rests hk there fun ht => .inl (hp.owns.seated ht)
+    exact ⟨fun hc => by rw [← hsame]; exact h₁ ((hk.field o there _).trans hc), fun q hq hf => (Obeys.before hk (h₂ q (hsame.trans hq) hf)).permits⟩
   have args {L : Locals M} {σ : M.Store} (h0 : local? L 0 = .obj o) (h1 : local? L 1 = k.val) (h2 : local? L 2 = .record d) (E : Env M) : evalArgs E L [.var 0, .var 1, .var 2] σ = .ok [.obj o, k.val, .record d] σ := by
     show prependTo (local? L 0) (prependTo (local? L 1) (prependTo (local? L 2) (.ok [] σ))) = _
     rw [h0, h1, h2]; rfl
@@ -561,22 +560,22 @@ theorem arrayDefineOwnProperty_returns (hl : PassesOn P H (specs P) n%"Array exo
     subst e
     have hk₅ : Keeps σ₄ σ₅ := h.elim (fun h => absurd rfl (not_limit h.1)) fun h => (show uint32 P _ _ _ _ from h index y rfl).2 hr t rfl
     have hst₅ : Stays P σ₀ σ₅ := (((hst₁.trans hst₂).trans (.of_grows hk₄))).trans hst₅
-    have hk : Keeps σ₀ σ₅ := ((hk₁.keeps.trans hk₂).trans hk₄.keeps).trans hk₅
+    have hk : Rests σ₀ σ₅ := (((Rests.of_keeps hk₁.keeps).trans hk₂).trans (.of_keeps hk₄.keeps)).trans (.of_keeps hk₅)
     refine .branch s.answers (at_ 14) (fun E σ₆ _ _ => .gives (at_ 15) rfl fun _ w' _ he _ _ => post_ ⟨false, rfl⟩ nofun (σ' := σ₆) he) fun E σ₆ _ ht => ?_
     have hk₆ := grows_ok (test_adds s.answers _ _ _ _) ht
-    refine s.named (at_ 16) (by decide) rfl rfl rfl rfl (args rfl rfl rfl) fun r σ₇ b₇ _ _ h => ?_
+    refine s.named_with (at_ 16) (by decide) rfl (by decide) rfl rfl (args rfl rfl rfl) nofun fun r σ₇ b₇ _ _ h => ?_
     refine .surely s.answers (at_ 17) (v := r) rfl fun c y e => ?_
     subst e
-    obtain ⟨hb, h⟩ := ordinary (hk.trans hk₆.keeps) (hst₅.trans (.of_grows hk₆)) (h.elim (fun h => absurd rfl (not_limit h.1)) fun h => h c y rfl)
+    obtain ⟨hb, h⟩ := ordinary (hk.trans (.of_keeps hk₆.keeps)) (hst₅.trans (.of_grows hk₆)) (h.elim (fun h => absurd rfl (not_limit h.1)) fun h => h c y rfl)
     obtain ⟨t', rfl⟩ := hb
     refine .ask s.answers (at_ 18) rfl (fun _ _ _ => .gives (at_ 19) rfl fun _ w' _ he _ _ => post_ ⟨false, rfl⟩ nofun (σ' := σ₇) he) fun _ _ ht => ?_
     have := test_bool_ok (x := 6) rfl ht
     obtain rfl : t' = true := by cases t' <;> first | rfl | cases this
     exact .tells hq (first := 20) (last := 25) (by rfl) (fun t σ' => post_ (σ' := σ') (σ := σ') ⟨t, rfl⟩ (fun _ => h rfl) rfl) (by decide)
-  · refine s.named (at_ 26) (by decide) rfl rfl rfl rfl (args rfl (h1 _ rfl) rfl) fun r σ₂ b₂ _ _ h => ?_
+  · refine s.named_with (at_ 26) (by decide) rfl (by decide) rfl rfl (args rfl (h1 _ rfl) rfl) nofun fun r σ₂ b₂ _ _ h => ?_
     refine .unwrap s.answers (at_ 27) (v := r) rfl (fun c y e => ?_) fun t u x e ht => by subst e; exact .inr (abrupt ht)
     subst e
-    obtain ⟨hb, h⟩ := ordinary hk₁.keeps (.of_grows hk₁) (h.elim (fun h => absurd rfl (not_limit h.1)) fun h => h c y rfl)
+    obtain ⟨hb, h⟩ := ordinary (.of_keeps hk₁.keeps) (.of_grows hk₁) (h.elim (fun h => absurd rfl (not_limit h.1)) fun h => h c y rfl)
     exact .ret (at_ 28) fun E w' σ₃ _ he _ _ => post_ hb h (σ' := σ₂) (by obtain ⟨t, rfl⟩ := hb; exact he)
 end
 

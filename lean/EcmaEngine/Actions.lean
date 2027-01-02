@@ -33,7 +33,7 @@ theorem stays_written : Written (Stays (M := M) P) (fun f _ => isGuarded f = fal
   binding := setBinding_stays
   noBinding := removeBinding_stays
   own f h _ := (show ∀ f ∈ ownFields, isGuarded f = false by decide) f h
-  evaluation n _ := by unfold isGuarded; repeat rw [evaluationOf_beq n (by decide)]
+  evaluation n _ := by unfold isGuarded isFirm isSeating isBuffering; repeat rw [evaluationOf_beq n (by decide)]
                        rfl
 
 /-- Names that a step gives by value, for a component of an execution context or a field that it sets or removes: none of them is one that the invariants speak of. -/

@@ -7,7 +7,8 @@ import EcmaEngine.Calls
 An object is faithful (`IsFaithful`) when each of its essential internal methods is an algorithm that serves as it (`Serves`): what its calls return is so of the properties that it has (`own`), and
 what the invariants fix of these stays (`Stays`), so the object tells the truth (`Ecma.Invariants.Truth`) and its calls keep every rule in every run (`Setting.program_keeps`). Ordinary objects are
 faithful (§10.1, `IsOrdinary.faithful`), String objects are in a program that reads and writes indices as Numbers (§10.4.3, `IsStringObject.faithful`), and so are arrays (§10.4.2, `IsArray.faithful`),
-which make a Number of what they get for `length` (`lengthAsNumber`).
+which make a Number of what they get for `length` (`lengthAsNumber`), and TypedArrays (§10.4.5, `IsTypedArray.faithful`), whose elements can go at any time, and can come as long as the object can be
+extended.
 -/
 
 namespace EcmaEngine.Invariants
@@ -45,14 +46,20 @@ noncomputable def ordinaryMethod (m : Name) : Option AlgId := (Es2026.objects.fi
 /-- The algorithm that an internal method of an object is: that of ordinary objects, unless a slot has another one. -/
 def HasMethod (σ : M.Store) (o : Ref) (m : Name) (g : AlgId) : Prop := (M.field σ o m = .absent ∧ ordinaryMethod m = some g) ∨ M.field σ o m = .alg g
 
+/-- The internal methods that a TypedArray has of its own (§10.4.5.1 to §10.4.5.8). -/
+def typedMethods : List (Name × AlgId) := [(n%"PreventExtensions", n%"TypedArray.[[PreventExtensions]]"), (n%"GetOwnProperty", n%"TypedArray.[[GetOwnProperty]]"), (n%"HasProperty", n%"TypedArray.[[HasProperty]]"),
+  (n%"DefineOwnProperty", n%"TypedArray.[[DefineOwnProperty]]"), (n%"Get", n%"TypedArray.[[Get]]"), (n%"Set", n%"TypedArray.[[Set]]"), (n%"Delete", n%"TypedArray.[[Delete]]"),
+  (n%"OwnPropertyKeys", n%"TypedArray.[[OwnPropertyKeys]]")]
+
 /-- An algorithm that can be the internal method of an object: what it returns is so of the properties that the object has (`own`).
 
-- That of ordinary objects can be each of them. But [[GetOwnProperty]] and [[OwnPropertyKeys]] say what is in the store, so there has to be nothing else.
+- That of ordinary objects can be each of them. But [[GetOwnProperty]] and [[OwnPropertyKeys]] say what is in the store, so there has to be nothing else, and a TypedArray has only three of them.
 - [[SetPrototypeOf]] can be that of an immutable prototype exotic object (§10.4.7), which `Object.prototype` is.
 - A String object has three of its own (§10.4.3).
-- An array has a [[DefineOwnProperty]] of its own (§10.4.2). -/
+- An array has a [[DefineOwnProperty]] of its own (§10.4.2).
+- A TypedArray has eight of its own (§10.4.5). -/
 inductive Serves (P : Machine.Program) (σ : M.Store) (o : Ref) : Name → AlgId → Prop where
-  | ordinary {m g} (h : ordinaryMethod m = some g) (h₁ : m ≠ n%"GetOwnProperty") (h₂ : m ≠ n%"OwnPropertyKeys") : Serves P σ o m g
+  | ordinary {m g} (h : ordinaryMethod m = some g) (h₁ : m ≠ n%"GetOwnProperty") (h₂ : m ≠ n%"OwnPropertyKeys") (h₃ : IsTyped σ o → find? m typedMethods = none) : Serves P σ o m g
   | property (h : M.field σ o n%"GetOwnProperty" = .absent) : Serves P σ o n%"GetOwnProperty" n%"ordinary object.[[GetOwnProperty]]"
   | keys (h : M.field σ o n%"GetOwnProperty" = .absent) : Serves P σ o n%"OwnPropertyKeys" n%"ordinary object.[[OwnPropertyKeys]]"
   | immutable (h : M.field σ o n%"GetPrototypeOf" = .absent) : Serves P σ o n%"SetPrototypeOf" n%"immutable prototype exotic object.[[SetPrototypeOf]]"
@@ -61,6 +68,7 @@ inductive Serves (P : Machine.Program) (σ : M.Store) (o : Ref) : Name → AlgId
   | stringKeys (h : IsString P σ o) : Serves P σ o n%"OwnPropertyKeys" n%"String exotic object.[[OwnPropertyKeys]]"
   | arrayDefine (hr : ReadsNumbers P) (bits : 64 ≤ M.limits.bigIntBits) (h : M.field σ o n%"GetOwnProperty" = .absent) (h' : M.field σ o n%"DefineOwnProperty" = .alg n%"Array exotic object.[[DefineOwnProperty]]") :
       Serves P σ o n%"DefineOwnProperty" n%"Array exotic object.[[DefineOwnProperty]]"
+  | typed {m g} (h : IsSeated P σ o) (hm : find? m typedMethods = some g) : Serves P σ o m g
 
 /-- An object each of whose essential internal methods is an algorithm that serves as it. `conv` has the keys with the values that it makes other values of before it compares them. -/
 structure IsFaithful (P : Machine.Program) (conv : Key M.toSorts → LanguageValue M.toSorts → Bool) (σ : M.Store) (o : Ref) : Prop where
@@ -71,17 +79,16 @@ structure IsFaithful (P : Machine.Program) (conv : Key M.toSorts → LanguageVal
 
 /-- The slots that say so are not changed. -/
 theorem same_method (hs : Stays P σ σ') {o : Ref} (ho : IsObject σ o) {m : Name} (hm : m ∈ essential.map (·.1)) : M.field σ' o m = M.field σ o m := by
-  have hg : isGuarded m = true ∧ m ≠ n%"Extensible" ∧ m ≠ n%"Prototype" := by
-    simp only [essential, List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at hm
-    rcases hm with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> exact ⟨by decide, by decide, by decide⟩
-  exact hs.method o m ho hg.1 hg.2.1 hg.2.2
+  refine hs.method o m ho ?_
+  simp only [essential, List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at hm
+  rcases hm with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
-theorem same_string (hs : Stays P σ σ') {o : Ref} (ho : IsObject σ o) : M.field σ' o n%"StringData" = M.field σ o n%"StringData" := hs.method o _ ho (by decide) (by decide) (by decide)
+theorem same_string (hs : Stays P σ σ') {o : Ref} (ho : IsObject σ o) : M.field σ' o n%"StringData" = M.field σ o n%"StringData" := hs.method o _ ho (by decide)
 
 theorem Serves.stays {o : Ref} {m : Name} {g : AlgId} (h : Serves P σ o m g) (ho : IsObject σ o) (hs : Stays P σ σ') : Serves P σ' o m g := by
   have string (h : IsString P σ o) : IsString P σ' o := ⟨h.numbers, h.indices, (same_method hs ho (by decide)).trans h.property, h.text.imp fun _ ⟨h, hl⟩ => ⟨(same_string hs ho).trans h, hl⟩⟩
   cases h with
-  | ordinary h h₁ h₂ => exact .ordinary h h₁ h₂
+  | ordinary h h₁ h₂ h₃ => exact .ordinary h h₁ h₂ fun ht => h₃ ((hs.typed ho).1 ht)
   | property h => exact .property ((same_method hs ho (by decide)).trans h)
   | keys h => exact .keys ((same_method hs ho (by decide)).trans h)
   | immutable h => exact .immutable ((same_method hs ho (by decide)).trans h)
@@ -89,6 +96,7 @@ theorem Serves.stays {o : Ref} {m : Name} {g : AlgId} (h : Serves P σ o m g) (h
   | stringDefine h => exact .stringDefine (string h)
   | stringKeys h => exact .stringKeys (string h)
   | arrayDefine hr bits h h' => exact .arrayDefine hr bits ((same_method hs ho (by decide)).trans h) ((same_method hs ho (by decide)).trans h')
+  | typed h hm => exact .typed (hs.seated ho h) hm
 
 /-- Which values it makes other values of is not changed either. -/
 theorem same_converts (hs : Stays P σ σ') {o : Ref} (ho : IsObject σ o) (k : Key M.toSorts) (v : Value M) : Invariants.converts σ' o k v = Invariants.converts σ o k v := by
@@ -133,6 +141,27 @@ theorem described_near {p p' : Property M.toSorts} (h : Near p p') (hf : isFixed
   · obtain rfl : c = false := by simpa [isFixed] using hf
     exact ⟨⟨rfl, rfl, nofun⟩, ⟨rfl, rfl, nofun⟩⟩
 
+/-- A TypedArray that can't be extended gets no element that it hasn't got: its length is fixed, and its buffer keeps its bytes until it is detached. -/
+theorem no_element (h : Stays P σ σ') {o : Ref} (ho : IsObject σ o) (hp : IsPlain P σ o) (hc : IsClosed σ o) {k : Key M.toSorts} (hn : elementOf P σ o k = none) : elementOf P σ' o k = none := by
+  by_cases ht : IsTyped σ o
+  case neg => exact elementOf_none (fun ht' => ht ((h.typed ho).1 ht')) k
+  have hs := hp.owns.seated ht
+  obtain ⟨_, u, hu, hou, hm⟩ := hp.settled ht hc
+  have hseats := (h.slots o ho).seats u hu
+  have hu' : M.field σ' o n%"ViewedArrayBuffer" = .obj u := (hseats _ (by decide)).trans hu
+  obtain ⟨v, _, bytes, _, hv, _, _, _, hby, _⟩ := hs.parts
+  obtain rfl : u = v := by rw [hu] at hv; cases hv; rfl
+  have hle : elementsIn P σ' o ≤ elementsIn P σ o := by
+    rcases (h.slots u hou).block hm ⟨_, hby⟩ with ⟨h₁, h₂⟩ | ⟨h₁, _⟩
+    · refine Nat.le_of_eq ?_
+      unfold elementsIn roomIn
+      rw [hu', hu]; simp only
+      rw [h₁, h₂, hseats n%"ByteOffset" (by decide), hseats n%"ArrayLength" (by decide), hseats n%"TypedArrayName" (by decide)]
+    · unfold elementsIn; rw [roomIn_detached hu' h₁]; exact Nat.zero_le _
+  unfold elementOf at hn ⊢
+  refine ite_eq_right fun ⟨_, t, i, e, hi, hlt⟩ => ?_
+  rw [ite_eq_left ⟨ht, t, i, e, hi, Nat.lt_of_lt_of_le hlt hle⟩] at hn; cases hn
+
 /-- What is so of a faithful object in the stores of a run. -/
 noncomputable def truth (P : Machine.Program) (conv : Key M.toSorts → LanguageValue M.toSorts → Bool) (o : Ref) : Truth { σ : M.Store // IsFaithful P conv σ o ∧ (M.propKeys σ o).Nodup } (Key M.toSorts) (LanguageValue M.toSorts) where
   later σ σ' := Stays P σ.1 σ'.1
@@ -143,16 +172,16 @@ noncomputable def truth (P : Machine.Program) (conv : Key M.toSorts → Language
   closed_later {σ _} h hc := h.closed o σ.2.1.object hc
   prototype_later {σ _} h hc := by rw [h.prototype o σ.2.1.object hc]; exact option_refl _
   absent_later {σ _ k} h hc hn := by
-    obtain ⟨h₁, h₂⟩ := own_none.1 (Option.map_eq_none_iff.1 hn)
-    rw [own_none.2 ⟨h.absent o k σ.2.1.object σ.2.1.plain (.inl hc) h₁, (h.index σ.2.1.object k).trans h₂⟩]; rfl
+    obtain ⟨h₁, h₂, h₃⟩ := own_none.1 (Option.map_eq_none_iff.1 hn)
+    rw [own_none.2 ⟨h.absent o k σ.2.1.object σ.2.1.plain (.inl hc) h₁, (h.index σ.2.1.object k).trans h₂, no_element h σ.2.1.object σ.2.1.plain hc h₃⟩]; rfl
   fixed_later {σ τ k d} h hd hf := by
     obtain ⟨p, hp, rfl⟩ := Option.map_eq_some_iff.1 hd
     rw [described_fixed, Bool.not_eq_false'] at hf
     cases hs : M.prop σ.1 o k with
     | none =>
       -- an index of a String
-      have hi := own_index hs hp
-      have hn := h.absent o k σ.2.1.object σ.2.1.plain (.inr (by rw [hi]; exact nofun)) hs
+      have hi := own_index hs hp hf
+      have hn := h.absent o k σ.2.1.object σ.2.1.plain (.inr (.inl (by rw [hi]; exact nofun))) hs
       have : own P τ.1 o k = some p := by unfold own; rw [hn, h.index σ.2.1.object k, hi]; rfl
       exact ⟨described p, by rw [this]; rfl, described_still (.refl hf)⟩
     | some q =>
@@ -325,11 +354,20 @@ theorem same_keys {ks ks' : List (Key M.toSorts)} (h : ks.map Key.val = ks'.map 
   have h := congrArg (List.filterMap Val.key?) h
   rwa [back, back] at h
 
-/-- What the two [[OwnPropertyKeys]] return: the keys of all own properties, each once. -/
+/-- The internal method that a TypedArray has of its own for a name is one. -/
+theorem typed_method {m : Name} {g g' : AlgId} (h : find? m typedMethods = some g) (h' : find? m typedMethods = some g') : g = g' := Option.some.inj (h.symm.trans h')
+
+/-- What the three [[OwnPropertyKeys]] return: the keys of all own properties, each once. -/
 theorem lists_own {o : Ref} {b e : M.Store} {g : AlgId} {l : Ref} {ks : List (Key M.toSorts)} (hb : IsFaithful P conv b o) (once : (M.propKeys b o).Nodup) (serves : Serves P b o n%"OwnPropertyKeys" g)
     (h : says P g [.obj o] b (normal (.list l)) e) (hl : M.elems e l = ks.map Key.val) : ks.Nodup ∧ ∀ k, k ∈ ks ↔ own P b o k ≠ none := by
   cases serves with
-  | ordinary _ _ h => exact absurd rfl h
+  | ordinary _ _ h _ => exact absurd rfl h
+  | typed hs hm =>
+    cases hm
+    obtain ⟨l', ks', e', hks, h₁, h₂⟩ := (show listsTyped P [.obj o] b (.list l) e from h _ _ rfl) o rfl hs (fun k hk => hb.plain.apart k (.inr ⟨hs.typed, hk⟩)) once
+    cases e'
+    obtain rfl := same_keys (hl.symm.trans hks)
+    exact ⟨h₁, h₂⟩
   | keys hm =>
     obtain ⟨l', e', hperm, _⟩ := (show lists [.obj o] b (.list l) e from h _ _ rfl) o rfl hb.object.there
     cases e'
@@ -340,34 +378,58 @@ theorem lists_own {o : Ref} {b e : M.Store} {g : AlgId} {l : Ref} {ks : List (Ke
     rw [own_ordinary hm, hp.mem_iff, ← Option.isSome_iff_ne_none, M.laws.prop_isSome, List.any_eq_true]
     exact ⟨fun h => ⟨k, h, key_refl k⟩, fun ⟨k', h, e⟩ => key_eq e ▸ h⟩
   | stringKeys hs =>
-    obtain ⟨l', ks', e', hks, h₁, h₂⟩ := (show listsString P [.obj o] b (.list l) e from h _ _ rfl) o rfl hs hb.plain.apart once
+    obtain ⟨l', ks', e', hks, h₁, h₂⟩ := (show listsString P [.obj o] b (.list l) e from h _ _ rfl) o rfl hs (fun k hk => hb.plain.apart k (.inl hk)) once
     cases e'
     obtain rfl := same_keys (hl.symm.trans hks)
     exact ⟨h₁, h₂⟩
 
-/-- What the two [[GetOwnProperty]] return. -/
-theorem tells_own {o : Ref} {b e : M.Store} {g : AlgId} {k : Key M.toSorts} {v : Value M} (serves : Serves P b o n%"GetOwnProperty" g) (h : says P g [.obj o, k.val] b (normal v) e) : tellsOwn P b o k v e := by
+/-- What the three [[GetOwnProperty]] return: a description of the property that the object has, and it still has it, but for an element, which can go at any time. -/
+theorem tells_own {o : Ref} {b e : M.Store} {g : AlgId} {k : Key M.toSorts} {v : Value M} (ho : There b o) (hp : IsPlain P b o) (serves : Serves P b o n%"GetOwnProperty" g) (h : says P g [.obj o, k.val] b (normal v) e) :
+    Tells e (own P b o k) v ∧ (v = .undefined → own P e o k = none) ∧ ∀ p, own P b o k = some p → isFixed p = true → own P e o k = some p := by
+  have rests (hr : Rests b e) (ht : Tells e (own P b o k) v) (hn : IsTyped b o → IsSeated P b o ∨ ¬IsNumeric P k) : Tells e (own P b o k) v ∧ (v = .undefined → own P e o k = none) ∧ ∀ p, own P b o k = some p → isFixed p = true → own P e o k = some p := by
+    have same := own_rests hr ho hn
+    refine ⟨ht, fun hv => ?_, fun p hp _ => same.trans hp⟩
+    rcases ht with ⟨hn, _⟩ | ⟨_, _, _, _, _, e', _⟩
+    · exact same.trans hn
+    · rw [hv] at e'; cases e'
   cases serves with
-  | ordinary _ h _ => exact absurd rfl h
+  | ordinary _ h _ _ => exact absurd rfl h
   | property hm =>
-    have h : tellsOf M.prop b o k v e := h _ _ rfl o k rfl
-    unfold tellsOwn tellsOf at *
-    rwa [own_ordinary hm]
-  | stringProperty hs => exact h _ _ rfl o k rfl hs
+    obtain ⟨hr, ht, _⟩ : tellsOf M.prop b o k v e := h _ _ rfl o k rfl
+    exact rests hr (by rwa [own_ordinary hm]) fun ht' => absurd (hm.symm.trans ht'.1) nofun
+  | stringProperty hs =>
+    obtain ⟨hr, ht, _⟩ : tellsOwn P b o k v e := h _ _ rfl o k rfl hs
+    exact rests hr ht fun ht' => absurd (hs.property.symm.trans ht'.1) (by intro e; injection e with e; exact absurd e (by decide))
+  | typed hs hm =>
+    cases hm
+    obtain ⟨h₁, h₂⟩ := (show tellsTyped P [.obj o, k.val] b v e from h _ _ rfl) hs.numbers hs.indices o k rfl hs.typed
+    by_cases hn : IsNumeric P k
+    · -- an element, which is no fixed property
+      obtain ⟨ht, hk⟩ := h₂ hn hs
+      have he : own P b o k = elementOf P b o k := by unfold own; rw [hp.apart k (.inr ⟨hs.typed, hn⟩), indexOf_typed hs.typed]; rfl
+      refine ⟨by rwa [he], fun hv => ?_, fun p hp hf => ?_⟩
+      · rcases ht with ⟨hn, _⟩ | ⟨_, _, _, _, _, e', _⟩
+        · rw [own_kept (hk hv) ho hp.owns, he]; exact hn
+        · rw [hv] at e'; cases e'
+      · rw [he] at hp; rw [elementOf_loose hp] at hf; cases hf
+    · obtain ⟨hr, ht, _⟩ := h₁ hn
+      exact rests hr (by rwa [own_apart hs.typed hn]) fun _ => .inl hs
 
-/-- What the three [[DefineOwnProperty]] return. -/
+/-- What the four [[DefineOwnProperty]] return. -/
 theorem defines_own {o : Ref} {b e : M.Store} {g : AlgId} {k : Key M.toSorts} {d : Ref} (hb : IsFaithful P conv b o) (serves : Serves P b o n%"DefineOwnProperty" g)
     (h : says P g [.obj o, k.val, .record d] b (normal (.bool true)) e) : permitted P b o k d := by
   cases serves with
-  | ordinary hm _ _ => cases hm; exact ((show defines P [.obj o, k.val, .record d] b (.bool true) e from h _ _ rfl).2 o k d rfl hb.object hb.plain rfl).permitted
+  | ordinary hm _ _ _ => cases hm; exact ((show defines P [.obj o, k.val, .record d] b (.bool true) e from h _ _ rfl).2 o k d rfl hb.object hb.plain rfl).permitted
+  | typed hs hm => cases hm; exact (((show onTyped (defines P) [.obj o, k.val, .record d] b (.bool true) e from h _ _ rfl) fun _ _ e => by cases e; exact hs.typed).2 o k d rfl hb.object hb.plain rfl).permitted
   | stringDefine hs => exact (((show definesString P [.obj o, k.val, .record d] b (.bool true) e from h _ _ rfl) o k d rfl hb.object hb.plain hs).2 rfl).permitted
   | arrayDefine hr bits hg ha => exact ((show definesArray P [.obj o, k.val, .record d] b (.bool true) e from h _ _ rfl) hr bits o k d rfl hb.object hb.plain hg ha).2 rfl
 
-/-- What the two [[SetPrototypeOf]] return. -/
+/-- What the two [[SetPrototypeOf]] return. A TypedArray has that of ordinary objects. -/
 theorem sets_own {o : Ref} {b e : M.Store} {g : AlgId} {w : Value M} (serves : Serves P b o n%"SetPrototypeOf" g) (h : says P g [.obj o, w] b (normal (.bool true)) e) (hc : IsClosed b o) :
     Same w (inner (M.field b o n%"Prototype")) := by
   cases serves with
-  | ordinary hm _ _ =>
+  | typed _ hm => cases hm
+  | ordinary hm _ _ _ =>
     cases hm
     have := (show setsPrototype [.obj o, w] b (.bool true) e from h _ _ rfl).2 o w rfl rfl hc
     cases hp : M.field b o n%"Prototype" with
@@ -382,16 +444,26 @@ theorem sets_own {o : Ref} {b e : M.Store} {g : AlgId} {w : Value M} (serves : S
 theorem tells {o : Ref} {b e : { σ : M.Store // IsFaithful P conv σ o ∧ (M.propKeys σ o).Nodup }} {m : Name} {g : AlgId} {args : List (Value M)} {v : Value M} {obs : Observation (Key M.toSorts) (LanguageValue M.toSorts)}
     (serves : Serves P b.1 o m g) (h : says P g (.obj o :: args) b.1 (normal v) e.1) (hobs : Observes o b.1 e.1 m args v obs) : (truth P conv o).Tells .undefined conv b e obs := by
   have hb := b.2.1
-  have owns : Owns P b.1 o := hb.plain.owns
+  have there := hb.object.there
   obtain ⟨x, hx⟩ := hb.plain.slot
+  -- a method that only ordinary objects have
   have only {m : Name} {g g' : AlgId} (serves : Serves P b.1 o m g) (hm : ordinaryMethod m = some g')
-      (hn : m ∉ [n%"GetOwnProperty", n%"OwnPropertyKeys", n%"SetPrototypeOf", n%"DefineOwnProperty"]) : g = g' := by
+      (hn : m ∉ [n%"GetOwnProperty", n%"OwnPropertyKeys", n%"SetPrototypeOf", n%"DefineOwnProperty"]) (ht : find? m typedMethods = none) : g = g' := by
     cases serves with
-    | ordinary h _ _ => exact Option.some.inj (h.symm.trans hm)
+    | ordinary h _ _ _ => exact Option.some.inj (h.symm.trans hm)
+    | typed _ hm => rw [ht] at hm; cases hm
+    | _ => exact absurd (by decide) hn
+  -- one that TypedArrays have as well: it says the same of them
+  have either {m : Name} {g g₁ g₂ : AlgId} {Q : Says M} {vs : List (Value M)} {v : Value M} (serves : Serves P b.1 o m g) (hm : ordinaryMethod m = some g₁) (ht : find? m typedMethods = some g₂)
+      (hn : m ∉ [n%"GetOwnProperty", n%"OwnPropertyKeys", n%"SetPrototypeOf", n%"DefineOwnProperty"]) (h₁ : says P g₁ = normally Q) (h₂ : says P g₂ = normally (onTyped Q)) (h : says P g (.obj o :: vs) b.1 (normal v) e.1) :
+      Q (.obj o :: vs) b.1 v e.1 := by
+    cases serves with
+    | ordinary h' _ _ _ => obtain rfl := Option.some.inj (h'.symm.trans hm); rw [h₁] at h; exact h _ _ rfl
+    | typed hs hm => obtain rfl := typed_method hm ht; rw [h₂] at h; exact h _ _ rfl fun _ _ e => by cases e; exact hs.typed
     | _ => exact absurd (by decide) hn
   cases hobs with
   | getPrototypeOf =>
-    cases only serves rfl (by decide)
+    cases only serves rfl (by decide) rfl
     obtain ⟨hs, hv⟩ : showsPrototype [.obj o] b.1 v e.1 := h _ _ rfl
     intro _
     show (prototypeOf (inner (M.field e.1 o n%"Prototype")) == prototypeOf v) = true
@@ -401,7 +473,7 @@ theorem tells {o : Ref} {b e : { σ : M.Store // IsFaithful P conv σ o ∧ (M.p
     subst hr
     exact prototypeOf_same (sets_own serves h hc).symm
   | @isExtensible r =>
-    cases only serves rfl (by decide)
+    cases only serves rfl (by decide) rfl
     obtain ⟨hs, hv⟩ := h _ _ rfl
     have hr : r = x := by have := hv o x rfl hx; injection this
     subst hr
@@ -411,30 +483,25 @@ theorem tells {o : Ref} {b e : { σ : M.Store // IsFaithful P conv σ o ∧ (M.p
       rw [hs]; exact (closed_bool hx).2 hr
     · rw [(closed_bool hx).1 hc] at hr; cases hr
   | @preventExtensions r =>
-    cases only serves rfl (by decide)
     intro hr
     subst hr
-    exact (show prevents [.obj o] b.1 (.bool true) e.1 from h _ _ rfl).2 o rfl rfl
+    exact (either (Q := prevents) serves rfl rfl (by decide) rfl rfl h).2 o rfl rfl
   | @noProperty k =>
-    have ht := tells_own serves h
-    have hn : own P b.1 o k = none := by
-      rcases ht.2.1 with ⟨hn, _⟩ | ⟨_, _, _, _, _, e', _⟩
-      · exact hn
-      · cases e'
-    have hn' : own P e.1 o k = none := (own_kept ht.1 hb.object.there k).trans hn
-    refine ⟨⟨nofun, fun _ _ => ?_⟩, fun p hp => ?_, fun _ _ => rfl⟩
+    obtain ⟨ht, hn', still⟩ := tells_own there hb.plain serves h
+    refine ⟨⟨nofun, fun _ _ => ?_⟩, fun p₀ hp₀ hf => ?_, fun _ _ => rfl⟩
     · show (own P e.1 o k).map described = none
-      rw [hn']; rfl
-    · obtain ⟨_, hp, _⟩ := own_owned hp; rw [hn] at hp; cases hp
+      rw [hn' rfl]; rfl
+    · obtain ⟨p, hp, rfl⟩ := own_owned hp₀
+      have := still p hp (fixed_described hf); rw [hn' rfl] at this; cases this
   | @property k c d hd =>
-    have ht := tells_own serves h
-    obtain ⟨p, p', c', hp, hnear, e', hc⟩ := ht.2.1.resolve_left fun h => nomatch h.2
+    obtain ⟨ht, _, still⟩ := tells_own there hb.plain serves h
+    obtain ⟨p, p', c', hp, hnear, e', hc⟩ := ht.resolve_left fun h => nomatch h.2
     cases e'
     rw [toldOf_eq hc] at hd; cases hd
-    have hp' : own P e.1 o k = some p := (own_kept ht.1 hb.object.there k).trans hp
     refine ⟨⟨fun d₀ e₀ hf => ?_, nofun⟩, fun p₀ hp₀ hf => ?_, fun _ hn => ?_⟩
     · cases e₀
-      exact ⟨_, owned_own hp', (described_near hnear (hnear.fixed.trans (fixed_described hf))).2⟩
+      have hf := hnear.fixed.trans (fixed_described hf)
+      exact ⟨_, owned_own (still p hp hf), (described_near hnear hf).2⟩
     · rw [owned_own hp] at hp₀; cases hp₀
       exact ⟨_, rfl, (described_near hnear (fixed_described hf)).1⟩
     · rw [owned_own hp] at hn; cases hn
@@ -446,17 +513,16 @@ theorem tells {o : Ref} {b e : { σ : M.Store // IsFaithful P conv σ o ∧ (M.p
     obtain ⟨p, hp, rfl⟩ := own_owned hp₀
     exact permits_allows (h₂ p hp (fixed_described hf)) (fixed_described hf) fun v hv hc => hb.converts k v (by rw [← hv]; exact hc)
   | @hasProperty k r =>
-    cases only serves rfl (by decide)
     intro hr p₀ hp₀
     subst hr
     obtain ⟨p, hp, rfl⟩ := own_owned hp₀
-    have := (show finds P [.obj o, k.val] b.1 (.bool false) e.1 from h _ _ rfl) o k p rfl owns hp
-    cases this
+    rw [described_fixed, Bool.not_eq_true', ← Bool.not_eq_true]
+    intro hf
+    cases either (Q := finds P) serves rfl rfl (by decide) rfl rfl h o k p rfl hb.plain hp hf
   | @get k receiver w =>
-    cases only serves rfl (by decide)
-    intro p₀ hp₀ _
+    intro p₀ hp₀ hf
     obtain ⟨p, hp, rfl⟩ := own_owned hp₀
-    have hr := (show reads P [.obj o, k.val, receiver] b.1 w.val e.1 from h _ _ rfl) o k receiver p rfl owns hp
+    have hr := either (Q := reads P) serves rfl rfl (by decide) rfl rfl h o k receiver p rfl hb.plain hp (fixed_described hf)
     cases p with
     | data u wr _ _ => cases wr with
       | true => exact trivial
@@ -467,11 +533,10 @@ theorem tells {o : Ref} {b e : { σ : M.Store // IsFaithful P conv σ o ∧ (M.p
       show compared .value w.val .undefined = true
       rw [show w.val = .undefined from hr hu]; rfl
   | @set k receiver w r =>
-    cases only serves rfl (by decide)
-    intro hr p₀ hp₀ _
+    intro hr p₀ hp₀ hf
     subst hr
     obtain ⟨p, hp, rfl⟩ := own_owned hp₀
-    have hr := (show writes P [.obj o, k.val, w.val, receiver] b.1 (.bool true) e.1 from h _ _ rfl) o k w.val receiver p rfl owns hp
+    have hr := either (Q := writes P) serves rfl rfl (by decide) rfl rfl h o k w.val receiver p rfl hb.plain hp (fixed_described hf)
     cases p with
     | data u wr _ _ => cases wr with
       | true => exact trivial
@@ -484,11 +549,10 @@ theorem tells {o : Ref} {b e : { σ : M.Store // IsFaithful P conv σ o ∧ (M.p
         have hu : t.val = .undefined := by rcases same_cases (show Same t.val .undefined from hu) with h | ⟨_, _, _, h, _⟩ | ⟨_, _, _, h, _⟩ <;> first | exact h | cases h
         cases hr hu
   | @delete k r =>
-    cases only serves rfl (by decide)
     intro hr p₀ hp₀
     subst hr
     obtain ⟨p, hp, rfl⟩ := own_owned hp₀
-    have := (show deletes P [.obj o, k.val] b.1 (.bool true) e.1 from h _ _ rfl).2 o k p rfl hb.object hb.plain rfl hp
+    have := (either (Q := deletes P) serves rfl rfl (by decide) rfl rfl h).2 o k p rfl hb.object hb.plain rfl hp
     rw [described_fixed, this]; rfl
   | @ownPropertyKeys l ks hl =>
     obtain ⟨h₁, mem⟩ := lists_own hb b.2.2 serves h hl
@@ -531,7 +595,8 @@ theorem Serves.steps {σ : M.Store} {m : Name} {g : AlgId} {n : Nat} (h : Serves
     g ∈ writing ++ keeping ∧ ∃ q, Es2026.def? g = some (.proc q) ∧ q.params.all (· == .required) = true ∧ q.params.length = n + 1 := by
   simp only [essential, List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hm
   cases h with
-  | ordinary h _ _ => rcases hm with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> (cases h; exact ⟨by decide, _, rfl, rfl, rfl⟩)
+  | typed _ h => rcases hm with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> cases h <;> exact ⟨by decide, _, rfl, rfl, rfl⟩
+  | ordinary h _ _ _ => rcases hm with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> (cases h; exact ⟨by decide, _, rfl, rfl, rfl⟩)
   | property _ => obtain rfl : n = 1 := by simpa using hm
                   exact ⟨by decide, _, rfl, rfl, rfl⟩
   | keys _ => obtain rfl : n = 0 := by simpa using hm
@@ -627,7 +692,7 @@ theorem Setting.history_keeps (hr : IsRun P H at_ last) (h₀ : Sound P H (specs
 
 /-- spec 010 FR12 (§6.1.7.3): **in every run of a program, the calls of a faithful object keep the rules for the essential internal methods.** The run starts with a main algorithm and nothing in the
 store. `calls` are any calls of internal methods of the object that returned normally, in the order in which they returned, and the object is a faithful one when the first of them begins. -/
-theorem Setting.program_keeps {main : AlgId} {args : List (Value M)} {h : H.State} (hs : start P H main args h = .ok (at_ 0)) (hn : isOnlyNamed main = false) (hr : IsRun P H at_ last) (calls : List (Seen P at_ o))
+theorem Setting.program_keeps {main : AlgId} {args : List (Value M)} {h : H.State} (hs : start P H main args h = .ok (at_ 0)) (hn : (isOnlyNamed main || isOfItsObject main) = false) (hr : IsRun P H at_ last) (calls : List (Seen P at_ o))
     (order : (calls.map (·.ends)).Pairwise (· < ·)) (hlast : ∀ c ∈ calls, c.ends ≤ last) (first : ∀ c ∈ calls, (∀ c' ∈ calls, c.begins ≤ c'.begins) → IsFaithful P conv (at_ c.begins).store o) :
     ∀ r ∈ rules .undefined conv, keeps r (history calls) = true := by
   have h₀ := s.start_sound hs hn
@@ -651,9 +716,10 @@ structure IsOrdinary (σ : M.Store) (o : Ref) : Prop where
 /-- An ordinary object tells the truth, whatever the program reads as a Number. -/
 theorem IsOrdinary.faithful {o : Ref} (h : IsOrdinary σ o) : IsFaithful P conv σ o := by
   have hp := h.methods n%"GetOwnProperty" (by decide)
-  refine ⟨h.object, ⟨.inl hp, h.methods _ (by decide), h.extensible, fun k hk => absurd (indexOf_ordinary hp k) hk⟩, fun k v hc => (by unfold Invariants.converts at hc; rw [h.methods n%"DefineOwnProperty" (by decide)] at hc; cases hc), fun m hm => ?_⟩
+  have other : ¬IsTyped σ o := not_typed (by rw [hp]; exact nofun)
+  refine ⟨h.object, ⟨.inl hp, h.methods _ (by decide), h.extensible, fun k hk => (hk.elim (absurd (indexOf_ordinary hp k)) fun h => absurd h.1 other), fun ht => absurd ht other⟩, fun k v hc => (by unfold Invariants.converts at hc; rw [h.methods n%"DefineOwnProperty" (by decide)] at hc; cases hc), fun m hm => ?_⟩
   have ordinary {m : Name} {g : AlgId} (hm : M.field σ o m = .absent) (hg : ordinaryMethod m = some g) (h₁ : m ≠ n%"GetOwnProperty") (h₂ : m ≠ n%"OwnPropertyKeys") : ∃ g, HasMethod σ o m g ∧ Serves P σ o m g :=
-    ⟨g, .inl ⟨hm, hg⟩, .ordinary hg h₁ h₂⟩
+    ⟨g, .inl ⟨hm, hg⟩, .ordinary hg h₁ h₂ fun ht => absurd ht other⟩
   simp only [essential, List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at hm
   rcases hm with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · exact ordinary (h.methods _ (by decide)) rfl (by decide) (by decide)
@@ -686,12 +752,14 @@ structure IsStringObject (σ : M.Store) (o : Ref) : Prop where
 theorem IsStringObject.faithful (hr : ReadsNumbers P) (hi : ReadsIndices M P) {o : Ref} (h : IsStringObject σ o) : IsFaithful P conv σ o := by
   obtain ⟨t, ht, hl, free⟩ := h.text
   have string : IsString P σ o := ⟨hr, hi, h.property, t, ht, hl⟩
-  refine ⟨h.object, ⟨.inr string, h.methods _ (by decide), h.extensible, fun k hk => ?_⟩, fun k v hc => (by unfold Invariants.converts at hc; rw [h.define] at hc; cases hc), fun m hm => ?_⟩
-  · rw [indexOf_string h.property ht] at hk
+  have other : ¬IsTyped σ o := not_typed (by rw [h.property]; intro e; injection e with e; exact absurd e (by decide))
+  refine ⟨h.object, ⟨.inr (.inl string), h.methods _ (by decide), h.extensible, fun k hk => ?_, fun ht => absurd ht other⟩, fun k v hc => (by unfold Invariants.converts at hc; rw [h.define] at hc; cases hc), fun m hm => ?_⟩
+  · replace hk : indexOf σ o k ≠ none := hk.elim id fun h => absurd h.1 other
+    rw [indexOf_string h.property ht] at hk
     obtain ⟨s, i, rfl, hs, hlt⟩ := unit_index.1 hk
     exact free s i hs hlt
   have ordinary {m : Name} {g : AlgId} (hm : M.field σ o m = .absent) (hg : ordinaryMethod m = some g) (h₁ : m ≠ n%"GetOwnProperty") (h₂ : m ≠ n%"OwnPropertyKeys") : ∃ g, HasMethod σ o m g ∧ Serves P σ o m g :=
-    ⟨g, .inl ⟨hm, hg⟩, .ordinary hg h₁ h₂⟩
+    ⟨g, .inl ⟨hm, hg⟩, .ordinary hg h₁ h₂ fun ht => absurd ht other⟩
   simp only [essential, List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at hm
   rcases hm with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · exact ordinary (h.methods _ (by decide)) rfl (by decide) (by decide)
@@ -721,12 +789,13 @@ def lengthAsNumber (k : Key M.toSorts) (v : LanguageValue M.toSorts) : Bool := M
 /-- An array tells the truth, in a program that reads and writes Numbers as §7.1 says, and in a model with room for 2^32. -/
 theorem IsArray.faithful (hr : ReadsNumbers P) (bits : 64 ≤ M.limits.bigIntBits) {o : Ref} (h : IsArray σ o) : IsFaithful P lengthAsNumber σ o := by
   have hp := h.methods n%"GetOwnProperty" (by decide)
-  refine ⟨h.object, ⟨.inl hp, h.methods _ (by decide), h.extensible, fun k hk => absurd (indexOf_ordinary hp k) hk⟩, fun k v hc => ?_, fun m hm => ?_⟩
+  have other : ¬IsTyped σ o := not_typed (by rw [hp]; exact nofun)
+  refine ⟨h.object, ⟨.inl hp, h.methods _ (by decide), h.extensible, fun k hk => (hk.elim (absurd (indexOf_ordinary hp k)) fun h => absurd h.1 other), fun ht => absurd ht other⟩, fun k v hc => ?_, fun m hm => ?_⟩
   · unfold Invariants.converts at hc
     rw [h.define] at hc
     simp only [Nat.beq_refl, Bool.true_and] at hc; exact hc
   have ordinary {m : Name} {g : AlgId} (hm : M.field σ o m = .absent) (hg : ordinaryMethod m = some g) (h₁ : m ≠ n%"GetOwnProperty") (h₂ : m ≠ n%"OwnPropertyKeys") : ∃ g, HasMethod σ o m g ∧ Serves P σ o m g :=
-    ⟨g, .inl ⟨hm, hg⟩, .ordinary hg h₁ h₂⟩
+    ⟨g, .inl ⟨hm, hg⟩, .ordinary hg h₁ h₂ fun ht => absurd ht other⟩
   simp only [essential, List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at hm
   rcases hm with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · exact ordinary (h.methods _ (by decide)) rfl (by decide) (by decide)
@@ -740,5 +809,45 @@ theorem IsArray.faithful (hr : ReadsNumbers P) (bits : 64 ≤ M.limits.bigIntBit
   · exact ordinary (h.methods _ (by decide)) rfl (by decide) (by decide)
   · exact ordinary (h.methods _ (by decide)) rfl (by decide) (by decide)
   · exact ⟨_, .inl ⟨h.methods _ (by decide), rfl⟩, .keys hp⟩
+
+/-- "An object is a TypedArray if its [[PreventExtensions]], [[GetOwnProperty]], [[HasProperty]], [[DefineOwnProperty]], [[Get]], [[Set]], [[Delete]], and [[OwnPropertyKeys]], internal methods use the
+definitions in this section, and its other essential internal methods use the definitions found in …" §10.1 (§10.4.5). This one is complete: it has its internal slots, and its buffer is an
+ArrayBuffer, or a SharedArrayBuffer whose length can't grow. TypedArrayCreate (§10.4.5.11) makes it extensible and without properties, its [[DefineOwnProperty]] puts none in the store for a Number,
+and its [[PreventExtensions]] leaves it extensible when its length isn't fixed. -/
+structure IsTypedArray (P : Machine.Program) (σ : M.Store) (o : Ref) : Prop where
+  object : IsObject σ o
+  methods : ∀ m ∈ [n%"GetPrototypeOf", n%"SetPrototypeOf", n%"IsExtensible"], M.field σ o m = .absent
+  definitions : ∀ p ∈ typedMethods, M.field σ o p.1 = .alg p.2
+  extensible : ∃ b, M.field σ o n%"Extensible" = .bool b
+  /-- The name of a constructor in Table 67, which has a size beside it. -/
+  name : ∃ t, M.field σ o n%"TypedArrayName" = .str t ∧ 0 < elementSize P (.str t : Value M)
+  length : M.field σ o n%"ArrayLength" = .enum n%"auto" ∨ ∃ n : Nat, M.field σ o n%"ArrayLength" = .math (.int n)
+  start : ∃ n : Nat, M.field σ o n%"ByteOffset" = .math (.int n)
+  /-- The buffer has its length in a slot, and when it can be resized, its bytes are its own. -/
+  buffer : ∃ u, M.field σ o n%"ViewedArrayBuffer" = .obj u ∧ IsObject σ u ∧ M.field σ u n%"ArrayBufferByteLengthData" = .absent ∧ IsSmall (M.field σ u n%"ArrayBufferByteLength") ∧
+    (M.field σ u n%"ArrayBufferMaxByteLength" = .absent ∨ IsOwnBlock σ (M.field σ u n%"ArrayBufferData"))
+  free : ∀ k, IsNumeric P k → M.prop σ o k = none
+  settled : IsClosed σ o → HasFixedLength σ o
+
+/-- A TypedArray tells the truth, in a program that reads and writes indices as Numbers. -/
+theorem IsTypedArray.faithful (hr : ReadsNumbers P) (hi : ReadsIndices M P) {o : Ref} (h : IsTypedArray P σ o) : IsFaithful P conv σ o := by
+  have has {m : Name} {g : AlgId} (hm : find? m typedMethods = some g) : M.field σ o m = .alg g := by
+    exact h.definitions _ (mem_of_find? hm)
+  have typed : IsTyped σ o := ⟨has rfl, has rfl, has rfl⟩
+  have seated : IsSeated P σ o := ⟨hr, hi, typed, h.name, h.length, h.start, h.buffer⟩
+  refine ⟨h.object, ⟨.inr (.inr seated), h.methods _ (by decide), h.extensible, fun k hk => ?_, fun _ => h.settled⟩,
+    fun k v hc => (by unfold Invariants.converts at hc; rw [has (m := n%"DefineOwnProperty") rfl] at hc; cases hc), fun m hm => ?_⟩
+  · rcases hk with hk | ⟨_, hk⟩
+    · exact absurd (indexOf_typed typed k) hk
+    · exact h.free k hk
+  have ordinary {m : Name} {g : AlgId} (hm : M.field σ o m = .absent) (hg : ordinaryMethod m = some g) (h₁ : m ≠ n%"GetOwnProperty") (h₂ : m ≠ n%"OwnPropertyKeys") (h₃ : find? m typedMethods = none) :
+      ∃ g, HasMethod σ o m g ∧ Serves P σ o m g := ⟨g, .inl ⟨hm, hg⟩, .ordinary hg h₁ h₂ fun _ => h₃⟩
+  have its {m : Name} {g : AlgId} (hm : find? m typedMethods = some g) : ∃ g, HasMethod σ o m g ∧ Serves P σ o m g := ⟨g, .inr (has hm), .typed seated hm⟩
+  simp only [essential, List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at hm
+  rcases hm with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact ordinary (h.methods _ (by decide)) rfl (by decide) (by decide) rfl
+  · exact ordinary (h.methods _ (by decide)) rfl (by decide) (by decide) rfl
+  · exact ordinary (h.methods _ (by decide)) rfl (by decide) (by decide) rfl
+  all_goals exact its rfl
 
 end EcmaEngine.Invariants

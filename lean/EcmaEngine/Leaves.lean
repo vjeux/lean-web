@@ -25,9 +25,52 @@ theorem newObject_since {E : Env M} {vs : List (Value M)} {v : Value M} (h : Pri
     · cases h
   · cases h
 
+/-- The slots of a new object that are named have no value. -/
+theorem slots_blank : ∀ {vs : List (Value M)} {fs : List (Name × Value M)}, Prim.slots vs = some fs → ∀ f, (find? f (present fs)).getD .absent = .undefined ∨ (find? f (present fs)).getD .absent = .absent
+  | [], _, h, f => by cases h; exact .inr rfl
+  | v :: vs, fs, h, f => by
+    unfold Prim.slots at h
+    split at h
+    · next e => cases e
+    · next g ws e =>
+      cases e
+      split at h
+      · next gs hg =>
+        cases h
+        show (find? f ((g, .undefined) :: present gs)).getD .absent = _ ∨ (find? f ((g, .undefined) :: present gs)).getD .absent = _
+        unfold find?
+        split
+        · exact .inl rfl
+        · exact slots_blank hg f
+      · cases h
+    · cases h
+
+theorem newObject_blank {E : Env M} {vs : List (Value M)} {o : Ref} (h : Prim.newObject E vs σ = .ok (.obj o) σ') : ∀ f, M.field σ' o f = .undefined ∨ M.field σ' o f = .absent := by
+  unfold Prim.newObject at h
+  split at h
+  · split at h
+    · next fs hs =>
+      split at h
+      next o' σ₁ ha =>
+      cases h
+      intro f
+      have made := (M.laws.alloc_contents σ n%"Object" fs (M.alloc σ n%"Object" fs).1).trans (ite_eq_left rfl)
+      rw [ha] at made
+      rw [M.laws.fields_eq, show M.fields _ _ = present fs from congrArg Contents.fields made]
+      exact slots_blank hs f
+    · cases h
+  · cases h
+
+/-- It stays one while other slots are written, and while nothing else than new things come. -/
+theorem IsRaw.put {o : Ref} (h : IsRaw σ o) (r : Ref) {f : Name} (v : Value M) (hf : isBuffering f = false) : IsRaw (M.setField σ r f v) o :=
+  ⟨by rw [(setField_calm _ _ _ _).kinds o h.there]; exact h.there, fun g hg => by rw [field_set, ite_eq_right fun e => by rw [e.2.1, hf] at hg; cases hg]; exact h.slots g hg⟩
+
+theorem IsRaw.keeps {o : Ref} (h : IsRaw σ o) (hk : Keeps σ σ') : IsRaw σ' o :=
+  ⟨by rw [Properties.kept_kind hk (there_of_kind h.there)]; exact h.there, fun f hf => by rw [Properties.kept_field hk (there_of_kind h.there)]; exact h.slots f hf⟩
+
 /-- A write to the object that has just been made. -/
 theorem since_put {o x : Ref} {e : Exp} {v : Value M} {i : Nat} (ha : Answers M) (h : Since σ₀ σ o) (hi : local? L i = .obj o) (he : evalAll E L [.var i, e] σ = .ok [.record x, v] σ₁ ∨ evalAll E L [.var i, e] σ = .ok [.obj x, v] σ₁) :
-    x = o ∧ ∀ f, Since σ₀ (M.setField σ₁ x f v) o := by
+    x = o ∧ (∀ f, Since σ₀ (M.setField σ₁ x f v) o) ∧ Grows σ σ₁ := by
   have hg : Grows σ σ₁ := by rcases he with he | he <;> exact grows_ok (evalAll_adds ha _ _ _ _) he
   have hx : x = o := by
     rcases he with he | he <;>
@@ -39,7 +82,7 @@ theorem since_put {o x : Ref} {e : Exp} {v : Value M} {i : Nat} (ha : Answers M)
        cases h₃)
     rfl
   subst hx
-  exact ⟨rfl, fun f => (h.later hg).setField f v⟩
+  exact ⟨rfl, fun f => (h.later hg).setField f v, hg⟩
 
 section
 variable (s : Setting M P H)
@@ -60,50 +103,32 @@ theorem makeBasicObject_returns (hl : PassesOn P H (specs P) n%"MakeBasicObject"
   have since : Since σ₀ σ₂ o := by
     refine ⟨h₂.trans hm.keeps, Classical.byContradiction fun hn => ?_, hm.kind⟩
     exact hn ((h₂.keeps o hn).symm.trans hm.new)
-  have done {n : Nat} {b σ : M.Store} {L : Locals M} (h : Since σ₀ σ o) (h1 : local? L 1 = .obj o) : FineFor P H (specs P) n%"MakeBasicObject" False (initialLocals [v] 2) σ₀ n b 6 L σ := by
+  -- and it has nothing that speaks of a buffer
+  have raw : IsRaw σ₂ o := ⟨since.kind, fun f _ => newObject_blank (E := E₂) h₄ f⟩
+  have done {n : Nat} {b σ : M.Store} {L : Locals M} (h : Since σ₀ σ o) (hr : IsRaw σ o) (h1 : local? L 1 = .obj o) : FineFor P H (specs P) n%"MakeBasicObject" False (initialLocals [v] 2) σ₀ n b 6 L σ := by
     refine .gives (at_ 6) rfl fun _ r _ he _ _ => ?_
     obtain ⟨rfl, _⟩ := eval_var_ok he
     rw [h1]
-    exact post_leaves (g := n%"MakeBasicObject") rfl ⟨fun _ => ⟨.of_grows h.keeps, .of_grows h.keeps, .inr ⟨o, rfl, fun hk => by
-      rw [show M.kind σ₀ o = none from congrArg Contents.kind h.new] at hk; cases hk⟩⟩, fun e => absurd e (by decide)⟩
+    have hnew : M.kind σ₀ o ≠ some n%"Object" := by rw [show M.kind σ₀ o = none from congrArg Contents.kind h.new]; exact nofun
+    exact post_leaves (g := n%"MakeBasicObject") rfl ⟨fun _ => ⟨⟨.of_grows h.keeps, .of_grows h.keeps, .inr ⟨o, rfl, hnew, h.kind⟩⟩, .inr ⟨o, rfl, hr⟩⟩, fun e => absurd e (by decide)⟩
   refine .put s.answers (at_ 2) fun E₃ u x σ₄ _ he₃ _ => ⟨False.elim, ?_⟩
-  obtain ⟨rfl, h₅⟩ := since_put s.answers since (i := 1) rfl (he₃.imp id (·.1))
+  obtain ⟨rfl, h₅, hg₅⟩ := since_put s.answers since (i := 1) rfl (he₃.imp id (·.1))
+  have raw := (raw.keeps hg₅.keeps).put x u (show isBuffering n%"PrivateElements" = false by decide)
   refine .act s.answers (at_ 3) nofun nofun fun E₄ ws σ₅ cx σ₆ cx' _ he₄ hr _ => ⟨False.elim, ?_⟩
-  have h₆ : Since σ₀ σ₆ x := by
+  have h₆ : Since σ₀ σ₆ x ∧ IsRaw σ₆ x := by
     obtain ⟨_, hw, _⟩ := evalArgs_var_ok he₄
     obtain ⟨_, rfl⟩ := evalArgs_nil_ok hw
     replace hr : Act.setOrdinaryMethods E₄ ws _ cx = .ok σ₆ cx' := hr
     unfold Act.setOrdinaryMethods at hr
     split at hr
-    · cases hr; exact h₅ _
+    · cases hr; exact ⟨h₅ _, raw⟩
     · cases hr
-  refine .branch s.answers (at_ 4) (fun _ σ₇ _ ht => ?_) fun _ σ₇ _ ht => ?_
+  obtain ⟨h₆, raw⟩ := h₆
+  refine .branch s.answers (at_ 4) (fun _ σ₇ _ ht => ?_) fun _ σ₇ _ ht => ?_ <;> have hg₇ := grows_ok (test_adds s.answers _ _ _ _) ht
   · refine .put s.answers (at_ 5) fun E₅ u x' σ₈ _ he₅ _ => ⟨False.elim, ?_⟩
-    obtain ⟨rfl, h₇⟩ := since_put s.answers (h₆.later (grows_ok (test_adds s.answers _ _ _ _) ht)) (i := 1) rfl (he₅.imp id (·.1))
-    exact done (h₇ _) rfl
-  · exact done (h₆.later (grows_ok (test_adds s.answers _ _ _ _) ht)) rfl
-
-omit s in
-/-- A Completion Record that is written out has the type that stands there. -/
-theorem completion_record_ok {E : Env M} {L : Locals M} {σ σ' : M.Store} {schema t : Name} {fs : List Name} {vs : List Exp} {v : Value M} (hs : Nat.beq schema n%"Completion Record" = true)
-    (he : Machine.eval E L (.record schema (n%"Type" :: fs) (.lit (.enum t) :: vs)) σ = .ok v σ') : ∃ x y, v = .completion t x y := by
-  have he : makeRecord schema (n%"Type" :: fs) (evalAll E L (.lit (.enum t) :: vs) σ) = .ok v σ' := by unfold eval at he; exact he
-  cases hv : evalAll E L (.lit (.enum t) :: vs) σ with
-  | fail _ _ => rw [hv] at he; cases he
-  | ok us σ₁ =>
-    rw [hv] at he
-    obtain ⟨u, σ₂, us', h₁, h₂, rfl⟩ := evalAll_cons_ok hv
-    have h₁ : u = .enum t := by cases h₁; rfl
-    subst h₁
-    unfold makeRecord at he
-    rw [hs] at he
-    replace he : makeCompletion ((n%"Type", .enum t) :: fs.zip us') σ₁ = .ok v σ' := he
-    unfold makeCompletion at he
-    rw [show find? n%"Type" ((n%"Type", (.enum t : Value M)) :: fs.zip us') = some (.enum t) from by unfold find?; rw [Nat.beq_refl]] at he
-    split at he
-    · cases he
-    · next h₁ _ _ => cases h₁; cases he; exact ⟨_, _, rfl⟩
-    · cases he
+    obtain ⟨rfl, h₇, hg₈⟩ := since_put s.answers (h₆.later hg₇) (i := 1) rfl (he₅.imp id (·.1))
+    exact done (h₇ _) (((raw.keeps hg₇.keeps).keeps hg₈.keeps).put _ _ (by decide)) rfl
+  · exact done (h₆.later hg₇) (raw.keeps hg₇.keeps) rfl
 
 omit s in
 /-- What a line of ToPropertyDescriptor returns: a throw, or the local that has the Record. -/

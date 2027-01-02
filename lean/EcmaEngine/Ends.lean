@@ -133,41 +133,44 @@ theorem Ends.makes {d : Nat} {f : AlgId} {args : List Exp} {vs vs' : List (Value
 /-- A call of a method of a Record: that of its schema, or of one above it. -/
 theorem Ends.method {d : Nat} {m k : Name} {b : AlgId} {args : List Exp} {r : Ref} {vs : List (Value M)} (hf : fetch P a pc = some ⟨p, .call d (.method m) args⟩)
     (ha : ∀ E, In P cx ag K E → evalArgs E L args σ = .ok (.record r :: vs) σ) (hk : M.kind σ r = some k) (hm : schemaMethod P m 8 k = some b)
-    (inner : EndsIn P H cx ag σ b (.record r :: vs) Q₁) (next : ∀ v σ', Q₁ v σ' → Ends P H cx ag K σ' a (pc + 1) (setLocal L d v) Q) (hn : isOnlyNamed b = false := by decide) : Ends P H cx ag K σ a pc L Q := by
+    (inner : EndsIn P H cx ag σ b (.record r :: vs) Q₁) (next : ∀ v σ', Q₁ v σ' → Ends P H cx ag K σ' a (pc + 1) (setLocal L d v) Q) (hn : isOnlyNamed b = false := by decide)
+    (hi : isOfItsObject b = false := by decide) : Ends P H cx ag K σ a pc L Q := by
   obtain ⟨q, hd, hs, hb, inner⟩ := inner
   refine .calls hf ha rfl (fun E hE => ?_) hd hs hb (fun _ _ _ => trivial) inner next
   show (match M.kind σ r with
     | some k => match schemaMethod E.prog m 8 k with
-      | some a => notNamed (⟨a, .record r :: vs, false⟩ : Target M)
+      | some a => notOfItsObject (⟨a, .record r :: vs, false⟩ : Target M)
       | none => _
     | none => _) = _
   rw [hk, hE.prog]
   simp only [hm]
-  exact notNamed_eq hn
+  exact notOfItsObject_eq hn hi
 
 /-- A call of an internal method of an object that no function call is: the one that is known to be behind it. -/
 theorem Ends.internal {d : Nat} {m : Name} {b : AlgId} {args : List Exp} {o : Ref} {vs : List (Value M)} (hf : fetch P a pc = some ⟨p, .call d (.internalMethod m) args⟩)
     (ha : ∀ E, In P cx ag K E → evalArgs E L args σ = .ok (.obj o :: vs) σ) (hm : tooMuch σ cx (.internalMethod m) (.obj o :: vs) = none)
     (hr : ∀ E, E.prog = P → internalMethodOf E σ o m = .alg b) (inner : EndsIn P H cx ag σ b (.obj o :: vs) Q₁)
-    (next : ∀ v σ', Q₁ v σ' → Ends P H cx ag K σ' a (pc + 1) (setLocal L d v) Q) (hn : isOnlyNamed b = false := by decide) : Ends P H cx ag K σ a pc L Q := by
+    (next : ∀ v σ', Q₁ v σ' → Ends P H cx ag K σ' a (pc + 1) (setLocal L d v) Q) (hn : isOnlyNamed b = false := by decide)
+    (hi : isFoundAs m b = true := by first | rfl | decide) : Ends P H cx ag K σ a pc L Q := by
   obtain ⟨q, hd, hs, hb, inner⟩ := inner
   refine .calls hf ha hm (fun E hE => ?_) hd hs hb (fun _ _ _ => trivial) inner next
-  show (match internalMethodOf E σ o m with | .alg a => notNamed (⟨a, .obj o :: vs, false⟩ : Target M) | .closure .. => _ | _ => _) = _
+  show (match internalMethodOf E σ o m with | .alg a => ofItsObject m (⟨a, .obj o :: vs, false⟩ : Target M) | .closure .. => _ | _ => _) = _
   rw [hr E hE.prog]
-  exact notNamed_eq hn
+  exact ofItsObject_eq hn hi
 
 /-- The same, where an argument makes something. -/
 theorem Ends.internalMakes {d : Nat} {m : Name} {b : AlgId} {args : List Exp} {o : Ref} {vs : List (Value M)} {σ₁ : M.Store} (hf : fetch P a pc = some ⟨p, .call d (.internalMethod m) args⟩)
     (ha : ∀ E, In P cx ag K E → evalArgs E L args σ = .ok (.obj o :: vs) σ₁) (hm : tooMuch σ₁ cx (.internalMethod m) (.obj o :: vs) = none)
     (hr : ∀ E, E.prog = P → internalMethodOf E σ₁ o m = .alg b) (inner : EndsIn P H cx ag σ₁ b (.obj o :: vs) Q₁)
-    (next : ∀ v σ', Q₁ v σ' → Ends P H cx ag K σ' a (pc + 1) (setLocal L d v) Q) (hn : isOnlyNamed b = false := by decide) : Ends P H cx ag K σ a pc L Q := fun dst a' pc' L' dst' below h => by
+    (next : ∀ v σ', Q₁ v σ' → Ends P H cx ag K σ' a (pc + 1) (setLocal L d v) Q) (hn : isOnlyNamed b = false := by decide)
+    (hi : isFoundAs m b = true := by first | rfl | decide) : Ends P H cx ag K σ a pc L Q := fun dst a' pc' L' dst' below h => by
   obtain ⟨q, hd, hs, hb, inner⟩ := inner
   obtain ⟨j, v, σ₂, hj, hq₁⟩ := inner d a (pc + 1) L dst (.alg a' pc' L' dst' :: below) trivial
   obtain ⟨k, w, σ₃, hk, hq⟩ := next v σ₂ hq₁ dst a' pc' L' dst' below h
   have found : resolve ⟨P, .alg a' pc' L' dst' :: below, cx, ag⟩ σ₁ (.internalMethod m) (.obj o :: vs) = .ok ⟨b, .obj o :: vs, false⟩ := by
-    show (match internalMethodOf _ σ₁ o m with | .alg a => notNamed (⟨a, .obj o :: vs, false⟩ : Target M) | .closure .. => _ | _ => _) = _
+    show (match internalMethodOf _ σ₁ o m with | .alg a => ofItsObject m (⟨a, .obj o :: vs, false⟩ : Target M) | .closure .. => _ | _ => _) = _
     rw [hr _ rfl]
-    exact notNamed_eq hn
+    exact ofItsObject_eq hn hi
   exact ⟨1 + j + k, w, σ₃, ((goes_to hf (ha _ ⟨rfl, rfl, rfl, h⟩) hm found hd hb (known_plain hs ..)).trans hj).trans hk, hq⟩
 
 /-- A syntax-directed operation with arguments, which leaves all that is in the store as it is. -/

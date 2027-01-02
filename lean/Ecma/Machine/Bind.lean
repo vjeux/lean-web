@@ -32,8 +32,8 @@ def bindArgs (lenient : Bool) : List ParamMode → List (Value M) → M.Store �
   | _ :: ps, v :: args, σ => prependTo v (bindArgs lenient ps args σ)
 
 /-- The field of a text's record that has the steps to perform when the node `n` is evaluated, if they are not those
-of the standard's rule (Annex B.3.2). -/
-def evaluationOf (n : ParseNode) : Name := n%"Evaluation" * 2 ^ 64 + n.id
+of the standard's rule (Annex B.3.2). No other field has such a name: a name has the bytes of its text, and the last one here is zero. -/
+def evaluationOf (n : ParseNode) : Name := (n%"Evaluation" * 2 ^ 64 + n.id) * 256
 
 /-- The locals of an algorithm when it starts: its parameters, then locals without a value. -/
 def initialLocals (vs : List (Value M)) (size : Nat) : Locals M :=

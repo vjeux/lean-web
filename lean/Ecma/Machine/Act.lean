@@ -215,8 +215,8 @@ def createAccessorProperty (_ : Env M) (args : List (Value M)) (σ : M.Store) (c
     | none, _, _ => badArgs σ
   | _ => badArgs σ
 
-/-- Whether a Property Descriptor has none of two fields. "A Property Descriptor value may not be both a data Property Descriptor and an accessor Property Descriptor" (§6.2.6), so nothing is replaced by what one
-says that is both. -/
+/-- Whether a Property Descriptor has none of two fields. "A Property Descriptor value may not be both a data Property Descriptor and an accessor Property Descriptor" (§6.2.6), so nothing is replaced
+by what one says that is both. -/
 def hasNeither (σ : M.Store) (d : Ref) (f g : Name) : Bool :=
   match M.field σ d f, M.field σ d g with
   | .absent, .absent => true
@@ -400,7 +400,7 @@ def startOf (q : Proc) (c : Ref) (cx : List Ref) : Res M (List (Value M)) → Ac
 
 def setResumption (E : Env M) (args : List (Value M)) (σ : M.Store) (cx : List Ref) : Acted M :=
   match args with
-  | [.record c, .closure a captured] => match isOnlyNamed a, E.prog.def? a with
+  | [.record c, .closure a captured] => match isOnlyNamed a || isOfItsObject a, E.prog.def? a with
     | false, some (.proc q) => startOf q c cx (bindArgs false q.params captured σ)
     | _, _ => .fail (.stuck a) σ
   | _ => badArgs σ

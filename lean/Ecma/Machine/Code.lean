@@ -171,7 +171,15 @@ deriving DecidableEq, Repr, Inhabited
 
 /-- Operations that rely on what their callers have looked up, or that leave something for their callers to do: each step of the text that performs one names it. So no value, no slot of an object
 and no closure stands for one. -/
-def isOnlyNamed (a : AlgId) : Bool := Nat.beq a n%"ValidateAndApplyPropertyDescriptor" || Nat.beq a n%"MakeBasicObject" || Nat.beq a n%"CompletePropertyDescriptor"
+def isOnlyNamed (a : AlgId) : Bool := Nat.beq a n%"ValidateAndApplyPropertyDescriptor" || Nat.beq a n%"MakeBasicObject" || Nat.beq a n%"CompletePropertyDescriptor" ||
+  Nat.beq a n%"OrdinaryDefineOwnProperty" || Nat.beq a n%"ArraySetLength" || Nat.beq a n%"OrdinaryPreventExtensions" || Nat.beq a n%"AllocateTypedArrayBuffer" ||
+  Nat.beq a n%"InitializeTypedArrayFromArrayBuffer" || Nat.beq a n%"InitializeTypedArrayFromTypedArray" || Nat.beq a n%"InitializeTypedArrayFromList" ||
+  Nat.beq a n%"InitializeTypedArrayFromArrayLike"
+
+/-- The internal methods that change an object without a look at what kind of object it is (§10.1.4, §10.1.6, §10.4.2.1, §10.4.3.2, §10.4.4.2, §10.4.6.6). They are found as the [[DefineOwnProperty]]
+or [[PreventExtensions]] of an object, and in no other way. A TypedArray has others (§10.4.5), for it has no property of its own for a numeric key, and can't always be one that can't be extended. -/
+def isOfItsObject (a : AlgId) : Bool := Nat.beq a n%"ordinary object.[[DefineOwnProperty]]" || Nat.beq a n%"ordinary object.[[PreventExtensions]]" || Nat.beq a n%"Array exotic object.[[DefineOwnProperty]]" ||
+  Nat.beq a n%"String exotic object.[[DefineOwnProperty]]" || Nat.beq a n%"arguments exotic object.[[DefineOwnProperty]]" || Nat.beq a n%"module namespace exotic object.[[DefineOwnProperty]]"
 
 /-- What a search through a List asks. -/
 inductive Search where
