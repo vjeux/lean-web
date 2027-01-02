@@ -183,9 +183,6 @@
 "Remapped" = "our name for an operation of Filter Effects, section 9.7"
 "omponentTransferFunctionElement." = "a part of the interface SVGComponentTransferFunctionElement of Filter Effects 1 and the point behind it, which begins a member"
 
-# Of network protocols (spec 069).
-'Content-Disposition: attachment; filename="' = "RFC 6266 §5, where a line of the page ends behind the semicolon"
-
 # Of shaders (spec 067).
 "vertex_id" = "a field of a request to `lean-web-shaders`, which its head names (`Shaders/Run/Glsl.lean`)"
 "x + (y - x) * z" = "how Chromium and Firefox compute `mix`, as their results say (`docs/spec-issues/wgsl-other-formulas.md`)"
