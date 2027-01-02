@@ -195,8 +195,23 @@ struct Answer {
     pixels: String,
 }
 
+/// A color by its letter, as near as two programs round it: one of the eight with all of red, green and blue or nothing of it, or a gray by its tenths.
+pub fn letter(color: [u8; 3]) -> char {
+    const ALL: [(char, [u8; 3]); 2] = [('c', [0, 255, 255]), ('m', [255, 0, 255])];
+    let is_near = |own: [u8; 3]| color.iter().zip(own).all(|(one, other)| one.abs_diff(other) <= 4);
+    let named = COLORS.iter().chain(&ALL).find(|(_, own)| is_near(*own)).map(|(letter, _)| *letter);
+    named
+        .or_else(|| {
+            ('1'..='9')
+                .zip([26, 51, 77, 102, 128, 153, 179, 204, 230])
+                .find(|(_, gray)| is_near([*gray; 3]))
+                .map(|(tenth, _)| tenth)
+        })
+        .unwrap_or('?')
+}
+
 /// A picture as letters, or what the answer says instead.
-fn rows_of(answer: &Value) -> Result<Vec<String>> {
+pub fn rows_of(answer: &Value) -> Result<Vec<String>> {
     let Ok(Answer { width, height, pixels }) = Answer::deserialize(answer) else {
         bail!("no picture: {answer}")
     };
@@ -204,19 +219,17 @@ fn rows_of(answer: &Value) -> Result<Vec<String>> {
         width > 0 && pixels.len() == 6 * width * height,
         "another number of pixels than {width} by {height}"
     );
-    let letter = |digits: &[u8]| -> Result<char> {
+    let color = |digits: &[u8]| -> Result<char> {
         let value = |at: usize| -> Result<u8> {
             Ok(u8::from_str_radix(std::str::from_utf8(&digits[2 * at..2 * at + 2])?, 16)?)
         };
-        let color = [value(0)?, value(1)?, value(2)?];
-        let found = COLORS.iter().find(|(_, own)| *own == color);
-        Ok(found.map_or('?', |(letter, _)| *letter))
+        Ok(letter([value(0)?, value(1)?, value(2)?]))
     };
-    let row = |digits: &[u8]| digits.chunks(6).map(letter).collect::<Result<String>>();
+    let row = |digits: &[u8]| digits.chunks(6).map(color).collect::<Result<String>>();
     pixels.as_bytes().chunks(6 * width).map(row).collect()
 }
 
-fn hexadecimal(bytes: &[u8]) -> String {
+pub fn hexadecimal(bytes: &[u8]) -> String {
     bytes.iter().map(|byte| format!("{byte:02x}")).collect()
 }
 

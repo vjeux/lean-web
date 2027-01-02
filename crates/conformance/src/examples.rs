@@ -342,6 +342,11 @@ pub trait Asks {
     /// Its version, by itself.
     fn version(&mut self) -> Result<String>;
 
+    /// All requests, before it is asked for the first of them: a program that is faster with many of them at once does them here.
+    fn all(&mut self, _requests: &[Value]) -> Result<()> {
+        Ok(())
+    }
+
     /// What it says to a request, in the terms of the part's own program; none for what it cannot be asked.
     fn ask(&mut self, request: &Value) -> Result<Option<Value>>;
 }
@@ -350,6 +355,8 @@ pub trait Asks {
 pub fn asked(examples: &Examples, program: &mut dyn Asks) -> Result<(Examples, Vec<String>)> {
     let mut new = examples.clone();
     let who = program.name().to_string();
+    let requests = examples.all().map(|(_, example)| example.request()).collect::<Result<Vec<_>>>()?;
+    program.all(&requests).with_context(|| format!("asking {who} for all of them"))?;
     let mut without = Vec::new();
     let mut is_asked = false;
     for (_, name, of) in &mut new.sentences {
@@ -375,7 +382,7 @@ pub fn asked(examples: &Examples, program: &mut dyn Asks) -> Result<(Examples, V
     Ok((new, without))
 }
 
-/// Where the program is that a part asks: it gets the directory of the first input that its `Cargo.toml` names under `[package.metadata.examples]`.
+/// Where the program is that a part asks: it gets the directory of an input that its `Cargo.toml` names under `[package.metadata.examples]`. A part with several programs has an input for each.
 pub type Starts<'a> = &'a dyn Fn(&Path) -> Result<Box<dyn Asks>>;
 
 /// The program of a crate with suites whose part of the project has examples: `examples ask <directory of the input> <file>…` asks for the answers and writes them into the files, as `cargo xtask

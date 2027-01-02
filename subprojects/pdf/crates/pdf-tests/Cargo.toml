@@ -43,6 +43,15 @@ runner = "lean-web-pdf"
 inputs = []
 reads = ["tests/profiles/iso32000-2/"]
 
+# What `spec-data/<text>/<version>/examples.txt` has of each text (spec 006 FR17).
+[package.metadata.suites.examples]
+runner = "lean-web-pdf"
+inputs = []
+
+# Who is asked for their answers: the viewers of both browsers.
+[package.metadata.examples]
+inputs = ["chromium", "firefox"]
+
 # Files that another program has encrypted.
 [package.metadata.suites.encryption]
 runner = "lean-web-pdf"
@@ -82,6 +91,7 @@ refuses = "samples_are_compared_where_they_stand"
 
 [dependencies]
 anyhow.workspace = true
+browsers.workspace = true
 conformance.workspace = true
 flate2.workspace = true
 pdf-text = { path = "../../../../crates/pdf-text" }

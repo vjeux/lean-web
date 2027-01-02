@@ -1677,7 +1677,7 @@ license = "MIT"
 title = "Chromium: Chrome for Testing, its full browser for what a page sees and its headless shell for frames (spec 004 FR19)"
 used-by = [
   "differential chromium", "differential raster/chromium", "differential compression/chromium", "differential net/chromium", "differential shaders/chromium", "differential shaders/firefox",
-  "differential shaders/blocks", "differential webgpu", "differential fonts/sentences",
+  "differential shaders/blocks", "differential webgpu", "differential fonts/sentences", "examples iso32000-2 --ask",
 ]
 
 [chromium.latest]
@@ -1869,7 +1869,7 @@ license = "Sun's notice for fdlibm, which permits using, copying, changing and d
 
 [firefox]
 title = "Firefox"
-used-by = ["differential firefox", "examples cipa-dc-008 --ask", "differential pdf/jbig2", "differential pdf/jpx", "differential compression/firefox", "differential net/firefox", "differential shaders/firefox", "differential shaders/blocks", "differential webgpu", "differential fonts/sentences"]
+used-by = ["differential firefox", "examples cipa-dc-008 --ask", "examples iso32000-2 --ask", "differential pdf/jbig2", "differential pdf/jpx", "differential compression/firefox", "differential net/firefox", "differential shaders/firefox", "differential shaders/blocks", "differential webgpu", "differential fonts/sentences"]
 latest = { page = "https://product-details.mozilla.org/1.0/firefox_versions.json", pattern = '"LATEST_FIREFOX_VERSION": "{version}"' }
 
 [firefox.versions."162.0.2"]

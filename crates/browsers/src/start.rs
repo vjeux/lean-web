@@ -87,6 +87,8 @@ pub struct With {
     pub trusts: Vec<String>,
     /// The port on this machine of a proxy for all other addresses than those of this machine.
     pub proxy: Option<u16>,
+    /// Whether Chromium is the whole browser, which has a viewer of PDF, and not its shell.
+    pub is_whole: bool,
 }
 
 /// What says where SwiftShader's driver is, in the directory of the pinned Chromium that has it.
@@ -103,8 +105,9 @@ impl Kind {
     }
 
     /// The program, in the directory of its input.
-    fn program(self, directory: &Path) -> Result<PathBuf> {
+    fn program(self, directory: &Path, is_whole: bool) -> Result<PathBuf> {
         let program = directory.join(match self {
+            Kind::Chromium if is_whole => "chrome/chrome-linux64/chrome",
             Kind::Chromium => "shell/chrome-headless-shell-linux64/chrome-headless-shell",
             Kind::Firefox => "firefox/firefox/firefox",
             Kind::Webkit => "webkit/minibrowser-wpe/bin/MiniBrowser",
@@ -136,7 +139,7 @@ impl Kind {
     /// The command that opens a page, with a directory for its profile, which is there and empty. A browser that can't start here is an error that says why.
     pub fn command(self, directory: &Path, profile: &Path, address: &str, with: &With) -> Result<Command> {
         let swiftshader = with.swiftshader.as_deref();
-        let program = self.program(directory)?;
+        let program = self.program(directory, with.is_whole)?;
         if let Some(driver) = swiftshader.map(|own| own.join(DRIVER)) {
             ensure!(self != Kind::Webkit, "WebKit's build for Linux has no WebGPU");
             ensure!(driver.is_file(), "no {}", driver.display());
@@ -167,6 +170,10 @@ impl Kind {
         match self {
             Kind::Chromium => {
                 command.args(["--no-sandbox", "--lang=en-US", "--no-first-run"]);
+                if with.is_whole {
+                    // The shell has no window by itself.
+                    command.args(["--headless=new", "--hide-scrollbars"]);
+                }
                 match swiftshader {
                     None => command.arg("--disable-gpu"),
                     // It has its own copy of the driver.

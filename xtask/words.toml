@@ -139,6 +139,17 @@ webtrans-http3 = "yes: its notice is the newer RFCs' word for word"
 # What anybody would write though one of the texts has the same words, each with why. A line lets the words pass wherever they stand, so it is
 # for no sentence of a text, and one that nothing needs is refused, in the cycle.
 [turns]
+"stream cidinit procset findresource begin 12 dict begin begincmap cidsysteminfo registry adobe ordering" = "how the program of any CMap begins, in PostScript: what Adobe's tools write, operator by operator"
+"supplement 0 def cmapname adobe identity" = "the same program, further on: the name of the map for characters without another one"
+"def cmaptype 2 def 1 begincodespacerange 0000 ffff endcodespacerange 2" = "the same program, further on: the codes of a map whose codes all have two bytes"
+"endbfchar endcmap cmapname currentdict cmap defineresource pop end end endstream" = "how the same program ends"
+"endcidrange endcmap cmapname currentdict cmap defineresource pop end end endstream" = "the same end, behind ranges of characters"
+"cidsysteminfo registry adobe ordering japan1 supplement" = "the entries by which any CIDFont names Adobe's collection of Japanese characters"
+"def cmaptype 2 def 1 begincodespacerange 0000 ffff endcodespacerange 1 begincidrange" = "the same program again, with the characters of its codes behind them"
+"type xobject subtype form bbox 0 0" = "the entries that any form XObject of a PDF file has"
+"type pages kids 3 0 r count 1" = "the tree of a PDF file with one page"
+"type page parent 2 0 r mediabox 0 0" = "the entries that any page of a PDF file has"
+"the content stream of the page" = "what anybody calls the stream that paints a page"
 "of a top level traversable 2" = "the second step of an algorithm of HTML, by the name of its section and of its definition (§6.6.5)"
 "background color transparent background image none" = "what a browser lists for `background`, property by property"
 "ivec2 ivec3 ivec4 mat2 mat3 mat4 sampler2d samplercube" = "names of types of GLSL ES in the order of the alphabet, as `glsl-gen` writes what can follow in a state of its parser"

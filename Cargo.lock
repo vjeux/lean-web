@@ -701,6 +701,7 @@ name = "pdf-tests"
 version = "0.0.0"
 dependencies = [
  "anyhow",
+ "browsers",
  "conformance",
  "flate2",
  "pdf-text",

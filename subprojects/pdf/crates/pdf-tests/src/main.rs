@@ -1,18 +1,23 @@
 #![forbid(unsafe_code)]
 //! The suites of PDF (spec 070 FR21): `cargo xtask conformance pdf/<suite>`, and `pdf-tests compare <name> …`, as `cargo xtask differential pdf/<name>`
-//! calls it. `pdf-tests file <case> <file>` writes the file that a case of `pdf/viewers` is about.
+//! calls it. `pdf-tests file <case> <file>` writes the file that a case of `pdf/viewers` is about. `cargo xtask examples iso32000-2 --ask` has both viewers
+//! asked for the pages of examples.
 
+mod asked;
 mod collections;
 mod compare;
 mod encryption;
+mod examples;
 mod files;
 mod itu;
 mod jbig2;
 mod jpx;
+mod made;
 mod objects;
 mod openjpeg;
 mod pages;
 mod profiles;
+mod shown;
 mod signatures;
 mod viewers;
 
@@ -43,14 +48,21 @@ fn main() -> ExitCode {
             }
         };
     }
-    conformance::main(&[
-        &collections::Collections,
-        &encryption::Encryption,
-        &files::Files,
-        &itu::Itu,
-        &jpx::Jpx,
-        &pages::Pages,
-        &signatures::Signatures,
-        &viewers::Viewers,
-    ])
+    if arguments.next_if(|first| first == "shown").is_some() {
+        return shown::main(&arguments.collect::<Vec<_>>());
+    }
+    conformance::examples::main(
+        &[
+            &collections::Collections,
+            &encryption::Encryption,
+            &examples::Examples,
+            &files::Files,
+            &itu::Itu,
+            &jpx::Jpx,
+            &pages::Pages,
+            &signatures::Signatures,
+            &viewers::Viewers,
+        ],
+        &|input| Ok(Box::new(asked::Viewer::of(input)?)),
+    )
 }

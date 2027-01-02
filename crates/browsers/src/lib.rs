@@ -26,6 +26,7 @@
 mod front;
 mod group;
 mod keyboard;
+mod remote;
 mod server;
 mod socket;
 mod start;
@@ -48,6 +49,7 @@ use serde_json::{Value, json};
 pub use crate::front::Certificate;
 use crate::front::{Front, taken};
 use crate::group::Group;
+pub use crate::remote::{Files, Remote};
 use crate::server::Server;
 pub use crate::server::{Answers, Request, Response};
 use crate::start::With;
