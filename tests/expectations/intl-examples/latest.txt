@@ -2,5 +2,6 @@ run rfc4647
 run rfc6067
 run rfc6497
 run rfc9636
+run uts18
 run uts35
 run zic

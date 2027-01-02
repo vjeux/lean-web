@@ -29,6 +29,7 @@ JSON for each line of JSON. A request has the `"file"` with the data (`cldr data
   with `"leap"` in the place of `"at"`, the same instants as the file counts them; and `{"refused"}` for what is no such file;
 * `source`, with the `"lines"` of a source of the time zone database, a `"zone"` and instants `"at"`: the same of this zone by these lines, and `{"refused"}` for lines that are wrong and a zone that is not there; `machine`, with the `"files"` that a
   machine has, each by its path as for `compiled`, maybe a `"tz"`, and instants `"at"`: the same of its clock;
+* `set`, with the `"pattern"` of a set of characters and with `"strings"` by their code points: `{"has"}`, whether each is in the set, or `{"refused"}`;
 * `well-formed`, with a `"tag"`: `{"isWellFormed"}`, whether it is a Unicode locale identifier; `parts`, with a `"tag"`: `{"extensions"}`, what each of them means, a key and an attribute once: `-u-` has `"attributes"` and `"fields"`, `-t-` has
   `"fields"` and, where there is one, a `"source"`, and any other has `"subtags"`;
 * `compare`, with `"strings"` as lists of code points, and with a collator: that of a `"locale"`, whose tag can have keys for a type and for settings, or that of `"rules"` on top of the root. `"settings"` such as `strength 2`, if there are any, hold after those of the rules.
@@ -235,6 +236,11 @@ def answer (I : Intl.Implementation) (request : Json) : Except String Json := do
     let file (path : String) : Option (List Nat) := ((files.field? path).bind (·.str?)).bind fun text => octetsOf? (text.toList.drop 1)
     let tz := (request.field? "tz").bind (·.str?)
     return .obj [("found", .arr ((← timesAt "at" request).map fun t => let own := Intl.Zones.Compiled.onMachine file tz t; .arr [.num own.offset, .num (if own.isDaylight then 1 else 0), .str own.name]))]
+  | "set" =>
+    let strings ← (← request.get "strings" Json.arr?).mapM fun s => (s.arr?.bind (·.mapM Json.nat?)).elim (.error "something in strings is no list of code points") .ok
+    match Intl.Syntax.readSet I.grammars.sets { database := Unicode.reference } ((← request.get "pattern" Json.str?).toList.map (·.toNat)) with
+    | none => return .obj [("refused", .str "no set of characters")]
+    | some own => return .obj [("has", .arr (strings.map fun s => .bool (own.contains s)))]
   | "parts" =>
     let tag ← request.get "tag" Json.str?
     let some id := Intl.Locale.Id.read I.grammars.core tag | .error s!"`{tag}` is no locale"
