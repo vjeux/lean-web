@@ -5,6 +5,7 @@ import NodeProgram.Gen.Variables3
 import NodeProgram.Gen.Variables4
 import NodeProgram.Gen.Variables5
 import NodeProgram.Gen.Variables6
+import NodeProgram.Gen.Variables7
 
 /-! The variables, tables and texts of Node's C++, as they are before anything runs (spec 021 FR25). -/
 

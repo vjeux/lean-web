@@ -94,26 +94,37 @@ structure Cipher where
   settings : List Setting
 deriving Repr, Inhabited
 
-/-- Another algorithm of the provider: its names, its properties, and what a context takes. What reads or writes keys has the names of the keys, and its properties say from what or to what. -/
+/-- Another algorithm of the provider: its names, its properties, what a context takes, and what its errors say of it. What reads or writes keys has the names of the keys, and its properties say from what or to what. -/
 structure Algorithm where
   names : List String
   properties : String
   settings : List Setting
+  description : String
 deriving Repr, Inhabited
 
-/-- A kind of key of the provider: its names, its properties, what a key takes, and what the making of one takes. -/
+/-- A kind of key of the provider: its names, its properties, what a key takes, what the making of one takes, and what its errors say of it. -/
 structure KeyKind where
   names : List String
   properties : String
   settings : List Setting
   forNew : List Setting
+  description : String
 deriving Repr, Inhabited
 
-/-- A curve: its number, what is said of it, and NIST's name for it if it has one. -/
+/-- A curve: its number, the name that a key says, what is said of it, and NIST's name for it if it has one. -/
 structure Curve where
   nid : Nat
+  name : String
   comment : String
   nist : Option String
+deriving Repr, Inhabited
+
+/-- A group for Diffie–Hellman with a name: its number in the library, how many bits a private key has when nobody says it, and the prime, the order and the generator. -/
+structure Group where
+  name : String
+  number : Nat
+  keyLength : Nat
+  (p q g : Nat)
 deriving Repr, Inhabited
 
 ";
@@ -134,9 +145,10 @@ fn provided(kind: &str, own: &Provided) -> Result<String> {
             format!("⟨{all}, {}, {}, {takes}⟩", numbers(says), *whole == 1)
         }
         ("digest" | "cipher", says) => bail!("{all} says {says:?} of itself"),
-        ("key", _) => format!("⟨{all}, {takes}, {}⟩", settings(&own.takes_for_new)),
-
-        _ => format!("⟨{all}, {takes}⟩"),
+        ("key", _) => {
+            format!("⟨{all}, {takes}, {}, {}⟩", settings(&own.takes_for_new), quoted(&own.description))
+        }
+        _ => format!("⟨{all}, {takes}, {}⟩", quoted(&own.description)),
     })
 }
 
@@ -216,14 +228,31 @@ pub fn modules(tables: &Tables, at: &str) -> Result<Vec<(String, String)>> {
     let curves: Vec<String> = tables
         .curves
         .iter()
-        .map(|own| format!("⟨{}, {}, {}⟩", own.nid, quoted(&own.comment), maybe(own.nist.as_ref())))
+        .map(|own| {
+            let (name, comment) = (quoted(&own.name), quoted(&own.comment));
+            format!("⟨{}, {name}, {comment}, {}⟩", own.nid, maybe(own.nist.as_ref()))
+        })
         .collect();
     let doc = format!(
-        "The curves, in the order of `EC_get_builtin_curves(3)`: {}, with NIST's names in {}.",
+        "The curves, in the order of `EC_get_builtin_curves(3)`: {}, with their names in {}.",
         link("crypto/ec/ec_curve.c"),
         link("crypto/evp/ec_support.c")
     );
     of_names += &list("curves", "Curve", &doc, &curves)?;
+    let groups: Vec<String> = tables
+        .groups
+        .iter()
+        .map(|own| {
+            let (name, number, length) = (quoted(&own.name), own.number, own.key_length);
+            format!("⟨{name}, {number}, {length}, 0x{}, 0x{}, 0x{}⟩", own.p, own.q, own.g)
+        })
+        .collect();
+    let doc = format!(
+        "The groups for Diffie–Hellman that have a name: {}, with the numbers in {}.",
+        link("crypto/ffc/ffc_dh.c"),
+        link("crypto/bn/bn_dh.c")
+    );
+    of_names += &list("groups", "Group", &doc, &groups)?;
 
     let mut of_errors = String::new();
     let pair = |(n, text): &(u64, String)| format!("({n}, {})", quoted(text));
@@ -306,7 +335,7 @@ pub fn quoted(text: &str) -> String {
 mod tests {
     use std::collections::BTreeMap;
 
-    use node_source::openssl::{Curve, KeyMethod, Object};
+    use node_source::openssl::{Curve, Group, KeyMethod, Object};
 
     use super::*;
 
@@ -322,6 +351,7 @@ mod tests {
             },
             takes: takes.clone(),
             takes_for_new: vec![],
+            description: if kind == "key" { "a kind" } else { "" }.into(),
         };
         Tables {
             objects: vec![Object {
@@ -345,7 +375,20 @@ mod tests {
                 KeyMethod { nid: 19, base: 6, flags: 1, name: None },
             ],
             provided: PROVIDED.iter().map(|own| (own.0, vec![one(own.0)])).collect::<BTreeMap<_, _>>(),
-            curves: vec![Curve { nid: 704, comment: "a\n\tcurve".into(), nist: None }],
+            curves: vec![Curve {
+                nid: 704,
+                name: "secp112r1".into(),
+                comment: "a\n\tcurve".into(),
+                nist: None,
+            }],
+            groups: vec![Group {
+                name: "group".into(),
+                number: 3,
+                key_length: 225,
+                p: "1f".into(),
+                q: "b".into(),
+                g: "2".into(),
+            }],
         }
     }
 
@@ -373,17 +416,18 @@ mod tests {
             ),
             (
                 names,
-                "def macs : List Algorithm := [\n  ⟨[\"A\", \"1.2\"], \"provider=default\", [(\"key\", 5, 0)]⟩]",
+                "def macs : List Algorithm := [\n  ⟨[\"A\", \"1.2\"], \"provider=default\", [(\"key\", 5, 0)], \"\"⟩]",
             ),
             (
                 names,
-                "def keys : List KeyKind := [\n  ⟨[\"A\", \"1.2\"], \"provider=default\", [(\"key\", 5, 0)], []⟩]",
+                "def keys : List KeyKind := [\n  ⟨[\"A\", \"1.2\"], \"provider=default\", [(\"key\", 5, 0)], [], \"a kind\"⟩]",
             ),
             (
                 names,
-                "def stores : List Algorithm := [\n  ⟨[\"A\", \"1.2\"], \"provider=default\", [(\"key\", 5, 0)]⟩]",
+                "def stores : List Algorithm := [\n  ⟨[\"A\", \"1.2\"], \"provider=default\", [(\"key\", 5, 0)], \"\"⟩]",
             ),
-            (names, "⟨704, \"a\\n\\tcurve\", none⟩"),
+            (names, "⟨704, \"secp112r1\", \"a\\n\\tcurve\", none⟩"),
+            (names, "⟨\"group\", 3, 225, 0x1f, 0xb, 0x2⟩"),
             (
                 errors,
                 "def reasons : List (Nat × Nat × String) := [\n  (0, 7, \"seven\"),\n  (6, 100, \"bad decrypt\")]",

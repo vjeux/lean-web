@@ -25,15 +25,28 @@ pub const TESTS: &str = "lean/NodeHost/Calls";
 
 /// Files of ours, each a test, and the name of its module.
 const CALLS: &[(&str, &str)] = &[
+    ("agreeing", "Agreeing"),
     ("bio", "Bio"),
     ("ciphers", "Ciphers"),
     ("codes", "Codes"),
+    ("curve_keys", "CurveKeys"),
+    ("curve_signing", "CurveSigning"),
     ("curves", "Curves"),
     ("derivations", "Derivations"),
     ("digests", "Digests"),
     ("errors", "Errors"),
+    ("field_keys", "FieldKeys"),
+    ("keys", "Keys"),
+    ("lattice_keys", "LatticeKeys"),
+    ("hash_keys", "HashKeys"),
+    ("lattice_signing", "LatticeSigning"),
+    ("hash_signing", "HashSigning"),
+    ("making", "Making"),
+    ("making_fields", "MakingFields"),
     ("memory", "Memory"),
     ("numbers", "Numbers"),
+    ("odd_keys", "OddKeys"),
+    ("signing", "Signing"),
 ];
 
 /// The functions of the file that the library calls back, by their types, and who asks for them in Lean (`NodeHost.Asked`).

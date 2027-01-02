@@ -340,6 +340,33 @@ void Primes() {
       End();
     }
   }
+  // Steps of more than one word, which the library takes for the largest word when it looks further, and steps and rests below zero.
+  for (int shift : {30, 58, 59, 64, 90}) {
+    for (int kind = 0; kind < 4; kind++) {
+      for (int safe : {0, 1}) {
+        // No safe prime leaves such a rest: half of it could be divided by 4, and the library looks for one without end.
+        if (safe == 1 && kind >= 2) continue;
+        N(BN_set_word(add, 40));
+        N(BN_lshift(add, add, shift));
+        N(BN_set_word(rest, 23));
+        BIGNUM* zero = BN_new();
+        if (kind == 1) N(BN_sub(add, zero, add));
+        if (kind == 2) N(BN_sub(rest, zero, rest));
+        if (kind == 3) N(BN_sub(add, zero, add));
+        if (kind == 3) N(BN_sub(rest, zero, rest));
+        BN_free(zero);
+        const int done = BN_generate_prime_ex(own, 200, safe, add, rest, nullptr);
+        N(done);
+        if (done != 1) continue;
+        N(BN_check_prime(own, context, nullptr));
+        N(BN_num_bits(own) >= 200);
+        N(BN_is_negative(own));
+        N(BN_div(nullptr, left, own, add, context));
+        Number(left);
+        End();
+      }
+    }
+  }
   N(others);
   BN_free(add);
   BN_free(rest);

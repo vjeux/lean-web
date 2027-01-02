@@ -80,6 +80,11 @@ def providedCipher : Nat := 5
 def providedCode : Nat := 6
 def providedDerivation : Nat := 7
 def valueOne : Nat := 8
+def providedSignature : Nat := 9
+def providedExchange : Nat := 10
+def providedEncryption : Nat := 11
+def providedEncapsulation : Nat := 12
+def providedKey : Nat := 13
 
 /-- An algorithm with the library context that it comes from, as a constant, and back. -/
 def ofFetched (kind : Nat) (own : Fetched) : Ptr := constant kind (own.place + 65536 * (own.context.map (· + 1)).getD 0)
@@ -297,10 +302,16 @@ where
     Node.Cpp.free list
     return .ofList (all.map fun b => Char.ofNat b.toNat)
 
+/-- What was taken back is gone when somebody asks for the errors and it is the earliest or the latest one (`get_error_values` in [`crypto/err/err.c`](https://github.com/openssl/openssl/blob/938b2b47eb2a7c2d12fd0f23aa14b560249883ca/crypto/err/err.c)). -/
+def settle : M Unit := modify fun w => { w with errors := ((w.errors.reverse.dropWhile (·.isTakenBack)).reverse).dropWhile (·.isTakenBack) }
 /-- `ERR_peek_error(3)`: the earliest one, or 0. -/
-def peek : M UInt64 := return ((← inner).errors.head?.map (·.code)).getD 0
+def peek : M UInt64 := do
+  settle
+  return ((← inner).errors.head?.map (·.code)).getD 0
 /-- `ERR_peek_last_error(3)` -/
-def peekLast : M UInt64 := return ((← inner).errors.getLast?.map (·.code)).getD 0
+def peekLast : M UInt64 := do
+  settle
+  return ((← inner).errors.getLast?.map (·.code)).getD 0
 /-- `ERR_get_error(3)` takes the earliest one away. -/
 def next : M UInt64 := do
   let n ← peek
@@ -320,6 +331,15 @@ def popToMark : M Int32 := do
   | own :: before =>
     modify fun w => { w with errors := ({ own with marks := own.marks - 1 } :: before).reverse }
     return 1
+
+/-- `ERR_count_to_mark(3)`: how many errors stand behind the last mark, or how many there are when there is none. -/
+def countToMark : M Nat := return ((← inner).errors.reverse.takeWhile (·.marks == 0)).length
+/-- `ERR_clear_last_mark(3)`: the mark goes, and the errors behind it stay. -/
+def clearMark : M Unit := modify fun w =>
+  let (behind, rest) := w.errors.reverse.span (·.marks == 0)
+  { w with errors := match rest with
+    | [] => w.errors
+    | own :: before => (behind ++ { own with marks := own.marks - 1 } :: before).reverse }
 
 def isOfSystem (error : UInt64) : Bool := error.toNat / 2 ^ 31 % 2 == 1
 /-- `ERR_GET_LIB(3)` -/
@@ -360,6 +380,7 @@ def printAll (call : (f text : Ptr) → UInt64 → Ptr → M Int32) (f data : Pt
   let n := (← C.pthread_self).toNat
   let thread := String.join ((List.range 8).map fun i => hexadecimal (n / 256 ^ i % 256) 2 true)
   for _ in (← inner).errors do
+    settle
     let some own := (← inner).errors.head? | return
     let _ ← next
     if own.code == 0 then return

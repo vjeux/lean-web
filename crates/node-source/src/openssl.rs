@@ -55,6 +55,8 @@ pub struct Provided {
     pub takes: Vec<Parameter>,
     /// What can be set when a key is made.
     pub takes_for_new: Vec<Parameter>,
+    /// What its errors say of it behind its name; most have nothing.
+    pub description: String,
 }
 
 /// A kind of key that is older than providers (`struct evp_pkey_asn1_method_st`): its number, the one that it stands for, its flags, and its name in PEM.
@@ -66,12 +68,24 @@ pub struct KeyMethod {
     pub name: Option<String>,
 }
 
-/// A curve: its number, what is said of it, and NIST's name.
+/// A curve: its number, the name that a key says, what is said of it, and NIST's name.
 #[derive(Debug, PartialEq, Eq)]
 pub struct Curve {
     pub nid: u64,
+    pub name: String,
     pub comment: String,
     pub nist: Option<String>,
+}
+
+/// A group for Diffie–Hellman with a name: its number in the library, how many bits a private key has when nobody says it, and the numbers in hexadecimal.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Group {
+    pub name: String,
+    pub number: u64,
+    pub key_length: u64,
+    pub p: String,
+    pub q: String,
+    pub g: String,
 }
 
 pub struct Tables {
@@ -89,6 +103,7 @@ pub struct Tables {
     /// The algorithms of each kind, in the provider's order.
     pub provided: BTreeMap<&'static str, Vec<Provided>>,
     pub curves: Vec<Curve>,
+    pub groups: Vec<Group>,
 }
 
 /// What the pinned Node is built with for Linux on x86-64 (`openssl_defines_linux-x86_64` in `deps/openssl/config/archs/linux-x86_64/asm/openssl.gypi`), and what its compiler says.
@@ -472,6 +487,7 @@ struct Listed {
     names: String,
     properties: String,
     functions: String,
+    description: String,
 }
 
 fn listed(unit: &Unit, table: &str) -> Result<Vec<Listed>> {
@@ -491,6 +507,10 @@ fn listed(unit: &Unit, table: &str) -> Result<Vec<Listed>> {
             functions: name_in(cells[2])
                 .with_context(|| format!("no table of functions: {row}"))?
                 .to_string(),
+            description: match cells.get(3) {
+                Some(cell) if !is_null(cell) => unit.text(cell)?,
+                _ => String::new(),
+            },
         });
     }
     bail!("{}: `{table}` has no end", unit.file)
@@ -548,6 +568,7 @@ fn algorithm(
         says,
         takes: taken(Some(takes))?,
         takes_for_new: taken(takes_for_new)?,
+        description: own.description,
     })
 }
 
@@ -827,18 +848,45 @@ fn curves(places: &Places) -> Result<Vec<Curve>> {
         Unit::read(places, "crypto/ec/ec_curve.c", &[])?,
         Unit::read(places, "crypto/evp/ec_support.c", &[])?,
     );
-    let mut nist = HashMap::new();
-    for row in names.list("nist_curves")? {
-        let [name, nid] = list_in(&row)?[..] else { bail!("no name of a curve: {row}") };
-        nist.insert(names.whole(nid)?, names.text(name)?);
-    }
+    let named = |list: &str| -> Result<HashMap<u64, String>> {
+        let one = |row: &Expr| {
+            let [name, nid] = list_in(row)?[..] else { bail!("no name of a curve: {row}") };
+            Ok((names.whole(nid)?, names.text(name)?))
+        };
+        names.list(list)?.iter().map(one).collect()
+    };
+    let (own, nist) = (named("curve_list")?, named("nist_curves")?);
     let one = |row: &Expr| -> Result<Curve> {
         let cells = list_in(row)?;
         let [nid, .., comment] = cells[..] else { bail!("no curve: {row}") };
         let nid = of.whole(nid)?;
-        Ok(Curve { nid, comment: of.text(comment)?, nist: nist.get(&nid).cloned() })
+        let name = own.get(&nid).with_context(|| format!("a curve without a name: {row}"))?.clone();
+        Ok(Curve { nid, name, comment: of.text(comment)?, nist: nist.get(&nid).cloned() })
     };
     of.list("curve_list")?.iter().map(one).collect()
+}
+
+/// The groups for Diffie–Hellman, in the library's order. Each number is a list of its words of 64 bits, the least one first.
+fn groups(places: &Places) -> Result<Vec<Group>> {
+    let (of, numbers) =
+        (Unit::read(places, "crypto/ffc/ffc_dh.c", &[])?, Unit::read(places, "crypto/bn/bn_dh.c", &[])?);
+    let number = |cell: &Expr| -> Result<String> {
+        let name = name_in(cell).with_context(|| format!("no number with a name: {cell}"))?;
+        let name = name.strip_prefix("ossl_bignum_").unwrap_or(name);
+        if name == "const_2" {
+            return Ok("2".into());
+        }
+        let words = numbers.list(name)?;
+        let words: Vec<u64> = words.iter().map(|word| numbers.whole(word)).collect::<Result<_>>()?;
+        let digits: String = words.iter().rev().map(|word| format!("{word:016x}")).collect();
+        Ok(digits.trim_start_matches('0').to_string())
+    };
+    let one = |row: &Expr| -> Result<Group> {
+        let [name, uid, _, key_length, p, q, g] = list_in(row)?[..] else { bail!("no group: {row}") };
+        let (name, uid, key_length) = (of.text(name)?, of.whole(uid)?, of.whole(key_length)?);
+        Ok(Group { name, number: uid, key_length, p: number(p)?, q: number(q)?, g: number(g)? })
+    };
+    of.list("dh_named_groups")?.iter().map(one).collect()
 }
 
 /// The kinds of keys that are older than providers, in the order of `crypto/asn1/standard_methods.h`.
@@ -934,6 +982,7 @@ impl Tables {
             key_methods: key_methods(places)?,
             provided,
             curves: curves(places)?,
+            groups: groups(places)?,
         })
     }
 }

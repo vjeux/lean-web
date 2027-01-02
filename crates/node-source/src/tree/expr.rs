@@ -132,7 +132,7 @@ impl Data {
                 Atom::Number(_, 0) => None,
                 Atom::Pointer(p) if p == "Ptr.null" => None,
                 Atom::Number(n, v) => Some(format!("({k}, digits {v} {n})")),
-                Atom::Pointer(p) => Some(format!("({k}, bytesOf {p})")),
+                Atom::Pointer(p) => Some(format!("({k}, Node.Cpp.bytesOf {p})")),
             })
             .collect();
         format!("Node.Cpp.made {size} {}", long("(Nat × List Byte)", list))

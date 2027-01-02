@@ -141,7 +141,7 @@ structure Through where
   virtual_ZZN6sampleL5localEiEN1L1gEv_two_cc : Ptr → M Int32
 
 /-- `entries`, joined/circles/one.cc:9 -/
-def data_3 : Object := Node.Cpp.made (3 * size_of_sample_Entry) [(0, bytesOf (Ptr.to 10 0)), (8, bytesOf (Ptr.code 3)), (16, bytesOf (Ptr.code 4)), (24, bytesOf (Ptr.to 11 0)), (48, bytesOf (Ptr.to 12 0)), (56, bytesOf (Ptr.code 2)), (64, bytesOf (Ptr.code 5))]
+def data_3 : Object := Node.Cpp.made (3 * size_of_sample_Entry) [(0, Node.Cpp.bytesOf (Ptr.to 10 0)), (8, Node.Cpp.bytesOf (Ptr.code 3)), (16, Node.Cpp.bytesOf (Ptr.code 4)), (24, Node.Cpp.bytesOf (Ptr.to 11 0)), (48, Node.Cpp.bytesOf (Ptr.to 12 0)), (56, Node.Cpp.bytesOf (Ptr.code 2)), (64, Node.Cpp.bytesOf (Ptr.code 5))]
 
 /-- The places from 0 on. -/
 def cells_0 : List Object := [

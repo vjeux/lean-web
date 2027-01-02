@@ -1122,7 +1122,15 @@ structure GivenOpenssl where
   EVP_DigestFinalXOF : Ptr → Ptr → UInt64 → M Int32
   EVP_DigestFinal_ex : Ptr → Ptr → Ptr → M Int32
   EVP_DigestInit_ex : Ptr → Ptr → Ptr → M Int32
+  EVP_DigestSign : Ptr → Ptr → Ptr → Ptr → UInt64 → M Int32
+  EVP_DigestSignFinal : Ptr → Ptr → Ptr → M Int32
+  EVP_DigestSignInit : Ptr → Ptr → Ptr → Ptr → Ptr → M Int32
+  EVP_DigestSignInit_ex : Ptr → Ptr → Ptr → Ptr → Ptr → Ptr → Ptr → M Int32
+  EVP_DigestSignUpdate : Ptr → Ptr → UInt64 → M Int32
   EVP_DigestUpdate : Ptr → Ptr → UInt64 → M Int32
+  EVP_DigestVerify : Ptr → Ptr → UInt64 → Ptr → UInt64 → M Int32
+  EVP_DigestVerifyInit : Ptr → Ptr → Ptr → Ptr → Ptr → M Int32
+  EVP_DigestVerifyInit_ex : Ptr → Ptr → Ptr → Ptr → Ptr → Ptr → Ptr → M Int32
   EVP_EncryptInit_ex : Ptr → Ptr → Ptr → Ptr → Ptr → M Int32
   EVP_KDF_CTX_free : Ptr → M Unit
   EVP_KDF_CTX_new : Ptr → M Ptr
@@ -1162,6 +1170,77 @@ structure GivenOpenssl where
   EVP_MD_is_a : Ptr → Ptr → M Int32
   EVP_MD_names_do_all : Ptr → Ptr → Ptr → M Int32
   EVP_MD_up_ref : Ptr → M Int32
+  EVP_PKEY_CTX_ctrl_str : Ptr → Ptr → Ptr → M Int32
+  EVP_PKEY_CTX_free : Ptr → M Unit
+  EVP_PKEY_CTX_new : Ptr → Ptr → M Ptr
+  EVP_PKEY_CTX_new_from_name : Ptr → Ptr → Ptr → M Ptr
+  EVP_PKEY_CTX_set0_rsa_oaep_label : Ptr → Ptr → Int32 → M Int32
+  EVP_PKEY_CTX_set1_rsa_keygen_pubexp : Ptr → Ptr → M Int32
+  EVP_PKEY_CTX_set_dh_pad : Ptr → Int32 → M Int32
+  EVP_PKEY_CTX_set_dh_paramgen_generator : Ptr → Int32 → M Int32
+  EVP_PKEY_CTX_set_dh_paramgen_prime_len : Ptr → Int32 → M Int32
+  EVP_PKEY_CTX_set_dsa_paramgen_bits : Ptr → Int32 → M Int32
+  EVP_PKEY_CTX_set_dsa_paramgen_q_bits : Ptr → Int32 → M Int32
+  EVP_PKEY_CTX_set_params : Ptr → Ptr → M Int32
+  EVP_PKEY_CTX_set_rsa_keygen_bits : Ptr → Int32 → M Int32
+  EVP_PKEY_CTX_set_rsa_mgf1_md : Ptr → Ptr → M Int32
+  EVP_PKEY_CTX_set_rsa_oaep_md : Ptr → Ptr → M Int32
+  EVP_PKEY_CTX_set_rsa_padding : Ptr → Int32 → M Int32
+  EVP_PKEY_CTX_set_rsa_pss_keygen_md : Ptr → Ptr → M Int32
+  EVP_PKEY_CTX_set_rsa_pss_keygen_mgf1_md : Ptr → Ptr → M Int32
+  EVP_PKEY_CTX_set_rsa_pss_keygen_saltlen : Ptr → Int32 → M Int32
+  EVP_PKEY_CTX_set_rsa_pss_saltlen : Ptr → Int32 → M Int32
+  EVP_PKEY_CTX_set_signature_md : Ptr → Ptr → M Int32
+  EVP_PKEY_CTX_settable_params : Ptr → M Ptr
+  EVP_PKEY_check : Ptr → M Int32
+  EVP_PKEY_decapsulate : Ptr → Ptr → Ptr → Ptr → UInt64 → M Int32
+  EVP_PKEY_decapsulate_init : Ptr → Ptr → M Int32
+  EVP_PKEY_decrypt : Ptr → Ptr → Ptr → Ptr → UInt64 → M Int32
+  EVP_PKEY_decrypt_init : Ptr → M Int32
+  EVP_PKEY_derive : Ptr → Ptr → Ptr → M Int32
+  EVP_PKEY_derive_init : Ptr → M Int32
+  EVP_PKEY_derive_set_peer : Ptr → Ptr → M Int32
+  EVP_PKEY_dup : Ptr → M Ptr
+  EVP_PKEY_encapsulate : Ptr → Ptr → Ptr → Ptr → Ptr → M Int32
+  EVP_PKEY_encapsulate_init : Ptr → Ptr → M Int32
+  EVP_PKEY_encrypt : Ptr → Ptr → Ptr → Ptr → UInt64 → M Int32
+  EVP_PKEY_encrypt_init : Ptr → M Int32
+  EVP_PKEY_eq : Ptr → Ptr → M Int32
+  EVP_PKEY_free : Ptr → M Unit
+  EVP_PKEY_fromdata : Ptr → Ptr → Int32 → Ptr → M Int32
+  EVP_PKEY_fromdata_init : Ptr → M Int32
+  EVP_PKEY_get0_provider : Ptr → M Ptr
+  EVP_PKEY_get0_type_name : Ptr → M Ptr
+  EVP_PKEY_get_bits : Ptr → M Int32
+  EVP_PKEY_get_bn_param : Ptr → Ptr → Ptr → M Int32
+  EVP_PKEY_get_group_name : Ptr → Ptr → UInt64 → Ptr → M Int32
+  EVP_PKEY_get_int_param : Ptr → Ptr → Ptr → M Int32
+  EVP_PKEY_get_octet_string_param : Ptr → Ptr → Ptr → UInt64 → Ptr → M Int32
+  EVP_PKEY_get_params : Ptr → Ptr → M Int32
+  EVP_PKEY_get_raw_private_key : Ptr → Ptr → Ptr → M Int32
+  EVP_PKEY_get_raw_public_key : Ptr → Ptr → Ptr → M Int32
+  EVP_PKEY_get_size : Ptr → M Int32
+  EVP_PKEY_get_utf8_string_param : Ptr → Ptr → Ptr → UInt64 → Ptr → M Int32
+  EVP_PKEY_is_a : Ptr → Ptr → M Int32
+  EVP_PKEY_keygen : Ptr → Ptr → M Int32
+  EVP_PKEY_keygen_init : Ptr → M Int32
+  EVP_PKEY_new : M Ptr
+  EVP_PKEY_new_raw_private_key_ex : Ptr → Ptr → Ptr → Ptr → UInt64 → M Ptr
+  EVP_PKEY_new_raw_public_key_ex : Ptr → Ptr → Ptr → Ptr → UInt64 → M Ptr
+  EVP_PKEY_paramgen : Ptr → Ptr → M Int32
+  EVP_PKEY_paramgen_init : Ptr → M Int32
+  EVP_PKEY_private_check : Ptr → M Int32
+  EVP_PKEY_public_check : Ptr → M Int32
+  EVP_PKEY_public_check_quick : Ptr → M Int32
+  EVP_PKEY_sign : Ptr → Ptr → Ptr → Ptr → UInt64 → M Int32
+  EVP_PKEY_sign_init : Ptr → M Int32
+  EVP_PKEY_verify : Ptr → Ptr → UInt64 → Ptr → UInt64 → M Int32
+  EVP_PKEY_verify_init : Ptr → M Int32
+  EVP_PKEY_verify_recover : Ptr → Ptr → Ptr → Ptr → UInt64 → M Int32
+  EVP_PKEY_verify_recover_init : Ptr → M Int32
+  EVP_SIGNATURE_fetch : Ptr → Ptr → Ptr → M Ptr
+  EVP_SIGNATURE_free : Ptr → M Unit
+  EVP_SIGNATURE_settable_ctx_params : Ptr → M Ptr
   EVP_default_properties_enable_fips : Ptr → Int32 → M Int32
   EVP_default_properties_is_fips_enabled : Ptr → M Int32
   EVP_enc_null : M Ptr
@@ -1226,6 +1305,8 @@ structure GivenOpenssl where
   RAND_poll : M Int32
   RAND_status : M Int32
   SSL_COMP_get_compression_methods : M Ptr
+  d2i_ECDSA_SIG : Ptr → Ptr → Int64 → M Ptr
+  i2d_ECDSA_SIG : Ptr → Ptr → M Int32
   ossl_check_ACCESS_DESCRIPTION_freefunc_type : Ptr → M Ptr
   ossl_check_ACCESS_DESCRIPTION_sk_type : Ptr → M Ptr
   ossl_check_ASN1_OBJECT_freefunc_type : Ptr → M Ptr
@@ -1447,15 +1528,15 @@ def openssl (there : GivenOpenssl) : NodeProgram.Gen.OutsideOpenssl where
   EVP_DigestFinalXOF := there.EVP_DigestFinalXOF
   EVP_DigestFinal_ex := there.EVP_DigestFinal_ex
   EVP_DigestInit_ex := there.EVP_DigestInit_ex
-  EVP_DigestSign := fun _ _ _ _ _ => missing "EVP_DigestSign"
-  EVP_DigestSignFinal := fun _ _ _ => missing "EVP_DigestSignFinal"
-  EVP_DigestSignInit := fun _ _ _ _ _ => missing "EVP_DigestSignInit"
-  EVP_DigestSignInit_ex := fun _ _ _ _ _ _ _ => missing "EVP_DigestSignInit_ex"
-  EVP_DigestSignUpdate := fun _ _ _ => missing "EVP_DigestSignUpdate"
+  EVP_DigestSign := there.EVP_DigestSign
+  EVP_DigestSignFinal := there.EVP_DigestSignFinal
+  EVP_DigestSignInit := there.EVP_DigestSignInit
+  EVP_DigestSignInit_ex := there.EVP_DigestSignInit_ex
+  EVP_DigestSignUpdate := there.EVP_DigestSignUpdate
   EVP_DigestUpdate := there.EVP_DigestUpdate
-  EVP_DigestVerify := fun _ _ _ _ _ => missing "EVP_DigestVerify"
-  EVP_DigestVerifyInit := fun _ _ _ _ _ => missing "EVP_DigestVerifyInit"
-  EVP_DigestVerifyInit_ex := fun _ _ _ _ _ _ _ => missing "EVP_DigestVerifyInit_ex"
+  EVP_DigestVerify := there.EVP_DigestVerify
+  EVP_DigestVerifyInit := there.EVP_DigestVerifyInit
+  EVP_DigestVerifyInit_ex := there.EVP_DigestVerifyInit_ex
   EVP_EncryptInit_ex := there.EVP_EncryptInit_ex
   EVP_KDF_CTX_free := there.EVP_KDF_CTX_free
   EVP_KDF_CTX_new := there.EVP_KDF_CTX_new
@@ -1496,77 +1577,77 @@ def openssl (there : GivenOpenssl) : NodeProgram.Gen.OutsideOpenssl where
   EVP_MD_names_do_all := there.EVP_MD_names_do_all
   EVP_MD_up_ref := there.EVP_MD_up_ref
   EVP_PKCS82PKEY := fun _ => missing "EVP_PKCS82PKEY"
-  EVP_PKEY_CTX_ctrl_str := fun _ _ _ => missing "EVP_PKEY_CTX_ctrl_str"
-  EVP_PKEY_CTX_free := fun _ => missing "EVP_PKEY_CTX_free"
-  EVP_PKEY_CTX_new := fun _ _ => missing "EVP_PKEY_CTX_new"
-  EVP_PKEY_CTX_new_from_name := fun _ _ _ => missing "EVP_PKEY_CTX_new_from_name"
-  EVP_PKEY_CTX_set0_rsa_oaep_label := fun _ _ _ => missing "EVP_PKEY_CTX_set0_rsa_oaep_label"
-  EVP_PKEY_CTX_set1_rsa_keygen_pubexp := fun _ _ => missing "EVP_PKEY_CTX_set1_rsa_keygen_pubexp"
-  EVP_PKEY_CTX_set_dh_pad := fun _ _ => missing "EVP_PKEY_CTX_set_dh_pad"
-  EVP_PKEY_CTX_set_dh_paramgen_generator := fun _ _ => missing "EVP_PKEY_CTX_set_dh_paramgen_generator"
-  EVP_PKEY_CTX_set_dh_paramgen_prime_len := fun _ _ => missing "EVP_PKEY_CTX_set_dh_paramgen_prime_len"
-  EVP_PKEY_CTX_set_dsa_paramgen_bits := fun _ _ => missing "EVP_PKEY_CTX_set_dsa_paramgen_bits"
-  EVP_PKEY_CTX_set_dsa_paramgen_q_bits := fun _ _ => missing "EVP_PKEY_CTX_set_dsa_paramgen_q_bits"
-  EVP_PKEY_CTX_set_params := fun _ _ => missing "EVP_PKEY_CTX_set_params"
-  EVP_PKEY_CTX_set_rsa_keygen_bits := fun _ _ => missing "EVP_PKEY_CTX_set_rsa_keygen_bits"
-  EVP_PKEY_CTX_set_rsa_mgf1_md := fun _ _ => missing "EVP_PKEY_CTX_set_rsa_mgf1_md"
-  EVP_PKEY_CTX_set_rsa_oaep_md := fun _ _ => missing "EVP_PKEY_CTX_set_rsa_oaep_md"
-  EVP_PKEY_CTX_set_rsa_padding := fun _ _ => missing "EVP_PKEY_CTX_set_rsa_padding"
-  EVP_PKEY_CTX_set_rsa_pss_keygen_md := fun _ _ => missing "EVP_PKEY_CTX_set_rsa_pss_keygen_md"
-  EVP_PKEY_CTX_set_rsa_pss_keygen_mgf1_md := fun _ _ => missing "EVP_PKEY_CTX_set_rsa_pss_keygen_mgf1_md"
-  EVP_PKEY_CTX_set_rsa_pss_keygen_saltlen := fun _ _ => missing "EVP_PKEY_CTX_set_rsa_pss_keygen_saltlen"
-  EVP_PKEY_CTX_set_rsa_pss_saltlen := fun _ _ => missing "EVP_PKEY_CTX_set_rsa_pss_saltlen"
-  EVP_PKEY_CTX_set_signature_md := fun _ _ => missing "EVP_PKEY_CTX_set_signature_md"
-  EVP_PKEY_CTX_settable_params := fun _ => missing "EVP_PKEY_CTX_settable_params"
-  EVP_PKEY_check := fun _ => missing "EVP_PKEY_check"
-  EVP_PKEY_decapsulate := fun _ _ _ _ _ => missing "EVP_PKEY_decapsulate"
-  EVP_PKEY_decapsulate_init := fun _ _ => missing "EVP_PKEY_decapsulate_init"
-  EVP_PKEY_decrypt := fun _ _ _ _ _ => missing "EVP_PKEY_decrypt"
-  EVP_PKEY_decrypt_init := fun _ => missing "EVP_PKEY_decrypt_init"
-  EVP_PKEY_derive := fun _ _ _ => missing "EVP_PKEY_derive"
-  EVP_PKEY_derive_init := fun _ => missing "EVP_PKEY_derive_init"
-  EVP_PKEY_derive_set_peer := fun _ _ => missing "EVP_PKEY_derive_set_peer"
-  EVP_PKEY_dup := fun _ => missing "EVP_PKEY_dup"
-  EVP_PKEY_encapsulate := fun _ _ _ _ _ => missing "EVP_PKEY_encapsulate"
-  EVP_PKEY_encapsulate_init := fun _ _ => missing "EVP_PKEY_encapsulate_init"
-  EVP_PKEY_encrypt := fun _ _ _ _ _ => missing "EVP_PKEY_encrypt"
-  EVP_PKEY_encrypt_init := fun _ => missing "EVP_PKEY_encrypt_init"
-  EVP_PKEY_eq := fun _ _ => missing "EVP_PKEY_eq"
-  EVP_PKEY_free := fun _ => missing "EVP_PKEY_free"
-  EVP_PKEY_fromdata := fun _ _ _ _ => missing "EVP_PKEY_fromdata"
-  EVP_PKEY_fromdata_init := fun _ => missing "EVP_PKEY_fromdata_init"
-  EVP_PKEY_get0_provider := fun _ => missing "EVP_PKEY_get0_provider"
-  EVP_PKEY_get0_type_name := fun _ => missing "EVP_PKEY_get0_type_name"
-  EVP_PKEY_get_bits := fun _ => missing "EVP_PKEY_get_bits"
-  EVP_PKEY_get_bn_param := fun _ _ _ => missing "EVP_PKEY_get_bn_param"
-  EVP_PKEY_get_group_name := fun _ _ _ _ => missing "EVP_PKEY_get_group_name"
-  EVP_PKEY_get_int_param := fun _ _ _ => missing "EVP_PKEY_get_int_param"
-  EVP_PKEY_get_octet_string_param := fun _ _ _ _ _ => missing "EVP_PKEY_get_octet_string_param"
-  EVP_PKEY_get_params := fun _ _ => missing "EVP_PKEY_get_params"
-  EVP_PKEY_get_raw_private_key := fun _ _ _ => missing "EVP_PKEY_get_raw_private_key"
-  EVP_PKEY_get_raw_public_key := fun _ _ _ => missing "EVP_PKEY_get_raw_public_key"
-  EVP_PKEY_get_size := fun _ => missing "EVP_PKEY_get_size"
-  EVP_PKEY_get_utf8_string_param := fun _ _ _ _ _ => missing "EVP_PKEY_get_utf8_string_param"
-  EVP_PKEY_is_a := fun _ _ => missing "EVP_PKEY_is_a"
-  EVP_PKEY_keygen := fun _ _ => missing "EVP_PKEY_keygen"
-  EVP_PKEY_keygen_init := fun _ => missing "EVP_PKEY_keygen_init"
-  EVP_PKEY_new := missing "EVP_PKEY_new"
-  EVP_PKEY_new_raw_private_key_ex := fun _ _ _ _ _ => missing "EVP_PKEY_new_raw_private_key_ex"
-  EVP_PKEY_new_raw_public_key_ex := fun _ _ _ _ _ => missing "EVP_PKEY_new_raw_public_key_ex"
-  EVP_PKEY_paramgen := fun _ _ => missing "EVP_PKEY_paramgen"
-  EVP_PKEY_paramgen_init := fun _ => missing "EVP_PKEY_paramgen_init"
-  EVP_PKEY_private_check := fun _ => missing "EVP_PKEY_private_check"
-  EVP_PKEY_public_check := fun _ => missing "EVP_PKEY_public_check"
-  EVP_PKEY_public_check_quick := fun _ => missing "EVP_PKEY_public_check_quick"
-  EVP_PKEY_sign := fun _ _ _ _ _ => missing "EVP_PKEY_sign"
-  EVP_PKEY_sign_init := fun _ => missing "EVP_PKEY_sign_init"
-  EVP_PKEY_verify := fun _ _ _ _ _ => missing "EVP_PKEY_verify"
-  EVP_PKEY_verify_init := fun _ => missing "EVP_PKEY_verify_init"
-  EVP_PKEY_verify_recover := fun _ _ _ _ _ => missing "EVP_PKEY_verify_recover"
-  EVP_PKEY_verify_recover_init := fun _ => missing "EVP_PKEY_verify_recover_init"
-  EVP_SIGNATURE_fetch := fun _ _ _ => missing "EVP_SIGNATURE_fetch"
-  EVP_SIGNATURE_free := fun _ => missing "EVP_SIGNATURE_free"
-  EVP_SIGNATURE_settable_ctx_params := fun _ => missing "EVP_SIGNATURE_settable_ctx_params"
+  EVP_PKEY_CTX_ctrl_str := there.EVP_PKEY_CTX_ctrl_str
+  EVP_PKEY_CTX_free := there.EVP_PKEY_CTX_free
+  EVP_PKEY_CTX_new := there.EVP_PKEY_CTX_new
+  EVP_PKEY_CTX_new_from_name := there.EVP_PKEY_CTX_new_from_name
+  EVP_PKEY_CTX_set0_rsa_oaep_label := there.EVP_PKEY_CTX_set0_rsa_oaep_label
+  EVP_PKEY_CTX_set1_rsa_keygen_pubexp := there.EVP_PKEY_CTX_set1_rsa_keygen_pubexp
+  EVP_PKEY_CTX_set_dh_pad := there.EVP_PKEY_CTX_set_dh_pad
+  EVP_PKEY_CTX_set_dh_paramgen_generator := there.EVP_PKEY_CTX_set_dh_paramgen_generator
+  EVP_PKEY_CTX_set_dh_paramgen_prime_len := there.EVP_PKEY_CTX_set_dh_paramgen_prime_len
+  EVP_PKEY_CTX_set_dsa_paramgen_bits := there.EVP_PKEY_CTX_set_dsa_paramgen_bits
+  EVP_PKEY_CTX_set_dsa_paramgen_q_bits := there.EVP_PKEY_CTX_set_dsa_paramgen_q_bits
+  EVP_PKEY_CTX_set_params := there.EVP_PKEY_CTX_set_params
+  EVP_PKEY_CTX_set_rsa_keygen_bits := there.EVP_PKEY_CTX_set_rsa_keygen_bits
+  EVP_PKEY_CTX_set_rsa_mgf1_md := there.EVP_PKEY_CTX_set_rsa_mgf1_md
+  EVP_PKEY_CTX_set_rsa_oaep_md := there.EVP_PKEY_CTX_set_rsa_oaep_md
+  EVP_PKEY_CTX_set_rsa_padding := there.EVP_PKEY_CTX_set_rsa_padding
+  EVP_PKEY_CTX_set_rsa_pss_keygen_md := there.EVP_PKEY_CTX_set_rsa_pss_keygen_md
+  EVP_PKEY_CTX_set_rsa_pss_keygen_mgf1_md := there.EVP_PKEY_CTX_set_rsa_pss_keygen_mgf1_md
+  EVP_PKEY_CTX_set_rsa_pss_keygen_saltlen := there.EVP_PKEY_CTX_set_rsa_pss_keygen_saltlen
+  EVP_PKEY_CTX_set_rsa_pss_saltlen := there.EVP_PKEY_CTX_set_rsa_pss_saltlen
+  EVP_PKEY_CTX_set_signature_md := there.EVP_PKEY_CTX_set_signature_md
+  EVP_PKEY_CTX_settable_params := there.EVP_PKEY_CTX_settable_params
+  EVP_PKEY_check := there.EVP_PKEY_check
+  EVP_PKEY_decapsulate := there.EVP_PKEY_decapsulate
+  EVP_PKEY_decapsulate_init := there.EVP_PKEY_decapsulate_init
+  EVP_PKEY_decrypt := there.EVP_PKEY_decrypt
+  EVP_PKEY_decrypt_init := there.EVP_PKEY_decrypt_init
+  EVP_PKEY_derive := there.EVP_PKEY_derive
+  EVP_PKEY_derive_init := there.EVP_PKEY_derive_init
+  EVP_PKEY_derive_set_peer := there.EVP_PKEY_derive_set_peer
+  EVP_PKEY_dup := there.EVP_PKEY_dup
+  EVP_PKEY_encapsulate := there.EVP_PKEY_encapsulate
+  EVP_PKEY_encapsulate_init := there.EVP_PKEY_encapsulate_init
+  EVP_PKEY_encrypt := there.EVP_PKEY_encrypt
+  EVP_PKEY_encrypt_init := there.EVP_PKEY_encrypt_init
+  EVP_PKEY_eq := there.EVP_PKEY_eq
+  EVP_PKEY_free := there.EVP_PKEY_free
+  EVP_PKEY_fromdata := there.EVP_PKEY_fromdata
+  EVP_PKEY_fromdata_init := there.EVP_PKEY_fromdata_init
+  EVP_PKEY_get0_provider := there.EVP_PKEY_get0_provider
+  EVP_PKEY_get0_type_name := there.EVP_PKEY_get0_type_name
+  EVP_PKEY_get_bits := there.EVP_PKEY_get_bits
+  EVP_PKEY_get_bn_param := there.EVP_PKEY_get_bn_param
+  EVP_PKEY_get_group_name := there.EVP_PKEY_get_group_name
+  EVP_PKEY_get_int_param := there.EVP_PKEY_get_int_param
+  EVP_PKEY_get_octet_string_param := there.EVP_PKEY_get_octet_string_param
+  EVP_PKEY_get_params := there.EVP_PKEY_get_params
+  EVP_PKEY_get_raw_private_key := there.EVP_PKEY_get_raw_private_key
+  EVP_PKEY_get_raw_public_key := there.EVP_PKEY_get_raw_public_key
+  EVP_PKEY_get_size := there.EVP_PKEY_get_size
+  EVP_PKEY_get_utf8_string_param := there.EVP_PKEY_get_utf8_string_param
+  EVP_PKEY_is_a := there.EVP_PKEY_is_a
+  EVP_PKEY_keygen := there.EVP_PKEY_keygen
+  EVP_PKEY_keygen_init := there.EVP_PKEY_keygen_init
+  EVP_PKEY_new := there.EVP_PKEY_new
+  EVP_PKEY_new_raw_private_key_ex := there.EVP_PKEY_new_raw_private_key_ex
+  EVP_PKEY_new_raw_public_key_ex := there.EVP_PKEY_new_raw_public_key_ex
+  EVP_PKEY_paramgen := there.EVP_PKEY_paramgen
+  EVP_PKEY_paramgen_init := there.EVP_PKEY_paramgen_init
+  EVP_PKEY_private_check := there.EVP_PKEY_private_check
+  EVP_PKEY_public_check := there.EVP_PKEY_public_check
+  EVP_PKEY_public_check_quick := there.EVP_PKEY_public_check_quick
+  EVP_PKEY_sign := there.EVP_PKEY_sign
+  EVP_PKEY_sign_init := there.EVP_PKEY_sign_init
+  EVP_PKEY_verify := there.EVP_PKEY_verify
+  EVP_PKEY_verify_init := there.EVP_PKEY_verify_init
+  EVP_PKEY_verify_recover := there.EVP_PKEY_verify_recover
+  EVP_PKEY_verify_recover_init := there.EVP_PKEY_verify_recover_init
+  EVP_SIGNATURE_fetch := there.EVP_SIGNATURE_fetch
+  EVP_SIGNATURE_free := there.EVP_SIGNATURE_free
+  EVP_SIGNATURE_settable_ctx_params := there.EVP_SIGNATURE_settable_ctx_params
   EVP_default_properties_enable_fips := there.EVP_default_properties_enable_fips
   EVP_default_properties_is_fips_enabled := there.EVP_default_properties_is_fips_enabled
   EVP_enc_null := there.EVP_enc_null
@@ -1872,7 +1953,7 @@ def openssl (there : GivenOpenssl) : NodeProgram.Gen.OutsideOpenssl where
   X509_verify_cert := fun _ => missing "X509_verify_cert"
   X509_verify_cert_error_string := fun _ => missing "X509_verify_cert_error_string"
   d2i_ASN1_SEQUENCE_ANY := fun _ _ _ => missing "d2i_ASN1_SEQUENCE_ANY"
-  d2i_ECDSA_SIG := fun _ _ _ => missing "d2i_ECDSA_SIG"
+  d2i_ECDSA_SIG := there.d2i_ECDSA_SIG
   d2i_PKCS12_bio := fun _ _ => missing "d2i_PKCS12_bio"
   d2i_PKCS8PrivateKey_bio := fun _ _ _ _ => missing "d2i_PKCS8PrivateKey_bio"
   d2i_PKCS8_PRIV_KEY_INFO_bio := fun _ _ => missing "d2i_PKCS8_PRIV_KEY_INFO_bio"
@@ -1882,7 +1963,7 @@ def openssl (there : GivenOpenssl) : NodeProgram.Gen.OutsideOpenssl where
   d2i_X509 := fun _ _ _ => missing "d2i_X509"
   d2i_X509_bio := fun _ _ => missing "d2i_X509_bio"
   i2d_ASN1_TYPE := fun _ _ => missing "i2d_ASN1_TYPE"
-  i2d_ECDSA_SIG := fun _ _ => missing "i2d_ECDSA_SIG"
+  i2d_ECDSA_SIG := there.i2d_ECDSA_SIG
   i2d_PKCS8PrivateKey_bio := fun _ _ _ _ _ _ _ => missing "i2d_PKCS8PrivateKey_bio"
   i2d_PUBKEY_bio := fun _ _ => missing "i2d_PUBKEY_bio"
   i2d_SSL_SESSION := fun _ _ => missing "i2d_SSL_SESSION"

@@ -244,6 +244,9 @@ def dataOf (report : Ptr) : M Ptr := return (← reportAt report).2
 def goesOn (asked : Asked) (report : Ptr) (a b : Int32) : M Bool := do
   if report == .null then return true
   return (← asked.progress (← reportAt report).1 a b report) != 0
+/-- Who hears of each step, and says whether it goes on; and when nobody does. -/
+abbrev Goes := Int32 → Int32 → M Bool
+def always : Goes := fun _ _ => return true
 
 /-- The primes by which a number is divided first, in their order: 2,048 of them. -/
 def smallPrimes : Array Nat :=
@@ -255,37 +258,40 @@ def smallPrimes : Array Nat :=
 def divisionsFor (bits : Nat) : Nat := if bits ≤ 512 then 64 else if bits ≤ 1024 then 128 else if bits ≤ 2048 then 384 else if bits ≤ 4096 then 1024 else 2048
 
 /-- The test of Miller and Rabin (FIPS 186-4, C.3.1) with so many random bases, for an odd number above 3; nothing when somebody has stopped it. -/
-def isProbablyPrime (asked : Asked) (report : Ptr) (n rounds : Nat) : M (Option Bool) := do
+def isProbablyPrime (goes : Goes) (n rounds : Nat) : M (Option Bool) := do
   let (a, m) := Crypto.Number.split (n - 1)
   for i in [0:rounds] do
     let some b ← randomBelow (n - 3) | return none
     if Crypto.Number.isWitness n a m (b + 2) then return some false
-    if !(← goesOn asked report 1 (Int32.ofNat i)) then return none
+    if !(← goes 1 (Int32.ofNat i)) then return none
   return some true
 
 /-- `bn_is_prime_int` -/
-def testPrime (asked : Asked) (report : Ptr) (n : Int) (rounds : Nat) (divides : Bool) : M (Option Bool) := do
+def testPrime (goes : Goes) (n : Int) (rounds : Nat) (divides : Bool) : M (Option Bool) := do
   if n ≤ 3 then return some (n = 2 || n = 3)
   let n := n.toNat
   if n % 2 = 0 then return some false
   if divides then
     if let some p := (smallPrimes.extract 1 (divisionsFor (len n))).find? (n % · = 0) then return some (n = p)
-    if !(← goesOn asked report 1 (-1)) then return none
-  isProbablyPrime asked report n rounds
+    if !(← goes 1 (-1)) then return none
+  isProbablyPrime goes n rounds
 /-- 64 rounds, and 128 for more than 2,048 bits. -/
 def roundsFor (bits : Nat) : Nat := if bits > 2048 then 128 else 64
+
+/-- Whether a number is a prime, when nobody hears of it. -/
+def isPrime (n : Nat) : M Bool := return (← testPrime always n (roundsFor (len n)) true) == some true
 
 /-- `BN_check_prime(3)` -/
 def checkPrime (asked : Asked) (p _context report : Ptr) : M Int32 := do
   let n ← valueAt p
-  return match ← testPrime asked report n (roundsFor (len n.natAbs)) true with
+  return match ← testPrime (goesOn asked report) n (roundsFor (len n.natAbs)) true with
     | some isPrime => ofBool isPrime
     | none => -1
 
 /-- The next one from a number on, in steps, that no small prime divides, and for a safe prime neither it nor the half of it (`probable_prime`, `probable_prime_dh`). Nothing when the steps go too far. -/
 def sieved (n step bits : Nat) (isSafe : Bool) : Option Nat :=
   let primes := smallPrimes.extract 1 (divisionsFor bits)
-  let most := 2 ^ 64 - 1 - primes.back?.getD 0
+  let most := 2 ^ 64 - 1 - max (primes.back?.getD 0) step
   -- For a small number only those count whose square isn't above it.
   let isFree (n delta : Nat) : Bool := primes.all fun p => (bits ≤ 31 && delta ≤ 0x7FFFFFFF && p * p > n) || (if isSafe then n % p > 1 else n % p ≠ 0)
   go isFree most 100000000 0
@@ -295,9 +301,11 @@ where
     | fuel + 1, delta => if delta > most then none else if isFree (n + delta) delta then some (n + delta) else go isFree most fuel (delta + step)
 
 /-- A random number of so many bits that may be a prime: without a divisor its two highest bits are 1, and with one it leaves a given rest. -/
-def candidate (bits : Int32) (isSafe : Bool) (add rest : Option Nat) : M (Option Nat) := again 1000000
+def candidate (bits : Int32) (isSafe : Bool) (add rest : Option Int) : M (Option Int) := again 1000000
 where
-  again : Nat → M (Option Nat)
+  /-- `BN_get_word(3)`: a number of more than one word is the largest word. -/
+  wordOf (n : Int) : Nat := min n.natAbs (2 ^ 64 - 1)
+  again : Nat → M (Option Int)
     | 0 => Node.Cpp.limit "random numbers without a prime"
     | fuel + 1 => do
       let n := bits.toNatClampNeg
@@ -313,45 +321,44 @@ where
         if add = 0 then
           raise ofNumbers divisionByZero
           return none
-        let own := own - own % add + rest.getD (if isSafe then 3 else 1)
-        let own := if len own < n || own < (if isSafe then 5 else 3) then own + add else own
-        if add ≥ 2 ^ 64 then missing "a prime with a rest modulo a number above 2^64"
-        match sieved own add n isSafe with
-        | some own => return some own
+        let own : Int := own - own % add.natAbs + rest.getD (if isSafe then 3 else 1)
+        let own := if len own.natAbs < n || wordOf own < (if isSafe then 5 else 3) then own + add else own
+        -- The signs don't count in a remainder, and a step goes up from a number below zero too.
+        match sieved own.natAbs (wordOf add) n isSafe with
+        | some next => return some (own + (next - own.natAbs))
         | none => again fuel
 
-/-- `BN_generate_prime_ex(3)` -/
-def generatePrime (asked : Asked) (to_ : Ptr) (bits safe : Int32) (add rest report : Ptr) : M Int32 := do
-  let isSafe := safe != 0
-  if bits < 2 || (add == .null && isSafe && bits < 6 && bits != 3) then
+/-- A prime of so many bits, a safe one or one with a rest, and nothing when somebody stops it. `tries` gets each number before it is looked at. -/
+def prime (goes : Goes) (tries : Int → M Bool) (bits : Int32) (isSafe : Bool) (add rest : Option Int) : M (Option Nat) := do
+  if bits < 2 || (add.isNone && isSafe && bits < 6 && bits != 3) then
     raise ofNumbers tooFewBits
-    return 0
-  let read (p : Ptr) : M (Option Nat) := if p == .null then pure none else do
-    let own ← valueAt p
-    if own < 0 then missing "a prime with a rest below zero"
-    return some own.toNat
-  let (add, rest) := (← read add, ← read rest)
+    return none
   let rounds := roundsFor bits.toNatClampNeg
   for i in [0:1000000000] do
-    let some n ← candidate bits isSafe add rest | return 0
-    if !(← put to_ n false) then return 0
-    if !(← goesOn asked report 0 (Int32.ofNat i)) then return 0
+    let some n ← candidate bits isSafe add rest | return none
+    if !(← tries n) then return none
+    if !(← goes 0 (Int32.ofNat i)) then return none
     if !isSafe then
-      match ← testPrime asked report n rounds false with
-      | some true => return 1
+      match ← testPrime goes n rounds false with
+      | some true => return some n.toNat
       | some false => continue
-      | none => return 0
+      | none => return none
     let mut isPrime := true
     for _ in [0:rounds] do
       for n in [n, n / 2] do
         if isPrime then
-          match ← testPrime asked report n 1 false with
+          match ← testPrime goes n 1 false with
           | some isRight => isPrime := isRight
-          | none => return 0
+          | none => return none
       if !isPrime then break
-      if !(← goesOn asked report 2 (Int32.ofNat i)) then return 0
-    if isPrime then return 1
+      if !(← goes 2 (Int32.ofNat i)) then return none
+    if isPrime then return some n.toNat
   Node.Cpp.limit "numbers without a prime"
+
+/-- `BN_generate_prime_ex(3)` -/
+def generatePrime (asked : Asked) (to_ : Ptr) (bits safe : Int32) (add rest report : Ptr) : M Int32 := do
+  let read (p : Ptr) : M (Option Int) := if p == .null then pure none else some <$> valueAt p
+  return ofBool (← prime (goesOn asked report) (fun n => put to_ n.natAbs (n < 0)) bits (safe != 0) (← read add) (← read rest)).isSome
 
 /-- `BN_get_rfc2409_prime_768` and its like, in a number that somebody has or a new one. -/
 def putGroup (group : Crypto.Group.Printed) (to_ : Ptr) : M Ptr := do

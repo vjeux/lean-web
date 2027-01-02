@@ -165,27 +165,26 @@ def withX (curve : Domain) (x bit : Nat) : M (Option Point) := do
   let .prime p := curve.field | refuse invalidCompressedPoint none
   refuse (if curve.right x = 0 && Crypto.Number.jacobi x p = 1 then invalidCompressionBit else invalidCompressedPoint) none
 
-/-- `EC_POINT_oct2point(3)` (SEC 1, 2.3.4), which takes the hybrid form too. Coordinates that are on no point of the curve are refused, and stay all the same. -/
+/-- The point that octets are (SEC 1, 2.3.4), which can have the hybrid form too, and whether it is one of the curve. -/
+def pointIn (curve : Domain) (bytes : ByteArray) : M (Option (Point × Bool)) := do
+  let some first := bytes[0]? | refuse tooSmall none
+  let (form, bit) := (first.toNat / 2 * 2, first.toNat % 2)
+  if form ∉ [0, 2, 4, 6] || (bit = 1 && (form = 0 || form = 4)) then return ← refuse invalidEncoding none
+  if form = 0 then return ← if bytes.size = 1 then pure (some (.infinity, true)) else refuse invalidEncoding none
+  let size := curve.field.bytes
+  if bytes.size ≠ (if form = 2 then 1 + size else 1 + 2 * size) then return ← refuse invalidEncoding none
+  let some x := curve.field.decode (bytes.extract 1 (1 + size)) | refuse invalidEncoding none
+  if form = 2 then return (← withX curve x bit).map (·, true)
+  let some y := curve.field.decode (bytes.extract (1 + size) (1 + 2 * size)) | refuse invalidEncoding none
+  if form = 6 && curve.bitOf x y ≠ bit then return ← refuse invalidEncoding none
+  if curve.isOn (.affine x y) then return some (.affine x y, true) else refuse notOnCurve (some (.affine x y, false))
+
+/-- `EC_POINT_oct2point(3)`. Coordinates that are on no point of the curve are refused, and stay all the same. -/
 def readPoint (group p from_ : Ptr) (n : UInt64) (_context : Ptr) : M Int32 := do
   let some (curve, _) ← pointsOn group [p] | return 0
-  let set (own : Point) : M Int32 := do
-    setItem p (.point (← curveAt group) own)
-    return 1
-  let bytes ← readBytes from_ n.toNat
-  let some first := bytes[0]? | refuse tooSmall 0
-  let (form, bit) := (first.toNat / 2 * 2, first.toNat % 2)
-  if form ∉ [0, 2, 4, 6] || (bit = 1 && (form = 0 || form = 4)) then return ← refuse invalidEncoding 0
-  if form = 0 then return ← if bytes.size = 1 then set .infinity else refuse invalidEncoding 0
-  let size := curve.field.bytes
-  if bytes.size ≠ (if form = 2 then 1 + size else 1 + 2 * size) then return ← refuse invalidEncoding 0
-  let some x := curve.field.decode (bytes.extract 1 (1 + size)) | refuse invalidEncoding 0
-  if form = 2 then
-    let some own ← withX curve x bit | return 0
-    return ← set own
-  let some y := curve.field.decode (bytes.extract (1 + size) (1 + 2 * size)) | refuse invalidEncoding 0
-  if form = 6 && curve.bitOf x y ≠ bit then return ← refuse invalidEncoding 0
-  let _ ← set (.affine x y)
-  if curve.isOn (.affine x y) then return 1 else refuse notOnCurve 0
+  let some (own, isRight) ← pointIn curve (← readBytes from_ n.toNat) | return 0
+  setItem p (.point (← curveAt group) own)
+  return Numbers.ofBool isRight
 
 /-! ## Signatures: [`ec_asn1.c`](https://github.com/openssl/openssl/blob/938b2b47eb2a7c2d12fd0f23aa14b560249883ca/crypto/ec/ec_asn1.c) -/
 

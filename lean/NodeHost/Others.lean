@@ -11,6 +11,7 @@ import NodeHost.Openssl.Ciphers
 import NodeHost.Openssl.Curves
 import NodeHost.Openssl.Derivations
 import NodeHost.Openssl.Digests
+import NodeHost.Openssl.MessageSignatures
 import NodeHost.Openssl.Objects
 import NodeHost.Release
 import NodeHost.Stack
@@ -126,8 +127,8 @@ def opensslApi (asked : Asked) : OutsideOpenssl :=
     EVP_MD_do_all_provided := Openssl.Digests.allProvided asked.each, EVP_MD_names_do_all := Openssl.Digests.allNames asked.each
     EVP_MD_get_size := Openssl.Digests.size, EVP_MD_get_type := Openssl.Digests.type, EVP_MD_get_flags := Openssl.Digests.flags, EVP_MD_get0_name := Openssl.Digests.name
     EVP_MD_get0_provider := Openssl.Digests.providerOf, EVP_MD_is_a := Openssl.Digests.isA
-    EVP_MD_CTX_new := Openssl.Digests.newContext, EVP_MD_CTX_free := Openssl.freeItem, EVP_MD_CTX_copy := Openssl.Digests.copy, EVP_MD_CTX_get0_md := Openssl.Digests.given
-    EVP_MD_CTX_get_size_ex := Openssl.Digests.contextSize, EVP_DigestInit_ex := Openssl.Digests.begin_, EVP_DigestUpdate := Openssl.Digests.update
+    EVP_MD_CTX_new := Openssl.Digests.newContext, EVP_MD_CTX_free := Openssl.MessageSignatures.free, EVP_MD_CTX_copy := Openssl.MessageSignatures.copy, EVP_MD_CTX_get0_md := Openssl.Digests.given
+    EVP_MD_CTX_get_size_ex := Openssl.Digests.contextSize, EVP_DigestInit_ex := Openssl.MessageSignatures.beginDigest, EVP_DigestUpdate := Openssl.MessageSignatures.moreOfDigest
     EVP_DigestFinal_ex := Openssl.Digests.final, EVP_DigestFinalXOF := Openssl.Digests.finalOf, EVP_Digest := Openssl.Digests.whole
     -- EVP_MAC(3), HMAC(3)
     EVP_MAC_fetch := Openssl.Codes.fetch_, EVP_MAC_free := fun _ => return (), EVP_MAC_do_all_provided := Openssl.Codes.allProvided asked.each, EVP_MAC_names_do_all := Openssl.Codes.allNames asked.each
@@ -157,6 +158,43 @@ def opensslApi (asked : Asked) : OutsideOpenssl :=
     EC_POINT_cmp := Openssl.Curves.comparePoints, EC_POINT_is_on_curve := Openssl.Curves.isOnCurve, EC_POINT_get_affine_coordinates := Openssl.Curves.coordinates, EC_POINT_mul := Openssl.Curves.multiply
     EC_POINT_point2oct := Openssl.Curves.putPoint, EC_POINT_point2buf := Openssl.Curves.newBytes, EC_POINT_oct2point := Openssl.Curves.readPoint
     ECDSA_SIG_new := Openssl.Curves.newSignature, ECDSA_SIG_free := Openssl.Curves.freeSignature, ECDSA_SIG_get0 := Openssl.Curves.numbersOf, ECDSA_SIG_set0 := Openssl.Curves.setNumbers
+    d2i_ECDSA_SIG := Openssl.Pairs.ofDer, i2d_ECDSA_SIG := Openssl.Pairs.toDer
+    -- EVP_PKEY_new(3), EVP_PKEY_get_size(3), EVP_PKEY_gettable_params(3), EVP_PKEY_is_a(3), EVP_PKEY_eq(3)
+    EVP_PKEY_new := Openssl.KeyItems.new, EVP_PKEY_free := Openssl.freeItem, EVP_PKEY_dup := Openssl.KeyItems.copy, EVP_PKEY_eq := Openssl.KeyItems.areSame, EVP_PKEY_is_a := Openssl.KeyItems.isA
+    EVP_PKEY_get0_type_name := Openssl.KeyItems.typeName, EVP_PKEY_get0_provider := Openssl.KeyItems.providerOf, EVP_PKEY_get_bits := Openssl.KeyItems.bits, EVP_PKEY_get_size := Openssl.KeyItems.size
+    EVP_PKEY_get_params := Openssl.KeyItems.getParameters, EVP_PKEY_get_bn_param := Openssl.KeyItems.numberFor, EVP_PKEY_get_int_param := Openssl.KeyItems.integerFor
+    EVP_PKEY_get_octet_string_param := Openssl.KeyItems.octetsFor, EVP_PKEY_get_utf8_string_param := Openssl.KeyItems.textFor, EVP_PKEY_get_group_name := Openssl.KeyItems.groupName
+    EVP_PKEY_get_raw_private_key := Openssl.KeyItems.rawHalf true, EVP_PKEY_get_raw_public_key := Openssl.KeyItems.rawHalf false
+    EVP_PKEY_new_raw_private_key_ex := Openssl.KeyItems.ofRaw true, EVP_PKEY_new_raw_public_key_ex := Openssl.KeyItems.ofRaw false
+    -- EVP_PKEY_CTX_new(3), EVP_PKEY_keygen(3), EVP_PKEY_fromdata(3), EVP_PKEY_check(3)
+    EVP_PKEY_CTX_new := Openssl.KeyContexts.new, EVP_PKEY_CTX_new_from_name := Openssl.KeyContexts.ofName, EVP_PKEY_CTX_free := Openssl.KeyContexts.free
+    EVP_PKEY_paramgen_init := Openssl.KeyContexts.beginMaking Openssl.KeyContexts.toMakeDomain, EVP_PKEY_keygen_init := Openssl.KeyContexts.beginMaking Openssl.KeyContexts.toMakeKey
+    EVP_PKEY_paramgen := Openssl.KeyContexts.make Openssl.KeyContexts.toMakeDomain, EVP_PKEY_keygen := Openssl.KeyContexts.make Openssl.KeyContexts.toMakeKey
+    EVP_PKEY_fromdata_init := Openssl.KeyContexts.beginFromData, EVP_PKEY_fromdata := Openssl.KeyContexts.ofData, EVP_PKEY_check := Openssl.KeyContexts.check Openssl.Keys.bothParts false
+    EVP_PKEY_private_check := Openssl.KeyContexts.check Openssl.Keys.secretPart false, EVP_PKEY_public_check := Openssl.KeyContexts.check Openssl.Keys.publicPart false
+    EVP_PKEY_public_check_quick := Openssl.KeyContexts.check Openssl.Keys.publicPart true
+    -- EVP_PKEY_CTX_set_params(3), EVP_PKEY_CTX_ctrl(3)
+    EVP_PKEY_CTX_set_params := Openssl.KeySettings.setParameters, EVP_PKEY_CTX_settable_params := Openssl.KeySettings.settable, EVP_PKEY_CTX_ctrl_str := Openssl.KeySettings.controlByName
+    EVP_PKEY_CTX_set_rsa_padding := Openssl.KeySettings.setPadding, EVP_PKEY_CTX_set_rsa_pss_saltlen := Openssl.KeySettings.setSaltLength, EVP_PKEY_CTX_set_rsa_mgf1_md := Openssl.KeySettings.setMask
+    EVP_PKEY_CTX_set_rsa_oaep_md := Openssl.KeySettings.setOaepDigest, EVP_PKEY_CTX_set0_rsa_oaep_label := Openssl.KeySettings.setLabel, EVP_PKEY_CTX_set_signature_md := Openssl.KeySettings.setSignatureDigest
+    EVP_PKEY_CTX_set_rsa_keygen_bits := Openssl.KeySettings.setBits, EVP_PKEY_CTX_set1_rsa_keygen_pubexp := Openssl.KeySettings.setExponent
+    EVP_PKEY_CTX_set_rsa_pss_keygen_md := Openssl.KeySettings.setRestriction "digest", EVP_PKEY_CTX_set_rsa_pss_keygen_mgf1_md := Openssl.KeySettings.setRestriction "mgf1-digest"
+    EVP_PKEY_CTX_set_rsa_pss_keygen_saltlen := Openssl.KeySettings.setLeastSalt, EVP_PKEY_CTX_set_dh_pad := Openssl.KeySettings.setDhPadding
+    EVP_PKEY_CTX_set_dh_paramgen_prime_len := Openssl.KeySettings.setPrimeLength, EVP_PKEY_CTX_set_dh_paramgen_generator := Openssl.KeySettings.setGenerator
+    EVP_PKEY_CTX_set_dsa_paramgen_bits := Openssl.KeySettings.setDsaBits "pbits", EVP_PKEY_CTX_set_dsa_paramgen_q_bits := Openssl.KeySettings.setDsaBits "qbits"
+    EVP_SIGNATURE_fetch := Openssl.KeySettings.signature, EVP_SIGNATURE_free := fun _ => return (), EVP_SIGNATURE_settable_ctx_params := Openssl.KeySettings.signatureTakes
+    -- EVP_PKEY_sign(3), EVP_PKEY_verify(3), EVP_PKEY_encrypt(3), EVP_PKEY_decrypt(3), EVP_PKEY_derive(3), EVP_PKEY_encapsulate(3)
+    EVP_PKEY_sign_init := Openssl.KeyContexts.beginSignature Openssl.Signing.toSign, EVP_PKEY_verify_init := Openssl.KeyContexts.beginSignature Openssl.Signing.toVerify
+    EVP_PKEY_verify_recover_init := Openssl.KeyContexts.beginSignature Openssl.Signing.toRecover, EVP_PKEY_sign := Openssl.KeyContexts.sign, EVP_PKEY_verify := Openssl.KeyContexts.verify
+    EVP_PKEY_verify_recover := Openssl.KeyContexts.recover, EVP_PKEY_encrypt_init := Openssl.KeyContexts.beginCipher Openssl.Agreeing.toEncrypt, EVP_PKEY_decrypt_init := Openssl.KeyContexts.beginCipher Openssl.Agreeing.toDecrypt
+    EVP_PKEY_encrypt := Openssl.KeyContexts.cipher Openssl.Agreeing.toEncrypt, EVP_PKEY_decrypt := Openssl.KeyContexts.cipher Openssl.Agreeing.toDecrypt
+    EVP_PKEY_derive_init := Openssl.KeyContexts.beginDerivation, EVP_PKEY_derive_set_peer := Openssl.KeyContexts.setPeer, EVP_PKEY_derive := Openssl.KeyContexts.derive
+    EVP_PKEY_encapsulate_init := Openssl.KeyContexts.beginEncapsulation Openssl.Agreeing.toEncapsulate, EVP_PKEY_decapsulate_init := Openssl.KeyContexts.beginEncapsulation Openssl.Agreeing.toDecapsulate
+    EVP_PKEY_encapsulate := Openssl.KeyContexts.encapsulate, EVP_PKEY_decapsulate := Openssl.KeyContexts.decapsulate
+    -- EVP_DigestSignInit(3), EVP_DigestVerifyInit(3)
+    EVP_DigestSignInit := Openssl.MessageSignatures.beginWith false, EVP_DigestSignInit_ex := Openssl.MessageSignatures.beginByName false, EVP_DigestSignUpdate := Openssl.MessageSignatures.more
+    EVP_DigestSignFinal := Openssl.MessageSignatures.signEnd, EVP_DigestSign := Openssl.MessageSignatures.sign, EVP_DigestVerifyInit := Openssl.MessageSignatures.beginWith true
+    EVP_DigestVerifyInit_ex := Openssl.MessageSignatures.beginByName true, EVP_DigestVerify := Openssl.MessageSignatures.verify
     -- EVP_KDF(3), OSSL_set_max_threads(3)
     EVP_KDF_fetch := Openssl.Derivations.fetch_, EVP_KDF_free := fun _ => return (), EVP_KDF_CTX_new := Openssl.Derivations.newContext, EVP_KDF_CTX_free := Openssl.freeItem, EVP_KDF_derive := Openssl.Derivations.deriveContext
     OSSL_set_max_threads := Openssl.setMostThreads

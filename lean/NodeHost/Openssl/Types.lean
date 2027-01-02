@@ -1,6 +1,5 @@
-import Crypto.Curve.General
 import Node.Cpp.Memory
-import NodeHost.Openssl.CodeState
+import NodeHost.Openssl.KeyState
 import NodeHost.Openssl.Property
 import NodeHost.Openssl.SecureHeap
 
@@ -18,28 +17,6 @@ what it is.
 namespace NodeHost.Openssl
 
 open Node.Cpp (Ptr)
-
-/-- What a digest of the provider keeps of a message (`algctx` of an `EVP_MD_CTX`). -/
-structure HashState where
-  /-- The pieces of the message, the last one first. -/
-  pieces : List ByteArray := []
-  /-- How many bytes come out. Of a function that gives as many as somebody asks for, nothing as long as nobody has. -/
-  length : Option Nat := none
-deriving Inhabited
-
-def HashState.message (own : HashState) : ByteArray := own.pieces.foldr (fun piece all => all ++ piece) .empty
-
-/-- A digest on its way: an `EVP_MD_CTX`, whose fields are in [`crypto/evp/evp_local.h`](https://github.com/openssl/openssl/blob/938b2b47eb2a7c2d12fd0f23aa14b560249883ca/crypto/evp/evp_local.h). -/
-structure Hashing where
-  /-- What `EVP_DigestInit_ex` was given last (`reqdigest`). -/
-  given : Ptr := .null
-  /-- The digest that it came to, by its place among those of the provider (`digest`). -/
-  digest : Option Nat := none
-  /-- What that one keeps. There is none when a beginning has failed on the way. -/
-  state : Option HashState := none
-  /-- `EVP_MD_CTX_FLAG_FINALISED` -/
-  hasEnded : Bool := false
-deriving Inhabited
 
 /-- The kinds of algorithms: what `EVP_MD_fetch` and its like ask for. -/
 inductive Kind where
@@ -110,6 +87,10 @@ inductive Item where
   | point (curve : Nat) (own : Crypto.Ec.Point)
   /-- An `ECDSA_SIG`: two numbers, or null. -/
   | signature (r s : Ptr)
+  /-- An `EVP_PKEY`. -/
+  | key (own : Key)
+  /-- An `EVP_PKEY_CTX`. -/
+  | keyContext (own : KeyContext)
 deriving Inhabited
 
 /-- What the library keeps in a process. -/
@@ -137,6 +118,8 @@ structure Fault where
   code : UInt64 := 0
   /-- How many marks it has (`ERR_set_mark(3)`). -/
   marks : Nat := 0
+  /-- Whether it was taken back. It counts until somebody asks for the errors. -/
+  isTakenBack : Bool := false
   file : String := ""
   line : Int := -1
   function : String := ""

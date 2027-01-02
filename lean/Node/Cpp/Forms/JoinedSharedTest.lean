@@ -94,7 +94,7 @@ def cells_0 : List Object := [
   Node.Cpp.zeros 1,
   Node.Cpp.numbers 4 4 [10],
   Node.Cpp.zeros 4,
-  Node.Cpp.made 8 [(0, bytesOf (Ptr.to 16 0))],
+  Node.Cpp.made 8 [(0, Node.Cpp.bytesOf (Ptr.to 16 0))],
   Node.Cpp.numbers 4 4 [1000],
   Node.Cpp.text 1 "square",
   Node.Cpp.text 1 "hello"]

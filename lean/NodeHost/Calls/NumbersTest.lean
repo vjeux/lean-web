@@ -254,10 +254,10 @@ def cells_0 : List Object := [
 /-- The variables of the program, and its texts. -/
 def variables : Store := (List.flatten [cells_0]).toArray
 
-/-- `calls`, openssl/numbers.cc:403 :404 -/
-def calls_2.loop_404 (i₀ : Int32) : M Int32 := do
+/-- `calls`, openssl/numbers.cc:430 :431 -/
+def calls_2.loop_431 (i₀ : Int32) : M Int32 := do
   let mut i : Int32 := i₀
-  for _ in Rounds.mk do -- :404
+  for _ in Rounds.mk do -- :431
     if !(decide (i < (300 : Int32))) then
       break
     let t1 : Int32 ← mul i (7 : Int32)
@@ -328,10 +328,10 @@ def unnamed.Arithmetic.loop_104 (outside : Outside) (all : Ptr) (count₀ : Int3
     begin2 := t21
   return (count, begin2)
 
-/-- `(anonymous namespace)::Parameters`, openssl/numbers.cc:353 :382 -/
-def unnamed.Parameters.loop_382 (outside : Outside) (begin2'₀ : Ptr) (end2' : Ptr) : M Ptr := do
+/-- `(anonymous namespace)::Parameters`, openssl/numbers.cc:380 :409 -/
+def unnamed.Parameters.loop_409 (outside : Outside) (begin2'₀ : Ptr) (end2' : Ptr) : M Ptr := do
   let mut begin2' : Ptr := begin2'₀
-  for _ in Rounds.mk do -- :382
+  for _ in Rounds.mk do -- :409
     if !(begin2' != end2') then
       break
     let t46 : Ptr ← load Ptr begin2'
@@ -1211,84 +1211,84 @@ def unnamed.Bytes (outside : Outside) : M Unit := do
   let from_61 : Unit ← unnamed.Bytes.from_61 outside -- :61
   return from_61
 
-/-- `(anonymous namespace)::Parameters`, openssl/numbers.cc:353 :385 -/
-def unnamed.Parameters.from_385 (outside : Outside) (builder : Ptr) : M Unit := do
-  let t53 : Ptr ← outside.openssl.OSSL_PARAM_BLD_to_param builder -- :385
+/-- `(anonymous namespace)::Parameters`, openssl/numbers.cc:380 :412 -/
+def unnamed.Parameters.from_412 (outside : Outside) (builder : Ptr) : M Unit := do
+  let t53 : Ptr ← outside.openssl.OSSL_PARAM_BLD_to_param builder -- :412
   let mut all' : Ptr := t53
-  let t54 : Ptr ← load Ptr (all' +ₚ at_ossl_param_st_key) -- :386
+  let t54 : Ptr ← load Ptr (all' +ₚ at_ossl_param_st_key) -- :413
   unnamed.N outside (cast Int64 (t54 == Ptr.null))
-  outside.openssl.OSSL_PARAM_free all' -- :387
-  outside.openssl.OSSL_PARAM_free Ptr.null -- :388
-  let t55 : Ptr ← outside.openssl.OSSL_PARAM_BLD_to_param Ptr.null -- :389
+  outside.openssl.OSSL_PARAM_free all' -- :414
+  outside.openssl.OSSL_PARAM_free Ptr.null -- :415
+  let t55 : Ptr ← outside.openssl.OSSL_PARAM_BLD_to_param Ptr.null -- :416
   unnamed.N outside (cast Int64 (t55 == Ptr.null))
-  outside.openssl.OSSL_PARAM_BLD_free builder -- :390
-  outside.openssl.OSSL_PARAM_BLD_free Ptr.null -- :391
-  let place : Ptr ← alloc 20 -- :392
-  let own'2 : Ptr ← alloc size_of_ossl_param_st -- :393
+  outside.openssl.OSSL_PARAM_BLD_free builder -- :417
+  outside.openssl.OSSL_PARAM_BLD_free Ptr.null -- :418
+  let place : Ptr ← alloc 20 -- :419
+  let own'2 : Ptr ← alloc size_of_ossl_param_st -- :420
   outside.openssl.OSSL_PARAM_construct_BN own'2 (Ptr.to 4 0) place (20 : UInt64)
-  let t56 : Ptr ← load Ptr (own'2 +ₚ at_ossl_param_st_key) -- :394
+  let t56 : Ptr ← load Ptr (own'2 +ₚ at_ossl_param_st_key) -- :421
   unnamed.S outside t56
-  let t57 : UInt32 ← load UInt32 (own'2 +ₚ at_ossl_param_st_data_type) -- :395
+  let t57 : UInt32 ← load UInt32 (own'2 +ₚ at_ossl_param_st_data_type) -- :422
   unnamed.N outside (cast Int64 t57)
-  let t58 : UInt64 ← load UInt64 (own'2 +ₚ at_ossl_param_st_data_size) -- :396
+  let t58 : UInt64 ← load UInt64 (own'2 +ₚ at_ossl_param_st_data_size) -- :423
   unnamed.N outside (cast Int64 t58)
-  let t59 : Ptr ← load Ptr (own'2 +ₚ at_ossl_param_st_data) -- :397
+  let t59 : Ptr ← load Ptr (own'2 +ₚ at_ossl_param_st_data) -- :424
   unnamed.N outside (cast Int64 (t59 == place))
-  unnamed.End outside -- :398
+  unnamed.End outside -- :425
   return ()
 
-/-- `(anonymous namespace)::Parameters`, openssl/numbers.cc:353 :373 -/
-def unnamed.Parameters.loop_373 (outside : Outside) (p₀ : Ptr) : M Ptr := do
+/-- `(anonymous namespace)::Parameters`, openssl/numbers.cc:380 :400 -/
+def unnamed.Parameters.loop_400 (outside : Outside) (p₀ : Ptr) : M Ptr := do
   let mut p : Ptr := p₀
-  for _ in Rounds.mk do -- :373
+  for _ in Rounds.mk do -- :400
     let t32 : Ptr ← load Ptr (p +ₚ at_ossl_param_st_key)
     if !(t32 != Ptr.null) then
       break
-    let t33 : Ptr ← load Ptr (p +ₚ at_ossl_param_st_key) -- :374
+    let t33 : Ptr ← load Ptr (p +ₚ at_ossl_param_st_key) -- :401
     unnamed.S outside t33
-    let t34 : UInt32 ← load UInt32 (p +ₚ at_ossl_param_st_data_type) -- :375
+    let t34 : UInt32 ← load UInt32 (p +ₚ at_ossl_param_st_data_type) -- :402
     unnamed.N outside (cast Int64 t34)
-    let t35 : UInt64 ← load UInt64 (p +ₚ at_ossl_param_st_data_size) -- :376
+    let t35 : UInt64 ← load UInt64 (p +ₚ at_ossl_param_st_data_size) -- :403
     unnamed.N outside (cast Int64 t35)
-    let t36 : UInt64 ← load UInt64 (p +ₚ at_ossl_param_st_return_size) -- :377
+    let t36 : UInt64 ← load UInt64 (p +ₚ at_ossl_param_st_return_size) -- :404
     let t37 : Int32 ← negate (1 : Int32)
     unnamed.N outside (cast Int64 (t36 == (cast UInt64 t37)))
-    let t38 : Ptr ← load Ptr (p +ₚ at_ossl_param_st_data) -- :378
+    let t38 : Ptr ← load Ptr (p +ₚ at_ossl_param_st_data) -- :405
     let t39 : UInt64 ← load UInt64 (p +ₚ at_ossl_param_st_data_size)
     let t40 : UInt32 ← load UInt32 (p +ₚ at_ossl_param_st_data_type)
     unnamed.Bytes_2 outside t38 (t39 + (cast UInt64 (if (t40 == (cast UInt32 (4 : Int32))) then (1 : Int32) else (0 : Int32))))
-    unnamed.End outside -- :379
+    unnamed.End outside -- :406
     let t42 : Ptr := p
     let t43 : Ptr ← forward t42 1 40
     let t44 : Ptr := t43
     p := t44
   return p
 
-/-- `(anonymous namespace)::Parameters`, openssl/numbers.cc:353 :372 -/
-def unnamed.Parameters.from_372 (outside : Outside) (builder : Ptr) (round_₀ : Int32) (numbers : Ptr) : M Int32 := do
+/-- `(anonymous namespace)::Parameters`, openssl/numbers.cc:380 :399 -/
+def unnamed.Parameters.from_399 (outside : Outside) (builder : Ptr) (round_₀ : Int32) (numbers : Ptr) : M Int32 := do
   let mut round_ : Int32 := round_₀
-  let t31 : Ptr ← outside.openssl.OSSL_PARAM_BLD_to_param builder -- :372
+  let t31 : Ptr ← outside.openssl.OSSL_PARAM_BLD_to_param builder -- :399
   let mut all : Ptr := t31
-  let mut p : Ptr := all -- :373
-  let loop_373 : Ptr ← unnamed.Parameters.loop_373 outside p -- :373
-  p := loop_373
-  outside.openssl.OSSL_PARAM_free all -- :381
-  let range2' : Ptr := numbers -- :382
+  let mut p : Ptr := all -- :400
+  let loop_400 : Ptr ← unnamed.Parameters.loop_400 outside p -- :400
+  p := loop_400
+  outside.openssl.OSSL_PARAM_free all -- :408
+  let range2' : Ptr := numbers -- :409
   let mut begin2' : Ptr := range2'
   let t45 : Ptr ← forward range2' (toInt (7 : Int64)) 8
   let mut end2' : Ptr := t45
-  let loop_382 : Ptr ← unnamed.Parameters.loop_382 outside begin2' end2' -- :382
-  begin2' := loop_382
+  let loop_409 : Ptr ← unnamed.Parameters.loop_409 outside begin2' end2' -- :409
+  begin2' := loop_409
   let t50 : Int32 := round_
   let t51 : Int32 ← add t50 (1 : Int32)
   let t52 : Int32 := t51
   round_ := t52
   return round_
 
-/-- `(anonymous namespace)::Parameters`, openssl/numbers.cc:353 :359 -/
-def unnamed.Parameters.loop_359 (outside : Outside) (builder : Ptr) (begin2₀ : Ptr) (end2 : Ptr) : M Ptr := do
+/-- `(anonymous namespace)::Parameters`, openssl/numbers.cc:380 :386 -/
+def unnamed.Parameters.loop_386 (outside : Outside) (builder : Ptr) (begin2₀ : Ptr) (end2 : Ptr) : M Ptr := do
   let mut begin2 : Ptr := begin2₀
-  for _ in Rounds.mk do -- :359
+  for _ in Rounds.mk do -- :386
     if !(begin2 != end2) then
       break
     let t10 : Ptr ← load Ptr begin2
@@ -1301,17 +1301,17 @@ def unnamed.Parameters.loop_359 (outside : Outside) (builder : Ptr) (begin2₀ :
     begin2 := t14
   return begin2
 
-/-- `(anonymous namespace)::Parameters`, openssl/numbers.cc:353 :355 -/
-def unnamed.Parameters.loop_355 (outside : Outside) (builder : Ptr) (round_₀ : Int32) : M Int32 := do
+/-- `(anonymous namespace)::Parameters`, openssl/numbers.cc:380 :382 -/
+def unnamed.Parameters.loop_382 (outside : Outside) (builder : Ptr) (round_₀ : Int32) : M Int32 := do
   let mut round_ : Int32 := round_₀
-  for _ in Rounds.mk do -- :355
+  for _ in Rounds.mk do -- :382
     if !(decide (round_ < (2 : Int32))) then
       break
-    let t2 : Ptr ← outside.openssl.BN_secure_new -- :356
+    let t2 : Ptr ← outside.openssl.BN_secure_new -- :383
     let mut secret : Ptr := t2
-    let t3 : Int32 ← outside.openssl.BN_set_word secret (cast UInt64 (19088743 : Int32)) -- :357
+    let t3 : Int32 ← outside.openssl.BN_set_word secret (cast UInt64 (19088743 : Int32)) -- :384
     unnamed.N outside (cast Int64 t3)
-    let numbers : Ptr ← alloc 56 -- :358
+    let numbers : Ptr ← alloc 56 -- :385
     let t4 : Ptr ← outside.openssl.BN_new
     store numbers t4
     let t5 : Ptr ← unnamed.Of outside (1 : Int32) (1 : Int32) false
@@ -1324,53 +1324,184 @@ def unnamed.Parameters.loop_355 (outside : Outside) (builder : Ptr) (round_₀ :
     store (numbers +ₚ 32) t8
     store (numbers +ₚ 40) Ptr.null
     store (numbers +ₚ 48) secret
-    let range2 : Ptr := numbers -- :359
+    let range2 : Ptr := numbers -- :386
     let mut begin2 : Ptr := range2
     let t9 : Ptr ← forward range2 (toInt (7 : Int64)) 8
     let mut end2 : Ptr := t9
-    let loop_359 : Ptr ← unnamed.Parameters.loop_359 outside builder begin2 end2 -- :359
-    begin2 := loop_359
-    let t15 : Int32 ← outside.openssl.OSSL_PARAM_BLD_push_utf8_string builder (Ptr.to 5 0) (Ptr.to 6 0) (cast UInt64 (0 : Int32)) -- :360
+    let loop_386 : Ptr ← unnamed.Parameters.loop_386 outside builder begin2 end2 -- :386
+    begin2 := loop_386
+    let t15 : Int32 ← outside.openssl.OSSL_PARAM_BLD_push_utf8_string builder (Ptr.to 5 0) (Ptr.to 6 0) (cast UInt64 (0 : Int32)) -- :387
     unnamed.N outside (cast Int64 t15)
-    let t16 : Int32 ← outside.openssl.OSSL_PARAM_BLD_push_utf8_string builder (Ptr.to 7 0) (Ptr.to 6 0) (cast UInt64 (4 : Int32)) -- :361
+    let t16 : Int32 ← outside.openssl.OSSL_PARAM_BLD_push_utf8_string builder (Ptr.to 7 0) (Ptr.to 6 0) (cast UInt64 (4 : Int32)) -- :388
     unnamed.N outside (cast Int64 t16)
-    let t17 : Ptr ← forward (Ptr.to 0 0) (toInt (3 : Int32)) 1 -- :362
+    let t17 : Ptr ← forward (Ptr.to 0 0) (toInt (3 : Int32)) 1 -- :389
     let t18 : Int32 ← outside.openssl.OSSL_PARAM_BLD_push_octet_string builder (Ptr.to 8 0) t17 (cast UInt64 (11 : Int32))
     unnamed.N outside (cast Int64 t18)
-    let t19 : Int32 ← outside.openssl.OSSL_PARAM_BLD_push_octet_string builder (Ptr.to 9 0) Ptr.null (cast UInt64 (0 : Int32)) -- :363
+    let t19 : Int32 ← outside.openssl.OSSL_PARAM_BLD_push_octet_string builder (Ptr.to 9 0) Ptr.null (cast UInt64 (0 : Int32)) -- :390
     unnamed.N outside (cast Int64 t19)
-    unnamed.End outside -- :364
-    let t20 : Ptr ← forward numbers (toInt (0 : Int32)) 8 -- :365
+    unnamed.End outside -- :391
+    let t20 : Ptr ← forward numbers (toInt (0 : Int32)) 8 -- :392
     let t21 : Ptr ← load Ptr t20
     let t22 : Int32 ← outside.openssl.OSSL_PARAM_BLD_push_BN builder Ptr.null t21
     unnamed.N outside (cast Int64 t22)
-    let t23 : Ptr ← forward numbers (toInt (0 : Int32)) 8 -- :366
+    let t23 : Ptr ← forward numbers (toInt (0 : Int32)) 8 -- :393
     let t24 : Ptr ← load Ptr t23
     let t25 : Int32 ← outside.openssl.OSSL_PARAM_BLD_push_BN Ptr.null (Ptr.to 4 0) t24
     unnamed.N outside (cast Int64 t25)
-    let t26 : Int32 ← outside.openssl.OSSL_PARAM_BLD_push_utf8_string builder (Ptr.to 5 0) Ptr.null (cast UInt64 (0 : Int32)) -- :367
+    let t26 : Int32 ← outside.openssl.OSSL_PARAM_BLD_push_utf8_string builder (Ptr.to 5 0) Ptr.null (cast UInt64 (0 : Int32)) -- :394
     unnamed.N outside (cast Int64 t26)
-    let t27 : Int32 ← outside.openssl.OSSL_PARAM_BLD_push_octet_string builder (Ptr.to 8 0) Ptr.null (cast UInt64 (3 : Int32)) -- :368
+    let t27 : Int32 ← outside.openssl.OSSL_PARAM_BLD_push_octet_string builder (Ptr.to 8 0) Ptr.null (cast UInt64 (3 : Int32)) -- :395
     unnamed.N outside (cast Int64 t27)
-    unnamed.End outside -- :369
-    if (round_ == (1 : Int32)) then -- :371
+    unnamed.End outside -- :396
+    if (round_ == (1 : Int32)) then -- :398
       let t28 : Ptr ← forward numbers (toInt (2 : Int32)) 8
       let t29 : Ptr ← load Ptr t28
       let t30 : Int32 ← outside.openssl.BN_set_word t29 (cast UInt64 (5 : Int32))
       unnamed.N outside (cast Int64 t30)
-    let from_372 : Int32 ← unnamed.Parameters.from_372 outside builder round_ numbers -- :372
-    round_ := from_372
+    let from_399 : Int32 ← unnamed.Parameters.from_399 outside builder round_ numbers -- :399
+    round_ := from_399
   return round_
 
-/-- `(anonymous namespace)::Parameters`, openssl/numbers.cc:353 -/
+/-- `(anonymous namespace)::Parameters`, openssl/numbers.cc:380 -/
 def unnamed.Parameters (outside : Outside) : M Unit := do
-  let t1 : Ptr ← outside.openssl.OSSL_PARAM_BLD_new -- :354
+  let t1 : Ptr ← outside.openssl.OSSL_PARAM_BLD_new -- :381
   let mut builder : Ptr := t1
-  let mut round_ : Int32 := (0 : Int32) -- :355
-  let loop_355 : Int32 ← unnamed.Parameters.loop_355 outside builder round_ -- :355
-  round_ := loop_355
-  let from_385 : Unit ← unnamed.Parameters.from_385 outside builder -- :385
-  return from_385
+  let mut round_ : Int32 := (0 : Int32) -- :382
+  let loop_382 : Int32 ← unnamed.Parameters.loop_382 outside builder round_ -- :382
+  round_ := loop_382
+  let from_412 : Unit ← unnamed.Parameters.from_412 outside builder -- :412
+  return from_412
+
+/-- `(anonymous namespace)::Primes`, openssl/numbers.cc:241 :346 -/
+def unnamed.Primes.loop_346 (outside : Outside) (context : Ptr) (own : Ptr) (add_ : Ptr) (rest : Ptr) (left : Ptr) (shift : Int32) (kind : Int32) (begin3₀ : Ptr) (end3 : Ptr) : M Ptr := do
+  let mut begin3 : Ptr := begin3₀
+  for _ in Rounds.mk do -- :346
+    if !(begin3 != end3) then
+      break
+    let t134 : Int32 ← load Int32 begin3
+    let mut safe' : Int32 := t134
+    if ((safe' == (1 : Int32)) && (decide (kind ≥ (2 : Int32)))) then -- :348
+      let t135 : Ptr := begin3
+      let t136 : Ptr ← forward t135 1 4
+      let t137 : Ptr := t136
+      begin3 := t137
+      continue
+    let t138 : Int32 ← outside.openssl.BN_set_word add_ (cast UInt64 (40 : Int32)) -- :349
+    unnamed.N outside (cast Int64 t138)
+    let t139 : Int32 ← outside.openssl.BN_lshift add_ add_ shift -- :350
+    unnamed.N outside (cast Int64 t139)
+    let t140 : Int32 ← outside.openssl.BN_set_word rest (cast UInt64 (23 : Int32)) -- :351
+    unnamed.N outside (cast Int64 t140)
+    let t141 : Ptr ← outside.openssl.BN_new -- :352
+    let mut zero_ : Ptr := t141
+    if (kind == (1 : Int32)) then -- :353
+      let t142 : Int32 ← outside.openssl.BN_sub add_ zero_ add_
+      unnamed.N outside (cast Int64 t142)
+    if (kind == (2 : Int32)) then -- :354
+      let t143 : Int32 ← outside.openssl.BN_sub rest zero_ rest
+      unnamed.N outside (cast Int64 t143)
+    if (kind == (3 : Int32)) then -- :355
+      let t144 : Int32 ← outside.openssl.BN_sub add_ zero_ add_
+      unnamed.N outside (cast Int64 t144)
+    if (kind == (3 : Int32)) then -- :356
+      let t145 : Int32 ← outside.openssl.BN_sub rest zero_ rest
+      unnamed.N outside (cast Int64 t145)
+    outside.openssl.BN_free zero_ -- :357
+    let t146 : Int32 ← outside.openssl.BN_generate_prime_ex own (200 : Int32) safe' add_ rest Ptr.null -- :358
+    let mut done'2 : Int32 := t146
+    unnamed.N outside (cast Int64 done'2) -- :359
+    if (done'2 != (1 : Int32)) then -- :360
+      let t147 : Ptr := begin3
+      let t148 : Ptr ← forward t147 1 4
+      let t149 : Ptr := t148
+      begin3 := t149
+      continue
+    let t150 : Int32 ← outside.openssl.BN_check_prime own context Ptr.null -- :361
+    unnamed.N outside (cast Int64 t150)
+    let t151 : Int32 ← outside.openssl.BN_num_bits own -- :362
+    unnamed.N outside (cast Int64 (decide (t151 ≥ (200 : Int32))))
+    let t152 : Int32 ← outside.openssl.BN_is_negative own -- :363
+    unnamed.N outside (cast Int64 t152)
+    let t153 : Int32 ← outside.openssl.BN_div Ptr.null left own add_ context -- :364
+    unnamed.N outside (cast Int64 t153)
+    unnamed.Number outside left -- :365
+    unnamed.End outside -- :366
+    let t154 : Ptr := begin3
+    let t155 : Ptr ← forward t154 1 4
+    let t156 : Ptr := t155
+    begin3 := t156
+  return begin3
+
+/-- `(anonymous namespace)::Primes`, openssl/numbers.cc:241 :345 -/
+def unnamed.Primes.loop_345 (outside : Outside) (context : Ptr) (own : Ptr) (add_ : Ptr) (rest : Ptr) (left : Ptr) (shift : Int32) (kind₀ : Int32) : M Int32 := do
+  let mut kind : Int32 := kind₀
+  for _ in Rounds.mk do -- :345
+    if !(decide (kind < (4 : Int32))) then
+      break
+    let t130 : Ptr ← alloc size_of_std_initializer_list_int -- :346
+    let t131 : Ptr ← alloc 8
+    store t131 (0 : Int32)
+    store (t131 +ₚ 4) (1 : Int32)
+    store t130 t131
+    store (t130 +ₚ 8) (2 : UInt64)
+    let range3 : Ptr := t130
+    let t132 : Ptr ← std.initializer_list_int.begin range3
+    let mut begin3 : Ptr := t132
+    let t133 : Ptr ← std.initializer_list_int.end_ range3
+    let mut end3 : Ptr := t133
+    let loop_346 : Ptr ← unnamed.Primes.loop_346 outside context own add_ rest left shift kind begin3 end3 -- :346
+    begin3 := loop_346
+    let t157 : Int32 := kind
+    let t158 : Int32 ← add t157 (1 : Int32)
+    let t159 : Int32 := t158
+    kind := t159
+  return kind
+
+/-- `(anonymous namespace)::Primes`, openssl/numbers.cc:241 :344 -/
+def unnamed.Primes.loop_344 (outside : Outside) (context : Ptr) (own : Ptr) (add_ : Ptr) (rest : Ptr) (left : Ptr) (begin1'3₀ : Ptr) (end1'3 : Ptr) : M Ptr := do
+  let mut begin1'3 : Ptr := begin1'3₀
+  for _ in Rounds.mk do -- :344
+    if !(begin1'3 != end1'3) then
+      break
+    let t129 : Int32 ← load Int32 begin1'3
+    let mut shift : Int32 := t129
+    let mut kind : Int32 := (0 : Int32) -- :345
+    let loop_345 : Int32 ← unnamed.Primes.loop_345 outside context own add_ rest left shift kind -- :345
+    kind := loop_345
+    let t160 : Ptr := begin1'3
+    let t161 : Ptr ← forward t160 1 4
+    let t162 : Ptr := t161
+    begin1'3 := t162
+  return begin1'3
+
+/-- `(anonymous namespace)::Primes`, openssl/numbers.cc:241 :344 -/
+def unnamed.Primes.from_344 (outside : Outside) (context : Ptr) (report : Ptr) (own : Ptr) (add_ : Ptr) (rest : Ptr) (left : Ptr) : M Unit := do
+  let t125 : Ptr ← alloc size_of_std_initializer_list_int -- :344
+  let t126 : Ptr ← alloc 20
+  store t126 (30 : Int32)
+  store (t126 +ₚ 4) (58 : Int32)
+  store (t126 +ₚ 8) (59 : Int32)
+  store (t126 +ₚ 12) (64 : Int32)
+  store (t126 +ₚ 16) (90 : Int32)
+  store t125 t126
+  store (t125 +ₚ 8) (5 : UInt64)
+  let range1'3 : Ptr := t125
+  let t127 : Ptr ← std.initializer_list_int.begin range1'3
+  let mut begin1'3 : Ptr := t127
+  let t128 : Ptr ← std.initializer_list_int.end_ range1'3
+  let mut end1'3 : Ptr := t128
+  let loop_344 : Ptr ← unnamed.Primes.loop_344 outside context own add_ rest left begin1'3 end1'3 -- :344
+  begin1'3 := loop_344
+  let t163 : Int32 ← load Int32 (Ptr.to 2 0) -- :370
+  unnamed.N outside (cast Int64 t163)
+  outside.openssl.BN_free add_ -- :371
+  outside.openssl.BN_free rest -- :372
+  outside.openssl.BN_free left -- :373
+  outside.openssl.BN_free own -- :374
+  outside.openssl.BN_GENCB_free report -- :375
+  outside.openssl.BN_GENCB_free Ptr.null -- :376
+  outside.openssl.BN_CTX_free context -- :377
+  return ()
 
 /-- `(anonymous namespace)::Primes`, openssl/numbers.cc:241 :318 -/
 def unnamed.Primes.loop_318 (outside : Outside) (context : Ptr) (report : Ptr) (own : Ptr) (add_ : Ptr) (rest : Ptr) (left : Ptr) (bits : Int32) (safe : Int32) (step₀ : Int32) : M Int32 := do
@@ -1514,16 +1645,8 @@ def unnamed.Primes.from_310 (outside : Outside) (context : Ptr) (report : Ptr) (
   let mut end1'2 : Ptr := t86
   let loop_316 : Ptr ← unnamed.Primes.loop_316 outside context report own add_ rest left begin1'2 end1'2 -- :316
   begin1'2 := loop_316
-  let t125 : Int32 ← load Int32 (Ptr.to 2 0) -- :343
-  unnamed.N outside (cast Int64 t125)
-  outside.openssl.BN_free add_ -- :344
-  outside.openssl.BN_free rest -- :345
-  outside.openssl.BN_free left -- :346
-  outside.openssl.BN_free own -- :347
-  outside.openssl.BN_GENCB_free report -- :348
-  outside.openssl.BN_GENCB_free Ptr.null -- :349
-  outside.openssl.BN_CTX_free context -- :350
-  return ()
+  let from_344 : Unit ← unnamed.Primes.from_344 outside context report own add_ rest left -- :344
+  return from_344
 
 /-- `(anonymous namespace)::Primes`, openssl/numbers.cc:241 :268 -/
 def unnamed.Primes.loop_268 (outside : Outside) (own : Ptr) (i₀ : Int32) : M Int32 := do
@@ -1891,16 +2014,16 @@ def unnamed.Random (outside : Outside) : M Unit := do
   let from_212 : Unit ← unnamed.Random.from_212 outside own -- :212
   return from_212
 
-/-- `calls`, openssl/numbers.cc:403 -/
+/-- `calls`, openssl/numbers.cc:430 -/
 def calls_2 (outside : Outside) : M Unit := do
-  let mut i : Int32 := (0 : Int32) -- :404
-  let loop_404 : Int32 ← calls_2.loop_404 i -- :404
-  i := loop_404
-  unnamed.Bytes outside -- :405
-  unnamed.Arithmetic outside -- :406
-  unnamed.Random outside -- :407
-  unnamed.Primes outside -- :408
-  unnamed.Parameters outside -- :409
+  let mut i : Int32 := (0 : Int32) -- :431
+  let loop_431 : Int32 ← calls_2.loop_431 i -- :431
+  i := loop_431
+  unnamed.Bytes outside -- :432
+  unnamed.Arithmetic outside -- :433
+  unnamed.Random outside -- :434
+  unnamed.Primes outside -- :435
+  unnamed.Parameters outside -- :436
 
 /-- `a call through a pointer`, made here -/
 def called.byPointer_Int32_Int32_Ptr_Int32 (outside : Outside) (f : Ptr) (a0 : Int32) (a1 : Int32) (a2 : Ptr) : M Int32 := do
@@ -2489,6 +2612,36 @@ def wanted : List String := [
   " 1 1 1 | 1 1 1 1 1 1 1 1 | 1 1 1 03 1 1 1 1 1 | 1 1 1 17 1 1 1 1 | 1 1 1 17 1 1",
   " 1 1 1 | 1 1 1 1 1 1 | 1 1 1 01 1 1 1 | 1 1 1 17 1 1 | 1 1 1 17",
   " 1 1 1 | 1 1 1 1 1 1 1 1 | 1 1 1 03 1 1 1 1 1 | 1 1 1 17 1 1 1 1 | 1 1 1 17 1 1",
+  " 1 1 1 1 1 1 0 1 17",
+  " 1 1 1 1 1 1 0 1 17",
+  " 1 1 1 1 1 1 1 0 1 17",
+  " 1 1 1 1 1 1 1 0 1 17",
+  " 1 1 1 1 1 1 1 0 1 09FFFFFFE9",
+  " 1 1 1 1 1 1 1 1 0 1 09FFFFFFE9",
+  " 1 1 1 1 1 1 0 1 17",
+  " 1 1 1 1 1 1 0 1 17",
+  " 1 1 1 1 1 1 1 0 1 17",
+  " 1 1 1 1 1 1 1 0 1 17",
+  " 1 1 1 1 1 1 1 0 1 9FFFFFFFFFFFFFE9",
+  " 1 1 1 1 1 1 1 1 0 1 9FFFFFFFFFFFFFE9",
+  " 1 1 1 1 1 1 0 1 17",
+  " 1 1 1 1 1 1 0 1 17",
+  " 1 1 1 1 1 1 1 0 1 17",
+  " 1 1 1 1 1 1 1 0 1 17",
+  " 1 1 1 1 1 1 1 0 1 013FFFFFFFFFFFFFE9",
+  " 1 1 1 1 1 1 1 1 0 1 013FFFFFFFFFFFFFE9",
+  " 1 1 1 1 1 1 0 1 17",
+  " 1 1 1 1 1 1 0 1 17",
+  " 1 1 1 1 1 1 1 0 1 17",
+  " 1 1 1 1 1 1 1 0 1 17",
+  " 1 1 1 1 1 1 1 0 1 27FFFFFFFFFFFFFFE9",
+  " 1 1 1 1 1 1 1 1 0 1 27FFFFFFFFFFFFFFE9",
+  " 1 1 1 1 1 1 0 1 17",
+  " 1 1 1 1 1 1 0 1 17",
+  " 1 1 1 1 1 1 1 0 1 17",
+  " 1 1 1 1 1 1 1 0 1 17",
+  " 1 1 1 1 1 1 1 0 1 9FFFFFFFFFFFFFFFFFFFFFE9",
+  " 1 1 1 1 1 1 1 1 0 1 9FFFFFFFFFFFFFFFFFFFFFE9",
   " 0 1 1 1 1 1 1 1 1 1 1 1 1",
   " 0 0 0 0 (078C0102) (078C0102) (078C0102) (078C0102)",
   " number 2 1 1 00",

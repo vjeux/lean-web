@@ -38,10 +38,13 @@ def candidates (n : Nat) (hash : Hash) : (fuel : Nat) â†’ (key v : ByteArray) â†
 
 /-- The number k of deterministic ECDSA for a private key and a message, by the order of the curve (see FIPS 186-5, A.3.3; RFC 6979, 3.2). RFC 6979 also
 draws another k when r would be 0, which FIPS 186-5 leaves to its step 11 (its footnote 16): this is FIPS 186-5's. -/
-def deterministicNumber (n : Nat) (hash : Hash) (d : Nat) (message : ByteArray) (fuel : Nat := 2 ^ 64) : Option Nat :=
+def deterministicNumber (n : Nat) (hash : Hash) (d : Nat) (message : ByteArray) (fuel : Nat := 2 ^ 64) : Option Nat := deterministicOf n hash d (hash.digest message) fuel
+where
+ /-- The same from the digest of the message on. -/
+ deterministicOf (n : Nat) (hash : Hash) (d : Nat) (digest : ByteArray) (fuel : Nat := 2 ^ 64) : Option Nat :=
   let size := bytesOf n
   -- The digest as len(n) bits, modulo n, in as many bytes as n has (B.2.4); the private key in as many (B.2.3).
-  let seed := ofNatBE size d ++ ofNatBE size (leftmostBits n (hash.digest message) % n)
+  let seed := ofNatBE size d ++ ofNatBE size (leftmostBits n digest % n)
   let key := zeros hash.outputSize
   let v := tabulate hash.outputSize fun _ => 1
   let key := hmac hash key ((v.push 0) ++ seed)
