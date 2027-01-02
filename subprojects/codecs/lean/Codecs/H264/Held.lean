@@ -428,8 +428,8 @@ structure Followed where
   named : Option (Option ByteArray) := none
   /-- The references behind the last picture. -/
   behind : Hrd.References := {}
-  /-- The conditions that did not hold, by their numbers, where the program notes them. -/
-  broken : List Nat := []
+  /-- What the decoders leave at the end of the stream. -/
+  left : List Notation.State := []
 deriving Inhabited
 
 /-- One unit more: `isNew` when a picture began with it, and `d` is the decoder behind it. A unit belongs to the picture that is there, or to the next one where that has begun (§7.4.1.2.3).
@@ -483,9 +483,7 @@ def followingFrom {α : Type} (l : Linked) (all : List ByteArray) (first : List 
     else (own, waiting, out, f, end_)
   let (own, more, last) := together (finish l · end_) (sharing l own)
   let (_, out, f) := take waiting more out f
-  let brokenOf (d : Decoder) : List Nat := let (low, items, _) := (l.array broken d.own.own).allNumbers; (List.range items.size).filter (fun i => items[i]? == some 1) |>.map (· - low)
-  let f := { f with broken := (own.flatMap brokenOf).eraseDups }
-  (out, { f with seen := f.seen.reverse, behind := (own.head?.map fun d => referencesOf l d.own.own 1).getD {} }, (own.head?.bind (·.own.wrong)).map ended, last)
+  (out, { f with seen := f.seen.reverse, left := own.map (·.own.own), behind := (own.head?.map fun d => referencesOf l d.own.own 1).getD {} }, (own.head?.bind (·.own.wrong)).map ended, last)
 
 def following {α : Type} (l : Linked) (all : List ByteArray) (give : α → Int → Frame → α) (start : α) : α × Followed × Option (End Error) × End Error :=
   followingFrom l all (decoders l all) give start
@@ -540,15 +538,21 @@ def wrongWhole (l : Linked) (all : List ByteArray) (stream : Option ByteArray) (
   [fun _ => wrongTimes f.seen f.shown, fun _ => wrongRoom (timed f.seen) f.behind, fun _ => wrongGroups f.seen, fun _ => stream.bind (wrongStream · f.firsts isOut), recovers].map fun ask _ =>
     (ask ()).filter (!isOut ·)
 
-/-- All that a stream does not keep to, by the places in the text, and how it ended: the program goes on behind each of them. Of what is asked of several pictures at once it is the first place of each
-kind. -/
-def brokenBy (all : List ByteArray) (stream : Option ByteArray := none) : Except String (List String × End Error) := do
-  let (l, places) ← collectingLinked
+/-- `brokenBy`, by a program that does something besides, such as counting; and what its decoders leave at the end. -/
+def brokenWith (besides : Program → Program) (all : List ByteArray) (stream : Option ByteArray := none) : Except String (List String × Linked × List Notation.State × End Error) := do
+  let (l, places) ← collectingLinked besides
   let hasRecovery := all.any fun data => (byte data 0).any (·.toNat % 32 = 6)
   let (frames, f, wrong, last) := following l all (fun out number frame => if hasRecovery then (number, frame) :: out else (number, { frame with planes := #[] }) :: out) []
   let messages := match wrong with | some (.error (.refused place)) => [place] | _ => []
-  let own := f.broken.filterMap (places[·]?) ++ messages ++ (wrongWhole l all stream (fun _ => false) frames.reverse f).filterMap (· ())
-  return (own.eraseDups.mergeSort (· ≤ ·), last)
+  let brokenOf (s : Notation.State) : List Nat := let (low, items, _) := (l.array broken s).allNumbers; (List.range items.size).filter (fun i => items[i]? == some 1) |>.map (· - low)
+  let own := (f.left.flatMap brokenOf).eraseDups.filterMap (places[·]?) ++ messages ++ (wrongWhole l all stream (fun _ => false) frames.reverse f).filterMap (· ())
+  return (own.eraseDups.mergeSort (· ≤ ·), l, f.left, last)
+
+/-- All that a stream does not keep to, by the places in the text, and how it ended: the program goes on behind each of them. Of what is asked of several pictures at once it is the first place of each
+kind. -/
+def brokenBy (all : List ByteArray) (stream : Option ByteArray := none) : Except String (List String × End Error) := do
+  let (places, _, _, ended) ← brokenWith id all stream
+  return (places, ended)
 
 /-- Hold a stream to everything that its text asks of it: how many of its frames are shown, or the first place that it does not keep to, be that of a unit, of a message, of its times or of what it
 promises to who begins in its middle. `stream` is the byte stream that the units are in, when they come in one, and `isOut` says which places are not asked. [H.264: A.3.1/1; A.3.2/2] -/

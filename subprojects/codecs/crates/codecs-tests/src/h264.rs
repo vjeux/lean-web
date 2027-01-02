@@ -5,22 +5,40 @@
 //! decoders give alike, or of what one gives where the other can't decode the stream.
 //!
 //! The archives name no license, so nothing of them is in this repository but their names, a hash and these sums.
+//!
+//! `codecs/held` asks the same streams another question: whether each keeps to everything that the text asks of whoever makes a stream. No decoder asks that, and the ITU says of none of its streams
+//! that it does not. So its answers are compared with another program, the JM reference software 19.1, in two steps. What limits are about is counted by both, and these numbers have to be the same as they
+//! are, before any limit is held to them (`h264-counted.txt`): an exception that both had made would be seen there. Then the places that a stream does not keep to have to be those which JM's numbers
+//! and the limits of the text give, or the bytes of the stream by themselves (`h264-held.txt`). One that keeps to everything by these has to keep to everything here.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::io::{Cursor, Read as _};
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context as _, Result, bail, ensure};
-use conformance::{Asked, Case, Inputs, Over, Suite, Verdict};
+use conformance::{Asked, Case, GIVEN, Given, Inputs, Over, Suite, Verdict};
 use serde_json::{Value as Json, json};
 use sha2::{Digest as _, Sha256};
 use zip::ZipArchive;
 
+use crate::frames::files;
 use crate::ivf::hexadecimal;
 
 pub struct H264;
 
+/// What the streams keep to, beside the numbers of the JM reference software.
+pub struct Held;
+
 const STREAMS: &str = "h264-conformance";
+
+/// The cases of the whole project about its text, from the directory of this sub-project's tests: streams on which decoders and the text are of two minds.
+const PROFILES: &str = "../../../tests/profiles/h264";
+
+/// What a stream has of all that limits are about, as another program counts it.
+const COUNTED: &str = include_str!("h264-counted.txt");
+
+/// The places that a stream does not keep to, each with the number of another program that says so.
+const BROKEN: &str = include_str!("h264-held.txt");
 
 /// The sums of streams without samples.
 const SUMS: &str = include_str!("h264-sums.txt");
@@ -46,40 +64,19 @@ impl Suite for H264 {
     }
 
     fn cases(&self, inputs: &Inputs) -> Result<Vec<Case>> {
-        let directory = inputs.directory(STREAMS)?;
-        let mut sums = sums(SUMS)?;
-        let mut all = Vec::new();
-        let files =
-            std::fs::read_dir(directory).with_context(|| format!("reading {}", directory.display()))?;
-        for entry in files {
-            let path = entry?.path();
-            let file = path.to_str().context("not UTF-8")?;
-            let name = path.file_stem().and_then(|name| name.to_str()).context("a file has a name")?;
-            let names = match &*ending(file) {
-                "zip" => {
-                    archive(&path)?.file_names().map(|own| Ok(own?.into_owned())).collect::<Result<_>>()?
-                }
-                _ => vec![],
-            };
-            for (stream, samples) in streams(name, &names).with_context(|| file.to_string())? {
-                let id = if name == OF_THREE { format!("{name}/{}", stem(&stream)) } else { name.into() };
-                // Whose streams they are: all of them together are one slice.
-                let id = format!("itu/{id}");
-                let expected = match (samples, sums.remove(id.trim_start_matches("itu/"))) {
-                    (Some(samples), None) => json!({ "samples": samples }),
-                    (None, Some(sum)) => sum,
-                    (None, None) => bail!("nobody says what {id} decodes to"),
-                    (Some(_), Some(_)) => bail!("{id} has its samples, and a sum too"),
-                };
-                all.push(Case { id, request: json!({ "file": file, "stream": stream }), expected });
-            }
+        let mut all = bitstreams(inputs)?;
+        for (name, path) in files(&inputs.own().join(PROFILES), GIVEN)? {
+            let given = Given::read(&std::fs::read_to_string(&path)?).with_context(|| name.clone())?;
+            all.extend(of_given(&name, &given).with_context(|| name)?);
         }
-        ensure!(sums.is_empty(), "there is no stream {:?}", sums.keys().next());
         Ok(all)
     }
 
     /// The stream and the samples beside it are taken out of their archive here, and are gone behind the answer.
     fn converse(&self, case: &Case, program: &mut Asked<'_>) -> Result<Verdict, Over> {
+        if case.request["pictures"].is_string() {
+            return Ok(as_given(&program.ask(&case.request)?, &case.expected));
+        }
         let text = |own: &Json| own.as_str().unwrap_or_default().to_string();
         let (file, stream) = (text(&case.request["file"]), text(&case.request["stream"]));
         if stream.is_empty() {
@@ -87,9 +84,7 @@ impl Suite for H264 {
             return Ok(judged(&answer, None, &case.expected));
         }
         let mut archive = archive(Path::new(&file))?;
-        let own = format!("lean-web-h264-{}-{}", std::process::id(), case.id.replace('/', "-"));
-        let own = Unpacked(std::env::temp_dir().join(own));
-        std::fs::write(&own.0, taken(&mut archive, &stream)?).context("writing a stream")?;
+        let own = Unpacked::of(&case.id, &taken(&mut archive, &stream)?)?;
         let answer = program.ask(&json!({ "codec": "h264", "of": own.0 }))?;
         drop(own);
         let samples = case.expected["samples"].as_str();
@@ -109,8 +104,187 @@ impl Suite for H264 {
     }
 }
 
+/// The bitstreams of the ITU, each with the file that has its samples or the sum of them.
+fn bitstreams(inputs: &Inputs) -> Result<Vec<Case>> {
+    let directory = inputs.directory(STREAMS)?;
+    let mut sums = sums(SUMS)?;
+    let mut all = Vec::new();
+    let files = std::fs::read_dir(directory).with_context(|| format!("reading {}", directory.display()))?;
+    for entry in files {
+        let path = entry?.path();
+        let file = path.to_str().context("not UTF-8")?;
+        let name = path.file_stem().and_then(|name| name.to_str()).context("a file has a name")?;
+        let names = match &*ending(file) {
+            "zip" => archive(&path)?.file_names().map(|own| Ok(own?.into_owned())).collect::<Result<_>>()?,
+            _ => vec![],
+        };
+        for (stream, samples) in streams(name, &names).with_context(|| file.to_string())? {
+            let id = if name == OF_THREE { format!("{name}/{}", stem(&stream)) } else { name.into() };
+            // Whose streams they are: all of them together are one slice.
+            let id = format!("itu/{id}");
+            let expected = match (samples, sums.remove(id.trim_start_matches("itu/"))) {
+                (Some(samples), None) => json!({ "samples": samples }),
+                (None, Some(sum)) => sum,
+                (None, None) => bail!("nobody says what {id} decodes to"),
+                (Some(_), Some(_)) => bail!("{id} has its samples, and a sum too"),
+            };
+            all.push(Case { id, request: json!({ "file": file, "stream": stream }), expected });
+        }
+    }
+    ensure!(sums.is_empty(), "there is no stream {:?}", sums.keys().next());
+    Ok(all)
+}
+
+/// A stream of `tests/profiles/`, `h264 <hexadecimal digits>`, once for each profile: `done` and the sum of all its samples.
+fn of_given(name: &str, given: &Given) -> Result<Vec<Case>> {
+    let stream = given.input.strip_prefix("h264 ").context("no stream")?;
+    let mut all = Vec::new();
+    for (profile, gives) in &given.gives {
+        let is_not_yet = given.not_yet.contains(profile);
+        ensure!(
+            is_not_yet || profile == "standard",
+            "there is no profile `{profile}`, and it does not say so"
+        );
+        let [line] = &gives[..] else { bail!("{profile} gives more than a line") };
+        let sum = line.strip_prefix("done ").with_context(|| format!("`{line}` has no sum"))?;
+        all.push(Case {
+            id: format!("profiles/{name}/{profile}"),
+            request: json!({ "pictures": "h264", "stream": stream }),
+            expected: json!({ "md5": sum, "notYet": is_not_yet }),
+        });
+    }
+    Ok(all)
+}
+
+/// Hold an answer to what a profile gives. One that is not there yet gives something else, or it would not be missing.
+fn as_given(answer: &Json, expected: &Json) -> Verdict {
+    let Some(sum) = answer["md5"].as_str() else { return Verdict::fail("no pictures") };
+    match (expected["md5"] == sum, expected["notYet"] == true) {
+        (true, false) | (false, true) => Verdict::pass(),
+        (true, true) => Verdict::fail("does what is said not to be there yet"),
+        (false, false) => Verdict::fail("other samples"),
+    }
+}
+
+impl Suite for Held {
+    fn name(&self) -> &str {
+        "held"
+    }
+
+    fn cases(&self, inputs: &Inputs) -> Result<Vec<Case>> {
+        let (mut counted, mut broken) = (counted(COUNTED)?, broken(BROKEN)?);
+        let mut all = bitstreams(inputs)?;
+        for case in &mut all {
+            let stream = case.id.trim_start_matches("itu/");
+            let numbers = counted.remove(stream).with_context(|| format!("nobody counted {stream}"))?;
+            case.expected =
+                json!({ "counted": numbers, "broken": broken.remove(stream).unwrap_or_default() });
+        }
+        let left = counted.keys().chain(broken.keys()).next();
+        ensure!(left.is_none(), "there is no stream {left:?}");
+        Ok(all)
+    }
+
+    fn converse(&self, case: &Case, program: &mut Asked<'_>) -> Result<Verdict, Over> {
+        let text = |own: &Json| own.as_str().unwrap_or_default().to_string();
+        let (file, stream) = (text(&case.request["file"]), text(&case.request["stream"]));
+        let (path, unpacked) = if stream.is_empty() {
+            (PathBuf::from(file), None)
+        } else {
+            let own = Unpacked::of(&case.id, &taken(&mut archive(Path::new(&file))?, &stream)?)?;
+            (own.0.clone(), Some(own))
+        };
+        let answer = program.ask(&json!({ "held": "h264", "counted": true, "of": path }))?;
+        drop(unpacked);
+        Ok(held(&answer, &case.expected))
+    }
+
+    fn judge(&self, _: &Case, _: &Json) -> Verdict {
+        Verdict::fail("is asked in `converse`")
+    }
+}
+
+/// Hold what our program counts to what another one does, and the places that it names to those that the others' numbers give. Both are said without the stream and its numbers, so that streams
+/// with the same difference stand together.
+fn held(answer: &Json, expected: &Json) -> Verdict {
+    let (Some(ended), Some(own), Some(numbers)) =
+        (answer["ended"].as_str(), answer["broken"].as_array(), answer["counted"].as_object())
+    else {
+        return Verdict::fail("no answer");
+    };
+    if ended != "done" {
+        return Verdict::fail(format!("ends with {ended}"));
+    }
+    let empty = serde_json::Map::new();
+    let others = expected["counted"].as_object().unwrap_or(&empty);
+    let names: BTreeSet<&String> = numbers.keys().chain(others.keys()).collect();
+    let other: Vec<&str> = names
+        .into_iter()
+        .filter(|name| numbers.get(*name) != others.get(*name))
+        .map(String::as_str)
+        .collect();
+    if !other.is_empty() {
+        return Verdict::fail(format!("counts other {}", other.join(" and ")));
+    }
+    let of = |all: &[Json]| -> BTreeSet<String> {
+        all.iter().filter_map(|place| place.as_str().map(str::to_string)).collect()
+    };
+    let (own, theirs) = (of(own), of(expected["broken"].as_array().map_or(&[], Vec::as_slice)));
+    let more: Vec<&str> = own.difference(&theirs).map(String::as_str).collect();
+    let less: Vec<&str> = theirs.difference(&own).map(String::as_str).collect();
+    match (more.is_empty(), less.is_empty()) {
+        (true, true) => Verdict::pass(),
+        (false, _) => {
+            Verdict::fail(format!("does not keep to {}, and by the others it does", more.join(" and ")))
+        }
+        (true, false) => {
+            Verdict::fail(format!("keeps to {}, and by the others it does not", less.join(" and ")))
+        }
+    }
+}
+
+/// The lines of `h264-counted.txt`: the names of the numbers, and then for each stream its own.
+fn counted(source: &str) -> Result<BTreeMap<String, Json>> {
+    let mut lines = source.lines().filter(|line| !line.starts_with('#')).map(|line| line.split(' '));
+    let names: Vec<&str> = lines.next().context("no names")?.skip(1).collect();
+    let mut all = BTreeMap::new();
+    for mut line in lines {
+        let stream = line.next().unwrap_or_default();
+        let numbers: Vec<i64> =
+            line.map(str::parse).collect::<Result<_, _>>().with_context(|| stream.to_string())?;
+        ensure!(numbers.len() == names.len(), "{stream} has {} numbers", numbers.len());
+        let own: serde_json::Map<String, Json> =
+            names.iter().zip(numbers).map(|(name, number)| (name.to_string(), number.into())).collect();
+        ensure!(all.insert(stream.to_string(), own.into()).is_none(), "{stream} is there twice");
+    }
+    Ok(all)
+}
+
+/// The lines of `h264-held.txt`: a stream, a place as the program names it, and what another program says about it.
+fn broken(source: &str) -> Result<BTreeMap<String, BTreeSet<String>>> {
+    let mut all: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    for line in source.lines().filter(|line| !line.starts_with('#')) {
+        let read = line.split_once(": ").and_then(|(place, why)| Some((place.split_once(' ')?, why)));
+        let Some(((stream, place), why)) = read else { bail!("`{line}` is no line") };
+        ensure!(!why.is_empty() && !place.contains(' '), "`{line}` is no line");
+        let is_new = all.entry(stream.to_string()).or_default().insert(place.to_string());
+        ensure!(is_new, "{stream} has {place} twice");
+    }
+    Ok(all)
+}
+
 /// A stream that was taken out of its archive, in a file that goes away, however its case ends.
 struct Unpacked(PathBuf);
+
+impl Unpacked {
+    fn of(id: &str, data: &[u8]) -> Result<Unpacked> {
+        // A program has one case at a time.
+        let own = format!("lean-web-h264-{}-{}", std::process::id(), id.replace('/', "-"));
+        let own = Unpacked(std::env::temp_dir().join(own));
+        std::fs::write(&own.0, data).context("writing a stream")?;
+        Ok(own)
+    }
+}
 
 impl Drop for Unpacked {
     fn drop(&mut self) {
@@ -265,6 +439,69 @@ mod tests {
         assert!(of("Wool_A", &["a.264", "a.yuv", "b.yuv"]).is_err());
         let three = of(OF_THREE, &["x/a.264", "x/b.264patched", "x/b.yuv"]).unwrap();
         assert_eq!(three, [("x/a.264".into(), None), ("x/b.264patched".into(), Some("x/b.yuv".into()))]);
+    }
+
+    /// spec 068 FR19: what a stream has is counted alike, each number by its name, before any limit is held to it; and what it does not keep to is held to what other programs say, place by place, in
+    /// both directions. A list with a line that says nothing is none.
+    #[test]
+    fn streams_are_held_to_what_others_say() {
+        let count = |own: Json, others: Json| {
+            let answer = json!({ "counted": own, "broken": ["A.3.3/8"], "ended": "done" });
+            held(&answer, &json!({ "counted": others, "broken": ["A.3.3/8"] })).why
+        };
+        assert_eq!(count(json!({ "bits": 7, "slices": 2 }), json!({ "slices": 2, "bits": 7 })), "");
+        assert_eq!(
+            count(json!({ "bits": 7, "slices": 2 }), json!({ "slices": 3, "bits": 7 })),
+            "counts other slices"
+        );
+        assert_eq!(count(json!({ "bits": 7 }), json!({ "slices": 2 })), "counts other bits and slices");
+        let list = "# What others count.\nstream bits slices\nWool_A 7 2\nWool_B 9 -1\n";
+        let all = counted(list).unwrap();
+        assert_eq!(
+            (&all["Wool_A"], &all["Wool_B"]["slices"]),
+            (&json!({ "bits": 7, "slices": 2 }), &json!(-1))
+        );
+        assert!(counted(&format!("{list}Wool_B 9 -1\n")).is_err(), "a stream twice");
+        assert!(counted("stream bits slices\nWool_A 7\n").is_err(), "a number less");
+        let why = |own: &[&str], others: &[&str]| {
+            let answer = json!({ "counted": {}, "broken": own, "ended": "done" });
+            held(&answer, &json!({ "counted": {}, "broken": others })).why
+        };
+        assert_eq!(why(&[], &[]), "");
+        assert_eq!(why(&["A.3.3/7", "B.1.2/8"], &["B.1.2/8", "A.3.3/7"]), "");
+        assert_eq!(why(&["A.3.3/7"], &[]), "does not keep to A.3.3/7, and by the others it does");
+        assert_eq!(
+            why(&["A.3.3/8"], &["A.3.3/7", "A.3.3/8"]),
+            "keeps to A.3.3/7, and by the others it does not"
+        );
+        assert_eq!(
+            held(&json!({ "counted": {}, "broken": [], "ended": "error.undefined.lid" }), &json!({})).why,
+            "ends with error.undefined.lid"
+        );
+        assert_eq!(held(&json!({}), &json!({})).why, "no answer");
+        let list = "# What others say.\nWool_A A.3.2/14,15: 28 vectors, 16 are the most\nWool_A B.1.2/8: 29 pictures\n";
+        assert_eq!(broken(list).unwrap()["Wool_A"], BTreeSet::from(["A.3.2/14,15".into(), "B.1.2/8".into()]));
+        assert!(broken(&format!("{list}{}", list.lines().last().unwrap())).is_err(), "a place twice");
+        assert!(broken("Wool_A A.3.2/14\n").is_err(), "no number stands against it");
+    }
+
+    /// spec 068 FR19: a case for the profiles is asked once for each, and one that is not there yet has to give something else than the text (spec 004 FR20).
+    #[test]
+    fn a_stream_has_what_each_profile_gives() {
+        let text = "# not yet: jm\n# A stream.\n\nh264 00000127\n\nstandard:\ndone ab\njm:\ndone cd\n";
+        let all = of_given("x", &Given::read(text).unwrap()).unwrap();
+        let why = |sum: Json| -> Vec<String> {
+            all.iter().map(|case| as_given(&json!({ "md5": sum }), &case.expected).why).collect()
+        };
+        let ids: Vec<&str> = all.iter().map(|case| &*case.id).collect();
+        assert_eq!(ids, ["profiles/x/jm", "profiles/x/standard"]);
+        assert_eq!(all[0].request, json!({ "pictures": "h264", "stream": "00000127" }));
+        assert_eq!(why(json!("ab")), ["", ""]);
+        assert_eq!(why(json!("cd")), ["does what is said not to be there yet", "other samples"]);
+        assert_eq!(why(json!("ef")), ["", "other samples"]);
+        assert_eq!(why(Json::Null), ["no pictures"; 2]);
+        let other = Given::read(&text.replace("# not yet: jm\n", "")).unwrap();
+        assert!(of_given("x", &other).is_err(), "nobody is there that does as JM does");
     }
 
     /// spec 068 FR19: each picture is held to the samples at its place, and a stream with more or fewer is told from one with others.

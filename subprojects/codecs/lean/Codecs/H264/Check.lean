@@ -20,8 +20,8 @@ open Notation
 def checkedLinked : Except String Linked := checked.link
 
 /-- The same program, which goes on behind each condition that does not hold and notes it, with the places of its conditions by their numbers. -/
-def collectingLinked (isOut : String → Bool := fun _ => false) : Except String (Linked × Array String) := do
-  let (program, places) := (checked.without isOut).collecting
+def collectingLinked (besides : Program → Program := id) : Except String (Linked × Array String) := do
+  let (program, places) := (besides checked).collecting
   return (← program.link, places)
 
 /-- Whether a condition belongs to the profile or the level of a stream (§A). -/

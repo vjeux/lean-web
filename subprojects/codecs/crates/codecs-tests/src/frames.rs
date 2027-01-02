@@ -97,7 +97,7 @@ impl Suite for Frames {
 }
 
 /// The files of a directory with this ending, by their names without it.
-fn files(directory: &Path, ending: &str) -> Result<Vec<(String, String)>> {
+pub fn files(directory: &Path, ending: &str) -> Result<Vec<(String, String)>> {
     let mut all = Vec::new();
     for entry in std::fs::read_dir(directory).with_context(|| format!("reading {}", directory.display()))? {
         let path = entry?.path();

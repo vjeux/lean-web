@@ -8,15 +8,18 @@
 #   <test> [<modes>], or only the name of a case that has none
 #   <directory>/ (<all its runs> runs)
 #
+# What the cycle cuts short is listed as release or <status>-release when somebody has seen how it ends
+# with the release's budget, and as named or <status>-named with its limit in tests/long-runs.toml:
+# `--budget release --update` writes these lines (spec 001 FR10).
+#
 # What explains a run is a page of this repository, a requirement, or `after <version>` for a test
 # of what came after that version (spec 004 FR16). It is written by hand, and stays as long as the
 # run says the same.
 
 run itu
+run profiles
 
-timeout: out of time
-  itu/FREH10-1
-  itu/FREH10-2
+release: passes with the release's budget, and not with the cycle's
   itu/PPCV444I1_2008
   itu/PPCV444I2_2008
   itu/PPCV444I3_2008
@@ -28,3 +31,7 @@ timeout: out of time
   itu/PPH444P3_2008
   itu/PPH444P4_2008
   itu/PPH444P5_2008
+
+timeout: out of time
+  itu/FREH10-1
+  itu/FREH10-2

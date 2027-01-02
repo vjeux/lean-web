@@ -2837,7 +2837,7 @@ The reference is ITU-T H.264, edition of June 2026. It may not be quoted here, s
 - **Why**: streams of ITU's conformance suite are beyond theirs, and the ITU says what they look like.
 - **Who does so**: FFmpeg 9.1 and the JM reference software 19.1, run on Jan 1 2027.
 - **Approval**: vjeux's rule of Jan 1 2027, 23:24 Paris, for what all agree on against the text; for streams the decoders take the place of the browsers, as the coordinator said with it.
-- **Tests**: the suite `codecs/h264`, whose streams are all shown; the suite `codecs/examples` with `h264/A.3.2/19`, `h264/A.3.3/7` and `h264/A.3.3/8`.
+- **Tests**: the suite `codecs/h264`, whose streams are all shown; the suite `codecs/held`, which has what each of them is beyond; the suite `codecs/examples` with `h264/A.3.2/19`, `h264/A.3.3/7` and `h264/A.3.3/8`.
 
 ### A message that says another size than it has changes no picture (H.264 §7.4.2.3.1)
 
@@ -2855,7 +2855,7 @@ The reference is ITU-T H.264, edition of June 2026. It may not be quoted here, s
 - **Why**: a stream of ITU's conformance suite has more in 8 of its 10 pictures, and another one in 2 of 28. The ITU says what those of the first look like.
 - **Who does so**: FFmpeg 9.1 and the JM reference software 19.1, run on Jan 1 2027.
 - **Approval**: vjeux's rule of Jan 1 2027, 23:24 Paris, for what all agree on against the text; for streams the decoders take the place of the browsers, as the coordinator said with it.
-- **Tests**: `decoders_show_pictures_with_many_decisions`; the suite `codecs/h264` with the streams `HCAFR4_HHI_A` and `PPH444P9_Mitsubishi_A`.
+- **Tests**: `decoders_show_pictures_with_many_decisions`; the suites `codecs/h264` and `codecs/held` with the streams `HCAFR4_HHI_A` and `PPH444P9_Mitsubishi_A`.
 
 ### A decoder does not ask how large a picture is that nobody spoke of (H.264 §E.2.1)
 

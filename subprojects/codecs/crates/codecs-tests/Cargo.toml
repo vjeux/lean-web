@@ -70,7 +70,9 @@ megabytes = 8192
 [package.metadata.suites.h264]
 runner = "lean-web-codecs"
 inputs = ["h264-conformance"]
+reads = ["tests/profiles/h264/"]
 landing = [
+  "profiles",
   "itu/BASQP1_Sony_C",
   "itu/CABA1_SVA_B",
   "itu/CANL1_SVA_B",
@@ -78,6 +80,22 @@ landing = [
   "itu/SVA_BA1_B",
 ]
 seconds = 3600
+release = 43200
+megabytes = 4096
+
+# Whether each of these streams keeps to all that the text asks of a stream, held to the numbers of the JM reference software: somebody else's program, and no suite of the ITU's. A decoder that asks everything
+# takes as long as one of `h264`, and the cycle has both: so it waits here a quarter as long, and the longer ones run before a release.
+[package.metadata.suites.held]
+runner = "lean-web-codecs"
+inputs = ["h264-conformance"]
+landing = [
+  "itu/BASQP1_Sony_C",
+  "itu/CABA1_SVA_B",
+  "itu/SVA_BA1_B",
+  "itu/SVA_NL1_B",
+]
+seconds = 900
+release = 43200
 megabytes = 4096
 
 # The same for VP8, frame by frame.

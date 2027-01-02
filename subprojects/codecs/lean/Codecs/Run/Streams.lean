@@ -2,6 +2,7 @@ import Codecs.Av1.Tiles
 import Codecs.H264.Check
 import Codecs.H264.Color
 import Codecs.H264.Held
+import Codecs.Run.Counted
 import Codecs.Vp8.Decode
 import Codecs.Vp9.Decode
 import Crypto.Hash.Function
@@ -207,15 +208,21 @@ def ofPictures (name : String) (request : Json) : Except String Json := do
   if name == "h264" then H264.answer (← H264.unitsOf request) seed else return unsupported name
 
 /-- The answer to `{"held": "h264", …}`, with a stream or its units as for pictures: whether it keeps to everything that its text asks of it, and what its own profile and level have
-(§A), or the place of the first thing that it does not. `"without"` has places that are not asked, and with `"all"` it is every place that the stream does not keep to. -/
-def ofHeld (name : String) (request : Json) : Except String Json := do
+(§A), or the place of the first thing that it does not. `"without"` has places that are not asked, and with `"all"` it is every place that the stream does not keep to. The stream can also be what a
+file has (`"of"`, as for `ofFile`). With `"counted"` in the place of `"all"` the numbers that limits are about come, too (`H264.countedBy`). -/
+def ofHeld (name : String) (request : Json) (file : Option ByteArray := none) : Except String Json := do
   if name != "h264" then return unsupported name
-  let stream ← if (request.field? "units").isSome then pure none else some <$> request.get "stream" Json.hex?
+  let (all, stream) ← match file with
+    | some own => pure (Codecs.H264.units own, some own)
+    | none => pure (← H264.unitsOf request, ← if (request.field? "units").isSome then pure none else some <$> request.get "stream" Json.hex?)
+  if (request.field? "counted").isSome then
+    let (places, l, left, ended) ← Codecs.H264.brokenWith H264.counting all stream
+    return .obj [("broken", .arr (places.map .str)), ("counted", .obj ((H264.countedBy l left).map fun (name, n) => (name, .num n))), ("ended", .str (ending H264.nameOf ended))]
   if (request.field? "all").isSome then
-    let (places, ended) ← Codecs.H264.brokenBy (← H264.unitsOf request) stream
+    let (places, ended) ← Codecs.H264.brokenBy all stream
     return .obj [("broken", .arr (places.map .str)), ("ended", .str (ending H264.nameOf ended))]
   let without := ((request.field? "without").bind (·.arr?)).elim [] fun all => all.filterMap (·.str?)
-  let (count, ended) := Codecs.H264.held (← Codecs.H264.checkedLinked) (← H264.unitsOf request) stream without.contains
+  let (count, ended) := Codecs.H264.held (← Codecs.H264.checkedLinked) all stream without.contains
   return .obj [if ended = .done && count > 0 then ("kept", .bool true) else ("error", .str (if ended = .done then "no picture" else ending H264.nameOf ended))]
 
 /-- What the samples behind the last sequence of some headers mean (H.264 §E.2.1): their depths, and the numbers that say how they came of light, whether they are written there or inferred. -/

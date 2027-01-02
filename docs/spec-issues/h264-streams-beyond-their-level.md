@@ -20,7 +20,7 @@
 
 The four last ones have their three planes coded apart. Those are one picture, whose bytes count together, and its macroblocks are those of one plane and have no chroma (§6.2, unit 58; §6.3, unit 11; §7.4.3, unit 64), so that such a picture may have a third of the bytes of one whose planes are coded together.
 
-**How we know.** We measured it with the JM reference software 19.1, run on Jan 1 and 2 2027 with one line of output for each macroblock (its type, its vectors, its bits) and one for each picture (its bytes), and held these numbers to the tables of the text.
+**How we know.** We counted it with the JM reference software 19.1, run on Jan 2 2027 with one line of output for each macroblock (its type, its vectors, its bits) and one for each picture (its bytes, its decisions), and held these numbers to the tables of the text. `h264-counted.txt` and `h264-held.txt` of `codecs-tests` have them, and the suite `codecs/held` holds `Codecs.H264.brokenBy` to both: first the counts as they are, then the places.
 
 **What decoders do.** FFmpeg 9.1 and the JM reference software 19.1, run on Jan 1 2027, show the pictures of all of them. No sample depends on a limit.
 
