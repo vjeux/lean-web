@@ -364,6 +364,14 @@ void Keys() {
   N(key != nullptr);
   if (key != nullptr) N(X509_PUBKEY_set(&information, key));
   End();
+  // Without an identifier a curve is written by its numbers, as ECParameters (RFC 3279, 2.3.5).
+  unsigned char* octets = nullptr;
+  const int written = i2d_X509_PUBKEY(information, &octets);
+  N(written);
+  if (written > 0) Bytes(octets, written);
+  Line();
+  OPENSSL_free(octets);
+  End();
   X509_PUBKEY_free(information);
   EVP_PKEY_free(key);
   const char* const algorithm = "304106092a864886f70d01010a3034a00f300d06096086480165030402010500a11c301a06092a864886f70d010108300d06096086480165030402010500a203020120";
