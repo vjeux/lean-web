@@ -249,3 +249,14 @@ cac066066c34d560: 217 of 224 passed
   RBNF_Syntax_Rule_Set/table-3/4 fail: {"texts":[null]}, and the text has {"texts":["nought point two five"]}
   RBNF_Syntax_Rule_Set/prose-15/1 fail: {"texts":[null]}, and the text has {"texts":["one"]}
   RBNF_Syntax_Rule_Set/prose-15/2 fail: {"texts":[null]}, and the text has {"texts":[" one"]}
+
+78032e228e843760: 8 of 15 passed
+  RBNF_Syntax_Rule_Set/table-1/9 RBNF_Syntax_Rule_Set/prose-9/3 RBNF_Syntax_Rule_Set/prose-9/4 RBNF_Syntax_Rule_Set/table-2/11 RBNF_Syntax_Rule_Set/table-3/5
+  RBNF_Syntax_Rule_Set/table-3/6 Collapsing_Number_Ranges/2/item-2/3 Range_Pattern_Processing/2/item-1/4
+  RBNF_Syntax_Rule_Set/table-1/10 fail: {"texts":["one third","one third"]}, and the text has {"texts":["one third","2 thirds"]}
+  RBNF_Syntax_Rule_Set/table-2/10 fail: {"texts":["two","two"]}, and the text has {"texts":["2 point five","2"]}
+  Collapsing_Number_Ranges/2/intro/3 fail: {"text":"-5 EUR – 3 EUR"}, and the text has {"text":"-5–3 EUR"}
+  Collapsing_Number_Ranges/2/intro/4 fail: {"text":"-CA$5–3"}, and the text has {"text":"-CA$5 – -CA$3"}
+  Collapsing_Number_Ranges/2/item-1/3 fail: {"text":"3–5 million"}, and the text has {"text":"3 million – 5 million"}
+  Collapsing_Number_Ranges/2/item-3/4 fail: {"text":"2–5M EUR"}, and the text has {"text":"2M – 5M EUR"}
+  Collapsing_Number_Ranges/2/item-3/5 fail: {"text":"2K EUR – 5M EUR"}, and the text has {"text":"2K – 5M EUR"}
