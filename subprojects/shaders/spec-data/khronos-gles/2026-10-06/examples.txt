@@ -8718,7 +8718,7 @@ GLSL_ES_3.00,_10.1/3
   {"ask":"compile","stage":"fragment","source":["#version 300 es\n#extension GL_NOBODY_has_this : require\nvoid main(){}"]}
     text {"error":"refused"}
   {"ask":"compile","stage":"fragment","source":["#version 300 es\n#extension GL_NOBODY_has_this : enable\nvoid main(){}"]}
-    text {"compiles":true}
+    text {"compiles":true,"warnings":1}
   {"ask":"compile","stage":"fragment","source":["#version 300 es\n#extension all : require\nvoid main(){}"]}
     text {"error":"refused"}
     chromium {"error":"refused"}
@@ -9360,10 +9360,12 @@ GLSL_ES_3.00,_12.4/4
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=intBitsToFloat(0x40490000)==3.25?1:0;}"]}
     text {"out":[0]}
 GLSL_ES_3.00,_12.4/9
-  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){float z=0.0;float a=4.0/z;float b=-4.0/z;o=isinf(a)&&isinf(b)&&a>1.0&&b<1.0?1:0;}"]}
+  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){float z=0.0;float a=4.0/z;float b=-4.0e38*2.0;o=isinf(a)&&isinf(b)&&a>1.0&&b<1.0?1:0;}"]}
     text {"out":[1]}
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){float z=2.0;float a=4.0/z;o=isinf(a)?1:0;}"]}
     text {"out":[0]}
+  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){float z=0.0;float b=-4.0/z;o=b<1.0?1:0;}"]}
+    text {"open":[0],"out":[1]}
 GLSL_ES_3.00,_12.4/10
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){float z=0.0;o=isnan(z/z)?1:0;}"]}
     text {"open":[0],"out":[1]}
@@ -9528,6 +9530,12 @@ GLSL_ES_3.00,_12.12/16
     text {"error":"refused"}
   {"ask":"compile","stage":"fragment","source":["#version 300 es\nprecision highp float;precision highp int;int cosine(int a){return a;} void main(){}"]}
     text {"compiles":true}
+  {"ask":"compile","stage":"fragment","source":["#version 300 es\nprecision highp float;precision highp int;float texture(float a){return a;} void main(){}"]}
+    text {"error":"refused"}
+  {"ask":"compile","stage":"fragment","source":["#version 300 es\nprecision highp float;precision highp int;float mix(float a,float b,float c){return a;} void main(){}"]}
+    text {"error":"refused"}
+  {"ask":"compile","stage":"fragment","source":["#version 300 es\nprecision highp float;precision highp int;float textureProj(float a){return a;} void main(){}"]}
+    text {"error":"refused"}
 GLSL_ES_3.00,_12.13/5
   {"ask":"compile","stage":"fragment","source":["#version 300 es\nprecision highp float;precision highp int;float cos(){return 1.0;} void main(){}"]}
     text {"error":"refused"}
@@ -9639,12 +9647,12 @@ GLSL_ES_3.00,_12.21/15
     chromium {"links":true}
 GLSL_ES_3.00,_12.21/16 none: which uniforms fit is left to each implementation
 GLSL_ES_3.00,_12.21/21
-  {"ask":"link","vertex":["#version 300 es\nprecision highp float;precision highp int;out vec2 a[14];void main(){a[1]=vec2(1.0);gl_Position=vec4(1.0);}"],"fragment":["#version 300 es\nprecision highp float;precision highp int;in vec2 a[14];out vec2 o;void main(){o=a[2]+gl_PointCoord+gl_FragCoord.xy;if(gl_FrontFacing)discard;}"]}
+  {"ask":"link","vertex":["#version 300 es\nprecision highp float;precision highp int;out vec2 a[12];void main(){a[1]=vec2(1.0);gl_Position=vec4(1.0);}"],"fragment":["#version 300 es\nprecision highp float;precision highp int;in vec2 a[12];out vec2 o;void main(){o=a[2]+gl_PointCoord+gl_FragCoord.xy;if(gl_FrontFacing)discard;}"]}
     text {"links":true}
   {"ask":"link","vertex":["#version 300 es\nprecision highp float;precision highp int;out vec2 a[140];void main(){a[1]=vec2(1.0);gl_Position=vec4(1.0);}"],"fragment":["#version 300 es\nprecision highp float;precision highp int;in vec2 a[140];out vec2 o;void main(){o=a[2]+gl_PointCoord+gl_FragCoord.xy;}"]}
     text {"error":"refused"}
 GLSL_ES_3.00,_12.21/25
-  {"ask":"link","vertex":["#version 300 es\nprecision highp float;precision highp int;out vec4 a[15];void main(){a[1]=vec4(1.0);gl_Position=vec4(1.0);}"],"fragment":["#version 300 es\nprecision highp float;precision highp int;in vec4 a[15];out vec4 o;void main(){o=a[2]+gl_FragCoord;}"]}
+  {"ask":"link","vertex":["#version 300 es\nprecision highp float;precision highp int;out mat4 a[3];out vec4 b[2];void main(){a[1]=mat4(1.0);b[1]=vec4(1.0);gl_Position=vec4(1.0);}"],"fragment":["#version 300 es\nprecision highp float;precision highp int;in mat4 a[3];in vec4 b[2];out vec4 o;void main(){o=a[2][1]+b[1]+gl_FragCoord;}"]}
     text {"links":true}
   {"ask":"link","vertex":["#version 300 es\nprecision highp float;precision highp int;out vec4 a[150];void main(){a[1]=vec4(1.0);gl_Position=vec4(1.0);}"],"fragment":["#version 300 es\nprecision highp float;precision highp int;in vec4 a[150];out vec4 o;void main(){o=a[2]+gl_FragCoord;}"]}
     text {"error":"refused"}
@@ -9888,6 +9896,8 @@ GLSL_ES_3.00,_12.43/7
   {"ask":"compile","stage":"fragment","source":["#version 300 es\nprecision highp float;precision highp int;const int a=(2,3); void main(){}"]}
     text {"error":"refused"}
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){int a=(2,3);o=a;}"]}
+    text {"out":[3]}
+  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;int a=(2,3);void main(){o=a;}"]}
     text {"out":[3]}
 GLSL_ES_3.00,_12.44/17
   {"ask":"compile","stage":"fragment","source":["#version\t300 \t  es\t\nvoid main(){}"]}
