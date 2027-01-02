@@ -33,10 +33,8 @@ steps = [
     # None of these is whole without the others: DOM declares the members of XPath's and XSLT's interfaces, whose steps are in those two texts, the body of a Fetch is a stream, a
     # `BroadcastChannel` finds the others by the keys of Storage (HTML §9.5), `click()` and the focus fire the events of UI Events and Pointer Events (HTML §6.5, §6.6), each of which has a time of
     # High Resolution Time, and their tasks run in HTML's event loop (Jan 1 2027). Of HTML the window, the event loop, timers, messages, events of the user and the focus are written here, and all
-    # else by parser.
-    ["dom", "fetch", "hr-time", "pointerevents", "referrer-policy", "storage", "streams", "uievents", "xpath-1", "xslt-1", "Web platform: html"],
-    # Without HTML, which stands above and with parser.
-    "Web platform: *",
+    # else by parser. The small texts of this subsystem stand here too (Jan 2 2027): HTML, Fetch and DOM call their steps, and they can't be handed over while HTML alone holds this step open.
+    ["dom", "fetch", "hr-time", "pointerevents", "referrer-policy", "storage", "streams", "uievents", "xpath-1", "xslt-1", "Web platform: html", "Web platform: *"],
 ]
 
 [wasm]
