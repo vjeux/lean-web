@@ -12,15 +12,19 @@ pub mod engine;
 pub mod prims;
 pub mod tree;
 pub mod value;
+pub mod view;
 pub mod walk;
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Mutex, RwLock, mpsc};
 
 pub use engine::Doubt;
 pub use engine::{Algorithm, World};
-use engine::{Body, Engine, Finding, Key, Past};
+use engine::{Body, Engine, Finding, LIMITS, Limits, Past};
 use tree::{Mode, Ty};
 use value::{ABSENT, Name, Ref, Value};
+use view::{Done, Own};
 
 /// Something that stops, with the algorithm that it is in, and the algorithms that come there.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -80,18 +84,17 @@ fn text_of(world: &World, whose: &str, field: Name, reader: Name) -> Name {
 
 /// Follow the steps of all texts, and say where they stop.
 pub fn found(world: &World) -> Vec<Found> {
-    report(&mut followed(world, Past::Everything))
+    report(&followed(world, Past::Everything))
 }
 
 /// The algorithms that no run gets through, for a step that stops it or one in what they call. A slot of a text that nobody has written holds none up.
 pub fn never_through(world: &World) -> BTreeSet<Name> {
-    let mut engine = followed(world, Past::WhatWaits);
-    engine.running = 0;
+    let engine = followed(world, Past::WhatWaits);
     let (mut all, mut through) = (BTreeSet::new(), BTreeSet::new());
     for id in engine.ids_reached() {
         if let Body::Algorithm(name) = engine.contexts[id as usize].body {
             all.insert(name);
-            if !engine.read(Key::Return(id)).is_none() {
+            if !engine.returned(id).is_none() {
                 through.insert(name);
             }
         }
@@ -101,8 +104,7 @@ pub fn never_through(world: &World) -> BTreeSet<Name> {
 
 /// What an algorithm gets and gives, in each of its contexts: a line for each.
 pub fn values(world: &World, algorithm: &str) -> Vec<String> {
-    let mut engine = followed(world, Past::Everything);
-    engine.running = 0;
+    let engine = followed(world, Past::Everything);
     let mut out = Vec::new();
     for (id, by) in engine.reached() {
         if engine.owner(id) != algorithm {
@@ -112,7 +114,7 @@ pub fn values(world: &World, algorithm: &str) -> Vec<String> {
             if matches!(engine.contexts[id as usize].body, Body::Closure(_)) { "a closure in " } else { "" };
         let args: Vec<String> =
             engine.contexts[id as usize].args.iter().map(|arg| engine.show(arg, 0)).collect();
-        let returned = engine.read(Key::Return(id));
+        let returned = engine.returned(id);
         let by: BTreeSet<Name> = by.iter().map(|caller| engine.owner(*caller)).collect();
         let by: Vec<Name> = by.into_iter().take(4).collect();
         out.push(format!(
@@ -126,7 +128,12 @@ pub fn values(world: &World, algorithm: &str) -> Vec<String> {
 }
 
 fn followed(world: &World, past: Past) -> Engine<'_> {
-    let mut engine = Engine::new(world);
+    followed_by(world, past, LIMITS, Beside::all())
+}
+
+/// The same with other limits, and beside each other in another way.
+fn followed_by(world: &World, past: Past, limits: Limits, how: Beside) -> Engine<'_> {
+    let mut engine = Engine::new(world, limits);
     for (name, algorithm) in &world.algorithms {
         if !algorithm.given.iter().any(Option::is_some) {
             continue;
@@ -134,7 +141,10 @@ fn followed(world: &World, past: Past) -> Engine<'_> {
         let modes = algorithm.params.iter().map(|(_, mode)| *mode);
         let args: Vec<Value> = modes
             .zip(&algorithm.given)
-            .map(|(mode, ty)| ty.as_ref().map_or_else(|| anything(mode), |ty| engine.of_type(ty)))
+            .map(|(mode, ty)| match ty {
+                Some(ty) => engine.outside(|view| view.of_type(ty)),
+                None => anything(mode),
+            })
             .collect();
         // No object is of a mixin alone: the steps of its members run for one of each interface that includes it, and each of these has to have the slots.
         let includes = |one: &Ref| match one {
@@ -150,8 +160,7 @@ fn followed(world: &World, past: Past) -> Engine<'_> {
             all.extend(hosts.iter().map(of));
         }
         for args in all {
-            let first = engine.of_algorithm(name, args);
-            engine.contexts[first as usize].is_first = true;
+            runs_first(&mut engine, name, args);
         }
     }
     // What no step calls is called by somebody else, with whatever it is; first what nothing of the rest calls either.
@@ -175,7 +184,7 @@ fn followed(world: &World, past: Past) -> Engine<'_> {
             call_with_anything(&mut engine, name);
         }
     }
-    settle(&mut engine, past);
+    settle(&mut engine, past, how);
     // And what only stands behind a condition that is never so.
     loop {
         let known: BTreeSet<Name> = engine
@@ -193,7 +202,7 @@ fn followed(world: &World, past: Past) -> Engine<'_> {
             break;
         }
         next.iter().for_each(|name| call_with_anything(&mut engine, name));
-        settle(&mut engine, past);
+        settle(&mut engine, past, how);
     }
     // And a closure that no step runs is run by somebody else as well.
     loop {
@@ -210,11 +219,11 @@ fn followed(world: &World, past: Past) -> Engine<'_> {
         for place in left {
             let Some((closure, ..)) = engine.places[place as usize].closure.clone() else { continue };
             let args = closure.params.iter().map(|(_, mode)| anything(*mode)).collect();
-            let context = engine.of_closure(place, args);
+            let context = engine.outside(|view| view.of_closure(place, args));
             let maker = engine.places[place as usize].maker;
             engine.let_go.entry(maker).or_default().insert(context);
         }
-        settle(&mut engine, past);
+        settle(&mut engine, past, how);
     }
     engine
 }
@@ -229,20 +238,140 @@ fn first_of(left: &BTreeSet<Name>, asks: &BTreeMap<Name, BTreeSet<Name>>) -> Vec
 
 fn call_with_anything(engine: &mut Engine, name: Name) {
     let args = engine.world.algorithms[name].params.iter().map(|(_, mode)| anything(*mode)).collect();
-    let first = engine.of_algorithm(name, args);
+    runs_first(engine, name, args);
+}
+
+/// Somebody else than a step runs an algorithm.
+fn runs_first(engine: &mut Engine, name: Name, args: Vec<Value>) {
+    let first = engine.outside(|view| view.of_algorithm(name, args));
     engine.contexts[first as usize].is_first = true;
 }
 
+/// How contexts are followed beside each other.
+#[derive(Clone, Copy, Debug)]
+pub struct Beside {
+    /// By so many threads. With more than 24 the time goes to waiting for each other.
+    pub threads: usize,
+    /// So many contexts: with more, more of them read what one in front of them changes (4 of 100 with 256, and 7 with 1,024).
+    pub most: usize,
+    /// Fewer than these are followed one after the other, for they are not worth a thread each.
+    pub few: usize,
+}
+
+impl Beside {
+    fn all() -> Beside {
+        Beside { threads: processors::share().min(24), most: 512, few: 32 }
+    }
+}
+
+/// So many threads look for those that have to be followed again, and follow them: on average they are three, and the first one is taken next.
+const AGAIN: usize = 6;
+
 /// Follow what waits until nothing comes to anything any more.
-fn settle(engine: &mut Engine, past: Past) {
+fn settle(engine: &mut Engine, past: Past, how: Beside) {
+    let mut own = Own::default();
     loop {
-        while let Some(context) = engine.next() {
-            walk::follow(engine, context);
+        loop {
+            if how.threads > 1 && engine.first(how.few).len() == how.few {
+                many(engine, how);
+            }
+            let Some(context) = engine.leaves() else { break };
+            let done = walk::follow(engine, context, &mut own);
+            engine.take(context, done);
         }
         if !engine.open(past) {
             break;
         }
     }
+}
+
+/// Says that a thread is through with what it was woken for, also when it panics: whoever waits for it would wait for ever.
+struct Busy<'a>(&'a AtomicUsize);
+
+impl Drop for Busy<'_> {
+    fn drop(&mut self) {
+        self.0.fetch_sub(1, Ordering::Release);
+    }
+}
+
+/// Follow what waits beside each other, until there are few. The first ones are followed as if all others stood still, and what came of it is taken one after the other, in the order in which they waited. Where one has
+/// read something that one in front of it has changed, it is followed again, beside all others behind it that have; then it goes on from there. So each is taken as it is at its own place, and the end is the same as if one had been
+/// followed after the other (`view`).
+fn many(engine: &mut Engine, Beside { threads, most, few }: Beside) {
+    const FINE: &str = "no thread panicked";
+    let (next, busy) = (AtomicUsize::new(0), AtomicUsize::new(0));
+    // The engine, and the contexts that are followed.
+    let shared = RwLock::new((engine, Vec::<u32>::new()));
+    let done: Vec<Mutex<Option<Done>>> = (0..most).map(|_| Mutex::new(None)).collect();
+    let work = |own: &mut Own| {
+        let shared = shared.read().expect(FINE);
+        let (engine, batch) = &*shared;
+        while let at = next.fetch_add(1, Ordering::Relaxed)
+            && let Some(context) = batch.get(at)
+        {
+            let mut done = done[at].lock().expect(FINE);
+            if !done.as_ref().is_some_and(|one| engine.is_as_it_was(one)) {
+                *done = Some(walk::follow(engine, *context, own));
+            }
+        }
+    };
+    std::thread::scope(|scope| {
+        let spawn = |_| {
+            let (wakes, woken) = mpsc::channel::<()>();
+            scope.spawn(|| {
+                let mut own = Own::default();
+                for () in woken {
+                    let _busy = Busy(&busy);
+                    work(&mut own);
+                }
+            });
+            wakes
+        };
+        let crew: Vec<mpsc::Sender<()>> = (1..threads).map(spawn).collect();
+        let mut own = Own::default();
+        loop {
+            let len = {
+                let mut shared = shared.write().expect(FINE);
+                shared.1 = shared.0.first(most);
+                shared.0.begin();
+                shared.1.len()
+            };
+            if len < few {
+                break;
+            }
+            let mut from = 0;
+            while from < len {
+                next.store(from, Ordering::Relaxed);
+                let most = if from == 0 { threads } else { AGAIN };
+                for one in crew.iter().take((len - from).min(most) - 1) {
+                    busy.fetch_add(1, Ordering::Relaxed);
+                    if one.send(()).is_err() {
+                        busy.fetch_sub(1, Ordering::Relaxed);
+                    }
+                }
+                work(&mut own);
+                // It takes less than sleeping does, if nobody else needs the processor.
+                let mut spins = 0;
+                while busy.load(Ordering::Acquire) > 0 {
+                    spins += 1;
+                    if spins < 1000 { std::hint::spin_loop() } else { std::thread::yield_now() }
+                }
+                let mut shared = shared.write().expect(FINE);
+                let (engine, batch) = &mut *shared;
+                #[cfg(test)]
+                {
+                    engine.again += usize::from(from > 0);
+                }
+                while from < len
+                    && let Some(one) = done[from].lock().expect(FINE).take_if(|one| engine.is_as_it_was(one))
+                {
+                    engine.leaves();
+                    engine.take(batch[from], one);
+                    from += 1;
+                }
+            }
+        }
+    });
 }
 
 /// What tells a step that surely stops from one that only looks so: “if _A_ is a doctype, then return whether _A_'s and _B_'s names are equal” with a _B_ that is known to be no doctype stops only
@@ -257,7 +386,7 @@ impl Sure {
     fn of(engine: &Engine, reached: &BTreeMap<u32, BTreeSet<u32>>) -> Sure {
         let mut stops: HashMap<usize, usize> = HashMap::new();
         for id in reached.keys() {
-            let own = &engine.contexts[*id as usize];
+            let own = &engine.contexts[*id as usize].said;
             let all: BTreeSet<usize> = own
                 .findings
                 .iter()
@@ -268,7 +397,9 @@ impl Sure {
         }
         let mut comes: HashMap<usize, usize> = HashMap::new();
         for id in reached.keys() {
-            for here in engine.contexts[*id as usize].visited.iter().filter(|here| stops.contains_key(here)) {
+            for here in
+                engine.contexts[*id as usize].said.visited.iter().filter(|here| stops.contains_key(here))
+            {
                 *comes.entry(*here).or_default() += 1;
             }
         }
@@ -288,7 +419,7 @@ impl Sure {
 /// The algorithm, the step, the rule, what it is about, and in full.
 type One = (Name, Name, &'static str, String, String);
 
-fn report(engine: &mut Engine) -> Vec<Found> {
+fn report(engine: &Engine) -> Vec<Found> {
     let mut out: BTreeMap<One, BTreeSet<Name>> = BTreeMap::new();
     let mut doubts: BTreeMap<One, Doubt> = BTreeMap::new();
     let mut always: BTreeSet<One> = BTreeSet::new();
@@ -300,7 +431,7 @@ fn report(engine: &mut Engine) -> Vec<Found> {
     for (id, by) in &reached {
         let own = engine.owner(*id);
         let by: Vec<Name> = by.iter().map(|caller| engine.owner(*caller)).collect();
-        for one in &engine.contexts[*id as usize].findings {
+        for one in &engine.contexts[*id as usize].said.findings {
             let key = (own, one.at, one.rule, one.about.clone(), one.what.clone());
             // One of the contexts is enough.
             let doubt = sure.doubt(*id, one);
@@ -312,12 +443,12 @@ fn report(engine: &mut Engine) -> Vec<Found> {
             out.entry(key).or_default().extend(by.iter().copied());
             wrong.entry((own, one.at, one.rule)).or_default().insert(*id);
         }
-        for ((at, constant), (can_be, value)) in &engine.contexts[*id as usize].compared {
+        for ((at, constant), (can_be, value)) in &engine.contexts[*id as usize].said.compared {
             let all = compared.entry((own, at, constant.clone())).or_default();
             all.0 |= can_be;
             all.1.join(value);
         }
-        for (at, holds) in &engine.contexts[*id as usize].asserted {
+        for (at, holds) in &engine.contexts[*id as usize].said.asserted {
             *asserted.entry((own, at)).or_default() |= holds;
         }
     }
@@ -343,13 +474,11 @@ fn report(engine: &mut Engine) -> Vec<Found> {
         out.entry((algorithm, at, NEVER, value::in_words(constant), what)).or_default();
     }
     // What gives nothing goes on for ever, when it isn't something that it calls that does.
-    engine.running = 0;
-    let silent: BTreeSet<u32> =
-        reached.keys().copied().filter(|id| engine.read(Key::Return(*id)).is_none()).collect();
+    let silent: BTreeSet<u32> = reached.keys().copied().filter(|id| engine.returned(*id).is_none()).collect();
     let below = |from: u32| {
         let (mut seen, mut open) = (BTreeSet::new(), vec![from]);
         while let Some(next) = open.pop() {
-            let called = engine.contexts[next as usize].called.keys().filter(|one| silent.contains(one));
+            let called = engine.contexts[next as usize].said.called.keys().filter(|one| silent.contains(one));
             open.extend(called.filter(|one| seen.insert(**one)));
         }
         seen
@@ -440,7 +569,7 @@ fn lacking(engine: &Engine, reached: &BTreeMap<u32, BTreeSet<u32>>, sure: &Sure)
     let mut out = Lacking::new();
     for id in reached.keys() {
         let reader = engine.owner(*id);
-        for (whose, field, one) in &engine.contexts[*id as usize].lacking {
+        for (whose, field, one) in &engine.contexts[*id as usize].said.lacking {
             // A name that no interface has is one that no run finds.
             let doubt = if engine.is_of_an_interface(field) { sure.doubt(*id, one) } else { Doubt::None };
             let is_always = sure.always.contains(&one.here);
@@ -497,4 +626,11 @@ pub fn either(one: Option<Ty>, other: Ty) -> Ty {
         }
         Some(one) => Ty::Either(vec![one, other]),
     }
+}
+
+/// All that is known when nothing comes to anything any more, as a text, and how often some were followed again: for whoever compares two ways of following.
+#[cfg(test)]
+pub fn known_of(world: &World, limits: Limits, how: Beside) -> (String, usize) {
+    let engine = followed_by(world, Past::Everything, limits, how);
+    (format!("{:#?}\n{}", report(&engine), engine.shown()), engine.again)
 }

@@ -3578,7 +3578,7 @@ fn check(library: &Library, names: &[&str], what: Show) -> Result<bool> {
     let texts: Vec<&Web> = texts.into_iter().filter(|web| library::is_transcribed(&web.data)).collect();
     // Beside each other: whoever asks for one text waits for the reading of all, and with this for no more when they ask for all.
     let read = Compared { library, words, defined, uncalled, calls, idl };
-    // Which steps no run gets past is one question about all texts together, and goes beside those about each. Every value is followed through every step for it, which takes ten times as long as all the rest: whoever writes the lists does not wait for it, for whoever compares them asks it, and `web stops lists` writes what came of it.
+    // Which steps no run gets past is one question about all texts together, and goes beside those about each. Every value is followed through every step for it, which takes longer than all the rest: whoever writes the lists does not wait for it, for whoever compares them asks it, and `web stops lists` writes what came of it.
     let held = std::thread::scope(|scope| -> Result<_> {
         let held = (what == Show::Wrong).then(|| scope.spawn(|| kinds::hold(library, &texts, false)));
         for said in library::few_at_once(&texts, |web| read.check(web, what)) {

@@ -9,7 +9,7 @@ use crate::code::Code;
 use crate::term::head;
 
 /// A type, as “_x_ is a T” asks for it.
-#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Ty {
     Any,
     /// All values of these kinds.

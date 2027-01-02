@@ -123,6 +123,7 @@ Each text at the version a version set pins (spec 003 FR7, FR12): for a WHATWG s
 | FR1 | `a_wording_reads_back` | integration, unit, review |
 | FR1 | `an_answer_that_is_never_no_is_yes` (what a text requires in boxes, and steps that it issues on another timeline) | integration, unit, review |
 | FR1 | `another_step_is_not_printed_back` | integration, unit, review |
+| FR1 | `beside_each_other_it_ends_as_one_after_the_other` | integration, unit, review |
 | FR1 | `cases_are_printed_as_they_stand` | integration, unit, review |
 | FR1 | `declarations_count_and_boxes_do_not` | integration, unit, review |
 | FR1 | `helpers_are_read_too` | integration, unit, review |
@@ -167,6 +168,7 @@ Each text at the version a version set pins (spec 003 FR7, FR12): for a WHATWG s
 | FR1 | `Web.TakesTest.the_table_is_what_the_machine_says` | integration, unit, review |
 | FR1 | `what_a_sentence_does_not_name_is_said` | integration, unit, review |
 | FR1 | `what_can_go_well_is_no_find` | integration, unit, review |
+| FR1 | `what_follows_a_world_is_in_its_number` | integration, unit, review |
 | FR1 | `what_is_given_is_what_the_machine_gives` | integration, unit, review |
 | FR1 | `what_is_new_each_time_is_a_primitive` | integration, unit, review |
 | FR1 | `what_is_passed_over_has_a_reason` | integration, unit, review |

@@ -220,6 +220,22 @@ impl Value {
         *self != before
     }
 
+    /// Whether it is the same together with another one.
+    pub fn has(&self, other: &Value) -> bool {
+        other.is_none() || self.has_all(other) || !self.clone().join(other)
+    }
+
+    /// Whether all that another one is made of is there, one by one.
+    fn has_all(&self, other: &Value) -> bool {
+        self.bits & other.bits == other.bits
+            && other.refs.iter().all(|one| self.refs.binary_search(one).is_ok())
+            && match (&self.inner, &other.inner) {
+                (_, None) => true,
+                (None, Some(_)) => false,
+                (Some(own), Some(inner)) => Arc::ptr_eq(own, inner) || own.has_all(inner),
+            }
+    }
+
     pub fn with(mut self, other: &Value) -> Value {
         self.join(other);
         self

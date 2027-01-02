@@ -4,6 +4,10 @@
 use std::collections::btree_map::Entry;
 
 use super::*;
+#[cfg(test)]
+use crate::flow::Beside;
+#[cfg(test)]
+use crate::flow::engine::Limits;
 use crate::flow::prims::{self, Taken};
 use crate::flow::tree::{self, Mode, Reader, Ty};
 use crate::flow::value::{self as kinds, Name as Interned};
@@ -408,21 +412,35 @@ impl Who {
     }
 }
 
-/// Where what stops is kept, by a number of all that the steps are followed through and of this program: that takes 90 s of one thread, and a text of which only the lists are another one is the same world.
+/// Where what stops is kept, by a number of all that the steps are followed through and of the sources that follow them: a text of which only the lists are another one is the same world, and so is any text for a program that only reads
+/// something else in another way.
 ///
-/// Measured on Jan 1 2027, for whoever thinks of following less: of the 90 s, `flow::settle` has 86, and its first round 67.6 s with 1,584,356 follows of 498,454 contexts. No context is in the worklist
-/// twice; each is followed again when a cell that it read has grown, 3.2 times on average, and 3,375 of them 20 times or more. The stacks show no spot to repair: it is spread over hashing the arguments in
-/// `of_algorithm`, copies of `Known`, inserts, and the allocator. Nor do the algorithms split: by what calls what, 7,595 of 8,152 are one connected group in 52 texts, and the rest are 509 groups of six or
-/// fewer, so following them beside each other gains nothing. To follow only what a change reaches would mean keeping the engine between runs, half a million contexts with their cells and readers, and
-/// proving that what is woken again gives what following from nothing gives; without that proof it would be a shortcut without its theorem (the coordinator, Jan 1 2027). So only the world decides here.
+/// For whoever thinks of following less (Jan 2 2027): over all texts two million walks go through 600,000 contexts, each as often as a cell that it has read grows, three times on average. The algorithms don't split: by what calls what,
+/// 7,595 of 8,152 are one connected group in 52 texts, so that no text can be followed without the others, and no answer kept by text. What did help is that few walks that wait at the same time have to do with each other
+/// (`flow::many`). To follow only what a change reaches would mean keeping the engine between runs, and proving that what is woken again gives what following from nothing gives; without that proof it would be a shortcut without its
+/// theorem (the coordinator, Jan 1 2027). So only the world decides here.
 const KEPT: &str = "target/notation/stops";
 
-/// What stops in every text, as the last time where the world and this program are the same, and followed again where they are not.
+/// The sources that say what comes of a world: those that follow its steps, and this one, which makes the lines of what they find. What makes a world of the texts is none of them, for the world itself is in the number.
+const FOLLOWS: &[(&str, &str)] = &[
+    ("flow.rs", include_str!("../flow.rs")),
+    ("flow/engine.rs", include_str!("../flow/engine.rs")),
+    ("flow/prims.rs", include_str!("../flow/prims.rs")),
+    ("flow/tree.rs", include_str!("../flow/tree.rs")),
+    ("flow/value.rs", include_str!("../flow/value.rs")),
+    ("flow/view.rs", include_str!("../flow/view.rs")),
+    ("flow/walk.rs", include_str!("../flow/walk.rs")),
+    ("flow/walk/conditions.rs", include_str!("../flow/walk/conditions.rs")),
+    ("flow/walk/known.rs", include_str!("../flow/walk/known.rs")),
+    ("web/kinds.rs", include_str!("kinds.rs")),
+];
+
+/// What stops in every text, as the last time where the world and what follows it are the same, and followed again where they are not.
 fn kept_lines(world: &World) -> Result<Lines> {
-    // What it is follows from what it is made of and the program that follows it; all of it is in maps by their keys, so it is shown in one order.
-    let own = std::env::current_exe().ok().and_then(|path| std::fs::read(path).ok()).unwrap_or_default();
-    let own: String = own.iter().map(|byte| format!("{byte:02x}")).collect();
-    let number = format!("{:016x}", asked::number_of([format!("{world:?}").as_str(), &own]));
+    // All of a world is in maps by their keys, so it is shown in one order.
+    let shown = format!("{world:?}");
+    let of_all = [shown.as_str()].into_iter().chain(FOLLOWS.iter().map(|(_, source)| *source));
+    let number = format!("{:016x}", asked::number_of(of_all));
     let path = Path::new(KEPT).join(format!("{number}.json"));
     if let Some(lines) =
         asked::is_file(&path).then(|| asked::read(&path).ok()).flatten().and_then(|text| of_json(&text))
@@ -1036,6 +1054,118 @@ mod tests {
         {
             assert_eq!(of(&(asks(condition) + infra)), [""; 0], "{condition}");
         }
+    }
+
+    /// spec 020 FR1, spec 004 FR10: contexts that are followed beside each other end where they do when one is followed after the other, to the number of every context and of every place: in programs that nobody has thought of, which call
+    /// each other in a ring, give their Records to each other and change them, with limits that they reach, so that the order decides what is told apart.
+    #[test]
+    fn beside_each_other_it_ends_as_one_after_the_other() {
+        let (mut again, mut beyond, mut sizes) = (0, 0, BTreeSet::new());
+        for seed in 1..=250 {
+            let notation = clauses(&program_of(seed));
+            let world = small(&notation, "");
+            // Where a call gives another one a new Record each time, no run is short with limits of thousands.
+            for limits in [
+                Limits { contexts: 60, from: 80 },
+                Limits { contexts: 3, from: 4 },
+                Limits { contexts: 1, from: 2 },
+            ] {
+                let one = Beside { threads: 1, most: 1, few: 1 };
+                let (alone, _) = flow::known_of(&world, limits, one);
+                sizes.insert(alone.len());
+                beyond += usize::from(limits.contexts < 4 && alone.contains("Rest("));
+                for how in [
+                    Beside { threads: 3, most: 2, few: 1 },
+                    Beside { threads: 2, most: 7, few: 2 },
+                    Beside { threads: 4, most: 512, few: 2 },
+                ] {
+                    let (beside, repeated) = flow::known_of(&world, limits, how);
+                    again += repeated;
+                    assert!(alone == beside, "{how:?} ends otherwise with {seed}:\n{notation}");
+                }
+            }
+        }
+        // Each case comes up: some are followed again, algorithms come to their limit, and the programs are of many sizes.
+        assert!(again > 500 && beyond > 150 && sizes.len() > 300, "{again} {beyond} {}", sizes.len());
+    }
+
+    /// spec 020 FR1, spec 004 FR10: what is kept goes when one of the sources that follow a world is another one: each file of `flow/` is in the number, also one that somebody adds.
+    #[test]
+    fn what_follows_a_world_is_in_its_number() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+        let mut all = vec!["flow.rs".to_string(), "web/kinds.rs".to_string()];
+        let mut open = vec![root.join("flow")];
+        while let Some(directory) = open.pop() {
+            for entry in std::fs::read_dir(directory).unwrap() {
+                let path = entry.unwrap().path();
+                match path.is_dir() {
+                    true => open.push(path),
+                    false => all.push(path.strip_prefix(&root).unwrap().display().to_string()),
+                }
+            }
+        }
+        all.sort();
+        let named: Vec<&str> = FOLLOWS.iter().map(|(name, _)| *name).collect();
+        assert_eq!(named, all);
+        for (name, source) in FOLLOWS {
+            assert_eq!(std::fs::read_to_string(root.join(name)).unwrap(), *source, "{name}");
+        }
+    }
+
+    /// A program of a few algorithms, by a number.
+    fn program_of(seed: u64) -> String {
+        let mut number = seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1;
+        let mut next = |most: usize| -> usize {
+            number = number.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+            (number >> 33) as usize % most
+        };
+        let params: Vec<usize> = (0..3 + next(4)).map(|_| next(4)).collect();
+        let mut out = Vec::new();
+        for (own, count) in params.iter().enumerate() {
+            let mut names: Vec<String> = (0..*count).map(|at| format!("x{at}")).collect();
+            let mut lines = vec![format!("A{own}({})", names.join(", "))];
+            for at in 0..2 + next(4) {
+                let mut value = |names: &[String]| -> String {
+                    let constants = ["null", "1", "2", "\"a\"", "true", "« »"];
+                    let fields = ["a", "b", "c"];
+                    match (next(5), names.len()) {
+                        (0, _) | (_, 0) => constants[next(constants.len())].to_string(),
+                        (1, len) => format!("{}.[[{}]]", names[next(len)], fields[next(3)]),
+                        (_, len) => names[next(len)].clone(),
+                    }
+                };
+                let (one, other, third) = (value(&names), value(&names), value(&names));
+                let called = next(params.len());
+                let args =
+                    [&one, &other, &third].into_iter().take(params[called]).cloned().collect::<Vec<_>>();
+                let call = format!("A{called}({})", args.join(", "));
+                let field = ["a", "b", "c"][next(3)];
+                let known = if names.is_empty() { None } else { Some(names[next(names.len())].clone()) };
+                let (line, defines) = match (next(10), known) {
+                    (0 | 1, _) => (format!("Record {{ [[a]]: {one}, [[b]]: {other} }}"), true),
+                    (2, _) => (format!("« {one}, {other} »"), true),
+                    (3 | 4, _) => (call, true),
+                    (5, Some(known)) => (format!("set {known}.[[{field}]] = {one}"), false),
+                    (6, Some(known)) => {
+                        let args = vec!["one"; params[called]].join(", ");
+                        (format!("for each one in {known} do perform A{called}({args})"), false)
+                    }
+                    (7, _) => (format!("closure(y)\n    return {call}"), true),
+                    (8, Some(known)) => (format!("{known}({one})"), true),
+                    _ => (format!("if {one} is {other} then return {third}"), false),
+                };
+                lines.push(if defines { format!("  let v{at} = {line}") } else { format!("  {line}") });
+                if defines {
+                    names.push(format!("v{at}"));
+                }
+            }
+            lines.push(match names.last() {
+                Some(name) => format!("  return {name}"),
+                None => "  return 1".to_string(),
+            });
+            out.push(lines.join("\n"));
+        }
+        out.join("\n\n")
     }
 
     /// spec 020 FR1, spec 004 FR10: what stops in every text is kept as it was followed, with who comes there and what is said, and nothing that cannot be read is taken for it.

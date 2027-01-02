@@ -373,8 +373,8 @@ pub mod takes {
     /// The counts: the reader of ECMA-262 and of the web's texts alone takes 5.5 GB, and a machine that lands asks each reader twice, where it can open everything and where it cannot, and each of the base's too
     /// when that has other ones: 30 GB for everything anew, measured on Dec 31 2026.
     pub const COUNTS: u64 = 31_000;
-    /// The check of ECMA-262 and the web, which holds both to their texts at the same time. Those of other generators take what their manifests say (`takes`).
-    pub const NOTATION: u64 = 7_400;
+    /// The check of ECMA-262 and the web, which holds both to their texts at the same time, where it has to follow the steps anew: 7.7 GB on Jan 2 2027. Those of other generators take what their manifests say (`takes`).
+    pub const NOTATION: u64 = 8_000;
     /// Compilers.
     pub const PROGRAMS: u64 = 8_000;
     /// Compilers, and then the programs of the tests.

@@ -3,10 +3,11 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
-use super::engine::{Body, Doubt, Engine, Finding, Key, MAP, Place, Set};
+use super::engine::{Body, Doubt, Engine, Finding, Key, MAP, Place, Set, Site};
 use super::prims::{self, Of};
 use super::tree::{Cond, Exp, Kind, Mode, Step, Ty};
 use super::value::*;
+use super::view::{Done, Own, Said, View};
 use crate::term::head;
 
 use known::{Known, Path};
@@ -15,7 +16,7 @@ use known::{Known, Path};
 type Way = Option<Known>;
 
 pub struct Walk<'e, 'w> {
-    engine: &'e mut Engine<'w>,
+    engine: View<'e, 'w>,
     context: u32,
     /// The place of the closure that runs, for what it captured.
     closure: Option<u32>,
@@ -46,29 +47,30 @@ fn join(a: Way, b: Way) -> Way {
     }
 }
 
-/// Follow a context to its end.
-pub fn follow(engine: &mut Engine, context: u32) {
-    engine.running = context;
-    let args = engine.contexts[context as usize].args.clone();
-    match engine.contexts[context as usize].body.clone() {
+/// Follow a context to its end, and say what that does.
+pub fn follow(engine: &Engine, context: u32, own: &mut Own) -> Done {
+    let view = View::new(engine, context, own);
+    let args = view.context().args.clone();
+    match view.context().body.clone() {
         Body::Algorithm(name) => {
-            let world = engine.world;
-            let Some(algorithm) = world.algorithms.get(name) else { return };
+            let Some(algorithm) = view.world.algorithms.get(name) else { return view.done(Said::default()) };
             let known =
                 algorithm.params.iter().zip(args).map(|((name, _), arg)| (Path::of(&[*name]), arg)).collect();
-            Walk::new(engine, context, None, algorithm.wraps).run(&algorithm.steps, known);
+            Walk::new(view, context, None, algorithm.wraps).run(&algorithm.steps, known)
         }
         Body::Closure(place) => {
-            let Some((closure, _, wraps)) = engine.places[place as usize].closure.clone() else { return };
+            let Some((closure, _, wraps)) = view.made(place).closure.clone() else {
+                return view.done(Said::default());
+            };
             let known =
                 closure.params.iter().zip(args).map(|((name, _), arg)| (Path::of(&[*name]), arg)).collect();
-            Walk::new(engine, context, Some(place), wraps).run(&closure.steps, known);
+            Walk::new(view, context, Some(place), wraps).run(&closure.steps, known)
         }
     }
 }
 
 impl<'e, 'w> Walk<'e, 'w> {
-    fn new(engine: &'e mut Engine<'w>, context: u32, closure: Option<u32>, wraps: bool) -> Self {
+    fn new(engine: View<'e, 'w>, context: u32, closure: Option<u32>, wraps: bool) -> Self {
         Walk {
             engine,
             context,
@@ -91,16 +93,11 @@ impl<'e, 'w> Walk<'e, 'w> {
         }
     }
 
-    fn run(mut self, steps: &[Step], known: Known) {
+    fn run(mut self, steps: &[Step], known: Known) -> Done {
         self.steps(steps, Some(known));
-        let own = &mut self.engine.contexts[self.context as usize];
-        own.findings = self.findings.into_iter().collect();
-        own.called = self.called;
-        own.visited = self.visited;
-        own.stopped = self.stopped;
-        own.compared = self.compared;
-        own.asserted = self.asserted;
-        own.lacking = self.lacking;
+        let Walk { engine, findings, called, visited, stopped, compared, asserted, lacking, .. } = self;
+        let findings = findings.into_iter().collect();
+        engine.done(Said { called, findings, visited, stopped, compared, asserted, lacking })
     }
 
     /// Something stops a run here. Nothing goes on, until nothing comes to anything any more (`Engine::open`).
@@ -111,7 +108,7 @@ impl<'e, 'w> Walk<'e, 'w> {
     }
 
     fn goes_on(&mut self, waits: bool) -> Option<()> {
-        if self.engine.opened.contains(&(self.context, self.here)) {
+        if self.engine.is_open(self.here) {
             return Some(());
         }
         self.stopped.insert(self.here, waits);
@@ -154,7 +151,7 @@ impl<'e, 'w> Walk<'e, 'w> {
     /// said of it as long as another way gives something right.
     fn gives_what_its_idl_says(&mut self, step: &Step, value: &Value) -> Option<()> {
         let world = self.engine.world;
-        let Body::Algorithm(name) = self.engine.contexts[self.context as usize].body else { return Some(()) };
+        let Body::Algorithm(name) = self.engine.context().body else { return Some(()) };
         let Some(algorithm) = world.algorithms.get(name) else { return Some(()) };
         let Some(wanted) = &algorithm.wanted else { return Some(()) };
         if self.fits(value, wanted) {
@@ -383,7 +380,7 @@ impl<'e, 'w> Walk<'e, 'w> {
         let mut out = Value::default();
         for one in &lists.refs {
             let Ref::List(place) = one else { continue };
-            let items = self.engine.places[*place as usize].items;
+            let items = self.engine.made(*place).items;
             match at {
                 Some(at) if at < items && items != u32::MAX && !self.engine.is_there(Key::Moved(*place)) => {
                     let item = self.engine.read(Key::Item(*place, at));
@@ -417,7 +414,7 @@ impl<'e, 'w> Walk<'e, 'w> {
     fn hand_over(&mut self, value: &Value) {
         for one in &value.refs {
             if let Ref::Closure(place) = one
-                && let Some((closure, ..)) = self.engine.places[*place as usize].closure.clone()
+                && let Some((closure, ..)) = self.engine.made(*place).closure.clone()
             {
                 let args = closure.params.iter().map(|_| Value::any()).collect();
                 let context = self.engine.of_closure(*place, args);
@@ -461,7 +458,7 @@ impl<'e, 'w> Walk<'e, 'w> {
             match one {
                 Ref::Record(place) => {
                     self.engine.write(Key::Field(*place, field), value);
-                    let schema = self.engine.places[*place as usize].schema;
+                    let schema = self.engine.made(*place).schema;
                     self.engine.write(Key::Of(schema, field), value);
                     is_set = true;
                 }
@@ -524,9 +521,9 @@ impl<'e, 'w> Walk<'e, 'w> {
         for one in object.refs.clone() {
             match one {
                 Ref::Record(place) => {
-                    let has = self.engine.places[place as usize].fields.contains(&field);
+                    let has = self.engine.made(place).fields.contains(&field);
                     let is_open = self.engine.is_there(Key::Field(place, ANY_FIELD));
-                    let schema = self.engine.places[place as usize].schema;
+                    let schema = self.engine.made(place).schema;
                     let through = self.engine.read(Key::Through(schema, field));
                     if has || is_open || !through.is_none() || self.engine.is_there(Key::Field(place, field))
                     {
@@ -538,7 +535,7 @@ impl<'e, 'w> Walk<'e, 'w> {
                         }
                         is_read = true;
                     } else {
-                        without.push(match self.engine.places[place as usize].schema {
+                        without.push(match self.engine.made(place).schema {
                             "" | "Record" => "a Record".to_string(),
                             schema => format!("a Record of {schema:?}"),
                         });
@@ -582,7 +579,7 @@ impl<'e, 'w> Walk<'e, 'w> {
         out.join(&loose);
         // A Record can have got it from a step that sets it of something unknown. A map has entries and no other fields.
         let is_a_map = |one: &Ref| match one {
-            Ref::Record(place) => self.engine.places[*place as usize].schema == MAP,
+            Ref::Record(place) => self.engine.made(*place).schema == MAP,
             _ => false,
         };
         let are_maps =
@@ -621,7 +618,7 @@ impl<'e, 'w> Walk<'e, 'w> {
     /// Something has no such slot or field: an entry has to say it, or a step to give it, and what is read waits for that.
     fn lacks(&mut self, whose: Vec<String>, field: Name) -> Option<Value> {
         let one = self.finding(super::NOTHING, format!("[[{field}]]"), String::new());
-        let (world, reader) = (self.engine.world, self.engine.owner(self.context));
+        let (world, reader) = (self.engine.world, self.engine.owner());
         let waits = |whose: &str| !world.written.contains(super::text_of(world, whose, field, reader));
         let waits = if whose.is_empty() { waits("") } else { whose.iter().any(|one| waits(one)) };
         match whose.is_empty() {
@@ -639,7 +636,7 @@ impl<'e, 'w> Walk<'e, 'w> {
     fn path(&mut self, of: &Exp) -> Option<Path> {
         // An expression stays where it is, and the same ones are asked for in each context.
         let here = std::ptr::from_ref(of) as usize;
-        if let Some(path) = self.engine.paths.get(&here) {
+        if let Some(path) = self.engine.own.paths.get(&here) {
             return path.clone();
         }
         let path = match of {
@@ -653,7 +650,7 @@ impl<'e, 'w> Walk<'e, 'w> {
             }
             _ => None,
         };
-        self.engine.paths.insert(here, path.clone());
+        self.engine.own.paths.insert(here, path.clone());
         path
     }
 
@@ -691,7 +688,7 @@ impl<'e, 'w> Walk<'e, 'w> {
         Some(values)
     }
 
-    fn call(&mut self, site: u32, name: Name, args: Vec<Value>) -> Value {
+    fn call(&mut self, site: Site, name: Name, args: Vec<Value>) -> Value {
         let world = self.engine.world;
         // “the interface identified by” a name (`lean/Web/Idl/Bindings.lean`).
         if name == "TheInterface" && args.len() == 1 && args[0].bits == 0 && args[0].inner.is_none() {
@@ -738,7 +735,7 @@ impl<'e, 'w> Walk<'e, 'w> {
     }
 
     /// The values of the parameters.
-    fn bind(&mut self, site: u32, params: &[(Name, Mode)], args: Vec<Value>) -> Vec<Value> {
+    fn bind(&mut self, site: Site, params: &[(Name, Mode)], args: Vec<Value>) -> Vec<Value> {
         let mut args = args.into_iter();
         let mut out = Vec::new();
         for (at, (_, mode)) in params.iter().enumerate() {
@@ -753,7 +750,7 @@ impl<'e, 'w> Walk<'e, 'w> {
         out
     }
 
-    fn list(&mut self, site: u32, items: Vec<Value>) -> Value {
+    fn list(&mut self, site: Site, items: Vec<Value>) -> Value {
         let place = self.engine.place(site, || Place::list(items.len() as u32));
         self.engine.write(Key::Elements(place), &Value::default());
         for (at, item) in items.iter().enumerate() {
@@ -776,15 +773,15 @@ impl<'e, 'w> Walk<'e, 'w> {
         for one in of.refs.clone() {
             let value = match one {
                 Ref::Closure(place) => {
-                    let Some((closure, ..)) = self.engine.places[place as usize].closure.clone() else {
+                    let Some((closure, ..)) = self.engine.made(place).closure.clone() else {
                         continue;
                     };
-                    let bound = self.bind(u32::MAX - place, &closure.params, args.clone());
+                    let bound = self.bind(Site::Of(place), &closure.params, args.clone());
                     let context = self.engine.of_closure(place, bound);
                     self.runs(context);
                     self.engine.read(Key::Return(context))
                 }
-                Ref::Algorithm(name) => self.call(u32::MAX, name, args.clone()),
+                Ref::Algorithm(name) => self.call(Site::Step(u32::MAX), name, args.clone()),
                 _ => continue,
             };
             out.join(&value);
@@ -823,7 +820,7 @@ impl<'e, 'w> Walk<'e, 'w> {
             }
             Exp::List(site, items) => {
                 let items = items.iter().map(|item| self.exp(item, known)).collect::<Option<Vec<_>>>()?;
-                Some(self.list(*site, items))
+                Some(self.list(Site::Step(*site), items))
             }
             Exp::Record(site, "Completion Record", fields) => {
                 for (_, value) in fields {
@@ -838,7 +835,7 @@ impl<'e, 'w> Walk<'e, 'w> {
                     values.push((*name, self.exp(value, known)?));
                 }
                 let names = fields.iter().map(|(name, _)| *name).collect();
-                let place = self.engine.place(*site, || Place::record(schema, names));
+                let place = self.engine.place(Site::Step(*site), || Place::record(schema, names));
                 for (name, value) in &values {
                     self.engine.write(Key::Field(place, name), value);
                     self.engine.write(Key::Of(schema, name), value);
@@ -887,7 +884,7 @@ impl<'e, 'w> Walk<'e, 'w> {
                     return Some(value);
                 }
                 let args = self.passed(args, known)?;
-                let value = self.call(*site, name, args);
+                let value = self.call(Site::Step(*site), name, args);
                 known.retain(|path| path.len() == 1);
                 Some(value)
             }
@@ -900,7 +897,7 @@ impl<'e, 'w> Walk<'e, 'w> {
             }
             Exp::Prim(site, name, args) => {
                 let args = self.args(Of::Prim, name, args, known)?;
-                self.prim(*site, name, &args)
+                self.prim(Site::Step(*site), name, &args)
             }
             Exp::Find(name, all, cond) => {
                 let all = self.exp(all, known)?;
@@ -928,15 +925,16 @@ impl<'e, 'w> Walk<'e, 'w> {
                 value.inner.map(|inner| (*inner).clone())
             }
             Exp::Closure(site, closure) => {
-                let owner = match &self.engine.contexts[self.context as usize].body {
+                let owner = match &self.engine.context().body {
                     Body::Algorithm(name) => *name,
-                    Body::Closure(place) => self.engine.places[*place as usize]
-                        .closure
-                        .as_ref()
-                        .map_or("", |(_, owner, _)| *owner),
+                    Body::Closure(place) => {
+                        self.engine.made(*place).closure.as_ref().map_or("", |(_, owner, _)| *owner)
+                    }
                 };
                 let wraps = self.wraps || closure.is_job || closure.is_function;
-                let place = self.engine.place(*site, || Place::closure(Arc::clone(closure), owner, wraps));
+                let place = self
+                    .engine
+                    .place(Site::Step(*site), || Place::closure(Arc::clone(closure), owner, wraps));
                 for name in &closure.uses {
                     let value = self.alias(name, known);
                     self.engine.write(Key::Captured(place, name), &value);
@@ -946,7 +944,7 @@ impl<'e, 'w> Walk<'e, 'w> {
         }
     }
 
-    fn prim(&mut self, site: u32, name: Name, args: &[Value]) -> Option<Value> {
+    fn prim(&mut self, site: Site, name: Name, args: &[Value]) -> Option<Value> {
         if let Some(value) = prims::gives(name, args) {
             return Some(value);
         }

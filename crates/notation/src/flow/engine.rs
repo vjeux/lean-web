@@ -4,12 +4,12 @@
 //! rounds end when nothing comes to anything any more.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
-use std::hash::{BuildHasherDefault, Hasher};
+use std::hash::{BuildHasherDefault, Hash, Hasher};
 use std::sync::Arc;
 
 use super::tree::{Closure, Mode, Step, Ty};
 use super::value::*;
-use super::walk::known::Path;
+use super::view::{Deed, Done, Numbers, Own, Said, View};
 
 /// A quick hash for small keys that nobody chooses to be slow: each word is folded in.
 #[derive(Clone, Copy, Default)]
@@ -87,7 +87,7 @@ pub struct Algorithm {
     pub steps: Vec<Step>,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[derive(Clone, Copy, Debug, Eq, PartialOrd, Ord)]
 pub enum Key {
     Return(u32),
     Elements(u32),
@@ -105,7 +105,65 @@ pub enum Key {
     Loose(Name),
 }
 
-#[derive(Clone)]
+/// Names are interned (`crate::term::head`) or written in this program, so that one can stand at two places: where they are the same place, nobody has to look at their letters.
+fn is_one_name(one: Name, other: Name) -> bool {
+    std::ptr::eq(one, other) || one == other
+}
+
+impl PartialEq for Key {
+    fn eq(&self, other: &Key) -> bool {
+        match (self, other) {
+            (Key::Return(one), Key::Return(other))
+            | (Key::Elements(one), Key::Elements(other))
+            | (Key::Moved(one), Key::Moved(other)) => one == other,
+            (Key::Item(one, at), Key::Item(other, place)) => one == other && at == place,
+            (Key::Field(one, name), Key::Field(other, own))
+            | (Key::Captured(one, name), Key::Captured(other, own)) => one == other && is_one_name(name, own),
+            (Key::Of(one, name), Key::Of(other, own))
+            | (Key::Through(one, name), Key::Through(other, own)) => {
+                is_one_name(name, own) && is_one_name(one, other)
+            }
+            (Key::Rest(one, at), Key::Rest(other, place)) => at == place && is_one_name(one, other),
+            (Key::Loose(one), Key::Loose(other)) => is_one_name(one, other),
+            _ => false,
+        }
+    }
+}
+
+/// Of a name its length and its ends are enough: cells are asked for more often than anything else, and the names of one place are few.
+impl Hash for Key {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        let name = |name: &str| -> u64 {
+            let all = name.as_bytes();
+            let word = |from: usize| -> u64 {
+                let mut word = [0; 8];
+                let part = &all[from..all.len().min(from + 8)];
+                word[..part.len()].copy_from_slice(part);
+                u64::from_le_bytes(word)
+            };
+            word(0).rotate_left(7)
+                ^ word(all.len().saturating_sub(8))
+                ^ word(all.len() / 2).rotate_left(31)
+                ^ (all.len() as u64) << 56
+        };
+        let (kind, one, other) = match self {
+            Key::Return(context) => (1, u64::from(*context), 0),
+            Key::Elements(place) => (2, u64::from(*place), 0),
+            Key::Item(place, at) => (3, u64::from(*place), u64::from(*at)),
+            Key::Moved(place) => (4, u64::from(*place), 0),
+            Key::Field(place, field) => (5, u64::from(*place), name(field)),
+            Key::Of(of, field) => (6, name(of), name(field)),
+            Key::Captured(place, alias) => (7, u64::from(*place), name(alias)),
+            Key::Through(of, field) => (8, name(of), name(field)),
+            Key::Rest(of, at) => (9, name(of), u64::from(*at)),
+            Key::Loose(field) => (10, name(field), 0),
+        };
+        state.write_u64(one ^ kind << 60);
+        state.write_u64(other);
+    }
+}
+
+#[derive(Clone, Debug)]
 pub enum Body {
     Algorithm(Name),
     Closure(u32),
@@ -116,20 +174,9 @@ pub struct Context {
     pub args: Vec<Value>,
     /// Whether somebody else than a step runs it.
     pub is_first: bool,
-    /// The contexts that its steps run, as it was followed last, with the least doubt.
-    pub called: BTreeMap<u32, Doubt>,
-    pub findings: BTreeSet<Finding>,
-    /// The expressions that it comes to.
-    pub visited: Set<usize>,
-    /// Where it stopped, as it was followed last, and nothing has gone on yet (`Engine::open`); and whether only a text that nobody has written is missing there.
-    pub stopped: BTreeMap<usize, bool>,
-    /// What a step compares with a constant, and whether it can be it.
-    pub compared: BTreeMap<(Name, Value), (bool, Value)>,
-    /// The assertions that it comes to, and whether each can hold.
-    pub asserted: BTreeMap<Name, bool>,
-    /// The slots and fields that nothing gives: whose, if that is known, the name, and where a step reads it.
-    pub lacking: BTreeSet<(String, Name, Finding)>,
-    depth: u32,
+    /// What its walk has said, as it was followed last.
+    pub said: Said,
+    pub depth: u32,
 }
 
 /// Something that stops a run whenever it comes there.
@@ -165,8 +212,9 @@ pub enum Doubt {
     Unknown,
 }
 
+#[derive(Clone, Debug)]
 pub struct Place {
-    depth: u32,
+    pub depth: u32,
     /// The context that made it.
     pub maker: u32,
     /// How many items a List is made with, or which fields a Record.
@@ -176,76 +224,132 @@ pub struct Place {
     pub closure: Option<(Arc<Closure>, Name, bool)>,
 }
 
+/// Where something is made or called: a step, by its number, or the closure that is run there.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Site {
+    Step(u32),
+    Of(u32),
+}
+
+/// What a context is known by.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub enum Call {
+    Algorithm(Name, Vec<Value>),
+    /// One that makes something, for one of its callers: where, and in which context, if that is told apart.
+    From(Name, Site, u32, Vec<Value>),
+    Closure(u32, Vec<Value>),
+}
+
+impl Call {
+    pub fn algorithm(&self) -> Option<Name> {
+        match self {
+            Call::Algorithm(name, _) | Call::From(name, ..) => Some(name),
+            Call::Closure(..) => None,
+        }
+    }
+}
+
+/// What a place is known by: where it was made, and in which context, if that is told apart; or the type that it is for.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub enum Made {
+    At(Site, u32),
+    Of(Ty),
+}
+
 pub struct Engine<'w> {
     pub world: &'w World,
+    pub limits: Limits,
     pub contexts: Vec<Context>,
-    known: Map<(Name, Vec<Value>), u32>,
-    known_closures: Map<(u32, Vec<Value>), u32>,
-    known_from: Map<(u32, u32, Vec<Value>), u32>,
+    known: Map<Call, u32>,
     of_each: Map<Name, u32>,
     pub places: Vec<Place>,
-    by_site: Map<(u32, u32), u32>,
-    by_type: BTreeMap<Ty, u32>,
+    made: Map<Made, u32>,
     cells: Map<Key, Value>,
     readers: Map<Key, Set<u32>>,
     waiting: VecDeque<u32>,
     is_waiting: Set<u32>,
     /// The contexts that go on behind an expression that stops, each with that one.
     pub opened: Set<(u32, usize)>,
-    pub running: u32,
     pub applied: BTreeSet<u32>,
     /// The closures that no step runs, each by the context that made it, and the contexts in which somebody else does.
     pub let_go: BTreeMap<u32, BTreeSet<u32>>,
-    /// What a condition can say something of, for each expression that somebody has asked it of (`Walk::path`).
-    pub paths: Map<usize, Option<Path>>,
+    /// The cells that are other ones since `begin`, each with how many walks had been taken when it became that.
+    changed: Map<Key, u32>,
+    taken: u32,
+    /// How often some that were followed beside each other were followed again.
+    #[cfg(test)]
+    pub again: usize,
 }
 
-/// How many combinations of arguments an algorithm is followed for; those beyond are followed together.
-const MOST_CONTEXTS: u32 = 4000;
-/// How many callers get a thing of their own from an algorithm that makes one.
-const MOST_FROM: u32 = 8000;
+/// How much is told apart.
+#[derive(Clone, Copy)]
+pub struct Limits {
+    /// How many combinations of arguments an algorithm is followed for; those beyond are followed together.
+    pub contexts: u32,
+    /// How many callers get a thing of their own from an algorithm that makes one.
+    pub from: u32,
+}
+
+pub const LIMITS: Limits = Limits { contexts: 4000, from: 8000 };
 /// The schema of maps (Infra §5.2).
 pub const MAP: Name = "ordered map";
 /// How deep what is made in one algorithm for another one is told apart.
-const MOST_DEPTH: u32 = 3;
+pub const MOST_DEPTH: u32 = 3;
 
 impl<'w> Engine<'w> {
-    pub fn new(world: &'w World) -> Engine<'w> {
+    pub fn new(world: &'w World, limits: Limits) -> Engine<'w> {
         Engine {
             world,
+            limits,
             contexts: vec![],
             known: Map::default(),
-            known_closures: Map::default(),
-            known_from: Map::default(),
             of_each: Map::default(),
             places: vec![],
-            by_site: Map::default(),
-            by_type: BTreeMap::new(),
+            made: Map::default(),
             cells: Map::default(),
             readers: Map::default(),
             waiting: VecDeque::new(),
             is_waiting: Set::default(),
             opened: Set::default(),
-            running: 0,
             applied: BTreeSet::new(),
             let_go: BTreeMap::new(),
-            paths: Map::default(),
+            changed: Map::default(),
+            taken: 0,
+            #[cfg(test)]
+            again: 0,
         }
     }
 
-    pub fn read(&mut self, key: Key) -> Value {
-        self.readers.entry(key).or_default().insert(self.running);
-        self.cells.get(&key).cloned().unwrap_or_default()
+    pub fn cell(&self, key: &Key) -> Option<&Value> {
+        self.cells.get(key)
     }
 
-    pub fn is_there(&mut self, key: Key) -> bool {
-        self.readers.entry(key).or_default().insert(self.running);
-        self.cells.contains_key(&key)
+    /// What a context gives.
+    pub fn returned(&self, context: u32) -> Value {
+        self.cell(&Key::Return(context)).cloned().unwrap_or_default()
     }
 
-    pub fn write(&mut self, key: Key, value: &Value) {
+    pub fn is_read_by(&self, key: &Key, context: u32) -> bool {
+        self.readers.get(key).is_some_and(|all| all.contains(&context))
+    }
+
+    pub fn known(&self, call: &Call) -> Option<u32> {
+        self.known.get(call).copied()
+    }
+
+    pub fn known_place(&self, made: &Made) -> Option<u32> {
+        self.made.get(made).copied()
+    }
+
+    /// How many contexts an algorithm has.
+    pub fn count(&self, name: Name) -> u32 {
+        self.of_each.get(name).copied().unwrap_or_default()
+    }
+
+    fn write(&mut self, key: Key, value: &Value) {
         let is_new = !self.cells.contains_key(&key);
         if self.cells.entry(key).or_default().join(value) || is_new {
+            self.changed.insert(key, self.taken);
             for reader in self.readers.get(&key).into_iter().flatten().copied().collect::<Vec<_>>() {
                 self.wait(reader);
             }
@@ -258,11 +362,99 @@ impl<'w> Engine<'w> {
         }
     }
 
-    /// The next context to follow.
-    pub fn next(&mut self) -> Option<u32> {
+    /// The contexts that wait, the next ones first, no more than so many.
+    pub fn first(&self, most: usize) -> Vec<u32> {
+        self.waiting.iter().take(most).copied().collect()
+    }
+
+    /// Some contexts are followed beside each other from here on, so that it counts what becomes another one.
+    pub fn begin(&mut self) {
+        self.changed.clear();
+        self.taken = 0;
+    }
+
+    /// How many walks have been taken since `begin`.
+    pub fn taken(&self) -> u32 {
+        self.taken
+    }
+
+    /// The next one waits no more: it is followed, or what came of that is taken.
+    pub fn leaves(&mut self) -> Option<u32> {
         let next = self.waiting.pop_front()?;
         self.is_waiting.remove(&next);
         Some(next)
+    }
+
+    /// Whether a walk would do the same now: nothing that it has read has become another one since, nobody else has made what it makes, and no algorithm of which it runs a new context has come to where all others are one.
+    pub fn is_as_it_was(&self, done: &Done) -> bool {
+        if done.reads.iter().any(|key| self.changed.get(key).is_some_and(|when| *when >= done.taken)) {
+            return false;
+        }
+        let mut of_each: Map<Name, u32> = Map::default();
+        done.deeds.iter().all(|deed| match deed {
+            // What is made at a place that this walk has made itself is its own.
+            Deed::Makes(Made::At(Site::Of(place), _), _) if *place >= done.before.1 => true,
+            Deed::Makes(made, _) => self.known_place(made).is_none(),
+            Deed::Runs(call, false) => call.algorithm().is_none_or(|name| {
+                let own = of_each.entry(name).or_default();
+                *own += 1;
+                let Limits { contexts, from } = self.limits;
+                let most = if matches!(call, Call::From(..)) { from } else { contexts };
+                self.count(name) + *own <= most
+            }),
+            _ => true,
+        })
+    }
+
+    /// Do what a walk of a context did.
+    pub fn take(&mut self, context: u32, done: Done) {
+        let Done { deeds, said, before, .. } = done;
+        let are_the_same = before == (self.contexts.len() as u32, self.places.len() as u32);
+        let mut numbers = Numbers { before, contexts: vec![], places: vec![], are_the_same };
+        for deed in deeds {
+            match deed {
+                Deed::Reads(key) => {
+                    self.readers.entry(numbers.key(key)).or_default().insert(context);
+                }
+                Deed::Writes(key, value) => self.write(numbers.key(key), &numbers.value(value)),
+                Deed::Applies(place) => {
+                    self.applied.insert(numbers.place(place));
+                }
+                Deed::Runs(call, _) => {
+                    let call = numbers.call(call);
+                    let id = match self.known(&call) {
+                        Some(known) => known,
+                        None => self.context(context, call),
+                    };
+                    numbers.contexts.push(id);
+                }
+                Deed::Makes(made, place) => {
+                    let id = self.places.len() as u32;
+                    self.places.push(place);
+                    let made = match made {
+                        Made::At(site, from) => Made::At(numbers.site(site), from),
+                        made => made,
+                    };
+                    self.made.insert(made, id);
+                    numbers.places.push(id);
+                }
+            }
+        }
+        if let Some(own) = self.contexts.get_mut(context as usize) {
+            own.said = numbers.said(said);
+        }
+        self.taken += 1;
+    }
+
+    /// Let somebody else than a step do something: run an algorithm, or make a value of a type.
+    pub fn outside<R>(&mut self, does: impl FnOnce(&mut View<'_, 'w>) -> R) -> R {
+        let mut own = Own::default();
+        let mut view = View::new(self, 0, &mut own);
+        let out = does(&mut view);
+        let Done { deeds, before, .. } = view.done(Said::default());
+        let said = self.contexts.first_mut().map(|first| std::mem::take(&mut first.said)).unwrap_or_default();
+        self.take(0, Done { reads: vec![], deeds, said, before, taken: 0 });
+        out
     }
 
     /// Let what stops go on behind it, now that nothing comes to anything any more: what stands there has mistakes of its own. Before that a field that a later step sets would look as if nothing gave it, and
@@ -270,7 +462,7 @@ impl<'w> Engine<'w> {
     pub fn open(&mut self, past: Past) -> bool {
         let mut is_new = false;
         for id in self.ids_reached() {
-            let mut stopped = std::mem::take(&mut self.contexts[id as usize].stopped);
+            let mut stopped = std::mem::take(&mut self.contexts[id as usize].said.stopped);
             stopped.retain(|_, waits| *waits || past == Past::Everything);
             for here in stopped.keys() {
                 is_new |= self.opened.insert((id, *here));
@@ -292,154 +484,25 @@ impl<'w> Engine<'w> {
         places.max().unwrap_or(0)
     }
 
-    fn context(&mut self, body: Body, args: Vec<Value>) -> u32 {
+    /// A new context, which a walk of another one runs.
+    fn context(&mut self, by: u32, call: Call) -> u32 {
         let id = self.contexts.len() as u32;
-        let depth = self.depth_of(&args);
-        self.contexts.push(Context {
-            body,
-            args,
-            is_first: false,
-            called: BTreeMap::new(),
-            findings: BTreeSet::new(),
-            visited: Set::default(),
-            stopped: BTreeMap::new(),
-            compared: BTreeMap::new(),
-            asserted: BTreeMap::new(),
-            lacking: BTreeSet::new(),
-            depth,
-        });
+        if let Some(name) = call.algorithm() {
+            *self.of_each.entry(name).or_default() += 1;
+        }
+        let args = match &call {
+            Call::Algorithm(_, args) | Call::From(.., args) | Call::Closure(_, args) => args.clone(),
+        };
+        let own = self.depth_of(&args);
+        let depth = match &call {
+            Call::From(..) => own.max(self.contexts[by as usize].depth),
+            _ => own,
+        };
+        let body = Body::of(&call);
+        self.contexts.push(Context { body, args, is_first: false, said: Said::default(), depth });
+        self.known.insert(call, id);
         self.wait(id);
         id
-    }
-
-    /// The context of an algorithm with these arguments.
-    pub fn of_algorithm(&mut self, name: Name, args: Vec<Value>) -> u32 {
-        if let Some(known) = self.known.get(&(name, args.clone())) {
-            return *known;
-        }
-        let count = self.of_each.entry(name).or_default();
-        *count += 1;
-        if *count > MOST_CONTEXTS {
-            for (at, arg) in args.iter().enumerate() {
-                self.write(Key::Rest(name, at as u32), arg);
-            }
-            let all: Vec<Value> = (0..args.len()).map(|at| self.read(Key::Rest(name, at as u32))).collect();
-            if let Some(known) = self.known.get(&(name, all.clone())) {
-                return *known;
-            }
-            let id = self.context(Body::Algorithm(name), all.clone());
-            self.known.insert((name, all), id);
-            return id;
-        }
-        let id = self.context(Body::Algorithm(name), args.clone());
-        self.known.insert((name, args), id);
-        id
-    }
-
-    /// The context of an algorithm that makes something, for one of its callers.
-    pub fn of_algorithm_from(&mut self, name: Name, site: u32, args: Vec<Value>) -> u32 {
-        let own = &self.contexts[self.running as usize];
-        let from = if own.depth >= MOST_DEPTH { u32::MAX } else { self.running };
-        let key = (site, from, args);
-        if let Some(known) = self.known_from.get(&key) {
-            return *known;
-        }
-        let count = self.of_each.entry(name).or_default();
-        *count += 1;
-        if *count > MOST_FROM {
-            return self.of_algorithm(name, key.2);
-        }
-        let depth = self.contexts[self.running as usize].depth;
-        let id = self.context(Body::Algorithm(name), key.2.clone());
-        self.contexts[id as usize].depth = depth.max(self.contexts[id as usize].depth);
-        self.known_from.insert(key, id);
-        id
-    }
-
-    pub fn of_closure(&mut self, place: u32, args: Vec<Value>) -> u32 {
-        self.applied.insert(place);
-        if let Some(known) = self.known_closures.get(&(place, args.clone())) {
-            return *known;
-        }
-        let id = self.context(Body::Closure(place), args.clone());
-        self.known_closures.insert((place, args), id);
-        id
-    }
-
-    /// What is made at a place of the steps, in the context that is followed.
-    pub fn place(&mut self, site: u32, make: impl FnOnce() -> Place) -> u32 {
-        let own = &self.contexts[self.running as usize];
-        let context = if own.depth >= MOST_DEPTH { u32::MAX } else { self.running };
-        let depth = own.depth.min(MOST_DEPTH) + 1;
-        if let Some(known) = self.by_site.get(&(site, context)) {
-            return *known;
-        }
-        let id = self.places.len() as u32;
-        self.places.push(Place { depth, maker: self.running, ..make() });
-        self.by_site.insert((site, context), id);
-        id
-    }
-
-    /// The value of a type that a text says.
-    pub fn of_type(&mut self, ty: &Ty) -> Value {
-        match ty {
-            Ty::Any => Value::any(),
-            Ty::All(kinds) | Ty::Some(kinds) => {
-                let mut out = Value::of(kinds & !COMPLETION);
-                if kinds & COMPLETION != 0 {
-                    out.join(&Value::any().completed());
-                }
-                out
-            }
-            Ty::Lit(value) => value.clone(),
-            // A dictionary of IDL is a map with Strings as keys.
-            Ty::Record(MAP) => {
-                if let Some(known) = self.by_type.get(ty) {
-                    return Value::one(Ref::Record(*known));
-                }
-                let entries = self.of_type(&Ty::List(Box::new(Ty::Any)));
-                let id = self.places.len() as u32;
-                self.places.push(Place::record(MAP, vec!["entries"]));
-                self.by_type.insert(ty.clone(), id);
-                self.write(Key::Field(id, "entries"), &entries);
-                Value::one(Ref::Record(id))
-            }
-            Ty::Record(name) if self.world.fields.contains_key(name) => Value::one(Ref::Struct(name)),
-            Ty::Record("Completion Record") => Value::any().completed(),
-            Ty::Record(_) | Ty::RecordWith(..) => Value::of(RECORD),
-            Ty::Object(name) if self.world.above.contains_key(name) => Value::one(Ref::Object(name)),
-            Ty::Object(_) => Value::of(OBJECT),
-            Ty::List(inner) => {
-                if let Some(known) = self.by_type.get(ty) {
-                    return Value::one(Ref::List(*known));
-                }
-                let id = self.places.len() as u32;
-                self.places.push(Place::list(u32::MAX));
-                self.by_type.insert(ty.clone(), id);
-                let inner = self.of_type(inner);
-                self.write(Key::Elements(id), &inner);
-                Value::one(Ref::List(id))
-            }
-            Ty::Completion(is_normal, is_abrupt, inner) => {
-                let mut out = if *is_abrupt { Value::of(ABRUPT) } else { Value::default() };
-                if *is_normal {
-                    let inner = self.of_type(inner);
-                    out.join(&inner.completed());
-                }
-                out
-            }
-            Ty::Either(all) => all.iter().fold(Value::default(), |out, one| {
-                let one = self.of_type(one);
-                out.with(&one)
-            }),
-            Ty::ButNot(of, _) => self.of_type(of),
-        }
-    }
-
-    /// The interface or the struct that says a slot of what implements an interface.
-    pub fn slot_of(&self, interface: Name, slot: Name) -> Option<Name> {
-        let of = |name: &&Name| self.world.fields.get(*name).is_some_and(|all| all.contains_key(slot));
-        self.world.above.get(interface)?.iter().find(of).copied()
     }
 
     /// The contexts that a run can come to, in their order. One that a step ran with less than is known now is none any more.
@@ -449,7 +512,7 @@ impl<'w> Engine<'w> {
             (0..).zip(&is_reached).filter(|(_, is_first)| **is_first).map(|(id, _)| id).collect();
         while let Some(id) = open.pop() {
             let let_go = self.let_go.get(&id).into_iter().flatten();
-            for one in self.contexts[id as usize].called.keys().chain(let_go) {
+            for one in self.contexts[id as usize].said.called.keys().chain(let_go) {
                 if !std::mem::replace(&mut is_reached[*one as usize], true) {
                     open.push(*one);
                 }
@@ -466,7 +529,7 @@ impl<'w> Engine<'w> {
         open.iter().for_each(|id| drop(out.insert(*id, BTreeSet::new())));
         while let Some(id) = open.pop() {
             let let_go = self.let_go.get(&id).into_iter().flatten();
-            for one in self.contexts[id as usize].called.keys().chain(let_go) {
+            for one in self.contexts[id as usize].said.called.keys().chain(let_go) {
                 let by = out.entry(*one).or_insert_with(|| {
                     open.push(*one);
                     BTreeSet::new()
@@ -489,7 +552,7 @@ impl<'w> Engine<'w> {
             }
             while let Some(id) = open.pop() {
                 let let_go = self.let_go.get(&id).into_iter().flatten().map(|one| (one, &Doubt::None));
-                for (one, doubt) in self.contexts[id as usize].called.iter().chain(let_go) {
+                for (one, doubt) in self.contexts[id as usize].said.called.iter().chain(let_go) {
                     if *doubt <= most && !out.contains_key(one) {
                         out.insert(*one, most);
                         open.push(*one);
@@ -559,21 +622,36 @@ impl<'w> Engine<'w> {
         if parts.is_empty() { "nothing".to_string() } else { parts.join(" or ") }
     }
 
-    /// Whether a schema is another one, or extends it.
-    pub fn is_a(&self, schema: Name, other: Name) -> bool {
-        other == "Record"
-            || std::iter::successors(Some(schema), |one| self.world.parents.get(one).copied())
-                .any(|one| one == other)
-    }
-
-    /// Whether something implements both of two interfaces.
-    pub fn have_an_heir(&self, one: Name, other: Name) -> bool {
-        self.world.above.values().any(|all| all.contains(one) && all.contains(other))
-    }
-
-    /// The interfaces that inherit from one, or include it.
-    pub fn heirs<'a>(&'a self, interface: Name) -> impl Iterator<Item = Name> + 'a {
-        self.world.above.iter().filter(move |(_, all)| all.contains(interface)).map(|(name, _)| *name)
+    /// All that is known, in one order.
+    #[cfg(test)]
+    pub fn shown(&self) -> String {
+        let in_order = |mut all: Vec<String>| {
+            all.sort();
+            all.join("\n")
+        };
+        let of_contexts = self.contexts.iter().enumerate().map(|(id, one)| {
+            let Context { body, args, is_first, said, depth } = one;
+            let mut visited: Vec<&usize> = said.visited.iter().collect();
+            visited.sort();
+            let Said { called, findings, stopped, compared, asserted, lacking, .. } = said;
+            format!("{id}: {body:?} {args:?} {is_first} {depth} {called:?} {findings:?} {visited:?} {stopped:?} {compared:?} {asserted:?} {lacking:?}")
+        });
+        [
+            of_contexts.collect::<Vec<_>>().join("\n"),
+            format!("{:?}", self.places),
+            in_order(self.cells.iter().map(|one| format!("{one:?}")).collect()),
+            in_order(
+                self.readers
+                    .iter()
+                    .map(|(key, all)| format!("{key:?} {:?}", all.iter().collect::<BTreeSet<_>>()))
+                    .collect(),
+            ),
+            in_order(self.known.iter().map(|one| format!("{one:?}")).collect()),
+            in_order(self.made.iter().map(|one| format!("{one:?}")).collect()),
+            in_order(self.opened.iter().map(|one| format!("{one:?}")).collect()),
+            format!("{:?} {:?}", self.applied, self.let_go),
+        ]
+        .join("\n\n")
     }
 }
 
@@ -606,10 +684,13 @@ mod tests {
         };
         let mut sizes = BTreeSet::new();
         for _ in 0..300 {
-            let mut engine = Engine::new(&world);
+            let mut engine = Engine::new(&world, LIMITS);
             let count = 1 + next(40);
             for _ in 0..count {
-                engine.context(Body::Algorithm("A"), vec![]);
+                engine.context(
+                    0,
+                    Call::Closure(count, vec![Value::one(Ref::Int(engine.contexts.len() as u32))]),
+                );
             }
             let mut steps = BTreeSet::new();
             for _ in 0..next(60) {
@@ -617,7 +698,7 @@ mod tests {
                 steps.insert((from, to));
                 match next(4) {
                     0 => drop(engine.let_go.entry(from).or_default().insert(to)),
-                    _ => drop(engine.contexts[from as usize].called.insert(to, Doubt::None)),
+                    _ => drop(engine.contexts[from as usize].said.called.insert(to, Doubt::None)),
                 }
             }
             for _ in 0..=next(3) {

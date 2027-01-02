@@ -209,7 +209,7 @@ impl Walk<'_, '_> {
                 for one in &value.refs {
                     if let Ref::Record(place) = one {
                         let is_open = self.engine.is_there(Key::Field(*place, ANY_FIELD));
-                        if self.engine.places[*place as usize].fields.contains(field) {
+                        if self.engine.made(*place).fields.contains(field) {
                             without.refs.retain(|other| other != one);
                         } else if !is_open && !self.engine.is_there(Key::Field(*place, field)) {
                             with.refs.retain(|other| other != one);
@@ -383,9 +383,7 @@ impl Walk<'_, '_> {
                 let (mut yes, mut no) = (own.clone(), value.clone());
                 if own.bits & RECORD == 0 {
                     let is_one = |one: &Ref| match one {
-                        Ref::Record(place) => {
-                            self.engine.is_a(self.engine.places[*place as usize].schema, name)
-                        }
+                        Ref::Record(place) => self.engine.is_a(self.engine.made(*place).schema, name),
                         Ref::Struct(schema) => self.engine.is_a(schema, name),
                         _ => *name == "Record",
                     };
