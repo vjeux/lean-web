@@ -1,0 +1,112 @@
+# What the texts give for these lines: RFC 3279, 2.3, RFC 5480, 2, RFC 8410, 3 and 4, and RFC 4055, 1.2 and 3.1, for which information is a key and how it is written; X509_get_pubkey(3), X509_PUBKEY_new(3), X509_check_private_key(3) and
+# X509_verify(3) for what a caller sees; RFC 7468 and RFC 4648 for the lines of PEM. They were written before the release or any Lean was asked for one of them. No line is here where no text says it: the errors, how many bits a key on
+# Curve25519 or Curve448 says that it has, in which form a point is written that came compressed, and what becomes of a key whose parameters should be absent or NULL and aren't.
+1 | rsa 1 1 1
+2 | RSA 1024
+3 | 162 1
+4 | 1 162 1
+5 | 1 162 1
+8 | 160 1
+11 | rsa-pss 1 1 1
+12 | RSA-PSS 1024
+13 | 160 1
+14 | 1 160 1
+15 | 1 160 1
+16 | rsa-pss-with-limits 1 1 1
+17 | RSA-PSS 1024
+18 | 214 1
+19 | 1 214 1
+20 | 1 214 1
+21 | rsa-of-one-number 1 0 1
+23 | 77 1
+26 | p256 1 1 1
+27 | EC 256
+28 | 91 1
+29 | 1 91 1
+30 | 1 91 1
+31 | p256-compressed 1 1 1
+32 | EC 256
+33 | 59 1
+34 | 1 59 1
+36 | p256-in-no-form 1 0 1
+38 | 59 1
+41 | no-point-of-p256 1 0 1
+43 | 91 1
+46 | no-curve 1 0 1
+48 | 81 1
+51 | p384 1 1 1
+52 | EC 384
+53 | 120 1
+54 | 1 120 1
+55 | 1 120 1
+56 | a-curve-that-nobody-knows 1 0 1
+58 | 86 1
+61 | ed25519 1 1 1
+63 | 44 1
+64 | 1 44 1
+65 | 1 44 1
+68 | 46 1
+71 | ed25519-too-short 1 0 1
+73 | 14 1
+76 | ed448 1 1 1
+78 | 69 1
+79 | 1 69 1
+80 | 1 69 1
+81 | x25519 1 1 1
+83 | 44 1
+84 | 1 44 1
+85 | 1 44 1
+86 | x448 1 1 1
+88 | 68 1
+89 | 1 68 1
+90 | 1 68 1
+91 | dsa 1 1 1
+92 | DSA 1024
+93 | 443 1
+94 | 1 443 1
+95 | 1 443 1
+98 | 149 1
+101 | a-key-that-nobody-knows 1 0 1
+103 | 13 1
+106 | 1 1 1 1 1 1 1 1 1
+107 |
+108 | 1
+109 |
+110 | 0
+112 | 0
+114 | 1 1 0
+116 | 1 1 1 1 1 354 3059301306072a8648ce3d020106082a8648ce3d03010703420004ea09238cd87b976ce683121bbff728b62c1a21b2799dad281c7ed52d7bbc65475d3922b7ba8a4b11e977e2e532ec5e323409f2363e98cdc890c0d7180e890560
+117 |-----BEGIN PUBLIC KEY-----
+118 |MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE6gkjjNh7l2zmgxIbv/cotiwaIbJ5
+119 |na0oHH7VLXu8ZUddOSK3uopLEel34uUy7F4yNAnyNj6YzciQwNcYDokFYA==
+120 |-----END PUBLIC KEY-----
+121 | 3053300d06092a864886f70d010101050003420004ea09238cd87b976ce683121bbff728b62c1a21b2799dad281c7ed52d7bbc65475d3922b7ba8a4b11e977e2e532ec5e323409f2363e98cdc890c0d7180e890560
+122 | 1 1 1 1 1 1 1 1 1 1
+123 | 1 1
+124 | rsa-with-sha256 1
+125 | 1
+126 | 0
+128 | 1 1
+129 | rsa-with-sha1 1
+130 | 1
+131 | 0
+133 | 1 1
+134 | rsa-with-another-digest 0
+136 | 0
+138 | 1 1
+139 | ecdsa-with-sha256 1
+140 | 1
+141 | 0
+143 | 1 1
+144 | ecdsa-for-an-rsa-key 0
+146 | 0
+148 | 1 1
+149 | ed25519 1
+150 | 1
+151 | 0
+153 | 1 1
+154 | two-algorithms 0
+156 | 0
+158 | 1 1
+159 | an-algorithm-that-nobody-knows 0
+161 | 0
