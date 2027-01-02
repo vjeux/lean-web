@@ -70,7 +70,6 @@ theorem test_mono : ∀ c : Test, c.isPlain hides = true → c.isPlain hides' = 
   | .isA a _, hc | .isPresent a, hc | .isInstanceOf a _, hc | .isAByValue a _, hc | .hasField a _, hc | .hasSlot a _, hc | .hasInternalMethod a _, hc => by unfold Test.isPlain at hc ⊢; exact exp_mono h a hc
   | .not c, hc => by unfold Test.isPlain at hc ⊢; exact test_mono c hc
   | .and cs, hc | .or cs, hc => by unfold Test.isPlain at hc ⊢; exact tests_mono cs hc
-  | .implies c d, hc => by unfold Test.isPlain at hc ⊢; rw [Bool.and_eq_true] at hc ⊢; exact ⟨test_mono c hc.1, test_mono d hc.2⟩
   | .pred _ es, hc => by unfold Test.isPlain at hc ⊢; exact exps_mono h es hc
 theorem tests_mono : ∀ cs : List Test, allPlainTests hides cs = true → allPlainTests hides' cs = true
   | [], _ => by unfold allPlainTests; rfl

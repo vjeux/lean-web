@@ -62,7 +62,6 @@ def _root_.Ecma.Machine.Test.isPlain (hides : Name → Bool) : Test → Bool
   | .isA a _ | .isPresent a | .isInstanceOf a _ | .isAByValue a _ | .hasField a _ | .hasSlot a _ | .hasInternalMethod a _ => a.isPlain hides
   | .not c => c.isPlain hides
   | .and cs | .or cs => allPlainTests hides cs
-  | .implies c d => c.isPlain hides && d.isPlain hides
   | .pred _ es => allPlain hides es
 def allPlainTests (hides : Name → Bool) : List Test → Bool
   | [] => true

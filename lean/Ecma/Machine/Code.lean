@@ -73,7 +73,6 @@ inductive Test where
   | not (c : Test)
   | and (cs : List Test)
   | or (cs : List Test)
-  | implies (c d : Test)
   | isPresent (e : Exp)
   | hasField (e : Exp) (f : Name)
   | hasSlot (e : Exp) (f : Name)

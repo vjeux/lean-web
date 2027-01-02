@@ -106,10 +106,28 @@ theorem run_spec : run n P H c cs = r → r.ended → Runs P H c cs r
 | Req | Verification | Level |
 |---|---|---|
 | FR1 | `xtask deps` (no import of `EcmaEngine` from `Ecma`) | integration |
-| FR2 | `theorem EcmaEngine.PrimTest.text_primitives`, `theorem EcmaEngine.PrimTest.list_primitives`, `theorem EcmaEngine.ListCorrect.concatenates`, `theorem EcmaEngine.ListCorrect.first_and_last`, `theorem EcmaEngine.PrimTest.intervals`, `theorem Ecma.Val.visit_interval`, `theorem Ecma.Val.reverse_integers`, `theorem Ecma.Machine.TreeTest.delete_errors`, `theorem Ecma.Machine.TreeTest.nesting`; `theorem EcmaEngine.BytesTest.floats_as_bytes`, `theorem EcmaEngine.BytesTest.integers_as_bytes`, `theorem EcmaEngine.BytesTest.blocks`, `theorem EcmaEngine.TextTest.repeats`, `theorem EcmaEngine.PatternTest.char_sets`, `theorem EcmaEngine.DateTest.dates_of_the_standard`, `theorem EcmaEngine.MathTest.real_numbers`, `theorem EcmaEngine.MathTest.integral_numbers`; `TODO primitives_cite_clauses` (each primitive's doc names a clause) | unit |
+| FR2 | `theorem Ecma.Machine.TreeTest.delete_errors` | unit |
+| FR2 | `theorem Ecma.Machine.TreeTest.nesting` | unit |
+| FR2 | `theorem Ecma.Val.reverse_integers` | unit |
+| FR2 | `theorem Ecma.Val.visit_interval` | unit |
+| FR2 | `theorem EcmaEngine.BytesTest.blocks` | unit |
+| FR2 | `theorem EcmaEngine.BytesTest.floats_as_bytes` | unit |
+| FR2 | `theorem EcmaEngine.BytesTest.integers_as_bytes` | unit |
+| FR2 | `theorem EcmaEngine.DateTest.dates_of_the_standard` | unit |
+| FR2 | `theorem EcmaEngine.ListCorrect.concatenates` | unit |
+| FR2 | `theorem EcmaEngine.ListCorrect.first_and_last` | unit |
+| FR2 | `theorem EcmaEngine.MathTest.integral_numbers` | unit |
+| FR2 | `theorem EcmaEngine.MathTest.real_numbers` | unit |
+| FR2 | `theorem EcmaEngine.PatternTest.char_sets` | unit |
+| FR2 | `theorem EcmaEngine.PrimTest.intervals` | unit |
+| FR2 | `theorem EcmaEngine.PrimTest.list_primitives` | unit |
+| FR2 | `theorem EcmaEngine.PrimTest.text_primitives` | unit |
+| FR2 | `theorem EcmaEngine.TextTest.repeats` | unit |
+| FR2 | `TODO primitives_cite_clauses` (each primitive's doc names a clause) | unit |
 | FR3 | `theorem EcmaEngine.laws`; `theorem EcmaEngine.TextTest.laws_refuse_wrong_strings`, `theorem EcmaEngine.TextTest.laws_refuse_two_strings_with_the_same_units`, `theorem EcmaEngine.TurnTest.laws_refuse_two_numbers_with_one_value`, `theorem EcmaEngine.ListCorrect.laws_refuse_a_shared_block`, `theorem EcmaEngine.ListCorrect.laws_refuse_a_lost_block` | proof |
 | FR4 | `EcmaEngine.LoopTest.the_long_loop_gives_the_same` | proof, unit, conformance |
 | FR4 | `suite test262` | proof, unit, conformance |
+| FR4 | `theorem Ecma.Lower.lowerCond_implies` | proof, unit, conformance |
 | FR4 | `theorem Ecma.Lower.once_is_each` | proof, unit, conformance |
 | FR4 | `theorem Ecma.Lower.question_is_the_body` | proof, unit, conformance |
 | FR4 | `theorem Ecma.Lower.such_is_each` | proof, unit, conformance |

@@ -1368,7 +1368,6 @@ def test (E : Env M) (L : Locals M) : Test → M.Store → Res M Bool
   | .not c, σ => negate (test E L c σ)
   | .and cs, σ => testAll E L cs σ
   | .or cs, σ => testAny E L cs σ
-  | .implies c d, σ => ifFalse (fun σ => .ok true σ) (ifTrue (test E L d) (test E L c σ))
   | .isPresent e, σ => aboutAll onePresent (evalArgs E L [e] σ)
   | .hasField e f, σ => about (hasFieldOf f) (eval E L e σ)
   | .hasSlot e f, σ => about (hasSlotOf f) (eval E L e σ)

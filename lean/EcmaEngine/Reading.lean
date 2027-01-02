@@ -130,7 +130,7 @@ theorem test_store : ∀ {t : Test} {σ : M.Store}, asksOnly t = true → storeO
     cases test E L c σ <;> exact id
   | .and cs, σ, h => by unfold test; exact testAll_store (by unfold asksOnly at h; exact h)
   | .or cs, σ, h => by unfold test; exact testAny_store (by unfold asksOnly at h; exact h)
-  | .isOneOf _ _, _, h | .compare _ _ _, _, h | .implies _ _, _, h | .isPresent _, _, h | .hasInternalMethod _ _, _, h | .contains _ _, _, h | .isInstanceOf _ _, _, h | .isByValue _ _, _, h
+  | .isOneOf _ _, _, h | .compare _ _ _, _, h | .isPresent _, _, h | .hasInternalMethod _ _, _, h | .contains _ _, _, h | .isInstanceOf _ _, _, h | .isByValue _ _, _, h
   | .isAByValue _ _, _, h | .compareByValue _ _ _, _, h | .containsByValue _ _, _, h => by unfold asksOnly at h; cases h
 theorem testAll_store : ∀ {cs : List Test} {σ : M.Store}, allAsk cs = true → storeOf (testAll E L cs σ) = σ
   | [], _, _ => by unfold testAll; rfl

@@ -415,7 +415,6 @@ theorem test_adds (ha : Answers M) (E : Env M) (L : Locals M) : ∀ (t : Test) (
     cases test E L c σ <;> exact id
   | .and cs, σ => by unfold test; exact testAll_adds ha E L cs σ
   | .or cs, σ => by unfold test; exact testAny_adds ha E L cs σ
-  | .implies c d, σ => by unfold test; exact ifFalse_adds (ifTrue_adds (test_adds ha E L c σ) (test_adds ha E L d)) fun _ => Grows.refl _
   | .isPresent e, σ => by unfold test; exact aboutAll_adds (evalArgs_adds ha E L _ σ)
   | .hasField e f, σ => by unfold test; exact about_adds (eval_adds ha E L e σ)
   | .hasSlot e f, σ => by unfold test; exact about_adds (eval_adds ha E L e σ)

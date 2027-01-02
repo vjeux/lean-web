@@ -248,7 +248,7 @@ def cell (c : Cell) : LitM Expr := do
     return mkApp4 (const ``Pairs.of) a b hashed (mkApp3 (const ``Layout.few) a b (← list a b l f g))
   let before ← match c.before with
     | .none => pure (mkApp (const ``Blocks.none) valueType)
-    | .some n t gone => return mkApp4 (const ``Blocks.some) valueType (nat n) (← blocks t) (nat gone)
+    | .some n t gone => pure <| mkApp4 (const ``Blocks.some) valueType (nat n) (← blocks t) (nat gone)
   let e := mkAppN (const ``Cell.mk) #[nat c.kind, ← list nameType valueType c.fields nat value,
     before, arrayOf valueType (← c.last.toList.mapM value),
     ← pairs keyType propertyType (const ``EcmaEngine.hashedKey) c.props.toList key property,

@@ -35,7 +35,6 @@ def Test.reads (r : Nat) : Test → Bool
   | .pred _ es => Exp.anyReads r es
   | .not c => c.reads r
   | .and cs | .or cs => Test.anyReads r cs
-  | .implies c d => c.reads r || d.reads r
 /-- Whether one of some conditions does. -/
 def Test.anyReads (r : Nat) : List Test → Bool
   | [] => false
@@ -138,10 +137,6 @@ theorem test_same (h : SameBut r L L') : ∀ (c : Test) (σ : M.Store), c.reads 
   | .not c, σ, hr => congrArg negate (test_same h c σ hr)
   | .and cs, σ, hr => testAll_same h cs σ hr
   | .or cs, σ, hr => testAny_same h cs σ hr
-  | .implies c d, σ, hr => by
-    unfold Test.reads at hr; rw [Bool.or_eq_false_iff] at hr
-    show ifFalse _ (ifTrue (test E L d) (test E L c σ)) = ifFalse _ (ifTrue (test E L' d) (test E L' c σ))
-    rw [test_same h c σ hr.1, funext fun σ => test_same h d σ hr.2]
   | .isPresent e, σ, hr => congrArg (aboutAll onePresent) (evalArgs_same h [e] σ (by simpa [Exp.anyReads, Test.reads] using hr))
   | .hasField e f, σ, hr => congrArg (about _) (eval_same h e σ hr)
   | .hasSlot e f, σ, hr => congrArg (about _) (eval_same h e σ hr)

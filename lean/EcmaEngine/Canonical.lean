@@ -775,7 +775,7 @@ theorem test_agrees : ∀ (c : Test) {σ τ : M.Store}, isMildTest c = true → 
         cases h₁; cases h₂; exact ⟨rfl, hs, ht⟩
   | .and cs, σ, τ, h, hr, hL => by unfold isMildTest at h; unfold againstLits at hr; unfold test; exact testAll_agrees cs h hr hL
   | .or cs, σ, τ, h, hr, hL => by unfold isMildTest at h; unfold againstLits at hr; unfold test; exact testAny_agrees cs h hr hL
-  | .isA _ _, _, _, h, _, _ | .implies _ _, _, _, h, _, _ | .hasField _ _, _, _, h, _, _ | .hasSlot _ _, _, _, h, _, _ | .hasInternalMethod _ _, _, _, h, _, _ | .contains _ _, _, _, h, _, _
+  | .isA _ _, _, _, h, _, _ | .hasField _ _, _, _, h, _, _ | .hasSlot _ _, _, _, h, _, _ | .hasInternalMethod _ _, _, _, h, _, _ | .contains _ _, _, _, h, _, _
   | .isInstanceOf _ _, _, _, h, _, _ | .isByValue _ _, _, _, h, _, _ | .isAByValue _ _, _, _, h, _, _ | .compareByValue _ _ _, _, _, h, _, _ | .containsByValue _ _, _, _, h, _, _ => by unfold isMildTest at h; cases h
 theorem testAll_agrees : ∀ (cs : List Test) {σ τ : M.Store}, allMildTests cs = true → allAgainstLits cs = true → AlikeIn σ τ L L' → AgreeOn σ τ (testAll E L cs σ) (testAll E' L' cs τ)
   | [], _, _, _, _, _ => by unfold testAll; exact .of

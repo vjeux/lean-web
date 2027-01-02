@@ -508,9 +508,6 @@ theorem test_keeps : ∀ (c : Test) {σ : M.Store}, c.isPlain G.V.hides = true �
   | .not c, σ, hp, hE, hL, hσ => by unfold Test.isPlain at hp; unfold test; exact negate_keeps (test_keeps c hp hE hL hσ)
   | .and cs, σ, hp, hE, hL, hσ => by unfold Test.isPlain at hp; unfold test; exact testAll_keeps cs hp hE hL hσ
   | .or cs, σ, hp, hE, hL, hσ => by unfold Test.isPlain at hp; unfold test; exact testAny_keeps cs hp hE hL hσ
-  | .implies c d, σ, hp, hE, hL, hσ => by
-    unfold Test.isPlain at hp; unfold test
-    exact ifFalse_keeps (ifTrue_keeps (test_keeps c (both hp).1 hE hL hσ) fun τ hg => test_keeps d (both hp).2 (hg.2.around hE) (hg.2.in hL) hg.1) fun τ hg => ⟨hg.1, .refl τ⟩
   | .pred p es, σ, hp, hE, hL, hσ => by unfold Test.isPlain at hp; unfold test; exact aboutAll_keeps (evalAll_gives es hp hE hL hσ).keeps
 
 theorem testAll_keeps : ∀ (cs : List Test) {σ : M.Store}, allPlainTests G.V.hides cs = true → G.Around σ E → G.Here σ L → G.Good σ → G.Keeps σ (testAll E L cs σ)
