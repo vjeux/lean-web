@@ -268,12 +268,12 @@ impl OwnSuite {
         }
     }
 
-    /// The folders of the texts whose examples it runs: a sub-project's suite for them has those of all its texts, and one of the main project those that its crate names.
+    /// The folders of the texts whose examples it runs: a sub-project's suite for them has those of all its texts, and another one those of the main project that its crate names.
     fn texts(&self) -> Vec<String> {
         let of_all = format!("{}spec-data/", self.folder);
         match self.name.ends_with(OF_EXAMPLES) {
             true => vec![of_all],
-            false => self.entry.examples.iter().map(|text| format!("{of_all}{text}/")).collect(),
+            false => self.entry.examples.iter().map(|text| format!("spec-data/{text}/")).collect(),
         }
     }
 
@@ -805,6 +805,20 @@ pub mod tests {
             Versions::parse(std::path::Path::new("/"), EXTERNAL, "[latest]\ncavp = \"1\"\n").unwrap();
         let found: Vec<String> = check(&tree, &versions).unwrap().into_iter().map(|f| f.message).collect();
         assert_eq!(found, ["cldr: `examples` names zic, and spec-data/ has no such text"]);
+        // And so does one of a sub-project whose texts stand there.
+        let tree = Tree::of(&[
+            ("subprojects/unicode/crates/b/Cargo.toml", &manifest.replace("subsystem = \"Intl\"\n", "")),
+            ("spec-data/uts35/49/marks.txt", ""),
+            ("lakefile.toml", LAKEFILE),
+        ]);
+        let found = of_plan(
+            &tree,
+            &file("spec-data/uts35/49/examples.txt"),
+            Some(&BTreeSet::new()),
+            &BTreeSet::new(),
+        );
+        let found: Vec<String> = found.unwrap().into_iter().map(|suite| suite.name).collect();
+        assert_eq!(found, ["unicode/cldr"]);
     }
 
     /// spec 003 FR7, spec 002 FR13: a suite goes without an input that is not fetched and may be gone, and says so. One

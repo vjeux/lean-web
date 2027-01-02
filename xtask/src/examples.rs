@@ -884,7 +884,8 @@ pub fn to_be_asked(
     let patterns = match suite.rsplit('/').next() {
         Some("examples") => vec![format!("{folder}spec-data/*/*/{FILE}")],
         Some("programs") => vec![format!("{folder}{ROWS}*.txt")],
-        _ => texts.iter().map(|text| format!("{folder}spec-data/{text}/*/{FILE}")).collect(),
+        // Texts that a suite names are the main project's, which belong to many.
+        _ => texts.iter().map(|text| format!("spec-data/{text}/*/{FILE}")).collect(),
     };
     if patterns.is_empty() {
         return Ok(Vec::new());
