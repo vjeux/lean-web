@@ -30,7 +30,10 @@ def «%Intl.supportedValuesOf%» : Alg :=
         .if_ 0x02 (.is (.var n%"key") (.lit (.string u%"calendar")))
           [
             .let_ 0x0201 n%"list" (.list []),
-            .forEach 0x0202 n%"identifier" (.call n%"AvailableCalendars" [])
+            .let_ 0x0202 n%"identifiers" (.call n%"AvailableCalendars" []),
+            .if_ 0x0202 (.pred .has [.lit (.enum n%"intl-hijri-by-moon")])
+              [.set 0x020200 (.var n%"identifiers") (.call n%"CalendarsOfFormatters" [])] [],
+            .forEach 0x0202 n%"identifier" (.var n%"identifiers")
               [
                 .let_ 0x020201 n%"canonical"
                   (.call n%"CanonicalizeUValue" [.lit (.string u%"ca"), .var n%"identifier"]),

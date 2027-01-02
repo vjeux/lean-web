@@ -48,6 +48,9 @@ instance : CoeOut Implementation Locales := ⟨Implementation.toLocales⟩
 def calendarNames : List String :=
   ("iso8601" :: EcmaEngine.Calendars.ruleOf.table.map fun (name, _) => String.ofList (name.units.map Char.ofNat)).mergeSort fun a b => a ≤ b
 
+/-- The calendars that a formatter can be asked for: these, `islamic`, for which an object takes another one (§11.1.2, as "Intl era and monthCode" has it), and those that an engine has by the moon. -/
+def calendarsOfFormatters (choices : EcmaEngine.LocaleChoices) : List String := "islamic" :: calendarNames ++ if choices.hasHijriByMoon then ["islamic-rgsa"] else []
+
 /-- The rule of a calendar. That of ISO 8601 has the years and the months of the Gregorian one. -/
 def ruleOf? (calendar : String) : Option EcmaEngine.Calendars.Rule :=
   EcmaEngine.Calendars.ruleOf ((if calendar == "iso8601" then "gregory" else calendar).toList.map (·.toNat))
@@ -63,8 +66,7 @@ def Implementation.ofRelease (texts : Syntax.Texts) (data : Data.Release) (zones
   let I := if localesOfService.isEmpty then I else { I with nameOf := fun tag => I.nameOf tag <|> more.get[tag]? }
   let directory := namesOfZones.getD (Thunk.mk fun _ => Zones.directoryOf I.data)
   let names := "root" :: I.locales.map (·.2) ++ if localesOfService.isEmpty then [] else ((taken.map (·.aliases)).getD []).map (·.1)
-  -- `islamic` is one of the data, too, and stands for another one (§11.1.2 as "Intl era and monthCode" has it).
-  let calendars := names.flatMap fun name => ("islamic" :: calendarNames).map (name, ·)
+  let calendars := names.flatMap fun name => (calendarsOfFormatters choices).map (name, ·)
   let ofCalendar (name calendar : String) : Dates.CalendarData :=
     let d := (I.dates name calendar).data written
     let nameOf (k : Dates.Kind) : String := if k == .fraction then choices.nameOfFraction.getD (d.generator.nameOf k) else d.generator.nameOf k
@@ -73,7 +75,7 @@ def Implementation.ofRelease (texts : Syntax.Texts) (data : Data.Release) (zones
   let all := Std.HashMap.ofList (calendars.map fun (name, calendar) => ((name, calendar), Thunk.mk fun _ => ofCalendar name calendar))
   let calendarData (name calendar : String) : Dates.CalendarData := (all[(name, calendar)]?).elim (ofCalendar name calendar) Thunk.get
   let formats := Std.HashMap.ofList (calendars.map fun (name, calendar) => ((name, calendar), Thunk.mk fun _ => Dates.requiredFormats (calendarData name calendar)))
-  let eras := calendarNames.map fun calendar => (calendar, Thunk.mk fun _ =>
+  let eras := (calendarsOfFormatters choices).map fun calendar => (calendar, Thunk.mk fun _ =>
     -- The calendar of ISO 8601 has the eras of the Gregorian one, and the data has a calendar by its name for `-u-ca-` or an older one.
     let name := if calendar == "iso8601" then "gregory" else calendar
     Dates.erasFor choices calendar (((name :: I.oldNames name).map (Dates.erasOf I.data 4)).find? (!·.isEmpty) |>.getD []))

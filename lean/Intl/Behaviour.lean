@@ -54,7 +54,7 @@ def unitCodes : List String :=
 
 /-- The fields that a Record can be asked for of which a run asks one at a time (`Answer.asked`), by the service and by the path below its slot. -/
 def fieldsBelow (I : Implementation) (service : String) (path : List String) : List String := match service, path with
-  | "%Intl.DateTimeFormat%", [_, "formats"] | "%Intl.DateTimeFormat%", [_, "styles"] => "islamic" :: calendarNames
+  | "%Intl.DateTimeFormat%", [_, "formats"] | "%Intl.DateTimeFormat%", [_, "styles"] => calendarsOfFormatters I.choices
   | "%Intl.DateTimeFormat%", [_, "ranges", _, _, _] => Dates.rangeRows.map (·.1)
   | "%Intl.DateTimeFormat%", _ => Intl.styles
   | "%Intl.DisplayNames%", [locale, type, _, _] => match type with

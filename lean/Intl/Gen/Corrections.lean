@@ -11,6 +11,7 @@ open Ecma.Notation
 def corrections : List Name :=
   [
     n%"intl-direction-by-icu",
+    n%"intl-hijri-by-moon",
     n%"intl-identifiers-of-icu",
     n%"intl-locale-of-an-inner-object",
     n%"intl-names-with-codes",

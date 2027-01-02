@@ -54,7 +54,7 @@ const CALENDARS_OF: [(&str, &[&str]); 12] = [
     ("buddhist", &["buddhist"]),
     ("chinese", &["chinese", "dangi"]),
     ("hebrew", &["hebrew"]),
-    ("islamic", &["islamic-civil", "islamic-tbla", "islamic-umalqura"]),
+    ("islamic", &["islamic-civil", "islamic-tbla", "islamic-umalqura", "islamic"]),
     ("ethiopic", &["ethiopic", "ethioaa"]),
     ("coptic", &["coptic"]),
     ("indian", &["indian"]),
@@ -290,7 +290,7 @@ mod tests {
         ] {
             assert_eq!(locales.kept.iter().filter(|own| *own == line).count(), 1, "{line}");
         }
-        for (calendar, count) in [("islamic-civil", 1), ("islamic-tbla", 1), ("gregory", 1), ("hebrew", 0)] {
+        for (calendar, count) in [("islamic-civil", 1), ("islamic", 1), ("gregory", 1), ("hebrew", 0)] {
             assert_eq!(begin_with(&format!("days('de', '{calendar}'")), count, "{calendar}");
         }
         assert_eq!(

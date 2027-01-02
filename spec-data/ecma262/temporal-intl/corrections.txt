@@ -232,3 +232,44 @@ correction intl-zone-of-a-formatter
   becomes
     if p is one of ("hourCycle", "hour12") and dtf.[[DateTimeFormat]] has no field [[hour]] then let v = undefined else let v = #fieldNamed(dtf, row.[[Internal Slot]])
     if #has(~intl-zone-of-a-formatter~) and p is "timeZone" then set v = ShownNameOfZone(v)
+
+# V8's formatter of `islamic` takes dates of every Hijri calendar (`CalendarEquals`, https://github.com/v8/v8/blob/14.6.202.34/src/objects/js-date-time-format.cc#L915-L965).
+
+correction intl-hijri-by-moon
+  in sec-temporal-handledatetimevalue
+  adds
+    operation TakesEveryHijriDate(dateTimeFormat: Intl.DateTimeFormat, calendar: String): Boolean
+      if #has(~intl-hijri-by-moon~) and dateTimeFormat.[[Calendar]] is "islamic" and calendar is one of ("islamic-civil", "islamic-tbla", "islamic-umalqura") then return true
+      return false
+
+correction intl-hijri-by-moon
+  in sec-temporal-handledatetimetemporaldate HandleDateTimeTemporalDate
+  step 1 #8ba8022ad7681f67
+  becomes
+    if temporalDate.[[Calendar]] is not one of (dateTimeFormat.[[Calendar]], "iso8601") and TakesEveryHijriDate(dateTimeFormat, temporalDate.[[Calendar]]) is false then throw RangeError
+
+correction intl-hijri-by-moon
+  in sec-temporal-handledatetimetemporalyearmonth HandleDateTimeTemporalYearMonth
+  step 1 #26528f4c964580a4
+  becomes
+    if temporalYearMonth.[[Calendar]] is not dateTimeFormat.[[Calendar]] and TakesEveryHijriDate(dateTimeFormat, temporalYearMonth.[[Calendar]]) is false then throw RangeError
+
+correction intl-hijri-by-moon
+  in sec-temporal-handledatetimetemporalmonthday HandleDateTimeTemporalMonthDay
+  step 1 #bc91e9aac48ae703
+  becomes
+    if temporalMonthDay.[[Calendar]] is not dateTimeFormat.[[Calendar]] and TakesEveryHijriDate(dateTimeFormat, temporalMonthDay.[[Calendar]]) is false then throw RangeError
+
+correction intl-hijri-by-moon
+  in sec-temporal-handledatetimetemporaldatetime HandleDateTimeTemporalDateTime
+  step 1 #a34da07fb94e2c2b
+  becomes
+    if dateTime.[[Calendar]] is not "iso8601" and dateTime.[[Calendar]] is not dateTimeFormat.[[Calendar]] and TakesEveryHijriDate(dateTimeFormat, dateTime.[[Calendar]]) is false then throw RangeError
+
+correction intl-hijri-by-moon
+  in sup-temporal.zoneddatetime.prototype.tolocalestring Temporal.ZonedDateTime.prototype.toLocaleString
+  step 4 #74f24f907535d203
+  becomes
+    let isTaken = TakesEveryHijriDate(dateTimeFormat, zonedDateTime.[[Calendar]])
+    if isTaken is false then set isTaken = CalendarEquals(zonedDateTime.[[Calendar]], dateTimeFormat.[[Calendar]])
+    if isTaken is false and zonedDateTime.[[Calendar]] is not "iso8601" then throw RangeError

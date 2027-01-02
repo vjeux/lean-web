@@ -417,10 +417,15 @@ def «HandleDateTimeTemporalDate» : Alg :=
     body := .steps
       [
         .if_ 0x01
-          (.not
-            (.isOneOf (.field (.var n%"temporalDate") n%"Calendar")
-              [.field (.var n%"dateTimeFormat") n%"Calendar", .lit (.string u%"iso8601")]))
-          [.throw_ 0x0100 n%"RangeError"] [],
+          (.and
+            [
+              .not
+                (.isOneOf (.field (.var n%"temporalDate") n%"Calendar")
+                  [.field (.var n%"dateTimeFormat") n%"Calendar", .lit (.string u%"iso8601")]),
+              .is
+                (.call n%"TakesEveryHijriDate"
+                  [.var n%"dateTimeFormat", .field (.var n%"temporalDate") n%"Calendar"])
+                (.lit (.bool false))]) [.throw_ 0x0100 n%"RangeError"] [],
         .let_ 0x02 n%"isoDateTime"
           (.call n%"CombineISODateAndTimeRecord"
             [.field (.var n%"temporalDate") n%"ISODate", .call n%"NoonTimeRecord" []]),
@@ -442,9 +447,15 @@ def «HandleDateTimeTemporalYearMonth» : Alg :=
     body := .steps
       [
         .if_ 0x01
-          (.not
-            (.is (.field (.var n%"temporalYearMonth") n%"Calendar")
-              (.field (.var n%"dateTimeFormat") n%"Calendar"))) [.throw_ 0x0100 n%"RangeError"] [],
+          (.and
+            [
+              .not
+                (.is (.field (.var n%"temporalYearMonth") n%"Calendar")
+                  (.field (.var n%"dateTimeFormat") n%"Calendar")),
+              .is
+                (.call n%"TakesEveryHijriDate"
+                  [.var n%"dateTimeFormat", .field (.var n%"temporalYearMonth") n%"Calendar"])
+                (.lit (.bool false))]) [.throw_ 0x0100 n%"RangeError"] [],
         .let_ 0x02 n%"isoDateTime"
           (.call n%"CombineISODateAndTimeRecord"
             [.field (.var n%"temporalYearMonth") n%"ISODate", .call n%"NoonTimeRecord" []]),
@@ -466,9 +477,15 @@ def «HandleDateTimeTemporalMonthDay» : Alg :=
     body := .steps
       [
         .if_ 0x01
-          (.not
-            (.is (.field (.var n%"temporalMonthDay") n%"Calendar")
-              (.field (.var n%"dateTimeFormat") n%"Calendar"))) [.throw_ 0x0100 n%"RangeError"] [],
+          (.and
+            [
+              .not
+                (.is (.field (.var n%"temporalMonthDay") n%"Calendar")
+                  (.field (.var n%"dateTimeFormat") n%"Calendar")),
+              .is
+                (.call n%"TakesEveryHijriDate"
+                  [.var n%"dateTimeFormat", .field (.var n%"temporalMonthDay") n%"Calendar"])
+                (.lit (.bool false))]) [.throw_ 0x0100 n%"RangeError"] [],
         .let_ 0x02 n%"isoDateTime"
           (.call n%"CombineISODateAndTimeRecord"
             [.field (.var n%"temporalMonthDay") n%"ISODate", .call n%"NoonTimeRecord" []]),
@@ -517,8 +534,11 @@ def «HandleDateTimeTemporalDateTime» : Alg :=
               .not (.is (.field (.var n%"dateTime") n%"Calendar") (.lit (.string u%"iso8601"))),
               .not
                 (.is (.field (.var n%"dateTime") n%"Calendar")
-                  (.field (.var n%"dateTimeFormat") n%"Calendar"))]) [.throw_ 0x0100 n%"RangeError"]
-          [],
+                  (.field (.var n%"dateTimeFormat") n%"Calendar")),
+              .is
+                (.call n%"TakesEveryHijriDate"
+                  [.var n%"dateTimeFormat", .field (.var n%"dateTime") n%"Calendar"])
+                (.lit (.bool false))]) [.throw_ 0x0100 n%"RangeError"] [],
         .let_ 0x02 n%"epochNs"
           (.call n%"GetUTCEpochNanoseconds" [.field (.var n%"dateTime") n%"ISODateTime"]),
         .let_ 0x03 n%"format" (.field (.var n%"dateTimeFormat") n%"TemporalPlainDateTimeFormat"),
@@ -623,5 +643,26 @@ def «HandleDateTimeValue» : Alg :=
               (.call n%"HandleDateTimeTemporalInstant" [.var n%"dateTimeFormat", .var n%"x"])] [],
         .assert 0x08 (.hasSlot (.var n%"x") n%"InitializedTemporalZonedDateTime"),
         .throw_ 0x09 n%"TypeError"] }
+
+def «TakesEveryHijriDate» : Alg :=
+  { id := n%"TakesEveryHijriDate",
+    clause := n%"sec-temporal-handledatetimevalue",
+    params := [
+      { name := n%"dateTimeFormat", type := .withSlot n%"InitializedDateTimeFormat" },
+      { name := n%"calendar", type := .string }],
+    returns := .boolean,
+    body := .steps
+      [
+        .if_ 0x01
+          (.and
+            [
+              .pred .has [.lit (.enum n%"intl-hijri-by-moon")],
+              .is (.field (.var n%"dateTimeFormat") n%"Calendar") (.lit (.string u%"islamic")),
+              .isOneOf (.var n%"calendar")
+                [
+                  .lit (.string u%"islamic-civil"),
+                  .lit (.string u%"islamic-tbla"),
+                  .lit (.string u%"islamic-umalqura")]]) [.return_ 0x0100 (.lit (.bool true))] [],
+        .return_ 0x02 (.lit (.bool false))] }
 
 end Ecma.Gen.Es2026.AnnexB.Next.Later.Intl

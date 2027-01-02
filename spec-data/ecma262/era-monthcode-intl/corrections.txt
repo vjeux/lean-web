@@ -1,0 +1,9 @@
+# What is generated differently from how this proposal writes it (docs/notation.md, "Corrections").
+
+# V8 has two calendars more, `islamic` and `islamic-rgsa`, whose months begin by the moon.
+
+correction intl-hijri-by-moon
+  in sec-createdatetimeformat CreateDateTimeFormat
+  step 9 #d82afca8f9a4be05
+  becomes
+    if resolvedCalendar is "islamic" and not #has(~intl-hijri-by-moon~) then …

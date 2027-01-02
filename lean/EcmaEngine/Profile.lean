@@ -99,7 +99,7 @@ def v8 : Profile where
   operatorRoom := .v8
   annexB := true
   corrections := [n%"atomics-error-after-a-resize", n%"back-reference-inside-a-pair", n%"caller-of-a-function", n%"caller-on-the-prototype", n%"capture-stack-trace-takes-two",
-    n%"empty-match-inside-a-pair", n%"intl-direction-by-icu", n%"intl-identifiers-of-icu", n%"intl-locale-of-an-inner-object", n%"intl-names-with-codes", n%"intl-zone-of-a-formatter", n%"intl-zones-in-regions",
+    n%"empty-match-inside-a-pair", n%"intl-direction-by-icu", n%"intl-hijri-by-moon", n%"intl-identifiers-of-icu", n%"intl-locale-of-an-inner-object", n%"intl-names-with-codes", n%"intl-zone-of-a-formatter", n%"intl-zones-in-regions",
     n%"iterators-of-the-draft", n%"legacy-features-of-every-match", n%"legacy-features-of-every-object", n%"legacy-setters-in-v8",
     n%"loaded-modules-of-a-realm", n%"no-buffer-boundaries", n%"no-deferred-imports", n%"no-keyed-promises", n%"no-source-phase-imports", n%"no-stack-on-the-prototype", n%"no-variants-of-a-locale", n%"pair-around-last-index", n%"private-elements-of-a-fixed-object", n%"split-in-v8", n%"split-of-a-v-pattern", n%"stack-trace-accessor", n%"temporal-days-in-v8", n%"temporal-days-out-of-order"]
   callers := .v8
@@ -111,7 +111,7 @@ def v8 : Profile where
   timeZones := .v8
   locales := {
     hasLocalesByData := true, scriptNames := .beside, hasFixedBrackets := true, currencyNames := .names, oldRegions := .listed, japaneseEras := .own, beforeHijra := .none, beforeMartyrs := .noName
-    hasJulianDays := true, stylesByFields := true, numeralsOfStyles := true, appendElse := "{0} ├{2}: {1}┤", nameOfFraction := some "F14", regionsAsData := true, hasCollationAliases := true, longNumbers := .cut
+    hasJulianDays := true, monthsByIcu := true, hasHijriByMoon := true, stylesByFields := true, numeralsOfStyles := true, appendElse := "{0} ├{2}: {1}┤", nameOfFraction := some "F14", regionsAsData := true, hasCollationAliases := true, longNumbers := .cut
     languageTags := .byBoth ["in", "iw", "ji", "jw", "mo", "no", "sh", "tl"], keptZones := ["cst6cdt", "est5edt", "mst7mdt", "pst8pdt"], addsByLength := true, hasCurrenciesInUse := true, zoneNames := .byIcu, zonesOfRegionByIcu := true }
 
 /-- SpiderMonkey, as Firefox runs it. It has no proper tail calls either. Where a call does not fit on the stack or a String is too long
@@ -163,7 +163,7 @@ def javascriptcore : Profile where
   timeZones := .javascriptcore
   locales := {
     namesStandAlone := true, scriptNames := .beside, hasFixedBrackets := true, currencyNames := .orCode true, oldRegions := .listed, japaneseEras := .own, beforeHijra := .inEnglish
-    beforeMartyrs := .inEnglish, hasJulianDays := true, stylesByFields := true, hasThinSpaces := false, regionsAsData := true, signsByNumber := true, moneyDigits := .ofList [("BYR", 0), ("UYW", 2)]
+    beforeMartyrs := .inEnglish, hasJulianDays := true, monthsByIcu := true, stylesByFields := true, hasThinSpaces := false, regionsAsData := true, signsByNumber := true, moneyDigits := .ofList [("BYR", 0), ("UYW", 2)]
     asksForNoCaseFirst := true, hasCollationAliases := true, longNumbers := .cut, languageTags := .byIcu, hasDirectionOfLayout := true, zonesOfRegionByIcu := true, appendElse := "{0} ├{2}: {1}┤", nameOfFraction := some "F14" }
 
 /-- What test262 asserts: ECMA-262 as it is written, with Annex B (spec 002 FR1). -/

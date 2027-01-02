@@ -77,7 +77,7 @@ set_option maxRecDepth 100000
 set_option maxRecDepth 100000 in
 /-- The algorithms, by id. -/
 def algs : NameMap Alg :=
-  .node n%"%Array.prototype.shift%" «%Array.prototype.shift%»
+  .node n%"%Array.prototype.every%" «%Array.prototype.every%»
     (.node n%"FirstDayOfYearIn" «FirstDayOfYearIn»
       (.node n%"ToDateString" «ToDateString»
         (.node n%"RegExpExec" «RegExpExec»
@@ -850,7 +850,7 @@ def algs : NameMap Alg :=
                     (.node n%"DefaultNumberOption" «DefaultNumberOption»
                       (.node n%"DateTimeStyleFormat" «DateTimeStyleFormat» .leaf .leaf)
                       (.node n%"EscapeRegExpPattern" «EscapeRegExpPattern» .leaf .leaf))))))))
-        (.node n%"CreateDynamicFunction" «CreateDynamicFunction»
+        (.node n%"CreateBuiltinFunction" «CreateBuiltinFunction»
           (.node n%"EpochTimeToEpochYear" «EpochTimeToEpochYear»
             (.node n%"ToIntegerOrInfinity" «ToIntegerOrInfinity»
               (.node n%"IsValidIntegerIndex" «IsValidIntegerIndex»
@@ -870,20 +870,21 @@ def algs : NameMap Alg :=
                     (.node n%"IsPropertyReference" «IsPropertyReference»
                       (.node n%"IsGenericDescriptor" «IsGenericDescriptor» .leaf .leaf)
                       (.node n%"IsSharedArrayBuffer" «IsSharedArrayBuffer» .leaf .leaf))))
-                (.node n%"OrdinaryHasInstance" «OrdinaryHasInstance»
-                  (.node n%"LongestLocalePrefix" «LongestLocalePrefix»
-                    (.node n%"LinesOfTimeZoneFile" «LinesOfTimeZoneFile»
-                      (.node n%"LastLocalTimeBefore" «LastLocalTimeBefore» .leaf .leaf)
-                      (.node n%"LocalTimeInCalendar" «LocalTimeInCalendar» .leaf .leaf))
-                    (.node n%"NonISOResolveFields" «NonISOResolveFields»
-                      (.node n%"NonISODateSurpasses" «NonISODateSurpasses» .leaf .leaf)
-                      (.node n%"NudgeToCalendarUnit" «NudgeToCalendarUnit» .leaf .leaf)))
-                  (.node n%"RequireInternalSlot" «RequireInternalSlot»
-                    (.node n%"OrdinaryToPrimitive" «OrdinaryToPrimitive»
-                      (.node n%"OrdinaryHasProperty" «OrdinaryHasProperty» .leaf .leaf)
-                      (.node n%"RenamedIdentifierOf" «RenamedIdentifierOf» .leaf .leaf))
-                    (.node n%"SkipAsciiWhitespace" «SkipAsciiWhitespace»
-                      (.node n%"SerializeJSONObject" «SerializeJSONObject» .leaf .leaf)
+                (.node n%"OrdinaryHasProperty" «OrdinaryHasProperty»
+                  (.node n%"NonISODateSurpasses" «NonISODateSurpasses»
+                    (.node n%"LocalTimeInCalendar" «LocalTimeInCalendar»
+                      (.node n%"LinesOfTimeZoneFile" «LinesOfTimeZoneFile»
+                        (.node n%"LastLocalTimeBefore" «LastLocalTimeBefore» .leaf .leaf) .leaf)
+                      (.node n%"LongestLocalePrefix" «LongestLocalePrefix» .leaf .leaf))
+                    (.node n%"NudgeToCalendarUnit" «NudgeToCalendarUnit»
+                      (.node n%"NonISOResolveFields" «NonISOResolveFields» .leaf .leaf)
+                      (.node n%"OrdinaryHasInstance" «OrdinaryHasInstance» .leaf .leaf)))
+                  (.node n%"SerializeJSONObject" «SerializeJSONObject»
+                    (.node n%"RenamedIdentifierOf" «RenamedIdentifierOf»
+                      (.node n%"OrdinaryToPrimitive" «OrdinaryToPrimitive» .leaf .leaf)
+                      (.node n%"RequireInternalSlot" «RequireInternalSlot» .leaf .leaf))
+                    (.node n%"TakesEveryHijriDate" «TakesEveryHijriDate»
+                      (.node n%"SkipAsciiWhitespace" «SkipAsciiWhitespace» .leaf .leaf)
                       (.node n%"ToIntegerIfIntegral" «ToIntegerIfIntegral» .leaf .leaf)))))
               (.node n%"AsyncGeneratorResume" «AsyncGeneratorResume»
                 (.node n%"%Promise.allSettled%" «%Promise.allSettled%»
@@ -975,1330 +976,1329 @@ def algs : NameMap Alg :=
                     (.node n%"ArrayBufferByteLength" «ArrayBufferByteLength»
                       (.node n%"ApproximationInLocale" «ApproximationInLocale» .leaf .leaf)
                       (.node n%"AsyncGeneratorEnqueue" «AsyncGeneratorEnqueue» .leaf .leaf)))
-                  (.node n%"CoerceOptionsToObject" «CoerceOptionsToObject»
+                  (.node n%"CharacterRangeOrUnion" «CharacterRangeOrUnion»
                     (.node n%"CalendarResolveFields" «CalendarResolveFields»
                       (.node n%"CalendarIntegersToISO" «CalendarIntegersToISO» .leaf .leaf)
-                      (.node n%"CharacterRangeOrUnion" «CharacterRangeOrUnion» .leaf .leaf))
-                    (.node n%"ContinueModuleLoading" «ContinueModuleLoading»
-                      (.node n%"ContinueDynamicImport" «ContinueDynamicImport» .leaf .leaf)
-                      (.node n%"CreateBuiltinFunction" «CreateBuiltinFunction» .leaf .leaf)))))))
-          (.node n%"%Reflect.isExtensible%" «%Reflect.isExtensible%»
-            (.node n%"PluralRuleSelectRange" «PluralRuleSelectRange»
-              (.node n%"HasCalendarPreference" «HasCalendarPreference»
-                (.node n%"FormatDateTimePattern" «FormatDateTimePattern»
-                  (.node n%"DeletePropertyOrThrow" «DeletePropertyOrThrow»
-                    (.node n%"CreateTemporalInstant" «CreateTemporalInstant»
-                      (.node n%"CreateSegmentIterator" «CreateSegmentIterator»
-                        (.node n%"CreateJSONParseRecord" «CreateJSONParseRecord» .leaf .leaf) .leaf)
-                      (.node n%"DefinePropertyOrThrow" «DefinePropertyOrThrow» .leaf .leaf))
-                    (.node n%"EncodeForRegExpEscape" «EncodeForRegExpEscape»
-                      (.node n%"DifferenceISODateTime" «DifferenceISODateTime» .leaf .leaf)
-                      (.node n%"EpochDayNumberForYear" «EpochDayNumberForYear» .leaf .leaf)))
-                  (.node n%"GetDifferenceSettings" «GetDifferenceSettings»
-                    (.node n%"FormatNumericToString" «FormatNumericToString»
-                      (.node n%"FormatDateTimeToParts" «FormatDateTimeToParts» .leaf .leaf)
-                      (.node n%"GeneratorResumeAbrupt" «GeneratorResumeAbrupt» .leaf .leaf))
-                    (.node n%"GetNotationSubPattern" «GetNotationSubPattern»
-                      (.node n%"GetIteratorFromMethod" «GetIteratorFromMethod» .leaf .leaf)
-                      (.node n%"GetRoundingModeOption" «GetRoundingModeOption» .leaf .leaf))))
-                (.node n%"IsNoTearConfiguration" «IsNoTearConfiguration»
-                  (.node n%"HostEnqueueTimeoutJob" «HostEnqueueTimeoutJob»
-                    (.node n%"HostEnqueueGenericJob" «HostEnqueueGenericJob»
-                      (.node n%"HasLexicalDeclaration" «HasLexicalDeclaration» .leaf .leaf)
-                      (.node n%"HostEnqueuePromiseJob" «HostEnqueuePromiseJob» .leaf .leaf))
-                    (.node n%"HourCyclePreferenceOf" «HourCyclePreferenceOf»
-                      (.node n%"HostResizeArrayBuffer" «HostResizeArrayBuffer» .leaf .leaf)
-                      (.node n%"InnerModuleEvaluation" «InnerModuleEvaluation» .leaf .leaf)))
-                  (.node n%"NativeNumberingSystem" «NativeNumberingSystem»
-                    (.node n%"IsUnsignedElementType" «IsUnsignedElementType»
-                      (.node n%"IsUnchangedForReplace" «IsUnchangedForReplace» .leaf .leaf)
-                      (.node n%"ModuleNamespaceCreate" «ModuleNamespaceCreate» .leaf .leaf))
-                    (.node n%"NewPromiseReactionJob" «NewPromiseReactionJob»
-                      (.node n%"NewPrivateEnvironment" «NewPrivateEnvironment» .leaf .leaf)
-                      (.node n%"Number::sameValueZero" «Number::sameValueZero» .leaf .leaf)))))
-              (.node n%"YearContainsMonthCode" «YearContainsMonthCode»
-                (.node n%"ToDateTimeFormattable" «ToDateTimeFormattable»
-                  (.node n%"SerializeJSONProperty" «SerializeJSONProperty»
-                    (.node n%"RoundRelativeDuration" «RoundRelativeDuration»
-                      (.node n%"ReadyForSyncExecution" «ReadyForSyncExecution»
-                        (.node n%"PrepareCalendarFields" «PrepareCalendarFields» .leaf .leaf) .leaf)
-                      (.node n%"SafePerformPromiseAll" «SafePerformPromiseAll» .leaf .leaf))
-                    (.node n%"SortIndexedProperties" «SortIndexedProperties»
-                      (.node n%"SetImmutablePrototype" «SetImmutablePrototype» .leaf .leaf)
-                      (.node n%"TextDirectionOfLocale" «TextDirectionOfLocale» .leaf .leaf)))
-                  (.node n%"TypedArrayElementSize" «TypedArrayElementSize»
-                    (.node n%"TotalRelativeDuration" «TotalRelativeDuration»
-                      (.node n%"TotalInJavaScriptCore" «TotalInJavaScriptCore» .leaf .leaf)
-                      (.node n%"TypedArray.[[Delete]]" «TypedArray.[[Delete]]» .leaf .leaf))
-                    (.node n%"UnicodeExtensionValue" «UnicodeExtensionValue»
-                      (.node n%"TypedArrayElementType" «TypedArrayElementType» .leaf .leaf)
-                      (.node n%"WeekdayUValueToNumber" «WeekdayUValueToNumber» .leaf .leaf))))
-                (.node n%"%Array.prototype.some%" «%Array.prototype.some%»
-                  (.node n%"%Array.prototype.flat%" «%Array.prototype.flat%»
-                    (.node n%"%Array.prototype.fill%" «%Array.prototype.fill%»
-                      (.node n%"%AbstractModuleSource%" «%AbstractModuleSource%» .leaf .leaf)
-                      (.node n%"%Array.prototype.find%" «%Array.prototype.find%» .leaf .leaf))
-                    (.node n%"%Array.prototype.keys%" «%Array.prototype.keys%»
-                      (.node n%"%Array.prototype.join%" «%Array.prototype.join%» .leaf .leaf)
-                      (.node n%"%Array.prototype.push%" «%Array.prototype.push%» .leaf .leaf)))
-                  (.node n%"%FinalizationRegistry%" «%FinalizationRegistry%»
-                    (.node n%"%Array.prototype.with%" «%Array.prototype.with%»
-                      (.node n%"%Array.prototype.sort%" «%Array.prototype.sort%» .leaf .leaf)
-                      (.node n%"%AsyncDisposableStack%" «%AsyncDisposableStack%» .leaf .leaf))
-                    (.node n%"%Map.prototype.values%" «%Map.prototype.values%»
-                      (.node n%"%Map.prototype.delete%" «%Map.prototype.delete%» .leaf .leaf)
-                      (.node n%"%Number.isSafeInteger%" «%Number.isSafeInteger%» .leaf .leaf))))))
-            (.node n%"GetEpochNanosecondsFor" «GetEpochNanosecondsFor»
-              (.node n%"BubbleRelativeDuration" «BubbleRelativeDuration»
-                (.node n%"%get RegExp.lastParen%" «%get RegExp.lastParen%»
-                  (.node n%"%String.prototype.sub%" «%String.prototype.sub%»
-                    (.node n%"%String.fromCodePoint%" «%String.fromCodePoint%»
-                      (.node n%"%Set.prototype.values%" «%Set.prototype.values%»
-                        (.node n%"%Set.prototype.delete%" «%Set.prototype.delete%» .leaf .leaf)
+                      (.node n%"CalendarsOfFormatters" «CalendarsOfFormatters» .leaf .leaf))
+                    (.node n%"ContinueDynamicImport" «ContinueDynamicImport»
+                      (.node n%"CoerceOptionsToObject" «CoerceOptionsToObject» .leaf .leaf)
+                      (.node n%"ContinueModuleLoading" «ContinueModuleLoading» .leaf .leaf)))))))
+          (.node n%"%Number.isSafeInteger%" «%Number.isSafeInteger%»
+            (.node n%"Number::sameValueZero" «Number::sameValueZero»
+              (.node n%"GetRoundingModeOption" «GetRoundingModeOption»
+                (.node n%"EpochDayNumberForYear" «EpochDayNumberForYear»
+                  (.node n%"DefinePropertyOrThrow" «DefinePropertyOrThrow»
+                    (.node n%"CreateSegmentIterator" «CreateSegmentIterator»
+                      (.node n%"CreateJSONParseRecord" «CreateJSONParseRecord»
+                        (.node n%"CreateDynamicFunction" «CreateDynamicFunction» .leaf .leaf) .leaf)
+                      (.node n%"CreateTemporalInstant" «CreateTemporalInstant» .leaf .leaf))
+                    (.node n%"DifferenceISODateTime" «DifferenceISODateTime»
+                      (.node n%"DeletePropertyOrThrow" «DeletePropertyOrThrow» .leaf .leaf)
+                      (.node n%"EncodeForRegExpEscape" «EncodeForRegExpEscape» .leaf .leaf)))
+                  (.node n%"GeneratorResumeAbrupt" «GeneratorResumeAbrupt»
+                    (.node n%"FormatDateTimeToParts" «FormatDateTimeToParts»
+                      (.node n%"FormatDateTimePattern" «FormatDateTimePattern» .leaf .leaf)
+                      (.node n%"FormatNumericToString" «FormatNumericToString» .leaf .leaf))
+                    (.node n%"GetIteratorFromMethod" «GetIteratorFromMethod»
+                      (.node n%"GetDifferenceSettings" «GetDifferenceSettings» .leaf .leaf)
+                      (.node n%"GetNotationSubPattern" «GetNotationSubPattern» .leaf .leaf))))
+                (.node n%"InnerModuleEvaluation" «InnerModuleEvaluation»
+                  (.node n%"HostEnqueuePromiseJob" «HostEnqueuePromiseJob»
+                    (.node n%"HasLexicalDeclaration" «HasLexicalDeclaration»
+                      (.node n%"HasCalendarPreference" «HasCalendarPreference» .leaf .leaf)
+                      (.node n%"HostEnqueueGenericJob" «HostEnqueueGenericJob» .leaf .leaf))
+                    (.node n%"HostResizeArrayBuffer" «HostResizeArrayBuffer»
+                      (.node n%"HostEnqueueTimeoutJob" «HostEnqueueTimeoutJob» .leaf .leaf)
+                      (.node n%"HourCyclePreferenceOf" «HourCyclePreferenceOf» .leaf .leaf)))
+                  (.node n%"ModuleNamespaceCreate" «ModuleNamespaceCreate»
+                    (.node n%"IsUnchangedForReplace" «IsUnchangedForReplace»
+                      (.node n%"IsNoTearConfiguration" «IsNoTearConfiguration» .leaf .leaf)
+                      (.node n%"IsUnsignedElementType" «IsUnsignedElementType» .leaf .leaf))
+                    (.node n%"NewPrivateEnvironment" «NewPrivateEnvironment»
+                      (.node n%"NativeNumberingSystem" «NativeNumberingSystem» .leaf .leaf)
+                      (.node n%"NewPromiseReactionJob" «NewPromiseReactionJob» .leaf .leaf)))))
+              (.node n%"WeekdayUValueToNumber" «WeekdayUValueToNumber»
+                (.node n%"TextDirectionOfLocale" «TextDirectionOfLocale»
+                  (.node n%"SafePerformPromiseAll" «SafePerformPromiseAll»
+                    (.node n%"ReadyForSyncExecution" «ReadyForSyncExecution»
+                      (.node n%"PrepareCalendarFields" «PrepareCalendarFields»
+                        (.node n%"PluralRuleSelectRange" «PluralRuleSelectRange» .leaf .leaf) .leaf)
+                      (.node n%"RoundRelativeDuration" «RoundRelativeDuration» .leaf .leaf))
+                    (.node n%"SetImmutablePrototype" «SetImmutablePrototype»
+                      (.node n%"SerializeJSONProperty" «SerializeJSONProperty» .leaf .leaf)
+                      (.node n%"SortIndexedProperties" «SortIndexedProperties» .leaf .leaf)))
+                  (.node n%"TypedArray.[[Delete]]" «TypedArray.[[Delete]]»
+                    (.node n%"TotalInJavaScriptCore" «TotalInJavaScriptCore»
+                      (.node n%"ToDateTimeFormattable" «ToDateTimeFormattable» .leaf .leaf)
+                      (.node n%"TotalRelativeDuration" «TotalRelativeDuration» .leaf .leaf))
+                    (.node n%"TypedArrayElementType" «TypedArrayElementType»
+                      (.node n%"TypedArrayElementSize" «TypedArrayElementSize» .leaf .leaf)
+                      (.node n%"UnicodeExtensionValue" «UnicodeExtensionValue» .leaf .leaf))))
+                (.node n%"%Array.prototype.push%" «%Array.prototype.push%»
+                  (.node n%"%Array.prototype.find%" «%Array.prototype.find%»
+                    (.node n%"%AbstractModuleSource%" «%AbstractModuleSource%»
+                      (.node n%"YearContainsMonthCode" «YearContainsMonthCode» .leaf .leaf)
+                      (.node n%"%Array.prototype.fill%" «%Array.prototype.fill%» .leaf .leaf))
+                    (.node n%"%Array.prototype.join%" «%Array.prototype.join%»
+                      (.node n%"%Array.prototype.flat%" «%Array.prototype.flat%» .leaf .leaf)
+                      (.node n%"%Array.prototype.keys%" «%Array.prototype.keys%» .leaf .leaf)))
+                  (.node n%"%AsyncDisposableStack%" «%AsyncDisposableStack%»
+                    (.node n%"%Array.prototype.sort%" «%Array.prototype.sort%»
+                      (.node n%"%Array.prototype.some%" «%Array.prototype.some%» .leaf .leaf)
+                      (.node n%"%Array.prototype.with%" «%Array.prototype.with%» .leaf .leaf))
+                    (.node n%"%Map.prototype.delete%" «%Map.prototype.delete%»
+                      (.node n%"%FinalizationRegistry%" «%FinalizationRegistry%» .leaf .leaf)
+                      (.node n%"%Map.prototype.values%" «%Map.prototype.values%» .leaf .leaf))))))
+            (.node n%"GetDurationUnitOptions" «GetDurationUnitOptions»
+              (.node n%"AsyncGeneratorValidate" «AsyncGeneratorValidate»
+                (.node n%"%get RegExp.lastMatch%" «%get RegExp.lastMatch%»
+                  (.node n%"%String.prototype.big%" «%String.prototype.big%»
+                    (.node n%"%Set.prototype.values%" «%Set.prototype.values%»
+                      (.node n%"%Set.prototype.delete%" «%Set.prototype.delete%»
+                        (.node n%"%Reflect.isExtensible%" «%Reflect.isExtensible%» .leaf .leaf)
                         .leaf)
-                      (.node n%"%String.prototype.big%" «%String.prototype.big%» .leaf .leaf))
-                    (.node n%"%Temporal.Now.instant%" «%Temporal.Now.instant%»
-                      (.node n%"%String.prototype.sup%" «%String.prototype.sup%» .leaf .leaf)
-                      (.node n%"%get RegExp.lastMatch%" «%get RegExp.lastMatch%» .leaf .leaf)))
-                  (.node n%"AddEntriesFromIterable" «AddEntriesFromIterable»
-                    (.node n%"%set RegExp.multiline%" «%set RegExp.multiline%»
-                      (.node n%"%get RegExp.multiline%" «%get RegExp.multiline%» .leaf .leaf)
-                      (.node n%"AddDurationToYearMonth" «AddDurationToYearMonth» .leaf .leaf))
-                    (.node n%"ArgumentsObjectOfRealm" «ArgumentsObjectOfRealm»
-                      (.node n%"AnswerForOtherCalendar" «AnswerForOtherCalendar» .leaf .leaf)
-                      (.node n%"AsyncGeneratorValidate" «AsyncGeneratorValidate» .leaf .leaf))))
-                (.node n%"CreateTemporalMonthDay" «CreateTemporalMonthDay»
-                  (.node n%"CanonicalizeLocaleList" «CanonicalizeLocaleList»
-                    (.node n%"CalendarDateFromFields" «CalendarDateFromFields»
-                      (.node n%"BuiltinCallOrConstruct" «BuiltinCallOrConstruct» .leaf .leaf)
-                      (.node n%"CalendarHasMidYearEras" «CalendarHasMidYearEras» .leaf .leaf))
-                    (.node n%"CreateTemporalDateTime" «CreateTemporalDateTime»
-                      (.node n%"CreateGlobalVarBinding" «CreateGlobalVarBinding» .leaf .leaf)
-                      (.node n%"CreateTemporalDuration" «CreateTemporalDuration» .leaf .leaf)))
-                  (.node n%"ForIn/OfBodyEvaluation" «ForIn/OfBodyEvaluation»
-                    (.node n%"EmptyLegacyRegExpSlots" «EmptyLegacyRegExpSlots»
-                      (.node n%"DecodeFinalBase64Chunk" «DecodeFinalBase64Chunk» .leaf .leaf)
-                      (.node n%"EpochTimeToMonthInYear" «EpochTimeToMonthInYear» .leaf .leaf))
-                    (.node n%"FromPropertyDescriptor" «FromPropertyDescriptor»
-                      (.node n%"ForIn/OfHeadEvaluation" «ForIn/OfHeadEvaluation» .leaf .leaf)
-                      (.node n%"GetDurationUnitOptions" «GetDurationUnitOptions» .leaf .leaf)))))
-              (.node n%"ObjectDefineProperties" «ObjectDefineProperties»
-                (.node n%"HostRequiresGlobalThis" «HostRequiresGlobalThis»
-                  (.node n%"HostCreateGlobalObject" «HostCreateGlobalObject»
-                    (.node n%"GetNumberFormatPattern" «GetNumberFormatPattern»
-                      (.node n%"GetIteratorFlattenable" «GetIteratorFlattenable»
-                        (.node n%"GetIdentifierReference" «GetIdentifierReference» .leaf .leaf)
+                      (.node n%"%String.fromCodePoint%" «%String.fromCodePoint%» .leaf .leaf))
+                    (.node n%"%String.prototype.sup%" «%String.prototype.sup%»
+                      (.node n%"%String.prototype.sub%" «%String.prototype.sub%» .leaf .leaf)
+                      (.node n%"%Temporal.Now.instant%" «%Temporal.Now.instant%» .leaf .leaf)))
+                  (.node n%"AddDurationToYearMonth" «AddDurationToYearMonth»
+                    (.node n%"%get RegExp.multiline%" «%get RegExp.multiline%»
+                      (.node n%"%get RegExp.lastParen%" «%get RegExp.lastParen%» .leaf .leaf)
+                      (.node n%"%set RegExp.multiline%" «%set RegExp.multiline%» .leaf .leaf))
+                    (.node n%"AnswerForOtherCalendar" «AnswerForOtherCalendar»
+                      (.node n%"AddEntriesFromIterable" «AddEntriesFromIterable» .leaf .leaf)
+                      (.node n%"ArgumentsObjectOfRealm" «ArgumentsObjectOfRealm» .leaf .leaf))))
+                (.node n%"CreateTemporalDuration" «CreateTemporalDuration»
+                  (.node n%"CalendarHasMidYearEras" «CalendarHasMidYearEras»
+                    (.node n%"BuiltinCallOrConstruct" «BuiltinCallOrConstruct»
+                      (.node n%"BubbleRelativeDuration" «BubbleRelativeDuration» .leaf .leaf)
+                      (.node n%"CalendarDateFromFields" «CalendarDateFromFields» .leaf .leaf))
+                    (.node n%"CreateGlobalVarBinding" «CreateGlobalVarBinding»
+                      (.node n%"CanonicalizeLocaleList" «CanonicalizeLocaleList» .leaf .leaf)
+                      (.node n%"CreateTemporalDateTime" «CreateTemporalDateTime» .leaf .leaf)))
+                  (.node n%"EpochTimeToMonthInYear" «EpochTimeToMonthInYear»
+                    (.node n%"DecodeFinalBase64Chunk" «DecodeFinalBase64Chunk»
+                      (.node n%"CreateTemporalMonthDay" «CreateTemporalMonthDay» .leaf .leaf)
+                      (.node n%"EmptyLegacyRegExpSlots" «EmptyLegacyRegExpSlots» .leaf .leaf))
+                    (.node n%"ForIn/OfHeadEvaluation" «ForIn/OfHeadEvaluation»
+                      (.node n%"ForIn/OfBodyEvaluation" «ForIn/OfBodyEvaluation» .leaf .leaf)
+                      (.node n%"FromPropertyDescriptor" «FromPropertyDescriptor» .leaf .leaf)))))
+              (.node n%"NewFunctionEnvironment" «NewFunctionEnvironment»
+                (.node n%"HostReportCleanupError" «HostReportCleanupError»
+                  (.node n%"GetUTCEpochNanoseconds" «GetUTCEpochNanoseconds»
+                    (.node n%"GetIteratorFlattenable" «GetIteratorFlattenable»
+                      (.node n%"GetIdentifierReference" «GetIdentifierReference»
+                        (.node n%"GetEpochNanosecondsFor" «GetEpochNanosecondsFor» .leaf .leaf)
                         .leaf)
-                      (.node n%"GetUTCEpochNanoseconds" «GetUTCEpochNanoseconds» .leaf .leaf))
-                    (.node n%"HostLoadImportedModule" «HostLoadImportedModule»
-                      (.node n%"HostFinalizeImportMeta" «HostFinalizeImportMeta» .leaf .leaf)
-                      (.node n%"HostReportCleanupError" «HostReportCleanupError» .leaf .leaf)))
-                  (.node n%"MathematicalInLeapYear" «MathematicalInLeapYear»
-                    (.node n%"LongestLocaleSubstring" «LongestLocaleSubstring»
-                      (.node n%"IsInDaylightSavingTime" «IsInDaylightSavingTime» .leaf .leaf)
-                      (.node n%"MathematicalDaysInYear" «MathematicalDaysInYear» .leaf .leaf))
-                    (.node n%"ModuleRequestsKeyEqual" «ModuleRequestsKeyEqual»
-                      (.node n%"MaybeSimpleCaseFolding" «MaybeSimpleCaseFolding» .leaf .leaf)
-                      (.node n%"NewFunctionEnvironment" «NewFunctionEnvironment» .leaf .leaf))))
-                (.node n%"PrepareForOrdinaryCall" «PrepareForOrdinaryCall»
-                  (.node n%"OrdinarySetPrototypeOf" «OrdinarySetPrototypeOf»
-                    (.node n%"OrdinaryGetOwnProperty" «OrdinaryGetOwnProperty»
-                      (.node n%"OrdinaryFunctionCreate" «OrdinaryFunctionCreate» .leaf .leaf)
-                      (.node n%"OrdinaryGetPrototypeOf" «OrdinaryGetPrototypeOf» .leaf .leaf))
-                    (.node n%"PartitionNumberPattern" «PartitionNumberPattern»
-                      (.node n%"ParseDateTimeUTCOffset" «ParseDateTimeUTCOffset» .leaf .leaf)
-                      (.node n%"PerformPromiseAllKeyed" «PerformPromiseAllKeyed» .leaf .leaf)))
-                  (.node n%"StringListFromIterable" «StringListFromIterable»
-                    (.node n%"RevalidateAtomicAccess" «RevalidateAtomicAccess»
-                      (.node n%"RequireObjectCoercible" «RequireObjectCoercible» .leaf .leaf)
-                      (.node n%"RoundNumberToIncrement" «RoundNumberToIncrement» .leaf .leaf))
-                    (.node n%"UnsignedRoundingModeOf" «UnsignedRoundingModeOf»
-                      (.node n%"ToTimeRecordOrMidnight" «ToTimeRecordOrMidnight» .leaf .leaf)
-                      (.node n%"%Array.prototype.every%" «%Array.prototype.every%» .leaf .leaf))))))))))
-    (.node n%"arguments exotic object.[[Set]]" «arguments exotic object.[[Set]]»
-      (.node n%"TimeDurationFromComponents" «TimeDurationFromComponents»
-        (.node n%"TypedArrayToLocaleString" «TypedArrayToLocaleString»
-          (.node n%"%AsyncGeneratorFunction%" «%AsyncGeneratorFunction%»
-            (.node n%"GetActiveScriptOrModule" «GetActiveScriptOrModule»
-              (.node n%"%Temporal.Instant.from%" «%Temporal.Instant.from%»
-                (.node n%"%Promise.withResolvers%" «%Promise.withResolvers%»
-                  (.node n%"%Map.prototype.forEach%" «%Map.prototype.forEach%»
-                    (.node n%"%Date.prototype.toJSON%" «%Date.prototype.toJSON%»
-                      (.node n%"%Date.prototype.getDay%" «%Date.prototype.getDay%»
-                        (.node n%"%Array.prototype.slice%" «%Array.prototype.slice%» .leaf .leaf)
+                      (.node n%"GetNumberFormatPattern" «GetNumberFormatPattern» .leaf .leaf))
+                    (.node n%"HostFinalizeImportMeta" «HostFinalizeImportMeta»
+                      (.node n%"HostCreateGlobalObject" «HostCreateGlobalObject» .leaf .leaf)
+                      (.node n%"HostLoadImportedModule" «HostLoadImportedModule» .leaf .leaf)))
+                  (.node n%"MathematicalDaysInYear" «MathematicalDaysInYear»
+                    (.node n%"IsInDaylightSavingTime" «IsInDaylightSavingTime»
+                      (.node n%"HostRequiresGlobalThis" «HostRequiresGlobalThis» .leaf .leaf)
+                      (.node n%"LongestLocaleSubstring" «LongestLocaleSubstring» .leaf .leaf))
+                    (.node n%"MaybeSimpleCaseFolding" «MaybeSimpleCaseFolding»
+                      (.node n%"MathematicalInLeapYear" «MathematicalInLeapYear» .leaf .leaf)
+                      (.node n%"ModuleRequestsKeyEqual" «ModuleRequestsKeyEqual» .leaf .leaf))))
+                (.node n%"PerformPromiseAllKeyed" «PerformPromiseAllKeyed»
+                  (.node n%"OrdinaryGetPrototypeOf" «OrdinaryGetPrototypeOf»
+                    (.node n%"OrdinaryFunctionCreate" «OrdinaryFunctionCreate»
+                      (.node n%"ObjectDefineProperties" «ObjectDefineProperties» .leaf .leaf)
+                      (.node n%"OrdinaryGetOwnProperty" «OrdinaryGetOwnProperty» .leaf .leaf))
+                    (.node n%"ParseDateTimeUTCOffset" «ParseDateTimeUTCOffset»
+                      (.node n%"OrdinarySetPrototypeOf" «OrdinarySetPrototypeOf» .leaf .leaf)
+                      (.node n%"PartitionNumberPattern" «PartitionNumberPattern» .leaf .leaf)))
+                  (.node n%"RoundNumberToIncrement" «RoundNumberToIncrement»
+                    (.node n%"RequireObjectCoercible" «RequireObjectCoercible»
+                      (.node n%"PrepareForOrdinaryCall" «PrepareForOrdinaryCall» .leaf .leaf)
+                      (.node n%"RevalidateAtomicAccess" «RevalidateAtomicAccess» .leaf .leaf))
+                    (.node n%"ToTimeRecordOrMidnight" «ToTimeRecordOrMidnight»
+                      (.node n%"StringListFromIterable" «StringListFromIterable» .leaf .leaf)
+                      (.node n%"UnsignedRoundingModeOf" «UnsignedRoundingModeOf» .leaf .leaf))))))))))
+    (.node n%"arguments exotic object.[[Get]]" «arguments exotic object.[[Get]]»
+      (.node n%"SystemUTCEpochMilliseconds" «SystemUTCEpochMilliseconds»
+        (.node n%"TypedArrayCreateSameType" «TypedArrayCreateSameType»
+          (.node n%"%Array.prototype.values%" «%Array.prototype.values%»
+            (.node n%"FormatFractionalSeconds" «FormatFractionalSeconds»
+              (.node n%"%String.prototype.trim%" «%String.prototype.trim%»
+                (.node n%"%Object.setPrototypeOf%" «%Object.setPrototypeOf%»
+                  (.node n%"%Map.prototype.entries%" «%Map.prototype.entries%»
+                    (.node n%"%Date.prototype.getDay%" «%Date.prototype.getDay%»
+                      (.node n%"%Array.prototype.slice%" «%Array.prototype.slice%»
+                        (.node n%"%Array.prototype.shift%" «%Array.prototype.shift%» .leaf .leaf)
                         .leaf)
-                      (.node n%"%Map.prototype.entries%" «%Map.prototype.entries%» .leaf .leaf))
-                    (.node n%"%Object.getPrototypeOf%" «%Object.getPrototypeOf%»
-                      (.node n%"%Object.defineProperty%" «%Object.defineProperty%» .leaf .leaf)
-                      (.node n%"%Object.setPrototypeOf%" «%Object.setPrototypeOf%» .leaf .leaf)))
-                  (.node n%"%Set.prototype.forEach%" «%Set.prototype.forEach%»
-                    (.node n%"%RegExp.prototype.test%" «%RegExp.prototype.test%»
-                      (.node n%"%RegExp.prototype.exec%" «%RegExp.prototype.exec%» .leaf .leaf)
-                      (.node n%"%Set.prototype.entries%" «%Set.prototype.entries%» .leaf .leaf))
-                    (.node n%"%String.prototype.link%" «%String.prototype.link%»
-                      (.node n%"%String.prototype.bold%" «%String.prototype.bold%» .leaf .leaf)
-                      (.node n%"%String.prototype.trim%" «%String.prototype.trim%» .leaf .leaf))))
-                (.node n%"CompareEpochNanoseconds" «CompareEpochNanoseconds»
-                  (.node n%"%WeakSet.prototype.add%" «%WeakSet.prototype.add%»
-                    (.node n%"%WeakMap.prototype.has%" «%WeakMap.prototype.has%»
-                      (.node n%"%WeakMap.prototype.get%" «%WeakMap.prototype.get%»
-                        (.node n%"%Uint8Array.fromBase64%" «%Uint8Array.fromBase64%» .leaf .leaf)
+                      (.node n%"%Date.prototype.toJSON%" «%Date.prototype.toJSON%» .leaf .leaf))
+                    (.node n%"%Object.defineProperty%" «%Object.defineProperty%»
+                      (.node n%"%Map.prototype.forEach%" «%Map.prototype.forEach%» .leaf .leaf)
+                      (.node n%"%Object.getPrototypeOf%" «%Object.getPrototypeOf%» .leaf .leaf)))
+                  (.node n%"%Set.prototype.entries%" «%Set.prototype.entries%»
+                    (.node n%"%RegExp.prototype.exec%" «%RegExp.prototype.exec%»
+                      (.node n%"%Promise.withResolvers%" «%Promise.withResolvers%» .leaf .leaf)
+                      (.node n%"%RegExp.prototype.test%" «%RegExp.prototype.test%» .leaf .leaf))
+                    (.node n%"%String.prototype.bold%" «%String.prototype.bold%»
+                      (.node n%"%Set.prototype.forEach%" «%Set.prototype.forEach%» .leaf .leaf)
+                      (.node n%"%String.prototype.link%" «%String.prototype.link%» .leaf .leaf))))
+                (.node n%"AvailableCanonicalUnits" «AvailableCanonicalUnits»
+                  (.node n%"%WeakMap.prototype.set%" «%WeakMap.prototype.set%»
+                    (.node n%"%WeakMap.prototype.get%" «%WeakMap.prototype.get%»
+                      (.node n%"%Uint8Array.fromBase64%" «%Uint8Array.fromBase64%»
+                        (.node n%"%Temporal.Instant.from%" «%Temporal.Instant.from%» .leaf .leaf)
                         .leaf)
-                      (.node n%"%WeakMap.prototype.set%" «%WeakMap.prototype.set%» .leaf .leaf))
-                    (.node n%"AddSettersThatDoNothing" «AddSettersThatDoNothing»
-                      (.node n%"%WeakSet.prototype.has%" «%WeakSet.prototype.has%» .leaf .leaf)
-                      (.node n%"AvailableCanonicalUnits" «AvailableCanonicalUnits» .leaf .leaf)))
-                  (.node n%"CreateTemporalYearMonth" «CreateTemporalYearMonth»
-                    (.node n%"CreateListFromArrayLike" «CreateListFromArrayLike»
-                      (.node n%"ComputeFractionalDigits" «ComputeFractionalDigits» .leaf .leaf)
-                      (.node n%"CreateSegmentDataObject" «CreateSegmentDataObject» .leaf .leaf))
-                    (.node n%"EnumerableOwnProperties" «EnumerableOwnProperties»
-                      (.node n%"DifferenceZonedDateTime" «DifferenceZonedDateTime» .leaf .leaf)
-                      (.node n%"FormatFractionalSeconds" «FormatFractionalSeconds» .leaf .leaf)))))
-              (.node n%"ParseTimeZoneIdentifier" «ParseTimeZoneIdentifier»
-                (.node n%"IsUnresolvableReference" «IsUnresolvableReference»
-                  (.node n%"InternalizeJSONProperty" «InternalizeJSONProperty»
-                    (.node n%"GetUnsignedRoundingMode" «GetUnsignedRoundingMode»
-                      (.node n%"GetTemporalOffsetOption" «GetTemporalOffsetOption»
-                        (.node n%"GetOffsetNanosecondsFor" «GetOffsetNanosecondsFor» .leaf .leaf)
+                      (.node n%"%WeakMap.prototype.has%" «%WeakMap.prototype.has%» .leaf .leaf))
+                    (.node n%"%WeakSet.prototype.has%" «%WeakSet.prototype.has%»
+                      (.node n%"%WeakSet.prototype.add%" «%WeakSet.prototype.add%» .leaf .leaf)
+                      (.node n%"AddSettersThatDoNothing" «AddSettersThatDoNothing» .leaf .leaf)))
+                  (.node n%"CreateSegmentDataObject" «CreateSegmentDataObject»
+                    (.node n%"ComputeFractionalDigits" «ComputeFractionalDigits»
+                      (.node n%"CompareEpochNanoseconds" «CompareEpochNanoseconds» .leaf .leaf)
+                      (.node n%"CreateListFromArrayLike" «CreateListFromArrayLike» .leaf .leaf))
+                    (.node n%"DifferenceZonedDateTime" «DifferenceZonedDateTime»
+                      (.node n%"CreateTemporalYearMonth" «CreateTemporalYearMonth» .leaf .leaf)
+                      (.node n%"EnumerableOwnProperties" «EnumerableOwnProperties» .leaf .leaf)))))
+              (.node n%"OrdinaryOwnPropertyKeys" «OrdinaryOwnPropertyKeys»
+                (.node n%"IsTypedArrayOutOfBounds" «IsTypedArrayOutOfBounds»
+                  (.node n%"ISODateTimeWithinLimits" «ISODateTimeWithinLimits»
+                    (.node n%"GetTemporalOffsetOption" «GetTemporalOffsetOption»
+                      (.node n%"GetOffsetNanosecondsFor" «GetOffsetNanosecondsFor»
+                        (.node n%"GetActiveScriptOrModule" «GetActiveScriptOrModule» .leaf .leaf)
                         .leaf)
-                      (.node n%"ISODateTimeWithinLimits" «ISODateTimeWithinLimits» .leaf .leaf))
-                    (.node n%"IsTypedArrayFixedLength" «IsTypedArrayFixedLength»
-                      (.node n%"IsPartialTemporalObject" «IsPartialTemporalObject» .leaf .leaf)
-                      (.node n%"IsTypedArrayOutOfBounds" «IsTypedArrayOutOfBounds» .leaf .leaf)))
-                  (.node n%"NonISOCalendarDateToISO" «NonISOCalendarDateToISO»
-                    (.node n%"IsWellFormedLanguageTag" «IsWellFormedLanguageTag»
-                      (.node n%"IsValidEpochNanoseconds" «IsValidEpochNanoseconds» .leaf .leaf)
-                      (.node n%"LocalesWithCaseMappings" «LocalesWithCaseMappings» .leaf .leaf))
-                    (.node n%"NonISOFieldKeysToIgnore" «NonISOFieldKeysToIgnore»
-                      (.node n%"NonISOCalendarISOToDate" «NonISOCalendarISOToDate» .leaf .leaf)
-                      (.node n%"OrdinaryOwnPropertyKeys" «OrdinaryOwnPropertyKeys» .leaf .leaf))))
-                (.node n%"ValidateNonRevokedProxy" «ValidateNonRevokedProxy»
-                  (.node n%"ToIntlMathematicalValue" «ToIntlMathematicalValue»
-                    (.node n%"TemporalInstantToString" «TemporalInstantToString»
-                      (.node n%"SymbolDescriptiveString" «SymbolDescriptiveString» .leaf .leaf)
-                      (.node n%"ToIntegerWithTruncation" «ToIntegerWithTruncation» .leaf .leaf))
-                    (.node n%"TriggerPromiseReactions" «TriggerPromiseReactions»
-                      (.node n%"ToTemporalZonedDateTime" «ToTemporalZonedDateTime» .leaf .leaf)
-                      (.node n%"TypedArraySpeciesCreate" «TypedArraySpeciesCreate» .leaf .leaf)))
-                  (.node n%"%Array.prototype.filter%" «%Array.prototype.filter%»
-                    (.node n%"ordinary object.[[Set]]" «ordinary object.[[Set]]»
-                      (.node n%"ordinary object.[[Get]]" «ordinary object.[[Get]]» .leaf .leaf)
-                      (.node n%"%Array.prototype.concat%" «%Array.prototype.concat%» .leaf .leaf))
-                    (.node n%"%Array.prototype.splice%" «%Array.prototype.splice%»
-                      (.node n%"%Array.prototype.reduce%" «%Array.prototype.reduce%» .leaf .leaf)
-                      (.node n%"%Array.prototype.values%" «%Array.prototype.values%» .leaf .leaf))))))
-            (.node n%"BigInt::signedRightShift" «BigInt::signedRightShift»
-              (.node n%"%String.prototype.fixed%" «%String.prototype.fixed%»
-                (.node n%"%Iterator.prototype.map%" «%Iterator.prototype.map%»
-                  (.node n%"%Date.prototype.setTime%" «%Date.prototype.setTime%»
-                    (.node n%"%Date.prototype.getYear%" «%Date.prototype.getYear%»
-                      (.node n%"%Date.prototype.getTime%" «%Date.prototype.getTime%»
-                        (.node n%"%Date.prototype.getDate%" «%Date.prototype.getDate%» .leaf .leaf)
+                      (.node n%"GetUnsignedRoundingMode" «GetUnsignedRoundingMode» .leaf .leaf))
+                    (.node n%"IsPartialTemporalObject" «IsPartialTemporalObject»
+                      (.node n%"InternalizeJSONProperty" «InternalizeJSONProperty» .leaf .leaf)
+                      (.node n%"IsTypedArrayFixedLength" «IsTypedArrayFixedLength» .leaf .leaf)))
+                  (.node n%"LocalesWithCaseMappings" «LocalesWithCaseMappings»
+                    (.node n%"IsValidEpochNanoseconds" «IsValidEpochNanoseconds»
+                      (.node n%"IsUnresolvableReference" «IsUnresolvableReference» .leaf .leaf)
+                      (.node n%"IsWellFormedLanguageTag" «IsWellFormedLanguageTag» .leaf .leaf))
+                    (.node n%"NonISOCalendarISOToDate" «NonISOCalendarISOToDate»
+                      (.node n%"NonISOCalendarDateToISO" «NonISOCalendarDateToISO» .leaf .leaf)
+                      (.node n%"NonISOFieldKeysToIgnore" «NonISOFieldKeysToIgnore» .leaf .leaf))))
+                (.node n%"TypedArraySpeciesCreate" «TypedArraySpeciesCreate»
+                  (.node n%"ToIntegerWithTruncation" «ToIntegerWithTruncation»
+                    (.node n%"SymbolDescriptiveString" «SymbolDescriptiveString»
+                      (.node n%"ParseTimeZoneIdentifier" «ParseTimeZoneIdentifier» .leaf .leaf)
+                      (.node n%"TemporalInstantToString" «TemporalInstantToString» .leaf .leaf))
+                    (.node n%"ToTemporalZonedDateTime" «ToTemporalZonedDateTime»
+                      (.node n%"ToIntlMathematicalValue" «ToIntlMathematicalValue» .leaf .leaf)
+                      (.node n%"TriggerPromiseReactions" «TriggerPromiseReactions» .leaf .leaf)))
+                  (.node n%"%Array.prototype.concat%" «%Array.prototype.concat%»
+                    (.node n%"ordinary object.[[Get]]" «ordinary object.[[Get]]»
+                      (.node n%"ValidateNonRevokedProxy" «ValidateNonRevokedProxy» .leaf .leaf)
+                      (.node n%"ordinary object.[[Set]]" «ordinary object.[[Set]]» .leaf .leaf))
+                    (.node n%"%Array.prototype.reduce%" «%Array.prototype.reduce%»
+                      (.node n%"%Array.prototype.filter%" «%Array.prototype.filter%» .leaf .leaf)
+                      (.node n%"%Array.prototype.splice%" «%Array.prototype.splice%» .leaf .leaf))))))
+            (.node n%"AsyncGeneratorDrainQueue" «AsyncGeneratorDrainQueue»
+              (.node n%"%String.prototype.blink%" «%String.prototype.blink%»
+                (.node n%"%Intl.supportedValuesOf%" «%Intl.supportedValuesOf%»
+                  (.node n%"%Date.prototype.setDate%" «%Date.prototype.setDate%»
+                    (.node n%"%Date.prototype.getTime%" «%Date.prototype.getTime%»
+                      (.node n%"%Date.prototype.getDate%" «%Date.prototype.getDate%»
+                        (.node n%"%AsyncGeneratorFunction%" «%AsyncGeneratorFunction%» .leaf .leaf)
                         .leaf)
-                      (.node n%"%Date.prototype.setDate%" «%Date.prototype.setDate%» .leaf .leaf))
-                    (.node n%"%Date.prototype.valueOf%" «%Date.prototype.valueOf%»
-                      (.node n%"%Date.prototype.setYear%" «%Date.prototype.setYear%» .leaf .leaf)
-                      (.node n%"%Intl.supportedValuesOf%" «%Intl.supportedValuesOf%» .leaf .leaf)))
-                  (.node n%"%Reflect.deleteProperty%" «%Reflect.deleteProperty%»
-                    (.node n%"%Promise.prototype.then%" «%Promise.prototype.then%»
-                      (.node n%"%Number format function%" «%Number format function%» .leaf .leaf)
-                      (.node n%"%Reflect.defineProperty%" «%Reflect.defineProperty%» .leaf .leaf))
-                    (.node n%"%Reflect.setPrototypeOf%" «%Reflect.setPrototypeOf%»
-                      (.node n%"%Reflect.getPrototypeOf%" «%Reflect.getPrototypeOf%» .leaf .leaf)
-                      (.node n%"%String.prototype.blink%" «%String.prototype.blink%» .leaf .leaf))))
-                (.node n%"%Temporal.ZonedDateTime%" «%Temporal.ZonedDateTime%»
-                  (.node n%"%String.prototype.split%" «%String.prototype.split%»
-                    (.node n%"%String.prototype.slice%" «%String.prototype.slice%»
-                      (.node n%"%String.prototype.match%" «%String.prototype.match%» .leaf .leaf)
-                      (.node n%"%String.prototype.small%" «%String.prototype.small%» .leaf .leaf))
-                    (.node n%"%Temporal.PlainDateTime%" «%Temporal.PlainDateTime%»
-                      (.node n%"%Temporal.Duration.from%" «%Temporal.Duration.from%» .leaf .leaf)
-                      (.node n%"%Temporal.PlainMonthDay%" «%Temporal.PlainMonthDay%» .leaf .leaf)))
-                  (.node n%"AdjustDateDurationRecord" «AdjustDateDurationRecord»
-                    (.node n%"%get RegExp.leftContext%" «%get RegExp.leftContext%»
-                      (.node n%"%get Map.prototype.size%" «%get Map.prototype.size%» .leaf .leaf)
-                      (.node n%"%get Set.prototype.size%" «%get Set.prototype.size%» .leaf .leaf))
-                    (.node n%"ArrayBufferCopyAndDetach" «ArrayBufferCopyAndDetach»
-                      (.node n%"AllocateTypedArrayBuffer" «AllocateTypedArrayBuffer» .leaf .leaf)
-                      (.node n%"AsyncGeneratorDrainQueue" «AsyncGeneratorDrainQueue» .leaf .leaf)))))
-              (.node n%"LargerOfTwoTemporalUnits" «LargerOfTwoTemporalUnits»
-                (.node n%"GroupSpecifiersThatMatch" «GroupSpecifiersThatMatch»
-                  (.node n%"CreateResolvingFunctions" «CreateResolvingFunctions»
-                    (.node n%"CreateDateDurationRecord" «CreateDateDurationRecord»
-                      (.node n%"CanDeclareGlobalFunction" «CanDeclareGlobalFunction»
-                        (.node n%"CalendarFieldKeysPresent" «CalendarFieldKeysPresent» .leaf .leaf)
+                      (.node n%"%Date.prototype.getYear%" «%Date.prototype.getYear%» .leaf .leaf))
+                    (.node n%"%Date.prototype.setYear%" «%Date.prototype.setYear%»
+                      (.node n%"%Date.prototype.setTime%" «%Date.prototype.setTime%» .leaf .leaf)
+                      (.node n%"%Date.prototype.valueOf%" «%Date.prototype.valueOf%» .leaf .leaf)))
+                  (.node n%"%Reflect.defineProperty%" «%Reflect.defineProperty%»
+                    (.node n%"%Number format function%" «%Number format function%»
+                      (.node n%"%Iterator.prototype.map%" «%Iterator.prototype.map%» .leaf .leaf)
+                      (.node n%"%Promise.prototype.then%" «%Promise.prototype.then%» .leaf .leaf))
+                    (.node n%"%Reflect.getPrototypeOf%" «%Reflect.getPrototypeOf%»
+                      (.node n%"%Reflect.deleteProperty%" «%Reflect.deleteProperty%» .leaf .leaf)
+                      (.node n%"%Reflect.setPrototypeOf%" «%Reflect.setPrototypeOf%» .leaf .leaf))))
+                (.node n%"%Temporal.PlainMonthDay%" «%Temporal.PlainMonthDay%»
+                  (.node n%"%String.prototype.small%" «%String.prototype.small%»
+                    (.node n%"%String.prototype.match%" «%String.prototype.match%»
+                      (.node n%"%String.prototype.fixed%" «%String.prototype.fixed%» .leaf .leaf)
+                      (.node n%"%String.prototype.slice%" «%String.prototype.slice%» .leaf .leaf))
+                    (.node n%"%Temporal.Duration.from%" «%Temporal.Duration.from%»
+                      (.node n%"%String.prototype.split%" «%String.prototype.split%» .leaf .leaf)
+                      (.node n%"%Temporal.PlainDateTime%" «%Temporal.PlainDateTime%» .leaf .leaf)))
+                  (.node n%"%get Set.prototype.size%" «%get Set.prototype.size%»
+                    (.node n%"%get Map.prototype.size%" «%get Map.prototype.size%»
+                      (.node n%"%Temporal.ZonedDateTime%" «%Temporal.ZonedDateTime%» .leaf .leaf)
+                      (.node n%"%get RegExp.leftContext%" «%get RegExp.leftContext%» .leaf .leaf))
+                    (.node n%"AllocateTypedArrayBuffer" «AllocateTypedArrayBuffer»
+                      (.node n%"AdjustDateDurationRecord" «AdjustDateDurationRecord» .leaf .leaf)
+                      (.node n%"ArrayBufferCopyAndDetach" «ArrayBufferCopyAndDetach» .leaf .leaf)))))
+              (.node n%"IsWellFormedCurrencyCode" «IsWellFormedCurrencyCode»
+                (.node n%"GatherAvailableAncestors" «GatherAvailableAncestors»
+                  (.node n%"CreateListIteratorRecord" «CreateListIteratorRecord»
+                    (.node n%"CanDeclareGlobalFunction" «CanDeclareGlobalFunction»
+                      (.node n%"CalendarFieldKeysPresent" «CalendarFieldKeysPresent»
+                        (.node n%"BigInt::signedRightShift" «BigInt::signedRightShift» .leaf .leaf)
                         .leaf)
-                      (.node n%"CreateListIteratorRecord" «CreateListIteratorRecord» .leaf .leaf))
-                    (.node n%"FormatCalendarAnnotation" «FormatCalendarAnnotation»
-                      (.node n%"EnqueueResolveInAgentJob" «EnqueueResolveInAgentJob» .leaf .leaf)
-                      (.node n%"GatherAvailableAncestors" «GatherAvailableAncestors» .leaf .leaf)))
-                  (.node n%"IsFixedLengthArrayBuffer" «IsFixedLengthArrayBuffer»
-                    (.node n%"ISOYearMonthWithinLimits" «ISOYearMonthWithinLimits»
-                      (.node n%"HostRequiresGlobalObject" «HostRequiresGlobalObject» .leaf .leaf)
-                      (.node n%"IndexOfApproximatelySign" «IndexOfApproximatelySign» .leaf .leaf))
-                    (.node n%"IsValidDateTimeFieldCode" «IsValidDateTimeFieldCode»
-                      (.node n%"IsSymbolLikeNamespaceKey" «IsSymbolLikeNamespaceKey» .leaf .leaf)
-                      (.node n%"IsWellFormedCurrencyCode" «IsWellFormedCurrencyCode» .leaf .leaf))))
-                (.node n%"SetDefaultGlobalBindings" «SetDefaultGlobalBindings»
-                  (.node n%"OrdinaryCallEvaluateBody" «OrdinaryCallEvaluateBody»
-                    (.node n%"Number::signedRightShift" «Number::signedRightShift»
-                      (.node n%"MatchesLocaleNonterminal" «MatchesLocaleNonterminal» .leaf .leaf)
-                      (.node n%"NumberingSystemsOfLocale" «NumberingSystemsOfLocale» .leaf .leaf))
-                    (.node n%"PerformPromiseAllSettled" «PerformPromiseAllSettled»
-                      (.node n%"PartitionDateTimePattern" «PartitionDateTimePattern» .leaf .leaf)
-                      (.node n%"ResolvePrivateIdentifier" «ResolvePrivateIdentifier» .leaf .leaf)))
-                  (.node n%"TemporalDurationToString" «TemporalDurationToString»
-                    (.node n%"SingularRelativeTimeUnit" «SingularRelativeTimeUnit»
-                      (.node n%"SetSyntheticModuleExport" «SetSyntheticModuleExport» .leaf .leaf)
-                      (.node n%"SystemTimeZoneIdentifier" «SystemTimeZoneIdentifier» .leaf .leaf))
-                    (.node n%"ToInternalDurationRecord" «ToInternalDurationRecord»
-                      (.node n%"TemporalMonthDayToString" «TemporalMonthDayToString» .leaf .leaf)
-                      (.node n%"TypedArrayCreateSameType" «TypedArrayCreateSameType» .leaf .leaf)))))))
-          (.node n%"ToZeroPaddedDecimalString" «ToZeroPaddedDecimalString»
-            (.node n%"%String.prototype.substr%" «%String.prototype.substr%»
-              (.node n%"%Intl.RelativeTimeFormat%" «%Intl.RelativeTimeFormat%»
-                (.node n%"%Date.prototype.getMonth%" «%Date.prototype.getMonth%»
-                  (.node n%"%Array.prototype.reverse%" «%Array.prototype.reverse%»
-                    (.node n%"%Array.prototype.forEach%" «%Array.prototype.forEach%»
-                      (.node n%"%Array.prototype.flatMap%" «%Array.prototype.flatMap%»
-                        (.node n%"%Array.prototype.entries%" «%Array.prototype.entries%» .leaf .leaf)
+                      (.node n%"CreateDateDurationRecord" «CreateDateDurationRecord» .leaf .leaf))
+                    (.node n%"EnqueueResolveInAgentJob" «EnqueueResolveInAgentJob»
+                      (.node n%"CreateResolvingFunctions" «CreateResolvingFunctions» .leaf .leaf)
+                      (.node n%"FormatCalendarAnnotation" «FormatCalendarAnnotation» .leaf .leaf)))
+                  (.node n%"IndexOfApproximatelySign" «IndexOfApproximatelySign»
+                    (.node n%"HostRequiresGlobalObject" «HostRequiresGlobalObject»
+                      (.node n%"GroupSpecifiersThatMatch" «GroupSpecifiersThatMatch» .leaf .leaf)
+                      (.node n%"ISOYearMonthWithinLimits" «ISOYearMonthWithinLimits» .leaf .leaf))
+                    (.node n%"IsSymbolLikeNamespaceKey" «IsSymbolLikeNamespaceKey»
+                      (.node n%"IsFixedLengthArrayBuffer" «IsFixedLengthArrayBuffer» .leaf .leaf)
+                      (.node n%"IsValidDateTimeFieldCode" «IsValidDateTimeFieldCode» .leaf .leaf))))
+                (.node n%"ResolvePrivateIdentifier" «ResolvePrivateIdentifier»
+                  (.node n%"NumberingSystemsOfLocale" «NumberingSystemsOfLocale»
+                    (.node n%"MatchesLocaleNonterminal" «MatchesLocaleNonterminal»
+                      (.node n%"LargerOfTwoTemporalUnits" «LargerOfTwoTemporalUnits» .leaf .leaf)
+                      (.node n%"Number::signedRightShift" «Number::signedRightShift» .leaf .leaf))
+                    (.node n%"PartitionDateTimePattern" «PartitionDateTimePattern»
+                      (.node n%"OrdinaryCallEvaluateBody" «OrdinaryCallEvaluateBody» .leaf .leaf)
+                      (.node n%"PerformPromiseAllSettled" «PerformPromiseAllSettled» .leaf .leaf)))
+                  (.node n%"SystemTimeZoneIdentifier" «SystemTimeZoneIdentifier»
+                    (.node n%"SetSyntheticModuleExport" «SetSyntheticModuleExport»
+                      (.node n%"SetDefaultGlobalBindings" «SetDefaultGlobalBindings» .leaf .leaf)
+                      (.node n%"SingularRelativeTimeUnit" «SingularRelativeTimeUnit» .leaf .leaf))
+                    (.node n%"TemporalMonthDayToString" «TemporalMonthDayToString»
+                      (.node n%"TemporalDurationToString" «TemporalDurationToString» .leaf .leaf)
+                      (.node n%"ToInternalDurationRecord" «ToInternalDurationRecord» .leaf .leaf)))))))
+          (.node n%"TemporalYearMonthToString" «TemporalYearMonthToString»
+            (.node n%"%String.prototype.strike%" «%String.prototype.strike%»
+              (.node n%"%GeneratorPrototype.next%" «%GeneratorPrototype.next%»
+                (.node n%"%Date.prototype.getHours%" «%Date.prototype.getHours%»
+                  (.node n%"%Array.prototype.indexOf%" «%Array.prototype.indexOf%»
+                    (.node n%"%Array.prototype.flatMap%" «%Array.prototype.flatMap%»
+                      (.node n%"%Array.prototype.entries%" «%Array.prototype.entries%»
+                        (.node n%"TypedArrayToLocaleString" «TypedArrayToLocaleString» .leaf .leaf)
                         .leaf)
-                      (.node n%"%Array.prototype.indexOf%" «%Array.prototype.indexOf%» .leaf .leaf))
-                    (.node n%"%Atomics.compareExchange%" «%Atomics.compareExchange%»
-                      (.node n%"%Array.prototype.unshift%" «%Array.prototype.unshift%» .leaf .leaf)
-                      (.node n%"%Date.prototype.getHours%" «%Date.prototype.getHours%» .leaf .leaf)))
-                  (.node n%"%Error.captureStackTrace%" «%Error.captureStackTrace%»
-                    (.node n%"%Date.prototype.setMonth%" «%Date.prototype.setMonth%»
-                      (.node n%"%Date.prototype.setHours%" «%Date.prototype.setHours%» .leaf .leaf)
-                      (.node n%"%Date.prototype.toString%" «%Date.prototype.toString%» .leaf .leaf))
-                    (.node n%"%Function.prototype.call%" «%Function.prototype.call%»
-                      (.node n%"%Function.prototype.bind%" «%Function.prototype.bind%» .leaf .leaf)
-                      (.node n%"%GeneratorPrototype.next%" «%GeneratorPrototype.next%» .leaf .leaf))))
-                (.node n%"%Promise.prototype.catch%" «%Promise.prototype.catch%»
-                  (.node n%"%Iterator.prototype.some%" «%Iterator.prototype.some%»
-                    (.node n%"%Iterator.prototype.find%" «%Iterator.prototype.find%»
-                      (.node n%"%Iterator.prototype.drop%" «%Iterator.prototype.drop%» .leaf .leaf)
-                      (.node n%"%Iterator.prototype.join%" «%Iterator.prototype.join%» .leaf .leaf))
-                    (.node n%"%Object.defineProperties%" «%Object.defineProperties%»
-                      (.node n%"%Iterator.prototype.take%" «%Iterator.prototype.take%» .leaf .leaf)
-                      (.node n%"%Promise.allSettledKeyed%" «%Promise.allSettledKeyed%» .leaf .leaf)))
-                  (.node n%"%String.prototype.padEnd%" «%String.prototype.padEnd%»
-                    (.node n%"%String.prototype.charAt%" «%String.prototype.charAt%»
-                      (.node n%"%String.prototype.anchor%" «%String.prototype.anchor%» .leaf .leaf)
-                      (.node n%"%String.prototype.concat%" «%String.prototype.concat%» .leaf .leaf))
-                    (.node n%"%String.prototype.search%" «%String.prototype.search%»
-                      (.node n%"%String.prototype.repeat%" «%String.prototype.repeat%» .leaf .leaf)
-                      (.node n%"%String.prototype.strike%" «%String.prototype.strike%» .leaf .leaf)))))
-              (.node n%"CreateSharedByteDataBlock" «CreateSharedByteDataBlock»
-                (.node n%"AllocateSharedArrayBuffer" «AllocateSharedArrayBuffer»
-                  (.node n%"%TypedArray.prototype.at%" «%TypedArray.prototype.at%»
-                    (.node n%"%Temporal.PlainTime.from%" «%Temporal.PlainTime.from%»
-                      (.node n%"%Temporal.PlainDate.from%" «%Temporal.PlainDate.from%»
-                        (.node n%"%Temporal.Now.timeZoneId%" «%Temporal.Now.timeZoneId%» .leaf .leaf)
+                      (.node n%"%Array.prototype.forEach%" «%Array.prototype.forEach%» .leaf .leaf))
+                    (.node n%"%Array.prototype.unshift%" «%Array.prototype.unshift%»
+                      (.node n%"%Array.prototype.reverse%" «%Array.prototype.reverse%» .leaf .leaf)
+                      (.node n%"%Atomics.compareExchange%" «%Atomics.compareExchange%» .leaf .leaf)))
+                  (.node n%"%Date.prototype.toString%" «%Date.prototype.toString%»
+                    (.node n%"%Date.prototype.setHours%" «%Date.prototype.setHours%»
+                      (.node n%"%Date.prototype.getMonth%" «%Date.prototype.getMonth%» .leaf .leaf)
+                      (.node n%"%Date.prototype.setMonth%" «%Date.prototype.setMonth%» .leaf .leaf))
+                    (.node n%"%Function.prototype.bind%" «%Function.prototype.bind%»
+                      (.node n%"%Error.captureStackTrace%" «%Error.captureStackTrace%» .leaf .leaf)
+                      (.node n%"%Function.prototype.call%" «%Function.prototype.call%» .leaf .leaf))))
+                (.node n%"%Promise.allSettledKeyed%" «%Promise.allSettledKeyed%»
+                  (.node n%"%Iterator.prototype.join%" «%Iterator.prototype.join%»
+                    (.node n%"%Iterator.prototype.drop%" «%Iterator.prototype.drop%»
+                      (.node n%"%Intl.RelativeTimeFormat%" «%Intl.RelativeTimeFormat%» .leaf .leaf)
+                      (.node n%"%Iterator.prototype.find%" «%Iterator.prototype.find%» .leaf .leaf))
+                    (.node n%"%Iterator.prototype.take%" «%Iterator.prototype.take%»
+                      (.node n%"%Iterator.prototype.some%" «%Iterator.prototype.some%» .leaf .leaf)
+                      (.node n%"%Object.defineProperties%" «%Object.defineProperties%» .leaf .leaf)))
+                  (.node n%"%String.prototype.concat%" «%String.prototype.concat%»
+                    (.node n%"%String.prototype.anchor%" «%String.prototype.anchor%»
+                      (.node n%"%Promise.prototype.catch%" «%Promise.prototype.catch%» .leaf .leaf)
+                      (.node n%"%String.prototype.charAt%" «%String.prototype.charAt%» .leaf .leaf))
+                    (.node n%"%String.prototype.repeat%" «%String.prototype.repeat%»
+                      (.node n%"%String.prototype.padEnd%" «%String.prototype.padEnd%» .leaf .leaf)
+                      (.node n%"%String.prototype.search%" «%String.prototype.search%» .leaf .leaf)))))
+              (.node n%"CreateIteratorFromClosure" «CreateIteratorFromClosure»
+                (.node n%"AdjustDateTimeStyleFormat" «AdjustDateTimeStyleFormat»
+                  (.node n%"%Temporal.PlainYearMonth%" «%Temporal.PlainYearMonth%»
+                    (.node n%"%Temporal.PlainDate.from%" «%Temporal.PlainDate.from%»
+                      (.node n%"%Temporal.Now.timeZoneId%" «%Temporal.Now.timeZoneId%»
+                        (.node n%"%String.prototype.substr%" «%String.prototype.substr%» .leaf .leaf)
                         .leaf)
-                      (.node n%"%Temporal.PlainYearMonth%" «%Temporal.PlainYearMonth%» .leaf .leaf))
-                    (.node n%"%get RegExp.rightContext%" «%get RegExp.rightContext%»
-                      (.node n%"%WeakRef.prototype.deref%" «%WeakRef.prototype.deref%» .leaf .leaf)
-                      (.node n%"AdjustDateTimeStyleFormat" «AdjustDateTimeStyleFormat» .leaf .leaf)))
-                  (.node n%"CanonicalizeEraInCalendar" «CanonicalizeEraInCalendar»
-                    (.node n%"AsyncGeneratorAwaitReturn" «AsyncGeneratorAwaitReturn»
-                      (.node n%"ApplyUnsignedRoundingMode" «ApplyUnsignedRoundingMode» .leaf .leaf)
-                      (.node n%"CalendarFieldKeysToIgnore" «CalendarFieldKeysToIgnore» .leaf .leaf))
-                    (.node n%"CreateDataPropertyOrThrow" «CreateDataPropertyOrThrow»
-                      (.node n%"CompareTypedArrayElements" «CompareTypedArrayElements» .leaf .leaf)
-                      (.node n%"CreateIteratorFromClosure" «CreateIteratorFromClosure» .leaf .leaf))))
-                (.node n%"HostGrowSharedArrayBuffer" «HostGrowSharedArrayBuffer»
-                  (.node n%"FormatNumericRangeToParts" «FormatNumericRangeToParts»
-                    (.node n%"DifferenceTemporalInstant" «DifferenceTemporalInstant»
-                      (.node n%"Cyclic Module Record.Link" «Cyclic Module Record.Link» .leaf .leaf)
-                      (.node n%"EnumerateObjectProperties" «EnumerateObjectProperties» .leaf .leaf))
-                    (.node n%"GetModifySetValueInBuffer" «GetModifySetValueInBuffer»
-                      (.node n%"FormatRelativeTimeToParts" «FormatRelativeTimeToParts» .leaf .leaf)
-                      (.node n%"GetTemporalOverflowOption" «GetTemporalOverflowOption» .leaf .leaf)))
-                  (.node n%"OrdinaryPreventExtensions" «OrdinaryPreventExtensions»
-                    (.node n%"NewDeclarativeEnvironment" «NewDeclarativeEnvironment»
-                      (.node n%"IsStringWellFormedUnicode" «IsStringWellFormedUnicode» .leaf .leaf)
-                      (.node n%"OrdinaryDefineOwnProperty" «OrdinaryDefineOwnProperty» .leaf .leaf))
-                    (.node n%"SystemUTCEpochNanoseconds" «SystemUTCEpochNanoseconds»
-                      (.node n%"StringPaddingBuiltinsImpl" «StringPaddingBuiltinsImpl» .leaf .leaf)
-                      (.node n%"TemporalYearMonthToString" «TemporalYearMonthToString» .leaf .leaf))))))
-            (.node n%"%WeakMap.prototype.delete%" «%WeakMap.prototype.delete%»
-              (.node n%"%Number.prototype.toFixed%" «%Number.prototype.toFixed%»
-                (.node n%"%BigInt.prototype.valueOf%" «%BigInt.prototype.valueOf%»
-                  (.node n%"%Array.prototype.findLast%" «%Array.prototype.findLast%»
-                    (.node n%"ValidateIntegerTypedArray" «ValidateIntegerTypedArray»
-                      (.node n%"ValidateDurationUnitStyle" «ValidateDurationUnitStyle»
-                        (.node n%"UnicodeMatchPropertyValue" «UnicodeMatchPropertyValue» .leaf .leaf)
+                      (.node n%"%Temporal.PlainTime.from%" «%Temporal.PlainTime.from%» .leaf .leaf))
+                    (.node n%"%WeakRef.prototype.deref%" «%WeakRef.prototype.deref%»
+                      (.node n%"%TypedArray.prototype.at%" «%TypedArray.prototype.at%» .leaf .leaf)
+                      (.node n%"%get RegExp.rightContext%" «%get RegExp.rightContext%» .leaf .leaf)))
+                  (.node n%"CalendarFieldKeysToIgnore" «CalendarFieldKeysToIgnore»
+                    (.node n%"ApplyUnsignedRoundingMode" «ApplyUnsignedRoundingMode»
+                      (.node n%"AllocateSharedArrayBuffer" «AllocateSharedArrayBuffer» .leaf .leaf)
+                      (.node n%"AsyncGeneratorAwaitReturn" «AsyncGeneratorAwaitReturn» .leaf .leaf))
+                    (.node n%"CompareTypedArrayElements" «CompareTypedArrayElements»
+                      (.node n%"CanonicalizeEraInCalendar" «CanonicalizeEraInCalendar» .leaf .leaf)
+                      (.node n%"CreateDataPropertyOrThrow" «CreateDataPropertyOrThrow» .leaf .leaf))))
+                (.node n%"GetTemporalOverflowOption" «GetTemporalOverflowOption»
+                  (.node n%"EnumerateObjectProperties" «EnumerateObjectProperties»
+                    (.node n%"Cyclic Module Record.Link" «Cyclic Module Record.Link»
+                      (.node n%"CreateSharedByteDataBlock" «CreateSharedByteDataBlock» .leaf .leaf)
+                      (.node n%"DifferenceTemporalInstant" «DifferenceTemporalInstant» .leaf .leaf))
+                    (.node n%"FormatRelativeTimeToParts" «FormatRelativeTimeToParts»
+                      (.node n%"FormatNumericRangeToParts" «FormatNumericRangeToParts» .leaf .leaf)
+                      (.node n%"GetModifySetValueInBuffer" «GetModifySetValueInBuffer» .leaf .leaf)))
+                  (.node n%"OrdinaryDefineOwnProperty" «OrdinaryDefineOwnProperty»
+                    (.node n%"IsStringWellFormedUnicode" «IsStringWellFormedUnicode»
+                      (.node n%"HostGrowSharedArrayBuffer" «HostGrowSharedArrayBuffer» .leaf .leaf)
+                      (.node n%"NewDeclarativeEnvironment" «NewDeclarativeEnvironment» .leaf .leaf))
+                    (.node n%"StringPaddingBuiltinsImpl" «StringPaddingBuiltinsImpl»
+                      (.node n%"OrdinaryPreventExtensions" «OrdinaryPreventExtensions» .leaf .leaf)
+                      (.node n%"SystemUTCEpochNanoseconds" «SystemUTCEpochNanoseconds» .leaf .leaf))))))
+            (.node n%"%TypedArray.prototype.set%" «%TypedArray.prototype.set%»
+              (.node n%"%Iterator.prototype.every%" «%Iterator.prototype.every%»
+                (.node n%"%Array.prototype.toString%" «%Array.prototype.toString%»
+                  (.node n%"ValidateTemporalUnitValue" «ValidateTemporalUnitValue»
+                    (.node n%"ValidateDurationUnitStyle" «ValidateDurationUnitStyle»
+                      (.node n%"UnicodeMatchPropertyValue" «UnicodeMatchPropertyValue»
+                        (.node n%"ToZeroPaddedDecimalString" «ToZeroPaddedDecimalString» .leaf .leaf)
                         .leaf)
-                      (.node n%"ValidateTemporalUnitValue" «ValidateTemporalUnitValue» .leaf .leaf))
-                    (.node n%"%Array.prototype.toSorted%" «%Array.prototype.toSorted%»
-                      (.node n%"%Array.prototype.includes%" «%Array.prototype.includes%» .leaf .leaf)
-                      (.node n%"%Array.prototype.toString%" «%Array.prototype.toString%» .leaf .leaf)))
-                  (.node n%"%Function.prototype.apply%" «%Function.prototype.apply%»
-                    (.node n%"%DateTime format function%" «%DateTime format function%»
-                      (.node n%"%Date.prototype.getUTCDay%" «%Date.prototype.getUTCDay%» .leaf .leaf)
-                      (.node n%"%Error.prototype.toString%" «%Error.prototype.toString%» .leaf .leaf))
-                    (.node n%"%Intl.getCanonicalLocales%" «%Intl.getCanonicalLocales%»
-                      (.node n%"%GeneratorPrototype.throw%" «%GeneratorPrototype.throw%» .leaf .leaf)
-                      (.node n%"%Iterator.prototype.every%" «%Iterator.prototype.every%» .leaf .leaf))))
-                (.node n%"%String.prototype.italics%" «%String.prototype.italics%»
-                  (.node n%"%RegExp.prototype.compile%" «%RegExp.prototype.compile%»
-                    (.node n%"%Object.preventExtensions%" «%Object.preventExtensions%»
-                      (.node n%"%Number.prototype.valueOf%" «%Number.prototype.valueOf%» .leaf .leaf)
-                      (.node n%"%Object.prototype.valueOf%" «%Object.prototype.valueOf%» .leaf .leaf))
-                    (.node n%"%Set.prototype.isSubsetOf%" «%Set.prototype.isSubsetOf%»
-                      (.node n%"%Set.prototype.difference%" «%Set.prototype.difference%» .leaf .leaf)
-                      (.node n%"%String.prototype.indexOf%" «%String.prototype.indexOf%» .leaf .leaf)))
-                  (.node n%"%Symbol.prototype.valueOf%" «%Symbol.prototype.valueOf%»
-                    (.node n%"%String.prototype.trimEnd%" «%String.prototype.trimEnd%»
-                      (.node n%"%String.prototype.replace%" «%String.prototype.replace%» .leaf .leaf)
-                      (.node n%"%String.prototype.valueOf%" «%String.prototype.valueOf%» .leaf .leaf))
-                    (.node n%"%TypedArray.prototype.map%" «%TypedArray.prototype.map%»
-                      (.node n%"%Temporal.Instant.compare%" «%Temporal.Instant.compare%» .leaf .leaf)
-                      (.node n%"%TypedArray.prototype.set%" «%TypedArray.prototype.set%» .leaf .leaf)))))
-              (.node n%"HandleDateTimeTemporalDate" «HandleDateTimeTemporalDate»
-                (.node n%"CreateIteratorResultObject" «CreateIteratorResultObject»
-                  (.node n%"CalendarDateArithmeticYear" «CalendarDateArithmeticYear»
-                    (.node n%"AsyncGeneratorCompleteStep" «AsyncGeneratorCompleteStep»
-                      (.node n%"AddDurationToZonedDateTime" «AddDurationToZonedDateTime»
-                        (.node n%"%WeakSet.prototype.delete%" «%WeakSet.prototype.delete%» .leaf
+                      (.node n%"ValidateIntegerTypedArray" «ValidateIntegerTypedArray» .leaf .leaf))
+                    (.node n%"%Array.prototype.includes%" «%Array.prototype.includes%»
+                      (.node n%"%Array.prototype.findLast%" «%Array.prototype.findLast%» .leaf .leaf)
+                      (.node n%"%Array.prototype.toSorted%" «%Array.prototype.toSorted%» .leaf .leaf)))
+                  (.node n%"%Error.prototype.toString%" «%Error.prototype.toString%»
+                    (.node n%"%Date.prototype.getUTCDay%" «%Date.prototype.getUTCDay%»
+                      (.node n%"%BigInt.prototype.valueOf%" «%BigInt.prototype.valueOf%» .leaf .leaf)
+                      (.node n%"%DateTime format function%" «%DateTime format function%» .leaf .leaf))
+                    (.node n%"%GeneratorPrototype.throw%" «%GeneratorPrototype.throw%»
+                      (.node n%"%Function.prototype.apply%" «%Function.prototype.apply%» .leaf .leaf)
+                      (.node n%"%Intl.getCanonicalLocales%" «%Intl.getCanonicalLocales%» .leaf .leaf))))
+                (.node n%"%String.prototype.indexOf%" «%String.prototype.indexOf%»
+                  (.node n%"%Object.prototype.valueOf%" «%Object.prototype.valueOf%»
+                    (.node n%"%Number.prototype.valueOf%" «%Number.prototype.valueOf%»
+                      (.node n%"%Number.prototype.toFixed%" «%Number.prototype.toFixed%» .leaf .leaf)
+                      (.node n%"%Object.preventExtensions%" «%Object.preventExtensions%» .leaf .leaf))
+                    (.node n%"%Set.prototype.difference%" «%Set.prototype.difference%»
+                      (.node n%"%RegExp.prototype.compile%" «%RegExp.prototype.compile%» .leaf .leaf)
+                      (.node n%"%Set.prototype.isSubsetOf%" «%Set.prototype.isSubsetOf%» .leaf .leaf)))
+                  (.node n%"%String.prototype.valueOf%" «%String.prototype.valueOf%»
+                    (.node n%"%String.prototype.replace%" «%String.prototype.replace%»
+                      (.node n%"%String.prototype.italics%" «%String.prototype.italics%» .leaf .leaf)
+                      (.node n%"%String.prototype.trimEnd%" «%String.prototype.trimEnd%» .leaf .leaf))
+                    (.node n%"%Temporal.Instant.compare%" «%Temporal.Instant.compare%»
+                      (.node n%"%Symbol.prototype.valueOf%" «%Symbol.prototype.valueOf%» .leaf .leaf)
+                      (.node n%"%TypedArray.prototype.map%" «%TypedArray.prototype.map%» .leaf .leaf)))))
+              (.node n%"GetRoundingIncrementOption" «GetRoundingIncrementOption»
+                (.node n%"CompletePropertyDescriptor" «CompletePropertyDescriptor»
+                  (.node n%"BigInt::unsignedRightShift" «BigInt::unsignedRightShift»
+                    (.node n%"AddDurationToZonedDateTime" «AddDurationToZonedDateTime»
+                      (.node n%"%WeakSet.prototype.delete%" «%WeakSet.prototype.delete%»
+                        (.node n%"%WeakMap.prototype.delete%" «%WeakMap.prototype.delete%» .leaf
                           .leaf) .leaf)
-                      (.node n%"BigInt::unsignedRightShift" «BigInt::unsignedRightShift» .leaf .leaf))
-                    (.node n%"CombineDateAndTimeDuration" «CombineDateAndTimeDuration»
-                      (.node n%"CalendarMonthDayFromFields" «CalendarMonthDayFromFields» .leaf .leaf)
-                      (.node n%"CompletePropertyDescriptor" «CompletePropertyDescriptor» .leaf .leaf)))
-                  (.node n%"FormatDateTimeRangeToParts" «FormatDateTimeRangeToParts»
-                    (.node n%"DefaultTemporalLargestUnit" «DefaultTemporalLargestUnit»
-                      (.node n%"CreateRegExpStringIterator" «CreateRegExpStringIterator» .leaf .leaf)
-                      (.node n%"EpochNanosecondsAfterUnits" «EpochNanosecondsAfterUnits» .leaf .leaf))
-                    (.node n%"GetRawBytesFromSharedBlock" «GetRawBytesFromSharedBlock»
-                      (.node n%"FormatUTCOffsetNanoseconds" «FormatUTCOffsetNanoseconds» .leaf .leaf)
-                      (.node n%"GetRoundingIncrementOption" «GetRoundingIncrementOption» .leaf .leaf))))
-                (.node n%"IsOffsetTimeZoneIdentifier" «IsOffsetTimeZoneIdentifier»
-                  (.node n%"InitializeHostDefinedRealm" «InitializeHostDefinedRealm»
-                    (.node n%"HostDefineGlobalProperties" «HostDefineGlobalProperties»
-                      (.node n%"HandleDateTimeTemporalTime" «HandleDateTimeTemporalTime» .leaf .leaf)
-                      (.node n%"HostHasSourceTextAvailable" «HostHasSourceTextAvailable» .leaf .leaf))
-                    (.node n%"InterpretISODateTimeOffset" «InterpretISODateTimeOffset»
-                      (.node n%"InitializeInstanceElements" «InitializeInstanceElements» .leaf .leaf)
-                      (.node n%"IsFractionalSecondUnitName" «IsFractionalSecondUnitName» .leaf .leaf)))
-                  (.node n%"PrivateMethodOrAccessorAdd" «PrivateMethodOrAccessorAdd»
-                    (.node n%"MakeSuperPropertyReference" «MakeSuperPropertyReference»
-                      (.node n%"IsWellFormedUnitIdentifier" «IsWellFormedUnitIdentifier» .leaf .leaf)
-                      (.node n%"Number::unsignedRightShift" «Number::unsignedRightShift» .leaf .leaf))
-                    (.node n%"SetTypedArrayFromArrayLike" «SetTypedArrayFromArrayLike»
-                      (.node n%"SetNumberFormatUnitOptions" «SetNumberFormatUnitOptions» .leaf .leaf)
-                      (.node n%"SystemUTCEpochMilliseconds" «SystemUTCEpochMilliseconds» .leaf .leaf))))))))
-        (.node n%"ToTemporalCalendarIdentifier" «ToTemporalCalendarIdentifier»
-          (.node n%"HasRestrictedGlobalProperty" «HasRestrictedGlobalProperty»
-            (.node n%"%Temporal.Duration.compare%" «%Temporal.Duration.compare%»
-              (.node n%"%Iterator.prototype.filter%" «%Iterator.prototype.filter%»
-                (.node n%"%Date.prototype.getMinutes%" «%Date.prototype.getMinutes%»
-                  (.node n%"%Array.prototype.toSpliced%" «%Array.prototype.toSpliced%»
-                    (.node n%"ordinary object.[[Delete]]" «ordinary object.[[Delete]]»
-                      (.node n%"UnicodeExtensionComponents" «UnicodeExtensionComponents»
-                        (.node n%"TypedArray.[[HasProperty]]" «TypedArray.[[HasProperty]]» .leaf
+                      (.node n%"AsyncGeneratorCompleteStep" «AsyncGeneratorCompleteStep» .leaf .leaf))
+                    (.node n%"CalendarMonthDayFromFields" «CalendarMonthDayFromFields»
+                      (.node n%"CalendarDateArithmeticYear" «CalendarDateArithmeticYear» .leaf .leaf)
+                      (.node n%"CombineDateAndTimeDuration" «CombineDateAndTimeDuration» .leaf .leaf)))
+                  (.node n%"EpochNanosecondsAfterUnits" «EpochNanosecondsAfterUnits»
+                    (.node n%"CreateRegExpStringIterator" «CreateRegExpStringIterator»
+                      (.node n%"CreateIteratorResultObject" «CreateIteratorResultObject» .leaf .leaf)
+                      (.node n%"DefaultTemporalLargestUnit" «DefaultTemporalLargestUnit» .leaf .leaf))
+                    (.node n%"FormatUTCOffsetNanoseconds" «FormatUTCOffsetNanoseconds»
+                      (.node n%"FormatDateTimeRangeToParts" «FormatDateTimeRangeToParts» .leaf .leaf)
+                      (.node n%"GetRawBytesFromSharedBlock" «GetRawBytesFromSharedBlock» .leaf .leaf))))
+                (.node n%"IsFractionalSecondUnitName" «IsFractionalSecondUnitName»
+                  (.node n%"HostHasSourceTextAvailable" «HostHasSourceTextAvailable»
+                    (.node n%"HandleDateTimeTemporalTime" «HandleDateTimeTemporalTime»
+                      (.node n%"HandleDateTimeTemporalDate" «HandleDateTimeTemporalDate» .leaf .leaf)
+                      (.node n%"HostDefineGlobalProperties" «HostDefineGlobalProperties» .leaf .leaf))
+                    (.node n%"InitializeInstanceElements" «InitializeInstanceElements»
+                      (.node n%"InitializeHostDefinedRealm" «InitializeHostDefinedRealm» .leaf .leaf)
+                      (.node n%"InterpretISODateTimeOffset" «InterpretISODateTimeOffset» .leaf .leaf)))
+                  (.node n%"Number::unsignedRightShift" «Number::unsignedRightShift»
+                    (.node n%"IsWellFormedUnitIdentifier" «IsWellFormedUnitIdentifier»
+                      (.node n%"IsOffsetTimeZoneIdentifier" «IsOffsetTimeZoneIdentifier» .leaf .leaf)
+                      (.node n%"MakeSuperPropertyReference" «MakeSuperPropertyReference» .leaf .leaf))
+                    (.node n%"SetNumberFormatUnitOptions" «SetNumberFormatUnitOptions»
+                      (.node n%"PrivateMethodOrAccessorAdd" «PrivateMethodOrAccessorAdd» .leaf .leaf)
+                      (.node n%"SetTypedArrayFromArrayLike" «SetTypedArrayFromArrayLike» .leaf .leaf))))))))
+        (.node n%"TimeValueToISODateTimeRecord" «TimeValueToISODateTimeRecord»
+          (.node n%"GetTemporalUnitValuedOption" «GetTemporalUnitValuedOption»
+            (.node n%"%Symbol.prototype.toString%" «%Symbol.prototype.toString%»
+              (.node n%"%Iterator.prototype.chunks%" «%Iterator.prototype.chunks%»
+                (.node n%"%Collator compare function%" «%Collator compare function%»
+                  (.node n%"%Array.prototype.findIndex%" «%Array.prototype.findIndex%»
+                    (.node n%"UnicodeExtensionComponents" «UnicodeExtensionComponents»
+                      (.node n%"TypedArray.[[HasProperty]]" «TypedArray.[[HasProperty]]»
+                        (.node n%"TimeDurationFromComponents" «TimeDurationFromComponents» .leaf
                           .leaf) .leaf)
-                      (.node n%"%Array.prototype.findIndex%" «%Array.prototype.findIndex%» .leaf
-                        .leaf))
-                    (.node n%"%Boolean.prototype.valueOf%" «%Boolean.prototype.valueOf%»
-                      (.node n%"%BigInt.prototype.toString%" «%BigInt.prototype.toString%» .leaf
+                      (.node n%"ordinary object.[[Delete]]" «ordinary object.[[Delete]]» .leaf .leaf))
+                    (.node n%"%BigInt.prototype.toString%" «%BigInt.prototype.toString%»
+                      (.node n%"%Array.prototype.toSpliced%" «%Array.prototype.toSpliced%» .leaf
                         .leaf)
-                      (.node n%"%Collator compare function%" «%Collator compare function%» .leaf
+                      (.node n%"%Boolean.prototype.valueOf%" «%Boolean.prototype.valueOf%» .leaf
                         .leaf)))
-                  (.node n%"%Date.prototype.setSeconds%" «%Date.prototype.setSeconds%»
-                    (.node n%"%Date.prototype.getUTCDate%" «%Date.prototype.getUTCDate%»
-                      (.node n%"%Date.prototype.getSeconds%" «%Date.prototype.getSeconds%» .leaf
+                  (.node n%"%Date.prototype.setMinutes%" «%Date.prototype.setMinutes%»
+                    (.node n%"%Date.prototype.getSeconds%" «%Date.prototype.getSeconds%»
+                      (.node n%"%Date.prototype.getMinutes%" «%Date.prototype.getMinutes%» .leaf
                         .leaf)
-                      (.node n%"%Date.prototype.setMinutes%" «%Date.prototype.setMinutes%» .leaf
+                      (.node n%"%Date.prototype.getUTCDate%" «%Date.prototype.getUTCDate%» .leaf
                         .leaf))
-                    (.node n%"%GeneratorPrototype.return%" «%GeneratorPrototype.return%»
-                      (.node n%"%Date.prototype.setUTCDate%" «%Date.prototype.setUTCDate%» .leaf
+                    (.node n%"%Date.prototype.setUTCDate%" «%Date.prototype.setUTCDate%»
+                      (.node n%"%Date.prototype.setSeconds%" «%Date.prototype.setSeconds%» .leaf
                         .leaf)
-                      (.node n%"%Iterator.prototype.chunks%" «%Iterator.prototype.chunks%» .leaf
+                      (.node n%"%GeneratorPrototype.return%" «%GeneratorPrototype.return%» .leaf
                         .leaf))))
-                (.node n%"%SetIteratorPrototype.next%" «%SetIteratorPrototype.next%»
-                  (.node n%"%Object.prototype.toString%" «%Object.prototype.toString%»
-                    (.node n%"%MapIteratorPrototype.next%" «%MapIteratorPrototype.next%»
-                      (.node n%"%Map.prototype.getOrInsert%" «%Map.prototype.getOrInsert%»
-                        (.node n%"%Iterator.prototype.reduce%" «%Iterator.prototype.reduce%» .leaf
+                (.node n%"%RegExp.prototype.toString%" «%RegExp.prototype.toString%»
+                  (.node n%"%Number.prototype.toString%" «%Number.prototype.toString%»
+                    (.node n%"%Map.prototype.getOrInsert%" «%Map.prototype.getOrInsert%»
+                      (.node n%"%Iterator.prototype.reduce%" «%Iterator.prototype.reduce%»
+                        (.node n%"%Iterator.prototype.filter%" «%Iterator.prototype.filter%» .leaf
                           .leaf) .leaf)
-                      (.node n%"%Number.prototype.toString%" «%Number.prototype.toString%» .leaf
+                      (.node n%"%MapIteratorPrototype.next%" «%MapIteratorPrototype.next%» .leaf
                         .leaf))
-                    (.node n%"%Reflect.preventExtensions%" «%Reflect.preventExtensions%»
-                      (.node n%"%Promise.prototype.finally%" «%Promise.prototype.finally%» .leaf
+                    (.node n%"%Promise.prototype.finally%" «%Promise.prototype.finally%»
+                      (.node n%"%Object.prototype.toString%" «%Object.prototype.toString%» .leaf
                         .leaf)
-                      (.node n%"%RegExp.prototype.toString%" «%RegExp.prototype.toString%» .leaf
+                      (.node n%"%Reflect.preventExtensions%" «%Reflect.preventExtensions%» .leaf
                         .leaf)))
-                  (.node n%"%String.prototype.matchAll%" «%String.prototype.matchAll%»
-                    (.node n%"%String.prototype.fontsize%" «%String.prototype.fontsize%»
-                      (.node n%"%String.prototype.endsWith%" «%String.prototype.endsWith%» .leaf
+                  (.node n%"%String.prototype.includes%" «%String.prototype.includes%»
+                    (.node n%"%String.prototype.endsWith%" «%String.prototype.endsWith%»
+                      (.node n%"%SetIteratorPrototype.next%" «%SetIteratorPrototype.next%» .leaf
                         .leaf)
-                      (.node n%"%String.prototype.includes%" «%String.prototype.includes%» .leaf
+                      (.node n%"%String.prototype.fontsize%" «%String.prototype.fontsize%» .leaf
                         .leaf))
-                    (.node n%"%String.prototype.toString%" «%String.prototype.toString%»
-                      (.node n%"%String.prototype.padStart%" «%String.prototype.padStart%» .leaf
+                    (.node n%"%String.prototype.padStart%" «%String.prototype.padStart%»
+                      (.node n%"%String.prototype.matchAll%" «%String.prototype.matchAll%» .leaf
                         .leaf)
-                      (.node n%"%Symbol.prototype.toString%" «%Symbol.prototype.toString%» .leaf
+                      (.node n%"%String.prototype.toString%" «%String.prototype.toString%» .leaf
                         .leaf)))))
-              (.node n%"CleanupFinalizationRegistry" «CleanupFinalizationRegistry»
-                (.node n%"%TypedArray.prototype.with%" «%TypedArray.prototype.with%»
-                  (.node n%"%TypedArray.prototype.join%" «%TypedArray.prototype.join%»
-                    (.node n%"%TypedArray.prototype.fill%" «%TypedArray.prototype.fill%»
-                      (.node n%"%Temporal.Now.plainTimeISO%" «%Temporal.Now.plainTimeISO%»
-                        (.node n%"%Temporal.Now.plainDateISO%" «%Temporal.Now.plainDateISO%» .leaf
+              (.node n%"CanonicalizeUnicodeLocaleId" «CanonicalizeUnicodeLocaleId»
+                (.node n%"%TypedArray.prototype.sort%" «%TypedArray.prototype.sort%»
+                  (.node n%"%TypedArray.prototype.find%" «%TypedArray.prototype.find%»
+                    (.node n%"%Temporal.Now.plainTimeISO%" «%Temporal.Now.plainTimeISO%»
+                      (.node n%"%Temporal.Now.plainDateISO%" «%Temporal.Now.plainDateISO%»
+                        (.node n%"%Temporal.Duration.compare%" «%Temporal.Duration.compare%» .leaf
                           .leaf) .leaf)
-                      (.node n%"%TypedArray.prototype.find%" «%TypedArray.prototype.find%» .leaf
+                      (.node n%"%TypedArray.prototype.fill%" «%TypedArray.prototype.fill%» .leaf
                         .leaf))
-                    (.node n%"%TypedArray.prototype.some%" «%TypedArray.prototype.some%»
-                      (.node n%"%TypedArray.prototype.keys%" «%TypedArray.prototype.keys%» .leaf
+                    (.node n%"%TypedArray.prototype.keys%" «%TypedArray.prototype.keys%»
+                      (.node n%"%TypedArray.prototype.join%" «%TypedArray.prototype.join%» .leaf
                         .leaf)
-                      (.node n%"%TypedArray.prototype.sort%" «%TypedArray.prototype.sort%» .leaf
+                      (.node n%"%TypedArray.prototype.some%" «%TypedArray.prototype.some%» .leaf
                         .leaf)))
-                  (.node n%"CalendarYearMonthFromFields" «CalendarYearMonthFromFields»
-                    (.node n%"%set Error.prototype.stack%" «%set Error.prototype.stack%»
-                      (.node n%"%get Error.prototype.stack%" «%get Error.prototype.stack%» .leaf
+                  (.node n%"Add24HourDaysToTimeDuration" «Add24HourDaysToTimeDuration»
+                    (.node n%"%get Error.prototype.stack%" «%get Error.prototype.stack%»
+                      (.node n%"%TypedArray.prototype.with%" «%TypedArray.prototype.with%» .leaf
                         .leaf)
-                      (.node n%"Add24HourDaysToTimeDuration" «Add24HourDaysToTimeDuration» .leaf
+                      (.node n%"%set Error.prototype.stack%" «%set Error.prototype.stack%» .leaf
                         .leaf))
-                    (.node n%"CanonicalUnicodeSubdivision" «CanonicalUnicodeSubdivision»
-                      (.node n%"CanonicalNumericIndexString" «CanonicalNumericIndexString» .leaf
+                    (.node n%"CanonicalNumericIndexString" «CanonicalNumericIndexString»
+                      (.node n%"CalendarYearMonthFromFields" «CalendarYearMonthFromFields» .leaf
                         .leaf)
-                      (.node n%"CanonicalizeUnicodeLocaleId" «CanonicalizeUnicodeLocaleId» .leaf
+                      (.node n%"CanonicalUnicodeSubdivision" «CanonicalUnicodeSubdivision» .leaf
                         .leaf))))
-                (.node n%"DifferenceTemporalPlainDate" «DifferenceTemporalPlainDate»
-                  (.node n%"CreateGlobalFunctionBinding" «CreateGlobalFunctionBinding»
-                    (.node n%"ComputeExponentForMagnitude" «ComputeExponentForMagnitude»
-                      (.node n%"CombineISODateAndTimeRecord" «CombineISODateAndTimeRecord» .leaf
+                (.node n%"DecodeFullLengthBase64Chunk" «DecodeFullLengthBase64Chunk»
+                  (.node n%"CreateAsyncFromSyncIterator" «CreateAsyncFromSyncIterator»
+                    (.node n%"CombineISODateAndTimeRecord" «CombineISODateAndTimeRecord»
+                      (.node n%"CleanupFinalizationRegistry" «CleanupFinalizationRegistry» .leaf
                         .leaf)
-                      (.node n%"CreateAsyncFromSyncIterator" «CreateAsyncFromSyncIterator» .leaf
+                      (.node n%"ComputeExponentForMagnitude" «ComputeExponentForMagnitude» .leaf
                         .leaf))
-                    (.node n%"CreateTemporalZonedDateTime" «CreateTemporalZonedDateTime»
-                      (.node n%"CreateMappedArgumentsObject" «CreateMappedArgumentsObject» .leaf
+                    (.node n%"CreateMappedArgumentsObject" «CreateMappedArgumentsObject»
+                      (.node n%"CreateGlobalFunctionBinding" «CreateGlobalFunctionBinding» .leaf
                         .leaf)
-                      (.node n%"DecodeFullLengthBase64Chunk" «DecodeFullLengthBase64Chunk» .leaf
+                      (.node n%"CreateTemporalZonedDateTime" «CreateTemporalZonedDateTime» .leaf
                         .leaf)))
-                  (.node n%"GetPrototypeFromConstructor" «GetPrototypeFromConstructor»
-                    (.node n%"FinishLoadingImportedModule" «FinishLoadingImportedModule»
-                      (.node n%"DifferenceTemporalPlainTime" «DifferenceTemporalPlainTime» .leaf
+                  (.node n%"GetPossibleEpochNanoseconds" «GetPossibleEpochNanoseconds»
+                    (.node n%"DifferenceTemporalPlainTime" «DifferenceTemporalPlainTime»
+                      (.node n%"DifferenceTemporalPlainDate" «DifferenceTemporalPlainDate» .leaf
                         .leaf)
-                      (.node n%"GetPossibleEpochNanoseconds" «GetPossibleEpochNanoseconds» .leaf
+                      (.node n%"FinishLoadingImportedModule" «FinishLoadingImportedModule» .leaf
                         .leaf))
-                    (.node n%"GetTemporalShowOffsetOption" «GetTemporalShowOffsetOption»
-                      (.node n%"GetTemporalRelativeToOption" «GetTemporalRelativeToOption» .leaf
+                    (.node n%"GetTemporalRelativeToOption" «GetTemporalRelativeToOption»
+                      (.node n%"GetPrototypeFromConstructor" «GetPrototypeFromConstructor» .leaf
                         .leaf)
-                      (.node n%"GetTemporalUnitValuedOption" «GetTemporalUnitValuedOption» .leaf
+                      (.node n%"GetTemporalShowOffsetOption" «GetTemporalShowOffsetOption» .leaf
                         .leaf))))))
-            (.node n%"%Object.getOwnPropertyNames%" «%Object.getOwnPropertyNames%»
-              (.node n%"%Array.prototype.toReversed%" «%Array.prototype.toReversed%»
-                (.node n%"ParseTemporalTimeZoneString" «ParseTemporalTimeZoneString»
-                  (.node n%"IsGrowableSharedArrayBuffer" «IsGrowableSharedArrayBuffer»
-                    (.node n%"HostPromiseRejectionTracker" «HostPromiseRejectionTracker»
-                      (.node n%"HostGetImportMetaProperties" «HostGetImportMetaProperties»
-                        (.node n%"HostEnsureCanCompileStrings" «HostEnsureCanCompileStrings» .leaf
+            (.node n%"%Iterator.prototype.windows%" «%Iterator.prototype.windows%»
+              (.node n%"%Array.prototype.copyWithin%" «%Array.prototype.copyWithin%»
+                (.node n%"ParseTemporalDurationString" «ParseTemporalDurationString»
+                  (.node n%"InitializeReferencedBinding" «InitializeReferencedBinding»
+                    (.node n%"HostGetImportMetaProperties" «HostGetImportMetaProperties»
+                      (.node n%"HostEnsureCanCompileStrings" «HostEnsureCanCompileStrings»
+                        (.node n%"HasRestrictedGlobalProperty" «HasRestrictedGlobalProperty» .leaf
                           .leaf) .leaf)
-                      (.node n%"InitializeReferencedBinding" «InitializeReferencedBinding» .leaf
+                      (.node n%"HostPromiseRejectionTracker" «HostPromiseRejectionTracker» .leaf
                         .leaf))
-                    (.node n%"ParseTemporalCalendarString" «ParseTemporalCalendarString»
-                      (.node n%"IsValidMonthCodeForCalendar" «IsValidMonthCodeForCalendar» .leaf
+                    (.node n%"IsValidMonthCodeForCalendar" «IsValidMonthCodeForCalendar»
+                      (.node n%"IsGrowableSharedArrayBuffer" «IsGrowableSharedArrayBuffer» .leaf
                         .leaf)
-                      (.node n%"ParseTemporalDurationString" «ParseTemporalDurationString» .leaf
+                      (.node n%"ParseTemporalCalendarString" «ParseTemporalCalendarString» .leaf
                         .leaf)))
-                  (.node n%"Proxy exotic object.[[Set]]" «Proxy exotic object.[[Set]]»
-                    (.node n%"PartitionNumberRangePattern" «PartitionNumberRangePattern»
-                      (.node n%"PartitionNotationSubPattern" «PartitionNotationSubPattern» .leaf
+                  (.node n%"Proxy exotic object.[[Get]]" «Proxy exotic object.[[Get]]»
+                    (.node n%"PartitionNotationSubPattern" «PartitionNotationSubPattern»
+                      (.node n%"ParseTemporalTimeZoneString" «ParseTemporalTimeZoneString» .leaf
                         .leaf)
-                      (.node n%"Proxy exotic object.[[Get]]" «Proxy exotic object.[[Get]]» .leaf
+                      (.node n%"PartitionNumberRangePattern" «PartitionNumberRangePattern» .leaf
                         .leaf))
-                    (.node n%"SetTypedArrayFromTypedArray" «SetTypedArrayFromTypedArray»
-                      (.node n%"SetNumberFormatDigitOptions" «SetNumberFormatDigitOptions» .leaf
+                    (.node n%"SetNumberFormatDigitOptions" «SetNumberFormatDigitOptions»
+                      (.node n%"Proxy exotic object.[[Set]]" «Proxy exotic object.[[Set]]» .leaf
                         .leaf)
-                      (.node n%"%Array.prototype.copyWithin%" «%Array.prototype.copyWithin%» .leaf
+                      (.node n%"SetTypedArrayFromTypedArray" «SetTypedArrayFromTypedArray» .leaf
                         .leaf))))
-                (.node n%"%Date.prototype.setUTCHours%" «%Date.prototype.setUTCHours%»
-                  (.node n%"%Date.prototype.getFullYear%" «%Date.prototype.getFullYear%»
-                    (.node n%"%DataView.prototype.getInt8%" «%DataView.prototype.getInt8%»
-                      (.node n%"%Boolean.prototype.toString%" «%Boolean.prototype.toString%» .leaf
+                (.node n%"%Date.prototype.setFullYear%" «%Date.prototype.setFullYear%»
+                  (.node n%"%DataView.prototype.setInt8%" «%DataView.prototype.setInt8%»
+                    (.node n%"%Boolean.prototype.toString%" «%Boolean.prototype.toString%»
+                      (.node n%"%Array.prototype.toReversed%" «%Array.prototype.toReversed%» .leaf
                         .leaf)
-                      (.node n%"%DataView.prototype.setInt8%" «%DataView.prototype.setInt8%» .leaf
+                      (.node n%"%DataView.prototype.getInt8%" «%DataView.prototype.getInt8%» .leaf
                         .leaf))
-                    (.node n%"%Date.prototype.getUTCMonth%" «%Date.prototype.getUTCMonth%»
-                      (.node n%"%Date.prototype.getUTCHours%" «%Date.prototype.getUTCHours%» .leaf
+                    (.node n%"%Date.prototype.getUTCHours%" «%Date.prototype.getUTCHours%»
+                      (.node n%"%Date.prototype.getFullYear%" «%Date.prototype.getFullYear%» .leaf
                         .leaf)
-                      (.node n%"%Date.prototype.setFullYear%" «%Date.prototype.setFullYear%» .leaf
+                      (.node n%"%Date.prototype.getUTCMonth%" «%Date.prototype.getUTCMonth%» .leaf
                         .leaf)))
-                  (.node n%"%Iterator.prototype.flatMap%" «%Iterator.prototype.flatMap%»
-                    (.node n%"%Date.prototype.toISOString%" «%Date.prototype.toISOString%»
-                      (.node n%"%Date.prototype.setUTCMonth%" «%Date.prototype.setUTCMonth%» .leaf
+                  (.node n%"%Date.prototype.toUTCString%" «%Date.prototype.toUTCString%»
+                    (.node n%"%Date.prototype.setUTCMonth%" «%Date.prototype.setUTCMonth%»
+                      (.node n%"%Date.prototype.setUTCHours%" «%Date.prototype.setUTCHours%» .leaf
                         .leaf)
-                      (.node n%"%Date.prototype.toUTCString%" «%Date.prototype.toUTCString%» .leaf
+                      (.node n%"%Date.prototype.toISOString%" «%Date.prototype.toISOString%» .leaf
                         .leaf))
-                    (.node n%"%Iterator.prototype.toArray%" «%Iterator.prototype.toArray%»
-                      (.node n%"%Iterator.prototype.forEach%" «%Iterator.prototype.forEach%» .leaf
+                    (.node n%"%Iterator.prototype.forEach%" «%Iterator.prototype.forEach%»
+                      (.node n%"%Iterator.prototype.flatMap%" «%Iterator.prototype.flatMap%» .leaf
                         .leaf)
-                      (.node n%"%Iterator.prototype.windows%" «%Iterator.prototype.windows%» .leaf
+                      (.node n%"%Iterator.prototype.toArray%" «%Iterator.prototype.toArray%» .leaf
                         .leaf)))))
-              (.node n%"AvailableCanonicalCollations" «AvailableCanonicalCollations»
-                (.node n%"%TypedArray.prototype.every%" «%TypedArray.prototype.every%»
-                  (.node n%"%String.prototype.substring%" «%String.prototype.substring%»
-                    (.node n%"%String.prototype.fontcolor%" «%String.prototype.fontcolor%»
-                      (.node n%"%Set.prototype.isSupersetOf%" «%Set.prototype.isSupersetOf%»
-                        (.node n%"%Set.prototype.intersection%" «%Set.prototype.intersection%» .leaf
+              (.node n%"AsyncModuleExecutionRejected" «AsyncModuleExecutionRejected»
+                (.node n%"%Temporal.PlainTime.compare%" «%Temporal.PlainTime.compare%»
+                  (.node n%"%String.prototype.normalize%" «%String.prototype.normalize%»
+                    (.node n%"%Set.prototype.isSupersetOf%" «%Set.prototype.isSupersetOf%»
+                      (.node n%"%Set.prototype.intersection%" «%Set.prototype.intersection%»
+                        (.node n%"%Object.getOwnPropertyNames%" «%Object.getOwnPropertyNames%» .leaf
                           .leaf) .leaf)
-                      (.node n%"%String.prototype.normalize%" «%String.prototype.normalize%» .leaf
+                      (.node n%"%String.prototype.fontcolor%" «%String.prototype.fontcolor%» .leaf
                         .leaf))
-                    (.node n%"%Temporal.PlainDate.compare%" «%Temporal.PlainDate.compare%»
-                      (.node n%"%String.prototype.trimStart%" «%String.prototype.trimStart%» .leaf
+                    (.node n%"%String.prototype.trimStart%" «%String.prototype.trimStart%»
+                      (.node n%"%String.prototype.substring%" «%String.prototype.substring%» .leaf
                         .leaf)
-                      (.node n%"%Temporal.PlainTime.compare%" «%Temporal.PlainTime.compare%» .leaf
+                      (.node n%"%Temporal.PlainDate.compare%" «%Temporal.PlainDate.compare%» .leaf
                         .leaf)))
-                  (.node n%"%get RegExp.prototype.flags%" «%get RegExp.prototype.flags%»
-                    (.node n%"%Uint8Array.prototype.toHex%" «%Uint8Array.prototype.toHex%»
-                      (.node n%"%TypedArray.prototype.slice%" «%TypedArray.prototype.slice%» .leaf
+                  (.node n%"%get Map [ Symbol.species ]%" «%get Map [ Symbol.species ]%»
+                    (.node n%"%TypedArray.prototype.slice%" «%TypedArray.prototype.slice%»
+                      (.node n%"%TypedArray.prototype.every%" «%TypedArray.prototype.every%» .leaf
                         .leaf)
-                      (.node n%"%get Map [ Symbol.species ]%" «%get Map [ Symbol.species ]%» .leaf
+                      (.node n%"%Uint8Array.prototype.toHex%" «%Uint8Array.prototype.toHex%» .leaf
                         .leaf))
-                    (.node n%"AllImportAttributesSupported" «AllImportAttributesSupported»
-                      (.node n%"%get Set [ Symbol.species ]%" «%get Set [ Symbol.species ]%» .leaf
+                    (.node n%"%get Set [ Symbol.species ]%" «%get Set [ Symbol.species ]%»
+                      (.node n%"%get RegExp.prototype.flags%" «%get RegExp.prototype.flags%» .leaf
                         .leaf)
-                      (.node n%"AsyncModuleExecutionRejected" «AsyncModuleExecutionRejected» .leaf
+                      (.node n%"AllImportAttributesSupported" «AllImportAttributesSupported» .leaf
                         .leaf))))
-                (.node n%"OrdinarySetWithOwnDescriptor" «OrdinarySetWithOwnDescriptor»
-                  (.node n%"InitializeTypedArrayFromList" «InitializeTypedArrayFromList»
-                    (.node n%"CanonicalCodeForDisplayNames" «CanonicalCodeForDisplayNames»
-                      (.node n%"AvailableCanonicalCurrencies" «AvailableCanonicalCurrencies» .leaf
+                (.node n%"NewPromiseResolveThenableJob" «NewPromiseResolveThenableJob»
+                  (.node n%"EvalDeclarationInstantiation" «EvalDeclarationInstantiation»
+                    (.node n%"AvailableCanonicalCurrencies" «AvailableCanonicalCurrencies»
+                      (.node n%"AvailableCanonicalCollations" «AvailableCanonicalCollations» .leaf
                         .leaf)
-                      (.node n%"EvalDeclarationInstantiation" «EvalDeclarationInstantiation» .leaf
+                      (.node n%"CanonicalCodeForDisplayNames" «CanonicalCodeForDisplayNames» .leaf
                         .leaf))
-                    (.node n%"LookupMatchingLocaleByPrefix" «LookupMatchingLocaleByPrefix»
-                      (.node n%"IsArrayBufferViewOutOfBounds" «IsArrayBufferViewOutOfBounds» .leaf
+                    (.node n%"IsArrayBufferViewOutOfBounds" «IsArrayBufferViewOutOfBounds»
+                      (.node n%"InitializeTypedArrayFromList" «InitializeTypedArrayFromList» .leaf
                         .leaf)
-                      (.node n%"NewPromiseResolveThenableJob" «NewPromiseResolveThenableJob» .leaf
+                      (.node n%"LookupMatchingLocaleByPrefix" «LookupMatchingLocaleByPrefix» .leaf
                         .leaf)))
-                  (.node n%"ShallowestContainedJSONValue" «ShallowestContainedJSONValue»
-                    (.node n%"Proxy exotic object.[[Call]]" «Proxy exotic object.[[Call]]»
-                      (.node n%"PartitionRelativeTimePattern" «PartitionRelativeTimePattern» .leaf
+                  (.node n%"RoundTimeDurationToIncrement" «RoundTimeDurationToIncrement»
+                    (.node n%"PartitionRelativeTimePattern" «PartitionRelativeTimePattern»
+                      (.node n%"OrdinarySetWithOwnDescriptor" «OrdinarySetWithOwnDescriptor» .leaf
                         .leaf)
-                      (.node n%"RoundTimeDurationToIncrement" «RoundTimeDurationToIncrement» .leaf
+                      (.node n%"Proxy exotic object.[[Call]]" «Proxy exotic object.[[Call]]» .leaf
                         .leaf))
-                    (.node n%"TemporalDurationFromInternal" «TemporalDurationFromInternal»
-                      (.node n%"Synthetic Module Record.Link" «Synthetic Module Record.Link» .leaf
+                    (.node n%"Synthetic Module Record.Link" «Synthetic Module Record.Link»
+                      (.node n%"ShallowestContainedJSONValue" «ShallowestContainedJSONValue» .leaf
                         .leaf)
-                      (.node n%"TimeValueToISODateTimeRecord" «TimeValueToISODateTimeRecord» .leaf
+                      (.node n%"TemporalDurationFromInternal" «TemporalDurationFromInternal» .leaf
                         .leaf)))))))
-          (.node n%"%String.prototype.toLowerCase%" «%String.prototype.toLowerCase%»
-            (.node n%"CreatePerIterationEnvironment" «CreatePerIterationEnvironment»
-              (.node n%"%String.prototype.charCodeAt%" «%String.prototype.charCodeAt%»
-                (.node n%"%DataView.prototype.setInt16%" «%DataView.prototype.setInt16%»
-                  (.node n%"%ArrayIteratorPrototype.next%" «%ArrayIteratorPrototype.next%»
-                    (.node n%"%Array.prototype.reduceRight%" «%Array.prototype.reduceRight%»
-                      (.node n%"%Array.prototype.lastIndexOf%" «%Array.prototype.lastIndexOf%»
-                        (.node n%"ToTemporalTimeZoneIdentifier" «ToTemporalTimeZoneIdentifier» .leaf
+          (.node n%"%String.prototype.lastIndexOf%" «%String.prototype.lastIndexOf%»
+            (.node n%"CreateNegatedTemporalDuration" «CreateNegatedTemporalDuration»
+              (.node n%"%Iterator.prototype.includes%" «%Iterator.prototype.includes%»
+                (.node n%"%DataView.prototype.getUint8%" «%DataView.prototype.getUint8%»
+                  (.node n%"%ArrayBuffer.prototype.slice%" «%ArrayBuffer.prototype.slice%»
+                    (.node n%"%Array.prototype.lastIndexOf%" «%Array.prototype.lastIndexOf%»
+                      (.node n%"ToTemporalTimeZoneIdentifier" «ToTemporalTimeZoneIdentifier»
+                        (.node n%"ToTemporalCalendarIdentifier" «ToTemporalCalendarIdentifier» .leaf
                           .leaf) .leaf)
-                      (.node n%"%ArrayBuffer.prototype.slice%" «%ArrayBuffer.prototype.slice%» .leaf
+                      (.node n%"%Array.prototype.reduceRight%" «%Array.prototype.reduceRight%» .leaf
                         .leaf))
-                    (.node n%"%DataView.prototype.getInt32%" «%DataView.prototype.getInt32%»
-                      (.node n%"%DataView.prototype.getInt16%" «%DataView.prototype.getInt16%» .leaf
+                    (.node n%"%DataView.prototype.getInt16%" «%DataView.prototype.getInt16%»
+                      (.node n%"%ArrayIteratorPrototype.next%" «%ArrayIteratorPrototype.next%» .leaf
                         .leaf)
-                      (.node n%"%DataView.prototype.getUint8%" «%DataView.prototype.getUint8%» .leaf
+                      (.node n%"%DataView.prototype.getInt32%" «%DataView.prototype.getInt32%» .leaf
                         .leaf)))
-                  (.node n%"%Date.prototype.toTimeString%" «%Date.prototype.toTimeString%»
-                    (.node n%"%DataView.prototype.setUint8%" «%DataView.prototype.setUint8%»
-                      (.node n%"%DataView.prototype.setInt32%" «%DataView.prototype.setInt32%» .leaf
+                  (.node n%"%Date.prototype.toDateString%" «%Date.prototype.toDateString%»
+                    (.node n%"%DataView.prototype.setInt32%" «%DataView.prototype.setInt32%»
+                      (.node n%"%DataView.prototype.setInt16%" «%DataView.prototype.setInt16%» .leaf
                         .leaf)
-                      (.node n%"%Date.prototype.toDateString%" «%Date.prototype.toDateString%» .leaf
+                      (.node n%"%DataView.prototype.setUint8%" «%DataView.prototype.setUint8%» .leaf
                         .leaf))
-                    (.node n%"%Function.prototype.toString%" «%Function.prototype.toString%»
-                      (.node n%"%ForInIteratorPrototype.next%" «%ForInIteratorPrototype.next%» .leaf
+                    (.node n%"%ForInIteratorPrototype.next%" «%ForInIteratorPrototype.next%»
+                      (.node n%"%Date.prototype.toTimeString%" «%Date.prototype.toTimeString%» .leaf
                         .leaf)
-                      (.node n%"%Iterator.prototype.includes%" «%Iterator.prototype.includes%» .leaf
+                      (.node n%"%Function.prototype.toString%" «%Function.prototype.toString%» .leaf
                         .leaf))))
-                (.node n%"%TypedArray.prototype.values%" «%TypedArray.prototype.values%»
-                  (.node n%"%Temporal.PlainMonthDay.from%" «%Temporal.PlainMonthDay.from%»
-                    (.node n%"%String.prototype.startsWith%" «%String.prototype.startsWith%»
-                      (.node n%"%String.prototype.replaceAll%" «%String.prototype.replaceAll%» .leaf
+                (.node n%"%TypedArray.prototype.reduce%" «%TypedArray.prototype.reduce%»
+                  (.node n%"%Temporal.PlainDateTime.from%" «%Temporal.PlainDateTime.from%»
+                    (.node n%"%String.prototype.replaceAll%" «%String.prototype.replaceAll%»
+                      (.node n%"%String.prototype.charCodeAt%" «%String.prototype.charCodeAt%» .leaf
                         .leaf)
-                      (.node n%"%Temporal.PlainDateTime.from%" «%Temporal.PlainDateTime.from%» .leaf
+                      (.node n%"%String.prototype.startsWith%" «%String.prototype.startsWith%» .leaf
                         .leaf))
-                    (.node n%"%TypedArray.prototype.filter%" «%TypedArray.prototype.filter%»
-                      (.node n%"%Temporal.ZonedDateTime.from%" «%Temporal.ZonedDateTime.from%» .leaf
+                    (.node n%"%Temporal.ZonedDateTime.from%" «%Temporal.ZonedDateTime.from%»
+                      (.node n%"%Temporal.PlainMonthDay.from%" «%Temporal.PlainMonthDay.from%» .leaf
                         .leaf)
-                      (.node n%"%TypedArray.prototype.reduce%" «%TypedArray.prototype.reduce%» .leaf
+                      (.node n%"%TypedArray.prototype.filter%" «%TypedArray.prototype.filter%» .leaf
                         .leaf)))
-                  (.node n%"%get RegExp.prototype.sticky%" «%get RegExp.prototype.sticky%»
-                    (.node n%"%get RegExp.prototype.global%" «%get RegExp.prototype.global%»
-                      (.node n%"%get RegExp.prototype.dotAll%" «%get RegExp.prototype.dotAll%» .leaf
+                  (.node n%"%get RegExp.prototype.source%" «%get RegExp.prototype.source%»
+                    (.node n%"%get RegExp.prototype.dotAll%" «%get RegExp.prototype.dotAll%»
+                      (.node n%"%TypedArray.prototype.values%" «%TypedArray.prototype.values%» .leaf
                         .leaf)
-                      (.node n%"%get RegExp.prototype.source%" «%get RegExp.prototype.source%» .leaf
+                      (.node n%"%get RegExp.prototype.global%" «%get RegExp.prototype.global%» .leaf
                         .leaf))
-                    (.node n%"BlockDeclarationInstantiation" «BlockDeclarationInstantiation»
-                      (.node n%"AsyncModuleExecutionFulfilled" «AsyncModuleExecutionFulfilled» .leaf
+                    (.node n%"AsyncModuleExecutionFulfilled" «AsyncModuleExecutionFulfilled»
+                      (.node n%"%get RegExp.prototype.sticky%" «%get RegExp.prototype.sticky%» .leaf
                         .leaf)
-                      (.node n%"CreateNegatedTemporalDuration" «CreateNegatedTemporalDuration» .leaf
+                      (.node n%"BlockDeclarationInstantiation" «BlockDeclarationInstantiation» .leaf
                         .leaf)))))
-              (.node n%"%DataView.prototype.getUint16%" «%DataView.prototype.getUint16%»
-                (.node n%"OrdinaryCreateFromConstructor" «OrdinaryCreateFromConstructor»
-                  (.node n%"HostSystemUTCEpochNanoseconds" «HostSystemUTCEpochNanoseconds»
-                    (.node n%"GetLegacyRegExpStaticProperty" «GetLegacyRegExpStaticProperty»
-                      (.node n%"Cyclic Module Record.Evaluate" «Cyclic Module Record.Evaluate»
-                        (.node n%"CreateUnmappedArgumentsObject" «CreateUnmappedArgumentsObject»
+              (.node n%"%AsyncGeneratorPrototype.next%" «%AsyncGeneratorPrototype.next%»
+                (.node n%"LookupMatchingLocaleByBestFit" «LookupMatchingLocaleByBestFit»
+                  (.node n%"HandleDateTimeTemporalInstant" «HandleDateTimeTemporalInstant»
+                    (.node n%"Cyclic Module Record.Evaluate" «Cyclic Module Record.Evaluate»
+                      (.node n%"CreateUnmappedArgumentsObject" «CreateUnmappedArgumentsObject»
+                        (.node n%"CreatePerIterationEnvironment" «CreatePerIterationEnvironment»
                           .leaf .leaf) .leaf)
-                      (.node n%"HandleDateTimeTemporalInstant" «HandleDateTimeTemporalInstant» .leaf
+                      (.node n%"GetLegacyRegExpStaticProperty" «GetLegacyRegExpStaticProperty» .leaf
                         .leaf))
-                    (.node n%"IsUnclampedIntegerElementType" «IsUnclampedIntegerElementType»
-                      (.node n%"IsAnonymousFunctionDefinition" «IsAnonymousFunctionDefinition» .leaf
+                    (.node n%"IsAnonymousFunctionDefinition" «IsAnonymousFunctionDefinition»
+                      (.node n%"HostSystemUTCEpochNanoseconds" «HostSystemUTCEpochNanoseconds» .leaf
                         .leaf)
-                      (.node n%"LookupMatchingLocaleByBestFit" «LookupMatchingLocaleByBestFit» .leaf
+                      (.node n%"IsUnclampedIntegerElementType" «IsUnclampedIntegerElementType» .leaf
                         .leaf)))
-                  (.node n%"TypedArray.[[GetOwnProperty]]" «TypedArray.[[GetOwnProperty]]»
-                    (.node n%"SetLegacyRegExpStaticProperty" «SetLegacyRegExpStaticProperty»
-                      (.node n%"PartitionDateTimeRangePattern" «PartitionDateTimeRangePattern» .leaf
+                  (.node n%"TemporalZonedDateTimeToString" «TemporalZonedDateTimeToString»
+                    (.node n%"PartitionDateTimeRangePattern" «PartitionDateTimeRangePattern»
+                      (.node n%"OrdinaryCreateFromConstructor" «OrdinaryCreateFromConstructor» .leaf
                         .leaf)
-                      (.node n%"TemporalZonedDateTimeToString" «TemporalZonedDateTimeToString» .leaf
+                      (.node n%"SetLegacyRegExpStaticProperty" «SetLegacyRegExpStaticProperty» .leaf
                         .leaf))
-                    (.node n%"%ArrayBuffer.prototype.resize%" «%ArrayBuffer.prototype.resize%»
-                      (.node n%"UTF16SurrogatePairToCodePoint" «UTF16SurrogatePairToCodePoint» .leaf
+                    (.node n%"UTF16SurrogatePairToCodePoint" «UTF16SurrogatePairToCodePoint»
+                      (.node n%"TypedArray.[[GetOwnProperty]]" «TypedArray.[[GetOwnProperty]]» .leaf
                         .leaf)
-                      (.node n%"%AsyncGeneratorPrototype.next%" «%AsyncGeneratorPrototype.next%»
+                      (.node n%"%ArrayBuffer.prototype.resize%" «%ArrayBuffer.prototype.resize%»
                         .leaf .leaf))))
-                (.node n%"%ErrorCaptureStackTraceGetter%" «%ErrorCaptureStackTraceGetter%»
-                  (.node n%"%Date.prototype.getUTCMinutes%" «%Date.prototype.getUTCMinutes%»
-                    (.node n%"%DataView.prototype.setUint16%" «%DataView.prototype.setUint16%»
-                      (.node n%"%DataView.prototype.getUint32%" «%DataView.prototype.getUint32%»
+                (.node n%"%Date.prototype.setUTCSeconds%" «%Date.prototype.setUTCSeconds%»
+                  (.node n%"%DataView.prototype.setUint32%" «%DataView.prototype.setUint32%»
+                    (.node n%"%DataView.prototype.getUint32%" «%DataView.prototype.getUint32%»
+                      (.node n%"%DataView.prototype.getUint16%" «%DataView.prototype.getUint16%»
                         .leaf .leaf)
-                      (.node n%"%DataView.prototype.setUint32%" «%DataView.prototype.setUint32%»
+                      (.node n%"%DataView.prototype.setUint16%" «%DataView.prototype.setUint16%»
                         .leaf .leaf))
-                    (.node n%"%Date.prototype.setUTCMinutes%" «%Date.prototype.setUTCMinutes%»
-                      (.node n%"%Date.prototype.getUTCSeconds%" «%Date.prototype.getUTCSeconds%»
+                    (.node n%"%Date.prototype.getUTCSeconds%" «%Date.prototype.getUTCSeconds%»
+                      (.node n%"%Date.prototype.getUTCMinutes%" «%Date.prototype.getUTCMinutes%»
                         .leaf .leaf)
-                      (.node n%"%Date.prototype.setUTCSeconds%" «%Date.prototype.setUTCSeconds%»
+                      (.node n%"%Date.prototype.setUTCMinutes%" «%Date.prototype.setUTCMinutes%»
                         .leaf .leaf)))
-                  (.node n%"%Object.getOwnPropertySymbols%" «%Object.getOwnPropertySymbols%»
-                    (.node n%"%IteratorHelperPrototype.next%" «%IteratorHelperPrototype.next%»
-                      (.node n%"%ErrorCaptureStackTraceSetter%" «%ErrorCaptureStackTraceSetter%»
+                  (.node n%"%Number.prototype.toPrecision%" «%Number.prototype.toPrecision%»
+                    (.node n%"%ErrorCaptureStackTraceSetter%" «%ErrorCaptureStackTraceSetter%»
+                      (.node n%"%ErrorCaptureStackTraceGetter%" «%ErrorCaptureStackTraceGetter%»
                         .leaf .leaf)
-                      (.node n%"%Number.prototype.toPrecision%" «%Number.prototype.toPrecision%»
+                      (.node n%"%IteratorHelperPrototype.next%" «%IteratorHelperPrototype.next%»
                         .leaf .leaf))
-                    (.node n%"%String.prototype.codePointAt%" «%String.prototype.codePointAt%»
-                      (.node n%"%Set.prototype.isDisjointFrom%" «%Set.prototype.isDisjointFrom%»
+                    (.node n%"%Set.prototype.isDisjointFrom%" «%Set.prototype.isDisjointFrom%»
+                      (.node n%"%Object.getOwnPropertySymbols%" «%Object.getOwnPropertySymbols%»
                         .leaf .leaf)
-                      (.node n%"%String.prototype.lastIndexOf%" «%String.prototype.lastIndexOf%»
+                      (.node n%"%String.prototype.codePointAt%" «%String.prototype.codePointAt%»
                         .leaf .leaf))))))
-            (.node n%"%DataView.prototype.setFloat32%" «%DataView.prototype.setFloat32%»
-              (.node n%"GlobalDeclarationInstantiation" «GlobalDeclarationInstantiation»
-                (.node n%"%get RegExp.prototype.unicode%" «%get RegExp.prototype.unicode%»
-                  (.node n%"%TypedArray.prototype.forEach%" «%TypedArray.prototype.forEach%»
-                    (.node n%"%Temporal.PlainYearMonth.from%" «%Temporal.PlainYearMonth.from%»
-                      (.node n%"%StringIteratorPrototype.next%" «%StringIteratorPrototype.next%»
-                        (.node n%"%String.prototype.toUpperCase%" «%String.prototype.toUpperCase%»
+            (.node n%"%DataView.prototype.setFloat16%" «%DataView.prototype.setFloat16%»
+              (.node n%"GetNamedTimeZoneNextTransition" «GetNamedTimeZoneNextTransition»
+                (.node n%"%get Array [ Symbol.species ]%" «%get Array [ Symbol.species ]%»
+                  (.node n%"%TypedArray.prototype.entries%" «%TypedArray.prototype.entries%»
+                    (.node n%"%StringIteratorPrototype.next%" «%StringIteratorPrototype.next%»
+                      (.node n%"%String.prototype.toUpperCase%" «%String.prototype.toUpperCase%»
+                        (.node n%"%String.prototype.toLowerCase%" «%String.prototype.toLowerCase%»
                           .leaf .leaf) .leaf)
-                      (.node n%"%TypedArray.prototype.entries%" «%TypedArray.prototype.entries%»
+                      (.node n%"%Temporal.PlainYearMonth.from%" «%Temporal.PlainYearMonth.from%»
                         .leaf .leaf))
-                    (.node n%"%TypedArray.prototype.reverse%" «%TypedArray.prototype.reverse%»
-                      (.node n%"%TypedArray.prototype.indexOf%" «%TypedArray.prototype.indexOf%»
+                    (.node n%"%TypedArray.prototype.indexOf%" «%TypedArray.prototype.indexOf%»
+                      (.node n%"%TypedArray.prototype.forEach%" «%TypedArray.prototype.forEach%»
                         .leaf .leaf)
-                      (.node n%"%get Array [ Symbol.species ]%" «%get Array [ Symbol.species ]%»
+                      (.node n%"%TypedArray.prototype.reverse%" «%TypedArray.prototype.reverse%»
                         .leaf .leaf)))
-                  (.node n%"CreatePromiseAllResolveElement" «CreatePromiseAllResolveElement»
-                    (.node n%"CountLeftCapturingParensBefore" «CountLeftCapturingParensBefore»
-                      (.node n%"CanonicalizeKeyedCollectionKey" «CanonicalizeKeyedCollectionKey»
+                  (.node n%"CountLeftCapturingParensWithin" «CountLeftCapturingParensWithin»
+                    (.node n%"CanonicalizeKeyedCollectionKey" «CanonicalizeKeyedCollectionKey»
+                      (.node n%"%get RegExp.prototype.unicode%" «%get RegExp.prototype.unicode%»
                         .leaf .leaf)
-                      (.node n%"CountLeftCapturingParensWithin" «CountLeftCapturingParensWithin»
+                      (.node n%"CountLeftCapturingParensBefore" «CountLeftCapturingParensBefore»
                         .leaf .leaf))
-                    (.node n%"FormatOffsetTimeZoneIdentifier" «FormatOffsetTimeZoneIdentifier»
-                      (.node n%"FormatDateTimeUTCOffsetRounded" «FormatDateTimeUTCOffsetRounded»
+                    (.node n%"FormatDateTimeUTCOffsetRounded" «FormatDateTimeUTCOffsetRounded»
+                      (.node n%"CreatePromiseAllResolveElement" «CreatePromiseAllResolveElement»
                         .leaf .leaf)
-                      (.node n%"GetNamedTimeZoneNextTransition" «GetNamedTimeZoneNextTransition»
+                      (.node n%"FormatOffsetTimeZoneIdentifier" «FormatOffsetTimeZoneIdentifier»
                         .leaf .leaf))))
-                (.node n%"ToSecondsStringPrecisionRecord" «ToSecondsStringPrecisionRecord»
-                  (.node n%"IsCompatiblePropertyDescriptor" «IsCompatiblePropertyDescriptor»
-                    (.node n%"HandleDateTimeTemporalMonthDay" «HandleDateTimeTemporalMonthDay»
-                      (.node n%"HandleDateTimeTemporalDateTime" «HandleDateTimeTemporalDateTime»
+                (.node n%"Proxy exotic object.[[Delete]]" «Proxy exotic object.[[Delete]]»
+                  (.node n%"HostEnsureCanAddPrivateElement" «HostEnsureCanAddPrivateElement»
+                    (.node n%"HandleDateTimeTemporalDateTime" «HandleDateTimeTemporalDateTime»
+                      (.node n%"GlobalDeclarationInstantiation" «GlobalDeclarationInstantiation»
                         .leaf .leaf)
-                      (.node n%"HostEnsureCanAddPrivateElement" «HostEnsureCanAddPrivateElement»
+                      (.node n%"HandleDateTimeTemporalMonthDay" «HandleDateTimeTemporalMonthDay»
                         .leaf .leaf))
-                    (.node n%"PartitionDurationFormatPattern" «PartitionDurationFormatPattern»
-                      (.node n%"MakeMatchIndicesIndexPairArray" «MakeMatchIndicesIndexPairArray»
+                    (.node n%"MakeMatchIndicesIndexPairArray" «MakeMatchIndicesIndexPairArray»
+                      (.node n%"IsCompatiblePropertyDescriptor" «IsCompatiblePropertyDescriptor»
                         .leaf .leaf)
-                      (.node n%"Proxy exotic object.[[Delete]]" «Proxy exotic object.[[Delete]]»
+                      (.node n%"PartitionDurationFormatPattern" «PartitionDurationFormatPattern»
                         .leaf .leaf)))
-                  (.node n%"%DataView.prototype.getFloat16%" «%DataView.prototype.getFloat16%»
-                    (.node n%"%Array.prototype.findLastIndex%" «%Array.prototype.findLastIndex%»
-                      (.node n%"TypedArray.[[OwnPropertyKeys]]" «TypedArray.[[OwnPropertyKeys]]»
+                  (.node n%"%AsyncGeneratorPrototype.throw%" «%AsyncGeneratorPrototype.throw%»
+                    (.node n%"TypedArray.[[OwnPropertyKeys]]" «TypedArray.[[OwnPropertyKeys]]»
+                      (.node n%"ToSecondsStringPrecisionRecord" «ToSecondsStringPrecisionRecord»
                         .leaf .leaf)
-                      (.node n%"%AsyncGeneratorPrototype.throw%" «%AsyncGeneratorPrototype.throw%»
+                      (.node n%"%Array.prototype.findLastIndex%" «%Array.prototype.findLastIndex%»
                         .leaf .leaf))
-                    (.node n%"%DataView.prototype.getFloat64%" «%DataView.prototype.getFloat64%»
-                      (.node n%"%DataView.prototype.getFloat32%" «%DataView.prototype.getFloat32%»
+                    (.node n%"%DataView.prototype.getFloat32%" «%DataView.prototype.getFloat32%»
+                      (.node n%"%DataView.prototype.getFloat16%" «%DataView.prototype.getFloat16%»
                         .leaf .leaf)
-                      (.node n%"%DataView.prototype.setFloat16%" «%DataView.prototype.setFloat16%»
+                      (.node n%"%DataView.prototype.getFloat64%" «%DataView.prototype.getFloat64%»
                         .leaf .leaf)))))
-              (.node n%"%get Function.prototype.caller%" «%get Function.prototype.caller%»
-                (.node n%"%Temporal.Now.zonedDateTimeISO%" «%Temporal.Now.zonedDateTimeISO%»
-                  (.node n%"%DisposableStack.prototype.use%" «%DisposableStack.prototype.use%»
-                    (.node n%"%Date.prototype.setUTCFullYear%" «%Date.prototype.setUTCFullYear%»
-                      (.node n%"%Date.prototype.getUTCFullYear%" «%Date.prototype.getUTCFullYear%»
-                        (.node n%"%DataView.prototype.setFloat64%" «%DataView.prototype.setFloat64%»
+              (.node n%"%get DataView.prototype.buffer%" «%get DataView.prototype.buffer%»
+                (.node n%"%Temporal.Now.plainDateTimeISO%" «%Temporal.Now.plainDateTimeISO%»
+                  (.node n%"%Date.prototype.toLocaleString%" «%Date.prototype.toLocaleString%»
+                    (.node n%"%Date.prototype.getUTCFullYear%" «%Date.prototype.getUTCFullYear%»
+                      (.node n%"%DataView.prototype.setFloat64%" «%DataView.prototype.setFloat64%»
+                        (.node n%"%DataView.prototype.setFloat32%" «%DataView.prototype.setFloat32%»
                           .leaf .leaf) .leaf)
-                      (.node n%"%Date.prototype.toLocaleString%" «%Date.prototype.toLocaleString%»
+                      (.node n%"%Date.prototype.setUTCFullYear%" «%Date.prototype.setUTCFullYear%»
                         .leaf .leaf))
-                    (.node n%"%String.prototype.toWellFormed%" «%String.prototype.toWellFormed%»
-                      (.node n%"%String.prototype.isWellFormed%" «%String.prototype.isWellFormed%»
+                    (.node n%"%String.prototype.isWellFormed%" «%String.prototype.isWellFormed%»
+                      (.node n%"%DisposableStack.prototype.use%" «%DisposableStack.prototype.use%»
                         .leaf .leaf)
-                      (.node n%"%Temporal.Now.plainDateTimeISO%" «%Temporal.Now.plainDateTimeISO%»
+                      (.node n%"%String.prototype.toWellFormed%" «%String.prototype.toWellFormed%»
                         .leaf .leaf)))
-                  (.node n%"%TypedArray.prototype.toSorted%" «%TypedArray.prototype.toSorted%»
-                    (.node n%"%TypedArray.prototype.includes%" «%TypedArray.prototype.includes%»
-                      (.node n%"%TypedArray.prototype.findLast%" «%TypedArray.prototype.findLast%»
+                  (.node n%"%TypedArray.prototype.subarray%" «%TypedArray.prototype.subarray%»
+                    (.node n%"%TypedArray.prototype.findLast%" «%TypedArray.prototype.findLast%»
+                      (.node n%"%Temporal.Now.zonedDateTimeISO%" «%Temporal.Now.zonedDateTimeISO%»
                         .leaf .leaf)
-                      (.node n%"%TypedArray.prototype.subarray%" «%TypedArray.prototype.subarray%»
+                      (.node n%"%TypedArray.prototype.includes%" «%TypedArray.prototype.includes%»
                         .leaf .leaf))
-                    (.node n%"%WeakMap.prototype.getOrInsert%" «%WeakMap.prototype.getOrInsert%»
-                      (.node n%"%Uint8Array.prototype.toBase64%" «%Uint8Array.prototype.toBase64%»
+                    (.node n%"%Uint8Array.prototype.toBase64%" «%Uint8Array.prototype.toBase64%»
+                      (.node n%"%TypedArray.prototype.toSorted%" «%TypedArray.prototype.toSorted%»
                         .leaf .leaf)
-                      (.node n%"%get DataView.prototype.buffer%" «%get DataView.prototype.buffer%»
+                      (.node n%"%WeakMap.prototype.getOrInsert%" «%WeakMap.prototype.getOrInsert%»
                         .leaf .leaf))))
-                (.node n%"HostGetModuleSourceModuleRecord" «HostGetModuleSourceModuleRecord»
-                  (.node n%"DifferenceTemporalPlainDateTime" «DifferenceTemporalPlainDateTime»
-                    (.node n%"%set Function.prototype.caller%" «%set Function.prototype.caller%»
-                      (.node n%"%get RegExp [ Symbol.species ]%" «%get RegExp [ Symbol.species ]%»
+                (.node n%"HandleDateTimeTemporalYearMonth" «HandleDateTimeTemporalYearMonth»
+                  (.node n%"AddRestrictedFunctionProperties" «AddRestrictedFunctionProperties»
+                    (.node n%"%get RegExp [ Symbol.species ]%" «%get RegExp [ Symbol.species ]%»
+                      (.node n%"%get Function.prototype.caller%" «%get Function.prototype.caller%»
                         .leaf .leaf)
-                      (.node n%"AddRestrictedFunctionProperties" «AddRestrictedFunctionProperties»
+                      (.node n%"%set Function.prototype.caller%" «%set Function.prototype.caller%»
                         .leaf .leaf))
-                    (.node n%"GetTemporalDisambiguationOption" «GetTemporalDisambiguationOption»
-                      (.node n%"DifferenceTemporalZonedDateTime" «DifferenceTemporalZonedDateTime»
+                    (.node n%"DifferenceTemporalZonedDateTime" «DifferenceTemporalZonedDateTime»
+                      (.node n%"DifferenceTemporalPlainDateTime" «DifferenceTemporalPlainDateTime»
                         .leaf .leaf)
-                      (.node n%"HandleDateTimeTemporalYearMonth" «HandleDateTimeTemporalYearMonth»
+                      (.node n%"GetTemporalDisambiguationOption" «GetTemporalDisambiguationOption»
                         .leaf .leaf)))
-                  (.node n%"ToPositiveIntegerWithTruncation" «ToPositiveIntegerWithTruncation»
-                    (.node n%"IsValidRegularExpressionLiteral" «IsValidRegularExpressionLiteral»
-                      (.node n%"InterpretTemporalDateTimeFields" «InterpretTemporalDateTimeFields»
+                  (.node n%"ToDateDurationRecordWithoutTime" «ToDateDurationRecordWithoutTime»
+                    (.node n%"InterpretTemporalDateTimeFields" «InterpretTemporalDateTimeFields»
+                      (.node n%"HostGetModuleSourceModuleRecord" «HostGetModuleSourceModuleRecord»
                         .leaf .leaf)
-                      (.node n%"ToDateDurationRecordWithoutTime" «ToDateDurationRecordWithoutTime»
+                      (.node n%"IsValidRegularExpressionLiteral" «IsValidRegularExpressionLiteral»
                         .leaf .leaf))
-                    (.node n%"TypedArrayCreateFromConstructor" «TypedArrayCreateFromConstructor»
-                      (.node n%"ToTemporalPartialDurationRecord" «ToTemporalPartialDurationRecord»
+                    (.node n%"ToTemporalPartialDurationRecord" «ToTemporalPartialDurationRecord»
+                      (.node n%"ToPositiveIntegerWithTruncation" «ToPositiveIntegerWithTruncation»
                         .leaf .leaf)
-                      (.node n%"arguments exotic object.[[Get]]" «arguments exotic object.[[Get]]»
+                      (.node n%"TypedArrayCreateFromConstructor" «TypedArrayCreateFromConstructor»
                         .leaf .leaf)))))))))
-      (.node n%"Source Text Module Record.ExecuteModule" «Source Text Module Record.ExecuteModule»
-        (.node n%"%get Intl.Locale.prototype.numeric%" «%get Intl.Locale.prototype.numeric%»
-          (.node n%"ValidateTemporalRoundingIncrement" «ValidateTemporalRoundingIncrement»
-            (.node n%"Synthetic Module Record.Evaluate" «Synthetic Module Record.Evaluate»
-              (.node n%"%String.prototype.localeCompare%" «%String.prototype.localeCompare%»
-                (.node n%"%DisposableStack.prototype.move%" «%DisposableStack.prototype.move%»
-                  (.node n%"%DataView.prototype.getBigInt64%" «%DataView.prototype.getBigInt64%»
-                    (.node n%"%ArrayBuffer.prototype.transfer%" «%ArrayBuffer.prototype.transfer%»
-                      (.node n%"%Array.prototype.toLocaleString%" «%Array.prototype.toLocaleString%»
-                        (.node n%"ordinary object.[[HasProperty]]" «ordinary object.[[HasProperty]]»
+      (.node n%"Proxy exotic object.[[OwnPropertyKeys]]" «Proxy exotic object.[[OwnPropertyKeys]]»
+        (.node n%"%get DataView.prototype.byteOffset%" «%get DataView.prototype.byteOffset%»
+          (.node n%"Proxy exotic object.[[Construct]]" «Proxy exotic object.[[Construct]]»
+            (.node n%"NonISOMonthDayToISOReferenceDate" «NonISOMonthDayToISOReferenceDate»
+              (.node n%"%Object.prototype.isPrototypeOf%" «%Object.prototype.isPrototypeOf%»
+                (.node n%"%Date.prototype.setMilliseconds%" «%Date.prototype.setMilliseconds%»
+                  (.node n%"%AsyncGeneratorPrototype.return%" «%AsyncGeneratorPrototype.return%»
+                    (.node n%"%Array.prototype.toLocaleString%" «%Array.prototype.toLocaleString%»
+                      (.node n%"ordinary object.[[HasProperty]]" «ordinary object.[[HasProperty]]»
+                        (.node n%"arguments exotic object.[[Set]]" «arguments exotic object.[[Set]]»
                           .leaf .leaf) .leaf)
-                      (.node n%"%AsyncGeneratorPrototype.return%" «%AsyncGeneratorPrototype.return%»
+                      (.node n%"%ArrayBuffer.prototype.transfer%" «%ArrayBuffer.prototype.transfer%»
                         .leaf .leaf))
-                    (.node n%"%Date.prototype.getMilliseconds%" «%Date.prototype.getMilliseconds%»
-                      (.node n%"%DataView.prototype.setBigInt64%" «%DataView.prototype.setBigInt64%»
+                    (.node n%"%DataView.prototype.setBigInt64%" «%DataView.prototype.setBigInt64%»
+                      (.node n%"%DataView.prototype.getBigInt64%" «%DataView.prototype.getBigInt64%»
                         .leaf .leaf)
-                      (.node n%"%Date.prototype.setMilliseconds%" «%Date.prototype.setMilliseconds%»
+                      (.node n%"%Date.prototype.getMilliseconds%" «%Date.prototype.getMilliseconds%»
                         .leaf .leaf)))
-                  (.node n%"%Intl.Locale.prototype.toString%" «%Intl.Locale.prototype.toString%»
-                    (.node n%"%Intl.Locale.prototype.maximize%" «%Intl.Locale.prototype.maximize%»
-                      (.node n%"%Intl.DisplayNames.prototype.of%" «%Intl.DisplayNames.prototype.of%»
+                  (.node n%"%Intl.Locale.prototype.minimize%" «%Intl.Locale.prototype.minimize%»
+                    (.node n%"%Intl.DisplayNames.prototype.of%" «%Intl.DisplayNames.prototype.of%»
+                      (.node n%"%DisposableStack.prototype.move%" «%DisposableStack.prototype.move%»
                         .leaf .leaf)
-                      (.node n%"%Intl.Locale.prototype.minimize%" «%Intl.Locale.prototype.minimize%»
+                      (.node n%"%Intl.Locale.prototype.maximize%" «%Intl.Locale.prototype.maximize%»
                         .leaf .leaf))
-                    (.node n%"%Number.prototype.toExponential%" «%Number.prototype.toExponential%»
-                      (.node n%"%IteratorHelperPrototype.return%" «%IteratorHelperPrototype.return%»
+                    (.node n%"%IteratorHelperPrototype.return%" «%IteratorHelperPrototype.return%»
+                      (.node n%"%Intl.Locale.prototype.toString%" «%Intl.Locale.prototype.toString%»
                         .leaf .leaf)
-                      (.node n%"%Object.prototype.isPrototypeOf%" «%Object.prototype.isPrototypeOf%»
+                      (.node n%"%Number.prototype.toExponential%" «%Number.prototype.toExponential%»
                         .leaf .leaf))))
-                (.node n%"DifferencePlainDateTimeWithTotal" «DifferencePlainDateTimeWithTotal»
-                  (.node n%"%get Object.prototype.__proto__%" «%get Object.prototype.__proto__%»
-                    (.node n%"%Temporal.ZonedDateTime.compare%" «%Temporal.ZonedDateTime.compare%»
-                      (.node n%"%Temporal.PlainDateTime.compare%" «%Temporal.PlainDateTime.compare%»
-                        (.node n%"%Temporal.Instant.prototype.add%"
-                          «%Temporal.Instant.prototype.add%» .leaf .leaf) .leaf)
-                      (.node n%"%TypedArray.prototype.findIndex%" «%TypedArray.prototype.findIndex%»
+                (.node n%"%set Object.prototype.__proto__%" «%set Object.prototype.__proto__%»
+                  (.node n%"%TypedArray.prototype.findIndex%" «%TypedArray.prototype.findIndex%»
+                    (.node n%"%Temporal.PlainDateTime.compare%" «%Temporal.PlainDateTime.compare%»
+                      (.node n%"%Temporal.Instant.prototype.add%" «%Temporal.Instant.prototype.add%»
+                        (.node n%"%String.prototype.localeCompare%"
+                          «%String.prototype.localeCompare%» .leaf .leaf) .leaf)
+                      (.node n%"%Temporal.ZonedDateTime.compare%" «%Temporal.ZonedDateTime.compare%»
                         .leaf .leaf))
-                    (.node n%"%get RegExp.prototype.multiline%" «%get RegExp.prototype.multiline%»
-                      (.node n%"%get Promise [ Symbol.species ]%" «%get Promise [ Symbol.species ]%»
+                    (.node n%"%get Promise [ Symbol.species ]%" «%get Promise [ Symbol.species ]%»
+                      (.node n%"%get Object.prototype.__proto__%" «%get Object.prototype.__proto__%»
                         .leaf .leaf)
-                      (.node n%"%set Object.prototype.__proto__%" «%set Object.prototype.__proto__%»
+                      (.node n%"%get RegExp.prototype.multiline%" «%get RegExp.prototype.multiline%»
                         .leaf .leaf)))
-                  (.node n%"GetNamedTimeZoneEpochNanoseconds" «GetNamedTimeZoneEpochNanoseconds»
-                    (.node n%"DifferenceZonedDateTimeWithTotal" «DifferenceZonedDateTimeWithTotal»
-                      (.node n%"DifferenceTemporalPlainYearMonth" «DifferenceTemporalPlainYearMonth»
+                  (.node n%"FunctionDeclarationInstantiation" «FunctionDeclarationInstantiation»
+                    (.node n%"DifferenceTemporalPlainYearMonth" «DifferenceTemporalPlainYearMonth»
+                      (.node n%"DifferencePlainDateTimeWithTotal" «DifferencePlainDateTimeWithTotal»
                         .leaf .leaf)
-                      (.node n%"FunctionDeclarationInstantiation" «FunctionDeclarationInstantiation»
+                      (.node n%"DifferenceZonedDateTimeWithTotal" «DifferenceZonedDateTimeWithTotal»
                         .leaf .leaf))
-                    (.node n%"IsSanctionedSingleUnitIdentifier" «IsSanctionedSingleUnitIdentifier»
-                      (.node n%"HostGetSupportedImportAttributes" «HostGetSupportedImportAttributes»
+                    (.node n%"HostGetSupportedImportAttributes" «HostGetSupportedImportAttributes»
+                      (.node n%"GetNamedTimeZoneEpochNanoseconds" «GetNamedTimeZoneEpochNanoseconds»
                         .leaf .leaf)
-                      (.node n%"NonISOMonthDayToISOReferenceDate" «NonISOMonthDayToISOReferenceDate»
+                      (.node n%"IsSanctionedSingleUnitIdentifier" «IsSanctionedSingleUnitIdentifier»
                         .leaf .leaf)))))
-              (.node n%"%TypedArray.prototype.toReversed%" «%TypedArray.prototype.toReversed%»
-                (.node n%"%Number.prototype.toLocaleString%" «%Number.prototype.toLocaleString%»
-                  (.node n%"%DataView.prototype.getBigUint64%" «%DataView.prototype.getBigUint64%»
-                    (.node n%"ordinary object.[[IsExtensible]]" «ordinary object.[[IsExtensible]]»
-                      (.node n%"TypedArray.[[PreventExtensions]]" «TypedArray.[[PreventExtensions]]»
-                        (.node n%"TypedArray.[[DefineOwnProperty]]"
-                          «TypedArray.[[DefineOwnProperty]]» .leaf .leaf) .leaf)
-                      (.node n%"%BigInt.prototype.toLocaleString%"
-                        «%BigInt.prototype.toLocaleString%» .leaf .leaf))
-                    (.node n%"%DisposableStack.prototype.adopt%" «%DisposableStack.prototype.adopt%»
-                      (.node n%"%DataView.prototype.setBigUint64%"
-                        «%DataView.prototype.setBigUint64%» .leaf .leaf)
-                      (.node n%"%DisposableStack.prototype.defer%"
-                        «%DisposableStack.prototype.defer%» .leaf .leaf)))
-                  (.node n%"%Temporal.Duration.prototype.abs%" «%Temporal.Duration.prototype.abs%»
-                    (.node n%"%Object.prototype.hasOwnProperty%" «%Object.prototype.hasOwnProperty%»
-                      (.node n%"%Object.getOwnPropertyDescriptor%"
-                        «%Object.getOwnPropertyDescriptor%» .leaf .leaf)
-                      (.node n%"%Object.prototype.toLocaleString%"
-                        «%Object.prototype.toLocaleString%» .leaf .leaf))
-                    (.node n%"%Temporal.PlainYearMonth.compare%" «%Temporal.PlainYearMonth.compare%»
-                      (.node n%"%Temporal.Duration.prototype.add%"
-                        «%Temporal.Duration.prototype.add%» .leaf .leaf)
-                      (.node n%"%TypedArray.prototype.copyWithin%"
-                        «%TypedArray.prototype.copyWithin%» .leaf .leaf))))
-                (.node n%"AvailableNamedTimeZoneIdentifiers" «AvailableNamedTimeZoneIdentifiers»
-                  (.node n%"%get TypedArray.prototype.buffer%" «%get TypedArray.prototype.buffer%»
-                    (.node n%"%get RegExp.prototype.hasIndices%" «%get RegExp.prototype.hasIndices%»
-                      (.node n%"%Uint8Array.prototype.setFromHex%"
-                        «%Uint8Array.prototype.setFromHex%» .leaf .leaf)
-                      (.node n%"%get RegExp.prototype.ignoreCase%"
-                        «%get RegExp.prototype.ignoreCase%» .leaf .leaf))
-                    (.node n%"AddTimeDurationToEpochNanoseconds" «AddTimeDurationToEpochNanoseconds»
-                      (.node n%"%get TypedArray.prototype.length%"
-                        «%get TypedArray.prototype.length%» .leaf .leaf)
-                      (.node n%"AsyncFromSyncIteratorContinuation"
-                        «AsyncFromSyncIteratorContinuation» .leaf .leaf)))
-                  (.node n%"GetTemporalShowCalendarNameOption" «GetTemporalShowCalendarNameOption»
-                    (.node n%"GetArrayBufferMaxByteLengthOption" «GetArrayBufferMaxByteLengthOption»
-                      (.node n%"EnqueueAtomicsWaitAsyncTimeoutJob"
-                        «EnqueueAtomicsWaitAsyncTimeoutJob» .leaf .leaf)
-                      (.node n%"GetNamedTimeZoneOffsetNanoseconds"
-                        «GetNamedTimeZoneOffsetNanoseconds» .leaf .leaf))
-                    (.node n%"InitializeTypedArrayFromArrayLike" «InitializeTypedArrayFromArrayLike»
-                      (.node n%"GetTemporalShowTimeZoneNameOption"
-                        «GetTemporalShowTimeZoneNameOption» .leaf .leaf)
-                      (.node n%"Proxy exotic object.[[Construct]]"
-                        «Proxy exotic object.[[Construct]]» .leaf .leaf))))))
-            (.node n%"UpdateLegacyRegExpStaticProperties" «UpdateLegacyRegExpStaticProperties»
-              (.node n%"%TypedArray.prototype.lastIndexOf%" «%TypedArray.prototype.lastIndexOf%»
-                (.node n%"%Reflect.getOwnPropertyDescriptor%" «%Reflect.getOwnPropertyDescriptor%»
-                  (.node n%"%Intl.ListFormat.prototype.format%" «%Intl.ListFormat.prototype.format%»
-                    (.node n%"%Date.prototype.toTemporalInstant%"
-                      «%Date.prototype.toTemporalInstant%»
-                      (.node n%"%Date.prototype.getTimezoneOffset%"
-                        «%Date.prototype.getTimezoneOffset%»
-                        (.node n%"built-in function object.[[Call]]"
-                          «built-in function object.[[Call]]» .leaf .leaf) .leaf)
-                      (.node n%"%Intl.Collator.supportedLocalesOf%"
-                        «%Intl.Collator.supportedLocalesOf%» .leaf .leaf))
-                    (.node n%"%IntlSegmentsPrototype.containing%"
-                      «%IntlSegmentsPrototype.containing%»
-                      (.node n%"%Intl.Segmenter.prototype.segment%"
-                        «%Intl.Segmenter.prototype.segment%» .leaf .leaf)
-                      (.node n%"%Object.getOwnPropertyDescriptors%"
-                        «%Object.getOwnPropertyDescriptors%» .leaf .leaf)))
-                  (.node n%"%Temporal.Instant.prototype.since%" «%Temporal.Instant.prototype.since%»
-                    (.node n%"%Temporal.Duration.prototype.with%"
-                      «%Temporal.Duration.prototype.with%»
-                      (.node n%"%SharedArrayBuffer.prototype.grow%"
-                        «%SharedArrayBuffer.prototype.grow%» .leaf .leaf)
-                      (.node n%"%Temporal.Instant.prototype.round%"
-                        «%Temporal.Instant.prototype.round%» .leaf .leaf))
-                    (.node n%"%Temporal.PlainDate.prototype.add%"
-                      «%Temporal.PlainDate.prototype.add%»
-                      (.node n%"%Temporal.Instant.prototype.until%"
-                        «%Temporal.Instant.prototype.until%» .leaf .leaf)
-                      (.node n%"%Temporal.PlainTime.prototype.add%"
-                        «%Temporal.PlainTime.prototype.add%» .leaf .leaf))))
-                (.node n%"ApplyStringOrNumericBinaryOperator" «ApplyStringOrNumericBinaryOperator»
-                  (.node n%"%get Intl.Locale.prototype.script%" «%get Intl.Locale.prototype.script%»
-                    (.node n%"%get Function.prototype.arguments%"
-                      «%get Function.prototype.arguments%»
-                      (.node n%"%TypedArray.prototype.reduceRight%"
-                        «%TypedArray.prototype.reduceRight%» .leaf .leaf)
-                      (.node n%"%get Intl.Locale.prototype.region%"
-                        «%get Intl.Locale.prototype.region%» .leaf .leaf))
-                    (.node n%"%get Symbol.prototype.description%"
-                      «%get Symbol.prototype.description%»
-                      (.node n%"%get RegExp.prototype.unicodeSets%"
-                        «%get RegExp.prototype.unicodeSets%» .leaf .leaf)
-                      (.node n%"%set Function.prototype.arguments%"
-                        «%set Function.prototype.arguments%» .leaf .leaf)))
-                  (.node n%"CreateDefaultExportSyntheticModule" «CreateDefaultExportSyntheticModule»
-                    (.node n%"AvailableCanonicalNumberingSystems"
-                      «AvailableCanonicalNumberingSystems»
-                      (.node n%"AtomicCompareExchangeInSharedBlock"
-                        «AtomicCompareExchangeInSharedBlock» .leaf .leaf)
-                      (.node n%"CalendarMonthDayToISOReferenceDate"
-                        «CalendarMonthDayToISOReferenceDate» .leaf .leaf))
-                    (.node n%"InitializeTypedArrayFromTypedArray"
-                      «InitializeTypedArrayFromTypedArray»
-                      (.node n%"GetNamedTimeZonePreviousTransition"
-                        «GetNamedTimeZonePreviousTransition» .leaf .leaf)
-                      (.node n%"RoundNumberToIncrementAsIfPositive"
-                        «RoundNumberToIncrementAsIfPositive» .leaf .leaf)))))
-              (.node n%"%Object.prototype.__defineGetter__%" «%Object.prototype.__defineGetter__%»
-                (.node n%"%Date.prototype.toLocaleTimeString%" «%Date.prototype.toLocaleTimeString%»
-                  (.node n%"ordinary object.[[SetPrototypeOf]]" «ordinary object.[[SetPrototypeOf]]»
-                    (.node n%"ordinary object.[[GetOwnProperty]]"
-                      «ordinary object.[[GetOwnProperty]]»
-                      (.node n%"arguments exotic object.[[Delete]]"
-                        «arguments exotic object.[[Delete]]»
-                        (.node n%"ValidateAndApplyPropertyDescriptor"
-                          «ValidateAndApplyPropertyDescriptor» .leaf .leaf) .leaf)
-                      (.node n%"ordinary object.[[GetPrototypeOf]]"
-                        «ordinary object.[[GetPrototypeOf]]» .leaf .leaf))
-                    (.node n%"%Date.prototype.setUTCMilliseconds%"
-                      «%Date.prototype.setUTCMilliseconds%»
-                      (.node n%"%Date.prototype.getUTCMilliseconds%"
-                        «%Date.prototype.getUTCMilliseconds%» .leaf .leaf)
-                      (.node n%"%Date.prototype.toLocaleDateString%"
-                        «%Date.prototype.toLocaleDateString%» .leaf .leaf)))
-                  (.node n%"%Intl.PluralRules.prototype.select%"
-                    «%Intl.PluralRules.prototype.select%»
-                    (.node n%"%Intl.Locale.prototype.getTextInfo%"
-                      «%Intl.Locale.prototype.getTextInfo%»
-                      (.node n%"%DisposableStack.prototype.dispose%"
-                        «%DisposableStack.prototype.dispose%» .leaf .leaf)
-                      (.node n%"%Intl.Locale.prototype.getWeekInfo%"
-                        «%Intl.Locale.prototype.getWeekInfo%» .leaf .leaf))
-                    (.node n%"%IntlSegmentIteratorPrototype.next%"
-                      «%IntlSegmentIteratorPrototype.next%»
-                      (.node n%"%Intl.Segmenter.supportedLocalesOf%"
-                        «%Intl.Segmenter.supportedLocalesOf%» .leaf .leaf)
-                      (.node n%"%Map.prototype.getOrInsertComputed%"
-                        «%Map.prototype.getOrInsertComputed%» .leaf .leaf))))
-                (.node n%"%Temporal.Duration.prototype.round%" «%Temporal.Duration.prototype.round%»
-                  (.node n%"%RegExp.prototype [ Symbol.match ]%"
-                    «%RegExp.prototype [ Symbol.match ]%»
-                    (.node n%"%Object.prototype.__lookupGetter__%"
-                      «%Object.prototype.__lookupGetter__%»
-                      (.node n%"%Object.prototype.__defineSetter__%"
-                        «%Object.prototype.__defineSetter__%» .leaf .leaf)
-                      (.node n%"%Object.prototype.__lookupSetter__%"
-                        «%Object.prototype.__lookupSetter__%» .leaf .leaf))
-                    (.node n%"%Set.prototype.symmetricDifference%"
-                      «%Set.prototype.symmetricDifference%»
-                      (.node n%"%RegExp.prototype [ Symbol.split ]%"
-                        «%RegExp.prototype [ Symbol.split ]%» .leaf .leaf)
-                      (.node n%"%SharedArrayBuffer.prototype.slice%"
-                        «%SharedArrayBuffer.prototype.slice%» .leaf .leaf)))
-                  (.node n%"%Temporal.PlainDate.prototype.with%"
-                    «%Temporal.PlainDate.prototype.with%»
-                    (.node n%"%Temporal.Instant.prototype.equals%"
-                      «%Temporal.Instant.prototype.equals%»
-                      (.node n%"%Temporal.Duration.prototype.total%"
-                        «%Temporal.Duration.prototype.total%» .leaf .leaf)
-                      (.node n%"%Temporal.Instant.prototype.toJSON%"
-                        «%Temporal.Instant.prototype.toJSON%» .leaf .leaf))
-                    (.node n%"%get DataView.prototype.byteLength%"
-                      «%get DataView.prototype.byteLength%»
-                      (.node n%"%Temporal.PlainTime.prototype.with%"
-                        «%Temporal.PlainTime.prototype.with%» .leaf .leaf)
-                      (.node n%"%get DataView.prototype.byteOffset%"
-                        «%get DataView.prototype.byteOffset%» .leaf .leaf)))))))
-          (.node n%"%get TypedArray.prototype.byteLength%" «%get TypedArray.prototype.byteLength%»
-            (.node n%"%get Intl.Locale.prototype.baseName%" «%get Intl.Locale.prototype.baseName%»
-              (.node n%"%RegExp.prototype [ Symbol.search ]%" «%RegExp.prototype [ Symbol.search ]%»
-                (.node n%"InitializeTypedArrayFromArrayBuffer" «InitializeTypedArrayFromArrayBuffer»
-                  (.node n%"DifferenceZonedDateTimeWithRounding"
-                    «DifferenceZonedDateTimeWithRounding»
-                    (.node n%"AvailablePrimaryTimeZoneIdentifiers"
-                      «AvailablePrimaryTimeZoneIdentifiers»
-                      (.node n%"AsyncGeneratorUnwrapYieldResumption"
-                        «AsyncGeneratorUnwrapYieldResumption»
-                        (.node n%"%get TypedArray [ Symbol.species ]%"
-                          «%get TypedArray [ Symbol.species ]%» .leaf .leaf) .leaf)
-                      (.node n%"DifferencePlainDateTimeWithRounding"
-                        «DifferencePlainDateTimeWithRounding» .leaf .leaf))
-                    (.node n%"GetAvailableNamedTimeZoneIdentifier"
-                      «GetAvailableNamedTimeZoneIdentifier»
-                      (.node n%"ECMAScript function object.[[Call]]"
-                        «ECMAScript function object.[[Call]]» .leaf .leaf)
-                      (.node n%"IncrementModuleAsyncEvaluationCount"
-                        «IncrementModuleAsyncEvaluationCount» .leaf .leaf)))
-                  (.node n%"%AsyncDisposableStack.prototype.use%"
-                    «%AsyncDisposableStack.prototype.use%»
-                    (.node n%"Proxy exotic object.[[HasProperty]]"
-                      «Proxy exotic object.[[HasProperty]]»
-                      (.node n%"MakeDataViewWithBufferWitnessRecord"
-                        «MakeDataViewWithBufferWitnessRecord» .leaf .leaf)
-                      (.node n%"ordinary object.[[OwnPropertyKeys]]"
-                        «ordinary object.[[OwnPropertyKeys]]» .leaf .leaf))
-                    (.node n%"%Intl.Locale.prototype.getCalendars%"
-                      «%Intl.Locale.prototype.getCalendars%»
-                      (.node n%"%Intl.ListFormat.supportedLocalesOf%"
-                        «%Intl.ListFormat.supportedLocalesOf%» .leaf .leaf)
-                      (.node n%"%Intl.Locale.prototype.getTimeZones%"
-                        «%Intl.Locale.prototype.getTimeZones%» .leaf .leaf))))
-                (.node n%"%Temporal.PlainTime.prototype.round%"
-                  «%Temporal.PlainTime.prototype.round%»
-                  (.node n%"%Temporal.Duration.prototype.toJSON%"
-                    «%Temporal.Duration.prototype.toJSON%»
-                    (.node n%"%String.prototype.toLocaleLowerCase%"
-                      «%String.prototype.toLocaleLowerCase%»
-                      (.node n%"%RegExpStringIteratorPrototype.next%"
-                        «%RegExpStringIteratorPrototype.next%» .leaf .leaf)
-                      (.node n%"%String.prototype.toLocaleUpperCase%"
-                        «%String.prototype.toLocaleUpperCase%» .leaf .leaf))
-                    (.node n%"%Temporal.PlainDate.prototype.since%"
-                      «%Temporal.PlainDate.prototype.since%»
-                      (.node n%"%Temporal.Instant.prototype.valueOf%"
-                        «%Temporal.Instant.prototype.valueOf%» .leaf .leaf)
-                      (.node n%"%Temporal.PlainDate.prototype.until%"
-                        «%Temporal.PlainDate.prototype.until%» .leaf .leaf)))
-                  (.node n%"%Uint8Array.prototype.setFromBase64%"
-                    «%Uint8Array.prototype.setFromBase64%»
-                    (.node n%"%Temporal.PlainTime.prototype.until%"
-                      «%Temporal.PlainTime.prototype.until%»
-                      (.node n%"%Temporal.PlainTime.prototype.since%"
-                        «%Temporal.PlainTime.prototype.since%» .leaf .leaf)
-                      (.node n%"%TypedArray.prototype.findLastIndex%"
-                        «%TypedArray.prototype.findLastIndex%» .leaf .leaf))
-                    (.node n%"%get ArrayBuffer [ Symbol.species ]%"
-                      «%get ArrayBuffer [ Symbol.species ]%»
-                      (.node n%"%WrapForValidIteratorPrototype.next%"
-                        «%WrapForValidIteratorPrototype.next%» .leaf .leaf)
-                      (.node n%"%get ArrayBuffer.prototype.detached%"
-                        «%get ArrayBuffer.prototype.detached%» .leaf .leaf)))))
-              (.node n%"%Intl.PluralRules.supportedLocalesOf%"
-                «%Intl.PluralRules.supportedLocalesOf%»
-                (.node n%"Global Environment Record.HasBinding"
-                  «Global Environment Record.HasBinding»
-                  (.node n%"%set Iterator.prototype.constructor%"
-                    «%set Iterator.prototype.constructor%»
-                    (.node n%"%get Intl.Locale.prototype.variants%"
-                      «%get Intl.Locale.prototype.variants%»
-                      (.node n%"%get Intl.Locale.prototype.language%"
-                        «%get Intl.Locale.prototype.language%»
-                        (.node n%"%get Intl.Locale.prototype.calendar%"
-                          «%get Intl.Locale.prototype.calendar%» .leaf .leaf) .leaf)
-                      (.node n%"%get Iterator.prototype.constructor%"
-                        «%get Iterator.prototype.constructor%» .leaf .leaf))
-                    (.node n%"DisambiguatePossibleEpochNanoseconds"
-                      «DisambiguatePossibleEpochNanoseconds»
-                      (.node n%"CalendarDateArithmeticYearForEraYear"
-                        «CalendarDateArithmeticYearForEraYear» .leaf .leaf)
-                      (.node n%"GetBooleanOrStringNumberFormatOption"
-                        «GetBooleanOrStringNumberFormatOption» .leaf .leaf)))
-                  (.node n%"%AsyncDisposableStack.prototype.move%"
-                    «%AsyncDisposableStack.prototype.move%»
-                    (.node n%"Proxy exotic object.[[IsExtensible]]"
-                      «Proxy exotic object.[[IsExtensible]]»
-                      (.node n%"Object Environment Record.HasBinding"
-                        «Object Environment Record.HasBinding» .leaf .leaf)
-                      (.node n%"SetterThatIgnoresPrototypeProperties"
-                        «SetterThatIgnoresPrototypeProperties» .leaf .leaf))
-                    (.node n%"%Intl.Locale.prototype.getCollations%"
-                      «%Intl.Locale.prototype.getCollations%»
-                      (.node n%"%AsyncFromSyncIteratorPrototype.next%"
-                        «%AsyncFromSyncIteratorPrototype.next%» .leaf .leaf)
-                      (.node n%"%Intl.Locale.prototype.getHourCycles%"
-                        «%Intl.Locale.prototype.getHourCycles%» .leaf .leaf))))
-                (.node n%"%Temporal.PlainTime.prototype.equals%"
-                  «%Temporal.PlainTime.prototype.equals%»
-                  (.node n%"%Temporal.Instant.prototype.subtract%"
-                    «%Temporal.Instant.prototype.subtract%»
-                    (.node n%"%Temporal.Duration.prototype.negated%"
-                      «%Temporal.Duration.prototype.negated%»
-                      (.node n%"%RegExp.prototype [ Symbol.replace ]%"
-                        «%RegExp.prototype [ Symbol.replace ]%» .leaf .leaf)
-                      (.node n%"%Temporal.Duration.prototype.valueOf%"
-                        «%Temporal.Duration.prototype.valueOf%» .leaf .leaf))
-                    (.node n%"%Temporal.PlainDate.prototype.equals%"
-                      «%Temporal.PlainDate.prototype.equals%»
-                      (.node n%"%Temporal.Instant.prototype.toString%"
-                        «%Temporal.Instant.prototype.toString%» .leaf .leaf)
-                      (.node n%"%Temporal.PlainDate.prototype.toJSON%"
-                        «%Temporal.PlainDate.prototype.toJSON%» .leaf .leaf)))
-                  (.node n%"%get Intl.Collator.prototype.compare%"
-                    «%get Intl.Collator.prototype.compare%»
-                    (.node n%"%TypedArray.prototype.toLocaleString%"
-                      «%TypedArray.prototype.toLocaleString%»
-                      (.node n%"%Temporal.PlainTime.prototype.toJSON%"
-                        «%Temporal.PlainTime.prototype.toJSON%» .leaf .leaf)
-                      (.node n%"%get ArrayBuffer.prototype.resizable%"
-                        «%get ArrayBuffer.prototype.resizable%» .leaf .leaf))
-                    (.node n%"%get Intl.Locale.prototype.collation%"
-                      «%get Intl.Locale.prototype.collation%»
-                      (.node n%"%get Intl.Locale.prototype.caseFirst%"
-                        «%get Intl.Locale.prototype.caseFirst%» .leaf .leaf)
-                      (.node n%"%get Intl.Locale.prototype.hourCycle%"
-                        «%get Intl.Locale.prototype.hourCycle%» .leaf .leaf))))))
-            (.node n%"Proxy exotic object.[[GetPrototypeOf]]"
-              «Proxy exotic object.[[GetPrototypeOf]]»
-              (.node n%"%Temporal.Duration.prototype.toString%"
-                «%Temporal.Duration.prototype.toString%»
-                (.node n%"%AsyncDisposableStack.prototype.defer%"
-                  «%AsyncDisposableStack.prototype.defer%»
-                  (.node n%"bound function exotic object.[[Call]]"
-                    «bound function exotic object.[[Call]]»
-                    (.node n%"MakeTypedArrayWithBufferWitnessRecord"
-                      «MakeTypedArrayWithBufferWitnessRecord»
-                      (.node n%"InsertUnicodeExtensionAndCanonicalize"
-                        «InsertUnicodeExtensionAndCanonicalize»
-                        (.node n%"%get TypedArray.prototype.byteOffset%"
-                          «%get TypedArray.prototype.byteOffset%» .leaf .leaf) .leaf)
-                      (.node n%"Synthetic Module Record.ResolveExport"
-                        «Synthetic Module Record.ResolveExport» .leaf .leaf))
-                    (.node n%"ordinary object.[[PreventExtensions]]"
-                      «ordinary object.[[PreventExtensions]]»
-                      (.node n%"ordinary object.[[DefineOwnProperty]]"
-                        «ordinary object.[[DefineOwnProperty]]» .leaf .leaf)
-                      (.node n%"%AsyncDisposableStack.prototype.adopt%"
-                        «%AsyncDisposableStack.prototype.adopt%» .leaf .leaf)))
-                  (.node n%"%Intl.NumberFormat.supportedLocalesOf%"
-                    «%Intl.NumberFormat.supportedLocalesOf%»
-                    (.node n%"%Intl.DisplayNames.supportedLocalesOf%"
-                      «%Intl.DisplayNames.supportedLocalesOf%»
-                      (.node n%"%AsyncFromSyncIteratorPrototype.throw%"
-                        «%AsyncFromSyncIteratorPrototype.throw%» .leaf .leaf)
-                      (.node n%"%Intl.DurationFormat.prototype.format%"
-                        «%Intl.DurationFormat.prototype.format%» .leaf .leaf))
-                    (.node n%"%String.prototype [ Symbol.iterator ]%"
-                      «%String.prototype [ Symbol.iterator ]%»
-                      (.node n%"%RegExp.prototype [ Symbol.matchAll ]%"
-                        «%RegExp.prototype [ Symbol.matchAll ]%» .leaf .leaf)
-                      (.node n%"%Temporal.Duration.prototype.subtract%"
-                        «%Temporal.Duration.prototype.subtract%» .leaf .leaf))))
-                (.node n%"%get Temporal.Duration.prototype.sign%"
-                  «%get Temporal.Duration.prototype.sign%»
-                  (.node n%"%Temporal.ZonedDateTime.prototype.add%"
-                    «%Temporal.ZonedDateTime.prototype.add%»
-                    (.node n%"%Temporal.PlainDateTime.prototype.add%"
-                      «%Temporal.PlainDateTime.prototype.add%»
-                      (.node n%"%Temporal.PlainDate.prototype.valueOf%"
-                        «%Temporal.PlainDate.prototype.valueOf%» .leaf .leaf)
-                      (.node n%"%Temporal.PlainTime.prototype.valueOf%"
-                        «%Temporal.PlainTime.prototype.valueOf%» .leaf .leaf))
-                    (.node n%"%get ArrayBuffer.prototype.byteLength%"
-                      «%get ArrayBuffer.prototype.byteLength%»
-                      (.node n%"%WrapForValidIteratorPrototype.return%"
-                        «%WrapForValidIteratorPrototype.return%» .leaf .leaf)
-                      (.node n%"%get Temporal.Duration.prototype.days%"
-                        «%get Temporal.Duration.prototype.days%» .leaf .leaf)))
-                  (.node n%"InvalidateLegacyRegExpStaticProperties"
-                    «InvalidateLegacyRegExpStaticProperties»
-                    (.node n%"%get Temporal.PlainDate.prototype.era%"
-                      «%get Temporal.PlainDate.prototype.era%»
-                      (.node n%"%get Temporal.PlainDate.prototype.day%"
-                        «%get Temporal.PlainDate.prototype.day%» .leaf .leaf)
-                      (.node n%"CreateNonEnumerableDataPropertyOrThrow"
-                        «CreateNonEnumerableDataPropertyOrThrow» .leaf .leaf))
-                    (.node n%"NodesOf UTCOffset[~SubMinutePrecision]"
-                      «NodesOf UTCOffset[~SubMinutePrecision]»
-                      (.node n%"NodesOf UTCOffset[+SubMinutePrecision]"
-                        «NodesOf UTCOffset[+SubMinutePrecision]» .leaf .leaf)
-                      (.node n%"Proxy exotic object.[[GetOwnProperty]]"
-                        «Proxy exotic object.[[GetOwnProperty]]» .leaf .leaf)))))
-              (.node n%"%Temporal.PlainYearMonth.prototype.add%"
-                «%Temporal.PlainYearMonth.prototype.add%»
-                (.node n%"%Object.prototype.propertyIsEnumerable%"
-                  «%Object.prototype.propertyIsEnumerable%»
-                  (.node n%"module namespace exotic object.[[Set]]"
-                    «module namespace exotic object.[[Set]]»
-                    (.node n%"built-in function object.[[Construct]]"
-                      «built-in function object.[[Construct]]»
-                      (.node n%"ToInternalDurationRecordWith24HourDays"
-                        «ToInternalDurationRecordWith24HourDays»
-                        (.node n%"Proxy exotic object.[[SetPrototypeOf]]"
-                          «Proxy exotic object.[[SetPrototypeOf]]» .leaf .leaf) .leaf)
-                      (.node n%"module namespace exotic object.[[Get]]"
-                        «module namespace exotic object.[[Get]]» .leaf .leaf))
-                    (.node n%"%Date.prototype [ Symbol.toPrimitive ]%"
-                      «%Date.prototype [ Symbol.toPrimitive ]%»
-                      (.node n%"%AsyncFromSyncIteratorPrototype.return%"
-                        «%AsyncFromSyncIteratorPrototype.return%» .leaf .leaf)
-                      (.node n%"%Iterator.prototype [ Symbol.dispose ]%"
-                        «%Iterator.prototype [ Symbol.dispose ]%» .leaf .leaf)))
-                  (.node n%"%Temporal.PlainDateTime.prototype.with%"
-                    «%Temporal.PlainDateTime.prototype.with%»
-                    (.node n%"%Temporal.PlainDate.prototype.subtract%"
-                      «%Temporal.PlainDate.prototype.subtract%»
-                      (.node n%"%Temporal.Instant.fromEpochNanoseconds%"
-                        «%Temporal.Instant.fromEpochNanoseconds%» .leaf .leaf)
-                      (.node n%"%Temporal.PlainDate.prototype.toString%"
-                        «%Temporal.PlainDate.prototype.toString%» .leaf .leaf))
-                    (.node n%"%Temporal.PlainTime.prototype.subtract%"
-                      «%Temporal.PlainTime.prototype.subtract%»
-                      (.node n%"%Temporal.PlainMonthDay.prototype.with%"
-                        «%Temporal.PlainMonthDay.prototype.with%» .leaf .leaf)
-                      (.node n%"%Temporal.PlainTime.prototype.toString%"
-                        «%Temporal.PlainTime.prototype.toString%» .leaf .leaf))))
-                (.node n%"%get Temporal.PlainTime.prototype.hour%"
-                  «%get Temporal.PlainTime.prototype.hour%»
-                  (.node n%"%get Temporal.Duration.prototype.hours%"
-                    «%get Temporal.Duration.prototype.hours%»
-                    (.node n%"%WeakMap.prototype.getOrInsertComputed%"
-                      «%WeakMap.prototype.getOrInsertComputed%»
-                      (.node n%"%Temporal.ZonedDateTime.prototype.with%"
-                        «%Temporal.ZonedDateTime.prototype.with%» .leaf .leaf)
-                      (.node n%"%get Temporal.Duration.prototype.blank%"
-                        «%get Temporal.Duration.prototype.blank%» .leaf .leaf))
-                    (.node n%"%get Temporal.Duration.prototype.years%"
-                      «%get Temporal.Duration.prototype.years%»
-                      (.node n%"%get Temporal.Duration.prototype.weeks%"
-                        «%get Temporal.Duration.prototype.weeks%» .leaf .leaf)
-                      (.node n%"%get Temporal.PlainDate.prototype.year%"
-                        «%get Temporal.PlainDate.prototype.year%» .leaf .leaf)))
-                  (.node n%"GetTemporalFractionalSecondDigitsOption"
-                    «GetTemporalFractionalSecondDigitsOption»
-                    (.node n%"EvaluatePropertyAccessWithIdentifierKey"
-                      «EvaluatePropertyAccessWithIdentifierKey»
-                      (.node n%"EvaluatePropertyAccessWithExpressionKey"
-                        «EvaluatePropertyAccessWithExpressionKey» .leaf .leaf)
-                      (.node n%"EvaluateStringOrNumericBinaryExpression"
-                        «EvaluateStringOrNumericBinaryExpression» .leaf .leaf))
-                    (.node n%"Object Environment Record.DeleteBinding"
-                      «Object Environment Record.DeleteBinding»
-                      (.node n%"Global Environment Record.DeleteBinding"
-                        «Global Environment Record.DeleteBinding» .leaf .leaf)
-                      (.node n%"Proxy exotic object.[[OwnPropertyKeys]]"
-                        «Proxy exotic object.[[OwnPropertyKeys]]» .leaf .leaf))))))))
+              (.node n%"%TypedArray.prototype.copyWithin%" «%TypedArray.prototype.copyWithin%»
+                (.node n%"%DisposableStack.prototype.defer%" «%DisposableStack.prototype.defer%»
+                  (.node n%"%BigInt.prototype.toLocaleString%" «%BigInt.prototype.toLocaleString%»
+                    (.node n%"TypedArray.[[PreventExtensions]]" «TypedArray.[[PreventExtensions]]»
+                      (.node n%"TypedArray.[[DefineOwnProperty]]" «TypedArray.[[DefineOwnProperty]]»
+                        (.node n%"Synthetic Module Record.Evaluate"
+                          «Synthetic Module Record.Evaluate» .leaf .leaf) .leaf)
+                      (.node n%"ordinary object.[[IsExtensible]]" «ordinary object.[[IsExtensible]]»
+                        .leaf .leaf))
+                    (.node n%"%DataView.prototype.setBigUint64%" «%DataView.prototype.setBigUint64%»
+                      (.node n%"%DataView.prototype.getBigUint64%"
+                        «%DataView.prototype.getBigUint64%» .leaf .leaf)
+                      (.node n%"%DisposableStack.prototype.adopt%"
+                        «%DisposableStack.prototype.adopt%» .leaf .leaf)))
+                  (.node n%"%Object.prototype.toLocaleString%" «%Object.prototype.toLocaleString%»
+                    (.node n%"%Object.getOwnPropertyDescriptor%" «%Object.getOwnPropertyDescriptor%»
+                      (.node n%"%Number.prototype.toLocaleString%"
+                        «%Number.prototype.toLocaleString%» .leaf .leaf)
+                      (.node n%"%Object.prototype.hasOwnProperty%"
+                        «%Object.prototype.hasOwnProperty%» .leaf .leaf))
+                    (.node n%"%Temporal.Duration.prototype.add%" «%Temporal.Duration.prototype.add%»
+                      (.node n%"%Temporal.Duration.prototype.abs%"
+                        «%Temporal.Duration.prototype.abs%» .leaf .leaf)
+                      (.node n%"%Temporal.PlainYearMonth.compare%"
+                        «%Temporal.PlainYearMonth.compare%» .leaf .leaf))))
+                (.node n%"AsyncFromSyncIteratorContinuation" «AsyncFromSyncIteratorContinuation»
+                  (.node n%"%get RegExp.prototype.ignoreCase%" «%get RegExp.prototype.ignoreCase%»
+                    (.node n%"%Uint8Array.prototype.setFromHex%" «%Uint8Array.prototype.setFromHex%»
+                      (.node n%"%TypedArray.prototype.toReversed%"
+                        «%TypedArray.prototype.toReversed%» .leaf .leaf)
+                      (.node n%"%get RegExp.prototype.hasIndices%"
+                        «%get RegExp.prototype.hasIndices%» .leaf .leaf))
+                    (.node n%"%get TypedArray.prototype.length%" «%get TypedArray.prototype.length%»
+                      (.node n%"%get TypedArray.prototype.buffer%"
+                        «%get TypedArray.prototype.buffer%» .leaf .leaf)
+                      (.node n%"AddTimeDurationToEpochNanoseconds"
+                        «AddTimeDurationToEpochNanoseconds» .leaf .leaf)))
+                  (.node n%"GetNamedTimeZoneOffsetNanoseconds" «GetNamedTimeZoneOffsetNanoseconds»
+                    (.node n%"EnqueueAtomicsWaitAsyncTimeoutJob" «EnqueueAtomicsWaitAsyncTimeoutJob»
+                      (.node n%"AvailableNamedTimeZoneIdentifiers"
+                        «AvailableNamedTimeZoneIdentifiers» .leaf .leaf)
+                      (.node n%"GetArrayBufferMaxByteLengthOption"
+                        «GetArrayBufferMaxByteLengthOption» .leaf .leaf))
+                    (.node n%"GetTemporalShowTimeZoneNameOption" «GetTemporalShowTimeZoneNameOption»
+                      (.node n%"GetTemporalShowCalendarNameOption"
+                        «GetTemporalShowCalendarNameOption» .leaf .leaf)
+                      (.node n%"InitializeTypedArrayFromArrayLike"
+                        «InitializeTypedArrayFromArrayLike» .leaf .leaf))))))
+            (.node n%"RoundNumberToIncrementAsIfPositive" «RoundNumberToIncrementAsIfPositive»
+              (.node n%"%Temporal.PlainTime.prototype.add%" «%Temporal.PlainTime.prototype.add%»
+                (.node n%"%Object.getOwnPropertyDescriptors%" «%Object.getOwnPropertyDescriptors%»
+                  (.node n%"%Intl.Collator.supportedLocalesOf%" «%Intl.Collator.supportedLocalesOf%»
+                    (.node n%"%Date.prototype.getTimezoneOffset%"
+                      «%Date.prototype.getTimezoneOffset%»
+                      (.node n%"built-in function object.[[Call]]"
+                        «built-in function object.[[Call]]»
+                        (.node n%"ValidateTemporalRoundingIncrement"
+                          «ValidateTemporalRoundingIncrement» .leaf .leaf) .leaf)
+                      (.node n%"%Date.prototype.toTemporalInstant%"
+                        «%Date.prototype.toTemporalInstant%» .leaf .leaf))
+                    (.node n%"%Intl.Segmenter.prototype.segment%"
+                      «%Intl.Segmenter.prototype.segment%»
+                      (.node n%"%Intl.ListFormat.prototype.format%"
+                        «%Intl.ListFormat.prototype.format%» .leaf .leaf)
+                      (.node n%"%IntlSegmentsPrototype.containing%"
+                        «%IntlSegmentsPrototype.containing%» .leaf .leaf)))
+                  (.node n%"%Temporal.Instant.prototype.round%" «%Temporal.Instant.prototype.round%»
+                    (.node n%"%SharedArrayBuffer.prototype.grow%"
+                      «%SharedArrayBuffer.prototype.grow%»
+                      (.node n%"%Reflect.getOwnPropertyDescriptor%"
+                        «%Reflect.getOwnPropertyDescriptor%» .leaf .leaf)
+                      (.node n%"%Temporal.Duration.prototype.with%"
+                        «%Temporal.Duration.prototype.with%» .leaf .leaf))
+                    (.node n%"%Temporal.Instant.prototype.until%"
+                      «%Temporal.Instant.prototype.until%»
+                      (.node n%"%Temporal.Instant.prototype.since%"
+                        «%Temporal.Instant.prototype.since%» .leaf .leaf)
+                      (.node n%"%Temporal.PlainDate.prototype.add%"
+                        «%Temporal.PlainDate.prototype.add%» .leaf .leaf))))
+                (.node n%"%set Function.prototype.arguments%" «%set Function.prototype.arguments%»
+                  (.node n%"%get Intl.Locale.prototype.region%" «%get Intl.Locale.prototype.region%»
+                    (.node n%"%TypedArray.prototype.reduceRight%"
+                      «%TypedArray.prototype.reduceRight%»
+                      (.node n%"%TypedArray.prototype.lastIndexOf%"
+                        «%TypedArray.prototype.lastIndexOf%» .leaf .leaf)
+                      (.node n%"%get Function.prototype.arguments%"
+                        «%get Function.prototype.arguments%» .leaf .leaf))
+                    (.node n%"%get RegExp.prototype.unicodeSets%"
+                      «%get RegExp.prototype.unicodeSets%»
+                      (.node n%"%get Intl.Locale.prototype.script%"
+                        «%get Intl.Locale.prototype.script%» .leaf .leaf)
+                      (.node n%"%get Symbol.prototype.description%"
+                        «%get Symbol.prototype.description%» .leaf .leaf)))
+                  (.node n%"CalendarMonthDayToISOReferenceDate" «CalendarMonthDayToISOReferenceDate»
+                    (.node n%"AtomicCompareExchangeInSharedBlock"
+                      «AtomicCompareExchangeInSharedBlock»
+                      (.node n%"ApplyStringOrNumericBinaryOperator"
+                        «ApplyStringOrNumericBinaryOperator» .leaf .leaf)
+                      (.node n%"AvailableCanonicalNumberingSystems"
+                        «AvailableCanonicalNumberingSystems» .leaf .leaf))
+                    (.node n%"GetNamedTimeZonePreviousTransition"
+                      «GetNamedTimeZonePreviousTransition»
+                      (.node n%"CreateDefaultExportSyntheticModule"
+                        «CreateDefaultExportSyntheticModule» .leaf .leaf)
+                      (.node n%"InitializeTypedArrayFromTypedArray"
+                        «InitializeTypedArrayFromTypedArray» .leaf .leaf)))))
+              (.node n%"%Map.prototype.getOrInsertComputed%" «%Map.prototype.getOrInsertComputed%»
+                (.node n%"%Date.prototype.toLocaleDateString%" «%Date.prototype.toLocaleDateString%»
+                  (.node n%"ordinary object.[[GetPrototypeOf]]" «ordinary object.[[GetPrototypeOf]]»
+                    (.node n%"arguments exotic object.[[Delete]]"
+                      «arguments exotic object.[[Delete]]»
+                      (.node n%"ValidateAndApplyPropertyDescriptor"
+                        «ValidateAndApplyPropertyDescriptor»
+                        (.node n%"UpdateLegacyRegExpStaticProperties"
+                          «UpdateLegacyRegExpStaticProperties» .leaf .leaf) .leaf)
+                      (.node n%"ordinary object.[[GetOwnProperty]]"
+                        «ordinary object.[[GetOwnProperty]]» .leaf .leaf))
+                    (.node n%"%Date.prototype.getUTCMilliseconds%"
+                      «%Date.prototype.getUTCMilliseconds%»
+                      (.node n%"ordinary object.[[SetPrototypeOf]]"
+                        «ordinary object.[[SetPrototypeOf]]» .leaf .leaf)
+                      (.node n%"%Date.prototype.setUTCMilliseconds%"
+                        «%Date.prototype.setUTCMilliseconds%» .leaf .leaf)))
+                  (.node n%"%Intl.Locale.prototype.getWeekInfo%"
+                    «%Intl.Locale.prototype.getWeekInfo%»
+                    (.node n%"%DisposableStack.prototype.dispose%"
+                      «%DisposableStack.prototype.dispose%»
+                      (.node n%"%Date.prototype.toLocaleTimeString%"
+                        «%Date.prototype.toLocaleTimeString%» .leaf .leaf)
+                      (.node n%"%Intl.Locale.prototype.getTextInfo%"
+                        «%Intl.Locale.prototype.getTextInfo%» .leaf .leaf))
+                    (.node n%"%Intl.Segmenter.supportedLocalesOf%"
+                      «%Intl.Segmenter.supportedLocalesOf%»
+                      (.node n%"%Intl.PluralRules.prototype.select%"
+                        «%Intl.PluralRules.prototype.select%» .leaf .leaf)
+                      (.node n%"%IntlSegmentIteratorPrototype.next%"
+                        «%IntlSegmentIteratorPrototype.next%» .leaf .leaf))))
+                (.node n%"%SharedArrayBuffer.prototype.slice%" «%SharedArrayBuffer.prototype.slice%»
+                  (.node n%"%Object.prototype.__lookupSetter__%"
+                    «%Object.prototype.__lookupSetter__%»
+                    (.node n%"%Object.prototype.__defineSetter__%"
+                      «%Object.prototype.__defineSetter__%»
+                      (.node n%"%Object.prototype.__defineGetter__%"
+                        «%Object.prototype.__defineGetter__%» .leaf .leaf)
+                      (.node n%"%Object.prototype.__lookupGetter__%"
+                        «%Object.prototype.__lookupGetter__%» .leaf .leaf))
+                    (.node n%"%RegExp.prototype [ Symbol.split ]%"
+                      «%RegExp.prototype [ Symbol.split ]%»
+                      (.node n%"%RegExp.prototype [ Symbol.match ]%"
+                        «%RegExp.prototype [ Symbol.match ]%» .leaf .leaf)
+                      (.node n%"%Set.prototype.symmetricDifference%"
+                        «%Set.prototype.symmetricDifference%» .leaf .leaf)))
+                  (.node n%"%Temporal.Instant.prototype.toJSON%"
+                    «%Temporal.Instant.prototype.toJSON%»
+                    (.node n%"%Temporal.Duration.prototype.total%"
+                      «%Temporal.Duration.prototype.total%»
+                      (.node n%"%Temporal.Duration.prototype.round%"
+                        «%Temporal.Duration.prototype.round%» .leaf .leaf)
+                      (.node n%"%Temporal.Instant.prototype.equals%"
+                        «%Temporal.Instant.prototype.equals%» .leaf .leaf))
+                    (.node n%"%Temporal.PlainTime.prototype.with%"
+                      «%Temporal.PlainTime.prototype.with%»
+                      (.node n%"%Temporal.PlainDate.prototype.with%"
+                        «%Temporal.PlainDate.prototype.with%» .leaf .leaf)
+                      (.node n%"%get DataView.prototype.byteLength%"
+                        «%get DataView.prototype.byteLength%» .leaf .leaf)))))))
+          (.node n%"%get Intl.Locale.prototype.hourCycle%" «%get Intl.Locale.prototype.hourCycle%»
+            (.node n%"%get ArrayBuffer.prototype.detached%" «%get ArrayBuffer.prototype.detached%»
+              (.node n%"%Intl.Locale.prototype.getTimeZones%" «%Intl.Locale.prototype.getTimeZones%»
+                (.node n%"IncrementModuleAsyncEvaluationCount" «IncrementModuleAsyncEvaluationCount»
+                  (.node n%"DifferencePlainDateTimeWithRounding"
+                    «DifferencePlainDateTimeWithRounding»
+                    (.node n%"AsyncGeneratorUnwrapYieldResumption"
+                      «AsyncGeneratorUnwrapYieldResumption»
+                      (.node n%"%get TypedArray [ Symbol.species ]%"
+                        «%get TypedArray [ Symbol.species ]%»
+                        (.node n%"%get Intl.Locale.prototype.numeric%"
+                          «%get Intl.Locale.prototype.numeric%» .leaf .leaf) .leaf)
+                      (.node n%"AvailablePrimaryTimeZoneIdentifiers"
+                        «AvailablePrimaryTimeZoneIdentifiers» .leaf .leaf))
+                    (.node n%"ECMAScript function object.[[Call]]"
+                      «ECMAScript function object.[[Call]]»
+                      (.node n%"DifferenceZonedDateTimeWithRounding"
+                        «DifferenceZonedDateTimeWithRounding» .leaf .leaf)
+                      (.node n%"GetAvailableNamedTimeZoneIdentifier"
+                        «GetAvailableNamedTimeZoneIdentifier» .leaf .leaf)))
+                  (.node n%"ordinary object.[[OwnPropertyKeys]]"
+                    «ordinary object.[[OwnPropertyKeys]]»
+                    (.node n%"MakeDataViewWithBufferWitnessRecord"
+                      «MakeDataViewWithBufferWitnessRecord»
+                      (.node n%"InitializeTypedArrayFromArrayBuffer"
+                        «InitializeTypedArrayFromArrayBuffer» .leaf .leaf)
+                      (.node n%"Proxy exotic object.[[HasProperty]]"
+                        «Proxy exotic object.[[HasProperty]]» .leaf .leaf))
+                    (.node n%"%Intl.ListFormat.supportedLocalesOf%"
+                      «%Intl.ListFormat.supportedLocalesOf%»
+                      (.node n%"%AsyncDisposableStack.prototype.use%"
+                        «%AsyncDisposableStack.prototype.use%» .leaf .leaf)
+                      (.node n%"%Intl.Locale.prototype.getCalendars%"
+                        «%Intl.Locale.prototype.getCalendars%» .leaf .leaf))))
+                (.node n%"%Temporal.PlainDate.prototype.until%"
+                  «%Temporal.PlainDate.prototype.until%»
+                  (.node n%"%String.prototype.toLocaleUpperCase%"
+                    «%String.prototype.toLocaleUpperCase%»
+                    (.node n%"%RegExpStringIteratorPrototype.next%"
+                      «%RegExpStringIteratorPrototype.next%»
+                      (.node n%"%RegExp.prototype [ Symbol.search ]%"
+                        «%RegExp.prototype [ Symbol.search ]%» .leaf .leaf)
+                      (.node n%"%String.prototype.toLocaleLowerCase%"
+                        «%String.prototype.toLocaleLowerCase%» .leaf .leaf))
+                    (.node n%"%Temporal.Instant.prototype.valueOf%"
+                      «%Temporal.Instant.prototype.valueOf%»
+                      (.node n%"%Temporal.Duration.prototype.toJSON%"
+                        «%Temporal.Duration.prototype.toJSON%» .leaf .leaf)
+                      (.node n%"%Temporal.PlainDate.prototype.since%"
+                        «%Temporal.PlainDate.prototype.since%» .leaf .leaf)))
+                  (.node n%"%TypedArray.prototype.findLastIndex%"
+                    «%TypedArray.prototype.findLastIndex%»
+                    (.node n%"%Temporal.PlainTime.prototype.since%"
+                      «%Temporal.PlainTime.prototype.since%»
+                      (.node n%"%Temporal.PlainTime.prototype.round%"
+                        «%Temporal.PlainTime.prototype.round%» .leaf .leaf)
+                      (.node n%"%Temporal.PlainTime.prototype.until%"
+                        «%Temporal.PlainTime.prototype.until%» .leaf .leaf))
+                    (.node n%"%WrapForValidIteratorPrototype.next%"
+                      «%WrapForValidIteratorPrototype.next%»
+                      (.node n%"%Uint8Array.prototype.setFromBase64%"
+                        «%Uint8Array.prototype.setFromBase64%» .leaf .leaf)
+                      (.node n%"%get ArrayBuffer [ Symbol.species ]%"
+                        «%get ArrayBuffer [ Symbol.species ]%» .leaf .leaf)))))
+              (.node n%"%Intl.Locale.prototype.getHourCycles%"
+                «%Intl.Locale.prototype.getHourCycles%»
+                (.node n%"GetBooleanOrStringNumberFormatOption"
+                  «GetBooleanOrStringNumberFormatOption»
+                  (.node n%"%get Iterator.prototype.constructor%"
+                    «%get Iterator.prototype.constructor%»
+                    (.node n%"%get Intl.Locale.prototype.language%"
+                      «%get Intl.Locale.prototype.language%»
+                      (.node n%"%get Intl.Locale.prototype.calendar%"
+                        «%get Intl.Locale.prototype.calendar%»
+                        (.node n%"%get Intl.Locale.prototype.baseName%"
+                          «%get Intl.Locale.prototype.baseName%» .leaf .leaf) .leaf)
+                      (.node n%"%get Intl.Locale.prototype.variants%"
+                        «%get Intl.Locale.prototype.variants%» .leaf .leaf))
+                    (.node n%"CalendarDateArithmeticYearForEraYear"
+                      «CalendarDateArithmeticYearForEraYear»
+                      (.node n%"%set Iterator.prototype.constructor%"
+                        «%set Iterator.prototype.constructor%» .leaf .leaf)
+                      (.node n%"DisambiguatePossibleEpochNanoseconds"
+                        «DisambiguatePossibleEpochNanoseconds» .leaf .leaf)))
+                  (.node n%"SetterThatIgnoresPrototypeProperties"
+                    «SetterThatIgnoresPrototypeProperties»
+                    (.node n%"Object Environment Record.HasBinding"
+                      «Object Environment Record.HasBinding»
+                      (.node n%"Global Environment Record.HasBinding"
+                        «Global Environment Record.HasBinding» .leaf .leaf)
+                      (.node n%"Proxy exotic object.[[IsExtensible]]"
+                        «Proxy exotic object.[[IsExtensible]]» .leaf .leaf))
+                    (.node n%"%AsyncFromSyncIteratorPrototype.next%"
+                      «%AsyncFromSyncIteratorPrototype.next%»
+                      (.node n%"%AsyncDisposableStack.prototype.move%"
+                        «%AsyncDisposableStack.prototype.move%» .leaf .leaf)
+                      (.node n%"%Intl.Locale.prototype.getCollations%"
+                        «%Intl.Locale.prototype.getCollations%» .leaf .leaf))))
+                (.node n%"%Temporal.PlainDate.prototype.toJSON%"
+                  «%Temporal.PlainDate.prototype.toJSON%»
+                  (.node n%"%Temporal.Duration.prototype.valueOf%"
+                    «%Temporal.Duration.prototype.valueOf%»
+                    (.node n%"%RegExp.prototype [ Symbol.replace ]%"
+                      «%RegExp.prototype [ Symbol.replace ]%»
+                      (.node n%"%Intl.PluralRules.supportedLocalesOf%"
+                        «%Intl.PluralRules.supportedLocalesOf%» .leaf .leaf)
+                      (.node n%"%Temporal.Duration.prototype.negated%"
+                        «%Temporal.Duration.prototype.negated%» .leaf .leaf))
+                    (.node n%"%Temporal.Instant.prototype.toString%"
+                      «%Temporal.Instant.prototype.toString%»
+                      (.node n%"%Temporal.Instant.prototype.subtract%"
+                        «%Temporal.Instant.prototype.subtract%» .leaf .leaf)
+                      (.node n%"%Temporal.PlainDate.prototype.equals%"
+                        «%Temporal.PlainDate.prototype.equals%» .leaf .leaf)))
+                  (.node n%"%get ArrayBuffer.prototype.resizable%"
+                    «%get ArrayBuffer.prototype.resizable%»
+                    (.node n%"%Temporal.PlainTime.prototype.toJSON%"
+                      «%Temporal.PlainTime.prototype.toJSON%»
+                      (.node n%"%Temporal.PlainTime.prototype.equals%"
+                        «%Temporal.PlainTime.prototype.equals%» .leaf .leaf)
+                      (.node n%"%TypedArray.prototype.toLocaleString%"
+                        «%TypedArray.prototype.toLocaleString%» .leaf .leaf))
+                    (.node n%"%get Intl.Locale.prototype.caseFirst%"
+                      «%get Intl.Locale.prototype.caseFirst%»
+                      (.node n%"%get Intl.Collator.prototype.compare%"
+                        «%get Intl.Collator.prototype.compare%» .leaf .leaf)
+                      (.node n%"%get Intl.Locale.prototype.collation%"
+                        «%get Intl.Locale.prototype.collation%» .leaf .leaf))))))
+            (.node n%"Proxy exotic object.[[GetOwnProperty]]"
+              «Proxy exotic object.[[GetOwnProperty]]»
+              (.node n%"%Temporal.Duration.prototype.subtract%"
+                «%Temporal.Duration.prototype.subtract%»
+                (.node n%"%AsyncDisposableStack.prototype.adopt%"
+                  «%AsyncDisposableStack.prototype.adopt%»
+                  (.node n%"Synthetic Module Record.ResolveExport"
+                    «Synthetic Module Record.ResolveExport»
+                    (.node n%"InsertUnicodeExtensionAndCanonicalize"
+                      «InsertUnicodeExtensionAndCanonicalize»
+                      (.node n%"%get TypedArray.prototype.byteOffset%"
+                        «%get TypedArray.prototype.byteOffset%»
+                        (.node n%"%get TypedArray.prototype.byteLength%"
+                          «%get TypedArray.prototype.byteLength%» .leaf .leaf) .leaf)
+                      (.node n%"MakeTypedArrayWithBufferWitnessRecord"
+                        «MakeTypedArrayWithBufferWitnessRecord» .leaf .leaf))
+                    (.node n%"ordinary object.[[DefineOwnProperty]]"
+                      «ordinary object.[[DefineOwnProperty]]»
+                      (.node n%"bound function exotic object.[[Call]]"
+                        «bound function exotic object.[[Call]]» .leaf .leaf)
+                      (.node n%"ordinary object.[[PreventExtensions]]"
+                        «ordinary object.[[PreventExtensions]]» .leaf .leaf)))
+                  (.node n%"%Intl.DurationFormat.prototype.format%"
+                    «%Intl.DurationFormat.prototype.format%»
+                    (.node n%"%AsyncFromSyncIteratorPrototype.throw%"
+                      «%AsyncFromSyncIteratorPrototype.throw%»
+                      (.node n%"%AsyncDisposableStack.prototype.defer%"
+                        «%AsyncDisposableStack.prototype.defer%» .leaf .leaf)
+                      (.node n%"%Intl.DisplayNames.supportedLocalesOf%"
+                        «%Intl.DisplayNames.supportedLocalesOf%» .leaf .leaf))
+                    (.node n%"%RegExp.prototype [ Symbol.matchAll ]%"
+                      «%RegExp.prototype [ Symbol.matchAll ]%»
+                      (.node n%"%Intl.NumberFormat.supportedLocalesOf%"
+                        «%Intl.NumberFormat.supportedLocalesOf%» .leaf .leaf)
+                      (.node n%"%String.prototype [ Symbol.iterator ]%"
+                        «%String.prototype [ Symbol.iterator ]%» .leaf .leaf))))
+                (.node n%"%get Temporal.Duration.prototype.days%"
+                  «%get Temporal.Duration.prototype.days%»
+                  (.node n%"%Temporal.PlainTime.prototype.valueOf%"
+                    «%Temporal.PlainTime.prototype.valueOf%»
+                    (.node n%"%Temporal.PlainDate.prototype.valueOf%"
+                      «%Temporal.PlainDate.prototype.valueOf%»
+                      (.node n%"%Temporal.Duration.prototype.toString%"
+                        «%Temporal.Duration.prototype.toString%» .leaf .leaf)
+                      (.node n%"%Temporal.PlainDateTime.prototype.add%"
+                        «%Temporal.PlainDateTime.prototype.add%» .leaf .leaf))
+                    (.node n%"%WrapForValidIteratorPrototype.return%"
+                      «%WrapForValidIteratorPrototype.return%»
+                      (.node n%"%Temporal.ZonedDateTime.prototype.add%"
+                        «%Temporal.ZonedDateTime.prototype.add%» .leaf .leaf)
+                      (.node n%"%get ArrayBuffer.prototype.byteLength%"
+                        «%get ArrayBuffer.prototype.byteLength%» .leaf .leaf)))
+                  (.node n%"CreateNonEnumerableDataPropertyOrThrow"
+                    «CreateNonEnumerableDataPropertyOrThrow»
+                    (.node n%"%get Temporal.PlainDate.prototype.day%"
+                      «%get Temporal.PlainDate.prototype.day%»
+                      (.node n%"%get Temporal.Duration.prototype.sign%"
+                        «%get Temporal.Duration.prototype.sign%» .leaf .leaf)
+                      (.node n%"%get Temporal.PlainDate.prototype.era%"
+                        «%get Temporal.PlainDate.prototype.era%» .leaf .leaf))
+                    (.node n%"NodesOf UTCOffset[+SubMinutePrecision]"
+                      «NodesOf UTCOffset[+SubMinutePrecision]»
+                      (.node n%"InvalidateLegacyRegExpStaticProperties"
+                        «InvalidateLegacyRegExpStaticProperties» .leaf .leaf)
+                      (.node n%"NodesOf UTCOffset[~SubMinutePrecision]"
+                        «NodesOf UTCOffset[~SubMinutePrecision]» .leaf .leaf)))))
+              (.node n%"%Temporal.PlainTime.prototype.toString%"
+                «%Temporal.PlainTime.prototype.toString%»
+                (.node n%"%Iterator.prototype [ Symbol.dispose ]%"
+                  «%Iterator.prototype [ Symbol.dispose ]%»
+                  (.node n%"module namespace exotic object.[[Get]]"
+                    «module namespace exotic object.[[Get]]»
+                    (.node n%"ToInternalDurationRecordWith24HourDays"
+                      «ToInternalDurationRecordWith24HourDays»
+                      (.node n%"Proxy exotic object.[[SetPrototypeOf]]"
+                        «Proxy exotic object.[[SetPrototypeOf]]»
+                        (.node n%"Proxy exotic object.[[GetPrototypeOf]]"
+                          «Proxy exotic object.[[GetPrototypeOf]]» .leaf .leaf) .leaf)
+                      (.node n%"built-in function object.[[Construct]]"
+                        «built-in function object.[[Construct]]» .leaf .leaf))
+                    (.node n%"%AsyncFromSyncIteratorPrototype.return%"
+                      «%AsyncFromSyncIteratorPrototype.return%»
+                      (.node n%"module namespace exotic object.[[Set]]"
+                        «module namespace exotic object.[[Set]]» .leaf .leaf)
+                      (.node n%"%Date.prototype [ Symbol.toPrimitive ]%"
+                        «%Date.prototype [ Symbol.toPrimitive ]%» .leaf .leaf)))
+                  (.node n%"%Temporal.PlainDate.prototype.toString%"
+                    «%Temporal.PlainDate.prototype.toString%»
+                    (.node n%"%Temporal.Instant.fromEpochNanoseconds%"
+                      «%Temporal.Instant.fromEpochNanoseconds%»
+                      (.node n%"%Object.prototype.propertyIsEnumerable%"
+                        «%Object.prototype.propertyIsEnumerable%» .leaf .leaf)
+                      (.node n%"%Temporal.PlainDate.prototype.subtract%"
+                        «%Temporal.PlainDate.prototype.subtract%» .leaf .leaf))
+                    (.node n%"%Temporal.PlainMonthDay.prototype.with%"
+                      «%Temporal.PlainMonthDay.prototype.with%»
+                      (.node n%"%Temporal.PlainDateTime.prototype.with%"
+                        «%Temporal.PlainDateTime.prototype.with%» .leaf .leaf)
+                      (.node n%"%Temporal.PlainTime.prototype.subtract%"
+                        «%Temporal.PlainTime.prototype.subtract%» .leaf .leaf))))
+                (.node n%"%get Temporal.PlainDate.prototype.year%"
+                  «%get Temporal.PlainDate.prototype.year%»
+                  (.node n%"%get Temporal.Duration.prototype.blank%"
+                    «%get Temporal.Duration.prototype.blank%»
+                    (.node n%"%Temporal.ZonedDateTime.prototype.with%"
+                      «%Temporal.ZonedDateTime.prototype.with%»
+                      (.node n%"%Temporal.PlainYearMonth.prototype.add%"
+                        «%Temporal.PlainYearMonth.prototype.add%» .leaf .leaf)
+                      (.node n%"%WeakMap.prototype.getOrInsertComputed%"
+                        «%WeakMap.prototype.getOrInsertComputed%» .leaf .leaf))
+                    (.node n%"%get Temporal.Duration.prototype.weeks%"
+                      «%get Temporal.Duration.prototype.weeks%»
+                      (.node n%"%get Temporal.Duration.prototype.hours%"
+                        «%get Temporal.Duration.prototype.hours%» .leaf .leaf)
+                      (.node n%"%get Temporal.Duration.prototype.years%"
+                        «%get Temporal.Duration.prototype.years%» .leaf .leaf)))
+                  (.node n%"EvaluateStringOrNumericBinaryExpression"
+                    «EvaluateStringOrNumericBinaryExpression»
+                    (.node n%"EvaluatePropertyAccessWithExpressionKey"
+                      «EvaluatePropertyAccessWithExpressionKey»
+                      (.node n%"%get Temporal.PlainTime.prototype.hour%"
+                        «%get Temporal.PlainTime.prototype.hour%» .leaf .leaf)
+                      (.node n%"EvaluatePropertyAccessWithIdentifierKey"
+                        «EvaluatePropertyAccessWithIdentifierKey» .leaf .leaf))
+                    (.node n%"Global Environment Record.DeleteBinding"
+                      «Global Environment Record.DeleteBinding»
+                      (.node n%"GetTemporalFractionalSecondDigitsOption"
+                        «GetTemporalFractionalSecondDigitsOption» .leaf .leaf)
+                      (.node n%"Object Environment Record.DeleteBinding"
+                        «Object Environment Record.DeleteBinding» .leaf .leaf))))))))
         (.node n%"%Intl.DisplayNames.prototype.resolvedOptions%"
           «%Intl.DisplayNames.prototype.resolvedOptions%»
           (.node n%"%Temporal.PlainMonthDay.prototype.valueOf%"
             «%Temporal.PlainMonthDay.prototype.valueOf%»
             (.node n%"%FinalizationRegistry.prototype.register%"
               «%FinalizationRegistry.prototype.register%»
-              (.node n%"%get Intl.NumberFormat.prototype.format%"
-                «%get Intl.NumberFormat.prototype.format%»
-                (.node n%"%Temporal.PlainDateTime.prototype.round%"
-                  «%Temporal.PlainDateTime.prototype.round%»
-                  (.node n%"%Intl.DurationFormat.supportedLocalesOf%"
-                    «%Intl.DurationFormat.supportedLocalesOf%»
-                    (.node n%"ValidateAtomicAccessOnIntegerTypedArray"
-                      «ValidateAtomicAccessOnIntegerTypedArray»
-                      (.node n%"String exotic object.[[GetOwnProperty]]"
-                        «String exotic object.[[GetOwnProperty]]»
-                        (.node n%"Source Text Module Record.ResolveExport"
-                          «Source Text Module Record.ResolveExport» .leaf .leaf) .leaf)
-                      (.node n%"%Intl.DateTimeFormat.supportedLocalesOf%"
-                        «%Intl.DateTimeFormat.supportedLocalesOf%» .leaf .leaf))
-                    (.node n%"%Iterator.prototype [ Symbol.iterator ]%"
-                      «%Iterator.prototype [ Symbol.iterator ]%»
-                      (.node n%"%Intl.PluralRules.prototype.selectRange%"
-                        «%Intl.PluralRules.prototype.selectRange%» .leaf .leaf)
-                      (.node n%"%Temporal.Instant.fromEpochMilliseconds%"
-                        «%Temporal.Instant.fromEpochMilliseconds%» .leaf .leaf)))
-                  (.node n%"%Temporal.ZonedDateTime.prototype.round%"
-                    «%Temporal.ZonedDateTime.prototype.round%»
-                    (.node n%"%Temporal.PlainDateTime.prototype.until%"
-                      «%Temporal.PlainDateTime.prototype.until%»
-                      (.node n%"%Temporal.PlainDateTime.prototype.since%"
-                        «%Temporal.PlainDateTime.prototype.since%» .leaf .leaf)
-                      (.node n%"%Temporal.PlainYearMonth.prototype.with%"
-                        «%Temporal.PlainYearMonth.prototype.with%» .leaf .leaf))
-                    (.node n%"%Temporal.ZonedDateTime.prototype.until%"
-                      «%Temporal.ZonedDateTime.prototype.until%»
-                      (.node n%"%Temporal.ZonedDateTime.prototype.since%"
-                        «%Temporal.ZonedDateTime.prototype.since%» .leaf .leaf)
-                      (.node n%"%get DisposableStack.prototype.disposed%"
-                        «%get DisposableStack.prototype.disposed%» .leaf .leaf))))
+              (.node n%"%get DisposableStack.prototype.disposed%"
+                «%get DisposableStack.prototype.disposed%»
+                (.node n%"%Temporal.Instant.fromEpochMilliseconds%"
+                  «%Temporal.Instant.fromEpochMilliseconds%»
+                  (.node n%"%Intl.DateTimeFormat.supportedLocalesOf%"
+                    «%Intl.DateTimeFormat.supportedLocalesOf%»
+                    (.node n%"String exotic object.[[GetOwnProperty]]"
+                      «String exotic object.[[GetOwnProperty]]»
+                      (.node n%"Source Text Module Record.ResolveExport"
+                        «Source Text Module Record.ResolveExport»
+                        (.node n%"Source Text Module Record.ExecuteModule"
+                          «Source Text Module Record.ExecuteModule» .leaf .leaf) .leaf)
+                      (.node n%"ValidateAtomicAccessOnIntegerTypedArray"
+                        «ValidateAtomicAccessOnIntegerTypedArray» .leaf .leaf))
+                    (.node n%"%Intl.PluralRules.prototype.selectRange%"
+                      «%Intl.PluralRules.prototype.selectRange%»
+                      (.node n%"%Intl.DurationFormat.supportedLocalesOf%"
+                        «%Intl.DurationFormat.supportedLocalesOf%» .leaf .leaf)
+                      (.node n%"%Iterator.prototype [ Symbol.iterator ]%"
+                        «%Iterator.prototype [ Symbol.iterator ]%» .leaf .leaf)))
+                  (.node n%"%Temporal.PlainYearMonth.prototype.with%"
+                    «%Temporal.PlainYearMonth.prototype.with%»
+                    (.node n%"%Temporal.PlainDateTime.prototype.since%"
+                      «%Temporal.PlainDateTime.prototype.since%»
+                      (.node n%"%Temporal.PlainDateTime.prototype.round%"
+                        «%Temporal.PlainDateTime.prototype.round%» .leaf .leaf)
+                      (.node n%"%Temporal.PlainDateTime.prototype.until%"
+                        «%Temporal.PlainDateTime.prototype.until%» .leaf .leaf))
+                    (.node n%"%Temporal.ZonedDateTime.prototype.since%"
+                      «%Temporal.ZonedDateTime.prototype.since%»
+                      (.node n%"%Temporal.ZonedDateTime.prototype.round%"
+                        «%Temporal.ZonedDateTime.prototype.round%» .leaf .leaf)
+                      (.node n%"%Temporal.ZonedDateTime.prototype.until%"
+                        «%Temporal.ZonedDateTime.prototype.until%» .leaf .leaf))))
                 (.node n%"Global Environment Record.WithBaseObject"
                   «Global Environment Record.WithBaseObject»
                   (.node n%"ECMAScript function object.[[Construct]]"
@@ -2306,7 +2306,9 @@ def algs : NameMap Alg :=
                     (.node n%"%get Temporal.PlainDate.prototype.month%"
                       «%get Temporal.PlainDate.prototype.month%»
                       (.node n%"%get Temporal.Duration.prototype.months%"
-                        «%get Temporal.Duration.prototype.months%» .leaf .leaf)
+                        «%get Temporal.Duration.prototype.months%»
+                        (.node n%"%get Intl.NumberFormat.prototype.format%"
+                          «%get Intl.NumberFormat.prototype.format%» .leaf .leaf) .leaf)
                       (.node n%"CreateKeyedPromiseCombinatorResultObject"
                         «CreateKeyedPromiseCombinatorResultObject» .leaf .leaf))
                     (.node n%"Global Environment Record.GetThisBinding"

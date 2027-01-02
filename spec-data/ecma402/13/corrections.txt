@@ -597,3 +597,18 @@ correction intl-names-with-codes
         let named = NameWithCodes(displayNames.[[Locale]], displayNames.[[LanguageDisplay]], displayNames.[[Style]], code)
         if named is not ~empty~ then return named
       return code
+
+# V8 has two calendars more in this list, `islamic` and `islamic-rgsa`, which its formatters have.
+
+correction intl-hijri-by-moon
+  in sec-availablecanonicalunits
+  adds
+    implementation operation CalendarsOfFormatters(): List of String
+
+correction intl-hijri-by-moon
+  in sec-intl.supportedvaluesof Intl.supportedValuesOf
+  step 2.2 #361870c003af739a
+  becomes
+    let identifiers = AvailableCalendars()
+    if #has(~intl-hijri-by-moon~) then set identifiers = CalendarsOfFormatters()
+    for each identifier in identifiers …

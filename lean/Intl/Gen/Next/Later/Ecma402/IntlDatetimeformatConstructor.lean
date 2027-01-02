@@ -199,7 +199,11 @@ def «CreateDateTimeFormat» : Alg :=
               .field (.lit (.intrinsic n%"Intl.DateTimeFormat")) n%"LocaleData"]),
         .set 0x12 (.field (.var n%"dateTimeFormat") n%"Locale") (.field (.var n%"r") n%"Locale"),
         .let_ 0x13 n%"resolvedCalendar" (.field (.var n%"r") n%"ca"),
-        .if_ 0x14 (.is (.var n%"resolvedCalendar") (.lit (.string u%"islamic")))
+        .if_ 0x14
+          (.and
+            [
+              .is (.var n%"resolvedCalendar") (.lit (.string u%"islamic")),
+              .not (.pred .has [.lit (.enum n%"intl-hijri-by-moon")])])
           [.set 0x1401 (.var n%"resolvedCalendar") (.lit (.string u%"islamic-tbla")), .note 0x1402]
           [],
         .set 0x15 (.field (.var n%"dateTimeFormat") n%"Calendar") (.var n%"resolvedCalendar"),

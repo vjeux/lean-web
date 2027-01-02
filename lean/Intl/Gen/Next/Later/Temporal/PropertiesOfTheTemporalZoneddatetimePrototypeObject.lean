@@ -30,15 +30,21 @@ def «%Temporal.ZonedDateTime.prototype.toLocaleString%» : Alg :=
                 .lit (.enum n%"any"),
                 .lit (.enum n%"all"),
                 .field (.var n%"zonedDateTime") n%"TimeZone"])),
+        .let_ 0x04 n%"isTaken"
+          (.call n%"TakesEveryHijriDate"
+            [.var n%"dateTimeFormat", .field (.var n%"zonedDateTime") n%"Calendar"]),
+        .if_ 0x04 (.is (.var n%"isTaken") (.lit (.bool false)))
+          [
+            .set 0x0400 (.var n%"isTaken")
+              (.call n%"CalendarEquals"
+                [
+                  .field (.var n%"zonedDateTime") n%"Calendar",
+                  .field (.var n%"dateTimeFormat") n%"Calendar"])] [],
         .if_ 0x04
           (.and
             [
-              .not (.is (.field (.var n%"zonedDateTime") n%"Calendar") (.lit (.string u%"iso8601"))),
-              .is
-                (.call n%"CalendarEquals"
-                  [
-                    .field (.var n%"zonedDateTime") n%"Calendar",
-                    .field (.var n%"dateTimeFormat") n%"Calendar"]) (.lit (.bool false))])
+              .is (.var n%"isTaken") (.lit (.bool false)),
+              .not (.is (.field (.var n%"zonedDateTime") n%"Calendar") (.lit (.string u%"iso8601")))])
           [.throw_ 0x0400 n%"RangeError"] [],
         .let_ 0x05 n%"instant"
           (.mustBeNormal

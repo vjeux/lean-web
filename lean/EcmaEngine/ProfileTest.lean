@@ -35,7 +35,7 @@ theorem corrections_are_profile_parameters :
 def asked : List Name := Ecma.Gen.Es2026.corrections ++ Ecma.Gen.Es2026.AnnexB.Next.corrections ++ Ecma.Gen.Es2026.AnnexB.Next.Later.corrections
 
 /-- Those of which ECMA-402's steps ask, whose library stands on this one: `Intl.CorrectionsTest` holds this list to them. -/
-def askedByIntl : List Name := [n%"intl-direction-by-icu", n%"intl-identifiers-of-icu", n%"intl-locale-of-an-inner-object", n%"intl-names-with-codes", n%"intl-native-numbering-systems",
+def askedByIntl : List Name := [n%"intl-direction-by-icu", n%"intl-hijri-by-moon", n%"intl-identifiers-of-icu", n%"intl-locale-of-an-inner-object", n%"intl-names-with-codes", n%"intl-native-numbering-systems",
   n%"intl-zone-of-a-formatter", n%"intl-zones-in-regions", n%"no-variants-of-a-locale"]
 
 /-- spec 002 FR1, spec 012 FR8: a profile lists only corrections whose steps ask for it, so a wrong name can not switch one off

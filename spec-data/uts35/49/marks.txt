@@ -310,13 +310,13 @@ locale_display_name_algorithm/1/intro head
   #452a0627758e1705
 locale_display_name_algorithm/1/item-1 text ecma402#sec-canonicalcodefordisplaynames
   #22664ebfc8b7b630
-locale_display_name_algorithm/1/item-2 Intl.Names.View.longest?
+locale_display_name_algorithm/1/item-2 Intl.Names.View.longest?; issue uts35-as-icu-finds-it
   #78866c867ec73085
 locale_display_name_algorithm/1/item-3 Intl.Names.View.language?
   #1120da1d0800cada
 locale_display_name_algorithm/1/item-4 Intl.Names.View.language?
   #6dc9cf8593f0936c
-locale_display_name_algorithm/1/item-5 Intl.Names.View.language?
+locale_display_name_algorithm/1/item-5 Intl.Names.View.language?; issue uts35-as-icu-finds-it
   #acdac520ff82d8e4
 locale_display_name_algorithm/1/item-6 Intl.Names.View.language?; choice locale_display_name_algorithm
   #8f7677719cce4b6d
@@ -740,9 +740,9 @@ Matching_Skeletons/1/item-1 Intl.Dates.withHours
   #8d242b7c428e6dc1
 Matching_Skeletons/1/item-2 Intl.Dates.matchOf; Intl.Dates.distance
   #a19c9b89d1eeb1da
-Matching_Skeletons/1/item-3 Intl.Dates.matchOf; Intl.Dates.distance
+Matching_Skeletons/1/item-3 Intl.Dates.matchOf; Intl.Dates.distance; issue uts35-as-icu-finds-it
   #74abb17ba3486f8b
-Matching_Skeletons/1/item-4 Intl.Dates.matchOf; Intl.Dates.distance
+Matching_Skeletons/1/item-4 Intl.Dates.matchOf; Intl.Dates.distance; issue uts35-as-icu-finds-it
   #7145a1f62a2987a6
 Matching_Skeletons/1/item-5 Intl.Dates.matchOf; Intl.Dates.distance
   #a100ffdc21a7e744
@@ -764,7 +764,7 @@ Missing_Skeleton_Fields/1/intro head
   #9c501c4604c35ab5
 Missing_Skeleton_Fields/1/item-1 Intl.Dates.Generator.best
   #9daf1c183b8beeed
-Missing_Skeleton_Fields/1/item-2 Intl.Dates.Generator.part; Intl.Dates.Match.isBetter
+Missing_Skeleton_Fields/1/item-2 Intl.Dates.Generator.part; Intl.Dates.Match.isBetter; issue uts35-as-icu-finds-it
   #8ca6c05c06b0d7cc
 Missing_Skeleton_Fields/1/item-3 Intl.Dates.View.join; Intl.Dates.glueLength
   #eba74d0d84d9f907
@@ -2204,7 +2204,7 @@ Parent_Locales/data-1 out it is for whoever writes a file, and a reader takes an
   #fdc18bf0b5b0ba27
 Parent_Locales/requirement-1 Intl.Data.parentsOf
   #9df7bbcf30484281
-Parent_Locales/prose-1 Intl.Data.parent
+Parent_Locales/prose-1 Intl.Data.parent; issue uts35-as-icu-finds-it
   #bdaf835a4a2c7f2f
 Parent_Locales/prose-2 head
   #4531dcf268e09e6e
@@ -3392,9 +3392,9 @@ locale_display_name_algorithm/table-2 reader
   #83e7747b144bc43d
 locale_display_name_algorithm/prose-15 head
   #8cf1b86c10892a22
-locale_display_name_algorithm/prose-16 Intl.Names.View.withInnerBrackets
+locale_display_name_algorithm/prose-16 Intl.Names.View.withInnerBrackets; issue uts35-as-icu-finds-it
   #07a730f4e89cce8a
-locale_display_name_algorithm/prose-17 Intl.Names.View.longest?
+locale_display_name_algorithm/prose-17 Intl.Names.View.longest?; issue uts35-as-icu-finds-it
   #6d19edd46a0028a2
 locale_display_name_algorithm/prose-18 Intl.Names.View.longest?
   #1a55085dfbd5701a
@@ -4048,7 +4048,7 @@ durationUnit/prose-1 Intl.Numbers.durationPattern?
   #e777a54a9e1cf7b1
 durationUnit/data-1 reader
   #db2d40239feb9d7b
-durationUnit/prose-2 Intl.Numbers.durationPattern?
+durationUnit/prose-2 Intl.Numbers.durationPattern?; issue uts35-as-icu-finds-it
   #0cb63294185581ad
 coordinateUnit/prose-1 out nothing that a browser or Node does reaches it
   #07c98a61720112ae
@@ -5166,7 +5166,7 @@ Currencies/prose-1 reader
   #26cb7e1e0045501b
 Currencies/data-2 reader
   #3a2d27b7b42f2ea4
-Currencies/prose-2 Intl.Numbers.View.currencySymbol
+Currencies/prose-2 Intl.Numbers.View.currencySymbol; issue uts35-as-icu-finds-it
   #d4e964b62ec48ca9
 heading-330/prose-1 head
   #9257c5b2ef3d0123
@@ -5928,7 +5928,7 @@ dateTimeFormat/prose-4 Intl.Dates.View.joining; Intl.Dates.Joined
   #f5e6e65d707ff60c
 dateTimeFormat/prose-5 head
   #1764cf470dbc65d8
-dateTimeFormat/prose-6 Intl.Dates.View.joining; Intl.Dates.Joined
+dateTimeFormat/prose-6 Intl.Dates.View.joining; Intl.Dates.Joined; issue uts35-as-icu-finds-it
   #a6d1f04550918657
 dateTimeFormat/prose-7 Intl.Dates.View.joining; Intl.Dates.Joined
   #8871e8b53a51abcf
@@ -5984,7 +5984,7 @@ availableFormats_appendItems/requirement-10 reader
   #5dfe75f2971ed17c
 availableFormats_appendItems/prose-10 reader
   #41dc32bd7cd2f898
-availableFormats_appendItems/prose-11 Intl.Dates.adjust
+availableFormats_appendItems/prose-11 Intl.Dates.adjust; issue uts35-as-icu-finds-it
   #99401e192aa72896
 availableFormats_appendItems/table-1 Intl.Dates.adjust
   #b2f3472b344b9cd6
@@ -6010,7 +6010,7 @@ Matching_Skeletons/requirement-4 Intl.Dates.withFraction
   #436a9d8abfa84ff1
 Missing_Skeleton_Fields/data-1 out it is for whoever writes a file, and a reader takes any
   #bbb85fe54eb90728
-Missing_Skeleton_Fields/prose-1 Intl.Dates.Generator.appendMissing
+Missing_Skeleton_Fields/prose-1 Intl.Dates.Generator.appendMissing; issue uts35-as-icu-finds-it
   #efb248702c33b30d
 Missing_Skeleton_Fields/requirement-1 Intl.Dates.Generator.appendMissing
   #a528854334cd5ce9
@@ -6096,7 +6096,7 @@ Calendar_Data/prose-7 Intl.Dates.erasOf
   #1a109ffafcdfb713
 Calendar_Data/prose-8 Intl.Dates.erasOf
   #4872dade4408546f
-Calendar_Data/prose-9 Intl.Dates.eraAt; Intl.Dates.eraAt_has_begun
+Calendar_Data/prose-9 Intl.Dates.eraAt; Intl.Dates.eraAt_has_begun; issue uts35-as-icu-finds-it
   #f45cadd411c3c089
 Calendar_Data/prose-10 Intl.Dates.Era; Intl.Dates.View.era?
   #e50ecc24adbbdc90

@@ -26,9 +26,9 @@ theorem nothing_is_lost :
     (I.algs.toList.filter fun p => (P.algs.find? p.1).isNone).map (·.1) =
       [n%"ToDurationRecord", n%"ModuleRequestsEqual", n%"IsTimeZoneOffsetString", n%"ParseTimeZoneOffsetString"] := by decide +kernel
 
-/-- spec 017 FR23, spec 010 FR10 (`sec-temporal-intl`): the operations that the chapter adds, and no others, but for the two of our correction `intl-zone-of-a-formatter`. -/
+/-- spec 017 FR23, spec 010 FR10 (`sec-temporal-intl`): the operations that the chapter adds, and no others, but for the two of our correction `intl-zone-of-a-formatter` and the one of `intl-hijri-by-moon`. -/
 theorem what_is_new : (P.algs.toList.filter fun p => (I.algs.find? p.1).isNone && (T.algs.find? p.1).isNone).map (·.1) =
-    [n%"ShownNameOfZone", n%"IsTemporalObject", n%"SameTemporalType", n%"ZoneOfAFormatter", n%"GetDateTimeFormat", n%"HandleDateTimeValue", n%"HandleDateTimeOthers", n%"ToDateTimeFormattable",
+    [n%"ShownNameOfZone", n%"IsTemporalObject", n%"SameTemporalType", n%"ZoneOfAFormatter", n%"GetDateTimeFormat", n%"HandleDateTimeValue", n%"TakesEveryHijriDate", n%"HandleDateTimeOthers", n%"ToDateTimeFormattable",
       n%"AdjustDateTimeStyleFormat", n%"HandleDateTimeTemporalDate", n%"HandleDateTimeTemporalTime", n%"HandleDateTimeTemporalInstant",
       n%"HandleDateTimeTemporalDateTime", n%"HandleDateTimeTemporalMonthDay", n%"HandleDateTimeTemporalYearMonth"] := by decide +kernel
 
@@ -50,11 +50,11 @@ def behindLet (x : Name) : List Step → List Step
   | [] => []
 
 /-- spec 017 FR23, spec 010 FR10 (`sec-createdatetimeformat` of "Intl era and monthCode"): a formatter takes the tabular calendar for one that does not say which Hijri
-calendar it is. The step stands between the one that has found the calendar and the one that keeps it, and the 22 steps of Temporal and ECMA-402 behind it are there. -/
+calendar it is, but not in a profile that has this calendar by the moon (`intl-hijri-by-moon`). The step stands between the one that has found the calendar and the one that keeps it, and the 22 steps of Temporal and ECMA-402 behind it are there. -/
 theorem which_hijri_calendar : ((P.algs.find? n%"CreateDateTimeFormat").any fun a => match a.body with
     | .steps steps => match behindLet n%"resolvedCalendar" steps with
-      | .if_ _ (.is (.var calendar) (.lit (.string old))) (.set _ (.var target) (.lit (.string new)) :: _) [] :: .set _ (.field _ slot) (.var kept) :: rest =>
-        [calendar, target, kept].all (Nat.beq n%"resolvedCalendar" ·) && old == u%"islamic" && new == u%"islamic-tbla" && Nat.beq slot n%"Calendar" && rest.length == 22
+      | .if_ _ (.and [.is (.var calendar) (.lit (.string old)), .not (.pred .has [.lit (.enum correction)])]) (.set _ (.var target) (.lit (.string new)) :: _) [] :: .set _ (.field _ slot) (.var kept) :: rest =>
+        [calendar, target, kept].all (Nat.beq n%"resolvedCalendar" ·) && Nat.beq correction n%"intl-hijri-by-moon" && old == u%"islamic" && new == u%"islamic-tbla" && Nat.beq slot n%"Calendar" && rest.length == 22
       | _ => false
     | _ => false) = true := by decide +kernel
 

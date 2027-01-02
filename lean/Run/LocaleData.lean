@@ -189,7 +189,7 @@ def fieldsAt (I : Implementation) (calendar : String) (local_ : Int) : Option Da
   let (era, year, _) := Answers.eraOf (I.eras calendar) C day p.year
   let second := (local_.emod 86400).toNat
   some { era := (era.map (·.number)).getD 0, eraOf := era.bind (·.inheritedFrom), year, extendedYear := p.year, relatedYear := p.year, cycle := if Answers.hasCycle calendar then some (Answers.cyclicYear p.year) else none
-         month := Answers.monthNumber calendar p.named, isLeapMonth := p.named.isLeap && Answers.hasCycle calendar, hasLeapName := Answers.hasLeapName calendar p.isInLeapYear p.named, day := p.day, dayOfYear := p.dayOfYear.toNat
+         month := Answers.monthNumber calendar p.named.number p.named.isLeap, isLeapMonth := p.named.isLeap && Answers.hasCycle calendar, hasLeapName := Answers.hasLeapName calendar p.isInLeapYear p.named.number p.named.isLeap, day := p.day, dayOfYear := p.dayOfYear.toNat
          weekday := p.dayOfWeek.toNat, modifiedJulianDay := day + 40587, hour := second / 3600, minute := second / 60 % 60, second := second % 60 }
 
 /-- A moment in a locale by a pattern, with the zone by its name. -/

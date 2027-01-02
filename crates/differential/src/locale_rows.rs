@@ -50,12 +50,9 @@ pub fn known(text: &Text<'_>) -> Option<&'static str> {
             if is(&["javascriptcore"]) && same_but_for_an_era(ours, theirs) {
                 return Some("years-before-an-era");
             }
-            let is_of_the_moon = calendar == "chinese" || calendar == "dangi";
-            if is(&["v8", "javascriptcore"]) && is_of_the_moon && is_a_day_away(ours, theirs) {
-                return Some("new-moons-of-a-formatter");
-            }
             // The sign of a leap month is no other form of its name.
-            if call == "range" && !is_of_the_moon && is_another_form(ours, theirs) {
+            let has_leap_months = calendar == "chinese" || calendar == "dangi";
+            if call == "range" && !has_leap_months && is_another_form(ours, theirs) {
                 return Some("two-forms-in-a-range");
             }
             let is_other = calendar != "gregory" && has_hours(call, label);
@@ -180,48 +177,6 @@ fn same_but_for_an_era(ours: &str, theirs: &str) -> bool {
         && others.iter().all(|(a, b)| *a == b + 1)
         && others.len() <= 1
         && plain(ours) == plain(theirs)
-}
-
-/// A text with the Han numerals in it as numbers: `二六`, `廿六` and `初六` are 26, 26 and 6. V8 writes the days of China's calendar so.
-fn with_han_numerals_read(text: &str) -> String {
-    const SIGNS: &str = "〇一二三四五六七八九十廿卅初";
-    let value = |run: &str| -> u64 {
-        let of = |c: char| SIGNS.chars().position(|sign| sign == c).unwrap_or_default() as u64;
-        // The tens that are said so far, and the digit behind them.
-        run.chars().fold(0, |so_far, c| match c {
-            '初' => 0,
-            '十' => so_far.max(1) * 10,
-            '廿' => 20,
-            '卅' => 30,
-            c if so_far > 0 && so_far % 10 == 0 => so_far + of(c),
-            c => so_far * 10 + of(c),
-        })
-    };
-    let is_sign = |c: &char| SIGNS.contains(*c);
-    let all: Vec<char> = text.chars().collect();
-    let runs = all.chunk_by(|a, b| is_sign(a) == is_sign(b)).map(|run| run.iter().collect::<String>());
-    runs.map(|run| if run.starts_with(|c| is_sign(&c)) { value(&run).to_string() } else { run }).collect()
-}
-
-/// Two dates one day apart: the same words, and one number, or two where a month begins, that are others.
-fn is_a_day_away(ours: &str, theirs: &str) -> bool {
-    let (ours, theirs) = (&with_han_numerals_read(ours)[..], &with_han_numerals_read(theirs)[..]);
-    let words = |text: &str| -> String {
-        parts(text)
-            .into_iter()
-            .filter_map(|part| if let Part::Words(words) = part { Some(words) } else { None })
-            .collect()
-    };
-    let (a, b) = (numbers(ours), numbers(theirs));
-    let others: Vec<(u64, u64)> = a.iter().copied().zip(b.iter().copied()).filter(|(a, b)| a != b).collect();
-    let is_next = |(a, b): &(u64, u64)| a.abs_diff(*b) == 1;
-    let is_at_a_month =
-        |(a, b): &(u64, u64)| (*a.min(b), *a.max(b)) == (1, 29) || (*a.min(b), *a.max(b)) == (1, 30);
-    a.len() == b.len()
-        && words(ours) == words(theirs)
-        && !others.is_empty()
-        && others.len() <= 3
-        && (others.iter().all(is_next) || others.iter().any(is_at_a_month))
 }
 
 /// What both texts have in the middle, between what is the same in front and what is the same behind.
@@ -427,48 +382,15 @@ mod tests {
             "2/25/2694 Before Hijra",
             None,
         ),
+        // The profiles have the months that an engine finds by the moon, so that another day is no habit of one.
         (
             "v8",
             "days('ast', 'dangi', -1)",
             "-1 long",
             "-1992(wu-shen) mes 10 26",
             "-1992(wu-shen) mes 10 27",
-            Some("new-moons-of-a-formatter"),
-        ),
-        (
-            "v8",
-            "days('ast', 'dangi', -1)",
-            "-1 long",
-            "-1992(wu-shen) mes 10 26",
-            "-1992(wu-shen) mes 10 28",
             None,
         ),
-        (
-            "spidermonkey",
-            "days('ast', 'dangi', -1)",
-            "-1 long",
-            "-1992(wu-shen) mes 10 26",
-            "-1992(wu-shen) mes 10 27",
-            None,
-        ),
-        (
-            "v8",
-            "days('zh-Hans-SG', 'chinese', -1)",
-            "-1 long",
-            "戊申年十月二六日",
-            "戊申年十月二七日",
-            Some("new-moons-of-a-formatter"),
-        ),
-        (
-            "v8",
-            "days('zh', 'chinese', -1)",
-            "-1 long",
-            "1811辛未年五月初一",
-            "1811辛未年四月三十",
-            Some("new-moons-of-a-formatter"),
-        ),
-        ("v8", "days('zh', 'chinese', -1)", "-1 long", "1811辛未年五月廿一", "1811辛未年五月廿三", None),
-        ("v8", "days('zh', 'chinese', -1)", "-1 long", "1811辛未年五月十九", "1811辛未年五月初九", None),
         // The profiles have the numerals of the patterns, so that another one is no habit of an engine.
         ("v8", "days('he', 'hebrew', 1)", "1 long", "12 בטבת 5786", "י״ב בטבת תשפ״ו", None),
         ("javascriptcore", "days('ja', 'japanese', 1)", "1 long", "令和1年6月1日", "令和元年6月1日", None),

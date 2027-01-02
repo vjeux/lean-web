@@ -123,6 +123,10 @@ structure LocaleChoices where
   beforeMartyrs : BeforeMartyrs := .goOn
   /-- Whether the calendars that have their months from the Gregorian one, but other years, are Julian before October 15, 1582 (`days-before-1582`). -/
   hasJulianDays : Bool := false
+  /-- Whether a formatter finds the months of the calendars of China and Korea by the sun and the moon, as ICU does, and not in the tables that were published (`new-moons-of-a-formatter`). -/
+  monthsByIcu : Bool := false
+  /-- Whether a formatter keeps the calendar `islamic`, and has `islamic-rgsa` too: both begin a month on the day behind a new moon (`islamic-calendar-of-a-formatter`). -/
+  hasHijriByMoon : Bool := false
   /-- Whether the patterns for ranges are looked for by the fields that a program asked for, and not by those of the pattern for one date (`ranges-by-other-fields`). -/
   rangesByRequest : Bool := false
   /-- Whether a date style beside a time style has a pattern of its own for the hours that the locale has not: one that is looked for by the fields of both (`long-dates-with-another-hour-cycle`). -/

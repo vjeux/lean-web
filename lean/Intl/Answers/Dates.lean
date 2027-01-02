@@ -63,10 +63,10 @@ def formatRecord (locale calendar : String) (f : Format) : Answer O :=
 
 /-! ## Calendars and hours of a locale -/
 
-/-- The calendars of a locale, the one that is preferred in its region first. `islamic` has no rule of its own, and an object with it takes another one (§11.1.2, as "Intl era and monthCode" has it). -/
+/-- The calendars of a locale, the one that is preferred in its region first. -/
 def calendarsOf (I : Implementation) (locale : String) : List String :=
   let first := ((Locale.Id.read I.grammars.core locale).bind fun id => (calendarsIn I (Regions.regionOf I id)).head?).getD "gregory"
-  first :: (calendarNames ++ ["islamic"]).filter (· != first)
+  first :: (calendarsOfFormatters I.choices).filter (· != first)
 
 /-- The hour cycles of a locale, by preference. -/
 def cyclesOf (I : Implementation) (locale : String) : List String := ((Locale.Id.read I.grammars.core locale).map (Regions.cyclesOf I)).getD []
@@ -132,11 +132,11 @@ def cycleOf (year : Int) : Int := (year + 2636).fdiv 60 + 1
 
 /-- The number that the locale data has a month by. The Hebrew year has its leap month there in all years, as the sixth of thirteen. In the calendars of China and Korea a leap month has the number of the month
 before. -/
-def monthNumber (calendar : String) (m : EcmaEngine.Calendars.Month) : Nat :=
-  if calendar == "hebrew" then if m.isLeap then 6 else if m.number ≤ 5 then m.number else m.number + 1 else m.number
+def monthNumber (calendar : String) (number : Nat) (isLeap : Bool) : Nat :=
+  if calendar == "hebrew" then if isLeap then 6 else if number ≤ 5 then number else number + 1 else number
 
 /-- Whether the month of a year has another name than in most years: the month behind the leap month of the Hebrew year has. -/
-def hasLeapName (calendar : String) (isLeapYear : Bool) (m : EcmaEngine.Calendars.Month) : Bool := calendar == "hebrew" && isLeapYear && !m.isLeap && m.number == 6
+def hasLeapName (calendar : String) (isLeapYear : Bool) (number : Nat) (isLeap : Bool) : Bool := calendar == "hebrew" && isLeapYear && !isLeap && number == 6
 
 /-- The era of a day, its year there, and whether the day is before the era. Years of an era that counts backwards are 0 and less, as the text takes them for the Gregorian calendar (§11.5.5). A day before every era has the
 first one, whose years go on below 1 (`docs/spec-issues/intl-years-before-an-era.md`). -/
@@ -170,9 +170,9 @@ def localTimeInCalendar (I : Implementation) : Operation O
     let name ← textOf calendar
     let ms := (← intOf tz).fdiv 1000000
     let day := ms.fdiv 86400000
-    let C := ruleFor I.choices name day (← ruleOf? name)
+    let C := ruleFor I.choices name day (← ruleOf? (ruleName name))
     let inDay := (ms.emod 86400000).toNat
-    let p := C.partsOf day
+    let p := dayIn I.choices name C day ((← wholeOf ns).fdiv 1000000)
     let isCyclic := hasCycle name
     let (era, year, isBefore) := eraOf (I.eras name) C day p.year
     let number (n : Int) : Answer O := .pure (.math (.int n))
@@ -182,14 +182,14 @@ def localTimeInCalendar (I : Implementation) : Operation O
       (n%"RelatedYear", if isCyclic then number p.year else .pure .undefined),
       (n%"YearName", if isCyclic then .text (toString (cyclicYear p.year)) else .pure .undefined),
       -- As a number a month of the Hebrew year is its place in the year.
-      (n%"Month", number ((if name == "hebrew" then p.month else p.named.number) - 1 : Nat)), (n%"Day", number p.day),
+      (n%"Month", number ((if name == "hebrew" then p.place else p.month) - 1 : Nat)), (n%"Day", number p.day),
       (n%"Hour", number (inDay / 3600000)), (n%"Minute", number (inDay / 60000 % 60)), (n%"Second", number (inDay / 1000 % 60)),
       (n%"Millisecond", number (inDay % 1000)), (n%"InDST", .bool isDaylight),
       -- The text has no fields for these.
-      (n%"NamedMonth", number (monthNumber name p.named))] ++
+      (n%"NamedMonth", number (monthNumber name p.month p.isLeap))] ++
       (if isBefore then [(n%"YearBeforeEra", .bool true)] else []) ++
-      (if isCyclic && p.named.isLeap then [(n%"LeapMonth", .bool true)] else []) ++
-      if hasLeapName name p.isInLeapYear p.named then [(n%"LeapName", .bool true)] else [])))
+      (if isCyclic && p.isLeap then [(n%"LeapMonth", .bool true)] else []) ++
+      if hasLeapName name p.isInLeapYear p.month p.isLeap then [(n%"LeapName", .bool true)] else [])))
   | _ => .missing n%"LocalTimeInCalendar"
 
 /-! ## Words for the parts of a date -/
@@ -296,6 +296,8 @@ def dayPeriodInLocale (I : Implementation) : Operation O
 def ofDates (I : Implementation) : List (Name × Operation O) :=
   [(n%"BestFitFormatMatcher", bestFitFormatMatcher I), (n%"DateFieldInLocale", dateFieldInLocale I), (n%"DateWordInLocale", dateWordInLocale I),
     (n%"DayPeriodInLocale", dayPeriodInLocale I), (n%"LocalTimeInCalendar", localTimeInCalendar I),
+    -- The calendars that V8's `Intl.supportedValuesOf` gives, in the order of their names.
+    (n%"CalendarsOfFormatters", fun _ => .texts ((calendarsOfFormatters I.choices).mergeSort fun a b => a ≤ b)),
     (n%"LeapMonthInLocale", leapMonthInLocale I), (n%"NumeralInLocale", numeralInLocale I)]
 
 end Intl.Answers

@@ -1625,6 +1625,15 @@ Each difference here is a correction in `spec-data/ecma402/13/corrections.txt`, 
 - **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
 - **Tests**: `corrections_have_a_page_and_fit`, `corrections_are_those_of_the_profiles`, `directionOfLayouts`; `tests/profiles/direction-of-a-locale.js`.
 
+### The calendars `islamic` and `islamic-rgsa`, in V8 (§8.3.2, §11.1.2 as "Intl era and monthCode" has it, and Temporal's operations for dates)
+
+- **The reference**: a formatter takes `islamic-tbla` for `islamic`, the list of calendars has neither of the two, and a date of Temporal must have the calendar of its formatter, or that of ISO 8601.
+- **Here** ([intl-hijri-by-moon](docs/spec-issues/intl-hijri-by-moon.md)): with the profile `v8` a formatter keeps both, the list has them, and one of `islamic` takes dates of `islamic-civil`, `islamic-tbla` and `islamic-umalqura`. Their months begin on the day behind a new moon, as ICU finds it. The other profiles follow the text.
+- **Why**: each engine profile does what its engine does.
+- **The engines**: V8 has both from ICU; SpiderMonkey and JavaScriptCore follow the text.
+- **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
+- **Tests**: `corrections_have_a_page_and_fit`, `corrections_are_those_of_the_profiles`, `daysOfIslamic`; `tests/profiles/islamic-calendar-of-a-formatter.js`.
+
 ### The time zone of a formatter, by profile (§11.1.2, §6.5.2, with Temporal)
 
 - **The reference**: with Temporal a formatter keeps the name of a time zone that it was given, in the letters of the time zone database. `Intl.supportedValuesOf("timeZone")` has the primary names of all zones.

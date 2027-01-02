@@ -227,4 +227,10 @@ def «AvailableCanonicalUnits» : Alg :=
                   .lit (.string u%"yard"),
                   .lit (.string u%"year")]])] }
 
+def «CalendarsOfFormatters» : Alg :=
+  { id := n%"CalendarsOfFormatters",
+    clause := n%"sec-availablecanonicalunits",
+    returns := .listOf .string,
+    body := .hostDefined }
+
 end Ecma.Gen.Es2026.AnnexB.Intl
