@@ -24,3 +24,53 @@
 
 c2bef976c08b0a1d: 1 of 1 passed
   Missing_Skeleton_Fields/prose-1/3
+
+cac066066c34d560: 217 of 224 passed
+  timeSeparator/requirement-3/1 timeSeparator/requirement-3/2 months_days_quarters_eras/prose-1/1 months_days_quarters_eras/prose-1/2 months_days_quarters_eras/requirement-1/1
+  months_days_quarters_eras/requirement-1/2 months_days_quarters_eras/requirement-2/1 months_days_quarters_eras/requirement-2/2 months_days_quarters_eras/requirement-5/1
+  months_days_quarters_eras/requirement-5/2 months_days_quarters_eras/prose-3/1 months_days_quarters_eras/prose-3/2 months_days_quarters_eras/prose-4/1
+  months_days_quarters_eras/prose-4/2 months_days_quarters_eras/prose-5/1 months_days_quarters_eras/prose-5/2 months_days_quarters_eras/prose-6/1 months_days_quarters_eras/prose-6/2
+  months_days_quarters_eras/prose-6/3 monthPatterns_cyclicNameSets/prose-1/1 monthPatterns_cyclicNameSets/prose-1/2 monthPatterns_cyclicNameSets/requirement-1/1
+  monthPatterns_cyclicNameSets/requirement-1/2 monthPatterns_cyclicNameSets/prose-2/1 monthPatterns_cyclicNameSets/prose-2/2 monthPatterns_cyclicNameSets/prose-4/1
+  monthPatterns_cyclicNameSets/prose-4/2 dateFormats/prose-2/1 dateFormats/prose-2/2 dateFormats/prose-2/3 dateFormats/prose-2/4 dateFormats/prose-3/1 dateFormats/prose-3/2
+  dateFormats/prose-3/3 dateTimeFormat/prose-1/1 dateTimeFormat/prose-1/2 dateTimeFormat/prose-2/1 dateTimeFormat/prose-2/2 dateTimeFormat/table-1/1 dateTimeFormat/table-1/2
+  dateTimeFormat/prose-6/1 dateTimeFormat/prose-6/2 dateTimeFormat/prose-7/1 dateTimeFormat/prose-7/2 dateTimeFormat/prose-8/1 dateTimeFormat/prose-8/2
+  Calendar_Fields/requirement-1/1 Calendar_Fields/requirement-1/2 Calendar_Fields/requirement-2/1 Calendar_Fields/requirement-2/2 Calendar_Fields/prose-1/1 Calendar_Fields/prose-1/2
+  Calendar_Fields/prose-1/3 Calendar_Fields/prose-1/4 Calendar_Fields/prose-2/1 Calendar_Fields/prose-2/2 Calendar_Data/prose-1/1 Calendar_Data/prose-1/2
+  Calendar_Data/requirement-1/1 Calendar_Data/requirement-1/2 Calendar_Data/requirement-2/1 Calendar_Data/requirement-2/2 Calendar_Data/prose-2/1 Calendar_Data/prose-2/2
+  Calendar_Data/prose-4/1 Calendar_Data/prose-4/2 Calendar_Data/prose-5/1 Calendar_Data/prose-5/2 Calendar_Data/prose-6/1 Calendar_Data/prose-6/2 Calendar_Data/prose-8/1
+  Calendar_Data/prose-8/2 Calendar_Data/prose-9/1 Calendar_Data/prose-9/2 Calendar_Data/prose-10/1 Calendar_Data/prose-10/2 timeFormats/requirement-1/1 timeFormats/requirement-1/2
+  Calendar_Preference_Data/prose-1/1 Calendar_Preference_Data/prose-1/2 Week_Data/prose-1/1 Week_Data/prose-1/2 Week_Data/requirement-1/1 Week_Data/requirement-1/2
+  Week_Data/requirement-3/1 Week_Data/requirement-3/2 Week_Data/requirement-3/3 Week_Data/requirement-4/1 Week_Data/requirement-4/2 First_Day_Overrides/1/intro/1
+  First_Day_Overrides/1/intro/2 First_Day_Overrides/1/intro/3 First_Day_Overrides/1/item-1/1 First_Day_Overrides/1/item-1/2 First_Day_Overrides/1/item-2/1
+  First_Day_Overrides/1/item-2/2 First_Day_Overrides/1/item-3/1 First_Day_Overrides/1/item-3/2 First_Day_Overrides/1/item-4/1 First_Day_Overrides/1/item-4/2
+  First_Day_Overrides/1/item-5/1 First_Day_Overrides/1/item-5/2 First_Day_Overrides/1/item-6/1 First_Day_Overrides/1/item-6/2 First_Day_Overrides/1/item-7/1
+  First_Day_Overrides/1/item-7/2 First_Day_Overrides/table-1/1 First_Day_Overrides/table-1/2 First_Day_Overrides/table-1/3 First_Day_Overrides/table-1/4 First_Day_Overrides/table-1/5
+  First_Day_Overrides/table-1/6 First_Day_Overrides/table-1/7 Time_Data/prose-1/1 Time_Data/prose-1/2 Time_Data/prose-2/1 Time_Data/prose-2/2 Time_Data/requirement-1/1
+  Time_Data/requirement-1/2 Time_Data/requirement-2/1 Time_Data/requirement-2/2 Time_Data/prose-5/1 Time_Data/prose-5/2 Day_Period_Rule_Sets/prose-1/1 Day_Period_Rule_Sets/prose-1/2
+  Day_Period_Rule_Sets/prose-3/1 Day_Period_Rule_Sets/prose-3/2 dayPeriods/requirement-1/1 dayPeriods/requirement-1/2 Variable_periods/1/item-1/1 Variable_periods/1/item-1/2
+  Variable_periods/1/item-2/1 Variable_periods/1/item-2/2 Variable_periods/1/item-3/1 Variable_periods/1/item-3/2 Variable_periods/1/item-4/1 Variable_periods/1/item-4/2
+  Variable_periods/1/item-8/1 Variable_periods/1/item-8/2 Variable_periods/1/item-8/3 Fixed_periods/requirement-1/1 Fixed_periods/requirement-1/2 Fixed_periods/data-1/1
+  Fixed_periods/data-1/2 Fixed_periods/data-1/3 Fixed_periods/prose-1/1 Fixed_periods/prose-1/2 Parsing_Day_Periods/prose-1/1 Parsing_Day_Periods/prose-1/2
+  Date_Format_Patterns/prose-2/1 Date_Format_Patterns/prose-2/2 Date_Format_Patterns/requirement-1/1 Date_Format_Patterns/requirement-1/2 Date_Format_Patterns/prose-3/1
+  Date_Format_Patterns/prose-3/2 Date_Format_Patterns/requirement-2/1 Date_Format_Patterns/requirement-2/2 Date_Format_Patterns/prose-4/1 Date_Format_Patterns/prose-4/2
+  Date_Format_Patterns/prose-6/1 Date_Format_Patterns/prose-6/2 Date_Format_Patterns/requirement-4/1 Date_Format_Patterns/requirement-4/2 Date_Patterns_Week_Of_Year/requirement-1/1
+  Date_Patterns_Week_Of_Year/requirement-1/2 Date_Patterns_Week_Of_Year/requirement-1/3 Date_Patterns_Week_Of_Year/requirement-1/4 Date_Patterns_Week_Of_Year/prose-1/1
+  Date_Patterns_Week_Of_Year/prose-1/2 Date_Patterns_Week_Elements/requirement-1/1 Date_Patterns_Week_Elements/requirement-1/2 Date_Patterns_Week_Elements/requirement-2/1
+  Date_Patterns_Week_Elements/requirement-2/2 Date_Patterns_Week_Elements/prose-4/1 Date_Patterns_Week_Elements/prose-4/2 Date_Format_Patterns/table-1/2
+  Date_Format_Patterns/table-1/3 Date_Format_Patterns/table-1/6 Date_Format_Patterns/table-2/1 Date_Format_Patterns/table-2/2 Date_Format_Patterns/table-3/1
+  Date_Format_Patterns/table-3/2 Date_Format_Patterns/table-3/3 Date_Format_Patterns/table-3/4 Date_Format_Patterns/table-3/6 Date_Format_Patterns/table-3/7
+  Date_Format_Patterns/table-3/8 Date_Format_Patterns/table-3/9 Date_Format_Patterns/table-3/10 Date_Format_Patterns/table-3/11 Date_Format_Patterns/table-3/12
+  Date_Format_Patterns/table-3/13 Date_Format_Patterns/table-3/14 Date_Format_Patterns/table-3/15 Date_Format_Patterns/table-3/16 Date_Format_Patterns/table-3/17
+  Date_Format_Patterns/table-3/18 Date_Format_Patterns/table-3/19 Date_Format_Patterns/table-3/20 Date_Format_Patterns/table-3/21 Date_Format_Patterns/table-3/22
+  Date_Format_Patterns/table-3/23 Date_Format_Patterns/table-3/24 Date_Format_Patterns/table-3/25 Date_Format_Patterns/table-3/26 Date_Format_Patterns/table-3/27
+  Date_Format_Patterns/table-3/28 Date_Format_Patterns/table-3/30 Date_Format_Patterns/table-3/31 Date_Format_Patterns/table-3/32 Date_Format_Patterns/table-3/33
+  Date_Format_Patterns/table-3/35 Date_Format_Patterns/table-3/36 Date_Format_Patterns/table-3/37 Date_Format_Patterns/table-3/38 Date_Format_Patterns/table-3/39
+  Date_Format_Patterns/table-3/40
+  Week_Data/requirement-4/3 fail: {"weekend":[]}, and the text has {"weekend":["sat","sun"]}
+  Date_Format_Patterns/table-1/1 fail: {"text":"1996.07.10 AD at 15:08:56 GMT-7"}, and the text has {"text":"1996.07.10 AD at 15:08:56 PDT"}
+  Date_Format_Patterns/table-1/4 fail: {"text":"GMT-07:00: 03 o'clock PM"}, and the text has {"text":"Pacific Daylight Time: 03 o'clock PM"}
+  Date_Format_Patterns/table-1/5 fail: {"text":"0:08 PM, GMT-7"}, and the text has {"text":"0:08 PM, PDT"}
+  Date_Format_Patterns/table-3/5 fail: {"text":"0 0 00"}, and the text has {"text":"1 0 00"}
+  Date_Format_Patterns/table-3/29 fail: {"text":"GMT-8|GMT-8|GMT-08:00"}, and the text has {"text":"PST|PST|Pacific Standard Time"}
+  Date_Format_Patterns/table-3/34 fail: {"text":"GMT-8|GMT-08:00|Los Angeles Time|Los Angeles Time"}, and the text has {"text":"GMT-8|GMT-08:00|PT|Pacific Time"}
