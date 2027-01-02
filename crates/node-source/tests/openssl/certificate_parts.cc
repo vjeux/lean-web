@@ -515,6 +515,59 @@ void Places() {
   End();
 }
 
+// More of 7.1 and RFC 4518: a letter that only later versions of Unicode fold stays as it is beside one that is folded; U+FFFD is prohibited, and then two names match nothing; a soft hyphen is mapped to nothing; and attributes in one set
+// have no order.
+void MoreLetters() {
+  const char* const none[] = {nullptr, nullptr};
+  const char* const names[] = {"310d300b06035504030c04e182a061", "310d300b06035504030c04e182a041", "310d300b06035504030c04efbfbd61", "310d300b06035504030c04efbfbd41", "310d300b06035504030c0461c2ad62", "310b300906035504030c026162",
+                               "3114300806035504030c01613008060355040b0c0162", "31143008060355040b0c0142300806035504030c0141", "3108300606035504030c00", "310a300806035504030c0120"};
+  for (int i = 0; i < 10; i += 2) {
+    Fields by;
+    by.subject = names[i];
+    Fields of;
+    of.issuer = names[i + 1];
+    of.inner = "300a06082a8648ce3d040302";
+    Issued(names[i + 1], by, none, of, none);
+  }
+}
+
+// Values in a BIO that are no certificate: X.690, 8.1.2.4 for a number above 30, 8.1.3.2 and 8.1.3.5 for lengths, 8.1.5 for the end of contents. The last one is a certificate that says no length, with an empty value of the class
+// context-specific and the number 0 in it, which is no end of contents.
+void Values() {
+  for (const char* digits : {"1f0100", "1f81010178", "1f8181818181810178", "04800000", "0489000000000000000001aa", "3080020101", "30800201010000ff", "0000"}) {
+    at = 0;
+    Put(digits);
+    BIO* bio = BIO_new(BIO_s_mem());
+    BIO_write(bio, der, at);
+    S(digits);
+    X509* one = d2i_X509_bio(bio, nullptr);
+    N(one != nullptr);
+    Line();
+    N(BIO_pending(bio));
+    End();
+    X509_free(one);
+    BIO_free_all(bio);
+  }
+  Fields own;
+  own.inner = "300706032a03048000";
+  own.outer = own.inner;
+  Make(own);
+  const int header = der[1] < 128 ? 2 : der[1] == 0x81 ? 3 : 4;
+  const int inside = at - header;
+  for (int i = 0; i < inside; i++) der[2 + i] = der[header + i];
+  der[1] = 0x80;
+  der[2 + inside] = 0;
+  der[3 + inside] = 0;
+  BIO* bio = BIO_new(BIO_s_mem());
+  BIO_write(bio, der, inside + 4);
+  X509* one = d2i_X509_bio(bio, nullptr);
+  N(one != nullptr);
+  Line();
+  ERR_clear_error();
+  X509_free(one);
+  BIO_free_all(bio);
+}
+
 }  // namespace
 
 void calls() {
@@ -536,4 +589,6 @@ void calls() {
   Limits();
   Results();
   Letters();
+  MoreLetters();
+  Values();
 }
