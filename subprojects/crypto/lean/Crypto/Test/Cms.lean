@@ -242,4 +242,10 @@ def writer_cases (_ : Unit) : Bool :=
    let over (kek key : ByteArray) : Bool := (KeyWrap.tripleDes.wrap kek key (zeros 8)).isSome
    !over two three && over two two && over three three && over three two)
 
+/-- spec 063 FR20: no signature is made under the identifier of a key of DSA or of a curve, which names no hash function and which a reader takes all the same (RFC 3370, 3.1; RFC 5480, 2.1), and the code that is there where nobody names one is HMAC with SHA-1 without parameters (RFC 3370, 6.1). -/
+def identifier_cases (_ : Unit) : Bool :=
+  [(idDsa, "RFC 3370, 3.1"), (idEcPublicKey, "RFC 5480, 2.1")].all (fun (id, rule) =>
+    breaks rule ({ signer with signatureAlgorithm := { algorithm := id } }.sign (some idData) text) && (signatureOf { algorithm := id } sha256).toBool) &&
+  usualCode.parameters.isNone && (macOf usualCode).toOption.any fun hash => hash.digest text == Hash.sha1.digest text
+
 end Crypto.Test.Cms

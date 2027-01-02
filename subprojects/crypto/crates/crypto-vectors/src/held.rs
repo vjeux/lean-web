@@ -87,6 +87,7 @@ const HELD: &[&str] = &[
     "cms_ciphers",
     "cms_readers",
     "cms_writers",
+    "cms_identifiers",
     "every_mechanism_gives_back",
     "p521_gives_back",
     "every_pair_gives_back",

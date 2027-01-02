@@ -23,6 +23,7 @@ run certificate_names_and_policies_cases
 run certificate_paths_cases
 run cms_ciphers
 run cms_countersignatures
+run cms_identifiers
 run cms_messages
 run cms_readers
 run cms_signatures

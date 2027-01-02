@@ -38,12 +38,12 @@ def signatureOf (own digest : AlgorithmIdentifier) : Result SignatureAlgorithm :
     | _ => pure ()
     return algorithm
 
-/-- The same for whoever makes a signature. A reader takes RSA's identifiers also without parameters, as RFC 4055, 5 asks for those that name a hash function, and a writer doesn't leave them out: for all of them "the AlgorithmIdentifier parameters field MUST be NULL" (RFC 3370, 3.2). -/
+/-- The same for whoever makes a signature, who has less freedom than a reader. RSA's identifiers come also without parameters, as RFC 4055, 5 asks for those that name a hash function, and a writer doesn't leave them out: for all of them "the AlgorithmIdentifier parameters field MUST be NULL" (RFC 3370, 3.2). And some messages have the identifier of a key of DSA or of a curve there, with any hash function, where a signature has one of its own, which says with which one it is: "DSA MUST be used with the SHA-1 message digest algorithm" (RFC 3370, 3.1), to which RFC 5758, 3.1 adds two. -/
 def signatureToWrite (own digest : AlgorithmIdentifier) : Result SignatureAlgorithm := do
   let _ ← digestToWrite digest
-  let algorithm ← signatureOf own digest
-  if algorithm matches .pkcs1 _ then if own.parameters.isNone then throw ⟨"RFC 3370, 3.2", "the parameters have to be NULL"⟩
-  return algorithm
+  if own.algorithm = idDsa || own.algorithm = idEcPublicKey then throw ⟨if own.algorithm = idDsa then "RFC 3370, 3.1" else "RFC 5480, 2.1", "this is the identifier of a key, and a signature has another one"⟩
+  if own.parameters.isNone && (own.algorithm = rsaEncryption || (pkcs1Algorithms.lookup own.algorithm).isSome) then throw ⟨"RFC 3370, 3.2", "the parameters have to be NULL"⟩
+  signatureOf own digest
 
 /-! ## Verification -/
 

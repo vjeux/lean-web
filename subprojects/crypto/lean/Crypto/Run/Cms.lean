@@ -224,7 +224,7 @@ def cmsMake (r : Json) : Answer := do
     | .error why => return fault why
   | "digested" => let digest ← algorithmIn r "digest"; return writtenMessage (.digested <$> Cms.DigestedData.make content digest type)
   | "authenticated" =>
-    let (key, code) := (← bytes r "key", ← algorithmIn r "code")
+    let (key, code) := (← bytes r "key", ← if (r.field? "code").isSome then algorithmIn r "code" else pure Cms.usualCode)
     let attributes ← ((r.field? "digest").mapM fun _ => do return (← algorithmIn r "digest", ([] : List Cms.Attribute)) : Except String _)
     return writtenMessage (.authenticated <$> Cms.AuthenticatedData.make content key code to attributes type)
   | "data" => return writtenMessage (.ok (.data content))

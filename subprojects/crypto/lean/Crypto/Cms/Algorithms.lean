@@ -245,4 +245,7 @@ def digestToWrite (own : AlgorithmIdentifier) : Result Rsa.DigestAlgorithm := do
 /-- The identifier of a hash function where nobody else gives it: "Implementations SHOULD generate SHA-1 AlgorithmIdentifiers with absent parameters" (RFC 3370, 2.1), and so the others, but for MD5 with its NULL (RFC 3370, 2.2). -/
 def writtenDigest (own : Rsa.DigestAlgorithm) : AlgorithmIdentifier := { algorithm := own.oid, parameters := if own.oid = Rsa.DigestAlgorithm.md5.oid then some nullParameters else none }
 
+/-- The code of authenticated data where nobody asks for another one: "Implementations SHOULD generate HMAC with SHA-1 AlgorithmIdentifiers with absent parameters" (RFC 3370, 6.1). -/
+def usualCode : AlgorithmIdentifier := { algorithm := idHmacSha1 }
+
 end Crypto.Cms
