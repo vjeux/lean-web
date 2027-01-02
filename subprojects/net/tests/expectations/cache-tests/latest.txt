@@ -1,0 +1,131 @@
+# net/cache-tests with the version set `latest`: the slices that run, and every run in them that does not
+# pass, or not while a landing waits (spec 004 FR4, FR5, FR10), under what it says.
+# `cargo xtask conformance net/cache-tests --update` writes this file from a run with the cycle's budget;
+# a commit that adds runs says why in its message.
+#
+# <status>: <why>
+# <status> (<what explains it>): <why>
+#   <test> [<modes>], or only the name of a case that has none
+#   <directory>/ (<all its runs> runs)
+#
+# What explains a run is a page of this repository, a requirement, or `after <version>` for a test
+# of what came after that version (spec 004 FR16). It is written by hand, and stays as long as the
+# run says the same.
+
+run browser
+run shared
+
+fail: Assertion: Request 1 header If-None-Match is "abcdef", not ""abcdef""
+  browser/check/conditional-inm/conditional-etag-forward-unquoted
+  shared/check/conditional-inm/conditional-etag-forward-unquoted
+
+fail: Assertion: Request 2 header range is "undefined", not "bytes=5-"
+  browser/optimal/partial/partial-store-partial-complete
+  shared/optimal/partial/partial-store-partial-complete
+
+fail: Assertion: Request 2 should have been conditional, but it was not.
+  browser/check/conditional-inm/conditional-etag-strong-generate-unquoted
+  shared/check/conditional-inm/conditional-etag-strong-generate-unquoted
+
+fail: Assertion: Response 1 age header not present.
+  browser/check/other/other-age-delay
+  shared/check/other/other-age-delay
+
+fail: Assertion: Response 2 comes from cache
+  browser/check/age-parse/age-parse-numeric-parameter
+  browser/check/age-parse/age-parse-parameter
+  browser/check/cc-parse/freshness-max-age-space-after-equals
+  browser/check/cc-parse/freshness-max-age-space-before-equals
+  browser/check/cc-request/ccreq-no-store
+  shared/check/age-parse/age-parse-numeric-parameter
+  shared/check/age-parse/age-parse-parameter
+  shared/check/cc-parse/freshness-max-age-space-after-equals
+  shared/check/cc-parse/freshness-max-age-space-before-equals
+  shared/check/cc-request/ccreq-no-store
+  shared/required/cdn-cache-control/cdn-cc-invalid-sh-type-wrong
+
+fail: Assertion: Response 2 does not come from cache
+  browser/check/cc-parse/freshness-max-age-100a
+  browser/check/cc-parse/freshness-max-age-a100
+  browser/check/cc-parse/freshness-max-age-decimal-five
+  browser/check/cc-parse/freshness-max-age-decimal-zero
+  browser/check/cc-parse/freshness-max-age-two-stale-fresh-sameline
+  browser/check/cc-parse/freshness-max-age-two-stale-fresh-sepline
+  browser/check/heuristic/heuristic-delta-10
+  browser/check/heuristic/heuristic-delta-30
+  browser/check/heuristic/heuristic-delta-5
+  browser/check/stale/stale-503
+  browser/check/stale/stale-sie-503
+  browser/check/stale/stale-sie-503-99999999999
+  browser/check/y2038/y2038-stale-if-error-2147483648
+  browser/check/y2038/y2038-stale-if-error-4294967296
+  browser/optimal/cc-response/cc-resp-immutable-fresh
+  browser/optimal/vary/vary-normalise-lang-select
+  shared/check/cc-parse/freshness-max-age-100a
+  shared/check/cc-parse/freshness-max-age-a100
+  shared/check/cc-parse/freshness-max-age-decimal-five
+  shared/check/cc-parse/freshness-max-age-decimal-zero
+  shared/check/cc-parse/freshness-max-age-two-stale-fresh-sameline
+  shared/check/cc-parse/freshness-max-age-two-stale-fresh-sepline
+  shared/check/cdn-cache-control/cdn-max-age-case-insensitive
+  shared/check/heuristic/heuristic-delta-10
+  shared/check/heuristic/heuristic-delta-30
+  shared/check/heuristic/heuristic-delta-5
+  shared/check/stale/stale-503
+  shared/optimal/vary/vary-normalise-lang-select
+
+fail: Assertion: Response 2 header Content-Range is "apetixmbqfujync", not "aqgwmcsiyoeukaq"
+  browser/check/update304/304-etag-update-response-Content-Range
+  shared/check/update304/304-etag-update-response-Content-Range
+
+fail: Assertion: Response 2 header ETag is ""abcdef"", not ""ghijkl""
+  browser/check/update304/304-etag-update-response-ETag
+  shared/check/update304/304-etag-update-response-ETag
+
+fail: Assertion: Response 2 header Set-Cookie is "null", not "a=c"
+  browser/check/update304/304-etag-update-response-Set-Cookie
+  browser/required/headers/headers-store-Set-Cookie
+
+fail: Assertion: Response 2 header Set-Cookie2 is "null", not "a=c"
+  browser/check/update304/304-etag-update-response-Set-Cookie2
+  browser/required/headers/headers-store-Set-Cookie2
+
+fail: Assertion: Response 2 header Template-A is "null", not "1"
+  browser/check/updateHEAD/head-200-retain
+  shared/check/updateHEAD/head-200-retain
+
+fail: Assertion: Response 2 status is 200, not 304
+  shared/check/conditional-inm/conditional-etag-quoted-respond-unquoted
+  shared/check/conditional-inm/conditional-etag-strong-respond-obs-text
+  shared/check/conditional-inm/conditional-etag-unquoted-respond-quoted
+  shared/check/conditional-inm/conditional-etag-unquoted-respond-unquoted
+  shared/check/conditional-inm/conditional-etag-weak-respond-backslash
+  shared/check/conditional-inm/conditional-etag-weak-respond-lowercase
+  shared/check/conditional-inm/conditional-etag-weak-respond-omit-slash
+  shared/optimal/conditional-lm/conditional-lm-fresh-no-lm
+
+fail: Assertion: Response 2 warning header not present.
+  shared/check/stale/stale-warning-become
+  shared/check/stale/stale-warning-stored
+
+fail: Assertion: Response body is "01234", not "234"
+  browser/optimal/partial/partial-store-partial-reuse-partial-absent
+  browser/optimal/partial/partial-store-partial-reuse-partial-byterange
+  shared/optimal/partial/partial-store-partial-reuse-partial-absent
+  shared/optimal/partial/partial-store-partial-reuse-partial-byterange
+
+fail: Setup: Response 2 does not come from cache
+  browser/required/y2038/y2038-age-generated-across-int32-max
+  shared/required/y2038/y2038-age-generated-across-int32-max
+
+fail: Setup: Response 3 does not come from cache
+  browser/check/updateHEAD/head-410-update
+  shared/check/updateHEAD/head-410-update
+
+fail: TypeError: no response
+  browser/check/stale/stale-close
+  browser/check/stale/stale-sie-close
+  browser/check/stale/stale-warning-become
+  browser/check/stale/stale-warning-stored
+  browser/required/stale/stale-close-must-revalidate
+  browser/required/stale/stale-close-no-cache

@@ -13,6 +13,7 @@
 //! of http2jp/hpack-test-case, `structured-fields` those of httpwg/structured-field-tests, and `h2spec` the tests of h2spec. `net-tests given --input
 //! node=<directory> <text> <line>` says what Node gives for such a line.
 
+mod cache;
 mod compare;
 mod h2spec;
 mod hpack;
@@ -64,6 +65,7 @@ fn main() -> ExitCode {
         given(arguments.collect())
     } else {
         return conformance::main(&[
+            &cache::CacheTests::default(),
             &h2spec::H2spec::default(),
             &hpack::Hpack,
             &profiles::Profiles::default(),

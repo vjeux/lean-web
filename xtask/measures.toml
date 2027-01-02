@@ -704,7 +704,7 @@ lean = ["Net.Http", "Net.Profile", "Net.Grammar", "Net.Gen.Grammar"]
 [http.suites]
 "net/structured-fields" = "2,162 cases of the HTTP working group's `structured-field-tests`: 1,607 of reading and 555 of writing"
 "net/hpack" = "47,142 header blocks of `hpack-test-case`, which six programs have written in 14 ways for the same 32 stories, with the fields that each has to give; and our own encoder in six ways for the 3,384 lists of fields of these stories, which our decoder reads again"
-"net/cache-tests" = "480 tests of `cache-tests.fyi`, of which 411 are for the caches of browsers"
+"net/cache-tests" = "480 tests of `cache-tests.fyi`: 387 of them for the caches of browsers and 475 for shared ones, which is 862 runs"
 "net/h2spec" = "204 tests of h2spec, which speaks HTTP/2 wrongly on purpose: 147 of a server and 57 of a client"
 
 [http.comparisons]
