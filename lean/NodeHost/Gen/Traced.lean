@@ -810,7 +810,9 @@ def byPointer_Ptr_Int32 (o : OutsideGiven) := fun a0 a1 => (do note "a function 
 def byPointer_Ptr_Int32_Int32 (o : OutsideGiven) := fun a0 a1 a2 => (do note "a function that others gave"; o.byPointer_Ptr_Int32_Int32 a0 a1 a2)
 def byPointer_Ptr_Int32_Int32_Int32_Int32 (o : OutsideGiven) := fun a0 a1 a2 a3 a4 => (do note "a function that others gave"; o.byPointer_Ptr_Int32_Int32_Int32_Int32 a0 a1 a2 a3 a4)
 def byPointer_Ptr_Int32_Int32_Int32_Ptr_Int32 (o : OutsideGiven) := fun a0 a1 a2 a3 a4 a5 => (do note "a function that others gave"; o.byPointer_Ptr_Int32_Int32_Int32_Ptr_Int32 a0 a1 a2 a3 a4 a5)
+def byPointer_Ptr_Int32_Int32_Ptr_Int32 (o : OutsideGiven) := fun a0 a1 a2 a3 a4 => (do note "a function that others gave"; o.byPointer_Ptr_Int32_Int32_Ptr_Int32 a0 a1 a2 a3 a4)
 def byPointer_Ptr_Int32_Int32_Unit (o : OutsideGiven) := fun a0 a1 a2 a3 => (do note "a function that others gave"; o.byPointer_Ptr_Int32_Int32_Unit a0 a1 a2 a3)
+def byPointer_Ptr_Int32_Int64_Ptr_Int64 (o : OutsideGiven) := fun a0 a1 a2 a3 a4 => (do note "a function that others gave"; o.byPointer_Ptr_Int32_Int64_Ptr_Int64 a0 a1 a2 a3 a4)
 def byPointer_Ptr_Int32_Ptr_Int32 (o : OutsideGiven) := fun a0 a1 a2 a3 => (do note "a function that others gave"; o.byPointer_Ptr_Int32_Ptr_Int32 a0 a1 a2 a3)
 def byPointer_Ptr_Int32_Ptr_Ptr_Unit (o : OutsideGiven) := fun a0 a1 a2 a3 a4 => (do note "a function that others gave"; o.byPointer_Ptr_Int32_Ptr_Ptr_Unit a0 a1 a2 a3 a4)
 def byPointer_Ptr_Int32_Ptr_Unit (o : OutsideGiven) := fun a0 a1 a2 a3 => (do note "a function that others gave"; o.byPointer_Ptr_Int32_Ptr_Unit a0 a1 a2 a3)
@@ -881,6 +883,7 @@ def byPointer_Ptr_Ptr_Unit (o : OutsideGiven) := fun a0 a1 a2 => (do note "a fun
 def byPointer_Ptr_UInt32_UInt32 (o : OutsideGiven) := fun a0 a1 a2 => (do note "a function that others gave"; o.byPointer_Ptr_UInt32_UInt32 a0 a1 a2)
 def byPointer_Ptr_UInt32_UInt32_Ptr_Unit (o : OutsideGiven) := fun a0 a1 a2 a3 a4 => (do note "a function that others gave"; o.byPointer_Ptr_UInt32_UInt32_Ptr_Unit a0 a1 a2 a3 a4)
 def byPointer_Ptr_UInt64_Ptr (o : OutsideGiven) := fun a0 a1 a2 => (do note "a function that others gave"; o.byPointer_Ptr_UInt64_Ptr a0 a1 a2)
+def byPointer_Ptr_UInt64_Ptr_Int32 (o : OutsideGiven) := fun a0 a1 a2 a3 => (do note "a function that others gave"; o.byPointer_Ptr_UInt64_Ptr_Int32 a0 a1 a2 a3)
 def byPointer_Ptr_UInt64_Ptr_Unit (o : OutsideGiven) := fun a0 a1 a2 a3 => (do note "a function that others gave"; o.byPointer_Ptr_UInt64_Ptr_Unit a0 a1 a2 a3)
 def byPointer_Ptr_UInt64_UInt64_UInt64 (o : OutsideGiven) := fun a0 a1 a2 a3 => (do note "a function that others gave"; o.byPointer_Ptr_UInt64_UInt64_UInt64 a0 a1 a2 a3)
 def byPointer_Ptr_UInt64_UInt8_Ptr_UInt64_Unit (o : OutsideGiven) := fun a0 a1 a2 a3 a4 a5 => (do note "a function that others gave"; o.byPointer_Ptr_UInt64_UInt8_Ptr_UInt64_Unit a0 a1 a2 a3 a4 a5)
@@ -909,7 +912,9 @@ def traced.given (o : OutsideGiven) : OutsideGiven where
   byPointer_Ptr_Int32_Int32 := byPointer_Ptr_Int32_Int32 o
   byPointer_Ptr_Int32_Int32_Int32_Int32 := byPointer_Ptr_Int32_Int32_Int32_Int32 o
   byPointer_Ptr_Int32_Int32_Int32_Ptr_Int32 := byPointer_Ptr_Int32_Int32_Int32_Ptr_Int32 o
+  byPointer_Ptr_Int32_Int32_Ptr_Int32 := byPointer_Ptr_Int32_Int32_Ptr_Int32 o
   byPointer_Ptr_Int32_Int32_Unit := byPointer_Ptr_Int32_Int32_Unit o
+  byPointer_Ptr_Int32_Int64_Ptr_Int64 := byPointer_Ptr_Int32_Int64_Ptr_Int64 o
   byPointer_Ptr_Int32_Ptr_Int32 := byPointer_Ptr_Int32_Ptr_Int32 o
   byPointer_Ptr_Int32_Ptr_Ptr_Unit := byPointer_Ptr_Int32_Ptr_Ptr_Unit o
   byPointer_Ptr_Int32_Ptr_Unit := byPointer_Ptr_Int32_Ptr_Unit o
@@ -980,6 +985,7 @@ def traced.given (o : OutsideGiven) : OutsideGiven where
   byPointer_Ptr_UInt32_UInt32 := byPointer_Ptr_UInt32_UInt32 o
   byPointer_Ptr_UInt32_UInt32_Ptr_Unit := byPointer_Ptr_UInt32_UInt32_Ptr_Unit o
   byPointer_Ptr_UInt64_Ptr := byPointer_Ptr_UInt64_Ptr o
+  byPointer_Ptr_UInt64_Ptr_Int32 := byPointer_Ptr_UInt64_Ptr_Int32 o
   byPointer_Ptr_UInt64_Ptr_Unit := byPointer_Ptr_UInt64_Ptr_Unit o
   byPointer_Ptr_UInt64_UInt64_UInt64 := byPointer_Ptr_UInt64_UInt64_UInt64 o
   byPointer_Ptr_UInt64_UInt8_Ptr_UInt64_Unit := byPointer_Ptr_UInt64_UInt8_Ptr_UInt64_Unit o

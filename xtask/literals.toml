@@ -368,8 +368,14 @@
 "4943435f50524f46494c4500" = "T.872 §6.5.2: ICC_PROFILE in ASCII with a zero behind it"
 "8040201008040201" = "FIPS 204, algorithm 41: how far apart the numbers are that each layer of NTT joins, half as far as in the one before it"
 
+# A file of ours with what a program gives to who asks it: for the library in a directory, and with the test that asks the program again.
+[answers."spec-data/openssl/3.5.10/names.txt"]
+library = "lean/NodeHost/"
+test = "the_release_says_this_of_openssl"
+why = "the names, numbers and texts that the OpenSSL in the pinned Node says of itself, asked by its public functions (`crates/node-source/tests/openssl/names.cc`)"
+
 [suites.brotli]
-modules = ["lean/NodeProgram/Gen/Variables*.lean", "subprojects/compression/lean/Compression/Encoders/Given.lean", "subprojects/compression/lean/Compression/Run/Main.lean", "subprojects/net/lean/Net/Gen/Tls/Tls.lean"]
+modules = ["lean/NodeHost/Gen/OpensslNames.lean", "lean/NodeProgram/Gen/Variables*.lean", "subprojects/compression/lean/Compression/Encoders/Given.lean", "subprojects/compression/lean/Compression/Run/Main.lean", "subprojects/net/lean/Net/Gen/Tls/Tls.lean"]
 why = "the name of an algorithm for certificates (RFC 8879 §3), and the name of a format in the requests of `lean-web-compression` and of the Compression Standard (spec 062); and of a library in `process.versions`, by Node's `node_metadata.h`"
 
 [suites.cldr]
@@ -405,5 +411,5 @@ modules = ["lean/Node/Gen/Bindings/Constants.lean", "lean/NodeProgram/Gen/Variab
 why = "the name of an algorithm for certificates (RFC 8879 §3), the name of a format in the same requests (RFC 1950), and of the constants of it that Node has; and of a library in `process.versions`, by Node's `node_metadata.h`"
 
 [suites.zstd]
-modules = ["lean/NodeProgram/Gen/Variables*.lean", "subprojects/compression/lean/Compression/Coding.lean", "subprojects/compression/lean/Compression/Gen/Zstd/Coding.lean", "subprojects/compression/lean/Compression/Run/Main.lean", "subprojects/net/lean/Net/Gen/Tls/Tls.lean"]
+modules = ["lean/NodeHost/Gen/OpensslNames.lean", "lean/NodeProgram/Gen/Variables*.lean", "subprojects/compression/lean/Compression/Coding.lean", "subprojects/compression/lean/Compression/Gen/Zstd/Coding.lean", "subprojects/compression/lean/Compression/Run/Main.lean", "subprojects/net/lean/Net/Gen/Tls/Tls.lean"]
 why = "the name of a content coding of HTTP (RFC 9659 §5.1), of an algorithm for certificates (RFC 8879 §3), of a format in the same requests (RFC 8878), and of a library in `process.versions`, by Node's `node_metadata.h`"

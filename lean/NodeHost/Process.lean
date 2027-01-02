@@ -23,18 +23,14 @@ def outsideOf (P : Machine.Program) : Outside :=
 where
   /-- Calls back, one in the other: `uv_once` calls a function of Node's, which calls OpenSSL, which calls Node again. One that is too deep never ends, as with the calls that the program makes itself (`NodeProgram.Gen.deep`). -/
   deep [Runner] : Nat → Thunk Asked
-    | 0 => Thunk.pure
-      { run := fun _ => Node.Cpp.stop .forever, finish := fun _ _ => Node.Cpp.stop .forever, choose := fun _ _ => Node.Cpp.stop .forever
-        compare := fun _ _ _ => Node.Cpp.stop .forever, taskRunner := fun _ _ _ => Node.Cpp.stop .forever }
-    | n + 1 => Thunk.mk fun _ =>
-      let below := deep n
-      let through := Thunk.mk fun _ => NodeProgram.Gen.through (outside below.get)
-      { run := fun f s => through.get.byPointer__Unit f s
-        finish := fun f p s => through.get.byPointer_Ptr_Unit f p s
-        choose := fun f a s => through.get.byPointer_Ptr_Int32 f a s
-        compare := fun f a b s => through.get.byPointer_Ptr_Ptr_Int32 f a b s
-        taskRunner := fun result platform isolate s =>
-          through.get.virtual_ZN2v88Platform23GetForegroundTaskRunnerEPNS_7IsolateENS_12TaskPriorityE result platform isolate (2 : UInt8) s }
+    | 0 => Thunk.pure (.all (Node.Cpp.stop .forever))
+    | n + 1 => Thunk.mk fun _ => .later (Thunk.mk fun _ =>
+      let through := NodeProgram.Gen.through (outside (deep n).get)
+      { run := through.byPointer__Unit, finish := through.byPointer_Ptr_Unit, choose := through.byPointer_Ptr_Int32, compare := through.byPointer_Ptr_Ptr_Int32, each := through.byPointer_Ptr_Ptr_Unit
+        eachByName := through.byPointer_Ptr_Ptr_Ptr_Ptr_Unit, line := through.byPointer_Ptr_UInt64_Ptr_Int32, bytes := through.byPointer_Ptr_Ptr_Int32_Int32
+        control := through.byPointer_Ptr_Int32_Int64_Ptr_Int64, password := through.byPointer_Ptr_Int32_Int32_Ptr_Int32
+        taskRunner := fun result platform isolate =>
+          through.virtual_ZN2v88Platform23GetForegroundTaskRunnerEPNS_7IsolateENS_12TaskPriorityE result platform isolate (2 : UInt8) })
   mostCallsBack : Nat := 1099511627776
 
 /-- `main`, with the arguments that the process has, and before it what begins then. The texts of the arguments stand one behind the other in one piece of memory, as Linux puts them (proc_pid_cmdline(5)). -/

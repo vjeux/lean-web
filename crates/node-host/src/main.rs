@@ -8,6 +8,7 @@ use std::process::ExitCode;
 use anyhow::{Context, Result, bail};
 
 mod lean;
+mod openssl;
 mod operations;
 mod pieces;
 mod stops;
@@ -51,6 +52,7 @@ fn run(args: &[String]) -> Result<bool> {
     let by_hand = OTHERS.iter().map(|path| read(path)).collect::<Result<Vec<_>>>()?.concat();
     files.insert("Stops.lean".to_string(), stops::module(&others, &by_hand)?);
     files.insert("Traced.lean".to_string(), traced::module(&list)?);
+    files.extend(openssl::modules(&read(openssl::SAID)?)?);
     match args[..] {
         ["gen"] => {
             println!("node-host: {}", generated::write(Path::new(DIRECTORY), &files)?);

@@ -28,7 +28,7 @@ use std::process::ExitCode;
 use anyhow::{Context, Result, bail};
 use node_source::clang::Clang;
 use node_source::list::List;
-use node_source::{clang, compared, config, functions, js, kept, lean, libraries, tree, units};
+use node_source::{clang, compared, config, functions, js, kept, lean, libraries, said, tree, units};
 use versions::Versions;
 
 /// Small functions of C++, each for one form of the language, with calls of them.
@@ -40,6 +40,9 @@ const JOINED: &str = "crates/node-source/tests/joined";
 /// Calls of V8 in an addon, and the same calls in Lean with the lines that the addon prints.
 #[cfg(test)]
 const API: [&str; 2] = ["crates/node-source/tests/api.cc", "lean/NodeHost/ApiTest.lean"];
+
+/// What the OpenSSL of the pinned Node says of itself: its names, its numbers and its texts.
+const NAMES: &str = "spec-data/openssl/3.5.10/names.txt";
 
 /// Calls of `std::filesystem` in a program, and the same calls in Lean with the lines that the program prints.
 #[cfg(test)]
@@ -102,6 +105,15 @@ fn run(args: &[String]) -> Result<bool> {
             Ok(true)
         }
         ["gen", "--check"] => generated::is_right(Path::new(lean::DIRECTORY), &modules(&list()?, &clang()?)?),
+        // What the OpenSSL of the release says of itself, and what it answers to the calls of `tests/openssl`, as tests in Lean.
+        ["openssl"] => {
+            let (clang, node) = (clang()?, set.directory("node")?);
+            let names = said::of_release(&clang, &node, said::NAMES)?;
+            std::fs::write(NAMES, &names).with_context(|| format!("writing {NAMES}"))?;
+            println!("{NAMES}: {} lines", names.lines().count());
+            println!("{}", generated::write(Path::new(said::TESTS), &said::tests(&clang, &node)?)?);
+            Ok(true)
+        }
         // The files of `tests/forms` as tests in Lean.
         ["forms"] => {
             let clang = clang()?;
@@ -192,12 +204,6 @@ mod tests {
 
     use super::*;
 
-    /// The pinned program.
-    fn program(node: &Path) -> PathBuf {
-        let release = std::fs::read_dir(node.join("release")).unwrap();
-        release.map(|entry| entry.unwrap().path().join("bin/node")).find(|path| path.is_file()).unwrap()
-    }
-
     /// Go to where the program runs, from which it reads and names its files. The tests run beside each other in one process, which has one such directory: each goes there, by its whole name.
     fn go_to_the_root() {
         std::env::set_current_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")).unwrap();
@@ -259,7 +265,10 @@ mod tests {
         let Some((source, node)) = inputs() else { return };
         let list = List::read(&source).unwrap();
         assert!(list.bindings.bindings.len() > 60 && units::items(&list).len() > 1400);
-        assert_eq!(compare::differences(&list, &program(&node)).unwrap(), Vec::<String>::new());
+        assert_eq!(
+            compare::differences(&list, &said::program(&node).unwrap()).unwrap(),
+            Vec::<String>::new()
+        );
     }
 
     /// spec 021 FR25: the small functions of `tests/forms` are in Lean as clang's tree has them now, and there each call is held to the answer of the compiled program.
@@ -288,25 +297,52 @@ mod tests {
     /// spec 021 FR26: V8's functions give C++ in the pinned program what the same calls are held to in Lean (`NodeHost.ApiTest`).
     #[test]
     fn the_release_gives_these_lines() {
-        let Some((source, node)) = inputs() else { return };
+        let Some(said) = with_the_release("api", |clang, node| said::of_release(clang, node, API[0])) else {
+            return;
+        };
+        let lines: Vec<String> = said.lines().map(|line| format!("  {line:?}")).collect();
+        let wanted = format!("def wanted : List String := [\n{}]\n", lines.join(",\n"));
+        assert!(lines.len() > 20 && std::fs::read_to_string(API[1]).unwrap().contains(&wanted), "{wanted}");
+    }
+
+    /// What is made with the compiler and the release, when both are there. `name` is for what it writes meanwhile.
+    fn with_the_release<T>(name: &str, make: impl FnOnce(&Clang, &Path) -> Result<T>) -> Option<T> {
+        let (source, node) = inputs()?;
         let set = Versions::load(Path::new(".")).unwrap();
         let Some(package) = set.set("latest").unwrap().if_there(clang::PACKAGE).unwrap() else {
             eprintln!("not run: `zig` has not been fetched");
-            return;
+            return None;
         };
-        let scratch = std::env::temp_dir().join(format!("node-source-api-{}", std::process::id()));
-        let clang = Clang::new(&package, &source, &scratch).unwrap();
-        let program = program(&node);
-        let headers = program.parent().unwrap().join("../include/node");
-        let addon = clang.addon(Path::new(API[0]), &headers).unwrap();
-        let script = format!("require({:?}).run()", addon.display().to_string());
-        let output = std::process::Command::new(&program).args(["-e", &script]).output().unwrap();
+        let scratch = std::env::temp_dir().join(format!("node-source-{name}-{}", std::process::id()));
+        let made = Clang::new(&package, &source, &scratch).and_then(|clang| make(&clang, &node));
         std::fs::remove_dir_all(&scratch).ok();
-        assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
-        let lines: Vec<String> =
-            String::from_utf8(output.stdout).unwrap().lines().map(|line| format!("  {line:?}")).collect();
-        let wanted = format!("def wanted : List String := [\n{}]\n", lines.join(",\n"));
-        assert!(lines.len() > 20 && std::fs::read_to_string(API[1]).unwrap().contains(&wanted), "{wanted}");
+        Some(made.unwrap())
+    }
+
+    /// spec 021 FR25: the names, the numbers and the texts of OpenSSL that we have are those that the release gives.
+    #[test]
+    fn the_release_says_this_of_openssl() {
+        let said = with_the_release("names", |clang, node| said::of_release(clang, node, said::NAMES));
+        let Some(said) = said else { return };
+        assert!(said.lines().count() > 3000);
+        let ours = std::fs::read_to_string(NAMES).unwrap();
+        for (ours, theirs) in ours.lines().zip(said.lines()) {
+            assert_eq!(ours, theirs);
+        }
+        assert_eq!(ours.lines().count(), said.lines().count());
+    }
+
+    /// spec 021 FR25: what OpenSSL answers in the release is what the same calls are held to in Lean, which is made from the same file (`NodeHost.Calls`).
+    #[test]
+    fn the_release_answers_these_calls() {
+        let Some(files) = with_the_release("calls", said::tests) else { return };
+        // And nothing of the machine that it was made on: another one has to write the same.
+        let here = std::env::current_dir().unwrap().canonicalize().unwrap().display().to_string();
+        for (file, text) in &files {
+            assert!(!text.contains(&here), "{file} says where the checkout is");
+        }
+        let wrong = generated::check(Path::new(said::TESTS), &files).unwrap();
+        assert_eq!(wrong, Vec::<String>::new(), "`cargo run -p node-source -- openssl` writes them");
     }
 
     /// spec 021 FR25: `std::filesystem` of GNU's library gives what the same calls are held to in Lean (`NodeHost.FilesystemTest`), with the system's own compiler, for the pinned one has another library.
@@ -386,7 +422,7 @@ mod tests {
         let Some((source, node)) = inputs() else { return };
         let list = List::read(&source).unwrap();
         assert!(units::items(&list).iter().filter(|i| i.receiver.is_some()).count() > 600);
-        assert_eq!(compare::receivers(&list, &program(&node)).unwrap(), Vec::<String>::new());
+        assert_eq!(compare::receivers(&list, &said::program(&node).unwrap()).unwrap(), Vec::<String>::new());
     }
 
     /// What `lib/` asks for and the release has not, where `undefined` is the answer that it gets.

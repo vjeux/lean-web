@@ -5,8 +5,10 @@ import NodeProgram.Gen.LibraryUtilityInPlaceHeader
 import NodeProgram.Gen.Decided5
 import NodeProgram.Gen.SrcNodeHttp2Header
 import NodeProgram.Gen.SrcNodeEnvVar2
+import NodeProgram.Gen.SrcCryptoCryptoUtil
 import NodeProgram.Gen.SrcNodeIpcSerdes
 import NodeProgram.Gen.SrcStreamBaseHeader
+import NodeProgram.Gen.DepsNcryptoNcrypto9
 import NodeProgram.Gen.Decided11
 import NodeProgram.Gen.SrcNodeIpcSerdes2
 import NodeProgram.Gen.SrcNodeSerdes2
@@ -17,6 +19,7 @@ import NodeProgram.Gen.SrcCaresWrapHeader2
 import NodeProgram.Gen.SrcNodeMessaging2
 import NodeProgram.Gen.SrcNodeFile7
 import NodeProgram.Gen.SrcNodeMessagingHeader2
+import NodeProgram.Gen.DepsNcryptoNcrypto12
 import NodeProgram.Gen.LibraryUtilityPairHeader8
 import NodeProgram.Gen.SrcEnv6
 import NodeProgram.Gen.SrcNodePlatform7
@@ -564,6 +567,22 @@ def called.virtual_ZNK4node7KVStore5CloneEPN2v87IsolateE (outside : Outside) (th
   if t0 == Ptr.code 2831 || t0 == Ptr.code 2832 then
     return (← node.KVStore.Clone outside through result object a0)
   undefined "a virtual function of an object that has none"
+
+/-- `a call through a pointer`, made here -/
+def called.byPointer_Ptr_Int32_Int32_Ptr_Int32 (outside : Outside) (f : Ptr) (a0 : Ptr) (a1 : Int32) (a2 : Int32) (a3 : Ptr) : M Int32 := do
+  if f == Ptr.code 21 then
+    return (← ncrypto.unnamed.StorePasswordCallback a0 a1 a2 a3)
+  if f == Ptr.code 22 then
+    return (← ncrypto.PasswordCallback a0 a1 a2 a3)
+  if f == Ptr.code 25 then
+    return (← ncrypto.NoPasswordCallback a0 a1 a2 a3)
+  if f == Ptr.code 284 then
+    return (← node.crypto.NoPasswordCallback a0 a1 a2 a3)
+  if f == Ptr.code 488 then
+    return (← node.crypto.PasswordCallback a0 a1 a2 a3)
+  if f == Ptr.null then
+    undefined "a call of null"
+  return (← outside.given.byPointer_Ptr_Int32_Int32_Ptr_Int32 f a0 a1 a2 a3)
 
 /-- `a call through a pointer`, made here -/
 def called.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : UInt32) (a3 : UInt32) : M UInt32 := do

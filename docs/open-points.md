@@ -1300,6 +1300,23 @@ What the pages of the Linux manual leave to the machine, for the calls that Node
 |---|---|---|---|
 | getifaddrs(3), which networks there are | Nothing | The loopback and its own ones | The loopback alone, with 127.0.0.1 and ::1: a run has no other network |
 
+## OpenSSL's functions
+
+What the pages of OpenSSL's manual leave open for the functions that Node's own C++ calls (spec 021 FR25, DEC-15), and what the OpenSSL 3.5.10 in Node 26.15.1 answers when the same calls run as an addon (`crates/node-source/tests/openssl/`).
+
+| Where | What the page says | What OpenSSL does | Here |
+|---|---|---|---|
+| ERR_put_error(3), how many errors a queue keeps | Nothing | 15, and the earliest goes when one more comes | The same (`Openssl.room`) |
+| ERR_error_string(3), a text that there is no room for | It is cut | It gives the numbers alone, `err:308010c:6:0:8010c`, and cuts that | The same (`Openssl.whole`) |
+| ERR_error_string(3), a reason that has no text | Nothing | `reason(2)`, without the bits that say it is one of all parts | The same |
+| EVP_DigestInit(3), bytes for a context whose last beginning has failed | This “can lead to undefined behavior” | The process ends | The run stops as `undefined` (`Digests.goingOn`) |
+| EVP_DigestInit(3), a digest that is asked for its end twice, or that gets bytes after it | Nothing | It refuses, with the reasons `final error` and `update error` | The same |
+| EVP_DigestInit(3), another length than a digest's own | That is what the functions with a length of their own are for | A shorter one is refused by those over blocks, SHA-3 gives the whole digest, and BLAKE2 refuses it with an error of the provider | The same (`Digests.finalOf`) |
+| provider(7), in which order a library goes through the algorithms of a kind | “unspecified” is which of several it takes, and of the order nothing | By numbers that names have from the first question for them on | The same (`Openssl.inOrder`), so that lists and the text of an error are the release's |
+| OPENSSL_malloc(3), no bytes | Nothing | Null | The same |
+| BIO_read(3), a BIO that is not ready yet | “-1 on other errors” | The reason `uninitialized`, and no function of its kind is called | The same (`Bio.write`) |
+| BIO_s_file(3), which errors a file has that can't be opened | “NULL if an error occurred” | Two: the system's, with the text `calling fopen(path, mode)`, and then `no such file` for ENOENT and ENXIO, and `system lib` for all others | The same (`Bio.newFile`) |
+
 ## V8's API
 
 What the comments in V8's headers leave open for the functions that Node's own C++ calls (spec 021 FR26), and what V8 14.6, as in Node 26.15.1, does by its source.

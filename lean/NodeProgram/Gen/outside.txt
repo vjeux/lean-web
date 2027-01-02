@@ -381,7 +381,9 @@ given	byPointer_Ptr_Int32	a function that others gave		Ptr Ptr	Int32
 given	byPointer_Ptr_Int32_Int32	a function that others gave		Ptr Ptr Int32	Int32
 given	byPointer_Ptr_Int32_Int32_Int32_Int32	a function that others gave		Ptr Ptr Int32 Int32 Int32	Int32
 given	byPointer_Ptr_Int32_Int32_Int32_Ptr_Int32	a function that others gave		Ptr Ptr Int32 Int32 Int32 Ptr	Int32
+given	byPointer_Ptr_Int32_Int32_Ptr_Int32	a function that others gave		Ptr Ptr Int32 Int32 Ptr	Int32
 given	byPointer_Ptr_Int32_Int32_Unit	a function that others gave		Ptr Ptr Int32 Int32	Unit
+given	byPointer_Ptr_Int32_Int64_Ptr_Int64	a function that others gave		Ptr Ptr Int32 Int64 Ptr	Int64
 given	byPointer_Ptr_Int32_Ptr_Int32	a function that others gave		Ptr Ptr Int32 Ptr	Int32
 given	byPointer_Ptr_Int32_Ptr_Ptr_Unit	a function that others gave		Ptr Ptr Int32 Ptr Ptr	Unit
 given	byPointer_Ptr_Int32_Ptr_Unit	a function that others gave		Ptr Ptr Int32 Ptr	Unit
@@ -452,6 +454,7 @@ given	byPointer_Ptr_Ptr_Unit	a function that others gave		Ptr Ptr Ptr	Unit
 given	byPointer_Ptr_UInt32_UInt32	a function that others gave		Ptr Ptr UInt32	UInt32
 given	byPointer_Ptr_UInt32_UInt32_Ptr_Unit	a function that others gave		Ptr Ptr UInt32 UInt32 Ptr	Unit
 given	byPointer_Ptr_UInt64_Ptr	a function that others gave		Ptr Ptr UInt64	Ptr
+given	byPointer_Ptr_UInt64_Ptr_Int32	a function that others gave		Ptr Ptr UInt64 Ptr	Int32
 given	byPointer_Ptr_UInt64_Ptr_Unit	a function that others gave		Ptr Ptr UInt64 Ptr	Unit
 given	byPointer_Ptr_UInt64_UInt64_UInt64	a function that others gave		Ptr Ptr UInt64 UInt64	UInt64
 given	byPointer_Ptr_UInt64_UInt8_Ptr_UInt64_Unit	a function that others gave		Ptr Ptr UInt64 UInt8 Ptr UInt64	Unit

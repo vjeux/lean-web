@@ -1032,13 +1032,22 @@ impl Whole {
         Ok(self.parts(name_of, LONGEST)?.into_iter().map(of_a_module).collect())
     }
 
-    /// All of it as the text of one module behind its `namespace`, with calls and what they have to give, for tests.
+    /// All of it as the text of one module behind its `namespace`, for tests.
+    pub fn text(self) -> Result<String> {
+        let parts = self.parts(|_| String::new(), usize::MAX)?;
+        Ok(parts.into_iter().map(|m| m.text.trim_end().to_string() + "\n\n").collect())
+    }
+
+    /// The same with calls and what they have to give.
     pub fn in_one(self, calls: &str) -> Result<String> {
         let calls = self.calls(calls)?;
-        let parts = self.parts(|_| String::new(), usize::MAX)?;
-        let mut out: String = parts.into_iter().map(|m| m.text.trim_end().to_string() + "\n\n").collect();
-        out += &calls;
-        Ok(out)
+        Ok(self.text()? + &calls)
+    }
+
+    /// The call of a function without parameters, by the linker's name of it, where `outside` and `through` are there.
+    pub fn call(&self, linked: &str) -> Option<String> {
+        let own = self.names.get(linked)?;
+        Some(format!("{own}{}", lean::asking(&self.functions).given(own)))
     }
 
     /// What the modules have, each behind those that it imports.

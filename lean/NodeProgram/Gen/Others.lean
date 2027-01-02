@@ -797,7 +797,11 @@ structure OutsideGiven where
   /-- `a function that others gave` -/
   byPointer_Ptr_Int32_Int32_Int32_Ptr_Int32 : Ptr → Ptr → Int32 → Int32 → Int32 → Ptr → M Int32
   /-- `a function that others gave` -/
+  byPointer_Ptr_Int32_Int32_Ptr_Int32 : Ptr → Ptr → Int32 → Int32 → Ptr → M Int32
+  /-- `a function that others gave` -/
   byPointer_Ptr_Int32_Int32_Unit : Ptr → Ptr → Int32 → Int32 → M Unit
+  /-- `a function that others gave` -/
+  byPointer_Ptr_Int32_Int64_Ptr_Int64 : Ptr → Ptr → Int32 → Int64 → Ptr → M Int64
   /-- `a function that others gave` -/
   byPointer_Ptr_Int32_Ptr_Int32 : Ptr → Ptr → Int32 → Ptr → M Int32
   /-- `a function that others gave` -/
@@ -938,6 +942,8 @@ structure OutsideGiven where
   byPointer_Ptr_UInt32_UInt32_Ptr_Unit : Ptr → Ptr → UInt32 → UInt32 → Ptr → M Unit
   /-- `a function that others gave` -/
   byPointer_Ptr_UInt64_Ptr : Ptr → Ptr → UInt64 → M Ptr
+  /-- `a function that others gave` -/
+  byPointer_Ptr_UInt64_Ptr_Int32 : Ptr → Ptr → UInt64 → Ptr → M Int32
   /-- `a function that others gave` -/
   byPointer_Ptr_UInt64_Ptr_Unit : Ptr → Ptr → UInt64 → Ptr → M Unit
   /-- `a function that others gave` -/
@@ -5028,7 +5034,9 @@ structure Through where
   byPointer_Ptr_Int32_Int32 : Ptr → Ptr → Int32 → M Int32
   byPointer_Ptr_Int32_Int32_Int32_Int32 : Ptr → Ptr → Int32 → Int32 → Int32 → M Int32
   byPointer_Ptr_Int32_Int32_Int32_Ptr_Int32 : Ptr → Ptr → Int32 → Int32 → Int32 → Ptr → M Int32
+  byPointer_Ptr_Int32_Int32_Ptr_Int32 : Ptr → Ptr → Int32 → Int32 → Ptr → M Int32
   byPointer_Ptr_Int32_Int32_Unit : Ptr → Ptr → Int32 → Int32 → M Unit
+  byPointer_Ptr_Int32_Int64_Ptr_Int64 : Ptr → Ptr → Int32 → Int64 → Ptr → M Int64
   byPointer_Ptr_Int32_Ptr_Int32 : Ptr → Ptr → Int32 → Ptr → M Int32
   byPointer_Ptr_Int32_Ptr_Ptr_Unit : Ptr → Ptr → Int32 → Ptr → Ptr → M Unit
   byPointer_Ptr_Int32_Ptr_Unit : Ptr → Ptr → Int32 → Ptr → M Unit
@@ -5099,6 +5107,7 @@ structure Through where
   byPointer_Ptr_UInt32_UInt32 : Ptr → Ptr → UInt32 → M UInt32
   byPointer_Ptr_UInt32_UInt32_Ptr_Unit : Ptr → Ptr → UInt32 → UInt32 → Ptr → M Unit
   byPointer_Ptr_UInt64_Ptr : Ptr → Ptr → UInt64 → M Ptr
+  byPointer_Ptr_UInt64_Ptr_Int32 : Ptr → Ptr → UInt64 → Ptr → M Int32
   byPointer_Ptr_UInt64_Ptr_Unit : Ptr → Ptr → UInt64 → Ptr → M Unit
   byPointer_Ptr_UInt64_UInt64_UInt64 : Ptr → Ptr → UInt64 → UInt64 → M UInt64
   byPointer_Ptr_UInt64_UInt8_Ptr_UInt64_Unit : Ptr → Ptr → UInt64 → UInt8 → Ptr → UInt64 → M Unit

@@ -3,6 +3,7 @@ import EcmaEngine.Model
 import EcmaEngine.Profile
 import Node.Cpp.Number
 import NodeHost.Files
+import NodeHost.Openssl.Types
 
 /-!
 # What is around Node's C++
@@ -80,8 +81,7 @@ structure Kernel where
   /-- The object that V8 asks for its threads (`v8::Platform`), and for each isolate the `std::shared_ptr` to the one that runs its tasks. -/
   platform : Node.Cpp.Ptr := .null
   taskRunners : List (Node.Cpp.Ptr × Node.Cpp.Ptr) := []
-  /-- What the program has told OpenSSL's provider, each setting with its value, the last one first. -/
-  providerSettings : List (String × String) := []
+  openssl : Openssl.Library := {}
   /-- V8's heaps for objects of C++, and for each class of such an object, from the number 1 on, the function that ends one. -/
   heaps : List CppHeap := []
   classes : List Node.Cpp.Ptr := []
@@ -107,6 +107,8 @@ structure Inner where
   /-- The isolates that the thread has entered, the last one first, and how many there are. -/
   isolates : List Node.Cpp.Ptr := []
   isolateCount : Nat := 0
+  /-- The errors of OpenSSL in the thread, the earliest first. -/
+  errors : List Openssl.Fault := []
   kernel : Kernel
 
 /-- The answer to a question, with the memory and the world that there were then, and which of the calls of the function it was. -/

@@ -3,6 +3,7 @@ import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
 import NodeProgram.Gen.Decided2
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader
 import NodeProgram.Gen.SrcAsyncWrap
+import NodeProgram.Gen.SrcNode
 import NodeProgram.Gen.DepsUvSrcUnixUdp
 import NodeProgram.Gen.DepsUvSrcUnixSignal
 import NodeProgram.Gen.SrcNodeInternalsHeader
@@ -1394,6 +1395,16 @@ def called.byPointer_Ptr_UInt64_Ptr (outside : Outside) (through : Through) (f :
   if f == Ptr.null then
     undefined "a call of null"
   return (← outside.given.byPointer_Ptr_UInt64_Ptr f a0 a1)
+
+/-- `a call through a pointer`, made here -/
+def called.byPointer_Ptr_UInt64_Ptr_Int32 (outside : Outside) (f : Ptr) (a0 : Ptr) (a1 : UInt64) (a2 : Ptr) : M Int32 := do
+  if f == Ptr.code 482 then
+    return (← unnamed.GetBIOError.invoke a0 a1 a2)
+  if f == Ptr.code 844 then
+    return (← InitializeOncePerProcessInternal.operatorCall.invoke a0 a1 a2)
+  if f == Ptr.null then
+    undefined "a call of null"
+  return (← outside.given.byPointer_Ptr_UInt64_Ptr_Int32 f a0 a1 a2)
 
 /-- `a call through a pointer`, made here -/
 def called.byPointer_Ptr_UInt64_UInt8_Ptr_UInt64_Unit (outside : Outside) (f : Ptr) (a0 : Ptr) (a1 : UInt64) (a2 : UInt8) (a3 : Ptr) (a4 : UInt64) : M Unit := do

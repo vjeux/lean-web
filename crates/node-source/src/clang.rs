@@ -34,6 +34,12 @@ fn from_beside(file: &str) -> String {
     format!("../{file}")
 }
 
+/// A path by its whole name: clang runs in another directory than we do.
+fn whole(path: &Path) -> Result<String> {
+    let path = path.canonicalize().with_context(|| format!("no {}", path.display()))?;
+    Ok(path.display().to_string())
+}
+
 /// What clang writes, as it comes. A tree of 2 GB has no place in memory, and whoever reads it sees at its end whether clang has read the file.
 pub struct Written {
     child: Child,
@@ -225,29 +231,45 @@ impl Clang {
         args.extend(OF_LIBCXX.iter().map(|define| format!("-D{define}")));
         args.extend(self.headers());
         args.extend(["-x", "c++", "-std=c++20", "-fno-exceptions", "-fno-rtti"].map(str::to_string));
+        // What `__FILE__` says is the same wherever the checkout is.
+        if let Ok(here) = std::env::current_dir().and_then(|here| here.canonicalize()) {
+            args.push(format!("-fmacro-prefix-map={}/=", here.display()));
+        }
         args
     }
 
     /// The tree of a file of our own in C++, which includes nothing but the headers of the package.
     pub fn tree_of_own(&self, file: &Path) -> Result<Written> {
+        self.tree_with(file, None)
+    }
+
+    /// The same for one that includes the headers of a release, too.
+    pub fn tree_of_ours(&self, file: &Path, headers: &Path) -> Result<Written> {
+        self.tree_with(file, Some(headers))
+    }
+
+    fn tree_with(&self, file: &Path, headers: Option<&Path>) -> Result<Written> {
         let mut args = self.of_own();
         args.extend(["-w", "-fsyntax-only", "-Xclang", "-ast-dump=json"].map(str::to_string));
-        let place = file.canonicalize().with_context(|| format!("no {}", file.display()))?;
-        args.push(place.display().to_string());
+        if let Some(headers) = headers {
+            args.push(format!("-I{}", whole(headers)?));
+        }
+        args.push(whole(file)?);
         self.start(&args).with_context(|| format!("the tree of {}", file.display()))
     }
 
-    /// An addon for the pinned program, from a file of our own and the headers that a release brings: where it is, for `require`.
-    pub fn addon(&self, file: &Path, headers: &Path) -> Result<PathBuf> {
-        let name = file.file_stem().context("the name of an addon")?.to_string_lossy().into_owned();
+    /// An addon for the pinned program, from a file of our own and the headers that a release brings: where it is, for `require`. `calls` is another file that this one includes by the name `CALLS`, and then the addon is
+    /// called like that one.
+    pub fn addon(&self, file: &Path, calls: Option<&Path>, headers: &Path) -> Result<PathBuf> {
+        let name = calls.unwrap_or(file).file_stem().context("the name of an addon")?;
+        let name = name.to_string_lossy().into_owned();
         let (object, addon) = (self.out.join(format!("{name}.o")), self.out.join(format!("{name}.node")));
-        let whole = |path: &Path| -> Result<String> {
-            let path = path.canonicalize().with_context(|| format!("no {}", path.display()))?;
-            Ok(path.display().to_string())
-        };
         let mut args = self.of_own();
         args.extend(["-O1", "-fPIC", "-DBUILDING_NODE_EXTENSION"].map(str::to_string));
         args.extend([format!("-DNODE_GYP_MODULE_NAME={name}"), format!("-I{}", whole(headers)?)]);
+        if let Some(calls) = calls {
+            args.push(format!("-DCALLS={:?}", whole(calls)?));
+        }
         args.extend(["-c".to_string(), "-o".to_string(), object.display().to_string(), whole(file)?]);
         self.run(&args).with_context(|| format!("compiling {}", file.display()))?;
         let args = ["-shared", "-o", &addon.display().to_string(), &object.display().to_string()]

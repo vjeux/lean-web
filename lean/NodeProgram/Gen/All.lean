@@ -1422,7 +1422,9 @@ def never : Through where
   byPointer_Ptr_Int32_Int32 _ _ _ := stop .forever
   byPointer_Ptr_Int32_Int32_Int32_Int32 _ _ _ _ _ := stop .forever
   byPointer_Ptr_Int32_Int32_Int32_Ptr_Int32 _ _ _ _ _ _ := stop .forever
+  byPointer_Ptr_Int32_Int32_Ptr_Int32 _ _ _ _ _ := stop .forever
   byPointer_Ptr_Int32_Int32_Unit _ _ _ _ := stop .forever
+  byPointer_Ptr_Int32_Int64_Ptr_Int64 _ _ _ _ _ := stop .forever
   byPointer_Ptr_Int32_Ptr_Int32 _ _ _ _ := stop .forever
   byPointer_Ptr_Int32_Ptr_Ptr_Unit _ _ _ _ _ := stop .forever
   byPointer_Ptr_Int32_Ptr_Unit _ _ _ _ := stop .forever
@@ -1493,6 +1495,7 @@ def never : Through where
   byPointer_Ptr_UInt32_UInt32 _ _ _ := stop .forever
   byPointer_Ptr_UInt32_UInt32_Ptr_Unit _ _ _ _ _ := stop .forever
   byPointer_Ptr_UInt64_Ptr _ _ _ := stop .forever
+  byPointer_Ptr_UInt64_Ptr_Int32 _ _ _ _ := stop .forever
   byPointer_Ptr_UInt64_Ptr_Unit _ _ _ _ := stop .forever
   byPointer_Ptr_UInt64_UInt64_UInt64 _ _ _ _ := stop .forever
   byPointer_Ptr_UInt64_UInt8_Ptr_UInt64_Unit _ _ _ _ _ _ := stop .forever
@@ -2219,7 +2222,9 @@ def decided (outside : Outside) (through : Thunk Through) : Through where
   byPointer_Ptr_Int32_Int32 a0 a1 a2 := called.byPointer_Ptr_Int32_Int32 outside through.get a0 a1 a2
   byPointer_Ptr_Int32_Int32_Int32_Int32 a0 a1 a2 a3 a4 := called.byPointer_Ptr_Int32_Int32_Int32_Int32 outside through.get a0 a1 a2 a3 a4
   byPointer_Ptr_Int32_Int32_Int32_Ptr_Int32 a0 a1 a2 a3 a4 a5 := called.byPointer_Ptr_Int32_Int32_Int32_Ptr_Int32 outside through.get a0 a1 a2 a3 a4 a5
+  byPointer_Ptr_Int32_Int32_Ptr_Int32 a0 a1 a2 a3 a4 := called.byPointer_Ptr_Int32_Int32_Ptr_Int32 outside a0 a1 a2 a3 a4
   byPointer_Ptr_Int32_Int32_Unit a0 a1 a2 a3 := called.byPointer_Ptr_Int32_Int32_Unit outside through.get a0 a1 a2 a3
+  byPointer_Ptr_Int32_Int64_Ptr_Int64 a0 a1 a2 a3 a4 := called.byPointer_Ptr_Int32_Int64_Ptr_Int64 outside through.get a0 a1 a2 a3 a4
   byPointer_Ptr_Int32_Ptr_Int32 a0 a1 a2 a3 := called.byPointer_Ptr_Int32_Ptr_Int32 outside through.get a0 a1 a2 a3
   byPointer_Ptr_Int32_Ptr_Ptr_Unit a0 a1 a2 a3 a4 := called.byPointer_Ptr_Int32_Ptr_Ptr_Unit outside through.get a0 a1 a2 a3 a4
   byPointer_Ptr_Int32_Ptr_Unit a0 a1 a2 a3 := called.byPointer_Ptr_Int32_Ptr_Unit outside through.get a0 a1 a2 a3
@@ -2290,6 +2295,7 @@ def decided (outside : Outside) (through : Thunk Through) : Through where
   byPointer_Ptr_UInt32_UInt32 a0 a1 a2 := called.byPointer_Ptr_UInt32_UInt32 outside through.get a0 a1 a2
   byPointer_Ptr_UInt32_UInt32_Ptr_Unit a0 a1 a2 a3 a4 := called.byPointer_Ptr_UInt32_UInt32_Ptr_Unit outside through.get a0 a1 a2 a3 a4
   byPointer_Ptr_UInt64_Ptr a0 a1 a2 := called.byPointer_Ptr_UInt64_Ptr outside through.get a0 a1 a2
+  byPointer_Ptr_UInt64_Ptr_Int32 a0 a1 a2 a3 := called.byPointer_Ptr_UInt64_Ptr_Int32 outside a0 a1 a2 a3
   byPointer_Ptr_UInt64_Ptr_Unit a0 a1 a2 a3 := called.byPointer_Ptr_UInt64_Ptr_Unit outside through.get a0 a1 a2 a3
   byPointer_Ptr_UInt64_UInt64_UInt64 a0 a1 a2 a3 := called.byPointer_Ptr_UInt64_UInt64_UInt64 outside through.get a0 a1 a2 a3
   byPointer_Ptr_UInt64_UInt8_Ptr_UInt64_Unit a0 a1 a2 a3 a4 a5 := called.byPointer_Ptr_UInt64_UInt8_Ptr_UInt64_Unit outside a0 a1 a2 a3 a4 a5

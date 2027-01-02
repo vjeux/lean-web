@@ -1,10 +1,14 @@
-import NodeHost.Gen.Pieces
-import NodeHost.Gen.Stops
 import NodeHost.Ada
+import NodeHost.Asked
 import NodeHost.Base64
 import NodeHost.C
-import NodeHost.Json
 import NodeHost.Filesystem
+import NodeHost.Gen.Pieces
+import NodeHost.Gen.Stops
+import NodeHost.Json
+import NodeHost.Openssl.Bio
+import NodeHost.Openssl.Digests
+import NodeHost.Openssl.Objects
 import NodeHost.Release
 import NodeHost.Stack
 import Unicode.Gen.Editions
@@ -22,16 +26,6 @@ open Ecma Ecma.Machine
 open Node.Cpp (M Ptr Byte Stop State Answer load store alloc missing undefined writeBytes)
 open Node.Cpp.Library (bytesAt bytesFrom)
 open NodeProgram.Gen
-
-/-- What others ask of the program itself: to call a function of it by its pointer, as C's library does and a `std::shared_ptr` at the end of its object, and for the task runner of an isolate. -/
-structure Asked where
-  run : Ptr → M Unit
-  finish : (f p : Ptr) → M Unit
-  /-- A function with one argument, and one with two, that gives a number. -/
-  choose : (f a : Ptr) → M Int32
-  compare : (f a b : Ptr) → M Int32
-  /-- `platform->GetForegroundTaskRunner(isolate)`: a `std::shared_ptr` at the first place. -/
-  taskRunner : (result platform isolate : Ptr) → M Unit
 
 /-! ## C's library -/
 
@@ -108,25 +102,41 @@ def icuApi : OutsideIcu :=
     U_SUCCESS := fun n => return if n ≤ 0 then 1 else 0
     U_FAILURE := fun n => return if n > 0 then 1 else 0 }
 
-/-- What `EVP_md5()` and its like give: a place that nobody reads but this library, a number for each digest. -/
-def digest (i : Nat) : M Ptr := return .address (2 ^ 56 + 8 * i)
-
-/-- The provider "default", which a library has without any configuration: an address that nobody reads but this library. -/
-def defaultProvider : Ptr := .address (2 ^ 57)
-
+/-- OpenSSL, whose functions are in `NodeHost.Openssl`. -/
 def opensslApi (asked : Asked) : OutsideOpenssl :=
   Gen.openssl {
     -- OSSL_PROVIDER(3): one provider is there. Legacy algorithms and FIPS are others, which a program of Node only has when an option or the system's configuration loads them.
-    OSSL_PROVIDER_do_all := fun _ f data => asked.compare f defaultProvider data
+    OSSL_PROVIDER_do_all := fun _ f data => asked.compare f Openssl.provider data
     OSSL_PROVIDER_available := fun _ name => return if (← C.pathAt name) == "default" then 1 else 0
     -- It gives how a key is written in PKCS #8 (`ml-kem.output_formats`). The functions that write one say what they take from it.
     OSSL_PROVIDER_add_conf_parameter := fun provider name value => do
-      if provider != defaultProvider then undefined "a parameter of a provider that isn't there"
+      if provider != Openssl.provider then undefined "a parameter of a provider that isn't there"
       let (name, value) := (← C.pathAt name, ← C.pathAt value)
-      modifyKernel fun k => { k with providerSettings := (name, value) :: k.providerSettings }
+      Openssl.modifyLibrary fun l => { l with settings := (name, value) :: l.settings }
       return 1
     OpenSSL_version := fun _ => C.newText release.openssl
-    EVP_md5 := digest 1, EVP_sha1 := digest 2, EVP_sha256 := digest 3, EVP_sha384 := digest 4, EVP_sha512 := digest 5
+    -- EVP_DigestInit(3), HMAC(3)
+    EVP_md5 := return Openssl.Digests.named "md5", EVP_sha1 := return Openssl.Digests.named "sha1", EVP_sha256 := return Openssl.Digests.named "sha256"
+    EVP_sha384 := return Openssl.Digests.named "sha384", EVP_sha512 := return Openssl.Digests.named "sha512", EVP_md_null := return Openssl.Digests.named ""
+    EVP_get_digestbyname := Openssl.Digests.byName, EVP_MD_do_all_sorted := Openssl.Digests.allByName asked.eachByName
+    EVP_MD_fetch := Openssl.Digests.fetch, EVP_MD_up_ref := fun _ => return 1, EVP_MD_free := fun _ => return ()
+    EVP_MD_do_all_provided := Openssl.Digests.allProvided asked.each, EVP_MD_names_do_all := Openssl.Digests.allNames asked.each
+    EVP_MD_get_size := Openssl.Digests.size, EVP_MD_get_type := Openssl.Digests.type, EVP_MD_get_flags := Openssl.Digests.flags, EVP_MD_get0_name := Openssl.Digests.name
+    EVP_MD_get0_provider := Openssl.Digests.providerOf, EVP_MD_is_a := Openssl.Digests.isA
+    EVP_MD_CTX_new := Openssl.Digests.newContext, EVP_MD_CTX_free := Openssl.freeItem, EVP_MD_CTX_copy := Openssl.Digests.copy, EVP_MD_CTX_get0_md := Openssl.Digests.given
+    EVP_MD_CTX_get_size_ex := Openssl.Digests.contextSize, EVP_DigestInit_ex := Openssl.Digests.begin_, EVP_DigestUpdate := Openssl.Digests.update
+    EVP_DigestFinal_ex := Openssl.Digests.final, EVP_DigestFinalXOF := Openssl.Digests.finalOf, EVP_Digest := Openssl.Digests.whole, HMAC := Openssl.Digests.hmac
+    -- OBJ_nid2obj(3)
+    OBJ_nid2obj := Openssl.Objects.ofNumber, OBJ_nid2sn := Openssl.Objects.shortName, OBJ_nid2ln := Openssl.Objects.longName, OBJ_sn2nid := Openssl.Objects.ofShortName
+    OBJ_obj2nid := Openssl.Objects.number, OBJ_length := Openssl.Objects.length, OBJ_obj2txt := Openssl.Objects.text
+    -- OSSL_PARAM_int(3)
+    OSSL_PARAM_construct_int := fun to_ name p => Openssl.construct Openssl.typeOfInteger to_ name p 4
+    OSSL_PARAM_construct_uint32 := fun to_ name p => Openssl.construct Openssl.typeOfUnsigned to_ name p 4
+    OSSL_PARAM_construct_uint64 := fun to_ name p => Openssl.construct Openssl.typeOfUnsigned to_ name p 8
+    OSSL_PARAM_construct_size_t := fun to_ name p => Openssl.construct Openssl.typeOfUnsigned to_ name p 8
+    OSSL_PARAM_construct_octet_string := fun to_ name p n => Openssl.construct Openssl.typeOfOctets to_ name p n
+    OSSL_PARAM_construct_utf8_string := Openssl.constructText, OSSL_PARAM_construct_end := Openssl.constructEnd
+    OSSL_PARAM_locate_const := Openssl.locate, OSSL_PARAM_modified := Openssl.isModified
     -- OPENSSL_init_crypto(3): settings of its own form, and a library that needs no beginning. There is no file with a configuration, and FIPS is off.
     OPENSSL_INIT_new := alloc 24
     OPENSSL_INIT_free := fun p => Node.Cpp.free p
@@ -135,24 +145,34 @@ def opensslApi (asked : Asked) : OutsideOpenssl :=
     OPENSSL_INIT_set_config_file_flags := fun _ _ => return ()
     OPENSSL_init_crypto := fun _ _ => return 1
     OPENSSL_init_ssl := fun _ _ => return 1
-    EVP_default_properties_is_fips_enabled := fun _ => return 0
+    EVP_default_properties_is_fips_enabled := fun _ => return if (← Openssl.library).onlyFips then 1 else 0
+    EVP_default_properties_enable_fips := fun _ n => do Openssl.modifyLibrary fun l => { l with onlyFips := n != 0 }; return 1
     OSSL_INDICATOR_set_callback := fun _ _ => return ()
-    -- ERR_get_error(3): no function here has left an error.
-    ERR_peek_error := return 0
-    ERR_peek_last_error := return 0
-    ERR_get_error := return 0
-    ERR_clear_error := return ()
-    ERR_set_mark := return 1
-    ERR_pop_to_mark := return 1
+    -- ERR_get_error(3) and the pages beside it
+    ERR_peek_error := Openssl.peek, ERR_peek_last_error := Openssl.peekLast, ERR_get_error := Openssl.next, ERR_clear_error := Openssl.clear, ERR_set_mark := Openssl.mark
+    ERR_pop_to_mark := Openssl.popToMark, ERR_new := Openssl.newFault {}, ERR_set_debug := Openssl.setDebug, ERR_set_error := Openssl.setError
+    ERR_GET_LIB := fun e => return Int32.ofNat (Openssl.partOf e), ERR_GET_REASON := fun e => return Int32.ofNat (Openssl.reasonOf e), ERR_error_string_n := Openssl.putWhole
+    ERR_lib_error_string := fun e => do match Openssl.partText e with | some s => Openssl.textOf s | none => return .null
+    ERR_reason_error_string := fun e => do match Openssl.reasonText e with | some s => Openssl.textOf s | none => return .null
+    ERR_print_errors_cb := Openssl.printAll asked.line
+    BIO_meth_new := Openssl.Bio.newKind, BIO_meth_set_write := Openssl.Bio.setFunction 0, BIO_meth_set_read := Openssl.Bio.setFunction 1, BIO_meth_set_puts := Openssl.Bio.setFunction 2, BIO_meth_set_gets := Openssl.Bio.setFunction 3
+    BIO_meth_set_ctrl := Openssl.Bio.setFunction 4, BIO_meth_set_create := Openssl.Bio.setFunction 5, BIO_meth_set_destroy := Openssl.Bio.setFunction 6
+    BIO_s_mem := return Openssl.Bio.memory, BIO_s_secmem := return Openssl.Bio.secureMemory, BIO_new := Openssl.Bio.new asked, BIO_new_mem_buf := Openssl.Bio.newOn, BIO_free_all := Openssl.Bio.free asked
+    BIO_write := Openssl.Bio.write asked, BIO_ctrl := Openssl.Bio.control asked, BIO_get_data := Openssl.Bio.data, BIO_set_data := Openssl.Bio.setData, BIO_get_init := Openssl.Bio.isReady, BIO_set_init := Openssl.Bio.setReady
+    BIO_get_shutdown := Openssl.Bio.closes, BIO_set_shutdown := Openssl.Bio.setCloses, BIO_set_flags := Openssl.Bio.setFlags, BIO_clear_flags := Openssl.Bio.clearFlags
+    BIO_new_file := Openssl.Bio.newFile, BIO_new_fp := Openssl.Bio.newOnFile, BIO_printf := Openssl.Bio.print asked
+    BIO_f_zlib := return Openssl.Bio.filter 0, BIO_f_brotli := return Openssl.Bio.filter 1, BIO_f_zstd := return Openssl.Bio.filter 2
     -- RAND_bytes(3): the random numbers of the run.
     RAND_status := return 1
     RAND_poll := return 1
     RAND_bytes_ex := fun _ p n _ => do C.randomBytes p n.toNat; return 1
     -- OPENSSL_malloc(3)
-    CRYPTO_malloc := fun n _ _ => Node.Cpp.Library.malloc n
-    CRYPTO_zalloc := fun n _ _ => Node.Cpp.Library.calloc 1 n
-    CRYPTO_realloc := fun p n _ _ => Node.Cpp.Library.realloc p n
-    CRYPTO_free := fun p _ _ => Node.Cpp.free p
+    CRYPTO_malloc := fun n _ _ => Openssl.newMemory n, CRYPTO_zalloc := fun n _ _ => Openssl.newZeros n, CRYPTO_memdup := fun p n _ _ => Openssl.newCopy p n
+    CRYPTO_realloc := fun p n _ _ => Openssl.changeMemory p n, CRYPTO_free := fun p _ _ => Node.Cpp.free p, CRYPTO_clear_free := fun p n _ _ => Openssl.clearFree p n
+    CRYPTO_memcmp := Openssl.compare
+    -- OPENSSL_secure_malloc(3)
+    CRYPTO_secure_malloc_init := Openssl.initSecureHeap, CRYPTO_secure_malloc_initialized := Openssl.hasSecureHeap, CRYPTO_secure_allocated := fun _ => return 0
+    CRYPTO_secure_zalloc := fun n _ _ => Openssl.newZeros n, CRYPTO_secure_clear_free := fun p n _ _ => Openssl.clearFree p n
     OPENSSL_cleanse := fun p n => Node.Cpp.zero n.toNat p
     -- SSL_COMP_get_compression_methods(3): none.
     SSL_COMP_get_compression_methods := Stack.new

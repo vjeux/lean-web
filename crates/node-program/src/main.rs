@@ -99,6 +99,14 @@ const CALLED_BY_OTHERS: &[linked::Signature] = &[
     (&["Int32", "Ptr", "Ptr"], "Unit"),
     // `BackingStore::DeleterCallback`
     (&["Ptr", "UInt64", "Ptr"], "Unit"),
+    // The functions of a kind of OpenSSL's BIO (`BIO_meth_set_ctrl`; the types of the others are there already).
+    (&["Ptr", "Int32", "Int64", "Ptr"], "Int64"),
+    (&["Ptr", "Ptr", "Int32"], "Int32"),
+    (&["Ptr", "Ptr"], "Int32"),
+    (&["Ptr"], "Int32"),
+    // Who takes the lines of `ERR_print_errors_cb`, and `pem_password_cb`.
+    (&["Ptr", "UInt64", "Ptr"], "Int32"),
+    (&["Ptr", "Int32", "Int32", "Ptr"], "Int32"),
 ];
 const TO_WRITE: &str = "to-write.txt";
 

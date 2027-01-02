@@ -1,5 +1,4 @@
 # Those of them that nothing in the program comes to, in the same form: they are for somebody who isn't there yet, such as what c-ares gets to call back. `cargo xtask callers --apart` holds this to what Lean says. `cargo xtask gen node-program` writes this.
-deps/ncrypto/ncrypto.cc: 879 883 905
 deps/simdjson/simdjson.h: 102638
 deps/uv/src/unix/linux.c: 732
 deps/uv/src/unix/poll.c: 67 96 118
@@ -21,14 +20,11 @@ src/api/hooks.cc: 129
 src/base_object.h: 185
 src/cares_wrap.cc: 93 125 181 200 212 225 229 318 365 421 492 577 630 691 710 720 890 945 1107 1383 1417 1451 1477 1504 1531 1558 1584 1610 1634 1661 1686 1715
 src/cares_wrap.h: 32 78 137 143 178 316 326 351 388
-src/crypto/crypto_bio.cc: 172 464
-src/crypto/crypto_bio.h: 114
 src/crypto/crypto_client_hello.cc: 117 124
 src/crypto/crypto_context.cc: 2841 2860 2957
 src/crypto/crypto_timing.cc: 53
 src/crypto/crypto_tls.cc: 109 247 459 1738 1777
 src/crypto/crypto_tls.h: 98 155 159
-src/crypto/crypto_util.cc: 194 213
 src/dataqueue/queue.cc: 112 138 151 165 171
 src/dataqueue/queue.h: 154
 src/encoding_binding.cc: 57 68

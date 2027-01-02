@@ -305,6 +305,14 @@ def called.virtual_ZN4node7tracing5Agent11StopTracingEv (through : Through) (obj
   undefined "a virtual function of an object that has none"
 
 /-- `a call through a pointer`, made here -/
+def called.byPointer_Ptr_Int32_Int64_Ptr_Int64 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : Int32) (a2 : Int64) (a3 : Ptr) : M Int64 := do
+  if f == Ptr.code 206 then
+    return (← crypto.NodeBIO.Ctrl outside through a0 a1 a2 a3)
+  if f == Ptr.null then
+    undefined "a call of null"
+  return (← outside.given.byPointer_Ptr_Int32_Int64_Ptr_Int64 f a0 a1 a2 a3)
+
+/-- `a call through a pointer`, made here -/
 def called.byPointer_Ptr_Ptr_Ptr_Ptr_Int32_Int32 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) (a3 : Ptr) (a4 : Int32) : M Int32 := do
   if f == Ptr.code 164 then
     return (← uv_getnameinfo outside through a0 a1 a2 a3 a4)

@@ -11,7 +11,7 @@ publish.workspace = true
 [package.metadata.gen]
 writes = "lean/NodeHost/Gen/"
 sees = ["lean/NodeHost/Ada.lean", "lean/NodeHost/Hand", "lean/NodeHost/Json.lean", "lean/NodeHost/Others.lean", "lean/NodeProgram/Gen"]
-checks = ["lean/NodeHost/Ada.lean", "lean/NodeHost/Hand/*.lean", "lean/NodeHost/Json.lean", "lean/NodeHost/Others.lean", "lean/NodeProgram/Gen/outside.txt"]
+checks = ["lean/NodeHost/Ada.lean", "lean/NodeHost/Hand/*.lean", "lean/NodeHost/Json.lean", "lean/NodeHost/Others.lean", "lean/NodeProgram/Gen/outside.txt", "spec-data/openssl/3.5.10/names.txt"]
 
 [dependencies]
 anyhow.workspace = true

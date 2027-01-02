@@ -1,0 +1,159 @@
+//! Calls of a library that Node has, once for both sides (spec 021 FR25): a file of ours in C++ with a function `calls` is an addon for the pinned release, which prints what the library answers; and our own reader makes
+//! Lean of the same file, as it does of Node's, in which the calls go to what stands in the library's place. A test there holds what it prints to what the release has printed.
+
+use std::collections::BTreeSet;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+use anyhow::{Context, Result, bail, ensure};
+use processors::in_parallel;
+
+use crate::clang::Clang;
+use crate::functions::owner_of;
+use crate::owners::Whose;
+use crate::tree::linked::{self, Signature, by_pointer_named};
+
+/// What makes an addon of such a file.
+const ADDON: &str = "crates/node-source/tests/addon.cc";
+
+/// The files with calls of OpenSSL, and the one that asks it for its names.
+const OPENSSL: &str = "crates/node-source/tests/openssl";
+pub const NAMES: &str = "crates/node-source/tests/openssl/names.cc";
+
+/// Where their tests are.
+pub const TESTS: &str = "lean/NodeHost/Calls";
+
+/// Files of ours, each a test, and the name of its module.
+const CALLS: &[(&str, &str)] = &[("bio", "Bio"), ("digests", "Digests"), ("errors", "Errors")];
+
+/// The functions of the file that the library calls back, by their types, and who asks for them in Lean (`NodeHost.Asked`).
+const CALLED_BACK: &[(Signature, &str)] = &[
+    ((&[], "Unit"), "run"),
+    ((&["Ptr"], "Unit"), "finish"),
+    ((&["Ptr"], "Int32"), "choose"),
+    ((&["Ptr", "Ptr"], "Int32"), "compare"),
+    ((&["Ptr", "Ptr"], "Unit"), "each"),
+    ((&["Ptr", "Ptr", "Ptr", "Ptr"], "Unit"), "eachByName"),
+    ((&["Ptr", "UInt64", "Ptr"], "Int32"), "line"),
+    ((&["Ptr", "Ptr", "Int32"], "Int32"), "bytes"),
+    ((&["Ptr", "Int32", "Int64", "Ptr"], "Int64"), "control"),
+    ((&["Ptr", "Int32", "Int32", "Ptr"], "Int32"), "password"),
+];
+
+/// The program of the release in the directory of its library and its tests.
+pub fn program(node: &Path) -> Result<PathBuf> {
+    let release = node.join("release");
+    for entry in std::fs::read_dir(&release).with_context(|| format!("reading {}", release.display()))? {
+        let program = entry?.path().join("bin/node");
+        if program.is_file() {
+            return Ok(program);
+        }
+    }
+    bail!("no program in {}", release.display())
+}
+
+/// The headers that the release brings.
+fn headers(node: &Path) -> Result<PathBuf> {
+    Ok(program(node)?.parent().context("a program in a directory")?.join("../include/node"))
+}
+
+/// What an addon prints in the release: of a file that is one by itself, or of one that has nothing but `calls`.
+pub fn of_release(clang: &Clang, node: &Path, file: &str) -> Result<String> {
+    let text = std::fs::read_to_string(file).with_context(|| format!("reading {file}"))?;
+    let calls = (!text.contains("NODE_MODULE_INIT")).then(|| Path::new(file));
+    let own = if calls.is_some() { ADDON } else { file };
+    let addon = clang.addon(Path::new(own), calls, &headers(node)?)?;
+    let script = format!("require({:?}).run()", addon.display().to_string());
+    // No variable says anything to the library.
+    let output = Command::new(program(node)?).env_clear().args(["-e", &script]).output()?;
+    ensure!(output.status.success(), "{file}: {}", String::from_utf8_lossy(&output.stderr));
+    String::from_utf8(output.stdout).with_context(|| format!("{file} prints no UTF-8"))
+}
+
+/// The tests, by their paths in `TESTS`.
+pub fn tests(clang: &Clang, node: &Path) -> Result<generated::Files> {
+    let of_c = clang.names_of_c()?;
+    let called_back: Vec<Signature> = CALLED_BACK.iter().map(|(of, _)| *of).collect();
+    let one = |(name, title): &(&str, &str)| -> Result<(String, String)> {
+        let file = format!("{OPENSSL}/{name}.cc");
+        let said = of_release(clang, node, &file)?;
+        let tree = clang.tree_of_ours(Path::new(&file), &headers(node)?)?;
+        let part =
+            linked::part(tree, &file, None, &BTreeSet::new()).with_context(|| format!("reading {file}"))?;
+        if let Some((of, why)) = part.refused.iter().next() {
+            bail!("{file}: `{of}` is not read whole: {why}");
+        }
+        let owner = |name: &str| match owner_of(name, &of_c) {
+            Some("C's library") => Ok(Whose::Of("c".to_string())),
+            Some("OpenSSL") => Ok(Whose::Of("openssl".to_string())),
+            other => bail!("{file} calls `{name}`, of {}", other.unwrap_or("nobody")),
+        };
+        let whole = linked::link(vec![part], owner, &called_back, &[])?;
+        Ok((format!("{title}Test.lean"), module(&file, title, whole, &said)?))
+    };
+    in_parallel(CALLS, one).into_iter().collect()
+}
+
+/// A text as Lean writes it.
+pub fn quoted(text: &str) -> String {
+    let mut out = String::from("\"");
+    for c in text.chars() {
+        match c {
+            '"' | '\\' => out.extend(['\\', c]),
+            '\t' => out += "\\t",
+            '\r' => out += "\\r",
+            c if c < ' ' || c == '\x7F' => out += &format!("\\x{:02x}", u32::from(c)),
+            c => out.push(c),
+        }
+    }
+    out + "\""
+}
+
+/// One test: the file in Lean, whom it calls, what of it is called back, and what the release has printed.
+fn module(file: &str, title: &str, whole: linked::Whole, said: &str) -> Result<String> {
+    let space = format!("NodeHost.Calls.{title}Test");
+    let mut others = String::new();
+    for whose in ["c", "openssl", linked::GIVEN] {
+        let own = whole.outside.iter().filter(|((of, _), _)| of == whose);
+        let fields: Vec<String> = own
+            .map(|((_, name), of)| match whose {
+                // A pointer leads to nobody else's function here.
+                linked::GIVEN => {
+                    format!(
+                        "{name} := fun{} => missing \"a function of others\"",
+                        " _".repeat(of.types.len())
+                    )
+                }
+                _ => format!("{name} := {whose}.{name}"),
+            })
+            .collect();
+        if !fields.is_empty() {
+            others += &format!("  {whose} := {{\n    {} }}\n", fields.join("\n    "));
+        }
+    }
+    let back: Vec<String> = CALLED_BACK
+        .iter()
+        .map(|((types, ret), field)| format!("{field} := through.{}", by_pointer_named(types, ret)))
+        .collect();
+    let calls = whole.call("_Z5callsv").with_context(|| format!("{file} has no function `calls`"))?;
+    let text = whole.text()?;
+    let lines: Vec<String> = said.lines().map(|line| format!("  {}", quoted(line))).collect();
+    ensure!(!lines.is_empty(), "{file} says nothing");
+    Ok(format!(
+        "import NodeHost.Printed\n\n/-! `{file}` in Lean, as `cargo run -p node-source -- openssl` makes it: change that file, and run this. -/\n\nset_option linter.all false\nset_option maxRecDepth 100000\n\nnamespace {space}\n\nopen Node.Cpp\n\nsection\nvariable [Surroundings]\n\n{}\n\n/-- Whom it calls. -/\ndef others (c : NodeProgram.Gen.OutsideC) (openssl : NodeProgram.Gen.OutsideOpenssl) : Outside where\n{others}\nend\n\n/-- What of it is called back. -/\ndef back (c : NodeProgram.Gen.OutsideC) (openssl : NodeProgram.Gen.OutsideOpenssl) : Asked :=\n  let through := through (others c openssl)\n  {{ nobody with\n    {} }}\n\n/-- What the release prints. -/\ndef wanted : List String := [\n{}]\n\n/-- spec 021 FR25: what the same calls print here is what they print in the release. -/\ndef are_as_released : Bool := (printed variables back fun c openssl => do\n  let outside := others c openssl\n  let through := through outside\n  begin_ outside\n  {calls}) == wanted\n\n#guard are_as_released\n\nend {space}\n",
+        text.trim_end(),
+        back.join("\n    "),
+        lines.join(",\n"),
+    ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// spec 021 FR25: what the release prints is in a test as it is, whatever characters it has.
+    #[test]
+    fn a_text_is_one_of_lean() {
+        assert_eq!(quoted("a\t\"b\\\" \u{b}\u{7f}é\r"), "\"a\\t\\\"b\\\\\\\" \\x0b\\x7fé\\r\"");
+    }
+}

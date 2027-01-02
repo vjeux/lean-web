@@ -181,7 +181,7 @@ cpp.place_of_cerr	cerr
 cpp.std_locale_end_locale	std::locale::~locale
 cpp.std_locale_locale	std::locale::locale
 cpp.std_locale_use_facet	std::locale::use_facet
-# given: 0 of 94
+# given: 0 of 97
 given.byPointer_Int32_Bool	a function that others gave
 given.byPointer_Int32_Ptr	a function that others gave
 given.byPointer_Int32_Ptr_Int32	a function that others gave
@@ -195,7 +195,9 @@ given.byPointer_Ptr_Int32	a function that others gave
 given.byPointer_Ptr_Int32_Int32	a function that others gave
 given.byPointer_Ptr_Int32_Int32_Int32_Int32	a function that others gave
 given.byPointer_Ptr_Int32_Int32_Int32_Ptr_Int32	a function that others gave
+given.byPointer_Ptr_Int32_Int32_Ptr_Int32	a function that others gave
 given.byPointer_Ptr_Int32_Int32_Unit	a function that others gave
+given.byPointer_Ptr_Int32_Int64_Ptr_Int64	a function that others gave
 given.byPointer_Ptr_Int32_Ptr_Int32	a function that others gave
 given.byPointer_Ptr_Int32_Ptr_Ptr_Unit	a function that others gave
 given.byPointer_Ptr_Int32_Ptr_Unit	a function that others gave
@@ -266,6 +268,7 @@ given.byPointer_Ptr_Ptr_Unit	a function that others gave
 given.byPointer_Ptr_UInt32_UInt32	a function that others gave
 given.byPointer_Ptr_UInt32_UInt32_Ptr_Unit	a function that others gave
 given.byPointer_Ptr_UInt64_Ptr	a function that others gave
+given.byPointer_Ptr_UInt64_Ptr_Int32	a function that others gave
 given.byPointer_Ptr_UInt64_Ptr_Unit	a function that others gave
 given.byPointer_Ptr_UInt64_UInt64_UInt64	a function that others gave
 given.byPointer_Ptr_UInt64_UInt8_Ptr_UInt64_Unit	a function that others gave
@@ -391,7 +394,7 @@ nghttp2.nghttp2_submit_trailer	nghttp2_submit_trailer
 # nodessingleexecutables: 1 of 2
 nodessingleexecutables.node_sea_BuildSingleExecutable	node::sea::BuildSingleExecutable
 # nodessnapshot: 1 of 1
-# openssl: 66 of 662
+# openssl: 140 of 662
 openssl.ACCESS_DESCRIPTION_free	ACCESS_DESCRIPTION_free
 openssl.ASN1_INTEGER_new	ASN1_INTEGER_new
 openssl.ASN1_INTEGER_set_int64	ASN1_INTEGER_set_int64
@@ -411,35 +414,9 @@ openssl.ASN1_TYPE_new	ASN1_TYPE_new
 openssl.ASN1_TYPE_set1	ASN1_TYPE_set1
 openssl.ASN1_get_object	ASN1_get_object
 openssl.ASN1_item_pack	ASN1_item_pack
-openssl.BIO_clear_flags	BIO_clear_flags
-openssl.BIO_ctrl	BIO_ctrl
-openssl.BIO_f_brotli	BIO_f_brotli
-openssl.BIO_f_zlib	BIO_f_zlib
-openssl.BIO_f_zstd	BIO_f_zstd
-openssl.BIO_free_all	BIO_free_all
-openssl.BIO_get_data	BIO_get_data
-openssl.BIO_get_init	BIO_get_init
-openssl.BIO_get_shutdown	BIO_get_shutdown
-openssl.BIO_meth_new	BIO_meth_new
-openssl.BIO_meth_set_create	BIO_meth_set_create
-openssl.BIO_meth_set_ctrl	BIO_meth_set_ctrl
-openssl.BIO_meth_set_destroy	BIO_meth_set_destroy
-openssl.BIO_meth_set_gets	BIO_meth_set_gets
-openssl.BIO_meth_set_puts	BIO_meth_set_puts
-openssl.BIO_meth_set_read	BIO_meth_set_read
-openssl.BIO_meth_set_write	BIO_meth_set_write
-openssl.BIO_new	BIO_new
-openssl.BIO_new_file	BIO_new_file
-openssl.BIO_new_fp	BIO_new_fp
-openssl.BIO_new_mem_buf	BIO_new_mem_buf
-openssl.BIO_printf	BIO_printf
-openssl.BIO_s_mem	BIO_s_mem
-openssl.BIO_s_secmem	BIO_s_secmem
-openssl.BIO_set_data	BIO_set_data
-openssl.BIO_set_flags	BIO_set_flags
-openssl.BIO_set_init	BIO_set_init
-openssl.BIO_set_shutdown	BIO_set_shutdown
-openssl.BIO_write	BIO_write
+openssl.BIO_ctrl	BIO_set_mem_buf
+openssl.BIO_new	a BIO of this kind
+openssl.BIO_printf	a `long double` in a format	a number that is no number, or too large, in a format	the conversion  …  of a format
 openssl.BN_CTX_free	BN_CTX_free
 openssl.BN_CTX_new	BN_CTX_new
 openssl.BN_GENCB_free	BN_GENCB_free
@@ -488,15 +465,8 @@ openssl.BN_sub	BN_sub
 openssl.BN_sub_word	BN_sub_word
 openssl.BN_ucmp	BN_ucmp
 openssl.BN_value_one	BN_value_one
-openssl.CRYPTO_clear_free	CRYPTO_clear_free
-openssl.CRYPTO_memcmp	CRYPTO_memcmp
-openssl.CRYPTO_memdup	CRYPTO_memdup
-openssl.CRYPTO_secure_allocated	CRYPTO_secure_allocated
-openssl.CRYPTO_secure_clear_free	CRYPTO_secure_clear_free
-openssl.CRYPTO_secure_malloc_init	CRYPTO_secure_malloc_init
-openssl.CRYPTO_secure_malloc_initialized	CRYPTO_secure_malloc_initialized
+openssl.CRYPTO_secure_malloc_init	a secure heap
 openssl.CRYPTO_secure_used	CRYPTO_secure_used
-openssl.CRYPTO_secure_zalloc	CRYPTO_secure_zalloc
 openssl.ECDSA_SIG_free	ECDSA_SIG_free
 openssl.ECDSA_SIG_get0	ECDSA_SIG_get0
 openssl.ECDSA_SIG_new	ECDSA_SIG_new
@@ -529,16 +499,8 @@ openssl.ENGINE_free	ENGINE_free
 openssl.ENGINE_init	ENGINE_init
 openssl.ENGINE_load_private_key	ENGINE_load_private_key
 openssl.ENGINE_set_default	ENGINE_set_default
-openssl.ERR_GET_LIB	ERR_GET_LIB
-openssl.ERR_GET_REASON	ERR_GET_REASON
-openssl.ERR_error_string_n	ERR_error_string_n
-openssl.ERR_lib_error_string	ERR_lib_error_string
-openssl.ERR_new	ERR_new
 openssl.ERR_print_errors	ERR_print_errors
-openssl.ERR_print_errors_cb	ERR_print_errors_cb
-openssl.ERR_reason_error_string	ERR_reason_error_string
-openssl.ERR_set_debug	ERR_set_debug
-openssl.ERR_set_error	ERR_set_error
+openssl.ERR_set_error	a `long double` in a format	a number that is no number, or too large, in a format	the conversion  …  of a format
 openssl.EVP_CIPHER_CTX_ctrl	EVP_CIPHER_CTX_ctrl
 openssl.EVP_CIPHER_CTX_free	EVP_CIPHER_CTX_free
 openssl.EVP_CIPHER_CTX_get0_cipher	EVP_CIPHER_CTX_get0_cipher
@@ -570,16 +532,15 @@ openssl.EVP_CipherFinal_ex	EVP_CipherFinal_ex
 openssl.EVP_CipherInit_ex	EVP_CipherInit_ex
 openssl.EVP_CipherUpdate	EVP_CipherUpdate
 openssl.EVP_DecryptInit_ex	EVP_DecryptInit_ex
-openssl.EVP_Digest	EVP_Digest
-openssl.EVP_DigestFinalXOF	EVP_DigestFinalXOF
-openssl.EVP_DigestFinal_ex	EVP_DigestFinal_ex
-openssl.EVP_DigestInit_ex	EVP_DigestInit_ex
+openssl.EVP_Digest	a query for properties of an algorithm	the digest 
+openssl.EVP_DigestFinalXOF	the digest 
+openssl.EVP_DigestFinal_ex	the digest 
+openssl.EVP_DigestInit_ex	a query for properties of an algorithm
 openssl.EVP_DigestSign	EVP_DigestSign
 openssl.EVP_DigestSignFinal	EVP_DigestSignFinal
 openssl.EVP_DigestSignInit	EVP_DigestSignInit
 openssl.EVP_DigestSignInit_ex	EVP_DigestSignInit_ex
 openssl.EVP_DigestSignUpdate	EVP_DigestSignUpdate
-openssl.EVP_DigestUpdate	EVP_DigestUpdate
 openssl.EVP_DigestVerify	EVP_DigestVerify
 openssl.EVP_DigestVerifyInit	EVP_DigestVerifyInit
 openssl.EVP_DigestVerifyInit_ex	EVP_DigestVerifyInit_ex
@@ -605,23 +566,7 @@ openssl.EVP_MAC_init	EVP_MAC_init
 openssl.EVP_MAC_is_a	EVP_MAC_is_a
 openssl.EVP_MAC_names_do_all	EVP_MAC_names_do_all
 openssl.EVP_MAC_update	EVP_MAC_update
-openssl.EVP_MD_CTX_copy	EVP_MD_CTX_copy
-openssl.EVP_MD_CTX_free	EVP_MD_CTX_free
-openssl.EVP_MD_CTX_get0_md	EVP_MD_CTX_get0_md
-openssl.EVP_MD_CTX_get_size_ex	EVP_MD_CTX_get_size_ex
-openssl.EVP_MD_CTX_new	EVP_MD_CTX_new
-openssl.EVP_MD_do_all_provided	EVP_MD_do_all_provided
-openssl.EVP_MD_do_all_sorted	EVP_MD_do_all_sorted
-openssl.EVP_MD_fetch	EVP_MD_fetch
-openssl.EVP_MD_free	EVP_MD_free
-openssl.EVP_MD_get0_name	EVP_MD_get0_name
-openssl.EVP_MD_get0_provider	EVP_MD_get0_provider
-openssl.EVP_MD_get_flags	EVP_MD_get_flags
-openssl.EVP_MD_get_size	EVP_MD_get_size
-openssl.EVP_MD_get_type	EVP_MD_get_type
-openssl.EVP_MD_is_a	EVP_MD_is_a
-openssl.EVP_MD_names_do_all	EVP_MD_names_do_all
-openssl.EVP_MD_up_ref	EVP_MD_up_ref
+openssl.EVP_MD_fetch	a query for properties of an algorithm
 openssl.EVP_PKCS82PKEY	EVP_PKCS82PKEY
 openssl.EVP_PKEY_CTX_ctrl_str	EVP_PKEY_CTX_ctrl_str
 openssl.EVP_PKEY_CTX_free	EVP_PKEY_CTX_free
@@ -694,24 +639,17 @@ openssl.EVP_PKEY_verify_recover_init	EVP_PKEY_verify_recover_init
 openssl.EVP_SIGNATURE_fetch	EVP_SIGNATURE_fetch
 openssl.EVP_SIGNATURE_free	EVP_SIGNATURE_free
 openssl.EVP_SIGNATURE_settable_ctx_params	EVP_SIGNATURE_settable_ctx_params
-openssl.EVP_default_properties_enable_fips	EVP_default_properties_enable_fips
 openssl.EVP_enc_null	EVP_enc_null
 openssl.EVP_get_cipherbyname	EVP_get_cipherbyname
-openssl.EVP_get_digestbyname	EVP_get_digestbyname
-openssl.EVP_md_null	EVP_md_null
 openssl.GENERAL_NAME_free	GENERAL_NAME_free
-openssl.HMAC	HMAC
+openssl.HMAC	a query for properties of an algorithm	the digest 
 openssl.NETSCAPE_SPKI_b64_decode	NETSCAPE_SPKI_b64_decode
 openssl.NETSCAPE_SPKI_free	NETSCAPE_SPKI_free
 openssl.NETSCAPE_SPKI_get_pubkey	NETSCAPE_SPKI_get_pubkey
 openssl.NETSCAPE_SPKI_verify	NETSCAPE_SPKI_verify
-openssl.OBJ_length	OBJ_length
-openssl.OBJ_nid2ln	OBJ_nid2ln
-openssl.OBJ_nid2obj	OBJ_nid2obj
-openssl.OBJ_nid2sn	OBJ_nid2sn
-openssl.OBJ_obj2nid	OBJ_obj2nid
-openssl.OBJ_obj2txt	OBJ_obj2txt
-openssl.OBJ_sn2nid	OBJ_sn2nid
+openssl.OBJ_length	an object of OpenSSL without a number
+openssl.OBJ_obj2nid	an object of OpenSSL without a number
+openssl.OBJ_obj2txt	an object of OpenSSL without a number
 openssl.OPENSSL_INIT_set_config_filename	a configuration for OpenSSL
 openssl.OPENSSL_sk_new	OPENSSL_sk_new
 openssl.OSSL_DECODER_CTX_add_decoder	OSSL_DECODER_CTX_add_decoder
@@ -744,16 +682,7 @@ openssl.OSSL_PARAM_BLD_push_octet_string	OSSL_PARAM_BLD_push_octet_string
 openssl.OSSL_PARAM_BLD_push_utf8_string	OSSL_PARAM_BLD_push_utf8_string
 openssl.OSSL_PARAM_BLD_to_param	OSSL_PARAM_BLD_to_param
 openssl.OSSL_PARAM_construct_BN	OSSL_PARAM_construct_BN
-openssl.OSSL_PARAM_construct_end	OSSL_PARAM_construct_end
-openssl.OSSL_PARAM_construct_int	OSSL_PARAM_construct_int
-openssl.OSSL_PARAM_construct_octet_string	OSSL_PARAM_construct_octet_string
-openssl.OSSL_PARAM_construct_size_t	OSSL_PARAM_construct_size_t
-openssl.OSSL_PARAM_construct_uint32	OSSL_PARAM_construct_uint32
-openssl.OSSL_PARAM_construct_uint64	OSSL_PARAM_construct_uint64
-openssl.OSSL_PARAM_construct_utf8_string	OSSL_PARAM_construct_utf8_string
 openssl.OSSL_PARAM_free	OSSL_PARAM_free
-openssl.OSSL_PARAM_locate_const	OSSL_PARAM_locate_const
-openssl.OSSL_PARAM_modified	OSSL_PARAM_modified
 openssl.OSSL_PROVIDER_load	OSSL_PROVIDER_load
 openssl.OSSL_PROVIDER_self_test	OSSL_PROVIDER_self_test
 openssl.OSSL_PROVIDER_unload	OSSL_PROVIDER_unload

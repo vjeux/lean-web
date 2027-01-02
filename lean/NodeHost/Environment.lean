@@ -37,6 +37,7 @@ structure Part where
 /-- What belongs to one thread. -/
 structure Own where
   errno : Ptr := .null
+  errors : List Openssl.Fault := []
   isolates : List Ptr := []
   /-- The parts of C++ that it is in, the innermost first. -/
   parts : List Part := []
@@ -95,12 +96,12 @@ def Kept.withOwn (s : Kept) (k : Nat) (o : Own) : Kept :=
 /-- The state that a function of C++ has when the thread `k` runs it now. -/
 def Kept.stateOf (s : Kept) (k : Nat) (σ : Js.Store) (agent : Ref) (contexts : List Ref) : State :=
   let o := s.ownOf k
-  ⟨s.objects, { inner := { s.inner with store := σ, agent, contexts, thread := k, errno := o.errno, isolates := o.isolates } }⟩
+  ⟨s.objects, { inner := { s.inner with store := σ, agent, contexts, thread := k, errno := o.errno, errors := o.errors, isolates := o.isolates } }⟩
 
 /-- What is kept after a function of C++ has run. Its effects get the number of the step. -/
 def Kept.after (s : Kept) (k step : Nat) (σ : State) : Kept :=
   let w := σ.world.inner
-  let s := s.withOwn k { s.ownOf k with errno := w.errno, isolates := w.isolates }
+  let s := s.withOwn k { s.ownOf k with errno := w.errno, errors := w.errors, isolates := w.isolates }
   { s with objects := σ.store, inner := { w with store := Js.empty, kernel := { w.kernel with effects := [] } }, ledger := w.kernel.effects.foldr (fun e l => l.log step e) s.ledger }
 
 /-- The name with these words. `Name.ofString` gives the same, but goes through the text by an iterator of Lean's library, which has an opaque definition under it: nothing under a theorem may (spec 005 FR2). -/

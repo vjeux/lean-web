@@ -526,6 +526,12 @@ why = "it names the interface that Node reads JSON with; what a JSON text is com
 [mentions."lean/NodeHost/Main.lean"]
 files = ["tools/js2c.cc"]
 why = "it names the tool that puts Node's JavaScript into the program, which stays Node's data"
+[mentions."lean/NodeHost/Openssl/Basic.lean"]
+files = ["openssl/err.h"]
+why = "it names where OpenSSL says how a part and a reason are one number, which every program that calls it goes by; what the functions do is from the manual"
+[mentions."lean/NodeHost/Openssl/Bio.lean"]
+files = ["openssl/bio.h", "openssl/bioerr.h", "openssl/buffer.h"]
+why = "it names where OpenSSL says the numbers of questions and of errors, and what a `BUF_MEM` has, which Node's own C++ reads; what the functions do is from the manual"
 [mentions."lean/NodeHost/Others.lean"]
 files = ["tools/js2c.cc"]
 why = "the same tool"

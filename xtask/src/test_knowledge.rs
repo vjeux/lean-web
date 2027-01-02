@@ -197,6 +197,9 @@ struct Listed {
     /// The names of suites, each with the modules that may say it and why.
     #[serde(default)]
     suites: BTreeMap<String, SuiteName>,
+    /// Files of ours with what a program has answered, by their paths.
+    #[serde(default)]
+    answers: BTreeMap<String, Answers>,
     /// Whether every module that a line can be about is here. Without the text that one is made from, nobody can say that a line is not needed.
     #[serde(skip, default = "yes")]
     is_whole: bool,
@@ -225,6 +228,18 @@ fn means(listed: &str, path: &str) -> bool {
     let number = path.strip_prefix(before).and_then(|rest| rest.strip_suffix(behind));
     generate::is_generated(path)
         && number.is_some_and(|number| !number.is_empty() && number.bytes().all(|b| b.is_ascii_digit()))
+}
+
+/// Names, numbers and texts that a program gives to who asks it, in a file of ours: where no standard has them, the program does, and a test asks it again. They say where something comes from for the library that is made from them, as a text does, and for no
+/// other.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Answers {
+    /// The directory of the library.
+    library: String,
+    /// The test that asks the program, and compares.
+    test: String,
+    why: String,
 }
 
 /// One line of the exceptions.
@@ -266,7 +281,27 @@ impl Listed {
                 );
             }
         }
+        for (file, Answers { library, why, .. }) in &listed.answers {
+            ensure!(!why.trim().is_empty(), "`{file}` does not say whose answers it has");
+            ensure!(
+                library.ends_with('/'),
+                "`{file}` does not say which library it is for, by its directory"
+            );
+        }
         Ok(listed)
+    }
+
+    /// Where the answers of programs are, each with the directory of its library. One that is not there, or that no test asks for again, says nothing.
+    fn answers_in(&self, repo: &Repo, tree: &Tree) -> Result<Vec<(String, Source)>> {
+        let one = |(file, Answers { library, test, .. }): (&String, &Answers)| {
+            ensure!(tree.files.contains_key(file), "[answers] in {LIST}: {file} is not there");
+            let asks = format!("fn {test}()");
+            let is_asked =
+                tree.files.iter().any(|(path, text)| path.ends_with(".rs") && text.contains(&asks));
+            ensure!(is_asked, "[answers] in {LIST}: no test `{test}` asks for what is in {file}");
+            Ok((library.clone(), (file.clone(), repo.path(file))))
+        };
+        self.answers.iter().map(one).collect()
     }
 
     fn lines(&self) -> Vec<Line> {
@@ -291,6 +326,8 @@ struct Corpus {
     /// library has the same literals where nobody has the text.
     own_copies: Vec<Source>,
     made_from_them: BTreeSet<String>,
+    /// What programs have answered, each for the library in a directory.
+    answers: Vec<(String, Source)>,
     /// The names of the suites.
     suites: BTreeSet<String>,
     /// The inputs that are not here, on a machine that has those of one lane.
@@ -391,6 +428,7 @@ fn check(repo: &Repo, set: &str, modules: &[Module], base: Option<&str>, lands: 
         );
     }
     let tree = Tree::load(repo)?;
+    corpus.answers = listed.answers_in(repo, &tree)?;
     let (generators, mut findings) = of_generators(&tree)?;
     let says = Says::of_all(modules);
     let (known, without) = whose_texts_are_here(&says, &lacking.without_text);
@@ -939,9 +977,18 @@ fn compare(said: &BTreeMap<Literal, (String, usize)>, corpus: &Corpus, listed: &
     let of_texts = || Index::of(in_tests.keys().chain(&words).chain(forms()));
     let in_texts = look(&corpus.texts, &of_texts())?;
     let in_copies = look(&corpus.own_copies, &of_texts())?;
+    let answered = corpus
+        .answers
+        .iter()
+        .map(|(library, file)| Ok((library, look(std::slice::from_ref(file), &of_texts())?)))
+        .collect::<Result<Vec<_>>>()?;
     let is_in_a_text = |literal: &Literal, key: &Key| {
-        let is_made_from_one = || corpus.made_from_them.contains(generate::library_of(&said[literal].0));
-        in_texts.contains_key(key) || in_copies.contains_key(key) && is_made_from_one()
+        let module = &said[literal].0;
+        let is_made_from_one = || corpus.made_from_them.contains(generate::library_of(module));
+        let is_answered = || {
+            answered.iter().any(|(library, found)| module.starts_with(*library) && found.contains_key(key))
+        };
+        in_texts.contains_key(key) || in_copies.contains_key(key) && is_made_from_one() || is_answered()
     };
     let mut last = None;
     for Sought { literal, bytes, parts, .. } in &found {
@@ -1292,6 +1339,8 @@ fn is_a_phrase(text: &[u8]) -> bool {
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 enum Key {
     Bytes(Vec<u8>),
+    /// Bytes that a test has as a whole, between quotes or as a list. They are there as `Bytes` too.
+    Whole(Vec<u8>),
     /// By its digits in hexadecimal and in decimal.
     Number(Vec<u8>, Vec<u8>),
     /// By its bits.
@@ -1398,7 +1447,7 @@ impl<'a> Wanted<'a> {
         // By their beginnings, for there can be many.
         let mut wholes = Sequences::default();
         for key in in_tests.keys() {
-            if let Key::Bytes(bytes) = key {
+            if let Key::Whole(bytes) = key {
                 wholes.add(bytes);
             }
         }
@@ -1509,6 +1558,7 @@ impl<'a> Index<'a> {
                 }
                 Key::Binary64(bits) => drop(index.binary64.insert(*bits)),
                 Key::Word(word) => drop(index.words.insert(word, key)),
+                Key::Whole(_) => {}
             }
         }
         index
@@ -1543,7 +1593,7 @@ impl<'a> Index<'a> {
         if places.any(|(sought, at)| sought.is_text == is_text && sought.has(*at, whole))
             && says_something(whole, is_text)
         {
-            found.insert(Key::Bytes(whole.to_vec()));
+            found.extend([Key::Bytes(whole.to_vec()), Key::Whole(whole.to_vec())]);
         }
     }
 
@@ -2244,6 +2294,56 @@ mod tests {
         assert_eq!(demo.refused(module, listed), Vec::<String>::new());
         demo.corpus.made_from_them = ["Ecma".to_string()].into();
         assert_eq!(demo.refused(module, ""), Vec::<String>::new());
+    }
+
+    /// spec 002 FR17: a longer string is refused for a shorter one inside of it only when the test has that as a whole. That another module says the shorter one by itself, and that it is somewhere in the test, makes no whole of it.
+    #[test]
+    fn a_part_of_what_a_test_says_is_no_whole() {
+        let demo = Demo::new("part");
+        let refused = |texts: &[&str]| -> Vec<String> {
+            let modules: Vec<Module> = (texts.iter().enumerate())
+                .map(|(i, text)| {
+                    Module::new(&format!("lean/Ecma/A{i}.lean"), &format!("def a := \"{text}\""))
+                })
+                .collect();
+            all_of(compare(&said(&modules, &[]), &demo.corpus, &Listed::default()).unwrap())
+                .iter()
+                .map(|finding| finding.path.clone())
+                .collect()
+        };
+        // The test has 'an odd input' as a whole, and “odd input” only in that.
+        assert_eq!(refused(&["there is an odd input here"]), ["lean/Ecma/A0.lean"]);
+        assert_eq!(refused(&["the odd input of it"]), Vec::<String>::new());
+        assert_eq!(refused(&["the odd input of it", "odd input"]), ["lean/Ecma/A1.lean"]);
+    }
+
+    /// spec 002 FR17: what a program has answered says where something comes from for the library that is made from it, and for no other; and the file says whose answers it has, and is there, with a test that asks again.
+    #[test]
+    fn answers_of_a_program_are_for_what_is_made_from_them() {
+        let mut demo = Demo::new("answers");
+        let module = "def a := \"an odd input\"";
+        let place = demo.root.join("names.txt");
+        std::fs::write(&place, "reason\t3\tan odd input").unwrap();
+        let for_library =
+            |library: &str| vec![(library.to_string(), ("names.txt".to_string(), place.clone()))];
+        demo.corpus.answers = for_library("lean/NodeHost/");
+        assert_eq!(demo.refused(module, "").len(), 1);
+        demo.corpus.answers = for_library("lean/Ecma/");
+        assert_eq!(demo.refused(module, ""), Vec::<String>::new());
+
+        let line = |why: &str, library: &str| {
+            format!(
+                "[answers.\"spec-data/a/1/names.txt\"]\nlibrary = \"{library}\"\ntest = \"it_says_so\"\nwhy = \"{why}\"\n"
+            )
+        };
+        assert!(Listed::read(&line("", "lean/Ecma/")).is_err() && Listed::read(&line("a", "Ecma")).is_err());
+        let listed = Listed::read(&line("what `a` says", "lean/Ecma/")).unwrap();
+        let repo = Repo { root: demo.root.clone() };
+        let names = ("spec-data/a/1/names.txt", "");
+        let asks = ("crates/a/src/main.rs", "fn it_says_so() {}");
+        assert!(listed.answers_in(&repo, &Tree::of(&[names])).is_err());
+        assert!(listed.answers_in(&repo, &Tree::of(&[asks])).is_err());
+        assert_eq!(listed.answers_in(&repo, &Tree::of(&[names, asks])).unwrap().len(), 1);
     }
 
     /// spec 002 FR17: a name that a generator puts together from the words of a text is no test's, and one that somebody writes

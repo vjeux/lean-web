@@ -640,7 +640,9 @@ def given : NodeProgram.Gen.OutsideGiven where
   byPointer_Ptr_Int32_Int32 := fun _ _ _ => missing "a function that others gave"
   byPointer_Ptr_Int32_Int32_Int32_Int32 := fun _ _ _ _ _ => missing "a function that others gave"
   byPointer_Ptr_Int32_Int32_Int32_Ptr_Int32 := fun _ _ _ _ _ _ => missing "a function that others gave"
+  byPointer_Ptr_Int32_Int32_Ptr_Int32 := fun _ _ _ _ _ => missing "a function that others gave"
   byPointer_Ptr_Int32_Int32_Unit := fun _ _ _ _ => missing "a function that others gave"
+  byPointer_Ptr_Int32_Int64_Ptr_Int64 := fun _ _ _ _ _ => missing "a function that others gave"
   byPointer_Ptr_Int32_Ptr_Int32 := fun _ _ _ _ => missing "a function that others gave"
   byPointer_Ptr_Int32_Ptr_Ptr_Unit := fun _ _ _ _ _ => missing "a function that others gave"
   byPointer_Ptr_Int32_Ptr_Unit := fun _ _ _ _ => missing "a function that others gave"
@@ -711,6 +713,7 @@ def given : NodeProgram.Gen.OutsideGiven where
   byPointer_Ptr_UInt32_UInt32 := fun _ _ _ => missing "a function that others gave"
   byPointer_Ptr_UInt32_UInt32_Ptr_Unit := fun _ _ _ _ _ => missing "a function that others gave"
   byPointer_Ptr_UInt64_Ptr := fun _ _ _ => missing "a function that others gave"
+  byPointer_Ptr_UInt64_Ptr_Int32 := fun _ _ _ _ => missing "a function that others gave"
   byPointer_Ptr_UInt64_Ptr_Unit := fun _ _ _ _ => missing "a function that others gave"
   byPointer_Ptr_UInt64_UInt64_UInt64 := fun _ _ _ _ => missing "a function that others gave"
   byPointer_Ptr_UInt64_UInt8_Ptr_UInt64_Unit := fun _ _ _ _ _ _ => missing "a function that others gave"
@@ -944,24 +947,103 @@ def nodessnapshot (there : GivenNodessnapshot) : NodeProgram.Gen.OutsideNodessna
 
 /-- What of `openssl` is there. -/
 structure GivenOpenssl where
+  BIO_clear_flags : Ptr → Int32 → M Unit
+  BIO_ctrl : Ptr → Int32 → Int64 → Ptr → M Int64
+  BIO_f_brotli : M Ptr
+  BIO_f_zlib : M Ptr
+  BIO_f_zstd : M Ptr
+  BIO_free_all : Ptr → M Unit
+  BIO_get_data : Ptr → M Ptr
+  BIO_get_init : Ptr → M Int32
+  BIO_get_shutdown : Ptr → M Int32
+  BIO_meth_new : Int32 → Ptr → M Ptr
+  BIO_meth_set_create : Ptr → Ptr → M Int32
+  BIO_meth_set_ctrl : Ptr → Ptr → M Int32
+  BIO_meth_set_destroy : Ptr → Ptr → M Int32
+  BIO_meth_set_gets : Ptr → Ptr → M Int32
+  BIO_meth_set_puts : Ptr → Ptr → M Int32
+  BIO_meth_set_read : Ptr → Ptr → M Int32
+  BIO_meth_set_write : Ptr → Ptr → M Int32
+  BIO_new : Ptr → M Ptr
+  BIO_new_file : Ptr → Ptr → M Ptr
+  BIO_new_fp : Ptr → Int32 → M Ptr
+  BIO_new_mem_buf : Ptr → Int32 → M Ptr
+  BIO_printf : Ptr → Ptr → Ptr → M Int32
+  BIO_s_mem : M Ptr
+  BIO_s_secmem : M Ptr
+  BIO_set_data : Ptr → Ptr → M Unit
+  BIO_set_flags : Ptr → Int32 → M Unit
+  BIO_set_init : Ptr → Int32 → M Unit
+  BIO_set_shutdown : Ptr → Int32 → M Unit
+  BIO_write : Ptr → Ptr → Int32 → M Int32
+  CRYPTO_clear_free : Ptr → UInt64 → Ptr → Int32 → M Unit
   CRYPTO_free : Ptr → Ptr → Int32 → M Unit
   CRYPTO_malloc : UInt64 → Ptr → Int32 → M Ptr
+  CRYPTO_memcmp : Ptr → Ptr → UInt64 → M Int32
+  CRYPTO_memdup : Ptr → UInt64 → Ptr → Int32 → M Ptr
   CRYPTO_realloc : Ptr → UInt64 → Ptr → Int32 → M Ptr
+  CRYPTO_secure_allocated : Ptr → M Int32
+  CRYPTO_secure_clear_free : Ptr → UInt64 → Ptr → Int32 → M Unit
+  CRYPTO_secure_malloc_init : UInt64 → UInt64 → M Int32
+  CRYPTO_secure_malloc_initialized : M Int32
+  CRYPTO_secure_zalloc : UInt64 → Ptr → Int32 → M Ptr
   CRYPTO_zalloc : UInt64 → Ptr → Int32 → M Ptr
   ENGINE_load_builtin_engines : M Unit
   ENGINE_register_all_complete : M Int32
+  ERR_GET_LIB : UInt64 → M Int32
+  ERR_GET_REASON : UInt64 → M Int32
   ERR_clear_error : M Unit
+  ERR_error_string_n : UInt64 → Ptr → UInt64 → M Unit
   ERR_get_error : M UInt64
+  ERR_lib_error_string : UInt64 → M Ptr
+  ERR_new : M Unit
   ERR_peek_error : M UInt64
   ERR_peek_last_error : M UInt64
   ERR_pop_to_mark : M Int32
+  ERR_print_errors_cb : Ptr → Ptr → M Unit
+  ERR_reason_error_string : UInt64 → M Ptr
+  ERR_set_debug : Ptr → Int32 → Ptr → M Unit
+  ERR_set_error : Int32 → Int32 → Ptr → Ptr → M Unit
   ERR_set_mark : M Int32
+  EVP_Digest : Ptr → UInt64 → Ptr → Ptr → Ptr → Ptr → M Int32
+  EVP_DigestFinalXOF : Ptr → Ptr → UInt64 → M Int32
+  EVP_DigestFinal_ex : Ptr → Ptr → Ptr → M Int32
+  EVP_DigestInit_ex : Ptr → Ptr → Ptr → M Int32
+  EVP_DigestUpdate : Ptr → Ptr → UInt64 → M Int32
+  EVP_MD_CTX_copy : Ptr → Ptr → M Int32
+  EVP_MD_CTX_free : Ptr → M Unit
+  EVP_MD_CTX_get0_md : Ptr → M Ptr
+  EVP_MD_CTX_get_size_ex : Ptr → M Int32
+  EVP_MD_CTX_new : M Ptr
+  EVP_MD_do_all_provided : Ptr → Ptr → Ptr → M Unit
+  EVP_MD_do_all_sorted : Ptr → Ptr → M Unit
+  EVP_MD_fetch : Ptr → Ptr → Ptr → M Ptr
+  EVP_MD_free : Ptr → M Unit
+  EVP_MD_get0_name : Ptr → M Ptr
+  EVP_MD_get0_provider : Ptr → M Ptr
+  EVP_MD_get_flags : Ptr → M UInt64
+  EVP_MD_get_size : Ptr → M Int32
+  EVP_MD_get_type : Ptr → M Int32
+  EVP_MD_is_a : Ptr → Ptr → M Int32
+  EVP_MD_names_do_all : Ptr → Ptr → Ptr → M Int32
+  EVP_MD_up_ref : Ptr → M Int32
+  EVP_default_properties_enable_fips : Ptr → Int32 → M Int32
   EVP_default_properties_is_fips_enabled : Ptr → M Int32
+  EVP_get_digestbyname : Ptr → M Ptr
   EVP_md5 : M Ptr
+  EVP_md_null : M Ptr
   EVP_sha1 : M Ptr
   EVP_sha256 : M Ptr
   EVP_sha384 : M Ptr
   EVP_sha512 : M Ptr
+  HMAC : Ptr → Ptr → Int32 → Ptr → UInt64 → Ptr → Ptr → M Ptr
+  OBJ_length : Ptr → M UInt64
+  OBJ_nid2ln : Int32 → M Ptr
+  OBJ_nid2obj : Int32 → M Ptr
+  OBJ_nid2sn : Int32 → M Ptr
+  OBJ_obj2nid : Ptr → M Int32
+  OBJ_obj2txt : Ptr → Int32 → Ptr → Int32 → M Int32
+  OBJ_sn2nid : Ptr → M Int32
   OPENSSL_INIT_free : Ptr → M Unit
   OPENSSL_INIT_new : M Ptr
   OPENSSL_INIT_set_config_appname : Ptr → Ptr → M Int32
@@ -978,6 +1060,15 @@ structure GivenOpenssl where
   OPENSSL_sk_push : Ptr → Ptr → M Int32
   OPENSSL_sk_value : Ptr → Int32 → M Ptr
   OSSL_INDICATOR_set_callback : Ptr → Ptr → M Unit
+  OSSL_PARAM_construct_end : Ptr → M Unit
+  OSSL_PARAM_construct_int : Ptr → Ptr → Ptr → M Unit
+  OSSL_PARAM_construct_octet_string : Ptr → Ptr → Ptr → UInt64 → M Unit
+  OSSL_PARAM_construct_size_t : Ptr → Ptr → Ptr → M Unit
+  OSSL_PARAM_construct_uint32 : Ptr → Ptr → Ptr → M Unit
+  OSSL_PARAM_construct_uint64 : Ptr → Ptr → Ptr → M Unit
+  OSSL_PARAM_construct_utf8_string : Ptr → Ptr → Ptr → UInt64 → M Unit
+  OSSL_PARAM_locate_const : Ptr → Ptr → M Ptr
+  OSSL_PARAM_modified : Ptr → M Int32
   OSSL_PROVIDER_add_conf_parameter : Ptr → Ptr → Ptr → M Int32
   OSSL_PROVIDER_available : Ptr → Ptr → M Int32
   OSSL_PROVIDER_do_all : Ptr → Ptr → Ptr → M Int32
@@ -1032,35 +1123,35 @@ def openssl (there : GivenOpenssl) : NodeProgram.Gen.OutsideOpenssl where
   ASN1_TYPE_set1 := fun _ _ _ => missing "ASN1_TYPE_set1"
   ASN1_get_object := fun _ _ _ _ _ => missing "ASN1_get_object"
   ASN1_item_pack := fun _ _ _ => missing "ASN1_item_pack"
-  BIO_clear_flags := fun _ _ => missing "BIO_clear_flags"
-  BIO_ctrl := fun _ _ _ _ => missing "BIO_ctrl"
-  BIO_f_brotli := missing "BIO_f_brotli"
-  BIO_f_zlib := missing "BIO_f_zlib"
-  BIO_f_zstd := missing "BIO_f_zstd"
-  BIO_free_all := fun _ => missing "BIO_free_all"
-  BIO_get_data := fun _ => missing "BIO_get_data"
-  BIO_get_init := fun _ => missing "BIO_get_init"
-  BIO_get_shutdown := fun _ => missing "BIO_get_shutdown"
-  BIO_meth_new := fun _ _ => missing "BIO_meth_new"
-  BIO_meth_set_create := fun _ _ => missing "BIO_meth_set_create"
-  BIO_meth_set_ctrl := fun _ _ => missing "BIO_meth_set_ctrl"
-  BIO_meth_set_destroy := fun _ _ => missing "BIO_meth_set_destroy"
-  BIO_meth_set_gets := fun _ _ => missing "BIO_meth_set_gets"
-  BIO_meth_set_puts := fun _ _ => missing "BIO_meth_set_puts"
-  BIO_meth_set_read := fun _ _ => missing "BIO_meth_set_read"
-  BIO_meth_set_write := fun _ _ => missing "BIO_meth_set_write"
-  BIO_new := fun _ => missing "BIO_new"
-  BIO_new_file := fun _ _ => missing "BIO_new_file"
-  BIO_new_fp := fun _ _ => missing "BIO_new_fp"
-  BIO_new_mem_buf := fun _ _ => missing "BIO_new_mem_buf"
-  BIO_printf := fun _ _ _ => missing "BIO_printf"
-  BIO_s_mem := missing "BIO_s_mem"
-  BIO_s_secmem := missing "BIO_s_secmem"
-  BIO_set_data := fun _ _ => missing "BIO_set_data"
-  BIO_set_flags := fun _ _ => missing "BIO_set_flags"
-  BIO_set_init := fun _ _ => missing "BIO_set_init"
-  BIO_set_shutdown := fun _ _ => missing "BIO_set_shutdown"
-  BIO_write := fun _ _ _ => missing "BIO_write"
+  BIO_clear_flags := there.BIO_clear_flags
+  BIO_ctrl := there.BIO_ctrl
+  BIO_f_brotli := there.BIO_f_brotli
+  BIO_f_zlib := there.BIO_f_zlib
+  BIO_f_zstd := there.BIO_f_zstd
+  BIO_free_all := there.BIO_free_all
+  BIO_get_data := there.BIO_get_data
+  BIO_get_init := there.BIO_get_init
+  BIO_get_shutdown := there.BIO_get_shutdown
+  BIO_meth_new := there.BIO_meth_new
+  BIO_meth_set_create := there.BIO_meth_set_create
+  BIO_meth_set_ctrl := there.BIO_meth_set_ctrl
+  BIO_meth_set_destroy := there.BIO_meth_set_destroy
+  BIO_meth_set_gets := there.BIO_meth_set_gets
+  BIO_meth_set_puts := there.BIO_meth_set_puts
+  BIO_meth_set_read := there.BIO_meth_set_read
+  BIO_meth_set_write := there.BIO_meth_set_write
+  BIO_new := there.BIO_new
+  BIO_new_file := there.BIO_new_file
+  BIO_new_fp := there.BIO_new_fp
+  BIO_new_mem_buf := there.BIO_new_mem_buf
+  BIO_printf := there.BIO_printf
+  BIO_s_mem := there.BIO_s_mem
+  BIO_s_secmem := there.BIO_s_secmem
+  BIO_set_data := there.BIO_set_data
+  BIO_set_flags := there.BIO_set_flags
+  BIO_set_init := there.BIO_set_init
+  BIO_set_shutdown := there.BIO_set_shutdown
+  BIO_write := there.BIO_write
   BN_CTX_free := fun _ => missing "BN_CTX_free"
   BN_CTX_new := missing "BN_CTX_new"
   BN_GENCB_free := fun _ => missing "BN_GENCB_free"
@@ -1109,18 +1200,18 @@ def openssl (there : GivenOpenssl) : NodeProgram.Gen.OutsideOpenssl where
   BN_sub_word := fun _ _ => missing "BN_sub_word"
   BN_ucmp := fun _ _ => missing "BN_ucmp"
   BN_value_one := missing "BN_value_one"
-  CRYPTO_clear_free := fun _ _ _ _ => missing "CRYPTO_clear_free"
+  CRYPTO_clear_free := there.CRYPTO_clear_free
   CRYPTO_free := there.CRYPTO_free
   CRYPTO_malloc := there.CRYPTO_malloc
-  CRYPTO_memcmp := fun _ _ _ => missing "CRYPTO_memcmp"
-  CRYPTO_memdup := fun _ _ _ _ => missing "CRYPTO_memdup"
+  CRYPTO_memcmp := there.CRYPTO_memcmp
+  CRYPTO_memdup := there.CRYPTO_memdup
   CRYPTO_realloc := there.CRYPTO_realloc
-  CRYPTO_secure_allocated := fun _ => missing "CRYPTO_secure_allocated"
-  CRYPTO_secure_clear_free := fun _ _ _ _ => missing "CRYPTO_secure_clear_free"
-  CRYPTO_secure_malloc_init := fun _ _ => missing "CRYPTO_secure_malloc_init"
-  CRYPTO_secure_malloc_initialized := missing "CRYPTO_secure_malloc_initialized"
+  CRYPTO_secure_allocated := there.CRYPTO_secure_allocated
+  CRYPTO_secure_clear_free := there.CRYPTO_secure_clear_free
+  CRYPTO_secure_malloc_init := there.CRYPTO_secure_malloc_init
+  CRYPTO_secure_malloc_initialized := there.CRYPTO_secure_malloc_initialized
   CRYPTO_secure_used := missing "CRYPTO_secure_used"
-  CRYPTO_secure_zalloc := fun _ _ _ => missing "CRYPTO_secure_zalloc"
+  CRYPTO_secure_zalloc := there.CRYPTO_secure_zalloc
   CRYPTO_zalloc := there.CRYPTO_zalloc
   ECDSA_SIG_free := fun _ => missing "ECDSA_SIG_free"
   ECDSA_SIG_get0 := fun _ _ _ => missing "ECDSA_SIG_get0"
@@ -1156,21 +1247,21 @@ def openssl (there : GivenOpenssl) : NodeProgram.Gen.OutsideOpenssl where
   ENGINE_load_private_key := fun _ _ _ _ => missing "ENGINE_load_private_key"
   ENGINE_register_all_complete := there.ENGINE_register_all_complete
   ENGINE_set_default := fun _ _ => missing "ENGINE_set_default"
-  ERR_GET_LIB := fun _ => missing "ERR_GET_LIB"
-  ERR_GET_REASON := fun _ => missing "ERR_GET_REASON"
+  ERR_GET_LIB := there.ERR_GET_LIB
+  ERR_GET_REASON := there.ERR_GET_REASON
   ERR_clear_error := there.ERR_clear_error
-  ERR_error_string_n := fun _ _ _ => missing "ERR_error_string_n"
+  ERR_error_string_n := there.ERR_error_string_n
   ERR_get_error := there.ERR_get_error
-  ERR_lib_error_string := fun _ => missing "ERR_lib_error_string"
-  ERR_new := missing "ERR_new"
+  ERR_lib_error_string := there.ERR_lib_error_string
+  ERR_new := there.ERR_new
   ERR_peek_error := there.ERR_peek_error
   ERR_peek_last_error := there.ERR_peek_last_error
   ERR_pop_to_mark := there.ERR_pop_to_mark
   ERR_print_errors := fun _ => missing "ERR_print_errors"
-  ERR_print_errors_cb := fun _ _ => missing "ERR_print_errors_cb"
-  ERR_reason_error_string := fun _ => missing "ERR_reason_error_string"
-  ERR_set_debug := fun _ _ _ => missing "ERR_set_debug"
-  ERR_set_error := fun _ _ _ _ => missing "ERR_set_error"
+  ERR_print_errors_cb := there.ERR_print_errors_cb
+  ERR_reason_error_string := there.ERR_reason_error_string
+  ERR_set_debug := there.ERR_set_debug
+  ERR_set_error := there.ERR_set_error
   ERR_set_mark := there.ERR_set_mark
   EVP_CIPHER_CTX_ctrl := fun _ _ _ _ => missing "EVP_CIPHER_CTX_ctrl"
   EVP_CIPHER_CTX_free := fun _ => missing "EVP_CIPHER_CTX_free"
@@ -1203,16 +1294,16 @@ def openssl (there : GivenOpenssl) : NodeProgram.Gen.OutsideOpenssl where
   EVP_CipherInit_ex := fun _ _ _ _ _ _ => missing "EVP_CipherInit_ex"
   EVP_CipherUpdate := fun _ _ _ _ _ => missing "EVP_CipherUpdate"
   EVP_DecryptInit_ex := fun _ _ _ _ _ => missing "EVP_DecryptInit_ex"
-  EVP_Digest := fun _ _ _ _ _ _ => missing "EVP_Digest"
-  EVP_DigestFinalXOF := fun _ _ _ => missing "EVP_DigestFinalXOF"
-  EVP_DigestFinal_ex := fun _ _ _ => missing "EVP_DigestFinal_ex"
-  EVP_DigestInit_ex := fun _ _ _ => missing "EVP_DigestInit_ex"
+  EVP_Digest := there.EVP_Digest
+  EVP_DigestFinalXOF := there.EVP_DigestFinalXOF
+  EVP_DigestFinal_ex := there.EVP_DigestFinal_ex
+  EVP_DigestInit_ex := there.EVP_DigestInit_ex
   EVP_DigestSign := fun _ _ _ _ _ => missing "EVP_DigestSign"
   EVP_DigestSignFinal := fun _ _ _ => missing "EVP_DigestSignFinal"
   EVP_DigestSignInit := fun _ _ _ _ _ => missing "EVP_DigestSignInit"
   EVP_DigestSignInit_ex := fun _ _ _ _ _ _ _ => missing "EVP_DigestSignInit_ex"
   EVP_DigestSignUpdate := fun _ _ _ => missing "EVP_DigestSignUpdate"
-  EVP_DigestUpdate := fun _ _ _ => missing "EVP_DigestUpdate"
+  EVP_DigestUpdate := there.EVP_DigestUpdate
   EVP_DigestVerify := fun _ _ _ _ _ => missing "EVP_DigestVerify"
   EVP_DigestVerifyInit := fun _ _ _ _ _ => missing "EVP_DigestVerifyInit"
   EVP_DigestVerifyInit_ex := fun _ _ _ _ _ _ _ => missing "EVP_DigestVerifyInit_ex"
@@ -1238,23 +1329,23 @@ def openssl (there : GivenOpenssl) : NodeProgram.Gen.OutsideOpenssl where
   EVP_MAC_is_a := fun _ _ => missing "EVP_MAC_is_a"
   EVP_MAC_names_do_all := fun _ _ _ => missing "EVP_MAC_names_do_all"
   EVP_MAC_update := fun _ _ _ => missing "EVP_MAC_update"
-  EVP_MD_CTX_copy := fun _ _ => missing "EVP_MD_CTX_copy"
-  EVP_MD_CTX_free := fun _ => missing "EVP_MD_CTX_free"
-  EVP_MD_CTX_get0_md := fun _ => missing "EVP_MD_CTX_get0_md"
-  EVP_MD_CTX_get_size_ex := fun _ => missing "EVP_MD_CTX_get_size_ex"
-  EVP_MD_CTX_new := missing "EVP_MD_CTX_new"
-  EVP_MD_do_all_provided := fun _ _ _ => missing "EVP_MD_do_all_provided"
-  EVP_MD_do_all_sorted := fun _ _ => missing "EVP_MD_do_all_sorted"
-  EVP_MD_fetch := fun _ _ _ => missing "EVP_MD_fetch"
-  EVP_MD_free := fun _ => missing "EVP_MD_free"
-  EVP_MD_get0_name := fun _ => missing "EVP_MD_get0_name"
-  EVP_MD_get0_provider := fun _ => missing "EVP_MD_get0_provider"
-  EVP_MD_get_flags := fun _ => missing "EVP_MD_get_flags"
-  EVP_MD_get_size := fun _ => missing "EVP_MD_get_size"
-  EVP_MD_get_type := fun _ => missing "EVP_MD_get_type"
-  EVP_MD_is_a := fun _ _ => missing "EVP_MD_is_a"
-  EVP_MD_names_do_all := fun _ _ _ => missing "EVP_MD_names_do_all"
-  EVP_MD_up_ref := fun _ => missing "EVP_MD_up_ref"
+  EVP_MD_CTX_copy := there.EVP_MD_CTX_copy
+  EVP_MD_CTX_free := there.EVP_MD_CTX_free
+  EVP_MD_CTX_get0_md := there.EVP_MD_CTX_get0_md
+  EVP_MD_CTX_get_size_ex := there.EVP_MD_CTX_get_size_ex
+  EVP_MD_CTX_new := there.EVP_MD_CTX_new
+  EVP_MD_do_all_provided := there.EVP_MD_do_all_provided
+  EVP_MD_do_all_sorted := there.EVP_MD_do_all_sorted
+  EVP_MD_fetch := there.EVP_MD_fetch
+  EVP_MD_free := there.EVP_MD_free
+  EVP_MD_get0_name := there.EVP_MD_get0_name
+  EVP_MD_get0_provider := there.EVP_MD_get0_provider
+  EVP_MD_get_flags := there.EVP_MD_get_flags
+  EVP_MD_get_size := there.EVP_MD_get_size
+  EVP_MD_get_type := there.EVP_MD_get_type
+  EVP_MD_is_a := there.EVP_MD_is_a
+  EVP_MD_names_do_all := there.EVP_MD_names_do_all
+  EVP_MD_up_ref := there.EVP_MD_up_ref
   EVP_PKCS82PKEY := fun _ => missing "EVP_PKCS82PKEY"
   EVP_PKEY_CTX_ctrl_str := fun _ _ _ => missing "EVP_PKEY_CTX_ctrl_str"
   EVP_PKEY_CTX_free := fun _ => missing "EVP_PKEY_CTX_free"
@@ -1327,30 +1418,30 @@ def openssl (there : GivenOpenssl) : NodeProgram.Gen.OutsideOpenssl where
   EVP_SIGNATURE_fetch := fun _ _ _ => missing "EVP_SIGNATURE_fetch"
   EVP_SIGNATURE_free := fun _ => missing "EVP_SIGNATURE_free"
   EVP_SIGNATURE_settable_ctx_params := fun _ => missing "EVP_SIGNATURE_settable_ctx_params"
-  EVP_default_properties_enable_fips := fun _ _ => missing "EVP_default_properties_enable_fips"
+  EVP_default_properties_enable_fips := there.EVP_default_properties_enable_fips
   EVP_default_properties_is_fips_enabled := there.EVP_default_properties_is_fips_enabled
   EVP_enc_null := missing "EVP_enc_null"
   EVP_get_cipherbyname := fun _ => missing "EVP_get_cipherbyname"
-  EVP_get_digestbyname := fun _ => missing "EVP_get_digestbyname"
+  EVP_get_digestbyname := there.EVP_get_digestbyname
   EVP_md5 := there.EVP_md5
-  EVP_md_null := missing "EVP_md_null"
+  EVP_md_null := there.EVP_md_null
   EVP_sha1 := there.EVP_sha1
   EVP_sha256 := there.EVP_sha256
   EVP_sha384 := there.EVP_sha384
   EVP_sha512 := there.EVP_sha512
   GENERAL_NAME_free := fun _ => missing "GENERAL_NAME_free"
-  HMAC := fun _ _ _ _ _ _ _ => missing "HMAC"
+  HMAC := there.HMAC
   NETSCAPE_SPKI_b64_decode := fun _ _ => missing "NETSCAPE_SPKI_b64_decode"
   NETSCAPE_SPKI_free := fun _ => missing "NETSCAPE_SPKI_free"
   NETSCAPE_SPKI_get_pubkey := fun _ => missing "NETSCAPE_SPKI_get_pubkey"
   NETSCAPE_SPKI_verify := fun _ _ => missing "NETSCAPE_SPKI_verify"
-  OBJ_length := fun _ => missing "OBJ_length"
-  OBJ_nid2ln := fun _ => missing "OBJ_nid2ln"
-  OBJ_nid2obj := fun _ => missing "OBJ_nid2obj"
-  OBJ_nid2sn := fun _ => missing "OBJ_nid2sn"
-  OBJ_obj2nid := fun _ => missing "OBJ_obj2nid"
-  OBJ_obj2txt := fun _ _ _ _ => missing "OBJ_obj2txt"
-  OBJ_sn2nid := fun _ => missing "OBJ_sn2nid"
+  OBJ_length := there.OBJ_length
+  OBJ_nid2ln := there.OBJ_nid2ln
+  OBJ_nid2obj := there.OBJ_nid2obj
+  OBJ_nid2sn := there.OBJ_nid2sn
+  OBJ_obj2nid := there.OBJ_obj2nid
+  OBJ_obj2txt := there.OBJ_obj2txt
+  OBJ_sn2nid := there.OBJ_sn2nid
   OPENSSL_INIT_free := there.OPENSSL_INIT_free
   OPENSSL_INIT_new := there.OPENSSL_INIT_new
   OPENSSL_INIT_set_config_appname := there.OPENSSL_INIT_set_config_appname
@@ -1398,16 +1489,16 @@ def openssl (there : GivenOpenssl) : NodeProgram.Gen.OutsideOpenssl where
   OSSL_PARAM_BLD_push_utf8_string := fun _ _ _ _ => missing "OSSL_PARAM_BLD_push_utf8_string"
   OSSL_PARAM_BLD_to_param := fun _ => missing "OSSL_PARAM_BLD_to_param"
   OSSL_PARAM_construct_BN := fun _ _ _ _ => missing "OSSL_PARAM_construct_BN"
-  OSSL_PARAM_construct_end := fun _ => missing "OSSL_PARAM_construct_end"
-  OSSL_PARAM_construct_int := fun _ _ _ => missing "OSSL_PARAM_construct_int"
-  OSSL_PARAM_construct_octet_string := fun _ _ _ _ => missing "OSSL_PARAM_construct_octet_string"
-  OSSL_PARAM_construct_size_t := fun _ _ _ => missing "OSSL_PARAM_construct_size_t"
-  OSSL_PARAM_construct_uint32 := fun _ _ _ => missing "OSSL_PARAM_construct_uint32"
-  OSSL_PARAM_construct_uint64 := fun _ _ _ => missing "OSSL_PARAM_construct_uint64"
-  OSSL_PARAM_construct_utf8_string := fun _ _ _ _ => missing "OSSL_PARAM_construct_utf8_string"
+  OSSL_PARAM_construct_end := there.OSSL_PARAM_construct_end
+  OSSL_PARAM_construct_int := there.OSSL_PARAM_construct_int
+  OSSL_PARAM_construct_octet_string := there.OSSL_PARAM_construct_octet_string
+  OSSL_PARAM_construct_size_t := there.OSSL_PARAM_construct_size_t
+  OSSL_PARAM_construct_uint32 := there.OSSL_PARAM_construct_uint32
+  OSSL_PARAM_construct_uint64 := there.OSSL_PARAM_construct_uint64
+  OSSL_PARAM_construct_utf8_string := there.OSSL_PARAM_construct_utf8_string
   OSSL_PARAM_free := fun _ => missing "OSSL_PARAM_free"
-  OSSL_PARAM_locate_const := fun _ _ => missing "OSSL_PARAM_locate_const"
-  OSSL_PARAM_modified := fun _ => missing "OSSL_PARAM_modified"
+  OSSL_PARAM_locate_const := there.OSSL_PARAM_locate_const
+  OSSL_PARAM_modified := there.OSSL_PARAM_modified
   OSSL_PROVIDER_add_conf_parameter := there.OSSL_PROVIDER_add_conf_parameter
   OSSL_PROVIDER_available := there.OSSL_PROVIDER_available
   OSSL_PROVIDER_do_all := there.OSSL_PROVIDER_do_all
