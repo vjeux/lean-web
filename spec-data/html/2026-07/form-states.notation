@@ -52,21 +52,11 @@ prose concept-fe-mutable: A form control can be designated as mutable.
     if IsADisabledFormControl(element) is true then return false
     if HasContentAttribute(element, "readonly") is true and DoesItApply(element, "readonly") is true then return false else return true
 
-helper do-not-apply: which attributes apply to an `input` element in each state (§4.10.5, the table of content attributes), and to other elements those that they have
+helper do-not-apply: whether something applies to an element: to an `input` element by its state, and to others what they have
 
   operation DoesItApply(element, name)
     if IsAnHTMLElementNamed(element, "input") is false then return true
-    let state = TheStateOfAnInput(element)
-    if name is "checked" then
-      if state is one of ("checkbox", "radio") then return true else return false
-    if name is "readonly" then
-      if « "text", "search", "tel", "url", "email", "password", "date", "month", "week", "time", "datetime-local", "number" » contains state then return true else return false
-    if name is "required" then
-      if « "text", "search", "tel", "url", "email", "password", "date", "month", "week", "time", "datetime-local", "number", "checkbox", "radio", "file" » contains state then return true else return false
-    if name is "placeholder" then
-      if « "text", "search", "tel", "url", "email", "password", "number" » contains state then return true else return false
-    assert name is one of ("min", "max", "step")
-    if « "date", "month", "week", "time", "datetime-local", "number", "range" » contains state then return true else return false
+    return DoesItApplyInTheState(name, TheStateOfAnInput(element))
 
 # Buttons (§4.10.6, §4.10.22.2).
 
@@ -118,14 +108,6 @@ helper candidate-for-constraint-validation: “if it has a `datalist` element an
       set node = node.[[parent]]
     return false
 
-prose concept-fv-valid: An element satisfies its constraints if it is not suffering from any of the above validity states.
-
-  operation SatisfiesItsConstraints(element)
-    if IsSufferingFromBeingMissing(element) is true then return false
-    if IsAnHTMLElementNamed(element, "input") is false or element.[[value]] is "" then return true
-    if IsSufferingFromATypeMismatch(element) is true or HasContentAttribute(element, "pattern") is true and IsSufferingFromAPatternMismatch(element) is true then return false
-    if HasRangeLimitations(element) is false and HasContentAttribute(element, "step") is false then return true
-    if IsSufferingFromAnUnderflow(element) is true or IsSufferingFromAnOverflow(element) is true or IsSufferingFromAStepMismatch(element) is true then return false else return true
 
 helper suffering-from-being-missing: “When a control has no `value` but has a `required` attribute …”: each control's own rules (§4.10.5.1.15, §4.10.5.1.16, §4.10.5.1.17, §4.10.5.3.4, §4.10.7, §4.10.11)
 
@@ -161,11 +143,11 @@ prose placeholder-label-option: If a `select` element has a `required` attribute
     if HasContentAttribute(select, "required") is false or DisplaySize(select) is not 1 or #isEmpty(options) then return null
     if TheValueOfAnOption(options[0]) is "" and options[0].[[parent]] is select then return options[0] else return null
 
-helper concept-option-value: “the value of the element's `value` content attribute, if it has one, or else … the value of the element's `text` IDL attribute”
+prose concept-option-value: The value of an `option` element is the value of the `value` content attribute, if there is one, or, if there is not, the result of collect option text given this and false.
 
   operation TheValueOfAnOption(option)
     if HasContentAttribute(option, "value") is true then return AttributeValue(option, "value")
-    return StripAndCollapseASCIIWhitespace(DescendantTextContent(option))
+    return CollectOptionText(option, false)
 
 prose have-range-limitations: An element has range limitations if it has a defined minimum or a defined maximum.
 
@@ -187,8 +169,9 @@ helper concept-input-value-string-number: “the algorithm to convert a string t
 
   operation TheNumberOfAValue(value, state)
     if value is null then return ~error~
-    if state is one of ("number", "range") then return RulesForParsingFloatingPointNumberValues(value)
-    return TheNumberOfADate(value, state)
+    if state is not one of ("number", "range") then return TheNumberOfADate(value, state)
+    let number = RulesForParsingFloatingPointNumberValues(value)
+    if number is ~error~ then return ~error~ else return TheNumberThatIsWritten(number) -- [number-state-(type=number)/prose-6, range-state-(type=range)/prose-6]
 
 prose the-min-and-max-attributes: Constraint validation: When the element has a minimum and does not have a reversed range, and the result of applying the algorithm to convert a string to a number to the string given by the element's value is a number, and the number obtained from that algorithm is less than the minimum, the element is suffering from an underflow.
 
@@ -215,6 +198,7 @@ prose has-a-reversed-range: An element has a reversed range if it has a periodic
 helper suffering-from-a-type-mismatch: “When a control that allows arbitrary user input has a value that is not in the correct syntax (Email, URL)” (§4.10.5.1.4, §4.10.5.1.5)
 
   operation IsSufferingFromATypeMismatch(element)
+    if IsAnHTMLElementNamed(element, "input") is false or element.[[value]] is "" then return false
     let state = TheStateOfAnInput(element)
     if state is "url" then
       if URLParser(element.[[value]]) is ~failure~ then return true else return false

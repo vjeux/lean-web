@@ -217,16 +217,8 @@ def «DoesSetRangeTextApplyIn» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01
-          (.isOneOf (.var n%"state")
-            [
-              .lit (.string u%"text"),
-              .lit (.string u%"search"),
-              .lit (.string u%"tel"),
-              .lit (.string u%"url"),
-              .lit (.string u%"password")]) [.return_ 0x0100 (.lit (.bool true))]
-          [.return_ 0x0100 (.lit (.bool false))],
-        .return_ 0x02 (.lit (.enum n%"unused"))] }
+        .return_ 0x01
+          (.call n%"DoesItApplyInTheState" [.lit (.string u%"setRangeText"), .var n%"state"])] }
 
 def «TheTypeAttributeHasChanged» : Alg :=
   { id := n%"TheTypeAttributeHasChanged",

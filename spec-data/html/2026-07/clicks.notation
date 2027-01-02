@@ -117,7 +117,7 @@ clause reset-button-state-(type=reset):input-activation-behavior: The element's 
   operation InputActivationBehaviorOfAResetButton(element): normal | throw
     if element.[[form owner]] is null then return ~unused~
     if IsFullyActive(element.[[node document]]) is false then return ~unused~
-    perform ? ResetAForm(element.[[form owner]])
+    perform ResetAForm(element.[[form owner]])
 
 helper legacy-pre-activation-behavior: The legacy-pre-activation behavior hook
 
@@ -275,7 +275,7 @@ clause the-button-element:the-button-element-4: A `button` element _element_'s a
     if IsFullyActive(element.[[node document]]) is false then return ~unused~
     if element.[[form owner]] is not null then
       if IsASubmitButton(element) is true then perform ? SubmitAFormElement(element.[[form owner]], element, UserNavigationInvolvement(event)); return ~unused~
-      if StateOfTheAttribute(element, "type") is "reset" then perform ? ResetAForm(element.[[form owner]]); return ~unused~
+      if StateOfTheAttribute(element, "type") is "reset" then perform ResetAForm(element.[[form owner]]); return ~unused~
       if StateOfTheAttribute(element, "type") is ~Auto~ then return ~unused~
     let target = GetTheAttrAssociatedElement(element, "commandfor", TheInterface("Element"))
     if target is not null then
@@ -401,10 +401,14 @@ prose details-toggle-task-tracker: Every `details` element has a details toggle 
   fields HTMLElement
     [[details toggle task tracker]]: (null | toggle task tracker) default null
 
-helper toggle-task-tracker: “A toggle task tracker is a struct which has: task … old state …”
+prose the-toggleevent-interface: A task which fires a `ToggleEvent`.
 
   fields toggle task tracker
     [[task]]: task
+
+prose the-toggleevent-interface: A string which represents the task's event's value for the `oldState` attribute.
+
+  fields toggle task tracker
     [[old state]]: String
 
 clause queue-a-details-toggle-event-task: To queue a details toggle event task given a `details` element _element_, a string _oldState_, and a string _newState_:

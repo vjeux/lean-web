@@ -1,0 +1,91 @@
+# The words of §4.10.5 on the values of an `input` element that is a date, a number, a range or a color.
+
+[line]
+if DoesItApplyInTheState("step", TheStateOfAnInput(element)) is false then return ~none~
+  If the attribute does not apply, then there is no allowed value step.
+else if AttributeValue(element, "step") is null then return TheDefaultStep(TheStateOfAnInput(element)) * TheStepScaleFactor(TheStateOfAnInput(element))
+  Otherwise, if the attribute is absent, then the allowed value step is the default step multiplied by the step scale factor.
+else if IsAnASCIICaseInsensitiveMatch(AttributeValue(element, "step"), "any") is true then return ~none~
+  Otherwise, if the attribute's value is an ASCII case-insensitive match for the string *"any"*, then there is no allowed value step.
+else if RulesForParsingFloatingPointNumberValues(AttributeValue(element, "step")) is ~error~ or RulesForParsingFloatingPointNumberValues(AttributeValue(element, "step")) <= 0 then return TheDefaultStep(TheStateOfAnInput(element)) * TheStepScaleFactor(TheStateOfAnInput(element))
+  Otherwise, if the rules for parsing floating-point number values, when they are applied to the attribute's value, return an error, zero, or a number less than zero, then the allowed value step is the default step multiplied by the step scale factor.
+else return TheNumberThatIsWritten(RulesForParsingFloatingPointNumberValues(AttributeValue(element, "step"))) * TheStepScaleFactor(TheStateOfAnInput(element))
+  Otherwise, the allowed value step is the number returned by the rules for parsing floating-point number values when they are applied to the attribute's value, multiplied by the step scale factor.
+if AttributeValue(element, "min") is not null and TheNumberOfAValue(AttributeValue(element, "min"), TheStateOfAnInput(element)) is not ~error~ then return TheNumberOfAValue(AttributeValue(element, "min"), TheStateOfAnInput(element))
+  If the element has a `min` content attribute, and the result of applying the algorithm to convert a string to a number to the value of the `min` content attribute is not an error, then return that result.
+if AttributeValue(element, "value") is not null and TheNumberOfAValue(AttributeValue(element, "value"), TheStateOfAnInput(element)) is not ~error~ then return TheNumberOfAValue(AttributeValue(element, "value"), TheStateOfAnInput(element))
+  If the element has a `value` content attribute, and the result of applying the algorithm to convert a string to a number to the value of the `value` content attribute is not an error, then return that result.
+if TheDefaultStepBase(TheStateOfAnInput(element)) is not ~none~ then return TheDefaultStepBase(TheStateOfAnInput(element))
+  If a default step base is defined for this element given its `type` attribute's state, then return it.
+return 0
+  Return zero.
+if HasContentAttribute(element, "pattern") is false then return ~nothing~
+  If the element does not have a `pattern` attribute specified, then return nothing.
+note "The element has no compiled pattern regular expression."
+  The element has no compiled pattern regular expression.
+let pattern = AttributeValue(element, "pattern")
+  Let _pattern_ be the value of the `pattern` attribute of the element.
+let regexpCompletion = Completion(RegExpCreate(pattern, "v"))
+  Let _regexpCompletion_ be RegExpCreate(_pattern_, *"v"*).
+if regexpCompletion is an abrupt then return ~nothing~
+  If _regexpCompletion_ is an abrupt completion, then return nothing.
+if AllowedValueStep(thisObject) is ~none~ then return ThrowCompletion(NewDOMException("InvalidStateError"))
+  If the element has no allowed value step, then throw an *"InvalidStateError"* `DOMException`.
+if AreTheLimitsTheWrongWayRound(thisObject) is true then return ~unused~
+  If the element has a minimum and a maximum and the minimum is greater than the maximum, then return.
+if IsThereAStepBetweenTheLimits(thisObject) is false then return ~unused~
+  If the element has a minimum and a maximum and there is no value greater than or equal to the element's minimum and less than or equal to the element's maximum that, when subtracted from the step base, is an integral multiple of the allowed value step, then return.
+let value = TheNumberOfAValue(thisObject.[[value]], TheStateOfAnInput(thisObject)); if value is ~error~ then set value = 0
+  If applying the algorithm to convert a string to a number to the string given by the element's value does not result in an error, then let _value_ be the result of that algorithm. Otherwise, let _value_ be zero.
+note "nothing"
+  Let _n_ be the argument.
+let delta = AllowedValueStep(thisObject) * n
+  Let _delta_ be the allowed value step multiplied by _n_.
+set value = value + delta
+  Let _value_ be the result of adding _delta_ to _value_.
+else
+  Otherwise (_value_ subtracted from the step base is an integral multiple of the allowed value step):
+if TheRangeLimitOf(thisObject, "min") is not null and value < TheRangeLimitOf(thisObject, "min") then set value = TheSmallestStepFrom(TheRangeLimitOf(thisObject, "min"), StepBase(thisObject), AllowedValueStep(thisObject))
+  If the element has a minimum, and _value_ is less than that minimum, then set _value_ to the smallest value that, when subtracted from the step base, is an integral multiple of the allowed value step, and that is more than or equal to that minimum.
+if TheRangeLimitOf(thisObject, "max") is not null and value > TheRangeLimitOf(thisObject, "max") then set value = TheLargestStepUpTo(TheRangeLimitOf(thisObject, "max"), StepBase(thisObject), AllowedValueStep(thisObject))
+  If the element has a maximum, and _value_ is greater than that maximum, then set _value_ to the largest value that, when subtracted from the step base, is an integral multiple of the allowed value step, and that is less than or equal to that maximum.
+let valueAsString = ConvertANumberToAString(value, TheStateOfAnInput(thisObject))
+  Let _valueAsString_ be the result of running the algorithm to convert a number to a string, as defined for the `input` element's `type` attribute's current state, on _value_.
+perform SetTheValueOfAnInput(thisObject, valueAsString)
+  Set the value of the element to _valueAsString_.
+assert IsAnHTMLElementNamed(element, "input") is true and TheStateOfAnInput(element) is "color"
+  Assert: _element_ is an `input` element whose `type` attribute is in the Color state.
+if HasContentAttribute(element, "alpha") is false then set color = color { [[space]]: color.[[space]], [[components]]: color.[[components]], [[alpha]]: 1, [[form]]: color.[[form]] }
+  If _element_'s `alpha` attribute is not specified, then set _color_'s alpha component to be fully opaque.
+if StateOfTheAttribute(element, "colorspace") is "limited-srgb" then
+  If _element_'s `colorspace` attribute is in the Limited sRGB state:
+set color = ConvertedToTheSpaceOfColor(color, "srgb")
+  Set _color_ to _color_ converted to the 'srgb' color space.
+set color = WithItsComponentsInEightBits(color)
+  Round each of _color_'s components so they are in the range 0 to 255, inclusive. Components are to be rounded towards +∞.
+if HasContentAttribute(element, "alpha") is false then set htmlCompatible = true
+  If _element_'s `alpha` attribute is not specified, then set _htmlCompatible_ to true.
+else set color = WrittenWithTheColorFunction(color)
+  Otherwise, set _color_ to _color_ converted using the 'color()' function.
+assert StateOfTheAttribute(element, "colorspace") is "display-p3"
+  Assert: _element_'s `colorspace` attribute is in the Display P3 state.
+set color = WrittenWithTheColorFunction(ConvertedToTheSpaceOfColor(color, "display-p3"))
+  Set _color_ to _color_ converted to the 'display-p3' color space.
+if htmlCompatible is true then return SerializeAColorForHTML(color) else return SerializeAColor(color)
+  Return the result of serializing _color_. If _htmlCompatible_ is true, then do so with HTML-compatible serialization requested.
+else
+  Otherwise (_value_ subtracted from the step base is an integral multiple of the allowed value step):
+let value = ResultOf(closure())
+  Let _value_ be the result of running these steps:
+if DoesItApply(thisObject, method) is false then return ThrowCompletion(NewDOMException("InvalidStateError"))
+  If the `stepDown()` and `stepUp()` methods do not apply, as defined for the `input` element's `type` attribute's current state, then throw an *"InvalidStateError"* `DOMException`.
+if method is "stepDown" then set delta = 0 - delta
+  If the method invoked was the `stepDown()` method, negate _delta_.
+if (StepBase(thisObject) - value) modulo AllowedValueStep(thisObject) is not 0 then set value = TheNextStepFrom(value, StepBase(thisObject), AllowedValueStep(thisObject), method)
+  If _value_ subtracted from the step base is not an integral multiple of the allowed value step, then set _value_ to the nearest value that, when subtracted from the step base, is an integral multiple of the allowed value step, and that is less than _value_ if the method invoked was the `stepDown()` method, and more than _value_ otherwise.
+else
+  Otherwise (_value_ subtracted from the step base is an integral multiple of the allowed value step):
+if method is "stepDown" and value > valueBeforeStepping or method is "stepUp" and value < valueBeforeStepping then return ~unused~
+  If either the method invoked was the `stepDown()` method and _value_ is greater than _valueBeforeStepping_, or the method invoked was the `stepUp()` method and _value_ is less than _valueBeforeStepping_, then return.
+if element.[[dirty value flag]] is false then return TheValueOrTheEmptyString(GetAnAttributeByNamespace(null, "value", element))
+  If _element_'s dirty value flag is false, then return the result of getting an attribute by namespace and local name given null, *"value"*, and _element_.

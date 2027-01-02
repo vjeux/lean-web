@@ -448,6 +448,13 @@ What HTML leaves open about which elements are being rendered (§15.1, §15.4, �
 | §15.5.16, a `select` with `multiple` and a display size of 1 | “then it may render as a multi-select drop-down box if the platform supports it; otherwise as a multi-select list box” | A list box in all three, on a desktop | A list box |
 | §15.5.16, children of a list box that are no options | “the element's items are expected to be the element's list of options, with the element's `optgroup` element children providing headers for groups of options where applicable” | No boxes in Chromium and WebKit; Firefox shows them, also in an `optgroup` and with an `option` in an `option` | No boxes in the `select`; those in an `optgroup` and an `option` have them |
 
+What HTML leaves open about a control with a problem (§4.10.21), and what holds here, the same everywhere.
+
+| Section | What it leaves open | What browsers do | Here |
+|---|---|---|---|
+| §4.10.21.3, report validity steps, step 1.2, and §4.10.21.2, interactively validate the constraints, step 3 | “the user agent may run the focusing steps for _element_, and may change the scrolling position of the document, or perform some other action that brings _element_ to the user's attention” | The first of the controls that is rendered and can have the focus gets it, in all three | As they do (`html/report-validity-steps/2`, `html/interactively-validate-the-constraints/2`, `html/interactively-validate-the-constraints/3`). The bubble with the message is no part of the page |
+| §4.10.21.3, `validationMessage`, step 2 | “a suitably localized message that the user agent would show the user if this were the only form control with a validity constraint problem” | A sentence in the language of the user. Chromium and Firefox have the same words in English for a value that is missing and for a pattern, and WebKit has others | The words of Chromium and Firefox in English for these, a short sentence of ours for the other problems, and the custom validity error message where there is one |
+
 ## High Resolution Time
 
 What High Resolution Time leaves open about the clocks, and what holds here. What browsers do was measured on Jan 1 2027 in Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413, each without a window, on Linux: how `performance.now()` goes on for three seconds while a script does nothing else.

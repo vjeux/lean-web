@@ -380,8 +380,7 @@ def «InputActivationBehaviorOfAResetButton» : Alg :=
         .if_ 0x02
           (.is (.call n%"IsFullyActive" [.field (.var n%"element") n%"node document"])
             (.lit (.bool false))) [.return_ 0x0200 (.lit (.enum n%"unused"))] [],
-        .perform 0x03
-          (.returnIfAbrupt (.call n%"ResetAForm" [.field (.var n%"element") n%"form owner"])),
+        .perform 0x03 (.call n%"ResetAForm" [.field (.var n%"element") n%"form owner"]),
         .return_ 0x04 (.lit (.enum n%"unused"))] }
 
 def «legacy-pre-activation behavior of html» : Alg :=
@@ -765,8 +764,7 @@ def «ActivationBehaviorOfAButtonElement» : Alg :=
               (.is (.call n%"StateOfTheAttribute" [.var n%"element", .lit (.string u%"type")])
                 (.lit (.string u%"reset")))
               [
-                .perform 0x030200
-                  (.returnIfAbrupt (.call n%"ResetAForm" [.field (.var n%"element") n%"form owner"])),
+                .perform 0x030200 (.call n%"ResetAForm" [.field (.var n%"element") n%"form owner"]),
                 .return_ 0x030200 (.lit (.enum n%"unused"))] [],
             .if_ 0x0303
               (.is (.call n%"StateOfTheAttribute" [.var n%"element", .lit (.string u%"type")])

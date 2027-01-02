@@ -338,22 +338,6 @@ def «ValueSanitizationAlgorithm» : Alg :=
                       []]]],
         .return_ 0x06 (.lit (.enum n%"unused"))] }
 
-def «SanitizeAValueWithASyntax» : Alg :=
-  { id := n%"SanitizeAValueWithASyntax",
-    clause := n%"value-sanitization-algorithm",
-    params := [{ name := n%"element" }, { name := n%"type" }],
-    quantities := true,
-    body := .steps
-      [
-        .if_ 0x01
-          (.and
-            [
-              .is (.field (.var n%"element") n%"value") (.lit (.string u%"")),
-              .not (.isOneOf (.var n%"type") [.lit (.string u%"range"), .lit (.string u%"color")])])
-          [.return_ 0x0100 (.lit (.enum n%"unused"))] [],
-        .perform 0x02 (.call n%"the steps of SanitizeAValueWithASyntax at 2" []),
-        .return_ 0x03 (.lit (.enum n%"unused"))] }
-
 def «TheListOfOptions» : Alg :=
   { id := n%"TheListOfOptions",
     clause := n%"concept-select-option-list",

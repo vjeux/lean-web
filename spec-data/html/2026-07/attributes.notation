@@ -29,6 +29,8 @@ helper concept-element-attributes-change-ext: what the sections of the elements 
     if IsAnHTMLElementNamed(element, "input") is true and localName is "name" then perform ItsGroupHasChanged(element)
     if IsAnHTMLElementNamed(element, "input") is true and localName is "type" then perform TheTypeAttributeHasChanged(element, oldValue, value)
     if IsAnInputInOneOfTheseStates(element, « "email" ») is true and localName is "multiple" and (oldValue is null or value is null) then perform ValueSanitizationAlgorithm(element)
+    if IsAnInputInOneOfTheseStates(element, « "color" ») is true and localName is one of ("alpha", "colorspace") then perform UpdateAColorWellControlColor(element) -- [color-state-(type=color)/requirement-1]
+    if IsAnInputInOneOfTheseStates(element, « "range" ») is true and localName is one of ("min", "max", "step") then perform ValueSanitizationAlgorithm(element)
     if IsAnHTMLElementNamed(element, "option") is true and localName is "selected" and element.[[dirtiness]] is false then
       if oldValue is null then set element.[[selectedness]] = true
       if value is null then set element.[[selectedness]] = false

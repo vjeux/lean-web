@@ -32,6 +32,9 @@ fail (docs/disagreements.md, webidl/members-of-the-first-svg): `.prototype.getPa
 fail: it gives "undefined,undefined,function", and "function,function,function" in every browser
   expressions/windows/36
 
+fail: it gives throws ReferenceError, and "31a,1" in every browser
+  expressions/controls/20
+
 fail: it gives throws TypeError, and "1" in every browser
   expressions/controls/21
 
@@ -955,21 +958,8 @@ skip: unsupported: PerformanceEntry, which it inherits from
 skip: unsupported: WebDriverBiDiEmulatedUserAgent
   expressions/windows/41
 
-skip: unsupported: get HTMLButtonElement.type
-  expressions/controls/19
-
-skip: unsupported: get HTMLFormElement.elements
-  expressions/controls/20
-
 skip: unsupported: get HTMLOrSVGOrMathMLElement.dataset
   expressions/reflections/2
-
-skip: unsupported: get HTMLSelectElement.options
-  expressions/controls/17
-  expressions/controls/18
-
-skip: unsupported: get HTMLSelectElement.value
-  expressions/controls/16
 
 skip: unsupported: get Window.history
   expressions/windows/39
@@ -985,6 +975,3 @@ skip: unsupported: get WindowSessionStorage.sessionStorage
 
 skip: unsupported: set HTMLElement.hidden
   expressions/reflections/5
-
-skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
-  expressions/controls/11

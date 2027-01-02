@@ -600,6 +600,69 @@ What it says of canvases and pictures stands under [Pictures and geometry](#pict
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
 - **Tests**: the page “addresses that a field takes” in `tests/pages/elements.txt`.
 
+### `stepUp()` and `stepDown()` with a number below zero (HTML §4.10.5.4)
+
+- **The reference**: `stepUp(-1)` and `stepDown(-1)` change nothing, a value between two steps goes to the next one whatever the number is.
+- **Here** ([steps-below-zero](docs/spec-issues/steps-below-zero.md)): a number below zero goes the other way, zero changes nothing, and the nearest step counts as the first of them, in every profile.
+- **Why**: a page that steps back with `stepUp(-1)` works in every browser.
+- **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit, run on Jan 2 2027, do it.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `html/dom-input-stepdown/2` in `tests/expectations/examples/latest.txt`.
+
+### `checkValidity()` and `reportValidity()` of `ElementInternals` return what their steps return (HTML §4.10.21.3)
+
+- **The reference**: the last step of each runs steps that return true or false, and no sentence says that the methods return it.
+- **Here** ([what-check-validity-returns](docs/spec-issues/what-check-validity-returns.md)): they return that, in every profile.
+- **Why**: the IDL gives both a boolean.
+- **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit, run on Jan 2 2027, do it.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `html/check-validity-steps/1` and `/2` of the suite `examples`.
+
+### A `fieldset` isn't in its own `elements` (HTML §4.10.15, DOM §4.2.10)
+
+- **The reference**: the collection shows the subtree whose root the `fieldset` is, and a `fieldset` is a listed element, so it has itself.
+- **Here** ([a-fieldset-in-its-own-elements](docs/spec-issues/a-fieldset-in-its-own-elements.md)): it has the listed elements in it, in every profile.
+- **Why**: a page that goes through `elements` to ask the controls would ask the group.
+- **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit, run on Jan 2 2027, do it.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `html/dom-fieldset-elements/1` and `/2` of the suite `examples`.
+
+### A range whose maximum is below its minimum has the minimum (HTML §4.10.5.1.13)
+
+- **The reference**: a value above both stays as it is.
+- **Here** ([maximum-below-the-minimum](docs/spec-issues/maximum-below-the-minimum.md)): it becomes the minimum, in every profile.
+- **Why**: a slider can't show a value outside of it, and every other value becomes the minimum there.
+- **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit, run on Jan 2 2027, do it.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `html/range-state-(type=range)/requirement-4/2` in `tests/expectations/examples/latest.txt`.
+
+### A step of a tenth is a tenth (HTML §4.10.5.3.8)
+
+- **The reference**: the step is the double that the attribute's number becomes, so that `0.3` is no multiple of a step of `0.1`.
+- **Here** ([steps-of-a-tenth](docs/spec-issues/steps-of-a-tenth.md)): it is the decimal that stands for the double, in every profile.
+- **Why**: `step="0.1"` and `step="0.01"` are what pages write, and no value but 0 would be valid.
+- **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit, run on Jan 2 2027, do it for `0.3`, `0.7` and `1.1`.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `html/the-step-attribute/prose-1/2` in `tests/expectations/examples/latest.txt`.
+
+### A number beyond the largest double is no value of an `input` (HTML §2.3.4.3, §4.10.5.1.12)
+
+- **The reference**: `1e400` is a valid floating-point number, so an `input` of the type `number` keeps it, and has no number for it.
+- **Here** ([number-beyond-the-largest](docs/spec-issues/number-beyond-the-largest.md)): the value becomes the empty string, in every profile.
+- **Why**: the control would have a value that is no number, and `valueAsNumber` nothing to give.
+- **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit, run on Jan 2 2027, do it.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `html/number-state-(type=number)/prose-4/3` of the suite `examples`.
+
+### `new Option()`, `new Image()` and `new Audio()` return the element that they make (HTML §4.10.10, §4.8.4.1, §4.8.9; Web IDL §3.7.2)
+
+- **The reference**: HTML's steps make an element, and Web IDL returns another object, which has no local name.
+- **Here** ([objects-of-factory-functions](docs/spec-issues/objects-of-factory-functions.md)): the object that Web IDL returns becomes the element, in every profile, so that a class that extends `Option` has its prototype.
+- **Why**: `new Option('a')` is an `option` in every page.
+- **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit, run on Jan 2 2027, do it.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `html/dom-option/1` of the suite `examples`.
+
 ### A `style` block is updated when its `type` changes (HTML §4.2.6)
 
 - **The reference**: it is updated when its element leaves the parser's stack, becomes connected or disconnected, or gets other children.

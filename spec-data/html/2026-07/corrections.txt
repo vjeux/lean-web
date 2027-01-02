@@ -998,3 +998,69 @@ correction keys-of-an-inert-page
     if IsInert(targetNode) is false or targetNode is not TheDOMAnchorOf(targetArea) then
       let canHandle = Dispatch(event, targetNode)
       if canHandle is true then perform HandleTheKeyEvent(targetArea, event)
+
+# “Run the check validity steps on _element_” returns nothing, and the IDL says `boolean`.
+correction what-check-validity-returns
+  in dom-elementinternals-checkvalidity ElementInternals.checkValidity
+  step 3
+    perform CheckValiditySteps(element)
+  becomes
+    return CheckValiditySteps(element)
+
+correction what-check-validity-returns
+  in dom-elementinternals-reportvalidity ElementInternals.reportValidity
+  step 3
+    perform ReportValiditySteps(element)
+  becomes
+    return ReportValiditySteps(element)
+
+# `stepUp(-1)` and `stepDown(1)` are the same in all three browsers, `stepUp(0)` changes nothing, and a value between two steps goes to the nearest one as the first of the steps.
+correction steps-below-zero
+  in dom-input-stepup StepTheValueUpOrDown
+  step 7
+    in one step
+      if (StepBase(thisObject) - value) modulo AllowedValueStep(thisObject) is not 0 then set value = TheNextStepFrom(value, StepBase(thisObject), AllowedValueStep(thisObject), method)
+      else
+        note "nothing"
+        let delta = AllowedValueStep(thisObject) * n
+        if method is "stepDown" then set delta = 0 - delta
+        set value = value + delta
+  becomes
+    set value = TheValueAfterSteps(value, n, StepBase(thisObject), AllowedValueStep(thisObject), method)
+
+correction steps-below-zero
+  in dom-input-stepup StepTheValueUpOrDown
+  step 10
+    if method is "stepDown" and value > valueBeforeStepping or method is "stepUp" and value < valueBeforeStepping then return ~unused~
+  becomes
+    if WhereTheStepsGo(method, n) is ~down~ and value > valueBeforeStepping or WhereTheStepsGo(method, n) is ~up~ and value < valueBeforeStepping then return ~unused~
+
+# A range whose maximum is below its minimum has the minimum, as in all three browsers.
+correction maximum-below-the-minimum
+  in range-state-(type=range) KeepTheValueInItsRange
+  step 6
+    else if number > maximum and maximum >= minimum then set kept = maximum
+  becomes
+    else if number > maximum then set kept = #max(minimum, maximum)
+
+# Web IDL makes the object of a legacy factory function before its steps run and returns that one, whatever the steps return. `new Option() instanceof X` for a class that extends `Option` is true in all three browsers.
+correction objects-of-factory-functions
+  in dom-option ANewOption
+  step 2
+    let option = CreateAnElement(document, "option", "http://www.w3.org/1999/xhtml")
+  becomes
+    let option = TheObjectAsAnElement(thisObject, document, "option")
+
+correction objects-of-factory-functions
+  in dom-image ANewImage
+  step 2
+    let img = CreateAnElement(document, "img", "http://www.w3.org/1999/xhtml")
+  becomes
+    let img = TheObjectAsAnElement(thisObject, document, "img")
+
+correction objects-of-factory-functions
+  in dom-audio ANewAudio
+  step 2
+    let audio = CreateAnElement(document, "audio", "http://www.w3.org/1999/xhtml")
+  becomes
+    let audio = TheObjectAsAnElement(thisObject, document, "audio")

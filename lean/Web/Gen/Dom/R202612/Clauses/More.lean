@@ -505,7 +505,11 @@ def «TheUnderlyingNodes» : Alg :=
             .if_ 0x0201
               (.is (.apply (.field (.var n%"collection") n%"filter") [.var n%"node"])
                 (.lit (.bool true))) [.act 0x020100 .append [.var n%"node", .var n%"nodes"]] []],
-        .if_ 0x03 (.hasSlot (.var n%"collection") n%"order")
+        .if_ 0x03
+          (.and
+            [
+              .hasSlot (.var n%"collection") n%"order",
+              .not (.is (.field (.var n%"collection") n%"order") (.lit .null))])
           [.return_ 0x0300 (.apply (.field (.var n%"collection") n%"order") [.var n%"nodes"])] [],
         .return_ 0x04 (.var n%"nodes")] }
 

@@ -473,4 +473,11 @@ def «a new time-zone offset» : Alg :=
     quantities := true,
     body := .steps [.return_ 0x01 (.var n%"given")] }
 
+def «a new toggle task tracker» : Alg :=
+  { id := n%"a new toggle task tracker",
+    clause := n%"the-toggleevent-interface",
+    params := [{ name := n%"given" }],
+    quantities := true,
+    body := .steps [.return_ 0x01 (.var n%"given")] }
+
 end Web.Gen.Html.R202607

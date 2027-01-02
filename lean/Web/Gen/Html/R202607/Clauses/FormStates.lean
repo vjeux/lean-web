@@ -158,95 +158,9 @@ def «DoesItApply» : Alg :=
         .if_ 0x01
           (.is (.call n%"IsAnHTMLElementNamed" [.var n%"element", .lit (.string u%"input")])
             (.lit (.bool false))) [.return_ 0x0100 (.lit (.bool true))] [],
-        .let_ 0x02 n%"state" (.call n%"TheStateOfAnInput" [.var n%"element"]),
-        .if_ 0x03 (.is (.var n%"name") (.lit (.string u%"checked")))
-          [
-            .if_ 0x0301
-              (.isOneOf (.var n%"state") [.lit (.string u%"checkbox"), .lit (.string u%"radio")])
-              [.return_ 0x030100 (.lit (.bool true))] [.return_ 0x030100 (.lit (.bool false))]] [],
-        .if_ 0x04 (.is (.var n%"name") (.lit (.string u%"readonly")))
-          [
-            .if_ 0x0401
-              (.is
-                (.call n%"IsAnItemOf"
-                  [
-                    .var n%"state",
-                    .list
-                      [
-                        .lit (.string u%"text"),
-                        .lit (.string u%"search"),
-                        .lit (.string u%"tel"),
-                        .lit (.string u%"url"),
-                        .lit (.string u%"email"),
-                        .lit (.string u%"password"),
-                        .lit (.string u%"date"),
-                        .lit (.string u%"month"),
-                        .lit (.string u%"week"),
-                        .lit (.string u%"time"),
-                        .lit (.string u%"datetime-local"),
-                        .lit (.string u%"number")]]) (.lit (.bool true)))
-              [.return_ 0x040100 (.lit (.bool true))] [.return_ 0x040100 (.lit (.bool false))]] [],
-        .if_ 0x05 (.is (.var n%"name") (.lit (.string u%"required")))
-          [
-            .if_ 0x0501
-              (.is
-                (.call n%"IsAnItemOf"
-                  [
-                    .var n%"state",
-                    .list
-                      [
-                        .lit (.string u%"text"),
-                        .lit (.string u%"search"),
-                        .lit (.string u%"tel"),
-                        .lit (.string u%"url"),
-                        .lit (.string u%"email"),
-                        .lit (.string u%"password"),
-                        .lit (.string u%"date"),
-                        .lit (.string u%"month"),
-                        .lit (.string u%"week"),
-                        .lit (.string u%"time"),
-                        .lit (.string u%"datetime-local"),
-                        .lit (.string u%"number"),
-                        .lit (.string u%"checkbox"),
-                        .lit (.string u%"radio"),
-                        .lit (.string u%"file")]]) (.lit (.bool true)))
-              [.return_ 0x050100 (.lit (.bool true))] [.return_ 0x050100 (.lit (.bool false))]] [],
-        .if_ 0x06 (.is (.var n%"name") (.lit (.string u%"placeholder")))
-          [
-            .if_ 0x0601
-              (.is
-                (.call n%"IsAnItemOf"
-                  [
-                    .var n%"state",
-                    .list
-                      [
-                        .lit (.string u%"text"),
-                        .lit (.string u%"search"),
-                        .lit (.string u%"tel"),
-                        .lit (.string u%"url"),
-                        .lit (.string u%"email"),
-                        .lit (.string u%"password"),
-                        .lit (.string u%"number")]]) (.lit (.bool true)))
-              [.return_ 0x060100 (.lit (.bool true))] [.return_ 0x060100 (.lit (.bool false))]] [],
-        .assert 0x07
-          (.isOneOf (.var n%"name")
-            [.lit (.string u%"min"), .lit (.string u%"max"), .lit (.string u%"step")]),
-        .if_ 0x08
-          (.is
-            (.call n%"IsAnItemOf"
-              [
-                .var n%"state",
-                .list
-                  [
-                    .lit (.string u%"date"),
-                    .lit (.string u%"month"),
-                    .lit (.string u%"week"),
-                    .lit (.string u%"time"),
-                    .lit (.string u%"datetime-local"),
-                    .lit (.string u%"number"),
-                    .lit (.string u%"range")]]) (.lit (.bool true)))
-          [.return_ 0x0800 (.lit (.bool true))] [.return_ 0x0800 (.lit (.bool false))],
-        .return_ 0x09 (.lit (.enum n%"unused"))] }
+        .return_ 0x02
+          (.call n%"DoesItApplyInTheState"
+            [.var n%"name", .call n%"TheStateOfAnInput" [.var n%"element"]])] }
 
 def «IsASubmitButton» : Alg :=
   { id := n%"IsASubmitButton",
@@ -397,48 +311,6 @@ def «HasADatalistAround» : Alg :=
             .set 0x0202 (.var n%"node") (.field (.var n%"node") n%"parent")],
         .return_ 0x03 (.lit (.bool false))] }
 
-def «SatisfiesItsConstraints» : Alg :=
-  { id := n%"SatisfiesItsConstraints",
-    clause := n%"concept-fv-valid",
-    params := [{ name := n%"element" }],
-    quantities := true,
-    body := .steps
-      [
-        .if_ 0x01
-          (.is (.call n%"IsSufferingFromBeingMissing" [.var n%"element"]) (.lit (.bool true)))
-          [.return_ 0x0100 (.lit (.bool false))] [],
-        .if_ 0x02
-          (.or
-            [
-              .is (.call n%"IsAnHTMLElementNamed" [.var n%"element", .lit (.string u%"input")])
-                (.lit (.bool false)),
-              .is (.field (.var n%"element") n%"value") (.lit (.string u%""))])
-          [.return_ 0x0200 (.lit (.bool true))] [],
-        .if_ 0x03
-          (.or
-            [
-              .is (.call n%"IsSufferingFromATypeMismatch" [.var n%"element"]) (.lit (.bool true)),
-              .and
-                [
-                  .is (.call n%"HasContentAttribute" [.var n%"element", .lit (.string u%"pattern")])
-                    (.lit (.bool true)),
-                  .is (.call n%"IsSufferingFromAPatternMismatch" [.var n%"element"])
-                    (.lit (.bool true))]]) [.return_ 0x0300 (.lit (.bool false))] [],
-        .if_ 0x04
-          (.and
-            [
-              .is (.call n%"HasRangeLimitations" [.var n%"element"]) (.lit (.bool false)),
-              .is (.call n%"HasContentAttribute" [.var n%"element", .lit (.string u%"step")])
-                (.lit (.bool false))]) [.return_ 0x0400 (.lit (.bool true))] [],
-        .if_ 0x05
-          (.or
-            [
-              .is (.call n%"IsSufferingFromAnUnderflow" [.var n%"element"]) (.lit (.bool true)),
-              .is (.call n%"IsSufferingFromAnOverflow" [.var n%"element"]) (.lit (.bool true)),
-              .is (.call n%"IsSufferingFromAStepMismatch" [.var n%"element"]) (.lit (.bool true))])
-          [.return_ 0x0500 (.lit (.bool false))] [.return_ 0x0500 (.lit (.bool true))],
-        .return_ 0x06 (.lit (.enum n%"unused"))] }
-
 def «IsSufferingFromBeingMissing» : Alg :=
   { id := n%"IsSufferingFromBeingMissing",
     clause := n%"suffering-from-being-missing",
@@ -568,9 +440,7 @@ def «TheValueOfAnOption» : Alg :=
             (.lit (.bool true)))
           [.return_ 0x0100 (.call n%"AttributeValue" [.var n%"option", .lit (.string u%"value")])]
           [],
-        .return_ 0x02
-          (.call n%"StripAndCollapseASCIIWhitespace"
-            [.call n%"DescendantTextContent" [.var n%"option"]])] }
+        .return_ 0x02 (.call n%"CollectOptionText" [.var n%"option", .lit (.bool false)])] }
 
 def «HasRangeLimitations» : Alg :=
   { id := n%"HasRangeLimitations",
@@ -627,9 +497,14 @@ def «TheNumberOfAValue» : Alg :=
     body := .steps
       [
         .if_ 0x01 (.is (.var n%"value") (.lit .null)) [.return_ 0x0100 (.lit (.enum n%"error"))] [],
-        .if_ 0x02 (.isOneOf (.var n%"state") [.lit (.string u%"number"), .lit (.string u%"range")])
-          [.return_ 0x0200 (.call n%"RulesForParsingFloatingPointNumberValues" [.var n%"value"])] [],
-        .return_ 0x03 (.call n%"TheNumberOfADate" [.var n%"value", .var n%"state"])] }
+        .if_ 0x02
+          (.not (.isOneOf (.var n%"state") [.lit (.string u%"number"), .lit (.string u%"range")]))
+          [.return_ 0x0200 (.call n%"TheNumberOfADate" [.var n%"value", .var n%"state"])] [],
+        .let_ 0x03 n%"number" (.call n%"RulesForParsingFloatingPointNumberValues" [.var n%"value"]),
+        .if_ 0x04 (.is (.var n%"number") (.lit (.enum n%"error")))
+          [.return_ 0x0400 (.lit (.enum n%"error"))]
+          [.return_ 0x0400 (.call n%"TheNumberThatIsWritten" [.var n%"number"])],
+        .return_ 0x05 (.lit (.enum n%"unused"))] }
 
 def «IsSufferingFromAnUnderflow» : Alg :=
   { id := n%"IsSufferingFromAnUnderflow",
@@ -715,28 +590,35 @@ def «IsSufferingFromATypeMismatch» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"state" (.call n%"TheStateOfAnInput" [.var n%"element"]),
-        .if_ 0x02 (.is (.var n%"state") (.lit (.string u%"url")))
+        .if_ 0x01
+          (.or
+            [
+              .is (.call n%"IsAnHTMLElementNamed" [.var n%"element", .lit (.string u%"input")])
+                (.lit (.bool false)),
+              .is (.field (.var n%"element") n%"value") (.lit (.string u%""))])
+          [.return_ 0x0100 (.lit (.bool false))] [],
+        .let_ 0x02 n%"state" (.call n%"TheStateOfAnInput" [.var n%"element"]),
+        .if_ 0x03 (.is (.var n%"state") (.lit (.string u%"url")))
           [
-            .if_ 0x0201
+            .if_ 0x0301
               (.is (.call n%"URLParser" [.field (.var n%"element") n%"value"])
-                (.lit (.enum n%"failure"))) [.return_ 0x020100 (.lit (.bool true))]
-              [.return_ 0x020100 (.lit (.bool false))]] [],
-        .if_ 0x03 (.not (.is (.var n%"state") (.lit (.string u%"email"))))
-          [.return_ 0x0300 (.lit (.bool false))] [],
-        .if_ 0x04
+                (.lit (.enum n%"failure"))) [.return_ 0x030100 (.lit (.bool true))]
+              [.return_ 0x030100 (.lit (.bool false))]] [],
+        .if_ 0x04 (.not (.is (.var n%"state") (.lit (.string u%"email"))))
+          [.return_ 0x0400 (.lit (.bool false))] [],
+        .if_ 0x05
           (.is (.call n%"HasContentAttribute" [.var n%"element", .lit (.string u%"multiple")])
             (.lit (.bool false)))
           [
-            .if_ 0x0401
+            .if_ 0x0501
               (.is (.call n%"IsAValidEmailAddress" [.field (.var n%"element") n%"value"])
-                (.lit (.bool true))) [.return_ 0x040100 (.lit (.bool false))]
-              [.return_ 0x040100 (.lit (.bool true))]] [],
-        .if_ 0x05
+                (.lit (.bool true))) [.return_ 0x050100 (.lit (.bool false))]
+              [.return_ 0x050100 (.lit (.bool true))]] [],
+        .if_ 0x06
           (.exists_ n%"one" (.call n%"SplitOnCommas" [.field (.var n%"element") n%"value"])
             (.is (.call n%"IsAValidEmailAddress" [.var n%"one"]) (.lit (.bool false))))
-          [.return_ 0x0500 (.lit (.bool true))] [.return_ 0x0500 (.lit (.bool false))],
-        .return_ 0x06 (.lit (.enum n%"unused"))] }
+          [.return_ 0x0600 (.lit (.bool true))] [.return_ 0x0600 (.lit (.bool false))],
+        .return_ 0x07 (.lit (.enum n%"unused"))] }
 
 def «IsAnEditingHost» : Alg :=
   { id := n%"IsAnEditingHost",

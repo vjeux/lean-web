@@ -155,7 +155,6 @@
 ]
 "spec-data/html/2026-07/form-states.notation" = [
     "something is editable if it is a node; it is not an editing host; it does not have a `contenteditable` attribute set to the false state; its parent is an editing host or editable; and …",
-    "the value of the element's `value` content attribute, if it has one, or else … the value of the element's `text` IDL attribute",
 ]
 "spec-data/html/2026-07/forms.notation" = [
     "If a boolean attribute is present",

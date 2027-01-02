@@ -16,14 +16,32 @@ run html
 run uievents
 run urlpattern
 
+fail (docs/spec-issues/a-fieldset-in-its-own-elements.md): prints ["0"], and ["1"] is right; uncaught: []
+  html/dom-fieldset-elements/2
+
 fail (docs/spec-issues/keys-of-an-inert-page.md): prints ["1"], and ["0"] is right; uncaught: []
   html/focus-processing-model:top-level-traversable/2
+
+fail (docs/spec-issues/maximum-below-the-minimum.md): prints ["10"], and ["30"] is right; uncaught: []
+  html/range-state-(type=range)/requirement-4/2
+
+fail (docs/spec-issues/steps-below-zero.md): prints ["2 6 5 8 2"], and ["4 4 6 6 4"] is right; uncaught: []
+  html/dom-input-stepdown/2
+
+fail (docs/spec-issues/a-fieldset-in-its-own-elements.md): prints ["2 fieldset HTMLCollection"], and ["3 fieldset HTMLCollection"] is right; uncaught: []
+  html/dom-fieldset-elements/1
+
+fail (docs/spec-issues/number-beyond-the-largest.md): prints ["\"1e308\"","\"\"","\"\""], and ["\"1e308\"","\"1e400\"","\"-1e400\""] is right; uncaught: []
+  html/number-state-(type=number)/prose-4/3
 
 fail (docs/spec-issues/email-list-with-line-breaks.md): prints ["\"ab,c\""], and ["\"a\\nb,c\""] is right; uncaught: []
   html/email-state-(type=email):email-state-(type=email)-2/4
 
 fail (docs/spec-issues/compositionupdate-before-beforeinput.md): prints ["compositionupdate i \"k\", beforeinput i insertCompositionText/k, input i insertCompositionText/k"], and ["beforeinput i insertCompositionText/k, compositionupdate i \"k\", input i insertComp…
   uievents/events-composition-input-events/requirement-1/1
+
+fail (docs/spec-issues/steps-of-a-tenth.md): prints ["false","false","false"], and ["true","true","true"] is right; uncaught: []
+  html/the-step-attribute/prose-1/2
 
 fail (docs/spec-issues/change-of-a-textarea.md): prints ["input t insertText/a, change t, blur t"], and ["input t insertText/a, blur t"] is right; uncaught: []
   html/the-textarea-element/requirement-3/3
@@ -34,280 +52,47 @@ fail (docs/spec-issues/keypress-before-beforeinput.md): prints ["keypress i a, b
 fail (docs/spec-issues/type-of-a-style-block.md): prints ["load","another type","load","over"], and ["load","another type","over"] is right; uncaught: []
   html/the-style-element/prose-26/3
 
-skip: unsupported: HTMLFormElement.checkValidity
-  html/statically-validate-the-constraints/1
-  html/statically-validate-the-constraints/2
+fail: prints ["throws ReferenceError"], and ["KOI8-R","KOI8-R","KOI8-R"] is right; uncaught: []
+  html/algorithm-for-extracting-a-character-encoding-from-a-meta-element/1
 
-skip: unsupported: HTMLFormElement.reportValidity
-  html/interactively-validate-the-constraints/ (3 runs)
+fail: prints ["throws ReferenceError"], and ["KOI8-R","UTF-8","KOI8-R"] is right; uncaught: []
+  html/algorithm-for-extracting-a-character-encoding-from-a-meta-element/3
 
-skip: unsupported: HTMLFormElement.reset
-  html/concept-fe-dirty/1
-  html/concept-form-reset/2
-  html/dom-form-reset/1
-  html/dom-form-reset/2
-
-skip: unsupported: HTMLInputElement.checkValidity
-  html/check-validity-steps/1
-  html/check-validity-steps/2
-
-skip: unsupported: HTMLInputElement.reportValidity
-  html/report-validity-steps/ (3 runs)
-
-skip: unsupported: HTMLInputElement.setCustomValidity
-  html/dom-cva-setcustomvalidity/1
-  html/dom-cva-setcustomvalidity/2
-  html/dom-cva-validationmessage/2
-
-skip: unsupported: HTMLSelectElement.remove
-  html/disabled-elements/ (5 runs)
-  html/the-button-element/prose-41/1
-
-skip: unsupported: HTMLSelectElement.remove#2
-  html/htmloptionscollection-remove-an-option/2
-
-skip: unsupported: HTMLTableElement.createCaption
-  html/dom-table-createcaption/1
-
-skip: unsupported: HTMLTableElement.createTBody
-  html/dom-table-createtbody/1
-  html/dom-table-createtbody/2
-
-skip: unsupported: HTMLTableElement.createTHead
-  html/dom-table-createthead/1
-
-skip: unsupported: HTMLTableElement.deleteRow
-  html/dom-table-deleterow/1
-  html/dom-table-deleterow/2
-
-skip: unsupported: HTMLTableElement.insertRow
-  html/dom-table-insertrow/1
-  html/dom-table-insertrow/2
-
-skip: unsupported: HTMLTableRowElement.insertCell
-  html/dom-tr-insertcell/1
-  html/dom-tr-insertcell/2
-
-skip: unsupported: HTMLTableSectionElement.insertRow
-  html/dom-tbody-insertrow/1
-  html/dom-tbody-insertrow/2
+fail: prints ["throws ReferenceError"], and ["UTF-8","UTF-8","UTF-8","UTF-8"] is right; uncaught: []
+  html/algorithm-for-extracting-a-character-encoding-from-a-meta-element/2
 
 skip: unsupported: SubmitAFormElement
   html/implicit-submission/requirement-1/1
   html/implicit-submission:concept-submit-button-2/1
   html/implicit-submission:concept-submit-button-2/3
 
-skip: unsupported: get HTMLButtonElement.type
-  html/dom-button-type/1
-  html/dom-button-type/2
+skip: unsupported: get HTMLElement.innerText
+  html/get-the-text-steps/1
+  html/get-the-text-steps/2
 
-skip: unsupported: get HTMLButtonElement.validity
-  html/dom-cva-validity/2
-
-skip: unsupported: get HTMLDataListElement.options
-  html/dom-datalist-options/1
-  html/dom-datalist-options/2
-
-skip: unsupported: get HTMLFieldSetElement.elements
-  html/dom-fieldset-elements/1
-  html/dom-fieldset-elements/2
-
-skip: unsupported: get HTMLFormElement.elements
-  html/dom-htmlformcontrolscollection-nameditem/1
-  html/dom-htmlformcontrolscollection-nameditem/2
-  html/dom-radionodelist-value/1
-  html/dom-radionodelist-value/2
-  html/the-htmlformcontrolscollection-interface:dom-radionodelist-value-3/1
-  html/the-htmlformcontrolscollection-interface:dom-radionodelist-value-3/2
-
-skip: unsupported: get HTMLFormElement.length
-  html/dom-form-elements/1
-  html/dom-form-elements/2
-
-skip: unsupported: get HTMLInputElement.list
-  html/concept-input-list/1
-  html/concept-input-list/2
-
-skip: unsupported: get HTMLInputElement.validationMessage
-  html/dom-cva-validationmessage/1
-
-skip: unsupported: get HTMLInputElement.validity
-  html/compiled-pattern-regular-expression/1
-  html/compiled-pattern-regular-expression/2
-  html/concept-input-step/2
-  html/dom-cva-validity/1
-  html/the-constraint-validation-api/requirement-1/2
-  html/the-pattern-attribute/prose-1/1
-  html/the-pattern-attribute/prose-2/1
-  html/the-pattern-attribute/prose-2/2
-
-skip: unsupported: get HTMLInputElement.valueAsDate
-  html/date-state-(type=date)/prose-8/2
-  html/time-state-(type=time)/prose-9/2
-
-skip: unsupported: get HTMLInputElement.valueAsNumber
-  html/local-date-and-time-state-(type=datetime-local)/prose-6/2
-  html/month-state-(type=month)/prose-6/2
-  html/week-state-(type=week)/prose-6/2
-
-skip: unsupported: get HTMLLegendElement.form
-  html/dom-legend-form/1
-  html/dom-legend-form/2
-
-skip: unsupported: get HTMLMeterElement.value
-  html/concept-meter-actual/1
-  html/concept-meter-actual/2
-
-skip: unsupported: get HTMLOptionElement.form
-  html/dom-option-form/1
-  html/dom-option-form/2
-
-skip: unsupported: get HTMLOptionElement.text
-  html/collect-option-text/1
-  html/collect-option-text/2
-
-skip: unsupported: get HTMLProgressElement.value
-  html/dom-progress-position/1
-  html/dom-progress-position/2
-
-skip: unsupported: get HTMLSelectElement.options
-  html/ask-for-a-reset/1
-  html/ask-for-a-reset/2
-  html/dom-select-options/1
-  html/htmloptionscollection-remove-an-option/1
-  html/the-htmloptionscollection-interface:dom-htmloptionscollection-length-3/1
-  html/the-select-element/requirement-5/1
-  html/the-select-element/requirement-5/2
-
-skip: unsupported: get HTMLSelectElement.selectedOptions
-  html/dom-select-selectedoptions/1
-  html/dom-select-selectedoptions/2
-
-skip: unsupported: get HTMLSelectElement.type
-  html/dom-select-type/1
-  html/dom-select-type/2
-
-skip: unsupported: get HTMLTableElement.rows
-  html/dom-table-rows/1
-  html/dom-table-rows/2
-
-skip: unsupported: legacy factory function Option
-  html/dom-htmloptionscollection-add/1
-  html/dom-htmloptionscollection-add/2
-  html/dom-htmloptionscollection-setter/1
-  html/dom-option/1
-  html/dom-option/2
-  html/dom-select-options/2
+skip: unsupported: get HTMLOrSVGOrMathMLElement.dataset
+  html/concept-domstringmap-pairs/1
+  html/concept-domstringmap-pairs/2
+  html/dom-dataset/1
+  html/dom-dataset/2
+  html/dom-domstringmap-removeitem/1
+  html/dom-domstringmap-removeitem/2
+  html/dom-domstringmap-setitem/1
+  html/dom-domstringmap-setitem/2
+  html/embedding-custom-non-visible-data-with-the-data-*-attributes/ (4 runs)
 
 skip: unsupported: new DataTransfer
   html/common-input-element-apis/prose-7/2
   html/common-input-element-apis/prose-8/2
 
-skip: unsupported: set HTMLInputElement.valueAsDate
-  html/common-input-element-apis/prose-10/2
-  html/date-state-(type=date)/prose-9/1
-  html/date-state-(type=date)/prose-9/2
-  html/month-state-(type=month)/prose-9/1
-  html/month-state-(type=month)/prose-9/2
-  html/time-state-(type=time)/prose-10/1
-  html/time-state-(type=time)/prose-10/2
+skip: unsupported: set HTMLElement.innerText
+  html/rendered-text-fragment/1
+  html/rendered-text-fragment/2
+  html/set-the-inner-text-steps/1
+  html/set-the-inner-text-steps/2
 
-skip: unsupported: set HTMLInputElement.valueAsNumber
-  html/date-state-(type=date)/prose-7/1
-  html/date-state-(type=date)/prose-7/2
-  html/local-date-and-time-state-(type=datetime-local)/prose-7/1
-  html/local-date-and-time-state-(type=datetime-local)/prose-7/2
-  html/month-state-(type=month)/prose-7/1
-  html/month-state-(type=month)/prose-7/2
-  html/number-state-(type=number)/prose-7/1
-  html/time-state-(type=time)/prose-8/1
-  html/time-state-(type=time)/prose-8/2
-  html/week-state-(type=week)/prose-7/1
-  html/week-state-(type=week)/prose-7/2
-
-skip: unsupported: set HTMLOutputElement.defaultValue
-  html/the-output-element:dom-output-value-2/2
-
-skip: unsupported: set HTMLOutputElement.value
-  html/concept-form-reset/1
-  html/the-output-element:dom-output-value-2/1
-
-skip: unsupported: set HTMLSelectElement.length
-  html/the-htmloptionscollection-interface:dom-htmloptionscollection-length-3/2
-
-skip: unsupported: set HTMLSelectElement.selectedIndex
-  html/set-the-selected-index/1
-  html/set-the-selected-index/2
-
-skip: unsupported: set HTMLSelectElement.value
-  html/the-select-element:dom-select-value-2/1
-  html/the-select-element:dom-select-value-2/2
-
-skip: unsupported: set HTMLTableElement.caption
-  html/dom-table-createcaption/2
-
-skip: unsupported: set HTMLTableElement.tHead
-  html/dom-table-createthead/2
-
-skip: unsupported: set the value of a new indexed property of HTMLSelectElement
-  html/dom-htmloptionscollection-setter/2
-
-skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
-  html/color-state-(type=color)/prose-6/1
-  html/color-state-(type=color)/prose-6/2
-  html/common-input-element-apis/prose-10/1
-  html/common-input-element-apis/prose-11/1
-  html/common-input-element-apis/prose-11/2
-  html/common-input-element-apis/prose-12/1
-  html/common-input-element-apis/prose-12/2
-  html/common-input-element-apis/prose-9/1
-  html/common-input-element-apis/prose-9/2
-  html/concept-input-min-zero/1
-  html/concept-input-min-zero/2
-  html/concept-input-step/1
-  html/concept-input-value-default-range/1
-  html/concept-input-value-default-range/2
-  html/date-state-(type=date)/prose-4/1
-  html/date-state-(type=date)/prose-4/2
-  html/date-state-(type=date)/prose-5/1
-  html/date-state-(type=date)/prose-5/2
-  html/date-state-(type=date)/prose-6/1
-  html/date-state-(type=date)/prose-6/2
-  html/date-state-(type=date)/prose-8/1
-  html/dom-input-stepdown/ (3 runs)
-  html/dom-input-stepup/1
-  html/dom-input-stepup/2
-  html/dom-textarea/input-select/3
-  html/local-date-and-time-state-(type=datetime-local)/prose-4/ (3 runs)
-  html/local-date-and-time-state-(type=datetime-local)/prose-6/1
-  html/month-state-(type=month)/prose-4/1
-  html/month-state-(type=month)/prose-4/2
-  html/month-state-(type=month)/prose-6/1
-  html/month-state-(type=month)/prose-8/1
-  html/month-state-(type=month)/prose-8/2
-  html/number-state-(type=number)/prose-4/1
-  html/number-state-(type=number)/prose-4/2
-  html/number-state-(type=number)/prose-5/1
-  html/number-state-(type=number)/prose-5/2
-  html/number-state-(type=number)/prose-6/1
-  html/number-state-(type=number)/prose-6/2
-  html/number-state-(type=number)/prose-7/2
-  html/range-state-(type=range)/ (8 runs)
-  html/serialize-a-color-well-control-color/1
-  html/serialize-a-color-well-control-color/2
-  html/the-constraint-validation-api/requirement-1/1
-  html/the-pattern-attribute/prose-1/2
-  html/the-step-attribute/prose-1/1
-  html/the-step-attribute/prose-1/2
-  html/time-state-(type=time)/prose-4/1
-  html/time-state-(type=time)/prose-4/2
-  html/time-state-(type=time)/prose-6/1
-  html/time-state-(type=time)/prose-6/2
-  html/time-state-(type=time)/prose-7/1
-  html/time-state-(type=time)/prose-7/2
-  html/time-state-(type=time)/prose-9/1
-  html/week-state-(type=week)/prose-4/1
-  html/week-state-(type=week)/prose-4/2
-  html/week-state-(type=week)/prose-6/1
-  html/week-state-(type=week)/prose-8/1
-  html/week-state-(type=week)/prose-8/2
+skip: unsupported: set HTMLElement.outerText
+  html/merge-with-the-next-text-node/1
+  html/merge-with-the-next-text-node/2
+  html/the-innertext-idl-attribute:dom-outertext-2/1
+  html/the-innertext-idl-attribute:dom-outertext-2/2

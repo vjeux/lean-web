@@ -1,5 +1,27 @@
 # What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
 # (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+valid-floating-point-number/intro steps helper:IsAValidFloatingPointNumber
+  #1f4ee94033d7d1a5
+valid-floating-point-number/item-1 steps helper:IsAValidFloatingPointNumber
+  #988e8a5f254757ef
+valid-floating-point-number/item-2 steps helper:IsAValidFloatingPointNumber
+  #1a622296c65738e1
+valid-floating-point-number/item-3 steps helper:IsAValidFloatingPointNumber
+  #faae3656d8ac6763
+valid-floating-point-number/item-4 steps helper:IsAValidFloatingPointNumber
+  #66b5e75d2d0a12cc
+valid-floating-point-number/item-5 steps helper:IsAValidFloatingPointNumber
+  #94c1b2689d6c317a
+valid-floating-point-number/item-6 steps helper:IsAValidFloatingPointNumber
+  #faae3656d8ac6763
+valid-floating-point-number/item-7 steps helper:IsAValidFloatingPointNumber
+  #00fcdb8f5a8ecae8
+valid-floating-point-number/item-8 steps helper:IsAValidFloatingPointNumber
+  #316d08fab97f1b4e
+valid-floating-point-number/item-9 steps helper:IsAValidFloatingPointNumber
+  #57cde70f830cc730
+valid-floating-point-number/item-10 steps helper:IsAValidFloatingPointNumber
+  #faae3656d8ac6763
 duration-time-component/intro out it asks something of authors, and nothing of who reads what they make
   #c94c0b7af2f759f6
 duration-time-component/item-1 out it asks something of authors, and nothing of who reads what they make
@@ -614,6 +636,30 @@ yearless-dates/prose-3 out it asks something of authors, and nothing of who read
   A U+002D HYPHEN-MINUS character (-)
 yearless-dates/prose-4 out it asks something of authors, and nothing of who reads what they make
   Two ASCII digits, representing _day_, in the range 1 ≤ _day_ ≤
+times/prose-1 steps valid-time-string
+  #fa293459a3ffdf60
+times/prose-2 steps valid-time-string
+  #d095101156122b59
+times/prose-3 steps valid-time-string
+  #aba1954bf99c962d
+times/prose-4 steps valid-time-string
+  #a861047bc240dd64
+times/prose-5 steps valid-time-string
+  #d095101156122b59
+times/prose-6 steps valid-time-string
+  #f03176dd217ceef1
+times/prose-7 steps valid-time-string
+  #4ba6702219d3e212
+times/prose-8 steps valid-time-string
+  #67891d6cf3f6974c
+times/prose-9 steps valid-time-string
+  #ec63016bfd2642e3
+local-dates-and-times/prose-1 steps valid-local-date-and-time-string
+  #0e76e7929c289ee6
+local-dates-and-times/prose-2 steps valid-local-date-and-time-string
+  #50d850d6a3135e98
+local-dates-and-times/prose-3 steps valid-local-date-and-time-string
+  #0cea7f15edae167c
 durations/prose-1 out it asks something of authors, and nothing of who reads what they make
   A literal U+0050 LATIN CAPITAL LETTER P character followed by one or more
 durations/prose-2 out it asks something of authors, and nothing of who reads what they make
@@ -768,8 +814,14 @@ the-htmlallcollection-interface/prose-1 reader
   The `HTMLAllCollection` interface is used for the legacy `document.all`
 the-htmlformcontrolscollection-interface/prose-1 reader
   The `HTMLFormControlsCollection` interface is used for collections of
+the-htmlformcontrolscollection-interface/prose-3 steps the-htmlformcontrolscollection-interface
+  #4b1caed853e3a625
 the-htmloptionscollection-interface/prose-1 reader
   The `HTMLOptionsCollection` interface is used for collections of `option`
+the-htmloptionscollection-interface/prose-3 steps the-htmloptionscollection-interface
+  #4b1caed853e3a625
+the-htmloptionscollection-interface/prose-4 steps helper:set HTMLOptionsCollection.selectedIndex
+  #f59746e56926ee0d
 the-domstringlist-interface/prose-1 reader
   The `DOMStringList` interface is a non-fashionable retro way of
 the-domstringlist-interface/requirement-1 out it says how standards are to be written
@@ -6910,6 +6962,8 @@ the-input-element/prose-76 reader
   The `input` element represents a typed data field, usually with a form
 the-input-element/prose-78 reader
   The following table is non-normative and summarizes which of those
+the-input-element/table-2 steps concept-input-apply
+  #985ba0563efc1c97
 the-input-element/prose-79 steps dom-input-checked
   #5f1ecf70fa18c19a
 the-input-element/prose-81 steps concept-fe-mutable
@@ -6932,8 +6986,16 @@ hidden-state-(type=hidden)/prose-3 steps candidate-for-constraint-validation
   #4db4526f26d745ad
 hidden-state-(type=hidden)/requirement-1 out it asks something of authors, and nothing of who reads what they make
   If the `name` attribute is present and has a value that is an ASCII
+hidden-state-(type=hidden)/prose-4 steps concept-input-apply
+  #ddd03834328a08c0
 hidden-state-(type=hidden)/prose-5 steps dom-input-value
   #096af5ff3a61f741
+hidden-state-(type=hidden)/requirement-2 steps concept-input-apply
+  #1fc43d9f1cbc1d36
+hidden-state-(type=hidden)/prose-6 steps concept-input-apply
+  #da051e37de89bd3d
+hidden-state-(type=hidden)/prose-7 steps concept-input-apply
+  #ec6cb296bbe3a242
 text-(type=text)-state-and-search-state-(type=search)/prose-1 head
   When an `input` element's `type` attribute is in the Text state or the
 text-(type=text)-state-and-search-state-(type=search)/prose-2 reader
@@ -6942,8 +7004,16 @@ text-(type=text)-state-and-search-state-(type=search)/requirement-1 steps concep
   #50ccf29ca4d82310
 text-(type=text)-state-and-search-state-(type=search)/requirement-2 out it asks something of authors, and nothing of who reads what they make
   The `value` attribute, if specified, must have a value that contains no
+text-(type=text)-state-and-search-state-(type=search)/requirement-3 steps concept-input-apply
+  #50eb8cae524ddba6
 text-(type=text)-state-and-search-state-(type=search)/prose-4 steps dom-input-value
   #1700077e40ebd51f
+text-(type=text)-state-and-search-state-(type=search)/prose-5 steps concept-input-apply
+  #c0ff5c1d6ce2ecae
+text-(type=text)-state-and-search-state-(type=search)/requirement-4 steps concept-input-apply
+  #12dc9186239ca751
+text-(type=text)-state-and-search-state-(type=search)/prose-6 steps concept-input-apply
+  #8c4e9c094b24bbfb
 telephone-state-(type=tel) head
   4.10.5.1.3 Telephone state (`type=tel`)
 telephone-state-(type=tel)/prose-1 head
@@ -6954,8 +7024,16 @@ telephone-state-(type=tel)/requirement-2 out it asks something of authors, and n
   The `value` attribute, if specified, must have a value that contains no
 telephone-state-(type=tel)/prose-3 steps value-sanitization-algorithm
   #c94d74da7df356e8
+telephone-state-(type=tel)/requirement-3 steps concept-input-apply
+  #50eb8cae524ddba6
 telephone-state-(type=tel)/prose-4 steps dom-input-value
   #1700077e40ebd51f
+telephone-state-(type=tel)/prose-5 steps concept-input-apply
+  #c0ff5c1d6ce2ecae
+telephone-state-(type=tel)/requirement-4 steps concept-input-apply
+  #12dc9186239ca751
+telephone-state-(type=tel)/prose-6 steps concept-input-apply
+  #8c4e9c094b24bbfb
 url-state-(type=url) head
   4.10.5.1.4 URL state (`type=url`)
 url-state-(type=url)/prose-1 head
@@ -6964,14 +7042,30 @@ url-state-(type=url)/prose-2 reader
   The `input` element represents a control for editing a single absolute
 url-state-(type=url)/requirement-2 out it asks something of authors, and nothing of who reads what they make
   The `value` attribute, if specified and not empty, must have a value that
+url-state-(type=url)/requirement-3 steps concept-input-apply
+  #50eb8cae524ddba6
 url-state-(type=url)/prose-5 steps dom-input-value
   #1700077e40ebd51f
+url-state-(type=url)/prose-6 steps concept-input-apply
+  #c0ff5c1d6ce2ecae
+url-state-(type=url)/requirement-4 steps concept-input-apply
+  #12dc9186239ca751
+url-state-(type=url)/prose-7 steps concept-input-apply
+  #8c4e9c094b24bbfb
 email-state-(type=email) head
   4.10.5.1.5 Email state (`type=email`)
 email-state-(type=email)/prose-1 head
   When an `input` element's `type` attribute is in the Email state, the
+email-state-(type=email)/requirement-2 steps concept-input-apply
+  #912e743948cb4c51
 email-state-(type=email)/prose-2 steps dom-input-value
   #1700077e40ebd51f
+email-state-(type=email)/prose-3 steps concept-input-apply
+  #c0ff5c1d6ce2ecae
+email-state-(type=email)/requirement-3 steps concept-input-apply
+  #cc1470d5842aed91
+email-state-(type=email)/prose-4 steps concept-input-apply
+  #d0b32adf2c22417e
 password-state-(type=password) head
   4.10.5.1.6 Password state (`type=password`)
 password-state-(type=password)/prose-1 head
@@ -6980,8 +7074,16 @@ password-state-(type=password)/requirement-3 out it asks something of authors, a
   The `value` attribute, if specified, must have a value that contains no
 password-state-(type=password)/prose-2 steps value-sanitization-algorithm
   #c94d74da7df356e8
+password-state-(type=password)/requirement-4 steps concept-input-apply
+  #072bfed3011986fe
 password-state-(type=password)/prose-3 steps dom-input-value
   #1700077e40ebd51f
+password-state-(type=password)/prose-4 steps concept-input-apply
+  #c0ff5c1d6ce2ecae
+password-state-(type=password)/requirement-5 steps concept-input-apply
+  #a65f351b582c0be5
+password-state-(type=password)/prose-5 steps concept-input-apply
+  #160c076accf083bb
 date-state-(type=date) head
   4.10.5.1.7 Date state (`type=date`)
 date-state-(type=date)/prose-1 head
@@ -6994,8 +7096,26 @@ date-state-(type=date)/prose-4 steps helper:SanitizeAValueWithASyntax
   #34609a063dc7d129
 date-state-(type=date)/requirement-3 out it asks something of authors, and nothing of who reads what they make
   The `min` attribute, if specified, must have a value that is a valid date
+date-state-(type=date)/prose-5 steps concept-input-step-default, concept-input-step-scale
+  #f98149f447caff0c
+date-state-(type=date)/prose-6 steps concept-input-value-string-number
+  #74a8ccc7f13a6b4b
+date-state-(type=date)/prose-7 steps concept-input-value-number-string
+  #aded61e342e68ac9
+date-state-(type=date)/prose-8 steps concept-input-value-string-date
+  #6b3de7e3dd22b75f
+date-state-(type=date)/prose-9 steps concept-input-value-date-string
+  #eed871c9630e3469
+date-state-(type=date)/requirement-5 steps concept-input-apply
+  #ca5f3621a2ab920b
 date-state-(type=date)/prose-10 steps dom-input-value
   #1700077e40ebd51f
+date-state-(type=date)/prose-11 steps concept-input-apply
+  #c0ff5c1d6ce2ecae
+date-state-(type=date)/requirement-6 steps concept-input-apply
+  #89edf26ac9366c95
+date-state-(type=date)/prose-12 steps concept-input-apply
+  #15fd7cca17c807b3
 month-state-(type=month) head
   4.10.5.1.8 Month state (`type=month`)
 month-state-(type=month)/prose-1 head
@@ -7008,8 +7128,26 @@ month-state-(type=month)/prose-4 steps helper:SanitizeAValueWithASyntax
   #b3969a6e372c57df
 month-state-(type=month)/requirement-3 out it asks something of authors, and nothing of who reads what they make
   The `min` attribute, if specified, must have a value that is a valid
+month-state-(type=month)/prose-5 steps concept-input-step-default, concept-input-step-scale
+  #f2b355d6eb8b3c25
+month-state-(type=month)/prose-6 steps concept-input-value-string-number
+  #897c33fc38f83a96
+month-state-(type=month)/prose-7 steps concept-input-value-number-string
+  #52e3522b4d890621
+month-state-(type=month)/prose-8 steps concept-input-value-string-date
+  #53bc4f5f48fb0959
+month-state-(type=month)/prose-9 steps concept-input-value-date-string
+  #19e4eb3072a33c35
+month-state-(type=month)/requirement-5 steps concept-input-apply
+  #ca5f3621a2ab920b
 month-state-(type=month)/prose-10 steps dom-input-value
   #1700077e40ebd51f
+month-state-(type=month)/prose-11 steps concept-input-apply
+  #c0ff5c1d6ce2ecae
+month-state-(type=month)/requirement-6 steps concept-input-apply
+  #89edf26ac9366c95
+month-state-(type=month)/prose-12 steps concept-input-apply
+  #6a7274ee00701cce
 week-state-(type=week) head
   4.10.5.1.9 Week state (`type=week`)
 week-state-(type=week)/prose-1 head
@@ -7022,8 +7160,26 @@ week-state-(type=week)/prose-4 steps helper:SanitizeAValueWithASyntax
   #6b83b545d7a50631
 week-state-(type=week)/requirement-3 out it asks something of authors, and nothing of who reads what they make
   The `min` attribute, if specified, must have a value that is a valid week
+week-state-(type=week)/prose-5 steps concept-input-step-default, concept-input-step-default-base, concept-input-step-scale
+  #598bdddd91e6199c
+week-state-(type=week)/prose-6 steps concept-input-value-string-number
+  #3071965932e2cf60
+week-state-(type=week)/prose-7 steps concept-input-value-number-string
+  #5fdf7d2631de2399
+week-state-(type=week)/prose-8 steps concept-input-value-string-date
+  #f310be872e52b445
+week-state-(type=week)/prose-9 steps concept-input-value-date-string
+  #e6f710c75dd21399
+week-state-(type=week)/requirement-5 steps concept-input-apply
+  #ca5f3621a2ab920b
 week-state-(type=week)/prose-10 steps dom-input-value
   #1700077e40ebd51f
+week-state-(type=week)/prose-11 steps concept-input-apply
+  #c0ff5c1d6ce2ecae
+week-state-(type=week)/requirement-6 steps concept-input-apply
+  #89edf26ac9366c95
+week-state-(type=week)/prose-12 steps concept-input-apply
+  #6a7274ee00701cce
 time-state-(type=time) head
   4.10.5.1.10 Time state (`type=time`)
 time-state-(type=time)/prose-1 head
@@ -7038,8 +7194,26 @@ time-state-(type=time)/prose-5 steps has-a-reversed-range
   #d0897e1ca909cd3f
 time-state-(type=time)/requirement-3 out it asks something of authors, and nothing of who reads what they make
   The `min` attribute, if specified, must have a value that is a valid time
+time-state-(type=time)/prose-6 steps concept-input-step-default, concept-input-step-scale
+  #c3a83387077f7b37
+time-state-(type=time)/prose-7 steps concept-input-value-string-number
+  #f26d23cecd04c6b3
+time-state-(type=time)/prose-8 steps concept-input-value-number-string
+  #0897777b572eefa2
+time-state-(type=time)/prose-9 steps concept-input-value-string-date
+  #16bd699e1c5e09df
+time-state-(type=time)/prose-10 steps concept-input-value-date-string
+  #2aa36cc6efea7518
+time-state-(type=time)/requirement-5 steps concept-input-apply
+  #ca5f3621a2ab920b
 time-state-(type=time)/prose-11 steps dom-input-value
   #1700077e40ebd51f
+time-state-(type=time)/prose-12 steps concept-input-apply
+  #c0ff5c1d6ce2ecae
+time-state-(type=time)/requirement-6 steps concept-input-apply
+  #89edf26ac9366c95
+time-state-(type=time)/prose-13 steps concept-input-apply
+  #6a7274ee00701cce
 local-date-and-time-state-(type=datetime-local) head
   4.10.5.1.11 Local Date and Time state (`type=datetime-local`)
 local-date-and-time-state-(type=datetime-local)/prose-1 head
@@ -7052,8 +7226,22 @@ local-date-and-time-state-(type=datetime-local)/prose-4 steps helper:SanitizeAVa
   #31a1c7f07a353a37
 local-date-and-time-state-(type=datetime-local)/requirement-3 out it asks something of authors, and nothing of who reads what they make
   The `min` attribute, if specified, must have a value that is a valid
+local-date-and-time-state-(type=datetime-local)/prose-5 steps concept-input-step-default, concept-input-step-scale
+  #c3a83387077f7b37
+local-date-and-time-state-(type=datetime-local)/prose-6 steps concept-input-value-string-number
+  #2b20efc236595ceb
+local-date-and-time-state-(type=datetime-local)/prose-7 steps concept-input-value-number-string
+  #74765519405e340d
+local-date-and-time-state-(type=datetime-local)/requirement-5 steps concept-input-apply
+  #37036be0d71749c4
 local-date-and-time-state-(type=datetime-local)/prose-8 steps dom-input-value
   #1700077e40ebd51f
+local-date-and-time-state-(type=datetime-local)/prose-9 steps concept-input-apply
+  #c0ff5c1d6ce2ecae
+local-date-and-time-state-(type=datetime-local)/requirement-6 steps concept-input-apply
+  #89edf26ac9366c95
+local-date-and-time-state-(type=datetime-local)/prose-10 steps concept-input-apply
+  #a730925776071f55
 number-state head
   4.10.5.1.12 Number state (`type=number`)
 number-state-(type=number)/prose-1 head
@@ -7066,10 +7254,22 @@ number-state-(type=number)/prose-4 steps helper:SanitizeAValueWithASyntax
   #aea675c422404932
 number-state-(type=number)/requirement-3 out it asks something of authors, and nothing of who reads what they make
   The `min` attribute, if specified, must have a value that is a valid
+number-state-(type=number)/prose-5 steps concept-input-step-default, concept-input-step-scale
+  #df4eb641cebb92d6
 number-state-(type=number)/prose-6 steps helper:TheNumberOfAValue
   #1921f734cb7d960a
+number-state-(type=number)/prose-7 steps concept-input-value-number-string
+  #7a1ab5c5f5f6bd70
+number-state-(type=number)/requirement-5 steps concept-input-apply
+  #9aaf9cfae2807a3b
 number-state-(type=number)/prose-8 steps dom-input-value
   #1700077e40ebd51f
+number-state-(type=number)/prose-9 steps concept-input-apply
+  #c0ff5c1d6ce2ecae
+number-state-(type=number)/requirement-6 steps concept-input-apply
+  #2f43f3083fa0fd18
+number-state-(type=number)/prose-10 steps concept-input-apply
+  #a730925776071f55
 range-state-(type=range) head
   4.10.5.1.13 Range state (`type=range`)
 range-state-(type=range)/prose-1 head
@@ -7080,10 +7280,28 @@ range-state-(type=range)/requirement-2 out it asks something of authors, and not
   The `value` attribute, if specified, must have a value that is a valid
 range-state-(type=range)/prose-4 steps helper:SanitizeAValueWithASyntax
   #be7c9433bac6afc2
+range-state-(type=range)/requirement-3 steps range-state-(type=range)
+  #c2849350f0c7d02e
+range-state-(type=range)/requirement-4 steps range-state-(type=range)
+  #1422a42d21a5986f
+range-state-(type=range)/requirement-5 steps range-state-(type=range)
+  #99df24e119180827
+range-state-(type=range)/prose-5 steps concept-input-step-default, concept-input-step-scale
+  #ba4dfcdd4dd63829
 range-state-(type=range)/prose-6 steps helper:TheNumberOfAValue
   #1921f734cb7d960a
+range-state-(type=range)/prose-7 steps concept-input-value-number-string
+  #1bd270cf42082e33
+range-state-(type=range)/prose-8 steps concept-input-apply
+  #b44716a3ec99ddca
 range-state-(type=range)/prose-9 steps dom-input-value
   #1700077e40ebd51f
+range-state-(type=range)/prose-10 steps concept-input-apply
+  #c0ff5c1d6ce2ecae
+range-state-(type=range)/requirement-7 steps concept-input-apply
+  #e35cc8bd63a33bb2
+range-state-(type=range)/prose-11 steps concept-input-apply
+  #a16b567f66da5348
 color-state-(type=color)/prose-1 head
   When an `input` element's `type` attribute is in the Color state, the
 color-state-(type=color)/prose-2 reader
@@ -7094,12 +7312,28 @@ color-state-(type=color)/requirement-3 out it asks something of authors, and not
   The `value` attribute, if specified and not the empty string, must have a
 color-state-(type=color)/prose-6 steps helper:SanitizeAValueWithASyntax
   #50b2de7b0041ab9d
+color-state-(type=color)/prose-7 steps concept-input-apply
+  #9c7c558e72f8e019
 color-state-(type=color)/prose-8 steps dom-input-value
   #1700077e40ebd51f
+color-state-(type=color)/prose-9 steps concept-input-apply
+  #c0ff5c1d6ce2ecae
+color-state-(type=color)/requirement-4 steps concept-input-apply
+  #f95325079eacc183
+color-state-(type=color)/prose-10 steps concept-input-apply
+  #37461039398d0aa2
 checkbox-state-(type=checkbox)/prose-1 head
   When an `input` element's `type` attribute is in the Checkbox state, the
+checkbox-state-(type=checkbox)/requirement-3 steps concept-input-apply
+  #692d8f5da7dc10ea
 checkbox-state-(type=checkbox)/prose-2 steps dom-input-value
   #597f547d2ccb8ea5
+checkbox-state-(type=checkbox)/prose-3 steps concept-input-apply
+  #c0ff5c1d6ce2ecae
+checkbox-state-(type=checkbox)/requirement-4 steps concept-input-apply
+  #f191bc03e23eb752
+checkbox-state-(type=checkbox)/prose-4 steps concept-input-apply
+  #da03959d52fdc40e
 radio-button-state-(type=radio)/prose-1 head
   When an `input` element's `type` attribute is in the Radio Button state,
 radio-button-state-(type=radio)/prose-2 reader
@@ -7118,8 +7352,16 @@ radio-button-state-(type=radio)/prose-8 steps helper:WhatTheAttributeDoes, radio
   #983e789c90ca3b5c
 radio-button-state-(type=radio)/prose-10 steps helper:WhatTheAttributeDoes, radio-button-state-(type=radio)
   #41435cac6f520445
+radio-button-state-(type=radio)/requirement-4 steps concept-input-apply
+  #fe0949d05373bfc2
 radio-button-state-(type=radio)/prose-12 steps dom-input-value
   #597f547d2ccb8ea5
+radio-button-state-(type=radio)/prose-13 steps concept-input-apply
+  #c0ff5c1d6ce2ecae
+radio-button-state-(type=radio)/requirement-5 steps concept-input-apply
+  #f191bc03e23eb752
+radio-button-state-(type=radio)/prose-14 steps concept-input-apply
+  #da03959d52fdc40e
 file-upload-state-(type=file)/prose-1 head
   When an `input` element's `type` attribute is in the File Upload state,
 file-upload-state-(type=file)/requirement-5 out it asks something of authors, and nothing of who reads what they make
@@ -7150,16 +7392,32 @@ file-upload-state-(type=file)/requirement-8 out it is about a user interface, wh
   User agents should prevent the user from selecting files that are not
 file-upload-state-(type=file)/requirement-9 out it asks something of authors, and nothing of who reads what they make
   Extensions tend to be ambiguous (e.g. there are an untold number of
+file-upload-state-(type=file)/requirement-10 steps concept-input-apply
+  #57f8f3a136e626ca
 file-upload-state-(type=file)/prose-13 steps dom-input-value
   #72bd57c5db600143
+file-upload-state-(type=file)/prose-14 steps concept-input-apply
+  #c0ff5c1d6ce2ecae
+file-upload-state-(type=file)/requirement-11 steps concept-input-apply
+  #9558aa8853c9d99b
 file-upload-state-(type=file)/requirement-12 out it asks something of authors, and nothing of who reads what they make
   The element's `value` attribute must be omitted.
+file-upload-state-(type=file)/prose-15 steps concept-input-apply
+  #c3bd93cd627e81f9
 submit-button-state-(type=submit)/prose-1 head
   When an `input` element's `type` attribute is in the Submit Button state,
 submit-button-state-(type=submit)/prose-2 reader
   The `formaction`, `formenctype`, `formmethod`, `formnovalidate`, and
+submit-button-state-(type=submit)/prose-3 steps concept-input-apply
+  #e15826250c08dab6
 submit-button-state-(type=submit)/prose-4 steps dom-input-value
   #8862cf72564a2733
+submit-button-state-(type=submit)/requirement-3 steps concept-input-apply
+  #6348bcc8bbbfe4d9
+submit-button-state-(type=submit)/prose-5 steps concept-input-apply
+  #da051e37de89bd3d
+submit-button-state-(type=submit)/prose-6 steps concept-input-apply
+  #ec6cb296bbe3a242
 image-button-state-(type=image)/prose-1 head
   When an `input` element's `type` attribute is in the Image Button state,
 image-button-state-(type=image)/prose-2 reader
@@ -7170,16 +7428,32 @@ image-button-state-(type=image)/prose-7 reader
   #cd1911643fedfb45
 image-button-state-(type=image)/prose-10 reader
   The `formaction`, `formenctype`, `formmethod`, `formnovalidate`, and
+image-button-state-(type=image)/prose-11 steps concept-input-apply
+  #604ae8f0fd9c0dba
 image-button-state-(type=image)/prose-12 steps dom-input-value
   #8862cf72564a2733
+image-button-state-(type=image)/requirement-7 steps concept-input-apply
+  #d142770465887e4b
 image-button-state-(type=image)/requirement-8 out it asks something of authors, and nothing of who reads what they make
   The element's `value` attribute must be omitted.
+image-button-state-(type=image)/prose-13 steps concept-input-apply
+  #da051e37de89bd3d
+image-button-state-(type=image)/prose-14 steps concept-input-apply
+  #ec6cb296bbe3a242
 reset-button-state-(type=reset)/prose-1 head
   When an `input` element's `type` attribute is in the Reset Button state,
 reset-button-state-(type=reset)/prose-2 steps candidate-for-constraint-validation
   #9b72d63e00067342
 reset-button-state-(type=reset)/prose-3 steps dom-input-value
   #096af5ff3a61f741
+reset-button-state-(type=reset)/prose-4 steps concept-input-apply
+  #fcaf7634bf516135
+reset-button-state-(type=reset)/requirement-2 steps concept-input-apply
+  #44244c4b4e030974
+reset-button-state-(type=reset)/prose-5 steps concept-input-apply
+  #da051e37de89bd3d
+reset-button-state-(type=reset)/prose-6 steps concept-input-apply
+  #ec6cb296bbe3a242
 button-state-(type=button) head
   4.10.5.1.21 Button state (`type=button`)
 button-state-(type=button)/prose-1 head
@@ -7188,6 +7462,14 @@ button-state-(type=button)/prose-3 steps candidate-for-constraint-validation
   #9b72d63e00067342
 button-state-(type=button)/prose-4 steps dom-input-value
   #096af5ff3a61f741
+button-state-(type=button)/prose-5 steps concept-input-apply
+  #fcaf7634bf516135
+button-state-(type=button)/requirement-2 steps concept-input-apply
+  #44244c4b4e030974
+button-state-(type=button)/prose-6 steps concept-input-apply
+  #da051e37de89bd3d
+button-state-(type=button)/prose-7 steps concept-input-apply
+  #ec6cb296bbe3a242
 the-maxlength-and-minlength-attributes/requirement-1 out it asks something of authors, and nothing of who reads what they make
   If the `input` element has a maximum allowed value length, then the
 the-size-attribute/requirement-1 out it asks something of authors, and nothing of who reads what they make
@@ -7196,12 +7478,16 @@ the-readonly-attribute/prose-1 steps candidate-for-constraint-validation
   #2dafcd02d53b6bca
 the-pattern-attribute/requirement-1 out it asks something of authors, and nothing of who reads what they make
   If specified, the attribute's value must match the JavaScript
+the-pattern-attribute/prose-2 steps the-pattern-attribute
+  #9dc3116ba01c149b
 the-pattern-attribute/requirement-2 out it asks something of authors, and nothing of who reads what they make
   When a control has a `pattern` attribute, the `title` attribute, if used,
 the-pattern-attribute/requirement-3 out it is about a user interface, which no program can see
   UAs may still show the `title` in non-error situations (for example, as a
 the-min-and-max-attributes/prose-1 reader
   Their syntax is defined by the section that defines the `type`
+the-min-and-max-attributes/prose-2 steps concept-input-min-zero
+  #917f8e0df545a4cf
 the-min-and-max-attributes/requirement-1 out it asks something of authors, and nothing of who reads what they make
   If the element does not have a periodic domain, the `max` attribute's
 the-min-and-max-attributes/prose-5 steps the-min-and-max-attributes/prose-3, the-min-and-max-attributes/prose-4
@@ -7214,6 +7500,8 @@ the-list-attribute/requirement-2 out it is about a user interface, which no prog
   If there is a suggestions source element, then, when the user agent is
 the-list-attribute/requirement-3 out it is about a user interface, which no program can see
   User agents are encouraged to filter the suggestions represented by the
+the-list-attribute/prose-1 steps concept-input-list
+  #2aae46a40db0d346
 the-placeholder-attribute/requirement-1 out it asks something of authors, and nothing of who reads what they make
   The `placeholder` attribute should not be used as an alternative to a
 common-input-element-apis/prose-1 head
@@ -7232,6 +7520,14 @@ common-input-element-apis/prose-7 steps helper:get HTMLInputElement.value
   #5717a5922d4b07a1
 common-input-element-apis/prose-8 steps helper:set HTMLInputElement.value
   #fd16c32b6410f394
+common-input-element-apis/prose-9 steps helper:get HTMLInputElement.valueAsDate
+  #cc34ad28888f01d7
+common-input-element-apis/prose-10 steps helper:set HTMLInputElement.valueAsDate
+  #954a4597d03fa7fb
+common-input-element-apis/prose-11 steps helper:get HTMLInputElement.valueAsNumber
+  #a0f524089d985036
+common-input-element-apis/prose-12 steps helper:set HTMLInputElement.valueAsNumber
+  #c641c8ece1e02153
 common-input-element-events/prose-1 reader
   When the `input` and `change` events apply (which is the case for all
 common-input-element-events/prose-2 reader
@@ -7384,6 +7680,18 @@ the-select-element/prose-28 reader
   The `form` attribute is used to explicitly associate the `select` element
 the-select-element/requirement-2 out it asks something of authors, and nothing of who reads what they make
   If a `select` element has a `required` attribute specified, does not have
+the-select-element/requirement-5 steps helper:set HTMLOptionElement.selected
+  #5a901ed667b6329f
+the-select-element/requirement-6 steps the-select-element
+  #7687642451acf32c
+the-select-element/prose-30 steps helper:supported property indices of HTMLSelectElement
+  #2e3674f376b88771
+dom-select-length steps helper:set HTMLSelectElement.length
+  #4142bdde7f5ebcc1
+the-select-element/requirement-7 steps the-select-element
+  #7ccaf5586f099569
+the-select-element/prose-31 steps helper:set HTMLSelectElement.selectedIndex
+  #cdeffac094f01da1
 the-select-element/prose-32 reader
   The `willValidate`, `validity`, and `validationMessage` IDL attributes,
 the-datalist-element/prose-1 head
@@ -7538,6 +7846,10 @@ the-option-element/prose-28 steps html-element-removing-steps
   #ca9070f37854c505
 the-option-element/prose-29 steps html-element-moving-steps
   #beb816f66a55cbfc
+dom-option-selected steps helper:set HTMLOptionElement.selected
+  #121500ab594b49bc
+the-option-element/prose-30 steps helper:set HTMLOptionElement.text
+  #77f3ab79731fff68
 the-textarea-element/prose-1 head
   Categories:
 the-textarea-element/prose-2 out it asks something of authors, and nothing of who reads what they make
@@ -7728,6 +8040,8 @@ the-progress-element/prose-22 out it asks something of authors, and nothing of w
   Authors are encouraged to also include the current value and the maximum
 the-progress-element/requirement-2 out it asks something of authors, and nothing of who reads what they make
   The `value` and `max` attributes, when present, must have values that are
+the-progress-element/prose-23 steps the-progress-element
+  #aabacdc9892385c0
 the-progress-element/prose-24 reader
   The `labels` IDL attribute provides a list of the element's `label`s.
 the-meter-element/prose-1 head
@@ -7816,6 +8130,60 @@ the-meter-element/prose-38 reader
   When used with microdata, the `meter` element's `value` attribute
 the-meter-element/requirement-5 out it asks something of authors, and nothing of who reads what they make
   There is no explicit way to specify units in the `meter` element, but the
+the-meter-element/requirement-6 steps the-meter-element
+  #43e326b58aae5106
+the-meter-element/requirement-7 steps the-meter-element
+  #db55d3d5a781024c
+concept-meter-minimum steps the-meter-element
+  #b21af4af4b5b41c1
+the-meter-element/prose-39 steps the-meter-element
+  #2d145bf8c3d1a038
+concept-meter-maximum steps the-meter-element
+  #d2ffc2178295fd4f
+the-meter-element/prose-40 steps the-meter-element
+  #4356bcaf1e577b83
+the-meter-element/prose-41 steps the-meter-element
+  #141be5b0076153b9
+concept-meter-actual steps the-meter-element
+  #f8f8901ececcb5a7
+the-meter-element/prose-42 steps the-meter-element
+  #d36a518c90bd4409
+the-meter-element/prose-43 steps the-meter-element
+  #24bafee56d9b7aae
+the-meter-element/prose-44 steps the-meter-element
+  #318b0ae710388aff
+the-meter-element/prose-45 steps the-meter-element
+  #a5c6379f7d1e16b0
+concept-meter-low steps the-meter-element
+  #4fc97a39d61742a8
+the-meter-element/prose-46 steps the-meter-element
+  #ef9f77e194068d8d
+the-meter-element/prose-47 steps the-meter-element
+  #17d4e3b0db0e1686
+the-meter-element/prose-48 steps the-meter-element
+  #05c6b23a74d32b19
+the-meter-element/prose-49 steps the-meter-element
+  #fdc24b20dffc03dc
+concept-meter-high steps the-meter-element
+  #66709e93ccd7823e
+the-meter-element/prose-50 steps the-meter-element
+  #6bcbfb6ba78e681b
+the-meter-element/prose-51 steps the-meter-element
+  #f544a413e57532fa
+the-meter-element/prose-52 steps the-meter-element
+  #4e63f069e998b67f
+the-meter-element/prose-53 steps the-meter-element
+  #377c59bc783ab81c
+concept-meter-optimum steps the-meter-element
+  #03da6d09c9581f37
+the-meter-element/prose-54 steps the-meter-element
+  #852c6a41cac5519b
+the-meter-element/prose-55 steps the-meter-element
+  #9c2c1edbc04539e4
+the-meter-element/prose-56 steps the-meter-element
+  #c66712e3424cbb47
+the-meter-element/prose-57 steps the-meter-element
+  #ceb4237d25288b96
 the-meter-element/prose-58 reader
   All of which will result in the following inequalities all being true:
 the-meter-element/prose-59 reader
@@ -8228,6 +8596,8 @@ suffering-from-being-too-long steps limiting-user-input-length:-the-maxlength-at
   #77d153f51e835ce3
 definitions/prose-6 reader
   #00af612df57e91ac
+suffering-from-being-too-short steps setting-minimum-input-length-requirements:-the-minlength-attribute
+  #707d7e03a7a2d445
 definitions/prose-8 reader
   #da48d139c423d336
 suffering-from-an-underflow steps the-min-and-max-attributes
@@ -8242,6 +8612,32 @@ definitions/prose-14 reader
   #576d51f2dc27a438
 definitions/prose-16 reader
   #b668d52a4a1b760d
+suffering-from-a-custom-error steps custom-validity-error-message
+  #b19a186cfeb58592
+the-constraint-validation-api/requirement-1 steps the-constraint-validation-api
+  #880890405e0d2755
+the-constraint-validation-api/prose-1 steps the-constraint-validation-api
+  #b4926c614698ea19
+the-constraint-validation-api/prose-2 steps the-constraint-validation-api
+  #261b45f3b528a6b5
+the-constraint-validation-api/prose-3 steps the-constraint-validation-api
+  #9b7ef7c163fb9cad
+the-constraint-validation-api/prose-4 steps the-constraint-validation-api
+  #cf54b3e3a0e5bd4f
+the-constraint-validation-api/prose-5 steps the-constraint-validation-api
+  #09d553fdfaccaa29
+the-constraint-validation-api/prose-6 steps the-constraint-validation-api
+  #29eb27f33996a40f
+the-constraint-validation-api/prose-7 steps the-constraint-validation-api
+  #a91a7ea5d1d507d5
+the-constraint-validation-api/prose-8 steps the-constraint-validation-api
+  #d22bf0e723fe6dcf
+the-constraint-validation-api/prose-9 steps the-constraint-validation-api
+  #742b46f60ae5258d
+the-constraint-validation-api/prose-10 steps the-constraint-validation-api
+  #49f9fc1af3bc434c
+the-constraint-validation-api/prose-11 steps dom-validitystate-valid
+  #5f9f3f2a600a767d
 security-forms/requirement-1 out it says what others may consider
   Servers should not rely on client-side validation. Client-side validation
 form-submission head

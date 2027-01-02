@@ -237,7 +237,7 @@ prose old-style-collections: If a collection is live, then the attributes and me
     let nodes = « »
     for each node in InclusiveDescendants(collection.[[root]])
       if collection.[[filter]].(node) is true then #append(node, nodes)
-    if collection has slot [[order]] then return collection.[[order]].(nodes)
+    if collection has slot [[order]] and collection.[[order]] is not null then return collection.[[order]].(nodes)
     return nodes
 
 # What other standards add (§2.7, §4.2.3, §4.4, §4.9). A text that has steps for this one calls them by what they are for and by itself, `insertion steps of html`, and the host gives the algorithms of all

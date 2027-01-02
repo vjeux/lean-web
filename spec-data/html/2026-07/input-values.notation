@@ -1,0 +1,485 @@
+# The values of an `input` element that is a date, a number, a range or a color: what its strings stand for, which of them it takes, and the members that read and write them (§4.10.5.1.7 to §4.10.5.1.14, §4.10.5.3.7 to
+# §4.10.5.4). What an algorithm of these “converts a string to” is a mathematical value here, and a Number where a program gets it.
+
+# What applies in a state (§4.10.5, the second table, and the end of each state's section).
+
+prose concept-input-apply: Which of the `accept`, `alpha`, `alt`, `autocomplete`, `checked`, `colorspace`, `dirname`, `formaction`, `formenctype`, `formmethod`, `formnovalidate`, `formtarget`, `height`, `list`, `max`, `maxlength`, `min`, `minlength`, `multiple`, `pattern`, `placeholder`, `readonly`, `required`, `size`, `src`, `step`, and `width` content attributes, the `checked`, `files`, `valueAsDate`, `valueAsNumber`, and `list` IDL attributes, the `select()` method, the `selectionStart`, `selectionEnd`, and `selectionDirection`, IDL attributes, the `setRangeText()` and `setSelectionRange()` methods, the `stepUp()` and `stepDown()` methods, and the `input` and `change` events apply to an `input` element depends on the state of its `type` attribute.
+
+  operation DoesItApplyInTheState(name, state) -- [the-input-element/table-2, button-state-(type=button)/prose-5, prose-6, prose-7, requirement-2, checkbox-state-(type=checkbox)/prose-3, prose-4, requirement-3, requirement-4, color-state-(type=color)/prose-7, prose-9, prose-10, requirement-4, date-state-(type=date)/prose-11, prose-12, requirement-5, requirement-6, email-state-(type=email)/prose-3, prose-4, requirement-2, requirement-3, file-upload-state-(type=file)/prose-14, prose-15, requirement-10, requirement-11, hidden-state-(type=hidden)/prose-4, prose-6, prose-7, requirement-2, image-button-state-(type=image)/prose-11, prose-13, prose-14, requirement-7, local-date-and-time-state-(type=datetime-local)/prose-9, prose-10, requirement-5, requirement-6, month-state-(type=month)/prose-11, prose-12, requirement-5, requirement-6, number-state-(type=number)/prose-9, prose-10, requirement-5, requirement-6, password-state-(type=password)/prose-4, prose-5, requirement-4, requirement-5, radio-button-state-(type=radio)/prose-13, prose-14, requirement-4, requirement-5, range-state-(type=range)/prose-8, prose-10, prose-11, requirement-7, reset-button-state-(type=reset)/prose-4, prose-5, prose-6, requirement-2, submit-button-state-(type=submit)/prose-3, prose-5, prose-6, requirement-3, telephone-state-(type=tel)/prose-5, prose-6, requirement-3, requirement-4, text-(type=text)-state-and-search-state-(type=search)/prose-5, prose-6, requirement-3, requirement-4, time-state-(type=time)/prose-12, prose-13, requirement-5, requirement-6, url-state-(type=url)/prose-6, prose-7, requirement-3, requirement-4, week-state-(type=week)/prose-11, prose-12, requirement-5, requirement-6]
+    if state is one of ("text", "search", "tel", "url", "email", "password") and name is one of ("maxlength", "minlength", "pattern", "placeholder", "size") then return true
+    if state is one of ("text", "search", "tel", "url", "password") and name is one of ("selectionStart", "selectionEnd", "selectionDirection", "setRangeText", "setSelectionRange") then return true
+    if state is one of ("text", "search", "tel", "url", "email", "password", "hidden", "submit") and name is "dirname" then return true
+    if state is one of ("text", "search", "tel", "url", "email", "password", "date", "month", "week", "time", "datetime-local", "number") and name is one of ("readonly", "required", "select") then return true
+    if state is one of ("checkbox", "radio", "file") and name is "required" or state is one of ("color", "file") and name is "select" then return true
+    if state is one of ("text", "search", "tel", "url", "email", "date", "month", "week", "time", "datetime-local", "number", "range", "color") and name is "list" then return true
+    if state is one of ("hidden", "text", "search", "tel", "url", "email", "password", "date", "month", "week", "time", "datetime-local", "number", "range", "color") and name is "autocomplete" then return true
+    if state is one of ("date", "month", "week", "time", "datetime-local", "number", "range") and name is one of ("max", "min", "step", "valueAsNumber", "stepDown", "stepUp") then return true
+    if state is one of ("date", "month", "week", "time") and name is "valueAsDate" or state is "number" and name is "placeholder" then return true
+    if state is "color" and name is one of ("alpha", "colorspace") or state is one of ("email", "file") and name is "multiple" or state is "file" and name is one of ("accept", "files") then return true
+    if state is one of ("checkbox", "radio") and name is "checked" or state is "image" and name is one of ("alt", "height", "src", "width") then return true
+    if state is one of ("submit", "image") and name is one of ("formaction", "formenctype", "formmethod", "formnovalidate", "formtarget") then return true
+    if state is one of ("submit", "image", "reset", "button") and name is one of ("popovertarget", "popovertargetaction") then return true
+    if name is one of ("input", "change") and state is not one of ("hidden", "submit", "image", "reset", "button") then return true else return false
+
+# Strings and numbers.
+
+prose concept-input-value-string-number: Some states define an algorithm to convert a string to a number, an algorithm to convert a number to a string, an algorithm to convert a string to a `Date` object, and an algorithm to convert a `Date` object to a string, which are used by `max`, `min`, `step`, `valueAsDate`, `valueAsNumber`, and `stepUp()`.
+
+  operation TheNumberOfADate(value, state)
+    if state is "date" then
+      let date = ParseADateString(value)
+      if date is ~failure~ then return ~error~ else return DaysSinceTheStartOf1970(date.[[year]], date.[[month]], date.[[day]]) * 86400000 -- [date-state-(type=date)/prose-6]
+    if state is "month" then
+      let month = ParseAMonthString(value)
+      if month is ~failure~ then return ~error~ else return (month[0] - 1970) * 12 + month[1] - 1 -- [month-state-(type=month)/prose-6]
+    if state is "week" then
+      let week = ParseAWeekString(value)
+      if week is ~failure~ then return ~error~ else return TheMondayOfTheWeek(week[0], week[1]) * 86400000 -- [week-state-(type=week)/prose-6]
+    if state is "time" then
+      let time = ParseATimeString(value)
+      if time is ~failure~ then return ~error~ else return TheMillisecondsOf(time) -- [time-state-(type=time)/prose-7]
+    if state is not "datetime-local" then return ~error~
+    let both = ParseALocalDateAndTimeString(value)
+    if both is ~failure~ then return ~error~ else return DaysSinceTheStartOf1970(both[0].[[year]], both[0].[[month]], both[0].[[day]]) * 86400000 + TheMillisecondsOf(both[1]) -- [local-date-and-time-state-(type=datetime-local)/prose-6]
+
+helper time-state-(type=time): “the number of milliseconds elapsed from midnight to the parsed time on a day with no time changes”
+
+  operation TheMillisecondsOf(time)
+    return (time.[[hour]] * 60 + time.[[minute]]) * 60000 + time.[[second]] * 1000
+
+helper concept-week: how many days the Monday of a week is behind January 1st, 1970: “The first week in a week-year _y_ is the week that contains the first Thursday of the Gregorian year _y_”, which has January 4th in it
+
+  operation TheMondayOfTheWeek(year, week)
+    let fourth = DaysSinceTheStartOf1970(year, 1, 4)
+    return fourth - (fourth + 3) modulo 7 + (week - 1) * 7
+
+prose concept-input-value-number-string: Some states define an algorithm to convert a string to a number, an algorithm to convert a number to a string, an algorithm to convert a string to a `Date` object, and an algorithm to convert a `Date` object to a string, which are used by `max`, `min`, `step`, `valueAsDate`, `valueAsNumber`, and `stepUp()`.
+
+  operation ConvertANumberToAString(input, state)
+    if state is one of ("number", "range") then return BestRepresentationAsAFloatingPointNumber(#toNumber(input)) -- [number-state-(type=number)/prose-7, range-state-(type=range)/prose-7]
+    if TimeClip(#toNumber(input)) is NaN𝔽 then return ""
+    let whole = #floor(input)
+    if state is "month" then return AMonthString(1970 + #floor(whole / 12), whole modulo 12 + 1) -- [month-state-(type=month)/prose-7]
+    let days = #floor(whole / 86400000)
+    if state is "date" then return ADateString(days) -- [date-state-(type=date)/prose-7]
+    if state is "week" then return AWeekString(days) -- [week-state-(type=week)/prose-7]
+    if state is "time" then return ATimeString(whole modulo 86400000, false) -- [time-state-(type=time)/prose-8]
+    return ADateAndTimeString(ADateString(days), ATimeString(whole modulo 86400000, true)) -- [local-date-and-time-state-(type=datetime-local)/prose-7]
+
+helper month-state-(type=month): “a valid month string”: “Four or more ASCII digits, representing _year_, where _year_ > 0”, a hyphen, “Two ASCII digits, representing the month _month_”. There is none for a year before 1, and the empty string stands for none
+
+  operation AMonthString(year, month)
+    if year < 1 then return ""
+    return #stringConcat(InBaseTen(year, 4), "-", InBaseTen(month, 2))
+
+helper date-state-(type=date): “a valid date string that represents the date” so many days behind January 1st, 1970
+
+  operation ADateString(days)
+    let (year, month, day) = TheDateAfter(days)
+    if year < 1 then return ""
+    return #stringConcat(AMonthString(year, month), "-", InBaseTen(day, 2))
+
+helper week-state-(type=week): “a valid week string that represents the week” with the day that is so many days behind January 1st, 1970; its Thursday says which week-year it is of
+
+  operation AWeekString(days)
+    let monday = days - (days + 3) modulo 7
+    let year = TheDateAfter(monday + 3)[0]
+    if year < 1 then return ""
+    return #stringConcat(InBaseTen(year, 4), "-W", InBaseTen((monday - TheMondayOfTheWeek(year, 1)) / 7 + 1, 2))
+
+helper time-state-(type=time): “a valid time string that represents the time that is _input_ milliseconds after midnight”, with its seconds where they are not zero. A fraction can have one, two or three digits, and has all three here but in the shortest (docs/open-points.md)
+
+  operation ATimeString(milliseconds, isShortest)
+    let minutes = #floor(milliseconds / 60000)
+    let seconds = #floor(milliseconds modulo 60000 / 1000)
+    let rest = milliseconds modulo 1000
+    let text = #stringConcat(InBaseTen(#floor(minutes / 60), 2), ":", InBaseTen(minutes modulo 60, 2))
+    if seconds is 0 and rest is 0 then return text
+    set text = #stringConcat(text, ":", InBaseTen(seconds, 2))
+    if rest is 0 then return text
+    let fraction = InBaseTen(rest, 3)
+    while isShortest is true and EndsWith(fraction, "0") is true do set fraction = #substring(fraction, 0, #stringLength(fraction) - 1)
+    return #stringConcat(text, ".", fraction)
+
+helper local-date-and-time-state-(type=datetime-local): “a valid normalized local date and time string”, and none where there is no date
+
+  operation ADateAndTimeString(date, time)
+    if date is "" then return "" else return #stringConcat(date, "T", time)
+
+helper date-state-(type=date): an integer in base ten with at least so many digits
+
+  operation InBaseTen(number, count)
+    let digits = ! ToString(#toNumber(number))
+    while #stringLength(digits) < count do set digits = #stringConcat("0", digits)
+    return digits
+
+helper proleptic-gregorian-calendar: the year, the month and the day that is so many days behind January 1st, 1970. In 400 years are 146,097 days
+
+  operation TheDateAfter(days)
+    let year = 1970 + #floor(days * 400 / 146097)
+    while DaysSinceTheStartOf1970(year, 1, 1) > days do set year = year - 1
+    while DaysSinceTheStartOf1970(year + 1, 1, 1) <= days do set year = year + 1
+    let month = 1
+    while month < 12 and DaysSinceTheStartOf1970(year, month + 1, 1) <= days do set month = month + 1
+    return « year, month, days - DaysSinceTheStartOf1970(year, month, 1) + 1 »
+
+# Strings and dates.
+
+prose concept-input-value-string-date: Some states define an algorithm to convert a string to a number, an algorithm to convert a number to a string, an algorithm to convert a string to a `Date` object, and an algorithm to convert a `Date` object to a string, which are used by `max`, `min`, `step`, `valueAsDate`, `valueAsNumber`, and `stepUp()`.
+
+  operation ConvertAStringToADateObject(input, state, realm) -- [date-state-(type=date)/prose-8, week-state-(type=week)/prose-8, time-state-(type=time)/prose-9]
+    let number = TheNumberOfADate(input, state)
+    if number is ~error~ then return ~error~
+    if state is "month" then set number = DaysSinceTheStartOf1970(1970 + #floor(number / 12), number modulo 12 + 1, 1) * 86400000 -- [month-state-(type=month)/prose-8]
+    return ANewObjectWithSlots("Date", realm, Record { [[DateValue]]: TimeClip(#toNumber(number)) })
+
+prose concept-input-value-date-string: Some states define an algorithm to convert a string to a number, an algorithm to convert a number to a string, an algorithm to convert a string to a `Date` object, and an algorithm to convert a `Date` object to a string, which are used by `max`, `min`, `step`, `valueAsDate`, `valueAsNumber`, and `stepUp()`.
+
+  operation ConvertADateObjectToAString(input, state) -- [date-state-(type=date)/prose-9, week-state-(type=week)/prose-9, time-state-(type=time)/prose-10]
+    let time = #toMath(input.[[DateValue]])
+    if state is not "month" then return ConvertANumberToAString(time, state)
+    let (year, month, day) = TheDateAfter(#floor(time / 86400000))
+    return AMonthString(year, month) -- [month-state-(type=month)/prose-9]
+
+# Which values a state takes: the value sanitization algorithms.
+
+helper value-sanitization-algorithm: that of the states whose value has a syntax of its own: “If the value of the element is not a valid date string, then set it to the empty string instead.”
+
+  operation SanitizeAValueWithASyntax(element, type)
+    let value = element.[[value]]
+    if type is "date" and ParseADateString(value) is ~failure~ then set element.[[value]] = "" -- [date-state-(type=date)/prose-4]
+    if type is "month" and ParseAMonthString(value) is ~failure~ then set element.[[value]] = "" -- [month-state-(type=month)/prose-4]
+    if type is "week" and ParseAWeekString(value) is ~failure~ then set element.[[value]] = "" -- [week-state-(type=week)/prose-4]
+    if type is "time" and IsAValidTimeString(value) is false then set element.[[value]] = "" -- [time-state-(type=time)/prose-4]
+    if type is "datetime-local" then
+      if IsAValidLocalDateAndTimeString(value) is false then set element.[[value]] = "" else set element.[[value]] = ConvertANumberToAString(TheNumberOfADate(value, type), type) -- [local-date-and-time-state-(type=datetime-local)/prose-4]
+    if type is "number" and IsAValidFloatingPointNumber(value) is false then set element.[[value]] = "" -- [number-state-(type=number)/prose-4]
+    if type is "range" then
+      if IsAValidFloatingPointNumber(value) is false then set element.[[value]] = BestRepresentationAsAFloatingPointNumber(#toNumber(TheDefaultValueOfARange(element))) -- [range-state-(type=range)/prose-4]
+      perform KeepTheValueInItsRange(element)
+    if type is "color" then perform UpdateAColorWellControlColor(element) -- [color-state-(type=color)/prose-6]
+
+prose valid-time-string: A string is a valid time string representing an hour _hour_, a minute _minute_, and a second _second_ if it consists of the following components in the given order:
+
+  operation IsAValidTimeString(string) -- [times/prose-1..8]
+    if ParseATimeString(string) is ~failure~ then return false
+    let parts = StrictlySplit(string, <U+002E FULL STOP>)
+    if #listLength(parts) is 1 then return true
+    if #stringLength(parts[1]) is one of (1, 2, 3) then return true else return false -- [times/prose-9]
+
+prose valid-local-date-and-time-string: A string is a valid local date and time string representing a date and time if it consists of the following components in the given order:
+
+  operation IsAValidLocalDateAndTimeString(string) -- [local-dates-and-times/prose-1..3]
+    if ParseALocalDateAndTimeString(string) is ~failure~ then return false
+    let position = StringIndexOf(string, "T", 0)
+    if position is ~not-found~ then set position = StringIndexOf(string, " ", 0)
+    return IsAValidTimeString(CodeUnitSubstringToTheEnd(string, position + 1))
+
+helper valid-floating-point-number: “A string is a valid floating-point number if it consists of: Optionally, a U+002D HYPHEN-MINUS character (-). One or both of …: A series of one or more ASCII digits. … Optionally: Either a U+0065 … or a U+0045 … A series of one or more ASCII digits.” And it is one that the rules for parsing have a number for: `1e400` is none (docs/spec-issues/number-beyond-the-largest.md)
+
+  operation IsAValidFloatingPointNumber(string) -- [valid-floating-point-number/intro, item-1..10]
+    let input = string
+    let position = NewPosition(input)
+    if TheCharacterAt(position, input) is <U+002D HYPHEN-MINUS> then perform AdvanceThePosition(position, 1)
+    let whole = CollectASequenceOfCodePoints(OneOf(« algorithm "IsAnASCIIDigit" »), input, position)
+    if TheCharacterAt(position, input) is <U+002E FULL STOP> then
+      perform AdvanceThePosition(position, 1)
+      if CollectASequenceOfCodePoints(OneOf(« algorithm "IsAnASCIIDigit" »), input, position) is "" then return false
+    else if whole is "" then return false
+    if TheCharacterAt(position, input) is one of (<U+0065 LATIN SMALL LETTER E>, <U+0045 LATIN CAPITAL LETTER E>) then
+      perform AdvanceThePosition(position, 1)
+      if TheCharacterAt(position, input) is one of (<U+002B PLUS SIGN>, <U+002D HYPHEN-MINUS>) then perform AdvanceThePosition(position, 1)
+      if CollectASequenceOfCodePoints(OneOf(« algorithm "IsAnASCIIDigit" »), input, position) is "" then return false
+    if IsPastTheEnd(position, input) is false or RulesForParsingFloatingPointNumberValues(string) is ~error~ then return false else return true
+
+# A range (§4.10.5.1.13).
+
+prose concept-input-value-default-range: The default value is the minimum plus half the difference between the minimum and the maximum, unless the maximum is less than the minimum, in which case the default value is the minimum.
+
+  operation TheDefaultValueOfARange(element)
+    let minimum = TheRangeLimitOf(element, "min")
+    let maximum = TheRangeLimitOf(element, "max")
+    if maximum < minimum then return minimum else return minimum + (maximum - minimum) / 2
+
+prose range-state-(type=range): When the element is suffering from an underflow, the user agent must set the element's value to the best representation, as a floating-point number, of the minimum.
+
+  operation KeepTheValueInItsRange(element)
+    let number = TheNumberOfAValue(element.[[value]], "range")
+    let minimum = TheRangeLimitOf(element, "min")
+    let maximum = TheRangeLimitOf(element, "max")
+    let kept = number
+    if number < minimum then set kept = minimum -- [range-state-(type=range)/requirement-3]
+    else if number > maximum and maximum >= minimum then set kept = maximum -- [range-state-(type=range)/requirement-4]
+    let step = AllowedValueStep(element)
+    if step is not ~none~ then set kept = TheNearestValueWithoutAStepMismatch(element, kept, minimum, maximum, step) -- [range-state-(type=range)/requirement-5]
+    if kept is not number then set element.[[value]] = BestRepresentationAsAFloatingPointNumber(#toNumber(kept))
+
+helper range-state-(type=range): “the nearest number for which the element would not suffer from a step mismatch, and which is greater than or equal to the minimum, and, if the maximum is not less than the minimum, which is less than or equal to the maximum, if there is a number that matches these constraints. If two numbers match these constraints, then user agents must use the one nearest to positive infinity.”
+
+  operation TheNearestValueWithoutAStepMismatch(element, number, minimum, maximum, step)
+    let base = StepBase(element)
+    if (number - base) modulo step is 0 then return number
+    let nearest = base + #floor((number - base) / step + 1 / 2) * step
+    if nearest < minimum then set nearest = TheSmallestStepFrom(minimum, base, step)
+    if maximum >= minimum and nearest > maximum then set nearest = TheLargestStepUpTo(maximum, base, step)
+    if nearest < minimum then return number else return nearest
+
+helper dom-input-stepup#7: “the smallest value that, when subtracted from the step base, is an integral multiple of the allowed value step, and that is more than or equal to that minimum”
+
+  operation TheSmallestStepFrom(limit, base, step)
+    return base - #floor((base - limit) / step) * step
+
+helper dom-input-stepup#8: “the largest value that, when subtracted from the step base, is an integral multiple of the allowed value step, and that is less than or equal to that maximum”
+
+  operation TheLargestStepUpTo(limit, base, step)
+    return base + #floor((limit - base) / step) * step
+
+# The step (§4.10.5.3.8).
+
+prose concept-input-step-default: The section that defines the `type` attribute's current state also defines the default step, the step scale factor, and in some cases the default step base, which are used in processing the attribute as described below.
+
+  operation TheDefaultStep(state)
+    if state is one of ("time", "datetime-local") then return 60 else return 1 -- [date-state-(type=date)/prose-5, month-state-(type=month)/prose-5, week-state-(type=week)/prose-5, time-state-(type=time)/prose-6, local-date-and-time-state-(type=datetime-local)/prose-5, number-state-(type=number)/prose-5, range-state-(type=range)/prose-5]
+
+prose concept-input-step-scale: The section that defines the `type` attribute's current state also defines the default step, the step scale factor, and in some cases the default step base, which are used in processing the attribute as described below.
+
+  operation TheStepScaleFactor(state)
+    if state is "date" then return 86400000 -- [date-state-(type=date)/prose-5]
+    if state is "week" then return 604800000 -- [week-state-(type=week)/prose-5]
+    if state is one of ("time", "datetime-local") then return 1000 else return 1 -- [month-state-(type=month)/prose-5, time-state-(type=time)/prose-6, local-date-and-time-state-(type=datetime-local)/prose-5, number-state-(type=number)/prose-5, range-state-(type=range)/prose-5]
+
+prose concept-input-step-default-base: The section that defines the `type` attribute's current state also defines the default step, the step scale factor, and in some cases the default step base, which are used in processing the attribute as described below.
+
+  operation TheDefaultStepBase(state)
+    if state is "week" then return -259200000 else return ~none~ -- [week-state-(type=week)/prose-5]
+
+clause concept-input-step: The attribute provides the allowed value step for the element, as follows:
+
+  operation AllowedValueStep(element)
+    if DoesItApplyInTheState("step", TheStateOfAnInput(element)) is false then return ~none~
+    else if AttributeValue(element, "step") is null then return TheDefaultStep(TheStateOfAnInput(element)) * TheStepScaleFactor(TheStateOfAnInput(element))
+    else if IsAnASCIICaseInsensitiveMatch(AttributeValue(element, "step"), "any") is true then return ~none~
+    else if RulesForParsingFloatingPointNumberValues(AttributeValue(element, "step")) is ~error~ or RulesForParsingFloatingPointNumberValues(AttributeValue(element, "step")) <= 0 then return TheDefaultStep(TheStateOfAnInput(element)) * TheStepScaleFactor(TheStateOfAnInput(element))
+    else return TheNumberThatIsWritten(RulesForParsingFloatingPointNumberValues(AttributeValue(element, "step"))) * TheStepScaleFactor(TheStateOfAnInput(element))
+
+helper concept-input-step: a Number as the decimal that stands for it: a tenth for `0.1`, whose Number is a little more, so that `0.3` is a multiple of it, as in all three browsers (docs/spec-issues/steps-of-a-tenth.md)
+
+  operation TheNumberThatIsWritten(number)
+    let text = ! ToString(number)
+    let isNegative = StartsWith(text, "-")
+    if isNegative is true then set text = CodeUnitSubstringToTheEnd(text, 1)
+    let parts = StrictlySplit(text, <U+0065 LATIN SMALL LETTER E>)
+    let value = TheNumberInBaseTen(parts[0])
+    if #listLength(parts) is 2 then
+      let power = 10 ^ IntegerRepresentedBy(CodeUnitSubstringToTheEnd(parts[1], 1), 10)
+      if StartsWith(parts[1], "-") is true then set value = value / power else set value = value * power
+    if isNegative is true then return 0 - value else return value
+
+clause concept-input-min-zero: The step base is the value returned by the following algorithm:
+
+  operation StepBase(element)
+    if AttributeValue(element, "min") is not null and TheNumberOfAValue(AttributeValue(element, "min"), TheStateOfAnInput(element)) is not ~error~ then return TheNumberOfAValue(AttributeValue(element, "min"), TheStateOfAnInput(element)) -- [the-min-and-max-attributes/prose-2]
+    if AttributeValue(element, "value") is not null and TheNumberOfAValue(AttributeValue(element, "value"), TheStateOfAnInput(element)) is not ~error~ then return TheNumberOfAValue(AttributeValue(element, "value"), TheStateOfAnInput(element))
+    if TheDefaultStepBase(TheStateOfAnInput(element)) is not ~none~ then return TheDefaultStepBase(TheStateOfAnInput(element))
+    return 0
+
+prose the-step-attribute: Constraint validation: When the element has an allowed value step, and the result of applying the algorithm to convert a string to a number to the string given by the element's value is a number, and that number subtracted from the step base is not an integral multiple of the allowed value step, the element is suffering from a step mismatch.
+
+  operation IsSufferingFromAStepMismatch(element)
+    let step = AllowedValueStep(element)
+    let number = TheNumberOfAValue(element.[[value]], TheStateOfAnInput(element))
+    if step is ~none~ or number is ~error~ then return false
+    if (StepBase(element) - number) modulo step is 0 then return false else return true
+
+# The pattern (§4.10.5.3.6).
+
+clause compiled-pattern-regular-expression: The compiled pattern regular expression of an `input` element, if it exists, is a JavaScript `RegExp` object. It is determined as follows:
+
+  operation CompiledPatternRegularExpression(element)
+    in one step
+      if HasContentAttribute(element, "pattern") is false then return ~nothing~
+      note "The element has no compiled pattern regular expression."
+    let pattern = AttributeValue(element, "pattern")
+    let regexpCompletion = Completion(RegExpCreate(pattern, "v"))
+    in one step
+      if regexpCompletion is an abrupt then return ~nothing~
+      note "The element has no compiled pattern regular expression."
+    let anchoredPattern = ConcatenationOf(« "^(?:", pattern, ")$" »)
+    return ! RegExpCreate(anchoredPattern, "v")
+
+prose the-pattern-attribute: Constraint validation: If the element's value is not the empty string, and either the element's `multiple` attribute is not specified or it does not apply to the `input` element given its `type` attribute's current state, and the element has a compiled pattern regular expression but that regular expression does not match the element's value, then the element is suffering from a pattern mismatch.
+
+  operation IsSufferingFromAPatternMismatch(element)
+    if DoesItApply(element, "pattern") is false or element.[[value]] is "" then return false
+    let regexp = CompiledPatternRegularExpression(element)
+    if regexp is ~nothing~ then return false
+    let values = « element.[[value]] »
+    if HasContentAttribute(element, "multiple") is true and DoesItApply(element, "multiple") is true then set values = SplitOnCommas(element.[[value]]) -- [the-pattern-attribute/prose-2]
+    for each value in values
+      if ! RegExpBuiltinExec(regexp, value) is null then return true
+    return false
+
+# The members (§4.10.5.4).
+
+helper dom-input-valueasnumber: “On getting, if the `valueAsNumber` attribute does not apply, … then return a Not-a-Number (NaN) value. Otherwise, run the algorithm to convert a string to a number defined for that state to the element's value; if the algorithm returned a number, then return it, otherwise, return a Not-a-Number (NaN) value.”
+
+  operation get HTMLInputElement.valueAsNumber(thisObject) -- [common-input-element-apis/prose-11]
+    if DoesItApply(thisObject, "valueAsNumber") is false then return NaN𝔽
+    let number = TheNumberOfAValue(thisObject.[[value]], TheStateOfAnInput(thisObject))
+    if number is ~error~ then return NaN𝔽 else return #toNumber(number)
+
+helper dom-input-valueasnumber: “On setting, if the new value is infinite, then throw a `TypeError` exception. Otherwise, if the `valueAsNumber` attribute does not apply, … then throw an *"InvalidStateError"* `DOMException`. Otherwise, if the new value is a Not-a-Number (NaN) value, then set the value of the element to the empty string. Otherwise, run the algorithm to convert a number to a string …”
+
+  operation set HTMLInputElement.valueAsNumber(thisObject, givenValue): normal | throw -- [common-input-element-apis/prose-12]
+    if givenValue is one of (+∞𝔽, -∞𝔽) then throw TypeError
+    if DoesItApply(thisObject, "valueAsNumber") is false then return ThrowCompletion(NewDOMException("InvalidStateError"))
+    if givenValue is NaN𝔽 then perform SetTheValueOfAnInput(thisObject, "")
+    else perform SetTheValueOfAnInput(thisObject, ConvertANumberToAString(TheNumberThatIsWritten(givenValue), TheStateOfAnInput(thisObject)))
+
+helper dom-input-valueasdate: “On getting, if the `valueAsDate` attribute does not apply, … then return null. Otherwise, run the algorithm to convert a string to a `Date` object defined for that state to the element's value; if the algorithm returned a `Date` object, then return it, otherwise, return null.”
+
+  operation get HTMLInputElement.valueAsDate(thisObject) -- [common-input-element-apis/prose-9]
+    if DoesItApply(thisObject, "valueAsDate") is false then return null
+    let date = ConvertAStringToADateObject(thisObject.[[value]], TheStateOfAnInput(thisObject), thisObject.[[Realm]])
+    if date is ~error~ then return null else return date
+
+helper dom-input-valueasdate: “On setting, if the `valueAsDate` attribute does not apply, … then throw an *"InvalidStateError"* `DOMException`; otherwise, if the new value is not null and not a `Date` object throw a `TypeError` exception; otherwise, if the new value is null or a `Date` object representing the NaN time value, then set the value of the element to the empty string; otherwise, run the algorithm to convert a `Date` object to a string …”
+
+  operation set HTMLInputElement.valueAsDate(thisObject, givenValue): normal | throw -- [common-input-element-apis/prose-10]
+    if DoesItApply(thisObject, "valueAsDate") is false then return ThrowCompletion(NewDOMException("InvalidStateError"))
+    if givenValue is not null and givenValue is not an Object with slot [[DateValue]] then throw TypeError
+    if givenValue is null or givenValue.[[DateValue]] is NaN𝔽 then perform SetTheValueOfAnInput(thisObject, "")
+    else perform SetTheValueOfAnInput(thisObject, ConvertADateObjectToAString(givenValue, TheStateOfAnInput(thisObject)))
+
+clause dom-input-stepup: The `stepDown`(_n_) and `stepUp`(_n_) methods, when invoked, must run the following algorithm:
+
+  operation StepTheValueUpOrDown(thisObject, n, method): normal | throw
+    if DoesItApply(thisObject, method) is false then return ThrowCompletion(NewDOMException("InvalidStateError"))
+    if AllowedValueStep(thisObject) is ~none~ then return ThrowCompletion(NewDOMException("InvalidStateError"))
+    if AreTheLimitsTheWrongWayRound(thisObject) is true then return ~unused~
+    if IsThereAStepBetweenTheLimits(thisObject) is false then return ~unused~
+    let value = TheNumberOfAValue(thisObject.[[value]], TheStateOfAnInput(thisObject)); if value is ~error~ then set value = 0
+    let valueBeforeStepping = value
+    in one step
+      if (StepBase(thisObject) - value) modulo AllowedValueStep(thisObject) is not 0 then set value = TheNextStepFrom(value, StepBase(thisObject), AllowedValueStep(thisObject), method)
+      else
+        note "nothing"
+        let delta = AllowedValueStep(thisObject) * n
+        if method is "stepDown" then set delta = 0 - delta
+        set value = value + delta
+    if TheRangeLimitOf(thisObject, "min") is not null and value < TheRangeLimitOf(thisObject, "min") then set value = TheSmallestStepFrom(TheRangeLimitOf(thisObject, "min"), StepBase(thisObject), AllowedValueStep(thisObject))
+    if TheRangeLimitOf(thisObject, "max") is not null and value > TheRangeLimitOf(thisObject, "max") then set value = TheLargestStepUpTo(TheRangeLimitOf(thisObject, "max"), StepBase(thisObject), AllowedValueStep(thisObject))
+    if method is "stepDown" and value > valueBeforeStepping or method is "stepUp" and value < valueBeforeStepping then return ~unused~
+    let valueAsString = ConvertANumberToAString(value, TheStateOfAnInput(thisObject))
+    perform SetTheValueOfAnInput(thisObject, valueAsString)
+
+helper dom-input-stepup: “The `stepDown(n)` and `stepUp(n)` methods”: this is the one that goes up
+
+  operation HTMLInputElement.stepUp(thisObject, n): normal | throw
+    return ? StepTheValueUpOrDown(thisObject, n, "stepUp")
+
+helper dom-input-stepdown: “The `stepDown(n)` and `stepUp(n)` methods”: this is the one that goes down
+
+  operation HTMLInputElement.stepDown(thisObject, n): normal | throw
+    return ? StepTheValueUpOrDown(thisObject, n, "stepDown")
+
+helper dom-input-stepup#7: which way a method goes by its name and its argument: `stepUp()` with a number below zero goes down, as `stepDown()` with one above zero does, and with zero neither goes anywhere, as in all three browsers (docs/spec-issues/steps-below-zero.md)
+
+  operation WhereTheStepsGo(method, n)
+    if n = 0 then return ~nowhere~
+    if method is "stepUp" and n > 0 or method is "stepDown" and n < 0 then return ~up~ else return ~down~
+
+helper dom-input-stepup#7: “If _value_ subtracted from the step base is not an integral multiple of the allowed value step”: in all three browsers the nearest one in the direction counts as the first of the steps, and the others are gone after it (docs/spec-issues/steps-below-zero.md)
+
+  operation TheValueAfterSteps(value, n, base, step, method)
+    let count = #abs(n)
+    if count = 0 then return value
+    let first = value
+    if (base - value) modulo step is not 0 then
+      if WhereTheStepsGo(method, n) is ~up~ then set first = TheSmallestStepFrom(value, base, step) else set first = TheLargestStepUpTo(value, base, step)
+      set count = count - 1
+    if WhereTheStepsGo(method, n) is ~up~ then return first + count * step else return first - count * step
+
+helper dom-input-stepup#7: “the nearest value that, when subtracted from the step base, is an integral multiple of the allowed value step, and that is less than _value_ if the method invoked was the `stepDown()` method, and more than _value_ otherwise”
+
+  operation TheNextStepFrom(value, base, step, method)
+    if method is "stepDown" then return TheLargestStepUpTo(value, base, step) else return TheSmallestStepFrom(value, base, step)
+
+helper dom-input-stepup#3: “the element has a minimum and a maximum and the minimum is greater than the maximum”
+
+  operation AreTheLimitsTheWrongWayRound(element)
+    let minimum = TheRangeLimitOf(element, "min")
+    let maximum = TheRangeLimitOf(element, "max")
+    if minimum is not null and maximum is not null and minimum > maximum then return true else return false
+
+helper dom-input-stepup#4: “the element has a minimum and a maximum and there is no value greater than or equal to the element's minimum and less than or equal to the element's maximum that, when subtracted from the step base, is an integral multiple of the allowed value step”, the other way round
+
+  operation IsThereAStepBetweenTheLimits(element)
+    let minimum = TheRangeLimitOf(element, "min")
+    let maximum = TheRangeLimitOf(element, "max")
+    if minimum is null or maximum is null then return true
+    if TheSmallestStepFrom(minimum, StepBase(element), AllowedValueStep(element)) <= maximum then return true else return false
+
+# The suggestions (§4.10.5.3.9).
+
+prose concept-input-list: The suggestions source element is the first element in the tree in tree order to have an ID equal to the value of the `list` attribute, if that element is a `datalist` element. If there is no `list` attribute, or if there is no element with that ID, or if the first element with that ID is not a `datalist` element, then there is no suggestions source element.
+
+  operation TheSuggestionsSourceElementOf(input)
+    if DoesItApply(input, "list") is false then return null -- [the-list-attribute/prose-1]
+    let id = AttributeValue(input, "list")
+    if id is null then return null
+    let first = TheFirstElementWithTheID(Root(input), id)
+    if first is not null and IsAnHTMLElementNamed(first, "datalist") is true then return first else return null
+
+prose dom-input-list: The `list` IDL attribute must return the current suggestions source element, if any, or null otherwise.
+
+  operation get HTMLInputElement.list(thisObject)
+    return TheSuggestionsSourceElementOf(thisObject)
+
+# A color (§4.10.5.1.14).
+
+clause update-a-color-well-control-color: To update a color well control color, given an element _element_:
+
+  operation UpdateAColorWellControlColor(element)
+    assert IsAnHTMLElementNamed(element, "input") is true and TheStateOfAnInput(element) is "color"
+    let value = ResultOf(closure())
+      if element.[[dirty value flag]] is false then return TheValueOrTheEmptyString(GetAnAttributeByNamespace(null, "value", element))
+      return element.[[value]]
+    let color = ParseACSSColorValue(value)
+    if color is ~failure~ then set color = OpaqueBlack()
+    set element.[[value]] = SerializeAColorWellControlColor(element, color)
+
+
+helper update-a-color-well-control-color#2.1: “return the result of getting an attribute by namespace and local name given null, *"value"*, and _element_”, whose value is parsed then, and an attribute is no string (docs/spec-issues/color-of-an-attribute.md)
+
+  operation TheValueOrTheEmptyString(attribute)
+    if attribute is null then return "" else return attribute.[[value]]
+
+clause serialize-a-color-well-control-color: To serialize a color well control color, given an element _element_ and a CSS color _color_:
+
+  operation SerializeAColorWellControlColor(element, color)
+    assert IsAnHTMLElementNamed(element, "input") is true and TheStateOfAnInput(element) is "color"
+    let htmlCompatible = false
+    if HasContentAttribute(element, "alpha") is false then set color = color { [[space]]: color.[[space]], [[components]]: color.[[components]], [[alpha]]: 1, [[form]]: color.[[form]] }
+    if StateOfTheAttribute(element, "colorspace") is "limited-srgb" then
+      set color = ConvertedToTheSpaceOfColor(color, "srgb")
+      set color = WithItsComponentsInEightBits(color)
+      if HasContentAttribute(element, "alpha") is false then set htmlCompatible = true
+      else set color = WrittenWithTheColorFunction(color)
+    else
+      assert StateOfTheAttribute(element, "colorspace") is "display-p3"
+      set color = WrittenWithTheColorFunction(ConvertedToTheSpaceOfColor(color, "display-p3"))
+    if htmlCompatible is true then return SerializeAColorForHTML(color) else return SerializeAColor(color)
+
+helper serialize-a-color-well-control-color#4.2: “Round each of _color_'s components so they are in the range 0 to 255, inclusive. Components are to be rounded towards +∞.” Half of one goes up, and what is less goes down, as in all three browsers; a component that is missing counts as zero
+
+  operation WithItsComponentsInEightBits(color)
+    let components = « »
+    for each component in color.[[components]]
+      if component is ~none~ then #append(0, components) else #append(#clamp(InEightBits(255 * component), 0, 255) / 255, components)
+    return color { [[space]]: color.[[space]], [[components]]: components, [[alpha]]: color.[[alpha]], [[form]]: "rgb" }
+
+helper serialize-a-color-well-control-color#4.4: “set _color_ to _color_ converted using the color() function”
+
+  operation WrittenWithTheColorFunction(color)
+    return color { [[space]]: color.[[space]], [[components]]: color.[[components]], [[alpha]]: color.[[alpha]], [[form]]: "color" }

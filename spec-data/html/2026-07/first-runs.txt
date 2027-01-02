@@ -379,3 +379,32 @@ b8b552126347505d: 0 of 13 passed
   dom-tbody-insertrow/2 skip: unsupported: HTMLTableSectionElement.insertRow
   dom-tr-insertcell/1 skip: unsupported: HTMLTableRowElement.insertCell
   dom-tr-insertcell/2 skip: unsupported: HTMLTableRowElement.insertCell
+
+0e0eb7f169f2b5da: 1 of 27 passed
+  algorithm-for-extracting-a-character-encoding-from-a-meta-element/4
+  number-state-(type=number)/prose-4/3 fail: prints ["\"1e308\"","\"\"","\"\""], and ["\"1e308\"","\"1e400\"","\"-1e400\""] is right; uncaught: []
+  dom-dataset/1 skip: unsupported: get HTMLOrSVGOrMathMLElement.dataset
+  dom-dataset/2 skip: unsupported: get HTMLOrSVGOrMathMLElement.dataset
+  concept-domstringmap-pairs/1 skip: unsupported: get HTMLOrSVGOrMathMLElement.dataset
+  concept-domstringmap-pairs/2 skip: unsupported: get HTMLOrSVGOrMathMLElement.dataset
+  dom-domstringmap-setitem/1 skip: unsupported: get HTMLOrSVGOrMathMLElement.dataset
+  dom-domstringmap-setitem/2 skip: unsupported: get HTMLOrSVGOrMathMLElement.dataset
+  dom-domstringmap-removeitem/1 skip: unsupported: get HTMLOrSVGOrMathMLElement.dataset
+  dom-domstringmap-removeitem/2 skip: unsupported: get HTMLOrSVGOrMathMLElement.dataset
+  embedding-custom-non-visible-data-with-the-data-*-attributes/prose-2/1 skip: unsupported: get HTMLOrSVGOrMathMLElement.dataset
+  embedding-custom-non-visible-data-with-the-data-*-attributes/prose-2/2 skip: unsupported: get HTMLOrSVGOrMathMLElement.dataset
+  embedding-custom-non-visible-data-with-the-data-*-attributes/prose-3/1 skip: unsupported: get HTMLOrSVGOrMathMLElement.dataset
+  embedding-custom-non-visible-data-with-the-data-*-attributes/prose-3/2 skip: unsupported: get HTMLOrSVGOrMathMLElement.dataset
+  algorithm-for-extracting-a-character-encoding-from-a-meta-element/1 fail: prints ["throws ReferenceError"], and ["KOI8-R","KOI8-R","KOI8-R"] is right; uncaught: []
+  algorithm-for-extracting-a-character-encoding-from-a-meta-element/2 fail: prints ["throws ReferenceError"], and ["UTF-8","UTF-8","UTF-8","UTF-8"] is right; uncaught: []
+  algorithm-for-extracting-a-character-encoding-from-a-meta-element/3 fail: prints ["throws ReferenceError"], and ["KOI8-R","UTF-8","KOI8-R"] is right; uncaught: []
+  get-the-text-steps/1 skip: unsupported: get HTMLElement.innerText
+  get-the-text-steps/2 skip: unsupported: get HTMLElement.innerText
+  set-the-inner-text-steps/1 skip: unsupported: set HTMLElement.innerText
+  set-the-inner-text-steps/2 skip: unsupported: set HTMLElement.innerText
+  the-innertext-idl-attribute:dom-outertext-2/1 skip: unsupported: set HTMLElement.outerText
+  the-innertext-idl-attribute:dom-outertext-2/2 skip: unsupported: set HTMLElement.outerText
+  rendered-text-fragment/1 skip: unsupported: set HTMLElement.innerText
+  rendered-text-fragment/2 skip: unsupported: set HTMLElement.innerText
+  merge-with-the-next-text-node/1 skip: unsupported: set HTMLElement.outerText
+  merge-with-the-next-text-node/2 skip: unsupported: set HTMLElement.outerText

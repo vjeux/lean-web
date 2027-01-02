@@ -14,6 +14,8 @@
 "2d"
   ⟦*"2d"*⟧(=canvas-context-2d)
   ⟦*"2d"*⟧(=offscreen-context-type-2d)
+"auto"
+  ⟦*"auto"*⟧(#attr-media-preload-auto)
 "beforeunload"
   ⟦*"beforeunload"*⟧(#event-beforeunload)
 "bitmaprenderer"
@@ -42,12 +44,16 @@
 "pixelFormat"
   ⟦*"pixelFormat"*⟧(#dom-imagedatasettings-pixelformat)
   ⟦*"pixelFormat"*⟧(=dom-imagedatasettings-pixelformat)
+"preload"
+  ⟦*"preload"*⟧(#attr-media-preload)
 "resolve"
   ⟦*"resolve"*⟧(=import-meta-resolve)
 "rgba-float16"
   ⟦*"rgba-float16"*⟧(#dom-imagedatapixelformat-rgba-float16)
 "rgba-unorm8"
   ⟦*"rgba-unorm8"*⟧(#dom-imagedatapixelformat-rgba-unorm8)
+"selected"
+  ⟦*"selected"*⟧(#attr-option-selected)
 "sequential"
   ⟦*"sequential"*⟧(#selection-mechanism-sequential)
 "signal"
@@ -62,6 +68,8 @@
   ⟦*"transfer"*⟧(#dom-structuredserializeoptions-transfer)
 "url"
   ⟦*"url"*⟧(=import-meta-url)
+"value"
+  ⟦*"value"*⟧(#attr-option-value)
 "webgl"
   ⟦*"webgl"*⟧(=offscreen-context-type-webgl)
 "webgl2"
@@ -86,6 +94,8 @@
 #copy($a)
   a copy of $a
   a ⟦clone⟧(infra#list-clone) of $a
+#currentRealm().[[GlobalObject]]
+  the ⟦current global object⟧(#current-global-object)
 #first($a)
   the first element of $a
 #first(TheParser().[[stack of open elements]])
@@ -116,6 +126,7 @@ $a + $b
   the sum of $a and $b
 $a - $b
   $a minus $b
+  $a − $b
 $a / $b
   $a divided by $b
 $a.[[$b]]
@@ -280,6 +291,8 @@ $a.[[data]]
   the ⟦`data`⟧(=dom-imagedata-data) attribute of $a
 $a.[[declarative]]
   $a's ⟦declarative⟧(dom#shadowroot-declarative)
+$a.[[default value override]]
+  $a's ⟦default value override⟧(#concept-output-default-value-override)
 $a.[[delaying the load event]]
   $a's ⟦delaying the load event⟧(#concept-script-delay-load)
 $a.[[destination]]
@@ -495,6 +508,8 @@ $a.[[script-blocking style sheet set]]
   $a's ⟦script-blocking style sheet set⟧(#script-blocking-style-sheet-set)
 $a.[[scripting mode]]
   $a's ⟦scripting mode⟧(#scripting-mode)
+$a.[[select fallback button text]]
+  $a's ⟦select fallback button text⟧(#select-fallback-button-text)
 $a.[[selection direction]]
   $a's ⟦selection direction⟧(#selection-direction)
 $a.[[selectors]]
@@ -722,6 +737,8 @@ ArrayCreate($a, $b)
   ⟦ArrayCreate⟧(ecma262#sec-arraycreate)($a, $b)
 AsciiLowercase($a)
   $a, ⟦converted to ASCII lowercase⟧(infra#ascii-lowercase)
+AttributeWith($a, null, "label")
+  $a's ⟦`label`⟧(#attr-option-label) attribute
 AttributeWith($a, null, "tabindex")
   $a's ⟦`tabindex`⟧(#attr-tabindex) attribute
 AutoDirectionality($a)
@@ -770,6 +787,8 @@ CreateASpeculationRulesParseResult($a, $b)
   the result of ⟦creating a speculation rules parse result⟧(#create-a-speculation-rules-parse-result) given $a and $b
 CreateASpeculativeMockElement($a, $b, $c)
   the result of ⟦creating a speculative mock element⟧(#create-a-speculative-mock-element) given $a, $b, and $c
+CreateATableElement($a, $b)
+  the result of ⟦creating a table element⟧(#create-a-table-element) given $a and $b
 CreateATextModuleScript($a, $b)
   the result of ⟦creating a text module script⟧(#creating-a-text-module-script) given $a and $b
 CreateAnElement($a, $b, $c)
@@ -832,6 +851,10 @@ FinishLoadingImportedModule($a, $b, $c, $d)
   ⟦FinishLoadingImportedModule⟧(ecma262#sec-FinishLoadingImportedModule)($a, $b, $c, $d)
 FireAnEvent("command", $a, TheInterface("CommandEvent"), Record { [[command]]: $b, [[source]]: $c, [[cancelable]]: $d })
   the result of ⟦firing an event⟧(dom#concept-event-fire) named ⟦`command`⟧(#event-command) at $a, using ⟦`CommandEvent`⟧(#commandevent), with its ⟦`command`⟧(#dom-commandevent-command) attribute initialized to $b, its ⟦`source`⟧(#dom-commandevent-source) attribute initialized to $c, and its ⟦`cancelable`⟧(dom#dom-event-cancelable) attribute initialized to $d
+FireAnEvent("invalid", $a, TheInterface("Event"), Record { [[cancelable]]: $b })
+  the result of ⟦firing an event⟧(dom#concept-event-fire) named ⟦`invalid`⟧(#event-invalid) at $a, with the ⟦`cancelable`⟧(dom#dom-event-cancelable) attribute initialized to $b
+FireAnEvent("reset", $a, TheInterface("Event"), Record { [[bubbles]]: $b, [[cancelable]]: $b })
+  the result of ⟦firing an event⟧(dom#concept-event-fire) named ⟦`reset`⟧(#event-reset) at $a, with the ⟦`bubbles`⟧(dom#dom-event-bubbles) and ⟦`cancelable`⟧(dom#dom-event-cancelable) attributes initialized to $b
 FocusChain($a)
   the ⟦focus chain⟧(#focus-chain) of $a
 FocusDelegate($a, $b)
@@ -939,6 +962,8 @@ NormalizeASpecifierKey($a, $b)
   the result of ⟦normalizing a specifier key⟧(#normalizing-a-specifier-key) given $a and $b
 OneOf(« $a »)
   that are $a
+OpaqueBlack()
+  ⟦opaque black⟧(css-color#opaque-black)
 OrdinaryDefineOwnProperty($a, $b, $c)
   ⟦OrdinaryDefineOwnProperty⟧(ecma262#sec-ordinarydefineownproperty)($a, $b, $c)
 OrdinaryGetOwnProperty($a, $b)
@@ -977,6 +1002,8 @@ Record { $a, $b, $c, $d, $e }
   { $a, $b, $c, $d, $e }
 Record { $a, $b, $c, $d, $e, $f }
   { $a, $b, $c, $d, $e, $f }
+RegExpCreate($a, $b)
+  ⟦RegExpCreate⟧(ecma262#sec-regexpcreate)($a, $b)
 RelevantAgent($a)
   $a's ⟦relevant agent⟧(#relevant-agent)
 RequestToClose($a, $b)
@@ -994,6 +1021,8 @@ SameValue($a, $b)
   ⟦SameValue⟧(ecma262#sec-samevalue)($a, $b)
 SequentialNavigationSearchAlgorithm($a, $b, $c)
   the result of running the ⟦sequential navigation search algorithm⟧(#sequential-navigation-search-algorithm) with $a, $b, and $c
+SerializeAColorWellControlColor($a, $b)
+  the result of ⟦serializing a color well control color⟧(#serialize-a-color-well-control-color) given $a and $b
 SortAndNormalizeAModuleSpecifierMap($a, $b)
   the result of ⟦sorting and normalizing a module specifier map⟧(#sorting-and-normalizing-a-module-specifier-map) given $a and $b
 SplitOnASCIIWhitespace($a)
@@ -1022,6 +1051,8 @@ TheFontStyleSourceObjectOf($a)
   $a's ⟦font style source object⟧(#font-style-source-object)
 TheIncumbentSettingsObject()
   the ⟦incumbent settings object⟧(#incumbent-settings-object)
+TheIndexOfAnOption($a)
+  $a's ⟦index⟧(#concept-option-index)
 TheInterface("HTMLUnknownElement")
   ⟦`HTMLUnknownElement`⟧(#htmlunknownelement)
 TheListOfOptions($a)
@@ -1136,6 +1167,7 @@ null
   null
 thisObject
   this element
+  this ⟦`ElementInternals`⟧(#elementinternals)
   this ⟦`OffscreenCanvas`⟧(#offscreencanvas) object
   this ⟦`canvas`⟧(#canvas) element
   ⟦this⟧(webidl#this)
@@ -1453,6 +1485,8 @@ undefined
   an empty ⟦set⟧(infra#ordered-set)
   the empty list
   « »
+« » of "elements"
+  an initially empty list of elements
 « » of "strings"
   an empty list of strings
 « » of "tokens"
@@ -1503,6 +1537,7 @@ $a is ""
 $a is $b
   $a equals $b
   $a is $b
+  $a is equal to $b
   $a is set to $b
   $a ⟦is⟧(infra#string-is) $b
 $a is $c and $b is $c
@@ -1620,6 +1655,7 @@ $a is one of (NaN𝔽, +∞𝔽, -∞𝔽) or $b is present and $b is one of (Na
 $a is one of (NaN𝔽, +∞𝔽, -∞𝔽) or $b.[[m12 element]] is one of (NaN𝔽, +∞𝔽, -∞𝔽) or $b.[[m21 element]] is one of (NaN𝔽, +∞𝔽, -∞𝔽) or $b.[[m22 element]] is one of (NaN𝔽, +∞𝔽, -∞𝔽) or $b.[[m41 element]] is one of (NaN𝔽, +∞𝔽, -∞𝔽) or $b.[[m42 element]] is one of (NaN𝔽, +∞𝔽, -∞𝔽)
   one or more of $a, ⟦m12 element⟧(geometry#matrix-m12-element), ⟦m21 element⟧(geometry#matrix-m21-element), ⟦m22 element⟧(geometry#matrix-m22-element), ⟦m41 element⟧(geometry#matrix-m41-element), or ⟦m42 element⟧(geometry#matrix-m42-element) are infinite or NaN {$b is not named}
 $a is present
+  $a is given
   $a was given
 $a is true
   $a is set
@@ -1763,6 +1799,8 @@ IsAnHTMLElementNamed($a, "html") is true
   $a is an ⟦`html`⟧(#the-html-element) element
 IsAnHTMLElementNamed($a, "iframe") is true
   $a is an ⟦`iframe`⟧(#the-iframe-element) element
+IsAnHTMLElementNamed($a, "img") is true
+  $a is an ⟦`img`⟧(#the-img-element) element
 IsAnHTMLElementNamed($a, "li") is false
   $a is not an ⟦`li`⟧(#the-li-element) element
 IsAnHTMLElementNamed($a, "li") is true
@@ -1812,6 +1850,8 @@ IsConnected($a) is false
   $a is not ⟦connected⟧(dom#connected)
 IsEligibleForMessaging($a) is false
   $a is not ⟦eligible for messaging⟧(#eligible-for-messaging)
+IsFormAssociatedCustomElement($a) is false
+  $a is not a ⟦form-associated custom element⟧(#form-associated-custom-element)
 IsFormAssociatedCustomElement($a) is true
   $a is a ⟦form-associated custom element⟧(#form-associated-custom-element)
 IsFullyActive($a) is false
@@ -1944,6 +1984,7 @@ perform ? ShowPopover($a, $b, $c)
 perform AcknowledgeTheSelfClosingFlag()
   ⟦acknowledge the token's self-closing flag⟧(#acknowledge-self-closing-flag)
 perform AddToSet($a, $b)
+  add $a to $b
   ⟦append⟧(infra#set-append) $a to $b
 perform AdjustMathMLAttributes($a)
   ⟦adjust MathML attributes⟧(#adjust-mathml-attributes) for $a
@@ -2038,6 +2079,8 @@ perform Reject($a, $b)
   reject $a with $b
 perform RemoveAnEventListener($a, $b)
   ⟦remove an event listener⟧(dom#remove-an-event-listener) with $a and $b
+perform RemoveAnOption($a, $b)
+  ⟦remove an option⟧(#htmloptionscollection-remove-an-option) from $a given $b
 perform ReportAnException($a, $b)
   ⟦report an exception⟧(#report-an-exception) given by $a for $b
 perform ReprocessTheToken()
@@ -2045,10 +2088,14 @@ perform ReprocessTheToken()
   reprocess the token
 perform SelectednessSettingAlgorithm($a)
   run the ⟦selectedness setting algorithm⟧(#selectedness-setting-algorithm) given $a
+perform SetAnAttributeValue($a, $b, $c)
+  ⟦set an attribute value⟧(dom#concept-element-attributes-set-value) for $a using $b and $c
 perform StopLoading($a)
   ⟦stop loading⟧(#nav-stop) $a
 perform StopTheSpeculativeHTMLParser($a)
   ⟦stop the speculative HTML parser⟧(#stop-the-speculative-html-parser) for $a
+perform StringReplaceAll($a, $b)
+  ⟦string replace all⟧(dom#string-replace-all) with $a within $b
 perform SwitchTheInsertionModeTo("before head")
   Switch the ⟦insertion mode⟧(#insertion-mode) to ⟦*"before head"*⟧(#the-before-head-insertion-mode)
   switch the ⟦insertion mode⟧(#insertion-mode) to ⟦*"before head"*⟧(#the-before-head-insertion-mode)
@@ -2086,6 +2133,7 @@ perform UpdateASelectsSelectedcontent($a)
   run ⟦update a `select`'s `selectedcontent`⟧(#update-a-select's-selectedcontent) given $a
 return $a
   return $a
+  return $a and stop the algorithm
 return ThrowCompletion(NewDOMException("DataCloneError"))
   throw a ⟦*"DataCloneError"*⟧(webidl#datacloneerror) ⟦`DOMException`⟧(webidl#dfn-DOMException)
 return ThrowCompletion(NewDOMException("IndexSizeError"))
@@ -2096,6 +2144,8 @@ return ThrowCompletion(NewDOMException("InvalidStateError"))
   throw an ⟦*"InvalidStateError"*⟧(webidl#invalidstateerror) ⟦`DOMException`⟧(webidl#dfn-DOMException)
 return ThrowCompletion(NewDOMException("NoModificationAllowedError"))
   throw a ⟦*"NoModificationAllowedError"*⟧(webidl#nomodificationallowederror) ⟦`DOMException`⟧(webidl#dfn-DOMException)
+return ThrowCompletion(NewDOMException("NotSupportedError"))
+  throw a ⟦*"NotSupportedError"*⟧(webidl#notsupportederror) ⟦`DOMException`⟧(webidl#dfn-DOMException)
 return ThrowCompletion(NewDOMException("SecurityError"))
   throw a ⟦*"SecurityError"*⟧(webidl#securityerror) ⟦`DOMException`⟧(webidl#dfn-DOMException)
 return ThrowCompletion(NewDOMException("SyntaxError"))
@@ -2232,6 +2282,8 @@ assert $a is an Object
   ⟦Assert⟧(infra#assert): $a exists.
 assert $a is an Object with slot [[Location]] or $a is an Object with slot [[Window]]
   ⟦Assert⟧(infra#assert): $a is a ⟦`Location`⟧(#location) or ⟦`Window`⟧(#window) object.
+assert $a is not "submit"
+  ⟦Assert⟧(infra#assert): $a is not in the ⟦Submit Button⟧(#attr-button-type-submit-state) state.
 assert $a is not null
   ⟦Assert⟧(infra#assert): $a is a ⟦unique internal value⟧(#unique-internal-value), not null.
   ⟦Assert⟧(infra#assert): $a is not null, since key events are only routed to ⟦top-level traversables⟧(#top-level-traversable) that have ⟦system focus⟧(#system-focus). Therefore, $a is a ⟦focusable area⟧(#focusable-area).
@@ -2245,6 +2297,8 @@ assert HasAnElementInTableScope(« "td", "th" ») is true
   ⟦Assert⟧(infra#assert): the ⟦stack of open elements⟧(#stack-of-open-elements) ⟦has a `td` or `th` element in table scope⟧(#has-an-element-in-table-scope).
 assert IsATransferableObject($a) is true
   ⟦Assert⟧(infra#assert): $a is a ⟦platform object⟧(webidl#dfn-platform-object) that is a ⟦transferable object⟧(#transferable-objects).
+assert IsAnHTMLElementNamed($a, "input") is true and TheStateOfAnInput($a) is "color"
+  ⟦Assert⟧(infra#assert): $a is an ⟦`input`⟧(#the-input-element) element whose ⟦`type`⟧(#attr-input-type) attribute is in the ⟦Color⟧(#color-state-(type=color)) state.
 assert IsAnHTMLElementNamed(CurrentNode(), "form") is true; perform PopTheCurrentNode()
   Pop that ⟦`form`⟧(#the-form-element) element off the ⟦stack of open elements⟧(#stack-of-open-elements).
 assert IsAnHTMLElementNamed(CurrentNode(), "head") is true; perform PopTheCurrentNode()
@@ -2257,6 +2311,8 @@ assert ModuleTypeAllowed($a, $b) is true
   ⟦Assert⟧(infra#assert): the result of running the ⟦module type allowed⟧(#module-type-allowed) steps given $a and $b is true. Otherwise, we would not have reached this point because a failure would have been raised when inspecting _moduleRequest_.[[Attributes]] in ⟦HostLoadImportedModule⟧(#validate-requested-module-specifiers) or ⟦fetch a single imported module script⟧(#fetch-a-single-imported-module-script).
 assert StateOfAnEnumeratedAttribute($b, $a) is not null
   ⟦Assert⟧(infra#assert): $a corresponds to a state of $b.
+assert StateOfTheAttribute($a, "colorspace") is "display-p3"
+  ⟦Assert⟧(infra#assert): $a's ⟦`colorspace`⟧(#attr-input-colorspace) attribute is in the ⟦Display P3⟧(#attr-input-colorspace-display-p3-state) state.
 assert TemplateContentsOf(thisObject) is not an Object with slot [[ShadowRoot]]
   ⟦Assert⟧(infra#assert): ⟦this⟧(webidl#this)'s ⟦template contents⟧(#template-contents) is not a ⟦`ShadowRoot`⟧(dom#interface-shadowroot) node.
 assert TheParser().[[head element pointer]] is not null; perform SwitchTheInsertionModeTo("after head"); return ~unused~
@@ -2280,12 +2336,14 @@ assert not some member in $b satisfies (member is not $a and HasContentAttribute
 break
   ⟦Break⟧(infra#iteration-break).
 continue
+  ⟦Continue⟧(infra#iteration-continue) skipping all ⟦descendants⟧(dom#concept-tree-descendant) of _descendant_.
   ⟦Continue⟧(infra#iteration-continue).
 earlier set sigma = AtMostAnImplementationSpecificMaximum(sigma)
   User agents may limit values of _σ_ to an implementation-specific maximum value to avoid exceeding hardware limitations during the Gaussian blur operation.
 else
   An unsupported value*
   Otherwise (_source_ was not given):
+  Otherwise (_value_ subtracted from the ⟦step base⟧(#concept-input-min-zero) is an integral multiple of the ⟦allowed value step⟧(#concept-input-step)):
   Otherwise, _object_'s ⟦font style source object⟧(#font-style-source-object) is an ⟦`OffscreenCanvas`⟧(#offscreencanvas) object:
   Otherwise, _rethrowErrors_ is false. Perform the following steps:
   Otherwise, follow these steps:
@@ -2303,6 +2361,10 @@ else $a
   Otherwise, $a.
 else for each $b in ! EnumerableOwnProperties($a, ~key~)
   Otherwise, for each _$b_ in ! ⟦EnumerableOwnProperties⟧(ecma262#sec-enumerableownproperties)($a, key):
+else if #isEmpty(TheNodesWithTheIdOrName(thisObject, $a)) then return null
+  Otherwise, if there are no nodes in the collection that have either an ⟦`id`⟧(#the-id-attribute) attribute or a ⟦`name`⟧(#attr-fe-name) attribute equal to $a, then return null and stop the algorithm.
+else if #isEmpty(TheRowsOfATable(thisObject)) then perform ? AppendNode($a, TheLastChildNamed(thisObject, "tbody"))
+  Otherwise, if the ⟦`rows`⟧(#dom-table-rows) collection has zero elements in it, then append $a to the last ⟦`tbody`⟧(#the-tbody-element) element in ⟦this⟧(webidl#this).
 else if #listLength($a) is 1 then return $a[0]
   Otherwise, if $a has only one element, return that element.
 else if $a has slot [[$b]] and IsAPlatformObject($a) is false then
@@ -2327,6 +2389,8 @@ else if $a is an Object with slot [[Text]] or $a is an Object with slot [[Commen
   Otherwise, if $a ⟦implements⟧(webidl#implements) ⟦`Text`⟧(dom#interface-text) or ⟦`Comment`⟧(dom#interface-comment), set $b to $a's ⟦parent element⟧(dom#parent-element).
 else if $a is an Object with slot [[VideoFrame]] then
   ↪ ⟦`VideoFrame`⟧(webcodecs#videoframe-interface) {$a is not named}
+else if $a is an integer and 0 <= $a and $a < #listLength(NodesRepresentedBy(thisObject)) then set $b = NodesRepresentedBy(thisObject)[$a]
+  Otherwise, if $a is an integer and there is a ${a}th node in ⟦this⟧(webidl#this), then set $b to that node.
 else if $a is false then set $b.[[index]] = $c
   Otherwise, if $a is false, set $b back to the same position as $c.
 else if $a is not "*" then
@@ -2335,6 +2399,8 @@ else if $a is not an ordinary object and IsTheObjectPrototypeOfARealm($a) is fal
   Otherwise, if $a is an exotic object and $a is not the ⟦%Object.prototype%⟧(ecma262#sec-properties-of-the-object-prototype-object) intrinsic object associated with any ⟦realm⟧(ecma262#sec-code-realms), then throw a ⟦*"DataCloneError"*⟧(webidl#datacloneerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
 else if $a is not null then return TheFirstElementWithTheIDThatImplements($b, $a, $c)
   Otherwise, if $a is not null, return the first element _candidate_, in ⟦tree order⟧(dom#concept-tree-order), that meets the following criteria: • _candidate_'s ⟦root⟧(dom#concept-tree-root) is the same as $b's ⟦root⟧(dom#concept-tree-root); • _candidate_'s ⟦ID⟧(dom#concept-id) is $a; and • _candidate_ ⟦implements⟧(webidl#implements) $c. If no such element exists, then return null.
+else if $a is one of (-1, #listLength(TheRowsOfATable(thisObject))) then perform ? AppendNode($b, #last(TheRowsOfATable(thisObject)).[[parent]])
+  Otherwise, if $a is −1 or equal to the number of items in the ⟦`rows`⟧(#dom-table-rows) collection, then append $b to the parent of the last ⟦`tr`⟧(#the-tr-element) element in the ⟦`rows`⟧(#dom-table-rows) collection.
 else if $a is one of (<U+0044 LATIN CAPITAL LETTER D>, <U+0064 LATIN SMALL LETTER D>) then set $b = ~days~; set $c = ~minutes~
   If $a is a U+0044 LATIN CAPITAL LETTER D character or a U+0064 LATIN SMALL LETTER D character, set $b to days and set $c to minutes.
 else if $a is one of (<U+0048 LATIN CAPITAL LETTER H>, <U+0068 LATIN SMALL LETTER H>) then set $b = ~hours~; set $c = ~minutes~
@@ -2408,6 +2474,8 @@ else if AreTheNextCharacters($a, false) is true then
   ↪ $a
 else if AreTheNextCharacters($a, true) is true then
   ↪ ⟦ASCII case-insensitive⟧(infra#ascii-case-insensitive) match for $a
+else if AttributeValue(element, "step") is null then return TheDefaultStep(TheStateOfAnInput(element)) * TheStepScaleFactor(TheStateOfAnInput(element))
+  Otherwise, if the attribute is absent, then the ⟦allowed value step⟧(#concept-input-step) is the ⟦default step⟧(#concept-input-step-default) multiplied by the ⟦step scale factor⟧(#concept-input-step-scale).
 else if CodePointAtPosition($a) is <U+002B PLUS SIGN> then
   Otherwise, if the character indicated by $a (the first character) is a U+002B PLUS SIGN character (+):
 else if CodePointLength($a) is 4 then
@@ -2496,6 +2564,8 @@ else if IsAnASCIIAlphanumeric(TheParser().[[current input character]]) is true o
   ↪ ⟦ASCII alphanumeric⟧(infra#ascii-alphanumeric) ↪ U+002D HYPHEN-MINUS (-) ↪ U+005F LOW LINE (_)
 else if IsAnASCIICaseInsensitiveMatch($a, $b) is true or IsAnASCIICaseInsensitiveMatch($a, $c) is true then
   ↪ If $a is an ⟦ASCII case-insensitive⟧(infra#ascii-case-insensitive) match for the string $b ↪ If $a is an ⟦ASCII case-insensitive⟧(infra#ascii-case-insensitive) match for the string $c
+else if IsAnASCIICaseInsensitiveMatch(AttributeValue(element, "step"), $a) is true then return ~none~
+  Otherwise, if the attribute's value is an ⟦ASCII case-insensitive⟧(infra#ascii-case-insensitive) match for the string $a, then there is no ⟦allowed value step⟧(#concept-input-step).
 else if IsAnASCIICaseInsensitiveMatch(typeString, $a) is true then set $b.[[type]] = $a
   Otherwise, if _theScriptBlock'sTypeString_ is an ⟦ASCII case-insensitive⟧(infra#ascii-case-insensitive) match for the string $a, then set $b's ⟦type⟧(#concept-script-type) to $a.
 else if IsAnASCIILowerAlpha($a) is true then
@@ -2565,8 +2635,12 @@ else if IsOneOfTheWhitespaceTokens(TheParser().[[token]]) is true or IsACommentT
   ↪ A character token that is one of U+0009 CHARACTER TABULATION, U+000A LINE FEED (LF), U+000C FORM FEED (FF), U+000D CARRIAGE RETURN (CR), or U+0020 SPACE ↪ A comment token ↪ A processing instruction token ↪ A start tag whose tag name is one of: $a, $b, $c, $d, $e, $f
 else if ParentElement(node) is not null then
   ↪ If the node's ⟦parent element⟧(dom#parent-element) is not null
+else if RulesForParsingFloatingPointNumberValues(AttributeValue(element, "step")) is ~error~ or RulesForParsingFloatingPointNumberValues(AttributeValue(element, "step")) <= 0 then return TheDefaultStep(TheStateOfAnInput(element)) * TheStepScaleFactor(TheStateOfAnInput(element))
+  Otherwise, if the ⟦rules for parsing floating-point number values⟧(#rules-for-parsing-floating-point-number-values), when they are applied to the attribute's value, return an error, zero, or a number less than zero, then the ⟦allowed value step⟧(#concept-input-step) is the ⟦default step⟧(#concept-input-step-default) multiplied by the ⟦step scale factor⟧(#concept-input-step-scale).
 else if SameOrigin($a, $b) is true and $a.[[domain]] is null and $b.[[domain]] is null then return true
   Otherwise, if $a and $b are ⟦same origin⟧(#same-origin) and their ⟦domains⟧(#concept-origin-domain) are both null, return true.
+else if SatisfiesItsConstraints($a) is true then continue
+  Otherwise, if $a ⟦satisfies its constraints⟧(#concept-fv-valid), then move on to the next element.
 else if StartsWith($a, $b) is true and DoesTheUserAgentSupportImages() is true then
   ↪ If the $a starts with $b, and support for images has not been disabled
 else if TheBodyElement(thisObject) is not null then perform ? ReplaceInDom(TheBodyElement(thisObject), givenValue, TheBodyElement(thisObject).[[parent]]); return ~unused~
@@ -2669,12 +2743,20 @@ else let $b = TheRectangleWithTheCorners(« 0, 0 », « TheWidthOfTheBitmap($a),
   Otherwise, let _$b_ be a rectangle whose corners are the four points (0, 0), (width of $a, 0), (width of $a, height of $a), (0, height of $a).
 else let $d = CreateATextNode($b.[[parent]].[[node document]], $c); perform InsertAt($a, $b)
   Otherwise, let $a be the result of ⟦creating a text node⟧(dom#create-a-text-node) given the ⟦node document⟧(dom#concept-node-document) of the element in which $b finds itself and $c, and insert _$d_ at $b.
+else let list = TheRadioNodeListFor(thisObject, $a)
+  Otherwise, create a new ⟦`RadioNodeList`⟧(#radionodelist) object representing a ⟦live⟧(#live) view of the ⟦`HTMLFormControlsCollection`⟧(#htmlformcontrolscollection) object, further filtered so that the only nodes in the ⟦`RadioNodeList`⟧(#radionodelist) object are those that have either an ⟦`id`⟧(#the-id-attribute) attribute or a ⟦`name`⟧(#attr-fe-name) attribute equal to $a. The nodes in the ⟦`RadioNodeList`⟧(#radionodelist) object must be sorted in ⟦tree order⟧(dom#concept-tree-order).
 else let typeString = ConcatenationOf(« $b, TheValueOfAnAttributeOfAScript($a, "language") »)
   Otherwise, $a has a non-empty ⟦`language`⟧(#attr-script-language) attribute; let _theScriptBlock'sTypeString_ be the concatenation of $b and the value of $a's ⟦`language`⟧(#attr-script-language) attribute.
 else perform ? AppendNode(givenValue, DocumentElement(thisObject))
   Otherwise, ⟦the body element⟧(#the-body-element-2) is null, but there's a ⟦document element⟧(dom#document-element). ⟦Append⟧(dom#concept-node-append) the new value to the ⟦document element⟧(dom#document-element).
 else perform ? FollowTheHyperlink($a, $b, $c)
   Otherwise, ⟦follow the hyperlink⟧(#following-hyperlinks-2) created by $a with ⟦hyperlinkSuffix⟧(#following-hyperlinksuffix) set to $b and ⟦userInvolvement⟧(#following-userinvolvement) set to $c.
+else perform ? PreInsert($a, TheRowsOfATable(thisObject)[$b].[[parent]], TheRowsOfATable(thisObject)[$b])
+  Otherwise, insert $a immediately before the ${b}th ⟦`tr`⟧(#the-tr-element) element in the ⟦`rows`⟧(#dom-table-rows) collection, in the same parent.
+else perform ? PreInsert($a, thisObject, TheCellsOfARow(thisObject)[$b])
+  Otherwise, ⟦insert⟧(dom#concept-node-insert) $a as a child of this ⟦`tr`⟧(#the-tr-element) element, immediately before the ${b}th ⟦`td`⟧(#the-td-element) or ⟦`th`⟧(#the-th-element) element in the ⟦`cells`⟧(#dom-tr-cells) collection.
+else perform ? PreInsert($a, thisObject, TheChildrenNamed(thisObject, "tr")[$b])
+  Otherwise, ⟦insert⟧(dom#concept-node-insert) $a as a child of this element, immediately before the ${b}th ⟦`tr`⟧(#the-tr-element) element in the ⟦`rows`⟧(#dom-tbody-rows) collection.
 else perform AddTheShortestArcBetweenTheTangentPoints(thisObject, $b, $c, $d, $e, $f, $g, $a)
   Otherwise, let _TheArc_ be the shortest arc given by circumference of the circle that has radius $a, and that has one point tangent to the half-infinite line that crosses the point ($b, $c) and ends at the point ($d, $e), and that has a different point tangent to the half-infinite line that ends at the point ($d, $e) and crosses the point ($f, $g). The points at which this circle touches these two lines are called the start and end tangent points respectively. Connect the point ($b, $c) to the start tangent point by a straight line, adding the start tangent point to the subpath, and then connect the start tangent point to the end tangent point by _TheArc_, adding the end tangent point to the subpath.
 else perform AddToSet($a, #last(reactionsStack.[[stack]]))
@@ -2697,6 +2779,12 @@ else perform PutItsScopeIn($a, result, 1)
   Otherwise, insert the contents of $a's ⟦flattened tabindex-ordered focus navigation scope⟧(#flattened-tabindex-ordered-focus-navigation-scope) after $a.
 else perform QueueADetailsToggleEventTask(element, $a, $b)
   Otherwise, ⟦queue a details toggle event task⟧(#queue-a-details-toggle-event-task) given the ⟦`details`⟧(#the-details-element) element, $a, and $b.
+else perform Remove(TheCellsOfARow(thisObject)[$a])
+  Otherwise, ⟦remove⟧(dom#concept-node-remove) the ${a}th element in the ⟦`cells`⟧(#dom-tr-cells) collection from its parent.
+else perform Remove(TheChildrenNamed(thisObject, "tr")[$a])
+  Otherwise, ⟦remove⟧(dom#concept-node-remove) the ${a}th element in the ⟦`rows`⟧(#dom-tbody-rows) collection from this element.
+else perform Remove(TheRowsOfATable(thisObject)[$a])
+  Otherwise, ⟦remove⟧(dom#concept-node-remove) the ${a}th element in the ⟦`rows`⟧(#dom-table-rows) collection from its parent.
 else perform RemoveAnAttributeByName("async", thisObject)
   Otherwise, remove ⟦this⟧(webidl#this)'s ⟦`async`⟧(#attr-script-async) content attribute.
 else perform ReportAWarningToTheConsole("the rules list for the type needs to be a JSON array")
@@ -2711,12 +2799,18 @@ else perform SetTheContentAttribute(thisObject, attribute.[[reflected content at
   Otherwise, run ⟦this⟧(webidl#this)'s ⟦set the content attribute⟧(#set-the-content-attribute) with the given value.
 else perform SwitchTheInsertionModeTo("after after body")
   Otherwise, switch the ⟦insertion mode⟧(#insertion-mode) to ⟦*"after after body"*⟧(#the-after-after-body-insertion-mode).
+else return AttributeValue($a, "label")
+  Otherwise, return the value of $a's ⟦`label`⟧(#attr-optgroup-label) attribute.
+else return AttributeValue($a, "value")
+  Otherwise, return the value of $a's ⟦`value`⟧(#attr-input-value) attribute.
 else return TheFirstBaseElementWithAnHref($a).[[frozen base URL]]
   Otherwise, return the ⟦frozen base URL⟧(#frozen-base-url) of the first ⟦`base`⟧(#the-base-element) element in $a that has an ⟦`href`⟧(#attr-base-href) attribute, in ⟦tree order⟧(dom#concept-tree-order).
 else return TheNamedElementsAsACollection(document, $a)
   Otherwise, return an ⟦`HTMLCollection`⟧(dom#interface-htmlcollection) rooted at the ⟦`Document`⟧(#document) node, whose filter matches only ⟦named elements⟧(#dom-document-nameditem-filter) with the name $a.
 else return TheNamedElementsOfTheWindowAsACollection($a, $b)
   Otherwise, return an ⟦`HTMLCollection`⟧(dom#interface-htmlcollection) rooted at $a's ⟦associated `Document`⟧(#concept-document-window), whose filter matches only ⟦named objects⟧(#dom-window-nameditem-filter) of $a with the name $b. (By definition, these will all be elements.)
+else return TheNumberThatIsWritten(RulesForParsingFloatingPointNumberValues(AttributeValue(element, "step"))) * TheStepScaleFactor(TheStateOfAnInput(element))
+  Otherwise, the ⟦allowed value step⟧(#concept-input-step) is the number returned by the ⟦rules for parsing floating-point number values⟧(#rules-for-parsing-floating-point-number-values) when they are applied to the attribute's value, multiplied by the ⟦step scale factor⟧(#concept-input-step-scale).
 else return null
   Otherwise, return no state.
 else return ~failure~
@@ -2737,6 +2831,8 @@ else set $a = Completion(ScriptEvaluation($b.[[record]]))
   Otherwise, set $a to ⟦ScriptEvaluation⟧(ecma262#sec-runtime-semantics-scriptevaluation)($b's ⟦record⟧(#concept-script-record)). If ⟦ScriptEvaluation⟧(ecma262#sec-runtime-semantics-scriptevaluation) does not complete because the user agent has ⟦aborted the running script⟧(#abort-a-running-script), leave $a as null.
 else set $a = GetTheFocusableArea($b, $c)
   Otherwise, set $a to the result of ⟦getting the focusable area⟧(#get-the-focusable-area) for $b given $c.
+else set $a = WrittenWithTheColorFunction($a)
+  Otherwise, set $a to $a converted using the ⟦'color()'⟧(css-color#color-function) function.
 for each $a in SameLoopWindows(#agentRecord().[[event loop]])
   For each _$a_ of the ⟦same-loop windows⟧(#same-loop-windows) for this ⟦event loop⟧(#event-loop), perform the ⟦start an idle period algorithm⟧(requestidlecallback#start-an-idle-period-algorithm) for _$a_ with the following step:
 for each $a in TheItemsOfAFrozenArray(givenValue)
@@ -2748,6 +2844,8 @@ for each $b in #reverse($a)
   ⟦For each⟧(infra#list-iterate) _$b_ of $a, in reverse order:
 for each $b in $a
   For each _$b_ of $a:
+  For each element _$b_ in $a, if any, in ⟦tree order⟧(dom#concept-tree-order):
+  For each element _$b_ in $a, in ⟦tree order⟧(dom#concept-tree-order):
   For each entry _$b_ in $a, in order, run these substeps:
   ⟦For each⟧(infra#list-iterate) _$b_ in $a:
   ⟦For each⟧(infra#list-iterate) _$b_ of $a:
@@ -2777,6 +2875,8 @@ for each $b in TemplateContentsOf($a).[[children]]
 for each $b in TheAncestorsFromTheNearestOn($a)
   For each _$b_ of $a's ⟦ancestors⟧(dom#concept-tree-ancestor) in reverse ⟦tree order⟧(dom#concept-tree-order):
   For each _$b_ of $a's ⟦ancestors⟧(dom#concept-tree-ancestor), in reverse ⟦tree order⟧(dom#concept-tree-order):
+for each $b in TheDescendantsThatAreNotSkipped($a, includeAltText)
+  For each ⟦descendant⟧(dom#concept-tree-descendant) _$b_ of $a in ⟦tree order⟧(dom#concept-tree-order):
 for each $b in TheSettingsObjectsOf(#agentRecord().[[event loop]]) do perform NotifyAboutRejectedPromises(GlobalObjectOf($a))
   For each ⟦environment settings object⟧(#environment-settings-object) $a whose ⟦responsible event loop⟧(#responsible-event-loop) is this ⟦event loop⟧(#event-loop), ⟦notify about rejected promises⟧(#notify-about-rejected-promises) given _$b_'s ⟦global object⟧(#concept-settings-object-global).
 for each $b in TheSubpathsOf($a)
@@ -2817,20 +2917,30 @@ for each descendant in Descendants($b) satisfying (IsAnHTMLElementNamed($a, "sel
   For each $a of $b's ⟦descendants⟧(dom#concept-tree-descendant) in ⟦tree order⟧(dom#concept-tree-order) that is a ⟦`selectedcontent`⟧(#the-selectedcontent-element) element:
 for each element in InclusiveDescendants($a) satisfying (IsAFormAssociatedElement(element) is true)
   If $a is a ⟦form-associated element⟧(#form-associated-element) or the ancestor of a ⟦form-associated element⟧(#form-associated-element):
+for each i in #integersFromTo(1, $a) do perform ? AppendNode(CreateAnElement(select.[[node document]], "option", "http://www.w3.org/1999/xhtml"), $b)
+  Append $a new ⟦`option`⟧(#the-option-element) elements to $b.
 for each navigable in AncestorNavigables($b) do #append(ActiveWindowOfANavigable(navigable), $a)
   ⟦Extend⟧(infra#list-extend) $a with the ⟦active window⟧(#nav-window) of each of $b's ⟦ancestor navigables⟧(#ancestor-navigables).
 for each navigable in DescendantNavigables($b) do if SameOrigin(ActiveDocument(navigable).[[origin]], $b.[[origin]]) is true then #append(ActiveWindowOfANavigable(navigable), $a)
   ⟦Extend⟧(infra#list-extend) $a with the ⟦active window⟧(#nav-window) of each of $b's ⟦descendant navigables⟧(#descendant-navigables), filtered to include only those ⟦navigables⟧(#navigable) whose ⟦active document⟧(#nav-document)'s ⟦origin⟧(dom#concept-document-origin) is ⟦same origin⟧(#same-origin) with $b's ⟦origin⟧(dom#concept-document-origin).
+for each node in #drop(NodesRepresentedBy(thisObject), current - $a) do perform Remove(node)
+  Remove the last $a nodes in the collection from their parent nodes.
 for each textTrack in element.[[list of text tracks]] do if textTrack.[[text track kind]] is one of ("chapters", "metadata") and HasATrackElementWithTheDefaultAttribute(textTrack) is true and textTrack.[[text track mode]] is ~disabled~ then set textTrack.[[text track mode]] = ~hidden~
   If there are any ⟦text tracks⟧(#text-track) in the ⟦media element⟧(#media-element)'s ⟦list of text tracks⟧(#list-of-text-tracks) whose ⟦text track kind⟧(#text-track-kind) is ⟦`chapters`⟧(#dom-texttrack-kind-metadata) or ⟦`metadata`⟧(#dom-texttrack-kind-metadata) that correspond to ⟦`track`⟧(#the-track-element) elements with a ⟦`default`⟧(#attr-track-default) attribute set whose ⟦text track mode⟧(#text-track-mode) is set to ⟦disabled⟧(#text-track-disabled), then set the ⟦text track mode⟧(#text-track-mode) of all such tracks to ⟦hidden⟧(#text-track-hidden).
 if #contextStackEmpty() then perform PerformAMicrotaskCheckpoint()
   If the ⟦JavaScript execution context stack⟧(ecma262#execution-context-stack) is now empty, ⟦perform a microtask checkpoint⟧(#perform-a-microtask-checkpoint). (If this runs scripts, these algorithms will be invoked reentrantly.)
+if #isEmpty($a) then return ~positive~
+  If $a is empty, then return a positive result.
 if #isEmpty($a.[[stack]]) then
   If $a is empty:
 if #isEmpty(KeywordsMappingTo($b, StateOfAnEnumeratedAttribute($b, $a))) then return null
   If $a corresponds to a state of $b with no associated keyword value, then return null.
+if #isEmpty(NodesRepresentedBy($a)) then return ~unused~
+  If the number of nodes ⟦represented⟧(dom#represented-by-the-collection) by $a is 0, then return.
 if #isEmpty(TheParser().[[list of active formatting elements]]) then return ~unused~
   If there are no entries in the ⟦list of active formatting elements⟧(#list-of-active-formatting-elements), then there is nothing to reconstruct; stop this algorithm.
+if #isEmpty(TheRowsOfATable(thisObject)) and TheLastChildNamed(thisObject, "tbody") is null then
+  If the ⟦`rows`⟧(#dom-table-rows) collection has zero elements in it, and ⟦this⟧(webidl#this) has no ⟦`tbody`⟧(#the-tbody-element) elements in it:
 if #isEmpty(events) then let $a = null else let $a = #last(events)
   Let _$a_ be null if no such events are fired, or the ⟦`Event`⟧(dom#interface-event) object representing one of the fired events otherwise. If multiple events are fired, which one is chosen is ⟦implementation-defined⟧(infra#implementation-defined).
 if #listLength($a) is 1 and IsAnHTMLElementNamed($a[0], "iframe") is true and $a[0].[[content navigable]] is not null then return ActiveWindowProxy($a[0].[[content navigable]])
@@ -2849,6 +2959,8 @@ if #listLength(KeywordsMappingTo(attribute, state)) is 1 then return KeywordsMap
   If there is only one keyword mapping to the given state, then it is that keyword.
 if #listLength(TheKeysAmong($a, « $b, $c, $d, $e, $f »)) is not 1 then
   If $a does not ⟦contain⟧(infra#map-exists) exactly one of $b, $c, $d, $e, or $f:
+if #listLength(TheNodesWithTheIdOrName(thisObject, $a)) is 1 then return TheNodesWithTheIdOrName(thisObject, $a)[0]
+  If, at the time the method is called, there is exactly one node in the collection that has either an ⟦`id`⟧(#the-id-attribute) attribute or a ⟦`name`⟧(#attr-fe-name) attribute equal to $a, then return that node and stop the algorithm.
 if #listLength(TheParser().[[stack of open elements]]) is 1 or IsAnHTMLElementNamed(TheParser().[[stack of open elements]][1], "body") is false or HasAnElementOnTheStack(« "template" ») is true then note "nothing" else set TheParser().[[frameset-ok flag]] = $a; perform AddTheAttributesThatAreNotThere(TheParser().[[token]], TheParser().[[stack of open elements]][1])
   ⟦Parse error⟧(#parse-errors). If the ⟦stack of open elements⟧(#stack-of-open-elements) has only one node on it, or if the second element on the ⟦stack of open elements⟧(#stack-of-open-elements) is not a ⟦`body`⟧(#the-body-element) element, or if there is a ⟦`template`⟧(#the-template-element) element on the ⟦stack of open elements⟧(#stack-of-open-elements), then ignore the token. (⟦fragment case⟧(#fragment-case) or there is a ⟦`template`⟧(#the-template-element) element on the stack) Otherwise, set the ⟦frameset-ok flag⟧(#frameset-ok-flag) to $a; then, for each attribute on the token, check to see if the attribute is already present on the ⟦`body`⟧(#the-body-element) element (the second element) on the ⟦stack of open elements⟧(#stack-of-open-elements), and if it is not, add the attribute and its corresponding value to that element.
 if #listLength(TheParser().[[stack of open elements]]) is 1 or IsAnHTMLElementNamed(TheParser().[[stack of open elements]][1], "body") is false then return ~unused~
@@ -2869,6 +2981,17 @@ if $a + $b > $c.[[width]] then set $b = $c.[[width]] - $a
   If $a+$b is greater than the ⟦`width`⟧(#dom-imagedata-width) attribute of the $c argument, then let $b be the value of that ⟦`width`⟧(#dom-imagedata-width) attribute, minus the value of $a.
 if $a < $b then perform SetTheRelevantValue(thisObject, #stringConcat(#substring(RelevantValue(thisObject), 0, $a), #substringFrom(RelevantValue(thisObject), $b)))
   If $a is less than $b, delete the sequence of ⟦code units⟧(infra#code-unit) within the element's ⟦relevant value⟧(#concept-textarea/input-relevant-value) starting with the code unit at the ${a}th position and ending with the code unit at the (${b}-1)th position.
+if $a < -1 or $a > #listLength(TheCellsOfARow(thisObject)) then return ThrowCompletion(NewDOMException("IndexSizeError"))
+  If $a is less than −1 or greater than the number of elements in the ⟦`cells`⟧(#dom-tr-cells) collection, then throw an ⟦*"IndexSizeError"*⟧(webidl#indexsizeerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
+if $a < -1 or $a > #listLength(TheChildrenNamed(thisObject, "tr")) then return ThrowCompletion(NewDOMException("IndexSizeError"))
+  If $a is less than −1 or greater than the number of elements in the ⟦`rows`⟧(#dom-tbody-rows) collection, throw an ⟦*"IndexSizeError"*⟧(webidl#indexsizeerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
+if $a < -1 or $a > #listLength(TheRowsOfATable(thisObject)) then return ThrowCompletion(NewDOMException("IndexSizeError"))
+  If $a is less than −1 or greater than the number of elements in the ⟦`rows`⟧(#dom-table-rows) collection, then throw an ⟦*"IndexSizeError"*⟧(webidl#indexsizeerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
+if $a < -1 or $a >= #listLength(TheCellsOfARow(thisObject)) then return ThrowCompletion(NewDOMException("IndexSizeError"))
+  If $a is less than −1 or greater than or equal to the number of elements in the ⟦`cells`⟧(#dom-tr-cells) collection, then throw an ⟦*"IndexSizeError"*⟧(webidl#indexsizeerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
+if $a < -1 or $a >= #listLength(TheRowsOf(thisObject)) then return ThrowCompletion(NewDOMException("IndexSizeError"))
+  If $a is less than −1 or greater than or equal to the number of elements in the ⟦`rows`⟧(#dom-table-rows) collection, then throw an ⟦*"IndexSizeError"*⟧(webidl#indexsizeerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
+  If $a is less than −1 or greater than or equal to the number of elements in the ⟦`rows`⟧(#dom-tbody-rows) collection, then throw an ⟦*"IndexSizeError"*⟧(webidl#indexsizeerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
 if $a < 0 or $a > 1 then return ThrowCompletion(NewDOMException("IndexSizeError"))
   If the $a is less than 0 or greater than 1, then throw an ⟦*"IndexSizeError"*⟧(webidl#indexsizeerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
 if $a < 0 then jump to "post-cut"
@@ -2895,8 +3018,12 @@ if $a > $b then set $a = $a + $c else set $a = TheSnappedEnd($a, $d, $e)
   If $a is greater than $b, then increment it by $c in the same way. Otherwise: if $a is greater than $d, then set it to $e. (This snaps the end of the selection to the end of the new text if it was in the middle of the text that it replaced.)
 if $a > $b then set $a = $a + $c else set $a = TheSnappedStart($a, $d)
   If $a is greater than $b, then increment it by $c. (If $c is negative, i.e. the new text is shorter than the old text, then this will decrease the value of $a.) Otherwise: if $a is greater than $d, then set it to $d. (This snaps the start of the selection to the start of the new text if it was in the middle of the text that it replaced.)
+if $a > 0 then perform ? AppendNewOptionElements($b.[[root]], $a)
+  If $a is greater than 0, then ⟦append new option elements⟧(#append-new-option-elements) to the ⟦`select`⟧(#the-select-element) element on which $b is rooted given $a.
 if $a > 3 and TheParser().[[list of active formatting elements]] contains $b then set bookmark = TheBookmarkWithout($b, bookmark); #remove($b, TheParser().[[list of active formatting elements]])
   If $a is greater than 3 and $b is in the ⟦list of active formatting elements⟧(#list-of-active-formatting-elements), then remove $b from the ⟦list of active formatting elements⟧(#list-of-active-formatting-elements).
+if $a >= 0 then perform ? AppendNode($b, $c.[[root]]) else perform ? ReplaceInDom(NodesRepresentedBy($c)[$d], $b, NodesRepresentedBy($c)[$d].[[parent]])
+  If $a is greater than or equal to 0, then ⟦append⟧(dom#concept-node-append) $b to the ⟦`select`⟧(#the-select-element) element on which $c is rooted. Otherwise, ⟦replace⟧(dom#concept-node-replace) the ${d}th element in $c by $b.
 if $a and $c.[[canceled flag]] is true then $b
   If $a, and its ⟦canceled flag⟧(dom#canceled-flag) is set, then $b. {$c is not named}
 if $a and $d > $b then $c
@@ -2941,6 +3068,8 @@ if $a is $b then return $c else return 0 - $c
   If $a is $b, return $c, otherwise return the result of subtracting $c from zero.
 if $a is $b then return true
   If $a is $b, terminate in a match state.
+if $a is $b then return ~unused~
+  If $a and $b are the same element, then return.
 if $a is $b then set $a = $c
   If $a is $b, then set it to $c.
 if $a is $b then set bookmark = IndexOfTheFormattingElement($c) + 1
@@ -2951,6 +3080,12 @@ if $a is $b.[[specifier]] or EndsWith($a, ConcatenationOf(« <U+002F (/)> »)) i
   If $a is $b's ⟦specifier⟧(#specifier-resolution-record-specifier), or if all of the following conditions are true: • $a ends with U+002F (/); • $a is a ⟦code unit prefix⟧(infra#code-unit-prefix) of $b's ⟦specifier⟧(#specifier-resolution-record-specifier); • either $b's ⟦specifier as a URL⟧(#specifier-resolution-record-as-url) is null or ⟦is special⟧(url#is-special), then:
 if $a is $c and $b is $d or $c is $e and $d is $f or $g is 0 then perform AddThePoint(thisObject, $c, $d); perform ConnectToThePreviousPointByAStraightLine(thisObject, $a, $b)
   If the point ($a, $b) is equal to the point ($c, $d), or if the point ($c, $d) is equal to the point ($e, $f), or if $g is zero, then add the point ($c, $d) to the subpath, and connect that point to the previous point ($a, $b) by a straight line.
+if $a is -1 then perform RemoveTheLastOf(TheCellsOfARow(thisObject))
+  If $a is −1, then ⟦remove⟧(dom#concept-node-remove) the last element in the ⟦`cells`⟧(#dom-tr-cells) collection from its parent, or do nothing if the ⟦`cells`⟧(#dom-tr-cells) collection is empty.
+if $a is -1 then perform RemoveTheLastOf(TheChildrenNamed(thisObject, "tr"))
+  If $a is −1, then ⟦remove⟧(dom#concept-node-remove) the last element in the ⟦`rows`⟧(#dom-tbody-rows) collection from this element, or do nothing if the ⟦`rows`⟧(#dom-tbody-rows) collection is empty.
+if $a is -1 then perform RemoveTheLastOf(TheRowsOfATable(thisObject))
+  If $a is −1, then ⟦remove⟧(dom#concept-node-remove) the last element in the ⟦`rows`⟧(#dom-table-rows) collection from its parent, or do nothing if the ⟦`rows`⟧(#dom-table-rows) collection is empty.
 if $a is 0 and $b is ~off~ then
   ↪ If $a is zero and $b is off
 if $a is 0 or $a modulo $b is not 0 then return ThrowCompletion(NewDOMException("InvalidStateError"))
@@ -2983,6 +3118,8 @@ if $a is an Object with slot [[Document]] and TheBodyElement($a) is not null the
   If $a is a ⟦`Document`⟧(#document) that has a ⟦body element⟧(#the-body-element-2), then let $a be ⟦the body element⟧(#the-body-element-2) of that ⟦`Document`⟧(#document).
 if $a is an Object with slot [[Document]] then set $b = $a.[[encoding]]
   If $a is a ⟦`Document`⟧(#document) object, then set $b to $a's ⟦character encoding⟧(dom#concept-document-encoding).
+if $a is an Object with slot [[Element]] and IsDescendant($a, thisObject.[[root]]) is false then return ThrowCompletion(NewDOMException("NotFoundError"))
+  If $a is an element, but that element isn't a descendant of the ⟦`select`⟧(#the-select-element) element on which ⟦this⟧(webidl#this) is rooted, then throw a ⟦*"NotFoundError"*⟧(webidl#notfounderror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
 if $a is an Object with slot [[Element]] and IsOnAStackOfOpenElements($a) is false then perform ProcessInternalResourceLinks($a.[[node document]])
   If $a is an ⟦`Element`⟧(dom#interface-element) that is not on the ⟦stack of open elements⟧(#stack-of-open-elements) of an ⟦HTML parser⟧(#html-parser), then ⟦process internal resource links⟧(#process-internal-resource-links) given $a's ⟦node document⟧(dom#concept-node-document).
 if $a is an Object with slot [[Element]] then let $d = $a; let $c = $b.[[node document]] else let $d = null; let $c = $a.[[associated Document]]
@@ -3009,14 +3146,20 @@ if $a is an Object with slot [[HTMLElement]] then perform HTMLElementRemovingSte
   If $a is an element whose ⟦namespace⟧(dom#concept-element-namespace) is the ⟦HTML namespace⟧(infra#html-namespace), and this standard defines ⟦HTML element removing steps⟧(#html-element-removing-steps) for $a's ⟦local name⟧(dom#concept-element-local-name), then run the corresponding ⟦HTML element removing steps⟧(#html-element-removing-steps) given $a, $b, and $c.
 if $a is an Object with slot [[HTMLMediaElement]] and HasContentAttribute($a, "src") is false and NetworkStateOf($a) is 0 then perform ResourceSelectionAlgorithm($a)
   If $a is a ⟦media element⟧(#media-element) that has no ⟦`src`⟧(#attr-media-src) attribute and whose ⟦`networkState`⟧(#dom-media-networkstate) has the value ⟦`NETWORK_EMPTY`⟧(#dom-media-network_empty), then invoke that ⟦media element⟧(#media-element)'s ⟦resource selection algorithm⟧(#concept-media-load-algorithm).
+if $a is an Object with slot [[Node]] then set $b = $a
+  If $a is a node, then set $b to $a.
 if $a is an Object with slot [[Path2D]] then perform AddTheSubpaths($b, $a); return $b
   If $a is a ⟦`Path2D`⟧(#path2d) object, then add all subpaths of $a to $b and return $b. (In other words, it returns a copy of the argument.)
+if $a is an Object with slot [[Text]] then set $b = ConcatenationOf(« $b, $a.[[data]] »)
+  If $a is a ⟦`Text`⟧(dom#interface-text) node, then set $b to the concatenation of $b and $a's ⟦data⟧(dom#concept-cd-data).
 if $a is an Object with slot [[TrustedHTML]] then set $b = Appended($b, $a.[[data]])
   If $a is a ⟦`TrustedHTML`⟧(trusted-types#trustedhtml) object, then append $a's associated ⟦data⟧(trusted-types#trustedhtml-data) to $b.
 if $a is an Object with slot [[WorkerGlobalScope]] then let $b = $a else let $b = $a.[[Realm]].[[GlobalEnv]].[[GlobalThisValue]]
   Let _$b_ be $a if that is a ⟦`WorkerGlobalScope`⟧(#workerglobalscope) object; otherwise let _$b_ be the ⟦`WindowProxy`⟧(#windowproxy) that corresponds to $a.
 if $a is an abrupt then
   If $a is an ⟦abrupt completion⟧(ecma262#sec-completion-record-specification-type):
+if $a is an abrupt then return ~nothing~
+  If $a is an ⟦abrupt completion⟧(ecma262#sec-completion-record-specification-type), then return nothing.
 if $a is an area shape then #append($a.[[area element]], $b)
   If $a is an ⟦`area`⟧(#the-area-element) element's shape, then ⟦append⟧(infra#list-append) that ⟦`area`⟧(#the-area-element) element to $b.
 if $a is false and $b is true then perform PutTheCursorAt(element, 0)
@@ -3029,6 +3172,8 @@ if $a is false then set $b = ? GetTrustedTypeCompliantString("TrustedHTML", docu
   If $a is false, set $b to the result of invoking the ⟦get trusted type compliant string⟧(trusted-types#get-trusted-type-compliant-string) algorithm with ⟦`TrustedHTML`⟧(trusted-types#trustedhtml), ⟦this⟧(webidl#this)'s ⟦relevant global object⟧(#concept-relevant-global), $b, $c, and $d.
 if $a is false then set $b = ContentTypeMetadata(TheResponseFor(request)); jump to "handler"
   If $a is false, then let the $b be the type specified in ⟦the resource's Content-Type metadata⟧(#content-type), and jump to the step below labeled handler.
+if $a is not "" then perform ? AppendNode(CreateATextNode($b.[[node document]], $a), $b)
+  If $a is not the empty string, then append to $b a new ⟦`Text`⟧(dom#interface-text) node whose data is $a.
 if $a is not "*" and SameOrigin($b.[[associated Document]].[[origin]], $a) is false then return ~unused~
   If the $a argument is not a single literal U+002A ASTERISK character (*) and $b's ⟦associated `Document`⟧(#concept-document-window)'s ⟦origin⟧(dom#concept-document-origin) is not ⟦same origin⟧(#same-origin) with $a, then return.
 if $a is not "application/octet-stream" then set $b = $a; jump to "handler"
@@ -3083,6 +3228,8 @@ if $a is not null or IsTheNameOfAnEventHandlerContentAttribute($c, $b) is false 
   If $a is not null, or $b is not the name of an ⟦event handler content attribute⟧(#event-handler-content-attributes) on $c, then return.
 if $a is not null then
   If $a indicates it is an ⟦enumerated attribute⟧(#enumerated-attribute):
+if $a is not null then let $b = $a.[[parent]] else let $b = thisObject.[[root]]
+  Let _$b_ be $a's parent node if $a is not null; otherwise the ⟦`select`⟧(#the-select-element) element on which ⟦this⟧(webidl#this) is rooted.
 if $a is not null then let $b = ParseACSSColorValue(givenValue, $a) else let $b = ParseACSSColorValue(givenValue)
   Let _$b_ be the result of ⟦parsing⟧(css-color#parse-a-css-color-value) the given value with $a if non-null.
 if $a is not null then let $c = URLSerializer($a) else let $c = $b
@@ -3091,14 +3238,20 @@ if $a is not null then perform FireAFocusEvent("blur", $a, $b)
   If $a is not null, ⟦fire a focus event⟧(#fire-a-focus-event) named ⟦`blur`⟧(#event-blur) at $a, with $b as the related target.
 if $a is not null then perform FireAFocusEvent("focus", $a, $b)
   If $a is not null, ⟦fire a focus event⟧(#fire-a-focus-event) named ⟦`focus`⟧(#event-focus) at $a, with $b as the related target.
+if $a is not null then perform SetTheCheckedness($a, true)
+  If $a is not null, then set its ⟦checkedness⟧(#concept-fe-checked) to true.
 if $a is not null then set $a = NewBlobRepresenting($a, thisObject.[[Realm]])
   If $a is non-null, then set $a to a new ⟦`Blob`⟧(file-api#dfn-Blob) object, created in the ⟦relevant realm⟧(#concept-relevant-realm) of this ⟦`canvas`⟧(#canvas) element, representing $a.
 if $a is not null then set $a = SerializeTheBitmapAsAFile($a, $b, $c)
   If $a is non-null, then set $a to ⟦a serialization of $a as a file⟧(#a-serialisation-of-the-bitmap-as-a-file) with $b and $c if given.
+if $a is not null then set $a.[[selectedness]] = true; set $a.[[dirtiness]] = true
+  If $a is not null, then set $a's ⟦selectedness⟧(#concept-option-selectedness) to true and set $a's ⟦dirtiness⟧(#concept-option-dirtiness) to true.
 if $a is not null then set $b = $a; break
   If $a is not null, then set $b to $a, and ⟦break⟧(infra#iteration-break).
 if $a is not null then set $b = AnExecutionContextOfAScript(RealmOf($a.[[settings object]]), $a.[[record]])
   If $a is not null, set $b to a new ⟦JavaScript execution context⟧(ecma262#sec-execution-contexts), with its Function field set to null, its Realm field set to $a's ⟦settings object⟧(#settings-object)'s ⟦realm⟧(#environment-settings-object's-realm), and its ScriptOrModule set to $a's ⟦record⟧(#concept-script-record).
+if $a is not null then set $b = TheLabelOfAnOption($a)
+  If $a is not null, then set $b to $a's ⟦label⟧(#dom-option-label).
 if $a is not null then set $b.[[parser document]] = $a; set $b.[[force async]] = false
   If $a is non-null, then set $b's ⟦parser document⟧(#parser-document) back to $a and set $b's ⟦force async⟧(#script-force-async) to false.
 if $a is not one of ($b, $c, $d, $e) then return ThrowCompletion(NewDOMException("SyntaxError"))
@@ -3132,6 +3285,8 @@ if $a is not ~failure~ then set element.[[url]] = $a
   If $a is not failure, then set this element's ⟦url⟧(#concept-hyperlink-url) to $a.
 if $a is null and $b is not null or $a is not null and $b is null then
   If one of $a or $b is null and the other is not null, run the following steps, which are known as the ⟦details notification task steps⟧(=details-notification-task-steps), for this ⟦`details`⟧(#the-details-element) element:
+if $a is null and TheValueOfAnOption($b) is givenValue then set $a = $b
+  If $a is null and $b's ⟦value⟧(#concept-option-value) is equal to the given value, then set $a to $b.
 if $a is null or $b is true then return ~unused~
   If $a is null, or if $b is true, then return.
 if $a is null or HasTheElementInScope($a) is false then perform HTMLParseError(); return ~unused~
@@ -3154,6 +3309,8 @@ if $a is null then perform SetAnImageBitmapRenderingContextsOutputBitmap($b); re
   If $a is null, then run the steps to ⟦set an ImageBitmapRenderingContext's output bitmap⟧(#set-an-imagebitmaprenderingcontext's-output-bitmap), with $b as the context argument and no bitmap argument, then return.
 if $a is null then return "ltr"
   If $a is null, then return '⟦ltr⟧(#concept-ltr)'.
+if $a is null then return TheLabelOfAnOption(thisObject)
+  If $a is null, then return ⟦this⟧(webidl#this)'s ⟦label⟧(#concept-option-label).
 if $a is null then return null else set thisObject.[[canvas context mode]] = TheContextModeOf(contextId); set thisObject.[[rendering context]] = $a
   If $a is null, then return null; otherwise set ⟦this⟧(webidl#this)'s ⟦context mode⟧(#concept-canvas-context-mode) to ⟦webgl⟧(#concept-canvas-webgl) or ⟦webgl2⟧(#concept-canvas-webgl2).
 if $a is null then return null else set thisObject.[[canvas context mode]] = ~webgpu~; set thisObject.[[rendering context]] = $a
@@ -3181,6 +3338,10 @@ if $a is one of ("listing", "xmp") then return TheInterface("HTMLPreElement")
   If $a is ⟦`listing`⟧(#listing) or ⟦`xmp`⟧(#xmp), then return ⟦`HTMLPreElement`⟧(#htmlpreelement).
 if $a is one of (+∞𝔽, -∞𝔽) then return ~error~
   If $a is 2<sup>1024</sup> or −2<sup>1024</sup>, return an error.
+if $a is one of (-1, #listLength(TheCellsOfARow(thisObject))) then perform ? AppendNode($b, thisObject)
+  If $a is equal to −1 or equal to the number of items in ⟦`cells`⟧(#dom-tr-cells) collection, then ⟦append⟧(dom#concept-node-append) $b to this ⟦`tr`⟧(#the-tr-element) element.
+if $a is one of (-1, #listLength(TheChildrenNamed(thisObject, "tr"))) then perform ? AppendNode($b, thisObject)
+  If $a is −1 or equal to the number of items in the ⟦`rows`⟧(#dom-tbody-rows) collection, then ⟦append⟧(dom#concept-node-append) $b to this element.
 if $a is one of (<U+0059 LATIN CAPITAL LETTER Y>, <U+0079 LATIN SMALL LETTER Y>) then set $b = ~years~; set $c = ~months~
   If $a is a U+0059 LATIN CAPITAL LETTER Y character, or a U+0079 LATIN SMALL LETTER Y character, set $b to years and set $c to months.
 if $a is one of (undefined, null) or $a is a Boolean or $a is a Number or $a is a BigInt or $a is a String then return Record { [[$c]]: $b, [[$d]]: $a }
@@ -3201,6 +3362,12 @@ if $a is present then
   If a $a argument was provided:
 if $a is present then let $c = $a else let $c = ANewTimerID($b)
   If $a was given, let _$c_ be $a; otherwise, let _$c_ be an ⟦implementation-defined⟧(infra#implementation-defined) integer that is greater than zero and does not already ⟦exist⟧(infra#map-exists) in $b's ⟦map of setTimeout and setInterval IDs⟧(#map-of-settimeout-and-setinterval-ids).
+if $a is present then perform SetAnAttributeValue($b, "height", ! ToString(#toNumber($a)))
+  If $a is given, then ⟦set an attribute value⟧(dom#concept-element-attributes-set-value) for $b using ⟦*"height"*⟧(#attr-dim-height) and $a.
+if $a is present then perform SetAnAttributeValue($b, "src", $a)
+  If $a is given, then ⟦set an attribute value⟧(dom#concept-element-attributes-set-value) for $b using ⟦*"src"*⟧(#attr-media-src) and $a. (This will ⟦cause the user agent to invoke⟧(#concept-media-load-algorithm-at-creation) the object's ⟦resource selection algorithm⟧(#concept-media-load-algorithm) before returning.)
+if $a is present then perform SetAnAttributeValue($b, "width", ! ToString(#toNumber($a)))
+  If $a is given, then ⟦set an attribute value⟧(dom#concept-element-attributes-set-value) for $b using ⟦*"width"*⟧(#attr-dim-width) and $a.
 if $a is present then set $b.[[isTrusted]] = false
   If the $a is set, initialize $b's ⟦`isTrusted`⟧(dom#dom-event-istrusted) attribute to false.
 if $a is traversable or $a is not a navigable and TheTraversableOf($a) is NodeNavigable(TheDOMAnchorOf($a)) then perform TransferTheFocusToTheUserAgent(traversable, $b); return ~unused~
@@ -3217,6 +3384,8 @@ if $a is true and IsAnHTMLElementNamed($b, "picture") is true then perform Count
   If $a is true and $b is a ⟦`picture`⟧(#the-picture-element) element, then count this as a ⟦relevant mutation⟧(#relevant-mutations) for $c.
 if $a is true and TheCharacterAt($b, $c) is one of (<U+0054 LATIN CAPITAL LETTER T>, <U+0020 SPACE>) then perform AdvanceThePosition($b, 1)
   If $a is true, and $b is not beyond the end of $c, and the character at $b is either a U+0054 LATIN CAPITAL LETTER T character (T) or a U+0020 SPACE character, then advance $b to the next character in $c.
+if $a is true then for each element in TheResettableElementsOf($b) do perform TheResetAlgorithm(element)
+  If $a is true, then invoke the ⟦reset algorithm⟧(#concept-form-reset-control) of each ⟦resettable element⟧(#category-reset) whose ⟦form owner⟧(#form-owner) is $b.
 if $a is true then let component = ParseATimeComponent(input, position); if component is ~failure~ then return ~failure~ else let ($b, $c, $d) = component
   If the $a flag is true, then ⟦parse a time component⟧(#parse-a-time-component) to obtain _$b_, _$c_, and _$d_. If this returns nothing, then fail.
 if $a is true then perform FireAnEvent("load", $b, TheInterface("Event"), Record {  })
@@ -3225,14 +3394,24 @@ if $a is true then perform HandleTheKeyEvent($b, event)
   If $a is true, then let $b handle the key event. This might include ⟦firing a `click` event⟧(#fire-a-click-event) at _targetNode_.
 if $a is true then perform ReportAnException($b, $c.[[Realm]].[[GlobalObject]], true)
   If $a is true, then ⟦report⟧(#report-an-exception) $b for $c's ⟦relevant global object⟧(#concept-relevant-global) with ⟦_omitError_⟧(#report-exception-omiterror) set to true.
+if $a is true then perform ReportTheProblemsWithTheConstraintsOf(« $b »)
+  If $a is true, then report the problems with the constraints of this element to the user. When reporting the problem with the constraints to the user, the user agent may run the ⟦focusing steps⟧(#focusing-steps) for $b, and may change the scrolling position of the document, or perform some other action that brings $b to the user's attention. User agents may report more than one constraint violation, if $b suffers from multiple problems at once.
 if $a is true then perform ReportToADeveloperConsole(~rejection~, $b.[[$c]])
   If $a is true, then the user agent may report $b.[[$c]] to a developer console.
 if $a is true then perform TimerInitializationSteps($b, $c, $d, $e, true, $f)
   If $a is true, then perform the ⟦timer initialization steps⟧(#timer-initialisation-steps) again, given $b, $c, $d, $e, true, and $f.
 if $a is true then set $b = URLParser("about:blank")
   If $a is true, then set $b to ⟦`about:blank`⟧(#about:blank).
+if $a is true then set $b.[[selectedness]] = true else set $b.[[selectedness]] = false
+  If $a is true, then set $b's ⟦selectedness⟧(#concept-option-selectedness) to true; otherwise set its ⟦selectedness⟧(#concept-option-selectedness) to false (even if _defaultSelected_ is true).
 if $a is true then set s = ConcatenationOf(« s, $b, <U+0022 (")>, <U+0022 (")> »)
   If $a is true, then append $b*""*.
+if $a is ~Auto~ then return $b
+  If $a is in the ⟦Auto⟧(#attr-button-type-auto-state) state, then return $b.
+if $a is ~Custom~ then return AttributeValue(thisObject, "command")
+  If $a is in the ⟦Custom⟧(#attr-button-command-custom-state) state, then return $a's value.
+if $a is ~Unknown~ then return ""
+  If $a is in the ⟦Unknown⟧(#attr-button-command-unknown-state) state, then return the empty string.
 if $a is ~bad~ then return ~unused~
   If $a is bad, then return (without drawing anything).
 if $a is ~days~ then set $b = $b * 24; set $a = ~hours~
@@ -3321,6 +3500,8 @@ if $a.[[delegates focus]] is true then set s = ConcatenationOf(« s, $b, <U+0022
   If $a's ⟦delegates focus⟧(dom#shadowroot-delegates-focus) is set, then append $b*""*.
 if $a.[[direction]] is "ltr" then
   ↪ If the $a object's ⟦`direction`⟧(#dom-context-2d-direction) attribute has the value ⟦*"ltr"*⟧(#dom-context-2d-direction-ltr)
+if $a.[[dirty value flag]] is false then return TheValueOrTheEmptyString(GetAnAttributeByNamespace(null, $b, $a))
+  If $a's ⟦dirty value flag⟧(#concept-fe-dirty) is false, then return the result of ⟦getting an attribute by namespace and local name⟧(dom#concept-element-attributes-get-by-namespace) given null, $b, and $a.
 if $a.[[disabled]] is true or $b is null or HasContentAttribute($b, "multiple") is true then return ~unused~
   If $a's ⟦disabled⟧(#selectedcontent-disabled) is true, $b is null, or $b has the ⟦`multiple`⟧(#attr-select-multiple) attribute, then return.
 if $a.[[error to rethrow]] is not null then perform ReportAnException($a.[[error to rethrow]], $b); return ~unused~
@@ -3438,6 +3619,8 @@ if $b is not present then set $b = $a
   If $b was not supplied, let $b be $a.
 if $b is true then let $d = $a else let $d = $c
   Let _$d_ be $a if $b is true; $c otherwise.
+if $b is true then return SerializeAColorForHTML($a) else return SerializeAColor($a)
+  Return the result of ⟦serializing⟧(css-color#serializing-color-values) $a. If $b is true, then do so with ⟦HTML-compatible serialization requested⟧(css-color#color-serialization-html-compatible-serialization-is-requested).
 if $b is ~No CORS~ then let $d = $a else let $d = $c
   Let _$d_ be $a if $b is ⟦No CORS⟧(#attr-crossorigin-none), and $c otherwise.
 if $b is ~failure~ then set $b = $a.[[node document]].[[encoding]]
@@ -3462,6 +3645,8 @@ if $h is one of ($a, $b, $c, $d, $e, $f, $g) then
   ↪ $a ↪ $b ↪ $c ↪ $d ↪ $e ↪ $f ↪ $g {$h is not named}
 if (GlobalObjectOf($a) is an Object with slot [[WorkletGlobalScope]] or GlobalObjectOf($a) is an Object with slot [[ServiceWorkerGlobalScope]]) and $b is undefined then
   If $a's ⟦global object⟧(#concept-settings-object-global) implements ⟦`WorkletGlobalScope`⟧(#workletglobalscope) or ⟦`ServiceWorkerGlobalScope`⟧(service-workers#serviceworkerglobalscope) and $b is undefined:
+if (StepBase(thisObject) - $a) modulo AllowedValueStep(thisObject) is not 0 then set $a = TheNextStepFrom($a, StepBase(thisObject), AllowedValueStep(thisObject), method)
+  If $a subtracted from the ⟦step base⟧(#concept-input-min-zero) is not an integral multiple of the ⟦allowed value step⟧(#concept-input-step), then set $a to the nearest value that, when subtracted from the ⟦step base⟧(#concept-input-min-zero), is an integral multiple of the ⟦allowed value step⟧(#concept-input-step), and that is less than $a if the method invoked was the ⟦`stepDown()`⟧(#dom-input-stepdown) method, and more than $a otherwise.
 if ? ByteAt($a) is $b then perform ? Advance($a); return Record { [[name]]: $c, [[value]]: $d }
   If the value of the byte at $a is the value of $b, then advance $a to the next byte and abort the *"get an attribute"* algorithm. The attribute's name is the value of $c, and its value is the value of $d.
 if ? ByteAt($a) is 0x3E then return null
@@ -3482,6 +3667,8 @@ if AllowFocusSteps(ActiveDocument($a)) is false then return ~unused~
   If the ⟦allow focus steps⟧(#allow-focus-steps) given $a's ⟦active document⟧(#nav-document) return false, then return.
 if AllowFocusSteps(thisObject.[[node document]]) is false then return ~unused~
   If the ⟦allow focus steps⟧(#allow-focus-steps) given ⟦this⟧(webidl#this)'s ⟦node document⟧(dom#concept-node-document) return false, then return.
+if AllowedValueStep(thisObject) is ~none~ then return ThrowCompletion(NewDOMException("InvalidStateError"))
+  If the element has no ⟦allowed value step⟧(#concept-input-step), then throw an ⟦*"InvalidStateError"*⟧(webidl#invalidstateerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
 if AnAttributeOfAScript($a, "async") is not null or $a.[[force async]] is true then
   If $a has an ⟦`async`⟧(#attr-script-async) attribute or $a's ⟦force async⟧(#script-force-async) is true:
 if AnAttributeOfAScript($a, "integrity") is null then set $b.[[integrity metadata]] = ResolveAModuleIntegrityMetadata($c, $d)
@@ -3503,6 +3690,8 @@ if AreShadowsDrawn(context) is true then perform CompositeWithinTheClippingRegio
   ⟦When shadows are drawn⟧(#when-shadows-are-drawn), composite $a within the ⟦clipping region⟧(#clipping-region) over the current ⟦output bitmap⟧(#output-bitmap) using the ⟦current compositing and blending operator⟧(#current-compositing-and-blending-operator).
 if AreTheCharactersFromTheCurrentOne($a) is true then perform ConsumeCharacters(5); perform SwitchTo(~after DOCTYPE public keyword state~); return ~unused~
   If the six characters starting from the ⟦current input character⟧(#current-input-character) are an ⟦ASCII case-insensitive⟧(infra#ascii-case-insensitive) match for $a, then consume those characters and switch to the ⟦after DOCTYPE public keyword state⟧(#after-doctype-public-keyword-state).
+if AreTheLimitsTheWrongWayRound(thisObject) is true then return ~unused~
+  If the element has a ⟦minimum⟧(#concept-input-min) and a ⟦maximum⟧(#concept-input-max) and the ⟦minimum⟧(#concept-input-min) is greater than the ⟦maximum⟧(#concept-input-max), then return.
 if AreTheNextCharacters("--", false) is true then
   If the next few characters are: ↪ Two U+002D HYPHEN-MINUS characters (-)
 if AreTheNextTwoCodePointsASCIIDigits($a, $b) is false then return ~failure~
@@ -3529,18 +3718,26 @@ if AttributeOfToken(TheParser().[[token]], $a) is null or IsAnASCIICaseInsensiti
   If the token does not have an attribute with the name $a, or if it does, but that attribute's value is not an ⟦ASCII case-insensitive⟧(infra#ascii-case-insensitive) match for $b, then act as described in the *"anything else"* entry below.
 if AttributeOfToken(TheParser().[[token]], $a) is null or IsAnASCIICaseInsensitiveMatch(AttributeOfToken(TheParser().[[token]], $a), $b) is false then set TheParser().[[frameset-ok flag]] = $c
   If the token does not have an attribute with the name $a, or if it does, but that attribute's value is not an ⟦ASCII case-insensitive⟧(infra#ascii-case-insensitive) match for $b, then set the ⟦frameset-ok flag⟧(#frameset-ok-flag) to $c.
+if AttributeValue($a, "alt") is not one of (null, "") then set $b = ConcatenationOf(« $b, $c, AttributeValue($a, "alt"), $c »)
+  If the value of $a's ⟦`alt`⟧(#attr-img-alt) attribute is not empty, then set $b to the concatenation of $b, $c, the value of $a's ⟦`alt`⟧(#attr-img-alt) attribute, and $c.
 if AttributeValue($a, "name") is one of (null, "") then return ~unused~
   If $a does not have a ⟦`name`⟧(#attr-details-name) attribute, or its ⟦`name`⟧(#attr-details-name) attribute is the empty string, then return.
 if AttributeValue($a, "type") is not one of (null, "") and IsAnASCIICaseInsensitiveMatch(AttributeValue($a, "type"), "text/css") is false then return ~unused~
   If $a's ⟦`type`⟧(#attr-style-type) attribute is present and its value is neither the empty string nor an ⟦ASCII case-insensitive⟧(infra#ascii-case-insensitive) match for ⟦*"text/css"*⟧(#text/css), then return.
+if AttributeValue($a, "value") is null then return $b
+  If $a is an element with no ⟦`value`⟧(#attr-input-value) attribute, return the string $b.
 if AttributeValue(element, "data") is not one of (null, "") then
   If the ⟦`data`⟧(#attr-object-data) attribute is present and its value is not the empty string:
+if AttributeValue(element, "min") is not null and TheNumberOfAValue(AttributeValue(element, "min"), TheStateOfAnInput(element)) is not ~error~ then return TheNumberOfAValue(AttributeValue(element, "min"), TheStateOfAnInput(element))
+  If the element has a ⟦`min`⟧(#attr-input-min) content attribute, and the result of applying the ⟦algorithm to convert a string to a number⟧(#concept-input-value-string-number) to the value of the ⟦`min`⟧(#attr-input-min) content attribute is not an error, then return that result.
 if AttributeValue(element, "type") is not null and DoesTheUserAgentSupportTheType(AttributeValue(element, "type")) is false and DoesTheUserAgentFallBackWithoutFetching(element) is true then jump to "fallback"
   If the ⟦`type`⟧(#attr-object-type) attribute is present and its value is not a type that the user agent supports, then the user agent may jump to the step below labeled fallback without fetching the content to examine its real type.
 if AttributeValue(element, "type") is not null then let $a = AttributeValue(element, "type") else let $a = ComputedMIMETypeOf(TheResponseFor(request))
   If there is a ⟦`type`⟧(#attr-object-type) attribute present on the ⟦`object`⟧(#the-object-element) element, then let the _$a_ be the type specified in that ⟦`type`⟧(#attr-object-type) attribute. Otherwise, let _$a_ be the ⟦computed type of the resource⟧(mimesniff#computed-mime-type).
 if AttributeValue(element, "type") is not one of (null, "application/octet-stream") then
   If there is a ⟦`type`⟧(#attr-object-type) attribute present on the ⟦`object`⟧(#the-object-element) element, and its value is not ⟦`application/octet-stream`⟧(https://www.rfc-editor.org/rfc/rfc2046#section-4.5.1), then run the following steps:
+if AttributeValue(element, "value") is not null and TheNumberOfAValue(AttributeValue(element, "value"), TheStateOfAnInput(element)) is not ~error~ then return TheNumberOfAValue(AttributeValue(element, "value"), TheStateOfAnInput(element))
+  If the element has a ⟦`value`⟧(#attr-input-value) content attribute, and the result of applying the ⟦algorithm to convert a string to a number⟧(#concept-input-value-string-number) to the value of the ⟦`value`⟧(#attr-input-value) content attribute is not an error, then return that result.
 if AutodetectTheEncoding(stream) is not null then return Record { [[encoding]]: AutodetectTheEncoding(stream), [[confidence]]: ~tentative~ }
   The user agent may attempt to autodetect the character encoding from applying frequency analysis or other algorithms to the data stream. Such algorithms may use information about the resource other than the resource's contents, including the address of the resource. If autodetection succeeds in determining a character encoding, and that encoding is a supported encoding, then return that encoding, with the ⟦confidence⟧(#concept-encoding-confidence) tentative.
 if BrowsingContextOfAWindow(global) is null then continue
@@ -3589,6 +3786,10 @@ if CurrentNode() is #first(TheParser().[[stack of open elements]]) then perform 
   If the ⟦current node⟧(#current-node) is the root ⟦`html`⟧(#the-html-element) element, then this is a ⟦parse error⟧(#parse-errors); ignore the token. (⟦fragment case⟧(#fragment-case))
 if DocumentElement($a) is not null then return DocumentElement($a)
   If $a's ⟦document element⟧(dom#document-element) is non-null, then return that ⟦document element⟧(dom#document-element).
+if DoesItApply(thisObject, method) is false then return ThrowCompletion(NewDOMException("InvalidStateError"))
+  If the ⟦`stepDown()`⟧(#dom-input-stepdown) and ⟦`stepUp()`⟧(#dom-input-stepup) methods ⟦do not apply⟧(#do-not-apply), as defined for the ⟦`input`⟧(#the-input-element) element's ⟦`type`⟧(#attr-input-type) attribute's current state, then throw an ⟦*"InvalidStateError"*⟧(webidl#invalidstateerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
+if DoesItApplyInTheState("step", TheStateOfAnInput(element)) is false then return ~none~
+  If the attribute does not ⟦apply⟧(#concept-input-apply), then there is no ⟦allowed value step⟧(#concept-input-step).
 if DoesItPointTo($a, « 0x3C, 0x3F, 0x78, 0x6D, 0x6C ») is false then return ~failure~
   If $a does not point to the start of a byte sequence 0x3C, 0x3F, 0x78, 0x6D, 0x6C (``<?xml``), then return failure.
 if DoesItPointTo(position, « 0x3C, 0x0, 0x3F, 0x0, 0x78, 0x0 ») is true then
@@ -3695,6 +3896,10 @@ if HasAnElementOnTheStack(« "template" ») is true or TheParser().[[form elemen
   If there is a ⟦`template`⟧(#the-template-element) element on the ⟦stack of open elements⟧(#stack-of-open-elements), or if the ⟦`form` element pointer⟧(#form-element-pointer) is not null, ignore the token.
 if HasAnElementOnTheStack(« "template" ») is true then return ~unused~
   If there is a ⟦`template`⟧(#the-template-element) element on the ⟦stack of open elements⟧(#stack-of-open-elements), then ignore the token.
+if HasContentAttribute($a, "alpha") is false then set $b = color { [[space]]: $b.[[space]], [[components]]: $b.[[components]], [[alpha]]: 1, [[form]]: $b.[[form]] }
+  If $a's ⟦`alpha`⟧(#attr-input-alpha) attribute is not specified, then set $b's alpha component to be fully opaque.
+if HasContentAttribute($a, "alpha") is false then set $b = true
+  If $a's ⟦`alpha`⟧(#attr-input-alpha) attribute is not specified, then set $b to true.
 if HasContentAttribute($a, "disabled") is true then return true
   If $a's ⟦`disabled`⟧(#attr-option-disabled) attribute is present, then return true.
 if HasContentAttribute($a, "download") is true or $a.[[the user asked to download]] is true then perform ? DownloadTheHyperlink($a, $b, $c)
@@ -3723,6 +3928,8 @@ if HasContentAttribute($a, "selected") is true then set $a.[[selectedness]] = tr
   If $a has a ⟦`selected`⟧(#attr-option-selected) attribute, then set $a's ⟦selectedness⟧(#concept-option-selectedness) to true; otherwise set it to false.
 if HasContentAttribute(element, "href") is false then return ~unused~
   If this element's ⟦`href`⟧(#attr-hyperlink-href) content attribute is absent, then return.
+if HasContentAttribute(element, "pattern") is false then return ~nothing~
+  If the element does not have a ⟦`pattern`⟧(#attr-input-pattern) attribute specified, then return nothing.
 if HasContentAttribute(thisObject, "async") is true then return true
   If ⟦this⟧(webidl#this)'s ⟦`async`⟧(#attr-script-async) content attribute is present, then return true.
 if HasNoBodyToRead($b, $a) is true or IsAJavaScriptMIMEType(ExtractAMIMEType(TheResponseThatHas($b, "header list").[[header list]])) is false then return ThrowCompletion(NewDOMException("NetworkError"))
@@ -3839,6 +4046,8 @@ if IsAStartTagNamed($c, « $a, $b ») is true then
   ↪ A start tag whose tag name is one of: $a, $b {$c is not named}
 if IsASubmitButton($a) is true then perform ? SubmitAFormElement($a.[[form owner]], $a, UserNavigationInvolvement($b)); return ~unused~
   If $a is a ⟦submit button⟧(#concept-submit-button), then ⟦submit⟧(#concept-form-submit) $a's ⟦form owner⟧(#form-owner) from $a with ⟦userInvolvement⟧(#submit-user-involvement) set to $b's ⟦user navigation involvement⟧(#event-uni), and return.
+if IsASubmitButton(thisObject) is true then return $a
+  If ⟦this⟧(webidl#this) is a ⟦submit button⟧(#concept-submit-button), then return $a.
 if IsASupportedImageFormat(format) is false or HasNoImageDimensions($a, format) is true then perform QueueAGlobalTask(~bitmap task source~, thisObject, steps(perform Reject($b, NewDOMException("InvalidStateError")))); return ~unused~
   If $a is not in a supported image file format (e.g., it's not an image at all), or if $a is corrupted in some fatal way such that the image dimensions cannot be obtained (e.g., a vector graphic with no natural size), then ⟦queue a global task⟧(#queue-a-global-task), using the ⟦bitmap task source⟧(#bitmap-task-source), to reject $b with an ⟦*"InvalidStateError"*⟧(webidl#invalidstateerror) ⟦`DOMException`⟧(webidl#dfn-DOMException) and abort these steps.
 if IsASupportedProvider(thisObject) is false then return ThrowCompletion(NewDOMException("NotSupportedError"))
@@ -3903,6 +4112,8 @@ if IsAnHTMLElementNamed($a, "img") is true then perform CountAsARelevantMutation
   if $a is an ⟦`img`⟧(#the-img-element) element, then count this as a ⟦relevant mutation⟧(#relevant-mutations) for $a.
 if IsAnHTMLElementNamed($a, "optgroup") is true then return HasContentAttribute($a, "disabled")
   If $a is an ⟦`optgroup`⟧(#the-optgroup-element) element, then return true if $a's ⟦`disabled`⟧(#attr-optgroup-disabled) attribute is present; otherwise false.
+if IsAnHTMLElementNamed($a, "script") is true or IsAnSVGElementNamed($a, "script") is true then continue
+  If $a is a ⟦`script`⟧(#script) or ⟦SVG `script`⟧(svg2#elementdef-script) element, then ⟦continue⟧(infra#iteration-continue) skipping all ⟦descendants⟧(dom#concept-tree-descendant) of $a.
 if IsAnHTMLElementNamed($a, "slot") is true and Root($a) is an Object with slot [[ShadowRoot]] and not #isEmpty($a.[[assigned nodes]]) then
   If $a is a ⟦`slot`⟧(#the-slot-element) element whose ⟦root⟧(dom#concept-tree-root) is a ⟦shadow root⟧(dom#concept-shadow-root) and $a's ⟦assigned nodes⟧(dom#slot-assigned-nodes) are not empty:
 if IsAnHTMLElementNamed($a, "slot") is true and Root($a) is an Object with slot [[ShadowRoot]] then return Directionality(Root($a).[[host]])
@@ -3978,10 +4189,18 @@ if IsAnXMLDocument(thisObject) is true then return ThrowCompletion(NewDOMExcepti
   If ⟦this⟧(webidl#this) is an ⟦XML document⟧(dom#xml-document), then throw an ⟦*"InvalidStateError"*⟧(webidl#invalidstateerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
 if IsAnXMLMIMEType($a) is true or StartsWith($a, $b) is false then
   ↪ If the $a is an ⟦XML MIME type⟧(mimesniff#xml-mime-type), or if the $a does not start with $b
+if IsAncestor($a, thisObject.[[root]]) is true then return ThrowCompletion(NewDOMException("HierarchyRequestError"))
+  If $a is an ancestor of the ⟦`select`⟧(#the-select-element) element on which ⟦this⟧(webidl#this) is rooted, then throw a ⟦*"HierarchyRequestError"*⟧(webidl#hierarchyrequesterror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
 if IsBeingRendered($a) is false or IsPartOfSkippedContents($a) is true then continue
   If $a is not ⟦being rendered⟧(#being-rendered) or is part of ⟦skipped contents⟧(css-contain-2#skips-its-contents), then ⟦continue⟧(infra#iteration-continue).
 if IsCORSCrossOrigin(asFetched) is true then let $a = true else let $a = false
   Let _$a_ be true if _response_ was ⟦CORS-cross-origin⟧(#cors-cross-origin), and false otherwise.
+if IsCandidateForConstraintValidation($a) is false then continue
+  If $a is not a ⟦candidate for constraint validation⟧(#candidate-for-constraint-validation), then move on to the next element.
+if IsCandidateForConstraintValidation($a) is true and SatisfiesItsConstraints($a) is false then
+  If $a is a ⟦candidate for constraint validation⟧(#candidate-for-constraint-validation) and does not ⟦satisfy its constraints⟧(#concept-fv-valid):
+if IsCandidateForConstraintValidation(thisObject) is false or SatisfiesItsConstraints(thisObject) is true then return ""
+  If this element is not a ⟦candidate for constraint validation⟧(#candidate-for-constraint-validation) or if this element ⟦satisfies its constraints⟧(#concept-fv-valid), then return the empty string.
 if IsCodeUnitPrefix(URLSerializer($a), URLSerializer($b)) is false then throw TypeError
   If the ⟦serialization⟧(url#concept-url-serializer) of $a is not a ⟦code unit prefix⟧(infra#code-unit-prefix) of the ⟦serialization⟧(url#concept-url-serializer) of $b, then throw a ⟦`TypeError`⟧(ecma262#sec-native-error-types-used-in-this-standard-typeerror) indicating that the resolution of _normalizedSpecifier_ was blocked due to it backtracking above its prefix _specifierKey_.
 if IsConnected($a) is false or IsFullyActive($a.[[node document]]) is false or $b is not null and $a.[[node document]] is not $b or IsAnHTMLElementNamed($a, "dialog") is true and $a.[[is modal]] is true or IsItsFullscreenFlagSet($a) is true then return ThrowCompletion(NewDOMException("InvalidStateError"))
@@ -4077,6 +4296,8 @@ if IsTheSameSelection(before, WhatIsSelectedIn(element)) is false then perform Q
   If the previous steps caused the ⟦selection⟧(#concept-textarea/input-selection) of the text control to be modified (in either extent or ⟦direction⟧(#selection-direction)), then ⟦queue an element task⟧(#queue-an-element-task) on the ⟦user interaction task source⟧(#user-interaction-task-source) given the element to ⟦fire an event⟧(dom#concept-event-fire) named ⟦`select`⟧(#event-select) at the element, with the ⟦`bubbles`⟧(dom#dom-event-bubbles) attribute initialized to true.
 if IsTheSummaryForItsParentDetails(element) is false then return ~unused~
   If this ⟦`summary`⟧(#the-summary-element) element is not the ⟦summary for its parent details⟧(#summary-for-its-parent-details), then return.
+if IsThereAStepBetweenTheLimits(thisObject) is false then return ~unused~
+  If the element has a ⟦minimum⟧(#concept-input-min) and a ⟦maximum⟧(#concept-input-max) and there is no value greater than or equal to the element's ⟦minimum⟧(#concept-input-min) and less than or equal to the element's ⟦maximum⟧(#concept-input-max) that, when subtracted from the ⟦step base⟧(#concept-input-min-zero), is an integral multiple of the ⟦allowed value step⟧(#concept-input-step), then return.
 if IsUTF16BEOrLE($a) is true then set $a = ~UTF-8~
   If $a is ⟦UTF-16BE/LE⟧(encoding#utf-16be-le), then set $a to ⟦UTF-8⟧(encoding#utf-8).
   If the $a is ⟦UTF-16BE/LE⟧(encoding#utf-16be-le), then change it to ⟦UTF-8⟧(encoding#utf-8).
@@ -4144,11 +4365,13 @@ if StateOfAValue("shadowrootslotassignment", AttributeOfToken($a, "shadowrootslo
   If $a's ⟦`shadowrootslotassignment`⟧(#attr-template-shadowrootslotassignment) attribute is in the ⟦Manual⟧(#attr-shadowrootslotassignment-manual-state) state, then set $b to $c.
 if StateOfAnEnumeratedAttribute($b, $a) is null or #isEmpty(KeywordsMappingTo($b, StateOfAnEnumeratedAttribute($b, $a))) then return ""
   If $a does not correspond to any state of $b (e.g., it is null and there is no ⟦missing value default⟧(#missing-value-default)), or if it is in a state of $b with no associated keyword value, then return the empty string.
+if StateOfTheAttribute($a, "colorspace") is "limited-srgb" then
+  If $a's ⟦`colorspace`⟧(#attr-input-colorspace) attribute is in the ⟦Limited sRGB⟧(#attr-input-colorspace-limited-srgb-state) state:
 if StateOfTheAttribute($a, "popovertargetaction") is "hide" and $b.[[popover visibility state]] is ~hidden~ then return ~unused~
   If $a's ⟦`popovertargetaction`⟧(#attr-popovertargetaction) attribute is in the ⟦hide⟧(#attr-popovertargetaction-hide) state and $b's ⟦popover visibility state⟧(#popover-visibility-state) is ⟦hidden⟧(#popover-hidden-state), then return.
 if StateOfTheAttribute($a, "popovertargetaction") is "show" and $b.[[popover visibility state]] is ~showing~ then return ~unused~
   If $a's ⟦`popovertargetaction`⟧(#attr-popovertargetaction) attribute is in the ⟦show⟧(#attr-popovertargetaction-show) state and $b's ⟦popover visibility state⟧(#popover-visibility-state) is ⟦showing⟧(#popover-showing-state), then return.
-if StateOfTheAttribute($a, "type") is "reset" then perform ? ResetAForm($a.[[form owner]]); return ~unused~
+if StateOfTheAttribute($a, "type") is "reset" then perform ResetAForm($a.[[form owner]]); return ~unused~
   If $a's ⟦`type`⟧(#attr-button-type) attribute is in the ⟦Reset Button⟧(#attr-button-type-reset-state) state, then ⟦reset⟧(#concept-form-reset) $a's ⟦form owner⟧(#form-owner), and return.
 if StateOfTheAttribute($a, "type") is ~Auto~ then return ~unused~
   If $a's ⟦`type`⟧(#attr-button-type) attribute is in the ⟦Auto⟧(#attr-button-type-auto-state) state, then return.
@@ -4174,6 +4397,8 @@ if TheCustomElementDefinitionIn($a, $b, $b) is not null then return TheCustomEle
   If $a's ⟦custom element definition set⟧(#custom-element-definition-set) ⟦contains⟧(infra#list-contain) an item with ⟦name⟧(#concept-custom-element-definition-name) and ⟦local name⟧(#concept-custom-element-definition-local-name) both equal to $b, then return that item.
 if TheCustomElementDefinitionIn($a, $b, $c) is not null then return TheCustomElementDefinitionIn($a, $b, $c)
   If $a's ⟦custom element definition set⟧(#custom-element-definition-set) ⟦contains⟧(infra#list-contain) an item with ⟦name⟧(#concept-custom-element-definition-name) equal to $b and ⟦local name⟧(#concept-custom-element-definition-local-name) equal to $c, then return that item.
+if TheDefaultStepBase(TheStateOfAnInput(element)) is not ~none~ then return TheDefaultStepBase(TheStateOfAnInput(element))
+  If a ⟦default step base⟧(#concept-input-step-default-base) is defined for this element given its ⟦`type`⟧(#attr-input-type) attribute's state, then return it.
 if TheEncodingThatTheUserHasInstructed() is not null then return Record { [[encoding]]: TheEncodingThatTheUserHasInstructed(), [[confidence]]: ~certain~ }
   If the user has explicitly instructed the user agent to override the document's character encoding with a specific encoding, optionally return that encoding with the ⟦confidence⟧(#concept-encoding-confidence) certain.
 if TheEssenceOf($a) is "application/wasm" and $b is $c then set $d = CreateAWebAssemblyModuleScript($e, $f, URLOfAResponse($g), $h)
@@ -4182,6 +4407,20 @@ if TheEssenceOf($a) is "text/css" and $b is $c then set $d = CreateACSSModuleScr
   If the ⟦MIME type essence⟧(mimesniff#mime-type-essence) of $a is ⟦*"text/css"*⟧(#text/css) and $b is $c, then set $d to the result of ⟦creating a CSS module script⟧(#creating-a-css-module-script) given $e and $f.
 if TheFirstBaseElementWithAnHref($a) is null then return FallbackBaseURL($a)
   If $a has no ⟦descendant⟧(dom#concept-tree-descendant) ⟦`base`⟧(#the-base-element) element that has an ⟦`href`⟧(#attr-base-href) attribute, then return $a's ⟦fallback base URL⟧(#fallback-base-url).
+if TheFirstChildNamed($a, "legend") is not null then return StripAndCollapseASCIIWhitespace(DescendantTextContent(TheFirstChildNamed($a, "legend")))
+  If $a has a child ⟦`legend`⟧(#the-legend-element) element, then return the result of ⟦stripping and collapsing ASCII whitespace⟧(infra#strip-and-collapse-ascii-whitespace) from the concatenation of ⟦data⟧(dom#concept-cd-data) of all the ⟦`Text`⟧(dom#interface-text) node descendants of $a's first child ⟦`legend`⟧(#the-legend-element) element, in ⟦tree order⟧(dom#concept-tree-order), excluding any that are descendants of descendants of the ⟦`legend`⟧(#the-legend-element) that are themselves ⟦`script`⟧(#script) or ⟦SVG `script`⟧(svg2#elementdef-script) elements.
+if TheFirstChildNamed(thisObject, "caption") is not null then perform Remove(TheFirstChildNamed(thisObject, "caption"))
+  Remove the first ⟦`caption`⟧(#the-caption-element) element child of ⟦this⟧(webidl#this), if any.
+if TheFirstChildNamed(thisObject, "caption") is not null then return TheFirstChildNamed(thisObject, "caption")
+  If ⟦this⟧(webidl#this) has a ⟦`caption`⟧(#the-caption-element) element child, then return the first such element.
+if TheFirstChildNamed(thisObject, "tfoot") is not null then perform Remove(TheFirstChildNamed(thisObject, "tfoot"))
+  Remove the first ⟦`tfoot`⟧(#the-tfoot-element) element child of ⟦this⟧(webidl#this), if any.
+if TheFirstChildNamed(thisObject, "tfoot") is not null then return TheFirstChildNamed(thisObject, "tfoot")
+  If ⟦this⟧(webidl#this) has a ⟦`tfoot`⟧(#the-tfoot-element) element child, then return the first such element.
+if TheFirstChildNamed(thisObject, "thead") is not null then perform Remove(TheFirstChildNamed(thisObject, "thead"))
+  Remove the first ⟦`thead`⟧(#the-thead-element) element child of ⟦this⟧(webidl#this), if any.
+if TheFirstChildNamed(thisObject, "thead") is not null then return TheFirstChildNamed(thisObject, "thead")
+  If ⟦this⟧(webidl#this) has a ⟦`thead`⟧(#the-thead-element) element child, then return the first such element.
 if TheFirstChildNamedOrNull(DocumentElement(thisObject), "http://www.w3.org/2000/svg", "title") is not null then let $a = TheFirstChildNamedOrNull(DocumentElement(thisObject), "http://www.w3.org/2000/svg", "title")
   If there is an ⟦SVG `title`⟧(svg2#elementdef-title) element that is a child of the ⟦document element⟧(dom#document-element), let _$a_ be the first such element.
 if TheFirstStrongType($a.[[data]]) is ~none~ then return null
@@ -4206,6 +4445,8 @@ if TheInsertionPointOf(document) is ~undefined~ then
   If the ⟦insertion point⟧(#insertion-point) is undefined:
 if TheInterfaceInOtherSpecifications($a) is not null then return TheInterfaceInOtherSpecifications($a)
   If ⟦other applicable specifications⟧(#other-applicable-specifications) define an appropriate interface for $a, then return the interface they define.
+if TheLastChildNamed(thisObject, "tbody") is not null then perform ? PreInsert($a, thisObject, NextSibling(TheLastChildNamed(thisObject, "tbody"))) else perform ? AppendNode($a, thisObject)
+  Insert $a immediately after the last ⟦`tbody`⟧(#the-tbody-element) element child of ⟦this⟧(webidl#this), if any; otherwise insert $a at the end of ⟦this⟧(webidl#this).
 if TheLikelyEncodingOfThePage(d) is not null then return Record { [[encoding]]: TheLikelyEncodingOfThePage(d), [[confidence]]: ~tentative~ }
   Otherwise, if the user agent has information on the likely encoding for this page, e.g. based on the encoding of the page when it was last visited, then return that encoding, with the ⟦confidence⟧(#concept-encoding-confidence) tentative.
 if TheModeOfTheValueAttribute(previousState) is ~value~ and element.[[value]] is not "" and TheModeOfTheValueAttribute(newState) is one of (~default~, ~default/on~) then perform SetAnAttributeValue(element, "value", element.[[value]])
@@ -4260,6 +4501,10 @@ if ThePortEntangledWith($a) is not null then
   If $a is entangled with another port _remotePort_:
 if ThePortEntangledWith(thisObject) is not null then perform ? DisentangleSteps(thisObject)
   If ⟦this⟧(webidl#this) is entangled, ⟦disentangle⟧(#disentangle) it.
+if TheRangeLimitOf(thisObject, "max") is not null and $a > TheRangeLimitOf(thisObject, "max") then set $a = TheLargestStepUpTo(TheRangeLimitOf(thisObject, "max"), StepBase(thisObject), AllowedValueStep(thisObject))
+  If the element has a ⟦maximum⟧(#concept-input-max), and $a is greater than that ⟦maximum⟧(#concept-input-max), then set $a to the largest value that, when subtracted from the ⟦step base⟧(#concept-input-min-zero), is an integral multiple of the ⟦allowed value step⟧(#concept-input-step), and that is less than or equal to that ⟦maximum⟧(#concept-input-max).
+if TheRangeLimitOf(thisObject, "min") is not null and $a < TheRangeLimitOf(thisObject, "min") then set $a = TheSmallestStepFrom(TheRangeLimitOf(thisObject, "min"), StepBase(thisObject), AllowedValueStep(thisObject))
+  If the element has a ⟦minimum⟧(#concept-input-min), and $a is less than that ⟦minimum⟧(#concept-input-min), then set $a to the smallest value that, when subtracted from the ⟦step base⟧(#concept-input-min-zero), is an integral multiple of the ⟦allowed value step⟧(#concept-input-step), and that is more than or equal to that ⟦minimum⟧(#concept-input-min).
 if TheScriptCreatedParser(thisObject) is null then return ~unused~
   If there is no ⟦script-created parser⟧(#script-created-parser) associated with ⟦this⟧(webidl#this), then return.
 if TheShadowRootModeOf($a) is ~None~ or TheParser().[[allow declarative shadow roots]] is false or AdjustedCurrentNode() is #first(TheParser().[[stack of open elements]]) then perform InsertAnHTMLElement(TheParser().[[token]])
@@ -4384,14 +4629,28 @@ if extracted is not ~failure~ and extracted is not null and $a is null then set 
   If a character encoding is returned, and if $a is still set to null, let $a be the encoding returned, and set $b to true.
 if formattingElement is null then perform TheEntryForAnyOtherEndTag(); return ~unused~
   If there is no such element, then act as described in the *"any other end tag"* entry above and return.
+if givenValue > 100000 then return ~unused~
+  If the given value is greater than 100,000, then return.
 if givenValue >= $a and givenValue <= 2147483647 then set $b = givenValue
   If the given value is in the range $a to 2147483647, inclusive, then set $b to it.
+if givenValue is $a then let $b = TheFirstRadioButtonWithTheValue(thisObject, « null, givenValue ») else let $b = TheFirstRadioButtonWithTheValue(thisObject, « givenValue »)
+  If the new value is the string $a: let _$b_ be the first element in ⟦tree order⟧(dom#concept-tree-order) represented by the ⟦`RadioNodeList`⟧(#radionodelist) object that is an ⟦`input`⟧(#the-input-element) element whose ⟦`type`⟧(#attr-input-type) attribute is in the ⟦Radio Button⟧(#radio-button-state-(type=radio)) state and whose ⟦`value`⟧(#attr-input-value) content attribute is either absent, or present and equal to the new value, if any. If no such element exists, then instead let _$b_ be null. Otherwise: let _$b_ be the first element in ⟦tree order⟧(dom#concept-tree-order) represented by the ⟦`RadioNodeList`⟧(#radionodelist) object that is an ⟦`input`⟧(#the-input-element) element whose ⟦`type`⟧(#attr-input-type) attribute is in the ⟦Radio Button⟧(#radio-button-state-(type=radio)) state and whose ⟦`value`⟧(#attr-input-value) content attribute is present and equal to the new value, if any. If no such element exists, then instead let _$b_ be null.
 if givenValue is an Object with slot [[CanvasPattern]] and givenValue.[[not origin-clean]] is true then set thisObject.[[output bitmap]].[[origin-clean]] = false
   If the given value is a ⟦`CanvasPattern`⟧(#canvaspattern) object that is marked as ⟦not origin-clean⟧(#concept-canvas-pattern-not-origin-clean), then set ⟦this⟧(webidl#this)'s ⟦origin-clean⟧(#concept-canvas-origin-clean) flag to false.
 if givenValue is false then perform DeleteTheContentAttribute(thisObject, attribute.[[reflected content attribute name]])
   If the given value is false, then run ⟦this⟧(webidl#this)'s ⟦delete the content attribute⟧(#delete-the-content-attribute).
+if givenValue is not null and IsAnHTMLElementNamed(givenValue, "tfoot") is false then return ThrowCompletion(NewDOMException("HierarchyRequestError"))
+  If the given value is neither null nor a ⟦`tfoot`⟧(#the-tfoot-element) element, then throw a ⟦*"HierarchyRequestError"*⟧(webidl#hierarchyrequesterror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
+if givenValue is not null and IsAnHTMLElementNamed(givenValue, "thead") is false then return ThrowCompletion(NewDOMException("HierarchyRequestError"))
+  If the given value is neither null nor a ⟦`thead`⟧(#the-thead-element) element, then throw a ⟦*"HierarchyRequestError"*⟧(webidl#hierarchyrequesterror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
+if givenValue is not null then perform ? AppendNode(givenValue, thisObject)
+  If the given value is not null, then insert it at the end of ⟦this⟧(webidl#this).
 if givenValue is not null then perform ? DefinePropertyOrThrow(thisObject, $a, Property Descriptor { [[$b]]: givenValue, [[$c]]: true, [[$d]]: true, [[$e]]: true })
   If the given value is non-null, then perform ? ⟦DefinePropertyOrThrow⟧(ecma262#sec-definepropertyorthrow)(⟦this⟧(webidl#this), $a, { [[$b]]: the given value, [[$c]]: true, [[$d]]: true, [[$e]]: true }).
+if givenValue is not null then perform ? PreInsert(givenValue, thisObject, FirstChild(thisObject))
+  If the given value is not null, then insert it as the first node of ⟦this⟧(webidl#this).
+if givenValue is not null then perform ? PreInsert(givenValue, thisObject, WhereAHeadGoesIn(thisObject))
+  If the given value is not null, then insert it immediately before the first element child of ⟦this⟧(webidl#this) that is neither a ⟦`caption`⟧(#the-caption-element) element nor a ⟦`colgroup`⟧(#the-colgroup-element) element, if any; otherwise insert it at the end of ⟦this⟧(webidl#this).
 if givenValue is null and BrowsingContextOfAWindow(thisObject) is not null then set BrowsingContextOfAWindow(thisObject).[[opener browsing context]] = null
   If the given value is null and ⟦this⟧(webidl#this)'s ⟦browsing context⟧(#window-bc) is non-null, then set ⟦this⟧(webidl#this)'s ⟦browsing context⟧(#window-bc)'s ⟦opener browsing context⟧(#opener-browsing-context) to null.
 if givenValue is null or IsAnHTMLElementNamedOneOf(givenValue, « "body", "frameset" ») is false then return ThrowCompletion(NewDOMException("HierarchyRequestError"))
@@ -4424,6 +4683,10 @@ if map is null then return null
   If that returned null, then return. The image is not associated with an image map after all.
 if match is not null then
   ↪ If there is a match
+if method is "stepDown" and $a > $b or method is "stepUp" and $a < $b then return ~unused~
+  If either the method invoked was the ⟦`stepDown()`⟧(#dom-input-stepdown) method and $a is greater than $b, or the method invoked was the ⟦`stepUp()`⟧(#dom-input-stepup) method and $a is less than $b, then return.
+if method is "stepDown" then set $a = 0 - $a
+  If the method invoked was the ⟦`stepDown()`⟧(#dom-input-stepdown) method, negate $a.
 if node is an Object with slot [[Element]] and AttributeWith(node, "http://www.w3.org/XML/1998/namespace", "lang") is not null then
   ↪ If the node is an element that has a ⟦`lang` attribute in the XML namespace⟧(https://www.w3.org/TR/xml/#sec-lang-tag) set
 if node.[[node document]].[[pragma-set default language]] is not null then return node.[[node document]].[[pragma-set default language]] else return LanguageFromAHigherLevelProtocol(node.[[node document]])
@@ -4436,6 +4699,8 @@ if not #isEmpty(TheParser().[[stack of open elements]]) and IsInTheHTMLNamespace
   If there is an ⟦adjusted current node⟧(#adjusted-current-node) and it is not an element in the ⟦HTML namespace⟧(infra#html-namespace), then switch to the ⟦CDATA section state⟧(#cdata-section-state).
 if not $a > 0 then return ~failure~
   If $a is not a number greater than zero, then fail.
+if not (0 <= $a and $a < #listLength(NodesRepresentedBy($b))) then return ~unused~
+  If $a is not a number greater than or equal to 0 and less than the number of nodes ⟦represented⟧(dom#represented-by-the-collection) by $b, then return.
 if not (0 <= $a and $a < 60) then return ~failure~
   If $a is not a number in the range 0 ≤ $a < 60, then fail.
 if not (0 <= $a and $a <= 23) then return ~failure~
@@ -4524,6 +4789,8 @@ if thisObject.[[bitmap]].[[origin-clean]] is false then return ThrowCompletion(N
   If this ⟦`canvas`⟧(#canvas) element's bitmap's ⟦origin-clean⟧(#concept-canvas-origin-clean) flag is set to false, then throw a ⟦*"SecurityError"*⟧(webidl#securityerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
 if thisObject.[[context mode]] is ~2d~ and thisObject.[[bitmap]].[[origin-clean]] is false then return ? APromiseRejectedWith(NewDOMException("SecurityError"), #currentRealm())
   If ⟦this⟧(webidl#this)'s ⟦context mode⟧(#offscreencanvas-context-mode) is ⟦2d⟧(#offscreencanvas-context-2d) and the rendering context's ⟦output bitmap⟧(#output-bitmap)'s ⟦origin-clean⟧(#concept-canvas-origin-clean) flag is set to false, then return ⟦a promise rejected with⟧(webidl#a-promise-rejected-with) a ⟦*"SecurityError"*⟧(webidl#securityerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
+if thisObject.[[locked for reset]] is true then return ~unused~
+  If the ⟦`form`⟧(#the-form-element) element is marked as ⟦locked for reset⟧(#locked-for-reset), then return.
 if thisObject.[[output bitmap]].[[origin-clean]] is false then return ThrowCompletion(NewDOMException("SecurityError"))
   If the ⟦`CanvasRenderingContext2D`⟧(#canvasrenderingcontext2d)'s ⟦origin-clean⟧(#concept-canvas-origin-clean) flag is set to false, then throw a ⟦*"SecurityError"*⟧(webidl#securityerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
 if thisObject.[[selection]] is null then return thisObject.[[text entry cursor position]]
@@ -4534,6 +4801,8 @@ if transportEncoding is not null then return Record { [[encoding]]: transportEnc
   If the transport layer specifies a character encoding, and it is supported, return that encoding with the ⟦confidence⟧(#concept-encoding-confidence) certain.
 if traversable.[[sequential focus navigation starting point]] is not null and IsInsideOf(traversable.[[sequential focus navigation starting point]], $a) is true then set $a = traversable.[[sequential focus navigation starting point]]
   If there is a ⟦sequential focus navigation starting point⟧(#sequential-focus-navigation-starting-point) defined and it is inside $a, then let $a be the ⟦sequential focus navigation starting point⟧(#sequential-focus-navigation-starting-point) instead.
+if unhandledInvalidControls is ~positive~ then return ~positive~
+  If the result was positive, then return that result.
 if value is null then
   If the attribute is not specified:
 in parts
@@ -4596,6 +4865,8 @@ let $a = #last(TheParser().[[list of active formatting elements]])
   Let _$a_ be the last (most recently added) entry in the ⟦list of active formatting elements⟧(#list-of-active-formatting-elements).
 let $a = #last(TheParser().[[stack of open elements]])
   Let _$a_ be the last node in the ⟦stack of open elements⟧(#stack-of-open-elements).
+let $a = #listLength(NodesRepresentedBy(thisObject))
+  Let _$a_ be the number of nodes ⟦represented by the collection⟧(dom#represented-by-the-collection).
 let $a = #listLength(TheParser().[[list of active formatting elements]]) - 1
   Let _$a_ be the last (most recently added) element in the ⟦list of active formatting elements⟧(#list-of-active-formatting-elements).
 let $a = #stringLength(replacement)
@@ -4612,6 +4883,8 @@ let $a = AppropriatePlaceForInsertingANode()
   Let the _$a_ be the ⟦appropriate place for inserting a node⟧(#appropriate-place-for-inserting-a-node).
 let $a = AppropriateTemplateContentsOwnerDocument(element.[[node document]])
   Let _$a_ be the ⟦`template`⟧(#the-template-element) element's ⟦node document⟧(dom#concept-node-document)'s ⟦appropriate template contents owner document⟧(#appropriate-template-contents-owner-document).
+let $a = AttributeValue(element, "pattern")
+  Let _$a_ be the value of the ⟦`pattern`⟧(#attr-input-pattern) attribute of the element.
 let $a = CopyOfABitmap(TheBitmapOf(thisObject))
   Let _$a_ be a copy of ⟦this⟧(webidl#this)'s ⟦bitmap⟧(#offscreencanvas-bitmap).
 let $a = CreateAConstructedCSSStyleSheet(MapOf())
@@ -4636,6 +4909,8 @@ let $a = EncodingParseAURL(AttributeValue(element, "href"), element.[[node docum
   Let _$a_ be the result of ⟦encoding-parsing a URL⟧(#encoding-parsing-a-url) given this element's ⟦`href`⟧(#attr-hyperlink-href) content attribute's value, relative to this element's ⟦node document⟧(dom#concept-node-document).
 let $a = EstablishACloseWatcher(thisObject.[[Realm]].[[GlobalObject]], TheCancelActionOf(thisObject), TheCloseActionOf(thisObject), WhatIsAlwaysEnabled())
   Let _$a_ be the result of ⟦establishing a close watcher⟧(#establish-a-close-watcher) given ⟦this⟧(webidl#this)'s ⟦relevant global object⟧(#concept-relevant-global), with: • ⟦cancelAction⟧(#create-close-watcher-cancelaction) given _canPreventClose_ being to return the result of ⟦firing an event⟧(dom#concept-event-fire) named ⟦`cancel`⟧(#event-cancel) at ⟦this⟧(webidl#this), with the ⟦`cancelable`⟧(dom#dom-event-cancelable) attribute initialized to _canPreventClose_. • ⟦closeAction⟧(#create-close-watcher-closeaction) being to ⟦fire an event⟧(dom#concept-event-fire) named ⟦`close`⟧(#event-close) at ⟦this⟧(webidl#this). • ⟦getEnabledState⟧(#close-watcher-get-enabled-state) being to return true.
+let $a = FirstOrNull(all node in NodesRepresentedBy(thisObject) satisfying (IsAnInputInOneOfTheseStates(node, « "radio" ») is true and node.[[checkedness]] is true))
+  Let _$a_ be the first element in ⟦tree order⟧(dom#concept-tree-order) represented by the ⟦`RadioNodeList`⟧(#radionodelist) object that is an ⟦`input`⟧(#the-input-element) element whose ⟦`type`⟧(#attr-input-type) attribute is in the ⟦Radio Button⟧(#radio-button-state-(type=radio)) state and whose ⟦checkedness⟧(#concept-fe-checked) is true. Otherwise, let it be null.
 let $a = FollowTheCanvasRenderingOfWebGPU(thisObject, options)
   Let _$a_ be the result of following the instructions given in WebGPU's ⟦Canvas Rendering⟧(webgpu#canvas-rendering) section.
 let $a = FollowTheContextCreationOfWebGL(thisObject, contextId, options)
@@ -4673,6 +4948,8 @@ let $a = ResultOf(closure())
   Let _$a_ be the result of running these steps:
 let $a = RulesForParsingAHashNameReference(AttributeValue(image, "usemap"), "map", image)
   Parse the attribute's value using the ⟦rules for parsing a hash-name reference⟧(#rules-for-parsing-a-hash-name-reference) to a ⟦`map`⟧(#the-map-element) element, with the element as the context node. This will return either an element (the _$a_) or null.
+let $a = StateOfTheAttribute(thisObject, "type")
+  Let _$a_ be ⟦this⟧(webidl#this)'s ⟦`type`⟧(#attr-button-type) attribute.
 let $a = TheAPIValueOf(thisObject)
   Let _$a_ be this element's ⟦API value⟧(#concept-fe-api-value).
 let $a = TheDOMAnchorOf(TheFocusedAreaOf(thisObject.[[node document]]))
@@ -4694,6 +4971,8 @@ let $a = TheLastElementOnTheStack("table")
   Let _$a_ be the last ⟦`table`⟧(#the-table-element) element in the ⟦stack of open elements⟧(#stack-of-open-elements), if any.
 let $a = TheLastElementOnTheStack("template")
   Let _$a_ be the last ⟦`template`⟧(#the-template-element) element in the ⟦stack of open elements⟧(#stack-of-open-elements), if any.
+let $a = TheNearestAncestorSelect(thisObject)
+  Let _$a_ be ⟦this⟧(webidl#this)'s ⟦`option` element nearest ancestor `select`⟧(#option-element-nearest-ancestor-select).
 let $a = TheNestingLevelOfTheTimerThatRuns()
   If the ⟦surrounding agent⟧(ecma262#surrounding-agent)'s ⟦event loop⟧(#concept-agent-event-loop)'s ⟦currently running task⟧(#currently-running-task) is a task that was created by this algorithm, then let _$a_ be the ⟦task⟧(#concept-task)'s ⟦timer nesting level⟧(#timer-nesting-level). Otherwise, let _$a_ be 0.
 let $a = TheParser().[[document]].[[pending parsing-blocking script]]
@@ -4723,6 +5002,8 @@ let $a = TheScriptThatThrew()
   Let _$a_ be a ⟦script⟧(#concept-script) found in an ⟦implementation-defined⟧(infra#implementation-defined) way, or null. This should usually be the ⟦running script⟧(#running-script) (most notably during ⟦run a classic script⟧(#run-a-classic-script)).
 let $a = TheStartOfTheSelectionOf(thisObject)
   Let _$a_ be the current value of the ⟦`selectionStart`⟧(#dom-textarea/input-selectionstart) attribute.
+let $a = TheStateOfACommand(AttributeValue(thisObject, "command"))
+  Let _$a_ be ⟦this⟧(webidl#this)'s ⟦`command`⟧(#attr-button-command) attribute.
 let $a = TheTargetObjectOf(thisObject)
   Let _$a_ be ⟦this⟧(webidl#this)'s ⟦target object⟧(#concept-animationframeprovider-target-object).
 let $a = TheTargetObjectOf(thisObject).[[map of animation frame callbacks]]
@@ -4794,12 +5075,16 @@ let $b = #last($a)
   Let _$b_ be $a's last entry.
 let $b = #last(CloseWatcherManagerOf($a).[[groups]])
   Let _$b_ be the last ⟦item⟧(infra#list-item) in $a's ⟦close watcher manager⟧(#close-watcher-manager)'s ⟦groups⟧(#close-watcher-manager-groups).
+let $b = #listLength(NodesRepresentedBy($a))
+  Let _$b_ be the number of nodes ⟦represented⟧(dom#represented-by-the-collection) by $a.
 let $b = $a
   Let _$b_ be $a
   Let _$b_ be $a.
   Let _$b_ be $a:
   Let _$b_ be the offset $a on _L_.
   Let _$b_ have the value $a.
+let $b = $a - givenValue
+  Let _$b_ be $a − _value_.
 let $b = $a.[[$c]]
   Let _$b_ be $a.[[$c]].
 let $b = $a.[[$c]].[[$d]].[[$e]].[[HostDefined]]
@@ -4865,6 +5150,8 @@ let $b = AStringThatRepresentsTheStackOf($a)
 let $b = ActiveDocument(TopLevelTraversableOfANavigable(NodeNavigable($a)))
   Let _$b_ be $a's ⟦node navigable⟧(#node-navigable)'s ⟦top-level traversable⟧(#nav-top)'s ⟦active document⟧(#active-document).
   Let _$b_ be $a's ⟦node navigable⟧(#node-navigable)'s ⟦top-level traversable⟧(#nav-top)'s ⟦active document⟧(#nav-document).
+let $b = AllowedValueStep(thisObject) * $a
+  Let _$b_ be the ⟦allowed value step⟧(#concept-input-step) multiplied by $a.
 let $b = AnAttributeOfAScript($a, "event").[[value]]
   Let _$b_ be the value of $a's ⟦`event`⟧(#attr-script-event) attribute.
 let $b = AnAttributeOfAScript($a, "for").[[value]]
@@ -4903,6 +5190,8 @@ let $b = Completion(CleanupFinalizationRegistry($a))
   Let _$b_ be the result of performing ⟦CleanupFinalizationRegistry⟧(ecma262#sec-cleanup-finalization-registry)($a).
 let $b = ContainerDocumentOfANavigable(NodeNavigable($a))
   Let _$b_ be $a's ⟦node navigable⟧(#node-navigable)'s ⟦container document⟧(#nav-container).
+let $b = ConvertANumberToAString($a, TheStateOfAnInput(thisObject))
+  Let _$b_ be the result of running the ⟦algorithm to convert a number to a string⟧(#concept-input-value-number-string), as defined for the ⟦`input`⟧(#the-input-element) element's ⟦`type`⟧(#attr-input-type) attribute's current state, on $a.
 let $b = CopyOfTheSubpaths($a)
   Create a copy of all the subpaths in $a. Let _$b_ be this copy.
 let $b = CreateADocument(TheInterface("Document"), $a.[[Realm]])
@@ -4911,6 +5200,8 @@ let $b = CreateAnElement(DocumentElement(thisObject).[[node document]], $a, "htt
   Let _$b_ be the result of ⟦creating an element⟧(dom#concept-create-element) given the ⟦document element⟧(dom#document-element)'s ⟦node document⟧(dom#concept-node-document), $a, and the ⟦HTML namespace⟧(infra#html-namespace).
 let $b = CreateAnElement(DocumentElement(thisObject).[[node document]], $a, "http://www.w3.org/2000/svg")
   Let _$b_ be the result of ⟦creating an element⟧(dom#concept-create-element) given the ⟦document element⟧(dom#document-element)'s ⟦node document⟧(dom#concept-node-document), $a, and the ⟦SVG namespace⟧(infra#svg-namespace).
+let $b = CreateAnElement(thisObject.[[node document]], $a, "http://www.w3.org/1999/xhtml")
+  Let _$b_ be the result of ⟦creating an element⟧(dom#concept-create-element) given this ⟦`tr`⟧(#the-tr-element) element's ⟦node document⟧(dom#concept-node-document), $a, and the ⟦HTML namespace⟧(infra#html-namespace).
 let $b = CurrentFocusChain(TheTraversableOf($a))
   Let _$b_ be the ⟦current focus chain of the top-level traversable⟧(#current-focus-chain-of-a-top-level-traversable) in which $a finds itself.
 let $b = DetermineTheTargetOfAnEventHandler(thisObject, $a)
@@ -4925,6 +5216,7 @@ let $b = ExtractAMIMEType(TheResponseThatHas($a, "header list").[[header list]])
 let $b = FirstChild($a)
   Let _$b_ be the ⟦first child⟧(dom#concept-tree-first-child) of $a in ⟦tree order⟧(dom#concept-tree-order).
 let $b = FirstOrNull(TheSelectedOptions($a))
+  Let _$b_ be the first element of $a's ⟦option list⟧(#concept-select-option-list) whose ⟦selectedness⟧(#concept-option-selectedness) is set to true, if such an element exists; otherwise null.
   Let _$b_ be the first ⟦`option`⟧(#the-option-element) in $a's ⟦list of options⟧(#concept-select-option-list) whose ⟦selectedness⟧(#concept-option-selectedness) is true, if any such ⟦`option`⟧(#the-option-element) exists, otherwise null.
 let $b = GetAnAttributeByNamespace(null, name, $a)
   Let _$b_ be the result of ⟦getting an attribute by namespace and local name⟧(dom#concept-element-attributes-get-by-namespace) given null, the ⟦reflected content attribute name⟧(#reflected-content-attribute-name), and $a.
@@ -4988,6 +5280,8 @@ let $b = StateOfTheAttribute($a, "fetchpriority")
   Let _$b_ be the current state of $a's ⟦`fetchpriority`⟧(#attr-script-fetchpriority) content attribute.
 let $b = StateOfTheAttribute($a, "referrerpolicy")
   Let _$b_ be the current state of $a's ⟦`referrerpolicy`⟧(#attr-script-referrerpolicy) content attribute.
+let $b = StaticallyValidateTheConstraints($a)
+  ⟦Statically validate the constraints⟧(#statically-validate-the-constraints) of $a, and let _$b_ be the list of elements returned if the result was negative.
 let $b = TheActiveWindowsOf($a)
   Let _$b_ be the list of ⟦`Window`⟧(#window) objects constructed by taking the ⟦active window⟧(#nav-window) of each item in $a.
 let $b = TheAttributeOrTheEmptyString($a, "blocking")
@@ -5014,6 +5308,8 @@ let $b = TheMessageEventTargetOf($a)
   Let _$b_ be $a's ⟦message event target⟧(#message-event-target).
 let $b = TheNearestAncestorSelect($a)
   Let _$b_ be $a's ⟦`option` element nearest ancestor `select`⟧(#option-element-nearest-ancestor-select).
+let $b = TheNumberOfAValue(thisObject.[[value]], TheStateOfAnInput(thisObject)); if $a is ~error~ then set $a = 0
+  If applying the ⟦algorithm to convert a string to a number⟧(#concept-input-value-string-number) to the string given by the element's ⟦value⟧(#concept-fe-value) does not result in an error, then let $a be the result of that algorithm. Otherwise, let _$b_ be zero.
 let $b = TheOthersOfTheDetailsNameGroup($a)
   Let _$b_ be a list of elements, containing all elements in $a's ⟦details name group⟧(#details-name-group) except for $a, in ⟦tree order⟧(dom#concept-tree-order).
 let $b = ThePathOfSVGPathData($a)
@@ -5022,6 +5318,8 @@ let $b = TheRectangleOnThePlane(plane, $a)
   Let _$b_ be the rectangle on the plane denoted by $a.
 let $b = TheResultOfReading($a)
   Let _$b_ be the result of reading $a's data.
+let $b = TheSubmittableElementsOf($a)
+  Let _$b_ be a list of all the ⟦submittable elements⟧(#category-submit) whose ⟦form owner⟧(#form-owner) is $a, in ⟦tree order⟧(dom#concept-tree-order).
 let $b = TheSumOf($a.[[dash list]])
   Let _$b_ be the concatenation of all the entries of $a's ⟦dash list⟧(#dash-list), in coordinate space units.
 let $b = TheTargetOfAFocusEvent($a)
@@ -5045,6 +5343,8 @@ let $b = all node in ShadowIncludingDescendants($a) satisfying (IsANavigableCont
   Let _$b_ be a ⟦list⟧(infra#list) of all ⟦shadow-including descendants⟧(dom#concept-shadow-including-descendant) of $a that are ⟦navigable containers⟧(#navigable-container), in ⟦shadow-including tree order⟧(dom#concept-shadow-including-tree-order).
 let $b = event listener { [[type]]: TheEventHandlerEventTypeOf(eventTarget, name), [[callback]]: $a, [[capture]]: false, [[passive]]: null, [[once]]: false, [[signal]]: null, [[removed]]: false }
   Let _$b_ be a new ⟦event listener⟧(dom#concept-event-listener) whose ⟦type⟧(dom#event-listener-type) is the ⟦event handler event type⟧(=event-handler-event-type) corresponding to _eventHandler_ and ⟦callback⟧(dom#event-listener-callback) is $a.
+let $b = givenValue - $a
+  Let _$b_ be _value_ − $a.
 let $b = steps(perform QueueAGlobalTask(~timer task source~, $a, taskWithItsLevel))
   Let _$b_ be an algorithm step which ⟦queues a global task⟧(#queue-a-global-task) on the ⟦timer task source⟧(=timer-task-source) given $a to run _task_.
 let $c = ! AnEventListenerThatRunsTheEventHandler($a, $b)
@@ -5072,6 +5372,8 @@ let $c = CodeUnitSubstringToTheEnd($a, StringLength($b))
 let $c = CollectASequenceOfCodePoints(OneOf(« algorithm "IsAnASCIIDigit" »), $a, $b)
   ⟦Collect a sequence of code points⟧(infra#collect-a-sequence-of-code-points) that are ⟦ASCII digits⟧(infra#ascii-digit) from $a given $b. Let _$c_ be the collected sequence.
   ⟦Collect a sequence of code points⟧(infra#collect-a-sequence-of-code-points) that are ⟦ASCII digits⟧(infra#ascii-digit) from $a given $b. Let _$c_ be the resulting sequence.
+let $c = Completion(RegExpCreate($a, $b))
+  Let _$c_ be ⟦RegExpCreate⟧(ecma262#sec-regexpcreate)($a, $b).
 let $c = CreateACommentNode($a.[[parent]].[[node document]], $b)
   Let _$c_ be the result of ⟦creating a comment node⟧(dom#create-a-comment-node) given the ⟦node document⟧(dom#concept-node-document) of the node in which the $a finds itself and $b.
 let $c = DecodeInEncoding($a, $b)
@@ -5090,6 +5392,8 @@ let $c = NamedObjectsOfTheWindow($a, $b)
   Let _$c_ be the list of ⟦named objects⟧(#dom-window-nameditem-filter) of $a with the name $b.
 let $c = NewCanvasPattern($a, $b)
   Let _$c_ be a new ⟦`CanvasPattern`⟧(#canvaspattern) object with the image $a and the repetition behavior given by $b.
+let $c = NodesRepresentedBy($b)[$a]
+  Let _$c_ be the ${a}th element in $b.
 let $c = NumberOfDaysInMonth($a, $b)
   Let _$c_ be the ⟦number of days in month $a of year $b⟧(#number-of-days-in-month-month-of-year-year).
 let $c = SerializeTheBitmapAsAFile($a, $b["type"], MapGet($b, "quality", null))
@@ -5118,6 +5422,8 @@ let $d = ? GetTrustedTypeCompliantString("TrustedHTML", thisObject.[[Realm]].[[G
   Let _$d_ be the result of invoking the ⟦get trusted type compliant string⟧(trusted-types#get-trusted-type-compliant-string) algorithm with ⟦`TrustedHTML`⟧(trusted-types#trustedhtml), ⟦this⟧(webidl#this)'s ⟦relevant global object⟧(#concept-relevant-global), $a, $b, and $c.
 let $d = Completion(Call($a.[[$e]], $b, $c))
   Let _$d_ be ⟦Call⟧(ecma262#sec-call)($a.[[$e]], $b, $c).
+let $d = ConcatenationOf(« $a, $b, $c »)
+  Let _$d_ be $a, followed by $b, followed by $c.
 let $d = CreateAClassicScript($a, $b, URLOfAResponse($c), TheDefaultScriptFetchOptions())
   Let _$d_ be the result of ⟦creating a classic script⟧(#creating-a-classic-script) using $a, $b, $c's ⟦URL⟧(fetch#concept-response-url), and the ⟦default script fetch options⟧(#default-script-fetch-options).
 let $d = CreateAnElementForAToken($a, $b, $c.[[parent]])
@@ -5403,6 +5709,7 @@ note "nothing"
   If the UA performs such prefetching, but _el_ never becomes connected, or the ⟦`src`⟧(#attr-script-src) attribute is dynamically changed, or the ⟦`crossorigin`⟧(#attr-script-crossorigin) attribute is dynamically changed, then the user agent will not execute the script so obtained, and the fetching process will have been effectively wasted.
   Ignore the character.
   Ignore the token.
+  Let _n_ be the argument.
   The system identifier and public identifier strings must be compared to the values given in the lists above in an ⟦ASCII case-insensitive⟧(infra#ascii-case-insensitive) manner.
   ‖ Tag name ‖ Element name ‖ | `altglyph` | `altGlyph` | | `altglyphdef` | `altGlyphDef` | | `altglyphitem` | `altGlyphItem` | | `animatecolor` | `animateColor` | | `animatemotion` | `animateMotion` | | `animatetransform` | `animateTransform` | | `clippath` | `clipPath` | | `feblend` | `feBlend` | | `fecolormatrix` | `feColorMatrix` | | `fecomponenttransfer` | `feComponentTransfer` | | `fecomposite` | `feComposite` | | `feconvolvematrix` | `feConvolveMatrix` | | `fediffuselighting` | `feDiffuseLighting` | | `fedisplacementmap` | `feDisplacementMap` | | `fedistantlight` | `feDistantLight` | | `fedropshadow` | `feDropShadow` | | `feflood` | `feFlood` | | `fefunca` | `feFuncA` | | `fefuncb` | `feFuncB` | | `fefuncg` | `feFuncG` | | `fefuncr` | `feFuncR` | | `fegaussianblur` | `feGaussianBlur` | | `feimage` | `feImage` | | `femerge` | `feMerge` | | `femergenode` | `feMergeNode` | | `femorphology` | `feMorphology` | | `feoffset` | `feOffset` | | `fepointlight` | `fePointLight` | | `fespecularlighting` | `feSpecularLighting` | | `fespotlight` | `feSpotLight` | | `fetile` | `feTile` | | `feturbulence` | `feTurbulence` | | `foreignobject` | `foreignObject` | | `glyphref` | `glyphRef` | | `lineargradient` | `linearGradient` | | `radialgradient` | `radialGradient` | | `textpath` | `textPath` | If the ⟦adjusted current node⟧(#adjusted-current-node) is an element in the ⟦SVG namespace⟧(infra#svg-namespace), ⟦adjust SVG attributes⟧(#adjust-svg-attributes) for the token.
 perform ! AppendNode($a, $b)
@@ -5457,8 +5764,14 @@ perform ? AdvanceToOneOf($a, « 0x3E »)
   Advance the $a pointer so that it points at the first 0x3E byte (>) that comes after the 0x3C byte that was found.
 perform ? AdvanceToTheEndOfTheComment($a)
   Advance the $a pointer so that it points at the first 0x3E byte which is preceded by two 0x2D bytes (i.e. at the end of an ASCII '-->' sequence) and comes after the 0x3C byte that was found. (The two 0x2D bytes can be the same as those in the '<!--' sequence.)
+perform ? AppendNewOptionElements(thisObject.[[root]], $a)
+  ⟦Append new option elements⟧(#append-new-option-elements) to the ⟦`select`⟧(#the-select-element) element on which ⟦this⟧(webidl#this) is rooted given $a.
 perform ? AppendNode($a, $b)
+  Append $a to $b.
   ⟦Append⟧(dom#concept-node-append) $a to $b.
+perform ? AppendNode($a, thisObject)
+  Append $a to ⟦this⟧(webidl#this).
+  Insert $a at the end of ⟦this⟧(webidl#this).
 perform ? AttachAShadowRoot($a, $b, $c, $d, $e, $f, $g)
   ⟦Attach a shadow root⟧(dom#concept-attach-a-shadow-root) with $a, $b, $c, $d, $e, $f, and $g.
 perform ? AttachTheInterestingAccompanyingData(value, $a, forStorage, memory)
@@ -5489,10 +5802,14 @@ perform ? PerformTheTransferSteps(TheInterface($a), $b, $c)
   Perform the appropriate ⟦transfer steps⟧(#transfer-steps) for the interface identified by $a, given $b and $c.
 perform ? PopoverTargetAttributeActivationBehavior($a, $b)
   Run the ⟦popover target attribute activation behavior⟧(#popover-target-attribute-activation-behavior) given $a and $b.
+perform ? PreInsert($a, $b, $c)
+  ⟦Pre-insert⟧(dom#concept-node-pre-insert) $a into $b node before $c.
+perform ? PreInsert($a, thisObject, FirstChild(thisObject))
+  Insert $a as the first node of ⟦this⟧(webidl#this).
+perform ? PreInsert($a, thisObject, WhereAHeadGoesIn(thisObject))
+  Insert $a immediately before the first element child of ⟦this⟧(webidl#this) that is neither a ⟦`caption`⟧(#the-caption-element) element nor a ⟦`colgroup`⟧(#the-colgroup-element) element, if any; otherwise insert $a at the end of ⟦this⟧(webidl#this).
 perform ? ReplaceInDom($a, $b, $c)
   ⟦Replace⟧(dom#concept-node-replace) $a with $b within $c.
-perform ? ResetAForm(element.[[form owner]])
-  ⟦Reset⟧(#concept-form-reset) the ⟦form owner⟧(#form-owner) from the element.
 perform ? RunTheInputActivationBehavior($a, event)
   Run $a's ⟦input activation behavior⟧(=input-activation-behavior), if any, and do nothing otherwise.
 perform ? SubmitAFormElement($a, $b, $c)
@@ -5555,6 +5872,8 @@ perform ApplyTheConventionsForFocusing($a)
   Apply any relevant platform-specific conventions for focusing $a. (For example, some platforms select the contents of a text control when that control is focused.)
 perform BlockRendering($a)
   ⟦Block rendering⟧(#block-rendering) on $a.
+perform CheckValiditySteps($a)
+  Run the ⟦check validity steps⟧(#check-validity-steps) on $a.
 perform CleanUpAfterRunningACallback($a)
   ⟦Clean up after running a callback⟧(#clean-up-after-running-a-callback) with $a.
 perform CleanUpAfterRunningScript($a)
@@ -5579,6 +5898,8 @@ perform ClearTheStackBackToATableRowContext()
   ⟦Clear the stack back to a table row context⟧(#clear-the-stack-back-to-a-table-row-context).
 perform ClearToTransparentBlack(context)
   Clear canvas's bitmap to ⟦transparent black⟧(css-color#transparent-black).
+perform CloneSelectedOptionIntoSelectButton($a)
+  Run ⟦clone selected `option` into `select` button⟧(#clone-selected-option-into-select-button) given $a.
 perform CloseACloseWatcher($a)
   ⟦Close⟧(#close-watcher-close) $a.
 perform CloseAPElement()
@@ -5750,12 +6071,16 @@ perform FireAnEvent("DOMContentLoaded", document, TheInterface("Event"), Record 
   ⟦Fire an event⟧(dom#concept-event-fire) named ⟦`DOMContentLoaded`⟧(#event-domcontentloaded) at the ⟦`Document`⟧(#document) object, with its ⟦`bubbles`⟧(dom#dom-event-bubbles) attribute initialized to true.
 perform FireAnEvent("change", $a, TheInterface("Event"), Record { [[bubbles]]: $b })
   ⟦Fire an event⟧(dom#concept-event-fire) named ⟦`change`⟧(#event-change) at $a with the ⟦`bubbles`⟧(dom#dom-event-bubbles) attribute initialized to $b.
+  ⟦Fire an event⟧(dom#concept-event-fire) named ⟦`change`⟧(#event-change) at $a, with the ⟦`bubbles`⟧(dom#dom-event-bubbles) attribute initialized to $b.
 perform FireAnEvent("change", entry, TheInterface("Event"), Record { [[bubbles]]: true })
   ⟦Fire an event⟧(dom#concept-event-fire) named ⟦`change`⟧(#event-change) at the element, with the ⟦`bubbles`⟧(dom#dom-event-bubbles) attribute initialized to true.
 perform FireAnEvent("close", $a, TheInterface("Event"), Record {  })
   ⟦Fire an event⟧(dom#concept-event-fire) named ⟦`close`⟧(#event-close) at $a.
 perform FireAnEvent("input", $a, TheInterface("Event"), Record { [[bubbles]]: $b, [[composed]]: $b })
   ⟦Fire an event⟧(dom#concept-event-fire) named ⟦`input`⟧(uievents#input) at $a with the ⟦`bubbles`⟧(dom#dom-event-bubbles) and ⟦`composed`⟧(dom#dom-event-composed) attributes initialized to $b.
+  ⟦Fire an event⟧(dom#concept-event-fire) named ⟦`input`⟧(uievents#input) at $a, with the ⟦`bubbles`⟧(dom#dom-event-bubbles) and ⟦`composed`⟧(dom#dom-event-composed) attributes initialized to $b.
+perform FireAnEvent("invalid", $a, TheInterface("Event"), Record { [[cancelable]]: true })
+  ⟦Fire an event⟧(dom#concept-event-fire) named ⟦`invalid`⟧(#event-invalid) at $a, with the ⟦`cancelable`⟧(dom#dom-event-cancelable) attribute initialized to true (though canceling has no effect).
 perform FireAnEvent("load", $a, TheInterface("Event"), Record {  }, true)
   ⟦Fire an event⟧(dom#concept-event-fire) named ⟦`load`⟧(#event-load) at $a, with legacy target override flag set.
 perform FireAnEvent("message", $a, TheInterface("MessageEvent"), Record { [[data]]: $b, [[origin]]: $c })
@@ -6050,12 +6375,16 @@ perform RegisterSpeculationRules($a, $b)
   ⟦Register speculation rules⟧(#register-speculation-rules) given $a and $b.
 perform RegisterSpeculationRules($a, $b, $c)
   ⟦Register speculation rules⟧(#register-speculation-rules) given $a, $b, and $c.
+perform Remove($a)
+  Remove $a from its parent node.
 perform RemoveAllEventListeners($a)
   ⟦Remove all event listeners⟧(dom#remove-all-event-listeners) given $a.
 perform RemoveAnAttributeByName("open", $a)
   ⟦Remove⟧(dom#concept-element-attributes-remove) the ⟦`open`⟧(#attr-details-open) attribute on $a.
 perform RemoveAnAttributeByNamespaceAndLocalName(null, name, $a)
   ⟦Remove an attribute by namespace and local name⟧(dom#concept-element-attributes-remove-by-namespace) given null, the ⟦reflected content attribute name⟧(#reflected-content-attribute-name), and $a.
+perform RemoveAnOption($a, $b)
+  The ⟦`remove`($b)⟧(=dom-htmloptionscollection-remove) method steps are to ⟦remove an option⟧(#htmloptionscollection-remove-an-option) from $a given $b.
 perform RemoveFromItsTaskQueue($a.[[details toggle task tracker]].[[task]])
   Remove $a's ⟦details toggle task tracker⟧(#details-toggle-task-tracker)'s ⟦task⟧(#toggle-task-task) from its ⟦task queue⟧(#task-queue).
 perform RemoveFromTheStack($a); perform InsertIntoTheStackBelow(created, $b)
@@ -6136,9 +6465,17 @@ perform ReportLongTasks($a, $b, $c, $d)
   ⟦Report long tasks⟧(https://w3c.github.io/longtasks/#report-long-tasks), passing in $a, $b, $c, and $d.
 perform ReportTheExceptionOfAClassicScript($b, $a.[[$c]])
   ⟦Report an exception⟧(#report-an-exception) given by $a.[[$c]] for $b's ⟦settings object⟧(#settings-object)'s ⟦global object⟧(#concept-settings-object-global).
+perform ReportTheProblemsWithTheConstraintsOf($a)
+  Report the problems with the constraints of at least one of the elements given in $a to the user. • User agents may focus one of those elements in the process, by running the ⟦focusing steps⟧(#focusing-steps) for that element, and may change the scrolling position of the document, or perform some other action that brings the element to the user's attention. For elements that are ⟦form-associated custom elements⟧(#form-associated-custom-element), user agents should use their ⟦validation anchor⟧(#face-validation-anchor) instead, for the purposes of these actions. • User agents may report more than one constraint violation. • User agents may coalesce related constraint violation reports if appropriate (e.g. if multiple radio buttons in a ⟦group⟧(#radio-button-group) are marked as required, only one error need be reported). • If one of the controls is not ⟦being rendered⟧(#being-rendered) (e.g. it has the ⟦`hidden`⟧(#attr-hidden) attribute set), then user agents may report a script error.
+perform ReportValiditySteps($a)
+  Run the ⟦report validity steps⟧(#report-validity-steps) on $a.
 perform ReprocessTheToken()
   Reprocess the current token.
   Reprocess the token.
+perform ResetAForm(element.[[form owner]])
+  ⟦Reset⟧(#concept-form-reset) the ⟦form owner⟧(#form-owner) from the element.
+perform ResetAForm(thisObject)
+  ⟦Reset⟧(#concept-form-reset) the ⟦`form`⟧(#the-form-element) element.
 perform ResetTheDrawingState(context)
   Reset everything that ⟦drawing state⟧(#drawing-state) consists of to their initial values.
 perform ResetTheFormOwner($a)
@@ -6162,6 +6499,8 @@ perform RunTheParser(TheScriptCreatedParser(thisObject))
   Run the tokenizer, processing resulting tokens as they are emitted, and stopping when the tokenizer reaches the ⟦explicit *"EOF"* character⟧(#explicit-eof-character) or ⟦spins the event loop⟧(#spin-the-event-loop).
 perform SelectednessSettingAlgorithm($a)
   Run the ⟦selectedness setting algorithm⟧(#selectedness-setting-algorithm) given $a.
+perform SetAnAttributeValue($a, $b, $c)
+  ⟦Set an attribute value⟧(dom#concept-element-attributes-set-value) for $a using $b and $c.
 perform SetAnAttributeValue($a, name, $b)
   ⟦Set an attribute value⟧(dom#concept-element-attributes-set-value) given $a, the ⟦reflected content attribute name⟧(#reflected-content-attribute-name), and $b.
 perform SetAnImageBitmapRenderingContextsOutputBitmap($a)
@@ -6204,6 +6543,8 @@ perform SetTheSelectionRange(thisObject, TheStartOfTheSelectionOf(thisObject), g
   ⟦Set the selection range⟧(#set-the-selection-range) with the value of this element's ⟦`selectionStart`⟧(#dom-textarea/input-selectionstart) attribute, the given value, and the value of this element's ⟦`selectionDirection`⟧(#dom-textarea/input-selectiondirection) attribute.
 perform SetTheSelectionRange(thisObject, givenValue, $a, thisObject.[[selection direction]])
   ⟦Set the selection range⟧(#set-the-selection-range) with the given value, $a, and the value of this element's ⟦`selectionDirection`⟧(#dom-textarea/input-selectiondirection) attribute.
+perform SetTheValueOfAnInput(thisObject, $a)
+  Set the ⟦value⟧(#concept-fe-value) of the element to $a.
 perform SetUpTheClassicScriptRequest($a, $b)
   ⟦Set up the classic script request⟧(#set-up-the-classic-script-request) given $a and $b.
 perform SetUpTheModuleScriptRequest($a, $b)
@@ -6234,6 +6575,8 @@ perform StopTheSpeculativeHTMLParser($a)
   ⟦Stop the speculative HTML parser⟧(#stop-the-speculative-html-parser) for $a.
 perform StopTheSpeculativeHTMLParser(parser)
   ⟦Stop the speculative HTML parser⟧(#stop-the-speculative-html-parser) for this HTML parser.
+perform StringReplaceAll($a, $b)
+  ⟦String replace all⟧(dom#string-replace-all) with $a within $b.
 perform StringReplaceAll(TheDefaultValueOfAnOutput(element), element)
   ⟦String replace all⟧(dom#string-replace-all) with this element's ⟦default value⟧(#concept-output-default-value) within this element.
 perform StringReplaceAll(givenValue, $a)
@@ -6308,6 +6651,8 @@ perform UnregisterSpeculationRules($a.[[Realm]].[[GlobalObject]], $a.[[result]])
   ⟦Unregister speculation rules⟧(#unregister-speculation-rules) given $a's ⟦relevant global object⟧(#concept-relevant-global) and $a's ⟦result⟧(#concept-script-result).
 perform UpdateASelectsSelectedcontent($a)
   Run ⟦update a `select`'s `selectedcontent`⟧(#update-a-select's-selectedcontent) given $a.
+perform UpdateASelectsSelectedcontent(thisObject)
+  Run ⟦update a `select`'s `selectedcontent`⟧(#update-a-select's-selectedcontent) given ⟦this⟧(webidl#this).
 perform UpdateSpeculationRules(descendant.[[Realm]].[[GlobalObject]], $a, $b)
   ⟦Update speculation rules⟧(#update-speculation-rules) given _element_'s ⟦relevant global object⟧(#concept-relevant-global), $a, and $b.
 perform UpdateTheCurrentDocumentReadiness($a, $b)
@@ -6344,7 +6689,10 @@ return #stringConcat($a, $b, $c, <0x000A LINE FEED>, $d, <0x000A LINE FEED>, $e)
 return $a
   $a
   Return $a.
+  Return a negative result with the list of elements in the $a list.
   Return the $a.
+  Return the keyword corresponding to the value of $a.
+  Return the keyword value corresponding to $a.
   Return ⟦success⟧(webdriver2#dfn-success) with data $a.
   The attribute's serialized name is $a.
   The shadow is in the bitmap $a, and is rendered as part of the ⟦drawing model⟧(#drawing-model) described below.
@@ -6358,6 +6706,8 @@ return $a.[[target element]].[[internal content attribute map]][name]
   Return $a's ⟦target element⟧(#internals-target)'s ⟦internal content attribute map⟧(#internal-content-attribute-map)[the ⟦reflected content attribute name⟧(#reflected-content-attribute-name)].
 return %Function.prototype%
   ⟦%Function.prototype%⟧(ecma262#sec-properties-of-the-function-prototype-object)
+return 0
+  Return zero.
 return ? FragmentSerializingAlgorithmSteps($a, true)
   Return the result of running ⟦fragment serializing algorithm steps⟧(#fragment-serializing-algorithm-steps) with $a and true.
 return ? TheXMLSerializationOf($a, $b)
@@ -6414,6 +6764,8 @@ return SameOriginDomain(TheCurrentSettingsObject().[[origin]].(), $a.[[Realm]].[
   Return true if the ⟦current settings object⟧(#current-settings-object)'s ⟦origin⟧(#concept-settings-object-origin) is ⟦same origin-domain⟧(#same-origin-domain) with $a's ⟦relevant settings object⟧(#relevant-settings-object)'s ⟦origin⟧(#concept-settings-object-origin), and false otherwise.
 return StateOfTheAttribute($a, "referrerpolicy")
   Return the current state of $a's ⟦`referrerpolicy`⟧(#attr-hyperlink-referrerpolicy) content attribute.
+return StripAndCollapseASCIIWhitespace($a)
+  Return the result of ⟦strip and collapse ASCII whitespace⟧(infra#strip-and-collapse-ascii-whitespace) given $a.
 return TargetNameOfANavigable(NavigableOfAWindow(thisObject))
   Return ⟦this⟧(webidl#this)'s ⟦navigable⟧(#window-navigable)'s ⟦target name⟧(#nav-target).
 return TemplateContentsOf(thisObject)
@@ -6431,6 +6783,8 @@ return TheFunctionBodyIn($a)
   The result of parsing $a above.
 return TheHeightOfTheBitmap(thisObject.[[bitmap]])
   Return ⟦this⟧(webidl#this)'s height, in ⟦CSS pixels⟧(css-values-4#px).
+return TheMessageAboutAProblemWith(thisObject)
+  Return a suitably localized message that the user agent would show the user if this were the only form control with a validity constraint problem. If the user agent would not actually show a textual message in such a situation (e.g., it would show a graphical cue instead), then return a suitably localized message that expresses (one or more of) the validity constraint(s) that the control does not satisfy. If the element is a ⟦candidate for constraint validation⟧(#candidate-for-constraint-validation) and is ⟦suffering from a custom error⟧(#suffering-from-a-custom-error), then the ⟦custom validity error message⟧(#custom-validity-error-message) should be present in the return value.
 return TheShapeOnTheFirstImageOf(focusTarget)
   Return the shape corresponding to the first ⟦`img`⟧(#the-img-element) element in ⟦tree order⟧(dom#concept-tree-order) that uses the image map to which the ⟦`area`⟧(#the-area-element) element belongs.
 return TheValueAsAScalarValueString($a)
@@ -6461,6 +6815,8 @@ return duration { [[seconds]]: $a }
   Return the ⟦duration⟧(#concept-duration) consisting of $a seconds.
 return focusTarget.[[node document]]
   Return the ⟦`Document`⟧(#document)'s ⟦viewport⟧(css2#viewport).
+return list
+  Return that ⟦`RadioNodeList`⟧(#radionodelist) object.
 return new import map { [[imports]]: $a, [[scopes]]: $b, [[integrity]]: $c }
   Return an ⟦import map⟧(#import-map) whose ⟦imports⟧(#concept-import-map-imports) are $a, whose ⟦scopes⟧(#concept-import-map-scopes) are $b, and whose ⟦integrity⟧(#concept-import-map-integrity) are $c.
 return new request { [[URL]]: $a, [[destination]]: $b, [[mode]]: $c, [[credentials mode]]: $d, [[use-URL-credentials flag]]: true }
@@ -6479,6 +6835,8 @@ return thisObject.[[selection]].[[start]]
   Return the ⟦code unit⟧(infra#code-unit) offset within the ⟦relevant value⟧(#concept-textarea/input-relevant-value) to the character that immediately follows the start of the ⟦selection⟧(#concept-textarea/input-selection).
 return time-zone offset { [[hours]]: $a, [[minutes]]: $b }
   Return the time-zone offset that is $a hours and $b minutes from UTC.
+return ~negative~
+  Return a negative result.
 return ~no-code~
   Otherwise, return no-code.
 return ~non-lexical-this~
@@ -6510,6 +6868,7 @@ set $a = $a * 10 ^ $b
   Multiply $a by ten raised to the ${b}th power.
 set $a = $a + $b
   Increment $a by $b.
+  Let $a be the result of adding $b to $a.
 set $a = $a + 1
   Advance: Let $a be the element one later than $a in the ⟦list of active formatting elements⟧(#list-of-active-formatting-elements).
   Increment $a by 1.
@@ -6557,6 +6916,8 @@ set $a = CodePointAtPosition($c, $b); perform AdvanceThePosition($c, 1)
   Set $a to the character in $b pointed to by $c, and this time advance $c to the next character. (If $a was a U+002E FULL STOP character (.) before, it will still be that character this time.)
 set $a = ConvertedToAColorSpace($a, context.[[color space]])
   Convert the image $a to the ⟦context's color space⟧(#concept-canvas-color-space).
+set $a = ConvertedToTheSpaceOfColor($a, "srgb")
+  Set $a to $a ⟦converted⟧(css-color#color-conversion) to the ⟦'srgb'⟧(css-color#valdef-color-srgb) color space.
 set $a = CopyOfAPath($a)
   Let $a be a copy of the path being traced.
 set $a = CreateADocumentForAFragment(#currentRealm())
@@ -6582,6 +6943,8 @@ set $a = NewObject(TheInterface($b), $c)
   Set $a to a new instance of the interface identified by $b, created in $c.
 set $a = NormalizeAModuleIntegrityMap($b[$c], $d)
   Set $a to the result of ⟦normalizing a module integrity map⟧(#normalizing-a-module-integrity-map) given $b[$c] and $d.
+set $a = NormalizeNewlines($a)
+  Set $a to the result of ⟦normalizing newlines⟧(infra#normalize-newlines) given $a.
 set $a = OriginOfURL($b)
   Set $a to $b's ⟦origin⟧(url#concept-url-origin).
 set $a = ParentElement($a)
@@ -6608,8 +6971,12 @@ set $a = TheFetchOptionsOfAScriptInATimer($b)
   Set $a to a ⟦script fetch options⟧(#script-fetch-options) whose ⟦cryptographic nonce⟧(#concept-script-fetch-options-nonce) is $b's ⟦fetch options⟧(#concept-script-script-fetch-options)'s ⟦cryptographic nonce⟧(#concept-script-fetch-options-nonce), ⟦integrity metadata⟧(#concept-script-fetch-options-integrity) is the empty string, ⟦parser metadata⟧(#concept-script-fetch-options-parser) is *"not-parser-inserted"*, ⟦credentials mode⟧(#concept-script-fetch-options-credentials) is $b's ⟦fetch options⟧(#concept-script-script-fetch-options)'s ⟦credentials mode⟧(#concept-script-fetch-options-credentials), ⟦referrer policy⟧(#concept-script-fetch-options-referrer-policy) is $b's ⟦fetch options⟧(#concept-script-script-fetch-options)'s ⟦referrer policy⟧(#concept-script-fetch-options-referrer-policy), and ⟦fetch priority⟧(#concept-script-fetch-options-fetch-priority) is *"auto"*.
 set $a = ThePromiseOf($b.Evaluate())
   Set $a to $b.⟦Evaluate⟧(ecma262#sec-moduleevaluation)(). If ⟦Evaluate⟧(ecma262#sec-moduleevaluation) fails to complete as a result of the user agent ⟦aborting the running script⟧(#abort-a-running-script), then set $a to ⟦a promise rejected with⟧(webidl#a-promise-rejected-with) a new ⟦`QuotaExceededError`⟧(webidl#quotaexceedederror).
+set $a = WithItsComponentsInEightBits($a)
+  Round each of $a's components so they are in the range 0 to 255, inclusive. Components are to be ⟦rounded towards +∞⟧(css-values-4#combine-integers).
 set $a = WithSpacesForASCIIWhitespace($a)
   Replace all ⟦ASCII whitespace⟧(infra#ascii-whitespace) in $a with U+0020 SPACE characters.
+set $a = WrittenWithTheColorFunction(ConvertedToTheSpaceOfColor($a, "display-p3"))
+  Set $a to $a ⟦converted⟧(css-color#color-conversion) to the ⟦'display-p3'⟧(css-color#valdef-color-display-p3) color space.
 set $a = false
   Unset $a.
 set $a = true
@@ -6715,6 +7082,8 @@ set $a.[[record]] = $b
   Set $a's ⟦record⟧(#concept-script-record) to $b.
 set $a.[[record]] = CreateDefaultExportSyntheticModule($b)
   Set $a's ⟦record⟧(#concept-script-record) to the result of ⟦CreateDefaultExportSyntheticModule⟧(ecma262#sec-create-default-export-synthetic-module)($b).
+set $a.[[selectedness]] = false
+  Set $a's ⟦selectedness⟧(#concept-option-selectedness) to false.
 set $a.[[steps to run when the result is ready]] = closure()
   Set $a's ⟦steps to run when the result is ready⟧(#steps-to-run-when-the-result-is-ready) to the following:
 set $a.[[steps to run when the result is ready]] = null
@@ -6970,8 +7339,12 @@ set thisObject.[[current transformation matrix]] = TheMatrixAfterTranslating(thi
   Add the translation transformation described by the arguments to the ⟦current transformation matrix⟧(#current-transformation-matrix). The $a argument represents the translation distance in the horizontal direction and the $b argument represents the translation distance in the vertical direction. The arguments are in coordinate space units.
 set thisObject.[[current transformation matrix]] = TheProductOfMatrices(thisObject.[[current transformation matrix]], Matrix2D($a, $d, $b, $e, $c, $f))
   Replace the ⟦current transformation matrix⟧(#current-transformation-matrix) with the result of ⟦multiplying⟧(geometry#matrix-multiply) the ⟦current transformation matrix⟧(#current-transformation-matrix) with the matrix described by: | $a | $b | $c | | $d | $e | $f | | 0 | 0 | 1 |
+set thisObject.[[custom validity error message]] = $a
+  Set the ⟦custom validity error message⟧(#custom-validity-error-message) to $a.
 set thisObject.[[dash list]] = $a
   Set the object's ⟦dash list⟧(#dash-list) to $a.
+set thisObject.[[default value override]] = TheDefaultValueOfAnOutput(thisObject)
+  Set ⟦this⟧(webidl#this)'s ⟦default value override⟧(#concept-output-default-value-override) to its ⟦default value⟧(#concept-output-default-value).
 set thisObject.[[explicitly set attr-element]][attribute.[[reflected content attribute name]]] = givenValue
   Set ⟦this⟧(webidl#this)'s ⟦explicitly set _attr_-element⟧(#explicitly-set-attr-element) to a weak reference to the given value.
 set thisObject.[[explicitly set attr-element]][attribute.[[reflected content attribute name]]] = null
@@ -6980,6 +7353,10 @@ set thisObject.[[explicitly set attr-elements]][attribute.[[reflected content at
   Set ⟦this⟧(webidl#this)'s ⟦explicitly set _attr_-elements⟧(#explicitly-set-attr-elements) to $a.
 set thisObject.[[explicitly set attr-elements]][attribute.[[reflected content attribute name]]] = null
   Set ⟦this⟧(webidl#this)'s ⟦explicitly set _attr_-elements⟧(#explicitly-set-attr-elements) to null.
+set thisObject.[[locked for reset]] = false
+  Unmark the ⟦`form`⟧(#the-form-element) element as ⟦locked for reset⟧(#locked-for-reset).
+set thisObject.[[locked for reset]] = true
+  Mark the ⟦`form`⟧(#the-form-element) element as ⟦locked for reset⟧(=locked-for-reset).
 set thisObject.[[raw value]] = givenValue
   Set this element's ⟦raw value⟧(#concept-textarea-raw-value) to the new value.
 set thisObject.[[transformation matrix]] = The2DMatrixOf($a)
@@ -7056,6 +7433,7 @@ anything default $a
 (fragment case)
 Nothing is painted.
 Otherwise, the byte at _position_ is the start of the attribute name.
+The element has no compiled pattern regular expression.
 The list has been cleared up to the last marker.
 There might not be one.
 These substeps mutate the subpaths in _path_ in vivo.

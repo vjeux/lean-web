@@ -1,0 +1,73 @@
+# The words of §4.10.6, §4.10.12 to §4.10.14, §4.10.21 and §4.10.23.
+
+[line]
+set error = NormalizeNewlines(error)
+  Set _error_ to the result of normalizing newlines given _error_.
+set thisObject.[[custom validity error message]] = error
+  Set the custom validity error message to _error_.
+if IsCandidateForConstraintValidation(element) is true and SatisfiesItsConstraints(element) is false then
+  If _element_ is a candidate for constraint validation and does not satisfy its constraints:
+perform FireAnEvent("invalid", element, TheInterface("Event"), Record { [[cancelable]]: true })
+  Fire an event named `invalid` at _element_, with the `cancelable` attribute initialized to true (though canceling has no effect).
+return CheckValiditySteps(element)
+  Run the check validity steps on _element_.
+if report is true then perform ReportTheProblemsWithTheConstraintsOf(« element »)
+  If _report_ is true, then report the problems with the constraints of this element to the user. When reporting the problem with the constraints to the user, the user agent may run the focusing steps for _element_, and may change the scrolling position of the document, or perform some other action that brings _element_ to the user's attention. User agents may report more than one constraint violation, if _element_ suffers from multiple problems at once.
+return ReportValiditySteps(element)
+  Run the report validity steps on _element_.
+if IsCandidateForConstraintValidation(thisObject) is false or SatisfiesItsConstraints(thisObject) is true then return ""
+  If this element is not a candidate for constraint validation or if this element satisfies its constraints, then return the empty string.
+return TheMessageAboutAProblemWith(thisObject)
+  Return a suitably localized message that the user agent would show the user if this were the only form control with a validity constraint problem. If the user agent would not actually show a textual message in such a situation (e.g., it would show a graphical cue instead), then return a suitably localized message that expresses (one or more of) the validity constraint(s) that the control does not satisfy. If the element is a candidate for constraint validation and is suffering from a custom error, then the custom validity error message should be present in the return value.
+let controls = TheSubmittableElementsOf(form)
+  Let _controls_ be a list of all the submittable elements whose form owner is _form_, in tree order.
+for each field in controls
+  For each element _field_ in _controls_, in tree order:
+if IsCandidateForConstraintValidation(field) is false then continue
+  If _field_ is not a candidate for constraint validation, then move on to the next element.
+else if SatisfiesItsConstraints(field) is true then continue
+  Otherwise, if _field_ satisfies its constraints, then move on to the next element.
+if #isEmpty(invalidControls) then return ~positive~
+  If _invalidControls_ is empty, then return a positive result.
+for each field in invalidControls
+  For each element _field_ in _invalidControls_, if any, in tree order:
+return unhandledInvalidControls
+  Return a negative result with the list of elements in the _unhandledInvalidControls_ list.
+let unhandledInvalidControls = StaticallyValidateTheConstraints(form)
+  Statically validate the constraints of _form_, and let _unhandledInvalidControls_ be the list of elements returned if the result was negative.
+if unhandledInvalidControls is ~positive~ then return ~positive~
+  If the result was positive, then return that result.
+perform ReportTheProblemsWithTheConstraintsOf(unhandledInvalidControls)
+  Report the problems with the constraints of at least one of the elements given in _unhandledInvalidControls_ to the user. • User agents may focus one of those elements in the process, by running the focusing steps for that element, and may change the scrolling position of the document, or perform some other action that brings the element to the user's attention. For elements that are form-associated custom elements, user agents should use their validation anchor instead, for the purposes of these actions. • User agents may report more than one constraint violation. • User agents may coalesce related constraint violation reports if appropriate (e.g. if multiple radio buttons in a group are marked as required, only one error need be reported). • If one of the controls is not being rendered (e.g. it has the `hidden` attribute set), then user agents may report a script error.
+return ~negative~
+  Return a negative result.
+if thisObject.[[locked for reset]] is true then return ~unused~
+  If the `form` element is marked as locked for reset, then return.
+set thisObject.[[locked for reset]] = true
+  Mark the `form` element as locked for reset.
+perform ResetAForm(thisObject)
+  Reset the `form` element.
+set thisObject.[[locked for reset]] = false
+  Unmark the `form` element as locked for reset.
+if reset is true then for each element in TheResettableElementsOf(form) do perform TheResetAlgorithm(element)
+  If _reset_ is true, then invoke the reset algorithm of each resettable element whose form owner is _form_.
+return command
+  Return the keyword corresponding to the value of _command_.
+if IsASubmitButton(thisObject) is true then return "submit"
+  If this is a submit button, then return *"submit"*.
+let state = StateOfTheAttribute(thisObject, "type")
+  Let _state_ be this's `type` attribute.
+assert state is not "submit"
+  Assert: _state_ is not in the Submit Button state.
+return state
+  Return the keyword value corresponding to _state_.
+set thisObject.[[default value override]] = TheDefaultValueOfAnOutput(thisObject)
+  Set this's default value override to its default value.
+let command = TheStateOfACommand(AttributeValue(thisObject, "command"))
+  Let _command_ be this's `command` attribute.
+if command is ~Custom~ then return AttributeValue(thisObject, "command")
+  If _command_ is in the Custom state, then return _command_'s value.
+if command is ~Unknown~ then return ""
+  If _command_ is in the Unknown state, then return the empty string.
+if state is ~Auto~ then return "button"
+  If _state_ is in the Auto state, then return *"button"*.

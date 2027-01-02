@@ -1,0 +1,530 @@
+# The members of `select`, `option`, `optgroup` and `datalist` elements (§4.10.7 to §4.10.10), and the collections that they and `form` elements give (§2.6.2.2, §2.6.2.3, §4.10.3).
+
+# The collection of a form's controls and the list of radio buttons (§2.6.2.2).
+
+prose the-htmlformcontrolscollection-interface: The supported property names consist of the non-empty values of all the `id` and `name` attributes of all the elements represented by the collection, in tree order, ignoring later duplicates, with the `id` of an element preceding its `name` if it contributes both, they differ from each other, and neither is the duplicate of an earlier entry.
+
+  operation supported property names of HTMLFormControlsCollection(collection) -- [the-htmlformcontrolscollection-interface/prose-3]
+    return TheIdsAndNamesOf(NodesRepresentedBy(collection))
+
+helper the-htmlformcontrolscollection-interface: “the non-empty values of all the `id` and `name` attributes of all the elements …, in tree order, ignoring later duplicates, with the `id` of an element preceding its `name`”, the same words for both collections
+
+  operation TheIdsAndNamesOf(elements)
+    let names = « »
+    for each element in elements
+      if AttributeValue(element, "id") is not one of (null, "") then perform AddToSet(AttributeValue(element, "id"), names)
+      if AttributeValue(element, "name") is not one of (null, "") then perform AddToSet(AttributeValue(element, "name"), names)
+    return names
+
+clause dom-htmlformcontrolscollection-nameditem: The `namedItem`(_name_) method must act according to the following algorithm:
+
+  operation HTMLFormControlsCollection.namedItem(thisObject, name)
+    if name is "" then return null
+    if #listLength(TheNodesWithTheIdOrName(thisObject, name)) is 1 then return TheNodesWithTheIdOrName(thisObject, name)[0]
+    else if #isEmpty(TheNodesWithTheIdOrName(thisObject, name)) then return null
+    else let list = TheRadioNodeListFor(thisObject, name)
+    return list
+
+helper dom-htmlformcontrolscollection-nameditem: the nodes “in the collection that have either an `id` attribute or a `name` attribute equal to _name_”
+
+  operation TheNodesWithTheIdOrName(collection, name)
+    return all node in NodesRepresentedBy(collection) satisfying (AttributeValue(node, "id") is name or AttributeValue(node, "name") is name)
+
+helper dom-htmlformcontrolscollection-nameditem#4: “create a new `RadioNodeList` object representing a live view of the `HTMLFormControlsCollection` object, further filtered so that the only nodes in the `RadioNodeList` object are those that have either an `id` attribute or a `name` attribute equal to _name_”. Whoever asks twice gets the same object in all three browsers, as DOM lets its lists be
+
+  operation TheRadioNodeListFor(collection, name)
+    return AnEarlierOrANewList(collection.[[root]], "radio node list", « collection, name », closure())
+      return NewCollection(TheInterface("RadioNodeList"), collection.[[root]], closure(node))
+        if TheNodesWithTheIdOrName(collection, name) contains node then return true else return false
+
+clause dom-radionodelist-value: The `value` IDL attribute on the `RadioNodeList` object, on getting, must return the value returned by running the following steps:
+
+  operation get RadioNodeList.value(thisObject)
+    let element = FirstOrNull(all node in NodesRepresentedBy(thisObject) satisfying (IsAnInputInOneOfTheseStates(node, « "radio" ») is true and node.[[checkedness]] is true))
+    if element is null then return ""
+    if AttributeValue(element, "value") is null then return "on"
+    else return AttributeValue(element, "value")
+
+clause the-htmlformcontrolscollection-interface:dom-radionodelist-value-3: On setting, the `value` IDL attribute must run the following steps:
+
+  operation set RadioNodeList.value(thisObject, givenValue)
+    if givenValue is "on" then let element = TheFirstRadioButtonWithTheValue(thisObject, « null, givenValue ») else let element = TheFirstRadioButtonWithTheValue(thisObject, « givenValue »)
+    if element is not null then perform SetTheCheckedness(element, true)
+
+helper the-htmlformcontrolscollection-interface:dom-radionodelist-value-3#1: “the first element in tree order represented by the `RadioNodeList` object that is an `input` element whose `type` attribute is in the Radio Button state and whose `value` content attribute is …, if any. If no such element exists, then instead let _element_ be null.”
+
+  operation TheFirstRadioButtonWithTheValue(list, values)
+    return FirstOrNull(all node in NodesRepresentedBy(list) satisfying (IsAnInputInOneOfTheseStates(node, « "radio" ») is true and values contains AttributeValue(node, "value")))
+
+# The collection of a `select` element's options (§2.6.2.3).
+
+prose dom-htmloptionscollection-length: The `length` getter steps are to return the number of nodes represented by the collection.
+
+  operation get HTMLOptionsCollection.length(thisObject)
+    return #listLength(NodesRepresentedBy(thisObject))
+
+clause the-htmloptionscollection-interface:dom-htmloptionscollection-length-3: The `length` setter steps are:
+
+  operation set HTMLOptionsCollection.length(thisObject, givenValue): normal | throw
+    let current = #listLength(NodesRepresentedBy(thisObject))
+    if givenValue > current then
+      if givenValue > 100000 then return ~unused~
+      let n = givenValue - current
+      perform ? AppendNewOptionElements(thisObject.[[root]], n)
+    if givenValue < current then
+      let n = current - givenValue
+      for each node in #drop(NodesRepresentedBy(thisObject), current - n) do perform Remove(node)
+
+clause append-new-option-elements: To append new option elements to a `select` element _select_ given a non-negative integer _count_:
+
+  operation AppendNewOptionElements(select, count): normal | throw
+    let fragment = CreateADocumentFragment(select.[[node document]])
+    for each i in #integersFromTo(1, count) do perform ? AppendNode(CreateAnElement(select.[[node document]], "option", "http://www.w3.org/1999/xhtml"), fragment)
+    perform ? AppendNode(fragment, select)
+
+prose the-htmloptionscollection-interface: The supported property names consist of the non-empty values of all the `id` and `name` attributes of all the elements represented by the collection, in tree order, ignoring later duplicates, with the `id` of an element preceding its `name` if it contributes both, they differ from each other, and neither is the duplicate of an earlier entry.
+
+  operation supported property names of HTMLOptionsCollection(collection) -- [the-htmloptionscollection-interface/prose-3]
+    return TheIdsAndNamesOf(NodesRepresentedBy(collection))
+
+clause dom-htmloptionscollection-setter: To set the value of a new indexed property or set the value of an existing indexed property for an `HTMLOptionsCollection` _collection_, given a property index _index_ and a new value _value_:
+
+  operation SetAnIndexedPropertyOfOptions(collection, index, value): normal | throw
+    if value is null then perform RemoveAnOption(collection, index); return ~unused~
+    let length = #listLength(NodesRepresentedBy(collection))
+    let delta = index - length
+    if delta > 0 then perform ? AppendNewOptionElements(collection.[[root]], delta)
+    if delta >= 0 then perform ? AppendNode(value, collection.[[root]]) else perform ? ReplaceInDom(NodesRepresentedBy(collection)[index], value, NodesRepresentedBy(collection)[index].[[parent]])
+
+helper dom-htmloptionscollection-setter: “To set the value of a new indexed property or set the value of an existing indexed property”: this is the new one
+
+  operation set the value of a new indexed property of HTMLOptionsCollection(thisObject, index, value): normal | throw
+    perform ? SetAnIndexedPropertyOfOptions(thisObject, index, value)
+
+helper dom-htmloptionscollection-setter: “To set the value of a new indexed property or set the value of an existing indexed property”: this is the one that exists
+
+  operation set the value of an existing indexed property of HTMLOptionsCollection(thisObject, index, value): normal | throw
+    perform ? SetAnIndexedPropertyOfOptions(thisObject, index, value)
+
+clause dom-htmloptionscollection-add: The `add`(_element_, _before_) method steps are:
+
+  operation HTMLOptionsCollection.add(thisObject, element, before): normal | throw
+    if IsAncestor(element, thisObject.[[root]]) is true then return ThrowCompletion(NewDOMException("HierarchyRequestError"))
+    if before is an Object with slot [[Element]] and IsDescendant(before, thisObject.[[root]]) is false then return ThrowCompletion(NewDOMException("NotFoundError"))
+    if element is before then return ~unused~
+    let reference = null
+    in one step
+      if before is an Object with slot [[Node]] then set reference = before
+      else if before is an integer and 0 <= before and before < #listLength(NodesRepresentedBy(thisObject)) then set reference = NodesRepresentedBy(thisObject)[before]
+    if reference is not null then let parent = reference.[[parent]] else let parent = thisObject.[[root]]
+    perform ? PreInsert(element, parent, reference)
+
+clause dom-htmloptionscollection-remove: The `remove`(_index_) method steps are to
+
+  operation HTMLOptionsCollection.remove(thisObject, index)
+    perform RemoveAnOption(thisObject, index)
+
+clause htmloptionscollection-remove-an-option: To remove an option from an `HTMLOptionsCollection` _collection_ given an integer _index_:
+
+  operation RemoveAnOption(collection, index)
+    if #isEmpty(NodesRepresentedBy(collection)) then return ~unused~
+    if not (0 <= index and index < #listLength(NodesRepresentedBy(collection))) then return ~unused~
+    let element = NodesRepresentedBy(collection)[index]
+    perform Remove(element)
+
+prose dom-htmloptionscollection-selectedindex: The `selectedIndex` getter steps are to return the selected index of the `select` element on which this is rooted.
+
+  operation get HTMLOptionsCollection.selectedIndex(thisObject)
+    return TheSelectedIndexOf(thisObject.[[root]])
+
+helper dom-htmloptionscollection-selectedindex: “The `selectedIndex` setter steps are to set the selected index of the `select` element on which this is rooted to the given value.”
+
+  operation set HTMLOptionsCollection.selectedIndex(thisObject, givenValue) -- [the-htmloptionscollection-interface/prose-4]
+    perform SetTheSelectedIndex(thisObject.[[root]], givenValue)
+
+# A `select` element (§4.10.7).
+
+prose dom-select-type: The `type` IDL attribute, on getting, must return the string *"select-one"* if the `multiple` attribute is absent, and the string *"select-multiple"* if the `multiple` attribute is present.
+
+  operation get HTMLSelectElement.type(thisObject)
+    if HasContentAttribute(thisObject, "multiple") is true then return "select-multiple" else return "select-one"
+
+prose dom-select-options: The `options` IDL attribute must return an `HTMLOptionsCollection` rooted at the `select` node, whose filter matches the elements in the list of options.
+
+  operation get HTMLSelectElement.options(thisObject)
+    return TheOptionsCollectionOf(thisObject)
+
+helper dom-select-options: “an `HTMLOptionsCollection` rooted at the `select` node, whose filter matches the elements in the list of options”, the same one each time, as DOM lets its lists be and as the three browsers do it
+
+  operation TheOptionsCollectionOf(select)
+    return AnEarlierOrANewList(select, "options", « », closure())
+      return NewCollection(TheInterface("HTMLOptionsCollection"), select, closure(node))
+        if TheListOfOptions(select) contains node then return true else return false
+
+helper the-select-element: “The `options` collection is also mirrored on the `HTMLSelectElement` object. The supported property indices at any instant are the indices supported by the object returned by the `options` attribute at that instant.”
+
+  operation supported property indices of HTMLSelectElement(thisObject) -- [the-select-element/prose-30]
+    return algorithm "supported property indices of HTMLCollection".(TheOptionsCollectionOf(thisObject))
+
+prose dom-select-length: The `length` IDL attribute must return the number of nodes represented by the `options` collection.
+
+  operation get HTMLSelectElement.length(thisObject)
+    return #listLength(NodesRepresentedBy(TheOptionsCollectionOf(thisObject)))
+
+helper dom-select-length: “On setting, it must act like the attribute of the same name on the `options` collection.”
+
+  operation set HTMLSelectElement.length(thisObject, givenValue): normal | throw -- [dom-select-length]
+    return ? algorithm "set HTMLOptionsCollection.length".(TheOptionsCollectionOf(thisObject), givenValue)
+
+prose dom-select-item: The `item`(_index_) method must return the value returned by the method of the same name on the `options` collection, when invoked with the same argument.
+
+  operation HTMLSelectElement.item(thisObject, index)
+    return ! algorithm "HTMLCollection.item".(TheOptionsCollectionOf(thisObject), index)
+
+prose dom-select-nameditem: The `namedItem`(_name_) method must return the value returned by the method of the same name on the `options` collection, when invoked with the same argument.
+
+  operation HTMLSelectElement.namedItem(thisObject, name)
+    return ! algorithm "HTMLCollection.namedItem".(TheOptionsCollectionOf(thisObject), name)
+
+prose the-select-element: When the user agent is to set the value of a new indexed property or set the value of an existing indexed property for a `select` element, it must instead run the corresponding algorithm on the `select` element's `options` collection.
+
+  operation set the value of a new indexed property of HTMLSelectElement(thisObject, index, value): normal | throw -- [the-select-element/requirement-7]
+    perform ? SetAnIndexedPropertyOfOptions(TheOptionsCollectionOf(thisObject), index, value)
+
+helper the-select-element: “or set the value of an existing indexed property for a `select` element”
+
+  operation set the value of an existing indexed property of HTMLSelectElement(thisObject, index, value): normal | throw
+    perform ? SetAnIndexedPropertyOfOptions(TheOptionsCollectionOf(thisObject), index, value)
+
+prose dom-select-add: Similarly, the `add`(_element_, _before_) method must act like its namesake method on that same `options` collection.
+
+  operation HTMLSelectElement.add(thisObject, element, before): normal | throw
+    return ? algorithm "HTMLOptionsCollection.add".(TheOptionsCollectionOf(thisObject), element, before)
+
+prose dom-select-remove: The `remove()` method must act like its namesake method on that same `options` collection when it has arguments, and like its namesake method on the `ChildNode` interface implemented by the `HTMLSelectElement` ancestor interface `Element` when it has no arguments.
+
+  operation HTMLSelectElement.remove(thisObject, optional index)
+    if index is present then perform RemoveAnOption(TheOptionsCollectionOf(thisObject), index)
+    else if thisObject.[[parent]] is not null then perform Remove(thisObject)
+
+prose dom-select-selectedoptions: The `selectedOptions` IDL attribute must return an `HTMLCollection` rooted at the `select` node, whose filter matches the elements in the list of options that have their selectedness set to true.
+
+  operation get HTMLSelectElement.selectedOptions(thisObject)
+    return TheSelectedOptionsCollectionOf(thisObject)
+
+helper dom-select-selectedoptions: “an `HTMLCollection` rooted at the `select` node, whose filter matches the elements in the list of options that have their selectedness set to true”, the same one each time
+
+  operation TheSelectedOptionsCollectionOf(select)
+    return AnEarlierOrANewList(select, "selected options", « », closure())
+      return NewCollection(TheInterface("HTMLCollection"), select, closure(node))
+        if TheSelectedOptions(select) contains node then return true else return false
+
+prose select-selected-index: A `select` element's selected index is the index of the first `option` element in its list of options in tree order that has its selectedness set to true. If there isn't one, then it is −1.
+
+  operation TheSelectedIndexOf(select)
+    let options = TheListOfOptions(select)
+    for each i in #integersFromTo(0, #listLength(options) - 1)
+      if options[i].[[selectedness]] is true then return i
+    return -1
+
+prose dom-select-selectedindex: The `selectedIndex` getter steps are to return this's selected index.
+
+  operation get HTMLSelectElement.selectedIndex(thisObject)
+    return TheSelectedIndexOf(thisObject)
+
+helper dom-select-selectedindex: “The `selectedIndex` setter steps are to set the selected index of this to the given value.”
+
+  operation set HTMLSelectElement.selectedIndex(thisObject, givenValue) -- [the-select-element/prose-31]
+    perform SetTheSelectedIndex(thisObject, givenValue)
+
+clause set-the-selected-index: To set the selected index of a `select` element _select_ to a value _value_:
+
+  operation SetTheSelectedIndex(select, value)
+    let firstMatchingOption = null
+    for each option in TheListOfOptions(select)
+      set option.[[selectedness]] = false
+      if firstMatchingOption is null and TheIndexOfAnOption(option) is value then set firstMatchingOption = option
+    if firstMatchingOption is not null then set firstMatchingOption.[[selectedness]] = true; set firstMatchingOption.[[dirtiness]] = true
+    perform UpdateASelectsSelectedcontent(select)
+
+prose dom-select-value: The `value` getter steps are to return the value of the first `option` element in this's list of options in tree order that has its selectedness set to true, if any. If there isn't one, then return the empty string.
+
+  operation get HTMLSelectElement.value(thisObject)
+    let option = FirstOrNull(TheSelectedOptions(thisObject))
+    if option is null then return "" else return TheValueOfAnOption(option)
+
+clause the-select-element:dom-select-value-2: The `value` setter steps are:
+
+  operation set HTMLSelectElement.value(thisObject, givenValue)
+    let firstMatchingOption = null
+    for each option in TheListOfOptions(thisObject)
+      set option.[[selectedness]] = false
+      if firstMatchingOption is null and TheValueOfAnOption(option) is givenValue then set firstMatchingOption = option
+    if firstMatchingOption is not null then set firstMatchingOption.[[selectedness]] = true; set firstMatchingOption.[[dirtiness]] = true
+    perform UpdateASelectsSelectedcontent(thisObject)
+
+clause send-select-update-notifications: To send `select` update notifications for a `select` element _element_, queue an element task on the user interaction task source given _element_ to run these steps:
+
+  operation SelectUpdateNotifications(element)
+    set element.[[user validity]] = true
+    perform UpdateASelectsSelectedcontent(element)
+    perform CloneSelectedOptionIntoSelectButton(element)
+    perform FireAnEvent("input", element, TheInterface("Event"), Record { [[bubbles]]: true, [[composed]]: true })
+    perform FireAnEvent("change", element, TheInterface("Event"), Record { [[bubbles]]: true })
+
+helper send-select-update-notifications: “queue an element task on the user interaction task source given _element_ to run these steps”
+
+  operation SendSelectUpdateNotifications(element)
+    perform QueueAnElementTask(~user interaction task source~, element, steps(perform SelectUpdateNotifications(element)))
+
+clause clone-selected-option-into-select-button: To clone selected `option` into `select` button, given a `select` element _select_:
+
+  operation CloneSelectedOptionIntoSelectButton(select)
+    let option = FirstOrNull(TheSelectedOptions(select))
+    let text = ""
+    if option is not null then set text = TheLabelOfAnOption(option)
+    set select.[[select fallback button text]] = text
+
+helper select-fallback-button-text: the text that a `select` shows, which its rendering (§15.5.16) alone reads
+
+  fields HTMLSelectElement
+    [[select fallback button text]]: String default ""
+
+prose the-select-element: Upon this request being conveyed to the user agent, and before the relevant user interaction event is queued (e.g. before the `click` event), the user agent must set the selectedness of that `option` element to false, set its dirtiness to true, and then send `select` update notifications.
+
+  operation TheUserUnselectsAnOption(select, option) -- [the-select-element/requirement-6]
+    set option.[[selectedness]] = false
+    set option.[[dirtiness]] = true
+    perform SendSelectUpdateNotifications(select)
+
+prose concept-select-toggle: Upon such an element being toggled (either through a click, or through a menu command, or any other mechanism), and before the relevant user interaction event is queued (e.g. before a related `click` event), the selectedness of the `option` element must be changed (from true to false or false to true), the dirtiness of the element must be set to true, and the user agent must send `select` update notifications.
+
+  operation TheUserTogglesAnOption(select, option)
+    if option.[[selectedness]] is true then set option.[[selectedness]] = false else set option.[[selectedness]] = true
+    set option.[[dirtiness]] = true
+    perform SendSelectUpdateNotifications(select)
+
+prose ask-for-a-reset: If an `option` element in the list of options asks for a reset, then run that `select` element's selectedness setting algorithm.
+
+  operation AskForAReset(option)
+    let select = TheNearestAncestorSelect(option)
+    if select is not null then perform SelectednessSettingAlgorithm(select)
+
+# A `datalist` element (§4.10.8).
+
+prose dom-datalist-options: The `options` IDL attribute must return an `HTMLCollection` rooted at the `datalist` node, whose filter matches `option` elements.
+
+  operation get HTMLDataListElement.options(thisObject)
+    return TheOptionsOfADatalist(thisObject)
+
+helper dom-datalist-options: “an `HTMLCollection` rooted at the `datalist` node, whose filter matches `option` elements”, the same one each time
+
+  operation TheOptionsOfADatalist(datalist)
+    return AnEarlierOrANewList(datalist, "options", « », closure())
+      return NewCollection(TheInterface("HTMLCollection"), datalist, closure(node))
+        return IsAnHTMLElementNamed(node, "option")
+
+# An `optgroup` element (§4.10.9).
+
+clause concept-optgroup-label: To get an `optgroup` element's label, given an `optgroup` _optgroup_:
+
+  operation TheLabelOfAnOptgroup(optgroup)
+    if TheFirstChildNamed(optgroup, "legend") is not null then return StripAndCollapseASCIIWhitespace(DescendantTextContent(TheFirstChildNamed(optgroup, "legend")))
+    else return AttributeValue(optgroup, "label")
+
+helper concept-optgroup-label: “the first `legend` element child”
+
+  operation TheFirstChildNamed(element, name)
+    for each child in element.[[children]]
+      if IsAnHTMLElementNamed(child, name) is true then return child
+    return null
+
+# An `option` element (§4.10.10).
+
+clause collect-option-text: To collect option text, given an `option` element _option_ and a boolean _includeAltText_:
+
+  operation CollectOptionText(option, includeAltText)
+    let text = ""
+    for each descendant in TheDescendantsThatAreNotSkipped(option, includeAltText)
+      if IsAnHTMLElementNamed(descendant, "script") is true or IsAnSVGElementNamed(descendant, "script") is true then continue
+      if descendant is an Object with slot [[Text]] then set text = ConcatenationOf(« text, descendant.[[data]] »)
+      if IsAnHTMLElementNamed(descendant, "img") is true and includeAltText is true then
+        if AttributeValue(descendant, "alt") is not one of (null, "") then set text = ConcatenationOf(« text, " ", AttributeValue(descendant, "alt"), " " »)
+        continue
+    return StripAndCollapseASCIIWhitespace(text)
+
+helper collect-option-text#2: “For each descendant _descendant_ of _option_ in tree order”, where a step can “continue skipping all descendants of _descendant_”: without those of a `script`, and of an `img` where its text counts
+
+  operation TheDescendantsThatAreNotSkipped(option, includeAltText)
+    return all node in Descendants(option) satisfying (IsInsideOfAScriptOrAnImage(node, option, includeAltText) is false)
+
+helper collect-option-text#2: whether a node has such an element between itself and the `option`
+
+  operation IsInsideOfAScriptOrAnImage(node, option, includeAltText)
+    set node = node.[[parent]]
+    while node is not option
+      if IsAnHTMLElementNamed(node, "script") is true or IsAnSVGElementNamed(node, "script") is true then return true
+      if includeAltText is true and IsAnHTMLElementNamed(node, "img") is true then return true
+      set node = node.[[parent]]
+    return false
+
+prose concept-option-label: The label of an `option` element is the value of the `label` content attribute, if there is one and its value is not the empty string, or, otherwise, the value of the element's `text` IDL attribute.
+
+  operation TheLabelOfAnOption(option)
+    if AttributeValue(option, "label") is not one of (null, "") then return AttributeValue(option, "label")
+    return CollectOptionText(option, false)
+
+prose concept-option-index: An `option` element's index is the number of `option` elements that are in the same list of options but that come before it in tree order. If the `option` element is not in a list of options, then the `option` element's index is zero.
+
+  operation TheIndexOfAnOption(option)
+    let select = TheNearestAncestorSelect(option)
+    if select is null then return 0
+    let options = TheListOfOptions(select)
+    for each i in #integersFromTo(0, #listLength(options) - 1)
+      if options[i] is option then return i
+    return 0
+
+prose dom-option-value: The `value` getter steps are to return this's value.
+
+  operation get HTMLOptionElement.value(thisObject)
+    return TheValueOfAnOption(thisObject)
+
+clause dom-option-label: The `label` getter steps are:
+
+  operation get HTMLOptionElement.label(thisObject)
+    let attribute = AttributeWith(thisObject, null, "label")
+    if attribute is null then return TheLabelOfAnOption(thisObject)
+    return attribute.[[value]]
+
+prose dom-option-selected: The `selected` IDL attribute, on getting, must return true if the element's selectedness is true, and false otherwise.
+
+  operation get HTMLOptionElement.selected(thisObject)
+    return thisObject.[[selectedness]]
+
+helper dom-option-selected: “On setting, it must set the element's selectedness to the new value, set its dirtiness to true, and then cause the element to ask for a reset.” One that is selected takes it from the others of a `select` without `multiple`, “whenever an `option` element in the `select` element's list of options has its selectedness set to true”
+
+  operation set HTMLOptionElement.selected(thisObject, givenValue) -- [dom-option-selected, the-select-element/requirement-5]
+    set thisObject.[[selectedness]] = givenValue
+    set thisObject.[[dirtiness]] = true
+    let select = TheNearestAncestorSelect(thisObject)
+    if givenValue is true and select is not null and HasContentAttribute(select, "multiple") is false then
+      for each option in TheSelectedOptions(select)
+        if option is not thisObject then set option.[[selectedness]] = false
+    perform AskForAReset(thisObject)
+
+prose dom-option-index: The `index` IDL attribute must return the element's index.
+
+  operation get HTMLOptionElement.index(thisObject)
+    return TheIndexOfAnOption(thisObject)
+
+prose dom-option-text: The `text` getter steps are to return the result of collect option text given this and false.
+
+  operation get HTMLOptionElement.text(thisObject)
+    return CollectOptionText(thisObject, false)
+
+helper dom-option-text: “The `text` setter steps are to string replace all with the given value within this.”
+
+  operation set HTMLOptionElement.text(thisObject, givenValue) -- [the-option-element/prose-30]
+    perform StringReplaceAll(givenValue, thisObject)
+
+clause dom-option-form: The `form` getter steps are:
+
+  operation get HTMLOptionElement.form(thisObject)
+    let select = TheNearestAncestorSelect(thisObject)
+    if select is null then return null
+    return select.[[form owner]]
+
+# The controls of a form (§4.10.3).
+
+prose dom-form-elements: The `elements` IDL attribute must return an `HTMLFormControlsCollection` rooted at the `form` element's root, whose filter matches listed elements whose form owner is the `form` element, with the exception of `input` elements whose `type` attribute is in the Image Button state, which must, for historical reasons, be excluded from this particular collection.
+
+  operation get HTMLFormElement.elements(thisObject)
+    return TheElementsCollectionOf(thisObject)
+
+helper dom-form-elements: “an `HTMLFormControlsCollection` rooted at the `form` element's root, whose filter matches listed elements whose form owner is the `form` element”, the same one each time for the same root
+
+  operation TheElementsCollectionOf(form)
+    return AnEarlierOrANewList(Root(form), "form elements", « form », closure())
+      return NewCollection(TheInterface("HTMLFormControlsCollection"), Root(form), closure(node))
+        return IsAnElementOfTheForm(node, form)
+
+helper dom-form-elements: “listed elements whose form owner is the `form` element, with the exception of `input` elements whose `type` attribute is in the Image Button state”
+
+  operation IsAnElementOfTheForm(node, form)
+    if IsAListedElement(node) is true and IsTheFormOwnerOf(form, node) is true and IsAnInputInOneOfTheseStates(node, « "image" ») is false then return true else return false
+
+prose dom-form-length: The `length` IDL attribute must return the number of nodes represented by the `elements` collection.
+
+  operation get HTMLFormElement.length(thisObject)
+    return #listLength(NodesRepresentedBy(TheElementsCollectionOf(thisObject)))
+
+prose the-form-element: The supported property indices at any instant are the indices supported by the object returned by the `elements` attribute at that instant.
+
+  operation supported property indices of HTMLFormElement(thisObject)
+    return algorithm "supported property indices of HTMLCollection".(TheElementsCollectionOf(thisObject))
+
+prose dom-fieldset-type: The `type` IDL attribute must return the string *"fieldset"*.
+
+  operation get HTMLFieldSetElement.type(thisObject)
+    return "fieldset"
+
+prose dom-fieldset-elements: The `elements` IDL attribute must return an `HTMLCollection` rooted at the `fieldset` element, whose filter matches listed elements.
+
+  operation get HTMLFieldSetElement.elements(thisObject)
+    return TheElementsOfAFieldset(thisObject)
+
+helper dom-fieldset-elements: “an `HTMLCollection` rooted at the `fieldset` element, whose filter matches listed elements”, the same one each time, and without the `fieldset` itself, as in all browsers (docs/spec-issues/a-fieldset-in-its-own-elements.md)
+
+  operation TheElementsOfAFieldset(fieldset)
+    return AnEarlierOrANewList(fieldset, "fieldset elements", « », closure())
+      return NewCollection(TheInterface("HTMLCollection"), fieldset, closure(node))
+        if node is fieldset then return false else return IsAListedElement(node)
+
+prose dom-legend-form: If the `legend` has a `fieldset` element as its parent, then the `form` IDL attribute must return the same value as the `form` IDL attribute on that `fieldset` element. Otherwise, it must return null.
+
+  operation get HTMLLegendElement.form(thisObject)
+    let parent = thisObject.[[parent]]
+    if parent is not null and IsAnHTMLElementNamed(parent, "fieldset") is true then return parent.[[form owner]] else return null
+
+# The functions that make an element with `new` (§4.8.4.1, §4.8.9, §4.10.10). Web IDL makes the object, and gives it to these steps.
+
+clause dom-option: A legacy factory function is provided for creating `HTMLOptionElement` objects (in addition to the factory methods from DOM such as `createElement()`): `Option`(_text_, _value_, _defaultSelected_, _selected_). When invoked, the legacy factory function must perform the following steps:
+
+  operation ANewOption(thisObject, text, optional value, defaultSelected, selected): normal | throw
+    let document = #currentRealm().[[GlobalObject]].[[associated Document]]
+    let option = CreateAnElement(document, "option", "http://www.w3.org/1999/xhtml")
+    if text is not "" then perform ? AppendNode(CreateATextNode(option.[[node document]], text), option)
+    if value is present then perform SetAnAttributeValue(option, "value", value)
+    if defaultSelected is true then perform SetAnAttributeValue(option, "selected", "")
+    if selected is true then set option.[[selectedness]] = true else set option.[[selectedness]] = false
+    return option
+
+clause dom-image: A legacy factory function is provided for creating `HTMLImageElement` objects (in addition to the factory methods from DOM such as `createElement()`): `Image`(_width_, _height_). When invoked, the legacy factory function must perform the following steps:
+
+  operation ANewImage(thisObject, optional width, optional height)
+    let document = #currentRealm().[[GlobalObject]].[[associated Document]]
+    let img = CreateAnElement(document, "img", "http://www.w3.org/1999/xhtml")
+    if width is present then perform SetAnAttributeValue(img, "width", ! ToString(#toNumber(width)))
+    if height is present then perform SetAnAttributeValue(img, "height", ! ToString(#toNumber(height)))
+    return img
+
+clause dom-audio: A legacy factory function is provided for creating `HTMLAudioElement` objects (in addition to the factory methods from DOM such as `createElement()`): `Audio`(_src_). When invoked, the legacy factory function must perform the following steps:
+
+  operation ANewAudio(thisObject, optional src)
+    let document = #currentRealm().[[GlobalObject]].[[associated Document]]
+    let audio = CreateAnElement(document, "audio", "http://www.w3.org/1999/xhtml")
+    perform SetAnAttributeValue(audio, "preload", "auto")
+    if src is present then perform SetAnAttributeValue(audio, "src", src)
+    return audio
+
+helper dom-option#2: the object that Web IDL has made for `new`, as the element of this name (docs/spec-issues/objects-of-factory-functions.md): what `CreateAnElementInternal` of DOM sets in a new one
+
+  operation TheObjectAsAnElement(object, document, localName)
+    set object.[[node document]] = document
+    set object.[[namespace]] = "http://www.w3.org/1999/xhtml"
+    set object.[[local name]] = localName
+    set object.[[custom element registry]] = LookUpACustomElementRegistry(document)
+    set object.[[custom element state]] = "uncustomized"
+    set object.[[custom element definition]] = null
+    set object.[[is value]] = null
+    return object

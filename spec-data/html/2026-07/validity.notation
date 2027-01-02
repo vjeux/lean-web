@@ -1,0 +1,547 @@
+# Whether a control satisfies its constraints, and the members that say so (§4.10.21); `output`, `progress` and `meter` elements (§4.10.12 to §4.10.14); what a `button` is (§4.10.6); resetting a form (§4.10.23).
+
+# The state of a control (§4.10.21.1).
+
+prose custom-validity-error-message: Initially, an element must have its custom validity error message set to the empty string.
+
+  fields HTMLElement
+    [[custom validity error message]]: String default ""
+
+prose custom-validity-error-message: When its value is not the empty string, the element is suffering from a custom error.
+
+  operation IsSufferingFromACustomError(element) -- [suffering-from-a-custom-error]
+    if element.[[custom validity error message]] is "" then return false else return true
+
+helper suffering-from-being-too-long: “When a control has a value that is too long for the form control `maxlength` attribute.”, and “When a control has a value that is too short for the form control `minlength` attribute.”: only what the user has written counts (§4.10.18.3, §4.10.18.4), “its value was last changed by a user edit (as opposed to a change made by a script)”
+
+  operation HasALengthThatTheUserGaveIt(element)
+    if IsAnHTMLElementNamed(element, "textarea") is false and DoesItApply(element, "maxlength") is false then return false
+    if element is not an Object with slot [[HTMLInputElement]] and element is not an Object with slot [[HTMLTextAreaElement]] then return false
+    if element.[[dirty value flag]] is true and element.[[its value is a user edit]] is true then return true else return false
+
+helper limiting-user-input-length:-the-maxlength-attribute: “its value was last changed by a user edit (as opposed to a change made by a script)”
+
+  fields HTMLInputElement
+    [[its value is a user edit]]: Boolean default false
+
+helper limiting-user-input-length:-the-maxlength-attribute: the same of a `textarea`
+
+  fields HTMLTextAreaElement
+    [[its value is a user edit]]: Boolean default false
+
+prose limiting-user-input-length:-the-maxlength-attribute: Constraint validation: If an element has a maximum allowed value length, its dirty value flag is true, its value was last changed by a user edit (as opposed to a change made by a script), and the length of the element's API value is greater than the element's maximum allowed value length, then the element is suffering from being too long.
+
+  operation IsSufferingFromBeingTooLong(element) -- [suffering-from-being-too-long]
+    let limit = TheAllowedLength(element, "maxlength")
+    if limit is ~none~ or HasALengthThatTheUserGaveIt(element) is false then return false
+    if #stringLength(TheAPIValueOf(element)) > limit then return true else return false
+
+prose setting-minimum-input-length-requirements:-the-minlength-attribute: Constraint validation: If an element has a minimum allowed value length, its dirty value flag is true, its value was last changed by a user edit (as opposed to a change made by a script), its value is not the empty string, and the length of the element's API value is less than the element's minimum allowed value length, then the element is suffering from being too short.
+
+  operation IsSufferingFromBeingTooShort(element) -- [suffering-from-being-too-short]
+    let limit = TheAllowedLength(element, "minlength")
+    if limit is ~none~ or HasALengthThatTheUserGaveIt(element) is false or TheAPIValueOf(element) is "" then return false
+    if #stringLength(TheAPIValueOf(element)) < limit then return true else return false
+
+helper limiting-user-input-length:-the-maxlength-attribute: “If an element has its form control `maxlength` attribute specified, the attribute's value must be a valid non-negative integer. If the attribute is specified and applying the rules for parsing non-negative integers to its value results in a number, then that number is the element's maximum allowed value length.”, and the same of `minlength`
+
+  operation TheAllowedLength(element, name)
+    if AttributeValue(element, name) is null or DoesItApply(element, name) is false then return ~none~
+    let length = RulesForParsingNonNegativeIntegers(AttributeValue(element, name))
+    if length is ~error~ then return ~none~ else return length
+
+
+helper suffering-from-bad-input: “When a control has incomplete input and the user agent does not think the user ought to be able to submit the form in its current state.” What a user has written and what gives no value is not kept here
+
+  fields HTMLInputElement
+    [[what the user has written is no value]]: Boolean default false
+
+helper suffering-from-bad-input: “When a control has incomplete input”: an `input` in which somebody has written what stands for no value (§4.10.5.1.4 to §4.10.5.1.14)
+
+  operation IsSufferingFromBadInput(element)
+    if element is an Object with slot [[HTMLInputElement]] then return element.[[what the user has written is no value]] else return false
+
+# The members (§4.10.21.3).
+
+prose dom-cva-willvalidate: The `willValidate` attribute's getter must return true, if this element is a candidate for constraint validation, and false otherwise (i.e., false if any conditions are barring it from constraint validation).
+
+  operation get HTMLButtonElement.willValidate(thisObject)
+    where also("HTMLFieldSetElement")
+    where also("HTMLInputElement")
+    where also("HTMLObjectElement")
+    where also("HTMLOutputElement")
+    where also("HTMLSelectElement")
+    where also("HTMLTextAreaElement")
+    return IsCandidateForConstraintValidation(thisObject)
+
+prose dom-elementinternals-willvalidate: The `willValidate` attribute of `ElementInternals` interface, on getting, must throw a *"NotSupportedError"* `DOMException` if the target element is not a form-associated custom element. Otherwise, it must return true if the target element is a candidate for constraint validation, and false otherwise.
+
+  operation get ElementInternals.willValidate(thisObject): normal | throw
+    if IsFormAssociatedCustomElement(thisObject.[[target element]]) is false then return ThrowCompletion(NewDOMException("NotSupportedError"))
+    return IsCandidateForConstraintValidation(thisObject.[[target element]])
+
+clause dom-cva-setcustomvalidity: The `setCustomValidity`(_error_) method steps are:
+
+  operation HTMLButtonElement.setCustomValidity(thisObject, error)
+    where also("HTMLFieldSetElement")
+    where also("HTMLInputElement")
+    where also("HTMLObjectElement")
+    where also("HTMLOutputElement")
+    where also("HTMLSelectElement")
+    where also("HTMLTextAreaElement")
+    set error = NormalizeNewlines(error)
+    set thisObject.[[custom validity error message]] = error
+
+prose dom-cva-validity: The `validity` attribute's getter must return a `ValidityState` object that represents the validity states of this element. This object is live.
+
+  operation get HTMLButtonElement.validity(thisObject)
+    where also("HTMLFieldSetElement")
+    where also("HTMLInputElement")
+    where also("HTMLObjectElement")
+    where also("HTMLOutputElement")
+    where also("HTMLSelectElement")
+    where also("HTMLTextAreaElement")
+    return TheValidityStateOf(thisObject)
+
+prose dom-elementinternals-validity: The `validity` attribute of `ElementInternals` interface, on getting, must throw a *"NotSupportedError"* `DOMException` if the target element is not a form-associated custom element. Otherwise, it must return a `ValidityState` object that represents the validity states of the target element. This object is live.
+
+  operation get ElementInternals.validity(thisObject): normal | throw
+    if IsFormAssociatedCustomElement(thisObject.[[target element]]) is false then return ThrowCompletion(NewDOMException("NotSupportedError"))
+    return TheValidityStateOf(thisObject.[[target element]])
+
+helper dom-cva-validity: the object is made when somebody asks the first time, and is the same one from then on, as in all three browsers
+
+  operation TheValidityStateOf(element)
+    if element.[[validity state]] is null then
+      let state = ! CreateAPlatformObject(TheInterface("ValidityState"), element.[[Realm]], undefined)
+      set state.[[element]] = element
+      set element.[[validity state]] = state
+    return element.[[validity state]]
+
+helper dom-cva-validity: the object that an element has given
+
+  fields HTMLElement
+    [[validity state]]: (null | Object with slot [[ValidityState]]) default null
+
+helper dom-cva-validity: the element whose “validity states” an object represents
+
+  fields ValidityState
+    [[element]]: Object with slot [[HTMLElement]]
+
+helper form-associated-custom-elements: “Each form-associated custom element has validity flags named `valueMissing`, `typeMismatch`, `patternMismatch`, `tooLong`, `tooShort`, `rangeUnderflow`, `rangeOverflow`, `stepMismatch`, and `customError`. They are false initially”: the map has those that somebody has set
+
+  fields HTMLElement
+    [[validity flags]]: ordered map default MapOf()
+
+prose the-constraint-validation-api: A `ValidityState` object has the following attributes. On getting, they must return true if the corresponding condition given in the following list is true, and false otherwise.
+
+  operation IsInTheState(element, condition) -- [the-constraint-validation-api/requirement-1]
+    if IsFormAssociatedCustomElement(element) is true and condition is not "customError" then
+      if MapHas(element.[[validity flags]], condition) is true then return element.[[validity flags]][condition] else return false
+    if condition is "valueMissing" then return IsSufferingFromBeingMissing(element) -- [the-constraint-validation-api/prose-1]
+    if condition is "typeMismatch" then return IsSufferingFromATypeMismatch(element) -- [the-constraint-validation-api/prose-2]
+    if condition is "patternMismatch" then return IsAnInputThat("pattern", element) -- [the-constraint-validation-api/prose-3]
+    if condition is "tooLong" then return IsSufferingFromBeingTooLong(element) -- [the-constraint-validation-api/prose-4]
+    if condition is "tooShort" then return IsSufferingFromBeingTooShort(element) -- [the-constraint-validation-api/prose-5]
+    if condition is "rangeUnderflow" then return IsAnInputThat("underflow", element) -- [the-constraint-validation-api/prose-6]
+    if condition is "rangeOverflow" then return IsAnInputThat("overflow", element) -- [the-constraint-validation-api/prose-7]
+    if condition is "stepMismatch" then return IsAnInputThat("step", element) -- [the-constraint-validation-api/prose-8]
+    if condition is "badInput" then return IsSufferingFromBadInput(element) -- [the-constraint-validation-api/prose-9]
+    assert condition is "customError"
+    return IsSufferingFromACustomError(element) -- [the-constraint-validation-api/prose-10]
+
+helper the-constraint-validation-api: the four conditions that only an `input` element can be in
+
+  operation IsAnInputThat(kind, element)
+    if IsAnHTMLElementNamed(element, "input") is false then return false
+    if kind is "pattern" then return IsSufferingFromAPatternMismatch(element)
+    if kind is "step" then return IsSufferingFromAStepMismatch(element)
+    if HasRangeLimitations(element) is false then return false
+    if kind is "underflow" then return IsSufferingFromAnUnderflow(element) else return IsSufferingFromAnOverflow(element)
+
+prose concept-fv-valid: An element satisfies its constraints if it is not suffering from any of the above validity states.
+
+  operation SatisfiesItsConstraints(element)
+    for each condition in « "valueMissing", "typeMismatch", "patternMismatch", "tooLong", "tooShort", "rangeUnderflow", "rangeOverflow", "stepMismatch", "badInput", "customError" »
+      if IsInTheState(element, condition) is true then return false
+    return true
+
+prose dom-validitystate-valuemissing: `valueMissing`
+
+  operation get ValidityState.valueMissing(thisObject)
+    return IsInTheState(thisObject.[[element]], "valueMissing")
+
+prose dom-validitystate-typemismatch: `typeMismatch`
+
+  operation get ValidityState.typeMismatch(thisObject)
+    return IsInTheState(thisObject.[[element]], "typeMismatch")
+
+prose dom-validitystate-patternmismatch: `patternMismatch`
+
+  operation get ValidityState.patternMismatch(thisObject)
+    return IsInTheState(thisObject.[[element]], "patternMismatch")
+
+prose dom-validitystate-toolong: `tooLong`
+
+  operation get ValidityState.tooLong(thisObject)
+    return IsInTheState(thisObject.[[element]], "tooLong")
+
+prose dom-validitystate-tooshort: `tooShort`
+
+  operation get ValidityState.tooShort(thisObject)
+    return IsInTheState(thisObject.[[element]], "tooShort")
+
+prose dom-validitystate-rangeunderflow: `rangeUnderflow`
+
+  operation get ValidityState.rangeUnderflow(thisObject)
+    return IsInTheState(thisObject.[[element]], "rangeUnderflow")
+
+prose dom-validitystate-rangeoverflow: `rangeOverflow`
+
+  operation get ValidityState.rangeOverflow(thisObject)
+    return IsInTheState(thisObject.[[element]], "rangeOverflow")
+
+prose dom-validitystate-stepmismatch: `stepMismatch`
+
+  operation get ValidityState.stepMismatch(thisObject)
+    return IsInTheState(thisObject.[[element]], "stepMismatch")
+
+prose dom-validitystate-badinput: `badInput`
+
+  operation get ValidityState.badInput(thisObject)
+    return IsInTheState(thisObject.[[element]], "badInput")
+
+prose dom-validitystate-customerror: `customError`
+
+  operation get ValidityState.customError(thisObject)
+    return IsInTheState(thisObject.[[element]], "customError")
+
+prose dom-validitystate-valid: `valid`
+
+  operation get ValidityState.valid(thisObject) -- [the-constraint-validation-api/prose-11]
+    return SatisfiesItsConstraints(thisObject.[[element]])
+
+clause check-validity-steps: The check validity steps for an element _element_ are:
+
+  operation CheckValiditySteps(element)
+    if IsCandidateForConstraintValidation(element) is true and SatisfiesItsConstraints(element) is false then
+      perform FireAnEvent("invalid", element, TheInterface("Event"), Record { [[cancelable]]: true })
+      return false
+    return true
+
+prose dom-cva-checkvalidity: The `checkValidity()` method, when invoked, must run the check validity steps on this element.
+
+  operation HTMLButtonElement.checkValidity(thisObject)
+    where also("HTMLFieldSetElement")
+    where also("HTMLInputElement")
+    where also("HTMLObjectElement")
+    where also("HTMLOutputElement")
+    where also("HTMLSelectElement")
+    where also("HTMLTextAreaElement")
+    return CheckValiditySteps(thisObject)
+
+clause dom-elementinternals-checkvalidity: The `checkValidity()` method of the `ElementInternals` interface must run these steps:
+
+  operation ElementInternals.checkValidity(thisObject): normal | throw
+    let element = thisObject.[[target element]]
+    if IsFormAssociatedCustomElement(element) is false then return ThrowCompletion(NewDOMException("NotSupportedError"))
+    perform CheckValiditySteps(element)
+
+clause report-validity-steps: The report validity steps for an element _element_ are:
+
+  operation ReportValiditySteps(element)
+    if IsCandidateForConstraintValidation(element) is true and SatisfiesItsConstraints(element) is false then
+      let report = FireAnEvent("invalid", element, TheInterface("Event"), Record { [[cancelable]]: true })
+      if report is true then perform ReportTheProblemsWithTheConstraintsOf(« element »)
+      return false
+    return true
+
+open report-validity-steps#1.2: If _report_ is true, then report the problems with the constraints of this element to the user. When reporting the problem with the constraints to the user, the user agent may run the focusing steps for _element_, and may change the scrolling position of the document, or perform some other action that brings _element_ to the user's attention. User agents may report more than one constraint violation, if _element_ suffers from multiple problems at once.
+  chosen: the first of the elements that can have the focus gets it, as in Chromium, Firefox and WebKit. The message that they show beside it is no part of the page
+
+  operation ReportTheProblemsWithTheConstraintsOf(elements)
+    for each element in elements
+      if IsBeingRendered(element) is true and IsAFocusableArea(element) is true then perform FocusingSteps(element); return ~unused~
+
+prose dom-cva-reportvalidity: The `reportValidity()` method, when invoked, must run the report validity steps on this element.
+
+  operation HTMLButtonElement.reportValidity(thisObject)
+    where also("HTMLFieldSetElement")
+    where also("HTMLInputElement")
+    where also("HTMLObjectElement")
+    where also("HTMLOutputElement")
+    where also("HTMLSelectElement")
+    where also("HTMLTextAreaElement")
+    return ReportValiditySteps(thisObject)
+
+clause dom-elementinternals-reportvalidity: The `reportValidity()` method of the `ElementInternals` interface must run these steps:
+
+  operation ElementInternals.reportValidity(thisObject): normal | throw
+    let element = thisObject.[[target element]]
+    if IsFormAssociatedCustomElement(element) is false then return ThrowCompletion(NewDOMException("NotSupportedError"))
+    perform ReportValiditySteps(element)
+
+clause dom-cva-validationmessage: The `validationMessage` attribute's getter must run these steps:
+
+  operation get HTMLButtonElement.validationMessage(thisObject)
+    where also("HTMLFieldSetElement")
+    where also("HTMLInputElement")
+    where also("HTMLObjectElement")
+    where also("HTMLOutputElement")
+    where also("HTMLSelectElement")
+    where also("HTMLTextAreaElement")
+    if IsCandidateForConstraintValidation(thisObject) is false or SatisfiesItsConstraints(thisObject) is true then return ""
+    return TheMessageAboutAProblemWith(thisObject)
+
+open dom-cva-validationmessage#2: Return a suitably localized message that the user agent would show the user if this were the only form control with a validity constraint problem. If the user agent would not actually show a textual message in such a situation (e.g., it would show a graphical cue instead), then return a suitably localized message that expresses (one or more of) the validity constraint(s) that the control does not satisfy. If the element is a candidate for constraint validation and is suffering from a custom error, then the custom validity error message should be present in the return value.
+  chosen: the custom validity error message where there is one, as in Chromium, Firefox and WebKit. Otherwise the message in English that Chromium and Firefox have for a value that is missing and for a pattern, and a short one of ours for the other problems, in which their words differ
+
+  operation TheMessageAboutAProblemWith(element)
+    if IsSufferingFromACustomError(element) is true then return element.[[custom validity error message]]
+    if IsInTheState(element, "valueMissing") is true then return TheMessageForAMissingValue(element)
+    if IsInTheState(element, "patternMismatch") is true then return "Please match the requested format."
+    if IsInTheState(element, "typeMismatch") is true then
+      if IsAnInputInOneOfTheseStates(element, « "url" ») is true then return "Please enter a URL." else return "Please enter an email address."
+    if IsInTheState(element, "tooLong") is true then return "Please shorten this text."
+    if IsInTheState(element, "tooShort") is true then return "Please lengthen this text."
+    return "Please enter a valid value."
+
+helper dom-cva-validationmessage#2: the message for a control without a value, which Chromium and Firefox have in the same words for each kind of control
+
+  operation TheMessageForAMissingValue(element)
+    if IsAnHTMLElementNamed(element, "select") is true then return "Please select an item in the list."
+    if IsAnInputInOneOfTheseStates(element, « "checkbox" ») is true then return "Please check this box if you want to proceed."
+    if IsAnInputInOneOfTheseStates(element, « "radio" ») is true then return "Please select one of these options."
+    if IsAnInputInOneOfTheseStates(element, « "file" ») is true then return "Please select a file."
+    return "Please fill out this field."
+
+# The constraints of a form (§4.10.21.2).
+
+clause statically-validate-the-constraints: When the user agent is required to statically validate the constraints of `form` element _form_, it must run the following steps, which return either a positive result (all the controls in the form are valid) or a negative result (there are invalid controls) along with a (possibly empty) list of elements that are invalid and for which no script has claimed responsibility:
+
+  operation StaticallyValidateTheConstraints(form)
+    let controls = TheSubmittableElementsOf(form)
+    let invalidControls = « » of "elements"
+    for each field in controls
+      if IsCandidateForConstraintValidation(field) is false then continue
+      else if SatisfiesItsConstraints(field) is true then continue
+      else perform AddToSet(field, invalidControls)
+    if #isEmpty(invalidControls) then return ~positive~
+    let unhandledInvalidControls = « » of "elements"
+    for each field in invalidControls
+      let notCanceled = FireAnEvent("invalid", field, TheInterface("Event"), Record { [[cancelable]]: true })
+      if notCanceled is true then perform AddToSet(field, unhandledInvalidControls)
+    return unhandledInvalidControls
+
+helper category-submit: “Denotes elements that can be used for constructing the entry list when a `form` element is submitted”: `button`, `input`, `select`, `textarea` and the form-associated custom elements
+
+  operation IsASubmittableElement(element)
+    if IsAnHTMLElementNamedOneOf(element, « "button", "input", "select", "textarea" ») is true then return true else return IsFormAssociatedCustomElement(element)
+
+helper statically-validate-the-constraints#1: “a list of all the submittable elements whose form owner is _form_, in tree order”
+
+  operation TheSubmittableElementsOf(form)
+    return all node in Descendants(Root(form)) satisfying (IsASubmittableElement(node) is true and IsTheFormOwnerOf(form, node) is true)
+
+clause interactively-validate-the-constraints: If a user agent is to interactively validate the constraints of `form` element _form_, then the user agent must run the following steps:
+
+  operation InteractivelyValidateTheConstraints(form)
+    let unhandledInvalidControls = StaticallyValidateTheConstraints(form)
+    if unhandledInvalidControls is ~positive~ then return ~positive~
+    perform ReportTheProblemsWithTheConstraintsOf(unhandledInvalidControls)
+    return ~negative~
+
+prose dom-form-checkvalidity: If the `checkValidity()` method is invoked, the user agent must statically validate the constraints of the `form` element, and return true if the constraint validation returned a positive result, and false if it returned a negative result.
+
+  operation HTMLFormElement.checkValidity(thisObject)
+    if StaticallyValidateTheConstraints(thisObject) is ~positive~ then return true else return false
+
+prose dom-form-reportvalidity: If the `reportValidity()` method is invoked, the user agent must interactively validate the constraints of the `form` element, and return true if the constraint validation returned a positive result, and false if it returned a negative result.
+
+  operation HTMLFormElement.reportValidity(thisObject)
+    if InteractivelyValidateTheConstraints(thisObject) is ~positive~ then return true else return false
+
+# Resetting a form (§4.10.23, §4.10.3).
+
+clause dom-form-reset: The `reset()` method, when invoked, must run the following steps:
+
+  operation HTMLFormElement.reset(thisObject)
+    if thisObject.[[locked for reset]] is true then return ~unused~
+    set thisObject.[[locked for reset]] = true
+    perform ResetAForm(thisObject)
+    set thisObject.[[locked for reset]] = false
+
+helper locked-for-reset: whether the steps of `reset()` are running for the element: “marked as locked for reset”
+
+  fields HTMLFormElement
+    [[locked for reset]]: Boolean default false
+
+clause concept-form-reset: When a `form` element _form_ is reset, run these steps:
+
+  operation ResetAForm(form)
+    let reset = FireAnEvent("reset", form, TheInterface("Event"), Record { [[bubbles]]: true, [[cancelable]]: true })
+    if reset is true then for each element in TheResettableElementsOf(form) do perform TheResetAlgorithm(element)
+
+helper concept-form-reset#2: “each resettable element whose form owner is _form_”
+
+  operation TheResettableElementsOf(form)
+    return all node in Descendants(Root(form)) satisfying (IsAResettableElement(node) is true and IsTheFormOwnerOf(form, node) is true)
+
+# `button` elements (§4.10.6).
+
+clause dom-button-command: The `command` getter steps are:
+
+  operation get HTMLButtonElement.command(thisObject)
+    let command = TheStateOfACommand(AttributeValue(thisObject, "command"))
+    if command is ~Custom~ then return AttributeValue(thisObject, "command")
+    if command is ~Unknown~ then return ""
+    return command
+
+clause dom-button-type: The `type` getter steps are:
+
+  operation get HTMLButtonElement.type(thisObject)
+    if IsASubmitButton(thisObject) is true then return "submit"
+    let state = StateOfTheAttribute(thisObject, "type")
+    assert state is not "submit"
+    if state is ~Auto~ then return "button"
+    return state
+
+# An `output` element (§4.10.12).
+
+prose dom-output-type: The `type` getter steps are to return *"output"*.
+
+  operation get HTMLOutputElement.type(thisObject)
+    return "output"
+
+prose dom-output-value: The `value` getter steps are to return this's descendant text content.
+
+  operation get HTMLOutputElement.value(thisObject)
+    return DescendantTextContent(thisObject)
+
+clause the-output-element:dom-output-value-2: The `value` setter steps are:
+
+  operation set HTMLOutputElement.value(thisObject, givenValue)
+    set thisObject.[[default value override]] = TheDefaultValueOfAnOutput(thisObject)
+    perform StringReplaceAll(givenValue, thisObject)
+
+prose dom-output-defaultvalue: The `defaultValue` getter steps are to return the result of running this's default value.
+
+  operation get HTMLOutputElement.defaultValue(thisObject)
+    return TheDefaultValueOfAnOutput(thisObject)
+
+clause the-output-element:dom-output-defaultvalue-2: The `defaultValue` setter steps are:
+
+  operation set HTMLOutputElement.defaultValue(thisObject, givenValue)
+    if thisObject.[[default value override]] is null then perform StringReplaceAll(givenValue, thisObject); return ~unused~
+    set thisObject.[[default value override]] = givenValue
+
+# A `progress` element (§4.10.13).
+
+prose the-progress-element: User agent requirements: If the `value` attribute is omitted, then the progress bar is an indeterminate progress bar. Otherwise, it is a determinate progress bar.
+
+  operation IsADeterminateProgressBar(element) -- [the-progress-element/prose-23]
+    return HasContentAttribute(element, "value")
+
+prose concept-progress-maximum: If the progress bar is a determinate progress bar and the element has a `max` attribute, the user agent must parse the `max` attribute's value according to the rules for parsing floating-point number values. If this does not result in an error, and if the parsed value is greater than zero, then the maximum value of the progress bar is that value.
+
+  operation TheMaximumValueOfAProgressBar(element)
+    let maximum = TheNumberOfTheAttribute(element, "max")
+    if maximum is not ~none~ and maximum > 0 then return maximum else return 1
+
+prose concept-progress-value: If the progress bar is a determinate progress bar, user agents must parse the `value` attribute's value according to the rules for parsing floating-point number values. If this does not result in an error and the parsed value is greater than zero, then the value of the progress bar is that parsed value. Otherwise, if parsing the `value` attribute's value resulted in an error or a number less than or equal to zero, then the value of the progress bar is zero.
+
+  operation TheValueOfAProgressBar(element)
+    let value = TheNumberOfTheAttribute(element, "value")
+    if value is not ~none~ and value > 0 then return value else return 0
+
+prose concept-progress-current-value: If the progress bar is a determinate progress bar, then the current value is the maximum value, if value is greater than the maximum value, and value otherwise.
+
+  operation TheCurrentValueOfAProgressBar(element)
+    return #min(TheValueOfAProgressBar(element), TheMaximumValueOfAProgressBar(element))
+
+prose dom-progress-position: If the progress bar is an indeterminate progress bar, then the `position` IDL attribute must return −1. Otherwise, it must return the result of dividing the current value by the maximum value.
+
+  operation get HTMLProgressElement.position(thisObject)
+    if IsADeterminateProgressBar(thisObject) is false then return -1𝔽
+    return #toNumber(TheCurrentValueOfAProgressBar(thisObject) / TheMaximumValueOfAProgressBar(thisObject))
+
+helper the-progress-element: “parse the `max` attribute's value according to the rules for parsing floating-point number values”, and the same of every number that a `progress` and a `meter` have: the number, or ~none~ where there is none
+
+  operation TheNumberOfTheAttribute(element, name)
+    if AttributeValue(element, name) is null then return ~none~
+    let number = RulesForParsingFloatingPointNumberValues(AttributeValue(element, name))
+    if number is ~error~ then return ~none~ else return #toMath(number)
+
+# A `meter` element (§4.10.14): the six points on its gauge.
+
+prose the-meter-element: If the `min` attribute is specified and a value could be parsed out of it, then the minimum value is that value. Otherwise, the minimum value is zero.
+
+  operation TheMinimumValueOfAMeter(element) -- [concept-meter-minimum, the-meter-element/requirement-6, requirement-7, prose-39]
+    return TheNumberOr(element, "min", 0)
+
+helper the-meter-element: “If the … attribute is specified and a value could be parsed out of it, then the candidate … is that value. Otherwise, the candidate … is …”
+
+  operation TheNumberOr(element, name, otherwise)
+    let number = TheNumberOfTheAttribute(element, name)
+    if number is ~none~ then return otherwise else return number
+
+prose the-meter-element: If the candidate maximum value is greater than or equal to the minimum value, then the maximum value is the candidate maximum value. Otherwise, the maximum value is the same as the minimum value.
+
+  operation TheMaximumValueOfAMeter(element) -- [concept-meter-maximum, the-meter-element/prose-40, prose-41]
+    return #max(TheNumberOr(element, "max", 1), TheMinimumValueOfAMeter(element))
+
+prose the-meter-element: If the candidate actual value is less than the minimum value, then the actual value is the minimum value.
+
+  operation TheActualValueOfAMeter(element) -- [concept-meter-actual, the-meter-element/prose-42..45]
+    return #clamp(TheNumberOr(element, "value", 0), TheMinimumValueOfAMeter(element), TheMaximumValueOfAMeter(element))
+
+prose the-meter-element: If the candidate low boundary is less than the minimum value, then the low boundary is the minimum value.
+
+  operation TheLowBoundaryOfAMeter(element) -- [concept-meter-low, the-meter-element/prose-46..49]
+    return #clamp(TheNumberOr(element, "low", TheMinimumValueOfAMeter(element)), TheMinimumValueOfAMeter(element), TheMaximumValueOfAMeter(element))
+
+prose the-meter-element: If the candidate high boundary is less than the low boundary, then the high boundary is the low boundary.
+
+  operation TheHighBoundaryOfAMeter(element) -- [concept-meter-high, the-meter-element/prose-50..53]
+    return #clamp(TheNumberOr(element, "high", TheMaximumValueOfAMeter(element)), TheLowBoundaryOfAMeter(element), TheMaximumValueOfAMeter(element))
+
+prose the-meter-element: If the candidate optimum point is less than the minimum value, then the optimum point is the minimum value.
+
+  operation TheOptimumPointOfAMeter(element) -- [concept-meter-optimum, the-meter-element/prose-54..57]
+    let middle = (TheMinimumValueOfAMeter(element) + TheMaximumValueOfAMeter(element)) / 2
+    return #clamp(TheNumberOr(element, "optimum", middle), TheMinimumValueOfAMeter(element), TheMaximumValueOfAMeter(element))
+
+prose dom-progress-value: The `value` getter steps are to return 0 if this is an indeterminate progress bar; otherwise this's current value.
+
+  operation get HTMLProgressElement.value(thisObject)
+    if IsADeterminateProgressBar(thisObject) is false then return 0𝔽 else return #toNumber(TheCurrentValueOfAProgressBar(thisObject))
+
+prose dom-meter-value: The `value` getter steps are to return this's actual value.
+
+  operation get HTMLMeterElement.value(thisObject)
+    return #toNumber(TheActualValueOfAMeter(thisObject))
+
+prose dom-meter-min: The `min` getter steps are to return this's minimum value.
+
+  operation get HTMLMeterElement.min(thisObject)
+    return #toNumber(TheMinimumValueOfAMeter(thisObject))
+
+prose dom-meter-max: The `max` getter steps are to return this's maximum value.
+
+  operation get HTMLMeterElement.max(thisObject)
+    return #toNumber(TheMaximumValueOfAMeter(thisObject))
+
+prose dom-meter-low: The `low` getter steps are to return this's low boundary.
+
+  operation get HTMLMeterElement.low(thisObject)
+    return #toNumber(TheLowBoundaryOfAMeter(thisObject))
+
+prose dom-meter-high: The `high` getter steps are to return this's high boundary.
+
+  operation get HTMLMeterElement.high(thisObject)
+    return #toNumber(TheHighBoundaryOfAMeter(thisObject))
+
+prose dom-meter-optimum: The `optimum` getter steps are to return this's optimum value.
+
+  operation get HTMLMeterElement.optimum(thisObject)
+    return #toNumber(TheOptimumPointOfAMeter(thisObject))

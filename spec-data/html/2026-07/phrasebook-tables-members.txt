@@ -1,0 +1,77 @@
+# The words of §4.9 on the members of tables.
+
+[line]
+if TheFirstChildNamed(thisObject, "caption") is not null then perform Remove(TheFirstChildNamed(thisObject, "caption"))
+  Remove the first `caption` element child of this, if any.
+if givenValue is not null then perform ? PreInsert(givenValue, thisObject, FirstChild(thisObject))
+  If the given value is not null, then insert it as the first node of this.
+if TheFirstChildNamed(thisObject, "caption") is not null then return TheFirstChildNamed(thisObject, "caption")
+  If this has a `caption` element child, then return the first such element.
+perform ? PreInsert(caption, thisObject, FirstChild(thisObject))
+  Insert _caption_ as the first node of this.
+if givenValue is not null and IsAnHTMLElementNamed(givenValue, "thead") is false then return ThrowCompletion(NewDOMException("HierarchyRequestError"))
+  If the given value is neither null nor a `thead` element, then throw a *"HierarchyRequestError"* `DOMException`.
+if TheFirstChildNamed(thisObject, "thead") is not null then perform Remove(TheFirstChildNamed(thisObject, "thead"))
+  Remove the first `thead` element child of this, if any.
+if givenValue is not null then perform ? PreInsert(givenValue, thisObject, WhereAHeadGoesIn(thisObject))
+  If the given value is not null, then insert it immediately before the first element child of this that is neither a `caption` element nor a `colgroup` element, if any; otherwise insert it at the end of this.
+if TheFirstChildNamed(thisObject, "thead") is not null then return TheFirstChildNamed(thisObject, "thead")
+  If this has a `thead` element child, then return the first such element.
+perform ? PreInsert(thead, thisObject, WhereAHeadGoesIn(thisObject))
+  Insert _thead_ immediately before the first element child of this that is neither a `caption` element nor a `colgroup` element, if any; otherwise insert _thead_ at the end of this.
+if givenValue is not null and IsAnHTMLElementNamed(givenValue, "tfoot") is false then return ThrowCompletion(NewDOMException("HierarchyRequestError"))
+  If the given value is neither null nor a `tfoot` element, then throw a *"HierarchyRequestError"* `DOMException`.
+if TheFirstChildNamed(thisObject, "tfoot") is not null then perform Remove(TheFirstChildNamed(thisObject, "tfoot"))
+  Remove the first `tfoot` element child of this, if any.
+if givenValue is not null then perform ? AppendNode(givenValue, thisObject)
+  If the given value is not null, then insert it at the end of this.
+if TheFirstChildNamed(thisObject, "tfoot") is not null then return TheFirstChildNamed(thisObject, "tfoot")
+  If this has a `tfoot` element child, then return the first such element.
+perform ? AppendNode(tfoot, thisObject)
+  Insert _tfoot_ at the end of this.
+if TheLastChildNamed(thisObject, "tbody") is not null then perform ? PreInsert(tbody, thisObject, NextSibling(TheLastChildNamed(thisObject, "tbody"))) else perform ? AppendNode(tbody, thisObject)
+  Insert _tbody_ immediately after the last `tbody` element child of this, if any; otherwise insert _tbody_ at the end of this.
+if index < -1 or index > #listLength(TheRowsOfATable(thisObject)) then return ThrowCompletion(NewDOMException("IndexSizeError"))
+  If _index_ is less than −1 or greater than the number of elements in the `rows` collection, then throw an *"IndexSizeError"* `DOMException`.
+if #isEmpty(TheRowsOfATable(thisObject)) and TheLastChildNamed(thisObject, "tbody") is null then
+  If the `rows` collection has zero elements in it, and this has no `tbody` elements in it:
+perform ? AppendNode(tr, tbody)
+  Append _tr_ to _tbody_.
+perform ? AppendNode(tbody, thisObject)
+  Append _tbody_ to this.
+else if #isEmpty(TheRowsOfATable(thisObject)) then perform ? AppendNode(tr, TheLastChildNamed(thisObject, "tbody"))
+  Otherwise, if the `rows` collection has zero elements in it, then append _tr_ to the last `tbody` element in this.
+else if index is one of (-1, #listLength(TheRowsOfATable(thisObject))) then perform ? AppendNode(tr, #last(TheRowsOfATable(thisObject)).[[parent]])
+  Otherwise, if _index_ is −1 or equal to the number of items in the `rows` collection, then append _tr_ to the parent of the last `tr` element in the `rows` collection.
+else perform ? PreInsert(tr, TheRowsOfATable(thisObject)[index].[[parent]], TheRowsOfATable(thisObject)[index])
+  Otherwise, insert _tr_ immediately before the _index_th `tr` element in the `rows` collection, in the same parent.
+if index is -1 then perform RemoveTheLastOf(TheRowsOfATable(thisObject))
+  If _index_ is −1, then remove the last element in the `rows` collection from its parent, or do nothing if the `rows` collection is empty.
+else perform Remove(TheRowsOfATable(thisObject)[index])
+  Otherwise, remove the _index_th element in the `rows` collection from its parent.
+if index < -1 or index > #listLength(TheChildrenNamed(thisObject, "tr")) then return ThrowCompletion(NewDOMException("IndexSizeError"))
+  If _index_ is less than −1 or greater than the number of elements in the `rows` collection, throw an *"IndexSizeError"* `DOMException`.
+if index is one of (-1, #listLength(TheChildrenNamed(thisObject, "tr"))) then perform ? AppendNode(tableRow, thisObject)
+  If _index_ is −1 or equal to the number of items in the `rows` collection, then append _tableRow_ to this element.
+else perform ? PreInsert(tableRow, thisObject, TheChildrenNamed(thisObject, "tr")[index])
+  Otherwise, insert _tableRow_ as a child of this element, immediately before the _index_th `tr` element in the `rows` collection.
+if index is -1 then perform RemoveTheLastOf(TheChildrenNamed(thisObject, "tr"))
+  If _index_ is −1, then remove the last element in the `rows` collection from this element, or do nothing if the `rows` collection is empty.
+else perform Remove(TheChildrenNamed(thisObject, "tr")[index])
+  Otherwise, remove the _index_th element in the `rows` collection from this element.
+if index < -1 or index > #listLength(TheCellsOfARow(thisObject)) then return ThrowCompletion(NewDOMException("IndexSizeError"))
+  If _index_ is less than −1 or greater than the number of elements in the `cells` collection, then throw an *"IndexSizeError"* `DOMException`.
+let tableCell = CreateAnElement(thisObject.[[node document]], "td", "http://www.w3.org/1999/xhtml")
+  Let _tableCell_ be the result of creating an element given this `tr` element's node document, *"td"*, and the HTML namespace.
+if index is one of (-1, #listLength(TheCellsOfARow(thisObject))) then perform ? AppendNode(tableCell, thisObject)
+  If _index_ is equal to −1 or equal to the number of items in `cells` collection, then append _tableCell_ to this `tr` element.
+else perform ? PreInsert(tableCell, thisObject, TheCellsOfARow(thisObject)[index])
+  Otherwise, insert _tableCell_ as a child of this `tr` element, immediately before the _index_th `td` or `th` element in the `cells` collection.
+if index < -1 or index >= #listLength(TheCellsOfARow(thisObject)) then return ThrowCompletion(NewDOMException("IndexSizeError"))
+  If _index_ is less than −1 or greater than or equal to the number of elements in the `cells` collection, then throw an *"IndexSizeError"* `DOMException`.
+if index is -1 then perform RemoveTheLastOf(TheCellsOfARow(thisObject))
+  If _index_ is −1, then remove the last element in the `cells` collection from its parent, or do nothing if the `cells` collection is empty.
+else perform Remove(TheCellsOfARow(thisObject)[index])
+  Otherwise, remove the _index_th element in the `cells` collection from its parent.
+if index < -1 or index >= #listLength(TheRowsOf(thisObject)) then return ThrowCompletion(NewDOMException("IndexSizeError"))
+  If _index_ is less than −1 or greater than or equal to the number of elements in the `rows` collection, then throw an *"IndexSizeError"* `DOMException`.

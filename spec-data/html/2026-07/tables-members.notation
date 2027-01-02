@@ -1,0 +1,273 @@
+# The members of tables (§4.9.1 to §4.9.11): what a `table`, a section of one, a row and a cell say of each other, and what they make.
+
+# A `table` element (§4.9.1).
+
+prose dom-table-caption: The `caption` getter steps are to return the first `caption` element child of this, if any; otherwise null.
+
+  operation get HTMLTableElement.caption(thisObject)
+    return TheFirstChildNamed(thisObject, "caption")
+
+clause the-table-element:dom-table-caption-2: The `caption` setter steps are:
+
+  operation set HTMLTableElement.caption(thisObject, givenValue): normal | throw
+    if TheFirstChildNamed(thisObject, "caption") is not null then perform Remove(TheFirstChildNamed(thisObject, "caption"))
+    if givenValue is not null then perform ? PreInsert(givenValue, thisObject, FirstChild(thisObject))
+
+prose create-a-table-element: To create a table element given a `table` element _tableElement_ and a string _localName_, return the result of creating an element given _tableElement_'s node document, _localName_, and the HTML namespace.
+
+  operation CreateATableElement(tableElement, localName)
+    return CreateAnElement(tableElement.[[node document]], localName, "http://www.w3.org/1999/xhtml")
+
+clause dom-table-createcaption: The `createCaption()` method steps are:
+
+  operation HTMLTableElement.createCaption(thisObject): normal | throw
+    if TheFirstChildNamed(thisObject, "caption") is not null then return TheFirstChildNamed(thisObject, "caption")
+    let caption = CreateATableElement(thisObject, "caption")
+    perform ? PreInsert(caption, thisObject, FirstChild(thisObject))
+    return caption
+
+prose dom-table-deletecaption: The `deleteCaption()` method steps are to remove the first `caption` element child of this, if any.
+
+  operation HTMLTableElement.deleteCaption(thisObject)
+    perform RemoveTheFirstChildNamed(thisObject, "caption")
+
+helper dom-table-deletecaption: “remove the first `caption` element child of this, if any”, and the same of a `thead` and a `tfoot`
+
+  operation RemoveTheFirstChildNamed(element, name)
+    let child = TheFirstChildNamed(element, name)
+    if child is not null then perform Remove(child)
+
+prose dom-table-thead: The `tHead` getter steps are to return the first `thead` element child of this, if any; otherwise null.
+
+  operation get HTMLTableElement.tHead(thisObject)
+    return TheFirstChildNamed(thisObject, "thead")
+
+clause the-table-element:dom-table-thead-2: The `tHead` setter steps are:
+
+  operation set HTMLTableElement.tHead(thisObject, givenValue): normal | throw
+    if givenValue is not null and IsAnHTMLElementNamed(givenValue, "thead") is false then return ThrowCompletion(NewDOMException("HierarchyRequestError"))
+    if TheFirstChildNamed(thisObject, "thead") is not null then perform Remove(TheFirstChildNamed(thisObject, "thead"))
+    if givenValue is not null then perform ? PreInsert(givenValue, thisObject, WhereAHeadGoesIn(thisObject))
+
+helper the-table-element:dom-table-thead-2#3: “the first element child of this that is neither a `caption` element nor a `colgroup` element, if any”, or null for “the end of this”
+
+  operation WhereAHeadGoesIn(table)
+    for each child in table.[[children]]
+      if child is an Object with slot [[Element]] and IsAnHTMLElementNamedOneOf(child, « "caption", "colgroup" ») is false then return child
+    return null
+
+clause dom-table-createthead: The `createTHead()` method steps are:
+
+  operation HTMLTableElement.createTHead(thisObject): normal | throw
+    if TheFirstChildNamed(thisObject, "thead") is not null then return TheFirstChildNamed(thisObject, "thead")
+    let thead = CreateATableElement(thisObject, "thead")
+    perform ? PreInsert(thead, thisObject, WhereAHeadGoesIn(thisObject))
+    return thead
+
+prose dom-table-deletethead: The `deleteTHead()` method steps are to remove the first `thead` element child of this, if any.
+
+  operation HTMLTableElement.deleteTHead(thisObject)
+    perform RemoveTheFirstChildNamed(thisObject, "thead")
+
+prose dom-table-tfoot: The `tFoot` getter steps are to return the first `tfoot` element child of this, if any; otherwise null.
+
+  operation get HTMLTableElement.tFoot(thisObject)
+    return TheFirstChildNamed(thisObject, "tfoot")
+
+clause the-table-element:dom-table-tfoot-2: The `tFoot` setter steps are:
+
+  operation set HTMLTableElement.tFoot(thisObject, givenValue): normal | throw
+    if givenValue is not null and IsAnHTMLElementNamed(givenValue, "tfoot") is false then return ThrowCompletion(NewDOMException("HierarchyRequestError"))
+    if TheFirstChildNamed(thisObject, "tfoot") is not null then perform Remove(TheFirstChildNamed(thisObject, "tfoot"))
+    if givenValue is not null then perform ? AppendNode(givenValue, thisObject)
+
+clause dom-table-createtfoot: The `createTFoot()` method steps are:
+
+  operation HTMLTableElement.createTFoot(thisObject): normal | throw
+    if TheFirstChildNamed(thisObject, "tfoot") is not null then return TheFirstChildNamed(thisObject, "tfoot")
+    let tfoot = CreateATableElement(thisObject, "tfoot")
+    perform ? AppendNode(tfoot, thisObject)
+    return tfoot
+
+prose dom-table-deletetfoot: The `deleteTFoot()` method steps are to remove the first `tfoot` element child of this, if any.
+
+  operation HTMLTableElement.deleteTFoot(thisObject)
+    perform RemoveTheFirstChildNamed(thisObject, "tfoot")
+
+prose dom-table-tbodies: The `tBodies` getter steps are to return an `HTMLCollection` rooted at this, whose filter matches only `tbody` elements that are children of this.
+
+  operation get HTMLTableElement.tBodies(thisObject)
+    return TheChildrenAsACollection(thisObject, « "tbody" »)
+
+helper dom-table-tbodies: “an `HTMLCollection` rooted at this, whose filter matches only … elements that are children of this”, the same one each time, as DOM lets its lists be and as the three browsers do it
+
+  operation TheChildrenAsACollection(element, names)
+    return AnEarlierOrANewList(element, "children", names, closure())
+      return NewCollection(TheInterface("HTMLCollection"), element, closure(node))
+        if node.[[parent]] is element and IsAnHTMLElementNamedOneOf(node, names) is true then return true else return false
+
+clause dom-table-createtbody: The `createTBody()` method steps are:
+
+  operation HTMLTableElement.createTBody(thisObject): normal | throw
+    let tbody = CreateATableElement(thisObject, "tbody")
+    if TheLastChildNamed(thisObject, "tbody") is not null then perform ? PreInsert(tbody, thisObject, NextSibling(TheLastChildNamed(thisObject, "tbody"))) else perform ? AppendNode(tbody, thisObject)
+    return tbody
+
+helper dom-table-createtbody#2: “the last `tbody` element child of this, if any”
+
+  operation TheLastChildNamed(element, name)
+    let last = null
+    for each child in element.[[children]]
+      if IsAnHTMLElementNamed(child, name) is true then set last = child
+    return last
+
+prose dom-table-rows: The `rows` getter steps are to return an `HTMLCollection` rooted at this, whose filter matches only `tr` elements that are either children of this, or children of `thead`, `tbody`, or `tfoot` elements that are themselves children of this. The elements in the collection must be ordered such that those elements whose parent is a `thead` are included first, in tree order, followed by those elements whose parent is either this or a `tbody` element, again in tree order, followed finally by those elements whose parent is a `tfoot` element, still in tree order.
+
+  operation get HTMLTableElement.rows(thisObject)
+    return TheRowsCollectionOf(thisObject)
+
+helper dom-table-rows: “The elements in the collection must be ordered such that …”: how a collection orders its nodes where that isn't tree order, null for tree order
+
+  fields HTMLCollection
+    [[order]]: (null | algorithm) default null
+
+helper dom-table-rows: “an `HTMLCollection` rooted at this, whose filter matches only `tr` elements that are …”, with its order, the same one each time
+
+  operation TheRowsCollectionOf(table)
+    return AnEarlierOrANewList(table, "rows", « », closure())
+      let collection = NewCollection(TheInterface("HTMLCollection"), table, closure(node))
+        if TheRowsOfATable(table) contains node then return true else return false
+      set collection.[[order]] = closure(nodes)
+        return TheRowsOfATable(table)
+      return collection
+
+helper dom-table-rows: “those elements whose parent is a `thead` are included first, in tree order, followed by those elements whose parent is either this or a `tbody` element, again in tree order, followed finally by those elements whose parent is a `tfoot` element, still in tree order”
+
+  operation TheRowsOfATable(table)
+    let (first, middle, end) = « « », « », « » »
+    for each child in table.[[children]]
+      if IsAnHTMLElementNamed(child, "thead") is true then set first = #listConcat(first, TheChildrenNamed(child, "tr"))
+      else if IsAnHTMLElementNamed(child, "tfoot") is true then set end = #listConcat(end, TheChildrenNamed(child, "tr"))
+      else if IsAnHTMLElementNamed(child, "tbody") is true then set middle = #listConcat(middle, TheChildrenNamed(child, "tr"))
+      else if IsAnHTMLElementNamed(child, "tr") is true then #append(child, middle)
+    return #listConcat(#listConcat(first, middle), end)
+
+helper dom-table-rows: the `tr` elements that are children of an element
+
+  operation TheChildrenNamed(element, name)
+    return all child in element.[[children]] satisfying (IsAnHTMLElementNamed(child, name) is true)
+
+clause dom-table-insertrow: The `insertRow`(_index_) method steps are:
+
+  operation HTMLTableElement.insertRow(thisObject, index): normal | throw
+    if index < -1 or index > #listLength(TheRowsOfATable(thisObject)) then return ThrowCompletion(NewDOMException("IndexSizeError"))
+    let tr = CreateATableElement(thisObject, "tr")
+    if #isEmpty(TheRowsOfATable(thisObject)) and TheLastChildNamed(thisObject, "tbody") is null then
+      let tbody = CreateATableElement(thisObject, "tbody")
+      perform ? AppendNode(tr, tbody)
+      perform ? AppendNode(tbody, thisObject)
+    else if #isEmpty(TheRowsOfATable(thisObject)) then perform ? AppendNode(tr, TheLastChildNamed(thisObject, "tbody"))
+    else if index is one of (-1, #listLength(TheRowsOfATable(thisObject))) then perform ? AppendNode(tr, #last(TheRowsOfATable(thisObject)).[[parent]])
+    else perform ? PreInsert(tr, TheRowsOfATable(thisObject)[index].[[parent]], TheRowsOfATable(thisObject)[index])
+    return tr
+
+clause dom-table-deleterow: The `deleteRow`(_index_) method steps are:
+
+  operation HTMLTableElement.deleteRow(thisObject, index): normal | throw
+    if index < -1 or index >= #listLength(TheRowsOf(thisObject)) then return ThrowCompletion(NewDOMException("IndexSizeError"))
+    if index is -1 then perform RemoveTheLastOf(TheRowsOfATable(thisObject))
+    else perform Remove(TheRowsOfATable(thisObject)[index])
+
+helper dom-table-deleterow#2: “remove the last element in the `rows` collection from its parent, or do nothing if the `rows` collection is empty”
+
+  operation RemoveTheLastOf(nodes)
+    if not #isEmpty(nodes) then perform Remove(#last(nodes))
+
+helper dom-table-deleterow#1: “the `rows` collection”, which a `table` and its sections have
+
+  operation TheRowsOf(element)
+    if IsAnHTMLElementNamed(element, "table") is true then return TheRowsOfATable(element) else return TheChildrenNamed(element, "tr")
+
+# The sections of a table (§4.9.5 to §4.9.7).
+
+prose dom-tbody-rows: The `rows` attribute must return an `HTMLCollection` rooted at this element, whose filter matches only `tr` elements that are children of this element.
+
+  operation get HTMLTableSectionElement.rows(thisObject)
+    return TheChildrenAsACollection(thisObject, « "tr" »)
+
+clause dom-tbody-insertrow: The `insertRow`(_index_) method must act as follows:
+
+  operation HTMLTableSectionElement.insertRow(thisObject, index): normal | throw
+    if index < -1 or index > #listLength(TheChildrenNamed(thisObject, "tr")) then return ThrowCompletion(NewDOMException("IndexSizeError"))
+    let tableRow = CreateAnElement(thisObject.[[node document]], "tr", "http://www.w3.org/1999/xhtml")
+    if index is one of (-1, #listLength(TheChildrenNamed(thisObject, "tr"))) then perform ? AppendNode(tableRow, thisObject)
+    else perform ? PreInsert(tableRow, thisObject, TheChildrenNamed(thisObject, "tr")[index])
+    return tableRow
+
+clause dom-tbody-deleterow: The `deleteRow`(_index_) method must, when invoked, act as follows:
+
+  operation HTMLTableSectionElement.deleteRow(thisObject, index): normal | throw
+    if index < -1 or index >= #listLength(TheRowsOf(thisObject)) then return ThrowCompletion(NewDOMException("IndexSizeError"))
+    if index is -1 then perform RemoveTheLastOf(TheChildrenNamed(thisObject, "tr"))
+    else perform Remove(TheChildrenNamed(thisObject, "tr")[index])
+
+# A row (§4.9.8).
+
+prose dom-tr-rowindex: The `rowIndex` attribute must, if this element has a parent `table` element, or a parent `tbody`, `thead`, or `tfoot` element and a grandparent `table` element, return the index of this `tr` element in that `table` element's `rows` collection. If there is no such `table` element, then the attribute must return −1.
+
+  operation get HTMLTableRowElement.rowIndex(thisObject)
+    let parent = thisObject.[[parent]]
+    if parent is not null and IsAnHTMLElementNamedOneOf(parent, « "tbody", "thead", "tfoot" ») is true then set parent = parent.[[parent]]
+    if parent is null or IsAnHTMLElementNamed(parent, "table") is false then return -1
+    return ThePlaceOfIn(thisObject, TheRowsOfATable(parent))
+
+helper dom-tr-rowindex: “the index of this `tr` element in that `table` element's `rows` collection”, or −1
+
+  operation ThePlaceOfIn(node, nodes)
+    for each i in #integersFromTo(0, #listLength(nodes) - 1)
+      if nodes[i] is node then return i
+    return -1
+
+prose dom-tr-sectionrowindex: The `sectionRowIndex` attribute must, if this element has a parent `table`, `tbody`, `thead`, or `tfoot` element, return the index of the `tr` element in the parent element's `rows` collection (for tables, that's `HTMLTableElement`'s `rows` collection; for table sections, that's `HTMLTableSectionElement`'s `rows` collection). If there is no such parent element, then the attribute must return −1.
+
+  operation get HTMLTableRowElement.sectionRowIndex(thisObject)
+    let parent = thisObject.[[parent]]
+    if parent is null then return -1
+    if IsAnHTMLElementNamed(parent, "table") is true then return ThePlaceOfIn(thisObject, TheRowsOfATable(parent))
+    if IsAnHTMLElementNamedOneOf(parent, « "tbody", "thead", "tfoot" ») is true then return ThePlaceOfIn(thisObject, TheChildrenNamed(parent, "tr"))
+    return -1
+
+prose dom-tr-cells: The `cells` attribute must return an `HTMLCollection` rooted at this `tr` element, whose filter matches only `td` and `th` elements that are children of the `tr` element.
+
+  operation get HTMLTableRowElement.cells(thisObject)
+    return TheChildrenAsACollection(thisObject, « "td", "th" »)
+
+helper dom-tr-cells: “only `td` and `th` elements that are children of the `tr` element”
+
+  operation TheCellsOfARow(row)
+    return all child in row.[[children]] satisfying (IsAnHTMLElementNamedOneOf(child, « "td", "th" ») is true)
+
+clause dom-tr-insertcell: The `insertCell`(_index_) method must act as follows:
+
+  operation HTMLTableRowElement.insertCell(thisObject, index): normal | throw
+    if index < -1 or index > #listLength(TheCellsOfARow(thisObject)) then return ThrowCompletion(NewDOMException("IndexSizeError"))
+    let tableCell = CreateAnElement(thisObject.[[node document]], "td", "http://www.w3.org/1999/xhtml")
+    if index is one of (-1, #listLength(TheCellsOfARow(thisObject))) then perform ? AppendNode(tableCell, thisObject)
+    else perform ? PreInsert(tableCell, thisObject, TheCellsOfARow(thisObject)[index])
+    return tableCell
+
+clause dom-tr-deletecell: The `deleteCell`(_index_) method must act as follows:
+
+  operation HTMLTableRowElement.deleteCell(thisObject, index): normal | throw
+    if index < -1 or index >= #listLength(TheCellsOfARow(thisObject)) then return ThrowCompletion(NewDOMException("IndexSizeError"))
+    if index is -1 then perform RemoveTheLastOf(TheCellsOfARow(thisObject))
+    else perform Remove(TheCellsOfARow(thisObject)[index])
+
+# A cell (§4.9.11).
+
+prose dom-tdth-cellindex: The `cellIndex` IDL attribute must, if the element has a parent `tr` element, return the index of the cell's element in the parent element's `cells` collection. If there is no such parent element, then the attribute must return −1.
+
+  operation get HTMLTableCellElement.cellIndex(thisObject)
+    let parent = thisObject.[[parent]]
+    if parent is null or IsAnHTMLElementNamed(parent, "tr") is false then return -1
+    return ThePlaceOfIn(thisObject, TheCellsOfARow(parent))

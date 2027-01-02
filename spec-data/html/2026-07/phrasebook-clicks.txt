@@ -45,7 +45,7 @@ if element.[[form owner]] is null then return ~unused~
   If the element does not have a form owner, then return.
 if event.[[isTrusted]] is true then set element.[[selected coordinate]] = TheCoordinateTheUserSelected(element, event)
   If the user activated the control while explicitly selecting a coordinate, then set the element's selected coordinate to that coordinate.
-perform ? ResetAForm(element.[[form owner]])
+perform ResetAForm(element.[[form owner]])
   Reset the form owner from the element.
 if TheStateOfAnInput(element) is "checkbox" then perform SetTheCheckedness(element, TheOtherCheckedness(element)); set element.[[indeterminateness]] = false
   If this element's `type` attribute is in the Checkbox state, then set this element's checkedness to its opposite value (i.e. true if it is false, false if it is true) and set this element's indeterminateness to false.
@@ -59,7 +59,7 @@ if element.[[form owner]] is not null then
   If _element_ has a form owner:
 if IsASubmitButton(element) is true then perform ? SubmitAFormElement(element.[[form owner]], element, UserNavigationInvolvement(event)); return ~unused~
   If _element_ is a submit button, then submit _element_'s form owner from _element_ with userInvolvement set to _event_'s user navigation involvement, and return.
-if StateOfTheAttribute(element, "type") is "reset" then perform ? ResetAForm(element.[[form owner]]); return ~unused~
+if StateOfTheAttribute(element, "type") is "reset" then perform ResetAForm(element.[[form owner]]); return ~unused~
   If _element_'s `type` attribute is in the Reset Button state, then reset _element_'s form owner, and return.
 if StateOfTheAttribute(element, "type") is ~Auto~ then return ~unused~
   If _element_'s `type` attribute is in the Auto state, then return.

@@ -195,11 +195,6 @@ prose value-sanitization-algorithm: Some states of the `type` attribute define a
     else if state is "email" then perform SanitizeAListOfAddresses(element)
     else if state is one of ("date", "month", "week", "time", "datetime-local", "number", "range", "color") then perform SanitizeAValueWithASyntax(element, state)
 
-helper value-sanitization-algorithm: that of the states whose value has a syntax of its own: “If the value of the element is not a valid date string, then set it to the empty string instead.”
-
-  operation SanitizeAValueWithASyntax(element, type)
-    if element.[[value]] is "" and type is not one of ("range", "color") then return ~unused~
-    untranscribed
 
 # The options of a `select` element (§4.10.7).
 

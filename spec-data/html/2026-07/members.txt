@@ -9,8 +9,27 @@ CanvasImageData.createImageData#2: CanvasImageData.createImageDataOfDomContext2d
 CanvasImageData.putImageData#2: CanvasImageData.putImageDataWithADirtyRectangle
 CanvasTransform.setTransform#2: CanvasTransform.setTransformOfDomContext2dSettransformMatrix
 CanvasUserInterface.drawFocusIfNeeded#2: CanvasUserInterface.drawFocusIfNeededOfDomContext2dDrawfocusifneededPathElement
+HTMLFieldSetElement.checkValidity: HTMLButtonElement.checkValidity
+HTMLFieldSetElement.reportValidity: HTMLButtonElement.reportValidity
+HTMLFieldSetElement.setCustomValidity: HTMLButtonElement.setCustomValidity
+HTMLInputElement.checkValidity: HTMLButtonElement.checkValidity
+HTMLInputElement.reportValidity: HTMLButtonElement.reportValidity
+HTMLInputElement.setCustomValidity: HTMLButtonElement.setCustomValidity
 HTMLInputElement.setRangeText#2: HTMLInputElement.setRangeText
+HTMLObjectElement.checkValidity: HTMLButtonElement.checkValidity
+HTMLObjectElement.reportValidity: HTMLButtonElement.reportValidity
+HTMLObjectElement.setCustomValidity: HTMLButtonElement.setCustomValidity
+HTMLOutputElement.checkValidity: HTMLButtonElement.checkValidity
+HTMLOutputElement.reportValidity: HTMLButtonElement.reportValidity
+HTMLOutputElement.setCustomValidity: HTMLButtonElement.setCustomValidity
+HTMLSelectElement.checkValidity: HTMLButtonElement.checkValidity
+HTMLSelectElement.remove#2: HTMLSelectElement.remove
+HTMLSelectElement.reportValidity: HTMLButtonElement.reportValidity
+HTMLSelectElement.setCustomValidity: HTMLButtonElement.setCustomValidity
+HTMLTextAreaElement.checkValidity: HTMLButtonElement.checkValidity
+HTMLTextAreaElement.reportValidity: HTMLButtonElement.reportValidity
 HTMLTextAreaElement.select: HTMLInputElement.select
+HTMLTextAreaElement.setCustomValidity: HTMLButtonElement.setCustomValidity
 HTMLTextAreaElement.setRangeText: HTMLInputElement.setRangeText
 HTMLTextAreaElement.setRangeText#2: HTMLInputElement.setRangeText
 HTMLTextAreaElement.setSelectionRange: HTMLInputElement.setSelectionRange
@@ -21,22 +40,43 @@ WindowOrWorkerGlobalScope.createImageBitmap#2: CreateAnImageBitmap
 deserialization steps of ImageBitmap: TheImageBitmapInterfaceDeserializationSteps
 deserialization steps of ImageData: TheImageDataInterfaceDeserializationSteps
 get HTMLFieldSetElement.form: get HTMLButtonElement.form
+get HTMLFieldSetElement.validationMessage: get HTMLButtonElement.validationMessage
+get HTMLFieldSetElement.validity: get HTMLButtonElement.validity
+get HTMLFieldSetElement.willValidate: get HTMLButtonElement.willValidate
 get HTMLInputElement.form: get HTMLButtonElement.form
 get HTMLInputElement.formEnctype: get HTMLButtonElement.formEnctype
 get HTMLInputElement.formMethod: get HTMLButtonElement.formMethod
 get HTMLInputElement.labels: get HTMLButtonElement.labels
+get HTMLInputElement.validationMessage: get HTMLButtonElement.validationMessage
+get HTMLInputElement.validity: get HTMLButtonElement.validity
+get HTMLInputElement.willValidate: get HTMLButtonElement.willValidate
 get HTMLMeterElement.labels: get HTMLButtonElement.labels
 get HTMLObjectElement.form: get HTMLButtonElement.form
+get HTMLObjectElement.validationMessage: get HTMLButtonElement.validationMessage
+get HTMLObjectElement.validity: get HTMLButtonElement.validity
+get HTMLObjectElement.willValidate: get HTMLButtonElement.willValidate
 get HTMLOutputElement.form: get HTMLButtonElement.form
 get HTMLOutputElement.labels: get HTMLButtonElement.labels
+get HTMLOutputElement.validationMessage: get HTMLButtonElement.validationMessage
+get HTMLOutputElement.validity: get HTMLButtonElement.validity
+get HTMLOutputElement.willValidate: get HTMLButtonElement.willValidate
 get HTMLProgressElement.labels: get HTMLButtonElement.labels
 get HTMLSelectElement.form: get HTMLButtonElement.form
 get HTMLSelectElement.labels: get HTMLButtonElement.labels
+get HTMLSelectElement.validationMessage: get HTMLButtonElement.validationMessage
+get HTMLSelectElement.validity: get HTMLButtonElement.validity
+get HTMLSelectElement.willValidate: get HTMLButtonElement.willValidate
 get HTMLTextAreaElement.form: get HTMLButtonElement.form
 get HTMLTextAreaElement.labels: get HTMLButtonElement.labels
 get HTMLTextAreaElement.selectionDirection: get HTMLInputElement.selectionDirection
 get HTMLTextAreaElement.selectionEnd: get HTMLInputElement.selectionEnd
 get HTMLTextAreaElement.selectionStart: get HTMLInputElement.selectionStart
+get HTMLTextAreaElement.validationMessage: get HTMLButtonElement.validationMessage
+get HTMLTextAreaElement.validity: get HTMLButtonElement.validity
+get HTMLTextAreaElement.willValidate: get HTMLButtonElement.willValidate
+legacy factory function Audio: ANewAudio
+legacy factory function Image: ANewImage
+legacy factory function Option: ANewOption
 new ImageData#2: new ImageDataOfDomImagedataWithData
 serialization steps of ImageBitmap: TheImageBitmapInterfaceSerializationSteps
 serialization steps of ImageData: TheImageDataInterfaceSerializationSteps

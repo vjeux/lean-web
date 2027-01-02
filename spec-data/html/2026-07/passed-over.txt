@@ -216,3 +216,25 @@ SetTheValueOfAnInput: “the value mode” is a mode of the attribute, which `Th
   if TheModeOfTheValueAttribute(previousState) is ~value~ and element.[[value]] is not "" and TheModeOfTheValueAttribute(newState) is one of (~default~, ~default/on~) then perform SetAnAttributeValue(element, "value", element.[[value]])
 ValueSanitizationAlgorithm: the step in front of this one has run it
   if element.[[value]] is not $a and HasATextEntryCursorPosition(element) is true then perform PutTheCursorAt(element, #stringLength(element.[[value]]))
+AllowedValueStep: the words say what its own steps give, each in its case
+  else if AttributeValue(element, "step") is null then return TheDefaultStep(TheStateOfAnInput(element)) * TheStepScaleFactor(TheStateOfAnInput(element))
+  else if IsAnASCIICaseInsensitiveMatch(AttributeValue(element, "step"), $a) is true then return ~none~
+  else if RulesForParsingFloatingPointNumberValues(AttributeValue(element, "step")) is ~error~ or RulesForParsingFloatingPointNumberValues(AttributeValue(element, "step")) <= 0 then return TheDefaultStep(TheStateOfAnInput(element)) * TheStepScaleFactor(TheStateOfAnInput(element))
+  else return TheNumberThatIsWritten(RulesForParsingFloatingPointNumberValues(AttributeValue(element, "step"))) * TheStepScaleFactor(TheStateOfAnInput(element))
+  if DoesItApplyInTheState("step", TheStateOfAnInput(element)) is false then return ~none~
+AllowedValueStep: the sentence before this one asks for it, and this is the other case
+  else
+StepBase: the sentence before this one asks for it, and this is the other case
+  else
+DoesItApplyInTheState: `change` applies to each `input` element in which somebody can type, and only one of those has such a value
+  if WaitsForAChangeEvent($a) is true then
+StepTheValueUpOrDown: these are its own steps, which the two methods share, and they say for which of them each part is
+  if DoesItApply(thisObject, method) is false then return ThrowCompletion(NewDOMException("InvalidStateError"))
+  if method is "stepDown" and $a > $b or method is "stepUp" and $a < $b then return ~unused~
+UncheckTheOthersOfItsRadioButtonGroup: the words look for a radio button, and change none of its group
+  let $a = FirstOrNull(all node in NodesRepresentedBy(thisObject) satisfying (IsAnInputInOneOfTheseStates(node, « "radio" ») is true and node.[[checkedness]] is true))
+  if givenValue is $a then let $b = TheFirstRadioButtonWithTheValue(thisObject, « null, givenValue ») else let $b = TheFirstRadioButtonWithTheValue(thisObject, « givenValue »)
+InclusiveDescendants: `TheSubmittableElementsOf` has its elements in tree order already, and the list of those that are invalid goes by it
+  for each $b in $a
+IsCandidateForConstraintValidation: the step before this one asks for it, and returns where the element is none
+  return TheMessageAboutAProblemWith(thisObject)

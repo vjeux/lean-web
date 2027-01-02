@@ -1,0 +1,105 @@
+# The words of §2.6.2.2, §2.6.2.3 and §4.10.7 to §4.10.10 on `select`, `option` and their collections.
+
+[line]
+if #listLength(TheNodesWithTheIdOrName(thisObject, name)) is 1 then return TheNodesWithTheIdOrName(thisObject, name)[0]
+  If, at the time the method is called, there is exactly one node in the collection that has either an `id` attribute or a `name` attribute equal to _name_, then return that node and stop the algorithm.
+else if #isEmpty(TheNodesWithTheIdOrName(thisObject, name)) then return null
+  Otherwise, if there are no nodes in the collection that have either an `id` attribute or a `name` attribute equal to _name_, then return null and stop the algorithm.
+else let list = TheRadioNodeListFor(thisObject, name)
+  Otherwise, create a new `RadioNodeList` object representing a live view of the `HTMLFormControlsCollection` object, further filtered so that the only nodes in the `RadioNodeList` object are those that have either an `id` attribute or a `name` attribute equal to _name_. The nodes in the `RadioNodeList` object must be sorted in tree order.
+return list
+  Return that `RadioNodeList` object.
+let element = FirstOrNull(all node in NodesRepresentedBy(thisObject) satisfying (IsAnInputInOneOfTheseStates(node, « "radio" ») is true and node.[[checkedness]] is true))
+  Let _element_ be the first element in tree order represented by the `RadioNodeList` object that is an `input` element whose `type` attribute is in the Radio Button state and whose checkedness is true. Otherwise, let it be null.
+if AttributeValue(element, "value") is null then return "on"
+  If _element_ is an element with no `value` attribute, return the string *"on"*.
+else return AttributeValue(element, "value")
+  Otherwise, return the value of _element_'s `value` attribute.
+if element is not null then perform SetTheCheckedness(element, true)
+  If _element_ is not null, then set its checkedness to true.
+let current = #listLength(NodesRepresentedBy(thisObject))
+  Let _current_ be the number of nodes represented by the collection.
+if givenValue > 100000 then return ~unused~
+  If the given value is greater than 100,000, then return.
+let n = givenValue - current
+  Let _n_ be _value_ − _current_.
+perform ? AppendNewOptionElements(thisObject.[[root]], n)
+  Append new option elements to the `select` element on which this is rooted given _n_.
+let n = current - givenValue
+  Let _n_ be _current_ − _value_.
+let length = #listLength(NodesRepresentedBy(collection))
+  Let _length_ be the number of nodes represented by _collection_.
+if delta > 0 then perform ? AppendNewOptionElements(collection.[[root]], delta)
+  If _delta_ is greater than 0, then append new option elements to the `select` element on which _collection_ is rooted given _delta_.
+if delta >= 0 then perform ? AppendNode(value, collection.[[root]]) else perform ? ReplaceInDom(NodesRepresentedBy(collection)[index], value, NodesRepresentedBy(collection)[index].[[parent]])
+  If _delta_ is greater than or equal to 0, then append _value_ to the `select` element on which _collection_ is rooted. Otherwise, replace the _index_th element in _collection_ by _value_.
+if IsAncestor(element, thisObject.[[root]]) is true then return ThrowCompletion(NewDOMException("HierarchyRequestError"))
+  If _element_ is an ancestor of the `select` element on which this is rooted, then throw a *"HierarchyRequestError"* `DOMException`.
+if before is an Object with slot [[Element]] and IsDescendant(before, thisObject.[[root]]) is false then return ThrowCompletion(NewDOMException("NotFoundError"))
+  If _before_ is an element, but that element isn't a descendant of the `select` element on which this is rooted, then throw a *"NotFoundError"* `DOMException`.
+if element is before then return ~unused~
+  If _element_ and _before_ are the same element, then return.
+if before is an Object with slot [[Node]] then set reference = before
+  If _before_ is a node, then set _reference_ to _before_.
+else if before is an integer and 0 <= before and before < #listLength(NodesRepresentedBy(thisObject)) then set reference = NodesRepresentedBy(thisObject)[before]
+  Otherwise, if _before_ is an integer and there is a _before_th node in this, then set _reference_ to that node.
+if reference is not null then let parent = reference.[[parent]] else let parent = thisObject.[[root]]
+  Let _parent_ be _reference_'s parent node if _reference_ is not null; otherwise the `select` element on which this is rooted.
+perform ? PreInsert(element, parent, reference)
+  Pre-insert _element_ into _parent_ node before _reference_.
+if #isEmpty(NodesRepresentedBy(collection)) then return ~unused~
+  If the number of nodes represented by _collection_ is 0, then return.
+if not (0 <= index and index < #listLength(NodesRepresentedBy(collection))) then return ~unused~
+  If _index_ is not a number greater than or equal to 0 and less than the number of nodes represented by _collection_, then return.
+let element = NodesRepresentedBy(collection)[index]
+  Let _element_ be the _index_th element in _collection_.
+set option.[[selectedness]] = false
+  Set _option_'s selectedness to false.
+if firstMatchingOption is not null then set firstMatchingOption.[[selectedness]] = true; set firstMatchingOption.[[dirtiness]] = true
+  If _firstMatchingOption_ is not null, then set _firstMatchingOption_'s selectedness to true and set _firstMatchingOption_'s dirtiness to true.
+if firstMatchingOption is null and TheValueOfAnOption(option) is givenValue then set firstMatchingOption = option
+  If _firstMatchingOption_ is null and _option_'s value is equal to the given value, then set _firstMatchingOption_ to _option_.
+let option = FirstOrNull(TheSelectedOptions(select))
+  Let _option_ be the first element of _select_'s option list whose selectedness is set to true, if such an element exists; otherwise null.
+if option is not null then set text = TheLabelOfAnOption(option)
+  If _option_ is not null, then set _text_ to _option_'s label.
+if TheFirstChildNamed(optgroup, "legend") is not null then return StripAndCollapseASCIIWhitespace(DescendantTextContent(TheFirstChildNamed(optgroup, "legend")))
+  If _optgroup_ has a child `legend` element, then return the result of stripping and collapsing ASCII whitespace from the concatenation of data of all the `Text` node descendants of _optgroup_'s first child `legend` element, in tree order, excluding any that are descendants of descendants of the `legend` that are themselves `script` or SVG `script` elements.
+else return AttributeValue(optgroup, "label")
+  Otherwise, return the value of _optgroup_'s `label` attribute.
+if attribute is null then return TheLabelOfAnOption(thisObject)
+  If _attribute_ is null, then return this's label.
+let select = TheNearestAncestorSelect(thisObject)
+  Let _select_ be this's `option` element nearest ancestor `select`.
+if givenValue is "on" then let element = TheFirstRadioButtonWithTheValue(thisObject, « null, givenValue ») else let element = TheFirstRadioButtonWithTheValue(thisObject, « givenValue »)
+  If the new value is the string *"on"*: let _element_ be the first element in tree order represented by the `RadioNodeList` object that is an `input` element whose `type` attribute is in the Radio Button state and whose `value` content attribute is either absent, or present and equal to the new value, if any. If no such element exists, then instead let _element_ be null. Otherwise: let _element_ be the first element in tree order represented by the `RadioNodeList` object that is an `input` element whose `type` attribute is in the Radio Button state and whose `value` content attribute is present and equal to the new value, if any. If no such element exists, then instead let _element_ be null.
+for each node in #drop(NodesRepresentedBy(thisObject), current - n) do perform Remove(node)
+  Remove the last _n_ nodes in the collection from their parent nodes.
+for each i in #integersFromTo(1, count) do perform ? AppendNode(CreateAnElement(select.[[node document]], "option", "http://www.w3.org/1999/xhtml"), fragment)
+  Append _count_ new `option` elements to _fragment_.
+perform UpdateASelectsSelectedcontent(select)
+  Run update a `select`'s `selectedcontent` given _select_.
+perform UpdateASelectsSelectedcontent(thisObject)
+  Run update a `select`'s `selectedcontent` given this.
+for each descendant in TheDescendantsThatAreNotSkipped(option, includeAltText)
+  For each descendant _descendant_ of _option_ in tree order:
+if IsAnHTMLElementNamed(descendant, "script") is true or IsAnSVGElementNamed(descendant, "script") is true then continue
+  If _descendant_ is a `script` or SVG `script` element, then continue skipping all descendants of _descendant_.
+if descendant is an Object with slot [[Text]] then set text = ConcatenationOf(« text, descendant.[[data]] »)
+  If _descendant_ is a `Text` node, then set _text_ to the concatenation of _text_ and _descendant_'s data.
+if AttributeValue(descendant, "alt") is not one of (null, "") then set text = ConcatenationOf(« text, " ", AttributeValue(descendant, "alt"), " " »)
+  If the value of _descendant_'s `alt` attribute is not empty, then set _text_ to the concatenation of _text_, *" "*, the value of _descendant_'s `alt` attribute, and *" "*.
+continue
+  Continue skipping all descendants of _descendant_.
+return StripAndCollapseASCIIWhitespace(text)
+  Return the result of strip and collapse ASCII whitespace given _text_.
+if text is not "" then perform ? AppendNode(CreateATextNode(option.[[node document]], text), option)
+  If _text_ is not the empty string, then append to _option_ a new `Text` node whose data is _text_.
+if selected is true then set option.[[selectedness]] = true else set option.[[selectedness]] = false
+  If _selected_ is true, then set _option_'s selectedness to true; otherwise set its selectedness to false (even if _defaultSelected_ is true).
+if width is present then perform SetAnAttributeValue(img, "width", ! ToString(#toNumber(width)))
+  If _width_ is given, then set an attribute value for _img_ using *"width"* and _width_.
+if height is present then perform SetAnAttributeValue(img, "height", ! ToString(#toNumber(height)))
+  If _height_ is given, then set an attribute value for _img_ using *"height"* and _height_.
+if src is present then perform SetAnAttributeValue(audio, "src", src)
+  If _src_ is given, then set an attribute value for _audio_ using *"src"* and _src_. (This will cause the user agent to invoke the object's resource selection algorithm before returning.)
