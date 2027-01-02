@@ -815,9 +815,9 @@ What `crypto.sign` and `verify` of Node 26.15.1 (OpenSSL 3.5.10) write into the 
 |---|---|---|---|
 | – | DigestInfo has the identifier of the hash function (RFC 8017 §9.2, step 2), which for SM3 is 1.2.156.10197.1.401 | it has that of the signature, 1.2.156.10197.1.504. Here `Crypto.Rsa.DigestAlgorithm.sm3` has Node's | |
 
-## RFC 3565, RFC 5035 and RFC 3161, messages of CMS and time stamps
+## RFC 3565, RFC 5035, RFC 5652, RFC 6960 and RFC 3161, messages of CMS, answers of responders and time stamps
 
-What the commands `openssl cms` and `openssl ts` of OpenSSL 3.5.9 do otherwise than these texts, on the examples of `subprojects/crypto/spec-data/<text>/<version>/examples.txt`, whose names stand here; the suite `crypto/examples` has them, with the text's answer. Seen on Jan 2 2027.
+What the commands `openssl cms`, `openssl ocsp` and `openssl ts` of OpenSSL 3.5.9 do otherwise than these texts, on the examples of `subprojects/crypto/spec-data/<text>/<version>/examples.txt`, whose names stand here; the suite `crypto/examples` has them, with the text's answer. Seen on Jan 2 2027.
 
 | Case | What the text says | What they do | Not yet here |
 |---|---|---|---|
@@ -826,6 +826,7 @@ What the commands `openssl cms` and `openssl ts` of OpenSSL 3.5.9 do otherwise t
 | – | a signature is invalid whose attribute has the hash of another certificate than the one that it is verified with (RFC 5035 §3; `rfc5035/3/13/2`) | `cms -verify` takes it, and doesn't look at the attribute unless somebody asks for `-cades` | |
 | – | the authority's certificate is in the token where the request asks for it (RFC 3161 §2.4.1; `rfc3161/2.4.1/18/2`) | `ts -verify` takes an answer with another certificate, where it has the right one from elsewhere | |
 | – | an accuracy has 1 to 999 milliseconds (RFC 3161 §2.4.2; `rfc3161/2.4.2/78/2`) | `ts -verify` takes a token with 1,000 | |
+| – | attributes that are there, recipients, extensions and the texts of an answer are at least one (RFC 5652 §5.3, §6.1, §9.1, RFC 6960 §4.1.1, §4.2.1, RFC 3161 §2.4, as `SIZE (1..MAX)` of the types; `rfc5652/5.3/5/2`, `rfc5652/6.1/26/2`, `rfc6960/4.2.1/16/2`, `rfc3161/2.4.2/4/2`) | `cms -cmsout`, `ocsp -respin` and `ts -reply` read each with none | |
 
 ## RFC 5758, certificates that are signed with ECDSA
 

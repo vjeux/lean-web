@@ -49,19 +49,19 @@ def checkScvpRequest (own : ByteArray) : Result Unit := do
     | .authenticated own => if own.content.type = idScvpRequest then own.content.content else none
     | _ => none
   let some content := content | throw ⟨"RFC 5940, 4", "the message has no request of SCVP"⟩
-  let _ ← read? scvpTypes.get .basic (← scvpTypes.get.type? "SCVP-2009" "CVRequest") content
+  let _ ← readAllowed scvpTypes.get "SCVP-2009" "CVRequest" content .basic
 
 /-- A request and a response of SCVP from a message (RFC 5940, 4): "SCVP responses sent to a third party MUST be signed by the SCVP server so that the third party can validate them", so that the response "MUST contain the signed response" and others "MUST NOT be included"; "the responseStatus MUST be okay"; and the request stands beside it "if the response does not
 include the requestRef fullRequest field", for "the SCVP request MUST always be included with the response". What a server says of a certificate is another protocol's, which isn't here. [RFC 5940: 4/5, 7, 8, 12, 17, 19 to 21] -/
 def ScvpExchange.read (own : ByteArray) : Result ScvpExchange := do
-  let value ← read? scvpModules.get .basic (← scvpModules.get.type? "CMS-Other-RIs-2009-88" "SCVPReqRes") own
+  let value ← readAllowed scvpModules.get "CMS-Other-RIs-2009-88" "SCVPReqRes" own .basic
   let info (one : Val) : Result ByteArray := writeType "ContentInfo" one
   let request ← optional value "request" info
   request.forM checkScvpRequest
   let .signed response ← Message.read (← info (← part value "response")) | throw ⟨"RFC 5940, 4", "the response of SCVP isn't signed"⟩
   if response.content.type ≠ idScvpResponse || response.signers.isEmpty then throw ⟨"RFC 5940, 4", "the message has no signed response of SCVP"⟩
   let some content := response.content.content | throw ⟨"RFC 5940, 4", "the response of SCVP isn't there"⟩
-  let inside ← read? scvpTypes.get .basic (← scvpTypes.get.type? "SCVP-2009" "CVResponse") content
+  let inside ← readAllowed scvpTypes.get "SCVP-2009" "CVResponse" content .basic
   let .enumerated "okay" ← part (← part inside "responseStatus") "statusCode" | throw ⟨"RFC 5940, 4", "the response of SCVP isn't okay"⟩
   let hasRequest := match inside.component? "requestRef" with | some (.choice "fullRequest" _) => true | _ => false
   if request.isNone && !hasRequest then throw ⟨"RFC 5940, 4", "the request of SCVP is nowhere"⟩

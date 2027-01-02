@@ -54,7 +54,7 @@ def typesOfLabels : List (String × Thunk Spec × String × String) := [
 "parsers must be prepared to handle unexpected data" (RFC 7468, 14). -/
 def contentsOf (own : Pem.Block) (rules : Rules := .basic) : Result Val := do
   let some (_, spec, module, type) := typesOfLabels.find? (·.1 == own.label) | throw ⟨"RFC 7468, 4", s!"nothing says what stands under the label {own.label}"⟩
-  read? spec.get rules (← spec.get.type? module type) own.octets
+  readAllowed spec.get module type own.octets rules
 
 /-- The labels of blocks that have a public key. -/
 def publicLabels : List String := ["PUBLIC KEY", "RSA PUBLIC KEY", "CERTIFICATE"]

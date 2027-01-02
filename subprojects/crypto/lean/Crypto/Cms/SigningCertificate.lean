@@ -15,7 +15,7 @@ open Crypto.Pkix hiding Attribute attributeOf Content
 /-- The modules of RFC 5035, A and of CMS with those that they import from. -/
 def essModules : Thunk Spec := .mk fun _ => specByNames ["ExtendedSecurityServices-2006", "CryptographicMessageSyntax2004", "AttributeCertificateVersion1", "PKIXAttributeCertificate", "PKIX1Explicit88", "PKIX1Implicit88"]
 
-def readEss (type : String) (own : ByteArray) (rules : Rules := .basic) : Result Val := do read? essModules.get rules (← essModules.get.type? "ExtendedSecurityServices-2006" type) own
+def readEss (type : String) (own : ByteArray) (rules : Rules := .basic) : Result Val := readAllowed essModules.get "ExtendedSecurityServices-2006" type own rules
 
 /-- `id-aa-signingCertificate` and `id-aa-signingCertificateV2` (RFC 5035, 5 and 3). [RFC 5035: 5/9] -/
 def idSigningCertificate : List Nat := [1, 2, 840, 113549, 1, 9, 16, 2, 12]

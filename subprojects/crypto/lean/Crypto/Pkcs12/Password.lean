@@ -102,7 +102,7 @@ def pbeOf (own : AlgorithmIdentifier) (rules : Rules := .basic) : Option (Result
     return { scheme, salt := ← octets (← part value "salt"), iterations := ← natural (← part value "iterations") }
 where
   /-- pkcs-12PbeParams: a salt and a number (RFC 7292, C). Its type stands in the text and not in the module; the one of PBES1 has the same shape but for the length of its salt. -/
-  readPbe (own : ByteArray) (rules : Rules) : Result Val := do read? pbeModule.get rules (← pbeModule.get.type? "Pieces" "Pkcs-12PbeParams") own
+  readPbe (own : ByteArray) (rules : Rules) : Result Val := readAllowed pbeModule.get "Pieces" "Pkcs-12PbeParams" own rules
 
 def PbeParameters.identifier (own : PbeParameters) : Result AlgorithmIdentifier := do
   return { algorithm := idPbe own.scheme, parameters := some (← writeAs pbeModule.get "Pieces" "Pkcs-12PbeParams" (.components [("salt", .octets own.salt), ("iterations", number own.iterations)])) }

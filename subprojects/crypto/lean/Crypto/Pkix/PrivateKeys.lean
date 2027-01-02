@@ -20,7 +20,7 @@ open Crypto.Asn1 Crypto.Ber
 def keyModules : Thunk Spec := .mk fun _ => specOf ["AsymmetricKeyPackageModuleV1", "PKIX-CommonTypes-2009", "AlgorithmInformation-2009", "PKIX1Explicit-2009", "PKIX1-PSS-OAEP-Algorithms-2009", "CryptographicMessageSyntax-2009",
   "CMSAesRsaesOaep-2009", "PKCS-1", "ECPrivateKey", "PKIXAlgs-2009", "Safecurves-pkix-18", "X509-ML-DSA-2025", "X509-ML-KEM-2025", "SLH-DSA-Module-2024"]
 
-def readKey (module type : String) (own : ByteArray) (rules : Rules := .distinguished) : Result Val := do read? keyModules.get rules (← keyModules.get.type? module type) own
+def readKey (module type : String) (own : ByteArray) (rules : Rules := .distinguished) : Result Val := readAllowed keyModules.get module type own rules
 
 /-- A private key for a curve (RFC 5915, 3): "privateKey is the private key. It is an octet string of length ceiling (log2(n)/8) (where n is the order of the curve) obtained from the unsigned integer via the
 Integer-to-Octet-String-Primitive (I2OSP)", with parameters and the public key, both of which the type can be without. -/
@@ -113,9 +113,7 @@ def EcPrivateKey.number? (own : EcPrivateKey) (domain : Ec.Domain) : Option Nat 
 
 /-- The seed, the expanded key or both of ML-DSA or ML-KEM, by the type of the parameter set in the module, which has their lengths. -/
 def seededKeyOf (module type : String) (own : ByteArray) (rules : Rules := .distinguished) : Result SeededKey := do
-  let value ← readKey module type own rules
-  if !(← belongs keyModules.get keyModules.get.fuel [] (← keyModules.get.type? module type) value) then throw ⟨"RFC 9881, 6", "the seed or the key has another length"⟩
-  match value with
+  match ← readKey module type own rules with
   | .choice "seed" seed => return { seed := some (← octets seed) }
   | .choice "expandedKey" key => return { expanded := some (← octets key) }
   | .choice _ both => return { seed := some (← octets (← part both "seed")), expanded := some (← octets (← part both "expandedKey")) }

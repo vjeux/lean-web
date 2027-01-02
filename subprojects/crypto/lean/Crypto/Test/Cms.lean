@@ -53,7 +53,9 @@ def signature_cases (_ : Unit) : Bool :=
   let without (type : List Nat) (all : List Attribute) := all.filter (·.type ≠ type)
   (verified signed).toBool && (verified (again id)).toBool && refuses (verified signed (content := "This is a massage.".toUTF8)) && refuses (verified signed (key := other)) &&
   -- The content type and the digest have to be there, once and with one value, and right.
-  breaks "RFC 5652, 5.3" (verified (again (without idContentType))) && breaks "RFC 5652, 5.3" (verified (again (without idMessageDigest))) && breaks "RFC 5652, 5.3" (verified (again fun _ => [])) &&
+  breaks "RFC 5652, 5.3" (verified (again (without idContentType))) && breaks "RFC 5652, 5.3" (verified (again (without idMessageDigest))) &&
+  -- A set of them that is there has something in it, so that nobody has anything to sign of an empty one.
+  breaks "X.680, 51" (verified (again fun _ => [])) &&
   breaks "RFC 5652, 11.1" (verified (again (· ++ [type idData]))) && breaks "RFC 5652, 11.2" (verified (again (· ++ [digest]))) &&
   breaks "RFC 5652, 11.1" (verified (again fun all => without idContentType all ++ [{ type := idContentType, values := (type idData).values ++ (type idDigestedData).values }])) &&
   breaks "RFC 5652, 5.6" (verified (again fun all => without idContentType all ++ [type idDigestedData])) && breaks "RFC 5652, 5.6" (verified signed (type := some idDigestedData)) &&
@@ -242,6 +244,30 @@ def writer_cases (_ : Unit) : Bool :=
    let (two, three) := (one 1 ++ one 2 ++ one 1, one 1 ++ one 2 ++ one 3)
    let over (kek key : ByteArray) : Bool := (KeyWrap.tripleDes.wrap kek key (zeros 8)).isSome
    !over two three && over two two && over three three && over three two)
+
+/-- spec 063 FR20: a set or a list that the type of a message says to have something in it is refused where it has nothing, by who writes the message (RFC 5652, 5.3, 6.1 and 9.1) and by who reads it: the octets are those of the same message with the element in question taken out, for an encoding says nothing of it (X.690, 8.1.1.4). -/
+def empty_set_cases (_ : Unit) : Bool :=
+  let key := zeros 16
+  let some' : Option (List Attribute) := some [made [1, 2, 3] [writeType "MessageDigest" (.octets text)]]
+  let info (signed unsigned : Option (List Attribute)) : Message := .signed { version := 1, digestAlgorithms := [sha256], content := { content := some text }, signers := [{ version := 3, signer := .subjectKey key, digestAlgorithm := sha256, signedAttributes := signed, signatureAlgorithm := ed25519, signature := zeros 64, unsignedAttributes := unsigned }] }
+  let content : Encrypted := { algorithm := sha256, content := some (zeros 16) }
+  let to : List Recipient := [.symmetric 4 key {} sha256 key]
+  let envelope (to : List Recipient) (attributes : Option (List Attribute)) : Message := .enveloped { version := 2, recipients := to, encrypted := content, unprotectedAttributes := attributes }
+  let coded (to : List Recipient) (authenticated unauthenticated : Option (List Attribute)) : Message := .authenticated { version := 0, recipients := to, macAlgorithm := sha256, digestAlgorithm := some sha256, content := { content := some text }, authenticatedAttributes := authenticated, mac := zeros 20, unauthenticatedAttributes := unauthenticated }
+  -- What the writer refuses, written without the question.
+  let unasked (own : Message) : Result ByteArray := do
+    let (type, name, value) ← match own with
+      | .signed own => pure (idSignedData, "SignedData", ← own.value)
+      | .enveloped own => pure (idEnvelopedData, "EnvelopedData", ← own.value)
+      | .encrypted own => pure (idEncryptedData, "EncryptedData", Val.components ([("version", number own.version), ("encryptedContentInfo", own.encrypted.value)] ++ attributeComponents "unprotectedAttrs" own.unprotectedAttributes))
+      | .authenticated own => pure (idAuthenticatedData, "AuthenticatedData", Val.components ([("version", number own.version), ("recipientInfos", .bag (← own.recipients.mapM Recipient.value)), ("macAlgorithm", algorithmValue own.macAlgorithm)] ++ (own.digestAlgorithm.map fun own => ("digestAlgorithm", algorithmValue own)).toList ++
+          [("encapContentInfo", own.content.value)] ++ attributeComponents "authAttrs" own.authenticatedAttributes ++ [("mac", .octets own.mac)] ++ attributeComponents "unauthAttrs" own.unauthenticatedAttributes))
+      | _ => throw ⟨"", ""⟩
+    writeAs messages.get "CryptographicMessageSyntax2004" "ContentInfo" (.components [("contentType", .arcs type), ("content", .encoded (← writeAs messages.get "CryptographicMessageSyntax2004" name value))])
+  [info some' some', info none none, envelope to some', envelope to none, .encrypted { version := 2, encrypted := content, unprotectedAttributes := some' }, coded to some' some', coded to none none].all (fun own =>
+    own.write.toBool && (unasked own).toOption == own.write.toOption && (own.write >>= Message.read).toBool) &&
+  [info (some []) none, info none (some []), envelope [] none, envelope to (some []), .encrypted { version := 2, encrypted := content, unprotectedAttributes := some [] }, coded [] none none, coded to (some []) none, coded to none (some [])].all fun own =>
+    breaks "X.680, 51" own.write && (unasked own).toBool && breaks "X.680, 51" (unasked own >>= Message.read)
 
 /-- spec 063 FR20: no signature is made under the identifier of a key of DSA or of a curve, which names no hash function and which a reader takes all the same (RFC 3370, 3.1; RFC 5480, 2.1), and the code that is there where nobody names one is HMAC with SHA-1 without parameters (RFC 3370, 6.1). -/
 def identifier_cases (_ : Unit) : Bool :=

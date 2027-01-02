@@ -355,6 +355,17 @@ def read? (spec : Spec) (rules : Rules) (type : Form) (own : ByteArray) (options
     if again.write != own.toList then throw ⟨"X.690, 7.4", "this is not the encoding that the value has"⟩
   return value
 
+/-- Whether a value is one that its type allows, with all constraints that stand in the type (X.680, 49.1 and 51). -/
+def checkAllowed (spec : Spec) (type : Form) (own : Val) : Result Unit := do
+  if !(← belongs spec spec.fuel [] type own) then throw ⟨"X.680, 51", s!"this is no value that `{type.reference.getD type.builtin}` allows"⟩
+
+/-- What some octets are as a type of a module by its name, where they come from somebody else. An encoding says nothing of the constraints of its type (X.690, 8.1.1.4), such as that a set has something in it, so octets that keep every rule of their encoding can still be no value of it. -/
+def readAllowed (spec : Spec) (module type : String) (own : ByteArray) (rules : Rules) : Result Val := do
+  let type ← spec.type? module type
+  let value ← read? spec rules type own
+  checkAllowed spec type value
+  return value
+
 /-- What becomes of a value that somebody with another version of its type passes on: written by the one, read and written again by the other, and read by the
 one (X.680, 6, sentence 7, and 7.1). When the two types are extension-related (`isExtendedBy`) it's the value itself. -/
 def relayed (spec : Spec) (rules : Rules) (own other : Form) (value : Val) : Result Val := do

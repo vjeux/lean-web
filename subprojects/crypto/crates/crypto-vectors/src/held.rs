@@ -90,6 +90,7 @@ const HELD: &[&str] = &[
     "cms_readers",
     "cms_writers",
     "cms_identifiers",
+    "cms_empty_sets",
     "cms_aes_envelopes",
     "cms_pss_signatures",
     "every_mechanism_gives_back",

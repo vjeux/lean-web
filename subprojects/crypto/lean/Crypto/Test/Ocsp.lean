@@ -184,7 +184,7 @@ def responder_cases (_ : Unit) : Bool :=
       failsBy ((Ocsp.Request.make [(leaf, issuer)]) >>= (·.sign (.dns "a") (keyOf 4) rsa)) ofRequest && failsBy (responder.sign [] [] rsa now) ofResponse),
     -- What a request may have by RFC 9919, 3.1, and how many octets a nonce has.
     wrong asked == [], wrong (asked (nonce := some (zeros 32))) == [], wrong (asked [5, 6]) == ["RFC 9919, 3.1.1"], wrong (asked (change := preferring [second])) == ["RFC 9919, 3.1.1"], wrong (asked (change := fun own => { own with requestor := some (.dns "a") })) == ["RFC 9919, 3.1.2"],
-    wrong (asked (change := fun own => { own with asked := own.asked.map ({ · with extensions := some [] }) })) == ["RFC 9919, 3.1.1"], wrong (((Ocsp.Request.make [(leaf, issuer)] .sha1) >>= (·.write)).toOption.getD .empty) == ["RFC 9919, 3.1.1"],
+    wrong (asked (change := fun own => { own with asked := own.asked.map ({ · with extensions := some [{ id := [1, 2, 3], value := .empty }] }) })) == ["RFC 9919, 3.1.1"], wrong (((Ocsp.Request.make [(leaf, issuer)] .sha1) >>= (·.write)).toOption.getD .empty) == ["RFC 9919, 3.1.1"],
     (Ocsp.Request.make [(leaf, issuer)] (nonce := some (zeros 31))).toOption.isNone,
     (Ocsp.Request.make []).toOption.isNone
   ]

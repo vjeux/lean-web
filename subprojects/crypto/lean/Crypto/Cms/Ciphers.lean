@@ -17,7 +17,7 @@ open Crypto.Asn1 Crypto.Ber
 /-- The modules of PKCS #5 (RFC 8018, C) and of scrypt (RFC 7914, 7.1). -/
 def passwordModule : Thunk Spec := .mk fun _ => specOf ["PKCS5v2-1", "Module-scrypt-0"]
 
-def readPassword (type : String) (own : ByteArray) (rules : Rules := .distinguished) : Result Val := do read? passwordModule.get rules (← passwordModule.get.type? "PKCS5v2-1" type) own
+def readPassword (type : String) (own : ByteArray) (rules : Rules := .distinguished) : Result Val := readAllowed passwordModule.get "PKCS5v2-1" type own rules
 
 /-- A value of a type of PKCS #5's module, by DER. -/
 def writePassword (type : String) (own : Val) : Result ByteArray := writeAs passwordModule.get "PKCS5v2-1" type own

@@ -24,6 +24,7 @@ run certificate_paths_cases
 run cms_aes_envelopes
 run cms_ciphers
 run cms_countersignatures
+run cms_empty_sets
 run cms_identifiers
 run cms_messages
 run cms_named_certificates

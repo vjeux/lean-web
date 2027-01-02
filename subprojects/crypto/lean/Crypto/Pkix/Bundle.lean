@@ -19,9 +19,9 @@ def idSignedData : List Nat := [1, 2, 840, 113549, 1, 7, 2]
 /-- The certificates in a message of signed data, which can be there without anybody's signature. The message can be of BER, and each certificate is the octets of its DER, over which its signature is. Attribute certificates and those of other
 formats are left out. -/
 def certificatesOfMessage (own : ByteArray) : Result (List Certificate) := do
-  let info ← read? messages.get .basic (← messages.get.type? "CryptographicMessageSyntax2004" "ContentInfo") own
+  let info ← readAllowed messages.get "CryptographicMessageSyntax2004" "ContentInfo" own .basic
   if (← arcs (← part info "contentType")) != idSignedData then throw ⟨"RFC 5652, 5.1", "the message has no signed data"⟩
-  let signed ← read? messages.get .basic (← messages.get.type? "CryptographicMessageSyntax2004" "SignedData") (← encoded (← part info "content"))
+  let signed ← readAllowed messages.get "CryptographicMessageSyntax2004" "SignedData" (← encoded (← part info "content")) .basic
   let type ← messages.get.type? "PKIX1Explicit88" "Certificate"
   let all ← optional signed "certificates" (each fun | .choice "certificate" one => some <$> write messages.get .distinguished type one | _ => return none)
   ((all.getD []).filterMap id).mapM fun one => Certificate.read one

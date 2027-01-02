@@ -15,8 +15,8 @@ open Crypto.Asn1 Crypto.Ber Crypto.Pkix
 /-- The module (RFC 9654, A.1) with those that it imports from. -/
 def modules : Thunk Spec := .mk fun _ => specOf ["OCSP-2024-88", "PKIX1Explicit88", "PKIX1Implicit88"]
 
-def readType (type : String) (own : ByteArray) (rules : Rules := .distinguished) : Result Val := do read? modules.get rules (← modules.get.type? "OCSP-2024-88" type) own
-def writeType (type : String) (own : Val) : Result ByteArray := writeAs modules.get "OCSP-2024-88" type own
+def readType (type : String) (own : ByteArray) (rules : Rules := .distinguished) : Result Val := readAllowed modules.get "OCSP-2024-88" type own rules
+def writeType (type : String) (own : Val) : Result ByteArray := writeAllowed modules.get "OCSP-2024-88" type own
 
 /-- `id-pkix-ocsp` with a number: 1 for the basic response (RFC 6960, 4.2.1), and 2 to 9 for extensions (4.4; 4.2.2.2.1 for 5). -/
 def idOcsp (n : Nat) : List Nat := [1, 3, 6, 1, 5, 5, 7, 48, 1, n]

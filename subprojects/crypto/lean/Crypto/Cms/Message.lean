@@ -22,9 +22,9 @@ def pkcs7 (n : Nat) : List Nat := [1, 2, 840, 113549, 1, 7, n]
 @[inherit_doc pkcs7] def idAuthenticatedData : List Nat := [1, 2, 840, 113549, 1, 9, 16, 1, 2]
 @[inherit_doc pkcs7] def idContentInfo : List Nat := [1, 2, 840, 113549, 1, 9, 16, 1, 6]
 
-/-- A type of the module of CMS from its octets, by BER, or by DER for what is signed (RFC 5652, 5.3 and 9.1). [RFC 5652: 5.2/8] -/
-def readType (type : String) (own : ByteArray) (rules : Rules := .basic) : Result Val := do read? messages.get rules (← messages.get.type? "CryptographicMessageSyntax2004" type) own
-def writeType (type : String) (own : Val) : Result ByteArray := writeAs messages.get "CryptographicMessageSyntax2004" type own
+/-- A type of the module of CMS from its octets, by BER, or by DER for what is signed (RFC 5652, 5.3 and 9.1). Every set that can be left out has something in it where it is there, such as the signed attributes of a signature (RFC 5652, 5.3, 6.1 and 9.1). [RFC 5652: 5.2/8] -/
+def readType (type : String) (own : ByteArray) (rules : Rules := .basic) : Result Val := readAllowed messages.get "CryptographicMessageSyntax2004" type own rules
+def writeType (type : String) (own : Val) : Result ByteArray := writeAllowed messages.get "CryptographicMessageSyntax2004" type own
 
 /-! ## Attributes -/
 
@@ -164,7 +164,7 @@ def Material.hasOther (own : Material) : Bool := (own.certificates.getD []).any 
 def Material.has (own : Material) (kind : CertificateKind) : Bool := (own.certificates.getD []).any (·.1 = kind)
 
 def Material.components (own : Material) (certificates : String) : Result (List (String × Val)) := do
-  let read (module type : String) (one : ByteArray) : Result Val := do read? messages.get .distinguished (← messages.get.type? module type) one
+  let read (module type : String) (one : ByteArray) : Result Val := readAllowed messages.get module type one .distinguished
   let certificate : CertificateKind × ByteArray → Result Val
     | (.certificate, one) => .choice "certificate" <$> read "PKIX1Explicit88" "Certificate" one
     | (.extended, one) => .choice "extendedCertificate" <$> readType "ExtendedCertificate" one .distinguished

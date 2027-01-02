@@ -94,7 +94,7 @@ deriving DecidableEq
 /-- "The parameters field associated with this OID in an AlgorithmIdentifier shall have type scrypt-params" (RFC 7914, 7). -/
 def scryptOf (own : AlgorithmIdentifier) (rules : Rules := .distinguished) : Result ScryptParameters := do
   let some parameters := own.parameters | throw ⟨"RFC 7914, 7", "scrypt needs its parameters"⟩
-  let value ← read? passwordModule.get rules (← passwordModule.get.type? "Module-scrypt-0" "Scrypt-params") parameters
+  let value ← readAllowed passwordModule.get "Module-scrypt-0" "Scrypt-params" parameters rules
   let one (name : String) := do natural (← part value name)
   return { salt := ← octets (← part value "salt"), cost := ← one "costParameter", blockSize := ← one "blockSize", parallelism := ← one "parallelizationParameter", length := ← optional value "keyLength" natural }
 

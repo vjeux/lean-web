@@ -25,8 +25,7 @@ open Crypto.Asn1 Crypto.Ber
 def algorithmModules : Thunk Spec := .mk fun _ => specOf ["PKIX1Algorithms88", "PKIX1-PSS-OAEP-Algorithms", "PKIX1Explicit88", "SEC1-v1-9"]
 
 /-- What some octets are as a type of one of these modules. -/
-def readIn (module type : String) (own : ByteArray) (rules : Rules := .distinguished) : Result Val := do
-  read? algorithmModules.get rules (← algorithmModules.get.type? module type) own
+def readIn (module type : String) (own : ByteArray) (rules : Rules := .distinguished) : Result Val := readAllowed algorithmModules.get module type own rules
 
 /-- An AlgorithmIdentifier from its octets (RFC 5280, 4.1.1.2). -/
 def AlgorithmIdentifier.read (own : ByteArray) (rules : Rules := .distinguished) : Result AlgorithmIdentifier := do
@@ -313,7 +312,7 @@ def pkcs3Module : Thunk Spec := .mk fun _ => Spec.of (ofPieces "pkcs3").toList
 /-- The parameters in an AlgorithmIdentifier of PKCS #3: "The parameters field of that type, which has the algorithm-specific syntax ANY DEFINED BY algorithm, would have ASN.1 type DHParameter for this algorithm" (PKCS #3, 9). -/
 def pkcs3Of (own : AlgorithmIdentifier) (rules : Rules := .distinguished) : Result Group.Pkcs3 := do
   let some own := own.parameters | throw ⟨"PKCS #3, 9", "the key has no parameters"⟩
-  let value ← read? pkcs3Module.get rules (← pkcs3Module.get.type? "Pieces" "DHParameter") own
+  let value ← readAllowed pkcs3Module.get "Pieces" "DHParameter" own rules
   return { p := ← natural (← part value "prime"), g := ← natural (← part value "base"), l := ← optional value "privateValueLength" natural }
 
 /-- DomainParameters: "p identifies the prime p defining the Galois field", g "the generator of the multiplicative subgroup" of order q (erratum 4036) and q "the prime factor of p-1", with j and what they came from where these are there (RFC 3279, 2.3.3). -/

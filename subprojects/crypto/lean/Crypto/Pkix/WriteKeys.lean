@@ -14,6 +14,11 @@ open Crypto.Asn1 Crypto.Ber
 /-- A value of a type of some modules, by DER. -/
 def writeAs (spec : Spec) (module type : String) (own : Val) : Result ByteArray := do write spec .distinguished (← spec.type? module type) own
 
+/-- The same for a message that goes to somebody else, which has to be one that its type allows, such as one with no empty set of attributes. -/
+def writeAllowed (spec : Spec) (module type : String) (own : Val) : Result ByteArray := do
+  checkAllowed spec (← spec.type? module type) own
+  writeAs spec module type own
+
 def number (own : Nat) : Val := .integer own
 
 /-- The bits of some octets, the most significant one of each first. -/

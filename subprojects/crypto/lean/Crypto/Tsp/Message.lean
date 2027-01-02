@@ -16,8 +16,8 @@ open Crypto.Cms (SignedData Message)
 /-- The module with those that it imports from, which are newer editions of them: `PKIFreeText` is from that of RFC 5912, 11. [RFC 3161: C/9] -/
 def modules : Thunk Spec := .mk fun _ => specByNames ["PKIXTSP", "PKIX1Explicit88", "PKIX1Implicit88"] [("CryptographicMessageSyntax2004", "CryptographicMessageSyntax"), ("PKIXCMP-2009", "PKIXCMP")]
 
-def readType (type : String) (own : ByteArray) (rules : Rules := .distinguished) : Result Val := do read? modules.get rules (← modules.get.type? "PKIXTSP" type) own
-def writeType (type : String) (own : Val) : Result ByteArray := writeAs modules.get "PKIXTSP" type own
+def readType (type : String) (own : ByteArray) (rules : Rules := .distinguished) : Result Val := readAllowed modules.get "PKIXTSP" type own rules
+def writeType (type : String) (own : Val) : Result ByteArray := writeAllowed modules.get "PKIXTSP" type own
 
 /-- `id-ct-TSTInfo`, "an object identifier that uniquely specifies the content type" (RFC 3161, 2.4.2). [RFC 3161: 2.4.2/35] -/
 def idTstInfo : List Nat := [1, 2, 840, 113549, 1, 9, 16, 1, 4]
