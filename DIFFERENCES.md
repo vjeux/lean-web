@@ -2287,6 +2287,15 @@ The references are the RFCs and drafts of spec 069. Each difference with a page 
 - **Approval**: vjeux, Jan 1 2027: "I already said that we should follow what all the browsers agree on if they do and the spec is wrong. Write down the spec" (spec 002 FR1).
 - **Tests**: `Net.Test.Alerts.alerts_before_a_version`, `Net.Test.Tls12Rules.ends_before_a_server_hello`, `tests/profiles/rfc5246/an-end-before-the-server-hello.case`.
 
+### An address of a WebSocket keeps the "?" of a query that is empty (RFC 6455 §3)
+
+- **The reference**: what the handshake asks for is the path and “"?" if the query component is non-empty”, and then the query, so that `ws://a.test/b?` asks for `/b`.
+- **Here**: it asks for `/b?`.
+- **Why**: an address is asked for as it is written, in HTTP too, and a server sees the "?" of `http://a.test/b?`.
+- **Who does so**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413, on Jan 2 2027.
+- **Approval**: vjeux, Jan 1 2027: "I already said that we should follow what all the browsers agree on if they do and the spec is wrong. Write down the spec" (spec 002 FR1).
+- **Tests**: `Net.Test.WebSocket.addresses_of_rfc6455`; `rfc6455/3/9/2` of `cargo xtask conformance net/examples`.
+
 ## WebAssembly
 
 The reference is the source of the core specification in SpecTec, at the commit of the W3C draft of Dec 11 2026. Where it leaves a function to the document, the reference is the document's chapter on numerics at the same commit, `document/core/exec/numerics.rst`. Each difference here is a correction in `subprojects/wasm/spec-data/wasm/20261211/corrections.txt`, with the name in brackets: the reader reads the source as it is, byte for byte what the official tool reads, and the generated Lean is from the source and the document with these changes. The first one is in the binary format. The next twenty are in the text format, and none of them changes what a module in the binary format means; the ten after them are in the chapter on numerics, and the last one is about the form that the official tool prints. V8 and JavaScriptCore have no parser of the text format. The two that there are, the reference interpreter of the same commit and SpiderMonkey's shell of 162.0.2, read the modules of each page on Dec 29 2026 and agree with what is here; where we found that they differ from each other, the page says so. The interpreter passes all 260 files of the core suite.

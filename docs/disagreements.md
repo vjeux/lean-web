@@ -984,6 +984,19 @@ What the browsers make of the body of a response that is not what its codings sa
 | `rfc9110/ten-codings` | nothing of how many codings a body may have | all three undo ten | |
 | `rfc9110/gzip-as-the-sixteenth-coding` | the same | Firefox looks at the first sixteen names only. It gives a body whose seventeenth coding is `gzip` as it came, and so do the others, since they don't know the names before it | |
 
+## RFC 6455, WebSocket
+
+What Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413 do otherwise, seen on Jan 2 2027 by pages that speak with a server made for it. Each name is an example in `subprojects/net/spec-data/rfc6455/2011-12/examples.txt`, which has the answers of all three. Where they agree with each other and not with the text, the library does as they do, and `DIFFERENCES.md` has the entry.
+
+| Case | What the text says | What they do | Not yet here |
+|---|---|---|---|
+| – | the "?" of an address belongs to what is asked for when its query is not empty (§3) (`rfc6455/3/9/2`) | all three ask for `/a?`, and so does the library | |
+| – | a server that takes none of the subprotocols that a client wants names none, and the connection has none then (§4.1, §4.2.2) (`rfc6455/4.1/98/7`) | Chromium fails the connection, by the WebSockets Standard, whose step for that is one of the browser environment | |
+| – | a client answers a Close frame and then waits for the server to end the connection; what comes behind that frame is not looked at (§5.5.1, §7.1.1) (`rfc6455/5.1/12/2`, `rfc6455/5.4/20/3`, `rfc6455/5.5.2/3/3`, `rfc6455/5.5.3/4/2`) | Firefox and WebKit end the connection at once. Chromium waits, and for a frame that comes behind the Close it fails the connection, so that a page sees 1006 | |
+| – | a Ping is answered until the other side's Close frame has come, also behind one's own (§5.5.2) (`rfc6455/5.5.2/3/4`) | Chromium and WebKit answer none behind their own Close. Firefox does | |
+| – | a text that is not UTF-8 fails the connection, for which 1007 is the code (§7.4.1, §8.1) (`rfc6455/5.6/8/3`, `rfc6455/5.6/8/4`, `rfc6455/5.6/8/5`, `rfc6455/5.6/8/6`, `rfc6455/5.6/8/7`, `rfc6455/7.4.1/20/1`, `rfc6455/8.1/1/1`) | WebKit sends 1007, Chromium 1002, and Firefox no Close frame, here and wherever it fails a connection | |
+| – | the list of extensions has the syntax of RFC 2616, in which members may be empty (`rfc6455/9.1/5/3`, `rfc6455/9.1/5/4`) | Chromium fails the connection for an empty one. Firefox takes an empty line beside another one, and fails for empty members within a line. WebKit takes both | |
+
 ## RFC 9659 and RFC 9842 in the browsers
 
 | Case | What the text says | What they do | Not yet here |

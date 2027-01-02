@@ -25,6 +25,14 @@ inputs = ["hpack-test-case"]
 runner = "lean-web-net"
 inputs = ["structured-field-tests"]
 
+# What `spec-data/<text>/<version>/examples.txt` has of each text (spec 006 FR17).
+[package.metadata.suites.examples]
+runner = "lean-web-net"
+
+# Who is asked for their answers.
+[package.metadata.examples]
+inputs = ["chromium", "firefox", "webkit"]
+
 [package.metadata.suites.profiles]
 runner = "lean-web-net"
 inputs = ["node"]

@@ -27,6 +27,7 @@ mod quic;
 mod random;
 mod sides;
 mod structured;
+mod websocket;
 
 use std::process::ExitCode;
 
@@ -64,13 +65,17 @@ fn main() -> ExitCode {
     } else if arguments.next_if(|first| first == "given").is_some() {
         given(arguments.collect())
     } else {
-        return conformance::main(&[
-            &cache::CacheTests::default(),
-            &h2spec::H2spec::default(),
-            &hpack::Hpack,
-            &profiles::Profiles::default(),
-            &structured::Structured,
-        ]);
+        return conformance::examples::main(
+            &[
+                &cache::CacheTests::default(),
+                &h2spec::H2spec::default(),
+                &hpack::Hpack,
+                &profiles::Profiles::default(),
+                &structured::Structured,
+                &websocket::ours::Examples,
+            ],
+            &|input| Ok(Box::new(websocket::Page::of(input)?)),
+        );
     };
     match done {
         Ok(true) => ExitCode::SUCCESS,
