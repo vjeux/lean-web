@@ -648,6 +648,16 @@ the-input-element:the-input-element-25
     chromium {"printed":["0 0","1 2"]}
     firefox {"printed":["0 0","1 2"]}
     webkit {"printed":["0 0","1 2"]}
+  {"html":"<p></p>","script":"const i = document.createElement('input'); i.setAttribute('value', 'a\\nb'); i.type = 'hidden'; print(JSON.stringify(i.value));"}
+    text {"printed":["\"ab\""]}
+    chromium {"printed":["\"a\\nb\""]}
+    firefox {"printed":["\"ab\""]}
+    webkit {"printed":["\"a\\nb\""]}
+  {"html":"<p></p>","script":"const i = document.createElement('input'); i.value = 'a'; i.type = 'submit'; i.type = 'button'; print(i.value); i.type = 'search'; i.value = 'b'; i.type = 'tel'; print(i.value, i.getAttribute('value'));"}
+    text {"printed":["a","b a"]}
+    chromium {"printed":["a","b a"]}
+    firefox {"printed":["a","b a"]}
+    webkit {"printed":["a","b a"]}
 the-input-element/requirement-2
   {"html":"<input id=i value=a>","script":"i.focus(); i.setSelectionRange(1, 1); await act(['down', 'b'], ['up', 'b']); i.setAttribute('value', 'c'); print(i.value);"}
     text {"printed":["ab"]}
@@ -670,6 +680,16 @@ the-input-element/requirement-4
     chromium {"printed":["text \"\"","ab"]}
     firefox {"printed":["text \"\"","ab"]}
     webkit {"printed":["text \"\"","ab"]}
+  {"html":"<input id=i value='a&#10;b' type=hidden><input id=j value=' a ' type=url>","script":"print(JSON.stringify(i.value), JSON.stringify(i.getAttribute('value')), j.value.length, j.getAttribute('value').length);"}
+    text {"printed":["\"a\\nb\" \"a\\nb\" 1 3"]}
+    chromium {"printed":["\"a\\nb\" \"a\\nb\" 1 3"]}
+    firefox {"printed":["\"a\\nb\" \"a\\nb\" 1 3"]}
+    webkit {"printed":["\"a\\nb\" \"a\\nb\" 1 3"]}
+  {"html":"<input id=i value='a&#10;b' type=hidden>","script":"print(JSON.stringify(i.cloneNode().value), JSON.stringify(i.cloneNode().getAttribute('value')));"}
+    text {"printed":["\"a\\nb\" \"a\\nb\""]}
+    chromium {"printed":["\"a\\nb\" \"a\\nb\""]}
+    firefox {"printed":["\"a\\nb\" \"a\\nb\""]}
+    webkit {"printed":["\"a\\nb\" \"a\\nb\""]}
 concept-fe-dirty
   {"html":"<form id=f><input id=i value=a><textarea id=t>b</textarea></form>","script":"i.value = 'x'; t.value = 'y'; i.defaultValue = 'c'; t.defaultValue = 'd'; print(i.value, t.value); f.reset(); print(i.value, t.value);"}
     text {"printed":["x y","c d"]}
