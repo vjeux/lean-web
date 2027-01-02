@@ -1270,7 +1270,12 @@ def «PartitionDateTimeRangePattern» : Alg :=
             .let_ 0x1301 n%"pattern" (.field (.var n%"rangePatternPart") n%"Pattern"),
             .let_ 0x1302 n%"source" (.field (.var n%"rangePatternPart") n%"Source"),
             .if_ 0x1303
-              (.isOneOf (.var n%"source") [.lit (.string u%"startRange"), .lit (.string u%"shared")])
+              (.and
+                [
+                  .not
+                    (.pred .hasFieldNamed [.var n%"rangePatternPart", .lit (.string u%"IsOfLast")]),
+                  .isOneOf (.var n%"source")
+                    [.lit (.string u%"startRange"), .lit (.string u%"shared")]])
               [.let_ 0x130301 n%"z" (.var n%"xEpochNanoseconds")]
               [.let_ 0x130401 n%"z" (.var n%"yEpochNanoseconds")],
             .let_ 0x1305 n%"resultParts"

@@ -1,4 +1,4 @@
-import Intl.Dates.Interval
+import Intl.Dates.IntervalByIcu
 
 /-!
 # Formats of ECMA-402 from patterns of UTS #35
@@ -158,12 +158,19 @@ def numbersFor (d : CalendarData) (asked : Option String) (items : List Item) : 
 
 /-! ## Formats -/
 
-def sideName : Side → String
-  | .first => "startRange"
-  | .last => "endRange"
+def Source.name : Source → String
+  | .startRange => "startRange"
+  | .endRange => "endRange"
   | .shared => "shared"
 
-/-- A pattern as the text has it: how each part is written, and its pattern string; for an interval several of these, each with its [[Source]]. -/
+/-- A part of a pattern as the text has it: its pattern string, whose date it has, and whether it is written of the last one (`docs/spec-issues/intl-shared-parts-of-the-end.md`). -/
+structure PatternPart where
+  pattern : String
+  source : String
+  isOfLast : Bool := false
+deriving Repr, Inhabited, BEq
+
+/-- A pattern as the text has it: how each field is written, and its parts, of which a pattern for one date has one. -/
 structure Shape where
   components : List (String × (String ⊕ Nat))
   /-- The pattern of the locale data where it matters: `L` and `M` are one thing in the text and two in the data, and so are `c` and `E`. -/
@@ -172,16 +179,19 @@ structure Shape where
   hasShortRelatedYear : Bool := false
   /-- The numbering systems for its numbers that are not in the one of the locale, as a pattern asks for them. -/
   numbers : Option String := none
-  parts : List (String × String)
+  parts : List PatternPart
 deriving Repr, Inhabited
 
-def Shape.of (d : CalendarData) (sides : Sides) (numbers : Option String := none) : Shape :=
-  let items := sides.flatMap (·.2)
+def Shape.of (d : CalendarData) (parts : List Part) (numbers : Option String := none) : Shape :=
+  let items := parts.flatMap (·.items)
   { components := componentsOf items
     numbers := numbersFor d numbers items
     own := if (fieldsOf items).any fun f => "Lc".toList.contains f.letter then some (writePattern items) else none
     hasShortRelatedYear := (fieldsOf items).any fun f => f.letter == 'r' && f.length == 2
-    parts := sides.map fun (side, items) => (patternString d items, sideName side) }
+    parts := parts.map fun p => { pattern := patternString d p.items, source := p.source.name, isOfLast := p.isOfLast } }
+
+/-- The pattern of one date. -/
+def Shape.single (d : CalendarData) (items : List Item) (numbers : Option String := none) : Shape := .of d [{ source := .shared, items }] numbers
 
 /-- A pattern for one date, and the one for two whole dates. -/
 structure Shapes where
@@ -195,10 +205,23 @@ structure Format where
   own : Shapes
   twelve : Option Shapes
 
+/-- The pattern of one date in an interval by the text, where a date and a time are joined by the standard pattern (`#dateTimeFormat/prose-4`). -/
+def Wanted.itemsInInterval (d : CalendarData) (isTwelve : Bool) : Wanted → List Item
+  | .skeleton s => d.inInterval (withCycle s isTwelve)
+  | .both date' time' => withHoursOf d isTwelve (fillPlaces (d.view.joining date' .standard) [('0', ofTime d time'), ('1', ofDate d date')])
+  | other => other.items d isTwelve
+
+/-- What is written where no field of a range has a pattern of its own (§11.2.3.2, [[Default]]): two whole dates. By the text a pattern of which nothing can be another one in two dates, as that of a time zone alone, is of a single date (`#Interval_Format_Algorithm/prose-1`, step 4). -/
+def Wanted.wholeDates (d : CalendarData) (isTwelve : Bool) (source : Wanted) : List Part :=
+  if d.generator.asIcu then (joined d.fallback (source.items d isTwelve)).partsByIcu
+  else
+    let items := source.itemsInInterval d isTwelve
+    if (fieldsOf items).any Difference.era.canDiffer then (joined d.fallback items).parts sameField else [{ source := .shared, items }]
+
 def Format.of (d : CalendarData) (source : Wanted) : Format :=
   let shapes (isTwelve : Bool) : Shapes :=
     let items := source.items d isTwelve
-    { one := .of d [(.shared, items)] (source.numbers d isTwelve), whole := .of d (wholeSides d.fallback items) }
+    { one := .single d items (source.numbers d isTwelve), whole := .of d (source.wholeDates d isTwelve) }
   let own := shapes false
   { source, own, twelve := if own.one.components.any (·.1 == "hour") then some (shapes true) else none }
 
@@ -220,24 +243,28 @@ def requiredFormats (d : CalendarData) : List Format :=
   (requiredSkeletons.map fun s => Format.of d (.skeleton (readSkeleton s))).foldl (init := []) fun all f =>
     if all.any fun g => g.components == f.components then all else all ++ [f]
 
-/-- The rows of the table of range patterns (§11.2.3, table 6) with the differences that they are for. Where only the period of the day is another, the hour is too. -/
+/-- The rows of the table of range patterns (§11.2.3, table 6) with the differences that they are for. -/
 def rangeRows : List (String × Difference) :=
-  [("Era", .era), ("Year", .year), ("Month", .month), ("Day", .day), ("AmPm", .period), ("DayPeriod", .hour), ("Hour", .hour), ("Minute", .minute), ("Second", .second),
+  [("Era", .era), ("Year", .year), ("Month", .month), ("Day", .day), ("AmPm", .half), ("DayPeriod", .period), ("Hour", .hour), ("Minute", .minute), ("Second", .second),
     ("FractionalSecondDigits", .fraction)]
 
 /-- The pattern for two dates that differ in the field of a row, if a single date does not say all of it. Intervals are looked for by the skeleton of the pattern for one date. With `byRequest` they are looked for by the fields that a
 program asked for, and the time zone is written as it was asked for, whatever form the interval of the data has. -/
 def rangeShape? (d : CalendarData) (source : Wanted) (isTwelve : Bool) (row : String) (byRequest : Bool := false) : Option Shape := do
   let difference ← rangeRows.lookup row
-  if byRequest then
-    let request : Skeleton := match source with
-      | .skeleton s => withCycle s isTwelve
-      | _ => fieldsOf (source.items d isTwelve)
-    let sides ← d.interval (request.map fun f => if f.isKind .zone then { letter := 'z', length := 1 } else f) difference
+  let ofPattern := fieldsOf (source.items d isTwelve)
+  let request : Skeleton := match source with
+    | .skeleton s => withCycle s isTwelve
+    | _ => ofPattern
+  -- By the text an interval is looked for by what was asked for (`#Interval_Format_Algorithm`, its first sentence).
+  if !d.generator.asIcu then some (.of d ((← d.intervalByText request (source.itemsInInterval d isTwelve) difference.canDiffer).parts sameField))
+  else if byRequest then
+    let pieces ← d.intervalByIcu (request.map fun f => if f.isKind .zone then { letter := 'z', length := 1 } else f) difference
     let zone := request.find .zone
-    some (.of d (sides.map fun (side, items) => (side, items.map fun
+    let asked : Item → Item
       | .field f => .field (if f.isKind .zone then zone.getD f else f)
-      | literal => literal)))
-  else some (.of d (← d.interval (fieldsOf (source.items d isTwelve)) difference))
+      | literal => literal
+    some (.of d (pieces.partsByIcu.map fun p => { p with items := p.items.map asked }))
+  else some (.of d (← d.intervalByIcu ofPattern difference).partsByIcu)
 
 end Intl.Dates

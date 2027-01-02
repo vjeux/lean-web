@@ -3,29 +3,41 @@ import Intl.Dates.Data
 /-!
 # Intervals of dates and times
 
-How a locale writes the time from one date to another, by the greatest field in which the two differ (UTS #35 Part 4, `#Element_intervalFormats`), and
-everything that is computed once for a calendar in a locale.
+UTS #35 Part 4, `#intervalFormats` and `#Interval_Format_Algorithm`, sentence by sentence: what the data have for the time from one date to another, how such a pattern is broken into two, and how one is found for a request. It was written from
+these sentences on Jan 2 2027, in the place of a module that had come from ICU. ICU's way, which every engine has, is `Intl.Dates.IntervalByIcu`.
+
+Each definition names the sentence that it does, by its number in `spec-data/uts35/49/marks.txt`.
 -/
 
 namespace Intl.Dates
 
 open Data (Element)
 
-/-- The patterns for the intervals of a skeleton, by the letter of the greatest field that is different. -/
+/-! ## The data -/
+
+/-- `#intervalFormats/prose-6`: an `intervalFormatItem` has a skeleton as its name, as those of `availableFormats`, and a pattern for each greatest difference, by the letter of the field. -/
 structure Interval where
   skeleton : Skeleton
   patterns : List (Char × String)
 deriving Repr, Inhabited
 
+/-- `#intervalFormats/prose-6`: the intervals of a locale and of its parents. The differences of one skeleton are inherited one by one. ICU has those of one document in the order of their letters. -/
+def View.intervals (v : View) (withRoot : Bool) : List Interval :=
+  let sorted (all : List Element) : List Element := if v.I.asIcu then all.mergeSort fun a b => decide (((a.attribute? "id").getD "") ≤ (b.attribute? "id").getD "") else all
+  let items := v.children ["dateTimeFormats", "intervalFormats"] (withRoot := withRoot)
+  (items.filter (isPlain · "intervalFormatItem")).filterMap fun e => (e.attribute? "id").map fun id =>
+    let differences := v.children ["dateTimeFormats", "intervalFormats", .of "intervalFormatItem" [("id", id)]] sorted withRoot
+    let letterOf (d : Element) : Option Char := (d.attribute? "id").bind (·.toList.head?)
+    { skeleton := readSkeleton id, patterns := (differences.filter (isPlain · "greatestDifference")).filterMap fun d => (letterOf d).map (·, d.text) }
+
 /-- What a locale has for a calendar. -/
 structure CalendarData where
   view : View
   generator : Generator
+  /-- The intervals of the locale and its parents, without those of `root` (`#Interval_Format_Algorithm/1/item-1`). ICU has those of `root` too. -/
   intervals : List Interval
-  /-- What joins two dates that have no pattern together. -/
+  /-- `intervalFormatFallback`, what joins two whole dates (`#intervalFormats/prose-5`). -/
   fallback : String
-  /-- What joins a date and an interval of times: that of the Gregorian calendar for dates of a middle length. -/
-  glue : String
   /-- What an implementation writes for a character of a pattern. -/
   written : Char → Char
   /-- Whether a style has its hours as wide as the locale has them, when others than the locale's are asked for. -/
@@ -33,113 +45,18 @@ structure CalendarData where
   /-- Whether the numbers of a style are written in the numbering systems that its pattern asks for. -/
   hasNumerals : Bool := false
 
-def View.data (v : View) (written : Char → Char := id) : CalendarData := {
-  view := v
-  written
-  generator := v.generator
-  intervals := (v.children ["dateTimeFormats", "intervalFormats"]).filterMap fun e =>
-    if isPlain e "intervalFormatItem" then (e.attribute? "id").map fun id =>
-      -- The differences of one skeleton are inherited one by one.
-      let own := v.children ["dateTimeFormats", "intervalFormats", .of "intervalFormatItem" [("id", id)]]
-      { skeleton := readSkeleton id
-        patterns := own.filterMap fun d => if isPlain d "greatestDifference" then do some ((← (← d.attribute? "id").toList.head?), d.text) else none }
-    else none
-  fallback := (v.text? ["dateTimeFormats", "intervalFormats", "intervalFormatFallback"]).getD "{0} – {1}"
-  glue := { v with type := "gregorian" }.glue "medium" true }
+def View.data (v : View) (written : Char → Char := id) : CalendarData :=
+  { view := v, written, generator := v.generator, intervals := v.intervals v.I.asIcu, fallback := (v.text? ["dateTimeFormats", "intervalFormats", "intervalFormatFallback"]).getD "{0} – {1}" }
 
-/-! ## Where an interval is broken into its two dates -/
+/-! ## The greatest difference -/
 
-/-- Whose date a part of an interval has: the first one's, the last one's, or both have the same. -/
-inductive Side where
-  | first
-  | last
-  | shared
-deriving DecidableEq, Repr, Inhabited
-
-/-- The parts of a pattern for an interval, each with whose date it has. -/
-abbrev Sides := List (Side × List Item)
-
-/-- Where the first field is that repeats an earlier one: there the pattern of the second date begins. Forms of one field for a word alone and for a date
-are the same here, and so are the hours of all cycles; but the number of a year and its name in a cycle, `r` and `U`, are two fields. -/
-def splitPlace (items : List Item) : Nat :=
-  let rec go : List Item → (seen : List (Kind × Option Char)) → Nat → Nat
-    | [], _, i => i
-    | .literal _ :: items, seen, i => go items seen (i + 1)
-    | .field f :: items, seen, i => match f.kind with
-      | some k =>
-        let own := (k, if k == .year then some f.letter else none)
-        if seen.contains own then i else go items (own :: seen) (i + 1)
-      | none => go items seen (i + 1)
-  go items [] 0
-
-/-- One date of an interval: what is before the first field that both have, the part from there to the last such field, and what is behind it. -/
-def markSide (side : Side) (repeated : List Kind) (items : List Item) : Sides :=
-  let isOwn : Item → Bool
-    | .field f => f.kind.any repeated.contains
-    | .literal _ => false
-  let before := items.takeWhile (!isOwn ·)
-  let rest := (items.drop before.length).reverse
-  let after := (rest.takeWhile (!isOwn ·)).reverse
-  [(.shared, before), (side, (rest.drop after.length).reverse), (.shared, after)]
-
-/-- Parts next to each other that have the same date are one. -/
-def joinSides : Sides → Sides
-  | [] => []
-  | (side, items) :: rest => match joinSides rest with
-    | (other, more) :: rest => if side == other then (side, items ++ more) :: rest
-      else if items.isEmpty then (other, more) :: rest else (side, items) :: (other, more) :: rest
-    | [] => if items.isEmpty then [] else [(side, items)]
-
-/-- The pattern of an interval as its two dates. `latestFirst` is for a locale that writes the last date first. Some patterns for a difference in `field` have this field once: what
-is behind the last date has its values then, and nothing is shared. -/
-def sidesOf (field : Kind) (latestFirst : Bool) (items : List Item) : Sides :=
-  let place := splitPlace items
-  let (one, two) := (items.take place, items.drop place)
-  let kinds (items : List Item) : List Kind := (fieldsOf items).filterMap (·.kind)
-  let repeated := (kinds one).filter (kinds two).contains
-  let (a, b) := if latestFirst then (Side.last, Side.first) else (Side.first, Side.last)
-  if (kinds items).contains field && !repeated.contains field then [(a, one), (b, two)]
-  else joinSides (markSide a repeated one ++ markSide b repeated two)
-
-/-- Whether the fallback has the last date first. -/
-def isLatestFirst (fallback : String) : Bool :=
-  match fallback.splitOn "{0}" with
-  | [before, _] => (before.splitOn "{1}").length > 1
-  | _ => false
-
-/-- A pattern of the data for an interval, which can say itself which date comes first. -/
-def readInterval (field : Kind) (fallback pattern : String) : Sides :=
-  if pattern.startsWith "latestFirst:" then sidesOf field true (readPattern (pattern.drop 12).toString)
-  else if pattern.startsWith "earliestFirst:" then sidesOf field false (readPattern (pattern.drop 14).toString)
-  else sidesOf field (isLatestFirst fallback) (readPattern pattern)
-
-/-- The parts of a text with two places, `{0}` and `{1}`, in their order. The rest of it is read by `read`. -/
-def around (read : String → List Item) (pattern : String) (zero one : Sides) : Sides :=
-  let shared (s : String) : Sides := [(.shared, read s)]
-  match pattern.splitOn "{0}" with
-  | [before, after] =>
-    match before.splitOn "{1}", after.splitOn "{1}" with
-    | [start, middle], _ => joinSides (shared start ++ one ++ shared middle ++ zero ++ shared after)
-    | _, [middle, rest] => joinSides (shared before ++ zero ++ shared middle ++ one ++ shared rest)
-    | _, _ => zero
-  | _ => zero
-
-/-- Two whole dates or times with the fallback between them, which is a text and no pattern. -/
-def wholeSides (fallback : String) (items : List Item) : Sides :=
-  let kinds := (fieldsOf items).filterMap (·.kind)
-  around (fun s => if s.isEmpty then [] else [.literal s]) fallback (markSide .first kinds items) (markSide .last kinds items)
-
-/-! ## The intervals of a request
-
-`#Interval_Format_Algorithm` says how a pattern is found when the data has one, and that otherwise two whole dates are joined. It leaves open what is done where dates differ in a field that
-nobody asked for, such as the day of two times. This is as `DateIntervalFormat` of ICU does it, which all engines use. -/
-
-/-- The fields in which two dates can differ, from the greatest. -/
+/-- `#intervalFormats/prose-2`: two dates differ in one of these first, from the greatest. A day has two halves, and other periods that have names. -/
 inductive Difference where
   | era
   | year
   | month
   | day
+  | half
   | period
   | hour
   | minute
@@ -147,178 +64,189 @@ inductive Difference where
   | fraction
 deriving DecidableEq, Repr, Inhabited
 
-/-- The letters that the data has for a difference. The hours have two. -/
-def Difference.letters : Difference → List Char
-  | .era => ['G']
-  | .year => ['y']
-  | .month => ['M']
-  | .day => ['d']
-  | .period => ['a', 'B']
-  | .hour => ['h', 'H']
-  | .minute => ['m']
-  | .second => ['s']
-  | .fraction => ['S']
+def Difference.all : List Difference := [.era, .year, .month, .day, .half, .period, .hour, .minute, .second, .fraction]
 
-/-- The field that a difference is in. -/
-def Difference.kind : Difference → Kind
-  | .era => .era
-  | .year => .year
-  | .month => .month
-  | .day => .day
-  | .period => .period
-  | .hour => .hour
-  | .minute => .minute
-  | .second => .second
-  | .fraction => .fraction
+/-- The letter of a pattern for the field. -/
+def Difference.letter : Difference → Char
+  | .era => 'G'
+  | .year => 'y'
+  | .month => 'M'
+  | .day => 'd'
+  | .half => 'a'
+  | .period => 'B'
+  | .hour => 'H'
+  | .minute => 'm'
+  | .second => 's'
+  | .fraction => 'S'
 
-/-- How small a unit is. The second week of a month is as small as a day. -/
-def Difference.size : Difference → Nat
-  | .era => 0
-  | .year => 10
-  | .month => 20
-  | .day => 30
-  | .period => 40
-  | .hour => 50
-  | .minute => 60
-  | .second => 70
-  | .fraction => 80
+def Difference.isOfDate (d : Difference) : Bool := [.era, .year, .month, .day].contains d
 
-/-- How small the unit of a field is; a zone and a period of a day that has a name are none. -/
-def Field.size (f : Field) : Option Nat :=
-  if "GOVXZgvxzl".toList.contains f.letter then some 0
-  else if "yYuUr".toList.contains f.letter then some 10
-  else if "MLQqwD".toList.contains f.letter then some 20
-  else if "dEecFW".toList.contains f.letter then some 30
-  else if "aA".toList.contains f.letter then some 40
-  else if "hHkK".toList.contains f.letter then some 50
-  else if f.letter == 'm' then some 60
-  else if f.letter == 's' then some 70
-  else if f.letter == 'S' then some 80
-  else none
+/-- `#intervalFormats/prose-2` and `#Interval_Format_Algorithm/prose-1`, step 4: the greatest difference of two dates, where `differs` says whether they have another value for a field. -/
+def greatestOf (differs : Field → Bool) : Option Difference := Difference.all.find? fun d => differs { letter := d.letter, length := 1 }
 
-/-- Whether a pattern shows nothing that is as small as a difference. -/
-def isUnseen (fields : List Field) (d : Difference) : Bool := fields.all fun f => f.size.all (· < d.size)
+/-- `#intervalFormats/prose-6`: the pattern of an item for a greatest difference, by the letter of its field. Hours have two letters. An item whose hours are up to 24 has no pattern for the halves of a day, which its patterns do not show: the greatest field
+of them that differs is the hour then. And so it is for other periods of the day in an item that has none. -/
+def Interval.patternFor (i : Interval) (d : Difference) : Option String :=
+  let of (letters : List Char) : Option String := letters.findSome? fun letter => i.patterns.lookup letter
+  let ofHour := of ['h', 'H']
+  match d with
+  | .half => if i.skeleton.any fun f => f.letter == 'H' then ofHour else of ['a', 'B']
+  | .period => of ['B'] <|> ofHour
+  | .hour => ofHour
+  | d => of [d.letter]
 
-/-- A request as intervals are looked for: numbers have one digit, and a word has its shortest form for one letter. The offsets of zones are not looked for. -/
-def forInterval (s : Skeleton) : Skeleton :=
-  (s.filter fun f => !"OXx".toList.contains f.letter).map fun f =>
-    if f.letter == 'M' then { f with length := if f.length < 3 then 1 else min f.length 5 }
-    else if f.letter == 'E' then { f with length := if f.length ≤ 3 then 1 else min f.length 5 }
-    else if "dhHkKmzv".toList.contains f.letter then { f with length := 1 }
-    else f
+/-! ## A pattern in two pieces -/
 
-def Skeleton.lengthOf (s : Skeleton) (letter : Char) : Nat := ((s.find? (·.letter == letter)).map (·.length)).getD 0
+/-- A pattern for an interval in its two pieces, and whether the first one is for the last date. -/
+structure Pieces where
+  one : List Item
+  two : List Item
+  latestFirst : Bool := false
+deriving Repr, Inhabited, DecidableEq
 
-/-- How an interval of the data was found. -/
-inductive Found where
-  /-- It has the fields and the widths of the request. -/
-  | asItIs
-  /-- It has the fields in other widths. -/
-  | wider
-  /-- It has other letters for hours or zones. -/
-  | byLetter
-  /-- It has other fields. -/
-  | other
-deriving DecidableEq, Repr
+/-- What tells whether two fields are the same one; `none` for a letter that is no field. -/
+abbrev Sameness := Field → Option (Kind × Option Char)
 
-/-- The interval of the data that is the closest to a request. The data has intervals with `h`, `H` and `v` only. -/
-def CalendarData.closest (d : CalendarData) (request : Skeleton) : Option (Interval × Found) :=
-  let asked : Skeleton := (request.filter fun f => f.letter != 'a' && f.letter != 'b').map fun f =>
-    if f.letter == 'z' then { f with letter := 'v' } else if f.letter == 'k' then { f with letter := 'H' } else if f.letter == 'K' then { f with letter := 'h' } else f
-  let score (i : Interval) : Nat × Bool :=
-    let letters := (asked.map (·.letter) ++ i.skeleton.map (·.letter)).eraseDups
-    letters.foldl (init := (0, true)) fun (distance, isSame) letter =>
-      let (a, b) := (asked.lengthOf letter, i.skeleton.lengthOf letter)
-      if a == b then (distance, isSame)
-      else if a == 0 || b == 0 then (distance + 0x1000, false)
-      else if letter == 'M' && decide (a ≤ 2) != decide (b ≤ 2) then (distance + 0x100, isSame)
-      else (distance + (max a b - min a b), isSame)
-  let best := d.intervals.foldl (init := (none : Option (Interval × Nat × Bool))) fun best i =>
-    let own := score i
-    match best with
-    | some (_, distance, _) => if own.1 < distance then some (i, own) else best
-    | none => some (i, own)
-  best.map fun (i, distance, isSame) => (i, if !isSame then .other else if asked != request then .byLetter else if distance == 0 then .asItIs else .wider)
+/-- `#intervalFormats/prose-4`: the forms of a field for a word alone and for a date are the same when a repeated field is looked for, `L` as `M`. So are all letters for one field here, but for the number of a year and its name in a cycle, which stand
+beside each other for one date. -/
+def sameField : Sameness := fun f => f.kind.map (·, if f.letter == 'U' then some 'U' else none)
 
-/-- The pattern of an interval with the letters and the widths of a request. A field gets wider where it has the width of the data's skeleton. -/
-def widened (request : Skeleton) (i : Interval) (found : Found) (sides : Sides) : Sides :=
-  let letterOf (letter : Char) : Char :=
-    if found != .byLetter then letter
-    else if letter == 'v' && request.lengthOf 'z' > 0 then 'z'
-    else if letter == 'h' && request.lengthOf 'K' > 0 then 'K'
-    else if letter == 'H' && request.lengthOf 'k' > 0 then 'k'
-    else if letter == 'a' && request.lengthOf 'b' > 0 then 'b'
-    else letter
-  if found == .asItIs then sides
-  else sides.map fun (side, items) => (side, items.map fun
-    | .literal t => .literal t
-    | .field f =>
-      let f := { f with letter := letterOf f.letter }
-      let own := if f.letter == 'L' then 'M' else f.letter
-      .field (if i.skeleton.lengthOf own == f.length && request.lengthOf own > f.length then { f with length := request.lengthOf own } else f))
+/-- `#intervalFormats/prose-3`: a pattern is broken where the first field stands that repeats an earlier one, `MMM d-d, y` into `MMM d-` and `d, y`. -/
+def breakAt (same : Sameness) : (before : List Item) → (seen : List (Kind × Option Char)) → List Item → List Item × List Item
+  | before, _, [] => (before, [])
+  | before, seen, .literal t :: items => breakAt same (before ++ [.literal t]) seen items
+  | before, seen, .field f :: items => match same f with
+    | none => breakAt same (before ++ [.field f]) seen items
+    | some own => if seen.contains own then (before, .field f :: items) else breakAt same (before ++ [.field f]) (own :: seen) items
 
-def Interval.patternFor (i : Interval) (d : Difference) : Option String := d.letters.findSome? fun letter => i.patterns.lookup letter
+/-- What stands in front of a place in a text, and what behind it. -/
+def cutAt (place text : String) : String × String := match text.splitOn place with
+  | before :: rest => (before, place.intercalate rest)
+  | [] => (text, "")
 
-/-- What the data has for a difference between two dates, for a request without a time. Where the request has not the field that is different, its pattern is that of the
-request with this field. -/
-def CalendarData.ofDates (d : CalendarData) (request : Skeleton) (difference : Difference) : Option Sides := do
-  let read (request : Skeleton) (i : Interval) (found : Found) (p : String) : Sides := widened request i found (readInterval difference.kind d.fallback p)
-  let (i, found) ← d.closest request
-  if found == .other then none
-  let withField (s : Skeleton) (difference : Difference) : Skeleton := (difference.letters.take 1).map (fun letter => { letter, length := 1 }) ++ s
-  let named (s : Skeleton) : Option Interval := d.intervals.find? fun i => i.skeleton.length == s.length && s.all fun f => i.skeleton.lengthOf f.letter == f.length
-  -- What a request with one more field has, by the skeleton of the data with it or the closest one to that.
-  let further (request : Skeleton) (i : Interval) (difference : Difference) : Option Sides :=
-    let wanted := withField i.skeleton difference
-    match (named wanted).bind fun i => (i.patternFor difference).map (i, ·) with
-    | some (j, p) => some (read request j found p)
-    | none => if found != .asItIs then none else (d.closest wanted).bind fun (j, found) =>
-      if found == .other then none else (j.patternFor difference).map (read request j found)
-  match i.patternFor difference with
-  | some p => some (read request i found p)
-  | none =>
-    if isUnseen i.skeleton difference then none
-    else match further request i difference with
-      | some sides => some sides
-      | none =>
-        -- A year is looked for with the month too, where the month was not asked for but found.
-        if difference != .year && difference != .era then none
-        else if (i.patternFor .month).isSome || isUnseen i.skeleton .month || (further request i .month).isNone then none
-        else (named (withField i.skeleton .month)).bind fun i => further (withField request .month) i difference
+/-- `#intervalFormats/prose-5`: the fallback has `{0}` for the first date and `{1}` for the last one, and stands for the order of all patterns of the locale: `{1} - {0}` is the last date first. -/
+def isLatestFirst (fallback : String) : Bool := ((cutAt "{0}" fallback).1.splitOn "{1}").length > 1
 
-/-- The parts of an interval for a difference; `none` when a single date says all of it. `request` is the skeleton of the pattern for one date. -/
-def CalendarData.interval (d : CalendarData) (request : Skeleton) (difference : Difference) : Option Sides :=
+/-- `#intervalFormats/prose-7`: a pattern of the data in its two pieces, each like the pattern of a date. By what it begins with, a pattern can say which date is first, and otherwise the order is that of the fallback. -/
+def readPieces (same : Sameness) (fallback pattern : String) : Pieces :=
+  let (latest, earliest) := ("latestFirst:", "earliestFirst:")
+  let (latestFirst, pattern) : Bool × String :=
+    if pattern.startsWith latest then (true, (pattern.drop latest.length).toString)
+    else if pattern.startsWith earliest then (false, (pattern.drop earliest.length).toString)
+    else (isLatestFirst fallback, pattern)
+  let (one, two) := breakAt same [] [] (readPattern pattern)
+  { one, two, latestFirst }
+
+/-- `#intervalFormats/prose-5`: two whole dates in the places of the fallback. Its words are a text, and no pattern. -/
+def joined (fallback : String) (items : List Item) : Pieces :=
+  let word (s : String) : List Item := if s.isEmpty then [] else [.literal s]
+  let latestFirst := isLatestFirst fallback
+  let (before, rest) := cutAt (if latestFirst then "{1}" else "{0}") fallback
+  let (between, after) := cutAt (if latestFirst then "{0}" else "{1}") rest
+  { one := word before ++ items ++ word between, two := items ++ word after, latestFirst }
+
+/-! ## The algorithm -/
+
+/-- `#Interval_Format_Algorithm/1/item-1` and `#Interval_Format_Algorithm/1/item-2`: the interval whose skeleton is that of the request, and without one the closest, as it is found for a single date (`#Matching_Skeletons`): with the same fields, in other widths or by other letters of
+a field. Nothing is closer than what is the same, so that one search does both. -/
+def CalendarData.closest (d : CalendarData) (request : Skeleton) : Option (Interval × Available) := do
+  let all := d.intervals.map fun i => (i, { skeleton := i.skeleton.whole, items := [], isNamed := true : Available })
+  let found ← { d.generator with asIcu := false, available := all.map (·.2) : Generator }.closest request
+  if found.missing.isEmpty then all.find? fun (_, a) => a.skeleton == found.found.skeleton else none
+
+/-- `#Interval_Format_Algorithm/prose-1`, steps 6 and 7, with `#Interval_Format_Algorithm/1/item-2`: the pieces of an item for a difference, in the widths and with the letters of the request, adjusted as the pattern of a single date is (`#Matching_Skeletons`). -/
+def CalendarData.ofItem (d : CalendarData) (request : Skeleton) (difference : Difference) : Interval × Available → Option Pieces
+  | (i, a) => (i.patternFor difference).map fun pattern =>
+    let pieces := readPieces sameField d.fallback pattern
+    let adjusted (items : List Item) : List Item := adjust false {} request { a with items }
+    { pieces with one := adjusted pieces.one, two := adjusted pieces.two }
+
+/-- `#Interval_Format_Algorithm/prose-1`, the second part of step 3: a date, which is written once, beside an interval of times. A `dateTimeFormat` joins them, for an interval the standard one (`#dateTimeFormat/prose-4`); the example of this step has `'at'`, which is
+the pattern for a certain time (`docs/spec-issues/uts35-slips.md`). -/
+def besideDate (glue : String) (date : List Item) (times : Pieces) : Pieces :=
+  let (before, after) := cutAt "{0}" glue
+  { times with one := fillPlaces before [('1', date)] ++ times.one, two := times.two ++ fillPlaces after [('1', date)] }
+
+/-- `#dateTimeFormat/prose-4`: in an interval a date and a time are joined by the standard pattern, where a single date has the one for a certain time: `January 3, 9:00 AM – January 6, 11:00 AM`. The patterns are those of a single date for all else. -/
+def CalendarData.inInterval (d : CalendarData) (request : Skeleton) : List Item := { d.generator with join := d.view.join .standard : Generator }.best request
+
+/-- `#Interval_Format_Algorithm`: the pieces for a request and two dates, and `none` where a single date is written. `single` is the pattern for one date of an interval, and `differs` says whether the two have another value for a field.
+
+* `#Interval_Format_Algorithm/1/item-1` and `#Interval_Format_Algorithm/1/item-2`: an item of the data that fits the request is taken.
+* `#Interval_Format_Algorithm/1/item-3`: an item for a date with a time is made where there is none.
+* `#Interval_Format_Algorithm/1/item-4`: where the dates are other days that is two whole dates with their times, by the fallback.
+* `#Interval_Format_Algorithm/prose-1`, step 3: on one day it is the date beside an interval of times.
+* `#Interval_Format_Algorithm/prose-1`, step 4: where the dates differ in no field of the pattern for a single date, that is written.
+* `#Interval_Format_Algorithm/prose-1`, step 8: what has no pattern for the greatest difference is two whole dates, by the fallback. -/
+def CalendarData.intervalByText (d : CalendarData) (request : Skeleton) (single : List Item) (differs : Field → Bool) : Option Pieces := do
   let request := request.whole
-  let asked := forInterval request
+  let greatest ← greatestOf differs
+  if !(fieldsOf single).any differs then none
   let date : Skeleton := request.filter fun f => f.kind.any (·.isOfDate)
-  let time : Skeleton := (request.filter fun f => f.kind.any (!·.isOfDate)).filter fun f => !"OXx".toList.contains f.letter
-  let date' := asked.filter fun f => f.kind.any (·.isOfDate)
-  let time' := asked.filter fun f => f.kind.any (!·.isOfDate)
-  let whole (request : Skeleton) : Sides := wholeSides d.fallback (d.generator.best request { hours := false })
-  let letter (c : Char) : Field := { letter := c, length := 1 }
-  let isOfDate := difference.size ≤ Difference.day.size
-  let ofTimes : Option Sides := (d.closest time').bind fun (i, found) =>
-    if found == .other then none
-    -- Hours up to 24 have no pattern for a morning and an afternoon.
-    else (i.patternFor difference <|> if difference == .period then i.patternFor .hour else none).map fun p => widened time' i found (readInterval difference.kind d.fallback p)
-  let hasTimes := (d.closest time').any fun (_, found) => found != .other
-  let own : Option Sides :=
-    if time.isEmpty then d.ofDates date' difference
-    else if date.isEmpty then
-      if !isOfDate then ofTimes
-      else some (whole ((if difference == .era then [letter 'G'] else []) ++ [letter 'y', letter 'M', letter 'd'] ++ time))
-    else if !hasTimes then none
-    else if isOfDate then
-      -- The fields that the request has not, up to the one that is different.
-      let more := (["d", "M", "y", "G"].zip [Difference.day, .month, .year, .era]).filter fun (c, k) => difference.size ≤ k.size && date.lengthOf c.front == 0
-      if date.lengthOf (difference.letters.headD 'd') != 0 then none
-      else some (whole ((more.map fun (c, _) => letter c.front) ++ request))
-    else ofTimes.map fun times => around readPattern d.glue times [(.shared, d.generator.best date { hours := false })]
-  match own with
-  | some sides => some sides
-  | none =>
-    if isUnseen (fieldsOf (d.generator.best request { hours := false })) difference then none
-    else if isOfDate || date'.isEmpty || time'.isEmpty then some (whole request)
-    else some (around readPattern d.glue (wholeSides d.fallback (d.generator.best time' { hours := false })) [(.shared, d.generator.best date' { hours := false })])
+  let time : Skeleton := request.filter fun f => f.kind.any (!·.isOfDate)
+  let found : Option Pieces := match d.closest request with
+    | some item => d.ofItem request greatest item
+    | none =>
+      if date.isEmpty || time.isEmpty || greatest.isOfDate then none
+      else (d.closest time).bind fun item => (d.ofItem time greatest item).map (besideDate (d.view.joining (glueLength date) .standard) (d.inInterval date))
+  some (found.getD (joined d.fallback single))
+
+/-! ## What ECMA-402 asks for -/
+
+/-- Whether two dates can have another value for a field when nothing greater than this difference is another one. ECMA-402 wants a pattern for each difference before there are any dates (§11.2.3.2), so that it gets the one for dates that differ in all of
+these. A time zone is the same for both. -/
+def Difference.canDiffer (d : Difference) (f : Field) : Bool :=
+  let hours : List Kind := [.hour, .minute, .second, .fraction]
+  let kinds : List Kind := match d with
+    | .era | .year => Kind.all.filter (· != .zone)
+    | .month => [.quarter, .month, .week, .weekday, .day, .period] ++ hours
+    | .day => [.week, .weekday, .day, .period] ++ hours
+    | .half | .period => .period :: hours
+    | .hour => hours
+    | .minute => hours.drop 1
+    | .second => hours.drop 2
+    | .fraction => hours.drop 3
+  f.kind.any kinds.contains && (f.letter != 'G' || d == .era) && (f.letter != 'a' || d != .period)
+
+/-- Whose date a part of an interval has in ECMA-402 (§11.2.3.4). -/
+inductive Source where
+  | startRange
+  | endRange
+  | shared
+deriving DecidableEq, Repr, Inhabited
+
+/-- A part of an interval: its source, what it has, and whether that is written of the last date. -/
+structure Part where
+  source : Source
+  items : List Item
+  isOfLast : Bool := false
+deriving Repr, Inhabited, DecidableEq
+
+/-- Items next to each other with one source are one part, unless fields of both dates are in it. A text between two parts is of neither date, and goes with what stands behind it. -/
+def partsOf : List (Source × Bool × Item) → List Part
+  | [] => []
+  | (source, isOfLast, item) :: rest => match partsOf rest with
+    | [] => [{ source, items := [item], isOfLast }]
+    | part :: parts =>
+      let isText : Item → Bool
+        | .literal _ => true
+        | .field _ => false
+      let hasNoField := part.items.all isText
+      if part.source == source && (isText item || hasNoField || part.isOfLast == isOfLast) then { part with items := item :: part.items, isOfLast := if hasNoField then isOfLast else part.isOfLast } :: parts
+      else { source, items := [item], isOfLast } :: part :: parts
+
+/-- The parts of an interval for ECMA-402 (§11.2.3.4), which leaves open which of them are shared. A piece has its own date from its first field that the other piece has too to its last one, and what is around that says something of both. -/
+def Pieces.parts (same : Sameness) (p : Pieces) : List Part :=
+  let split (isOfLast : Bool) (items others : List Item) : List (Source × Bool × Item) :=
+    let theirs := (fieldsOf others).filterMap same
+    let isOwn : Item → Bool
+      | .field f => (same f).any theirs.contains
+      | .literal _ => false
+    let before := items.takeWhile (!isOwn ·)
+    let rest := (items.drop before.length).reverse
+    let after := (rest.takeWhile (!isOwn ·)).reverse
+    let marked (source : Source) (items : List Item) : List (Source × Bool × Item) := items.map fun item => (source, isOfLast, item)
+    marked .shared before ++ marked (if isOfLast then .endRange else .startRange) (rest.drop after.length).reverse ++ marked .shared after
+  partsOf (split p.latestFirst p.one p.two ++ split (!p.latestFirst) p.two p.one)
 
 end Intl.Dates

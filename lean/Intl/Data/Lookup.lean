@@ -200,10 +200,11 @@ def Source.element? (d : Source) (locale : String) : (fuel : Nat) → Path → O
         | none => (laterals (d.forms "root") path).findSome? root.find?
 
 /-- The elements that a locale has in the one at a path, its own first and then those that it inherits; one that is there twice counts the first
-time. Lateral inheritance is about one element, and not about the list. `sorted` puts those of one document into an order. -/
-def Source.children (d : Source) (locale : String) : (fuel : Nat) → Path → (sorted : List Element → List Element := id) → List Element
-  | 0, _, _ => []
-  | fuel + 1, path, sorted =>
+time. Lateral inheritance is about one element, and not about the list. `sorted` puts those of one document into an order, and without `withRoot` what
+only `root` has is left out. -/
+def Source.children (d : Source) (locale : String) : (fuel : Nat) → Path → (sorted : List Element → List Element := id) → (withRoot : Bool := true) → List Element
+  | 0, _, _, _ => []
+  | fuel + 1, path, sorted, withRoot =>
     let locales := (d.asked locale path).filter (· != "root")
     let own := locales.flatMap fun locale => match (d.document s!"main/{locale}").bind (·.find? path) with
       | some e => sorted (e.children.filter (·.text != inheritedValue))
@@ -211,8 +212,8 @@ def Source.children (d : Source) (locale : String) : (fuel : Nat) → Path → (
     let last := match d.document "main/root" with
       | none => []
       | some root => match aliased root [] path with
-        | some path => d.children locale fuel path sorted
-        | none => ((root.find? path).map (sorted ·.children)).getD []
+        | some path => d.children locale fuel path sorted withRoot
+        | none => if withRoot then ((root.find? path).map (sorted ·.children)).getD [] else []
     (own ++ last).foldl (init := (#[], (∅ : Std.HashSet (String × List (String × String))))) (fun (all, seen) e =>
       if seen.contains (e.name, e.key) then (all, seen) else (all.push e, seen.insert (e.name, e.key))) |>.1.toList
 

@@ -778,13 +778,13 @@ Format_Range_Separator_Patterns/1/item-3 reader
   #23028b57c9bce409
 Interval_Format_Algorithm/1/intro head
   #a2050b8041a5ae43
-Interval_Format_Algorithm/1/item-1 Intl.Dates.CalendarData.closest
+Interval_Format_Algorithm/1/item-1 Intl.Dates.CalendarData.closest; Intl.Dates.View.intervals; issue uts35-as-icu-finds-it
   #fb19379bb24838e1
-Interval_Format_Algorithm/1/item-2 Intl.Dates.CalendarData.closest
+Interval_Format_Algorithm/1/item-2 Intl.Dates.CalendarData.closest; Intl.Dates.CalendarData.ofItem; issue uts35-as-icu-finds-it
   #66779bb5bf8fd183
-Interval_Format_Algorithm/1/item-3 Intl.Dates.CalendarData.interval; Intl.Dates.CalendarData.ofDates
+Interval_Format_Algorithm/1/item-3 Intl.Dates.CalendarData.intervalByText
   #61350013dd97eda8
-Interval_Format_Algorithm/1/item-4 Intl.Dates.CalendarData.interval; Intl.Dates.CalendarData.ofDates
+Interval_Format_Algorithm/1/item-4 Intl.Dates.CalendarData.intervalByText; Intl.Dates.joined; issue uts35-as-icu-finds-it
   #dfc818155289f828
 First_Day_Overrides/1/intro Intl.Regions.firstDayOf
   #d77580ab0c84802b
@@ -5924,7 +5924,7 @@ dateTimeFormat/requirement-2 reader
   #afc29f67898559aa
 dateTimeFormat/prose-3 head
   #240d0109d222e869
-dateTimeFormat/prose-4 Intl.Dates.View.joining; Intl.Dates.Joined
+dateTimeFormat/prose-4 Intl.Dates.CalendarData.inInterval; Intl.Dates.Wanted.itemsInInterval; Intl.Dates.besideDate; issue uts35-as-icu-finds-it
   #f5e6e65d707ff60c
 dateTimeFormat/prose-5 head
   #1764cf470dbc65d8
@@ -6018,17 +6018,17 @@ intervalFormats/data-1 out it is for whoever writes a file, and a reader takes a
   #1a66727e5bcbc1a1
 intervalFormats/prose-1 reader
   #cf81f25f902fa809
-intervalFormats/prose-2 Intl.Dates.Difference; Intl.Dates.CalendarData.interval
+intervalFormats/prose-2 Intl.Dates.Difference; Intl.Dates.greatestOf
   #c573a078a74137e5
-intervalFormats/prose-3 Intl.Dates.splitPlace
+intervalFormats/prose-3 Intl.Dates.breakAt
   #f41300369e2d6ab1
-intervalFormats/prose-4 Intl.Dates.splitPlace
+intervalFormats/prose-4 Intl.Dates.sameField; issue uts35-as-icu-finds-it
   #c138f13e174cb1ce
-intervalFormats/prose-5 Intl.Dates.wholeSides; Intl.Dates.isLatestFirst
+intervalFormats/prose-5 Intl.Dates.joined; Intl.Dates.isLatestFirst
   #e849571b81d1f02f
-intervalFormats/prose-6 Intl.Dates.Difference; Intl.Dates.CalendarData.interval
+intervalFormats/prose-6 Intl.Dates.Interval; Intl.Dates.View.intervals; Intl.Dates.Interval.patternFor
   #82fadd2ad60fc563
-intervalFormats/prose-7 Intl.Dates.readInterval
+intervalFormats/prose-7 Intl.Dates.readPieces
   #c1083b5503121574
 intervalFormats/prose-8 head
   #bf6e08e8997e4883
@@ -6048,7 +6048,7 @@ Format_Range_Separator_Patterns/prose-4 reader
   #9df9cae0f8c30d8a
 Format_Range_Separator_Patterns/table-2 reader
   #d42aee4f44afc459
-Interval_Format_Algorithm/prose-1 Intl.Dates.CalendarData.interval; Intl.Dates.CalendarData.ofDates
+Interval_Format_Algorithm/prose-1 Intl.Dates.CalendarData.intervalByText; Intl.Dates.besideDate; Intl.Dates.greatestOf; issue uts35-as-icu-finds-it
   #0750dcdbe0907d3f
 Calendar_Fields/data-1 out it is for whoever writes a file, and a reader takes any
   #d624d45b97f8a9cd

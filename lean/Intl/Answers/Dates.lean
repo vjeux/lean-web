@@ -35,8 +35,8 @@ def componentAnswers (s : Shape) : List (Name × Answer O) :=
 
 /-- A DateTime Range Pattern Format Record. -/
 def rangeRecord (s : Shape) : Answer O :=
-  .record n%"Record" (componentAnswers s ++ [(n%"PatternParts", .listOf (s.parts.map fun (pattern, source) =>
-    .record n%"Record" [(n%"Pattern", .text pattern), (n%"Source", .text source)]))])
+  .record n%"Record" (componentAnswers s ++ [(n%"PatternParts", .listOf (s.parts.map fun p =>
+    .record n%"Record" ([(n%"Pattern", .text p.pattern), (n%"Source", .text p.source)] ++ if p.isOfLast && p.source == "shared" then [(n%"IsOfLast", .bool true)] else [])))])
 
 /-- The name of a pattern with one kind of hours, for what is asked later. -/
 def hoursName (isTwelve : Bool) : String := if isTwelve then "12" else "24"
@@ -51,7 +51,7 @@ def ownPlace : Name := n%"#place"
 
 /-- A DateTime Format Record, with the one that goes with hours up to 12 (`docs/spec-issues/intl-hour-of-a-cycle.md`). -/
 def formatRecord (locale calendar : String) (f : Format) : Answer O :=
-  let pattern (s : Shapes) : Answer O := .text (String.join (s.one.parts.map (·.1)))
+  let pattern (s : Shapes) : Answer O := .text (String.join (s.one.parts.map (·.pattern)))
   let place := (ownPlace, Answer.pure (.enum (token "%Intl.DateTimeFormat%" ["LocaleData", locale, "formats", calendar])))
   let patterns := [place, (n%"pattern", pattern f.own), (n%"rangePatterns", rangesRecord locale calendar f.source false f.own.whole)]
   match f.twelve with
@@ -283,14 +283,14 @@ def dateWordInLocale (I : Implementation) : Operation O
     some (.text (text.map d.written))) σ
   | _ => .missing n%"DateWordInLocale"
 
-/-- `DayPeriodInLocale ( _dateTimeFormat_, _time_, _style_ )`; without a style it is the name of the period in the data. -/
+/-- `DayPeriodInLocale ( _dateTimeFormat_, _time_, _style_ )`; without a style it is the name of the period in the data, by which two times are compared (§11.5.9), or what ICU compares. -/
 def dayPeriodInLocale (I : Implementation) : Operation O
   | [dtf, time, style] => fun σ => orMissing n%"DayPeriodInLocale" (do
     let (w, d) ← writerOf I σ dtf
     let f := fieldsOfTime σ time
     match textOf style with
     | some style => some (.text ((w.field f 'B' (lengthOf style)).map d.written))
-    | none => some (.text (w.manner.period (f.hour * 60 + f.minute)))) σ
+    | none => some (.text (if I.asIcu then halfOfDay f.hour else w.manner.period (f.hour * 60 + f.minute)))) σ
   | _ => .missing n%"DayPeriodInLocale"
 
 def ofDates (I : Implementation) : List (Name × Operation O) :=

@@ -1,6 +1,6 @@
 # Slips in UTS #35
 
-**Clause**: UTS #35, revision 79 (CLDR 49); the places are in the table, by the part and the anchor of their section. All are in revision 76 (CLDR 48), too.
+**Clause**: UTS #35, revision 79 (CLDR 49); the places are in the table, by the part and the anchor of their section. All are in revision 76 (CLDR 48), too, but for the numbers of the steps of `#Interval_Format_Algorithm`, which has all seven there.
 
 These places say something that the grammar, the algorithm, an example or the locale data of the same standard excludes. The words of the text are not here (spec 003 FR14).
 
@@ -31,6 +31,8 @@ These places say something that the grammar, the algorithm, an example or the lo
 | Part 3, `#RBNF_Syntax_Rule_Set`, the substitutions of a rule for fractions | A numerator is written with one sign, `<<` or `<%name<` | Nine rules of the data, those for fractions in Polish, end it with `<<` behind a name: then the zeros in front of the numerator are written, too, as the test files of CLDR have it |
 | Part 3, `#RBNF_Syntax_Rule_Set`, the text in brackets | It is left out where a number is a multiple of the divisor, whichever rule it is | A rule for 0, and one whose base value is no multiple of its divisor, keep it for every number |
 | Part 4, `#Date_Field_Symbol_Table`, `zzzz` | Without a name the short form of the offset | The long one, as `#Time_Zone_Goals` has it |
+| Part 4, `#Interval_Format_Algorithm`, the two examples of step 3 | A date and a time in a range are joined by the pattern for a certain time, with "at" | The standard pattern, as `#dateTimeFormat` says for a range and shows with two examples of its own |
+| Part 4, `#Interval_Format_Algorithm`, the numbers of its steps | There is no step 5 | The seven steps follow one another |
 | Part 4, `#Format_Range_Separator_Patterns` | It counts three kinds of patterns, and names four | Four |
 | Part 5, `#Expansions`, the example with an extension | The string `az` stands before the new letter | The new letter is the `z` of that string, too, so `az` sorts elsewhere with these rules |
 | Part 6, `#compute--regions`, step 1 | Without a keyword for a system of units a region is not used that nothing has set there | The system of units is not used |
@@ -45,7 +47,7 @@ print(new Intl.PluralRules("fr").select(1.5), new Intl.PluralRules("ru").select(
 print(new Intl.NumberFormat("nn", { style: "currency", currency: "RUB", currencyDisplay: "name" }).format(1));
 ```
 
-**What the transcription does.** The six productions of Parts 1 and 3 are generated as the last column says; `spec-data/uts35/49/grammars.txt` has them, and `spec-data/uts35/48/grammars.txt` the same for revision 76. Those of Part 2 are not generated, for ECMA-402 has a list of units (spec 017 DEC-4), and the rows about the best locale and about units behind a power are read and not run for the same reason. `true` stays in a key of `-t-` (`Intl.Locale.Extension.canonicalSyntax`). A remainder is a remainder, and `within` holds between the ends of a range (`Intl.Numbers.relationHolds`). `zzzz` has the long offset (`Intl.Dates.zoneText`). `Unicode.Collation.listsAndStrings` has the example of Part 5 with `ay` in the place of `az`. The others are places that no run asks for.
+**What the transcription does.** The six productions of Parts 1 and 3 are generated as the last column says; `spec-data/uts35/49/grammars.txt` has them, and `spec-data/uts35/48/grammars.txt` the same for revision 76. Those of Part 2 are not generated, for ECMA-402 has a list of units (spec 017 DEC-4), and the rows about the best locale and about units behind a power are read and not run for the same reason. `true` stays in a key of `-t-` (`Intl.Locale.Extension.canonicalSyntax`). A remainder is a remainder, and `within` holds between the ends of a range (`Intl.Numbers.relationHolds`). `zzzz` has the long offset (`Intl.Dates.zoneText`). `Intl.Dates.CalendarData.inInterval` has the standard pattern in a range. `Unicode.Collation.listsAndStrings` has the example of Part 5 with `ay` in the place of `az`. The others are places that no run asks for.
 
 **What engines do.** All three print `en-t-d0-true,en-u-kn,en-t-de-k0-windows`, `GMT-05:00 GMT-5`, `one one many` and `1,00 russisk rubel`: Node 26.15.1 (V8 14.6), SpiderMonkey 162.0.2 and JavaScriptCore 331672 were run. The example of Part 5 has no program, for ECMA-402 takes no rules.
 

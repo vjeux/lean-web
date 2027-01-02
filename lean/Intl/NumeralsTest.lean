@@ -54,7 +54,7 @@ def whichPatternsHaveThem : Bool :=
   let of (I : Implementation) (name calendar : String) (wanted : Wanted) (isTwelve : Bool := false) : Option String :=
     let f := Format.of (I.calendarData name calendar) wanted
     ((if isTwelve then f.twelve else none).getD f.own).one.numbers
-  let first (name calendar pattern : String) : Option String := (Shape.of (plain.calendarData name calendar) [(.shared, readPattern pattern)]).numbers
+  let first (name calendar pattern : String) : Option String := (Shape.single (plain.calendarData name calendar) (readPattern pattern)).numbers
   [("he", "hebrew", "long"), ("zh", "chinese", "long"), ("haw", "gregory", "short"), ("ja", "japanese", "long"), ("ja_JP", "japanese", "long"), ("he", "gregory", "long")].map (fun (name, calendar, style) =>
       [plain, javascriptcore, v8].map fun I => of I name calendar (.date style)) ==
     [[none, none, some "hebr"], [none, none, some "d=hanidays"], [none, none, some "M=romanlow"], [some "y=jpanyear", some "y=jpanyear", some "y=jpanyear"], [some "y=jpanyear", some "y=jpanyear", some "y=jpanyear"], [none, none, none]] &&

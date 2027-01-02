@@ -33,7 +33,7 @@ def View.path (v : View) (rest : Path) : Path := (["dates", "calendars", .of "ca
 def View.text? (v : View) (path : Path) : Option String := v.I.text? v.name (v.path path)
 
 /-- The elements in the one at a path, those of the locale in front of those of its parents; `sorted` puts those of one document into another order than the data have. -/
-def View.children (v : View) (path : Path) (sorted : List Element → List Element := id) : List Element := v.I.source.children v.name 16 (v.path path) sorted
+def View.children (v : View) (path : Path) (sorted : List Element → List Element := id) (withRoot : Bool := true) : List Element := v.I.source.children v.name 16 (v.path path) sorted withRoot
 
 /-- `standard` is the type of a pattern that has no other. -/
 def pattern : Step := .of "pattern" [("type", "standard")]
@@ -67,7 +67,7 @@ def View.numbersOfStyle? (v : View) (sort length : String) : Option String :=
   let v := if v.I.asIcu then v.withStyles 4 else v
   (v.I.source.element? v.name 16 (v.path (stylePath sort length))).bind (·.attribute? "numbers")
 
-/-- The pattern that joins a date and a time, for a date of a length: the one for a certain time of a day (`#Element_dateTimeFormat`), or for an interval the standard one. ICU has the first one from the calendar or from the Gregorian one,
+/-- The pattern that joins a date and a time, for a date of a length: the one for a certain time of a day (`#dateTimeFormat`), or for an interval the standard one. ICU has the first one from the calendar or from the Gregorian one,
 by the locale and its parents but not by `root`; and there the four lengths of a calendar are one entry, so that a locale that has a pattern for a certain time for one of them has its standard ones for the others. -/
 def View.glue (v : View) (length : String) (isInterval : Bool := false) : String :=
   let ofTime (v : View) : Option String := do

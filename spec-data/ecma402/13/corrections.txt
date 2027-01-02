@@ -612,3 +612,11 @@ correction intl-hijri-by-moon
     let identifiers = AvailableCalendars()
     if #has(~intl-hijri-by-moon~) then set identifiers = CalendarsOfFormatters()
     for each identifier in identifiers …
+
+# A shared part of an interval can stand in the pattern of the second date, and is written with that one in every engine.
+
+correction intl-shared-parts-of-the-end
+  in sec-partitiondatetimerangepattern PartitionDateTimeRangePattern
+  step 19.3 #13025ce6ed9cf6a6
+  becomes
+    if not #hasFieldNamed(rangePatternPart, "IsOfLast") and source is one of ("startRange", "shared") then …
