@@ -16,6 +16,7 @@ use versions::{VersionSet, Versions};
 use crate::cli::Verdict;
 use crate::generate::Lacking;
 use crate::layout::Crate;
+use crate::modules::Module;
 use crate::passed::{self, Opens};
 use crate::reach::{self, Differences};
 use crate::repo::{self, Repo};
@@ -91,7 +92,21 @@ pub fn find(repo: &Repo, name: &str) -> Result<OwnSuite> {
 
 pub fn check(tree: &Tree, versions: &Versions) -> Result<Vec<Finding>> {
     let mut findings = Vec::new();
+    let modules: Vec<String> = tree
+        .files
+        .keys()
+        .filter(|path| path.ends_with(".lean") && layout::inside(path, "lean/").is_some())
+        .map(|path| Module::new(path, "").name)
+        .collect();
     for OwnSuite { name, directory, entry, .. } in all(tree)? {
+        // A name that is none would leave the suite out of every landing without a word.
+        let about = entry.about.iter().flatten();
+        let none = about.filter(|own| !modules.iter().any(|module| is_below(module, own)));
+        findings.extend(none.map(|own| {
+            let message =
+                format!("{name}: `about` names {own}, and no module is called so or stands below it");
+            Finding::new(&format!("{directory}Cargo.toml"), 0, message)
+        }));
         findings.extend(check_named(
             tree,
             versions,
@@ -144,11 +159,12 @@ pub fn root(tree: &Tree, executable: &str) -> Result<Option<String>> {
 }
 
 /// The suites that a landing runs: those whose executable the change reaches, those whose crate or inputs are other ones, and those of
-/// a sub-project whose `tests/` have changed; all of them when nothing says what the change reaches.
+/// a sub-project whose `tests/` have changed; all of them when nothing says what the change reaches. `modules` are those that are other ones themselves.
 pub fn of_plan(
     tree: &Tree,
     changed: &Differences,
     reached: Option<&BTreeSet<String>>,
+    modules: &BTreeSet<String>,
 ) -> Result<Vec<OwnSuite>> {
     let Some(reached) = reached else { return all(tree) };
     let mut found = Vec::new();
@@ -161,7 +177,7 @@ pub fn of_plan(
                 .is_some_and(|inside| inside.ends_with(&format!("/{}", examples::FILE)))
         };
         let root = root(tree, &suite.entry.runner)?;
-        if root.is_some_and(|root| reached.contains(&root))
+        if root.is_some_and(|root| reached.contains(&root)) && suite.is_about_one_of(modules)
             || changed.crates.contains(&suite.package)
             || changed.tools.contains("own_suites")
             || changed.crates.contains(passed::PLACES)
@@ -196,7 +212,18 @@ pub fn without_inputs(
     Ok(missing.first().map(|(_, why)| format!("without {name}: {why:#}")))
 }
 
+/// Whether a module is this one, or below it.
+fn is_below(module: &str, name: &str) -> bool {
+    module.strip_prefix(name).is_some_and(|rest| rest.is_empty() || rest.starts_with('.'))
+}
+
 impl OwnSuite {
+    /// Whether it is about one of these modules, which a landing changes. One that does not say what it is about is about all.
+    fn is_about_one_of(&self, modules: &BTreeSet<String>) -> bool {
+        let Some(about) = &self.entry.about else { return true };
+        modules.iter().any(|module| about.iter().any(|name| is_below(module, name)))
+    }
+
     /// The executable that answers its cases.
     pub fn runner(&self) -> &str {
         &self.entry.runner
@@ -636,7 +663,7 @@ pub mod tests {
                 ("subprojects/crypto/crates/crypto-vectors/Cargo.toml", MANIFEST),
             ]);
             let changed = Differences { files: vec![path.to_string()], ..Differences::default() };
-            let found = of_plan(&tree, &changed, Some(&BTreeSet::new())).unwrap();
+            let found = of_plan(&tree, &changed, Some(&BTreeSet::new()), &BTreeSet::new()).unwrap();
             found.into_iter().map(|suite| suite.name).collect()
         };
         assert_eq!(runs("tests/expectations/wpt/latest.txt"), ["wpt"]);
@@ -658,7 +685,7 @@ pub mod tests {
     fn a_change_runs_the_suites_it_reaches() {
         let of = |changed: &Differences, reached: &str| -> String {
             let reached = BTreeSet::from([reached.to_string()]);
-            let found = of_plan(&tree(), changed, Some(&reached)).unwrap();
+            let found = of_plan(&tree(), changed, Some(&reached), &reached).unwrap();
             found.into_iter().map(|suite| suite.name).collect::<Vec<_>>().join(" ")
         };
         let file = |path: &str| Differences { files: vec![path.to_string()], ..Differences::default() };
@@ -683,7 +710,24 @@ pub mod tests {
         assert_eq!(of(&of_tool, "Crypto.Rsa"), "crypto/cavp crypto/x509");
         let of_places = Differences { crates: [passed::PLACES.to_string()].into(), ..Differences::default() };
         assert_eq!(of(&of_places, "Crypto.Rsa"), "crypto/cavp crypto/x509");
-        assert_eq!(of_plan(&tree(), &nothing, None).unwrap().len(), 2);
+        assert_eq!(of_plan(&tree(), &nothing, None, &BTreeSet::new()).unwrap().len(), 2);
+        // One that says what it is about runs when that changes, and not whenever something below its executable does: each file of WebGPU's suite is loaded in 70 s, and every change of a page reached it (Jan 2 2027).
+        let about = MANIFEST.replacen("runner", "about = [\"Crypto.Aes\"]\nrunner", 1);
+        let of_modules = |modules: &[&str], path: &str| {
+            let tree =
+                Tree::of(&[("subprojects/crypto/crates/a/Cargo.toml", &about), ("lakefile.toml", LAKEFILE)]);
+            let modules = modules.iter().map(ToString::to_string).collect();
+            let reached = BTreeSet::from(["Crypto.Run.Main".to_string()]);
+            let found = of_plan(&tree, &file(path), Some(&reached), &modules).unwrap();
+            found.into_iter().map(|suite| suite.name).collect::<Vec<_>>().join(" ")
+        };
+        assert_eq!(of_modules(&["Crypto.Aes"], "a"), "crypto/cavp");
+        assert_eq!(of_modules(&["Crypto.Rsa", "Crypto.Aes.Key"], "a"), "crypto/cavp");
+        assert_eq!(of_modules(&["Crypto.Rsa", "Crypto.AesSiv"], "a"), "");
+        assert_eq!(
+            of_modules(&["Crypto.Rsa"], "subprojects/crypto/tests/expectations/cavp/latest.txt"),
+            "crypto/cavp crypto/x509"
+        );
         // The examples of a part's texts are cases of its suite `examples` (spec 006 FR17), and of no other one.
         let manifest = MANIFEST.replace("suites.cavp]", "suites.examples]");
         let tree = Tree::of(&[
@@ -691,7 +735,7 @@ pub mod tests {
             ("lakefile.toml", LAKEFILE),
         ]);
         let runs = |path: &str| {
-            let found = of_plan(&tree, &file(path), Some(&BTreeSet::new())).unwrap();
+            let found = of_plan(&tree, &file(path), Some(&BTreeSet::new()), &BTreeSet::new()).unwrap();
             found.into_iter().map(|suite| suite.name).collect::<Vec<_>>().join(" ")
         };
         assert_eq!(runs("subprojects/crypto/spec-data/fips197/2023-05/examples.txt"), "crypto/examples");

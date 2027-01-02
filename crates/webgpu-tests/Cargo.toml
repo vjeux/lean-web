@@ -39,6 +39,8 @@ runner = "lean-web-gpu"
 inputs = ["webgpu-cts", "node", "node-source"]
 # A runner loads a file of the suite in a minute or more, and its cases take a few seconds each. Those that took more than two minutes are for a release: loops of theirs go through the bytes of images, one by one (Jan 1 2027).
 landing = ["idl", "api/validation/error_scope", "api/validation/debugMarker", "api/validation/queue/submit", "api/operation/labels", "api/operation/queue/writeBuffer"]
+# Each of these files takes a runner 70 s to load, and every change of a page reaches the program: what is only reached by one is for the cycle, and for `webgpu-calls`, whose cases load nothing.
+about = ["Web.Gpu", "Web.Gen.Webgpu", "Run.Gpu", "Run.LongPage"]
 seconds = 150
 release = 3_600
 megabytes = 6_144

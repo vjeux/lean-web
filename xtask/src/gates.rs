@@ -173,7 +173,7 @@ fn checks(repo: &Repo, base: &str, set: &str, what: For, mut steps: Steps) -> Re
         steps.go_without(without);
     }
     let tree = Tree::load(repo)?;
-    let own = own_suites::of_plan(&tree, &changed, plan.reached.as_ref())?;
+    let own = own_suites::of_plan(&tree, &changed, plan.reached.as_ref(), &plan.modules)?;
     let (own, left): (Vec<_>, Vec<_>) = own.into_iter().partition(OwnSuite::is_in_landings);
     let versions = Versions::load(&repo.root)?;
     // Before the builds: the program of one that cannot run here may be one that cannot be built.
@@ -726,6 +726,8 @@ struct Plan {
     /// The modules that the change reaches, and the programs that it changes as the ones that they start in; nothing when everything
     /// runs.
     reached: Option<BTreeSet<String>>,
+    /// The modules that are other ones themselves.
+    modules: BTreeSet<String>,
     /// The libraries that cannot be made here.
     gone: BTreeSet<String>,
 }
@@ -909,6 +911,7 @@ impl Map {
             plan.add(rule);
         }
         plan.reached = Some(reached.into_iter().map(str::to_string).collect());
+        plan.modules = others.into_iter().map(str::to_string).collect();
         Ok(plan)
     }
 

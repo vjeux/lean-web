@@ -133,6 +133,8 @@ pub struct Suite {
     pub inputs: Vec<String>,
     /// The slices that a landing runs: everything without it, and nothing when it is empty.
     pub landing: Option<Vec<String>>,
+    /// What it is about, as how the names of modules begin: a landing that changes none of these leaves it to the cycle. Without this it runs whenever a change reaches its executable.
+    pub about: Option<Vec<String>>,
     /// The most time for a case.
     #[serde(default = "seconds")]
     pub seconds: u64,
