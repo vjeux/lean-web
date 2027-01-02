@@ -237,13 +237,21 @@ asked openssl 3.5.10
   {"op":"ec decode","curve":"sect163k1","public":"020002fe13c0537bbc11acaa07d793de4e6d5e5c94eee8"}
     openssl {"error":"ERR_CRYPTO_OPERATION_FAILED: Failed to convert Buffer to EC_POINT"}
 
-# x³ + 7 is no square for x = 5, and is one for x = 1.
+# x³ + 7 is no square for x = 5, and is one for x = 1. On two curves with an even order a point has y = 0: the bit 0 gives it, and the bit 1 gives none.
 2.3.4/21
   {"op":"ec decode","curve":"secp256k1","public":"020000000000000000000000000000000000000000000000000000000000000001"}
     openssl {"x":"1","y":"4218f20ae6c646b363db68605822fb14264ca8d2587fdd6fbc750d587e76a7ee"}
   {"op":"ec decode","curve":"secp256k1","public":"030000000000000000000000000000000000000000000000000000000000000001"}
     openssl {"x":"1","y":"bde70df51939b94c9c24979fa7dd04ebd9b3572da7802290438af2a681895441"}
   {"op":"ec decode","curve":"secp256k1","public":"020000000000000000000000000000000000000000000000000000000000000005"}
+    openssl {"error":"ERR_CRYPTO_OPERATION_FAILED: Failed to convert Buffer to EC_POINT"}
+  {"op":"ec decode","curve":"secp112r2","public":"02b1fd8de127d4656b573eb513984d"}
+    openssl {"x":"b1fd8de127d4656b573eb513984d","y":"0"}
+  {"op":"ec decode","curve":"secp112r2","public":"03b1fd8de127d4656b573eb513984d"}
+    openssl {"error":"ERR_CRYPTO_OPERATION_FAILED: Failed to convert Buffer to EC_POINT"}
+  {"op":"ec decode","curve":"secp128r2","public":"02ea1e91cc9229e872d1e910ce3edcb319"}
+    openssl {"x":"ea1e91cc9229e872d1e910ce3edcb319","y":"0"}
+  {"op":"ec decode","curve":"secp128r2","public":"03ea1e91cc9229e872d1e910ce3edcb319"}
     openssl {"error":"ERR_CRYPTO_OPERATION_FAILED: Failed to convert Buffer to EC_POINT"}
 
 # With x = 0 the bit says nothing: there is one point.

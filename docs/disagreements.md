@@ -815,6 +815,14 @@ What `crypto.sign` and `verify` of Node 26.15.1 (OpenSSL 3.5.10) write into the 
 |---|---|---|---|
 | – | DigestInfo has the identifier of the hash function (RFC 8017 §9.2, step 2), which for SM3 is 1.2.156.10197.1.401 | it has that of the signature, 1.2.156.10197.1.504. Here `Crypto.Rsa.DigestAlgorithm.sm3` has Node's | |
 
+## RFC 5758, certificates that are signed with ECDSA
+
+What Node does otherwise than RFC 5758, on the examples of `subprojects/crypto/spec-data/rfc5758/2010-01/examples.txt`, whose names stand here; the suite `crypto/examples` has them, with the text's answer. Seen in Node 26.15.1 (OpenSSL 3.5.10) on Jan 2 2027.
+
+| Case | What the text says | What they do | Not yet here |
+|---|---|---|---|
+| – | the algorithm of the signature has no parameters (§3.2; `rfc5758/3.2/7/2`) | `X509Certificate.verify` takes NULL there too, which SEC 1, C.5 allows. Here `Crypto.Pkix.signatureAlgorithmOf` refuses it. What browsers do nobody has looked at | |
+
 ## RFC 8017 and draft-irtf-cfrg-rsa-guidance, decryption with PKCS #1's padding
 
 What `crypto.privateDecrypt` of Node 26.15.1 (OpenSSL 3.5.10) does with `RSA_PKCS1_PADDING`, where both give another message for a wrong padding and no error. Seen on Jan 1 2027, with the 48 ciphertexts of the draft, which come out as they are printed there, and 780 random ones.

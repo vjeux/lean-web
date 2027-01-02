@@ -126,6 +126,14 @@ const OPERATIONS = {
     const key = crypto.createPublicKey({ key: hex(r.public), format: "raw-public", asymmetricKeyType: "ec", namedCurve: r.curve });
     return { valid: crypto.verify(hashOf(r.hash), hex(r.message), key, der(0x30, Buffer.concat([integer(hex(r.r)), integer(hex(r.s))]))) };
   },
+  // A path of one certificate: whether the one anchor has issued it, by its name, its key and at that time.
+  "certificate path": (r) => {
+    if (r.anchors.length !== 1 || Object.keys(r).some((name) => !["op", "now", "certificate", "anchors"].includes(name))) return null;
+    const [own, anchor] = [r.certificate, r.anchors[0]].map((one) => new crypto.X509Certificate(hex(one)));
+    const isThen = Date.parse(own.validFrom) <= 1000 * r.now && 1000 * r.now <= Date.parse(own.validTo);
+    if (!isThen || !own.checkIssued(anchor) || !own.verify(anchor.publicKey)) throw new Error("the anchor has not issued it");
+    return { path: [r.certificate] };
+  },
   // r and s one after the other. OpenSSL takes the empty identifier for a signer that nobody names, and Node has no way to name one.
   "sm2 verify": (r) => {
     if (r.signature === undefined || r.signature.length !== 128 || r.curve !== "SM2" || r.id !== "") return null;
