@@ -169,10 +169,19 @@ def beginAnInstance (m : Nat) (imports : Value M) : AssemblyOp M := fun σ a => 
   | .error (.link (.noRoom _)) | .error (.link (.over _ _)) => .ok (error, σ, { a with failure := .limit })
   | .error _ => .ok (error, σ, { a with failure := .link })
   | .ok (i, c) => do
-    let (at_, σ, a) ← goOn { c with store := {} } σ { a with store := c.store }
-    give a σ (list [nat i, at_])
+    -- The active segments come first, and the call of the start function is the last instruction. The error of a segment is no trap for whoever could catch it.
+    let segments := c.frame.code.length - (if module_.start?.isSome then 1 else 0)
+    let of (code : List Wasm.Instr) : Wasm.Embedding.Config := { store := {}, frame := { c.frame with code } }
+    let (began, rest) := (of (c.frame.code.take segments), of (c.frame.code.drop segments))
+    let (at_, σ, a) ← goOn began σ { a with store := c.store }
+    match items σ at_, a.failure with
+    | some [_], .trap => give { a with failure := .segment } σ (list [nat i, at_])
+    | some [_], _ => give a σ (list [nat i, at_])
+    | _, _ =>
+      let (at_, σ, a) ← goOn rest σ a
+      give a σ (list [nat i, at_])
 
-/-- `ResumeTheRun ( run, answer )`: the host has done what the run asked for. Its answer is a List of values, `« ~exception~, exnaddr »`, ~trap~, or ~unused~ after a memory has grown. Several runs can wait, for a function
+/-- `ResumeTheRun ( run, answer )`: the host has done what the run asked for. Its answer is a List of values, `« ~exception~, exnaddr »`, `« ~uncatchable~, error »`, ~trap~, or ~unused~ after a memory has grown. Several runs can wait, for a function
 that waits for a promise lets others begin and end (`promise-integration.notation`), so it is any of them. -/
 def resumeTheRun (run : Nat) (answer : Value M) : AssemblyOp M := fun σ a => match a.runs.lookup run with
   | none => .error (.stuck 0 0 n%"no such run waits")
@@ -182,7 +191,10 @@ def resumeTheRun (run : Nat) (answer : Value M) : AssemblyOp M := fun σ a => ma
     if isWord n%"trap" answer then give { a with failure := .trap } σ (form n%"fails" [])
     else if isWord n%"unused" answer then goOn c σ a
     else match items σ answer with
-      | some [word, e] => if isWord n%"exception" word then do goOn (Wasm.Embedding.thrown c (← lacking (toNat e))) σ a else results
+      | some [word, e] =>
+        if isWord n%"exception" word then do goOn (Wasm.Embedding.thrown c (← lacking (toNat e))) σ a
+        else if isWord n%"uncatchable" word then give { a with failure := .uncatchable e } σ (form n%"fails" [])
+        else results
       | _ => results
 
 /-- `TheTopOfTheStack ( )` of the run that waits. -/
@@ -196,11 +208,13 @@ def currentFrame : AssemblyOp M := fun σ a => do
   let (frame, σ) := M.alloc σ n%"Record" [(n%"module", .record module_)]
   .ok (.record frame, σ, a)
 
-/-- `TheFailure ( )`: why the last instantiation or call gave an error, `« ~link~ »`, `« ~limit~ »` where a memory or a table of the module is larger than §8 allows “during runtime”, `« ~trap~ »`, `« ~exception~, exnaddr »`, or
-`« ~exhausted~, error »` with the error that the language has when its own calls are too many. -/
+/-- `TheFailure ( )`: why the last instantiation or call gave an error, `« ~link~ »`, `« ~limit~ »` where a memory or a table of the module is larger than §8 allows “during runtime”, `« ~segment~ »`, `« ~trap~ »`,
+`« ~exception~, exnaddr »`, `« ~uncatchable~, error »` with the error that a function of the host threw, or `« ~exhausted~, error »` with the error that the language has when its own calls are too many. -/
 def theFailure : AssemblyOp M := fun σ a => match a.failure with
   | .link => give a σ (form n%"link" [])
   | .limit => give a σ (form n%"limit" [])
+  | .segment => give a σ (form n%"segment" [])
+  | .uncatchable e => give a σ (form n%"uncatchable" [e])
   | .trap => give a σ (form n%"trap" [])
   | .exception e => give a σ (form n%"exception" [nat e])
   | .exhausted => match M.limits.error? n%"call depth" n%"func_invoke" with

@@ -310,12 +310,37 @@ def «ARuntimeErrorUnlessTheErrorMappingSaysOtherwise» : Alg :=
       [
         .let_ 0x01 n%"failure" (.call n%"TheFailure" []),
         .if_ 0x02
+          (.is (.call n%"IsOfTheForm" [.var n%"failure", .lit (.enum n%"uncatchable")])
+            (.lit (.bool true)))
+          [.return_ 0x0200 (.call n%"ItemAt" [.var n%"failure", .lit (.math 1 1)])] [],
+        .if_ 0x03
           (.is (.call n%"IsOfTheForm" [.var n%"failure", .lit (.enum n%"exhausted")])
             (.lit (.bool true)))
           [
-            .return_ 0x0200
-              (.prim .newError [.call n%"ItemAt" [.var n%"failure", .lit (.math 1 1)]])] [],
-        .return_ 0x03 (.prim .newError [.lit (.enum n%"RuntimeError")])] }
+            .let_ 0x0301 n%"error"
+              (.prim .newError [.call n%"ItemAt" [.var n%"failure", .lit (.math 1 1)]]),
+            .set 0x0302 (.field (.var n%"error") n%"ErrorData") (.lit (.enum n%"call depth")),
+            .return_ 0x0303 (.var n%"error")] [],
+        .let_ 0x04 n%"trap" (.prim .newError [.lit (.enum n%"RuntimeError")]),
+        .set 0x05 (.field (.var n%"trap") n%"ErrorData") (.lit (.enum n%"trap")),
+        .return_ 0x06 (.var n%"trap")] }
+
+def «IsAnErrorThatWebAssemblyCannotCatch» : Alg :=
+  { id := n%"IsAnErrorThatWebAssemblyCannotCatch",
+    clause := n%"errors",
+    params := [{ name := n%"v" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.and
+            [
+              .isA (.var n%"v") .object,
+              .hasSlot (.var n%"v") n%"ErrorData",
+              .isOneOf (.field (.var n%"v") n%"ErrorData")
+                [.lit (.enum n%"trap"), .lit (.enum n%"call depth"), .lit (.enum n%"arguments")]])
+          [.return_ 0x0100 (.lit (.bool true))] [],
+        .return_ 0x02 (.lit (.bool false))] }
 
 def «TheAppropriateExceptionOfAFailedInstantiation» : Alg :=
   { id := n%"TheAppropriateExceptionOfAFailedInstantiation",
@@ -328,9 +353,9 @@ def «TheAppropriateExceptionOfAFailedInstantiation» : Alg :=
           (.is (.call n%"IsOfTheForm" [.var n%"failure", .lit (.enum n%"link")]) (.lit (.bool true)))
           [.return_ 0x0200 (.prim .newError [.lit (.enum n%"LinkError")])] [],
         .if_ 0x03
-          (.is (.call n%"IsOfTheForm" [.var n%"failure", .lit (.enum n%"limit")])
-            (.lit (.bool true))) [.return_ 0x0300 (.prim .newError [.lit (.enum n%"RuntimeError")])]
-          [],
+          (.isOneOf (.call n%"ItemAt" [.var n%"failure", .lit (.math 0 1)])
+            [.lit (.enum n%"limit"), .lit (.enum n%"segment")])
+          [.return_ 0x0300 (.prim .newError [.lit (.enum n%"RuntimeError")])] [],
         .if_ 0x04
           (.is (.call n%"IsOfTheForm" [.var n%"failure", .lit (.enum n%"exception")])
             (.lit (.bool true)))

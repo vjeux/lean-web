@@ -2321,6 +2321,15 @@ The reference is the W3C's Candidate Recommendation Draft of Dec 11 2026, and fo
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
 - **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `suite wasm/js-api`, `memory/constructor` and `table/constructor`.
 
+### WebAssembly does not catch a trap that has been through JavaScript (§5.6, “create a host function”, step 3.11; §7)
+
+- **The reference**: what a function of JavaScript throws is an exception for the WebAssembly that called it, also the `RuntimeError` of a trap further in, and a handler catches it. §7 says that WebAssembly has no way to catch a trap.
+- **Here** ([wasm-js-traps-through-javascript](docs/spec-issues/wasm-js-traps-through-javascript.md)): the error of a trap and that of a full stack end the run of WebAssembly wherever JavaScript throws them, and no handler sees them. So it is for an import that waits for a promise, too.
+- **Why**: the three engines agree against the steps, and §7 and the notes of the proposal for exceptions say the same as they do.
+- **Who does so**: all three engines for a trap; V8 and JavaScriptCore for a full stack, and SpiderMonkey where it comes (Jan 2 2027, found by `cargo xtask differential wasm/js-promise-integration`).
+- **Approval**: vjeux's rule above, Dec 28 2026, and his words of Jan 1 2027: "I already said that we should follow what all the browsers agree on if they do and the spec is wrong."
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `held/webassembly_catches_no_trap`; `differential wasm/js-promise-integration`.
+
 ### The results have their members as they are declared (§5, `instantiate`; §5.1, `Module.exports` and `Module.imports`)
 
 - **The reference**: a dictionary becomes an object whose properties come in the lexicographical order of its members (Web IDL §3.2.17, step 3.1): `instance`, `module`, and `kind`, `module`, `name`.

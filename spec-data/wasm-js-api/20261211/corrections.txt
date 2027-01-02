@@ -64,6 +64,16 @@ correction wasm-js-index-before-a-value
   becomes
     assert index64 < table_size(store, tableaddr)
 
+# What WebAssembly can't catch: the error of a trap and that of a full stack, when a function of JavaScript throws them on.
+
+correction wasm-js-traps-through-javascript
+  in create-a-host-function CreateAHostFunction
+  step 3.11.2
+    if v is an Object and Implements(v, TheInterface("Exception")) is true then …
+  becomes
+    if IsAnErrorThatWebAssemblyCannotCatch(v) is true then return « store, « ~uncatchable~, v » »
+    if v is an Object and Implements(v, TheInterface("Exception")) is true then …
+
 # What a program can't be given, and what it is given otherwise.
 
 correction wasm-js-exnref-imports

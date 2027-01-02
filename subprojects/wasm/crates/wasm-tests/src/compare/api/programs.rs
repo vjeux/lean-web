@@ -7,9 +7,6 @@ use crate::compare::api::modules::{self, Extern, Made, STRINGS};
 /// The script in front of every program.
 pub const PRELUDE: &str = include_str!("prelude.js");
 
-/// What runs programs in an engine, one for each line that it reads.
-pub const ENGINE: &str = include_str!("engine.js");
-
 /// What a program has, by the names that it gives them.
 #[derive(Default)]
 struct Has {

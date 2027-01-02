@@ -324,7 +324,7 @@ theorem callWith_ends (hP : Addresses.Keeps P) (hH : HostKeeps H) {d : Nat} {f :
       have he : G.Gives τ (callError ⟨P, fs, cx, ag⟩ which alg τ) := by
         unfold callError
         split
-        · exact newError_gives hx.1 (r'.around hP) (by rw [in_cons, in_enum, in_nil]; exact ⟨trivial, trivial⟩)
+        · exact errorWith_gives hx.1 (r'.around hP) (by rw [in_enum]; trivial)
         · exact ⟨hx.1, .refl τ⟩
       revert he
       cases callError ⟨P, fs, cx, ag⟩ which alg τ with
@@ -693,8 +693,8 @@ theorem limitError_in (hP : Addresses.Keeps P) {which : Name} {c : Config M H} {
       split at h
       · next he =>
         cases h
-        have hg := newError_gives (G := G) (E := ⟨P, _, c.context, c.agent⟩) (args := [.enum error]) hc.good ⟨fun _ hv => nodeOfFrames_in hP.node hf hv, hc.context, hc.agent, hc.whole⟩
-          (by rw [in_cons, in_enum, in_nil]; exact ⟨trivial, trivial⟩)
+        have hg := errorWith_gives (G := G) (E := ⟨P, _, c.context, c.agent⟩) (ctor := error) (data := .enum which) hc.good ⟨fun _ hv => nodeOfFrames_in hP.node hf hv, hc.context, hc.agent, hc.whole⟩
+          (by rw [in_enum]; trivial)
         rw [he] at hg
         exact ⟨⟨hg.1, hg.2.1⟩, by unfold thrownAt; rw [in_completion, in_enum]; exact ⟨hg.2.2, trivial⟩, hg.2.1.in hf⟩
       · cases h

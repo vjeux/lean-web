@@ -112,15 +112,27 @@ helper call-an-exported-function: “This exception should be a WebAssembly `Run
 
   operation ARuntimeErrorUnlessTheErrorMappingSaysOtherwise()
     let failure = TheFailure()
-    if IsOfTheForm(failure, ~exhausted~) is true then return #newError(failure[1])
-    return #newError(~RuntimeError~)
+    if IsOfTheForm(failure, ~uncatchable~) is true then return failure[1]
+    if IsOfTheForm(failure, ~exhausted~) is true then
+      let error = #newError(failure[1])
+      set error.[[ErrorData]] = ~call depth~
+      return error
+    let trap = #newError(~RuntimeError~)
+    set trap.[[ErrorData]] = ~trap~
+    return trap
+
+helper errors: “WebAssembly code (currently) has no way to catch these conditions and thus an exception will necessarily propagate to the enclosing non-WebAssembly caller”, which the engines hold also where JavaScript stands in between (`wasm-js-traps-through-javascript`): the error of a trap and that of a full stack keep what they are wherever the program throws them
+
+  operation IsAnErrorThatWebAssemblyCannotCatch(v)
+    if v is an Object and v has slot [[ErrorData]] and v.[[ErrorData]] is one of (~trap~, ~call depth~, ~arguments~) then return true
+    return false
 
 helper instantiate-the-core-of-a-webassembly-module: “A `LinkError` exception for most cases which occur during linking.”, “If the error came when running the start function, throw a `RuntimeError` for most errors which occur from WebAssembly, or the error object propagated from inner ECMAScript code.” And a memory or a table that is too large, by §8: “An implementation must throw a `RuntimeError` if one of the following limits is exceeded during runtime”
 
   operation TheAppropriateExceptionOfAFailedInstantiation()
     let failure = TheFailure()
     if IsOfTheForm(failure, ~link~) is true then return #newError(~LinkError~)
-    if IsOfTheForm(failure, ~limit~) is true then return #newError(~RuntimeError~)
+    if failure[0] is one of (~limit~, ~segment~) then return #newError(~RuntimeError~)
     if IsOfTheForm(failure, ~exception~) is true then return TheObjectOfAnException(failure[1])
     return ARuntimeErrorUnlessTheErrorMappingSaysOtherwise()
 

@@ -197,16 +197,30 @@ def «CreateASuspendingFunction» : Alg :=
                         .var n%"functype",
                         .var n%"arguments",
                         .var n%"storedSettings"]]),
-              .if_ 0x0303 (.isA (.var n%"result") (.completion .throw_ .any))
+              .if_ 0x0303
+                (.and
+                  [
+                    .isA (.var n%"result") (.completion .throw_ .any),
+                    .is
+                      (.call n%"IsAnErrorThatWebAssemblyCannotCatch"
+                        [.field (.var n%"result") n%"Value"]) (.lit (.bool true))])
                 [
-                  .let_ 0x030301 n%"address"
+                  .return_ 0x030300
+                    (.list
+                      [
+                        .call n%"TheAssociatedStore" [],
+                        .list [.lit (.enum n%"uncatchable"), .field (.var n%"result") n%"Value"]])]
+                [],
+              .if_ 0x0304 (.isA (.var n%"result") (.completion .throw_ .any))
+                [
+                  .let_ 0x030401 n%"address"
                     (.call n%"TheWebAssemblyExceptionFor" [.field (.var n%"result") n%"Value"]),
-                  .return_ 0x030302
+                  .return_ 0x030402
                     (.list
                       [
                         .call n%"TheAssociatedStore" [],
                         .list [.lit (.enum n%"exception"), .var n%"address"]])] [],
-              .return_ 0x0304
+              .return_ 0x0305
                 (.list [.call n%"TheAssociatedStore" [], .field (.var n%"result") n%"Value"])]),
         .lets 0x04 [n%"store", n%"funcaddr"]
           (.call n%"func_alloc"

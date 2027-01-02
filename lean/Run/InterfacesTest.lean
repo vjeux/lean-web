@@ -303,6 +303,21 @@ def what_engines_agree_on (R : Ready) : Bool := isTrueInAShell R "
   for (const builtins of [['js-string'], 'js-string', undefined, 1]) gives(() => WebAssembly.validate(other, { builtins }));
   seen.join(' ') === '[{\"name\":\"m\",\"kind\":\"memory\"},{\"module\":\"a\",\"name\":\"b\",\"kind\":\"memory\"}] TypeError TypeError TypeError RangeError RangeError RangeError EvalError 1 TypeError 2 false true true TypeError'" matches .ok true
 
+/-- spec 016 FR5 (`docs/spec-issues/wasm-js-traps-through-javascript.md`): WebAssembly can't catch a trap, also not when a function of JavaScript stands in between, throws its error again later, or rejects with it a promise that an
+import waits for; so it is for a full stack, and the error that comes out is the same object. What else JavaScript throws it can catch: a `RuntimeError` of its own, and the error of an active segment that goes beyond its memory.
+`(module (import "m" "f" (func)) (func (export "trap") unreachable) (func (export "all") (result i32) (block (try_table (catch_all 0) (call 0) (return (i32.const 0)))) (i32.const 1)))` and `(module (memory 1) (data (i32.const 65536) "a"))`. -/
+def webassembly_catches_no_trap (R : Ready) : Bool := isTrueAfterwards R "ShellGlobalScope" "
+  const head = [0, 97, 115, 109, 1, 0, 0, 0], { Instance, Module, promising, RuntimeError, Suspending } = WebAssembly, seen = [];
+  const module = new Module(Uint8Array.of(...head, 1, 8, 2, 96, 0, 0, 96, 0, 1, 127, 2, 7, 1, 1, 109, 1, 102, 0, 0, 3, 3, 2, 0, 1, 7, 14, 2, 4, 116, 114, 97, 112, 0, 1, 3, 97, 108, 108, 0, 2, 10, 24, 2, 3, 0, 0, 11, 18, 0, 2, 64,
+    31, 64, 1, 2, 0, 16, 0, 65, 0, 15, 11, 11, 65, 1, 11));
+  const made = (f) => new Instance(module, { m: { f } }).exports, thrown = (f) => { try { f(); } catch (error) { return error; } };
+  const trap = thrown(() => made(() => {}).trap()), full = thrown(() => { const fills = () => fills(); fills(); });
+  const segment = thrown(() => new Instance(new Module(Uint8Array.of(...head, 5, 3, 1, 0, 1, 11, 9, 1, 0, 65, 128, 128, 4, 11, 1, 97))));
+  const goesOn = (error) => { try { return made(() => { throw error; }).all(); } catch (other) { return other === error; } };
+  seen.push(trap.name, segment.name, full.name, goesOn(trap), goesOn(Object.freeze(trap)), goesOn(full), goesOn(segment), goesOn(new RuntimeError()), goesOn(Object.create(trap)), made(() => {}).all());
+  promising(made(new Suspending(() => Promise.reject(trap))).all)().then((value) => seen.push(value), (error) => seen.push(error === trap));" "
+  seen.join() === 'RuntimeError,RuntimeError,RangeError,true,true,true,1,1,1,0,true'" matches .ok true
+
 /-- spec 020 FR5 (HTML §2.1.1, §8.1.7): steps in parallel that do not say which task source they use run, and make their objects in the realm that began them: `WebAssembly.compile` gives a module and rejects with an error of its own
 realm. -/
 def steps_in_parallel_have_a_realm (R : Ready) : Bool := isTrueAfterwards R "ShellGlobalScope" "
@@ -333,7 +348,7 @@ def all : List (String × (Ready → Bool)) :=
     ("a_task_source_need_not_be_provided", a_task_source_need_not_be_provided), ("an_iterator_without_a_return_method_closes", an_iterator_without_a_return_method_closes),
     ("a_name_comes_before_an_attribute", a_name_comes_before_an_attribute), ("a_module_is_a_source", a_module_is_a_source), ("an_instance_is_of_a_namespace", an_instance_is_of_a_namespace),
     ("a_union_keeps_the_attributes_of_its_types", a_union_keeps_the_attributes_of_its_types), ("a_source_of_bytes_has_the_length_of_now", a_source_of_bytes_has_the_length_of_now),
-    ("a_memory_is_what_everyone_writes", a_memory_is_what_everyone_writes), ("what_engines_agree_on", what_engines_agree_on),
+    ("a_memory_is_what_everyone_writes", a_memory_is_what_everyone_writes), ("what_engines_agree_on", what_engines_agree_on), ("webassembly_catches_no_trap", webassembly_catches_no_trap),
     ("steps_in_parallel_have_a_realm", steps_in_parallel_have_a_realm), ("a_rejected_promise_ends_no_program", a_rejected_promise_ends_no_program)]
 
 end Run.InterfacesTest

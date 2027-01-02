@@ -70,6 +70,12 @@ runner = "lean-web-idl"
 inputs = ["node", "spidermonkey", "javascriptcore"]
 refuses = "other_lines_are_differences"
 
+# The same for WebAssembly that waits for promises.
+[package.metadata.comparisons.js-promise-integration]
+runner = "lean-web-idl"
+inputs = ["node", "spidermonkey", "javascriptcore"]
+refuses = "another_order_is_a_difference"
+
 [package.metadata.comparisons.spidermonkey]
 runner = "lean-web-wasm"
 inputs = ["spidermonkey"]

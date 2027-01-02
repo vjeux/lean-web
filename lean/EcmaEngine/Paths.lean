@@ -200,16 +200,17 @@ theorem suspended_set {r : Ref} {fs : List (Frame M.toSorts)} (s : Ref) : M.susp
 
 /-! ### Limits -/
 
-theorem newError_grows {E : Env M} {vs : List (Value M)} {v : Value M} (h : Prim.newError E vs σ = .ok v σ') : Grows σ σ' := by
-  unfold Prim.newError at h
-  split at h
-  · split at h
-    · split at h
-      next o σ₁ hc =>
-      cases h
-      exact (createObject_keeps hc).keeps
-    · cases h
-  · cases h
+theorem errorWith_adds {E : Env M} {ctor : Name} {data : Value M} : Adds σ (Prim.errorWith E ctor data σ) := by
+  unfold Prim.errorWith
+  split
+  · split
+    next o σ₁ hc => exact (createObject_keeps hc).keeps
+  · exact .refl _
+
+theorem errorWith_grows {E : Env M} {ctor : Name} {data v : Value M} (h : Prim.errorWith E ctor data σ = .ok v σ') : Grows σ σ' := by
+  have := errorWith_adds (σ := σ) (E := E) (ctor := ctor) (data := data)
+  rw [h] at this
+  exact this
 
 theorem thrower_length {d : Nat} : ∀ {fs fs' : List (Frame M.toSorts)}, Machine.thrower P fs = some (fs', d) → fs'.length < fs.length
   | [], _, h => by cases h
@@ -441,10 +442,9 @@ theorem exec_limit {alg : AlgId} {pc : Nat} {L : Locals M} {dst : Nat} {fs : Lis
         unfold callError at hs
         split at hs
         · next error _ =>
-          have hr := (run_adds ha .newError E [.enum error] (σ := σ₁))
-          have hr : Adds σ₁ (Prim.newError E [.enum error] σ₁) := hr
+          have hr : Adds σ₁ (Prim.errorWith E error (.enum w) σ₁) := errorWith_adds
           revert hs hr
-          cases Prim.newError E [.enum error] σ₁ with
+          cases Prim.errorWith E error (.enum w) σ₁ with
           | ok _ _ => intro hs; cases hs
           | fail _ _ => intro hs hr; exact here (hq.trans hr) hs
         · exact here hq hs
@@ -644,7 +644,7 @@ theorem Sound.step (ha : Answers M) (hp : HasNoShortcuts P) (hh : HostIsCalm H) 
     refine own i.frames rfl ((calm_ok (evalArgs_adds ha _ _ _ _) he).trans ?_)
     unfold callError at hce
     split at hce
-    · exact (.of_grows (newError_grows hce))
+    · exact (.of_grows (errorWith_grows hce))
     · cases hce
   | host i he _ _ _ ho => exact own i.frames rfl ((calm_ok (evalArgs_adds ha _ _ _ _) he).trans (hh.value ho))
   | hostCall i he _ _ _ ho _ hb => exact enters i.frames i.fetch rfl (((calm_ok (evalArgs_adds ha _ _ _ _) he).trans (hh.call ho)).trans (calm_ok (bindArgs_adds _ _ _) hb))
@@ -697,7 +697,7 @@ theorem Sound.step (ha : Answers M) (hp : HasNoShortcuts P) (hh : HostIsCalm H) 
         have hlen : fs'.length < (Frame.alg alg pc L dst :: fs).length := Nat.lt_of_le_of_lt (deliver_length hd) (thrower_length hth)
         have hs := (hv _).later hfrom i.frames (.limit i hx hl' hd) (.inr (by rw [i.frames]; exact Nat.ne_of_lt hlen))
         rcases Runs.thrower (fun a hq => ((hv a).quick hq).1) (i.frames ▸ hr) hth with ⟨Q, hlim, hq⟩ | ⟨Q, d, fs, hb, hlt⟩
-        · exact comes hs (hc.trans (.of_grows (newError_grows hn))) hq (hlim _ _ ⟨which, e', rfl⟩) hd
+        · exact comes hs (hc.trans (.of_grows (errorWith_grows hn))) hq (hlim _ _ ⟨which, e', rfl⟩) hd
         · exact .inr (.inr ⟨Q, d, fs, hb, Nat.lt_of_le_of_lt (deliver_length hd) hlt⟩)
       · cases hl
     · cases hl

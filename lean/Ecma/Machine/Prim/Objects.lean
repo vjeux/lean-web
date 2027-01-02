@@ -190,15 +190,18 @@ def tableValue (E : Env M) (args : List (Value M)) (σ : M.Store) : Res M (Value
     | none => .fail (.unsupported table) σ
   | _ => badArgs σ
 
-/-- "a newly created *TypeError* object" (§5.2.4.2): an ordinary object with an [[ErrorData]] internal
-slot, whose prototype is the current realm's. -/
+/-- An ordinary object with an [[ErrorData]] internal slot, whose prototype is the current realm's. "The only specified use of [[ErrorData]] is to identify" errors (§20.5.4), so what is in the slot is free: for an error
+of the implementation at a limit it is the name of the limit, by which a host knows it again wherever the program has thrown it. -/
+def errorWith (E : Env M) (ctor : Name) (data : Value M) (σ : M.Store) : Res M (Value M) :=
+  match intrinsic E (ctor * 2 ^ 80 + n%".prototype") σ with
+  | some proto => match createObject [(n%"Prototype", proto), (n%"Extensible", .bool true), (n%"ErrorData", data)] σ with
+    | (o, σ) => .ok (.obj o) σ
+  | none => .fail (.unsupported ctor) σ
+
+/-- "a newly created *TypeError* object" (§5.2.4.2) -/
 def newError (E : Env M) (args : List (Value M)) (σ : M.Store) : Res M (Value M) :=
   match args with
-  | [.enum ctor] => match intrinsic E (ctor * 2 ^ 80 + n%".prototype") σ with
-    | some proto => match createObject
-        [(n%"Prototype", proto), (n%"Extensible", .bool true), (n%"ErrorData", .undefined)] σ with
-      | (o, σ) => .ok (.obj o) σ
-    | none => .fail (.unsupported ctor) σ
+  | [.enum ctor] => errorWith E ctor .undefined σ
   | _ => badArgs σ
 
 /-- The algorithm that defines an internal method of a kind of object. -/

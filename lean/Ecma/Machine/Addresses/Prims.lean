@@ -12,6 +12,9 @@ open Ecma Ecma.Machine
 
 variable {M : Model} {G : Reach M} {σ : M.Store} {E : Env M}
 
+theorem errorWith_gives {ctor : Name} {data : Value M} (hσ : G.Good σ) (hE : G.Around σ E) (hd : G.In σ data) : G.Gives σ (Machine.Prim.errorWith E ctor data σ) := by
+  unfold Machine.Prim.errorWith; gives
+
 set_option hygiene false in
 /-- A theorem for each of these. -/
 local macro "each" ids:ident* : command => do
@@ -28,7 +31,7 @@ each
   codeUnitsAsCodePoints complement32 convert copy covered currentRealm cycle dateTimeString digits div drop elementsWithProperty emptyNode enclosing escapedPattern
   evaluatedNode executionContexts extraWordCharacters first floatFromBytes floatToBytes floor globalProperties goalSymbol implementationChoice indexOf indirection
   integersFromTo integerToBytes integral intrinsicNamed itemsIn join last leadingOnes leadingZeros legacyFunctionsAndLabelled listConcat listLength listOf listSeparator
-  localeCompare longestPrefix lowercaseHex max min modulo monthStart mul nativeFunctionSource neg newCodeContext newContext newDataBlock newError
+  localeCompare longestPrefix lowercaseHex max min modulo monthStart mul nativeFunctionSource neg newCodeContext newContext newDataBlock
   newPrivateName newRecord newSymbol nodesIn normalize numberOf numericValue occurrences ofBitString32 onlyCharacter onlyElement ownArrayIndexKeys ownProperty
   ownStringKeys ownSymbolKeys parent parseDate pi pow propertyDescriptor propertyName radixDigitsEnd radixString realFunction replaceAll replicate reverse roundDownDigits
   roundUpDigits runningContext secondContext seenAsCaller shiftLeft32 shiftLeftBigInt shiftRightSigned32 shiftRightZero32 shortestDecimal shortestDigits signedFromBytes
@@ -39,6 +42,13 @@ each
 section
 variable {args : List (Value M)} (hσ : G.Good σ) (hE : G.Around σ E) (ha : G.In σ args)
 include hσ ha
+
+omit ha in
+@[grind ←] theorem newError_gives (hE : G.Around σ E) : G.Gives σ (Machine.Prim.newError E args σ) := by
+  unfold Machine.Prim.newError
+  split
+  · exact errorWith_gives hσ hE (by rw [in_undefined]; trivial)
+  · exact ⟨hσ, .refl σ⟩
 
 @[grind ←] theorem newObject_gives : G.Gives σ (Machine.Prim.newObject E args σ) := by
   unfold Machine.Prim.newObject

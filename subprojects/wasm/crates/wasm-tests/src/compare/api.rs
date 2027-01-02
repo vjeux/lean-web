@@ -1,80 +1,38 @@
 //! Programs for the JavaScript API that nobody wrote, on the semantics and on V8, SpiderMonkey and JavaScriptCore at once (spec 016 FR8): `wasm/js-api`. What each call gives, throws and asks of its operands has to be the same.
 //! Where one engine is alone it may be one of the things that are known of it (`docs/disagreements.md`), and where all three are against us we are wrong, or the text is.
 
-use std::collections::{BTreeMap, BTreeSet};
-use std::path::PathBuf;
+use std::collections::BTreeSet;
 
-use anyhow::{Context as _, Result};
-use conformance::{Limits, Program, Worker};
 use serde_json::{Value, json};
 
-use super::search::{Compared, Comparing, Difference, Search, again};
-use super::sides::ask;
+use super::programs::{Kind, no_answer};
+use super::search::{Compared, Difference};
 use crate::binary::Random;
-use crate::engines::{Engine, JAVASCRIPTCORE, SPIDERMONKEY, V8};
+use crate::engines::Engine;
 
 mod known;
 mod modules;
 mod programs;
 
-/// The engines whose answers are compared with ours, each in one shell for all programs.
-const ALL: [&Engine; 3] = [&V8, &SPIDERMONKEY, &JAVASCRIPTCORE];
+#[derive(Clone, Copy)]
+pub struct Api;
 
-/// What one answer may take, of an engine and of the Lean program.
-const LIMITS: Limits = Limits { steps: 0, time: std::time::Duration::from_secs(120), memory: 4_096 };
-
-/// What the Lean program may take for a script or a task, in steps.
-const STEPS: u64 = 40_000_000;
-
-pub struct Api {
-    ours: Worker,
-    theirs: Vec<(&'static Engine, Worker)>,
-    prelude: PathBuf,
-}
-
-/// The script in front of every program.
-fn prelude() -> String {
-    let digits: String = modules::objects().iter().map(|byte| format!("{byte:02x}")).collect();
-    programs::PRELUDE.replace("OBJECTS", &digits)
-}
-
-impl Api {
-    fn new(runner: &Program, theirs: &[(&'static Engine, Program)], prelude: PathBuf) -> Api {
-        let theirs = theirs.iter().map(|(engine, program)| (*engine, Worker::new(program.clone(), LIMITS)));
-        Api { ours: Worker::new(runner.clone(), LIMITS), theirs: theirs.collect(), prelude }
-    }
-}
-
-impl Comparing for Api {
-    fn case(&self, random: &mut Random) -> Value {
-        json!({ "kind": "program", "lines": programs::program(random) })
+impl Kind for Api {
+    fn prelude(self) -> String {
+        let digits: String = modules::objects().iter().map(|byte| format!("{byte:02x}")).collect();
+        programs::PRELUDE.replace("OBJECTS", &digits)
     }
 
-    fn compare(&mut self, case: &Value) -> Result<Vec<Compared>> {
-        let lines: Vec<&str> =
-            case["lines"].as_array().into_iter().flatten().filter_map(Value::as_str).collect();
-        let program = lines.join("\n");
-        let request = json!({ "program": program });
-        let asked = json!({ "global": "ShellGlobalScope", "features": "threads legacy-exceptions", "begin": [self.prelude], "texts": [program], "expression": "JSON.stringify({ says: lines })", "steps": STEPS });
-        let ours = match ask(&mut self.ours, &asked)? {
-            Ok(answer) => match answer["gives"].as_str().map(serde_json::from_str::<String>) {
-                Some(Ok(text)) => {
-                    Ok(serde_json::from_str::<Value>(&text).context("reading what the program says")?)
-                }
-                _ if answer.get("limit").is_some() => Err(format!("here: {answer}")),
-                _ => Ok(answer),
-            },
-            Err(why) => Err(format!("here: {why}")),
-        };
-        let mut out = vec![];
-        for (engine, worker) in &mut self.theirs {
-            let theirs = ask(worker, &request)?.map_err(|why| format!("{}: {why}", engine.says));
-            out.extend(match (&ours, &theirs) {
-                (Err(why), _) | (_, Err(why)) => vec![Compared::NoAnswer(why.clone())],
-                (Ok(ours), Ok(theirs)) => compared(engine, &lines, ours, theirs),
-            });
-        }
-        Ok(out)
+    fn program(self, random: &mut Random) -> Vec<String> {
+        programs::program(random)
+    }
+
+    fn compared(self, engine: &Engine, program: &[&str], ours: &Value, theirs: &Value) -> Vec<Compared> {
+        compared(engine, program, ours, theirs)
+    }
+
+    fn left_out(self) -> &'static [&'static str] {
+        known::LEFT_OUT
     }
 }
 
@@ -86,8 +44,7 @@ fn says(answer: &Value) -> Option<Vec<Vec<String>>> {
 /// How what an engine says differs from what is said here, if it does. What is known of the engine is left behind, as long as both go on with the same objects.
 fn compared(engine: &Engine, program: &[&str], ours: &Value, theirs: &Value) -> Vec<Compared> {
     let (Some(own), Some(other)) = (says(ours), says(theirs)) else {
-        let what = format!("no answer, of us or of {}", engine.says);
-        return vec![Compared::Different(Difference { what, ours: ours.clone(), theirs: theirs.clone() })];
+        return no_answer(engine, ours, theirs);
     };
     let calls: Vec<&str> = program.iter().copied().filter(|line| line.contains("say(")).collect();
     let mut rows = BTreeSet::new();
@@ -134,37 +91,11 @@ fn kind(says: &[String]) -> String {
     }
 }
 
-/// The comparison, as `cargo xtask differential wasm/js-api` calls it.
-pub fn run(
-    runner: &Program,
-    inputs: &BTreeMap<String, PathBuf>,
-    found: &std::path::Path,
-    (seed, seconds): (u64, u64),
-    cases: &[PathBuf],
-) -> Result<bool> {
-    let text = serde_json::to_string(&prelude())?;
-    let script = programs::ENGINE.replace("\"PRELUDE\"", &text);
-    let mut theirs = vec![];
-    for engine in ALL {
-        let directory =
-            inputs.get(engine.name).with_context(|| format!("no --input {}=<directory>", engine.name))?;
-        theirs.push((engine, engine.program_of(directory, &script)?));
-    }
-    std::fs::create_dir_all(found).with_context(|| format!("making {}", found.display()))?;
-    let prelude_file = found.join("prelude.js");
-    std::fs::write(&prelude_file, prelude())
-        .with_context(|| format!("writing {}", prelude_file.display()))?;
-    let prelude_file = std::path::absolute(&prelude_file)?;
-    let sides = || Api::new(runner, &theirs, prelude_file.clone());
-    if !cases.is_empty() {
-        return again(&mut sides(), cases);
-    }
-    Search { seed, seconds, found, field: "lines" }.run(sides, known::LEFT_OUT)
-}
-
 #[cfg(test)]
 mod tests {
+    use super::super::programs::ALL;
     use super::*;
+    use crate::engines::{JAVASCRIPTCORE, SPIDERMONKEY, V8};
 
     /// spec 016 FR8: what a call gives, throws and asks has to be the same in the same order, for each call of a program. A difference is known only of the engine and for the calls that a row is about, and only when nothing else
     /// differs.

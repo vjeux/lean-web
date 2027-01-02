@@ -51,6 +51,7 @@ const HELD: &[&str] = &[
     "a_source_of_bytes_has_the_length_of_now",
     "a_memory_is_what_everyone_writes",
     "what_engines_agree_on",
+    "webassembly_catches_no_trap",
     "steps_in_parallel_have_a_realm",
     "a_rejected_promise_ends_no_program",
     "quoted_strings_and_lists",

@@ -97,6 +97,7 @@ helper create-a-host-function: “To create a suspending function from a JavaScr
     let hostfunc = closure(store, arguments)
       perform SetTheAssociatedStore(store)
       let result = Completion(RunASuspendingFunction(func, functype, arguments, storedSettings))
+      if result is a throw and IsAnErrorThatWebAssemblyCannotCatch(result.[[Value]]) is true then return « TheAssociatedStore(), « ~uncatchable~, result.[[Value]] » »
       if result is a throw then
         let address = TheWebAssemblyExceptionFor(result.[[Value]])
         return « TheAssociatedStore(), « ~exception~, address » »

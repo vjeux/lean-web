@@ -179,7 +179,7 @@ theorem next_after (ha : Answers M) (hp : HasNoShortcuts P) {b' : M.Store} {pc' 
       refine at_ i hf' ⟨_, rfl, rfl, _, _, _, rfl, he, .inr ⟨_, _, hm, rfl, ?_⟩⟩
       unfold callError at hce
       split at hce
-      · exact newError_grows hce
+      · exact errorWith_grows hce
       · cases hce
     | host i he _ ht hd ho => obtain ⟨rfl, rfl, rfl, rfl, rfl⟩ := same i; exact at_ i hf' ⟨_, rfl, rfl, _, _, _, rfl, he, .inl ⟨_, _, _, _, ht, hd, .inl ho⟩⟩
     | hostCall i _ _ _ _ _ _ _ => exact (frames_length rfl hf' (by obtain ⟨rfl, rfl, rfl, rfl, rfl⟩ := same i; simp)).elim
@@ -292,7 +292,7 @@ theorem IsVerified.of (ha : Answers M) (hp : HasNoShortcuts P) (h : PassesOn P H
       · split at hl
         · next hn =>
           cases hl
-          refine S.trans ?_ (S.grows (newError_grows hn))
+          refine S.trans ?_ (S.grows (errorWith_grows hn))
           rcases hat with hg | ⟨args, vs, σ₂, w, rfl, he, hr⟩
           · exact grows hg
           · exact (h.owes hf i.fetch).makes rfl rfl he hr

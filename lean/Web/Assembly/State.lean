@@ -15,15 +15,18 @@ namespace Web
 open Ecma
 
 /-- What `module_instantiate` and `func_invoke` call `error`, told apart for the exception that a program sees. -/
-inductive Failure where
+inductive Failure (M : Model) where
   | link
   /-- A memory or a table of the module is larger than an implementation may have. -/
   | limit
+  /-- An active segment goes beyond its memory or its table. -/
+  | segment
   | trap
   | exhausted
   /-- An exception that nothing in WebAssembly caught. -/
   | exception (a : Wasm.ExnAddr)
-deriving DecidableEq, Repr
+  /-- An error that JavaScript threw and that WebAssembly can't catch. -/
+  | uncatchable (error : Value M)
 
 structure Assembly (M : Model) where
   /-- The proposals that are on, by the profile (spec 016 FR4). -/
@@ -47,9 +50,13 @@ structure Assembly (M : Model) where
   /-- The Shared Data Block with the length of a shared memory, for one that has a growable buffer. -/
   lengths : List (Wasm.MemAddr × Ref) := []
   /-- Why the last instantiation or call failed. -/
-  failure : Failure := .trap
+  failure : Failure M := .trap
 
 /-- Every value of the language that is only here. -/
-def Assembly.values {M : Model} (a : Assembly M) : List (Value M) := a.hosts.toList ++ (a.blocks ++ a.lengths).map fun (_, r) => .record r
+def Assembly.values {M : Model} (a : Assembly M) : List (Value M) :=
+  let error : List (Value M) := match a.failure with
+    | .uncatchable v => [v]
+    | _ => []
+  error ++ a.hosts.toList ++ (a.blocks ++ a.lengths).map fun (_, r) => .record r
 
 end Web

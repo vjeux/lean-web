@@ -178,7 +178,7 @@ def limitOf (t : Name) (target : Value M) : Option Name :=
 /-- What a call from a step of `alg` gives when it goes over a limit. -/
 def callError (E : Env M) (which : Name) (alg : AlgId) (σ : M.Store) : Res M (Value M) :=
   match M.limits.error? which alg with
-  | some error => Prim.newError E [.enum error] σ
+  | some error => Prim.errorWith E error (.enum which) σ
   | none => .fail (.limit which) σ
 
 /-- The activation that returns an error at a limit: the frames below it, and the local there that gets what it returns. -/
@@ -195,7 +195,7 @@ def thrower (P : Program) : List (Frame M.toSorts) → Option (List (Frame M.toS
 def limitError (P : Program) (which : Name) (c : Config M H) : Option (Value M × M.Store × List (Frame M.toSorts) × Nat) :=
   match c.frames with
   | .alg a _ _ _ :: _ => match M.limits.error? which a, thrower P c.frames with
-    | some error, some (fs, d) => match Prim.newError ⟨P, fs, c.context, c.agent⟩ [.enum error] c.store with
+    | some error, some (fs, d) => match Prim.errorWith ⟨P, fs, c.context, c.agent⟩ error (.enum which) c.store with
       | .ok e σ => some (thrownAt which e, σ, fs, d)
       | .fail _ _ => none
     | _, _ => none

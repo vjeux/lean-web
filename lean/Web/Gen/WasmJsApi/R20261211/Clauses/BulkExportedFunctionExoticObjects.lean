@@ -218,6 +218,13 @@ def «CreateAHostFunction» : Alg :=
                 [
                   .let_ 0x030B01 n%"v" (.field (.var n%"result") n%"Value"),
                   .if_ 0x030B02
+                    (.is (.call n%"IsAnErrorThatWebAssemblyCannotCatch" [.var n%"v"])
+                      (.lit (.bool true)))
+                    [
+                      .return_ 0x030B0200
+                        (.list [.var n%"store", .list [.lit (.enum n%"uncatchable"), .var n%"v"]])]
+                    [],
+                  .if_ 0x030B02
                     (.and
                       [
                         .isA (.var n%"v") .object,

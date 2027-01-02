@@ -19,17 +19,21 @@ use search::{Search, again};
 use sides::{Sides, ask};
 
 mod api;
+mod programs;
+mod promises;
 mod search;
 mod sides;
 
-/// The name of the comparison for the JavaScript API.
+/// The names of the comparisons for the JavaScript API.
 const API: &str = "js-api";
+const PROMISES: &str = "js-promise-integration";
 
 /// What one answer may take, of an engine and of the Lean program. Hundreds of both run at the same time.
 const LIMITS: Limits = Limits { steps: 0, time: Duration::from_secs(120), memory: 1_024 };
 
 struct Options {
-    /// The engine, or none for the programs of the JavaScript API, which ask all of them at once.
+    name: String,
+    /// The engine that it is about, or none for programs of JavaScript, which all of them are asked at once.
     engine: Option<&'static Engine>,
     runner: PathBuf,
     inputs: BTreeMap<String, PathBuf>,
@@ -43,8 +47,9 @@ fn options(arguments: impl Iterator<Item = String>) -> Result<Options> {
     let mut arguments = arguments;
     let name = arguments.next().context("which comparison?")?;
     let engine = ENGINES.into_iter().find(|engine| engine.name == name);
-    ensure!(engine.is_some() || name == API, "no comparison `{name}`");
+    ensure!(engine.is_some() || [API, PROMISES].contains(&name.as_str()), "no comparison `{name}`");
     let mut options = Options {
+        name,
         engine,
         runner: PathBuf::new(),
         inputs: BTreeMap::new(),
@@ -88,7 +93,11 @@ fn run(options: &Options) -> Result<bool> {
     let Some(engine) = options.engine else {
         let runner = Program { path: options.runner.clone(), args: Vec::new() };
         let times = (options.seed, options.seconds);
-        return api::run(&runner, &options.inputs, &options.found, times, &options.cases);
+        let (inputs, found, cases) = (&options.inputs, &options.found, &options.cases);
+        return match options.name.as_str() {
+            API => programs::run(api::Api, &runner, inputs, found, times, cases),
+            _ => programs::run(promises::Promises, &runner, inputs, found, times, cases),
+        };
     };
     let directory = options.inputs.get(engine.name);
     let theirs =
