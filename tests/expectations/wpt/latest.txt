@@ -88,14 +88,6 @@ fail: TypeError
   css/cssom/getComputedStyle-style-element-updates.html | Removing the inserted CSS element updates the computed style back to original value
   css/cssom/getComputedStyle-style-element-updates.html | Updating the inserted CSS element changes the computed style
 
-fail: assert_equals: Opaque filter: status is 0 expected 0 but got 200
-  fetch/api/basic/mode-no-cors.sub.any.html | Fetch http://web-platform.test:8001/fetch/api/resources/top.txt with no-cors mode
-  fetch/api/basic/mode-no-cors.sub.any.html | Fetch https://web-platform.test:8443/fetch/api/resources/top.txt with no-cors mode
-
-fail: assert_equals: appears on specified style (after serialization/re-parsing) expected 1 but got 0
-  css/cssom/variable-names.html | custom property '--\'
-  css/cssom/variable-names.html | custom property '--a;b'
-
 fail: assert_equals: expected "\"revert-rule\"" but got "revert-rule"
   css/cssom/font-family-serialization-001.html | Specified: quoted 'revert-rule' stays quoted
 
@@ -264,27 +256,6 @@ crash: out of memory
   css/cssom/idlharness.html
   fetch/api/idlharness.https.any.html
 
-crash: stuck: IsReadableStreamLocked, step 1: reader, in IsReadableStreamLocked < PipedThrough < CreateAProxy < new Request < ARequestObjectFrom < ARequestObjectOrWhatItThrew < WindowOrWorkerGlobalScope.fetc…
-  fetch/api/basic/request-upload.h2.any.html | Feature detect for POST with ReadableStream, using request object
-  fetch/api/request/request-clone-stream-body-crash.html
-
-crash: stuck: IsReadableStreamLocked, step 1: reader, in IsReadableStreamLocked < PipedThrough < CreateAProxy < new Request < RunTheMethodSteps#01 < RunStepsOn < RunTheMethodSteps < CreateAnInterfaceObject#0…
-  fetch/api/request/request-clone-readable-stream-body.any.html | new Request(clone) preserves a ReadableStream body that came from clone()
-  fetch/api/request/request-error.any.html | Request should get its content-type from init headers if one is provided
-  fetch/api/request/request-error.any.html | Request should get its content-type from the body if none is provided
-  fetch/api/request/request-headers.any.html | Request should get its content-type from init headers if one is provided
-  fetch/api/request/request-headers.any.html | Request should get its content-type from the body if none is provided
-  fetch/api/request/request-init-stream.any.html | It is OK to omit duplex when init.body is not given and input.body is given.
-
-crash: stuck: PipedThrough, step 2: writable, in PipedThrough < Body.textStream < RunTheMethodSteps#01 < RunStepsOn < RunTheMethodSteps < CreateAnOperationFunction#01#01 < RunSteps < CreateAnOperationFunctio…
-  fetch/api/body/textstream.any.html | Request.textStream() basic functionality
-  fetch/api/body/textstream.any.html | Request.textStream() ignores Content-Type charset (UTF-16LE)
-  fetch/api/body/textstream.any.html | Response.textStream() basic functionality
-  fetch/api/body/textstream.any.html | Response.textStream() ignores Content-Type charset (UTF-16LE)
-  fetch/api/body/textstream.any.html | Response.textStream() ignores invalid Content-Type charset (invalid-charset)
-  fetch/api/body/textstream.any.html | Response.textStream() with empty body
-  fetch/api/body/textstream.any.html | textStream() handles chunked byte stream input
-
 timeout: limit: steps
   css/cssom/CSSStyleSheet-constructable.html
   css/cssom/cssstyledeclaration-all-shorthand.html
@@ -441,62 +412,6 @@ skip: unsupported: Element.setHTMLUnsafe
   css/cssom/caretPositionFromPoint-audioVideo.html | document.caretPositionFromPoint() should return a CaretPosition over audio elements
   css/cssom/caretPositionFromPoint-audioVideo.html | document.caretPositionFromPoint() should return a CaretPosition over video elements
   css/cssom/caretPositionFromPoint.html/ (7 runs)
-
-skip: unsupported: Fetch of aaa:
-  fetch/api/basic/scheme-others.sub.any.html | Fetching aaa://web-platform.test:8000/ is KO
-
-skip: unsupported: Fetch of about:
-  fetch/api/basic/scheme-about.any.html/ (7 runs)
-
-skip: unsupported: Fetch of cap:
-  fetch/api/basic/scheme-others.sub.any.html | Fetching cap://web-platform.test:8000/ is KO
-
-skip: unsupported: Fetch of cid:
-  fetch/api/basic/scheme-others.sub.any.html | Fetching cid://web-platform.test:8000/ is KO
-
-skip: unsupported: Fetch of data:
-  fetch/api/basic/request-upload.h2.any.html | Feature detect for POST with ReadableStream
-  fetch/api/basic/scheme-data.any.html/ (8 runs)
-  fetch/api/response/json.any.html | Ensure the correct JSON parser is used
-
-skip: unsupported: Fetch of dav:
-  fetch/api/basic/scheme-others.sub.any.html | Fetching dav://web-platform.test:8000/ is KO
-
-skip: unsupported: Fetch of dict:
-  fetch/api/basic/scheme-others.sub.any.html | Fetching dict://web-platform.test:8000/ is KO
-
-skip: unsupported: Fetch of dns:
-  fetch/api/basic/scheme-others.sub.any.html | Fetching dns://web-platform.test:8000/ is KO
-
-skip: unsupported: Fetch of geo:
-  fetch/api/basic/scheme-others.sub.any.html | Fetching geo://web-platform.test:8000/ is KO
-
-skip: unsupported: Fetch of im:
-  fetch/api/basic/scheme-others.sub.any.html | Fetching im://web-platform.test:8000/ is KO
-
-skip: unsupported: Fetch of imap:
-  fetch/api/basic/scheme-others.sub.any.html | Fetching imap://web-platform.test:8000/ is KO
-
-skip: unsupported: Fetch of ipp:
-  fetch/api/basic/scheme-others.sub.any.html | Fetching ipp://web-platform.test:8000/ is KO
-
-skip: unsupported: Fetch of ldap:
-  fetch/api/basic/scheme-others.sub.any.html | Fetching ldap://web-platform.test:8000/ is KO
-
-skip: unsupported: Fetch of mailto:
-  fetch/api/basic/scheme-others.sub.any.html | Fetching mailto://web-platform.test:8000/ is KO
-
-skip: unsupported: Fetch of nfs:
-  fetch/api/basic/scheme-others.sub.any.html | Fetching nfs://web-platform.test:8000/ is KO
-
-skip: unsupported: Fetch of pop:
-  fetch/api/basic/scheme-others.sub.any.html | Fetching pop://web-platform.test:8000/ is KO
-
-skip: unsupported: Fetch of rtsp:
-  fetch/api/basic/scheme-others.sub.any.html | Fetching rtsp://web-platform.test:8000/ is KO
-
-skip: unsupported: Fetch of snmp:
-  fetch/api/basic/scheme-others.sub.any.html | Fetching snmp://web-platform.test:8000/ is KO
 
 skip: unsupported: FormData
   fetch/api/request/request-consume-empty.any.html | Consume request's body as formData with correct urlencoded type

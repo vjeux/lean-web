@@ -219,3 +219,19 @@ correction fetch-slips
     set source = ApplicationXWwwFormUrlencodedSerializer(object.[[list]])
   becomes
     set source = IsomorphicEncode(ApplicationXWwwFormUrlencodedSerializer(object.[[list]]))
+
+# “Creating a proxy” is for a `ReadableStream` (Streams §9.5), and the next step wants a body. Both are in _inputBody_.
+correction fetch-slips
+  in dom-request new Request
+  step 41.2
+    set finalBody = ? CreateAProxy(inputBody)
+  becomes
+    set finalBody = new body { [[stream]]: ? CreateAProxy(inputBody.[[stream]]), [[source]]: inputBody.[[source]], [[length]]: inputBody.[[length]] }
+
+# A stream is “piped through” a `TransformStream` (Streams §9.5). A `TextDecoderStream` has one as its transform (§9.3.2).
+correction fetch-slips
+  in dom-body-textstream Body.textStream
+  step 6
+    return ? PipedThrough(stream, decoder)
+  becomes
+    return ? PipedThrough(stream, decoder.[[transform]])

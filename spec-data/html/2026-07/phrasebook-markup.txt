@@ -277,7 +277,7 @@ if AttributeValue(element, "type") is not null then let tentativeType = Attribut
   If there is a `type` attribute present on the `object` element, then let the _tentativeType_ be the type specified in that `type` attribute. Otherwise, let _tentativeType_ be the computed type of the resource.
 if tentativeType is not "application/octet-stream" then set resourceType = tentativeType; jump to "handler"
   If _tentativeType_ is not `application/octet-stream`, then let _resourceType_ be _tentativeType_ and jump to the step below labeled handler.
-if TheTypeOfAPluginForThePath(TheResponseFor(request).[[URL]].[[path]]) is not null then set resourceType = TheTypeOfAPluginForThePath(TheResponseFor(request).[[URL]].[[path]])
+if TheTypeOfAPluginForThePath(URLOfAResponse(TheResponseFor(request)).[[path]]) is not null then set resourceType = TheTypeOfAPluginForThePath(URLOfAResponse(TheResponseFor(request)).[[path]])
   If applying the URL parser algorithm to the URL of the specified resource (after any redirects) results in a URL record whose path component matches a pattern that a plugin supports, then let _resourceType_ be the type that that plugin can handle.
 if IsAnXMLMIMEType(resourceType) is true or StartsWith(resourceType, "image/") is false then
   If the _resourceType_ is an XML MIME type, or if the _resourceType_ does not start with *"image/"*:
@@ -305,7 +305,7 @@ if IsTheResourceAvailable(request) is false then perform OnceTheResourceIsAvaila
   If the resource is not yet available (e.g. because the resource was not available in the cache, so that loading the resource required making a request over the network), then jump to the step below labeled fallback. The task that is queued by the networking task source once the resource is available must restart this algorithm from this step. Resources can load incrementally; user agents may opt to consider a resource *"available"* whenever enough data has been obtained to begin processing the resource.
 if element.[[content navigable]] is null then perform CreateANewChildNavigable(element)
   If the `object` element's content navigable is null, then create a new child navigable for the element.
-if MatchesAboutBlank(response.[[URL]]) is false then perform NavigateANavigable(element.[[content navigable]], response.[[URL]], element.[[node document]], null, null, false, "replace")
+if MatchesAboutBlank(URLOfAResponse(response)) is false then perform NavigateANavigable(element.[[content navigable]], URLOfAResponse(response), element.[[node document]], null, null, false, "replace")
   If _response_'s URL does not match `about:blank`, then navigate the element's content navigable to _response_'s URL using the element's node document, with historyHandling set to *"replace"*.
 perform DestroyAChildNavigable(element)
   Destroy a child navigable given the `object` element.

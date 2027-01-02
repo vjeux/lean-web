@@ -1,0 +1,36 @@
+<!doctype html>
+<meta charset=utf-8>
+<title>Scripts of another origin</title>
+<script src="/resources/testharness.js"></script>
+<script src="/resources/testharnessreport.js"></script>
+<body>
+<script>
+setup({ allow_uncaught_exception: true });
+// What a page hears of the error of a script (HTML §8.1.4.6), and whether the script runs at all, by where it is from and by the type that its server gives it (Fetch §2.10, §3.6.1).
+const file = "/own/throws.js", other = "http://web-platform.test:8001";
+const typed = (type) => `${file}?pipe=header(Content-Type,${type})`;
+const places = [];
+const heard = (src, crossOrigin = null) => new Promise((done) => {
+  window.ran = false;
+  const all = [];
+  const listener = (event) => { all.push(`${event.message} ${event.error?.name ?? event.error}`); places.push([event.filename, event.lineno, event.colno]); };
+  const script = document.createElement("script");
+  Object.assign(script, { crossOrigin, src });
+  const end = (what) => () => { removeEventListener("error", listener); script.remove(); done([what, window.ran ? "ran" : "did not run", ...all].join(", ")); };
+  script.onload = end("load");
+  script.onerror = end("error");
+  addEventListener("error", listener);
+  document.body.append(script);
+});
+const says = (name, src, crossOrigin, expected) => promise_test(async () => assert_equals(await heard(src, crossOrigin), expected), name);
+// What `filename`, `lineno` and `colno` say is up to whoever runs the page, but for a script whose errors are muted.
+says("its own origin", file, null, "load, ran, RangeError: secret RangeError");
+says("another one", other + file, null, "load, ran, Script error. null");
+promise_test(async () => assert_equals(JSON.stringify(places.at(-1)), '["",0,0]'), "and nobody hears where the error was");
+says("another one that allows it", `${other}${file}?pipe=header(Access-Control-Allow-Origin,*)`, "anonymous", "load, ran, RangeError: secret RangeError");
+says("another one that doesn't", other + file, "anonymous", "error, did not run");
+says("the type of an image", typed("image/png"), null, "error, did not run");
+says("the type of a table", typed("text/csv"), null, "error, did not run");
+says("the type of a text, and no guess", `${typed("text/plain")}|header(X-Content-Type-Options,nosniff)`, null, "error, did not run");
+says("bytes in the address", "data:,window.ran=true", null, "load, ran");
+</script>

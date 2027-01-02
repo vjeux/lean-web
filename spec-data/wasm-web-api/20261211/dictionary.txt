@@ -55,7 +55,7 @@ if $a then $b
   If $a, $b.
 if IsAByteCaseInsensitiveMatch($a, `application/wasm`) is false then perform Reject($b, #newError(~TypeError~)); return ~unused~
   If $a is not a ⟦byte-case-insensitive⟧(infra#byte-case-insensitive) match for ``application/wasm``, reject $b with a ⟦`TypeError`⟧(ecma262#sec-native-error-types-used-in-this-standard-typeerror) and abort these substeps.
-if IsAnOKStatus($a.[[status]]) is false then perform Reject($b, #newError(~TypeError~)); return ~unused~
+if IsAnOKStatus(TheResponseThatHas($a, "status").[[status]]) is false then perform Reject($b, #newError(~TypeError~)); return ~unused~
   If $a's ⟦status⟧(fetch#concept-response-status) is not an ⟦ok status⟧(fetch#ok-status), ⟦reject⟧(webidl#reject) $b with a ⟦`TypeError`⟧(ecma262#sec-native-error-types-used-in-this-standard-typeerror) and abort these substeps.
 if IsCORSSameOrigin($a) is false then perform Reject($b, #newError(~TypeError~)); return ~unused~
   If $a is not ⟦CORS-same-origin⟧(html#cors-same-origin), ⟦reject⟧(webidl#reject) $b with a ⟦`TypeError`⟧(ecma262#sec-native-error-types-used-in-this-standard-typeerror) and abort these substeps.
@@ -69,7 +69,7 @@ let $a = ? algorithm "Body.arrayBuffer".(unwrappedSource)
   ⟦Consume⟧(fetch#concept-body-consume-body) _response_'s body as an ⟦`ArrayBuffer`⟧(ecma262#sec-arraybuffer-objects), and let _$a_ be the result.
 let $b = $a
   Let _$b_ be $a.
-let $b = GetAHeader(`Content-Type`, $a.[[header list]])
+let $b = GetAHeader(`Content-Type`, TheResponseThatHas($a, "header list").[[header list]])
   Let _$b_ be the result of ⟦getting⟧(fetch#concept-header-list-get) ``Content-Type`` from $a's ⟦header list⟧(fetch#concept-response-header-list).
 perform ? AsynchronouslyCompileAWebAssemblyModule($a, $b, ~networking task source~); perform Resolve($c, #result())
   ⟦Asynchronously compile the WebAssembly module⟧(wasm-js-api#asynchronously-compile-a-webassembly-module) $a using the ⟦networking task source⟧(html#networking-task-source) and $b and ⟦resolve⟧(webidl#resolve) $c with the result.

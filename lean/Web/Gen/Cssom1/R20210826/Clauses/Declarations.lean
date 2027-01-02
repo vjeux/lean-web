@@ -171,7 +171,12 @@ def «SerializeACSSDeclaration» : Alg :=
     body := .steps
       [
         .let_ 0x01 n%"s" (.lit (.string u%"")),
-        .set 0x02 (.var n%"s") (.call n%"Appended" [.var n%"s", .var n%"property"]),
+        .if_ 0x02
+          (.is (.call n%"StartsWith" [.var n%"property", .lit (.string u%"--")]) (.lit (.bool true)))
+          [
+            .set 0x0200 (.var n%"s")
+              (.call n%"Appended" [.var n%"s", .call n%"SerializeAnIdentifier" [.var n%"property"]])]
+          [.set 0x0200 (.var n%"s") (.call n%"Appended" [.var n%"s", .var n%"property"])],
         .set 0x03 (.var n%"s") (.call n%"Appended" [.var n%"s", .lit (.string u%": ")]),
         .set 0x04 (.var n%"s") (.call n%"Appended" [.var n%"s", .var n%"value"]),
         .if_ 0x05 (.is (.var n%"important") (.lit (.bool true)))

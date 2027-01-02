@@ -235,14 +235,16 @@ def «a new event loop» : Alg :=
           [
             .set 0x0300 (.field (.var n%"given") n%"backup incumbent settings object stack")
               (.list [])] [],
-        .if_ 0x04 (.not (.hasField (.var n%"given") n%"last render opportunity time"))
+        .if_ 0x04 (.not (.hasField (.var n%"given") n%"script whose exception is told"))
+          [.set 0x0400 (.field (.var n%"given") n%"script whose exception is told") (.lit .null)] [],
+        .if_ 0x05 (.not (.hasField (.var n%"given") n%"last render opportunity time"))
           [
-            .set 0x0400 (.field (.var n%"given") n%"last render opportunity time")
+            .set 0x0500 (.field (.var n%"given") n%"last render opportunity time")
               (.lit (.math 0 1))] [],
-        .if_ 0x05 (.not (.hasField (.var n%"given") n%"last idle period start time"))
-          [.set 0x0500 (.field (.var n%"given") n%"last idle period start time") (.lit (.math 0 1))]
+        .if_ 0x06 (.not (.hasField (.var n%"given") n%"last idle period start time"))
+          [.set 0x0600 (.field (.var n%"given") n%"last idle period start time") (.lit (.math 0 1))]
           [],
-        .return_ 0x06 (.var n%"given")] }
+        .return_ 0x07 (.var n%"given")] }
 
 def «a new import map» : Alg :=
   { id := n%"a new import map",

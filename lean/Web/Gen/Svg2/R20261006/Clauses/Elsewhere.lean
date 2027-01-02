@@ -321,7 +321,14 @@ def «TheMIMETypeOf» : Alg :=
     clause := n%"processingURL-parsing",
     params := [{ name := n%"response" }],
     quantities := true,
-    body := .steps [.return_ 0x01 (.call n%"ExtractAMIMEType" [.field (.var n%"response") n%"header list"])] }
+    body := .steps
+      [
+        .return_ 0x01
+          (.call n%"ExtractAMIMEType"
+            [
+              .field
+                (.call n%"TheResponseThatHas" [.var n%"response", .lit (.string u%"header list")])
+                n%"header list"])] }
 
 def «IsUnknownToTheOtherSpecificationsOfSVG» : Alg :=
   { id := n%"IsUnknownToTheOtherSpecificationsOfSVG",

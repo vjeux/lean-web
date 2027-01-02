@@ -185,7 +185,7 @@ skip: unsupported: get LinkStyle.sheet
   things/69
 
 skip: unsupported: get Window.location
-  scripts/28
+  scripts/29
 
 skip: unsupported: height with a keyword
   things/10

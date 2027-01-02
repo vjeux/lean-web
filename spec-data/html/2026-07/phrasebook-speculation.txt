@@ -127,7 +127,7 @@ else if predicate is a document rule selector predicate then
   Otherwise, if _predicate_'s type is document rule selector predicate:
 if MatchASelectorAgainstAnElement(selector, el, Root(el)) is ~success~ then return true
   If performing a match given _selector_ and _el_ with the scoping root set to _el_'s root returns success, then return true.
-let parsedList = GetAStructuredFieldValue(`Speculation-Rules`, "list", response.[[header list]])
+let parsedList = GetAStructuredFieldValue(`Speculation-Rules`, "list", TheResponseThatHas(response, "header list").[[header list]])
   Let _parsedList_ be the result of getting a structured field value given ``Speculation-Rules`` and *"list"* from _response_'s header list.
 perform InParallel(closure())
   In parallel:
@@ -135,11 +135,11 @@ perform WaitBeforeTheSpeculationRules()
   Optionally, wait for an implementation-defined amount of time.
 perform Fetch(request, null, null, null, null, null, closure(response, bodyBytes))
   Fetch _request_ with the following processResponseConsumeBody steps given response _response_ and null, failure, or a byte sequence _bodyBytes_:
-if IsAnOKStatus(response.[[status]]) is false then return ~unused~
+if IsAnOKStatus(TheResponseThatHas(response, "status").[[status]]) is false then return ~unused~
   If _response_'s status is not an ok status, then abort these steps.
-if HasTheEssence(ExtractAMIMEType(response.[[header list]]), "application/speculationrules+json") is false then return ~unused~
+if HasTheEssence(ExtractAMIMEType(TheResponseThatHas(response, "header list").[[header list]]), "application/speculationrules+json") is false then return ~unused~
   If the result of extracting a MIME type from _response_'s header list does not have an essence of *"application/speculationrules+json"*, then abort these steps.
-let ruleSet = ParseASpeculationRuleSetString(bodyText, document, response.[[URL]]); if ruleSet is a throw then return ~unused~
+let ruleSet = ParseASpeculationRuleSetString(bodyText, document, URLOfAResponse(response)); if ruleSet is a throw then return ~unused~
   Let _ruleSet_ be the result of parsing a speculation rule set string given _bodyText_, _document_, and _response_'s URL. If this throws an exception, then abort these steps.
 #append(ruleSet.[[Value]], document.[[speculation rule sets]])
   Append _ruleSet_ to _document_'s speculation rule sets.

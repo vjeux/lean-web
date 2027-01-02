@@ -619,6 +619,13 @@ correction fetching-scripts-slips
     perform FetchByTheHook(request, true, closure(res, bb), performFetch) …
 
 correction fetching-scripts-slips
+  in creating-a-text-module-script CreateATextModuleScript
+  step 5
+    let result = CreateTextModule(text)
+  becomes
+    let result = ! CreateTextModule(text)
+
+correction fetching-scripts-slips
   in normalizing-a-module-integrity-map NormalizeAModuleIntegrityMap
   header
     operation NormalizeAModuleIntegrityMap(originalMap)

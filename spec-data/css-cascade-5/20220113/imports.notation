@@ -79,7 +79,7 @@ helper content-type: “the host document's origin is same origin with the linke
 prose content-type: If the linked resource's type is `text/css`, it must be interpreted as a CSS style sheet. Otherwise, it must be interpreted as a network error.
 
   operation IsALinkedResourceAStyleSheet(response, document)
-    let type = ExtractAMIMEType(response.[[header list]])
+    let type = ExtractAMIMEType(TheResponseThatHas(response, "header list").[[header list]])
     if type is ~failure~ then return true
     if document.[[mode]] is "quirks" and IsOfTheOriginOf(response, document) is true then return true
     if Essence(type) is "text/css" then return true else return false

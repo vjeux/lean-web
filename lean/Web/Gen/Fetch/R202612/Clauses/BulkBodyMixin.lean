@@ -133,6 +133,8 @@ def «Body.textStream» : Alg :=
         .perform 0x05
           (.returnIfAbrupt
             (.call n%"SetUpATextDecoderStream" [.var n%"decoder", .lit (.enum n%"UTF-8")])),
-        .return_ 0x06 (.returnIfAbrupt (.call n%"PipedThrough" [.var n%"stream", .var n%"decoder"]))] }
+        .return_ 0x06
+          (.returnIfAbrupt
+            (.call n%"PipedThrough" [.var n%"stream", .field (.var n%"decoder") n%"transform"]))] }
 
 end Web.Gen.Fetch.R202612

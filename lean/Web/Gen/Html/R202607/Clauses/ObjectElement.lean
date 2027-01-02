@@ -176,17 +176,17 @@ def «DetermineWhatTheObjectElementRepresents» : Alg :=
                             (.call n%"TheTypeOfAPluginForThePath"
                               [
                                 .field
-                                  (.field
-                                    (.call n%"TheResponseFor" [.field (.var n%"request") n%"value"])
-                                    n%"URL") n%"path"]) (.lit .null)))
+                                  (.call n%"URLOfAResponse"
+                                    [.call n%"TheResponseFor" [.field (.var n%"request") n%"value"]])
+                                  n%"path"]) (.lit .null)))
                         [
                           .set 0x03080400 (.var n%"resourceType")
                             (.call n%"TheTypeOfAPluginForThePath"
                               [
                                 .field
-                                  (.field
-                                    (.call n%"TheResponseFor" [.field (.var n%"request") n%"value"])
-                                    n%"URL") n%"path"])] []] [],
+                                  (.call n%"URLOfAResponse"
+                                    [.call n%"TheResponseFor" [.field (.var n%"request") n%"value"]])
+                                  n%"path"])] []] [],
                   .if_ 0x0309 (.compare .le (.var n%"the first piece of 3") (.lit (.math 1 1)))
                     [
                       .if_ 0x030901
@@ -207,14 +207,15 @@ def «DetermineWhatTheObjectElementRepresents» : Alg :=
                           .let_ 0x03090101 n%"response"
                             (.call n%"TheResponseFor" [.field (.var n%"request") n%"value"]),
                           .if_ 0x03090101
-                            (.is (.call n%"MatchesAboutBlank" [.field (.var n%"response") n%"URL"])
-                              (.lit (.bool false)))
+                            (.is
+                              (.call n%"MatchesAboutBlank"
+                                [.call n%"URLOfAResponse" [.var n%"response"]]) (.lit (.bool false)))
                             [
                               .perform 0x0309010100
                                 (.call n%"NavigateANavigable"
                                   [
                                     .field (.var n%"element") n%"content navigable",
-                                    .field (.var n%"response") n%"URL",
+                                    .call n%"URLOfAResponse" [.var n%"response"],
                                     .field (.var n%"element") n%"node document",
                                     .lit .null,
                                     .lit .null,
@@ -564,19 +565,21 @@ def «DetermineWhatTheObjectElementRepresents» : Alg :=
                                   (.call n%"TheTypeOfAPluginForThePath"
                                     [
                                       .field
-                                        (.field
-                                          (.call n%"TheResponseFor"
-                                            [.field (.var n%"request") n%"value"]) n%"URL") n%"path"])
+                                        (.call n%"URLOfAResponse"
+                                          [
+                                            .call n%"TheResponseFor"
+                                              [.field (.var n%"request") n%"value"]]) n%"path"])
                                   (.lit .null)))
                               [
                                 .set 0x03080400 (.var n%"resourceType")
                                   (.call n%"TheTypeOfAPluginForThePath"
                                     [
                                       .field
-                                        (.field
-                                          (.call n%"TheResponseFor"
-                                            [.field (.var n%"request") n%"value"]) n%"URL") n%"path"])]
-                              []] [],
+                                        (.call n%"URLOfAResponse"
+                                          [
+                                            .call n%"TheResponseFor"
+                                              [.field (.var n%"request") n%"value"]]) n%"path"])] []]
+                          [],
                         .if_ 0x0309
                           (.compare .le (.var n%"the first piece of 3") (.lit (.math 1 1)))
                           [
@@ -601,13 +604,14 @@ def «DetermineWhatTheObjectElementRepresents» : Alg :=
                                 .if_ 0x03090101
                                   (.is
                                     (.call n%"MatchesAboutBlank"
-                                      [.field (.var n%"response") n%"URL"]) (.lit (.bool false)))
+                                      [.call n%"URLOfAResponse" [.var n%"response"]])
+                                    (.lit (.bool false)))
                                   [
                                     .perform 0x0309010100
                                       (.call n%"NavigateANavigable"
                                         [
                                           .field (.var n%"element") n%"content navigable",
-                                          .field (.var n%"response") n%"URL",
+                                          .call n%"URLOfAResponse" [.var n%"response"],
                                           .field (.var n%"element") n%"node document",
                                           .lit .null,
                                           .lit .null,

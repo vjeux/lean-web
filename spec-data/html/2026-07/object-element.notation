@@ -45,13 +45,13 @@ clause the-object-element:queue-an-element-task: ...the user agent must queue an
           else if ContentTypeMetadata(TheResponseFor(request)) is null then
             if AttributeValue(element, "type") is not null then let tentativeType = AttributeValue(element, "type") else let tentativeType = ComputedMIMETypeOf(TheResponseFor(request))
             if tentativeType is not "application/octet-stream" then set resourceType = tentativeType; jump to "handler"
-        if TheTypeOfAPluginForThePath(TheResponseFor(request).[[URL]].[[path]]) is not null then set resourceType = TheTypeOfAPluginForThePath(TheResponseFor(request).[[URL]].[[path]])
+        if TheTypeOfAPluginForThePath(URLOfAResponse(TheResponseFor(request)).[[path]]) is not null then set resourceType = TheTypeOfAPluginForThePath(URLOfAResponse(TheResponseFor(request)).[[path]])
       [handler] in parts
         if IsAnXMLMIMEType(resourceType) is true or StartsWith(resourceType, "image/") is false then
           in one step
             if element.[[content navigable]] is null then perform CreateANewChildNavigable(element)
             let response = TheResponseFor(request)
-            if MatchesAboutBlank(response.[[URL]]) is false then perform NavigateANavigable(element.[[content navigable]], response.[[URL]], element.[[node document]], null, null, false, "replace")
+            if MatchesAboutBlank(URLOfAResponse(response)) is false then perform NavigateANavigable(element.[[content navigable]], URLOfAResponse(response), element.[[node document]], null, null, false, "replace")
             set element.[[what it represents]] = element.[[content navigable]]
         else if StartsWith(resourceType, "image/") is true and DoesTheUserAgentSupportImages() is true then
           in one step

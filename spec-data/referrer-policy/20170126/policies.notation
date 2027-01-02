@@ -8,7 +8,7 @@ prose referrer-policy:
 clause parse-referrer-policy-from-header: Given a `Response` _response_, the following steps return a referrer policy according to _response_'s ``Referrer-Policy`` header:
 
   operation ParseAReferrerPolicyFromAReferrerPolicyHeader(response)
-    let policyTokens = TheTokensOfAReferrerPolicyHeader(response.[[header list]])
+    let policyTokens = TheTokensOfAReferrerPolicyHeader(TheResponseThatHas(response, "header list").[[header list]])
     let policy = ""
     for each token in policyTokens do if IsAReferrerPolicy(token) is true and token is not "" then set policy = token
     return policy

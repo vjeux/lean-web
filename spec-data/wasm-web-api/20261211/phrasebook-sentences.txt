@@ -19,9 +19,9 @@ set serialized.[[AgentCluster]] = TheAgentClusterOf(#currentRealm())
   Set _serialized_.[[AgentCluster]] to the current Realm's corresponding agent cluster.
 if TheAgentClusterOf(targetRealm) is not serialized.[[AgentCluster]] then return ThrowCompletion(NewDOMException("DataCloneError"))
   If _targetRealm_'s corresponding agent cluster is not _serialized_.[[AgentCluster]], then throw a *"DataCloneError"* `DOMException`.
-let mimeType = GetAHeader(`Content-Type`, response.[[header list]])
+let mimeType = GetAHeader(`Content-Type`, TheResponseThatHas(response, "header list").[[header list]])
   Let _mimeType_ be the result of getting ``Content-Type`` from _response_'s header list.
-if IsAnOKStatus(response.[[status]]) is false then perform Reject(returnValue, #newError(~TypeError~)); return ~unused~
+if IsAnOKStatus(TheResponseThatHas(response, "status").[[status]]) is false then perform Reject(returnValue, #newError(~TypeError~)); return ~unused~
   If _response_'s status is not an ok status, reject _returnValue_ with a `TypeError` and abort these substeps.
 perform ? AsynchronouslyCompileAWebAssemblyModule(stableBytes, options, ~networking task source~); perform Resolve(returnValue, #result())
   Asynchronously compile the WebAssembly module _stableBytes_ using the networking task source and _options_ and resolve _returnValue_ with the result.

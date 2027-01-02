@@ -178,6 +178,9 @@ prose cors-cross-origin: A response whose type is *"opaque"* or *"opaqueredirect
     if response.[[type]] is one of ("opaque", "opaqueredirect") then return true
     return false
 
+# “True if _response_ was CORS-cross-origin” asks about the response that Fetch gave. When the step comes, _response_ is its unsafe response, whose type says nothing of that. So the sentence that
+# sets it keeps the first one, here and in the next two.
+
 # A hook can stand in for fetching: “a perform the fetch hook algorithm, which takes a request, a boolean _isTopLevel_, and a _processCustomFetchResponse_ algorithm”.
 
 helper fetching-scripts-perform-fetch: “If _performFetch_ was given, run _performFetch_ with _request_ …. Otherwise, fetch _request_ with processResponseConsumeBody set to” the same steps
@@ -190,7 +193,7 @@ helper fetch-a-classic-script: “_bodyBytes_ is null or failure; or _response_'
 
   operation HasNoBodyToRead(response, bodyBytes)
     if bodyBytes is one of (null, ~failure~) then return true
-    if IsAnOKStatus(response.[[status]]) is false then return true
+    if IsAnOKStatus(TheResponseThatHas(response, "status").[[status]]) is false then return true
     return false
 
 clause fetch-a-classic-script: To fetch a classic script given a URL _url_, an environment settings object _settingsObject_, a script fetch options _options_, a CORS settings attribute state _corsSetting_, an encoding _encoding_, and an algorithm _onComplete_, run these steps. _onComplete_ must be an algorithm accepting null (on failure) or a classic script (on success).
@@ -201,12 +204,12 @@ clause fetch-a-classic-script: To fetch a classic script given a URL _url_, an e
     set request.[[initiator type]] = "script"
     perform SetUpTheClassicScriptRequest(request, options)
     perform Fetch(request, null, null, null, null, null, closure(response, bodyBytes))
-      set response = UnsafeResponse(response)
+      let asFetched = response; set response = UnsafeResponse(response)
       if HasNoBodyToRead(response, bodyBytes) is true then perform onComplete.(null); return ~unused~
-      let potentialMIMETypeForEncoding = ExtractAMIMEType(response.[[header list]])
+      let potentialMIMETypeForEncoding = ExtractAMIMEType(TheResponseThatHas(response, "header list").[[header list]])
       set encoding = LegacyExtractAnEncoding(potentialMIMETypeForEncoding, encoding)
       let sourceText = DecodeInEncoding(bodyBytes, encoding)
-      if IsCORSCrossOrigin(response) is true then let mutedErrors = true else let mutedErrors = false
+      if IsCORSCrossOrigin(asFetched) is true then let mutedErrors = true else let mutedErrors = false
       let script = CreateAClassicScript(sourceText, settingsObject, URLOfAResponse(response), options, mutedErrors, url)
       perform onComplete.(script)
 
@@ -215,9 +218,9 @@ clause fetch-a-classic-worker-script: To fetch a classic worker script given a U
   operation FetchAClassicWorkerScript(url, fetchClient, destination, settingsObject, onComplete, optional performFetch)
     let request = new request { [[URL]]: url, [[client]]: fetchClient, [[destination]]: destination, [[initiator type]]: "other", [[mode]]: "same-origin", [[credentials mode]]: "same-origin", [[parser metadata]]: "not parser-inserted", [[use-URL-credentials flag]]: true }
     perform FetchByTheHook(request, true, closure(response, bodyBytes), performFetch)
-      set response = UnsafeResponse(response)
+      let asFetched = response; set response = UnsafeResponse(response)
       if HasNoBodyToRead(response, bodyBytes) is true then perform onComplete.(null); return ~unused~
-      if IsAnHTTPSScheme(URLOfAResponse(response).[[scheme]]) is true and IsAJavaScriptMIMEType(ExtractAMIMEType(response.[[header list]])) is false then perform onComplete.(null); return ~unused~
+      if IsAnHTTPSScheme(URLOfAResponse(response).[[scheme]]) is true and IsAJavaScriptMIMEType(ExtractAMIMEType(TheResponseThatHas(response, "header list").[[header list]])) is false then perform onComplete.(null); return ~unused~
       let sourceText = UTF8Decode(bodyBytes)
       let script = CreateAClassicScript(sourceText, settingsObject, URLOfAResponse(response), TheDefaultScriptFetchOptions())
       perform onComplete.(script)
@@ -232,10 +235,10 @@ clause fetch-a-classic-worker-imported-script: To fetch a classic worker-importe
       set bodyBytes = bb
       set response = res
     perform PauseUntil(steps(if response is not null then return true else return false))
-    set response = UnsafeResponse(response)
-    if HasNoBodyToRead(response, bodyBytes) is true or IsAJavaScriptMIMEType(ExtractAMIMEType(response.[[header list]])) is false then return ThrowCompletion(NewDOMException("NetworkError"))
+    let asFetched = response; set response = UnsafeResponse(response)
+    if HasNoBodyToRead(response, bodyBytes) is true or IsAJavaScriptMIMEType(ExtractAMIMEType(TheResponseThatHas(response, "header list").[[header list]])) is false then return ThrowCompletion(NewDOMException("NetworkError"))
     let sourceText = UTF8Decode(bodyBytes)
-    if IsCORSCrossOrigin(response) is true then let mutedErrors = true else let mutedErrors = false
+    if IsCORSCrossOrigin(asFetched) is true then let mutedErrors = true else let mutedErrors = false
     let script = CreateAClassicScript(sourceText, settingsObject, URLOfAResponse(response), TheDefaultScriptFetchOptions(), mutedErrors)
     return script
 
@@ -349,7 +352,7 @@ clause fetch-a-single-module-script: To fetch a single module script, given a UR
         for each callback in callbacks
           perform callback.(null)
         return ~unused~
-      let mimeType = ExtractAMIMEType(response.[[header list]])
+      let mimeType = ExtractAMIMEType(TheResponseThatHas(response, "header list").[[header list]])
       let moduleScript = null
       let referrerPolicy = ParseAReferrerPolicyFromAReferrerPolicyHeader(response)
       if referrerPolicy is not "" then set options.[[referrer policy]] = referrerPolicy

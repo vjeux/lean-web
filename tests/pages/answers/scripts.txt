@@ -45,6 +45,8 @@
 = a bsub/b.js sub/c ⏎ <!DOCTYPE html><html><head><script type="importmap">{ "imports": { "a": "./a.js", "lib/": "./sub/" } }</script><script type="module">import a from 'a'; import b from 'lib/b.js'; print(a, b, import.meta.resolve('lib/c').split('/').slice(-2).join('/'))</script></head><body></body></html>
 [a module with JSON]
 = {"a":[1,2]} ⏎ TypeError ⏎ <!DOCTYPE html><html><head><script type="module">import data from './d.json' with { type: 'json' }; print(JSON.stringify(data)); import('./d.json').catch((e) => print(e.name))</script></head><body></body></html>
+[a module with text]
+= some text, ä default ⏎ true ⏎ TypeError ⏎ <!DOCTYPE html><html><head><script type="module">import text, * as all from './a.txt' with { type: 'text' }; print(text, Object.keys(all).join()); print((await import('./empty.txt', { with: { type: 'text' } })).default === ''); import('./none.txt', { with: { type: 'text' } }).catch((e) => print(e.name))</script></head><body></body></html>
 [await at the top of a module]
 = 1 ⏎ 2 ⏎ next ⏎ load ⏎ 3 complete ⏎ <!DOCTYPE html><html><head><script type="module">print(1); await null; print(2); await new Promise((done) => setTimeout(done, 20)); print(3, document.readyState)</script><script type="module">print('next')</script><script>addEventListener('load', () => print('load'))</script></head><body></body></html>
 [scripts that a script makes]

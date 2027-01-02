@@ -397,7 +397,14 @@ def «new Request» : Alg :=
             .if_ 0x2901 (.is (.call n%"IsUnusable" [.var n%"inputBody"]) (.lit (.bool true)))
               [.throw_ 0x290100 n%"TypeError"] [],
             .set 0x2902 (.var n%"finalBody")
-              (.returnIfAbrupt (.call n%"CreateAProxy" [.var n%"inputBody"]))] [],
+              (.call n%"a new body"
+                [
+                  .record n%"body" [n%"stream", n%"source", n%"length"]
+                    [
+                      .returnIfAbrupt
+                        (.call n%"CreateAProxy" [.field (.var n%"inputBody") n%"stream"]),
+                      .field (.var n%"inputBody") n%"source",
+                      .field (.var n%"inputBody") n%"length"]])] [],
         .set 0x2A (.field (.field (.var n%"thisObject") n%"request") n%"body") (.var n%"finalBody"),
         .return_ 0x2B (.lit (.enum n%"unused"))] }
 

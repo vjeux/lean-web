@@ -78,6 +78,11 @@ export default 'b' + import.meta.url.split('/').slice(-2).join('/');
 <!DOCTYPE html><script type=module>import data from './d.json' with { type: 'json' }; print(JSON.stringify(data)); import('./d.json').catch((e) => print(e.name))</script>
 -- d.json
 { "a": [1, 2] }
+== a module with text
+<!DOCTYPE html><script type=module>import text, * as all from './a.txt' with { type: 'text' }; print(text, Object.keys(all).join()); print((await import('./empty.txt', { with: { type: 'text' } })).default === ''); import('./none.txt', { with: { type: 'text' } }).catch((e) => print(e.name))</script>
+-- a.txt
+some text, ä
+-- empty.txt
 == await at the top of a module
 <!DOCTYPE html><script type=module>print(1); await null; print(2); await new Promise((done) => setTimeout(done, 20)); print(3, document.readyState)</script><script type=module>print('next')</script><script>addEventListener('load', () => print('load'))</script>
 == scripts that a script makes

@@ -1,0 +1,46 @@
+<!doctype html>
+<meta charset=utf-8>
+<title>Files of another origin</title>
+<script src="/resources/testharness.js"></script>
+<script src="/resources/testharnessreport.js"></script>
+<script>
+// What `fetch()` gives a page of a file, by the mode of the request and the headers of the file (Fetch §4.1, §4.3, §4.10).
+const file = "/fetch/api/resources/top.txt", other = "http://web-platform.test:8001";
+const allow = "pipe=header(Access-Control-Allow-Origin,*)";
+const shown = async (url, init) => {
+  try {
+    const response = await fetch(url, init);
+    return [response.type, response.status, response.url === "" ? "no address" : "an address", (await response.text()).length, response.headers.get("X") ?? "no X"].join(" ");
+  } catch (error) {
+    return error.name;
+  }
+};
+const says = (name, url, init, expected) => promise_test(async () => assert_equals(await shown(url, init), expected), name);
+says("its own origin", file, {}, "basic 200 an address 3 no X");
+says("another one without a header", other + file, {}, "TypeError");
+says("another one that allows it", `${other}${file}?${allow}|header(X,1)`, {}, "cors 200 an address 3 no X");
+says("another one that allows it and its header", `${other}${file}?${allow}|header(X,1)|header(Access-Control-Expose-Headers,X)`, {}, "cors 200 an address 3 1");
+says("another one that names another origin", `${other}${file}?pipe=header(Access-Control-Allow-Origin,http://a)`, {}, "TypeError");
+says("no-cors", `${other}${file}?${allow}`, { mode: "no-cors" }, "opaque 0 no address 0 no X");
+says("no-cors at its own origin", file, { mode: "no-cors" }, "basic 200 an address 3 no X");
+says("no-cors where nobody is", `http://nonexistent.web-platform.test:8000${file}`, { mode: "no-cors" }, "TypeError");
+says("no-cors where the file is for its own origin", `${other}${file}?pipe=header(Cross-Origin-Resource-Policy,same-origin)`, { mode: "no-cors" }, "TypeError");
+says("same-origin", other + file, { mode: "same-origin" }, "TypeError");
+says("no-cors, with redirects by hand", other + file, { mode: "no-cors", redirect: "manual" }, "TypeError");
+says("a port that is blocked", "http://web-platform.test:1/", {}, "TypeError");
+says("a port that is blocked, no-cors", "http://web-platform.test:1/", { mode: "no-cors" }, "TypeError");
+says("bytes in the address", "data:text/plain;x=1,a%20b", {}, "basic 200 an address 3 no X");
+says("bytes in the address, same-origin", "data:,a", { mode: "same-origin" }, "basic 200 an address 1 no X");
+says("an address without bytes in it", "data:text/plain", {}, "TypeError");
+says("no address of the network", "about:blank", {}, "TypeError");
+promise_test(async () => assert_equals((await fetch("data:text/plain;x=1;base64,YQ==")).headers.get("content-type"), "text/plain;x=1"), "the type of bytes in the address");
+promise_test(async () => assert_equals((await fetch(file, { method: "HEAD" })).body, null), "an answer to HEAD has no body");
+// What the page doesn't do yet stops by its name.
+says("one that the other origin is asked about first", `${other}${file}?${allow}`, { method: "PUT" }, "cors 200 an address 3 no X");
+says("a redirect that is followed", "/fetch/api/resources", {}, "TypeError");
+says("a file with a hash of its bytes", file, { integrity: "sha256-AAAA" }, "TypeError");
+promise_test(async () => {
+  const first = new Request(file, { method: "POST", body: "abc" }), second = new Request(first);
+  assert_equals([first.bodyUsed, second.bodyUsed, await second.text()].join(), "true,false,abc");
+}, "a request that is made of another one takes its body");
+</script>

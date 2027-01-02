@@ -18,7 +18,7 @@ clause run-a-classic-script: To run a classic script given a classic script _scr
         perform CleanUpAfterRunningScript(settings)
         return ThrowCompletion(NewDOMException("NetworkError"))
       else
-        perform ReportAnException(evaluationStatus.[[Value]], GlobalObjectOf(script.[[settings object]]))
+        perform ReportTheExceptionOfAClassicScript(script, evaluationStatus.[[Value]])
         perform CleanUpAfterRunningScript(settings)
         return evaluationStatus
     perform CleanUpAfterRunningScript(settings)
@@ -137,10 +137,25 @@ clause report-an-exception: To report an exception _exception_ which is a JavaSc
       else perform ReportToADeveloperConsole(~exception~, exception)
 
 open report-an-exception#3: Let _script_ be a script found in an implementation-defined way, or null.
-  chosen: the running script, as the text says it usually is
+  chosen: the classic script that is run, for which the text says that it is so, and for everything else the running script
 
   operation TheScriptThatThrew()
+    let eventLoop = #agentRecord().[[event loop]]
+    let script = eventLoop.[[script whose exception is told]]
+    set eventLoop.[[script whose exception is told]] = null
+    if script is not null then return script
     return TheRunningScript()
+
+helper run-a-classic-script: the script that is run is not the running one any more when its exception is reported, since ScriptEvaluation has taken its execution context away. So it is kept until “report an exception” asks for it, which is before any other code runs
+
+  fields event loop
+    [[script whose exception is told]]: (null | classic script) default null
+
+helper run-a-classic-script: “Report an exception given by _evaluationStatus_.[[Value]] for _script_'s settings object's global object”, with the script that it is from
+
+  operation ReportTheExceptionOfAClassicScript(script, exception)
+    set #agentRecord().[[event loop]].[[script whose exception is told]] = script
+    perform ReportAnException(exception, GlobalObjectOf(script.[[settings object]]))
 
 helper report-an-exception#6.2: “firing an event named `error` at _global_, using `ErrorEvent`, with the `cancelable` attribute initialized to true, and additional attributes initialized according to _errorInfo_”
 

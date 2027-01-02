@@ -1080,8 +1080,6 @@ URLSerializer($a)
   the ⟦serialization⟧(url#concept-url-serializer) of $a
 UTF8Decode($a)
   the result of ⟦UTF-8 decoding⟧(encoding#utf-8-decode) $a
-UnsafeResponse($a)
-  $a's ⟦unsafe response⟧(#unsafe-response)
 UnsafeSharedCurrentTime()
   the ⟦unsafe shared current time⟧(hr-time#dfn-unsafe-shared-current-time)
 UserNavigationInvolvement($a)
@@ -1792,8 +1790,6 @@ IsAnHTTPSScheme($a) is false
   $a is not an ⟦HTTP(S) scheme⟧(fetch#http-scheme)
 IsAnyTaskRunnable() is true
   the ⟦event loop⟧(#event-loop) has a ⟦task queue⟧(#task-queue) with at least one ⟦runnable⟧(#concept-task-runnable) ⟦task⟧(#concept-task)
-IsCORSCrossOrigin($a) is true
-  $a was ⟦CORS-cross-origin⟧(#cors-cross-origin)
 IsClickFocusable($a) is false
   $a is not ⟦click focusable⟧(#click-focusable)
 IsCodeUnitPrefix($a, $b) is true
@@ -3636,7 +3632,7 @@ if HasContentAttribute(element, "href") is false then return ~unused~
   If this element's ⟦`href`⟧(#attr-hyperlink-href) content attribute is absent, then return.
 if HasContentAttribute(thisObject, "async") is true then return true
   If ⟦this⟧(webidl#this)'s ⟦`async`⟧(#attr-script-async) content attribute is present, then return true.
-if HasNoBodyToRead($b, $a) is true or IsAJavaScriptMIMEType(ExtractAMIMEType($b.[[header list]])) is false then return ThrowCompletion(NewDOMException("NetworkError"))
+if HasNoBodyToRead($b, $a) is true or IsAJavaScriptMIMEType(ExtractAMIMEType(TheResponseThatHas($b, "header list").[[header list]])) is false then return ThrowCompletion(NewDOMException("NetworkError"))
   If any of the following are true: • $a is null or failure; • $b's ⟦status⟧(fetch#concept-response-status) is not an ⟦ok status⟧(fetch#ok-status); or • the result of ⟦extracting a MIME type⟧(fetch#concept-header-extract-mime-type) from $b's ⟦header list⟧(fetch#concept-response-header-list) is not a ⟦JavaScript MIME type⟧(mimesniff#javascript-mime-type), then throw a ⟦*"NetworkError"*⟧(webidl#networkerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
 if HasNoBodyToRead($b, $a) is true then
   If any of the following are true: • $a is null or failure; or • $b's ⟦status⟧(fetch#concept-response-status) is not an ⟦ok status⟧(fetch#ok-status), then:
@@ -3662,7 +3658,7 @@ if HasNoSubpaths(thisObject) is true then perform EnsureThereIsASubpath(thisObje
   If the object's path has no subpaths, then ⟦ensure there is a subpath⟧(#ensure-there-is-a-subpath) for ($a, $b).
 if HasTextThatCanBeSelected(thisObject) is false then return ~unused~
   If this element is an ⟦`input`⟧(#the-input-element) element, and either ⟦`select()`⟧(#dom-textarea/input-select) ⟦does not apply⟧(#do-not-apply) to this element or the corresponding control has no selectable text, return.
-if HasTheEssence(ExtractAMIMEType($a.[[header list]]), "application/speculationrules+json") is false then return ~unused~
+if HasTheEssence(ExtractAMIMEType(TheResponseThatHas($a, "header list").[[header list]]), "application/speculationrules+json") is false then return ~unused~
   If the result of ⟦extracting a MIME type⟧(fetch#concept-header-extract-mime-type) from $a's ⟦header list⟧(fetch#concept-response-header-list) does not have an ⟦essence⟧(mimesniff#mime-type-essence) of ⟦*"application/speculationrules+json"*⟧(#application/speculationrules+json), then abort these steps.
 if HasTheKeyword(AttributeValue($a, "rel"), "noreferrer") is true then return $b
   If $a's ⟦link types⟧(#linkTypes) includes the ⟦`noreferrer`⟧(#link-type-noreferrer) keyword, then return $b.
@@ -3859,7 +3855,7 @@ if IsAnHTMLElementNamedOneOf(CurrentNode(), « $a, $b, $c, $d, $e, $f ») is tru
   If the ⟦current node⟧(#current-node) is an ⟦HTML element⟧(#html-elements) whose tag name is one of $a, $b, $c, $d, $e, or $f, then this is a ⟦parse error⟧(#parse-errors); pop the ⟦current node⟧(#current-node) off the ⟦stack of open elements⟧(#stack-of-open-elements).
 if IsAnHTMLElementNamedOneOf(thisObject, « "a", "area", "button", "frame", "iframe", "input", "object", "select", "textarea" ») is true or IsAnSVGElementNamed(thisObject, "a") is true or IsAMathMLElementNamed(thisObject, "a") is true or IsTheSummaryForItsParentDetails(thisObject) is true then return 0 else return -1
   Return 0 if ⟦this⟧(webidl#this) is an ⟦`a`⟧(#the-a-element), ⟦`area`⟧(#the-area-element), ⟦`button`⟧(#the-button-element), ⟦`frame`⟧(#frame), ⟦`iframe`⟧(#the-iframe-element), ⟦`input`⟧(#the-input-element), ⟦`object`⟧(#the-object-element), ⟦`select`⟧(#the-select-element), ⟦`textarea`⟧(#the-textarea-element), or ⟦SVG `a`⟧(svg2#elementdef-a) element, or ⟦MathML `a`⟧(mathml-core#dfn-a) element, or is a ⟦`summary`⟧(#the-summary-element) element that is a ⟦summary for its parent details⟧(#summary-for-its-parent-details); otherwise −1.
-if IsAnHTTPSScheme(URLOfAResponse($a).[[scheme]]) is true and IsAJavaScriptMIMEType(ExtractAMIMEType($a.[[header list]])) is false then perform $b.(null); return ~unused~
+if IsAnHTTPSScheme(URLOfAResponse($a).[[scheme]]) is true and IsAJavaScriptMIMEType(ExtractAMIMEType(TheResponseThatHas($a, "header list").[[header list]])) is false then perform $b.(null); return ~unused~
   If all of the following are true: • $a's ⟦URL⟧(fetch#concept-response-url)'s ⟦scheme⟧(url#concept-url-scheme) is an ⟦HTTP(S) scheme⟧(fetch#http-scheme); and • the result of ⟦extracting a MIME type⟧(fetch#concept-header-extract-mime-type) from $a's ⟦header list⟧(fetch#concept-response-header-list) is not a ⟦JavaScript MIME type⟧(mimesniff#javascript-mime-type), then run $b given null, and abort these steps.
 if IsAnIframeSrcdocDocument($a) is true then
   If $a is ⟦an `iframe` `srcdoc` document⟧(#an-iframe-srcdoc-document):
@@ -3867,7 +3863,7 @@ if IsAnIframeSrcdocDocument(TheParser().[[document]]) is false and TheParser().[
   Then, if the document is not ⟦an `iframe` `srcdoc` document⟧(#an-iframe-srcdoc-document), and the ⟦parser cannot change the mode flag⟧(#parser-cannot-change-the-mode-flag) is false, and the DOCTYPE token matches one of the conditions in the following list, then set the ⟦`Document`⟧(#document) to ⟦quirks mode⟧(dom#concept-document-quirks): • The ⟦force-quirks flag⟧(#force-quirks-flag) is set to on. • The name is not *"html"*. • The public identifier is set to: *"-//W3O//DTD W3 HTML Strict 3.0//EN//"*. • The public identifier is set to: *"-/W3C/DTD HTML 4.0 Transitional/EN"*. • The public identifier is set to: *"HTML"*. • The system identifier is set to: *"http://www.ibm.com/data/dtd/v11/ibmxhtml1-transitional.dtd"*. • The public identifier starts with: *"+//Silmaril//dtd html Pro v0r11 19970101//"*. • The public identifier starts with: *"-//AS//DTD HTML 3.0 asWedit + extensions//"*. • The public identifier starts with: *"-//AdvaSoft Ltd//DTD HTML 3.0 asWedit + extensions//"*. • The public identifier starts with: *"-//IETF//DTD HTML 2.0 Level 1//"*. • The public identifier starts with: *"-//IETF//DTD HTML 2.0 Level 2//"*. • The public identifier starts with: *"-//IETF//DTD HTML 2.0 Strict Level 1//"*. • The public identifier starts with: *"-//IETF//DTD HTML 2.0 Strict Level 2//"*. • The public identifier starts with: *"-//IETF//DTD HTML 2.0 Strict//"*. • The public identifier starts with: *"-//IETF//DTD HTML 2.0//"*. • The public identifier starts with: *"-//IETF//DTD HTML 2.1E//"*. • The public identifier starts with: *"-//IETF//DTD HTML 3.0//"*. • The public identifier starts with: *"-//IETF//DTD HTML 3.2 Final//"*. • The public identifier starts with: *"-//IETF//DTD HTML 3.2//"*. • The public identifier starts with: *"-//IETF//DTD HTML 3//"*. • The public identifier starts with: *"-//IETF//DTD HTML Level 0//"*. • The public identifier starts with: *"-//IETF//DTD HTML Level 1//"*. • The public identifier starts with: *"-//IETF//DTD HTML Level 2//"*. • The public identifier starts with: *"-//IETF//DTD HTML Level 3//"*. • The public identifier starts with: *"-//IETF//DTD HTML Strict Level 0//"*. • The public identifier starts with: *"-//IETF//DTD HTML Strict Level 1//"*. • The public identifier starts with: *"-//IETF//DTD HTML Strict Level 2//"*. • The public identifier starts with: *"-//IETF//DTD HTML Strict Level 3//"*. • The public identifier starts with: *"-//IETF//DTD HTML Strict//"*. • The public identifier starts with: *"-//IETF//DTD HTML//"*. • The public identifier starts with: *"-//Metrius//DTD Metrius Presentational//"*. • The public identifier starts with: *"-//Microsoft//DTD Internet Explorer 2.0 HTML Strict//"*. • The public identifier starts with: *"-//Microsoft//DTD Internet Explorer 2.0 HTML//"*. • The public identifier starts with: *"-//Microsoft//DTD Internet Explorer 2.0 Tables//"*. • The public identifier starts with: *"-//Microsoft//DTD Internet Explorer 3.0 HTML Strict//"*. • The public identifier starts with: *"-//Microsoft//DTD Internet Explorer 3.0 HTML//"*. • The public identifier starts with: *"-//Microsoft//DTD Internet Explorer 3.0 Tables//"*. • The public identifier starts with: *"-//Netscape Comm. Corp.//DTD HTML//"*. • The public identifier starts with: *"-//Netscape Comm. Corp.//DTD Strict HTML//"*. • The public identifier starts with: *"-//O'Reilly and Associates//DTD HTML 2.0//"*. • The public identifier starts with: *"-//O'Reilly and Associates//DTD HTML Extended 1.0//"*. • The public identifier starts with: *"-//O'Reilly and Associates//DTD HTML Extended Relaxed 1.0//"*. • The public identifier starts with: *"-//SQ//DTD HTML 2.0 HoTMetaL + extensions//"*. • The public identifier starts with: *"-//SoftQuad Software//DTD HoTMetaL PRO 6.0::19990601::extensions to HTML 4.0//"*. • The public identifier starts with: *"-//SoftQuad//DTD HoTMetaL PRO 4.0::19971010::extensions to HTML 4.0//"*. • The public identifier starts with: *"-//Spyglass//DTD HTML 2.0 Extended//"*. • The public identifier starts with: *"-//Sun Microsystems Corp.//DTD HotJava HTML//"*. • The public identifier starts with: *"-//Sun Microsystems Corp.//DTD HotJava Strict HTML//"*. • The public identifier starts with: *"-//W3C//DTD HTML 3 1995-03-24//"*. • The public identifier starts with: *"-//W3C//DTD HTML 3.2 Draft//"*. • The public identifier starts with: *"-//W3C//DTD HTML 3.2 Final//"*. • The public identifier starts with: *"-//W3C//DTD HTML 3.2//"*. • The public identifier starts with: *"-//W3C//DTD HTML 3.2S Draft//"*. • The public identifier starts with: *"-//W3C//DTD HTML 4.0 Frameset//"*. • The public identifier starts with: *"-//W3C//DTD HTML 4.0 Transitional//"*. • The public identifier starts with: *"-//W3C//DTD HTML Experimental 19960712//"*. • The public identifier starts with: *"-//W3C//DTD HTML Experimental 970421//"*. • The public identifier starts with: *"-//W3C//DTD W3 HTML//"*. • The public identifier starts with: *"-//W3O//DTD W3 HTML 3.0//"*. • The public identifier starts with: *"-//WebTechs//DTD Mozilla HTML 2.0//"*. • The public identifier starts with: *"-//WebTechs//DTD Mozilla HTML//"*. • The system identifier is missing or the empty string, and the public identifier starts with: *"-//W3C//DTD HTML 4.01 Frameset//"*. • The system identifier is missing or the empty string, and the public identifier starts with: *"-//W3C//DTD HTML 4.01 Transitional//"*.
 if IsAnIframeSrcdocDocument(TheParser().[[document]]) is false then perform HTMLParseError(); if TheParser().[[document]].[[parser cannot change the mode flag]] is false then set TheParser().[[document]].[[mode]] = "quirks"
   If the document is not ⟦an `iframe` `srcdoc` document⟧(#an-iframe-srcdoc-document), then this is a ⟦parse error⟧(#parse-errors); if the ⟦parser cannot change the mode flag⟧(#parser-cannot-change-the-mode-flag) is false, set the ⟦`Document`⟧(#document) to ⟦quirks mode⟧(dom#concept-document-quirks).
-if IsAnOKStatus($a.[[status]]) is false then return ~unused~
+if IsAnOKStatus(TheResponseThatHas($a, "status").[[status]]) is false then return ~unused~
   If $a's ⟦status⟧(fetch#concept-response-status) is not an ⟦ok status⟧(fetch#ok-status), then abort these steps.
 if IsAnOpaqueOrigin($a) is false and IsAnOpaqueOrigin($b) is false and $a.[[scheme]] is $b.[[scheme]] and HostEquals($a.[[host]], $b.[[host]]) is true and $a.[[port]] is $b.[[port]] then return true
   If $a and $b are both ⟦tuple origins⟧(#concept-origin-tuple) and their ⟦schemes⟧(#concept-origin-scheme), ⟦hosts⟧(#concept-origin-host), and ⟦port⟧(#concept-origin-port) are identical, then return true.
@@ -3889,6 +3885,8 @@ if IsAnXMLMIMEType($a) is true or StartsWith($a, $b) is false then
   ↪ If the $a is an ⟦XML MIME type⟧(mimesniff#xml-mime-type), or if the $a does not start with $b
 if IsBeingRendered($a) is false or IsPartOfSkippedContents($a) is true then continue
   If $a is not ⟦being rendered⟧(#being-rendered) or is part of ⟦skipped contents⟧(css-contain-2#skips-its-contents), then ⟦continue⟧(infra#iteration-continue).
+if IsCORSCrossOrigin(asFetched) is true then let $a = true else let $a = false
+  Let _$a_ be true if _response_ was ⟦CORS-cross-origin⟧(#cors-cross-origin), and false otherwise.
 if IsCodeUnitPrefix(URLSerializer($a), URLSerializer($b)) is false then throw TypeError
   If the ⟦serialization⟧(url#concept-url-serializer) of $a is not a ⟦code unit prefix⟧(infra#code-unit-prefix) of the ⟦serialization⟧(url#concept-url-serializer) of $b, then throw a ⟦`TypeError`⟧(ecma262#sec-native-error-types-used-in-this-standard-typeerror) indicating that the resolution of _normalizedSpecifier_ was blocked due to it backtracking above its prefix _specifierKey_.
 if IsConnected($a) is false or IsFullyActive($a.[[node document]]) is false or $b is not null and $a.[[node document]] is not $b or IsAnHTMLElementNamed($a, "dialog") is true and $a.[[is modal]] is true or IsItsFullscreenFlagSet($a) is true then return ThrowCompletion(NewDOMException("InvalidStateError"))
@@ -3999,7 +3997,7 @@ if MatchASelectorAgainstAnElement($a, $b, Root($b)) is ~success~ then return tru
   If performing a ⟦match⟧(selectors-4#match-a-selector-against-an-element) given $a and $b with the ⟦scoping root⟧(selectors-4#scoping-root) set to $b's ⟦root⟧(dom#concept-tree-root) returns success, then return true.
 if MatchAURLPattern($a, $b.[[url]]) is not null then return true
   If performing a ⟦match⟧(urlpattern#url-pattern-match) given $a and $b's ⟦url⟧(#concept-hyperlink-url) gives a non-null value, then return true.
-if MatchesAboutBlank($a.[[URL]]) is false then perform NavigateANavigable(element.[[content navigable]], $a.[[URL]], element.[[node document]], null, null, false, "replace")
+if MatchesAboutBlank(URLOfAResponse($a)) is false then perform NavigateANavigable(element.[[content navigable]], URLOfAResponse($a), element.[[node document]], null, null, false, "replace")
   If $a's ⟦URL⟧(fetch#concept-response-url) does not ⟦match `about:blank`⟧(#matches-about:blank), then ⟦navigate⟧(#navigate) the element's ⟦content navigable⟧(#content-navigable) to $a's ⟦URL⟧(fetch#concept-response-url) using the element's ⟦node document⟧(dom#concept-node-document), with ⟦historyHandling⟧(#navigation-hh) set to ⟦*"replace"*⟧(#navigationhistorybehavior-replace).
 if MatchesTheEnvironment(AttributeValue($a, "media"), $a.[[node document]]) is true and IsPotentiallyRenderBlocking($a) is true then perform BlockRendering($a)
   If $a's ⟦`media`⟧(#attr-style-media) attribute's value ⟦matches the environment⟧(#matches-the-environment) and $a is ⟦potentially render-blocking⟧(#potentially-render-blocking), then ⟦block rendering⟧(#block-rendering) on $a.
@@ -4183,7 +4181,7 @@ if TheTitleElement(thisObject) is not null then let $a = TheTitleElement(thisObj
   If ⟦the `title` element⟧(#the-title-element-2) is non-null, let _$a_ be ⟦the `title` element⟧(#the-title-element-2).
 if TheTitleElement(thisObject) is null and TheHeadElement(thisObject) is null then return ~unused~
   If ⟦the `title` element⟧(#the-title-element-2) is null and ⟦the `head` element⟧(#the-head-element-2) is null, then return.
-if TheTypeOfAPluginForThePath(TheResponseFor(request).[[URL]].[[path]]) is not null then set $a = TheTypeOfAPluginForThePath(TheResponseFor(request).[[URL]].[[path]])
+if TheTypeOfAPluginForThePath(URLOfAResponse(TheResponseFor(request)).[[path]]) is not null then set $a = TheTypeOfAPluginForThePath(URLOfAResponse(TheResponseFor(request)).[[path]])
   If applying the ⟦URL parser⟧(url#concept-url-parser) algorithm to the ⟦URL⟧(url#concept-url) of the specified resource (after any redirects) results in a ⟦URL record⟧(url#concept-url) whose ⟦path⟧(url#concept-url-path) component matches a pattern that a ⟦plugin⟧(#plugin) supports, then let $a be the type that that plugin can handle.
 if TheValueOfAnAttributeOfAScript($a, "integrity") is not null then let $b = TheValueOfAnAttributeOfAScript($a, "integrity") else let $b = ""
   If $a has an ⟦`integrity`⟧(#attr-script-integrity) attribute, then let _$b_ be that attribute's value. Otherwise, let _$b_ be the empty string.
@@ -4781,7 +4779,7 @@ let $b = Dispatch(event, $a)
   Let _$b_ be the result of ⟦dispatching⟧(dom#concept-event-dispatch) the key event at $a.
 let $b = DocumentElement($a.[[associated Document]])
   Let _$b_ be the ⟦document element⟧(dom#document-element) of $a's ⟦associated `Document`⟧(#concept-document-window).
-let $b = ExtractAMIMEType($a.[[header list]])
+let $b = ExtractAMIMEType(TheResponseThatHas($a, "header list").[[header list]])
   Let _$b_ be the result of ⟦extracting a MIME type⟧(fetch#concept-header-extract-mime-type) from $a's ⟦header list⟧(fetch#concept-response-header-list).
   Let _$b_ be the result of ⟦extracting a MIME type⟧(fetch#concept-header-extract-mime-type) given $a's ⟦header list⟧(fetch#concept-response-header-list).
 let $b = FirstChild($a)
@@ -4929,7 +4927,7 @@ let $c = DetermineTheTargetOfAnEventHandler($a, $b)
   Let _$c_ be the result of ⟦determining the target of an event handler⟧(#determining-the-target-of-an-event-handler) given $a and $b.
 let $c = FireAnEvent("unhandledrejection", $a, TheInterface("PromiseRejectionEvent"), Record { [[cancelable]]: true, [[promise]]: $b, [[reason]]: $b.[[$d]] })
   Let _$c_ be the result of ⟦firing an event⟧(dom#concept-event-fire) named ⟦`unhandledrejection`⟧(#event-unhandledrejection) at $a, using ⟦`PromiseRejectionEvent`⟧(#promiserejectionevent), with the ⟦`cancelable`⟧(dom#dom-event-cancelable) attribute initialized to true, the ⟦`promise`⟧(#dom-promiserejectionevent-promise) attribute initialized to $b, and the ⟦`reason`⟧(#dom-promiserejectionevent-reason) attribute initialized to $b.[[$d]].
-let $c = GetAStructuredFieldValue(`Speculation-Rules`, $a, $b.[[header list]])
+let $c = GetAStructuredFieldValue(`Speculation-Rules`, $a, TheResponseThatHas($b, "header list").[[header list]])
   Let _$c_ be the result of ⟦getting a structured field value⟧(fetch#concept-header-list-get-structured-header) given ⟦``Speculation-Rules``⟧(#speculation-rules-2) and $a from $b's ⟦header list⟧(fetch#concept-response-header-list).
 let $c = MapGet($a, $b)
   Let _$c_ be $a[$b].
@@ -5009,6 +5007,8 @@ let ($c, physicalAlignment, inlineBox) = TheTextPreparationAlgorithm($a, thisObj
   Run the ⟦text preparation algorithm⟧(#text-preparation-algorithm), passing it $a, the object implementing the ⟦`CanvasText`⟧(#canvastext) interface, and, if the $b argument was provided, that argument. Let _$c_ be the result.
 let allowed = Completion(EnsureCSPDoesNotBlockStringCompilation($a, « », $b, $b, ~timer~, « », $b)); if allowed is a throw then perform ReportAnException(allowed.[[Value]], $c); return ~unused~
   Perform ⟦EnsureCSPDoesNotBlockStringCompilation⟧(csp#can-compile-strings)($a, « », $b, $b, timer, « », $b). If this throws an exception, catch it, ⟦report⟧(#report-an-exception) it for $c, and abort these steps.
+let asFetched = $a; set $a = UnsafeResponse($a)
+  Set $a to $a's ⟦unsafe response⟧(#unsafe-response).
 let attribute = ? GetAnAttribute(position)
   Attributes: ⟦Get an attribute⟧(#concept-get-attributes-when-sniffing) and its value.
 let before = WhatIsSelectedIn(element); perform SelectTheCodeUnits(element, $a, $b)
@@ -5175,7 +5175,7 @@ let resolved = ResolveAModuleSpecifier($a, $b.[[$d]]); if resolved is a throw th
   Let _$c_ be the result of ⟦resolving a module specifier⟧(#resolve-a-module-specifier) given $a and $b.[[$d]], catching any exceptions. If they throw an exception, let _$e_ be the thrown exception.
 let result = contents; #appendAll(TheTabindexOrderedScopeOf($b), $a)
   Let $a be a ⟦clone⟧(infra#list-clone) of $b's ⟦tabindex-ordered focus navigation scope⟧(#tabindex-ordered-focus-navigation-scope).
-let ruleSet = ParseASpeculationRuleSetString($b, $c, $d.[[URL]]); if $a is a throw then return ~unused~
+let ruleSet = ParseASpeculationRuleSetString($b, $c, URLOfAResponse($d)); if $a is a throw then return ~unused~
   Let $a be the result of ⟦parsing a speculation rule set string⟧(#parse-a-speculation-rule-set-string) given $b, $c, and $d's ⟦URL⟧(fetch#concept-response-url). If this throws an exception, then abort these steps.
 let script = CurrentNode(); assert IsAnHTMLElementNamed($a, "script") is true
   Let $a be the ⟦current node⟧(#current-node) (which will be a ⟦`script`⟧(#script) element).
@@ -5941,12 +5941,13 @@ perform ReportAWarningToTheConsole("the tag was invalid")
 perform ReportAWarningToTheConsole("there were conflicting sources for this rule")
   The user agent may ⟦report a warning to the console⟧(console#report-a-warning-to-the-console) indicating that there were conflicting sources for this rule.
 perform ReportAnException($a, $b)
-  ⟦Report an exception⟧(#report-an-exception) given by $a for $b.
   ⟦Report an exception⟧(#report-an-exception) with $a for $b.
 perform ReportAnException($a.[[error to rethrow]], $b)
   ⟦Report an exception⟧(#report-an-exception) given by $a's ⟦error to rethrow⟧(#srpr-error-to-rethrow) for $b.
 perform ReportLongTasks($a, $b, $c, $d)
   ⟦Report long tasks⟧(https://w3c.github.io/longtasks/#report-long-tasks), passing in $a, $b, $c, and $d.
+perform ReportTheExceptionOfAClassicScript($b, $a.[[$c]])
+  ⟦Report an exception⟧(#report-an-exception) given by $a.[[$c]] for $b's ⟦settings object⟧(#settings-object)'s ⟦global object⟧(#concept-settings-object-global).
 perform ReprocessTheToken()
   Reprocess the current token.
   Reprocess the token.

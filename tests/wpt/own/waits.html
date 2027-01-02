@@ -1,0 +1,13 @@
+<!doctype html>
+<meta charset=utf-8>
+<title>A page that waits for what stopped</title>
+<script src="/resources/testharness.js"></script>
+<script src="/resources/testharnessreport.js"></script>
+<script>
+// The parser waits at its end for the module below (HTML §13.2.7), whose steps stop at one that nobody has written yet. So the page is at its end, by the name of that step.
+test(() => assert_equals(document.readyState, "loading"), "comes before the module");
+async_test((t) => addEventListener("DOMContentLoaded", t.step_func_done()), "waits for it, too");
+</script>
+<script type=module>
+import sheet from "/css/css-cascade/support/test-green.css" with { type: "css" };
+</script>

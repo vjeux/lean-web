@@ -229,7 +229,11 @@ def «IsALinkedResourceAStyleSheet» : Alg :=
     body := .steps
       [
         .let_ 0x01 n%"type"
-          (.call n%"ExtractAMIMEType" [.field (.var n%"response") n%"header list"]),
+          (.call n%"ExtractAMIMEType"
+            [
+              .field
+                (.call n%"TheResponseThatHas" [.var n%"response", .lit (.string u%"header list")])
+                n%"header list"]),
         .if_ 0x02 (.is (.var n%"type") (.lit (.enum n%"failure")))
           [.return_ 0x0200 (.lit (.bool true))] [],
         .if_ 0x03

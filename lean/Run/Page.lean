@@ -11,6 +11,11 @@ The parser works in a task, and so does all that comes later. The event loop tur
 
 What stands here in the place of steps that are not written yet: the spin of the event loop (HTML §8.1.7.3), and what Fetch does between a request and its answer (§4). Each has the name of the text's own operation and goes
 as soon as that is there.
+
+Of Fetch, this asks the texts' own operations whether the origins are the same, whether a port is blocked, what a CORS check and the policy of a file say, whether a response has a type that its destination doesn't take, and
+for the views of a response; an address that needs no network has what scheme fetch says (§4.3). What it doesn't do, it stops at by a name: a preflight (§4.8), a redirect that is followed (§4.5), and integrity metadata (§4.1,
+step 23). And this it leaves out without a word, since no text here says it yet: content security policies, mixed content, the upgrade of `http` to `https`, the referrer of a request, service workers, caches, cookies, and the
+times of a fetch.
 -/
 
 namespace Run.Page
@@ -48,29 +53,106 @@ def spinTheEventLoop : Alg := operation n%"SpinTheEventLoop" [n%"goal"] [
 /-- An operation whose parameters behind the first ones can be left out. -/
 def optionalBehind (count : Nat) (a : Alg) : Alg := { a with params := a.params.zipIdx.map fun (one, at_) => if at_ < count then one else { one with mode := .optional } }
 
-/-- Fetch (§4) as far as a page sees it whose requests are answered by files: the request goes to the host, and its answer comes in a task on the networking task source. A response has what the steps behind it ask for:
-its status, its headers, its URL, and its body, which comes with it as a whole. A file that isn't there is a network error. -/
-def fetch : Alg := optionalBehind 1 <| operation n%"Fetch" [n%"request", n%"processRequestBodyChunkLength", n%"processRequestEndOfBody", n%"processEarlyHintsResponse", n%"processResponse", n%"processResponseEndOfBody", n%"processResponseConsumeBody"] [
-  .let_ 1 n%"url" (.field (var n%"request") n%"URL"),
-  .let_ 2 n%"global" (.call n%"GlobalObjectOf" [.field (var n%"request") n%"client"]),
-  .perform 3 (.call n%"WaitForAnAnswer" [.field (var n%"request") n%"method", .call n%"URLSerializer" [var n%"url", yes],
-    steps [n%"answer"] [n%"url", n%"global", n%"processResponse", n%"processResponseConsumeBody"] [
-      .perform 1 (.call n%"QueueAGlobalTask" [source n%"networking task source", var n%"global",
-        steps [] [n%"url", n%"answer", n%"processResponse", n%"processResponseConsumeBody"] [
-          .perform 1 (.call n%"Page.TakeTheAnswer" [var n%"url", var n%"answer", var n%"processResponse", var n%"processResponseConsumeBody"]), .return_ 2 unused]]), .return_ 2 unused]]),
-  .return_ 4 (.call n%"a new fetch controller" [.record n%"Record" [] []])]
+def request (field : Name) : Expr := .field (var n%"request") field
 
-def takeTheAnswer : Alg := operation n%"Page.TakeTheAnswer" [n%"url", n%"answer", n%"processResponse", n%"processResponseConsumeBody"] [
-  .if_ 1 (.is (var n%"answer") (source n%"network error"))
-    [.let_ 0x0101 n%"response" (.call n%"ANetworkError" []), .let_ 0x0102 n%"body" null]
-    [.let_ 0x0103 n%"response" (.call n%"a new response" [.record n%"Record" [n%"type", n%"status", n%"status message", n%"header list", n%"URL list"]
-        [text u%"basic", .field (var n%"answer") n%"status", .field (var n%"answer") n%"status message", .field (var n%"answer") n%"headers", .list [var n%"url"]]]),
-      .let_ 0x0104 n%"body" (.field (var n%"answer") n%"body"),
-      -- Who asks for the body alone gets its bytes; the steps of `fetch()` read it from a stream.
-      .if_ 0x0105 (.isPresent (var n%"processResponseConsumeBody")) [] [.set 0x010501 (.field (var n%"response") n%"body") (.call n%"ByteSequenceAsABody" [var n%"body"])]],
-  .if_ 2 (.isPresent (var n%"processResponse")) [.if_ 0x0201 (.is (var n%"processResponse") null) [] [.perform 0x020101 (.apply (var n%"processResponse") [var n%"response"])]] [],
-  .if_ 3 (.isPresent (var n%"processResponseConsumeBody")) [.if_ 0x0301 (.is (var n%"processResponseConsumeBody") null) [] [.perform 0x030101 (.apply (var n%"processResponseConsumeBody") [var n%"response", var n%"body"])]] [],
-  .return_ 4 unused]
+def networkError : Expr := source n%"network error"
+
+/-- In the place of an answer, where nobody asks the network. -/
+def noNetwork : Expr := source n%"no network"
+
+/-- The bytes of some text in ASCII, as the name of a header has them. -/
+def bytes (s : Utf16) : Expr := .lit (.text s.units)
+
+/-- Main fetch (Fetch §4.1), steps 3, 7 and 12, without the fetch that a case of the last one ends in: the response tainting of a request, or that it gives a network error before anybody asks the network. -/
+def taintARequest : Alg := operation n%"Page.TaintARequest" [n%"request"] [
+  -- “Populate request from client” (§4), for the origin.
+  .if_ 1 (.is (request n%"origin") (text u%"client")) [.set 0x0101 (request n%"origin") (.apply (.field (request n%"client") n%"origin") [])] [],
+  .if_ 2 (.and [.is (request n%"local-URLs-only flag") yes, .is (.call n%"IsLocal" [.call n%"CurrentURL" [var n%"request"]]) no]) [.return_ 0x0201 networkError] [],
+  .if_ 3 (.is (.call n%"ShouldRequestBeBlockedDueToABadPort" [var n%"request"]) (source n%"blocked")) [.return_ 0x0301 networkError] [],
+  .let_ 4 n%"scheme" (.field (.call n%"CurrentURL" [var n%"request"]) n%"scheme"),
+  .if_ 5 (.or [.and [.is (.call n%"SameOrigin" [.call n%"OriginOfURL" [.call n%"CurrentURL" [var n%"request"]], request n%"origin"]) yes, .is (request n%"response tainting") (text u%"basic")],
+    .is (var n%"scheme") (text u%"data"), .isOneOf (request n%"mode") [text u%"navigate", text u%"websocket", text u%"webtransport"]]) [.return_ 0x0501 (text u%"basic")] [],
+  .if_ 6 (.is (request n%"mode") (text u%"same-origin")) [.return_ 0x0601 networkError] [],
+  .if_ 7 (.is (request n%"mode") (text u%"no-cors")) [
+    .if_ 0x0701 (.is (request n%"redirect mode") (text u%"follow")) [.return_ 0x070101 (text u%"opaque")] [.return_ 0x070102 networkError]] [],
+  .if_ 8 (.is (.call n%"IsAnHTTPSScheme" [var n%"scheme"]) yes) [] [.return_ 0x0801 networkError],
+  .if_ 9 (.or [.is (request n%"use-CORS-preflight flag") yes, .and [.is (request n%"unsafe-request flag") yes,
+    .or [.is (.call n%"IsACORSSafelistedMethod" [request n%"method"]) no, .not (.pred .isEmpty [.call n%"CORSUnsafeRequestHeaderNames" [request n%"header list"]])]]])
+    [.perform 0x0901 (.call n%"Page.ACORSPreflightFetch" [])] [],
+  .return_ 0x0A (text u%"cors")]
+
+/-- Fetch (§4) as far as a page sees it whose requests are answered by files: the request goes to the host, and its answer comes in a task on the networking task source. A response has what the steps behind it ask for:
+its status, its headers, its URL, and its body, which comes with it as a whole. What nobody answers is a network error. -/
+def fetch : Alg := optionalBehind 1 <| operation n%"Fetch" [n%"request", n%"processRequestBodyChunkLength", n%"processRequestEndOfBody", n%"processEarlyHintsResponse", n%"processResponse", n%"processResponseEndOfBody", n%"processResponseConsumeBody"] [
+  .let_ 1 n%"global" (.call n%"GlobalObjectOf" [request n%"client"]),
+  .let_ 2 n%"tainting" (.call n%"Page.TaintARequest" [var n%"request"]),
+  .let_ 3 n%"takes" (steps [n%"answer"] [n%"request", n%"global", n%"processResponse", n%"processResponseConsumeBody"] [
+    .perform 1 (.call n%"QueueAGlobalTask" [source n%"networking task source", var n%"global",
+      steps [] [n%"request", n%"answer", n%"processResponse", n%"processResponseConsumeBody"] [
+        .perform 1 (.call n%"Page.TakeTheAnswer" [var n%"request", var n%"answer", var n%"processResponse", var n%"processResponseConsumeBody"]), .return_ 2 unused]]), .return_ 2 unused]),
+  .if_ 4 (.is (var n%"tainting") networkError)
+    [.perform 0x0401 (.apply (var n%"takes") [networkError])]
+    [.set 0x0402 (request n%"response tainting") (var n%"tainting"),
+      .if_ 0x0403 (.is (.call n%"IsAnHTTPSScheme" [.field (.call n%"CurrentURL" [var n%"request"]) n%"scheme"]) yes)
+        [.perform 0x040301 (.call n%"WaitForAnAnswer" [request n%"method", .call n%"URLSerializer" [.call n%"CurrentURL" [var n%"request"], yes], var n%"takes"])]
+        [.perform 0x040302 (.apply (var n%"takes") [noNetwork])]],
+  .return_ 5 (.call n%"a new fetch controller" [.record n%"Record" [] []])]
+
+/-- What becomes of an answer of the network on its way through HTTP fetch (§4.4), in step 4 and in steps 5 and 6: the checks of who may have it, and a redirect, which nobody follows yet. -/
+def checkAnAnswer : Alg := operation n%"Page.CheckAnAnswer" [n%"request", n%"response"] [
+  .if_ 1 (.and [.is (request n%"response tainting") (text u%"cors"), .is (.call n%"CORSCheck" [var n%"request", var n%"response"]) (source n%"failure")]) [.return_ 0x0101 (.call n%"ANetworkError" [])] [],
+  .if_ 2 (.and [.is (request n%"response tainting") (text u%"opaque"),
+    .is (.call n%"CrossOriginResourcePolicyCheck" [request n%"origin", request n%"client", request n%"destination", var n%"response"]) (source n%"blocked")]) [.return_ 0x0201 (.call n%"ANetworkError" [])] [],
+  .if_ 3 (.is (.call n%"IsARedirectStatus" [.field (var n%"response") n%"status"]) yes) [
+    .if_ 0x0301 (.is (request n%"redirect mode") (text u%"error")) [.return_ 0x030101 (.call n%"ANetworkError" [])] [],
+    .if_ 0x0302 (.is (request n%"redirect mode") (text u%"manual")) [.return_ 0x030201 (.call n%"AnOpaqueRedirectFilteredResponse" [var n%"response"])] [],
+    .if_ 0x0303 (.is (.call n%"LocationURL" [var n%"response", null]) null) [] [.perform 0x030301 (.call n%"Page.ARedirect" [])]] [],
+  .return_ 4 (var n%"response")]
+
+/-- Main fetch (§4.1), step 14: who asked gets a view of the response. -/
+def filterAResponse : Alg := operation n%"Page.FilterAResponse" [n%"request", n%"response"] [
+  .if_ 1 (.or [.is (.call n%"IsANetworkError" [var n%"response"]) yes, .is (.call n%"IsAFilteredResponse" [var n%"response"]) yes]) [.return_ 0x0101 (var n%"response")] [],
+  .if_ 2 (.is (request n%"response tainting") (text u%"basic")) [.return_ 0x0201 (.call n%"ABasicFilteredResponse" [var n%"response"])] [],
+  .if_ 3 (.is (request n%"response tainting") (text u%"opaque")) [.return_ 0x0301 (.call n%"AnOpaqueFilteredResponse" [var n%"response"])] [],
+  .let_ 4 n%"names" (.call n%"ExtractHeaderListValues" [bytes u%"Access-Control-Expose-Headers", .field (var n%"response") n%"header list"]),
+  .if_ 5 (.and [.not (.is (request n%"credentials mode") (text u%"include")), .isA (var n%"names") (.kind .list), .is (.call n%"IsAnItemOf" [bytes u%"*", var n%"names"]) yes])
+    [.set 0x0501 (.field (var n%"response") n%"CORS-exposed header-name list") (.call n%"CreateASet" [.call n%"NamesOfTheHeaders" [.field (var n%"response") n%"header list"]])]
+    [.if_ 0x0502 (.isOneOf (var n%"names") [null, source n%"failure"]) [] [.set 0x050201 (.field (var n%"response") n%"CORS-exposed header-name list") (var n%"names")]],
+  .return_ 6 (.call n%"ACORSFilteredResponse" [var n%"response"])]
+
+/-- Main fetch (§4.1), step 20: a response whose type its destination doesn't take becomes a network error. -/
+def refuseATypeOfAResponse : Alg := operation n%"Page.RefuseATypeOfAResponse" [n%"request", n%"response"] [
+  .if_ 1 (.and [.is (.call n%"IsANetworkError" [var n%"response"]) no, .or [.is (.call n%"ShouldResponseToRequestBeBlockedDueToItsMIMEType" [.call n%"InternalResponse" [var n%"response"], var n%"request"]) (source n%"blocked"),
+    .is (.call n%"ShouldResponseToRequestBeBlockedDueToNosniff" [.call n%"InternalResponse" [var n%"response"], var n%"request"]) (source n%"blocked")]]) [.return_ 0x0101 (.call n%"ANetworkError" [])] [],
+  .return_ 2 (var n%"response")]
+
+/-- Main fetch (§4.1) from step 13 on, and fetch response handover: whoever asked is told of the response. -/
+def takeTheAnswer : Alg := operation n%"Page.TakeTheAnswer" [n%"request", n%"answer", n%"processResponse", n%"processResponseConsumeBody"] [
+  .let_ 1 n%"response" (.call n%"ANetworkError" []),
+  .let_ 2 n%"body" null,
+  .if_ 3 (.is (var n%"answer") networkError) [] [
+    .if_ 0x0301 (.is (var n%"answer") noNetwork)
+      [.set 0x030101 (var n%"response") (.mustBeNormal (.call n%"SchemeFetch" [.call n%"a new fetch params" [.record n%"Record" [n%"request"] [var n%"request"]]])),
+        -- Of an address that needs no network, the source of the body is its bytes.
+        .if_ 0x030102 (.is (.field (var n%"response") n%"body") null) [] [.set 0x03010201 (var n%"body") (.field (.field (var n%"response") n%"body") n%"source")],
+        .if_ 0x030103 (.is (.call n%"IsANetworkError" [var n%"response"]) yes) [] [.set 0x03010301 (.field (var n%"response") n%"URL list") (.prim .copy [request n%"URL list"])]]
+      [.set 0x030104 (var n%"response") (.call n%"a new response" [.record n%"Record" [n%"status", n%"status message", n%"header list", n%"URL list"]
+          [.field (var n%"answer") n%"status", .field (var n%"answer") n%"status message", .field (var n%"answer") n%"headers", .prim .copy [request n%"URL list"]]]),
+        .set 0x030105 (var n%"body") (.field (var n%"answer") n%"body"),
+        .set 0x030106 (var n%"response") (.call n%"Page.CheckAnAnswer" [var n%"request", var n%"response"])],
+    .set 0x0302 (var n%"response") (.call n%"Page.FilterAResponse" [var n%"request", var n%"response"]),
+    .set 0x0303 (var n%"response") (.call n%"Page.RefuseATypeOfAResponse" [var n%"request", var n%"response"]),
+    -- Step 22: what answers a request with `HEAD` has no body, and neither has one with a null body status.
+    .if_ 0x0304 (.or [.is (.call n%"IsANetworkError" [var n%"response"]) yes, .isOneOf (request n%"method") [bytes u%"HEAD", bytes u%"CONNECT"],
+        .is (.call n%"IsANullBodyStatus" [.field (.call n%"InternalResponse" [var n%"response"]) n%"status"]) yes])
+      [.set 0x030401 (var n%"body") null, .if_ 0x030402 (.is (.call n%"IsANetworkError" [var n%"response"]) yes) [] [.set 0x03040201 (.field (.call n%"InternalResponse" [var n%"response"]) n%"body") null]]
+      [.if_ 0x030403 (.is (request n%"integrity metadata") (text u%"")) [] [.perform 0x03040301 (.call n%"Page.IntegrityOfAResponse" [])],
+        -- Who asks for the body alone gets its bytes; the steps of `fetch()` read it from a stream.
+        .if_ 0x030404 (.or [.isPresent (var n%"processResponseConsumeBody"), .not (.is (.field (.call n%"InternalResponse" [var n%"response"]) n%"body") null)]) []
+          [.set 0x03040401 (.field (.call n%"InternalResponse" [var n%"response"]) n%"body") (.call n%"ByteSequenceAsABody" [var n%"body"])]]],
+  .if_ 4 (.isPresent (var n%"processResponse")) [.if_ 0x0401 (.is (var n%"processResponse") null) [] [.perform 0x040101 (.apply (var n%"processResponse") [var n%"response"])]] [],
+  .if_ 5 (.isPresent (var n%"processResponseConsumeBody")) [.if_ 0x0501 (.is (var n%"processResponseConsumeBody") null) [] [.perform 0x050101 (.apply (var n%"processResponseConsumeBody") [var n%"response", var n%"body"])]] [],
+  .return_ 6 unused]
 
 /-! ## Opening a page -/
 
@@ -135,7 +217,7 @@ def eachTime : Alg := operation n%"OnceForEachText" [n%"name", n%"text", n%"step
 def allRules : Alg := operation n%"TheRulesThatCanApplyTo" [n%"element", n%"sheet"] [.return_ 1 (.field (var n%"sheet") n%"rules")]
 
 /-- What it has besides: the steps above, and what of its host nobody else names. -/
-def besideTheTexts : List Alg := [printAll, takeTheAnswer, openAPage, theTreeOfThePage, readTheStyleSheets, theSizeOfTheWindow, theTopLevelTraversable, noFocus, moduleRequestsEqual, atomic n%"WaitForAnAnswer" [n%"method", n%"url", n%"steps"]]
+def besideTheTexts : List Alg := [printAll, taintARequest, checkAnAnswer, filterAResponse, refuseATypeOfAResponse, takeTheAnswer, openAPage, theTreeOfThePage, readTheStyleSheets, theSizeOfTheWindow, theTopLevelTraversable, noFocus, moduleRequestsEqual, atomic n%"WaitForAnAnswer" [n%"method", n%"url", n%"steps"]]
 
 /-- The language of a page: ES2026 with the texts that came after it, as browsers have it. WebAssembly's modules in a graph are written for it: they ask for the source of a module (Source Phase Imports) and for a namespace whose module runs later
 (Deferred Imports Evaluation). -/

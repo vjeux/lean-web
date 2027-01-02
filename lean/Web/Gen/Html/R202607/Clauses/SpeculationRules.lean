@@ -1124,7 +1124,9 @@ def «ProcessTheSpeculationRulesHeader» : Alg :=
                     0x65,
                     0x73]),
               .lit (.string u%"list"),
-              .field (.var n%"response") n%"header list"]),
+              .field
+                (.call n%"TheResponseThatHas" [.var n%"response", .lit (.string u%"header list")])
+                n%"header list"]),
         .if_ 0x02 (.is (.var n%"parsedList") (.lit .null))
           [.return_ 0x0200 (.lit (.enum n%"unused"))] [],
         .forEach 0x03 n%"item" (.var n%"parsedList")
@@ -1174,15 +1176,24 @@ def «ProcessTheSpeculationRulesHeader» : Alg :=
                                           .if_ 0x0304020202
                                             (.is
                                               (.call n%"IsAnOKStatus"
-                                                [.field (.var n%"response") n%"status"])
-                                              (.lit (.bool false)))
+                                                [
+                                                  .field
+                                                    (.call n%"TheResponseThatHas"
+                                                      [.var n%"response", .lit (.string u%"status")])
+                                                    n%"status"]) (.lit (.bool false)))
                                             [.return_ 0x030402020200 (.lit (.enum n%"unused"))] [],
                                           .if_ 0x0304020203
                                             (.is
                                               (.call n%"HasTheEssence"
                                                 [
                                                   .call n%"ExtractAMIMEType"
-                                                    [.field (.var n%"response") n%"header list"],
+                                                    [
+                                                      .field
+                                                        (.call n%"TheResponseThatHas"
+                                                          [
+                                                            .var n%"response",
+                                                            .lit (.string u%"header list")])
+                                                        n%"header list"],
                                                   .lit
                                                     (.string u%"application/speculationrules+json")])
                                               (.lit (.bool false)))
@@ -1194,7 +1205,7 @@ def «ProcessTheSpeculationRulesHeader» : Alg :=
                                               [
                                                 .var n%"bodyText",
                                                 .var n%"document",
-                                                .field (.var n%"response") n%"URL"]),
+                                                .call n%"URLOfAResponse" [.var n%"response"]]),
                                           .if_ 0x0304020205
                                             (.isA (.var n%"ruleSet") (.completion .throw_ .any))
                                             [.return_ 0x030402020500 (.lit (.enum n%"unused"))] [],

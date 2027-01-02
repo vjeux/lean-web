@@ -163,7 +163,7 @@ helper processingURL-parsing: the characters of a file of XML: by its byte order
 helper processingURL-parsing: the MIME type
 
   operation TheMIMETypeOf(response)
-    return ExtractAMIMEType(response.[[header list]])
+    return ExtractAMIMEType(TheResponseThatHas(response, "header list").[[header list]])
 
 helper ForeignNamespaces: elements … not defined in this specification
 

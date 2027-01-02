@@ -11,12 +11,12 @@ clause compile-a-potential-webassembly-response: To compile a potential WebAssem
     perform ? ReactInEitherCase(source, closure())
       if WasFulfilled(source) is true then let unwrappedSource = ? ValueOfTheFulfilledPromise(source) and then
         let response = unwrappedSource.[[response]]
-        let mimeType = GetAHeader(`Content-Type`, response.[[header list]])
+        let mimeType = GetAHeader(`Content-Type`, TheResponseThatHas(response, "header list").[[header list]])
         if mimeType is null then perform Reject(returnValue, #newError(~TypeError~)); return ~unused~
         set mimeType = WithoutLeadingAndTrailingBytes(mimeType, « 0x09, 0x20 »)
         if IsAByteCaseInsensitiveMatch(mimeType, `application/wasm`) is false then perform Reject(returnValue, #newError(~TypeError~)); return ~unused~
         if IsCORSSameOrigin(response) is false then perform Reject(returnValue, #newError(~TypeError~)); return ~unused~
-        if IsAnOKStatus(response.[[status]]) is false then perform Reject(returnValue, #newError(~TypeError~)); return ~unused~
+        if IsAnOKStatus(TheResponseThatHas(response, "status").[[status]]) is false then perform Reject(returnValue, #newError(~TypeError~)); return ~unused~
         let bodyPromise = ? algorithm "Body.arrayBuffer".(unwrappedSource)
         perform ? ReactInEitherCase(bodyPromise, closure())
           if WasFulfilled(bodyPromise) is true then let bodyArrayBuffer = ? ValueOfTheFulfilledPromise(bodyPromise) and then

@@ -1233,6 +1233,8 @@ new PointerEvent('pointerdown', { pointerId: 2 }).pointerId
 # The `style` of an element, its declarations and the attribute behind them (CSSOM §6.6, §7.1), and `CSS.escape()` (§8.1).
 
 # styles
+(() => { const d = document.createElement('div'); return ['--a\\;b', '--\\\\', '--\\61 b', '--\\30 ', '--a\\ b', '--\\0 x', '--é', '--1', '---', '--\\-a', '--a\\:b', '--\\1F600 '].map((name) => { d.style = name + ': x'; const a = d.style[0], b = d.style.cssText; d.style = b; return d.style.length === 1 && d.style[0] === a && b; }).join(' '); })()
+  "--a\\;b: x; --\\\\: x; --ab: x; --0: x; --a\\ b: x; --�x: x; --é: x; --1: x; ---: x; ---a: x; --a\\:b: x; --😀: x;"
 (() => { const s = document.createElement('div').style; s.color = 'red'; return s.cssText + '|' + s.length + '|' + s[0] + '|' + s.color; })()
   "color: red;|1|color|red"
 (() => { const e = document.createElement('div'); e.style.width = '1px'; return e.outerHTML; })()

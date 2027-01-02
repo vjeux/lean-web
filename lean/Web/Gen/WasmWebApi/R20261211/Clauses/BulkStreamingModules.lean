@@ -72,7 +72,10 @@ def «CompileAPotentialWebAssemblyResponse» : Alg :=
                                     0x79,
                                     0x70,
                                     0x65]),
-                              .field (.var n%"response") n%"header list"]),
+                              .field
+                                (.call n%"TheResponseThatHas"
+                                  [.var n%"response", .lit (.string u%"header list")])
+                                n%"header list"]),
                         .if_ 0x020103 (.is (.var n%"mimeType") (.lit .null))
                           [
                             .perform 0x02010300
@@ -119,7 +122,12 @@ def «CompileAPotentialWebAssemblyResponse» : Alg :=
                                 [.var n%"returnValue", .prim .newError [.lit (.enum n%"TypeError")]]),
                             .return_ 0x02010600 (.lit (.enum n%"unused"))] [],
                         .if_ 0x020107
-                          (.is (.call n%"IsAnOKStatus" [.field (.var n%"response") n%"status"])
+                          (.is
+                            (.call n%"IsAnOKStatus"
+                              [
+                                .field
+                                  (.call n%"TheResponseThatHas"
+                                    [.var n%"response", .lit (.string u%"status")]) n%"status"])
                             (.lit (.bool false)))
                           [
                             .perform 0x02010700

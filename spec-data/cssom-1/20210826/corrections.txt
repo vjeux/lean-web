@@ -1,0 +1,8 @@
+# What is generated differently from how CSSOM 1 writes it (spec 010 FR7). Each has a page in docs/spec-issues/ and an entry in DIFFERENCES.md. The transcription itself says what the text says.
+
+correction names-of-custom-properties
+  in serialize-a-css-declaration SerializeACSSDeclaration
+  step 2
+    set s = Appended(s, property)
+  becomes
+    if StartsWith(property, "--") is true then set s = Appended(s, SerializeAnIdentifier(property)) else set s = Appended(s, property)

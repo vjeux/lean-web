@@ -1689,6 +1689,8 @@ What the browsers do otherwise than the standards of `external.toml`, or than ea
 | – | Whether a `BroadcastChannel` is closed is asked before the message is serialized (HTML §9.5, `postMessage`, step 2), so a getter in it that closes the channel holds nothing up | nothing comes | as the text says | as the text says | |
 | – | The response to a `HEAD`, and one with the status 204, 205 or 304, has a null body (Fetch §4.1), as WPT asserts | `body` is a stream | *null* after `HEAD`, else a stream | `body` is a stream | |
 | – | `ReadableStream.from` makes a stream of what can be iterated (Streams §4.2.4) | has no such method | as the text says | as the text says | |
+| – | A request and a response have `textStream()`, the text of a body in UTF-8 as a stream of strings (Fetch §5.3) | as the text says | has no such method | the same | |
+| – | A `ReadableStream` can be the body of a request (Fetch §5.4) | as the text says | takes its String, `[object ReadableStream]` | as the text says | |
 | – | A map or a set is copied before its keys and values are serialized (HTML §2.7.3, step 26.1), so a getter in one of them that changes the map changes nothing in the clone | as the text says | as the text says | copies what comes behind the getter later | |
 | – | `ImageData` has `data` as an attribute of its interface (HTML §4.12.5.1.16) | has an own property `data` of each object, in a clone too | as the text says | as the text says | |
 | – | The result of a read is a dictionary, and its members become properties in the order of their names, `done` before `value` (Streams §4.3, Web IDL §3.2.17) | as the text says | as the text says | `value` first | |

@@ -1,0 +1,3 @@
+skip: unsupported: CreateAConstructedCSSStyleSheet
+pass comes before the module
+skip waits for it, too: unsupported: CreateAConstructedCSSStyleSheet

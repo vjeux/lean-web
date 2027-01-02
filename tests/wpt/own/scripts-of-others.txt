@@ -1,0 +1,10 @@
+pass
+pass its own origin
+pass another one
+pass and nobody hears where the error was
+pass another one that allows it
+pass another one that doesn't
+pass the type of an image
+pass the type of a table
+pass the type of a text, and no guess
+pass bytes in the address

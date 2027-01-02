@@ -358,9 +358,11 @@ def turn (S : Setting R) (size : Nat) (live : Live S) : Next × Live S :=
     | some (alg, args) => match unanswered page, Web.need alg args config.store with
       -- Between two turns of the event loop, and not in the middle of a script that asks for the time.
       | wanted@(_ :: _), .work => (.wants wanted.eraseDups, live)
-      | _, need => match Page.first page live.drawn need with
-        | some choice => (.goesOn, { live with drawn := live.drawn + 1, choices := [choice] })
-        | none => (.over (some "a choice that nobody makes"), live)
+      | _, need => match Page.first page live.drawn need, need with
+        | some choice, _ => (.goesOn, { live with drawn := live.drawn + 1, choices := [choice] })
+        -- Steps that spin the event loop, such as the parser at its end, wait for what would have come of work that stopped: the last of it says why.
+        | none, .work => (.over (some (match live.stops with | (why, _) :: _ => why | [] => "the event loop spins, and nothing will come")), live)
+        | none, _ => (.over (some "a choice that nobody makes"), live)
     | none => (.over (some "a choice that nobody makes"), live)
 
 /-- Let go of what the page can't reach any more (`Run.LettingGo`), and how much there was to look at. The marks have states of their own. -/

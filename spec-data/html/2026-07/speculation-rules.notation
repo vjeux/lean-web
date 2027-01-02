@@ -481,7 +481,7 @@ clause dr-predicate-matches: A document rule predicate _predicate_ matches an `a
 clause process-the-speculation-rules-header: To process the ``Speculation-Rules`` header given a `Document` _document_ and a response _response_:
 
   operation ProcessTheSpeculationRulesHeader(document, response)
-    let parsedList = GetAStructuredFieldValue(`Speculation-Rules`, "list", response.[[header list]])
+    let parsedList = GetAStructuredFieldValue(`Speculation-Rules`, "list", TheResponseThatHas(response, "header list").[[header list]])
     if parsedList is null then return ~unused~
     for each item in parsedList
       if item is not a String then continue
@@ -493,10 +493,10 @@ clause process-the-speculation-rules-header: To process the ``Speculation-Rules`
           let request = new request { [[URL]]: url, [[destination]]: "speculationrules", [[mode]]: "cors" }
           perform Fetch(request, null, null, null, null, null, closure(response, bodyBytes))
             if bodyBytes is one of (null, ~failure~) then return ~unused~
-            if IsAnOKStatus(response.[[status]]) is false then return ~unused~
-            if HasTheEssence(ExtractAMIMEType(response.[[header list]]), "application/speculationrules+json") is false then return ~unused~
+            if IsAnOKStatus(TheResponseThatHas(response, "status").[[status]]) is false then return ~unused~
+            if HasTheEssence(ExtractAMIMEType(TheResponseThatHas(response, "header list").[[header list]]), "application/speculationrules+json") is false then return ~unused~
             let bodyText = UTF8Decode(bodyBytes)
-            let ruleSet = ParseASpeculationRuleSetString(bodyText, document, response.[[URL]]); if ruleSet is a throw then return ~unused~
+            let ruleSet = ParseASpeculationRuleSetString(bodyText, document, URLOfAResponse(response)); if ruleSet is a throw then return ~unused~
             #append(ruleSet.[[Value]], document.[[speculation rule sets]])
             perform ConsiderSpeculativeLoads(document)
 

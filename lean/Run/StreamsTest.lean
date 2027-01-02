@@ -195,11 +195,24 @@ def rejections_wait_to_be_told (R : Ready) : Bool :=
   tasks "new ReadableStream({ start(c) { c.error('E'); } }).getReader().read();" matches .ok [n%"DOM manipulation task source"] &&
     tasks "const p = Promise.reject(1); Promise.resolve().then(() => p.catch(() => {}));" matches .ok []
 
+/-- spec 020 FR1, spec 002 FR7 (Fetch §5.3, §5.4; docs/spec-issues/fetch-slips.md): a request that is made of another one takes its body through a proxy, and the first one's is used then, unless it is given a body of its own;
+`textStream()` gives the text of a body in UTF-8. Chromium, Firefox and WebKit note the same of requests, but Firefox takes no stream for a body; `textStream()` is in Chromium alone. -/
+def bodies_go_through_others (R : Ready) : Bool := notesInTheEnd R "(async () => {
+  const first = new Request('http://a/', { method: 'POST', body: 'abc' }), second = new Request(first, { headers: { a: 'b' } }); note(first.bodyUsed, second.bodyUsed, await second.text(), second.bodyUsed, second.headers.get('content-type') === null);
+  const stream = new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode('é')); c.close(); } }), third = new Request('http://a/', { method: 'POST', body: stream, duplex: 'half' }), fourth = new Request(third);
+  note(third.bodyUsed, await fourth.text()); try { new Request(first); note('fine'); } catch (e) { note(e.name); }
+  const fifth = new Request('http://a/', { method: 'POST', body: 'x' }); new Request(fifth, { body: 'y' }); note(fifth.bodyUsed);
+  const read = async (r) => { const reader = r.textStream().getReader(), all = []; for (;;) { const { done, value } = await reader.read(); if (done) return all.join('|'); all.push(value); } };
+  note(await read(new Response('aé')), await read(new Response(new Uint8Array([0xEF, 0xBB, 0xBF, 97, 255]))) === 'a\\uFFFD', '[' + await read(new Response()) + ']');
+  const r = new Response('a'); await r.text(); try { r.textStream(); } catch (e) { note(e.name); } })();"
+  "true false abc true true, true é, TypeError, false, aé true [], TypeError"
+
 /-- What has to be so of programs with streams, each by its name (`InterfacesTest.all`). -/
 def all : List (String × (Ready → Bool)) :=
   [("a_stream_is_read_to_its_end", a_stream_is_read_to_its_end), ("pipes_and_transforms", pipes_and_transforms), ("a_pipe_is_aborted", a_pipe_is_aborted), ("a_stream_is_iterated", a_stream_is_iterated),
     ("byte_streams_are_filled_and_read", byte_streams_are_filled_and_read), ("a_stream_is_teed", a_stream_is_teed), ("a_writer_writes", a_writer_writes),
     ("steps_of_microtasks_have_a_realm", steps_of_microtasks_have_a_realm), ("a_handler_gives_a_promise", a_handler_gives_a_promise), ("a_body_has_its_bytes", a_body_has_its_bytes), ("what_nobody_gives_is_undefined", what_nobody_gives_is_undefined),
-    ("what_a_stream_makes_is_of_its_realm", what_a_stream_makes_is_of_its_realm), ("rejections_wait_to_be_told", rejections_wait_to_be_told), ("a_body_that_is_a_stream", a_body_that_is_a_stream)]
+    ("what_a_stream_makes_is_of_its_realm", what_a_stream_makes_is_of_its_realm), ("rejections_wait_to_be_told", rejections_wait_to_be_told), ("a_body_that_is_a_stream", a_body_that_is_a_stream),
+    ("bodies_go_through_others", bodies_go_through_others)]
 
 end Run.StreamsTest

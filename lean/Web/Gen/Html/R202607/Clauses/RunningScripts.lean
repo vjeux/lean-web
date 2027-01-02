@@ -56,10 +56,8 @@ def «RunAClassicScript» : Alg :=
                     [.call n%"NewDOMException" [.lit (.string u%"NetworkError")]])]
               [
                 .perform 0x080301
-                  (.call n%"ReportAnException"
-                    [
-                      .field (.var n%"evaluationStatus") n%"Value",
-                      .call n%"GlobalObjectOf" [.field (.var n%"script") n%"settings object"]]),
+                  (.call n%"ReportTheExceptionOfAClassicScript"
+                    [.var n%"script", .field (.var n%"evaluationStatus") n%"Value"]),
                 .perform 0x080302 (.call n%"CleanUpAfterRunningScript" [.var n%"settings"]),
                 .return_ 0x080303 (.var n%"evaluationStatus")]] [],
         .perform 0x09 (.call n%"CleanUpAfterRunningScript" [.var n%"settings"]),
@@ -346,7 +344,30 @@ def «TheScriptThatThrew» : Alg :=
   { id := n%"TheScriptThatThrew",
     clause := n%"report-an-exception#3",
     quantities := true,
-    body := .steps [.return_ 0x01 (.call n%"TheRunningScript" [])] }
+    body := .steps
+      [
+        .let_ 0x01 n%"eventLoop" (.field (.prim .agentRecord []) n%"event loop"),
+        .let_ 0x02 n%"script" (.field (.var n%"eventLoop") n%"script whose exception is told"),
+        .set 0x03 (.field (.var n%"eventLoop") n%"script whose exception is told") (.lit .null),
+        .if_ 0x04 (.not (.is (.var n%"script") (.lit .null))) [.return_ 0x0400 (.var n%"script")] [],
+        .return_ 0x05 (.call n%"TheRunningScript" [])] }
+
+def «ReportTheExceptionOfAClassicScript» : Alg :=
+  { id := n%"ReportTheExceptionOfAClassicScript",
+    clause := n%"run-a-classic-script",
+    params := [{ name := n%"script" }, { name := n%"exception" }],
+    quantities := true,
+    body := .steps
+      [
+        .set 0x01
+          (.field (.field (.prim .agentRecord []) n%"event loop") n%"script whose exception is told")
+          (.var n%"script"),
+        .perform 0x02
+          (.call n%"ReportAnException"
+            [
+              .var n%"exception",
+              .call n%"GlobalObjectOf" [.field (.var n%"script") n%"settings object"]]),
+        .return_ 0x03 (.lit (.enum n%"unused"))] }
 
 def «FireAnErrorEvent» : Alg :=
   { id := n%"FireAnErrorEvent",

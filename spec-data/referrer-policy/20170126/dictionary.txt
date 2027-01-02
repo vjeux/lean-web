@@ -15,7 +15,7 @@ for each $d in $b do if IsAReferrerPolicy($a) is true and $a is not "" then set 
   For each $a in $b, if _$d_ is a ⟦referrer policy⟧(#referrer-policy) and _$d_ is not the empty string, then set $c to _$d_.
 let $b = $a
   Let _$b_ be $a.
-let $b = TheTokensOfAReferrerPolicyHeader($a.[[header list]])
+let $b = TheTokensOfAReferrerPolicyHeader(TheResponseThatHas($a, "header list").[[header list]])
   Let _$b_ be the result of ⟦parsing⟧(fetch#concept-header-parse) ``Referrer-Policy`` in $a's ⟦header list⟧(fetch#concept-response-header-list).
 return $a
   Return $a.

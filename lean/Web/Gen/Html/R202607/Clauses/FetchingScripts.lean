@@ -232,8 +232,11 @@ def «HasNoBodyToRead» : Alg :=
         .if_ 0x01 (.isOneOf (.var n%"bodyBytes") [.lit .null, .lit (.enum n%"failure")])
           [.return_ 0x0100 (.lit (.bool true))] [],
         .if_ 0x02
-          (.is (.call n%"IsAnOKStatus" [.field (.var n%"response") n%"status"]) (.lit (.bool false)))
-          [.return_ 0x0200 (.lit (.bool true))] [],
+          (.is
+            (.call n%"IsAnOKStatus"
+              [
+                .field (.call n%"TheResponseThatHas" [.var n%"response", .lit (.string u%"status")])
+                  n%"status"]) (.lit (.bool false))) [.return_ 0x0200 (.lit (.bool true))] [],
         .return_ 0x03 (.lit (.bool false))] }
 
 def «FetchAClassicScript» : Alg :=
@@ -268,6 +271,7 @@ def «FetchAClassicScript» : Alg :=
               .closure false [{ name := n%"response" }, { name := n%"bodyBytes" }]
                 [n%"encoding", n%"onComplete", n%"options", n%"settingsObject", n%"url"]
                 [
+                  .let_ 0x0501 n%"asFetched" (.var n%"response"),
                   .set 0x0501 (.var n%"response") (.call n%"UnsafeResponse" [.var n%"response"]),
                   .if_ 0x0502
                     (.is (.call n%"HasNoBodyToRead" [.var n%"response", .var n%"bodyBytes"])
@@ -276,7 +280,11 @@ def «FetchAClassicScript» : Alg :=
                       .perform 0x050200 (.apply (.var n%"onComplete") [.lit .null]),
                       .return_ 0x050200 (.lit (.enum n%"unused"))] [],
                   .let_ 0x0503 n%"potentialMIMETypeForEncoding"
-                    (.call n%"ExtractAMIMEType" [.field (.var n%"response") n%"header list"]),
+                    (.call n%"ExtractAMIMEType"
+                      [
+                        .field
+                          (.call n%"TheResponseThatHas"
+                            [.var n%"response", .lit (.string u%"header list")]) n%"header list"]),
                   .set 0x0504 (.field (.var n%"encoding") n%"value")
                     (.call n%"LegacyExtractAnEncoding"
                       [.var n%"potentialMIMETypeForEncoding", .field (.var n%"encoding") n%"value"]),
@@ -284,7 +292,7 @@ def «FetchAClassicScript» : Alg :=
                     (.call n%"DecodeInEncoding"
                       [.var n%"bodyBytes", .field (.var n%"encoding") n%"value"]),
                   .if_ 0x0506
-                    (.is (.call n%"IsCORSCrossOrigin" [.var n%"response"]) (.lit (.bool true)))
+                    (.is (.call n%"IsCORSCrossOrigin" [.var n%"asFetched"]) (.lit (.bool true)))
                     [.let_ 0x050600 n%"mutedErrors" (.lit (.bool true))]
                     [.let_ 0x050600 n%"mutedErrors" (.lit (.bool false))],
                   .let_ 0x0507 n%"script"
@@ -344,6 +352,7 @@ def «FetchAClassicWorkerScript» : Alg :=
               .closure false [{ name := n%"response" }, { name := n%"bodyBytes" }]
                 [n%"onComplete", n%"settingsObject"]
                 [
+                  .let_ 0x0201 n%"asFetched" (.var n%"response"),
                   .set 0x0201 (.var n%"response") (.call n%"UnsafeResponse" [.var n%"response"]),
                   .if_ 0x0202
                     (.is (.call n%"HasNoBodyToRead" [.var n%"response", .var n%"bodyBytes"])
@@ -362,7 +371,11 @@ def «FetchAClassicWorkerScript» : Alg :=
                           (.call n%"IsAJavaScriptMIMEType"
                             [
                               .call n%"ExtractAMIMEType"
-                                [.field (.var n%"response") n%"header list"]]) (.lit (.bool false))])
+                                [
+                                  .field
+                                    (.call n%"TheResponseThatHas"
+                                      [.var n%"response", .lit (.string u%"header list")])
+                                    n%"header list"]]) (.lit (.bool false))])
                     [
                       .perform 0x020300 (.apply (.var n%"onComplete") [.lit .null]),
                       .return_ 0x020300 (.lit (.enum n%"unused"))] [],
@@ -431,6 +444,7 @@ def «FetchAClassicWorkerImportedScript» : Alg :=
                   .if_ 0x0500 (.not (.is (.field (.var n%"response") n%"value") (.lit .null)))
                     [.return_ 0x050000 (.lit (.bool true))] [.return_ 0x050000 (.lit (.bool false))],
                   .return_ 0x0500 (.lit (.enum n%"unused"))]]),
+        .let_ 0x06 n%"asFetched" (.field (.var n%"response") n%"value"),
         .set 0x06 (.field (.var n%"response") n%"value")
           (.call n%"UnsafeResponse" [.field (.var n%"response") n%"value"]),
         .if_ 0x07
@@ -444,16 +458,18 @@ def «FetchAClassicWorkerImportedScript» : Alg :=
                 (.call n%"IsAJavaScriptMIMEType"
                   [
                     .call n%"ExtractAMIMEType"
-                      [.field (.field (.var n%"response") n%"value") n%"header list"]])
-                (.lit (.bool false))])
+                      [
+                        .field
+                          (.call n%"TheResponseThatHas"
+                            [.field (.var n%"response") n%"value", .lit (.string u%"header list")])
+                          n%"header list"]]) (.lit (.bool false))])
           [
             .return_ 0x0700
               (.call n%"ThrowCompletion"
                 [.call n%"NewDOMException" [.lit (.string u%"NetworkError")]])] [],
         .let_ 0x08 n%"sourceText" (.call n%"UTF8Decode" [.field (.var n%"bodyBytes") n%"value"]),
-        .if_ 0x09
-          (.is (.call n%"IsCORSCrossOrigin" [.field (.var n%"response") n%"value"])
-            (.lit (.bool true))) [.let_ 0x0900 n%"mutedErrors" (.lit (.bool true))]
+        .if_ 0x09 (.is (.call n%"IsCORSCrossOrigin" [.var n%"asFetched"]) (.lit (.bool true)))
+          [.let_ 0x0900 n%"mutedErrors" (.lit (.bool true))]
           [.let_ 0x0900 n%"mutedErrors" (.lit (.bool false))],
         .let_ 0x0A n%"script"
           (.call n%"CreateAClassicScript"
@@ -1061,7 +1077,11 @@ def «FetchASingleModuleScript» : Alg :=
                         [.perform 0x0D010301 (.apply (.var n%"callback") [.lit .null])],
                       .return_ 0x0D0104 (.lit (.enum n%"unused"))] [],
                   .let_ 0x0D02 n%"mimeType"
-                    (.call n%"ExtractAMIMEType" [.field (.var n%"response") n%"header list"]),
+                    (.call n%"ExtractAMIMEType"
+                      [
+                        .field
+                          (.call n%"TheResponseThatHas"
+                            [.var n%"response", .lit (.string u%"header list")]) n%"header list"]),
                   .let_ 0x0D03 n%"moduleScript" (.lit .null),
                   .let_ 0x0D04 n%"referrerPolicy"
                     (.call n%"ParseAReferrerPolicyFromAReferrerPolicyHeader" [.var n%"response"]),
@@ -1441,7 +1461,7 @@ def «CreateATextModuleScript» : Alg :=
         .set 0x03 (.field (.var n%"script") n%"fetch options") (.lit .null),
         .set 0x04 (.field (.var n%"script") n%"parse error") (.lit .null),
         .set 0x04 (.field (.var n%"script") n%"error to rethrow") (.lit .null),
-        .let_ 0x05 n%"result" (.call n%"CreateTextModule" [.var n%"text"]),
+        .let_ 0x05 n%"result" (.mustBeNormal (.call n%"CreateTextModule" [.var n%"text"])),
         .set 0x06 (.field (.var n%"script") n%"record") (.var n%"result"),
         .return_ 0x07 (.var n%"script")] }
 

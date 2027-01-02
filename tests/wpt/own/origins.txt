@@ -1,0 +1,24 @@
+pass
+pass its own origin
+pass another one without a header
+pass another one that allows it
+pass another one that allows it and its header
+pass another one that names another origin
+pass no-cors
+pass no-cors at its own origin
+pass no-cors where nobody is
+pass no-cors where the file is for its own origin
+pass same-origin
+pass no-cors, with redirects by hand
+pass a port that is blocked
+pass a port that is blocked, no-cors
+pass bytes in the address
+pass bytes in the address, same-origin
+pass an address without bytes in it
+pass no address of the network
+pass the type of bytes in the address
+pass an answer to HEAD has no body
+skip one that the other origin is asked about first: unsupported: Page.ACORSPreflightFetch
+skip a redirect that is followed: unsupported: Page.ARedirect
+skip a file with a hash of its bytes: unsupported: Page.IntegrityOfAResponse
+pass a request that is made of another one takes its body

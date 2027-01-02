@@ -334,9 +334,9 @@ Each entry gives: the reference and the clause or API, what the reference does, 
 - **Approval**: the rule for the web at the top of this page: "the standards profile does what WPT asserts, and follows the text where WPT is silent".
 - **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`, which holds that the correction fits the text. No test runs a keepalive request yet: it needs a network.
 
-### Eleven places that ask for something that isn't there (Fetch §3.1, §3.5, §4, §4.2, §4.3, §4.6, §4.7, §4.8, §4.11, §4.12, §5.2, §5.6)
+### Thirteen places that ask for something that isn't there (Fetch §3.1, §3.5, §4, §4.2, §4.3, §4.6, §4.7, §4.8, §4.11, §4.12, §5.2, §5.3, §5.4, §5.6)
 
-- **The reference**: eleven places name a kind of fetch as nobody else names it, ask null what it contains, compare bytes with a string, read a parameter of a MIME type where it isn't, or give a settings object to what wants a document or a window.
+- **The reference**: thirteen places give a body or a `TextDecoderStream` to what wants a stream, name a kind of fetch as nobody else names it, ask null what it contains, compare bytes with a string, read a parameter of a MIME type where it isn't, or give a settings object to what wants a document or a window.
 - **Here** ([fetch-slips](docs/spec-issues/fetch-slips.md)): each as the steps around it have it. The page has what shows it for each.
 - **Why**: read as written, the first makes every fetch give null, two more stop for most responses, and the others stop where their case comes up.
 - **All three browsers** fetch an address, send a `PUT` with cookies, and send a preflight whose answer says nothing of methods or headers. What `fetchLater` counts was run in Chromium, which alone has it. Dec 31 2026 and Jan 1 2027, Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit; the page has the runs.
@@ -492,14 +492,14 @@ What it says of canvases and pictures stands under [Pictures and geometry](#pict
 - **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
 - **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `suite operations/scripts`, the six cases with “in a later map”.
 
-### Slips in the steps that fetch scripts (HTML §8.1.4.2, §8.1.5.3, §8.1.6.7)
+### Slips in the steps that fetch scripts (HTML §8.1.4.2, §8.1.4.3, §8.1.5.3, §8.1.6.7)
 
-- **The reference**: uses _isTopLevel_ and _baseURL_ where nothing gives them, calls a request's parser metadata *"not parser-inserted"*, has a `!` in front of CreateBuiltinFunction, and asks whether _loadState_ is undefined where ECMA-262 gives ~empty~.
+- **The reference**: uses _isTopLevel_ and _baseURL_ where nothing gives them, calls a request's parser metadata *"not parser-inserted"*, has a `!` in front of CreateBuiltinFunction and none in front of CreateTextModule, and asks whether _loadState_ is undefined where ECMA-262 gives ~empty~.
 - **Here** ([fetching-scripts-slips](docs/spec-issues/fetching-scripts-slips.md)): each place says what it means. The corrections are in `spec-data/html/2026-07/corrections.txt`, and hold in every profile.
 - **Why**: a run stops at each of them.
 - **Browsers**: nothing of this can be told apart in a page; the living standard has repaired three of them.
 - **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
-- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `suite operations/scripts`, `import.meta.resolve` and `import() of such a name`.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `suite operations/scripts`, `import.meta.resolve` and `import() of such a name`; the suite `pages`, `scripts`, a module with text.
 
 ### The steps of a task, of a microtask and those in parallel have a realm (HTML §8.1.7.2, queue a global task, step 3, and queue a microtask, step 5; §8.1.4.4, clean up after running script, step 3; §2.1.1, in parallel)
 
@@ -3420,6 +3420,15 @@ The reference is CIPA DC-008, edition 2024, whose sentences are called by their 
 - **All three browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413, asked with the page of `tests/profiles/css/declarations` on Jan 1 2027.
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
 - **Tests**: the suite `css`, `declarations/…`.
+
+### The name of a custom property is written as an identifier (CSSOM 1 §6.6, serialize a CSS declaration, step 2)
+
+- **The reference**: the name is written as it is, so `--a;b` comes out without its backslash, and what was written is no declaration any more when it is read again.
+- **Here** ([names-of-custom-properties](docs/spec-issues/names-of-custom-properties.md)): as “serialize an identifier” has it, in every profile. The correction is in `spec-data/cssom-1/20210826/corrections.txt`.
+- **Why**: the three browsers do, and `css/cssom/variable-names.html` of web-platform-tests asserts it.
+- **All three browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit, twelve names, run on Jan 2 2027.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; the suite `idl`, `expressions/styles/…`; the suite `wpt`, `css/cssom/variable-names.html`.
 
 ### The declarations of a `style` attribute, and what a block begins (CSS Syntax 3 §5.5.5, CSSOM 1 §6.6)
 

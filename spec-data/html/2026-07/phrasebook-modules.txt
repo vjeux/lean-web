@@ -112,15 +112,19 @@ if state is one of (~No CORS~, "anonymous") then
   If the attribute's state is No CORS or Anonymous:
 else if state is "use-credentials" then
   Otherwise, if the attribute's state is Use Credentials:
+let asFetched = response; set response = UnsafeResponse(response)
+  Set _response_ to _response_'s unsafe response.
+if IsCORSCrossOrigin(asFetched) is true then let mutedErrors = true else let mutedErrors = false
+  Let _mutedErrors_ be true if _response_ was CORS-cross-origin, and false otherwise.
 if HasNoBodyToRead(response, bodyBytes) is true then perform onComplete.(null); return ~unused~
   If any of the following are true: • _bodyBytes_ is null or failure; or • _response_'s status is not an ok status, then run _onComplete_ given null, and abort these steps.
-let potentialMIMETypeForEncoding = ExtractAMIMEType(response.[[header list]])
+let potentialMIMETypeForEncoding = ExtractAMIMEType(TheResponseThatHas(response, "header list").[[header list]])
   Let _potentialMIMETypeForEncoding_ be the result of extracting a MIME type given _response_'s header list.
 let sourceText = DecodeInEncoding(bodyBytes, encoding)
   Let _sourceText_ be the result of decoding _bodyBytes_ to Unicode, using _encoding_ as the fallback encoding.
 let request = new request { [[URL]]: url, [[client]]: fetchClient, [[destination]]: destination, [[initiator type]]: "other", [[mode]]: "same-origin", [[credentials mode]]: "same-origin", [[parser metadata]]: "not parser-inserted", [[use-URL-credentials flag]]: true }
   Let _request_ be a new request whose URL is _url_, client is _fetchClient_, destination is _destination_, initiator type is *"other"*, mode is *"same-origin"*, credentials mode is *"same-origin"*, parser metadata is *"not parser-inserted"*, and whose use-URL-credentials flag is set.
-if IsAnHTTPSScheme(URLOfAResponse(response).[[scheme]]) is true and IsAJavaScriptMIMEType(ExtractAMIMEType(response.[[header list]])) is false then perform onComplete.(null); return ~unused~
+if IsAnHTTPSScheme(URLOfAResponse(response).[[scheme]]) is true and IsAJavaScriptMIMEType(ExtractAMIMEType(TheResponseThatHas(response, "header list").[[header list]])) is false then perform onComplete.(null); return ~unused~
   If all of the following are true: • _response_'s URL's scheme is an HTTP(S) scheme; and • the result of extracting a MIME type from _response_'s header list is not a JavaScript MIME type, then run _onComplete_ given null, and abort these steps.
 let script = CreateAClassicScript(sourceText, settingsObject, URLOfAResponse(response), TheDefaultScriptFetchOptions())
   Let _script_ be the result of creating a classic script using _sourceText_, _settingsObject_, _response_'s URL, and the default script fetch options.
@@ -128,7 +132,7 @@ let request = new request { [[URL]]: url, [[client]]: settingsObject, [[destinat
   Let _request_ be a new request whose URL is _url_, client is _settingsObject_, destination is *"script"*, initiator type is *"other"*, parser metadata is *"not parser-inserted"*, and whose use-URL-credentials flag is set.
 perform PauseUntil(steps(if response is not null then return true else return false))
   Pause until _response_ is not null.
-if HasNoBodyToRead(response, bodyBytes) is true or IsAJavaScriptMIMEType(ExtractAMIMEType(response.[[header list]])) is false then return ThrowCompletion(NewDOMException("NetworkError"))
+if HasNoBodyToRead(response, bodyBytes) is true or IsAJavaScriptMIMEType(ExtractAMIMEType(TheResponseThatHas(response, "header list").[[header list]])) is false then return ThrowCompletion(NewDOMException("NetworkError"))
   If any of the following are true: • _bodyBytes_ is null or failure; • _response_'s status is not an ok status; or • the result of extracting a MIME type from _response_'s header list is not a JavaScript MIME type, then throw a *"NetworkError"* `DOMException`.
 let script = CreateAClassicScript(sourceText, settingsObject, URLOfAResponse(response), TheDefaultScriptFetchOptions(), mutedErrors)
   Let _script_ be the result of creating a classic script given _sourceText_, _settingsObject_, _response_'s URL, the default script fetch options, and _mutedErrors_.
@@ -158,7 +162,7 @@ if Exists(moduleMap, TheKeyInAModuleMap(url, moduleType)) is true and moduleMap[
   If _moduleMap_[(_url_, _moduleType_)] is a list, append _onComplete_ to _moduleMap_[(_url_, _moduleType_)], and return.
 if HasNoBodyToRead(response, bodyBytes) is true then
   If any of the following are true: • _bodyBytes_ is null or failure; or • _response_'s status is not an ok status, then:
-let mimeType = ExtractAMIMEType(response.[[header list]])
+let mimeType = ExtractAMIMEType(TheResponseThatHas(response, "header list").[[header list]])
   Let _mimeType_ be the result of extracting a MIME type from _response_'s header list.
 if TheEssenceOf(mimeType) is "application/wasm" and moduleType is "javascript-or-wasm" then set moduleScript = CreateAWebAssemblyModuleScript(bodyBytes, settingsObject, URLOfAResponse(response), options)
   If _mimeType_'s essence is *"application/wasm"* and _moduleType_ is *"javascript-or-wasm"*, then set _moduleScript_ to the result of creating a WebAssembly module script given _bodyBytes_, _settingsObject_, _response_'s URL, and _options_.
@@ -258,6 +262,8 @@ if CheckIfWeCanRunScript(settings) is "do not run" then return ? APromiseResolve
   Check if we can run script with _settings_. If this returns *"do not run"*, then return a promise resolved with undefined.
 set evaluationPromise = ThePromiseOf(record.Evaluate())
   Set _evaluationPromise_ to _record_.Evaluate(). If Evaluate fails to complete as a result of the user agent aborting the running script, then set _evaluationPromise_ to a promise rejected with a new `QuotaExceededError`.
+perform ReportTheExceptionOfAClassicScript(script, evaluationStatus.[[Value]])
+  Report an exception given by _evaluationStatus_.[[Value]] for _script_'s settings object's global object.
 let script = TheScriptThatThrew()
   Let _script_ be a script found in an implementation-defined way, or null. This should usually be the running script (most notably during run a classic script).
 let requestURL = URLSerializer(request.[[URL]])

@@ -38,7 +38,11 @@ def «ParseAReferrerPolicyFromAReferrerPolicyHeader» : Alg :=
     body := .steps
       [
         .let_ 0x01 n%"policyTokens"
-          (.call n%"TheTokensOfAReferrerPolicyHeader" [.field (.var n%"response") n%"header list"]),
+          (.call n%"TheTokensOfAReferrerPolicyHeader"
+            [
+              .field
+                (.call n%"TheResponseThatHas" [.var n%"response", .lit (.string u%"header list")])
+                n%"header list"]),
         .let_ 0x02 n%"policy" (.lit (.string u%"")),
         .forEach 0x03 n%"token" (.var n%"policyTokens")
           [
