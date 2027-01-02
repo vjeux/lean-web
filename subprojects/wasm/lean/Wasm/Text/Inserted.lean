@@ -16,9 +16,7 @@ namespace Wasm.Text
 abbrev Use := Bool × List Node
 
 /-- What stands behind an identifier, if one is there. -/
-def behindId : List Node → List Node
-  | .atom ⟨_, .id _, _⟩ :: rest => rest
-  | nodes => nodes
+def behindId (nodes : List Node) : List Node := (id? nodes).2
 
 /-- The type use of an instruction with this keyword, which these nodes stand behind, if it has one without an index. -/
 def useBehind (word : String) (nodes : List Node) : Option Use :=
@@ -27,24 +25,42 @@ def useBehind (word : String) (nodes : List Node) : Option Use :=
   else if word = "block" ∨ word = "loop" ∨ word = "if" ∨ word = "try_table" ∨ word = "try" then there true (behindId nodes)
   else none
 
+/-- Whether a node is no `(then …)`. -/
+def isNoThen (n : Node) : Bool := (group? "then" [n]).isNone
+
+theorem takeWhile_size (p : Node → Bool) (ns : List Node) : sizeOf (ns.takeWhile p) ≤ sizeOf ns := by
+  induction ns with
+  | nil => exact Nat.le_refl _
+  | cons n ns ih => rw [List.takeWhile_cons]; split <;> simp <;> omega
+
+theorem dropWhile_size (p : Node → Bool) (ns : List Node) : sizeOf (ns.dropWhile p) ≤ sizeOf ns := by
+  induction ns with
+  | nil => exact Nat.le_refl _
+  | cons n ns ih => rw [List.dropWhile_cons]; split <;> simp; omega
+
 mutual
 /-- The type uses in brackets among instructions, in front of those in `acc`, the last one first. Abbreviations are expanded "recursively and in order of appearance" (`text/conventions.rst`), and a folded instruction stands for its operands and
-then itself, so theirs come first, as does what an `if` asks. A block stands in front of what is in it. -/
+then itself, so theirs come first, as does what an `if` asks in front of `(then …)`. A block stands in front of what is in it. -/
 def Node.uses (acc : List Use) : Node → List Use
+  | .atom _ => acc
+  | .list _ [] => acc
+  | .list _ (.list source ns :: rest) => usesAll ((Node.list source ns).uses acc) rest
   | .list _ (.atom t :: rest) =>
     if t.text = "call_indirect" ∨ t.text = "return_call_indirect" then (useBehind t.text rest).toList ++ usesAll acc rest
-    else if t.text = "if" then usesOfIf (useBehind t.text rest).toList acc rest
+    else if t.text = "if" then usesAll ((useBehind t.text rest).toList ++ usesAll acc (rest.takeWhile isNoThen)) (rest.dropWhile isNoThen)
     else usesAll ((useBehind t.text rest).toList ++ acc) rest
-  | _ => acc
+termination_by n => sizeOf n
+decreasing_by
+  all_goals simp_wf
+  all_goals have h₁ := takeWhile_size isNoThen rest
+  all_goals have h₂ := dropWhile_size isNoThen rest
+  all_goals omega
 /-- Those in instructions one behind the other. -/
 def usesAll (acc : List Use) : List Node → List Use
   | [] => acc
   | .atom t :: ns => usesAll ((useBehind t.text ns).toList ++ acc) ns
-  | n :: ns => usesAll (n.uses acc) ns
-/-- Those in a folded `if`, whose own one comes in front of `(then …)`. -/
-def usesOfIf (own acc : List Use) : List Node → List Use
-  | [] => own ++ acc
-  | n :: ns => if (group? "then" [n]).isSome then usesAll (n.uses (own ++ acc)) ns else usesOfIf own (n.uses acc) ns
+  | .list source inside :: ns => usesAll ((Node.list source inside).uses acc) ns
+termination_by ns => sizeOf ns
 end
 
 /-- The types of a module with those that these uses insert, each at the end if none before is the same. "The special case of a type use that is syntactically empty or consists of only a single result is not regarded as an abbreviation for an inline

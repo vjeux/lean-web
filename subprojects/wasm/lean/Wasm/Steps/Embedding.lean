@@ -3,6 +3,7 @@ import Wasm.Embedding
 import Wasm.MatchesClosed
 import Wasm.Steps.Homes
 import Wasm.Steps.Within
+import Wasm.Text.Spec
 import Wasm.Validation.Read
 
 /-!
@@ -27,6 +28,12 @@ theorem get_self {α : Type} (as : Array α) (a : Nat) : as.toList[a]? = as[a]? 
 /-! ## What is read -/
 
 theorem store_init_is : store_init.spec = Embed.store_init := rfl
+
+/-- spec 016 FR15: a text is read as the module that the document makes of it, and every other text is refused. -/
+theorem module_parse_is {source : String} {f : Features} {m : Module} : module_parse source f = some m ↔ Embed.module_parse source.toList m f := by
+  rw [Embed.module_parse, ← Text.parse_spec]
+  unfold module_parse
+  cases Text.parse source f <;> simp [Except.toOption]
 
 theorem instance_export_is (s : Machine.Store) (i : Nat) (name : Name) : instance_export s i name = (s.instances[i]?).bind fun home => Embed.instance_export home.spec name := by
   unfold instance_export Embed.instance_export
@@ -733,8 +740,9 @@ theorem module_instantiate_kept (k : StoreKept s) {m : Module} (w : Validation.A
 What a program gets from `Wasm.Embedding`, operation by operation, is what the document says of the one with that name, on the store that the machine's one stands for. `P` is the profile of the machine. Where its memories and tables have less
 room it answers that there is none for a new one, or doesn't let one grow; and what comes of its other limits is in `module_instantiate_within` and `func_invoke_within`. -/
 
-/-- Modules. What is validated is a module that was read. `module_parse` is not here: that the parser reads what the grammar derives is not proved yet (spec 016 FR2). -/
+/-- Modules. What is validated is a module that was read, from its bytes or from a text. -/
 def ModulesAre (P : Profile) (s : Store) : Prop :=
+  (∀ (source : String) (f : Features) (m : Module), module_parse source f = some m ↔ Embed.module_parse source.toList m f) ∧
   (∀ (bytes : ByteArray) (f : Features), module_decode bytes f = Embed.module_decode bytes f) ∧
   (∀ (bytes : ByteArray) (f g : Features) (m : Module), module_decode bytes f = some m → ((module_validate m g).isSome = true ↔ Embed.module_validate m g)) ∧
   (∀ (bytes : ByteArray) (f g : Features) (m : Module) (mt : ModuleType), module_decode bytes f = some m → module_validate m g = some mt → ∀ out, Embed.module_imports m out ↔ out = module_imports m mt) ∧
@@ -801,7 +809,7 @@ theorem validated {m : Module} {g : Features} {mt : ModuleType} : module_validat
   unfold module_validate; cases validate m g <;> simp [Except.toOption]
 
 theorem modules_are (k : StoreKept s) : ModulesAre P s := by
-  refine ⟨fun _ _ => rfl, fun bytes f g m read => ?_, fun bytes f g m mt read valid out => ?_, fun bytes f g m mt read valid out => ?_, fun u _ acts _ w a ok imports S r => module_instantiate_is u acts k w a ok imports S r, instance_export_is s⟩ <;>
+  refine ⟨fun _ _ _ => module_parse_is, fun _ _ => rfl, fun bytes f g m read => ?_, fun bytes f g m mt read valid out => ?_, fun bytes f g m mt read valid out => ?_, fun u _ acts _ w a ok imports S r => module_instantiate_is u acts k w a ok imports S r, instance_export_is s⟩ <;>
     have spec {mt : ModuleType} := validate_spec (g := g) (mt := mt) (decoded read)
   · constructor
     · intro h

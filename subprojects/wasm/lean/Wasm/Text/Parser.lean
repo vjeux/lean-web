@@ -12,23 +12,36 @@ namespace Wasm.Text
 
 /-! ## The names of a module -/
 
+/-- What stands behind the inline exports and the inline import of something. -/
+def behindDots : List Node → List Node
+  | [] => []
+  | n :: ns => if (group? "export" [n]).isSome ∨ (group? "import" [n]).isSome then behindDots ns else n :: ns
+
+/-- The segment that a memory or a table with its contents adds, which has no name. -/
+def segmentIn (k : Extern) (nodes : List Node) : List (Slot × Option Name) :=
+  if k = .memory ∧ (group? "data" (addrtype (behindDots nodes)).2).isSome then [(.data, none)]
+  else if k = .table ∧ (group? "elem" ((addrtype (behindDots nodes)).2.drop 1)).isSome then [(.elem, none)]
+  else []
+
 /-- The name of something behind an import's names. -/
 def externName (k? : Option Extern) (nm : Option Name) : List (Slot × Option Name) := (k?.map fun k => (k.slot, nm)).toList
 
-/-- The names that a declaration adds, each with the list that it is in, without reading what else it says. A table or a memory with its contents adds a segment, too. -/
+/-- The name of an external type. -/
+def externNames : List Node → List (Slot × Option Name)
+  | [.list _ (.atom t :: inside)] => externName (externOf? t.text) (id? inside).1
+  | _ => []
+
+/-- The names that a declaration adds, each with the list that it is in, without reading what else it says. -/
 def namesIn (d : Declaration) : List (Slot × Option Name) :=
   match externOf? d.word with
-  | some k => (k.slot, (id? d.nodes).1) :: (if k = .memory ∧ (d.nodes.any fun n => (group? "data" [n]).isSome) then [(.data, none)] else if k = .table ∧ (d.nodes.any fun n => (group? "elem" [n]).isSome) then [(.elem, none)] else [])
+  | some k => (k.slot, (id? d.nodes).1) :: segmentIn k (id? d.nodes).2
   | none =>
     if d.word = "type" ∨ d.word = "rec" then (typedefs d).map fun nodes => (.type, (id? nodes).1)
     else if d.word = "import" then
-      let named : List Node → List (Slot × Option Name)
-        | [.list _ (.atom t :: inside)] => externName (externOf? t.text) (id? inside).1
-        | _ => []
       if isCompact d.nodes then
-        let (items, behind) := itemsOf (d.nodes.drop 1)
-        if behind.isEmpty then items.flatMap fun inside => named (inside.drop 1) else items.flatMap fun _ => (named behind).map fun p => (p.1, none)
-      else named (d.nodes.drop 2)
+        if (itemsOf (d.nodes.drop 1)).2.isEmpty then (itemsOf (d.nodes.drop 1)).1.flatMap fun inside => externNames (inside.drop 1)
+        else (itemsOf (d.nodes.drop 1)).1.flatMap fun _ => (externNames (itemsOf (d.nodes.drop 1)).2).map fun p => (p.1, none)
+      else externNames (d.nodes.drop 2)
     else if d.word = "data" then [(.data, (id? d.nodes).1)]
     else if d.word = "elem" then [(.elem, (id? d.nodes).1)]
     else []
@@ -56,11 +69,6 @@ def scopeOf (ds : List Declaration) : P Scope := do
 /-- The type use in front of these nodes, if it has no index. -/
 def useOf (nodes : List Node) : List Use := if (group? "type" nodes).isSome then [] else [(false, nodes)]
 
-/-- What stands behind the inline exports and the inline import of a function or a tag. -/
-def behindDots : List Node → List Node
-  | [] => []
-  | n :: ns => if (group? "export" [n]).isSome ∨ (group? "import" [n]).isSome then behindDots ns else n :: ns
-
 /-- The type use of an external type without an index. -/
 def externUse : List Node → List Use
   | [.list _ (.atom t :: inside)] => if t.text = "func" ∨ t.text = "tag" then useOf (behindId inside) else []
@@ -68,17 +76,13 @@ def externUse : List Node → List Use
 
 /-- The type uses without an index of a declaration, in the order in which they appear once all abbreviations are expanded. A type that stands behind several items is used by each of them, and defined also where there is none. -/
 def usesOf (d : Declaration) : List Use :=
-  match d.word with
-  | "type" | "rec" | "export" | "start" => []
-  | "import" =>
+  if d.word = "func" ∨ d.word = "tag" then useOf (behindDots (behindId d.nodes)) ++ (usesAll [] (behindDots (behindId d.nodes))).reverse
+  else if d.word = "import" then
     if isCompact d.nodes then
-      let (items, behind) := itemsOf (d.nodes.drop 1)
-      if behind.isEmpty then items.flatMap fun inside => externUse (inside.drop 1) else externUse behind
+      if (itemsOf (d.nodes.drop 1)).2.isEmpty then (itemsOf (d.nodes.drop 1)).1.flatMap fun inside => externUse (inside.drop 1) else externUse (itemsOf (d.nodes.drop 1)).2
     else externUse (d.nodes.drop 2)
-  | "func" | "tag" =>
-    let rest := behindDots (behindId d.nodes)
-    (usesAll (useOf rest) rest).reverse
-  | _ => (usesAll [] d.nodes).reverse
+  else if d.word = "global" ∨ d.word = "memory" ∨ d.word = "table" ∨ d.word = "data" ∨ d.word = "elem" then (usesAll [] d.nodes).reverse
+  else []
 
 /-! ## The module -/
 
@@ -86,49 +90,65 @@ def usesOf (d : Declaration) : List Use :=
 def moduleWith (ds : List Decl) : Module :=
   .MODULE (Spec.typesd ds) (Spec.importsd ds) (Spec.tagsd ds) (Spec.globalsd ds) (Spec.memsd ds) (Spec.tablesd ds) (Spec.funcsd ds) (Spec.datasd ds) (Spec.elemsd ds) (Spec.startsd ds).head? (Spec.exportsd ds)
 
-/-- The module with these declarations. A type that is inserted has no name, and no fields with names. -/
+/-- Whether a declaration defines types. -/
+def definesTypes (d : Declaration) : Bool := d.word = "type" ∨ d.word = "rec"
+
+/-- The recursive type that a definition is of. -/
+def recOf : Option DefType → Option RecType
+  | some (.DEF rt _) => some rt
+  | none => none
+
+/-- A function type that is inserted is a definition like others, so it has less than 2^32 parameters and results (`Tcomptype_`). -/
+def fewIn (source : List Char) : RecType → P Unit
+  | .REC [.SUB _ _ (.FUNC t_1s t_2s)] => do few t_1s [.list source []]; few t_2s [.list source []]
+  | _ => pure ()
+
+/-- The scope of a module with the types that are written and those that are inserted. These have no name, and no fields with names. -/
+def withTypesOf (s : Scope) (fields : List (List (Option Name))) (defs : Array (Option DefType)) (added : List RecType) : Scope :=
+  { s with types := s.types ++ added.map fun _ => none, fields := fields ++ added.map fun _ => noFields, defs }
+
+/-- The module with these declarations. -/
 def moduleOf (nodes : List Node) : P Module := do
   let ds ← nodes.mapM declaration
   let s ← scopeOf ds
-  let types ← (ds.filter fun d => d.word = "type" ∨ d.word = "rec").mapM (recursive s)
-  let fields := (types.map (·.2)).flatten
-  fields.forM fun names => unique "field" names ((ds.getLast?.map (·.source)).getD [])
+  let source := (ds.getLast?.map (·.source)).getD []
+  let types ← (ds.filter definesTypes).mapM (recursive s)
+  let fields := types.flatMap (·.2)
+  fields.forM fun names => unique "field" names source
   let written := (types.flatMap fun t => definitions t.1).toArray
   let defs := insertTypes s written (ds.flatMap usesOf)
-  let added := (defs.toList.drop written.size).filterMap fun
-    | some (.DEF rt _) => some rt
-    | none => none
-  let s := { s with types := s.types ++ added.map fun _ => none, fields := fields ++ added.map fun _ => noFields, defs }
-  let es ← allEntries s {} {} [] ds
+  let added := (defs.toList.drop written.size).filterMap recOf
+  added.forM (fewIn source)
+  let es ← allEntries (withTypesOf s fields defs added) {} {} [] ds
   pure (moduleWith (es.map (·.decl) ++ added.map .TYPE))
 
 /-- Of two mistakes the one that comes first in the text. What is wrong with names shows only once all of it is read, so a word that no grammar has comes before that. -/
-def firstMistake {α : Type} (nodes : List Node) (answer : Except Fault α) : Except Fault α :=
+def mistakeOf (nodes : List Node) (e : Fault) : Fault :=
   match reservedIn? nodes with
-  | none => answer
-  | some t =>
-    let reserved : Except Fault α := .error ⟨unknownWord t.text, t.source⟩
-    match answer with
-    | .error ⟨.unexpectedToken _, source⟩ => if source.length > t.source.length then answer else reserved
-    | _ => reserved
+  | none => e
+  | some t => match e with
+    | ⟨.unexpectedToken _, source⟩ => if source.length > t.source.length then e else ⟨unknownWord t.text, t.source⟩
+    | _ => ⟨unknownWord t.text, t.source⟩
+
+def firstMistake {α : Type} (nodes : List Node) (answer : Except Fault α) : Except Fault α := answer.mapError (mistakeOf nodes)
+
+/-- What is in the brackets of a module, if they are there. -/
+def moduleIn? : List Node → Option (List Node)
+  | [.list _ (.atom t :: inside)] => if t.text = "module" then some inside else none
+  | _ => none
 
 /-- `Tmodule` in the language with all proposals: the name that the text gives it, and the module. "In a source file, the toplevel `(module …)` surrounding the module body may be omitted." -/
 def moduleOfAll (nodes : List Node) : Except Fault (Option Name × Module) :=
-  match nodes with
-  | [.list _ (.atom ⟨"module", .word, _⟩ :: inside)] =>
-    let (name, rest) := id? inside
-    firstMistake rest (do pure (name, ← moduleOf rest))
-  | nodes => firstMistake nodes (do pure (none, ← moduleOf nodes))
+  match moduleIn? nodes with
+  | some inside => firstMistake (id? inside).2 ((moduleOf (id? inside).2).map fun m => ((id? inside).1, m))
+  | none => firstMistake nodes ((moduleOf nodes).map fun m => (none, m))
 
 /-! ## With some proposals on -/
 
 /-- The first import of several things at once, from its bracket on. -/
 def compactIn? (nodes : List Node) : Option (List Char) :=
-  let decls := match nodes with
-    | [.list _ (.atom ⟨"module", .word, _⟩ :: inside)] => inside
-    | nodes => nodes
-  decls.findSome? fun
-    | .list source (.atom ⟨"import", .word, _⟩ :: inside) => if isCompact inside then some source else none
+  ((moduleIn? nodes).getD nodes).findSome? fun
+    | .list source (.atom t :: inside) => if t.text = "import" ∧ isCompact inside then some source else none
     | _ => none
 
 /-- The proposal that a word is of. -/
@@ -148,16 +168,22 @@ def wordOfAny? (p : Proposal) : List Node → Option (List Char)
   | n :: ns => (n.wordOf? p).or (wordOfAny? p ns)
 end
 
+/-- What a module has that it cannot have where these proposals are on. -/
+def notWith (f : Features) (nodes : List Node) (m : Module) : Option Fault :=
+  match f.missing m, compactIn? nodes with
+  | some p, _ => some ⟨.needs p, (wordOfAny? p nodes).getD []⟩
+  | none, some source => if f.compactImports = false then some ⟨.needs .compactImports, source⟩ else if m.uses .legacyExceptions then some ⟨.legacyBeside, source⟩ else none
+  | none, none =>
+    if m.uses .legacyExceptions then
+      if m.uses .threads then some ⟨.legacyBeside, (wordOfAny? .threads nodes).getD []⟩ else if m.uses .wideArithmetic then some ⟨.legacyBeside, (wordOfAny? .wideArithmetic nodes).getD []⟩ else none
+    else none
+
 /-- `Tmodule`: the name that the text gives it, and the module, where these proposals are on. Without one that is release 3.0. -/
 def moduleOfNodes (nodes : List Node) (f : Features := {}) : Except Fault (Option Name × Module) := do
   let (name, m) ← moduleOfAll nodes
-  match f.missing m, compactIn? nodes with
-  | some p, _ => throw ⟨.needs p, (wordOfAny? p nodes).getD []⟩
-  | none, some source => if f.compactImports = false then throw ⟨.needs .compactImports, source⟩ else if m.uses .legacyExceptions then throw ⟨.legacyBeside, source⟩
-  | none, none => pure ()
-  if m.uses .legacyExceptions then
-    for p in [Proposal.threads, .wideArithmetic] do if m.uses p then throw ⟨.legacyBeside, (wordOfAny? p nodes).getD []⟩
-  pure (name, m)
+  match notWith f nodes m with
+  | some e => .error e
+  | none => .ok (name, m)
 
 /-- The nodes of a text, with its annotations if somebody wants to `keep` them. -/
 def nodesOf (source : List Char) (keep : Bool := false) : Except Fault (List Node) := do nodesFrom [] [] (← tokens source keep)

@@ -1,20 +1,6 @@
 # What a theorem that is still to be proved ties to what runs (spec 006 FR17): `<relation>: a theorem: spec 016 FRn`. The verification plan of spec 016 has each of these theorems with a `TODO`.
 # The first line that names something counts, and a line for a theorem says nothing of a definition that waits for a caller.
 
-# The text format: the parser reads of a text what its grammar derives, and refuses the rest (`Wasm.Text.parse_spec`).
-Wasm.Text.*: a theorem: spec 016 FR2
-Wasm.Test.Corrections.*: a theorem: spec 016 FR2
-Wasm.Spec.Tannot: a theorem: spec 016 FR2
-Wasm.Spec.Tannotitem: a theorem: spec 016 FR2
-Wasm.Spec.Tcomment: a theorem: spec 016 FR2
-Wasm.Spec.Teof: a theorem: spec 016 FR2
-Wasm.Spec.Tlinechar: a theorem: spec 016 FR2
-Wasm.Spec.Tlinecomment: a theorem: spec 016 FR2
-Wasm.Spec.Tmodule: a theorem: spec 016 FR2
-Wasm.Spec.Tmodule.*: a theorem: spec 016 FR2
-Wasm.Spec.Tsource: a theorem: spec 016 FR2
-Wasm.Spec.Tspace: a theorem: spec 016 FR2
-
 # What the theorems about principal types are about, which come at the very end (spec 001 DEC-12).
 Wasm.Principal.*: a theorem: spec 016 FR16
 
@@ -63,8 +49,7 @@ Wasm.Threads.*: a theorem: spec 016 FR7
 Wasm.Spec.Step_shared.*: a theorem: spec 016 FR7
 Wasm.Spec.tearing: a theorem: spec 016 FR7
 
-# The embedding interface: that the parser of the text format reads what the document says (`Wasm.Embedding.module_parse_is`), and that what the operations leave is valid (`Wasm.Embed.returned_is_valid`).
-Wasm.Embed.module_parse: a theorem: spec 016 FR15
+# The embedding interface: what the operations leave is valid (`Wasm.Embed.returned_is_valid`).
 Wasm.Spec.Extend_arrayinst: a theorem: spec 016 FR15
 Wasm.Spec.Extend_datainst: a theorem: spec 016 FR15
 Wasm.Spec.Extend_eleminst: a theorem: spec 016 FR15

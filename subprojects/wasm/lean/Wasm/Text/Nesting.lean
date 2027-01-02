@@ -136,6 +136,20 @@ theorem nodesFrom_complete {ts : List Token} {open_ : List (List Char × List No
       | cons o open_ => exact ih (by rwa [show open_.length = d from by simpa using size])
     · rw [nodes_atom hk hk']; exact ih ((closing_other (plain_token here hk hk')).mp h)
 
+/-- Nodes that are read are made of the tokens of the text. -/
+theorem nodes_read {source : List Char} {ns : List Node} (e : nodesOf source = .ok ns) : Tokens false [] source (wordsOf ns) ∧ Balanced (wordsOf ns) ∧ OkAll ns := by
+  have unfolded : nodesOf source = (tokens source).bind (nodesFrom [] []) := rfl
+  rw [unfolded] at e
+  cases ht : tokens source with
+  | error why => rw [ht] at e; cases e
+  | ok ts =>
+    rw [ht] at e
+    obtain ⟨h, ok⟩ := tokens_sound ht
+    obtain ⟨closing, same, ok'⟩ := nodesFrom_sound ok e
+    have same : wordsOf ns = ts.map (·.text) := by simpa [before, wordsOf] using same
+    rw [same]
+    exact ⟨h, balanced_iff.mpr closing, ok' (by simp) trivial⟩
+
 /-- spec 016 FR2: a text has nodes exactly where its tokens are well nested, and they are made of these tokens. -/
 theorem nodes_spec {source : List Char} {words : List String} : Tokens false [] source words ∧ Balanced words ↔ ∃ ns, nodesOf source = .ok ns ∧ wordsOf ns = words ∧ OkAll ns := by
   have unfolded : nodesOf source = (tokens source).bind (nodesFrom [] []) := rfl
@@ -146,16 +160,8 @@ theorem nodes_spec {source : List Char} {words : List String} : Tokens false [] 
     obtain ⟨_, same, ok'⟩ := nodesFrom_sound ok e'
     exact ⟨ns, by rw [unfolded, e]; exact e', by simpa [before, wordsOf] using same, ok' (by simp) trivial⟩
   · rintro ⟨ns, e, rfl, _⟩
-    rw [unfolded] at e
-    cases ht : tokens source with
-    | error why => rw [ht] at e; cases e
-    | ok ts =>
-      rw [ht] at e
-      obtain ⟨h, ok⟩ := tokens_sound ht
-      obtain ⟨closing, same, _⟩ := nodesFrom_sound ok e
-      have same : wordsOf ns = ts.map (·.text) := by simpa [before, wordsOf] using same
-      rw [same]
-      exact ⟨h, balanced_iff.mpr closing⟩
+    obtain ⟨h, balanced, _⟩ := nodes_read e
+    exact ⟨h, balanced⟩
 
 /-! ## Phrases are well nested -/
 
