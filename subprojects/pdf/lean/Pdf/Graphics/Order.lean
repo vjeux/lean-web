@@ -23,7 +23,8 @@ deriving Repr, DecidableEq, Inhabited
 
 namespace Level
 
-/-- The categories that a box allows. -/
+/-- The categories that a box allows. Operators of the text state can stand outside of text objects, too (9.3.1, 0x8929aa2d): what they set is in the graphics state, and stays from one such object to
+the next. In a text object those for the general state, for colors and for marked content stand beside the ones for text (9.4.1, 0x04376cc5). -/
 def allowed : Level → List Category
   | page => [.generalState, .specialState, .color, .textState, .markedContent, .compatibility]
   | path => [.pathConstruction]

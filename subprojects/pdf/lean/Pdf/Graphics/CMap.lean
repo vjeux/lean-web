@@ -90,7 +90,7 @@ def next (map : CMap) (bytes : List UInt8) : List UInt8 × Bool :=
       | some (fits, length) => if fits < own.1 || fits = own.1 && own.2 < length then some own else best
     (bytes.take (max 1 ((best.map (·.2)).getD 1)), false)
 
-/-- The codes of a string, one after the other (9.4.3, 0x80cca097; 9.7.6.2, 0x4513e1d6). -/
+/-- The codes of a string, one after the other (9.4.3, 0x80cca097; 9.7.6.2, 0x4513e1d6). One can have several bytes (9.4.3, 0x580c4852), and the map says how many (0x00183c58). -/
 def codes (map : CMap) : (fuel : Nat) → List UInt8 → List (List UInt8 × Bool)
   | fuel + 1, c :: bytes =>
     let (code, isKnown) := map.next (c :: bytes)

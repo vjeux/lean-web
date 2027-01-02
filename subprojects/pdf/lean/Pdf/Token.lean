@@ -62,7 +62,7 @@ def escape (bytes : ByteArray) (pos : Nat) : Option UInt8 × Nat :=
       | some code => (some code, pos + 1)
       | none => (none, pos)
 
-/-- The bytes of a literal string, from a place inside of it on (0xa79af145). `depth` pairs of parentheses are open in it, which need
+/-- The bytes of a literal string, from a place inside of it on (0xa79af145), before any operator has it (9.4.3, 0x301e4e92). `depth` pairs of parentheses are open in it, which need
 nothing before them (0xfee2f9ac, 0x0a454b60). The end of a line stands there as it is written, as both viewers have it, and isn't made a LINE FEED (0x57556bf4;
 `docs/spec-issues/pdf-line-ends-in-strings.md`). -/
 def literal (bytes : ByteArray) (start : Nat) : (fuel pos depth : Nat) → (before : ByteArray) → Read ByteArray

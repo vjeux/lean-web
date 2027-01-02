@@ -30,24 +30,25 @@ structure Color where
   opacity : Option Rat := none
 deriving Inhabited
 
-/-- The parameters for text (table 102; 9.3.1: 0x27a59ba2, 0x9ff9c1be). Lengths are in text space without its scale (0x90964afc). -/
+/-- The parameters for text, and for nothing else (9.3.1, 0x0d937516): nine (0x63e94297; table 102; 9.3.1: 0x27a59ba2, 0x9ff9c1be). Lengths are in text space without its scale (0x90964afc). -/
 structure TextState where
-  /-- `Tc` (9.3.2, 0xbf1f50fa; table 103, 0x8f4ef6db). -/
+  /-- `Tc` (table 102, 0x7fe212a0; 9.3.2, 0xbf1f50fa; table 103, 0x8f4ef6db). -/
   charSpacing : Rat := 0
-  /-- `Tw` (9.3.3). -/
+  /-- `Tw` (table 102, 0x770e3cd6; 9.3.3). -/
   wordSpacing : Rat := 0
-  /-- `Th`, where 1 is the width as it is (9.3.4, 0x858a6d88; table 103: 0x8b21c24f, 0x2069d0c6). -/
+  /-- `Th`, where 1 is the width as it is (table 102, 0xcd6956d6; 9.3.4, 0x858a6d88; table 103: 0x8b21c24f, 0x2069d0c6). -/
   scaling : Rat := 1
-  /-- `Tl` (9.3.5, 0x28495c39). -/
+  /-- `Tl` (table 102, 0x69f96a73; 9.3.5, 0x28495c39). -/
   leading : Rat := 0
-  /-- `Tf`: the object of the font. There is none in the beginning (table 103, 0x3fb064c6). -/
+  /-- `Tf` (table 102, 0x2c945a6c): the object of the font. There is none in the beginning (table 103, 0x3fb064c6). -/
   font : Option Object := none
+  /-- `Tfs` (table 102, 0x00deeaf7). -/
   size : Rat := 0
-  /-- `Tmode` (9.3.6, table 104). -/
+  /-- `Tmode` (table 102, 0x64f3728f; 9.3.6, table 104). -/
   mode : Nat := 0
-  /-- `Trise` (9.3.7, 0x9f09c74a). -/
+  /-- `Trise` (table 102, 0x652d6da6; 9.3.7, 0x9f09c74a). -/
   rise : Rat := 0
-  /-- `Tk` (9.3.8: 0x96ba8704, 0xd754fdaa). -/
+  /-- `Tk` (table 102, 0x6311a6c4; 9.3.8: 0x96ba8704, 0xd754fdaa). -/
   knockout : Bool := true
 deriving Repr, Inhabited
 
@@ -128,7 +129,7 @@ def colorKeys : List String := ["TR", "TR2", "HT", "BG", "BG2", "UCR", "UCR2", "
 /-- `gs` (table 56, 0xc3a7d36d; 8.4.5: 0xb9272a58, 0xff46b020, 0x7b67b589): each entry that the dictionary has sets its parameter, and all
 others stay (table 57: 0xaa2a60e7, 0xaebde351, 0x1a2ac038, 0xcb8ca835, 0x5ace86e1, 0x902fa94a, 0xb560dd35, 0x1c28def5, 0xef6bb16d,
 0x3bd7cfd0, 0x53a194b8, 0x115a48bf, 0x70f1de95, 0xcfea8df6). `atPage` are the parameters that the page began with, which `Default` means.
-The knockout of text stays as it is inside of a text object (9.3.8: 0x185419b3; 9.3.1, 0x428ba812). -/
+The knockout of text stays as it is inside of a text object (9.3.8: 0x185419b3; 9.3.1, 0x428ba812). Only `TK` here sets it, and no operator of its own (9.3.1, 0xb631c3ab; 9.3.8, 0xa125c028). -/
 def apply (state : GraphicsState) (place : Place) (atPage : GraphicsState) (isInText isUncolored : Bool) (entries : Dictionary)
     : GraphicsState :=
   let entries := if isUncolored then entries.filter fun (key, _) => !colorKeys.contains key else entries

@@ -47,13 +47,13 @@ structure Program where
   descent : Rat := 0
   matrix : Transform
 
-/-- What is known of a font without its program (9.8.1: 0x1a65f989, 0xeecb7a6e; table 120: 0x103e5174, 0xe96aed04, 0xf1c218d0, 0x078fed27,
+/-- What is known of a font without its program (9.8.1: 0x1a65f989, 0xeecb7a6e, 0x4e31ef0a), such as its name, its weight and its angle (table 120: 0xf1ebe4af, 0xbf635bc5, 0x6c5f490d; 0x103e5174, 0xe96aed04, 0xf1c218d0, 0x078fed27,
 0x18d797a4, 0xd3f9ffec, 0xa5c4960e, 0xf99fb0ac, 0x8c17a1b3, 0xe305bdf0). It is for whoever has to look for another font. The language of a
 font is a tag of BCP 47 (table 122, 0x77e444f8). A box of zeros says nothing (table 110: 0x73cb29db, 0x1c5a01ab). What it says is for all
 glyphs, unless a class of them has something else (9.8.3.3, 0xaa00a19a). -/
 structure Descriptor where
   name : String := ""
-  /-- 9.8.2: 0xb6c98f0d, 0x8d98aace. -/
+  /-- 9.8.2: 0xb6c98f0d, 0x8d98aace; table 120, 0x5e13d50d. -/
   flags : Nat := 0
   box : Option Rectangle := none
   italicAngle : Rat := 0
@@ -79,15 +79,15 @@ structure Descriptor where
   greatestWidth : Rat := 0
 deriving Repr, Inhabited
 
-/-- Whether a flag is set, by its place in table 121. -/
+/-- Whether a flag is set, by its place in table 121. The lowest bit has place 1 (9.8.2, 0x4f766cfe). -/
 def Descriptor.has (descriptor : Descriptor) (place : Nat) : Bool := descriptor.flags.testBit (place - 1)
 
 /-- What the flags say of a font, each by its name in table 121 (Figure 63). -/
 def Descriptor.characteristics (descriptor : Descriptor) : List String := Gen.fontFlags.filterMap fun flag =>
   if descriptor.has flag.bits.1 then flag.name else none
 
-/-- Whether some glyphs are not of the Latin set (9.8.2: 0x16e6cc6b, 0x17224cf9, 0x8ce8474b; table 121: 0xa5186d6f, 0x8f5b82a6; 9.6.5.1,
-0x95fb8269). -/
+/-- Whether some glyphs are not of the Latin set (9.8.2: 0x16e6cc6b, 0xe4e067ea, 0x17224cf9, 0x8ce8474b; table 121: 0x54598d11, 0xa5186d6f, 0x8f5b82a6; 9.6.5.1,
+0x95fb8269). The flag for a font that keeps to that set, bit 6, says the opposite, and isn't asked (9.8.2, 0xc45e0889; table 121, 0x504247c9). -/
 def Descriptor.isSymbolic (descriptor : Descriptor) : Bool := descriptor.has 3
 
 /-- A font program as a file has it: how whoever reads tables 120, 124 and 125 hands it on. `SimpleFont` and `Font` only ask whether there is one. -/
@@ -107,10 +107,10 @@ inductive SimpleKind where
   | trueType
 deriving Repr, DecidableEq
 
-/-- The metrics of a character in a CIDFont, in thousandths of text space (9.7.4.3). Only `W2` and `DW2` have them, never the font program
+/-- The metrics of a character in a CIDFont for lines that go down, which it has beside its width (9.2.4, 0x14938ce9), in thousandths of text space (9.7.4.3). Only `W2` and `DW2` have them, never the font program
 (9.9.1: 0x2e8326d4, 0x8636b764). -/
 structure VerticalMetrics where
-  /-- How far down the next glyph is, and from where on the horizontal origin the glyph hangs. -/
+  /-- How far down the next glyph is, and where the origin for these lines is from the one for horizontal lines (9.2.4, 0x3fa59043). -/
   advance : Rat
   x : Rat
   y : Rat

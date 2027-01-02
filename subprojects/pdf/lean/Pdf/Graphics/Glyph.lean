@@ -49,7 +49,7 @@ where
 
 /-- How the glyph description that a string asks for is run, or nothing where nothing of it is shown. `matrix` leads from glyph space to the device.
 
-- In the modes 3 and 7 text of such a font is not rendered, and in all others it is, by its descriptions (9.3.6: 0xb9b52103, 0xdfc9bb82). On a screen mode 7 shows it, as both viewers do
+- In the modes 3 and 7 text of such a font is not rendered, and in all others it is, by its descriptions (9.2.3, 0xe97c685f; 9.3.6: 0xb9b52103, 0xdfc9bb82). On a screen mode 7 shows it, as both viewers do
   (`docs/spec-issues/pdf-type-3-in-mode-7.md`).
 - It begins with `FontMatrix` in front of text space as the transformation (9.6.4: 0xb010fa51, 0xf46e96ae), and with everything else as it was where the string is shown (0x281f34f4).
 - What it uses by name is in its own resources, in those of its font, or in those around it (9.6.4, 0xa73ab9a9; 7.8.3, 0x383377d4).

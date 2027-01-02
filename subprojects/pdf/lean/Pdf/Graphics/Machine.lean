@@ -291,7 +291,8 @@ structure Machine where
   path : CurrentPath := {}
   /-- `W` or `W*` before the operator that paints (8.5.4, 0x38d71148). -/
   clipRule : Option FillRule := none
-  /-- `Tm` and `Tlm` (9.4.1, 0xcf8c4be3; 9.4.2, 0x0a2b087d). -/
+  /-- `Tm` and `Tlm` (9.4.1: 0xcf8c4be3, 0x4cde361c, 0xa44f75a9; 9.4.2, 0x0a2b087d). By the text they are there in a text object only, as is the third one, `Trm`, which is made of these and of the
+  state (9.3.1, 0x2bc892d1). Operators for text behind `ET` are wrong, and go on from what these were (`step`). -/
   textMatrix : Transform := {}
   lineMatrix : Transform := {}
   /-- The outlines that a text object gathers for the clip (9.3.6, 0x8c8d5a67). -/

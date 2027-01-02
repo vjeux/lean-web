@@ -356,7 +356,10 @@ def paintObject (context : Context) : (depth budget : Nat) → (machine : Machin
     return ({ painted with marks := .part (.xobject (context.place.identifier? object) entries) isSeen painted.marks.reverse
                                 :: machine.marks }, left)
 
-/-- Paint what a string has shown: outlines, or the streams of a font of type 3 (`glyphRun?`), which add nothing to the clip in any mode (9.3.6, 0xc3d5de61). -/
+/-- Paint what a string has shown: outlines, or the streams of a font of type 3 (`glyphRun?`), which add nothing to the clip in any mode (9.3.6, 0xc3d5de61). Either way the description of the glyph is
+run (9.2.1, 0xcde42bba): by `Program.outline?`, or as the content stream that it is.
+
+In the modes 4 to 7 an outline is for the clip, too: with what fills it (table 104, 0x19fc91e2), with what strokes it (0x1ac6b254), with both (0x6cc2d9c7), and with nothing painted (0x6980487e). -/
 def paintGlyphs (context : Context) : (depth budget : Nat) → (machine : Machine) → (font : Font) → List ShownGlyph → Except Stop (Machine × Nat)
   | 0, _, _, _, _ => .error (.limit "content streams in each other")
   | depth + 1, budget, machine, font, glyphs => do
@@ -394,7 +397,7 @@ def step (context : Context) : (depth budget : Nat) → (machine : Machine) → 
       let (painted, left) ← paintGlyphs context depth budget { next with marks := [] } font glyphs
       return ({ painted with marks := .part (.text object font.isVertical texts) true painted.marks.reverse :: next.marks }, left)
     match operator, operands with
-    -- Tables 105 and 33
+    -- Tables 105 and 33: 9.4.1, 0x3fee4f34; table 105, 0x0a84fc0b
     | "BT", [] => return ({ machine with pairs := .text machine.marks :: machine.pairs, marks := [], textMatrix := {}, lineMatrix := {}
                                          textClip := [], hasTextClip := false }, budget)
     | "ET", [] =>

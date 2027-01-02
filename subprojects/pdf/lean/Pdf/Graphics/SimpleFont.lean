@@ -142,7 +142,7 @@ def read (place : Place) (viewer : Option Profile) (subtype : String) (entries :
 program's own encoding holds (0x23a5325d).
 
 What `Differences` don't change is the base encoding's. Without `BaseEncoding` it is that of a font program in the file (table 112: 0x2d5067cb, 0x32715230), and for one that is not in it
-`StandardEncoding`, unless the font is symbolic, whose own encoding holds then as well (0x1e8a5cae). Two of the standard fonts are (D.1: 0x80faeac9, 0x64402fa9), and as these can lack their
+`StandardEncoding`, unless the font is symbolic, whose own encoding holds then as well (0x1e8a5cae; 9.8.2, 0x44ad8a22). Two of the standard fonts are (D.1: 0x80faeac9, 0x64402fa9), and as these can lack their
 descriptor (9.6.2.2, 0xa2784ef3) only their name says it then. -/
 def nameOf? (font : SimpleFont) (program : Program) (code : UInt8) : Except Stop (Option String) := do
   match font.encoding with
@@ -224,7 +224,7 @@ def trueTypeGlyph? (font : SimpleFont) (program : Program) (unicode : Font.Glyph
   | none => if font.descriptor.isSymbolic || font.encoding.isNone then return some ((← glyphOfByte? program code).getD 0) else return some 0
 
 /-- How far a code moves the text, in text space of size 1, where 1000 is 1 (table 109, 0x63edeb94): its element of `Widths` (0x24932da6), and outside of these the descriptor's `MissingWidth`
-(0xb4f1c341). They are to be those of the program (0xa8d2ee86), which is a rule for files: where they aren't, `Widths` counts, as in both viewers (spec 070 DEC-12). Only a font without the three entries, which the
+(0xb4f1c341; table 120, 0x5d52f582). They are to be those of the program (0xa8d2ee86), which is a rule for files: where they aren't, `Widths` counts, as in both viewers (spec 070 DEC-12). Only a font without the three entries, which the
 standard 14 may be before 2.0, has the widths of its program (9.6.2.2: 0xa2784ef3, 0x1d42e9a0). -/
 def advance (font : SimpleFont) (program : Program) (code : UInt8) (glyph : Option Nat) : Except Stop Rat := do
   match font.widths with

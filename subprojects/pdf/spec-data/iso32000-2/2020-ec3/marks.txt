@@ -1423,117 +1423,59 @@ Figure_50 Pdf.Image.sampleAt?
 9.1 reader
 9.1/7 5b596784 Pdf.TextState
 9.2.1 reader
-9.2.1/7 958f713d Pdf.Font.read
 9.2.1/10 51ba9666 Pdf.Program.of
 9.2.1/13 3158c7fb head
-9.2.1/19 cde42bba Pdf.Machine.paintGlyphs
 9.2.2 reader
-9.2.2/13 de8624a5 Pdf.Font.read
-9.2.2/14 642ac408 Pdf.Machine.renderingMatrix
-9.2.2/15 39777080 Pdf.Machine.renderingMatrix
-9.2.2/16 cc25c104 Pdf.Machine.renderingMatrix
-9.2.2/17 48431574 Pdf.Page.userUnit
-9.2.2/19 a36a642b Pdf.Machine.setText
-9.2.2/24 4f2db8e0 Pdf.Machine.setText
-9.2.2/27 cf83a6be Pdf.Font.glyphsOf
-9.2.2/28 b78b58a6 Pdf.CMap.codes
-9.2.2/30 fe410ba5 Pdf.Machine.renderingMatrix
+9.2.2/15 39777080 reader
 9.2.3 reader
-9.2.3/5 af079aee Pdf.Machine.markOf
-9.2.3/7 e97c685f Pdf.Machine.paintGlyphs
 Figure_51 Pdf.Machine.markOf
 Figure_52 Pdf.Machine.markOf
 Figure_53 Pdf.Machine.endText
 9.2.4 reader
-9.2.4/1 764d5b1f Pdf.Machine.advance
-9.2.4/13 28ef3759 Pdf.Font.read
 9.2.4/17 b7f01d9a head
-9.2.4/21 4fab79bb Pdf.Machine.advance
-9.2.4/25 14938ce9 Pdf.VerticalMetrics
-9.2.4/27 08737b64 Pdf.Font.isVertical
 9.2.4/30 d7ff87ed head
-9.2.4/36 3fa59043 Pdf.VerticalMetrics
 Figure_54 Pdf.Font.glyphBox?, Pdf.Machine.advance
-9.3.1/1 0d937516 Pdf.TextState
-9.3.1/2 63e94297 Pdf.TextState
 9.3.1/3 ea244c0e head
-9.3.1/4 2bc892d1 Pdf.Machine
 9.3.1/7 4db2f48a head
-9.3.1/10 b631c3ab Pdf.GraphicsState.apply
-9.3.1/11 8929aa2d Pdf.Machine.setText
-9.3.1/13 c20a8055 Pdf.Machine.advance
 9.3.2/3 3b6e750b head
-9.3.2/4 5afa018c Pdf.Machine.advance
-9.3.2/5 c355bee3 Pdf.Machine.advance
 Figure_56 Pdf.Machine.advance
-9.3.3/3 aa461625 Pdf.Machine.advance
-9.3.3/4 fdeb9702 Pdf.Machine.advance
 9.3.3/5 1244d9fe head
 Figure_57 Pdf.Machine.advance
 9.3.4/1 985d014d Pdf.Machine.renderingMatrix, Pdf.Machine.advance
 9.3.4/6 c91a5646 head
 Figure_58 Pdf.Machine.advance, Pdf.Machine.renderingMatrix
-9.3.5/2 9bde5071 Pdf.Machine.nextLine
 Figure_59 Pdf.Machine.nextLine, Pdf.Machine.next_line_with_leading
 9.3.6/8 8557019b reader
-9.3.6/14 786eb5f4 Pdf.Machine.endText
 9.3.6/17 55887dc3 head
 9.3.7/3 88ccdb57 head
 Figure_60 Pdf.Machine.renderingMatrix
-9.3.8/2 a125c028 Pdf.GraphicsState.apply
-9.3.8/5 883f9aaa Pdf.Machine.paintGlyphs
 9.3.8/8 1555fe29 issue pdf-glyphs-that-overlap; Pdf.Machine.endText
 9.3.8/9 3e0d8af4 issue pdf-glyphs-that-overlap; Pdf.Machine.endText
 9.4.1/1 26b01c68 reader
-9.4.1/3 4cde361c Pdf.Machine
-9.4.1/4 a44f75a9 Pdf.Machine
-9.4.1/5 e2241168 Pdf.Machine.renderingMatrix
-9.4.1/6 3fee4f34 Pdf.Machine.step
 9.4.1/7 33341ea2 head
 9.4.1/8 5d0c3d22 head
 9.4.1/9 b2b6da3a head
 9.4.1/10 09ee8cc2 head
 9.4.1/11 ecbbe4e3 head
-9.4.1/12 04376cc5 Pdf.Level.allowed
 9.4.1/14 df8cc41d reader
 9.4.1/15 96a86583 reader
 9.4.1/16 0c44e333 reader
 9.4.1/17 96a86583 reader
 9.4.1/18 c948d474 reader
 9.4.2/1 6c639b13 reader
-9.4.2/7 c5578d8f Pdf.Machine.setText
-9.4.2/8 058706b4 Pdf.Machine.advance
-9.4.3/7 580c4852 Pdf.CMap.codes
-9.4.3/9 00183c58 Pdf.CMap.codes
-9.4.3/11 301e4e92 Pdf.literal
-9.4.3/12 527690be Pdf.Font.glyphsOf
 9.4.3/13 62d74762 reader
 Figure_61 Pdf.Machine.adjusted
-9.4.4/2 10439b9f Pdf.Machine.renderingMatrix
-9.4.4/4 59a275a1 Pdf.Machine.renderingMatrix
-9.4.4/5 6ae407bd Pdf.Machine.renderingMatrix
 9.4.4/8 697a1113 reader
-9.4.4/9 f6479d4d Pdf.Machine.advance, Pdf.Machine.adjusted
-9.4.4/10 6422ee03 Pdf.Machine.advance, Pdf.Machine.adjusted
-9.4.4/11 ec2c3950 Pdf.Machine.advance, Pdf.Machine.adjusted
-9.4.4/12 64684a0e Pdf.Machine.advance, Pdf.Machine.adjusted
-9.5/2 9b92fa65 Pdf.Font.descriptorOf
-9.5/4 0033dd89 Pdf.Font.read
-9.5/5 a7c7ddc0 Pdf.Font.read
 9.5/6 dfc5a00a head
 9.5/8 f769d5ff reader
 9.5/9 2b958a3e reader
 9.5/10 a6c87b7e Pdf.Font.descriptorOf
 9.6.1/1 897cf4ca head
-9.6.1/3 34d35631 Pdf.Font.glyphsOf
 9.6.1/4 388fe6f1 head
 9.6.1/7 3f4feb4a reader
 9.6.2.1 Pdf.Gen.Type1Font
 9.6.2.2 Pdf.Gen.standardFonts, Pdf.Font.isStandard
 9.6.2.3 reader
-9.6.2.3/6 1337d4ea Pdf.Font.read
-9.6.3/1 386c23d2 Pdf.Font.read
-9.6.3/3 b9a7bc8e Pdf.Font.read
 9.6.3/5 9f8bef15 head
 9.6.3/6 d0131164 reader
 9.6.3/7 fd396949 out it is for whoever writes a file, and a reader takes any
@@ -1628,28 +1570,18 @@ Figure_62 Pdf.Machine.paintGlyphs
 9.8.1/2 da9a3b7a reader
 9.8.1/3 fdc02c00 reader
 9.8.1/5 a6a0a67f reader
-9.8.1/6 4e31ef0a Pdf.Font.descriptorOf
 9.8.1/7 16dc7510 head
 9.8.1/8 a48977a1 head
 9.8.1/10 f947556c head
-9.8.2/2 4f766cfe Pdf.Descriptor.has
 9.8.2/4 f6d3e9f1 head
-9.8.2/5 c45e0889 Pdf.Descriptor.isSymbolic
 9.8.2/6 f4eb7aa1 head
-9.8.2/8 e4e067ea Pdf.Descriptor.isSymbolic
-9.8.2/9 44ad8a22 Pdf.Descriptor.isSymbolic
 9.8.2/10 f7a6c840 reader
-9.8.2/14 36257168 Pdf.Descriptor.forcesBold
+9.8.2/14 36257168 choice
 Figure_63 Pdf.Gen.fontFlags
 9.8.3.1 Pdf.Gen.CidFontDescriptor
-9.8.3.2/1 3f763fa3 Pdf.Font.panose?
-9.8.3.2/2 33a13c23 Pdf.Font.panose?
-9.8.3.2/4 38b18efb Pdf.Font.panose?
 9.8.3.2/5 1047ab49 reader
-9.8.3.2/6 bca3f035 Pdf.Font.panose?
 9.8.3.2/7 ab64a504 reader
 9.8.3.2/8 17877f3e reader
-9.8.3.3/1 109690d2 Pdf.Font.descriptorFor
 9.8.3.3/7 6232ef88 out it is for whoever writes a file, and a reader takes any
 9.8.3.3/8 1358e9e9 reader
 9.8.3.3/9 82d93849 reader
@@ -1662,13 +1594,11 @@ Figure_63 Pdf.Gen.fontFlags
 9.9.1/7 ae3b1fc9 reader
 9.9.1/8 19fc7424 reader
 9.9.1/16 bc9e0bc7 reader
-9.9.1/19 269d072b Pdf.Font.glyphsOf
 9.9.1/20 ffed2519 head
 9.9.1/26 57285e6c head
 9.9.1/29 4f0a24da out it is for whoever writes a file, and a reader takes any
 9.9.2/1 2acde82a reader
-9.9.2/2 ae26454f Pdf.Font.withoutTag
-9.9.2/3 cb0733fa Pdf.Font.withoutTag
+9.9.2/3 cb0733fa reader
 9.9.2/4 f59412b1 head
 9.10.1 reader
 9.10.1/7 5c5b6bce Pdf.Font.textOf?
@@ -4823,33 +4753,8 @@ table_100/29 0b2c72c8 Pdf.OptionalContent.recommended?
 table_100/32 1b0a1820 Pdf.OptionalContent.recommended?
 table_101/4 688ab4cb Pdf.OptionalContent.adjusted
 table_102 Pdf.TextState
-table_102/1 7fe212a0 Pdf.TextState
-table_102/2 770e3cd6 Pdf.TextState
-table_102/3 cd6956d6 Pdf.TextState
-table_102/4 69f96a73 Pdf.TextState
-table_102/5 2c945a6c Pdf.TextState
-table_102/6 00deeaf7 Pdf.TextState
-table_102/7 64f3728f Pdf.TextState
-table_102/8 652d6da6 Pdf.TextState
-table_102/9 6311a6c4 Pdf.TextState
 table_104 Pdf.Machine.markOf, Pdf.Machine.paintGlyphs
-table_104/1 9b309bb0 Pdf.Machine.markOf, Pdf.Machine.paintGlyphs
-table_104/2 e2f94017 Pdf.Machine.markOf, Pdf.Machine.paintGlyphs
-table_104/3 a5154443 Pdf.Machine.markOf, Pdf.Machine.paintGlyphs
-table_104/4 68be36a0 Pdf.Machine.markOf, Pdf.Machine.paintGlyphs
-table_104/5 19fc91e2 Pdf.Machine.markOf, Pdf.Machine.paintGlyphs
-table_104/6 1ac6b254 Pdf.Machine.markOf, Pdf.Machine.paintGlyphs
-table_104/7 6cc2d9c7 Pdf.Machine.markOf, Pdf.Machine.paintGlyphs
-table_104/8 6980487e Pdf.Machine.markOf, Pdf.Machine.paintGlyphs
-table_105/1 0a84fc0b Pdf.Machine.step
 table_108 Pdf.Font.read
-table_108/1 11a164cd Pdf.Font.read
-table_108/2 9078fa8d Pdf.Font.read
-table_108/3 c4580050 Pdf.Font.read
-table_108/4 902f6aad Pdf.Font.read
-table_108/5 df35a8e3 Pdf.Font.read
-table_108/6 92d7aa74 Pdf.Font.read
-table_108/7 610240b5 Pdf.Font.read
 table_109/1 b2e2dfbd reader
 table_109/3 c43aa8f6 reader
 table_109/5 cecfe507 reader
@@ -4898,34 +4803,24 @@ table_119/3 830b4a3d out it is for whoever writes a file, and a reader takes any
 table_119/4 73079af9 Pdf.Font.read
 table_119/6 4af5b958 Pdf.Font.read
 table_119/7 bdda0a0d Pdf.Font.textOf?
-table_120/1 f1ebe4af Pdf.Font.descriptorOf
 table_120/6 c7ec12fb reader
-table_120/7 bf635bc5 Pdf.Font.descriptorOf
 table_120/10 c7ec12fb reader
-table_120/11 5e13d50d Pdf.Descriptor.isSymbolic
-table_120/14 6c5f490d Pdf.Font.descriptorOf
-table_120/31 5d52f582 Pdf.SimpleFont.advance
 table_120/32 355f148b out it is for whoever writes a file, and a reader takes any
 table_120/36 503c6aef reader
 table_120/38 10b14b08 reader
 table_121/1 88bd63b3 reader
 table_121/2 36703f6c reader
 table_121/3 7e89b8a8 reader
-table_121/4 54598d11 Pdf.Descriptor.isSymbolic
 table_121/6 6dcfb898 reader
-table_121/7 504247c9 Pdf.Descriptor.isSymbolic
 table_121/9 13fce3ef reader
 table_121/10 19844f4d reader
 table_121/11 ece5aa54 reader
 table_121/12 8bf69244 reader
 table_121/13 2db064fc reader
 table_121/14 6fe83a15 head
-table_122/1 6366dbfd Pdf.Font.panose?
 table_122/2 b03cc999 reader
 table_122/4 9d9d5190 reader
-table_122/5 1b5478d8 Pdf.Font.descriptorFor
-table_122/7 3c4ce4c4 Pdf.Font.isInSet
-table_123 Pdf.Font.descriptorFor
+table_123 Pdf.Font.classesOf
 table_125a/1 64a9d2c2 reader
 table_125a/2 db7fe296 out it is for whoever writes a file, and a reader takes any
 table_125a/3 a5a6f471 reader

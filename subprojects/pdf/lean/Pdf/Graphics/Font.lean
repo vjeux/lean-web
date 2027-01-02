@@ -12,6 +12,7 @@ namespace Pdf
 
 open Raster (Point Transform)
 
+/-- A font. One of type 0 is composite, and all others are simple (9.5, 0xa7c7ddc0). -/
 inductive Font where
   | simple (font : SimpleFont)
   /-- Type 3 (9.6.4). -/
@@ -39,13 +40,17 @@ def viewer? : Font → Option Profile
   | type3 font => font.viewer
   | composite (viewer := viewer) .. => viewer
 
+/-- Whether its lines go down, which only those of a composite font can (9.2.4, 0x08737b64). -/
 def isVertical : Font → Bool
   | composite map .. => map.isVertical
   | _ => false
 
 
 /-- The glyphs of a string (9.4.3: 0x2b39f8ef, 0x3eca6981, 0xfa1a2f8d; 9.1, 0xa756c525; 9.2.2, 0xba557521; 9.6.1: 0xf8cd7931, 0xe04a8fbd).
-The mode of the CMap says which of the two metrics of a glyph count (9.2.4: 0x44617353, 0x7f27aead). -/
+The mode of the CMap says which of the two metrics of a glyph count (9.2.4: 0x44617353, 0x7f27aead).
+
+In a simple font each byte is a code (9.2.2, 0xcf83a6be), one of 256 (9.6.1, 0x34d35631), and the codes of a composite one are its CMap's (9.2.2, 0xb78b58a6). A string can have any number of them, also
+none (9.4.3, 0x527690be). -/
 def glyphsOf (font : Font) (program : Program) (unicode : GlyphList) (string : ByteArray) : Except Stop (List Shown) :=
   match font with
   | simple font => string.toList.mapM (font.shown program unicode)
@@ -117,7 +122,7 @@ def groups (place : Place) (size : Nat) : (fuel : Nat) → List Object → Excep
     | _, _ => throw wrong
   | _, _ => .error wrong
 
-/-- What a font descriptor says (table 109, 0xcefe2695), with the font program that it leads to. -/
+/-- What a font descriptor says (table 109, 0xcefe2695), with the font program that it leads to, where that is in the file (9.5, 0x9b92fa65). -/
 def descriptorOf (place : Place) (object : Option Object) (limits : Limits) (isForScreen : Bool := false) : Except Stop (Descriptor × Option ProgramFile) := do
   let some object := object | return ({}, none)
   let entries := (place.follow object).entries
@@ -141,8 +146,15 @@ def descriptorOf (place : Place) (object : Option Object) (limits : Limits) (isF
     descent := number place Gen.FontDescriptor entries Gen.FontDescriptor.Descent
     leading := number place Gen.FontDescriptor entries Gen.FontDescriptor.Leading }, program)
 
-/-- The font that a dictionary is (9.2.2: 0xb2f74cc8, 0x32afdd85; 9.5: 0xd975aa5d; 9.6.1, 0x6d2f28e7). A CIDFont by itself is none (9.7.4.1,
-0x8395c34a). -/
+/-- The font that a dictionary is (9.2.2: 0xb2f74cc8, 0x32afdd85; 9.5: 0xd975aa5d; 9.6.1, 0x6d2f28e7), also what its program is, where it says that (9.2.2, 0xde8624a5). A CIDFont by itself is none (9.7.4.1,
+0x8395c34a).
+
+`Subtype` says of which kind it is (9.2.1, 0x958f713d; table 108), and any other word than these is wrong (9.5, 0x0033dd89):
+
+- `Type0` has its glyphs in a CIDFont below it (table 108, 0x11a164cd), which is `CIDFontType0` with outlines of CFF (0x92d7aa74) or `CIDFontType2` with those of TrueType (0x610240b5).
+- `Type1` has glyphs as Type 1 makes them (0x9078fa8d). `MMType1` is an instance of a font with several masters (0xc4580050), and its dictionary is read as that of `Type1` (9.6.2.3, 0x1337d4ea).
+- `TrueType` is for these programs (table 108, 0xdf35a8e3; 9.6.3, 0x386c23d2), with the same entries, too (0xb9a7bc8e).
+- `Type3` has content streams for glyphs (table 108, 0x902f6aad). -/
 def read (place : Place) (predefined : String → Option CMap) (object : Object) (limits : Limits := {}) (viewer : Option Profile := none) : Except Stop Font := do
   let entries := (place.follow object).entries
   let subtype := match (place.find? entries "Subtype").map place.follow with | some (.name name) => name | _ => ""
@@ -193,7 +205,7 @@ def read (place : Place) (predefined : String → Option CMap) (object : Object)
 /-! ## Classes of glyphs (9.8.3) -/
 
 /-- What a font has for one class of its glyphs in place of what holds for all, such as `Proportional` for the Latin ones (9.8.3.3:
-0xa7662793, 0x253eddbf, 0x90f3ca56; table 122, 0xed84ae10). It has only metrics in it (0x288709c1). -/
+0x109690d2, 0xa7662793, 0x253eddbf, 0x90f3ca56; table 122: 0x1b5478d8, 0xed84ae10). It has only metrics in it (0x288709c1). -/
 def descriptorFor (place : Place) (descriptor : Dictionary) (glyphClass : String) : Dictionary :=
   let own :=
     (((Gen.CidFontDescriptor.get place descriptor Gen.CidFontDescriptor.FD).map Object.entries).bind (place.find? · glyphClass)).map
@@ -210,14 +222,16 @@ another font takes one for each that the file says something of. The list says w
 def classesOf (collection : String × String) : List String :=
   ((Gen.characterCollections.find? (·.names.contains s!"{collection.1}-{collection.2}")).map (·.classes)).getD []
 
-/-- The classification of a font in `OS/2` (9.8.3.2, 0xcd6c0fb7): two bytes with its family, and ten that PANOSE has. -/
+/-- The classification of a font in `OS/2` (table 122, 0x6366dbfd; 9.8.3.2: 0x3f763fa3, 0xcd6c0fb7), the one thing that `Style` has (0x33a13c23): two bytes with its family (0x38b18efb), and ten that
+PANOSE has (0xbca3f035). -/
 def panose? (place : Place) (descriptor : Dictionary) : Option (ByteArray × ByteArray) := do
   let style := (← Gen.CidFontDescriptor.get place descriptor Gen.CidFontDescriptor.Style).entries
   let .string bytes := place.follow (← place.find? style "Panose") | none
   guard (bytes.size = 12)
   return (bytes.extract 0 2, bytes.extract 2 12)
 
-/-- Whether bold glyphs are to be heavier at small sizes, so that they still differ from others (9.8.2, 0x1ab17863). -/
+/-- Whether bold glyphs are to be heavier at small sizes, so that they still differ from others (9.8.2, 0x1ab17863). This only says what the file says: nothing makes a glyph heavier here
+(`docs/open-points.md`). -/
 def _root_.Pdf.Descriptor.forcesBold (descriptor : Descriptor) : Bool := descriptor.has 19
 
 
@@ -226,7 +240,7 @@ def _root_.Pdf.Descriptor.forcesBold (descriptor : Descriptor) : Bool := descrip
 /-- Whether a font is one of the fourteen that every viewer has a program for, or one that looks like it (9.6.2.2). -/
 def isStandard (name : String) : Bool := Gen.standardFonts.contains name
 
-/-- The name of a font that has only some of its glyphs: a tag of six capital letters and a plus sign before the name of the whole one
+/-- The name of a font that has only some of its glyphs, by which it differs from a whole one (9.9.2, 0xae26454f): a tag of six capital letters and a plus sign before the name of the whole one
 (0x093cf61c, 0xbca76402, 0xac923847; table 120: 0x09f832dd; table 122, 0xd27af2de). The names of the glyphs that are left are in `CharSet`
 as in any PDF file, and `.notdef` is there without being named (table 120: 0x29974fe5, 0xd735a13a). -/
 def withoutTag (name : String) : String × Bool :=
@@ -235,7 +249,7 @@ def withoutTag (name : String) : String × Bool :=
   | '+' :: own => if tag.length = 6 && tag.all fun c => 'A' ≤ c && c ≤ 'Z' then (String.ofList own, true) else (name, false)
   | _ => (name, false)
 
-/-- The characters that a stream `CIDSet` has: a bit for each, the high one of a byte first (table 122: 0xa8fe4d25, 0xcd0a82dc, 0x18913880,
+/-- The characters that a stream `CIDSet` has: a bit for each, the high one of a byte first (table 122: 0x3c4ce4c4, 0xa8fe4d25, 0xcd0a82dc, 0x18913880,
 0x81a37039, 0xe80a50ac). -/
 def isInSet (set : ByteArray) (character : Nat) : Bool := (set[character / 8]?).any fun byte => byte.toNat.testBit (7 - character % 8)
 

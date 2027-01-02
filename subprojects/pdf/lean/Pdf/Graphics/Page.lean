@@ -66,7 +66,7 @@ def quarters (page : Page) (file : File) (profile : Profile) : Nat := match page
   | some (.integer angle) => if angle % 90 = 0 || profile = .chromium then ((angle.tdiv 90) % 4).toNat else 0
   | _ => 0
 
-/-- How many points a unit of its space has, 1 where it says nothing (table 31: 0x21c595e7, 0x863fa783), and always in Chromium's viewer. -/
+/-- How many points a unit of its space has (9.2.2, 0x48431574), 1 where it says nothing (table 31: 0x21c595e7, 0x863fa783), and always in Chromium's viewer. -/
 def userUnit (page : Page) (file : File) (profile : Profile) : Rat :=
   match (page.get file Gen.Page.UserUnit).bind Object.number? with
   | some unit => if 0 < unit && profile != .chromium then unit else 1

@@ -107,7 +107,8 @@ def ofOpenType (font : Fonts.Font) (asked : Asked) (cutsMaps : Bool) : Except St
 
 /-- The program in a file for a kind of font (table 124): each program is for the fonts that its row names, and another font with it is against the text (0x9f93a273, 0x31d4a4d2, 0xde0877ef,
 0xbdcb72b5). A CFF font that stands by itself is one font and no more (9.9.1: 0x3a018584, 0x77b1c094), which `Cff.Table.read` asks for. Whether its outlines are
-filled or stroked, only the text rendering mode says (0xa1d6502a, 0x76de10e2), and nothing here hands the program's own word on. -/
+filled or stroked, only the text rendering mode says (0xa1d6502a, 0x76de10e2), and nothing here hands the program's own word on. A TrueType program is for a font of that type and for a CIDFont
+(9.9.1, 0x269d072b). -/
 def ofProgram (file : ProgramFile) (asked : Asked) (cutsMaps : Bool) : Except Stop Program := match file, asked with
   -- What a Type 1 program has in it, nobody reads yet.
   | .type1 .., .type1 => .error (.unsupported "Type 1 font programs (9.9.1, table 124, row 1)")
