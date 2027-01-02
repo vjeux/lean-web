@@ -1,0 +1,2185 @@
+# Examples of C23 for the sections that are written again from their sentences (spec 006 DEC-27). Each input is a program as `lean-web-c` reads it, and the answer is every end that the text allows.
+# A `*` stands where the text says that a program is refused or undefined, and not by which of several paragraphs, or by which production.
+# `whole` is an implementation that has every annex, and `least` one that has nothing of what C leaves to it.
+4.p1/1
+  {"files":{"main.c":"int main(void) { int x = 7; return x; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 7"]}
+  {"files":{"main.c":"int main(void) { int x = 7; return x = y; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["refused: 6.5.2p2"]}
+4.p2/1
+  {"files":{"main.c":"int main(void) { int a[2] = {1, 2}; return *(a + 2); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 6.5.7p9"]}
+  {"files":{"main.c":"int main(void) { const int c = 1; c = 2; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["refused: 6.5.17.1p2"]}
+  {"files":{"main.c":"int main(void) { int a[2] = {1, 2}; return *(a + 1); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 2"]}
+4.p2/2
+  {"files":{"main.c":"#include <limits.h>\nint main(void) { int x = INT_MAX; return x + 1 < 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 6.5.1p5"]}
+  {"files":{"main.c":"#include <limits.h>\nint main(void) { unsigned x = UINT_MAX; return x + 1 == 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+4.p2/3 none: it says that three ways of saying it are one; 4p2/1 and 4p2/2 have their examples
+4.p3/1
+  {"files":{"main.c":"#include <stdio.h>\nint f(void) { putchar(97); return 1; }\nint g(void) { putchar(98); return 2; }\nint main(void) { return f() + g(); }\n"},"units":["main.c"],"runs":20}
+    text {"ends":["exits 3: ab","exits 3: ba"]}
+  {"files":{"main.c":"#include <stdio.h>\nint f(void) { putchar(97); return 1; }\nint g(void) { putchar(98); return 2; }\nint main(void) { int a = f(); return a + g(); }\n"},"units":["main.c"],"runs":20}
+    text {"ends":["exits 3: ab"]}
+4.p4/1
+  {"files":{"main.c":"#error no\nint main(void) { }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["refused: 4p4"]}
+  {"files":{"main.c":"#if 0\n#error no\n#endif\nint main(void) { }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#if 1\n#else\n#error no\n#endif\nint main(void) { }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#if 0\n#else\n#error no\n#endif\nint main(void) { }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["refused: 4p4"]}
+  {"files":{"main.c":"#ifdef A\n#if 1\n#error no\n#endif\n#endif\nint main(void) { }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#warning only\nint main(void) { }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+4.p5/1 none: what makes a program strictly conforming is asked of a program by whoever wants to say it of one; no run shows it
+4.p5/2 none: as 4p5/1
+4.p7/1
+  {"files":{"main.c":"int main(void) { return __STDC_HOSTED__; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"int main(void) { return __STDC_HOSTED__ + 2; }\n"},"units":["main.c"],"runs":3,"least":true}
+    text {"ends":["exits 2"]}
+4.p7/2
+  {"files":{"main.c":"#include <stdio.h>\n#include <time.h>\n#include <wctype.h>\nint main(void) { puts(\"a\"); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0: a\n"]}
+  {"files":{"main.c":"#include <nothing.h>\nint main(void) { }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["refused: 6.10.3p1"]}
+4.p7/3
+  {"files":{"main.c":"#include <float.h>\n#include <iso646.h>\n#include <limits.h>\n#include <stdalign.h>\n#include <stdarg.h>\n#include <stdbit.h>\n#include <stdbool.h>\n#include <stddef.h>\n#include <stdint.h>\n#include <stdnoreturn.h>\nint main(void) { static_assert(INT_MAX >= 32767 and FLT_RADIX >= 2 and sizeof(size_t) >= 2 and INT_LEAST8_MAX >= 127); return 5; }\n"},"units":["main.c"],"runs":3,"least":true}
+    text {"ends":["exits 5"]}
+  {"files":{"main.c":"#include <stdio.h>\nint main(void) { }\n"},"units":["main.c"],"runs":3,"least":true}
+    text {"ends":["refused: 6.10.3p1"]}
+  {"files":{"main.c":"#include <time.h>\nint main(void) { }\n"},"units":["main.c"],"runs":3,"least":true}
+    text {"ends":["refused: 6.10.3p1"]}
+  {"files":{"main.c":"#include <setjmp.h>\nint main(void) { }\n"},"units":["main.c"],"runs":3,"least":true}
+    text {"ends":["refused: 6.10.3p1"]}
+  {"files":{"main.c":"#include <wchar.h>\nint main(void) { }\n"},"units":["main.c"],"runs":3,"least":true}
+    text {"ends":["refused: 6.10.3p1"]}
+4.p7/4 none: it is the head of what 4p7/5 and 4p7/6 say
+4.p7/5
+  {"files":{"main.c":"#include <string.h>\nint main(void) { char a[4]; strcpy(a, \"abc\"); return memcmp(a, \"abc\", 4) == 0 && strlen(a) == 3 && strchr(a, 98) == a + 1; }\n"},"units":["main.c"],"runs":3,"least":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <string.h>\nint main(void) { strcoll(\"a\", \"b\"); }\n"},"units":["main.c"],"runs":3,"least":true}
+    text {"ends":["refused: 6.5.2p2"]}
+  {"files":{"main.c":"#include <string.h>\nint main(void) { strdup(\"a\"); }\n"},"units":["main.c"],"runs":3,"least":true}
+    text {"ends":["refused: 6.5.2p2"]}
+  {"files":{"main.c":"#include <string.h>\nint main(void) { strerror(1); }\n"},"units":["main.c"],"runs":3,"least":true}
+    text {"ends":["refused: 6.5.2p2"]}
+  {"files":{"main.c":"#include <string.h>\nint main(void) { strndup(\"a\", 1); }\n"},"units":["main.c"],"runs":3,"least":true}
+    text {"ends":["refused: 6.5.2p2"]}
+  {"files":{"main.c":"#include <string.h>\nint main(void) { char a[2] = \"a\"; strtok(a, \"b\"); }\n"},"units":["main.c"],"runs":3,"least":true}
+    text {"ends":["refused: 6.5.2p2"]}
+  {"files":{"main.c":"#include <string.h>\nint main(void) { char a[2]; strxfrm(a, \"b\", 2); }\n"},"units":["main.c"],"runs":3,"least":true}
+    text {"ends":["refused: 6.5.2p2"]}
+  {"files":{"main.c":"#include <string.h>\nint main(void) { return strcoll(\"a\", \"a\"); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+4.p7/6
+  {"files":{"main.c":"#include <stdlib.h>\nint main(void) { int x; return memalignment(&x) >= alignof(int); }\n"},"units":["main.c"],"runs":3,"least":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdlib.h>\nint main(void) { return malloc(1) == 0; }\n"},"units":["main.c"],"runs":3,"least":true}
+    text {"ends":["refused: 6.5.2p2"]}
+  {"files":{"main.c":"#include <stdlib.h>\nint main(void) { return abs(-1); }\n"},"units":["main.c"],"runs":3,"least":true}
+    text {"ends":["refused: 6.5.2p2"]}
+4.p7/7
+  {"files":{"main.c":"#include <math.h>\nint j0(int n) { return n; }\nint main(void) { return j0(3); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 3"]}
+  {"files":{"main.c":"#include <math.h>\nint cos(int n) { return n; }\nint main(void) { return cos(3); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["refused: 6.7.1p5"]}
+4.p8/1 none: no profile here is freestanding and defines one of the two macros; a theorem has both sides of it
+4.p8/2
+  {"files":{"main.c":"#include <stdlib.h>\nstatic int malloc(int n) { return n; }\nint main(void) { return malloc(3); }\n"},"units":["main.c"],"runs":3,"least":true}
+    text {"ends":["undefined: 6.4.3.1p8"]}
+  {"files":{"main.c":"static int malloc(int n) { return n; }\nint main(void) { return malloc(3); }\n"},"units":["main.c"],"runs":3,"least":true}
+    text {"ends":["exits 3"]}
+4.p9/1 none: it gives a name to what an implementation accepts
+4.p10/1
+  {"files":{"main.c":"int main(void) { return sizeof(int); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 4"]}
+  {"files":{"main.c":"int main(void) { return sizeof(long); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 8"]}
+  {"files":{"main.c":"int main(void) { return (char)-1 < 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+F.4.p1/1
+  {"files":{"main.c":"#include <float.h>\n#include <fenv.h>\n#include <math.h>\n#pragma STDC FENV_ACCESS ON\nint main(void) { volatile double x = NAN; feclearexcept(FE_ALL_EXCEPT); bool b = x; return b + 2 * (fetestexcept(FE_ALL_EXCEPT) != 0); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <float.h>\n#include <fenv.h>\n#include <math.h>\n#pragma STDC FENV_ACCESS ON\nint main(void) { volatile double x = 0.5; feclearexcept(FE_ALL_EXCEPT); bool b = x; return b + 2 * (fetestexcept(FE_ALL_EXCEPT) != 0); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <float.h>\n#include <fenv.h>\n#include <math.h>\n#pragma STDC FENV_ACCESS ON\nint main(void) { volatile double x = -0.0; feclearexcept(FE_ALL_EXCEPT); bool b = x; return b + 2 * (fetestexcept(FE_ALL_EXCEPT) != 0); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <float.h>\n#include <fenv.h>\n#include <math.h>\n#pragma STDC FENV_ACCESS ON\nint main(void) { volatile double x = INFINITY; feclearexcept(FE_ALL_EXCEPT); bool b = x; return b + 2 * (fetestexcept(FE_ALL_EXCEPT) != 0); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <float.h>\n#include <fenv.h>\n#include <math.h>\n#pragma STDC FENV_ACCESS ON\nint main(void) { static volatile double x = DBL_SNAN; feclearexcept(FE_ALL_EXCEPT); bool b = x; return b + 2 * (fetestexcept(FE_INVALID) != 0); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 3"]}
+F.4.p1/2
+  {"files":{"main.c":"#include <float.h>\n#include <fenv.h>\n#include <math.h>\n#pragma STDC FENV_ACCESS ON\nint main(void) { volatile double x = 2147483647.5; feclearexcept(FE_ALL_EXCEPT); int i = x; return fetestexcept(FE_INVALID) != 0; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <float.h>\n#include <fenv.h>\n#include <math.h>\n#pragma STDC FENV_ACCESS ON\nint main(void) { volatile double x = 2147483648.0; feclearexcept(FE_ALL_EXCEPT); int i = x; return fetestexcept(FE_INVALID) != 0; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <float.h>\n#include <fenv.h>\n#include <math.h>\n#pragma STDC FENV_ACCESS ON\nint main(void) { volatile double x = -2147483648.9; feclearexcept(FE_ALL_EXCEPT); int i = x; return fetestexcept(FE_INVALID) != 0; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <float.h>\n#include <fenv.h>\n#include <math.h>\n#pragma STDC FENV_ACCESS ON\nint main(void) { volatile double x = -2147483649.0; feclearexcept(FE_ALL_EXCEPT); int i = x; return fetestexcept(FE_INVALID) != 0; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <float.h>\n#include <fenv.h>\n#include <math.h>\n#pragma STDC FENV_ACCESS ON\nint main(void) { volatile double x = INFINITY; feclearexcept(FE_ALL_EXCEPT); long long i = x; return fetestexcept(FE_INVALID) != 0; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <float.h>\n#include <fenv.h>\n#include <math.h>\n#pragma STDC FENV_ACCESS ON\nint main(void) { volatile float x = NAN; feclearexcept(FE_ALL_EXCEPT); unsigned char i = x; return fetestexcept(FE_INVALID) != 0; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <float.h>\n#include <fenv.h>\n#include <math.h>\n#pragma STDC FENV_ACCESS ON\nint main(void) { volatile double x = -0.9; feclearexcept(FE_ALL_EXCEPT); unsigned i = x; return fetestexcept(FE_INVALID) != 0; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <float.h>\n#include <fenv.h>\n#include <math.h>\n#pragma STDC FENV_ACCESS ON\nint main(void) { volatile double x = -1.0; feclearexcept(FE_ALL_EXCEPT); unsigned i = x; return fetestexcept(FE_INVALID) != 0; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <float.h>\n#include <fenv.h>\n#include <math.h>\n#pragma STDC FENV_ACCESS ON\nint main(void) { volatile double x = 255.9; feclearexcept(FE_ALL_EXCEPT); unsigned char i = x; return fetestexcept(FE_INVALID) != 0; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <float.h>\n#include <fenv.h>\n#include <math.h>\n#pragma STDC FENV_ACCESS ON\nint main(void) { volatile double x = 256.0; feclearexcept(FE_ALL_EXCEPT); unsigned char i = x; return fetestexcept(FE_INVALID) != 0; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+F.4.p1/3
+  {"files":{"main.c":"int main(void) { volatile double x = 3.99; return (int)x; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 3"]}
+  {"files":{"main.c":"int main(void) { volatile double x = -3.99; return (int)x + 10; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 7"]}
+F.4.p1/4
+  {"files":{"main.c":"#include <float.h>\n#include <fenv.h>\n#include <math.h>\n#pragma STDC FENV_ACCESS ON\nint main(void) { volatile double x = 7.0; feclearexcept(FE_ALL_EXCEPT); int i = x; return fetestexcept(FE_ALL_EXCEPT) == 0 && i == 7; }\n"},"units":["main.c"],"runs":20,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <float.h>\n#include <fenv.h>\n#include <math.h>\n#pragma STDC FENV_ACCESS ON\nint main(void) { volatile double x = 7.5; feclearexcept(FE_ALL_EXCEPT); int i = x; int f = fetestexcept(FE_ALL_EXCEPT); return f == 0 ? 1 : f == FE_INEXACT ? 2 : 3; }\n"},"units":["main.c"],"runs":40,"whole":true}
+    text {"ends":["exits 1","exits 2"]}
+H.1.p1/1 none: it says what the annex is about
+H.1.p1/2 none: as H.1p1/1
+H.1.p1/3 none: where the annex comes from
+H.1.p2/1
+  {"files":{"main.c":"#include <float.h>\nint main(void) { _Float32 a = 1; _Float64 b = 2; return __STDC_IEC_60559_TYPES__ == 202311L && sizeof a == sizeof(float) && sizeof b == sizeof(double) && a + b == 3; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#ifdef __STDC_IEC_60559_TYPES__\n#error it is there\n#endif\nint main(void) { return 2; }\n"},"units":["main.c"],"runs":3,"least":true}
+    text {"ends":["exits 2"]}
+H.1.p2/2 none: it is about what a profile may be: a profile that breaks it is one that a program can't show; a theorem has both sides
+H.1.p2/3 none: it says where a meaning comes from
+H.5.1.p1/1
+  {"files":{"main.c":"int _Float32 = 1;\nint main(void) { return _Float32; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["refused: *"]}
+  {"files":{"main.c":"int _Float33 = 1;\nint main(void) { return 1; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 6.4.3.1p8, bounded"]}
+H.5.1.p1/2
+  {"files":{"main.c":"int _Float16 = 1;\nint main(void) { return _Float16; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["refused: *"]}
+  {"files":{"main.c":"int _Float32 = 1;\nint main(void) { return _Float32; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["refused: *"]}
+  {"files":{"main.c":"int _Float64 = 1;\nint main(void) { return _Float64; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["refused: *"]}
+  {"files":{"main.c":"int _Float128 = 1;\nint main(void) { return _Float128; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["refused: *"]}
+  {"files":{"main.c":"int _Float160 = 1;\nint main(void) { return _Float160; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["refused: *"]}
+  {"files":{"main.c":"int _Float256 = 1;\nint main(void) { return _Float256; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["refused: *"]}
+  {"files":{"main.c":"int _Float8 = 1;\nint main(void) { return _Float8; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 6.4.3.1p8, bounded"]}
+  {"files":{"main.c":"int _Float48 = 1;\nint main(void) { return _Float48; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 6.4.3.1p8, bounded"]}
+  {"files":{"main.c":"int _Float80 = 1;\nint main(void) { return _Float80; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 6.4.3.1p8, bounded"]}
+  {"files":{"main.c":"int _Float96 = 1;\nint main(void) { return _Float96; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 6.4.3.1p8, bounded"]}
+  {"files":{"main.c":"int _Float127 = 1;\nint main(void) { return _Float127; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 6.4.3.1p8, bounded"]}
+  {"files":{"main.c":"int _Float136 = 1;\nint main(void) { return _Float136; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 6.4.3.1p8, bounded"]}
+  {"files":{"main.c":"int _Float0 = 1;\nint main(void) { return _Float0; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 6.4.3.1p8, bounded"]}
+H.5.1.p1/3
+  {"files":{"main.c":"int _Float32x = 1;\nint main(void) { return _Float32x; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["refused: *"]}
+  {"files":{"main.c":"int _Float16x = 1;\nint main(void) { return _Float16x; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 6.4.3.1p8, bounded"]}
+H.5.1.p1/4
+  {"files":{"main.c":"int _Float64x = 1;\nint main(void) { return _Float64x; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["refused: *"]}
+  {"files":{"main.c":"int _Float64X = 1;\nint main(void) { return _Float64X; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 6.4.3.1p8, bounded"]}
+H.5.1.p1/5
+  {"files":{"main.c":"int _Float128x = 1;\nint main(void) { return _Float128x; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["refused: *"]}
+  {"files":{"main.c":"int _Float256x = 1;\nint main(void) { return _Float256x; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 6.4.3.1p8, bounded"]}
+H.5.1.p1/6
+  {"files":{"main.c":"int _Decimal96 = 1;\nint main(void) { return _Decimal96; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["refused: *"]}
+  {"files":{"main.c":"int _Decimal160 = 1;\nint main(void) { return _Decimal160; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["refused: *"]}
+  {"files":{"main.c":"int _Decimal256 = 1;\nint main(void) { return _Decimal256; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["refused: *"]}
+  {"files":{"main.c":"int _Decimal16 = 1;\nint main(void) { return _Decimal16; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 6.4.3.1p8, bounded"]}
+  {"files":{"main.c":"int _Decimal48 = 1;\nint main(void) { return _Decimal48; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 6.4.3.1p8, bounded"]}
+  {"files":{"main.c":"int _Decimal80 = 1;\nint main(void) { return _Decimal80; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 6.4.3.1p8, bounded"]}
+  {"files":{"main.c":"int _Decimal130 = 1;\nint main(void) { return _Decimal130; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 6.4.3.1p8, bounded"]}
+  {"files":{"main.c":"int _Decimal144 = 1;\nint main(void) { return _Decimal144; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 6.4.3.1p8, bounded"]}
+H.5.1.p1/7
+  {"files":{"main.c":"int _Decimal64x = 1;\nint main(void) { return _Decimal64x; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["refused: *"]}
+  {"files":{"main.c":"int _Decimal32x = 1;\nint main(void) { return _Decimal32x; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 6.4.3.1p8, bounded"]}
+H.5.1.p1/8
+  {"files":{"main.c":"int _Decimal128x = 1;\nint main(void) { return _Decimal128x; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["refused: *"]}
+  {"files":{"main.c":"int _Decimal96x = 1;\nint main(void) { return _Decimal96x; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 6.4.3.1p8, bounded"]}
+H.5.2.p1/1 none: it says what the subclause is about
+H.5.2.p2/1
+  {"files":{"main.c":"int main(void) { return _Generic(1.0f32, _Float32: 1, default: 0); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"int main(void) { return _Generic(1.0F64x, _Float64x: 1, default: 0); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"int main(void) { return _Generic(1.0d64, _Decimal64: 1, default: 0); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"int main(void) { return _Generic(1.0D64x, _Decimal64x: 1, default: 0); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"int main(void) { return _Generic(1e1f128, _Float128: 1, default: 0); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"int main(void) { return 1.0Fx32; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["refused: 6.4.1p2"]}
+  {"files":{"main.c":"int main(void) { return 1.0d64X; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["refused: 6.4.1p2"]}
+H.5.2.p3/1
+  {"files":{"main.c":"int main(void) { return 0x1p0d64 == 1; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: H.5.2p3, bounded"]}
+  {"files":{"main.c":"int main(void) { return 0x1p0D64x == 1; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: H.5.2p3, bounded"]}
+  {"files":{"main.c":"int main(void) { return 0x1p0f64 == 1; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+H.5.2.p4/1
+  {"files":{"main.c":"int main(void) { return 1.0f160 == 1; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: H.5.2p4, bounded"]}
+  {"files":{"main.c":"int main(void) { return 1.0d160 == 1; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: H.5.2p4, bounded"]}
+  {"files":{"main.c":"int main(void) { return 1.0f16 == 1; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+H.5.2.p5/1
+  {"files":{"main.c":"int main(void) { return _Generic(0.5f64, _Float64: 1, default: 0); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"int main(void) { return _Generic(0.5F16, _Float16: 1, default: 0); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"int main(void) { return _Generic(0.5f64, double: 1, default: 2); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 2"]}
+H.5.2.p5/2
+  {"files":{"main.c":"int main(void) { return _Generic(0.5f32x, _Float32x: 1, default: 0); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"int main(void) { return _Generic(0.5F128x, _Float128x: 1, default: 0); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"int main(void) { return _Generic(0.5f32x, _Float32: 1, default: 2); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 2"]}
+H.5.2.p5/3
+  {"files":{"main.c":"int main(void) { return _Generic(0.5d32, _Decimal32: 1, default: 0); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"int main(void) { return _Generic(0.5D96, _Decimal96: 1, default: 0); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"int main(void) { return _Generic(0.5d32, _Decimal64: 1, default: 2); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 2"]}
+H.5.2.p5/4
+  {"files":{"main.c":"int main(void) { return _Generic(0.5d64x, _Decimal64x: 1, default: 0); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"int main(void) { return _Generic(0.5D128x, _Decimal128x: 1, default: 0); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"int main(void) { return _Generic(0.5d64x, _Decimal64: 1, default: 2); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 2"]}
+H.5.2.p6/1
+  {"files":{"main.c":"#define __STDC_WANT_IEC_60559_TYPES_EXT__ 1\n#include <math.h>\n#include <stdlib.h>\nint main(void) { return samequantumd64(1.20d64, strtod64(\"1.20\", 0)) + 2 * samequantumd64(1.20d64, 1.2d64); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#define __STDC_WANT_IEC_60559_TYPES_EXT__ 1\n#include <math.h>\n#include <stdlib.h>\nint main(void) { return llquantexpd64(1.20d64) + 10; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 8"]}
+  {"files":{"main.c":"#define __STDC_WANT_IEC_60559_TYPES_EXT__ 1\n#include <math.h>\n#include <stdlib.h>\nint main(void) { return llquantexpd64(12e3d64); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 3"]}
+  {"files":{"main.c":"#define __STDC_WANT_IEC_60559_TYPES_EXT__ 1\n#include <math.h>\n#include <stdlib.h>\nint main(void) { return samequantumd64x(1.500d64x, strtod64x(\"1.500\", 0)); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+H.6.p1/1 none: it says what the subclause is about
+H.6.p2/1
+  {"files":{"main.c":"#define __STDC_WANT_IEC_60559_TYPES_EXT__ 1\n#include <math.h>\nint main(void) { _Decimal64x a = 1.20d64x, b = 2.0d64x; return samequantumd64x(a * b, 1.000d64x) + 2 * samequantumd64x(a + b, 1.00d64x) + 4 * (a * b == 2.4d64x); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 7"]}
+  {"files":{"main.c":"#define __STDC_WANT_IEC_60559_TYPES_EXT__ 1\n#include <math.h>\nint main(void) { _Decimal64x a = 1.20d64x, b = 2.0d64x; return samequantumd64x(a * b, 1.0d64x); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"int main(void) { volatile _Float16 a = 2048, r = a + 1.0f16; return r == a; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"int main(void) { volatile _Float32 a = 2048, r = a + 1.0f32; return r == a; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 0"]}
+H.6.p3/1
+  {"files":{"main.c":"int main(void) { _Decimal64x d = 2; _Float32 x = 2; (void)(d * x); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: H.6p3, bounded"]}
+  {"files":{"main.c":"int main(void) { _Decimal64x d = 2; _Float64x x = 2; (void)(x / d); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: H.6p3, bounded"]}
+  {"files":{"main.c":"int main(void) { _Decimal64x d = 2; _Float16 x = 2; (void)(d + x); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: H.6p3, bounded"]}
+  {"files":{"main.c":"int main(void) { _Decimal64x d = 2; _Float128 x = 2; (void)(x - d); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: H.6p3, bounded"]}
+  {"files":{"main.c":"int main(void) { _Decimal64x d = 2; _Float32x x = 2; (void)(d < x); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: H.6p3, bounded"]}
+  {"files":{"main.c":"int main(void) { _Decimal64x d = 2; _Float64 x = 2; (void)(x == d); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: H.6p3, bounded"]}
+  {"files":{"main.c":"int main(void) { _Decimal64x d = 2; double x = 2; (void)(d * x); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["refused: 6.5.6p3"]}
+  {"files":{"main.c":"int main(void) { _Decimal64x d = 2; _Float32 _Complex x = 2; (void)(x / d); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["refused: 6.5.6p3"]}
+  {"files":{"main.c":"int main(void) { _Decimal64x d = 2; long double x = 2; (void)(d - x); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["refused: 6.5.7p4"]}
+  {"files":{"main.c":"int main(void) { _Decimal64x d = 2; float x = 2; (void)(x < d); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["refused: 6.5.9p3"]}
+  {"files":{"main.c":"int main(void) { _Decimal64x d = 2; double _Complex x = 2; (void)(d != x); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["refused: 6.5.10p3"]}
+  {"files":{"main.c":"int main(void) { _Decimal64x d = 2; _Float32 x = 2; d += x; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: H.6p3, bounded"]}
+  {"files":{"main.c":"int main(void) { _Decimal64 d = 2; _Float64 x = 2; x *= d; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: H.6p3, bounded"]}
+  {"files":{"main.c":"int main(void) { _Decimal64x d = 2; double x = 2; d += x; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["refused: 6.5.17.3p3"]}
+  {"files":{"main.c":"int main(void) { _Decimal64x d = 2; int x = 3; return d * x == 6 && d + x == 5 && d < x && d != x; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"int main(void) { _Decimal64x d = 2; _Decimal32 x = 3; return d * x == 6; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+H.6.p4/1
+  {"files":{"main.c":"int main(void) { _Decimal64x d = 2; _Float64 x = 2; (void)(1 ? d : x); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: H.6p4, bounded"]}
+  {"files":{"main.c":"int main(void) { _Decimal64x d = 2; _Float32 x = 2; (void)(0 ? x : d); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: H.6p4, bounded"]}
+  {"files":{"main.c":"int main(void) { _Decimal64x d = 2; double x = 2; (void)(1 ? d : x); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["refused: 6.5.16p4"]}
+  {"files":{"main.c":"int main(void) { _Decimal64x d = 2; _Float64 _Complex x = 2; (void)(1 ? x : d); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["refused: 6.5.16p4"]}
+  {"files":{"main.c":"int main(void) { _Decimal64x d = 2; int x = 3; return (1 ? d : x) == 2; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"int main(void) { _Decimal64x d = 2; _Decimal32 x = 3; return (0 ? d : x) == 3; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+H.6.p5/1 none: F.9.3 says which expressions an implementation may take for each other; no such change is made here
+H.8.p1/1
+  {"files":{"main.c":"#define __STDC_WANT_IEC_60559_TYPES_EXT__ 1\n#include <math.h>\nint main(void) { return sqrtf64(4.0f64) == 2; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <math.h>\nint main(void) { return sqrtf64(4.0f64) == 2; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["refused: 6.5.2p2"]}
+  {"files":{"main.c":"#include <math.h>\n#define __STDC_WANT_IEC_60559_TYPES_EXT__ 1\n#include <math.h>\nint main(void) { return sqrtf64(4.0f64) == 2; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["refused: 6.5.2p2"]}
+  {"files":{"main.c":"#include <math.h>\n#define __STDC_WANT_IEC_60559_TYPES_EXT__ 1\n#include <stdlib.h>\nint main(void) { return strtof64(\"2\", 0) == 2; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#define __STDC_WANT_IEC_60559_TYPES_EXT__ 1\n#include <float.h>\n#ifndef FLT64_MAX\n#error it is not there\n#endif\nint main(void) { }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <float.h>\n#ifdef FLT64_MAX\n#error it is there\n#endif\nint main(void) { }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 0"]}
+H.10.p1/1 none: it says what the subclause is about
+H.10.p2/1
+  {"files":{"main.c":"#define __STDC_WANT_IEC_60559_TYPES_EXT__ 1\n#include <fenv.h>\n#include <math.h>\n#pragma STDC FENV_ACCESS ON\nint main(void) { volatile _Float64 z = 0; feclearexcept(FE_ALL_EXCEPT); volatile _Float64 r = 1 / z; return fetestexcept(FE_DIVBYZERO) != 0; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#define __STDC_WANT_IEC_60559_TYPES_EXT__ 1\n#include <fenv.h>\n#include <math.h>\n#pragma STDC FENV_ACCESS ON\nint main(void) { volatile _Decimal64x z = 0; feclearexcept(FE_ALL_EXCEPT); volatile _Decimal64x r = 1 / z; return fetestexcept(FE_DIVBYZERO) != 0; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#define __STDC_WANT_IEC_60559_TYPES_EXT__ 1\n#include <fenv.h>\n#include <math.h>\n#pragma STDC FENV_ACCESS ON\nint main(void) { volatile _Float64 z = 2; feclearexcept(FE_ALL_EXCEPT); volatile _Float64 r = 1 / z; return fetestexcept(FE_ALL_EXCEPT) != 0; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 0"]}
+H.10.p3/1
+  {"files":{"main.c":"#define __STDC_WANT_IEC_60559_TYPES_EXT__ 1\n#include <fenv.h>\n#include <math.h>\n#pragma STDC FENV_ACCESS ON\nint main(void) { volatile _Float64 a = 1, b = 3; volatile _Float64 n = a / b; fesetround(FE_UPWARD); volatile _Float64 u = a / b; return u > n ? 2 : u == n ? 1 : 3; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 2"]}
+  {"files":{"main.c":"#define __STDC_WANT_IEC_60559_TYPES_EXT__ 1\n#include <fenv.h>\n#include <math.h>\n#pragma STDC FENV_ACCESS ON\nint main(void) { volatile _Float64 a = 1, b = 3; volatile _Float64 n = a / b; fe_dec_setround(FE_DEC_UPWARD); volatile _Float64 u = a / b; return u > n ? 2 : u == n ? 1 : 3; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#define __STDC_WANT_IEC_60559_TYPES_EXT__ 1\n#include <fenv.h>\n#include <math.h>\n#pragma STDC FENV_ACCESS ON\nint main(void) { volatile _Float64 a = 1, b = 3; volatile _Float64 n = a / b; {\n#pragma STDC FENV_ROUND FE_UPWARD\n volatile _Float64 u = a / b; return u > n; } }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#define __STDC_WANT_IEC_60559_TYPES_EXT__ 1\n#include <fenv.h>\n#include <math.h>\n#pragma STDC FENV_ACCESS ON\nint main(void) { volatile _Float64 a = 1, b = 3; volatile _Float64 n = a / b; {\n#pragma STDC FENV_DEC_ROUND FE_DEC_UPWARD\n volatile _Float64 u = a / b; return u > n; } }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 0"]}
+H.10.p3/2
+  {"files":{"main.c":"#define __STDC_WANT_IEC_60559_TYPES_EXT__ 1\n#include <fenv.h>\n#include <math.h>\n#pragma STDC FENV_ACCESS ON\nint main(void) { volatile _Decimal64x a = 2, b = 3; volatile _Decimal64x n = a / b; fe_dec_setround(FE_DEC_TOWARDZERO); volatile _Decimal64x u = a / b; return u < n ? 2 : u == n ? 1 : 3; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 2"]}
+  {"files":{"main.c":"#define __STDC_WANT_IEC_60559_TYPES_EXT__ 1\n#include <fenv.h>\n#include <math.h>\n#pragma STDC FENV_ACCESS ON\nint main(void) { volatile _Decimal64x a = 2, b = 3; volatile _Decimal64x n = a / b; fesetround(FE_TOWARDZERO); volatile _Decimal64x u = a / b; return u < n ? 2 : u == n ? 1 : 3; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#define __STDC_WANT_IEC_60559_TYPES_EXT__ 1\n#include <fenv.h>\n#include <math.h>\n#pragma STDC FENV_ACCESS ON\nint main(void) { volatile _Decimal96 a = 2, b = 3; volatile _Decimal96 n = a / b; {\n#pragma STDC FENV_DEC_ROUND FE_DEC_TOWARDZERO\n volatile _Decimal96 u = a / b; return u < n; } }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+H.10.p4/1
+  {"files":{"main.c":"#define __STDC_WANT_IEC_60559_TYPES_EXT__ 1\n#include <fenv.h>\n#include <math.h>\n#pragma STDC FENV_ACCESS ON\nint main(void) { volatile _Float64 x = 3; volatile _Float64 n = sqrtf64(x); {\n#pragma STDC FENV_ROUND FE_UPWARD\n volatile _Float64 u = sqrtf64(x); return u > n; } }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#define __STDC_WANT_IEC_60559_TYPES_EXT__ 1\n#include <fenv.h>\n#include <math.h>\n#pragma STDC FENV_ACCESS ON\nint main(void) { volatile _Float64 x = 3; volatile _Float64 n = sqrtf64(x); {\n#pragma STDC FENV_ROUND FE_UPWARD\n volatile _Float64 u = (sqrtf64)(x); return u > n; } }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 0"]}
+H.10.p4/2
+  {"files":{"main.c":"#define __STDC_WANT_IEC_60559_TYPES_EXT__ 1\n#include <fenv.h>\n#include <math.h>\n#pragma STDC FENV_ACCESS ON\nint main(void) { volatile _Float32x x = 3; volatile _Float32x d, u; {\n#pragma STDC FENV_ROUND FE_DOWNWARD\n d = sqrtf32x(x); } {\n#pragma STDC FENV_ROUND FE_UPWARD\n u = sqrtf32x(x); } return u > d; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#define __STDC_WANT_IEC_60559_TYPES_EXT__ 1\n#include <fenv.h>\n#include <math.h>\n#pragma STDC FENV_ACCESS ON\nint main(void) { volatile _Float32x x = 1; volatile _Float32x d, u; {\n#pragma STDC FENV_ROUND FE_DOWNWARD\n d = sqrtf32x(x); } {\n#pragma STDC FENV_ROUND FE_UPWARD\n u = sqrtf32x(x); } return u > d; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 0"]}
+H.10.p4/3
+  {"files":{"main.c":"#define __STDC_WANT_IEC_60559_TYPES_EXT__ 1\n#include <fenv.h>\n#include <math.h>\n#include <stdlib.h>\n#pragma STDC FENV_ACCESS ON\nint main(void) { unsigned char a[4], b[4]; _Float32 x, y; {\n#pragma STDC FENV_ROUND FE_DOWNWARD\n strtoencf32(a, \"0.1\", 0); } {\n#pragma STDC FENV_ROUND FE_UPWARD\n strtoencf32(b, \"0.1\", 0); } decodef32(&x, a); decodef32(&y, b); return x < y; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#define __STDC_WANT_IEC_60559_TYPES_EXT__ 1\n#include <fenv.h>\n#include <math.h>\n#include <stdlib.h>\n#pragma STDC FENV_ACCESS ON\nint main(void) { unsigned char a[4], b[4]; _Float32 x, y; {\n#pragma STDC FENV_ROUND FE_DOWNWARD\n strtoencf32(a, \"0.5\", 0); } {\n#pragma STDC FENV_ROUND FE_UPWARD\n strtoencf32(b, \"0.5\", 0); } decodef32(&x, a); decodef32(&y, b); return x < y; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#define __STDC_WANT_IEC_60559_TYPES_EXT__ 1\n#include <fenv.h>\n#include <math.h>\n#include <stdlib.h>\n#pragma STDC FENV_ACCESS ON\nint main(void) { unsigned char w[8], a[4], b[4]; _Float64 v = 0.1f64; _Float32 x, y; encodef64(w, &v); {\n#pragma STDC FENV_ROUND FE_DOWNWARD\n f32encf64(a, w); } {\n#pragma STDC FENV_ROUND FE_UPWARD\n f32encf64(b, w); } decodef32(&x, a); decodef32(&y, b); return x < y; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+H.10.p5/1
+  {"files":{"main.c":"#define __STDC_WANT_IEC_60559_TYPES_EXT__ 1\n#include <fenv.h>\n#include <math.h>\n#pragma STDC FENV_ACCESS ON\nint main(void) { volatile _Decimal64x x = 3; volatile _Decimal64x d, u; {\n#pragma STDC FENV_DEC_ROUND FE_DEC_DOWNWARD\n d = sqrtd64x(x); } {\n#pragma STDC FENV_DEC_ROUND FE_DEC_UPWARD\n u = sqrtd64x(x); } return u > d; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#define __STDC_WANT_IEC_60559_TYPES_EXT__ 1\n#include <fenv.h>\n#include <math.h>\n#pragma STDC FENV_ACCESS ON\nint main(void) { volatile _Decimal64x x = 3; volatile _Decimal64x d, u; {\n#pragma STDC FENV_ROUND FE_DOWNWARD\n d = sqrtd64x(x); } {\n#pragma STDC FENV_ROUND FE_UPWARD\n u = sqrtd64x(x); } return u > d; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 0"]}
+H.10.p5/2
+  {"files":{"main.c":"#define __STDC_WANT_IEC_60559_TYPES_EXT__ 1\n#include <fenv.h>\n#include <math.h>\n#include <stdlib.h>\n#pragma STDC FENV_ACCESS ON\nint main(void) { unsigned char a[4], b[4]; _Decimal32 x, y; {\n#pragma STDC FENV_DEC_ROUND FE_DEC_DOWNWARD\n strtoencdecd32(a, \"0.123456789\", 0); } {\n#pragma STDC FENV_DEC_ROUND FE_DEC_UPWARD\n strtoencdecd32(b, \"0.123456789\", 0); } decodedecd32(&x, a); decodedecd32(&y, b); return x < y; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#define __STDC_WANT_IEC_60559_TYPES_EXT__ 1\n#include <fenv.h>\n#include <math.h>\n#include <stdlib.h>\n#pragma STDC FENV_ACCESS ON\nint main(void) { unsigned char a[4], b[4]; _Decimal32 x, y; {\n#pragma STDC FENV_DEC_ROUND FE_DEC_DOWNWARD\n strtoencbind32(a, \"0.1234567\", 0); } {\n#pragma STDC FENV_DEC_ROUND FE_DEC_UPWARD\n strtoencbind32(b, \"0.1234567\", 0); } decodebind32(&x, a); decodebind32(&y, b); return x < y; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 0"]}
+L.2.p1/1 none: a trap is a stop here, and nothing is called for it
+L.2.p1/2 none: as L.2p1/1
+L.2.p2/1
+  {"files":{"main.c":"#include <limits.h>\nint main(void) { int x = INT_MAX; return x + 1; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 6.5.1p5, bounded"]}
+  {"files":{"main.c":"int main(void) { int x = 1, n = 99; return x << n; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 6.5.8p3, bounded"]}
+  {"files":{"main.c":"int main(void) { int *p = 0; return *p; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 6.5.4.3p4, critical"]}
+  {"files":{"main.c":"#include <limits.h>\nint main(void) { int x = INT_MAX; return x + 1; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 6.5.1p5"]}
+L.2.p2/2
+  {"files":{"main.c":"int *p;\nvoid f(void) { int x = 1; p = &x; }\nint main(void) { f(); return *p; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 6.2.4p2, critical"]}
+  {"files":{"main.c":"int *p;\nvoid f(void) { static int x = 1; p = &x; }\nint main(void) { f(); return *p; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+L.2.p2/3
+  {"files":{"main.c":"extern int x;\nint main(void) { x = 1; }\n","b.c":"long x;\n"},"units":["main.c","b.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 6.2.7p2, critical"]}
+  {"files":{"main.c":"extern int x;\nint main(void) { return x; }\n","b.c":"long x;\n"},"units":["main.c","b.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 6.2.7p2, bounded"]}
+  {"files":{"main.c":"extern int x;\nint main(void) { x = 1; return x; }\n","b.c":"int x;\n"},"units":["main.c","b.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+L.2.p2/4
+  {"files":{"main.c":"long f(long n) { return n; }\nint main(void) { return ((int (*)(int))f)(1); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: *, critical"]}
+  {"files":{"main.c":"int f(int n) { return n; }\nint main(void) { return ((int (*)(int))(void (*)(void))f)(1); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+L.2.p2/5
+  {"files":{"main.c":"int main(void) { int a[2] = {1, 2}; int *p = a + 2; return *p; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: *, critical"]}
+  {"files":{"main.c":"int main(void) { int a[2] = {1, 2}; int *p = a + 1; return *p; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 2"]}
+L.2.p2/6
+  {"files":{"main.c":"int main(void) { char *s = \"abc\"; s[0] = 100; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 6.4.6p7, critical"]}
+  {"files":{"main.c":"int main(void) { char s[] = \"abc\"; s[0] = 100; return s[0]; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 100"]}
+L.2.p2/7
+  {"files":{"main.c":"int main(void) { int *p = nullptr; return *p; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 6.5.4.3p4, critical"]}
+  {"files":{"main.c":"int main(void) { int x = 4, *p = &x; return *p; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 4"]}
+L.2.p2/8
+  {"files":{"main.c":"int main(void) { int a[2] = {1, 2}; return *(a + 2); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 6.5.7p9, critical"]}
+  {"files":{"main.c":"int main(void) { int a[2] = {1, 2}; int *p = a + 3; return 1; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 6.5.7p9, bounded"]}
+  {"files":{"main.c":"int main(void) { int a[2] = {1, 2}; int *p = a + 2; return p - a; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 2"]}
+L.2.p2/9
+  {"files":{"main.c":"const int c = 1;\nint main(void) { *(int *)&c = 2; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 6.7.4.1p7, critical"]}
+  {"files":{"main.c":"const int c = 1;\nint main(void) { return *(int *)&c; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+L.2.p2/10
+  {"files":{"main.c":"#include <string.h>\nint main(void) { return strlen(nullptr); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 7.1.4p1, critical"]}
+  {"files":{"main.c":"#include <stdio.h>\nint main(void) { printf(\"%d\", 1.5); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: *, critical"]}
+  {"files":{"main.c":"#include <stdio.h>\nint main(void) { printf(\"%d\", 15); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 0: 15"]}
+L.2.p2/11
+  {"files":{"main.c":"#include <setjmp.h>\njmp_buf b;\nint f(void) { if (setjmp(b) == 0) return 0; return 1; }\nint main(void) { if (f() == 0) longjmp(b, 1); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 7.13.3.1p2, critical"]}
+  {"files":{"main.c":"#include <setjmp.h>\njmp_buf b;\nint main(void) { longjmp(b, 1); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 7.13.3.1p2, critical"]}
+  {"files":{"main.c":"#include <setjmp.h>\njmp_buf b;\nint main(void) { if (setjmp(b) == 0) longjmp(b, 1); return 6; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 6"]}
+L.2.p2/12
+  {"files":{"main.c":"#include <stdlib.h>\nint main(void) { int *p = malloc(sizeof *p); free(p); return p == 0; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 6.2.4p2, critical"]}
+  {"files":{"main.c":"#include <stdlib.h>\nint main(void) { int *p = malloc(sizeof *p); free(p); p = 0; return p == 0; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+L.2.p2/13
+  {"files":{"main.c":"#include <string.h>\nint main(void) { char a[3] = \"abc\"; return strlen(a); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 7.26.1p1, critical"]}
+  {"files":{"main.c":"#include <wchar.h>\nint main(void) { wchar_t a[3] = L\"abc\"; return wcslen(a); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 7.31.4.1p1, critical"]}
+  {"files":{"main.c":"#include <string.h>\nint main(void) { char a[4] = \"abc\"; return strlen(a); }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 3"]}
+7.18.1.p1/1
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_ones_uc(3); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 2"]}
+  {"files":{"main.c":"int main(void) { return stdc_count_ones_uc(3); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["refused: 6.5.2p2"]}
+7.18.1.p1/2
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { size_t a = 1; uint8_t b = 2; int_least16_t c = 3; return a + b + c; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 6"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { int_fast8_t a = 1; return a; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["refused: *"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { intptr_t a = 1; return a; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["refused: *"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return INT8_MAX; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["refused: 6.5.2p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { uint128_t a = 1; return a; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { uint128_t a = 1; return a; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["refused: *"]}
+7.18.1.p2/1 none: it is the head of what 7.18.1p2/2 and p2/3 say
+7.18.1.p2/2
+  {"files":{"main.c":"#include <stdbit.h>\n#ifndef __STDC_VERSION_STDBIT_H__\n#error\n#endif\nint main(void) { return 1; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#ifndef __STDC_VERSION_STDBIT_H__\n#error\n#endif\nint main(void) { return 1; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["refused: 4p4"]}
+7.18.1.p2/3
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { static_assert(__STDC_VERSION_STDBIT_H__ == 202311L); return 1; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { static_assert(__STDC_VERSION_STDBIT_H__ > 202311L); return 1; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["refused: 6.7.12p2"]}
+7.18.1.p3/1
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_one_uc(0x80); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_one_uc(1); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 8"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_one_us(1); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 16"]}
+7.18.1.p4/1
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_one_uc(0x80); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 8"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_one_uc(1); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_one_us(0x8000); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 16"]}
+7.18.1.p5/1
+  {"files":{"main.c":"#include <stdbit.h>\n#ifdef stdc_count_ones\nint main(void) { return 1; }\n#else\nint main(void) { return 2; }\n#endif\n"},"units":["main.c"],"runs":20}
+    text {"ends":["exits 1","exits 2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_ones(7u); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 3"]}
+7.18.1.p5/2 none: what an unspecified behavior without possibilities comes to is a stop here, and the text has no name for it
+7.18.2.p1/1
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned x = 0x01020304; unsigned char *p = (unsigned char *)&x; return p[0]; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 4"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned x = 0x01020304; unsigned char *p = (unsigned char *)&x; return p[3]; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+7.18.2.p1/2
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned x = 0x01020304; unsigned char *p = (unsigned char *)&x; return p[1]; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 3"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned x = 0x01020304; unsigned char *p = (unsigned char *)&x; return p[2]; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 2"]}
+7.18.2.p1/3 none: it says 7.18.2p1/2 again
+7.18.2.p1/4 none: no profile here has another order than little-endian; a theorem has both sides
+7.18.2.p1/5 none: no profile here has another order than little-endian; a theorem has both sides
+7.18.2.p1/6 none: no profile here has another order than little-endian; a theorem has both sides
+7.18.2.p2/1 none: it is the head of what follows
+7.18.2.p2/2
+  {"files":{"main.c":"#include <stdbit.h>\n#ifndef __STDC_ENDIAN_LITTLE__\n#error\n#endif\nint main(void) { return 1; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#ifndef __STDC_ENDIAN_LITTLE__\n#error\n#endif\nint main(void) { return 1; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["refused: 4p4"]}
+7.18.2.p2/3
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { static int x = __STDC_ENDIAN_LITTLE__; enum { A = __STDC_ENDIAN_LITTLE__ }; return x == A; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { __STDC_ENDIAN_LITTLE__ = 1; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["refused: 6.5.17.1p2"]}
+7.18.2.p2/4
+  {"files":{"main.c":"#include <stdbit.h>\n#ifndef __STDC_ENDIAN_BIG__\n#error\n#endif\nint main(void) { return 1; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#ifndef __STDC_ENDIAN_BIG__\n#error\n#endif\nint main(void) { return 1; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["refused: 4p4"]}
+7.18.2.p2/5
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { static int x = __STDC_ENDIAN_BIG__; enum { A = __STDC_ENDIAN_BIG__ }; return x == A; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { __STDC_ENDIAN_BIG__ = 1; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["refused: 6.5.17.1p2"]}
+7.18.2.p2/6
+  {"files":{"main.c":"#include <stdbit.h>\n#ifndef __STDC_ENDIAN_NATIVE__\n#error\n#endif\nint main(void) { return 1; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#ifndef __STDC_ENDIAN_NATIVE__\n#error\n#endif\nint main(void) { return 1; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["refused: 4p4"]}
+7.18.2.p2/7
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { static int x = __STDC_ENDIAN_NATIVE__; enum { A = __STDC_ENDIAN_NATIVE__ }; return x == A; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { __STDC_ENDIAN_NATIVE__ = 1; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["refused: 6.5.17.1p2"]}
+7.18.2.p2/8
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(32) x = 0x01020304; unsigned char *p = (unsigned char *)&x; return p[0] == 4 && __STDC_ENDIAN_NATIVE__ == __STDC_ENDIAN_LITTLE__; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return __STDC_ENDIAN_NATIVE__ == __STDC_ENDIAN_BIG__; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.2.p3/1
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return __STDC_ENDIAN_NATIVE__ == __STDC_ENDIAN_LITTLE__; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return __STDC_ENDIAN_NATIVE__ != __STDC_ENDIAN_LITTLE__; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.2.p3/2 none: no profile here has another order than little-endian; a theorem has both sides
+7.18.2.p3/3 none: no profile here has another order than little-endian; a theorem has both sides
+7.18.2.p3/4
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return __STDC_ENDIAN_LITTLE__ == __STDC_ENDIAN_BIG__; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return __STDC_ENDIAN_LITTLE__ != __STDC_ENDIAN_BIG__; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+7.18.3.p1/2
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_leading_zeros_uc(0), unsigned int: 1, default: 0) && stdc_leading_zeros_uc(0x2cull) == 2ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_zeros_uc(0xf3ull) == 1ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.3.p1/3
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_leading_zeros_us(0), unsigned int: 1, default: 0) && stdc_leading_zeros_us(0xf00ull) == 4ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_zeros_us(0xfff0ull) == 1ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.3.p1/4
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_leading_zeros_ui(0), unsigned int: 1, default: 0) && stdc_leading_zeros_ui(0xff0001ull) == 8ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_zeros_ui(0x1ull) == 32ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.3.p1/5
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_leading_zeros_ul(0), unsigned int: 1, default: 0) && stdc_leading_zeros_ul(0x10ull) == 59ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_zeros_ul(0xffffffffffffffffull) == 1ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.3.p1/6
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_leading_zeros_ull(0), unsigned int: 1, default: 0) && stdc_leading_zeros_ull(0x7fffffffffffffffull) == 1ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_zeros_ull(0x8000000000000000ull) == 1ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.3.p1/1
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return sizeof stdc_leading_zeros_ui(0) > 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"int main(void) { return sizeof stdc_leading_zeros_ui(0) > 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["refused: 6.5.2p2"]}
+7.18.3.p1/7
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_zeros((unsigned short)5) == 13; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_zeros((unsigned char)5) == 6; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.3.p2/1
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_zeros_uc(0); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 8"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_zeros_uc(1); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 7"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_zeros_uc(2); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 6"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_zeros_uc(3); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 6"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_zeros_uc(4); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 5"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_zeros_uc(85); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_zeros_uc(127); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_zeros_uc(128); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_zeros_uc(129); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_zeros_uc(170); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_zeros_uc(254); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_zeros_uc(255); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_zeros_ull(~0ull) == 0ull && stdc_leading_zeros_ull(1ull << 40) == 23ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+7.18.3.p2/2
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_leading_zeros((unsigned char)1) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_leading_zeros(1) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.3p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_leading_zeros(1.0) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.3p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_leading_zeros('a') >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.3p2"]}
+7.18.3.p2/3
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_zeros((unsigned char)5) == 5; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_zeros((unsigned short)5) == 13; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_zeros((unsigned int)5) == 29; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_zeros((unsigned long)5) == 61; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_zeros((unsigned long long)5) == 61; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_leading_zeros(true) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.3p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_leading_zeros((signed char)1) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.3p2"]}
+7.18.3.p2/4
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { uint128_t x = 5; return stdc_leading_zeros(x) == 125; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { int128_t x = 5; return (int)stdc_leading_zeros(x) >= 0; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 7.18.3p2, bounded"]}
+7.18.3.p2/5
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(16) x = 5; return stdc_leading_zeros(x) == 13; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(17) x = 5; return (int)stdc_leading_zeros(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.3p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { _BitInt(16) x = 5; return (int)stdc_leading_zeros(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.3p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(1) x = 1; return (int)stdc_leading_zeros(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.3p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(128) x = 5; return stdc_leading_zeros(x) == 125; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(128) x = 5; return (int)stdc_leading_zeros(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.3p2"]}
+7.18.3.p2/6
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_leading_zeros(5ull), signed char: 1, short: 1, int: 1, long: 1, long long: 1, default: 2); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_zeros(0ull) == 64 && stdc_leading_zeros(~0ull) == 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+7.18.4.p1/2
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_leading_ones_uc(0), unsigned int: 1, default: 0) && stdc_leading_ones_uc(0x2cull) == 0ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_ones_uc(0xf3ull) == 5ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.4.p1/3
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_leading_ones_us(0), unsigned int: 1, default: 0) && stdc_leading_ones_us(0xf00ull) == 0ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_ones_us(0xfff0ull) == 13ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.4.p1/4
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_leading_ones_ui(0), unsigned int: 1, default: 0) && stdc_leading_ones_ui(0xff0001ull) == 0ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_ones_ui(0x1ull) == 1ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.4.p1/5
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_leading_ones_ul(0), unsigned int: 1, default: 0) && stdc_leading_ones_ul(0x10ull) == 0ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_ones_ul(0xffffffffffffffffull) == 65ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.4.p1/6
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_leading_ones_ull(0), unsigned int: 1, default: 0) && stdc_leading_ones_ull(0x7fffffffffffffffull) == 0ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_ones_ull(0x8000000000000000ull) == 2ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.4.p1/1
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return sizeof stdc_leading_ones_ui(0) > 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"int main(void) { return sizeof stdc_leading_ones_ui(0) > 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["refused: 6.5.2p2"]}
+7.18.4.p1/7
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_ones((unsigned short)5) == 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_ones((unsigned char)5) == 1; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.4.p2/1
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_ones_uc(0); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_ones_uc(1); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_ones_uc(2); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_ones_uc(3); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_ones_uc(4); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_ones_uc(85); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_ones_uc(127); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_ones_uc(128); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_ones_uc(129); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_ones_uc(170); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_ones_uc(254); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 7"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_ones_uc(255); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 8"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_ones_ull(~0ull) == 64ull && stdc_leading_ones_ull(1ull << 40) == 0ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+7.18.4.p2/2
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_leading_ones((unsigned char)1) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_leading_ones(1) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.4p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_leading_ones(1.0) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.4p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_leading_ones('a') >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.4p2"]}
+7.18.4.p2/3
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_ones((unsigned char)5) == 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_ones((unsigned short)5) == 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_ones((unsigned int)5) == 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_ones((unsigned long)5) == 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_ones((unsigned long long)5) == 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_leading_ones(true) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.4p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_leading_ones((signed char)1) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.4p2"]}
+7.18.4.p2/4
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { uint128_t x = 5; return stdc_leading_ones(x) == 0; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { int128_t x = 5; return (int)stdc_leading_ones(x) >= 0; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 7.18.4p2, bounded"]}
+7.18.4.p2/5
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(16) x = 5; return stdc_leading_ones(x) == 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(17) x = 5; return (int)stdc_leading_ones(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.4p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { _BitInt(16) x = 5; return (int)stdc_leading_ones(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.4p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(1) x = 1; return (int)stdc_leading_ones(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.4p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(128) x = 5; return stdc_leading_ones(x) == 0; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(128) x = 5; return (int)stdc_leading_ones(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.4p2"]}
+7.18.4.p2/6
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_leading_ones(5ull), signed char: 1, short: 1, int: 1, long: 1, long long: 1, default: 2); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_leading_ones(0ull) == 0 && stdc_leading_ones(~0ull) == 64; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+7.18.5.p1/2
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_trailing_zeros_uc(0), unsigned int: 1, default: 0) && stdc_trailing_zeros_uc(0x2cull) == 2ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_zeros_uc(0xf3ull) == 1ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.5.p1/3
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_trailing_zeros_us(0), unsigned int: 1, default: 0) && stdc_trailing_zeros_us(0xf00ull) == 8ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_zeros_us(0xfff0ull) == 5ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.5.p1/4
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_trailing_zeros_ui(0), unsigned int: 1, default: 0) && stdc_trailing_zeros_ui(0xff0001ull) == 0ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_zeros_ui(0x1ull) == 1ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.5.p1/5
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_trailing_zeros_ul(0), unsigned int: 1, default: 0) && stdc_trailing_zeros_ul(0x10ull) == 4ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_zeros_ul(0xffffffffffffffffull) == 1ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.5.p1/6
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_trailing_zeros_ull(0), unsigned int: 1, default: 0) && stdc_trailing_zeros_ull(0x7fffffffffffffffull) == 0ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_zeros_ull(0x8000000000000000ull) == 64ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.5.p1/1
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return sizeof stdc_trailing_zeros_ui(0) > 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"int main(void) { return sizeof stdc_trailing_zeros_ui(0) > 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["refused: 6.5.2p2"]}
+7.18.5.p1/7
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_zeros((unsigned short)5) == 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_zeros((unsigned char)5) == 1; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.5.p2/1
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_zeros_uc(0); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 8"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_zeros_uc(1); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_zeros_uc(2); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_zeros_uc(3); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_zeros_uc(4); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_zeros_uc(85); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_zeros_uc(127); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_zeros_uc(128); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 7"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_zeros_uc(129); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_zeros_uc(170); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_zeros_uc(254); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_zeros_uc(255); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_zeros_ull(~0ull) == 0ull && stdc_trailing_zeros_ull(1ull << 40) == 40ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+7.18.5.p2/2
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_trailing_zeros((unsigned char)1) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_trailing_zeros(1) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.5p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_trailing_zeros(1.0) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.5p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_trailing_zeros('a') >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.5p2"]}
+7.18.5.p2/3
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_zeros((unsigned char)5) == 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_zeros((unsigned short)5) == 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_zeros((unsigned int)5) == 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_zeros((unsigned long)5) == 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_zeros((unsigned long long)5) == 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_trailing_zeros(true) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.5p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_trailing_zeros((signed char)1) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.5p2"]}
+7.18.5.p2/4
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { uint128_t x = 5; return stdc_trailing_zeros(x) == 0; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { int128_t x = 5; return (int)stdc_trailing_zeros(x) >= 0; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 7.18.5p2, bounded"]}
+7.18.5.p2/5
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(16) x = 5; return stdc_trailing_zeros(x) == 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(17) x = 5; return (int)stdc_trailing_zeros(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.5p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { _BitInt(16) x = 5; return (int)stdc_trailing_zeros(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.5p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(1) x = 1; return (int)stdc_trailing_zeros(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.5p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(128) x = 5; return stdc_trailing_zeros(x) == 0; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(128) x = 5; return (int)stdc_trailing_zeros(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.5p2"]}
+7.18.5.p2/6
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_trailing_zeros(5ull), signed char: 1, short: 1, int: 1, long: 1, long long: 1, default: 2); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_zeros(0ull) == 64 && stdc_trailing_zeros(~0ull) == 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+7.18.6.p1/2
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_trailing_ones_uc(0), unsigned int: 1, default: 0) && stdc_trailing_ones_uc(0x2cull) == 0ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_ones_uc(0xf3ull) == 3ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.6.p1/3
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_trailing_ones_us(0), unsigned int: 1, default: 0) && stdc_trailing_ones_us(0xf00ull) == 0ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_ones_us(0xfff0ull) == 1ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.6.p1/4
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_trailing_ones_ui(0), unsigned int: 1, default: 0) && stdc_trailing_ones_ui(0xff0001ull) == 1ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_ones_ui(0x1ull) == 2ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.6.p1/5
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_trailing_ones_ul(0), unsigned int: 1, default: 0) && stdc_trailing_ones_ul(0x10ull) == 0ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_ones_ul(0xffffffffffffffffull) == 65ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.6.p1/6
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_trailing_ones_ull(0), unsigned int: 1, default: 0) && stdc_trailing_ones_ull(0x7fffffffffffffffull) == 63ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_ones_ull(0x8000000000000000ull) == 1ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.6.p1/1
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return sizeof stdc_trailing_ones_ui(0) > 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"int main(void) { return sizeof stdc_trailing_ones_ui(0) > 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["refused: 6.5.2p2"]}
+7.18.6.p1/7
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_ones((unsigned short)5) == 1; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_ones((unsigned char)5) == 2; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.6.p2/1
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_ones_uc(0); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_ones_uc(1); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_ones_uc(2); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_ones_uc(3); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_ones_uc(4); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_ones_uc(85); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_ones_uc(127); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 7"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_ones_uc(128); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_ones_uc(129); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_ones_uc(170); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_ones_uc(254); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_ones_uc(255); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 8"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_ones_ull(~0ull) == 64ull && stdc_trailing_ones_ull(1ull << 40) == 0ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+7.18.6.p2/2
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_trailing_ones((unsigned char)1) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_trailing_ones(1) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.6p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_trailing_ones(1.0) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.6p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_trailing_ones('a') >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.6p2"]}
+7.18.6.p2/3
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_ones((unsigned char)5) == 1; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_ones((unsigned short)5) == 1; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_ones((unsigned int)5) == 1; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_ones((unsigned long)5) == 1; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_ones((unsigned long long)5) == 1; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_trailing_ones(true) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.6p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_trailing_ones((signed char)1) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.6p2"]}
+7.18.6.p2/4
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { uint128_t x = 5; return stdc_trailing_ones(x) == 1; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { int128_t x = 5; return (int)stdc_trailing_ones(x) >= 0; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 7.18.6p2, bounded"]}
+7.18.6.p2/5
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(16) x = 5; return stdc_trailing_ones(x) == 1; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(17) x = 5; return (int)stdc_trailing_ones(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.6p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { _BitInt(16) x = 5; return (int)stdc_trailing_ones(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.6p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(1) x = 1; return (int)stdc_trailing_ones(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.6p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(128) x = 5; return stdc_trailing_ones(x) == 1; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(128) x = 5; return (int)stdc_trailing_ones(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.6p2"]}
+7.18.6.p2/6
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_trailing_ones(5ull), signed char: 1, short: 1, int: 1, long: 1, long long: 1, default: 2); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_trailing_ones(0ull) == 0 && stdc_trailing_ones(~0ull) == 64; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+7.18.7.p1/2
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_first_leading_zero_uc(0), unsigned int: 1, default: 0) && stdc_first_leading_zero_uc(0x2cull) == 1ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_zero_uc(0xf3ull) == 6ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.7.p1/3
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_first_leading_zero_us(0), unsigned int: 1, default: 0) && stdc_first_leading_zero_us(0xf00ull) == 1ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_zero_us(0xfff0ull) == 14ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.7.p1/4
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_first_leading_zero_ui(0), unsigned int: 1, default: 0) && stdc_first_leading_zero_ui(0xff0001ull) == 1ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_zero_ui(0x1ull) == 2ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.7.p1/5
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_first_leading_zero_ul(0), unsigned int: 1, default: 0) && stdc_first_leading_zero_ul(0x10ull) == 1ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_zero_ul(0xffffffffffffffffull) == 1ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.7.p1/6
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_first_leading_zero_ull(0), unsigned int: 1, default: 0) && stdc_first_leading_zero_ull(0x7fffffffffffffffull) == 1ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_zero_ull(0x8000000000000000ull) == 3ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.7.p1/1
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return sizeof stdc_first_leading_zero_ui(0) > 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"int main(void) { return sizeof stdc_first_leading_zero_ui(0) > 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["refused: 6.5.2p2"]}
+7.18.7.p1/7
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_zero((unsigned short)5) == 1; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_zero((unsigned char)5) == 2; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.7.p2/1
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_zero_uc(0); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_zero_uc(1); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_zero_uc(2); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_zero_uc(3); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_zero_uc(4); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_zero_uc(85); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_zero_uc(127); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_zero_uc(128); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_zero_uc(129); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_zero_uc(170); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_zero_uc(254); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 8"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_zero_uc(255); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_zero_ull(~0ull) == 0ull && stdc_first_leading_zero_ull(1ull << 40) == 1ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+7.18.7.p2/2
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_zero_uc(255); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_zero_uc(254); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 8"]}
+7.18.7.p2/3
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_first_leading_zero((unsigned char)1) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_first_leading_zero(1) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.7p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_first_leading_zero(1.0) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.7p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_first_leading_zero('a') >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.7p2"]}
+7.18.7.p2/4
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_zero((unsigned char)5) == 1; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_zero((unsigned short)5) == 1; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_zero((unsigned int)5) == 1; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_zero((unsigned long)5) == 1; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_zero((unsigned long long)5) == 1; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_first_leading_zero(true) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.7p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_first_leading_zero((signed char)1) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.7p2"]}
+7.18.7.p2/5
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { uint128_t x = 5; return stdc_first_leading_zero(x) == 1; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { int128_t x = 5; return (int)stdc_first_leading_zero(x) >= 0; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 7.18.7p2, bounded"]}
+7.18.7.p2/6
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(16) x = 5; return stdc_first_leading_zero(x) == 1; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(17) x = 5; return (int)stdc_first_leading_zero(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.7p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { _BitInt(16) x = 5; return (int)stdc_first_leading_zero(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.7p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(1) x = 1; return (int)stdc_first_leading_zero(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.7p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(128) x = 5; return stdc_first_leading_zero(x) == 1; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(128) x = 5; return (int)stdc_first_leading_zero(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.7p2"]}
+7.18.7.p2/7
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_first_leading_zero(5ull), signed char: 1, short: 1, int: 1, long: 1, long long: 1, default: 2); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_zero(0ull) == 1 && stdc_first_leading_zero(~0ull) == 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+7.18.8.p1/2
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_first_leading_one_uc(0), unsigned int: 1, default: 0) && stdc_first_leading_one_uc(0x2cull) == 3ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_one_uc(0xf3ull) == 2ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.8.p1/3
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_first_leading_one_us(0), unsigned int: 1, default: 0) && stdc_first_leading_one_us(0xf00ull) == 5ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_one_us(0xfff0ull) == 2ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.8.p1/4
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_first_leading_one_ui(0), unsigned int: 1, default: 0) && stdc_first_leading_one_ui(0xff0001ull) == 9ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_one_ui(0x1ull) == 33ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.8.p1/5
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_first_leading_one_ul(0), unsigned int: 1, default: 0) && stdc_first_leading_one_ul(0x10ull) == 60ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_one_ul(0xffffffffffffffffull) == 2ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.8.p1/6
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_first_leading_one_ull(0), unsigned int: 1, default: 0) && stdc_first_leading_one_ull(0x7fffffffffffffffull) == 2ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_one_ull(0x8000000000000000ull) == 2ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.8.p1/1
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return sizeof stdc_first_leading_one_ui(0) > 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"int main(void) { return sizeof stdc_first_leading_one_ui(0) > 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["refused: 6.5.2p2"]}
+7.18.8.p1/7
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_one((unsigned short)5) == 14; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_one((unsigned char)5) == 7; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.8.p2/1
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_one_uc(0); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_one_uc(1); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 8"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_one_uc(2); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 7"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_one_uc(3); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 7"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_one_uc(4); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 6"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_one_uc(85); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_one_uc(127); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_one_uc(128); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_one_uc(129); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_one_uc(170); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_one_uc(254); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_one_uc(255); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_one_ull(~0ull) == 1ull && stdc_first_leading_one_ull(1ull << 40) == 24ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+7.18.8.p2/2
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_one_uc(0); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_one_uc(1); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 8"]}
+7.18.8.p2/3
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_first_leading_one((unsigned char)1) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_first_leading_one(1) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.8p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_first_leading_one(1.0) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.8p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_first_leading_one('a') >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.8p2"]}
+7.18.8.p2/4
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_one((unsigned char)5) == 6; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_one((unsigned short)5) == 14; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_one((unsigned int)5) == 30; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_one((unsigned long)5) == 62; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_one((unsigned long long)5) == 62; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_first_leading_one(true) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.8p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_first_leading_one((signed char)1) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.8p2"]}
+7.18.8.p2/5
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { uint128_t x = 5; return stdc_first_leading_one(x) == 126; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { int128_t x = 5; return (int)stdc_first_leading_one(x) >= 0; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 7.18.8p2, bounded"]}
+7.18.8.p2/6
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(16) x = 5; return stdc_first_leading_one(x) == 14; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(17) x = 5; return (int)stdc_first_leading_one(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.8p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { _BitInt(16) x = 5; return (int)stdc_first_leading_one(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.8p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(1) x = 1; return (int)stdc_first_leading_one(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.8p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(128) x = 5; return stdc_first_leading_one(x) == 126; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(128) x = 5; return (int)stdc_first_leading_one(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.8p2"]}
+7.18.8.p2/7
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_first_leading_one(5ull), signed char: 1, short: 1, int: 1, long: 1, long long: 1, default: 2); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_leading_one(0ull) == 0 && stdc_first_leading_one(~0ull) == 1; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+7.18.9.p1/2
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_first_trailing_zero_uc(0), unsigned int: 1, default: 0) && stdc_first_trailing_zero_uc(0x2cull) == 1ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_zero_uc(0xf3ull) == 4ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.9.p1/3
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_first_trailing_zero_us(0), unsigned int: 1, default: 0) && stdc_first_trailing_zero_us(0xf00ull) == 1ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_zero_us(0xfff0ull) == 2ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.9.p1/4
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_first_trailing_zero_ui(0), unsigned int: 1, default: 0) && stdc_first_trailing_zero_ui(0xff0001ull) == 2ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_zero_ui(0x1ull) == 3ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.9.p1/5
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_first_trailing_zero_ul(0), unsigned int: 1, default: 0) && stdc_first_trailing_zero_ul(0x10ull) == 1ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_zero_ul(0xffffffffffffffffull) == 1ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.9.p1/6
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_first_trailing_zero_ull(0), unsigned int: 1, default: 0) && stdc_first_trailing_zero_ull(0x7fffffffffffffffull) == 64ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_zero_ull(0x8000000000000000ull) == 2ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.9.p1/1
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return sizeof stdc_first_trailing_zero_ui(0) > 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"int main(void) { return sizeof stdc_first_trailing_zero_ui(0) > 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["refused: 6.5.2p2"]}
+7.18.9.p1/7
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_zero((unsigned short)5) == 2; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_zero((unsigned char)5) == 3; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.9.p2/1
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_zero_uc(0); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_zero_uc(1); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_zero_uc(2); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_zero_uc(3); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 3"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_zero_uc(4); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_zero_uc(85); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_zero_uc(127); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 8"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_zero_uc(128); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_zero_uc(129); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_zero_uc(170); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_zero_uc(254); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_zero_uc(255); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_zero_ull(~0ull) == 0ull && stdc_first_trailing_zero_ull(1ull << 40) == 1ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+7.18.9.p2/2
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_zero_uc(255); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_zero_uc(254); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+7.18.9.p2/3
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_first_trailing_zero((unsigned char)1) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_first_trailing_zero(1) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.9p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_first_trailing_zero(1.0) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.9p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_first_trailing_zero('a') >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.9p2"]}
+7.18.9.p2/4
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_zero((unsigned char)5) == 2; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_zero((unsigned short)5) == 2; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_zero((unsigned int)5) == 2; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_zero((unsigned long)5) == 2; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_zero((unsigned long long)5) == 2; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_first_trailing_zero(true) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.9p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_first_trailing_zero((signed char)1) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.9p2"]}
+7.18.9.p2/5
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { uint128_t x = 5; return stdc_first_trailing_zero(x) == 2; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { int128_t x = 5; return (int)stdc_first_trailing_zero(x) >= 0; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 7.18.9p2, bounded"]}
+7.18.9.p2/6
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(16) x = 5; return stdc_first_trailing_zero(x) == 2; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(17) x = 5; return (int)stdc_first_trailing_zero(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.9p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { _BitInt(16) x = 5; return (int)stdc_first_trailing_zero(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.9p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(1) x = 1; return (int)stdc_first_trailing_zero(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.9p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(128) x = 5; return stdc_first_trailing_zero(x) == 2; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(128) x = 5; return (int)stdc_first_trailing_zero(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.9p2"]}
+7.18.9.p2/7
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_first_trailing_zero(5ull), signed char: 1, short: 1, int: 1, long: 1, long long: 1, default: 2); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_zero(0ull) == 1 && stdc_first_trailing_zero(~0ull) == 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+7.18.10.p1/2
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_first_trailing_one_uc(0), unsigned int: 1, default: 0) && stdc_first_trailing_one_uc(0x2cull) == 3ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_one_uc(0xf3ull) == 2ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.10.p1/3
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_first_trailing_one_us(0), unsigned int: 1, default: 0) && stdc_first_trailing_one_us(0xf00ull) == 9ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_one_us(0xfff0ull) == 6ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.10.p1/4
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_first_trailing_one_ui(0), unsigned int: 1, default: 0) && stdc_first_trailing_one_ui(0xff0001ull) == 1ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_one_ui(0x1ull) == 2ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.10.p1/5
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_first_trailing_one_ul(0), unsigned int: 1, default: 0) && stdc_first_trailing_one_ul(0x10ull) == 5ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_one_ul(0xffffffffffffffffull) == 2ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.10.p1/6
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_first_trailing_one_ull(0), unsigned int: 1, default: 0) && stdc_first_trailing_one_ull(0x7fffffffffffffffull) == 1ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_one_ull(0x8000000000000000ull) == 65ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.10.p1/1
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return sizeof stdc_first_trailing_one_ui(0) > 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"int main(void) { return sizeof stdc_first_trailing_one_ui(0) > 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["refused: 6.5.2p2"]}
+7.18.10.p1/7
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_one((unsigned short)5) == 1; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_one((unsigned char)5) == 2; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.10.p2/1
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_one_uc(0); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_one_uc(1); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_one_uc(2); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_one_uc(3); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_one_uc(4); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 3"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_one_uc(85); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_one_uc(127); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_one_uc(128); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 8"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_one_uc(129); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_one_uc(170); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_one_uc(254); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_one_uc(255); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_one_ull(~0ull) == 1ull && stdc_first_trailing_one_ull(1ull << 40) == 41ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+7.18.10.p2/2
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_one_uc(0); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_one_uc(1); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+7.18.10.p2/3
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_first_trailing_one((unsigned char)1) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_first_trailing_one(1) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.10p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_first_trailing_one(1.0) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.10p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_first_trailing_one('a') >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.10p2"]}
+7.18.10.p2/4
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_one((unsigned char)5) == 1; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_one((unsigned short)5) == 1; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_one((unsigned int)5) == 1; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_one((unsigned long)5) == 1; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_one((unsigned long long)5) == 1; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_first_trailing_one(true) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.10p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_first_trailing_one((signed char)1) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.10p2"]}
+7.18.10.p2/5
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { uint128_t x = 5; return stdc_first_trailing_one(x) == 1; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { int128_t x = 5; return (int)stdc_first_trailing_one(x) >= 0; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 7.18.10p2, bounded"]}
+7.18.10.p2/6
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(16) x = 5; return stdc_first_trailing_one(x) == 1; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(17) x = 5; return (int)stdc_first_trailing_one(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.10p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { _BitInt(16) x = 5; return (int)stdc_first_trailing_one(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.10p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(1) x = 1; return (int)stdc_first_trailing_one(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.10p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(128) x = 5; return stdc_first_trailing_one(x) == 1; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(128) x = 5; return (int)stdc_first_trailing_one(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.10p2"]}
+7.18.10.p2/7
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_first_trailing_one(5ull), signed char: 1, short: 1, int: 1, long: 1, long long: 1, default: 2); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_first_trailing_one(0ull) == 0 && stdc_first_trailing_one(~0ull) == 1; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+7.18.11.p1/2
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_count_zeros_uc(0), unsigned int: 1, default: 0) && stdc_count_zeros_uc(0x2cull) == 5ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_zeros_uc(0xf3ull) == 3ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.11.p1/3
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_count_zeros_us(0), unsigned int: 1, default: 0) && stdc_count_zeros_us(0xf00ull) == 12ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_zeros_us(0xfff0ull) == 5ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.11.p1/4
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_count_zeros_ui(0), unsigned int: 1, default: 0) && stdc_count_zeros_ui(0xff0001ull) == 23ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_zeros_ui(0x1ull) == 32ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.11.p1/5
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_count_zeros_ul(0), unsigned int: 1, default: 0) && stdc_count_zeros_ul(0x10ull) == 63ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_zeros_ul(0xffffffffffffffffull) == 1ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.11.p1/6
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_count_zeros_ull(0), unsigned int: 1, default: 0) && stdc_count_zeros_ull(0x7fffffffffffffffull) == 1ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_zeros_ull(0x8000000000000000ull) == 64ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.11.p1/1
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return sizeof stdc_count_zeros_ui(0) > 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"int main(void) { return sizeof stdc_count_zeros_ui(0) > 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["refused: 6.5.2p2"]}
+7.18.11.p1/7
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_zeros((unsigned short)5) == 14; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_zeros((unsigned char)5) == 7; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.11.p2/1
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_zeros_uc(0); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 8"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_zeros_uc(1); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 7"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_zeros_uc(2); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 7"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_zeros_uc(3); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 6"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_zeros_uc(4); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 7"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_zeros_uc(85); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 4"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_zeros_uc(127); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_zeros_uc(128); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 7"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_zeros_uc(129); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 6"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_zeros_uc(170); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 4"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_zeros_uc(254); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_zeros_uc(255); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_zeros_ull(~0ull) == 0ull && stdc_count_zeros_ull(1ull << 40) == 63ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+7.18.11.p3/1
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_count_zeros((unsigned char)1) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_count_zeros(1) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.11p3"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_count_zeros(1.0) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.11p3"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_count_zeros('a') >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.11p3"]}
+7.18.11.p3/2
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_zeros((unsigned char)5) == 6; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_zeros((unsigned short)5) == 14; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_zeros((unsigned int)5) == 30; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_zeros((unsigned long)5) == 62; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_zeros((unsigned long long)5) == 62; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_count_zeros(true) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.11p3"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_count_zeros((signed char)1) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.11p3"]}
+7.18.11.p3/3
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { uint128_t x = 5; return stdc_count_zeros(x) == 126; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { int128_t x = 5; return (int)stdc_count_zeros(x) >= 0; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 7.18.11p3, bounded"]}
+7.18.11.p3/4
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(16) x = 5; return stdc_count_zeros(x) == 14; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(17) x = 5; return (int)stdc_count_zeros(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.11p3"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { _BitInt(16) x = 5; return (int)stdc_count_zeros(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.11p3"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(1) x = 1; return (int)stdc_count_zeros(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.11p3"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(128) x = 5; return stdc_count_zeros(x) == 126; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(128) x = 5; return (int)stdc_count_zeros(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.11p3"]}
+7.18.11.p3/5
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_count_zeros(5ull), signed char: 1, short: 1, int: 1, long: 1, long long: 1, default: 2); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_zeros(0ull) == 64 && stdc_count_zeros(~0ull) == 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+7.18.12.p1/2
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_count_ones_uc(0), unsigned int: 1, default: 0) && stdc_count_ones_uc(0x2cull) == 3ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_ones_uc(0xf3ull) == 7ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.12.p1/3
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_count_ones_us(0), unsigned int: 1, default: 0) && stdc_count_ones_us(0xf00ull) == 4ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_ones_us(0xfff0ull) == 13ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.12.p1/4
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_count_ones_ui(0), unsigned int: 1, default: 0) && stdc_count_ones_ui(0xff0001ull) == 9ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_ones_ui(0x1ull) == 2ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.12.p1/5
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_count_ones_ul(0), unsigned int: 1, default: 0) && stdc_count_ones_ul(0x10ull) == 1ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_ones_ul(0xffffffffffffffffull) == 65ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.12.p1/6
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_count_ones_ull(0), unsigned int: 1, default: 0) && stdc_count_ones_ull(0x7fffffffffffffffull) == 63ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_ones_ull(0x8000000000000000ull) == 2ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.12.p1/1
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return sizeof stdc_count_ones_ui(0) > 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"int main(void) { return sizeof stdc_count_ones_ui(0) > 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["refused: 6.5.2p2"]}
+7.18.12.p1/7
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_ones((unsigned short)5) == 2; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_ones((unsigned char)5) == 3; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.12.p2/1
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_ones_uc(0); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_ones_uc(1); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_ones_uc(2); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_ones_uc(3); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_ones_uc(4); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_ones_uc(85); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 4"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_ones_uc(127); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 7"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_ones_uc(128); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_ones_uc(129); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_ones_uc(170); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 4"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_ones_uc(254); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 7"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_ones_uc(255); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 8"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_ones_ull(~0ull) == 64ull && stdc_count_ones_ull(1ull << 40) == 1ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+7.18.12.p2/2
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_count_ones((unsigned char)1) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_count_ones(1) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.12p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_count_ones(1.0) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.12p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_count_ones('a') >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.12p2"]}
+7.18.12.p2/3
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_ones((unsigned char)5) == 2; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_ones((unsigned short)5) == 2; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_ones((unsigned int)5) == 2; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_ones((unsigned long)5) == 2; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_ones((unsigned long long)5) == 2; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_count_ones(true) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.12p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_count_ones((signed char)1) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.12p2"]}
+7.18.12.p2/4
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { uint128_t x = 5; return stdc_count_ones(x) == 2; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { int128_t x = 5; return (int)stdc_count_ones(x) >= 0; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 7.18.12p2, bounded"]}
+7.18.12.p2/5
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(16) x = 5; return stdc_count_ones(x) == 2; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(17) x = 5; return (int)stdc_count_ones(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.12p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { _BitInt(16) x = 5; return (int)stdc_count_ones(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.12p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(1) x = 1; return (int)stdc_count_ones(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.12p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(128) x = 5; return stdc_count_ones(x) == 2; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(128) x = 5; return (int)stdc_count_ones(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.12p2"]}
+7.18.12.p2/6
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_count_ones(5ull), signed char: 1, short: 1, int: 1, long: 1, long long: 1, default: 2); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_ones(0ull) == 0 && stdc_count_ones(~0ull) == 64; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+7.18.13.p1/2
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_has_single_bit_uc(0), bool: 1, default: 0) && stdc_has_single_bit_uc(0x2cull) == 0ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_has_single_bit_uc(0xf3ull) == 1ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.13.p1/3
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_has_single_bit_us(0), bool: 1, default: 0) && stdc_has_single_bit_us(0xf00ull) == 0ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_has_single_bit_us(0xfff0ull) == 1ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.13.p1/4
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_has_single_bit_ui(0), bool: 1, default: 0) && stdc_has_single_bit_ui(0xff0001ull) == 0ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_has_single_bit_ui(0x1ull) == 2ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.13.p1/5
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_has_single_bit_ul(0), bool: 1, default: 0) && stdc_has_single_bit_ul(0x10ull) == 1ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_has_single_bit_ul(0xffffffffffffffffull) == 1ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.13.p1/6
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_has_single_bit_ull(0), bool: 1, default: 0) && stdc_has_single_bit_ull(0x7fffffffffffffffull) == 0ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_has_single_bit_ull(0x8000000000000000ull) == 2ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.13.p1/1
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return sizeof stdc_has_single_bit_ui(0) > 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"int main(void) { return sizeof stdc_has_single_bit_ui(0) > 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["refused: 6.5.2p2"]}
+7.18.13.p1/7
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_has_single_bit((unsigned short)5), bool: 1, default: 0); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_has_single_bit((unsigned char)5) == 1; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.13.p2/1
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_has_single_bit_uc(0); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_has_single_bit_uc(1); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_has_single_bit_uc(2); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_has_single_bit_uc(3); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_has_single_bit_uc(4); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_has_single_bit_uc(85); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_has_single_bit_uc(127); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_has_single_bit_uc(128); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_has_single_bit_uc(129); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_has_single_bit_uc(170); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_has_single_bit_uc(254); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_has_single_bit_uc(255); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_has_single_bit_ull(~0ull) == 0ull && stdc_has_single_bit_ull(1ull << 40) == 1ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+7.18.13.p2/2
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_has_single_bit((unsigned char)1) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_has_single_bit(1) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.13p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_has_single_bit(1.0) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.13p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_has_single_bit('a') >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.13p2"]}
+7.18.13.p2/3
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_has_single_bit((unsigned char)5) == 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_has_single_bit((unsigned short)5) == 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_has_single_bit((unsigned int)5) == 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_has_single_bit((unsigned long)5) == 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_has_single_bit((unsigned long long)5) == 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_has_single_bit(true) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.13p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_has_single_bit((signed char)1) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.13p2"]}
+7.18.13.p2/4
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { uint128_t x = 5; return stdc_has_single_bit(x) == 0; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { int128_t x = 5; return (int)stdc_has_single_bit(x) >= 0; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 7.18.13p2, bounded"]}
+7.18.13.p2/5
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(16) x = 5; return stdc_has_single_bit(x) == 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(17) x = 5; return (int)stdc_has_single_bit(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.13p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { _BitInt(16) x = 5; return (int)stdc_has_single_bit(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.13p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(1) x = 1; return (int)stdc_has_single_bit(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.13p2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(128) x = 5; return stdc_has_single_bit(x) == 0; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(128) x = 5; return (int)stdc_has_single_bit(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.13p2"]}
+7.18.14.p1/2
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_bit_width_uc(0), unsigned int: 1, default: 0) && stdc_bit_width_uc(0x2cull) == 6ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_width_uc(0xf3ull) == 9ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.14.p1/3
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_bit_width_us(0), unsigned int: 1, default: 0) && stdc_bit_width_us(0xf00ull) == 12ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_width_us(0xfff0ull) == 17ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.14.p1/4
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_bit_width_ui(0), unsigned int: 1, default: 0) && stdc_bit_width_ui(0xff0001ull) == 24ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_width_ui(0x1ull) == 2ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.14.p1/5
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_bit_width_ul(0), unsigned int: 1, default: 0) && stdc_bit_width_ul(0x10ull) == 5ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_width_ul(0xffffffffffffffffull) == 65ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.14.p1/6
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_bit_width_ull(0), unsigned int: 1, default: 0) && stdc_bit_width_ull(0x7fffffffffffffffull) == 63ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_width_ull(0x8000000000000000ull) == 65ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.14.p1/1
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return sizeof stdc_bit_width_ui(0) > 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"int main(void) { return sizeof stdc_bit_width_ui(0) > 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["refused: 6.5.2p2"]}
+7.18.14.p1/7
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_width((unsigned short)5) == 3; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_width((unsigned char)5) == 4; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.14.p2/1
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_width_uc(0); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_width_uc(1); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_width_uc(2); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_width_uc(3); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_width_uc(4); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 3"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_width_uc(85); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 7"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_width_uc(127); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 7"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_width_uc(128); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 8"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_width_uc(129); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 8"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_width_uc(170); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 8"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_width_uc(254); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 8"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_width_uc(255); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 8"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_width_ull(~0ull) == 64ull && stdc_bit_width_ull(1ull << 40) == 41ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+7.18.14.p3/1
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_width_ui(0); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_width_ui(1); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+7.18.14.p3/2
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_width_ui(255u); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 8"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_width_ui(256u); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 9"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_width_ui(257u); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 9"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_width_ui(4294967295u); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 32"]}
+7.18.14.p3/3
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_bit_width((unsigned char)1) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_bit_width(1) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.14p3"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_bit_width(1.0) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.14p3"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_bit_width('a') >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.14p3"]}
+7.18.14.p3/4
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_width((unsigned char)5) == 3; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_width((unsigned short)5) == 3; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_width((unsigned int)5) == 3; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_width((unsigned long)5) == 3; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_width((unsigned long long)5) == 3; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_bit_width(true) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.14p3"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_bit_width((signed char)1) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.14p3"]}
+7.18.14.p3/5
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { uint128_t x = 5; return stdc_bit_width(x) == 3; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { int128_t x = 5; return (int)stdc_bit_width(x) >= 0; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 7.18.14p3, bounded"]}
+7.18.14.p3/6
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(16) x = 5; return stdc_bit_width(x) == 3; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(17) x = 5; return (int)stdc_bit_width(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.14p3"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { _BitInt(16) x = 5; return (int)stdc_bit_width(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.14p3"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(1) x = 1; return (int)stdc_bit_width(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.14p3"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(128) x = 5; return stdc_bit_width(x) == 3; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(128) x = 5; return (int)stdc_bit_width(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.14p3"]}
+7.18.14.p3/7
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_bit_width(5ull), signed char: 1, short: 1, int: 1, long: 1, long long: 1, default: 2); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_width(0ull) == 0 && stdc_bit_width(~0ull) == 64; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+7.18.15.p1/2
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_bit_floor_uc(0), unsigned char: 1, default: 0) && stdc_bit_floor_uc(0x2cull) == 32ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_floor_uc(0xf3ull) == 129ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.15.p1/3
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_bit_floor_us(0), unsigned short: 1, default: 0) && stdc_bit_floor_us(0xf00ull) == 2048ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_floor_us(0xfff0ull) == 32769ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.15.p1/4
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_bit_floor_ui(0), unsigned int: 1, default: 0) && stdc_bit_floor_ui(0xff0001ull) == 8388608ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_floor_ui(0x1ull) == 2ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.15.p1/5
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_bit_floor_ul(0), unsigned long: 1, default: 0) && stdc_bit_floor_ul(0x10ull) == 16ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_floor_ul(0xffffffffffffffffull) == 9223372036854775809ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.15.p1/6
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_bit_floor_ull(0), unsigned long long: 1, default: 0) && stdc_bit_floor_ull(0x7fffffffffffffffull) == 4611686018427387904ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_floor_ull(0x8000000000000000ull) == 9223372036854775809ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.15.p1/1
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return sizeof stdc_bit_floor_ui(0) > 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"int main(void) { return sizeof stdc_bit_floor_ui(0) > 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["refused: 6.5.2p2"]}
+7.18.15.p1/7
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_bit_floor((unsigned short)5), unsigned short: 1, default: 0); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_floor((unsigned char)5) == 5; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.15.p2/1
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_floor_uc(0); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_floor_uc(1); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_floor_uc(2); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_floor_uc(3); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_floor_uc(4); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 4"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_floor_uc(85); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 64"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_floor_uc(127); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 64"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_floor_uc(128); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 128"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_floor_uc(129); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 128"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_floor_uc(170); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 128"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_floor_uc(254); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 128"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_floor_uc(255); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 128"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_floor_ull(~0ull) == 9223372036854775808ull && stdc_bit_floor_ull(1ull << 40) == 1099511627776ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+7.18.15.p3/1
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_floor_ui(0); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_floor_ui(1); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+7.18.15.p3/2
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_floor_us(63); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 32"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_floor_us(64); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 64"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_floor_us(65); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 64"]}
+7.18.15.p3/3
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_bit_floor((unsigned char)1) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_bit_floor(1) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.15p3"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_bit_floor(1.0) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.15p3"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_bit_floor('a') >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.15p3"]}
+7.18.15.p3/4
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_floor((unsigned char)5) == 4; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_floor((unsigned short)5) == 4; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_floor((unsigned int)5) == 4; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_floor((unsigned long)5) == 4; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_floor((unsigned long long)5) == 4; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_bit_floor(true) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.15p3"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_bit_floor((signed char)1) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.15p3"]}
+7.18.15.p3/5
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { uint128_t x = 5; return stdc_bit_floor(x) == 4; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { int128_t x = 5; return (int)stdc_bit_floor(x) >= 0; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 7.18.15p3, bounded"]}
+7.18.15.p3/6
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(16) x = 5; return stdc_bit_floor(x) == 4; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(17) x = 5; return (int)stdc_bit_floor(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.15p3"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { _BitInt(16) x = 5; return (int)stdc_bit_floor(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.15p3"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(1) x = 1; return (int)stdc_bit_floor(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.15p3"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(128) x = 5; return stdc_bit_floor(x) == 4; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(128) x = 5; return (int)stdc_bit_floor(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.15p3"]}
+7.18.16.p1/2
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_bit_ceil_uc(0), unsigned char: 1, default: 0) && stdc_bit_ceil_uc(0x2cull) == 64ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_ceil_uc(0xf3ull) == 1ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.16.p1/3
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_bit_ceil_us(0), unsigned short: 1, default: 0) && stdc_bit_ceil_us(0xf00ull) == 4096ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_ceil_us(0xfff0ull) == 1ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.16.p1/4
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_bit_ceil_ui(0), unsigned int: 1, default: 0) && stdc_bit_ceil_ui(0xff0001ull) == 16777216ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_ceil_ui(0x1ull) == 2ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.16.p1/5
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_bit_ceil_ul(0), unsigned long: 1, default: 0) && stdc_bit_ceil_ul(0x10ull) == 16ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_ceil_ul(0xffffffffffffffffull) == 1ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.16.p1/6
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_bit_ceil_ull(0), unsigned long long: 1, default: 0) && stdc_bit_ceil_ull(0x7fffffffffffffffull) == 9223372036854775808ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_ceil_ull(0x8000000000000000ull) == 9223372036854775809ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.16.p1/1
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return sizeof stdc_bit_ceil_ui(0) > 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"int main(void) { return sizeof stdc_bit_ceil_ui(0) > 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["refused: 6.5.2p2"]}
+7.18.16.p1/7
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return _Generic(stdc_bit_ceil((unsigned short)5), unsigned short: 1, default: 0); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_ceil((unsigned char)5) == 9; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.16.p2/1
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_ceil_uc(0); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_ceil_uc(1); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_ceil_uc(2); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 2"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_ceil_uc(3); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 4"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_ceil_uc(4); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 4"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_ceil_uc(85); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 128"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_ceil_uc(127); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 128"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_ceil_uc(128); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 128"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_ceil_uc(129); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_ceil_uc(170); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_ceil_uc(254); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_ceil_uc(255); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_ceil_ull(~0ull) == 0ull && stdc_bit_ceil_ull(1ull << 40) == 1099511627776ull; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+7.18.16.p2/2
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_ceil_uc(128); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 128"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_ceil_uc(129); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.16.p3/1
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_ceil_us(0); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_ceil_us(63); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 64"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_ceil_us(64); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 64"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_ceil_us(65); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 128"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_ceil_us(32769); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+7.18.16.p3/2
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_bit_ceil((unsigned char)1) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_bit_ceil(1) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.16p3"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_bit_ceil(1.0) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.16p3"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_bit_ceil('a') >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.16p3"]}
+7.18.16.p3/3
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_ceil((unsigned char)5) == 8; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_ceil((unsigned short)5) == 8; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_ceil((unsigned int)5) == 8; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_ceil((unsigned long)5) == 8; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_bit_ceil((unsigned long long)5) == 8; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_bit_ceil(true) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.16p3"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return (int)stdc_bit_ceil((signed char)1) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.16p3"]}
+7.18.16.p3/4
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { uint128_t x = 5; return stdc_bit_ceil(x) == 8; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { int128_t x = 5; return (int)stdc_bit_ceil(x) >= 0; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["undefined: 7.18.16p3, bounded"]}
+7.18.16.p3/5
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(16) x = 5; return stdc_bit_ceil(x) == 8; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(17) x = 5; return (int)stdc_bit_ceil(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.16p3"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { _BitInt(16) x = 5; return (int)stdc_bit_ceil(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.16p3"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(1) x = 1; return (int)stdc_bit_ceil(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.16p3"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(128) x = 5; return stdc_bit_ceil(x) == 8; }\n"},"units":["main.c"],"runs":3,"whole":true}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdbit.h>\nint main(void) { unsigned _BitInt(128) x = 5; return (int)stdc_bit_ceil(x) >= 0; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["undefined: 7.18.16p3"]}
