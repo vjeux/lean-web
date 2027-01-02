@@ -1,6 +1,6 @@
 # Copyright and license of what is taken from jxl-rs
 
-What `JpegXl` does with `isBrowser` is what [jxl-rs](https://github.com/libjxl/jxl-rs) does, with which Chromium 159.0.8154.112 and Firefox 162.0.2 read JPEG XL, by its source: `jxl/src/features/patches.rs` (`JpegXl.Feature`), `jxl/src/frame/quant_weights.rs` (`JpegXl.Matrix`, `JpegXl.VarDct`), and `jxl/src/frame/modular/` (`JpegXl.Modular`, `JpegXl.Decode`).
+What `JpegXl` does with `isBrowser` is what [jxl-rs](https://github.com/libjxl/jxl-rs) does, with which Chromium 159.0.8154.112 and Firefox 162.0.2 read JPEG XL, by its source: `jxl/src/features/patches.rs` (`JpegXl.Feature`), `jxl/src/frame/quant_weights.rs` (`JpegXl.Matrix`), and `jxl/src/frame/modular/` (`JpegXl.Modular`, `JpegXl.Decode`, `JpegXl.VarDct`).
 
 All else of `JpegXl` is from the text. The changes: they are written in Lean, and are a line or a few lines each.
 

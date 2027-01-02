@@ -3,7 +3,7 @@
 These parts of the repository are ported from [libwebp](https://github.com/webmproject/libwebp) 1.6.0:
 
 - `ofYuv` and `chromaAt` in `Images.Webp.Decode`, how the colors of a lossy picture become red, green and blue, from `src/dsp/yuv.h`, `src/dsp/upsampling.c` and `src/dec/io_dec.c`;
-- in `Images.Webp.Lossless`, what becomes of a mode above 13 and of a tree with one leaf that has another length than 1, which RFC 9649 leaves open, from `src/dec/vp8l_dec.c` and what it calls.
+- what RFC 9649 leaves open: in `Images.Webp.Lossless` what becomes of a mode above 13, from `src/dsp/lossless.c`, and in `Images.Webp.Bits` what becomes of a tree with one leaf that has another length than 1, from `src/utils/huffman_utils.c`.
 
 The changes: they are written in Lean, for one pixel at a time.
 

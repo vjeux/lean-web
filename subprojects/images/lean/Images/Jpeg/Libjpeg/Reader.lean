@@ -219,6 +219,7 @@ def across (r : Reader) : Nat := overUp r.width (mostH r.headers * r.side)
 def down (r : Reader) : Nat := overUp r.height (mostV r.headers * r.side)
 def hasManyScans (r : Reader) (first : Nat) : Bool := first < r.parts.size || r.isProgressive
 
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdapimin.c#L138-L245
 /-- What the components of a file are by what has been read so far: by JFIF's segment, by the number that Adobe's has, and without both by the identifiers. T.872 says the same of Adobe's segment (§6.5.3). -/
 def colorsNow (r : Reader) : Colors :=
   match r.parts.toList.map (·.header.C), r.adobe with
@@ -367,7 +368,6 @@ def readOther (marker : Nat) : R Unit := do
 
 -- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdmarker.c#L968-L1122
 -- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdinput.c#L330-L374
--- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdapimin.c#L275-L306
 /-- Read markers up to the next scan, whose header is read then, or to the end of the image. It answers whether there is a scan. -/
 def toScan : R Bool := do
   for _ in [0:(← get).data.size + 4] do

@@ -79,7 +79,7 @@ structure Data where
   tail : ByteArray
 deriving Inhabited
 
--- From https://github.com/libjxl/libjxl/blob/v0.13.0/lib/jxl/jpeg/dec_jpeg_data_writer.cc#L733-L898
+-- From https://github.com/libjxl/libjxl/blob/v0.13.0/lib/jxl/jpeg/jpeg_data.cc#L310-L360
 /-- Indices of blocks that each say how far they are from the one behind the one before. The text has them from the one before itself, by which the files of `libjxl` that have more than one
 don't come back (docs/spec-issues). -/
 def sums (all : Array Nat) : Array Nat := (all.foldl (init := (#[], 0)) fun (out, next) n => (out.push (next + n), next + n + 1)).1
@@ -226,6 +226,8 @@ def zerosBefore (numbers : Nat → Int) (first last : Nat) : List (Nat × Nat ×
     if v = 0 then (all, zeros + 1) else ((first + i, zeros, v) :: all, 0)
   (all.reverse, zeros)
 
+-- From https://github.com/libjxl/libjxl/blob/v0.13.0/lib/jxl/jpeg/dec_jpeg_data_writer.cc#L242-L278
+-- From https://github.com/libjxl/libjxl/blob/v0.13.0/lib/jxl/jpeg/dec_jpeg_data_writer.cc#L594-L667
 /-- Ends a block of a progressive scan that has nothing but zeros left, or bits that wait.
 
 ISO/IEC 10918-1 has no band with the first coefficient and others. Files have it, and then no run goes on to the next block. -/
@@ -405,6 +407,7 @@ structure Turn where
   used : Nat := 0
   out : ByteArray
 
+-- From https://github.com/libjxl/libjxl/blob/v0.13.0/lib/jxl/jpeg/dec_jpeg_data_writer.cc#L733-L898
 /-- Writes one segment (A.2 to A.11). -/
 def Turn.write (own : Turn) (data : Data) (parts : Parts) (marker : Nat) : Except Stop Turn := do
   let some_ {α : Type} (clause : String) (a : Option α) : Except Stop α := match a with | some a => .ok a | none => .error (.wrong clause)
@@ -499,7 +502,9 @@ def denominator : Float := binary16 0x1004
 /-- How many bits stand behind the point where a part of the luma is taken from another channel. -/
 def places : Nat := 11
 
--- From https://github.com/libjxl/libjxl/blob/v0.13.0/lib/jxl/dec_group.cc#L156-L181
+-- From https://github.com/libjxl/libjxl/blob/v0.13.0/lib/jxl/dec_group.cc#L229-L260
+-- From https://github.com/libjxl/libjxl/blob/v0.13.0/lib/jxl/dec_group.cc#L401-L416
+-- From https://github.com/libjxl/libjxl/blob/v0.13.0/lib/jxl/chroma_from_luma.h#L70-L72
 /-- How much of a coefficient of the luma is in that of another channel, in whole numbers. Annex A leaves this open, and what comes out has to be what the encoder took away: this is what `libjxl` does (`spec-data/libjxl/0.13.0/LICENSE.md`).
 `own` and `luma` are what the two channels are divided by at this place, and `factor` is what `XFromY` or `BFromY` have. -/
 def share (factor : Int) (own luma : Nat) (n : Int) : Int :=

@@ -77,6 +77,7 @@ deriving Inhabited
 /-- The bits of a code in the other order, for a code begins with its highest bit and a byte with its lowest one. -/
 def reversed (bits code : Nat) : Nat := (List.range bits).foldl (fun out i => if code.testBit i then out + 2 ^ (bits - 1 - i) else out) 0
 
+-- From https://github.com/webmproject/libwebp/blob/v1.6.0/src/utils/huffman_utils.c#L137-L146
 /-- A code from the lengths of its codes, which are 15 at most, if they are the leaves of a complete tree. "A single leaf node is considered a complete binary tree", and "no bits are consumed when that single leaf node tree is used"
 (§3.7.2.1). -/
 def Code.of? (lengths : Array Nat) : Option Code :=

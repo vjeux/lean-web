@@ -2,9 +2,9 @@
 
 At the places where ISO/IEC 18181 leaves a decoder without an answer, or where its own suite does otherwise, these parts of the repository do what [libjxl](https://github.com/libjxl/libjxl) does, by its source in version 0.13.0 and, for the first one, 0.8.2:
 
-- `share` in `JpegXl.Jpeg`, from `lib/jxl/dec_group.cc`;
-- `sums` in the same module, and how the scans of a packed JPEG file are written where [the page on JPEG XL's slips](../../../../../docs/spec-issues/jpeg-xl-slips.md) says so, from `lib/jxl/jpeg/dec_jpeg_data_writer.cc`;
-- what `JpegXl.Modular`, `JpegXl.Decode`, `JpegXl.Feature`, `JpegXl.Matrix` and `JpegXl.VarDct` do with `isBrowser`, from `lib/jxl/dec_group.cc`, `lib/jxl/dec_modular.cc`, `lib/jxl/dec_patch_dictionary.cc`, `lib/jxl/quant_weights.cc` and `lib/jxl/modular/encoding/encoding.cc`, which do there what [jxl-rs](../../jxl-rs/0.8.0/LICENSE.md) does.
+- `share` in `JpegXl.Jpeg`, from `lib/jxl/dec_group.cc` and `lib/jxl/chroma_from_luma.h`;
+- `sums` in the same module, from `lib/jxl/jpeg/jpeg_data.cc`, and how the scans of a packed JPEG file are written where [the page on JPEG XL's slips](../../../../../docs/spec-issues/jpeg-xl-slips.md) says so, from `lib/jxl/jpeg/dec_jpeg_data_writer.cc`;
+- what `JpegXl.Modular`, `JpegXl.Decode`, `JpegXl.Feature`, `JpegXl.Matrix` and `JpegXl.VarDct` do with `isBrowser`, from `lib/jxl/dec_group.cc`, `lib/jxl/dec_modular.cc`, `lib/jxl/dec_patch_dictionary.cc`, `lib/jxl/quant_weights.cc` and `lib/jxl/modular/transform/palette.h`, which do there what [jxl-rs](../../jxl-rs/0.8.0/LICENSE.md) does.
 
 All else of `JpegXl` is from the text. The changes: they are written in Lean, and are a line or a few lines each.
 

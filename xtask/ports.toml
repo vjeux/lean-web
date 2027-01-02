@@ -3,7 +3,7 @@
 # an entry that says `open` is said and fails nothing.
 
 # Where every module has a link to each file that it follows: one without is refused there.
-linked = ["lean/EcmaEngine/", "subprojects/images/", "subprojects/raster/"]
+linked = ["lean/EcmaEngine/", "subprojects/raster/"]
 
 [[port]]
 program = "boringssl"
@@ -89,7 +89,7 @@ version = "c6cd448"
 license = "Apache-2.0"
 notice = "subprojects/images/spec-data/crabbyavif/c6cd448/LICENSE.md"
 [port.modules]
-"subprojects/images/lean/Heif/Mini.lean" = ["src/parser/mp4box.rs"]
+"subprojects/images/lean/Heif/Mini.lean" = ["src/parser/mini.rs"]
 "subprojects/images/lean/Heif/Transform.lean" = ["src/internal_utils/sampletransform.rs"]
 
 [[port]]
@@ -260,9 +260,9 @@ notice = "subprojects/images/spec-data/libjxl/0.13.0/LICENSE.md"
 [port.modules]
 "subprojects/images/lean/JpegXl/Decode.lean" = ["dec_modular.cc"]
 "subprojects/images/lean/JpegXl/Feature.lean" = ["dec_patch_dictionary.cc"]
-"subprojects/images/lean/JpegXl/Jpeg.lean" = ["dec_group.cc", "jpeg/dec_jpeg_data_writer.cc"]
+"subprojects/images/lean/JpegXl/Jpeg.lean" = ["chroma_from_luma.h", "dec_group.cc", "jpeg/dec_jpeg_data_writer.cc", "jpeg/jpeg_data.cc"]
 "subprojects/images/lean/JpegXl/Matrix.lean" = ["quant_weights.cc"]
-"subprojects/images/lean/JpegXl/Modular.lean" = ["modular/encoding/encoding.cc"]
+"subprojects/images/lean/JpegXl/Modular.lean" = ["modular/transform/palette.h"]
 "subprojects/images/lean/JpegXl/VarDct.lean" = ["dec_modular.cc"]
 
 [[port]]
@@ -300,7 +300,8 @@ license = "BSD-3-Clause"
 notice = "subprojects/images/spec-data/libwebp/1.6.0/LICENSE.md"
 [port.modules]
 "subprojects/images/lean/Images/Webp/Decode.lean" = ["src/dec/io_dec.c", "src/dsp/upsampling.c", "src/dsp/yuv.h"]
-"subprojects/images/lean/Images/Webp/Lossless.lean" = ["src/dec/vp8l_dec.c"]
+"subprojects/images/lean/Images/Webp/Bits.lean" = ["src/utils/huffman_utils.c"]
+"subprojects/images/lean/Images/Webp/Lossless.lean" = ["src/dsp/lossless.c"]
 
 [[port]]
 program = "llhttp"

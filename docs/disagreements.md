@@ -1058,6 +1058,7 @@ What browsers do otherwise than the text (June 24 2025). Seen in Chromium 159.0.
 | – | The colors of a narrow range are beyond 0 and 1 (§11.3.2.6) | Chromium goes on without a `cICP` whose range flag is 0. Firefox takes the colors as if they had the full range | |
 | – | An image without `acTL` has the gamma of `gAMA` and the primaries of `cHRM` (§11.3.2) | WebKit has the gamma alone. Firefox looks at primaries only with a gamma, and Chromium too | |
 | – | A sample of 16 bits that is shown with 8 is the nearest one (§13.12) | Chromium and WebKit take its higher byte. Firefox takes the nearest one | |
+| `png/colors-behind-a-needless-palette` | `PLTE` is in no gray image (§11.2.2), and `gAMA` and `cHRM` come before it (§5.6) | WebKit passes over the chunks about colors behind a palette, in a gray image too. Chromium takes them in every image, and Firefox in a gray one | |
 | `png/way-up-said-twice` | Nothing here: `eXIf` holds Exif (§11.3.6.4), whose own standard is not read | In Chromium the first entry for the way up counts, and in Firefox the last one. WebKit doesn't read `eXIf` | |
 | `png/resolution-for-an-inch` | An element is as large as Exif says, where that is its size by the resolution (HTML §4.8.4.3.6) | Only Firefox gives an element of a PNG file that size; Chromium asks for it only in JPEG files, and WebKit doesn't look | |
 

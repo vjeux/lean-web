@@ -245,6 +245,8 @@ def readTransforms (height : Nat) : (fuel width : Nat) → (seen : List (Transfo
 /-- A pixel's block, by the block's number in its row and its row (`block_index`). -/
 @[inline] def blockOf (size_bits transform_width x y : Nat) : Nat := (y >>> size_bits) * transform_width + (x >>> size_bits)
 
+-- From https://github.com/webmproject/libwebp/blob/v1.6.0/src/dsp/lossless.c#L221-L263
+-- From https://github.com/webmproject/libwebp/blob/v1.6.0/src/dsp/lossless.c#L610-L627
 /-- What is predicted for a pixel from those before it, in an image with `width` pixels in a row: "the predicted value for the left-topmost pixel of the image is 0xff000000, all pixels on the top row are L-pixel, and all pixels on the leftmost
 column are T-pixel." "The pixels on the rightmost column are predicted by using the modes [0..13], just like pixels not on the border, but the leftmost pixel on the same row as the current pixel is instead used as the TR-pixel." That is the
 one that follows T-pixel in the scan-line order. A mode is the lowest four bits of the green component. -/
@@ -254,8 +256,6 @@ one that follows T-pixel in the scan-line order. A mode is the lowest four bits 
   else if x = 0 then out[i - width]!
   else predicted (mode >>> 8 &&& 15) out[i - 1]! out[i - width]! out[i - width + 1]! out[i - width - 1]!
 
--- From https://github.com/webmproject/libwebp/blob/v1.6.0/src/dsp/lossless.c#L610-L627
--- From https://github.com/webmproject/libwebp/blob/v1.6.0/src/dec/vp8l_dec.c#L327-L371
 /-- Take back a transform of the first rows of an image, whose width before the transform is `width`: "The inverse transforms are applied in the reverse order that they are read from the bitstream, that is, last one first." -/
 def Transform.undo (t : Transform) (width rows : Nat) (image : Array UInt32) : Array UInt32 := match t with
   | .predictor size_bits modes =>

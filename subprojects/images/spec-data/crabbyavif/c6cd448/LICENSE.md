@@ -1,6 +1,6 @@
 # Copyright and license of what is taken from CrabbyAvif
 
-At two places that AVIF and HEIF leave open `Heif` does what [CrabbyAvif](https://github.com/webmproject/CrabbyAvif) does, with which Chromium 159.0.8154.112 reads AVIF, by its source at `c6cd4481e0da25645fdaa5cfa8c76ebfbd7c3b66`: `typesOf` in `Heif.Mini` has the types of the coded items of a minimized box from `src/parser/mp4box.rs`, and `Heif.Transform` takes a sample that is larger than its item says as it is, as `src/internal_utils/sampletransform.rs` does.
+At two places that AVIF and HEIF leave open `Heif` does what [CrabbyAvif](https://github.com/webmproject/CrabbyAvif) does, with which Chromium 159.0.8154.112 reads AVIF, by its source at `c6cd4481e0da25645fdaa5cfa8c76ebfbd7c3b66`: `typesOf` in `Heif.Mini` has the types of the coded items of a minimized box from `src/parser/mini.rs`, and `Heif.Transform` takes a sample that is larger than its item says as it is, as `src/internal_utils/sampletransform.rs` does.
 
 All else of `Heif` is from the texts. The changes: they are written in Lean, and are a line each.
 

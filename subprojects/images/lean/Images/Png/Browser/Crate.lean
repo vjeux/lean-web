@@ -24,7 +24,6 @@ def crateProfile? (data : ByteArray) : Option ByteArray := do
 
 /-! ## Chunks -/
 
--- From https://github.com/chromium/chromium/blob/320e043c27115e490236803d38a3bac84239eff5/third_party/rust/chromium_crates_io/vendor/png-v0_18/src/common.rs#L25-L92
 /-- What the crate does with the chunks in front of some image data: an error, or what it knows then and where it is. The chunks with text are passed over. `next` is the number that the next chunk of the animation has. -/
 structure Crate where
   said : Said
@@ -36,6 +35,8 @@ structure Crate where
   hasProfile : Bool := false
 
 -- From https://github.com/chromium/chromium/blob/320e043c27115e490236803d38a3bac84239eff5/third_party/rust/chromium_crates_io/vendor/png-v0_18/src/decoder/stream.rs#L1038-L1699
+-- From https://github.com/chromium/chromium/blob/320e043c27115e490236803d38a3bac84239eff5/third_party/rust/chromium_crates_io/vendor/png-v0_18/src/common.rs#L181-L191
+-- From https://github.com/chromium/chromium/blob/320e043c27115e490236803d38a3bac84239eff5/third_party/rust/chromium_crates_io/vendor/png-v0_18/src/common.rs#L214-L223
 /-- One chunk that isn't the header or image data; none for an error. -/
 def Crate.chunk (own : Crate) (c : Found) : Option Crate := do
   let name := nameOf c.type
