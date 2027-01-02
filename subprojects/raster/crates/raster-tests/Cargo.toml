@@ -13,6 +13,11 @@ runner = "lean-web-raster"
 inputs = ["skcms-profiles"]
 seconds = 60
 
+# What `spec-data/<text>/<version>/examples.txt` has of each text (spec 006 FR17).
+[package.metadata.suites.examples]
+runner = "lean-web-raster"
+seconds = 60
+
 [package.metadata.comparisons.chromium]
 runner = "lean-web-raster"
 inputs = ["chromium"]

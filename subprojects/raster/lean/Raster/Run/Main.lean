@@ -162,17 +162,20 @@ def canvas (width height : Nat) (calls : List Call) (setup : Skia.Setup) :
       | none => do return (← act c call).map (·, errors)
   return last.map fun (c, errors) => (c.alphas, errors)
 
-/-- What is said of a profile in a file, with that of a second device where the request names one. -/
-def ofProfile (path : String) (request : Json) : IO Json := do
-  let data ← IO.FS.readBinFile path
-  let other? ← ((request.field? "to").bind Json.str?).mapM fun other => IO.FS.readBinFile other
-  match profileAnswer data other? request with
+/-- The bytes that a request names: those of a file by its path, or those that it has itself, `{"bytes": "<hexadecimal digits>"}`. -/
+def bytesOf (own : Json) : Except String (IO ByteArray) := match own.str? with
+  | some path => return IO.FS.readBinFile path
+  | none => do let own ← own.get "bytes" Json.hex?; return pure own
+
+/-- What is said of a profile, with that of a second device where the request names one. -/
+def ofProfile (own : IO ByteArray) (other? : Option (IO ByteArray)) (request : Json) : IO Json := do
+  match profileAnswer (← own) (← other?.mapM id) request with
   | .ok json => return json
   | .error why => return .obj [("error", .str why)]
 
 /-- What is drawn, and what the calls threw. -/
 def answer (request : Json) : Except String (IO Json) := do
-  if let some path := (request.field? "icc").bind Json.str? then return ofProfile path request
+  if let some own := request.field? "icc" then return ofProfile (← bytesOf own) (← (request.field? "to").mapM bytesOf) request
   if let some path := (request.field? "skcms").bind Json.str? then
     let isRust ← request.getD "rust" Json.bool? false
     return do return skcmsAnswer (← IO.FS.readBinFile path) isRust

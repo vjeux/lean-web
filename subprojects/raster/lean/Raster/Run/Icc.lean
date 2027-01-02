@@ -4,8 +4,8 @@ import Raster.Color.Icc.Check
 /-!
 # What the program says of an ICC profile (spec 065 FR14)
 
-`{"icc": "<path>"}` asks for a profile, and gets `"read"`, its `"header"`, its `"tags"` with their types and sizes, and the rules that it breaks in `"problems"`. With `"hashed": true` there are the bytes whose MD5 sum has to be the `"number"` in
-its header, as hexadecimal digits.
+`{"icc": "<path>"}`, or `{"icc": {"bytes": "<hexadecimal digits>"}}`, asks for a profile, and gets `"read"`, its `"header"`, its `"tags"` with their types and sizes, and the rules that it breaks in `"problems"`. With `"hashed": true` there are the
+bytes whose MD5 sum has to be the `"number"` in its header, as hexadecimal digits.
 
 With `"colors": [[8, 179, 128], …]` and `"most": 255`, the number that stands for 1, it gets their X, Y and Z under D50 as `"colors"`, in billionths, or with `"to": "<path>"` what the device of another profile has for them, and with
 `"from": true` the colors are X, Y and Z and become numbers of the device. `"intent"` is the number of a rendering intent, 0 without it. A color that has no value is `null`.

@@ -3,6 +3,7 @@
 //! raster/<browser>` calls it; and its suites: `raster-tests <suite> …`, as `cargo xtask conformance raster/<suite>` calls it.
 
 mod compare;
+mod examples;
 mod profiles;
 mod random;
 mod scene;
@@ -17,5 +18,5 @@ fn main() -> ExitCode {
     if arguments.next_if(|first| first == "compare").is_some() {
         return compare::main(arguments);
     }
-    conformance::main(&[&profiles::Profiles])
+    conformance::main(&[&profiles::Profiles, &examples::Examples])
 }
