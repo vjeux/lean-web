@@ -567,6 +567,7 @@ event-type-compositionupdate/requirement-2
     chromium {"printed":["k \"\"","か \"k\"","\"か\"","か \"か\""]}
     firefox {"printed":["k \"\"","か \"k\"","\"か\""]}
   {"html":"<input id=i>","script":"i.focus(); i.addEventListener('input', (e) => print(e.data, JSON.stringify(i.value))); await act(['compose', 'k', 1]); await act(['commit', 'k']);"}
+    text {"printed":["k \"k\""]}
     chromium {"printed":["k \"k\"","k \"k\""]}
     firefox {"printed":["k \"k\"","k \"k\"","k \"k\""]}
 event-type-compositionend/table-1
@@ -603,6 +604,7 @@ events-composition-input-events/requirement-1
     chromium {"printed":["compositionupdate i \"k\", beforeinput i insertCompositionText/k, input i insertCompositionText/k"]}
     firefox {"printed":["compositionupdate i \"k\", beforeinput i insertCompositionText/k, input i insertCompositionText/k"]}
   {"html":"<input id=i>","script":"i.focus(); i.addEventListener('compositionupdate', () => print(JSON.stringify(i.value))); i.addEventListener('input', () => print(JSON.stringify(i.value))); await act(['compose', 'k', 1]); await later(); print('over'); await act(['commit', 'k']);"}
+    text {"printed":["\"\"","\"k\"","over"]}
     chromium {"printed":["\"\"","\"k\"","over","\"k\"","\"k\""]}
     firefox {"printed":["\"\"","\"k\"","over","\"k\"","\"k\""]}
 events-composition-input-events/requirement-2
@@ -620,6 +622,7 @@ events-composition-input-events/table-2
     chromium {"printed":["truetrue","true"]}
     firefox {"printed":["truetrue","true"]}
   {"html":"<input id=i>","script":"i.focus(); i.addEventListener('beforeinput', (e) => print(e.inputType, e.data, e.cancelable)); await act(['compose', 'k', 1]); print('over'); await act(['commit', 'k']);"}
+    text {"printed":["insertCompositionText k false","over"]}
     chromium {"printed":["insertCompositionText k false","over","insertCompositionText k false"]}
     firefox {"printed":["insertCompositionText k false","over","insertCompositionText k false"]}
 events-composition-key-events/requirement-1

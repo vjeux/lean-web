@@ -258,6 +258,16 @@ the-textarea-element/requirement-3
     chromium {"printed":["nothing","\"ab\""]}
     firefox {"printed":["nothing","\"ab\""]}
     webkit {"printed":["nothing","\"ab\""]}
+  {"html":"<textarea id=t></textarea>","script":"t.focus(); heard('input', 'change', 'blur'); await act(['down', 'a'], ['up', 'a']); t.blur(); print(told());"}
+    text {"printed":["input t insertText/a, blur t"]}
+    chromium {"printed":["input t insertText/a, change t, blur t"]}
+    firefox {"printed":["input t insertText/a, change t, blur t"]}
+    webkit {"printed":["input t insertText/a, change t, blur t"]}
+  {"html":"<textarea id=t></textarea>","script":"t.focus(); heard('input', 'change', 'blur'); await act(['down', 'a'], ['up', 'a'], ['down', 'Backspace'], ['up', 'Backspace']); t.blur(); print(told());"}
+    text {"printed":["input t insertText/a, input t deleteContentBackward/null, blur t"]}
+    chromium {"printed":["input t insertText/a, input t deleteContentBackward/null, blur t"]}
+    firefox {"printed":["input t insertText/a, input t deleteContentBackward/null, blur t"]}
+    webkit {"printed":["input t insertText/a, input t deleteContentBackward/null, blur t"]}
 the-textarea-element/requirement-4
   {"html":"<textarea id=t>a</textarea>","script":"t.focus(); t.setSelectionRange(1, 1); await act(['down', 'b'], ['up', 'b']); t.textContent = 'c'; print(t.value);"}
     text {"printed":["ab"]}
@@ -810,6 +820,27 @@ the-textarea-element/requirement-6
     chromium {"printed":["a&b<i> 0"]}
     firefox {"printed":["a&b<i> 0"]}
     webkit {"printed":["a&b<i> 0"]}
+focus-update-steps
+  {"html":"<input id=i>","script":"i.focus(); heard('input', 'change', 'blur'); await act(['down', 'a'], ['up', 'a']); i.blur(); print(told());"}
+    text {"printed":["input i insertText/a, change i, blur i"]}
+    chromium {"printed":["input i insertText/a, change i, blur i"]}
+    firefox {"printed":["input i insertText/a, change i, blur i"]}
+    webkit {"printed":["input i insertText/a, change i, blur i"]}
+  {"html":"<input id=i>","script":"i.focus(); heard('input', 'change', 'blur'); await act(['down', 'a'], ['up', 'a'], ['down', 'Backspace'], ['up', 'Backspace']); i.blur(); print(told());"}
+    text {"printed":["input i insertText/a, input i deleteContentBackward/null, blur i"]}
+    chromium {"printed":["input i insertText/a, input i deleteContentBackward/null, blur i"]}
+    firefox {"printed":["input i insertText/a, input i deleteContentBackward/null, blur i"]}
+    webkit {"printed":["input i insertText/a, input i deleteContentBackward/null, blur i"]}
+  {"html":"<input id=i>","script":"i.focus(); await act(['down', 'a'], ['up', 'a']); i.value = 'b'; heard('change', 'blur'); i.blur(); print(told());"}
+    text {"printed":["change i, blur i"]}
+    chromium {"printed":["change i, blur i"]}
+    firefox {"printed":["change i, blur i"]}
+    webkit {"printed":["blur i"]}
+  {"html":"<input id=i>","script":"heard('change', 'blur'); i.focus(); i.value = 'b'; i.blur(); print(told());"}
+    text {"printed":["blur i"]}
+    chromium {"printed":["blur i"]}
+    firefox {"printed":["blur i"]}
+    webkit {"printed":["blur i"]}
 
 # The `style` element: when its block is updated, and when its `load` event comes (§4.2.6).
 the-style-element/prose-24
