@@ -62,7 +62,8 @@ structure Seen where
   /-- Whether the limits of §A.3.1 hold for its profile, and not those of §A.3.2; and whether it is one of the high profiles for 4:2:0 in 8 bits. -/
   isOfFirst : Bool
   isOfHigh : Bool
-  isOfBaseline : Bool
+  /-- Whether its slices have a limit in time: for who keeps to Main, by the number of its profile or by a flag, and for the high profiles (§A.3.3, units 1 and 2). -/
+  hasSliceRate : Bool
   /-- `num_slice_groups_minus1` and `slice_group_map_type`. -/
   groups : Nat
   groupKind : Nat
@@ -95,7 +96,7 @@ def Seen.of (l : Linked) (s : State) : Seen :=
     hasPeriods := has "NalHrdBpPresentFlag" || has "VclHrdBpPresentFlag", delayBits := (number "cpb_removal_delay_length_minus1").toNat + 1, messages := s.said
     blocks := (number "PicSizeInMbs").toNat, level := (asked "LevelOf").toNat, blockRate := limit "blocks_each_second", sliceRate := limit "slices_each_second"
     compression := limit "least_compression", isOfFirst := asked "is_of_first_profiles" = 1, isOfHigh := asked "is_of_high_profiles" = 1
-    isOfBaseline := asked "is_without_slice_rate" = 1
+    hasSliceRate := asked "has_slice_rate" = 1
     groups := (number "num_slice_groups_minus1").toNat, groupKind := (number "slice_group_map_type").toNat
     size := ((number "PicWidthInMbs").toNat, (number "FrameHeightInMbs").toNat), buffers := (number "max_dec_frame_buffering").toNat
     dropsOthers := has "IdrPicFlag" && has "no_output_of_prior_pics_flag", before := referencesOf l s.own 1
@@ -250,13 +251,14 @@ def wrongGrain (out : List Timed) : Option String :=
       if grain.period > 1 && !within.any (saysGrain ·.toSeen) && later.length > within.length then some "D.2.21/159" else none
     | _ => none
 
-/-- The least time that a level has for a picture (§A.3, units 4 to 7): that of its macroblocks, and a part of a second for even the smallest. [H.264: A.3/4 to 7] -/
-def Seen.least (s : Seen) : Option Rat := s.blockRate.map fun rate =>
-  let part : Rat := if s.level ≥ 60 then 1 / 300 else if s.isField then 1 / 344 else 1 / 172
-  max ((s.blocks : Rat) / rate) part
+/-- The part of a second that even the smallest picture takes, `fR`: by the level of its sequence, and whether it is a frame or a field (§A.3, units 4 to 7). [H.264: A.3/4 to 7] -/
+def Seen.part (s : Seen) : Rat := if s.level ≥ 60 then 1 / 300 else if s.isField then 1 / 344 else 1 / 172
+
+/-- `Max( PicSizeInMbs ÷ MaxMBPS, fR )`: the least time that goes by the macroblocks of one picture, and by the part of a second of another one or of the same. [H.264: A.3.1/2, 3; A.3.2/3 to 5] -/
+def Seen.least (s : Seen) (part : Rat) : Option Rat := s.blockRate.map fun rate => max ((s.blocks : Rat) / rate) part
 
 /-- What a level allows a picture in the time since the one before it, or for the first one of a stream by its own size: that time itself, its slices, and the bytes of its access unit (§A.3.1, a, c
-and d; §A.3.2, a; §A.3.3, a, b, i and j). -/
+and d; §A.3.2, a; §A.3.3, a, b, i and j). The least time is for the macroblocks of the picture before it, at the rate of that one, and the part of a second is this picture's own. -/
 def Timed.wrongRate (before : Option Timed) (s : Timed) : Option String :=
   let since : Option Rat := before.bind fun own => return (← s.times).1 - (← own.times).1
   let (first, later) := if s.isOfFirst then ("A.3.1/4", "A.3.1/5") else ("A.3.3/24", "A.3.3/26")
@@ -264,11 +266,11 @@ def Timed.wrongRate (before : Option Timed) (s : Timed) : Option String :=
   let blocks : Option Rat := do
     let rate ← s.blockRate
     match before with
-    | none => if s.times.isNone then none else some (max (s.blocks : Rat) ((← s.least) * rate))
+    | none => if s.times.isNone then none else some (max (s.blocks : Rat) (s.part * rate))
     | some _ => return rate * (← since)
   firstWrong [
-    (if s.isOfFirst then "A.3.1/2" else "A.3.2/3", atMost (before.bind (·.least)) since),
-    (if before.isNone then "A.3.3/1" else "A.3.3/2", s.isOfBaseline || atMost (s.sliceRate.map fun (rate : Nat) => ((s.slices * rate : Nat) : Rat)) blocks),
+    (if s.isOfFirst then "A.3.1/2" else "A.3.2/3", atMost (before.bind (·.least s.part)) since),
+    (if before.isNone then "A.3.3/1" else "A.3.3/2", !s.hasSliceRate || atMost (s.sliceRate.map fun (rate : Nat) => ((s.slices * rate : Nat) : Rat)) blocks),
     (if before.isNone then first else later,
       !(s.isOfFirst || s.isOfHigh) || atMost (s.compression.map fun (least : Nat) => ((s.bytes * least : Nat) : Rat)) (blocks.map (384 * ·)))]
 
@@ -299,7 +301,7 @@ def Timed.wrongDistance (a b : Timed) : Option String :=
   let fields : Option Rat := do return (← a.tick) * ((← a.divisor) : Nat)
   firstWrong [
     ("E.2.1/226", !isAsked || atMost distance fields && atMost fields distance),
-    (if a.isOfFirst then "A.3.1/3" else "A.3.2/4", atMost a.least distance)]
+    (if a.isOfFirst then "A.3.1/3" else "A.3.2/4", atMost (a.least a.part) distance)]
 
 /-- Which field was the last one that was shown, behind a picture, where it is known: whether it was the lower one. At a fixed rate the two kinds come by turns (§D.2.3, units 41 to 53).
 [H.264: D.2.3/43, 44, 46, 48, 50, 52, 53] -/
@@ -454,6 +456,16 @@ def wrongHeader (l : Linked) (data : ByteArray) : Option Notation.State :=
     if left.signal = .on then none else some left
   else none
 
+/-- Where the planes of a picture are coded apart each one has a decoder, and a condition on the whole picture needs what all of them have counted. So before a unit, which can end the picture, each is
+told the bytes and the decisions of the others. [H.264: 7.4.2.10/2, 3; E.2.1/263] -/
+def sharing (l : Linked) (own : List Decoder) : List Decoder :=
+  if own.length < 2 then own else
+    let of (name : String) (d : Decoder) : Int := (l.number name d.own.own).getD 0
+    let others (name : String) (d : Decoder) : Int := (own.map (of name)).sum - of name d
+    own.map fun d =>
+      let tell (name from_ : String) (s : Notation.State) : Notation.State := (l.set name (others from_ d) s).getD s
+      { d with own.own := tell "Others_Bytes" "Vcl_Bytes" (tell "Others_Bins" "Bin_Count" d.own.own) }
+
 /-- Decode a stream and keep what each picture says: something made of the frames that are shown, each with its number; what was followed, in the order of the stream; why the first message that is
 wrong could not be read; and how the stream ended. -/
 def followingFrom {α : Type} (l : Linked) (all : List ByteArray) (first : List Decoder) (give : α → Int → Frame → α) (start : α) : α × Followed × Option (End Error) × End Error :=
@@ -465,11 +477,11 @@ def followingFrom {α : Type} (l : Linked) (all : List ByteArray) (first : List 
     if let (some left, .done) := (wrongHeader l data, end_) then (own, waiting, out, f, ended left) else
     if end_ matches .done then
       let before := (own.head?.map (·.begun)).getD 0
-      let (own, more, end_) := together (decodeUnit l data) own
+      let (own, more, end_) := together (decodeUnit l data) (sharing l own)
       let (waiting, out, f) := take waiting more out f
       (own, waiting, out, match own.head? with | some d => f.next l data d (d.begun != before) | none => f, end_)
     else (own, waiting, out, f, end_)
-  let (own, more, last) := together (finish l · end_) own
+  let (own, more, last) := together (finish l · end_) (sharing l own)
   let (_, out, f) := take waiting more out f
   let brokenOf (d : Decoder) : List Nat := let (low, items, _) := (l.array broken d.own.own).allNumbers; (List.range items.size).filter (fun i => items[i]? == some 1) |>.map (· - low)
   let f := { f with broken := (own.flatMap brokenOf).eraseDups }

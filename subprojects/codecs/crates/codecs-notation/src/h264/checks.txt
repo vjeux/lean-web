@@ -701,9 +701,11 @@ check E.2.2 39 vui_parameters behind low_delay_hrd_flag
   require( !nal_hrd_parameters_present_flag || time_offset_length == Length_Offset )
 
 # What a sequence promises of its pictures (E.2.1): how many bytes a picture has at most and how many bits a macroblock, how far a vector goes, and how many pictures overtake another one.
-# What is not there has a value all the same, and that is asked, too. Where planes are coded apart, each decoder has the bytes of one, and the first of these is not asked.
+# What is not there has a value all the same, and that is asked, too. Where planes are coded apart they are one picture all the same, and each decoder is told what the others have of it (`Codecs.H264.sharing`).
+given Others_Bytes 0
+given Others_Bins 0
 check E.2.1 262-263,267-268 process_8_7 first
-  require( max_bytes_per_pic_denom == 0 || separate_colour_plane_flag || Vcl_Bytes * 8 * max_bytes_per_pic_denom <= PicSizeInMbs * RawMbBits )
+  require( max_bytes_per_pic_denom == 0 || ( Vcl_Bytes + Others_Bytes ) * 8 * max_bytes_per_pic_denom <= PicSizeInMbs * RawMbBits )
 check E.2.1 260 process_8_4_2_2_1 behind refPicHeightEffective_L
   require( motion_vectors_over_pic_boundaries_flag || is_inside( xInt_L, xFrac_L ? 2 : 0, xFrac_L ? 3 : 0, PicWidthInSamples_L ) && is_inside( yInt_L, yFrac_L ? 2 : 0, yFrac_L ? 3 : 0, refPicHeightEffective_L ) )
 check E.2.1 260 process_8_4_2_2_2 behind refPicHeightEffective_C
@@ -758,7 +760,7 @@ defines E.2.1 290
     return count
   }
 
-# How many decisions the arithmetic code of a picture has for its bytes (7.4.2.10). Where its planes are coded apart, each decoder sees one of them, and it isn't asked.
+# How many decisions the arithmetic code of a picture has for its bytes (7.4.2.10), in all of its planes.
 given Unit_Bytes 0
 given Vcl_Bytes 0
 given Bin_Count 0
@@ -779,7 +781,7 @@ note 7.4.2.10 2 slice_data_partition_c_layer_rbsp first
 note 7.4.2.10 3 process_9_3_3_2 first
   Bin_Count++
 check 7.4.2.10 4 process_8_7 first
-  require( !entropy_coding_mode_flag || separate_colour_plane_flag || 96 * Bin_Count <= 1024 * Vcl_Bytes + 3 * RawMbBits * PicSizeInMbs )
+  require( !entropy_coding_mode_flag || 96 * ( Bin_Count + Others_Bins ) <= 1024 * ( Vcl_Bytes + Others_Bytes ) + 3 * RawMbBits * PicSizeInMbs )
 
 # A macroblock says for which of its blocks levels are coded, and then there are some that are not 0 (7.4.5).
 defines 7.4.5 94
@@ -856,6 +858,9 @@ check 9.2.3 19 residual_block_cavlc behind run_before
 check A.1 3,4 begin_picture first
   require( profile_idc == 66 || profile_idc == 77 || profile_idc == 88 || has_later_elements( ) )
   require( LevelOf( ) <= 62 && MaxFSOf[ LevelOf( ) ] > 0 )
+# In the first three profiles each level has ten times its number but 1b, which has that of 1.1 with a flag: 9 is the number of 1b in the others (A.3.2, unit 35).
+check A.3.1 47 begin_picture first
+  require( !is_of_first_profiles( ) || level_idc != 9 )
 defines A.2.1 5
   has_later_elements( ) {
     return profile_idc == 44 || profile_idc == 100 || profile_idc == 110 || profile_idc == 122 || profile_idc == 244
@@ -1196,8 +1201,8 @@ defines A.3.3 1-2
   slices_each_second( ) {
     return LevelOf( ) > 62 ? -1 : SliceRateOf[ LevelOf( ) ]
   }
-  is_without_slice_rate( ) {
-    return keeps_to_baseline( ) || keeps_to_extended( )
+  has_slice_rate( ) {
+    return keeps_to_main( ) || has_later_elements( )
   }
 defines A.3.3 24,26
   is_of_high_profiles( ) {

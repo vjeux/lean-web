@@ -2816,10 +2816,10 @@ The reference is ITU-T H.264, edition of June 2026. It may not be quoted here, s
 
 - **The reference**: a picture with CABAC has at most so many decisions as its bytes allow (§7.4.2.10, unit 4). A stream that has more does not conform, and nothing says what a decoder does with it.
 - **Here** ([h264-more-decisions-than-bytes](docs/spec-issues/h264-more-decisions-than-bytes.md)): it shows the pictures. Who holds a stream to its text is told of it.
-- **Why**: a stream of ITU's conformance suite has more in 8 of its 10 pictures, and the ITU says what these look like.
+- **Why**: a stream of ITU's conformance suite has more in 8 of its 10 pictures, and another one in 2 of 28. The ITU says what those of the first look like.
 - **Who does so**: FFmpeg 9.1 and the JM reference software 19.1, run on Jan 1 2027.
 - **Approval**: vjeux's rule of Jan 1 2027, 23:24 Paris, for what all agree on against the text; for streams the decoders take the place of the browsers, as the coordinator said with it.
-- **Tests**: `decoders_show_pictures_with_many_decisions`; the suite `codecs/h264` with the stream `HCAFR4_HHI_A`.
+- **Tests**: `decoders_show_pictures_with_many_decisions`; the suite `codecs/h264` with the streams `HCAFR4_HHI_A` and `PPH444P9_Mitsubishi_A`.
 
 ### A decoder does not ask how large a picture is that nobody spoke of (H.264 §E.2.1)
 

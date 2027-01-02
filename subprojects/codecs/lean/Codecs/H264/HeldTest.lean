@@ -38,6 +38,13 @@ def all_that_is_broken_is_said : Bool :=
   broken (stream "00") == [] && broken (stream "") == ["B.1.2/7"]
 #guard all_that_is_broken_is_said
 
+/-- spec 068 FR9: three planes that are coded apart are one picture, whose bytes count together, and its macroblock has the samples of one of them (H.264 §E.2.1, units 263 and 267). Each slice has 6 bytes:
+18 are more than the 16 that one sequence promises, and fewer than the 32 of the other. -/
+def planes_are_one_picture : Bool :=
+  let stream (most : String) := s!"0000000127f4001e93969e80{most}00000000128ce3c8000000125888128914e0000012588a128914e0000012588c128914e"
+  (asked (stream "411f5")).2 == some "E.2.1/262,263,267,268" && asked (stream "427d4") == (1, none)
+#guard planes_are_one_picture
+
 /-- spec 068 FR9: who begins at a point of recovery that promises an exact match has the pictures of who began at the start (H.264 §D.2.8, units 12 to 14). Here it stands before a picture that is
 made from the one before it, so nobody can keep that promise; without the promise the stream is good. -/
 def points_of_recovery_keep_their_promise : Bool :=

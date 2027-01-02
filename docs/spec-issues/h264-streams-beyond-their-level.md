@@ -4,7 +4,7 @@
 
 **What the text says.** A sequence says which profiles it keeps to and what its level is, and each has limits for what its macroblocks may need. Whoever makes a stream keeps to them, so that a decoder for that level always has enough time and room.
 
-**The problem.** 54 of the 244 streams of the ITU's conformance suite do not. In brackets is the most that a stream has, and what is allowed.
+**The problem.** 57 of the 244 streams of the ITU's conformance suite do not. In brackets is the most that a stream has, and what is allowed.
 
 | What | Streams |
 |---|---|
@@ -15,10 +15,12 @@
 | §A.3.3, unit 7: no pair of vectors for less than 8×8 samples | 7: `FREH10-2`, `Hi422FR12_SONY_A`, `Hi422FREXT18_SONY_A`, `Hi422FREXT19_SONY_A`, `PPH444P3_2008`, `PPH444P4_2008`, `PPH444P5_2008` |
 | §A.3.3, unit 8: samples that the vectors of an 8×8 block reach over, 576 at most | 13: `CVBS3_Sony_C` (1377), `CVFI2_SVA_C` (1040), `CVMA1_TOSHIBA_B` (588), `CVMANL1_TOSHIBA_B` (588), `CVMANL2_TOSHIBA_B` (588), `CVMAQP3_Sony_D` (1786), `CVMP_MOT_FLD_L30_B` (3240), `CVSE3_Sony_H` (1073), `CVSEFDFT3_Sony_E` (918), `cavlc_mot_fld0_full_B` (918), `cavlc_mot_frm0_full_B` (928), `cavlc_mot_mbaff0_full_B` (1260), `cavlc_mot_picaff0_full_B` (1200) |
 | §A.3.3, unit 28: macroblocks of a slice, a quarter of the largest picture | 4: `FREH10-1` (8160 of 2048), `FREH10-2` (8160 of 2048), `Hi422FREXT16_SONY_A` (4080 of 2048), `Hi422FREXT17_SONY_A` (8160 of 2048) |
-| §E.2.1, unit 263: bytes of a picture, where nobody spoke of them | 3: `CAPM3_Sony_D` (25180 of 19008), `CVPCMNL1_SVA_C` (106773 of 76032), `CVPCMNL2_SVA_C` (891029 of 691200) |
+| §E.2.1, unit 263: bytes of a picture, where nobody spoke of them | 7: `CAPM3_Sony_D` (25180 of 19008), `CVPCMNL1_SVA_C` (106773 of 76032), `CVPCMNL2_SVA_C` (891029 of 691200), `PPCV444I7_SejongUniv_A` (126363 of 22176), `PPH444I7_SejongUniv_A` (118035 of 22176), `PPH444P10_SejongUniv_A` (117933 of 22176), `PPH444P9_Mitsubishi_A` (998368 of 806400) |
 | §E.2.1, unit 270: bits of a macroblock, where nobody spoke of them | 3: `HPCAMOLQ_BRCM_B` (2726 of 2176), `HPCAQ2LQ_BRCM_B` (4564 of 3200), `HPCVMOLQ_BRCM_B` (2230 of 2176) |
 
-**How we know.** We measured it with the JM reference software 19.1, run on Jan 2 2027 with one line of output for each macroblock (its type, its vectors, its bits), and compared these numbers with the tables of the text. `Codecs.H264.brokenBy` says the same of every stream that it was asked about, 231 of the 244, and finds nothing of this kind in the others of these. 13 large ones took longer than it had.
+The four last ones have their three planes coded apart. Those are one picture, whose bytes count together, and its macroblocks are those of one plane and have no chroma (§6.2, unit 58; §6.3, unit 11; §7.4.3, unit 64), so that such a picture may have a third of the bytes of one whose planes are coded together.
+
+**How we know.** We measured it with the JM reference software 19.1, run on Jan 1 and 2 2027 with one line of output for each macroblock (its type, its vectors, its bits) and one for each picture (its bytes), and held these numbers to the tables of the text.
 
 **What decoders do.** FFmpeg 9.1 and the JM reference software 19.1, run on Jan 1 2027, show the pictures of all of them. No sample depends on a limit.
 

@@ -114,7 +114,7 @@ begin_filtering 06e9b909c7609567 0-4
 begin_for_contexts 040c3bf5aa3fb9ed 0-9
 begin_levels 44049634163ef3cd 0-18
 begin_macroblock b2b93bfad617a92a 0-13
-begin_picture 69385a5ffbf0fb84 0-60,62-344,346,348,351-486
+begin_picture 3828d8f693bba684 0-60,62-349,351,353,356-491
 begin_place e33b2858d080c5f2 0-15
 begin_quantization 204ac71b7b0609fb 0-4
 begin_slice 852a750129a86c51 0-200
@@ -352,7 +352,7 @@ process_8_3_4_4 d4ec925a5c094ecf 0-9,11-30
 process_8_3_4_5 8e15e9862d8a05b5 0-17
 process_8_3_5 a1a09074b46f9391 0,2,7-16
 process_8_4 baef006f202efb1b 0-54,56-104
-process_8_4_1 6c08a65123f6f9ee 0-88,90-101
+process_8_4_1 6c08a65123f6f9ee 0-101
 process_8_4_1_1 418d4843402b7af9 0-24
 process_8_4_1_2 40af9d133739d0f1 0-13
 process_8_4_1_2_1 8845e50775fb60c4 0-25,27-31,33-37,39-45,47-131,133,135-137,142-188,190-205,207-220
@@ -397,7 +397,7 @@ process_8_6_1_1 8be7550c9dd0b480 0-25
 process_8_6_1_2 c278f5b5bac4895f 0-64
 process_8_6_2_1 ab314f46ec3fba9f 0-21
 process_8_6_2_2 8c3df025e561d4a3 0-60
-process_8_7 1aa48ef0df1eebcc 0-12,14-297
+process_8_7 72552e2179f907d0 0-293
 process_8_7_1 f3ca82e82ea6bf03 0-56
 process_8_7_2 e05ee87b232a6a5b 0-38
 process_8_7_2_1 52d5a9feb8f37cdd 0-33,36-42,44-111
