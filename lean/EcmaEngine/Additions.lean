@@ -128,17 +128,20 @@ theorem createObject_keeps {fs : List (Name × Value M)} {x : Ref × M.Store} (h
 
 /-! ## Every primitive -/
 
-/-- What has a result of its own: nothing new, something new, or what the implementation says. -/
+/-- What has a result of its own: nothing new, something new, or what the implementation says. Each lemma is tried only where the evaluation has the form for it: with all of them tried everywhere, Lean
+unfolds a primitive whole for each that does not fit, and this module takes stock Lean 157 s of a processor instead of 21 (spec 003 FR17). -/
 syntax "adds" (" using " term)? : tactic
 macro_rules
   | `(tactic| adds) => `(tactic| adds using Grows.refl _)
   | `(tactic| adds using $a) => `(tactic| repeat' first
-    | exact Grows.refl _ | exact Grows.refl _ | exact newList_adds | exact extended_adds | exact newSharedDataBlock_adds | exact newBlock_adds
-    | exact (Since.alloc (Grows.refl _) ‹_›).keeps | exact (Since.alloc (Grows.refl _) rfl).keeps
-    | exact ((Since.alloc (Grows.refl _) ‹_›).setField _ _).keeps | exact ((Since.alloc (Grows.refl _) rfl).setField _ _).keeps
-    | exact (createObject_keeps ‹_›).keeps | exact (createObject_keeps rfl).keeps
-    | exact $a _ _ _ _ _ ‹_›
-    | split | unfold_eval)
+    | (at_result; first
+        | exact Grows.refl _
+        | exact (Since.alloc (Grows.refl _) ‹_›).keeps | exact (Since.alloc (Grows.refl _) rfl).keeps
+        | exact ((Since.alloc (Grows.refl _) ‹_›).setField _ _).keeps | exact ((Since.alloc (Grows.refl _) rfl).setField _ _).keeps
+        | exact (createObject_keeps ‹_›).keeps | exact (createObject_keeps rfl).keeps
+        | exact $a _ _ _ _ _ ‹_›)
+    | with_reducible exact newList_adds | with_reducible exact extended_adds | with_reducible exact newSharedDataBlock_adds | with_reducible exact newBlock_adds
+    | (at_question; split) | unfold_eval)
 
 theorem lookUp_adds {E : Env M} {is : Value M → Bool} : ∀ rows, Adds σ (Prim.lookUp E is σ rows)
   | [] => Grows.refl _
