@@ -137,6 +137,149 @@
     text {"right":false}
 
 # Colors with names: what their numbers say. X, Y and Z are 1 at 8000h, and L* is 100 at FF00h.
+6.5.11/1
+  {"icc":{"version":"02400000","class":"nmcl","connection":"XYZ ","tags":{"ncl2":"'ncl2' 00*4 00*4 00000002 00000003 00*64 'red' 00*29 4000*3 ffff 0000*2 'blue' 00*28 8000*3 0000*2 ffff"}}}
+    text {"named":{"red":[5000,5000,5000],"blue":[10000,10000,10000]}}
+  {"icc":{"version":"02400000","class":"nmcl","connection":"XYZ ","tags":{"ncl2":"'ncl2' 00*4 00*4 00000001 00000000 00*64 'red' 00*29 4000*3"}}}
+    text {"named":{"red":[5000,5000,5000]}}
+  {"icc":{"version":"02400000","class":"nmcl","connection":"XYZ ","tags":{"ncl2":"'ncl2' 00*4 00*4 00000003 00000000 00*64 'red' 00*29 4000*3 'red' 00*29 4000*3"}}}
+    text {"right":false}
+6.5.11/14
+  {"icc":{"version":"02400000","class":"nmcl","connection":"XYZ ","tags":{"ncl2":"'ncl2' 00*4 00*4 00000002 00000003 00*64 'red' 00*29 4000*3 ffff 0000*2 'blue' 00*28 8000*3 0000*2 ffff"}}}
+    text {"named":{"red":[5000,5000,5000],"blue":[10000,10000,10000]}}
+  {"icc":{"version":"02400000","class":"nmcl","connection":"XYZ ","tags":{"ncl2":"'ncl2' 00*4 00*4 00000001 00000000 00*64 'red' 00*29 4000*3"}}}
+    text {"named":{"red":[5000,5000,5000]}}
+  {"icc":{"version":"02400000","class":"nmcl","connection":"XYZ ","tags":{"ncl2":"'ncl2' 00*4 00*4 00000003 00000000 00*64 'red' 00*29 4000*3 'red' 00*29 4000*3"}}}
+    text {"right":false}
+6.5.11/15
+  {"icc":{"version":"02400000","class":"nmcl","connection":"XYZ ","tags":{"ncl2":"'ncl2' 00*4 00*4 00000002 00000003 00*64 'red' 00*29 4000*3 ffff 0000*2 'blue' 00*28 8000*3 0000*2 ffff"}}}
+    text {"named":{"red":[5000,5000,5000],"blue":[10000,10000,10000]}}
+  {"icc":{"version":"02400000","class":"nmcl","connection":"XYZ ","tags":{"ncl2":"'ncl2' 00*4 00*4 00000001 00000000 00*64 'red' 00*29 4000*3"}}}
+    text {"named":{"red":[5000,5000,5000]}}
+  {"icc":{"version":"02400000","class":"nmcl","connection":"XYZ ","tags":{"ncl2":"'ncl2' 00*4 00*4 00000003 00000000 00*64 'red' 00*29 4000*3 'red' 00*29 4000*3"}}}
+    text {"right":false}
+6.5.11/2
+  {"icc":{"version":"02400000","class":"nmcl","connection":"XYZ ","tags":{"ncl2":"'ncl2' 00*4 00*4 00000002 00000003 00*64 'red' 00*29 4000*3 ffff 0000*2 'blue' 00*28 8000*3 0000 3333 ffff"}}}
+    text {"devices":{"red":[10000,0,0],"blue":[0,2000,10000]}}
+  {"icc":{"version":"02400000","class":"nmcl","connection":"XYZ ","tags":{"ncl2":"'ncl2' 00*4 00*4 00000001 00000000 00*64 'red' 00*29 4000*3"}}}
+    text {"devices":{"red":[]}}
+6.5.11/4
+  {"icc":{"version":"02400000","class":"nmcl","connection":"XYZ ","tags":{"ncl2":"'ncl2' 00*4 00*4 00000002 00000003 00*64 'red' 00*29 4000*3 ffff 0000*2 'blue' 00*28 8000*3 0000 3333 ffff"}}}
+    text {"devices":{"red":[10000,0,0],"blue":[0,2000,10000]}}
+  {"icc":{"version":"02400000","class":"nmcl","connection":"XYZ ","tags":{"ncl2":"'ncl2' 00*4 00*4 00000001 00000000 00*64 'red' 00*29 4000*3"}}}
+    text {"devices":{"red":[]}}
+6.5.11/6
+  {"icc":{"version":"02400000","class":"nmcl","connection":"XYZ ","tags":{"ncl2":"'ncl2' 00*4 00*4 00000002 00000003 00*64 'red' 00*29 4000*3 ffff 0000*2 'blue' 00*28 8000*3 0000 3333 ffff"}}}
+    text {"devices":{"red":[10000,0,0],"blue":[0,2000,10000]}}
+  {"icc":{"version":"02400000","class":"nmcl","connection":"XYZ ","tags":{"ncl2":"'ncl2' 00*4 00*4 00000001 00000000 00*64 'red' 00*29 4000*3"}}}
+    text {"devices":{"red":[]}}
+6.5.11/25
+  {"icc":{"version":"02400000","class":"nmcl","connection":"XYZ ","tags":{"ncl2":"'ncl2' 00*4 00*4 00000002 00000003 00*64 'red' 00*29 4000*3 ffff 0000*2 'blue' 00*28 8000*3 0000 3333 ffff"}}}
+    text {"devices":{"red":[10000,0,0],"blue":[0,2000,10000]}}
+  {"icc":{"version":"02400000","class":"nmcl","connection":"XYZ ","tags":{"ncl2":"'ncl2' 00*4 00*4 00000001 00000000 00*64 'red' 00*29 4000*3"}}}
+    text {"devices":{"red":[]}}
+6.5.11/26
+  {"icc":{"version":"02400000","class":"nmcl","connection":"XYZ ","tags":{"ncl2":"'ncl2' 00*4 00*4 00000002 00000003 00*64 'red' 00*29 4000*3 ffff 0000*2 'blue' 00*28 8000*3 0000 3333 ffff"}}}
+    text {"devices":{"red":[10000,0,0],"blue":[0,2000,10000]}}
+  {"icc":{"version":"02400000","class":"nmcl","connection":"XYZ ","tags":{"ncl2":"'ncl2' 00*4 00*4 00000001 00000000 00*64 'red' 00*29 4000*3"}}}
+    text {"devices":{"red":[]}}
+6.5.11/27
+  {"icc":{"version":"02400000","class":"nmcl","connection":"XYZ ","tags":{"ncl2":"'ncl2' 00*4 00*4 00000002 00000003 00*64 'red' 00*29 4000*3 ffff 0000*2 'blue' 00*28 8000*3 0000 3333 ffff"}}}
+    text {"devices":{"red":[10000,0,0],"blue":[0,2000,10000]}}
+  {"icc":{"version":"02400000","class":"nmcl","connection":"XYZ ","tags":{"ncl2":"'ncl2' 00*4 00*4 00000001 00000000 00*64 'red' 00*29 4000*3"}}}
+    text {"devices":{"red":[]}}
+6.5.11/28
+  {"icc":{"version":"02400000","class":"nmcl","connection":"XYZ ","tags":{"ncl2":"'ncl2' 00*4 00*4 00000002 00000003 00*64 'red' 00*29 4000*3 ffff 0000*2 'blue' 00*28 8000*3 0000 3333 ffff"}}}
+    text {"devices":{"red":[10000,0,0],"blue":[0,2000,10000]}}
+  {"icc":{"version":"02400000","class":"nmcl","connection":"XYZ ","tags":{"ncl2":"'ncl2' 00*4 00*4 00000001 00000000 00*64 'red' 00*29 4000*3"}}}
+    text {"devices":{"red":[]}}
+6.5.11/7
+  {"icc":{"version":"02400000","class":"nmcl","connection":"Lab ","tags":{"ncl2":"'ncl2' 00*4 00*4 00000001 00000000 00*64 'red' 00*29 ff00 8000*2"}}}
+    text {"named":{"red":[9642,10000,8249]}}
+  {"icc":{"version":"02400000","class":"nmcl","connection":"XYZ ","tags":{"ncl2":"'ncl2' 00*4 00*4 00000001 00000000 00*64 'red' 00*29 4000*3"}}}
+    text {"named":{"red":[5000,5000,5000]}}
+6.5.11/8
+  {"icc":{"version":"02400000","class":"nmcl","connection":"Lab ","tags":{"ncl2":"'ncl2' 00*4 00*4 00000001 00000000 00*64 'red' 00*29 ff00 8000*2"}}}
+    text {"named":{"red":[9642,10000,8249]}}
+  {"icc":{"version":"02400000","class":"nmcl","connection":"XYZ ","tags":{"ncl2":"'ncl2' 00*4 00*4 00000001 00000000 00*64 'red' 00*29 4000*3"}}}
+    text {"named":{"red":[5000,5000,5000]}}
+6.5.11/24
+  {"icc":{"version":"02400000","class":"nmcl","connection":"Lab ","tags":{"ncl2":"'ncl2' 00*4 00*4 00000001 00000000 00*64 'red' 00*29 ff00 8000*2"}}}
+    text {"named":{"red":[9642,10000,8249]}}
+  {"icc":{"version":"02400000","class":"nmcl","connection":"XYZ ","tags":{"ncl2":"'ncl2' 00*4 00*4 00000001 00000000 00*64 'red' 00*29 4000*3"}}}
+    text {"named":{"red":[5000,5000,5000]}}
+
+# The names of colors end with a zero inside of their 32 bytes.
+6.5.11/9
+  {"icc":{"version":"02400000","class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 00*32 00*32 41*31 00 4000*3 8000*3"}}}
+    text {"right":true}
+  {"icc":{"version":"02400000","class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 00*32 00*32 41*32 4000*3 8000*3"}}}
+    text {"right":false}
+  {"icc":{"version":"02400000","class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 00*32 00*32 72 e9 64 00*29 4000*3 8000*3"}}}
+    text {"right":false}
+6.5.11/20
+  {"icc":{"version":"02400000","class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 00*32 00*32 41*31 00 4000*3 8000*3"}}}
+    text {"right":true}
+  {"icc":{"version":"02400000","class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 00*32 00*32 41*32 4000*3 8000*3"}}}
+    text {"right":false}
+  {"icc":{"version":"02400000","class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 00*32 00*32 72 e9 64 00*29 4000*3 8000*3"}}}
+    text {"right":false}
+  {"icc":{"version":"02400000","class":"nmcl","connection":"XYZ ","tags":{"ncl2":"'ncl2' 00*8 00000001 00000000 00*32 00*32 'blue' 00 'x' 00*26 4000*3"}}}
+    text {"named":{"blue":[5000,5000,5000]}}
+  {"icc":{"version":"02400000","class":"nmcl","connection":"XYZ ","tags":{"ncl2":"'ncl2' 00*8 00000001 00000000 00*32 00*32 'red' 00*29 4000*3"}}}
+    text {"named":{"red":[5000,5000,5000]}}
+6.5.11/21
+  {"icc":{"version":"02400000","class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 00*32 00*32 41*31 00 4000*3 8000*3"}}}
+    text {"right":true}
+  {"icc":{"version":"02400000","class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 00*32 00*32 41*32 4000*3 8000*3"}}}
+    text {"right":false}
+  {"icc":{"version":"02400000","class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 00*32 00*32 72 e9 64 00*29 4000*3 8000*3"}}}
+    text {"right":false}
+6.5.11/16
+  {"icc":{"version":"02400000","class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 'ICC ' 00*28 00*32 'red' 00*29 4000*3 8000*3"}}}
+    text {"right":true}
+  {"icc":{"version":"02400000","class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 41*32 00*32 'red' 00*29 4000*3 8000*3"}}}
+    text {"right":false}
+  {"icc":{"version":"02400000","class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 c9 00*31 00*32 'red' 00*29 4000*3 8000*3"}}}
+    text {"right":false}
+  {"icc":{"version":"02400000","class":"nmcl","connection":"XYZ ","tags":{"ncl2":"'ncl2' 00*8 00000001 00000000 'ICC ' 00*28 00*32 'red' 00*29 4000*3"}}}
+    text {"named":{"ICC red":[5000,5000,5000]}}
+  {"icc":{"version":"02400000","class":"nmcl","connection":"XYZ ","tags":{"ncl2":"'ncl2' 00*8 00000001 00000000 'A' 00 'B' 00*29 00*32 'red' 00*29 4000*3"}}}
+    text {"named":{"Ared":[5000,5000,5000]}}
+6.5.11/17
+  {"icc":{"version":"02400000","class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 'ICC ' 00*28 00*32 'red' 00*29 4000*3 8000*3"}}}
+    text {"right":true}
+  {"icc":{"version":"02400000","class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 41*32 00*32 'red' 00*29 4000*3 8000*3"}}}
+    text {"right":false}
+  {"icc":{"version":"02400000","class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 c9 00*31 00*32 'red' 00*29 4000*3 8000*3"}}}
+    text {"right":false}
+6.5.11/18
+  {"icc":{"version":"02400000","class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 00*32 ' C' 00*30 'red' 00*29 4000*3 8000*3"}}}
+    text {"right":true}
+  {"icc":{"version":"02400000","class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 00*32 41*32 'red' 00*29 4000*3 8000*3"}}}
+    text {"right":false}
+  {"icc":{"version":"02400000","class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 00*32 c9 00*31 'red' 00*29 4000*3 8000*3"}}}
+    text {"right":false}
+  {"icc":{"version":"02400000","class":"nmcl","connection":"XYZ ","tags":{"ncl2":"'ncl2' 00*8 00000001 00000000 00*32 ' C' 00*30 'red' 00*29 4000*3"}}}
+    text {"named":{"red C":[5000,5000,5000]}}
+  {"icc":{"version":"02400000","class":"nmcl","connection":"XYZ ","tags":{"ncl2":"'ncl2' 00*8 00000001 00000000 'ICC ' 00*28 ' C' 00*30 'red' 00*29 4000*3"}}}
+    text {"named":{"ICC red C":[5000,5000,5000]}}
+6.5.11/19
+  {"icc":{"version":"02400000","class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 00*32 ' C' 00*30 'red' 00*29 4000*3 8000*3"}}}
+    text {"right":true}
+  {"icc":{"version":"02400000","class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 00*32 41*32 'red' 00*29 4000*3 8000*3"}}}
+    text {"right":false}
+  {"icc":{"version":"02400000","class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 00*32 c9 00*31 'red' 00*29 4000*3 8000*3"}}}
+    text {"right":false}
+
+# L* ends at 100, which is FF00h in 16 bits.
+A.1/61
+  {"icc":{"version":"02400000","space":"GRAY","connection":"Lab ","tags":{"B2A0":"'mft2' 00*4 03 01 02 00 s1 00*12 s1 00*12 s1 0002 0002 0000ffff*3 0000*4 ffff*4 0000ffff*1"}},"from":true,"colors":[[9642,10000,8249]]}
+    text {"colors":[[9961]]}
+  {"icc":{"version":"02400000","space":"GRAY","connection":"Lab ","tags":{"B2A0":"'mft2' 00*4 03 01 02 00 s1 00*12 s1 00*12 s1 0002 0002 0000ffff*3 0000*4 ffff*4 0000ffff*1"}},"from":true,"colors":[[12000,12000,12000]]}
+    text {"colors":[[9961]]}
+  {"icc":{"version":"02400000","space":"GRAY","connection":"Lab ","tags":{"B2A0":"'mft2' 00*4 03 01 02 00 s1 00*12 s1 00*12 s1 0002 0002 0000ffff*3 0000*4 ffff*4 0000ffff*1"}},"from":true,"colors":[[0,0,0]]}
+    text {"colors":[[0]]}
 6.5.11/3
   {"icc":{"version":"02400000","class":"nmcl","connection":"Lab ","tags":{"ncl2":"'ncl2' 00*4 00*4 00000001 00000000 00*64 'red' 00*29 ff00 8000*2"}}}
     text {"named":{"red":[9642,10000,8249]}}
@@ -175,63 +318,3 @@
     text {"named":{"red":[5000,5000,5000]}}
   {"icc":{"version":"02400000","class":"nmcl","connection":"XYZ ","tags":{"ncl2":"'ncl2' 00*4 00*4 00000002 00000003 00*64 'red' 00*29 4000*3 ffff 0000*2 'blue' 00*28 8000*3 0000*2 ffff"}}}
     text {"named":{"red":[5000,5000,5000],"blue":[10000,10000,10000]}}
-
-# The names of colors end with a zero inside of their 32 bytes.
-6.5.11/9
-  {"icc":{"version":"02400000","class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 00*32 00*32 41*31 00 4000*3 8000*3"}}}
-    text {"right":true}
-  {"icc":{"version":"02400000","class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 00*32 00*32 41*32 4000*3 8000*3"}}}
-    text {"right":false}
-  {"icc":{"version":"02400000","class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 00*32 00*32 72 e9 64 00*29 4000*3 8000*3"}}}
-    text {"right":false}
-6.5.11/20
-  {"icc":{"version":"02400000","class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 00*32 00*32 41*31 00 4000*3 8000*3"}}}
-    text {"right":true}
-  {"icc":{"version":"02400000","class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 00*32 00*32 41*32 4000*3 8000*3"}}}
-    text {"right":false}
-  {"icc":{"version":"02400000","class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 00*32 00*32 72 e9 64 00*29 4000*3 8000*3"}}}
-    text {"right":false}
-6.5.11/21
-  {"icc":{"version":"02400000","class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 00*32 00*32 41*31 00 4000*3 8000*3"}}}
-    text {"right":true}
-  {"icc":{"version":"02400000","class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 00*32 00*32 41*32 4000*3 8000*3"}}}
-    text {"right":false}
-  {"icc":{"version":"02400000","class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 00*32 00*32 72 e9 64 00*29 4000*3 8000*3"}}}
-    text {"right":false}
-6.5.11/16
-  {"icc":{"version":"02400000","class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 'ICC ' 00*28 00*32 'red' 00*29 4000*3 8000*3"}}}
-    text {"right":true}
-  {"icc":{"version":"02400000","class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 41*32 00*32 'red' 00*29 4000*3 8000*3"}}}
-    text {"right":false}
-  {"icc":{"version":"02400000","class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 c9 00*31 00*32 'red' 00*29 4000*3 8000*3"}}}
-    text {"right":false}
-6.5.11/17
-  {"icc":{"version":"02400000","class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 'ICC ' 00*28 00*32 'red' 00*29 4000*3 8000*3"}}}
-    text {"right":true}
-  {"icc":{"version":"02400000","class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 41*32 00*32 'red' 00*29 4000*3 8000*3"}}}
-    text {"right":false}
-  {"icc":{"version":"02400000","class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 c9 00*31 00*32 'red' 00*29 4000*3 8000*3"}}}
-    text {"right":false}
-6.5.11/18
-  {"icc":{"version":"02400000","class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 00*32 ' C' 00*30 'red' 00*29 4000*3 8000*3"}}}
-    text {"right":true}
-  {"icc":{"version":"02400000","class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 00*32 41*32 'red' 00*29 4000*3 8000*3"}}}
-    text {"right":false}
-  {"icc":{"version":"02400000","class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 00*32 c9 00*31 'red' 00*29 4000*3 8000*3"}}}
-    text {"right":false}
-6.5.11/19
-  {"icc":{"version":"02400000","class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 00*32 ' C' 00*30 'red' 00*29 4000*3 8000*3"}}}
-    text {"right":true}
-  {"icc":{"version":"02400000","class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 00*32 41*32 'red' 00*29 4000*3 8000*3"}}}
-    text {"right":false}
-  {"icc":{"version":"02400000","class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 00*32 c9 00*31 'red' 00*29 4000*3 8000*3"}}}
-    text {"right":false}
-
-# L* ends at 100, which is FF00h in 16 bits.
-A.1/61
-  {"icc":{"version":"02400000","space":"GRAY","connection":"Lab ","tags":{"B2A0":"'mft2' 00*4 03 01 02 00 s1 00*12 s1 00*12 s1 0002 0002 0000ffff*3 0000*4 ffff*4 0000ffff*1"}},"from":true,"colors":[[9642,10000,8249]]}
-    text {"colors":[[9961]]}
-  {"icc":{"version":"02400000","space":"GRAY","connection":"Lab ","tags":{"B2A0":"'mft2' 00*4 03 01 02 00 s1 00*12 s1 00*12 s1 0002 0002 0000ffff*3 0000*4 ffff*4 0000ffff*1"}},"from":true,"colors":[[12000,12000,12000]]}
-    text {"colors":[[9961]]}
-  {"icc":{"version":"02400000","space":"GRAY","connection":"Lab ","tags":{"B2A0":"'mft2' 00*4 03 01 02 00 s1 00*12 s1 00*12 s1 0002 0002 0000ffff*3 0000*4 ffff*4 0000ffff*1"}},"from":true,"colors":[[0,0,0]]}
-    text {"colors":[[0]]}
