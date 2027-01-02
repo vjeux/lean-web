@@ -102,3 +102,5 @@ print('b');
 <!DOCTYPE html><svg id=s><g id=g name=n></g></svg><math id=m><mi id=i></mi></math><script>print(s.nodeName, g.nodeName, typeof n, m.nodeName, 'i' in window); const e = document.createElementNS('urn:a', 'e'); e.setAttribute('id', 'own'); document.body.append(e); print(own === e)</script>
 == names that several elements have, and names of frames
 <!DOCTYPE html><img name=a id=b><form name=a></form><b id=a></b><script>print(a.length, Object.prototype.toString.call(a), a[2].nodeName, b.nodeName, a === a); const proto = Object.getPrototypeOf(Window.prototype); print(Object.prototype.toString.call(proto), 'a' in proto, Object.keys(window).includes('a'), window.hasOwnProperty('a')); window.b = 1; print(b); delete window.b; print(b.nodeName); try { 'use strict'; missing } catch (e) { print(e.name) }</script>
+== a template with nothing in it
+<!DOCTYPE html><p>a</p><template></template><script>print(document.querySelector("template").innerHTML.length)</script><template id=t></template>

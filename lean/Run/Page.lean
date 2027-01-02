@@ -76,18 +76,23 @@ def takeTheAnswer : Alg := operation n%"Page.TakeTheAnswer" [n%"url", n%"answer"
 
 /-- The document of the window gets the address of the page, whose base URL is that of all its scripts (HTML §7.2.2.6), and a task has its text parsed. “User agents must decode” the bytes of a page by the rules of HTML §13.2.3.2; here they come as text. -/
 def openAPage : Alg := operation n%"Page.Open" [n%"context", n%"address", n%"html"] [
-  .let_ 1 n%"global" (.field (.prim .component [var n%"context", .lit (.enum n%"Realm")]) n%"GlobalObject"),
-  .let_ 2 n%"document" (.field (var n%"global") n%"associated Document"),
-  .set 3 (.field (var n%"document") n%"URL") (.call n%"URLParser" [var n%"address"]),
-  .set 0x0301 (.field (.field (.field (var n%"global") n%"Realm") n%"HostDefined") n%"API base URL") (steps [] [n%"document"] [.return_ 1 (.call n%"DocumentBaseURL" [var n%"document"])]),
-  .set 4 (.field (var n%"document") n%"current document readiness") (text u%"loading"),
-  .perform 5 (.call n%"QueueAGlobalTask" [source n%"networking task source", var n%"global",
+  .act 1 .pushContext [var n%"context"],
+  .let_ 2 n%"global" (.field realm n%"GlobalObject"),
+  .let_ 3 n%"document" (.field (var n%"global") n%"associated Document"),
+  .set 4 (.field (var n%"document") n%"URL") (.call n%"URLParser" [var n%"address"]),
+  .set 5 (.field (.field (.field (var n%"global") n%"Realm") n%"HostDefined") n%"API base URL") (steps [] [n%"document"] [.return_ 1 (.call n%"DocumentBaseURL" [var n%"document"])]),
+  .set 6 (.field (var n%"document") n%"current document readiness") (text u%"loading"),
+  .perform 7 (.call n%"QueueAGlobalTask" [source n%"networking task source", var n%"global",
     steps [] [n%"document", n%"html"] [.perform 1 (.call n%"ParseHTMLFromAString" [var n%"document", var n%"html"]), .return_ 2 unused]]),
-  .return_ 6 unused]
+  .act 8 .removeContext [var n%"context"],
+  .return_ 9 unused]
 
-/-- The tree of the page as text, by HTML's own serialization (§13.3). -/
+/-- The tree of the page as text, by HTML's own serialization (§13.3), in the realm of the page: the contents of a `template` are made when somebody asks for them first, and that can be here. -/
 def theTreeOfThePage : Alg := operation n%"Page.TheTree" [n%"context"] [
-  .return_ 1 (.call n%"HTMLFragmentSerializationAlgorithm" [.field (.field (.prim .component [var n%"context", .lit (.enum n%"Realm")]) n%"GlobalObject") n%"associated Document", no, .list []])]
+  .act 1 .pushContext [var n%"context"],
+  .let_ 2 n%"tree" (.call n%"HTMLFragmentSerializationAlgorithm" [.field (.field realm n%"GlobalObject") n%"associated Document", no, .list []]),
+  .act 3 .removeContext [var n%"context"],
+  .return_ 4 (var n%"tree")]
 
 /-- `print(…)`: a line with the Strings of its arguments, and a space between two. -/
 def printAll : Alg := { Host.Test.function n%"Page.print" [n%"all"] [
