@@ -928,3 +928,31 @@ macros.fls_yJma4E9orknX/1
     text {"verdict":"ok"}
   {"edition":"2024","check":"#[m::sizes] mod a; fn f(x: I7) {}","with":["m"],"files":{"a.rs":"pub struct S;"}}
     text {"error":"names.scopes.intro"}
+
+# The form of an attribute that invokes a macro, and what has to define one, written from the sentences before their Lean.
+
+macros.fls_rzn48xylk4yj/1
+  {"edition":"2024","check":"#[m::keep] struct S; #[m::keep(a)] struct R; #[m::keep[]] struct T;","with":["m"]}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"#[m::keep = 1] struct S;","with":["m"]}
+    text {"error":"macros.fls_rzn48xylk4yj"}
+
+macros.fls_H5ipqqlH3pJh/1
+  {"edition":"2024","check":"#[derive(m::Adds)] enum E { #[help] A { #[help] a: u8 } }","with":["m"]}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"#[derive(m::Adds)] enum E { #[help] A { #[inert] a: u8 } }","with":["m"]}
+    text {"error":"attributes.kind"}
+
+macros.fls_eb8jxl70wmeh/1
+  {"edition":"2024","check":"extern crate proc_macro; pub fn m(x: proc_macro::TokenStream, y: proc_macro::TokenStream) -> proc_macro::TokenStream { y } #[m] struct S;","crate type":"proc-macro"}
+    text {"error":["macros.fls_eb8jxl70wmeh","attributes.kind"]}
+  {"edition":"2024","check":"#[m::keep] struct S;","with":["m"]}
+    text {"verdict":"ok"}
+
+macros.fls_pcce9gmjpxba/1
+  {"edition":"2024","check":"extern crate proc_macro; #[proc_macro_derive(D)] pub fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }"}
+    text {"error":["macro.proc.def","macros.fls_pcce9gmjpxba"]}
+  {"edition":"2024","check":"extern crate proc_macro; #[proc_macro_attribute] pub fn m(x: proc_macro::TokenStream, y: proc_macro::TokenStream) -> proc_macro::TokenStream { y }"}
+    text {"error":["macro.proc.def","macros.fls_pcce9gmjpxba"]}
+  {"edition":"2024","check":"extern crate proc_macro; #[proc_macro_derive(D)] pub fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }","crate type":"proc-macro"}
+    text {"verdict":"ok"}
