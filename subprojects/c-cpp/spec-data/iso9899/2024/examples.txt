@@ -688,6 +688,31 @@ G.5.3.p2/3
     text {"ends":["exits 1"]}
   {"files":{"main.c":"#include <complex.h>\nint main(void) { double _Imaginary y = 2 * I; double _Complex a = y - (3 + 4 * I); return (creal(a) == -3) + 2 * (cimag(a) == -2); }\n"},"units":["main.c"],"runs":3,"whole":true}
     text {"ends":["exits 3"]}
+7.23.6.2.p8/32
+  {"files":{"main.c":"#include <stdio.h>\n#include <stdlib.h>\nint main(void) { char s[60]; long double x = 0x1.fffffffffffffffep+0L; snprintf(s, sizeof s, \"%.0La\", x); char *end; long double y = strtold(s, &end); return *end == 0 && s[0] == '0' && s[1] == 'x' && s[3] == 'p' ? (int)y : 7; }\n"},"units":["main.c"],"runs":5}
+    text {"ends":["exits 2"]}
+  {"files":{"main.c":"#include <stdio.h>\n#include <stdlib.h>\nint main(void) { char s[60]; long double x = 0x1.fffffffffffffffep+0L; snprintf(s, sizeof s, \"%.1La\", x); char *end; long double y = strtold(s, &end); return *end == 0 && s[3] == '.' && s[5] == 'p' ? (int)y : 7; }\n"},"units":["main.c"],"runs":5}
+    text {"ends":["exits 2"]}
+  {"files":{"main.c":"#include <stdio.h>\n#include <stdlib.h>\nint main(void) { char s[60]; double x = 0x1.fffffffffffffp+0; snprintf(s, sizeof s, \"%.0a\", x); char *end; double y = strtod(s, &end); return *end == 0 && s[3] == 'p' ? (int)y : 7; }\n"},"units":["main.c"],"runs":5}
+    text {"ends":["exits 2"]}
+  {"files":{"main.c":"#include <stdio.h>\n#include <stdlib.h>\nint main(void) { char s[60]; snprintf(s, sizeof s, \"%.3a\", 1.0); char *end; double y = strtod(s, &end); return *end == 0 && s[3] == '.' && s[7] == 'p' ? (int)y : 7; }\n"},"units":["main.c"],"runs":5}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <stdio.h>\n#include <stdlib.h>\nint main(void) { char s[60]; snprintf(s, sizeof s, \"%a\", 5e-324); char *end; double y = strtod(s, &end); return *end == 0 && y == 5e-324 && (s[3] == '.' || s[3] == 'p'); }\n"},"units":["main.c"],"runs":20}
+    text {"ends":["exits 1"]}
+7.31.2.2.p8/32
+  {"files":{"main.c":"#include <stdio.h>\n#include <wchar.h>\nint main(void) { wchar_t s[60]; long double x = 0x1.fffffffffffffffep+0L; swprintf(s, 60, L\"%.0La\", x); wchar_t *end; long double y = wcstold(s, &end); return *end == 0 && s[3] == L'p' ? (int)y : 7; }\n"},"units":["main.c"],"runs":5}
+    text {"ends":["exits 2"]}
+  {"files":{"main.c":"#include <stdio.h>\n#include <wchar.h>\nint main(void) { wchar_t s[60]; swprintf(s, 60, L\"%.2a\", 1.0); wchar_t *end; double y = wcstod(s, &end); return *end == 0 && s[3] == L'.' && s[6] == L'p' ? (int)y : 7; }\n"},"units":["main.c"],"runs":5}
+    text {"ends":["exits 1"]}
+7.31.2.2.p8/45
+  {"files":{"main.c":"#include <wchar.h>\nint main(void) { wchar_t s[4]; int n = swprintf(s, 4, L\"%c\", 65 + 256); return n == 1 && s[0] == (wchar_t)btowc(65 + 256); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <wchar.h>\nint main(void) { wchar_t s[4]; int n = swprintf(s, 4, L\"%c\", -1); return n == 1 && s[0] == (wchar_t)btowc(-1); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 1"]}
+  {"files":{"main.c":"#include <wchar.h>\nint main(void) { wchar_t s[4]; int n = swprintf(s, 4, L\"%c\", -1); return s[0] == 255; }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 0"]}
+  {"files":{"main.c":"#include <errno.h>\n#include <stdio.h>\n#include <wchar.h>\nint main(void) { errno = 0; int n = fwprintf(stdout, L\"%c\", -1); return (n < 0) + 2 * (errno == EILSEQ) + 4 * (ferror(stdout) != 0); }\n"},"units":["main.c"],"runs":3}
+    text {"ends":["exits 7"]}
 7.18.1.p1/1
   {"files":{"main.c":"#include <stdbit.h>\nint main(void) { return stdc_count_ones_uc(3); }\n"},"units":["main.c"],"runs":3}
     text {"ends":["exits 2"]}
