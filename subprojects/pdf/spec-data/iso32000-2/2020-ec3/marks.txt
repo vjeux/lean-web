@@ -2612,6 +2612,7 @@ Figure_85 Pdf.Fdf.read
 12.8.1/29 83656dab Pdf.Signature.references
 12.8.1/31 5ed08cd5 reader
 12.8.1/32 e5b539c7 Pdf.File.signatures
+12.8.1/35 03107584 issue pdf-reference-of-usage-rights; Pdf.Signature.rules
 12.8.1/37 45a5888e reader
 12.8.1/38 daa308c5 Pdf.File.signatures
 12.8.1/40 2d1eb473 Pdf.File.signatures
@@ -5852,6 +5853,7 @@ table_262/3 6674b629 Pdf.Signature.ValidationData.read
 table_262/5 e8e71bc3 Pdf.Signature.ValidationData.read
 table_263/1 570c0963 Pdf.File.permitsChange
 table_263/4 ce9a958a Pdf.File.permitsChange
+table_263/5 4852a16a issue pdf-reference-of-usage-rights; Pdf.Signature.rules
 table_264/1 49cf4794 Pdf.File.attestation
 table_264/2 0dbdb134 Pdf.File.attestation
 table_264/3 2d7ef240 Pdf.File.attestation
