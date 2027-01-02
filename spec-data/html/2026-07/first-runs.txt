@@ -155,3 +155,18 @@ d0dd88f1fa0846e1: 2 of 4 passed
   the-input-element:the-input-element-25/7 the-input-element:the-input-element-25/8
   the-input-element/requirement-4/3 fail: prints ["\"ab\" \"ab\" 1 3"], and ["\"a\\nb\" \"a\\nb\" 1 3"] is right; uncaught: []
   the-input-element/requirement-4/4 fail: prints ["\"ab\" \"ab\""], and ["\"a\\nb\" \"a\\nb\""] is right; uncaught: []
+
+b8b552126347505d: 0 of 13 passed
+  the-style-element/prose-25/1 fail: prints ["in no document","goes","comes"], and ["in no document","load","goes","comes","load"] is right; uncaught: []
+  the-style-element/prose-25/2 fail: prints ["in an element of no document"], and ["in an element of no document","load"] is right; uncaught: []
+  the-style-element/prose-25/3 fail: prints ["in a fragment"], and ["in a fragment","load"] is right; uncaught: []
+  the-style-element/prose-25/4 fail: prints ["over"], and ["load","over"] is right; uncaught: []
+  the-style-element/prose-26/1 fail: prints ["a text","load","another one","load","none","load"], and ["load","a text","load","another one","load","none","load"] is right; uncaught: []
+  the-style-element/prose-26/2 fail: prints ["attributes","over"], and ["load","attributes","over"] is right; uncaught: []
+  the-style-element/prose-26/3 fail: prints ["another type","over"], and ["load","another type","over"] is right; uncaught: []
+  update-a-style-block/1 fail: prints [], and ["\"\"","\"text/css\"","\"TEXT/CSS\""] is right; uncaught: []
+  update-a-style-block/2 fail: prints [], and ["all","print","(width: 1px)","nonsense("] is right; uncaught: []
+  the-style-element:critical-subresources/1 fail: prints ["script","microtask"], and ["script","microtask","load false false true"] is right; uncaught: []
+  the-style-element:critical-subresources/2 fail: prints [], and ["load"] is right; uncaught: []
+  the-style-element:critical-subresources/3 fail: prints ["gone"], and ["gone","load false"] is right; uncaught: []
+  the-style-element:critical-subresources/4 fail: prints ["load","load","over"], and ["load","load","load","over"] is right; uncaught: []

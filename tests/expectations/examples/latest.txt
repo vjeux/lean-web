@@ -18,8 +18,38 @@ run uievents
 fail (docs/spec-issues/email-list-with-line-breaks.md): prints ["\"ab,c\""], and ["\"a\\nb,c\""] is right; uncaught: []
   html/email-state-(type=email):email-state-(type=email)-2/4
 
+fail: prints ["a text","load","another one","load","none","load"], and ["load","a text","load","another one","load","none","load"] is right; uncaught: []
+  html/the-style-element/prose-26/1
+
+fail: prints ["another type","over"], and ["load","another type","over"] is right; uncaught: []
+  html/the-style-element/prose-26/3
+
+fail: prints ["attributes","over"], and ["load","attributes","over"] is right; uncaught: []
+  html/the-style-element/prose-26/2
+
+fail: prints ["gone"], and ["gone","load false"] is right; uncaught: []
+  html/the-style-element:critical-subresources/3
+
+fail: prints ["in a fragment"], and ["in a fragment","load"] is right; uncaught: []
+  html/the-style-element/prose-25/3
+
+fail: prints ["in an element of no document"], and ["in an element of no document","load"] is right; uncaught: []
+  html/the-style-element/prose-25/2
+
+fail: prints ["in no document","goes","comes"], and ["in no document","load","goes","comes","load"] is right; uncaught: []
+  html/the-style-element/prose-25/1
+
+fail: prints ["load","load","over"], and ["load","load","load","over"] is right; uncaught: []
+  html/the-style-element:critical-subresources/4
+
 fail: prints ["not yet","throws ReferenceError"], and ["not yet","true true"] is right; uncaught: []
   html/activation-notification/1
+
+fail: prints ["over"], and ["load","over"] is right; uncaught: []
+  html/the-style-element/prose-25/4
+
+fail: prints ["script","microtask"], and ["script","microtask","load false false true"] is right; uncaught: []
+  html/the-style-element:critical-subresources/1
 
 fail: prints ["throws ReferenceError"], and ["0"] is right; uncaught: []
   html/focus-processing-model:top-level-traversable/2
@@ -390,6 +420,19 @@ fail: prints ["throws ReferenceError"], and ["truetrue","true"] is right; uncaug
 
 skip: unsupported: HTMLFormElement.reset
   html/concept-fe-dirty/1
+
+fail: prints [], and ["\"\"","\"text/css\"","\"TEXT/CSS\""] is right; uncaught: []
+  html/update-a-style-block/1
+
+fail: prints [], and ["all","print","(width: 1px)","nonsense("] is right; uncaught: []
+  html/update-a-style-block/2
+
+fail: prints [], and ["load"] is right; uncaught: []
+  html/the-style-element:critical-subresources/2
+
+skip: unsupported: get HTMLInputElement.value
+  html/dom-textarea/input-setrangetext/1
+  html/dom-textarea/input-setrangetext/3
 
 skip: unsupported: new DataTransfer
   html/common-input-element-apis/prose-7/2
