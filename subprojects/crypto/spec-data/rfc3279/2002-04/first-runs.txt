@@ -7,3 +7,7 @@
   2.3.1/14/1 fail: another `departures`
   2.3.1/14/2 fail: another `departures`
   2.3.5/80/2 fail: another `departures`
+
+7002350c7bc408f7: 1 of 2 passed
+  erratum_6672/2
+  erratum_6672/1 fail: another `departures`
