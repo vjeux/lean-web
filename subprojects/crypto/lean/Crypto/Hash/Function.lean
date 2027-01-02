@@ -20,10 +20,11 @@ the length modulo that number. -/
 structure Hash where
   /-- How many bytes a block has: `B` in RFC 2104, 2. -/
   blockSize : Nat
-  /-- How many bytes a digest has: `L` in RFC 2104, 2. -/
+  /-- How many bytes a digest has: `L` in RFC 2104, 2. [SEC 1: 3.5/35] -/
   outputSize : Nat
-  /-- The digest of a message. -/
+  /-- The digest of a message. [SEC 1: 3.5/35 to 37, 50, 51] -/
   digest : ByteArray → ByteArray
+  /-- [SEC 1: 3.5/37] -/
   size_digest : ∀ message, (digest message).size = outputSize
 
 attribute [simp] Hash.size_digest
@@ -35,10 +36,15 @@ def bits (hash : Hash) : Nat := 8 * hash.outputSize
 
 def md4 : Hash := ⟨64, 16, fun m => Md4.digest ⟨m, 0⟩, by simp⟩
 def md5 : Hash := ⟨64, 16, fun m => Md5.digest ⟨m, 0⟩, by simp⟩
+/-- [SEC 1: 3.5/31, 34, 44, 46 to 48] -/
 def sha1 : Hash := ⟨64, 20, fun m => Sha1.digest ⟨m, 0⟩, by simp⟩
+/-- [SEC 1: 3.5/31, 34, 44, 46 to 48] -/
 def sha224 : Hash := ⟨64, 28, fun m => Sha2.digest224 ⟨m, 0⟩, by simp [Sha2.digest224]⟩
+/-- [SEC 1: 3.5/31, 34, 44, 46 to 48] -/
 def sha256 : Hash := ⟨64, 32, fun m => Sha2.digest256 ⟨m, 0⟩, by simp [Sha2.digest256]⟩
+/-- [SEC 1: 3.5/31, 34, 44, 46 to 48] -/
 def sha384 : Hash := ⟨128, 48, fun m => Sha2.digest384 ⟨m, 0⟩, by simp [Sha2.digest384]⟩
+/-- [SEC 1: 3.5/31, 34, 44, 46 to 48] -/
 def sha512 : Hash := ⟨128, 64, fun m => Sha2.digest512 ⟨m, 0⟩, by simp [Sha2.digest512]⟩
 def sha512_224 : Hash := ⟨128, 28, fun m => Sha2.digest512_224 ⟨m, 0⟩, by simp [Sha2.digest512_224]⟩
 def sha512_256 : Hash := ⟨128, 32, fun m => Sha2.digest512_256 ⟨m, 0⟩, by simp [Sha2.digest512_256]⟩

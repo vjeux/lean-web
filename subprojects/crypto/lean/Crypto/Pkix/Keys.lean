@@ -121,8 +121,11 @@ deriving DecidableEq, Repr
 /-- The parameters of a curve's key: its name, the parameters themselves, whose cofactor can be left out, or those of whoever has issued the certificate (RFC 3279, 2.3.5; SEC 1, C.2). For certificates RFC 5480 allows only the
 first: "implicitCurve and specifiedCurve MUST NOT be used in PKIX" (see RFC 5480, 2.1.1), which `Crypto.Pkix.Profile` asks. -/
 inductive EcParameters where
+  /-- [SEC 1: C.2/8] -/
   | named (id : List Nat)
+  /-- [SEC 1: C.2/7] -/
   | written (own : Ec.Domain) (hasCofactor : Bool := true)
+  /-- [SEC 1: C.2/9] -/
   | inherited
 deriving DecidableEq
 
@@ -151,7 +154,7 @@ def EcParameters.domain? : EcParameters → Option Ec.Domain
   | .inherited => none
 
 /-- The field that a FieldID identifies (RFC 3279, 2.3.5; SEC 1, C.1): "The fieldType contains an object identifier value that uniquely identifies the type contained in the parameters", a prime, or a
-field of characteristic 2 with a trinomial or a pentanomial. One with a normal basis is not read: no element of a key is written in it by a program that is known. -/
+field of characteristic 2 with a trinomial or a pentanomial. One with a normal basis is not read: no element of a key is written in it by a program that is known. [SEC 1: C.2/21] -/
 def fieldOf (own : Val) : Result Ec.BaseField := do
   let type ← arcs (← part own "fieldType")
   let parameters ← inside <$> part own "parameters"
@@ -170,26 +173,36 @@ def fieldOf (own : Val) : Result Ec.BaseField := do
 integer h = #E(Fq)/n", which can be left out and then follows from the others. "If version is ecdpVer2, then the curve and the base point shall be generated verifiably at random, and curve.seed shall
 be present. If version is ecdpVer3, […] curve.seed shall be present" (SEC 1, C.2). -/
 def writtenDomain (own : Val) : Result Ec.Domain := do
+  -- [SEC 1: C.2/22]
   let curve ← part own "curve"
+  -- [SEC 1: C.2/21]
   let field ← fieldOf (← part own "fieldID")
   let element (name : String) : Result Nat := do
+    -- [SEC 1: C.1/45]
     let some n := field.decode (← octets (← part curve name)) | throw ⟨"RFC 3279, 2.3.5", s!"`{name}` is no element of the field"⟩
     return n
+  -- [SEC 1: C.2/32]
   let seed ← optional curve "seed" bits
   let version ← integer (← part own "version")
+  -- [SEC 1: C.2/16]
   if version < 1 || 3 < version then throw ⟨"SEC 1, C.2", "these parameters are of no version that the text has"⟩
+  -- [SEC 1: C.2/20]
   if version != 1 && seed.isNone then throw ⟨"SEC 1, C.2", "the curve needs its seed"⟩
+  -- [SEC 1: C.2/24]
   let n ← natural (← part own "order")
   if n = 0 then throw ⟨"RFC 3279, 2.3.5", "the base point has the order 0"⟩
+  -- [SEC 1: C.2/25]
   let h ← optional own "cofactor" natural
+  -- [SEC 1: C.2/25]
   let bare : Ec.Domain := { field, a := ← element "a", b := ← element "b", gx := 0, gy := 0, n, h := h.getD (Ec.Domain.cofactorOf field.order n), seed := seed.map bytesOfBits }
+  -- [SEC 1: C.2/23, 37]
   let some (.affine gx gy) := bare.decode (← octets (← part own "base")) true | throw ⟨"RFC 3279, 2.3.5", "the base point is no point of the curve"⟩
   return { bare with gx, gy }
 
 /-- Parameters that are written out, with whether the cofactor is there. -/
 def writtenParameters (own : Val) : Result EcParameters := return .written (← writtenDomain own) (own.component? "cofactor").isSome
 
-/-- The parameters of a key of a curve. "implictlyCA […] is the ASN.1 value NULL" (RFC 3279, 2.3.5). -/
+/-- The parameters of a key of a curve. "implictlyCA […] is the ASN.1 value NULL" (RFC 3279, 2.3.5). [SEC 1: C.3/39] -/
 def ecParametersOf (own : ByteArray) (rules : Rules := .distinguished) : Result EcParameters :=
   if own[0]? = some 0x30 then do writtenParameters (← readIn "SEC1-v1-9" "SpecifiedECDomain" own rules)
   else do match ← readIn "PKIX1Algorithms88" "EcpkParameters" own rules with
@@ -291,11 +304,13 @@ def publicKeyOf (own : SubjectPublicKeyInfo) : Option (Result PublicKey) :=
     -- "If the elliptic curve domain parameters are not present, then clients MUST reject the certificate" (RFC 5480, 2.1.1).
     let some parameters := parameters | throw ⟨"RFC 5480, 2.1.1", "the key has no parameters"⟩
     if own.key.length % 8 != 0 then throw ⟨"RFC 5480, 2.2", "the key is not made of whole octets"⟩
+    -- [SEC 1: C.3/42]
     let (curve, point) := (← ecParametersOf parameters, bytesOfBits own.key)
     -- "The first octet of the OCTET STRING indicates whether the key is compressed or uncompressed. The uncompressed form is indicated by 0x04 and the compressed form is indicated by either 0x02 or
     -- 0x03 […]. The public key MUST be rejected if any other value is included in the first octet" (RFC 5480, 2.2).
     if !(point[0]?).any (fun first => first = 2 || first = 3 || first = 4) then throw ⟨"RFC 5480, 2.2", "the first octet is not 02, 03 or 04"⟩
     if let some domain := curve.domain? then if (domain.decode point).isNone then throw ⟨"RFC 5480, 2.2", "this is no point of the curve"⟩
+    -- [SEC 1: C.3/41]
     return .ec use curve point
   if id = rsaEncryption then some do
     -- "The parameters field MUST have ASN.1 type NULL for this algorithm identifier" (RFC 3279, 2.3.1). A key without the field is read, and `wrongKey` says that it has none.

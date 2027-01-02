@@ -19,6 +19,7 @@ def bytesOf (n : Nat) : Nat := (bitsOf n + 7) / 8
 B.2.1). The text says log₂(n) bits, which one of NIST's corrections of FIPS 186-5 reads as len(n) (spec 063 DEC-6). -/
 def leftmostBits (n : Nat) (bytes : ByteArray) : Nat :=
   let length := 8 * bytes.size
+  -- [SEC 1: 4.1.3/19, 21, 23, 25; 4.1.4/21, 23, 25, 27]
   if bitsOf n ≥ length then toNatBE bytes else toNatBE bytes >>> (length - bitsOf n)
 
 /-- Candidates for k from the state of HMAC_DRBG, until one is from 1 to n - 1 (see FIPS 186-5, A.3.3, step 4). The standard tries

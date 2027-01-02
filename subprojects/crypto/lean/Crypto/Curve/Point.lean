@@ -31,6 +31,7 @@ attribute [instance] Curve.prime
 /-- A point of a curve: the point at infinity, or one with coordinates that satisfy the curve's equation. -/
 inductive Point (c : Curve) where
   | infinity
+  /-- [SEC 1: 2.2.1/2] -/
   | affine (x y : Field c.p) (on : y * y = x * x * x + c.a * x + c.b)
 deriving DecidableEq
 
@@ -74,18 +75,26 @@ theorem double_on_curve {x1 y1 y2 : Field c.p} (h1 : y1 * y1 = x1 * x1 * x1 + c.
 
 /-- The sum of two points by the rules of SEC 1, 2.2.1. -/
 def add : Point c → Point c → Point c
+  -- [SEC 1: 2.2.1/12, 15]
   | .infinity, q => q
+  -- [SEC 1: 2.2.1/15]
   | p, .infinity => p
   | .affine x1 y1 h1, .affine x2 y2 h2 =>
+    -- [SEC 1: 2.2.1/18]
     if hx : x1 = x2 then
+      -- [SEC 1: 2.2.1/18, 26]
       if hy : y1 = -y2 then .infinity
       else
+        -- [SEC 1: 2.2.1/26]
         let l := (3 * x1 * x1 + c.a) / (2 * y1)
         let x3 := l * l - 2 * x1
+        -- [SEC 1: 2.2.1/27]
         .affine x3 (l * (x1 - x3) - y1) (double_on_curve h1 (hx ▸ h2) hy)
     else
+      -- [SEC 1: 2.2.1/22]
       let l := (y2 - y1) / (x2 - x1)
       let x3 := l * l - x1 - x2
+      -- [SEC 1: 2.2.1/23]
       .affine x3 (l * (x1 - x3) - y1) (add_on_curve h1 h2 hx)
 
 instance : Add (Point c) := ⟨add⟩
@@ -98,7 +107,7 @@ def mulGo (q : Point c) (k : Nat) : (n : Nat) → (acc : Point c) → Point c
     let acc := acc + acc
     mulGo q k n (if k.testBit n then acc + q else acc)
 
-/-- [k]Q, Q added to itself k times (SEC 1, 2.2.1), by double-and-add. [GB/T 32918.1: Part 1, 3.2.4/1 to 3, 5, 7] -/
+/-- [k]Q, Q added to itself k times (SEC 1, 2.2.1), by double-and-add. [GB/T 32918.1: Part 1, 3.2.4/1 to 3, 5, 7; SEC 1: 2.2.1/33, 34] -/
 def mul (k : Nat) (q : Point c) : Point c := mulGo q k (k.log2 + 1) .infinity
 
 /-- spec 063 FR5: the steps of double-and-add for the bits from n + m - 1 down to n are those for the m lowest bits of k >>> n: so the

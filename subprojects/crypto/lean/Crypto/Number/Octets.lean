@@ -10,10 +10,10 @@ SEC 1, 2.3.1 and 2.3.2, and GB/T 32918.1, 4.2.3 and 4.2.4: the last bit of a str
 
 namespace Crypto.Number
 
-/-- The bytes of a string of bits (see SEC 1, 2.3.1; GB/T 32918.1, 4.2.3). [GB/T 32918.1: Part 1, 4.2.3/1 to 5] -/
+/-- The bytes of a string of bits (see SEC 1, 2.3.1; GB/T 32918.1, 4.2.3). [GB/T 32918.1: Part 1, 4.2.3/1 to 5; SEC 1: 2.3.1/1, 4 to 8, 10, 13, 14] -/
 def octetsOfBits (bits : List Bool) : ByteArray := ofNatBE (ceilDiv bits.length 8) (ofBits bits)
 
-/-- The bits of a string of bytes, all eight of each (see SEC 1, 2.3.2; GB/T 32918.1, 4.2.4). [GB/T 32918.1: Part 1, 4.2.4/1 to 5] -/
+/-- The bits of a string of bytes, all eight of each (see SEC 1, 2.3.2; GB/T 32918.1, 4.2.4). [GB/T 32918.1: Part 1, 4.2.4/1 to 5; SEC 1: 2.3.2/1, 4 to 6, 9, 13, 14] -/
 def bitsOfOctets (octets : ByteArray) : List Bool := toBits (8 * octets.size) (toNatBE octets)
 
 /-- spec 063 FR19: the bytes of the bits of some bytes are these bytes. -/

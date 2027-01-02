@@ -90,32 +90,34 @@
   Here the elements of F_p should be represented by the set of integers:
 2.1.1/4 Crypto.Field
   {0, 1, . . . , p − 1}
-2.1.1/5 Crypto.Field
+2.1.1/5 head
   with addition and multiplication defined as follows:
-2.1.1/6 Crypto.Field
+2.1.1/6 Crypto.Field.val_add
   • Addition: If a, b ∈ F_p, then a + b = r in F_p, where r ∈ [0, p
-2.1.1/7 Crypto.Field
+2.1.1/7 Crypto.Field.val_mul
   • Multiplication: If a, b ∈ F_p, then ab = s in F_p, where s ∈ [0,
 2.1.1/8 reader
   Addition and multiplication in F_p can be calculated efficiently using
-2.1.1/9 Crypto.Field
+2.1.1/9 Crypto.Field.add_zero, Crypto.Field.mul_one
   In this representation of F_p, the additive identity or zero element is
-2.1.1/10 Crypto.Field
+2.1.1/10 reader
   It is convenient to define subtraction and division of field elements
-2.1.1/11 Crypto.Field
+2.1.1/11 head
   To do so, the additive inverse (or negative) and multiplicative inverse
-2.1.1/12 Crypto.Field
+2.1.1/12 Crypto.Field.val_neg, Crypto.Field.neg_add_cancel
   • Additive inverse: If a ∈ F_p, then the additive inverse (−a) of a
-2.1.1/13 Crypto.Field
+2.1.1/13 Crypto.Field.mul_inv
   • Multiplicative inverse: If a ∈ F_p, a ≠ 0, then the
 2.1.1/14 reader
   Additive inverses and multiplicative inverses in F_p can be calculated
 2.1.1/15 reader
   Multiplicative inverses can be calculated using the extended Euclidean
-2.1.1/16 Crypto.Field
+2.1.1/16 Crypto.Field.sub_eq_add_neg, Crypto.Ec.BaseField.sub, Crypto.Ec.BaseField.div
   Division and subtraction are defined in terms of additive and
 2.1.1/17 Crypto.Ec.levels, Crypto.Ec.BaseField.isFor
   Here the prime finite fields F_p used should have:
+2.1.1/18 Crypto.Ec.levels
+  ⌈log_2 p⌉ ∈ {192, 224, 256, 384, 521}.
 2.1.1/19 reader
   This restriction is designed to facilitate interoperability, while
 2.1.1/20 reader
@@ -124,9 +126,9 @@
   The finite field F_{2^m} is the characteristic 2 finite field containing
 2.1.2/2 reader
   Although there is only one characteristic 2 finite field F_{2^m} for each
-2.1.2/3 Crypto.Ec.BaseField.decode
+2.1.2/3 Crypto.Ec.BaseField.decode, Crypto.Ec.BaseField.order
   Here the elements of F_{2^m} should be represented by the set of binary
-2.1.2/4 Crypto.Ec.BaseField.decode
+2.1.2/4 Crypto.Ec.BaseField.decode, Crypto.Ec.BaseField.order
   {a_{m−1}x^{m−1} + a_{m−2}x^{m−2} + · · · + a_1x + a_0 : a_i
 2.1.2/5 head
   with addition and multiplication defined in terms of an irreducible
@@ -158,7 +160,7 @@
   Here the characteristic 2 finite fields F_{2^m} used should have:
 2.1.2/19 Crypto.Ec.binaryFields
   m ∈ {163, 233, 239, 283, 409, 571}
-2.1.2/20 Crypto.Ec.binaryFields
+2.1.2/20 Crypto.Ec.binaryFields, Crypto.Ec.BaseField.isFor
   and addition and multiplication in F_{2^m} should be performed using one
 2.1.2/21 reader
   As before this restriction is designed to facilitate interoperability
@@ -212,9 +214,9 @@
   The form of the equation defining an elliptic curve over F_q differs
 2.2/3 reader
   Section 2.2.1 describes elliptic curves over prime finite fields, and
-2.2.1/1 Crypto.Curve
+2.2.1/1 Crypto.Ec.Domain.isSmooth, Crypto.Ec.BaseField.isFor
   Let F_p be a prime finite field so that p is an odd prime number, and let
-2.2.1/2 Crypto.Curve
+2.2.1/2 Crypto.Point
   Then an elliptic curve E(F_p) over F_p defined by the parameters a, b ∈
 2.2.1/3 Crypto.Curve
   y^2 ≡ x^3 + ax + b (mod p)
@@ -230,7 +232,7 @@
   The Hasse Theorem states that:
 2.2.1/9 reader
   p + 1 − 2√p ≤ #E(F_p) ≤ p + 1 + 2√p.
-2.2.1/10 Crypto.Point.add
+2.2.1/10 head
   It is possible to define an addition rule to add points on E. The
 2.2.1/12 Crypto.Point.add
   Rule to add the point at infinity to itself:
@@ -244,7 +246,7 @@
   Rule to add two points with the same x-coordinates when the points are
 2.2.1/19 Crypto.Point.add
   (x, y) + (x, −y) = O for all (x, y) ∈ E(F_p)
-2.2.1/20 Crypto.Point.add
+2.2.1/20 Crypto.Ec.Domain.neg
   — i.e. the negative of the point (x, y) is −(x, y) = (x, −y).
 2.2.1/22 Crypto.Point.add
   Rule to add two points with different x-coordinates: Let (x_1, y_1) ∈
@@ -266,7 +268,7 @@
   Notice that the addition rule can always be computed efficiently using
 2.2.1/32 reader
   Cryptographic schemes based on ECC rely on scalar multiplication of
-2.2.1/33 Crypto.Point.mul
+2.2.1/33 Crypto.Point.mul, Crypto.Point.mul_succ
   Given an integer k and a point P ∈ E(F_p), scalar multiplication is the
 2.2.1/34 Crypto.Point.mul
   The result of this scalar multiplication is denoted kP.
@@ -324,7 +326,7 @@
   Notice that the addition rule can always be computed efficiently using
 2.2.2/31 reader
   Cryptographic schemes based on ECC rely on scalar multiplication of
-2.2.2/32 Crypto.Ec.Domain.mul
+2.2.2/32 Crypto.Ec.Domain.mulRounds, Crypto.Ec.Domain.mul
   As before given an integer k and a point P ∈ E(F_{2^m}), scalar
 2.2.2/33 Crypto.Ec.Domain.mul
   The result of this scalar multiplication is denoted kP.
@@ -356,117 +358,117 @@
   2.3.9
 2.3/14 reader
   Figure 1: Converting between Data Types
-2.3.1/1 Crypto.Bits.ofList
+2.3.1/1 Crypto.Number.octetsOfBits
   Bit strings should be converted to octet strings as described in this
 2.3.1/2 reader
   Informally the idea is to pad the bit string with 0’s on the left to
 2.3.1/3 head
   Formally the conversion routine is specified as follows:
-2.3.1/4 Crypto.Bits.ofList
+2.3.1/4 Crypto.Number.octetsOfBits
   Input: A bit string B of length blen bits.
-2.3.1/5 Crypto.Bits.ofList
+2.3.1/5 Crypto.Number.octetsOfBits
   Output: An octet string M of length mlen = ⌈blen/8⌉ octets.
-2.3.1/6 Crypto.Bits.ofList
+2.3.1/6 Crypto.Number.octetsOfBits
   Actions: Convert the bit string B = B_0B_1 . . . B_{blen−1} to an octet
-2.3.1/7 Crypto.Bits.ofList
+2.3.1/7 Crypto.Number.octetsOfBits
   1. For 0 < i ≤ mlen − 1, let:
-2.3.1/8 Crypto.Bits.ofList
+2.3.1/8 Crypto.Number.octetsOfBits
   M_i = B_{blen−8−8(mlen−1−i)}B_{blen−7−8(mlen−1−i)} . . .
-2.3.1/10 Crypto.Bits.ofList
+2.3.1/10 Crypto.Number.octetsOfBits
   Let M_0 have its leftmost 8(mlen) − blen bits set to 0, and its
-2.3.1/13 Crypto.Bits.ofList
+2.3.1/13 Crypto.Number.octetsOfBits
   B_{8−8(mlen)+blen−1}.
-2.3.1/14 Crypto.Bits.ofList
+2.3.1/14 Crypto.Number.octetsOfBits
   3. Output M.
-2.3.2/1 Crypto.Bits.toList
+2.3.2/1 Crypto.Number.bitsOfOctets
   Octet strings should be converted to bit strings as described in this
 2.3.2/2 reader
   Informally the idea is simply to view the octet string as a bit string
 2.3.2/3 head
   Formally the conversion routine is specified as follows:
-2.3.2/4 Crypto.Bits.toList
+2.3.2/4 Crypto.Number.bitsOfOctets
   Input: An octet string M of length mlen octets.
-2.3.2/5 Crypto.Bits.toList
+2.3.2/5 Crypto.Number.bitsOfOctets
   Output: A bit string B of length blen = 8(mlen) bits.
-2.3.2/6 Crypto.Bits.toList
+2.3.2/6 Crypto.Number.bitsOfOctets
   Actions: Convert the octet string M = M_0M_1 .
-2.3.2/9 Crypto.Bits.toList
+2.3.2/9 Crypto.Number.bitsOfOctets
   M_{mlen−1} to a bit string B = B_0B_1 .
 2.3.2/12 head
   B_{blen−1} as follows:
-2.3.2/13 Crypto.Bits.toList
+2.3.2/13 Crypto.Number.bitsOfOctets
   1. For 0 ≤ i ≤ mlen − 1, set: B_{8i}B_{8i+1} . . . B_{8i+7} = M_i.
-2.3.2/14 Crypto.Bits.toList
+2.3.2/14 Crypto.Number.bitsOfOctets
   2. Output B.
-2.3.3/1 Crypto.Point.encode
+2.3.3/1 Crypto.Ec.Domain.encode
   Elliptic curve points should be converted to octet strings as described
-2.3.3/2 Crypto.Point.encode
+2.3.3/2 Crypto.Ec.Domain.encode
   Informally, if point compression is being used, the idea is that the
-2.3.3/3 Crypto.Point.encode
+2.3.3/3 head
   Formally the conversion routine is specified as follows:
-2.3.3/4 Crypto.Point.encode
+2.3.3/4 Crypto.Ec.Domain.encode
   Setup: Decide whether or not to represent points using point compression.
-2.3.3/5 Crypto.Point.encode
+2.3.3/5 Crypto.Ec.Domain.encode
   Input: A point P on an elliptic curve over F_q defined by the field
-2.3.3/6 Crypto.Point.encode
+2.3.3/6 Crypto.Ec.Domain.encode
   Output: An octet string M of length mlen octets where mlen = 1 if P = O,
-2.3.3/7 Crypto.Point.encode
+2.3.3/7 head
   Actions: Convert P to an octet string M = M_0M_1 .
-2.3.3/10 Crypto.Point.encode
+2.3.3/10 head
   M_{mlen−1} as follows:
 2.3.3/11 Crypto.Point.encode
   1. If P = O, output M = 00_{16}.
-2.3.3/13 Crypto.Point.encode
+2.3.3/13 Crypto.Ec.Domain.encode
   If P = (x_P, y_P) ≠ O and point compression is being used, proceed as
-2.3.3/15 Crypto.Point.encode
+2.3.3/15 Crypto.Ec.Domain.encode
   Convert the field element x_P to an octet string X of length ⌈(log_2
-2.3.3/17 Crypto.Point.encode
+2.3.3/17 Crypto.Ec.Domain.encode
   Derive from y_P a single bit ỹ_P as follows (this allows the
-2.3.3/19 Crypto.Point.encode
+2.3.3/19 Crypto.Ec.Domain.bitOf
   If q = p is an odd prime, set ỹ_P = y_P (mod 2).
 2.3.3/21 Crypto.Ec.Domain.bitOf
   If q = 2^m, set ỹ_P = 0 if x_P = 0, otherwise compute z =
-2.3.3/23 Crypto.Point.encode
+2.3.3/23 Crypto.Ec.Domain.encode
   Assign the value 02_{16} to the single octet Y if ỹ_P = 0, or the value
 2.3.3/24 Crypto.Point.encode
   2.4. Output M = Y ‖ X.
-2.3.3/26 Crypto.Point.encode
+2.3.3/26 Crypto.Ec.Domain.encode
   If P = (x_P, y_P) ≠ O and point compression is not being used, proceed
-2.3.3/28 Crypto.Point.encode
+2.3.3/28 Crypto.Ec.Domain.encode
   Convert the field element x_P to an octet string X of length ⌈(log_2
-2.3.3/30 Crypto.Point.encode
+2.3.3/30 Crypto.Ec.Domain.encode
   Convert the field element y_P to an octet string Y of length ⌈(log_2
 2.3.3/31 Crypto.Point.encode
   3.3. Output M = 04_{16} ‖ X ‖ Y .
-2.3.4/1 Crypto.Point.decode
+2.3.4/1 Crypto.Ec.Domain.decode
   Octet strings should be converted to elliptic curve points as described
-2.3.4/2 Crypto.Point.decode
+2.3.4/2 Crypto.Ec.Domain.decode
   Informally the idea is that, if the octet string represents a compressed
-2.3.4/3 Crypto.Point.decode
+2.3.4/3 head
   Formally the conversion routine is specified as follows:
-2.3.4/4 Crypto.Point.decode
+2.3.4/4 Crypto.Ec.Domain.decode
   Input: An elliptic curve over F_q defined by the field elements a, b, and
-2.3.4/5 Crypto.Point.decode
+2.3.4/5 Crypto.Ec.Domain.decode
   Output: An elliptic curve point P, or “invalid”.
-2.3.4/6 Crypto.Point.decode
+2.3.4/6 head
   Actions: Convert M to an elliptic curve point P as follows:
 2.3.4/7 Crypto.Point.decode
   1. If M = 00_{16}, output P = O.
-2.3.4/9 Crypto.Point.decode
+2.3.4/9 Crypto.Ec.Domain.decode
   If M has length ⌈(log_2 q)/8⌉ + 1 octets, proceed as follows:
-2.3.4/11 Crypto.Point.decode
+2.3.4/11 Crypto.Ec.Domain.decode
   Parse M = Y ‖ X as a single octet Y followed by ⌈(log_2 q)/8⌉
-2.3.4/13 Crypto.Point.decode
+2.3.4/13 Crypto.Ec.Domain.decode
   Convert X to a field element x_P of F_q using the conversion routine
-2.3.4/14 Crypto.Point.decode
+2.3.4/14 Crypto.Ec.Domain.decode
   Output “invalid” and stop if the routine outputs “invalid”.
-2.3.4/16 Crypto.Point.decode
+2.3.4/16 Crypto.Ec.Domain.decode
   If Y = 02_{16}, set ỹ_P = 0, and if Y = 03_{16}, set ỹ_P = 1.
-2.3.4/17 Crypto.Point.decode
+2.3.4/17 Crypto.Ec.Domain.decode
   Otherwise output “invalid” and stop.
-2.3.4/19 Crypto.Point.decode
+2.3.4/19 Crypto.Ec.Domain.decode
   Derive from x_P and ỹ_P an elliptic curve point P = (x_P, y_P), where:
-2.3.4/21 Crypto.Point.decode
+2.3.4/21 Crypto.Ec.Domain.withX, Crypto.Ec.Domain.right; issue compressed-point-with-y-zero
   If q = p is an odd prime, compute the field element α ≡ x_P^3 + ax_P +
 2.3.4/23 Crypto.Ec.Domain.withX, Crypto.Ec.BaseField.rootOfBinary
   If q = 2^m and x_P = 0, output y_P = b^{2^{m−1}} in F_{2^m}.
@@ -476,23 +478,23 @@
   Output “invalid” and stop if no such z exists, otherwise set y_P =
 2.3.4/27 Crypto.Point.decode
   2.5. Output P = (x_P, y_P).
-2.3.4/29 Crypto.Point.decode
+2.3.4/29 Crypto.Ec.Domain.decode
   If M has length 2⌈(log_2 q)/8⌉ + 1 octets, proceed as follows:
-2.3.4/31 Crypto.Point.decode
+2.3.4/31 Crypto.Ec.Domain.decode
   Parse M = W ‖ X ‖ Y as a single octet W followed by ⌈(log_2 q)/8⌉
-2.3.4/33 Crypto.Point.decode
+2.3.4/33 Crypto.Ec.Domain.decode
   Check that W = 04_{16}.
-2.3.4/34 Crypto.Point.decode
+2.3.4/34 Crypto.Ec.Domain.decode
   If W ≠ 04_{16}, output “invalid” and stop.
-2.3.4/36 Crypto.Point.decode
+2.3.4/36 Crypto.Ec.Domain.decode
   Convert X to a field element x_P of F_q using the conversion routine
-2.3.4/37 Crypto.Point.decode
+2.3.4/37 Crypto.Ec.Domain.decode
   Output “invalid” and stop if the routine outputs “invalid”.
-2.3.4/39 Crypto.Point.decode
+2.3.4/39 Crypto.Ec.Domain.decode
   Convert Y to a field element y_P of F_q using the conversion routine
-2.3.4/40 Crypto.Point.decode
+2.3.4/40 Crypto.Ec.Domain.decode
   Output “invalid” and stop if the routine outputs “invalid”.
-2.3.4/42 Crypto.Point.decode
+2.3.4/42 Crypto.Ec.Domain.decode
   Check that P = (x_P, y_P) satisfies the defining equation of the elliptic
 2.3.4/43 Crypto.Point.decode
   3.6. Output P = (x_P, y_P).
@@ -506,7 +508,7 @@
   Input: An element a of the field F_q.
 2.3.5/5 Crypto.Ec.BaseField.encode, Crypto.Ec.BaseField.bytes
   Output: An octet string M of length mlen = ⌈(log_2 q)/8⌉ octets.
-2.3.5/6 Crypto.Ec.BaseField.encode, Crypto.Ec.BaseField.bytes
+2.3.5/6 head
   Actions: Convert a to an octet string M = M_0M_1 .
 2.3.5/9 head
   M_{mlen−1} as follows:
@@ -518,7 +520,7 @@
   Output M.
 2.3.5/15 Crypto.Ec.BaseField.encode
   If q = 2^m, then a = a_{m−1}x^{m−1} + · · · + a_1x + a_0 is a
-2.3.5/16 Crypto.Ec.BaseField.encode
+2.3.5/16 head
   Convert a to M as follows:
 2.3.5/17 Crypto.Ec.BaseField.encode
   2.1. For 0 < i ≤ mlen − 1, let:
@@ -564,19 +566,19 @@
   Integers should be converted to octet strings as described in this
 2.3.7/2 Crypto.ofNatBE
   Informally the idea is to represent the integer in binary then convert
-2.3.7/3 Crypto.ofNatBE
+2.3.7/3 head
   Formally the conversion routine is specified as follows:
 2.3.7/4 Crypto.ofNatBE
   Input: A non-negative integer x together with the desired length mlen of
-2.3.7/5 Crypto.ofNatBE
+2.3.7/5 Crypto.toNatBE_ofNatBE
   It must be the case that:
-2.3.7/6 Crypto.ofNatBE
+2.3.7/6 Crypto.toNatBE_ofNatBE
   2^{8(mlen)} > x.
 2.3.7/7 Crypto.ofNatBE
   Output: An octet string M of length mlen octets.
 2.3.7/8 Crypto.ofNatBE
   Actions: Convert x = x_{mlen−1}2^{8(mlen−1)} +
-2.3.7/11 Crypto.ofNatBE
+2.3.7/11 head
   M_{mlen−1} as follows:
 2.3.7/12 Crypto.ofNatBE
   1. For 0 ≤ i ≤ mlen − 1, set:
@@ -588,7 +590,7 @@
   Octet strings should be converted to integers as described in this
 2.3.8/2 Crypto.toNatBE
   Informally the idea is simply to view the octet string as the base 256
-2.3.8/3 Crypto.toNatBE
+2.3.8/3 head
   Formally the conversion routine is specified as follows:
 2.3.8/4 Crypto.toNatBE
   Input: An octet string M of length mlen octets.
@@ -596,7 +598,7 @@
   Output: An integer x.
 2.3.8/6 Crypto.toNatBE
   Actions: Convert M = M_0M_1 .
-2.3.8/9 Crypto.toNatBE
+2.3.8/9 head
   M_{mlen−1} to an integer x as follows:
 2.3.8/11 Crypto.toNatBE
   View M_i as an integer in the range [0, 255] and set:
@@ -622,7 +624,7 @@
   Output x = a.
 2.3.9/11 Crypto.Ec.BaseField.integer
   If q = 2^m, then a must be a binary polynomial of degree at most m−1
-2.3.9/12 Crypto.Ec.BaseField.integer
+2.3.9/12 head
   Set:
 2.3.9/13 Crypto.Ec.BaseField.integer
   x = ∑_{i=0}^{m−1} 2^ia_i.
@@ -644,15 +646,15 @@
   Section 3.1.1 describes elliptic curve domain parameters over F_p, and
 3.1/6 Crypto.Ec.coefficients, Crypto.Ec.Domain.baseOfSeed
   Elliptic curve domain parameters can be verifiably random, which means
-3.1.1/1 Crypto.Curve
+3.1.1/1 Crypto.Ec.Domain
   Elliptic curve domain parameters over F_p are a sextuple:
 3.1.1/2 Crypto.Curve
   T = (p, a, b, G, n, h)
-3.1.1/3 Crypto.Curve
+3.1.1/3 Crypto.Ec.Domain
   consisting of an integer p specifying the finite field F_p, two elements
 3.1.1/4 Crypto.Curve
   E : y^2 ≡ x^3 + ax + b (mod p),
-3.1.1/5 Crypto.Curve
+3.1.1/5 Crypto.Ec.Domain, Crypto.Ec.Domain.isValid
   a base point G = (x_G, y_G) on E(F_p), a prime n which is the order of G,
 3.1.1/6 reader
   Elliptic curve domain parameters over F_p precisely specify an elliptic
@@ -680,7 +682,7 @@
   Select a prime p such that ⌈log_2 p⌉ = 2t if 80 < t < 256, such that
 3.1.1.1/11 Crypto.Ec.Domain
   Select elements a, b ∈ F_p to determine the elliptic curve E(F_p)
-3.1.1.1/12 Crypto.Ec.Domain
+3.1.1.1/12 Crypto.Ec.Domain.right, Crypto.Ec.Domain.isOn
   E : y^2 ≡ x^3 + ax + b (mod p),
 3.1.1.1/13 head
   a base point G = (x_G, y_G) on E(F_p), a prime n which is the order of G,
@@ -726,6 +728,8 @@
   The elliptic curve domain parameters over F_p validation primitive should
 3.1.1.2.1/2 head
   Input: Elliptic curve domain parameters over F_p:
+3.1.1.2.1/3 Crypto.Ec.Domain
+  T = (p, a, b, G, n, h),
 3.1.1.2.1/4 Crypto.Ec.levels, Crypto.Ec.Domain.isValid
   along with an integer t ∈ {80, 112, 128, 192, 256} which is the
 3.1.1.2.1/5 Crypto.Ec.Domain.isOfSeed
@@ -738,8 +742,14 @@
   Check that p is an odd prime such that ⌈log_2 p⌉ = 2t if 80 < t <
 3.1.1.2.1/11 Crypto.Ec.Domain.isValid
   Check that a, b, x_G, and y_G are integers in the interval [0, p − 1].
+3.1.1.2.1/12 Crypto.Ec.Domain.isSmooth, Crypto.Ec.Domain.isValid
+  3. Check that 4a^3 + 27b^2 ≢ 0(mod p).
+3.1.1.2.1/13 Crypto.Ec.Domain.isOn, Crypto.Ec.Domain.isValid
+  4. Check that y_G^2 ≡ x_G^3 + ax_G + b(mod p).
 3.1.1.2.1/15 Crypto.Ec.Domain.isValid
   Check that n is prime.
+3.1.1.2.1/16 Crypto.Ec.Domain.isValid, Crypto.Ec.Domain.cofactorOf
+  6. Check that h ≤ 2^{t/8}, and that h = ⌊(√p + 1)^2/n⌋.
 3.1.1.2.1/18 Crypto.Ec.Domain.isValid
   Check that nG = O.
 3.1.1.2.1/20 Crypto.Ec.Domain.isValid
@@ -760,7 +770,7 @@
   consisting of an integer m specifying the finite field F_{2^m}, an
 3.1.2/4 Crypto.Ec.Domain.right, Crypto.Ec.Domain.isOn
   y^2 + xy = x^3 + ax^2 + b in F_{2^m},
-3.1.2/5 Crypto.Ec.Domain
+3.1.2/5 Crypto.Ec.Domain, Crypto.Ec.Domain.isValid
   a base point G = (x_G, y_G) on E(F_{2^m}), a prime n which is the order
 3.1.2/6 reader
   Elliptic curve domain parameters over F_{2^m} precisely specify an
@@ -792,7 +802,7 @@
   Select a binary irreducible polynomial f(x) of degree m from Table 1 in
 3.1.2.1/14 Crypto.Ec.Domain
   Select elements a, b ∈ F_{2^m} to determine the elliptic curve
-3.1.2.1/15 Crypto.Ec.Domain
+3.1.2.1/15 Crypto.Ec.Domain.right, Crypto.Ec.Domain.isOn
   E : y^2 + xy = x^3 + ax^2 + b in F_{2^m},
 3.1.2.1/16 head
   a base point G = (x_G, y_G) on E(F_{2^m}), a prime n which is the order
@@ -840,6 +850,8 @@
   The elliptic curve domain parameters over F_{2^m} validation primitive
 3.1.2.2.1/2 head
   Input: Elliptic curve domain parameters over F_{2^m}:
+3.1.2.2.1/3 Crypto.Ec.Domain
+  T = (m, f(x), a, b, G, n, h)
 3.1.2.2.1/4 Crypto.Ec.levels, Crypto.Ec.Domain.isValid
   along with an integer t ∈ {80, 112, 128, 192, 256} which is the
 3.1.2.2.1/5 Crypto.Ec.Domain.isValid
@@ -854,8 +866,14 @@
   Check that f(x) is a binary irreducible polynomial of degree m which is
 3.1.2.2.1/13 Crypto.Ec.Domain.isValid
   Check that a, b, x_G, and y_G are binary polynomials of degree m − 1 or
+3.1.2.2.1/14 Crypto.Ec.Domain.isSmooth, Crypto.Ec.Domain.isValid
+  4. Check that b ≠ 0 in F_{2^m}.
+3.1.2.2.1/15 Crypto.Ec.Domain.isOn, Crypto.Ec.Domain.isValid
+  5. Check that y_G^2 + x_Gy_G = x_G^3 + ax_G^2 + b in F_{2^m}.
 3.1.2.2.1/17 Crypto.Ec.Domain.isValid
   Check that n is prime.
+3.1.2.2.1/18 Crypto.Ec.Domain.isValid, Crypto.Ec.Domain.cofactorOf
+  7. Check that h ≤ 2^{t/8}, and that h = ⌊(√(2^m) + 1)^2/n⌋.
 3.1.2.2.1/20 Crypto.Ec.Domain.isValid
   Check that nG = O.
 3.1.2.2.1/22 Crypto.Ec.Domain.isValid
@@ -884,17 +902,29 @@
   Output: A field element b ∈ F_q or “failure”.
 3.1.3.1/3 head
   Actions: Generate the element b as follows:
+3.1.3.1/4 Crypto.Ec.numberOfSeed
+  1. Let m = ⌈log_2 q⌉.
+3.1.3.1/5 Crypto.Ec.numberOfSeed
+  2. Let t = 8hashlen.
+3.1.3.1/6 Crypto.Ec.numberOfSeed
+  3. Let s = ⌊(m − 1)/t⌋.
 3.1.3.1/8 Crypto.Ec.numberOfSeed
   Let k = m − st if q is even, and let k = m − st − 1 if q is odd.
 3.1.3.1/10 Crypto.Ec.numberOfSeed
   Convert S to an integer s_0.
 3.1.3.1/12 Crypto.Ec.numberOfSeed
   For j from 0 to s, do the following:
+3.1.3.1/13 Crypto.Ec.numberOfSeed
+  6.1. Let s_j = s_0 + j mod 2^g.
 3.1.3.1/15 Crypto.Ec.numberOfSeed
   Let S_j be the integer s_j converted to a octet string of length g/8
+3.1.3.1/16 Crypto.Ec.numberOfSeed
+  6.3. Let H_j = Hash(S_j).
 3.1.3.1/18 Crypto.Ec.numberOfSeed
   Convert H_j to an integer e_j.
-3.1.3.1/21 Crypto.Ec.numberOfSeed
+3.1.3.1/19 Crypto.Ec.numberOfSeed
+  7. Let e = e_02^{ts} + e_12^{t(s−1)} + · · · + e_s mod 2^{k+st}.
+3.1.3.1/21 Crypto.Ec.coefficients
   Convert e to a field element as follows:
 3.1.3.1/23 Crypto.Ec.numberOfSeed
   Convert e to an octet string E of length mlen = ⌈(log_2 q)/8⌉ octets.
@@ -914,6 +944,8 @@
   If 4r + 27 = 0 in F_q, then output “failure” and stop.
 3.1.3.1/39 Crypto.Ec.coefficients
   If a^3/r does not have a square root in F_q, then output “failure”
+3.1.3.1/40 Crypto.Ec.coefficients
+  10.4. Otherwise, output b = √(a^3/r) ∈ F_q and stop.
 3.1.3.2/1 Crypto.Ec.Domain.baseOfSeed
   Input: A “seed” octet string S of length g/8 octets, field size q,
 3.1.3.2/2 Crypto.Ec.Domain.baseOfSeed
@@ -924,33 +956,47 @@
   Let A = 4261736520706F696E74_{16}, which is the octet string associated
 3.1.3.2/7 Crypto.Ec.Domain.baseOfSeed
   Let B = 01_{16}, an octet string of length 1.
+3.1.3.2/8 Crypto.Ec.Domain.baseOfSeed
+  3. Let c = 1.
 3.1.3.2/10 Crypto.Ec.Domain.baseOfSeed
   Convert integer c to an octet string C of length 1 + ⌊log_{256}(c)⌋.
+3.1.3.2/11 Crypto.Ec.Domain.baseOfSeed
+  5. Let H = Hash(A‖B‖C‖S).
 3.1.3.2/13 Crypto.Ec.Domain.baseOfSeed
   Convert H to an integer e.
+3.1.3.2/14 Crypto.Ec.Domain.baseOfSeed
+  7. Let t = e mod 2q.
+3.1.3.2/15 Crypto.Ec.Domain.baseOfSeed
+  8. Let u = t mod q and z = ⌊t/q⌋.
 3.1.3.2/17 Crypto.Ec.Domain.baseOfSeed
   Convert integer u to a field element x ∈ F_q.
 3.1.3.2/19 Crypto.Ec.Domain.baseOfSeed
   Recover a y-coordinate from the compressed point information (x, z), as
 3.1.3.2/21 Crypto.Ec.Domain.baseOfSeed
   If there is no valid y, then increment c and go back to Step 4.
+3.1.3.2/22 Crypto.Ec.Domain.baseOfSeed
+  12. Let R = (x, y).
+3.1.3.2/23 Crypto.Ec.Domain.baseOfSeed
+  13. Compute G = hR.
+3.1.3.2/24 Crypto.Ec.Domain.baseOfSeed
+  14. Output G.
 3.2/1 reader
   All the public-key cryptographic schemes described in this document use
-3.2/2 Crypto.Curve.publicKey
+3.2/2 Crypto.Ec.Domain.publicKey
   Given some elliptic curve domain parameters T = (p, a, b, G, n, h) or (m,
 3.2/3 reader
   Section 3.2.1 describes how to generate elliptic curve key pairs, Section
-3.2.1/1 Crypto.Curve.publicKey
+3.2.1/1 Crypto.Number.keyPair
   Elliptic curve key pairs should be generated as follows:
-3.2.1/2 Crypto.Curve.publicKey
+3.2.1/2 Crypto.Number.keyPair
   Input: Valid elliptic curve domain parameters T = (p, a, b, G, n, h) or
-3.2.1/3 Crypto.Curve.publicKey
+3.2.1/3 Crypto.Number.keyPair
   Output: An elliptic curve key pair (d, Q) associated with T.
-3.2.1/4 Crypto.Curve.publicKey
+3.2.1/4 head
   Actions: Generate an elliptic curve key pair as follows:
-3.2.1/6 Crypto.Curve.publicKey
+3.2.1/6 Crypto.Number.keyPair
   Randomly or pseudorandomly select an integer d in the interval [1, n −
-3.2.1/8 Crypto.Curve.publicKey
+3.2.1/8 Crypto.Number.keyPair, Crypto.Ec.Domain.publicKey
   Compute Q = dG.
 3.2.1/9 Crypto.Curve.publicKey
   3. Output (d, Q).
@@ -976,17 +1022,17 @@
   Occasionally, U may also receive assurance from another party other than
 3.2.2/15 reader
   For example, it may be acceptable for U to accept assurance from V that
-3.2.2.1/1 Crypto.Point.isValid
+3.2.2.1/1 Crypto.Ec.Domain.isPublicKey
   The elliptic curve public key validation primitive should be used to
-3.2.2.1/2 Crypto.Point.isValid
+3.2.2.1/2 Crypto.Ec.Domain.isPublicKey
   Input: Valid elliptic curve domain parameters T = (p, a, b, G, n, h) or
-3.2.2.1/3 Crypto.Point.isValid
+3.2.2.1/3 Crypto.Ec.Domain.isPublicKey
   Output: An indication of whether the elliptic curve public key is valid
-3.2.2.1/4 Crypto.Point.isValid
+3.2.2.1/4 head
   Actions: Validate the elliptic curve public key as follows:
-3.2.2.1/6 Crypto.Point.isValid
+3.2.2.1/6 Crypto.Ec.Domain.isPublicKey
   Check that Q ≠ O.
-3.2.2.1/8 Crypto.Point.ofCoordinates?
+3.2.2.1/8 Crypto.Ec.Domain.isPublicKey, Crypto.Ec.Domain.isOn
   If T represents elliptic curve domain parameters over F_p, check that x_Q
 3.2.2.1/9 Crypto.Point.isValid
   y_Q^2 ≡ x_Q^3 + ax_Q + b (mod p).
@@ -994,9 +1040,9 @@
   If T represents elliptic curve domain parameters over F_{2^m}, check that
 3.2.2.1/12 Crypto.Ec.Domain.isPublicKey, Crypto.Ec.Domain.isOn
   y_Q^2 + x_Qy_Q = x_Q^3 + ax_Q^2 + b in F_{2^m}.
-3.2.2.1/14 Crypto.Point.isValid
+3.2.2.1/14 Crypto.Ec.Domain.isPublicKey
   Check that nQ = O.
-3.2.2.1/16 Crypto.Point.isValid
+3.2.2.1/16 Crypto.Ec.Domain.isPublicKey
   If any of the checks fail, output “invalid”, otherwise output
 3.2.2.1/17 reader
   In the routine above, Steps 1, 2, and 3 check that Q is a point on E
@@ -1092,31 +1138,31 @@
   However the two primitives are subtly different: the elliptic curve
 3.3/5 reader
   The elliptic curve Diffie-Hellman primitive is specified in Section
-3.3.1/1 Crypto.Ecdh.derive
+3.3.1/1 Crypto.Ec.Domain.agree, Crypto.Ecdh.derive
   Entity U should employ the following process to calculate a shared secret
-3.3.1/2 Crypto.Ecdh.derive
+3.3.1/2 head
   Input: The elliptic curve Diffie-Hellman primitive takes as input:
-3.3.1/4 Crypto.Ecdh.derive
+3.3.1/4 Crypto.Ec.Domain.agree, Crypto.Ecdh.derive
   Valid elliptic curve domain parameters T = (p, a, b, G, n, h) or (m,
-3.3.1/6 Crypto.Ecdh.derive
+3.3.1/6 Crypto.Ec.Domain.agree, Crypto.Ecdh.derive
   An elliptic curve private key d_U associated with T owned by U.
-3.3.1/8 Crypto.Ecdh.derive
+3.3.1/8 Crypto.Ec.Domain.agree, Crypto.Ecdh.derive
   A valid elliptic curve public key Q_V associated with T purportedly owned
-3.3.1/9 Crypto.Ecdh.derive
+3.3.1/9 Crypto.Ec.Domain.agree, Crypto.Ecdh.derive
   Output: A shared secret field element z, or “invalid”.
-3.3.1/10 Crypto.Ecdh.derive
+3.3.1/10 head
   Actions: Calculate a shared secret value as follows:
-3.3.1/12 Crypto.Ecdh.derive
+3.3.1/12 Crypto.Ec.Domain.agree, Crypto.Ecdh.derive
   Compute the elliptic curve point P = (x_P, y_P) = d_UQ_V .
-3.3.1/14 Crypto.Ecdh.derive
+3.3.1/14 Crypto.Ec.Domain.agree, Crypto.Ecdh.derive
   Check that P ≠ O. If P = O, output “invalid” and stop.
-3.3.1/16 Crypto.Ecdh.derive
+3.3.1/16 Crypto.Ec.Domain.agree, Crypto.Ecdh.derive
   Output z = x_P as the shared secret field element.
 3.3.2/1 Crypto.Ec.Domain.agree
   Entity U should employ the following process to calculate a shared secret
 3.3.2/2 head
   Input: The elliptic curve cofactor Diffie-Hellman primitive takes as
-3.3.2/4 Crypto.Ec.Domain
+3.3.2/4 Crypto.Ec.Domain.agree
   Valid elliptic curve domain parameters T = (p, a, b, G, n, h) or (m,
 3.3.2/6 Crypto.Ec.Domain.agree
   An elliptic curve private key d_U associated with T owned by U.
@@ -1194,11 +1240,11 @@
   For clarity in the remainder of this section, the generic operation of
 3.5/31 Crypto.Hash.sha1, Crypto.Hash.sha224, Crypto.Hash.sha256, Crypto.Hash.sha384, Crypto.Hash.sha512
   The values of hashlen, used below, for the hash functions SHA-1, SHA-224,
-3.5/32 Crypto.Hash
+3.5/32 out nothing that a browser or Node does reaches it
   The value of hashmaxlen, used below, for the hash functions SHA-1,
 3.5/33 head
   Hash values should be calculated as follows:
-3.5/34 Crypto.Hash, Crypto.Hash.digest
+3.5/34 Crypto.Hash.sha1, Crypto.Hash.sha224, Crypto.Hash.sha256, Crypto.Hash.sha384, Crypto.Hash.sha512
   Setup: Select one of the approved hash functions.
 3.5/35 Crypto.Hash, Crypto.Hash.digest
   Let Hash denote the hash function chosen, hashlen denote the length in
@@ -1210,19 +1256,19 @@
   Actions: Calculate the hash value H as follows:
 3.5/40 head
   Check that M is less than hashmaxlen octets long — i.e. check that:
-3.5/41 Crypto.Hash
+3.5/41 out nothing that a browser or Node does reaches it
   |M| < hashmaxlen.
-3.5/42 Crypto.Hash
+3.5/42 out nothing that a browser or Node does reaches it
   If |M| ≥ hashmaxlen, output “invalid” and stop.
-3.5/44 Crypto.Bits.toList
+3.5/44 Crypto.Hash.sha1, Crypto.Hash.sha224, Crypto.Hash.sha256, Crypto.Hash.sha384, Crypto.Hash.sha512
   Convert M to a bit string M̄ using the conversion routine specified in
-3.5/46 Crypto.Hash, Crypto.Hash.digest
+3.5/46 Crypto.Hash.sha1, Crypto.Hash.sha224, Crypto.Hash.sha256, Crypto.Hash.sha384, Crypto.Hash.sha512
   Calculate the hash value H̄ corresponding to M̄ using the selected hash
-3.5/47 Crypto.Hash, Crypto.Hash.digest
+3.5/47 Crypto.Hash.sha1, Crypto.Hash.sha224, Crypto.Hash.sha256, Crypto.Hash.sha384, Crypto.Hash.sha512
   H̄ = H̅a̅s̅h̅(M̄).
-3.5/48 Crypto.Hash, Crypto.Hash.digest
+3.5/48 Crypto.Hash.sha1, Crypto.Hash.sha224, Crypto.Hash.sha256, Crypto.Hash.sha384, Crypto.Hash.sha512
   where H̅a̅s̅h̅ is the hash function algorithm as defined with bit
-3.5/50 Crypto.Bits.ofList
+3.5/50 Crypto.Hash
   Convert H̄ to an octet string H using the conversion routine specified
 3.5/51 Crypto.Hash, Crypto.Hash.digest
   5. Output H.
@@ -1320,7 +1366,7 @@
   To generate a bit string of k bits, obtain successive output blocks r_0,
 3.10.2.1.2/5 out nothing that a browser or Node does reaches it
   , r_j until their combined length exceeds k. Concatenate the blocks and
-3.10.3/2 Crypto.Number.byWholeRounds
+3.10.3/2 Crypto.Number.fromWholeRounds, Crypto.Number.byWholeRounds
   For full security, these integers should have a probability distribution
 3.10.3/3 reader
   (Otherwise, a variety of attacks may become possible.)
@@ -1420,45 +1466,45 @@
   Entity V should obtain in an authentic manner the elliptic curve public
 4.1.2/7 Crypto.Ec.Domain.isPublicKey
   Entity V must receive an assurance that the elliptic curve public key Q_U
-4.1.3/1 Crypto.Ecdsa.sign
+4.1.3/1 Crypto.Ec.Ecdsa.sign
   Entity U must sign messages using ECDSA using the keys and parameters
-4.1.3/2 Crypto.Ecdsa.sign
+4.1.3/2 Crypto.Ec.Ecdsa.sign
   Input: The signing operation takes as input an octet string M which is
-4.1.3/3 Crypto.Ecdsa.sign
+4.1.3/3 Crypto.Ec.Ecdsa.sign
   Output: A signature S = (r, s) on M consisting of a pair of integers r
-4.1.3/4 Crypto.Ecdsa.sign
+4.1.3/4 head
   Actions: Generate a signature S on M as follows:
-4.1.3/6 Crypto.Ecdsa.sign
+4.1.3/6 Crypto.Ec.Ecdsa.signNumber
   Select an ephemeral elliptic curve key pair (k, R) with R = (x_R, y_R)
-4.1.3/8 Crypto.Ecdsa.sign
+4.1.3/8 Crypto.Ec.Ecdsa.signNumber
   Convert the field element x_R to an integer x̄_R using the conversion
-4.1.3/10 Crypto.Ecdsa.sign
+4.1.3/10 Crypto.Ec.Ecdsa.signNumber
   Set r = x̄_R mod n. If r = 0, or optionally r fails to meet other
-4.1.3/12 Crypto.Ecdsa.sign
+4.1.3/12 Crypto.Ec.Ecdsa.sign
   Use the hash function selected during the setup procedure to compute the
-4.1.3/13 Crypto.Ecdsa.sign
+4.1.3/13 Crypto.Ec.Ecdsa.sign
   H = Hash(M)
-4.1.3/14 Crypto.Ecdsa.sign
+4.1.3/14 Crypto.Ec.Ecdsa.sign
   of length hashlen octets as specified in Section 3.5.
-4.1.3/15 Crypto.Ecdsa.sign
+4.1.3/15 out nothing that a browser or Node does reaches it
   If the hash function outputs “invalid”, output “invalid” and
-4.1.3/17 Crypto.Ecdsa.sign
+4.1.3/17 head
   Derive an integer e from H as follows:
-4.1.3/19 Crypto.Ecdsa.sign
+4.1.3/19 Crypto.Ecdsa.leftmostBits
   Convert the octet string H to a bit string H̄ using the conversion
-4.1.3/21 Crypto.Ecdsa.sign
+4.1.3/21 Crypto.Ecdsa.leftmostBits
   Set Ē = H̄ if ⌈log_2 n⌉ ≥ 8(hashlen), and set Ē equal to the
-4.1.3/23 Crypto.Ecdsa.sign
+4.1.3/23 Crypto.Ecdsa.leftmostBits
   Convert the bit string Ē to an octet string E using the conversion
-4.1.3/25 Crypto.Ecdsa.sign
+4.1.3/25 Crypto.Ecdsa.leftmostBits
   Convert the octet string E to an integer e using the conversion routine
-4.1.3/26 Crypto.Ecdsa.sign
+4.1.3/26 head
   6. Compute:
-4.1.3/27 Crypto.Ecdsa.sign
+4.1.3/27 Crypto.Ec.Ecdsa.signNumber
   s = k^{−1}(e + rd_U) mod n.
-4.1.3/28 Crypto.Ecdsa.sign
+4.1.3/28 Crypto.Ec.Ecdsa.signNumber
   If s = 0, return to Step 1.
-4.1.3/30 Crypto.Ecdsa.sign
+4.1.3/30 Crypto.Ec.Ecdsa.signNumber
   Output S = (r, s).
 4.1.3/31 reader
   Optionally, output additional information needed to recover R efficiently
@@ -1474,51 +1520,51 @@
   However, since r provides considerable information about x_R, it is often
 4.1.3/39 reader
   At worst, log_2(h + 1) bits are needed to find x_R from r. In any case,
-4.1.4/1 Crypto.Ecdsa.verify
+4.1.4/1 Crypto.Ec.Ecdsa.verify
   Entity V must verify signed messages from entity U using ECDSA using the
-4.1.4/2 Crypto.Ecdsa.verify
+4.1.4/2 head
   Input: The verifying operation takes as input:
-4.1.4/4 Crypto.Ecdsa.verify
+4.1.4/4 Crypto.Ec.Ecdsa.verify
   An octet string M which is the message.
-4.1.4/6 Crypto.Ecdsa.verify
+4.1.4/6 Crypto.Ec.Ecdsa.verify
   Entity U’s purported signature S = (r, s) on M.
-4.1.4/8 Crypto.Ecdsa.verify
+4.1.4/8 out nothing that a browser or Node does reaches it
   Optional: extra information to recover R efficiently from r (see below).
-4.1.4/9 Crypto.Ecdsa.verify
+4.1.4/9 Crypto.Ec.Ecdsa.verify
   Output: An indication of whether the purported signature on M is valid or
-4.1.4/10 Crypto.Ecdsa.verify
+4.1.4/10 head
   Actions: Verify the purported signature S on M as follows:
-4.1.4/12 Crypto.Ecdsa.verify
+4.1.4/12 Crypto.Ec.Ecdsa.verifyNumber
   If r and s are not both integers in the interval [1, n − 1], output
-4.1.4/14 Crypto.Ecdsa.verify
+4.1.4/14 Crypto.Ec.Ecdsa.verify
   Use the hash function established during the setup procedure to compute
-4.1.4/15 Crypto.Ecdsa.verify
+4.1.4/15 Crypto.Ec.Ecdsa.verify
   H = Hash(M)
-4.1.4/16 Crypto.Ecdsa.verify
+4.1.4/16 Crypto.Ec.Ecdsa.verify
   of length hashlen octets as specified in Section 3.5.
-4.1.4/17 Crypto.Ecdsa.verify
+4.1.4/17 out nothing that a browser or Node does reaches it
   If the hash function outputs “invalid”, output “invalid” and
-4.1.4/19 Crypto.Ecdsa.verify
+4.1.4/19 head
   Derive an integer e from H as follows:
-4.1.4/21 Crypto.Ecdsa.verify
+4.1.4/21 Crypto.Ecdsa.leftmostBits
   Convert the octet string H to a bit string H̄ using the conversion
-4.1.4/23 Crypto.Ecdsa.verify
+4.1.4/23 Crypto.Ecdsa.leftmostBits
   Set Ē = H̄ if ⌈log_2 n⌉ ≥ 8(hashlen), and set Ē equal to the
-4.1.4/25 Crypto.Ecdsa.verify
+4.1.4/25 Crypto.Ecdsa.leftmostBits
   Convert the bit string Ē to an octet string E using the conversion
-4.1.4/27 Crypto.Ecdsa.verify
+4.1.4/27 Crypto.Ecdsa.leftmostBits
   Convert the octet string E to an integer e using the conversion routine
-4.1.4/28 Crypto.Ecdsa.verify
+4.1.4/28 Crypto.Ec.Ecdsa.verifyNumber
   4. Compute: u_1 = es^{−1} mod n and u_2 = rs^{−1} mod n.
-4.1.4/29 Crypto.Ecdsa.verify
+4.1.4/29 Crypto.Ec.Ecdsa.verifyNumber
   5. Compute: R = (x_R, y_R) = u_1G + u_2Q_U.
-4.1.4/30 Crypto.Ecdsa.verify
+4.1.4/30 Crypto.Ec.Ecdsa.verifyNumber
   If R = O, output “invalid” and stop.
-4.1.4/32 Crypto.Ecdsa.verify
+4.1.4/32 Crypto.Ec.Ecdsa.verifyNumber
   Convert the field element x_R to an integer x̄_R using the conversion
-4.1.4/33 Crypto.Ecdsa.verify
+4.1.4/33 Crypto.Ec.Ecdsa.verifyNumber
   7. Set v = x̄_R mod n.
-4.1.4/35 Crypto.Ecdsa.verify
+4.1.4/35 Crypto.Ec.Ecdsa.verifyNumber
   Compare v and r — if v = r, output “valid”, and if v ≠ r, output
 4.1.4/36 reader
   The optional input of extra information used to recover R efficiently
@@ -1612,7 +1658,7 @@
   For clarity, only U’s use of the operation is described.
 6.1.3/3 reader
   Entity V ’s use of the operation is analogous, but with the roles of U
-6.1.3/4 Crypto.Ec.Domain.ephemeralUnified
+6.1.3/4 head
   Entity U should establish keying data with V using the keys and
 6.1.3/5 head
   Input: The input to the key agreement operation is:
@@ -1630,7 +1676,7 @@
   If the Diffie-Hellman primitive outputs “invalid”, output
 6.1.3/15 Crypto.Ec.Domain.agree
   Decide whether to use the “standard” elliptic curve Diffie-Hellman
-6.1.3/17 Crypto.Ec.BaseField.encode
+6.1.3/17 Crypto.Ec.Domain.agree
   Convert z ∈ F_q to an octet string Z using the conversion routine
 6.1.3/19 Crypto.Ec.Domain.ephemeralUnified
   Use the key derivation function KDF established during the setup
@@ -3322,11 +3368,11 @@ C.2/16 Crypto.Pkix.writtenDomain
   • The component version is the version number of the ASN.1 type with a
 C.2/17 reader
   The notation above is used to constrain version to a set of values.
-C.2/18 Crypto.Pkix.writtenDomain
+C.2/18 head
   The meaning of these three values are as follows.
 C.2/20 Crypto.Pkix.writtenDomain
   If version is ecdpVer3, then the curve is not generated verifiably at
-C.2/21 Crypto.Pkix.fieldOf
+C.2/21 Crypto.Pkix.writtenDomain, Crypto.Pkix.fieldOf
   • The component fieldID identifies the finite field over which the
 C.2/22 Crypto.Pkix.writtenDomain
   • The component curve of type Curve (defined below) specifies the
@@ -3400,9 +3446,9 @@ C.3/33 Crypto.Pieces.Sec1.section_C_3'8
   The type ECCAlgorithms is used to identify one or more ECC algorithms,
 C.3/35 Crypto.Pieces.Sec1.section_C_3'9
   The type ECCAlgorithm is a constrained instance of the parameterized type
-C.3/37 Crypto.Pkix.noParameters
+C.3/37 out nothing that a browser or Node does reaches it
   When the optional parameters field of ECCAlgorithm is constrained to the
-C.3/38 Crypto.Pkix.noParameters
+C.3/38 out nothing that a browser or Node does reaches it
   When the optional parameters field is constrained to a type other than
 C.3/39 Crypto.Pkix.ecParametersOf
   The component ECDomainParameters was defined in Section C.2 and may
@@ -3438,7 +3484,7 @@ C.4/9 Crypto.Pkix.EcPrivateKey.number?, Crypto.Pkix.writeEcPrivateKey
   • The component privateKey is the private key defined to be the octet
 C.4/10 Crypto.Pkix.ecPrivateKeyOf, Crypto.Pkix.ecParametersOf
   • The optional component parameters specifies the elliptic curve domain
-C.4/11 Crypto.Pkix.ecPrivateKeyOf, Crypto.Pkix.ecParametersOf
+C.4/11 reader
   The type Parameters was discussed in Section C.2.
 C.4/12 Crypto.Pkix.ecPrivateKeyOf
   If the parameters are known by other means then this component may be
@@ -3460,7 +3506,7 @@ C.5/3 reader
   The signature is conveyed using the parameterized type SIGNED.
 C.5/4 Crypto.Pkix.signatureAlgorithmOf, Crypto.Pkix.ecdsaAlgorithms
   It comprises the specification of an algorithm of type
-C.5/5 Crypto.Pkix.signatureAlgorithmOf, Crypto.Pkix.ecdsaAlgorithms
+C.5/5 Crypto.Pkix.ecdsaAlgorithms, Crypto.Pkix.signatureAlgorithmOf; choice
   When the signature is generated using ECDSA with SHA-1, the algorithm
 C.5/6 Crypto.Pkix.signatureAlgorithmOf, Crypto.Pkix.ecdsaAlgorithms
   The parameters component should be omitted.

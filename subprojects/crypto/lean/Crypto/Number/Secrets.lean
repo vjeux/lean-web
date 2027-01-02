@@ -63,20 +63,22 @@ theorem fromLongString_isSome {n x : Nat} (two : 2 ≤ n) (short : x < 2 ^ (len 
 def byTesting (n : Nat) : Draws Nat := Draws.again do return fromString (len n) (← Draws.bits (len n)) n
 
 /-- The number from 1 to n - 1 of a string b of `length` bits, which is 1 more than its remainder modulo n - 1, unless b is one of the last ones, by which some remainders would be likelier than others (see SEC 1, 3.10.3). Then, and for a
-string with fewer bits than n - 1 needs, there is none. -/
+string with fewer bits than n - 1 needs, there is none. [SEC 1: 3.10.3/2, 9, 11, 12] -/
 def fromWholeRounds (length b n : Nat) : Option Nat := if n ≤ 1 ∨ 2 ^ length < n - 1 ∨ 2 ^ length / (n - 1) * (n - 1) ≤ b then none else some (1 + b % (n - 1))
 
-/-- The same from a generator's strings, another one being drawn for each that gives none (see SEC 1, 3.10.3). -/
+/-- The same from a generator's strings, another one being drawn for each that gives none (see SEC 1, 3.10.3). [SEC 1: 3.10.3/2, 8 to 10, 13] -/
 def byWholeRounds (n : Nat) (length : Nat := len n) : Draws Nat := Draws.again do return fromWholeRounds length (← Draws.bits length) n
 
 /-- Whether n can be the order of a curve for ECDSA: it has 224 bits or more (FIPS 186-5, 6.1.1, table 1, which A.2.1, A.2.2, A.3.1 and A.3.2 ask for in their first step). -/
 def forEcdsa (n : Nat) : Bool := 224 ≤ len n
 
 /-- A key pair from the generator's bits: a private key by either method, which is from 1 to n - 1, and its public key, [d]G on a curve (FIPS 186-5, A.2.1 and A.2.2) or g^x modulo p (FIPS 186-4, B.1.1 and B.1.2). `publicKey` computes that; `some
-none` stands for the ERROR of an order that is too short or a string that is. The first method takes strings of `length` bits. -/
+none` stands for the ERROR of an order that is too short or a string that is. The first method takes strings of `length` bits. [SEC 1: 3.2.1/1, 2; 4.1.2/3; 6.1.2/3, 6] -/
 def keyPair {α : Type} (n : Nat) (isAllowed : Nat → Bool) (byTest : Bool) (publicKey : Nat → Option α) (length : Nat := len n + 64) : Draws (Option (Nat × α)) := do
   if !isAllowed n then return none
+  -- [SEC 1: 3.2.1/6; 4.1.2/4; 6.1.2/4, 7]
   let d ← if byTest then some <$> byTesting n else byExtraBits n length
+  -- [SEC 1: 3.2.1/3, 8; 4.1.2/4; 6.1.2/4, 7]
   return d.bind fun d => (publicKey d).map (d, ·)
 
 /-- The least number of bits that the first method needs for a curve of NIST's, and how many the text recommends (FIPS 186-5, table A.2), by the bits of the curve's prime. -/

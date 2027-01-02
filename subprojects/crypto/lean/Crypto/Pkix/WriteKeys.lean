@@ -155,6 +155,7 @@ def writeEcPrivateKey (own : EcPrivateKey) : Result ByteArray := do
     | .named id => return ("parameters", Val.choice "named" (.arcs id))
     | .written domain hasCofactor => do return ("parameters", .choice "specified" (← writtenValue domain hasCofactor))
     | .inherited => return ("parameters", .choice "implicitCA" .null)
+  -- [SEC 1: C.4/9]
   writeAs algorithmModules.get "SEC1-v1-9" "ECPrivateKey" (.components ([("version", number 1), ("privateKey", .octets own.octets)] ++ parameters.toList ++
     (own.publicKey.map fun own => ("publicKey", Val.bits (bitsOfOctets own))).toList))
 

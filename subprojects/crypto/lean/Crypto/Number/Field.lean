@@ -15,7 +15,7 @@ namespace Crypto
 /-- A number modulo `p`, as the number from 0 to p - 1 that stands for it. -/
 structure Field (p : Nat) where
   val : Nat
-  /-- [GB/T 32918.1: Part 1, 3.1.2/1] -/
+  /-- [GB/T 32918.1: Part 1, 3.1.2/1; SEC 1: 2.1.1/4] -/
   lt : val < p
 deriving DecidableEq
 
@@ -73,10 +73,11 @@ instance [NeZero p] : HPow (Field p) Int (Field p) :=
 instance [NeZero p] : SMul Nat (Field p) := ⟨fun n a => (n : Field p) * a⟩
 instance [NeZero p] : SMul Int (Field p) := ⟨fun i a => (i : Field p) * a⟩
 
-/-- [GB/T 32918.1: Part 1, 3.1.2/4] -/
+/-- [GB/T 32918.1: Part 1, 3.1.2/4; SEC 1: 2.1.1/6] -/
 @[simp] theorem val_add (a b : Field p) : (a + b).val = (a.val + b.val) % p := rfl
-/-- [GB/T 32918.1: Part 1, 3.1.2/5] -/
+/-- [GB/T 32918.1: Part 1, 3.1.2/5; SEC 1: 2.1.1/7] -/
 @[simp] theorem val_mul (a b : Field p) : (a * b).val = (a.val * b.val) % p := rfl
+/-- [SEC 1: 2.1.1/12] -/
 @[simp] theorem val_neg (a : Field p) : (-a).val = (p - a.val) % p := rfl
 @[simp] theorem val_sub (a b : Field p) : (a - b).val = (a.val + (p - b.val)) % p := rfl
 @[simp] theorem val_ofNat [NeZero p] (n : Nat) : (no_index (OfNat.ofNat n) : Field p).val = n % p := rfl
@@ -92,10 +93,11 @@ theorem add_assoc (a b c : Field p) : a + b + c = a + (b + c) := by
 theorem add_comm (a b : Field p) : a + b = b + a := by
   apply ext; simp [Nat.add_comm]
 
-/-- [GB/T 32918.1: Part 1, 3.1.2/2] -/
+/-- [GB/T 32918.1: Part 1, 3.1.2/2; SEC 1: 2.1.1/9] -/
 theorem add_zero [NeZero p] (a : Field p) : a + 0 = a := by
   apply ext; simp only [val_add, val_zero, Nat.add_zero]; exact Nat.mod_eq_of_lt a.lt
 
+/-- [SEC 1: 2.1.1/12] -/
 theorem neg_add_cancel [NeZero p] (a : Field p) : -a + a = 0 := by
   apply ext
   simp only [val_add, val_neg, val_zero, Nat.mod_add_mod]
@@ -107,7 +109,7 @@ theorem mul_assoc (a b c : Field p) : a * b * c = a * (b * c) := by
 theorem mul_comm (a b : Field p) : a * b = b * a := by
   apply ext; simp [Nat.mul_comm]
 
-/-- [GB/T 32918.1: Part 1, 3.1.2/3] -/
+/-- [GB/T 32918.1: Part 1, 3.1.2/3; SEC 1: 2.1.1/9] -/
 theorem mul_one [NeZero p] (a : Field p) : a * 1 = a := by
   apply ext
   have one : (1 : Field p).val = 1 % p := rfl
@@ -127,6 +129,7 @@ theorem left_distrib (a b c : Field p) : a * (b + c) = a * b + a * c := by
 theorem right_distrib (a b c : Field p) : (a + b) * c = a * c + b * c := by
   rw [mul_comm, left_distrib, mul_comm c, mul_comm c]
 
+/-- [SEC 1: 2.1.1/16] -/
 theorem sub_eq_add_neg (a b : Field p) : a - b = a + -b := by
   apply ext; simp only [val_sub, val_add, val_neg, Nat.add_mod_mod]
 
@@ -208,7 +211,7 @@ instance [IsPrime p] : NeZero p := ⟨fun zero => by have := IsPrime.prime (p :=
 
 theorem val_inv (a : Field p) : (a⁻¹).val = ((Nat.extendedGcd a.val p).coeffA % (p : Int)).toNat := rfl
 
-/-- spec 063 FR5: what is not 0 has an inverse. -/
+/-- spec 063 FR5: what is not 0 has an inverse. [SEC 1: 2.1.1/13] -/
 theorem mul_inv [IsPrime p] {a : Field p} (h : a ≠ 0) : a * a⁻¹ = 1 := by
   have prime := IsPrime.prime (p := p)
   have two := prime.two_le

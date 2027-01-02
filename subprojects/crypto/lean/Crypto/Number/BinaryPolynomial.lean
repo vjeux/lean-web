@@ -50,7 +50,7 @@ def mulModRounds (m f a b : Nat) : (i : Nat) → (sum : Nat) → Nat
     let sum := if sum.testBit m then sum ^^^ f else sum
     mulModRounds m f a b i (if b.testBit i then sum ^^^ a else sum)
 
-/-- The product in the field of the polynomials modulo f, for a and b of a lower degree than f. [GB/T 32918.1: Part 1, 3.1.3/10, 11; Part 1, A.2.1.1/6] -/
+/-- The product in the field of the polynomials modulo f, for a and b of a lower degree than f. [GB/T 32918.1: Part 1, 3.1.3/10, 11; Part 1, A.2.1.1/6; SEC 1: 2.1.2/7] -/
 def mulMod (m f a b : Nat) : Nat := mulModRounds m f a b (Number.len b) 0
 
 /-- a squared `count` times, which is a to the power 2^count. -/

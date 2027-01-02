@@ -87,11 +87,15 @@ def ecPrivateKeyOf (own : ByteArray) (rules : Rules := .distinguished) : Result 
   let value ← match read? keyModules.get rules type own with
     | .ok value => pure value
     | .error _ => readIn "SEC1-v1-9" "ECPrivateKey" own rules
+  -- [SEC 1: C.4/7, 8]
   if (← integer (← part value "version")) != 1 then throw ⟨"RFC 5915, 3", "the version has to be 1"⟩
+  -- [SEC 1: C.4/10, 12]
   let parameters ← optional value "parameters" fun
     | .choice "namedCurve" id | .choice "named" id => .named <$> arcs id
     | .choice "specified" own => writtenParameters own
+    -- [SEC 1: C.4/12]
     | _ => return .inherited
+  -- [SEC 1: C.4/13]
   let publicKey ← optional value "publicKey" fun own => do
     let own ← bits own
     if own.length % 8 != 0 then throw ⟨"RFC 5480, 2.2", "the key is not made of whole octets"⟩
@@ -101,7 +105,9 @@ def ecPrivateKeyOf (own : ByteArray) (rules : Rules := .distinguished) : Result 
 /-- The number of a private key, where the curve is here: it has as many octets as the order of the curve (RFC 5915, 3), and "Elliptic curve private keys are integers in a certain range", from 1 to n - 1 (SEC 1, 3.10.3 and
 3.2.1). -/
 def EcPrivateKey.number? (own : EcPrivateKey) (domain : Ec.Domain) : Option Nat := do
+  -- [SEC 1: C.4/2]
   let d := toNatBE own.octets
+  -- [SEC 1: C.4/9]
   guard (own.octets.size = Number.ceilDiv (Number.len domain.n) 8 ∧ 0 < d ∧ d < domain.n)
   return d
 
@@ -165,6 +171,7 @@ def PrivateKeyInfo.key? (own : PrivateKeyInfo) (rules : Rules := .distinguished)
     return .dh (← dhParametersOf parameters rules) (← natural (← readIn "PKIX1Algorithms88" "DHPublicKey" own.key rules))
   -- And so for PKCS #3, which says nothing of it.
   else if id = idDhKeyAgreement then some do return .dhKeyAgreement (← pkcs3Of own.algorithm rules) (← natural (← readIn "PKIX1Algorithms88" "DHPublicKey" own.key rules))
+  -- [SEC 1: C.4/17]
   else if id = idEcPublicKey then some (ec .any)
   else if id = idEcDh then some (ec .dh)
   else if id = idEcMqv then some (ec .mqv)

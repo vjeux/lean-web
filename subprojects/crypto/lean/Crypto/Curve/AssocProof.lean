@@ -52,6 +52,7 @@ private theorem not_double_root
 
 /-! ## Basic properties of `add` and `neg` -/
 
+/-- [SEC 1: 2.2.1/29] -/
 theorem zero_add (P : Point c) : .infinity + P = P := rfl
 
 theorem add_zero (P : Point c) : P + .infinity = P := by
@@ -86,7 +87,7 @@ private theorem affine_eq {x1 y1 x2 y2 : Field c.p}
     (Point.affine x1 y1 h1 : Point c) = Point.affine x2 y2 h2 := by
   subst hx; subst hy; rfl
 
-/-- spec 063 FR5: the order in which two points are added makes no difference. -/
+/-- spec 063 FR5: the order in which two points are added makes no difference. [SEC 1: 2.2.1/30] -/
 theorem add_comm (P Q : Point c) : P + Q = Q + P := by
   cases P with
   | infinity => exact (add_zero Q).symm
@@ -136,7 +137,7 @@ theorem add_comm (P Q : Point c) : P + Q = Q + P := by
             grind
           grind
 
-/-- spec 063 FR5: a point and its negative give the point at infinity. [GB/T 32918.1: Part 1, 3.2.3.1/4] -/
+/-- spec 063 FR5: a point and its negative give the point at infinity. [GB/T 32918.1: Part 1, 3.2.3.1/4; SEC 1: 2.2.1/29] -/
 theorem add_neg_self (P : Point c) : P + (-P) = .infinity := by
   cases P with
   | infinity => rfl
@@ -1231,6 +1232,7 @@ end Helpers
 
 /-- spec 063 FR5: three points give the same sum whichever two are added first. -/
 theorem add_assoc {c : Curve} (smooth : 4 * c.a * c.a * c.a + 27 * c.b * c.b ≠ 0) (P Q R : Point c) :
+    -- [SEC 1: 2.2.1/29]
     P + Q + R = P + (Q + R) := by
   cases P with
   | infinity => rfl

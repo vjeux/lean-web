@@ -131,7 +131,7 @@ theorem toNatBE_go_ofNatBE (length n : Nat) (m i before : Nat) (h : i + m = leng
     rw [Nat.pow_succ, Nat.add_mul, Nat.mul_assoc, Nat.mul_comm 256, Nat.mul_comm (n / 256 ^ m % 256)]
     omega
 
-/-- The bytes of a number that has room in them are read back as the number: OS2IP undoes I2OSP (RFC 8017, 4). -/
+/-- The bytes of a number that has room in them are read back as the number: OS2IP undoes I2OSP (RFC 8017, 4). [SEC 1: 2.3.7/5, 6] -/
 theorem toNatBE_ofNatBE {length n : Nat} (h : n < 256 ^ length) : toNatBE (ofNatBE length n) = n := by
   rw [toNatBE, size_ofNatBE, toNatBE_go_ofNatBE length n length 0 0 (by omega), Nat.zero_mul, Nat.zero_add, Nat.mod_eq_of_lt h]
 
