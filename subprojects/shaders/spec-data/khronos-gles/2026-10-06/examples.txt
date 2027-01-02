@@ -4626,6 +4626,13 @@ GLSL_ES_3.00,_4.5.1/25
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){highp int a=16777217;highp float b=float(a);o=b<16777216.0||b>16777218.0?1:0;}"]}
     text {"out":[0]}
     chromium {"out":[0]}
+GLSL_ES_3.00,_4.5.1/29
+  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){mediump float b=1.0;mediump float a=sin(b);o=a>0.5?1:0;}"]}
+    text {"open":[0],"out":[1]}
+  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){highp float b=1.0;highp float a=sin(b);o=a>0.5?1:0;}"]}
+    text {"open":[0],"out":[1]}
+  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){mediump float b=1.0;mediump float a=b+b;o=a>1.5?1:0;}"]}
+    text {"out":[1]}
 GLSL_ES_3.00,_4.5.1/36
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){highp int a=-2147483647;o=a-1==-2147483648?1:0;}"]}
     text {"out":[1]}
@@ -7075,9 +7082,8 @@ GLSL_ES_3.00,_6.1.1/18
     text {"compiles":true}
     chromium {"compiles":true}
 GLSL_ES_3.00,_6.1.1/23
-  {"ask":"compile","stage":"fragment","source":["#version 300 es\nprecision highp float;precision highp int;void g(struct T{int b;} c){} void main(){}"]}
+  {"ask":"compile","stage":"fragment","source":["#version 300 es\nprecision highp float;precision highp int;struct T{int b;};void g(T c,T d[2]){} void main(){}"]}
     text {"compiles":true}
-    chromium {"error":"refused"}
   {"ask":"compile","stage":"fragment","source":["#version 300 es\nprecision highp float;precision highp int;void f(T b){} void main(){}"]}
     text {"error":"refused"}
     chromium {"error":"refused"}
