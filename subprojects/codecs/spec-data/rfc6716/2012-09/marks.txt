@@ -1,0 +1,1706 @@
+# What makes true here what this text says, and what of it needs nothing: a unit, or a part of it by its place there (`5.3/2`), with its mark
+# (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
+1/1 reader
+  The Opus codec is a real-time interactive audio codec designed to meet
+1/2 reader
+  It is composed of a layer based on Linear Prediction (LP) [LPC] and a
+1/3 reader
+  The main idea behind using two layers is as follows: in speech, linear
+1/4 reader
+  Thus, a codec with both layers available can operate over a wider range
+1/6 reader
+  Section 6 provides a decoder conformance test.
+1/7 reader
+  The decoder contains a great deal of integer and fixed-point arithmetic
+1/8 reader
+  Additionally, any conflict between the symbolic representation and the
+1/9 reader
+  For the practical reasons of compatibility and testability, it would be
+1/10 reader
+  The C language is also one of the most widely understood, human-readable
+1/12 reader
+  While the symbolic representation is unambiguous and complete, it is not
+1/13 reader
+  For this reason, this document also describes significant parts of the
+1/14 reader
+  These descriptions are intended to be accurate and informative, but the
+1/15 reader
+  Numerous references to the implementation are provided for this purpose.
+1/16 reader
+  The descriptions sometimes differ from the reference in ordering or
+1/17 reader
+  For example, the right shift and left shift operations in the reference
+1/18 reader
+  In general, the text is focused on the "what" and "why" while the
+1.1/1 reader
+  The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+1.1/3 reader
+  The notation "Q<n>", where n is an integer, denotes the number of binary
+1.1/4 reader
+  For example, a signed Q14 value in a 16-bit word can represent values
+1.1/5 reader
+  This notation is for informational purposes only.
+1.1/7 reader
+  For example, the text will explicitly indicate any shifts required after
+1.1.4/1 head
+  The sign of x, i.e.,
+1.1.5/1 head
+  The absolute value of x, i.e.,
+1.1.10/3 head
+  Examples:
+2/1 reader
+  The Opus codec scales from 6 kbit/s narrowband mono speech to 510 kbit/s
+2/2 reader
+  At any given time, either the LP layer, the MDCT layer, or both, may be
+2/3 reader
+  It can seamlessly switch between all of its various operating modes,
+2/4 head
+  The codec allows input and output of various audio bandwidths, defined as
+2/6 head
+  Table 1
+2/8 reader
+  Opus defines super-wideband (SWB) with an effective sample rate of 24
+2/9 reader
+  This was chosen for a number of reasons.
+2/10 reader
+  The band layout in the MDCT layer naturally allows skipping coefficients
+2/11 reader
+  A sample rate of 24 kHz also makes resampling in the MDCT layer easier,
+2/12 reader
+  Experimental changes to the band layout to allow a 16 kHz cutoff (32 kHz
+2/13 reader
+  Therefore, if an application wishes to process a signal sampled at 32
+2/14 reader
+  The LP layer is based on the SILK codec [SILK].
+2/15 reader
+  It supports NB, MB, or WB audio and frame sizes from 10 ms to 60 ms, and
+2/16 reader
+  A small additional delay (up to 1.5 ms) may be required for sampling rate
+2/17 reader
+  Like Vorbis [VORBIS-WEBSITE] and many other modern codecs, SILK is
+2/18 reader
+  The version of SILK used in Opus is substantially modified from, and not
+2/19 reader
+  This document does not serve to define that format, but those interested
+2/20 reader
+  The MDCT layer is based on the Constrained-Energy Lapped Transform (CELT)
+2/21 reader
+  It supports NB, WB, SWB, or FB audio and frame sizes from 2.5 ms to 20
+2/22 reader
+  The CELT codec is inherently designed for CBR coding, but unlike many CBR
+2/23 reader
+  It internally allocates bits to exactly fill any given target budget, and
+2/24 reader
+  The MDCT layer is not used for speech when the audio bandwidth is WB or
+2/25 reader
+  On the other hand, non-speech signals are not always adequately coded
+2/26 reader
+  Therefore, the MDCT layer should be used for music signals.
+2/33 reader
+  This approach ensures a sender and receiver can always interoperate,
+2/39 reader
+  To compensate for the different look-ahead required by each layer, the
+2/40 reader
+  This ensures that low frequencies and high frequencies arrive at the same
+2/41 reader
+  This extra delay may be reduced by an encoder by using less look- ahead
+2/42 reader
+  However, the base 2.5 ms look-ahead in the CELT layer cannot be reduced
+2/44 reader
+  The hybrid approach makes it easy to support both CBR and VBR coding.
+2/45 reader
+  Although the LP layer is VBR, the bit allocation of the MDCT layer can
+2.1/1 reader
+  The Opus codec includes a number of control parameters that can be
+2.1/2 reader
+  These parameters only affect the encoder since any impact they have on
+2.1/3 reader
+  Any Opus implementation can add or modify these control parameters
+2.1/4 reader
+  The most important encoder control parameters in the reference encoder
+2.1.1/1 reader
+  Opus supports all bitrates from 6 kbit/s to 510 kbit/s.
+2.1.1/2 reader
+  All other parameters being equal, higher bitrate results in higher
+2.1.1/3 reader
+  For a frame size of 20 ms, these are the bitrate "sweet spots" for Opus
+2.1.1/4 reader
+  o 8-12 kbit/s for NB speech,
+2.1.1/5 reader
+  o 16-20 kbit/s for WB speech,
+2.1.1/6 reader
+  o 28-40 kbit/s for FB speech,
+2.1.1/7 reader
+  o 48-64 kbit/s for FB mono music, and
+2.1.1/8 reader
+  o 64-128 kbit/s for FB stereo music.
+2.1.2/3 reader
+  In some cases, it is desirable to encode a stereo input stream in mono
+2.1.2/4 reader
+  The number of channels encoded can be selected in real-time, but by
+2.1.3/1 head
+  The audio bandwidths supported by Opus are listed in Table 1.
+2.1.3/4 reader
+  Similarly, the reference encoder can take a 48 kHz input signal and
+2.1.3/5 reader
+  The higher the audio bandwidth, the higher the required bitrate to
+2.1.3/6 reader
+  The audio bandwidth can be explicitly specified in real- time, but, by
+2.1.4/3 reader
+  For real-time applications, sending fewer packets per second reduces the
+2.1.4/4 reader
+  However, it increases latency and sensitivity to packet losses, as losing
+2.1.4/5 reader
+  Increasing the frame duration also slightly improves coding efficiency,
+2.1.4/6 reader
+  For this reason, 20 ms frames are a good choice for most applications.
+2.1.5/1 reader
+  There are various aspects of the Opus encoding process where trade- offs
+2.1.5/2 reader
+  In the reference encoder, the complexity is selected using an integer
+2.1.5/3 reader
+  Examples of computations for which such trade-offs may occur are:
+2.1.5/4 reader
+  o The order of the pitch analysis whitening filter [WHITENING],
+2.1.5/5 reader
+  o The order of the short-term noise shaping filter,
+2.1.5/6 reader
+  o The number of states in delayed decision quantization of the residual
+2.1.5/7 reader
+  o The use of certain bitstream features such as variable time- frequency
+2.1.6/1 reader
+  Audio codecs often exploit inter-frame correlations to reduce the bitrate
+2.1.6/2 reader
+  The extent to which Opus exploits inter-frame dependencies can be
+2.1.7/1 reader
+  Another mechanism providing robustness against packet loss is the in-
+2.1.7/2 reader
+  Packets that are determined to contain perceptually important speech
+2.1.8/1 reader
+  Opus is more efficient when operating with variable bitrate (VBR), which
+2.1.8/2 reader
+  When low-latency transmission is required over a relatively slow
+2.1.8/3 reader
+  This uses VBR in a way that simulates a "bit reservoir" and is equivalent
+2.1.8/4 reader
+  In some (rare) applications, constant bitrate (CBR) is required.
+2.1.8/5 reader
+  There are two main reasons to operate in CBR mode:
+2.1.8/6 reader
+  o When the transport only supports a fixed size for each compressed
+2.1.8/7 reader
+  o When encryption is used for an audio stream that is either highly
+2.1.8/8 reader
+  Bitrate may still be allowed to vary, even with sensitive data, as long
+2.1.8/9 reader
+  To achieve this, an application should still run Opus in CBR mode, but
+2.1.9/1 reader
+  Discontinuous Transmission (DTX) reduces the bitrate during silence or
+2.1.9/2 reader
+  When DTX is enabled, only one frame is encoded every 400 milliseconds.
+3/1 reader
+  The Opus encoder produces "packets", which are each a contiguous set of
+3/2 reader
+  The packets described here do not include such things as IP, UDP, or RTP
+3/4 head
+  This section describes the possible combinations of these parameters and
+3/11 head
+  These are summarized in Section 3.4 along with appropriate means of
+3.1/4 head
+  A description of each of these fields follows.
+3.1/6 head
+  Figure 1: The TOC Byte
+3.1/16 head
+  Table 2 lists the parameters for each configuration.
+3.1/18 head
+  Table 2: TOC Byte Configuration Parameters
+3.1/27 reader
+  This document refers to a packet as a code 0 packet, code 1 packet, etc.,
+3.2/1 head
+  This section describes how frames are packed according to each possible
+3.2.1/9 reader
+  For 20 ms frames, this represents a bitrate of 510 kbit/s, which is
+3.2.1/10 reader
+  Beyond this point, lossless codecs are more appropriate.
+3.2.1/11 reader
+  It is also roughly the maximum useful rate of the MDCT layer as, shortly
+3.2.2/3 head
+  Figure 2: A Code 0 Packet
+3.2.3/1 head
+  Size
+3.2.3/5 head
+  Figure 3: A Code 1 Packet
+3.2.4/1 head
+  Sizes
+3.2.4/4 head
+  This is illustrated in Figure 4.
+3.2.4/10 head
+  Figure 4: A Code 2 Packet
+3.2.5/6 head
+  Figure 5 illustrates the layout of the frame count byte.
+3.2.5/8 head
+  Figure 5: The frame count byte
+3.2.5/15 reader
+  Although this encoding provides multiple ways to indicate a given number
+3.2.5/18 reader
+  By using the value 255 multiple times, it is possible to create a packet
+3.2.5/26 head
+  Figure 6: A CBR Code 3 Packet
+3.2.5/32 head
+  Figure 7: A VBR Code 3 Packet
+3.3/3 head
+  Figure 8
+3.3/6 head
+  Figure 9
+3.3/9 head
+  Figure 10
+3.3/12 head
+  Figure 11
+3.4/2 reader
+  They are reserved for future applications, such as in-band headers
+3.4/4 head
+  These constraints are summarized here for reference:
+4.1/1 reader
+  Opus uses an entropy coder based on range coding [RANGE-CODING]
+4.1/2 reader
+  It is very similar to arithmetic encoding, except that encoding is done
+4.1/6 reader
+  This reduces complexity and makes the stream more resilient to bit
+4.1/11 reader
+  Legend:
+4.1/12 reader
+  LSB = Least Significant Bit MSB = Most Significant Bit
+4.1/13 head
+  Figure 12: Illustrative Example of Packing Range Coder and Raw Bits Data
+4.1/21 reader
+  The range decoder extracts the symbols and integers encoded using the
+4.1.2/1 head
+  Decoding a symbol is a two-step process.
+4.1.2/14 reader
+  Using a special case for the first symbol (rather than the last symbol,
+4.1.2/15 reader
+  This makes the cost of coding a 0 slightly smaller, on average, than its
+4.1.2/16 reader
+  When contexts are designed so that 0 is the most probable symbol, which
+4.1.2/17 reader
+  It also makes some of the special-case decoding routines in Section 4.1.3
+4.1.2.1/7 head
+  See Section 4.1.1 for the initialization used to process the first byte.
+4.1.2.1/8 head
+  Then, it sets
+4.1.2.1/12 reader
+  The encoder is expected to terminate the stream in such a way that the
+4.1.2.1/13 head
+  Section 5.1.5 describes a procedure for doing this.
+4.1.2.1/16 head
+  Figure 13: Illustrative Example of Raw Bits Overlapping Range Coder Data
+4.1.3.2/4 reader
+  The implementation requires no multiplications or divisions.
+4.1.3.3/5 reader
+  Combining the search with the update allows the division to be replaced
+4.1.3.3/6 reader
+  This is the primary interface with the range decoder in the SILK layer,
+4.1.3.3/7 reader
+  Although icdf[k] is more convenient for the code, the frequency counts,
+4.1.5/3 reader
+  The limit of 8 bits in the range coded symbol is a trade-off between
+4.1.6/2 reader
+  This drives allocation decisions that must match those made in the
+4.1.6/7 reader
+  In practice, although the number of bits used so far is an upper bound,
+4.1.6/8 reader
+  However, this error is bounded, and periodic calls to ec_tell() or
+4.1.6/10 reader
+  In this case, the return value of ec_tell_frac() will only advance by
+4.1.6/13 reader
+  The extra two bits over the actual amount buffered by the range coder
+4.1.6.1/4 reader
+  This is the bit reserved for termination of the encoder.
+4.1.6.2/3 head
+  Let
+4.1.6.2/6 head
+  Then, the following procedure can be used to add one bit of precision to
+4.1.6.2/7 head
+  First, update
+4.1.6.2/9 head
+  Then, add the 16th bit of r_Q15 to lg via
+4.1.6.2/11 head
+  Finally, if this bit was a 1, reduce r_Q15 by a factor of two via
+4.2.1/1 head
+  An overview of the decoder is given in Figure 14.
+4.2.1/4 head
+  Figure 14: SILK Decoder
+4.2.2/5 reader
+  They are, in most respects, identical to regular, active SILK frames,
+4.2.2/6 reader
+  This document uses "SILK frame" to refer to either one and "regular SILK
+4.2.2/11 reader
+  Thus, packing multiple SILK frames in a single Opus frame saves, on
+4.2.2/12 reader
+  It also allows some parameters to be predicted from prior SILK frames in
+4.2.2/15 reader
+  It would be required to do so anyway for Hybrid Opus frames or to support
+4.2.2/16 head
+  Table 3 summarizes the overall grouping of the contents of the LP layer.
+4.2.2/17 head
+  Figures 15 and 16 illustrate the ordering of the various SILK frames for
+4.2.2/19 head
+  Table 3: Organization of the SILK layer of an Opus Frame
+4.2.2/21 head
+  Figure 15: A 60 ms Mono Frame
+4.2.2/23 head
+  Figure 16: A 60 ms Stereo Frame
+4.2.3/5 reader
+  Thus, a receiver can determine if an Opus frame contains any active SILK
+4.2.4/6 head
+  Table 4: LBRR Flag PDFs
+4.2.5/6 out it is for whoever writes a file, and a reader takes any
+  In order to properly produce LBRR frames under all conditions, an encoder
+4.2.5/7 reader
+  However, the reference implementation opts to disable LBRR frames at the
+4.2.5/8 reader
+  Since transitions are relatively infrequent in normal usage, this does
+4.2.5/10 head
+  Section 4.2.7 describes their exact contents.
+4.2.6/2 head
+  Section 4.2.7 describes their contents, as well.
+4.2.7/1 head
+  Each SILK frame includes a set of side information that encodes
+4.2.7/9 head
+  Table 5 details the overall organization of a SILK frame.
+4.2.7/11 head
+  Table 5: Order of the Symbols in an Individual SILK Frame
+4.2.7.1/13 head
+  The details are as follows.
+4.2.7.1/17 head
+  Table 6: Stereo Weight PDFs
+4.2.7.1/23 head
+  Then, the two prediction weights, w0_Q13 and w1_Q13, are
+4.2.7.1/28 reader
+  The constant 6554 is approximately 0.1 in Q16.
+4.2.7.1/31 head
+  Table 7: Stereo Weight Table
+4.2.7.2/2 head
+  It appears only when
+4.2.7.2/5 head
+  o Either
+4.2.7.2/16 reader
+  Otherwise, the stereo image will collapse.
+4.2.7.2/18 head
+  Table 8: Mid-only Flag PDF
+4.2.7.3/6 head
+  Table 9: Frame Type PDFs
+4.2.7.3/8 head
+  Table 10: Signal Type and Quantization Offset Type from Frame Type
+4.2.7.4/2 reader
+  These gains control the step size between quantization levels of the
+4.2.7.4/3 reader
+  They are independent of and unrelated to the pitch contours coded for
+4.2.7.4/6 head
+  Independent coding is used if and only if
+4.2.7.4/8 head
+  o Either
+4.2.7.4/13 head
+  Table 11: PDFs for Independent Quantization Gain MSB Coding
+4.2.7.4/16 head
+  Table 12: PDF for Independent Quantization Gain LSB Coding
+4.2.7.4/21 reader
+  This may help some implementations limit the change in precision of their
+4.2.7.4/22 reader
+  The indices to which this clamp applies cannot simply be removed from the
+4.2.7.4/28 head
+  Table 13: PDF for Delta Quantization Gain Coding
+4.2.7.4/35 head
+  Then,
+4.2.7.5/1 head
+  Coding (LPC) Coefficients
+4.2.7.5/4 reader
+  These represent the interleaved zeros on the upper half of the unit
+4.2.7.5/6 out it is for whoever writes a file, and a reader takes any
+  An encoder SHOULD also use the same process.
+4.2.7.5/11 reader
+  All of this is necessary to ensure the reconstruction process is stable.
+4.2.7.5.1/11 head
+  Table 14: PDFs for Normalized LSF Stage-1 Index Decoding
+4.2.7.5.2/5 head
+  Table 15: PDFs for NB/MB Normalized LSF Stage-2 Index Decoding
+4.2.7.5.2/7 head
+  Table 16: PDFs for WB Normalized LSF Stage-2 Index Decoding
+4.2.7.5.2/9 head
+  Table 17: Codebook Selection for NB/MB Normalized LSF Stage-2 Index
+4.2.7.5.2/11 head
+  Table 18: Codebook Selection for WB Normalized LSF Stage-2 Index Decoding
+4.2.7.5.2/12 head
+  Decoding the second stage residual proceeds as follows.
+4.2.7.5.2/17 head
+  Table 19: PDF for Normalized LSF Index Extension Decoding
+4.2.7.5.2/20 reader
+  The backwards prediction process in the encoder subtracts a prediction
+4.2.7.5.2/25 head
+  Table 20: Prediction Weights for Normalized LSF Decoding
+4.2.7.5.2/35 head
+  Table 21: Prediction Weight Selection for NB/MB Normalized LSF Decoding
+4.2.7.5.2/37 head
+  Table 22: Prediction Weight Selection for WB Normalized LSF Decoding
+4.2.7.5.3/1 reader
+  Once the stage-1 index I1 and the stage-2 residual res_Q10[] have been
+4.2.7.5.3/11 reader
+  The constant 46214 here is approximately the square root of 2 in Q15.
+4.2.7.5.3/12 reader
+  The cb1_Q8[] vector completely determines these weights, and they may be
+4.2.7.5.3/13 reader
+  The reference implementation already requires code to compute these
+4.2.7.5.3/15 reader
+  Table 23: NB/MB Normalized LSF Stage-1 Codebook Vectors
+4.2.7.5.3/17 reader
+  Table 24: WB Normalized LSF Stage-1 Codebook Vectors
+4.2.7.5.3/21 reader
+  However, nothing in either the reconstruction process or the quantization
+4.2.7.5.3/22 reader
+  When using the reference encoder, roughly 2% of frames violate this
+4.2.7.5.3/23 reader
+  The next section describes a stabilization procedure used to make these
+4.2.7.5.4/2 reader
+  This process ensures that consecutive values of the normalized LSF
+4.2.7.5.4/6 head
+  Table 25: Minimum Spacing for Normalized LSF Coefficients
+4.2.7.5.4/7 reader
+  The procedure starts off by trying to make small adjustments that attempt
+4.2.7.5.4/8 reader
+  After 20 such adjustments, it falls back to a more direct method that
+4.2.7.5.4/23 reader
+  There is no need to check if the coefficients satisfy all the constraints
+4.2.7.5.4/24 reader
+  If they do, then it will not change their values.
+4.2.7.5.5/4 head
+  After either
+4.2.7.5.5/10 head
+  Table 26: PDF for Normalized LSF Interpolation Index
+4.2.7.5.6/3 head
+  with
+4.2.7.5.6/14 out it is for whoever writes a file, and a reader takes any
+  The encoder SHOULD use the inverse of this piecewise linear
+4.2.7.5.6/15 reader
+  These values are also re-ordered to improve numerical accuracy when
+4.2.7.5.6/17 head
+  Table 27: LSF Ordering for Polynomial Evaluation
+4.2.7.5.6/24 head
+  Table 28: Q12 Cosine Table for LSF Conversion
+4.2.7.5.6/34 reader
+  The use of Q17 values for the cosine terms in an otherwise Q16 expression
+4.2.7.5.6/35 reader
+  The multiplications in this recurrence may require up to 48 bits of
+4.2.7.5.6/36 reader
+  In practice, each row of the recurrence only depends on the previous row,
+4.2.7.5.6/42 reader
+  The sum and difference of two terms from each of the p_Q16 and q_Q16
+4.2.7.5.6/43 reader
+  The promotion of the expression from Q16 to Q17 implicitly scales the
+4.2.7.5.7/1 reader
+  The a32_Q17[] coefficients are too large to fit in a 16-bit value, which
+4.2.7.5.7/9 reader
+  This is an approximation of the chirp factor needed to reduce the target
+4.2.7.5.7/10 reader
+  The upper bound on maxabs_Q12, 163838, was chosen because it is equal to
+4.2.7.5.7/14 reader
+  The first multiply may require up to 48 bits of precision in the result
+4.2.7.5.7/16 reader
+  The reference implementation uses a slightly more complex formulation
+4.2.7.5.8/1 reader
+  The prediction gain of an LPC synthesis filter is the square root of the
+4.2.7.5.8/4 reader
+  The filter is stable if and only if the magnitude of these coefficients
+4.2.7.5.8/8 reader
+  However, silk_LPC_inverse_pred_gain_QA() approximates this using
+4.2.7.5.8/9 reader
+  Since small changes in the coefficients can make a stable filter
+4.2.7.5.8/10 head
+  Thus, let
+4.2.7.5.8/20 reader
+  The constant 16773022 here is approximately 0.99975 in Q24.
+4.2.7.5.8/26 reader
+  The constant 107374 here is approximately 1/10000 in Q30.
+4.2.7.5.8/39 reader
+  Every multiply in this procedure except the one used to compute
+4.2.7.5.8/40 reader
+  In practice, because each row only depends on the next one, an
+4.2.7.5.8/42 reader
+  However, the problem of determining stability is ill-conditioned when the
+4.2.7.5.8/43 reader
+  This fixed-point algorithm is not mathematically guaranteed to correctly
+4.2.7.6.1/2 head
+  Absolute coding is used if and only if
+4.2.7.6.1/12 head
+  Table 29: PDF for High Part of Primary Pitch Lag
+4.2.7.6.1/14 head
+  Table 30: PDF for Low Part of Primary Pitch Lag
+4.2.7.6.1/18 head
+  Otherwise, the final primary pitch lag is then
+4.2.7.6.1/21 reader
+  This allows a per-frame change in the pitch lag of -8 to +11 samples.
+4.2.7.6.1/23 reader
+  However, because an Opus frame can use relative coding for at most two
+4.2.7.6.1/25 head
+  Table 31: PDF for Primary Pitch Lag Change
+4.2.7.6.1/30 head
+  Table 32: PDFs for Subframe Pitch Contour
+4.2.7.6.1/32 head
+  Table 33: Codebook Vectors for Subframe Pitch Contour: NB, 10 ms Frames
+4.2.7.6.1/34 head
+  Table 34: Codebook Vectors for Subframe Pitch Contour: NB, 20 ms Frames
+4.2.7.6.1/36 head
+  Table 35: Codebook Vectors for Subframe Pitch Contour: MB or WB, 10 ms
+4.2.7.6.1/38 head
+  Table 36: Codebook Vectors for Subframe Pitch Contour: MB or WB, 20 ms
+4.2.7.6.1/41 head
+  Then the final pitch lag for that subframe is
+4.2.7.6.2/2 reader
+  The three codebooks each represent different rate-distortion trade-offs,
+4.2.7.6.2/3 reader
+  The importance of the filter coefficients generally depends on two
+4.2.7.6.2/4 reader
+  Greater periodicity and decaying energy both lead to more important
+4.2.7.6.2/5 reader
+  Thus, they should be coded with lower distortion and higher rate.
+4.2.7.6.2/6 reader
+  These properties are relatively stable over the duration of a single SILK
+4.2.7.6.2/11 head
+  Table 37: Periodicity Index PDF
+4.2.7.6.2/16 head
+  Table 38: LTP Filter PDFs
+4.2.7.6.2/18 head
+  Table 39: Codebook Vectors for LTP Filter, Periodicity Index 0
+4.2.7.6.2/20 head
+  Table 40: Codebook Vectors for LTP Filter, Periodicity Index 1
+4.2.7.6.2/22 head
+  Table 41: Codebook Vectors for LTP Filter, Periodicity Index 2
+4.2.7.6.3/3 head
+  o Either
+4.2.7.6.3/6 reader
+  This allows the encoder to trade off the prediction gain between packets
+4.2.7.6.3/14 head
+  Table 42: PDF for LTP Scaling Parameter
+4.2.7.7/3 reader
+  The encoder may consider the choice of seed during quantization, and the
+4.2.7.7/6 head
+  Table 43: PDF for LCG Seed
+4.2.7.8/6 reader
+  This encoding is better suited to the more Gaussian-like distribution of
+4.2.7.8/8 reader
+  This adds a small coding efficiency loss, but greatly reduces the
+4.2.7.8/16 head
+  Table 44: Number of Shell Blocks Per SILK Frame
+4.2.7.8.1/3 reader
+  It does not directly convey any information about the bitrate or the
+4.2.7.8.1/4 reader
+  Level 0 provides a more efficient encoding at low rates generally, and
+4.2.7.8.1/5 out it is for whoever writes a file, and a reader takes any
+  An encoder should, but is not required to, use the most efficient rate
+4.2.7.8.1/7 head
+  Table 45: PDFs for the Rate Level
+4.2.7.8.2/9 reader
+  The cumulative distribution for rate level 10 is just a shifted version
+4.2.7.8.2/11 head
+  Table 46: PDFs for the Pulse Count
+4.2.7.8.3/13 head
+  Table 47: PDFs for Pulse Count Split, 16 Sample Partitions
+4.2.7.8.3/15 head
+  Table 48: PDFs for Pulse Count Split, 8 Sample Partitions
+4.2.7.8.3/17 head
+  Table 49: PDFs for Pulse Count Split, 4 Sample Partitions
+4.2.7.8.3/19 head
+  Table 50: PDFs for Pulse Count Split, 2 Sample Partitions
+4.2.7.8.4/6 head
+  Table 51: PDF for Excitation LSBs
+4.2.7.8.5/7 reader
+  Most PDFs are skewed towards negative signs because of the quantization
+4.2.7.8.5/8 reader
+  If a block contains many positive coefficients, it is sometimes
+4.2.7.8.5/10 head
+  Table 52: PDFs for Excitation Signs
+4.2.7.8.6/1 reader
+  After the signs have been read, there is enough information to
+4.2.7.8.6/5 head
+  Table 53: Excitation Quantization Offsets
+4.2.7.9/2 reader
+  Although the reference implementation only includes a fixed-point version
+4.2.7.9.1/8 head
+  During reconstruction of the first subframe for this channel after either
+4.2.7.9.1/16 reader
+  This requires storage to buffer up to 306 values of out[i] from previous
+4.2.7.9.1/17 reader
+  This corresponds to WB with a maximum pitch lag of 18 ms * 16 kHz
+4.2.7.9.1/20 reader
+  This requires storage to buffer up to 256 values of lpc[i] from previous
+4.2.7.9.1/21 reader
+  This corresponds to WB with up to three previous subframes in the current
+4.2.7.9.1/22 reader
+  The astute reader will notice that, given the definition of lpc[i] in
+4.2.7.9.2/8 reader
+  This requires storage for up to 16 values of lpc[i] (for WB frames).
+4.2.8/6 out it is for whoever writes a file, and a reader takes any
+  The encoder requires an additional one-sample delay for both mono and
+4.2.8/7 head
+  The unmixing process operates in two phases.
+4.2.9/6 reader
+  Keeping as much delay as possible on the encoder side allows an encoder
+4.2.9/7 reader
+  By contrast, if it were all applied by the decoder, then a decoder that
+4.2.9/9 reader
+  Because the actual output rate may not be 48 kHz, it may not be possible
+4.2.9/10 reader
+  The reference implementation is able to resample to any of the supported
+4.2.9/11 reader
+  Some resampling filters (including those used by the reference
+4.2.9/12 reader
+  However, such deviations are unlikely to be perceptible, and the
+4.2.9/13 out it is for whoever writes a file, and a reader takes any
+  The delays listed here are the ones that should be targeted by the
+4.2.9/15 head
+  Table 54: SILK Resampler Delay Allocations
+4.2.9/16 reader
+  NB is given a smaller decoder delay allocation than MB and WB to allow a
+4.2.9/17 reader
+  This implies that the audio content of two SILK frames operating at
+4.2.9/18 reader
+  This is not an issue for any transitions described in Section 4.5,
+4.3/1 reader
+  The CELT layer of Opus is based on the Modified Discrete Cosine Transform
+4.3/2 reader
+  The main principle behind CELT is that the MDCT spectrum is divided into
+4.3/7 reader
+  Coding the gain explicitly makes it easy to preserve the spectral
+4.3/10 head
+  Table 55: MDCT Bins per Channel per Band for Each Frame Size
+4.3/11 reader
+  Transients are notoriously difficult for transform codecs to code.
+4.3/12 head
+  CELT uses two different strategies for them:
+4.3/17 reader
+  To improve quality on highly tonal and periodic signals, CELT includes a
+4.3/18 reader
+  The pre-filter on the encoder side attenuates the signal's harmonics.
+4.3/20 reader
+  Such noise shaping reduces the perception of the noise.
+4.3/21 head
+  When coding a stereo signal, three coding methods are available:
+4.3/25 head
+  An overview of the decoder is given in Figure 17.
+4.3/27 head
+  Legend: IMDCT = Inverse MDCT
+4.3/28 head
+  Figure 17: Structure of the CELT decoder
+4.3/31 head
+  Table 56: Order of the Symbols in the CELT Section of the Bitstream
+4.3.2/1 reader
+  It is important to quantize the energy with sufficient resolution because
+4.3.2/2 reader
+  Regardless of the resolution used for encoding the spectral shape of a
+4.3.3/3 reader
+  The per-band gain-shape structure of the CELT layer ensures that using
+4.3.3/4 reader
+  This results in coding noise that has the same spectral envelope as the
+4.3.3/5 reader
+  The masking curve produced by a standard psychoacoustic model also
+4.3.3/6 reader
+  This structure means that the ideal allocation is more consistent from
+4.3.3/7 reader
+  Many codecs transmit significant amounts of side information to control
+4.3.3/8 reader
+  Often this control is only indirect, and it must be exercised carefully
+4.3.3/9 reader
+  The CELT layer, however, can adapt over a very wide range of rates, so it
+4.3.3/10 reader
+  Explicitly signaling the size of each of these codebooks would impose
+4.3.3/11 reader
+  This is because all of the information required to compute these codebook
+4.3.3/12 reader
+  This problem is exacerbated in low-latency (small frame size)
+4.3.3/16 reader
+  While the band-energy structure effectively models intra-band masking, it
+4.3.3/17 reader
+  While these effects can often be ignored, they can become significant for
+4.3.3/18 reader
+  One mechanism available to encoders would be to simply increase the
+4.3.3/28 reader
+  Because every signaled adjustment increases overhead and implementation
+4.3.3/29 reader
+  While the decision logic in the reference was found to be effective
+4.3.3/30 out it is for whoever writes a file, and a reader takes any
+  As with other signaled parameters, an encoder is free to choose the
+4.3.3/38 head
+  Table 57: CELT Static Allocation Table
+4.3.3/41 reader
+  Setting the maximum too low reduces the maximum achievable quality in a
+4.3.3/42 reader
+  The maximums specified by the codec reflect the average maximum.
+4.3.3/58 reader
+  This represents a boost step size of six bits, subject to a lower limit
+4.3.3/67 reader
+  At very low rates, it is possible that there won't be enough available
+4.3.3/68 reader
+  In these cases, band boost is not possible, but its overhead is
+4.3.3/69 reader
+  Because of the high cost of band boost when activated, a reasonable
+4.3.3/70 reader
+  The reference implements its dynalloc decision logic around line 1304 of
+4.3.3/78 head
+  Table 58: PDF for the Trim
+4.3.3/97 reader
+  This minimum is higher than the technical limit of the PVQ process, but
+4.3.3/101 reader
+  The band-size dependent part of this value is not scaled by the channel
+4.3.4.2/6 head
+  The decoded vector X is recovered as follows.
+4.3.4.3/2 head
+  The rotation gain is equal to
+4.3.4.3/6 head
+  Table 59: Spreading Values
+4.3.4.3/7 head
+  The rotation angle is then calculated as
+4.3.4.5/1 reader
+  The time-frequency (TF) parameters are used to control the time-
+4.3.4.5/5 head
+  The mapping between the decoded TF choices and the adjustment in TF
+4.3.4.5/7 head
+  Table 60: TF Adjustments for Non-transient Frames and tf_select=0
+4.3.4.5/9 head
+  Table 61: TF Adjustments for Non-transient Frames and tf_select=1
+4.3.4.5/11 head
+  Table 62: TF Adjustments for Transient Frames and tf_select=0
+4.3.4.5/13 head
+  Table 63: TF Adjustments for Transient Frames and tf_select=1
+4.3.5/1 reader
+  The anti-collapse feature is designed to avoid the situation where the
+4.3.7/1 reader
+  The inverse MDCT implementation has no special characteristics.
+4.3.7/3 reader
+  A "low-overlap" window reduces the algorithmic delay.
+4.3.7/4 head
+  It is derived from a basic (full-overlap) 240- sample version of the
+4.3.7.1/11 head
+  The post-filter response is thus computed as:
+4.4/2 reader
+  Because PLC is not part of the bitstream, there are many acceptable ways
+4.4.1/1 reader
+  Clock drift refers to the gradual desynchronization of two endpoints
+4.4.1/2 reader
+  Differences in clock frequencies are generally attributable to
+4.4.1/3 reader
+  For long-lived streams, the time difference between sender and receiver
+4.4.1/4 reader
+  When the sender's clock runs slower than the receiver's, the effect is
+4.4.1/5 reader
+  The receiver can distinguish between drift and loss if the transport
+4.4.1/7 reader
+  When the sender's clock runs faster than the receiver's, too many packets
+4.4.1/8 out it says what others may consider
+  The receiver MAY respond by skipping any packet (i.e., not submitting the
+4.4.1/9 reader
+  This is likely to produce a less severe artifact than if the frame were
+4.4.1/10 out it says what others may consider
+  A decoder MAY employ a more sophisticated drift compensation method.
+4.4.1/11 reader
+  For example, the NetEQ component [GOOGLE-NETEQ] of the Google WebRTC
+4.5/1 reader
+  Switching between the Opus coding modes, audio bandwidths, and channel
+4.5/5 out it is for whoever writes a file, and a reader takes any
+  When changing the channel count for SILK-only or Hybrid packets, the
+4.5/6 reader
+  However, other transitions between SILK-only packets or between NB or MB
+4.5/7 out it is for whoever writes a file, and a reader takes any
+  These switches SHOULD be delayed by the encoder until quiet periods or
+4.5/9 reader
+  The other transitions that cannot be easily handled are those where the
+4.5/10 reader
+  However, an encoder may not have an opportunity to delay such a switch to
+4.5/11 reader
+  For example, if the content switches from speech to music, and the
+4.5.1/2 reader
+  This frame is designed to fill in the gap or discontinuity in the
+4.5.1.1/2 reader
+  This allows the frames to be decoded correctly even if an adjacent frame
+4.5.1.1/11 head
+  Table 64: Redundancy Flag PDF
+4.5.1.2/1 reader
+  Since the current frame is a SILK-only or a Hybrid frame, it must be at
+4.5.1.2/5 head
+  Table 65: Redundancy Position PDF
+4.5.1.2/8 reader
+  There is no way to specify that an Opus frame contains separate redundant
+4.5.1.3/6 reader
+  However, a decoder is not required to ignore the entire frame, as this
+4.5.1.3/8 reader
+  It would have been possible to avoid these invalid states in the design
+4.5.1.3/9 reader
+  However, this would require an encoder to determine the rate allocation
+4.5.1.3/10 reader
+  By allowing some invalid sizes, the encoder is able to defer that
+4.5.1.3/11 reader
+  When encoding Hybrid frames that do not include redundancy, the encoder
+4.5.2/1 head
+  When a transition occurs, the state of the SILK or the CELT decoder (or
+4.5.2/2 reader
+  This avoids reusing "out of date" memory, which may not have been updated
+4.5.3/1 head
+  Figure 18 illustrates all of the normative transitions involving a mode
+4.5.3/2 reader
+  Each one uses an S, H, or C to represent an Opus frame in the
+4.5.3/3 reader
+  In addition, an R indicates the presence of redundancy in the Opus frame
+4.5.3/4 reader
+  Its location in the first or last 5 ms is assumed to correspond to
+4.5.3/5 reader
+  Other uses of redundancy are non-normative.
+4.5.3/6 reader
+  Finally, a c indicates the contents of the CELT overlap buffer after the
+4.5.3/17 head
+  Figure 18: Normative Transitions
+4.5.3/18 reader
+  The first two and the last two Opus frames in each example are
+4.5.3/19 reader
+  The behavior of transitions without redundancy where PLC is allowed is
+4.5.3/20 reader
+  An encoder might still wish to use these transitions if, for example, it
+4.5.3/21 head
+  Figure 19 illustrates the recommended cross-lapping and decoder resets
+4.5.3/30 head
+  Figure 19: Recommended Non-Normative Transitions
+4.5.3/31 out it is for whoever writes a file, and a reader takes any
+  Encoders SHOULD NOT use other transitions, e.g., those that involve
+5/1 reader
+  Just like the decoder, the Opus encoder also normally consists of two
+5/2 out it is for whoever writes a file, and a reader takes any
+  However, unlike the case of the decoder, a valid (though potentially
+5/3 out it is for whoever writes a file, and a reader takes any
+  The output bitstream of the Opus encoding contains bits from the SILK and
+5/4 reader
+  A block diagram of the encoder is illustrated below.
+5/5 out it is for whoever writes a file, and a reader takes any
+  +------------+ +---------+ | Sample | | SILK |------+ +->| Rate |--->|
+5/6 reader
+  Figure 20: Opus Encoder
+5/7 out it is for whoever writes a file, and a reader takes any
+  For a normal encoder where both the SILK and the CELT modules are
+5/8 out it is for whoever writes a file, and a reader takes any
+  In the reference implementation, the frame size is selected by the
+5/9 out it is for whoever writes a file, and a reader takes any
+  o Requested bitrate
+5/10 out it is for whoever writes a file, and a reader takes any
+  o Input sampling rate
+5/11 out it is for whoever writes a file, and a reader takes any
+  o Type of signal (speech vs. music)
+5/12 out it is for whoever writes a file, and a reader takes any
+  o Frame size in use
+5/13 out it is for whoever writes a file, and a reader takes any
+  The type of signal currently needs to be provided by the application
+5/14 out it is for whoever writes a file, and a reader takes any
+  An Opus encoder implementation could also do automatic detection, but
+5/15 out it is for whoever writes a file, and a reader takes any
+  When the encoder is configured for voice over IP applications, the input
+5/16 out it is for whoever writes a file, and a reader takes any
+  This is a second order Auto Regressive Moving Average (i.e., with poles
+5/17 out it is for whoever writes a file, and a reader takes any
+  In the future, a music detector may also be used to lower the cut-off
+5.1/1 reader
+  The range coder acts as the bit-packer for Opus.
+5.1/2 head
+  It is used in three different ways: to encode
+5.1/10 reader
+  This is a powerful tool for detecting errors in either an encoder or
+5.1/11 reader
+  The value of val, on the other hand, represents different things in the
+5.1/13 reader
+  These are used to perform carry propagation in the renormalization loop
+5.1/14 reader
+  Each iteration of this loop produces 9 bits of output, consisting of 8
+5.1/15 reader
+  The encoder cannot determine the final value of the output bytes until it
+5.1/17 out it is for whoever writes a file, and a reader takes any
+  An implementation may choose to use any mathematically equivalent scheme
+5.1.1/2 head
+  ec_encode() updates the state of the encoder as follows.
+5.1.1.1/4 head
+  Then, the encoder sets
+5.1.1.2/5 head
+  Then,
+5.1.2/1 reader
+  The reference implementation uses three additional encoding methods that
+5.1.2.2/4 reader
+  The implementation requires no multiplications or divisions.
+5.1.2.3/4 reader
+  This only saves a few arithmetic operations over ec_encode_bin(), but it
+5.1.4/1 reader
+  The function ec_enc_uint() (entenc.c) encodes one of ft equiprobable
+5.1.5/3 reader
+  This choice of end allows the maximum number of trailing bits to be set
+5.1.6/2 reader
+  This drives allocation decisions and ensures that the range coder and raw
+5.2/1 reader
+  In many respects, the SILK encoder mirrors the SILK decoder described in
+5.2/2 reader
+  Details such as the quantization and range coder tables can be found
+5.2/3 reader
+  The diagram below shows the basic modules of the SILK encoder.
+5.2/4 out it is for whoever writes a file, and a reader takes any
+  +----------+ +--------+ +---------+ | Sample | | Stereo | | SILK |
+5.2/5 reader
+  Figure 21: SILK Encoder
+5.2.1/1 out it is for whoever writes a file, and a reader takes any
+  The input signal's sampling rate is adjusted by a sample rate conversion
+5.2.1/2 out it is for whoever writes a file, and a reader takes any
+  The input to the sample rate converter is delayed by a number of samples
+5.2.2/1 out it is for whoever writes a file, and a reader takes any
+  The stereo mixer is only used for stereo input signals.
+5.2.2/2 out it is for whoever writes a file, and a reader takes any
+  It converts a stereo left-right signal into an adaptive mid-side
+5.2.2/3 out it is for whoever writes a file, and a reader takes any
+  The first step is to compute non-adaptive mid-side signals as half the
+5.2.2/4 out it is for whoever writes a file, and a reader takes any
+  The side signal is then minimized in energy by subtracting a prediction
+5.2.2/5 out it is for whoever writes a file, and a reader takes any
+  This prediction works well when the left and right signals exhibit linear
+5.2.2/6 out it is for whoever writes a file, and a reader takes any
+  Like in the decoder, the prediction coefficients are linearly
+5.2.2/7 out it is for whoever writes a file, and a reader takes any
+  The mid signal is always encoded, whereas the residual side signal is
+5.2.2/8 out it is for whoever writes a file, and a reader takes any
+  If it has not, the "mid_only_flag" is set without encoding the side
+5.2.2/9 out it is for whoever writes a file, and a reader takes any
+  The predictor coefficients are coded regardless of whether the side
+5.2.2/10 out it is for whoever writes a file, and a reader takes any
+  For each frame, two predictor coefficients are computed, one that
+5.2.2/11 out it is for whoever writes a file, and a reader takes any
+  The low-pass filter is a simple three-tap filter and creates a delay of
+5.2.2/12 out it is for whoever writes a file, and a reader takes any
+  The high-pass filtered signal is the difference between the mid signal
+5.2.2/13 out it is for whoever writes a file, and a reader takes any
+  Instead of explicitly computing the high-passed signal, it is
+5.2.2/14 out it is for whoever writes a file, and a reader takes any
+  pred(n) = LP(n) * w0 + HP(n) * w1 = LP(n) * w0 + (mid(n-1) - LP(n)) * w1
+5.2.2/15 out it is for whoever writes a file, and a reader takes any
+  where w0 and w1 are the low-pass and high-pass prediction coefficients,
+5.2.3/1 reader
+  What follows is a description of the core encoder and its components.
+5.2.3/2 reader
+  For simplicity, the core encoder is referred to simply as the encoder in
+5.2.3/3 reader
+  An overview of the encoder is given in Figure 22.
+5.2.3/4 out it is for whoever writes a file, and a reader takes any
+  +---+ +--------------------------------->| | +---------+ | +---------+ |
+5.2.3/5 out it is for whoever writes a file, and a reader takes any
+  1: Input speech signal 2: Range encoded bitstream 3: Voice activity
+5.2.3/6 out it is for whoever writes a file, and a reader takes any
+  - Long-term synthesis and analysis noise shaping coefficients (per 5 ms
+5.2.3/7 out it is for whoever writes a file, and a reader takes any
+  - Noise shaping tilt (per 5 ms)
+5.2.3/8 out it is for whoever writes a file, and a reader takes any
+  - Quantizer gain/step size (per 5 ms) 6: Input signal filtered with
+5.2.3/9 out it is for whoever writes a file, and a reader takes any
+  Controlling error propagation / prediction gain trade-off 13: Quantized
+5.2.3/10 reader
+  Figure 22: SILK Core Encoder
+5.2.3.1/1 out it is for whoever writes a file, and a reader takes any
+  The input signal is processed by a Voice Activity Detection (VAD)
+5.2.3.1/2 out it is for whoever writes a file, and a reader takes any
+  The VAD uses a sequence of half-band filterbanks to split the signal into
+5.2.3.1/3 out it is for whoever writes a file, and a reader takes any
+  The lowest subband, from 0 - Fs/16, is high-pass filtered with a
+5.2.3.1/4 out it is for whoever writes a file, and a reader takes any
+  For each frame, the signal energy per subband is computed.
+5.2.3.1/5 out it is for whoever writes a file, and a reader takes any
+  In each subband, a noise level estimator tracks the background noise
+5.2.3.1/6 out it is for whoever writes a file, and a reader takes any
+  Using these intermediate variables, the following parameters are
+5.2.3.1/7 out it is for whoever writes a file, and a reader takes any
+  o Average SNR.
+5.2.3.1/8 out it is for whoever writes a file, and a reader takes any
+  The average of the subband SNR values.
+5.2.3.1/9 out it is for whoever writes a file, and a reader takes any
+  o Smoothed subband SNRs.
+5.2.3.1/10 out it is for whoever writes a file, and a reader takes any
+  Temporally smoothed subband SNR values.
+5.2.3.1/11 out it is for whoever writes a file, and a reader takes any
+  o Speech activity level.
+5.2.3.1/12 out it is for whoever writes a file, and a reader takes any
+  Based on the average SNR and a weighted average of the subband energies.
+5.2.3.1/13 out it is for whoever writes a file, and a reader takes any
+  o Spectral tilt.
+5.2.3.1/14 out it is for whoever writes a file, and a reader takes any
+  A weighted average of the subband SNRs, with positive weights for the low
+5.2.3.2/1 out it is for whoever writes a file, and a reader takes any
+  The input signal is processed by the open loop pitch estimator shown in
+5.2.3.2/2 out it is for whoever writes a file, and a reader takes any
+  +--------+ +----------+ |2 x Down| |Time- | +->|sampling|->|Correlator| |
+5.2.3.2/3 out it is for whoever writes a file, and a reader takes any
+  1: Input signal 2: Lag candidates from stage 1 3: Lag candidates from
+5.2.3.2/4 reader
+  Figure 23: Block Diagram of the Pitch Estimator
+5.2.3.2/5 out it is for whoever writes a file, and a reader takes any
+  The pitch analysis finds a binary voiced/unvoiced classification, and,
+5.2.3.2/6 out it is for whoever writes a file, and a reader takes any
+  The input is first whitened using a Linear Prediction (LP) whitening
+5.2.3.2/7 out it is for whoever writes a file, and a reader takes any
+  The order of the whitening filter is 16 for best results, but is reduced
+5.2.3.2/8 out it is for whoever writes a file, and a reader takes any
+  The whitened signal is analyzed to find pitch lags for which the time
+5.2.3.2/9 out it is for whoever writes a file, and a reader takes any
+  The analysis consists of three stages for reducing the complexity:
+5.2.3.2/10 out it is for whoever writes a file, and a reader takes any
+  o In the first stage, the whitened signal is downsampled to 4 kHz (from 8
+5.2.3.2/11 out it is for whoever writes a file, and a reader takes any
+  o The second stage operates on an 8 kHz signal (downsampled from 12, 16,
+5.2.3.2/12 out it is for whoever writes a file, and a reader takes any
+  The resulting correlations are adjusted for a small bias towards short
+5.2.3.2/13 out it is for whoever writes a file, and a reader takes any
+  The highest adjusted correlation is compared to a threshold depending on:
+5.2.3.2/14 out it is for whoever writes a file, and a reader takes any
+  * Whether the previous frame was classified as voiced.
+5.2.3.2/15 out it is for whoever writes a file, and a reader takes any
+  * The speech activity level.
+5.2.3.2/16 out it is for whoever writes a file, and a reader takes any
+  * The spectral tilt.
+5.2.3.2/17 out it is for whoever writes a file, and a reader takes any
+  If the threshold is exceeded, the current frame is classified as voiced
+5.2.3.2/18 out it is for whoever writes a file, and a reader takes any
+  o The last stage operates directly on the whitened input signal to
+5.2.3.3/1 out it is for whoever writes a file, and a reader takes any
+  The noise shaping analysis finds gains and filter coefficients used in
+5.2.3.3/2 out it is for whoever writes a file, and a reader takes any
+  These parameters are chosen such that they will fulfill several
+5.2.3.3/3 out it is for whoever writes a file, and a reader takes any
+  o Balancing quantization noise and bitrate.
+5.2.3.3/4 out it is for whoever writes a file, and a reader takes any
+  The quantization gains determine the step size between reconstruction
+5.2.3.3/5 out it is for whoever writes a file, and a reader takes any
+  Therefore, increasing the quantization gain amplifies quantization noise,
+5.2.3.3/6 out it is for whoever writes a file, and a reader takes any
+  o Spectral shaping of the quantization noise; the noise shaping quantizer
+5.2.3.3/7 out it is for whoever writes a file, and a reader takes any
+  By shaping the noise such that it follows the signal spectrum, it becomes
+5.2.3.3/8 out it is for whoever writes a file, and a reader takes any
+  In practice, best results are obtained by making the shape of the noise
+5.2.3.3/9 out it is for whoever writes a file, and a reader takes any
+  o De-emphasizing spectral valleys; by using different coefficients in the
+5.2.3.3/10 out it is for whoever writes a file, and a reader takes any
+  This reduces the entropy of the signal, which is the difference between
+5.2.3.3/11 out it is for whoever writes a file, and a reader takes any
+  o Matching the levels of the decoded speech formants to the levels of the
+5.2.3.3/12 reader
+  / \ ___ | // \\ | // \\ ____ |_// \\___// \\ ____ | / ___ \ / \\ // \\ P
+5.2.3.3/13 reader
+  1: Input signal spectrum 2: De-emphasized and level matched spectrum 3:
+5.2.3.3/14 reader
+  Figure 24: Noise Shaping and Spectral De-emphasis Illustration
+5.2.3.3/15 reader
+  Figure 24 shows an example of an input signal spectrum (1).
+5.2.3.3/16 reader
+  After de-emphasis and level matching, the spectrum has deeper valleys
+5.2.3.3/17 reader
+  The quantization noise spectrum (3) more or less follows the input signal
+5.2.3.3/18 reader
+  The entropy, which provides a lower bound on the bitrate for encoding the
+5.2.3.3/19 reader
+  Without de-emphasis, the entropy is proportional to the area between
+5.2.3.3/20 out it is for whoever writes a file, and a reader takes any
+  The transformation from input signal to de-emphasized signal can be
+5.2.3.3/21 out it is for whoever writes a file, and a reader takes any
+  -1 Wana(z) H(z) = G * ( 1 - c_tilt * z ) * ------- Wsyn(z)
+5.2.3.3/22 out it is for whoever writes a file, and a reader takes any
+  having an adjustment gain G, a first order tilt adjustment filter with
+5.2.3.3/23 out it is for whoever writes a file, and a reader takes any
+  16 d __ -k -L __ -k Wana(z) = (1 - \ a_ana(k) * z )*(1 - z * \ b_ana(k) *
+5.2.3.3/24 out it is for whoever writes a file, and a reader takes any
+  is the analysis part of the de-emphasis filter, consisting of the
+5.2.3.3/25 out it is for whoever writes a file, and a reader takes any
+  Similarly, but without the tilt adjustment, the synthesis part can be
+5.2.3.3/26 out it is for whoever writes a file, and a reader takes any
+  16 d __ -k -L __ -k Wsyn(z) = (1 - \ a_syn(k) * z )*(1 - z * \ b_syn(k) *
+5.2.3.3/27 out it is for whoever writes a file, and a reader takes any
+  All noise shaping parameters are computed and applied per subframe of 5
+5.2.3.3/28 out it is for whoever writes a file, and a reader takes any
+  First, an LPC analysis is performed on a windowed signal block of 15 ms.
+5.2.3.3/29 out it is for whoever writes a file, and a reader takes any
+  The signal block has a look-ahead of 5 ms relative to the current
+5.2.3.3/30 out it is for whoever writes a file, and a reader takes any
+  The LPC analysis is done with the autocorrelation method, with an order
+5.2.3.3/31 out it is for whoever writes a file, and a reader takes any
+  Optionally, the LPC analysis and noise shaping filters are warped by
+5.2.3.3/32 out it is for whoever writes a file, and a reader takes any
+  This increases the frequency resolution at low frequencies and reduces it
+5.2.3.3/33 out it is for whoever writes a file, and a reader takes any
+  The warped analysis and filtering comes at a cost in complexity and is
+5.2.3.3/34 out it is for whoever writes a file, and a reader takes any
+  The quantization gain is found by taking the square root of the residual
+5.2.3.3/35 out it is for whoever writes a file, and a reader takes any
+  Next, the two sets of short-term noise shaping coefficients a_ana(k) and
+5.2.3.3/36 out it is for whoever writes a file, and a reader takes any
+  This bandwidth expansion moves the roots of the LPC polynomial towards
+5.2.3.3/37 out it is for whoever writes a file, and a reader takes any
+  k a_ana(k) = a(k)*g_ana and
+5.2.3.3/38 out it is for whoever writes a file, and a reader takes any
+  k a_syn(k) = a(k)*g_syn
+5.2.3.3/39 out it is for whoever writes a file, and a reader takes any
+  where a(k) is the k'th LPC coefficient, and the bandwidth expansion
+5.2.3.3/40 out it is for whoever writes a file, and a reader takes any
+  g_ana = 0.95 - 0.01*C and
+5.2.3.3/41 out it is for whoever writes a file, and a reader takes any
+  g_syn = 0.95 + 0.01*C
+5.2.3.3/42 out it is for whoever writes a file, and a reader takes any
+  where C is the coding quality control parameter between 0 and 1.
+5.2.3.3/43 out it is for whoever writes a file, and a reader takes any
+  Applying more bandwidth expansion to the analysis part than to the
+5.2.3.3/44 out it is for whoever writes a file, and a reader takes any
+  The long-term shaping is applied only during voiced frames.
+5.2.3.3/45 out it is for whoever writes a file, and a reader takes any
+  It uses a three-tap filter, described by
+5.2.3.3/46 out it is for whoever writes a file, and a reader takes any
+  b_ana = F_ana * [0.25, 0.5, 0.25] and
+5.2.3.3/47 out it is for whoever writes a file, and a reader takes any
+  b_syn = F_syn * [0.25, 0.5, 0.25].
+5.2.3.3/48 out it is for whoever writes a file, and a reader takes any
+  For unvoiced frames, these coefficients are set to 0.
+5.2.3.3/49 out it is for whoever writes a file, and a reader takes any
+  The multiplication factors F_ana and F_syn are chosen between 0 and 1,
+5.2.3.3/50 out it is for whoever writes a file, and a reader takes any
+  By having F_ana less than F_syn, the pitch harmonics are emphasized
+5.2.3.3/51 out it is for whoever writes a file, and a reader takes any
+  The tilt coefficient c_tilt is for unvoiced frames chosen as
+5.2.3.3/52 out it is for whoever writes a file, and a reader takes any
+  c_tilt = 0.25
+5.2.3.3/53 out it is for whoever writes a file, and a reader takes any
+  and as
+5.2.3.3/54 out it is for whoever writes a file, and a reader takes any
+  c_tilt = 0.25 + 0.2625 * V
+5.2.3.3/55 out it is for whoever writes a file, and a reader takes any
+  for voiced frames, where V is the voice activity level between 0 and 1.
+5.2.3.3/56 out it is for whoever writes a file, and a reader takes any
+  The adjustment gain G serves to correct any level mismatch between the
+5.2.3.3/57 out it is for whoever writes a file, and a reader takes any
+  This gain is computed as the ratio of the prediction gain of the
+5.2.3.3/58 out it is for whoever writes a file, and a reader takes any
+  The prediction gain of an LPC synthesis filter is the square root of the
+5.2.3.3/59 out it is for whoever writes a file, and a reader takes any
+  An efficient way to compute the prediction gain is by first computing the
+5.2.3.3/60 out it is for whoever writes a file, and a reader takes any
+  K ___ 2 -0.5 predGain = ( | | 1 - (r_k) ) k=1
+5.2.3.3/61 out it is for whoever writes a file, and a reader takes any
+  where r_k is the k'th reflection coefficient.
+5.2.3.3/62 out it is for whoever writes a file, and a reader takes any
+  Initial values for the quantization gains are computed as the square root
+5.2.3.3/63 out it is for whoever writes a file, and a reader takes any
+  These quantization gains are later adjusted based on the results of the
+5.2.3.4/1 out it is for whoever writes a file, and a reader takes any
+  The prediction analysis is performed in one of two ways depending on how
+5.2.3.4/2 out it is for whoever writes a file, and a reader takes any
+  The processing for voiced and unvoiced speech is described in Section
+5.2.3.4/3 out it is for whoever writes a file, and a reader takes any
+  Inputs to this function include the pre-whitened signal from the pitch
+5.2.3.4.1/1 out it is for whoever writes a file, and a reader takes any
+  For a frame of voiced speech, the pitch pulses will remain dominant in
+5.2.3.4.1/2 out it is for whoever writes a file, and a reader takes any
+  Further whitening is desirable as it leads to higher quality at the same
+5.2.3.4.1/3 out it is for whoever writes a file, and a reader takes any
+  To achieve this, a Long-Term Prediction (LTP) analysis is carried out to
+5.2.3.4.1/4 out it is for whoever writes a file, and a reader takes any
+  The LTP coefficients are quantized using the method described in Section
+5.2.3.4.1/5 out it is for whoever writes a file, and a reader takes any
+  This LTP residual signal is the input to an LPC analysis where the LPC
+5.2.3.4.1/6 out it is for whoever writes a file, and a reader takes any
+  The estimated LPC coefficients are converted to a Line Spectral Frequency
+5.2.3.4.1/7 out it is for whoever writes a file, and a reader takes any
+  After quantization, the quantized LSF vector is converted back to LPC
+5.2.3.4.1/8 out it is for whoever writes a file, and a reader takes any
+  By using quantized LTP coefficients and LPC coefficients derived from the
+5.2.3.4.1/9 out it is for whoever writes a file, and a reader takes any
+  The quantized LPC and LTP coefficients are also used to filter the input
+5.2.3.4.2/1 out it is for whoever writes a file, and a reader takes any
+  For a speech signal that has been classified as unvoiced, there is no
+5.2.3.4.2/2 out it is for whoever writes a file, and a reader takes any
+  The pre-whitened input signal is therefore discarded, and, instead, the
+5.2.3.4.2/3 out it is for whoever writes a file, and a reader takes any
+  The resulting LPC coefficients are converted to an LSF vector and
+5.2.3.4.2/4 out it is for whoever writes a file, and a reader takes any
+  They are then transformed back to obtain quantized LPC coefficients,
+5.2.3.4.2.1/1 out it is for whoever writes a file, and a reader takes any
+  The main purpose of linear prediction in SILK is to reduce the bitrate by
+5.2.3.4.2.1/2 out it is for whoever writes a file, and a reader takes any
+  At least at high bitrates, perceptual aspects are handled independently
+5.2.3.4.2.1/3 out it is for whoever writes a file, and a reader takes any
+  Burg's method is used because it provides higher prediction gain than the
+5.2.3.4.2.1/4 out it is for whoever writes a file, and a reader takes any
+  SILK's implementation of Burg's method is also computationally faster
+5.2.3.4.2.1/5 out it is for whoever writes a file, and a reader takes any
+  The implementation of Burg's method differs from traditional
+5.2.3.4.2.1/6 out it is for whoever writes a file, and a reader takes any
+  The first difference is that it operates on autocorrelations, similar to
+5.2.3.4.2.1/7 out it is for whoever writes a file, and a reader takes any
+  This brings down the complexity of Burg's method to near that of the
+5.2.3.4.2.1/8 out it is for whoever writes a file, and a reader takes any
+  The second difference is that the signal in each subframe is scaled by
+5.2.3.4.2.1/9 out it is for whoever writes a file, and a reader takes any
+  Subframes with a small quantization step size will, on average, spend
+5.2.3.4.2.1/10 out it is for whoever writes a file, and a reader takes any
+  Without scaling, Burg's method minimizes the total residual energy in all
+5.2.3.4.2.1/11 out it is for whoever writes a file, and a reader takes any
+  The residual energy of the scaled subframes is a better measure for that
+5.2.3.5/1 out it is for whoever writes a file, and a reader takes any
+  Unlike many other speech codecs, SILK uses variable bitrate coding for
+5.2.3.5/2 out it is for whoever writes a file, and a reader takes any
+  This improves the average rate-distortion (R-D) trade- off and reduces
+5.2.3.5/3 out it is for whoever writes a file, and a reader takes any
+  The variable bitrate coding minimizes a linear combination of the
+5.2.3.5/4 out it is for whoever writes a file, and a reader takes any
+  The weights for the quantization errors are the Inverse Harmonic Mean
+5.2.3.5/5 out it is for whoever writes a file, and a reader takes any
+  These weights are referred to here as Laroia weights.
+5.2.3.5/6 out it is for whoever writes a file, and a reader takes any
+  The LSF quantizer consists of two stages.
+5.2.3.5/7 out it is for whoever writes a file, and a reader takes any
+  The first stage is an (unweighted) vector quantizer (VQ), with a codebook
+5.2.3.5/8 out it is for whoever writes a file, and a reader takes any
+  The quantization errors for the codebook vector are sorted, and for the N
+5.2.3.5/9 out it is for whoever writes a file, and a reader takes any
+  By varying the number N, a trade-off is made between R-D performance and
+5.2.3.5/10 out it is for whoever writes a file, and a reader takes any
+  For each of the N codebook vectors, the Laroia weights corresponding to
+5.2.3.5/11 out it is for whoever writes a file, and a reader takes any
+  Then, the residual between the input LSF vector and the codebook vector
+5.2.3.5/12 out it is for whoever writes a file, and a reader takes any
+  This scaling partially normalizes error sensitivity for the residual
+5.2.3.5/13 out it is for whoever writes a file, and a reader takes any
+  Additionally, by scaling with Laroia weights determined from the
+5.2.3.5/14 out it is for whoever writes a file, and a reader takes any
+  The second stage uses predictive delayed decision scalar quantization.
+5.2.3.5/15 out it is for whoever writes a file, and a reader takes any
+  The quantization error is weighted by Laroia weights determined from the
+5.2.3.5/16 out it is for whoever writes a file, and a reader takes any
+  The predictor multiplies the previous quantized residual value by a
+5.2.3.5/17 out it is for whoever writes a file, and a reader takes any
+  The prediction is subtracted from the LSF residual value before
+5.2.3.5/18 out it is for whoever writes a file, and a reader takes any
+  This subtraction can be interpreted as shifting the quantization levels
+5.2.3.5/19 out it is for whoever writes a file, and a reader takes any
+  This dependency is exploited by the delayed decision mechanism to search
+5.2.3.5/20 out it is for whoever writes a file, and a reader takes any
+  The quantizer processes the residual LSF vector in reverse order (i.e.,
+5.2.3.5/21 out it is for whoever writes a file, and a reader takes any
+  This is done because the prediction works slightly better in the reverse
+5.2.3.5/22 out it is for whoever writes a file, and a reader takes any
+  The quantization index of the first stage is entropy coded.
+5.2.3.5/23 out it is for whoever writes a file, and a reader takes any
+  The quantization sequence from the second stage is also entropy coded,
+5.2.3.5.1/1 out it is for whoever writes a file, and a reader takes any
+  If the input is stable, finding the best candidate usually results in a
+5.2.3.5.1/2 out it is for whoever writes a file, and a reader takes any
+  Because of the two-stage approach, however, it is possible that the best
+5.2.3.5.1/3 out it is for whoever writes a file, and a reader takes any
+  The encoder applies the same stabilization procedure applied by the
+5.2.3.6/1 out it is for whoever writes a file, and a reader takes any
+  For voiced frames, the prediction analysis described in Section 5.2.3.4.1
+5.2.3.6/2 out it is for whoever writes a file, and a reader takes any
+  The LTP coefficients for each subframe are quantized using entropy
+5.2.3.6/3 out it is for whoever writes a file, and a reader takes any
+  A total of three vector codebooks are available for quantization, with
+5.2.3.6/4 out it is for whoever writes a file, and a reader takes any
+  The three codebooks have 10, 20, and 40 vectors and average rates of
+5.2.3.6/5 out it is for whoever writes a file, and a reader takes any
+  Consequently, the first codebook has larger average quantization
+5.2.3.6/6 out it is for whoever writes a file, and a reader takes any
+  Given the weighting matrix W_ltp and LTP vector b, the weighted
+5.2.3.6/7 out it is for whoever writes a file, and a reader takes any
+  RD = u * (b - cb_i)' * W_ltp * (b - cb_i) + r_i
+5.2.3.6/8 out it is for whoever writes a file, and a reader takes any
+  where u is a fixed, heuristically determined parameter balancing the
+5.2.3.6/9 out it is for whoever writes a file, and a reader takes any
+  Which codebook gives the best performance for a given LTP vector depends
+5.2.3.6/10 out it is for whoever writes a file, and a reader takes any
+  For example, for a low valued W_ltp, it is advantageous to use the
+5.2.3.6/11 out it is for whoever writes a file, and a reader takes any
+  For a large W_ltp, on the other hand, it is often better to use the
+5.2.3.6/12 out it is for whoever writes a file, and a reader takes any
+  The weighting matrix W_ltp depends mostly on two aspects of the input
+5.2.3.6/13 out it is for whoever writes a file, and a reader takes any
+  The first is the periodicity of the signal; the more periodic, the larger
+5.2.3.6/14 out it is for whoever writes a file, and a reader takes any
+  The second is the change in signal energy in the current subframe,
+5.2.3.6/15 out it is for whoever writes a file, and a reader takes any
+  A decaying energy leads to a larger W_ltp than an increasing energy.
+5.2.3.6/16 out it is for whoever writes a file, and a reader takes any
+  Both aspects fluctuate relatively slowly, which causes the W_ltp matrices
+5.2.3.6/17 out it is for whoever writes a file, and a reader takes any
+  Because of this, one of the three codebooks typically gives good
+5.2.3.6/18 out it is for whoever writes a file, and a reader takes any
+  Therefore, the codebook search for the subframe LTP vectors is
+5.2.3.6/19 out it is for whoever writes a file, and a reader takes any
+  To find the best codebook, each of the three vector codebooks is used to
+5.2.3.6/20 out it is for whoever writes a file, and a reader takes any
+  The vector codebook with the lowest combined rate-distortion over all
+5.2.3.6/21 out it is for whoever writes a file, and a reader takes any
+  The quantized LTP vectors are used in the noise shaping quantizer, and
+5.2.3.7/1 out it is for whoever writes a file, and a reader takes any
+  In the pre-filter, the input signal is filtered using the spectral valley
+5.2.3.7/2 out it is for whoever writes a file, and a reader takes any
+  By applying only the noise shaping analysis filter to the input signal,
+5.2.3.8/1 out it is for whoever writes a file, and a reader takes any
+  The noise shaping quantizer independently shapes the signal and coding
+5.2.3.8/2 out it is for whoever writes a file, and a reader takes any
+  The pre-filter output signal is multiplied with a compensation gain G
+5.2.3.8/3 out it is for whoever writes a file, and a reader takes any
+  Then, the output of a synthesis shaping filter is added, and the output
+5.2.3.8/4 out it is for whoever writes a file, and a reader takes any
+  The residual signal is multiplied by the inverse quantized quantization
+5.2.3.8/5 out it is for whoever writes a file, and a reader takes any
+  The quantization indices of the scalar quantizer represent a signal of
+5.2.3.8/6 out it is for whoever writes a file, and a reader takes any
+  The scalar quantizer also outputs a quantization signal, which is
+5.2.3.8/7 out it is for whoever writes a file, and a reader takes any
+  The output of the prediction filter is added to the excitation signal to
+5.2.3.8/8 out it is for whoever writes a file, and a reader takes any
+  The quantized output signal y(n) is input to the synthesis shaping and
+5.2.3.8/9 out it is for whoever writes a file, and a reader takes any
+  Optionally, the noise shaping quantizer operates in a delayed decision
+5.2.3.8/10 out it is for whoever writes a file, and a reader takes any
+  In this mode, it uses a Viterbi algorithm to keep track of multiple
+5.2.3.8/11 out it is for whoever writes a file, and a reader takes any
+  This improves the rate/ distortion performance of the quantizer.
+5.2.3.9/1 out it is for whoever writes a file, and a reader takes any
+  SILK was designed to run in variable bitrate (VBR) mode.
+5.2.3.9/2 out it is for whoever writes a file, and a reader takes any
+  However, the reference implementation also has a constant bitrate (CBR)
+5.2.3.9/3 out it is for whoever writes a file, and a reader takes any
+  In CBR mode, SILK will attempt to encode each packet with no more than
+5.2.3.9/4 out it is for whoever writes a file, and a reader takes any
+  The Opus wrapper code then pads the bitstream if any unused bits are left
+5.2.3.9/5 out it is for whoever writes a file, and a reader takes any
+  The number of payload bits is adjusted by changing the quantization gains
+5.2.3.9/6 out it is for whoever writes a file, and a reader takes any
+  Compared to the SILK VBR mode, the CBR mode has lower audio quality at a
+5.3/1 out it is for whoever writes a file, and a reader takes any
+  Most of the aspects of the CELT encoder can be directly derived from the
+5.3/2 out it is for whoever writes a file, and a reader takes any
+  For example, the filters and rotations in the encoder are simply the
+5.3/3 out it is for whoever writes a file, and a reader takes any
+  Similarly, the quantizers generally optimize for the mean square error
+5.3/4 out it is for whoever writes a file, and a reader takes any
+  For this reason, only the less straightforward aspects of the encoder are
+5.3.1/1 out it is for whoever writes a file, and a reader takes any
+  The pitch pre-filter is applied after the pre-emphasis.
+5.3.1/2 out it is for whoever writes a file, and a reader takes any
+  It is applied in such a way as to be the inverse of the decoder's post-
+5.3.1/3 out it is for whoever writes a file, and a reader takes any
+  The main non-obvious aspect of the pre-filter is the selection of the
+5.3.1/4 out it is for whoever writes a file, and a reader takes any
+  The pitch search should be optimized for the following criteria:
+5.3.1/5 out it is for whoever writes a file, and a reader takes any
+  o continuity: it is important that the pitch period does not change
+5.3.1/6 out it is for whoever writes a file, and a reader takes any
+  o avoidance of pitch multiples: when the period used is a multiple of the
+5.3.2/1 out it is for whoever writes a file, and a reader takes any
+  The MDCT output is divided into bands that are designed to match the
+5.3.2/2 out it is for whoever writes a file, and a reader takes any
+  The larger frame sizes use integer multiples of the 2.5 ms layout.
+5.3.2/3 out it is for whoever writes a file, and a reader takes any
+  For each band, the encoder computes the energy that will later be
+5.3.2/4 out it is for whoever writes a file, and a reader takes any
+  Each band is then normalized by the square root of the *unquantized*
+5.3.3/1 out it is for whoever writes a file, and a reader takes any
+  Energy quantization (both coarse and fine) can be easily understood from
+5.3.3/2 out it is for whoever writes a file, and a reader takes any
+  For all useful bitrates, the coarse quantizer always chooses the
+5.3.3/3 out it is for whoever writes a file, and a reader takes any
+  Only at very low rate does the encoder allow larger errors to minimize
+5.3.3/4 out it is for whoever writes a file, and a reader takes any
+  When the available CPU requirements allow it, it is best to try encoding
+5.3.3/5 out it is for whoever writes a file, and a reader takes any
+  The optimal mode depends on the coding rate, the available bitrate, and
+5.3.3/6 out it is for whoever writes a file, and a reader takes any
+  The fine energy quantizer always chooses the quantized log energy value
+5.3.4/1 out it is for whoever writes a file, and a reader takes any
+  The encoder must use exactly the same bit allocation process as used by
+5.3.4/2 out it is for whoever writes a file, and a reader takes any
+  The three mechanisms that can be used by the encoder to adjust the
+5.3.4.1/1 out it is for whoever writes a file, and a reader takes any
+  The reference encoder makes a decision to boost a band when the energy of
+5.3.4.1/2 out it is for whoever writes a file, and a reader takes any
+  Let E_j be the log-energy of band j, we define
+5.3.4.1/3 out it is for whoever writes a file, and a reader takes any
+  D_j = 2*E_j - E_j-1 - E_j+1
+5.3.4.1/4 out it is for whoever writes a file, and a reader takes any
+  The allocation of band j is boosted once if D_j > t1 and twice if D_j >
+5.3.4.1/5 out it is for whoever writes a file, and a reader takes any
+  For LM>=1, t1=2 and t2=4, while for LM<1, t1=3 and t2=5.
+5.3.4.2/1 out it is for whoever writes a file, and a reader takes any
+  The allocation trim is a value between 0 and 10 (inclusively) that
+5.3.4.2/2 out it is for whoever writes a file, and a reader takes any
+  The encoder starts with a safe "default" of 5 and deviates from that
+5.3.4.2/3 out it is for whoever writes a file, and a reader takes any
+  First, the trim can deviate by +/- 2 depending on the spectral tilt of
+5.3.4.2/4 out it is for whoever writes a file, and a reader takes any
+  For signals with more low frequencies, the trim is increased by up to 2,
+5.3.4.2/5 out it is for whoever writes a file, and a reader takes any
+  For stereo inputs, the trim value can be decreased by up to 4 when the
+5.3.4.3/1 out it is for whoever writes a file, and a reader takes any
+  The encoder uses band skipping to ensure that the shape of the bands is
+5.3.4.3/2 out it is for whoever writes a file, and a reader takes any
+  If not, then no bit is allocated and folding is used instead.
+5.3.4.3/3 out it is for whoever writes a file, and a reader takes any
+  To ensure continuity in the allocation, some amount of hysteresis is
+5.3.5/1 out it is for whoever writes a file, and a reader takes any
+  Because CELT applies mid-side stereo coupling in the normalized domain,
+5.3.5/2 out it is for whoever writes a file, and a reader takes any
+  For this reason, it is always safe to use stereo coupling on any audio
+5.3.5/3 out it is for whoever writes a file, and a reader takes any
+  That being said, there are some frames for which dual (independent)
+5.3.5/4 out it is for whoever writes a file, and a reader takes any
+  This decision is made by comparing the estimated entropy with and without
+5.3.5/5 out it is for whoever writes a file, and a reader takes any
+  Let L1_ms and L1_lr be the L1-norm of the mid-side vector and the L1-norm
+5.3.5/6 out it is for whoever writes a file, and a reader takes any
+  The decision to use mid-side is made if and only if
+5.3.5/7 out it is for whoever writes a file, and a reader takes any
+  L1_ms L1_lr -------- < ----- bins + E bins
+5.3.5/8 out it is for whoever writes a file, and a reader takes any
+  where bins is the number of MDCT bins in the first 13 bands and E is the
+5.3.5/9 out it is for whoever writes a file, and a reader takes any
+  For LM>1, E=13, otherwise E=5.
+5.3.5/10 out it is for whoever writes a file, and a reader takes any
+  The reference encoder decides on the intensity stereo threshold based on
+5.3.5/11 out it is for whoever writes a file, and a reader takes any
+  After taking into account the frame size by subtracting 80 bits per frame
+5.3.5/12 out it is for whoever writes a file, and a reader takes any
+  +------------------+------------+ | bitrate (kbit/s) | start band |
+5.3.5/13 out it is for whoever writes a file, and a reader takes any
+  Table 66: Thresholds for Intensity Stereo
+5.3.6/1 out it is for whoever writes a file, and a reader takes any
+  The choice of time-frequency resolution used in Section 4.3.4.5 is based
+5.3.6/2 out it is for whoever writes a file, and a reader takes any
+  The distortion is the L1-norm (sum of absolute values) of each band after
+5.3.6/3 out it is for whoever writes a file, and a reader takes any
+  The L1 norm is used because it represents the entropy for a Laplacian
+5.3.6/4 out it is for whoever writes a file, and a reader takes any
+  The number of bits required to code a change in TF resolution between two
+5.3.6/5 out it is for whoever writes a file, and a reader takes any
+  The optimal decision is computed using the Viterbi algorithm.
+5.3.6/6 out it is for whoever writes a file, and a reader takes any
+  See tf_analysis() in celt/celt.c.
+5.3.7/1 out it is for whoever writes a file, and a reader takes any
+  The choice of the spreading value in Table 59 has an impact on the nature
+5.3.7/2 out it is for whoever writes a file, and a reader takes any
+  The larger the f_r value, the lower the impact of the rotation, and the
+5.3.7/3 out it is for whoever writes a file, and a reader takes any
+  The more tonal the signal, the more tonal the noise should be, so the
+5.3.7/4 out it is for whoever writes a file, and a reader takes any
+  The tonality estimate is based on discrete pdf (4-bin histogram) of each
+5.3.7/5 out it is for whoever writes a file, and a reader takes any
+  Bands that have a large number of small values are considered more tonal
+5.3.7/6 out it is for whoever writes a file, and a reader takes any
+  See spreading_decision() in celt/bands.c.
+5.3.8/1 out it is for whoever writes a file, and a reader takes any
+  CELT uses a Pyramid Vector Quantizer (PVQ) [PVQ] for quantizing the
+5.3.8/2 out it is for whoever writes a file, and a reader takes any
+  The PVQ codebook consists of all sums of K signed pulses in a vector of N
+5.3.8/3 out it is for whoever writes a file, and a reader takes any
+  Thus, the codebook includes all integer codevectors y of N dimensions
+5.3.8/4 out it is for whoever writes a file, and a reader takes any
+  In bands where there are sufficient bits allocated, PVQ is used to encode
+5.3.8/5 out it is for whoever writes a file, and a reader takes any
+  Given a PVQ codevector y, the unit vector X is obtained as X = y/||y||,
+5.3.8.1/1 out it is for whoever writes a file, and a reader takes any
+  The search for the best codevector y is performed by alg_quant() (vq.c).
+5.3.8.1/2 out it is for whoever writes a file, and a reader takes any
+  There are several possible approaches to the search, with a trade-off
+5.3.8.1/3 out it is for whoever writes a file, and a reader takes any
+  The method used in the reference implementation computes an initial
+5.3.8.1/4 out it is for whoever writes a file, and a reader takes any
+  y0 = truncate_towards_zero( (K-1) * X / sum(abs(X)))
+5.3.8.1/5 out it is for whoever writes a file, and a reader takes any
+  Depending on N, K and the input data, the initial codeword y0 may contain
+5.3.8.1/6 out it is for whoever writes a file, and a reader takes any
+  All the remaining pulses, with the exception of the last one, are found
+5.3.8.1/7 out it is for whoever writes a file, and a reader takes any
+  T J = -X * y / ||y||
+5.3.8.1/8 out it is for whoever writes a file, and a reader takes any
+  The search described above is considered to be a good trade-off between
+5.3.8.1/9 out it is for whoever writes a file, and a reader takes any
+  However, there are other possible ways to search the PVQ codebook and the
+5.3.8.1/10 out it is for whoever writes a file, and a reader takes any
+  See alg_quant() in celt/vq.c.
+5.3.8.2/1 out it is for whoever writes a file, and a reader takes any
+  The vector to encode, X, is converted into an index i such that 0 <= i <
+5.3.8.2/2 out it is for whoever writes a file, and a reader takes any
+  Let i = 0 and k = 0.
+5.3.8.2/3 out it is for whoever writes a file, and a reader takes any
+  Then, for j = (N - 1) down to 0, inclusive, do:
+5.3.8.2/4 out it is for whoever writes a file, and a reader takes any
+  1. If k > 0, set i = i + (V(N-j-1,k-1) + V(N-j,k-1))/2.
+5.3.8.2/5 out it is for whoever writes a file, and a reader takes any
+  2. Set k = k + abs(X[j]).
+5.3.8.2/6 out it is for whoever writes a file, and a reader takes any
+  3. If X[j] < 0, set i = i + (V(N-j-1,k) + V(N-j,k))/2.
+5.3.8.2/7 out it is for whoever writes a file, and a reader takes any
+  The index i is then encoded using the procedure in Section 5.1.4 with ft
+6/1 reader
+  It is our intention to allow the greatest possible choice of freedom in
+6/6 reader
+  A decoder implementation is not required to support all output sampling
+6.1/1 reader
+  Using the reference code provided in Appendix A, a test vector can be
+6.1/2 reader
+  opus_demo -d <rate> <channels> testvectorX.bit testX.out
+6.1/3 reader
+  where <rate> is the sampling rate and can be 8000, 12000, 16000, 24000,
+6.1/4 reader
+  If the range decoder state is incorrect for one of the frames, the
+6.1/5 reader
+  If the decoder succeeds, then the output can be compared with the
+6.1/6 reader
+  opus_compare -s -r <rate> testvectorX.dec testX.out
+6.1/7 reader
+  for stereo or
+6.1/8 reader
+  opus_compare -r <rate> testvectorX.dec testX.out
+6.1/9 reader
+  for mono.
+6.1/10 reader
+  In addition to indicating whether the test vector comparison passes, the
+6.1/11 reader
+  A quality of 0 corresponds to the passing threshold, while a quality of
+6.1/12 reader
+  The passing threshold (quality 0) was calibrated in such a way that it
+6.1/14 reader
+  For other sampling rates, it is normal for the quality metric to be lower
+6.1/15 reader
+  On POSIX environments, the run_vectors.sh script can be used to verify
+6.1/16 reader
+  This can be done with
+6.1/17 reader
+  run_vectors.sh <exec path> <vector path> <rate>
+6.1/18 reader
+  where <exec path> is the directory where the opus_demo and opus_compare
+6.2/1 out nothing that a browser or Node does reaches it
+  Opus Custom is an OPTIONAL part of the specification that is defined to
+6.2/2 out nothing that a browser or Node does reaches it
+  Use of Opus Custom is discouraged for all but very special applications
+6.2/3 out nothing that a browser or Node does reaches it
+  Because Opus Custom is optional, streams encoded using Opus Custom cannot
+6.2/4 out nothing that a browser or Node does reaches it
+  Also, because no in-band mechanism exists for specifying the sampling
+6.2/5 out nothing that a browser or Node does reaches it
+  In Opus Custom operation, only the CELT layer is available, using the
+7/1 out it asks something of authors, and nothing of who reads what they make
+  Like any other audio codec, Opus should not be used with insecure ciphers
+7/2 out it asks something of authors, and nothing of who reads what they make
+  In addition to the zeros used in Opus padding, digital silence frames
+7/3 out it asks something of authors, and nothing of who reads what they make
+  Implementations of the Opus codec need to take appropriate security
+7/6 out it is for whoever writes a file, and a reader takes any
+  Although problems in encoders are typically rarer, the same applies to
+7/7 out it is for whoever writes a file, and a reader takes any
+  Malicious audio streams must not cause the encoder to misbehave because
+7/8 reader
+  The reference implementation contains no known buffer overflow or cases
+7/9 reader
+  However, on certain CPU architectures where denormalized floating-point
+7/10 reader
+  Denormals can be introduced by reordering operations in the compiler and
+7/11 out how long something takes is not part of what a program does
+  For architectures on which denormals are problematic, adding very small
+7/12 reader
+  Alternatively, it is often possible to configure the hardware to treat
+7/13 reader
+  No such issue exists for the fixed-point reference implementation.
+7/14 reader
+  The reference implementation was validated in the following conditions:
+7/16 reader
+  Sending the decoder valid packets generated by the reference encoder and
+7/18 reader
+  Sending the decoder packets generated by the reference encoder and then
+7/20 reader
+  Sending the decoder random packets.
+7/22 reader
+  Sending the decoder packets generated by a version of the reference
+7/23 reader
+  In all of the conditions above, both the encoder and the decoder were run
+7/24 reader
+  There were no errors reported on any of the tested conditions.
+A/1 reader
+  This appendix contains the complete source code for the reference
+A/3 reader
+  Information on building and using the reference implementation is
+A/4 reader
+  The implementation can be compiled with either a C89 or a C99 compiler.
+A/5 reader
+  It is reasonably optimized for most platforms such that only
+A/6 reader
+  The Fast Fourier Transform (FFT) [FFT] used is a slightly modified
+A/12 out how long something takes is not part of what a program does
+  In its current form, the reference implementation also requires the
+A/13 out how long something takes is not part of what a program does
+  o Two's complement arithmetic,
+A/14 out how long something takes is not part of what a program does
+  o At least a 16 bit by 16 bit integer multiplier (32-bit result), and
+A/15 out how long something takes is not part of what a program does
+  o At least a 32-bit adder/accumulator.
+A.1/1 reader
+  The complete source code can be extracted from this document, by running
+A.1/3 reader
+  o tar xzvf opus-rfc6716.tar.gz
+A.1/4 reader
+  o cd opus-rfc6716
+A.1/5 reader
+  o make
+A.1/6 reader
+  On systems where the provided Makefile does not work, the following
+A.1/7 reader
+  o cc -O2 -g -o opus_demo src/opus_demo.c `cat *.mk | grep -v fixed | sed
+A.1/8 reader
+  On systems where the base64 utility is not present, the following
+A.1/9 reader
+  o cat rfc6716.txt | grep '^\ \ \ ###' | sed -e 's/...###//' > opus.b64
+A.1/10 reader
+  o openssl base64 -d -in opus.b64 > opus-rfc6716.tar.gz
+A.2/1 reader
+  As of the time of publication of this memo, an up-to-date implementation
+A.2/2 reader
+  Releases and other resources are available at [OPUS-WEBSITE].
+A.4/1 reader
+  Because of size constraints, the Opus test vectors are not distributed in
+A.4/2 reader
+  They are available in the proceedings of the 83rd IETF meeting (Paris)
+A.4/3 reader
+  These test vectors were created specifically to exercise all aspects of
+A.4/4 reader
+  Therefore, the audio quality of the decoded output is significantly lower
+A.4/5 reader
+  The SHA1 hash of the files in the test vector package are
+B/1 reader
+  To use the internal framing described in Section 3, the decoder must know
+B/2 reader
+  This section describes a simple variation of that framing that can be
+B/3 reader
+  Nothing in the encoding of the packet itself allows a decoder to
+B/4 reader
+  Which one is used and where must be established by context at the
+B/5 reader
+  It is RECOMMENDED that a transport layer choose exactly one framing
+B/6 reader
+  For example, although a regular Opus stream does not support more than
+B/7 reader
+  To pack an Opus packet from each of these streams together in a single
+B/8 reader
+  Reverting to the undelimited framing for the last stream saves overhead
+B/9 reader
+  This avoids the need for signaling to distinguish these two cases.
+B/11 head
+  This extra length immediately precedes the compressed data of the first
+B/18 head
+  Figure 25: A Self-Delimited Code 0 Packet
+B/20 head
+  Figure 26: A Self-Delimited Code 1 Packet
+B/22 head
+  Figure 27: A Self-Delimited Code 2 Packet
+B/24 head
+  Figure 28: A Self-Delimited CBR Code 3 Packet
+B/26 head
+  Figure 29: A Self-Delimited VBR Code 3 Packet

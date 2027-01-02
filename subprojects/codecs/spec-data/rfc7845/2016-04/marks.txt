@@ -1,0 +1,478 @@
+# What makes true here what this text says, and what of it needs nothing: a unit, or a part of it by its place there (`5.3/2`), with its mark
+# (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
+1/1 reader
+  The IETF Opus codec is a low-latency audio codec optimized for both voice
+1/2 reader
+  See [RFC6716] for technical details.
+1/3 reader
+  This document defines the encapsulation of Opus in a continuous, logical
+1/4 reader
+  Ogg encapsulation provides Opus with a long-term storage format
+1/5 reader
+  It also provides a live streamable format capable of delivery over a
+1/6 reader
+  Ogg bitstreams are made up of a series of "pages", each of which contains
+1/7 reader
+  Pages are the fundamental unit of multiplexing in an Ogg stream.
+1/8 reader
+  Each page is associated with a particular logical stream and contains a
+1/9 reader
+  A single page can contain up to 65,025 octets of packet data from up to
+1/10 reader
+  Packets can be split arbitrarily across pages and continued from one page
+1/11 reader
+  Each page contains "lacing values" that indicate how the data is
+1/12 reader
+  A packet is said to "complete" on a page when the page contains the final
+1/13 reader
+  This encapsulation defines the contents of the packet data, including the
+1/14 reader
+  It does not attempt to describe or specify the existing Ogg container
+1/15 reader
+  Readers unfamiliar with the basic concepts mentioned above are encouraged
+2/1 reader
+  The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+3/1 head
+  An Ogg Opus stream is organized as follows (see Figure 1 for an example).
+3/3 head
+  Figure 1: Example Packet Organization for a Logical Ogg Opus Stream
+3/4 head
+  There are two mandatory header packets.
+3/6 head
+  The format of this header is defined in Section 5.1.
+3/10 head
+  The format of this header is defined in Section 5.2.
+3/20 reader
+  The TOC sequence at the beginning of each Opus packet indicates the
+3/21 reader
+  The coding mode is one of SILK, Hybrid, or Constrained Energy Lapped
+3/22 reader
+  The combination of coding mode, audio bandwidth, and frame size is
+3/25 reader
+  The first audio data page could have the 'continued packet' flag set
+3/32 reader
+  There is no reason for the final packet on the last page to be a
+3/33 reader
+  However, demuxers might encounter such streams, possibly as the result of
+4/4 reader
+  The granule position of the first audio data page will usually be larger
+4/7 reader
+  It is possible to run an Opus decoder at other sampling rates, but all
+4/12 reader
+  For example, a 20 ms packet fed to a decoder running at 48 kHz will
+4/14 reader
+  The one exception is the last page in the stream, as described below.
+4/16 reader
+  This guarantees that a demuxer can assign individual packets the same
+4/17 reader
+  For this to work, there cannot be any gaps.
+4.1/1 out it is for whoever writes a file, and a reader takes any
+  In order to support capturing a real-time stream that has lost or not
+4.1/3 out it is for whoever writes a file, and a reader takes any
+  Only gaps that are a multiple of 2.5 ms are repairable, as these are the
+4.1/4 out it is for whoever writes a file, and a reader takes any
+  Muxers need not handle other gap sizes.
+4.1/5 out it is for whoever writes a file, and a reader takes any
+  Creating the necessary packets involves synthesizing a TOC byte (defined
+4.1/8 out it is for whoever writes a file, and a reader takes any
+  When successive frames have the same configuration, the higher code
+4.1/9 out it is for whoever writes a file, and a reader takes any
+  Likewise, if the TOC configuration matches, the muxer MAY further combine
+4.1/10 out it is for whoever writes a file, and a reader takes any
+  [RFC6716] does not impose any requirements on the PLC, but this section
+4.1/11 out it is for whoever writes a file, and a reader takes any
+  Synthesized TOC sequences SHOULD maintain the same mode, audio bandwidth,
+4.1/12 out it is for whoever writes a file, and a reader takes any
+  This is the simplest and usually the most well- tested case for the PLC
+4.1/13 out it is for whoever writes a file, and a reader takes any
+  When a previous packet is available, keeping the audio bandwidth and
+4.1/14 out it is for whoever writes a file, and a reader takes any
+  However, if the size of the gap is not a multiple of the most recent
+4.1/15 out it is for whoever writes a file, and a reader takes any
+  Such changes SHOULD be delayed as long as possible to simplify things for
+4.1/16 out it is for whoever writes a file, and a reader takes any
+  As an example, a 95 ms gap could be encoded as nineteen 5 ms frames in
+4.1/17 out it is for whoever writes a file, and a reader takes any
+  If the previous frame size was 20 ms, using four 20 ms frames followed by
+4.1/18 out it is for whoever writes a file, and a reader takes any
+  The total bitrate of the latter approach, including Ogg overhead, is
+4.1/19 out it is for whoever writes a file, and a reader takes any
+  Changing modes is discouraged, since this causes some decoder
+4.1/20 out it is for whoever writes a file, and a reader takes any
+  However, SILK and Hybrid mode frames cannot fill gaps that are not a
+4.1/21 out it is for whoever writes a file, and a reader takes any
+  If switching to CELT mode is needed to match the gap size, a muxer SHOULD
+4.1/22 out it is for whoever writes a file, and a reader takes any
+  In the example above, if the previous frame was a 20 ms SILK mode frame,
+4.1/23 out it is for whoever writes a file, and a reader takes any
+  This also requires four bytes to describe the synthesized packet data
+4.1/24 out it is for whoever writes a file, and a reader takes any
+  At 0.6 kbps, this is still a minimal bitrate impact over a naive,
+4.1/25 out it is for whoever writes a file, and a reader takes any
+  Since medium-band audio is an option only in the SILK mode, wideband
+4.2/1 reader
+  There is some amount of latency introduced during the decoding process,
+4.2/2 reader
+  The encoder might have introduced additional latency through its own
+4.2/3 reader
+  Therefore, the first few samples produced by the decoder do not
+4.2/4 reader
+  These samples need to be stored and decoded, as Opus is an asymptotically
+4.2/8 reader
+  These samples are not valid audio.
+4.2/9 reader
+  For example, if the first Opus frame uses the CELT mode, it will always
+4.2/10 reader
+  However, the overlap data is initially all zeros (since there is no prior
+4.2/11 reader
+  The SILK mode requires additional delay to account for its analysis and
+4.2/12 reader
+  The encoder delays the original audio to avoid this problem.
+4.2/13 reader
+  The 'pre-skip' field MAY also be used to perform sample-accurate cropping
+4.2/14 reader
+  In this case, a value of at least 3840 samples (80 ms) provides
+4.3/1 head
+  The PCM sample position is determined from the granule position using the
+4.3/4 head
+  This can be converted into a playback time using the following formula:
+4.3/7 reader
+  In this case, the PCM sample position of the first audio sample to be
+4.3/8 reader
+  Vorbis streams use a granule position smaller than the number of audio
+4.3/9 reader
+  However, to do so, Vorbis requires that the first audio data page
+4.3/10 reader
+  Opus uses the pre-skip mechanism for this purpose instead, since the
+4.4/2 reader
+  This is used to end the stream somewhere other than an even frame
+4.4/6 out it is for whoever writes a file, and a reader takes any
+  The number of discarded samples SHOULD be no larger than the number
+4.5/1 reader
+  The granule position of the first audio data page with a completed packet
+4.5/3 reader
+  Allowing a granule position larger than the number of samples allows the
+4.5/7 reader
+  On the other hand, a granule position that is smaller than the number of
+4.5/11 reader
+  This would indicate that there are more samples to be skipped from the
+4.5/14 reader
+  Both of these will be greater than '0' in this case.
+4.6/1 reader
+  Seeking in Ogg files is best performed using a bisection search for a
+4.6/2 reader
+  With appropriately weighted bisection, accurate seeking can be performed
+4.6/3 reader
+  See [SEEKING] for an example of general implementation guidance.
+4.6/5 reader
+  This "pre-roll" is separate from, and unrelated to, the pre-skip used at
+5.1/2 head
+  Figure 2: ID Header Packet
+5.1/3 head
+  The fields in the identification (ID) header have the following meaning:
+5.1/4 head
+  1. Magic Signature:
+5.1/6 head
+  It contains, in order, the magic numbers:
+5.1/14 reader
+  Starting with "Op" helps distinguish it from audio data packets, as this
+5.1/16 head
+  Version (8 bits, unsigned):
+5.1/19 reader
+  That is, the version number can be split into "major" and "minor" version
+5.1/21 reader
+  The initial version '1' was chosen to keep implementations from relying
+5.1/23 head
+  Output Channel Count 'C' (8 bits, unsigned):
+5.1/25 reader
+  This might be different than the number of encoded channels, which can
+5.1/28 head
+  See Section 5.1.1 for details.
+5.1/30 head
+  Pre-skip (16 bits, unsigned, little endian):
+5.1/32 out it is for whoever writes a file, and a reader takes any
+  When cropping the beginning of existing Ogg Opus streams, a pre-skip of
+5.1/34 head
+  Input Sample Rate (32 bits, unsigned, little endian):
+5.1/35 reader
+  This is the sample rate of the original input (before encoding), in Hz.
+5.1/36 reader
+  This field is _not_ the sample rate to use for playback of the encoded
+5.1/37 reader
+  Opus can switch between internal audio bandwidths of 4, 6, 8, 12, and 20
+5.1/38 reader
+  Each packet in the stream can have a different audio bandwidth.
+5.1/39 reader
+  Regardless of the audio bandwidth, the reference decoder supports
+5.1/40 reader
+  The original sample rate of the audio passed to the encoder is not
+5.1/41 head
+  An Ogg Opus player SHOULD select the playback sample rate according to
+5.1/50 reader
+  However, the 'input sample rate' field allows the muxer to pass the
+5.1/51 reader
+  This is useful when the user requires the output sample rate to match the
+5.1/52 reader
+  For example, when not playing the output, an implementation writing PCM
+5.1/58 head
+  Output Gain (16 bits, signed, little endian):
+5.1/61 head
+  To apply the gain, an implementation could use the following:
+5.1/66 out it is for whoever writes a file, and a reader takes any
+  A muxer SHOULD set this field to zero, and instead apply any gain prior
+5.1/67 reader
+  A nonzero output gain indicates the gain was adjusted after encoding, or
+5.1/68 reader
+  Although the output gain has enormous range (+/- 128 dB, enough to
+5.1/69 reader
+  The large range serves in part to ensure that gain can always be
+5.1/71 head
+  Channel Mapping Family (8 bits, unsigned):
+5.1/74 head
+  The details are described in Section 5.1.1.
+5.1/76 head
+  Channel Mapping Table:
+5.1/78 head
+  Its contents are specified in Section 5.1.1.
+5.1.1/2 head
+  The order and meaning of these channels are defined by a channel mapping,
+5.1.1/4 head
+  Figure 3: Channel Mapping Table
+5.1.1/5 head
+  The fields in the channel mapping table have the following meaning:
+5.1.1/7 head
+  Stream Count 'N' (8 bits, unsigned):
+5.1.1/13 head
+  Coupled Stream Count 'M' (8 bits, unsigned):
+5.1.1/17 reader
+  This is selected by the encoder depending on the bitrate and the audio
+5.1.1/18 reader
+  The original channel count of the audio passed to the encoder is not
+5.1.1/24 head
+  Channel Mapping (8*C bits):
+5.1.1/36 head
+  After producing the output channels, the channel mapping family
+5.1.1/37 head
+  There are three defined mapping families in this specification.
+5.1.1.1/2 reader
+  RTP mapping.
+5.1.1.2/4 head
+  Specific locations depend on the number of channels, and are given below
+5.1.1.2/13 reader
+  This set of surround options and speaker location orderings is the same
+5.1.1.2/14 reader
+  The ordering is different from the one used by the WAVE
+5.1.1.2/15 reader
+  "LFE" here refers to a Low Frequency Effects channel, often mapped to a
+5.1.1.5/4 reader
+  Matrices for 3 and 4 channels are normalized so each coefficient row sums
+5.1.1.5/5 reader
+  For 5 or more channels, they are normalized to 2 as a compromise between
+5.1.1.5/6 reader
+  In these matrices the front-left and front-right channels are generally
+5.1.1.5/7 reader
+  When a surround channel is split between both the left and right stereo
+5.1.1.5/8 reader
+  Rear channels are mixed more diffusely or attenuated to maintain focus on
+5.1.1.5/11 head
+  Figure 4: Stereo Downmix Matrix for the Linear Surround Channel Mapping
+5.1.1.5/14 head
+  Figure 5: Stereo Downmix Matrix for the Quadraphonic Channel Mapping
+5.1.1.5/17 head
+  Figure 6: Stereo Downmix Matrix for the 5.0 Surround Mapping
+5.1.1.5/19 head
+  Figure 7: Stereo Downmix Matrix for the 5.1 Surround Mapping
+5.1.1.5/23 head
+  Figure 8: Stereo Downmix Matrix for the 6.1 Surround Mapping
+5.1.1.5/27 head
+  Figure 9: Stereo Downmix Matrix for the 7.1 Surround Mapping
+5.2/2 head
+  Figure 10: Comment Header Packet
+5.2/4 head
+  1. Magic Signature:
+5.2/6 head
+  It contains, in order, the magic numbers:
+5.2/15 reader
+  Starting with "Op" helps distinguish it from audio data packets, as this
+5.2/17 head
+  Vendor String Length (32 bits, unsigned, little endian):
+5.2/21 head
+  Vendor String (variable length, UTF-8 vector):
+5.2/24 reader
+  This tag is intended to identify the codec encoder and encapsulation
+5.2/25 reader
+  User-facing applications can use the 'ENCODER' user comment tag to
+5.2/27 head
+  User Comment List Length (32 bits, unsigned, little endian):
+5.2/32 head
+  User Comment #i String Length (32 bits, unsigned, little endian):
+5.2/37 head
+  User Comment #i String (variable length, UTF-8 vector):
+5.2/41 reader
+  Making this check before allocating the associated memory to contain the
+5.2/43 out it asks something of tools that check or write documents, or of user agents that are no browser
+  If the least-significant bit of the first byte of this data is 1, then
+5.2/44 reader
+  This allows informal experimentation with the format of this binary data
+5.2.1/2 reader
+  Two new comment tags are introduced here:
+5.2.1/3 reader
+  First, an optional gain for track normalization:
+5.2.1/7 reader
+  This tag is similar to the REPLAYGAIN_TRACK_GAIN tag in Vorbis
+5.2.1/8 reader
+  Second, an optional gain for album normalization:
+5.2.1/12 reader
+  The values '-573' and '111' given here are just examples.
+5.2.1/17 out it is for whoever writes a file, and a reader takes any
+  If present, R128_TRACK_GAIN and R128_ALBUM_GAIN MUST correctly represent
+5.2.1/19 out it is for whoever writes a file, and a reader takes any
+  If a tool modifies the ID header's 'output gain' field, it MUST also
+5.2.1/20 out it is for whoever writes a file, and a reader takes any
+  A muxer SHOULD place the gain it wants other tools to use by default into
+5.2.1/21 out it is for whoever writes a file, and a reader takes any
+  To avoid confusion with multiple normalization schemes, an Opus comment
+5.2.1/22 reader
+  [EBU-R128] normalization is preferred to the earlier REPLAYGAIN schemes
+5.2.1/23 reader
+  Peak normalizations are difficult to calculate reliably for lossy codecs
+5.2.1/24 reader
+  In the authors' investigations, they were not applied consistently or
+6/1 reader
+  Technically, valid Opus packets can be arbitrarily large due to the
+6/2 reader
+  These packets might be spread over a similarly enormous number of Ogg
+6/3 out it is for whoever writes a file, and a reader takes any
+  When encoding, implementations SHOULD limit the use of padding in audio
+6/5 reader
+  Such packets necessarily contain more padding than needed to make a
+6/9 reader
+  The presence of an extremely large packet in the stream could indicate a
+6/10 reader
+  In an Ogg Opus stream, the largest possible valid packet that does not
+6/11 reader
+  With 255 streams, this is 15,630,988 octets and can span up to 61,298 Ogg
+6/12 reader
+  This is, of course, a very extreme packet, consisting of 255 streams,
+6/13 reader
+  Even in such a packet, most of the data will be zeros as 2.5 ms frames
+6/14 reader
+  The largest packet consisting of entirely useful data is (15,326*N - 2)
+6/15 reader
+  This corresponds to 120 ms of audio encoded as 10 ms frames in either
+6/16 reader
+  A more reasonable limit is (7,664*N - 2) octets.
+6/17 reader
+  This corresponds to 120 ms of audio encoded as 20 ms stereo CELT mode
+7/1 out it is for whoever writes a file, and a reader takes any
+  When encoding Opus streams, Ogg muxers SHOULD take into account the
+7/2 out it is for whoever writes a file, and a reader takes any
+  In encoders derived from the reference implementation [RFC6716], the
+7/3 out it is for whoever writes a file, and a reader takes any
+  opus_encoder_ctl(encoder_state, OPUS_GET_LOOKAHEAD(&delay_samples));
+7/4 out it is for whoever writes a file, and a reader takes any
+  To achieve good quality in the very first samples of a stream,
+7/5 out it is for whoever writes a file, and a reader takes any
+  For more information on linear prediction, see [LINEAR-PREDICTION].
+7/6 out it is for whoever writes a file, and a reader takes any
+  For an input file containing 'length' samples, the implementation SHOULD
+7/7 out it is for whoever writes a file, and a reader takes any
+  This ensures that the encoded file has the same duration as the original,
+7/8 out it is for whoever writes a file, and a reader takes any
+  The best way to pad the end of the stream is to also use LPC
+7.1/1 out it is for whoever writes a file, and a reader takes any
+  The first step in LPC extrapolation is to compute linear prediction
+7.1/2 out it is for whoever writes a file, and a reader takes any
+  When extending the end of the signal, order-N (typically with N ranging
+7.1/3 out it is for whoever writes a file, and a reader takes any
+  The last N samples are used as memory to an infinite impulse response
+7.1/4 out it is for whoever writes a file, and a reader takes any
+  The filter is then applied on a zero input to extrapolate the end of the
+7.1/5 out it is for whoever writes a file, and a reader takes any
+  Let 'a(k)' be the kth LPC coefficient and 'x(n)' be the nth sample of the
+7.1/6 out it is for whoever writes a file, and a reader takes any
+  Each new sample past the end of the signal is computed as
+7.1/7 out it is for whoever writes a file, and a reader takes any
+  N --- x(n) = \ a(k)*x(n - k) / --- k = 1
+7.1/8 out it is for whoever writes a file, and a reader takes any
+  The process is repeated independently for each channel.
+7.1/9 out it is for whoever writes a file, and a reader takes any
+  It is possible to extend the beginning of the signal by applying the same
+7.1/10 out it is for whoever writes a file, and a reader takes any
+  When extending the beginning of the signal, it is best to apply a "fade
+7.2/1 out it is for whoever writes a file, and a reader takes any
+  In some applications, such as Internet radio, it is desirable to cut a
+7.2/2 out it is for whoever writes a file, and a reader takes any
+  This can be done simply by separating the input streams into segments and
+7.2/3 out it is for whoever writes a file, and a reader takes any
+  The drawback of this approach is that it creates a small discontinuity at
+7.2/4 out it is for whoever writes a file, and a reader takes any
+  A muxer MAY avoid this discontinuity by using the following procedure:
+7.2/6 out it is for whoever writes a file, and a reader takes any
+  Encode the last frame of the first segment as an independent frame by
+7.2/7 out it is for whoever writes a file, and a reader takes any
+  De-emphasis is allowed.
+7.2/9 out it is for whoever writes a file, and a reader takes any
+  Set the granule position of the last page to a point near the end of the
+7.2/11 out it is for whoever writes a file, and a reader takes any
+  Begin the second segment with a copy of the last frame of the first
+7.2/13 out it is for whoever writes a file, and a reader takes any
+  Set the 'pre-skip' value of the second stream in such a way as to
+7.2/15 out it is for whoever writes a file, and a reader takes any
+  Continue the encoding process normally from there, without any reset to
+7.2/16 out it is for whoever writes a file, and a reader takes any
+  In encoders derived from the reference implementation, inter-frame
+7.2/17 out it is for whoever writes a file, and a reader takes any
+  opus_encoder_ctl(encoder_state, OPUS_SET_PREDICTION_DISABLED(1));
+7.2/18 out it is for whoever writes a file, and a reader takes any
+  For best results, this implementation requires that prediction be
+8/1 reader
+  Implementations of the Opus codec need to take appropriate security
+8/2 reader
+  This is just as much a problem for the container as it is for the codec
+8/3 reader
+  Malicious payloads and/or input streams can be used to attack codec
+8/5 out it is for whoever writes a file, and a reader takes any
+  Although problems in encoding applications are typically rarer, this
+8/6 reader
+  Header parsing code contains the most likely area for potential overruns.
+8/13 reader
+  If allocating an array of pointers to point at these strings, the size of
+8/14 reader
+  Another bug in this class we have observed more than once involves the
+8/15 reader
+  Often, implementations will seek to the end of a stream to locate the
+8/16 reader
+  If they do not find a valid capture pattern and Ogg page from the desired
+8/17 reader
+  If care is not taken to avoid re-scanning data that was already scanned,
+8/19 reader
+  Like most other container formats, Ogg Opus streams SHOULD NOT be used
+8/20 reader
+  Elements such as the Ogg page capture pattern and the 'magic signature'
+9/5 out it is for whoever writes a file, and a reader takes any
+  for an Ogg Opus file.
+9/6 out it is for whoever writes a file, and a reader takes any
+  The RECOMMENDED filename extension for Ogg Opus files is '.opus'.
+9/8 out it is for whoever writes a file, and a reader takes any
+  Such streams are not strictly "Ogg Opus files" as described above, since
+9/9 out it is for whoever writes a file, and a reader takes any
+  In such cases, the '.opus' filename extension is NOT RECOMMENDED.
+10/1 reader
+  Per this document, IANA has updated the "Media Types" registry by adding
+10/2 reader
+  This document defines a new registry "Opus Channel Mapping Families" to
+10/3 reader
+  IANA has created a new namespace of "Opus Channel Mapping Families".
+10/4 reader
+  This registry is listed on the IANA Matrix.
+10/5 reader
+  Modifications to this registry follow the "Specification Required"
+10/6 reader
+  Each registry entry consists of a Channel Mapping Family Number, which is
+10/7 reader
+  Each Reference must point to sufficient documentation to describe what
+10/8 reader
+  This document defines three initial assignments for this registry.
+10/10 reader
+  The designated expert will determine if the Reference points to a

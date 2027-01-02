@@ -1,0 +1,134 @@
+# What makes true here what this text says, and what of it needs nothing: a unit, or a part of it by its place there (`5.3/2`), with its mark
+# (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
+1/1 reader
+  This document addresses minor issues that were discovered in the
+1/2 reader
+  Unlike most IETF specifications, RFC 6716 [RFC6716] defines Opus in terms
+1/3 reader
+  Appendix A of that RFC includes the reference decoder implementation,
+1/4 reader
+  An up-to-date implementation of the Opus encoder can be found at
+1/5 reader
+  Some of the changes in this document update normative behavior in a way
+1/6 reader
+  Only the C implementation is affected, not the English text of the
+1/7 reader
+  This specification remains fully compatible with RFC 6716 [RFC6716].
+1/8 reader
+  Note: Due to RFC formatting conventions, lines exceeding the column width
+1/9 reader
+  The backslashes at the end of a line and the white space at the beginning
+1/10 reader
+  Referenced line numbers are approximations.
+1/11 reader
+  A properly formatted patch including all changes is available at
+2/1 reader
+  The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+3/1 reader
+  The reference implementation does not reinitialize the stereo state
+3/2 reader
+  The old stereo memory can produce a brief impulse (i.e., single sample)
+3/3 reader
+  This can be fixed by changing silk/dec_API.c around line 72:
+3/9 reader
+  This change affects the normative output of the decoder, but the amount
+4/1 reader
+  It was discovered that some invalid packets of a very large size could
+4/2 reader
+  This is due to an integer overflow if the signaled padding exceeds 2^31-1
+4/3 reader
+  The code can be fixed by decrementing the (signed) len value, instead of
+4/4 head
+  This is done by applying the following changes around line 596 of
+4/9 reader
+  This packet-parsing issue is limited to reading memory up to about 60 KB
+4/10 reader
+  This can only be triggered by a compressed packet more than about 16 MB
+4/11 reader
+  In theory, it could crash a file decoder (e.g., Opus in Ogg) if the
+5/1 reader
+  The SILK resampler had the following issues:
+5/3 reader
+  The calls to memcpy() were using sizeof(opus_int32), but the type of the
+5/5 reader
+  Because the size was wrong, this potentially allowed the source and
+5/6 reader
+  We believe that nSamplesIn (number of input samples) is at least
+5/7 reader
+  Since RESAMPLER_ORDER_FIR_12 is only 8, that should not be a problem once
+5/9 reader
+  The size of the buffer used RESAMPLER_MAX_BATCH_SIZE_IN, but the data
+5/10 head
+  The code can be fixed by applying the following changes around line 78 of
+6/1 reader
+  It was discovered through decoder fuzzing that some bitstreams could
+6/2 reader
+  The C standard considers this behavior as undefined.
+6/3 head
+  The following patch around line 87 of silk/LPC_inv_pred_gain.c detects
+7/1 reader
+  It was discovered -- also from decoder fuzzing -- that an integer
+7/2 reader
+  The end result of the wrap-around is an illegal read access on the stack,
+7/3 head
+  The following patch around line 137 of silk/ NLSF_stabilize.c prevents
+8/1 reader
+  On extreme bitstreams, it is possible for log-domain band energy levels
+8/2 reader
+  This would later cause the decoded values to be NaN (not a number),
+8/3 head
+  This can be avoided with the following patch around line 552 of
+9/1 reader
+  When encoding in hybrid mode at low bitrate, we sometimes only have
+9/2 reader
+  When that happens, the second band (CELT band 18, from 9.6 - 12 kHz)
+9/3 reader
+  Because it can also happen on transients (e.g., stops), it can cause
+9/6 head
+  This changes the code in celt/bands.c around line 1237:
+9/23 head
+  as well as around line 1260:
+9/27 reader
+  The fix does not impact compatibility, because the improvement does not
+9/28 reader
+  There is also no reasonable way for an encoder to use the original
+10/1 reader
+  The last issue is not strictly a bug, but it is an issue that has been
+10/2 reader
+  Opus intensity stereo allows optionally coding the two channels 180
+10/3 reader
+  This provides better stereo quality than forcing the two channels to be
+10/5 reader
+  This can be useful when downmixing to mono inside or outside of the
+11/1 reader
+  Changes in Sections 9 and 10 have sufficient impact on the test vectors
+11/2 reader
+  For this reason, this document also updates the Opus test vectors.
+11/3 reader
+  The new test vectors now include two decoded outputs for the same
+11/4 reader
+  The outputs with suffix 'm' do not apply the CELT 180-degree phase shift
+11/6 reader
+  Any Opus implementation that passes either the original test vectors from
+11/8 reader
+  The new test vectors are located at
+11/9 reader
+  The SHA-1 hashes of the test vectors are:
+11/11 reader
+  Note that the decoder input bitstream files (.bit) are unchanged.
+12/1 reader
+  This document fixes two security issues reported on Opus that affect the
+12/2 reader
+  CVE-2013-0899 theoretically could have caused an information leak.
+12/3 reader
+  The leaked information would have gone through the decoder process before
+12/4 reader
+  The update in Section 4 fixes this.
+12/5 reader
+  CVE-2017-0381 could have resulted in a 16-bit out-of-bounds read from a
+12/6 reader
+  The update in Section 7 fixes this.
+12/7 reader
+  Beyond the two fixed Common Vulnerabilities and Exposures (CVEs), this
+13/1 reader
+  This document does not require any IANA actions.
