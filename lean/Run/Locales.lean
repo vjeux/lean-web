@@ -30,6 +30,8 @@ JSON for each line of JSON. A request has the `"file"` with the data (`cldr data
 * `source`, with the `"lines"` of a source of the time zone database, a `"zone"` and instants `"at"`: the same of this zone by these lines, and `{"refused"}` for lines that are wrong and a zone that is not there; `machine`, with the `"files"` that a
   machine has, each by its path as for `compiled`, maybe a `"tz"`, and instants `"at"`: the same of its clock;
 * `set`, with the `"pattern"` of a set of characters and with `"strings"` by their code points: `{"has"}`, whether each is in the set, or `{"refused"}`;
+* `entries` and `elements`, with a `"version"` of Unicode and `"strings"`: `{"elements"}`, what the table of UTS #10 has for each, null where that is nothing, or the elements that it gives each text; an element is whether it is variable, as 1 or 0,
+  and its three weights; `by a table`, with `"entries"`, each a string and its elements, and `"strings"`: `{"relations"}` of each two neighbours by this table;
 * `well-formed`, with a `"tag"`: `{"isWellFormed"}`, whether it is a Unicode locale identifier; `parts`, with a `"tag"`: `{"extensions"}`, what each of them means, a key and an attribute once: `-u-` has `"attributes"` and `"fields"`, `-t-` has
   `"fields"` and, where there is one, a `"source"`, and any other has `"subtags"`;
 * `compare`, with `"strings"` as lists of code points, and with a collator: that of a `"locale"`, whose tag can have keys for a type and for settings, or that of `"rules"` on top of the root. `"settings"` such as `strength 2`, if there are any, hold after those of the rules.
@@ -241,6 +243,26 @@ def answer (I : Intl.Implementation) (request : Json) : Except String Json := do
     match Intl.Syntax.readSet I.grammars.sets { database := Unicode.reference } ((← request.get "pattern" Json.str?).toList.map (·.toNat)) with
     | none => return .obj [("refused", .str "no set of characters")]
     | some own => return .obj [("has", .arr (strings.map fun s => .bool (own.contains s)))]
+  | what@"entries" | what@"elements" | what@"by a table" =>
+    let points (own : Json) : Except String (List Nat) := (own.arr?.bind (·.mapM Json.nat?)).elim (.error "something is no list of whole numbers") .ok
+    let strings ← (← request.get "strings" Json.arr?).mapM points
+    let shown (all : List Unicode.CollationElement) : Json := .arr (all.map fun e => .arr ([if e.isVariable then 1 else 0, e.primary, e.secondary, e.tertiary].map fun (n : Nat) => .num n))
+    if what == "by a table" then
+      let entries ← (← request.get "entries" Json.arr?).mapM fun own => do
+        let some [text, elements] := own.arr? | .error "an entry has the code points and the elements"
+        let elements ← (elements.arr?.getD []).mapM fun own => do
+          let [v, p, s, t] ← points own | .error "an element has four numbers"
+          .ok (⟨v == 1, p, s, t⟩ : Unicode.CollationElement)
+        .ok (← points text, elements)
+      let table : Unicode.Collation.ElementTable :=
+        { db := Unicode.reference, find? := fun text => entries.lookup text, longest := entries.foldl (fun n own => max n own.1.length) 1, implicit := Unicode.Collation.implicitElements Unicode.reference }
+      let c : Unicode.Collation.Collator := { table }
+      return .obj [("relations", texts ((strings.zip (strings.drop 1)).map fun (a, b) => match c.compare a b with | .lt => "<" | .eq => "=" | .gt => ">"))]
+    else
+      let version ← request.get "version" Json.str?
+      let some db := Unicode.edition? version | .error s!"Unicode {version} is not known"
+      let table := Unicode.Collation.ofDatabase db
+      return .obj [("elements", .arr (strings.map fun s => if what == "entries" then (table.find? s).elim .null shown else shown (table.elements s)))]
   | "parts" =>
     let tag ← request.get "tag" Json.str?
     let some id := Intl.Locale.Id.read I.grammars.core tag | .error s!"`{tag}` is no locale"
