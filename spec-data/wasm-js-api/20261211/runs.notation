@@ -2,7 +2,7 @@
 
 # The core's `func_invoke` and `module_instantiate` come back when they are at their end. Here a run stands still where the host has something to do, and goes on with its answer.
 
-helper call-an-exported-function: the end of a run: a List of values, “exception _exnaddr_” or “error”. A function of the host is called where the run asks for it, and what is to be done “immediately after a WebAssembly memory.grow _x_ instruction executes” is done there. A thread that waits at a shared memory, or wakes others, does it here too; where the agent may not wait, that is a trap, as in V8 and JavaScriptCore
+helper call-an-exported-function: the end of a run: a List of values, “exception _exnaddr_” or “error”. A function of the host is called where the run asks for it, and what is to be done “immediately after a WebAssembly memory.grow _x_ instruction executes” is done there. A thread that waits at a shared memory, or wakes others, does it here too. Such a wait does what `Atomics.wait` does (the threads proposal's overview, Wait, 16 to 37), so where the agent can't suspend it throws a *TypeError* (ECMA-262, DoWait), which a handler catches as any exception of JavaScript. No engine does so (docs/disagreements.md)
 
   operation TheEndOfTheRun(began)
     let place = began
@@ -13,7 +13,7 @@ helper call-an-exported-function: the end of a run: a List of values, “excepti
         set place = ResumeTheRun(run, ~unused~)
       else if place[0] is ~waits~ then
         let result = Completion(WaitAtTheMemory(place[2], place[3], place[4], place[5], place[6]))
-        if result is a throw then set place = ResumeTheRun(run, ~trap~)
+        if result is a throw then set place = ResumeTheRun(run, « ~exception~, TheWebAssemblyExceptionFor(result.[[Value]]) »)
         else set place = ResumeTheRun(run, « « ~i32.const~, result.[[Value]] » »)
       else if place[0] is ~notifies~ then
         let woken = NotifyAtTheMemory(place[2], place[3], place[4])
@@ -121,10 +121,10 @@ helper call-an-exported-function: “This exception should be a WebAssembly `Run
     set trap.[[ErrorData]] = ~trap~
     return trap
 
-helper errors: “WebAssembly code (currently) has no way to catch these conditions and thus an exception will necessarily propagate to the enclosing non-WebAssembly caller”, which the engines hold also where JavaScript stands in between (`wasm-js-traps-through-javascript`): the error of a trap and that of a full stack keep what they are wherever the program throws them
+helper errors: “WebAssembly code (currently) has no way to catch these conditions and thus an exception will necessarily propagate to the enclosing non-WebAssembly caller”. The notes of the proposal for exceptions (JS API, Traps) say it of the errors of a trap and of a full stack also where they have been through JavaScript, and that an implementation marks such an error where no program sees it (`wasm-js-traps-through-javascript`)
 
   operation IsAnErrorThatWebAssemblyCannotCatch(v)
-    if v is an Object and v has slot [[ErrorData]] and v.[[ErrorData]] is one of (~trap~, ~call depth~, ~arguments~) then return true
+    if v is an Object and v has slot [[ErrorData]] and v.[[ErrorData]] is one of (~trap~, ~call depth~) then return true
     return false
 
 helper instantiate-the-core-of-a-webassembly-module: “A `LinkError` exception for most cases which occur during linking.”, “If the error came when running the start function, throw a `RuntimeError` for most errors which occur from WebAssembly, or the error object propagated from inner ECMAScript code.” And a memory or a table that is too large, by §8: “An implementation must throw a `RuntimeError` if one of the following limits is exceeded during runtime”

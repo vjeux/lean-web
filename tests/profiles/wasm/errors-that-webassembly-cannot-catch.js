@@ -1,6 +1,6 @@
 // not yet: v8, spidermonkey, javascriptcore
 // Which errors of JavaScript WebAssembly can't catch (docs/spec-issues/wasm-js-traps-through-javascript.md): that of a trap and that of a full stack, wherever a function that a module imports throws them. What WebAssembly throws itself it can
-// catch, whatever object it is.
+// catch, whatever object it is, and so it can the error of too many arguments for a call, of which the texts say nothing.
 // (module (import "m" "f" (func)) (import "m" "js" (tag (param externref))) (func (export "trap") unreachable) (func (export "all") (result i32) (block (try_table (catch_all 0) (call 0) (return (i32.const 0)))) (i32.const 1))
 //   (func (export "throws") (param externref) (result i32) (block (try_table (catch_all 0) (throw 0 (local.get 0)))) (i32.const 1)))
 const { Instance, JSTag, Module } = WebAssembly;
@@ -18,18 +18,22 @@ const trap = thrown(() => made(fills).trap()), full = thrown(fills);
 log(result(() => made(() => made(fills).trap()).all()), result(() => made(() => { throw trap; }).all()), result(() => made(() => { throw new WebAssembly.RuntimeError(); }).all()));
 log(result(() => made(fills).all()), result(() => made(() => { throw full; }).all()));
 log(result(() => made(fills).throws(trap)), result(() => made(fills).throws(full)), result(() => made(fills).throws(1)));
+log(result(() => made(() => { (() => {}).apply(null, { length: 10000000 }); }).all()));
 /* v8:
 "not caught" "not caught" "caught"
 "not caught" "not caught"
 "not caught" "not caught" "caught"
+"not caught"
 spidermonkey:
 "not caught" "not caught" "caught"
 "not caught" "caught"
 "caught" "caught" "caught"
+"caught"
 javascriptcore:
 "not caught" "not caught" "caught"
 "not caught" "not caught"
 "caught" "caught" "caught"
+"not caught"
 test262:
 throws ReferenceError
 */

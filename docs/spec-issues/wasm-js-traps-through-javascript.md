@@ -14,7 +14,7 @@ The steps for a function of JavaScript that a module imports and that throws _v_
 >    1. Let _type_ be the result of getting the JavaScript exception tag. […]
 > 4. Return (_store_, (ref.exn _address_) (throw_ref)).
 
-**The problem.** WebAssembly calls JavaScript, and JavaScript calls WebAssembly again, which traps. The inner call ends with a `RuntimeError`, which goes through the function of JavaScript, and by these steps it is an exception like any other for the outer WebAssembly: a `try_table` with `catch_all`, or with the tag of JavaScript's exceptions, catches it. So whether WebAssembly can catch a trap depends on whether a function of JavaScript stands in between, against §7. The notes of the proposal for exceptions say what is meant (`proposals/exception-handling/Exceptions.md`, JS API, Traps): traps and a stack overflow are not caught, also when they have been through JavaScript, and an implementation marks such an error for itself, where no program sees it. No step of this text does that.
+**The problem.** WebAssembly calls JavaScript, and JavaScript calls WebAssembly again, which traps. The inner call ends with a `RuntimeError`, which goes through the function of JavaScript, and by these steps it is an exception like any other for the outer WebAssembly: a `try_table` with `catch_all`, or with the tag of JavaScript's exceptions, catches it. So whether WebAssembly can catch a trap depends on whether a function of JavaScript stands in between, against §7. The notes of the proposal for exceptions say what is meant (`proposals/exception-handling/Exceptions.md`, JS API, Traps): exceptions that come from traps, from a stack overflow or from having no memory left are not caught, also when they have been through JavaScript, and an implementation marks such an error for itself, where no program sees it. No step of this text does that.
 
 **A program.**
 
@@ -35,12 +35,14 @@ By the steps this logs `1`.
 |---|---|---|---|
 | of a trap in a function, the start function too | not caught | not caught | not caught |
 | of a stack overflow, in WebAssembly or in JavaScript | not caught | not caught where it comes, caught when it is thrown again | not caught |
-| of too many arguments for a call of JavaScript | not caught | caught | not caught |
+| of too many arguments for a call of JavaScript, of which the texts say nothing | not caught | caught | not caught |
 | of an active segment that goes beyond its memory or its table | caught | caught | caught |
 | of an import that waits outside of a call that returns a promise (`SuspendError`) | caught | caught | caught |
 
 V8 does not even let WebAssembly catch such an error when WebAssembly throws it itself, with the tag of JavaScript's exceptions; the other two do. They were run on Jan 2 2027.
 
-**What the transcription does.** The error of a trap and the one of the implementation at the limit of its calls or their arguments say in [[ErrorData]] what they are; ECMA-262 uses this slot only to tell errors from other objects (§20.5.4). A function of the host that throws one ends the run of WebAssembly with that error (`IsAnErrorThatWebAssemblyCannotCatch` in `runs.notation`, and `corrections.txt`, both in `spec-data/wasm-js-api/20261211`). [DIFFERENCES.md](../../DIFFERENCES.md) lists it, and what SpiderMonkey and V8 do otherwise is a row of the [disagreements](../disagreements.md#webassembly-javascript-interface), `wasm/errors-that-webassembly-cannot-catch`.
+**An active segment.** By the notes it makes no difference where a trap comes from, and an active segment that goes beyond its memory traps (core, `memory.init`, which instantiation runs). So its error would not be caught either. All three engines let it be caught.
+
+**What the transcription does.** The error of a trap and the one of the implementation at the limit of its calls say in [[ErrorData]] what they are; ECMA-262 uses this slot only to tell errors from other objects (§20.5.4). The error of an active segment says nothing there, as all three engines have it. So does the one for too many arguments in a call: no text says anything else, and the engines differ. A function of the host that throws one ends the run of WebAssembly with that error (`IsAnErrorThatWebAssemblyCannotCatch` in `runs.notation`, and `corrections.txt`, both in `spec-data/wasm-js-api/20261211`). [DIFFERENCES.md](../../DIFFERENCES.md) lists it, and what SpiderMonkey and V8 do otherwise is a row of the [disagreements](../disagreements.md#webassembly-javascript-interface), `wasm/errors-that-webassembly-cannot-catch`.
 
 **Known elsewhere.** Not searched yet.

@@ -49,7 +49,14 @@ def «TheEndOfTheRun» : Alg :=
                     .if_ 0x020302 (.isA (.var n%"result") (.completion .throw_ .any))
                       [
                         .set 0x02030200 (.var n%"place")
-                          (.call n%"ResumeTheRun" [.var n%"run", .lit (.enum n%"trap")])]
+                          (.call n%"ResumeTheRun"
+                            [
+                              .var n%"run",
+                              .list
+                                [
+                                  .lit (.enum n%"exception"),
+                                  .call n%"TheWebAssemblyExceptionFor"
+                                    [.field (.var n%"result") n%"Value"]]])]
                       [
                         .set 0x02030300 (.var n%"place")
                           (.call n%"ResumeTheRun"
@@ -338,7 +345,7 @@ def «IsAnErrorThatWebAssemblyCannotCatch» : Alg :=
               .isA (.var n%"v") .object,
               .hasSlot (.var n%"v") n%"ErrorData",
               .isOneOf (.field (.var n%"v") n%"ErrorData")
-                [.lit (.enum n%"trap"), .lit (.enum n%"call depth"), .lit (.enum n%"arguments")]])
+                [.lit (.enum n%"trap"), .lit (.enum n%"call depth")]])
           [.return_ 0x0100 (.lit (.bool true))] [],
         .return_ 0x02 (.lit (.bool false))] }
 

@@ -181,7 +181,7 @@ def beginAnInstance (m : Nat) (imports : Value M) : AssemblyOp M := fun σ a => 
       let (at_, σ, a) ← goOn rest σ a
       give a σ (list [nat i, at_])
 
-/-- `ResumeTheRun ( run, answer )`: the host has done what the run asked for. Its answer is a List of values, `« ~exception~, exnaddr »`, `« ~uncatchable~, error »`, ~trap~, or ~unused~ after a memory has grown. Several runs can wait, for a function
+/-- `ResumeTheRun ( run, answer )`: the host has done what the run asked for. Its answer is a List of values, `« ~exception~, exnaddr »`, `« ~uncatchable~, error »`, ~trap~ from a builtin that throws (§6.1, create a builtin function), or ~unused~ after a memory has grown. Several runs can wait, for a function
 that waits for a promise lets others begin and end (`promise-integration.notation`), so it is any of them. -/
 def resumeTheRun (run : Nat) (answer : Value M) : AssemblyOp M := fun σ a => match a.runs.lookup run with
   | none => .error (.stuck 0 0 n%"no such run waits")

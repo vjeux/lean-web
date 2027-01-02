@@ -120,7 +120,7 @@ js-string-equals/prose-1 Web.Assembly.functionType; steps get-the-builtins-for-a
   The _funcType_ of this builtin is `(rec (type (func (param externref
 js-string-compare/prose-1 Web.Assembly.functionType; steps get-the-builtins-for-a-builtin-set
   The _funcType_ of this builtin is `(rec (type (func (param externref
-errors/prose-1 steps call-an-exported-function
+errors/prose-1 steps call-an-exported-function, create-a-host-function
   Running WebAssembly programs encounter certain events which halt
 errors/prose-2 Wasm.Embedding.thrown; steps create-a-host-function, call-an-exported-function
   If WebAssembly calls JavaScript via import and the JavaScript throws an

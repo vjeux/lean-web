@@ -52,6 +52,7 @@ const HELD: &[&str] = &[
     "a_memory_is_what_everyone_writes",
     "what_engines_agree_on",
     "webassembly_catches_no_trap",
+    "a_wait_needs_an_agent_that_can_suspend",
     "steps_in_parallel_have_a_realm",
     "a_rejected_promise_ends_no_program",
     "quoted_strings_and_lists",

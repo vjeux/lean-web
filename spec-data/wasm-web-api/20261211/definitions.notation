@@ -32,7 +32,7 @@ prose dom-webassembly-compilestreaming: The `compileStreaming`(_source_, _option
     return ? CompileAPotentialWebAssemblyResponse(source, options)
 
 # A shared `Memory` can be sent to another agent of its cluster: the example of the threads proposal's overview does it (Example, 7), and no text has the steps. They are those of a `Module`, with what such an object
-# has. A clone is another object on the same memory, as in V8, SpiderMonkey and JavaScriptCore (docs/open-points.md).
+# has. A clone is another object on the same memory. docs/open-points.md has the place, and what engines do.
 
 helper serialization: “the current Realm's corresponding agent cluster”: no Record stands for a cluster, and ECMA-262 (§9.7) says that all agents of one share the same candidate execution, which no other cluster has. The steps run in the agent of the realm that they name
 

@@ -191,7 +191,7 @@ helper read-the-imports: “To read an import value _v_ of type _externtype_ int
       #append(« ~tag~, v.[[Address]] », imports)
     return ~unused~
 
-helper dom-memory-grow: “Let _externtype_ be the value of _type_ for the element (_resolvedName_, _type_) in module_exports(_importedCoreModule_).” Here it is the type that what is exported has now: a memory or a table that has grown gives as much as it has, as in V8 and JavaScriptCore, and as the core has it when a module is instantiated
+helper dom-memory-grow: “Let _externtype_ be the value of _type_ for the element (_resolvedName_, _type_) in module_exports(_importedCoreModule_).” Here it is the type that what is exported has now: by the core a memory or a table that grows gets a type with its new size (`$growmem`, `$growtable`), and an instantiation compares that one (`Externaddr_ok`). DIFFERENCES.md has it
 
   operation TheExternTypeOf(externval)
     let store = TheAssociatedStore()

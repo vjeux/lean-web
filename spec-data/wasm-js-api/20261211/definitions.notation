@@ -29,7 +29,7 @@ helper towebassemblyvalue: “the unsigned integer such that _i32_ is signed_32(
     return i
 
 open towebassemblyvalue#5.2.1: Let _f32_ be an implementation-defined arithmetic NaN of size 32.
-  chosen: the canonical one without a sign, which V8 and SpiderMonkey make of `NaN` too
+  chosen: the canonical one without a sign: the Number type has one *NaN* and says nothing of its bits (ECMA-262 §6.1.6.1). docs/open-points.md has what engines do
 
   operation AnImplementationDefinedArithmeticNaN(N)
     if N is 32 then return « ~nan~, 0, 2 ^ 22 »
