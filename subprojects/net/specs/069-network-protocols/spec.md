@@ -636,7 +636,23 @@ end Cookies
 | FR10 | against OpenSSL: `xtask differential net/openssl` | unit, conformance |
 | FR11 | `TODO suite crypto/x509` (its `limbo` and `pkits` slices); `TODO certificate_errors_are_blocked_effects` | conformance, unit |
 | FR12 | where a service is (RFC 2782): `Net.Test.Dns.names_of_domains`, `Net.Test.Dns.servers_of_rfc2782`, `Net.Test.Dns.weights_of_rfc2782`, `Net.Test.Dns.records_of_a_name`, `Net.Run.DnsTest.answers_about_names`, `theorem Net.Dns.Srv.ordered_perm`, `theorem Net.Dns.Srv.ordered_sorted`; `TODO happy_eyeballs_cases`; `TODO svcb_rfc9460_appendix_d` | unit, proof |
-| FR13 | `TODO suite wpt/cookies`; `TODO theorem Net.secure_cookies_never_cleartext`, `TODO theorem Net.strict_cookies_same_site` | conformance, proof |
+| FR13 | `Net.Test.Cookies.attributes_of_cookies` | unit |
+| FR13 | `Net.Test.Cookies.canonical_hosts` | unit |
+| FR13 | `Net.Test.Cookies.cookies_that_replace_others` | unit |
+| FR13 | `Net.Test.Cookies.dates_of_cookies` | unit |
+| FR13 | `Net.Test.Cookies.hosts_of_cookies` | unit |
+| FR13 | `Net.Test.Cookies.names_and_values` | unit |
+| FR13 | `Net.Test.Cookies.order_of_cookies` | unit |
+| FR13 | `Net.Test.Cookies.paths_of_cookies` | unit |
+| FR13 | what somebody has set: `Net.Test.Cookies.policies_of_cookies` | unit |
+| FR13 | `Net.Test.Cookies.prefixes_of_cookies` | unit |
+| FR13 | its limits: `Net.Test.Cookies.room_for_cookies` | unit |
+| FR13 | documents in others, and workers: `Net.Test.Cookies.sites_for_cookies` | unit |
+| FR13 | requests of other sites: `Net.Test.Cookies.sites_of_requests` | unit |
+| FR13 | `theorem Net.Cookies.secure_cookies_never_cleartext` | proof |
+| FR13 | `theorem Net.Cookies.strict_cookies_same_site` | proof |
+| FR13 | `TODO suite wpt/cookies` | conformance |
+| FR13 | what three browsers do: with `xtask conformance net/examples` | conformance |
 | FR14 | its addresses: `Net.Test.WebSocket.addresses_of_rfc6455` | unit |
 | FR14 | `Net.Test.WebSocket.answers_of_rfc6455` | unit |
 | FR14 | permessage-deflate: `Net.Test.WebSocket.compressed_messages_of_rfc7692` | unit |
@@ -679,7 +695,7 @@ end Cookies
 | FR21 | `xtask differential net/openssl` (a client and a server of TLS 1.2 and 1.3) | conformance, differential |
 | FR21 | `xtask differential net/quic` (a client and a server of QUIC, each with OpenSSL's other end) | conformance, differential |
 | FR22 | `xtask conformance net/profiles` (Node's client and server, each case here and in Node), `lines_of_http1`, `lines_of_requests`, `lines_of_messages`, `lines_of_http2`, `lines_of_tls`, `hellos_by_their_words`, `answers_of_servers`, `connections_that_go_back`, `servers_that_are_strange`, `what_node_does_is_for_the_comparison_alone`, `nobody_switches_on_what_goes_against_a_text`, `Net.Test.Http1.departures_of_node`, `Net.Test.Http1.leeway_stands_alone`, `Net.Test.Http2.departures_of_node`, `Net.Test.TlsRules.offers_that_nobody_may_make`; `TODO stack_rules_match_their_stacks` (the browsers) | conformance, unit |
-| FR23 | `theorem Net.codecs_round_trip`, `theorem Net.wholes_round_trip`, `theorem Net.Hpack.readNumber_writeNumber`, `theorem Net.Hpack.Representation.read_write`, `theorem Net.Hpack.Encoder.run_pickAll`, `theorem Net.h2_states_respected`, `TODO theorem Net.quic_states_respected`, `theorem Net.flow_control_respected`, `TODO theorem Net.secure_cookies_never_cleartext`, `TODO theorem Net.strict_cookies_same_site`, `theorem Net.no_store_never_reused`; no byte of a request's content is a part of another one: `theorem Net.Http1.nothing_behind_unread`, `theorem Net.Http1.begins_behind_ends`, `theorem Net.Http1.content_is_content`, `theorem Net.Http1.chunk_is_content`; `theorem Net.WebSocket.client_frames_masked`, `TODO theorem Net.tls13_traces` | proof |
+| FR23 | `theorem Net.codecs_round_trip`, `theorem Net.wholes_round_trip`, `theorem Net.Hpack.readNumber_writeNumber`, `theorem Net.Hpack.Representation.read_write`, `theorem Net.Hpack.Encoder.run_pickAll`, `theorem Net.h2_states_respected`, `TODO theorem Net.quic_states_respected`, `theorem Net.flow_control_respected`, `theorem Net.Cookies.secure_cookies_never_cleartext`, `theorem Net.Cookies.strict_cookies_same_site`, `theorem Net.no_store_never_reused`; no byte of a request's content is a part of another one: `theorem Net.Http1.nothing_behind_unread`, `theorem Net.Http1.begins_behind_ends`, `theorem Net.Http1.content_is_content`, `theorem Net.Http1.chunk_is_content`; `theorem Net.WebSocket.client_frames_masked`, `TODO theorem Net.tls13_traces` | proof |
 
 ## Decision log
 

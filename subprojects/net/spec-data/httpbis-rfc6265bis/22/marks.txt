@@ -4,43 +4,124 @@
 5/2 reader
 5/3 reader
 5.1/1 reader
+5.1.1/1 Net.Cookies.readDate
+5.1.1/2 Net.Cookies.DateParts
+5.1.1/4 Net.Cookies.readDate
 5.1.1/5 Net.Grammar.Cookie.cookie_date, Net.Grammar.Cookie.date_token_list, Net.Grammar.Cookie.date_token
 5.1.1/6 Net.Grammar.Cookie.delimiter, Net.Grammar.Cookie.non_delimiter, Net.Grammar.Cookie.non_digit
 5.1.1/7 Net.Grammar.Cookie.day_of_month, Net.Grammar.Cookie.month, Net.Grammar.Cookie.year, Net.Grammar.Cookie.time, Net.Grammar.Cookie.hms_time, Net.Grammar.Cookie.time_field
+5.1.1/9 Net.Cookies.readDate
+5.1.1/11 Net.Cookies.DateParts.with
+5.1.1/12 Net.Cookies.DateParts.with
+5.1.1/14 Net.Cookies.DateParts.with
+5.1.1/15 Net.Cookies.DateParts.with
+5.1.1/17 Net.Cookies.DateParts.with
+5.1.1/18 Net.Cookies.DateParts.with
+5.1.1/20 Net.Cookies.DateParts.with
+5.1.1/21 Net.Cookies.DateParts.with
+5.1.1/23 Net.Cookies.readDate
+5.1.1/25 Net.Cookies.readDate
 5.1.1/27 reader
+5.1.1/29 Net.Cookies.readDate
+5.1.1/30 Net.Cookies.readDate
+5.1.1/31 Net.Cookies.readDate
+5.1.1/32 Net.Cookies.readDate
+5.1.1/33 Net.Cookies.readDate
+5.1.1/34 Net.Cookies.readDate
+5.1.1/35 Net.Cookies.readDate
 5.1.1/36 reader
+5.1.1/38 Net.Cookies.readDate
+5.1.1/39 Net.Cookies.readDate
+5.1.1/41 Net.Cookies.readDate
 5.1.2/1 head
+5.1.2/3 Net.Cookies.canonicalHost?
+5.1.2/5 Net.Cookies.canonicalHost?
+5.1.2/6 Net.Cookies.canonicalHost?
+5.1.2/8 Net.Cookies.canonicalHost?
+5.1.2/10 Net.Cookies.canonicalHost?
+5.1.2/12 Net.Cookies.canonicalHost?
 5.1.3/1 reader
 5.1.3/2 head
+5.1.3/3 Net.Cookies.domainMatches
 5.1.3/4 reader
 5.1.3/5 head
+5.1.3/6 Net.Cookies.domainMatches
+5.1.3/7 Net.Cookies.domainMatches
+5.1.3/8 Net.Cookies.domainMatches
+5.1.4/1 Net.Cookies.Path.default
+5.1.4/3 Net.Cookies.Path.default
+5.1.4/5 Net.Cookies.Path.default
+5.1.4/7 Net.Cookies.Path.default
+5.1.4/9 Net.Cookies.Path.default
 5.1.4/10 head
+5.1.4/11 Net.Cookies.Path.matches
 5.1.4/12 reader
+5.1.4/13 Net.Cookies.Path.matches
+5.1.4/14 Net.Cookies.Path.matches
+5.2/1 Net.Cookies.isSameSite
 5.2/2 head
+5.2/4 Net.Cookies.Asking.reloads, Net.Cookies.Asking.isSameSite
+5.2/6 Net.Cookies.Asking.isSameSite
+5.2/7 Net.Cookies.Asking.reloads, Net.Cookies.Asking.isSameSite
+5.2/8 Net.Cookies.Asking.isSameSite
 5.2/9 head
 5.2.1/1 reader
 5.2.1/2 reader
+5.2.1/3 Net.Cookies.siteForCookies
+5.2.1/4 Net.Cookies.siteForCookies
 5.2.1/5 reader
+5.2.1/6 Net.Cookies.siteForCookies
+5.2.1/7 Net.Cookies.siteForCookies
 5.2.1/8 head
+5.2.1/10 Net.Cookies.siteForCookies
+5.2.1/12 Net.Cookies.siteForCookies
+5.2.1/14 Net.Cookies.siteForCookies
+5.2.1/16 Net.Cookies.siteForCookies
+5.2.1/18 Net.Cookies.siteForCookies
+5.2.1/20 Net.Cookies.siteForCookies
+5.2.1/21 Net.Cookies.siteForCookies
 5.2.1/22 reader
 5.2.2/1 reader
 5.2.2/2 reader
 5.2.2.1/1 reader
+5.2.2.1/2 Net.Cookies.siteOfWorker
 5.2.2.1/3 reader
+5.2.2.1/4 Net.Cookies.siteOfWorker
 5.2.2.1/5 head
+5.2.2.1/7 Net.Cookies.siteOfWorker
+5.2.2.1/9 Net.Cookies.siteOfWorker
+5.2.2.1/11 Net.Cookies.siteOfWorker
+5.2.2.1/13 Net.Cookies.siteOfWorker
+5.2.2.1/14 Net.Cookies.siteOfWorker
 5.2.2.2/1 reader
+5.2.2.2/2 Net.Cookies.siteOfWorker
+5.3/1 Net.Cookies.Policy, Net.Cookies.Jar.received
+5.3/2 Net.Cookies.Jar.received
+5.3/3 Net.Cookies.Jar.received
+5.4/1 Net.Cookies.breaksPrefix
 5.4/2 reader
 5.4/3 reader
 5.4/4 reader
+5.4/5 Net.Cookies.breaksPrefix
 5.4/6 reader
 5.4/7 reader
 5.4/8 reader
+5.4/9 Net.Cookies.breaksPrefix
 5.4/10 head
 5.4/11 reader
+5.4/12 Net.Cookies.breaksPrefix
 5.4/13 reader
 5.4/14 reader
 5.4/15 reader
+5.4/16 Net.Cookies.breaksPrefix
 5.4/17 reader
+5.4/18 Net.Cookies.breaksPrefix
+5.5/1 Net.Cookies.Limits.age
+5.5/2 Net.Cookies.Limits.age
+5.5/3 Net.Cookies.Limits.age
+5.5/4 Net.Cookies.Limits.age
+5.6/1 Net.Cookies.Jar.received
+5.6/2 Net.Cookies.parse
 5.6/3 reader
 5.6/4 reader
 5.6/5 reader
@@ -48,8 +129,73 @@
 5.6/7 reader
 5.6/8 reader
 5.6/9 reader
+5.6/10 Net.Cookies.parse
+5.6/11 Net.Cookies.parse
+5.6/13 Net.Cookies.isControl, Net.Cookies.parse
+5.6/15 Net.Cookies.parse
+5.6/17 Net.Cookies.parse
+5.6/18 Net.Cookies.parse
+5.6/20 Net.Cookies.parse
+5.6/22 Net.Cookies.parse
+5.6/23 Net.Cookies.parse
+5.6/25 Net.Cookies.parse
+5.6/27 Net.Cookies.parse
+5.6/29 Net.Cookies.parse
+5.6/30 Net.Cookies.parse
+5.6/32 Net.Cookies.parse
+5.6/34 Net.Cookies.parse
+5.6/36 Net.Cookies.parse
+5.6/38 Net.Cookies.parse
+5.6/39 Net.Cookies.parse
+5.6/41 Net.Cookies.parse
+5.6/42 Net.Cookies.parse
+5.6/44 Net.Cookies.Reading.with
+5.6/46 Net.Cookies.Reading.with
+5.6/47 Net.Cookies.Reading.with
+5.6/49 Net.Cookies.Reading.with
+5.6/51 Net.Cookies.Reading.with
+5.6/53 Net.Cookies.Reading.with
+5.6/55 Net.Cookies.Reading.with
 5.6/56 reader
+5.6/58 Net.Cookies.Reading.with
+5.6/59 Net.Cookies.parse
 5.6/60 reader
+5.6.1/1 Net.Cookies.Reading.with
+5.6.1/3 Net.Cookies.Reading.with
+5.6.1/5 Net.Cookies.Reading.with
+5.6.1/7 Net.Cookies.Limits.age
+5.6.1/9 Net.Cookies.Reading.with
+5.6.1/11 Net.Cookies.Reading.with
+5.6.1/13 Net.Cookies.Reading.with
+5.6.2/1 Net.Cookies.Reading.with
+5.6.2/3 Net.Cookies.maxAgeOf
+5.6.2/5 Net.Cookies.maxAgeOf
+5.6.2/7 Net.Cookies.maxAgeOf
+5.6.2/9 Net.Cookies.maxAgeOf
+5.6.2/11 Net.Cookies.Limits.age
+5.6.2/13 Net.Cookies.maxAgeOf
+5.6.2/15 Net.Cookies.maxAgeOf
+5.6.2/16 Net.Cookies.maxAgeOf
+5.6.2/18 Net.Cookies.Reading.with
+5.6.3/1 Net.Cookies.Reading.with
+5.6.3/3 Net.Cookies.Reading.with
+5.6.3/5 Net.Cookies.Reading.with
+5.6.3/7 Net.Cookies.Reading.with
+5.6.3/9 Net.Cookies.Reading.with
+5.6.4/1 Net.Cookies.Reading.with
+5.6.4/3 Net.Cookies.Reading.with
+5.6.4/5 Net.Cookies.Reading.with
+5.6.4/6 Net.Cookies.Reading.with
+5.6.4/8 Net.Cookies.Reading.with
+5.6.4/10 Net.Cookies.Reading.with
+5.6.5/1 Net.Cookies.Reading.with
+5.6.6/1 Net.Cookies.Reading.with
+5.6.7/1 Net.Cookies.Reading.with
+5.6.7/3 Net.Cookies.SameSite
+5.6.7/5 Net.Cookies.Reading.with
+5.6.7/7 Net.Cookies.Reading.with
+5.6.7/9 Net.Cookies.Reading.with
+5.6.7/11 Net.Cookies.Reading.with
 5.6.7.1/1 reader
 5.6.7.1/2 reader
 5.6.7.1/3 reader
@@ -59,35 +205,162 @@
 5.6.7.1/9 reader
 5.6.7.1/10 reader
 5.6.7.2/1 reader
+5.6.7.2/2 Net.Cookies.Limits.unsafeFor, Net.Cookies.Cookie.goesTo, Net.Cookies.Asking.mode
 5.6.7.2/3 reader
 5.6.7.2/4 reader
+5.6.7.2/5 Net.Cookies.Limits.unsafeFor, Net.Cookies.Asking.mode
+5.6.7.2/6 Net.Cookies.Limits.unsafeFor
 5.6.7.2/7 reader
+5.6.7.2/8 Net.Cookies.Limits.unsafeFor
+5.6.7.2/9 Net.Cookies.Limits.unsafeFor, Net.Cookies.Asking.mode
+5.6.7.2/10 Net.Cookies.Limits.unsafeFor, Net.Cookies.Asking.mode
+5.6.7.2/11 Net.Cookies.Limits.unsafeFor, Net.Cookies.Asking.mode
 5.6.7.2/12 head
+5.6.7.2/14 Net.Cookies.Limits.unsafeFor, Net.Cookies.Cookie.goesTo, Net.Cookies.Asking.mode
+5.6.7.2/16 Net.Cookies.Limits.unsafeFor, Net.Cookies.Cookie.goesTo
+5.7/1 Net.Cookies.Cookie
+5.7/2 Net.Cookies.Jar.store, Net.Cookies.Jar.received
+5.7/4 Net.Cookies.Jar.received
 5.7/5 reader
+5.7/7 Net.Cookies.parse
+5.7/9 Net.Cookies.isControl, Net.Cookies.parse
+5.7/11 Net.Cookies.parse
+5.7/13 Net.Cookies.parse
+5.7/14 Net.Cookies.parse
+5.7/16 Net.Cookies.Reading.whole
+5.7/18 Net.Cookies.Cookie.expiry
+5.7/20 Net.Cookies.Reading.whole
 5.7/21 head
+5.7/23 Net.Cookies.Cookie.expiry
+5.7/25 Net.Cookies.Reading.whole
+5.7/26 Net.Cookies.Cookie.expiry
+5.7/28 Net.Cookies.Cookie.expiry
+5.7/30 Net.Cookies.Cookie.expiry
+5.7/32 Net.Cookies.Reading.with
+5.7/34 Net.Cookies.Reading.with
 5.7/35 reader
+5.7/36 Net.Cookies.Reading.with
+5.7/38 Net.Cookies.Reading.with
+5.7/40 Net.Cookies.Reading.with
+5.7/42 Net.Cookies.scopeOf
+5.7/44 Net.Cookies.canonicalHost?
+5.7/46 Net.Cookies.canonicalHost?
+5.7/48 Net.Cookies.scopeOf
+5.7/50 Net.Cookies.scopeOf
+5.7/51 Net.Cookies.scopeOf
+5.7/53 Net.Cookies.scopeOf
 5.7/54 reader
+5.7/56 Net.Cookies.scopeOf
+5.7/58 Net.Cookies.scopeOf
+5.7/60 Net.Cookies.scopeOf
+5.7/61 Net.Cookies.scopeOf
+5.7/63 Net.Cookies.scopeOf
+5.7/65 Net.Cookies.scopeOf
+5.7/66 Net.Cookies.scopeOf
+5.7/68 Net.Cookies.scopeOf
+5.7/70 Net.Cookies.scopeOf
+5.7/72 Net.Cookies.Reading.with
+5.7/73 Net.Cookies.Reading.with
+5.7/75 Net.Cookies.Reading.with
+5.7/76 Net.Cookies.Reading.with
+5.7/78 Net.Cookies.Jar.store
+5.7/80 Net.Cookies.Reading.with
+5.7/81 Net.Cookies.Reading.with
+5.7/83 Net.Cookies.Jar.store, Net.Cookies.Jar.set
+5.7/85 Net.Cookies.Jar.store
+5.7/87 Net.Cookies.Jar.store
+5.7/89 Net.Cookies.Jar.store
+5.7/91 Net.Cookies.Jar.store
+5.7/93 Net.Cookies.Jar.store
 5.7/94 reader
 5.7/95 reader
+5.7/97 Net.Cookies.Reading.with
+5.7/98 Net.Cookies.Reading.with
+5.7/100 Net.Cookies.Jar.store
+5.7/102 Net.Cookies.Jar.store, Net.Cookies.Jar.set
+5.7/104 Net.Cookies.Jar.store, Net.Cookies.Asking.maySetStrict
+5.7/106 Net.Cookies.Jar.store, Net.Cookies.Asking.maySetStrict
 5.7/107 reader
+5.7/109 Net.Cookies.Jar.store, Net.Cookies.Asking.maySetStrict
+5.7/111 Net.Cookies.Jar.store
+5.7/113 Net.Cookies.breaksPrefix
+5.7/115 Net.Cookies.breaksPrefix
+5.7/117 Net.Cookies.Cookie.isOfHost
+5.7/119 Net.Cookies.Cookie.isOfHost
+5.7/121 Net.Cookies.Cookie.isOfHost
+5.7/123 Net.Cookies.breaksPrefix
+5.7/124 Net.Cookies.breaksPrefix
+5.7/125 Net.Cookies.breaksPrefix
+5.7/127 Net.Cookies.Cookie.isSame, Net.Cookies.Jar.store
+5.7/129 Net.Cookies.Cookie.isSame, Net.Cookies.Jar.store
 5.7/130 reader
+5.7/132 Net.Cookies.Jar.store, Net.Cookies.Jar.set
+5.7/134 Net.Cookies.Jar.store
+5.7/136 Net.Cookies.Jar.store
+5.7/138 Net.Cookies.Jar.store
+5.7/139 Net.Cookies.Cookie.isExpired
+5.7/140 Net.Cookies.Jar.withoutExpired
+5.7/141 Net.Cookies.Jar.withinHost
+5.7/142 Net.Cookies.Jar.withinTotal
+5.7/143 Net.Cookies.Jar.withinHost
+5.7/144 Net.Cookies.Jar.withoutExpired
+5.7/146 Net.Cookies.Jar.withinHost
+5.7/148 Net.Cookies.Jar.withinHost
+5.7/149 Net.Cookies.Jar.withinTotal
+5.7/150 Net.Cookies.Jar.withinHost, Net.Cookies.Jar.withinTotal
+5.7/151 Net.Cookies.Jar.endSession
 5.8/1 reader
 5.8/2 reader
 5.8/3 reader
+5.8/4 Net.Cookies.Going
+5.8.1/1 Net.Cookies.Jar.sent
+5.8.1/2 Net.Cookies.Jar.sent
 5.8.1/3 reader
+5.8.1/4 Net.Cookies.Jar.sent
 5.8.1/5 reader
 5.8.1/6 reader
 5.8.1/7 reader
 5.8.1/8 reader
+5.8.2/1 Net.Cookies.Jar.seen, Net.Cookies.Jar.set
+5.8.2/2 Net.Cookies.Jar.seen
+5.8.2/3 Net.Cookies.Jar.seen
+5.8.3/1 Net.Cookies.Jar.retrieve
+5.8.3/3 Net.Cookies.canonicalHost?
+5.8.3/5 Net.Cookies.canonicalHost?
+5.8.3/7 Net.Cookies.Cookie.fits, Net.Cookies.Jar.retrieve
+5.8.3/8 Net.Cookies.Cookie.fits
+5.8.3/9 Net.Cookies.Cookie.fits
+5.8.3/10 Net.Cookies.Cookie.fits
+5.8.3/11 Net.Cookies.Cookie.fits
+5.8.3/12 Net.Cookies.Cookie.fits
 5.8.3/13 reader
 5.8.3/14 reader
 5.8.3/15 reader
+5.8.3/16 Net.Cookies.Cookie.fits
+5.8.3/17 Net.Cookies.Cookie.fits
 5.8.3/18 reader
 5.8.3/19 reader
 5.8.3/20 reader
+5.8.3/21 Net.Cookies.Cookie.fits, Net.Cookies.Jar.seen
 5.8.3/22 head
+5.8.3/23 Net.Cookies.Cookie.goesTo, Net.Cookies.Asking.mode
+5.8.3/24 Net.Cookies.Cookie.goesTo, Net.Cookies.Asking.mode
+5.8.3/25 Net.Cookies.Cookie.goesTo, Net.Cookies.Asking.mode
+5.8.3/26 Net.Cookies.Cookie.goesTo, Net.Cookies.Asking.mode
+5.8.3/28 Net.Cookies.Cookie.isBefore, Net.Cookies.Jar.retrieve
+5.8.3/29 Net.Cookies.Cookie.isBefore
+5.8.3/30 Net.Cookies.Cookie.isBefore
 5.8.3/31 reader
+5.8.3/33 Net.Cookies.Jar.retrieve
+5.8.3/35 Net.Cookies.serialize
+5.8.3/37 Net.Cookies.serialize
+5.8.3/39 Net.Cookies.serialize
+5.8.3/41 Net.Cookies.serialize
 6.1/1 reader
+6.1/2 Net.Cookies.Limits.perHost, Net.Cookies.Limits.total
+6.1/3 Net.Cookies.Limits.perHost
+6.1/4 Net.Cookies.Limits.total
+6.1/5 Net.Cookies.Limits.perHost, Net.Cookies.Limits.total
 6.1/6 reader
 6.1/7 out what a server does is a choice
 6.1/8 out what a server does is a choice

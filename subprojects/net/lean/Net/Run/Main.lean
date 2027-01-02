@@ -1,5 +1,6 @@
 import Net.Run.Client
 import Net.Run.Connections
+import Net.Run.Cookies
 import Net.Run.Dns
 import Net.Run.Named
 import Net.Run.Places
@@ -28,6 +29,7 @@ import Net.Run.WebSocket
 - which packets of QUIC were lost, and how many may be on their way, `quic-recovery`: `Net.Run.QuicRecovery`;
 - one end of a connection of QUIC with its datagrams, `quic-connection`: `Net.Run.QuicConnection`;
 - a client of WebSocket, which lasts until the next one, `websocket`: `Net.Run.WebSocket`;
+- the cookies of a client, which last from one line to the next, `cookies`: `Net.Run.Cookies`;
 - names of domains, and which servers have a service: `Net.Run.Dns`;
 - every structure, rule, table and range of codes by the name that its text gives it: `Net.Run.Named`.
 
@@ -56,6 +58,7 @@ structure All where
   packets : QuicPackets := {}
   ending : QuicEnd := {}
   webSocket : Option WebSocket.Client := none
+  cookies : CookieJar := {}
   /-- Which connection the last one was that began. -/
   over : Over := .tls
 
@@ -78,6 +81,9 @@ def respondAll (own : All) (r : Json) : Except String (IO (Json × All)) := do
   if ask == "quic-connection" then
     let (said, ending) ← askQuicConnection own.ending r
     return pure (said, { own with ending })
+  if ask == "cookies" then
+    let (said, cookies) ← askCookies own.cookies r
+    return pure (said, { own with cookies })
   if ask == "websocket" then
     let (said, webSocket) ← askWebSocket own.webSocket r
     return pure (said, { own with webSocket })

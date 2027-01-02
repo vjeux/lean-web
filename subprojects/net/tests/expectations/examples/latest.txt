@@ -12,4 +12,6 @@
 # of what came after that version (spec 004 FR16). It is written by hand, and stays as long as the
 # run says the same.
 
+run httpbis-rfc6265bis
+run layered-cookies
 run rfc6455
