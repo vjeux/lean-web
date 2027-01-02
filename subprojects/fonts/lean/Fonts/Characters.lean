@@ -6,7 +6,7 @@ import Fonts.Sfnt
 # From characters to glyphs
 
 What the page `cmap` says: how a glyph is found in each format, which mapping of a font is used, and what a variation selector does. A
-character without a glyph has glyph 0 (`cmap#table-overview:1`).
+character without a glyph has glyph 0 (`cmap#table-overview/4`).
 -/
 
 namespace Fonts
@@ -24,7 +24,7 @@ private def orUnknown {α : Type} : Read (Option α) → Read (Option α)
 def SubtableFormat0.find (t : SubtableFormat0) (c : Nat) : Read Nat := if c < 256 then t.glyphIdArray.get c else return 0
 
 /-- Format 2 (`cmap#format-2-high-byte-mapping-through-table`): the first byte of a code says which subheader is used, and the first of them is
-for codes of one byte. `idDelta` is added to a glyph that is not 0, modulo 65536 (`cmap#format-2-high-byte-mapping-through-table:1`). -/
+for codes of one byte. `idDelta` is added to a glyph that is not 0, modulo 65536 (`cmap#format-2-high-byte-mapping-through-table/18`). -/
 def SubtableFormat2.find (t : SubtableFormat2) (c : Nat) : Read Nat := do
   if c > 0xFFFF then return 0
   let (high, low) := (c / 256, c % 256)
@@ -42,8 +42,8 @@ def SubtableFormat2.find (t : SubtableFormat2) (c : Nat) : Read Nat := do
   return if glyph = 0 then 0 else ((glyph + h.idDelta) % 0x10000).toNat
 
 /-- Format 4 (`cmap#format-4-segment-mapping-to-delta-values`): the first segment whose end is not before the character. The three fields that
-help to search are not used (`cmap#format-4-segment-mapping-to-delta-values:3`), and a font whose last segment is not the one for 0xFFFF
-(`cmap#format-4-segment-mapping-to-delta-values:5,6`) has no glyph for what is behind it. -/
+help to search are not used (`cmap#format-4-segment-mapping-to-delta-values/22`), and a font whose last segment is not the one for 0xFFFF
+(`cmap#format-4-segment-mapping-to-delta-values/28,31`) has no glyph for what is behind it. -/
 def SubtableFormat4.find (t : SubtableFormat4) (c : Nat) : Read Nat := do
   if c > 0xFFFF then return 0
   let count := t.segCountX2 / 2
@@ -63,7 +63,7 @@ def trimmed (first : Nat) (glyphs : Elems Nat) (c : Nat) : Read Nat :=
   if first ≤ c ∧ c < first + glyphs.count then glyphs.get (c - first) else return 0
 
 /-- Formats 8 and 12 (`cmap#format-12-segmented-coverage`): the group that has the character. Groups are in order and apart from each other
-(`cmap#format-12-segmented-coverage:2,3`, `cmap#format-8-mixed-16-bit-and-32-bit-coverage:1,2`), so there is one at most. -/
+(`cmap#format-12-segmented-coverage/9,10`, `cmap#format-8-mixed-16-bit-and-32-bit-coverage/13,14`), so there is one at most. -/
 def ofGroups (groups : Elems SequentialMapGroup) (c : Nat) : Read Nat := do
   let some k ← groups.first? (c ≤ ·.endCharCode) | return 0
   let g ← groups.get k
@@ -88,16 +88,16 @@ def Subtable.find (t : Subtable) (c : Nat) : Read Nat := match t with
   | .format14 _ => return 0
 
 /-- What the field `language` of a mapping says: 0 for one that is for no language, and in one of the Macintosh platform the number of the
-language and one more (`cmap#use-of-the-language-field-in-cmap-subtables:1,2,3`). -/
+language and one more (`cmap#use-of-the-language-field-in-cmap-subtables/2,4,5`). -/
 def macintoshLanguage? (language : Nat) : Option Nat := if language = 0 then none else some (language - 1)
 
 /-! ## Which mapping is used -/
 
-/-- The mappings for Unicode, the most wanted first (`cmap#encoding-records-and-encodings:2,3,4,5,6`): those of all characters before those of the
+/-- The mappings for Unicode, the most wanted first (`cmap#encoding-records-and-encodings/6,8-11`): those of all characters before those of the
 first 65,536, the Windows platform before that of Unicode, and then a mapping for a font of last resort and the old numbers of the Unicode
 platform. It is always the same one for a font. The formats that a font should have for each of them are for who makes it
-(`cmap#unicode-platform-platform-id--0:1,2`, `cmap#windows-platform-platform-id--3:1,2,3,4`), and any of them is read
-(`cmap#table-overview:4`). -/
+(`cmap#unicode-platform-platform-id--0/3,4`, `cmap#windows-platform-platform-id--3/2,5-7`), and any of them is read
+(`cmap#table-overview/19`). -/
 def unicodeEncodings : List (Nat × Nat) := [(3, 10), (0, 4), (0, 6), (3, 1), (0, 3), (0, 2), (0, 1), (0, 0)]
 
 /-- The mapping of Windows for symbols, whose codes begin with 0xF020 for the character 0x20 (`cmap#windows-platform-platform-id--3`,
@@ -108,8 +108,8 @@ def symbolEncoding : Nat × Nat := (3, 0)
 structure Mapping where
   subtable? : Option Subtable := none
   isSymbol : Bool := false
-  /-- What variation selectors do: only format 14 under platform 0 with encoding 5 (`cmap#unicode-platform-platform-id--0:3,4`,
-  `cmap#format-14-unicode-variation-sequences:1`). -/
+  /-- What variation selectors do: only format 14 under platform 0 with encoding 5 (`cmap#unicode-platform-platform-id--0/5,6`,
+  `cmap#format-14-unicode-variation-sequences/4`). -/
   variations? : Option SubtableFormat14 := none
 deriving Inhabited
 
@@ -144,8 +144,8 @@ def Mapping.glyph (m : Mapping) (c : Nat) : Read Nat := do
 
 /-- What a character with a variation selector behind it is (`cmap#format-14-unicode-variation-sequences`, `cmap#default-uvs-table`,
 `cmap#non-default-uvs-table`): nothing if the font does not have the sequence, `some none` if it is the glyph of the character alone, and
-otherwise its own glyph. The ranges are in order and apart from each other (`cmap#default-uvs-table:1,2`), and a character of one that has no
-glyph by itself has glyph 0 (`cmap#default-uvs-table:3`). -/
+otherwise its own glyph. The ranges are in order and apart from each other (`cmap#default-uvs-table/5,7`), and a character of one that has no
+glyph by itself has glyph 0 (`cmap#default-uvs-table/8`). -/
 def SubtableFormat14.find (t : SubtableFormat14) (c selector : Nat) : Read (Option (Option Nat)) := do
   let some k ← t.varSelector.first? (selector ≤ ·.varSelector) | return none
   let r ← t.varSelector.get k

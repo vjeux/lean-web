@@ -57,7 +57,7 @@ def Source.topAccent (m : Source) (glyph : Nat) (advance : Rat) : Read Rat := do
   return (← listed? t.topAccentCoverageOffset t.topAccentAttachmentCount glyph t.topAccentAttachment.get m.setting).getD (advance / 2)
 
 /-- Whether a glyph is a shape that grew (`math#extendedshapecoverage-table`): scripts beside it stand by the ink of all that is before them, and not by the shifts for a letter alone
-(`math#extendedshapecoverage-table:1`). -/
+(`math#extendedshapecoverage-table/9`). -/
 def Source.isExtended (m : Source) (glyph : Nat) : Read Bool := do
   let some info := m.info? | return false
   let some c ← info.extendedShapeCoverageOffset.get? | return false

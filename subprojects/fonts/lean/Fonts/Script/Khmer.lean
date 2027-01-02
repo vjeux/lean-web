@@ -48,7 +48,7 @@ def classesOf (c : Nat) : List String :=
 times. The sign Robat, which the notation does not have, stands with the signs above, and `U+200C` can stand on either side of a register
 shifter: the words of `script-khmer#regshift-case` have it behind, and an example there before (`docs/open-points.md`). Syllables that begin
 with an independent vowel or a number are built in the same way (`script-khmer#analyze-syllables-and-reorder-characters`), and so is a sign
-on a space, which "render[s] a sign standalone" (`script-khmer#invalid-combining-marks:1`). -/
+on a space, which "render[s] a sign standalone" (`script-khmer#invalid-combining-marks/3`). -/
 def syllable : String :=
   "<Cons | IndV | Number | Space> + [Robat] + {COENG + (Cons | IndV)} + [PreV | BlwV] + [ZWNJ] + [RegShift] + [ZWNJ] + [AbvV] + {<AbvS | Robat>} + [PstV] + [PstS]"
 
@@ -73,7 +73,7 @@ def subscriptOf (c : Nat) : Subscript :=
   else .below
 
 /-- Whether the subscripts of a syllable stand in their order: those below, then Ro, then those on the right
-(`script-khmer#glossary:2`). Others begin a new cluster. -/
+(`script-khmer#glossary/28`). Others begin a new cluster. -/
 def inOrder : List Subscript → Bool
   | a :: b :: rest => rank a ≤ rank b && !(a = .left && b = .left) && inOrder (b :: rest)
   | [a] => a ≠ .none
@@ -88,7 +88,7 @@ notation has room for several. -/
 def isVowel (c : Nat) : Bool := (classesOf c).any ["PreV", "BlwV", "AbvV", "PstV"].contains
 
 /-- How many characters of a syllable belong together: a subscript that breaks the order begins a new one, and so does a second vowel sign
-(`script-khmer#invalid-combining-marks`, `script-khmer#canonical-ordering:1`). -/
+(`script-khmer#invalid-combining-marks`, `script-khmer#canonical-ordering/1`). -/
 def fitting (characters : List Nat) : Nat := go [] false 0 characters
 where
   go (there : List Subscript) (hasVowel : Bool) (k : Nat) : List Nat → Nat
@@ -102,7 +102,7 @@ where
     | [] => k
 
 /-- A syllable in the order in which its glyphs are drawn, with the features that each of them has (`script-khmer#regshift-case`,
-`features_ae#tag-abvf:2`):
+`features_ae#tag-abvf/10`):
 
 1. It begins with its base.
 2. `COENG` and a letter that goes below the base have `blwf`, and `pstf` for one on its right; `COENG` and Ro go before the base, with `pref`.
@@ -144,7 +144,7 @@ def shape (glyphOf : Nat → Option Nat) (hasAllForms isLastFirst hasOneRo : Boo
       else if splitAbove.contains x.char || isClass x "Robat" then some (x.set "abvf" 1)
       else if splitAfter.contains x.char then some (x.set "pstf" 1)
       else some x
-  -- behind a Ro that went to the left, the letters and vowels below and after the base have `cfar` (`features_ae#tag-cfar:1,3`)
+  -- behind a Ro that went to the left, the letters and vowels below and after the base have `cfar` (`features_ae#tag-cfar/11,14`)
   let others := if left.isEmpty then others else others.map fun x =>
     if x.features.any fun (tag, value) => (tag = Tag.of "blwf" || tag = Tag.of "pstf") && value ≠ 0 || isClass x "BlwV" || isClass x "PstV" then x.set "cfar" 1 else x
   -- in the order of the text, a subscript with its `COENG`, and the last one first
@@ -186,7 +186,7 @@ def cutting (circles : Circles) (characters : Array Nat) : Cutting :=
 
 /-- Khmer (`script-khmer#shaping-engine`, `script-khmer#shape-glyphs-with-otls`, `script-khmer#shaping-features`,
 `script-khmer#position-glyphs-with-otls`): the features that make the parts of letters one by one, `ccmp` and `locl` before them, and then the
-others together, all inside of a syllable (`script-khmer#conjuncts-and-typographical-forms:2`, `script-khmer#features`). -/
+others together, all inside of a syllable (`script-khmer#conjuncts-and-typographical-forms/13`, `script-khmer#features`). -/
 def model (glyphOf : Nat → Option Nat) (hasAllForms isLastFirst hasOneRo : Bool := false) : Model where
   prepare circles _ b := .ok { b with items := numbered (cutting circles (b.items.map (·.char))) circles (b.items.map fun x => { x with classes := classesOf x.char }) }
   stages := .order :: .apply early true :: each ["pref", "blwf", "abvf", "pstf", "cfar"] true ++ [.rest ["pres", "blws", "abvs", "psts", "clig"] true]

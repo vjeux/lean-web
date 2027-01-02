@@ -20,7 +20,7 @@ record RegionAxisCoordinates in "otvarcommonformats" "RegionAxisCoordinates reco
 record VariationRegion (axisCount : Nat) in "otvarcommonformats" "VariationRegion record" where
   regionAxes : RegionAxisCoordinates[axisCount]
 
-/-- The regions of a store, over all axes of the font, and at most 32,767 of them (`otvarcommonformats/VariationRegionList:1,2`). What reads
+/-- The regions of a store, over all axes of the font, and at most 32,767 of them (`otvarcommonformats/VariationRegionList/2,4`). What reads
 a store checks the axes, and any `regionCount` is read. -/
 record VariationRegionList in "otvarcommonformats" "VariationRegionList" where
   axisCount : uint16

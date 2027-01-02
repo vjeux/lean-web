@@ -206,7 +206,7 @@ def readGlyph (b : Bytes) : Read (Option GlyphDescription) := do
   let (header, offset) ← GlyphHeader.readThen b
   if header.numberOfContours ≥ 0 then
     if header.numberOfContours = 0 ∧ b.size ≤ offset + 1 then
-      -- a glyph without contours can end after its header (`glyf#simple-glyph-description:1`)
+      -- a glyph without contours can end after its header (`glyf#simple-glyph-description/2`)
       return some { header, shape := .simple { (default : SimpleGlyph) with endPtsOfContours := #[] }, size := offset }
     let (g, size) ← readSimpleGlyph b header.numberOfContours.toNat offset
     return some { header, shape := .simple g, size }

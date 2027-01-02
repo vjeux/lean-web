@@ -32,7 +32,7 @@ What the standard says in prose is written after the type:
   are read one after the other.
 - `peakTuple : Tuple(axisCount) if (hasPeak tupleIndex)` is there only when the condition holds.
 - `majorVersion : uint16 known 1, 2` refuses any other major version, for who doesn't know it must not read the structure
-  (`otff#table-version-numbers:5`). Of a `Version16Dot16` the upper half is the major one.
+  (`otff#table-version-numbers/28`). Of a `Version16Dot16` the upper half is the major one.
 - `coverageOffset : Offset16 → Coverage` leads to a structure, and counts from the start of this one. `here` is the window that
   begins with this structure.
 - `scriptOffset : Offset16 → Script from list` counts from the start of another one, a parameter of the record:
@@ -126,7 +126,7 @@ def Elems.readThen {α : Type} (shape : Shape α) (count : Nat) (bytes : Bytes) 
   return (← Elems.of shape bytes offset count, offset + count * shape.size)
 
 /-- A field with the major version of a structure, and the offset after it. A structure is not read when its major version is not known
-(`otff#table-version-numbers:5`): nobody could say what its bytes mean. A `Version16Dot16` has it in its upper half. -/
+(`otff#table-version-numbers/28`): nobody could say what its bytes mean. A `Version16Dot16` has it in its upper half. -/
 def readKnown (name : String) (isPacked : Bool) (known : List Nat) (read : Bytes → Nat → Read (Nat × Nat)) (bytes : Bytes)
     (offset : Nat) : Read (Nat × Nat) := do
   let (version, offset) ← read bytes offset

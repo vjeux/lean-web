@@ -14,7 +14,7 @@ These are described in the fifth edition of ISO/IEC 14496-22 and in the proposal
 
 ## An older version (6)
 
-`CBDT` and `CBLC` of `chromacheck-cbdt.ttf`, `3cf6f8ac….ttf` and `ee39587d….ttf` say version 2.0. OpenType has 3.0 only, and of a major version that is not known it says that a table must not be read (`otff#table-version-numbers:5`). FreeType and HarfBuzz read both.
+`CBDT` and `CBLC` of `chromacheck-cbdt.ttf`, `3cf6f8ac….ttf` and `ee39587d….ttf` say version 2.0. OpenType has 3.0 only, and of a major version that is not known it says that a table must not be read (`otff#table-version-numbers/28`). FreeType and HarfBuzz read both.
 
 ## Bytes that nothing leads to (24)
 
@@ -25,7 +25,7 @@ These are described in the fifth edition of ISO/IEC 14496-22 and in the proposal
 | `GSUB` of `AdobeVFPrototype.WA.gpos.otf` | 4 zeros after the header of version 1.0: room for the offset that version 1.1 has |
 | `GDEF` of `Cantarell.A.otf`, `Cantarell-VF-ABC.otf`, `RocherColorGX.abc.ttf` and `a232bb73….ttf` | 4 or 6 zeros after the header, for the same reason: a header of version 1.0 or 1.2 with the size of 1.3 |
 | `MATH` of `MathTestFontPretendToBeCambria.ttf` | 25,498 zeros at the end, so that the table has 25,722 bytes: HarfBuzz knows an old version of Cambria Math by that size (`is_bad_cambria`) |
-| `MVAR` of `NotoSans-VF.abc.mvar_record_size_12.ttf` | records of 12 bytes, of which OpenType has 8, one after the other as `valueRecordSize` says (`mvar#table-formats:1`) |
+| `MVAR` of `NotoSans-VF.abc.mvar_record_size_12.ttf` | records of 12 bytes, of which OpenType has 8, one after the other as `valueRecordSize` says (`mvar#table-formats/4`) |
 
 ## Broken on purpose, or by chance (24)
 

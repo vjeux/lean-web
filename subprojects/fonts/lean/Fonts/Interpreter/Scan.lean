@@ -66,7 +66,7 @@ structure Dropout where
   hasStubs : Bool := true
 deriving Repr, DecidableEq, Inhabited
 
-/-- What the number of `SCANTYPE` says (`tt_instructions#scantype:1`). -/
+/-- What the number of `SCANTYPE` says (`tt_instructions#scantype/29`). -/
 def dropout? (scanType : Nat) : Option Dropout := match scanType with
   | 0 => some {}
   | 1 => some { hasStubs := false }

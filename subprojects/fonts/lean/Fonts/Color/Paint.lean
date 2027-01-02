@@ -35,9 +35,9 @@ structure Source where
   mostPaints : Nat := 100000
 
 /-- What the value with a place in a table changes by. Its row is that of the map, the last one for a number that is too large
-(`colr#colr-table-and-opentype-font-variations:1`), or without a map the number itself. 0xFFFFFFFF as the first number says that nothing
-varies, the numbers of the others do not begin again at 0 (`colr#colr-table-and-opentype-font-variations:2`), and without a store the field says
-nothing (`colr#colr-table-and-opentype-font-variations:3`). A row that the store has not, such as 0xFFFF of the data 0xFFFF, has no delta. -/
+(`colr#colr-table-and-opentype-font-variations/19`), or without a map the number itself. 0xFFFFFFFF as the first number says that nothing
+varies, the numbers of the others do not begin again at 0 (`colr#colr-table-and-opentype-font-variations/20`), and without a store the field says
+nothing (`colr#colr-table-and-opentype-font-variations/24`). A row that the store has not, such as 0xFFFF of the data 0xFFFF, has no delta. -/
 def Source.delta (s : Source) (varIndexBase? : Option Nat) (k : Nat) : Read Rat := do
   let (some base, some store) := (varIndexBase?, s.store?) | return 0
   if base = 0xFFFFFFFF ∨ base + k > 0xFFFFFFFF then return 0
@@ -55,7 +55,7 @@ def ofF2Dot14 : Rat := 1 / 0x4000
 def ofFixed : Rat := 1 / 0x10000
 def ofUnits : Rat := 1
 
-/-! ## Transforms (`colr#transformations`, `colr#transformations:2`) -/
+/-! ## Transforms (`colr#transformations`, `colr#transformations/34`) -/
 
 /-- One transform around a point: that point goes to the origin, and back afterwards. -/
 def around (center : Point) (t : Transform) : Transform :=
@@ -72,7 +72,7 @@ def skew? (x y : Rat) : Option Transform :=
   return { b := ← tan? y, c := -(← tan? x) }
 
 /-- Where a point comes from, or nothing for a transform that makes everything a line or a point: then nothing is painted
-(`colr#radial-gradients:2`). -/
+(`colr#radial-gradients/50`). -/
 def _root_.Raster.Transform.inverse? (t : Transform) : Option Transform :=
   let det := t.a * t.d - t.b * t.c
   if det = 0 then none
@@ -83,7 +83,7 @@ def _root_.Raster.Transform.inverse? (t : Transform) : Option Transform :=
 /-! ## The tree -/
 
 /-- What is painted. `nothing` is a paint that is not well formed or whose format nobody knows: it counts as bounded
-(`colr#color-glyphs-as-a-directed-acyclic-graph:5,7`). -/
+(`colr#color-glyphs-as-a-directed-acyclic-graph/37,40`). -/
 inductive Painting where
   | nothing
   /-- Paints on top of each other, the first at the bottom. -/
@@ -102,7 +102,7 @@ inductive Painting where
 deriving Inhabited
 
 /-- The stops of a color line, or nothing where one of them names an entry that the palette has not: the paint is not well formed then, and it is ignored as the page says of
-such a paint (`colr#color-glyphs-as-a-directed-acyclic-graph:5`), for the page does not say what such a color is (`docs/open-points.md`). -/
+such a paint (`colr#color-glyphs-as-a-directed-acyclic-graph/37`), for the page does not say what such a color is (`docs/open-points.md`). -/
 private def stopsOf (s : Source) (stops : List (Int × Nat × Int × Option Nat)) : Read (Option (List (Rat × Color))) := do
   let all ← stops.mapM fun (offset, index, alpha, base?) => do
     let some color := s.palette.color? index (← s.value alpha ofF2Dot14 base? 1) | return none
@@ -118,12 +118,12 @@ def Source.varLine (s : Source) (l : Link VarColorLine) : Read (Option Line) := 
   let t ← l.get
   return (← stopsOf s ((← t.colorStops.toArray).toList.map fun c => (c.stopOffset, c.paletteIndex, c.alpha, some c.varIndexBase))).map ({ extend_ := t.extend_, stops := · })
 
-/-- A gradient, or nothing for a line that cannot be drawn (`colr#color-lines:6`, `colr#sweep-gradients:1`) or whose colors are not there. -/
+/-- A gradient, or nothing for a line that cannot be drawn (`colr#color-lines/43`, `colr#sweep-gradients/18`) or whose colors are not there. -/
 private def drawn (l? : Option Line) (p : Line → Painting) : Painting := match l? with
   | some l => if l.isWellFormed then p l else .nothing
   | none => .nothing
 
-/-- The box that a glyph is cut to (`colr#baseglyphlist-layerlist-and-cliplist:5,6`): it can vary, and then its edges are rounded outwards. -/
+/-- The box that a glyph is cut to (`colr#baseglyphlist-layerlist-and-cliplist/20,22`): it can vary, and then its edges are rounded outwards. -/
 def Source.clipBox? (s : Source) (list : ClipList) (glyph : Nat) : Read (Option (Rat × Rat × Rat × Rat)) := do
   let some r := (← list.clips.toArray).toList.find? fun r => r.startGlyphID ≤ glyph ∧ glyph ≤ r.endGlyphID | return none
   match ← r.clipBoxOffset.get? with
@@ -140,8 +140,8 @@ def Source.boxOf? (s : Source) (glyph : Nat) : Read (Option (Rat × Rat × Rat �
   | none => return none
 
 /-- The paint with an offset in the table as a tree, with how many paints are left of `Source.mostPaints`. `path` has the offsets of the paints above it: one that is among
-them would go around in a circle, and is nothing (`colr#color-glyphs-as-a-directed-acyclic-graph:2,3`). What is wrong with a paint makes that paint nothing, and the others are painted
-all the same (`colr#color-glyphs-as-a-directed-acyclic-graph:5,6`); so does a format that nobody knows (`colr#color-glyphs-as-a-directed-acyclic-graph:7`). A limit of this library
+them would go around in a circle, and is nothing (`colr#color-glyphs-as-a-directed-acyclic-graph/28,32`). What is wrong with a paint makes that paint nothing, and the others are painted
+all the same (`colr#color-glyphs-as-a-directed-acyclic-graph/37,38`); so does a format that nobody knows (`colr#color-glyphs-as-a-directed-acyclic-graph/40`). A limit of this library
 counts for the whole glyph: `depth` (spec 064, Annex G) and the number of paints. -/
 def build (s : Source) : (depth : Nat) → (path : List Nat) → (place : Place) → (left : Nat) → Read (Painting × Nat)
   | 0, _, _, _ => .error (.limit "paints inside of each other")
@@ -187,11 +187,11 @@ def build (s : Source) : (depth : Nat) → (path : List Nat) → (place : Place)
         let (start, stop) := (sweepAngle (← value t.startAngle ofF2Dot14 base 2), sweepAngle (← value t.endAngle ofF2Dot14 base 3))
         return (drawn (← s.varLine t.colorLineOffset) (.sweep · center start stop), left)
       | .paintGlyph t => do
-        -- only the outline of the glyph is used, whatever colors it has (`colr#format-10-paintglyph:1,2`); for a glyph that the font has not reading it is a fault
+        -- only the outline of the glyph is used, whatever colors it has (`colr#format-10-paintglyph/4,5`); for a glyph that the font has not reading it is a fault
         let (inner, left) ← child t.paintOffset left
         return (.clip t.glyphID (← s.outline t.glyphID) inner, left)
       | .paintColrGlyph t => do
-        -- the graph of another glyph (`colr#format-11-paintcolrglyph:1`), cut to the box of that glyph as HarfBuzz and skrifa do: the page says that nothing of a glyph
+        -- the graph of another glyph (`colr#format-11-paintcolrglyph/3`), cut to the box of that glyph as HarfBuzz and skrifa do: the page says that nothing of a glyph
         -- is drawn outside of its box, and not whether that holds where it is in another one (`docs/open-points.md`)
         let some list := s.glyphs? | return (.nothing, left)
         let some r := (← list.baseGlyphPaintRecords.toArray).toList.find? (·.glyphID = t.glyphID) | return (.nothing, left)
@@ -260,7 +260,7 @@ def build (s : Source) : (depth : Nat) → (path : List Nat) → (place : Place)
 /-! ## Bounds (`colr#metrics-and-boundedness-of-color-glyphs-using-version-1-formats`) -/
 
 /-- Whether something is painted only in a part of the plane that has an end
-(`colr#metrics-and-boundedness-of-color-glyphs-using-version-1-formats:4`). For two paints together it depends on their mode
+(`colr#metrics-and-boundedness-of-color-glyphs-using-version-1-formats/4`). For two paints together it depends on their mode
 (`colr#format-32-paintcomposite`). -/
 def Painting.isBounded : Painting → Bool
   | .nothing => true
@@ -283,7 +283,7 @@ def Painting.isBounded : Painting → Bool
 curve (`Raster.Path.Inside`). -/
 def contains (outline : Path) (halvings : Nat) (p : Point) : Bool := Raster.inside .nonzero (outline.flatten halvings) p
 
-/-- The color of a point in design units, by the steps of the page (`colr#colr-version-1-rendering-algorithm:1`): layers one over the other,
+/-- The color of a point in design units, by the steps of the page (`colr#colr-version-1-rendering-algorithm/5`): layers one over the other,
 an outline that keeps the rest away, a transform that says where the point comes from, and the two parts of a composition each by itself. -/
 def Painting.color (halvings : Nat) : Painting → Point → Color
   | .nothing, _ => .clear
@@ -307,7 +307,7 @@ structure ColorGlyph where
   box? : Option (Rat × Rat × Rat × Rat) := none
 deriving Inhabited
 
-/-- What is painted of a glyph: its paints in its box. Without a box, and with paints that are not bounded, it is nothing (`colr#metrics-and-boundedness-of-color-glyphs-using-version-1-formats:5,6`). -/
+/-- What is painted of a glyph: its paints in its box. Without a box, and with paints that are not bounded, it is nothing (`colr#metrics-and-boundedness-of-color-glyphs-using-version-1-formats/17,18`). -/
 def ColorGlyph.drawn (g : ColorGlyph) : Painting := match g.box? with
   | some box => .boxed box g.painting
   | none => if g.painting.isBounded then g.painting else .nothing
@@ -324,9 +324,9 @@ theorem ColorGlyph.isBounded_drawn (g : ColorGlyph) : g.drawn.isBounded = true :
 /-- The color of a point of a glyph: nothing outside of its box. -/
 def ColorGlyph.color (g : ColorGlyph) (halvings : Nat) (p : Point) : Color := g.drawn.color halvings p
 
-/-- The colors of a glyph (`colr#mixing-version-0-and-version-1-formats:2,3`): the graph of version 1 if there is one, or else the layers of
+/-- The colors of a glyph (`colr#mixing-version-0-and-version-1-formats/7,8`): the graph of version 1 if there is one, or else the layers of
 version 0, each an outline with one color, the first at the bottom (`colr#baseglyph-and-layer-records`, `colr#layering`). Its advance and its vertical
-origin are those of the glyph itself (`colr#metrics-and-boundedness-of-color-glyphs-using-version-1-formats:1,2,3`). `none` is a glyph without colors, which a client draws as its outline. -/
+origin are those of the glyph itself (`colr#metrics-and-boundedness-of-color-glyphs-using-version-1-formats/1-3`). `none` is a glyph without colors, which a client draws as its outline. -/
 def glyph? (s : Source) (h : Header) (glyph : Nat) (depth : Nat := 100) : Read (Option ColorGlyph) := do
   let one? ← match s.glyphs? with
     | some list => pure ((← list.baseGlyphPaintRecords.toArray).toList.find? (·.glyphID = glyph))

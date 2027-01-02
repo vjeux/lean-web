@@ -4,13 +4,13 @@ import Fonts.Gen.Merg
 # `MERG`: which glyphs are joined before they are smoothed
 
 What the table says of a run of glyphs. How it is stored is in `Fonts.Gen.Merg`. A font without it asks for glyphs that are always joined
-first (`merg#:5`), and no browser reads it. -/
+first (`merg#/12`), and no browser reads it. -/
 
 namespace Fonts.Merg
 
 /-! ## Classes -/
 
-/-- Whether the glyphs of the class definitions come one after the other, in the order in which the definitions are read (`merg#table-formats:3`). `ranges` has the first and the last glyph of each
+/-- Whether the glyphs of the class definitions come one after the other, in the order in which the definitions are read (`merg#table-formats/17`). `ranges` has the first and the last glyph of each
 range, and its class. -/
 def areInOrder : (ranges : List (Nat × Nat × Nat)) → Bool
   | a :: b :: rest => a.1 ≤ a.2.1 && a.2.1 < b.1 && areInOrder (b :: rest)

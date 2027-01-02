@@ -11,13 +11,13 @@ How they are stored. What is done with them is in `Fonts.Variations.Tuple`.
 
 namespace Fonts
 
-/-- A place in the variation space: a coordinate for each axis of the font (`otvarcommonformats/Tuple record:1`). -/
+/-- A place in the variation space: a coordinate for each axis of the font (`otvarcommonformats/Tuple record/2`). -/
 record Tuple (axisCount : Nat) in "otvarcommonformats" "Tuple record" where
   coordinates : F2DOT14[axisCount]
 
 /-- What the deltas of one region begin with. `tupleIndex` says whether the peak is here or among the tuples that the glyphs share, whether
 the region has its own start and end, and whether the deltas have their own numbers of points. In `cvar` the peak is always here
-(`otvarcommonformats/TupleVariationHeader:1`). -/
+(`otvarcommonformats/TupleVariationHeader/6`). -/
 record TupleVariationHeader (axisCount : Nat) in "otvarcommonformats" "TupleVariationHeader" where
   variationDataSize : uint16
   tupleIndex : uint16

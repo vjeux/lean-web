@@ -6,7 +6,7 @@ import Fonts.Gen.Numbers
 # `MERG`: which glyphs are joined before they are smoothed
 
 How the table is stored, and what it says of a run of glyphs (the page `merg` of the OpenType specification). A font without the
-table asks for glyphs that are always joined first (`merg#:5`), and no browser reads the table.
+table asks for glyphs that are always joined first (`merg#/12`), and no browser reads the table.
 -/
 
 namespace Fonts.Merg

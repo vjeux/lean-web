@@ -28,7 +28,7 @@ def Device.fullTree (d : Device) : Tree := match d.tree with
   | tree => tree
 
 /-- A correction of a value: the third field says which of the two tables it is, and what the first two are
-(`chapter2#device-and-variationindex-tables:2`). -/
+(`chapter2#device-and-variationindex-tables/40`). -/
 inductive DeviceTable where
   | device (table : Device)
   | variationIndex (table : VariationIndex)
@@ -52,7 +52,7 @@ end DeviceTable
 structure SizeParams where
   designSize : Nat
   /-- The same for all fonts of a family that differ in their size alone. If it is 0, the fields after it say nothing
-  (`features_pt#tag-size:7`). -/
+  (`features_pt#tag-size/28`). -/
   subfamilyIdentifier : Nat
   subfamilyNameID : Nat
   /-- The sizes that the font is for: larger than the first one, and up to the second one. -/

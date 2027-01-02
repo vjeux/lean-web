@@ -15,7 +15,7 @@ inductive Fault where
   /-- The font breaks a rule of its format, and what breaks it has no meaning. -/
   | broken (why : String)
   /-- A table whose major version is not known, by the name of the structure that it begins with. Nothing of such a table is read
-  (`otff#table-version-numbers:5`). -/
+  (`otff#table-version-numbers/28`). -/
   | version (of : String)
   /-- A part of the standard that is not written yet, with the section that has it. -/
   | unsupported (what : String)

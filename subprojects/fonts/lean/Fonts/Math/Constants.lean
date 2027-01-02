@@ -163,9 +163,9 @@ deriving Repr, DecidableEq, Inhabited
 def scriptScale (k : Constant → Rat) (level : Nat) : Rat :=
   if level = 0 then 1 else k (if level = 1 then .scriptPercentScaleDown else .scriptScriptPercentScaleDown) / 100
 
-/-- What is asked of `GSUB` for a glyph of a formula (`math#opentype-layout-tags-used-with-the-math-table`): its form for a script on a level, of which fonts have two (`features_pt#tag-ssty:5`), and
+/-- What is asked of `GSUB` for a glyph of a formula (`math#opentype-layout-tags-used-with-the-math-table`): its form for a script on a level, of which fonts have two (`features_pt#tag-ssty/17`), and
 the flat form of an accent. The script is that of mathematics, `Zmth`, whose tag is `math`; a glyph without such a form stays as it is, and only the client scales and moves it
-(`math#opentype-layout-tags-used-with-the-math-table:1`). -/
+(`math#opentype-layout-tags-used-with-the-math-table/7`). -/
 def formFeatures (level : Nat) (isFlat : Bool) : List (String × Nat) := [("ssty", min level 2), ("flac", if isFlat then 1 else 0)]
 
 /-- How wide a script is, with the space behind it, or before it where it stands before its base. -/

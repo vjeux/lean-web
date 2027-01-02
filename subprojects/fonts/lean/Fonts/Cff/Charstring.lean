@@ -370,7 +370,7 @@ def compute (env : Env) (s : State) (operator : Nat) : Read State := do
   -- what an operator does that nobody knows is left open (§3.3)
   | _ => throw "an operator that is not defined"
 
-/-- `vsindex`, which a charstring has once at most, and before its first `blend` (`cff2#variation-operators:1`). -/
+/-- `vsindex`, which a charstring has once at most, and before its first `blend` (`cff2#variation-operators/14`). -/
 def pickRegions (env : Env) (s : State) : Read State := do
   if !s.canPick then throw "vsindex after blend, or a second time"
   let (a, s) ← s.take env (· = 1)
@@ -493,7 +493,7 @@ deriving Inhabited
 that `random` gives; without them they come from the seed in the Private DICT of the glyph (#5176, Table 23, initialRandomSeed). -/
 def glyphSteps (t : Table) (glyph : Nat) (mostOperators : Nat) (random? : Option (Nat → Fraction) := none)
     (mostBits : Nat := mostBits) : Read GlyphSteps := do
-  -- OpenType has charstrings of type 2 only (`cff#:3`)
+  -- OpenType has charstrings of type 2 only (`cff#/12`)
   if !t.cff2 ∧ (← t.top.natural? TopDict.CharstringType).getD 2 ≠ 2 then throw "charstrings of a type other than 2"
   let scalars := (scalars t.variations? t.instance_ · mostBits t.rounding)
   let run1 (glyph : Nat) (x y : Rat) (drawn : Nat) : Read State := do
@@ -567,7 +567,7 @@ def add (p : Pen) (points : List (OutlinePoint Rat)) : Pen :=
 end Pen
 
 /-- Whether two curves are drawn as a line, on a device that takes charstrings to pixels by `device`: when the depth of the flex is less
-than a hundredth of `fd` in pixels (`cff2#path-operators-that-draw-curves:1`). The depth is how far the point where they join is from the
+than a hundredth of `fd` in pixels (`cff2#path-operators-that-draw-curves/62`). The depth is how far the point where they join is from the
 last one, up or down when the curves are more horizontal than vertical, and across when not. Which one they are says how far the last
 control point is from where they start (§4.1, flex and flex1 with Figure 3). -/
 def isShallow (device : FontMatrix) (fd : Rat) (first join control last : Rat × Rat) : Bool :=

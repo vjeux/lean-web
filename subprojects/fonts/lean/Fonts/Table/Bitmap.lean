@@ -23,7 +23,7 @@ def IndexSubtable.imageCount (glyphCount : Nat) : IndexSubtable → Nat
   | .format5 t => t.numGlyphs
 
 /-- Where an image of a subtable is, by its place among the glyphs. An image reaches up to where the next one begins
-(`eblc#indexsubtable-formats:4`), and one of size 0 is none. -/
+(`eblc#indexsubtable-formats/27`), and one of size 0 is none. -/
 def IndexSubtable.image (t : IndexSubtable) (glyphCount k : Nat) : Read ImagePlace := do
   if k ≥ t.imageCount glyphCount then throw "an index beyond the end of an array"
   let between (h : IndexSubHeader) (offset : Nat → Read Nat) : Read ImagePlace := do
@@ -113,7 +113,7 @@ def mostPixels : Nat := 2 ^ 24
 
 /-! ## Which strike is used -/
 
-/-- The strikes for a size in the order in which they fit it, by the sizes that the font has across and up (`cbdt#scaling-behavior:1`): that size itself, then the larger ones from the smallest on, and then the smaller ones from the largest on.
+/-- The strikes for a size in the order in which they fit it, by the sizes that the font has across and up (`cbdt#scaling-behavior/3`): that size itself, then the larger ones from the smallest on, and then the smaller ones from the largest on.
 The first of them that has the glyph is used. -/
 def strikesFor (sizes : List (Nat × Nat)) (ppemX ppemY : Nat) : List Nat :=
   let isLargeEnough (s : Nat × Nat) : Bool := s.1 ≥ ppemX && s.2 ≥ ppemY

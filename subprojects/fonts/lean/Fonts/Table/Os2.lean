@@ -5,12 +5,12 @@ import Fonts.Sfnt
 # OS/2 and Windows metrics
 
 Each version of the table has the fields of the one before it and some more. A version 0 table can end after `usLastCharIndex`: Apple's
-documentation stops there, and how long a table of version 0 is says whether it has the others (`os2#version-0:1`). -/
+documentation stops there, and how long a table of version 0 is says whether it has the others (`os2#version-0/5`). -/
 
 namespace Fonts
 
 /-- The table, with the fields that its version and its length give it. Two of these, `usDefaultChar` and `usBreakChar`, cannot have every character, and applications are not to use them
-(`os2#usdefaultchar:1`, `os2#usbreakchar:1`): here `Run.metricsOf` tells the first one, and nothing goes by either. A character without a glyph is glyph 0. -/
+(`os2#usdefaultchar/4`, `os2#usbreakchar/5`): here `Run.metricsOf` tells the first one, and nothing goes by either. A character without a glyph is glyph 0. -/
 structure Os2 where
   base : Os2Base
   typo? : Option Os2Typo

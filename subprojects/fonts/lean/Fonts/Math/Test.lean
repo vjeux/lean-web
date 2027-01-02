@@ -164,7 +164,7 @@ def sizes_of_assemblies : Bool :=
 
 #guard sizes_of_assemblies
 
-/-- spec 064 FR18: connections that have different connectors (`math#glyphassembly-table:3`): each gets longer by the same amount, and one that has no more to give leaves the rest to the others; the
+/-- spec 064 FR18: connections that have different connectors (`math#glyphassembly-table/13`): each gets longer by the same amount, and one that has no more to give leaves the rest to the others; the
 shorter of two connectors that meet counts, and all of one that is shorter than the least overlap. -/
 def connections_of_parts : Bool :=
   let parts := [part 1 0 30 300, part 2 100 100 300, part 3 120 10 300, part 4 50 0 300]
@@ -240,7 +240,7 @@ def parts_of_formulas : Bool :=
 /-! ## Features (`math#opentype-layout-tags-used-with-the-math-table`) -/
 
 /-- spec 064 FR18, FR6: with the script of mathematics, whose tag is `math`, `ssty` gives the first form of a letter for a script and the second one for a script of a script, `flac` a flat accent,
-and neither is on by itself; a letter without forms stays (`features_pt#tag-ssty:5`). -/
+and neither is on by itself; a letter without forms stays (`features_pt#tag-ssty/17`). -/
 def features_of_formulas : Bool :=
   let alternates : List UInt8 := words [3, 0, 1, 8] ++ words [1, 14, 1, 8, 2, 4, 5] ++ words [1, 1, 1]
   let flat := Script.Test.Rule.lookup { tag := "flac", «from» := [3], to := [6] }

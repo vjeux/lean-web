@@ -46,12 +46,12 @@ def has (o : Occasion) (tag : String) : Bool := o.there.contains tag
 def says? (o : Occasion) (tag : String) : Option Nat := (o.asked.find? (·.1 = tag)).map (·.2)
 
 /-- Features that make the widths of glyphs fixed: with one of them there is no kerning, unless a user asks for it
-(`features_ko#tag-kern:13,14`). -/
+(`features_ko#tag-kern/40,41`). -/
 def fixedWidths : List String := ["chws", "fwid", "halt", "hwid", "qwid", "twid", "tnum"]
-/-- The same for heights in vertical text (`features_uz#tag-vkrn:12,13`). -/
+/-- The same for heights in vertical text (`features_uz#tag-vkrn/39,40`). -/
 def fixedHeights : List String := ["valt", "vchw", "vhal"]
 
-/-- All features that give glyphs of a horizontal line other widths, by the pages that name every one of them (`features_ae#tag-chws:5`). -/
+/-- All features that give glyphs of a horizontal line other widths, by the pages that name every one of them (`features_ae#tag-chws/20`). -/
 def ofWidths : List String := ["chws", "fwid", "halt", "hwid", "palt", "pkna", "pnum", "pwid", "qwid", "tnum", "twid"]
 
 /-- Features about one direction of a line. The others hold for both. -/
@@ -60,8 +60,8 @@ def verticalOnly : List String := ["vkrn", "vapk", "vchw", "vhal", "vpal", "valt
 
 /-- Features that are for some glyphs of a text only: "It should be applied in the appropriate contexts, as determined by script-specific
 processing requirements". A model of a script turns them on for these glyphs, and where no model does, nothing has them: the forms of letters
-that join (`features_fj#tag-init:4`, `features_fj#tag-fina:4`, `features_fj#tag-isol:4`, `features_ko#tag-medi:4`) and those of Alaph
-(`features_fj#tag-fin2:2`, `features_fj#tag-fin3:2`, `features_ko#tag-med2:2`), the parts of a syllable, the jamo, the parts of a
+that join (`features_fj#tag-init/18`, `features_fj#tag-fina/18`, `features_fj#tag-isol/22`, `features_ko#tag-medi/15`) and those of Alaph
+(`features_fj#tag-fin2/9`, `features_fj#tag-fin3/9`, `features_ko#tag-med2/9`), the parts of a syllable, the jamo, the parts of a
 fraction, and what the layout of mathematics applies "to individual glyphs". -/
 def ofSomeGlyphs : List String := [
   "init", "medi", "fina", "isol", "fin2", "fin3", "med2", "stch", "ljmo", "vjmo", "tjmo", "numr", "dnom", "dtls", "flac", "ssty",
@@ -71,14 +71,14 @@ def ofSomeGlyphs : List String := [
 
 - Mirrored and other forms by the direction of the text, with the first features of all.
 - `vert` for upright glyphs and `vrtr` for those on their side, or `vrt2` in the place of both when the font turns glyphs
-  (`features_uz#tag-vert:2,3,5,6`, `features_uz#tag-vrt2:5`, `features_uz#tag-vrtr:1,2,4,5`): never `vrt2` with one of the others. No glyph has both of the others
-  (`features_uz#tag-vert:4`, `features_uz#tag-vrtr:3`): the character says which one is off for it (`verticalOff`).
-- `kern`, and `vkrn` in vertical text (`features_ko#tag-kern:7,12`, `features_uz#tag-vkrn:6,11`), but for the glyphs that `palt` or `vpal` changes only when these are on
-  (`kernsAlternates`). `apkn` and `vapk` only when `palt` or `vpal` is asked for (`features_ae#tag-apkn:3,4,6,7`, `features_uz#tag-vapk:3,4,6,7`).
-- `chws`, `halt`, `vchw` and `valt` in Chinese, Japanese and Korean text that nobody spaces otherwise (`features_ae#tag-chws:3,4,5,6`,
-  `features_fj#tag-halt:1,2,3,4`, `features_uz#tag-vchw:2,3,4,5`), and `vhal` where the client spaces it itself (`features_uz#tag-vhal:2,3`). Two of them that exclude each other are not on together, and the
-  one for pairs counts (`docs/open-points.md`): `halt` only where the font has no `chws`, and `valt` only where it has no `vchw` (`features_uz#tag-vchw:6`, `features_uz#tag-valt:5`). Elsewhere `valt` is on in
-  vertical text (`features_uz#tag-valt:3,4`).
+  (`features_uz#tag-vert/10,11,16,17`, `features_uz#tag-vrt2/17`, `features_uz#tag-vrtr/9,10,15,16`): never `vrt2` with one of the others. No glyph has both of the others
+  (`features_uz#tag-vert/14`, `features_uz#tag-vrtr/13`): the character says which one is off for it (`verticalOff`).
+- `kern`, and `vkrn` in vertical text (`features_ko#tag-kern/25,37`, `features_uz#tag-vkrn/24,36`), but for the glyphs that `palt` or `vpal` changes only when these are on
+  (`kernsAlternates`). `apkn` and `vapk` only when `palt` or `vpal` is asked for (`features_ae#tag-apkn/13,14,17,18`, `features_uz#tag-vapk/12,13,16,17`).
+- `chws`, `halt`, `vchw` and `valt` in Chinese, Japanese and Korean text that nobody spaces otherwise (`features_ae#tag-chws/18-20,22`,
+  `features_fj#tag-halt/10-12,14`, `features_uz#tag-vchw/18-20,22`), and `vhal` where the client spaces it itself (`features_uz#tag-vhal/9,10`). Two of them that exclude each other are not on together, and the
+  one for pairs counts (`docs/open-points.md`): `halt` only where the font has no `chws`, and `valt` only where it has no `vchw` (`features_uz#tag-vchw/24`, `features_uz#tag-valt/13`). Elsewhere `valt` is on in
+  vertical text (`features_uz#tag-valt/10,11`).
 - What is for some glyphs only is not on for a text (`ofSomeGlyphs`). -/
 def isDefault (o : Occasion) (tag : String) : Bool :=
   if ["ltra", "ltrm"].contains tag then !o.isVertical && !o.isRightToLeft
@@ -99,9 +99,9 @@ def isDefault (o : Occasion) (tag : String) : Bool :=
     | _ => false
 
 /-- What a feature turns off when somebody asks for it: the features that its page names, those that name it, and for one that excludes most
-others all that are not needed for the script, but for the exceptions of its page (`features_ae#tag-expt:2`, `features_fj#tag-hngl-deprecated:6`, `features_fj#tag-jp78:5`, `features_fj#tag-jp83:3`,
-`features_fj#tag-jp90:3`, `features_ko#tag-nalt:3`, `features_pt#tag-smpl:3`). One can exclude the others of `GSUB` alone (`features_ko#tag-ornm:6`), and `cpct` all that are about widths, of which
-its page names some (`features_ae#tag-cpct:2`). -/
+others all that are not needed for the script, but for the exceptions of its page (`features_ae#tag-expt/12`, `features_fj#tag-hngl-deprecated/17`, `features_fj#tag-jp78/15`, `features_fj#tag-jp83/10`,
+`features_fj#tag-jp90/13`, `features_ko#tag-nalt/13`, `features_pt#tag-smpl/12`). One can exclude the others of `GSUB` alone (`features_ko#tag-ornm/19`), and `cpct` all that are about widths, of which
+its page names some (`features_ae#tag-cpct/10`). -/
 def excludes (feature other : String) : Bool :=
   let isNeeded (b : String) : Bool := !(registered? b).any (·.activation ≠ .always)
   let names (a b : String) : Bool := (registered? a).any fun f =>
@@ -109,12 +109,12 @@ def excludes (feature other : String) : Bool :=
       b ≠ a && !isNeeded b && (f.excludes.contains "*" || f.excludes.contains "GSUB" && (registered? b).any (!·.gsub.isEmpty)))
   names feature other || (registered? other).any fun f => f.excludes.contains feature && !f.exceptions.contains feature
 
-/-- Features that need another one: they make the kerning of glyphs that have their own widths only with it (`features_ae#tag-apkn:3,6`, `features_uz#tag-vapk:3,6`). -/
+/-- Features that need another one: they make the kerning of glyphs that have their own widths only with it (`features_ae#tag-apkn/13,17`, `features_uz#tag-vapk/12,16`). -/
 def needs? (tag : String) : Option String := if tag = "apkn" then some "palt" else if tag = "vapk" then some "vpal" else none
 
 /-- The value of a feature for a text, 0 if it is off. What a user says counts first, but for what no text can have: kerning beside a feature that fixes the widths or the heights of glyphs, also when both are
-asked for (`features_ko#tag-kern:13,14`, `features_uz#tag-vkrn:12,13`), and a feature without the one that it needs (`needs?`). A feature that is on by default gives way to one that excludes it and that
-somebody asked for. An italic text of Chinese, Japanese and Korean asks for `kern`, too (`features_fj#tag-ital:2`), and then the widths that nobody asked for give way to that. -/
+asked for (`features_ko#tag-kern/40,41`, `features_uz#tag-vkrn/39,40`), and a feature without the one that it needs (`needs?`). A feature that is on by default gives way to one that excludes it and that
+somebody asked for. An italic text of Chinese, Japanese and Korean asks for `kern`, too (`features_fj#tag-ital/11`), and then the widths that nobody asked for give way to that. -/
 def value (o : Occasion) (tag : String) : Nat := match o.default? with
   | some isOn => (o.says? tag).getD (if !isOn tag then 0 else if tag = "rand" then byChance else 1)
   | none =>
@@ -127,39 +127,39 @@ def value (o : Occasion) (tag : String) : Nat := match o.default? with
     | none => o.has other && o.isDefault other && !isExcluded other
   match says? tag with
   | some value => if isFixed tag || (needs? tag).any fun other => !(says? other).any (· ≠ 0) then 0 else value
-  -- one that chooses by chance needs no number (`features_pt#tag-rand:1`)
+  -- one that chooses by chance needs no number (`features_pt#tag-rand/9`)
   | none => if !o.isDefault tag || isFixed tag || isExcluded tag then 0 else if tag = "rand" then byChance else 1
 
 /-- Whether glyphs that `palt` changes, or `vpal` in vertical text, are kerned by default: only when that feature is on, as their own widths
-are fixed (`features_ko#tag-kern:9,11`, `features_pt#tag-palt:5`, `features_uz#tag-vkrn:8,10`, `features_uz#tag-vpal:5`). A font that has
-`apkn` or `vapk` for them keeps them out of its other kerning, so nothing has to be left out there (`features_ae#tag-apkn:1`). -/
+are fixed (`features_ko#tag-kern/29,36`, `features_pt#tag-palt/18`, `features_uz#tag-vkrn/28,35`, `features_uz#tag-vpal/17`). A font that has
+`apkn` or `vapk` for them keeps them out of its other kerning, so nothing has to be left out there (`features_ae#tag-apkn/11`). -/
 def kernsAlternates (o : Occasion) : Bool :=
   let (palt, apkn) := if o.isVertical then ("vpal", "vapk") else ("palt", "apkn")
   (o.says? palt).any (· ≠ 0) || !o.has palt || o.has apkn
 
-/-- Which of `vert` and `vrtr` a character does not have in vertical text: those that stand upright have the first one, and those on their side the second one (`features_uz#tag-vert:4`,
-`features_uz#tag-vrtr:3`), as Unicode's Vertical_Orientation has it, on which the two pages build. -/
+/-- Which of `vert` and `vrtr` a character does not have in vertical text: those that stand upright have the first one, and those on their side the second one (`features_uz#tag-vert/14`,
+`features_uz#tag-vrtr/13`), as Unicode's Vertical_Orientation has it, on which the two pages build. -/
 def verticalOff (db : Unicode.Database) (c : Nat) : String := match db.verticalOrientation c with
   | .Rotated => "vert"
   | .Transformed_Rotated | .Transformed_Upright | .Upright => "vrtr"
 
 end Occasion
 
-/-- The features that come before all others (`features_pt#tag-rvrn:4,5,7`): what a variable font puts in the place of glyphs for an
+/-- The features that come before all others (`features_pt#tag-rvrn/24,26,34`): what a variable font puts in the place of glyphs for an
 instance, also where no other feature is applied. -/
 def firstOfAll : List String := ["rvrn"]
 
-/-- The features that come next, together (`features_ae#tag-ccmp:1,2`, `features_ko#tag-locl:1`, `features_ko#tag-ltra`): forms for the
+/-- The features that come next, together (`features_ae#tag-ccmp/6,13`, `features_ko#tag-locl/13`, `features_ko#tag-ltra`): forms for the
 direction, for the language, and characters that are put together or taken apart. -/
 def early : List String := ["ltra", "ltrm", "rtla", "rtlm", "locl", "ccmp"]
 
-/-- The features of single characters, `cv01` to `cv99`. For a script whose forms are needed they are applied before those (`features_ae#tag-cv01--cv99:11`). -/
+/-- The features of single characters, `cv01` to `cv99`. For a script whose forms are needed they are applied before those (`features_ae#tag-cv01--cv99/62`). -/
 def ofCharacters (tag : String) : Bool := tag.startsWith "cv" && (registered? tag).any (·.tags.length = 2)
 
-/-- For which end of a line a feature is: `lfbd` and `rtbd` in the place of the old `opbd` (`features_ko#tag-opbd-deprecated:1`). They
-change where the glyph is and its width (`features_ko#tag-lfbd:1`, `features_pt#tag-rtbd:1`), and are not applied together with features
-that fix the width of glyphs or are for vertical text (`features_ko#tag-lfbd:3`, `features_ko#tag-opbd-deprecated:4`,
-`features_pt#tag-rtbd:3`). -/
+/-- For which end of a line a feature is: `lfbd` and `rtbd` in the place of the old `opbd` (`features_ko#tag-opbd-deprecated/10`). They
+change where the glyph is and its width (`features_ko#tag-lfbd/5`, `features_pt#tag-rtbd/5`), and are not applied together with features
+that fix the width of glyphs or are for vertical text (`features_ko#tag-lfbd/11`, `features_ko#tag-opbd-deprecated/14`,
+`features_pt#tag-rtbd/11`). -/
 def bounds (o : Occasion) (isStart isEnd : Bool) : List String :=
   if o.isVertical ∨ Occasion.fixedWidths.any (fun tag => tag ≠ "tnum" && o.has tag && o.value tag ≠ 0) then []
   else
@@ -204,7 +204,7 @@ def stretch (widths : List Rat) (width : Rat) : List (Nat × Rat) :=
 
 /-! ## What a font says of its features -/
 
-/-- For which sizes a font is made, by the parameters of the feature `size`, in tenths of a point (`features_pt#tag-size:2,4,5,8,11`): the size
+/-- For which sizes a font is made, by the parameters of the feature `size`, in tenths of a point (`features_pt#tag-size/20,24,25,30,35`): the size
 that it is designed for, which is not 0, and the range that it is recommended for, from above the first number up to the second one. A font
 without a range has 0 in all fields after the first. -/
 structure SizeRange where
@@ -215,14 +215,14 @@ structure SizeRange where
   name : Nat := 0
 deriving Repr, DecidableEq, Inhabited
 
-/-- What the five numbers say (`features_pt#tag-size:7`): with 0 for the second one those after it are ignored. One that has a range has a name, too, among those of the font's own. -/
+/-- What the five numbers say (`features_pt#tag-size/28`): with 0 for the second one those after it are ignored. One that has a range has a name, too, among those of the font's own. -/
 def SizeRange.of (design subfamily name start stop : Nat) : Option SizeRange :=
   if design = 0 then none
   else if subfamily = 0 then some { design }
   else if name < 256 ∨ 32767 < name ∨ stop ≤ start then none
   else some { design, range? := some (start, stop), subfamily, name }
 
-/-- Whether a font is the recommended one at a size (`features_pt#tag-size:1`). -/
+/-- Whether a font is the recommended one at a size (`features_pt#tag-size/18`). -/
 def SizeRange.isFor (r : SizeRange) (size : Nat) : Bool := r.range?.all fun (start, stop) => start < size ∧ size ≤ stop
 
 end Fonts.Layout

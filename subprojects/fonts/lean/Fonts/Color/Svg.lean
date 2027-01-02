@@ -13,7 +13,7 @@ namespace Fonts.Svg
 
 open Raster
 
-/-- The document of a glyph (`svg#svg-table-formats:2`): the record whose range has it. Ranges are in order and apart from each other, and two
+/-- The document of a glyph (`svg#svg-table-formats/5`): the record whose range has it. Ranges are in order and apart from each other, and two
 records can have one document. -/
 def SVGDocumentList.find (l : SVGDocumentList) (glyph : Nat) : Read (Option Bytes) := do
   let some r := (← l.documentRecords.toArray).toList.find? fun r => r.startGlyphID ≤ glyph ∧ glyph ≤ r.endGlyphID | return none
@@ -21,10 +21,10 @@ def SVGDocumentList.find (l : SVGDocumentList) (glyph : Nat) : Read (Option Byte
   some <$> b.sub 0 r.svgDocLength
 
 /-- Whether a document is compressed: with gzip and deflate, by its first three bytes (`svg#document-encoding-and-format`). Both kinds are read
-(`svg#document-encoding-and-format:1,2,3`). -/
+(`svg#document-encoding-and-format/1,3,4`). -/
 def isCompressed (b : Bytes) : Bool := [0x1F, 0x8B, 0x08].zipIdx.all fun (v, k) => (b.u8 k).toOption = some v
 
-/-- The document as text: in UTF-8 (`svg#document-encoding-and-format:4`). `most` is how long it can be. -/
+/-- The document as text: in UTF-8 (`svg#document-encoding-and-format/6`). `most` is how long it can be. -/
 def text (b : Bytes) (most : Nat := 100000000) : Read String := do
   let data : ByteArray := ⟨(← (List.range b.size).mapM fun k => return UInt8.ofNat (← b.u8 k)).toArray⟩
   let data ← if !isCompressed b then pure data else
@@ -47,7 +47,7 @@ def colorNames (numPaletteEntries : Nat) : List String := (List.range numPalette
 def customProperties (entries : Array (Nat × Nat × Nat × Nat)) : List (String × (Nat × Nat × Nat) × Rat) :=
   (colorNames entries.size).zip entries.toList |>.map fun (name, red, green, blue, alpha) => (name, (red, green, blue), (alpha : Rat) / 255)
 
-/-- The properties that a document is drawn with (`svg#colors:6,7`, `svg#color-palettes:2,10`): `color`, whose value `currentColor` is, as the color of the text that the client gives with its
+/-- The properties that a document is drawn with (`svg#colors/8,10`, `svg#color-palettes/6,17`): `color`, whose value `currentColor` is, as the color of the text that the client gives with its
 alpha apart, and then one for each entry of the palette. -/
 def properties (foreground : (Nat × Nat × Nat) × Rat) (entries : Array (Nat × Nat × Nat × Nat)) : List (String × (Nat × Nat × Nat) × Rat) :=
   ("color", foreground) :: customProperties entries
@@ -64,7 +64,7 @@ def defaultPalette (types : List Nat) (isDark? : Option Bool) : Nat := match isD
   | none => 0
   | some isDark => (types.findIdx? fun flags => if isDark then flags / 2 % 2 = 1 else flags % 2 = 1).getD 0
 
-/-- Elements of SVG that a font can not have, which are ignored with all that is in them (`svg#svg-capability-requirements-and-restrictions:5`): text and fonts with the elements that SVG 1.1
+/-- Elements of SVG that a font can not have, which are ignored with all that is in them (`svg#svg-capability-requirements-and-restrictions/5`): text and fonts with the elements that SVG 1.1
 has for them (its chapters 10 and 20), and the others that the page names; and those that say something about the document and are not drawn. -/
 def ignoredElements : List String :=
   ["text", "tspan", "tref", "textPath", "altGlyph", "altGlyphDef", "altGlyphItem", "glyphRef"] ++
@@ -72,7 +72,7 @@ def ignoredElements : List String :=
   ["foreignObject", "switch", "script", "a", "view", "color-profile"] ++ ["desc", "metadata", "title"]
 
 /-- The names that CSS 2 has for the colors of a system: a document of a font cannot use them, and a color with one of them is none here
-(`svg#colors:3`). `rgba` is none either (`svg#colors:4`, `svg#color-palettes:13`). -/
+(`svg#colors/3`). `rgba` is none either (`svg#colors/5`, `svg#color-palettes/28`). -/
 def systemColors : List String := ["activeborder", "activecaption", "appworkspace", "background", "buttonface", "buttonhighlight", "buttonshadow",
   "buttontext", "captiontext", "graytext", "highlight", "highlighttext", "inactiveborder", "inactivecaption", "inactivecaptiontext", "infobackground",
   "infotext", "menu", "menutext", "scrollbar", "threeddarkshadow", "threedface", "threedhighlight", "threedlightshadow", "threedshadow", "window",
@@ -84,17 +84,17 @@ units, but y goes down in the document. -/
 def toDesign : Transform := { d := -1 }
 
 /-- What the part that draws SVG needs to draw a glyph: a font has the document, and says this much around it. Its place in the text and its advance are those of the glyph, as `hmtx` and `vmtx` have
-them, whatever the document shows and whether it moves or not (`svg#coordinate-systems-and-glyph-metrics:4`). -/
+them, whatever the document shows and whether it moves or not (`svg#coordinate-systems-and-glyph-metrics/17`). -/
 structure Drawing where
   /-- The document as text, and the ID of the element that is the glyph. That element alone is drawn, as `use` draws it: as if it stood in the `defs` of the document, and a `use` of it were all
-  that there is to draw (`svg#glyph-identifiers:2,3`). -/
+  that there is to draw (`svg#glyph-identifiers/10,14`). -/
   document : String
   element : String
   /-- The viewport: the em square, to the right and down from the origin. -/
   viewport : Rat × Rat
-  /-- The properties of the root of the document that say nothing, whatever their values are: nothing is cut by the viewport (`svg#coordinate-systems-and-glyph-metrics:3`). -/
+  /-- The properties of the root of the document that say nothing, whatever their values are: nothing is cut by the viewport (`svg#coordinate-systems-and-glyph-metrics/9`). -/
   ignoredOfRoot : List String := ["clip", "overflow"]
-  /-- Where what is drawn is on the design grid (`svg#coordinate-systems-and-glyph-metrics:6`). -/
+  /-- Where what is drawn is on the design grid (`svg#coordinate-systems-and-glyph-metrics/23`). -/
   toDesign : Transform := Svg.toDesign
 deriving Repr
 

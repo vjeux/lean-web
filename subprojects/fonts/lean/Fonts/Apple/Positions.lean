@@ -101,7 +101,7 @@ def Subkern.isIdle (s : Subkern) (t : Track) : Read Bool := match s.kerning with
   | .contextual machine list _ => machine.isIdle (·.flags &&& pushes ≠ 0) (fun e => (list e).isSome) t.glyphs.toList
   | .points machine _ => machine.isIdle (·.flags &&& pushes ≠ 0) (·.others.any (· ≠ 0xFFFF)) t.glyphs.toList
 
-/-- A line behind the pairs of a subtable: each adds its value, or takes the place of what is there, or sets the least that it is (`kern#:1`). -/
+/-- A line behind the pairs of a subtable: each adds its value, or takes the place of what is there, or sets the least that it is (`kern#/10`). -/
 def Line.pairs (l : Line) (s : Subkern) (value : (left right : Nat) → Read Rat) (t : Track) : Line := (t.letters.zip (t.letters.drop 1)).foldl (init := l) fun l (i, j) =>
   let (left, right) := (t.glyphs.getD i 0, t.glyphs.getD j 0)
   if !(t.isOn i && t.isOn j) then l

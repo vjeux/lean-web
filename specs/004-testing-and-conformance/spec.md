@@ -278,6 +278,7 @@ The proofs are checked by Lean's kernel; what they are *about* is the semantics,
 | FR25 | `errata_are_chosen` (RFCs and drafts) | integration, unit |
 | FR25 | `every_pinned_text_is_of_a_subsystem` | integration, unit |
 | FR25 | `every_suite_is_of_a_subsystem` | integration, unit |
+| FR25 | `everything_has_its_number` (OpenType) | integration, unit |
 | FR25 | `figures_leave_nothing` | integration, unit |
 | FR25 | `formulas_are_lines` | integration, unit |
 | FR25 | `fractions_take_their_own` | integration, unit |
@@ -297,7 +298,9 @@ The proofs are checked by Lean's kernel; what they are *about* is the semantics,
 | FR25 | `marks_are_taken_together` | integration, unit |
 | FR25 | `marks_count_for_what_another_library_has` | integration, unit |
 | FR25 | `marks_have_no_words_of_some_texts` | integration, unit |
+| FR25 | `marks_of_pages_name_what_there_is` (OpenType) | integration, unit |
 | FR25 | `marks_rest_on_their_own_sentence` | integration, unit |
+| FR25 | `marks_wait_for_what_holds_them` (OpenType) | integration, unit |
 | FR25 | `mentions_are_no_citations` | integration, unit |
 | FR25 | `names_are_known_without_the_page` | integration, unit |
 | FR25 | `names_lead_to_the_units_that_define_them` | integration, unit |
@@ -310,6 +313,7 @@ The proofs are checked by Lean's kernel; what they are *about* is the semantics,
 | FR25 | `nothing_with_a_number_is_lost` | integration, unit |
 | FR25 | `numbered_parts_are_cited` | integration, unit |
 | FR25 | `numbers_beside_the_lean_open_no_signature` | integration, unit |
+| FR25 | `numbers_from_before_name_nothing` (OpenType) | integration, unit |
 | FR25 | `numbers_that_begin_again` | integration, unit |
 | FR25 | `numbers_with_a_mistake` | integration, unit |
 | FR25 | `offsets_lead_to_structures` (OpenType) | integration, unit |
@@ -338,6 +342,7 @@ The proofs are checked by Lean's kernel; what they are *about* is the semantics,
 | FR25 | `sentences_are_done_by_comments_too` | integration, unit |
 | FR25 | `sentences_are_units` | integration, unit |
 | FR25 | `sentences_that_bind` | integration, unit |
+| FR25 | `several_parts_have_one_line` (OpenType) | integration, unit |
 | FR25 | `signs_of_pinned_texts` | integration, unit |
 | FR25 | `some_texts_are_among_all` | integration, unit |
 | FR25 | `structures_have_names` (OpenType) | integration, unit |

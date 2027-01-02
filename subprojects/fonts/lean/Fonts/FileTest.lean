@@ -105,7 +105,7 @@ theorem versions_that_are_read :
   decide +kernel
 
 /-- spec 064 FR1: a table with a major version that is not known is not read. For one that a font has to have that is a fault, and one that
-it can do without counts as missing (`otff#table-version-numbers:5,6`). A font without units for its em is refused. -/
+it can do without counts as missing (`otff#table-version-numbers/28,29`). A font without units for its em is refused. -/
 theorem versions_that_are_refused :
     fault (numbers (versioned 0x00020000 [1, 0] [1, 0] [1, 0] [1, 0])) = some (.broken "an unknown version of a font") ∧
     fault (numbers (versioned 0x00010000 [2, 0] [1, 0] [1, 0] [1, 0])) = some (.version "Head") ∧

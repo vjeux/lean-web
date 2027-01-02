@@ -41,7 +41,7 @@ record SinglePosFormat1 in "gpos" "SinglePosFormat1 subtable" where
   valueRecord : ValueRecord(valueFormat, here)
 
 /-- A change for each glyph, in the order of the coverage table. There are as many as the coverage table has glyphs (`gpos/SinglePosFormat2
-subtable:1`). -/
+subtable/4`). -/
 record SinglePosFormat2 in "gpos" "SinglePosFormat2 subtable" where
   format : uint16
   coverageOffset : Offset16 → Common.Coverage

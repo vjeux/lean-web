@@ -10,7 +10,7 @@
 
 **What can be meant.** `minTopSideBearing`. The table of the header has it as "the minimum top sidebearing measurement found in the font", which "must be consistent with the entries in the vertical metrics table", and `hhea` has the same pair for the left side.
 
-**What the transcription does.** The rule `vhea#overview:2` of `Fonts.Rules.ofOthers` compares the smallest top side bearing of the glyphs that have an outline with `minTopSideBearing`.
+**What the transcription does.** The rule `vhea#overview/7` of `Fonts.Rules.ofOthers` compares the smallest top side bearing of the glyphs that have an outline with `minTopSideBearing`.
 
 **What engines do.** Neither FreeType 2.15.0 nor skrifa 0.49.0 looks at the field for a line or a glyph. HarfBuzz 15.2.0 writes it when it cuts a font down, as the smallest top side bearing (read in `src/hb-ot-hmtx-table.hh`, `minLeadingBearing`).
 

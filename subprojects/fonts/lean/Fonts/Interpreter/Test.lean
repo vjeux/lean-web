@@ -179,19 +179,20 @@ def storageOf (data : ByteArray) (options : FitOptions) : Option (List (Option I
 
 /-- spec 064 FR4: the font program runs without a size: `MPPEM` is 0 there and its control values are 0, and in the other programs both are there
 (`ttch01#the-font-program`). A font whose `maxp` has no profile has a size, too. -/
-theorem sizes_of_programs :
+def sizes_of_programs : Bool := decide <|
     -- each program writes MPPEM[]; the font program into place 0, the one for control values into 1, that of the glyph into 2
     let write (place : UInt8) : List UInt8 := [0xB0, place, 0x4B, 0x42]
     let options (ppem : Rat) : FitOptions := { ppemX := ppem, ppemY := ppem }
     storageOf (fontOf (write 0) (write 1) (write 2)) (options 20) = some [some 0, some 20, some 20, none] ∧
     -- the control value 0 in the font program and in the other one
     storageOf (fontOf [0xB1, 0, 0, 0x45, 0x42] [0xB1, 1, 0, 0x45, 0x42] []) (options 20) = some [some 0, some 1280, none, none] ∧
-    (do let h ← hinted (fontOf [] [] [] false) (options 20); return (h.env.ppemX, (← h.fit 1).1.advances.1) : Read (Rat × Rat)).toOption = some (20, 25 / 2) := by
-  decide +kernel
+    (do let h ← hinted (fontOf [] [] [] false) (options 20); return (h.env.ppemX, (← h.fit 1).1.advances.1) : Read (Rat × Rat)).toOption = some (20, 25 / 2)
+
+#guard sizes_of_programs
 
 /-- spec 064 FR4: every glyph has its own work, and begins with the storage of the control value program, while the points of the twilight zone stay as the glyph
-before left them (`ttch01#glyph-programs-and-persistence:2`). -/
-theorem one_glyph_after_the_other :
+before left them (`ttch01#glyph-programs-and-persistence/7`). -/
+def one_glyph_after_the_other : Bool := decide <|
     -- the glyph adds 1 to place 0, and moves point 0 of the twilight zone by 64 with SHPIX
     let program : List UInt8 := [0xB1, 0, 0, 0x43, 0xB0, 64, 0x60, 0x42, 0xB0, 0, 0x16, 0xB1, 0, 64, 0x38]
     let state (n : Nat) : Read (Option Int × Vector × Nat) := do
@@ -199,22 +200,24 @@ theorem one_glyph_after_the_other :
       let last ← (List.range n).foldlM (init := h) fun h _ => (·.2) <$> h.fit 1
       return (((last.machine.storage[0]?).join), last.machine.twilight.current[0]!, last.machine.work)
     (state 1).toOption.map (fun s => (s.1, s.2.1)) = some (some 5, (64, 0)) ∧ (state 9).toOption.map (fun s => (s.1, s.2.1)) = some (some 5, (576, 0)) ∧
-    (state 1).toOption.map (·.2.2) = (state 9).toOption.map (·.2.2) := by
-  decide +kernel
+    (state 1).toOption.map (·.2.2) = (state 9).toOption.map (·.2.2)
+
+#guard one_glyph_after_the_other
 
 /-- spec 064 FR4: a glyph without a program has the scan converter that the control value program chose, and the default one where that program says that its values
 do not count (`tt_instructions#instruction-execution-control`). -/
-theorem scan_converters_of_glyphs :
+def scan_converters_of_glyphs : Bool := decide <|
     -- SCANCTRL 511 and SCANTYPE 5, and INSTCTRL 2 with the selector 2
     let control : List UInt8 := [0xB8, 1, 0xFF, 0x85, 0xB0, 5, 0x8D]
     let words (control glyph : List UInt8) : Option (Nat × Nat) :=
       (do let h ← hinted (fontOf [] control glyph) { ppemX := 20, ppemY := 20 }; let (g, _) ← h.fit 1; return (g.scanControl, g.scanType) : Read _).toOption
     [[], [0xB0, 0, 0x21]].map (words control) = [some (511, 5), some (511, 5)] ∧
-    [[], [0xB0, 0, 0x21]].map (words (control ++ [0xB1, 2, 2, 0x8E])) = [some (0, 0), some (0, 0)] := by
-  decide +kernel
+    [[], [0xB0, 0, 0x21]].map (words (control ++ [0xB1, 2, 2, 0x8E])) = [some (0, 0), some (0, 0)]
+
+#guard scan_converters_of_glyphs
 
 /-- spec 064 FR4: a function that the control value program defines at one size, and no more at another one, stays defined (`ttch01#the-control-value-program`). -/
-theorem functions_of_another_size :
+def functions_of_another_size : Bool := decide <|
     -- at 10 pixels function 0 becomes one that pushes 9; the font program has one that pushes 7
     let control : List UInt8 := [0x4B, 0xB0, 10, 0x54, 0x58, 0xB0, 0, 0x2C, 0xB0, 9, 0x2D, 0x59]
     let answer (sizes : List Rat) : Option Int := (do
@@ -223,13 +226,14 @@ theorem functions_of_another_size :
       let h ← sizes.foldlM (init := h) fun h size => h.atSize { ppemX := size, ppemY := size }
       let (_, m) ← h.glyph 100 [] 1 h.machine
       return (m.storage[1]?).join : Read _).toOption.join
-    answer [20] = some 7 ∧ answer [10] = some 9 ∧ answer [10, 20] = some 9 := by
-  decide +kernel
+    answer [20] = some 7 ∧ answer [10] = some 9 ∧ answer [10, 20] = some 9
+
+#guard functions_of_another_size
 
 /-- spec 064 FR4: with ClearType the advance width is a whole number of pixels, or a sixteenth of one where glyphs stand between pixels, whose point nothing moves
 then; with compatible widths it is that of black and white (`cleartype#compatible-width-cleartype-selector-bit-7-return-bit-14`,
 `tt_instructions#get-information`). -/
-theorem advances_with_cleartype :
+def advances_with_cleartype : Bool := decide <|
     -- the glyph moves the point of its advance, the fourth from the end, by 64/64 and more: SHPIX of point 4 by 70
     let move : List UInt8 := [0xB1, 4, 70, 0x38]
     -- without ClearType only: GETINFO 64 is 0 there
@@ -241,8 +245,9 @@ theorem advances_with_cleartype :
     -- 40 units are 13 1/8 pixels
     width [] {} = some (105 / 8) ∧ width [] { isClearType := true } = some 13 ∧ width [] { isClearType := true, isSubpixelPositioned := true } = some (105 / 8) ∧
     width move {} = some (455 / 32) ∧ width move { isClearType := true } = some 14 ∧ width move { isClearType := true, isSubpixelPositioned := true } = some (105 / 8) ∧
-    width old { isClearType := true } = some 13 ∧ width old { isClearType := true, hasCompatibleWidths := true } = some (455 / 32) := by
-  decide +kernel
+    width old { isClearType := true } = some 13 ∧ width old { isClearType := true, hasCompatibleWidths := true } = some (455 / 32)
+
+#guard advances_with_cleartype
 
 /-! ## One for each instruction -/
 
@@ -424,8 +429,9 @@ def cases : List (Instruction × Env × List UInt8 × Behind) := [
 
 set_option maxRecDepth 20000 in
 /-- spec 064 FR4: every instruction does what the pages say, each in a program of its own. -/
-theorem instruction_cases : cases.all (fun (_, env, code, left) => byPages env code = some left) = true := by
-  decide +kernel
+def instruction_cases : Bool := decide <| cases.all (fun (_, env, code, left) => byPages env code = some left) = true
+
+#guard instruction_cases
 
 /-- What the programs of `INSTCTRL`, `SCANCTRL` and `SCANTYPE` are about, which nothing else shows. -/
 def statesOf (code : List UInt8) (env : Env := at16) : Option (Nat × Nat × Bool × Bool × Bool) := match ((runProgram (.ofFile ⟨code.toArray⟩)).run env).run ready with
@@ -442,8 +448,9 @@ theorem words_of_the_scan_converter :
   decide +kernel
 
 /-- spec 064 FR4: there is a case for every instruction of the pages. -/
-theorem every_instruction_has_a_case :
-    ((List.range 256).filterMap Instruction.of?).all (fun (i, _) => [.INSTCTRL, .SCANCTRL, .SCANTYPE].contains i || cases.any (·.1 = i)) = true := by
-  decide +kernel
+def every_instruction_has_a_case : Bool := decide <|
+    ((List.range 256).filterMap Instruction.of?).all (fun (i, _) => [.INSTCTRL, .SCANCTRL, .SCANTYPE].contains i || cases.any (·.1 = i)) = true
+
+#guard every_instruction_has_a_case
 
 end Fonts.TrueType.Test

@@ -34,7 +34,7 @@ def zones (blueValues otherBlues : List Rat) : List AlignmentZone :=
     | (a, b) :: rest => { low := a, high := b, isBottom := true } :: rest.map fun (a, b) => { low := a, high := b, isBottom := false }) ++
   (pairs otherBlues).map fun (a, b) => { low := a, high := b, isBottom := true }
 
-/-! ## Stems of a glyph (`cff2#hints:4`) -/
+/-! ## Stems of a glyph (`cff2#hints/38`) -/
 
 /-- A stem, or an edge without one, which a width of -20 or -21 says: the first is the upper or right edge of what is below it, the second a lower or left
 one. -/
@@ -75,7 +75,7 @@ def overlapWithin (steps : Array Step) (mask? : Option (List Bool)) : Bool :=
   anyTwo StemHint.overlaps (pick h 0) || anyTwo StemHint.overlaps (pick v h.length)
 
 /-- Whether two stems that count at the same time are over each other. Before the first mask all of them count: a glyph whose stems are over each other has one before it draws anything
-(`cff2#charstring-hint-operators:3`; #5177 §4.3). Counters can stand between the stems and that mask (#5177 §3.1). -/
+(`cff2#charstring-hint-operators/21`; #5177 §4.3). Counters can stand between the stems and that mask (#5177 §3.1). -/
 def hasOverlap (steps : Array Step) : Bool :=
   let masks := steps.toList.filterMap fun
     | .hintmask active => some active.toList
@@ -85,7 +85,7 @@ def hasOverlap (steps : Array Step) : Bool :=
     | _ => true
   (isLate && overlapWithin steps none) || masks.any fun m => overlapWithin steps (some m)
 
-/-- Whether two stems that have a counter between them are over each other (`cff2#charstring-hint-operators:9`). -/
+/-- Whether two stems that have a counter between them are over each other (`cff2#charstring-hint-operators/66`). -/
 def hasCounterOverlap (steps : Array Step) : Bool := steps.any fun
   | .cntrmask stems => overlapWithin steps (some stems.toList)
   | _ => false
@@ -128,7 +128,7 @@ private def everyGlyph (source : String) (holds : Cff.Table → Nat → Read Boo
 
 private def steps (t : Cff.Table) (glyph : Nat) : Read (Array Step) := return (← glyphSteps t glyph mostOperators).parts[0]?.getD #[]
 
-/-- Whether offsets have no more bytes than the last one of them needs (`cff2#index-data:3,4`). -/
+/-- Whether offsets have no more bytes than the last one of them needs (`cff2#index-data/21,22`). -/
 private def isSmallest (i : Index) : Read Bool := do
   -- an empty one has no offsets that could be read
   if i.count = 0 ∨ i.offsetSize = 1 then return true
@@ -165,14 +165,14 @@ private def areApart (all : List AlignmentZone) (far : Rat) : Bool := isChain (f
 
 /-- What `CFF2` asks of a font. -/
 def ofCff2 : List Rule := [
-  .about cff2? "cff2#organization-of-the-cff2-table:2" fun f t => return t.variations?.isNone || isVariable f,
-  .about cff2? "cff2#index-data:3" (fun _ t => do
+  .about cff2? "cff2#organization-of-the-cff2-table/28" fun f t => return t.variations?.isNone || isVariable f,
+  .about cff2? "cff2#index-data/21" (fun _ t => do
     let own ← (List.range ((t.dicts?.map (·.count)).getD 0)).mapM fun k => return (← t.fontDict k).subrs
     ([t.charStrings, t.globalSubrs] ++ t.dicts?.toList ++ own).allM isSmallest) .should,
-  .about cff2? "cff2#topdict-operator-specifications:2" fun _ t => return (t.dicts?.map (·.count)) ≠ some 1 || (t.top.get? TopDict2.FontDICTSelectOffset).isNone,
-  .about cff2? "cff2#topdict-operator-specifications:3" fun _ t => return (t.top.get? TopDict2.FontMatrix).all fun m => m[0]? = m[3]?,
-  .about cff2? "cff2#topdict-operator-specifications:5" (fun f t => return (← f.head).unitsPerEm ≠ 1000 || (t.top.get? TopDict2.FontMatrix).isNone) .should,
-  .about cff2? "cff2#privatedict-subroutine-operator:1" fun _ t => (List.range ((t.dicts?.map (·.count)).getD 0)).allM fun k => do
+  .about cff2? "cff2#topdict-operator-specifications/15" fun _ t => return (t.dicts?.map (·.count)) ≠ some 1 || (t.top.get? TopDict2.FontDICTSelectOffset).isNone,
+  .about cff2? "cff2#topdict-operator-specifications/23" fun _ t => return (t.top.get? TopDict2.FontMatrix).all fun m => m[0]? = m[3]?,
+  .about cff2? "cff2#topdict-operator-specifications/26" (fun f t => return (← f.head).unitsPerEm ≠ 1000 || (t.top.get? TopDict2.FontMatrix).isNone) .should,
+  .about cff2? "cff2#privatedict-subroutine-operator/5" fun _ t => (List.range ((t.dicts?.map (·.count)).getD 0)).allM fun k => do
     -- the Private DICT alone, for the subroutines cannot be read at an offset of 0, and then whether there are any
     let some dicts := t.dicts? | return true
     let font ← Dict.read true (← dicts.get k) none t.mostBits
@@ -182,18 +182,18 @@ def ofCff2 : List Rule := [
     | none => return true
     | some 0 => return false
     | some o => return (← Index.read true t.bytes (offset + o)).1.count ≠ 0,
-  everyPrivate "cff2#privatedict-hinting-operators:1" fun d => return areUpright (d.deltas PrivateDict2.BlueValues),
-  everyInstance "cff2#privatedict-hinting-operators:2" fun d => areUpright (d.deltas PrivateDict2.BlueValues),
-  everyInstance "cff2#privatedict-hinting-operators:5" fun d => areUpright (d.deltas PrivateDict2.OtherBlues),
-  everyPrivate "cff2#privatedict-hinting-operators:3" fun d => return (d.deltas PrivateDict2.BlueValues).size ≤ 14,
-  everyPrivate "cff2#privatedict-hinting-operators:4" fun d => return areApart (zonesOf d) (2 * (((d.get? PrivateDict2.BlueFuzz).bind (·[0]?)).getD 1) + 1),
-  everyPrivate "cff2#privatedict-hinting-operators:15" fun d => return ([PrivateDict2.StdHW, PrivateDict2.StdVW].filterMap d.get?).all fun v => v.all (· ≥ 0),
-  everyPrivate "cff2#privatedict-hinting-operators:16" fun d => return [PrivateDict2.StemSnapH, PrivateDict2.StemSnapV].all fun o => isChain (· < ·) (d.deltas o).toList,
-  everyPrivate "cff2#privatedict-hinting-operators:13" (fun d => return (d.get? PrivateDict2.BlueFuzz).any fun v => v[0]? = some 0) .should,
-  everyGlyph "cff2#hints:3" fun t g => do
+  everyPrivate "cff2#privatedict-hinting-operators/7" fun d => return areUpright (d.deltas PrivateDict2.BlueValues),
+  everyInstance "cff2#privatedict-hinting-operators/8" fun d => areUpright (d.deltas PrivateDict2.BlueValues),
+  everyInstance "cff2#privatedict-hinting-operators/35" fun d => areUpright (d.deltas PrivateDict2.OtherBlues),
+  everyPrivate "cff2#privatedict-hinting-operators/13" fun d => return (d.deltas PrivateDict2.BlueValues).size ≤ 14,
+  everyPrivate "cff2#privatedict-hinting-operators/14" fun d => return areApart (zonesOf d) (2 * (((d.get? PrivateDict2.BlueFuzz).bind (·[0]?)).getD 1) + 1),
+  everyPrivate "cff2#privatedict-hinting-operators/129" fun d => return ([PrivateDict2.StdHW, PrivateDict2.StdVW].filterMap d.get?).all fun v => v.all (· ≥ 0),
+  everyPrivate "cff2#privatedict-hinting-operators/135" fun d => return [PrivateDict2.StemSnapH, PrivateDict2.StemSnapV].all fun o => isChain (· < ·) (d.deltas o).toList,
+  everyPrivate "cff2#privatedict-hinting-operators/106" (fun d => return (d.get? PrivateDict2.BlueFuzz).any fun v => v[0]? = some 0) .should,
+  everyGlyph "cff2#hints/24" fun t g => do
     let s ← steps t g
     return [true, false].all fun h => isChain (fun a b => a.place ≤ b.place) (stemsOf s h),
-  everyGlyph "cff2#charstring-hint-operators:1" fun t g => do
+  everyGlyph "cff2#charstring-hint-operators/8" fun t g => do
     -- a stem of an operator without masks is over no other one, and there is no mask
     let all ← glyphSteps t g mostOperators
     let isPlain (operator : Nat) : Bool := [CharString.hstem, CharString.vstem].contains operator
@@ -202,14 +202,14 @@ def ofCff2 : List Rule := [
     let (h, v) := (stemsOf steps true, stemsOf steps false)
     let isOver (stems : List StemHint) (operators : List Nat) : Bool := anyTwo (fun (a, x) (b, y) => (isPlain x || isPlain y) && a.overlaps b) (stems.zip operators)
     return !isOver h all.stemOperators && !isOver v (all.stemOperators.drop h.length) && !steps.any (· matches .hintmask _),
-  everyGlyph "cff2#charstring-hint-operators:3" fun t g => return !hasOverlap (← steps t g),
-  everyGlyph "cff2#charstring-hint-operators:9" fun t g => return !hasCounterOverlap (← steps t g),
-  .about (fun f => return if has f "CFF2" then some () else none) "cff2#sfnt-header:1" fun f _ => return f.sfntVersion = 0x4F54544F,
-  .about (fun f => if has f "CFF2" then some <$> f.maxp else return none) "cff2#maxp-table:1" fun _ (b, _) => return b.version = 0x5000,
-  .about cff2? "cff2#head-table:2" fun f t => do
+  everyGlyph "cff2#charstring-hint-operators/21" fun t g => return !hasOverlap (← steps t g),
+  everyGlyph "cff2#charstring-hint-operators/66" fun t g => return !hasCounterOverlap (← steps t g),
+  .about (fun f => return if has f "CFF2" then some () else none) "cff2#sfnt-header/1" fun f _ => return f.sfntVersion = 0x4F54544F,
+  .about (fun f => if has f "CFF2" then some <$> f.maxp else return none) "cff2#maxp-table/2" fun _ (b, _) => return b.version = 0x5000,
+  .about cff2? "cff2#head-table/3" fun f t => do
     let some m := t.top.get? TopDict2.FontMatrix | return (← f.head).unitsPerEm = 1000
     return m[0]? = some (1 / ((← f.head).unitsPerEm : Rat)),
-  .about cff2? "cff2#fvar-table:2" fun f t => return t.variations?.isNone || has f "fvar"]
+  .about cff2? "cff2#fvar-table/2" fun f t => return t.variations?.isNone || has f "fvar"]
 
 /-! ## `CFF ` -/
 

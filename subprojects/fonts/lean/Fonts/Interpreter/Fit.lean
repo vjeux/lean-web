@@ -119,7 +119,7 @@ def FittedGlyph.phantoms (g : FittedGlyph) : Array Vector := g.zone.current.extr
 
 /-- The program of a glyph over its points (`ttch01#the-graphics-state`): the graphics state begins again, also for a glyph without a program, the original outline
 is that before the program, and nothing is touched. The storage and the control values go on to the glyph that this one is a part of
-(`ttch01#glyph-programs-and-persistence:3,4`). `points` has the phantom points, and `isOn` is about the outline alone. -/
+(`ttch01#glyph-programs-and-persistence/9,10`). `points` has the phantom points, and `isOn` is about the outline alone. -/
 def Hinting.instruct (h : Hinting) (m : Machine) (code : Bytes) (isComposite : Bool) (points : Array Vector) (isOn : Array Bool) (ends : Array Nat) : Read (FittedGlyph × Machine) := do
   let zone : Zone := { original := points, current := points, touched := .replicate points.size (false, false), isOn := isOn ++ .replicate 4 true, ends }
   let graphics := h.machine.graphics.forGlyph
@@ -171,7 +171,7 @@ def Hinting.glyph (h : Hinting) : (nesting : Nat) → (parents : List Nat) → (
 
 /-- A glyph, and the font for the next one. Each glyph has its own work, and begins with the storage and the control values of the control value program, whatever
 the one before did with them, as an implementation "may" have it; the points of the twilight zone stay as that one left them until there is another size
-(`ttch01#glyph-programs-and-persistence:2`). -/
+(`ttch01#glyph-programs-and-persistence/7`). -/
 def Hinting.fit (h : Hinting) (glyph : Nat) (nesting : Nat := mostNesting) : Read (FittedGlyph × Hinting) := do
   let (g, m) ← h.glyph nesting [] glyph { h.machine with work := h.work }
   return (g, { h with machine := { h.machine with twilight := m.twilight } })

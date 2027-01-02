@@ -12,15 +12,15 @@ namespace Fonts.Scripts
 
 namespace Arabic
 
-/-- The stages in which features are applied, each with its features in their order. (`script-arabic#shaping-features`) -/
+/-- The stages in which features are applied, each with its features in their order. (`script-arabic#shaping-features/1,2,3,4,5,6,7,8,9,10,11,12,13`) -/
 def substitution : List (String × List String) :=
   [("Language forms", ["ccmp", "isol", "fina", "medi", "init", "rlig", "calt"]), ("Typographical forms", ["liga", "dlig", "cswh", "mset"])]
 
-/-- The stages in which features are applied, each with its features in their order. (`script-arabic#positioning-features`) -/
+/-- The stages in which features are applied, each with its features in their order. (`script-arabic#positioning-features/1,2,3,4,5,6,7,8`) -/
 def positioning : List (String × List String) :=
   [("Cursive connection", ["curs"]), ("Kerning", ["kern"]), ("Mark to base", ["mark"]), ("Mark to Mark", ["mkmk"])]
 
-/-- The classes of its characters. (`script-arabic#handling-invalid-combining-marks`) -/
+/-- The classes of its characters. (`script-arabic#handling-invalid-combining-marks/18`) -/
 def classes : NamedClasses :=
   [("DIAC1", [(0x064B, 0x064B), (0x064C, 0x064C), (0x064E, 0x064E), (0x064F, 0x064F), (0x0652, 0x0652), (0x0657, 0x0657), (0x0658, 0x0658), (0x06E1, 0x06E1)]),
   ("DIAC2", [(0x064D, 0x064D), (0x0650, 0x0650), (0x0656, 0x0656)]), ("DIAC3", [(0x0651, 0x0651)]),
@@ -28,14 +28,14 @@ def classes : NamedClasses :=
   ("DIAC5", [(0x06E3, 0x06E3), (0x06EA, 0x06EA), (0x06ED, 0x06ED)]), ("DIAC6", [(0x0670, 0x0670)]), ("DIAC7", [(0x0653, 0x0653)]),
   ("DIAC8", [(0x0654, 0x0654), (0x0655, 0x0655)])]
 
-/-- The features in the order in which they are applied. (`script-arabic#features`) -/
+/-- The features in the order in which they are applied. (`script-arabic#features/7`) -/
 def features : List ScriptFeature :=
   [⟨"ccmp", false, .required⟩, ⟨"isol", false, .required⟩, ⟨"fina", false, .required⟩, ⟨"medi", false, .required⟩,
   ⟨"init", false, .required⟩, ⟨"rlig", false, .required⟩, ⟨"rclt", false, .required⟩, ⟨"calt", false, .required⟩,
   ⟨"liga", false, .on⟩, ⟨"dlig", false, .off⟩, ⟨"cswh", false, .off⟩, ⟨"mset", false, .required⟩,
   ⟨"curs", true, .required⟩, ⟨"kern", true, .required⟩, ⟨"mark", true, .required⟩, ⟨"mkmk", true, .required⟩]
 
-/-- The tags of its script and languages, and their names. (`script-arabic#appendix-a-writing-system-tags`) -/
+/-- The tags of its script and languages, and their names. (`script-arabic#appendix-a-writing-system-tags/10`) -/
 def languages : List (String × String × String) :=
   [("arab", "dflt", "default script handling"), ("arab", "ARA ", "Arabic"), ("arab", "BLI ", "Baluchi"), ("arab", "BLT ", "Balti"),
   ("arab", "BBR ", "Berber"), ("arab", "BRH ", "Brahui"), ("arab", "FAR ", "Persian"), ("arab", "FUL ", "Fulah"),
@@ -49,7 +49,7 @@ end Arabic
 
 namespace Bengali
 
-/-- Where characters are put in a syllable. (`script-bengali#character-reordering-classes-for-bengali`) -/
+/-- Where characters are put in a syllable. (`script-bengali#character-reordering-classes-for-bengali/1`) -/
 def reordered : List Reordered :=
   [⟨.AfterSubscript, [(0x09B0, 0x09B0), (0x09F0, 0x09F0)], true⟩,
   ⟨.BeforeHalf, [(0x09BF, 0x09BF), (0x09C7, 0x09C7), (0x09C8, 0x09C8)], false⟩,
@@ -57,16 +57,16 @@ def reordered : List Reordered :=
   ⟨.AfterPostscript, [(0x09BE, 0x09BE), (0x09C0, 0x09C0), (0x09D7, 0x09D7)], false⟩,
   ⟨.AfterPostscript, [(0x0981, 0x0981)], false⟩]
 
-/-- The stages in which features are applied, each with its features in their order. (`script-bengali#shaping-features`) -/
+/-- The stages in which features are applied, each with its features in their order. (`script-bengali#shaping-features/1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21`) -/
 def substitution : List (String × List String) :=
   [("Localized forms", ["locl"]), ("Basic Shaping forms", ["nukt", "akhn", "rphf", "blwf", "half", "pstf", "vatu", "cjct"]),
   ("Presentation forms", ["init", "pres", "abvs", "blws", "psts", "haln", "calt"])]
 
-/-- The stages in which features are applied, each with its features in their order. (`script-bengali#positioning-features`) -/
+/-- The stages in which features are applied, each with its features in their order. (`script-bengali#positioning-features/1,2,3,4,5,6,7,8,9,10`) -/
 def positioning : List (String × List String) :=
   [("Kerning", ["kern", "dist"]), ("Above-base marks", ["abvm"]), ("Below-base marks", ["blwm"])]
 
-/-- The features in the order in which they are applied. (`script-bengali#features`) -/
+/-- The features in the order in which they are applied. (`script-bengali#features/10`) -/
 def features : List ScriptFeature :=
   [⟨"locl", false, .required⟩, ⟨"nukt", false, .required⟩, ⟨"akhn", false, .required⟩, ⟨"rphf", false, .required⟩,
   ⟨"blwf", false, .required⟩, ⟨"half", false, .required⟩, ⟨"pstf", false, .required⟩, ⟨"vatu", false, .required⟩,
@@ -74,7 +74,7 @@ def features : List ScriptFeature :=
   ⟨"blws", false, .required⟩, ⟨"psts", false, .required⟩, ⟨"haln", false, .required⟩, ⟨"calt", false, .on⟩,
   ⟨"kern", true, .required⟩, ⟨"dist", true, .required⟩, ⟨"abvm", true, .required⟩, ⟨"blwm", true, .required⟩]
 
-/-- The tags of its script and languages, and their names. (`script-bengali#appendix-a-writing-system-tags`) -/
+/-- The tags of its script and languages, and their names. (`script-bengali#appendix-a-writing-system-tags/10`) -/
 def languages : List (String × String × String) :=
   [("bng2", "dflt", "default script handling"), ("bng2", "ASM ", "Assamese"), ("bng2", "BEN ", "Bangla"), ("bng2", "MNI ", "Manipuri")]
 
@@ -82,7 +82,7 @@ end Bengali
 
 namespace Buginese
 
-/-- The classes of its characters. (`script-buginese#analyzing-the-characters`) -/
+/-- The classes of its characters. (`script-buginese#analyzing-the-characters/6`) -/
 def classes : NamedClasses :=
   [("C", [(0x1A00, 0x1A16)]),
   ("GB", [(0x00A0, 0x00A0), (0x00D7, 0x00D7), (0x2012, 0x2015), (0x2022, 0x2022), (0x25CC, 0x25CC), (0x25FB, 0x25FE)]),
@@ -91,32 +91,32 @@ def classes : NamedClasses :=
   ("VBlw", [(0x1A18, 0x1A18)]), ("VPre", [(0x1A19, 0x1A19)]), ("VPst", [(0x1A1A, 0x1A1A)]), ("VS", [(0xFE00, 0xFE0F)]),
   ("WJ", [(0x2060, 0x2060)])]
 
-/-- The stages in which features are applied, each with its features in their order. (`script-buginese#apply-opentype-gsub-features-for-localized-forms-and-basic-shaping-forms`) -/
+/-- The stages in which features are applied, each with its features in their order. (`script-buginese#apply-opentype-gsub-features-for-localized-forms-and-basic-shaping-forms/5,6`) -/
 def substitution : List (String × List String) :=
   [("Localized forms", ["locl"])]
 
-/-- The stages in which features are applied, each with its features in their order. (`script-buginese#apply-opentype-gsub-features-for-presentation-forms`) -/
+/-- The stages in which features are applied, each with its features in their order. (`script-buginese#apply-opentype-gsub-features-for-presentation-forms/4,5,6,7,8,9`) -/
 def presentation : List (String × List String) :=
   [("Presentation forms", ["ccmp", "rlig", "liga", "clig", "calt"])]
 
-/-- The stages in which features are applied, each with its features in their order. (`script-buginese#apply-opentype-gpos-features`) -/
+/-- The stages in which features are applied, each with its features in their order. (`script-buginese#apply-opentype-gpos-features/4,5,6,7,8,9,10`) -/
 def positioning : List (String × List String) :=
   [("Kerning", ["dist", "kern"]), ("Mark Placement", ["mark", "mkmk"])]
 
-/-- The features in the order in which they are applied. (`script-buginese#features-of-the-buginese-script`) -/
+/-- The features in the order in which they are applied. (`script-buginese#features-of-the-buginese-script/7`) -/
 def features : List ScriptFeature :=
   [⟨"locl", false, .optional⟩, ⟨"ccmp", false, .required⟩, ⟨"rlig", false, .required⟩, ⟨"liga", false, .optional⟩,
   ⟨"clig", false, .optional⟩, ⟨"calt", false, .optional⟩, ⟨"kern", true, .optional⟩, ⟨"dist", true, .required⟩,
   ⟨"mark", true, .required⟩, ⟨"mkmk", true, .required⟩]
 
-/-- Characters that a font is to have. (`script-buginese#recommended-glyphs`) -/
+/-- Characters that a font is to have. (`script-buginese#recommended-glyphs/2`) -/
 def recommended : List (Nat × String) :=
   [(0x200B, "Zero Width Space"), (0x200C, "Zero Width Non-Joiner"), (0x200D, "Zero Width Joiner"), (0x25CC, "Dotted Circle"),
   (0x00A0, "No-break space"), (0x00D7, "Multiplication sign"), (0x2012, "Figure dash"), (0x2013, "En dash"), (0x2014, "Em dash"),
   (0x2015, "Horizontal bar"), (0x2022, "Bullet"), (0x25FB, "White medium square"), (0x25FC, "Black medium square"),
   (0x25FD, "White medium small square"), (0x25FE, "Black medium small square")]
 
-/-- The tags of its script and languages, and their names. (`script-buginese#writing-system-and-language-tags`) -/
+/-- The tags of its script and languages, and their names. (`script-buginese#writing-system-and-language-tags/9`) -/
 def languages : List (String × String × String) :=
   [("bugi", "dflt", "default script handling"), ("bugi", "BUG ", "Bugis"), ("bugi", "MKR ", "Makasar"), ("bugi", "MDR ", "Mandar")]
 
@@ -124,22 +124,22 @@ end Buginese
 
 namespace Devanagari
 
-/-- Where characters are put in a syllable. (`script-devanagari#character-reordering-classes-for-devanagari`) -/
+/-- Where characters are put in a syllable. (`script-devanagari#character-reordering-classes-for-devanagari/1`) -/
 def reordered : List Reordered :=
   [⟨.BeforePostscript, [(0x0930, 0x0930)], true⟩, ⟨.BeforeHalf, [(0x093F, 0x093F)], false⟩,
   ⟨.AfterSubscript, [(0x0945, 0x0948)], false⟩, ⟨.AfterSubscript, [(0x0941, 0x0944), (0x0962, 0x0962), (0x0963, 0x0963)], false⟩,
   ⟨.AfterSubscript, [(0x093E, 0x093E), (0x0940, 0x0940), (0x0949, 0x094C)], false⟩]
 
-/-- The stages in which features are applied, each with its features in their order. (`script-devanagari#shaping-features`) -/
+/-- The stages in which features are applied, each with its features in their order. (`script-devanagari#shaping-features/1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21`) -/
 def substitution : List (String × List String) :=
   [("Localized forms", ["locl"]), ("Basic Shaping forms", ["nukt", "akhn", "rphf", "rkrf", "blwf", "half", "vatu", "cjct"]),
   ("Presentation forms", ["pres", "abvs", "blws", "psts", "haln", "calt"])]
 
-/-- The stages in which features are applied, each with its features in their order. (`script-devanagari#positioning-features`) -/
+/-- The stages in which features are applied, each with its features in their order. (`script-devanagari#positioning-features/1,2,3,4,5,6,7,8,9,10`) -/
 def positioning : List (String × List String) :=
   [("Kerning", ["kern", "dist"]), ("Above-base marks", ["abvm"]), ("Below-base marks", ["blwm"])]
 
-/-- The features in the order in which they are applied. (`script-devanagari#features`) -/
+/-- The features in the order in which they are applied. (`script-devanagari#features/10`) -/
 def features : List ScriptFeature :=
   [⟨"locl", false, .required⟩, ⟨"nukt", false, .required⟩, ⟨"akhn", false, .required⟩, ⟨"rphf", false, .required⟩,
   ⟨"rkrf", false, .required⟩, ⟨"blwf", false, .required⟩, ⟨"half", false, .required⟩, ⟨"vatu", false, .required⟩,
@@ -147,7 +147,7 @@ def features : List ScriptFeature :=
   ⟨"psts", false, .required⟩, ⟨"haln", false, .required⟩, ⟨"calt", false, .on⟩, ⟨"kern", true, .required⟩,
   ⟨"dist", true, .required⟩, ⟨"abvm", true, .required⟩, ⟨"blwm", true, .required⟩]
 
-/-- The tags of its script and languages, and their names. (`script-devanagari#appendix-a-writing-system-tags`) -/
+/-- The tags of its script and languages, and their names. (`script-devanagari#appendix-a-writing-system-tags/10`) -/
 def languages : List (String × String × String) :=
   [("dev2", "dflt", "default script handling"), ("dev2", "HIN ", "Hindi"), ("dev2", "KSH ", "Kashmiri"), ("dev2", "KOK ", "Konkani"),
   ("dev2", "MAR ", "Marathi"), ("dev2", "NEP ", "Nepali"), ("dev2", "SAN ", "Sanskrit"), ("dev2", "SND ", "Sindhi")]
@@ -156,23 +156,23 @@ end Devanagari
 
 namespace Gujarati
 
-/-- Where characters are put in a syllable. (`script-gujarati#character-reordering-classes-for-gujarati`) -/
+/-- Where characters are put in a syllable. (`script-gujarati#character-reordering-classes-for-gujarati/1`) -/
 def reordered : List Reordered :=
   [⟨.BeforePostscript, [(0x0AB0, 0x0AB0)], true⟩, ⟨.BeforeHalf, [(0x0ABF, 0x0ABF)], false⟩,
   ⟨.AfterSubscript, [(0x0AC5, 0x0AC5), (0x0AC7, 0x0AC7), (0x0AC8, 0x0AC8)], false⟩,
   ⟨.AfterPostscript, [(0x0AC1, 0x0AC4), (0x0AE2, 0x0AE2), (0x0AE3, 0x0AE3)], false⟩,
   ⟨.AfterPostscript, [(0x0ABE, 0x0ABE), (0x0AC0, 0x0AC0), (0x0AC9, 0x0AC9), (0x0ACB, 0x0ACB), (0x0ACC, 0x0ACC)], false⟩]
 
-/-- The stages in which features are applied, each with its features in their order. (`script-gujarati#shaping-features`) -/
+/-- The stages in which features are applied, each with its features in their order. (`script-gujarati#shaping-features/1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21`) -/
 def substitution : List (String × List String) :=
   [("Localized forms", ["locl"]), ("Basic Shaping forms", ["nukt", "akhn", "rphf", "rkrf", "blwf", "half", "vatu", "cjct"]),
   ("Presentation forms", ["pres", "abvs", "blws", "psts", "haln", "calt"])]
 
-/-- The stages in which features are applied, each with its features in their order. (`script-gujarati#positioning-features`) -/
+/-- The stages in which features are applied, each with its features in their order. (`script-gujarati#positioning-features/1,2,3,4,5,6,7,8,9,10`) -/
 def positioning : List (String × List String) :=
   [("Kerning", ["kern", "dist"]), ("Above-base marks", ["abvm"]), ("Bel0w-base marks", ["blwm"])]
 
-/-- The features in the order in which they are applied. (`script-gujarati#features`) -/
+/-- The features in the order in which they are applied. (`script-gujarati#features/10`) -/
 def features : List ScriptFeature :=
   [⟨"locl", false, .required⟩, ⟨"nukt", false, .required⟩, ⟨"akhn", false, .required⟩, ⟨"rphf", false, .required⟩,
   ⟨"rkrf", false, .required⟩, ⟨"blwf", false, .required⟩, ⟨"half", false, .required⟩, ⟨"vatu", false, .required⟩,
@@ -180,7 +180,7 @@ def features : List ScriptFeature :=
   ⟨"psts", false, .required⟩, ⟨"haln", false, .required⟩, ⟨"calt", false, .on⟩, ⟨"kern", true, .required⟩,
   ⟨"dist", true, .required⟩, ⟨"abvm", true, .required⟩, ⟨"blwm", true, .required⟩]
 
-/-- The tags of its script and languages, and their names. (`script-gujarati#appendix-a-writing-system-tags`) -/
+/-- The tags of its script and languages, and their names. (`script-gujarati#appendix-a-writing-system-tags/9`) -/
 def languages : List (String × String × String) :=
   [("gjr2", "dflt", "default script handling"), ("gjr2", "GUJ ", "Gujarati")]
 
@@ -188,7 +188,7 @@ end Gujarati
 
 namespace Gurmukhi
 
-/-- Where characters are put in a syllable. (`script-gurmukhi#character-reordering-classes-for-gurmukhi`) -/
+/-- Where characters are put in a syllable. (`script-gurmukhi#character-reordering-classes-for-gurmukhi/1`) -/
 def reordered : List Reordered :=
   [⟨.BeforeSubscript, [(0x0A30, 0x0A30)], true⟩, ⟨.BeforeHalf, [(0x0A3F, 0x0A3F)], false⟩,
   ⟨.AfterSubscript, [(0x0A47, 0x0A47), (0x0A48, 0x0A48), (0x0A4B, 0x0A4B), (0x0A4C, 0x0A4C)], false⟩,
@@ -196,16 +196,16 @@ def reordered : List Reordered :=
   ⟨.AfterPostscript, [(0x0A3E, 0x0A3E), (0x0A40, 0x0A40)], false⟩,
   ⟨.AfterPostscript, [(0x0A01, 0x0A01), (0x0A02, 0x0A02), (0x0A70, 0x0A70), (0x0A71, 0x0A71)], false⟩]
 
-/-- The stages in which features are applied, each with its features in their order. (`script-gurmukhi#shaping-features`) -/
+/-- The stages in which features are applied, each with its features in their order. (`script-gurmukhi#shaping-features/1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21`) -/
 def substitution : List (String × List String) :=
   [("Localized forms", ["locl"]), ("Basic Shaping forms", ["nukt", "akhn", "rphf", "blwf", "half", "pstf", "vatu", "cjct"]),
   ("Presentation forms", ["pres", "abvs", "blws", "psts", "haln", "calt"])]
 
-/-- The stages in which features are applied, each with its features in their order. (`script-gurmukhi#positioning-features`) -/
+/-- The stages in which features are applied, each with its features in their order. (`script-gurmukhi#positioning-features/1,2,3,4,5,6,7,8,9,10`) -/
 def positioning : List (String × List String) :=
   [("Kerning", ["kern", "dist"]), ("Above-base marks", ["abvm"]), ("Bel0w-base marks", ["blwm"])]
 
-/-- The features in the order in which they are applied. (`script-gurmukhi#features`) -/
+/-- The features in the order in which they are applied. (`script-gurmukhi#features/10`) -/
 def features : List ScriptFeature :=
   [⟨"locl", false, .required⟩, ⟨"nukt", false, .required⟩, ⟨"akhn", false, .required⟩, ⟨"rphf", false, .required⟩,
   ⟨"blwf", false, .required⟩, ⟨"half", false, .required⟩, ⟨"pstf", false, .required⟩, ⟨"vatu", false, .required⟩,
@@ -213,7 +213,7 @@ def features : List ScriptFeature :=
   ⟨"psts", false, .required⟩, ⟨"haln", false, .required⟩, ⟨"calt", false, .on⟩, ⟨"kern", true, .required⟩,
   ⟨"dist", true, .required⟩, ⟨"abvm", true, .required⟩, ⟨"blwm", true, .required⟩]
 
-/-- The tags of its script and languages, and their names. (`script-gurmukhi#appendix-a-writing-system-tags`) -/
+/-- The tags of its script and languages, and their names. (`script-gurmukhi#appendix-a-writing-system-tags/9`) -/
 def languages : List (String × String × String) :=
   [("gur2", "dflt", "default script handling"), ("gur2", "PAN ", "Punjabi")]
 
@@ -221,19 +221,19 @@ end Gurmukhi
 
 namespace Hangul
 
-/-- The stages in which features are applied, each with its features in their order. (`script-hangul#shaping-features`) -/
+/-- The stages in which features are applied, each with its features in their order. (`script-hangul#shaping-features/1,2,3,4,5`) -/
 def substitution : List (String × List String) :=
   [("Language forms", ["ccmp", "ljmo", "vjmo", "tjmo"])]
 
-/-- The features in the order in which they are applied. (`script-hangul#features`) -/
+/-- The features in the order in which they are applied. (`script-hangul#features/7`) -/
 def features : List ScriptFeature :=
   [⟨"ccmp", false, .optional⟩, ⟨"ljmo", false, .required⟩, ⟨"vjmo", false, .required⟩, ⟨"tjmo", false, .required⟩]
 
-/-- The tags of its script and languages, and their names. (`script-hangul#appendix-a-writing-system-tags`) -/
+/-- The tags of its script and languages, and their names. (`script-hangul#appendix-a-writing-system-tags/9`) -/
 def languages : List (String × String × String) :=
   [("hang", "dflt", "default script handling"), ("hang", "KOR ", "Korean")]
 
-/-- The letters and the sequences of them that make one jamo. (`script-hangul#appendix-b-standard-composition-for-old-hangul-jamos`) -/
+/-- The letters and the sequences of them that make one jamo. (`script-hangul#appendix-b-standard-composition-for-old-hangul-jamos/1,2,3`) -/
 def jamos : List (String × List Nat) :=
   [("leading", [0x115F]), ("leading", [0x1100]), ("leading", [0x1101]), ("leading", [0x1102]), ("leading", [0x1113]), ("leading", [0x1114]),
   ("leading", [0x1115]), ("leading", [0x1116]), ("leading", [0x1102, 0x1109]), ("leading", [0x1102, 0x110C]),
@@ -315,15 +315,15 @@ end Hangul
 
 namespace Hebrew
 
-/-- The stages in which features are applied, each with its features in their order. (`script-hebrew#shaping-features`) -/
+/-- The stages in which features are applied, each with its features in their order. (`script-hebrew#shaping-features/1,2,3,4,5`) -/
 def substitution : List (String × List String) :=
   [("Language forms", ["ccmp"]), ("Typographical forms", ["dlig"])]
 
-/-- The stages in which features are applied, each with its features in their order. (`script-hebrew#positioning-features`) -/
+/-- The stages in which features are applied, each with its features in their order. (`script-hebrew#positioning-features/1,2,3,4`) -/
 def positioning : List (String × List String) :=
   [("Kerning", ["kern"]), ("Mark to base", ["mark"])]
 
-/-- The classes of its characters. (`script-hebrew#handling-invalid-combining-marks`) -/
+/-- The classes of its characters. (`script-hebrew#handling-invalid-combining-marks/14`) -/
 def classes : NamedClasses :=
   [("DIAC", [(0x05B0, 0x05B6), (0x05BB, 0x05BB)]), ("CANT1", [(0x0599, 0x0599), (0x05A1, 0x05A1), (0x05A9, 0x05A9), (0x05AE, 0x05AE)]),
   ("CANT2", [(0x0597, 0x0597), (0x05A8, 0x05A8), (0x05AC, 0x05AC)]), ("CANT3", [(0x0592, 0x0595), (0x05A7, 0x05A7), (0x05AB, 0x05AB)]),
@@ -334,11 +334,11 @@ def classes : NamedClasses :=
   ("METEG", [(0x05BD, 0x05BD)]), ("PATAH", [(0x05B7, 0x05B7)]), ("QAMATS", [(0x05B8, 0x05B8)]), ("RAFE", [(0x05BF, 0x05BF)]),
   ("SHINSIN", [(0x05C1, 0x05C1), (0x05C2, 0x05C2)])]
 
-/-- The features in the order in which they are applied. (`script-hebrew#features`) -/
+/-- The features in the order in which they are applied. (`script-hebrew#features/7`) -/
 def features : List ScriptFeature :=
   [⟨"ccmp", false, .optional⟩, ⟨"dlig", false, .optional⟩, ⟨"kern", true, .optional⟩, ⟨"mark", true, .required⟩]
 
-/-- The tags of its script and languages, and their names. (`script-hebrew#appendix-a-writing-system-tags`) -/
+/-- The tags of its script and languages, and their names. (`script-hebrew#appendix-a-writing-system-tags/10`) -/
 def languages : List (String × String × String) :=
   [("hebr", "dflt", "default script handling"), ("hebr", "IWR ", "Hebrew"), ("hebr", "JUD ", "Ladino"), ("hebr", "JII ", "Yiddish")]
 
@@ -346,7 +346,7 @@ end Hebrew
 
 namespace Javanese
 
-/-- The classes of its characters. (`script-javanese#analyzing-the-characters`) -/
+/-- The classes of its characters. (`script-javanese#analyzing-the-characters/6`) -/
 def classes : NamedClasses :=
   [("C", [(0xA984, 0xA984), (0xA989, 0xA98B), (0xA98F, 0xA9B2)]), ("D", [(0xA9D0, 0xA9D9)]),
   ("GB", [(0x00A0, 0x00A0), (0x00D7, 0x00D7), (0x2012, 0x2015), (0x2022, 0x2022), (0x25CC, 0x25CC), (0x25FB, 0x25FE)]),
@@ -359,19 +359,19 @@ def classes : NamedClasses :=
   ("VPst", [(0x102B, 0x102B), (0x102C, 0x102C), (0x1056, 0x1056), (0x1057, 0x1057), (0x1062, 0x1062), (0x1067, 0x1067), (0x1068, 0x1068), (0x1083, 0x1083)]),
   ("VS", [(0xFE00, 0xFE0F)]), ("WJ", [(0x2060, 0x2060)])]
 
-/-- The stages in which features are applied, each with its features in their order. (`script-javanese#apply-opentype-gsub-features-for-localized-forms-and-basic-shaping-forms`) -/
+/-- The stages in which features are applied, each with its features in their order. (`script-javanese#apply-opentype-gsub-features-for-localized-forms-and-basic-shaping-forms/4,5,6,7,8,9,10`) -/
 def substitution : List (String × List String) :=
   [("Localized forms", ["locl"]), ("Basic Shaping forms", ["pref", "abvf", "blwf", "pstf"])]
 
-/-- The stages in which features are applied, each with its features in their order. (`script-javanese#apply-opentype-gsub-features-for-presentation-forms`) -/
+/-- The stages in which features are applied, each with its features in their order. (`script-javanese#apply-opentype-gsub-features-for-presentation-forms/4,5,6,7,8,9,10,11,12,13`) -/
 def presentation : List (String × List String) :=
   [("Presentation forms", ["pres", "abvs", "blws", "psts", "ccmp", "rlig", "liga", "clig", "calt"])]
 
-/-- The stages in which features are applied, each with its features in their order. (`script-javanese#apply-opentype-gpos-features`) -/
+/-- The stages in which features are applied, each with its features in their order. (`script-javanese#apply-opentype-gpos-features/4,5,6,7,8,9,10`) -/
 def positioning : List (String × List String) :=
   [("Kerning", ["dist", "kern"]), ("Mark Placement", ["mark", "mkmk"])]
 
-/-- The features in the order in which they are applied. (`script-javanese#features-of-the-javanese-script`) -/
+/-- The features in the order in which they are applied. (`script-javanese#features-of-the-javanese-script/7`) -/
 def features : List ScriptFeature :=
   [⟨"locl", false, .optional⟩, ⟨"pref", false, .required⟩, ⟨"abvf", false, .required⟩, ⟨"blwf", false, .required⟩,
   ⟨"pstf", false, .required⟩, ⟨"pres", false, .required⟩, ⟨"abvs", false, .required⟩, ⟨"blws", false, .required⟩,
@@ -379,14 +379,14 @@ def features : List ScriptFeature :=
   ⟨"clig", false, .optional⟩, ⟨"calt", false, .optional⟩, ⟨"kern", true, .optional⟩, ⟨"dist", true, .required⟩,
   ⟨"mark", true, .optional⟩, ⟨"mkmk", true, .optional⟩]
 
-/-- Characters that a font is to have. (`script-javanese#recommended-glyphs`) -/
+/-- Characters that a font is to have. (`script-javanese#recommended-glyphs/2`) -/
 def recommended : List (Nat × String) :=
   [(0x200B, "Zero Width Space"), (0x200C, "Zero Width Non-Joiner"), (0x200D, "Zero Width Joiner"), (0x25CC, "Dotted Circle"),
   (0x002D, "Hyphen-minus"), (0x00A0, "No-break space"), (0x00D7, "Multiplication sign"), (0x2012, "Figure dash"), (0x2013, "En dash"),
   (0x2014, "Em dash"), (0x2015, "Horizontal bar"), (0x2022, "Bullet"), (0x25FB, "White medium square"), (0x25FC, "Black medium square"),
   (0x25FD, "White medium small square"), (0x25FE, "Black medium small square")]
 
-/-- The tags of its script and languages, and their names. (`script-javanese#writing-system-and-language-tags`) -/
+/-- The tags of its script and languages, and their names. (`script-javanese#writing-system-and-language-tags/12`) -/
 def languages : List (String × String × String) :=
   [("java", "dflt", "default script handling"), ("java", "JAV ", "Javanese"), ("java", "SAN ", "Sanskrit"), ("java", "SUN ", "Sundanese"),
   ("java", "SAS ", "Sasak")]
@@ -395,23 +395,23 @@ end Javanese
 
 namespace Kannada
 
-/-- Where characters are put in a syllable. (`script-kannada#character-reordering-classes-for-kannada`) -/
+/-- Where characters are put in a syllable. (`script-kannada#character-reordering-classes-for-kannada/1`) -/
 def reordered : List Reordered :=
   [⟨.AfterPostscript, [(0x0CB0, 0x0CB0)], false⟩, ⟨.BeforeSubscript, [(0x0CBF, 0x0CBF), (0x0CC6, 0x0CC6), (0x0CCC, 0x0CCC)], false⟩,
   ⟨.BeforeSubscript, [(0x0CBE, 0x0CBE)], false⟩, ⟨.BeforeSubscript, [(0x0CE2, 0x0CE2), (0x0CE3, 0x0CE3)], false⟩,
   ⟨.BeforeSubscript, [(0x0CC1, 0x0CC1), (0x0CC2, 0x0CC2)], false⟩,
   ⟨.AfterSubscript, [(0x0CC3, 0x0CC3), (0x0CC4, 0x0CC4), (0x0CD5, 0x0CD5), (0x0CD6, 0x0CD6)], false⟩]
 
-/-- The stages in which features are applied, each with its features in their order. (`script-kannada#shaping-features`) -/
+/-- The stages in which features are applied, each with its features in their order. (`script-kannada#shaping-features/1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20`) -/
 def substitution : List (String × List String) :=
   [("Localized forms", ["locl"]), ("Basic Shaping forms", ["nukt", "akhn", "rphf", "pref", "blwf", "half", "pstf", "cjct"]),
   ("Presentation forms", ["pres", "abvs", "blws", "psts", "haln", "calt"])]
 
-/-- The stages in which features are applied, each with its features in their order. (`script-kannada#positioning-features`) -/
+/-- The stages in which features are applied, each with its features in their order. (`script-kannada#positioning-features/1,2,3,4,5,6,7,8,9,10`) -/
 def positioning : List (String × List String) :=
   [("Kerning", ["kern", "dist"]), ("Above-base marks", ["abvm"]), ("Below-base marks", ["blwm"])]
 
-/-- The features in the order in which they are applied. (`script-kannada#features`) -/
+/-- The features in the order in which they are applied. (`script-kannada#features/10`) -/
 def features : List ScriptFeature :=
   [⟨"locl", false, .required⟩, ⟨"nukt", false, .required⟩, ⟨"akhn", false, .required⟩, ⟨"rphf", false, .required⟩,
   ⟨"pref", false, .required⟩, ⟨"blwf", false, .required⟩, ⟨"half", false, .required⟩, ⟨"pstf", false, .required⟩,
@@ -419,7 +419,7 @@ def features : List ScriptFeature :=
   ⟨"psts", false, .required⟩, ⟨"haln", false, .required⟩, ⟨"calt", false, .on⟩, ⟨"kern", true, .required⟩,
   ⟨"dist", true, .required⟩, ⟨"abvm", true, .required⟩, ⟨"blwm", true, .required⟩]
 
-/-- The tags of its script and languages, and their names. (`script-kannada#appendix-a-writing-system-tags`) -/
+/-- The tags of its script and languages, and their names. (`script-kannada#appendix-a-writing-system-tags/9`) -/
 def languages : List (String × String × String) :=
   [("knd2", "dflt", "default script handling"), ("knd2", "KAN ", "Kannada")]
 
@@ -427,15 +427,15 @@ end Kannada
 
 namespace Khmer
 
-/-- The stages in which features are applied, each with its features in their order. (`script-khmer#shaping-features`) -/
+/-- The stages in which features are applied, each with its features in their order. (`script-khmer#shaping-features/1,2,3,4,5,6,7,8,9,10,11,12,13`) -/
 def substitution : List (String × List String) :=
   [("Language forms", ["pref", "blwf", "abvf", "pstf"]), ("Conjuncts and Typographical forms", ["pres", "blws", "abvs", "psts", "clig"])]
 
-/-- The stages in which features are applied, each with its features in their order. (`script-khmer#positioning-features`) -/
+/-- The stages in which features are applied, each with its features in their order. (`script-khmer#positioning-features/1,2,3,4,5,6,7,8`) -/
 def positioning : List (String × List String) :=
   [("Distances", ["dist"]), ("Below-base marks", ["blwm"]), ("Above-base marks", ["abvm"]), ("Mark to mark", ["mkmk"])]
 
-/-- The classes of its characters, each with the class inside of it. (`script-khmer#invalid-combining-marks`) -/
+/-- The classes of its characters, each with the class inside of it. (`script-khmer#invalid-combining-marks/14`) -/
 def classes : NamedClasses :=
   [("Consonant SubscriptType1", [(0x1780, 0x1782), (0x1784, 0x1787), (0x1789, 0x178C), (0x178E, 0x1793), (0x1795, 0x1798), (0x179B, 0x179D), (0x17A0, 0x17A0), (0x17A2, 0x17A2)]),
   ("Consonant SubscriptType2", [(0x179A, 0x179A)]),
@@ -449,14 +449,14 @@ def classes : NamedClasses :=
   ("Punctuation", [(0x17D4, 0x17DA), (0x17DC, 0x17DC), (0x19E0, 0x19FF)]), ("Currency", [(0x17DB, 0x17DB)]),
   ("Number", [(0x17E0, 0x17E9), (0x17F0, 0x17F9)]), ("Reserved", [(0x17DE, 0x17DF), (0x17EA, 0x17EF), (0x17FA, 0x17FF)])]
 
-/-- The features in the order in which they are applied. (`script-khmer#features`) -/
+/-- The features in the order in which they are applied. (`script-khmer#features/7`) -/
 def features : List ScriptFeature :=
   [⟨"pref", false, .required⟩, ⟨"blwf", false, .required⟩, ⟨"abvf", false, .required⟩, ⟨"pstf", false, .required⟩,
   ⟨"pres", false, .required⟩, ⟨"blws", false, .required⟩, ⟨"abvs", false, .required⟩, ⟨"psts", false, .required⟩,
   ⟨"clig", false, .required⟩, ⟨"dist", true, .optional⟩, ⟨"blwm", true, .optional⟩, ⟨"abvm", true, .optional⟩,
   ⟨"mkmk", true, .optional⟩]
 
-/-- The tags of its script and languages, and their names. (`script-khmer#appendix-a-writing-system-tags`) -/
+/-- The tags of its script and languages, and their names. (`script-khmer#appendix-a-writing-system-tags/9`) -/
 def languages : List (String × String × String) :=
   [("khmr", "dflt", "default script handling"), ("khmr", "KHM ", "Khmer")]
 
@@ -464,25 +464,25 @@ end Khmer
 
 namespace Lao
 
-/-- The stages in which features are applied, each with its features in their order. (`script-lao#shaping-features`) -/
+/-- The stages in which features are applied, each with its features in their order. (`script-lao#shaping-features/1,2`) -/
 def substitution : List (String × List String) :=
   [("Language forms", ["ccmp"])]
 
-/-- The stages in which features are applied, each with its features in their order. (`script-lao#positioning-features`) -/
+/-- The stages in which features are applied, each with its features in their order. (`script-lao#positioning-features/1,2,3,4,5,6`) -/
 def positioning : List (String × List String) :=
   [("Kerning", ["kern"]), ("Mark to base", ["mark"]), ("Mark to Mark", ["mkmk"])]
 
-/-- The classes of its characters. (`script-lao#invalid-combining-marks`) -/
+/-- The classes of its characters. (`script-lao#invalid-combining-marks/15`) -/
 def classes : NamedClasses :=
   [("ABOVE1", [(0x0EB1, 0x0EB1), (0x0EB4, 0x0EB4), (0x0EB5, 0x0EB5), (0x0EB6, 0x0EB6), (0x0EB7, 0x0EB7), (0x0EBB, 0x0EBB), (0x0ECD, 0x0ECD)]),
   ("ABOVE2", [(0x0EC8, 0x0EC8), (0x0EC9, 0x0EC9), (0x0ECA, 0x0ECA), (0x0ECB, 0x0ECB), (0x0ECC, 0x0ECC)]), ("BELOW1", [(0x0EBC, 0x0EBC)]),
   ("BELOW2", [(0x0EB8, 0x0EB8), (0x0EB9, 0x0EB9)]), ("AM", [(0x0EB3, 0x0EB3)])]
 
-/-- The features in the order in which they are applied. (`script-lao#features`) -/
+/-- The features in the order in which they are applied. (`script-lao#features/7`) -/
 def features : List ScriptFeature :=
   [⟨"ccmp", false, .required⟩, ⟨"kern", true, .optional⟩, ⟨"mark", true, .required⟩, ⟨"mkmk", true, .required⟩]
 
-/-- The tags of its script and languages, and their names. (`script-lao#appendix-a-writing-system-tags`) -/
+/-- The tags of its script and languages, and their names. (`script-lao#appendix-a-writing-system-tags/9`) -/
 def languages : List (String × String × String) :=
   [("lao ", "dflt", "default script handling"), ("lao ", "LAO ", "Lao")]
 
@@ -490,21 +490,21 @@ end Lao
 
 namespace Malayalam
 
-/-- Where characters are put in a syllable. (`script-malayalam#character-reordering-classes-for-malayalam`) -/
+/-- Where characters are put in a syllable. (`script-malayalam#character-reordering-classes-for-malayalam/1`) -/
 def reordered : List Reordered :=
   [⟨.AfterMain, [(0x0D30, 0x0D30)], false⟩, ⟨.BeforeMain, [(0x0D46, 0x0D46), (0x0D47, 0x0D47), (0x0D48, 0x0D48)], false⟩,
   ⟨.AfterPostscript, [(0x0D3E, 0x0D43), (0x0D57, 0x0D57)], false⟩]
 
-/-- The stages in which features are applied, each with its features in their order. (`script-malayalam#shaping-features`) -/
+/-- The stages in which features are applied, each with its features in their order. (`script-malayalam#shaping-features/1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20`) -/
 def substitution : List (String × List String) :=
   [("Localized forms", ["locl"]), ("Basic Shaping forms", ["nukt", "akhn", "rphf", "pref", "blwf", "half", "pstf", "cjct"]),
   ("Presentation forms", ["pres", "abvs", "blws", "psts", "haln", "calt"])]
 
-/-- The stages in which features are applied, each with its features in their order. (`script-malayalam#positioning-features`) -/
+/-- The stages in which features are applied, each with its features in their order. (`script-malayalam#positioning-features/1,2,3,4,5,6,7,8,9,10`) -/
 def positioning : List (String × List String) :=
   [("Kerning", ["kern", "dist"]), ("Above-base marks", ["abvm"]), ("Below-base marks", ["blwm"])]
 
-/-- The features in the order in which they are applied. (`script-malayalam#features`) -/
+/-- The features in the order in which they are applied. (`script-malayalam#features/10`) -/
 def features : List ScriptFeature :=
   [⟨"locl", false, .required⟩, ⟨"nukt", false, .required⟩, ⟨"akhn", false, .required⟩, ⟨"rphf", false, .required⟩,
   ⟨"pref", false, .required⟩, ⟨"blwf", false, .required⟩, ⟨"half", false, .required⟩, ⟨"pstf", false, .required⟩,
@@ -512,7 +512,7 @@ def features : List ScriptFeature :=
   ⟨"psts", false, .required⟩, ⟨"haln", false, .required⟩, ⟨"calt", false, .on⟩, ⟨"kern", true, .required⟩,
   ⟨"dist", true, .required⟩, ⟨"abvm", true, .required⟩, ⟨"blwm", true, .required⟩]
 
-/-- The tags of its script and languages, and their names. (`script-malayalam#appendix-a-writing-system-tags`) -/
+/-- The tags of its script and languages, and their names. (`script-malayalam#appendix-a-writing-system-tags/9`) -/
 def languages : List (String × String × String) :=
   [("mlm2", "dflt", "default script handling"), ("mlm2", "MAL ", "Malayalam"), ("mlm2", "MLR ", "Malayalam, reformed orthography")]
 
@@ -520,7 +520,7 @@ end Malayalam
 
 namespace Myanmar
 
-/-- The classes of its characters. (`script-myanmar#analyzing-the-characters`) -/
+/-- The classes of its characters. (`script-myanmar#analyzing-the-characters/9`) -/
 def classes : NamedClasses :=
   [("A", [(0x1032, 0x1032), (0x1036, 0x1036)]), ("As", [(0x103A, 0x103A)]),
   ("C", [(0x1000, 0x1020), (0x103F, 0x103F), (0x104E, 0x104E), (0x1050, 0x1050), (0x1051, 0x1051), (0x105A, 0x105D), (0x1061, 0x1061), (0x1065, 0x1065), (0x1066, 0x1066), (0x106E, 0x1070), (0x1075, 0x1081), (0x108E, 0x108E), (0xAA60, 0xAA6F), (0xAA71, 0xAA76), (0xAA7A, 0xAA7A)]),
@@ -537,30 +537,30 @@ def classes : NamedClasses :=
   ("VPst", [(0x102B, 0x102B), (0x102C, 0x102C), (0x1056, 0x1056), (0x1057, 0x1057), (0x1062, 0x1062), (0x1067, 0x1067), (0x1068, 0x1068), (0x1083, 0x1083)]),
   ("VS", [(0xFE00, 0xFE0F)]), ("WJ", [(0x2060, 0x2060)])]
 
-/-- The stages in which features are applied, each with its features in their order. (`script-myanmar#apply-opentype-gsub-features`) -/
+/-- The stages in which features are applied, each with its features in their order. (`script-myanmar#apply-opentype-gsub-features/9,10,11,12,13,14,15,16,17,18,19,20`) -/
 def substitution : List (String × List String) :=
   [("Localized forms", ["locl"]), ("Basic shaping forms", ["rphf", "pref", "blwf", "pstf"]),
   ("Presentation forms", ["pres", "abvs", "blws", "psts"])]
 
-/-- The stages in which features are applied, each with its features in their order. (`script-myanmar#apply-opentype-gpos-features`) -/
+/-- The stages in which features are applied, each with its features in their order. (`script-myanmar#apply-opentype-gpos-features/4,5,6,7,8,9,10`) -/
 def positioning : List (String × List String) :=
   [("Kerning", ["kern", "dist"]), ("Mark placement", ["mark", "mkmk"])]
 
-/-- The features in the order in which they are applied. (`script-myanmar#features`) -/
+/-- The features in the order in which they are applied. (`script-myanmar#features/7`) -/
 def features : List ScriptFeature :=
   [⟨"locl", false, .optional⟩, ⟨"rphf", false, .required⟩, ⟨"pref", false, .required⟩, ⟨"blwf", false, .required⟩,
   ⟨"pstf", false, .required⟩, ⟨"pres", false, .optional⟩, ⟨"abvs", false, .optional⟩, ⟨"blws", false, .optional⟩,
   ⟨"psts", false, .optional⟩, ⟨"kern", true, .optional⟩, ⟨"dist", true, .required⟩, ⟨"mark", true, .optional⟩,
   ⟨"mkmk", true, .optional⟩]
 
-/-- Characters that a font is to have. (`script-myanmar#recommended-glyphs`) -/
+/-- Characters that a font is to have. (`script-myanmar#recommended-glyphs/2`) -/
 def recommended : List (Nat × String) :=
   [(0x200B, "Zero Width Space"), (0x200C, "Zero Width Non-Joiner"), (0x200D, "Zero Width Joiner"), (0x25CC, "Dotted Circle"),
   (0x002D, "Hyphen-minus"), (0x00A0, "No-break space"), (0x00D7, "Multiplication sign"), (0x2012, "Figure dash"), (0x2013, "En dash"),
   (0x2014, "Em dash"), (0x2015, "Horizontal bar"), (0x2022, "Bullet"), (0x25FB, "White medium square"), (0x25FC, "Black medium square"),
   (0x25FD, "White medium small square"), (0x25FE, "Black medium small square")]
 
-/-- The tags of its script and languages, and their names. (`script-myanmar#appendix-writing-system-and-language-tags`) -/
+/-- The tags of its script and languages, and their names. (`script-myanmar#appendix-writing-system-and-language-tags/11`) -/
 def languages : List (String × String × String) :=
   [("mym2", "dflt", "default script handling"), ("mym2", "ARK ", "Rakhine-Marma (Arakanese)"), ("mym2", "BRM ", "Burmese"),
   ("mym2", "MON ", "Mon"), ("mym2", "KRN ", "Karen"), ("mym2", "QIN ", "Chin"), ("mym2", "SHN ", "Shan"), ("mym2", "PLG ", "Palaung"),
@@ -570,23 +570,23 @@ end Myanmar
 
 namespace Oriya
 
-/-- Where characters are put in a syllable. (`script-oriya#character-reordering-classes-for-odia`) -/
+/-- Where characters are put in a syllable. (`script-oriya#character-reordering-classes-for-odia/1`) -/
 def reordered : List Reordered :=
   [⟨.AfterMain, [(0x0B30, 0x0B30)], true⟩, ⟨.BeforeHalf, [(0x0B47, 0x0B47)], false⟩,
   ⟨.AfterMain, [(0x0B3F, 0x0B3F), (0x0B56, 0x0B56)], false⟩, ⟨.AfterSubscript, [(0x0B41, 0x0B43)], false⟩,
   ⟨.AfterPostscript, [(0x0B3E, 0x0B3E), (0x0B40, 0x0B40)], false⟩, ⟨.AfterPostscript, [(0x0B57, 0x0B57)], false⟩,
   ⟨.BeforeSubscript, [(0x0B01, 0x0B01)], false⟩]
 
-/-- The stages in which features are applied, each with its features in their order. (`script-oriya#shaping-features`) -/
+/-- The stages in which features are applied, each with its features in their order. (`script-oriya#shaping-features/1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18`) -/
 def substitution : List (String × List String) :=
   [("Localized forms", ["locl"]), ("Basic Shaping forms", ["nukt", "akhn", "rphf", "blwf", "pstf", "cjct"]),
   ("Presentation forms", ["pres", "abvs", "blws", "psts", "haln", "calt"])]
 
-/-- The stages in which features are applied, each with its features in their order. (`script-oriya#positioning-features`) -/
+/-- The stages in which features are applied, each with its features in their order. (`script-oriya#positioning-features/1,2,3,4,5,6,7,8,9,10`) -/
 def positioning : List (String × List String) :=
   [("Kerning", ["kern", "dist"]), ("Above-base marks", ["abvm"]), ("Below-base marks", ["blwm"])]
 
-/-- The features in the order in which they are applied. (`script-oriya#features`) -/
+/-- The features in the order in which they are applied. (`script-oriya#features/10`) -/
 def features : List ScriptFeature :=
   [⟨"locl", false, .required⟩, ⟨"nukt", false, .required⟩, ⟨"akhn", false, .required⟩, ⟨"rphf", false, .required⟩,
   ⟨"blwf", false, .required⟩, ⟨"pstf", false, .required⟩, ⟨"cjct", false, .required⟩, ⟨"pres", false, .required⟩,
@@ -594,7 +594,7 @@ def features : List ScriptFeature :=
   ⟨"calt", false, .on⟩, ⟨"kern", true, .required⟩, ⟨"dist", true, .required⟩, ⟨"abvm", true, .required⟩,
   ⟨"blwm", true, .required⟩]
 
-/-- The tags of its script and languages, and their names. (`script-oriya#appendix-a-writing-system-tags`) -/
+/-- The tags of its script and languages, and their names. (`script-oriya#appendix-a-writing-system-tags/11`) -/
 def languages : List (String × String × String) :=
   [("ory2", "dflt", "default script handling"), ("ory2", "SAT ", "Santali"), ("ory2", "KUI ", "Kui"), ("ory2", "SAN ", "Sanskrit")]
 
@@ -602,34 +602,34 @@ end Oriya
 
 namespace Sinhala
 
-/-- The classes of its characters. (`script-sinhala#analyzing-the-characters`) -/
+/-- The classes of its characters. (`script-sinhala#analyzing-the-characters/8`) -/
 def classes : NamedClasses :=
   [("C", [(0x0D9A, 0x0DB1), (0x0DB3, 0x0DBB), (0x0DBD, 0x0DBD), (0x0DC0, 0x0DC6)]), ("IV", [(0x0D85, 0x0D96)]), ("H", [(0x0DCA, 0x0DCA)]),
   ("VM", [(0x0D82, 0x0D82), (0x0D83, 0x0D83)]),
   ("DV", [(0x0DCF, 0x0DD1), (0x0DD4, 0x0DD4), (0x0DD6, 0x0DD6), (0x0DD8, 0x0DD8), (0x0DDF, 0x0DDF), (0x0DF2, 0x0DF3), (0x0DD9, 0x0DD9), (0x0DDB, 0x0DDB), (0x0DD2, 0x0DD3), (0x0DDA, 0x0DDA), (0x0DDC, 0x0DDE)]),
   ("ZWJ", [(0x200D, 0x200D)])]
 
-/-- The stages in which features are applied, each with its features in their order. (`script-sinhala#shaping-features`) -/
+/-- The stages in which features are applied, each with its features in their order. (`script-sinhala#shaping-features/1,2,3,4,5,6,7,8,9,10,11,12,13`) -/
 def substitution : List (String × List String) :=
   [("Localized forms", ["locl"]), ("Basic shaping forms", ["ccmp", "akhn", "rphf", "vatu", "pstf"]),
   ("Presentation forms", ["pres", "abvs", "blws", "psts"])]
 
-/-- The stages in which features are applied, each with its features in their order. (`script-sinhala#apply-opentype-gpos-features`) -/
+/-- The stages in which features are applied, each with its features in their order. (`script-sinhala#apply-opentype-gpos-features/4,5,6,7,8,9,10`) -/
 def positioning : List (String × List String) :=
   [("Kerning", ["kern", "dist"]), ("Mark placement", ["abvm", "blwm"])]
 
-/-- The features in the order in which they are applied. (`script-sinhala#features`) -/
+/-- The features in the order in which they are applied. (`script-sinhala#features/7`) -/
 def features : List ScriptFeature :=
   [⟨"locl", false, .optional⟩, ⟨"ccmp", false, .optional⟩, ⟨"akhn", false, .required⟩, ⟨"rphf", false, .required⟩,
   ⟨"vatu", false, .required⟩, ⟨"pstf", false, .required⟩, ⟨"pres", false, .optional⟩, ⟨"abvs", false, .optional⟩,
   ⟨"blws", false, .optional⟩, ⟨"psts", false, .optional⟩, ⟨"kern", true, .optional⟩, ⟨"dist", true, .optional⟩,
   ⟨"abvm", true, .optional⟩, ⟨"blwm", true, .optional⟩]
 
-/-- Characters that a font is to have. (`script-sinhala#recommended-glyphs`) -/
+/-- Characters that a font is to have. (`script-sinhala#recommended-glyphs/2`) -/
 def recommended : List (Nat × String) :=
   [(0x200B, "Zero Width Space"), (0x200C, "Zero Width Non-Joiner"), (0x200D, "Zero Width Joiner"), (0x25CC, "Dotted Circle")]
 
-/-- The tags of its script and languages, and their names. (`script-sinhala#appendix-writing-system-and-language-tags`) -/
+/-- The tags of its script and languages, and their names. (`script-sinhala#appendix-writing-system-and-language-tags/10`) -/
 def languages : List (String × String × String) :=
   [("sinh", "dflt", "default script handling"), ("sinh", "SNH ", "Sinhala"), ("sinh", "PAL ", "Pali"), ("sinh", "SAN ", "Sanskrit")]
 
@@ -637,20 +637,20 @@ end Sinhala
 
 namespace Standard
 
-/-- The stages in which features are applied, each with its features in their order. (`script-standard#shaping-features`) -/
+/-- The stages in which features are applied, each with its features in their order. (`script-standard#shaping-features/1,2,3,4,5`) -/
 def substitution : List (String × List String) :=
   [("Language forms", ["ccmp"]), ("Typographical forms", ["liga", "clig"])]
 
-/-- The stages in which features are applied, each with its features in their order. (`script-standard#positioning-features`) -/
+/-- The stages in which features are applied, each with its features in their order. (`script-standard#positioning-features/1,2,3,4,5,6`) -/
 def positioning : List (String × List String) :=
   [("Kerning", ["kern"]), ("Mark to base", ["mark"]), ("Mark to Mark", ["mkmk"])]
 
-/-- The features in the order in which they are applied. (`script-standard#features`) -/
+/-- The features in the order in which they are applied. (`script-standard#features/10`) -/
 def features : List ScriptFeature :=
   [⟨"ccmp", false, .optional⟩, ⟨"liga", false, .optional⟩, ⟨"clig", false, .optional⟩, ⟨"dist", true, .required⟩,
   ⟨"kern", true, .optional⟩, ⟨"mark", true, .required⟩, ⟨"mkmk", true, .required⟩]
 
-/-- The tags of its script and languages, and their names. (`script-standard#appendix-writing-system-tags`) -/
+/-- The tags of its script and languages, and their names. (`script-standard#appendix-writing-system-tags/10`) -/
 def languages : List (String × String × String) :=
   [("latn", "dflt", "default script handling"), ("latn", "DAN ", "Danish"), ("latn", "NLD ", "Dutch"), ("latn", "ENG ", "English"),
   ("latn", "FOS ", "Faroese"), ("latn", "FIN ", "Finnish"), ("latn", "FLE ", "Flemish"), ("latn", "DEU ", "German"),
@@ -671,16 +671,16 @@ end Standard
 
 namespace Syriac
 
-/-- The stages in which features are applied, each with its features in their order. (`script-syriac#shaping-features`) -/
+/-- The stages in which features are applied, each with its features in their order. (`script-syriac#shaping-features/1,2,3,4,5,6,7,8,9,10,11,12,13,14,15`) -/
 def substitution : List (String × List String) :=
   [("Language forms", ["ccmp", "isol", "fina", "fin2", "fin3", "medi", "med2", "init", "rlig", "calt"]),
   ("Typographical forms", ["liga", "dlig"])]
 
-/-- The stages in which features are applied, each with its features in their order. (`script-syriac#positioning-features`) -/
+/-- The stages in which features are applied, each with its features in their order. (`script-syriac#positioning-features/1,2,3,4,5,6`) -/
 def positioning : List (String × List String) :=
   [("Kerning", ["kern"]), ("Mark to base", ["mark"]), ("Mark to mark", ["mkmk"])]
 
-/-- The classes of its characters. (`script-syriac#invalid-combining-marks`) -/
+/-- The classes of its characters. (`script-syriac#invalid-combining-marks/17`) -/
 def classes : NamedClasses :=
   [("DIAC1", [(0x0730, 0x0730), (0x0733, 0x0733), (0x0736, 0x0736), (0x073A, 0x073A), (0x073D, 0x073D)]),
   ("DIAC2", [(0x0731, 0x0731), (0x0734, 0x0734), (0x0737, 0x0737), (0x073B, 0x073B), (0x073E, 0x073E)]),
@@ -691,14 +691,14 @@ def classes : NamedClasses :=
   ("DIAC11", [(0x0304, 0x0304)]), ("DIAC12", [(0x0307, 0x0307)]), ("DIAC13", [(0x0323, 0x0323)]), ("DIAC14", [(0x0743, 0x0743)]),
   ("DIAC15", [(0x0744, 0x0744)]), ("DIAC16", [(0x0745, 0x0745)]), ("DIAC17", [(0x0746, 0x0746)])]
 
-/-- The features in the order in which they are applied. (`script-syriac#features`) -/
+/-- The features in the order in which they are applied. (`script-syriac#features/7`) -/
 def features : List ScriptFeature :=
   [⟨"stch", false, .required⟩, ⟨"ccmp", false, .optional⟩, ⟨"isol", false, .optional⟩, ⟨"fina", false, .required⟩,
   ⟨"fin2", false, .required⟩, ⟨"fin3", false, .required⟩, ⟨"medi", false, .required⟩, ⟨"med2", false, .required⟩,
   ⟨"init", false, .required⟩, ⟨"rlig", false, .required⟩, ⟨"calt", false, .optional⟩, ⟨"liga", false, .optional⟩,
   ⟨"dlig", false, .optional⟩, ⟨"kern", true, .optional⟩, ⟨"mark", true, .optional⟩, ⟨"mkmk", true, .optional⟩]
 
-/-- The tags of its script and languages, and their names. (`script-syriac#appendix-a-writing-system-tags`) -/
+/-- The tags of its script and languages, and their names. (`script-syriac#appendix-a-writing-system-tags/9`) -/
 def languages : List (String × String × String) :=
   [("syrc", "dflt", "default script handling"), ("syrc", "SYR ", "Syriac")]
 
@@ -706,30 +706,30 @@ end Syriac
 
 namespace Tamil
 
-/-- Where characters are put in a syllable. (`script-tamil#character-reordering-classes-for-tamil`) -/
+/-- Where characters are put in a syllable. (`script-tamil#character-reordering-classes-for-tamil/1`) -/
 def reordered : List Reordered :=
   [⟨.AfterPostscript, [(0x0BB0, 0x0BB0)], true⟩, ⟨.BeforeMain, [(0x0BC6, 0x0BC8)], false⟩,
   ⟨.AfterSubscript, [(0x0BC0, 0x0BC0)], false⟩, ⟨.AfterPostscript, [(0x0BBF, 0x0BBF)], false⟩,
   ⟨.AfterPostscript, [(0x0BC1, 0x0BC1), (0x0BC2, 0x0BC2)], false⟩,
   ⟨.AfterPostscript, [(0x0BBE, 0x0BBE), (0x0BD7, 0x0BD7)], false⟩]
 
-/-- The stages in which features are applied, each with its features in their order. (`script-tamil#shaping-features`) -/
+/-- The stages in which features are applied, each with its features in their order. (`script-tamil#shaping-features/1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16`) -/
 def substitution : List (String × List String) :=
   [("Localized forms", ["locl"]), ("Basic Shaping forms", ["nukt", "akhn", "rphf", "pref", "half"]),
   ("Presentation forms", ["pres", "abvs", "blws", "psts", "haln", "calt"])]
 
-/-- The stages in which features are applied, each with its features in their order. (`script-tamil#positioning-features`) -/
+/-- The stages in which features are applied, each with its features in their order. (`script-tamil#positioning-features/1,2,3,4,5,6,7,8,9,10`) -/
 def positioning : List (String × List String) :=
   [("Kerning", ["kern", "dist"]), ("Above-base marks", ["abvm"]), ("Below-base marks", ["blwm"])]
 
-/-- The features in the order in which they are applied. (`script-tamil#features`) -/
+/-- The features in the order in which they are applied. (`script-tamil#features/10`) -/
 def features : List ScriptFeature :=
   [⟨"locl", false, .required⟩, ⟨"nukt", false, .required⟩, ⟨"akhn", false, .required⟩, ⟨"rphf", false, .required⟩,
   ⟨"pref", false, .required⟩, ⟨"half", false, .required⟩, ⟨"pres", false, .required⟩, ⟨"abvs", false, .required⟩,
   ⟨"blws", false, .required⟩, ⟨"psts", false, .required⟩, ⟨"haln", false, .required⟩, ⟨"calt", false, .on⟩,
   ⟨"kern", true, .required⟩, ⟨"dist", true, .required⟩, ⟨"abvm", true, .required⟩, ⟨"blwm", true, .required⟩]
 
-/-- The tags of its script and languages, and their names. (`script-tamil#appendix-a-writing-system-tags`) -/
+/-- The tags of its script and languages, and their names. (`script-tamil#appendix-a-writing-system-tags/10`) -/
 def languages : List (String × String × String) :=
   [("tml2", "dflt", "default script handling"), ("tml2", "TAM ", "Tamil")]
 
@@ -737,23 +737,23 @@ end Tamil
 
 namespace Telugu
 
-/-- Where characters are put in a syllable. (`script-telugu#character-reordering-classes-for-telugu`) -/
+/-- Where characters are put in a syllable. (`script-telugu#character-reordering-classes-for-telugu/1`) -/
 def reordered : List Reordered :=
   [⟨.AfterPostscript, [(0x0C30, 0x0C30)], true⟩, ⟨.BeforeSubscript, [(0x0C3E, 0x0C3E)], false⟩,
   ⟨.BeforeSubscript, [(0x0C3F, 0x0C3F), (0x0C40, 0x0C40), (0x0C46, 0x0C46), (0x0C47, 0x0C47), (0x0C4A, 0x0C4C), (0x0C55, 0x0C55)], false⟩,
   ⟨.BeforeSubscript, [(0x0C56, 0x0C56)], false⟩, ⟨.BeforeSubscript, [(0x0C41, 0x0C41), (0x0C42, 0x0C42)], false⟩,
   ⟨.AfterSubscript, [(0x0C43, 0x0C43), (0x0C44, 0x0C44)], false⟩]
 
-/-- The stages in which features are applied, each with its features in their order. (`script-telugu#shaping-features`) -/
+/-- The stages in which features are applied, each with its features in their order. (`script-telugu#shaping-features/1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20`) -/
 def substitution : List (String × List String) :=
   [("Localized forms", ["locl"]), ("Basic Shaping forms", ["nukt", "akhn", "rphf", "pref", "blwf", "half", "pstf", "cjct"]),
   ("Presentation forms", ["pres", "abvs", "blws", "psts", "haln", "calt"])]
 
-/-- The stages in which features are applied, each with its features in their order. (`script-telugu#positioning-features`) -/
+/-- The stages in which features are applied, each with its features in their order. (`script-telugu#positioning-features/1,2,3,4,5,6,7,8,9,10`) -/
 def positioning : List (String × List String) :=
   [("Kerning", ["kern", "dist"]), ("Above-base marks", ["abvm"]), ("Below-base marks", ["blwm"])]
 
-/-- The features in the order in which they are applied. (`script-telugu#features`) -/
+/-- The features in the order in which they are applied. (`script-telugu#features/10`) -/
 def features : List ScriptFeature :=
   [⟨"locl", false, .required⟩, ⟨"nukt", false, .required⟩, ⟨"akhn", false, .required⟩, ⟨"rphf", false, .required⟩,
   ⟨"pref", false, .required⟩, ⟨"blwf", false, .required⟩, ⟨"half", false, .required⟩, ⟨"pstf", false, .required⟩,
@@ -761,7 +761,7 @@ def features : List ScriptFeature :=
   ⟨"psts", false, .required⟩, ⟨"haln", false, .required⟩, ⟨"calt", false, .on⟩, ⟨"kern", true, .required⟩,
   ⟨"dist", true, .required⟩, ⟨"abvm", true, .required⟩, ⟨"blwm", true, .required⟩]
 
-/-- The tags of its script and languages, and their names. (`script-telugu#appendix-a-writing-system-tags`) -/
+/-- The tags of its script and languages, and their names. (`script-telugu#appendix-a-writing-system-tags/9`) -/
 def languages : List (String × String × String) :=
   [("telu", "dflt", "default script handling"), ("telu", "TEL ", "Telugu")]
 
@@ -769,15 +769,15 @@ end Telugu
 
 namespace Thaana
 
-/-- The stages in which features are applied, each with its features in their order. (`script-thaana#positioning-features`) -/
+/-- The stages in which features are applied, each with its features in their order. (`script-thaana#positioning-features/1,2,3,4`) -/
 def positioning : List (String × List String) :=
   [("Kerning", ["kern"]), ("Mark to base", ["mark"])]
 
-/-- The features in the order in which they are applied. (`script-thaana#features`) -/
+/-- The features in the order in which they are applied. (`script-thaana#features/7`) -/
 def features : List ScriptFeature :=
   [⟨"kern", true, .optional⟩, ⟨"mark", true, .required⟩]
 
-/-- The tags of its script and languages, and their names. (`script-thaana#appendix-a-writing-system-tags`) -/
+/-- The tags of its script and languages, and their names. (`script-thaana#appendix-a-writing-system-tags/9`) -/
 def languages : List (String × String × String) :=
   [("thaa", "dflt", "default script handling"), ("thaa", "DIV ", "Dhivehi")]
 
@@ -785,26 +785,26 @@ end Thaana
 
 namespace Thai
 
-/-- The stages in which features are applied, each with its features in their order. (`script-thai#shaping-features`) -/
+/-- The stages in which features are applied, each with its features in their order. (`script-thai#shaping-features/1,2`) -/
 def substitution : List (String × List String) :=
   [("Language forms", ["ccmp"])]
 
-/-- The stages in which features are applied, each with its features in their order. (`script-thai#positioning-features`) -/
+/-- The stages in which features are applied, each with its features in their order. (`script-thai#positioning-features/1,2,3,4,5,6`) -/
 def positioning : List (String × List String) :=
   [("Kerning", ["kern"]), ("Mark to base", ["mark"]), ("Mark to mark", ["mkmk"])]
 
-/-- The classes of its characters. (`script-thai#invalid-combining-marks`) -/
+/-- The classes of its characters. (`script-thai#invalid-combining-marks/17`) -/
 def classes : NamedClasses :=
   [("ABOVE1", [(0x0E31, 0x0E31), (0x0E34, 0x0E34), (0x0E35, 0x0E35), (0x0E36, 0x0E36), (0x0E37, 0x0E37)]),
   ("ABOVE2", [(0x0E47, 0x0E47), (0x0E4D, 0x0E4D)]), ("ABOVE3", [(0x0E48, 0x0E48), (0x0E49, 0x0E49), (0x0E4A, 0x0E4A), (0x0E4B, 0x0E4B)]),
   ("ABOVE4", [(0x0E4C, 0x0E4C), (0x0E4E, 0x0E4E)]), ("BELOW1", [(0x0E38, 0x0E38), (0x0E39, 0x0E39)]), ("BELOW2", [(0x0E3A, 0x0E3A)]),
   ("AM", [(0x0E33, 0x0E33)])]
 
-/-- The features in the order in which they are applied. (`script-thai#features`) -/
+/-- The features in the order in which they are applied. (`script-thai#features/7`) -/
 def features : List ScriptFeature :=
   [⟨"ccmp", false, .optional⟩, ⟨"kern", true, .optional⟩, ⟨"mark", true, .required⟩, ⟨"mkmk", true, .required⟩]
 
-/-- The tags of its script and languages, and their names. (`script-thai#appendix-a-writing-system-tags`) -/
+/-- The tags of its script and languages, and their names. (`script-thai#appendix-a-writing-system-tags/10`) -/
 def languages : List (String × String × String) :=
   [("thai", "dflt", "default script handling"), ("thai", "KUY ", "Kuy"), ("thai", "PAL ", "Pali"), ("thai", "SAN ", "Sanskrit"),
   ("thai", "THA ", "Thai")]
@@ -813,7 +813,7 @@ end Thai
 
 namespace Tibetan
 
-/-- The classes of its characters, each with the class inside of it. (`script-tibetan#character-classifications`) -/
+/-- The classes of its characters, each with the class inside of it. (`script-tibetan#character-classifications/2`) -/
 def classes : NamedClasses :=
   [("Letters (L) Head letters (Lh)", [(0x0F40, 0x0F6C), (0x0F88, 0x0F8C)]),
   ("Letters (L) Subjoined letters (Ls)", [(0x0F8D, 0x0F8F), (0x0F90, 0x0FBC)]),
@@ -828,21 +828,21 @@ def classes : NamedClasses :=
   ("ZWJ/ZWNJ (ZJ)", [(0x200C, 0x200C), (0x200D, 0x200D)]),
   ("Tibetan Other (O)", [(0x0F00, 0x0F0A), (0x0F0D, 0x0F17), (0x0F1A, 0x0F1F), (0x0F36, 0x0F36), (0x0F38, 0x0F38), (0x0F3A, 0x0F3B), (0x0FBE, 0x0FC5), (0x0FC7, 0x0FD1), (0x0FD3, 0x0FDA)])]
 
-/-- The stages in which features are applied, each with its features in their order. (`script-tibetan#shaping-features`) -/
+/-- The stages in which features are applied, each with its features in their order. (`script-tibetan#shaping-features/1,2,3,4,5,6,7,8`) -/
 def substitution : List (String × List String) :=
   [("Language forms", ["locl", "ccmp"]), ("Conjuncts and Typographical forms", ["abvs", "blws", "calt", "liga"])]
 
-/-- The stages in which features are applied, each with its features in their order. (`script-tibetan#positioning-features`) -/
+/-- The stages in which features are applied, each with its features in their order. (`script-tibetan#positioning-features/1,2,3,4,5`) -/
 def positioning : List (String × List String) :=
   [("Typographical positioning", ["kern", "abvm", "blwm", "mkmk"])]
 
-/-- The features in the order in which they are applied. (`script-tibetan#features`) -/
+/-- The features in the order in which they are applied. (`script-tibetan#features/7`) -/
 def features : List ScriptFeature :=
   [⟨"ccmp", false, .optional⟩, ⟨"abvs", false, .required⟩, ⟨"blws", false, .required⟩, ⟨"calt", false, .optional⟩,
   ⟨"liga", false, .optional⟩, ⟨"kern", true, .optional⟩, ⟨"abvm", true, .required⟩, ⟨"blwm", true, .required⟩,
   ⟨"mkmk", true, .optional⟩]
 
-/-- The tags of its script and languages, and their names. (`script-tibetan#appendix-writing-system-and-language-tags`) -/
+/-- The tags of its script and languages, and their names. (`script-tibetan#appendix-writing-system-and-language-tags/8`) -/
 def languages : List (String × String × String) :=
   [("tibt", "dflt", "default script handling"), ("tibt", "TIB ", "Tibetan"), ("tibt", "SAN ", "Sanskrit"), ("tibt", "TSJ ", "Tshangla"),
   ("tibt", "XKF ", "Khengkha"), ("tibt", "KJZ ", "Bumthangkha"), ("tibt", "BLT ", "Balti"), ("tibt", "DZN ", "Bhutanese")]
@@ -851,7 +851,7 @@ end Tibetan
 
 namespace Use
 
-/-- Classes by the properties of Unicode that they follow from: one of the conditions of a row holds. (`script-use#character-classification`) -/
+/-- Classes by the properties of Unicode that they follow from: one of the conditions of a row holds. (`script-use#character-classification/19`) -/
 def derivations : List (String × List Condition) :=
   [("B", [{ joining := ["C", "D", "L", "R"] }, { syllabic := ["Number"] }, { syllabic := ["Avagraha"], category := ["Lo"] }, { syllabic := ["Bindu"], category := ["Lo"] }, { syllabic := ["Consonant"] }, { syllabic := ["Consonant_Final"], category := ["Lo"] }, { syllabic := ["Consonant_Head_Letter"] }, { syllabic := ["Consonant_Medial"], category := ["Lo"] }, { syllabic := ["Consonant_Subjoined"], category := ["Lo"] }, { syllabic := ["Tone_Letter"] }, { syllabic := ["Vowel"], category := ["Lo"] }, { syllabic := ["Vowel_Independent"] }, { syllabic := ["Vowel_Dependent"], category := ["Lo"] }]),
   ("CGJ", [{ characters := [(0x034F, 0x034F)] }]),
@@ -876,7 +876,7 @@ def derivations : List (String × List Condition) :=
   ("VS", [{ characters := [(0xFE00, 0xFE0F)] }]), ("WJ", [{ characters := [(0x2060, 0x2060)] }]), ("ZWJ", [{ syllabic := ["Joiner"] }]),
   ("ZWNJ", [{ syllabic := ["Non_Joiner"] }])]
 
-/-- Classes by the properties of Unicode that they follow from: one of the conditions of a row holds. (`script-use#character-classification`) -/
+/-- Classes by the properties of Unicode that they follow from: one of the conditions of a row holds. (`script-use#character-classification/30`) -/
 def positions : List (String × List Condition) :=
   [("CMAbv", [{ positional := ["Top"] }]), ("CMBlw", [{ positional := ["Bottom"] }]), ("FAbv", [{ positional := ["Top"] }]),
   ("FBlw", [{ positional := ["Bottom"] }]), ("FPst", [{ positional := ["Right"] }]), ("MAbv", [{ positional := ["Top"] }]),
@@ -890,14 +890,14 @@ def positions : List (String × List Condition) :=
   ("VMBlw", [{ positional := ["Bottom"] }, { positional := ["Overstruck"] }]), ("VMPre", [{ positional := ["Left"] }]),
   ("VMPst", [{ positional := ["Right"] }])]
 
-/-- Characters that a font is to have. (`script-use#recommended-glyphs`) -/
+/-- Characters that a font is to have. (`script-use#recommended-glyphs/2`) -/
 def recommended : List (Nat × String) :=
   [(0x200B, "Zero Width Space"), (0x200C, "Zero Width Non-Joiner"), (0x200D, "Zero Width Joiner"), (0x25CC, "Dotted Circle"),
   (0x00A0, "No-break space"), (0x00D7, "Multiplication sign"), (0x2012, "Figure dash"), (0x2013, "En dash"), (0x2014, "Em dash"),
   (0x2015, "Horizontal bar"), (0x2022, "Bullet"), (0x25FB, "White medium square"), (0x25FC, "Black medium square"),
   (0x25FD, "White medium small square"), (0x25FE, "Black medium small square")]
 
-/-- The tags of its script and languages, and their names. (`script-use#writing-system-and-language-tags`) -/
+/-- The tags of its script and languages, and their names. (`script-use#writing-system-and-language-tags/10`) -/
 def languages : List (String × String × String) :=
   [("adlm", "", "ADLaM"), ("ahom", "", "Ahom"), ("bali", "", "Balinese"), ("batk", "", "Batak"), ("berf", "", "Beria Erfe"),
   ("bhks", "", "Bhaiksuki"), ("brah", "", "Brahmi"), ("bugi", "", "Buginese"), ("buhd", "", "Buhid"), ("cakm", "", "Chakma"),

@@ -9,7 +9,7 @@ What masks and other numbers stand for, from the pages of OpenType.
 
 namespace Fonts
 
-/-- The tables that every font needs (`otff#required-tables:1`). `Font.missingTables` has those that one does not have. -/
+/-- The tables that every font needs (`otff#required-tables/1`). `Font.missingTables` has those that one does not have. -/
 table_of RequiredTables in "otff" "Required Tables" where
   cmap "Character to glyph mapping" := tag "cmap"
   head "Font header" := tag "head"
@@ -29,7 +29,7 @@ table_of TrueTypeTables in "otff" "Tables Related to TrueType Outlines" where
   prep "Control Value Program (optional table)" := tag "prep"
   gasp "Grid-fitting/Scan-conversion (optional table)" := tag "gasp"
 
-/-- What fonts with CFF outlines can have. A font for vertical text is better with `VORG` (`otff#tables-related-to-cff-outlines:1`). -/
+/-- What fonts with CFF outlines can have. A font for vertical text is better with `VORG` (`otff#tables-related-to-cff-outlines/2`). -/
 table_of CffTables in "otff" "Tables Related to CFF Outlines" where
   CFF "Compact Font Format 1.0" := tag "CFF "
   CFF2 "Compact Font Format 2.0" := tag "CFF2"
@@ -57,7 +57,7 @@ table_of LayoutTables in "otff" "Advanced Typographic Tables" where
   JSTF "Justification data" := tag "JSTF"
   MATH "Math layout data" := tag "MATH"
 
-/-- What fonts with variations can have. Which of these they need is in the overview (`otff#tables-used-for-opentype-font-variations:1`). -/
+/-- What fonts with variations can have. Which of these they need is in the overview (`otff#tables-used-for-opentype-font-variations/2`). -/
 table_of VariationTables in "otff" "Tables used for OpenType Font Variations" where
   avar "Axis variations" := tag "avar"
   cvar "CVT variations (TrueType outlines only)" := tag "cvar"
@@ -77,7 +77,7 @@ table_of ColorTables in "otff" "Tables Related to Color Fonts" where
   sbix "Standard bitmap graphics" := tag "sbix"
   SVG "The SVG (Scalable Vector Graphics) table" := tag "SVG "
 
-/-- The rest. A font with variations needs `STAT` (`otff#other-opentype-tables:1`). -/
+/-- The rest. A font with variations needs `STAT` (`otff#other-opentype-tables/1`). -/
 table_of OtherTables in "otff" "Other OpenType Tables" where
   DSIG "Digital signature" := tag "DSIG"
   hdmx "Horizontal device metrics" := tag "hdmx"
@@ -121,8 +121,8 @@ table_of WidthClass in "os2" "usWidthClass" where
 
 /-- How a font can be put into a document (`fsType`), which binds whoever puts it there and nothing here. The first four bits are one
 number: 0 for no restriction, 2 for a font that only its owner can let somebody embed, 4 for documents that can be read and printed only, 8
-for documents that can be changed (`os2/fsType:1,2,3`). Bit 8 is against taking only a part of the font, and the reserved bits are 0
-(`os2/fsType:4,5`). -/
+for documents that can be changed (`os2/fsType/1,5,7`). Bit 8 is against taking only a part of the font, and the reserved bits are 0
+(`os2/fsType/11,12`). -/
 table_of EmbeddingType in "os2" "fsType" where
   usagePermissions "Usage permissions" := 0x000F
   reservedMustBeZero₁ "Reserved, must be zero" := 0x00F0
@@ -131,7 +131,7 @@ table_of EmbeddingType in "os2" "fsType" where
   reservedMustBeZero₂ "Reserved, must be zero" := 0xFC00
 
 /-- What the bits of `fsSelection` are. With USE_TYPO_METRICS the lines of the font are as far apart as its `sTypo` metrics say
-(`os2/fsSelection:1`). -/
+(`os2/fsSelection/8`). -/
 table_of SelectionBit in "os2" "fsSelection" where
   ITALIC := 0
   UNDERSCORE := 1
@@ -316,7 +316,7 @@ end Fonts
 
 namespace Fonts
 
-/-- What a user interface does with an axis: it does not show a hidden one (`fvar/VariationAxisRecord (values):1`). -/
+/-- What a user interface does with an axis: it does not show a hidden one (`fvar/VariationAxisRecord (values)/1`). -/
 table_of AxisFlag in "fvar" "VariationAxisRecord" where
   HIDDEN_AXIS := 0x0001
   reserved "Reserved" := 0xFFFE
@@ -347,7 +347,7 @@ table_of TupleVariationCount in "otvarcommonformats" "Tuple Variation Store Head
   COUNT_MASK := 0x0FFF
 
 /-- Where a region is described, and its points. `cvar` has no tuples that are shared, so EMBEDDED_PEAK_TUPLE is always set there
-(`otvarcommonformats/tupleIndex format:1`). -/
+(`otvarcommonformats/tupleIndex format/3`). -/
 table_of TupleIndex in "otvarcommonformats" "tupleIndex format" where
   EMBEDDED_PEAK_TUPLE := 0x8000
   INTERMEDIATE_REGION := 0x4000
@@ -371,7 +371,7 @@ end Fonts
 namespace Fonts.TrueType
 
 /-- What a simple glyph says of each of its points. OVERLAP_SIMPLE is about all of the glyph, and only the flag of its first point has it
-(`glyf/Simple Glyph flags:2`). Contours can overlap without it (`glyf/Simple Glyph flags:1`). -/
+(`glyf/Simple Glyph flags/23`). Contours can overlap without it (`glyf/Simple Glyph flags/22`). -/
 table_of PointFlag in "glyf" "Simple Glyph flags" where
   ON_CURVE_POINT := 0x01
   X_SHORT_VECTOR := 0x02
@@ -384,7 +384,7 @@ table_of PointFlag in "glyf" "Simple Glyph flags" where
   reserved "Reserved" := 0x80
 
 /-- What a composite glyph says of each of its parts. OVERLAP_COMPOUND is about all of the glyph, and only its first component has it
-(`glyf/Component Glyph flags:2`). Components can overlap without it (`glyf/Component Glyph flags:1`). -/
+(`glyf/Component Glyph flags/15`). Components can overlap without it (`glyf/Component Glyph flags/14`). -/
 table_of ComponentFlag in "glyf" "Component Glyph flags" where
   ARG_1_AND_2_ARE_WORDS := 0x0001
   ARGS_ARE_XY_VALUES := 0x0002
@@ -546,7 +546,7 @@ end Fonts.Gpos
 namespace Fonts.Kern
 
 /-- What the bits of `KernSubtableHeader.coverage` are. With the last one a value takes the place of the sum so far (`kern/table
-(values):1`). -/
+(values)/10`). -/
 table_of CoverageBit in "kern" "" where
   horizontal := 0
   minimum := 1
@@ -648,21 +648,21 @@ namespace Fonts.Name
 table_of NameID in "name" "Name IDs" where
   copyrightNotice "Copyright notice" := 0
   /-- At most four fonts have it in common: the regular, the italic, the bold and the bold italic one, as bits 0 and 5 of `fsSelection` say
-  too (`name/Name IDs:1,2,3`). In a larger family the other fonts have a name of their own here, and all of them have 16 and 17 for the
-  whole family (`name/Name IDs:4,5,6`). -/
+  too (`name/Name IDs/2,3,5`). In a larger family the other fonts have a name of their own here, and all of them have 16 and 17 for the
+  whole family (`name/Name IDs/6,11,13`). -/
   fontFamilyName "Font Family name" := 1
-  /-- Which of the four it is, and nothing else (`name/Name IDs:7,8`): what else a font of a larger family is, 17 says beside the 16 that
-  they share (`name/Name IDs:9`). A font of its own that is neither bold nor italic is "Regular" in English (`name/Name IDs:10`). -/
+  /-- Which of the four it is, and nothing else (`name/Name IDs/16,18`): what else a font of a larger family is, 17 says beside the 16 that
+  they share (`name/Name IDs/22`). A font of its own that is neither bold nor italic is "Regular" in English (`name/Name IDs/23`). -/
   fontSubfamilyName "Font Subfamily name" := 2
   uniqueFontIdentifier "Unique font identifier" := 3
-  /-- A font whose subfamily is "Regular" only by the rule of four has 16 and 17, and this name is made of those (`name/Name IDs:11`). -/
+  /-- A font whose subfamily is "Regular" only by the rule of four has 16 and 17, and this name is made of those (`name/Name IDs/31`). -/
   fullName "Full font name that reflects all family and relevant subfamily descriptors" := 4
   /-- It begins with the word "Version" in any letters, a space, and two numbers below 65,535 with a full stop between them (`name/Name
-  IDs:12,13`). -/
+  IDs/32,33`). -/
   versionString "Version string" := 5
-  /-- At most 63 characters of ASCII from 33 to 126, without brackets of any of the four kinds, `/` and `%` (`name/Name IDs:14`). -/
+  /-- At most 63 characters of ASCII from 33 to 126, without brackets of any of the four kinds, `/` and `%` (`name/Name IDs/40`). -/
   postScriptNameForTheFont "PostScript name for the font" := 6
-  /-- What it says is for lawyers (`name/Name IDs:15`). -/
+  /-- What it says is for lawyers (`name/Name IDs/45`). -/
   trademark "Trademark" := 7
   manufacturerName "Manufacturer Name" := 8
   designer "Designer" := 9
@@ -673,19 +673,19 @@ table_of NameID in "name" "Name IDs" where
   licenseInfoURL "License Info URL" := 14
   reserved "Reserved" := 15
   typographicFamilyName "Typographic Family name" := 16
-  /-- No two fonts of a family have the same (`name/Name IDs:16`). -/
+  /-- No two fonts of a family have the same (`name/Name IDs/66`). -/
   typographicSubfamilyName "Typographic Subfamily name" := 17
   compatibleFull "Compatible Full (Macintosh only)" := 18
   sampleText "Sample text" := 19
-  /-- The characters that the name for PostScript can have, and any number of them (`name/Name IDs:17`). -/
+  /-- The characters that the name for PostScript can have, and any number of them (`name/Name IDs/78`). -/
   postScriptCIDFindfontName "PostScript CID findfont name" := 20
-  /-- Only where bit 8 of `fsSelection` is not set, for that bit says that 16 does already (`name/Name IDs:18,19`). -/
+  /-- Only where bit 8 of `fsSelection` is not set, for that bit says that 16 does already (`name/Name IDs/83,84`). -/
   wwsFamilyName "WWS Family Name" := 21
-  /-- Like 21, only without bit 8 of `fsSelection` (`name/Name IDs:20`). -/
+  /-- Like 21, only without bit 8 of `fsSelection` (`name/Name IDs/90`). -/
   wwsSubfamilyName "WWS Subfamily Name" := 22
   lightBackgroundPalette "Light Background Palette" := 23
   darkBackgroundPalette "Dark Background Palette" := 24
-  /-- It is the same in every language (`name/Name IDs:21`). -/
+  /-- It is the same in every language (`name/Name IDs/101`). -/
   variationsPostScriptNamePrefix "Variations PostScript Name Prefix" := 25
 
 end Fonts.Name
@@ -706,7 +706,7 @@ table_of CharacterSet0 in "vdmx" "Character Set Values, Version 0" where
   windowsANSISubset "Windows ANSI subset; the VDMX group was computed using only the glyphs required to complete the Windows ANSI character set" := 1
 
 /-- The same in version 1. 0 is for groups that were added to a font which had those of the Windows characters alone (`vdmx/Character Set
-Values, Version 1:1`). -/
+Values, Version 1/3`). -/
 table_of CharacterSet1 in "vdmx" "Character Set Values, Version 1" where
   noSubsetTheVDMXGroupAppliesToAllGlyphsInTheFont₁ "No subset; the VDMX group applies to all glyphs in the font" := 0
   noSubsetTheVDMXGroupAppliesToAllGlyphsInTheFont₂ "No subset; the VDMX group applies to all glyphs in the font" := 1
@@ -715,13 +715,13 @@ end Fonts.Hints
 
 namespace Fonts.Colr
 
-/-- What is left and right of a color line. Any other number stands for EXTEND_PAD (`colr#color-references-colorstop-and-colorline:4`). -/
+/-- What is left and right of a color line. Any other number stands for EXTEND_PAD (`colr#color-references-colorstop-and-colorline/31`). -/
 table_of Extend in "colr" "Extend enumeration" where
   EXTEND_PAD := 0
   EXTEND_REPEAT := 1
   EXTEND_REFLECT := 2
 
-/-- How two paints are put together, as W3C's Compositing and Blending Level 1 defines it (`colr#format-32-paintcomposite:1`). -/
+/-- How two paints are put together, as W3C's Compositing and Blending Level 1 defines it (`colr#format-32-paintcomposite/5`). -/
 table_of CompositeMode in "colr" "CompositeMode enumeration" where
   COMPOSITE_CLEAR := 0
   COMPOSITE_SRC := 1

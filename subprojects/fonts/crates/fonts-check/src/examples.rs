@@ -17,7 +17,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use fonts_pages::structures;
-use fonts_pages::{PLACES, Page, Table, pages, version, words};
+use fonts_pages::{Page, pages, version, with_bytes, words};
 
 /// Structures that the examples call otherwise than the captions of their tables do, with the page and the caption.
 const TITLES: &[(&str, &str, &str)] = &[
@@ -316,17 +316,6 @@ impl Suite for Examples {
         let why = "its DICTs and charstrings are not compared with its rows yet; Fonts.Cff.Test draws it";
         Ok(vec![(format!("{version}/cff2/Example-CFF2-table"), Cause::left_out(why, None))])
     }
-}
-
-/// The tables of a page that have the bytes of an example, by their numbers.
-pub fn with_bytes(page: &Page) -> Vec<usize> {
-    let is_one = |table: &Table| {
-        table
-            .columns
-            .first()
-            .is_some_and(|column| column.eq_ignore_ascii_case("Hex Data") || column == PLACES)
-    };
-    (0..page.tables.len()).filter(|at| is_one(&page.tables[*at])).collect()
 }
 
 /// Whether the examples of a page are cases: all but that of `CFF2`, whose DICTs and charstrings are no structures. A test in the kernel

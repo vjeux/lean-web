@@ -113,8 +113,8 @@ def across : List (Rat × Rat) := [(50, 50), (300, 50), (550, 50), (700, 50)]
 
 /-! ## Colors and palettes -/
 
-/-- spec 064 FR5: the colors of a palette (`cpal#palette-entries-and-color-records`), the color of the text for 0xFFFF (`colr#colors-and-solid-color-fills:1`), and an alpha of the paint
-that is multiplied into the entry's and cut to 0 and 1 (`colr#color-references-colorstop-and-colorline:1`). A quarter of red is 64 of 255 with alpha. -/
+/-- spec 064 FR5: the colors of a palette (`cpal#palette-entries-and-color-records`), the color of the text for 0xFFFF (`colr#colors-and-solid-color-fills/3`), and an alpha of the paint
+that is multiplied into the entry's and cut to 0 and 1 (`colr#color-references-colorstop-and-colorline/7`). A quarter of red is 64 of 255 with alpha. -/
 def colors_of_palettes : Bool :=
   let of (paint : P) (palette : Nat := 0) (foreground : Color := { alpha := 1 }) := paintedAt (font (colr [(1, paint)]) [colors, colors.reverse]) 1 [(50, 50)] palette foreground
   of (filled 0) = some (some [red]) && of (filled 0) 1 = some (some [[128, 0, 0, 128]]) && of (filled 1) = some (some [green]) && of (filled 0x5) = some (some [[128, 0, 0, 128]]) &&
@@ -125,7 +125,7 @@ def colors_of_palettes : Bool :=
 
 #guard colors_of_palettes
 
-/-- spec 064 FR5: the color of the text with an alpha of the paint, which is cut to 0 and 1 (`colr#color-references-colorstop-and-colorline:1`): each of its parts by itself. Black is the color
+/-- spec 064 FR5: the color of the text with an alpha of the paint, which is cut to 0 and 1 (`colr#color-references-colorstop-and-colorline/7`): each of its parts by itself. Black is the color
 of the text where nobody says one. -/
 def colors_of_the_text : Bool :=
   let of (alpha : Rat) := ({ foreground := ⟨4 / 5, 2 / 5, 1 / 5, 1⟩ } : Palette).color? 0xFFFF alpha
@@ -140,7 +140,7 @@ def tables_without_palettes : Bool :=
 #guard tables_without_palettes
 
 /-- spec 064 FR5: the layers of version 0, the first at the bottom (`colr#baseglyph-and-layer-records`, `colr#layering`): a red square, and over it the green one moved to the right. One whose
-glyph or color the font has not is nothing. Where a glyph has both, version 1 counts (`colr#mixing-version-0-and-version-1-formats:2,3`). -/
+glyph or color the font has not is nothing. Where a glyph has both, version 1 counts (`colr#mixing-version-0-and-version-1-formats/7,8`). -/
 def layers_of_version_0 : Bool :=
   let of (layers : List (Nat × Nat)) (glyphs : List (Nat × P) := []) := paintedAt (font (colr glyphs (old := [(1, layers)]))) 1 across
   of [(0, 0), (2, 1)] = some (some [red, green, green, clear]) && of [(2, 1), (0, 0)] = some (some [red, red, green, clear]) && of [(0, 0xFFFF)] = some (some [[0, 0, 0, 255], [0, 0, 0, 255], clear, clear]) &&
@@ -156,7 +156,7 @@ def g : Color := ⟨0, 1, 0, 1⟩
 def b : Color := ⟨0, 0, 1, 1⟩
 
 /-- spec 064 FR5: the color of a line at a number (`colr#color-lines`), by the page's own example of two stops at 0.2 and 1.5: between them the colors are mixed, below and above them
-the extend mode says (`colr#color-lines:1,2`). Repeat goes on with the first color after the last stop, and reflect back from it. -/
+the extend mode says (`colr#color-lines/17,18`). Repeat goes on with the first color after the last stop, and reflect back from it. -/
 def colors_of_lines : Bool :=
   let line (extend_ : Nat) : Line := { extend_, stops := [(3 / 2, b), (1 / 5, r)] }
   let at_ (extend_ : Nat) (t : Rat) : Color := (line extend_).color t
@@ -169,13 +169,13 @@ def colors_of_lines : Bool :=
   at_ Extend.EXTEND_REFLECT (3 / 2 + 1 / 10) = at_ Extend.EXTEND_PAD (3 / 2 - 1 / 10) && at_ Extend.EXTEND_REFLECT (14 / 5) = r && at_ Extend.EXTEND_REFLECT (3 / 2 + 13 / 10 + 1 / 10) = at_ Extend.EXTEND_PAD (1 / 5 + 1 / 10) &&
   at_ Extend.EXTEND_REFLECT (3 / 2 + 26 / 10 + 1 / 10) = at_ Extend.EXTEND_PAD (3 / 2 - 1 / 10) &&
   at_ Extend.EXTEND_REFLECT (1 / 5 - 1 / 10) = at_ Extend.EXTEND_PAD (1 / 5 + 1 / 10) && at_ Extend.EXTEND_REFLECT (1 / 5 - 13 / 10 - 1 / 10) = at_ Extend.EXTEND_PAD (3 / 2 - 1 / 10) &&
-  -- an extend mode that nobody knows is pad (`colr#color-references-colorstop-and-colorline:4`)
+  -- an extend mode that nobody knows is pad (`colr#color-references-colorstop-and-colorline/31`)
   [0, 2, 14 / 5].map (at_ 7) = [r, b, b]
 
 #guard colors_of_lines
 
-/-- spec 064 FR5: stops at one offset (`colr#color-lines:3,4,5`): below it the first one counts and at it and above the last one, and the others are ignored; with repeat or reflect a line whose
-stops all have one offset is no line (`colr#color-lines:6`). One stop is the color of the whole line, and without stops it is clear (`colr#color-lines`). -/
+/-- spec 064 FR5: stops at one offset (`colr#color-lines/25-27`): below it the first one counts and at it and above the last one, and the others are ignored; with repeat or reflect a line whose
+stops all have one offset is no line (`colr#color-lines/43`). One stop is the color of the whole line, and without stops it is clear (`colr#color-lines`). -/
 def stops_at_one_offset : Bool :=
   let l : Line := { stops := [(1 / 2, r), (1 / 2, g), (1 / 2, b), (1, g)] }
   [0, 1 / 2, 3 / 4].map l.color = [r, b, mix b g (1 / 2)] &&
@@ -188,7 +188,7 @@ def stops_at_one_offset : Bool :=
 /-! ## Gradients -/
 
 /-- spec 064 FR5: a linear gradient (`colr#linear-gradients`): the number of a point is where the line through it in the direction of p₀p₂ meets p₀p₁. Two points that are the same, or p₂ on
-the line p₀p₁, make no gradient (`colr#linear-gradients:1,2`). -/
+the line p₀p₁, make no gradient (`colr#linear-gradients/12,13`). -/
 def linear_gradients : Bool :=
   let at_ (p₂ p : Point) := linear? ⟨0, 0⟩ ⟨100, 0⟩ p₂ p
   at_ ⟨0, 100⟩ ⟨50, 77⟩ = some (1 / 2) && at_ ⟨0, 100⟩ ⟨200, -5⟩ = some 2 && at_ ⟨100, 100⟩ ⟨80, 30⟩ = some (1 / 2) && at_ ⟨-30, 60⟩ ⟨20, 40⟩ = some (2 / 5) &&
@@ -198,7 +198,7 @@ def linear_gradients : Bool :=
 
 #guard linear_gradients
 
-/-- spec 064 FR5: a radial gradient by the steps of the page (`colr#radial-gradients:1`): the greatest ω whose circle has a radius above 0 and goes through the point. Circles that are the
+/-- spec 064 FR5: a radial gradient by the steps of the page (`colr#radial-gradients/7`): the greatest ω whose circle has a radius above 0 and goes through the point. Circles that are the
 same, and two of radius 0, paint nothing; a circle inside of the other paints everything; circles of one radius paint a strip; radii below 0 are no matter, but for one radius of both,
 which paints nothing then. -/
 def radial_gradients : Bool :=
@@ -216,7 +216,7 @@ def radial_gradients : Bool :=
 #guard radial_gradients
 
 /-- spec 064 FR5: a sweep gradient (`colr#sweep-gradients`) by the page's own examples: from 110° to 230° a point at 90° is below the line and one at 180° at 7/12 of it; from 210° to 110°
-the line goes the other way round. Angles are in half turns here. With repeat or reflect, equal angles paint nothing (`colr#sweep-gradients:1`); with pad the first color is below them and
+the line goes the other way round. Angles are in half turns here. With repeat or reflect, equal angles paint nothing (`colr#sweep-gradients/18`); with pad the first color is below them and
 the last one from them on. -/
 def sweep_gradients : Bool :=
   let at_ (start stop : Rat) (extend_ : Nat) (p : Point) : String := match sweep? ⟨0, 0⟩ start stop extend_ p with
@@ -233,7 +233,7 @@ def sweep_gradients : Bool :=
 
 #guard sweep_gradients
 
-/-- spec 064 FR5: gradients in fonts, each on the square: a line of the font in the order of its offsets (`colr#color-references-colorstop-and-colorline:2`), an ill-formed one that paints
+/-- spec 064 FR5: gradients in fonts, each on the square: a line of the font in the order of its offsets (`colr#color-references-colorstop-and-colorline/23`), an ill-formed one that paints
 nothing in each of the three kinds, and a stop with an entry that the palette has not, which makes the gradient nothing. -/
 def gradients_in_fonts : Bool :=
   let redToBlue := line 0 [(0x4000, 2, 0x4000), (0, 0, 0x4000)]
@@ -248,7 +248,7 @@ def gradients_in_fonts : Bool :=
 /-! ## Transforms, composites and bounds -/
 
 /-- spec 064 FR5: transforms (`colr#transformations`): the square moved 200 to the right, and turned by 90° around the origin, which a rotation says in half turns
-(`colr#formats-24-to-27-paintrotate-paintvarrotate-paintrotatearoundcenter-paintvarrotatearoundcenter`), and a matrix that is the same turn (`colr#transformations:2`). -/
+(`colr#formats-24-to-27-paintrotate-paintvarrotate-paintrotatearoundcenter-paintvarrotatearoundcenter`), and a matrix that is the same turn (`colr#transformations/34`). -/
 def transforms : Bool :=
   let of (paint : P) (points : List (Rat × Rat)) := paintedAt (font (colr [(1, paint)])) 1 points
   of (.translate 200 0 (filled 0)) [(100, 50), (650, 50)] = some (some [clear, red]) && of (.rotate 0x2000 (filled 0)) [(-100, 100), (100, 100)] = some (some [red, clear]) &&
@@ -261,7 +261,7 @@ def transforms : Bool :=
 #guard transforms
 
 /-- spec 064 FR5: two paintings put together (`colr#format-32-paintcomposite`): the red square as the backdrop and the green one as the source. Source out punches the backdrop out where the
-source is, as the page's own figure shows with an "A"; a mode that nobody knows clears both (`colr#format-32-paintcomposite:2`); lighten takes each component's greater one. -/
+source is, as the page's own figure shows with an "A"; a mode that nobody knows clears both (`colr#format-32-paintcomposite/7`); lighten takes each component's greater one. -/
 def composites : Bool :=
   let of (mode : Nat) := paintedAt (font (colr [(1, .composite mode (filled 1 (glyph := 2)) (filled 0))])) 1 across
   of CompositeMode.COMPOSITE_SRC_OUT = some (some [clear, clear, green, clear]) && of CompositeMode.COMPOSITE_DEST_OUT = some (some [red, clear, clear, clear]) &&
@@ -272,8 +272,8 @@ def composites : Bool :=
 #guard composites
 
 /-- spec 064 FR5: which paintings are bounded (`colr#metrics-and-boundedness-of-color-glyphs-using-version-1-formats`, `colr#format-32-paintcomposite`), and that nothing of a glyph that is not
-is painted, also nothing of version 0, unless it has a clip box (`colr#metrics-and-boundedness-of-color-glyphs-using-version-1-formats:5,6`), outside of which nothing is drawn
-(`colr#baseglyphlist-layerlist-and-cliplist:6`). -/
+is painted, also nothing of version 0, unless it has a clip box (`colr#metrics-and-boundedness-of-color-glyphs-using-version-1-formats/17,18`), outside of which nothing is drawn
+(`colr#baseglyphlist-layerlist-and-cliplist/22`). -/
 def bounds : Bool :=
   let (inside, everywhere) : Painting × Painting := (.clip 0 [] .nothing, .solid r)
   let modes (source backdrop : Painting) : List Bool := [0, 1, 7, 2, 8, 5, 6, 3, 13, 27, 28].map fun mode => (Painting.composite mode source backdrop).isBounded
@@ -387,7 +387,7 @@ def paints_of_an_instance : Bool :=
 def rowsOf (rows : List Nat) : List UInt8 := [0, 0x07] ++ words [rows.length] ++ rows.map UInt8.ofNat
 def longRowsOf (rows : List Nat) : List UInt8 := [0, 0x3F] ++ words [rows.length] ++ rows.flatMap long
 
-/-- spec 064 FR5, FR3: where the delta of a value is (`colr#colr-table-and-opentype-font-variations:1,2,3`): in the row that the map has for its number, the last one of the map for a number beyond
+/-- spec 064 FR5, FR3: where the delta of a value is (`colr#colr-table-and-opentype-font-variations/19,20,24`): in the row that the map has for its number, the last one of the map for a number beyond
 it, and none for 0xFFFFFFFF as the first number, for a number after 0xFFFFFFFF, for the row 0xFFFF of the data 0xFFFF, and in a font without a store. -/
 def rows_of_deltas : Bool :=
   let at_ (by_ : List Int) := treeOf (moving 22 [0x2000 + by_.getD 0 0, 100 + by_.getD 1 0, 200 + by_.getD 2 0])
@@ -484,7 +484,7 @@ def transfer_of_srgb : Bool :=
 
 /-! ## The graph -/
 
-/-- spec 064 FR5: what is wrong with a paint makes that paint nothing, and the rest is painted (`colr#color-glyphs-as-a-directed-acyclic-graph:2,5,6,7`): a glyph that paints itself, a layer that
+/-- spec 064 FR5: what is wrong with a paint makes that paint nothing, and the rest is painted (`colr#color-glyphs-as-a-directed-acyclic-graph/28,37,38,40`): a glyph that paints itself, a layer that
 has itself among its layers, a format that nobody knows, a glyph without a paint, an offset beyond the table, layers beyond the list, and the glyph of another one that `COLR` has not.
 Beside each, the red square is painted. -/
 def paints_that_are_wrong : Bool :=
@@ -497,7 +497,7 @@ def paints_that_are_wrong : Bool :=
 
 #guard paints_that_are_wrong
 
-/-- spec 064 FR5: a glyph beyond `numGlyphs` of `maxp` is none, also where `loca` has one (`colr#format-10-paintglyph:1`, `colr#baseglyph-and-layer-records:4`): in a paint and in a layer. -/
+/-- spec 064 FR5: a glyph beyond `numGlyphs` of `maxp` is none, also where `loca` has one (`colr#format-10-paintglyph/4`, `colr#baseglyph-and-layer-records/12`): in a paint and in a layer. -/
 def glyphs_beyond_the_last : Bool :=
   let more : Tables := (plain.without "glyf").without "loca" ++ outlines [square, [], moved 0, square]
   let of (table : List UInt8) := paintedAt (font table (own := more)) 1 [(50, 50), (550, 50)]
@@ -616,7 +616,7 @@ def glyphs_with_documents : Bool :=
 #guard glyphs_with_documents
 
 /-- spec 064 FR5: the names that the page gives (`svg#glyph-identifiers`, `svg#color-palettes`): the element of a glyph, the properties of a palette's colors, and the palette
-that is used when nobody says one: the first, or the first one that is for the background. Colors of a system and `rgba()` are none (`svg#colors:3,4`). -/
+that is used when nobody says one: the first, or the first one that is for the background. Colors of a system and `rgba()` are none (`svg#colors/3,5`). -/
 def names_of_documents : Bool :=
   Svg.idOf 7 = "glyph7" && Svg.idOf 0 = "glyph0" && Svg.colorNames 3 = ["--color0", "--color1", "--color2"] &&
   Svg.defaultPalette [0, 2, 1] none = 0 && Svg.defaultPalette [0, 2, 1] (some true) = 1 && Svg.defaultPalette [0, 2, 1] (some false) = 2 && Svg.defaultPalette [0, 0] (some true) = 0 &&

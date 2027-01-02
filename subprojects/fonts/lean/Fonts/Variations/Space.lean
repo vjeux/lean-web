@@ -18,14 +18,14 @@ def Font.fvar? (f : Font) : Read (Option Fvar) := return (← f.known? (.of "fva
 def Font.axisCount (f : Font) : Read Nat := return ((← f.fvar?).map (·.axisCount)).getD 0
 
 /-- The bytes of a table that is about variations, its header, and how many axes there are. A font whose `fvar` has no axes is none that
-varies, and no such table of it counts (`fvar#fvar-header:3`). -/
+varies, and no such table of it counts (`fvar#fvar-header/11`). -/
 def Font.variationTable? {α : Type} (f : Font) (tag : Tag) (header : Bytes → Read α) : Read (Option (Bytes × α × Nat)) := do
   let axisCount ← f.axisCount
   if axisCount = 0 then return none
   return (← f.known? tag header).map fun (b, t) => (b, t, axisCount)
 
-/-- The number of axes is that of `fvar` in every table that says one (`avar/Axis variation table:1`, `gvar/'gvar' header:1`,
-`otvarcommonformats/VariationRegionList:1`). -/
+/-- The number of axes is that of `fvar` in every table that says one (`avar/Axis variation table/5`, `gvar/'gvar' header/4`,
+`otvarcommonformats/VariationRegionList/2`). -/
 def sameAxes (axisCount said : Nat) : Read Unit := do
   unless said = axisCount do throw "a table for another number of axes than fvar has"
 
@@ -49,8 +49,8 @@ structure NamedInstance where
   values : List Int
 deriving Repr, DecidableEq, Inhabited
 
-/-- All named instances of a font: those that have a record, in their order, and before them the default one if none of them is it (`fvar#instancerecord:8,11`). That one has the names of the font
-itself (`fvar#instancerecord:9,10`): 6 for PostScript, and for its style 17, the typographic subfamily, or 2 in a font without that (`name/Name IDs`, 17). -/
+/-- All named instances of a font: those that have a record, in their order, and before them the default one if none of them is it (`fvar#instancerecord/18,21`). That one has the names of the font
+itself (`fvar#instancerecord/19,20`): 6 for PostScript, and for its style 17, the typographic subfamily, or 2 in a font without that (`name/Name IDs`, 17). -/
 def Font.namedInstances (f : Font) : Read (List NamedInstance) := do
   let some s ← f.variationSpace? | return []
   let own ← (← s.instances.toArray).toList.mapM fun r => do
@@ -62,7 +62,7 @@ def Font.namedInstances (f : Font) : Read (List NamedInstance) := do
     | none => pure #[]
   return { name := if names.any (·.nameID = 17) then 17 else 2, postScriptName? := some 6, values := default } :: own
 
-/-- The value that an instance has on an axis for one that somebody asks for: the nearest one that the font has (`fvar#variation-instance-selection:2,3`), and none on an axis that it has not. -/
+/-- The value that an instance has on an axis for one that somebody asks for: the nearest one that the font has (`fvar#variation-instance-selection/4,5`), and none on an axis that it has not. -/
 def VariationSpace.valueOn? (s : VariationSpace) (tag : String) (value : Rat) : Option Rat :=
   (s.axes.toList.find? (·.axisTag = .of tag)).map fun a => max (a.minValue / 0x10000 : Rat) (min (a.maxValue / 0x10000 : Rat) value)
 
@@ -80,7 +80,7 @@ def Font.avar? (f : Font) : Read (Option Avar) := do
 Normalization goes in 16.16 (`otvaroverview#coordinate-scales-and-normalization`): the values here count in 1/65536. How a quotient is
 rounded to 16.16 the standard does not say. It is rounded to the nearest here, halves away from zero, as FreeType does. -/
 
-/-- A number of an application in 16.16 (`otvaroverview#coordinate-scales-and-normalization:3,7`), as it is exactly: the part behind the point
+/-- A number of an application in 16.16 (`otvaroverview#coordinate-scales-and-normalization/45,55`), as it is exactly: the part behind the point
 times 65536, rounded with halves up, and the whole number before it. A fraction that is rounded to 65536 is one more. -/
 def ofDouble (x : Rat) : Int := x.floor * 0x10000 + ((x - x.floor) * 0x10000 + 1 / 2).floor
 

@@ -6,7 +6,7 @@ import Unicode.Text
 
 Arabic, Syriac and other scripts have letters whose form depends on their neighbors. Which form that is follows from Unicode's Joining_Type
 (`script-arabic#analyzing-the-characters`, `script-syriac#analyze-characters`, `script-use#topographical-features-gsub`,
-`features_fj#tag-init:2,3,4`, `features_fj#tag-fina:2,3`, `features_ko#tag-medi`, `features_fj#tag-isol:2,3`), and each form has its feature.
+`features_fj#tag-init/15,17,18`, `features_fj#tag-fina/15,17`, `features_ko#tag-medi`, `features_fj#tag-isol/19,21`), and each form has its feature.
 Marks and other transparent characters stand between two letters without parting them; `U+200D` joins and `U+200C` does not.
 -/
 
@@ -29,7 +29,7 @@ def joinsNext (t : JoiningType) : Bool := t = .Dual_Joining ∨ t = .Left_Joinin
 def joinsLast (t : JoiningType) : Bool := t = .Dual_Joining ∨ t = .Right_Joining ∨ t = .Join_Causing
 
 /-- The forms of the letters of a text by the types of its characters. What does not join, and what is transparent, has none. What makes others join, such as a tatweel, is not among the types that the
-registry has for these features (`features_fj#tag-init:2`); an engine can give it a form (`joinersHaveForms`). -/
+registry has for these features (`features_fj#tag-init/15`); an engine can give it a form (`joinersHaveForms`). -/
 def forms (types : Array JoiningType) (joinersHaveForms : Bool := false) : Array (Option Form) :=
   (Array.range types.size).map fun k =>
     let t := types.getD k .Non_Joining
@@ -47,7 +47,7 @@ def alaph : Nat := 0x0710
 def dalathAndRish : List Nat := [0x0715, 0x0716, 0x072A, 0x072F]
 
 /-- The feature of an Alaph that is not at the start of a word (`script-syriac#shaping-features`, `script-syriac#final-form-2`,
-`script-syriac#final-form-3`, `script-syriac#medial-form-2`, `features_fj#tag-fin2:1`, `features_fj#tag-fin3:1`, `features_ko#tag-med2:1`).
+`script-syriac#final-form-3`, `script-syriac#medial-form-2`, `features_fj#tag-fin2/8`, `features_fj#tag-fin3/8`, `features_ko#tag-med2/8`).
 After a letter that joins it, it has `fina` at the end of a word and `med2` in the middle. After one that doesn't, `fin3` behind Dalath and
 Rish and `fin2` behind others at the end, and in the middle the form of a letter that joins nothing: `med2` is for "when the preceding base
 character can be joined to". One sentence contradicts that: the picture of `script-syriac#medial-form-2` has `med2` behind a Waw

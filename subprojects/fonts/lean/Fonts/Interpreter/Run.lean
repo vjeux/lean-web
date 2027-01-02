@@ -65,7 +65,7 @@ def skipDefinition : (fuel : Nat) → Run Unit
     if (Instruction.of? opcode).any (·.1 = .ENDF) then pure () else skipDefinition fuel
 
 /-- From one definition to its end (`tt_instructions#function-definition`, `tt_instructions#instruction-definition`): it begins here, and the program goes on
-behind `ENDF`. Its length has no limit here (`tt_instructions#function-definition:1`, `tt_instructions#instruction-definition:2`). -/
+behind `ENDF`. Its length has no limit here (`tt_instructions#function-definition/6`, `tt_instructions#instruction-definition/10`). -/
 def define : Run Definition := do
   let start := (← get).cursor
   skipDefinition start.code.size
@@ -113,7 +113,7 @@ def popLine (isPerpendicular : Bool) (at_ : Nat → Nat → Run Vector) (p₁ p�
   return lineOf (← at_ g.zp2 p₁) (← at_ g.zp1 p₂) isPerpendicular
 
 /-- A vector from the stack: only the low 16 bits count, with their sign (`tt_instructions#the-stack`). Its length is made 1
-(`tt_instructions#set-projection_vector-from-stack:1,3`, `tt_instructions#set-freedom_vector-from-stack:1,3`). -/
+(`tt_instructions#set-projection_vector-from-stack/5,9`, `tt_instructions#set-freedom_vector-from-stack/6,10`). -/
 def popVector : Run Vector := do
   let y ← pop
   let x ← pop
@@ -164,7 +164,7 @@ def isDeltaKept (k p : Nat) : Run Bool := do
 
 /-- What the byte of an exception says for the size: the number of steps, each 1/2^`deltaShift` of a pixel, or nothing for another size
 (`tt_instructions#managing-exceptions`, `tt_instructing_glyphs#the-delta_base`, `tt_instructing_glyphs#the-delta_shift`). There are eight steps down and eight up,
-and none is 0 (`tt_instructions#managing-exceptions:1`). The result is the nearest 64th of a pixel. -/
+and none is 0 (`tt_instructions#managing-exceptions/34`). The result is the nearest 64th of a pixel. -/
 def exception? (range : Nat) (argument : Int) : Run (Option Int) := do
   let g ← graphics
   let n := (argument % 0x100).toNat
@@ -282,7 +282,7 @@ def Instruction.run (i : Instruction) (flags : Nat) : Run Unit := do
   | .SLOOP => let n ← popNat; setGraphics ({ · with loop := n })
   | .SMD => let n ← pop; setGraphics ({ · with minimumDistance := n })
   | .INSTCTRL =>
-    -- the first two only in the control value program, and the third also in that of a glyph (`tt_instructions#instruction-execution-control:1,2`)
+    -- the first two only in the control value program, and the third also in that of a glyph (`tt_instructions#instruction-execution-control/15,26`)
     let selector ← pop
     let value ← pop
     let program := (← read).program
@@ -374,7 +374,7 @@ def Instruction.run (i : Instruction) (flags : Nat) : Run Unit := do
     let new ← if flags = 1 then round value else pure value
     move g.zp0 p (new - now)
     setGraphics ({ · with rp0 := p, rp1 := p })
-  -- relative moves (`tt_instructions#move-direct-relative-point:1`)
+  -- relative moves (`tt_instructions#move-direct-relative-point/20`)
   | .MDRP =>
     let p ← popNat
     let (before, now) ← distances p
@@ -424,7 +424,7 @@ def Instruction.run (i : Instruction) (flags : Nat) : Run Unit := do
     move g.zp1 p₁ half
     move g.zp0 p₂ (half - whole)
   | .IP =>
-    -- the proportion of the original outline between two reference points (`tt_instructions#interpolate-point-by-the-last-relative-stretch:1`)
+    -- the proportion of the original outline between two reference points (`tt_instructions#interpolate-point-by-the-last-relative-stretch/8`)
     let (o₁, o₂) := (← original g.zp0 g.rp1, ← original g.zp1 g.rp2)
     let (c₁, c₂) := (← current g.zp0 g.rp1, ← current g.zp1 g.rp2)
     let before ← projectedOriginal (minus o₂ o₁)
@@ -552,7 +552,7 @@ where
   changesAt (range : Nat) : Run Unit := forExceptions range fun n distance => do setControlValue n ((← controlValue n) + distance)
 
 /-- Whether a scaler knows an instruction. `GETVARIATION` came with version 42, and it is none for a font without axes: one that was made of an instance of
-another font says with a definition of its own which place it had (`tt_instructions#get-variation:3,4`). -/
+another font says with a definition of its own which place it had (`tt_instructions#get-variation/13,18`). -/
 def isKnown (i : Instruction) : Run Bool := do
   let env ← read
   return i ≠ .GETVARIATION || (env.rendering.version ≥ 42 && !env.axes.isEmpty)

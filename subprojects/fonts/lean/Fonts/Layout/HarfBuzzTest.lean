@@ -27,7 +27,7 @@ def places (font : ByteArray) (o : TextOptions) (text : List Nat) : Option (List
 def mirrored_by_unicode : Bool :=
   both "Hebr" "hebr" [0x2220, 0x29A3, 0x5D0] 0 [] [0x5D0, 0x2220] { direction := .rightToLeft } = (some [1, 3], some [2, 3])
 
-/-- `usersDecide`: a form that a user asks for is on for every letter, whatever its place in the word (`features_fj#tag-init:4`). -/
+/-- `usersDecide`: a form that a user asks for is on for every letter, whatever its place in the word (`features_fj#tag-init/18`). -/
 def a_form_for_every_letter : Bool :=
   both "Arab" "arab" [0x628] 1 [⟨"init", [1], [2]⟩] [0x628, 0x628] { direction := .leftToRight, features := [("init", 1)] } = (some [2, 1], some [2, 2]) &&
   both "Arab" "arab" [0x628] 1 [⟨"init", [1], [2]⟩] [0x628, 0x628] { direction := .leftToRight, features := [("init", 0)] } = (some [2, 1], some [1, 1])
@@ -52,7 +52,7 @@ def first_of_all_with_every_type : Bool :=
   both "Latn" "latn" [0x61] 2 [⟨"rvrn", [1], [2, 3]⟩] [0x61] = (some [1], some [2, 3]) &&
   both "Latn" "latn" [0x61] 1 [⟨"rvrn", [1], [2]⟩] [0x61] { features := [("rvrn", 0)] } = (some [2], some [1])
 
-/-- `hasCharactersFirst`: `cv01` comes with all others, behind the forms of a script (`features_ae#tag-cv01--cv99:11`). -/
+/-- `hasCharactersFirst`: `cv01` comes with all others, behind the forms of a script (`features_ae#tag-cv01--cv99/62`). -/
 def characters_with_all_others : Bool :=
   both "Arab" "arab" [0x628, 0x62A] 2 [⟨"init", [3], [4]⟩, ⟨"cv01", [1], [3]⟩] [0x628, 0x62A] { direction := .leftToRight, features := [("cv01", 1)] } = (some [4, 2], some [3, 2])
 
@@ -79,7 +79,7 @@ def glyphs_that_go : Bool :=
   [true, false].all fun isMonotone => (List.range 6).all fun n => (lines n).all fun l => Shaping.withoutThose (·.1) (·.2.1) (fun (gone, _, name) number => (gone, number, name)) isMonotone l == withoutEach isMonotone l
 
 #guard glyphs_that_go
-/-- spec 064 FR6: `hasFractions`: where somebody asks for `frac`, the digits around a slash have `numr` and `dnom` by themselves (`features_ae#tag-dnom:1`, `features_ko#tag-numr:1`), and `numr` the slash too. HarfBuzz does nothing at `U+002F`, and the
+/-- spec 064 FR6: `hasFractions`: where somebody asks for `frac`, the digits around a slash have `numr` and `dnom` by themselves (`features_ae#tag-dnom/8`, `features_ko#tag-numr/9`), and `numr` the slash too. HarfBuzz does nothing at `U+002F`, and the
 same at `U+2044` whether `frac` is asked for or not. -/
 def parts_of_a_fraction : Bool :=
   let rules : List Script.Test.Rule := [⟨"numr", [1], [5]⟩, ⟨"numr", [2], [7]⟩, ⟨"dnom", [3], [6]⟩]
@@ -230,7 +230,7 @@ def a_reph_that_is_asked_for : Bool :=
 
 /-! ## What a font says of its features -/
 
-/-- spec 064 FR6: a set and a variant of characters say how they are called, and a size for what it is made (`chapter2#feature-table:2`): numbers of names, and the characters that a variant is about. -/
+/-- spec 064 FR6: a set and a variant of characters say how they are called, and a size for what it is made (`chapter2#feature-table/12`): numbers of names, and the characters that a variant is about. -/
 def features_that_describe_themselves : Bool :=
   let read (tag : String) (bytes : List Int) : Option Described := (Described.read tag (FileTest.window (FileTest.words bytes))).toOption.join
   read "ss03" [0, 256] = some (.set 256) && read "ss03" [1, 256] = none && read "liga" [0, 256] = none &&

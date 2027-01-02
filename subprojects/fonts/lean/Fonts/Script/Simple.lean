@@ -26,7 +26,7 @@ structure Model where
   off : List String := []
   /-- The features that put glyphs somewhere. -/
   positioning : List String
-  /-- Whether a mark keeps the width that the font has for it. "OT processing cancels the width associated with a mark" (`script-use#positional-feature-application-gpos:7`), and a font gives
+  /-- Whether a mark keeps the width that the font has for it. "OT processing cancels the width associated with a mark" (`script-use#positional-feature-application-gpos/14`), and a font gives
   it back with the feature `dist` where a mark needs one (`script-buginese#feature-tag-dist`, `script-javanese#feature-tag-dist`, `script-myanmar#feature-tag-dist`). The pages about Indic
   scripts, Khmer and Hangul say nothing of it, and fonts for these have vowel signs among their marks that stand beside the letter: there the width stays (`docs/open-points.md`). -/
   marksHaveWidths : Bool := false
@@ -47,10 +47,10 @@ def needed (features : List ScriptFeature) (text : String → Nat) (tag : String
 Each of these pages has classes of marks, and at most one mark of a class can be on a base (`script-arabic#handling-invalid-combining-marks`,
 `script-syriac#invalid-combining-marks`, `script-hebrew#handling-invalid-combining-marks`, `script-thai#invalid-combining-marks`,
 `script-lao#invalid-combining-marks`, `script-thaana#invalid-combining-marks`). One that has no base, or whose class is there already, begins
-a cluster of its own, with a dotted circle: only among the glyphs, and never in the text (`script-arabic#handling-invalid-combining-marks:4`,
-`script-hebrew#handling-invalid-combining-marks:3`, `script-lao#invalid-combining-marks:3`). -/
+a cluster of its own, with a dotted circle: only among the glyphs, and never in the text (`script-arabic#handling-invalid-combining-marks/13`,
+`script-hebrew#handling-invalid-combining-marks/10`, `script-lao#invalid-combining-marks/12`). -/
 
-/-- Pairs of classes that cannot both be on a base, besides two of the same (`script-arabic#handling-invalid-combining-marks:5`). -/
+/-- Pairs of classes that cannot both be on a base, besides two of the same (`script-arabic#handling-invalid-combining-marks/17`). -/
 def apartInArabic : List (String × String) := [("DIAC1", "DIAC2"), ("DIAC2", "DIAC1")]
 
 /-- Whether a mark can be on a base that has marks of some classes already. -/
@@ -65,8 +65,8 @@ def isBase (db : Database) (c : Nat) : Bool := match db.generalCategory c with
 
 /-- The cluster at a place of a text of such a script: a base with its marks. `classes` has the classes of marks, `isMark` says which characters
 combine at all, and `isBase` on which ones; `U+200C` and `U+200D` never begin a cluster. A space is a base only for a mark that has `U+200D` between them: together they
-are a sign that stands alone (`script-arabic#handling-invalid-combining-marks:1`, `script-syriac#invalid-combining-marks:1`,
-`script-thai#invalid-combining-marks:1`). -/
+are a sign that stands alone (`script-arabic#handling-invalid-combining-marks/3`, `script-syriac#invalid-combining-marks/3`,
+`script-thai#invalid-combining-marks/3`). -/
 def based (classes : NamedClasses) (apart : List (String × String)) (isMark isBase : Nat → Bool) (characters : Array Nat) (k : Nat) (circle? : Option Nat) : Nat × Option String :=
   if circle?.isSome then (go (characters.size - k) k [] false, some "base")
   else match characters[k]? with
@@ -107,7 +107,7 @@ def withBases (db : Database) (classes : NamedClasses) (apart : List (String × 
 /-! ## Vowels in two parts
 
 Sara Am of Thai and Lao is a ring above and a letter behind it. The ring goes on the base below a tone mark that is there, so it is put
-before the tone marks (`script-lao#analyze-characters`, `script-thai#invalid-combining-marks:5`). Without such a mark Lao's page leaves the letter to the font's `ccmp`. -/
+before the tone marks (`script-lao#analyze-characters`, `script-thai#invalid-combining-marks/18`). Without such a mark Lao's page leaves the letter to the font's `ccmp`. -/
 
 /-- Sara Am with its two parts, and the tone marks that the ring goes below. -/
 def amParts : List (Nat × Nat × Nat × CodeRanges) :=
@@ -346,7 +346,7 @@ where
     | none => [x]
 
 /-- Hangul (`script-hangul#shaping-with-otls`, `script-hangul#shaping-features`, `script-hangul#features`): letters are put together with
-`ccmp` before anything else (`script-hangul#character-composition-and-decomposition:1`), and then each kind of jamo gets its form in the
+`ccmp` before anything else (`script-hangul#character-composition-and-decomposition/5`), and then each kind of jamo gets its form in the
 syllable by its own feature (`script-hangul#leading-consonant-jamo`, `script-hangul#vowel-jamo`, `script-hangul#trailing-consonant-jamo`).
 
 The engine "replaces" several letters with "the corresponding old Hangul Jamo" (`script-hangul#compose-old-hangul-jamo-combinations`). In a

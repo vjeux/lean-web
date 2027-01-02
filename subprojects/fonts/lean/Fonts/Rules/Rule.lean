@@ -43,7 +43,7 @@ deriving DecidableEq, Repr, Inhabited
 
 /-- One rule: the sentence of the specification, and whether a font holds it. `none` says that it is not about this font. -/
 structure Rule where
-  /-- `page#section:n`, with the number of the sentence there, or `page#section` for what the section says as a whole. -/
+  /-- `page#section/n`, with the number of the sentence there, or `page#section` for what the section says as a whole. -/
   source : String
   strength : Strength := .must
   holds? : Font → Read (Option Bool)

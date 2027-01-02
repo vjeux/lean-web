@@ -64,6 +64,12 @@ impl Line {
         out.split_whitespace().collect::<Vec<_>>().join(" ")
     }
 
+    /// The same without the words that stand for a picture.
+    pub fn said(&self) -> String {
+        let is_picture = |piece: &Piece| matches!(piece, Piece::Link { is_picture: true, .. });
+        Line(self.0.iter().filter(|piece| !is_picture(piece)).cloned().collect()).text()
+    }
+
     fn see(&self, out: &mut String) {
         for (i, piece) in self.0.iter().enumerate() {
             match piece {

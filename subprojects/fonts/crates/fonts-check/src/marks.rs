@@ -1,31 +1,30 @@
-//! What each sentence of the pages is here that a comment of the library does not cite (spec 004 FR25; `units::marks` says what a mark is).
+//! What each part of the pages is here that no comment of the library calls by its number (spec 004 FR25; `units::marks` says what a mark is, and `fonts_pages::parts` what a part).
 //!
-//! `spec-data/opentype/<version>/marks.txt` has a line for a section, for what it says as a whole, and one for each sentence in it that asks for
-//! something, by its number there: the address, a number for the words, and the mark.
+//! `spec-data/opentype/<version>/marks.txt` has a line for each: its address with `_` for each space, a number for its words, and the mark.
 //!
 //! ```text
-//! base#baseline-values 0f3a9c21 Fonts.Base.Axis.baseline
-//! hhea#:1 77b0c4de Fonts.Rules.boundsOfGlyphsWithContours
-//! base#example-5-basecoordformat1-table 5d21c08a reader
+//! base#baseline-values/2 0f3a9c21 Fonts.Base.Axis.baseline
+//! hhea#/4 77b0c4de Fonts.Rules.boundsOfGlyphsWithContours
+//! base#example-5-basecoordformat1-table/1 5d21c08a reader
 //! ```
 //!
-//! A section with the mark `open` has been looked at, and says something that Lean still has to say: its unit waits for that.
+//! A mark is for its own part. None is for a section, for that would say nothing of each of its sentences (spec 006 DEC-26). One with the mark `open` has been looked at, and says something that Lean still has to say:
+//! its unit waits for that.
 //!
-//! The words themselves are not in it: `fonts-check units <address>` prints them from the page. A unit with marks is done when `readings.txt`
-//! has who has read all of them beside the one who wrote them, and one of which nothing has to be here has the reasons then.
+//! The words themselves are not in it: `fonts-check units <address>` prints them from the page. A part with a mark is done when `readings.txt` has who has read it beside the one who wrote it. Before that it is written only
+//! where something besides the mark holds the Lean to it (`units::marks::Declarations::hold`).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use anyhow::{Context as _, Result, bail, ensure};
-use units::marks::{Declarations, Mark, Readings, marks, number_of};
+use units::marks::{Declarations, Mark, Readings, Sentence, in_one_word, marks, nothing, number_of, second};
 
 const FILE: &str = "marks.txt";
 
 const HEAD: &str = "\
-# What makes true what the pages of the OpenType specification say outside of their tables: a section, or a sentence of it by its number, a number
-# for its words, and the mark (docs/notation.md, \"Sentences outside the lists\"). `fonts-check mark <file>` writes it, from lines
-# `<address> <mark>`, and `fonts-check units <address>` prints the words.
+# What makes true what the pages of the OpenType specification say: a part of a section or of a table by its number there, a number for its words, and the mark (docs/notation.md, \"Sentences outside the lists\").
+# `fonts-check mark <file>` writes it, from lines `<address> <mark>`, and `fonts-check units <address>` prints the words.
 ";
 
 /// Whose definitions a mark can name: this library, and those that it uses.
@@ -46,7 +45,7 @@ struct Line {
     text: String,
 }
 
-/// What a section has whose Lean is still to be written.
+/// What a part has whose Lean is still to be written.
 const OPEN: &str = "open";
 
 fn read(mark: &str) -> Result<Vec<Mark>> {
@@ -56,6 +55,7 @@ fn read(mark: &str) -> Result<Vec<Mark>> {
 /// Everything that marks say, and everything that they can name.
 #[derive(Default)]
 pub struct Marks {
+    /// By the address in one word.
     lines: BTreeMap<String, Line>,
     lean: Declarations,
     readings: Readings,
@@ -63,6 +63,8 @@ pub struct Marks {
     points: String,
     /// The pages of `docs/spec-issues/`.
     issues: BTreeSet<String>,
+    /// The lines with an address as it was until Jan 2 2027.
+    old: Vec<String>,
 }
 
 /// A number for some words, which is another one when they are.
@@ -71,11 +73,35 @@ pub fn number(words: &str) -> u32 {
     number_of(&line) as u32
 }
 
-/// What a unit is by its marks.
+/// Whether an address has a number as it was until Jan 2 2027, `gvar#processing:2`.
+pub fn is_old(address: &str) -> bool {
+    let own = address.rsplit_once(':').filter(|(place, _)| place.contains(['#', '/']));
+    own.is_some_and(|(_, at)| numbers(at).is_some())
+}
+
+/// The numbers behind the address of a section or a table: `3`, `2,4`, `3 to 5`, `2-4, 6 and 8`.
+pub fn numbers(text: &str) -> Option<BTreeSet<usize>> {
+    let mut found = BTreeSet::new();
+    for one in text.split(',').flat_map(|some| some.split(" and ")) {
+        let (first, last) = one.split_once(" to ").or_else(|| one.split_once('-')).unwrap_or((one, one));
+        let (first, last): (usize, usize) = (first.trim().parse().ok()?, last.trim().parse().ok()?);
+        found.extend(Some(first..=last).filter(|all| first > 0 && !all.is_empty())?);
+    }
+    Some(found)
+}
+
+/// What a part is by its mark.
 pub struct Tied {
-    /// The number of its words, the marks and the Lean that they name.
+    pub mark: String,
+    /// The number of its words, the mark and the Lean that it names.
     pub number: u64,
     pub is_read: bool,
+    /// Whether the Lean is still to be written.
+    pub is_open: bool,
+    /// What it waits for as long as nobody else has read it.
+    pub waits: &'static str,
+    /// Why nothing of it has to be here, if the mark says so.
+    pub nothing: Option<&'static str>,
     /// What a second agent reads beside the words.
     pub says: String,
 }
@@ -90,14 +116,15 @@ impl Marks {
             lean.read(&root.join(library))?;
         }
         for entry in std::fs::read_dir(root.join(GENERATED)).context(GENERATED)? {
-            lean.add(&plain(&std::fs::read_to_string(entry?.path())?));
+            lean.add_generated(&plain(&std::fs::read_to_string(entry?.path())?));
         }
         let mut issues = BTreeSet::new();
         for entry in std::fs::read_dir(root.join("docs/spec-issues")).context("docs/spec-issues")? {
             let name = entry?.file_name().to_string_lossy().into_owned();
             issues.extend(name.strip_suffix(".md").map(str::to_string));
         }
-        let all = Marks { lines: lines(&text)?, lean, readings: Readings::at(&data)?, points, issues };
+        let (text, old) = without_old(&text);
+        let all = Marks { lines: lines(&text)?, lean, readings: Readings::at(&data)?, points, issues, old };
         for (address, line) in &all.lines {
             for mark in &line.marks {
                 all.check(address, mark).with_context(|| format!("the mark of {address}"))?;
@@ -120,10 +147,10 @@ impl Marks {
                 }
             }
             Mark::Choice(of) => {
-                let section = address.rsplit_once(':').map_or(address, |(section, _)| section).to_string();
+                let section = address.rsplit_once('/').map_or(address, |(section, _)| section).to_string();
                 for section in if of.is_empty() { std::slice::from_ref(&section) } else { of } {
                     ensure!(
-                        self.points.contains(&format!("`{section}")),
+                        in_one_word(&self.points).contains(&format!("`{section}")),
                         "docs/open-points.md does not cite `{section}`"
                     );
                 }
@@ -136,67 +163,49 @@ impl Marks {
         Ok(())
     }
 
-    /// Whether some words have a mark. It has to be of these words.
-    pub fn has(&self, address: &str, words: &str) -> Result<bool> {
-        let Some(line) = self.lines.get(address) else { return Ok(false) };
+    /// What a part with this address is by its mark, if it has one, which has to be of these words. `is_all` says whether the address of its section means this part, too: it is the only one, or no sentence.
+    pub fn tie(&self, address: &str, words: &str, is_all: bool) -> Result<Option<Tied>> {
+        let Some(line) = self.lines.get(&in_one_word(address)) else { return Ok(None) };
         let own = number(words);
         ensure!(
             line.number == own,
             "the words of {address} are others than those that its mark is about: {own:08x}"
         );
-        Ok(!line.marks.is_empty())
-    }
-
-    /// Whether somebody has looked at a section whose Lean is still to be written.
-    pub fn is_open(&self, address: &str) -> bool {
-        self.lines.get(address).is_some_and(|line| line.marks.is_empty())
-    }
-
-    /// Why nothing of these addresses has to be here, if each has a mark that says so.
-    pub fn left_out(&self, addresses: &BTreeSet<String>) -> Option<String> {
-        let mut reasons = BTreeSet::new();
-        for mark in addresses.iter().map(|address| self.lines.get(address)).collect::<Option<Vec<_>>>()? {
-            for mark in &mark.marks {
-                reasons.insert(match mark {
-                    Mark::Reader => "it explains, and asks for nothing",
-                    Mark::Head => "it only introduces what stands under it",
-                    Mark::Out(why) => why,
-                    _ => return None,
-                });
-            }
-        }
-        Some(reasons.into_iter().collect::<Vec<_>>().join("; ")).filter(|why| !why.is_empty())
-    }
-
-    /// What a unit with these words is by the marks of these addresses.
-    pub fn tie(&self, unit: &str, words: &str, addresses: &BTreeSet<String>) -> Tied {
-        let mut says = String::new();
-        for (address, line) in
-            addresses.iter().filter_map(|address| Some((address, self.lines.get(address)?)))
+        let mut says = format!("= {}\n", line.text);
+        for name in
+            line.marks.iter().flat_map(|mark| if let Mark::Lean(names) = mark { &names[..] } else { &[] })
         {
-            says += &format!("{address} {}\n", line.text);
-            for name in
-                line.marks.iter().flat_map(|mark| if let Mark::Lean(names) = mark { &names[..] } else { &[] })
-            {
-                says += self.lean.said(name).unwrap_or_default();
-                says.push('\n');
-            }
+            says += self.lean.said(name).unwrap_or_default();
+            says.push('\n');
         }
+        let (whole, at) = address.rsplit_once('/').context("a mark is of a part")?;
+        let sentence = Sentence::of_unit(words, whole, at.parse()?, is_all);
         let number = number_of(&format!("{words}\n{says}"));
-        Tied { number, is_read: self.readings.has(&reading(unit), number), says }
+        let is_held = self.readings.had(address, number) || self.lean.hold(&line.marks, &sentence);
+        Ok(Some(Tied {
+            mark: line.text.clone(),
+            number,
+            is_read: self.readings.has(address, number),
+            is_open: line.marks.is_empty(),
+            waits: second(&line.marks, is_held),
+            nothing: nothing(&line.marks),
+            says,
+        }))
+    }
+
+    /// The lines whose addresses are as they were until Jan 2 2027.
+    pub fn old(&self) -> &[String] {
+        &self.old
     }
 
     /// Fail if a mark is of something that the pages do not have.
-    pub fn are_of(&self, addresses: &BTreeSet<&String>) -> Result<()> {
-        let gone: Vec<&String> = self.lines.keys().filter(|address| !addresses.contains(address)).collect();
+    pub fn are_of(&self, addresses: &BTreeSet<&str>) -> Result<()> {
+        let addresses: BTreeSet<String> = addresses.iter().map(|address| in_one_word(address)).collect();
+        let is_gone = |address: &&String| !addresses.contains(*address);
+        let gone: Vec<&String> = self.lines.keys().filter(is_gone).collect();
         ensure!(gone.is_empty(), "{FILE} has addresses that no page has: {gone:?}");
         Ok(())
     }
-}
-
-/// The name under which a second agent reads the marks of a unit, all together: what its comments account for has names of its own.
-pub fn reading(unit: &str) -> String {
-    format!("{unit}:marks")
 }
 
 fn directory(root: &Path, version: &str) -> std::path::PathBuf {
@@ -211,19 +220,30 @@ fn written(data: &Path) -> Result<String> {
     std::fs::read_to_string(&path).with_context(|| format!("reading {}", path.display()))
 }
 
-/// The lines of the file. An address can have spaces in it, and the number behind it has eight digits.
+/// The lines with an address that ends in the number of a part, and the others: until Jan 2 2027 a mark was of a whole section or of a number that counted otherwise, and had spaces in its address. Such a file is read where
+/// `coverage --check` counts a commit from before, and its marks say nothing of any part.
+pub fn without_old(text: &str) -> (String, Vec<String>) {
+    let is_of_now = |line: &&str| {
+        let mut words = line.split(' ');
+        let own = words.next().and_then(|address| address.rsplit_once('/'));
+        let is_part = own.is_some_and(|(_, at)| at.parse::<usize>().is_ok());
+        line.starts_with('#')
+            || line.trim().is_empty()
+            || is_part && words.next().is_some_and(|word| word.len() == 8)
+    };
+    let (now, old): (Vec<&str>, Vec<&str>) = text.lines().partition(is_of_now);
+    (now.join("\n"), old.into_iter().map(str::to_string).collect())
+}
+
+/// The lines of the file: an address, a number of eight digits for the words, and the mark.
 fn lines(text: &str) -> Result<BTreeMap<String, Line>> {
     let mut out = BTreeMap::new();
     for line in text.lines().filter(|line| !line.starts_with('#') && !line.trim().is_empty()) {
-        let is_number = |word: &str| word.len() == 8 && word.chars().all(|c| c.is_ascii_hexdigit());
-        let at = line
-            .match_indices(' ')
-            .map(|(at, _)| at)
-            .find(|at| line[at + 1..].split(' ').next().is_some_and(is_number));
-        let at = at.with_context(|| format!("no number in `{line}`"))?;
-        let (address, number, mark) = (&line[..at], &line[at + 1..at + 9], line[at + 9..].trim_start());
+        let parts: Vec<&str> = line.splitn(3, ' ').collect();
+        let [address, number, mark] = parts[..] else { bail!("`{line}` is no mark") };
+        ensure!(number.len() == 8, "no number in `{line}`");
         let own = Line {
-            number: u32::from_str_radix(number, 16)?,
+            number: u32::from_str_radix(number, 16).with_context(|| format!("no number in `{line}`"))?,
             marks: read(mark).with_context(|| address.to_string())?,
             text: mark.to_string(),
         };
@@ -248,30 +268,34 @@ fn plain(module: &str) -> String {
     out
 }
 
-/// Put marks into the file, from lines `<address> <mark>`; `-` in the place of a mark takes one away, and `~` in a name of Lean stands for `Fonts.`.
+/// Put marks into the file, from lines `<address> <mark>`, where an address can have several numbers, `gvar#processing/2-5,7`, and has `_` for each space; `-` in the place of a mark takes one away, and `~` in a name of Lean stands for `Fonts.`.
 /// `says` has the words of every address, in the order of the pages.
 pub fn mark(root: &Path, version: &str, says: &[(String, String)], new: &str) -> Result<usize> {
     let data = directory(root, version);
     let mut all: BTreeMap<String, String> =
         lines(&written(&data)?)?.into_iter().map(|(address, line)| (address, line.text)).collect();
-    let words: BTreeMap<&str, &str> =
-        says.iter().map(|(address, says)| (address.as_str(), says.as_str())).collect();
+    let says: Vec<(String, &str)> =
+        says.iter().map(|(address, says)| (in_one_word(address), says.as_str())).collect();
+    let there: BTreeSet<&str> = says.iter().map(|(address, _)| address.as_str()).collect();
     let mut count = 0;
     for line in new.lines().filter(|line| !line.starts_with('#') && !line.trim().is_empty()) {
-        // The longest address that the line begins with.
-        let ends = line.match_indices(' ').map(|(at, _)| at).filter(|at| words.contains_key(&line[..*at]));
-        let at = ends.max().with_context(|| format!("no page has the address of `{line}`"))?;
-        let (address, text) = (&line[..at], line[at + 1..].trim().replace('~', "Fonts."));
-        if text == "-" {
-            all.remove(address);
-        } else {
-            read(&text).with_context(|| address.to_string())?;
-            all.insert(address.to_string(), text);
+        let (own, text) = line.split_once(' ').with_context(|| format!("no mark in `{line}`"))?;
+        let (whole, own) = own.rsplit_once('/').with_context(|| format!("`{line}` is about no part"))?;
+        let own = numbers(own).with_context(|| format!("`{line}` is about no part"))?;
+        let text = text.trim().replace('~', "Fonts.");
+        for address in own.into_iter().map(|at| format!("{whole}/{at}")) {
+            ensure!(there.contains(address.as_str()), "no page has `{address}`");
+            if text == "-" {
+                all.remove(&address);
+            } else {
+                read(&text).with_context(|| address.clone())?;
+                all.insert(address, text.clone());
+            }
+            count += 1;
         }
-        count += 1;
     }
     let mut out = HEAD.to_string();
-    for (address, words) in says {
+    for (address, words) in &says {
         if let Some(mark) = all.get(address) {
             out += &format!("{address} {:08x} {mark}\n", number(words));
         }
@@ -281,6 +305,13 @@ pub fn mark(root: &Path, version: &str, says: &[(String, String)], new: &str) ->
     let path = data.join(FILE);
     std::fs::write(&path, out).with_context(|| format!("writing {}", path.display()))?;
     Ok(count)
+}
+
+#[cfg(test)]
+impl Marks {
+    pub fn read_by(&mut self, readings: Readings) {
+        self.readings = readings;
+    }
 }
 
 /// Marks for a test, with what they can name.
@@ -299,6 +330,7 @@ pub fn of(text: &str, lean: &str) -> Result<Marks> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use units::marks::{MARKED, SECOND, SECOND_OF_NOTHING};
 
     const LEAN: &str = "namespace Fonts\n\n/-- One. -/\nrecord Head in \"head\" \"\" where\n  version : uint16\n\ntable_of Bits in \"head\" \"flags\" where\n  \
                         BOLD := 0x01\n\ndef f : Nat := 1\n\nend Fonts\n";
@@ -308,7 +340,7 @@ mod tests {
     fn marks_of_pages_name_what_there_is() {
         let of = |text: &str| of(text, LEAN);
         let words = "It must be so.";
-        let line = |mark: &str| format!("a/A header, 1.0:2 {:08x} {mark}\n", number(words));
+        let line = |mark: &str| format!("a/A_header,_1.0/2 {:08x} {mark}\n", number(words));
         for mark in [
             "Fonts.f",
             "Fonts.Head, Fonts.Head.version",
@@ -318,48 +350,52 @@ mod tests {
             "text rfc3986#5",
         ] {
             let all = of(&line(mark)).unwrap();
-            assert!(all.has("a/A header, 1.0:2", "It  must be\nso.").unwrap(), "{mark}");
-            assert!(
-                all.has("a/A header, 1.0:2", "It must be so!").is_err() && !all.has("a#b", words).unwrap()
-            );
+            let own = all.tie("a/A header, 1.0/2", "It  must be\nso.", false).unwrap().unwrap();
+            assert!(own.mark == mark && !own.is_read && !own.is_open, "{mark}");
+            assert!(all.tie("a/A header, 1.0/2", "It must be so!", false).is_err());
+            assert!(all.tie("a#b/1", words, false).unwrap().is_none());
         }
         for mark in ["Fonts.g", "issue another", "data", "because", "choice", "reader; Fonts.f", ""] {
             assert!(of(&line(mark)).is_err(), "{mark}");
         }
-        assert!(of("a#open:1 00000000 choice\na#b 00000000 choice a#open\n").is_ok());
-        let seen = of(&line("open")).unwrap();
-        assert!(
-            !seen.has("a/A header, 1.0:2", words).unwrap()
-                && seen.is_open("a/A header, 1.0:2")
-                && !seen.is_open("a#b")
-        );
-        assert!(of("a#b reader\n").is_err() && of("a#b 00000000 reader\na#b 00000000 head\n").is_err());
+        assert!(of("a#open/1 00000000 choice\na#b/1 00000000 choice a#open\n").is_ok());
+        assert!(of(&line("open")).unwrap().tie("a/A header, 1.0/2", words, false).unwrap().unwrap().is_open);
+        assert!(of("a#b/1 reader\n").is_err() && of("a#b/1 00000000 reader\na#b/1 00000000 head\n").is_err());
     }
 
-    /// spec 004 FR25: what is left out has its reasons, only when nothing of the unit has to be here.
+    /// spec 004 FR25, spec 006 DEC-26: a mark is worth something by itself where the Lean is held to its very sentence, by the number of that or by its words; and a reading is of the words, the mark and the Lean that it
+    /// names, so that one that changes has to be read again.
     #[test]
-    fn what_is_left_out_has_its_reasons() {
-        let all = of("a#b 00000000 head\na#b:1 00000000 reader\na#c 00000000 Fonts.f\n", LEAN).unwrap();
-        let of = |addresses: &[&str]| all.left_out(&addresses.iter().map(|one| one.to_string()).collect());
-        assert_eq!(
-            of(&["a#b", "a#b:1"]).as_deref(),
-            Some("it explains, and asks for nothing; it only introduces what stands under it")
-        );
-        assert!(of(&["a#b", "a#c"]).is_none() && of(&["a#b", "a#d"]).is_none() && of(&[]).is_none());
-    }
-
-    /// spec 004 FR25: a reading is of the words, the marks and the Lean that they name, and one that changes has to be read again.
-    #[test]
-    fn readings_are_of_words_marks_and_lean() {
-        let addresses = BTreeSet::from(["a#b".to_string(), "a#b:1".to_string()]);
-        let number = |text: &str, lean: &str, words: &str| {
-            of(text, lean).unwrap().tie("a#b", words, &addresses).number
+    fn marks_wait_for_what_holds_them() {
+        let words = "The lid of a box is as blue as the sky is.";
+        let of = |comment: &str, mark: &str, is_all: bool| {
+            let lean = format!("namespace Fonts\n/-- {comment} -/\ndef f : Nat := 1\nend Fonts\n");
+            let all = of(&format!("a#b/2 {:08x} {mark}\n", number(words)), &lean).unwrap();
+            all.tie("a#b/2", words, is_all).unwrap().unwrap()
         };
-        let text = "a#b 00000000 Fonts.f\n";
-        let first = number(text, LEAN, "It is so.");
-        assert_eq!(first, number(text, LEAN, "It is so."));
-        assert_ne!(first, number(text, LEAN, "It is not so."));
-        assert_ne!(first, number(text, &LEAN.replace("Nat := 1", "Nat := 2"), "It is so."));
-        assert_ne!(first, number("a#b 00000000 Fonts.f\na#b:1 00000000 reader\n", LEAN, "It is so."));
+        let waits = |comment: &str| of(comment, "Fonts.f", false).waits;
+        for comment in ["`a#b/2`", "`a#b/1,2`", "`a#b/1 to 3`", "\"as blue as the sky is\" (`a#b`)"] {
+            assert_eq!(waits(comment), SECOND, "{comment}");
+        }
+        for comment in ["`a#b`", "`a#b/3`", "`a#b/12`", "A lid (`a#b/1`) is \"blue\"."] {
+            assert_eq!(waits(comment), MARKED, "{comment}");
+        }
+        assert_eq!(of("`a#b`", "Fonts.f", true).waits, SECOND);
+        let nothing = of("", "reader", false);
+        assert!(nothing.waits == SECOND_OF_NOTHING && nothing.nothing.is_some());
+        let first = of("`a#b/2`", "Fonts.f", false).number;
+        assert_eq!(first, of("`a#b/2`", "Fonts.f", true).number);
+        assert!(first != of("`a#b/2`.", "Fonts.f", false).number && first != nothing.number);
+    }
+
+    /// spec 004 FR25: several parts of a section have one line in what somebody writes, and one each in the file.
+    #[test]
+    fn several_parts_have_one_line() {
+        let of = |text: &str| numbers(text).map(|all| all.into_iter().collect::<Vec<_>>());
+        assert_eq!(of("2-4,6 and 8"), Some(vec![2, 3, 4, 6, 8]));
+        assert_eq!((of("3 to 5"), of("7")), (Some(vec![3, 4, 5]), Some(vec![7])));
+        for wrong in ["", "a", "0", "5-3", "1,", "1.5"] {
+            assert_eq!(of(wrong), None, "{wrong}");
+        }
     }
 }

@@ -192,7 +192,7 @@ def turn (c : Component) (p : Rat × Rat) : Rat × Rat :=
   (unit c.xscale * p.1 + unit c.scale10 * p.2, unit c.scale01 * p.1 + unit c.yscale * p.2)
 
 /-- The offset of a component in the glyph that it is in: `own` is that of the font, and `offset` that of the instance. With both flags it is as with none, which is not to scale
-(`glyf#composite-glyph-description:6`, `:7`). -/
+(`glyf#composite-glyph-description/75`, `:7`). -/
 def offsetOf (c : Component) (rounding : Rounding) (own : Int × Int) (offset : Rat × Rat) : Rat × Rat := match rounding with
   | .exact => if c.scaledComponentOffset ∧ !c.unscaledComponentOffset then turn c offset else offset
   | .freeType | .skrifa => scaledOffset16 c rounding own offset
@@ -218,7 +218,7 @@ def isTurned (c : Component) : Bool := c.scale01 ≠ 0 ∨ c.xscale < 0 ∧ c.ys
 
 /-- The glyph, and what is left of `work`, which counts numbers that are read and computed: 1 for a glyph and for each point that is read,
 what its variations take, and 8 for each point of a component when it is placed. `nesting` is how many glyphs can still be inside of each
-other, and `parents` are those around this one: none of them is inside of itself (`glyf#composite-glyph-description:2`). -/
+other, and `parents` are those around this one: none of them is inside of itself (`glyf#composite-glyph-description/8`). -/
 def glyph (s : Source) : (nesting : Nat) → (parents : List Nat) → (glyph work : Nat) → Read (ExactGlyph × Nat)
   | 0, _, _, _ => .error (.limit "composite glyphs inside of each other")
   | nesting + 1, parents, glyph, work => do

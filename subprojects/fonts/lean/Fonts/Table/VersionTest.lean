@@ -27,7 +27,7 @@ import Fonts.Variations.Tuple
 /-!
 # Versions of tables, in the kernel
 
-A table whose major version nobody knows is not read (`otff#table-version-numbers:5`). A higher minor version is, and so is a higher
+A table whose major version nobody knows is not read (`otff#table-version-numbers/28`). A higher minor version is, and so is a higher
 version of one number, which says as much as a minor one: what the table has more, nothing here knows of.
 -/
 

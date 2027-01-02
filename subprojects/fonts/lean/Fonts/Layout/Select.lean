@@ -6,9 +6,9 @@ import Fonts.Gen.Gpos
 # Which features and lookups a text has
 
 How `GSUB` and `GPOS` are asked for a script and a language (`chapter2#scriptlist-table` to `chapter2#featuretablesubstitution-table`), step
-by step as `gsub#gsub-table-organization:1` and `gpos#gpos-table-organization:1` say it: the script, the language or what the script has for
-all others, the features that it names, others in their place for some instances (`gsub#gsub-table-organization:2`,
-`gpos#gpos-table-organization:2`), and their lookups in the order of the font's list.
+by step as `gsub#gsub-table-organization/10` and `gpos#gpos-table-organization/10` say it: the script, the language or what the script has for
+all others, the features that it names, others in their place for some instances (`gsub#gsub-table-organization/15`,
+`gpos#gpos-table-organization/15`), and their lookups in the order of the font's list.
 -/
 
 namespace Fonts.Layout
@@ -34,7 +34,7 @@ def Language.of (l : LangSys) : Read Language := do
 
 namespace Choices
 
-/-- The table of a script: that of the first tag that the font has, or else that of `DFLT` (`chapter2#scriptlist-table:1`). A script can have
+/-- The table of a script: that of the first tag that the font has, or else that of `DFLT` (`chapter2#scriptlist-table/11`). A script can have
 several tags, the newest one first. -/
 def record? (c : Choices) (tags : List Tag) : Read (Option ScriptRecord) := do
   let records := (← c.scripts.scriptRecords.toArray).toList
@@ -44,9 +44,9 @@ def script? (c : Choices) (tags : List Tag) : Read (Option Script) := do
   let some r ← c.record? tags | return none
   r.scriptOffset.get?
 
-/-- The features of a text: those of its language if the script has it, also with `DFLT` (`chapter2#scriptlist-table:5`), and otherwise those
+/-- The features of a text: those of its language if the script has it, also with `DFLT` (`chapter2#scriptlist-table/20`), and otherwise those
 that the script has for all languages (`chapter2#script-table`). Those of a language stand for all of its features: nothing of the others
-counts beside them (`chapter2#example-3-featurelist-table-and-feature-table:1`). -/
+counts beside them (`chapter2#example-3-featurelist-table-and-feature-table/13`). -/
 def language (c : Choices) (scripts languages : List Tag) : Read Language := do
   let some s ← c.script? scripts | return {}
   let records := (← s.langSysRecords.toArray).toList
@@ -65,8 +65,8 @@ def withOthers (c : Choices) (l : Language) (tags : List String) : Read Language
   return { l with features := l.features ++ more }
 
 /-- Whether a condition holds for an instance: the value of an axis is in a range, both ends included. One in a format that nobody knows does
-not (`chapter2#condition-table:1`), and one about an axis that the font does not have
-(`chapter2#condition-table-format-1-font-variation-axis-range:1`) says so with `none`: its record is left out. -/
+not (`chapter2#condition-table/5`), and one about an axis that the font does not have
+(`chapter2#condition-table-format-1-font-variation-axis-range/3`) says so with `none`: its record is left out. -/
 def holds (instance_ : Array Int) (axisCount : Nat) (l : Link Condition) : Read (Option Bool) := do
   let some c ← orUnknown (some <$> l.get) | return some false
   match c with
@@ -80,7 +80,7 @@ where
     | r => r
 
 /-- The features that an instance has in the place of others, by their numbers: those of the first record whose conditions all hold
-(`chapter2#conditionset-table:1`, `chapter2#featurevariations-table:1`). One without conditions always holds, and one whose substitutions have
+(`chapter2#conditionset-table/4`, `chapter2#featurevariations-table/20`). One without conditions always holds, and one whose substitutions have
 a version that is not known is passed over. -/
 def replaced (c : Choices) (instance_ : Array Int) (axisCount : Nat) : Read (List (Nat × Feature)) := do
   let some v := c.variations? | return []
@@ -99,12 +99,12 @@ def replaced (c : Choices) (instance_ : Array Int) (axisCount : Nat) : Read (Lis
       | some t => (← t.substitutions.toArray).toList.mapM fun s => return (s.featureIndex, ← s.alternateFeatureOffset.get)
   first records
 
-/-- The features of any text for a client that looks at no scripts and languages: `rvrn` alone, by the first record with this tag (`features_pt#tag-rvrn:2,3`). -/
+/-- The features of any text for a client that looks at no scripts and languages: `rvrn` alone, by the first record with this tag (`features_pt#tag-rvrn/21,22`). -/
 def withoutScripts (c : Choices) : Read Language := do
   return { features := ((← c.features.featureRecords.toArray).toList.findIdx? (·.featureTag = .of "rvrn")).toList }
 
 /-- A feature by its number, with its tag, which it keeps when another table takes its place. The first substitution with its number counts
-(`chapter2#featuretablesubstitution-table`): they are in the order of the numbers (`chapter2#featuretablesubstitution-table:1`), and a search
+(`chapter2#featuretablesubstitution-table`): they are in the order of the numbers (`chapter2#featuretablesubstitution-table/5`), and a search
 that ends at a higher one finds the same. -/
 def feature? (c : Choices) (others : List (Nat × Feature)) (k : Nat) : Read (Option (Tag × Feature)) := do
   if k ≥ c.features.featureCount then return none
@@ -114,7 +114,7 @@ def feature? (c : Choices) (others : List (Nat × Feature)) (k : Nat) : Read (Op
   | none => return (← r.featureOffset.get?).map (r.featureTag, ·)
 
 /-- The lookups of some features that are applied together, each with the features that have it, in the order of the font's list whatever
-feature they are of (`chapter2#overview-1:2`, `chapter2#lookuplist-table`). `none` stands for the required feature. -/
+feature they are of (`chapter2#overview-1/17`, `chapter2#lookuplist-table`). `none` stands for the required feature. -/
 def lookups (c : Choices) (l : Language) (others : List (Nat × Feature)) (isAsked : Option Tag → Bool) :
     Read (List (Nat × List (Option Tag))) := do
   let required : List (Option Tag × Feature) ← match l.required? with

@@ -85,7 +85,7 @@ structure Profile where
   mirrorOf? : Database → Nat → Option Nat := fun _ c => (Registry.mirrored.find? (·.1 = c)).map (·.2)
   /-- By the name of a model: which features are on when nobody asks, in the place of what the pages say; then no feature gives way to another one. -/
   default? : Option ((model : String) → Occasion → String → Bool) := none
-  /-- Whether `cv01` to `cv99` come before the features that the forms of a script need (`features_ae#tag-cv01--cv99:11`). -/
+  /-- Whether `cv01` to `cv99` come before the features that the forms of a script need (`features_ae#tag-cv01--cv99/62`). -/
   hasCharactersFirst : Bool := true
   /-- Features that jamo don't have. -/
   offForJamo : List String := []
@@ -97,7 +97,7 @@ structure Profile where
   /-- The characters for several letters or marks that it takes then, and one that Unicode doesn't have, with what each stands for. -/
   presentationLigatures : List Nat := []
   ownLigatures : List (Nat × List Nat) := []
-  /-- By the name of a model: whether the table `kern` counts. The page has it for each font whose `GPOS` has no kerning (`recom#kern-table:2`). -/
+  /-- By the name of a model: whether the table `kern` counts. The page has it for each font whose `GPOS` has no kerning (`recom#kern-table/6`). -/
   usesKern : String → Bool := fun _ => true
   /-- What it does with Apple's tables, and with `kern`, which both have. By the page a value of `kern` changes the space behind the first of two glyphs, and one below 0 moves them "closer together" (`kern#format-0`). -/
   apple : Apple.Manner := {}
@@ -166,7 +166,7 @@ structure Profile where
   otherTags : List String := []
   /-- Models in which a mark without a base stands on a dotted circle. The pages have that for each script with marks. -/
   hasCircles : String → Bool := fun _ => true
-  /-- Whether marks without a base stand on nothing in a font that has no dotted circle. By the pages they stand on the glyph for missing characters then (`script-arabic#handling-invalid-combining-marks:2`). -/
+  /-- Whether marks without a base stand on nothing in a font that has no dotted circle. By the pages they stand on the glyph for missing characters then (`script-arabic#handling-invalid-combining-marks/5`). -/
   needsCircle : Bool := false
   /-- How many characters around a text count for the forms of its letters. OpenType has no such number. -/
   mostAround : Nat := 1000
@@ -187,7 +187,7 @@ structure Profile where
   isLastVowelFirst : Bool := false
   /-- Whether a mark at the very start of a paragraph stands on a dotted circle in every script (`TextOptions.isAtStart`). The pages of some scripts say nothing of a mark without a letter. -/
   hasCircleAtStart : Bool := false
-  /-- Models in which `U+25CC` comes into the text before the last character of a sequence that `script-use` forbids (`script-use#independent-vowel-iv-plus-dependent-vowel-constraints-dv:1`),
+  /-- Models in which `U+25CC` comes into the text before the last character of a sequence that `script-use` forbids (`script-use#independent-vowel-iv-plus-dependent-vowel-constraints-dv/2`),
   whatever that character is. The page has the list for the Universal engine, and there a cluster ends before that character. -/
   circlesForForbidden : List String := []
 deriving Inhabited

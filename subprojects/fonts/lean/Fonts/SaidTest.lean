@@ -38,8 +38,8 @@ def weightsAndWidths : List (List Int) :=
 
 def axesOfIt : List (String × Int) := [("wght", 256), ("wdth", 257)]
 
-/-- spec 064 FR3: the names of a family of weights and widths (`stat#example-4-a-weightwidth-variable-font`, `stat#flags:4`): what need not be said is left out, and where nothing is left the font has a name for that, 2 here. In a model of four styles a light font is the regular
-one of a family of its own, and so is a condensed one (`stat#alternate-font-family-models:2,3,4,5`). Light is linked to Semibold, and Regular to Bold (`stat#axis-value-table-format-3:1`). -/
+/-- spec 064 FR3: the names of a family of weights and widths (`stat#example-4-a-weightwidth-variable-font`, `stat#flags/7`): what need not be said is left out, and where nothing is left the font has a name for that, 2 here. In a model of four styles a light font is the regular
+one of a family of its own, and so is a condensed one (`stat#alternate-font-family-models/7,8,18,36`). Light is linked to Semibold, and Regular to Bold (`stat#axis-value-table-format-3/4`). -/
 def names_of_styles : Bool :=
   let of (weight width : Int) : Option StyleName := (styled axesOfIt weightsAndWidths [("wght", weight), ("wdth", width)]).join
   of 400 100 = some { names := [2], family := [], style := [2], familyOfFour := [], styleOfFour := [2], linked := [(.of "wght", 700 * 0x10000)] } &&
@@ -52,12 +52,12 @@ def names_of_styles : Bool :=
    of table = some [2] && of (words [1, 0] ++ table.drop 4) = some [9]) &&
   -- the regular weight that is said, in a model of four styles
   (styled [("wght", 256)] [label 0 400 2] [("wght", 400)]).join.map (fun s => (s.familyOfFour, s.styleOfFour)) = some ([], [2]) && (styled [("wght", 256)] [label 0 500 3] [("wght", 500)]).join.map (·.familyOfFour) = some [3] &&
-  -- a label that is about older fonts of the family is none of this one (`stat#flags:3`)
+  -- a label that is about older fonts of the family is none of this one (`stat#flags/6`)
   (styled [("wght", 256)] [label 0 400 9 1 (linked? := some 700), label 0 400 2] [("wght", 400)]).join.map (fun s => (s.names, s.linked)) = some ([2], [])
 
 #guard names_of_styles
 
-/-- spec 064 FR3: an axis that the model of a family does not know goes to the name of the family (`stat#alternate-font-family-models:2`), and its order among the labels is that of the font. 21 is Display, for sizes from 24 on. -/
+/-- spec 064 FR3: an axis that the model of a family does not know goes to the name of the family (`stat#alternate-font-family-models/7`), and its order among the labels is that of the font. 21 is Display, for sizes from 24 on. -/
 def sizes_in_the_name_of_a_family : Bool :=
   (styled [("opsz", 256), ("wght", 257)] [label 0 24 21 (range? := some (24, 0x7FFF)), label 1 700 4] [("opsz", 30), ("wght", 700)]).join.map (fun s => (s.names, s.family, s.style)) = some ([21, 4], [21], [4])
 
@@ -88,7 +88,7 @@ def labels_that_touch : Bool :=
 
 #guard labels_that_touch
 
-/-- spec 064 FR3: `STAT`'s own sixth example: names for several axes together (`stat#axis-value-table-format-4:3,4,5,6`). Florid is 31 and Jagged 32. The one that has more of the values counts, and the first of two with as many; each axis that it leaves has its own label, and it stands
+/-- spec 064 FR3: `STAT`'s own sixth example: names for several axes together (`stat#axis-value-table-format-4/6-8,11`). Florid is 31 and Jagged 32. The one that has more of the values counts, and the first of two with as many; each axis that it leaves has its own label, and it stands
 where the first of its axes would. -/
 def names_of_several_axes : Bool :=
   let axes : List (String × Int) := [("TRM1", 256), ("TRM2", 257), ("wght", 258)]
@@ -114,8 +114,8 @@ def texts (own : List (Int × Int × Int × Int × List UInt8)) (tags? : Option 
   words [if tags?.isSome then 1 else 0, own.length, start] ++ words (own.zipIdx.flatMap fun ((platform, encoding, language, name, bytes), k) => [platform, encoding, language, name, (bytes.length : Int), place k]) ++
     (tags?.elim [] fun tags => words ((tags.length : Int) :: tags.zipIdx.flatMap fun (tag, k) => [(tag.length : Int), place (own.length + k)])) ++ all.flatten
 
-/-- spec 064 FR1: the texts of a name, in every language that the font has them in (`name#name-records`): those of the Unicode platform and of Windows are in UTF-16 (`name#unicode-platform-platform-id--0:1`, `name#windows-encoding-ids:5`), but for the three encodings with code
-pages (`name#windows-encoding-ids:4`), and a language from 0x8000 on has its tag in the table itself (`name#naming-table-version-1:2`). -/
+/-- spec 064 FR1: the texts of a name, in every language that the font has them in (`name#name-records`): those of the Unicode platform and of Windows are in UTF-16 (`name#unicode-platform-platform-id--0/10`, `name#windows-encoding-ids/6`), but for the three encodings with code
+pages (`name#windows-encoding-ids/5`), and a language from 0x8000 on has its tag in the table itself (`name#naming-table-version-1/10`). -/
 def texts_of_a_name : Bool :=
   let bold := words [0x42, 0x6F, 0x6C, 0x64]
   let of (own : List UInt8) (name : Nat) := ask (plain.put "name" own) (·.texts name)
@@ -140,7 +140,7 @@ def places_of_styles : Bool :=
 
 /-! ## Languages -/
 
-/-- spec 064 FR1: the tags of `meta` by the grammar of its page, which has BCP 47's subtags (`meta#scriptlangtag-values:1,7,9,10,11`), with their spaces (`meta#dlng-and-slng-design-and-supported-languages`). -/
+/-- spec 064 FR1: the tags of `meta` by the grammar of its page, which has BCP 47's subtags (`meta#scriptlangtag-values/6,20,24,36,37`), with their spaces (`meta#dlng-and-slng-design-and-supported-languages`). -/
 def tags_of_languages : Bool :=
   Meta.tagsOf "Latn, sr-Cyrl,  en-Latn-IN" = [{ script? := some "Latn" }, { language? := some "sr", script? := some "Cyrl" }, { language? := some "en", script? := some "Latn", region? := some "IN" }] &&
   Meta.tagsOf "zh-yue-Hant, sgn-ase, es-419" = [{ language? := some "zh-yue", script? := some "Hant" }, { language? := some "sgn-ase" }, { language? := some "es", region? := some "419" }] &&
@@ -167,7 +167,7 @@ def metadata (own : List (String × String)) : List UInt8 :=
   let place (k : Nat) : Nat := start + ((own.take k).map fun (_, s) => (bytes s).length).foldl (· + ·) 0
   long 1 ++ long 0 ++ long 0 ++ long own.length ++ (own.zipIdx.flatMap fun ((tag, s), k) => long (Tag.of tag).code ++ long (place k) ++ long (bytes s).length) ++ own.flatMap fun (_, s) => bytes s
 
-/-- spec 064 FR1: a font that only says for whom it was made says with that what it can write, and the other way round it says nothing (`meta#dlng-and-slng-design-and-supported-languages:3`). Of two records with one tag the first one counts (`meta#table-formats`). -/
+/-- spec 064 FR1: a font that only says for whom it was made says with that what it can write, and the other way round it says nothing (`meta#dlng-and-slng-design-and-supported-languages/24`). Of two records with one tag the first one counts (`meta#table-formats`). -/
 def languages_of_a_font : Bool :=
   let of (own : List (String × String)) : Option (Option (List Nat) × Option (List Nat)) := ask [("meta", metadata own)] fun f => return let (a, b) := ← f.languages; (a.map fun l => [l.length], b.map fun l => [l.length])
   of [("dlng", "Latn, Grek")] = some (some [2], some [2]) && of [("slng", "Latn")] = some (none, some [1]) && Meta.languages [(.of "dlng", "Latn")] "appl" = none && of [("dlng", "Latn"), ("slng", "Latn, Grek, Cyrl"), ("slng", "Arab")] = some (some [1], some [3]) && of [] = some (none, none)
@@ -200,7 +200,7 @@ def boxes (base : List UInt8) (others : Tables := []) (without : List String := 
     fun f => return (← f.ideographs?).map fun i => (sides i.em, i.center, i.face?.map sides, i.hasWrongEdge)
 
 /-- spec 064 FR14: the box around ideographs, by the font that the page describes (`baselinetags#example`): 120 units below the baseline, and an em from there on if nothing else is said (`baselinetags#ideographic-em-box`). Its middle is rounded towards 0
-(`baselinetags#ideographic-em-box:1`). -/
+(`baselinetags#ideographic-em-box/24`). -/
 def boxes_of_ideographs : Bool :=
   let square : List Rat := [0, 1000, -120, 880]
   (boxes (baselines [("ideo", -120), ("idtp", 880)] [])).join.map (·.1) = some square && (boxes (baselines [("ideo", -120)] [])).join = some (square, (500, 380), none, false) &&
@@ -211,7 +211,7 @@ def boxes_of_ideographs : Bool :=
 
 #guard boxes_of_ideographs
 
-/-- spec 064 FR14: a font of East Asia without `ideo` has the typographic ascender and descender of `OS/2` (`os2#stypoascender:3`, `os2#stypodescender:3`, `recom#opentype-cjk-font-guidelines`), and its width is an em, whatever its vertical axis says. What kind of font it is `meta` says, and without that the
+/-- spec 064 FR14: a font of East Asia without `ideo` has the typographic ascender and descender of `OS/2` (`os2#stypoascender/13`, `os2#stypodescender/13`, `recom#opentype-cjk-font-guidelines`), and its width is an em, whatever its vertical axis says. What kind of font it is `meta` says, and without that the
 blocks or the code pages of `OS/2` (`baselinetags#ideographic-em-box`). -/
 def fonts_of_east_asia : Bool :=
   let typo : List Rat := [0, 1000, -200, 800]
@@ -235,7 +235,7 @@ def boxes_of_an_instance : Bool :=
 #guard fonts_of_east_asia
 #guard boxes_of_an_instance
 
-/-- spec 064 FR14: the box of the ink by `icfb` and `icft` (`baselinetags#ideographic-character-face:2`), in the order of the page: the upper and the left edge come from the margin at the bottom, and the right one from the left one. -/
+/-- spec 064 FR14: the box of the ink by `icfb` and `icft` (`baselinetags#ideographic-character-face/18`), in the order of the page: the upper and the left edge come from the margin at the bottom, and the right one from the left one. -/
 def boxes_of_ink : Bool :=
   let ink (horizontal vertical : List (String × Int)) : Option (List Rat) := (boxes (baselines ([("icfb", -76)] ++ horizontal ++ [("ideo", -120)]) vertical)).join.bind (·.2.2.1)
   -- the page's own example, two weights of one family (`baselinetags#example-1`)
@@ -302,7 +302,7 @@ def pictures (strikes : List (Int × Int × List (Option (Int × Int × String �
 def picture (table : List UInt8) (glyph ppem ppi : Nat) : Option (Option (String × List UInt8 × Nat × (Rat × Rat) × Bool)) :=
   ask (plain ++ [("sbix", table)]) fun f => return (← f.pictureOf? glyph ppem ppi).map fun p => (p.form.toString, p.data.toByteArray.data.toList, p.ppem, p.place, p.hasOutline)
 
-/-- spec 064 FR5: which strike a picture comes from (`sbix#strikes:2`): of those that have the glyph the smallest that is as large as it is asked for, or else the largest, and at one size the one whose density is nearest. Glyph 0 of this font has an outline and glyph 1 has none. -/
+/-- spec 064 FR5: which strike a picture comes from (`sbix#strikes/11`): of those that have the glyph the smallest that is as large as it is asked for, or else the largest, and at one size the one whose density is nearest. Glyph 0 of this font has an outline and glyph 1 has none. -/
 def strikes_of_pictures : Bool :=
   let own (n : UInt8) : Option (Int × Int × String × List UInt8) := some (0, 0, "png ", [n])
   let table := pictures [(20, 72, [own 1, own 2, none]), (40, 72, [own 3, none, none]), (40, 144, [own 4, none, none]), (80, 72, [own 5, own 6, none])]
@@ -329,7 +329,7 @@ def corners_of_pictures : Bool :=
 #guard places_of_pictures
 #guard corners_of_pictures
 
-/-- spec 064 FR5, FR10: `dupe` stands for the picture of another glyph (`sbix#glyph-data:1`), also by way of a third one, which is put where that one's numbers say. Glyphs that lead around in a circle have none, and a picture that is broken is no matter to another glyph. -/
+/-- spec 064 FR5, FR10: `dupe` stands for the picture of another glyph (`sbix#glyph-data/11`), also by way of a third one, which is put where that one's numbers say. Glyphs that lead around in a circle have none, and a picture that is broken is no matter to another glyph. -/
 def pictures_of_other_glyphs : Bool :=
   let dupe (glyph : UInt8) : Option (Int × Int × String × List UInt8) := some (7, 7, "dupe", [0, glyph])
   let of (own : List (Option (Int × Int × String × List UInt8))) (glyph : Nat) := (picture (pictures [(20, 72, own)]) glyph 20 72).map (·.map fun p => (p.2.1, p.2.2.2.1))
@@ -397,7 +397,7 @@ def big (height width : Nat) (x y : Int) (advance : Nat) (x' y' : Int) (advance'
 def bitmap (tables : Tables) (glyph ppem : Nat) (isVertical isColor : Bool := false) : Option (Option ((Nat × Nat) × (Nat × Nat) × Option (Int × Int × Nat) × List Nat)) :=
   ask (plain.put "maxp" (longMaxp 3) ++ tables) fun f => return (← f.bitmapOf? isColor glyph ppem ppem isVertical).map fun p => (p.ppem, (p.width, p.height), p.place?.map fun q => (q.left, q.top, q.advance), p.pixels.toList)
 
-/-- spec 064 FR21: the five formats of an index, and images whose metrics stand beside them or in the index (`eblc#indexsubtable-formats:2,3`): three by two pixels, each row with a new byte in the formats 1 and 6, and one behind the other in 2, 5 and 7
+/-- spec 064 FR21: the five formats of an index, and images whose metrics stand beside them or in the index (`eblc#indexsubtable-formats/12,15,19`): three by two pixels, each row with a new byte in the formats 1 and 6, and one behind the other in 2, 5 and 7
 (`ebdt#format-1-small-metrics-byte-aligned-data`, `ebdt#format-2-small-metrics-bit-aligned-data`). All of them show `101` over `011`. -/
 def formats_of_bitmaps : Bool :=
   let metrics := small 2 3 (-1) 4 5
@@ -483,7 +483,7 @@ def sizes_of_bitmaps : Bool :=
 #guard sizes_of_bitmaps
 
 /-- spec 064 FR5: color bitmaps have 32 bits for a pixel in the order blue, green, red and alpha, multiplied by alpha: "full-green with half translucency" is `00 80 00 80` (`cbdt#uncompressed-color-bitmaps`). They are scaled, and the smallest strike that is larger is the one for that, or else the
-largest (`cbdt#scaling-behavior:1`). A file in PNG comes as it is, in three formats (`cbdt#compressed-color-bitmaps`). -/
+largest (`cbdt#scaling-behavior/3`). A file in PNG comes as it is, in three formats (`cbdt#compressed-color-bitmaps`). -/
 def color_bitmaps : Bool :=
   let strike (ppem : Nat) (bytes : List UInt8) (image : Nat := 1) : Strike := { ppemX := ppem, ppemY := ppem, bits := 32, ranges := [{ first := 1, last := 1, index := 1, image, images := [small 1 1 0 0 3 ++ bytes] }] }
   let of (strikes : List Strike) (ppem : Nat) := (bitmap (bitmaps strikes true) 1 ppem (isColor := true)).map (·.map fun p => (p.1.1, p.2.2.2))
@@ -499,7 +499,7 @@ def color_bitmaps : Bool :=
 
 /-! ## Glyphs of an instance -/
 
-/-- spec 064 FR6: `rvrn` for a client that looks at no scripts (`features_pt#tag-rvrn:3,4`): the first record with this tag counts, whichever script has it, and no other feature. Here the first one turns glyph 1 into 2, a second one into the first form of lookup 0, and `liga` does nothing. -/
+/-- spec 064 FR6: `rvrn` for a client that looks at no scripts (`features_pt#tag-rvrn/22,24`): the first record with this tag counts, whichever script has it, and no other feature. Here the first one turns glyph 1 into 2, a second one into the first form of lookup 0, and `liga` does nothing. -/
 def glyphs_without_a_script : Bool :=
   let of (records : List (String × List UInt8 × List Int)) (own : List Int) (glyphs : List Nat) := ask (plain ++ [("GSUB", features records own)]) (·.requiredGlyphs #[] glyphs)
   of [("rvrn", [], [1]), ("rvrn", [], [])] [1] [1, 0, 1, 2] = some [2, 0, 2, 2] && of [("rvrn", [], []), ("rvrn", [], [1])] [1] [1, 2] = some [1, 2] && of [("liga", [], [1])] [0] [1, 2] = some [1, 2] && ask plain (·.requiredGlyphs #[] [1, 2]) = some [1, 2] &&
@@ -530,7 +530,7 @@ def signatures_of_fonts : Bool :=
 
 #guard signatures_of_fonts
 
-/-- spec 064 FR1: the signature of a collection is about all of its file without the table, whose three fields in the header are 0, and no sum is made anew (`dsig#signatures-for-font-collection-files:4,5`). It is the last table of the file (`dsig#signatures-for-font-collection-files:1`), and one
+/-- spec 064 FR1: the signature of a collection is about all of its file without the table, whose three fields in the header are 0, and no sum is made anew (`dsig#signatures-for-font-collection-files/9,11`). It is the last table of the file (`dsig#signatures-for-font-collection-files/1`), and one
 behind which something stands is refused. -/
 def signatures_of_collections : Bool :=
   let table := dsig [[5, 6]] 1
@@ -557,7 +557,7 @@ theorem overshoots_of_zones :
     place (1 / 25) (-10) true = -10 ∧ place (1 / 25) 705 false = 705 := by
   decide +kernel
 
-/-- spec 064 FR4: the size in points that belongs to a `BlueScale`, by the formula and the examples of the page (`cff2#privatedict-hinting-operators:8,10`): its default, 0.039625, is that of 10 points, and 11 points have 0.04379. -/
+/-- spec 064 FR4: the size in points that belongs to a `BlueScale`, by the formula and the examples of the page (`cff2#privatedict-hinting-operators/80,83`): its default, 0.039625, is that of 10 points, and 11 points have 0.04379. -/
 theorem sizes_of_blue_scales : Cff.pointSizeOf (mkRat 39625 1000000) = 10 ∧ Cff.blueScaleOf 10 = mkRat 39625 1000000 ∧ (Cff.blueScaleOf 11 * 100000).floor = 4379 ∧ Cff.pointSizeOf (Cff.blueScaleOf 11) = 11 := by decide +kernel
 
 /-- spec 064 FR4: the heights of a family and the common widths of stems count while the difference is less than a pixel, by the examples of `cff2#privatedict-hinting-operators`: an x-height of 560 takes the 540 of its family at 10 pixels for an em of 1,000 units, where they are 0.2 pixels apart, and

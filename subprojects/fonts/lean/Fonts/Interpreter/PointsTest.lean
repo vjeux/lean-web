@@ -28,7 +28,7 @@ def vectors : Bool := decide <|
 
 #guard vectors
 
-/-- spec 064 FR4: what is kept of a number on the stack are 32 bits with their sign (`tt_instructions#the-stack:1`). -/
+/-- spec 064 FR4: what is kept of a number on the stack are 32 bits with their sign (`tt_instructions#the-stack/5`). -/
 def numbers_of_32_bits : Bool := decide <|
     given (do push 0x7FFFFFFF; push 1; Instruction.run .ADD 0; pop) = some (-0x80000000) ∧
     given (do push (-0x80000000); push 1; Instruction.run .SUB 0; pop) = some 0x7FFFFFFF ∧ given (do push 0x80000000; pop) = some (-0x80000000) ∧

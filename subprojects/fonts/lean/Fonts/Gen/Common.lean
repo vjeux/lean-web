@@ -284,7 +284,7 @@ record FeatureVariations in "chapter2" "FeatureVariations table" where
   featureVariationRecords : FeatureVariationRecord(here)[featureVariationRecordCount]
 
 /-- What a feature `cv01` to `cv99` says of itself: names for menus, and the characters that it has other glyphs for. Without names for its
-parameters `firstParamUiLabelNameId` is 0 (`features_ae/Tag: 'cv01' – 'cv99':1`). -/
+parameters `firstParamUiLabelNameId` is 0 (`features_ae/Tag: 'cv01' – 'cv99'/9`). -/
 record CharacterVariantParams in "features_ae" "Tag: 'cv01' – 'cv99'" where
   format : uint16
   featUiLabelNameId : uint16

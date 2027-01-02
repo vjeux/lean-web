@@ -126,7 +126,7 @@ deriving Inhabited
 def Font.glyphVariations? (f : Font) : Read (Option GlyphVariations) := do
   let some (bytes, header, axisCount) ← f.variationTable? (.of "gvar") Gvar.read | return none
   sameAxes axisCount header.axisCount
-  -- the number of glyphs is that of the font (`gvar/'gvar' header:2`)
+  -- the number of glyphs is that of the font (`gvar/'gvar' header/9`)
   unless header.glyphCount = (← f.numGlyphs) do throw "gvar has another number of glyphs than maxp"
   let sharedTuples ← if header.sharedTupleCount = 0 then pure default else SharedTuples.sharedTuples <$> header.sharedTuplesOffset.get
   return some { bytes, header, sharedTuples }

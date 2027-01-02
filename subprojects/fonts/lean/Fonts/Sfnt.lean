@@ -7,8 +7,8 @@ An OpenType font file is a directory of tables, or a collection of such director
 tag.
 
 A file is what its bytes say, whatever its name is (`otff#filenames`). Names that end in .TTC and .OTC are for collections
-(`otff#filenames:1`), the first for those with TrueType outlines and the second for those with `CFF ` or `CFF2`
-(`otff#the-font-collection-file-structure:6,7`). -/
+(`otff#filenames/3`), the first for those with TrueType outlines and the second for those with `CFF ` or `CFF2`
+(`otff#the-font-collection-file-structure/19,20`). -/
 
 namespace Fonts
 
@@ -28,18 +28,18 @@ namespace Font
 
 /-- The offsets of the table directories in a file: one for a font, and as many as there are fonts for a collection
 (`otff#font-collections`, `otff#the-font-collection-file-structure`, `otff#ttc-header`). The header is at the beginning of the file, and
-each font has a whole directory (`otff#the-font-collection-file-structure:1,2`).
+each font has a whole directory (`otff#the-font-collection-file-structure/2,3`).
 
 What the fonts of a collection share is theirs to say, and nothing here depends on it: the tables that say which font it is and what its
-characters are would be its own, and those with glyphs and instructions shared (`otff#the-font-collection-file-structure:3,4,5`). A
-signature is at the end of the file (`otff#ttc-header:1`), and nothing here looks at it. -/
+characters are would be its own, and those with glyphs and instructions shared (`otff#the-font-collection-file-structure/7,14,15`). A
+signature is at the end of the file (`otff#ttc-header/3`), and nothing here looks at it. -/
 def directories (file : Bytes) : Read (Array Nat) := do
   if (← Tag.shape.read file 0) = Tag.of "ttcf" then
     (← TTCHeader.read file).tableDirectoryOffsets.toArray
   else return #[0]
 
 /-- What a font can say its version is: 1.0, 'OTTO', and 'true' in fonts for Apple's systems. A font with TrueType outlines has the first,
-and one with `CFF ` or `CFF2` the second (`otff#table-directory:1,2`). Apple's is none of OpenType's (`otff#table-directory:3`), and
+and one with `CFF ` or `CFF2` the second (`otff#table-directory/6,7`). Apple's is none of OpenType's (`otff#table-directory/9`), and
 browsers read it. -/
 def versions : List Nat := [0x00010000, (Tag.of "OTTO").code, (Tag.of "true").code]
 
@@ -61,7 +61,7 @@ def table? (f : Font) (tag : Tag) : Read (Option Bytes) :=
     | .error _ => throw s!"the table {tag} reaches beyond the end of the file"
 
 /-- The bytes of a table that a font can do without, and the header that it begins with, which has its version. A table whose major version
-is not known counts as missing (`otff#table-version-numbers:6`). -/
+is not known counts as missing (`otff#table-version-numbers/29`). -/
 def known? {α : Type} (f : Font) (tag : Tag) (header : Bytes → Read α) : Read (Option (Bytes × α)) := do
   let some b ← f.table? tag | return none
   return (← ifKnown (header b)).map (b, ·)
@@ -74,7 +74,7 @@ def table (f : Font) (tag : Tag) : Read Bytes := do
 end Font
 
 /-- The checksum of a table: the sum of its `uint32` units modulo 2^32 (`otff#calculating-checksums`). Data whose length is no multiple of
-four is filled up with zeros (`otff#calculating-checksums:2`). -/
+four is filled up with zeros (`otff#calculating-checksums/6`). -/
 def checksum (b : Bytes) : Nat :=
   let byte (i : Nat) : Nat := if h : i < b.size then (b.get i h).toNat else 0
   (List.range ((b.size + 3) / 4)).foldl (init := 0) fun sum k =>

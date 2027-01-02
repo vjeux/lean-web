@@ -11,7 +11,7 @@ is read; a browser's sanitizer can refuse a font for some of them (spec 064 FR11
 namespace Fonts
 
 /-- The checksum that a directory has for a table. That of `head` is made while `checksumAdjustment`, its third `uint32`, is 0, whatever
-the font has there (`otff#calculating-checksums:3`). -/
+the font has there (`otff#calculating-checksums/14`). -/
 def tableChecksum (tag : Tag) (b : Bytes) : Nat :=
   let adjustment := if tag = .of "head" then (b.u32 8).toOption.getD 0 else 0
   (checksum b + 0x100000000 - adjustment) % 0x100000000
@@ -42,40 +42,40 @@ def standardTables : List Tag :=
   [RequiredTables.tables, TrueTypeTables.tables, CffTables.tables, SvgTables.tables, BitmapTables.tables, LayoutTables.tables,
     VariationTables.tables, ColorTables.tables, OtherTables.tables].flatMap tagsOf
 
-/-- What the standard asks of every font (`otff#required-tables:1`), with `STAT` of one that has variations
-(`otff#other-opentype-tables:1`), and this one does not have. Such a font is read all the same, and what needs one of these tables says so. -/
+/-- What the standard asks of every font (`otff#required-tables/1`), with `STAT` of one that has variations
+(`otff#other-opentype-tables/1`), and this one does not have. Such a font is read all the same, and what needs one of these tables says so. -/
 def Font.missingTables (f : Font) : List Tag :=
   let has (tag : Tag) : Bool := f.tables.any (·.tableTag = tag)
   (tagsOf RequiredTables.tables ++ if has VariationTables.fvar then [VariationTables.STAT] else []).filter (!has ·)
 
 /-- A rule for a directory. -/
 inductive DirectoryRule where
-  /-- The fields that help a binary search are right, for old programs that use them (`otff#table-directory:5`). -/
+  /-- The fields that help a binary search are right, for old programs that use them (`otff#table-directory/21`). -/
   | searchFields
-  /-- The records are in the order of their tags (`otff#table-directory:6`). -/
+  /-- The records are in the order of their tags (`otff#table-directory/27`). -/
   | sorted
-  /-- No table of the standard is there twice (`otff#table-directory:7`). Of others the specification that has them says how many a font can
+  /-- No table of the standard is there twice (`otff#table-directory/30`). Of others the specification that has them says how many a font can
   have (`otff#table-directory`). -/
   | once
-  /-- Each tag is one (`otff#data-types:1,2,3`). A font can have tables that the standard does not know, whose tags Microsoft would like
-  to hear of (`otff#table-directory:8`). -/
+  /-- Each tag is one (`otff#data-types/28,33,34`). A font can have tables that the standard does not know, whose tags Microsoft would like
+  to hear of (`otff#table-directory/36`). -/
   | tags
-  /-- Every table begins at a multiple of four (`otff#table-directory:9`). -/
+  /-- Every table begins at a multiple of four (`otff#table-directory/38`). -/
   | aligned
-  /-- What is between tables is 0 (`otff#table-directory:9`). In a collection the tables of all of its fonts count, and what is between them
+  /-- What is between tables is 0 (`otff#table-directory/38`). In a collection the tables of all of its fonts count, and what is between them
   can be a directory. -/
   | padded
-  /-- No table has bytes in common with another one (`otff#table-directory:11`), in a collection with one of another font either. One that is
+  /-- No table has bytes in common with another one (`otff#table-directory/42`), in a collection with one of another font either. One that is
   there under two tags, or that two fonts share, is no other one. -/
   | apart
-  /-- The length of a table is that of its data, without what fills it up (`otff#table-directory:10`, `otff#calculating-checksums:1`), so
-  that it ends in the file; and the record has the table's checksum, in a collection too (`otff#calculating-checksums:4`). -/
+  /-- The length of a table is that of its data, without what fills it up (`otff#table-directory/39`, `otff#calculating-checksums/5`), so
+  that it ends in the file; and the record has the table's checksum, in a collection too (`otff#calculating-checksums/15`). -/
   | checksums
   /-- `checksumAdjustment` of `head` is what `adjustment` says. In a collection it says nothing, and can be 0
   (`otff#calculating-checksums`). -/
   | wholeChecksum
-  /-- The signature of a collection is behind all tables of its fonts, at the end of the file (`otff#ttc-header:1`,
-  `dsig#signatures-for-font-collection-files:1`), and begins at a multiple of four like every table. Without one the numbers for it are 0
+  /-- The signature of a collection is behind all tables of its fonts, at the end of the file (`otff#ttc-header/3`,
+  `dsig#signatures-for-font-collection-files/1`), and begins at a multiple of four like every table. Without one the numbers for it are 0
   (`otff#ttc-header`). -/
   | signature
 deriving DecidableEq, Repr

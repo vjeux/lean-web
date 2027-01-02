@@ -4,7 +4,7 @@ import Fonts.Layout.Shape
 /-!
 # What a font says of its features
 
-The parameters of a feature (`chapter2#feature-table:2`): for which sizes a font is made (`features_pt#tag-size`), and what the stylistic sets and the variants of characters are called, which are for the menus of a program
+The parameters of a feature (`chapter2#feature-table/12`): for which sizes a font is made (`features_pt#tag-size`), and what the stylistic sets and the variants of characters are called, which are for the menus of a program
 (`features_pt#tag-ss01---ss20`, `features_ae#tag-cv01--cv99`). A name is its number in the table `name`.
 -/
 

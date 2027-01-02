@@ -11,8 +11,8 @@ font.
 namespace Fonts
 
 /-- The font header. What it asks of fonts, none of which changes how it is read: `checksumAdjustment` counts for nothing in a collection
-(`head/table:1`), and nothing here uses it. Of the bits of `flags`, 3 is for fonts with instructions, 5 to 10 and, with embedded bitmaps, 13
-are better left at 0 (`head/table:2,3,4`), and `unitsPerEm` is best a power of 2 with TrueType outlines (`head/table:5`). -/
+(`head/table/5`), and nothing here uses it. Of the bits of `flags`, 3 is for fonts with instructions, 5 to 10 and, with embedded bitmaps, 13
+are better left at 0 (`head/table/8,10,13`), and `unitsPerEm` is best a power of 2 with TrueType outlines (`head/table/18`). -/
 record Head in "head" "" where
   majorVersion : uint16 known 1
   minorVersion : uint16
@@ -41,7 +41,7 @@ record MaxpBase where
   numGlyphs : uint16
 
 /-- The maximum profile of a font with TrueType outlines: what version 1.0 has behind the number of glyphs. `maxZones` is 1 or 2, by whether
-instructions use the twilight zone, and 2 is what most fonts are to have (`maxp/Version 1.0:1`). -/
+instructions use the twilight zone, and 2 is what most fonts are to have (`maxp/Version 1.0/7`). -/
 record MaxpTrueType where
   maxPoints : uint16
   maxContours : uint16
@@ -58,7 +58,7 @@ record MaxpTrueType where
   maxComponentElements : uint16
   maxComponentDepth : uint16
 
-/-- The horizontal header. Its two smallest side bearings are those of the glyphs that have an outline (`hhea/table:1,2`), and nothing here
+/-- The horizontal header. Its two smallest side bearings are those of the glyphs that have an outline (`hhea/table/7,8`), and nothing here
 takes them for the bearings of a glyph. -/
 record Hhea in "hhea" "" where
   majorVersion : uint16 known 1
@@ -91,7 +91,7 @@ record Hmtx (numGlyphs numberOfHMetrics : Nat) in "hmtx" "Horizontal Metrics Tab
   leftSideBearings : FWORD[numGlyphs - numberOfHMetrics]
 
 /-- The vertical header, version 1.0. `advanceHeightMax`, the two smallest side bearings and `yMaxExtent` follow from the glyphs
-(`vhea/VheaHeader, version 1.0:1`, `vhea/VheaHeader, version 1.1:1`), so a font can have them wrong. Nothing here uses them. -/
+(`vhea/VheaHeader, version 1.0/5`, `vhea/VheaHeader, version 1.1/12`), so a font can have them wrong. Nothing here uses them. -/
 record Vhea10 in "vhea" "VheaHeader, version 1.0" where
   version : Version16Dot16 known 1
   ascent : FWORD

@@ -28,8 +28,8 @@ namespace Stat
 - A value alone counts before a range that ends there, and before one that begins there, if the range is not meant to have its name for just
   this value.
 - Of two ranges that meet the higher one counts, but not when the lower one is meant for this value and the higher one for a larger one
-  (`stat#axis-value-table-format-2:3`). That is so for a range of one value, too, which has nothing but that in common with its neighbor. Of two that have more in common the one that lies inside of the other is ignored, and else the
-  higher one counts (`stat#axis-value-table-format-2:4,6`); of two that are the same the first one does (`stat#axis-value-table-format-2:5`). -/
+  (`stat#axis-value-table-format-2/14`). That is so for a range of one value, too, which has nothing but that in common with its neighbor. Of two that have more in common the one that lies inside of the other is ignored, and else the
+  higher one counts (`stat#axis-value-table-format-2/18,20`); of two that are the same the first one does (`stat#axis-value-table-format-2/19`). -/
 def isBetter (value : Int) (a b : AxisLabel) : Bool :=
   let own (x : AxisLabel) : Int := (x.values.head?.map (·.2)).getD 0
   match a.range?, b.range? with
@@ -55,10 +55,10 @@ def labelOf? (all : List AxisLabel) (axis : Nat) (value : Int) : Option AxisLabe
     | some y => if isBetter value x y then some x else some y
     | none => some x)
 
-/-- The labels that make the name of a style with some values (`stat#alternate-font-family-models`, `stat#axis-value-table-format-4:3,4,5`): of
+/-- The labels that make the name of a style with some values (`stat#alternate-font-family-models`, `stat#axis-value-table-format-4/6-8`): of
 those for several axes together the one that has the most of them counts, and the first of two with as many; every axis that it leaves has the
-label of its own value. Labels that say something of older fonts are not about this one (`stat#flags:3`). They come in the order of
-`axisOrdering`, and one for several axes has the lowest of theirs (`stat#axis-value-table-format-4:6`). -/
+label of its own value. Labels that say something of older fonts are not about this one (`stat#flags/6`). They come in the order of
+`axisOrdering`, and one for several axes has the lowest of theirs (`stat#axis-value-table-format-4/11`). -/
 def labelsOf (axes : List AxisRecord) (all : List AxisLabel) (values : List (Nat × Int)) : List AxisLabel :=
   let all := all.filter fun x => x.flags % 2 = 0
   let whole := all.filter fun x => x.format = 4 && x.values.all fun v => values.contains v
@@ -70,7 +70,7 @@ def labelsOf (axes : List AxisRecord) (all : List AxisLabel) (values : List (Nat
   let order (x : AxisLabel) : Nat := ((x.values.filterMap fun (axis, _) => (axes[axis]?).map (·.axisOrdering)).min?).getD 0
   (best.toList ++ others).mergeSort fun a b => order a ≤ order b
 
-/-- The numbers of the names of a style: without those that need not be said (`stat#flags:4`), and if that leaves none, the name that the font has for this (`stat#style-attributes-header`), or in a table of version 1.0, which has no such
+/-- The numbers of the names of a style: without those that need not be said (`stat#flags/7`), and if that leaves none, the name that the font has for this (`stat#style-attributes-header`), or in a table of version 1.0, which has no such
 name, that of the weight (`stat#flags`). -/
 def nameOf (h : Header) (axes : List AxisRecord) (own : List AxisLabel) : List Nat :=
   let said := own.filter fun x => x.flags / 2 % 2 = 0
@@ -79,7 +79,7 @@ def nameOf (h : Header) (axes : List AxisRecord) (own : List AxisLabel) : List N
     let weight := own.find? fun x => x.values.any fun (axis, _) => (axes[axis]?).any (·.axisTag = .of "wght")
     (h.elidedFallbackNameID <|> weight.map (·.name)).toList
 
-/-- The two names that an application with a smaller model of families needs (`stat#alternate-font-family-models:2,3,4,5`): what is no weight,
+/-- The two names that an application with a smaller model of families needs (`stat#alternate-font-family-models/7,8,18,36`): what is no weight,
 width, italic or slant goes to the family, and in a model of four styles also every weight but regular and bold, and every width. Names that need not be said are left out of both, and a style that has none left is called as
 in `nameOf`: a light font is the regular one of a light family. -/
 def projected (h : Header) (axes : List AxisRecord) (own : List AxisLabel) (isOfFour : Bool) : List Nat × List Nat :=
@@ -91,7 +91,7 @@ def projected (h : Header) (axes : List AxisRecord) (own : List AxisLabel) (isOf
   let (style, family) := own.partition isStyle
   ((family.filter fun x => x.flags / 2 % 2 = 0).map (·.name), nameOf h axes style)
 
-/-- The value that a style is linked to, such as the bold one of a weight (`stat#axis-value-table-format-3:1,2,3`). A label that is about older fonts of the family links none of this one (`stat#flags:3`). -/
+/-- The value that a style is linked to, such as the bold one of a weight (`stat#axis-value-table-format-3/4,6,7`). A label that is about older fonts of the family links none of this one (`stat#flags/6`). -/
 def linked? (all : List AxisValueTable) (axis : Nat) (value : Int) : Option Int := all.findSome? fun
   | .format3 t => if t.axisIndex = axis ∧ t.value = value ∧ t.flags % 2 = 0 then some t.linkedValue else none
   | _ => none
@@ -121,9 +121,9 @@ def isRegistered (all subtag : String) : Bool :=
     | [first, last] => s.length = first.length && first ≤ s && s ≤ last
     | _ => false)
 
-/-- A tag by the grammar of the page (`meta#scriptlangtag-values:1,7,9`): a language, a script or both, then a region, variants, extensions and what is for private use, each of the form that BCP 47 has for it (RFC 5646 §2.1). Its
-subtags have to be valid, too (`meta#scriptlangtag-values:2`): all but those of extensions and of private use stand in IANA's registry, no variant and no extension is there twice (§2.2.9), and behind a short language there is no more
-than one extended one (§2.2.2, rule 4). Another tag is ignored, and so are scripts that say nothing (`meta#scriptlangtag-values:10,11`). -/
+/-- A tag by the grammar of the page (`meta#scriptlangtag-values/6,20,24`): a language, a script or both, then a region, variants, extensions and what is for private use, each of the form that BCP 47 has for it (RFC 5646 §2.1). Its
+subtags have to be valid, too (`meta#scriptlangtag-values/13`): all but those of extensions and of private use stand in IANA's registry, no variant and no extension is there twice (§2.2.9), and behind a short language there is no more
+than one extended one (§2.2.2, rule 4). Another tag is ignored, and so are scripts that say nothing (`meta#scriptlangtag-values/36,37`). -/
 def ScriptLangTag.ofString? (text : String) : Option ScriptLangTag := do
   let parts := text.splitOn "-"
   guard (parts.all fun p => 1 ≤ p.length && p.length ≤ 8 && areAlphanumeric p)
@@ -160,7 +160,7 @@ where
         let own := more.takeWhile (·.length ≠ 1)
         !own.isEmpty && !seen.contains p.toLower && areExtensions left (p.toLower :: seen) (more.drop own.length)
 
-/-- The script of a tag: its own, or the one that its language is usually written in (`meta#scriptlangtag-values:5`). -/
+/-- The script of a tag: its own, or the one that its language is usually written in (`meta#scriptlangtag-values/17`). -/
 def ScriptLangTag.usualScript? (t : ScriptLangTag) : Option String :=
   t.script? <|> t.language?.bind fun l => Subtags.usualScripts.lookup ((l.toLower.splitOn "-").headD "")
 
@@ -169,7 +169,7 @@ def tagsOf (text : String) : List ScriptLangTag :=
   (text.splitOn ",").filterMap fun part => ScriptLangTag.ofString? (part.trimAscii.toString)
 
 /-- What a font says for `dlng` or `slng`: the first record counts. A font that says for which languages it is made and not which ones it can
-write says both with that; the other way round it says nothing of the first (`meta#dlng-and-slng-design-and-supported-languages:3`). -/
+write says both with that; the other way round it says nothing of the first (`meta#dlng-and-slng-design-and-supported-languages/24`). -/
 def languages (own : List (Tag × String)) (tag : String) : Option (List ScriptLangTag) :=
   let find (tag : String) : Option String := (own.find? (·.1 = .of tag)).map (·.2)
   (find tag <|> if tag = "slng" then find "dlng" else none).map tagsOf
@@ -205,7 +205,7 @@ structure EmBox where
 deriving Repr, DecidableEq, Inhabited
 
 /-- The box around an ideograph (`baselinetags#ideographic-em-box`): the baselines `ideo` and `idtp` of the horizontal axis, or an em above the first where the second is missing; across from 0 to `idtp` of the vertical axis, or an em;
-and for a font of East Asia without `ideo` the typographic ascender and descender (`os2#stypoascender:3`, `os2#stypodescender:3`). A font that is none of these has no such box. -/
+and for a font of East Asia without `ideo` the typographic ascender and descender (`os2#stypoascender/13`, `os2#stypodescender/13`). A font that is none of these has no such box. -/
 def ideographicEmBox? (horizontal vertical : List (Tag × Rat)) (unitsPerEm : Nat) (typo? : Option (Rat × Rat)) (isCjk : Bool) : Option EmBox :=
   let find (all : List (Tag × Rat)) (tag : String) : Option Rat := (all.find? (·.1 = .of tag)).map (·.2)
   match find horizontal "ideo" with
@@ -215,13 +215,13 @@ def ideographicEmBox? (horizontal vertical : List (Tag × Rat)) (unitsPerEm : Na
 /-- Whether the vertical axis has another place than 0 for `ideo`, of which the page warns (`baselinetags#ideographic-em-box`): the left edge is 0 all the same. -/
 def hasWrongEdge (vertical : List (Tag × Rat)) : Bool := vertical.any fun (tag, at_) => tag = .of "ideo" && at_ ≠ 0
 
-/-- The nearest integer on the side of 0 (`baselinetags#ideographic-em-box:1`, `baselinetags#ideographic-character-face:3`). -/
+/-- The nearest integer on the side of 0 (`baselinetags#ideographic-em-box/24`, `baselinetags#ideographic-character-face/38`). -/
 def towardsZero (x : Rat) : Int := if x < 0 then -((-x).floor) else x.floor
 
 /-- The middle of the box, for the baselines in the center. -/
 def EmBox.center (b : EmBox) : Int × Int := (towardsZero ((b.left + b.right) / 2), towardsZero ((b.bottom + b.top) / 2))
 
-/-- The box around the ink of ideographs (`baselinetags#ideographic-character-face`, `baselinetags#ideographic-character-face:2`): each edge from the baselines `icfb` and `icft` of the two axes. Without `icft` the upper edge is as far
+/-- The box around the ink of ideographs (`baselinetags#ideographic-character-face`, `baselinetags#ideographic-character-face/18`): each edge from the baselines `icfb` and `icft` of the two axes. Without `icft` the upper edge is as far
 inside of the em box as the bottom one is, and so is the left one without `icfb`; without `icft` the right edge is as far inside as the left one. A font without `icfb` in its horizontal axis has no such box. -/
 def characterFace? (em : EmBox) (horizontal vertical : List (Tag × Rat)) : Option EmBox :=
   let find (all : List (Tag × Rat)) (tag : String) : Option Rat := (all.find? (·.1 = .of tag)).map (·.2)
@@ -263,7 +263,7 @@ end Hints
 
 namespace Sbix
 
-/-- The strike that is used for a size (`sbix#strikes`, `sbix#strikes:2`): of those that have the glyph the smallest that is not smaller, or else
+/-- The strike that is used for a size (`sbix#strikes`, `sbix#strikes/11`): of those that have the glyph the smallest that is not smaller, or else
 the largest one, and at the same size the one for the pixel density that is nearest. A glyph that some strike has is always drawn with one. -/
 def strikeFor? (strikes : List (Nat × Nat × Bool)) (ppem ppi : Nat) : Option Nat :=
   let there := (strikes.zipIdx.filter (·.1.2.2)).map fun ((size, density, _), k) => (size, density, k)
@@ -276,7 +276,7 @@ def strikeFor? (strikes : List (Nat × Nat × Bool)) (ppem ppi : Nat) : Option N
     | some y => if isBetter x y then some x else some y
     | none => some x).map (·.2.2)
 
-/-- Whose picture a glyph has: `dupe` says the number of another glyph (`sbix#glyph-data:1`), whose picture can be that of a third one. `next` gives that number, or nothing for a glyph with a picture of its own; a font whose glyphs lead
+/-- Whose picture a glyph has: `dupe` says the number of another glyph (`sbix#glyph-data/11`), whose picture can be that of a third one. `next` gives that number, or nothing for a glyph with a picture of its own; a font whose glyphs lead
 around in a circle has none. -/
 def resolve (next : Nat → Read (Option Nat)) : (left glyph : Nat) → Read (Option Nat)
   | 0, _ => return none
@@ -303,8 +303,8 @@ namespace Dsig
 def written (b : ByteArray) (start : Nat) (own : ByteArray) : ByteArray :=
   if start + own.size ≤ b.size then b.extract 0 start ++ own ++ b.extract (start + own.size) b.size else b
 
-/-- What a signature of a collection is about: the whole file with the version, the number of its fonts and their directories as they are, without its `DSIG`, whose three fields in the header are 0, and behind it the flags of the table. No sum is calculated again (`dsig#signatures-for-font-collection-files:4`). `fields` is where these three are, and
-`table` where the signature begins: it is the last one in the file (`dsig#signatures-for-font-collection-files:1`). -/
+/-- What a signature of a collection is about: the whole file with the version, the number of its fonts and their directories as they are, without its `DSIG`, whose three fields in the header are 0, and behind it the flags of the table. No sum is calculated again (`dsig#signatures-for-font-collection-files/9`). `fields` is where these three are, and
+`table` where the signature begins: it is the last one in the file (`dsig#signatures-for-font-collection-files/1`). -/
 def signedCollection (file : ByteArray) (fields table flags : Nat) : ByteArray :=
   Woff.put16 (written (file.extract 0 table) fields (.mk (Array.replicate 12 0))) flags
 

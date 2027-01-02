@@ -74,7 +74,7 @@ def light (x : Rat) : Rat :=
 
 /-- An entry of `CPAL` with an alpha of the paint, multiplied with its own (`cpal#interpolation-of-colors`,
 `colr#color-references-colorstop-and-colorline`). An alpha that is not from 0 to 1 is cut
-(`colr#color-references-colorstop-and-colorline:1`). -/
+(`colr#color-references-colorstop-and-colorline/7`). -/
 def Color.of (red green blue alpha : Nat) (more : Rat := 1) : Color :=
   let a : Rat := (alpha : Rat) / 255 * max 0 (min 1 more)
   { red := light ((red : Rat) / 255) * a, green := light ((green : Rat) / 255) * a, blue := light ((blue : Rat) / 255) * a, alpha := a }
@@ -83,7 +83,7 @@ def Color.of (red green blue alpha : Nat) (more : Rat := 1) : Color :=
 def Color.times (c : Color) (part : Rat) : Color := c.map (· * part)
 
 /-- What is between two colors, for `t` from 0 to 1: each component by itself, on light and with alpha multiplied into it
-(`cpal#interpolation-of-colors:1,2`). -/
+(`cpal#interpolation-of-colors/20,22`). -/
 def mix (a b : Color) (t : Rat) : Color := a.with b fun x y => x + (y - x) * t
 
 /-- A palette of a font, and the color of the text around it. -/
@@ -92,7 +92,7 @@ structure Palette where
   foreground : Color := { alpha := 1 }
 deriving Inhabited
 
-/-- The color with a number, or that of the text for 0xFFFF (`colr#colors-and-solid-color-fills`, `colr#colors-and-solid-color-fills:1`). A
+/-- The color with a number, or that of the text for 0xFFFF (`colr#colors-and-solid-color-fills`, `colr#colors-and-solid-color-fills/3`). A
 number that the palette does not have is none. -/
 def Palette.color? (p : Palette) (index : Nat) (alpha : Rat := 1) : Option Color :=
   if index = 0xFFFF then some (p.foreground.times (max 0 (min 1 alpha)))

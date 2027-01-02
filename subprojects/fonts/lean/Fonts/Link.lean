@@ -23,12 +23,12 @@ def isNull (p : Place) : Bool := p.offset = 0
 /-- The window that begins there. -/
 def bytes (p : Place) : Read Bytes := p.base.drop p.offset
 
-/-- What is there, read by `target`, or nothing: an offset of 0 leads nowhere (`otff#data-types:4`). -/
+/-- What is there, read by `target`, or nothing: an offset of 0 leads nowhere (`otff#data-types/45`). -/
 def read? {α : Type} (p : Place) (target : Bytes → Read α) : Read (Option α) :=
   if p.isNull then .ok none else some <$> (p.bytes >>= target)
 
 /-- What is there, where the standard does not allow that there is nothing: a font has a table there, even one that says nothing
-(`otff#data-types:5`). One that has none all the same is to be expected (`otff#data-types:6`), and is a fault with a name. -/
+(`otff#data-types/46`). One that has none all the same is to be expected (`otff#data-types/47`), and is a fault with a name. -/
 def read {α : Type} (p : Place) (target : Bytes → Read α) : Read α := do
   let some x ← p.read? target | throw "no table where the standard has one"
   return x

@@ -139,8 +139,8 @@ structure Flags where
   markSet? : Option Nat := none
 deriving Repr, Inhabited
 
-/-- Whether a lookup passes over a glyph, as though it were not there (`chapter2#lookup-table:3,5,7`). To ignore all marks counts before a
-set of marks, and a set of them before a class. A set that the font does not have has no glyph (`chapter2#lookup-table:2,4,6` ask fonts for
+/-- Whether a lookup passes over a glyph, as though it were not there (`chapter2#lookup-table/60,62,64`). To ignore all marks counts before a
+set of marks, and a set of them before a class. A set that the font does not have has no glyph (`chapter2#lookup-table/59,61,63` ask fonts for
 the tables). -/
 def Flags.skips (f : Flags) (d : Definitions) (x : Item) : Bool :=
   if x.class_ = Gdef.GlyphClass.baseGlyph then has f.flag LookupFlag.IGNORE_BASE_GLYPHS
@@ -180,7 +180,7 @@ def coverages (offsets : Elems (Link Coverage)) : Read (List Ranges) := do
 def classes (offset : Link ClassDef) : Read Ranges := do return (← (← offset.get?).mapM ClassDef.ranges).getD []
 
 /-- The sequences that begin with a glyph, in the order in which they are tried: the first one that fits counts
-(`chapter2#sequence-context-format-1-simple-glyph-contexts:1,2,3`, `chapter2#sequence-context-format-2-class-based-glyph-contexts`,
+(`chapter2#sequence-context-format-1-simple-glyph-contexts/5,10,13`, `chapter2#sequence-context-format-2-class-based-glyph-contexts`,
 `chapter2#sequence-context-format-3-coverage-based-glyph-contexts`). There can be less sets than glyphs or classes, and those without a set
 begin none. -/
 def rulesOf (glyph : Nat) : SequenceContext → Read (List Rule)
@@ -201,7 +201,7 @@ def rulesOf (glyph : Nat) : SequenceContext → Read (List Rule)
     let first :: rest ← coverages t.coverageOffsets | return []
     if isOf first glyph then return [{ input := rest.map isOf, lookups := (← t.seqLookupRecords.toArray).toList }] else return []
 
-/-- The same with glyphs before the sequence and after it (`chapter2#chained-sequence-context-format-1-simple-glyph-contexts:1,2,3`,
+/-- The same with glyphs before the sequence and after it (`chapter2#chained-sequence-context-format-1-simple-glyph-contexts/5,18,21`,
 `chapter2#chained-sequence-context-format-2-class-based-glyph-contexts`,
 `chapter2#chained-sequence-context-format-3-coverage-based-glyph-contexts`). -/
 def chainedRulesOf (glyph : Nat) : ChainedSequenceContext → Read (List Rule)
@@ -246,7 +246,7 @@ structure Manner where
   /-- Whether a mark behind several glyphs that came of one can be on any of them: on the last one that the lookup has an anchor for. -/
   passesParts : Bool := false
   /-- Whether the search for what a mark is on passes over marks alone, and for another mark over no base and no ligature, whatever the flags of the lookup say. By the page a lookup sees no glyph that they name
-  (`chapter2#lookup-table:3`). -/
+  (`chapter2#lookup-table/60`). -/
   seesBases : Bool := false
   /-- Whether only a mark by its class can carry another one, whatever the coverage table says. -/
   needsMarks : Bool := false
@@ -278,7 +278,7 @@ structure View where
   /-- The syllable that it sees, if it sees only one. -/
   within? : Option Nat := none
 
-/-- Whether a glyph can be one of a sequence: the lookup has to be on for all glyphs of an input sequence, and not for those before it or after it (`chapter2#lookup-table:1`). -/
+/-- Whether a glyph can be one of a sequence: the lookup has to be on for all glyphs of an input sequence, and not for those before it or after it (`chapter2#lookup-table/36`). -/
 def View.isThere (v : View) (isInput : Bool) (x : Item) : Bool := v.within?.all (· = x.syllable) && (!isInput || v.isOn x)
 
 /-- The first glyph from a place on that is so. -/
@@ -338,7 +338,7 @@ where
       | none => none
 
 /-- The places of the glyphs of a rule's sequence, its first one at a place. All of it has to be there before anything is done
-(`chapter2#common-formats-for-contextual-lookup-subtables:1,2`). -/
+(`chapter2#common-formats-for-contextual-lookup-subtables/7,22`). -/
 def View.places? (v : View) (r : Rule) (k : Nat) : Option (List Nat) := do
   let rest ← v.follow true r.input (k + 1)
   let last := rest.getLast?.getD k

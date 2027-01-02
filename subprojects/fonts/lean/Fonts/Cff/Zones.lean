@@ -20,7 +20,7 @@ def isSuppressed (z : AlignmentZone) (blueScale blueShift scale edge : Rat) : Bo
   let far := z.overshoot edge
   scale < blueScale || (far < blueShift && far * scale < 1 / 2)
 
-/-- The `blueScale` with which that ends at a size in points, for a device with 300 dots for an inch and an em of 1,000 units, and the size that belongs to one (`cff2#privatedict-hinting-operators:8,10`). -/
+/-- The `blueScale` with which that ends at a size in points, for a device with 300 dots for an inch and an em of 1,000 units, and the size that belongs to one (`cff2#privatedict-hinting-operators/80,83`). -/
 def blueScaleOf (pointSize : Rat) : Rat := (pointSize - 49 / 100) / 240
 def pointSizeOf (blueScale : Rat) : Rat := blueScale * 240 + 49 / 100
 

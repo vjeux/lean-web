@@ -207,7 +207,7 @@ def read (cff2 : Bool) (b : Bytes) (blend : Option (Array Rat → Read (Array Ra
     else throw "a byte that is not in a DICT"
   unless operands.isEmpty do throw "numbers without an operator"
   if cff2 then dict := dict.filter (operators2.contains ·.1)
-  -- a DICT has no key twice (`cff2#dict-data:1`)
+  -- a DICT has no key twice (`cff2#dict-data/6`)
   if cff2 ∧ (dict.length > operators2.length ∨ !decide (dict.map (·.1)).Nodup) then throw "an operator that is twice in a DICT"
   return dict.reverse
 
@@ -525,7 +525,7 @@ namespace FontMatrix
 /-- The numbers of the operator FontMatrix (§9, Table 9; CFF2, "FontMatrix"). -/
 def ofNumbers (numbers : Array Rat) (cff2 : Bool) : Read FontMatrix := do
   let #[a, b, c, d, tx, ty] := numbers | throw "a FontMatrix without six numbers"
-  -- CFF2: both scales are the same, and all else is 0 (`cff2#topdict-operator-specifications:4`)
+  -- CFF2: both scales are the same, and all else is 0 (`cff2#topdict-operator-specifications/24`)
   if cff2 ∧ (a ≠ d ∨ b ≠ 0 ∨ c ≠ 0 ∨ tx ≠ 0 ∨ ty ≠ 0) then throw "a FontMatrix that does more than scale"
   return ⟨a, b, c, d, tx, ty⟩
 
@@ -662,7 +662,7 @@ end FontSet
 
 namespace Table
 
-/-- The table `CFF `, which has one font (`cff#:1`): so none that is synthetic, for its base would have to be another one. -/
+/-- The table `CFF `, which has one font (`cff#/9`): so none that is synthetic, for its base would have to be another one. -/
 def read (b : Bytes) (mostBits : Nat := Fonts.mostBits) : Read Table := do
   let set ← FontSet.read b mostBits
   if set.names.count ≠ 1 then throw "a CFF table without one font"
@@ -855,7 +855,7 @@ end Table
 end Cff
 
 /-- The table `CFF ` of a font, or its table `CFF2` at an instance, if it has one. In both the number of charstrings is that of `maxp`
-(`cff#:4`). Of both in one font it is `CFF2`, as engines take it; the standard does not say. -/
+(`cff#/13`). Of both in one font it is `CFF2`, as engines take it; the standard does not say. -/
 def Font.cff? (f : Font) (instance_ : Array Int := #[]) (mostBits : Nat := Fonts.mostBits) : Read (Option Cff.Table) := do
   let table ← match ← f.known? (.of "CFF2") Cff2Header.read with
     | some (b, _) => Cff.Table.read2 b instance_ (← f.axisCount) mostBits

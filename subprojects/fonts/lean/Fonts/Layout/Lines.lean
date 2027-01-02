@@ -21,8 +21,8 @@ namespace Base
 /-- A place on the axis across the line: a y coordinate for horizontal text and an x coordinate for vertical text (`base#basecoord-tables`).
 Format 2 has it where a point of a glyph is after hinting, and otherwise the same as format 1 (`base#basecoord-format-1`,
 `base#basecoord-format-2`); format 3 adds the correction for a size or an instance (`base#basecoord-format-3`,
-`base#basecoord-format-3:1`). The variations are those of `BASE` (`base#itemvariationstore-table`,
-`base#base-table-and-opentype-font-variations:1`), so `s` has them in the place of those of `GDEF`. -/
+`base#basecoord-format-3/4`). The variations are those of `BASE` (`base#itemvariationstore-table`,
+`base#base-table-and-opentype-font-variations/5`), so `s` has them in the place of those of `GDEF`. -/
 def place (s : Setting) (isVertical : Bool) : BaseCoord → Read Rat
   | .format1 c => return c.coordinate
   | .format2 c => do
@@ -36,8 +36,8 @@ def BaseScriptList.find (l : BaseScriptList) (scripts : List Tag) : Read (Option
   let some r := (scripts ++ [Tag.of "DFLT"]).findSome? fun tag => records.find? (·.baseScriptTag = tag) | return none
   r.baseScriptOffset.get?
 
-/-- The baselines of a script by their tags, and the one that its glyphs are aligned on (`base#baseline-data`, `base#basetaglist-table:1`): there
-is a place for each tag of the list (`base#basevalues-table:1,2`). A script without values has those that `DFLT` has. -/
+/-- The baselines of a script by their tags, and the one that its glyphs are aligned on (`base#baseline-data`, `base#basetaglist-table/5`): there
+is a place for each tag of the list (`base#basevalues-table/3,15`). A script without values has those that `DFLT` has. -/
 structure Baselines where
   default? : Option Tag := none
   places : List (Tag × Rat) := []
@@ -68,9 +68,9 @@ structure Extent where
 deriving Repr, DecidableEq, Inhabited
 
 /-- How far the glyphs of a language with some features reach, by the steps of the page (`base#minmax-extents`,
-`base#the-minmax-table-and-featminmax-record:2`): the values of the language, or else those of the script; and for each of the features that
+`base#the-minmax-table-and-featminmax-record/15`): the values of the language, or else those of the script; and for each of the features that
 has values of its own these in their place, the furthest of all (`base#minmax-extent-values`,
-`base#the-minmax-table-and-featminmax-record:1`). -/
+`base#the-minmax-table-and-featminmax-record/12`). -/
 def Axis.extent (a : Axis) (s : Setting) (isVertical : Bool) (scripts languages features : List Tag) : Read Extent := do
   let some list ← a.baseScriptListOffset.get? | return {}
   let some script ← list.find scripts | return {}
@@ -91,7 +91,7 @@ end Base
 
 /-- The height of the point from which a glyph is placed in vertical text (`vorg#`, `vorg#vertical-origin-table-format`): that of `VORG` in a font with `CFF ` or `CFF2`, where the glyph has
 one or else the default; and in all others the top of the glyph and its bearing there. A font with TrueType outlines does not use the
-table (`vorg#:1`). -/
+table (`vorg#/3`). -/
 def verticalOrigin (hasTrueType : Bool) (vorg? : Option (Int × List (Nat × Int))) (glyph : Nat) (yMax topSideBearing : Rat) : Rat :=
   match hasTrueType, vorg? with
   | false, some (default, own) => ((own.find? (·.1 = glyph)).map (·.2)).getD default
@@ -140,8 +140,8 @@ def JstfPriority.suggestion (p : JstfPriority) (isLonger : Bool) : Read Suggesti
     gposOn := ← lookupsOf p.gposShrinkageEnableOffset, gposOff := ← lookupsOf p.gposShrinkageDisableOffset
     most := ← mostOf p.shrinkageJstfMaxOffset }
 
-/-- The suggestions for a language, in the order of their priorities (`jstf#jstf-header`, `jstf#jstf-header:1`, `jstf#justification-script-table`,
-`jstf#justification-script-table:1`, `jstf#justification-language-system-table`), and the glyphs that make a line longer when they are put
+/-- The suggestions for a language, in the order of their priorities (`jstf#jstf-header`, `jstf#jstf-header/3`, `jstf#justification-script-table`,
+`jstf#justification-script-table/4`, `jstf#justification-language-system-table`), and the glyphs that make a line longer when they are put
 between others (`jstf#extender-glyph-table`). A script that the table does not have has none. -/
 def Header.suggestions (h : Header) (scripts languages : List Tag) (isLonger : Bool) : Read (List Suggestion × List Nat) := do
   let records := (← h.jstfScriptRecords.toArray).toList
@@ -157,12 +157,12 @@ def Header.suggestions (h : Header) (scripts languages : List Tag) (isLonger : B
   return (← (← language.jstfPriorityOffsets.toArray).toList.mapM fun l => do (← l.get).suggestion isLonger, extenders)
 
 /-- The lookups of a text after a suggestion: those that it had, without the ones that are turned off, and with the ones that are turned on.
-They are those that were really applied, also where an instance has others (`jstf#jstf-table-organization:2`). -/
+They are those that were really applied, also where an instance has others (`jstf#jstf-table-organization/22`). -/
 def changed (applied on off : List Nat) : List Nat := (applied.filter (!off.contains ·)) ++ on.filter (!applied.contains ·) |>.mergeSort (· ≤ ·)
 
-/-- How a line is justified (`jstf#jstf-table-organization`, `jstf#justification-language-system-table:1`): the suggestions one after the other from
-the one with priority 0 on, each applied to the text without any of the others (`jstf#jstf-table-organization:1`,
-`jstf#justification-modification-list-table:1`), up to the first with which the line has a length that is good enough. If there is none, the
+/-- How a line is justified (`jstf#jstf-table-organization`, `jstf#justification-language-system-table/2`): the suggestions one after the other from
+the one with priority 0 on, each applied to the text without any of the others (`jstf#jstf-table-organization/18`,
+`jstf#justification-modification-list-table/7`), up to the first with which the line has a length that is good enough. If there is none, the
 last one stands. `lay` lays the text out with some lookups of `GSUB` and `GPOS`, and `isGood` says whether its length is right. -/
 def justify {α : Type} (lay : (gsub gpos : List Nat) → List Lookup → Read α) (isGood : α → Bool) (gsub gpos : List Nat) :
     List Suggestion → (last? : Option α) → Read (Option α)

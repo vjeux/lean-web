@@ -35,9 +35,9 @@ record ValueRecord in "mvar" "ValueRecord" where
   deltaSetOuterIndex : uint16
   deltaSetInnerIndex : uint16
 
-/-- The table `MVAR`. The size of a record is above 0, also where there is none (`mvar/Metrics variations table:1`); one without records is
-read with a size of 0 too, for that means nothing else. There is a store exactly when there are records (`mvar/Metrics variations table:2`).
-The records are in the order of their tags (`mvar/Metrics variations table:3`), and here a record is found in any order. -/
+/-- The table `MVAR`. The size of a record is above 0, also where there is none (`mvar/Metrics variations table/4`); one without records is
+read with a size of 0 too, for that means nothing else. There is a store exactly when there are records (`mvar/Metrics variations table/7`).
+The records are in the order of their tags (`mvar/Metrics variations table/9`), and here a record is found in any order. -/
 record Mvar in "mvar" "Metrics variations table" where
   majorVersion : uint16 known 1
   minorVersion : uint16

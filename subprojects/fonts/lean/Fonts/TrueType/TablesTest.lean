@@ -41,7 +41,7 @@ theorem unknown_fvar :
     refused [("fvar", axes 1), gvar 3 1] = some otherAxes := by
   decide +kernel
 
-/-- spec 064 FR3: a font whose `fvar` has no axes is none that varies, and nothing that is about variations counts (`fvar#fvar-header:3`).
+/-- spec 064 FR3: a font whose `fvar` has no axes is none that varies, and nothing that is about variations counts (`fvar#fvar-header/11`).
 It is in a font without `fvar`, too. -/
 theorem variations_without_axes :
     refused [("fvar", axes 0), avar 3, gvar 1 2] = none ∧ refused [avar 3, gvar 1 2] = none := by

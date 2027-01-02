@@ -25,7 +25,7 @@ def unit (v : Vector) : Vector :=
     let part (x : Int) : Int := let n := x.natAbs * 0x4000; x.sign * ((Nat.sqrt (4 * n * n / square) + 1) / 2 : Nat)
     (part v.1, part v.2)
 
-/-- How far a point is along a vector (`tt_instructing_glyphs#determining-distances:3`). -/
+/-- How far a point is along a vector (`tt_instructing_glyphs#determining-distances/31`). -/
 def along (v p : Vector) : Int := nearest (v.1 * p.1 + v.2 * p.2) 0x4000
 
 /-! ## Zones (`tt_instructing_glyphs#zones`) -/

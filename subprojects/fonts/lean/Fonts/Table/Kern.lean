@@ -31,7 +31,7 @@ structure KernSubtable where
   coverage : KernCoverage
   value : (left right : Nat) → Read Int
 
-/-- The class of a glyph in format 2 (`kern#format-2`, `kern#format-2:1`), which is an offset into the array: a glyph that the table does not have is
+/-- The class of a glyph in format 2 (`kern#format-2`, `kern#format-2/13`), which is an offset into the array: a glyph that the table does not have is
 in the first row or column, where there are only zeros. -/
 def classOf (first : Nat) (values : Array Nat) (glyph : Nat) : Nat := if glyph < first then 0 else (values[glyph - first]?).getD 0
 

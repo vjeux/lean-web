@@ -103,7 +103,7 @@ def Color.toSrgb (c : Color) : Rat × Rat × Rat × Rat :=
 
 /-- The source on the backdrop with a mode. An operator of Porter and Duff takes a part of each; every other mode mixes the two colors where both
 are, and puts the result over the backdrop (`Cr = (1 - αb) Cs + αb B(Cb, Cs)`). A mode that is not known clears both
-(`colr#format-32-paintcomposite:2`). -/
+(`colr#format-32-paintcomposite/7`). -/
 def composite (mode : Nat) (source backdrop : Color) : Color :=
   match porterDuff? mode source.alpha backdrop.alpha with
   | some (fs, fb) => source.with backdrop fun s b => min 1 (s * fs + b * fb)
@@ -121,7 +121,7 @@ def composite (mode : Nat) (source backdrop : Color) : Color :=
       { red := part source.red backdrop.red m.1, green := part source.green backdrop.green m.2.1, blue := part source.blue backdrop.blue m.2.2
         alpha := source.alpha + backdrop.alpha - both }
 
-/-- Layers on top of each other as they are drawn without a mode: each is put over those below it (`colr#compositing-and-blending:1`). -/
+/-- Layers on top of each other as they are drawn without a mode: each is put over those below it (`colr#compositing-and-blending/1`). -/
 def over (source backdrop : Color) : Color := composite CompositeMode.COMPOSITE_SRC_OVER source backdrop
 
 end Fonts.Colr

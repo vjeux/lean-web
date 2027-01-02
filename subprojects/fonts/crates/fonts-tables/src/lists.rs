@@ -1,9 +1,10 @@
 //! What the pages of OpenType list besides structures and numbers: the registries of tags, the registered features, and for each script the
 //! features that are applied, the classes of its characters and the tags of its languages. `take` writes the rows into `lists.txt`, cell by
-//! cell, and `gen` makes two modules from them. A cell that has another form than those that are known here stops both.
+//! cell, and `gen` makes two modules from them. A cell that has another form than those that are known here stops both. In front of the rows stand the numbers of what they are made of in their section
+//! (`fonts_pages::parts`), which the modules name: what these say is there then, and a section has more to say than its table.
 //!
 //! ```text
-//! script-khmer#features | features
+//! script-khmer#features/7 | features
 //!   pref | Pre-base form substitution | GSUB | required
 //! ```
 
@@ -12,9 +13,9 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use anyhow::{Context as _, Result, bail, ensure};
-use fonts_pages::{Block, Page, Section, Table};
+use fonts_pages::{Block, Page, Part, Said, Section, Table, parts, tables_of_their_own};
 
-/// Lists in the order of the pages: the address of the section, what the rows are, and the rows.
+/// Lists in the order of the pages: the parts that they are made of, what the rows are, and the rows.
 pub type Lists = Vec<(String, String, Vec<Vec<String>>)>;
 
 const HEAD: &str = "\
@@ -22,29 +23,56 @@ const HEAD: &str = "\
 # Not under the license of the rest of the repository: see LICENSE.md.
 ";
 
+/// The address of some parts of a section: `script-khmer#features/7`, `script-khmer#shaping-features/1,2,3`.
+fn place_of(
+    page: &Page,
+    section: &Section,
+    parts: &[Part],
+    is_one: impl Fn(&Part) -> bool,
+) -> Result<String> {
+    let own = parts.iter().zip(1..).filter(|(part, _)| is_one(part)).map(|(_, at)| format!("{at}"));
+    let own = own.collect::<Vec<_>>().join(",");
+    let place = format!("{}#{}", page.name, section.address);
+    ensure!(!own.is_empty(), "nothing of {place} is what its list is made of");
+    Ok(format!("{place}/{own}"))
+}
+
+/// The section of some parts.
+fn section_of(place: &str) -> &str {
+    place.split('/').next().unwrap_or(place)
+}
+
 /// The lists of all pages.
 pub fn of_pages(pages: &[Page]) -> Result<Lists> {
     let mut found = Lists::new();
     for page in pages {
+        let of_their_own = tables_of_their_own(page);
         for section in &page.sections {
-            let place = format!("{}#{}", page.name, section.address);
-            let mut add =
-                |what: &str, rows: Vec<Vec<String>>| found.push((place.clone(), what.to_string(), rows));
+            let whole = format!("{}#{}", page.name, section.address);
+            let parts = parts(page, section, &of_their_own);
+            let place = |is_one: &dyn Fn(&Part) -> bool| place_of(page, section, &parts, is_one);
             if section.title.starts_with("Tag: ") && page.name.starts_with("features_") {
-                add("feature", feature(section).with_context(|| place.clone())?);
+                let rows = feature(section).with_context(|| whole.clone())?;
+                found.push((place(&is_of_a_feature)?, "feature".to_string(), rows));
             }
-            for block in &section.blocks {
+            for (at, block) in section.blocks.iter().enumerate() {
                 if let (Block::Code { lines, .. }, "ompl") = (block, page.name.as_str()) {
-                    add("pairs", pairs(lines).with_context(|| place.clone())?);
+                    let rows = pairs(lines).with_context(|| whole.clone())?;
+                    found.push((place(&|part| part.at == at)?, "pairs".to_string(), rows));
                 }
-                let Block::Table(at) = block else { continue };
-                if let Some((what, rows)) = list(page, &page.tables[*at]).with_context(|| place.clone())? {
-                    add(what, rows);
+                let Block::Table(table) = block else { continue };
+                if let Some((what, rows)) = list(page, &page.tables[*table]).with_context(|| whole.clone())? {
+                    // A table that is a unit by itself has no number in its section, and its suite compares it.
+                    let own = match of_their_own.contains(table) {
+                        true => whole.clone(),
+                        false => place(&|part| part.at == at && part.said == Said::Table)?,
+                    };
+                    found.push((own, what.to_string(), rows));
                 }
             }
-            let steps = steps(section);
+            let (steps, blocks) = steps(section);
             if page.name.starts_with("script-") && !steps.is_empty() {
-                add("steps", steps);
+                found.push((place(&|part| blocks.contains(&part.at))?, "steps".to_string(), steps));
             }
         }
     }
@@ -361,19 +389,16 @@ fn registered(table: &Table) -> Result<Vec<Vec<String>>> {
     Ok(rows)
 }
 
-/// The features that a section says are applied, in their order: under which words, and the tag.
-fn steps(section: &Section) -> Vec<Vec<String>> {
-    let mut stage = String::new();
-    let mut rows = Vec::new();
+/// The features that a section says are applied, in their order: under which words, and the tag; and the blocks that have them.
+fn steps(section: &Section) -> (Vec<Vec<String>>, BTreeSet<usize>) {
+    let (mut stage, mut rows, mut blocks) = ((None, String::new()), Vec::new(), BTreeSet::new());
     // a section about one feature has only what that is for
-    if section
-        .blocks
-        .iter()
-        .any(|block| matches!(block, Block::Text(words) if words.text().starts_with("Feature Tag:")))
-    {
-        return rows;
+    let is_of_one =
+        |block: &Block| matches!(block, Block::Text(words) if words.text().starts_with("Feature Tag:"));
+    if section.blocks.iter().any(is_of_one) {
+        return (rows, blocks);
     }
-    for block in &section.blocks {
+    for (at, block) in section.blocks.iter().enumerate() {
         let (Block::Text(words) | Block::Step(words) | Block::Heading(words)) = block else { continue };
         let words = words.text();
         let words = words.trim_start_matches('•');
@@ -382,14 +407,17 @@ fn steps(section: &Section) -> Vec<Vec<String>> {
                 .into_iter()
                 .next()
                 .or_else(|| rest.split('\'').next().map(|tag| tag.trim().to_string()));
-            rows.extend(tag.map(|tag| vec![stage.clone(), tag.trim_matches('_').to_string()]));
+            if let Some(tag) = tag {
+                rows.push(vec![stage.1.clone(), tag.trim_matches('_').to_string()]);
+                blocks.extend(stage.0.into_iter().chain([at]));
+            }
         } else if words.len() < 60 {
             let bare =
                 words.split_once(". ").filter(|(mark, _)| mark.len() == 1).map_or(words, |(_, rest)| rest);
-            stage = bare.trim_end_matches(':').to_string();
+            stage = (Some(at), bare.trim_end_matches(':').to_string());
         }
     }
-    rows
+    (rows, blocks)
 }
 
 /// Code points that a page does not have as they are meant, each with what is read there: `docs/spec-issues/opentype-gujarati-vowel-sign-e.md`.
@@ -445,6 +473,24 @@ fn written(codes: &[(u32, u32)]) -> String {
     codes.iter().map(one).collect::<Vec<_>>().join(" ")
 }
 
+/// The words of a sentence that turns other features off.
+const IS_OFF: [&str; 3] =
+    ["mutually exclusive to", "should be disabled", "should be deactivated for that run"];
+
+/// Whether all that a sentence about a registered feature says is in its definition: its name, when it is on, and the features that it turns off.
+fn is_of_a_feature(part: &Part) -> bool {
+    let words = part.words.as_str();
+    let is_off = IS_OFF.iter().any(|say| words.contains(say)) && !words.starts_with("If any of those");
+    let has_others = !tags_in(words).is_empty()
+        || words.contains("most other features")
+        || words.contains("all other substitution");
+    words.starts_with("Friendly name:")
+        || words.starts_with("UI suggestion:")
+            && STATES.iter().any(|(_, all)| all.iter().any(|say| words.contains(say)))
+        || is_off && has_others
+        || words.starts_with("Exceptions include")
+}
+
 /// What a registered feature is: its tag or two tags, its name, when it is on, the types of lookups that it is made with, and the features
 /// that are turned off when it is on. Each is a row with its kind in front.
 fn feature(section: &Section) -> Result<Vec<Vec<String>>> {
@@ -477,8 +523,7 @@ fn feature(section: &Section) -> Result<Vec<Vec<String>>> {
     // a sentence goes on behind `e.g. `
     let words: Vec<String> = words.iter().map(|words| words.replace("e.g. ", "e.g., ")).collect();
     for sentence in words.iter().flat_map(|words| words.split(". ")) {
-        let is_off = ["mutually exclusive to", "should be disabled", "should be deactivated for that run"];
-        if is_off.iter().any(|say| sentence.contains(say)) && !sentence.starts_with("If any of those") {
+        if IS_OFF.iter().any(|say| sentence.contains(say)) && !sentence.starts_with("If any of those") {
             others.extend(tags_in(sentence).into_iter().filter(|tag| !own.contains(tag)));
             if sentence.contains("most other features") {
                 others.insert("*".to_string());
@@ -500,21 +545,28 @@ fn feature(section: &Section) -> Result<Vec<Vec<String>>> {
     Ok(rows)
 }
 
-/// When a feature is on, as its page suggests it: always and not for the user to say, by default, not by default, or as an application likes.
-fn state(says: &str) -> Result<&'static str> {
-    let has = |words: &[&str]| words.iter().any(|words| says.contains(words));
-    Ok(match () {
-        () if has(&[
+/// The words that say when a feature is on.
+const STATES: [(&str, &[&str]); 3] = [
+    (
+        "hidden",
+        &[
             "not generally be exposed",
             "not normally be exposed",
             "direct user control is not required",
             "is mandatory",
-        ]) =>
-        {
-            "hidden"
-        }
-        () if has(&["off by default", "be inactive by default"]) => "off",
-        () if has(&["be active by default", "on by default", "enabled by default"]) => "on",
+        ],
+    ),
+    ("off", &["off by default", "be inactive by default"]),
+    ("on", &["be active by default", "on by default", "enabled by default"]),
+];
+
+/// When a feature is on, as its page suggests it: always and not for the user to say, by default, not by default, or as an application likes.
+fn state(says: &str) -> Result<&'static str> {
+    let has = |words: &[&str]| words.iter().any(|words| says.contains(words));
+    if let Some((state, _)) = STATES.iter().find(|(_, words)| has(words)) {
+        return Ok(state);
+    }
+    Ok(match () {
         () if has(&[
             "active or inactive by default",
             "should not be used in combination with",
@@ -665,7 +717,7 @@ pub fn modules(lists: &Lists) -> Result<Vec<(String, String)>> {
                 "metadata" => {
                     ("metadata".to_string(), "The tags of metadata, with their names and what their data is.")
                 }
-                "values" if given.insert(format!("{place} values")) => (
+                "values" if given.insert(format!("{} values", section_of(place))) => (
                     "metrics".to_string(),
                     "The tags of the values that `MVAR` can change, in the order of the values that they stand for.",
                 ),
@@ -696,6 +748,7 @@ pub fn modules(lists: &Lists) -> Result<Vec<(String, String)>> {
             let _ = writeln!(scripts, "\nnamespace {script}");
             open = script;
         }
+        let mut places = place.clone();
         let (name, type_, says, items): (&str, &str, &str, Vec<String>) = match what.as_str() {
             "features" => {
                 let row = |row: &Vec<String>| {
@@ -791,11 +844,13 @@ pub fn modules(lists: &Lists) -> Result<Vec<(String, String)>> {
                 if what == "more jamos" {
                     continue;
                 }
-                let rows: Vec<&Vec<String>> = lists
-                    .iter()
-                    .filter(|(own, what, _)| own == place && what.ends_with("jamos"))
-                    .flat_map(|(_, _, rows)| rows)
-                    .collect();
+                let own: Vec<_> =
+                    lists.iter().filter(|(own, ..)| section_of(own) == section_of(place)).collect();
+                let own = own.into_iter().filter(|(_, what, _)| what.ends_with("jamos"));
+                let rows: Vec<&Vec<String>> = own.clone().flat_map(|(_, _, rows)| rows).collect();
+                let numbers: Vec<&str> =
+                    own.filter_map(|(place, ..)| Some(place.split_once('/')?.1)).collect();
+                places = format!("{}/{}", section_of(place), numbers.join(","));
                 let row = |row: &&Vec<String>| {
                     let codes = cell(row, 1)
                         .split(' ')
@@ -827,7 +882,7 @@ pub fn modules(lists: &Lists) -> Result<Vec<(String, String)>> {
         };
         ensure!(given.insert(format!("{page} made {name}")), "{page} has `{name}` twice");
         let _ =
-            write!(scripts, "\n/-- {says} (`{place}`) -/\ndef {name} : {type_} :=\n  {}\n", filled(&items));
+            write!(scripts, "\n/-- {says} (`{places}`) -/\ndef {name} : {type_} :=\n  {}\n", filled(&items));
     }
     let _ = write!(
         registry,
@@ -929,7 +984,7 @@ pub fn overrides(directory: &Path) -> Result<(String, String)> {
     let mut out = "-- Written by `fonts-tables gen` from the data files of the Universal Shaping Engine, and not by hand.\n\
         import Fonts.Layout.Registry\n\n/-!\n# The data files of the Universal Shaping Engine\n\nWhat takes the place of Unicode's values for \
         two properties, and the sequences that are no clusters\n(`script-use#overrides-to-unicode-categories`,\n\
-        `script-use#independent-vowel-iv-plus-dependent-vowel-constraints-dv:2`).\n-/\n\nnamespace Fonts.Scripts.Use\n"
+        `script-use#independent-vowel-iv-plus-dependent-vowel-constraints-dv/3`).\n-/\n\nnamespace Fonts.Scripts.Use\n"
         .to_string();
     for (file, name) in OVERRIDES {
         let path = directory.join(file);
@@ -970,7 +1025,7 @@ mod tests {
         let lists = of_pages(&[page(text)]).unwrap();
         let shown = self::text(&lists);
         assert!(shown.ends_with(
-            "scripttags# | scripts\n  arab | Arabic |\n  beng | Bangla | two\n  bng2 | Bangla | two\n  yi   | Yi |\n\nscripttags# | baselines\n  hang\n"
+            "scripttags#/1 | scripts\n  arab | Arabic |\n  beng | Bangla | two\n  bng2 | Bangla | two\n  yi   | Yi |\n\nscripttags#/2 | baselines\n  hang\n"
         ), "{shown}");
         assert_eq!(self::lists(&shown).unwrap(), lists);
         let module = modules(&lists).unwrap().swap_remove(0).1;
@@ -989,6 +1044,7 @@ mod tests {
         let page = fonts_pages::page("features_fj", &text.replace("**", ""));
         let lists = of_pages(&[page]).unwrap();
         let module = modules(&lists).unwrap().swap_remove(0).1;
+        assert!(module.contains("/-- `features_fj#tag-halt/1,3,4` -/"), "{module}");
         for says in [
             "def Feature.halt : RegisteredFeature where",
             "tags := [\"halt\"]",

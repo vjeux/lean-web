@@ -81,8 +81,8 @@ def around (b : Buffer) (k : Nat) : Array Item := (do
 end Buffer
 
 /-- One glyph for another one (`gsub#lookup-type-1-subtable-single-substitution`): a number that is added, modulo 65536, or the glyph at the
-coverage index in an array that has as many as the coverage table (`gsub#lookup-type-1-subtable-single-substitution:1`,
-`gsub#example-3-singlesubstformat2-subtable:1`). A glyph without one keeps its own. -/
+coverage index in an array that has as many as the coverage table (`gsub#lookup-type-1-subtable-single-substitution/20`,
+`gsub#example-3-singlesubstformat2-subtable/5`). A glyph without one keeps its own. -/
 def single (glyph : Nat) : SingleSubst → Read (Option Nat)
   | .format1 t => do
     let covered := coverageIndex (← (← t.coverageOffset.get).ranges) glyph
@@ -92,7 +92,7 @@ def single (glyph : Nat) : SingleSubst → Read (Option Nat)
     if k < t.substituteGlyphIDs.count then some <$> t.substituteGlyphIDs.get k else return none
 
 /-- The glyphs that take the place of one (`gsub#lookup-type-2-subtable-multiple-substitution`). A sequence without glyphs is forbidden, and
-no way to take a glyph away (`gsub#lookup-type-2-subtable-multiple-substitution:1,2`): it does nothing here. -/
+no way to take a glyph away (`gsub#lookup-type-2-subtable-multiple-substitution/11,12`): it does nothing here. -/
 def multiple (glyph : Nat) (deletes : Bool := false) : MultipleSubst → Read (Option (Array Nat))
   | .format1 t => do
     let some k := coverageIndex (← (← t.coverageOffset.get).ranges) glyph | return none
@@ -134,9 +134,9 @@ def ligature (v : View) (k : Nat) : LigatureSubst → Read (Option (Nat × List 
       return (rest.filter (v.areTogether k)).map fun rest => (l.ligatureGlyph, k :: rest)
 
 /-- A glyph with some before it and after it (`gsub#lookup-type-8-subtable-reverse-chained-contexts-single-substitution`): the glyphs before
-it are given from the nearest one on, as those after it are (`gsub#lookup-type-8-subtable-reverse-chained-contexts-single-substitution:1`),
+it are given from the nearest one on, as those after it are (`gsub#lookup-type-8-subtable-reverse-chained-contexts-single-substitution/11`),
 and there are as many others as the coverage table has glyphs
-(`gsub#lookup-type-8-subtable-reverse-chained-contexts-single-substitution:2`). -/
+(`gsub#lookup-type-8-subtable-reverse-chained-contexts-single-substitution/19`). -/
 def reversed (v : View) (k : Nat) : ReverseChainSingleSubst → Read (Option Nat)
   | .format1 t => do
     let some x := v.items[k]? | return none
@@ -147,9 +147,9 @@ def reversed (v : View) (k : Nat) : ReverseChainSingleSubst → Read (Option Nat
     if index < t.substituteGlyphIDs.count then some <$> t.substituteGlyphIDs.get index else return none
 
 /-- The subtable that an extension leads to, with the type that it has
-(`gsub#lookup-type-7-subtable-substitution-subtable-extension:3`): the lookup is as one of this type. No extension leads to another one
-(`gsub#lookup-type-7-subtable-substitution-subtable-extension:1`), and all of a lookup have one type
-(`gsub#gsub-table-organization:3`, `gsub#lookup-type-7-subtable-substitution-subtable-extension:2`): one with another type than the first is
+(`gsub#lookup-type-7-subtable-substitution-subtable-extension/9`): the lookup is as one of this type. No extension leads to another one
+(`gsub#lookup-type-7-subtable-substitution-subtable-extension/6`), and all of a lookup have one type
+(`gsub#gsub-table-organization/22`, `gsub#lookup-type-7-subtable-substitution-subtable-extension/7`): one with another type than the first is
 left out. -/
 def subtables (l : Lookup) : Read (List LookupSubtable) := do
   let places := (← l.subtableOffsets.toArray).toList
@@ -167,7 +167,7 @@ def subtables (l : Lookup) : Read (List LookupSubtable) := do
 
 /-- A ligature takes the place of its first glyph, and its other components go away. Marks between them that the lookup passed over stay
 behind it, each with the component that it was on, and so do the marks after the last one
-(`gpos#lookup-type-5-subtable-mark-to-ligature-attachment-positioning:1`). With `Manner.countsLetters` the glyphs of one letter are one component, a ligature that the font gives another class has one, and a mark behind the last
+(`gpos#lookup-type-5-subtable-mark-to-ligature-attachment-positioning/7`). With `Manner.countsLetters` the glyphs of one letter are one component, a ligature that the font gives another class has one, and a mark behind the last
 component is counted only if it was on that one. -/
 def join (d : Definitions) (b : Buffer) (glyph : Nat) (places : List Nat) (countsLetters : Bool := false) : Buffer := Id.run do
   let some first := places.head? | return b
@@ -317,7 +317,7 @@ def substitute (d : Definitions) (all : Array (Step LookupSubtable)) (value : It
 def Step.isReverse (s : Step LookupSubtable) : Bool := s.subtables.any fun | .reverseChaining _ => true | _ => false
 
 /-- A lookup over a whole text, from its first glyph to its last one, or for a reverse one the other way. A glyph that the lookup passes over
-is none of its glyphs, so it does nothing there (`chapter2#lookup-table:3`); nor does it where its feature is off. A context goes on behind
+is none of its glyphs, so it does nothing there (`chapter2#lookup-table/60`); nor does it where its feature is off. A context goes on behind
 its sequence and not behind the glyphs after it (`chapter2#common-formats-for-contextual-lookup-subtables`). -/
 def substituteAll (d : Definitions) (all : Array (Step LookupSubtable)) (value : Item → Nat) (lookup : Nat) (b : Buffer) (manner : Manner := {}) : Read Buffer := do
   let some step := all[lookup]? | return b

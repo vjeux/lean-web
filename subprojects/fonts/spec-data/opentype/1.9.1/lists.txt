@@ -1,7 +1,7 @@
 # What the pages of the OpenType specification list, written by `fonts-tables take` and not by hand (spec 064 FR23).
 # Not under the license of the rest of the repository: see LICENSE.md.
 
-baselinetags# | baselines
+baselinetags#/11 | baselines
   hang
   icfb
   icft
@@ -10,184 +10,184 @@ baselinetags# | baselines
   math
   romn
 
-dvaraxisreg#registered-axis-tags | axes
+dvaraxisreg#registered-axis-tags/3 | axes
   ital | Italic
   opsz | Optical Size
   slnt | Slant
   wdth | Width
   wght | Weight
 
-features_ae#tag-aalt | feature
+features_ae#tag-aalt/1 | feature
   tag | aalt
   name | Access All Alternates
   state | free
   GSUB | 3
 
-features_ae#tag-abvf | feature
+features_ae#tag-abvf/1,11 | feature
   tag | abvf
   name | Above-base Forms
   state | hidden
   GSUB | 1
 
-features_ae#tag-abvm | feature
+features_ae#tag-abvm/1,10 | feature
   tag | abvm
   name | Above-base Mark Positioning
   state | hidden
   GPOS | 4 5
 
-features_ae#tag-abvs | feature
+features_ae#tag-abvs/1,9 | feature
   tag | abvs
   name | Above-base Substitutions
   state | hidden
   GSUB | 4
 
-features_ae#tag-afrc | feature
+features_ae#tag-afrc/1,8 | feature
   tag | afrc
   name | Alternative Fractions
   state | off
   GSUB | 4
 
-features_ae#tag-akhn | feature
+features_ae#tag-akhn/1,9 | feature
   tag | akhn
   name | Akhand
   state | hidden
   GSUB | 4
 
-features_ae#tag-apkn | feature
+features_ae#tag-apkn/1,12 | feature
   tag | apkn
   name | Kerning for Alternate Proportional Widths.
   state | off
 
-features_ae#tag-blwf | feature
+features_ae#tag-blwf/1,9 | feature
   tag | blwf
   name | Below-base Forms
   state | hidden
   GSUB | 4
 
-features_ae#tag-blwm | feature
+features_ae#tag-blwm/1,9 | feature
   tag | blwm
   name | Below-base Mark Positioning
   state | hidden
   GPOS | 4 5
 
-features_ae#tag-blws | feature
+features_ae#tag-blws/1,9 | feature
   tag | blws
   name | Below-base Substitutions
   state | hidden
   GSUB | 4
 
-features_ae#tag-calt | feature
+features_ae#tag-calt/1,8 | feature
   tag | calt
   name | Contextual Alternates
   state | on
   GSUB | 6
 
-features_ae#tag-case | feature
+features_ae#tag-case/1 | feature
   tag | case
   name | Case-sensitive Forms
   state | free
   GSUB | 1
   GPOS | 1
 
-features_ae#tag-ccmp | feature
+features_ae#tag-ccmp/1,14 | feature
   tag | ccmp
   name | Glyph Composition / Decomposition
   state | hidden
   GSUB | 2 4
 
-features_ae#tag-cfar | feature
+features_ae#tag-cfar/1,14 | feature
   tag | cfar
   name | Conjunct Form After Ro
   state | hidden
   GSUB | 1
 
-features_ae#tag-chws | feature
+features_ae#tag-chws/1,25,26 | feature
   tag | chws
   name | Contextual Half-width Spacing
   state | on
   GPOS | 2 8
   excludes | apkn fwid halt hwid kern palt pkna pnum pwid qwid tnum twid
 
-features_ae#tag-cjct | feature
+features_ae#tag-cjct/1,14 | feature
   tag | cjct
   name | Conjunct Forms
   state | hidden
   GSUB | 4
 
-features_ae#tag-clig | feature
+features_ae#tag-clig/1,12 | feature
   tag | clig
   name | Contextual Ligatures
   state | on
   GSUB | 8
 
-features_ae#tag-cpct | feature
+features_ae#tag-cpct/1,8,10 | feature
   tag | cpct
   name | Centered CJK Punctuation
   state | off
   GPOS | 1
   excludes | fwid halt hwid palt tnum twid
 
-features_ae#tag-cpsp | feature
+features_ae#tag-cpsp/1,11 | feature
   tag | cpsp
   name | Capital Spacing
   state | on
   GPOS | 1
 
-features_ae#tag-cswh | feature
+features_ae#tag-cswh/1,11 | feature
   tag | cswh
   name | Contextual Swash
   state | off
   GSUB | 3 8
 
-features_ae#tag-curs | feature
+features_ae#tag-curs/1,8 | feature
   tag | curs
   name | Cursive Positioning
   state | hidden
   GPOS | 3
 
-features_ae#tag-cv01--cv99 | feature
+features_ae#tag-cv01--cv99/1,56 | feature
   tag | cv01 cv99
   name | Character Variant 1 – Character Variant 99
   state | off
   GSUB | 3
 
-features_ae#tag-c2pc | feature
+features_ae#tag-c2pc/1,11 | feature
   tag | c2pc
   name | Petite Capitals From Capitals
   state | off
   GSUB | 1
 
-features_ae#tag-c2sc | feature
+features_ae#tag-c2sc/1,10 | feature
   tag | c2sc
   name | Small Capitals From Capitals
   state | off
   GSUB | 1
 
-features_ae#tag-dist | feature
+features_ae#tag-dist/1,10 | feature
   tag | dist
   name | Distances
   state | hidden
   GPOS | 1
 
-features_ae#tag-dlig | feature
+features_ae#tag-dlig/1,10 | feature
   tag | dlig
   name | Discretionary Ligatures
   state | off
   GSUB | 4
 
-features_ae#tag-dnom | feature
+features_ae#tag-dnom/1,8 | feature
   tag | dnom
   name | Denominators
   state | hidden
   GSUB | 1
 
-features_ae#tag-dtls | feature
+features_ae#tag-dtls/1,10 | feature
   tag | dtls
   name | Dotless Forms
   state | hidden
   GSUB | 1
 
-features_ae#tag-expt | feature
+features_ae#tag-expt/1,12,13 | feature
   tag | expt
   name | Expert Forms
   state | free
@@ -195,41 +195,41 @@ features_ae#tag-expt | feature
   excludes | *
   exceptions | palt vert vpal vrt2
 
-features_fj#tag-falt | feature
+features_fj#tag-falt/1 | feature
   tag | falt
   name | Final Glyph on Line Alternates
   state | free
   GSUB | 1
 
-features_fj#tag-fin2 | feature
+features_fj#tag-fin2/1,9 | feature
   tag | fin2
   name | Terminal Forms #2
   state | hidden
   GSUB | 1
 
-features_fj#tag-fin3 | feature
+features_fj#tag-fin3/1,9 | feature
   tag | fin3
   name | Terminal Forms #3
   state | hidden
   GSUB | 5
 
-features_fj#tag-fina | feature
+features_fj#tag-fina/2,18 | feature
   tag | fina
   name | Terminal Forms
   state | hidden
 
-features_fj#tag-flac | feature
+features_fj#tag-flac/1,13 | feature
   tag | flac
   name | Flattened Accent Forms
   state | hidden
 
-features_fj#tag-frac | feature
+features_fj#tag-frac/1,9 | feature
   tag | frac
   name | Fractions
   state | off
   GSUB | 1 4
 
-features_fj#tag-fwid | feature
+features_fj#tag-fwid/1,9,12,13 | feature
   tag | fwid
   name | Full Widths
   state | off
@@ -237,44 +237,44 @@ features_fj#tag-fwid | feature
   GPOS | 1
   excludes | apkn chws halt hwid kern palt pkna pnum pwid qwid tnum twid
 
-features_fj#tag-half | feature
+features_fj#tag-half/1,8 | feature
   tag | half
   name | Half Forms
   state | hidden
   GSUB | 4
 
-features_fj#tag-haln | feature
+features_fj#tag-haln/1,8 | feature
   tag | haln
   name | Halant Forms
   state | hidden
   GSUB | 4
 
-features_fj#tag-halt | feature
+features_fj#tag-halt/1,17,18 | feature
   tag | halt
   name | Alternate Half Widths
   state | on
   GPOS | 1
   excludes | apkn chws fwid hwid kern palt pkna pnum pwid qwid tnum twid
 
-features_fj#tag-hist | feature
+features_fj#tag-hist/1,11 | feature
   tag | hist
   name | Historical Forms
   state | off
   GSUB | 1
 
-features_fj#tag-hkna | feature
+features_fj#tag-hkna/1,13 | feature
   tag | hkna
   name | Horizontal Kana Alternates
   state | off
   GSUB | 1
 
-features_fj#tag-hlig | feature
+features_fj#tag-hlig/1,9 | feature
   tag | hlig
   name | Historical Ligatures
   state | off
   GSUB | 4
 
-features_fj#tag-hngl-deprecated | feature
+features_fj#tag-hngl-deprecated/1,13,17,18 | feature
   tag | hngl
   name | Hangul
   state | off
@@ -282,14 +282,14 @@ features_fj#tag-hngl-deprecated | feature
   excludes | *
   exceptions | palt vert vrt2
 
-features_fj#tag-hojo | feature
+features_fj#tag-hojo/1,10,12 | feature
   tag | hojo
   name | Hojo Kanji Forms (JIS X 0212-1990 Kanji Forms)
   state | off
   GSUB | 1
   excludes | jp78 jp83 jp90 nlck
 
-features_fj#tag-hwid | feature
+features_fj#tag-hwid/1,9,12,13 | feature
   tag | hwid
   name | Half Widths
   state | off
@@ -297,29 +297,29 @@ features_fj#tag-hwid | feature
   GPOS | 1
   excludes | apkn chws fwid halt kern palt pkna pnum pwid qwid tnum twid
 
-features_fj#tag-init | feature
+features_fj#tag-init/2,18 | feature
   tag | init
   name | Initial Forms
   state | hidden
 
-features_fj#tag-isol | feature
+features_fj#tag-isol/2,22 | feature
   tag | isol
   name | Isolated Forms
   state | hidden
 
-features_fj#tag-ital | feature
+features_fj#tag-ital/1 | feature
   tag | ital
   name | Italics
   state | free
   GSUB | 1
 
-features_fj#tag-jalt | feature
+features_fj#tag-jalt/1 | feature
   tag | jalt
   name | Justification Alternates
   state | free
   GSUB | 1
 
-features_fj#tag-jp78 | feature
+features_fj#tag-jp78/1,13,15,16 | feature
   tag | jp78
   name | JIS78 Forms
   state | off
@@ -327,7 +327,7 @@ features_fj#tag-jp78 | feature
   excludes | *
   exceptions | palt vert vpal vrt2
 
-features_fj#tag-jp83 | feature
+features_fj#tag-jp83/1,8,10,11 | feature
   tag | jp83
   name | JIS83 Forms
   state | off
@@ -335,7 +335,7 @@ features_fj#tag-jp83 | feature
   excludes | *
   exceptions | palt vert vpal vrt2
 
-features_fj#tag-jp90 | feature
+features_fj#tag-jp90/1,11,13,14 | feature
   tag | jp90
   name | JIS90 Forms
   state | off
@@ -343,96 +343,96 @@ features_fj#tag-jp90 | feature
   excludes | *
   exceptions | palt vert vpal vrt2
 
-features_fj#tag-jp04 | feature
+features_fj#tag-jp04/1,8,10 | feature
   tag | jp04
   name | JIS2004 Forms
   state | off
   GSUB | 1
   excludes | jp78 jp83 jp90 nlck
 
-features_ko#tag-kern | feature
+features_ko#tag-kern/1,25 | feature
   tag | kern
   name | Kerning
   state | on
   GPOS | 2 8
 
-features_ko#tag-lfbd | feature
+features_ko#tag-lfbd/1,8 | feature
   tag | lfbd
   name | Left Bounds
   state | off
   GPOS | 1
 
-features_ko#tag-liga | feature
+features_ko#tag-liga/1,10 | feature
   tag | liga
   name | Standard Ligatures
   state | on
   GSUB | 4
 
-features_ko#tag-ljmo | feature
+features_ko#tag-ljmo/1,9 | feature
   tag | ljmo
   name | Leading Jamo Forms
   state | hidden
   GSUB | 1
 
-features_ko#tag-lnum | feature
+features_ko#tag-lnum/1,10,15 | feature
   tag | lnum
   name | Lining Figures
   state | off
   GSUB | 1
   excludes | onum
 
-features_ko#tag-locl | feature
+features_ko#tag-locl/1,15 | feature
   tag | locl
   name | Localized Forms
   state | hidden
   GSUB | 1
 
-features_ko#tag-ltra | feature
+features_ko#tag-ltra/1,6 | feature
   tag | ltra
   name | Left-to-right Alternates
   state | hidden
   GSUB | 1
 
-features_ko#tag-ltrm | feature
+features_ko#tag-ltrm/1,8 | feature
   tag | ltrm
   name | Left-to-right Mirrored Forms
   state | hidden
   GSUB | 1
 
-features_ko#tag-mark | feature
+features_ko#tag-mark/1,8 | feature
   tag | mark
   name | Mark Positioning
   state | hidden
 
-features_ko#tag-med2 | feature
+features_ko#tag-med2/1,9 | feature
   tag | med2
   name | Medial Forms #2
   state | hidden
   GSUB | 1
 
-features_ko#tag-medi | feature
+features_ko#tag-medi/2,15 | feature
   tag | medi
   name | Medial Forms
   state | hidden
 
-features_ko#tag-mgrk | feature
+features_ko#tag-mgrk/1,9 | feature
   tag | mgrk
   name | Mathematical Greek
   state | off
   GSUB | 1
 
-features_ko#tag-mkmk | feature
+features_ko#tag-mkmk/1,9 | feature
   tag | mkmk
   name | Mark to Mark Positioning
   state | hidden
   GPOS | 6
 
-features_ko#tag-mset | feature
+features_ko#tag-mset/1,11 | feature
   tag | mset
   name | Mark Positioning via Substitution
   state | hidden
 
-features_ko#tag-nalt | feature
+features_ko#tag-nalt/1,12,17,18 | feature
   tag | nalt
   name | Alternate Annotation Forms
   state | off
@@ -440,108 +440,108 @@ features_ko#tag-nalt | feature
   excludes | *
   exceptions | vert vrt2
 
-features_ko#tag-nlck | feature
+features_ko#tag-nlck/1,8,10 | feature
   tag | nlck
   name | NLC Kanji Forms
   state | off
   GSUB | 1
   excludes | jp78 jp83 jp90
 
-features_ko#tag-nukt | feature
+features_ko#tag-nukt/1,8 | feature
   tag | nukt
   name | Nukta Forms
   state | hidden
   GSUB | 4
 
-features_ko#tag-numr | feature
+features_ko#tag-numr/1,9 | feature
   tag | numr
   name | Numerators
   state | hidden
   GSUB | 1
 
-features_ko#tag-onum | feature
+features_ko#tag-onum/1,9 | feature
   tag | onum
   name | Oldstyle Figures
   state | off
   GSUB | 1
 
-features_ko#tag-opbd-deprecated | feature
+features_ko#tag-opbd-deprecated/1,12 | feature
   tag | opbd
   name | Optical Bounds
   state | on
   GPOS | 1
 
-features_ko#tag-ordn | feature
+features_ko#tag-ordn/1,11 | feature
   tag | ordn
   name | Ordinals
   state | off
   GSUB | 4 6
 
-features_ko#tag-ornm | feature
+features_ko#tag-ornm/1,14,19 | feature
   tag | ornm
   name | Ornaments
   state | off
   GSUB | 1 3
   excludes | GSUB
 
-features_pt#tag-palt | feature
+features_pt#tag-palt/1,12,15 | feature
   tag | palt
   name | Proportional Alternate Widths
   state | off
   GPOS | 1
   excludes | chws fwid halt hwid pwid qwid twid
 
-features_pt#tag-pcap | feature
+features_pt#tag-pcap/1,21 | feature
   tag | pcap
   name | Petite Capitals
   state | off
   GSUB | 1
 
-features_pt#tag-pkna | feature
+features_pt#tag-pkna/1,8,11 | feature
   tag | pkna
   name | Proportional Kana
   state | off
   GSUB | 1
   excludes | chws fwid halt hwid palt pwid qwid twid
 
-features_pt#tag-pnum | feature
+features_pt#tag-pnum/1,10 | feature
   tag | pnum
   name | Proportional Figures
   state | off
   GSUB | 1
 
-features_pt#tag-pref | feature
+features_pt#tag-pref/1,14 | feature
   tag | pref
   name | Pre-base Forms
   state | hidden
   GSUB | 4
 
-features_pt#tag-pres | feature
+features_pt#tag-pres/1,12 | feature
   tag | pres
   name | Pre-base Substitutions
   state | hidden
   GSUB | 4 5
 
-features_pt#tag-pstf | feature
+features_pt#tag-pstf/1,9 | feature
   tag | pstf
   name | Post-base Forms
   state | hidden
   GSUB | 4
 
-features_pt#tag-psts | feature
+features_pt#tag-psts/1,9 | feature
   tag | psts
   name | Post-base Substitutions
   state | hidden
   GSUB | 4
 
-features_pt#tag-pwid | feature
+features_pt#tag-pwid/1,12 | feature
   tag | pwid
   name | Proportional Widths
   state | free
   GSUB | 1
   excludes | chws fwid halt hwid palt pkna pnum qwid tnum twid
 
-features_pt#tag-qwid | feature
+features_pt#tag-qwid/1,8,11,12 | feature
   tag | qwid
   name | Quarter Widths
   state | off
@@ -549,90 +549,90 @@ features_pt#tag-qwid | feature
   GPOS | 1
   excludes | apkn chws fwid halt hwid kern palt pkna pnum pwid tnum twid
 
-features_pt#tag-rand | feature
+features_pt#tag-rand/1,9 | feature
   tag | rand
   name | Randomize
   state | on
   GSUB | 3
 
-features_pt#tag-rclt | feature
+features_pt#tag-rclt/1,11 | feature
   tag | rclt
   name | Required Contextual Alternates
   state | hidden
   GSUB | 6
 
-features_pt#tag-rkrf | feature
+features_pt#tag-rkrf/1,13 | feature
   tag | rkrf
   name | Rakar Forms
   state | hidden
   GSUB | 4
 
-features_pt#tag-rlig | feature
+features_pt#tag-rlig/1,12 | feature
   tag | rlig
   name | Required Ligatures
   state | hidden
   GSUB | 4
 
-features_pt#tag-rphf | feature
+features_pt#tag-rphf/1,9 | feature
   tag | rphf
   name | Reph Form
   state | hidden
   GSUB | 4
 
-features_pt#tag-rtbd | feature
+features_pt#tag-rtbd/1,8 | feature
   tag | rtbd
   name | Right Bounds
   state | off
   GPOS | 1
 
-features_pt#tag-rtla | feature
+features_pt#tag-rtla/1,7 | feature
   tag | rtla
   name | Right-to-left Alternates
   state | hidden
   GSUB | 1
 
-features_pt#tag-rtlm | feature
+features_pt#tag-rtlm/1,8 | feature
   tag | rtlm
   name | Right-to-left Mirrored Forms
   state | hidden
   GSUB | 1
 
-features_pt#tag-ruby | feature
+features_pt#tag-ruby/1,12 | feature
   tag | ruby
   name | Ruby Notation Forms
   state | off
   GSUB | 1
 
-features_pt#tag-rvrn | feature
+features_pt#tag-rvrn/1,32 | feature
   tag | rvrn
   name | Required Variation Alternates
   state | hidden
   GSUB | 1
 
-features_pt#tag-salt | feature
+features_pt#tag-salt/1,13 | feature
   tag | salt
   name | Stylistic Alternates
   state | off
   GSUB | 1 3
 
-features_pt#tag-sinf | feature
+features_pt#tag-sinf/1,8 | feature
   tag | sinf
   name | Scientific Inferiors
   state | off
   GSUB | 1
 
-features_pt#tag-size | feature
+features_pt#tag-size/3,49 | feature
   tag | size
   name | Optical size
   state | on
 
-features_pt#tag-smcp | feature
+features_pt#tag-smcp/1,19 | feature
   tag | smcp
   name | Small Capitals
   state | off
   GSUB | 1
 
-features_pt#tag-smpl | feature
+features_pt#tag-smpl/1,10,12,13,14 | feature
   tag | smpl
   name | Simplified Forms
   state | off
@@ -640,76 +640,76 @@ features_pt#tag-smpl | feature
   excludes | * tnam trad
   exceptions | palt vert vrt2
 
-features_pt#tag-ss01---ss20 | feature
+features_pt#tag-ss01---ss20/1,23 | feature
   tag | ss01 ss20
   name | Stylistic Set 1 - Stylistic Set 20
   state | off
   GSUB | 1
 
-features_pt#tag-ssty | feature
+features_pt#tag-ssty/1,19 | feature
   tag | ssty
   name | Math Script-style Alternates
   state | hidden
   GSUB | 3
 
-features_pt#tag-stch | feature
+features_pt#tag-stch/1,20 | feature
   tag | stch
   name | Stretching Glyph Decomposition
   state | hidden
   GSUB | 2
 
-features_pt#tag-subs | feature
+features_pt#tag-subs/1,9 | feature
   tag | subs
   name | Subscript
   state | off
   GSUB | 1
   GPOS | 1
 
-features_pt#tag-sups | feature
+features_pt#tag-sups/1,9 | feature
   tag | sups
   name | Superscript
   state | off
   GSUB | 1
 
-features_pt#tag-swsh | feature
+features_pt#tag-swsh/1,12 | feature
   tag | swsh
   name | Swash
   state | off
   GSUB | 1 3
 
-features_pt#tag-titl | feature
+features_pt#tag-titl/1,8 | feature
   tag | titl
   name | Titling
   state | off
   GSUB | 1
 
-features_pt#tag-tjmo | feature
+features_pt#tag-tjmo/1,9 | feature
   tag | tjmo
   name | Trailing Jamo Forms
   state | hidden
   GSUB | 1
 
-features_pt#tag-tnam | feature
+features_pt#tag-tnam/1,11,14 | feature
   tag | tnam
   name | Traditional Name Forms
   state | off
   GSUB | 1
   excludes | smpl trad
 
-features_pt#tag-tnum | feature
+features_pt#tag-tnum/1,10 | feature
   tag | tnum
   name | Tabular Figures
   state | off
   GSUB | 1
 
-features_pt#tag-trad | feature
+features_pt#tag-trad/1,14,20 | feature
   tag | trad
   name | Traditional Forms
   state | off
   GSUB | 1 3
   excludes | smpl tnam
 
-features_pt#tag-twid | feature
+features_pt#tag-twid/1,8,11,12 | feature
   tag | twid
   name | Third Widths
   state | off
@@ -717,100 +717,100 @@ features_pt#tag-twid | feature
   GPOS | 1
   excludes | apkn chws fwid halt hwid kern palt pkna pnum pwid qwid tnum
 
-features_uz#tag-unic | feature
+features_uz#tag-unic/1,12 | feature
   tag | unic
   name | Unicase
   state | off
   GSUB | 1
 
-features_uz#tag-valt | feature
+features_uz#tag-valt/1,11,13,14 | feature
   tag | valt
   name | Alternate Vertical Metrics
   state | on
   GPOS | 1
   excludes | vapk vhal vkrn vpal
 
-features_uz#tag-vapk | feature
+features_uz#tag-vapk/1,11 | feature
   tag | vapk
   name | Kerning for Alternate Proportional Vertical Metrics
   state | off
 
-features_uz#tag-vatu | feature
+features_uz#tag-vatu/1,12 | feature
   tag | vatu
   name | Vattu Variants
   state | hidden
   GSUB | 4
 
-features_uz#tag-vchw | feature
+features_uz#tag-vchw/1,24,25 | feature
   tag | vchw
   name | Vertical Contextual Half-width Spacing
   state | on
   GPOS | 2 8
   excludes | valt vapk vhal vkrn vpal
 
-features_uz#tag-vert | feature
+features_uz#tag-vert/1,11 | feature
   tag | vert
   name | Vertical Alternates
   state | on
   GSUB | 1
 
-features_uz#tag-vhal | feature
+features_uz#tag-vhal/1,8,12,13 | feature
   tag | vhal
   name | Alternate Vertical Half Metrics
   state | off
   GPOS | 1
   excludes | valt vapk vkrn vpal
 
-features_uz#tag-vjmo | feature
+features_uz#tag-vjmo/1,9 | feature
   tag | vjmo
   name | Vowel Jamo Forms
   state | hidden
   GSUB | 1
 
-features_uz#tag-vkna | feature
+features_uz#tag-vkna/1,13 | feature
   tag | vkna
   name | Vertical Kana Alternates
   state | off
   GSUB | 1
 
-features_uz#tag-vkrn | feature
+features_uz#tag-vkrn/1,24 | feature
   tag | vkrn
   name | Vertical Kerning
   state | on
   GPOS | 2 8
 
-features_uz#tag-vpal | feature
+features_uz#tag-vpal/1,11,14 | feature
   tag | vpal
   name | Proportional Alternate Vertical Metrics
   state | off
   GPOS | 1
   excludes | valt vchw vhal
 
-features_uz#tag-vrt2 | feature
+features_uz#tag-vrt2/1,17 | feature
   tag | vrt2
   name | Vertical Alternates and Rotation
   state | on
   GSUB | 1
 
-features_uz#tag-vrtr | feature
+features_uz#tag-vrtr/1,10 | feature
   tag | vrtr
   name | Vertical Alternates for Rotation
   state | on
   GSUB | 1
 
-features_uz#tag-zero | feature
+features_uz#tag-zero/1,12 | feature
   tag | zero
   name | Slashed Zero
   state | free
   GSUB | 1
   excludes | onum
 
-hhea#hhea-table-and-opentype-font-variations | entries
+hhea#hhea-table-and-opentype-font-variations/4 | entries
   hcof | caretOffset
   hcrs | caretSlopeRise
   hcrn | caretSlopeRun
 
-languagetags# | languages
+languagetags#/35 | languages
   AAQ  | Eastern Abenaki | aaq
   ABA  | Abaza | abq
   ABK  | Abkhazian | abk
@@ -1492,13 +1492,13 @@ languagetags# | languages
   ZUL  | Zulu | zul
   ZZA  | Zazaki | zza
 
-meta#metadata-tags | metadata
+meta#metadata-tags/12 | metadata
   appl | (reserved) |
   bild | (reserved) |
   dlng | Design languages | Text, using only Basic Latin (ASCII) characters.
   slng | Supported languages | Text, using only Basic Latin (ASCII) characters.
 
-mvar#value-tags | values
+mvar#value-tags/14 | values
   hasc | horizontal ascender | OS/2.sTypoAscender
   hdsc | horizontal descender | OS/2.sTypoDescender
   hlgp | horizontal line gap | OS/2.sTypoLineGap
@@ -1538,7 +1538,7 @@ mvar#value-tags | values
   gsp8 | gaspRange[8] | gasp.gaspRange[8].rangeMaxPPEM
   gsp9 | gaspRange[9] | gasp.gaspRange[9].rangeMaxPPEM
 
-mvar#value-tags | values
+mvar#value-tags/15 | values
   cpht | cap height | OS/2.sCapHeight
   gsp0 | gaspRange[0] | gasp.gaspRange[0].rangeMaxPPEM
   gsp1 | gaspRange[1] | gasp.gaspRange[1].rangeMaxPPEM
@@ -1578,7 +1578,7 @@ mvar#value-tags | values
   vlgp | vertical line gap | vhea.lineGap
   xhgt | x height | OS/2.sxHeight
 
-ompl# | pairs
+ompl#/3 | pairs
   0028 | 0029
   0029 | 0028
   003C | 003E
@@ -1942,7 +1942,7 @@ ompl# | pairs
   FF62 | FF63
   FF63 | FF62
 
-os2#os2-table-and-opentype-font-variations | entries
+os2#os2-table-and-opentype-font-variations/7 | entries
   cpht | sCapHeight
   hasc | sTypoAscender
   hdsc | sTypoDescender
@@ -1961,11 +1961,11 @@ os2#os2-table-and-opentype-font-variations | entries
   spyo | ySuperscriptYOffset
   spys | ySuperscriptYSize
 
-post#post-table-and-opentype-font-variations | entries
+post#post-table-and-opentype-font-variations/4 | entries
   undo | underlinePosition
   unds | underlineThickness
 
-script-arabic#shaping-features | steps
+script-arabic#shaping-features/1,2,3,4,5,6,7,8,9,10,11,12,13 | steps
   Language forms | ccmp
   Language forms | isol
   Language forms | fina
@@ -1978,13 +1978,13 @@ script-arabic#shaping-features | steps
   Typographical forms | cswh
   Typographical forms | mset
 
-script-arabic#positioning-features | steps
+script-arabic#positioning-features/1,2,3,4,5,6,7,8 | steps
   Cursive connection | curs
   Kerning | kern
   Mark to base | mark
   Mark to Mark | mkmk
 
-script-arabic#handling-invalid-combining-marks | classes
+script-arabic#handling-invalid-combining-marks/18 | classes
   DIAC1 | 064B 064C 064E 064F 0652 0657 0658 06E1
   DIAC2 | 064D 0650 0656
   DIAC3 | 0651
@@ -1994,7 +1994,7 @@ script-arabic#handling-invalid-combining-marks | classes
   DIAC7 | 0653
   DIAC8 | 0654 0655
 
-script-arabic#features | features
+script-arabic#features/7 | features
   ccmp | Character composition/decomposition substitution | GSUB | required
   isol | Isolated character form substitution | GSUB | required
   fina | Final character form substitution | GSUB | required
@@ -2012,7 +2012,7 @@ script-arabic#features | features
   mark | Mark to base positioning | GPOS | required
   mkmk | Mark to mark positioning | GPOS | required
 
-script-arabic#appendix-a-writing-system-tags | languages of scripts
+script-arabic#appendix-a-writing-system-tags/10 | languages of scripts
   arab | dflt | default script handling
   arab | ARA  | Arabic
   arab | BLI  | Baluchi
@@ -2039,14 +2039,14 @@ script-arabic#appendix-a-writing-system-tags | languages of scripts
   arab | URD  | Urdu
   arab | UYG  | Uyghur
 
-script-bengali#character-reordering-classes-for-bengali | reorder
+script-bengali#character-reordering-classes-for-bengali/1 | reorder
   AfterSubscript | 09B0 09F0 | reph
   BeforeHalf | 09BF 09C7 09C8 |
   AfterSubscript | 09C1-09C4 09E2 09E3 |
   AfterPostscript | 09BE 09C0 09D7 |
   AfterPostscript | 0981 |
 
-script-bengali#shaping-features | steps
+script-bengali#shaping-features/1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21 | steps
   Localized forms | locl
   Basic Shaping forms | nukt
   Basic Shaping forms | akhn
@@ -2064,13 +2064,13 @@ script-bengali#shaping-features | steps
   Presentation forms | haln
   Presentation forms | calt
 
-script-bengali#positioning-features | steps
+script-bengali#positioning-features/1,2,3,4,5,6,7,8,9,10 | steps
   Kerning | kern
   Kerning | dist
   Above-base marks | abvm
   Below-base marks | blwm
 
-script-bengali#features | features
+script-bengali#features/10 | features
   locl | Localization form substitution | GSUB | required
   nukt | Nukta form substitution | GSUB | required
   akhn | Akhand ligature substitution | GSUB | required
@@ -2092,13 +2092,13 @@ script-bengali#features | features
   abvm | Above-base mark positioning | GPOS | required
   blwm | Below-base mark positioning | GPOS | required
 
-script-bengali#appendix-a-writing-system-tags | languages of scripts
+script-bengali#appendix-a-writing-system-tags/10 | languages of scripts
   bng2 | dflt | default script handling
   bng2 | ASM  | Assamese
   bng2 | BEN  | Bangla
   bng2 | MNI  | Manipuri
 
-script-buginese#analyzing-the-characters | classes
+script-buginese#analyzing-the-characters/6 | classes
   C | 1A00-1A16
   GB | 00A0 00D7 2012-2015 2022 25CC 25FB-25FE
   J | 200C 200D
@@ -2111,23 +2111,23 @@ script-buginese#analyzing-the-characters | classes
   VS | FE00-FE0F
   WJ | 2060
 
-script-buginese#apply-opentype-gsub-features-for-localized-forms-and-basic-shaping-forms | steps
+script-buginese#apply-opentype-gsub-features-for-localized-forms-and-basic-shaping-forms/5,6 | steps
   Localized forms | locl
 
-script-buginese#apply-opentype-gsub-features-for-presentation-forms | steps
+script-buginese#apply-opentype-gsub-features-for-presentation-forms/4,5,6,7,8,9 | steps
   Presentation forms | ccmp
   Presentation forms | rlig
   Presentation forms | liga
   Presentation forms | clig
   Presentation forms | calt
 
-script-buginese#apply-opentype-gpos-features | steps
+script-buginese#apply-opentype-gpos-features/4,5,6,7,8,9,10 | steps
   Kerning | dist
   Kerning | kern
   Mark Placement | mark
   Mark Placement | mkmk
 
-script-buginese#features-of-the-buginese-script | features
+script-buginese#features-of-the-buginese-script/7 | features
   locl |  | GSUB | optional
   ccmp | Glyph composition/decomposition | GSUB | required
   rlig | Required ligatures | GSUB | required
@@ -2139,7 +2139,7 @@ script-buginese#features-of-the-buginese-script | features
   mark | Mark positioning | GPOS | required
   mkmk | Mark to mark positioning | GPOS | required
 
-script-buginese#recommended-glyphs | recommended
+script-buginese#recommended-glyphs/2 | recommended
   200B | Zero Width Space
   200C | Zero Width Non-Joiner
   200D | Zero Width Joiner
@@ -2156,20 +2156,20 @@ script-buginese#recommended-glyphs | recommended
   25FD | White medium small square
   25FE | Black medium small square
 
-script-buginese#writing-system-and-language-tags | languages of scripts
+script-buginese#writing-system-and-language-tags/9 | languages of scripts
   bugi | dflt | default script handling
   bugi | BUG  | Bugis
   bugi | MKR  | Makasar
   bugi | MDR  | Mandar
 
-script-devanagari#character-reordering-classes-for-devanagari | reorder
+script-devanagari#character-reordering-classes-for-devanagari/1 | reorder
   BeforePostscript | 0930 | reph
   BeforeHalf | 093F |
   AfterSubscript | 0945-0948 |
   AfterSubscript | 0941-0944 0962 0963 |
   AfterSubscript | 093E 0940 0949-094C |
 
-script-devanagari#shaping-features | steps
+script-devanagari#shaping-features/1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21 | steps
   Localized forms | locl
   Basic Shaping forms | nukt
   Basic Shaping forms | akhn
@@ -2186,13 +2186,13 @@ script-devanagari#shaping-features | steps
   Presentation forms | haln
   Presentation forms | calt
 
-script-devanagari#positioning-features | steps
+script-devanagari#positioning-features/1,2,3,4,5,6,7,8,9,10 | steps
   Kerning | kern
   Kerning | dist
   Above-base marks | abvm
   Below-base marks | blwm
 
-script-devanagari#features | features
+script-devanagari#features/10 | features
   locl | Localized form substitution | GSUB | required
   nukt | Nukta form substitution | GSUB | required
   akhn | Akhand ligature substitution | GSUB | required
@@ -2213,7 +2213,7 @@ script-devanagari#features | features
   abvm | Above-base mark positioning | GPOS | required
   blwm | Below-base mark positioning | GPOS | required
 
-script-devanagari#appendix-a-writing-system-tags | languages of scripts
+script-devanagari#appendix-a-writing-system-tags/10 | languages of scripts
   dev2 | dflt | default script handling
   dev2 | HIN  | Hindi
   dev2 | KSH  | Kashmiri
@@ -2223,14 +2223,14 @@ script-devanagari#appendix-a-writing-system-tags | languages of scripts
   dev2 | SAN  | Sanskrit
   dev2 | SND  | Sindhi
 
-script-gujarati#character-reordering-classes-for-gujarati | reorder
+script-gujarati#character-reordering-classes-for-gujarati/1 | reorder
   BeforePostscript | 0AB0 | reph
   BeforeHalf | 0ABF |
   AfterSubscript | 0AC5 0AC7 0AC8 |
   AfterPostscript | 0AC1-0AC4 0AE2 0AE3 |
   AfterPostscript | 0ABE 0AC0 0AC9 0ACB 0ACC |
 
-script-gujarati#shaping-features | steps
+script-gujarati#shaping-features/1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21 | steps
   Localized forms | locl
   Basic Shaping forms | nukt
   Basic Shaping forms | akhn
@@ -2247,13 +2247,13 @@ script-gujarati#shaping-features | steps
   Presentation forms | haln
   Presentation forms | calt
 
-script-gujarati#positioning-features | steps
+script-gujarati#positioning-features/1,2,3,4,5,6,7,8,9,10 | steps
   Kerning | kern
   Kerning | dist
   Above-base marks | abvm
   Bel0w-base marks | blwm
 
-script-gujarati#features | features
+script-gujarati#features/10 | features
   locl | Localization form substitution | GSUB | required
   nukt | Nukta form substitution | GSUB | required
   akhn | Akhand ligature substitution | GSUB | required
@@ -2274,11 +2274,11 @@ script-gujarati#features | features
   abvm | Above-base mark positioning | GPOS | required
   blwm | Below-base mark positioning | GPOS | required
 
-script-gujarati#appendix-a-writing-system-tags | languages of scripts
+script-gujarati#appendix-a-writing-system-tags/9 | languages of scripts
   gjr2 | dflt | default script handling
   gjr2 | GUJ  | Gujarati
 
-script-gurmukhi#character-reordering-classes-for-gurmukhi | reorder
+script-gurmukhi#character-reordering-classes-for-gurmukhi/1 | reorder
   BeforeSubscript | 0A30 | reph
   BeforeHalf | 0A3F |
   AfterSubscript | 0A47 0A48 0A4B 0A4C |
@@ -2286,7 +2286,7 @@ script-gurmukhi#character-reordering-classes-for-gurmukhi | reorder
   AfterPostscript | 0A3E 0A40 |
   AfterPostscript | 0A01 0A02 0A70 0A71 |
 
-script-gurmukhi#shaping-features | steps
+script-gurmukhi#shaping-features/1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21 | steps
   Localized forms | locl
   Basic Shaping forms | nukt
   Basic Shaping forms | akhn
@@ -2303,13 +2303,13 @@ script-gurmukhi#shaping-features | steps
   Presentation forms | haln
   Presentation forms | calt
 
-script-gurmukhi#positioning-features | steps
+script-gurmukhi#positioning-features/1,2,3,4,5,6,7,8,9,10 | steps
   Kerning | kern
   Kerning | dist
   Above-base marks | abvm
   Bel0w-base marks | blwm
 
-script-gurmukhi#features | features
+script-gurmukhi#features/10 | features
   locl | Localization form substitution | GSUB | required
   nukt | Nukta form substitution | GSUB | required
   akhn | Akhand ligature substitution | GSUB | required
@@ -2330,27 +2330,27 @@ script-gurmukhi#features | features
   abvm | Above-base mark positioning | GPOS | required
   blwm | Below-base mark positioning | GPOS | required
 
-script-gurmukhi#appendix-a-writing-system-tags | languages of scripts
+script-gurmukhi#appendix-a-writing-system-tags/9 | languages of scripts
   gur2 | dflt | default script handling
   gur2 | PAN  | Punjabi
 
-script-hangul#shaping-features | steps
+script-hangul#shaping-features/1,2,3,4,5 | steps
   Language forms | ccmp
   Language forms | ljmo
   Language forms | vjmo
   Language forms | tjmo
 
-script-hangul#features | features
+script-hangul#features/7 | features
   ccmp | Character composition/decomposition substitution | GSUB | optional
   ljmo | Leading consonant Jamo | GSUB | required
   vjmo | Vowel Jamo | GSUB | required
   tjmo | Trailing consonant Jamo | GSUB | required
 
-script-hangul#appendix-a-writing-system-tags | languages of scripts
+script-hangul#appendix-a-writing-system-tags/9 | languages of scripts
   hang | dflt | default script handling
   hang | KOR  | Korean
 
-script-hangul#appendix-b-standard-composition-for-old-hangul-jamos | jamos
+script-hangul#appendix-b-standard-composition-for-old-hangul-jamos/1 | jamos
   leading | 115F
   leading | 1100
   leading | 1101
@@ -2476,7 +2476,7 @@ script-hangul#appendix-b-standard-composition-for-old-hangul-jamos | jamos
   leading | 1159
   leading | 1159 1159
 
-script-hangul#appendix-b-standard-composition-for-old-hangul-jamos | more jamos
+script-hangul#appendix-b-standard-composition-for-old-hangul-jamos/2 | more jamos
   vowel | 1160
   vowel | 1161
   vowel | 1176
@@ -2573,7 +2573,7 @@ script-hangul#appendix-b-standard-composition-for-old-hangul-jamos | more jamos
   vowel | 11A1
   vowel | 11A2
 
-script-hangul#appendix-b-standard-composition-for-old-hangul-jamos | more jamos
+script-hangul#appendix-b-standard-composition-for-old-hangul-jamos/3 | more jamos
   trailing | 11A8
   trailing | 11A9
   trailing | 11A8 11AB
@@ -2716,15 +2716,15 @@ script-hangul#appendix-b-standard-composition-for-old-hangul-jamos | more jamos
   trailing | 11F8
   trailing | 11F9
 
-script-hebrew#shaping-features | steps
+script-hebrew#shaping-features/1,2,3,4,5 | steps
   Language forms | ccmp
   Typographical forms | dlig
 
-script-hebrew#positioning-features | steps
+script-hebrew#positioning-features/1,2,3,4 | steps
   Kerning | kern
   Mark to base | mark
 
-script-hebrew#handling-invalid-combining-marks | classes
+script-hebrew#handling-invalid-combining-marks/14 | classes
   DIAC | 05B0-05B6 05BB
   CANT1 | 0599 05A1 05A9 05AE
   CANT2 | 0597 05A8 05AC
@@ -2745,19 +2745,19 @@ script-hebrew#handling-invalid-combining-marks | classes
   RAFE | 05BF
   SHINSIN | 05C1 05C2
 
-script-hebrew#features | features
+script-hebrew#features/7 | features
   ccmp | Character composition/decomposition substitution | GSUB | optional
   dlig | Discretionary ligature substitution | GSUB | optional
   kern | Pair kerning | GPOS | optional
   mark | Mark to base positioning | GPOS | required
 
-script-hebrew#appendix-a-writing-system-tags | languages of scripts
+script-hebrew#appendix-a-writing-system-tags/10 | languages of scripts
   hebr | dflt | default script handling
   hebr | IWR  | Hebrew
   hebr | JUD  | Ladino
   hebr | JII  | Yiddish
 
-script-javanese#analyzing-the-characters | classes
+script-javanese#analyzing-the-characters/6 | classes
   C | A984 A989-A98B A98F-A9B2
   D | A9D0-A9D9
   GB | 00A0 00D7 2012-2015 2022 25CC 25FB-25FE
@@ -2782,14 +2782,14 @@ script-javanese#analyzing-the-characters | classes
   VS | FE00-FE0F
   WJ | 2060
 
-script-javanese#apply-opentype-gsub-features-for-localized-forms-and-basic-shaping-forms | steps
+script-javanese#apply-opentype-gsub-features-for-localized-forms-and-basic-shaping-forms/4,5,6,7,8,9,10 | steps
   Localized forms | locl
   Basic Shaping forms | pref
   Basic Shaping forms | abvf
   Basic Shaping forms | blwf
   Basic Shaping forms | pstf
 
-script-javanese#apply-opentype-gsub-features-for-presentation-forms | steps
+script-javanese#apply-opentype-gsub-features-for-presentation-forms/4,5,6,7,8,9,10,11,12,13 | steps
   Presentation forms | pres
   Presentation forms | abvs
   Presentation forms | blws
@@ -2800,13 +2800,13 @@ script-javanese#apply-opentype-gsub-features-for-presentation-forms | steps
   Presentation forms | clig
   Presentation forms | calt
 
-script-javanese#apply-opentype-gpos-features | steps
+script-javanese#apply-opentype-gpos-features/4,5,6,7,8,9,10 | steps
   Kerning | dist
   Kerning | kern
   Mark Placement | mark
   Mark Placement | mkmk
 
-script-javanese#features-of-the-javanese-script | features
+script-javanese#features-of-the-javanese-script/7 | features
   locl |  | GSUB | optional
   pref | Pre-base forms | GSUB | required
   abvf | Above-base forms | GSUB | required
@@ -2826,7 +2826,7 @@ script-javanese#features-of-the-javanese-script | features
   mark | Mark positioning | GPOS | optional
   mkmk | Mark to mark positioning | GPOS | optional
 
-script-javanese#recommended-glyphs | recommended
+script-javanese#recommended-glyphs/2 | recommended
   200B | Zero Width Space
   200C | Zero Width Non-Joiner
   200D | Zero Width Joiner
@@ -2844,14 +2844,14 @@ script-javanese#recommended-glyphs | recommended
   25FD | White medium small square
   25FE | Black medium small square
 
-script-javanese#writing-system-and-language-tags | languages of scripts
+script-javanese#writing-system-and-language-tags/12 | languages of scripts
   java | dflt | default script handling
   java | JAV  | Javanese
   java | SAN  | Sanskrit
   java | SUN  | Sundanese
   java | SAS  | Sasak
 
-script-kannada#character-reordering-classes-for-kannada | reorder
+script-kannada#character-reordering-classes-for-kannada/1 | reorder
   AfterPostscript | 0CB0 |
   BeforeSubscript | 0CBF 0CC6 0CCC |
   BeforeSubscript | 0CBE |
@@ -2859,7 +2859,7 @@ script-kannada#character-reordering-classes-for-kannada | reorder
   BeforeSubscript | 0CC1 0CC2 |
   AfterSubscript | 0CC3 0CC4 0CD5 0CD6 |
 
-script-kannada#shaping-features | steps
+script-kannada#shaping-features/1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20 | steps
   Localized forms | locl
   Basic Shaping forms | nukt
   Basic Shaping forms | akhn
@@ -2876,13 +2876,13 @@ script-kannada#shaping-features | steps
   Presentation forms | haln
   Presentation forms | calt
 
-script-kannada#positioning-features | steps
+script-kannada#positioning-features/1,2,3,4,5,6,7,8,9,10 | steps
   Kerning | kern
   Kerning | dist
   Above-base marks | abvm
   Below-base marks | blwm
 
-script-kannada#features | features
+script-kannada#features/10 | features
   locl | Localization form substitution | GSUB | required
   nukt | Nukta form substitution | GSUB | required
   akhn | Akhand ligature substitution | GSUB | required
@@ -2903,11 +2903,11 @@ script-kannada#features | features
   abvm | Above-base mark positioning | GPOS | required
   blwm | Below-base mark positioning | GPOS | required
 
-script-kannada#appendix-a-writing-system-tags | languages of scripts
+script-kannada#appendix-a-writing-system-tags/9 | languages of scripts
   knd2 | dflt | default script handling
   knd2 | KAN  | Kannada
 
-script-khmer#shaping-features | steps
+script-khmer#shaping-features/1,2,3,4,5,6,7,8,9,10,11,12,13 | steps
   Language forms | pref
   Language forms | blwf
   Language forms | abvf
@@ -2918,13 +2918,13 @@ script-khmer#shaping-features | steps
   Conjuncts and Typographical forms | psts
   Conjuncts and Typographical forms | clig
 
-script-khmer#positioning-features | steps
+script-khmer#positioning-features/1,2,3,4,5,6,7,8 | steps
   Distances | dist
   Below-base marks | blwm
   Above-base marks | abvm
   Mark to mark | mkmk
 
-script-khmer#invalid-combining-marks | classes of two names
+script-khmer#invalid-combining-marks/14 | classes of two names
   Consonant | SubscriptType1 | 1780-1782 1784-1787 1789-178C 178E-1793 1795-1798 179B-179D 17A0 17A2
   Consonant | SubscriptType2 | 179A
   Consonant | SubscriptType2 | 1783 1788 178D 1794 1799 179E-179F 17A1
@@ -2945,7 +2945,7 @@ script-khmer#invalid-combining-marks | classes of two names
   Number |  | 17E0-17E9 17F0-17F9
   Reserved |  | 17DE-17DF 17EA-17EF 17FA-17FF
 
-script-khmer#features | features
+script-khmer#features/7 | features
   pref | Pre-base forms | GSUB | required
   blwf | Below-base forms | GSUB | required
   abvf | Above-base forms | GSUB | required
@@ -2960,41 +2960,41 @@ script-khmer#features | features
   abvm | Above-base mark positioning | GPOS | optional
   mkmk | Mark to mark positioning | GPOS | optional
 
-script-khmer#appendix-a-writing-system-tags | languages of scripts
+script-khmer#appendix-a-writing-system-tags/9 | languages of scripts
   khmr | dflt | default script handling
   khmr | KHM  | Khmer
 
-script-lao#shaping-features | steps
+script-lao#shaping-features/1,2 | steps
   Language forms | ccmp
 
-script-lao#positioning-features | steps
+script-lao#positioning-features/1,2,3,4,5,6 | steps
   Kerning | kern
   Mark to base | mark
   Mark to Mark | mkmk
 
-script-lao#invalid-combining-marks | classes
+script-lao#invalid-combining-marks/15 | classes
   ABOVE1 | 0EB1 0EB4 0EB5 0EB6 0EB7 0EBB 0ECD
   ABOVE2 | 0EC8 0EC9 0ECA 0ECB 0ECC
   BELOW1 | 0EBC
   BELOW2 | 0EB8 0EB9
   AM | 0EB3
 
-script-lao#features | features
+script-lao#features/7 | features
   ccmp | Character composition/decomposition substitution | GSUB | required
   kern | Pair kerning | GPOS | optional
   mark | Mark to base positioning | GPOS | required
   mkmk | Mark to mark positioning | GPOS | required
 
-script-lao#appendix-a-writing-system-tags | languages of scripts
+script-lao#appendix-a-writing-system-tags/9 | languages of scripts
   lao  | dflt | default script handling
   lao  | LAO  | Lao
 
-script-malayalam#character-reordering-classes-for-malayalam | reorder
+script-malayalam#character-reordering-classes-for-malayalam/1 | reorder
   AfterMain | 0D30 |
   BeforeMain | 0D46 0D47 0D48 |
   AfterPostscript | 0D3E-0D43 0D57 |
 
-script-malayalam#shaping-features | steps
+script-malayalam#shaping-features/1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20 | steps
   Localized forms | locl
   Basic Shaping forms | nukt
   Basic Shaping forms | akhn
@@ -3011,13 +3011,13 @@ script-malayalam#shaping-features | steps
   Presentation forms | haln
   Presentation forms | calt
 
-script-malayalam#positioning-features | steps
+script-malayalam#positioning-features/1,2,3,4,5,6,7,8,9,10 | steps
   Kerning | kern
   Kerning | dist
   Above-base marks | abvm
   Below-base marks | blwm
 
-script-malayalam#features | features
+script-malayalam#features/10 | features
   locl | Localization form substitution | GSUB | required
   nukt | Nukta form substitution | GSUB | required
   akhn | Akhand ligature substitution | GSUB | required
@@ -3038,12 +3038,12 @@ script-malayalam#features | features
   abvm | Above-base mark positioning | GPOS | required
   blwm | Below-base mark positioning | GPOS | required
 
-script-malayalam#appendix-a-writing-system-tags | languages of scripts
+script-malayalam#appendix-a-writing-system-tags/9 | languages of scripts
   mlm2 | dflt | default script handling
   mlm2 | MAL  | Malayalam
   mlm2 | MLR  | Malayalam, reformed orthography
 
-script-myanmar#analyzing-the-characters | classes
+script-myanmar#analyzing-the-characters/9 | classes
   A | 1032 1036
   As | 103A
   C | 1000-1020 103F 104E 1050 1051 105A-105D 1061 1065 1066 106E-1070 1075-1081 108E AA60-AA6F AA71-AA76 AA7A
@@ -3070,7 +3070,7 @@ script-myanmar#analyzing-the-characters | classes
   VS | FE00-FE0F
   WJ | 2060
 
-script-myanmar#apply-opentype-gsub-features | steps
+script-myanmar#apply-opentype-gsub-features/9,10,11,12,13,14,15,16,17,18,19,20 | steps
   Localized forms | locl
   Basic shaping forms | rphf
   Basic shaping forms | pref
@@ -3081,13 +3081,13 @@ script-myanmar#apply-opentype-gsub-features | steps
   Presentation forms | blws
   Presentation forms | psts
 
-script-myanmar#apply-opentype-gpos-features | steps
+script-myanmar#apply-opentype-gpos-features/4,5,6,7,8,9,10 | steps
   Kerning | kern
   Kerning | dist
   Mark placement | mark
   Mark placement | mkmk
 
-script-myanmar#features | features
+script-myanmar#features/7 | features
   locl |  | GSUB | optional
   rphf | Kinzi substitution | GSUB | required
   pref | Pre-base substitution | GSUB | required
@@ -3102,7 +3102,7 @@ script-myanmar#features | features
   mark | Mark positioning | GPOS | optional
   mkmk | Mark to mark positioning | GPOS | optional
 
-script-myanmar#recommended-glyphs | recommended
+script-myanmar#recommended-glyphs/2 | recommended
   200B | Zero Width Space
   200C | Zero Width Non-Joiner
   200D | Zero Width Joiner
@@ -3120,7 +3120,7 @@ script-myanmar#recommended-glyphs | recommended
   25FD | White medium small square
   25FE | Black medium small square
 
-script-myanmar#appendix-writing-system-and-language-tags | languages of scripts
+script-myanmar#appendix-writing-system-and-language-tags/11 | languages of scripts
   mym2 | dflt | default script handling
   mym2 | ARK  | Rakhine-Marma (Arakanese)
   mym2 | BRM  | Burmese
@@ -3132,7 +3132,7 @@ script-myanmar#appendix-writing-system-and-language-tags | languages of scripts
   mym2 | SAN  | Sanskrit
   mym2 | PAL  | Pali
 
-script-oriya#character-reordering-classes-for-odia | reorder
+script-oriya#character-reordering-classes-for-odia/1 | reorder
   AfterMain | 0B30 | reph
   BeforeHalf | 0B47 |
   AfterMain | 0B3F 0B56 |
@@ -3141,7 +3141,7 @@ script-oriya#character-reordering-classes-for-odia | reorder
   AfterPostscript | 0B57 |
   BeforeSubscript | 0B01 |
 
-script-oriya#shaping-features | steps
+script-oriya#shaping-features/1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18 | steps
   Localized forms | locl
   Basic Shaping forms | nukt
   Basic Shaping forms | akhn
@@ -3156,13 +3156,13 @@ script-oriya#shaping-features | steps
   Presentation forms | haln
   Presentation forms | calt
 
-script-oriya#positioning-features | steps
+script-oriya#positioning-features/1,2,3,4,5,6,7,8,9,10 | steps
   Kerning | kern
   Kerning | dist
   Above-base marks | abvm
   Below-base marks | blwm
 
-script-oriya#features | features
+script-oriya#features/10 | features
   locl | Localization form substitution | GSUB | required
   nukt | Nukta form substitution | GSUB | required
   akhn | Akhand ligature substitution | GSUB | required
@@ -3181,13 +3181,13 @@ script-oriya#features | features
   abvm | Above-base mark positioning | GPOS | required
   blwm | Below-base mark positioning | GPOS | required
 
-script-oriya#appendix-a-writing-system-tags | languages of scripts
+script-oriya#appendix-a-writing-system-tags/11 | languages of scripts
   ory2 | dflt | default script handling
   ory2 | SAT  | Santali
   ory2 | KUI  | Kui
   ory2 | SAN  | Sanskrit
 
-script-sinhala#analyzing-the-characters | classes
+script-sinhala#analyzing-the-characters/8 | classes
   C | 0D9A-0DB1 0DB3-0DBB 0DBD 0DC0-0DC6
   IV | 0D85-0D96
   H | 0DCA
@@ -3195,7 +3195,7 @@ script-sinhala#analyzing-the-characters | classes
   DV | 0DCF-0DD1 0DD4 0DD6 0DD8 0DDF 0DF2-0DF3 0DD9 0DDB 0DD2-0DD3 0DDA 0DDC-0DDE
   ZWJ | 200D
 
-script-sinhala#shaping-features | steps
+script-sinhala#shaping-features/1,2,3,4,5,6,7,8,9,10,11,12,13 | steps
   Localized forms | locl
   Basic shaping forms | ccmp
   Basic shaping forms | akhn
@@ -3207,13 +3207,13 @@ script-sinhala#shaping-features | steps
   Presentation forms | blws
   Presentation forms | psts
 
-script-sinhala#apply-opentype-gpos-features | steps
+script-sinhala#apply-opentype-gpos-features/4,5,6,7,8,9,10 | steps
   Kerning | kern
   Kerning | dist
   Mark placement | abvm
   Mark placement | blwm
 
-script-sinhala#features | features
+script-sinhala#features/7 | features
   locl |  | GSUB | optional
   ccmp | Character composition/decomposition substitution | GSUB | optional
   akhn | Akhand ligature substitution | GSUB | required
@@ -3229,29 +3229,29 @@ script-sinhala#features | features
   abvm | Above-base mark positioning | GPOS | optional
   blwm | Below-base mark positioning | GPOS | optional
 
-script-sinhala#recommended-glyphs | recommended
+script-sinhala#recommended-glyphs/2 | recommended
   200B | Zero Width Space
   200C | Zero Width Non-Joiner
   200D | Zero Width Joiner
   25CC | Dotted Circle
 
-script-sinhala#appendix-writing-system-and-language-tags | languages of scripts
+script-sinhala#appendix-writing-system-and-language-tags/10 | languages of scripts
   sinh | dflt | default script handling
   sinh | SNH  | Sinhala
   sinh | PAL  | Pali
   sinh | SAN  | Sanskrit
 
-script-standard#shaping-features | steps
+script-standard#shaping-features/1,2,3,4,5 | steps
   Language forms | ccmp
   Typographical forms | liga
   Typographical forms | clig
 
-script-standard#positioning-features | steps
+script-standard#positioning-features/1,2,3,4,5,6 | steps
   Kerning | kern
   Mark to base | mark
   Mark to Mark | mkmk
 
-script-standard#features | features
+script-standard#features/10 | features
   ccmp | Character composition/decomposition substitution | GSUB | optional
   liga | Standard ligature substitution | GSUB | optional
   clig | Contextual ligature substitution | GSUB | optional
@@ -3260,7 +3260,7 @@ script-standard#features | features
   mark | Mark to base positioning | GPOS | required
   mkmk | Mark to mark positioning | GPOS | required
 
-script-standard#appendix-writing-system-tags | languages of scripts
+script-standard#appendix-writing-system-tags/10 | languages of scripts
   latn | dflt | default script handling
   latn | DAN  | Danish
   latn | NLD  | Dutch
@@ -3316,7 +3316,7 @@ script-standard#appendix-writing-system-tags | languages of scripts
   runr | dflt | default script handling
   ogam | dflt | default script handling
 
-script-syriac#shaping-features | steps
+script-syriac#shaping-features/1,2,3,4,5,6,7,8,9,10,11,12,13,14,15 | steps
   Language forms | ccmp
   Language forms | isol
   Language forms | fina
@@ -3330,12 +3330,12 @@ script-syriac#shaping-features | steps
   Typographical forms | liga
   Typographical forms | dlig
 
-script-syriac#positioning-features | steps
+script-syriac#positioning-features/1,2,3,4,5,6 | steps
   Kerning | kern
   Mark to base | mark
   Mark to mark | mkmk
 
-script-syriac#invalid-combining-marks | classes
+script-syriac#invalid-combining-marks/17 | classes
   DIAC1 | 0730 0733 0736 073A 073D
   DIAC2 | 0731 0734 0737 073B 073E
   DIAC3 | 0740 0749 074A
@@ -3354,7 +3354,7 @@ script-syriac#invalid-combining-marks | classes
   DIAC16 | 0745
   DIAC17 | 0746
 
-script-syriac#features | features
+script-syriac#features/7 | features
   stch | Stretching glyph decomposition | GSUB | required
   ccmp | Character composition/decomposition substitution | GSUB | optional
   isol | Isolated character form substitution | GSUB | optional
@@ -3372,11 +3372,11 @@ script-syriac#features | features
   mark | Mark to base positioning | GPOS | optional
   mkmk | Mark to mark positioning | GPOS | optional
 
-script-syriac#appendix-a-writing-system-tags | languages of scripts
+script-syriac#appendix-a-writing-system-tags/9 | languages of scripts
   syrc | dflt | default script handling
   syrc | SYR  | Syriac
 
-script-tamil#character-reordering-classes-for-tamil | reorder
+script-tamil#character-reordering-classes-for-tamil/1 | reorder
   AfterPostscript | 0BB0 | reph
   BeforeMain | 0BC6-0BC8 |
   AfterSubscript | 0BC0 |
@@ -3384,7 +3384,7 @@ script-tamil#character-reordering-classes-for-tamil | reorder
   AfterPostscript | 0BC1 0BC2 |
   AfterPostscript | 0BBE 0BD7 |
 
-script-tamil#shaping-features | steps
+script-tamil#shaping-features/1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16 | steps
   Localized forms | locl
   Basic Shaping forms | nukt
   Basic Shaping forms | akhn
@@ -3398,13 +3398,13 @@ script-tamil#shaping-features | steps
   Presentation forms | haln
   Presentation forms | calt
 
-script-tamil#positioning-features | steps
+script-tamil#positioning-features/1,2,3,4,5,6,7,8,9,10 | steps
   Kerning | kern
   Kerning | dist
   Above-base marks | abvm
   Below-base marks | blwm
 
-script-tamil#features | features
+script-tamil#features/10 | features
   locl | Localization form substitution | GSUB | required
   nukt | Nukta form substitution | GSUB | required
   akhn | Akhand ligature substitution | GSUB | required
@@ -3422,11 +3422,11 @@ script-tamil#features | features
   abvm | Above-base mark positioning | GPOS | required
   blwm | Below-base mark positioning | GPOS | required
 
-script-tamil#appendix-a-writing-system-tags | languages of scripts
+script-tamil#appendix-a-writing-system-tags/10 | languages of scripts
   tml2 | dflt | default script handling
   tml2 | TAM  | Tamil
 
-script-telugu#character-reordering-classes-for-telugu | reorder
+script-telugu#character-reordering-classes-for-telugu/1 | reorder
   AfterPostscript | 0C30 | reph
   BeforeSubscript | 0C3E |
   BeforeSubscript | 0C3F 0C40 0C46 0C47 0C4A-0C4C 0C55 |
@@ -3434,7 +3434,7 @@ script-telugu#character-reordering-classes-for-telugu | reorder
   BeforeSubscript | 0C41 0C42 |
   AfterSubscript | 0C43 0C44 |
 
-script-telugu#shaping-features | steps
+script-telugu#shaping-features/1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20 | steps
   Localized forms | locl
   Basic Shaping forms | nukt
   Basic Shaping forms | akhn
@@ -3451,13 +3451,13 @@ script-telugu#shaping-features | steps
   Presentation forms | haln
   Presentation forms | calt
 
-script-telugu#positioning-features | steps
+script-telugu#positioning-features/1,2,3,4,5,6,7,8,9,10 | steps
   Kerning | kern
   Kerning | dist
   Above-base marks | abvm
   Below-base marks | blwm
 
-script-telugu#features | features
+script-telugu#features/10 | features
   locl | Localization form substitution | GSUB | required
   nukt | Nukta form substitution | GSUB | required
   akhn | Akhand ligature substitution | GSUB | required
@@ -3478,31 +3478,31 @@ script-telugu#features | features
   abvm | Above-base mark positioning | GPOS | required
   blwm | Below-base mark positioning | GPOS | required
 
-script-telugu#appendix-a-writing-system-tags | languages of scripts
+script-telugu#appendix-a-writing-system-tags/9 | languages of scripts
   telu | dflt | default script handling
   telu | TEL  | Telugu
 
-script-thaana#positioning-features | steps
+script-thaana#positioning-features/1,2,3,4 | steps
   Kerning | kern
   Mark to base | mark
 
-script-thaana#features | features
+script-thaana#features/7 | features
   kern | Pair kerning | GPOS | optional
   mark | Mark to base positioning | GPOS | required
 
-script-thaana#appendix-a-writing-system-tags | languages of scripts
+script-thaana#appendix-a-writing-system-tags/9 | languages of scripts
   thaa | dflt | default script handling
   thaa | DIV  | Dhivehi
 
-script-thai#shaping-features | steps
+script-thai#shaping-features/1,2 | steps
   Language forms | ccmp
 
-script-thai#positioning-features | steps
+script-thai#positioning-features/1,2,3,4,5,6 | steps
   Kerning | kern
   Mark to base | mark
   Mark to mark | mkmk
 
-script-thai#invalid-combining-marks | classes
+script-thai#invalid-combining-marks/17 | classes
   ABOVE1 | 0E31 0E34 0E35 0E36 0E37
   ABOVE2 | 0E47 0E4D
   ABOVE3 | 0E48 0E49 0E4A 0E4B
@@ -3511,20 +3511,20 @@ script-thai#invalid-combining-marks | classes
   BELOW2 | 0E3A
   AM | 0E33
 
-script-thai#features | features
+script-thai#features/7 | features
   ccmp | Character composition/decomposition substitution | GSUB | optional
   kern | Pair kerning | GPOS | optional
   mark | Mark to base positioning | GPOS | required
   mkmk | Mark to mark positioning | GPOS | required
 
-script-thai#appendix-a-writing-system-tags | languages of scripts
+script-thai#appendix-a-writing-system-tags/10 | languages of scripts
   thai | dflt | default script handling
   thai | KUY  | Kuy
   thai | PAL  | Pali
   thai | SAN  | Sanskrit
   thai | THA  | Thai
 
-script-tibetan#character-classifications | classes of two names
+script-tibetan#character-classifications/2 | classes of two names
   Letters (L) | Head letters (Lh) | 0F40-0F6C 0F88-0F8C
   Letters (L) | Subjoined letters (Ls) | 0F8D-0F8F 0F90-0FBC
   Vowel marks (V) | Above-base (Va) | 0F72 0F7A-0F7D 0F80
@@ -3539,7 +3539,7 @@ script-tibetan#character-classifications | classes of two names
   ZWJ/ZWNJ (ZJ) |  | 200C 200D
   Tibetan Other (O) |  | 0F00-0F0A 0F0D-0F17 0F1A-0F1F 0F36 0F38 0F3A-0F3B 0FBE-0FC5 0FC7-0FD1 0FD3-0FDA
 
-script-tibetan#shaping-features | steps
+script-tibetan#shaping-features/1,2,3,4,5,6,7,8 | steps
   Language forms | locl
   Language forms | ccmp
   Conjuncts and Typographical forms | abvs
@@ -3547,13 +3547,13 @@ script-tibetan#shaping-features | steps
   Conjuncts and Typographical forms | calt
   Conjuncts and Typographical forms | liga
 
-script-tibetan#positioning-features | steps
+script-tibetan#positioning-features/1,2,3,4,5 | steps
   Typographical positioning | kern
   Typographical positioning | abvm
   Typographical positioning | blwm
   Typographical positioning | mkmk
 
-script-tibetan#features | features
+script-tibetan#features/7 | features
   ccmp | Character composition/decomposition substitution | GSUB | optional
   abvs | Above-base substitution | GSUB | required
   blws | Below-base substitution | GSUB | required
@@ -3564,7 +3564,7 @@ script-tibetan#features | features
   blwm | Below-base mark positioning | GPOS | required
   mkmk | Mark to mark positioning | GPOS | optional
 
-script-tibetan#appendix-writing-system-and-language-tags | languages of scripts
+script-tibetan#appendix-writing-system-and-language-tags/8 | languages of scripts
   tibt | dflt | default script handling
   tibt | TIB  | Tibetan
   tibt | SAN  | Sanskrit
@@ -3574,7 +3574,7 @@ script-tibetan#appendix-writing-system-and-language-tags | languages of scripts
   tibt | BLT  | Balti
   tibt | DZN  | Bhutanese
 
-script-use#character-classification | derived
+script-use#character-classification/19 | derived
   B | BASE | AJT = C, D, L, or R; UISC = Number; UISC = Avagraha & UGC = Lo; UISC = Bindu & UGC = Lo; UISC = Consonant; UISC = Consonant_Final & UGC = Lo; UISC = Consonant_Head_Letter; UISC = Consonant_Medial & UGC = Lo; UISC = Consonant_Subjoined & UGC = Lo; UISC = Tone_Letter; UISC = Vowel & UGC = Lo; UISC = Vowel_Independent; UISC = Vowel_Dependent & UGC = Lo
   CGJ | CGJ | U+034F
   CM | CONS_MOD | UISC = Nukta; UISC = Gemination_Mark; UISC = Consonant_Killer; UISC = Symbol_Modifier
@@ -3606,7 +3606,7 @@ script-use#character-classification | derived
   ZWJ | Zero width joiner | UISC = Joiner
   ZWNJ | Zero width non-joiner | UISC = Non_Joiner
 
-script-use#character-classification | derived by position
+script-use#character-classification/30 | derived by position
   CMAbv | CONS_MOD_ABOVE | UIPC = Top
   CMBlw | CONS_MOD_BELOW | UIPC = Bottom
   FAbv | CONS_FINAL_ABOVE | UIPC = Top
@@ -3632,7 +3632,7 @@ script-use#character-classification | derived by position
   VMPre | VOWEL_MOD_PRE | UIPC = Left
   VMPst | VOWEL_MOD_POST | UIPC = Right
 
-script-use#recommended-glyphs | recommended
+script-use#recommended-glyphs/2 | recommended
   200B | Zero Width Space
   200C | Zero Width Non-Joiner
   200D | Zero Width Joiner
@@ -3649,7 +3649,7 @@ script-use#recommended-glyphs | recommended
   25FD | White medium small square
   25FE | Black medium small square
 
-script-use#writing-system-and-language-tags | languages of scripts
+script-use#writing-system-and-language-tags/10 | languages of scripts
   adlm |  | ADLaM
   ahom |  | Ahom
   bali |  | Balinese
@@ -3742,7 +3742,7 @@ script-use#writing-system-and-language-tags | languages of scripts
   yezi |  | Yezidi
   zanb |  | Zanabazar Square
 
-scripttags# | scripts
+scripttags#/8 | scripts
   adlm | Adlam |
   ahom | Ahom |
   hluw | Anatolian Hieroglyphs |
@@ -3934,373 +3934,373 @@ scripttags# | scripts
   yi   | Yi | For this tag value, NO-BREAK SPACE characters are used in this table rather than SPACE to ensure that two space characters are displayed. The actual tag byte sequence is 0x79 0x69 0x20 0x20.
   zanb | Zanabazar Square (Zanabazarin Dörböljin Useg, Xewtee Dörböljin Bicig, Horizontal Square Script) |
 
-tt_instructions#push-n-bytes | instruction
+tt_instructions#push-n-bytes/1 | instruction
   0x40 | 0x40 | NPUSHB
 
-tt_instructions#push-n-words | instruction
+tt_instructions#push-n-words/1 | instruction
   0x41 | 0x41 | NPUSHW
 
-tt_instructions#push-bytes | instruction
+tt_instructions#push-bytes/1 | instruction
   0xB0 | 0xB7 | PUSHB
 
-tt_instructions#push-words | instruction
+tt_instructions#push-words/1 | instruction
   0xB8 | 0xBF | PUSHW
 
-tt_instructions#read-store | instruction
+tt_instructions#read-store/1 | instruction
   0x43 | 0x43 | RS
 
-tt_instructions#write-store | instruction
+tt_instructions#write-store/1 | instruction
   0x42 | 0x42 | WS
 
-tt_instructions#write-control-value-table-in-pixel-units | instruction
+tt_instructions#write-control-value-table-in-pixel-units/1 | instruction
   0x44 | 0x44 | WCVTP
 
-tt_instructions#write-control-value-table-in-font-design-units | instruction
+tt_instructions#write-control-value-table-in-font-design-units/1 | instruction
   0x70 | 0x70 | WCVTF
 
-tt_instructions#read-control-value-table | instruction
+tt_instructions#read-control-value-table/1 | instruction
   0x45 | 0x45 | RCVT
 
-tt_instructions#set-freedom-and-projection-vectors-to-coordinate-axis | instruction
+tt_instructions#set-freedom-and-projection-vectors-to-coordinate-axis/1 | instruction
   0x00 | 0x01 | SVTCA
 
-tt_instructions#set-projection_vector-to-coordinate-axis | instruction
+tt_instructions#set-projection_vector-to-coordinate-axis/1 | instruction
   0x02 | 0x03 | SPVTCA
 
-tt_instructions#set-freedom_vector-to-coordinate-axis | instruction
+tt_instructions#set-freedom_vector-to-coordinate-axis/1 | instruction
   0x04 | 0x05 | SFVTCA
 
-tt_instructions#set-projection_vector-to-line | instruction
+tt_instructions#set-projection_vector-to-line/1 | instruction
   0x06 | 0x07 | SPVTL
 
-tt_instructions#set-freedom_vector-to-line | instruction
+tt_instructions#set-freedom_vector-to-line/1 | instruction
   0x08 | 0x09 | SFVTL
 
-tt_instructions#set-freedom_vector-to-projection-vector | instruction
+tt_instructions#set-freedom_vector-to-projection-vector/1 | instruction
   0x0E | 0x0E | SFVTPV
 
-tt_instructions#set-dual-projection_vector-to-line | instruction
+tt_instructions#set-dual-projection_vector-to-line/1 | instruction
   0x86 | 0x87 | SDPVTL
 
-tt_instructions#set-projection_vector-from-stack | instruction
+tt_instructions#set-projection_vector-from-stack/1 | instruction
   0x0A | 0x0A | SPVFS
 
-tt_instructions#set-freedom_vector-from-stack | instruction
+tt_instructions#set-freedom_vector-from-stack/1 | instruction
   0x0B | 0x0B | SFVFS
 
-tt_instructions#get-projection_vector | instruction
+tt_instructions#get-projection_vector/1 | instruction
   0x0C | 0x0C | GPV
 
-tt_instructions#get-freedom_vector | instruction
+tt_instructions#get-freedom_vector/1 | instruction
   0x0D | 0x0D | GFV
 
-tt_instructions#set-reference-point-0 | instruction
+tt_instructions#set-reference-point-0/1 | instruction
   0x10 | 0x10 | SRP0
 
-tt_instructions#set-reference-point-1 | instruction
+tt_instructions#set-reference-point-1/1 | instruction
   0x11 | 0x11 | SRP1
 
-tt_instructions#set-reference-point-2 | instruction
+tt_instructions#set-reference-point-2/1 | instruction
   0x12 | 0x12 | SRP2
 
-tt_instructions#set-zone-pointer-0 | instruction
+tt_instructions#set-zone-pointer-0/1 | instruction
   0x13 | 0x13 | SZP0
 
-tt_instructions#set-zone-pointer-1 | instruction
+tt_instructions#set-zone-pointer-1/1 | instruction
   0x14 | 0x14 | SZP1
 
-tt_instructions#set-zone-pointer-2 | instruction
+tt_instructions#set-zone-pointer-2/1 | instruction
   0x15 | 0x15 | SZP2
 
-tt_instructions#set-zone-pointers | instruction
+tt_instructions#set-zone-pointers/1 | instruction
   0x16 | 0x16 | SZPS
 
-tt_instructions#round-to-half-grid | instruction
+tt_instructions#round-to-half-grid/1 | instruction
   0x19 | 0x19 | RTHG
 
-tt_instructions#round-to-grid | instruction
+tt_instructions#round-to-grid/1 | instruction
   0x18 | 0x18 | RTG
 
-tt_instructions#round-to-double-grid | instruction
+tt_instructions#round-to-double-grid/1 | instruction
   0x3D | 0x3D | RTDG
 
-tt_instructions#round-down-to-grid | instruction
+tt_instructions#round-down-to-grid/1 | instruction
   0x7D | 0x7D | RDTG
 
-tt_instructions#round-up-to-grid | instruction
+tt_instructions#round-up-to-grid/1 | instruction
   0x7C | 0x7C | RUTG
 
-tt_instructions#round-off | instruction
+tt_instructions#round-off/1 | instruction
   0x7A | 0x7A | ROFF
 
-tt_instructions#super-round | instruction
+tt_instructions#super-round/1 | instruction
   0x76 | 0x76 | SROUND
 
-tt_instructions#super-round-45-degrees | instruction
+tt_instructions#super-round-45-degrees/1 | instruction
   0x77 | 0x77 | S45ROUND
 
-tt_instructions#set-loop-variable | instruction
+tt_instructions#set-loop-variable/1 | instruction
   0x17 | 0x17 | SLOOP
 
-tt_instructions#set-minimum_distance | instruction
+tt_instructions#set-minimum_distance/1 | instruction
   0x1A | 0x1A | SMD
 
-tt_instructions#instruction-execution-control | instruction
+tt_instructions#instruction-execution-control/1 | instruction
   0x8E | 0x8E | INSTCTRL
 
-tt_instructions#scan-conversion-control | instruction
+tt_instructions#scan-conversion-control/1 | instruction
   0x85 | 0x85 | SCANCTRL
 
-tt_instructions#scantype | instruction
+tt_instructions#scantype/1 | instruction
   0x8D | 0x8D | SCANTYPE
 
-tt_instructions#set-control-value-table-cut-in | instruction
+tt_instructions#set-control-value-table-cut-in/1 | instruction
   0x1D | 0x1D | SCVTCI
 
-tt_instructions#set-single_width_cut_in | instruction
+tt_instructions#set-single_width_cut_in/1 | instruction
   0x1E | 0x1E | SSWCI
 
-tt_instructions#set-single-width | instruction
+tt_instructions#set-single-width/1 | instruction
   0x1F | 0x1F | SSW
 
-tt_instructions#set-the-auto_flip-boolean-to-on | instruction
+tt_instructions#set-the-auto_flip-boolean-to-on/1 | instruction
   0x4D | 0x4D | FLIPON
 
-tt_instructions#set-the-auto_flip-boolean-to-off | instruction
+tt_instructions#set-the-auto_flip-boolean-to-off/1 | instruction
   0x4E | 0x4E | FLIPOFF
 
-tt_instructions#set-angle_weight | instruction
+tt_instructions#set-angle_weight/1 | instruction
   0x7E | 0x7E | SANGW
 
-tt_instructions#set-delta_base-in-the-graphics-state | instruction
+tt_instructions#set-delta_base-in-the-graphics-state/1 | instruction
   0x5E | 0x5E | SDB
 
-tt_instructions#set-delta_shift-in-the-graphics-state | instruction
+tt_instructions#set-delta_shift-in-the-graphics-state/1 | instruction
   0x5F | 0x5F | SDS
 
-tt_instructions#get-coordinate-projected-onto-the-projection_vector | instruction
+tt_instructions#get-coordinate-projected-onto-the-projection_vector/1 | instruction
   0x46 | 0x47 | GC
 
-tt_instructions#sets-coordinate-from-the-stack-using-projection_vector-and-freedom_vector | instruction
+tt_instructions#sets-coordinate-from-the-stack-using-projection_vector-and-freedom_vector/1 | instruction
   0x48 | 0x48 | SCFS
 
-tt_instructions#measure-distance | instruction
+tt_instructions#measure-distance/1 | instruction
   0x49 | 0x4A | MD
 
-tt_instructions#measure-pixels-per-em | instruction
+tt_instructions#measure-pixels-per-em/1 | instruction
   0x4B | 0x4B | MPPEM
 
-tt_instructions#measure-point-size | instruction
+tt_instructions#measure-point-size/1 | instruction
   0x4C | 0x4C | MPS
 
-tt_instructions#flip-point | instruction
+tt_instructions#flip-point/1 | instruction
   0x80 | 0x80 | FLIPPT
 
-tt_instructions#flip-range-on | instruction
+tt_instructions#flip-range-on/1 | instruction
   0x81 | 0x81 | FLIPRGON
 
-tt_instructions#flip-range-off | instruction
+tt_instructions#flip-range-off/1 | instruction
   0x82 | 0x82 | FLIPRGOFF
 
-tt_instructions#shift-point-by-the-last-point | instruction
+tt_instructions#shift-point-by-the-last-point/1 | instruction
   0x32 | 0x33 | SHP
 
-tt_instructions#shift-contour-by-the-last-point | instruction
+tt_instructions#shift-contour-by-the-last-point/1 | instruction
   0x34 | 0x35 | SHC
 
-tt_instructions#shift-zone-by-the-last-pt | instruction
+tt_instructions#shift-zone-by-the-last-pt/1 | instruction
   0x36 | 0x37 | SHZ
 
-tt_instructions#shift-point-by-a-pixel-amount | instruction
+tt_instructions#shift-point-by-a-pixel-amount/1 | instruction
   0x38 | 0x38 | SHPIX
 
-tt_instructions#move-stack-indirect-relative-point | instruction
+tt_instructions#move-stack-indirect-relative-point/1 | instruction
   0x3A | 0x3B | MSIRP
 
-tt_instructions#move-direct-absolute-point | instruction
+tt_instructions#move-direct-absolute-point/1 | instruction
   0x2E | 0x2F | MDAP
 
-tt_instructions#move-indirect-absolute-point | instruction
+tt_instructions#move-indirect-absolute-point/1 | instruction
   0x3E | 0x3F | MIAP
 
-tt_instructions#move-direct-relative-point | instruction
+tt_instructions#move-direct-relative-point/1 | instruction
   0xC0 | 0xDF | MDRP
 
-tt_instructions#move-indirect-relative-point | instruction
+tt_instructions#move-indirect-relative-point/1 | instruction
   0xE0 | 0xFF | MIRP
 
-tt_instructions#align-relative-point | instruction
+tt_instructions#align-relative-point/1 | instruction
   0x3C | 0x3C | ALIGNRP
 
-tt_instructions#move-point-p-to-the-intersection-of-two-lines | instruction
+tt_instructions#move-point-p-to-the-intersection-of-two-lines/1 | instruction
   0x0F | 0x0F | ISECT
 
-tt_instructions#align-points | instruction
+tt_instructions#align-points/1 | instruction
   0x27 | 0x27 | ALIGNPTS
 
-tt_instructions#interpolate-point-by-the-last-relative-stretch | instruction
+tt_instructions#interpolate-point-by-the-last-relative-stretch/1 | instruction
   0x39 | 0x39 | IP
 
-tt_instructions#untouch-point | instruction
+tt_instructions#untouch-point/1 | instruction
   0x29 | 0x29 | UTP
 
-tt_instructions#interpolate-untouched-points-through-the-outline | instruction
+tt_instructions#interpolate-untouched-points-through-the-outline/1 | instruction
   0x30 | 0x31 | IUP
 
-tt_instructions#delta-exception-p1 | instruction
+tt_instructions#delta-exception-p1/1 | instruction
   0x5D | 0x5D | DELTAP1
 
-tt_instructions#delta-exception-p2 | instruction
+tt_instructions#delta-exception-p2/1 | instruction
   0x71 | 0x71 | DELTAP2
 
-tt_instructions#delta-exception-p3 | instruction
+tt_instructions#delta-exception-p3/1 | instruction
   0x72 | 0x72 | DELTAP3
 
-tt_instructions#delta-exception-c1 | instruction
+tt_instructions#delta-exception-c1/1 | instruction
   0x73 | 0x73 | DELTAC1
 
-tt_instructions#delta-exception-c2 | instruction
+tt_instructions#delta-exception-c2/1 | instruction
   0x74 | 0x74 | DELTAC2
 
-tt_instructions#delta-exception-c3 | instruction
+tt_instructions#delta-exception-c3/1 | instruction
   0x75 | 0x75 | DELTAC3
 
-tt_instructions#duplicate-top-stack-element | instruction
+tt_instructions#duplicate-top-stack-element/1 | instruction
   0x20 | 0x20 | DUP
 
-tt_instructions#pop-top-stack-element | instruction
+tt_instructions#pop-top-stack-element/1 | instruction
   0x21 | 0x21 | POP
 
-tt_instructions#clear-the-entire-stack | instruction
+tt_instructions#clear-the-entire-stack/1 | instruction
   0x22 | 0x22 | CLEAR
 
-tt_instructions#swap-the-top-two-elements-on-the-stack | instruction
+tt_instructions#swap-the-top-two-elements-on-the-stack/1 | instruction
   0x23 | 0x23 | SWAP
 
-tt_instructions#return-the-depth-of-the-stack | instruction
+tt_instructions#return-the-depth-of-the-stack/1 | instruction
   0x24 | 0x24 | DEPTH
 
-tt_instructions#copy-the-indexed-element-to-the-top-of-the-stack | instruction
+tt_instructions#copy-the-indexed-element-to-the-top-of-the-stack/1 | instruction
   0x25 | 0x25 | CINDEX
 
-tt_instructions#move-the-indexed-element-to-the-top-of-the-stack | instruction
+tt_instructions#move-the-indexed-element-to-the-top-of-the-stack/1 | instruction
   0x26 | 0x26 | MINDEX
 
-tt_instructions#roll-the-top-three-stack-elements | instruction
+tt_instructions#roll-the-top-three-stack-elements/1 | instruction
   0x8a | 0x8a | ROLL
 
-tt_instructions#if-test | instruction
+tt_instructions#if-test/1 | instruction
   0x58 | 0x58 | IF
 
-tt_instructions#else | instruction
+tt_instructions#else/1 | instruction
   0x1B | 0x1B | ELSE
 
-tt_instructions#end-if | instruction
+tt_instructions#end-if/1 | instruction
   0x59 | 0x59 | EIF
 
-tt_instructions#jump-relative-on-true | instruction
+tt_instructions#jump-relative-on-true/1 | instruction
   0x78 | 0x78 | JROT
 
-tt_instructions#jump | instruction
+tt_instructions#jump/1 | instruction
   0x1C | 0x1C | JMPR
 
-tt_instructions#jump-relative-on-false | instruction
+tt_instructions#jump-relative-on-false/1 | instruction
   0x79 | 0x79 | JROF
 
-tt_instructions#less-than | instruction
+tt_instructions#less-than/1 | instruction
   0x50 | 0x50 | LT
 
-tt_instructions#less-than-or-equal | instruction
+tt_instructions#less-than-or-equal/1 | instruction
   0x51 | 0x51 | LTEQ
 
-tt_instructions#greater-than | instruction
+tt_instructions#greater-than/1 | instruction
   0x52 | 0x52 | GT
 
-tt_instructions#greater-than-or-equal | instruction
+tt_instructions#greater-than-or-equal/1 | instruction
   0x53 | 0x53 | GTEQ
 
-tt_instructions#equal | instruction
+tt_instructions#equal/1 | instruction
   0x54 | 0x54 | EQ
 
-tt_instructions#not-equal | instruction
+tt_instructions#not-equal/1 | instruction
   0x55 | 0x55 | NEQ
 
-tt_instructions#odd | instruction
+tt_instructions#odd/1 | instruction
   0x56 | 0x56 | ODD
 
-tt_instructions#even | instruction
+tt_instructions#even/1 | instruction
   0x57 | 0x57 | EVEN
 
-tt_instructions#logical-and | instruction
+tt_instructions#logical-and/1 | instruction
   0x5A | 0x5A | AND
 
-tt_instructions#logical-or | instruction
+tt_instructions#logical-or/1 | instruction
   0x5B | 0x5B | OR
 
-tt_instructions#logical-not | instruction
+tt_instructions#logical-not/1 | instruction
   0x5C | 0x5C | NOT
 
-tt_instructions#add | instruction
+tt_instructions#add/1 | instruction
   0x60 | 0x60 | ADD
 
-tt_instructions#subtract | instruction
+tt_instructions#subtract/1 | instruction
   0x61 | 0x61 | SUB
 
-tt_instructions#divide | instruction
+tt_instructions#divide/1 | instruction
   0x62 | 0x62 | DIV
 
-tt_instructions#multiply | instruction
+tt_instructions#multiply/1 | instruction
   0x63 | 0x63 | MUL
 
-tt_instructions#absolute-value | instruction
+tt_instructions#absolute-value/1 | instruction
   0x64 | 0x64 | ABS
 
-tt_instructions#negate | instruction
+tt_instructions#negate/1 | instruction
   0x65 | 0x65 | NEG
 
-tt_instructions#floor | instruction
+tt_instructions#floor/1 | instruction
   0x66 | 0x66 | FLOOR
 
-tt_instructions#ceiling | instruction
+tt_instructions#ceiling/1 | instruction
   0x67 | 0x67 | CEILING
 
-tt_instructions#maximum-of-top-two-stack-elements | instruction
+tt_instructions#maximum-of-top-two-stack-elements/1 | instruction
   0x8B | 0x8B | MAX
 
-tt_instructions#minimum-of-top-two-stack-elements | instruction
+tt_instructions#minimum-of-top-two-stack-elements/1 | instruction
   0x8C | 0x8C | MIN
 
-tt_instructions#round-value | instruction
+tt_instructions#round-value/1 | instruction
   0x68 | 0x6B | ROUND
 
-tt_instructions#no-rounding-of-value | instruction
+tt_instructions#no-rounding-of-value/1 | instruction
   0x6C | 0x6F | NROUND
 
-tt_instructions#function-definition | instruction
+tt_instructions#function-definition/1 | instruction
   0x2C | 0x2C | FDEF
 
-tt_instructions#end-function-definition | instruction
+tt_instructions#end-function-definition/1 | instruction
   0x2D | 0x2D | ENDF
 
-tt_instructions#call-function | instruction
+tt_instructions#call-function/1 | instruction
   0x2B | 0x2B | CALL
 
-tt_instructions#loop-and-call-function | instruction
+tt_instructions#loop-and-call-function/1 | instruction
   0x2A | 0x2A | LOOPCALL
 
-tt_instructions#instruction-definition | instruction
+tt_instructions#instruction-definition/1 | instruction
   0x89 | 0x89 | IDEF
 
-tt_instructions#debug-call | instruction
+tt_instructions#debug-call/1 | instruction
   0x4F | 0x4F | DEBUG
 
-tt_instructions#get-information | instruction
+tt_instructions#get-information/1 | instruction
   0x88 | 0x88 | GETINFO
 
-tt_instructions#get-variation | instruction
+tt_instructions#get-variation/1 | instruction
   0x91 | 0x91 | GETVARIATION
 
-vhea#vhea-table-and-opentype-font-variations | entries
+vhea#vhea-table-and-opentype-font-variations/4 | entries
   vasc | ascent, vertTypoAscender
   vcof | caretOffset
   vcrn | caretSlopeRun

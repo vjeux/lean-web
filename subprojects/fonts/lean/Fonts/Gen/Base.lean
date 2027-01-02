@@ -12,7 +12,7 @@ How the table is stored (the page `base` of the OpenType specification).
 
 namespace Fonts.Base
 
-/-- The baselines, in the order of their tags (`base/BaseTagList table:1`). -/
+/-- The baselines, in the order of their tags (`base/BaseTagList table/2`). -/
 record BaseTagList in "base" "BaseTagList table" where
   baseTagCount : uint16
   baselineTags : Tag[baseTagCount]
@@ -41,13 +41,13 @@ variants BaseCoord by uint16 where
   | 2 => format2 : BaseCoordFormat2
   | 3 => format3 : BaseCoordFormat3
 
-/-- The baseline of a script, and where each baseline of the list is in its glyphs: as many as the list has (`base/BaseValues table:1`). -/
+/-- The baseline of a script, and where each baseline of the list is in its glyphs: as many as the list has (`base/BaseValues table/2`). -/
 record BaseValues in "base" "BaseValues table" where
   defaultBaselineIndex : uint16
   baseCoordCount : uint16
   baseCoordOffsets : Offset16[baseCoordCount] → BaseCoord
 
-/-- How far glyphs reach when a feature is on. The feature is one that `GSUB` or `GPOS` has (`base/FeatMinMax record:1`). -/
+/-- How far glyphs reach when a feature is on. The feature is one that `GSUB` or `GPOS` has (`base/FeatMinMax record/1`). -/
 record FeatMinMax (table : Bytes) in "base" "FeatMinMax record" where
   featureTag : Tag
   minCoordOffset : Offset16 → BaseCoord from table

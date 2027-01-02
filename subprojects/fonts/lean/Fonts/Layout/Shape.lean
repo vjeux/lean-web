@@ -21,7 +21,7 @@ language and one direction: characters become glyphs by `cmap`, `GSUB` puts othe
 glyph knows the characters that it stands for. What comes after is the client's: to break lines, to justify them (`Fonts.Jstf.justify`), to
 align baselines (`Fonts.Base.Baselines.shift`), and to draw.
 
-A text with several instances of a variable font is several texts (`ttochap1#opentype-layout-and-font-variations:1`): the instance is that of
+A text with several instances of a variable font is several texts (`ttochap1#opentype-layout-and-font-variations/15`): the instance is that of
 the font.
 -/
 
@@ -44,7 +44,7 @@ def Shaper.name : Shaper → String
 /-- The scripts whose pages have other tags than those of ISO 15924 in small letters, the newest one first. The pages are about the first
 ones; the others are for fonts with older rules, which no page describes, and the same model is used for them. The notation of mathematics has the tag that `MATH` names
 (`math#opentype-layout-tags-used-with-the-math-table`).
-`script-myanmar#appendix-writing-system-and-language-tags:1` asks for the first one. Odia has only one: "the script tag “orya” is never used"
+`script-myanmar#appendix-writing-system-and-language-tags/5` asks for the first one. Odia has only one: "the script tag “orya” is never used"
 (`script-oriya#appendix-a-writing-system-tags`). -/
 def Script.scriptTags : List (String × List String) := [
   ("deva", ["dev2", "deva"]), ("beng", ["bng2", "beng"]), ("guru", ["gur2", "guru"]), ("gujr", ["gjr2", "gujr"]), ("orya", ["ory2"]),
@@ -58,8 +58,8 @@ def scriptTagsOf (script : String) : List Tag :=
 
 /-- The model for a script: that of its own page if there is one, the Universal engine for the scripts that its page lists
 (`script-use#writing-system-and-language-tags`), and the standard one for all others (`script-standard#shaping-engine`). Four scripts have both a
-page and a place in that list, and each of the four pages sends its reader on to the Universal engine: Buginese (`script-buginese#:1`), Javanese
-(`script-javanese#introduction:1`), Sinhala (`script-sinhala#:1`) and Tibetan (`script-tibetan#introduction:1`). What these pages describe
+page and a place in that list, and each of the four pages sends its reader on to the Universal engine: Buginese (`script-buginese#/5`), Javanese
+(`script-javanese#introduction/8`), Sinhala (`script-sinhala#/5`) and Tibetan (`script-tibetan#introduction/9`). What these pages describe
 is how the scripts were shaped before, and a client that wants that asks for it with `isOlder`. -/
 def Script.modelOf (script : String) (isOlder : Bool := false) : Shaper :=
   let own := script.toLower
@@ -88,7 +88,7 @@ def Layout.Profile.modelOf (p : Profile) (script : String) (own : Shaper) (found
     else if ["DFLT", "latn"].any (Tag.of · = r.scriptTag) && p.needsOwnTag.contains own.name && script.toLower ≠ "arab" then .standard
     else own
 
-/-- Scripts whose letters connect, in which `cpsp` is not used (`features_ae#tag-cpsp:2`): none of them has capitals but Adlam. -/
+/-- Scripts whose letters connect, in which `cpsp` is not used (`features_ae#tag-cpsp/13`): none of them has capitals but Adlam. -/
 def connecting : List String := Script.joiningScripts.map (·.toLower)
 
 /-- What a text is laid out with. -/
@@ -217,8 +217,8 @@ def mirrored (mirrorOf? : Nat → Option Nat) (m : Cmap.Mapping) (d : Definition
       return if glyph = 0 then x else { x with char := c, glyph, class_ := d.classOf glyph false false }
     | none => return x
 
-/-- The glyphs that a feature of `GPOS` changes by themselves or as the first one of a pair, as "an application can scan the coverage tables" of its lookups (`features_ko#tag-kern:9`,
-`features_uz#tag-vkrn:8`). -/
+/-- The glyphs that a feature of `GPOS` changes by themselves or as the first one of a pair, as "an application can scan the coverage tables" of its lookups (`features_ko#tag-kern/29`,
+`features_uz#tag-vkrn/28`). -/
 def coveredBy (pos : Positions) (tag : String) : Read Common.Ranges := do
   let some c := pos.choices? | return []
   let lookups ← c.lookups pos.language pos.replaced fun own => own = some (Tag.of tag)
@@ -259,7 +259,7 @@ structure Inked where
   pen : Rat
   placed : PlacedGlyph
 
-/-- The third step of a mark that encloses a word (`features_pt#tag-stch:4`, `script-syriac#stretching-glyph-decomposition`): its parts are
+/-- The third step of a mark that encloses a word (`features_pt#tag-stch/20`, `script-syriac#stretching-glyph-decomposition`): its parts are
 spread from the start of the word to its end, those with an even number as often as they fill the space (`Layout.stretch`). `line` has the
 glyphs as they follow each other in the text, and `widthOf` the width that the font has for one. Across the line a part stays where `GPOS` put
 it. A part with a width of its own at the start or the end makes the word longer, and one that is a mark is above it. -/
@@ -436,11 +436,11 @@ def cjk : List String := ["hani", "hans", "hant", "hira", "kana", "hrkt", "jpan"
 
 end Shaping
 
-/-- Whether the old table is used for the kerning of a text (`recom#kern-table:2,3,4`): only when `GPOS` has no lookup for the feature `kern` in the
+/-- Whether the old table is used for the kerning of a text (`recom#kern-table/6-8`): only when `GPOS` has no lookup for the feature `kern` in the
 language of the text. Its other features come after it then. -/
 def usesKernTable (hasKern : Bool) (gposKernLookups : Option Nat) : Bool := hasKern && gposKernLookups.all (· = 0)
 
-/-- What an instance has in the place of some glyphs, for a client that does nothing else of `GSUB`: a font that varies needs that, whatever its text is (`features_pt#tag-rvrn:3,4`). -/
+/-- What an instance has in the place of some glyphs, for a client that does nothing else of `GSUB`: a font that varies needs that, whatever its text is (`features_pt#tag-rvrn/22,24`). -/
 def Font.requiredGlyphs (f : Font) (instance_ : Coordinates) (glyphs : List Nat) : Read (List Nat) := do
   let d ← definitionsOf f
   let subs ← Shaping.substitutions f d instance_ [] []
@@ -454,7 +454,7 @@ or from top to bottom.
 
 1. Each character has the glyph of `cmap`, with a pair of its own in text from right to left.
 2. `GSUB`: first `rvrn`, then what is for the direction, the language and the composition, and then what the model of the script does.
-3. The kerning of the old table `kern`, for a font whose `GPOS` has none for the text (`recom#kern-table:2,3,4`).
+3. The kerning of the old table `kern`, for a font whose `GPOS` has none for the text (`recom#kern-table/6-8`).
 4. `GPOS`: every lookup of the features that are on, in the order of the font, on the widths of the glyphs in this instance. -/
 def Font.layout (f : Font) (instance_ : Coordinates) (text : List Nat) (o : TextOptions := {}) (db : Database := Unicode.reference) :
     Read (List PlacedGlyph) := do
@@ -503,7 +503,7 @@ def Font.layout (f : Font) (instance_ : Coordinates) (text : List Nat) (o : Text
       -- what somebody asks for the glyph itself counts before this, and a number for the whole text has its first bit on here
       items.zipIdx.map fun (x, k) => { x with asked := x.asked ++ ((parts.getD k []).filter isThere).map fun tag => (Tag.of tag, (occasion.says? tag).getD 0 ||| 1) }
     else items
-  -- where somebody asks for `frac`, the digits before a slash have `numr` and those behind it `dnom` without being asked for (`features_ae#tag-dnom:1`, `features_ko#tag-numr:1`), and the slash `numr`, whose page turns it into
+  -- where somebody asks for `frac`, the digits before a slash have `numr` and those behind it `dnom` without being asked for (`features_ae#tag-dnom/8`, `features_ko#tag-numr/9`), and the slash `numr`, whose page turns it into
   -- one for fractions. What somebody says of these two for a character counts before that
   let items := if o.profile.default?.isSome then items else
     let parts := fractionParts (fun c => db.generalCategory c = .Nd) (items.map (·.char)).toArray [0x2F, 0x2044]

@@ -5,7 +5,7 @@
 //!
 //! Three rows of `docs/disagreements.md` are about what comes here, and each is counted apart where the answer is exactly what the row says: glyphs without bounds, which skrifa leaves to its client; boxes
 //! of an instance, which it doesn't round; and the bounds of compositions in HarfBuzz ([`has_bounds`]). [`faults`] has paints that are not well formed, one in a font: the rest of the glyph is painted
-//! (`colr#color-glyphs-as-a-directed-acyclic-graph:5`), and each engine has to do there what its row says.
+//! (`colr#color-glyphs-as-a-directed-acyclic-graph/37`), and each engine has to do there what its row says.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};

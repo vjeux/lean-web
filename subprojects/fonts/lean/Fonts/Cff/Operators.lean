@@ -11,7 +11,7 @@ generated. An operator that `CFF2` has kept has the number that it had, most oft
 namespace Fonts.Cff
 
 /-- The one operator of a FontDICT of `CFF2` (`cff2#fontdict`): the size of its PrivateDICT, and where that is, from the start of the
-table; both are 0 for an empty one (`cff2#fontdict:1`). -/
+table; both are 0 for an empty one (`cff2#fontdict/7`). -/
 def FontDict2.PrivateDICTOffset : Nat := 0x12
 
 /-- The operators that the DICTs of `CFF2` can have: those of the TopDICT, of a FontDICT and of a PrivateDICT, but for `blend`, which only

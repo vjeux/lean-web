@@ -10,7 +10,7 @@ How the table is stored (the page `post` of the OpenType specification). Version
 namespace Fonts.Post
 
 /-- What every version begins with. A line below is as thick as the underscore, and as a line through the text, which `OS/2` has
-(`post/Header:1`). -/
+(`post/Header/6`). -/
 record PostHeader in "post" "Header" where
   version : Version16Dot16 known 1, 2, 3
   italicAngle : Fixed
@@ -23,7 +23,7 @@ record PostHeader in "post" "Header" where
   maxMemType1 : uint32
 
 /-- What follows in version 2.0: for each glyph a number, up to 257 of a standard name, and above that of a string in `stringData`.
-`numGlyphs` is that of `maxp` (`post/Version 2.0:1`), and the table is read by its own. -/
+`numGlyphs` is that of `maxp` (`post/Version 2.0/1`), and the table is read by its own. -/
 record PostNames in "post" "Version 2.0" where
   numGlyphs : uint16
   glyphNameIndex : uint16[numGlyphs]

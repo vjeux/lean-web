@@ -21,7 +21,7 @@ def threefold (selection : Int) (version : Int := 0) (hhea : List Int := [810, -
   (plain.put "OS/2" (os2 (version := version) (selection := selection) (typo := typo ++ [900, 300]))).put "hhea" (line (lines := hhea))
 
 /-- spec 064 FR14: which metrics a line has. By OpenType bit 7 of `fsSelection`, from version 4 on, chooses between the typographic ones and those for Windows, which have no gap, and `hhea` is for a
-font without `OS/2` (`os2#stypoascender`, `os2#fsselection:14`). CSS takes the typographic ones of every font that has them. FreeType goes by the bit in every version, takes `hhea` without it, and
+font without `OS/2` (`os2#stypoascender`, `os2#fsselection/49`). CSS takes the typographic ones of every font that has them. FreeType goes by the bit in every version, takes `hhea` without it, and
 where that has nothing the typographic ones, and then those for Windows. skrifa does the same, and has the signs of its own. -/
 def lines_of_a_font : Bool :=
   let (typo, windows, hhea) : Option (Rat × Rat × Rat) × Option (Rat × Rat × Rat) × Option (Rat × Rat × Rat) := (some (750, -250, 100), some (900, -300, 0), some (810, -210, 90))
@@ -126,7 +126,7 @@ theorem classes_of_families :
 /-- spec 064 FR14: bits count through all fields, the lowest one of the first field first. -/
 theorem bits_of_fields : Metrics.bitsOf [1, 0, 0x80000000, 5] = [0, 95, 96, 98] := by decide +kernel
 
-/-- spec 064 FR14: what a font lets a document do is the most that it says, and it is restricted only by the number 2, and not by 3 (`os2#fstype:5`). Versions 0 and 1 do not have the two bits about all of
+/-- spec 064 FR14: what a font lets a document do is the most that it says, and it is restricted only by the number 2, and not by 3 (`os2#fstype/13`). Versions 0 and 1 do not have the two bits about all of
 it and about its bitmaps. -/
 theorem documents :
     [0, 2, 4, 8, 6, 12, 14, 1, 3, 0x102].map Metrics.embedding =

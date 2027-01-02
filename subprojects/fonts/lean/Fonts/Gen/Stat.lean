@@ -15,8 +15,8 @@ record AxisRecord in "stat" "AxisRecord" where
   axisNameID : uint16
   axisOrdering : uint16
 
-/-- A name for a value. Here and in the other formats `axisIndex` names an axis that is there (`stat/AxisValueFormat1:1`,
-`stat/AxisValueFormat2:1`, `stat/AxisValueFormat3:1`, `stat/AxisValue record:1`). -/
+/-- A name for a value. Here and in the other formats `axisIndex` names an axis that is there (`stat/AxisValueFormat1/3`,
+`stat/AxisValueFormat2/3`, `stat/AxisValueFormat3/3`, `stat/AxisValue record/2`). -/
 record AxisValueFormat1 in "stat" "AxisValueFormat1" where
   format : uint16
   axisIndex : uint16
@@ -63,8 +63,8 @@ variants AxisValueTable by uint16 where
   | 3 => format3 : AxisValueFormat3
   | 4 => format4 : AxisValueFormat4
 
-/-- The axes of the design, as many bytes after each other as `designAxisSize` says (`stat#style-attributes-header:2`). Without axes it says
-nothing, and fonts have 0 there. -/
+/-- The axes of the design, as many bytes after each other as `designAxisSize` says (`stat#style-attributes-header/15`). Without axes it
+says nothing, and fonts have 0 there. -/
 record DesignAxes (designAxisCount designAxisSize : Nat) where
   designAxes "designAxes[designAxisCount]" : AxisRecord[designAxisCount; designAxisSize]
 
@@ -72,8 +72,8 @@ record DesignAxes (designAxisCount designAxisSize : Nat) where
 record AxisValueOffsets (axisValueCount : Nat) where
   axisValueOffsets : Offset16[axisValueCount] → AxisValueTable
 
-/-- The start of the table. Every axis of `fvar` is here (`stat/Style attributes header:1`), and values are of axes (`stat/Style attributes
-header:2`). An offset is 0 exactly when there is nothing of what it leads to (`stat/Style attributes header:3,4`). Version 1.0 ends before
+/-- The start of the table. Every axis of `fvar` is here (`stat/Style attributes header/5`), and values are of axes (`stat/Style attributes
+header/6`). An offset is 0 exactly when there is nothing of what it leads to (`stat/Style attributes header/8,11`). Version 1.0 ends before
 `elidedFallbackNameID` (`stat#style-attributes-header`). -/
 record Header in "stat" "Style attributes header" where
   majorVersion : uint16 known 1

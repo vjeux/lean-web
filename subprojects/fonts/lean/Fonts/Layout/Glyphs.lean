@@ -29,9 +29,9 @@ one. -/
 def coverageIndex (ranges : Ranges) (glyph : Nat) : Option Nat :=
   (ranges.find? fun (first, last, _) => first ≤ glyph ∧ glyph ≤ last).map fun (first, _, index) => index + (glyph - first)
 
-/-- What the text asks of ranges: they are in the order of their glyphs and have none in common (`chapter2#coverage-format-2:1`), and the
-first index of a range is the one after the last of the range before it (`chapter2#coverage-format-2:2`). The first of all is 0. The
-glyphs of a list are in order too (`chapter2#coverage-format-1:1`). `next` is the index that the next range has to have, and `after` the
+/-- What the text asks of ranges: they are in the order of their glyphs and have none in common (`chapter2#coverage-format-2/3`), and the
+first index of a range is the one after the last of the range before it (`chapter2#coverage-format-2/6`). The first of all is 0. The
+glyphs of a list are in order too (`chapter2#coverage-format-1/2`). `next` is the index that the next range has to have, and `after` the
 first glyph that it can have. -/
 def InOrder (ranges : Ranges) (next : Nat := 0) (after : Nat := 0) : Prop :=
   match ranges with
@@ -132,7 +132,7 @@ def classOf (ranges : Ranges) (glyph : Nat) : Nat :=
   ((ranges.find? fun (first, last, _) => first ≤ glyph ∧ glyph ≤ last).map (·.2.2)).getD 0
 
 /-- What the text asks of ranges with classes: they have no glyph in common, and are in the order of their first glyphs
-(`chapter2#class-definition-format-2:1,2`). -/
+(`chapter2#class-definition-format-2/3,5`). -/
 def AreApart (ranges : Ranges) : Prop := ranges.Pairwise fun a b => a.2.1 < b.1
 
 /-- What is asked of a class: that of every range that has the glyph, wherever it stands, and 0 for a glyph that no range has. -/

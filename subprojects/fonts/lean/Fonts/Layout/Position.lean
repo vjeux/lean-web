@@ -60,8 +60,8 @@ structure Setting where
   /-- A point of the outline of a glyph at this size, in font units. -/
   pointOf : (glyph point : Nat) → Read (Option (Rat × Rat)) := fun _ _ => return none
 
-/-- A correction for a size, in font units, or what a value changes by in the instance (`chapter2#device-and-variationindex-tables:1`,
-`gpos#gpos-table-and-opentype-font-variations:1`). -/
+/-- A correction for a size, in font units, or what a value changes by in the instance (`chapter2#device-and-variationindex-tables/6`,
+`gpos#gpos-table-and-opentype-font-variations/6`). -/
 def Setting.correction (s : Setting) (ppem? : Option Nat) (l : Link DeviceTable) : Read Rat := do
   match ← l.get? with
   | none => return 0
@@ -77,7 +77,7 @@ def Setting.correction (s : Setting) (ppem? : Option Nat) (l : Link DeviceTable)
     | none => return 0
 
 /-- What a value record adds to where a glyph is. Every field can be missing, by the flags that say which ones are there
-(`gpos#value-record:1,3`), and an advance counts only along its own axis. -/
+(`gpos#value-record/5,10`), and an advance counts only along its own axis. -/
 def Setting.adjust (s : Setting) (p : Spot) (r : ValueRecord) : Read Spot := do
   let of (value : Option Int) (device : Option (Link DeviceTable)) (ppem? : Option Nat) : Read Rat := do
     return ((value.getD 0 : Int) : Rat) + (← (device.mapM (s.correction ppem?))).getD 0
@@ -101,9 +101,9 @@ def singleValue (glyph : Nat) : SinglePos → Read (Option ValueRecord)
     if k < t.valueCount then some <$> t.valueRecords.get k else return none
 
 /-- The records of a pair, and whether the second glyph has one: if not, it is the next glyph for the lookup
-(`gpos#lookup-type-2-subtable-pair-adjustment-positioning:1,2`). By classes there is a record for each pair of them, class 0 included
-(`gpos#lookup-type-2-subtable-pair-adjustment-positioning:4,5`), and the two tables of classes can be one
-(`gpos#lookup-type-2-subtable-pair-adjustment-positioning:3`). -/
+(`gpos#lookup-type-2-subtable-pair-adjustment-positioning/12,15`). By classes there is a record for each pair of them, class 0 included
+(`gpos#lookup-type-2-subtable-pair-adjustment-positioning/53,57`), and the two tables of classes can be one
+(`gpos#lookup-type-2-subtable-pair-adjustment-positioning/45`). -/
 def pairValues (first second : Nat) : PairPos → Read (Option (ValueRecord × ValueRecord × Bool))
   | .format1 t => do
     let some k := coverageIndex (← (← t.coverageOffset.get).ranges) first | return none
@@ -124,7 +124,7 @@ def joints (glyph : Nat) : CursivePos → Read (Option EntryExit)
     let some k := coverageIndex (← (← t.coverageOffset.get).ranges) glyph | return none
     if k < t.entryExitCount then some <$> t.entryExitRecords.get k else return none
 
-/-- The class of a mark and its anchor. The record says the class, also when it is 0 (`gpos#mark-array-table:1`). -/
+/-- The class of a mark and its anchor. The record says the class, also when it is 0 (`gpos#mark-array-table/5`). -/
 def markOf (coverage : Link Coverage) (marks : Link MarkArray) (glyph : Nat) : Read (Option (Nat × Anchor)) := do
   let some k := coverageIndex (← (← coverage.get).ranges) glyph | return none
   let marks ← marks.get
@@ -251,7 +251,7 @@ def connect (s : Setting) (p : Page) (i j : Nat) (isRightToLeft : Bool) (exit en
   return { p with spots := (p.spots.set! i a).set! j b }
 
 /-- The last glyph before a mark that is no mark itself: the base that it combines with
-(`gpos#lookup-type-4-subtable-mark-to-base-attachment-positioning:1`, `gpos#lookup-type-5-subtable-mark-to-ligature-attachment-positioning:2`). -/
+(`gpos#lookup-type-4-subtable-mark-to-base-attachment-positioning/9`, `gpos#lookup-type-5-subtable-mark-to-ligature-attachment-positioning/15`). -/
 def baseBefore (v : View) (k : Nat) : Option Nat :=
   { v with skips := fun x => !v.manner.seesBases && v.skips x || x.class_ = Gdef.GlyphClass.markGlyph }.last? k
 
@@ -273,9 +273,9 @@ where
       let isNext := 0 < b && v.items[b - 1]?.any fun z => z.class_ ≠ Gdef.GlyphClass.markGlyph && z.part + 1 = y.part && z.ligature = y.ligature
       if isLigature || isNext then (baseBefore v b).bind (go left) else return b
 
-/-- The subtable that an extension leads to, in the place of the extension (`gpos#lookup-type-9-subtable-positioning-subtable-extension:3`), and
-never one more extension (`gpos#lookup-type-9-subtable-positioning-subtable-extension:1`). All of a lookup have one type
-(`gpos#gpos-table-organization:3`, `gpos#lookup-type-9-subtable-positioning-subtable-extension:2`): one with another type than the first is left
+/-- The subtable that an extension leads to, in the place of the extension (`gpos#lookup-type-9-subtable-positioning-subtable-extension/9`), and
+never one more extension (`gpos#lookup-type-9-subtable-positioning-subtable-extension/6`). All of a lookup have one type
+(`gpos#gpos-table-organization/22`, `gpos#lookup-type-9-subtable-positioning-subtable-extension/7`): one with another type than the first is left
 out. -/
 def positionSubtables (l : Lookup) : Read (List Gpos.LookupSubtable) := do
   let mut found := []

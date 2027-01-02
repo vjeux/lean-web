@@ -168,8 +168,8 @@ open Fonts
 #eval do
   let .ok font := Font.ofFile (← IO.FS.readBinFile "NotoSans.ttf") | throw (IO.userError "no font")
   return (Rules.broken font, Rules.broken font .should)
--- (["recom#name-table:7", "recom#name-strings:5"],
---  ["fvar#instancerecord:9", "fvar#instancerecord:10", "os2#uswindescent:2", "recom#loca-table:1"])
+-- (["recom#name-table/9", "recom#name-strings/10"],
+--  ["fvar#instancerecord/19", "fvar#instancerecord/20", "os2#uswindescent/10", "recom#loca-table/1"])
 
 /-- How far a line reaches above and below its baseline, and the space to the next one, at a weight. -/
 def lineAt (data : ByteArray) (weight : Int) : Read (List Rat) := do
@@ -299,7 +299,7 @@ def colorsAt (data : ByteArray) (glyph : Nat) (points : List (Rat × Rat)) : Rea
 -- Except.ok (some [[200, 0, 0, 255], [0, 0, 0, 0]])
 ```
 
-A color glyph is drawn as the glyph itself: it has its advance. Bold or italic that a client makes of a font are for glyphs of one color (`colr#overview:1`). `drawn` is the glyph as a tree of outlines, colors, gradients, transforms, boxes and modes, for whoever draws it with a library of its own; HarfBuzz and skrifa are asked about that tree in `cargo xtask differential fonts/colors`. `Fonts.Color.Svg` has what the page `SVG ` says around a document, which the web's SVG draws.
+A color glyph is drawn as the glyph itself: it has its advance. Bold or italic that a client makes of a font are for glyphs of one color (`colr#overview/28`). `drawn` is the glyph as a tree of outlines, colors, gradients, transforms, boxes and modes, for whoever draws it with a library of its own; HarfBuzz and skrifa are asked about that tree in `cargo xtask differential fonts/colors`. `Fonts.Color.Svg` has what the page `SVG ` says around a document, which the web's SVG draws.
 
 **Set a formula.** `MathTable.source?` has what `MATH` says: `values?` its constants by their names, with functions for where the parts of a formula stand (`superscriptShift`, `numeratorShift`, `radicalDegree` and the others of `Fonts.Math.Constants`, each with what the page asks of it as a theorem), the corrections and the kerning of a glyph, and how a glyph grows. An assembly is as long as what is asked for, which is a theorem too; `stretch` does it as web pages do, by MathML Core:
 
@@ -433,7 +433,7 @@ cargo xtask coverage Fonts
 - `shaping` lays out the texts of HarfBuzz's own tests, of Adobe's and of Unicode's, 6,692 of them, and compares each glyph with its place. `woff` and `woff2` read the W3C's 1,101 files for the two formats: those that have to be read, those that have to be refused, and fonts that become a file and come back. `ift` has the eight places where Chromium extends a font otherwise than Incremental Font Transfer says; the comparison of the same name makes such fonts from numbers, and asks the client that Chromium has the same.
 - `outlines` and `hinting` ask FreeType, skrifa and, without instructions, HarfBuzz for glyphs of 95 to 111 fonts that people use, of fonts that nobody made, and of fonts whose programs somebody changed, at any size and any place on their axes, and compare each point. `hinting` also does every instruction a second time as the pages say, from the same machine, and refuses a difference without a line in [docs/disagreements.md](../../docs/disagreements.md#instructions).
 - `rows` has a small font for each line of [docs/disagreements.md](../../docs/disagreements.md#opentype) about a library that browsers draw with, in hexadecimal digits with what is asked of it and what everybody gives for that. The suite holds the library here to the lines of FreeType, skrifa and HarfBuzz where it has their numbers, in its slice `libraries`, and the comparison of the same name asks these three. The lines under `standard` are the library's own: its slice `written-by-us` only tells when one of them changes.
-- `coverage` counts the units of the specification's pages, and how many are done. A structure is when its suite passes and every sentence in its table that says what must be is cited here; a section when a comment cites its address, `` `gvar#processing` ``, and the same holds of its sentences. They are cited by their numbers, `` `gvar#processing:2` ``. `fonts-check coverage --input opentype=external/opentype/<version> --sentences`, run with `cargo run -p`, prints those that are open, each with its number.
+- `coverage` counts the units of the specification's pages, and how many are done. A structure is when its suite passes. Every sentence is a unit of its own, in a section or in a cell of a table, by its number there, `` `gvar#processing/2` ``; so is each figure, each piece of code, and each table that no suite compares. It is done when a comment of the library calls it by that number, or its mark does (`marks.txt`), and a second agent has read the two beside each other. The address alone, `` `gvar#processing` ``, says where the Lean for a section is, and nothing of its sentences. `fonts-check coverage --input opentype=external/opentype/<version> --sentences`, run with `cargo run -p`, prints those that are open, each with its number, and `fonts-check units <page>` all of a page with what accounts for each.
 
 They read Microsoft's pages, which `cargo xtask fetch` brings. The library is made from the rows in `spec-data/` and builds without the pages. `fonts-tables take` writes these rows again when newer pages are pinned, and `cargo xtask gen --check` compares them with the pages, where those are there. Microsoft may publish a page again and does not keep the one before. Then a new machine has to get the pinned pages from one that has them, until newer ones are pinned.
 

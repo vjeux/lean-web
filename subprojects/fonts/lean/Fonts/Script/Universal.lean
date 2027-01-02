@@ -12,7 +12,7 @@ namespace Fonts.Script.Universal
 
 open Layout Unicode Pattern Scripts.Use
 
-/-! ## Classes (`script-use#character-classification`, `script-use#character-classification:1`) -/
+/-! ## Classes (`script-use#character-classification`, `script-use#character-classification/4`) -/
 
 /-- The value that a data file has for a character in the place of Unicode's (`script-use#overrides-to-unicode-categories`). -/
 def override? (rows : List (Nat × Nat × String)) (c : Nat) : Option String :=
@@ -69,7 +69,7 @@ def parts (db : Database) : (depth : Nat) → (c : Nat) → List Nat
       | [d] => if d = c then [c] else parts db depth d
       | several => several.flatMap (parts db depth)
 
-/-- The glyphs of the parts, if the font has all of them (`script-use#split-vowel-handling:1`). -/
+/-- The glyphs of the parts, if the font has all of them (`script-use#split-vowel-handling/12`). -/
 def split (db : Database) (glyphOf : Nat → Option Nat) (x : Item) : List Item := match parts db 8 x.char with
   | several@(_ :: _ :: _) => match several.mapM fun c => (glyphOf c).map (c, ·) with
     | some glyphs => glyphs.zipIdx.map fun ((c, glyph), k) => { x with char := c, glyph, isApart := x.isApart && k = 0 }
@@ -82,8 +82,8 @@ def split (db : Database) (glyphOf : Nat → Option Nat) (x : Item) : List Item 
 def start : String := "[< R | CS >] < B | GB > [VS] (CMAbv)* (CMBlw)* (< H B [VS] | SUB > (CMAbv)* (CMBlw)*)*"
 
 /-- The kinds of clusters, as the page writes them. That of hieroglyphs can end with a joiner, for a text that is being typed
-(`script-use#cluster-validation:3`), and has as many beginnings and ends of segments as there are (`script-use#cluster-validation:2`). Which
-sequences belong to a language is no matter of these patterns (`script-use#cluster-validation:1`). -/
+(`script-use#cluster-validation/61`), and has as many beginnings and ends of segments as there are (`script-use#cluster-validation/60`). Which
+sequences belong to a language is no matter of these patterns (`script-use#cluster-validation/6`). -/
 def kinds : List (String × Pattern) := [
   ("independent", pattern "< IND | O | Rsv | WJ > [VS]"),
   ("standard", pattern (start ++ " [MPre] [MAbv] [MBlw] [MPst] (VPre)* (VAbv)* (VBlw)* (VPst)* (VMPre)* (VMAbv)* (VMBlw)* (VMPst)* \
@@ -119,8 +119,8 @@ def apart (db : Database) (items : List Item) : List Item :=
 - The loose characters continue one, and the patterns go on behind them as if they were not there. But a cluster ends behind `U+200C` when no
   mark follows it, and between two `U+200D`.
 - A sequence that is forbidden ends it before its last character
-  (`script-use#independent-vowel-iv-plus-dependent-vowel-constraints-dv:1`), which then misses its letter.
-- A character that begins none stands for itself (`script-use#standalone-characters:1`): `VS`, a loose one, and each mark without a base. -/
+  (`script-use#independent-vowel-iv-plus-dependent-vowel-constraints-dv/2`), which then misses its letter.
+- A character that begins none stands for itself (`script-use#standalone-characters/2`): `VS`, a loose one, and each mark without a base. -/
 def cutting (db : Database) (circles : Circles) (items : Array Item) : Cutting :=
   let class_ (i : Nat) : List String := (items[i]?.map (·.classes)).getD []
   let isMarkAt (i : Nat) : Bool := items[i]?.any fun x => isMark db x.char
@@ -175,7 +175,7 @@ def cutting (db : Database) (circles : Circles) (items : Array Item) : Cutting :
 /-- A virama that no feature replaced: nothing is moved past it. -/
 def isExplicit (x : Item) : Bool := (inClass "H" x || inClass "IS" x) && !x.isMade
 
-/-- What a reph goes behind (`script-use#feature-based-reordering:1`): the base with what belongs to it, up to a virama that is still seen, a
+/-- What a reph goes behind (`script-use#feature-based-reordering/4`): the base with what belongs to it, up to a virama that is still seen, a
 medial consonant, a vowel sign, a mark on it or a final consonant. -/
 def isOfBase (x : Item) : Bool := !isExplicit x && !x.classes.any fun name =>
   ["MPre", "MAbv", "MBlw", "MPst", "VPre", "VAbv", "VBlw", "VPst", "VMPre", "VMAbv", "VMBlw", "VMPst", "FAbv", "FBlw", "FPst", "FM"].contains name
@@ -239,7 +239,7 @@ def clusterForms (joins : String → Bool) (items : Array Item) : Array Item :=
 a circle under marks without a base (`script-use#defective-clusters`, `script-use#handling-invalid-combining-marks`), and forms of letters
 that join (`script-use#topographical-features-gsub`). `rphf` is for the first three glyphs of a cluster
 (`script-use#reordering-group`). `vert` or `vrt2` come with the features that the client asks for, and only one of them
-(`script-use#standard-typographic-presentation-gsub:1`). -/
+(`script-use#standard-typographic-presentation-gsub/15`). -/
 def model (db : Database) (glyphOf : Nat → Option Nat) (isVertical : Bool := false) (joins? : Option (String → Bool) := none) (joining : JoiningRules := {}) : Model where
   prepare circles _ b := .ok <|
     let items := ((apart db b.items.toList).flatMap (split db glyphOf)).toArray

@@ -61,7 +61,7 @@ def Font.lineOfEngine (f : Font) (instance_ : Coordinates) (rounding : Rounding)
   return (top, if isFreeType then top - (top - bottom).natAbs else bottom)
 
 /-- The outlines of a font at an instance. A font can have several kinds; its version says which one counts: 'OTTO' is that of fonts with
-`CFF ` or `CFF2` (`otff#table-directory:2`), and one that has only the other kind is read, too. `mostBits` is how long its numbers can be,
+`CFF ` or `CFF2` (`otff#table-directory/7`), and one that has only the other kind is read, too. `mostBits` is how long its numbers can be,
 and `rounding` whose numbers they are.
 -/
 def Font.outlines (f : Font) (instance_ : Coordinates := #[]) (mostBits : Nat := Fonts.mostBits) (rounding : Rounding := .exact) : Read Outlines := do
@@ -102,7 +102,7 @@ structure OutlineOptions where
   mostOperators : Nat := Fonts.mostOperators
   /-- How much work a TrueType glyph can be (`Source.glyph` says what counts). -/
   mostWork : Nat := Fonts.mostWork
-  /-- How many glyphs can be inside of each other. The standard asks for no number (`glyf#composite-glyph-description:3`). -/
+  /-- How many glyphs can be inside of each other. The standard asks for no number (`glyf#composite-glyph-description/10`). -/
   mostNesting : Nat := Fonts.mostNesting
   /-- How many bits a number can have, its numerator and its denominator together. -/
   mostBits : Nat := Fonts.mostBits

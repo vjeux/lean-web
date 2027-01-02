@@ -10,91 +10,91 @@ features with what their pages say of them.
 
 namespace Fonts.Registry
 
-/-- The tags of baselines. (`baselinetags#`) -/
+/-- The tags of baselines. (`baselinetags#/11`) -/
 def baselines : List (String) :=
   [("hang"), ("icfb"), ("icft"), ("ideo"), ("idtp"), ("math"), ("romn")]
 
-/-- The registered axes and their names. (`dvaraxisreg#registered-axis-tags`) -/
+/-- The registered axes and their names. (`dvaraxisreg#registered-axis-tags/3`) -/
 def axes : List (String × String) :=
   [("ital", "Italic"), ("opsz", "Optical Size"), ("slnt", "Slant"), ("wdth", "Width"), ("wght", "Weight")]
 
-/-- `features_ae#tag-aalt` -/
+/-- `features_ae#tag-aalt/1` -/
 def Feature.aalt : RegisteredFeature where
   tags := ["aalt"]
   name := "Access All Alternates"
   activation := .free
   gsub := [3]
 
-/-- `features_ae#tag-abvf` -/
+/-- `features_ae#tag-abvf/1,11` -/
 def Feature.abvf : RegisteredFeature where
   tags := ["abvf"]
   name := "Above-base Forms"
   activation := .always
   gsub := [1]
 
-/-- `features_ae#tag-abvm` -/
+/-- `features_ae#tag-abvm/1,10` -/
 def Feature.abvm : RegisteredFeature where
   tags := ["abvm"]
   name := "Above-base Mark Positioning"
   activation := .always
   gpos := [4, 5]
 
-/-- `features_ae#tag-abvs` -/
+/-- `features_ae#tag-abvs/1,9` -/
 def Feature.abvs : RegisteredFeature where
   tags := ["abvs"]
   name := "Above-base Substitutions"
   activation := .always
   gsub := [4]
 
-/-- `features_ae#tag-afrc` -/
+/-- `features_ae#tag-afrc/1,8` -/
 def Feature.afrc : RegisteredFeature where
   tags := ["afrc"]
   name := "Alternative Fractions"
   activation := .off
   gsub := [4]
 
-/-- `features_ae#tag-akhn` -/
+/-- `features_ae#tag-akhn/1,9` -/
 def Feature.akhn : RegisteredFeature where
   tags := ["akhn"]
   name := "Akhand"
   activation := .always
   gsub := [4]
 
-/-- `features_ae#tag-apkn` -/
+/-- `features_ae#tag-apkn/1,12` -/
 def Feature.apkn : RegisteredFeature where
   tags := ["apkn"]
   name := "Kerning for Alternate Proportional Widths"
   activation := .off
 
-/-- `features_ae#tag-blwf` -/
+/-- `features_ae#tag-blwf/1,9` -/
 def Feature.blwf : RegisteredFeature where
   tags := ["blwf"]
   name := "Below-base Forms"
   activation := .always
   gsub := [4]
 
-/-- `features_ae#tag-blwm` -/
+/-- `features_ae#tag-blwm/1,9` -/
 def Feature.blwm : RegisteredFeature where
   tags := ["blwm"]
   name := "Below-base Mark Positioning"
   activation := .always
   gpos := [4, 5]
 
-/-- `features_ae#tag-blws` -/
+/-- `features_ae#tag-blws/1,9` -/
 def Feature.blws : RegisteredFeature where
   tags := ["blws"]
   name := "Below-base Substitutions"
   activation := .always
   gsub := [4]
 
-/-- `features_ae#tag-calt` -/
+/-- `features_ae#tag-calt/1,8` -/
 def Feature.calt : RegisteredFeature where
   tags := ["calt"]
   name := "Contextual Alternates"
   activation := .on
   gsub := [6]
 
-/-- `features_ae#tag-case` -/
+/-- `features_ae#tag-case/1` -/
 def Feature.case : RegisteredFeature where
   tags := ["case"]
   name := "Case-sensitive Forms"
@@ -102,21 +102,21 @@ def Feature.case : RegisteredFeature where
   gsub := [1]
   gpos := [1]
 
-/-- `features_ae#tag-ccmp` -/
+/-- `features_ae#tag-ccmp/1,14` -/
 def Feature.ccmp : RegisteredFeature where
   tags := ["ccmp"]
   name := "Glyph Composition / Decomposition"
   activation := .always
   gsub := [2, 4]
 
-/-- `features_ae#tag-cfar` -/
+/-- `features_ae#tag-cfar/1,14` -/
 def Feature.cfar : RegisteredFeature where
   tags := ["cfar"]
   name := "Conjunct Form After Ro"
   activation := .always
   gsub := [1]
 
-/-- `features_ae#tag-chws` -/
+/-- `features_ae#tag-chws/1,25,26` -/
 def Feature.chws : RegisteredFeature where
   tags := ["chws"]
   name := "Contextual Half-width Spacing"
@@ -124,21 +124,21 @@ def Feature.chws : RegisteredFeature where
   gpos := [2, 8]
   excludes := ["apkn", "fwid", "halt", "hwid", "kern", "palt", "pkna", "pnum", "pwid", "qwid", "tnum", "twid"]
 
-/-- `features_ae#tag-cjct` -/
+/-- `features_ae#tag-cjct/1,14` -/
 def Feature.cjct : RegisteredFeature where
   tags := ["cjct"]
   name := "Conjunct Forms"
   activation := .always
   gsub := [4]
 
-/-- `features_ae#tag-clig` -/
+/-- `features_ae#tag-clig/1,12` -/
 def Feature.clig : RegisteredFeature where
   tags := ["clig"]
   name := "Contextual Ligatures"
   activation := .on
   gsub := [8]
 
-/-- `features_ae#tag-cpct` -/
+/-- `features_ae#tag-cpct/1,8,10` -/
 def Feature.cpct : RegisteredFeature where
   tags := ["cpct"]
   name := "Centered CJK Punctuation"
@@ -146,77 +146,77 @@ def Feature.cpct : RegisteredFeature where
   gpos := [1]
   excludes := ["fwid", "halt", "hwid", "palt", "tnum", "twid"]
 
-/-- `features_ae#tag-cpsp` -/
+/-- `features_ae#tag-cpsp/1,11` -/
 def Feature.cpsp : RegisteredFeature where
   tags := ["cpsp"]
   name := "Capital Spacing"
   activation := .on
   gpos := [1]
 
-/-- `features_ae#tag-cswh` -/
+/-- `features_ae#tag-cswh/1,11` -/
 def Feature.cswh : RegisteredFeature where
   tags := ["cswh"]
   name := "Contextual Swash"
   activation := .off
   gsub := [3, 8]
 
-/-- `features_ae#tag-curs` -/
+/-- `features_ae#tag-curs/1,8` -/
 def Feature.curs : RegisteredFeature where
   tags := ["curs"]
   name := "Cursive Positioning"
   activation := .always
   gpos := [3]
 
-/-- `features_ae#tag-cv01--cv99` -/
+/-- `features_ae#tag-cv01--cv99/1,56` -/
 def Feature.cv01 : RegisteredFeature where
   tags := ["cv01", "cv99"]
   name := "Character Variant 1 – Character Variant 99"
   activation := .off
   gsub := [3]
 
-/-- `features_ae#tag-c2pc` -/
+/-- `features_ae#tag-c2pc/1,11` -/
 def Feature.c2pc : RegisteredFeature where
   tags := ["c2pc"]
   name := "Petite Capitals From Capitals"
   activation := .off
   gsub := [1]
 
-/-- `features_ae#tag-c2sc` -/
+/-- `features_ae#tag-c2sc/1,10` -/
 def Feature.c2sc : RegisteredFeature where
   tags := ["c2sc"]
   name := "Small Capitals From Capitals"
   activation := .off
   gsub := [1]
 
-/-- `features_ae#tag-dist` -/
+/-- `features_ae#tag-dist/1,10` -/
 def Feature.dist : RegisteredFeature where
   tags := ["dist"]
   name := "Distances"
   activation := .always
   gpos := [1]
 
-/-- `features_ae#tag-dlig` -/
+/-- `features_ae#tag-dlig/1,10` -/
 def Feature.dlig : RegisteredFeature where
   tags := ["dlig"]
   name := "Discretionary Ligatures"
   activation := .off
   gsub := [4]
 
-/-- `features_ae#tag-dnom` -/
+/-- `features_ae#tag-dnom/1,8` -/
 def Feature.dnom : RegisteredFeature where
   tags := ["dnom"]
   name := "Denominators"
   activation := .always
   gsub := [1]
 
-/-- `features_ae#tag-dtls` -/
+/-- `features_ae#tag-dtls/1,10` -/
 def Feature.dtls : RegisteredFeature where
   tags := ["dtls"]
   name := "Dotless Forms"
   activation := .always
   gsub := [1]
 
-/-- `features_ae#tag-expt` -/
+/-- `features_ae#tag-expt/1,12,13` -/
 def Feature.expt : RegisteredFeature where
   tags := ["expt"]
   name := "Expert Forms"
@@ -225,47 +225,47 @@ def Feature.expt : RegisteredFeature where
   excludes := ["*"]
   exceptions := ["palt", "vert", "vpal", "vrt2"]
 
-/-- `features_fj#tag-falt` -/
+/-- `features_fj#tag-falt/1` -/
 def Feature.falt : RegisteredFeature where
   tags := ["falt"]
   name := "Final Glyph on Line Alternates"
   activation := .free
   gsub := [1]
 
-/-- `features_fj#tag-fin2` -/
+/-- `features_fj#tag-fin2/1,9` -/
 def Feature.fin2 : RegisteredFeature where
   tags := ["fin2"]
   name := "Terminal Forms #2"
   activation := .always
   gsub := [1]
 
-/-- `features_fj#tag-fin3` -/
+/-- `features_fj#tag-fin3/1,9` -/
 def Feature.fin3 : RegisteredFeature where
   tags := ["fin3"]
   name := "Terminal Forms #3"
   activation := .always
   gsub := [5]
 
-/-- `features_fj#tag-fina` -/
+/-- `features_fj#tag-fina/2,18` -/
 def Feature.fina : RegisteredFeature where
   tags := ["fina"]
   name := "Terminal Forms"
   activation := .always
 
-/-- `features_fj#tag-flac` -/
+/-- `features_fj#tag-flac/1,13` -/
 def Feature.flac : RegisteredFeature where
   tags := ["flac"]
   name := "Flattened Accent Forms"
   activation := .always
 
-/-- `features_fj#tag-frac` -/
+/-- `features_fj#tag-frac/1,9` -/
 def Feature.frac : RegisteredFeature where
   tags := ["frac"]
   name := "Fractions"
   activation := .off
   gsub := [1, 4]
 
-/-- `features_fj#tag-fwid` -/
+/-- `features_fj#tag-fwid/1,9,12,13` -/
 def Feature.fwid : RegisteredFeature where
   tags := ["fwid"]
   name := "Full Widths"
@@ -274,21 +274,21 @@ def Feature.fwid : RegisteredFeature where
   gpos := [1]
   excludes := ["apkn", "chws", "halt", "hwid", "kern", "palt", "pkna", "pnum", "pwid", "qwid", "tnum", "twid"]
 
-/-- `features_fj#tag-half` -/
+/-- `features_fj#tag-half/1,8` -/
 def Feature.half : RegisteredFeature where
   tags := ["half"]
   name := "Half Forms"
   activation := .always
   gsub := [4]
 
-/-- `features_fj#tag-haln` -/
+/-- `features_fj#tag-haln/1,8` -/
 def Feature.haln : RegisteredFeature where
   tags := ["haln"]
   name := "Halant Forms"
   activation := .always
   gsub := [4]
 
-/-- `features_fj#tag-halt` -/
+/-- `features_fj#tag-halt/1,17,18` -/
 def Feature.halt : RegisteredFeature where
   tags := ["halt"]
   name := "Alternate Half Widths"
@@ -296,28 +296,28 @@ def Feature.halt : RegisteredFeature where
   gpos := [1]
   excludes := ["apkn", "chws", "fwid", "hwid", "kern", "palt", "pkna", "pnum", "pwid", "qwid", "tnum", "twid"]
 
-/-- `features_fj#tag-hist` -/
+/-- `features_fj#tag-hist/1,11` -/
 def Feature.hist : RegisteredFeature where
   tags := ["hist"]
   name := "Historical Forms"
   activation := .off
   gsub := [1]
 
-/-- `features_fj#tag-hkna` -/
+/-- `features_fj#tag-hkna/1,13` -/
 def Feature.hkna : RegisteredFeature where
   tags := ["hkna"]
   name := "Horizontal Kana Alternates"
   activation := .off
   gsub := [1]
 
-/-- `features_fj#tag-hlig` -/
+/-- `features_fj#tag-hlig/1,9` -/
 def Feature.hlig : RegisteredFeature where
   tags := ["hlig"]
   name := "Historical Ligatures"
   activation := .off
   gsub := [4]
 
-/-- `features_fj#tag-hngl-deprecated` -/
+/-- `features_fj#tag-hngl-deprecated/1,13,17,18` -/
 def Feature.hngl : RegisteredFeature where
   tags := ["hngl"]
   name := "Hangul"
@@ -326,7 +326,7 @@ def Feature.hngl : RegisteredFeature where
   excludes := ["*"]
   exceptions := ["palt", "vert", "vrt2"]
 
-/-- `features_fj#tag-hojo` -/
+/-- `features_fj#tag-hojo/1,10,12` -/
 def Feature.hojo : RegisteredFeature where
   tags := ["hojo"]
   name := "Hojo Kanji Forms (JIS X 0212-1990 Kanji Forms)"
@@ -334,7 +334,7 @@ def Feature.hojo : RegisteredFeature where
   gsub := [1]
   excludes := ["jp78", "jp83", "jp90", "nlck"]
 
-/-- `features_fj#tag-hwid` -/
+/-- `features_fj#tag-hwid/1,9,12,13` -/
 def Feature.hwid : RegisteredFeature where
   tags := ["hwid"]
   name := "Half Widths"
@@ -343,33 +343,33 @@ def Feature.hwid : RegisteredFeature where
   gpos := [1]
   excludes := ["apkn", "chws", "fwid", "halt", "kern", "palt", "pkna", "pnum", "pwid", "qwid", "tnum", "twid"]
 
-/-- `features_fj#tag-init` -/
+/-- `features_fj#tag-init/2,18` -/
 def Feature.init : RegisteredFeature where
   tags := ["init"]
   name := "Initial Forms"
   activation := .always
 
-/-- `features_fj#tag-isol` -/
+/-- `features_fj#tag-isol/2,22` -/
 def Feature.isol : RegisteredFeature where
   tags := ["isol"]
   name := "Isolated Forms"
   activation := .always
 
-/-- `features_fj#tag-ital` -/
+/-- `features_fj#tag-ital/1` -/
 def Feature.ital : RegisteredFeature where
   tags := ["ital"]
   name := "Italics"
   activation := .free
   gsub := [1]
 
-/-- `features_fj#tag-jalt` -/
+/-- `features_fj#tag-jalt/1` -/
 def Feature.jalt : RegisteredFeature where
   tags := ["jalt"]
   name := "Justification Alternates"
   activation := .free
   gsub := [1]
 
-/-- `features_fj#tag-jp78` -/
+/-- `features_fj#tag-jp78/1,13,15,16` -/
 def Feature.jp78 : RegisteredFeature where
   tags := ["jp78"]
   name := "JIS78 Forms"
@@ -378,7 +378,7 @@ def Feature.jp78 : RegisteredFeature where
   excludes := ["*"]
   exceptions := ["palt", "vert", "vpal", "vrt2"]
 
-/-- `features_fj#tag-jp83` -/
+/-- `features_fj#tag-jp83/1,8,10,11` -/
 def Feature.jp83 : RegisteredFeature where
   tags := ["jp83"]
   name := "JIS83 Forms"
@@ -387,7 +387,7 @@ def Feature.jp83 : RegisteredFeature where
   excludes := ["*"]
   exceptions := ["palt", "vert", "vpal", "vrt2"]
 
-/-- `features_fj#tag-jp90` -/
+/-- `features_fj#tag-jp90/1,11,13,14` -/
 def Feature.jp90 : RegisteredFeature where
   tags := ["jp90"]
   name := "JIS90 Forms"
@@ -396,7 +396,7 @@ def Feature.jp90 : RegisteredFeature where
   excludes := ["*"]
   exceptions := ["palt", "vert", "vpal", "vrt2"]
 
-/-- `features_fj#tag-jp04` -/
+/-- `features_fj#tag-jp04/1,8,10` -/
 def Feature.jp04 : RegisteredFeature where
   tags := ["jp04"]
   name := "JIS2004 Forms"
@@ -404,35 +404,35 @@ def Feature.jp04 : RegisteredFeature where
   gsub := [1]
   excludes := ["jp78", "jp83", "jp90", "nlck"]
 
-/-- `features_ko#tag-kern` -/
+/-- `features_ko#tag-kern/1,25` -/
 def Feature.kern : RegisteredFeature where
   tags := ["kern"]
   name := "Kerning"
   activation := .on
   gpos := [2, 8]
 
-/-- `features_ko#tag-lfbd` -/
+/-- `features_ko#tag-lfbd/1,8` -/
 def Feature.lfbd : RegisteredFeature where
   tags := ["lfbd"]
   name := "Left Bounds"
   activation := .off
   gpos := [1]
 
-/-- `features_ko#tag-liga` -/
+/-- `features_ko#tag-liga/1,10` -/
 def Feature.liga : RegisteredFeature where
   tags := ["liga"]
   name := "Standard Ligatures"
   activation := .on
   gsub := [4]
 
-/-- `features_ko#tag-ljmo` -/
+/-- `features_ko#tag-ljmo/1,9` -/
 def Feature.ljmo : RegisteredFeature where
   tags := ["ljmo"]
   name := "Leading Jamo Forms"
   activation := .always
   gsub := [1]
 
-/-- `features_ko#tag-lnum` -/
+/-- `features_ko#tag-lnum/1,10,15` -/
 def Feature.lnum : RegisteredFeature where
   tags := ["lnum"]
   name := "Lining Figures"
@@ -440,67 +440,67 @@ def Feature.lnum : RegisteredFeature where
   gsub := [1]
   excludes := ["onum"]
 
-/-- `features_ko#tag-locl` -/
+/-- `features_ko#tag-locl/1,15` -/
 def Feature.locl : RegisteredFeature where
   tags := ["locl"]
   name := "Localized Forms"
   activation := .always
   gsub := [1]
 
-/-- `features_ko#tag-ltra` -/
+/-- `features_ko#tag-ltra/1,6` -/
 def Feature.ltra : RegisteredFeature where
   tags := ["ltra"]
   name := "Left-to-right Alternates"
   activation := .always
   gsub := [1]
 
-/-- `features_ko#tag-ltrm` -/
+/-- `features_ko#tag-ltrm/1,8` -/
 def Feature.ltrm : RegisteredFeature where
   tags := ["ltrm"]
   name := "Left-to-right Mirrored Forms"
   activation := .always
   gsub := [1]
 
-/-- `features_ko#tag-mark` -/
+/-- `features_ko#tag-mark/1,8` -/
 def Feature.mark : RegisteredFeature where
   tags := ["mark"]
   name := "Mark Positioning"
   activation := .always
 
-/-- `features_ko#tag-med2` -/
+/-- `features_ko#tag-med2/1,9` -/
 def Feature.med2 : RegisteredFeature where
   tags := ["med2"]
   name := "Medial Forms #2"
   activation := .always
   gsub := [1]
 
-/-- `features_ko#tag-medi` -/
+/-- `features_ko#tag-medi/2,15` -/
 def Feature.medi : RegisteredFeature where
   tags := ["medi"]
   name := "Medial Forms"
   activation := .always
 
-/-- `features_ko#tag-mgrk` -/
+/-- `features_ko#tag-mgrk/1,9` -/
 def Feature.mgrk : RegisteredFeature where
   tags := ["mgrk"]
   name := "Mathematical Greek"
   activation := .off
   gsub := [1]
 
-/-- `features_ko#tag-mkmk` -/
+/-- `features_ko#tag-mkmk/1,9` -/
 def Feature.mkmk : RegisteredFeature where
   tags := ["mkmk"]
   name := "Mark to Mark Positioning"
   activation := .always
   gpos := [6]
 
-/-- `features_ko#tag-mset` -/
+/-- `features_ko#tag-mset/1,11` -/
 def Feature.mset : RegisteredFeature where
   tags := ["mset"]
   name := "Mark Positioning via Substitution"
   activation := .always
 
-/-- `features_ko#tag-nalt` -/
+/-- `features_ko#tag-nalt/1,12,17,18` -/
 def Feature.nalt : RegisteredFeature where
   tags := ["nalt"]
   name := "Alternate Annotation Forms"
@@ -509,7 +509,7 @@ def Feature.nalt : RegisteredFeature where
   excludes := ["*"]
   exceptions := ["vert", "vrt2"]
 
-/-- `features_ko#tag-nlck` -/
+/-- `features_ko#tag-nlck/1,8,10` -/
 def Feature.nlck : RegisteredFeature where
   tags := ["nlck"]
   name := "NLC Kanji Forms"
@@ -517,42 +517,42 @@ def Feature.nlck : RegisteredFeature where
   gsub := [1]
   excludes := ["jp78", "jp83", "jp90"]
 
-/-- `features_ko#tag-nukt` -/
+/-- `features_ko#tag-nukt/1,8` -/
 def Feature.nukt : RegisteredFeature where
   tags := ["nukt"]
   name := "Nukta Forms"
   activation := .always
   gsub := [4]
 
-/-- `features_ko#tag-numr` -/
+/-- `features_ko#tag-numr/1,9` -/
 def Feature.numr : RegisteredFeature where
   tags := ["numr"]
   name := "Numerators"
   activation := .always
   gsub := [1]
 
-/-- `features_ko#tag-onum` -/
+/-- `features_ko#tag-onum/1,9` -/
 def Feature.onum : RegisteredFeature where
   tags := ["onum"]
   name := "Oldstyle Figures"
   activation := .off
   gsub := [1]
 
-/-- `features_ko#tag-opbd-deprecated` -/
+/-- `features_ko#tag-opbd-deprecated/1,12` -/
 def Feature.opbd : RegisteredFeature where
   tags := ["opbd"]
   name := "Optical Bounds"
   activation := .on
   gpos := [1]
 
-/-- `features_ko#tag-ordn` -/
+/-- `features_ko#tag-ordn/1,11` -/
 def Feature.ordn : RegisteredFeature where
   tags := ["ordn"]
   name := "Ordinals"
   activation := .off
   gsub := [4, 6]
 
-/-- `features_ko#tag-ornm` -/
+/-- `features_ko#tag-ornm/1,14,19` -/
 def Feature.ornm : RegisteredFeature where
   tags := ["ornm"]
   name := "Ornaments"
@@ -560,7 +560,7 @@ def Feature.ornm : RegisteredFeature where
   gsub := [1, 3]
   excludes := ["GSUB"]
 
-/-- `features_pt#tag-palt` -/
+/-- `features_pt#tag-palt/1,12,15` -/
 def Feature.palt : RegisteredFeature where
   tags := ["palt"]
   name := "Proportional Alternate Widths"
@@ -568,14 +568,14 @@ def Feature.palt : RegisteredFeature where
   gpos := [1]
   excludes := ["chws", "fwid", "halt", "hwid", "pwid", "qwid", "twid"]
 
-/-- `features_pt#tag-pcap` -/
+/-- `features_pt#tag-pcap/1,21` -/
 def Feature.pcap : RegisteredFeature where
   tags := ["pcap"]
   name := "Petite Capitals"
   activation := .off
   gsub := [1]
 
-/-- `features_pt#tag-pkna` -/
+/-- `features_pt#tag-pkna/1,8,11` -/
 def Feature.pkna : RegisteredFeature where
   tags := ["pkna"]
   name := "Proportional Kana"
@@ -583,42 +583,42 @@ def Feature.pkna : RegisteredFeature where
   gsub := [1]
   excludes := ["chws", "fwid", "halt", "hwid", "palt", "pwid", "qwid", "twid"]
 
-/-- `features_pt#tag-pnum` -/
+/-- `features_pt#tag-pnum/1,10` -/
 def Feature.pnum : RegisteredFeature where
   tags := ["pnum"]
   name := "Proportional Figures"
   activation := .off
   gsub := [1]
 
-/-- `features_pt#tag-pref` -/
+/-- `features_pt#tag-pref/1,14` -/
 def Feature.pref : RegisteredFeature where
   tags := ["pref"]
   name := "Pre-base Forms"
   activation := .always
   gsub := [4]
 
-/-- `features_pt#tag-pres` -/
+/-- `features_pt#tag-pres/1,12` -/
 def Feature.pres : RegisteredFeature where
   tags := ["pres"]
   name := "Pre-base Substitutions"
   activation := .always
   gsub := [4, 5]
 
-/-- `features_pt#tag-pstf` -/
+/-- `features_pt#tag-pstf/1,9` -/
 def Feature.pstf : RegisteredFeature where
   tags := ["pstf"]
   name := "Post-base Forms"
   activation := .always
   gsub := [4]
 
-/-- `features_pt#tag-psts` -/
+/-- `features_pt#tag-psts/1,9` -/
 def Feature.psts : RegisteredFeature where
   tags := ["psts"]
   name := "Post-base Substitutions"
   activation := .always
   gsub := [4]
 
-/-- `features_pt#tag-pwid` -/
+/-- `features_pt#tag-pwid/1,12` -/
 def Feature.pwid : RegisteredFeature where
   tags := ["pwid"]
   name := "Proportional Widths"
@@ -626,7 +626,7 @@ def Feature.pwid : RegisteredFeature where
   gsub := [1]
   excludes := ["chws", "fwid", "halt", "hwid", "palt", "pkna", "pnum", "qwid", "tnum", "twid"]
 
-/-- `features_pt#tag-qwid` -/
+/-- `features_pt#tag-qwid/1,8,11,12` -/
 def Feature.qwid : RegisteredFeature where
   tags := ["qwid"]
   name := "Quarter Widths"
@@ -635,104 +635,104 @@ def Feature.qwid : RegisteredFeature where
   gpos := [1]
   excludes := ["apkn", "chws", "fwid", "halt", "hwid", "kern", "palt", "pkna", "pnum", "pwid", "tnum", "twid"]
 
-/-- `features_pt#tag-rand` -/
+/-- `features_pt#tag-rand/1,9` -/
 def Feature.rand : RegisteredFeature where
   tags := ["rand"]
   name := "Randomize"
   activation := .on
   gsub := [3]
 
-/-- `features_pt#tag-rclt` -/
+/-- `features_pt#tag-rclt/1,11` -/
 def Feature.rclt : RegisteredFeature where
   tags := ["rclt"]
   name := "Required Contextual Alternates"
   activation := .always
   gsub := [6]
 
-/-- `features_pt#tag-rkrf` -/
+/-- `features_pt#tag-rkrf/1,13` -/
 def Feature.rkrf : RegisteredFeature where
   tags := ["rkrf"]
   name := "Rakar Forms"
   activation := .always
   gsub := [4]
 
-/-- `features_pt#tag-rlig` -/
+/-- `features_pt#tag-rlig/1,12` -/
 def Feature.rlig : RegisteredFeature where
   tags := ["rlig"]
   name := "Required Ligatures"
   activation := .always
   gsub := [4]
 
-/-- `features_pt#tag-rphf` -/
+/-- `features_pt#tag-rphf/1,9` -/
 def Feature.rphf : RegisteredFeature where
   tags := ["rphf"]
   name := "Reph Form"
   activation := .always
   gsub := [4]
 
-/-- `features_pt#tag-rtbd` -/
+/-- `features_pt#tag-rtbd/1,8` -/
 def Feature.rtbd : RegisteredFeature where
   tags := ["rtbd"]
   name := "Right Bounds"
   activation := .off
   gpos := [1]
 
-/-- `features_pt#tag-rtla` -/
+/-- `features_pt#tag-rtla/1,7` -/
 def Feature.rtla : RegisteredFeature where
   tags := ["rtla"]
   name := "Right-to-left Alternates"
   activation := .always
   gsub := [1]
 
-/-- `features_pt#tag-rtlm` -/
+/-- `features_pt#tag-rtlm/1,8` -/
 def Feature.rtlm : RegisteredFeature where
   tags := ["rtlm"]
   name := "Right-to-left Mirrored Forms"
   activation := .always
   gsub := [1]
 
-/-- `features_pt#tag-ruby` -/
+/-- `features_pt#tag-ruby/1,12` -/
 def Feature.ruby : RegisteredFeature where
   tags := ["ruby"]
   name := "Ruby Notation Forms"
   activation := .off
   gsub := [1]
 
-/-- `features_pt#tag-rvrn` -/
+/-- `features_pt#tag-rvrn/1,32` -/
 def Feature.rvrn : RegisteredFeature where
   tags := ["rvrn"]
   name := "Required Variation Alternates"
   activation := .always
   gsub := [1]
 
-/-- `features_pt#tag-salt` -/
+/-- `features_pt#tag-salt/1,13` -/
 def Feature.salt : RegisteredFeature where
   tags := ["salt"]
   name := "Stylistic Alternates"
   activation := .off
   gsub := [1, 3]
 
-/-- `features_pt#tag-sinf` -/
+/-- `features_pt#tag-sinf/1,8` -/
 def Feature.sinf : RegisteredFeature where
   tags := ["sinf"]
   name := "Scientific Inferiors"
   activation := .off
   gsub := [1]
 
-/-- `features_pt#tag-size` -/
+/-- `features_pt#tag-size/3,49` -/
 def Feature.size : RegisteredFeature where
   tags := ["size"]
   name := "Optical size"
   activation := .on
 
-/-- `features_pt#tag-smcp` -/
+/-- `features_pt#tag-smcp/1,19` -/
 def Feature.smcp : RegisteredFeature where
   tags := ["smcp"]
   name := "Small Capitals"
   activation := .off
   gsub := [1]
 
-/-- `features_pt#tag-smpl` -/
+/-- `features_pt#tag-smpl/1,10,12,13,14` -/
 def Feature.smpl : RegisteredFeature where
   tags := ["smpl"]
   name := "Simplified Forms"
@@ -741,28 +741,28 @@ def Feature.smpl : RegisteredFeature where
   excludes := ["*", "tnam", "trad"]
   exceptions := ["palt", "vert", "vrt2"]
 
-/-- `features_pt#tag-ss01---ss20` -/
+/-- `features_pt#tag-ss01---ss20/1,23` -/
 def Feature.ss01 : RegisteredFeature where
   tags := ["ss01", "ss20"]
   name := "Stylistic Set 1 - Stylistic Set 20"
   activation := .off
   gsub := [1]
 
-/-- `features_pt#tag-ssty` -/
+/-- `features_pt#tag-ssty/1,19` -/
 def Feature.ssty : RegisteredFeature where
   tags := ["ssty"]
   name := "Math Script-style Alternates"
   activation := .always
   gsub := [3]
 
-/-- `features_pt#tag-stch` -/
+/-- `features_pt#tag-stch/1,20` -/
 def Feature.stch : RegisteredFeature where
   tags := ["stch"]
   name := "Stretching Glyph Decomposition"
   activation := .always
   gsub := [2]
 
-/-- `features_pt#tag-subs` -/
+/-- `features_pt#tag-subs/1,9` -/
 def Feature.subs : RegisteredFeature where
   tags := ["subs"]
   name := "Subscript"
@@ -770,35 +770,35 @@ def Feature.subs : RegisteredFeature where
   gsub := [1]
   gpos := [1]
 
-/-- `features_pt#tag-sups` -/
+/-- `features_pt#tag-sups/1,9` -/
 def Feature.sups : RegisteredFeature where
   tags := ["sups"]
   name := "Superscript"
   activation := .off
   gsub := [1]
 
-/-- `features_pt#tag-swsh` -/
+/-- `features_pt#tag-swsh/1,12` -/
 def Feature.swsh : RegisteredFeature where
   tags := ["swsh"]
   name := "Swash"
   activation := .off
   gsub := [1, 3]
 
-/-- `features_pt#tag-titl` -/
+/-- `features_pt#tag-titl/1,8` -/
 def Feature.titl : RegisteredFeature where
   tags := ["titl"]
   name := "Titling"
   activation := .off
   gsub := [1]
 
-/-- `features_pt#tag-tjmo` -/
+/-- `features_pt#tag-tjmo/1,9` -/
 def Feature.tjmo : RegisteredFeature where
   tags := ["tjmo"]
   name := "Trailing Jamo Forms"
   activation := .always
   gsub := [1]
 
-/-- `features_pt#tag-tnam` -/
+/-- `features_pt#tag-tnam/1,11,14` -/
 def Feature.tnam : RegisteredFeature where
   tags := ["tnam"]
   name := "Traditional Name Forms"
@@ -806,14 +806,14 @@ def Feature.tnam : RegisteredFeature where
   gsub := [1]
   excludes := ["smpl", "trad"]
 
-/-- `features_pt#tag-tnum` -/
+/-- `features_pt#tag-tnum/1,10` -/
 def Feature.tnum : RegisteredFeature where
   tags := ["tnum"]
   name := "Tabular Figures"
   activation := .off
   gsub := [1]
 
-/-- `features_pt#tag-trad` -/
+/-- `features_pt#tag-trad/1,14,20` -/
 def Feature.trad : RegisteredFeature where
   tags := ["trad"]
   name := "Traditional Forms"
@@ -821,7 +821,7 @@ def Feature.trad : RegisteredFeature where
   gsub := [1, 3]
   excludes := ["smpl", "tnam"]
 
-/-- `features_pt#tag-twid` -/
+/-- `features_pt#tag-twid/1,8,11,12` -/
 def Feature.twid : RegisteredFeature where
   tags := ["twid"]
   name := "Third Widths"
@@ -830,14 +830,14 @@ def Feature.twid : RegisteredFeature where
   gpos := [1]
   excludes := ["apkn", "chws", "fwid", "halt", "hwid", "kern", "palt", "pkna", "pnum", "pwid", "qwid", "tnum"]
 
-/-- `features_uz#tag-unic` -/
+/-- `features_uz#tag-unic/1,12` -/
 def Feature.unic : RegisteredFeature where
   tags := ["unic"]
   name := "Unicase"
   activation := .off
   gsub := [1]
 
-/-- `features_uz#tag-valt` -/
+/-- `features_uz#tag-valt/1,11,13,14` -/
 def Feature.valt : RegisteredFeature where
   tags := ["valt"]
   name := "Alternate Vertical Metrics"
@@ -845,20 +845,20 @@ def Feature.valt : RegisteredFeature where
   gpos := [1]
   excludes := ["vapk", "vhal", "vkrn", "vpal"]
 
-/-- `features_uz#tag-vapk` -/
+/-- `features_uz#tag-vapk/1,11` -/
 def Feature.vapk : RegisteredFeature where
   tags := ["vapk"]
   name := "Kerning for Alternate Proportional Vertical Metrics"
   activation := .off
 
-/-- `features_uz#tag-vatu` -/
+/-- `features_uz#tag-vatu/1,12` -/
 def Feature.vatu : RegisteredFeature where
   tags := ["vatu"]
   name := "Vattu Variants"
   activation := .always
   gsub := [4]
 
-/-- `features_uz#tag-vchw` -/
+/-- `features_uz#tag-vchw/1,24,25` -/
 def Feature.vchw : RegisteredFeature where
   tags := ["vchw"]
   name := "Vertical Contextual Half-width Spacing"
@@ -866,14 +866,14 @@ def Feature.vchw : RegisteredFeature where
   gpos := [2, 8]
   excludes := ["valt", "vapk", "vhal", "vkrn", "vpal"]
 
-/-- `features_uz#tag-vert` -/
+/-- `features_uz#tag-vert/1,11` -/
 def Feature.vert : RegisteredFeature where
   tags := ["vert"]
   name := "Vertical Alternates"
   activation := .on
   gsub := [1]
 
-/-- `features_uz#tag-vhal` -/
+/-- `features_uz#tag-vhal/1,8,12,13` -/
 def Feature.vhal : RegisteredFeature where
   tags := ["vhal"]
   name := "Alternate Vertical Half Metrics"
@@ -881,28 +881,28 @@ def Feature.vhal : RegisteredFeature where
   gpos := [1]
   excludes := ["valt", "vapk", "vkrn", "vpal"]
 
-/-- `features_uz#tag-vjmo` -/
+/-- `features_uz#tag-vjmo/1,9` -/
 def Feature.vjmo : RegisteredFeature where
   tags := ["vjmo"]
   name := "Vowel Jamo Forms"
   activation := .always
   gsub := [1]
 
-/-- `features_uz#tag-vkna` -/
+/-- `features_uz#tag-vkna/1,13` -/
 def Feature.vkna : RegisteredFeature where
   tags := ["vkna"]
   name := "Vertical Kana Alternates"
   activation := .off
   gsub := [1]
 
-/-- `features_uz#tag-vkrn` -/
+/-- `features_uz#tag-vkrn/1,24` -/
 def Feature.vkrn : RegisteredFeature where
   tags := ["vkrn"]
   name := "Vertical Kerning"
   activation := .on
   gpos := [2, 8]
 
-/-- `features_uz#tag-vpal` -/
+/-- `features_uz#tag-vpal/1,11,14` -/
 def Feature.vpal : RegisteredFeature where
   tags := ["vpal"]
   name := "Proportional Alternate Vertical Metrics"
@@ -910,21 +910,21 @@ def Feature.vpal : RegisteredFeature where
   gpos := [1]
   excludes := ["valt", "vchw", "vhal"]
 
-/-- `features_uz#tag-vrt2` -/
+/-- `features_uz#tag-vrt2/1,17` -/
 def Feature.vrt2 : RegisteredFeature where
   tags := ["vrt2"]
   name := "Vertical Alternates and Rotation"
   activation := .on
   gsub := [1]
 
-/-- `features_uz#tag-vrtr` -/
+/-- `features_uz#tag-vrtr/1,10` -/
 def Feature.vrtr : RegisteredFeature where
   tags := ["vrtr"]
   name := "Vertical Alternates for Rotation"
   activation := .on
   gsub := [1]
 
-/-- `features_uz#tag-zero` -/
+/-- `features_uz#tag-zero/1,12` -/
 def Feature.zero : RegisteredFeature where
   tags := ["zero"]
   name := "Slashed Zero"
@@ -932,11 +932,11 @@ def Feature.zero : RegisteredFeature where
   gsub := [1]
   excludes := ["onum"]
 
-/-- The fields of the table that `MVAR` can change, each with its tag. (`hhea#hhea-table-and-opentype-font-variations`) -/
+/-- The fields of the table that `MVAR` can change, each with its tag. (`hhea#hhea-table-and-opentype-font-variations/4`) -/
 def hheaMetrics : List (String × String) :=
   [("hcof", "caretOffset"), ("hcrs", "caretSlopeRise"), ("hcrn", "caretSlopeRun")]
 
-/-- The tag of each language system, its name, and the languages of ISO 639 that it is for, or what else the page says of it. (`languagetags#`) -/
+/-- The tag of each language system, its name, and the languages of ISO 639 that it is for, or what else the page says of it. (`languagetags#/35`) -/
 def languages : List (String × String × String) :=
   [("AAQ ", "Eastern Abenaki", "aaq"), ("ABA ", "Abaza", "abq"), ("ABK ", "Abkhazian", "abk"), ("ACH ", "Acholi", "ach"),
   ("ACR ", "Achi", "acr"), ("ACY ", "Cypriot Arabic", "acy"), ("ADY ", "Adyghe", "ady"), ("AFK ", "Afrikaans", "afr"),
@@ -1126,12 +1126,12 @@ def languages : List (String × String × String) :=
   ("ZHP ", "Chinese, Phonetic", "zho"), ("ZHS ", "Chinese, Simplified", "zho"), ("ZHT ", "Chinese, Traditional", "zho"),
   ("ZHTM", "Chinese, Traditional, Macao SAR", "zho"), ("ZND ", "Zande", "zne"), ("ZUL ", "Zulu", "zul"), ("ZZA ", "Zazaki", "zza")]
 
-/-- The tags of metadata, with their names and what their data is. (`meta#metadata-tags`) -/
+/-- The tags of metadata, with their names and what their data is. (`meta#metadata-tags/12`) -/
 def metadata : List (String × String × String) :=
   [("appl", "(reserved)", ""), ("bild", "(reserved)", ""), ("dlng", "Design languages", "Text, using only Basic Latin (ASCII) characters."),
   ("slng", "Supported languages", "Text, using only Basic Latin (ASCII) characters.")]
 
-/-- The tags of the values that `MVAR` can change, in the order of the values that they stand for. (`mvar#value-tags`) -/
+/-- The tags of the values that `MVAR` can change, in the order of the values that they stand for. (`mvar#value-tags/14`) -/
 def metrics : List (String × String × String) :=
   [("hasc", "horizontal ascender", "OS/2.sTypoAscender"), ("hdsc", "horizontal descender", "OS/2.sTypoDescender"),
   ("hlgp", "horizontal line gap", "OS/2.sTypoLineGap"), ("hcla", "horizontal clipping ascent", "OS/2.usWinAscent"),
@@ -1153,7 +1153,7 @@ def metrics : List (String × String × String) :=
   ("gsp6", "gaspRange[6]", "gasp.gaspRange[6].rangeMaxPPEM"), ("gsp7", "gaspRange[7]", "gasp.gaspRange[7].rangeMaxPPEM"),
   ("gsp8", "gaspRange[8]", "gasp.gaspRange[8].rangeMaxPPEM"), ("gsp9", "gaspRange[9]", "gasp.gaspRange[9].rangeMaxPPEM")]
 
-/-- The same in the order of the tags. (`mvar#value-tags`) -/
+/-- The same in the order of the tags. (`mvar#value-tags/15`) -/
 def metricsByTag : List (String × String × String) :=
   [("cpht", "cap height", "OS/2.sCapHeight"), ("gsp0", "gaspRange[0]", "gasp.gaspRange[0].rangeMaxPPEM"),
   ("gsp1", "gaspRange[1]", "gasp.gaspRange[1].rangeMaxPPEM"), ("gsp2", "gaspRange[2]", "gasp.gaspRange[2].rangeMaxPPEM"),
@@ -1175,7 +1175,7 @@ def metricsByTag : List (String × String × String) :=
   ("vcrs", "vertical caret rise", "vhea.caretSlopeRise"), ("vdsc", "vertical descender", "vhea.descent"),
   ("vlgp", "vertical line gap", "vhea.lineGap"), ("xhgt", "x height", "OS/2.sxHeight")]
 
-/-- The characters whose glyph is the mirror image of that of another character. (`ompl#`) -/
+/-- The characters whose glyph is the mirror image of that of another character. (`ompl#/3`) -/
 def mirrored : List (Nat × Nat) :=
   [(0x0028, 0x0029), (0x0029, 0x0028), (0x003C, 0x003E), (0x003E, 0x003C), (0x005B, 0x005D), (0x005D, 0x005B), (0x007B, 0x007D),
   (0x007D, 0x007B), (0x00AB, 0x00BB), (0x00BB, 0x00AB), (0x0F3A, 0x0F3B), (0x0F3B, 0x0F3A), (0x0F3C, 0x0F3D), (0x0F3D, 0x0F3C),
@@ -1230,18 +1230,18 @@ def mirrored : List (Nat × Nat) :=
   (0xFF08, 0xFF09), (0xFF09, 0xFF08), (0xFF1C, 0xFF1E), (0xFF1E, 0xFF1C), (0xFF3B, 0xFF3D), (0xFF3D, 0xFF3B), (0xFF5B, 0xFF5D),
   (0xFF5D, 0xFF5B), (0xFF5F, 0xFF60), (0xFF60, 0xFF5F), (0xFF62, 0xFF63), (0xFF63, 0xFF62)]
 
-/-- The fields of the table that `MVAR` can change, each with its tag. (`os2#os2-table-and-opentype-font-variations`) -/
+/-- The fields of the table that `MVAR` can change, each with its tag. (`os2#os2-table-and-opentype-font-variations/7`) -/
 def os2Metrics : List (String × String) :=
   [("cpht", "sCapHeight"), ("hasc", "sTypoAscender"), ("hdsc", "sTypoDescender"), ("hlgp", "sTypoLineGap"), ("xhgt", "sxHeight"),
   ("hcla", "usWinAscent"), ("hcld", "usWinDescent"), ("stro", "yStrikeoutPosition"), ("strs", "yStrikeoutSize"),
   ("sbxo", "ySubscriptXOffset"), ("sbxs", "ySubScriptXSize"), ("sbyo", "ySubscriptYOffset"), ("sbys", "ySubscriptYSize"),
   ("spxo", "ySuperscriptXOffset"), ("spxs", "ySuperscriptXSize"), ("spyo", "ySuperscriptYOffset"), ("spys", "ySuperscriptYSize")]
 
-/-- The fields of the table that `MVAR` can change, each with its tag. (`post#post-table-and-opentype-font-variations`) -/
+/-- The fields of the table that `MVAR` can change, each with its tag. (`post#post-table-and-opentype-font-variations/4`) -/
 def postMetrics : List (String × String) :=
   [("undo", "underlinePosition"), ("unds", "underlineThickness")]
 
-/-- The tag of each script, and its name. (`scripttags#`) -/
+/-- The tag of each script, and its name. (`scripttags#/8`) -/
 def scripts : List (String × String × String) :=
   [("adlm", "Adlam", ""), ("ahom", "Ahom", ""), ("hluw", "Anatolian Hieroglyphs", ""), ("arab", "Arabic", ""), ("armn", "Armenian", ""),
   ("avst", "Avestan", ""), ("bali", "Balinese", ""), ("bamu", "Bamum", ""), ("bass", "Bassa Vah", ""), ("batk", "Batak", ""),
@@ -1291,7 +1291,7 @@ def scripts : List (String × String × String) :=
   ("yi  ", "Yi", "For this tag value, NO-BREAK SPACE characters are used in this table rather than SPACE to ensure that two space characters are displayed. The actual tag byte sequence is 0x79 0x69 0x20 0x20."),
   ("zanb", "Zanabazar Square (Zanabazarin Dörböljin Useg, Xewtee Dörböljin Bicig, Horizontal Square Script)", "")]
 
-/-- The fields of the table that `MVAR` can change, each with its tag. (`vhea#vhea-table-and-opentype-font-variations`) -/
+/-- The fields of the table that `MVAR` can change, each with its tag. (`vhea#vhea-table-and-opentype-font-variations/4`) -/
 def vheaMetrics : List (String × String) :=
   [("vasc", "ascent, vertTypoAscender"), ("vcof", "caretOffset"), ("vcrn", "caretSlopeRun"), ("vcrs", "caretSlopeRise"),
   ("vdsc", "descent, vertTypoDescender"), ("vlgp", "lineGap, vertTypoLineGap")]

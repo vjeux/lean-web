@@ -225,7 +225,7 @@ theorem values_of_an_instance :
     fault (delta ([1, 0, 0, 6, 1, 20] ++ xhgt ++ [0, 0]) "xhgt" 0) = some (.broken "an array with less room for a record than ValueRecord needs") := by
   decide +kernel
 
-/-- spec 064 FR1, FR10: a table about variations counts as missing when its major version is not known (`otff#table-version-numbers:6`),
+/-- spec 064 FR1, FR10: a table about variations counts as missing when its major version is not known (`otff#table-version-numbers/29`),
 and a format that is not known is a fault. Version 2 of `avar` is not written yet. The axes of `fvar` can have more fields than the ones
 that are known, and no fewer. -/
 theorem versions_of_variations :

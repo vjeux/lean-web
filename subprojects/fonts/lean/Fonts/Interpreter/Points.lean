@@ -3,7 +3,7 @@ import Fonts.Interpreter.State
 /-!
 # Points that instructions measure and move
 
-Distances are measured along the projection vector and points move along the freedom vector (`tt_instructing_glyphs#determining-distances:1,3,4`,
+Distances are measured along the projection vector and points move along the freedom vector (`tt_instructing_glyphs#determining-distances/4,31,38`,
 `tt_instructing_glyphs#controlling-movement`), whatever an instruction does with them otherwise.
 -/
 
@@ -77,7 +77,7 @@ def minimumDistance : Run Int := do
   return if ← isAlongClearType (← graphics).projection then nearest own 2 else own
 
 /-- What the device changes a distance by: black ones get shorter and white ones longer, and grey ones stay
-(`tt_instructing_glyphs#determining-distances`). The fourth type, which no font is to use, is grey here (`tt_instructing_glyphs#determining-distances:2`). -/
+(`tt_instructing_glyphs#determining-distances`). The fourth type, which no font is to use, is grey here (`tt_instructing_glyphs#determining-distances/26`). -/
 def compensation (type_ : Nat) : Run Int := do
   let own := (← read).compensation
   return if type_ = 1 then -own else if type_ = 2 then own else 0

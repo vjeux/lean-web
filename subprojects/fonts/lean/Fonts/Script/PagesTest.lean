@@ -12,14 +12,14 @@ open Fonts.Script.Test Fonts.Layout
 
 /-! ## Which features are on -/
 
-/-- spec 064 FR6: a feature that excludes most others names those that go with it (`features_fj#tag-jp78:5`, `features_ko#tag-nalt:5`), and one can exclude those of `GSUB` alone (`features_ko#tag-ornm:6`). -/
+/-- spec 064 FR6: a feature that excludes most others names those that go with it (`features_fj#tag-jp78/15`, `features_ko#tag-nalt/17`), and one can exclude those of `GSUB` alone (`features_ko#tag-ornm/19`). -/
 def exceptions_of_an_exclusion : Bool :=
   let upright (tag : String) : Nat := ({ isVertical := true, isCjk := true, there := ["vert", tag], asked := [(tag, 1)] } : Occasion).value "vert"
   ["expt", "hngl", "jp78", "jp83", "jp90", "nalt", "smpl"].all (upright · = 1) &&
   !Occasion.excludes "jp78" "palt" && Occasion.excludes "nalt" "palt" && Occasion.excludes "jp78" "liga" &&
   !Occasion.excludes "ornm" "kern" && Occasion.excludes "ornm" "liga"
 
-/-- spec 064 FR6: features that fix the widths of glyphs exclude each other (`features_ae#tag-cpct:2`, `features_pt#tag-twid:2`). -/
+/-- spec 064 FR6: features that fix the widths of glyphs exclude each other (`features_ae#tag-cpct/10`, `features_pt#tag-twid/11`). -/
 def one_width_at_a_time : Bool :=
   let there := ["chws", "halt", "kern", "cpct"]
   let o : Occasion := { isCjk := true, there }
@@ -27,27 +27,27 @@ def one_width_at_a_time : Bool :=
   { o with there := ["halt", "cpct"], asked := [("cpct", 1)] }.value "halt" = 0 && { o with there := ["halt", "cpct"] }.value "halt" = 1 &&
   ["pnum", "tnum", "fwid", "hwid", "qwid", "halt", "pwid", "palt", "kern"].all (Occasion.excludes "twid")
 
-/-- spec 064 FR6: an italic text of Chinese, Japanese or Korean is kerned, though its glyphs would have fixed widths (`features_fj#tag-ital:2`). Kerning beside a feature for fixed widths is off, also when both
-are asked for (`features_ko#tag-kern:14`). -/
+/-- spec 064 FR6: an italic text of Chinese, Japanese or Korean is kerned, though its glyphs would have fixed widths (`features_fj#tag-ital/11`). Kerning beside a feature for fixed widths is off, also when both
+are asked for (`features_ko#tag-kern/41`). -/
 def kerning_beside_widths : Bool :=
   let there := ["halt", "kern", "ital", "tnum"]
   let of (asked : List (String × Nat)) (tag : String) : Nat := ({ isCjk := true, there, asked } : Occasion).value tag
   of [] "kern" = 0 && of [("ital", 1)] "kern" = 1 && of [("ital", 1)] "halt" = 0 && of [("kern", 1), ("tnum", 1)] "kern" = 0 && of [("kern", 1)] "kern" = 1 && of [("kern", 1)] "halt" = 0
 
-/-- spec 064 FR6: of two features that exclude each other the one for pairs counts in vertical text, too (`features_uz#tag-vchw:6`, `features_uz#tag-valt:5`). `vhal` is for a client that spaces the text itself
-(`features_uz#tag-vhal:3`). -/
+/-- spec 064 FR6: of two features that exclude each other the one for pairs counts in vertical text, too (`features_uz#tag-vchw/24`, `features_uz#tag-valt/13`). `vhal` is for a client that spaces the text itself
+(`features_uz#tag-vhal/10`). -/
 def spaces_in_vertical_text : Bool :=
   let of (spacesCjk : Bool) (there : List String) (tag : String) : Nat := ({ isVertical := true, isCjk := true, spacesCjk, there } : Occasion).value tag
   of false ["vchw", "valt"] "vchw" = 1 && of false ["vchw", "valt"] "valt" = 0 && of false ["valt"] "valt" = 1 &&
   of true ["vhal"] "vhal" = 1 && of false ["vhal"] "vhal" = 0
 
-/-- spec 064 FR6: kerning for glyphs with their own widths needs the feature that gives them these (`features_ae#tag-apkn:3,6`, `features_uz#tag-vapk:3,6`). -/
+/-- spec 064 FR6: kerning for glyphs with their own widths needs the feature that gives them these (`features_ae#tag-apkn/13,17`, `features_uz#tag-vapk/12,16`). -/
 def kerning_that_needs_widths : Bool :=
   let of (isVertical : Bool) (asked : List (String × Nat)) (tag : String) : Nat := ({ isVertical, there := ["palt", "vpal", "apkn", "vapk"], asked } : Occasion).value tag
   of false [("apkn", 1)] "apkn" = 0 && of false [("apkn", 1), ("palt", 1)] "apkn" = 1 && of false [("palt", 1)] "apkn" = 1 && of false [] "apkn" = 0 &&
   of true [("vapk", 1)] "vapk" = 0 && of true [("vapk", 1), ("vpal", 1)] "vapk" = 1
 
-/-- spec 064 FR6: with 0 for the second number of `size` those after it are ignored (`features_pt#tag-size:7`). -/
+/-- spec 064 FR6: with 0 for the second number of `size` those after it are ignored (`features_pt#tag-size/28`). -/
 def a_size_without_a_range : Bool :=
   SizeRange.of 60 0 300 139 240 = some { design := 60 } && SizeRange.of 60 0 1 0 0 = some { design := 60 } &&
   SizeRange.of 60 2 300 139 240 = some { design := 60, range? := some (139, 240), subfamily := 2, name := 300 } && SizeRange.of 0 0 0 0 0 = none &&
@@ -66,7 +66,7 @@ def a_size_without_a_range : Bool :=
 def widths (data : ByteArray) (o : TextOptions) (text : List Nat) : Option (List Rat) :=
   (do (← Font.ofFile data).layout #[] text o : Read (List PlacedGlyph)).toOption.map fun line => line.map (·.advance)
 
-/-- spec 064 FR6: glyphs that `palt` changes have the kerning of the font only when that is on (`features_ko#tag-kern:9,11`), and others have it always. -/
+/-- spec 064 FR6: glyphs that `palt` changes have the kerning of the font only when that is on (`features_ko#tag-kern/29,36`), and others have it always. -/
 def kerning_of_alternates : Bool :=
   let font := fontWith "kana" [0x3042, 0x3044, 0x61] 0 [] (positions := [("kern", pair 1 2 5), ("kern", pair 3 2 7), ("palt", wider 1 1)])
   let of (features : List (String × Nat)) (text : List Nat) := widths font { script := "Kana", features } text
@@ -74,7 +74,7 @@ def kerning_of_alternates : Bool :=
   of [("kern", 0)] [0x61, 0x3044] = some [30, 20]
 
 /-- spec 064 FR6: a line whose ends stand in one line with those of others has `lfbd` at its start and `rtbd` at its end (`features_ko#tag-lfbd`, `features_pt#tag-rtbd`), and a word in capitals has `cpsp`
-(`features_ae#tag-cpsp:2`). -/
+(`features_ae#tag-cpsp/13`). -/
 def features_of_a_place : Bool :=
   let font := fontWith "latn" [0x41, 0x61] 0 [] (positions := [("lfbd", wider 2 1), ("rtbd", wider 2 3), ("cpsp", wider 1 5)])
   let of (startsLine endsLine : Bool) (features : List (String × Nat)) (text : List Nat) := widths font { startsLine, endsLine, features } text
@@ -87,7 +87,7 @@ def first_of_all_puts_one_for_one : Bool :=
   let of (rules : List Test.Rule) := becomes "Latn" "latn" [0x61, 0x62] 2 rules [0x61, 0x62]
   of [⟨"rvrn", [1], [3]⟩] = some [3, 2] && of [⟨"rvrn", [1], [3, 4]⟩] = some [1, 2] && of [⟨"rvrn", [1, 2], [3]⟩] = some [1, 2] && of [⟨"ccmp", [1], [3, 4]⟩] = some [3, 4, 2]
 
-/-- spec 064 FR6: a feature of one character comes before the forms of a script, so that these see its glyph (`features_ae#tag-cv01--cv99:11`). -/
+/-- spec 064 FR6: a feature of one character comes before the forms of a script, so that these see its glyph (`features_ae#tag-cv01--cv99/62`). -/
 def characters_before_forms : Bool :=
   let rules : List Test.Rule := [⟨"init", [3], [4]⟩, ⟨"cv01", [1], [3]⟩]
   let of (features : List (String × Nat)) := becomes "Arab" "arab" [0x628, 0x62A] 2 rules [0x628, 0x62A] { direction := .leftToRight, features }
@@ -98,13 +98,13 @@ def mirrored_characters_of_the_list : Bool :=
   Registry.mirrored.length = 362 && Registry.mirrored.contains (0x28, 0x29) && !Registry.mirrored.any (·.1 = 0x2220) &&
   becomes "Hebr" "hebr" [0x28, 0x29, 0x5D0] 0 [] [0x28, 0x5D0] { direction := .rightToLeft } = some [3, 2]
 
-/-- spec 064 FR6: in vertical text a character has `vert` or `vrtr` by whether it stands upright, and never both (`features_uz#tag-vert:4`, `features_uz#tag-vrtr:3`). -/
+/-- spec 064 FR6: in vertical text a character has `vert` or `vrtr` by whether it stands upright, and never both (`features_uz#tag-vert/14`, `features_uz#tag-vrtr/13`). -/
 def upright_or_turned : Bool :=
   let rules : List Test.Rule := [⟨"vert", [1], [3]⟩, ⟨"vert", [2], [4]⟩, ⟨"vrtr", [1], [5]⟩, ⟨"vrtr", [2], [6]⟩]
   becomes "Kana" "kana" [0x61, 0x3042] 4 rules [0x61, 0x3042] { direction := .topToBottom } = some [5, 4] &&
   becomes "Kana" "kana" [0x61, 0x3042] 4 rules [0x61, 0x3042] = some [1, 2]
 
-/-- spec 064 FR6: a feature that chooses by chance takes every glyph of its set, each text the same ones from the same start (`features_pt#tag-rand:1`). -/
+/-- spec 064 FR6: a feature that chooses by chance takes every glyph of its set, each text the same ones from the same start (`features_pt#tag-rand/9`). -/
 def numbers_by_chance : Bool :=
   let numbers := (List.range 12).foldl (fun (seed, out) _ => let next := nextByChance seed; (next, out ++ [next % 3])) (1, [])
   numbers.2 = [1, 0, 0, 0, 0, 0, 2, 2, 0, 1, 1, 2]
@@ -144,7 +144,7 @@ def signs_of_a_stack : Bool :=
   let of (text : List Nat) := becomes "Tibt" "tibt" [0x0F40, 0x0F7E, 0x0F7F, 0x25CC] 0 [] text { isOlder := true }
   of [0x0F40, 0x0F7E] = some [1, 2] && of [0x0F40, 0x0F7E, 0x0F7F] = some [1, 2, 4, 3]
 
-/-- spec 064 FR6: a mark is valid on a consonant (`script-arabic#invalid-combining-marks`, `script-thai#invalid-combining-marks`): on a digit or a Latin letter's neighbor it has a dotted circle. -/
+/-- spec 064 FR6: a mark is valid on a consonant (`script-arabic#handling-invalid-combining-marks`, `script-thai#invalid-combining-marks`): on a digit or a Latin letter's neighbor it has a dotted circle. -/
 def marks_on_what_is_no_letter : Bool :=
   let of (script tag : String) (letter mark : Nat) : Bool :=
     let line (text : List Nat) := becomes script tag [letter, mark, 0x25CC, 0x31, 0x2C] 0 [] text { direction := .leftToRight }
@@ -156,7 +156,7 @@ def sara_am_of_lao : Bool :=
   let of (text : List Nat) := becomes "Laoo" "lao " [0x0E81, 0x0EB3, 0x0EC8, 0x0ECD, 0x0EB2] 1 [⟨"ccmp", [2], [6]⟩] text { direction := .leftToRight }
   of [0x0E81, 0x0EB3] = some [1, 6] && of [0x0E81, 0x0EC8, 0x0EB3] = some [1, 4, 3, 5]
 
-/-- spec 064 FR6: a medial Ra of Javanese goes before the base when `pref` made its glyph (`script-javanese#reorder-medial-ra:1,2`), and not for another feature. -/
+/-- spec 064 FR6: a medial Ra of Javanese goes before the base when `pref` made its glyph (`script-javanese#reorder-medial-ra/4,5`), and not for another feature. -/
 def medial_ra_of_javanese : Bool :=
   -- the font says that the form is no mark
   let of (tag : String) := shaped (fontWith "java" [0xA984, 0xA9BF, 0xA9BC] 1 [⟨tag, [2], [4]⟩] (marks := (2, 3))) { script := "Java", isOlder := true } [0xA984, 0xA9BF]
@@ -170,7 +170,7 @@ def medial_ra_of_javanese : Bool :=
 #guard sara_am_of_lao
 #guard medial_ra_of_javanese
 
-/-- spec 064 FR6: the sign above numbers of Khmer has a class (`script-khmer#character-classes`), a vowel that nobody writes has no subscript, and a subscript that is in the wrong order stands with its `COENG` on one
+/-- spec 064 FR6: the sign above numbers of Khmer has a class (`script-khmer#analyze-syllables-and-reorder-characters`), a vowel that nobody writes has no subscript, and a subscript that is in the wrong order stands with its `COENG` on one
 circle (`script-khmer#invalid-combining-marks`). -/
 def signs_and_subscripts_of_khmer : Bool :=
   let own := [0x1780, 0x1783, 0x17D2, 0x17E1, 0x17D3, 0x25CC, 0x17B4]

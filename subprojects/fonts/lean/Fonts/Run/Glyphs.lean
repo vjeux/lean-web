@@ -55,8 +55,8 @@ def charactersOf (f : Font) (request : Json) : Except String Json := do
   | .ok answer => return answer
   | .error fault => return .obj [("fault", .str (words fault))]
 
-/-- What the entries of `MERG` say of the glyphs of a run. Without the table all of them are merged (`merg#:5`), and so they are with one that is ignored, since its glyphs are out of order
-(`merg#table-formats:3`). -/
+/-- What the entries of `MERG` say of the glyphs of a run. Without the table all of them are merged (`merg#/12`), and so they are with one that is ignored, since its glyphs are out of order
+(`merg#table-formats/17`). -/
 def mergedOf (f : Font) (request : Json) : Except String Json := do
   let some run := ((request.field? "merged").bind Json.arr?).bind (·.mapM Json.nat?) | throw "glyphs are numbers"
   let isRightToLeft := ((request.field? "isRightToLeft").bind Json.bool?).getD false
@@ -85,7 +85,7 @@ private def segmentJson : Raster.Segment → Json
   | .cubic c₁ c₂ p => .arr [pointJson c₁, pointJson c₂, pointJson p]
 
 /-- The advance of a glyph at an instance: that of `hmtx` with what `HVAR` adds to it, or in a font with TrueType outlines and no `HVAR` the way between its phantom points, which vary with the
-outline (`hvar#:1`). A font without `hmtx` has none. Engines have whole units. Below 0 skrifa has 0, and FreeType with `HVAR` a number that is 65,536 more. -/
+outline (`hvar#/8`). A font without `hmtx` has none. Engines have whole units. Below 0 skrifa has 0, and FreeType with `HVAR` a number that is 65,536 more. -/
 private def advance? (f : Font) (outlines : Outlines) (instance_ : Coordinates) (rounding : Rounding) (glyph : Nat) : Read (Option Rat) := do
   if !Rules.has f "hmtx" then return none
   let stored : Rat := (← (← f.horizontalMetrics).get glyph).advance

@@ -7,8 +7,8 @@ What their pages say (`script-myanmar`, `script-buginese`, `script-javanese`, `s
 which sequences of them are clusters, how the glyphs of one are put in order, and the stages of features. The pages write the clusters in one
 notation; where a star is lost in the text of a page, its words say how often something can be there.
 
-The pages about Buginese and Javanese say that these scripts have the Universal engine now (`script-buginese#:1`,
-`script-javanese#introduction:1`), which is in `Fonts.Script.Universal`; here is what they describe themselves.
+The pages about Buginese and Javanese say that these scripts have the Universal engine now (`script-buginese#/5`,
+`script-javanese#introduction/8`), which is in `Fonts.Script.Universal`; here is what they describe themselves.
 -/
 
 namespace Fonts.Script
@@ -124,7 +124,7 @@ where
       else x :: go fuel rest
 
 /-- Myanmar (`script-myanmar#shaping-engine`, `script-myanmar#apply-opentype-gsub-features`, `script-myanmar#apply-opentype-gpos-features`): the
-basic features one by one on a cluster, `rphf` for a kinzi (`script-myanmar#feature-tag-rphf:2`), then those of presentation together over
+basic features one by one on a cluster, `rphf` for a kinzi (`script-myanmar#feature-tag-rphf/5`), then those of presentation together over
 the text, and all that position glyphs. -/
 def model (db : Database) : Model where
   prepare circles _ b := .ok (clustered db (classesOf db) kinds (if circles.kinds.isEmpty then 31 else b.items.size + 1) circles b kinziLength)
@@ -183,8 +183,8 @@ def kinds : List (String × Pattern) := [
 (`script-javanese#reordering-pre-base-vowels-vpre`). -/
 def order : List Item → List Item := toFront (inClass "VPre")
 
-/-- The medial Ra goes before the base when `pref` made its form for there, one glyph (`script-javanese#reorder-medial-ra:1,2`). A ligature
-with it is a mark on the base, and stays (`script-javanese#reorder-medial-ra:3`). -/
+/-- The medial Ra goes before the base when `pref` made its form for there, one glyph (`script-javanese#reorder-medial-ra/4,5`). A ligature
+with it is a mark on the base, and stays (`script-javanese#reorder-medial-ra/7`). -/
 def orderRa (part : List Item) : List Item :=
   let isForm (x : Item) : Bool := inClass "MR" x && inClass "pref" x && x.components = 1 && x.class_ ≠ Gdef.GlyphClass.markGlyph
   let vowels := part.takeWhile (inClass "VPre")
@@ -221,7 +221,7 @@ def kinds : List (String × Pattern) :=
    ("vowel", pattern "IV + [VM]" n), ("other", pattern "O | WS")]
 
 /-- The first part of a vowel sign in front of it. The font makes the second one of the sign itself, with `pstf`
-(`script-sinhala#processing-split-matras:1`). -/
+(`script-sinhala#processing-split-matras/5`). -/
 def withFirstParts (glyphOf : Nat → Option Nat) (part : List Item) : List Item := part.flatMap fun x =>
   if splitMatras.contains x.char then match glyphOf firstPart with
     | some glyph => [{ x with char := firstPart, glyph }, x]
@@ -302,7 +302,7 @@ where
     else 4
 
 /-- Tibetan (`script-tibetan#shaping-engine`, `script-tibetan#shaping-with-otls`, `script-tibetan#shaping-features`,
-`script-tibetan#positioning-glyphs-with-otls`, `script-tibetan#feature-tag-abvs-blws:2`). -/
+`script-tibetan#positioning-glyphs-with-otls`, `script-tibetan#feature-tag-abvs-blws/10`). -/
 def model (db : Database) : Model where
   prepare circles _ b := .ok (clustered db (·.map (classesOf db)) kinds (b.items.size + 1) circles b)
   stages := .order :: .apply early true :: each ["abvs", "blws"] true ++ [.rest ["calt", "liga"]]
@@ -318,7 +318,7 @@ def joined : List Nat := [0x00A0, 0x0F0C, 0x202F, 0x2060, 0xFEFF]
 def isLetter (db : Database) (c : Nat) : Bool := (classesOf db c).any (["Lh", "Ls", "Va", "Vb", "Vc", "Ml"].contains ·)
 
 /-- Whether a syllable ends behind a character, and whether a word does, too (`script-tibetan#word-analysis`): that is where a line can be
-broken, behind a tsheg and never behind a letter or a tsheg that does not break (`script-tibetan#line-breaks:1`). -/
+broken, behind a tsheg and never behind a letter or a tsheg that does not break (`script-tibetan#line-breaks/2`). -/
 def endsSyllable (db : Database) (c : Nat) : Bool := tshegs.contains c || !isLetter db c
 def endsWord (db : Database) (c : Nat) : Bool := endsSyllable db c && !joined.contains c
 

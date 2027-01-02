@@ -141,7 +141,7 @@ theorem readScalar_default {region : List RegionAxisCoordinates} {c : List Int} 
 /-! ## The scalar is a part of the whole -/
 
 /-- What the text asks of a region on an axis: its start, its peak and its end are in this order
-(`otvaroverview#algorithm-for-interpolation-of-instance-values:2`), and it does not reach over 0 unless the peak is there. -/
+(`otvaroverview#algorithm-for-interpolation-of-instance-values/17`), and it does not reach over 0 unless the peak is there. -/
 def RegionAxisCoordinates.IsOrdered (r : RegionAxisCoordinates) : Prop :=
   r.startCoord ≤ r.peakCoord ∧ r.peakCoord ≤ r.endCoord ∧ (r.peakCoord ≠ 0 → 0 ≤ r.startCoord ∨ r.endCoord ≤ 0)
 

@@ -76,13 +76,13 @@ record MathConstants in "math" "MathConstants table" where
   radicalDegreeBottomRaisePercent : int16
 
 /-- By how much a glyph that leans reaches beyond its advance. There is one for each covered glyph (`math/MathItalicsCorrectionInfo
-table:1`). -/
+table/3`). -/
 record MathItalicsCorrectionInfo in "math" "MathItalicsCorrectionInfo table" where
   italicsCorrectionCoverageOffset : Offset16 → Common.Coverage
   italicsCorrectionCount : uint16
   italicsCorrection : MathValueRecord(here)[italicsCorrectionCount]
 
-/-- Where the middle of an accent is put above a glyph, for each glyph that the coverage table has (`math/MathTopAccentAttachment table:1`).
+/-- Where the middle of an accent is put above a glyph, for each glyph that the coverage table has (`math/MathTopAccentAttachment table/3`).
 -/
 record MathTopAccentAttachment in "math" "MathTopAccentAttachment table" where
   topAccentCoverageOffset : Offset16 → Common.Coverage
@@ -103,14 +103,14 @@ record MathKernInfoRecord (table : Bytes) in "math" "MathKernInfoRecord" where
   bottomRightMathKernOffset : Offset16 → MathKern from table
   bottomLeftMathKernOffset : Offset16 → MathKern from table
 
-/-- The kerning of the glyphs of a set, one record for each that the coverage table has (`math/MathKernInfo table:1`). -/
+/-- The kerning of the glyphs of a set, one record for each that the coverage table has (`math/MathKernInfo table/3`). -/
 record MathKernInfo in "math" "MathKernInfo table" where
   mathKernCoverageOffset : Offset16 → Common.Coverage
   mathKernCount : uint16
   mathKernInfoRecords : MathKernInfoRecord(here)[mathKernCount]
 
 /-- What single glyphs need. What is beside an extended shape goes by the box of its ink, and not by the constants (`math/MathGlyphInfo
-table:1`). -/
+table/4`). -/
 record MathGlyphInfo in "math" "MathGlyphInfo table" where
   mathItalicsCorrectionInfoOffset : Offset16 → MathItalicsCorrectionInfo
   mathTopAccentAttachmentOffset : Offset16 → MathTopAccentAttachment
@@ -125,7 +125,7 @@ record GlyphPart in "math" "GlyphPart record" where
   fullAdvance : UFWORD
   partFlags : uint16
 
-/-- The parts that make a glyph of any size. Its italics correction is one for all sizes (`math/GlyphAssembly table:1`). -/
+/-- The parts that make a glyph of any size. Its italics correction is one for all sizes (`math/GlyphAssembly table/2`). -/
 record GlyphAssembly in "math" "GlyphAssembly table" where
   italicsCorrection : MathValueRecord(here)
   partCount : uint16
@@ -143,7 +143,7 @@ record MathGlyphConstruction in "math" "MathGlyphConstruction table" where
   mathGlyphVariantRecords : MathGlyphVariantRecord[variantCount]
 
 /-- The larger forms of glyphs, in both directions. Each count is the number of glyphs that the coverage table of its direction has
-(`math/MathVariants table:1,2`). -/
+(`math/MathVariants table/4,6`). -/
 record MathVariants in "math" "MathVariants table" where
   minConnectorOverlap : UFWORD
   vertGlyphCoverageOffset : Offset16 → Common.Coverage

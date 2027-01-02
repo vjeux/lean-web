@@ -25,8 +25,8 @@ def unreadable (f : Font) : List (String × Fault) := everything.filterMap fun r
 /-- spec 064 FR2: no sentence has two rules, so that its name says which one a font breaks. -/
 theorem each_sentence_once : (everything.map (·.source)).Nodup := by decide +kernel
 
-/-- spec 064 FR3: no registered axis and no registered metadata has a tag that a foundry can take (`dvaraxisreg#syntactic-requirements-for-design-variation-axis-tags:4`,
-`meta#metadata-tags:4`). -/
+/-- spec 064 FR3: no registered axis and no registered metadata has a tag that a foundry can take (`dvaraxisreg#syntactic-requirements-for-design-variation-axis-tags/8`,
+`meta#metadata-tags/7`). -/
 theorem registered_tags_are_not_private : (Registry.axes.map (·.1) ++ Registry.metadata.map (·.1)).all (fun tag => !isPrivateTag (.of tag)) = true := by decide +kernel
 
 end Fonts.Rules

@@ -136,7 +136,7 @@ def parts_of_numbers : Bool :=
 
 #guard parts_of_numbers
 
-/-- spec 064 FR4: `INSTCTRL` takes each selector with its own two values, in the programs that may use it, and another pair does nothing (`tt_instructions#instruction-execution-control:1,2`). -/
+/-- spec 064 FR4: `INSTCTRL` takes each selector with its own two values, in the programs that may use it, and another pair does nothing (`tt_instructions#instruction-execution-control/15,26`). -/
 def selectors_of_control : Bool :=
     let of (env : Env) (all : List (UInt8 × UInt8)) := (statesOf (all.flatMap fun (value, selector) => [0xB1, value, selector, 0x8E]) env).map fun (_, _, a, b, c) => (a, b, c)
     let font : Env := { before with program := .font }
@@ -286,7 +286,7 @@ def shifts_by_pixels : Bool :=
 
 #guard shifts_by_pixels
 
-/-- spec 064 FR4: `MIAP` and `MIRP` take the control value if it is as near as the cut-in, and the outline's distance beyond that (`tt_instructing_glyphs#the-control-value-cut-in`). Point 1 is at 100, and the value 0 is 64, 36 from it. -/
+/-- spec 064 FR4: `MIAP` and `MIRP` take the control value if it is as near as the cut-in, and the outline's distance beyond that (`tt_instructing_glyphs#control_value_cut_in`). Point 1 is at 100, and the value 0 is 64, 36 from it. -/
 def control_values_that_are_near : Bool :=
     let with_ (cutIn : UInt8) (code : List UInt8) := moved at16 ([0xB0, cutIn, 0x1D, 0x19] ++ code)
     -- RTHG: 64 goes to 96 and 100 as well, so the values are told apart by ROFF
@@ -322,7 +322,7 @@ def bits_of_relative_moves : Bool :=
 
 #guard bits_of_relative_moves
 
-/-- spec 064 FR4: a point of the twilight zone has its place in the original outline, too, by `SCFS` and by `MIAP`, which begins at the origin; one of the glyph keeps its own there (`tt_instructions#set-coordinate-from-the-stack-using-projection_vector-and-freedom_vector`). -/
+/-- spec 064 FR4: a point of the twilight zone has its place in the original outline, too, by `SCFS` and by `MIAP`, which begins at the origin; one of the glyph keeps its own there (`tt_instructions#sets-coordinate-from-the-stack-using-projection_vector-and-freedom_vector`). -/
 def original_places : Bool :=
     -- SZP2[] with 0, SCFS[] of point 1 with 64, and GC[1]
     stack at16 [0xB0, 0, 0x15, 0xB1, 1, 64, 0x48, 0xB0, 1, 0x47] == some [64] && stack at16 [0xB1, 2, 130, 0x48, 0xB0, 2, 0x47] == some [100] &&
@@ -331,7 +331,7 @@ def original_places : Bool :=
 
 #guard original_places
 
-/-- spec 064 FR4: `ISECT` puts a point where two lines meet, and touches it in both directions, whatever the vectors are; for lines that go side by side it is in the middle of their four points (`tt_instructions#moves-point-p-to-the-intersection-of-two-lines`). -/
+/-- spec 064 FR4: `ISECT` puts a point where two lines meet, and touches it in both directions, whatever the vectors are; for lines that go side by side it is in the middle of their four points (`tt_instructions#move-point-p-to-the-intersection-of-two-lines`). -/
 def meeting_lines : Bool :=
     let of (places : List Vector) (a₀ a₁ b₀ b₁ : UInt8) := (after [0x00, 0xB4, 4, a₀, a₁, b₀, b₁, 0x0F] at16 { ready with glyph := pointsAt (places ++ [(0, 0)]) }).map fun m => (m.glyph.current[4]!, m.glyph.touched[4]!)
     -- from (0, 0) to (100, 60) and from (0, 50) to (90, 20): 50, 30 is on the first at a half, and the lines meet at 53.57 and 32.14

@@ -33,7 +33,7 @@ record SingleSubstFormat2 in "gsub" "SingleSubstFormat2 subtable" where
   glyphCount : uint16
   substituteGlyphIDs : uint16[glyphCount]
 
-/-- The glyphs that take the place of one. There is always one at least (`gsub/Sequence table:1`), and what a sequence without glyphs does
+/-- The glyphs that take the place of one. There is always one at least (`gsub/Sequence table/2`), and what a sequence without glyphs does
 is an open question for shaping. -/
 record Sequence in "gsub" "Sequence table" where
   glyphCount : uint16

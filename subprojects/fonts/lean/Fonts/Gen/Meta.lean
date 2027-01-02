@@ -9,7 +9,7 @@ How the table is stored (the page `meta` of the OpenType specification).
 
 namespace Fonts.Meta
 
-/-- Some data by its tag. Its offset counts from the start of the table. It can begin at any byte (`meta/DataMap record:1`). -/
+/-- Some data by its tag. Its offset counts from the start of the table. It can begin at any byte (`meta/DataMap record/4`). -/
 record DataMap (table : Bytes) in "meta" "DataMap record" where
   tag : Tag
   dataOffset : Offset32 → "metadata" from table

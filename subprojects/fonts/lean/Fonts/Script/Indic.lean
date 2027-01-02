@@ -40,7 +40,7 @@ structure Indic where
   /-- Places of signs that go before the rows of the page; none is behind all others. -/
   moved : List (CodeRanges × Option SyllablePlace) := []
   movedReph? : Option SyllablePlace := none
-  /-- `script-bengali#effect-of-zwj-zwnj-and-nbsp-on-consonant-shaping:2,3` has this for all scripts. -/
+  /-- `script-bengali#effect-of-zwj-zwnj-and-nbsp-on-consonant-shaping/7,8` has this for all scripts. -/
   rephBy : RephBy := .virama
   /-- Whether there is a reph also in a syllable that ends with a half form in isolation. Without it such a syllable has no half form either. -/
   hasRephOnHalf : Bool := true
@@ -145,7 +145,7 @@ stands on the next one without a virama. -/
 def beginning : String := "[Repha | CS] + "
 
 /-- The three kinds of syllables, the longest of which is taken at each place, again and again up to the end of the text
-(`script-bengali#indic-input-processing:1`, `script-bengali#find-next-syllable-in-the-input:1`). -/
+(`script-bengali#indic-input-processing/1`, `script-bengali#find-next-syllable-in-the-input/1`). -/
 def kinds : List (String × Pattern) :=
   [("consonant", pattern (beginning ++ consonantSyllable) notation_), ("vowel", pattern (beginning ++ vowelSyllable) notation_),
    ("standalone", pattern (beginning ++ standaloneCluster) notation_)]
@@ -273,7 +273,7 @@ def endsWithHalf (part : List Item) : Bool :=
   go (part.reverse.takeWhile (!isLetter ·)).reverse
 
 /-- Whether a syllable begins with a reph: Ra and a virama, with a consonant after them and nothing that prevents it. A joiner after the
-virama does (`script-bengali#effect-of-zwj-zwnj-and-nbsp-on-consonant-shaping:2,3`), and so does a font without a form for it. -/
+virama does (`script-bengali#effect-of-zwj-zwnj-and-nbsp-on-consonant-shaping/7,8`), and so does a font without a form for it. -/
 def beginsWithReph (i : Indic) (forms : Nat → Forms) (part : List Item) : Bool := match part with
   | ra :: virama :: rest =>
     isRa i ra.char && isVirama virama && (forms ra.char).reph && match i.rephBy with
@@ -414,7 +414,7 @@ def arranged (db : Database) (i : Indic) (forms : Nat → Forms) (glyphOf : Nat 
   if i.isLastVowelFirst then lastSignFirst sorted else sorted
 
 /-- For which glyphs a basic feature is on. `rphf` is for the first Ra and its virama. `half` is for the consonants before the base with their
-viramas, but not where `U+200C` asks for a visible one (`script-bengali#effect-of-zwj-zwnj-and-nbsp-on-consonant-shaping:4`,
+viramas, but not where `U+200C` asks for a visible one (`script-bengali#effect-of-zwj-zwnj-and-nbsp-on-consonant-shaping/10`,
 `script-bengali#half-form-of-consonant`). `pref` is for the first Ra behind the base that may go before it, as a syllable has one at most
 (`script-malayalam#indic-clusters-are-subject-to-the-following-constraints`). `pstf` is for what is behind the base, and so is `blwf`, which
 in most scripts is for a consonant behind a half form, too (`script-devanagari#below-base-form-of-consonant`). The others are for all. -/
@@ -446,7 +446,7 @@ def leftTarget? (i : Indic) (before : List Item) (behind? : Option Item) : Optio
   else ((List.range before.length).reverse.find? fun k => before[k]?.any isSeen && !(i.passesJoiners && (before[k + 1]?.or behind?).any (isClass · "ZWJ"))).map fun k =>
     k + 1 + ((before.drop (k + 1)).takeWhile isJoiner).length
 
-/-- Where the reph is moved to when its place is known (`script-bengali#reorder-characters:3,4,5,6`), as the number of glyphs before it. The
+/-- Where the reph is moved to when its place is known (`script-bengali#reorder-characters/23,28-30`), as the number of glyphs before it. The
 glyph that stands for the reph is the first one of the part and is not among `rest`.
 
 1. For a place after the forms behind the base, go on with step 5.
@@ -524,8 +524,8 @@ def basicFeatures (i : Indic) : List String := i.basic?.getD (stage i "Basic Sha
 
 /-- An Indic script (`script-bengali#shaping-engine`): syllables and their order, `locl` and the basic features one by one, each on a
 syllable (`script-bengali#shape-glyph-sequences-gsub-processing`, `script-bengali#shaping-features`), the last order, and then the features of
-presentation together, also on a syllable (`script-bengali#presentation-forms:1`). `init` is for the first syllable of a word
-(`script-bengali#initial-form:1`). -/
+presentation together, also on a syllable (`script-bengali#presentation-forms/3`). `init` is for the first syllable of a word
+(`script-bengali#initial-form/4`). -/
 def model (db : Database) (glyphOf : Nat → Option Nat) (i : Indic) : Model where
   prepare circles _ b := .ok <|
     let items := b.items.map fun x => { x with classes := circles.classesOf (classesOf db i) x.char }
@@ -551,7 +551,7 @@ where
     let formsOf (c : Nat) : Forms := ((forms.find? (·.1 = c)).map (·.2)).getD {}
     return { b with items := ((syllables b.items).flatMap fun part =>
       if part.any (·.classes ≠ []) then withFeatures i (arranged db i formsOf glyphOf part) else part).toArray }
-  /-- `init` only for the syllable at the start of a word, and what is before the base in it (`script-bengali#initial-form:1`). -/
+  /-- `init` only for the syllable at the start of a word, and what is before the base in it (`script-bengali#initial-form/4`). -/
   starts (items : Array Item) : Array Item := (Array.range items.size).map fun k =>
     let x := items.getD k default
     let isInWord (c : Nat) : Bool := match db.generalCategory c with

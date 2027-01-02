@@ -47,13 +47,13 @@ end Metrics
 
 /-! ## The tables of a font
 
-Every reader of a table looks at its version first (`otff#table-version-numbers:1`), as `known` says in the modules of `Fonts/Gen/`. One
+Every reader of a table looks at its version first (`otff#table-version-numbers/19`), as `known` says in the modules of `Fonts/Gen/`. One
 with a major version that is known is read, whatever its minor version is; and a version of one number says as much as a minor one, so a
-higher one is read, too. One with another major version is not read, and counts as missing (`otff#table-version-numbers:5,6`): who can do
+higher one is read, too. One with another major version is not read, and counts as missing (`otff#table-version-numbers/28,29`): who can do
 without the table goes on (`Font.known?`), and the others say its fault, which has the name of the structure.
 
-Numbers and bits that are reserved are read, and nothing asks for them (`otff#table-version-numbers:2`). Who writes a font has 0 there,
-and who checks one says so (`otff#table-version-numbers:3,4`). -/
+Numbers and bits that are reserved are read, and nothing asks for them (`otff#table-version-numbers/25`). Who writes a font has 0 there,
+and who checks one says so (`otff#table-version-numbers/26,27`). -/
 
 namespace Font
 

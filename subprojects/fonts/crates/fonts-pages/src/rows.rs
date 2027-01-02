@@ -142,6 +142,15 @@ fn parsed(text: &str) -> Option<i64> {
     }
 }
 
+/// The tables of a page that have the bytes of an example, by their numbers.
+pub fn with_bytes(page: &Page) -> Vec<usize> {
+    let is_one = |table: &Table| {
+        let first = table.columns.first();
+        first.is_some_and(|column| column.eq_ignore_ascii_case("Hex Data") || column == PLACES)
+    };
+    (0..page.tables.len()).filter(|at| is_one(&page.tables[*at])).collect()
+}
+
 /// What a table says of each of its rows after the type and the name.
 pub fn descriptions(table: &Table) -> Vec<String> {
     let column = table.column(&["Description"]);

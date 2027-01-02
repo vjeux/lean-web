@@ -27,7 +27,7 @@ structure Joint where
   extra : Rat
 deriving Repr, DecidableEq, Inhabited
 
-/-- Where a part ends and the next one begins (`math#glyphassembly-table:3`): they overlap by no more than the connector of either end, and by no less than the font wants, `least`. Of a
+/-- Where a part ends and the next one begins (`math#glyphassembly-table/13`): they overlap by no more than the connector of either end, and by no less than the font wants, `least`. Of a
 connector that is shorter than that, all is used (`docs/open-points.md`). -/
 def jointOf (least : Nat) (a b : GlyphPart) : Joint :=
   let most : Rat := min (a.endConnectorLength : Rat) b.startConnectorLength
@@ -278,7 +278,7 @@ theorem sizeOf_joined (least : Nat) (parts : List GlyphPart) (size : Rat) : size
     grind
 
 /-- spec 064 FR18: two parts overlap by no more than the connector of either end that meets there, and by no less than the font wants or, where a connector is shorter than that, by all of it
-(`math#glyphassembly-table:3`). -/
+(`math#glyphassembly-table/13`). -/
 theorem overlaps_of_joined (least : Nat) (parts : List GlyphPart) (size : Rat) :
     let extras := ((joints least parts).map (·.extra)).mergeSort
     let each := level extras (max 0 (min (size - shortest least parts) extras.sum))

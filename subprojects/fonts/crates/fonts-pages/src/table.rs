@@ -66,6 +66,15 @@ impl Table {
         rows.map(|rows| Table { is_inside: true, ..Table::new(self.caption.clone(), rows) }).collect()
     }
 
+    /// The words of its rows as `rows` has them, without those that stand for a picture.
+    pub(crate) fn said(&self) -> Vec<Vec<String>> {
+        let rows = self.lines.iter().filter_map(|row| match row {
+            Row::Cells(cells) => Some(cells.iter().map(|cell| cell.said()).collect()),
+            Row::Rule(_) => None,
+        });
+        rows.skip(1).collect()
+    }
+
     fn cells(&self) -> impl Iterator<Item = &Cell> {
         self.lines.iter().flat_map(|row| match row {
             Row::Cells(cells) => cells.as_slice(),
@@ -134,8 +143,16 @@ impl Row {
 
 impl Cell {
     fn text(&self) -> String {
+        self.words(Line::text)
+    }
+
+    fn said(&self) -> String {
+        self.words(Line::said)
+    }
+
+    fn words(&self, of: impl Fn(&Line) -> String) -> String {
         let words = self.0.iter().filter_map(|part| match part {
-            Part::Words(words) => Some(words.text()).filter(|words| !words.is_empty()),
+            Part::Words(words) => Some(of(words)).filter(|words| !words.is_empty()),
             Part::Rows(_) => None,
         });
         words.collect::<Vec<_>>().join(" ")

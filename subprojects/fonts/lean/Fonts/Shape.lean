@@ -18,12 +18,12 @@ deriving DecidableEq, Inhabited, Repr
 
 namespace Tag
 
-/-- The tag of up to four characters, filled with spaces (`otff#data-types:2`). -/
+/-- The tag of up to four characters, filled with spaces (`otff#data-types/33`). -/
 def of (s : String) : Tag :=
   ⟨((s.toList.map Char.toNat ++ [0x20, 0x20, 0x20, 0x20]).take 4).foldl (fun n c => n * 0x100 + c % 0x100) 0⟩
 
 /-- Whether four bytes are a tag: each is from 0x20 to 0x7E, the first is no space, and after a space there are only spaces
-(`otff#data-types:1,2,3`). Any four bytes are read as one, and what is none names nothing that the standard has. -/
+(`otff#data-types/28,33,34`). Any four bytes are read as one, and what is none names nothing that the standard has. -/
 def isValid (t : Tag) : Bool :=
   let bytes := [0x1000000, 0x10000, 0x100, 1].map fun d => t.code / d % 0x100
   bytes.all (fun b => 0x20 ≤ b ∧ b ≤ 0x7E) && bytes.head? != some 0x20 && (bytes.dropWhile (· ≠ 0x20)).all (· = 0x20)

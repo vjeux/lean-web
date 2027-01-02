@@ -56,9 +56,9 @@ private def required? (f : Font) : Read (Option (Nat × List Nat)) := do
 
 /-- What the pages about features ask of a font. -/
 def ofFeatures : List Rule := [
-  .about variants? "features_ae#tag-cv01--cv99:4" (fun _ all => return all.all fun (own, forms) => forms.all (own.numNamedParameters ≤ ·)) .should,
+  .about variants? "features_ae#tag-cv01--cv99/35" (fun _ all => return all.all fun (own, forms) => forms.all (own.numNamedParameters ≤ ·)) .should,
   -- without names nothing is said of the first one
-  .about variants? "features_ae#tag-cv01--cv99:6" (fun _ all => return all.all fun (own, _) => own.numNamedParameters = 0 || own.firstParamUiLabelNameId + own.numNamedParameters - 1 ≤ 32767) .should,
-  .about required? "features_pt#tag-rvrn:2" (fun _ (first, own) => return own.contains first) .should]
+  .about variants? "features_ae#tag-cv01--cv99/39" (fun _ all => return all.all fun (own, _) => own.numNamedParameters = 0 || own.firstParamUiLabelNameId + own.numNamedParameters - 1 ≤ 32767) .should,
+  .about required? "features_pt#tag-rvrn/21" (fun _ (first, own) => return own.contains first) .should]
 
 end Fonts.Rules

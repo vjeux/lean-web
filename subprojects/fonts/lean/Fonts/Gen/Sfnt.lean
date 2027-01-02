@@ -17,7 +17,7 @@ record TableRecord in "otff" "TableRecord" where
   length : uint32
 
 /-- The table directory (`otff#table-directory`). The three fields that help a binary search are not used, as is recommended
-(`otff#table-directory:4`): `searchFields` has them from the number of tables. -/
+(`otff#table-directory/20`): `searchFields` has them from the number of tables. -/
 record TableDirectory in "otff" "TableDirectory" where
   sfntVersion : uint32
   numTables : uint16

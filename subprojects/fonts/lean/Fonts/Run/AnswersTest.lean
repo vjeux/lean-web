@@ -47,12 +47,12 @@ def glyphs_of_a_font : Bool :=
 
 #guard glyphs_of_a_font
 
-/-- spec 064 FR1: which glyphs are one by `MERG`, and that without it all of them are (`merg#:5`). -/
+/-- spec 064 FR1: which glyphs are one by `MERG`, and that without it all of them are (`merg#/12`). -/
 def merged_glyphs : Bool :=
   let entries := FileTest.words [0, 2, 10, 1, 14] ++ [0, 1, 0, 0] ++ FileTest.words [16, 2, 1, 1, 1, 1]
   answered (file (plain ++ [("MERG", entries)])) mergedOf [("merged", ints [0, 1, 1])] == "{\"groups\":[[2,true,1],[1,false,1]]}" &&
   answered (file plain) mergedOf [("merged", ints [0, 1, 1])] == "{\"groups\":[[3,true,0]]}" && answered (file plain) mergedOf [("merged", .arr [])] == "{\"groups\":[]}" &&
-  -- a table whose glyphs are out of order is ignored (`merg#table-formats:3`)
+  -- a table whose glyphs are out of order is ignored (`merg#table-formats/17`)
   let ranges (own : List Int) := file (plain ++ [("MERG", FileTest.words [0, 2, 10, 1, 14] ++ [0, 0, 0, 0] ++ FileTest.words [16, 2, 2] ++ FileTest.words own)])
   answered (ranges [1, 1, 1, 2, 2, 1]) mergedOf [("merged", ints [1, 2])] == "{\"groups\":[[1,false,1],[1,false,1]]}" && answered (ranges [2, 2, 1, 1, 1, 1]) mergedOf [("merged", ints [1, 2])] == "{\"groups\":[[2,true,0]]}"
 
@@ -62,7 +62,7 @@ def merged_glyphs : Bool :=
 def rules_of_a_font : Bool :=
   let data := file (plain.without "hmtx")
   (Font.ofFile data).toOption.map (fun f => String.ofList (rulesOf data 0 f).print) ==
-    some "{\"directory\":[\"searchFields\",\"sorted\",\"checksums\",\"wholeChecksum\"],\"missing\":[\"hmtx\"],\"must\":[\"hmtx#:2\"],\"should\":[],\"unreadable\":[[\"hmtx#:5\",\"no table hmtx\"],[\"os2#xavgcharwidth\",\"no table hmtx\"]]}"
+    some "{\"directory\":[\"searchFields\",\"sorted\",\"checksums\",\"wholeChecksum\"],\"missing\":[\"hmtx\"],\"must\":[\"hmtx#/16\"],\"should\":[],\"unreadable\":[[\"hmtx#/37\",\"no table hmtx\"],[\"os2#xavgcharwidth\",\"no table hmtx\"]]}"
 
 #guard rules_of_a_font
 

@@ -160,7 +160,7 @@ theorem formats_that_are_refused :
     (∀ type ∈ [0, 10], withFormat (Gpos.LookupSubtable.read type ·) 1 = some (.broken "an unknown lookupType of LookupSubtable")) := by
   decide +kernel
 
-/-- spec 064 FR1, FR10: an offset of 0 leads nowhere (`otff#data-types:4`). So nothing is there, and where the standard needs a table that
+/-- spec 064 FR1, FR10: an offset of 0 leads nowhere (`otff#data-types/45`). So nothing is there, and where the standard needs a table that
 is a fault. -/
 theorem null_offsets :
     let pos (offset : Int) := do

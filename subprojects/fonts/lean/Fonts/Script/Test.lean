@@ -93,8 +93,8 @@ def becomes (script tag : String) (characters : List Nat) (more : Nat) (rules : 
 
 /-! ## Features of single glyphs -/
 
-/-- spec 064 FR6: `init`, `medi`, `fina` and `isol` are for letters by how their characters join (`features_fj#tag-init:2`,
-`features_fj#tag-fina:2`, `features_fj#tag-isol:2`, `features_ko#tag-medi:2`), and Latin letters never do. In Arabic each letter has the one of
+/-- spec 064 FR6: `init`, `medi`, `fina` and `isol` are for letters by how their characters join (`features_fj#tag-init/15`,
+`features_fj#tag-fina/15`, `features_fj#tag-isol/19`, `features_ko#tag-medi/12`), and Latin letters never do. In Arabic each letter has the one of
 its place. -/
 def forms_only_where_letters_join : Bool :=
   let forms (a b : Nat) : List Rule := ["isol", "init", "medi", "fina"].zipIdx.map fun (tag, k) => ⟨tag, [a], [b + k]⟩
@@ -136,7 +136,7 @@ def odia : List Nat := [0x0B15, 0x0B30, 0x0B4D, 0x0B3F, 0x0B41, 0x0B3E]
 def devanagari : List Nat := [0x0915, 0x0930, 0x094D, 0x093F, 0x091F, 0x092F, 0x200D, 0x25CC, 0x2D, 0x20]
 
 /-- spec 064 FR6: a reph after the main consonant passes over the signs that have its own place, and goes before those that come after it, or
-before a consonant that didn't become one glyph with the main one (`script-oriya#reorder-characters:4,6`). -/
+before a consonant that didn't become one glyph with the main one (`script-oriya#reorder-characters/28,30`). -/
 def a_reph_behind_signs : Bool :=
   let reph : Rule := ⟨"rphf", [2, 3], [7]⟩
   let of (rules : List Rule) := becomes "Orya" "ory2" odia 3 rules
@@ -161,7 +161,7 @@ def half_forms : Bool :=
   of [below] [0x091F, 0x094D, 0x0930, 0x094D, 0x092F] = some [5, 13, 3, 6] && of [below] [0x091F, 0x094D, 0x0930] = some [5, 13]
 
 /-- spec 064 FR6: a virama behind a sign belongs to the consonant (`script-devanagari#reorder-characters`), and the sign I still goes before
-it. A sign of the Vedas has no circle behind a letter (`script-devanagari#indic-clusters-are-subject-to-the-following-constraints:1`). A dash is
+it. A sign of the Vedas has no circle behind a letter (`script-devanagari#indic-clusters-are-subject-to-the-following-constraints/8`). A dash is
 no consonant that a half form could join, but one can carry a sign. -/
 def signs_and_dashes : Bool :=
   let more := [0x0953, 0x1CE2, 0x1CED]
@@ -195,7 +195,7 @@ def syllables_of_hangul : Bool :=
   of (jamo ++ [0x20]) [0x1112, 0x119E, 0x11AB] = some [6, 9, 8]
 
 /-- spec 064 FR6: an Alaph in the middle of a word has `med2` behind a letter that joins it only, and at the end `fin3` behind a Dalath and
-`fin2` behind a Waw (`features_ko#tag-med2:1`, `features_fj#tag-fin2:1`, `features_fj#tag-fin3:1`). -/
+`fin2` behind a Waw (`features_ko#tag-med2/8`, `features_fj#tag-fin2/8`, `features_fj#tag-fin3/8`). -/
 def forms_of_alaph : Bool :=
   let rules : List Rule := ["med2", "fin2", "fin3", "fina", "isol"].zipIdx.map fun (tag, k) => ⟨tag, [1], [6 + k]⟩
   let of (text : List Nat) := becomes "Syrc" "syrc" [0x0710, 0x0712, 0x0715, 0x0718, 0x20] 5 rules text { direction := .leftToRight }
@@ -203,8 +203,8 @@ def forms_of_alaph : Bool :=
   of [0x0715, 0x0710] = some [3, 8] && of [0x0718, 0x0710] = some [4, 7] && of [0x0712, 0x0710] = some [2, 9]
 
 /-- spec 064 FR6: a mark on a space needs `U+200D` between them to stand alone in Arabic and Thai, and else it has a circle
-(`script-arabic#handling-invalid-combining-marks:1`, `script-thai#invalid-combining-marks:1`). In Khmer a space is enough
-(`script-khmer#invalid-combining-marks:1`). -/
+(`script-arabic#handling-invalid-combining-marks/3`, `script-thai#invalid-combining-marks/3`). In Khmer a space is enough
+(`script-khmer#invalid-combining-marks/3`). -/
 def marks_on_a_space : Bool :=
   let of (script tag : String) (mark : Nat) (text : List Nat) :=
     becomes script tag [0x20, mark, 0x25CC, 0x200D] 0 [] text { direction := .leftToRight, removesInvisible := true }
@@ -217,7 +217,7 @@ def marks_on_a_space : Bool :=
 #guard marks_on_a_space
 
 /-- spec 064 FR6: a sign without a base stands on a dotted circle, and in a font without one on the glyph for missing characters
-(`script-devanagari#invalid-combining-marks:1`, `script-use#handling-invalid-combining-marks:2`, `script-thai#invalid-combining-marks:3`). -/
+(`script-devanagari#invalid-combining-marks/7`, `script-use#handling-invalid-combining-marks/4`, `script-thai#invalid-combining-marks/8`). -/
 def signs_without_a_circle : Bool :=
   let of (script tag : String) (letter sign : Nat) := becomes script tag [letter, sign] 0 [] [sign] { direction := .leftToRight } = some [0, 2] &&
     becomes script tag [letter, sign, 0x25CC] 0 [] [sign] { direction := .leftToRight } = some [3, 2]
@@ -232,8 +232,8 @@ def signs_without_a_circle : Bool :=
 #guard signs_without_a_circle
 
 /-- spec 064 FR6: a syllable of Khmer has one vowel sign, and a second one begins a cluster on a circle (`script-khmer#invalid-combining-marks`,
-`script-khmer#canonical-ordering:1`). `U+200C` before a register shifter keeps it above the base, as the third example of
-`script-khmer#regshift-case` has it. Behind a Ro that goes to the left a vowel below has `cfar` (`features_ae#tag-cfar:3`). -/
+`script-khmer#canonical-ordering/1`). `U+200C` before a register shifter keeps it above the base, as the third example of
+`script-khmer#regshift-case` has it. Behind a Ro that goes to the left a vowel below has `cfar` (`features_ae#tag-cfar/14`). -/
 def syllables_of_khmer : Bool :=
   let own := [0x1780, 0x17C1, 0x17B6, 0x17BB, 0x17B7, 0x25CC, 0x17CA, 0x200C, 0x17D2, 0x179A]
   let of (rules : List Rule) (text : List Nat) := becomes "Khmr" "khmr" own 3 rules text { removesInvisible := true }

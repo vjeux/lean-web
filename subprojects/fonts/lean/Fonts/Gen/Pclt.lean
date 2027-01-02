@@ -5,7 +5,7 @@ import Fonts.Gen.Numbers
 # `PCLT`: a font for printers with PCL 5
 
 How the table is stored, and what its numbers mean (the page `pclt` of the OpenType specification). OpenType advises against the
-table (`pclt#:1`), and no browser reads it.
+table (`pclt#/2`), and no browser reads it.
 -/
 
 namespace Fonts.Pclt

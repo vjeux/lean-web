@@ -53,7 +53,7 @@ def Font.styleName? (f : Font) (user : List (Tag × Int)) : Read (Option StyleNa
   let linked := values.filterMap fun (k, value) => do return ((← axes[k]?).axisTag, ← Stat.linked? tables k value)
   return some { names := Stat.nameOf h axes own, family, style, familyOfFour, styleOfFour, linked }
 
-/-- A text of the table `name`, with its platform and its language: a number of that platform, and the tag that a table of version 1 has for one from 0x8000 on (`name#naming-table-version-1:2`). -/
+/-- A text of the table `name`, with its platform and its language: a number of that platform, and the tag that a table of version 1 has for one from 0x8000 on (`name#naming-table-version-1/10`). -/
 structure NameText where
   platform : Nat
   language : Nat
@@ -73,7 +73,7 @@ def charactersOf? : List Nat → Option (List Char)
     else if 0xDC00 ≤ a && a < 0xE000 then none
     else (Char.ofNat a :: ·) <$> charactersOf? (b :: rest)
 
-/-- Whether the texts of a platform and an encoding are in UTF-16: all of the Unicode platform (`name#unicode-platform-platform-id--0:1`), and all of Windows but for three encodings with code pages (`name#windows-encoding-ids:4,5`). -/
+/-- Whether the texts of a platform and an encoding are in UTF-16: all of the Unicode platform (`name#unicode-platform-platform-id--0/10`), and all of Windows but for three encodings with code pages (`name#windows-encoding-ids/5,6`). -/
 def isUtf16 (platform encoding : Nat) : Bool :=
   platform = Platform.unicode || (platform = Platform.windows && ![WindowsEncoding.PRC, WindowsEncoding.Big5, WindowsEncoding.wansung].contains encoding)
 
@@ -272,7 +272,7 @@ where
 end Bitmap
 
 /-- The image of a glyph for a size in pixels, in the font's table of plain bitmaps or in that of color ones (`isColor`). Plain ones are for the sizes that the font has them for, which are its own or come from `EBSC` (`eblc#`, `ebsc#`), and a
-glyph is drawn from its outline at any other size; color ones are scaled (`cbdt#scaling-behavior:1`). Of several strikes only those count that have the glyph. -/
+glyph is drawn from its outline at any other size; color ones are scaled (`cbdt#scaling-behavior/3`). Of several strikes only those count that have the glyph. -/
 def Font.bitmapOf? (f : Font) (isColor : Bool) (glyph ppemX ppemY : Nat) (isVertical : Bool := false) : Read (Option Pixels) := do
   let some data ← f.table? (.of (if isColor then "CBDT" else "EBDT")) | return none
   let some place ← f.table? (.of (if isColor then "CBLC" else "EBLC")) | return none
@@ -340,7 +340,7 @@ private def signaturesOf (h : Dsig.DsigHeader) : Read (List (List Nat)) := do
   (← list h.signatureRecords).mapM fun r => do match ← r.signatureBlockOffset.get with
     | .format1 s => return (← s.signature.toArray).toList
 
-/-- The same for a file with several fonts, whose header says where its signature is (`dsig#signatures-for-font-collection-files:5`): it is about all of the file. -/
+/-- The same for a file with several fonts, whose header says where its signature is (`dsig#signatures-for-font-collection-files/11`): it is about all of the file. -/
 def signaturesOfCollection? (file : ByteArray) : Read (Option Signatures) := do
   let b := Bytes.ofFile file
   if (← Tag.shape.read b 0) ≠ .of "ttcf" then return none

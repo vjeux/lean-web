@@ -20,11 +20,11 @@ deriving Repr, Inhabited
 
 namespace Line
 
-/-- The stops in the order of their offsets (`colr#color-lines:1,2`, `colr#color-references-colorstop-and-colorline:2,3`), and those with the
-same offset as the font has them (`colr#color-lines:5`). -/
+/-- The stops in the order of their offsets (`colr#color-lines/17,18`, `colr#color-references-colorstop-and-colorline/23,25`), and those with the
+same offset as the font has them (`colr#color-lines/27`). -/
 def sorted (l : Line) : List (Rat × Color) := l.stops.mergeSort fun a b => a.1 ≤ b.1
 
-/-- Whether the line can be drawn (`colr#color-lines:6`): one that repeats needs a length. -/
+/-- Whether the line can be drawn (`colr#color-lines/43`): one that repeats needs a length. -/
 def isWellFormed (l : Line) : Bool := match l.sorted.head?, l.sorted.getLast? with
   | some (first, _), some (last, _) => l.stops.length = 1 || first < last || !([Extend.EXTEND_REPEAT, Extend.EXTEND_REFLECT].contains l.extend_)
   | _, _ => true
@@ -47,8 +47,8 @@ def inside (extend_ : Nat) (first last t : Rat) : Rat :=
     else t
 
 /-- The color at a number. Between two stops it is between their colors. Of several stops at one offset the first counts below it, and the last
-one at it and above (`colr#color-lines:3,4`). Without stops it is clear, one stop is the color of the whole line, and an extension that is
-not known is the nearest stop (`colr#color-references-colorstop-and-colorline:4`). -/
+one at it and above (`colr#color-lines/25,26`). Without stops it is clear, one stop is the color of the whole line, and an extension that is
+not known is the nearest stop (`colr#color-references-colorstop-and-colorline/31`). -/
 def color (l : Line) (t : Rat) : Color :=
   let stops := l.sorted
   let t := match stops.head?, stops.getLast? with
@@ -65,13 +65,13 @@ end Line
 /-! ## Gradients: the number of a point, or nothing where nothing is painted -/
 
 /-- Along the line from `p₀` to `p₁`, where all points on a line in the direction of `p₂` have the same number (`colr#linear-gradients`). With
-two points that are the same, or all three on one line, there is no gradient (`colr#linear-gradients:1,2`). -/
+two points that are the same, or all three on one line, there is no gradient (`colr#linear-gradients/12,13`). -/
 def linear? (p₀ p₁ p₂ p : Point) : Option Rat :=
   let cross (a b : Point) : Rat := (a.x - p₀.x) * (b.y - p₀.y) - (a.y - p₀.y) * (b.x - p₀.x)
   let whole := cross p₁ p₂
   if whole = 0 then none else some (cross p p₂ / whole)
 
-/-- By circles from one to another (`colr#radial-gradients`, `colr#radial-gradients:1`): the greatest number whose circle goes through the point
+/-- By circles from one to another (`colr#radial-gradients`, `colr#radial-gradients/7`): the greatest number whose circle goes through the point
 and has a radius above 0. The circle of `ω` has its center and its radius on the way from the first to the second, so `ω` solves an equation of
 the second degree, `a ω² - 2 b ω + c = 0`. Two circles that are the same have `a` and `b` 0 and paint nothing; a radius can be below 0 in an instance. -/
 def radial? (c₀ : Point) (r₀ : Rat) (c₁ : Point) (r₁ : Rat) (p : Point) : Option Rat :=
@@ -92,7 +92,7 @@ def radial? (c₀ : Point) (r₀ : Rat) (c₁ : Point) (r₁ : Rat) (p : Point) 
 
 /-- By the angle around a center, against the clock from the direction of x (`colr#sweep-gradients`): 0 at the start angle and 1 at the end
 angle, whichever is larger, and only angles from 0° to before 360° are painted. Angles are in half turns. When both are the same,
-everything before them is below all stops and the rest above; a line that repeats paints nothing then (`colr#sweep-gradients:1`). -/
+everything before them is below all stops and the rest above; a line that repeats paints nothing then (`colr#sweep-gradients/18`). -/
 def sweep? (center : Point) (start stop : Rat) (extend_ : Nat) (p : Point) : Option (Except Bool Rat) :=
   let angle := angleOf (p.x - center.x) (p.y - center.y)
   if start = stop then

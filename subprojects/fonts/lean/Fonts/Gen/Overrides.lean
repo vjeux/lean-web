@@ -6,7 +6,7 @@ import Fonts.Layout.Registry
 
 What takes the place of Unicode's values for two properties, and the sequences that are no clusters
 (`script-use#overrides-to-unicode-categories`,
-`script-use#independent-vowel-iv-plus-dependent-vowel-constraints-dv:2`).
+`script-use#independent-vowel-iv-plus-dependent-vowel-constraints-dv/3`).
 -/
 
 namespace Fonts.Scripts.Use
