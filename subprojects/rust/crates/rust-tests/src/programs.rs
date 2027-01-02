@@ -26,6 +26,10 @@ pub struct Program {
     pub text: String,
     /// What lies beside it, by its names.
     pub files: Vec<(String, String)>,
+    /// The type of the crate, as `--crate-type` has it.
+    pub crate_type: String,
+    /// The crates with procedural macros that it's given, each a file of `tests/macros`.
+    pub with: Vec<String>,
 }
 
 /// A text as it stands in a line, with its escapes read: a line feed, and any other character by its number.
@@ -95,6 +99,8 @@ pub fn of_file(file: &Path) -> Result<Vec<Program>> {
             rustc: rustc.to_string(),
             rule: rule.to_string(),
             text,
+            crate_type: "lib".to_string(),
+            with: Vec::new(),
         });
     }
     Ok(all)

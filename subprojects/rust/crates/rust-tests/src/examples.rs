@@ -24,8 +24,24 @@ impl Suite for Examples {
         let library = inputs.own().join("library");
         let library = library.to_str().context("the folder of the library has no name")?;
         let mut cases = examples::cases(&inputs.own().join("../spec-data"))?;
+        let macros = inputs.own().join("macros");
         for case in &mut cases {
             case.request["library"] = json!(library);
+            // The program gets the text of each crate that it's given.
+            let given = names(&case.request, "with");
+            if !given.is_empty() {
+                let texts = given.iter().map(|name| {
+                    let file = macros.join(format!("{name}.rs"));
+                    Ok((
+                        name.clone(),
+                        json!(
+                            fs::read_to_string(&file)
+                                .with_context(|| format!("reading {}", file.display()))?
+                        ),
+                    ))
+                });
+                case.request["with"] = Value::Object(texts.collect::<Result<_>>()?);
+            }
         }
         Ok(cases)
     }
@@ -38,6 +54,12 @@ impl Suite for Examples {
             _ => Verdict::fail("no verdict"),
         }
     }
+}
+
+/// The names in a list of a request.
+fn names(request: &Value, field: &str) -> Vec<String> {
+    let all = request.get(field).and_then(Value::as_array).into_iter().flatten();
+    all.filter_map(Value::as_str).map(str::to_string).collect()
 }
 
 /// Whether several sentences forbid a program, and the answer names one of them.
@@ -89,8 +111,11 @@ impl Asks for Rustc {
             files: files
                 .map(|(name, text)| (name.clone(), text.as_str().unwrap_or_default().to_string()))
                 .collect(),
+            crate_type: request.get("crate type").and_then(Value::as_str).unwrap_or("lib").to_string(),
+            with: names(request, "with"),
         };
-        let said = rustc::asked(&program, Path::new(&self.scratch))?;
+        let macros = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/macros");
+        let said = rustc::asked(&program, Path::new(&self.scratch), &macros)?;
         Ok(Some(if said == "ok" { json!({ "verdict": "ok" }) } else { json!({ "error": said }) }))
     }
 }

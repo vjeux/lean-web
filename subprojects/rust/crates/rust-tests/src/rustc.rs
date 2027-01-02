@@ -4,7 +4,7 @@ use std::path::Path;
 use std::process::{Command, Stdio};
 use std::{env, fs, process};
 
-use anyhow::{Context as _, Result};
+use anyhow::{Context as _, Result, ensure};
 
 use crate::programs::{self, Program};
 
@@ -15,8 +15,39 @@ pub fn version() -> Result<String> {
     Ok(said.split(' ').nth(1).context("rustc says its version")?.to_string())
 }
 
+/// The crates with procedural macros that a program is given, compiled once: each is a file of `tests/macros`.
+fn compiled(name: &str, macros: &Path, folder: &Path) -> Result<String> {
+    let made = folder.join(format!("lib{name}.so"));
+    if !made.is_file() {
+        let output = Command::new("rustc")
+            .args([
+                "--crate-name",
+                name,
+                "--crate-type",
+                "proc-macro",
+                "--edition",
+                "2024",
+                "--cap-lints",
+                "allow",
+            ])
+            .arg("--out-dir")
+            .arg(folder)
+            .arg(macros.join(format!("{name}.rs")))
+            .stdin(Stdio::null())
+            .output()
+            .context("running rustc")?;
+        ensure!(
+            output.status.success(),
+            "rustc refuses {name}.rs: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+    }
+    Ok(format!("{name}={}", made.display()))
+}
+
 /// `ok`, the number of the first error that has one, or `error`. Lints say nothing here, since none is a rule of the language.
-pub fn asked(program: &Program, folder: &Path) -> Result<String> {
+pub fn asked(program: &Program, folder: &Path, macros: &Path) -> Result<String> {
+    let given = program.with.iter().map(|name| compiled(name, macros, folder)).collect::<Result<Vec<_>>>()?;
     let folder = folder.join(program.id.replace('/', "-"));
     fs::create_dir_all(&folder)?;
     let file = folder.join("x.rs");
@@ -30,7 +61,8 @@ pub fn asked(program: &Program, folder: &Path) -> Result<String> {
     let name: &[&str] = if program.text.contains("crate_name") { &[] } else { &["--crate-name", "x"] };
     let output = Command::new("rustc")
         .args(name)
-        .args(["--crate-type", "lib", "--emit", "metadata", "--cap-lints", "allow"])
+        .args(["--crate-type", &program.crate_type, "--emit", "metadata", "--cap-lints", "allow"])
+        .args(given.iter().flat_map(|one| ["--extern", one]))
         .args(["--edition", &program.edition, "-o"])
         .arg(file.with_extension("rmeta"))
         .arg(&file)
@@ -53,7 +85,8 @@ pub fn check(folder: &Path) -> Result<bool> {
     all.extend(programs::of_file(&folder.with_file_name("beside-the-library.txt"))?);
     let scratch = env::temp_dir().join(format!("rust-tests-{}", process::id()));
     fs::create_dir_all(&scratch)?;
-    let answers = processors::in_parallel(&all, |program| asked(program, &scratch));
+    let macros = folder.with_file_name("macros");
+    let answers = processors::in_parallel(&all, |program| asked(program, &scratch, &macros));
     fs::remove_dir_all(&scratch)?;
     let mut wrong = Vec::new();
     for (program, said) in all.iter().zip(answers) {
