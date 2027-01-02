@@ -61,4 +61,22 @@ def rounding_of_rfc9651 : Bool :=
 
 #guard rounding_of_rfc9651
 
+/-- spec 069 FR1, FR5: both sides of each limit that the suite of the HTTP working group looks at and the tests above do not. An Integer has 15 digits at most, and a Decimal 12 before its point
+(RFC 9651, 4.2.4). A Byte Sequence has as many signs `=` as it needs, or fewer (RFC 9651, 4.2.7; RFC 4648, 3.3). A String has the characters from 0x20 to 0x7E (RFC 9651, 3.3.3), and a Token
+begins with a letter or `*`, also when it is written (RFC 9651, 4.1.7). -/
+def limits_of_rfc9651 : Bool :=
+  let item := again .item
+  let written (own : Bare) : Bool := ((write (.item { bare := own })).bind (·)).isSome
+  -- What is read by itself: one that is too long could not be written either.
+  let reads (own : String) : Bool := (read .item own.toUTF8).isSome
+  item "123456789012345" == some "123456789012345" && !reads "1234567890123456" && !reads "0000000000000001" && item "-999999999999999" == some "-999999999999999" &&
+    item "123456789012.5" == some "123456789012.5" && !reads "1234567890123.5" && !reads "0000000000001.5" && item "1.123" == some "1.123" && !reads "1.1234" &&
+  item ":aGk=:" == some ":aGk=:" && item ":aGk:" == some ":aGk=:" && item ":aGk==:" == none && item ":aGkh:" == some ":aGkh:" && item ":aGkh=:" == none && item ":aA==:" == some ":aA==:" &&
+    item ":aA=:" == some ":aA==:" && item ":aA===:" == none &&
+  item "\" ~\"" == some "\" ~\"" && item "\"\x7f\"" == none && item "\"\x1f\"" == none &&
+    written (.string " ~") && !written (.string "\x7f") && !written (.string "\x1f") && !written (.string "é") &&
+  written (.token "a1") && written (.token "*1:/") && !written (.token "1a") && !written (.token ":a") && !written (.token "") && !written (.token "a b")
+
+#guard limits_of_rfc9651
+
 end Net.Test.StructuredFields

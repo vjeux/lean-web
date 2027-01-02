@@ -12,7 +12,8 @@ these; `value` has its bytes unless something else is said, and an answer of `nu
 
 - `structured` reads a field of RFC 9651 with its `kind` (`list`, `dictionary` or `item`) from `lines`, and writes it again;
   `members` has names of members or places in the value whose values are wanted, and `type` is the one that an item has to have:
-  `integer`, `decimal`, `string`, `token`, `bytes`, `boolean`, `date` or `display`.
+  `integer`, `decimal`, `string`, `token`, `bytes`, `boolean`, `date` or `display`. `structuredWrite` writes a `value` of a `kind`, said in the same way: a decimal is
+  a number of thousandths, or of the parts `of` another number.
 - `date` reads a date of RFC 9110, seen at `now`, and `isLenient` like a browser; `writeDate` writes one.
 - `mediaType`, `accept` (with `types`, whose weights are wanted), `weights` (with `names`), `languages`, `coding` (which of
   `codings` is best), `challenges`, `credentials`, `entityTag` (with another one, `other`), `ranges` (of a content that has
@@ -88,6 +89,47 @@ def structured (r : Json) : Answer := do
       | _ => []
     return .obj ([("value", ofValue own), ("written", written)] ++ if wanted.isEmpty then [] else [("members", .arr members)])
 
+open Structured in
+/-- A value as `ofBare` says it. A decimal is this many thousandths, or this many parts `of` another number. -/
+def toBare : Json → Option Bare
+  | .num n => some (.integer n)
+  | .str own => some (.string own)
+  | .bool own => some (.boolean own)
+  | own => do
+    if let some n := own.field? "decimal" then
+      return .decimal (mkRat (← n.int?) (← ((own.field? "of").getD (.num 1000)).nat?))
+    if let some text := own.field? "token" then return .token (← text.str?)
+    if let some digits := own.field? "bytes" then return .bytes (← digits.hex?)
+    if let some n := own.field? "date" then return .date (← n.int?)
+    .display <$> (← own.field? "display").str?
+
+open Structured in
+def toMap {α : Type} (one : Json → Option α) (own : Json) : Option (Map α) := do
+  (← own.arr?).mapM fun | .arr [.str key, value] => do return (key, ← one value) | _ => none
+
+open Structured in
+def toItem : Json → Option Item
+  | .arr [bare, parameters] => do return { bare := ← toBare bare, parameters := ← toMap toBare parameters }
+  | _ => none
+
+open Structured in
+def toMember : Json → Option Member
+  | .arr [.arr items, parameters] => do return .inner (← items.mapM toItem) (← toMap toBare parameters)
+  | own => .item <$> toItem own
+
+open Structured in
+def toValue (kind : Kind) (own : Json) : Option Value :=
+  match kind with
+  | .list => do return .list (← (← own.arr?).mapM toMember)
+  | .dictionary => .dictionary <$> toMap toMember own
+  | .item => .item <$> toItem own
+
+def structuredWrite (r : Json) : Answer := do
+  let kind ← oneOf [("list", Structured.Kind.list), ("dictionary", .dictionary), ("item", .item)] r "kind"
+  return match Structured.write (← r.get "value" (toValue kind)) with
+    | some own => .ofBytes (own.getD .empty)
+    | none => .null
+
 /-! ## Fields with a grammar of their own -/
 
 def mediaTypeOf (own : MediaType) : Json :=
@@ -140,6 +182,7 @@ def priority (r : Json) : Answer := do
 /-- What a field says, by its name in `ask`. -/
 def readings : List (String × (Json → Answer)) := [
   ("structured", structured),
+  ("structuredWrite", structuredWrite),
   ("date", fun r => do
     return ofOption .num (readDate (← time r "now") (← bytes r "value") (← flag r "isLenient"))),
   ("writeDate", fun r => return .ofBytes (writeDate (← time r "value"))),

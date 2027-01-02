@@ -2334,6 +2334,17 @@ commit = "8a1406e7d14bfcb6c046021f13cc15cfb162726d"
 hash = "sha256:2cd2f389ec863e57b00631c441aeb5ff89fb5d05de3ee175c412cfa32161afed"
 license = "MIT (LICENSE)"
 
+[structured-field-tests]
+title = "The HTTP working group's cases for structured fields (RFC 9651)"
+used-by = ["conformance net/structured-fields"]
+latest = { head = "https://github.com/httpwg/structured-field-tests" }
+
+[structured-field-tests.versions.2026-11-30]
+git = "https://github.com/httpwg/structured-field-tests"
+commit = "d2631437ac370a3a231be9f1d71aa8bfbf91a007"
+hash = "sha256:394572ea253ff08950fe99e112f65beececefba8c7ed1ace0ea816328a12fdd9"
+license = "BSD-3-Clause, the IETF Trust's (LICENSE.md)"
+
 [autobahn-testsuite]
 title = "The Autobahn test suite for WebSocket: its cases with compressed messages, 12.* and 13.*, and the texts that these send"
 used-by = ["conformance compression/messages"]

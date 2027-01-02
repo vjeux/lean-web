@@ -11,6 +11,10 @@ publish.workspace = true
 runner = "lean-web-net"
 inputs = ["hpack-test-case"]
 
+[package.metadata.suites.structured-fields]
+runner = "lean-web-net"
+inputs = ["structured-field-tests"]
+
 [package.metadata.suites.profiles]
 runner = "lean-web-net"
 inputs = ["node"]

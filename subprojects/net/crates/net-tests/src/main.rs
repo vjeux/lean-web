@@ -9,8 +9,8 @@
 //! - `quic` is that of QUIC: its client and its server here, each with the other end that Node has from OpenSSL;
 //! - `chromium`, `firefox` and `webkit` have each of these browsers ask a server here that does something strange, beside the client here with its profile.
 //!
-//! `net-tests <suite> …` runs a suite, as `cargo xtask conformance net/<suite>` calls it: `profiles` has the cases of `tests/profiles/` about HTTP, and `hpack` those
-//! of http2jp/hpack-test-case. `net-tests given --input
+//! `net-tests <suite> …` runs a suite, as `cargo xtask conformance net/<suite>` calls it: `profiles` has the cases of `tests/profiles/` about HTTP, `hpack` those
+//! of http2jp/hpack-test-case, and `structured-fields` those of httpwg/structured-field-tests. `net-tests given --input
 //! node=<directory> <text> <line>` says what Node gives for such a line.
 
 mod compare;
@@ -24,6 +24,7 @@ mod profiles;
 mod quic;
 mod random;
 mod sides;
+mod structured;
 
 use std::process::ExitCode;
 
@@ -61,7 +62,7 @@ fn main() -> ExitCode {
     } else if arguments.next_if(|first| first == "given").is_some() {
         given(arguments.collect())
     } else {
-        return conformance::main(&[&hpack::Hpack, &profiles::Profiles::default()]);
+        return conformance::main(&[&hpack::Hpack, &profiles::Profiles::default(), &structured::Structured]);
     };
     match done {
         Ok(true) => ExitCode::SUCCESS,
