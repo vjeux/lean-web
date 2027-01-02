@@ -1,4 +1,4 @@
-//! The rules on the files of the repository (spec 002 FR2, spec 003 FR5, FR8, FR13, FR14).
+//! The rules on the files of the repository (spec 002 FR2, spec 003 FR1, FR5, FR8, FR13, FR14).
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -290,6 +290,17 @@ fn check(tree: &Tree) -> Vec<Finding> {
             ));
         }
     }
+    // Of two such files git can write only one to the disks of macOS and Windows, and what needs the other one doesn't build there.
+    let mut names = BTreeMap::new();
+    for path in tree.files.keys().chain(&tree.binary) {
+        if let Some(other) = names.insert(path.to_lowercase(), path) {
+            findings.push(Finding::new(
+                path,
+                0,
+                format!("has the name of {other} but for upper and lower case, so on macOS and Windows both are one file (spec 003 FR1)"),
+            ));
+        }
+    }
     for (manifest, _) in tree.under("", "Cargo.toml") {
         let directory = manifest.strip_suffix("Cargo.toml").unwrap_or_default();
         for (path, text) in
@@ -394,6 +405,15 @@ mod tests {
             check(&Tree::of(&[("a.md", &ours), ("b.md", &theirs), ("c.md", "a\n=======\n<<<<<<<< b\n")]));
         let places: Vec<_> = found.iter().map(|own| (own.path.as_str(), own.line)).collect();
         assert_eq!(places, [("a.md", 2), ("b.md", 2)]);
+    }
+
+    /// spec 003 FR1: a clone has every file, also where a disk doesn't tell upper from lower case.
+    #[test]
+    fn names_differ_in_more_than_their_case() {
+        let mut tree =
+            Tree::of(&[("lean/A/ZipKey.lean", ""), ("lean/A/Zipkey.lean", ""), ("lean/B/Zipkey.lean", "")]);
+        tree.binary.push("lean/b/zipkey.lean".to_string());
+        assert_eq!(found(check(&tree)), ["lean/A/Zipkey.lean", "lean/b/zipkey.lean"]);
     }
 
     /// spec 002 FR2: shell and Python scripts are refused, by name and by their first line, and so is JavaScript that is no test and that no Rust program beside it

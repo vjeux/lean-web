@@ -16,8 +16,8 @@ use crate::annex;
 use crate::before::FOLLOWING;
 use crate::calls::{self, Name};
 use crate::code::{
-    Code, Definitions, Module, apply, atom, boolean, define, definition, mentions, module, module_of, name,
-    table,
+    Code, Definitions, Module, apply, atom, beside, boolean, define, definition, mentions, module, module_of,
+    name, table,
 };
 use crate::columns::{self, Rows};
 use crate::constants::Constants;
@@ -737,11 +737,11 @@ fn modules(target: &Target, book: &Phrasebook, parts: &[&Transcribed], with: Wit
     let mut out = Modules::new();
     let mut tables = Tables { as_blocks: with.as_blocks.to_vec(), named, ..Tables::default() };
     let mut add = |directory: &str, id: &str, import: &str, doc: String, definitions: Definitions| {
-        let name = module_of(id);
+        let path = beside(out.keys(), format!("{directory}/{}", module_of(id)));
         let module = Module { imports: vec![import.to_string()], doc, definitions, ..Module::default() };
-        let is_new = out.insert(format!("{directory}/{name}"), module).is_none();
-        ensure!(is_new, "two parts have one module, {directory}/{name}");
-        Ok(format!("{}.{directory}.{name}", target.namespace))
+        let is_new = out.insert(path.clone(), module).is_none();
+        ensure!(is_new, "two parts have one module, {path}");
+        Ok(format!("{}.{}", target.namespace, path.replace('/', ".")))
     };
     let mut grammars = Vec::new();
     let mut clauses = Vec::new();
