@@ -447,6 +447,7 @@ subsystem = "<row>"                    # only of a crate in crates/: whose it is
 runner = "<Lean executable>"
 inputs = ["<input>", …]                # each says so in its used-by; none without this
 landing = ["<slice>", …]               # what a landing runs; everything without this, and nothing with []
+examples = ["<text>", …]               # only of a crate in crates/: the texts of spec-data/ whose examples.txt it runs (spec 006 FR17); a sub-project's suite `examples` has those of all its texts
 about = ["<module>", …]                # a landing that changes none of these, nothing below them, no file of its crate, its inputs and its expectations leaves it to the cycle; without this it runs whenever a change reaches its executable or what its crate rests on
 seconds = 60                           # the most time for a case, and the most memory of the program:
 megabytes = 2048                       #   these are the values without the two

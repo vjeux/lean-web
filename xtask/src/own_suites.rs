@@ -108,6 +108,12 @@ pub fn check(tree: &Tree, versions: &Versions) -> Result<Vec<Finding>> {
                 format!("{name}: `about` names {own}, and no module is called so or stands below it");
             Finding::new(&format!("{directory}Cargo.toml"), 0, message)
         }));
+        // And so would the name of a text whose examples nobody would ask for.
+        let has_text = |text: &&String| tree.under(&format!("spec-data/{text}/"), "").next().is_some();
+        findings.extend(entry.examples.iter().filter(|text| !has_text(text)).map(|text| {
+            let message = format!("{name}: `examples` names {text}, and spec-data/ has no such text");
+            Finding::new(&format!("{directory}Cargo.toml"), 0, message)
+        }));
         findings.extend(check_named(
             tree,
             versions,
@@ -173,10 +179,10 @@ pub fn of_plan(
     for suite in all(tree)? {
         let tests = suite.files();
         // The examples of its texts are the cases of one suite.
-        let examples = format!("{}spec-data/", suite.folder);
+        let examples = suite.texts();
         let is_example = |path: &String| {
-            path.strip_prefix(&examples)
-                .is_some_and(|inside| inside.ends_with(&format!("/{}", examples::FILE)))
+            let is_one = |inside: &str| inside.ends_with(&format!("/{}", examples::FILE));
+            examples.iter().any(|folder| path.strip_prefix(folder).is_some_and(is_one))
         };
         let root = root(tree, &suite.entry.runner)?;
         // That what starts every suite, and what its crate rests on, still work is shown by those that are about everything.
@@ -188,7 +194,7 @@ pub fn of_plan(
             || is_started_otherwise && suite.entry.about.is_none()
             || changed.commands.contains(&format!("conformance {}", suite.name))
             || changed.files.iter().any(|path| tests.iter().any(|tests| path.starts_with(tests)))
-            || suite.name.ends_with(OF_EXAMPLES) && changed.files.iter().any(is_example)
+            || changed.files.iter().any(is_example)
         {
             found.push(suite);
         }
@@ -259,6 +265,15 @@ impl OwnSuite {
         match self.folder.is_empty() {
             false => vec![format!("{}tests/", self.folder)],
             true => vec![self.expectations(), format!("tests/{}/", self.name)],
+        }
+    }
+
+    /// The folders of the texts whose examples it runs: a sub-project's suite for them has those of all its texts, and one of the main project those that its crate names.
+    fn texts(&self) -> Vec<String> {
+        let of_all = format!("{}spec-data/", self.folder);
+        match self.name.ends_with(OF_EXAMPLES) {
+            true => vec![of_all],
+            false => self.entry.examples.iter().map(|text| format!("{of_all}{text}/")).collect(),
         }
     }
 
@@ -334,9 +349,7 @@ impl OwnSuite {
         own.reads.insert(format!("{}Cargo.toml", self.directory));
         own.reads.extend(self.files());
         own.reads.extend(self.entry.reads.iter().cloned());
-        if self.name.ends_with(OF_EXAMPLES) {
-            own.reads.insert(format!("{}spec-data/", self.folder));
-        }
+        own.reads.extend(self.texts());
         for input in &self.entry.inputs {
             own.inputs.push(set.directory(input)?);
             own.inputs.extend(set.others_of_profiles(input)?);
@@ -370,7 +383,9 @@ impl OwnSuite {
     /// Run slices of it, or all of it. What it reads is there, and its executable is built.
     pub fn run(&self, repo: &Repo, set: &str, settings: Settings) -> Result<Summary> {
         let asked = match settings.last {
-            false => of_texts::to_be_asked(repo, &self.folder, &self.name, &settings.log)?,
+            false => {
+                of_texts::to_be_asked(repo, &self.folder, &self.name, &self.entry.examples, &settings.log)?
+            }
             true => Vec::new(),
         };
         self.is_built(repo)?;
@@ -499,8 +514,7 @@ impl OwnSuite {
     fn number(&self, repo: &Repo, tree: &Tree, set: VersionSet<'_>) -> Result<Option<String>> {
         let mut parts = vec![("crate".to_string(), reach::number_of(tree, &self.package)?)];
         parts.push(("suite".to_string(), format!("{} {} {:?}", self.name, set.name, self.entry)));
-        if self.name.ends_with(OF_EXAMPLES) {
-            let folder = format!("{}spec-data/", self.folder);
+        for folder in self.texts() {
             let all = tree.under(&folder, examples::FILE);
             parts.extend(all.map(|(path, text)| (path.to_string(), text.to_string())));
         }
@@ -527,6 +541,7 @@ impl OwnSuite {
         command.args([suite, "--name", &self.name, "--set", set.name]);
         command.arg("--expectations").arg(repo.path(self.expectations().trim_end_matches('/')));
         command.arg("--own").arg(repo.path(format!("{}tests", self.folder)));
+        command.args(self.entry.examples.iter().flat_map(|text| ["--text", text]));
         command.args(self.given(set)?);
         Ok(command)
     }
@@ -771,6 +786,24 @@ pub mod tests {
         assert_eq!(runs("subprojects/crypto/spec-data/fips197/2023-05/examples.txt"), "crypto/examples");
         assert_eq!(runs("subprojects/crypto/spec-data/fips197/2023-05/marks.txt"), "");
         assert_eq!(runs("subprojects/net/spec-data/rfc1/1/examples.txt"), "");
+        // In the main project, whose texts belong to many, a suite names those whose examples it has.
+        let manifest = "[package]\nname = \"b\"\n[package.metadata.suites.cldr]\nrunner = \"lean-web-crypto\"\nsubsystem = \"Intl\"\nexamples = [\"uts35\", \"zic\"]\n";
+        let tree = Tree::of(&[
+            ("crates/b/Cargo.toml", manifest),
+            ("spec-data/uts35/49/marks.txt", ""),
+            ("lakefile.toml", LAKEFILE),
+        ]);
+        let runs = |path: &str| {
+            let found = of_plan(&tree, &file(path), Some(&BTreeSet::new()), &BTreeSet::new()).unwrap();
+            found.into_iter().map(|suite| suite.name).collect::<Vec<_>>().join(" ")
+        };
+        assert_eq!(runs("spec-data/uts35/49/examples.txt"), "cldr");
+        assert_eq!(runs("spec-data/uts35/49/marks.txt"), "");
+        assert_eq!(runs("spec-data/rfc1/1/examples.txt"), "");
+        let versions =
+            Versions::parse(std::path::Path::new("/"), EXTERNAL, "[latest]\ncavp = \"1\"\n").unwrap();
+        let found: Vec<String> = check(&tree, &versions).unwrap().into_iter().map(|f| f.message).collect();
+        assert_eq!(found, ["cldr: `examples` names zic, and spec-data/ has no such text"]);
     }
 
     /// spec 003 FR7, spec 002 FR13: a suite goes without an input that is not fetched and may be gone, and says so. One

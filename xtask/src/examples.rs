@@ -591,16 +591,26 @@ pub struct ToBeAsked {
     new: Vec<(One, Option<String>)>,
 }
 
-/// The files with the examples of a suite, as they are here. Nobody may ask the program for what no commit has: whoever has seen the answer writes that down. `log` is where the last run stands, for what has been asked here before, by a
-/// program from before first runs were written down, wasn't asked the first time now.
-pub fn to_be_asked(repo: &Repo, folder: &str, suite: &str, log: &Path) -> Result<Vec<ToBeAsked>> {
-    let pattern = match suite.rsplit('/').next() {
-        Some("examples") => format!("{folder}spec-data/*/*/{FILE}"),
-        Some("programs") => format!("{folder}{ROWS}*.txt"),
-        _ => return Ok(Vec::new()),
+/// The files with the examples of a suite, as they are here: all of a sub-project's texts, or those of the `texts` that one of the main project names. Nobody may ask the program for what no commit has:
+/// whoever has seen the answer writes that down. `log` is where the last run stands, for what has been asked here before, by a program from before first runs were written down, wasn't asked the first time now.
+pub fn to_be_asked(
+    repo: &Repo,
+    folder: &str,
+    suite: &str,
+    texts: &[String],
+    log: &Path,
+) -> Result<Vec<ToBeAsked>> {
+    let patterns = match suite.rsplit('/').next() {
+        Some("examples") => vec![format!("{folder}spec-data/*/*/{FILE}")],
+        Some("programs") => vec![format!("{folder}{ROWS}*.txt")],
+        _ => texts.iter().map(|text| format!("{folder}spec-data/{text}/*/{FILE}")).collect(),
     };
-    let git = |args: &[&str]| repo::output(repo.command("git").args(args));
-    let listed = git(&["ls-files", "--cached", "--others", "--exclude-standard", "--", &pattern])?;
+    if patterns.is_empty() {
+        return Ok(Vec::new());
+    }
+    let mut list = repo.command("git");
+    list.args(["ls-files", "--cached", "--others", "--exclude-standard", "--"]).args(&patterns);
+    let listed = repo::output(&mut list)?;
     let base = repo.merge_base()?;
     let brought = brought(repo, &base)?;
     let last = std::fs::read_to_string(log).ok().and_then(|text| Log::read(&text).ok());
@@ -844,7 +854,7 @@ mod tests {
             std::fs::write(path, text).unwrap();
         };
         let asked =
-            || to_be_asked(repo, "subprojects/rust/", "rust/examples", &repo.path("target/log.jsonl"));
+            || to_be_asked(repo, "subprojects/rust/", "rust/examples", &[], &repo.path("target/log.jsonl"));
         let write_at = |written: u64| {
             scratch.git(&[
                 "commit",
@@ -938,7 +948,7 @@ mod tests {
         let all = log(&[(&a, Status::Pass), (&b, Status::Pass), (&c, Status::Fail)]);
         let asked = |ran: &Log| {
             let files =
-                to_be_asked(repo, "subprojects/rust/", "rust/examples", &repo.path(log_file)).unwrap();
+                to_be_asked(repo, "subprojects/rust/", "rust/examples", &[], &repo.path(log_file)).unwrap();
             write_first_runs(repo, &files, ran).unwrap();
             std::fs::read_to_string(repo.path(own)).unwrap()
         };

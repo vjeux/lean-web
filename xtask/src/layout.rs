@@ -133,6 +133,9 @@ pub struct Suite {
     pub inputs: Vec<String>,
     /// The slices that a landing runs: everything without it, and nothing when it is empty.
     pub landing: Option<Vec<String>>,
+    /// The texts whose examples it runs, `spec-data/<text>/<version>/examples.txt`, for one of the main project, where the texts belong to many. The suite `examples` of a sub-project has those of all its texts.
+    #[serde(default)]
+    pub examples: Vec<String>,
     /// What it is about, as how the names of modules begin: a landing that changes none of these leaves it to the cycle. Without this it runs whenever a change reaches its executable.
     pub about: Option<Vec<String>>,
     /// The most time for a case.

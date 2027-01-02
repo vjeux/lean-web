@@ -246,8 +246,12 @@ pub fn is_same(one: &Value, other: &Value) -> bool {
 
 /// Every file of examples of a part of the project, in its `spec-data/`: the text, the file and what is in it.
 pub fn of_part(spec_data: &Path) -> Result<Vec<(String, PathBuf, Examples)>> {
+    of_each(below(spec_data)?)
+}
+
+fn of_each(texts: Vec<PathBuf>) -> Result<Vec<(String, PathBuf, Examples)>> {
     let mut found = Vec::new();
-    for text in below(spec_data)? {
+    for text in texts {
         for version in below(&text)? {
             let file = version.join(FILE);
             if file.is_file() {
@@ -276,8 +280,21 @@ fn below(directory: &Path) -> Result<Vec<PathBuf>> {
 
 /// The examples of a part of the project as cases of a suite, `<text>/<sentence>/<number>`, each with what is right.
 pub fn cases(spec_data: &Path) -> Result<Vec<Case>> {
+    cases_of(of_part(spec_data)?)
+}
+
+/// The same of these texts alone, for a suite of the main project, where the texts belong to many.
+pub fn of_texts(spec_data: &Path, texts: &[String]) -> Result<Vec<Case>> {
+    ensure!(
+        !texts.is_empty(),
+        "nothing says whose examples these are: `examples = [\"<text>\"]` in Cargo.toml"
+    );
+    cases_of(of_each(texts.iter().map(|text| spec_data.join(text)).collect())?)
+}
+
+fn cases_of(all: Vec<(String, PathBuf, Examples)>) -> Result<Vec<Case>> {
     let mut found = Vec::new();
-    for (text, file, examples) in of_part(spec_data)? {
+    for (text, file, examples) in all {
         let wrong = examples.wrong();
         ensure!(wrong.is_empty(), "{}: {}", file.display(), wrong.join("; "));
         for (name, example) in examples.all() {

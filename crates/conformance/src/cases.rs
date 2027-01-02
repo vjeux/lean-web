@@ -166,6 +166,7 @@ pub struct Inputs {
     /// Of each input, and of those with other versions for the profiles once more: `unicode@profiles`, which can be several where the engines bring different ones.
     directories: BTreeMap<String, Vec<PathBuf>>,
     own: PathBuf,
+    texts: Vec<String>,
 }
 
 /// What follows an input's name where a version of the profiles is meant.
@@ -193,6 +194,11 @@ impl Inputs {
     /// The sub-project's own `tests/`.
     pub fn own(&self) -> &Path {
         &self.own
+    }
+
+    /// The texts whose examples a suite of the main project runs, as its crate's `Cargo.toml` names them (`examples`).
+    pub fn texts(&self) -> &[String] {
+        &self.texts
     }
 }
 
@@ -379,6 +385,7 @@ fn run(suites: &[&dyn Suite], arguments: impl Iterator<Item = String>) -> Result
                 inputs.directories.entry(input.to_string()).or_default().push(directory.into());
             }
             "--own" => inputs.own = value()?.into(),
+            "--text" => inputs.texts.push(value()?),
             "--log" => options.log = value()?.into(),
             "--origin" => options.origin = value()?,
             "--summary" => summary_file = Some(PathBuf::from(value()?)),
@@ -804,6 +811,7 @@ done
             let inputs = Inputs {
                 directories: [("vectors".into(), vec!["/in/vectors".into()])].into(),
                 own: PathBuf::new(),
+                texts: vec![],
             };
             let suite = Loaded::load(&Parts, "demo".into(), &inputs).unwrap();
             let plan = suite.plan(&slices).unwrap();
@@ -834,6 +842,7 @@ done
                 of("idna", &["/in/idna/7"]),
             ]),
             own: PathBuf::new(),
+            texts: Vec::new(),
         };
         let all = [("2.1", "/in/ucd/2.1"), ("2.0", "/in/ucd/2.0"), ("1.9", "/in/ucd/1.9")];
         assert_eq!(inputs.versions("ucd").unwrap(), all.map(|(name, path)| (name, Path::new(path))));
