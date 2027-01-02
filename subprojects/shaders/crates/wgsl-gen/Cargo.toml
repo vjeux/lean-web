@@ -20,6 +20,7 @@ words = { wgsl = ["units", "<units>"] }
 [dependencies]
 anyhow.workspace = true
 generated.workspace = true
+lalr = { path = "../lalr" }
 notation.workspace = true
 units.workspace = true
 versions.workspace = true

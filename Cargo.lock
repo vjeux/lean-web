@@ -401,6 +401,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "glsl-gen"
+version = "0.0.0"
+dependencies = [
+ "anyhow",
+ "generated",
+ "lalr",
+ "pdf-text",
+ "versions",
+]
+
+[[package]]
 name = "hashbrown"
 version = "0.17.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -526,6 +537,13 @@ dependencies = [
  "codecs-notation",
  "generated",
  "versions",
+]
+
+[[package]]
+name = "lalr"
+version = "0.0.0"
+dependencies = [
+ "anyhow",
 ]
 
 [[package]]
@@ -1125,6 +1143,7 @@ version = "0.0.0"
 dependencies = [
  "anyhow",
  "generated",
+ "lalr",
  "notation",
  "units",
  "versions",

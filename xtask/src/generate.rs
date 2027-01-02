@@ -1559,6 +1559,7 @@ mod tests {
                 "icu-data",
                 "iso-4217",
                 "khronos-data-format",
+                "khronos-gles",
                 "node-source",
                 "openssl",
                 "pkcs3",
