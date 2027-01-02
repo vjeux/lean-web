@@ -48,10 +48,18 @@ def pattern : Object :=
 
 def group : Object := .dictionary [("Type", name "OCG"), ("Name", .string "a".toUTF8)]
 
-def others : List Object := [font, shading, image, form, pattern, group]
+/-- A font whose glyphs are content streams: `a` begins with `d0`, `b` with `d1`, and `c` has `d0` behind its shape. -/
+def drawn : Object :=
+  .dictionary [("Type", name "Font"), ("Subtype", name "Type3"), ("FontBBox", integers [0, 0, 1, 1]), ("FontMatrix", integers [1, 0, 0, 1, 0, 0]),
+    ("CharProcs", .dictionary [("a", .reference 12 0), ("b", .reference 13 0), ("c", .reference 14 0)]),
+    ("Encoding", .dictionary [("Differences", .array [.integer 97, name "a", name "b", name "c"])]), ("FirstChar", .integer 97),
+    ("LastChar", .integer 99), ("Widths", integers [1, 1, 1])]
+
+def others : List Object := [font, shading, image, form, pattern, group, drawn, .stream [] "1 0 d0 0 1 0 rg 0 0 1 1 re f".toUTF8,
+  .stream [] "1 0 0 0 1 1 d1 0 1 0 rg 0 0 1 1 re f".toUTF8, .stream [] "0 0 1 1 re f 1 0 d0".toUTF8]
 
 def resources : Dictionary :=
-  [("Font", .dictionary [("F", .reference 5 0)]),
+  [("Font", .dictionary [("F", .reference 5 0), ("T", .reference 11 0)]),
     ("ExtGState", .dictionary [("GS", .dictionary [("LW", .integer 2)])]),
     ("Shading", .dictionary [("Sh", .reference 6 0)]),
     ("XObject", .dictionary [("Im", .reference 7 0), ("Fm", .reference 8 0)]),
@@ -186,8 +194,9 @@ def valid : List (String × String) := [
   ("TJ", "BT /F 12 Tf 10 10 Td [(a) -100 (a)] TJ ET"),
   ("'", "BT /F 12 Tf 14 TL 10 50 Td (a) ' ET"),
   ("\"", "BT /F 12 Tf 14 TL 10 50 Td 1 2 (a) \" ET"),
-  ("d0", "0 0 d0"),
-  ("d1", "0 0 0 0 1 1 d1"),
+  -- Table 111: each of them is only permitted as the first operator of a glyph.
+  ("d0", "BT /T 12 Tf 10 10 Td (a) Tj ET"),
+  ("d1", "BT /T 12 Tf 10 10 Td (b) Tj ET"),
   ("CS", "/DeviceGray CS"),
   ("cs", "/DeviceRGB cs"),
   ("SC", "/DeviceGray CS 0.5 SC"),
@@ -371,6 +380,9 @@ def wrongOperands : List (String × Wrong) := [
   ("0 d0", .operands "d0"),
   ("d1", .operands "d1"),
   ("0 0 0 0 1 d1", .operands "d1"),
+  ("0 0 d0", .misplaced "d0"),
+  ("0 0 0 0 1 1 d1", .misplaced "d1"),
+  ("BT /T 12 Tf (c) Tj ET", .misplaced "d0"),
   -- Colour (table 73)
   ("CS", .operands "CS"),
   ("1 CS", .operands "CS"),

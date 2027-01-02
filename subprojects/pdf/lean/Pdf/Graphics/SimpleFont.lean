@@ -142,20 +142,16 @@ def type1Glyph? (font : SimpleFont) (program : Program) (code : UInt8) : Except 
   | none => program.named? ".notdef"
 
 /-- Whether the codes of a TrueType font go by the names of characters: with `MacRomanEncoding` or `WinAnsiEncoding` as the `Encoding` entry, or with the flag `Nonsymbolic` (9.6.5.4, 0x8747d5d5). The
-entry is as if it weren't there where the flag `Symbolic` is set (0x371eea64), which is the one that is asked where both say something (9.8.2, 0x17224cf9). -/
-def goesByNames (font : SimpleFont) : Bool :=
-  !font.descriptor.isSymbolic && match font.encoding with
-    | none => false
-    | some (.named name) => name == "MacRomanEncoding" || name == "WinAnsiEncoding" || font.descriptor.has 6
-    | some (.differences ..) => true
+entry is as if it weren't there where the flag `Symbolic` is set (0x371eea64). Of the two flags that one is asked (9.8.2, 0x17224cf9), so this is so for every font without it. -/
+def goesByNames (font : SimpleFont) : Bool := !font.descriptor.isSymbolic
 
-/-- The table from codes to names of a TrueType font (9.6.5.4): a named encoding as it is (0x0bba04e5), or the dictionary's `BaseEncoding` (0xbb5e9490), changed by `Differences` (0x8157c4e5), and for
-each code that has no name yet `StandardEncoding`'s (0x39e95d83). -/
+/-- The table from codes to names of a TrueType font (9.6.5.4): `MacRomanEncoding` or `WinAnsiEncoding` as it is (0x0bba04e5), or the dictionary's `BaseEncoding` (0xbb5e9490), changed by `Differences`
+(0x8157c4e5), and for each code that has no name yet `StandardEncoding`'s (0x39e95d83). `MacExpertEncoding` by its name alone is in none of these sentences. -/
 def tableName? (font : SimpleFont) (code : UInt8) : Option String :=
   let own := match font.encoding with
-    | none => none
-    | some (.named name) => Font.nameIn? name code.toNat
+    | some (.named name) => if name == "MacExpertEncoding" then none else Font.nameIn? name code.toNat
     | some own@(.differences base _) => own.changed? code.toNat <|> base.bind (Font.nameIn? · code.toNat)
+    | none => none
   own <|> Font.nameIn? "StandardEncoding" code.toNat
 
 /-- The codes of a name in the standard Roman encoding of Mac OS: `MacRomanEncoding` with the entries of table 113, by which the Euro has the currency sign's place (9.6.5.4: 0x5af8e351, 0xcf038772). A
@@ -163,7 +159,8 @@ name can have two codes there, such as the space (D.2, 0x697d1367). -/
 def macOsCodes (name : String) : List Nat :=
   let additions := Gen.macOsRomanAdditions
   let own := (additions.filter (·.name == name)).map (·.code)
-  own ++ (List.range 256).filter fun code => !additions.any (·.code == code) && Font.nameIn? "MacRomanEncoding" code == some name
+  let roman := (Gen.latinCharacters.filter (·.name == name)).filterMap (·.macRoman) ++ (if name == "space" then [0o312] else [])
+  own ++ roman.filter fun code => !additions.any (·.code == code)
 
 /-- The glyph of a name in a TrueType program (9.6.5.4, 0xed9a0614): with a subtable (3, 1) by the character that the Adobe Glyph List has for the name (0xf8285de3, 0x8423aeb1, 0xed0d6834,
 0x044e498e), and without that one with a subtable (1, 0) by its code in Mac OS's Roman encoding (0x4b42fee8, 0xcf038772, 0x148ada77). A name that leads to no glyph so is looked up in `post`
@@ -186,14 +183,16 @@ def glyphOfByte? (program : Program) (code : UInt8) : Except Stop (Option Nat) :
   else if ← program.hasMap 1 0 then program.mapped? 1 0 code.toNat
   else return none
 
-/-- The glyph of a code in a TrueType font. One that no way leads to shows what stands for a character that is missing: the text leaves that to who reads it (9.6.5.4, 0xfed526d2), and glyph 0 is what
-the format has for it. -/
+/-- The glyph of a code in a TrueType font: by the names of characters (`goesByNames`), and without names for a font that is symbolic or has no `Encoding` entry (9.6.5.4, 0x371eea64). A font that is
+not symbolic and has no such entry is in both of these sentences: what no name leads to is asked without names, too. One that no way leads to shows what stands for a character that is missing: the
+text leaves that to who reads it (0xfed526d2), and glyph 0 is what the format has for it. -/
 def trueTypeGlyph? (font : SimpleFont) (program : Program) (unicode : Font.GlyphList) (code : UInt8) : Except Stop (Option Nat) := do
-  let own ← if font.goesByNames then match font.tableName? code with
-      | some name => glyphOfName? program unicode name
-      | none => pure none
-    else glyphOfByte? program code
-  return some (own.getD 0)
+  let byName ← match if font.goesByNames then font.tableName? code else none with
+    | some name => glyphOfName? program unicode name
+    | none => pure none
+  match byName with
+  | some glyph => return some glyph
+  | none => if font.descriptor.isSymbolic || font.encoding.isNone then return some ((← glyphOfByte? program code).getD 0) else return some 0
 
 /-- How far a code moves the text, in text space of size 1, where 1000 is 1 (table 109, 0x63edeb94): its element of `Widths` (0x24932da6), and outside of these the descriptor's `MissingWidth`
 (0xb4f1c341). Only a font without the three entries, which the standard 14 may be before 2.0, has the widths of its program (9.6.2.2: 0xa2784ef3, 0x1d42e9a0). -/

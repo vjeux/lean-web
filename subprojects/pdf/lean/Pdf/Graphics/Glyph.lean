@@ -55,9 +55,11 @@ def glyphRun? (context : Context) (machine : Machine) (font : Font) (stream : Ob
     isUncolored := machine.isUncolored || beginning.any (·.1 == "d1")
     data := match beginning with | some (_, next) => bytes.extract next bytes.size | none => bytes }
 
-/-- `d0` and `d1` anywhere but at the beginning of a glyph description, which `glyphRun?` has read already: they are only permitted there (table 111, `d0` and `d1`; 9.6.4, 0xf4d1ca6d). -/
-def glyphOperator (_context : Context) (_machine : Machine) (operator : String) (_operands : List Object) : Except Stop Machine :=
-  .error (.wrong ⟨0, .misplaced operator⟩)
+/-- `d0` and `d1` anywhere but at the beginning of a glyph description, which `glyphRun?` has read already: they are only permitted there (table 111, `d0` and `d1`; 9.6.4, 0xf4d1ca6d). Operands that they
+don't take are said first. -/
+def glyphOperator (_context : Context) (_machine : Machine) (operator : String) (operands : List Object) : Except Stop Machine :=
+  let wanted := if operator == "d0" then 2 else 6
+  if operands.length = wanted && (operands.mapM Object.number?).isSome then .error (.wrong ⟨0, .misplaced operator⟩) else .error (wrong operator)
 
 end Machine
 
