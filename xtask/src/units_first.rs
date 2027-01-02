@@ -817,7 +817,11 @@ impl Judge<'_> {
             let one = &units[0];
             has(behind, one) && !has(own, one) && !others.iter().any(|other| has(&other.steps, one))
         };
-        let is_open = |state: &State| matches!(state, State::ToWrite(waits) if !(waits.len() == 1 && waits.contains(written::FIRST_ENTRY)));
+        // What was marked and only waited for somebody to hold its Lean against the text was written before.
+        let is_open = |state: &State| {
+            !state.is_marked()
+                && matches!(state, State::ToWrite(waits) if !(waits.len() == 1 && waits.contains(written::FIRST_ENTRY)))
+        };
         let of_before = before.units.iter().filter(|unit| is_open(&unit.state));
         let open: BTreeSet<(&str, &str)> =
             of_before.map(|unit| (unit.text.as_str(), unit.unit.as_str())).collect();
@@ -1446,6 +1450,14 @@ mod tests {
             assert!(found.len() == 1 && found[0].contains("units of a later step: 1 of vp8"), "{found:?}");
             assert_eq!(judged(&written, gates, &[message], None).0, [""; 0]);
         }
+        // What was marked before and only waited for somebody to hold its Lean against the text isn't written ahead (DEC-26).
+        let marked = format!("vp8:1 {}", coverage::UNHELD);
+        let was = with(&apart(&["av1:1 done", "av1:2 read once", &marked, "opus:1 a table"]), &two);
+        let (held, lane) = (with(&next, &one), lanes.lane("media").unwrap());
+        let judge =
+            Judge { name: "media", lane, lanes: &lanes, before: &was, now: &held, subsystems: &subsystems };
+        let own = commit("h", "Hold the marks of VP8 to its text", &[]);
+        assert_eq!(judge.judge(&[&own], &|_, _| Ok(None)).unwrap().findings, []);
         let of_theirs = "R\n\nRepair: a key gave 3; vp8, 9 says 4";
         assert_eq!(judged(&next, (&two, &two), &[of_theirs], None).0.len(), 1);
         // Another lane can have written those of a text that is in its order too.
