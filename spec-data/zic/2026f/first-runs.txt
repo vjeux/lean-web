@@ -69,3 +69,6 @@ fcfedac956511350: 10 of 24 passed
   FILES/34/9 fail: {"found":[[3600,1,"WST"]]}, and the text has {"refused":true}
   FILES/72/5 fail: {"found":[[3600,0,"WT"]]}, and the text has {"refused":true}
   NOTES/3/1 fail: {"found":[[-18000,0,"EST"],[-18000,1,"CDT"],[-18000,1,"CDT"],[-18000,1,"CDT"]]}, and the text has {"found":[[-18000,0,"EST"],[-21600,0,"CST"],[-21600,0,"CST"],[-18000,1,"CDT"]]}
+
+651ada2c95a77ed6: 1 of 1 passed
+  FILES/72/7
