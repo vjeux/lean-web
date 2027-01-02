@@ -810,3 +810,74 @@ the-textarea-element/requirement-6
     chromium {"printed":["a&b<i> 0"]}
     firefox {"printed":["a&b<i> 0"]}
     webkit {"printed":["a&b<i> 0"]}
+
+# The `style` element: when its block is updated, and when its `load` event comes (§4.2.6).
+the-style-element/prose-25
+  {"html":"","script":"const s = document.createElement('style'); s.onload = () => print('load'); s.textContent = 'a { }'; await later(); print('in no document'); document.body.append(s); await later(); print('goes'); s.remove(); await later(); print('comes'); document.body.append(s); await later(); s.remove();"}
+    text {"printed":["in no document","load","goes","comes","load"]}
+    chromium {"printed":["in no document","load","goes","comes","load"]}
+    firefox {"printed":["in no document","load","goes","comes","load"]}
+    webkit {"printed":["in no document","load","goes","comes","load"]}
+  {"html":"","script":"const p = document.createElement('p'), s = p.appendChild(document.createElement('style')); s.onload = () => print('load'); s.textContent = 'a { }'; await later(); print('in an element of no document'); document.body.append(p); await later(); p.remove();"}
+    text {"printed":["in an element of no document","load"]}
+    chromium {"printed":["in an element of no document","load"]}
+    firefox {"printed":["in an element of no document","load"]}
+    webkit {"printed":["in an element of no document","load"]}
+  {"html":"","script":"const f = document.createDocumentFragment(), s = f.appendChild(document.createElement('style')); s.onload = () => print('load'); s.textContent = 'a { }'; await later(); print('in a fragment'); document.body.append(f); await later(); s.remove();"}
+    text {"printed":["in a fragment","load"]}
+    chromium {"printed":["in a fragment","load"]}
+    firefox {"printed":["in a fragment","load"]}
+    webkit {"printed":["in a fragment","load"]}
+  {"html":"<div id=d></div>","script":"const s = document.createElement('style'); s.onload = () => print('load'); s.textContent = 'a { }'; d.attachShadow({ mode: 'open' }).append(s); await later(); print('over');"}
+    text {"printed":["load","over"]}
+    chromium {"printed":["load","over"]}
+    firefox {"printed":["load","over"]}
+    webkit {"printed":["load","over"]}
+the-style-element/prose-26
+  {"html":"","script":"const s = document.createElement('style'); s.onload = () => print('load'); document.body.append(s); await later(); print('a text'); s.append('a { }'); await later(); print('another one'); s.firstChild.data = 'b { }'; await later(); print('none'); s.textContent = ''; await later(); s.remove();"}
+    text {"printed":["load","a text","load","another one","load","none","load"]}
+    chromium {"printed":["load","a text","load","another one","load","none","load"]}
+    firefox {"printed":["load","a text","load","another one","load","none","load"]}
+    webkit {"printed":["load","a text","load","another one","load","none","load"]}
+  {"html":"","script":"const s = document.createElement('style'); s.onload = () => print('load'); s.textContent = 'a { }'; document.body.append(s); await later(); print('attributes'); s.title = 'a'; s.id = 'b'; await later(); print('over'); s.remove();"}
+    text {"printed":["load","attributes","over"]}
+    chromium {"printed":["load","attributes","over"]}
+    firefox {"printed":["load","attributes","load","over"]}
+    webkit {"printed":["load","attributes","over"]}
+  {"html":"","script":"const s = document.createElement('style'); s.onload = () => print('load'); s.textContent = 'a { }'; document.body.append(s); await later(); print('another type'); s.type = 'text/css'; await later(); print('over'); s.remove();"}
+    text {"printed":["load","another type","over"]}
+    chromium {"printed":["load","another type","load","over"]}
+    firefox {"printed":["load","another type","load","over"]}
+    webkit {"printed":["load","another type","load","over"]}
+update-a-style-block
+  {"html":"","script":"for (const type of ['', 'text/css', 'TEXT/CSS', 'text/less', ' text/css', 'text/css; charset=utf-8']) { const s = document.createElement('style'); s.type = type; s.onload = () => print(JSON.stringify(type)); document.body.append(s); await later(); s.remove(); }"}
+    text {"printed":["\"\"","\"text/css\"","\"TEXT/CSS\""]}
+    chromium {"printed":["\"\"","\"text/css\"","\"TEXT/CSS\""]}
+    firefox {"printed":["\"\"","\"text/css\"","\"TEXT/CSS\""]}
+    webkit {"printed":["\"\"","\"text/css\"","\"TEXT/CSS\""]}
+  {"html":"","script":"for (const media of ['all', 'print', '(width: 1px)', 'nonsense(']) { const s = document.createElement('style'); s.media = media; s.onload = () => print(media); document.body.append(s); await later(); s.remove(); }"}
+    text {"printed":["all","print","(width: 1px)","nonsense("]}
+    chromium {"printed":["all","print","(width: 1px)","nonsense("]}
+    firefox {"printed":["all","print","(width: 1px)","nonsense("]}
+    webkit {"printed":["all","print","(width: 1px)","nonsense("]}
+the-style-element:critical-subresources
+  {"html":"","script":"const s = document.createElement('style'); s.onload = (e) => print('load', e.bubbles, e.cancelable, e.target === s); s.textContent = 'a { }'; document.body.append(s); print('script'); await null; print('microtask'); await later(); s.remove();"}
+    text {"printed":["script","microtask","load false false true"]}
+    chromium {"printed":["script","microtask","load false false true"]}
+    firefox {"printed":["script","microtask","load false false true"]}
+    webkit {"printed":["script","microtask","load false false true"]}
+  {"html":"","script":"const s = document.createElement('style'); s.onload = () => print('load'); s.onerror = () => print('error'); s.textContent = '} nonsense {{'; document.body.append(s); await later(); s.remove();"}
+    text {"printed":["load"]}
+    chromium {"printed":["load"]}
+    firefox {"printed":["load"]}
+    webkit {"printed":["load"]}
+  {"html":"","script":"const s = document.createElement('style'); s.onload = () => print('load', s.isConnected); s.textContent = 'a { }'; document.body.append(s); s.remove(); print('gone'); await later();"}
+    text {"printed":["gone","load false"]}
+    chromium {"printed":["gone","load false"]}
+    firefox {"printed":["gone","load false"]}
+    webkit {"printed":["gone","load false"]}
+  {"html":"","script":"const s = document.createElement('style'); s.onload = () => print('load'); s.textContent = 'a { }'; document.body.append(s); s.textContent = 'b { }'; await later(); print('over'); s.remove();"}
+    text {"printed":["load","load","load","over"]}
+    chromium {"printed":["load","load","load","over"]}
+    firefox {"printed":["load","load","over"]}
+    webkit {"printed":["load","load","load","over"]}

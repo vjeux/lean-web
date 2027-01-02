@@ -83,8 +83,9 @@ pub fn examples(repo: &Repo, args: &Args) -> Result<Verdict> {
 /// Have the programs of a part asked, one after the other, which write what they say into these files.
 fn ask(repo: &Repo, tree: &Tree, versions: &Versions, part: &str, files: &[PathBuf]) -> Result<()> {
     let of_part = |own: &Crate| layout::folder(own.sub_project) == part && own.metadata.examples.is_some();
-    let all: Vec<Crate> = layout::crates(tree)?.into_iter().filter(of_part).collect();
+    let all: Vec<Crate> = layout::all_crates(tree)?.into_iter().filter(of_part).collect();
     let [Crate { name, metadata, .. }] = &all[..] else {
+        let part = if part.is_empty() { "the main project" } else { part };
         bail!("{} crates of {part} say whom to ask for examples, `[package.metadata.examples]`", all.len())
     };
     let inputs = metadata.examples.as_ref().map(|own| &own.inputs[..]).unwrap_or_default();
