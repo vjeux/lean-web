@@ -12,6 +12,7 @@ use versions::{DEFAULT_SET, Versions};
 use crate::cli::{Args, Verdict};
 use crate::coverage::{Listed, State, Texts};
 use crate::layout::{self, Crate};
+use crate::programs;
 use crate::repo::{self, Repo};
 use crate::tree::{self, Finding, Tree};
 
@@ -87,7 +88,7 @@ fn ask(repo: &Repo, tree: &Tree, versions: &Versions, part: &str, files: &[PathB
     let inputs = metadata.examples.as_ref().map(|own| &own.inputs[..]).unwrap_or_default();
     let input = inputs.first().with_context(|| format!("{name} names no input whose program is asked"))?;
     let mut command = repo::cargo(repo);
-    command.args(["run", "--quiet", "--package", name, "--", "examples", "ask"]);
+    command.args(programs::run_of(name)).args(["examples", "ask"]);
     command.arg(versions.set(DEFAULT_SET)?.directory(input)?).args(files);
     let status = command.status().context("running cargo")?;
     ensure!(status.success(), "{name} could not ask ({status})");

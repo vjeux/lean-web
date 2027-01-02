@@ -26,7 +26,8 @@ places = { path = "crates/places" }
 processors = { path = "crates/processors" }
 rfc-text = { path = "crates/rfc-text" }
 serde = { version = "1", features = ["derive"] }
-serde_json = { version = "1", features = ["raw_value"] }
+# Numbers are read to the last bit, by whoever reads them.
+serde_json = { version = "1", features = ["float_roundtrip", "raw_value"] }
 sha2 = "0.11"
 toml = "1"
 unicode = { path = "crates/unicode" }

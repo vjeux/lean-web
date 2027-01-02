@@ -277,7 +277,7 @@ fn numbers(repo: &Repo, set: &str, options: Vec<&str>) -> Result<Verdict> {
     let different = repo.path(DIFFERENT);
     std::fs::create_dir_all(different.parent().context("the file has a directory")?)?;
     let mut command = repo::cargo(repo);
-    command.args(["run", "--quiet", "--package", "numbers", "--"]);
+    command.args(programs::run_of("numbers"));
     command.arg("--node").arg(node(repo, set)?).arg("--lean").arg(repo.path(path));
     command.arg("--different").arg(different).args(options);
     Ok(Verdict::pass_if(repo::run(&mut command)?))

@@ -1,7 +1,6 @@
-//! The programs that commands run again and again, built for speed: the generators, the readers of texts, and what finds words. Cargo builds a crate
-//! with the features that the packages of one call ask for, so that a call for one package puts another program in the same place than a call for all
-//! of them. So every command that needs one of these has all of them built by the same call, and `test-knowledge`, which knows a generator by its
-//! program, finds it as it was (spec 003 FR8).
+//! The programs that commands run again and again, built for speed: the generators, the readers of texts, and what finds words; and those of the suites and the comparisons, which are not. Cargo builds a crate
+//! with the features that the packages of one call ask for, so that a call for one package would put another program in the same place than a call for all
+//! of them. So each is built as with the whole workspace, whoever else is asked for (`build_of`), and whoever knows one by its bytes finds it as it was (spec 003 FR8, spec 004 FR10).
 //!
 //! A checkout keeps them by the number of their sources, and `cargo xtask` with them, for the other trees of the repository that it looks at: that of the commit which a branch starts from has nearly always the
 //! same programs as the branch, and what differs was mostly built here for an earlier branch. Building them a second time in that tree took minutes of a landing.
@@ -76,8 +75,20 @@ fn started(repo: &Repo, package: &str, there: Option<&Path>) -> Command {
         return second_tree::command(&program, &repo.root);
     }
     let mut command = repo::cargo(repo);
-    command.args(["run", "--quiet", "--package", package, "--"]);
+    command.args(run_of(package));
     command
+}
+
+/// What cargo is told to build the programs of these packages as it does when it builds the whole workspace, whoever else is asked for. Told `--package`, it gives a crate from outside only the features that the crates of that call ask for, and a program is another one with each
+/// neighbor: in a landing of Jan 2 2027, 46 of 56 suites ran again for nothing else. And it did something else there: one crate asked that `serde_json` read decimal numbers to the last bit, so how all others read them depended on whether that one was in the same call.
+pub fn build_of<'a>(packages: impl IntoIterator<Item = &'a str>) -> Vec<&'a str> {
+    let all = packages.into_iter().flat_map(|package| ["--bin", package]);
+    ["build", "--quiet", "--workspace"].into_iter().chain(all).collect()
+}
+
+/// The same for one that cargo starts, whose words follow: it looks for a program in all packages, and then goes by the features of the whole workspace.
+pub fn run_of(package: &str) -> [&str; 5] {
+    ["run", "--quiet", "--bin", package, "--"]
 }
 
 /// Build the programs of these crates in one call, before several steps start them beside each other.
@@ -86,8 +97,7 @@ pub fn build_for(repo: &Repo, packages: &BTreeSet<String>) -> Result<bool> {
         return Ok(true);
     }
     let mut build = repo::cargo(repo);
-    build.args(["build", "--quiet"]).args(packages.iter().flat_map(|package| ["--package", package]));
-    repo::run(&mut build)
+    repo::run(build.args(build_of(packages.iter().map(String::as_str))))
 }
 
 /// `cargo xtask build --programs [<crate>…]`: the generators, the readers of the texts and what finds words, which are kept for the commit that starts from this one, and the programs of these crates, which a suite or a comparison starts. Whoever starts several
@@ -143,7 +153,13 @@ fn keep_one(repo: &Repo, other: &Repo, tree: &Tree, package: &str) -> Result<Pat
         // It is built in this checkout when that has the same, for there it is mostly built already.
         let there = if other.root != repo.root && number(repo)? == own { repo } else { other };
         let mut build = second_tree::cargo(&there.root);
-        let built = repo::output(build.args(["build", "--quiet", "--package", package]));
+        // Cargo starts `cargo xtask` by its package from wherever somebody is (`.cargo/config.toml`), so that is how it is mostly built already.
+        let words = if package == TOOLS {
+            vec!["build", "--quiet", "--package", package]
+        } else {
+            build_of([package])
+        };
+        let built = repo::output(build.args(words));
         built.with_context(|| format!("{package} does not build"))?;
         ensure!(number(there)? == own, "the sources of {package} have changed while it was built");
         put(&there.path(BUILT).join(package), &program)?;
@@ -183,7 +199,7 @@ impl Programs {
             return Ok(own);
         }
         let mut build = repo::cargo(repo);
-        only(&mut build, &all(&Tree::load(repo)?)?, packages.iter());
+        build.args(build_of(packages.iter().map(String::as_str))).arg("--release");
         room::said(&mut build, room::A_BUILD)
             .context("the generators and the readers of the texts do not build")?;
         Ok(own)
@@ -224,7 +240,7 @@ impl Programs {
         }
         let build = |packages: &[&String]| -> Result<()> {
             let mut build = second_tree::cargo(&other.root);
-            only(&mut build, &self::all(&tree)?, packages.iter().copied());
+            build.args(build_of(packages.iter().map(|package| package.as_str()))).arg("--release");
             room::said(&mut build, room::A_BUILD)
                 .context("the generators and the readers of the texts do not build")?;
             for package in packages {
@@ -259,14 +275,6 @@ impl Programs {
         command.current_dir(&self.root);
         command
     }
-}
-
-/// Have cargo build the programs of some packages, as it does when it builds all of them: a crate that several need gets what they all ask of it. Built for one of them alone it would be another one, and it would be compiled
-/// again each time that somebody else is asked.
-fn only<'a>(build: &mut Command, all: &BTreeSet<String>, packages: impl Iterator<Item = &'a String>) {
-    build.args(["build", "--quiet", "--release"]);
-    build.args(all.iter().flat_map(|package| ["--package", package.as_str()]));
-    build.args(packages.flat_map(|package| ["--bin", package.as_str()]));
 }
 
 /// Have every program be in its directory. What nobody else is building, `build` builds, all of it in one call.
@@ -344,6 +352,50 @@ fn all(tree: &Tree) -> Result<BTreeSet<String>> {
 mod tests {
     use super::*;
     use crate::repo::Scratch;
+
+    /// spec 004 FR10: a program is the same one whoever else is built by the same call, and when cargo starts it, although the crates that are asked for together want other features of one that they share.
+    #[test]
+    fn a_program_has_the_features_of_the_whole_workspace() {
+        let scratch = Scratch::new("features");
+        let repo = &scratch.0;
+        let library = "[package]\nname = \"shared\"\nedition = \"2024\"\n[features]\nexact = []\n";
+        let package = |name: &str, features: &str| {
+            format!(
+                "[package]\nname = \"{name}\"\nedition = \"2024\"\n[dependencies]\nshared = {{ path = \"../shared\"{features} }}\n"
+            )
+        };
+        for (path, text) in [
+            ("Cargo.toml", "[workspace]\nresolver = \"3\"\nmembers = [\"crates/*\"]\n".to_string()),
+            ("crates/shared/Cargo.toml", library.to_string()),
+            (
+                "crates/shared/src/lib.rs",
+                "pub const IS_EXACT: bool = cfg!(feature = \"exact\");\n".to_string(),
+            ),
+            ("crates/one/Cargo.toml", package("one", "")),
+            ("crates/one/src/main.rs", "fn main() { print!(\"{}\", shared::IS_EXACT) }\n".to_string()),
+            ("crates/two/Cargo.toml", package("two", ", features = [\"exact\"]")),
+            ("crates/two/src/main.rs", "fn main() { print!(\"{}\", shared::IS_EXACT) }\n".to_string()),
+        ] {
+            std::fs::create_dir_all(repo.path(path).parent().unwrap()).unwrap();
+            std::fs::write(repo.path(path), text).unwrap();
+        }
+        let cargo = |words: &[&str]| -> String {
+            let mut command = second_tree::cargo(&repo.root);
+            // The toolchain of this build, which that directory does not name.
+            command.env("RUSTUP_TOOLCHAIN", std::env::var_os("RUSTUP_TOOLCHAIN").unwrap_or_default());
+            repo::output(command.env("CARGO_NET_OFFLINE", "true").args(words)).unwrap()
+        };
+        let says = || repo::output(&mut Command::new(repo.path(BUILT).join("one"))).unwrap();
+        cargo(&["build", "--quiet", "--package", "one"]);
+        assert_eq!(says(), "false", "cargo unites the features by itself now");
+        cargo(&build_of(["one"]));
+        assert_eq!(says(), "true");
+        let alone = std::fs::read(repo.path(BUILT).join("one")).unwrap();
+        cargo(&build_of(["one", "two"]));
+        assert!(std::fs::read(repo.path(BUILT).join("one")).unwrap() == alone);
+        assert_eq!(cargo(&run_of("one")), "true");
+        assert!(std::fs::read(repo.path(BUILT).join("one")).unwrap() == alone);
+    }
 
     /// spec 003 FR8: the generators, the readers of texts and what finds words are built by one call.
     #[test]

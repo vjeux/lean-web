@@ -129,6 +129,7 @@ The proofs are checked by Lean's kernel; what they are *about* is the semantics,
 | FR10 | `a_landing_leaves_runs_that_are_out_of_memory` | integration, unit |
 | FR10 | `a_limit_means_the_same_in_a_crowd` | integration, unit |
 | FR10 | `a_line_says_with_how_much` | integration, unit |
+| FR10 | `a_program_has_the_features_of_the_whole_workspace` | integration, unit |
 | FR10 | `a_program_hears_what_it_has` | integration, unit |
 | FR10 | `a_program_runs_as_on_another_day` | integration, unit |
 | FR10 | `a_release_runs_what_was_cut_short` | integration, unit |
@@ -577,7 +578,7 @@ A sub-project's comparisons are in its spec: `unicode/<engine>` and `unicode/<br
 
 Everything that runs waits for slean's build, which is done in a third of the time of stock Lean's, and only `axioms` and `replay` for the other; a landing fails when either doesn't build. A module that took stock Lean or `replay` too long beside all of this is named at the end, and the cycle measures it by itself (spec 003 FR17).
 
-What cargo builds and others start is one step, `programs`: the generators, the readers of the texts, the programs of the suites that run and the one that asks the engines, in one call, because cargo lets one process at a time look whether something is to be built; `clippy` keeps what it finds in a directory of its own for the same reason. Lean's builds begin beside it, for they need none of them. Some generators change each word that they read for `gen --check`, one after the other, and look whether they would write something else: that is kept as long as the generator, its data and its texts are the same, and the cycle, which asks for `--all`, has it done again.
+What cargo builds and others start is one step, `programs`: the generators, the readers of the texts, the programs of the suites that run and the one that asks the engines, in one call, because cargo lets one process at a time look whether something is to be built. Each is built with the features that the whole workspace asks for, whoever else is in the call, and so it is when somebody starts it by hand: a program of the same sources is the same file everywhere (`a_program_has_the_features_of_the_whole_workspace`; until Jan 2 2027 it was another one with each neighbor, and 46 of the 56 suites of one landing ran again for that). `clippy` keeps what it finds in a directory of its own for the same reason. Lean's builds begin beside it, for they need none of them. Some generators change each word that they read for `gen --check`, one after the other, and look whether they would write something else: that is kept as long as the generator, its data and its texts are the same, and the cycle, which asks for `--all`, has it done again.
 
 **Before a hand-off** `pre-push` runs the same steps by the same plan, without what stock Lean judges and without what needs an input that is not here, each of which it names (Jan 1 2027: of 23 landings in an evening 14 failed, nearly all at a step that nobody had run before).
 

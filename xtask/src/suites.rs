@@ -370,7 +370,7 @@ pub fn locale_data(repo: &Repo, version: &str) -> Result<PathBuf> {
     let file = repo.path(format!("target/cldr/{version}.txt"));
     std::fs::create_dir_all(repo.path("target/cldr")).context("creating target/cldr")?;
     let mut write = repo::cargo(repo);
-    write.args(["run", "--quiet", "--release", "--package", "cldr", "--", "data", version]).arg(&file);
+    write.args(["run", "--quiet", "--release", "--bin", "cldr", "--", "data", version]).arg(&file);
     repo::output(&mut write)?;
     Ok(file)
 }
