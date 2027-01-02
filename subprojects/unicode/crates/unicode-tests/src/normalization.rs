@@ -138,6 +138,10 @@ impl Suite for Normalization {
 /// * §9: a quick check that says `Y` of a text that is not in that form is wrong, and so is one that says `N` of a text that is;
 /// * §13: the stream-safe text of each has no more than 30 non-starters in a row (the program's own test of the same answers that), and the same normal forms;
 /// * §11: a text that is stable is its own NFC, when it has no code point that is not assigned.
+///
+/// And what UAX #53, UAX #24 and UAX #11 ask of every text: the order of marks for display is the same for the columns that are canonically equivalent, the first three and the last two, and has
+/// the characters of their NFD; each character is in one run of a script; and each has a width, which is narrow where nothing is known, if it is so in any text. Of UAX #31, §5.1.3: a text is an
+/// identifier when its NFC or NFD is one, and only then, and each of its other forms is one where it is.
 fn held(case: &Case, answer: &Value) -> Verdict {
     let Some(columns) = case.expected["columns"].as_array() else { return Verdict::fail("no columns") };
     let old = case.expected["old"].as_array().map_or(&[][..], Vec::as_slice);
@@ -189,6 +193,45 @@ fn held(case: &Case, answer: &Value) -> Verdict {
         }
         if own["streamSafe"].as_array().is_none() {
             return Verdict::fail(format!("no stream-safe text of column {i}"));
+        }
+        let nfd = if i < 3 { 2 } else { 4 };
+        let sorted = |text: &Value| {
+            let mut points: Vec<u64> =
+                text.as_array().into_iter().flatten().filter_map(Value::as_u64).collect();
+            points.sort_unstable();
+            points
+        };
+        if own["display"] != texts[nfd]["display"] {
+            return Verdict::fail(format!("the marks of column {i} get another order than those of its NFD"));
+        }
+        if own["display"].is_null() || sorted(&own["display"]) != sorted(&columns[nfd]) {
+            return Verdict::fail(format!("the marks of column {i} for display are others than its NFD has"));
+        }
+        let is_identifier = |text: usize| texts[text]["identifier"].as_bool();
+        let compatible = [is_identifier(3), is_identifier(4)];
+        if is_identifier(i).is_none() || is_identifier(i) != is_identifier(nfd) {
+            return Verdict::fail(format!("column {i} and its NFD are not both identifiers, or none"));
+        }
+        if is_identifier(i) == Some(true) && compatible != [Some(true); 2] {
+            return Verdict::fail(format!("column {i} is an identifier, and its NFKC or NFKD is none"));
+        }
+        let count = columns[i].as_array().map_or(0, Vec::len);
+        if own["space"].as_str().map(str::len) != Some(count) {
+            return Verdict::fail(format!("the white space of column {i} is {}", own["space"]));
+        }
+        let in_runs: u64 =
+            own["scripts"].as_array().into_iter().flatten().filter_map(|run| run[1].as_u64()).sum();
+        if in_runs != count as u64 {
+            return Verdict::fail(format!("{in_runs} characters of the {count} in column {i} are in a run"));
+        }
+        let wide: Vec<&str> =
+            own["wide"].as_array().into_iter().flatten().filter_map(Value::as_str).collect();
+        let is_wide = |context: usize, c: usize| wide[context].as_bytes()[c] == b'W';
+        if wide.len() != 3
+            || wide.iter().any(|all| all.len() != count)
+            || (0..count).any(|c| is_wide(1, c) != is_wide(2, c) || is_wide(2, c) && !is_wide(0, c))
+        {
+            return Verdict::fail(format!("the widths of column {i} are {}", own["wide"]));
         }
         // A text that is its own NFC is stable as it is, or has a code point that isn't assigned.
         if columns[1] == columns[i] && !own["stable"].is_null() && own["stable"] != columns[i] {
@@ -277,5 +320,50 @@ mod tests {
         for wrong in [json!([0xA0]), json!([0xA0, 0xC0, 0xC1]), json!([0xA0, 0xC0, 0xC0]), json!(null)] {
             assert_ne!(suite.judge(&others, &json!({ "changed": wrong })), Verdict::pass(), "{wrong}");
         }
+    }
+
+    /// spec 061 FR2, FR9, FR17: of the texts of a line, an order of marks that another equivalent text doesn't get or that loses one, a run that leaves a character out, and a width that is
+    /// wide where nothing is known are wrong.
+    #[test]
+    fn what_is_said_of_texts_is_judged() {
+        let columns = json!(read(TEXT).unwrap()[0].columns);
+        let case = Case {
+            id: "texts0/1.0/3".into(),
+            request: json!(null),
+            expected: json!({ "columns": columns, "old": [true, true, true, true, true] }),
+        };
+        let quick = ["YNYN", "YNYN", "NYNY", "YNYN", "NYNY"];
+        let right: Vec<Value> = (0..5)
+            .map(|i| {
+                let count = columns[i].as_array().unwrap().len();
+                json!({
+                    "quick": quick[i], "older": [[0x1E0A], [0x1E0A], [0x1E0A], [0x1E0A]], "streamSafe": columns[i], "stable": null,
+                    "display": [0x44, 0x307], "scripts": [["Latn", count]], "wide": vec!["N".repeat(count); 3],
+                    "identifier": true, "space": "-".repeat(count),
+                })
+            })
+            .collect();
+        assert_eq!(held(&case, &json!({ "texts": right })), Verdict::pass());
+        for (field, wrong) in [
+            ("quick", json!("YYYY")),
+            ("older", json!([[0x1E0A], [0x44], [0x1E0A], [0x1E0A]])),
+            ("display", json!([0x307, 0x44])),
+            ("display", json!([0x44])),
+            ("scripts", json!([["Latn", 9]])),
+            ("wide", json!(["N", "N", "W"])),
+            ("wide", json!(["N", "N"])),
+            ("identifier", json!(false)),
+            ("space", json!("--")),
+        ] {
+            let mut texts = right.clone();
+            texts[1][field] = wrong.clone();
+            assert_ne!(held(&case, &json!({ "texts": texts })), Verdict::pass(), "{field} {wrong}");
+        }
+        // The same wrong order for all of them has other characters than the text.
+        let mut texts = right.clone();
+        for text in &mut texts {
+            text["display"] = json!([0x44, 0x308]);
+        }
+        assert_ne!(held(&case, &json!({ "texts": texts })), Verdict::pass());
     }
 }

@@ -1,18 +1,32 @@
 # What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
 # (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+3.2/1/intro head
+  #4a8497a46395118a
+3.2/1/item-1 Unicode.Database.arabicMarkOrder
+  #af63c1d31843a41a
+3.2/1/item-2 Unicode.Database.arabicOrderAfter, Unicode.Database.arabicOrderOfMarks
+  #37894fe3ee90d93d
+3.2/1/item-3 Unicode.Database.shaddasFirst, Unicode.ArabicMarksTest.all_steps
+  #9a3c3658d9754e1f
+3.2/1/item-4 Unicode.Database.modifiersFirst, Unicode.Database.arabicOrderOfMarks, Unicode.ArabicMarksTest.all_steps
+  #ae96de73c1715e2e
+3.2/1/item-5 Unicode.Database.modifiersFirst, Unicode.Database.arabicOrderOfMarks, Unicode.ArabicMarksTest.all_steps
+  #3dff308ddd5dab70
 1/prose-1 reader
   #05b5ed81e2dc32c8
 1/requirement-1 reader
   #b5cca4e1081ca60f
 2/prose-1 reader
   #c1f41044fd39209e
+2/requirement-1 Unicode.Database.arabicMarkOrder_eq
+  #85bd389004c8c04a
 2/prose-2 reader
   #3bb29b1dec402d5c
 2/requirement-2 reader
   #d09bdba2526c3e9e
 2/prose-3 reader
   #37a3c29eb8de02cc
-2/prose-4 reader
+2/prose-4 Unicode.ArabicMarksTest.all_steps
   #24fbe249b27d0591
 2/prose-5 reader
   #57af71d83fcbd4bb
@@ -20,37 +34,49 @@
   #239aa819d843d5a9
 2/prose-7 reader
   #ba2739492e98206f
+2/prose-8 Unicode.Database.arabicMarkOrder_eq
+  #3a6ae96c039e34ba
 2/prose-9 reader
   #9b6775447584836b
 2/prose-10 reader
   #c94b7b69c5a479b6
-2/table-1 reader
+2/table-1 Unicode.ArabicMarksTest.classes_by_table_1
   #dd84c0130ca9beba
-3/prose-1 head
+3/prose-1 Unicode.Database.arabicMarkOrder
   #a2d94aab2ce18ec7
 3.1/requirement-1 reader
   #20c6cf6de0ee5e57
-3.1/prose-1 Unicode.property?
+3.1/prose-1 Unicode.Database.modifiersFirst, Unicode.ArabicMarksTest.modifier_marks
   #a1936dd98377c926
 3.1/requirement-2 reader
   #82fbe3ff7cc21405
 3.2/prose-1 reader
   #9ba09fc92b91f00e
+3.2/prose-2 Unicode.Database.arabicMarkOrder, Unicode.Database.arabicMarkOrder_of_others
+  #4a83a8e332d37f8c
+3.2/prose-3 Unicode.Database.areEquivalent_arabicMarkOrder
+  #3e0dab410935de86
 3.2/requirement-1 out it says what others may consider
   #0430156d769beec5
 3.2/requirement-2 out it says what others may consider
   #68e71119644003a1
 4.1/prose-1 reader
   #fa40d14ea9aef6df
+4.2/prose-1 Unicode.Database.arabicMarkOrder_joiner, Unicode.ArabicMarksTest.examples_of_section_4_3
+  #20c0654f03d8196c
 4.3/prose-1 head
   #1cfa1faa24b94840
 heading-15/prose-1 reader
   #7d5d951472ff7c60
 heading-15/prose-2 reader
   #7d0a6a3228c37f3e
-heading-15/requirement-1 out it asks something of authors, and nothing of who reads what they make
+heading-15/prose-3 Unicode.ArabicMarksTest.examples_of_section_4_3
+  #6dc433acaf9a1364
+heading-15/requirement-1 Unicode.ArabicMarksTest.examples_of_section_4_3
   #fb5f6b64f48710e7
-heading-15/requirement-2 out it asks something of authors, and nothing of who reads what they make
+heading-15/prose-4 Unicode.ArabicMarksTest.examples_of_section_4_3
+  #dad27a0930cefdf2
+heading-15/requirement-2 Unicode.ArabicMarksTest.examples_of_section_4_3
   #756329bcf73125c7
 heading-16/prose-1 reader
   #3ab023294aaa4dd0
@@ -64,27 +90,49 @@ heading-17/requirement-1 reader
   #be972ef2c5e13647
 heading-17/prose-4 reader
   #c62af94f90b20b9b
+heading-17/prose-5 Unicode.ArabicMarksTest.unchanged_texts
+  #d35f04e9042d326a
 heading-17/prose-6 reader
   #95a14d30aa9231bc
+heading-17/requirement-2 Unicode.ArabicMarksTest.examples_of_section_4_3
+  #cfaa3d63b9a1ea2d
 heading-18/prose-1 reader
   #8fcdc563938d36aa
-heading-18/requirement-1 out it asks something of authors, and nothing of who reads what they make
+heading-18/prose-2 Unicode.ArabicMarksTest.examples_of_section_4_3
+  #b42d229b02490eb4
+heading-18/requirement-1 Unicode.ArabicMarksTest.examples_of_section_4_3
   #81c4d7f43f776297
+heading-18/prose-3 Unicode.ArabicMarksTest.unchanged_texts
+  #d35f04e9042d326a
 heading-19/prose-1 reader
   #f652b9c8f216d85c
 heading-20/prose-1 reader
   #76e9518ba7ff20a9
+heading-20/requirement-1 Unicode.ArabicMarksTest.examples_of_section_4_3
+  #addeb287af9041cd
 heading-20/prose-2 reader
   #d63d6908674bc665
-heading-20/prose-4 out it asks something of authors, and nothing of who reads what they make
+heading-20/prose-3 Unicode.ArabicMarksTest.examples_of_section_4_3
+  #7290c60ba355d8ac
+heading-20/prose-4 Unicode.ArabicMarksTest.examples_of_section_4_3
   #69690f78cbb9e24b
 heading-21/prose-1 reader
   #3949ea3664d12506
+heading-21/requirement-1 Unicode.ArabicMarksTest.examples_of_section_4_3
+  #8348ee5d6454e96f
 heading-22/prose-1 reader
   #29cbba05ef580f94
+heading-22/requirement-1 Unicode.ArabicMarksTest.examples_of_section_4_3
+  #714419ece17c53d0
 heading-22/prose-2 reader
   #dc80bf9a9693e3bf
-5.2/requirement-1 reader
+heading-22/requirement-2 Unicode.ArabicMarksTest.examples_of_section_4_3
+  #366c25e4092987dd
+heading-23/prose-1 Unicode.ArabicMarksTest.crowns
+  #53fbda0ba67b9366
+5.1/prose-1 Unicode.ArabicMarksTest.decomposed_and_not_composed
+  #9ee2609c7933ba1c
+5.2/requirement-1 Unicode.Database.shaddasFirst, Unicode.ArabicMarksTest.classes_by_table_1
   #560637671d524b9e
 5.3/prose-1 reader
   #e8ae3c02de6b9c87
@@ -96,10 +144,12 @@ heading-22/prose-2 reader
   #78557f8ee5f7fb2b
 5.4/prose-4 reader
   #128c739a5dd90cc7
-heading-29/requirement-1 reader
+heading-29/requirement-1 Unicode.ArabicMarksTest.modifier_marks
   #09ab9088be7a3c7e
-heading-30/prose-1 reader
+heading-30/prose-1 Unicode.ArabicMarksTest.modifier_marks
   #69136ceb314599f8
+heading-31/requirement-1 Unicode.ArabicMarksTest.unchanged_texts, Unicode.ArabicMarksTest.modifier_marks
+  #5d09ec3f15c3fe68
 heading-31/prose-1 reader
   #e890d605d0b76dad
 5.5/requirement-1 reader
@@ -114,8 +164,10 @@ heading-31/prose-1 reader
   #5c1551ed3421cdd2
 5.8/prose-1 reader
   #5de9b892761bf35d
-5.8/requirement-1 reader
+5.8/requirement-1 Unicode.ArabicMarksTest.classes_by_table_1
   #5bc8450029d2c0fa
+5.8/prose-2 Unicode.ArabicMarksTest.noon_with_kasra
+  #c1b40bbe28a8a7c2
 5.8/requirement-2 out it asks something of authors, and nothing of who reads what they make
   #44d7125c7307c0bd
 5.8/requirement-3 out it asks something of authors, and nothing of who reads what they make

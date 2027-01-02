@@ -1,0 +1,6 @@
+# Of UAX #15's lists only that of §13 is an algorithm. What else looks like a list of steps is told item by item in `marks.txt`.
+
+[definitions]
+heading-25/1: no steps
+heading-26/1: no steps
+10/1: no steps

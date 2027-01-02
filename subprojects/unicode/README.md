@@ -200,13 +200,53 @@ example {flags : Flags} {domain d : List Nat} (h : toAscii reference flags domai
 
 A browser takes a host with the flags of the URL Standard, `{ checkHyphens := false, useStd3AsciiRules := false, verifyDnsLength := false }`, so it asks for the joiners and the Bidi rule. The three that it turns off are what registries and DNS ask for besides, and they are on by default here.
 
+**Scripts, widths, and Arabic marks** for whoever draws a text, which are about code points (UAX #24, #11 and #53). What these annexes leave open is an argument:
+
+```lean
+import Unicode.Rendering.ArabicMarks
+import Unicode.Rendering.Scripts
+import Unicode.Rendering.Widths
+open Unicode
+
+def points (s : String) : List Nat := s.toList.map Char.toNat
+
+-- The closing bracket belongs to what the opening one belongs to.
+#eval reference.scriptRuns (points "gamma (γ) is")
+-- [(Unicode.Script.Latin, 7), (Unicode.Script.Greek, 1), (Unicode.Script.Latin, 4)]
+#eval (points "aγ猫").map (reference.isWide · .eastAsian)
+-- [false, true, true]
+#eval (points "aγ猫").map (reference.isWide · .other)
+-- [false, false, true]
+
+-- A letter with a vowel and a shadda, in canonical order, and in the order in which they are put around it.
+#eval reference.arabicMarkOrder [0x628, 0x64E, 0x651] == [0x628, 0x651, 0x64E]
+-- true
+```
+
+**Identifiers** of programming languages (UAX #31): the default ones, and those of a language with sets of its own. Each normal form of an identifier is one, and its upper and lower case:
+
+```lean
+import Unicode.Syntax.Identifiers
+open Unicode Unicode.Database
+
+def points (s : String) : List Nat := s.toList.map Char.toNat
+
+#eval ["été", "x1", "1x", "a-b"].map fun s => reference.isIdentifier (points s)
+-- [true, true, false, false]
+#eval isIdentifierWith reference.isXidStart reference.isXidContinue (· == 0x2D) (points "a-b")
+-- true
+
+example (text : List Nat) (h : reference.isIdentifier text = true) : reference.isIdentifier (reference.normalize .nfkc text) = true :=
+  isIdentifier_normalize (by simp [editions, reference]) .nfkc h
+```
+
 **What isn't here yet:** the division of texts into clusters, words and sentences, line breaks, the order of bidirectional texts and the orders of single languages; [the plan](specs/061-unicode/plan.md) has their order. The data for them are here already, as `reference.wordBreak` and `reference.bidiClass`. The names of characters, such as LATIN SMALL LETTER E, are left out on purpose, because nothing in a browser reads them ([spec 061](specs/061-unicode/spec.md) FR18).
 
 ## What is in this folder
 
 - [Spec 061](specs/061-unicode/spec.md) says what it has to do, and which tests hold it to that.
 - Its [plan](specs/061-unicode/plan.md) says in which order, and what is done.
-- `lean/Unicode/` is its library, `Unicode`. It imports nothing but Lean's own library. The Character Database, normalization, case, collation and domain names are there, in versions 17.0.0 and 18.0.0; the other algorithms come next.
+- `lean/Unicode/` is its library, `Unicode`. It imports nothing but Lean's own library. The Character Database, normalization, case, collation, domain names, identifiers, and what of scripts, widths and Arabic marks drawing needs are there, in versions 17.0.0 and 18.0.0; the other algorithms come next.
 - `crates/unicode-tables` generates the database's tables from the files that Unicode publishes, and `crates/unicode-tests` has the suites, which read them once more.
 - `tests/` has what the suites are expected to do. The annexes are cited by the numbers of their sections and definitions, and none of their words are here ([spec 003](../../specs/003-repository-and-tooling/spec.md) FR14).
 

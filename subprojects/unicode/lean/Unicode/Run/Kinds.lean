@@ -6,6 +6,10 @@ import Unicode.Hangul
 import Unicode.Normalization.Equivalence
 import Unicode.Normalization.Kinds
 import Unicode.Normalization.Stability
+import Unicode.Rendering.ArabicMarks
+import Unicode.Rendering.Scripts
+import Unicode.Rendering.Widths
+import Unicode.Syntax.Identifiers
 
 /-!
 # What the runner says of the kinds of characters and of texts (spec 061 FR17)
@@ -55,8 +59,8 @@ def ofList (text : List Nat) : Json := .arr (text.map fun (c : Nat) => .num c)
 
 /-- What a text is: its combining sequences by D56 and D56a, for each of its places the base it depends on (D61a), its misplaced variation selectors (D57h),
 the length of the syllable block at its beginning (D134), whether it is a grapheme base (D58) and a pair that is not blocked (3.11), how it is cased (D139 to
-D145), what the quick check says of each form (UAX #15 §9), its stream-safe text (§13) and whether it is stable (§11). Of a text of two code points, what
-kind of variation sequence it is (D57c to D57e). -/
+D145), what the quick check says of each form (UAX #15 §9), its stream-safe text (§13) and whether it is stable (§11), the order of its marks for display (UAX #53), its runs of one script (UAX #24 §5), and whether each character is wide in an East Asian
+text, in another one, and where nothing is known (UAX #11 §5), whether it is a default identifier and what white space its characters are (UAX #31 §2, §4.1). Of a text of two code points, what kind of variation sequence it is (D57c to D57e). -/
 def ofText (db : Database) (text : List Nat) : Json :=
   let sequences (isExtended : Bool) := .arr ((db.combiningSequences text isExtended).map fun (s : CombiningSequence) => ofList [s.start, s.base, s.marks])
   let words := fun (t : List Nat) => [t]
@@ -76,6 +80,12 @@ def ofText (db : Database) (text : List Nat) : Json :=
     -- UAX #15 §11.3, §11.5: the NFC of 3.1, 3.2 and 4.0, and of 3.2 by the words of its specification (table 10).
     ("older", .arr ([((3, 1), false), ((3, 2), false), ((4, 0), false), ((3, 2), true)].map fun (v, byLetter) => ofList (db.normalizeAsIn v .nfc text byLetter))),
     ("stable", match db.stabilized? .nfc text with | some t => ofList t | none => .null),
+    ("identifier", .bool (db.isIdentifier text)),
+    ("space", .str (String.ofList (text.map fun c => match db.patternSpace? c with | some .endOfLine => 'E' | some .ignorable => 'I' | some .horizontal => 'H' | none => '-'))),
+    ("display", ofList (db.arabicMarkOrder text)),
+    ("scripts", .arr ((db.scriptRuns text).map fun (script, count) => .arr [.str ((Named.names script).headD ""), .num count])),
+    ("wide", .arr ([Database.WidthContext.eastAsian, .other, .unknown].map fun context =>
+      .str (String.ofList ((text.zip (text.tail.map some ++ [none])).map fun (c, next) => if db.isWide c context next then 'W' else 'N')))),
     ("variation", match text with
       | [c, s] => .obj [("sequence", .bool (db.isVariationSequence c s)), ("assigned", .bool (db.assignedVariation? c s).isSome)]
       | _ => .null)]

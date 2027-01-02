@@ -5,7 +5,7 @@ import Unicode.Table
 
 A table of mappings has a number for each of 2,097,152 places, and only some thousands are not 0. `Table.check` looks at these,
 and `Table.check_spec` says that what it finds holds for every code point: so the kernel's work grows with the entries and not
-with the code points.
+with the code points. Where its memory for all entries would be more than a small machine has, `Table.checkWithin` takes them in parts.
 -/
 
 namespace Unicode
@@ -163,5 +163,101 @@ theorem Table.check_spec {t : Table} (hd : Nat.blt 0 t.digits = true) (ht : t.ro
       rw [Bool.eq_false_iff]; intro h; have : i < t.half + t.half := by simpa [Nat.blt_eq] using h
       omega
     exact absurd (by rw [get, hb]) hn
+
+/-! ## A check in parts -/
+
+theorem checkDigits_of {width size : Nat} {p q r : Nat → Nat → Bool} (h : ∀ c n, p c n = true → q c n = true → r c n = true) {count number start : Nat}
+    (hp : checkDigits width size p count number start = true) (hq : checkDigits width size q count number start = true) : checkDigits width size r count number start = true := by
+  induction count generalizing number start with
+  | zero => rfl
+  | succ count ih =>
+    cases number with
+    | zero => rfl
+    | succ number =>
+      have step (p : Nat → Nat → Bool) : checkDigits width size p (count + 1) (number + 1) start =
+          match (number + 1) % size with
+          | 0 => checkDigits width size p count ((number + 1) >>> width) (start + 1)
+          | digit + 1 => p start (digit + 1) && checkDigits width size p count ((number + 1) >>> width) (start + 1) := rfl
+      rw [step] at hp hq ⊢
+      cases hn : (number + 1) % size with
+      | zero => rw [hn] at hp hq; exact ih hp hq
+      | succ digit =>
+        rw [hn] at hp hq
+        obtain ⟨p1, p2⟩ := Bool.and_eq_true_iff.1 hp
+        obtain ⟨q1, q2⟩ := Bool.and_eq_true_iff.1 hq
+        exact Bool.and_eq_true_iff.2 ⟨h _ _ p1 q1, ih p2 q2⟩
+
+theorem checkPlaces_of {p q r : Nat → Nat → Bool} (h : ∀ c n, p c n = true → q c n = true → r c n = true) {value count start : Nat}
+    (hp : checkPlaces p value count start = true) (hq : checkPlaces q value count start = true) : checkPlaces r value count start = true := by
+  induction count generalizing start with
+  | zero => rfl
+  | succ count ih =>
+    obtain ⟨p1, p2⟩ := Bool.and_eq_true_iff.1 hp
+    obtain ⟨q1, q2⟩ := Bool.and_eq_true_iff.1 hq
+    exact Bool.and_eq_true_iff.2 ⟨h _ _ p1 q1, ih p2 q2⟩
+
+theorem Trie.check_of {width size digits : Nat} {p q r : Nat → Nat → Bool} (h : ∀ c n, p c n = true → q c n = true → r c n = true) {t : Trie} {places start : Nat}
+    (hp : t.check width size digits p places start = true) (hq : t.check width size digits q places start = true) : t.check width size digits r places start = true := by
+  induction t generalizing places start with
+  | all value => cases value with
+    | zero => rfl
+    | succ value => exact checkPlaces_of h hp hq
+  | leaf a b c d e f g z =>
+    simp only [check, Bool.and_eq_true] at hp hq ⊢
+    obtain ⟨⟨⟨⟨⟨⟨⟨p0, p1⟩, p2⟩, p3⟩, p4⟩, p5⟩, p6⟩, p7⟩ := hp
+    obtain ⟨⟨⟨⟨⟨⟨⟨q0, q1⟩, q2⟩, q3⟩, q4⟩, q5⟩, q6⟩, q7⟩ := hq
+    exact ⟨⟨⟨⟨⟨⟨⟨checkDigits_of h p0 q0, checkDigits_of h p1 q1⟩, checkDigits_of h p2 q2⟩, checkDigits_of h p3 q3⟩, checkDigits_of h p4 q4⟩, checkDigits_of h p5 q5⟩, checkDigits_of h p6 q6⟩,
+      checkDigits_of h p7 q7⟩
+  | node low high ihl ihh =>
+    obtain ⟨p1, p2⟩ := Bool.and_eq_true_iff.1 hp
+    obtain ⟨q1, q2⟩ := Bool.and_eq_true_iff.1 hq
+    exact Bool.and_eq_true_iff.2 ⟨ihl p1 q1, ihh p2 q2⟩
+
+/-- What follows at each place from what two checks find there holds of the whole table. -/
+theorem Table.check_of {t : Table} {p q r : Nat → Nat → Bool} (h : ∀ c n, p c n = true → q c n = true → r c n = true) (hp : t.check p = true) (hq : t.check q = true) : t.check r = true :=
+  Trie.check_of h hp hq
+
+/-- Whether something holds of the entries of a table from one place on and before another one. Nothing is calculated of the others, so the kernel's memory grows with the entries of the range. -/
+def Table.checkWithin (t : Table) (first last : Nat) (p : Nat → Nat → Bool) : Bool :=
+  t.check fun c n => match Nat.ble first c, Nat.blt c last with
+    | true, true => p c n
+    | _, _ => true
+
+/-- Two ranges that meet are one. -/
+theorem Table.checkWithin_append {t : Table} {p : Nat → Nat → Bool} {a b c : Nat} (h1 : t.checkWithin a b p = true) (h2 : t.checkWithin b c p = true) : t.checkWithin a c p = true := by
+  refine check_of (fun x n hp hq => ?_) h1 h2
+  cases ha : Nat.ble a x <;> cases hc : Nat.blt x c <;> try rfl
+  dsimp only
+  cases hb : Nat.blt x b with
+  | true => rw [ha, hb] at hp; exact hp
+  | false =>
+    have : Nat.ble b x = true := Nat.ble_eq_true_of_le (Nat.le_of_not_lt fun hlt => by rw [show Nat.blt x b = true from Nat.ble_eq_true_of_le hlt] at hb; cases hb)
+    rw [this, hc] at hq; exact hq
+
+/-- Whether something holds of the entries from a place on. -/
+def Table.checkFrom (t : Table) (first : Nat) (p : Nat → Nat → Bool) : Bool :=
+  t.check fun c n => match Nat.ble first c with
+    | true => p c n
+    | false => true
+
+/-- A range and what comes behind it. -/
+theorem Table.checkFrom_of_within {t : Table} {p : Nat → Nat → Bool} {a b : Nat} (h1 : t.checkWithin a b p = true) (h2 : t.checkFrom b p = true) : t.checkFrom a p = true := by
+  refine check_of (fun x n hp hq => ?_) h1 h2
+  cases ha : Nat.ble a x with
+  | false => rfl
+  | true => cases hb : Nat.blt x b with
+    | true => rw [ha, hb] at hp; exact hp
+    | false =>
+      have : Nat.ble b x = true := Nat.ble_eq_true_of_le (Nat.le_of_not_lt fun hlt => by rw [show Nat.blt x b = true from Nat.ble_eq_true_of_le hlt] at hb; cases hb)
+      rw [this] at hq; exact hq
+
+/-- What holds before a place and from there on holds of the whole table. -/
+theorem Table.check_of_parts {t : Table} {p : Nat → Nat → Bool} {a : Nat} (h1 : t.checkWithin 0 a p = true) (h2 : t.checkFrom a p = true) : t.check p = true := by
+  refine check_of (fun x n hp hq => ?_) h1 h2
+  cases hb : Nat.blt x a with
+  | true => rw [show Nat.ble 0 x = true from Nat.ble_eq_true_of_le (Nat.zero_le x), hb] at hp; exact hp
+  | false =>
+    have : Nat.ble a x = true := Nat.ble_eq_true_of_le (Nat.le_of_not_lt fun hlt => by rw [show Nat.blt x a = true from Nat.ble_eq_true_of_le hlt] at hb; cases hb)
+    rw [this] at hq; exact hq
 
 end Unicode

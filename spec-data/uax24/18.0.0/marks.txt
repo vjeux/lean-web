@@ -32,7 +32,7 @@
   #4e15a4e69bcf6f7a
 1.4/prose-1 reader
   #e05007709533c2d1
-1.4/prose-2 Unicode.Database.collationEntry?
+1.4/prose-2 Unicode.ScriptsTest.weights_by_script
   #c224b6ccf5889731
 1.4/prose-3 reader
   #081fd21177ad6e5b
@@ -50,31 +50,37 @@
   #942bc4e81c1a70a5
 1.5/prose-4 reader
   #11d38f3797872e4d
-2.1/prose-1 Unicode.property?
+2.1/prose-1 Unicode.ScriptsTest.values_of_script, Unicode.ScriptsTest.sets_are_allowed
   #5e92c4d6448bce90
-2.1/prose-2 Unicode.DatabaseTest.values_that_no_line_has
+2.1/requirement-1 Unicode.ScriptsTest.inherited_scripts
+  #15b7c1c90788c3a8
+2.1/requirement-2 Unicode.ScriptsTest.values_of_script
+  #cb43840bfe05de21
+2.1/prose-2 Unicode.ScriptsTest.unknown_scripts
   #65b3c15d53203b6d
-2.1/prose-3 reader
+2.1/prose-3 Unicode.Script.isImplicit, Unicode.ScriptsTest.values_of_script
   #a30c3870df85d0dc
 2.1/prose-4 reader
   #e862f08c15d1424a
-2.1/requirement-3 reader
+2.1/requirement-3 Unicode.ScriptsTest.sound_marks_in_runs
   #469dcc5ad7eb44ca
-2.1/prose-6 Unicode.property?
+2.1/prose-5 Unicode.Database.scriptSequences, Unicode.Database.scriptsOf_mark, Unicode.ScriptsTest.marks_in_runs
+  #2d57d2c0f321a436
+2.1/prose-6 Unicode.ScriptsTest.values_of_script, Unicode.ScriptsTest.names_of_scripts
   #c313f947128f2966
 2.2/prose-1 reader
   #5d07aa255fddf481
 2.2/prose-2 reader
   #5b758c53a7a40ac6
-2.2/table-1 Unicode.DatabaseTest.names_are_matched_loosely
+2.2/table-1 Unicode.ScriptsTest.names_of_scripts
   #535f145cf483a6f0
-2.2/requirement-1 reader
+2.2/requirement-1 Unicode.ScriptsTest.names_of_scripts
   #f1176cdb50d8cd53
 2.2/prose-3 reader
   #b868138bc608c8d6
 2.2/prose-4 reader
   #6d1165cc7dfc988e
-2.2/prose-5 Unicode.DatabaseTest.names_are_matched_loosely
+2.2/prose-5 Unicode.ScriptsTest.names_with_a_q
   #d40a168fa7a3a8fa
 2.4/prose-1 reader
   #77b8de3f18b48244
@@ -98,7 +104,7 @@
   #77cc71465bbb0e3e
 2.4/prose-11 reader
   #a802bb71372f8fc3
-2.5/requirement-1 Unicode.Named.names
+2.5/requirement-1 Unicode.ScriptsTest.names_of_scripts, Unicode.Named.names
   #6df248b6779db4f7
 2.5/prose-1 reader
   #6d33a01083000216
@@ -110,67 +116,103 @@
   #f2a533558e66e1ed
 2.5/prose-5 reader
   #b7827d5f0b407770
-2.5/requirement-2 Unicode.Named.ofLooseName?
+2.5/requirement-2 Unicode.Named.ofLooseName?, Unicode.ScriptsTest.names_lead_to_one_script
   #43b5a74d901ed966
 2.7/prose-1 reader
   #dfdfcd08ac9a970c
 2.7/prose-2 reader
   #6f7b96711c2d90f2
+2.7/table-1 Unicode.ScriptsTest.scripts_of_symbols
+  #6d5587cefa752929
 2.7/requirement-1 reader
   #dd3863e099f17f69
 2.7/prose-3 reader
   #b3a14863b8b46bf9
+2.7/table-2 Unicode.ScriptsTest.scripts_of_symbols
+  #4238366b3b0f6df0
 2.7/requirement-2 reader
   #e98fe411755c7389
 2.7/prose-4 reader
   #50f0b7a6e50332b3
+2.7/table-3 Unicode.ScriptsTest.scripts_of_symbols
+  #ee4d769a28932127
 2.7/prose-5 out it says what others may consider
   #37f9e43b8566fc12
 3/prose-1 reader
   #c26fb5aa78661261
-3/prose-2 Unicode.Property.ofScripts
+3/prose-2 Unicode.Property.ofScripts, Unicode.ScriptsTest.sets_by_table_7, Unicode.ScriptsTest.sets_are_allowed
   #d5050f505599c133
 3/prose-3 reader
   #dc825f61245d27c5
+3/table-1 Unicode.ScriptsTest.sets_by_table_7
+  #462a7ee0c090111f
+3/prose-4 Unicode.ScriptsTest.sets_by_table_7
+  #e0de84b2c5b4b261
 3/prose-5 reader
   #53e697ae227c3ece
 3.1/prose-1 reader
   #cf39aa5f5a204aeb
+3.1/prose-2 Unicode.ScriptsTest.sets_are_allowed
+  #96d2d38cf3248bbc
+3.1/prose-3 Unicode.ScriptsTest.sets_are_allowed
+  #1abdde5a5a1d4a0d
+3.1/prose-4 Unicode.ScriptsTest.sets_are_allowed
+  #54e01e1d8117a28b
+3.1/requirement-1 Unicode.ScriptsTest.sets_are_allowed
+  #d4b99f258107e806
+3.1/prose-5 Unicode.ScriptsTest.sets_are_allowed
+  #e52874ebc69e351f
 3.1/prose-6 reader
   #d3bb7281c4504cf3
+3.1/requirement-2 Unicode.ScriptsTest.sets_are_allowed
+  #ef140955cf5ea24f
 3.1/requirement-3 reader
   #52c4a12eb278a1cb
 3.1/requirement-4 reader
   #a362f3b5777025d4
 3.1/prose-7 reader
   #8df0737897f93098
-3.1/requirement-5 reader
+3.1/requirement-5 Unicode.ScriptsTest.shared_digits
   #1dac112571086479
+3.1/data-1 Unicode.ScriptsTest.shared_digits
+  #94678cf4b1cb629e
+3.1/prose-8 Unicode.ScriptsTest.wrong_sets_are_refused
+  #fba0355e7679c7b2
 3.1/prose-9 reader
   #a1f23166ed99016e
-3.1/prose-10 Unicode.property?
+3.1/table-1 Unicode.ScriptsTest.wrong_sets_are_refused
+  #5d7b6fd4ae8706c0
+3.1/prose-10 Unicode.ScriptsTest.sets_by_table_7
   #5adb03c2d9e830f8
 4/prose-1 reader
   #776a5dd2bcd16f06
 4.1/prose-1 reader
   #06feb515bdd30d50
-4.1/prose-2 Unicode.DatabaseTest.values_that_no_line_has
+4.1/prose-2 Unicode.ScriptsTest.unknown_scripts
   #b23f1b2b045e3e29
 4.2/prose-1 reader
   #f7c022402726e25c
-4.2/prose-2 Unicode.DatabaseTest.values_of_every_kind
+4.2/prose-2 Unicode.ScriptsTest.sets_by_default
   #10cbe23b513f0616
 4.2/prose-3 reader
   #5f49624dc8cba426
-4.3/requirement-1 Unicode.Named.names, Unicode.Named.ofLooseName?
+4.3/requirement-1 Unicode.Named.names, Unicode.Named.ofLooseName?, Unicode.ScriptsTest.names_lead_to_one_script
   #f6f4747a5e5ec894
 5/prose-1 reader
   #15d7fb5f9f6ce1df
+5.1/requirement-1 Unicode.Database.scriptsAfter, Unicode.Database.scriptRuns, Unicode.ScriptsTest.script_runs_cases
+  #f3e0a2c143d81e8c
+5.1/requirement-2 Unicode.Database.scriptsAfter, Unicode.ScriptRules, Unicode.ScriptsTest.script_runs_cases, Unicode.ScriptsTest.brackets_in_runs
+  #3cde2e47ecc08525
 5.1/requirement-3 reader
   #ca05c3f1a9ca7705
-5.2/requirement-2 reader
+5.2/requirement-1 Unicode.Database.scriptsOf_mark, Unicode.Database.scriptSequences, Unicode.ScriptsTest.marks_in_runs
+  #6ff60d038f61915c
+5.2/requirement-2 Unicode.ScriptsTest.inherited_scripts
   #412a467d3f215353
-5.2/requirement-4 out it says what others may consider
+5.2/requirement-3 Unicode.Database.scriptSequences, Unicode.Database.ownScript?, Unicode.ScriptsTest.marks_in_runs
+  #ad6566c016992d8e
+5.2/requirement-4 Unicode.Database.ownScript?, Unicode.ScriptRules, Unicode.ScriptsTest.marks_in_runs
   #978eae622395d5f1
 5.2/requirement-5 out it says what others may consider
   #949fd7ed021b3ce7
@@ -182,9 +224,11 @@
   #05dd8aa3c10a3901
 5.3/prose-3 reader
   #f973d2fa0f0f18d0
+5.3/requirement-2 Unicode.Database.fewScripts?, Unicode.ScriptsTest.sound_marks_in_runs
+  #dda41b1494f2e296
 5.3/prose-4 reader
   #9043b8faca0385c4
-5.3/prose-5 Unicode.property?
+5.3/prose-5 Unicode.ScriptsTest.sets_by_table_7, Unicode.property?
   #ffc7dabe2d535094
 5.4/requirement-1 out it asks something of authors, and nothing of who reads what they make
   #b2a0d81d2261711c

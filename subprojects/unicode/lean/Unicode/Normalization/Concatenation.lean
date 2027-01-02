@@ -131,34 +131,33 @@ theorem splitLast_spec (p : Nat → Bool) (text : List Nat) : (splitLast p text)
     rw [hd] at this
     simpa using this
 
-/-- What is computed at the place where two normalized texts meet is what the normalization of both together gives. -/
-theorem IsQuick.concatenate_eq (h : db.IsQuick) {form : Form} {a b : List Nat} (ha : db.normalize form a = a)
-    (hb : db.normalize form b = b) : db.concatenate form a b = db.normalize form (a ++ b) := by
+/-- What is computed at the place where two normalized texts meet is what the normalization of both together gives, when the code points at which they are parted are boundaries. -/
+theorem IsQuick.concatenateAt_eq (h : db.IsQuick) {form : Form} {p : Nat → Bool} (hp : ∀ c, p c = true → db.isBoundary form c = true) {a b : List Nat}
+    (ha : db.normalize form a = a) (hb : db.normalize form b = b) : db.concatenateAt form p a b = db.normalize form (a ++ b) := by
   -- Where a text is parted before a boundary, its normalization is parted, and what is normalized stays so.
-  have part (x y : List Nat) (hy : x = [] ∨ y = [] ∨ ∃ c rest, y = c :: rest ∧ db.isBoundary form c = true) :
+  have part (x y : List Nat) (hy : x = [] ∨ y = [] ∨ ∃ c rest, y = c :: rest ∧ p c = true) :
       db.normalize form (x ++ y) = db.normalize form x ++ db.normalize form y := by
     have hn : db.normalize form [] = [] := by cases form <;> rfl
     rcases hy with rfl | rfl | ⟨c, rest, rfl, hc⟩
     · rw [hn]; rfl
     · rw [hn, List.append_nil, List.append_nil]
-    · exact h.normalize_append hc x rest
-  obtain ⟨h1, h2⟩ := splitLast_spec (db.isBoundary form) a
-  have h3 := List.takeWhile_append_dropWhile (p := (!db.isBoundary form ·)) (l := b)
-  unfold concatenate
+    · exact h.normalize_append (hp c hc) x rest
+  obtain ⟨h1, h2⟩ := splitLast_spec p a
+  have h3 := List.takeWhile_append_dropWhile (p := (!p ·)) (l := b)
+  unfold concatenateAt
   dsimp only
-  generalize (splitLast (db.isBoundary form) a).1 = before at h1 h2 ⊢
-  generalize (splitLast (db.isBoundary form) a).2 = last at h1 h2 ⊢
-  have h4 : b.dropWhile (!db.isBoundary form ·) = [] ∨ ∃ c rest, b.dropWhile (!db.isBoundary form ·) = c :: rest ∧
-      db.isBoundary form c = true := by
-    have := List.head?_dropWhile_not (!db.isBoundary form ·) b
-    cases hd : b.dropWhile (!db.isBoundary form ·) with
+  generalize (splitLast p a).1 = before at h1 h2 ⊢
+  generalize (splitLast p a).2 = last at h1 h2 ⊢
+  have h4 : b.dropWhile (!p ·) = [] ∨ ∃ c rest, b.dropWhile (!p ·) = c :: rest ∧ p c = true := by
+    have := List.head?_dropWhile_not (!p ·) b
+    cases hd : b.dropWhile (!p ·) with
     | nil => exact .inl rfl
     | cons c rest => rw [hd] at this; exact .inr ⟨c, rest, rfl, by simpa using this⟩
-  generalize b.takeWhile (!db.isBoundary form ·) = first at h3 ⊢
-  generalize b.dropWhile (!db.isBoundary form ·) = after at h3 h4 ⊢
+  generalize b.takeWhile (!p ·) = first at h3 ⊢
+  generalize b.dropWhile (!p ·) = after at h3 h4 ⊢
   subst h1 h3
   have hl : before = [] ∨ last ++ (first ++ after) = [] ∨
-      ∃ c rest, last ++ (first ++ after) = c :: rest ∧ db.isBoundary form c = true := by
+      ∃ c rest, last ++ (first ++ after) = c :: rest ∧ p c = true := by
     rcases h2 with h2 | ⟨c, rest, rfl, hc⟩
     · exact .inl h2
     · exact .inr (.inr ⟨c, _, rfl, hc⟩)
@@ -166,10 +165,9 @@ theorem IsQuick.concatenate_eq (h : db.IsQuick) {form : Form} {a b : List Nat} (
   have h6 := (h.normal.of_append ((part first after (.inr h4)).symm.trans hb)).2
   rw [List.append_assoc, part _ _ hl, h5, ← List.append_assoc last, part _ _ (.inr h4), h6]
 
-/-- spec 061 FR2: two texts in a form, one after the other as UAX #15 §9.1 does it, are what the normalization of both together
-gives. -/
+/-- spec 061 FR2: UAX #15 §1.4/prose-2 and §9.1/prose-11: two texts in a form, parted at code points with the class 0 and the value Yes, are what the normalization of both together gives. -/
 theorem concatenate_eq {db : Database} (h : db ∈ editions) {form : Form} {a b : List Nat} (ha : db.isNormalized form a = true)
     (hb : db.isNormalized form b = true) : db.concatenate form a b = db.normalize form (a ++ b) :=
-  (editions_are_quick h).concatenate_eq (beq_iff_eq.1 ha) (beq_iff_eq.1 hb)
+  (editions_are_quick h).concatenateAt_eq (fun _ => id) (beq_iff_eq.1 ha) (beq_iff_eq.1 hb)
 
 end Unicode.Database

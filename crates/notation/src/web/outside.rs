@@ -494,7 +494,7 @@ impl<'a> Outside<'a> {
                 let Some((mark, begins)) = marked.get(&read.unit.unit) else { continue };
                 let says = on_a_line(&read.unit.says);
                 ensure!(
-                    says.starts_with(begins.as_str()),
+                    are_its_words(&says, begins),
                     "{}: the words of {} are others: {}",
                     web.data.join("marks.txt").display(),
                     read.unit.unit,
@@ -1996,6 +1996,18 @@ mod tests {
         let moved = PAGE.replace("must keep every", "must keep each");
         assert!(
             project.with(&moved, |outside, web| outside.units(web)).is_err(),
+            "the mark is about other words"
+        );
+        // A list of steps that Lean does, in a text without entries, has the number of its words, too; other words are refused.
+        let listed = Project::new("marks-of-a-list");
+        listed.write("a/entries.notation", "");
+        let mark = |lines: &str| listed.with(PAGE, |outside, web| super::mark(outside, web, lines));
+        mark("= Web.keep\n  top\n").expect("nobody has written its steps");
+        let steps = listed.read("a/marks.txt").lines().last().expect("it has words").trim().to_string();
+        assert!(steps.starts_with('#') && listed.state("top") == MARKED, "{steps}: {}", listed.state("top"));
+        listed.write("a/marks.txt", &format!("top Web.keep\n  {}\n", number_in_their_place("Others")));
+        assert!(
+            listed.with(PAGE, |outside, web| outside.units(web)).is_err(),
             "the mark is about other words"
         );
         // Units with one mark are in one list, those that stand behind each other as a range; a unit without words in the file gets its number.

@@ -28,9 +28,13 @@
   #0d7831e37fd22253
 1.1/prose-1 reader
   #4f54ff15b0535b1d
-1.1/prose-4 reader
+1.1/prose-2 Unicode.IdentifiersTest.sets_are_disjoint
+  #508d09b6fa31f545
+1.1/prose-3 Unicode.IdentifiersTest.sets_are_disjoint
+  #eb68084c1e26bc1e
+1.1/prose-4 Unicode.IdentifiersTest.syntax_is_the_same_in_both_versions
   #38f4fc942d46d11a
-1.1/requirement-1 reader
+1.1/requirement-1 Unicode.IdentifiersTest.identifiers_are_stable
   #44b5e2c9d9678745
 1.1/prose-5 reader
   #0d0c4b710e72f424
@@ -104,10 +108,16 @@
   #d14acfcb1f4a6052
 2/requirement-1 out it says what others may consider
   #9c7c667b27f2ce0b
+2/prose-3 Unicode.Database.isIdentifierWith
+  #495feee834c7c2b2
+2/prose-4 Unicode.Database.isIdentifierWith, Unicode.Database.isIdentifierAfter, Unicode.IdentifiersTest.words_with_a_middle
+  #3e130b744550c2bb
 2/prose-5 reader
   #8d00566d8c0dfa4c
 2/prose-6 reader
   #46f6af4c2b8859b6
+2/table-1 Unicode.IdentifiersTest.properties_by_table_2, Unicode.IdentifiersTest.modifications_for_nfkc
+  #6ba6bb84ab45c3ff
 2/prose-7 reader
   #294a23ae0e4a1f40
 2/prose-8 reader
@@ -118,6 +128,12 @@
   #5859255be48694bc
 2/requirement-3 out it says what others may consider
   #3052dc9bd5949075
+2/requirement-4 Unicode.Database.isIdentifier
+  #184146cfbaba859d
+2/prose-10 Unicode.Database.isIdentifier, Unicode.IdentifiersTest.default_identifiers
+  #62acfcfdc8ea2cb7
+2/prose-11 Unicode.Database.isIdentifierWith, Unicode.IdentifiersTest.words_with_a_middle
+  #7a564b0c87426a83
 2/requirement-5 out it says what others may consider
   #dd45f5ab96c690be
 2/requirement-6 out it says what others may consider
@@ -164,18 +180,38 @@
   #dae9a9e5197ef4bd
 2/requirement-15 reader
   #98534c9b0a4f248e
+2/requirement-16 Unicode.IdentifiersTest.identifiers_are_stable
+  #60b06e088e406a51
 2/requirement-17 out it says what others may consider
   #31fa7f51a90dfdfd
+2/prose-23 Unicode.IdentifiersTest.digits_at_the_beginning
+  #8ddeba526fe26c44
+2/prose-24 Unicode.IdentifiersTest.digits_at_the_beginning
+  #7fa5abe1bd32063a
+2/prose-25 Unicode.IdentifiersTest.digits_at_the_beginning
+  #ca9554fc22f9838d
+2/prose-26 Unicode.IdentifiersTest.digits_at_the_beginning
+  #336a234dc156be58
+2.1/requirement-1 Unicode.IdentifiersTest.letters_with_marks, Unicode.Database.isIdentifier_normalize_iff
+  #cc26a70d78027960
+2.1/prose-1 Unicode.IdentifiersTest.marks_and_modifiers
+  #98dce81c1f5db0d6
+2.2/prose-1 Unicode.IdentifiersTest.marks_and_modifiers
+  #4a69325df86354a4
 2.2/requirement-1 out it says what others may consider
   #076d0e854cc51942
 2.3/requirement-1 reader
   #e919e0193a3afb16
+2.3/requirement-2 Unicode.IdentifiersTest.ignorable_characters
+  #4893f9f8c06f709b
 2.3/prose-1 reader
   #9c3cf1274ad50067
 2.3/requirement-3 out it says what others may consider
   #82e4c86b96f37c90
 2.3/prose-2 reader
   #f9aca851d1517b90
+2.3/prose-3 Unicode.Database.caselessKey, Unicode.IdentifiersTest.ignored_when_compared
+  #1a10c6a87fc8d416
 2.3/prose-4 reader
   #40286d825fe9e934
 2.3/prose-5 reader
@@ -186,13 +222,17 @@
   #68120a59799bfa6f
 2.5/prose-2 reader
   #af0e90be6d0071b6
+2.5/prose-3 Unicode.IdentifiersTest.characters_kept_for_stability
+  #1553ac3ae5097157
 2.5/prose-4 reader
   #42b461f306a91449
 2.5/prose-5 reader
   #d5affb5f91256789
+2.5/prose-6 Unicode.IdentifiersTest.characters_kept_for_stability
+  #c74197630270816e
 2.5/prose-7 reader
   #4efaf900e77d4d62
-2.5/prose-8 reader
+2.5/prose-8 Unicode.IdentifiersTest.identifiers_are_stable
   #2aabe49378314619
 2.5/prose-9 out it says what others may consider
   #df3487d64cb6158f
@@ -200,8 +240,10 @@
   #ddb7325453a322fd
 4/prose-1 reader
   #23d071ea52349571
-4/requirement-2 Unicode.property?
+4/requirement-2 Unicode.IdentifiersTest.kinds_of_white_space, Unicode.IdentifiersTest.sets_are_disjoint
   #bbe1bba1fef8fa1b
+4/requirement-3 Unicode.IdentifiersTest.syntax_is_the_same_in_both_versions
+  #3d3fd924be8e5b66
 4/requirement-4 out it says what others may consider
   #afc68c42a867c051
 4/prose-2 reader
@@ -216,8 +258,34 @@
   #8a96f0265e7f24ba
 4.1/requirement-4 out it says what others may consider
   #eb0a296255326770
+4.1/requirement-5 Unicode.Database.patternSpace?
+  #c4cde14ff6f22ee5
+4.1/prose-2 Unicode.Database.patternSpace?
+  #d7c883ee26d802c4
+4.1/requirement-6 Unicode.Database.patternSpace?, Unicode.IdentifiersTest.kinds_of_white_space
+  #9fc67a2bbb19c5e4
+4.1/prose-3 Unicode.Database.patternSpace?, Unicode.IdentifiersTest.kinds_of_white_space
+  #9c2b8da3c4d910bb
+4.1/prose-4 Unicode.Database.patternSpace?, Unicode.IdentifiersTest.kinds_of_white_space
+  #6ac306fe8f53721f
+4.1/prose-5 Unicode.Database.patternSpace?, Unicode.IdentifiersTest.kinds_of_white_space
+  #1477dad0cc60c839
+4.1/prose-6 Unicode.Database.patternSpace?, Unicode.IdentifiersTest.kinds_of_white_space
+  #dd74f537a78f036e
+4.1/prose-7 Unicode.Database.patternSpace?, Unicode.IdentifiersTest.kinds_of_white_space
+  #ecff21494456ae0a
+4.1/prose-8 Unicode.Database.patternSpace?, Unicode.IdentifiersTest.kinds_of_white_space
+  #2abfd60b1fb2709e
+4.1/prose-9 Unicode.Database.patternSpace?, Unicode.IdentifiersTest.kinds_of_white_space
+  #53771e90648f45e7
+4.1/requirement-7 Unicode.Database.patternSpace?, Unicode.IdentifiersTest.kinds_of_white_space
+  #e44f6405f589b2ab
+4.1/requirement-8 Unicode.Database.patternSpace?, Unicode.IdentifiersTest.kinds_of_white_space
+  #4d0c45a9965a0b21
 4.1/prose-10 out it says what others may consider
   #9cf375e7b16fe83e
+4.1/prose-11 Unicode.Database.patternSpace?, Unicode.IdentifiersTest.kinds_of_white_space
+  #1b4b787913335f73
 4.1/prose-12 reader
   #8b71741424461556
 4.1/prose-13 reader
@@ -232,28 +300,66 @@
   #f1bc34c290f8bb62
 5/requirement-4 out it says what others may consider
   #9d496a769bbe2217
+5/prose-2 Unicode.IdentifiersTest.filtered_by_nfkc
+  #9747b0da3b3087ac
 5/requirement-5 out it says what others may consider
   #4f9cf3928e516a78
-5/requirement-6 Unicode.Database.caselessKey
+5/prose-3 Unicode.IdentifiersTest.filtered_by_folding
+  #73a0227ad7c45f9b
+5/requirement-6 Unicode.Database.caselessKey, Unicode.Database.toNFKCCasefold, Unicode.IdentifiersTest.ignored_when_compared, Unicode.IdentifiersTest.decomposed_before_folding
   #ce834ef39a096adb
 5/requirement-7 out it says what others may consider
   #dd0eb96db4058620
-5.1/prose-1 Unicode.property?
+5.1/prose-1 Unicode.IdentifiersTest.modifications_for_nfkc, Unicode.IdentifiersTest.identifiers_by_id_are_not_closed
   #0c0b6868a6bfc071
+5.1.1/prose-1 Unicode.IdentifiersTest.modifications_for_nfkc, Unicode.IdentifiersTest.identifiers_by_id_are_not_closed
+  #162a185d971d939a
+5.1.1/prose-2 Unicode.IdentifiersTest.modifications_for_nfkc
+  #43fe91c166ae09f4
+5.1.1/prose-3 Unicode.IdentifiersTest.modifications_for_nfkc
+  #4883a67a4a66c555
+5.1.1/prose-4 Unicode.IdentifiersTest.modifications_for_nfkc
+  #8039c08db13ce6c0
+5.1.1/prose-5 Unicode.IdentifiersTest.modifications_for_nfkc
+  #4b3656914459770a
+5.1.2/requirement-1 Unicode.IdentifiersTest.modifications_for_nfkc
+  #8f254370861ee163
+5.1.3/prose-1 Unicode.Database.isIdentifier_normalize
+  #16c73059c33346a9
 5.1.3/prose-2 reader
   #e5236ca4c2adcbe8
+5.1.3/table-1 Unicode.Database.isIdentifier_normalize
+  #26fdd8c4847dcba4
+5.1.3/prose-3 Unicode.Database.isIdentifier_toLowercase, Unicode.Database.isIdentifier_toUppercase, Unicode.Database.isIdentifier_toCasefold
+  #cf4f3156f8aeef24
 5.1.3/prose-4 reader
   #c7068614ac986fd0
+5.1.3/table-2 Unicode.Database.isIdentifier_toLowercase, Unicode.Database.isIdentifier_toUppercase, Unicode.Database.isIdentifier_toCasefold
+  #ac1b1930fa7e5a4a
+5.1.3/prose-5 Unicode.IdentifiersTest.iota_below
+  #7b3c2a0527da9a91
+5.1.3/prose-6 Unicode.Database.isIdentifier_normalize_iff, Unicode.IdentifiersTest.symbols_that_become_identifiers
+  #f2f3783a0d725347
 5.1.3/prose-7 reader
   #3d4ed08a7b912c90
+5.1.3/table-3 Unicode.Database.isIdentifier_normalize_iff, Unicode.IdentifiersTest.symbols_that_become_identifiers
+  #adc4115914339252
+5.1.3/prose-8 Unicode.IdentifiersTest.symbols_that_become_identifiers
+  #acc2d3e38d592395
 5.1.3/prose-9 reader
   #9d52e74edc0fb5b2
+5.1.3/table-4 Unicode.IdentifiersTest.symbols_that_become_identifiers
+  #7354af012423b7ba
 5.1.3/prose-10 out it says what others may consider
   #c6b97a2f2b35e8d4
-5.1.3/requirement-1 reader
+5.1.3/prose-11 Unicode.Database.isIdentifier_normalize_iff
+  #09c538d8abaa641c
+5.1.3/requirement-1 Unicode.IdentifiersTest.former_exceptions
   #3e4f1f247f93dec2
 5.1.3/prose-12 reader
   #bad6d8ea29cb96ea
+5.1.3/table-5 Unicode.IdentifiersTest.former_exceptions
+  #ab06fd2ff21f898b
 5.1.3/requirement-2 out it says what others may consider
   #4bf3cac6119daf9b
 5.1.3/requirement-3 out it says what others may consider

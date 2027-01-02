@@ -1,0 +1,4 @@
+# The steps of §3.2 are told one by one in `marks.txt`, each with its own Lean.
+
+[definitions]
+3.2/1: no steps
