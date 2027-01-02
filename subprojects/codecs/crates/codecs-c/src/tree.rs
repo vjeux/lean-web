@@ -20,6 +20,8 @@ pub enum Expr {
     Before(String, Box<Expr>),
     SizeOf(Box<Expr>),
     SizeOfType(TypeName),
+    /// `va_arg(list, int)`
+    Next(Box<Expr>, TypeName),
     Cast(TypeName, Box<Expr>),
     Binary(String, Box<Expr>, Box<Expr>),
     Choice(Box<Expr>, Box<Expr>, Box<Expr>),
@@ -238,6 +240,13 @@ impl Printer {
             Expr::SizeOfType(own) => {
                 self.put(&["sizeof", "("]);
                 self.type_name(own);
+                self.put(&[")"]);
+            }
+            Expr::Next(list, of) => {
+                self.put(&["va_arg", "("]);
+                self.expression(list);
+                self.put(&[","]);
+                self.type_name(of);
                 self.put(&[")"]);
             }
             Expr::Cast(to, own) => {
@@ -464,6 +473,7 @@ impl Expr {
             | Expr::After(own, _)
             | Expr::Before(_, own)
             | Expr::SizeOf(own)
+            | Expr::Next(own, _)
             | Expr::Cast(_, own) => own.walk(show),
             Expr::Index(left, right)
             | Expr::Binary(_, left, right)
@@ -482,7 +492,8 @@ impl Expr {
 }
 
 impl Initial {
-    fn walk(&self, show: &mut dyn FnMut(&Expr)) {
+    /// Shows every expression in it.
+    pub fn walk(&self, show: &mut dyn FnMut(&Expr)) {
         match self {
             Initial::One(value) => value.walk(show),
             Initial::All(all, _) => all.iter().for_each(|own| own.walk(show)),

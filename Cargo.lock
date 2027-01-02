@@ -137,6 +137,7 @@ name = "codecs-c"
 version = "0.0.0"
 dependencies = [
  "anyhow",
+ "flate2",
  "generated",
  "rfc-text",
  "units",
@@ -159,6 +160,7 @@ name = "codecs-tests"
 version = "0.0.0"
 dependencies = [
  "anyhow",
+ "codecs-c",
  "codecs-notation",
  "conformance",
  "pdf-text",

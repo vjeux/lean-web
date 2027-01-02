@@ -1,5 +1,5 @@
 #![forbid(unsafe_code)]
-//! The suites of codecs: `cargo xtask conformance codecs/<suite>`; and FFmpeg, which `cargo xtask examples <text> --ask` asks for the answers of examples.
+//! The suites of codecs: `cargo xtask conformance codecs/<suite>`; and FFmpeg and the program of Opus's RFC, which `cargo xtask examples <text> --ask` asks for the answers of examples.
 
 mod av1;
 mod carried;
@@ -10,6 +10,7 @@ mod h264;
 mod ivf;
 mod meson;
 mod notation;
+mod opus;
 
 use std::process::ExitCode;
 
@@ -39,6 +40,12 @@ fn main() -> ExitCode {
             &h264::Held,
             &examples::Examples,
         ],
-        &|source| Ok(Box::new(ffmpeg::Ffmpeg::of(source)?)),
+        &|source| {
+            Ok(if source.join("rfc6716.txt").is_file() {
+                Box::new(opus::Opus::of(source)?)
+            } else {
+                Box::new(ffmpeg::Ffmpeg::of(source)?)
+            })
+        },
     )
 }

@@ -77,7 +77,13 @@ fn run(root: &Path, arguments: &[String]) -> Result<bool> {
     let program = Program::rfc6386(&corrected)?;
     let narrative = Narrative::read(&corrected)?.program;
     let own = Program::own();
+    let of = |name: &str| -> Result<String> {
+        let path = set.directory(name)?.join(format!("{name}.txt"));
+        std::fs::read_to_string(&path).with_context(|| format!("reading {}", path.display()))
+    };
+    let opus = Program::rfc6716(&of("rfc6716")?, &of("rfc8251")?)?;
     let mut modules = Library::read(&program)?.modules("Vp8", program.name)?;
+    modules.extend(Library::read(&opus)?.modules("Opus", "RFC 6716 with the changes of RFC 8251")?);
     modules.extend(Library::read(&narrative)?.modules("Narrative", narrative.name)?);
     modules.extend(Library::read(&own)?.modules("Own", own.name)?);
     let modules = generated::files(modules)?;

@@ -9,6 +9,7 @@ publish.workspace = true
 
 [dependencies]
 anyhow.workspace = true
+codecs-c = { path = "../codecs-c" }
 codecs-notation = { path = "../codecs-notation" }
 conformance.workspace = true
 pdf-text.workspace = true
@@ -32,9 +33,9 @@ runner = "lean-web-codecs"
 seconds = 60
 megabytes = 4096
 
-# Who is asked for their answers: FFmpeg, built from its source with nothing but what it is asked about.
+# Who is asked for their answers: FFmpeg, built from its source with nothing but what it is asked about, and the program that RFC 6716 has in its appendix, with the changes of RFC 8251.
 [package.metadata.examples]
-inputs = ["ffmpeg-source"]
+inputs = ["ffmpeg-source", "rfc6716"]
 
 # Streams of others, decoded, against the sums that come with them.
 [package.metadata.suites.av1]

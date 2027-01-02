@@ -15,6 +15,10 @@ typedef unsigned int uint32_t;
 typedef int jmp_buf[1];
 typedef int va_list;
 #define NULL ((void *)0)
+#define CHAR_BIT 8
+#define INT_MAX 2147483647
+int abs(int of);
+void *memmove(void *to, const void *from, size_t size);
 void *malloc(size_t size);
 void *calloc(size_t count, size_t size);
 void *memalign(size_t alignment, size_t size);

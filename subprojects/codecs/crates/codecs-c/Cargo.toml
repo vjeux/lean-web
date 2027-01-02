@@ -9,7 +9,7 @@ publish.workspace = true
 
 [package.metadata.gen]
 writes = "lean/Codecs/C/Gen/"
-reads = ["rfc6386", "rfc-errata"]
+reads = ["rfc6386", "rfc6716", "rfc8251", "rfc-errata"]
 # What these quote of RFC 6386 is held to it.
 checks = ["lean/Codecs/**.lean", "/docs/open-points.md", "/docs/disagreements.md", "/docs/spec-issues/*.md", "/DIFFERENCES.md"]
 
@@ -21,6 +21,7 @@ words = { "*" = ["rfc-text", "show", "<text>", "<units>", "<inputs>"] }
 
 [dependencies]
 anyhow.workspace = true
+flate2.workspace = true
 generated.workspace = true
 rfc-text = { path = "../../../../crates/rfc-text" }
 units.workspace = true

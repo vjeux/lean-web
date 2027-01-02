@@ -224,7 +224,8 @@ impl Narrative {
             }
         }
         files.insert(FILE.to_string(), index);
-        Ok(Narrative { program: Program { name: "RFC 6386", files, sections }, text: text.join("\n") + "\n" })
+        let program = Program { name: "RFC 6386", files, sections, ..Program::default() };
+        Ok(Narrative { program, text: text.join("\n") + "\n" })
     }
 }
 

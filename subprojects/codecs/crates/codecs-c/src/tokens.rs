@@ -94,9 +94,20 @@ pub fn read(file: &str, source: &str) -> Result<Vec<Token>> {
                 );
             }
             (Kind::Quoted, end + 1)
-        } else if first.is_ascii_digit() {
-            // A number of the preprocessor: `0x9d`, `1.5`, `10UL`.
-            let end = rest.find(|c| !is_of_word(c) && c != '.').unwrap_or(rest.len());
+        } else if first.is_ascii_digit()
+            || first == '.' && rest[1..].starts_with(|c: char| c.is_ascii_digit())
+        {
+            // A number of the preprocessor: `0x9d`, `1.5`, `10UL`, `.5e-3f`.
+            let is_hexadecimal = rest.starts_with("0x") || rest.starts_with("0X");
+            let mut end = 0;
+            let mut is_behind_e = false;
+            for c in rest.chars() {
+                if !(is_of_word(c) || c == '.' || is_behind_e && (c == '-' || c == '+')) {
+                    break;
+                }
+                is_behind_e = !is_hexadecimal && (c == 'e' || c == 'E');
+                end += c.len_utf8();
+            }
             (Kind::Number, end)
         } else if is_of_word(first) {
             (Kind::Name, rest.find(|c| !is_of_word(c)).unwrap_or(rest.len()))
@@ -139,9 +150,12 @@ struct Branch {
 }
 
 impl<'a> Preprocessor<'a> {
-    /// What a compiler gets of a file, with all that it includes.
-    pub fn run(files: &'a Files, file: &str) -> Result<(Vec<Token>, BTreeSet<String>)> {
+    /// What a compiler gets of a file, with all that it includes. `before` is a file that is read before it, or none.
+    pub fn run(files: &'a Files, before: &str, file: &str) -> Result<(Vec<Token>, BTreeSet<String>)> {
         let mut own = Preprocessor { files, macros: BTreeMap::new(), out: Vec::new(), read: BTreeSet::new() };
+        if !before.is_empty() {
+            own.include(before, 0)?;
+        }
         own.include(file, 0)?;
         Ok((own.out, own.read))
     }
@@ -356,7 +370,7 @@ mod tests {
 
     fn run(files: &[(&str, &str)]) -> Result<String> {
         let files = files.iter().map(|(name, source)| (name.to_string(), source.to_string())).collect();
-        let (all, _) = Preprocessor::run(&files, "a.c")?;
+        let (all, _) = Preprocessor::run(&files, "", "a.c")?;
         Ok(all.iter().map(|own| own.text.as_str()).collect::<Vec<_>>().join(" "))
     }
 

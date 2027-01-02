@@ -8,7 +8,7 @@ use std::rc::Rc;
 
 use anyhow::{Context as _, Result, bail, ensure};
 
-use crate::parse::{number, value};
+use crate::parse::{self, number, real};
 use crate::tree::{Declaration, Declarator, Expr, Initial, Parameters, TypeName, Word};
 
 #[derive(Clone, Debug, PartialEq)]
@@ -18,6 +18,8 @@ pub enum Type {
         bytes: u32,
         is_signed: bool,
     },
+    /// A `float` with 4 bytes or a `double` with 8.
+    Real(u32),
     Pointer(Rc<Type>),
     Array(Rc<Type>, u32),
     /// A `struct` or a `union`, by its number in `World::records`.
@@ -27,6 +29,52 @@ pub enum Type {
 
 pub const INT: Type = Type::Number { bytes: 4, is_signed: true };
 pub const UNSIGNED: Type = Type::Number { bytes: 4, is_signed: false };
+pub const LONG: Type = Type::Number { bytes: 8, is_signed: true };
+pub const LONG_UNSIGNED: Type = Type::Number { bytes: 8, is_signed: false };
+
+/// The value of an expression that a compiler knows.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Constant {
+    Whole(i64),
+    /// One with a point, in so many bytes.
+    Real(f64, u32),
+}
+
+impl Constant {
+    /// The number with a point that it is, in so many bytes.
+    pub fn real(self, bytes: u32) -> f64 {
+        match self {
+            Constant::Whole(own) if bytes == 4 => f64::from(own as f32),
+            Constant::Whole(own) => own as f64,
+            Constant::Real(own, _) if bytes == 4 => f64::from(own as f32),
+            Constant::Real(own, _) => own,
+        }
+    }
+}
+
+/// What a sign between two numbers with a point makes of them, in so many bytes: a number of the same kind, or whether something holds.
+pub fn between(sign: &str, a: f64, b: f64, bytes: u32) -> Result<Constant> {
+    let of = |own: f64| Constant::Real(own, bytes);
+    let truth = |own: bool| Constant::Whole(i64::from(own));
+    let (x, y) = (a as f32, b as f32);
+    Ok(match (sign, bytes) {
+        ("+", 4) => of(f64::from(x + y)),
+        ("-", 4) => of(f64::from(x - y)),
+        ("*", 4) => of(f64::from(x * y)),
+        ("/", 4) => of(f64::from(x / y)),
+        ("+", _) => of(a + b),
+        ("-", _) => of(a - b),
+        ("*", _) => of(a * b),
+        ("/", _) => of(a / b),
+        ("==", _) => truth(a == b),
+        ("!=", _) => truth(a != b),
+        ("<", _) => truth(a < b),
+        ("<=", _) => truth(a <= b),
+        (">", _) => truth(a > b),
+        (">=", _) => truth(a >= b),
+        _ => bail!("`{sign}` between numbers that are not whole"),
+    })
+}
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Signature {
@@ -74,6 +122,8 @@ pub enum Symbol {
 #[derive(Default)]
 pub struct Statics {
     pub bytes: Vec<u8>,
+    /// The addresses that stand in them: where, and which.
+    pub pointers: BTreeMap<u32, u32>,
     /// Those that are there, by the place where they are declared: a file that many include is read many times.
     known: BTreeMap<String, u32>,
 }
@@ -83,9 +133,11 @@ pub const START: u32 = 0x1_0000;
 
 impl Statics {
     /// The address of these bytes, which are put there once under a name.
-    fn put(&mut self, name: String, align: u32, bytes: &[u8]) -> u32 {
+    fn put(&mut self, name: String, align: u32, bytes: &[u8]) -> Result<u32> {
         if let Some(at) = self.known.get(&name) {
-            return *at;
+            let there = self.bytes.get((*at - START) as usize..).and_then(|own| own.get(..bytes.len()));
+            ensure!(there == Some(bytes), "two variables that stay are called {name}");
+            return Ok(*at);
         }
         while !self.bytes.len().is_multiple_of(align as usize) {
             self.bytes.push(0);
@@ -93,7 +145,7 @@ impl Statics {
         let at = START + self.bytes.len() as u32;
         self.bytes.extend_from_slice(bytes);
         self.known.insert(name, at);
-        at
+        Ok(at)
     }
 }
 
@@ -137,7 +189,7 @@ impl World {
 
     pub fn size(&self, of: &Type) -> Result<u32> {
         Ok(match of {
-            Type::Number { bytes, .. } => *bytes,
+            Type::Number { bytes, .. } | Type::Real(bytes) => *bytes,
             Type::Pointer(_) => 4,
             Type::Array(of, count) => self.size(of)? * count,
             Type::Record(at) => {
@@ -183,9 +235,13 @@ impl World {
             }
         }
         let has = |word: &str| plain.contains(&word);
-        ensure!(!has("float") && !has("double"), "a number that is not whole");
         let bytes = match () {
             () if has("void") => return Ok(Type::Void),
+            () if has("float") => return Ok(Type::Real(4)),
+            () if has("double") => {
+                ensure!(!has("long"), "a `long double`");
+                return Ok(Type::Real(8));
+            }
             () if has("char") => 1,
             () if has("short") => 2,
             () if plain.iter().filter(|word| **word == "long").count() > 1 => 8,
@@ -334,22 +390,88 @@ impl World {
         Ok(self.declared(&base, &own.declarator)?.1)
     }
 
+    /// A whole number that a compiler knows.
     pub fn constant(&mut self, expr: &Expr) -> Result<i64> {
-        // `sizeof` needs the types.
-        if let Expr::SizeOfType(of) = expr {
-            let of = self.type_name(of)?;
-            return Ok(i64::from(self.size(&of)?));
+        match self.known(expr)? {
+            Constant::Whole(own) => Ok(own),
+            Constant::Real(own, _) => bail!("{own} is not whole"),
         }
-        if let Expr::Binary(sign, left, right) = expr {
-            let number = |value: i64| Box::new(Expr::Number(value.unsigned_abs().to_string()));
-            let (left, right) = (self.constant(left)?, self.constant(right)?);
-            if left >= 0 && right >= 0 {
-                return value(&Expr::Binary(sign.clone(), number(left), number(right)), &|_| None);
+    }
+
+    /// The value of an expression that a compiler knows: a number, or the address of something that stays.
+    pub fn known(&mut self, expr: &Expr) -> Result<Constant> {
+        Ok(match expr {
+            Expr::Number(text) => match real(text) {
+                Some(own) => own.map(|(own, bytes)| Constant::Real(own, bytes))?,
+                None => Constant::Whole(number(text)?.0),
+            },
+            Expr::Letter(_) => Constant::Whole(parse::value(expr, &|_| None)?),
+            Expr::Name(name) => match self.find(name) {
+                Some(Symbol::Constant(own)) => Constant::Whole(*own),
+                // An array is its address.
+                Some(Symbol::Global(at, Type::Array(..))) => Constant::Whole(i64::from(*at)),
+                _ => bail!("`{name}` is no constant"),
+            },
+            Expr::Paren(own) => self.known(own)?,
+            Expr::SizeOfType(of) => {
+                let of = self.type_name(of)?;
+                Constant::Whole(i64::from(self.size(&of)?))
             }
-        }
-        value(expr, &|name| match self.find(name) {
-            Some(Symbol::Constant(value)) => Some(*value),
-            _ => None,
+            Expr::Before(sign, own) if sign == "&" => Constant::Whole(i64::from(self.address(own)?.0)),
+            Expr::Before(sign, own) => match (&**sign, self.known(own)?) {
+                ("+", own) => own,
+                ("-", Constant::Real(own, bytes)) => Constant::Real(-own, bytes),
+                (sign, Constant::Whole(own)) => Constant::Whole(parse::before(sign, own)?),
+                _ => bail!("`{sign}` in front of a number that is not whole"),
+            },
+            Expr::Cast(to, own) => {
+                let to = self.type_name(to)?;
+                match (to, self.known(own)?) {
+                    (Type::Real(bytes), own) => Constant::Real(own.real(bytes), bytes),
+                    (Type::Pointer(_), own) => own,
+                    (to @ Type::Number { .. }, Constant::Whole(own)) => Constant::Whole(wrapped(own, &to)),
+                    (to @ Type::Number { .. }, Constant::Real(own, _)) => {
+                        Constant::Whole(wrapped(own as i64, &to))
+                    }
+                    _ => bail!("no type of a number"),
+                }
+            }
+            Expr::Choice(test, yes, no) => {
+                let own = if self.constant(test)? != 0 { yes } else { no };
+                self.known(own)?
+            }
+            Expr::Binary(sign, left, right) => match (self.known(left)?, self.known(right)?) {
+                (Constant::Whole(a), Constant::Whole(b)) => Constant::Whole(parse::binary(sign, a, b)?),
+                (a, b) => {
+                    let of = |own: Constant| if let Constant::Real(_, bytes) = own { bytes } else { 0 };
+                    let bytes = of(a).max(of(b));
+                    between(sign, a.real(bytes), b.real(bytes), bytes)?
+                }
+            },
+            _ => bail!("no constant"),
+        })
+    }
+
+    /// The address of something that stays, and its type: a variable, or a part of one.
+    fn address(&mut self, expr: &Expr) -> Result<(u32, Type)> {
+        Ok(match expr {
+            Expr::Paren(own) => self.address(own)?,
+            Expr::Name(name) => match self.find(name) {
+                Some(Symbol::Global(at, of)) => (*at, of.clone()),
+                _ => bail!("the address of `{name}` is not known"),
+            },
+            Expr::Index(of, index) => {
+                let (at, of) = self.address(of)?;
+                let Type::Array(of, _) = of else { bail!("an index of something that is no array") };
+                let by = u32::try_from(self.constant(index)?)? * self.size(&of)?;
+                (at + by, (*of).clone())
+            }
+            Expr::Member(own, false, name) => {
+                let (at, of) = self.address(own)?;
+                let field = self.field(&of, name)?;
+                (at + field.at, field.of.clone())
+            }
+            _ => bail!("the address of something that has none yet"),
         })
     }
 
@@ -366,10 +488,13 @@ impl World {
             (of, _) => of,
         };
         let mut bytes = vec![0; self.size(&of)? as usize];
+        let mut pointers = Vec::new();
         if let Some(initial) = initial {
-            self.fill(&mut bytes, 0, &of, initial)?;
+            self.fill(&mut bytes, &mut pointers, 0, &of, initial)?;
         }
-        Ok((statics.put(key.to_string(), self.align(&of)?, &bytes), of))
+        let at = statics.put(key.to_string(), self.align(&of)?, &bytes)?;
+        statics.pointers.extend(pointers.into_iter().map(|(inside, to)| (at + inside, to)));
+        Ok((at, of))
     }
 
     /// The address of a text, with its zero at the end.
@@ -390,16 +515,24 @@ impl World {
             }
         }
         bytes.push(0);
-        Ok((statics.put(format!("text {parts:?}"), 1, &bytes), bytes.len() as u32))
+        Ok((statics.put(format!("text {parts:?}"), 1, &bytes)?, bytes.len() as u32))
     }
 
-    fn fill(&mut self, bytes: &mut [u8], at: u32, of: &Type, initial: &Initial) -> Result<()> {
+    /// Gives a variable its bytes, and says which of them are addresses.
+    fn fill(
+        &mut self,
+        bytes: &mut [u8],
+        pointers: &mut Vec<(u32, u32)>,
+        at: u32,
+        of: &Type,
+        initial: &Initial,
+    ) -> Result<()> {
         match (of, initial) {
             (Type::Array(of, count), Initial::All(all, _)) => {
                 ensure!(all.len() <= *count as usize, "{} values for {count}", all.len());
                 let size = self.size(of)?;
                 for (i, own) in all.iter().enumerate() {
-                    self.fill(bytes, at + size * i as u32, of, own)?;
+                    self.fill(bytes, pointers, at + size * i as u32, of, own)?;
                 }
             }
             (Type::Record(own), Initial::All(all, _)) => {
@@ -408,12 +541,26 @@ impl World {
                 ensure!(all.len() <= if own.is_union { 1 } else { fields.len() }, "too many values");
                 for (field, own) in fields.iter().zip(all) {
                     ensure!(field.bits.is_none(), "bits with a value");
-                    self.fill(bytes, at + field.at, &field.of, own)?;
+                    self.fill(bytes, pointers, at + field.at, &field.of, own)?;
                 }
             }
             (Type::Number { bytes: size, .. }, Initial::One(value)) => {
                 let value = self.constant(value)?.to_le_bytes();
                 bytes[at as usize..][..*size as usize].copy_from_slice(&value[..*size as usize]);
+            }
+            (Type::Real(size), Initial::One(value)) => {
+                let value = self.known(value)?.real(*size);
+                match size {
+                    4 => bytes[at as usize..][..4].copy_from_slice(&(value as f32).to_le_bytes()),
+                    _ => bytes[at as usize..][..8].copy_from_slice(&value.to_le_bytes()),
+                }
+            }
+            (Type::Pointer(_), Initial::One(value)) => {
+                let value = u32::try_from(self.constant(value)?)?;
+                bytes[at as usize..][..4].copy_from_slice(&value.to_le_bytes());
+                if value != 0 {
+                    pointers.push((at, value));
+                }
             }
             _ => bail!("a value of another type"),
         }
@@ -421,11 +568,32 @@ impl World {
     }
 }
 
-/// The type of a number that is written out: `int`, unless it is too large or says that it has no sign.
+/// A number in as many bits as a type has.
+pub fn wrapped(value: i64, of: &Type) -> i64 {
+    match of {
+        Type::Number { bytes: 1, is_signed: false } => i64::from(value as u8),
+        Type::Number { bytes: 1, is_signed: true } => i64::from(value as i8),
+        Type::Number { bytes: 2, is_signed: false } => i64::from(value as u16),
+        Type::Number { bytes: 2, is_signed: true } => i64::from(value as i16),
+        Type::Number { bytes: 4, is_signed: true } => i64::from(value as i32),
+        Type::Number { bytes: 4, .. } | Type::Pointer(_) => i64::from(value as u32),
+        _ => value,
+    }
+}
+
+/// The type of a number that is written out: `int`, unless it is too large or says that it has no sign or that it is a `long long`.
 pub fn of_number(text: &str) -> Result<(i64, Type)> {
     let (value, is_unsigned) = number(text)?;
-    ensure!(value <= i64::from(u32::MAX), "`{text}` is too large");
-    Ok((value, if is_unsigned || value > i64::from(i32::MAX) { UNSIGNED } else { INT }))
+    let is_long = text.to_ascii_lowercase().trim_end_matches('u').ends_with("ll");
+    Ok((
+        value,
+        match value {
+            _ if value < 0 || is_unsigned && (is_long || value > i64::from(u32::MAX)) => LONG_UNSIGNED,
+            _ if is_long || value > i64::from(u32::MAX) => LONG,
+            _ if is_unsigned || value > i64::from(i32::MAX) => UNSIGNED,
+            _ => INT,
+        },
+    ))
 }
 
 #[cfg(test)]
@@ -476,5 +644,14 @@ mod tests {
             world.global(&mut statics, &name.unwrap(), of, own.all[0].value.as_ref()).unwrap();
         }
         assert_eq!(statics.bytes, [1, 0, 254, 255, 2, 1, 0, 0, 255, 255, 255, 255, 7, 0, 0, 0]);
+        assert!(statics.pointers.is_empty());
+        let (at, of) = (START + 16, Type::Array(Rc::new(Type::Pointer(Rc::new(INT))), 2));
+        let value = Initial::All(
+            vec![Initial::One(Expr::Number("0".into())), Initial::One(Expr::Name("r".into()))],
+            false,
+        );
+        world.define("r", Symbol::Global(START + 8, Type::Array(Rc::new(INT), 2)));
+        assert_eq!(world.global(&mut statics, "p", of, Some(&value)).unwrap().0, at);
+        assert_eq!((statics.pointers, statics.bytes[20]), (BTreeMap::from([(at + 4, START + 8)]), 8));
     }
 }

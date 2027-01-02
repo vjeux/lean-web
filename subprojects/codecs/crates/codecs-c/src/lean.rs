@@ -5,18 +5,23 @@
 //! - What an expression does stands in statements of its own, in the order in which C may do it, and only where C gets to it: what is behind
 //!   `&&`, `||` and `?` is done in a branch.
 //! - A loop is `for _ in C.loop do`, and a `goto` goes to a number of a loop around the whole function.
+//! - A function that calls itself does so `DEEPEST` times inside of each other at most, and what it has in memory has room for as many.
+//! - What a call has behind the parameters of a function with `...` is in the memory of the caller, one after the other, and `va_arg` goes along there.
 //! - What is not read here stops the generator. So does what C leaves open and what would mean something else in Lean.
 
+use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
 
 use anyhow::{Context as _, Result, bail, ensure};
 
-use crate::parse;
+use crate::parse::{self, Read};
 use crate::source::Program;
 use crate::tokens::Preprocessor;
 use crate::tree::{Declaration, Expr, Function, Initial, Item, Statement};
-use crate::types::{INT, Signature, Statics, Symbol, Type, UNSIGNED, World, of_number};
+use crate::types::{
+    INT, LONG_UNSIGNED, START, Signature, Statics, Symbol, Type, UNSIGNED, World, of_number, wrapped,
+};
 
 /// What an expression gives.
 #[derive(Clone, Debug)]
@@ -58,6 +63,15 @@ impl Value {
         Value { constant: Some(wrapped(value, &of)), ..Value::one("", of) }
     }
 
+    /// A number with a point, by its bits.
+    fn real(value: f64, bytes: u32) -> Value {
+        let text = match bytes {
+            4 => format!("(Float32.ofBits 0x{:08X} /- {} -/)", (value as f32).to_bits(), value as f32),
+            _ => format!("(Float.ofBits 0x{:016X} /- {value} -/)", value.to_bits()),
+        };
+        Value::one(text, Type::Real(bytes))
+    }
+
     /// The whole of it.
     fn text(&self) -> String {
         if let Some(value) = self.constant {
@@ -80,19 +94,6 @@ impl Value {
     }
 }
 
-/// A number in as many bits as a type has.
-fn wrapped(value: i64, of: &Type) -> i64 {
-    match of {
-        Type::Number { bytes: 1, is_signed: false } => i64::from(value as u8),
-        Type::Number { bytes: 1, is_signed: true } => i64::from(value as i8),
-        Type::Number { bytes: 2, is_signed: false } => i64::from(value as u16),
-        Type::Number { bytes: 2, is_signed: true } => i64::from(value as i16),
-        Type::Number { bytes: 4, is_signed: true } => i64::from(value as i32),
-        Type::Number { bytes: 4, .. } | Type::Pointer(_) => i64::from(value as u32),
-        _ => value,
-    }
-}
-
 /// How many bytes a number has, and whether it has a sign. An address has none.
 fn number(of: &Type) -> Result<(u32, bool)> {
     match of {
@@ -104,6 +105,9 @@ fn number(of: &Type) -> Result<(u32, bool)> {
 
 /// A type in Lean.
 fn lean(of: &Type) -> Result<String> {
+    if let Type::Real(bytes) = of {
+        return Ok(if *bytes == 4 { "Float32" } else { "Float" }.to_string());
+    }
     let (bytes, is_signed) = number(of)?;
     Ok(format!("{}Int{}", if is_signed { "" } else { "U" }, 8 * bytes))
 }
@@ -130,6 +134,8 @@ enum Place {
 enum Inside {
     Loop,
     Switch,
+    /// One that has a loop around it, which runs once: a `break` stands in the middle of a case.
+    SwitchOnce,
 }
 
 /// A function in Lean.
@@ -146,6 +152,24 @@ struct Made {
 /// Where the text of a function has what is known when all functions are: the memory of the one that is called.
 const STACK: char = '\u{1}';
 
+/// How many calls of a function that calls itself may be inside of each other.
+const DEEPEST: u32 = 8;
+
+/// The functions of C's own library that take and give numbers and do nothing else, with what they are in `Codecs.C.Machine` and `Codecs.C.Real`.
+const OF_NUMBERS: [(&str, &str); 8] = [
+    ("abs", "absolute"),
+    ("atan2", "angle"),
+    ("sqrt", "squareRoot"),
+    ("cos", "cosine"),
+    ("exp", "exponential"),
+    ("log", "logarithm"),
+    ("floor", "floorOf"),
+    ("fabs", "distance"),
+];
+
+/// From how many lines on a function is given more steps.
+const LONG: usize = 300;
+
 /// The words that Lean has for something else.
 const TAKEN: [&str; 25] = [
     "abbrev", "at", "by", "def", "do", "else", "end", "for", "from", "fun", "have", "if", "in", "instance",
@@ -153,41 +177,80 @@ const TAKEN: [&str; 25] = [
 ];
 
 /// The names of `Codecs.C.Machine` and of what is made here, which a variable may not have.
-const OWN: [&str; 21] = [
+const OWN: [&str; 42] = [
+    "M",
+    "absolute",
     "alloc",
+    "angle",
     "copy",
+    "cosine",
+    "deep",
+    "distance",
+    "exponential",
+    "f32",
+    "f64",
     "fill",
+    "floorOf",
     "holds",
     "jumpsHere",
+    "logarithm",
     "loop",
+    "move",
+    "narrow",
     "notZero",
     "part",
     "put16",
     "put32",
+    "put64",
     "put8",
+    "putF32",
+    "putF64",
+    "rest",
     "result",
     "s16",
     "s32",
+    "s64",
     "s8",
+    "squareRoot",
     "stack",
     "statics",
     "truth",
     "u16",
     "u32",
+    "u64",
     "u8",
+    "widen",
 ];
 
 fn name_of(name: &str) -> String {
     match name {
         _ if TAKEN.contains(&name) => format!("«{name}»"),
-        _ if OWN.contains(&name) => format!("{name}_"),
+        _ if OWN.contains(&name) || is_made(name) => format!("{name}_"),
         _ => name.to_string(),
     }
 }
 
+/// Whether a name is one that is made here for a value that stays as it is: `t1`.
+fn is_made(name: &str) -> bool {
+    name.strip_prefix('t').is_some_and(|number| number.parse::<u32>().is_ok())
+}
+
+/// What is done with each expression of a piece of a program.
+type Visit<'a> = dyn FnMut(&Expr) + 'a;
+
 /// What is made of a program.
 #[derive(Default)]
 pub struct Library {
+    /// The names that the program is read for, and those that these need: all of them when there is none.
+    asked: BTreeSet<String>,
+    /// The functions that read what a call has behind their parameters.
+    with_rest: BTreeSet<String>,
+    /// The variables that several files can see, by their names. One that two files define has no place that a third could mean.
+    shared: BTreeMap<String, Option<(u32, Type)>>,
+    /// The functions that call themselves.
+    recursive: BTreeSet<String>,
+    /// The functions that the program has itself. Another one is of C's library.
+    its_own: BTreeSet<String>,
     statics: Statics,
     functions: BTreeMap<String, Made>,
     records: BTreeMap<String, Vec<String>>,
@@ -220,16 +283,41 @@ impl Library {
     /// Reads every file of a program that ends in `.c`, with those that it includes.
     pub fn read(program: &Program) -> Result<Library> {
         let mut library = Library::default();
+        let mut read = Vec::new();
         for file in program.files.keys().filter(|name| name.ends_with(".c")) {
-            let (tokens, files) = Preprocessor::run(&program.files, file)?;
-            library.files.extend(files);
+            let (tokens, files) = Preprocessor::run(&program.files, program.before, file)?;
+            read.push((file, files, parse::items(&tokens)?));
+        }
+        library.ask(program, read.iter().flat_map(|(.., items)| items.iter().map(|own| &own.item)));
+        // What one file has can be used by another that is read before it. So the variables of such a program get their places first.
+        let is_extern = |own: &Read| matches!(&own.item, Item::Declare(own) if own.has("extern"));
+        let has_extern = read.iter().any(|(.., items)| items.iter().any(is_extern));
+        for (file, _, items) in read.iter().filter(|_| has_extern) {
             let mut world = World::new();
-            for own in parse::items(&tokens)? {
+            for own in items {
+                let (place, at) = (own.from.to_string(), (own.from.file.to_string(), own.from.line));
+                match &own.item {
+                    Item::Declare(declaration) => library.declare(&mut world, declaration, &place, &at, true),
+                    Item::Function(_) => Ok(()),
+                }
+                .with_context(|| format!("{place}, which {file} has"))?;
+            }
+        }
+        for (file, files, items) in read {
+            let mut world = World::new();
+            let mut is_used = false;
+            for own in items {
                 let place = own.from.to_string();
                 let at = (own.from.file.to_string(), own.from.line);
                 let read = match &own.item {
-                    Item::Declare(declaration) => library.declare(&mut world, declaration, &place, &at),
+                    Item::Declare(declaration) => {
+                        library.declare(&mut world, declaration, &place, &at, false)
+                    }
+                    Item::Function(function) if !library.is_asked(function.declarator.name()) => {
+                        library.declared(&mut world, function)
+                    }
                     Item::Function(function) => {
+                        is_used |= own.from.file == *file;
                         let source = &program.files[&own.from.file];
                         let lines =
                             source.lines().skip(own.from.line - 1).take(own.to.line + 1 - own.from.line);
@@ -239,7 +327,7 @@ impl Library {
                             function.declarator.name().unwrap_or_default(),
                             program.name,
                             own.from.file,
-                            lines.collect::<Vec<_>>().join("\n").replace("-/", "- /")
+                            lines.collect::<Vec<_>>().join("\n").replace("-/", "- /").replace("/-", "/ -")
                         );
                         library.function(&mut world, function, head, &at)
                     }
@@ -247,23 +335,87 @@ impl Library {
                 read.with_context(|| place)?;
             }
             library.records(&world);
+            if is_used || library.asked.is_empty() {
+                library.files.extend(files);
+            }
         }
         Ok(library)
+    }
+
+    /// Which functions and variables the program is read for: its roots, and all that these name.
+    fn ask<'a>(&mut self, program: &Program, items: impl Iterator<Item = &'a Item>) {
+        let mut names: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+        for own in items {
+            let mut of = |name: Option<&str>, show: &dyn Fn(&mut Visit)| {
+                let Some(name) = name else { return };
+                let own = names.entry(name.to_string()).or_default();
+                show(&mut |expr| match expr {
+                    Expr::Name(name) => drop(own.insert(name.clone())),
+                    Expr::Next(..) => drop(own.insert("va_arg".to_string())),
+                    _ => {}
+                });
+            };
+            match own {
+                Item::Function(own) => {
+                    self.its_own.extend(own.declarator.name().map(str::to_string));
+                    of(own.declarator.name(), &|show| own.body.iter().for_each(|own| own.walk(show)));
+                }
+                Item::Declare(own) => {
+                    for own in &own.all {
+                        of(own.declarator.name(), &|show| {
+                            own.value.iter().for_each(|own| own.walk(show));
+                        });
+                    }
+                }
+            }
+        }
+        let has_rest =
+            |(name, own): (&String, &BTreeSet<String>)| own.contains("va_arg").then(|| name.clone());
+        self.with_rest = names.iter().filter_map(has_rest).collect();
+        let itself = names.iter().filter(|(name, own)| own.contains(*name));
+        self.recursive = itself.map(|(name, _)| name.clone()).collect();
+        let mut next: Vec<String> = program.roots.iter().map(|name| name.to_string()).collect();
+        while let Some(name) = next.pop() {
+            next.extend(names.get(&name).into_iter().flatten().cloned());
+            if let Some(own) = names.remove(&name) {
+                next.extend(own);
+            }
+            self.asked.insert(name);
+        }
+    }
+
+    fn is_asked(&self, name: Option<&str>) -> bool {
+        self.asked.is_empty() || name.is_some_and(|name| self.asked.contains(name))
     }
 }
 
 impl Library {
-    /// A declaration outside of functions.
+    /// What a function is, without its body.
+    fn declared(&mut self, world: &mut World, function: &Function) -> Result<()> {
+        let base = world.base(&function.words)?;
+        let (name, of) = world.declared(&base, &function.declarator)?;
+        let (Some(name), Type::Function(signature)) = (name, of) else { bail!("no function") };
+        let parameters = function.declarator.parameters().context("a function without parameters")?;
+        let own = Signature { has_dots: parameters.has_dots, ..(*signature).clone() };
+        world.define(&name, Symbol::Function(Rc::new(own)));
+        Ok(())
+    }
+
+    /// A declaration outside of functions. `is_first` is the time that only gives variables their places.
     fn declare(
         &mut self,
         world: &mut World,
         own: &Declaration,
         place: &str,
         at: &(String, usize),
+        is_first: bool,
     ) -> Result<()> {
         let base = world.base(&own.words)?;
+        let parts = &mut self.parts;
         let mut part = |name: &str, kind| {
-            self.parts.insert(at.clone(), Part { name: name.to_string(), kind, calls: vec![] });
+            if !is_first {
+                parts.insert(at.clone(), Part { name: name.to_string(), kind, calls: vec![] });
+            }
         };
         if let Some(name) = own.defines() {
             part(name, PartKind::Record);
@@ -277,16 +429,31 @@ impl Library {
                 }
                 world.name_record(&of, &name);
                 world.define(&name, Symbol::Type(of));
-            } else if let Type::Function(own) = of {
-                world.define(&name, Symbol::Function(own));
+            } else if let Type::Function(signature) = of {
+                let has_dots = declared.declarator.parameters().is_some_and(|own| own.has_dots);
+                let signature = Signature { has_dots, ..(*signature).clone() };
+                world.define(&name, Symbol::Function(Rc::new(signature)));
+            } else if !(self.asked.is_empty() || self.asked.contains(&name)) {
+                // Nobody asks for it.
+            } else if own.has("extern") {
+                match self.shared.get(&name) {
+                    Some(Some((at, of))) => world.define(&name, Symbol::Global(*at, of.clone())),
+                    Some(None) => bail!("two files define `{name}`"),
+                    None => ensure!(is_first, "`{name}` is defined nowhere"),
+                }
             } else {
-                ensure!(!own.has("extern"), "`{name}` is defined somewhere else");
                 part(&name, PartKind::Variable);
                 let key = format!("{place} {name}");
                 let (at, of) = world.global(&mut self.statics, &key, of, declared.value.as_ref())?;
                 let places = self.globals.entry(name.clone()).or_default();
                 if !places.contains(&at) {
                     places.push(at);
+                }
+                if !own.has("static") {
+                    let there = self.shared.entry(name.clone()).or_insert_with(|| Some((at, of.clone())));
+                    if there.as_ref().is_some_and(|own| own.0 != at) {
+                        *there = None;
+                    }
                 }
                 world.define(&name, Symbol::Global(at, of));
             }
@@ -300,7 +467,9 @@ impl Library {
             let Some(fields) = &own.fields else { continue };
             let mut lines = vec![format!("def {}.size : UInt32 := {}", own.name, own.size)];
             for field in fields.iter().filter(|field| field.bits.is_none()) {
-                lines.push(format!("def {}.{} : UInt32 := {}", own.name, field.name, field.at));
+                // `size` is that of the record.
+                let name = if field.name == "size" { "size_" } else { &field.name };
+                lines.push(format!("def {}.{name} : UInt32 := {}", own.name, field.at));
             }
             self.records.insert(own.name.clone(), lines);
         }
@@ -323,9 +492,16 @@ impl Library {
         world.define(&name, Symbol::Function(Rc::new(own)));
         let parameters = world.parameters(parameters)?;
         world.open();
+        let calls_itself = self.recursive.contains(&name);
+        let has_rest = self.with_rest.contains(&name);
         let mut body = Body {
             world,
             statics: &mut self.statics,
+            name: name.clone(),
+            with_rest: &self.with_rest,
+            recursive: &self.recursive,
+            its_own: &self.its_own,
+            declared: vec![BTreeSet::new()],
             lines: vec![],
             depth: 1,
             fresh: 0,
@@ -338,7 +514,11 @@ impl Library {
             calls: BTreeSet::new(),
         };
         look(&function.body, &mut body.taken, &mut body.set);
-        let given = body.head(parameters)?;
+        body.depth += usize::from(calls_itself);
+        let mut given = body.head(parameters)?;
+        if has_rest {
+            given += " (rest : UInt32)";
+        }
         let mut ends = body.block(&function.body, true)?;
         if signature.result != Type::Void && !ends {
             // C has no value for a function that ends without one.
@@ -352,7 +532,11 @@ impl Library {
             Type::Void | Type::Record(_) => "Unit".to_string(),
             of => lean(of)?,
         };
-        let head = format!("{head}\ndef {name}{STACK}{name}{STACK}{given} : M {result} := do");
+        let deep = if calls_itself { " (deep : Nat)" } else { "" };
+        let begin =
+            if calls_itself { "match deep with\n  | 0 => throw .tooDeep\n  | deep + 1 => do" } else { "do" };
+        let head = format!("{head}\ndef {name}{deep}{STACK}{name}{STACK}{given} : M {result} := {begin}");
+
         let own = Made {
             head,
             calls: std::mem::take(&mut body.calls),
@@ -379,16 +563,68 @@ impl Library {
         if let Some(need) = known.get(name) {
             return Ok(*need);
         }
-        ensure!(!above.contains(&name.to_string()), "`{name}` calls itself");
+        ensure!(!above.contains(&name.to_string()), "`{name}` calls one that calls it");
         above.push(name.to_string());
         let own = self.functions.get(name).with_context(|| format!("`{name}` is defined nowhere"))?;
         let mut most = 0;
-        for called in &own.calls {
+        for called in own.calls.iter().filter(|called| *called != name) {
             most = most.max(self.need(called, known, above)?);
         }
         above.pop();
-        known.insert(name.to_string(), own.frame + most);
-        Ok(own.frame + most)
+        let times = if own.calls.contains(name) { DEEPEST } else { 1 };
+        known.insert(name.to_string(), own.frame * times + most);
+        Ok(own.frame * times + most)
+    }
+
+    /// An address by the variable that stays there: the one with this name, or the last one that is not behind it.
+    fn name_of(&self, name: Option<&str>, number: u32) -> Option<String> {
+        let all = self.globals.iter().filter(|(own, _)| name.is_none_or(|name| name == *own));
+        let places =
+            all.flat_map(|(own, places)| places.iter().enumerate().map(move |(i, at)| (own, i, *at)));
+        // One that is counted from behind its end, or from before its beginning, is none of another one.
+        let (own, i, at) = places.min_by_key(|(_, _, at)| (*at > number, at.abs_diff(number)))?;
+        let own = if i == 0 { own.clone() } else { format!("{own}_{}", i + 1) };
+        Some(match number.cmp(&at) {
+            Ordering::Equal => own,
+            Ordering::Less => format!("({own} - {})", at - number),
+            Ordering::Greater => format!("({own} + {})", number - at),
+        })
+    }
+
+    /// A line of a function with the variables that stay by their names, but for one whose name the function has itself: `(65724 /- INV_TABLE -/ : UInt32)`, and the same in a sum. Places in records
+    /// and in what a function has are numbers below `START`.
+    fn with_names(&self, own: &Made, line: &str) -> String {
+        let is_own = |name: &str| {
+            let (local, given) = (format!("let mut {name} "), format!("({name} : "));
+            own.head.contains(&given) || own.lines.iter().any(|line| line.contains(&local))
+        };
+        let mut out = String::new();
+        let mut rest = line;
+        while let Some((before, (name, behind))) =
+            rest.split_once(" /- ").and_then(|(before, rest)| Some((before, rest.split_once(" -/")?)))
+        {
+            let digits = before.len() - before.trim_end_matches(|own: char| own.is_ascii_digit()).len();
+            let (front, number) = before.split_at(before.len() - digits);
+            let number = number.parse().ok().filter(|number| *number >= START);
+            let is_there = self.globals.contains_key(name) && !is_own(name);
+            match number.filter(|_| is_there).and_then(|number| self.name_of(Some(name), number)) {
+                None => {
+                    out += &format!("{before} /- {name} -/");
+                    rest = behind;
+                }
+                Some(name) => match (front.strip_suffix('('), behind.strip_prefix(" : UInt32)")) {
+                    (Some(front), Some(behind)) => {
+                        out += &(front.to_string() + &name);
+                        rest = behind;
+                    }
+                    _ => {
+                        out += &(front.to_string() + &name);
+                        rest = behind;
+                    }
+                },
+            }
+        }
+        out + rest
     }
 
     /// The modules, by their names below `Codecs/C/Gen/`. `name` is that of the namespace, and `about` says where the program is from.
@@ -425,7 +661,20 @@ impl Library {
             let words = file.trim_end_matches(".c").replace(".h", "_h");
             words.split('_').map(|word| word[..1].to_uppercase() + &word[1..]).collect::<String>()
         };
+        // A program of which only a part is made has the variables that stay by their names.
+        let has_names = !self.asked.is_empty();
+        let named =
+            |own: &Made, line: &str| if has_names { self.with_names(own, line) } else { line.to_string() };
         let mark = format!("-- Generated by `codecs-c gen` from {about}. Do not edit.\n");
+        let is_real =
+            |text: &String| text.contains("Float") || text.contains("f32 ") || text.contains("F32 ");
+        let has_reals =
+            self.functions.values().any(|own| is_real(&own.head) || own.lines.iter().any(is_real));
+        let machine = if has_reals {
+            "import Codecs.C.Machine\nimport Codecs.C.Real\n"
+        } else {
+            "import Codecs.C.Machine\n"
+        };
         let mut all = Vec::new();
         let mut imports = vec![format!("Codecs.C.Gen.{name}.Statics")];
         for (file, own) in &files {
@@ -436,16 +685,29 @@ impl Library {
                 .filter(|other| other != file)
                 .collect();
             let mut text = mark.clone();
-            text += "import Codecs.C.Machine\n";
+            text += machine;
+            if has_names {
+                text += &format!("import Codecs.C.Gen.{name}.Statics\n");
+            }
             for other in others {
                 text += &format!("import Codecs.C.Gen.{name}.{}\n", module(other));
             }
-            text += &format!("\nset_option linter.unusedVariables false\n\nnamespace Codecs.C.{name}\n");
+            // What C has in one expression can be deeper than Lean goes by itself.
+            let is_long = |line: &String| put(line, Some(0)).chars().count() > 508;
+            let is_deep = own.iter().flat_map(|own| &self.functions[*own].lines).any(is_long);
+            let deeper = if is_deep { "set_option maxRecDepth 2048\n" } else { "" };
+            text +=
+                &format!("\nset_option linter.unusedVariables false\n{deeper}\nnamespace Codecs.C.{name}\n");
             for own in own {
                 let own = &self.functions[*own];
-                text += &format!("\n{}\n", put(&own.head, None));
+                let longer = if own.lines.len() > LONG {
+                    "\n-- It is long, and stock Lean's compiler counts its steps.\nset_option maxHeartbeats 1000000 in"
+                } else {
+                    ""
+                };
+                text += &format!("{longer}\n{}\n", put(&own.head, None));
                 for line in &own.lines {
-                    text += &put(line, Some(own.frame));
+                    text += &named(own, &put(line, Some(own.frame)));
                     text.push('\n');
                 }
             }
@@ -453,7 +715,22 @@ impl Library {
             all.push((format!("{name}/{}.lean", module(file)), text));
             imports.push(format!("Codecs.C.Gen.{name}.{}", module(file)));
         }
-        let bytes = &self.statics.bytes;
+        let mut bytes = self.statics.bytes.clone();
+        let mut pointers = Vec::new();
+        for (at, to) in self.statics.pointers.iter().filter(|_| has_names) {
+            let (Some(at_), Some(to)) = (self.name_of(None, *at), self.name_of(None, *to)) else { continue };
+            pointers.push(format!("({at_}, {to})"));
+            bytes[(at - START) as usize..][..4].fill(0);
+        }
+        let (of, pointers) = if has_names {
+            let all = pointers.join(",\n  ");
+            let all = format!(
+                "/-- The addresses that stand in them: at the first of two, the second. -/\ndef pointers : List (UInt32 × UInt32) := [\n  {all}]\n\n"
+            );
+            ("withPointers pointers <| ", all)
+        } else {
+            ("", String::new())
+        };
         let rows: Vec<String> = bytes
             .chunks(64)
             .map(|row| {
@@ -469,18 +746,23 @@ impl Library {
             })
         });
         let globals: Vec<String> = globals.collect();
+        let places = format!(
+            "/-! Where the variables are that stay. One that several places define has a number behind its name from the second one on. -/\n\n{}\n\n",
+            globals.join("\n")
+        );
+        // The addresses in the variables are there by the names.
+        let (before, behind) =
+            if has_names { (places + &pointers, String::new()) } else { (String::new(), places) };
         all.push((
             format!("{name}/Statics.lean"),
             format!(
-                "{mark}import Codecs.C.Machine\n\nnamespace Codecs.C.{name}\n\n\
+                "{mark}import Codecs.C.Machine\n\nnamespace Codecs.C.{name}\n\n{before}\
                  /-- The variables that are there from the beginning, from the first address on: rows of 64 bytes, each as one number whose lowest byte is \
-                 the first. -/\ndef statics : ByteArray := rows {} [\n  {}]\n\n\
-                 /-- How much memory the functions need for their own variables. -/\ndef most : UInt32 := {most}\n\n\
-                 /-! Where the variables are that stay. One that several places define has a number behind its name from the second one on. -/\n\n{}\n\n\
+                 the first. -/\ndef statics : ByteArray := {of}rows {} [\n  {}]\n\n\
+                 /-- How much memory the functions need for their own variables. -/\ndef most : UInt32 := {most}\n\n{behind}\
                  /-! Where the fields of records are, and how large these are. -/\n\n{}\n\nend Codecs.C.{name}\n",
                 bytes.len(),
                 rows.join(",\n  "),
-                globals.join("\n"),
                 records.join("\n")
             ),
         ));
@@ -526,6 +808,13 @@ fn base(expr: &Expr) -> Option<String> {
 struct Body<'a> {
     world: &'a mut World,
     statics: &'a mut Statics,
+    /// The function itself, those that read what a call has behind their parameters, and those that call themselves.
+    name: String,
+    with_rest: &'a BTreeSet<String>,
+    recursive: &'a BTreeSet<String>,
+    its_own: &'a BTreeSet<String>,
+    /// The names of the variables in Lean, by the blocks that they are in there: a block of C alone is none.
+    declared: Vec<BTreeSet<String>>,
     lines: Vec<String>,
     depth: usize,
     /// How many names were made.
@@ -550,7 +839,9 @@ impl Body<'_> {
     fn part<T>(&mut self, make: impl FnOnce(&mut Self) -> Result<T>) -> Result<(T, Vec<String>)> {
         let before = std::mem::take(&mut self.lines);
         self.depth += 1;
+        self.declared.push(BTreeSet::new());
         let made = make(self);
+        self.declared.pop();
         self.depth -= 1;
         let own = std::mem::replace(&mut self.lines, before);
         Ok((made?, own))
@@ -674,8 +965,19 @@ impl Body<'_> {
 
     /// Declares variables, `is_only` without giving them their values.
     fn declare(&mut self, own: &Declaration, is_only: bool) -> Result<()> {
-        ensure!(!own.has("static") && !own.has("extern"), "a variable that stays, in a function");
+        ensure!(!own.has("extern"), "a variable of another file, in a function");
         let base = self.world.base(&own.words)?;
+        if own.has("static") {
+            // It has its value from the beginning, and only this function knows its name.
+            for declared in &own.all {
+                let (name, of) = self.world.declared(&base, &declared.declarator)?;
+                let name = name.context("a declaration without a name")?;
+                let key = format!("{} {name}", self.name);
+                let (at, of) = self.world.global(self.statics, &key, of, declared.value.as_ref())?;
+                self.world.define(&name, Symbol::Global(at, of));
+            }
+            return Ok(());
+        }
         for declared in &own.all {
             let (name, of) = self.world.declared(&base, &declared.declarator)?;
             let name = name.context("a declaration without a name")?;
@@ -683,12 +985,19 @@ impl Body<'_> {
                 self.world.define(&name, Symbol::Type(of));
                 continue;
             }
-            let is_number = matches!(of, Type::Number { .. } | Type::Pointer(_));
+            let of = match (of, &declared.value) {
+                (Type::Array(of, 0), Some(Initial::All(all, _))) => Type::Array(of, all.len() as u32),
+                (of, _) => of,
+            };
+            let is_number = matches!(of, Type::Number { .. } | Type::Real(_) | Type::Pointer(_));
             if is_number && !self.taken.contains(&name) {
                 let mut lean_name = name_of(&name);
-                while self.world.locals().contains(&*lean_name) {
+                while self.world.locals().contains(&*lean_name)
+                    || self.declared.iter().any(|own| own.contains(&lean_name))
+                {
                     lean_name = format!("{}_", lean_name.trim_matches(['«', '»']));
                 }
+                self.declared.last_mut().context("a block")?.insert(lean_name.clone());
                 // Its value may speak of another variable that has the same name.
                 let value = match &declared.value {
                     Some(Initial::One(value)) if !is_only => {
@@ -720,10 +1029,30 @@ impl Body<'_> {
                 let value = self.value(value)?;
                 self.store(&Place::Memory(to, of.clone()), value)
             }
-            Initial::All(..) => {
-                ensure!(is_zero(value), "values for a part of a variable in memory");
+            Initial::All(all, _) => {
                 let size = self.world.size(of)?;
-                self.push(format!("fill {} 0 {size}", to.apart()));
+                let parts: Vec<(i64, Type)> = match of {
+                    Type::Array(of, count) => {
+                        let size = self.world.size(of)?;
+                        (0..*count).map(|i| (i64::from(i * size), (**of).clone())).collect()
+                    }
+                    Type::Record(own) => {
+                        let fields = self.world.records[*own].fields.iter().flatten();
+                        ensure!(fields.clone().all(|own| own.bits.is_none()), "bits with a value");
+                        fields.map(|own| (i64::from(own.at), own.of.clone())).collect()
+                    }
+                    _ => bail!("a list for one value"),
+                };
+                // What has no value is zero.
+                if is_zero(value) || all.len() < parts.len() {
+                    self.push(format!("fill {} 0 {size}", to.apart()));
+                }
+                if !is_zero(value) {
+                    ensure!(all.len() <= parts.len(), "too many values");
+                    for ((at, of), own) in parts.into_iter().zip(all) {
+                        self.initial(Value { offset: to.offset + at, ..to.clone() }, &of, own)?;
+                    }
+                }
                 Ok(())
             }
         }
@@ -809,7 +1138,7 @@ impl Body<'_> {
                 return Ok(true);
             }
             Statement::Break => {
-                ensure!(self.inside.last() == Some(&Inside::Loop), "a `break` in the middle of a case");
+                ensure!(self.inside.last() != Some(&Inside::Switch), "a `break` in the middle of a case");
                 self.push("break");
                 return Ok(true);
             }
@@ -903,9 +1232,24 @@ impl Body<'_> {
         Ok(false)
     }
 
-    /// The cases of a `switch`, each of which ends by itself.
+    /// A `switch`. Where a `break` stands in the middle of a case, there is a loop around it that runs once.
     fn switch(&mut self, of: &Expr, body: &Statement) -> Result<bool> {
         let Statement::Block(all) = body else { bail!("a `switch` without a block") };
+        if !all.iter().any(breaks_inside) {
+            return self.cases(of, all, Inside::Switch);
+        }
+        self.push("for _ in loop do");
+        let (_, lines) = self.part(|own| {
+            own.cases(of, all, Inside::SwitchOnce)?;
+            own.push("break");
+            Ok(())
+        })?;
+        self.put(lines);
+        Ok(false)
+    }
+
+    /// The cases of a `switch`, each of which ends by itself.
+    fn cases(&mut self, of: &Expr, all: &[Statement], inside: Inside) -> Result<bool> {
         let mut cases: Vec<(Vec<Option<i64>>, Vec<&Statement>)> = Vec::new();
         for mut own in all {
             let mut labels = Vec::new();
@@ -921,7 +1265,7 @@ impl Body<'_> {
         let of = self.value(of)?;
         let of = self.to(of, &INT)?;
         let of = self.keep(of);
-        self.inside.push(Inside::Switch);
+        self.inside.push(inside);
         let count = cases.len();
         let (mut all_end, mut has_default) = (true, false);
         for (at, (labels, own)) in cases.iter().enumerate() {
@@ -1009,8 +1353,7 @@ impl Body<'_> {
         if own.constant.is_some() || own.text.is_empty() {
             return own;
         }
-        let is_kept = own.is_one
-            && (own.text == "stack" || own.text.starts_with('t') && own.text[1..].parse::<u32>().is_ok());
+        let is_kept = own.is_one && (own.text == "stack" || is_made(&own.text));
         if is_kept && own.offset == 0 {
             return own;
         }
@@ -1039,11 +1382,37 @@ impl Body<'_> {
             return Ok(own);
         }
         if let Some(value) = own.constant {
-            return Ok(Value::number(value, to.clone()));
+            return Ok(match (to, &own.of) {
+                (Type::Real(bytes), Type::Number { bytes: 8, is_signed: false }) => {
+                    Value::real(value as u64 as f64, *bytes)
+                }
+                (Type::Real(4), _) => Value::real(f64::from(value as f32), 4),
+                (Type::Real(bytes), _) => Value::real(value as f64, *bytes),
+                _ => Value::number(value, to.clone()),
+            });
         }
         if let Type::Record(_) = to {
             ensure!(own.of == *to, "a record of another type");
             return Ok(own);
+        }
+        if let (Type::Real(from), Type::Real(to)) = (&own.of, to) {
+            let name = if from < to { "widen" } else { "narrow" };
+            return Ok(Value {
+                acts: own.acts,
+                ..Value::one(format!("({name} {})", own.apart()), Type::Real(*to))
+            });
+        }
+        if let Type::Real(bytes) = to {
+            let own = self.promote(own)?;
+            let name = if *bytes == 4 { "toFloat32" } else { "toFloat" };
+            return Ok(Value { acts: own.acts, ..Value::one(format!("{}.{name}", own.apart()), to.clone()) });
+        }
+        if let Type::Real(_) = own.of {
+            // It goes towards 0. What has fewer bits is a part of that.
+            let (bytes, _) = number(to)?;
+            let wide = Type::Number { bytes: bytes.max(4), is_signed: bytes < 4 || number(to)?.1 };
+            let text = format!("{}.to{}", own.apart(), lean(&wide)?);
+            return self.to(Value { acts: own.acts, ..Value::one(text, wide) }, to);
         }
         let mut text = own.apart();
         let (bytes, is_signed) = number(to)?;
@@ -1079,7 +1448,7 @@ impl Body<'_> {
         if own.is_truth || own.constant.is_some() {
             return Ok(own);
         }
-        number(&own.of)?;
+        ensure!(!matches!(own.of, Type::Record(_) | Type::Void), "this is no number");
         Ok(Value { acts: own.acts, ..Value::truth(format!("{} != 0", own.apart())) })
     }
 
@@ -1096,6 +1465,12 @@ impl Body<'_> {
         if let Type::Pointer(_) = b {
             return Ok(b.clone());
         }
+        if let (Type::Real(a), Type::Real(b)) = (a, b) {
+            return Ok(Type::Real(*a.max(b)));
+        }
+        if let (own @ Type::Real(_), _) | (_, own @ Type::Real(_)) = (a, b) {
+            return Ok(own.clone());
+        }
         let ((a, has_a), (b, has_b)) = (number(&promoted(a))?, number(&promoted(b))?);
         let bytes = a.max(b);
         let is_signed = (has_a || a < bytes) && (has_b || b < bytes);
@@ -1105,8 +1480,25 @@ impl Body<'_> {
     fn value(&mut self, expr: &Expr) -> Result<Value> {
         match expr {
             Expr::Number(text) => {
+                if let Some(own) = parse::real(text) {
+                    return own.map(|(own, bytes)| Value::real(own, bytes));
+                }
                 let (value, of) = of_number(text)?;
                 Ok(Value::number(value, of))
+            }
+            Expr::Next(list, of) => {
+                let of = self.world.type_name(of)?;
+                let place = self.place(list)?;
+                let place = self.once(place);
+                let at = self.load(&place)?;
+                let at = self.keep(at);
+                let size = self.world.size(&of)?;
+                let next = self.binary("+", at.clone(), Value::number(i64::from(size), INT))?;
+                self.store(&place, next)?;
+                // A name for it, for the list goes on.
+                let at = self.to(at, &UNSIGNED)?;
+                let own = self.load(&Place::Memory(at, of))?;
+                Ok(self.keep(own))
             }
             Expr::Letter(_) => Ok(Value::number(parse::value(expr, &|_| None)?, INT)),
             Expr::Text(parts) => {
@@ -1197,14 +1589,11 @@ impl Body<'_> {
             _ => {
                 let own = self.value(own)?;
                 let own = self.promote(own)?;
-                let has_sign = number(&own.of)?.1;
+                let is_real = matches!(own.of, Type::Real(_));
+                ensure!(!(is_real && sign == "~"), "`~` of a number that is not whole");
+                let has_sign = is_real || number(&own.of)?.1;
                 if let Some(value) = own.constant {
-                    let value = match sign {
-                        "-" => -value,
-                        "~" => !value,
-                        _ => value,
-                    };
-                    return Ok(Value::number(value, own.of));
+                    return Ok(Value::number(parse::before(sign, value)?, own.of));
                 }
                 let text = match sign {
                     "-" if has_sign => format!("-{}", own.apart()),
@@ -1299,30 +1688,37 @@ impl Body<'_> {
         let (a, b) = (self.to(a, &of)?, self.to(b, &of)?);
         let compares = ["==", "!=", "<", "<=", ">", ">="].contains(&sign);
         if let (Some(a), Some(b)) = (a.constant, b.constant) {
-            let own = |value: i64| Box::new(Expr::Number(value.unsigned_abs().to_string()));
-            let with_sign =
-                |value: i64| if value < 0 { Expr::Before("-".into(), own(value)) } else { *own(value) };
-            let value = parse::value(
-                &Expr::Binary(sign.into(), Box::new(with_sign(a)), Box::new(with_sign(b))),
-                &|_| None,
-            )?;
-            return Ok(Value::number(value, if compares { INT } else { of }));
+            let is_wide = of == LONG_UNSIGNED && (a < 0 || b < 0);
+            ensure!(!is_wide || ["+", "-", "*", "&", "|", "^", "<<"].contains(&sign), "a large number");
+            return Ok(Value::number(parse::binary(sign, a, b)?, if compares { INT } else { of }));
         }
+        let is_real = matches!(of, Type::Real(_));
         let mut acts = a.acts || b.acts;
-        // Lean finds the type of a number by what is beside it, but not that of a shift by a number without one.
-        let b = match b.constant {
-            Some(_) if is_shift => Value::one(format!("({} : {})", b.text(), lean(&of)?), of.clone()),
-            _ => b,
+        // Lean finds the type of a number by what is beside it, but not that of a shift by a number without one, or of one that is no `int`.
+        let of_shift = |own: Value| match own.constant {
+            Some(_) if is_shift => Ok(Value::one(format!("({} : {})", own.text(), lean(&of)?), of.clone())),
+            _ => anyhow::Ok(own),
         };
+        let (a, b) = (if of == INT { a } else { of_shift(a)? }, of_shift(b)?);
         let text = match sign {
             "==" | "!=" => format!("{} {sign} {}", a.apart(), b.apart()),
             "<" | "<=" | ">" | ">=" => format!("decide ({} {sign} {})", a.apart(), b.apart()),
+            "/" if is_real => format!("{} / {}", a.apart(), b.apart()),
             "/" | "%" if b.constant.is_none() => {
                 // C says nothing of a quotient by zero.
                 acts = true;
                 format!("{} {sign} (← notZero {})", a.apart(), b.apart())
             }
-            "/" | "%" | "+" | "-" | "*" => format!("{} {sign} {}", a.apart(), b.apart()),
+            "*" => {
+                // Lean looks at each factor by itself, so that a number that is shifted needs its type here.
+                let of = lean(&of)?;
+                let typed = |own: &Value| match own.text().split_once(" <<< ") {
+                    Some((one, by)) if one.parse::<u32>().is_ok() => format!("(({one} : {of}) <<< {by})"),
+                    _ => own.apart(),
+                };
+                format!("{} * {}", typed(&a), typed(&b))
+            }
+            "/" | "%" | "+" | "-" => format!("{} {sign} {}", a.apart(), b.apart()),
             _ => {
                 let own = match sign {
                     "&" => "&&&",
@@ -1423,6 +1819,7 @@ impl Body<'_> {
             Place::Memory(at, of) => match of {
                 Type::Array(of, _) => Value { of: Type::Pointer(of.clone()), ..at.clone() },
                 Type::Record(_) => Value { of: of.clone(), ..at.clone() },
+                Type::Real(bytes) => Value::act(format!("f{} {}", 8 * bytes, at.apart()), of.clone()),
                 _ => {
                     let (bytes, is_signed) = number(of)?;
                     let name = format!("{}{}", if is_signed { "s" } else { "u" }, 8 * bytes);
@@ -1455,11 +1852,16 @@ impl Body<'_> {
                 ensure!(value.of == *of, "a record of another type");
                 self.push(format!("copy {} {} {size}", at.apart(), value.apart()));
             }
+            Place::Memory(at, of @ Type::Real(bytes)) => {
+                let value = self.to(value, of)?;
+                self.push(format!("putF{} {} {}", 8 * bytes, at.apart(), value.apart()));
+            }
             Place::Memory(at, of) => {
                 let (bytes, _) = number(of)?;
                 // Only its lowest bits are written.
-                let value = if value.constant.is_some() { self.to(value, of)? } else { value };
-                let value = self.to(value, &UNSIGNED)?;
+                let is_whole = value.constant.is_none() && !matches!(value.of, Type::Real(_));
+                let value = if is_whole { value } else { self.to(value, of)? };
+                let value = self.to(value, if bytes == 8 { &LONG_UNSIGNED } else { &UNSIGNED })?;
                 self.push(format!("put{} {} {}", 8 * bytes, at.apart(), value.apart()));
             }
             Place::Bits(at, of, first, count) => {
@@ -1564,15 +1966,36 @@ impl Body<'_> {
         let Some(Symbol::Function(signature)) = self.world.find(name).cloned() else {
             bail!("`{name}` is no function")
         };
+        if name == "va_start" && self.with_rest.contains(&self.name) {
+            let place = self.place(arguments.first().context("a list")?)?;
+            self.store(&place, Value::one("rest", UNSIGNED))?;
+            return Ok(Value::new("", Type::Void));
+        }
         // The text that a decoder gives with an error is nobody's here.
         if ["va_start", "va_end", "vsnprintf", "free"].contains(&&**name) {
             return Ok(Value::new("", Type::Void));
         }
         let mut given = Vec::new();
+        let mut rest: Option<(u32, u32)> = None;
         for (at, own) in arguments.iter().enumerate() {
             let Some(of) = signature.parameters.get(at) else {
                 ensure!(signature.has_dots || name == "vpx_internal_error", "`{name}` has fewer parameters");
-                break;
+                if !self.with_rest.contains(name) {
+                    break;
+                }
+                // It goes into the memory of the one that calls, where `va_arg` finds it.
+                let own = self.value(own)?;
+                let own = self.promote(own)?;
+                let of = own.of.clone();
+                ensure!(self.world.size(&of)? == 4, "an argument behind `...` of another size");
+                let (first, count) = match rest {
+                    Some(own) => own,
+                    None => (self.slot(&Type::Array(Rc::new(INT), (arguments.len() - at) as u32))?, 0),
+                };
+                let to = Value { offset: i64::from(first + 4 * count), ..Value::one("stack", UNSIGNED) };
+                self.store(&Place::Memory(to, of), own)?;
+                rest = Some((first, count + 1));
+                continue;
             };
             let own = self.value(own)?;
             let mut own = self.to(own, of)?;
@@ -1582,7 +2005,19 @@ impl Body<'_> {
             given.push(own);
         }
         ensure!(given.len() == signature.parameters.len(), "`{name}` has more parameters");
-        let texts: Vec<String> = given.iter().map(Value::apart).collect();
+        let mut texts: Vec<String> = given.iter().map(Value::apart).collect();
+        if self.with_rest.contains(name) {
+            // Without one there is nothing to go to.
+            texts.push(rest.map_or("0".to_string(), |(first, _)| format!("(stack + {first})")));
+        }
+        let is_of_c = !self.its_own.contains(name);
+        if let Some((_, own)) = OF_NUMBERS.iter().find(|(own, _)| own == name && is_of_c) {
+            let acts = given.iter().any(|own| own.acts);
+            return Ok(Value {
+                acts,
+                ..Value::one(format!("({own} {})", texts.join(" ")), signature.result.clone())
+            });
+        }
         let own = match &**name {
             "assert" => {
                 return match given[0].constant {
@@ -1600,12 +2035,19 @@ impl Body<'_> {
             }
             "memset" => format!("fill {}", texts.join(" ")),
             "memcpy" => format!("copy {}", texts.join(" ")),
+            "memmove" => format!("move {}", texts.join(" ")),
+
             "malloc" => format!("alloc {}", texts[0]),
             "memalign" => format!("alloc {}", texts[1]),
             "calloc" => format!("alloc ({} * {})", texts[0], texts[1]),
             _ => {
                 self.calls.insert(name.clone());
-                let mut text = format!("{name}{STACK}{name}{STACK}");
+                let deep = match self.recursive.contains(name) {
+                    false => String::new(),
+                    true if *name == self.name => " deep".to_string(),
+                    true => format!(" {DEEPEST}"),
+                };
+                let mut text = format!("{name}{deep}{STACK}{name}{STACK}");
                 if let of @ Type::Record(_) = &signature.result {
                     // The caller has a place for what comes back.
                     let at = self.slot(of)?;
@@ -1619,7 +2061,8 @@ impl Body<'_> {
                 text
             }
         };
-        let of = if name == "memset" || name == "memcpy" { Type::Void } else { signature.result.clone() };
+        let is_nothing = ["memset", "memcpy", "memmove"].contains(&&**name);
+        let of = if is_nothing { Type::Void } else { signature.result.clone() };
         Ok(Value::act(own, of))
     }
 }
@@ -1647,6 +2090,28 @@ fn is_zero(value: &Initial) -> bool {
         Initial::One(Expr::Number(text)) => text == "0",
         Initial::One(_) => false,
         Initial::All(all, _) => all.iter().all(is_zero),
+    }
+}
+
+/// Whether a `break` stands in the middle of a case: not as its last statement, and not at the end of its block.
+fn breaks_inside(own: &Statement) -> bool {
+    fn breaks(own: &Statement) -> bool {
+        match own {
+            Statement::Break => true,
+            Statement::Block(all) => all.iter().any(breaks),
+            Statement::If(_, yes, no) => breaks(yes) || no.as_ref().is_some_and(|no| breaks(no)),
+            Statement::Case(_, next) | Statement::Label(_, next) => breaks(next),
+            _ => false,
+        }
+    }
+    match own {
+        Statement::Break => false,
+        Statement::Case(_, next) => breaks_inside(next),
+        Statement::Block(all) => match all.split_last() {
+            Some((Statement::Break, rest)) => rest.iter().any(breaks),
+            _ => all.iter().any(breaks),
+        },
+        own => breaks(own),
     }
 }
 

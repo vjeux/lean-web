@@ -73,53 +73,75 @@ pub fn value(expr: &Expr, known: &dyn Fn(&str) -> Option<i64>) -> Result<i64> {
         Expr::Letter(text) => letter(text)?,
         Expr::Name(name) => known(name).with_context(|| format!("`{name}` is no constant"))?,
         Expr::Paren(inside) => own(inside)?,
-        Expr::Before(sign, inside) => match &**sign {
-            "+" => own(inside)?,
-            "-" => -own(inside)?,
-            "~" => !own(inside)?,
-            "!" => i64::from(own(inside)? == 0),
-            _ => bail!("`{sign}` in a constant"),
-        },
+        Expr::Before(sign, inside) => before(sign, own(inside)?)?,
         Expr::Choice(test, yes, no) => own(if own(test)? != 0 { yes } else { no })?,
-        Expr::Binary(sign, left, right) => {
-            let (a, b) = (own(left)?, own(right)?);
-            ensure!(!(matches!(&**sign, "/" | "%") && b == 0), "a division by zero");
-            match &**sign {
-                "||" => i64::from(a != 0 || b != 0),
-                "&&" => i64::from(a != 0 && b != 0),
-                "|" => a | b,
-                "^" => a ^ b,
-                "&" => a & b,
-                "==" => i64::from(a == b),
-                "!=" => i64::from(a != b),
-                "<" => i64::from(a < b),
-                "<=" => i64::from(a <= b),
-                ">" => i64::from(a > b),
-                ">=" => i64::from(a >= b),
-                "<<" => a << b,
-                ">>" => a >> b,
-                "+" => a + b,
-                "-" => a - b,
-                "*" => a * b,
-                "/" => a / b,
-                "%" => a % b,
-                _ => bail!("`{sign}` in a constant"),
-            }
-        }
+        Expr::Binary(sign, left, right) => binary(sign, own(left)?, own(right)?)?,
         _ => bail!("no constant"),
     })
 }
 
-/// A number, and whether it is written as an unsigned one.
+/// What a sign in front of a number makes of it.
+pub fn before(sign: &str, a: i64) -> Result<i64> {
+    Ok(match sign {
+        "+" => a,
+        "-" => a.wrapping_neg(),
+        "~" => !a,
+        "!" => i64::from(a == 0),
+        _ => bail!("`{sign}` in a constant"),
+    })
+}
+
+/// What a sign between two numbers makes of them.
+pub fn binary(sign: &str, a: i64, b: i64) -> Result<i64> {
+    ensure!(!(matches!(sign, "/" | "%") && b == 0), "a division by zero");
+    Ok(match sign {
+        "||" => i64::from(a != 0 || b != 0),
+        "&&" => i64::from(a != 0 && b != 0),
+        "|" => a | b,
+        "^" => a ^ b,
+        "&" => a & b,
+        "==" => i64::from(a == b),
+        "!=" => i64::from(a != b),
+        "<" => i64::from(a < b),
+        "<=" => i64::from(a <= b),
+        ">" => i64::from(a > b),
+        ">=" => i64::from(a >= b),
+        "<<" => a.wrapping_shl(u32::try_from(b)?),
+        ">>" => a.wrapping_shr(u32::try_from(b)?),
+        "+" => a.wrapping_add(b),
+        "-" => a.wrapping_sub(b),
+        "*" => a.wrapping_mul(b),
+        "/" => a.wrapping_div(b),
+        "%" => a.wrapping_rem(b),
+        _ => bail!("`{sign}` in a constant"),
+    })
+}
+
+/// A number, and whether it is written as an unsigned one. One of 64 bits that has no sign is that with the same bits that has one.
 pub fn number(text: &str) -> Result<(i64, bool)> {
     let digits = text.trim_end_matches(['u', 'U', 'l', 'L']);
     let is_unsigned = text[digits.len()..].contains(['u', 'U']);
     let read = match digits.strip_prefix("0x").or_else(|| digits.strip_prefix("0X")) {
-        Some(digits) => i64::from_str_radix(digits, 16),
-        None if digits.starts_with('0') => i64::from_str_radix(digits, 8),
+        Some(digits) => u64::from_str_radix(digits, 16),
+        None if digits.starts_with('0') => u64::from_str_radix(digits, 8),
         None => digits.parse(),
     };
-    Ok((read.with_context(|| format!("`{text}` is no whole number"))?, is_unsigned))
+    Ok((read.with_context(|| format!("`{text}` is no whole number"))? as i64, is_unsigned))
+}
+
+/// A number that is not whole by how it is written, and how many bytes it has: `1.5f`, `.5`, `1e-15f`.
+pub fn real(text: &str) -> Option<Result<(f64, u32)>> {
+    let is_hexadecimal = text.starts_with("0x") || text.starts_with("0X");
+    if is_hexadecimal || !text.contains(['.', 'e', 'E']) {
+        return None;
+    }
+    let digits = text.trim_end_matches(['f', 'F']);
+    let own = || format!("`{text}` is no number");
+    Some(if digits.len() < text.len() {
+        digits.parse::<f32>().with_context(own).map(|own| (f64::from(own), 4))
+    } else {
+        digits.parse::<f64>().with_context(own).map(|own| (own, 8))
+    })
 }
 
 /// `'a'`, `'\0'`
@@ -461,6 +483,15 @@ impl Parser<'_> {
             let to = self.type_name()?;
             self.take(")")?;
             return Ok(Expr::Cast(to, Box::new(self.unary()?)));
+        }
+        if sign == "va_arg" {
+            self.at += 1;
+            self.take("(")?;
+            let list = self.assignment()?;
+            self.take(",")?;
+            let of = self.type_name()?;
+            self.take(")")?;
+            return Ok(Expr::Next(Box::new(list), of));
         }
         let mut own = self.primary()?;
         loop {
