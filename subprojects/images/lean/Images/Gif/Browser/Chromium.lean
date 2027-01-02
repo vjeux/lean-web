@@ -38,8 +38,10 @@ def blocks (data : ByteArray) (colors : Array UInt32) : (fuel i : Nat) → State
           let disposal := match bits / 4 % 8 with | 2 => Disposal.clear | 3 | 4 => .previous | _ => .keep
           blocks data colors fuel (i + 8) { s with control := { transparent := if bits % 2 = 1 then some index else none, index, disposal, delay := 10 * wordAt data (i + 4) } }
       | 0xff =>
-        let isCount := byteAt data (i + 2) = 11 && isLooping data (i + 3) && has data (i + 14) 5 && byteAt data (i + 14) = 3 && byteAt data (i + 15) = 1
-        next (behind data (i + 2)) (if isCount then { s with out := { s.out with loops := some (wordAt data (i + 16)) } } else s)
+        let isLoop := byteAt data (i + 2) = 11 && isLooping data (i + 3)
+        let isCount := isLoop && has data (i + 14) 4 && byteAt data (i + 14) = 3 && byteAt data (i + 15) = 1
+        -- It looks for another sub-block behind one that isn't three bytes long, also where that one is the end of the extension.
+        next (behind data (if isLoop && byteAt data (i + 14) = 0 then i + 15 else i + 2)) (if isCount then { s with out := { s.out with loops := some (wordAt data (i + 16)) } } else s)
       | _ => next (behind data (i + 2)) s
     | 0x2c =>
       if !has data (i + 1) 8 then fail () else
@@ -72,12 +74,18 @@ def read? (data : ByteArray) : Option Read := do
 /-- How many rows a row fills in the first frame, where nothing lets through what is below it. -/
 def fillOf (pass : Nat) : Nat := match pass with | 0 => 8 | 1 => 4 | 2 => 2 | _ => 1
 
+-- From https://github.com/google/wuffs/blob/v0.3.3/std/gif/decode_gif.wuffs#L919-L1023
+/-- Whether a frame without a pixel is whole. Its codes are read as well, and a wrong one is an error until all rows are through (`decode_id_part2`): without a height that is from the beginning, but never with interlaced rows, and without a width it is with the first value. -/
+def isWholeWithoutPixels (f : Frame) : Bool :=
+  f.isEnded && f.codeSize?.any fun size => size ≤ 8 && (f.height = 0 && !f.isInterlaced ||
+    match (Compression.Lzw.expand size (f.blocks.foldl (· ++ ·) .empty) {} .wuffs #[] (if f.height = 0 then none else some 1)).ended with | .error _ => false | _ => true)
+
 -- From https://github.com/google/wuffs/blob/v0.3.3/std/gif/decode_gif.wuffs#L807-L1150
 -- From https://github.com/google/wuffs/blob/v0.3.3/std/lzw/decode_lzw.wuffs#L132-L345
 -- From https://github.com/google/skia/blob/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/codec/SkWuffsCodec.cpp#L657-L799
 /-- The values of a frame laid on a canvas, as many as there are, and whether the frame is whole. -/
 def drawn (canvas : Picture) (f : Frame) (isFirst isOver : Bool) : Picture × Bool :=
-  if f.width = 0 || f.height = 0 then (canvas, f.isEnded && f.codeSize?.any (· ≤ 8)) else
+  if f.width = 0 || f.height = 0 then (canvas, isWholeWithoutPixels f) else
     let area := f.width * f.height
     let size := f.codeSize?.getD 9
     let own := Compression.Lzw.expand size (f.blocks.foldl (· ++ ·) .empty) {} .wuffs #[] (some area)

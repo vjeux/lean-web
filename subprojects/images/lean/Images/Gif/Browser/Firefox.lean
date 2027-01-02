@@ -23,6 +23,7 @@ structure State where
 /-- How many rows of a frame are seen. -/
 def seen (out : Read) (f : Frame) : Nat := if out.width ≤ f.x then 0 else min f.height (out.height - f.y)
 
+-- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/image/decoders/nsGIFDecoder2.cpp#L344-L468
 -- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/image/decoders/nsGIFDecoder2.cpp#L980-L1103
 /-- An image whose codes stand there: its values, and whether the file goes on behind it. All codes up to the last pixel that is seen are looked at, and those of an interlaced image up to the last one. Behind it a sub-block with the length of the trailer's byte ends the file. -/
 def State.image (s : State) (f : Frame) (size : Nat) : State × Bool :=
@@ -124,7 +125,8 @@ def read? (data : ByteArray) : Option Read := do
 def fillOf (pass : Nat) : Nat × Nat := match pass with | 0 => (3, 4) | 1 => (1, 2) | 2 => (0, 1) | _ => (0, 0)
 
 -- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/image/decoders/nsGIFDecoder2.cpp#L208-L264
--- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/image/decoders/nsGIFDecoder2.cpp#L344-L468
+-- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/image/SurfaceFilters.h#L207-L458
+-- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/image/imgFrame.cpp#L97-L117
 /-- The values of a frame laid into a picture, row by row as they come. `below?` is the canvas that the frame before it leaves. `isStill` is for the first frame by itself, as an element has it, whose picture is white at first when it can't let anything through. -/
 def drawn (out : Read) (f : Frame) (own : Values) (below? : Option Picture) (isFirst isStill : Bool) : Picture :=
   let (width, height) := (out.width, out.height)

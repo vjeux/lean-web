@@ -89,6 +89,8 @@ def blocks (data : ByteArray) (isOld : Bool) (colors : Array UInt32) : (fuel i :
 
 -- From https://github.com/WebKit/WebKit/blob/89ba57fa07876230a8da067603e79e30281af544/Source/WebCore/platform/image-decoders/ScalableImageDecoder.cpp#L133-L178
 -- From https://github.com/WebKit/WebKit/blob/89ba57fa07876230a8da067603e79e30281af544/Source/WebCore/platform/image-decoders/gif/GIFImageReader.cpp#L358-L394
+-- From https://github.com/WebKit/WebKit/blob/89ba57fa07876230a8da067603e79e30281af544/Source/WebCore/platform/image-decoders/gif/GIFImageReader.cpp#L436-L488
+/-- A file up to its first image, or to its end without any. -/
 def read? (data : ByteArray) : Option Read := do
   let bits := byteAt data 10
   let count := if 128 ≤ bits then 2 ^ (bits % 8 + 1) else 0
@@ -97,6 +99,8 @@ def read? (data : ByteArray) : Option Read := do
   -- A file of fewer bytes than the longest signature of a format isn't looked at (`ScalableImageDecoder::create`).
   guard (14 ≤ data.size)
   let (width, height) := (wordAt data 6, wordAt data 8)
+  -- The screen has to fit, also where the first image says another size (`GIFGlobalHeader`).
+  guard (fits width height)
   let start : State := { out := { width, height }, width, height }
   let out ← if has data 13 (3 * count) then blocks data isOld (colorsAt data 13 count 0) (data.size + 1) (13 + 3 * count) start else some start.out
   guard (out.width ≠ 0 && out.height ≠ 0 && fits out.width out.height)

@@ -1,0 +1,12 @@
+# Two images, and the second is 0 pixels wide and has a code that its table doesn't have. Chromium reads the codes and gives no second frame.
+
+gif 47494638396102000100810000000000ff000000ff000000ff21f90404050000002c00000000020001000002024c0a0021f90404070000002c00000000000001000002013c003b
+
+standard, firefox, webkit:
+ff0000ffff0000ff
+50 ms ff0000ffff0000ff
+70 ms ff0000ffff0000ff
+chromium:
+ff0000ffff0000ff
+50 ms ff0000ffff0000ff
+70 ms nothing

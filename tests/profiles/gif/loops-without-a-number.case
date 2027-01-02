@@ -1,0 +1,11 @@
+# Netscape's extension without a sub-block in front of two images. Chromium looks for the next one behind the end of the extension, finds an image in
+# the middle of a sub-block no more, and shows nothing.
+
+gif 47494638396102000100810000000000ff000000ff000000ff21ff0b4e45545343415045322e300021f90404050000002c00000000020001000002024c0a0021f90404070000002c0000000002000100000202940a003b
+
+standard, firefox, webkit:
+ff0000ffff0000ff
+50 ms ff0000ffff0000ff
+70 ms 00ff00ff00ff00ff
+chromium:
+0000000000000000
