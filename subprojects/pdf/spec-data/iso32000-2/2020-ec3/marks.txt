@@ -1649,7 +1649,6 @@ Figure_63 Pdf.Gen.fontFlags
 9.8.3.3/8 1358e9e9 reader
 9.8.3.3/9 82d93849 reader
 9.8.3.3/10 f4ca0e86 head
-9.9.1/1 bb1b5578 Pdf.Font.descriptorOf
 9.9.1/2 e675a5db reader
 9.9.1/3 d2f2d13c out it is for whoever writes a file, and a reader takes any
 9.9.1/4 ddf76a4b reader
@@ -1657,7 +1656,6 @@ Figure_63 Pdf.Gen.fontFlags
 9.9.1/6 3d119533 out it is for whoever writes a file, and a reader takes any
 9.9.1/7 ae3b1fc9 reader
 9.9.1/8 19fc7424 reader
-9.9.1/13 3a018584 Pdf.Program.of
 9.9.1/16 bc9e0bc7 reader
 9.9.1/19 269d072b Pdf.Font.glyphsOf
 9.9.1/20 ffed2519 head
@@ -4902,9 +4900,6 @@ table_120/11 5e13d50d Pdf.Descriptor.isSymbolic
 table_120/14 6c5f490d Pdf.Font.descriptorOf
 table_120/31 5d52f582 Pdf.Font.simpleWidth
 table_120/32 355f148b out it is for whoever writes a file, and a reader takes any
-table_120/33 385b482b Pdf.Font.descriptorOf, Pdf.ProgramFile
-table_120/34 8dac4410 Pdf.Font.descriptorOf, Pdf.ProgramFile
-table_120/35 ab25ef7b Pdf.Font.descriptorOf, Pdf.ProgramFile
 table_120/36 503c6aef reader
 table_120/38 10b14b08 reader
 table_121/1 88bd63b3 reader
@@ -4925,22 +4920,6 @@ table_122/4 9d9d5190 reader
 table_122/5 1b5478d8 Pdf.Font.descriptorFor
 table_122/7 3c4ce4c4 Pdf.Font.isInSet
 table_123 Pdf.Font.descriptorFor
-table_124 Pdf.ProgramFile
-table_124/1 a8bc5aad Pdf.ProgramFile, Pdf.Program.of
-table_124/2 9f93a273 Pdf.ProgramFile, Pdf.Program.of
-table_124/4 863fb01b Pdf.ProgramFile, Pdf.Program.of
-table_124/5 31d4a4d2 Pdf.ProgramFile, Pdf.Program.of
-table_124/9 a57caa5e Pdf.ProgramFile, Pdf.Program.of
-table_124/10 9f93a273 Pdf.ProgramFile, Pdf.Program.of
-table_124/12 e77d9133 Pdf.ProgramFile, Pdf.Program.of
-table_124/13 de0877ef Pdf.ProgramFile, Pdf.Program.of
-table_124/15 d0bb1f1c Pdf.ProgramFile, Pdf.Program.of
-table_124/16 2408b05f Pdf.ProgramFile, Pdf.Program.of
-table_124/17 e8553b89 Pdf.ProgramFile, Pdf.Program.of
-table_124/20 9414ea5d Pdf.ProgramFile, Pdf.Program.of
-table_124/22 e51bb76e Pdf.ProgramFile, Pdf.Program.of
-table_124/24 bdcb72b5 Pdf.ProgramFile, Pdf.Program.of
-table_125/5 2362fe4f Pdf.Font.descriptorOf
 table_125a/1 64a9d2c2 reader
 table_125a/2 db7fe296 out it is for whoever writes a file, and a reader takes any
 table_125a/3 a5a6f471 reader

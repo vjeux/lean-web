@@ -22,8 +22,7 @@ structure Program where
   named? : String → Except Stop (Option Nat) := fun _ => .ok none
   /-- The name for a code in the encoding of the program itself (9.6.5.1, 0x19325f4c; 9.6.5.2, 0x23a5325d). -/
   builtIn? : UInt8 → Except Stop (Option String) := fun _ => .ok none
-  /-- The glyph for a code in a subtable of `cmap`, by its platform and its encoding (9.6.5.4: 0x3af81395). Only a simple font needs one
-  (9.9.1: 0xff186710, 0x0092ae5c). -/
+  /-- The glyph for a code in a subtable of `cmap`, by its platform and its encoding (9.6.5.4: 0x3af81395). -/
   mapped? : (platform encoding code : Nat) → Except Stop (Option Nat) := fun _ _ _ => .ok none
   /-- Whether the program has such a subtable. -/
   hasMap : (platform encoding : Nat) → Except Stop Bool := fun _ _ => .ok false
@@ -33,8 +32,7 @@ structure Program where
   ofCid? : Nat → Option Nat := fun _ => none
   hasCids : Bool := false
   glyphs : Nat
-  /-- The outline of a glyph as a path, filled by the rule of the winding number. Whether the program itself says something else makes no
-  difference (9.9.1: 0xa1d6502a, 0x76de10e2). -/
+  /-- The outline of a glyph as a path, filled by the rule of the winding number. -/
   outline? : Nat → Except Stop (Option Raster.Path) := fun _ => .ok none
   /-- How far a glyph moves: 1000 is 1 in text space. -/
   width? : Nat → Except Stop (Option Rat) := fun _ => .ok none
@@ -86,16 +84,10 @@ def Descriptor.characteristics (descriptor : Descriptor) : List String := Gen.fo
 0x95fb8269). -/
 def Descriptor.isSymbolic (descriptor : Descriptor) : Bool := descriptor.has 3
 
-/-- The program in a file, by the entry that has it (table 124: 0x9f77856e, 0xde3234b9; table 120, 0xae508fcb). Which of these a CIDFont can
-have is in 9.7.4.2 (0xe29b7d0c). -/
+/-- A font program as a file has it: how whoever reads tables 120, 124 and 125 hands it on. `SimpleFont` and `Font` only ask whether there is one. -/
 inductive ProgramFile where
-  /-- `FontFile`: a Type 1 font (table 124, 0x0f96a4fe), with the lengths of its three parts (tables 125: 0x9ea2b411, 0x392f03dd,
-  0x0a9db65f, 0x04c53ee5). -/
   | type1 (data : ByteArray) (clear encrypted fixed : Nat)
-  /-- `FontFile2` (0xcc3bd194, 0x9dc48bbb, 0x774e4033; 9.9.1, 0xe12f327e). -/
   | trueType (data : ByteArray)
-  /-- `FontFile3` with a subtype: `Type1C`, `CIDFontType0C` or `OpenType` (0xd77f1c6a, 0x0ece2594, 0x3375b7d9, 0x8b08feb1, 0x992edd27;
-  9.9.1, 0x77b1c094). -/
   | other (subtype : String) (data : ByteArray)
 deriving Inhabited
 

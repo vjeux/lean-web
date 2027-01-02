@@ -1,3 +1,4 @@
+import Pdf.Graphics.ProgramFile
 import Pdf.Graphics.SimpleFont
 
 /-!
@@ -115,23 +116,7 @@ def descriptorOf (place : Place) (object : Option Object) (limits : Limits) : Ex
   let entries := (place.follow object).entries
   let get := Gen.FontDescriptor.get place entries
   let name := match get Gen.FontDescriptor.FontName with | some (.name name) => name | _ => ""
-  let file (entry : Entry) : Except Stop (Option (Dictionary × ByteArray)) := match get entry with
-    | some (.stream entries data) => do return some (entries, ← decoded place entries data limits)
-    | none => return none
-    | some _ => throw wrong
-  let length (entries : Dictionary) (entry : Entry) : Nat := match Gen.FontFile.get place entries entry with
-    | some (.integer n) => n.toNat
-    | _ => 0
-  let program ← match ← file Gen.FontDescriptor.FontFile, ← file Gen.FontDescriptor.FontFile2, ← file Gen.FontDescriptor.FontFile3 with
-    -- 9.9.1: 0xd18cbce4, 0x103bbc67
-    | some (own, data), none, none =>
-      pure (some (.type1 data (length own Gen.FontFile.Length1) (length own Gen.FontFile.Length2) (length own Gen.FontFile.Length3)))
-    | none, some (_, data), none => pure (some (.trueType data))
-    | none, none, some (own, data) => match Gen.FontFile.get place own Gen.FontFile.Subtype with
-      | some (.name subtype) => pure (some (.other subtype data))
-      | _ => throw wrong
-    | none, none, none => pure none
-    | _, _, _ => throw wrong
+  let program ← ProgramFile.read? place entries limits
   let own (entry : Entry) : Rat := number place Gen.FontDescriptor entries entry
   let stem (entry : Entry) : Option Rat := let thick := own entry; if thick = 0 then none else some thick
   return ({
