@@ -26,6 +26,8 @@ structure Color where
   /-- The pattern, with the number that its object has for `Pattern.read`; nothing is painted with a pattern space that has none (table 73,
   0x65aadab1). -/
   pattern : Option Object := none
+  /-- The opacity that belongs to the color and not to the state: that of the text, where a glyph of a Type 3 font paints with the text's color on a screen. -/
+  opacity : Option Rat := none
 deriving Inhabited
 
 /-- The parameters for text (table 102; 9.3.1: 0x27a59ba2, 0x9ff9c1be). Lengths are in text space without its scale (0x90964afc). -/

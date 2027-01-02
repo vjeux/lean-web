@@ -1,4 +1,6 @@
-import Pdf.Graphics.FontParts
+import Pdf.Filter.Decode
+import Pdf.Graphics.FontInViewers
+import Pdf.Reader
 
 /-!
 # Fonts whose codes are single bytes (ISO 32000-2, 9.6)
@@ -98,29 +100,50 @@ structure SimpleFont where
   descriptor : Descriptor
   file : Option ProgramFile
   kind : SimpleKind := .type1
+  /-- Whether `Subtype` is one of the three that the text has. -/
+  isKnown : Bool := true
   /-- 9.6.5.1, 0x3f7d3147; table 109, 0x155aabd3. -/
   encoding : Option NamedEncoding := none
   widths : Option Widths := none
   toUnicode : Option CMap := none
+  /-- Who shows it on a screen, or nothing for another device, and its dictionary as the viewers of browsers read it. -/
+  viewer : Option Profile := none
+  loose : LooseFont := {}
+  /-- What is against the text in the dictionary, if something is. -/
+  refused : Option Stop := none
 deriving Inhabited
 
 namespace SimpleFont
 
-/-- From the font's dictionary, whose `Subtype` is `Type1`, `MMType1` or `TrueType`, with what its `FontDescriptor` and its `ToUnicode` are. A TrueType font has the same entries (9.6.3, 0xb9a7bc8e). -/
-def read (place : Place) (subtype : String) (entries : Dictionary) (descriptor : Descriptor) (file : Option ProgramFile) (toUnicode : Option CMap) : Except Stop SimpleFont := do
+/-- From the font's dictionary, whose `Subtype` is `Type1`, `MMType1` or `TrueType`, with what its `FontDescriptor` and its `ToUnicode` are. A TrueType font has the same entries (9.6.3, 0xb9a7bc8e).
+
+Another `Subtype` is against the text (9.5), and both viewers show such a font as what its program is then (`docs/spec-issues/pdf-fonts-against-the-text.md`). -/
+def read (place : Place) (viewer : Option Profile) (subtype : String) (entries : Dictionary) (descriptor : Descriptor) (file : Option ProgramFile) (toUnicode : Option CMap) :
+    Except Stop SimpleFont :=
   let get := Gen.Type1Font.get place entries
-  return {
+  let isKnown := subtype == "TrueType" || subtype == "Type1" || subtype == "MMType1"
+  let own : SimpleFont := {
+    -- Table 109, 0x1693274c
     name := match get Gen.Type1Font.BaseFont with | some (.name name) => name | _ => descriptor.name
-    descriptor, file, toUnicode
-    kind := if subtype == "TrueType" then .trueType else .type1
-    encoding := ← (get Gen.Type1Font.Encoding).mapM (NamedEncoding.read place)
-    widths := ← Widths.read? place (get Gen.Type1Font.FirstChar) (get Gen.Type1Font.LastChar) (get Gen.Type1Font.Widths) }
+    descriptor, file, toUnicode, viewer, isKnown
+    kind := if subtype == "TrueType" || !isKnown && file matches some (.trueType _) then .trueType else .type1
+    loose := LooseFont.read place entries }
+  let byText : Except Stop SimpleFont := do
+    if !isKnown then throw Font.wrong
+    let widths ← Widths.read? place (get Gen.Type1Font.FirstChar) (get Gen.Type1Font.LastChar) (get Gen.Type1Font.Widths)
+    -- 9.2.4, 0xf66eb1d1: only the standard fonts, which are in no file, can lack them (9.6.2.2, 0xa2784ef3).
+    if widths.isNone && file.isSome then throw Font.wrong
+    return { own with encoding := ← (get Gen.Type1Font.Encoding).mapM (NamedEncoding.read place), widths }
+  match byText, viewer with
+  | .error stop, some _ => .ok { own with refused := some stop }
+  | byText, _ => byText
 
 /-- The name of a code in a Type 1 font: the one that `Encoding` has takes the place of the program's (9.6.5.2, 0x55f089ac; 9.6.5.1, 0x3f7d3147; table 109, 0x155aabd3), and without that entry the
 program's own encoding holds (0x23a5325d).
 
 What `Differences` don't change is the base encoding's. Without `BaseEncoding` it is that of a font program in the file (table 112: 0x2d5067cb, 0x32715230), and for one that is not in it
-`StandardEncoding`, unless the font is symbolic, whose own encoding holds then as well (0x1e8a5cae). -/
+`StandardEncoding`, unless the font is symbolic, whose own encoding holds then as well (0x1e8a5cae). Two of the standard fonts are (D.1: 0x80faeac9, 0x64402fa9), and as these can lack their
+descriptor (9.6.2.2, 0xa2784ef3) only their name says it then. -/
 def nameOf? (font : SimpleFont) (program : Program) (code : UInt8) : Except Stop (Option String) := do
   match font.encoding with
   | none => program.builtIn? code
@@ -129,7 +152,8 @@ def nameOf? (font : SimpleFont) (program : Program) (code : UInt8) : Except Stop
     | some name, _ => return some name
     | none, some base => return Font.nameIn? base code.toNat
     | none, none =>
-      if font.file.isSome || font.descriptor.isSymbolic then program.builtIn? code else return Font.nameIn? "StandardEncoding" code.toNat
+      if font.file.isSome || font.descriptor.isSymbolic || font.name == "Symbol" || font.name == "ZapfDingbats" then program.builtIn? code
+      else return Font.nameIn? "StandardEncoding" code.toNat
 
 /-- The glyph of a code in a Type 1 font: the one with its name (9.6.5.2, 0x61316f7e; 0x97141266), and `.notdef` for a name that the program has no glyph for (0x2d62f5b5; 0xbe9803cf). A code
 without any name has that glyph, too. -/
@@ -179,7 +203,12 @@ def glyphOfName? (program : Program) (unicode : Font.GlyphList) (name : String) 
 /-- The glyph of a code in a TrueType program that is asked without names (9.6.5.4, 0x371eea64): in a subtable (3, 0) as it is, or with F0, F1 or F2 in front, whichever the range of its codes has
 (0xf7e31547, 0x222fbf13), and without that subtable in (1, 0) as it is (0x7c802147). -/
 def glyphOfByte? (program : Program) (code : UInt8) : Except Stop (Option Nat) := do
-  if ← program.hasMap 3 0 then [0x0000, 0xF000, 0xF100, 0xF200].findSomeM? fun high => program.mapped? 3 0 (high + code.toNat)
+  let ranges := [0x0000, 0xF000, 0xF100, 0xF200]
+  if ← program.hasMap 3 0 then
+    let used ← ranges.filterM fun high => (List.range 256).anyM fun code => return (← program.mapped? 3 0 (high + code)).isSome
+    -- All codes are in one of the ranges, and where a program breaks that, the text says nothing of the glyph.
+    if 1 < used.length then throw Font.wrong
+    ranges.findSomeM? fun high => program.mapped? 3 0 (high + code.toNat)
   else if ← program.hasMap 1 0 then program.mapped? 1 0 code.toNat
   else return none
 
@@ -195,7 +224,8 @@ def trueTypeGlyph? (font : SimpleFont) (program : Program) (unicode : Font.Glyph
   | none => if font.descriptor.isSymbolic || font.encoding.isNone then return some ((← glyphOfByte? program code).getD 0) else return some 0
 
 /-- How far a code moves the text, in text space of size 1, where 1000 is 1 (table 109, 0x63edeb94): its element of `Widths` (0x24932da6), and outside of these the descriptor's `MissingWidth`
-(0xb4f1c341). Only a font without the three entries, which the standard 14 may be before 2.0, has the widths of its program (9.6.2.2: 0xa2784ef3, 0x1d42e9a0). -/
+(0xb4f1c341). They are to be those of the program (0xa8d2ee86), which is a rule for files: where they aren't, `Widths` counts, as in both viewers (spec 070 DEC-12). Only a font without the three entries, which the
+standard 14 may be before 2.0, has the widths of its program (9.6.2.2: 0xa2784ef3, 0x1d42e9a0). -/
 def advance (font : SimpleFont) (program : Program) (code : UInt8) (glyph : Option Nat) : Except Stop Rat := do
   match font.widths with
   | some widths => return (widths.of? code).getD font.descriptor.missingWidth / 1000
@@ -203,13 +233,33 @@ def advance (font : SimpleFont) (program : Program) (code : UInt8) (glyph : Opti
     | some glyph => return ((← program.width? glyph).getD font.descriptor.missingWidth) / 1000
     | none => return font.descriptor.missingWidth / 1000
 
-/-- What a code shows. -/
+/-- What the text says of something in the font, or what it refuses the font for, or its program. -/
+def byText {α : Type} (font : SimpleFont) (program : Program) (own : Except Stop α) : Except Stop α := match font.refused <|> program.refused with
+  | some stop => .error stop
+  | none => own
+
+/-- The glyph of a code: by the text, and by what the viewers of browsers do (`byViewers`; `docs/spec-issues/pdf-fonts-against-the-text.md`). Chromium's viewer goes by `Subtype`, and Firefox's by what
+the program is. -/
+def glyph? (font : SimpleFont) (program : Program) (unicode : Font.GlyphList) (code : UInt8) : Except Stop (Option Nat) :=
+  byViewers font.viewer
+    (if font.isKnown && font.kind = .trueType then some <$> LooseFont.Chromium.trueTypeGlyph font.loose program unicode font.toUnicode code
+      else LooseFont.Chromium.type1Glyph? font.loose program unicode code)
+    (if program.isTrueType then LooseFont.Firefox.trueTypeGlyph? font.loose program unicode font.toUnicode code else LooseFont.Firefox.type1Glyph? font.loose program unicode code)
+    (font.byText program (match font.kind with | .type1 => font.type1Glyph? program code | .trueType => font.trueTypeGlyph? program unicode code))
+
+/-- What a code shows. A font that is not in the file is shown with another one, whose glyphs are chosen by the text. -/
 def shown (font : SimpleFont) (program : Program) (unicode : Font.GlyphList) (code : UInt8) : Except Stop Font.Shown := do
-  let (glyph, name) ← match font.kind with
-    | .type1 => pure (← font.type1Glyph? program code, ← font.nameOf? program code)
-    | .trueType => pure (← font.trueTypeGlyph? program unicode code, if font.goesByNames then font.tableName? code else none)
-  return { code := [code], glyph := glyph.map .inl, advance := ← font.advance program code glyph, isSpace := code == 32
-           text := Font.textOf? font.toUnicode unicode [code] name }
+  let name ← match font.kind with
+    | .type1 => font.nameOf? program code
+    | .trueType => pure (if font.goesByNames then font.tableName? code else none)
+  let text := Font.textOf? font.toUnicode unicode [code] name
+  if font.file.isNone then
+    let glyph ← font.byText program (match font.kind with | .type1 => font.type1Glyph? program code | .trueType => font.trueTypeGlyph? program unicode code)
+    return { code := [code], glyph := glyph.map .inl, advance := ← font.advance program code glyph, isSpace := code == 32, text }
+  let glyph ← font.glyph? program unicode code
+  let advance ← byViewers font.viewer (return (← LooseFont.Chromium.width font.loose program code glyph) / 1000)
+    (.ok (LooseFont.Firefox.width font.loose (font.isKnown && font.kind = .trueType) unicode code / 1000)) (font.byText program (font.advance program code glyph))
+  return { code := [code], glyph := glyph.map .inl, advance, isSpace := code == 32, text }
 
 end SimpleFont
 
@@ -227,24 +277,48 @@ structure Type3Font where
   encoding : NamedEncoding := .differences none []
   widths : Option Widths := none
   toUnicode : Option CMap := none
+  /-- As in `SimpleFont`. -/
+  viewer : Option Profile := none
+  loose : LooseFont := {}
+  refused : Option Stop := none
+  /-- How wide a glyph says itself that it is, in `d0` or `d1`. -/
+  ownWidth? : Object → Option Rat := fun _ => none
 deriving Inhabited
 
 namespace Type3Font
 
-/-- From the font's dictionary, whose `Subtype` is `Type3`, with what its `ToUnicode` is. Its matrix, its glyphs, its encoding and its widths are all required (table 110). -/
-def read (place : Place) (entries : Dictionary) (toUnicode : Option CMap) : Except Stop Type3Font := do
+/-- The width with which the description of a glyph begins (table 111). -/
+def widthOf? (place : Place) (limits : Limits) (stream : Object) : Option Rat := match place.follow stream with
+  | .stream entries data => match do objectsAt (← decoded place entries data limits) 0 false limits.depth with
+    | .ok ((operands, .word operator), _) => if operator == "d0" || operator == "d1" then operands.head?.bind Object.number? else none
+    | _ => none
+  | _ => none
+
+/-- From the font's dictionary, whose `Subtype` is `Type3`, with what its `ToUnicode` is. Its matrix, its glyphs, its encoding and its widths are all required (table 110). The viewers of browsers
+read one that lacks some of these, and without a matrix each has another one. -/
+def read (place : Place) (viewer : Option Profile) (entries : Dictionary) (toUnicode : Option CMap) (limits : Limits) : Except Stop Type3Font := do
   let get := Gen.Type3Font.get place entries
-  let some matrix := (get Gen.Type3Font.FontMatrix).bind place.matrix? | throw Font.wrong
-  let some (.dictionary glyphs) := get Gen.Type3Font.CharProcs | throw Font.wrong
-  let some encoding := get Gen.Type3Font.Encoding | throw Font.wrong
-  let some widths ← Widths.read? place (get Gen.Type3Font.FirstChar) (get Gen.Type3Font.LastChar) (get Gen.Type3Font.Widths) | throw Font.wrong
-  return {
-    matrix, toUnicode
+  let matrix ← match (get Gen.Type3Font.FontMatrix).bind place.matrix?, viewer with
+    | some matrix, _ => pure matrix
+    | none, some .chromium => pure {}
+    | none, some .firefox => pure ⟨1 / 1000, 0, 0, 1 / 1000, 0, 0⟩
+    | none, _ => throw Font.wrong
+  let glyphs := match get Gen.Type3Font.CharProcs with | some (.dictionary glyphs) => some glyphs | _ => none
+  let own : Type3Font := {
+    matrix, toUnicode, viewer
+    loose := LooseFont.read place entries
+    ownWidth? := widthOf? place limits
     -- 7.3.7: a key whose value is null is not there.
-    glyphs := glyphs.filter fun (_, stream) => !(place.follow stream matches .null)
-    resources := match get Gen.Type3Font.Resources with | some (.dictionary own) => some own | _ => none
-    encoding := ← NamedEncoding.read place encoding
-    widths := some widths }
+    glyphs := (glyphs.getD []).filter fun (_, stream) => !(place.follow stream matches .null)
+    resources := match get Gen.Type3Font.Resources with | some (.dictionary own) => some own | _ => none }
+  let byText : Except Stop Type3Font := do
+    if glyphs.isNone then throw Font.wrong
+    let some encoding := get Gen.Type3Font.Encoding | throw Font.wrong
+    let some widths ← Widths.read? place (get Gen.Type3Font.FirstChar) (get Gen.Type3Font.LastChar) (get Gen.Type3Font.Widths) | throw Font.wrong
+    return { own with encoding := ← NamedEncoding.read place encoding, widths := some widths }
+  match byText, viewer with
+  | .error stop, some _ => return { own with refused := some stop }
+  | byText, _ => byText
 
 /-- The name of a code: the one in `Differences` (9.6.4, 0xc3d96a96; table 110, 0x9163b209), or that of a `BaseEncoding` where the dictionary has one (table 112, 0x9f489182). There is no name for
 all others (9.6.5.3). -/
@@ -256,11 +330,20 @@ def nameOf? (font : Type3Font) (code : UInt8) : Option String := match font.enco
 turns only the part along the line counts (0xff9a89fd, 0x872d5020). -/
 def advance (font : Type3Font) (code : UInt8) : Rat := ((font.widths.bind (·.of? code)).getD 0) * font.matrix.a
 
-/-- What a code shows: the stream of its name in `CharProcs` (9.6.4: 0x04f0aad4, 0x5549c038), and no glyph where the name is not there (0x15d551f3). -/
-def shown (font : Type3Font) (unicode : Font.GlyphList) (code : UInt8) : Except Stop Font.Shown :=
+/-- What a code shows: the stream of its name in `CharProcs` (9.6.4: 0x04f0aad4, 0x5549c038), and no glyph where the name is not there (0x15d551f3). Both viewers have names for codes that the font's
+`Encoding` says nothing of, and go by `Widths` without `LastChar` (`docs/spec-issues/pdf-fonts-against-the-text.md`). -/
+def shown (font : Type3Font) (unicode : Font.GlyphList) (code : UInt8) : Except Stop Font.Shown := do
   let name := font.nameOf? code
-  .ok { code := [code], glyph := (name.bind fun name => font.glyphs.lookup name).map .inr, advance := font.advance code, isSpace := code == 32
-        text := Font.textOf? font.toUnicode unicode [code] name }
+  let byText {α : Type} (own : α) : Except Stop α := match font.refused with | some stop => .error stop | none => .ok own
+  -- Names without a stream are as good as none.
+  let there (name : Option String) : Option String := name.filter fun name => (font.glyphs.lookup name).isSome
+  let inChromium := there (LooseFont.Chromium.nameInType3? font.loose code)
+  let inFirefox := there (LooseFont.Firefox.nameInType3? font.loose code)
+  let drawn ← byViewers font.viewer (.ok inChromium) (.ok inFirefox) (byText (there name))
+  let glyph := drawn.bind fun name => font.glyphs.lookup name
+  let advance ← byViewers font.viewer (.ok (LooseFont.Chromium.widthInType3 font.loose font.matrix (glyph.bind font.ownWidth?) code))
+    (.ok (LooseFont.Firefox.widthInType3 font.loose font.matrix unicode code)) (byText (font.advance code))
+  return { code := [code], glyph := glyph.map .inr, advance, isSpace := code == 32, text := Font.textOf? font.toUnicode unicode [code] name }
 
 end Type3Font
 

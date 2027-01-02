@@ -40,10 +40,12 @@
 "AddToSet" = "our name for an operation of Infra, section 5.1.3"
 "ANIMEXTS1.0" = "the identifier and the code of an extension of GIF that says how often a file is played, which no text describes: Wuffs' `std/gif/decode_gif.wuffs` looks for it beside NETSCAPE2.0"
 "BROTLI_DECODER_ERROR_FORMAT_BLOCK_SWITCH" = "a constant that a macro of Brotli's `decode.h` puts together (spec 021 FR24)"
+"CourierNew" = "a name that stands for Courier in `getStdFontMap` of pdf.js 7.0.182's `standard_fonts.js`, which `Pdf.Adobe.alsoKnownAs` follows"
 "GroupsOf" = "our name for what ECMA-402 §16.5.5 leaves to the implementation: how the digits of an integer are grouped"
 "HTTP_STATUS_TEAPOT" = "a constant that a macro of Node's `node_http2.h` puts together (spec 021 FR24)"
 "--random-seed" = "a flag of V8, by its `src/flags/flag-definitions.h` (spec 021 FR26)"
 "NETSCAPE2.0" = "the identifier and the code of Netscape's extension of GIF, which no text describes: `GIFImageReader.cpp` of WebKit and `nsGIFDecoder2.cpp` of Firefox look for it"
+"[2[-1000 0 1000]]" = "`W2` in an input for ISO 32000-2, table 115, sentence 11: character 2 goes 1000 down and hangs at 0 1000"
 "code_large_object_space" = "the name of a space of V8's heap, by `ToString(AllocationSpace)` in its `src/common/globals.h` (spec 021 FR26)"
 "createTask" = "a function of V8's `console`, by its `src/inspector/v8-console.cc` (spec 021 FR26)"
 "features_ae" = "the name of a page of OpenType 1.9.1, as its address has it"
@@ -517,6 +519,8 @@
 "t: none; box-sizing: border-box; " = "HTML §15.5.16, the `select` element: a piece of its style sheet, in `spec-data/html/2026-07/tables.notation`"
 
 [numbers]
+"00,500,1000,1000" = "the end of `W2` in an input for ISO 32000-2, 9.7.4.3, sentence 24: -1500 500 1000 for one character, and -500 1000 1000 for the next"
+"1000,0,0,0" = "how every glyph of the font `/T` in the examples of ISO 32000-2 begins: 1000 wide, with the box 0 0 1000 1000, as `made.rs` of `pdf-tests` writes it"
 "2.3219280948873622" = "the logarithm of 5 to the base 2, as `kBrotliLog2Table` of Brotli's `enc/fast_log.c` has it, in the copy that Firefox has"
 "2.8073549220576042" = "the logarithm of 7 in the same table"
 "3141592653589793" = "π to 15 places behind the point, as many as a number of 64 bits keeps: for the cosine of ISO 32000-2, 13.6.3.2"
@@ -561,6 +565,7 @@
 "1.41421356" = "the square root of 2, as Skia's `SK_FloatSqrt2` in `include/private/SkFloatingPoint.h` has it"
 
 [bytes]
+"034d034f03500351035203530354035503" = "no bytes: the characters 845 and 847 to 853 of Adobe-Japan1, which are U+3044 and U+3046 to U+304C in `UniJIS-UTF16-H`, among the `numbers` of an input for ISO 32000-2, 9.7.3, sentence 3"
 "92a193a194a195a196a197a198a199a2" = "no bytes: the names of glyphs from `a192` to `a2`, one after the other, in `ZapfDingbats.afm` of Adobe's metrics, which look like digits in hexadecimal"
 "0001010200020101" = "the places of the numbers of a matrix in `_cmsMAT3inverse`, as Little CMS's `cmsmtrx.c` has them: each is 0, 1 or 2"
 "02000001010202030304040505060607" = "numbers that count by pairs, as any list of pairs does which begins at 0"

@@ -3968,6 +3968,114 @@ The reference is CIPA DC-008, edition 2024, whose sentences are called by their 
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
 - **Tests**: `suite pdf/viewers`, `Pdf.PaintTest.clips_have_what_fills_have`.
 
+### Operators that are wrong do what both viewers do (ISO 32000-2, 7.8.2, 8.2 and 9.4)
+
+- **The reference**: each operator has operands of a certain number and kind, stands where the text allows it, and is nested in its pairs. What a reader does with others isn't said.
+- **Here** ([pdf-wrong-operators](docs/spec-issues/pdf-wrong-operators.md)): the last operands count, text is shown outside of text objects, too, and an end without its beginning does nothing. Where the viewers differ, `standard` refuses the page.
+- **Why**: both viewers agree where the text says nothing (spec 070 DEC-12).
+- **Browsers**: Chromium 159.0.8154.112 and Firefox 162.0.2, shown the pages of the examples of 9.2 to 9.4 on Jan 1 and 2 2027, once each. WebKit's builds for Linux show no PDF.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `suite pdf/examples`, `Pdf.OperatorTest.wrong_operators_as_both`.
+
+### On a screen text in a Type 3 font is shown in mode 7 (ISO 32000-2, 9.3.6)
+
+- **The reference**: in mode 7 text is only for the clip, and glyphs of a Type 3 font have nothing for that.
+- **Here** ([pdf-type-3-in-mode-7](docs/spec-issues/pdf-type-3-in-mode-7.md)): a screen shows them as in mode 0. A device that prints goes by the text.
+- **Why**: both viewers agree against the text.
+- **Browsers**: Chromium 159.0.8154.112 and Firefox 162.0.2, shown the pages of the examples `iso32000-2/9.2.3/7/3` and `iso32000-2/9.3.6/18/2` on Jan 2 2027, once each. WebKit's builds for Linux show no PDF.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `suite pdf/examples`.
+
+### The end of a line in a literal string stays as it is written (ISO 32000-2, 7.3.4.2)
+
+- **The reference**: it is one LINE FEED, whether it is written as CARRIAGE RETURN, as LINE FEED or as both.
+- **Here** ([pdf-line-ends-in-strings](docs/spec-issues/pdf-line-ends-in-strings.md)): the string has the bytes that are there, in every profile.
+- **Why**: both viewers agree against the text.
+- **Browsers**: Chromium 159.0.8154.112 and Firefox 162.0.2, shown the page of the example `iso32000-2/9.4.3/11/1` and two others on Jan 2 2027, once each. WebKit's builds for Linux show no PDF.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `suite pdf/examples`.
+
+### On a screen a character of a composite font without a glyph shows nothing (ISO 32000-2, 9.7.6.2 and 9.7.6.3)
+
+- **The reference**: the CMap can have another character for such a code, and else glyph 0 is shown.
+- **Here** ([pdf-characters-without-a-glyph](docs/spec-issues/pdf-characters-without-a-glyph.md)): a screen shows nothing for it, and only moves on. A device that prints goes by the text.
+- **Why**: both viewers agree against the text.
+- **Browsers**: Chromium 159.0.8154.112 and Firefox 162.0.2, shown the page of the example `iso32000-2/9.2.2/28/3` and 14 others on Jan 2 2027, once each. WebKit's builds for Linux show no PDF.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `suite pdf/examples`.
+
+### On a screen a Type 1 font that isn't symbolic has `StandardEncoding` (ISO 32000-2, 9.6.5.1, 9.6.5.2 and table 112)
+
+- **The reference**: without an `Encoding` in its dictionary it has the encoding of its program.
+- **Here** ([pdf-fonts-against-the-text](docs/spec-issues/pdf-fonts-against-the-text.md)): on a screen it has `StandardEncoding`, also for the codes that `Differences` don't name. A device that prints goes by the text.
+- **Why**: both viewers agree against the text.
+- **Browsers**: Chromium 159.0.8154.112 and Firefox 162.0.2, shown the pages of the examples of these sections on Jan 2 2027, once each. WebKit's builds for Linux show no PDF.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `suite pdf/examples`.
+
+### On a screen codes of a Type 3 font have names by `StandardEncoding` (ISO 32000-2, 9.6.4 and 9.6.5.3)
+
+- **The reference**: only the font's `Encoding` gives names to its codes.
+- **Here** ([pdf-fonts-against-the-text](docs/spec-issues/pdf-fonts-against-the-text.md)): on a screen a code that `Differences` don't name has the name of `StandardEncoding`, and an encoding with a name counts, too. A device that prints goes by the text.
+- **Why**: both viewers agree against the text.
+- **Browsers**: Chromium 159.0.8154.112 and Firefox 162.0.2, shown the pages of the examples of these sections on Jan 2 2027, once each. WebKit's builds for Linux show no PDF.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `suite pdf/examples`.
+
+### On a screen `Widths` counts as far as it goes (ISO 32000-2, tables 109 and 110)
+
+- **The reference**: it has an element for each code from `FirstChar` to `LastChar`, and no others.
+- **Here** ([pdf-fonts-against-the-text](docs/spec-issues/pdf-fonts-against-the-text.md)): on a screen a list that is shorter is no error, and in a Type 3 font one that is longer counts to its end. A device that prints goes by the text.
+- **Why**: both viewers agree against the text.
+- **Browsers**: Chromium 159.0.8154.112 and Firefox 162.0.2, shown the pages of the examples `iso32000-2/table_109/8/3` and `iso32000-2/table_110/13/2` on Jan 2 2027, once each. WebKit's builds for Linux show no PDF.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `suite pdf/examples`.
+
+### On a screen a font is shown with the program that it has (ISO 32000-2, 9.5, 9.8.1, 9.9.1 and table 124)
+
+- **The reference**: its dictionary says what kind of font it is, and its program stands under the key for that format, with all of its tables, and alone.
+- **Here** ([pdf-fonts-against-the-text](docs/spec-issues/pdf-fonts-against-the-text.md)): on a screen the program is what its first bytes say, under whatever key and `Subtype` it stands, and of several the first one counts. A font whose `Subtype` nobody knows, or without `BaseFont`, is shown with it. A device that prints refuses these files.
+- **Why**: both viewers agree against the text.
+- **Browsers**: Chromium 159.0.8154.112 and Firefox 162.0.2, shown the pages of the examples of these sections on Jan 2 2027, once each. WebKit's builds for Linux show no PDF.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `suite pdf/examples`.
+
+### The glyphs of a CFF program are as large as its matrix says (ISO 32000-2, 9.2.4)
+
+- **The reference**: 1000 units of glyph space are one unit of text space in every font but those of Type 3.
+- **Here** ([pdf-fonts-against-the-text](docs/spec-issues/pdf-fonts-against-the-text.md)): the program's own matrix counts, in every profile, so that an em of 2000 units is one em.
+- **Why**: both viewers agree against the text.
+- **Browsers**: Chromium 159.0.8154.112 and Firefox 162.0.2, shown the page of the example `iso32000-2/9.2.4/16/1` on Jan 2 2027, once each. WebKit's builds for Linux show no PDF.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `suite pdf/examples`.
+
+### A glyph of a Type 3 font without `d0` and `d1` is shown (ISO 32000-2, 9.6.4 and table 111)
+
+- **The reference**: its stream begins with one of them, and they stand nowhere else.
+- **Here** ([pdf-glyphs-without-their-operator](docs/spec-issues/pdf-glyphs-without-their-operator.md)): a stream without them, or with something in front of them, is painted as it stands, and on a page both do nothing.
+- **Why**: both viewers agree where the text says nothing (spec 070 DEC-12).
+- **Browsers**: Chromium 159.0.8154.112 and Firefox 162.0.2, shown the pages of the examples of 9.6.4 and table 111 on Jan 2 2027, once each. WebKit's builds for Linux show no PDF.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `suite pdf/examples`.
+
+### On a screen an image in a glyph without a color of its own is shown (ISO 32000-2, 8.6.8)
+
+- **The reference**: a glyph behind `d1` is only a shape, and an image in it says nothing unless it is a mask.
+- **Here** ([pdf-images-in-glyphs](docs/spec-issues/pdf-images-in-glyphs.md)): a screen shows it in its own colors. A device that prints goes by the text.
+- **Why**: both viewers agree against the text, but for a gray image that is all of a glyph.
+- **Browsers**: Chromium 159.0.8154.112 and Firefox 162.0.2, shown nine pages with such a glyph on Jan 2 2027, once each. WebKit's builds for Linux show no PDF.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `suite pdf/examples`.
+
+### On a screen what a glyph paints in its own color is opaque (ISO 32000-2, 9.6.4 and 11.6.4.4)
+
+- **The reference**: the stream of a glyph begins with the opacity of the text.
+- **Here** ([pdf-opacity-around-glyphs](docs/spec-issues/pdf-opacity-around-glyphs.md)): on a screen it begins opaque behind `d0`, but for what has the color of the text, where each profile has its own way. A device that prints goes by the text.
+- **Why**: both viewers agree against the text.
+- **Browsers**: Chromium 159.0.8154.112 and Firefox 162.0.2, shown twelve pages with an opacity or a blend mode around a glyph or in it on Jan 2 2027, once each. WebKit's builds for Linux show no PDF.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `suite pdf/examples`.
+
 ### A group with a profile for four inks has the ink `Cyan` (ISO 32000-2, 11.7.2 and 11.7.3)
 
 - **The reference**: by 11.7.2 `Cyan` and the three others are components of a group whose space is an ICC profile for CMYK. By 11.7.3 a group whose space is `ICCBased` has no component `Cyan` that could be painted.

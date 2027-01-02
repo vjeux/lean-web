@@ -36,7 +36,7 @@ def unicode : GlyphList := { named? := fun name => [("A", 0x41), ("Euro", 0x20AC
 code point of a character that has a sign for its form behind it, and in the subtable for all of Unicode what is above FFFF. -/
 def fonts_elsewhere_have_glyphs_by_characters : Bool :=
   let font (file : Option ProgramFile) (ordering : String) : Font :=
-    .composite (.identity false) "Mincho" {} file true none 1000 [] (880, -1000) [] ("Adobe", ordering) none
+    .composite (.identity false) "Mincho" {} file true none 1000 [] (880, -1000) [] ("Adobe", ordering) none none
   let own := program [((3, 1), [(0x3042, 5), (0x559D, 6)]), ((3, 10), [(0x3042, 7), (0x2000B, 8)])]
   let unicode : GlyphList := { unicode with ofCollection? := fun registry ordering character =>
     if registry == "Adobe" && ordering == "Japan1" then [(843, "あ"), (7651, "\u559D\uFE00"), (13839, "𠀋")].lookup character else none }

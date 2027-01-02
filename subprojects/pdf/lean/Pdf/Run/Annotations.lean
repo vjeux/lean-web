@@ -134,7 +134,7 @@ def redactions (file : File) (page : Page) : Json := orStop id do
   let regions := ((page.annotations file).filter (·.type == "Redact")).flatMap (·.redacted place reading.profile)
   if regions.isEmpty then return .null
   let some box := page.shownBox? file | throw (.wrong ⟨0, .node⟩)
-  let (_, _, marks, _) ← page.marks file { reading with program := (Program.forText · (cutsMaps := true)) } {} box
+  let (_, _, marks, _) ← page.marks file { reading with program := (Program.saidBy · (cutsMaps := true)) } {} box
   let touched := (imagesIn marks).filter fun (_, matrix) =>
     Annotation.touches regions ([⟨0, 0⟩, ⟨1, 0⟩, ⟨1, 1⟩, ⟨0, 1⟩].map matrix.apply)
   return .arr (touched.map fun (image, matrix) =>

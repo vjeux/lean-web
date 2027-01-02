@@ -88,7 +88,8 @@ inductive Mark where
 
 /-- The look of a stroke, or of everything else (11.6.4.4, 0x76aebb55). -/
 def GraphicsState.look (state : GraphicsState) (isStroke : Bool := false) : Look :=
-  { clip := state.clip, blend := state.blend, alpha := if isStroke then state.strokingAlpha else state.nonstrokingAlpha
+  { clip := state.clip, blend := state.blend
+    alpha := if isStroke then state.stroking.opacity.getD state.strokingAlpha else state.nonstroking.opacity.getD state.nonstrokingAlpha
     alphaIsShape := state.alphaIsShape
     softMask := state.softMask, overprint := if isStroke then state.strokingOverprint else state.nonstrokingOverprint
     overprintMode := state.overprintMode
@@ -155,7 +156,7 @@ def Context.glyphResources (context : Context) (ofGlyph ofFont : Option Dictiona
 
 /-- Read a font from the file, with its program. -/
 def Context.readFont (context : Context) (object : Object) : Except Stop (Font × Program) := do
-  let font ← Font.read context.place context.predefined object context.limits
+  let font ← Font.read context.place context.predefined object context.limits (if context.isForScreen then some context.profile else none)
   return (font, ← context.program font)
 
 /-- A font that a string is shown in, with its program. -/
@@ -205,8 +206,8 @@ theorem Place.follow_of_identifier (place : Place) {object : Object} {key : Nat 
       rw [← own same]; rfl
 
 /-- Reading a font asks for nothing but the object that is meant. -/
-theorem Font.read_of_follow (place : Place) (predefined : String → Option CMap) (limits : Limits) {a b : Object}
-    (h : place.follow a = place.follow b) : Font.read place predefined a limits = Font.read place predefined b limits := by
+theorem Font.read_of_follow (place : Place) (predefined : String → Option CMap) (limits : Limits) (viewer : Option Profile) {a b : Object}
+    (h : place.follow a = place.follow b) : Font.read place predefined a limits viewer = Font.read place predefined b limits viewer := by
   unfold Font.read
   rw [h]
 
@@ -279,7 +280,7 @@ theorem Context.withFonts_font (context : Context) (resources : Dictionary) (fir
       obtain ⟨n, size⟩ : ∃ n, context.place.objects.size = n + 1 := ⟨_, (Nat.succ_pred_eq_of_pos some').symm⟩
       rw [size, Place.follow.go, value]
       cases n <;> rfl
-    simp only [read, Context.readFont, Font.read_of_follow _ _ _ (byNumber.trans meant.symm)]
+    simp only [read, Context.readFont, Font.read_of_follow _ _ _ _ (byNumber.trans meant.symm)]
 
 
 /-- Where a content stream is. -/
@@ -416,11 +417,11 @@ def withColor (context : Context) (operator : String) (operands : List Object) (
   let some given := (operands.filter fun | .name _ => false | _ => true).mapM number? | throw (wrong operator)
   let numbers := Amiss.components context.profile (match color.space with | .pattern (some space) => space.size | .pattern none => 0 | space => space.size) given
   match color.space, operands.getLast? with
-  | .pattern _, some (.name name) => return { color with values := numbers, pattern := some (← context.resource "Pattern" name) }
+  | .pattern _, some (.name name) => return { color with values := numbers, pattern := some (← context.resource "Pattern" name), opacity := none }
   | .pattern _, _ => throw (wrong operator)
   | space, some (.name _) => let _ := space; throw (wrong operator)
   | space, _ =>
-    if numbers.length = space.size then return { color with values := space.nearest numbers }
+    if numbers.length = space.size then return { color with values := space.nearest numbers, opacity := none }
     throw (if numbers.isEmpty then wrong operator else .wrong ⟨0, .fewNumbers operator⟩)
 
 /-- A color in one of the device's spaces, or in the one that stands for it (table 73: 0xaf9cd79c, 0x2593c49b, 0x44d459cb, 0x2ab00d2d,

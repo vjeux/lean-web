@@ -1544,6 +1544,10 @@ Figure_61 Pdf.Machine.adjusted
 9.6.4/1 0d8f28d0 reader
 9.6.4/2 0ec38d3a reader
 9.6.4/6 7f9fa550 head
+9.6.4/16 01e21d8b out it is for whoever writes a file, and a reader takes any
+9.6.4/17 ba11e637 out it is for whoever writes a file, and a reader takes any
+9.6.4/19 dc2e70e9 out it is for whoever writes a file, and a reader takes any
+9.6.4/20 33fb0572 out it is for whoever writes a file, and a reader takes any
 Figure_62 Pdf.Machine.paintGlyphs
 9.6.5.1 reader
 9.6.5.1/16 ab55a0ee head
@@ -1552,6 +1556,7 @@ Figure_62 Pdf.Machine.paintGlyphs
 9.6.5.2/3 676e2845 reader
 9.6.5.2/4 89b56a97 reader
 9.6.5.2/9 5329260b reader
+9.6.5.4/2 dbfd71c7 head
 9.6.5.4/8 12268c40 out it is for whoever writes a file, and a reader takes any
 9.6.5.4/9 ef3ec4fb out it is for whoever writes a file, and a reader takes any
 9.6.5.4/10 d4307cf2 out it is for whoever writes a file, and a reader takes any
@@ -4856,7 +4861,8 @@ table_110/3 210b4463 reader
 table_110/6 6b860af0 reader
 table_110/10 3144b857 head
 table_110/19 84486e42 reader
-table_112/5 dfa61200 Pdf.Font.differences
+table_111/5 29247de4 reader
+table_112/5 dfa61200 Pdf.NamedEncoding.changesOf
 table_112/6 88de077e head
 table_114/1 635d52a4 Pdf.Font.read
 table_114/3 48583bb6 reader
@@ -4898,7 +4904,7 @@ table_120/7 bf635bc5 Pdf.Font.descriptorOf
 table_120/10 c7ec12fb reader
 table_120/11 5e13d50d Pdf.Descriptor.isSymbolic
 table_120/14 6c5f490d Pdf.Font.descriptorOf
-table_120/31 5d52f582 Pdf.Font.simpleWidth
+table_120/31 5d52f582 Pdf.SimpleFont.advance
 table_120/32 355f148b out it is for whoever writes a file, and a reader takes any
 table_120/36 503c6aef reader
 table_120/38 10b14b08 reader

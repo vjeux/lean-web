@@ -1,0 +1,40 @@
+# pdf/examples with the version set `latest`: the slices that run, and every run in them that does not
+# pass, or not while a landing waits (spec 004 FR4, FR5, FR10), under what it says.
+# `cargo xtask conformance pdf/examples --update` writes this file from a run with the cycle's budget;
+# a commit that adds runs says why in its message.
+#
+# <status>: <why>
+# <status> (<what explains it>): <why>
+#   <test> [<modes>], or only the name of a case that has none
+#   <directory>/ (<all its runs> runs)
+#
+# What explains a run is a page of this repository, a requirement, or `after <version>` for a test
+# of what came after that version (spec 004 FR16). It is written by hand, and stays as long as the
+# run says the same.
+
+run iso32000-2
+
+fail (spec 070 FR12, dashes at a corner as each viewer has them): chromium: ........./........./...###.../...###.../........./........./..###..../..###..../......... instead of ........./........./...####../...##3.../........./........./..###..../..###..../.........
+  iso32000-2/9.3.6/2/6
+
+fail (spec 070 FR12, dashes at a corner as each viewer has them): chromium: ........./........./...###.../...###.../........./........./..###..../..###..../......... instead of ........./........./...####../...##3.../........./........./..###..../..###..../.........; firefox: ........./........./...###.../...###.../........./........./..###..../..###..../......... instead of ........./........./....##.../.##.##.../........./.....##../..#..##../..#....../.........
+  iso32000-2/9.3.6/2/5
+
+fail (spec 070 DEC-12, for each code): standard: ........./........./#.#....../........./........./......... instead of ........./........./.##....../........./........./.........
+  iso32000-2/9.6.5.1/13/3
+
+skip: unsupported: a font that is not in the file (9.8.1)
+  iso32000-2/9.6.1/6/1
+
+skip: unsupported: another font in place of one that can't be read (9.8.1)
+  iso32000-2/9.9.1/21/1
+  iso32000-2/table_124/18/1
+  iso32000-2/table_124/18/2
+  iso32000-2/table_124/18/3
+  iso32000-2/table_124/18/4
+  iso32000-2/table_124/18/5
+
+skip: unsupported: one of the standard 14 fonts (9.6.2.2)
+  iso32000-2/9.2.2/10/2
+  iso32000-2/9.2.2/11/2
+  iso32000-2/9.2.2/11/3

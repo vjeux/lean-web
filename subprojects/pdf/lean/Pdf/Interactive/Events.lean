@@ -49,7 +49,7 @@ def overflows (session : Session) (viewer : Viewer) (form : Form) (field : Field
   if appearance.size = 0 && !isMultiline then return false
   let fonts := (((place.find? (withFont place (form.resources place) appearance.font) "Font").map place.follow).map Object.entries).getD []
   let some object := place.find? fonts appearance.font | throw (.wrong ⟨0, .font⟩)
-  let font ← Font.read place context.predefined object context.limits
+  let font ← Font.read place context.predefined object context.limits (if context.isForScreen then some context.profile else none)
   let program ← context.program font
   let (leading, _) := font.lineMetrics program
   let (_, _, turns) := widgetFrame place annotation.entries

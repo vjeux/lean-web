@@ -34,10 +34,10 @@ def metricsOf (font : Gen.StandardFont) : StandardMetrics :=
 
 def standard : List (String × StandardMetrics) := Gen.standardFonts.map fun font => (font.name, metricsOf font)
 
-/-- What a file would find in the program of one of the fonts, without the outlines. -/
+/-- What a file would find in the program of one of the fonts, without the outlines. Those with letters have `StandardEncoding` in them (table D.1, 0x0bbad8cf). -/
 def StandardMetrics.program (font : StandardMetrics) : Program where
   named? name := .ok font.numbers[name]?
-  builtIn? code := .ok ((font.builtIn.find? (·.code == code.toNat)).map (·.name))
+  builtIn? code := .ok (if font.builtIn.isEmpty then Font.nameIn? "StandardEncoding" code.toNat else (font.builtIn.find? (·.code == code.toNat)).map (·.name))
   glyphs := font.names.size
   width? glyph := .ok (font.widths[glyph]?.map fun width => (width : Rat))
   ascent := font.ascender
@@ -58,6 +58,7 @@ def all_have_their_metrics : Bool :=
     && (standard? "Helvetica").any (fun font => (font.program.named? "A").toOption.join.any fun glyph =>
       (font.program.width? glyph).toOption.join == some 667)
     && (standard? "Symbol").any (fun font => (font.program.builtIn? 0x61).toOption.join == some "alpha") && (standard? "Arial").isNone
+    && (standard? "Times-Roman").any (fun font => (font.program.builtIn? 0x27).toOption.join == some "quoteright")
 
 #guard all_have_their_metrics
 

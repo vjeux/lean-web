@@ -103,7 +103,7 @@ def Setting.content (setting : Setting) (context : Context) (resources : Diction
   let place := context.place
   let fonts := (((place.find? resources "Font").map place.follow).map Object.entries).getD []
   let some object := place.find? fonts appearance.font | throw (.wrong ⟨0, .font⟩)
-  let font ← Font.read place context.predefined object context.limits
+  let font ← Font.read place context.predefined object context.limits (if context.isForScreen then some context.profile else none)
   let program ← context.program font
   let set := setText font (← font.codes program context.unicode)
   let (leading, descent) := font.lineMetrics program

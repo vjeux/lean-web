@@ -21,7 +21,7 @@ def ofRun (run : Run) : Json := .obj [("text", .str run.text), ("language", .str
 def text (file : File) : Json := orStop (fun runs =>
     let whole := joined runs
     .obj [("runs", .arr (runs.map ofRun)), ("whole", .str whole), ("words", .num (Structure.words whole).length)])
-  (file.text { reading with program := (Program.forText · (cutsMaps := true)), hasImages := false })
+  (file.text { reading with program := (Program.saidBy · (cutsMaps := true)), hasImages := false })
 
 /-! ## Tables and lists -/
 

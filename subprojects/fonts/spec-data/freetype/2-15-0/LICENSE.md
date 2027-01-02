@@ -14,6 +14,7 @@ Nobody noted the lines. So the last column says how it is known: a comment of th
 
 | Part of `subprojects/fonts/` | Files of FreeType | How it is known |
 |---|---|---|
+| `lean/Pdf/Graphics/FontInViewers.lean` of `subprojects/pdf/`: ten names of glyphs that stand for another character, too | `src/psnames/psmodule.c` | named in the module |
 | `lean/Fonts/Cff/Scaled.lean`: how the numbers of a FontMatrix are scaled, step by step | `src/cff/cffparse.c`, `src/cff/cffobjs.c`, `src/cff/cffgload.c`, `src/base/ftcalc.c` | named in the module |
 | In parts, what is rounded between a table and a point: `lean/Fonts/Outline.lean`, `Glyph.lean`, `Variations/Region.lean`, `Variations/Store.lean`, `TrueType/Exact.lean`, `Cff/Charstring.lean`, `Cff/Table.lean`, `Run/Glyphs.lean` | `src/truetype/ttgload.c`, `src/truetype/ttgxvar.c`, `src/cff/cffload.c`, `src/psaux/psintrp.c` | recorded in commit c33ebd11, which names these files and changed these modules, and does not say which has what of which |
 | In parts, the lines of a font and the top of a glyph: `lean/Fonts/Metrics.lean`, `Glyph.lean`, `TrueType/Exact.lean` | `include/freetype/freetype.h`, `src/base/ftobjs.c`, `src/sfnt/sfobjs.c`, `src/truetype/ttgxvar.c`, `src/truetype/ttgload.c` | recorded in commit b7b66492 |

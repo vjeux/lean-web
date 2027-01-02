@@ -80,7 +80,7 @@ def formatOf : SubmitFormat → String
 /-- What is sent when the last of some things happens: nothing, or the format and the names of the fields (12.7.6.2). -/
 def submits (request : Json) : Except String (IO Json) := do
   let file ← fileOf request
-  let reading := { ← readingOf request with program := (Program.forText · (cutsMaps := true)) }
+  let reading := { ← readingOf request with program := (Program.saidBy · (cutsMaps := true)) }
   let events ← eventsOf request
   return do
     let file ← file
@@ -94,7 +94,7 @@ def submits (request : Json) : Except String (IO Json) := do
 of a font is needed. -/
 def fields (request : Json) : Except String (IO Json) := do
   let file ← fileOf request
-  let reading := { ← readingOf request with program := (Program.forText · (cutsMaps := true)) }
+  let reading := { ← readingOf request with program := (Program.saidBy · (cutsMaps := true)) }
   let events ← eventsOf request
   return do
     let file ← file

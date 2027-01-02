@@ -172,7 +172,7 @@ for a font whose outlines nobody has here. -/
 def redactedOn (pages : List Nat) (file : File) : Except Stop File :=
   let reading := { reading with program := fun font => match reading.program font with
     | .ok program => .ok program
-    | .error _ => Program.forText font (cutsMaps := true) }
+    | .error _ => Program.saidBy font (cutsMaps := true) }
   pages.foldlM (init := file) fun file index => do match (← file.pages)[index]? with
     | some page => file.redacted page reading
     | none => throw (.wrong ⟨0, .node⟩)

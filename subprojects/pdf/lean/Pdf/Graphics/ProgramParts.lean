@@ -19,6 +19,7 @@ def stopOf : Fonts.Fault → Stop
   | .unsupported what => .unsupported what
   | .limit which => .limit which
 
+/-- What the reader of a font format says. A program that doesn't keep to its own text is against this one, too (table 124: 0x0f96a4fe, 0xcc3bd194, 0xd77f1c6a, 0x992edd27). -/
 def read {α : Type} (own : Fonts.Read α) : Except Stop α := own.mapError stopOf
 
 /-- The path of an outline as a font has it: up is up there and in a PDF, and down in the paths of `Fonts`. -/
@@ -58,6 +59,7 @@ def ofCff (table : Fonts.Cff.Table) (ofHead : Option Nat := none) : Except Stop 
   let codes ← read table.encoding
   return { bare table.charStrings.count unitsPerEm with
     named? := fun name => .ok (names.findIdx? (· == name))
+    names := Thunk.mk fun _ => names.toList
     builtIn? := fun code => .ok ((codes[code.toNat]?).bind fun glyph => if glyph = 0 then none else names[glyph]?)
     ofCid? := fun character => numbers.findIdx? (· = character)
     hasCids := table.isCid

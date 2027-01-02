@@ -1,8 +1,9 @@
 import Pdf.Adobe.Collections
+import Pdf.Adobe.InFirefox
 import Pdf.Adobe.Names
 import Pdf.Compatibility
 import Pdf.Graphics.Picture
-import Pdf.Graphics.Program
+import Pdf.Graphics.ProgramInViewers
 import Pdf.Graphics.Screen
 import Pdf.Interactive.Document
 import Pdf.Run.Words
@@ -26,8 +27,8 @@ open Protocol (Json)
 /-- What everything here is shown with: the program of each font, Adobe's names of glyphs and collections of characters, and a map of a font that is shorter than it says as FreeType and pdf.js
 take it. For all else it is the text's reading. -/
 def reading : Page.Reading where
-  program := (Program.of · (cutsMaps := true))
-  unicode := { Adobe.glyphList with ofCollection? := Adobe.textOfCollection? }
+  program := (Program.for? · (cutsMaps := true))
+  unicode := { Adobe.glyphList with ofCollection? := Adobe.textOfCollection?, widthIn? := Adobe.widthInFirefox? }
   predefined := Adobe.predefined?
 
 /-- What a request wants a page shown with: `"profile"` is `standard`, `chromium` or `firefox`. -/
@@ -88,8 +89,8 @@ def answerFor (file : File) (index : Nat) (request : Json) (occasion : OptionalC
     Except Stop Json := do
   let some page := (← file.pages)[index]? | throw (.wrong ⟨0, .node⟩)
   let isTextOnly := has request "textOnly"
-  let reading := { reading with occasion, hasImages := !isTextOnly
-                                program := if isTextOnly then (Program.forText · (cutsMaps := true)) else reading.program }
+  let reading := { reading with occasion, hasImages := !isTextOnly, isForScreen := true
+                                program := if isTextOnly then (Program.saidBy · (cutsMaps := true)) else reading.program }
   let some (box, _) := page.shownBoxes? file occasion | throw (.wrong ⟨0, .node⟩)
   let (machine, context, own, left) ← page.marks file reading {} box
   let (annotations, left) ← if has request "bare" then pure ([], left) else page.annotationMarks file reading {} box machine context left

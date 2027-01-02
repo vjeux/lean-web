@@ -101,11 +101,27 @@ def setState (context : Context) (machine : Machine) (operator : String) (operan
   -- 8.4.5, 0x0efe2bd2
   | "gs", [.name name] =>
     let entries := (context.place.follow (← context.resource "ExtGState" name)).entries
-    return machine.withState fun state => state.apply context.place context.atPage (machine.level == .text) machine.isUncolored entries
+    let machine := machine.withState fun state => state.apply context.place context.atPage (machine.level == .text) machine.isUncolored entries
+    -- In Chromium's viewer a glyph can't change the opacity of the text's color.
+    if context.profile = .chromium then return machine
+    let has (entry : Entry) : Bool := (Gen.GraphicsState.get context.place entries entry).isSome
+    return machine.withState fun state => { state with
+      stroking := if has Gen.GraphicsState.CA then { state.stroking with opacity := none } else state.stroking
+      nonstroking := if has Gen.GraphicsState.ca then { state.nonstroking with opacity := none } else state.nonstroking }
   | _, _ => throw (wrong operator)
 
+/-- Whether what is painted now belongs to a glyph that is shown on a screen. -/
+def _root_.Pdf.Context.isInGlyph (context : Context) : Bool := context.isForScreen && !context.glyphs.isEmpty
+
+/-- What is shown of what a glyph has painted: all, but for a gray image that is all of a glyph without a color of its own. That one only Firefox's viewer shows. -/
+def shownOfGlyph (context : Context) (isUncolored : Bool) (marks : List Mark) : List Mark := match marks with
+  | [.object (.image image _) _ _] => match image.space with
+    | .indexed .. => marks
+    | space => if isUncolored && space.size = 1 && context.profile ≠ .firefox then [] else marks
+  | _ => marks
+
 /-- What an image paints (8.9.3, 0x8520d37a; 8.9.6.1, 0xd2c81a9e). `sh`, images and other things about color say nothing where colors do not
-(8.6.8, 0x584c4fc1). -/
+(8.6.8, 0x584c4fc1; table 111, 0xaa2b510f). On a screen an image in a glyph is shown all the same, as in both viewers (`docs/spec-issues/pdf-images-in-glyphs.md`). -/
 def paintImage (context : Context) (machine : Machine) (entries : Dictionary) (data : ByteArray) : Except Stop Machine := do
   if !context.hasImages then return machine
   let state := machine.state
@@ -114,8 +130,9 @@ def paintImage (context : Context) (machine : Machine) (entries : Dictionary) (d
     match ← context.paintOf state.nonstroking with
     | some paint => return machine.paint (.object (.stencil stencil state.matrix) paint state.look)
     | none => return machine
-  else if machine.isUncolored then return machine
+  else if machine.isUncolored && !context.isInGlyph then return machine
   else
+    let state := { state with nonstroking := { state.nonstroking with opacity := none } }
     let isNamed := (context.place.find? entries "ColorSpace").any context.place.isName
     let image ← Image.readImage context.place (context.spacesFor isNamed) entries data context.limits
     let some space := context.spaceFor image.space | return machine
@@ -339,7 +356,7 @@ def paintObject (context : Context) : (depth budget : Nat) → (machine : Machin
     return ({ painted with marks := .part (.xobject (context.place.identifier? object) entries) isSeen painted.marks.reverse
                                 :: machine.marks }, left)
 
-/-- Paint what a string has shown: outlines, or the streams of a font of type 3 (`glyphRun?`). -/
+/-- Paint what a string has shown: outlines, or the streams of a font of type 3 (`glyphRun?`), which add nothing to the clip in any mode (9.3.6, 0xc3d5de61). -/
 def paintGlyphs (context : Context) : (depth budget : Nat) → (machine : Machine) → (font : Font) → List ShownGlyph → Except Stop (Machine × Nat)
   | 0, _, _, _, _ => .error (.limit "content streams in each other")
   | depth + 1, budget, machine, font, glyphs => do
@@ -359,7 +376,7 @@ def paintGlyphs (context : Context) : (depth budget : Nat) → (machine : Machin
         let some own ← glyphRun? context machine font stream matrix | return (machine, budget)
         let inside := { context with resources := own.resources, first := own.state, glyphs := (context.place.identifier? stream).toList ++ context.glyphs }
         let (marks, left) ← runStream inside depth budget own.state own.isUncolored own.data
-        return ({ machine with marks := marks.reverse ++ machine.marks }, left)
+        return ({ machine with marks := (shownOfGlyph context own.isUncolored marks).reverse ++ machine.marks }, left)
 
 /-- One operator with its operands (7.8.2: 0x1e55a231, 0xca4fc5e7). A text object begins with both matrices as they are in the beginning,
 and its operators take strings like any others (9.4.2, 0x18805139; 9.4.3, 0xba34e713). -/
@@ -414,7 +431,7 @@ def step (context : Context) : (depth budget : Nat) → (machine : Machine) → 
       | none => return (machine, budget)
     -- 8.7.4.2; table 76: 0xf1daed80, 0x6a161193, 0x6054db74, 0xe9118849, 0x27b90423, 0x3e001f55
     | "sh", [.name name] =>
-      if machine.isUncolored then return (machine, budget)
+      if machine.isUncolored && !(context.isInGlyph && context.profile = .chromium) then return (machine, budget)
       let shading ← Shading.read context.place (context.spacesFor false) (← context.resource "Shading" name) context.limits
       let some space := context.spaceFor shading.space | return (machine, budget)
       return (machine.paint (.object (.shading { shading with space, background := none } machine.state.matrix) .own machine.state.look), budget)

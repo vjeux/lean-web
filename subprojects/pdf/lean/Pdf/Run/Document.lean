@@ -167,7 +167,7 @@ def beside (file : File) (page : Page) : Json :=
   let ofAssociated : FileSpecification × String → Json := fun (one, relationship) => .arr [ofFile place one, .str relationship]
   let own := do
     let some box := page.shownBox? file | throw (.wrong ⟨0, .node⟩)
-    let (_, _, marks, _) ← page.marks file { reading with program := (Program.forText · (cutsMaps := true)), hasImages := false } {} box
+    let (_, _, marks, _) ← page.marks file { reading with program := (Program.saidBy · (cutsMaps := true)), hasImages := false } {} box
     return Json.arr ((filesIn place (Structure.contentsOf marks)).map ofAssociated)
   let forms := (place.allResources (.dictionary (page.resources file))).filterMap fun (category, object) =>
     if category == "XObject" && nameIn ((place.find? (place.follow object).entries "Subtype").map place.follow) == "Form" then

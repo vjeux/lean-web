@@ -20,7 +20,7 @@ inductive Font where
   | composite (map : CMap) (name : String) (descriptor : Descriptor) (file : Option ProgramFile) (isTrueType : Bool)
       (toGlyph : Option ByteArray) (defaultWidth : Rat)
       (widths : List (Nat × Nat × List Rat)) (vertical : Rat × Rat) (verticals : List (Nat × Nat × List VerticalMetrics))
-          (collection : String × String) (toUnicode : Option CMap)
+          (collection : String × String) (toUnicode : Option CMap) (viewer : Option Profile)
 deriving Inhabited
 
 namespace Font
@@ -33,6 +33,12 @@ def inGroups? {α : Type} (groups : List (Nat × Nat × List α)) (character : N
       | values => values[character - first]?
     else none
 
+/-- Who shows it on a screen, or nothing for another device. -/
+def viewer? : Font → Option Profile
+  | simple font => font.viewer
+  | type3 font => font.viewer
+  | composite (viewer := viewer) .. => viewer
+
 def isVertical : Font → Bool
   | composite map .. => map.isVertical
   | _ => false
@@ -44,7 +50,7 @@ def glyphsOf (font : Font) (program : Program) (unicode : GlyphList) (string : B
   match font with
   | simple font => string.toList.mapM (font.shown program unicode)
   | type3 font => string.toList.mapM (font.shown unicode)
-  | composite map _ _ file isTrueType toGlyph defaultWidth widths vertical verticals collection toUnicode =>
+  | composite map _ _ file isTrueType toGlyph defaultWidth widths vertical verticals collection toUnicode viewer =>
     (map.codes string.size string.toList).mapM fun (code, isKnown) => do
     -- 9.10.2, 0x45beffb8: whose characters the numbers are, the font's CMap says. Those of `Identity` are whatever the font says (9.7.3,
     -- 0xb1d9bf1b), also where the map is in the file. Else both have to name the same collection (0x27a4ef2c, 0x85986432), so this makes a
@@ -69,10 +75,11 @@ def glyphsOf (font : Font) (program : Program) (unicode : GlyphList) (string : B
             | _ => pure none
       return glyph.filter (· < program.glyphs)
     let first := map.character code isKnown
-    -- 9.7.6.2, 0x8e2d6ee1; 9.7.6.3, 0x4d113040; 9.7.4.2, 0x0474a32e
+    -- 9.7.6.2, 0x8e2d6ee1; 9.7.6.3, 0x4d113040; 9.7.4.2, 0x0474a32e. On a screen nothing is shown for a character without a glyph, as in both viewers
+    -- (`docs/spec-issues/pdf-characters-without-a-glyph.md`).
     let glyph ← match ← glyphFor? first with
       | some glyph => pure (some glyph)
-      | none =>
+      | none => if viewer.isSome then pure none else do
         let other ← glyphFor? (map.substitute code fun _ => true)
         glyphFor? (map.substitute code fun _ => other.isSome)
     -- 9.7.4.2, 0xbc606fd7; 9.7.4.3: 0xa396eff4
@@ -110,13 +117,13 @@ def groups (place : Place) (size : Nat) : (fuel : Nat) → List Object → Excep
     | _, _ => throw wrong
   | _, _ => .error wrong
 
-/-- What a font descriptor says, with the font program that it leads to. -/
-def descriptorOf (place : Place) (object : Option Object) (limits : Limits) : Except Stop (Descriptor × Option ProgramFile) := do
+/-- What a font descriptor says (table 109, 0xcefe2695), with the font program that it leads to. -/
+def descriptorOf (place : Place) (object : Option Object) (limits : Limits) (isForScreen : Bool := false) : Except Stop (Descriptor × Option ProgramFile) := do
   let some object := object | return ({}, none)
   let entries := (place.follow object).entries
   let get := Gen.FontDescriptor.get place entries
   let name := match get Gen.FontDescriptor.FontName with | some (.name name) => name | _ => ""
-  let program ← ProgramFile.read? place entries limits
+  let program ← if isForScreen then ProgramFile.readOnScreen? place entries limits else ProgramFile.read? place entries limits
   let own (entry : Entry) : Rat := number place Gen.FontDescriptor entries entry
   let stem (entry : Entry) : Option Rat := let thick := own entry; if thick = 0 then none else some thick
   return ({
@@ -136,16 +143,18 @@ def descriptorOf (place : Place) (object : Option Object) (limits : Limits) : Ex
 
 /-- The font that a dictionary is (9.2.2: 0xb2f74cc8, 0x32afdd85; 9.5: 0xd975aa5d; 9.6.1, 0x6d2f28e7). A CIDFont by itself is none (9.7.4.1,
 0x8395c34a). -/
-def read (place : Place) (predefined : String → Option CMap) (object : Object) (limits : Limits := {}) : Except Stop Font := do
+def read (place : Place) (predefined : String → Option CMap) (object : Object) (limits : Limits := {}) (viewer : Option Profile := none) : Except Stop Font := do
   let entries := (place.follow object).entries
   let subtype := match (place.find? entries "Subtype").map place.follow with | some (.name name) => name | _ => ""
+  -- Tables 109 and 110, 0x94b39866
   let toUnicode ← ((place.find? entries "ToUnicode").mapM (CMap.read place predefined limits limits.depth ·))
   let numbers (object : Option Object) := (object.bind (Function.numbers? place)).getD []
+  let simple : Except Stop Font := do
+    let (descriptor, file) ← descriptorOf place (Gen.Type1Font.get place entries Gen.Type1Font.FontDescriptor) limits viewer.isSome
+    return .simple (← SimpleFont.read place viewer subtype entries descriptor file toUnicode)
   match subtype with
-  | "Type1" | "MMType1" | "TrueType" =>
-    let (descriptor, file) ← descriptorOf place (Gen.Type1Font.get place entries Gen.Type1Font.FontDescriptor) limits
-    return .simple (← SimpleFont.read place subtype entries descriptor file toUnicode)
-  | "Type3" => return .type3 (← Type3Font.read place entries toUnicode)
+  | "Type1" | "MMType1" | "TrueType" => simple
+  | "Type3" => return .type3 (← Type3Font.read place viewer entries toUnicode limits)
   | "Type0" =>
     let get := Gen.Type0Font.get place entries
     let some encoding := get Gen.Type0Font.Encoding | throw wrong
@@ -159,7 +168,7 @@ def read (place : Place) (predefined : String → Option CMap) (object : Object)
       | some (.name "CIDFontType2") => pure true
       | _ => throw wrong
     let name := match get Gen.CidFont.BaseFont with | some (.name name) => name | _ => ""
-    let (descriptor, file) ← descriptorOf place (get Gen.CidFont.FontDescriptor) limits
+    let (descriptor, file) ← descriptorOf place (get Gen.CidFont.FontDescriptor) limits viewer.isSome
     -- 9.7.5.2, 0x4e7f1127; table 119, 0xa7fd50f8
     let toGlyph ← match get Gen.CidFont.CIDToGIDMap with
       | some (.stream entries data) => (decoded place entries data limits).map some
@@ -173,8 +182,13 @@ def read (place : Place) (predefined : String → Option CMap) (object : Object)
       (widths.map fun (a, b, values) => (a, b, values.flatten)) vertical
       (verticals.map fun (a, b, values) => (a, b, values.map fun one => match one with | [advance, x, y] => ⟨advance, x, y⟩ | _ => default))
       -- 9.7.2: 0x4191a699, 0xf70b18d7; 9.7.3: 0x97213c61, 0x609e170c
-      (((get Gen.CidFont.CIDSystemInfo).map (CMap.collectionOf place)).getD ("", "")) toUnicode
-  | _ => throw wrong
+      (((get Gen.CidFont.CIDSystemInfo).map (CMap.collectionOf place)).getD ("", "")) toUnicode viewer
+  -- Without a name for its kind Firefox's viewer shows nothing in the font, and Chromium's does what both do with a name that nobody knows here, such as that of a CIDFont.
+  | "" => match viewer with
+    | some .chromium => simple
+    | some .firefox => return .type3 { matrix := {}, resources := none, viewer }
+    | _ => throw wrong
+  | _ => if viewer.isNone then throw wrong else simple
 
 /-! ## Classes of glyphs (9.8.3) -/
 

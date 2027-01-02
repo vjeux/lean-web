@@ -176,6 +176,7 @@ version = "2-15-0"
 license = "FTL"
 notice = "subprojects/fonts/spec-data/freetype/2-15-0/LICENSE.md"
 [port.modules]
+"subprojects/pdf/lean/Pdf/Graphics/FontInViewers.lean" = ["src/psnames/psmodule.c"]
 "subprojects/fonts/lean/Fonts/Cff/Scaled.lean" = ["cffgload.c", "cffobjs.c", "cffparse.c", "ftcalc.c"]
 
 [[port]]
@@ -607,6 +608,28 @@ license = "Apache-2.0"
 notice = "subprojects/images/spec-data/wuffs/0.3.3/LICENSE.md"
 [port.modules]
 "subprojects/images/lean/Images/Gif/Browser/Chromium.lean" = ["std/gif/decode_gif.wuffs", "std/lzw/decode_lzw.wuffs"]
+
+[[port]]
+program = "pdfium"
+version = "8154"
+license = "BSD-3-Clause"
+notice = "subprojects/pdf/spec-data/pdfium/8154/LICENSE.md"
+[port.modules]
+"subprojects/pdf/lean/Pdf/Graphics/Amiss.lean" = ["cpdf_streamcontentparser.cpp"]
+"subprojects/pdf/lean/Pdf/Graphics/FontInViewers.lean" = ["cpdf_facebasedsimplefont.cpp", "cpdf_simplefont.cpp", "cpdf_truetypefont.cpp", "cpdf_type1font.cpp", "cpdf_type3font.cpp"]
+"subprojects/pdf/lean/Pdf/Graphics/ProgramInViewers.lean" = ["cfx_face.cpp"]
+"subprojects/pdf/lean/Pdf/Graphics/Text.lean" = ["cpdf_streamcontentparser.cpp"]
+
+[[port]]
+program = "pdfjs"
+version = "7.0.182"
+license = "Apache-2.0"
+notice = "subprojects/pdf/spec-data/pdfjs/7.0.182/LICENSE.md"
+[port.modules]
+"subprojects/pdf/lean/Pdf/Adobe/InFirefox.lean" = ["evaluator.js", "standard_fonts.js"]
+"subprojects/pdf/lean/Pdf/Graphics/Amiss.lean" = ["evaluator.js"]
+"subprojects/pdf/lean/Pdf/Graphics/FontInViewers.lean" = ["evaluator.js", "fonts.js", "fonts_utils.js"]
+"subprojects/pdf/lean/Pdf/Graphics/ProgramInViewers.lean" = ["fonts.js"]
 
 # Modules that name a source file of a program and follow nothing of it.
 [mentions."crates/node-program/src/main.rs"]

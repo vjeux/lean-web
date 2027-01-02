@@ -28,6 +28,12 @@ structure Program where
   hasMap : (platform encoding : Nat) → Except Stop Bool := fun _ _ => .ok false
   /-- The glyph with a name in `post` (9.6.5.4: 0xe669c871, 0xf72a0c55). -/
   postNamed? : String → Except Stop (Option Nat) := fun _ => .ok none
+  /-- The names of its glyphs, in `post` or in CFF data. -/
+  names : Thunk (List String) := Thunk.pure []
+  /-- Its outlines are those of TrueType. -/
+  isTrueType : Bool := false
+  /-- What is against the text in it, if something is that the viewers of browsers pass over. -/
+  refused : Option Stop := none
   /-- The glyph of a character of a collection, where the program is one with such characters (9.7.4.2, 0x37b6aa39). -/
   ofCid? : Nat → Option Nat := fun _ => none
   hasCids : Bool := false
@@ -89,6 +95,8 @@ inductive ProgramFile where
   | type1 (data : ByteArray) (clear encrypted fixed : Nat)
   | trueType (data : ByteArray)
   | other (subtype : String) (data : ByteArray)
+  /-- One that the text refuses for the place where it stands. A screen shows it all the same. -/
+  | refused (data : ByteArray)
 deriving Inhabited
 
 /-- How each byte of a simple font chooses a glyph. -/
@@ -137,6 +145,10 @@ structure GlyphList where
   named? : String → Option Nat
   /-- A name can stand for several characters: such a glyph has a text, and no place among characters. -/
   textOf? : String → Option String := fun name => (named? name).map fun n => String.singleton (Char.ofNat n)
+  /-- All names that stand for a character. -/
+  namesOf : Nat → List String := fun _ => []
+  /-- How wide a glyph with a name is in the standard font that Firefox's viewer takes the widths of for a font with this name. -/
+  widthIn? : (font name : String) → Option Nat := fun _ _ => none
   /-- A character of a collection can be several code points in Unicode, too. -/
   ofCollection? : (registry ordering : String) → Nat → Option String := fun _ _ _ => none
 

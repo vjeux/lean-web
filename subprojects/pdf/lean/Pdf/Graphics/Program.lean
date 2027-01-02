@@ -34,7 +34,7 @@ def Asked.isTrueType : Asked → Bool
 def table? (font : Fonts.Font) (tag : String) : Except Stop (Option Fonts.Bytes) := do
   return (← read (font.table? (.of tag))).filter (·.size ≠ 0)
 
-/-- The subtables of `cmap`, by their platforms and encodings (9.6.5.4; 9.9.1, 0xff186710). -/
+/-- The subtables of `cmap`, by their platforms and encodings (9.6.5.4: 0x17271afd, 0xd35d2762; 9.9.1, 0xff186710). -/
 def maps? (font : Fonts.Font) (cutsMaps : Bool) : Except Stop (Option Fonts.Cmap.Header) := do
   let some own ← table? font "cmap" | return none
   let own := if cutsMaps then .ofFile (cutMaps own.toByteArray) else own
@@ -50,9 +50,9 @@ def bearings (glyphs : Fonts.TrueType.Glyphs) : Fonts.Read Fonts.Metrics :=
 
 /-- A program with outlines of TrueType: `FontFile2`, or an OpenType file with a table `glyf` (table 124, rows 2 and 5).
 
-It has to have `glyf`, `head`, `loca` and `maxp` (table 124, row 2, sentence 4, and row 5, sentence 4; 9.9.1, 0xe12f327e), and for a simple font `cmap` beside them (0xff186710). The text names `hhea`
-and `hmtx` with them. Without these two every picture is still said by the other ones, and how far a glyph goes by `Widths` or `W` (9.2.4), so that what is shown doesn't depend on them: such a file is
-shown, and its glyphs stand where their outlines have them. `cvt `, `fpgm` and `prep` are needed by instructions only (row 2, sentence 5), which nothing here follows.
+It has to have `glyf`, `head`, `loca` and `maxp` (table 124: 0x9dc48bbb, 0x0ece2594; 9.9.1, 0xe12f327e), and for a simple font `cmap` beside them (0xff186710), which nothing asks for a CIDFont
+(0x0092ae5c). The text names `hhea` and `hmtx` with them. Without these two every picture is still said by the other ones, and how far a glyph goes by `Widths` or `W` (9.2.4), so that what is shown
+doesn't depend on them: such a file is shown, and its glyphs stand where their outlines have them. `cvt `, `fpgm` and `prep` are needed by instructions only (table 124, 0x774e4033), which nothing here follows.
 
 `vhea` and `vmtx` are never read (0x2e8326d4). -/
 def ofTrueType (font : Fonts.Font) (asked : Asked) (cutsMaps : Bool) : Except Stop Program := do
@@ -81,18 +81,20 @@ def ofTrueType (font : Fonts.Font) (asked : Asked) (cutsMaps : Bool) : Except St
       let some maps := maps | return false
       return (← read (maps.subtable? platform encoding)).isSome
     postNamed? := fun name => .ok numbers.get[name]?
+    isTrueType := true
+    names := Thunk.mk fun _ => (List.range glyphs.numGlyphs).filterMap names
     outline? := fun glyph => upright ((Fonts.Outlines.trueType source).get glyph)
     width? := fun glyph => match metrics with
       | some metrics => read do return some (((← metrics.get glyph).advance : Rat) * 1000 / unitsPerEm)
       | none => .ok none }
 
-/-- A program in an OpenType file (`FontFile3` with the subtype `OpenType`; table 124, row 5; 9.9.1: 0xa233641f, 0x57285e6c).
+/-- A program in an OpenType file (`FontFile3` with the subtype `OpenType`; table 124: 0xd0bb1f1c, 0x2408b05f; 9.9.1: 0xa233641f, 0x57285e6c).
 
-- A TrueType font and a `CIDFontType2` have one with `glyf` (row 5, sentence 3; 9.9.1: 0x24b82683, 0x611af2d8).
-- A Type 1 font has one with `CFF ` whose Top DICT has no operators of a CIDFont, and a `CIDFontType0` one with `CFF `, with them or without (row 5, sentences 5 and 7; 9.9.1: 0x8dbae9ef, 0x7122f0a4).
-  The text wants a `cmap` beside it, which neither of them asks anything (9.6.5.2; 9.7.4.2), so one without it is shown.
+- A TrueType font and a `CIDFontType2` have one with `glyf` (table 124, 0xe8553b89; 9.9.1: 0x24b82683, 0x611af2d8).
+- A Type 1 font has one with `CFF ` whose Top DICT has no operators of a CIDFont, and a `CIDFontType0` one with `CFF `, with them or without (table 124: 0x9414ea5d, 0xe51bb76e; 9.9.1: 0x8dbae9ef,
+  0x7122f0a4). The text wants a `cmap` beside it (table 124, 0x3375b7d9), which neither of them asks anything (9.6.5.2; 9.7.4.2), so one without it is shown.
 
-All other tables that ISO/IEC 14496-22 wants can be missing (row 5, sentence 10). -/
+All other tables that ISO/IEC 14496-22 wants can be missing (table 124, 0x8b08feb1). -/
 def ofOpenType (font : Fonts.Font) (asked : Asked) (cutsMaps : Bool) : Except Stop Program := do
   if asked.isTrueType then return ← ofTrueType font asked cutsMaps
   let some own ← table? font "CFF " | throw Font.wrong
@@ -103,8 +105,8 @@ def ofOpenType (font : Fonts.Font) (asked : Asked) (cutsMaps : Bool) : Except St
 
 /-! ## The program of a font -/
 
-/-- The program in a file for a kind of font (table 124): each program is for the fonts that its row names, and another font with it is against the text (row 1, sentence 2; row 2, sentence 2; row 3,
-sentence 2; row 4, sentence 2; row 5, sentence 9). A CFF font that stands by itself is one font and no more (9.9.1: 0x3a018584, 0x77b1c094), which `Cff.Table.read` asks for. Whether its outlines are
+/-- The program in a file for a kind of font (table 124): each program is for the fonts that its row names, and another font with it is against the text (0x9f93a273, 0x31d4a4d2, 0xde0877ef,
+0xbdcb72b5). A CFF font that stands by itself is one font and no more (9.9.1: 0x3a018584, 0x77b1c094), which `Cff.Table.read` asks for. Whether its outlines are
 filled or stroked, only the text rendering mode says (0xa1d6502a, 0x76de10e2), and nothing here hands the program's own word on. -/
 def ofProgram (file : ProgramFile) (asked : Asked) (cutsMaps : Bool) : Except Stop Program := match file, asked with
   -- What a Type 1 program has in it, nobody reads yet.
@@ -115,7 +117,7 @@ def ofProgram (file : ProgramFile) (asked : Asked) (cutsMaps : Bool) : Except St
     if own.isCid then throw Font.wrong else ofCff own
   | .other "CIDFontType0C" data, .cidType0 => do ofCff (← read (Fonts.Cff.Table.read (.ofFile data)))
   | .other "OpenType" data, asked => do ofOpenType (← read (Fonts.Font.ofFile data)) asked cutsMaps
-  | _, _ => .error Font.wrong
+  | .refused _, _ | _, _ => .error Font.wrong
 
 /-- What a font without a program in the file stops with: whoever shows the page has another one for it (9.8.1, 0xda9a3b7a), and none of these is built. -/
 def elsewhere (name : String) : Stop := .unsupported (if Font.isStandard (Font.withoutTag name).1 then "one of the standard 14 fonts (9.6.2.2)" else "a font that is not in the file (9.8.1)")
@@ -133,8 +135,8 @@ def of (font : Font) (cutsMaps : Bool := false) : Except Stop Program := match p
   | some (asked, _, some file) => ofProgram file asked cutsMaps
   | some (_, name, none) => .error (elsewhere name)
 
-/-- The program of a font for whoever only wants to know what a page says, which needs no outline. A font that isn't in the file stops nothing then: one of the standard fonts has its names and its widths
-(`Adobe.standard?`), and any other one has none of both. Neither does one whose program nobody reads yet. -/
+/-- The program of a font for whoever only wants to know what a page says, which needs no outline. A font that isn't in the file stops nothing then: one of the standard fonts is found by its name
+(table 109, 0xf954d479) and has its names and its widths (`Adobe.standard?`), and any other one has none of both. Neither does one whose program nobody reads yet. -/
 def forText (font : Font) (cutsMaps : Bool := false) : Except Stop Program := match of font cutsMaps with
   | .error (.unsupported _) =>
     let name := ((partsOf font).map (·.2.1)).getD ""

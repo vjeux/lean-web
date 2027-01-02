@@ -11,7 +11,7 @@ own, found by its answers to the examples of 9.2 to 9.4 and then read in its sou
 
 - PDFium 8154, [`cpdf_streamcontentparser.cpp`](https://pdfium.googlesource.com/pdfium/+/0e1e2a6f7b72d979f6771d922c61c3c52323632a/core/fpdfapi/page/cpdf_streamcontentparser.cpp): `GetNumber`,
   `GetString` and `GetObject` count from the last operand, and one that is not there or of another kind is 0 or nothing. Some operators ask how many there are, and do nothing for another number.
-- pdf.js 7.0.182, [`evaluator.js`](https://github.com/mozilla/pdf.js/blob/v7.0.182/src/core/evaluator.js), `EvaluatorPreprocessor.read`: what there is too much of in front is kept, and an
+- pdf.js 7.0.182, [`evaluator.js`](https://github.com/mozilla/pdf.js/blob/fc0822a07/src/core/evaluator.js), `EvaluatorPreprocessor.read`: what there is too much of in front is kept, and an
   operator with too few operands gets the last of that; one that still has too few is left out.
 -/
 

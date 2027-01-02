@@ -25,10 +25,16 @@ def read (list : String) : List (String × List Nat) := (list.splitOn "\n").filt
 /-- All names with their characters. -/
 def names : Std.HashMap String (List Nat) := .ofList (read Gen.dingbats ++ read Gen.glyphs)
 
+/-- All names of each character. -/
+def byCharacter : Std.HashMap Nat (List String) := names.fold (init := {}) fun all name characters => match characters with
+  | [character] => all.insert character (name :: all.getD character [])
+  | _ => all
+
 /-- Both lists for whoever reads fonts. -/
 def glyphList : Font.GlyphList where
   named? name := match names[name]? with | some [character] => some character | _ => none
   textOf? name := names[name]?.map fun characters => String.ofList (characters.map Char.ofNat)
+  namesOf character := (byCharacter.getD character []).mergeSort
 
 /-- spec 070 FR10: every line of both lists is a name with its characters, no name is in both with other characters, and what is in none
 has none. -/

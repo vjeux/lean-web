@@ -78,8 +78,8 @@ def markOf (overprints : Bool) (profile : Profile) (state : GraphicsState) (fill
 /-- The end of a text object (table 105, 0x6cefa690). If glyphs overlap, the later ones replace the earlier ones, unless `TK` is off: so the
 whole object is a group that does that (9.3.8: 0xbbaaf00a, 0x71d3e20d, 0x1555fe29, 0x3e0d8af4, 0x79ad336c, 0x0dd0995a, 0xa8e23a4e,
 0xf922c734, 0x1d70cf38), and what was set in it stays (0x337c0f59). Outlines for the clip count now, all together (9.3.6: 0x005c490f,
-0x7c3d2996, 0x4e3b1242, 0xe59b6c79), and without any there is no clip (0xa976da3b). On a screen `TK` says nothing, and glyphs are always painted over
-each other, as in both viewers (`docs/spec-issues/pdf-glyphs-that-overlap.md`). -/
+0x7c3d2996, 0x4e3b1242, 0xe59b6c79), and without any there is no clip (0xa976da3b). That is so for fonts of every type (9.6.4, 0x8983ec11). On a screen
+`TK` says nothing, and glyphs are always painted over each other, as in both viewers (`docs/spec-issues/pdf-glyphs-that-overlap.md`). -/
 def endText (machine : Machine) (before : List Mark) (isForScreen : Bool := false) : Machine :=
   let state := machine.state
   let marks := match machine.marks with
