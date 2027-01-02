@@ -268,3 +268,11 @@ b9607b79b76330d0: 3 of 8 passed
   RBNF_Syntax_Rule_Set/prose-5/2 fail: {"texts":["minus two"]}, and the text has {"texts":["any"]}
   Number_Range_Formatting/1/item-6/3 fail: {"text":"7 to 8"}, and the text has {"text":"from 7 to 8"}
   Collapsing_Number_Ranges/2/item-2/4 fail: {"text":"3% – 5%"}, and the text has {"text":"3% – 5%"}
+
+467b36015993e0fb: 1 of 6 passed
+  Range_Pattern_Processing/2/item-1/6
+  Explicit_Plus/1/item-3/3 fail: {"texts":["+5"]}, and the text has {"texts":["5"]}
+  Collapsing_Number_Ranges/prose-6/3 fail: {"text":"1–2 days"}, and the text has {"text":"one day – 2 days"}
+  Collapsing_Number_Ranges/2/intro/5 fail: {"text":"1–2 days"}, and the text has {"text":"day 1–2 days"}
+  Range_Pattern_Processing/2/item-1/5 fail: {"text":null}, and the text has {"text":"5 – ∞"}
+  Approximate_Number_Formatting/prose-2/3 fail: {"texts":["~$5.00","($5.00)"]}, and the text has {"texts":["$5.00","($5.00)"]}
