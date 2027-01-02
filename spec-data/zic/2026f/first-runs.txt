@@ -44,3 +44,20 @@ da26b533ce4ec62f: 352 of 357 passed
 
 19f8b36a9f71e900: 0 of 1 passed
   FILES/47/4 fail: {"found":[[36000,0,"WT"],[36000,0,"WT"],[36000,0,"WT"],[39600,1,"WST"]]}, and the text has {"found":[[36000,0,"WT"],[39600,1,"WST"],[39600,1,"WST"],[36000,0,"WXT"]]}
+
+fcfedac956511350: 10 of 24 passed
+  FILES/27/4 FILES/34/3 FILES/34/6 FILES/72/4 FILES/85/4 FILES/85/5 FILES/85/6 FILES/86/3 FILES/86/4 tzset-DESCRIPTION/15/4
+  FILES/16/3 fail: {"found":[[0,0,"WT"]]}, and the text has {"refused":true}
+  FILES/27/3 crash: out of memory
+  FILES/27/5 crash: out of memory
+  FILES/34/4 fail: {"found":[[3600,1,"WST"]]}, and the text has {"refused":true}
+  FILES/34/5 fail: {"found":[[3600,0,"BBB"]]}, and the text has {"refused":true}
+  FILES/34/7 fail: {"found":[[3600,1,"WST"]]}, and the text has {"refused":true}
+  FILES/36/7 fail: {"found":[[0,0,"WT"],[0,0,"WT"]]}, and the text has {"found":[[0,0,"WT"],[3600,1,"WST"]]}
+  FILES/47/5 fail: {"found":[[-36000,0,"WT"],[-36000,0,"WT"],[-36000,0,"WT"],[-36000,0,"WXT"]]}, and the text has {"found":[[-36000,0,"WT"],[-36000,0,"WXT"],[-36000,0,"WXT"],[-32400,1,"WST"]]}
+  FILES/47/6 fail: {"found":[[600,1,"WYT"],[600,1,"WYT"],[600,1,"WYT"]]}, and the text has {"found":[[0,0,"WXT"],[0,0,"WXT"],[600,1,"WYT"]]}
+  FILES/68/4 fail: {"found":[[0,0,"WT"]]}, and the text has {"found":[[3600,1,"WST"]]}
+  FILES/72/3 fail: {"found":[[3600,1,"WST"]]}, and the text has {"refused":true}
+  FILES/86/5 fail: {"found":[[-18000,0,"EST"],[-18000,1,"CDT"],[-18000,1,"CDT"]]}, and the text has {"found":[[-18000,0,"EST"],[-21600,0,"CST"],[-18000,1,"CDT"]]}
+  FILES/98/3 fail: {"refused":"no zone L10"}, and the text has {"found":[[3600,0,"AAA"]]}
+  tzset-DESCRIPTION/15/3 fail: {"found":[[0,0,"UTC"]]}, and the text has {"found":[[3600,0,"ÉA"]]}
