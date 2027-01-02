@@ -1,0 +1,9 @@
+# not yet: webkit
+# Every output can be made invariant behind its declaration by the text (GLSL ES 3.00 §4.6.1). WebKit refuses it for an output of a fragment shader.
+
+glsl {"ask":"compile","stage":"fragment","source":["#version 300 es\nprecision highp float;precision highp int;out vec3 a;invariant a; void main(){}"]}
+
+standard, chromium, firefox:
+a shader
+webkit:
+an error

@@ -1,0 +1,9 @@
+# A name with two underscores in a row is reserved, and by the text it is no error to have one (GLSL ES 3.00 §3.8). In the browsers it is one. So do
+# we (`DIFFERENCES.md`).
+
+glsl {"ask":"compile","stage":"fragment","source":["#version 300 es\nprecision highp float;precision highp int;void main(){int a__b;}"]}
+
+standard, chromium, firefox, webkit:
+an error
+text:
+a shader

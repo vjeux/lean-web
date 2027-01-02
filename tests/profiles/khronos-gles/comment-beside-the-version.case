@@ -1,0 +1,9 @@
+# Only white space stands in the line of `#version` beside the directive by the text (GLSL ES 3.00 §3.4), which is read before comments. The browsers
+# take comments there. So do we (`DIFFERENCES.md`).
+
+glsl {"ask":"compile","stage":"fragment","source":["#version 300 es // three\nvoid main(){}"]}
+
+standard, chromium, firefox, webkit:
+a shader
+text:
+an error

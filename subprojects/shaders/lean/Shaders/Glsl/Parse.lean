@@ -19,7 +19,7 @@ def Version.productions : Version → Array (Nonterminal × List (Symbol Token N
   | .es100 => Es100.productions
   | .es300 => Es300.productions
 
-/-- The grammar of a version [9/10 to 348]. A number that is none of its productions says nothing. [4/2 to 4, 6; 4.1.1/1, 2; 4.1.8/18, 20, 22; 5.1/21, 22; 6/20] -/
+/-- The grammar of a version [GLSL ES 3.00: 9/10 to 348]. A number that is none of its productions says nothing. [GLSL ES 3.00: 4/2 to 4, 6; 4.1.1/1, 2; 4.1.8/18, 20, 22; 5.1/21, 22; 6/20] -/
 def Version.grammar (v : Version) : Grammar Token Nonterminal Nat where
   left p := (v.productions[p]?.map (·.1)).getD .translation_unit
   right p := (v.productions[p]?.map (·.2)).getD [.token .FIELD_SELECTION, .token .FIELD_SELECTION]
@@ -48,7 +48,7 @@ def Version.tables : Version → Tables
 
 /-! ## Names of types
 
-A name is a `TYPE_NAME` where a structure of that name can be seen and an `IDENTIFIER` anywhere else (§4.1.8, §4.2.3), and a `FIELD_SELECTION` behind a point [9/22]. What can be seen is on the parser's
+A name is a `TYPE_NAME` where a structure of that name can be seen and an `IDENTIFIER` anywhere else (§4.1.8, §4.2.3), and a `FIELD_SELECTION` behind a point [GLSL ES 3.00: 9/22]. What can be seen is on the parser's
 stack: a statement that has been read whole keeps the names of its scopes to itself. -/
 
 /-- A shader as the grammar says it. -/
@@ -57,9 +57,8 @@ abbrev SyntaxTree := Tree Token Nat
 variable (v : Version)
 
 mutual
-/-- What a tree adds to the scope that it is in: names, each with whether it's that of a structure, the last ones first. `isOpen`: whether the parameters of a function count, as they do while its body is
-read
-[4.2.2/6]. -/
+/-- What a tree adds to the scope that it is in: names, each with whether it's that of a structure, the last ones first. `isOpen`: whether the parameters of a function count, as they do while its body
+is read [4.2.2/6]. -/
 def namesOf (isOpen : Bool) : SyntaxTree → List (String × Bool)
   | .token .. => []
   | .node p parts => match v.grammar.left p, parts with
@@ -145,14 +144,14 @@ def driver (words : Array Word) : Driver Token Nonterminal Nat Left Wrong where
     | none => { what := "the shader is not finished", place := ((words.back?).map (·.place)).getD default }
   broken := { what := "limit: the parser", place := default }
 
-/-- The words without a precision between `uniform` and the name of a block. The grammar has none there [9/128], and in all browsers it does nothing (`DIFFERENCES.md`). -/
+/-- The words without a precision between `uniform` and the name of a block. The grammar has none there [GLSL ES 3.00: 9/128], and in all browsers it does nothing (`DIFFERENCES.md`). -/
 def withoutPrecisionsOfBlocks : List Word → List Word
   | a :: p :: name :: brace :: rest =>
     if a.token = .UNIFORM ∧ p.token ∈ [.LOW_PRECISION, .MEDIUM_PRECISION, .HIGH_PRECISION] ∧ name.token = .IDENTIFIER ∧ brace.token = .LEFT_BRACE then a :: name :: brace :: withoutPrecisionsOfBlocks rest
     else a :: withoutPrecisionsOfBlocks (p :: name :: brace :: rest)
   | words => words
 
-/-- The tree of a shader [3.1/34, 35; 9/1, 9]. Each token has the number of its word as its place. -/
+/-- The tree of a shader [GLSL ES 3.00: 3.1/34, 35; 9/1, 9]. Each token has the number of its word as its place. -/
 def parse (words : List Word) : Checked SyntaxTree :=
   (driver v words.toArray).parse (64 * (words.length + 16)) { words, structures := structuresOf words }
 

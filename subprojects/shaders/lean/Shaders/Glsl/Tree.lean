@@ -104,7 +104,7 @@ structure FunctionExpr where
   place : Nat
 deriving Inhabited
 
-/-- A declaration [4/5; 9/124 to 133]. -/
+/-- A declaration [GLSL ES 3.00: 4/5; 9/124 to 133]. -/
 inductive Declaration where
   | prototype (is : FunctionExpr)
   /-- Variables; without a name there is only a type [4.8/1]. -/
@@ -124,7 +124,7 @@ inductive ConditionExpr where
   | variable (qualifiers : List Qualifier) (type : TypeExpr) (name : String) (initializer : Expr) (place : Nat)
 deriving Inhabited
 
-/-- A statement [6/15 to 19]. [6/14; 6.2/5, 7, 8] -/
+/-- A statement [GLSL ES 3.00: 6/15 to 19]. [GLSL ES 3.00: 6/14; 6.2/5, 7, 8] -/
 inductive Stmt where
   | declare (is : Declaration)
   | expression (is : Option Expr) (place : Nat)
@@ -142,7 +142,7 @@ inductive Stmt where
   | discard (place : Nat)
 deriving Inhabited
 
-/-- What stands at the outermost level [6/7 to 13; 9/344 to 348]. -/
+/-- What stands at the outermost level [GLSL ES 3.00: 6/7 to 13; 9/344 to 348]. -/
 inductive Global where
   | declare (is : Declaration)
   | function (is : FunctionExpr) (body : List Stmt)

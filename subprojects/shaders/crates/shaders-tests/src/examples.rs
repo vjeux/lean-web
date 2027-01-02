@@ -16,9 +16,11 @@ impl Suite for Examples {
         examples::cases(&inputs.own().join("../spec-data"))
     }
 
-    /// Where there is no result, any reason for that is right: a program says it in its own words.
+    /// Where there is no result, any reason for that is right: a program says it in its own words. What the text leaves open the Lean has to say itself; a browser gives a number there, and is right.
     fn judge(&self, case: &Case, answer: &Value) -> Verdict {
-        if is_same(&case.expected, answer) {
+        let says_what_is_open =
+            answer.get("error").is_some() || case.expected.get("open") == answer.get("open");
+        if is_same(&case.expected, answer) && says_what_is_open {
             Verdict::pass()
         } else {
             Verdict::fail(format!("{answer} instead of {}", case.expected))

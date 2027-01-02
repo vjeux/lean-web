@@ -65,13 +65,11 @@ inductive Operand (Place : Type) where
   | value (is : Value)
   | place (is : Place) (type : Ty)
 
-/-- A place in memory: a variable, the way into it, and for a swizzle its components [5.8/3, 8]. A way with an index that is out of bounds leads nowhere, and one with an index that the text leaves open is
-one of several. -/
+/-- A place in memory: a variable, the way into it, and for a swizzle its components [5.8/3, 8]. `isSure`: no index on the way is out of bounds or one that the text leaves open. -/
 structure Pointer where
   base : Variable
   path : List Wgsl.Step := []
   components : Option (List Nat) := none
-  isInside : Bool := true
   isSure : Bool := true
 deriving Inhabited
 
@@ -85,19 +83,18 @@ def variableValue (v : Variable) : Run Value := do
   | some v => return v
   | none => .leave (some "limit: a variable without memory")
 
-/-- Read a place. What is out of bounds is undefined [4.1.9/7; 5.5/35; 5.6/7]. -/
+/-- Read a place. What is out of bounds is undefined [4.1.9/7; 5.5/35; 5.6/7], and so is everything once something was written there. -/
 def Pointer.read (w : World) (t : Ty) (p : Pointer) : Run Value := do
   let v ← variableValue p.base
-  if !p.isInside ∨ !p.isSure then return w.structures.undefined t
-  match Wgsl.Value.follow p.path v, p.components with
-  | some v, none => return v
-  | some v, some components => return t.ofScalars (components.map fun i => (scalarsOf v).getD i (.ofInt 0))
-  | none, _ => return w.structures.undefined t
+  let v := match Wgsl.Value.follow p.path v, p.components with
+    | some v, none => v
+    | some v, some components => t.ofScalars (components.map fun i => (scalarsOf v).getD i (.ofInt 0))
+    | none, _ => w.structures.undefined t
+  return if p.isSure then v else v.unsure
 
-/-- Write to a place [5.8/4]; with a swizzle only its components change [5.5/24 to 26]. What is out of bounds goes nowhere. -/
+/-- Write to a place [5.8/4]; with a swizzle only its components change [5.5/24 to 26]. -/
 def Pointer.write (p : Pointer) (new : Value) : Run Unit := do
   if !p.isSure then Run.unsure
-  if !p.isInside then return
   let old ← variableValue p.base
   let new := match p.components with
     | none => new
@@ -124,19 +121,23 @@ def copyBack (all : List (Pointer × Value)) : Run Unit := do
       | first :: others => ({ base : Pointer }).write (others.foldl (·.join ·) first)
       | [] => pure ()
 
-/-- The integer that an index is, and whether it is the only one. -/
-private def indexOf : Value → Int × Bool
+/-- The integer that an index or the selector of a `switch` is, and whether it is the only one. -/
+private def integerOf : Value → Int × Bool
   | .scalar _ (.int n low high) => (n, low = high)
-  | _ => (-1, true)
+  | _ => (0, false)
+
+/-- The element that an index is for, of so many, and whether that is sure. For one that is out of bounds it is the nearer end, as in all browsers; the text leaves it open. -/
+private def indexIn (count : Nat) (at_ : Value) : Nat × Bool :=
+  let (n, isSure) := integerOf at_
+  (min n.toNat (count - 1), isSure && 0 ≤ n && n < count)
 
 /-- The element of a place with a number, of so many. A component of a swizzle is one of those that it has. [5.5/30, 33; 5.6/3; 5.7/16] -/
 def Pointer.element (p : Pointer) (count : Nat) (at_ : Value) : Pointer :=
-  let (n, isSure) := indexOf at_
-  let isInside : Bool := p.isInside && 0 ≤ n && n < count
-  let p := { p with isSure := p.isSure && isSure }
-  match p.components with
-  | some components => { p with components := none, path := p.path ++ [.at (components.getD n.toNat 0)], isInside }
-  | none => { p with path := p.path ++ [.at n.toNat], isInside }
+  let (n, isSure) := indexIn count at_
+  let step := match p.components with
+    | some components => components.getD n 0
+    | none => n
+  { base := p.base, path := p.path ++ [.at step], isSure := p.isSure && isSure }
 
 /-- How many elements, columns or components a type has. -/
 def Ty.count : Ty → Nat
@@ -221,7 +222,8 @@ def operand (w : World) (call : CallFunction) : Term → Run (Operand Pointer)
   | .constant _ v _ => return .value v
   | t => do if t.isStored ∧ !t.type.isOpaque then return .place (← place w call t) t.type else return .value (← eval w call t)
 
-/-- The value of an expression. [5.9/72, 73] -/
+/-- The value of an expression, and of the second and the third operand of `?:` only the one that is taken [5.9/72, 73]. It is a function of the operations and of what they get, so two programs in which
+all that an output rests on is the same give it the same value [4.6.1/14 to 23]. -/
 def eval (w : World) (call : CallFunction) : Term → Run Value
   | .constant _ v _ => return v
   | .variable v t _ => if t.isOpaque then return .array [] else variableValue v
@@ -233,8 +235,9 @@ def eval (w : World) (call : CallFunction) : Term → Run Value
       (p.element a.type.count (← eval w call i)).read w t
     else
       let v ← eval w call a
-      let (n, isSure) := indexOf (← eval w call i)
-      return if n < 0 ∨ !isSure then w.structures.undefined t else ((v.elements)[n.toNat]?).getD (w.structures.undefined t)
+      let (n, isSure) := indexIn a.type.count (← eval w call i)
+      let own := (v.elements[n]?).getD (w.structures.undefined t)
+      return if isSure then own else own.unsure
   | .member a name t _ => do match ← eval w call a with
     | .struct members => return (members.lookup name).getD (w.structures.undefined t)
     | _ => return w.structures.undefined t
@@ -361,7 +364,7 @@ def exec (w : World) (call : CallFunction) : Command → Run Outcome
   -- [6.2/2 to 4, 9, 10]
   | .if c yes no => do if ← decide (← eval w call c) then execFrom w call 0 yes else execFrom w call 0 no
   | .switch selector body => do
-    let (n, isSure) := indexOf (← eval w call selector)
+    let (n, isSure) := integerOf (← eval w call selector)
     if !isSure then Run.unsure
     -- The label with this value, or else `default`, or none [6.2/15 to 17]; on from there through all that follow, until a `break` [6.2/19; 6.4/10 to 12].
     let labels := body.zipIdx.filterMap fun | (.case v, i) => some (v, i) | _ => none
@@ -402,9 +405,8 @@ def execFrom (w : World) (call : CallFunction) (skipped : Nat) : List Command �
       | outcome => return outcome
 end
 
-/-- Call a function: its parameters get the values [6.1.1/2, 11], it runs, and what it has written to those that are copied back comes with what it returns [6.1.1/3, 12]. None calls itself, so there are
-never
-more calls inside of each other than there are functions. [6.1/42; 6.1.1/1] -/
+/-- Call a function: its parameters get the values [6.1.1/2, 11], it runs, and what it has written to those that are copied back comes with what it returns [6.1.1/3, 12]. None calls itself, so there
+are never more calls inside of each other than there are functions. [6.1/42; 6.1.1/1] -/
 def callFunction (w : World) : (fuel : Nat) → CallFunction
   | 0, _, _ => .leave (some "limit: calls")
   | fuel + 1, f, values => do
@@ -418,8 +420,8 @@ def callFunction (w : World) : (fuel : Nat) → CallFunction
       -- Where a function ends without `return`, nothing says what its value is.
       | _ => (if routine.returns = .void then .array [] else w.structures.undefined routine.returns, outs)
 
-/-- Run a shader: `outside` is what the variables have that come from outside. What comes back is the memory behind `main` [6.1/38]. Uniforms without a value are 0
-[4.3.5/3], and all others without one have any value [4.3/24]. [4.3.4/4; 4.3.6/5] -/
+/-- Run a shader: `outside` is what the variables have that come from outside. What comes back is the memory behind `main` [6.1/38]. Uniforms without a value are 0 [4.3.5/3], and all others without
+one have any value [4.3/24]. [4.3.4/4; 4.3.6/5] -/
 def Shader.run (s : Shader) (outside : List (Variable × Value)) : Task Memory :=
   let w : World := { structures := s.structures, routines := s.routines }
   let call := callFunction w (s.routines.length + 1)

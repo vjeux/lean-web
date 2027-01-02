@@ -1,0 +1,9 @@
+# A token has the line of its first character by the text (GLSL ES 3.00 §3.1, phase 8). Here `__LINE__` is cut in two by a backslash and a newline,
+# and the browsers give the line on which it ends. So do we (`DIFFERENCES.md`).
+
+glsl {"ask":"shade","fragment":["#version 300 es\nout highp int o;void main(){\no=__LI\\\nNE__;}"]}
+
+standard, chromium, firefox, webkit:
+4
+text:
+3

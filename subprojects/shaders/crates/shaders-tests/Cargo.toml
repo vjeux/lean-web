@@ -33,7 +33,7 @@ landing = [
 
 [package.metadata.suites.profiles]
 runner = "lean-web-shaders"
-reads = ["tests/profiles/wgsl/", "tests/profiles/webgpu/", "tests/profiles/khronos/"]
+reads = ["tests/profiles/wgsl/", "tests/profiles/webgpu/", "tests/profiles/khronos/", "tests/profiles/khronos-gles/"]
 
 # What `spec-data/<text>/<version>/examples.txt` has of each text (spec 006 FR17).
 [package.metadata.suites.examples]

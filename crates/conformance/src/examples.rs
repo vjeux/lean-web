@@ -239,9 +239,18 @@ impl Examples {
 /// Whether two answers say the same: where one gives no result, the other gives none either, whatever each calls that. Where a text leaves numbers of `out` open, the first answer has their places in `open`, and a program that has one result for them says it without that.
 pub fn is_same(one: &Value, other: &Value) -> bool {
     match (one.get("error"), other.get("error")) {
-        (None, None) => one == other || is_one_of(one, other),
+        (None, None) => one == other || is_one_of(one, other) || is_as_open(one, other),
         (one, other) => one.is_some() && other.is_some(),
     }
+}
+
+/// Whether two answers leave the same numbers open and have all others alike: which one somebody takes of those that the text leaves open, it does not say.
+fn is_as_open(one: &Value, other: &Value) -> bool {
+    let mut taken = other.clone();
+    if let Some(fields) = taken.as_object_mut() {
+        fields.remove("open");
+    }
+    one.get("open") == other.get("open") && is_one_of(one, &taken)
 }
 
 /// Whether an answer without `open` is one of those that another one leaves open.
@@ -481,10 +490,18 @@ asked openssl 3.5.10
         assert_eq!(read.others(&is_same), [("5.2.1.2/6/2".to_string(), "openssl".to_string())]);
         assert!(is_same(&json!({"error": true}), &json!({"error": "a tag of 3 bytes"})));
         assert!(!is_same(&json!({"error": true}), &json!({"tag": "00"})));
-        // A number that the text leaves open is right whatever it is, and no other one; and who leaves it open too has to say the same number.
+        // A number that the text leaves open is right whatever it is, and no other one; and who leaves something open leaves the same numbers open.
         let open = json!({"out": [1, 2], "open": [1]});
-        assert!(is_same(&open, &json!({"out": [1, 7]})) && is_same(&open, &open));
-        for other in [json!({"out": [0, 2]}), json!({"out": [1]}), json!({"out": [1, 7], "open": [1]})] {
+        for other in [json!({"out": [1, 7]}), json!({"out": [1, 7], "open": [1]})] {
+            assert!(is_same(&open, &other), "{other}");
+        }
+        for other in [
+            json!({"out": [0, 2]}),
+            json!({"out": [1]}),
+            json!({"out": [0, 7], "open": [1]}),
+            json!({"out": [1, 2], "open": [0]}),
+            json!({"out": [1, 2], "open": [0, 1]}),
+        ] {
             assert!(!is_same(&open, &other), "{other}");
         }
         assert_eq!(all[0].1.request().unwrap()["key"], "00".repeat(16));

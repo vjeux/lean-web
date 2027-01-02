@@ -8,9 +8,6 @@ What GLSL ES 3.00 asks of declarations (§4.1 to §4.8), functions (§6.1) and s
 
 namespace Shaders.Glsl
 
-/-- How deep an expression can be in another one. -/
-def mostNested : Nat := 400
-
 /-! ## Qualifiers -/
 
 /-- The qualifiers of a declaration by what they are for. Their order is that of the grammar [4.7/1 to 4; 4.6.1/8], and each is there once. -/
@@ -31,12 +28,11 @@ def qualified (place : Nat) (all : List Qualifier) : Check Qualified := all.fold
   -- One storage qualifier at most [4.3/1].
   | other => if q.storage.isSome then fail place "two storage qualifiers" else return { q with storage := some other }
 
-/-- A layout for uniform blocks [4.3.8.3/4]: each identifier in turn goes over what was there before [4.3.8.3/10, 17, 19, 22, 28, 35, 37, 39]. For a member only the order of matrices [4.3.8.3/31, 32]; in
-all
-browsers a location does nothing there (`DIFFERENCES.md`). [4.3.8/14 to 16; 4.3.8.3/40, 42, 43, 45 to 48] -/
+/-- A layout for uniform blocks [4.3.8.3/4]: each identifier in turn goes over what was there before [4.3.8.3/10, 17, 19, 22, 28, 35, 37, 39]. For a member only the order of matrices [4.3.8.3/31, 32];
+in all browsers a location does nothing there (`DIFFERENCES.md`). [4.3.8/14 to 16; 4.3.8.3/40, 42, 43, 45 to 48] -/
 def blockLayout (place : Nat) (isMember : Bool) (before : BlockLayout) (ids : List (String × Option Nat)) : Check BlockLayout := ids.foldlM (init := before) fun l (name, value) => do
   if isMember ∧ name = "location" ∧ value.isSome then return l
-  if value.isSome then fail place s!"{name} has no number"
+  if value.isSome then fail place s!"{name} has no number behind it"
   match name, isMember with
   | "row_major", _ => return { l with isRowMajor := true }
   | "column_major", _ => return { l with isRowMajor := false }
@@ -68,7 +64,7 @@ def checkLinked (place : Nat) (t : Ty) (isInput : Bool) (isFlat : Bool) : Check 
   if has s t Ty.isBoolean then fail place "a truth value does not go through the pipeline"
   if has s t Ty.isOpaque then fail place "a sampler does not go through the pipeline"
   match s.stage, isInput with
-  -- [4.3.4/15, 16]
+  -- [4.3.4/15, 16]. Of a structure without a name for a variable no browser asks it (docs/open-points.md).
   | .vertex, true => if t.isArray ∨ t.isStruct then fail place "an attribute is no array and no structure"
   -- [4.3.6/24, 25]
   | .fragment, false =>
@@ -85,9 +81,8 @@ def checkLinked (place : Nat) (t : Ty) (isInput : Bool) (isFlat : Bool) : Check 
     -- Integers only without interpolation [4.3.4/35; 4.3.6/16].
     if has s t Ty.isIntegral ∧ !isFlat then fail place "an integer is flat"
 
-/-- What a declaration outside of all functions makes of a name, by its qualifiers [4.3/2 to 24]. Without a name the same errors are found as with one [4.8/1, 4, 5], but in all browsers not that of a
-sampler
-and that of a constant without an initializer (`DIFFERENCES.md`). [4.1.7/8; 4.1.7.1/4; 4.3.2/1, 4, 9; 4.3.4/1, 3, 9, 27; 4.3.5/6; 4.3.6/1, 3, 9, 19; 4.3.8/5, 6] -/
+/-- What a declaration outside of all functions makes of a name, by its qualifiers [4.3/2 to 24]. Without a name the same errors of qualifiers are found as with one [4.8/1, 4, 5]. Which others, the text
+doesn't say: in all browsers not that of a sampler, of a structure at the ends of the pipeline, of a location beyond the last one and of a constant without a value (docs/open-points.md). [4.1.7/8; 4.1.7.1/4; 4.3.2/1, 4, 9; 4.3.4/1, 3, 9, 27; 4.3.5/6; 4.3.6/1, 3, 9, 19; 4.3.8/5, 6] -/
 def globalOf (place : Nat) (q : Qualified) (name : String) (t : Ty) (p : Option Precision) (initializer : Option Typed) : Check GlobalVariable := do
   let s ← get
   let es300 : Bool := s.version = .es300
@@ -106,7 +101,7 @@ def globalOf (place : Nat) (q : Qualified) (name : String) (t : Ty) (p : Option 
   -- [4.6.1/9]
   if q.isInvariant ∧ storage ≠ .output then fail place "only an output is invariant"
   -- Opaque types are for uniforms and parameters [4.1.7/3; 4.1.8/31, 32].
-  let isOpen : Bool := name.isEmpty ∧ s.hasOpaque t
+  let isOpen : Bool := name.isEmpty ∧ (s.hasOpaque t ∨ t.isStruct ∧ !isBetween)
   if storage ≠ .uniform ∧ storage ≠ .input ∧ storage ≠ .output ∧ s.hasOpaque t ∧ !isOpen then fail place "a sampler is a uniform"
   if storage = .input ∧ !isOpen then checkLinked place t true (q.interpolation = some true)
   if storage = .output ∧ !isOpen then checkLinked place t false (q.interpolation = some true)
@@ -117,9 +112,10 @@ def globalOf (place : Nat) (q : Qualified) (name : String) (t : Ty) (p : Option 
       if storage = .input ∧ s.stage = .vertex ∨ storage = .output ∧ s.stage = .fragment then pure (some (← locationOf place (storage = .input) ids))
       else fail place "no layout is for this"
   -- A location that no attribute has is refused here, as in all browsers; by the text the program is not linked [4.3.4/21].
-  if storage = .input ∧ s.stage = .vertex ∧ location.any (fun n => (s.limits.lookup "gl_MaxVertexAttribs").getD 16 ≤ n) then fail place "there are fewer locations"
+  let hasName : Bool := !name.isEmpty
+  if hasName ∧ storage = .input ∧ s.stage = .vertex ∧ location.any (fun n => (s.limits.lookup "gl_MaxVertexAttribs").getD 16 ≤ n) then fail place "there are fewer locations"
   -- The locations of the outputs are below the number of draw buffers [4.3.8.2/4, 26, 27].
-  if storage = .output ∧ s.stage = .fragment then
+  if hasName ∧ storage = .output ∧ s.stage = .fragment then
     let count := match t with | .array _ n => n | _ => 1
     if (location.getD 0 + count : Nat) > ((s.limits.lookup "gl_MaxDrawBuffers").getD 4).toNat then fail place "there are fewer draw buffers"
   -- Only what is no interface has an initializer [4.3/22], and it is a constant expression [4.3/23; 4.3.2/10].
@@ -127,7 +123,7 @@ def globalOf (place : Nat) (q : Qualified) (name : String) (t : Ty) (p : Option 
   let isKnown (e : Typed) : Bool := e.value?.isSome || e.isMixed && match e.term with | .constant .. => true | _ => false
   if es300 ∧ !initializer.all isKnown then fail place "the initializer of a global variable is constant"
   -- [4.3.2/5]
-  if storage = .const ∧ initializer.isNone ∧ !name.isEmpty then fail place "a constant has an initializer"
+  if storage = .const ∧ initializer.isNone ∧ hasName then fail place "a constant has an initializer"
   return { name, storage, type := t, precision := p, interpolation := { isFlat := q.interpolation = some true, isCentroid }, location, isInvariant := q.isInvariant, initializer := initializer.map (·.term), place }
 
 /-- Whether a name can be written to: no constants [4.3.2/2], no inputs [4.3.4/5] and no uniforms [4.3.5/2]. [4.3.6/4] -/
@@ -146,7 +142,7 @@ def variableType (place : Nat) (t : Ty) (array : Option (Option Expr)) (initiali
   match t, given with
   | .array of 0, some (.array other n) => if of = other then return .array of n else fail place "the initializer has another type"
   | .array _ 0, _ => fail place "an array has no size"
-  -- [4/9, 10; 4.1.2/7]
+  -- [GLSL ES 3.00: 4/9, 10; 4.1.2/7]
   | t, some u => if t = u then return t else fail place "the initializer has another type"
   | t, none => return t
 
@@ -167,8 +163,8 @@ def parameterOf (p : ParameterExpr) : Check (Option String × Parameter) := do
     | _ => fail p.place "this qualifier is not for a parameter"
   -- [6.1.1/30]
   if isConst ∧ passing ≠ .in then fail p.place "a constant is not written to"
-  -- [4.1.7/5, 6]
-  if passing ≠ .in ∧ (← get).hasOpaque t then fail p.place "a sampler is not written to"
+  -- [4.1.7/5, 6]. By the text that goes for structures with a sampler in them too [4.1.8/31, 32], and no browser refuses these here (`DIFFERENCES.md`).
+  if passing ≠ .in ∧ t.isSampler then fail p.place "a sampler is not written to"
   if t = .void then fail p.place "a parameter is void"
   return (p.name, { passing, isConst, type := t, precision })
 
@@ -231,6 +227,7 @@ def localOf (q : Qualified) (t : Ty) (p : Option Precision) (d : Declared) : Che
   | true, some e => match e.value? with
     | some v =>
       let v := storedValue p t v
+      if let some e := d.initializer then noteConstant (.local n) p e
       declare d.place d.name (.variable (.local n) t p false (some v) false)
       return .block []
     | none => fail d.place "the initializer of a constant is constant"
@@ -277,11 +274,15 @@ def declaration (d : Declaration) : Check (List Command) := do
     return []
   | .variables qualifiers type names place =>
     let q ← qualified place qualifiers
+    -- Without a name there can be an array of `void` in all browsers, as there can be `void` itself (`DIFFERENCES.md`).
+    let type ← match names, type with
+      | [], .mk precision (.keyword .VOID) (some (some size)) at_ => do let _ ← sizeOf mostNested at_ size; pure (.mk precision (.keyword .VOID) none at_)
+      | _, type => pure type
     let (t, p) ← typeOf mostNested true type
     if names.isEmpty then
       if t matches .array _ 0 then fail place "an array has no size"
       -- Without a name the qualifiers are checked as with one [4.8/1, 4, 5]. A structure needs no more.
-      if !(type.base matches .struct .. ∧ qualifiers.isEmpty) ∧ t ≠ .void then
+      if !(type.base matches .struct .. ∧ qualifiers.isEmpty) then
         if isOutermost then let _ ← globalOf place q "" t p none
         else if q.storage.isSome ∧ q.storage ≠ some .const then fail place "this qualifier is for the outermost scope"
       return []
@@ -292,6 +293,7 @@ def declaration (d : Declaration) : Check (List Command) := do
         let v ← globalOf d.place q d.name t p (value.map (·.toward p))
         -- A constant is a value from here on [4.3.3/3].
         let known := if v.storage = .const then (value.bind Typed.value?).map (storedValue p t) else none
+        if let (true, some e) := (known.isSome, d.initializer) then noteConstant (.global d.name) p e
         let isOutputArray : Bool := v.storage = .output ∧ (← get).stage = .fragment ∧ t.isArray
         declare d.place d.name (.variable (.global d.name) t p v.storage.isWritable known isOutputArray)
         modify fun s => { s with variables := s.variables ++ [v] }
@@ -384,7 +386,7 @@ def statement (around : Around) : (fuel : Nat) → Stmt → Check (List Command)
         match e.integer? with
         | some n => if e.type ≠ t then fail place "a label has another type than the switch" else return [.case (some n)]
         | none => fail place "a label is a constant integer"
-    -- The names of the head and those of the body are in one scope [4.2.2/3, 10; 6.3/11, 15, 16, 22].
+    -- The names of the head and those of the body are in one scope [4.2.2/3, 10; 6.3/11, 15 to 17, 22].
     | .while c body _ => inScope do
       let c ← condition c
       let body ← statement { around with isInLoop := true, isInSwitch := false, selector := none } fuel body
@@ -412,6 +414,7 @@ def statement (around : Around) : (fuel : Nat) → Stmt → Check (List Command)
       if around.returns = .void then fail place "nothing is returned here"
       let e ← expr mostNested e
       if e.type ≠ around.returns then fail place "what is returned has another type"
+      modify fun s => { s with hasReturned := true }
       let s ← get
       let p := (s.functions.find? fun f => some f.signature = s.current).bind (·.precision)
       return [.return (some (e.toward p).term)]

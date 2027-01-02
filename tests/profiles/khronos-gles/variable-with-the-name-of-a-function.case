@@ -1,0 +1,9 @@
+# The functions of the language are in the scope of a shader's own global names by the text (GLSL ES 3.00 §4.2.4, issue 12.13), where no name is there
+# twice. In the browsers they are in a scope around it. So do we (`DIFFERENCES.md`).
+
+glsl {"ask":"compile","stage":"fragment","source":["#version 300 es\nprecision highp float;precision highp int;int sin; void main(){}"]}
+
+standard, chromium, firefox, webkit:
+a shader
+text:
+an error

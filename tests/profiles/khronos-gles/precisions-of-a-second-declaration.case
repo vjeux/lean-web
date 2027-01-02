@@ -1,0 +1,9 @@
+# A function that is declared twice has the same qualifiers both times by the text (GLSL ES 3.00 §6.1). For the browsers the precisions can be others.
+# So do we (`DIFFERENCES.md`).
+
+glsl {"ask":"compile","stage":"fragment","source":["#version 300 es\nprecision highp float;precision highp int;void f(highp int a);void f(lowp int a); void main(){}"]}
+
+standard, chromium, firefox, webkit:
+a shader
+text:
+an error

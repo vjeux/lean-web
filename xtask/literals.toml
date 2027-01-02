@@ -187,6 +187,7 @@
 'Content-Disposition: attachment; filename="' = "RFC 6266 §5, where a line of the page ends behind the semicolon"
 
 # Of shaders (spec 067).
+"vertex_id" = "a field of a request to `lean-web-shaders`, which its head names (`Shaders/Run/Glsl.lean`)"
 "x + (y - x) * z" = "how Chromium and Firefox compute `mix`, as their results say (`docs/spec-issues/wgsl-other-formulas.md`)"
 
 # Of Rust (spec 073). The name of a statement of the FLS, which its file and its `:dp:` give together.

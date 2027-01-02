@@ -1,0 +1,9 @@
+# By the text no variable and no function begins with `gl_` (GLSL ES 3.00 §3.9). In the browsers no field, no structure and no block does either, and
+# nobody can name the type of `gl_DepthRange`. So do we (`DIFFERENCES.md`).
+
+glsl {"ask":"compile","stage":"fragment","source":["#version 300 es\nprecision highp float;precision highp int;struct S{int gl_a;}; void main(){}"]}
+
+standard, chromium, firefox, webkit:
+an error
+text:
+a shader

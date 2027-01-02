@@ -23,8 +23,7 @@ def Precision.format : Precision → Format
   | _ => ⟨8, 10⟩
 
 /-- Bounds of what some exact results can be in a precision. `highp` has infinities beyond its greatest number [4.5.1/2, 3], and flushes what is less than its least normal number to 0 if it likes
-[4.5.1/5].
-`mediump` goes up to 2^14 and down to 2^-14 at least [4.5.1/46], and `lowp` up to 2, with an error of 2^-8 [4.5.1/49 to 52]; beyond that there are no bounds. [4.5.1/59] -/
+[4.5.1/5]. `mediump` goes up to 2^14 and down to 2^-14 at least [4.5.1/46], and `lowp` up to 2, with an error of 2^-8 [4.5.1/49 to 52]; beyond that there are no bounds. [4.5.1/59] -/
 def Precision.holds (p : Precision) (i : Interval) : Option Interval := match p with
   | .highp => Wgsl.roundedRange binary32 i
   | .mediump => if i.abs.high ≥ twoTo 14 then none else
@@ -33,7 +32,7 @@ def Precision.holds (p : Precision) (i : Interval) : Option Interval := match p 
   | .lowp => if i.abs.high ≥ 2 then none else some (i.widen (twoTo (-8)))
 
 /-- The table of §4.5.1: how far the result of an operation with highp numbers can be from the exact one [4.5.1/11, 12]. What it does not have, and what is no equation of these, has no defined precision
-[4.5.1/29, 30]. [4.5.1/29, 30] -/
+[4.5.1/29, 30]. -/
 def accuracyOf : String → Option Accuracy
   -- [4.5.1/14], with the rounding mode that nobody knows [4.5.1/6, 26]
   | "+" | "-" | "*" => some .rounded
@@ -53,9 +52,8 @@ def infinityOf : Approx → Option (Bool × Bool)
   | .float (.infinity isNegative) (some i) _ => if i.high < i.low then some (isNegative, i.low = 1) else none
   | _ => none
 
-/-- Bounds of a product also where it is worked out by adding one factor again and again [5.11/5]: if the other one is a whole number, each of so many sums can be rounded. Where all of them are numbers of
-the
-type, they are exact. -/
+/-- Bounds of a product also where it is worked out by adding one factor again and again [5.11/5]: if the other one is a whole number, each of so many sums can be rounded. Where all of them are
+numbers of the type, they are exact. -/
 def repeated (p : Precision) (i j product : Interval) : Option Interval :=
   let digits := p.format.fractionBits
   let count (n x : Interval) : Dyadic :=
@@ -267,11 +265,16 @@ def convertScalar (from_ to : Basic) (x : Approx) : Approx :=
     -- [5.4.1/6]
     | .bool, .float, .bool b isSure => .float (.finite (if b then 1 else 0)) (some (if isSure then .point (if b then 1 else 0) else ⟨0, 1⟩)) none
     | .bool, _, .bool b isSure => .int (if b then 1 else 0) (if isSure ∧ b then 1 else 0) (if isSure ∧ !b then 0 else 1)
-    -- What is behind the point is dropped [5.4.1/3]. A negative number is undefined as an unsigned one [5.4.1/4], and so is what is out of range.
+    -- What is behind the point is dropped [5.4.1/3]. A negative number is undefined as an unsigned one [5.4.1/4], and so is what is out of range: what is taken there is what all browsers give on a processor,
+    -- the least signed integer, and of 64 bits of an integer the lowest 32.
     | .float, to, x =>
       let (v, i) := numberOf x
-      let n := match Wgsl.toInteger binary32 to.scalar v none with | .int n _ _ => n | _ => 0
       let (least, greatest) := to.scalar.range
+      let n := match v with
+        | .finite d =>
+          let n := truncate d
+          if least ≤ n ∧ n ≤ greatest then n else if to = .uint ∧ -2 ^ 63 ≤ n ∧ n < 2 ^ 63 then n.emod (2 ^ 32) else if to = .uint then 0 else least
+        | _ => if to = .uint then 0 else least
       match i with
       | some i => if truncate i.low < least ∨ greatest < truncate i.high ∨ to = .uint ∧ i.low < 0 then openInteger to n else .int n (truncate i.low) (truncate i.high)
       | none => openInteger to n
@@ -314,7 +317,7 @@ def literalFloat (digits : Nat) (exponent : Int) : Value :=
     else if size > 60 then infinite false true
     else
       let i := ofRat 200 (if exponent < 0 then mkRat digits (10 ^ exponent.natAbs) else (digits * 10 ^ exponent.toNat : Nat))
-      if i.high < twoTo binary32.least then .ofFloat 0
+      if i.high < twoTo (binary32.least - binary32.fractionBits) then .ofFloat 0
       else match Wgsl.roundNearest binary32 i.middle with
         | .finite x => .float (.finite x) (Wgsl.roundedRange binary32 i) none
         | _ => infinite false true

@@ -1309,6 +1309,33 @@ Where the file format leaves a reader without an answer (spec 066 FR5, spec 068 
 | §8.6.6.4, how long an edit lasts whose duration is 0 | An example that begins with the first frame has one, and shows a whole movie by it. The words for it are about movies with fragments (§8.6.6.1): it is the duration of all samples | All three show all samples (files 312 to 314). They show them for every edit | The duration of all samples, for the last edit of any movie, if it is no pause (`Track.lasting`). In front of another edit it lasts no time |
 | ISO/IEC 14496-12 §8.3.2.3, a width or height of a track that is no whole number of pixels | They are “fixed-point 16.16 values”, and all pictures are scaled to this size. How many pixels that are isn't said | CrabbyAvif leaves the fraction out. The two others: ? | The nearest whole number, and the larger one of two (`Heif.Pictures.whole`) |
 
+## GLSL ES 3.00
+
+Where the Khronos Group's text of GLSL ES 3.00, document revision 6, leaves something to an implementation (spec 067 FR4). A run goes on with the answer of the last column, and keeps bounds of all others. What browsers do was *seen* on Jan 2 2027 in Chromium 159.0.8154.112 on SwiftShader, and in WebKit 27.2 and Firefox 162.0.2 on Mesa's llvmpipe.
+
+| Where | What it leaves open | What browsers do | Here |
+|---|---|---|---|
+| §4.3/24, §5.8/28, a variable without a value | What is read from it | 0 (*seen*) | 0; anything else is right as well |
+| §4.1.3/5, §4.5.1, `mediump` and `lowp` | How many bits they have, beyond the least | Those of `highp` (*seen*) | The result of `highp`; what fewer bits give is allowed too |
+| §4.5.1/5, numbers below the least normal one | Whether they are 0 | 0 on llvmpipe, themselves on SwiftShader (*seen*) | Themselves; 0 is allowed too |
+| §4.5.1/6 and /26, rounding | In which direction | To the nearest (*seen*) | The nearest number; its other neighbor is allowed too |
+| §4.5.1/16 to /25, quotients, roots, powers and logarithms | How far they are from the exact result, within a number of units in the last place | ? Each has its own | The nearest number to the exact result; all others within the bounds are allowed |
+| §4.5.1/29 and /30, trigonometric functions, `determinant`, `inverse` | Any precision | ? Each has its own | The number nearest to the exact result; any other is allowed |
+| §4.1.3/8, the least integer divided by −1 | The least or the greatest one | The least one on SwiftShader; on llvmpipe 0, which is neither ([docs/disagreements.md](disagreements.md#glsl-es-300)) | The least one; the greatest is allowed too |
+| §5.9/33, a division of integers by 0 | The result | 0 (*seen*) | 0; any other integer is allowed |
+| §12.33/10, a quotient of integers with a negative operand | In which direction it is rounded | Towards 0 (*seen*) | Towards 0; the other integer is allowed too |
+| §5.9/40 and /42, `%` with a divisor of 0 or a negative operand | The result | 0 for 0. For −8 % 3 it is 1 on SwiftShader and 2 on llvmpipe (*seen*) | The remainder of a division towards 0, −2; any other integer is allowed |
+| §5.9/84, a shift by a negative number or by 32 and more | The result | 0 on SwiftShader, that of the lowest five bits on llvmpipe (*seen*) | 0; any other is allowed |
+| §5.4.1/4, a number that an integer type has not | What a constructor makes of it | The lowest 32 bits of an integer with 64 for an unsigned one, so that −1 gives 2^32 − 1; for a signed one the least one (*seen*) | So as well; any other integer is allowed |
+| §4.1.9/7, §5.5/35, §5.6/7, an index out of bounds | What is read, and what is written where | The element at the nearer end (*seen*); WebGL has rules of its own for it | So as well. Any other value is allowed for what is read, and behind a write for everything |
+| §8.2/5, a power of a negative number | The result | The power, where the exponent is whole (*seen*) | So as well; any other number is allowed |
+| §6.1.1/14, several `out` arguments in one variable | Which one is copied last | ? | The last one; that of any other is allowed |
+| §6.3/24, a loop that goes on for ever | What comes of it | Chromium and WebKit refuse some of them ([docs/disagreements.md](disagreements.md#glsl-es-300)) | It stops at a limit of 10,000,000 rounds |
+| §5.7/18, §5.9/24 and /98, arrays and `void` between the operands of `?:`, of the sequence operator and in parentheses | Whether an implementation takes them | The language does in all three; WebGL's text refuses them | They are taken |
+| §4.8, a declaration without a name | Which errors besides those of its qualifiers there are | None for a sampler, for a structure at an input of the vertices or an output of the fragments, for a location beyond the last one and for a constant without a value (*seen*) | So as well |
+| §5.9, §6.1.1, in which order the operands of an operator are read | The text has an order for arguments alone | Variables behind all others, which the entry in [DIFFERENCES.md](../DIFFERENCES.md#glsl-es-300) has (*seen*) | So as well |
+| §7.3, the limits | Each can be greater than the value that the text shows | Greater ones, as the graphics have them (*seen*) | The values that it shows |
+
 ## WebGPU
 
 Where WebGPU's Candidate Recommendation Draft of Nov 16 2026 leaves something to the implementation, and what is done here (specs 026 and 067). What the shading language leaves open is in the chapter before. What browsers do was *seen* in Chromium 159.0.8154.112 and Firefox 162.0.2 on SwiftShader, Dec 30 and 31 2026; "?" means that nobody has looked yet.

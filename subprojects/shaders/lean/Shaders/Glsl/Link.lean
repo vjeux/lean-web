@@ -29,7 +29,7 @@ def Shader.uses (s : Shader) (v : GlobalVariable) : Bool := s.used.contains (.gl
 abbrev LinkError := String
 
 /-- How many rows a type has, and how many columns each of them takes, when outputs are packed (chapter 11): a matrix takes as many rows and columns as the greater of its two numbers, and `mat2` two whole
-rows [11/25, 26]; an array has the rows of each of its elements [11/28]. -/
+rows [GLSL ES 3.00: 11/25, 26]; an array has the rows of each of its elements [GLSL ES 3.00: 11/28]. -/
 def footprint : Ty → Nat × Nat
   | .scalar _ => (1, 1)
   | .vec _ n => (1, n)
@@ -37,15 +37,15 @@ def footprint : Ty → Nat × Nat
   | .array of n => let (rows, columns) := footprint of; (rows * n, columns)
   | _ => (0, 0)
 
-/-- The members of structures as if they were variables [11/16, 17]. -/
+/-- The members of structures as if they were variables [GLSL ES 3.00: 11/16, 17]. -/
 def Shader.flattened (s : Shader) : (fuel : Nat) → Ty → List Ty
   | fuel + 1, .struct n _ => (((s.structures[n]?).map (·.2)).getD []).flatMap fun f => flattened s fuel f.type
   | _, t => [t]
 
-/-- The registers, each with which of its four components are taken, and whether what is in it is flat [11/14, 15, 59]. -/
+/-- The registers, each with which of its four components are taken, and whether what is in it is flat [GLSL ES 3.00: 11/14, 15, 59]. -/
 abbrev Registers := Array (List Bool × Option Bool)
 
-/-- Whether a rectangle is free, in rows that are flat or not as it is [11/18, 59]. -/
+/-- Whether a rectangle is free, in rows that are flat or not as it is [GLSL ES 3.00: 11/18, 59]. -/
 private def isFree (r : Registers) (isFlat : Bool) (row column rows columns : Nat) : Bool := (List.range rows).all fun i => match r[row + i]? with
   | some (taken, kind) => kind.all (· = isFlat) && (List.range columns).all fun j => column + j < 4 && !(taken.getD (column + j) true)
   | none => false
@@ -53,8 +53,8 @@ private def isFree (r : Registers) (isFlat : Bool) (row column rows columns : Na
 private def fill (r : Registers) (isFlat : Bool) (row column rows columns : Nat) : Registers := (List.range rows).foldl (init := r) fun r i =>
   r.modify (row + i) fun (taken, _) => (taken.zipIdx.map fun (is, j) => is || column ≤ j && j < column + columns, some isFlat)
 
-/-- The order in which types are packed [11/29 to 47]: `mat4`, `mat2`, `vec4`, `mat3`, `vec3`, `vec2` and scalars, for each the longest arrays first [11/44, 45, 54], and flat ones before the others
-[11/58]. -/
+/-- The order in which types are packed [GLSL ES 3.00: 11/29 to 47]: `mat4`, `mat2`, `vec4`, `mat3`, `vec3`, `vec2` and scalars, for each the longest arrays first [GLSL ES 3.00: 11/44, 45, 54], and flat
+ones before the others [GLSL ES 3.00: 11/58]. -/
 private def order (t : Ty) (isFlat : Bool) : Nat × Int × Nat :=
   let (of, count) : Ty × Nat := match t with | .array of n => (of, n) | t => (t, 1)
   let kind : Nat := match of with
@@ -65,8 +65,8 @@ private def order (t : Ty) (isFlat : Bool) : Nat × Int × Nat :=
     | _ => 6
   (kind, -(count : Int), if isFlat then 0 else 1)
 
-/-- Whether variables fit into so many registers by the algorithm of chapter 11, one after the other and without going back [11/13, 18, 19, 62, 63]. Three and four components and matrices go to the first
-column, two to the first column or else to the last rows where they fit [11/48 to 52], and one goes into the column that leaves the least room [11/53 to 57]. -/
+/-- Whether variables fit into so many registers by the algorithm of chapter 11, one after the other and without going back [GLSL ES 3.00: 11/13, 18, 19, 62, 63]. Three and four components and matrices go to the first
+column, two to the first column or else to the last rows where they fit [GLSL ES 3.00: 11/48 to 52], and one goes into the column that leaves the least room [GLSL ES 3.00: 11/53 to 57]. -/
 def fits (count : Nat) (all : List (Ty × Bool)) : Bool :=
   let sorted := all.mergeSort fun (t, f) (u, g) => let (a, b) := (order t f, order u g); a.1 < b.1 || a.1 = b.1 && (a.2.1 < b.2.1 || a.2.1 = b.2.1 && a.2.2 ≤ b.2.2)
   let start : Registers := Array.replicate count (List.replicate 4 false, none)
@@ -161,7 +161,7 @@ def link (own : Implementation) (vertex fragment : Shader) : Except LinkError Un
     | some o =>
       if vertex.shared false o.type != fragment.shared false v.type then throw s!"{v.name} has another type in the vertex shader"
       if o.interpolation.isFlat ≠ v.interpolation.isFlat then throw s!"{v.name} is interpolated otherwise in the vertex shader"
-  -- Both have room for their variables, each by itself and as far as statements mention them [11/9 to 13].
+  -- Both have room for their variables, each by itself and as far as statements mention them [GLSL ES 3.00: 11/9 to 13].
   let packed (s : Shader) (all : List GlobalVariable) := all.flatMap fun v => (s.flattened (s.structures.size + 1) v.type).map (·, v.interpolation.isFlat)
   let special := fragment.variables.filterMap fun v => if v.isBuiltIn ∧ fragment.uses v then match v.name with
       | "gl_FragCoord" => some (Ty.vec .float 4, false)

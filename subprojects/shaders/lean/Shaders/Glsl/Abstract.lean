@@ -64,7 +64,7 @@ def assignmentOf : Token → Option (Option String)
   | _ => none
 
 mutual
-/-- An expression [9/10 to 123]. [4.1.2/4; 5.9/11 to 13] -/
+/-- An expression [GLSL ES 3.00: 9/10 to 123]. [4.1.2/4; 5.9/11 to 13] -/
 def expr : (fuel : Nat) → SyntaxTree → Option Expr
   | 0, _ => none
   | fuel + 1, tree =>
@@ -103,7 +103,7 @@ def expr : (fuel : Nat) → SyntaxTree → Option Expr
       | [c, .token .QUESTION _ _, a, .token .COLON _ _, b] => do return .choose (← expr fuel c) (← expr fuel a) (← expr fuel b) at_
       | _ => none
 
-/-- A call: the name or the type in front of its parenthesis, and its arguments [9/27 to 47]. [5.4/1, 2] -/
+/-- A call: the name or the type in front of its parenthesis, and its arguments [GLSL ES 3.00: 9/27 to 47]. [5.4/1, 2] -/
 def callee : (fuel : Nat) → SyntaxTree → Option (Option String × Option TypeExpr × List Expr)
   | 0, _ => none
   | fuel + 1, tree => match tree with
@@ -118,7 +118,7 @@ def callee : (fuel : Nat) → SyntaxTree → Option (Option String × Option Typ
     | .node _ [head, .token .COMMA _ _, e] => do let (name, type, all) ← callee fuel head; return (name, type, all ++ [← expr fuel e])
     | _ => none
 
-/-- A type [9/207 to 276]. -/
+/-- A type [GLSL ES 3.00: 9/207 to 276]. -/
 def type : (fuel : Nat) → SyntaxTree → Option TypeExpr
   | 0, _ => none
   | fuel + 1, tree =>
@@ -134,7 +134,7 @@ def type : (fuel : Nat) → SyntaxTree → Option TypeExpr
     | .node _ [.token .STRUCT _ _, _, all, _] => do return .mk none (.struct none (← (r.elements .struct_declaration_list fuel all).mapM (member fuel))) none at_
     | _ => none
 
-/-- Members of a structure or of a block [9/264 to 276]. -/
+/-- Members of a structure or of a block [GLSL ES 3.00: 9/264 to 276]. -/
 def member : (fuel : Nat) → SyntaxTree → Option Member
   | 0, _ => none
   | fuel + 1, tree =>
@@ -148,7 +148,7 @@ def member : (fuel : Nat) → SyntaxTree → Option Member
     | .node _ [q, t, all, .token .SEMICOLON _ _] => do return .mk (← qualifiers fuel q) (← type fuel t) (← names all)
     | _ => none
 
-/-- Qualifiers [9/181 to 206]. -/
+/-- Qualifiers [GLSL ES 3.00: 9/181 to 206]. -/
 def qualifiers : (fuel : Nat) → SyntaxTree → Option (List Qualifier)
   | 0, _ => none
   | fuel + 1, tree => match tree with
@@ -166,13 +166,13 @@ def qualifiers : (fuel : Nat) → SyntaxTree → Option (List Qualifier)
     | .node _ parts => do return (← parts.mapM (qualifiers fuel)).flatten
 end
 
-/-- A type with qualifiers in front of it [9/178 to 180]. -/
+/-- A type with qualifiers in front of it [GLSL ES 3.00: 9/178 to 180]. -/
 def specified (fuel : Nat) : SyntaxTree → Option (List Qualifier × TypeExpr)
   | .node _ [q, t] => if r.rule q = some .type_qualifier ∨ r.rule q = some .parameter_type_qualifier then do return (← qualifiers r fuel q, ← type r fuel t) else none
   | .node _ [t] => do return ([], ← type r fuel t)
   | _ => none
 
-/-- A parameter: its qualifiers, its type, and its name and brackets if it has them [9/144 to 158]. -/
+/-- A parameter: its qualifiers, its type, and its name and brackets if it has them [GLSL ES 3.00: 9/144 to 158]. -/
 def parameter (fuel : Nat) (tree : SyntaxTree) : Option ParameterExpr := do
   let .node _ parts := tree | none
   let (before, last) := (parts.dropLast, ← parts.getLast?)
@@ -186,7 +186,7 @@ def parameter (fuel : Nat) (tree : SyntaxTree) : Option ParameterExpr := do
   | .node _ [t, .token .IDENTIFIER name _, _, e, _] => return { qualifiers := all, type := ← type r fuel t, name := some name, array := some (some (← expr r fuel e)), place }
   | _ => none
 
-/-- A prototype [9/134 to 143]. -/
+/-- A prototype [GLSL ES 3.00: 9/134 to 143]. -/
 def function (tree : SyntaxTree) : (fuel : Nat) → SyntaxTree → Option FunctionExpr
   | 0, _ => none
   | fuel + 1, part => match part with
@@ -195,7 +195,7 @@ def function (tree : SyntaxTree) : (fuel : Nat) → SyntaxTree → Option Functi
     | .node _ [head, p] | .node _ [head, .token .COMMA _ _, p] => do let f ← function tree fuel head; return { f with parameters := f.parameters ++ [← parameter r fuel p] }
     | _ => none
 
-/-- The brackets and the initializer behind a name [9/159 to 176]. -/
+/-- The brackets and the initializer behind a name [GLSL ES 3.00: 9/159 to 176]. -/
 def rest (fuel : Nat) (name : String) (place : Nat) : List SyntaxTree → Option Declared
   | [] => some { name, place }
   | [.token .EQUAL _ _, e] => do return { name, place, initializer := some (← expr r fuel e) }
@@ -219,7 +219,7 @@ def declarators (fuel : Nat) : (depth : Nat) → SyntaxTree → Option Declarati
     | .node _ (t :: .token .IDENTIFIER name n :: more) => do let (all, t) ← specified r fuel t; return .variables all t [← rest r fuel name n more] (placeOf tree)
     | _ => none
 
-/-- A declaration [9/124 to 133]. -/
+/-- A declaration [GLSL ES 3.00: 9/124 to 133]. -/
 def declaration (fuel : Nat) (tree : SyntaxTree) : Option Declaration := do
   let .node _ parts := tree | none
   let at_ := placeOf tree
@@ -237,13 +237,13 @@ def declaration (fuel : Nat) (tree : SyntaxTree) : Option Declaration := do
     | _ => none
   | _ => none
 
-/-- A condition of a loop [9/314 to 316]. -/
+/-- A condition of a loop [GLSL ES 3.00: 9/314 to 316]. -/
 def condition (fuel : Nat) : SyntaxTree → Option ConditionExpr
   | .node _ [t, .token .IDENTIFIER name n, _, e] => do let (all, t) ← specified r fuel t; return .variable all t name (← expr r fuel e) n
   | .node _ [e] => do return .expression (← expr r fuel e)
   | _ => none
 
-/-- A statement [9/279 to 340]. -/
+/-- A statement [GLSL ES 3.00: 9/279 to 340]. -/
 def statement : (fuel : Nat) → SyntaxTree → Option Stmt
   | 0, _ => none
   | fuel + 1, tree =>
@@ -281,7 +281,7 @@ def statement : (fuel : Nat) → SyntaxTree → Option Stmt
       | _, [one] => statement fuel one
       | _, _ => none
 
-/-- A whole shader [9/341 to 348]. -/
+/-- A whole shader [GLSL ES 3.00: 9/341 to 348]. -/
 def shader (fuel : Nat) (tree : SyntaxTree) : Option (List Global) := (r.elements .translation_unit fuel tree).mapM fun
   | .node _ [d] => match r.rule d, d with
     | some .function_definition, .node _ [f, body] => do

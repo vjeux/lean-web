@@ -4,7 +4,7 @@ import Shaders.Glsl.Function
 /-!
 # The rules of the language: names, types and expressions
 
-What GLSL ES 3.00 asks of a shader beyond its grammar [3.1/36, 37], in §4 and §5, with the code that runs as the result. The units are those of GLSL ES 3.00.
+What GLSL ES 3.00 asks of a shader beyond its grammar, in §4 and §5, with the code that runs as the result. The units are those of GLSL ES 3.00.
 -/
 
 namespace Shaders.Glsl
@@ -60,9 +60,15 @@ structure Env where
   used : List Variable := []
   /-- The function that is gone through, and which one calls which. -/
   current : Option Signature := none
+  /-- Whether a statement in it has returned a value. -/
+  hasReturned : Bool := false
   calls : List (Signature × Signature) := []
   next : Nat := 0
   warnings : List Wrong := []
+  /-- The constant expressions whose value was asked for, each once with a number: what it does with which others. -/
+  origins : Std.HashMap (String × List Nat) Nat := {}
+  /-- The constant variables with the numbers of their values. -/
+  constants : List (Variable × Nat) := []
 deriving Inhabited
 
 abbrev Check := StateT Env (Except Wrong)
@@ -106,9 +112,9 @@ def inScope {α : Type} (c : Check α) : Check α := do
 /-- Whether a name is the language's own: what begins with `gl_` is for no variable and no function [3.9/8], and in all browsers for no structure, no field and no block either (`DIFFERENCES.md`). -/
 def isReserved (name : String) : Bool := name.startsWith "gl_"
 
-/-- Give a name a meaning in the scope that is open. All names of a scope are of one space [4.2.3/1, 15], and none is there twice [3.9/9; 4.2.3/3]. The functions of the language are in the outermost scope
-by the text [4.2.4/1, 2; 12.13/5]; in all browsers they are in one around it, where only a function can't have the name of another one
-(`DIFFERENCES.md`). [4.1.8/15; 4.2.3/14, 25, 27, 29, 31; 4.3.6/8] -/
+/-- Give a name a meaning in the scope that is open. All names of a scope are of one space [4.2.3/1, 15], and none is there twice [3.9/9; 4.2.3/3]. The functions of the language are in the outermost
+scope by the text [4.2.4/1, 2; 12.13/5]; in all browsers they are in one around it, where only a function can't have the name of another one (`DIFFERENCES.md`). [4.1.8/15; 4.2.3/14, 25, 27, 29, 31;
+4.3.6/8] -/
 def declare (place : Nat) (name : String) (is : Entity) : Check Unit := do
   let s ← get
   if isReserved name then fail place s!"{name} is reserved"
@@ -174,9 +180,8 @@ def integer? (e : Typed) : Option Int := match e.value? with
 end Typed
 
 /-- The result of an operation: its precision is the highest one of its operands [4.5.3/15], and what has none then gets that one [4.5.3/18, 19]. Where no operand has one, it is worked out in `highp`,
-which
-is the default precision or a greater one [4.5.3/22]; by the text the default has to be there in a fragment shader [4.5.3/23; 10.3/27], and no browser asks for it (`DIFFERENCES.md`). [4.5.1/32; 4.5.3/25]
--/
+which is the default precision or a greater one [4.5.3/22]; by the text the default has to be there in a fragment shader [4.5.3/23; 10.3/27], and no browser asks for it (`DIFFERENCES.md`). [4.5.1/32;
+4.5.3/25] -/
 def made (operands : List Typed) (build : List Term → Option Precision → Term) : Typed :=
   let p := highest (operands.map (·.term.precision))
   let terms := operands.map (·.term)
@@ -205,7 +210,8 @@ where
 
 /-- What a name or a part of a variable can be written to [5.8/7 to 11]: variables, and elements, fields and components of these, with no component twice [5.5/26]. -/
 def Term.isPlace (s : Env) : Term → Bool
-  | .variable v _ _ => match v with
+  -- Nothing in a structure that has a sampler in it, as in none of these themselves [4.1.7/5; 4.1.8/31, 32].
+  | .variable v t _ => !s.hasOpaque t && match v with
     | .local n => s.scopes.any fun scope => scope.names.any fun (_, e) => match e with
       | .variable (.local m) _ _ isWritable _ _ => m = n && isWritable
       | _ => false
@@ -259,9 +265,8 @@ def binaryType (operator : String) (a b : Ty) : Option Ty :=
   | "&&" | "||" | "^^" => if a = .scalar .bool ∧ b = .scalar .bool then some (.scalar .bool) else none
   | _ => none
 
-/-- The precision of what a function of the language returns: the one that its prototype has [8/20 to 22], that of its sampler [8/23, 24], or the highest of its arguments [8/25]. The functions that read
-the
-bits of a number, or make one of bits, give `highp` [8.3/43, 46]. [8/18, 19] -/
+/-- The precision of what a function of the language returns: the one that its prototype has [GLSL ES 3.00: 8/20 to 22], that of its sampler [GLSL ES 3.00: 8/23, 24], or the highest of its arguments
+[GLSL ES 3.00: 8/25]. The functions that read the bits of a number, or make one of bits, give `highp` [8.3/43, 46]. [GLSL ES 3.00: 8/18, 19] -/
 def precisionOfResult (f : Signature') (arguments : List Typed) : Option Precision :=
   if f.precision.isSome then f.precision
   else if f.name ∈ ["floatBitsToInt", "floatBitsToUint", "intBitsToFloat", "uintBitsToFloat"] then some .highp
@@ -269,16 +274,54 @@ def precisionOfResult (f : Signature') (arguments : List Typed) : Option Precisi
     | some s => s.term.precision
     | none => highest (arguments.map (·.term.precision))
 
+/-- How deep expressions and statements can be. -/
+def mostNested : Nat := 400
+
+/-- The number of a constant expression. One that is written the same way, with the same constants in it, has the same number, and so one value, also where nobody knows which [4.6.3/2, 4]. None for one with
+something else in it. -/
+def originOf : (fuel : Nat) → Expr → Check (Option Nat)
+  | 0, _ => return none
+  | fuel + 1, e => do
+    let number (what : String) (of : List (Option Nat)) : Check (Option Nat) := match of.mapM id with
+      | none => return none
+      | some of => do
+        let s ← get
+        match s.origins[(what, of)]? with
+        | some n => return some n
+        | none => do let n := s.origins.size; set { s with origins := s.origins.insert (what, of) n }; return some n
+    match e with
+    | .int n isUnsigned _ => number (if isUnsigned then "uint" else "int") [some n]
+    | .float digits exponent _ => number s!"float {exponent}" [some digits]
+    | .bool b _ => number s!"{b}" []
+    | .name name _ => do match (← get).find? name with
+      | some (.variable v ..) => return (← get).constants.lookup v
+      | _ => return none
+    | .unary operator a _ => do number s!"{operator} a" [← originOf fuel a]
+    | .binary operator a b _ => do number s!"a {operator} b" [← originOf fuel a, ← originOf fuel b]
+    | .choose a b c _ => do number "a ? b : c" [← originOf fuel a, ← originOf fuel b, ← originOf fuel c]
+    | .index a b _ => do number "a[b]" [← originOf fuel a, ← originOf fuel b]
+    | .field a name _ => do number s!"a.{name}" [← originOf fuel a]
+    | .call name all _ => do if (← get).version.signatures.contains name then number s!"{name}()" (← all.mapM (originOf fuel)) else return none
+    | .construct (.mk _ (.keyword token) none _) all _ => do number s!"{repr token}()" (← all.mapM (originOf fuel))
+    | _ => return none
+
+/-- Note the value of a constant variable, which has a precision of its own. -/
+def noteConstant (v : Variable) (p : Option Precision) (e : Expr) : Check Unit := do
+  if let some n ← originOf mostNested e then
+    let s ← get
+    let key := (s!"stored {repr p}", [n])
+    let n := (s.origins[key]?).getD s.origins.size
+    set { s with origins := s.origins.insert key n, constants := (v, n) :: s.constants }
+
 /-- The names of functions that only a fragment shader has [8.9/1]. -/
 def derivatives : List String := ["dFdx", "dFdy", "fwidth"]
 
 mutual
-/-- Check an expression. `fuel` is how deep it can be. [4.1.7.1/5; 4.1.9/36; 4.3.3/2, 13; 4.5.3/17; 4.6.3/1 to 4; 5.4.3/1, 7; 5.4.4/1; 5.5/23, 27, 31, 32; 5.6/1, 2, 4, 5; 5.7/1, 2, 13, 17, 20; 5.8/6;
-5.9/69, 70; 6.1/13; 8.8/1] -/
+/-- Check an expression. `fuel` is how deep it can be. What is constant is worked out here, by the same functions as what runs, so that it has one value wherever it is [4.3.3/13; 4.5.3/17; 4.6.3/1 to 4]. -/
 def expr : (fuel : Nat) → Expr → Check Typed
   | 0, _ => fail 0 "limit: nesting"
   | fuel + 1, e => match e with
-    -- A literal has no precision [4.5.3/11, 12], and its type is that of its suffix [4.1.3/29, 56, 57].
+    -- A literal is constant [4.3.3/2] and has no precision [4.5.3/11, 12], and its type is that of its suffix [4.1.3/29, 56, 57].
     | .int n isUnsigned _ => return { term := .constant (.scalar (if isUnsigned then .uint else .int)) (literalInteger n isUnsigned) }
     | .float digits e _ => return { term := .constant (.scalar .float) (literalFloat digits e) }
     | .bool b _ => return { term := .constant (.scalar .bool) (.scalar .bool (.ofBool b)) }
@@ -288,17 +331,19 @@ def expr : (fuel : Nat) → Expr → Check Typed
         match value with
         | some value => return { term := .constant t value p }
         | none => use v; return { term := .variable v t p }
-      | some _ => fail place s!"{name} is no variable"
-      -- [4/1; 10.2/5]
+      | some _ => fail place s!"{name} is not a variable"
+      -- [GLSL ES 3.00: 4/1; 10.2/5]
       | none => fail place s!"{name} is not declared"
     | .index of i place => do
       let at_ ← expr fuel i
+      -- [5.5/32; 5.7/17]
       if !at_.type.isScalarIntegral then fail place "an index is an integer"
       let isIn (n : Nat) : Check Unit := match at_.integer? with
         -- [4.1.9/4, 5; 5.5/34; 5.6/8]
         | some k => if k < 0 ∨ n ≤ k then fail place s!"the index {k} is out of bounds" else pure ()
         | none => pure ()
-      -- An element of a block's array is only there with one of its members.
+      -- Elements of an array [5.7/13], components of a vector [5.5/27, 31], and columns of a matrix, each with its components then [5.6/1, 2, 4, 5]. An element of a block's array is only there with one of its
+      -- members.
       let a ← expr fuel of
       let (t, n) ← match a.type with
         | .array of n => pure (of, n)
@@ -330,6 +375,7 @@ def expr : (fuel : Nat) → Expr → Check Typed
       let whole : Check Typed := do
         let a ← expr fuel of
         match a.type with
+        -- [5.7/1, 2]
         | .struct n _ =>
           let fields := (((← get).structures[n]?).map (·.2)).getD []
           let some f := fields.find? (·.name = name) | fail place s!"there is no field {name}"
@@ -337,7 +383,7 @@ def expr : (fuel : Nat) → Expr → Check Typed
           | some (.struct members) => return { term := .constant f.type ((members.lookup name).getD ((← get).structures.undefined f.type)) f.precision }
           | _ => return { term := .member a.term name f.type f.precision }
         | .vec b n =>
-          -- No more than four, from one set of names, and each one that the vector has [5.5/11, 13, 16].
+          -- Of any vector [5.5/23]: no more than four, from one set of names, and each one that the vector has [5.5/11, 13, 16].
           let some components := componentsOf name | fail place s!"{name} names no components"
           if components.length > 4 then fail place "more than four components"
           if components.any (n ≤ ·) then fail place s!"this vector has no {name}"
@@ -361,7 +407,7 @@ def expr : (fuel : Nat) → Expr → Check Typed
         | none => whole
       | _ => whole
     | .method of name arguments place => do
-      -- The length of an array is a constant, whatever the array is [4.1.9/33 to 35; 4.3.3/5; 5.7/19, 21]. Asking for it reads nothing.
+      -- The length of an array is a constant, whatever the array is [4.1.9/33 to 36; 4.3.3/5; 5.7/19 to 21]. Asking for it reads nothing.
       let s ← get
       let count : Option Nat := match of with
         | .name own _ => match s.find? own with
@@ -399,12 +445,17 @@ def expr : (fuel : Nat) → Expr → Check Typed
       let some t := binaryType operator a.type b.type | fail place s!"{operator} is not for these types"
       if (← get).hasOpaque a.type then fail place "a sampler is no operand"
       match a.value?, b.value? with
-      | some x, some y => return { term := .constant t (binaryValue .highp operator a.type b.type t x y) }
+      | some x, some y =>
+        let isSame ← if operator = "==" ∨ operator = "!=" then do
+          let (m, n) := (← originOf fuel left, ← originOf fuel right)
+          pure (m.isSome && m = n && !(scalarsOf x).any fun c => c matches .float (.nan _) ..)
+          else pure false
+        return { term := .constant t (if isSame then .scalar .bool (.ofBool (operator = "==")) else binaryValue .highp operator a.type b.type t x y) }
       | _, _ => return made [a, b] fun | [x, y], p => .binary operator x y t (if t.hasPrecision then p else none) | _, _ => a.term
     | .assign operator left right place => do
       let a ← expr fuel left
       let b ← expr fuel right
-      -- The same type on both sides [5.8/5], and for `+=` and its like that of the operation [5.8/24 to 27].
+      -- The same type on both sides [5.8/5, 6], and for `+=` and its like that of the operation [5.8/24 to 27].
       let t := match operator with
         | none => if a.type = b.type then some a.type else none
         | some operator => binaryType operator a.type b.type
@@ -415,14 +466,20 @@ def expr : (fuel : Nat) → Expr → Check Typed
       let c ← expr fuel condition
       let a ← expr fuel yes
       let b ← expr fuel no
-      -- [5.9/71, 74, 75]
+      -- [5.9/69 to 71, 74, 75]
       if c.type ≠ .scalar .bool then fail place "a condition is a truth value"
       if a.type ≠ b.type then fail place "the two values have different types"
       if (← get).hasOpaque a.type then fail place "a sampler is no operand"
       match c.value? with
-      -- Any two operands of one type can stand there, arrays and what is void too, which the text leaves to each implementation [5.7/18; 5.9/98]. With a constant condition it is the operand itself. So one can write to `(true ? a : b)`, by the text to none [5.8/11]: in all browsers one can (`DIFFERENCES.md`).
-      | some (.scalar _ (.bool is _)) => return { if is then a else b with isMixed := a.value?.isNone || b.value?.isNone }
-      | _ => return made [c, a, b] fun | [c, x, y], p => .choose c x y a.type (if a.type.hasPrecision then p else none) | _, _ => a.term
+      -- Any two operands of one type can stand there, arrays and what is void too, which the text leaves to each implementation [5.7/18; 5.9/98]. With a constant condition it is the operand itself. So one
+      -- can write to `(true ? a : b)`, by the text to none [5.8/11]: in all browsers one can (`DIFFERENCES.md`).
+      | some (.scalar _ (.bool is true)) => return { if is then a else b with isMixed := a.value?.isNone || b.value?.isNone }
+      | c? =>
+        let e := made [c, a, b] fun | [c, x, y], p => .choose c x y a.type (if a.type.hasPrecision then p else none) | _, _ => a.term
+        -- A constant condition that rests on a number which can be another one: both values are right.
+        match c?, a.value?, b.value? with
+        | some (.scalar _ (.bool is _)), some x, some y => return { term := .constant a.type (if is then x.join y else y.join x) e.term.precision }
+        | _, _, _ => return e
     | .comma first second _ => do
       let a ← expr fuel first
       let b ← expr fuel second
@@ -440,7 +497,7 @@ def expr : (fuel : Nat) → Expr → Check Typed
       let types := all.map (·.type)
       if (← get).hasOpaque t ∨ t = .void then fail place "nothing makes a value of this type"
       let t ← match t with
-        -- One argument of the same type for each field [5.4/7; 5.4.3/5, 6], and for each element [5.4.4/6, 8].
+        -- The name of a structure [5.4.3/1, 7] with one argument of the same type for each field [5.4/7; 5.4.3/5, 6], and the type of an array [5.4.4/1] with one for each element [5.4.4/6, 8].
         | .struct n _ =>
           let fields := (((← get).structures[n]?).map (·.2)).getD []
           if types ≠ fields.map (·.type) then fail place "the arguments are not those of the fields" else pure t
@@ -472,7 +529,7 @@ def expr : (fuel : Nat) → Expr → Check Typed
       let s ← get
       match s.find? name with
       | some .function =>
-        -- The types match exactly [6.1/31, 35].
+        -- The types match exactly [6.1/31, 35], those of arrays with their sizes [6.1/13] and those of samplers [4.1.7.1/5].
         let some f := s.functions.find? (·.signature = (name, types)) | fail place s!"there is no {name} with these parameters"
         for (a, p) in all.zip f.parameters do
           -- What is copied back needs a place [6.1.1/12, 13, 18].
@@ -482,6 +539,7 @@ def expr : (fuel : Nat) → Expr → Check Typed
         return { term := .call f.signature terms f.returns f.precision }
       | some _ => fail place s!"{name} is no function"
       | none =>
+        -- Those with textures are for both kinds of shaders [8.8/1].
         let some own := s.version.signatures[name]? | fail place s!"{name} is not declared"
         let some f := own.find? fun f => f.parameters.map (·.2) = types | fail place s!"there is no {name} with these parameters"
         for (a, isOut, _) in all.zip f.parameters do
@@ -518,9 +576,8 @@ def sizeOf : (fuel : Nat) → (place : Nat) → Expr → Check Nat
     | some n => if n ≤ 0 then fail place "the size of an array is greater than 0" else return n.toNat
     | none => fail place "the size of an array is a constant integer"
 
-/-- A type with its precision. An array without a size comes back with 0 elements. `isDeclared`: of a declaration, which needs a precision, its own or the default one [4.5.4/8, 21 to 23]; a constructor
-has none
-[4.5.3/13, 27]. [4.1.9/13 to 22; 4.5.3/26, 31] -/
+/-- A type with its precision. An array without a size comes back with 0 elements. `isDeclared`: of a declaration, which needs a precision, its own or the default one [4.5.4/8, 21 to 23]; a
+constructor has none [4.5.3/13, 27]. [4.1.9/13 to 22; 4.5.3/26, 31] -/
 def typeOf : (fuel : Nat) → (isDeclared : Bool) → TypeExpr → Check (Ty × Option Precision)
   | 0, _, _ => fail 0 "limit: nesting"
   | fuel + 1, isDeclared, .mk precision base array place => do
@@ -544,7 +601,7 @@ def typeOf : (fuel : Nat) → (isDeclared : Bool) → TypeExpr → Check (Ty × 
       | some (some n) => return (.array t (← sizeOf fuel place n), p)
       | _ => return (.array t 0, p)
 
-/-- Declare a structure [4.1.8/1, 9 to 14]; its name can be seen behind it [4.2.2/23]. [4/8] -/
+/-- Declare a structure [4.1.8/1, 9 to 14]; its name can be seen behind it [4.2.2/23]. [GLSL ES 3.00: 4/8] -/
 def structureOf : (fuel : Nat) → (name : Option String) → List Member → (place : Nat) → Check Ty
   | 0, _, _, _ => fail 0 "limit: nesting"
   | fuel + 1, name, members, place => do
@@ -558,8 +615,8 @@ def structureOf : (fuel : Nat) → (name : Option String) → List Member → (p
     if let some name := name then declare place name (.type n)
     return .struct n (name.getD "")
 
-/-- The members of a structure or a block, each with its qualifiers. They have types that are there already [4.1.8/21] and no structure that is declared in them
-[4.1.8/26, 27], arrays with a size [4.1.8/24], and names of their own [4.1.8/25]. [4.1.8/23] -/
+/-- The members of a structure or a block, each with its qualifiers. They have types that are there already [4.1.8/21] and no structure that is declared in them [4.1.8/26, 27], arrays with a size
+[4.1.8/24], and names of their own [4.1.8/25]. [4.1.8/23] -/
 def membersOf : (fuel : Nat) → List Member → Check (List (Field × List Qualifier))
   | 0, _ => fail 0 "limit: nesting"
   | fuel + 1, members => do

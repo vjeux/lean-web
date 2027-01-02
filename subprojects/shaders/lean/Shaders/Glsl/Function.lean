@@ -5,8 +5,8 @@ import Shaders.Glsl.Gen.Es300.BuiltIn
 /-!
 # Built-in functions
 
-The functions of GLSL ES 3.00, chapter 8, but for those that need a texture or other fragments. What the text gives as an equation is worked out with its operators and has their bounds [4.5.1/27, 28; 8/27];
-what it gives none for has none [4.5.1/29, 30]. The units are those of GLSL ES 3.00.
+The functions of GLSL ES 3.00, chapter 8, but for those that need a texture or other fragments. What the text gives as an equation is worked out with its operators and has their bounds; what it gives none
+for has none. The units are those of GLSL ES 3.00.
 -/
 
 namespace Shaders.Glsl
@@ -20,8 +20,8 @@ def Version.prototypes : Version → List Prototype
   | .es100 => Es100.prototypes
   | .es300 => Es300.prototypes
 
-/-- What a type of a prototype can stand for: a scalar, or a vector of 2, 3 or 4, and the same one everywhere in it [8/12 to 16]; in §8.7 a vector [8.7/3, 4]; `mat` any matrix [8/17]; and `g` in front of
-a sampler and of `vec4` nothing, `i` or `u` [8.8/23, 24]. None if it's a type of the language. -/
+/-- What a type of a prototype can stand for: a scalar, or a vector of 2, 3 or 4, and the same one everywhere in it [GLSL ES 3.00: 8/12 to 16]; in §8.7 a vector [8.7/3, 4]; `mat` any matrix
+[GLSL ES 3.00: 8/17]; and `g` in front of a sampler and of `vec4` nothing, `i` or `u` [8.8/23, 24]. None if it's a type of the language. -/
 private def generics (section_ name : String) : Option (List Ty) :=
   let sizes (b : Basic) := [Ty.scalar b, .vec b 2, .vec b 3, .vec b 4]
   let vectors (b : Basic) := [Ty.vec b 2, .vec b 3, .vec b 4]
@@ -58,7 +58,7 @@ structure Signature' where
   section_ : String
   parameters : List (Bool × Ty)
   returns : Ty
-  /-- The precision that the prototype gives to the result, and those to its parameters [8/20 to 22]. -/
+  /-- The precision that the prototype gives to the result, and those to its parameters [GLSL ES 3.00: 8/20 to 22]. -/
   precision : Option Precision
   precisions : List (Option Precision)
 deriving Inhabited
@@ -110,7 +110,7 @@ private def pick (condition : Approx) (yes no : Approx) : Approx := match condit
 
 private def π (of : Interval → Interval) : Approx := constantOf (of ((pi 64).interval 64))
 
-/-- A function of floating point numbers, component by component [8.1/4, 5; 8.2/1, 2; 8.3/1, 2]. [4.5.1/27, 28; 8/27, 28; 8.1/1 to 3, 16; 8.2/7, 10, 16 to 18; 8.3/4 to 7, 9, 12, 13, 16, 18, 21, 22, 32] -/
+/-- A function of floating point numbers, component by component [8.1/4, 5; 8.2/1, 2; 8.3/1, 2]. [GLSL ES 3.00: 4.5.1/27, 28; 8/27, 28; 8.1/1 to 3, 16; 8.2/7, 10, 16 to 18; 8.3/4 to 7, 9, 12, 13, 16, 18, 21, 22, 32] -/
 def numberFunction (p : Precision) (name : String) (all : List Approx) : Approx :=
   let op (name : String) (all : List Approx) : Approx := operation p name all
   let floor_ (x : Approx) : Approx := op "floor" [x]
@@ -129,9 +129,17 @@ def numberFunction (p : Precision) (name : String) (all : List Approx) : Approx 
   | "tanh", [x] => op "/" [op "/" [op "-" [op "exp" [x], op "exp" [op "neg" [x]]], num 2], op "/" [op "+" [op "exp" [x], op "exp" [op "neg" [x]]], num 2]]
   -- [8.1/35 to 39]
   | "asinh", _ | "acosh", _ | "atanh", _ => undefined (op name all)
-  -- exp2 (x * log2 (y)) with the two of them as the text has them [4.5.1/19; 8.2/4]; undefined for x < 0, and for x = 0 and y ≤ 0 [8.2/5, 6].
+  -- exp2 (y * log2 (x)) [4.5.1/19; 8.2/4], where §4.5.1 has the two of them the other way round (docs/spec-issues/glsl-es-300-slips.md); undefined for x < 0, and for x = 0 and y ≤ 0 [8.2/5, 6]. What is taken
+  -- of a negative number is its power where y is whole, as in all browsers.
   | "pow", [x, y] =>
-    let exact := (highpOperation "pow" [x, y])
+    let exact := match numberOf x, numberOf y with
+      | (.finite a, _), (.finite b, _) =>
+        let n := Raster.Real.floor b
+        if a < 0 ∧ (n : Dyadic) = b then
+          let r := highpOperation "pow" [.ofFloat (-a), y]
+          if n % 2 = 0 then r else highpOperation "neg" [r]
+        else highpOperation "pow" [x, y]
+      | _, _ => highpOperation "pow" [x, y]
     if canBe "<" x (num 0) ∨ canBe "==" x (num 0) ∧ canBe "<=" y (num 0) then undefined exact
     else if (numberOf x).2 = some (.point 0) then num 0
     else match exact, op "exp2" [op "*" [y, op "log2" [x]]] with
@@ -220,7 +228,7 @@ def inverseOf (p : Precision) (columns : List (List Approx)) : List (List Approx
 private def lengthOf (p : Precision) (v : Value) : Approx := numberFunction p "sqrt" [dot p (scalarsOf v) (scalarsOf v)]
 
 /-- What a function gives for values that are known, and what it writes to a parameter; none for one that has to ask for something. `t` is the type of the result, and `types` are those of the arguments.
-[8/32; 8.3/19; 8.4/1; 8.5/1] -/
+[GLSL ES 3.00: 8/32; 8.3/19; 8.4/1; 8.5/1] -/
 def builtinValue (p : Precision) (name : String) (t : Ty) (types : List Ty) (all : List Value) : Option (Value × Option Value) :=
   let op (name : String) (all : List Approx) : Approx := operation p name all
   let just (v : Value) : Option (Value × Option Value) := some (v, none)
@@ -274,7 +282,9 @@ def builtinValue (p : Precision) (name : String) (t : Ty) (types : List Ty) (all
   -- 16-bit numbers, the first one in the lowest bits [8.4/26 to 30]
   | "packHalf2x16", [v] =>
     just (.scalar .u32 (Wgsl.scalarOf .u32 (.join ((scalarsOf v).map fun
-      | .float x i _ => .ofFloat binary16 (x.exact.nearest binary16) (i.bind (Wgsl.roundedRange binary16))
+      | .float x i made =>
+        let bits := Wgsl.Bits.ofFloat binary16 (x.exact.nearest binary16) (i.bind (Wgsl.roundedRange binary16))
+        if isPositiveZero (.float x i made) then { bits with within := [(0, 0)] } else bits
       | _ => .ofFloat binary16 (.nan none) none))))
   | "unpackHalf2x16", [x] => just (t.ofScalars (((Wgsl.bitsOf .u32 ((scalarsOf x).headD (.ofInt 0))).split 16).map fun f => f.toFloat binary16))
   -- [8.5/3 to 9]

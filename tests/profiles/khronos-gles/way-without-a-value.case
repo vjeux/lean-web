@@ -1,0 +1,9 @@
+# Each way through a function that returns something has to return a value by the text (GLSL ES 3.00 §10.3, error S0040). The browsers ask for one
+# statement that does, wherever it stands. So do we (`DIFFERENCES.md`).
+
+glsl {"ask":"compile","stage":"fragment","source":["#version 300 es\nprecision highp float;precision highp int;int f(int a){if(a>0)return 1;} void main(){}"]}
+
+standard, chromium, firefox, webkit:
+a shader
+text:
+an error

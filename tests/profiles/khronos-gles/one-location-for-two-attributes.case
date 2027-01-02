@@ -1,0 +1,10 @@
+# not yet: firefox
+# Two inputs of a vertex shader can't have one location, used or not, by the text (GLSL ES 3.00 §4.3.8.1, issue 12.46). Firefox asks only for inputs
+# that are read.
+
+glsl {"ask":"link","vertex":["#version 300 es\nprecision highp float;precision highp int;layout(location=1) in vec4 a;layout(location=1) in vec4 b; void main(){gl_Position=vec4(0.0);}"],"fragment":["#version 300 es\nprecision highp float;precision highp int; void main(){}"]}
+
+standard, chromium, webkit:
+an error
+firefox:
+a program

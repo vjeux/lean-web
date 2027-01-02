@@ -1,0 +1,9 @@
+# What a sampler can't be, a structure with one in it can't be either by the text (GLSL ES 3.00 §4.1.8), and no sampler is an `out` parameter
+# (§4.1.7). The browsers refuse the sampler alone and take the structure. So do we (`DIFFERENCES.md`).
+
+glsl {"ask":"compile","stage":"fragment","source":["#version 300 es\nprecision highp float;precision highp int;struct S{sampler2D s;};void f(out S a){} void main(){}"]}
+
+standard, chromium, firefox, webkit:
+a shader
+text:
+an error

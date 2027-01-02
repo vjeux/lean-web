@@ -157,7 +157,7 @@ def readCondition (place : Place) : (fuel : Nat) → List (List String) → List
       | .name, name => .ok (.unknown name p.place, rest)
       -- Only integers are there, no other numbers [3.5/38] and no characters [3.5/36].
       | .number, text => match integerConstant text with
-        | some (n, isUnsigned) => if n ≥ 2 ^ 32 then wrong s!"{text} has more than 32 bits" p.place else .ok (.number (if isUnsigned ∨ n < 2 ^ 31 then n else n - 2 ^ 32) isUnsigned, rest)
+        | some (n, isUnsigned) => if n ≥ 2 ^ 32 then wrong s!"{text} needs more than 32 bits" p.place else .ok (.number (if isUnsigned ∨ n < 2 ^ 31 then n else n - 2 ^ 32) isUnsigned, rest)
         | none => wrong s!"{text} is no integer" p.place
       | _, text => wrong s!"{text} in an expression" p.place
 
@@ -351,6 +351,10 @@ def directive (s : Setting) (hasTokens : Bool) (place : Place) (next : Int) (lin
       -- the language's own [3.5/72, 73].
       | "pragma" => match rest.map (·.text) with
         | ["STDGL", "invariant", "(", "all", ")"] => return { s with allInvariant := some at_ }
+        -- In all browsers these two are an error with another word than `on` and `off`, or without any (`DIFFERENCES.md`).
+        | ["optimize"] | ["debug"] => wrong "this pragma needs on or off" at_
+        | [name, "(", value, ")"] =>
+          if name ∈ ["optimize", "debug"] ∧ value ∉ ["on", "off"] ∧ rest.all fun p => p.kind ∈ [.name, .sign] then wrong "this pragma needs on or off" at_ else return s
         | _ => return s
       -- In front of everything but directives [3.5/112].
       | "extension" => if hasTokens then wrong "#extension behind the first token" at_ else extension s at_ rest
@@ -377,11 +381,13 @@ def versionOf (all : List Piece) : Checked (Version × List Piece) :=
     | [] => wrong "#version ends with a newline" place
     | newline :: rest =>
       if newline.place.line ≠ 1 then wrong "#version is for the first line" place
-      -- The number is as `__VERSION__` has it [3.4/3 to 5, 13 to 16], and any other one is an error [3.4/6].
-      else match behind.map (·.text) with
-        | ["300", "es"] => .ok (.es300, rest)
-        | ["100"] => .ok (.es100, rest)
-        | words => wrong s!"no version {" ".intercalate words}" place
+      -- The number is as `__VERSION__` has it [3.4/3 to 5, 13 to 16], and any other one is an error [3.4/6]. In all browsers it can be written in each way that an integer can (`DIFFERENCES.md`).
+      else
+        let words := behind.map (·.text)
+        match words.head?.bind integerConstant, words.tail with
+        | some (300, _), ["es"] => .ok (.es300, rest)
+        | some (100, _), [] => .ok (.es100, rest)
+        | _, _ => wrong s!"no version {" ".intercalate words}" place
   | _ => .ok (.es100, all)
 
 /-! ## All of it -/

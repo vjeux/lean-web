@@ -1,0 +1,9 @@
+# `#version` is read before lines are joined by the text (GLSL ES 3.00 §3.4), so its line ends with its newline whatever comes next. For the browsers
+# it goes on behind a line with only a backslash, and ends on the second line, where no such directive can be. So do we (`DIFFERENCES.md`).
+
+glsl {"ask":"compile","stage":"fragment","source":["#version/**/300 es\nvoid main(){}"]}
+
+standard, chromium, firefox, webkit:
+a shader
+text:
+an error

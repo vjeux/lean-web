@@ -1,0 +1,9 @@
+# What an implementation doesn't know of a pragma is passed over by the text (GLSL ES 3.00 §3.5). In the browsers `optimize` and `debug` are an error
+# with another word than `on` and `off`. So do we (`DIFFERENCES.md`).
+
+glsl {"ask":"compile","stage":"fragment","source":["#version 300 es\nprecision highp float;precision highp int;\n#pragma optimize(maybe)\n void main(){}"]}
+
+standard, chromium, firefox, webkit:
+an error
+text:
+a shader

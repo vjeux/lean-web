@@ -1,0 +1,9 @@
+# Nobody can write to what `?:` gives by the text (GLSL ES 3.00 §5.8). In the browsers it is the operand itself where the condition is constant. So do
+# we (`DIFFERENCES.md`).
+
+glsl {"ask":"compile","stage":"fragment","source":["#version 300 es\nprecision highp float;precision highp int;void main(){int a,b;(true?a:b)=1;}"]}
+
+standard, chromium, firefox, webkit:
+a shader
+text:
+an error

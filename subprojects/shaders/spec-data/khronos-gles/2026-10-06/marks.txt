@@ -1,0 +1,2282 @@
+# What makes true here what this text says, and what of it needs nothing: a unit, or a part of it by its place there (`5.3/2`), with its mark
+# (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
+GLSL_ES_3.00,_3.1/1 reader
+GLSL_ES_3.00,_3.1/2 Shaders.Glsl.compile
+GLSL_ES_3.00,_3.1/3 Shaders.Glsl.prepare
+GLSL_ES_3.00,_3.1/5 Shaders.Glsl.prepare
+GLSL_ES_3.00,_3.1/6 Shaders.Glsl.prepare, Shaders.Glsl.untilZero
+GLSL_ES_3.00,_3.1/8 Shaders.Glsl.prepare, Shaders.Glsl.together
+GLSL_ES_3.00,_3.1/9 Shaders.Glsl.prepare, Shaders.Glsl.together
+GLSL_ES_3.00,_3.1/11 Shaders.Glsl.nextLetter, Shaders.Glsl.prepare
+GLSL_ES_3.00,_3.1/13 Shaders.Glsl.lettersFrom, Shaders.Glsl.prepare
+GLSL_ES_3.00,_3.1/14 Shaders.Glsl.lettersFrom, Shaders.Glsl.prepare
+GLSL_ES_3.00,_3.1/16 Shaders.Glsl.lettersFrom, Shaders.Glsl.prepare
+GLSL_ES_3.00,_3.1/17 Shaders.Glsl.prepare
+GLSL_ES_3.00,_3.1/19 Shaders.Glsl.joinLines, Shaders.Glsl.prepare
+GLSL_ES_3.00,_3.1/20 Shaders.Glsl.joinLines, Shaders.Glsl.prepare
+GLSL_ES_3.00,_3.1/21 Shaders.Glsl.joinLines, Shaders.Glsl.prepare
+GLSL_ES_3.00,_3.1/22 Shaders.Glsl.pieces, Shaders.Glsl.prepare
+GLSL_ES_3.00,_3.1/24 Shaders.Glsl.pieces, Shaders.Glsl.prepare
+GLSL_ES_3.00,_3.1/25 Shaders.Glsl.PieceKind, Shaders.Glsl.prepare
+GLSL_ES_3.00,_3.1/26 Shaders.Glsl.Piece, Shaders.Glsl.prepare
+GLSL_ES_3.00,_3.1/28 Shaders.Glsl.prepare
+GLSL_ES_3.00,_3.1/29 Shaders.Glsl.prepare
+GLSL_ES_3.00,_3.1/31 Shaders.Glsl.prepare, Shaders.Glsl.run
+GLSL_ES_3.00,_3.1/33 Shaders.Glsl.prepare, Shaders.Glsl.wordOf
+GLSL_ES_3.00,_3.1/35 Shaders.Glsl.parse
+GLSL_ES_3.00,_3.1/37 Shaders.Glsl.compile
+GLSL_ES_3.00,_3.1/39 Shaders.Glsl.link
+GLSL_ES_3.00,_3.1/40 Shaders.Glsl.link
+GLSL_ES_3.00,_3.1/42 Shaders.Glsl.Shader
+GLSL_ES_3.00,_3.2/1 Shaders.Glsl.nextLetter
+GLSL_ES_3.00,_3.2/2 Shaders.Glsl.pieces
+GLSL_ES_3.00,_3.2/3 head
+GLSL_ES_3.00,_3.2/4 Shaders.Glsl.untilZero
+GLSL_ES_3.00,_3.2/5 Shaders.Glsl.joinLines
+GLSL_ES_3.00,_3.2/6 Shaders.Glsl.isSpace
+GLSL_ES_3.00,_3.2/7 Shaders.Glsl.signs
+GLSL_ES_3.00,_3.2/8 head
+GLSL_ES_3.00,_3.2/9 Shaders.Glsl.isNondigit
+GLSL_ES_3.00,_3.2/10 Shaders.Glsl.isDigit
+GLSL_ES_3.00,_3.2/11 Shaders.Glsl.wordOf
+GLSL_ES_3.00,_3.2/12 Shaders.Glsl.isNondigit
+GLSL_ES_3.00,_3.2/14 Shaders.Glsl.signs
+GLSL_ES_3.00,_3.2/15 Shaders.Glsl.signs
+GLSL_ES_3.00,_3.2/16 Shaders.Glsl.signs
+GLSL_ES_3.00,_3.2/17 Shaders.Glsl.run
+GLSL_ES_3.00,_3.2/18 Shaders.Glsl.lettersFrom
+GLSL_ES_3.00,_3.2/19 Shaders.Glsl.lettersFrom
+GLSL_ES_3.00,_3.2/20 head
+GLSL_ES_3.00,_3.2/21 Shaders.Glsl.lettersFrom
+GLSL_ES_3.00,_3.2/22 Shaders.Glsl.wordOf
+GLSL_ES_3.00,_3.2/23 Shaders.Glsl.signs
+GLSL_ES_3.00,_3.2/24 Shaders.Glsl.lettersFrom
+GLSL_ES_3.00,_3.2/25 Shaders.Glsl.pieces
+GLSL_ES_3.00,_3.3/1 Shaders.Glsl.prepare
+GLSL_ES_3.00,_3.3/2 Shaders.Glsl.together
+GLSL_ES_3.00,_3.3/3 Shaders.Glsl.lettersFrom
+GLSL_ES_3.00,_3.3/4 Shaders.Glsl.lettersFrom
+GLSL_ES_3.00,_3.3/5 Shaders.Glsl.together
+GLSL_ES_3.00,_3.3/6 Shaders.Glsl.Wrong
+GLSL_ES_3.00,_3.3/7 Shaders.Glsl.together
+GLSL_ES_3.00,_3.3/8 Shaders.Glsl.lettersFrom
+GLSL_ES_3.00,_3.3/9 Shaders.Glsl.joinLines
+GLSL_ES_3.00,_3.3/10 Shaders.Glsl.joinLines
+GLSL_ES_3.00,_3.3/11 Shaders.Glsl.joinLines
+GLSL_ES_3.00,_3.3/12 Shaders.Glsl.joinLines
+GLSL_ES_3.00,_3.4/1 Shaders.Glsl.versionOf
+GLSL_ES_3.00,_3.4/2 Shaders.Glsl.versionOf
+GLSL_ES_3.00,_3.4/3 Shaders.Glsl.versionOf
+GLSL_ES_3.00,_3.4/4 Shaders.Glsl.versionOf
+GLSL_ES_3.00,_3.4/5 Shaders.Glsl.versionOf
+GLSL_ES_3.00,_3.4/6 Shaders.Glsl.versionOf
+GLSL_ES_3.00,_3.4/7 Shaders.Glsl.versionOf
+GLSL_ES_3.00,_3.4/8 Shaders.Glsl.link
+GLSL_ES_3.00,_3.4/9 Shaders.Glsl.versionOf
+GLSL_ES_3.00,_3.4/10 Shaders.Glsl.versionOf
+GLSL_ES_3.00,_3.4/11 Shaders.Glsl.directive, Shaders.Glsl.versionOf
+GLSL_ES_3.00,_3.4/12 Shaders.Glsl.versionOf
+GLSL_ES_3.00,_3.4/13 Shaders.Glsl.versionOf
+GLSL_ES_3.00,_3.4/14 Shaders.Glsl.versionOf
+GLSL_ES_3.00,_3.4/15 Shaders.Glsl.versionOf
+GLSL_ES_3.00,_3.4/16 Shaders.Glsl.versionOf
+GLSL_ES_3.00,_3.5/1 Shaders.Glsl.prepare
+GLSL_ES_3.00,_3.5/2 Shaders.Glsl.directive
+GLSL_ES_3.00,_3.5/3 Shaders.Glsl.directive
+GLSL_ES_3.00,_3.5/4 Shaders.Glsl.directive
+GLSL_ES_3.00,_3.5/5 Shaders.Glsl.directive
+GLSL_ES_3.00,_3.5/6 Shaders.Glsl.directive
+GLSL_ES_3.00,_3.5/7 Shaders.Glsl.directive
+GLSL_ES_3.00,_3.5/8 Shaders.Glsl.directive
+GLSL_ES_3.00,_3.5/9 Shaders.Glsl.directive, Shaders.Glsl.withoutDefined
+GLSL_ES_3.00,_3.5/10 Shaders.Glsl.directive
+GLSL_ES_3.00,_3.5/11 Shaders.Glsl.run
+GLSL_ES_3.00,_3.5/12 Shaders.Glsl.run
+GLSL_ES_3.00,_3.5/13 Shaders.Glsl.run
+GLSL_ES_3.00,_3.5/14 Shaders.Glsl.run
+GLSL_ES_3.00,_3.5/15 Shaders.Glsl.directive
+GLSL_ES_3.00,_3.5/16 Shaders.Glsl.directive
+GLSL_ES_3.00,_3.5/17 Shaders.Glsl.define
+GLSL_ES_3.00,_3.5/18 Shaders.Glsl.Setting.predefined
+GLSL_ES_3.00,_3.5/19 Shaders.Glsl.Setting.predefined
+GLSL_ES_3.00,_3.5/20 Shaders.Glsl.Setting.predefined, Shaders.Glsl.expand
+GLSL_ES_3.00,_3.5/21 Shaders.Glsl.Setting.predefined, Shaders.Glsl.expand
+GLSL_ES_3.00,_3.5/22 Shaders.Glsl.Setting.predefined, Shaders.Glsl.expand
+GLSL_ES_3.00,_3.5/23 Shaders.Glsl.Setting.predefined, Shaders.Glsl.expand
+GLSL_ES_3.00,_3.5/24 Shaders.Glsl.Setting.predefined, Shaders.Glsl.expand
+GLSL_ES_3.00,_3.5/25 reader
+GLSL_ES_3.00,_3.5/26 Shaders.Glsl.checkName
+GLSL_ES_3.00,_3.5/27 Shaders.Glsl.checkName
+GLSL_ES_3.00,_3.5/28 Shaders.Glsl.checkName
+GLSL_ES_3.00,_3.5/29 Shaders.Glsl.checkName
+GLSL_ES_3.00,_3.5/30 Shaders.Glsl.checkName, Shaders.Glsl.mostLetters
+GLSL_ES_3.00,_3.5/31 Shaders.Glsl.checkName
+GLSL_ES_3.00,_3.5/32 Shaders.Glsl.directive
+GLSL_ES_3.00,_3.5/33 Shaders.Glsl.Condition
+GLSL_ES_3.00,_3.5/34 Shaders.Glsl.Condition.number
+GLSL_ES_3.00,_3.5/35 Shaders.Glsl.Condition.number
+GLSL_ES_3.00,_3.5/36 Shaders.Glsl.readCondition
+GLSL_ES_3.00,_3.5/37 Shaders.Glsl.readCondition
+GLSL_ES_3.00,_3.5/38 Shaders.Glsl.Condition, Shaders.Glsl.readCondition
+GLSL_ES_3.00,_3.5/39 head
+GLSL_ES_3.00,_3.5/40 Shaders.Glsl.levels
+GLSL_ES_3.00,_3.5/41 Shaders.Glsl.levels
+GLSL_ES_3.00,_3.5/42 Shaders.Glsl.levels
+GLSL_ES_3.00,_3.5/43 Shaders.Glsl.levels
+GLSL_ES_3.00,_3.5/44 Shaders.Glsl.levels
+GLSL_ES_3.00,_3.5/45 Shaders.Glsl.levels
+GLSL_ES_3.00,_3.5/46 Shaders.Glsl.levels
+GLSL_ES_3.00,_3.5/47 Shaders.Glsl.levels
+GLSL_ES_3.00,_3.5/48 Shaders.Glsl.levels
+GLSL_ES_3.00,_3.5/49 Shaders.Glsl.levels
+GLSL_ES_3.00,_3.5/50 Shaders.Glsl.levels
+GLSL_ES_3.00,_3.5/51 Shaders.Glsl.levels
+GLSL_ES_3.00,_3.5/52 Shaders.Glsl.levels
+GLSL_ES_3.00,_3.5/53 Shaders.Glsl.levels
+GLSL_ES_3.00,_3.5/54 Shaders.Glsl.withoutDefined
+GLSL_ES_3.00,_3.5/55 Shaders.Glsl.withoutDefined
+GLSL_ES_3.00,_3.5/56 Shaders.Glsl.expand
+GLSL_ES_3.00,_3.5/57 Shaders.Glsl.Condition.value
+GLSL_ES_3.00,_3.5/58 Shaders.Glsl.Condition.value
+GLSL_ES_3.00,_3.5/59 Shaders.Glsl.Condition.value
+GLSL_ES_3.00,_3.5/60 Shaders.Glsl.Condition.value
+GLSL_ES_3.00,_3.5/61 Shaders.Glsl.Condition.value
+GLSL_ES_3.00,_3.5/62 Shaders.Glsl.Condition.value
+GLSL_ES_3.00,_3.5/63 Shaders.Glsl.Condition.number, Shaders.Glsl.Condition.value
+GLSL_ES_3.00,_3.5/64 Shaders.Glsl.directive
+GLSL_ES_3.00,_3.5/65 Shaders.Glsl.directive
+GLSL_ES_3.00,_3.5/66 Shaders.Glsl.directive
+GLSL_ES_3.00,_3.5/67 Shaders.Glsl.directive
+GLSL_ES_3.00,_3.5/68 Shaders.Glsl.directive
+GLSL_ES_3.00,_3.5/69 Shaders.Glsl.directive
+GLSL_ES_3.00,_3.5/70 head
+GLSL_ES_3.00,_3.5/71 Shaders.Glsl.directive
+GLSL_ES_3.00,_3.5/72 Shaders.Glsl.directive
+GLSL_ES_3.00,_3.5/73 Shaders.Glsl.directive
+GLSL_ES_3.00,_3.5/74 Shaders.Glsl.directive
+GLSL_ES_3.00,_3.5/75 Shaders.Glsl.directive
+GLSL_ES_3.00,_3.5/76 Shaders.Glsl.directive
+GLSL_ES_3.00,_3.5/77 Shaders.Glsl.directive
+GLSL_ES_3.00,_3.5/78 Shaders.Glsl.directive
+GLSL_ES_3.00,_3.5/79 Shaders.Glsl.directive
+GLSL_ES_3.00,_3.5/80 Shaders.Glsl.directive
+GLSL_ES_3.00,_3.5/81 Shaders.Glsl.directive
+GLSL_ES_3.00,_3.5/82 Shaders.Glsl.directive
+GLSL_ES_3.00,_3.5/83 Shaders.Glsl.directive
+GLSL_ES_3.00,_3.5/84 Shaders.Glsl.compile
+GLSL_ES_3.00,_3.5/85 reader
+GLSL_ES_3.00,_3.5/86 Shaders.Glsl.extension
+GLSL_ES_3.00,_3.5/87 Shaders.Glsl.extension
+GLSL_ES_3.00,_3.5/88 Shaders.Glsl.extension
+GLSL_ES_3.00,_3.5/89 Shaders.Glsl.extension
+GLSL_ES_3.00,_3.5/90 Shaders.Glsl.extension
+GLSL_ES_3.00,_3.5/91 Shaders.Glsl.Behavior, Shaders.Glsl.extension
+GLSL_ES_3.00,_3.5/92 Shaders.Glsl.Behavior, Shaders.Glsl.extension
+GLSL_ES_3.00,_3.5/93 Shaders.Glsl.extension
+GLSL_ES_3.00,_3.5/94 Shaders.Glsl.extension
+GLSL_ES_3.00,_3.5/95 Shaders.Glsl.extension
+GLSL_ES_3.00,_3.5/96 Shaders.Glsl.extension
+GLSL_ES_3.00,_3.5/97 Shaders.Glsl.extension
+GLSL_ES_3.00,_3.5/98 Shaders.Glsl.Behavior
+GLSL_ES_3.00,_3.5/99 Shaders.Glsl.Behavior
+GLSL_ES_3.00,_3.5/100 Shaders.Glsl.extension
+GLSL_ES_3.00,_3.5/101 Shaders.Glsl.extension
+GLSL_ES_3.00,_3.5/102 Shaders.Glsl.extension
+GLSL_ES_3.00,_3.5/103 Shaders.Glsl.extension
+GLSL_ES_3.00,_3.5/104 Shaders.Glsl.extension
+GLSL_ES_3.00,_3.5/105 Shaders.Glsl.Behavior
+GLSL_ES_3.00,_3.5/106 Shaders.Glsl.extension
+GLSL_ES_3.00,_3.5/107 Shaders.Glsl.extension
+GLSL_ES_3.00,_3.5/108 Shaders.Glsl.Setting
+GLSL_ES_3.00,_3.5/109 Shaders.Glsl.Setting
+GLSL_ES_3.00,_3.5/110 Shaders.Glsl.Setting
+GLSL_ES_3.00,_3.5/111 Shaders.Glsl.Behavior
+GLSL_ES_3.00,_3.5/112 Shaders.Glsl.directive, Shaders.Glsl.extension
+GLSL_ES_3.00,_3.5/113 Shaders.Glsl.Behavior
+GLSL_ES_3.00,_3.5/114 Shaders.Glsl.extension
+GLSL_ES_3.00,_3.5/115 Shaders.Glsl.Setting.isDefined
+GLSL_ES_3.00,_3.5/116 Shaders.Glsl.Setting.isDefined
+GLSL_ES_3.00,_3.5/117 reader
+GLSL_ES_3.00,_3.5/118 reader
+GLSL_ES_3.00,_3.5/119 Shaders.Glsl.directive
+GLSL_ES_3.00,_3.5/120 Shaders.Glsl.directive
+GLSL_ES_3.00,_3.5/121 Shaders.Glsl.directive
+GLSL_ES_3.00,_3.5/122 Shaders.Glsl.Setting.placeOf, Shaders.Glsl.directive
+GLSL_ES_3.00,_3.5/123 Shaders.Glsl.Setting.placeOf
+GLSL_ES_3.00,_3.5/124 Shaders.Glsl.argumentsOf
+GLSL_ES_3.00,_3.7/1 Shaders.Glsl.Word
+GLSL_ES_3.00,_3.7/2 head
+GLSL_ES_3.00,_3.7/3 Shaders.Glsl.Word
+GLSL_ES_3.00,_3.8/1 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/2 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/3 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/4 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/5 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/6 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/7 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/8 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/9 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/10 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/11 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/12 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/13 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/14 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/15 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/16 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/17 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/18 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/19 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/20 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/21 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/22 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/23 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/24 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/25 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/26 head
+GLSL_ES_3.00,_3.8/27 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/28 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/29 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/30 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/31 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/32 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/33 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/34 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/35 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/36 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/37 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/38 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/39 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/40 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/41 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/42 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/43 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/44 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/45 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/46 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/47 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/48 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/49 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/50 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/51 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/52 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/53 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/54 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/55 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/56 Shaders.Glsl.Version.keywords
+GLSL_ES_3.00,_3.8/57 Shaders.Glsl.wordOf
+GLSL_ES_3.00,_3.8/58 Shaders.Glsl.wordOf
+GLSL_ES_3.00,_3.9/1 reader
+GLSL_ES_3.00,_3.9/2 Shaders.Glsl.pieces
+GLSL_ES_3.00,_3.9/3 Shaders.Glsl.pieces
+GLSL_ES_3.00,_3.9/4 head
+GLSL_ES_3.00,_3.9/5 Shaders.Glsl.isNondigit
+GLSL_ES_3.00,_3.9/6 head
+GLSL_ES_3.00,_3.9/7 Shaders.Glsl.isDigit
+GLSL_ES_3.00,_3.9/8 Shaders.Glsl.isReserved
+GLSL_ES_3.00,_3.9/9 Shaders.Glsl.declare
+GLSL_ES_3.00,_3.9/10 Shaders.Glsl.mostLetters
+GLSL_ES_3.00,_3.9/11 Shaders.Glsl.wordOf
+GLSL_ES_3.00,_3.10/1 reader
+GLSL_ES_3.00,_3.10.1/1 Shaders.Glsl.Shader, Shaders.Glsl.Shader.uses, Shaders.Glsl.use
+GLSL_ES_3.00,_3.10.2/4 head
+GLSL_ES_3.00,_3.10.2/5 reader
+GLSL_ES_3.00,_3.10.3/1 reader
+GLSL_ES_3.00,_3.10.3/2 reader
+GLSL_ES_3.00,_3.10.3/3 reader
+GLSL_ES_3.00,_3.10.3/4 reader
+GLSL_ES_3.00,_3.10.3/5 reader
+GLSL_ES_3.00,_3.10.3/6 reader
+GLSL_ES_3.00,_3.10.3/7 reader
+GLSL_ES_3.00,_4/1 Shaders.Glsl.expr
+GLSL_ES_3.00,_4/2 Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_4/3 Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_4/4 Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_4/5 Shaders.Glsl.Declaration
+GLSL_ES_3.00,_4/6 Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_4/7 reader
+GLSL_ES_3.00,_4/8 Shaders.Glsl.structureOf
+GLSL_ES_3.00,_4/9 Shaders.Glsl.variableType
+GLSL_ES_3.00,_4/10 Shaders.Glsl.variableType
+GLSL_ES_3.00,_4.1/1 head
+GLSL_ES_3.00,_4.1/2 head
+GLSL_ES_3.00,_4.1/3 head
+GLSL_ES_3.00,_4.1/4 Shaders.Glsl.Ty.void
+GLSL_ES_3.00,_4.1/5 Shaders.Glsl.Basic
+GLSL_ES_3.00,_4.1/6 Shaders.Glsl.Basic
+GLSL_ES_3.00,_4.1/7 Shaders.Glsl.Basic
+GLSL_ES_3.00,_4.1/8 Shaders.Glsl.Basic
+GLSL_ES_3.00,_4.1/9 Shaders.Glsl.Ty.ofToken
+GLSL_ES_3.00,_4.1/10 Shaders.Glsl.Ty.ofToken
+GLSL_ES_3.00,_4.1/11 Shaders.Glsl.Ty.ofToken
+GLSL_ES_3.00,_4.1/12 Shaders.Glsl.Ty.ofToken
+GLSL_ES_3.00,_4.1/13 Shaders.Glsl.Ty.ofToken
+GLSL_ES_3.00,_4.1/14 Shaders.Glsl.Ty.ofToken
+GLSL_ES_3.00,_4.1/15 Shaders.Glsl.Ty.ofToken
+GLSL_ES_3.00,_4.1/16 Shaders.Glsl.Ty.ofToken
+GLSL_ES_3.00,_4.1/17 Shaders.Glsl.Ty.ofToken
+GLSL_ES_3.00,_4.1/18 Shaders.Glsl.Ty.ofToken
+GLSL_ES_3.00,_4.1/19 Shaders.Glsl.Ty.ofToken
+GLSL_ES_3.00,_4.1/20 head
+GLSL_ES_3.00,_4.1/21 Shaders.Glsl.Ty.ofToken
+GLSL_ES_3.00,_4.1/22 Shaders.Glsl.Ty.ofToken
+GLSL_ES_3.00,_4.1/23 Shaders.Glsl.Ty.ofToken
+GLSL_ES_3.00,_4.1/24 Shaders.Glsl.Ty.ofToken
+GLSL_ES_3.00,_4.1/25 Shaders.Glsl.Ty.ofToken
+GLSL_ES_3.00,_4.1/26 Shaders.Glsl.Ty.ofToken
+GLSL_ES_3.00,_4.1/27 Shaders.Glsl.Ty.ofToken
+GLSL_ES_3.00,_4.1/28 Shaders.Glsl.Ty.ofToken
+GLSL_ES_3.00,_4.1/29 Shaders.Glsl.Ty.ofToken
+GLSL_ES_3.00,_4.1/30 Shaders.Glsl.Ty.ofToken
+GLSL_ES_3.00,_4.1/31 Shaders.Glsl.Ty.ofToken
+GLSL_ES_3.00,_4.1/32 Shaders.Glsl.Ty.ofToken
+GLSL_ES_3.00,_4.1/33 Shaders.Glsl.Ty.ofToken
+GLSL_ES_3.00,_4.1/34 head
+GLSL_ES_3.00,_4.1/35 head
+GLSL_ES_3.00,_4.1/36 Shaders.Glsl.Shape
+GLSL_ES_3.00,_4.1/37 Shaders.Glsl.Shape
+GLSL_ES_3.00,_4.1/38 Shaders.Glsl.Shape
+GLSL_ES_3.00,_4.1/39 Shaders.Glsl.Shape
+GLSL_ES_3.00,_4.1/40 Shaders.Glsl.Shape
+GLSL_ES_3.00,_4.1/41 Shaders.Glsl.Shape
+GLSL_ES_3.00,_4.1/42 Shaders.Glsl.Shape
+GLSL_ES_3.00,_4.1/43 Shaders.Glsl.Shape
+GLSL_ES_3.00,_4.1/44 Shaders.Glsl.Shape
+GLSL_ES_3.00,_4.1/45 Shaders.Glsl.Shape
+GLSL_ES_3.00,_4.1/46 Shaders.Glsl.Shape
+GLSL_ES_3.00,_4.1/47 Shaders.Glsl.Shape
+GLSL_ES_3.00,_4.1/48 Shaders.Glsl.Shape
+GLSL_ES_3.00,_4.1/49 Shaders.Glsl.Shape
+GLSL_ES_3.00,_4.1/50 Shaders.Glsl.Shape
+GLSL_ES_3.00,_4.1/51 Shaders.Glsl.Shape
+GLSL_ES_3.00,_4.1/52 Shaders.Glsl.Shape
+GLSL_ES_3.00,_4.1/53 Shaders.Glsl.Shape
+GLSL_ES_3.00,_4.1/54 Shaders.Glsl.Shape
+GLSL_ES_3.00,_4.1/55 Shaders.Glsl.Ty
+GLSL_ES_3.00,_4.1/56 Shaders.Glsl.Ty
+GLSL_ES_3.00,_4.1.1/1 Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_4.1.1/2 Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_4.1.1/3 Shaders.Glsl.functionOf, Shaders.Glsl.variableType
+GLSL_ES_3.00,_4.1.2/1 reader
+GLSL_ES_3.00,_4.1.2/2 reader
+GLSL_ES_3.00,_4.1.2/3 Shaders.Glsl.Basic
+GLSL_ES_3.00,_4.1.2/4 Shaders.Glsl.Reader.expr
+GLSL_ES_3.00,_4.1.2/5 reader
+GLSL_ES_3.00,_4.1.2/6 reader
+GLSL_ES_3.00,_4.1.2/7 Shaders.Glsl.variableType
+GLSL_ES_3.00,_4.1.2/8 Shaders.Glsl.conditionOf
+GLSL_ES_3.00,_4.1.3/1 Shaders.Glsl.Basic
+GLSL_ES_3.00,_4.1.3/2 reader
+GLSL_ES_3.00,_4.1.3/3 Shaders.Glsl.integer
+GLSL_ES_3.00,_4.1.3/4 Shaders.Glsl.integer
+GLSL_ES_3.00,_4.1.3/5 Shaders.Glsl.integer
+GLSL_ES_3.00,_4.1.3/6 Shaders.Glsl.integer
+GLSL_ES_3.00,_4.1.3/7 reader
+GLSL_ES_3.00,_4.1.3/8 Shaders.Glsl.integerOperator, Shaders.Glsl.operate
+GLSL_ES_3.00,_4.1.3/9 reader
+GLSL_ES_3.00,_4.1.3/10 reader
+GLSL_ES_3.00,_4.1.3/11 Shaders.Glsl.integerConstant
+GLSL_ES_3.00,_4.1.3/12 Shaders.Glsl.integerConstant
+GLSL_ES_3.00,_4.1.3/13 Shaders.Glsl.integerConstant
+GLSL_ES_3.00,_4.1.3/14 Shaders.Glsl.integerConstant
+GLSL_ES_3.00,_4.1.3/15 Shaders.Glsl.integerConstant
+GLSL_ES_3.00,_4.1.3/16 Shaders.Glsl.integerConstant
+GLSL_ES_3.00,_4.1.3/17 Shaders.Glsl.integerConstant
+GLSL_ES_3.00,_4.1.3/18 Shaders.Glsl.integerConstant
+GLSL_ES_3.00,_4.1.3/19 Shaders.Glsl.integerConstant
+GLSL_ES_3.00,_4.1.3/20 Shaders.Glsl.integerConstant
+GLSL_ES_3.00,_4.1.3/21 Shaders.Glsl.integerConstant
+GLSL_ES_3.00,_4.1.3/22 Shaders.Glsl.integerConstant
+GLSL_ES_3.00,_4.1.3/23 Shaders.Glsl.integerConstant
+GLSL_ES_3.00,_4.1.3/24 Shaders.Glsl.integerConstant
+GLSL_ES_3.00,_4.1.3/25 Shaders.Glsl.integerConstant
+GLSL_ES_3.00,_4.1.3/26 Shaders.Glsl.integerConstant
+GLSL_ES_3.00,_4.1.3/27 Shaders.Glsl.integerConstant
+GLSL_ES_3.00,_4.1.3/28 Shaders.Glsl.integerConstant
+GLSL_ES_3.00,_4.1.3/29 Shaders.Glsl.expr, Shaders.Glsl.integerConstant, Shaders.Glsl.literalInteger
+GLSL_ES_3.00,_4.1.3/30 Shaders.Glsl.integerConstant
+GLSL_ES_3.00,_4.1.3/31 Shaders.Glsl.integerConstant
+GLSL_ES_3.00,_4.1.3/32 Shaders.Glsl.wordOf
+GLSL_ES_3.00,_4.1.3/33 head
+GLSL_ES_3.00,_4.1.3/35 Shaders.Glsl.integer
+GLSL_ES_3.00,_4.1.3/37 Shaders.Glsl.literalInteger
+GLSL_ES_3.00,_4.1.3/38 head
+GLSL_ES_3.00,_4.1.3/39 Shaders.Glsl.literalInteger
+GLSL_ES_3.00,_4.1.3/40 Shaders.Glsl.literalInteger
+GLSL_ES_3.00,_4.1.3/41 Shaders.Glsl.literalInteger
+GLSL_ES_3.00,_4.1.3/42 Shaders.Glsl.literalInteger
+GLSL_ES_3.00,_4.1.3/43 Shaders.Glsl.literalInteger
+GLSL_ES_3.00,_4.1.3/44 Shaders.Glsl.literalInteger
+GLSL_ES_3.00,_4.1.3/45 Shaders.Glsl.literalInteger
+GLSL_ES_3.00,_4.1.3/46 Shaders.Glsl.literalInteger
+GLSL_ES_3.00,_4.1.3/47 Shaders.Glsl.literalInteger
+GLSL_ES_3.00,_4.1.3/48 Shaders.Glsl.literalInteger
+GLSL_ES_3.00,_4.1.3/49 Shaders.Glsl.literalInteger
+GLSL_ES_3.00,_4.1.3/50 Shaders.Glsl.literalInteger
+GLSL_ES_3.00,_4.1.3/51 Shaders.Glsl.wordOf
+GLSL_ES_3.00,_4.1.3/52 Shaders.Glsl.wordOf
+GLSL_ES_3.00,_4.1.3/53 Shaders.Glsl.literalInteger
+GLSL_ES_3.00,_4.1.3/54 Shaders.Glsl.literalInteger
+GLSL_ES_3.00,_4.1.3/55 Shaders.Glsl.wordOf
+GLSL_ES_3.00,_4.1.3/56 Shaders.Glsl.expr
+GLSL_ES_3.00,_4.1.3/57 Shaders.Glsl.expr
+GLSL_ES_3.00,_4.1.4/1 reader
+GLSL_ES_3.00,_4.1.4/2 reader
+GLSL_ES_3.00,_4.1.4/3 reader
+GLSL_ES_3.00,_4.1.4/5 Shaders.Glsl.Precision.format
+GLSL_ES_3.00,_4.1.4/6 Shaders.Glsl.highpOperation
+GLSL_ES_3.00,_4.1.4/7 reader
+GLSL_ES_3.00,_4.1.4/8 Shaders.Glsl.floatConstant
+GLSL_ES_3.00,_4.1.4/9 Shaders.Glsl.floatConstant
+GLSL_ES_3.00,_4.1.4/10 Shaders.Glsl.floatConstant
+GLSL_ES_3.00,_4.1.4/11 Shaders.Glsl.floatConstant
+GLSL_ES_3.00,_4.1.4/12 Shaders.Glsl.floatConstant
+GLSL_ES_3.00,_4.1.4/13 Shaders.Glsl.floatConstant
+GLSL_ES_3.00,_4.1.4/14 Shaders.Glsl.floatConstant
+GLSL_ES_3.00,_4.1.4/15 Shaders.Glsl.floatConstant
+GLSL_ES_3.00,_4.1.4/16 Shaders.Glsl.floatConstant
+GLSL_ES_3.00,_4.1.4/17 Shaders.Glsl.floatConstant
+GLSL_ES_3.00,_4.1.4/18 Shaders.Glsl.floatConstant
+GLSL_ES_3.00,_4.1.4/19 Shaders.Glsl.floatConstant
+GLSL_ES_3.00,_4.1.4/20 Shaders.Glsl.floatConstant
+GLSL_ES_3.00,_4.1.4/21 Shaders.Glsl.floatConstant
+GLSL_ES_3.00,_4.1.4/22 Shaders.Glsl.floatConstant
+GLSL_ES_3.00,_4.1.4/23 Shaders.Glsl.floatConstant
+GLSL_ES_3.00,_4.1.4/24 Shaders.Glsl.infinite, Shaders.Glsl.literalFloat
+GLSL_ES_3.00,_4.1.4/25 Shaders.Glsl.literalFloat
+GLSL_ES_3.00,_4.1.4/26 Shaders.Glsl.literalFloat
+GLSL_ES_3.00,_4.1.5/1 Shaders.Glsl.Ty
+GLSL_ES_3.00,_4.1.5/2 reader
+GLSL_ES_3.00,_4.1.5/3 reader
+GLSL_ES_3.00,_4.1.5/4 reader
+GLSL_ES_3.00,_4.1.5/5 reader
+GLSL_ES_3.00,_4.1.5/6 reader
+GLSL_ES_3.00,_4.1.6/1 Shaders.Glsl.Ty
+GLSL_ES_3.00,_4.1.6/2 Shaders.Glsl.Ty.void
+GLSL_ES_3.00,_4.1.6/3 reader
+GLSL_ES_3.00,_4.1.6/4 reader
+GLSL_ES_3.00,_4.1.6/5 Shaders.Glsl.construct
+GLSL_ES_3.00,_4.1.6/6 Shaders.Glsl.Ty.ofToken
+GLSL_ES_3.00,_4.1.6/7 Shaders.Glsl.Ty.ofToken
+GLSL_ES_3.00,_4.1.6/8 Shaders.Glsl.Ty.ofToken
+GLSL_ES_3.00,_4.1.7/1 Shaders.Glsl.Ty.isOpaque
+GLSL_ES_3.00,_4.1.7/2 Shaders.Glsl.Env.hasOpaque
+GLSL_ES_3.00,_4.1.7/3 Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.1.7/4 Shaders.Glsl.binaryType, Shaders.Glsl.expr
+GLSL_ES_3.00,_4.1.7/5 Shaders.Glsl.Term.isPlace, Shaders.Glsl.parameterOf
+GLSL_ES_3.00,_4.1.7/6 Shaders.Glsl.parameterOf
+GLSL_ES_3.00,_4.1.7/7 Shaders.Glsl.parameterOf
+GLSL_ES_3.00,_4.1.7/8 Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.1.7.1/1 Shaders.Glsl.Ty.isOpaque
+GLSL_ES_3.00,_4.1.7.1/2 reader
+GLSL_ES_3.00,_4.1.7.1/3 Shaders.Glsl.expr
+GLSL_ES_3.00,_4.1.7.1/4 Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.1.7.1/5 Shaders.Glsl.expr
+GLSL_ES_3.00,_4.1.7.1/6 reader
+GLSL_ES_3.00,_4.1.8/1 Shaders.Glsl.structureOf
+GLSL_ES_3.00,_4.1.8/2 reader
+GLSL_ES_3.00,_4.1.8/3 reader
+GLSL_ES_3.00,_4.1.8/4 reader
+GLSL_ES_3.00,_4.1.8/5 reader
+GLSL_ES_3.00,_4.1.8/6 reader
+GLSL_ES_3.00,_4.1.8/7 reader
+GLSL_ES_3.00,_4.1.8/8 reader
+GLSL_ES_3.00,_4.1.8/9 Shaders.Glsl.structureOf
+GLSL_ES_3.00,_4.1.8/10 Shaders.Glsl.structureOf
+GLSL_ES_3.00,_4.1.8/11 Shaders.Glsl.structureOf
+GLSL_ES_3.00,_4.1.8/12 Shaders.Glsl.structureOf
+GLSL_ES_3.00,_4.1.8/13 Shaders.Glsl.structureOf
+GLSL_ES_3.00,_4.1.8/14 Shaders.Glsl.driver, Shaders.Glsl.structureOf
+GLSL_ES_3.00,_4.1.8/15 Shaders.Glsl.declare
+GLSL_ES_3.00,_4.1.8/16 Shaders.Glsl.driver
+GLSL_ES_3.00,_4.1.8/17 Shaders.Glsl.declaration
+GLSL_ES_3.00,_4.1.8/18 Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_4.1.8/19 Shaders.Glsl.structureOf
+GLSL_ES_3.00,_4.1.8/20 Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_4.1.8/21 Shaders.Glsl.membersOf
+GLSL_ES_3.00,_4.1.8/22 Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_4.1.8/23 Shaders.Glsl.membersOf
+GLSL_ES_3.00,_4.1.8/24 Shaders.Glsl.membersOf
+GLSL_ES_3.00,_4.1.8/25 Shaders.Glsl.membersOf
+GLSL_ES_3.00,_4.1.8/26 Shaders.Glsl.membersOf
+GLSL_ES_3.00,_4.1.8/27 Shaders.Glsl.membersOf
+GLSL_ES_3.00,_4.1.8/28 reader
+GLSL_ES_3.00,_4.1.8/29 reader
+GLSL_ES_3.00,_4.1.8/30 reader
+GLSL_ES_3.00,_4.1.8/31 Shaders.Glsl.Structures.within, Shaders.Glsl.Term.isPlace, Shaders.Glsl.globalOf, Shaders.Glsl.parameterOf
+GLSL_ES_3.00,_4.1.8/32 Shaders.Glsl.Structures.within, Shaders.Glsl.Term.isPlace, Shaders.Glsl.globalOf, Shaders.Glsl.parameterOf
+GLSL_ES_3.00,_4.1.9/1 Shaders.Glsl.arrayOf
+GLSL_ES_3.00,_4.1.9/2 Shaders.Glsl.sizeOf
+GLSL_ES_3.00,_4.1.9/3 Shaders.Glsl.sizeOf
+GLSL_ES_3.00,_4.1.9/4 Shaders.Glsl.expr
+GLSL_ES_3.00,_4.1.9/5 Shaders.Glsl.expr
+GLSL_ES_3.00,_4.1.9/6 Shaders.Glsl.parameterOf
+GLSL_ES_3.00,_4.1.9/7 Shaders.Glsl.Pointer.read
+GLSL_ES_3.00,_4.1.9/8 Shaders.Glsl.arrayOf
+GLSL_ES_3.00,_4.1.9/9 Shaders.Glsl.arrayOf
+GLSL_ES_3.00,_4.1.9/10 reader
+GLSL_ES_3.00,_4.1.9/11 reader
+GLSL_ES_3.00,_4.1.9/12 reader
+GLSL_ES_3.00,_4.1.9/13 Shaders.Glsl.typeOf
+GLSL_ES_3.00,_4.1.9/14 Shaders.Glsl.typeOf
+GLSL_ES_3.00,_4.1.9/15 Shaders.Glsl.typeOf
+GLSL_ES_3.00,_4.1.9/16 Shaders.Glsl.typeOf
+GLSL_ES_3.00,_4.1.9/17 Shaders.Glsl.typeOf
+GLSL_ES_3.00,_4.1.9/18 Shaders.Glsl.typeOf
+GLSL_ES_3.00,_4.1.9/19 Shaders.Glsl.typeOf
+GLSL_ES_3.00,_4.1.9/20 Shaders.Glsl.typeOf
+GLSL_ES_3.00,_4.1.9/21 Shaders.Glsl.typeOf
+GLSL_ES_3.00,_4.1.9/22 Shaders.Glsl.typeOf
+GLSL_ES_3.00,_4.1.9/23 Shaders.Glsl.variableType
+GLSL_ES_3.00,_4.1.9/24 Shaders.Glsl.variableType
+GLSL_ES_3.00,_4.1.9/25 Shaders.Glsl.variableType
+GLSL_ES_3.00,_4.1.9/26 Shaders.Glsl.variableType
+GLSL_ES_3.00,_4.1.9/27 Shaders.Glsl.arrayOf
+GLSL_ES_3.00,_4.1.9/28 Shaders.Glsl.arrayOf
+GLSL_ES_3.00,_4.1.9/29 reader
+GLSL_ES_3.00,_4.1.9/30 reader
+GLSL_ES_3.00,_4.1.9/31 Shaders.Glsl.variableType
+GLSL_ES_3.00,_4.1.9/32 Shaders.Glsl.Ty
+GLSL_ES_3.00,_4.1.9/33 Shaders.Glsl.expr
+GLSL_ES_3.00,_4.1.9/34 Shaders.Glsl.expr
+GLSL_ES_3.00,_4.1.9/35 Shaders.Glsl.expr
+GLSL_ES_3.00,_4.1.9/36 Shaders.Glsl.expr
+GLSL_ES_3.00,_4.1.10/1 head
+GLSL_ES_3.00,_4.1.10/2 Shaders.Glsl.Ty.isIntegral
+GLSL_ES_3.00,_4.1.10/3 Shaders.Glsl.Ty.isIntegral
+GLSL_ES_3.00,_4.1.10/4 head
+GLSL_ES_3.00,_4.1.10/5 Shaders.Glsl.Ty.isIntegral
+GLSL_ES_3.00,_4.1.10/6 Shaders.Glsl.Ty.isIntegral
+GLSL_ES_3.00,_4.1.10/7 Shaders.Glsl.Ty.isIntegral
+GLSL_ES_3.00,_4.1.10/8 head
+GLSL_ES_3.00,_4.1.10/9 Shaders.Glsl.Ty.isScalarIntegral
+GLSL_ES_3.00,_4.1.10/10 Shaders.Glsl.Ty.isScalarIntegral
+GLSL_ES_3.00,_4.1.10/11 head
+GLSL_ES_3.00,_4.1.10/12 Shaders.Glsl.Ty.isIntegral
+GLSL_ES_3.00,_4.1.10/13 Shaders.Glsl.Ty.isIntegral
+GLSL_ES_3.00,_4.1.10/14 Shaders.Glsl.Ty.isIntegral
+GLSL_ES_3.00,_4.1.10/15 head
+GLSL_ES_3.00,_4.1.10/16 Shaders.Glsl.Ty.isFloating
+GLSL_ES_3.00,_4.1.10/17 Shaders.Glsl.Ty.isFloating
+GLSL_ES_3.00,_4.1.10/18 head
+GLSL_ES_3.00,_4.1.10/19 Shaders.Glsl.Ty.isFloating
+GLSL_ES_3.00,_4.1.10/20 Shaders.Glsl.Ty.isFloating
+GLSL_ES_3.00,_4.1.10/21 Shaders.Glsl.Ty.isFloating
+GLSL_ES_3.00,_4.1.10/22 Shaders.Glsl.Ty.isFloating
+GLSL_ES_3.00,_4.1.10/23 Shaders.Glsl.Ty.isFloating
+GLSL_ES_3.00,_4.1.10/24 Shaders.Glsl.Ty.isFloating
+GLSL_ES_3.00,_4.1.10/25 head
+GLSL_ES_3.00,_4.1.10/26 Shaders.Glsl.Ty.isBoolean
+GLSL_ES_3.00,_4.1.10/27 Shaders.Glsl.Ty.isBoolean
+GLSL_ES_3.00,_4.1.10/28 head
+GLSL_ES_3.00,_4.1.10/29 Shaders.Glsl.Ty.isBoolean
+GLSL_ES_3.00,_4.1.10/30 Shaders.Glsl.Ty.isBoolean
+GLSL_ES_3.00,_4.1.10/31 head
+GLSL_ES_3.00,_4.1.10/32 Shaders.Glsl.Ty.isOpaque
+GLSL_ES_3.00,_4.1.10/33 head
+GLSL_ES_3.00,_4.1.10/34 Shaders.Glsl.Ty.isOpaque
+GLSL_ES_3.00,_4.1.10/35 Shaders.Glsl.Ty.isOpaque
+GLSL_ES_3.00,_4.1.10/36 Shaders.Glsl.Ty.isOpaque
+GLSL_ES_3.00,_4.1.10/37 Shaders.Glsl.Ty.isOpaque
+GLSL_ES_3.00,_4.1.10/38 Shaders.Glsl.Ty.isOpaque
+GLSL_ES_3.00,_4.1.10/39 Shaders.Glsl.Ty.isOpaque
+GLSL_ES_3.00,_4.1.10/40 Shaders.Glsl.Ty.isOpaque
+GLSL_ES_3.00,_4.1.10/41 Shaders.Glsl.Ty.isOpaque
+GLSL_ES_3.00,_4.1.10/42 reader
+GLSL_ES_3.00,_4.2/1 Shaders.Glsl.Scope
+GLSL_ES_3.00,_4.2/2 Shaders.Glsl.Scope
+GLSL_ES_3.00,_4.2/3 Shaders.Glsl.Scope
+GLSL_ES_3.00,_4.2.1/1 Shaders.Glsl.Scope
+GLSL_ES_3.00,_4.2.1/2 Shaders.Glsl.Scope, Shaders.Glsl.inScope
+GLSL_ES_3.00,_4.2.1/3 Shaders.Glsl.Scope, Shaders.Glsl.inScope
+GLSL_ES_3.00,_4.2.1/4 Shaders.Glsl.Scope
+GLSL_ES_3.00,_4.2.1/5 Shaders.Glsl.Scope
+GLSL_ES_3.00,_4.2.1/6 Shaders.Glsl.Env.find?, Shaders.Glsl.Scope
+GLSL_ES_3.00,_4.2.1/7 Shaders.Glsl.Scope
+GLSL_ES_3.00,_4.2.1/8 Shaders.Glsl.Entity, Shaders.Glsl.Scope
+GLSL_ES_3.00,_4.2.1/9 Shaders.Glsl.Scope
+GLSL_ES_3.00,_4.2.1/10 Shaders.Glsl.link
+GLSL_ES_3.00,_4.2.1/11 Shaders.Glsl.link
+GLSL_ES_3.00,_4.2.2/1 Shaders.Glsl.Env.find?
+GLSL_ES_3.00,_4.2.2/2 Shaders.Glsl.Env.find?
+GLSL_ES_3.00,_4.2.2/3 Shaders.Glsl.namesOf, Shaders.Glsl.statement
+GLSL_ES_3.00,_4.2.2/4 Shaders.Glsl.namesOf, Shaders.Glsl.statement
+GLSL_ES_3.00,_4.2.2/5 Shaders.Glsl.global, Shaders.Glsl.namesOf
+GLSL_ES_3.00,_4.2.2/6 Shaders.Glsl.global, Shaders.Glsl.namesOf
+GLSL_ES_3.00,_4.2.2/7 Shaders.Glsl.global
+GLSL_ES_3.00,_4.2.2/8 Shaders.Glsl.global
+GLSL_ES_3.00,_4.2.2/9 Shaders.Glsl.global
+GLSL_ES_3.00,_4.2.2/10 Shaders.Glsl.statement
+GLSL_ES_3.00,_4.2.2/11 Shaders.Glsl.statement
+GLSL_ES_3.00,_4.2.2/12 Shaders.Glsl.namesOf, Shaders.Glsl.statement
+GLSL_ES_3.00,_4.2.2/13 Shaders.Glsl.statement
+GLSL_ES_3.00,_4.2.2/14 Shaders.Glsl.statement
+GLSL_ES_3.00,_4.2.2/15 Shaders.Glsl.statement
+GLSL_ES_3.00,_4.2.2/16 Shaders.Glsl.namesOf, Shaders.Glsl.statement
+GLSL_ES_3.00,_4.2.2/17 Shaders.Glsl.namesOf, Shaders.Glsl.statement
+GLSL_ES_3.00,_4.2.2/18 Shaders.Glsl.statement
+GLSL_ES_3.00,_4.2.2/19 Shaders.Glsl.statement
+GLSL_ES_3.00,_4.2.2/20 Shaders.Glsl.localOf
+GLSL_ES_3.00,_4.2.2/21 head
+GLSL_ES_3.00,_4.2.2/22 Shaders.Glsl.localOf
+GLSL_ES_3.00,_4.2.2/23 Shaders.Glsl.structureOf
+GLSL_ES_3.00,_4.2.2/24 Shaders.Glsl.isType
+GLSL_ES_3.00,_4.2.2/25 Shaders.Glsl.isType
+GLSL_ES_3.00,_4.2.2/26 Shaders.Glsl.localOf
+GLSL_ES_3.00,_4.2.3/1 Shaders.Glsl.declare
+GLSL_ES_3.00,_4.2.3/2 Shaders.Glsl.functionOf
+GLSL_ES_3.00,_4.2.3/3 Shaders.Glsl.declare
+GLSL_ES_3.00,_4.2.3/4 Shaders.Glsl.Env.find?, Shaders.Glsl.driver, Shaders.Glsl.isType
+GLSL_ES_3.00,_4.2.3/5 Shaders.Glsl.Env.find?, Shaders.Glsl.isType
+GLSL_ES_3.00,_4.2.3/6 Shaders.Glsl.functionOf
+GLSL_ES_3.00,_4.2.3/7 Shaders.Glsl.functionOf
+GLSL_ES_3.00,_4.2.3/8 reader
+GLSL_ES_3.00,_4.2.3/9 reader
+GLSL_ES_3.00,_4.2.3/10 reader
+GLSL_ES_3.00,_4.2.3/11 reader
+GLSL_ES_3.00,_4.2.3/12 reader
+GLSL_ES_3.00,_4.2.3/13 Shaders.Glsl.functionOf
+GLSL_ES_3.00,_4.2.3/14 Shaders.Glsl.declare
+GLSL_ES_3.00,_4.2.3/15 Shaders.Glsl.declare
+GLSL_ES_3.00,_4.2.3/16 reader
+GLSL_ES_3.00,_4.2.3/17 reader
+GLSL_ES_3.00,_4.2.3/18 Shaders.Glsl.functionOf
+GLSL_ES_3.00,_4.2.3/19 reader
+GLSL_ES_3.00,_4.2.3/20 Shaders.Glsl.functionOf
+GLSL_ES_3.00,_4.2.3/21 reader
+GLSL_ES_3.00,_4.2.3/22 reader
+GLSL_ES_3.00,_4.2.3/23 Shaders.Glsl.functionOf
+GLSL_ES_3.00,_4.2.3/24 reader
+GLSL_ES_3.00,_4.2.3/25 Shaders.Glsl.declare
+GLSL_ES_3.00,_4.2.3/26 reader
+GLSL_ES_3.00,_4.2.3/27 Shaders.Glsl.declare
+GLSL_ES_3.00,_4.2.3/28 reader
+GLSL_ES_3.00,_4.2.3/29 Shaders.Glsl.declare
+GLSL_ES_3.00,_4.2.3/30 reader
+GLSL_ES_3.00,_4.2.3/31 Shaders.Glsl.declare
+GLSL_ES_3.00,_4.2.4/1 Shaders.Glsl.declare
+GLSL_ES_3.00,_4.2.4/2 Shaders.Glsl.declare
+GLSL_ES_3.00,_4.2.4/3 Shaders.Glsl.declaration
+GLSL_ES_3.00,_4.2.4/4 Shaders.Glsl.declaration
+GLSL_ES_3.00,_4.2.5/1 reader
+GLSL_ES_3.00,_4.2.5/2 Shaders.Glsl.link
+GLSL_ES_3.00,_4.2.5/3 Shaders.Glsl.link
+GLSL_ES_3.00,_4.2.5/4 Shaders.Glsl.link
+GLSL_ES_3.00,_4.2.5/5 Shaders.Glsl.link
+GLSL_ES_3.00,_4.2.5/6 Shaders.Glsl.Shared
+GLSL_ES_3.00,_4.2.5/7 Shaders.Glsl.Shared
+GLSL_ES_3.00,_4.2.5/8 Shaders.Glsl.Shared
+GLSL_ES_3.00,_4.2.5/9 Shaders.Glsl.Shared
+GLSL_ES_3.00,_4.3/1 Shaders.Glsl.qualified
+GLSL_ES_3.00,_4.3/2 Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3/3 Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3/4 Shaders.Glsl.Storage, Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3/5 Shaders.Glsl.Storage, Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3/6 Shaders.Glsl.Storage, Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3/7 Shaders.Glsl.Storage, Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3/8 Shaders.Glsl.Storage, Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3/9 Shaders.Glsl.Storage, Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3/10 Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3/11 Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3/12 Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3/13 Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3/14 Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3/15 Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3/16 Shaders.Glsl.globalOf, Shaders.Glsl.localOf
+GLSL_ES_3.00,_4.3/17 Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3/18 Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3/19 Shaders.Glsl.functionOf, Shaders.Glsl.globalOf, Shaders.Glsl.structureOf
+GLSL_ES_3.00,_4.3/20 Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3/21 Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3/22 Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3/23 Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3/24 Shaders.Glsl.Shader.run, Shaders.Glsl.Structures.undefined, Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3.1/1 Shaders.Glsl.Storage
+GLSL_ES_3.00,_4.3.1/2 Shaders.Glsl.Memory
+GLSL_ES_3.00,_4.3.1/3 Shaders.Glsl.Memory
+GLSL_ES_3.00,_4.3.2/1 Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3.2/2 Shaders.Glsl.Storage.isWritable
+GLSL_ES_3.00,_4.3.2/3 reader
+GLSL_ES_3.00,_4.3.2/4 Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3.2/5 Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3.2/6 reader
+GLSL_ES_3.00,_4.3.2/7 reader
+GLSL_ES_3.00,_4.3.2/8 Shaders.Glsl.structureOf
+GLSL_ES_3.00,_4.3.2/9 Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3.2/10 Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3.3/1 Shaders.Glsl.Typed.value?
+GLSL_ES_3.00,_4.3.3/2 Shaders.Glsl.expr
+GLSL_ES_3.00,_4.3.3/3 Shaders.Glsl.Entity.variable, Shaders.Glsl.declaration, Shaders.Glsl.expr
+GLSL_ES_3.00,_4.3.3/4 Shaders.Glsl.expr
+GLSL_ES_3.00,_4.3.3/5 Shaders.Glsl.expr
+GLSL_ES_3.00,_4.3.3/6 Shaders.Glsl.expr
+GLSL_ES_3.00,_4.3.3/7 Shaders.Glsl.expr
+GLSL_ES_3.00,_4.3.3/8 Shaders.Glsl.expr
+GLSL_ES_3.00,_4.3.3/9 Shaders.Glsl.expr
+GLSL_ES_3.00,_4.3.3/10 Shaders.Glsl.expr
+GLSL_ES_3.00,_4.3.3/11 Shaders.Glsl.expr
+GLSL_ES_3.00,_4.3.3/12 Shaders.Glsl.Typed.integer?
+GLSL_ES_3.00,_4.3.3/13 Shaders.Glsl.expr
+GLSL_ES_3.00,_4.3.3/14 reader
+GLSL_ES_3.00,_4.3.4/1 Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3.4/2 reader
+GLSL_ES_3.00,_4.3.4/3 Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3.4/4 Shaders.Glsl.Shader.run
+GLSL_ES_3.00,_4.3.4/5 Shaders.Glsl.Storage.isWritable
+GLSL_ES_3.00,_4.3.4/6 Shaders.Glsl.link
+GLSL_ES_3.00,_4.3.4/7 reader
+GLSL_ES_3.00,_4.3.4/8 reader
+GLSL_ES_3.00,_4.3.4/9 Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3.4/10 Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3.4/11 reader
+GLSL_ES_3.00,_4.3.4/12 Shaders.Glsl.checkLinked
+GLSL_ES_3.00,_4.3.4/13 Shaders.Glsl.checkLinked
+GLSL_ES_3.00,_4.3.4/14 Shaders.Glsl.checkLinked
+GLSL_ES_3.00,_4.3.4/15 Shaders.Glsl.checkLinked
+GLSL_ES_3.00,_4.3.4/16 Shaders.Glsl.checkLinked
+GLSL_ES_3.00,_4.3.4/17 reader
+GLSL_ES_3.00,_4.3.4/18 reader
+GLSL_ES_3.00,_4.3.4/19 reader
+GLSL_ES_3.00,_4.3.4/20 Shaders.Glsl.checkShader
+GLSL_ES_3.00,_4.3.4/21 Shaders.Glsl.checkShader, Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3.4/22 Shaders.Glsl.checkShader
+GLSL_ES_3.00,_4.3.4/23 Shaders.Glsl.checkShader
+GLSL_ES_3.00,_4.3.4/24 Shaders.Glsl.checkShader
+GLSL_ES_3.00,_4.3.4/25 Shaders.Glsl.checkShader
+GLSL_ES_3.00,_4.3.4/26 reader
+GLSL_ES_3.00,_4.3.4/27 Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3.4/28 Shaders.Glsl.checkLinked
+GLSL_ES_3.00,_4.3.4/29 Shaders.Glsl.checkLinked
+GLSL_ES_3.00,_4.3.4/30 Shaders.Glsl.checkLinked
+GLSL_ES_3.00,_4.3.4/31 Shaders.Glsl.checkLinked
+GLSL_ES_3.00,_4.3.4/32 Shaders.Glsl.checkLinked
+GLSL_ES_3.00,_4.3.4/33 Shaders.Glsl.checkLinked
+GLSL_ES_3.00,_4.3.4/34 Shaders.Glsl.checkLinked
+GLSL_ES_3.00,_4.3.4/35 Shaders.Glsl.checkLinked
+GLSL_ES_3.00,_4.3.4/36 reader
+GLSL_ES_3.00,_4.3.4/37 reader
+GLSL_ES_3.00,_4.3.4/38 reader
+GLSL_ES_3.00,_4.3.4/39 reader
+GLSL_ES_3.00,_4.3.4/40 Shaders.Glsl.link
+GLSL_ES_3.00,_4.3.5/1 Shaders.Glsl.Storage
+GLSL_ES_3.00,_4.3.5/2 Shaders.Glsl.Storage.isWritable
+GLSL_ES_3.00,_4.3.5/3 Shaders.Glsl.Shader.run, Shaders.Glsl.Structures.filled
+GLSL_ES_3.00,_4.3.5/4 reader
+GLSL_ES_3.00,_4.3.5/5 reader
+GLSL_ES_3.00,_4.3.5/6 Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3.5/7 Shaders.Glsl.checkShader
+GLSL_ES_3.00,_4.3.5/8 Shaders.Glsl.checkShader
+GLSL_ES_3.00,_4.3.5/9 Shaders.Glsl.checkShader
+GLSL_ES_3.00,_4.3.5/10 Shaders.Glsl.link
+GLSL_ES_3.00,_4.3.5/11 Shaders.Glsl.link
+GLSL_ES_3.00,_4.3.5/12 Shaders.Glsl.link
+GLSL_ES_3.00,_4.3.6/1 Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3.6/2 reader
+GLSL_ES_3.00,_4.3.6/3 Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3.6/4 Shaders.Glsl.Storage.isWritable
+GLSL_ES_3.00,_4.3.6/5 Shaders.Glsl.Shader.run
+GLSL_ES_3.00,_4.3.6/6 Shaders.Glsl.link
+GLSL_ES_3.00,_4.3.6/7 Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3.6/8 Shaders.Glsl.declare
+GLSL_ES_3.00,_4.3.6/9 Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3.6/10 Shaders.Glsl.checkLinked
+GLSL_ES_3.00,_4.3.6/11 Shaders.Glsl.checkLinked
+GLSL_ES_3.00,_4.3.6/12 Shaders.Glsl.checkLinked
+GLSL_ES_3.00,_4.3.6/13 Shaders.Glsl.checkLinked
+GLSL_ES_3.00,_4.3.6/14 Shaders.Glsl.checkLinked
+GLSL_ES_3.00,_4.3.6/15 Shaders.Glsl.checkLinked
+GLSL_ES_3.00,_4.3.6/16 Shaders.Glsl.checkLinked
+GLSL_ES_3.00,_4.3.6/17 reader
+GLSL_ES_3.00,_4.3.6/18 reader
+GLSL_ES_3.00,_4.3.6/19 Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3.6/20 Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3.6/21 Shaders.Glsl.checkLinked
+GLSL_ES_3.00,_4.3.6/22 Shaders.Glsl.checkLinked
+GLSL_ES_3.00,_4.3.6/23 Shaders.Glsl.checkLinked
+GLSL_ES_3.00,_4.3.6/24 Shaders.Glsl.checkLinked
+GLSL_ES_3.00,_4.3.6/25 Shaders.Glsl.checkLinked
+GLSL_ES_3.00,_4.3.6/26 Shaders.Glsl.Entity.variable, Shaders.Glsl.expr
+GLSL_ES_3.00,_4.3.6/27 reader
+GLSL_ES_3.00,_4.3.6/28 reader
+GLSL_ES_3.00,_4.3.7/1 reader
+GLSL_ES_3.00,_4.3.7/2 Shaders.Glsl.Block
+GLSL_ES_3.00,_4.3.7/3 Shaders.Glsl.Block
+GLSL_ES_3.00,_4.3.7/4 Shaders.Glsl.declaration
+GLSL_ES_3.00,_4.3.7/5 Shaders.Glsl.Declaration.prototype, Shaders.Glsl.declaration
+GLSL_ES_3.00,_4.3.7/6 Shaders.Glsl.Declaration.prototype
+GLSL_ES_3.00,_4.3.7/7 Shaders.Glsl.Declaration.prototype
+GLSL_ES_3.00,_4.3.7/8 Shaders.Glsl.Declaration.prototype
+GLSL_ES_3.00,_4.3.7/9 Shaders.Glsl.Declaration.prototype
+GLSL_ES_3.00,_4.3.7/10 Shaders.Glsl.Declaration.prototype
+GLSL_ES_3.00,_4.3.7/11 Shaders.Glsl.Declaration.prototype
+GLSL_ES_3.00,_4.3.7/12 Shaders.Glsl.Declaration.prototype
+GLSL_ES_3.00,_4.3.7/13 Shaders.Glsl.Declaration.prototype
+GLSL_ES_3.00,_4.3.7/14 Shaders.Glsl.Declaration.prototype, Shaders.Glsl.declaration
+GLSL_ES_3.00,_4.3.7/15 Shaders.Glsl.Declaration.prototype
+GLSL_ES_3.00,_4.3.7/16 reader
+GLSL_ES_3.00,_4.3.7/17 reader
+GLSL_ES_3.00,_4.3.7/18 reader
+GLSL_ES_3.00,_4.3.7/19 reader
+GLSL_ES_3.00,_4.3.7/20 Shaders.Glsl.declaration
+GLSL_ES_3.00,_4.3.7/21 Shaders.Glsl.declaration
+GLSL_ES_3.00,_4.3.7/22 Shaders.Glsl.declaration
+GLSL_ES_3.00,_4.3.7/23 Shaders.Glsl.declaration
+GLSL_ES_3.00,_4.3.7/24 Shaders.Glsl.declaration
+GLSL_ES_3.00,_4.3.7/25 Shaders.Glsl.declaration
+GLSL_ES_3.00,_4.3.7/26 Shaders.Glsl.declaration
+GLSL_ES_3.00,_4.3.7/27 Shaders.Glsl.link
+GLSL_ES_3.00,_4.3.7/28 Shaders.Glsl.link
+GLSL_ES_3.00,_4.3.7/29 Shaders.Glsl.link
+GLSL_ES_3.00,_4.3.7/30 Shaders.Glsl.link
+GLSL_ES_3.00,_4.3.7/31 reader
+GLSL_ES_3.00,_4.3.7/32 Shaders.Glsl.link
+GLSL_ES_3.00,_4.3.7/33 Shaders.Glsl.Entity.variable, Shaders.Glsl.declaration
+GLSL_ES_3.00,_4.3.7/34 Shaders.Glsl.declaration
+GLSL_ES_3.00,_4.3.7/35 Shaders.Glsl.link
+GLSL_ES_3.00,_4.3.7/36 Shaders.Glsl.link
+GLSL_ES_3.00,_4.3.7/37 Shaders.Glsl.link
+GLSL_ES_3.00,_4.3.7/38 Shaders.Glsl.Variable.global, Shaders.Glsl.declaration, Shaders.Glsl.link
+GLSL_ES_3.00,_4.3.7/39 Shaders.Glsl.Entity.variable, Shaders.Glsl.expr
+GLSL_ES_3.00,_4.3.7/40 Shaders.Glsl.expr
+GLSL_ES_3.00,_4.3.7/41 reader
+GLSL_ES_3.00,_4.3.7/42 Shaders.Glsl.declaration
+GLSL_ES_3.00,_4.3.7/43 Shaders.Glsl.declaration
+GLSL_ES_3.00,_4.3.7/44 Shaders.Glsl.declaration
+GLSL_ES_3.00,_4.3.7/45 Shaders.Glsl.link
+GLSL_ES_3.00,_4.3.7/46 Shaders.Glsl.link
+GLSL_ES_3.00,_4.3.7/49 reader
+GLSL_ES_3.00,_4.3.7/55 Shaders.Glsl.declaration
+GLSL_ES_3.00,_4.3.7/56 Shaders.Glsl.expr
+GLSL_ES_3.00,_4.3.7/59 Shaders.Glsl.checkShader
+GLSL_ES_3.00,_4.3.7/60 Shaders.Glsl.checkShader
+GLSL_ES_3.00,_4.3.8/1 reader
+GLSL_ES_3.00,_4.3.8/2 reader
+GLSL_ES_3.00,_4.3.8/3 Shaders.Glsl.declaration
+GLSL_ES_3.00,_4.3.8/4 Shaders.Glsl.Declaration.prototype, Shaders.Glsl.declaration
+GLSL_ES_3.00,_4.3.8/5 Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3.8/6 Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3.8/7 Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3.8/8 reader
+GLSL_ES_3.00,_4.3.8/9 Shaders.Glsl.Qualifier.layout
+GLSL_ES_3.00,_4.3.8/10 Shaders.Glsl.Qualifier.layout
+GLSL_ES_3.00,_4.3.8/11 Shaders.Glsl.Qualifier.layout
+GLSL_ES_3.00,_4.3.8/12 Shaders.Glsl.Qualifier.layout
+GLSL_ES_3.00,_4.3.8/13 Shaders.Glsl.Qualifier.layout
+GLSL_ES_3.00,_4.3.8/14 Shaders.Glsl.blockLayout
+GLSL_ES_3.00,_4.3.8/15 Shaders.Glsl.blockLayout
+GLSL_ES_3.00,_4.3.8/16 Shaders.Glsl.blockLayout
+GLSL_ES_3.00,_4.3.8/17 Shaders.Glsl.blockLayout
+GLSL_ES_3.00,_4.3.8.1/1 Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3.8.1/2 Shaders.Glsl.locationOf
+GLSL_ES_3.00,_4.3.8.1/3 Shaders.Glsl.locationOf
+GLSL_ES_3.00,_4.3.8.1/4 Shaders.Glsl.locationOf
+GLSL_ES_3.00,_4.3.8.1/5 Shaders.Glsl.locationOf
+GLSL_ES_3.00,_4.3.8.1/6 reader
+GLSL_ES_3.00,_4.3.8.1/11 reader
+GLSL_ES_3.00,_4.3.8.1/12 Shaders.Glsl.checkShader
+GLSL_ES_3.00,_4.3.8.1/13 Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3.8.2/1 Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3.8.2/2 Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3.8.2/4 Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3.8.2/5 Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3.8.2/6 Shaders.Glsl.locationOf
+GLSL_ES_3.00,_4.3.8.2/7 Shaders.Glsl.locationOf
+GLSL_ES_3.00,_4.3.8.2/8 Shaders.Glsl.locationOf
+GLSL_ES_3.00,_4.3.8.2/9 Shaders.Glsl.locationOf
+GLSL_ES_3.00,_4.3.8.2/10 reader
+GLSL_ES_3.00,_4.3.8.2/11 reader
+GLSL_ES_3.00,_4.3.8.2/12 reader
+GLSL_ES_3.00,_4.3.8.2/13 Shaders.Glsl.checkOutputs
+GLSL_ES_3.00,_4.3.8.2/14 reader
+GLSL_ES_3.00,_4.3.8.2/15 reader
+GLSL_ES_3.00,_4.3.8.2/16 reader
+GLSL_ES_3.00,_4.3.8.2/17 Shaders.Glsl.checkOutputs
+GLSL_ES_3.00,_4.3.8.2/18 Shaders.Glsl.checkOutputs
+GLSL_ES_3.00,_4.3.8.2/19 reader
+GLSL_ES_3.00,_4.3.8.2/20 reader
+GLSL_ES_3.00,_4.3.8.2/21 Shaders.Glsl.checkOutputs
+GLSL_ES_3.00,_4.3.8.2/22 reader
+GLSL_ES_3.00,_4.3.8.2/23 reader
+GLSL_ES_3.00,_4.3.8.2/24 Shaders.Glsl.checkOutputs
+GLSL_ES_3.00,_4.3.8.2/25 Shaders.Glsl.checkOutputs
+GLSL_ES_3.00,_4.3.8.2/26 Shaders.Glsl.checkOutputs, Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3.8.2/27 Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3.8.2/28 Shaders.Glsl.checkOutputs
+GLSL_ES_3.00,_4.3.8.2/29 reader
+GLSL_ES_3.00,_4.3.8.3/1 Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.3.8.3/2 head
+GLSL_ES_3.00,_4.3.8.3/3 head
+GLSL_ES_3.00,_4.3.8.3/4 Shaders.Glsl.Packing, Shaders.Glsl.blockLayout
+GLSL_ES_3.00,_4.3.8.3/5 Shaders.Glsl.BlockLayout
+GLSL_ES_3.00,_4.3.8.3/6 Shaders.Glsl.BlockLayout
+GLSL_ES_3.00,_4.3.8.3/7 Shaders.Glsl.declaration
+GLSL_ES_3.00,_4.3.8.3/8 Shaders.Glsl.declaration
+GLSL_ES_3.00,_4.3.8.3/9 Shaders.Glsl.declaration
+GLSL_ES_3.00,_4.3.8.3/10 Shaders.Glsl.blockLayout, Shaders.Glsl.declaration
+GLSL_ES_3.00,_4.3.8.3/11 Shaders.Glsl.declaration
+GLSL_ES_3.00,_4.3.8.3/12 Shaders.Glsl.declaration
+GLSL_ES_3.00,_4.3.8.3/13 Shaders.Glsl.declaration
+GLSL_ES_3.00,_4.3.8.3/14 Shaders.Glsl.declaration
+GLSL_ES_3.00,_4.3.8.3/15 Shaders.Glsl.declaration
+GLSL_ES_3.00,_4.3.8.3/16 Shaders.Glsl.declaration
+GLSL_ES_3.00,_4.3.8.3/17 Shaders.Glsl.blockLayout
+GLSL_ES_3.00,_4.3.8.3/18 Shaders.Glsl.declaration
+GLSL_ES_3.00,_4.3.8.3/19 Shaders.Glsl.blockLayout
+GLSL_ES_3.00,_4.3.8.3/22 Shaders.Glsl.blockLayout
+GLSL_ES_3.00,_4.3.8.3/23 Shaders.Glsl.Packing
+GLSL_ES_3.00,_4.3.8.3/28 Shaders.Glsl.blockLayout
+GLSL_ES_3.00,_4.3.8.3/29 Shaders.Glsl.Packing
+GLSL_ES_3.00,_4.3.8.3/31 Shaders.Glsl.blockLayout
+GLSL_ES_3.00,_4.3.8.3/32 Shaders.Glsl.blockLayout
+GLSL_ES_3.00,_4.3.8.3/35 Shaders.Glsl.blockLayout
+GLSL_ES_3.00,_4.3.8.3/37 Shaders.Glsl.blockLayout
+GLSL_ES_3.00,_4.3.8.3/39 Shaders.Glsl.blockLayout
+GLSL_ES_3.00,_4.3.8.3/40 Shaders.Glsl.blockLayout
+GLSL_ES_3.00,_4.3.8.3/41 head
+GLSL_ES_3.00,_4.3.8.3/42 Shaders.Glsl.blockLayout
+GLSL_ES_3.00,_4.3.8.3/43 Shaders.Glsl.blockLayout
+GLSL_ES_3.00,_4.3.8.3/44 head
+GLSL_ES_3.00,_4.3.8.3/45 Shaders.Glsl.blockLayout
+GLSL_ES_3.00,_4.3.8.3/46 Shaders.Glsl.blockLayout
+GLSL_ES_3.00,_4.3.8.3/47 Shaders.Glsl.blockLayout
+GLSL_ES_3.00,_4.3.8.3/48 Shaders.Glsl.blockLayout
+GLSL_ES_3.00,_4.3.9/1 Shaders.Glsl.Interpolation
+GLSL_ES_3.00,_4.3.9/2 Shaders.Glsl.GlobalVariable
+GLSL_ES_3.00,_4.3.9/3 Shaders.Glsl.qualified
+GLSL_ES_3.00,_4.3.9/9 reader
+GLSL_ES_3.00,_4.3.9/13 reader
+GLSL_ES_3.00,_4.3.9/14 Shaders.Glsl.link
+GLSL_ES_3.00,_4.3.10/1 Shaders.Glsl.link
+GLSL_ES_3.00,_4.3.10/2 Shaders.Glsl.link
+GLSL_ES_3.00,_4.3.10/3 Shaders.Glsl.link
+GLSL_ES_3.00,_4.3.10/4 Shaders.Glsl.link
+GLSL_ES_3.00,_4.3.10/5 Shaders.Glsl.link
+GLSL_ES_3.00,_4.3.10/6 Shaders.Glsl.link
+GLSL_ES_3.00,_4.3.10/7 Shaders.Glsl.link
+GLSL_ES_3.00,_4.3.10/8 Shaders.Glsl.link
+GLSL_ES_3.00,_4.3.10/9 Shaders.Glsl.link
+GLSL_ES_3.00,_4.3.10/10 Shaders.Glsl.link
+GLSL_ES_3.00,_4.3.10/11 Shaders.Glsl.link
+GLSL_ES_3.00,_4.3.10/12 Shaders.Glsl.link
+GLSL_ES_3.00,_4.3.10/13 Shaders.Glsl.link
+GLSL_ES_3.00,_4.3.10/14 Shaders.Glsl.link
+GLSL_ES_3.00,_4.3.10/15 Shaders.Glsl.Shader, Shaders.Glsl.Shader.uses
+GLSL_ES_3.00,_4.3.10/16 Shaders.Glsl.link
+GLSL_ES_3.00,_4.4/1 head
+GLSL_ES_3.00,_4.4/3 Shaders.Glsl.Passing
+GLSL_ES_3.00,_4.4/4 Shaders.Glsl.Passing
+GLSL_ES_3.00,_4.4/5 Shaders.Glsl.Passing, Shaders.Glsl.arguments
+GLSL_ES_3.00,_4.4/6 Shaders.Glsl.Passing
+GLSL_ES_3.00,_4.4/7 reader
+GLSL_ES_3.00,_4.5.1/1 Shaders.Glsl.Precision.format
+GLSL_ES_3.00,_4.5.1/2 Shaders.Glsl.Precision.holds, Shaders.Glsl.infinite
+GLSL_ES_3.00,_4.5.1/3 Shaders.Glsl.Precision.holds, Shaders.Glsl.highpOperation, Shaders.Glsl.infinite, Shaders.Glsl.zeroMade
+GLSL_ES_3.00,_4.5.1/4 Shaders.Glsl.highpOperation, Shaders.Glsl.infinite
+GLSL_ES_3.00,_4.5.1/5 Shaders.Glsl.Precision.holds
+GLSL_ES_3.00,_4.5.1/6 Shaders.Glsl.accuracyOf
+GLSL_ES_3.00,_4.5.1/7 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_4.5.1/8 Shaders.Glsl.highpOperation
+GLSL_ES_3.00,_4.5.1/9 Shaders.Glsl.builtinValue, Shaders.Glsl.highpOperation
+GLSL_ES_3.00,_4.5.1/10 Shaders.Glsl.builtinValue, Shaders.Glsl.highpOperation
+GLSL_ES_3.00,_4.5.1/11 Shaders.Glsl.accuracyOf
+GLSL_ES_3.00,_4.5.1/12 Shaders.Glsl.accuracyOf
+GLSL_ES_3.00,_4.5.1/13 head
+GLSL_ES_3.00,_4.5.1/14 Shaders.Glsl.accuracyOf
+GLSL_ES_3.00,_4.5.1/15 Shaders.Glsl.compareNumbers
+GLSL_ES_3.00,_4.5.1/16 Shaders.Glsl.accuracyOf, Shaders.Glsl.highpOperation
+GLSL_ES_3.00,_4.5.1/17 Shaders.Glsl.operation
+GLSL_ES_3.00,_4.5.1/18 Shaders.Glsl.operation
+GLSL_ES_3.00,_4.5.1/19 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_4.5.1/20 Shaders.Glsl.accuracyOf
+GLSL_ES_3.00,_4.5.1/21 Shaders.Glsl.highpOperation
+GLSL_ES_3.00,_4.5.1/22 Shaders.Glsl.highpOperation
+GLSL_ES_3.00,_4.5.1/23 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_4.5.1/24 Shaders.Glsl.accuracyOf
+GLSL_ES_3.00,_4.5.1/25 Shaders.Glsl.convertScalar
+GLSL_ES_3.00,_4.5.1/26 Shaders.Glsl.accuracyOf, Shaders.Glsl.convertScalar
+GLSL_ES_3.00,_4.5.1/27 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_4.5.1/28 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_4.5.1/29 Shaders.Glsl.accuracyOf
+GLSL_ES_3.00,_4.5.1/30 Shaders.Glsl.accuracyOf, Shaders.Glsl.determinantOf
+GLSL_ES_3.00,_4.5.1/31 reader
+GLSL_ES_3.00,_4.5.1/32 Shaders.Glsl.made
+GLSL_ES_3.00,_4.5.1/33 Shaders.Glsl.Precision.format
+GLSL_ES_3.00,_4.5.1/34 Shaders.Glsl.Precision.format
+GLSL_ES_3.00,_4.5.1/35 Shaders.Glsl.integer
+GLSL_ES_3.00,_4.5.1/36 Shaders.Glsl.Precision.integers
+GLSL_ES_3.00,_4.5.1/37 Shaders.Glsl.Precision.integers
+GLSL_ES_3.00,_4.5.1/38 Shaders.Glsl.Precision.integers
+GLSL_ES_3.00,_4.5.1/39 Shaders.Glsl.Precision.integers
+GLSL_ES_3.00,_4.5.1/40 head
+GLSL_ES_3.00,_4.5.1/41 head
+GLSL_ES_3.00,_4.5.1/42 Shaders.Glsl.Precision.format
+GLSL_ES_3.00,_4.5.1/43 Shaders.Glsl.Precision.integers
+GLSL_ES_3.00,_4.5.1/44 Shaders.Glsl.Precision.format
+GLSL_ES_3.00,_4.5.1/45 Shaders.Glsl.Precision.format
+GLSL_ES_3.00,_4.5.1/46 Shaders.Glsl.Precision.holds, Shaders.Glsl.Precision.integers, Shaders.Glsl.stored
+GLSL_ES_3.00,_4.5.1/47 Shaders.Glsl.Precision.format
+GLSL_ES_3.00,_4.5.1/48 head
+GLSL_ES_3.00,_4.5.1/49 Shaders.Glsl.Precision.holds, Shaders.Glsl.stored
+GLSL_ES_3.00,_4.5.1/50 Shaders.Glsl.Precision.holds, Shaders.Glsl.Precision.integers
+GLSL_ES_3.00,_4.5.1/51 Shaders.Glsl.Precision.holds
+GLSL_ES_3.00,_4.5.1/52 Shaders.Glsl.Precision.holds
+GLSL_ES_3.00,_4.5.1/53 head
+GLSL_ES_3.00,_4.5.1/54 head
+GLSL_ES_3.00,_4.5.1/55 Shaders.Glsl.Precision.format, Shaders.Glsl.operation
+GLSL_ES_3.00,_4.5.1/56 Shaders.Glsl.Precision.format, Shaders.Glsl.operation
+GLSL_ES_3.00,_4.5.1/57 Shaders.Glsl.Precision.integers
+GLSL_ES_3.00,_4.5.1/58 Shaders.Glsl.Precision.integers
+GLSL_ES_3.00,_4.5.1/59 Shaders.Glsl.Precision.holds
+GLSL_ES_3.00,_4.5.1/60 reader
+GLSL_ES_3.00,_4.5.1/62 reader
+GLSL_ES_3.00,_4.5.2/1 Shaders.Glsl.stored
+GLSL_ES_3.00,_4.5.2/2 Shaders.Glsl.stored
+GLSL_ES_3.00,_4.5.2/3 Shaders.Glsl.stored
+GLSL_ES_3.00,_4.5.2/4 Shaders.Glsl.stored
+GLSL_ES_3.00,_4.5.2/5 Shaders.Glsl.stored
+GLSL_ES_3.00,_4.5.2/6 Shaders.Glsl.stored
+GLSL_ES_3.00,_4.5.2/7 Shaders.Glsl.stored
+GLSL_ES_3.00,_4.5.3/1 Shaders.Glsl.Ty.hasPrecision, Shaders.Glsl.typeOf
+GLSL_ES_3.00,_4.5.3/2 Shaders.Glsl.Precision
+GLSL_ES_3.00,_4.5.3/3 Shaders.Glsl.Precision
+GLSL_ES_3.00,_4.5.3/4 Shaders.Glsl.Precision
+GLSL_ES_3.00,_4.5.3/5 Shaders.Glsl.Precision
+GLSL_ES_3.00,_4.5.3/6 Shaders.Glsl.Precision
+GLSL_ES_3.00,_4.5.3/7 Shaders.Glsl.Precision
+GLSL_ES_3.00,_4.5.3/8 reader
+GLSL_ES_3.00,_4.5.3/9 reader
+GLSL_ES_3.00,_4.5.3/10 reader
+GLSL_ES_3.00,_4.5.3/11 Shaders.Glsl.Term.precision, Shaders.Glsl.expr
+GLSL_ES_3.00,_4.5.3/12 Shaders.Glsl.Term.precision, Shaders.Glsl.Ty.hasPrecision, Shaders.Glsl.expr, Shaders.Glsl.typeOf
+GLSL_ES_3.00,_4.5.3/13 Shaders.Glsl.Term.precision, Shaders.Glsl.typeOf
+GLSL_ES_3.00,_4.5.3/14 Shaders.Glsl.Term.precision
+GLSL_ES_3.00,_4.5.3/15 Shaders.Glsl.Term.precision, Shaders.Glsl.highest, Shaders.Glsl.made, Shaders.Glsl.operation
+GLSL_ES_3.00,_4.5.3/16 Shaders.Glsl.or_
+GLSL_ES_3.00,_4.5.3/17 Shaders.Glsl.expr
+GLSL_ES_3.00,_4.5.3/18 Shaders.Glsl.highest, Shaders.Glsl.made
+GLSL_ES_3.00,_4.5.3/19 Shaders.Glsl.Term.settle, Shaders.Glsl.made
+GLSL_ES_3.00,_4.5.3/20 Shaders.Glsl.Term.settle
+GLSL_ES_3.00,_4.5.3/21 Shaders.Glsl.Term.settle, Shaders.Glsl.Typed.toward
+GLSL_ES_3.00,_4.5.3/22 Shaders.Glsl.made, Shaders.Glsl.or_
+GLSL_ES_3.00,_4.5.3/23 Shaders.Glsl.made
+GLSL_ES_3.00,_4.5.3/24 reader
+GLSL_ES_3.00,_4.5.3/25 Shaders.Glsl.made
+GLSL_ES_3.00,_4.5.3/26 Shaders.Glsl.typeOf
+GLSL_ES_3.00,_4.5.3/27 Shaders.Glsl.typeOf
+GLSL_ES_3.00,_4.5.3/28 Shaders.Glsl.functionOf
+GLSL_ES_3.00,_4.5.3/29 Shaders.Glsl.arguments
+GLSL_ES_3.00,_4.5.3/30 Shaders.Glsl.link
+GLSL_ES_3.00,_4.5.3/31 Shaders.Glsl.typeOf
+GLSL_ES_3.00,_4.5.4/1 head
+GLSL_ES_3.00,_4.5.4/2 Shaders.Glsl.isForPrecision
+GLSL_ES_3.00,_4.5.4/3 Shaders.Glsl.declaration
+GLSL_ES_3.00,_4.5.4/4 Shaders.Glsl.isForPrecision
+GLSL_ES_3.00,_4.5.4/5 Shaders.Glsl.isForPrecision
+GLSL_ES_3.00,_4.5.4/6 Shaders.Glsl.Env.precisionFor, Shaders.Glsl.Scope
+GLSL_ES_3.00,_4.5.4/7 Shaders.Glsl.Env.precisionFor, Shaders.Glsl.Scope
+GLSL_ES_3.00,_4.5.4/8 Shaders.Glsl.typeOf
+GLSL_ES_3.00,_4.5.4/9 Shaders.Glsl.Env.precisionFor, Shaders.Glsl.Scope
+GLSL_ES_3.00,_4.5.4/10 Shaders.Glsl.Env.precisionFor, Shaders.Glsl.Scope
+GLSL_ES_3.00,_4.5.4/11 Shaders.Glsl.Env.precisionFor, Shaders.Glsl.Scope
+GLSL_ES_3.00,_4.5.4/12 Shaders.Glsl.Env.precisionFor, Shaders.Glsl.Scope
+GLSL_ES_3.00,_4.5.4/13 Shaders.Glsl.Env.precisionFor
+GLSL_ES_3.00,_4.5.4/14 Shaders.Glsl.defaults
+GLSL_ES_3.00,_4.5.4/15 Shaders.Glsl.defaults
+GLSL_ES_3.00,_4.5.4/16 Shaders.Glsl.defaults
+GLSL_ES_3.00,_4.5.4/17 Shaders.Glsl.defaults
+GLSL_ES_3.00,_4.5.4/18 Shaders.Glsl.defaults
+GLSL_ES_3.00,_4.5.4/19 Shaders.Glsl.defaults
+GLSL_ES_3.00,_4.5.4/20 Shaders.Glsl.defaults
+GLSL_ES_3.00,_4.5.4/21 Shaders.Glsl.typeOf
+GLSL_ES_3.00,_4.5.4/22 Shaders.Glsl.typeOf
+GLSL_ES_3.00,_4.5.4/23 Shaders.Glsl.typeOf
+GLSL_ES_3.00,_4.6/1 reader
+GLSL_ES_3.00,_4.6/2 reader
+GLSL_ES_3.00,_4.6/3 reader
+GLSL_ES_3.00,_4.6/4 reader
+GLSL_ES_3.00,_4.6/5 reader
+GLSL_ES_3.00,_4.6/6 reader
+GLSL_ES_3.00,_4.6.1/1 reader
+GLSL_ES_3.00,_4.6.1/2 Shaders.Glsl.declaration
+GLSL_ES_3.00,_4.6.1/3 reader
+GLSL_ES_3.00,_4.6.1/4 reader
+GLSL_ES_3.00,_4.6.1/5 Shaders.Glsl.declaration
+GLSL_ES_3.00,_4.6.1/6 Shaders.Glsl.qualified
+GLSL_ES_3.00,_4.6.1/7 Shaders.Glsl.qualified
+GLSL_ES_3.00,_4.6.1/8 Shaders.Glsl.Qualified
+GLSL_ES_3.00,_4.6.1/9 Shaders.Glsl.declaration, Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.6.1/10 Shaders.Glsl.declaration
+GLSL_ES_3.00,_4.6.1/11 Shaders.Glsl.declaration, Shaders.Glsl.link
+GLSL_ES_3.00,_4.6.1/12 Shaders.Glsl.Declaration.prototype, Shaders.Glsl.declaration
+GLSL_ES_3.00,_4.6.1/13 Shaders.Glsl.declaration
+GLSL_ES_3.00,_4.6.1/14 Shaders.Glsl.eval
+GLSL_ES_3.00,_4.6.1/15 Shaders.Glsl.eval
+GLSL_ES_3.00,_4.6.1/16 Shaders.Glsl.eval
+GLSL_ES_3.00,_4.6.1/17 Shaders.Glsl.eval
+GLSL_ES_3.00,_4.6.1/18 Shaders.Glsl.eval
+GLSL_ES_3.00,_4.6.1/19 Shaders.Glsl.eval
+GLSL_ES_3.00,_4.6.1/20 Shaders.Glsl.eval
+GLSL_ES_3.00,_4.6.1/21 Shaders.Glsl.eval
+GLSL_ES_3.00,_4.6.1/22 Shaders.Glsl.eval
+GLSL_ES_3.00,_4.6.1/23 Shaders.Glsl.eval
+GLSL_ES_3.00,_4.6.1/24 Shaders.Glsl.GlobalVariable
+GLSL_ES_3.00,_4.6.1/25 Shaders.Glsl.compile
+GLSL_ES_3.00,_4.6.1/26 Shaders.Glsl.compile
+GLSL_ES_3.00,_4.6.1/27 Shaders.Glsl.compile
+GLSL_ES_3.00,_4.6.1/28 Shaders.Glsl.compile
+GLSL_ES_3.00,_4.6.1/29 Shaders.Glsl.compile
+GLSL_ES_3.00,_4.6.1/30 reader
+GLSL_ES_3.00,_4.6.1/31 reader
+GLSL_ES_3.00,_4.6.2/1 reader
+GLSL_ES_3.00,_4.6.2/2 reader
+GLSL_ES_3.00,_4.6.2/3 reader
+GLSL_ES_3.00,_4.6.2/4 reader
+GLSL_ES_3.00,_4.6.2/5 reader
+GLSL_ES_3.00,_4.6.2/6 reader
+GLSL_ES_3.00,_4.6.2/7 reader
+GLSL_ES_3.00,_4.6.2/8 reader
+GLSL_ES_3.00,_4.6.2/9 reader
+GLSL_ES_3.00,_4.6.2/10 reader
+GLSL_ES_3.00,_4.6.2/11 reader
+GLSL_ES_3.00,_4.6.2/12 reader
+GLSL_ES_3.00,_4.6.2/13 reader
+GLSL_ES_3.00,_4.6.2/14 reader
+GLSL_ES_3.00,_4.6.3/1 Shaders.Glsl.expr
+GLSL_ES_3.00,_4.6.3/2 Shaders.Glsl.expr, Shaders.Glsl.originOf
+GLSL_ES_3.00,_4.6.3/3 Shaders.Glsl.expr
+GLSL_ES_3.00,_4.6.3/4 Shaders.Glsl.expr, Shaders.Glsl.originOf
+GLSL_ES_3.00,_4.6.3/5 reader
+GLSL_ES_3.00,_4.6.4/1 Shaders.Glsl.open_
+GLSL_ES_3.00,_4.6.4/2 reader
+GLSL_ES_3.00,_4.6.4/3 reader
+GLSL_ES_3.00,_4.6.4/4 reader
+GLSL_ES_3.00,_4.6.4/5 reader
+GLSL_ES_3.00,_4.7/1 Shaders.Glsl.Qualified
+GLSL_ES_3.00,_4.7/2 Shaders.Glsl.Qualified
+GLSL_ES_3.00,_4.7/3 Shaders.Glsl.Qualified
+GLSL_ES_3.00,_4.8/1 Shaders.Glsl.Declaration.prototype, Shaders.Glsl.declaration, Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.8/2 reader
+GLSL_ES_3.00,_4.8/3 reader
+GLSL_ES_3.00,_4.8/4 Shaders.Glsl.declaration, Shaders.Glsl.globalOf
+GLSL_ES_3.00,_4.8/5 Shaders.Glsl.declaration, Shaders.Glsl.globalOf
+GLSL_ES_3.00,_5.1/1 head
+GLSL_ES_3.00,_5.1/2 head
+GLSL_ES_3.00,_5.1/3 Shaders.Glsl.signs
+GLSL_ES_3.00,_5.1/4 Shaders.Glsl.signs
+GLSL_ES_3.00,_5.1/5 Shaders.Glsl.signs
+GLSL_ES_3.00,_5.1/6 Shaders.Glsl.signs
+GLSL_ES_3.00,_5.1/7 Shaders.Glsl.signs
+GLSL_ES_3.00,_5.1/8 Shaders.Glsl.signs
+GLSL_ES_3.00,_5.1/9 Shaders.Glsl.signs
+GLSL_ES_3.00,_5.1/10 Shaders.Glsl.signs
+GLSL_ES_3.00,_5.1/11 Shaders.Glsl.signs
+GLSL_ES_3.00,_5.1/12 Shaders.Glsl.signs
+GLSL_ES_3.00,_5.1/13 Shaders.Glsl.signs
+GLSL_ES_3.00,_5.1/14 Shaders.Glsl.signs
+GLSL_ES_3.00,_5.1/15 Shaders.Glsl.signs
+GLSL_ES_3.00,_5.1/16 Shaders.Glsl.signs
+GLSL_ES_3.00,_5.1/17 Shaders.Glsl.signs
+GLSL_ES_3.00,_5.1/18 Shaders.Glsl.signs
+GLSL_ES_3.00,_5.1/19 Shaders.Glsl.signs
+GLSL_ES_3.00,_5.1/20 Shaders.Glsl.signs
+GLSL_ES_3.00,_5.1/21 Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_5.1/22 Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_5.2/1 reader
+GLSL_ES_3.00,_5.3/1 Shaders.Glsl.expr
+GLSL_ES_3.00,_5.3/2 reader
+GLSL_ES_3.00,_5.4/1 Shaders.Glsl.Reader.callee
+GLSL_ES_3.00,_5.4/2 Shaders.Glsl.Reader.callee
+GLSL_ES_3.00,_5.4/3 reader
+GLSL_ES_3.00,_5.4/4 reader
+GLSL_ES_3.00,_5.4/5 reader
+GLSL_ES_3.00,_5.4/6 reader
+GLSL_ES_3.00,_5.4/7 Shaders.Glsl.expr
+GLSL_ES_3.00,_5.4/8 Shaders.Glsl.expr
+GLSL_ES_3.00,_5.4/9 reader
+GLSL_ES_3.00,_5.4/10 reader
+GLSL_ES_3.00,_5.4.1/1 head
+GLSL_ES_3.00,_5.4.1/3 Shaders.Glsl.convertScalar
+GLSL_ES_3.00,_5.4.1/4 Shaders.Glsl.convertScalar
+GLSL_ES_3.00,_5.4.1/5 Shaders.Glsl.convertScalar
+GLSL_ES_3.00,_5.4.1/6 Shaders.Glsl.convertScalar
+GLSL_ES_3.00,_5.4.1/7 Shaders.Glsl.convertScalar
+GLSL_ES_3.00,_5.4.1/8 Shaders.Glsl.convertScalar
+GLSL_ES_3.00,_5.4.1/9 Shaders.Glsl.convertScalar
+GLSL_ES_3.00,_5.4.1/10 Shaders.Glsl.construct
+GLSL_ES_3.00,_5.4.1/11 Shaders.Glsl.construct
+GLSL_ES_3.00,_5.4.2/1 Shaders.Glsl.construct
+GLSL_ES_3.00,_5.4.2/2 Shaders.Glsl.construct
+GLSL_ES_3.00,_5.4.2/3 Shaders.Glsl.construct
+GLSL_ES_3.00,_5.4.2/4 Shaders.Glsl.construct
+GLSL_ES_3.00,_5.4.2/5 Shaders.Glsl.construct, Shaders.Glsl.scalarsOf
+GLSL_ES_3.00,_5.4.2/6 Shaders.Glsl.construct
+GLSL_ES_3.00,_5.4.2/7 Shaders.Glsl.construct
+GLSL_ES_3.00,_5.4.2/8 Shaders.Glsl.construct, Shaders.Glsl.scalarsOf
+GLSL_ES_3.00,_5.4.2/9 Shaders.Glsl.expr
+GLSL_ES_3.00,_5.4.2/10 Shaders.Glsl.expr
+GLSL_ES_3.00,_5.4.2/11 Shaders.Glsl.construct
+GLSL_ES_3.00,_5.4.2/12 Shaders.Glsl.construct
+GLSL_ES_3.00,_5.4.2/13 Shaders.Glsl.expr
+GLSL_ES_3.00,_5.4.2/14 Shaders.Glsl.construct
+GLSL_ES_3.00,_5.4.2/15 reader
+GLSL_ES_3.00,_5.4.2/16 Shaders.Glsl.construct
+GLSL_ES_3.00,_5.4.2/17 Shaders.Glsl.construct
+GLSL_ES_3.00,_5.4.2/18 Shaders.Glsl.construct
+GLSL_ES_3.00,_5.4.2/19 Shaders.Glsl.construct
+GLSL_ES_3.00,_5.4.2/20 reader
+GLSL_ES_3.00,_5.4.2/21 reader
+GLSL_ES_3.00,_5.4.2/22 reader
+GLSL_ES_3.00,_5.4.2/23 Shaders.Glsl.construct
+GLSL_ES_3.00,_5.4.2/24 Shaders.Glsl.construct
+GLSL_ES_3.00,_5.4.2/25 Shaders.Glsl.construct
+GLSL_ES_3.00,_5.4.2/26 Shaders.Glsl.construct
+GLSL_ES_3.00,_5.4.2/27 Shaders.Glsl.construct
+GLSL_ES_3.00,_5.4.2/28 Shaders.Glsl.construct
+GLSL_ES_3.00,_5.4.2/29 Shaders.Glsl.construct
+GLSL_ES_3.00,_5.4.2/30 Shaders.Glsl.construct
+GLSL_ES_3.00,_5.4.2/31 reader
+GLSL_ES_3.00,_5.4.2/32 reader
+GLSL_ES_3.00,_5.4.2/33 Shaders.Glsl.construct
+GLSL_ES_3.00,_5.4.3/1 Shaders.Glsl.expr
+GLSL_ES_3.00,_5.4.3/2 reader
+GLSL_ES_3.00,_5.4.3/3 reader
+GLSL_ES_3.00,_5.4.3/4 reader
+GLSL_ES_3.00,_5.4.3/5 Shaders.Glsl.construct, Shaders.Glsl.expr
+GLSL_ES_3.00,_5.4.3/6 Shaders.Glsl.expr
+GLSL_ES_3.00,_5.4.3/7 Shaders.Glsl.expr
+GLSL_ES_3.00,_5.4.4/1 Shaders.Glsl.expr
+GLSL_ES_3.00,_5.4.4/2 reader
+GLSL_ES_3.00,_5.4.4/3 reader
+GLSL_ES_3.00,_5.4.4/4 reader
+GLSL_ES_3.00,_5.4.4/5 reader
+GLSL_ES_3.00,_5.4.4/6 Shaders.Glsl.expr
+GLSL_ES_3.00,_5.4.4/7 Shaders.Glsl.construct
+GLSL_ES_3.00,_5.4.4/8 Shaders.Glsl.expr
+GLSL_ES_3.00,_5.5/1 Shaders.Glsl.componentsOf
+GLSL_ES_3.00,_5.5/2 Shaders.Glsl.componentsOf
+GLSL_ES_3.00,_5.5/3 Shaders.Glsl.componentsOf
+GLSL_ES_3.00,_5.5/4 Shaders.Glsl.componentsOf
+GLSL_ES_3.00,_5.5/5 Shaders.Glsl.componentsOf
+GLSL_ES_3.00,_5.5/6 Shaders.Glsl.componentsOf
+GLSL_ES_3.00,_5.5/7 Shaders.Glsl.componentsOf
+GLSL_ES_3.00,_5.5/8 Shaders.Glsl.componentsOf
+GLSL_ES_3.00,_5.5/9 Shaders.Glsl.componentsOf
+GLSL_ES_3.00,_5.5/10 Shaders.Glsl.componentsOf
+GLSL_ES_3.00,_5.5/11 Shaders.Glsl.expr
+GLSL_ES_3.00,_5.5/12 reader
+GLSL_ES_3.00,_5.5/13 Shaders.Glsl.Term.constant, Shaders.Glsl.expr
+GLSL_ES_3.00,_5.5/15 Shaders.Glsl.componentsOf
+GLSL_ES_3.00,_5.5/16 Shaders.Glsl.expr
+GLSL_ES_3.00,_5.5/17 Shaders.Glsl.componentsOf
+GLSL_ES_3.00,_5.5/18 Shaders.Glsl.componentsOf
+GLSL_ES_3.00,_5.5/19 Shaders.Glsl.componentsOf
+GLSL_ES_3.00,_5.5/20 Shaders.Glsl.componentsOf
+GLSL_ES_3.00,_5.5/21 reader
+GLSL_ES_3.00,_5.5/22 reader
+GLSL_ES_3.00,_5.5/23 Shaders.Glsl.expr
+GLSL_ES_3.00,_5.5/24 Shaders.Glsl.Pointer.write
+GLSL_ES_3.00,_5.5/25 Shaders.Glsl.Pointer.write
+GLSL_ES_3.00,_5.5/26 Shaders.Glsl.Pointer.write, Shaders.Glsl.Term.isPlace
+GLSL_ES_3.00,_5.5/27 Shaders.Glsl.expr
+GLSL_ES_3.00,_5.5/28 reader
+GLSL_ES_3.00,_5.5/29 reader
+GLSL_ES_3.00,_5.5/30 Shaders.Glsl.Pointer.element
+GLSL_ES_3.00,_5.5/31 Shaders.Glsl.expr
+GLSL_ES_3.00,_5.5/32 Shaders.Glsl.expr
+GLSL_ES_3.00,_5.5/33 Shaders.Glsl.Pointer.element
+GLSL_ES_3.00,_5.5/34 Shaders.Glsl.expr
+GLSL_ES_3.00,_5.5/35 Shaders.Glsl.Pointer.read
+GLSL_ES_3.00,_5.5/36 Shaders.Glsl.expr
+GLSL_ES_3.00,_5.6/1 Shaders.Glsl.expr
+GLSL_ES_3.00,_5.6/2 Shaders.Glsl.expr
+GLSL_ES_3.00,_5.6/3 Shaders.Glsl.Pointer.element
+GLSL_ES_3.00,_5.6/4 Shaders.Glsl.expr
+GLSL_ES_3.00,_5.6/5 Shaders.Glsl.expr
+GLSL_ES_3.00,_5.6/7 Shaders.Glsl.Pointer.read
+GLSL_ES_3.00,_5.6/8 Shaders.Glsl.expr
+GLSL_ES_3.00,_5.7/1 Shaders.Glsl.expr
+GLSL_ES_3.00,_5.7/3 Shaders.Glsl.binaryType
+GLSL_ES_3.00,_5.7/4 Shaders.Glsl.binaryType
+GLSL_ES_3.00,_5.7/5 Shaders.Glsl.binaryType
+GLSL_ES_3.00,_5.7/6 Shaders.Glsl.binaryType
+GLSL_ES_3.00,_5.7/7 Shaders.Glsl.binaryType
+GLSL_ES_3.00,_5.7/8 Shaders.Glsl.binaryType
+GLSL_ES_3.00,_5.7/9 Shaders.Glsl.binaryType
+GLSL_ES_3.00,_5.7/10 Shaders.Glsl.binaryType
+GLSL_ES_3.00,_5.7/11 Shaders.Glsl.Ty.void, Shaders.Glsl.binaryType
+GLSL_ES_3.00,_5.7/12 Shaders.Glsl.same
+GLSL_ES_3.00,_5.7/13 Shaders.Glsl.expr
+GLSL_ES_3.00,_5.7/14 reader
+GLSL_ES_3.00,_5.7/15 reader
+GLSL_ES_3.00,_5.7/16 Shaders.Glsl.Pointer.element
+GLSL_ES_3.00,_5.7/17 Shaders.Glsl.expr
+GLSL_ES_3.00,_5.7/18 Shaders.Glsl.expr
+GLSL_ES_3.00,_5.7/19 Shaders.Glsl.expr
+GLSL_ES_3.00,_5.7/20 Shaders.Glsl.expr
+GLSL_ES_3.00,_5.7/21 Shaders.Glsl.expr
+GLSL_ES_3.00,_5.8/1 Shaders.Glsl.Reader.assignmentOf
+GLSL_ES_3.00,_5.8/2 Shaders.Glsl.Reader.assignmentOf
+GLSL_ES_3.00,_5.8/3 Shaders.Glsl.Pointer, Shaders.Glsl.place
+GLSL_ES_3.00,_5.8/4 Shaders.Glsl.Pointer.write, Shaders.Glsl.eval
+GLSL_ES_3.00,_5.8/5 Shaders.Glsl.expr
+GLSL_ES_3.00,_5.8/6 Shaders.Glsl.expr
+GLSL_ES_3.00,_5.8/7 Shaders.Glsl.Term.isPlace
+GLSL_ES_3.00,_5.8/8 Shaders.Glsl.Pointer, Shaders.Glsl.Term.isPlace
+GLSL_ES_3.00,_5.8/9 Shaders.Glsl.Term.isPlace
+GLSL_ES_3.00,_5.8/10 Shaders.Glsl.Term.isPlace
+GLSL_ES_3.00,_5.8/11 Shaders.Glsl.Term.isPlace, Shaders.Glsl.expr
+GLSL_ES_3.00,_5.8/12 Shaders.Glsl.place
+GLSL_ES_3.00,_5.8/13 Shaders.Glsl.Reader.assignmentOf
+GLSL_ES_3.00,_5.8/14 Shaders.Glsl.Reader.assignmentOf
+GLSL_ES_3.00,_5.8/15 Shaders.Glsl.Reader.assignmentOf
+GLSL_ES_3.00,_5.8/16 Shaders.Glsl.Reader.assignmentOf
+GLSL_ES_3.00,_5.8/17 Shaders.Glsl.Reader.assignmentOf
+GLSL_ES_3.00,_5.8/18 Shaders.Glsl.Reader.assignmentOf
+GLSL_ES_3.00,_5.8/19 Shaders.Glsl.Reader.assignmentOf
+GLSL_ES_3.00,_5.8/20 Shaders.Glsl.Reader.assignmentOf
+GLSL_ES_3.00,_5.8/21 Shaders.Glsl.Reader.assignmentOf
+GLSL_ES_3.00,_5.8/22 Shaders.Glsl.Reader.assignmentOf
+GLSL_ES_3.00,_5.8/23 Shaders.Glsl.Reader.assignmentOf
+GLSL_ES_3.00,_5.8/24 Shaders.Glsl.expr
+GLSL_ES_3.00,_5.8/25 Shaders.Glsl.expr
+GLSL_ES_3.00,_5.8/26 Shaders.Glsl.expr
+GLSL_ES_3.00,_5.8/27 Shaders.Glsl.expr
+GLSL_ES_3.00,_5.8/28 Shaders.Glsl.Structures.undefined, Shaders.Glsl.exec
+GLSL_ES_3.00,_5.9/1 Shaders.Glsl.Expr
+GLSL_ES_3.00,_5.9/2 Shaders.Glsl.Expr
+GLSL_ES_3.00,_5.9/3 Shaders.Glsl.Expr
+GLSL_ES_3.00,_5.9/4 Shaders.Glsl.Expr
+GLSL_ES_3.00,_5.9/5 Shaders.Glsl.Expr
+GLSL_ES_3.00,_5.9/6 Shaders.Glsl.Expr
+GLSL_ES_3.00,_5.9/7 Shaders.Glsl.Expr
+GLSL_ES_3.00,_5.9/8 Shaders.Glsl.Expr
+GLSL_ES_3.00,_5.9/9 Shaders.Glsl.Expr
+GLSL_ES_3.00,_5.9/10 Shaders.Glsl.Expr
+GLSL_ES_3.00,_5.9/11 Shaders.Glsl.Reader.expr
+GLSL_ES_3.00,_5.9/12 Shaders.Glsl.Reader.expr
+GLSL_ES_3.00,_5.9/13 Shaders.Glsl.Reader.expr
+GLSL_ES_3.00,_5.9/14 Shaders.Glsl.binaryType, Shaders.Glsl.integerOperator
+GLSL_ES_3.00,_5.9/15 Shaders.Glsl.binaryType
+GLSL_ES_3.00,_5.9/16 Shaders.Glsl.binaryType
+GLSL_ES_3.00,_5.9/17 Shaders.Glsl.binaryType
+GLSL_ES_3.00,_5.9/18 Shaders.Glsl.binaryType
+GLSL_ES_3.00,_5.9/19 Shaders.Glsl.binaryType
+GLSL_ES_3.00,_5.9/20 Shaders.Glsl.binaryType, Shaders.Glsl.each
+GLSL_ES_3.00,_5.9/21 Shaders.Glsl.binaryType, Shaders.Glsl.each
+GLSL_ES_3.00,_5.9/22 Shaders.Glsl.binaryType, Shaders.Glsl.each
+GLSL_ES_3.00,_5.9/23 Shaders.Glsl.binaryType, Shaders.Glsl.each
+GLSL_ES_3.00,_5.9/24 Shaders.Glsl.binaryType
+GLSL_ES_3.00,_5.9/25 Shaders.Glsl.binaryType
+GLSL_ES_3.00,_5.9/26 Shaders.Glsl.binaryType
+GLSL_ES_3.00,_5.9/27 Shaders.Glsl.binaryType, Shaders.Glsl.product
+GLSL_ES_3.00,_5.9/28 Shaders.Glsl.binaryType, Shaders.Glsl.columnsOf, Shaders.Glsl.rowsOf
+GLSL_ES_3.00,_5.9/29 Shaders.Glsl.binaryType
+GLSL_ES_3.00,_5.9/30 Shaders.Glsl.binaryType, Shaders.Glsl.dot, Shaders.Glsl.product
+GLSL_ES_3.00,_5.9/31 Shaders.Glsl.binaryType
+GLSL_ES_3.00,_5.9/32 Shaders.Glsl.binaryType
+GLSL_ES_3.00,_5.9/33 Shaders.Glsl.integerOperator
+GLSL_ES_3.00,_5.9/34 reader
+GLSL_ES_3.00,_5.9/35 Shaders.Glsl.binaryType, Shaders.Glsl.integerOperator
+GLSL_ES_3.00,_5.9/36 Shaders.Glsl.binaryType
+GLSL_ES_3.00,_5.9/37 Shaders.Glsl.binaryType
+GLSL_ES_3.00,_5.9/38 Shaders.Glsl.binaryType, Shaders.Glsl.each
+GLSL_ES_3.00,_5.9/39 Shaders.Glsl.binaryType, Shaders.Glsl.each
+GLSL_ES_3.00,_5.9/40 Shaders.Glsl.binaryType, Shaders.Glsl.integerOperator
+GLSL_ES_3.00,_5.9/41 Shaders.Glsl.binaryType, Shaders.Glsl.integerOperator
+GLSL_ES_3.00,_5.9/42 Shaders.Glsl.binaryType, Shaders.Glsl.integerOperator
+GLSL_ES_3.00,_5.9/43 Shaders.Glsl.binaryType
+GLSL_ES_3.00,_5.9/44 Shaders.Glsl.expr, Shaders.Glsl.unaryScalar
+GLSL_ES_3.00,_5.9/45 Shaders.Glsl.eval, Shaders.Glsl.unaryScalar, Shaders.Glsl.unaryValue
+GLSL_ES_3.00,_5.9/46 Shaders.Glsl.unaryScalar
+GLSL_ES_3.00,_5.9/47 Shaders.Glsl.expr
+GLSL_ES_3.00,_5.9/48 Shaders.Glsl.Term.constant, Shaders.Glsl.eval
+GLSL_ES_3.00,_5.9/49 Shaders.Glsl.Term.constant
+GLSL_ES_3.00,_5.9/50 Shaders.Glsl.binaryType
+GLSL_ES_3.00,_5.9/51 Shaders.Glsl.binaryType
+GLSL_ES_3.00,_5.9/52 Shaders.Glsl.binaryType
+GLSL_ES_3.00,_5.9/53 reader
+GLSL_ES_3.00,_5.9/54 Shaders.Glsl.binaryType
+GLSL_ES_3.00,_5.9/55 Shaders.Glsl.binaryType
+GLSL_ES_3.00,_5.9/56 Shaders.Glsl.binaryType
+GLSL_ES_3.00,_5.9/57 Shaders.Glsl.same
+GLSL_ES_3.00,_5.9/58 reader
+GLSL_ES_3.00,_5.9/59 Shaders.Glsl.binaryScalar, Shaders.Glsl.binaryType
+GLSL_ES_3.00,_5.9/60 Shaders.Glsl.binaryScalar, Shaders.Glsl.eval
+GLSL_ES_3.00,_5.9/61 Shaders.Glsl.binaryScalar, Shaders.Glsl.eval
+GLSL_ES_3.00,_5.9/62 Shaders.Glsl.binaryScalar
+GLSL_ES_3.00,_5.9/63 Shaders.Glsl.unaryScalar
+GLSL_ES_3.00,_5.9/64 Shaders.Glsl.unaryScalar
+GLSL_ES_3.00,_5.9/65 reader
+GLSL_ES_3.00,_5.9/66 Shaders.Glsl.expr
+GLSL_ES_3.00,_5.9/67 Shaders.Glsl.operand
+GLSL_ES_3.00,_5.9/68 Shaders.Glsl.expr
+GLSL_ES_3.00,_5.9/69 Shaders.Glsl.expr
+GLSL_ES_3.00,_5.9/70 Shaders.Glsl.expr
+GLSL_ES_3.00,_5.9/71 Shaders.Glsl.expr
+GLSL_ES_3.00,_5.9/72 Shaders.Glsl.eval
+GLSL_ES_3.00,_5.9/73 Shaders.Glsl.eval
+GLSL_ES_3.00,_5.9/74 Shaders.Glsl.expr
+GLSL_ES_3.00,_5.9/75 Shaders.Glsl.expr
+GLSL_ES_3.00,_5.9/76 Shaders.Glsl.unaryScalar
+GLSL_ES_3.00,_5.9/77 Shaders.Glsl.unaryScalar
+GLSL_ES_3.00,_5.9/78 Shaders.Glsl.binaryType, Shaders.Glsl.integerOperator
+GLSL_ES_3.00,_5.9/79 Shaders.Glsl.binaryType
+GLSL_ES_3.00,_5.9/80 Shaders.Glsl.binaryType
+GLSL_ES_3.00,_5.9/81 Shaders.Glsl.binaryType
+GLSL_ES_3.00,_5.9/82 Shaders.Glsl.binaryType
+GLSL_ES_3.00,_5.9/83 Shaders.Glsl.binaryType
+GLSL_ES_3.00,_5.9/84 Shaders.Glsl.integerOperator
+GLSL_ES_3.00,_5.9/85 Shaders.Glsl.integerOperator
+GLSL_ES_3.00,_5.9/86 Shaders.Glsl.integerOperator
+GLSL_ES_3.00,_5.9/87 Shaders.Glsl.integerOperator
+GLSL_ES_3.00,_5.9/88 Shaders.Glsl.integerOperator
+GLSL_ES_3.00,_5.9/89 Shaders.Glsl.binaryType, Shaders.Glsl.integerOperator
+GLSL_ES_3.00,_5.9/90 Shaders.Glsl.binaryType
+GLSL_ES_3.00,_5.9/91 Shaders.Glsl.binaryType
+GLSL_ES_3.00,_5.9/92 Shaders.Glsl.binaryType, Shaders.Glsl.each
+GLSL_ES_3.00,_5.9/93 Shaders.Glsl.binaryType
+GLSL_ES_3.00,_5.9/94 Shaders.Glsl.integerOperator
+GLSL_ES_3.00,_5.9/95 Shaders.Glsl.integerOperator
+GLSL_ES_3.00,_5.9/96 Shaders.Glsl.integerOperator
+GLSL_ES_3.00,_5.9/97 reader
+GLSL_ES_3.00,_5.9/98 Shaders.Glsl.expr
+GLSL_ES_3.00,_5.10/1 Shaders.Glsl.each
+GLSL_ES_3.00,_5.10/2 Shaders.Glsl.each
+GLSL_ES_3.00,_5.10/3 reader
+GLSL_ES_3.00,_5.10/4 reader
+GLSL_ES_3.00,_5.10/5 Shaders.Glsl.each
+GLSL_ES_3.00,_5.10/6 Shaders.Glsl.each
+GLSL_ES_3.00,_5.10/7 Shaders.Glsl.each
+GLSL_ES_3.00,_5.10/8 Shaders.Glsl.each
+GLSL_ES_3.00,_5.10/9 Shaders.Glsl.each
+GLSL_ES_3.00,_5.10/10 Shaders.Glsl.each
+GLSL_ES_3.00,_5.10/11 Shaders.Glsl.each
+GLSL_ES_3.00,_5.10/12 Shaders.Glsl.each
+GLSL_ES_3.00,_5.10/13 Shaders.Glsl.product
+GLSL_ES_3.00,_5.10/14 Shaders.Glsl.dot, Shaders.Glsl.product
+GLSL_ES_3.00,_5.10/15 Shaders.Glsl.product
+GLSL_ES_3.00,_5.10/16 Shaders.Glsl.product
+GLSL_ES_3.00,_5.10/17 Shaders.Glsl.product
+GLSL_ES_3.00,_5.10/18 Shaders.Glsl.product
+GLSL_ES_3.00,_5.10/19 Shaders.Glsl.product
+GLSL_ES_3.00,_5.10/20 Shaders.Glsl.product
+GLSL_ES_3.00,_5.10/21 Shaders.Glsl.product
+GLSL_ES_3.00,_5.10/22 Shaders.Glsl.product
+GLSL_ES_3.00,_5.10/23 Shaders.Glsl.product
+GLSL_ES_3.00,_5.10/24 Shaders.Glsl.product
+GLSL_ES_3.00,_5.10/25 Shaders.Glsl.product
+GLSL_ES_3.00,_5.10/26 Shaders.Glsl.product
+GLSL_ES_3.00,_5.10/27 Shaders.Glsl.product
+GLSL_ES_3.00,_5.10/28 Shaders.Glsl.product
+GLSL_ES_3.00,_5.10/29 Shaders.Glsl.product
+GLSL_ES_3.00,_5.10/30 Shaders.Glsl.product
+GLSL_ES_3.00,_5.11/1 Shaders.Glsl.operation
+GLSL_ES_3.00,_5.11/2 Shaders.Glsl.operation
+GLSL_ES_3.00,_5.11/3 Shaders.Glsl.operation
+GLSL_ES_3.00,_5.11/4 Shaders.Glsl.operation
+GLSL_ES_3.00,_5.11/5 Shaders.Glsl.repeated
+GLSL_ES_3.00,_5.11/6 Shaders.Glsl.highpOperation, Shaders.Glsl.operation
+GLSL_ES_3.00,_5.11/7 Shaders.Glsl.operation
+GLSL_ES_3.00,_6/1 reader
+GLSL_ES_3.00,_6/2 reader
+GLSL_ES_3.00,_6/3 reader
+GLSL_ES_3.00,_6/4 reader
+GLSL_ES_3.00,_6/5 reader
+GLSL_ES_3.00,_6/6 reader
+GLSL_ES_3.00,_6/7 Shaders.Glsl.Global
+GLSL_ES_3.00,_6/8 Shaders.Glsl.Global, Shaders.Glsl.global
+GLSL_ES_3.00,_6/9 Shaders.Glsl.Global, Shaders.Glsl.global
+GLSL_ES_3.00,_6/10 Shaders.Glsl.Global, Shaders.Glsl.global
+GLSL_ES_3.00,_6/11 Shaders.Glsl.Global, Shaders.Glsl.global
+GLSL_ES_3.00,_6/12 Shaders.Glsl.Global, Shaders.Glsl.global
+GLSL_ES_3.00,_6/13 Shaders.Glsl.Global, Shaders.Glsl.global
+GLSL_ES_3.00,_6/14 Shaders.Glsl.Stmt
+GLSL_ES_3.00,_6/15 Shaders.Glsl.Stmt
+GLSL_ES_3.00,_6/16 Shaders.Glsl.Stmt
+GLSL_ES_3.00,_6/17 Shaders.Glsl.Stmt
+GLSL_ES_3.00,_6/18 Shaders.Glsl.Stmt
+GLSL_ES_3.00,_6/19 Shaders.Glsl.Stmt
+GLSL_ES_3.00,_6/20 Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_6/21 reader
+GLSL_ES_3.00,_6/22 reader
+GLSL_ES_3.00,_6.1/1 Shaders.Glsl.global
+GLSL_ES_3.00,_6.1/2 reader
+GLSL_ES_3.00,_6.1/3 reader
+GLSL_ES_3.00,_6.1/4 reader
+GLSL_ES_3.00,_6.1/5 Shaders.Glsl.statement
+GLSL_ES_3.00,_6.1/6 Shaders.Glsl.statement
+GLSL_ES_3.00,_6.1/7 Shaders.Glsl.statement
+GLSL_ES_3.00,_6.1/8 Shaders.Glsl.statement
+GLSL_ES_3.00,_6.1/9 Shaders.Glsl.parameterOf
+GLSL_ES_3.00,_6.1/10 Shaders.Glsl.expr
+GLSL_ES_3.00,_6.1/11 Shaders.Glsl.functionOf
+GLSL_ES_3.00,_6.1/12 Shaders.Glsl.parameterOf
+GLSL_ES_3.00,_6.1/13 Shaders.Glsl.expr
+GLSL_ES_3.00,_6.1/14 Shaders.Glsl.functionOf
+GLSL_ES_3.00,_6.1/15 Shaders.Glsl.functionOf
+GLSL_ES_3.00,_6.1/16 reader
+GLSL_ES_3.00,_6.1/17 Shaders.Glsl.compile, Shaders.Glsl.functionOf
+GLSL_ES_3.00,_6.1/18 reader
+GLSL_ES_3.00,_6.1/19 reader
+GLSL_ES_3.00,_6.1/20 Shaders.Glsl.statement
+GLSL_ES_3.00,_6.1/21 Shaders.Glsl.statement
+GLSL_ES_3.00,_6.1/22 Shaders.Glsl.statement
+GLSL_ES_3.00,_6.1/23 Shaders.Glsl.statement
+GLSL_ES_3.00,_6.1/24 Shaders.Glsl.functionOf, Shaders.Glsl.parameterOf
+GLSL_ES_3.00,_6.1/25 Shaders.Glsl.parameterOf
+GLSL_ES_3.00,_6.1/26 Shaders.Glsl.parameterOf
+GLSL_ES_3.00,_6.1/27 Shaders.Glsl.functionOf, Shaders.Glsl.parameterOf
+GLSL_ES_3.00,_6.1/28 Shaders.Glsl.functionOf
+GLSL_ES_3.00,_6.1/29 Shaders.Glsl.Signature, Shaders.Glsl.functionOf
+GLSL_ES_3.00,_6.1/30 Shaders.Glsl.Signature, Shaders.Glsl.functionOf
+GLSL_ES_3.00,_6.1/31 Shaders.Glsl.expr
+GLSL_ES_3.00,_6.1/32 reader
+GLSL_ES_3.00,_6.1/33 Shaders.Glsl.functionOf
+GLSL_ES_3.00,_6.1/34 reader
+GLSL_ES_3.00,_6.1/35 Shaders.Glsl.expr
+GLSL_ES_3.00,_6.1/36 Shaders.Glsl.functionOf
+GLSL_ES_3.00,_6.1/37 Shaders.Glsl.functionOf
+GLSL_ES_3.00,_6.1/38 Shaders.Glsl.Shader.run, Shaders.Glsl.functionOf
+GLSL_ES_3.00,_6.1/39 Shaders.Glsl.checkShader, Shaders.Glsl.functionOf
+GLSL_ES_3.00,_6.1/40 Shaders.Glsl.functionOf
+GLSL_ES_3.00,_6.1/41 Shaders.Glsl.functionOf
+GLSL_ES_3.00,_6.1/42 Shaders.Glsl.callFunction
+GLSL_ES_3.00,_6.1/43 reader
+GLSL_ES_3.00,_6.1/44 Shaders.Glsl.functionOf
+GLSL_ES_3.00,_6.1.1/1 Shaders.Glsl.callFunction
+GLSL_ES_3.00,_6.1.1/2 Shaders.Glsl.callFunction
+GLSL_ES_3.00,_6.1.1/3 Shaders.Glsl.callFunction
+GLSL_ES_3.00,_6.1.1/4 head
+GLSL_ES_3.00,_6.1.1/5 Shaders.Glsl.Passing
+GLSL_ES_3.00,_6.1.1/6 Shaders.Glsl.Passing, Shaders.Glsl.arguments
+GLSL_ES_3.00,_6.1.1/7 Shaders.Glsl.Passing
+GLSL_ES_3.00,_6.1.1/8 Shaders.Glsl.Passing
+GLSL_ES_3.00,_6.1.1/9 Shaders.Glsl.Passing
+GLSL_ES_3.00,_6.1.1/10 Shaders.Glsl.eval, Shaders.Glsl.operand
+GLSL_ES_3.00,_6.1.1/11 Shaders.Glsl.callFunction
+GLSL_ES_3.00,_6.1.1/12 Shaders.Glsl.callFunction, Shaders.Glsl.eval, Shaders.Glsl.expr
+GLSL_ES_3.00,_6.1.1/13 Shaders.Glsl.eval, Shaders.Glsl.expr
+GLSL_ES_3.00,_6.1.1/14 Shaders.Glsl.copyBack
+GLSL_ES_3.00,_6.1.1/15 Shaders.Glsl.global
+GLSL_ES_3.00,_6.1.1/16 Shaders.Glsl.global
+GLSL_ES_3.00,_6.1.1/17 Shaders.Glsl.global
+GLSL_ES_3.00,_6.1.1/18 Shaders.Glsl.expr
+GLSL_ES_3.00,_6.1.1/19 Shaders.Glsl.functionOf
+GLSL_ES_3.00,_6.1.1/20 Shaders.Glsl.parameterOf
+GLSL_ES_3.00,_6.1.1/22 Shaders.Glsl.parameterOf
+GLSL_ES_3.00,_6.1.1/23 Shaders.Glsl.parameterOf
+GLSL_ES_3.00,_6.1.1/24 Shaders.Glsl.parameterOf
+GLSL_ES_3.00,_6.1.1/25 Shaders.Glsl.parameterOf
+GLSL_ES_3.00,_6.1.1/26 Shaders.Glsl.parameterOf
+GLSL_ES_3.00,_6.1.1/27 Shaders.Glsl.parameterOf
+GLSL_ES_3.00,_6.1.1/28 Shaders.Glsl.parameterOf
+GLSL_ES_3.00,_6.1.1/29 Shaders.Glsl.parameterOf
+GLSL_ES_3.00,_6.1.1/30 Shaders.Glsl.parameterOf
+GLSL_ES_3.00,_6.1.1/31 Shaders.Glsl.parameterOf
+GLSL_ES_3.00,_6.1.1/32 Shaders.Glsl.parameterOf
+GLSL_ES_3.00,_6.1.1/33 Shaders.Glsl.compile
+GLSL_ES_3.00,_6.1.1/34 Shaders.Glsl.compile
+GLSL_ES_3.00,_6.1.1/35 Shaders.Glsl.compile
+GLSL_ES_3.00,_6.2/1 head
+GLSL_ES_3.00,_6.2/2 Shaders.Glsl.exec
+GLSL_ES_3.00,_6.2/3 Shaders.Glsl.exec
+GLSL_ES_3.00,_6.2/4 Shaders.Glsl.exec
+GLSL_ES_3.00,_6.2/5 Shaders.Glsl.Stmt
+GLSL_ES_3.00,_6.2/6 Shaders.Glsl.statement
+GLSL_ES_3.00,_6.2/7 Shaders.Glsl.Stmt
+GLSL_ES_3.00,_6.2/8 Shaders.Glsl.Stmt
+GLSL_ES_3.00,_6.2/9 Shaders.Glsl.exec
+GLSL_ES_3.00,_6.2/10 Shaders.Glsl.exec
+GLSL_ES_3.00,_6.2/11 Shaders.Glsl.conditionOf
+GLSL_ES_3.00,_6.2/12 Shaders.Glsl.conditionOf
+GLSL_ES_3.00,_6.2/13 Shaders.Glsl.statement
+GLSL_ES_3.00,_6.2/14 Shaders.Glsl.statement
+GLSL_ES_3.00,_6.2/15 Shaders.Glsl.exec, Shaders.Glsl.statement
+GLSL_ES_3.00,_6.2/16 Shaders.Glsl.exec
+GLSL_ES_3.00,_6.2/17 Shaders.Glsl.exec
+GLSL_ES_3.00,_6.2/18 Shaders.Glsl.statement
+GLSL_ES_3.00,_6.2/19 Shaders.Glsl.exec
+GLSL_ES_3.00,_6.2/20 Shaders.Glsl.statement
+GLSL_ES_3.00,_6.2/21 Shaders.Glsl.Around, Shaders.Glsl.statement
+GLSL_ES_3.00,_6.2/22 Shaders.Glsl.statement
+GLSL_ES_3.00,_6.2/23 Shaders.Glsl.statement
+GLSL_ES_3.00,_6.2/24 Shaders.Glsl.Around, Shaders.Glsl.statement
+GLSL_ES_3.00,_6.3/1 head
+GLSL_ES_3.00,_6.3/2 Shaders.Glsl.exec
+GLSL_ES_3.00,_6.3/3 Shaders.Glsl.exec
+GLSL_ES_3.00,_6.3/4 Shaders.Glsl.exec
+GLSL_ES_3.00,_6.3/5 Shaders.Glsl.exec
+GLSL_ES_3.00,_6.3/6 Shaders.Glsl.exec
+GLSL_ES_3.00,_6.3/7 Shaders.Glsl.exec
+GLSL_ES_3.00,_6.3/8 Shaders.Glsl.exec
+GLSL_ES_3.00,_6.3/9 Shaders.Glsl.exec
+GLSL_ES_3.00,_6.3/10 Shaders.Glsl.exec
+GLSL_ES_3.00,_6.3/11 Shaders.Glsl.statement
+GLSL_ES_3.00,_6.3/12 Shaders.Glsl.exec
+GLSL_ES_3.00,_6.3/13 Shaders.Glsl.exec
+GLSL_ES_3.00,_6.3/14 Shaders.Glsl.exec
+GLSL_ES_3.00,_6.3/15 Shaders.Glsl.statement
+GLSL_ES_3.00,_6.3/16 Shaders.Glsl.statement
+GLSL_ES_3.00,_6.3/17 Shaders.Glsl.statement
+GLSL_ES_3.00,_6.3/18 Shaders.Glsl.exec
+GLSL_ES_3.00,_6.3/19 Shaders.Glsl.exec
+GLSL_ES_3.00,_6.3/20 Shaders.Glsl.conditionOf
+GLSL_ES_3.00,_6.3/21 Shaders.Glsl.ConditionExpr, Shaders.Glsl.condition
+GLSL_ES_3.00,_6.3/22 Shaders.Glsl.statement
+GLSL_ES_3.00,_6.3/23 Shaders.Glsl.statement
+GLSL_ES_3.00,_6.3/24 Shaders.Glsl.again
+GLSL_ES_3.00,_6.3/25 Shaders.Glsl.again
+GLSL_ES_3.00,_6.4/1 Shaders.Glsl.Outcome
+GLSL_ES_3.00,_6.4/3 Shaders.Glsl.Outcome
+GLSL_ES_3.00,_6.4/4 Shaders.Glsl.Outcome, Shaders.Glsl.statement
+GLSL_ES_3.00,_6.4/5 Shaders.Glsl.Outcome
+GLSL_ES_3.00,_6.4/6 Shaders.Glsl.Around
+GLSL_ES_3.00,_6.4/7 Shaders.Glsl.exec
+GLSL_ES_3.00,_6.4/8 Shaders.Glsl.exec
+GLSL_ES_3.00,_6.4/9 Shaders.Glsl.exec
+GLSL_ES_3.00,_6.4/10 Shaders.Glsl.Around, Shaders.Glsl.exec
+GLSL_ES_3.00,_6.4/11 Shaders.Glsl.exec
+GLSL_ES_3.00,_6.4/12 Shaders.Glsl.exec
+GLSL_ES_3.00,_6.4/13 Shaders.Glsl.statement
+GLSL_ES_3.00,_6.4/14 Shaders.Glsl.exec
+GLSL_ES_3.00,_6.4/15 Shaders.Glsl.exec
+GLSL_ES_3.00,_6.4/16 reader
+GLSL_ES_3.00,_6.4/17 reader
+GLSL_ES_3.00,_6.4/18 reader
+GLSL_ES_3.00,_6.4/19 reader
+GLSL_ES_3.00,_6.4/20 reader
+GLSL_ES_3.00,_6.4/21 Shaders.Glsl.exec
+GLSL_ES_3.00,_6.4/22 Shaders.Glsl.exec
+GLSL_ES_3.00,_6.4/23 Shaders.Glsl.exec
+GLSL_ES_3.00,_6.4/24 Shaders.Glsl.exec
+GLSL_ES_3.00,_6.4/25 Shaders.Glsl.exec
+GLSL_ES_3.00,_6.4/26 Shaders.Glsl.exec
+GLSL_ES_3.00,_7.1/1 reader
+GLSL_ES_3.00,_7.1/2 reader
+GLSL_ES_3.00,_7.1/3 Shaders.Glsl.builtIn, Shaders.Glsl.isFor
+GLSL_ES_3.00,_7.1/4 Shaders.Glsl.builtIn
+GLSL_ES_3.00,_7.1/5 Shaders.Glsl.builtIn
+GLSL_ES_3.00,_7.1/6 Shaders.Glsl.isFor
+GLSL_ES_3.00,_7.1/7 reader
+GLSL_ES_3.00,_7.1/8 Shaders.Glsl.builtIn
+GLSL_ES_3.00,_7.1/9 reader
+GLSL_ES_3.00,_7.1/10 Shaders.Glsl.Shader.run
+GLSL_ES_3.00,_7.1/11 reader
+GLSL_ES_3.00,_7.1/12 reader
+GLSL_ES_3.00,_7.1/13 Shaders.Glsl.Shader.run
+GLSL_ES_3.00,_7.1/14 reader
+GLSL_ES_3.00,_7.1/15 reader
+GLSL_ES_3.00,_7.1/16 reader
+GLSL_ES_3.00,_7.2/1 Shaders.Glsl.builtIn, Shaders.Glsl.isFor
+GLSL_ES_3.00,_7.2/3 Shaders.Glsl.builtIn
+GLSL_ES_3.00,_7.2/4 reader
+GLSL_ES_3.00,_7.2/8 Shaders.Glsl.Shader.run
+GLSL_ES_3.00,_7.2/9 reader
+GLSL_ES_3.00,_7.2/10 Shaders.Glsl.exec
+GLSL_ES_3.00,_7.2/16 reader
+GLSL_ES_3.00,_7.2/18 reader
+GLSL_ES_3.00,_7.3/1 Shaders.Glsl.builtIn
+GLSL_ES_3.00,_7.3/2 Shaders.Glsl.Env, Shaders.Glsl.Implementation, Shaders.Glsl.builtIn
+GLSL_ES_3.00,_7.3/3 Shaders.Glsl.builtIn
+GLSL_ES_3.00,_7.3/4 Shaders.Glsl.builtIn, Shaders.Glsl.limitOf
+GLSL_ES_3.00,_7.4/1 Shaders.Glsl.builtIn
+GLSL_ES_3.00,_7.4/2 Shaders.Glsl.builtIn
+GLSL_ES_3.00,_8/1 reader
+GLSL_ES_3.00,_8/2 reader
+GLSL_ES_3.00,_8/3 reader
+GLSL_ES_3.00,_8/4 reader
+GLSL_ES_3.00,_8/5 reader
+GLSL_ES_3.00,_8/6 reader
+GLSL_ES_3.00,_8/7 reader
+GLSL_ES_3.00,_8/8 reader
+GLSL_ES_3.00,_8/9 reader
+GLSL_ES_3.00,_8/10 reader
+GLSL_ES_3.00,_8/11 reader
+GLSL_ES_3.00,_8/12 Shaders.Glsl.generics
+GLSL_ES_3.00,_8/13 Shaders.Glsl.generics
+GLSL_ES_3.00,_8/14 Shaders.Glsl.generics
+GLSL_ES_3.00,_8/15 Shaders.Glsl.generics
+GLSL_ES_3.00,_8/16 Shaders.Glsl.generics
+GLSL_ES_3.00,_8/17 Shaders.Glsl.generics
+GLSL_ES_3.00,_8/18 Shaders.Glsl.precisionOfResult
+GLSL_ES_3.00,_8/19 Shaders.Glsl.precisionOfResult
+GLSL_ES_3.00,_8/20 Shaders.Glsl.Signature', Shaders.Glsl.precisionOfResult
+GLSL_ES_3.00,_8/21 Shaders.Glsl.Signature', Shaders.Glsl.precisionOfResult
+GLSL_ES_3.00,_8/22 Shaders.Glsl.Signature', Shaders.Glsl.precisionOfResult
+GLSL_ES_3.00,_8/23 Shaders.Glsl.precisionOfResult
+GLSL_ES_3.00,_8/24 Shaders.Glsl.precisionOfResult
+GLSL_ES_3.00,_8/25 Shaders.Glsl.precisionOfResult
+GLSL_ES_3.00,_8/26 reader
+GLSL_ES_3.00,_8/27 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8/28 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8/29 reader
+GLSL_ES_3.00,_8/30 reader
+GLSL_ES_3.00,_8/31 reader
+GLSL_ES_3.00,_8/32 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8/33 reader
+GLSL_ES_3.00,_8.1/1 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.1/2 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.1/3 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.1/4 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.1/5 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.1/6 head
+GLSL_ES_3.00,_8.1/7 head
+GLSL_ES_3.00,_8.1/8 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.1/9 head
+GLSL_ES_3.00,_8.1/10 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.1/11 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.1/12 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.1/13 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.1/14 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.1/15 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.1/16 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.1/17 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.1/18 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.1/19 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.1/20 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.1/21 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.1/22 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.1/23 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.1/24 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.1/25 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.1/26 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.1/27 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.1/28 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.1/29 head
+GLSL_ES_3.00,_8.1/30 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.1/31 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.1/32 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.1/33 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.1/34 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.1/35 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.1/36 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.1/37 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.1/38 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.1/39 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.2/1 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.2/2 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.2/3 head
+GLSL_ES_3.00,_8.2/4 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.2/5 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.2/6 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.2/7 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.2/8 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.2/9 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.2/10 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.2/11 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.2/12 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.2/13 head
+GLSL_ES_3.00,_8.2/14 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.2/15 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.2/16 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.2/17 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.2/18 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.3/1 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.3/2 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.3/3 head
+GLSL_ES_3.00,_8.3/4 Shaders.Glsl.integerFunction, Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.3/5 Shaders.Glsl.integerFunction, Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.3/6 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.3/7 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.3/8 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.3/9 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.3/10 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.3/11 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.3/12 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.3/13 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.3/14 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.3/15 head
+GLSL_ES_3.00,_8.3/16 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.3/17 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.3/18 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.3/19 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.3/20 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.3/21 Shaders.Glsl.integerFunction, Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.3/22 Shaders.Glsl.integerFunction, Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.3/23 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.3/24 head
+GLSL_ES_3.00,_8.3/25 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.3/26 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.3/27 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.3/28 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.3/29 reader
+GLSL_ES_3.00,_8.3/30 reader
+GLSL_ES_3.00,_8.3/31 reader
+GLSL_ES_3.00,_8.3/32 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.3/33 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.3/34 reader
+GLSL_ES_3.00,_8.3/35 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.3/36 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.3/37 Shaders.Glsl.numberFunction
+GLSL_ES_3.00,_8.3/38 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.3/39 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.3/40 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.3/41 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.3/42 head
+GLSL_ES_3.00,_8.3/43 Shaders.Glsl.builtinValue, Shaders.Glsl.precisionOfResult
+GLSL_ES_3.00,_8.3/44 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.3/45 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.3/46 Shaders.Glsl.builtinValue, Shaders.Glsl.precisionOfResult
+GLSL_ES_3.00,_8.3/47 Shaders.Glsl.builtinValue, Shaders.Glsl.numberOfBits
+GLSL_ES_3.00,_8.3/48 Shaders.Glsl.builtinValue, Shaders.Glsl.numberOfBits
+GLSL_ES_3.00,_8.3/49 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.4/1 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.4/2 head
+GLSL_ES_3.00,_8.4/3 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.4/4 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.4/5 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.4/6 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.4/7 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.4/8 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.4/9 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.4/10 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.4/11 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.4/12 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.4/13 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.4/14 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.4/15 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.4/16 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.4/17 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.4/18 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.4/19 head
+GLSL_ES_3.00,_8.4/20 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.4/21 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.4/22 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.4/23 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.4/24 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.4/25 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.4/26 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.4/27 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.4/28 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.4/29 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.4/30 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.5/1 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.5/2 head
+GLSL_ES_3.00,_8.5/3 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.5/4 Shaders.Glsl.builtinValue, Shaders.Glsl.lengthOf
+GLSL_ES_3.00,_8.5/5 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.5/6 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.5/7 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.5/8 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.5/9 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.5/10 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.5/11 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.5/12 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.5/13 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.5/14 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.5/15 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.5/16 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.5/17 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.5/18 out it asks something of authors, and nothing of who reads what they make
+GLSL_ES_3.00,_8.5/19 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.5/20 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.5/21 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.5/22 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.5/23 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.5/24 out it asks something of authors, and nothing of who reads what they make
+GLSL_ES_3.00,_8.6/1 head
+GLSL_ES_3.00,_8.6/2 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.6/3 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.6/4 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.6/5 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.6/6 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.6/7 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.6/8 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.6/9 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.6/10 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.6/11 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.6/12 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.6/13 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.7/1 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.7/2 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.7/3 Shaders.Glsl.builtinValue, Shaders.Glsl.generics
+GLSL_ES_3.00,_8.7/4 Shaders.Glsl.builtinValue, Shaders.Glsl.generics
+GLSL_ES_3.00,_8.7/6 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.7/7 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.7/8 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.7/9 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.7/10 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.7/11 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.7/12 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.7/13 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.7/14 Shaders.Glsl.builtinValue
+GLSL_ES_3.00,_8.8/1 Shaders.Glsl.expr
+GLSL_ES_3.00,_8.8/3 reader
+GLSL_ES_3.00,_8.8/4 reader
+GLSL_ES_3.00,_8.8/5 reader
+GLSL_ES_3.00,_8.8/9 Shaders.Glsl.Prototype.meanings
+GLSL_ES_3.00,_8.8/10 reader
+GLSL_ES_3.00,_8.8/11 reader
+GLSL_ES_3.00,_8.8/12 reader
+GLSL_ES_3.00,_8.8/20 Shaders.Glsl.Prototype.meanings
+GLSL_ES_3.00,_8.8/21 Shaders.Glsl.Prototype.meanings
+GLSL_ES_3.00,_8.8/22 Shaders.Glsl.Prototype.meanings
+GLSL_ES_3.00,_8.8/23 Shaders.Glsl.generics
+GLSL_ES_3.00,_8.8/24 Shaders.Glsl.generics
+GLSL_ES_3.00,_8.8/31 Shaders.Glsl.expr
+GLSL_ES_3.00,_8.8/32 Shaders.Glsl.expr
+GLSL_ES_3.00,_8.8/60 Shaders.Glsl.expr
+GLSL_ES_3.00,_8.8/61 Shaders.Glsl.expr
+GLSL_ES_3.00,_8.9/1 Shaders.Glsl.derivatives
+GLSL_ES_3.00,_8.9/2 reader
+GLSL_ES_3.00,_8.9/6 head
+GLSL_ES_3.00,_8.9/9 head
+GLSL_ES_3.00,_8.9/25 reader
+GLSL_ES_3.00,_8.9/33 Shaders.Glsl.expr
+GLSL_ES_3.00,_8.9/34 reader
+GLSL_ES_3.00,_8.9/35 head
+GLSL_ES_3.00,_8.9/38 reader
+GLSL_ES_3.00,_8.9/39 reader
+GLSL_ES_3.00,_9/1 Shaders.Glsl.parse
+GLSL_ES_3.00,_9/2 head
+GLSL_ES_3.00,_9/3 Shaders.Glsl.Es300.productions
+GLSL_ES_3.00,_9/4 Shaders.Glsl.Es300.productions
+GLSL_ES_3.00,_9/5 Shaders.Glsl.Es300.productions
+GLSL_ES_3.00,_9/6 Shaders.Glsl.Es300.productions
+GLSL_ES_3.00,_9/7 Shaders.Glsl.Es300.productions
+GLSL_ES_3.00,_9/8 Shaders.Glsl.Es300.productions
+GLSL_ES_3.00,_9/9 Shaders.Glsl.parse
+GLSL_ES_3.00,_9/10 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/11 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/12 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/13 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/14 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/15 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/16 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/17 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/18 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/19 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/20 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/21 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/22 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar, Shaders.Glsl.Version.tables
+GLSL_ES_3.00,_9/23 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/24 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/25 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/26 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/27 Shaders.Glsl.Reader.callee, Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/28 Shaders.Glsl.Reader.callee, Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/29 Shaders.Glsl.Reader.callee, Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/30 Shaders.Glsl.Reader.callee, Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/31 Shaders.Glsl.Reader.callee, Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/32 Shaders.Glsl.Reader.callee, Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/33 Shaders.Glsl.Reader.callee, Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/34 Shaders.Glsl.Reader.callee, Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/35 Shaders.Glsl.Reader.callee, Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/36 Shaders.Glsl.Reader.callee, Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/37 Shaders.Glsl.Reader.callee, Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/38 Shaders.Glsl.Reader.callee, Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/39 Shaders.Glsl.Reader.callee, Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/40 Shaders.Glsl.Reader.callee, Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/41 Shaders.Glsl.Reader.callee, Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/42 Shaders.Glsl.Reader.callee, Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/43 Shaders.Glsl.Reader.callee, Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/44 Shaders.Glsl.Reader.callee, Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/45 Shaders.Glsl.Reader.callee, Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/46 Shaders.Glsl.Reader.callee, Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/47 Shaders.Glsl.Reader.callee, Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/48 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/49 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/50 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/51 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/52 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/53 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/54 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/55 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/56 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/57 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/58 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/59 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/60 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/61 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/62 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/63 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/64 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/65 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/66 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/67 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/68 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/69 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/70 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/71 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/72 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/73 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/74 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/75 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/76 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/77 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/78 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/79 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/80 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/81 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/82 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/83 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/84 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/85 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/86 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/87 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/88 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/89 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/90 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/91 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/92 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/93 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/94 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/95 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/96 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/97 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/98 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/99 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/100 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/101 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/102 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/103 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/104 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/105 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/106 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/107 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/108 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/109 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/110 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/111 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/112 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/113 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/114 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/115 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/116 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/117 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/118 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/119 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/120 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/121 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/122 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/123 Shaders.Glsl.Reader.expr, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/124 Shaders.Glsl.Declaration, Shaders.Glsl.Reader.declaration, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/125 Shaders.Glsl.Declaration, Shaders.Glsl.Reader.declaration, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/126 Shaders.Glsl.Declaration, Shaders.Glsl.Reader.declaration, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/127 Shaders.Glsl.Declaration, Shaders.Glsl.Reader.declaration, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/128 Shaders.Glsl.Declaration, Shaders.Glsl.Reader.declaration, Shaders.Glsl.Version.grammar, Shaders.Glsl.withoutPrecisionsOfBlocks
+GLSL_ES_3.00,_9/129 Shaders.Glsl.Declaration, Shaders.Glsl.Reader.declaration, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/130 Shaders.Glsl.Declaration, Shaders.Glsl.Reader.declaration, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/131 Shaders.Glsl.Declaration, Shaders.Glsl.Reader.declaration, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/132 Shaders.Glsl.Declaration, Shaders.Glsl.Reader.declaration, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/133 Shaders.Glsl.Declaration, Shaders.Glsl.Reader.declaration, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/134 Shaders.Glsl.Reader.function, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/135 Shaders.Glsl.Reader.function, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/136 Shaders.Glsl.Reader.function, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/137 Shaders.Glsl.Reader.function, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/138 Shaders.Glsl.Reader.function, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/139 Shaders.Glsl.Reader.function, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/140 Shaders.Glsl.Reader.function, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/141 Shaders.Glsl.Reader.function, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/142 Shaders.Glsl.Reader.function, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/143 Shaders.Glsl.Reader.function, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/144 Shaders.Glsl.Reader.parameter, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/145 Shaders.Glsl.Reader.parameter, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/146 Shaders.Glsl.Reader.parameter, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/147 Shaders.Glsl.Reader.parameter, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/148 Shaders.Glsl.Reader.parameter, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/149 Shaders.Glsl.Reader.parameter, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/150 Shaders.Glsl.Reader.parameter, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/151 Shaders.Glsl.Reader.parameter, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/152 Shaders.Glsl.Reader.parameter, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/153 Shaders.Glsl.Reader.parameter, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/154 Shaders.Glsl.Reader.parameter, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/155 Shaders.Glsl.Reader.parameter, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/156 Shaders.Glsl.Reader.parameter, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/157 Shaders.Glsl.Reader.parameter, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/158 Shaders.Glsl.Reader.parameter, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/159 Shaders.Glsl.Reader.rest, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/160 Shaders.Glsl.Reader.rest, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/161 Shaders.Glsl.Reader.rest, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/162 Shaders.Glsl.Reader.rest, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/163 Shaders.Glsl.Reader.rest, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/164 Shaders.Glsl.Reader.rest, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/165 Shaders.Glsl.Reader.rest, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/166 Shaders.Glsl.Reader.rest, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/167 Shaders.Glsl.Reader.rest, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/168 Shaders.Glsl.Reader.rest, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/169 Shaders.Glsl.Reader.rest, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/170 Shaders.Glsl.Reader.rest, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/171 Shaders.Glsl.Reader.rest, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/172 Shaders.Glsl.Reader.rest, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/173 Shaders.Glsl.Reader.rest, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/174 Shaders.Glsl.Reader.rest, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/175 Shaders.Glsl.Reader.rest, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/176 Shaders.Glsl.Reader.rest, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/177 Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/178 Shaders.Glsl.Reader.specified, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/179 Shaders.Glsl.Reader.specified, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/180 Shaders.Glsl.Reader.specified, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/181 Shaders.Glsl.Reader.qualifiers, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/182 Shaders.Glsl.Reader.qualifiers, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/183 Shaders.Glsl.Reader.qualifiers, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/184 Shaders.Glsl.Reader.qualifiers, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/185 Shaders.Glsl.Reader.qualifiers, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/186 Shaders.Glsl.Reader.qualifiers, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/187 Shaders.Glsl.Reader.qualifiers, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/188 Shaders.Glsl.Reader.qualifiers, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/189 Shaders.Glsl.Reader.qualifiers, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/190 Shaders.Glsl.Reader.qualifiers, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/191 Shaders.Glsl.Reader.qualifiers, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/192 Shaders.Glsl.Reader.qualifiers, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/193 Shaders.Glsl.Reader.qualifiers, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/194 Shaders.Glsl.Reader.qualifiers, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/195 Shaders.Glsl.Reader.qualifiers, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/196 Shaders.Glsl.Reader.qualifiers, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/197 Shaders.Glsl.Reader.qualifiers, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/198 Shaders.Glsl.Reader.qualifiers, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/199 Shaders.Glsl.Reader.qualifiers, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/200 Shaders.Glsl.Reader.qualifiers, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/201 Shaders.Glsl.Reader.qualifiers, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/202 Shaders.Glsl.Reader.qualifiers, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/203 Shaders.Glsl.Reader.qualifiers, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/204 Shaders.Glsl.Reader.qualifiers, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/205 Shaders.Glsl.Reader.qualifiers, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/206 Shaders.Glsl.Reader.qualifiers, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/207 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/208 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/209 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/210 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/211 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/212 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/213 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/214 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/215 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/216 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/217 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/218 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/219 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/220 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/221 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/222 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/223 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/224 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/225 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/226 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/227 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/228 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/229 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/230 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/231 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/232 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/233 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/234 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/235 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/236 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/237 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/238 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/239 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/240 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/241 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/242 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/243 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/244 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/245 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/246 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/247 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/248 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/249 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/250 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/251 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/252 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/253 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/254 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/255 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/256 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/257 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/258 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/259 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/260 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/261 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/262 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/263 Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/264 Shaders.Glsl.Reader.member, Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/265 Shaders.Glsl.Reader.member, Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/266 Shaders.Glsl.Reader.member, Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/267 Shaders.Glsl.Reader.member, Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/268 Shaders.Glsl.Reader.member, Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/269 Shaders.Glsl.Reader.member, Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/270 Shaders.Glsl.Reader.member, Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/271 Shaders.Glsl.Reader.member, Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/272 Shaders.Glsl.Reader.member, Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/273 Shaders.Glsl.Reader.member, Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/274 Shaders.Glsl.Reader.member, Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/275 Shaders.Glsl.Reader.member, Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/276 Shaders.Glsl.Reader.member, Shaders.Glsl.Reader.type, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/277 Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/278 Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/279 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/280 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/281 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/282 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/283 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/284 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/285 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/286 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/287 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/288 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/289 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/290 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/291 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/292 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/293 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/294 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/295 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/296 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/297 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/298 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/299 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/300 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/301 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/302 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/303 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/304 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/305 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/306 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/307 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/308 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/309 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/310 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/311 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/312 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/313 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/314 Shaders.Glsl.Reader.condition, Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/315 Shaders.Glsl.Reader.condition, Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/316 Shaders.Glsl.Reader.condition, Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/317 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/318 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/319 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/320 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/321 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/322 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/323 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/324 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/325 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/326 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/327 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/328 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/329 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/330 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/331 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/332 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/333 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/334 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/335 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/336 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/337 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/338 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/339 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/340 Shaders.Glsl.Reader.statement, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/341 Shaders.Glsl.Reader.shader, Shaders.Glsl.Version.grammar, Shaders.Glsl.compile
+GLSL_ES_3.00,_9/342 Shaders.Glsl.Reader.shader, Shaders.Glsl.Version.grammar, Shaders.Glsl.compile
+GLSL_ES_3.00,_9/343 Shaders.Glsl.Reader.shader, Shaders.Glsl.Version.grammar, Shaders.Glsl.compile
+GLSL_ES_3.00,_9/344 Shaders.Glsl.Global, Shaders.Glsl.Reader.shader, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/345 Shaders.Glsl.Global, Shaders.Glsl.Reader.shader, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/346 Shaders.Glsl.Global, Shaders.Glsl.Reader.shader, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/347 Shaders.Glsl.Global, Shaders.Glsl.Reader.shader, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/348 Shaders.Glsl.Global, Shaders.Glsl.Reader.shader, Shaders.Glsl.Version.grammar
+GLSL_ES_3.00,_9/349 reader
+GLSL_ES_3.00,_9/350 reader
+GLSL_ES_3.00,_9/351 reader
+GLSL_ES_3.00,_9/352 reader
+GLSL_ES_3.00,_9/353 reader
+GLSL_ES_3.00,_9/354 reader

@@ -1,0 +1,10 @@
+# not yet: chromium, webkit
+# A loop that has no end is a loop like any other for the grammar and the checks (GLSL ES 3.00 §6.3), which say only that what comes of it is
+# undefined. Chromium and WebKit refuse one whose condition they see to be constant or never changed.
+
+glsl {"ask":"compile","stage":"fragment","source":["#version 300 es\nprecision highp float;precision highp int;void main(){if(false)for(;;);}"]}
+
+standard, firefox:
+a shader
+chromium, webkit:
+an error

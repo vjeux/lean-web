@@ -1,0 +1,9 @@
+# The arguments of a function are evaluated from left to right, and the value of each is what the parameter gets, by the text (GLSL ES 3.00 §6.1.1).
+# The browsers read a variable when all arguments have been worked out, so the first one has what the second one wrote. So do we (`DIFFERENCES.md`).
+
+glsl {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;int f(int a,int b){return a*10+b;} void main(){int a=2;o=f(a,a+=2);}"]}
+
+standard, chromium, firefox, webkit:
+44
+text:
+24

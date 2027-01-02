@@ -1,0 +1,9 @@
+# What the sequence operator gives is no variable by the text, and nobody can write to it (GLSL ES 3.00 §5.8). In the browsers it is the second
+# operand itself, if the first one does nothing. So do we (`DIFFERENCES.md`).
+
+glsl {"ask":"compile","stage":"fragment","source":["#version 300 es\nprecision highp float;precision highp int;void main(){int a,b;(a,b)=1;}"]}
+
+standard, chromium, firefox, webkit:
+a shader
+text:
+an error

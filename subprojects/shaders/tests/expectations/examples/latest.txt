@@ -13,3 +13,87 @@
 # run says the same.
 
 run khronos-gles
+fail (docs/disagreements.md, khronos-gles/way-without-a-value): {"compiles":true} instead of {"error":"refused"}
+  khronos-gles/GLSL_ES_3.00,_10.3/32/2
+fail (docs/disagreements.md, khronos-gles/line-feed-before-a-carriage-return): {"out":[5]} instead of {"out":[3]}
+  khronos-gles/GLSL_ES_3.00,_3.1/13/2
+fail (docs/disagreements.md, khronos-gles/token-over-two-lines): {"out":[4]} instead of {"out":[3]}
+  khronos-gles/GLSL_ES_3.00,_3.1/26/1
+fail (docs/disagreements.md, khronos-gles/second-joined-line): {"error":"the shader is not finished","line":0,"string":0} instead of {"out":[5]}
+  khronos-gles/GLSL_ES_3.00,_3.3/8/1
+fail (docs/disagreements.md, khronos-gles/joined-line-behind-the-version): {"error":"#version is for the first line","line":1,"string":0} instead of {"out":[4]}
+  khronos-gles/GLSL_ES_3.00,_3.3/8/2
+fail (docs/disagreements.md, khronos-gles/comment-beside-the-version): {"compiles":true} instead of {"error":"refused"}
+  khronos-gles/GLSL_ES_3.00,_3.4/10/1
+fail (docs/disagreements.md, khronos-gles/comment-beside-the-version): {"compiles":true} instead of {"error":"refused"}
+  khronos-gles/GLSL_ES_3.00,_3.4/10/2
+fail (docs/disagreements.md, khronos-gles/comment-beside-the-version): {"compiles":true} instead of {"error":"refused"}
+  khronos-gles/GLSL_ES_3.00,_3.4/10/3
+fail (docs/disagreements.md, khronos-gles/joined-line-behind-the-version): {"compiles":true} instead of {"error":"refused"}
+  khronos-gles/GLSL_ES_3.00,_3.4/12/2
+fail (docs/disagreements.md, khronos-gles/joined-line-behind-the-version): {"error":"#version is for the first line","line":1,"string":0} instead of {"compiles":true}
+  khronos-gles/GLSL_ES_3.00,_3.4/12/3
+fail (docs/disagreements.md, khronos-gles/version-in-hexadecimal): {"compiles":true} instead of {"error":"refused"}
+  khronos-gles/GLSL_ES_3.00,_3.4/4/3
+fail (docs/disagreements.md, khronos-gles/pragma-with-another-word): {"error":"this pragma needs on or off","line":3,"string":0} instead of {"compiles":true}
+  khronos-gles/GLSL_ES_3.00,_3.5/69/3
+fail (docs/disagreements.md, khronos-gles/name-with-two-underscores): {"error":"a__b has two underscores","line":2,"string":0} instead of {"compiles":true}
+  khronos-gles/GLSL_ES_3.00,_3.8/57/1
+fail (docs/disagreements.md, khronos-gles/name-with-two-underscores): {"error":"__a has two underscores","line":2,"string":0} instead of {"out":[2]}
+  khronos-gles/GLSL_ES_3.00,_3.8/58/1
+fail (docs/disagreements.md, khronos-gles/name-with-two-underscores): {"error":"a__a has two underscores","line":2,"string":0} instead of {"out":[3]}
+  khronos-gles/GLSL_ES_3.00,_3.8/58/2
+fail (docs/disagreements.md, khronos-gles/names-that-begin-with-gl): {"error":"gl_S is reserved","line":2,"string":0} instead of {"compiles":true}
+  khronos-gles/GLSL_ES_3.00,_3.9/8/6
+fail (docs/disagreements.md, khronos-gles/names-that-begin-with-gl): {"error":"gl_a is reserved","line":2,"string":0} instead of {"compiles":true}
+  khronos-gles/GLSL_ES_3.00,_3.9/8/7
+fail (docs/disagreements.md, khronos-gles/names-that-begin-with-gl): {"error":"gl_a is reserved","line":2,"string":0} instead of {"compiles":true}
+  khronos-gles/GLSL_ES_3.00,_3.9/8/8
+fail (docs/disagreements.md, khronos-gles/void-without-a-name): {"compiles":true} instead of {"error":"refused"}
+  khronos-gles/GLSL_ES_3.00,_4.1.1/3/7
+fail (docs/disagreements.md, khronos-gles/sequence-that-is-its-last-operand): {"compiles":true} instead of {"error":"refused"}
+  khronos-gles/GLSL_ES_3.00,_4.1.7/4/2
+fail (docs/disagreements.md, khronos-gles/sampler-in-an-out-parameter): {"compiles":true} instead of {"error":"refused"}
+  khronos-gles/GLSL_ES_3.00,_4.1.8/31/3
+fail (docs/disagreements.md, khronos-gles/variable-with-the-name-of-a-function): {"compiles":true} instead of {"error":"refused"}
+  khronos-gles/GLSL_ES_3.00,_4.2.4/1/1
+fail (docs/disagreements.md, khronos-gles/sequence-that-is-its-last-operand): {"compiles":true} instead of {"error":"refused"}
+  khronos-gles/GLSL_ES_3.00,_4.3/23/4
+fail (docs/disagreements.md, khronos-gles/derivative-in-a-constant): {"error":"the initializer of a global variable is constant","line":2,"string":0} instead of {"out":[0]}
+  khronos-gles/GLSL_ES_3.00,_4.3.3/8/1
+fail (docs/disagreements.md, khronos-gles/attributes-that-nobody-reads): {"error":"there are fewer locations","line":2,"string":0} instead of {"compiles":true}
+  khronos-gles/GLSL_ES_3.00,_4.3.4/21/3
+fail (docs/disagreements.md, khronos-gles/attributes-that-nobody-reads): {"error":"there are 16 locations for attributes","line":0,"string":0} instead of {"links":true}
+  khronos-gles/GLSL_ES_3.00,_4.3.4/22/1
+fail (docs/disagreements.md, khronos-gles/several-locations): {"compiles":true} instead of {"error":"refused"}
+  khronos-gles/GLSL_ES_3.00,_4.3.8.1/5/1
+fail (docs/disagreements.md, khronos-gles/several-locations): {"compiles":true} instead of {"error":"refused"}
+  khronos-gles/GLSL_ES_3.00,_4.3.8.3/4/4
+fail (docs/disagreements.md, khronos-gles/centroid-at-one-of-two): {"links":true} instead of {"error":"refused"}
+  khronos-gles/GLSL_ES_3.00,_4.3.9/14/2
+fail (docs/disagreements.md, khronos-gles/condition-without-a-precision): {"compiles":true} instead of {"error":"refused"}
+  khronos-gles/GLSL_ES_3.00,_4.5.3/23/1
+fail (docs/disagreements.md, khronos-gles/invariant-with-two-names): {"error":"invariant has one name","line":2,"string":0} instead of {"compiles":true}
+  khronos-gles/GLSL_ES_3.00,_4.6.1/10/2
+fail (docs/disagreements.md, khronos-gles/invariant-with-two-names): {"error":"invariant has one name","line":2,"string":0} instead of {"compiles":true}
+  khronos-gles/GLSL_ES_3.00,_4.6.1/12/1
+fail (docs/disagreements.md, khronos-gles/invariant-with-two-names): {"compiles":true} instead of {"error":"refused"}
+  khronos-gles/GLSL_ES_3.00,_4.6.1/13/2
+fail (docs/disagreements.md, khronos-gles/sequence-that-is-its-last-operand): {"compiles":true} instead of {"error":"refused"}
+  khronos-gles/GLSL_ES_3.00,_5.8/10/8
+fail (docs/disagreements.md, khronos-gles/write-to-a-choice): {"compiles":true} instead of {"error":"refused"}
+  khronos-gles/GLSL_ES_3.00,_5.8/11/1
+fail (docs/disagreements.md, khronos-gles/operands-that-are-read-late): {"out":[44]} instead of {"out":[24]}
+  khronos-gles/GLSL_ES_3.00,_6.1.1/10/3
+fail (docs/disagreements.md, khronos-gles/structure-in-a-parameter): {"error":"a structure is declared among parameters","line":2,"string":0} instead of {"compiles":true}
+  khronos-gles/GLSL_ES_3.00,_6.1.1/23/1
+fail (docs/disagreements.md, khronos-gles/call-of-a-function-without-a-body): {"error":"f has no body","line":0,"string":0} instead of {"compiles":true}
+  khronos-gles/GLSL_ES_3.00,_6.1/17/3
+fail (docs/disagreements.md, khronos-gles/precisions-of-a-second-declaration): {"compiles":true} instead of {"error":"refused"}
+  khronos-gles/GLSL_ES_3.00,_6.1/30/3
+fail (docs/disagreements.md, khronos-gles/names-that-begin-with-gl): {"error":"gl_DepthRangeParameters is not expected here","line":2,"string":0} instead of {"compiles":true}
+  khronos-gles/GLSL_ES_3.00,_7.4/2/2
+fail (docs/disagreements.md, khronos-gles/structure-in-a-parameter): {"compiles":true} instead of {"error":"refused"}
+  khronos-gles/GLSL_ES_3.00,_9/128/2
+fail (docs/disagreements.md, khronos-gles/structure-in-a-parameter): {"error":"a structure is declared in a constructor","line":2,"string":0} instead of {"compiles":true}
+  khronos-gles/GLSL_ES_3.00,_9/45/1

@@ -1,0 +1,10 @@
+# not yet: chromium
+# A uniform of two linked shaders has the same type and precision in both by the text (GLSL ES 3.00 §4.2.5), also where neither reads it. Chromium
+# asks only where the precisions are those of a uniform that is used.
+
+glsl {"ask":"link","vertex":["#version 300 es\nprecision highp float;precision highp int;uniform float a; void main(){gl_Position=vec4(0.0);}"],"fragment":["#version 300 es\nprecision highp float;precision highp int;uniform mediump float a; void main(){}"]}
+
+standard, firefox, webkit:
+an error
+chromium:
+a program

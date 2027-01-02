@@ -1,0 +1,9 @@
+# Three lines that end with a backslash are one line by the text (GLSL ES 3.00 §3.1, phase 6; §3.3). For the browsers the second of them, which has
+# nothing else, is the end of the text. So do we (`DIFFERENCES.md`).
+
+glsl {"ask":"shade","fragment":["#version 300 es\n\\\n\\\n\nout highp int o;void main(){o=__LINE__;}"]}
+
+standard, chromium, firefox, webkit:
+an error
+text:
+5

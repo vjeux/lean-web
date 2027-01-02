@@ -1,0 +1,9 @@
+# The number behind `#version` is a decimal one by the text, as `__VERSION__` is (GLSL ES 3.00 §3.4). The browsers read it as any integer of a
+# directive. So do we (`DIFFERENCES.md`).
+
+glsl {"ask":"compile","stage":"fragment","source":["#version 0x12c es\nvoid main(){}"]}
+
+standard, chromium, firefox, webkit:
+a shader
+text:
+an error

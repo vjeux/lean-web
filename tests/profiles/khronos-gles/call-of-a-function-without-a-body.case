@@ -1,0 +1,9 @@
+# A function has to be declared in front of a call by the text (GLSL ES 3.00 §6.1), and nothing says that it has a body somewhere. In the browsers it
+# has to have one. So do we (`DIFFERENCES.md`).
+
+glsl {"ask":"compile","stage":"fragment","source":["#version 300 es\nprecision highp float;precision highp int;int f();void main(){int a=f();}"]}
+
+standard, chromium, firefox, webkit:
+an error
+text:
+a shader

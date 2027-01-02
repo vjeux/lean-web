@@ -3880,6 +3880,158 @@ The reference is the W3C Candidate Recommendation Draft of Nov 28 2026. A correc
 - **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md". The decisions inbox applied it to the browsers' profiles the same day (at the top of this page). Coordinator's decision that it covers this case for the profiles of the browsers, Dec 30 2026.
 - **Tests**: `Shaders.Test.Wgsl.Parse.profiles_do_as_browsers`.
 
+## GLSL ES 3.00
+
+The reference is the Khronos Group's text of GLSL ES 3.00, document revision 6 of Jan 29 2016. Each entry holds for every shader, in every profile.
+
+- **Why**: all three browsers do so. Chromium 159.0.8154.112 was run on SwiftShader, and WebKit 27.2 and Firefox 162.0.2 on Mesa's llvmpipe, on Jan 2 2027, with a page that compiles, links and runs shaders with WebGL 2, for 2,477 examples and some 1,400 more shaders. All three read shaders with ANGLE's translator. What WebGL's own text asks of them besides is no difference from this one.
+- **Approval** of each: vjeux, Jan 1 2027: "I already said that we should follow what all the browsers agree on if they do and the spec is wrong. Write down the spec."
+- **Tests**: each entry has a case, which says what the text asks for. The rows with these names in [docs/disagreements.md](docs/disagreements.md#glsl-es-300) have the examples in `subprojects/shaders/spec-data/khronos-gles/2026-10-06/examples.txt` that go the other way, with the text's answer.
+
+### A line feed with a carriage return behind it is two newlines (GLSL ES 3.00 §3.1, phase 4; §3.2)
+
+- **The reference**: both characters, in either order, are one newline.
+- **Here**: only a carriage return with a line feed behind it is one. So `__LINE__` behind two of the other kind is greater by 2 than the text has it.
+- **Tests**: `tests/profiles/khronos-gles/line-feed-before-a-carriage-return.case`.
+
+### A token that has the end of a line in it or beside it is on the line behind that (GLSL ES 3.00 §3.1, phase 8)
+
+- **The reference**: a token has the line of its first character, also where a backslash and a newline are taken out of its middle.
+- **Here**: it has the line of its last character, and where the backslash stands right behind that, the next one. The tokens of a macro with arguments have the line on which these end.
+- **Tests**: `tests/profiles/khronos-gles/token-over-two-lines.case`.
+
+### A second line in a row that has only a backslash ends the text (GLSL ES 3.00 §3.1, phase 6; §3.3)
+
+- **The reference**: each backslash in front of a newline goes with it, however many there are.
+- **Here**: behind one that was taken out, another one that follows at once ends the whole text: `}\` and a line with `\` is the end of a shader, whatever stands below.
+- **Tests**: `tests/profiles/khronos-gles/second-joined-line.case`.
+
+### Comments can stand in the line of `#version`, and its end is not joined to the next line (GLSL ES 3.00 §3.4)
+
+- **The reference**: only white space stands in that line beside the directive, for it is read before comments and before lines are joined. So the line behind it can begin with a backslash and a newline.
+- **Here**: a comment can stand in front of the directive, in it and behind it, as long as the line is the first one. Where the line behind it has only a backslash, the directive ends on the second line and is refused.
+- **Tests**: `tests/profiles/khronos-gles/comment-beside-the-version.case`, `tests/profiles/khronos-gles/joined-line-behind-the-version.case`.
+
+### The number of `#version` can be written as any integer can (GLSL ES 3.00 §3.4)
+
+- **The reference**: it is a decimal number, as `__VERSION__` is.
+- **Here**: `#version 0x12c es`, `#version 0454 es` and `#version 300u es` are right too, and `#version 0300 es` isn't.
+- **Tests**: `tests/profiles/khronos-gles/version-in-hexadecimal.case`.
+
+### `#pragma optimize` and `#pragma debug` have `on` or `off` (GLSL ES 3.00 §3.5)
+
+- **The reference**: a pragma that an implementation doesn't know is passed over.
+- **Here**: another word between the parentheses of these two is an error, and so is nothing behind them. All other forms are passed over, `#pragma optimize(1)` and `#pragma optimize on` among them.
+- **Tests**: `tests/profiles/khronos-gles/pragma-with-another-word.case`.
+
+### A name with two underscores in a row is an error, but for macros (GLSL ES 3.00 §3.8)
+
+- **The reference**: such names are reserved, and using one is no error by itself.
+- **Here**: a variable, a function, a parameter, a structure, a field or a block with such a name is an error. Macros can have them, as the text says of them too.
+- **Tests**: `tests/profiles/khronos-gles/name-with-two-underscores.case`.
+
+### Nothing that a shader declares begins with `gl_` (GLSL ES 3.00 §3.9, §7.4)
+
+- **The reference**: no variable and no function has such a name; structures, fields and blocks are not named. `gl_DepthRangeParameters` is the type of `gl_DepthRange`, declared as any other structure.
+- **Here**: no structure, no field and no block has such a name either, and nobody can name the type of `gl_DepthRange`.
+- **Tests**: `tests/profiles/khronos-gles/names-that-begin-with-gl.case`.
+
+### `void;` is a declaration (GLSL ES 3.00 §4.1.1)
+
+- **The reference**: `void` stands in no declaration but that of a function and an empty list of parameters.
+- **Here**: a declaration without a name can have it, with a qualifier of storage and as an array too.
+- **Tests**: `tests/profiles/khronos-gles/void-without-a-name.case`.
+
+### The sequence operator whose first operand does nothing is its second operand (GLSL ES 3.00 §4.1.7, §4.3, §5.8)
+
+- **The reference**: a sampler is no operand of an operator; the result of the sequence operator is no constant expression, so it can't be the initializer of a global variable; and only a variable or a part of one can be written to.
+- **Here**: where the first operand changes nothing, `(a, b)` is `b`: `s, 1` can have a sampler in it, `(a, b) = 1` writes to `b`, and `int a = (1, 2);` can stand outside of functions. It is no constant expression all the same: no size of an array and no initializer of a constant.
+- **Tests**: `tests/profiles/khronos-gles/sequence-that-is-its-last-operand.case`.
+
+### A parameter that is copied back can have a sampler in it (GLSL ES 3.00 §4.1.7, §4.1.8)
+
+- **The reference**: no sampler is an `out` or `inout` parameter, and what goes for a type goes for structures with it too.
+- **Here**: only a sampler and an array of some are refused. Nobody can use such a parameter: nothing in a structure with a sampler can be written to, so no call has an argument for it.
+- **Tests**: `tests/profiles/khronos-gles/sampler-in-an-out-parameter.case`.
+
+### The functions of the language are in a scope around the outermost one (GLSL ES 3.00 §4.2.4, issue 12.13)
+
+- **The reference**: they are in the same scope as what a shader declares outside of its functions, so that `int sin;` there is an error.
+- **Here**: a variable, a structure or a block can have the name of such a function there, and hides it. Another function can't.
+- **Tests**: `tests/profiles/khronos-gles/variable-with-the-name-of-a-function.case`.
+
+### A derivative is no constant expression (GLSL ES 3.00 §4.3.3)
+
+- **The reference**: in an initializer `dFdx`, `dFdy` and `fwidth` of constant expressions are 0, so that `const float a = dFdx(1.0);` is a constant.
+- **Here**: a call of them is never a constant expression. Its value is 0 where the argument is constant.
+- **Tests**: `tests/profiles/khronos-gles/derivative-in-a-constant.case`.
+
+### Attributes count where no statement mentions them, and their locations are checked at once (GLSL ES 3.00 §4.3.4)
+
+- **The reference**: an input of a vertex shader that no statement reads doesn't count against the number of locations. What exceeds that number is an error of linking.
+- **Here**: a shader with more inputs than there are locations isn't linked, whether they are read or not; a location that is too great is an error of the shader itself.
+- **Tests**: `tests/profiles/khronos-gles/attributes-that-nobody-reads.case`.
+
+### The layout of an attribute can have several locations, and that of a block's member one (GLSL ES 3.00 §4.3.8.1, §4.3.8.3)
+
+- **The reference**: the layout of an input has one argument, and that of a member only the order of its matrices.
+- **Here**: of several locations the last one counts, and one at a member does nothing. An output of a fragment shader has one location, as the text says.
+- **Tests**: `tests/profiles/khronos-gles/several-locations.case`.
+
+### `centroid` can be at one of two linked variables (GLSL ES 3.00 §4.3.9)
+
+- **The reference**: the qualifiers of interpolation and of storage are the same for an output of the vertex shader and for the input with its name.
+- **Here**: only whether both are `flat` counts.
+- **Tests**: `tests/profiles/khronos-gles/centroid-at-one-of-two.case`.
+
+### An expression without a precision needs no default one (GLSL ES 3.00 §4.5.3, error S0033)
+
+- **The reference**: where nothing in an expression says its precision, the default precision has to be there in a fragment shader: `if (1.0 < 2.0);` is an error without it.
+- **Here**: such an expression is worked out with `highp`. A declaration without a precision needs the default one, as the text says.
+- **Tests**: `tests/profiles/khronos-gles/condition-without-a-precision.case`.
+
+### `invariant` has one name, which can have been used before (GLSL ES 3.00 §4.6.1)
+
+- **The reference**: several names can stand behind it, with commas, and it has to come before any use of them.
+- **Here**: a second name is an error, and a use in front of it is none.
+- **Tests**: `tests/profiles/khronos-gles/invariant-with-two-names.case`.
+
+### With a constant condition `?:` is one of its operands (GLSL ES 3.00 §5.8)
+
+- **The reference**: nobody can write to `(c ? a : b)`.
+- **Here**: where `c` is a constant expression it is `a` or `b`, and then one can write to it if one can write to that.
+- **Tests**: `tests/profiles/khronos-gles/write-to-a-choice.case`.
+
+### A variable that is an operand or an argument is read when all of them have been worked out (GLSL ES 3.00 §5.9, §6.1.1)
+
+- **The reference**: the arguments of a function are evaluated from left to right, and the value of each is copied to its parameter. In which order the operands of other operators are evaluated, the text doesn't say.
+- **Here**: what the operands do is done from left to right, but those that are variables, or parts of some, are read behind all of it. So `f(a, a += 2)` passes the new value twice, and `a + (a += 2)` is 8 for an `a` of 2. What is an operator or a call itself is worked out in its turn: `f(a + 0, a += 2)` passes two values. So does Chromium; on llvmpipe the operand of such an operator is read late, too.
+- **Tests**: `tests/profiles/khronos-gles/operands-that-are-read-late.case`.
+
+### Precisions don't make two declarations of a function differ (GLSL ES 3.00 §6.1)
+
+- **The reference**: a second declaration with the same types of parameters has all qualifiers of the first one.
+- **Here**: it has the same `const`, `in`, `out` and `inout`; its precisions can be others, and those of the definition count.
+- **Tests**: `tests/profiles/khronos-gles/precisions-of-a-second-declaration.case`.
+
+### A function that is called has a body (GLSL ES 3.00 §6.1)
+
+- **The reference**: a function is declared or defined in front of a call. Nothing says that one that is only declared can't be called.
+- **Here**: a shader that calls a function without a body is refused, whether the call is ever reached or not.
+- **Tests**: `tests/profiles/khronos-gles/call-of-a-function-without-a-body.case`.
+
+### One `return` with a value is enough for a function (GLSL ES 3.00 §10.3, error S0040)
+
+- **The reference**: each way through a function that returns something has a value to return.
+- **Here**: a function that returns something has a `return` with a value somewhere, and a way that ends without one is no error. What the call gives then is any value of the type.
+- **Tests**: `tests/profiles/khronos-gles/way-without-a-value.case`.
+
+### No structure is declared in a parameter or in a constructor, and a block can have a precision (GLSL ES 3.00 §6.1.1, §9)
+
+- **The reference**: by the grammar a parameter and a constructor can have a whole structure for their type, and between `uniform` and the name of a block stands nothing.
+- **Here**: a structure there is an error. A precision in front of the name of a block does nothing.
+- **Tests**: `tests/profiles/khronos-gles/structure-in-a-parameter.case`.
+
 ## Node
 
 Where the pinned Node does something else than a standard that the semantics goes by (spec 021 DEC-12): the semantics does what the standard says, in Node too, and each entry here says what Node does instead. **Approval** for all of them: vjeux, Dec 31 2026, 10:02 Paris: "I specifically asked you to implement things by the spec. We should be using the spec and write down the differences with node's implementation". What a standard leaves open, and what Node does there, is in [open-points.md](docs/open-points.md).

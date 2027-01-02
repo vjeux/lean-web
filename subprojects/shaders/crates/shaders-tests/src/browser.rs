@@ -14,15 +14,17 @@ use std::time::{Duration, Instant};
 
 use anyhow::{Context as _, Result, bail, ensure};
 use browsers::{Browser, Kind, Site};
+use conformance::examples::Asks as _;
 use conformance::{Compared, Limits, Outcome, Program, Worker, excerpt};
 use numbers::Random;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use crate::blocks::Blocks;
-use crate::profiles::{self, Input, OF_A_FRAME, dispatch, numbers_of, preparations, rows_of, zeros};
+use crate::profiles::{self, Input, OF_A_FRAME, dispatch, given, numbers_of, preparations, rows_of, zeros};
 use crate::programs::{self, BUFFERS, Module};
 use crate::reduce::reduce;
+use crate::webgl::WebGl;
 
 /// The three buffers that a module writes.
 const WRITTEN: [&str; 3] = ["rf", "ri", "ru"];
@@ -366,9 +368,13 @@ fn first_components(digits: &str) -> Result<Vec<u32>> {
     digits.as_bytes().chunks(32).map(own).collect()
 }
 
-/// What a browser says of a case of `tests/profiles/`, as the files have it.
-fn said(browser: &mut Browser, input: &Input) -> Result<Vec<String>> {
+/// What a browser says of a case of `tests/profiles/`, as the files have it. Shaders of GLSL ES are for the page with WebGL, which a comparison has of Chromium.
+fn said(browser: &mut Browser, webgl: Option<&mut WebGl>, input: &Input) -> Result<Option<Vec<String>>> {
     let question = match input {
+        Input::Glsl(request) => {
+            let Some(webgl) = webgl else { return Ok(None) };
+            return webgl.ask(request)?.map(|answer| given(&answer, 1)).transpose();
+        }
         Input::Module(code) => json!({ "code": code, "buffers": null }),
         Input::Run(code) => json!({ "code": format!("{BUFFERS}{code}"), "buffers": zeros() }),
         Input::Texels(of) => of.question(),
@@ -379,13 +385,13 @@ fn said(browser: &mut Browser, input: &Input) -> Result<Vec<String>> {
     let seen = seen.map_err(anyhow::Error::msg)?;
     // Of a shader that is run, a pipeline that is none counts as well.
     if seen.refused.is_some() || matches!(input, Input::Run(_)) && seen.stopped.is_some() {
-        return Ok(vec!["an error".into()]);
+        return Ok(Some(vec!["an error".into()]));
     }
     ensure!(seen.stopped.is_none(), "it stops: {}", seen.stopped.unwrap_or_default());
     match (input, &seen.texels, seen.out.as_deref()) {
-        (Input::Texels(_), Some(texels), _) => Ok(rows_of(&first_components(texels)?, width)),
-        (Input::Run(_) | Input::Frame(_), _, Some([.., last])) => Ok(vec![numbers_of(last)?]),
-        (Input::Module(_), None, Some([])) => Ok(vec!["a module".into()]),
+        (Input::Texels(_), Some(texels), _) => Ok(Some(rows_of(&first_components(texels)?, width))),
+        (Input::Run(_) | Input::Frame(_), _, Some([.., last])) => Ok(Some(vec![numbers_of(last)?])),
+        (Input::Module(_), None, Some([])) => Ok(Some(vec!["a module".into()])),
         _ => bail!("the page has no answer for this"),
     }
 }
@@ -553,7 +559,9 @@ fn run(options: &Options) -> Result<bool> {
     // What is known of a browser counts for nothing if it doesn't do so any more.
     for name in options.browsers() {
         let mut browser = options.browser(name)?;
-        let count = profiles::held(Path::new("."), name, |input| said(&mut browser, input))?;
+        let chromium = (name == "chromium").then(|| options.inputs.get(name)).flatten();
+        let mut webgl = chromium.map(|directory| WebGl::of(directory)).transpose()?;
+        let count = profiles::held(Path::new("."), name, |input| said(&mut browser, webgl.as_mut(), input))?;
         println!("{name}: {count} cases of `tests/profiles/` are as their files say");
     }
     std::fs::create_dir_all(&options.found)?;

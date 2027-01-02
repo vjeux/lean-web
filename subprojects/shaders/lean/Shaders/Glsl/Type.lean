@@ -123,6 +123,11 @@ def isStruct : Ty → Bool
   | struct .. => true
   | _ => false
 
+/-- A sampler, or an array of some. -/
+def isSampler : Ty → Bool
+  | array of _ => of.isSampler
+  | t => t.isOpaque
+
 /-- What has a precision: floating point numbers, integers and samplers [4.5.3/1], and no truth values [4.5.3/12]. -/
 def hasPrecision : Ty → Bool
   | scalar b | vec b _ => b ≠ .bool

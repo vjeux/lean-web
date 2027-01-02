@@ -1,0 +1,9 @@
+# A line feed with a carriage return behind it is one newline by the text (GLSL ES 3.00 §3.1, phase 4), as the other order is. The browsers count two,
+# so `__LINE__` is greater by one for each. So do we (`DIFFERENCES.md`).
+
+glsl {"ask":"shade","fragment":["#version 300 es\n\rout highp int o;\n\rvoid main(){o=__LINE__;}"]}
+
+standard, chromium, firefox, webkit:
+5
+text:
+3

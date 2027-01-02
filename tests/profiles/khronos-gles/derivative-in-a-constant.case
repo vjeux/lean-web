@@ -1,0 +1,9 @@
+# The derivative of a constant expression is 0 in an initializer by the text (GLSL ES 3.00 §4.3.3), and so constant itself. In the browsers it is no
+# constant expression. So do we (`DIFFERENCES.md`).
+
+glsl {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;const float a=dFdx(1.0)+dFdy(2.0)+fwidth(3.0);void main(){o=int(a);}"]}
+
+standard, chromium, firefox, webkit:
+an error
+text:
+0

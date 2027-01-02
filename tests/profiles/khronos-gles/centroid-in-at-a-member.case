@@ -1,0 +1,10 @@
+# not yet: chromium
+# A member of a uniform block has no storage qualifier but `uniform` by the text (GLSL ES 3.00 §4.3.7). Chromium takes `centroid in`, and refuses `in`
+# and `centroid out`.
+
+glsl {"ask":"compile","stage":"fragment","source":["#version 300 es\nprecision highp float;precision highp int;uniform T{centroid in int a;}; void main(){}"]}
+
+standard, firefox, webkit:
+an error
+chromium:
+a shader

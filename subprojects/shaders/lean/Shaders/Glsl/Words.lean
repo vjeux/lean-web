@@ -192,8 +192,8 @@ def wordOf (version : Version) (p : Piece) : Checked Word :=
       else be .IDENTIFIER
   | .number => match integerConstant p.text with
     -- No more than 32 bits [4.1.3/32].
-    | some (n, isUnsigned) => if n ≥ 2 ^ 32 then wrong s!"{p.text} has more than 32 bits" p.place else be (if isUnsigned then .UINTCONSTANT else .INTCONSTANT)
-    | none => if (floatConstant p.text).isSome then be .FLOATCONSTANT else wrong s!"{p.text} is no number" p.place
+    | some (n, isUnsigned) => if n ≥ 2 ^ 32 then wrong s!"{p.text} needs more than 32 bits" p.place else be (if isUnsigned then .UINTCONSTANT else .INTCONSTANT)
+    | none => if (floatConstant p.text).isSome then be .FLOATCONSTANT else wrong s!"{p.text} is not a number" p.place
   | .sign => match signTokens.lookup p.text with
     | some token => be token
     | none => wrong s!"{p.text} is no token" p.place

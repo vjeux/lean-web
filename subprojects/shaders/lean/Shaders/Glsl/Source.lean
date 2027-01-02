@@ -52,9 +52,8 @@ def together (strings : List ByteArray) : ByteArray × List (Nat × Nat) :=
     let all := all ++ untilZero s
     (all, ends ++ [(all.size, i)])
 
-/-- The letters from a place in the bytes on. A line ends with a carriage return, a line feed, or both, which then are one newline [3.1/13, 14; 3.2/18, 19], and the number of a line is one more than that
-of the
-newlines in front of it [3.1/16; 3.3/8], counted in its own string. A line feed with a carriage return behind it is two, as in all browsers (`DIFFERENCES.md`). [3.2/21, 24; 3.3/3, 4] -/
+/-- The letters from a place in the bytes on. A line ends with a carriage return, a line feed, or both, which then are one newline [3.1/13, 14; 3.2/18, 19], and the number of a line is one more than
+that of the newlines in front of it [3.1/16; 3.3/8], counted in its own string. A line feed with a carriage return behind it is two, as in all browsers (`DIFFERENCES.md`). [3.2/21, 24; 3.3/3, 4] -/
 def lettersFrom (b : ByteArray) (ends : List (Nat × Nat)) : (fuel i : Nat) → (line : Int) → (file : Nat) → List Letter → List Letter
   | 0, _, _, _, done => done.reverse
   | fuel + 1, i, line, file, done =>

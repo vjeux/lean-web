@@ -367,3 +367,22 @@ not recorded: they are 24 examples that were repaired a second time, asked as th
   GLSL_ES_3.00,_6.1.1/23/1 fail: {"error":"a structure is declared among parameters","line":2,"string":0} instead of {"compiles":true}
   GLSL_ES_3.00,_9/45/1 fail: {"error":"a structure is declared in a constructor","line":2,"string":0} instead of {"compiles":true}
   GLSL_ES_3.00,_9/128/2 fail: {"compiles":true} instead of {"error":"refused"}
+
+2dece7e80daa2b6c: 4 of 4 passed
+  GLSL_ES_3.00,_5.8/28/3 GLSL_ES_3.00,_5.8/28/4 GLSL_ES_3.00,_12.33/10/1 GLSL_ES_3.00,_12.33/10/2
+
+b7baf429d2db548c: 3 of 3 passed
+  GLSL_ES_3.00,_4.1.4/26/1 GLSL_ES_3.00,_4.1.4/26/2 GLSL_ES_3.00,_4.1.4/26/3
+
+1c83ee673d4376c7: 2 of 2 passed
+  GLSL_ES_3.00,_3.4/4/3 GLSL_ES_3.00,_3.5/69/3
+
+24244bde469acf7a: 2 of 5 passed
+  GLSL_ES_3.00,_4.1.8/31/3 GLSL_ES_3.00,_10.3/32/3
+  GLSL_ES_3.00,_4.1.8/31/4 fail: {"compiles":true} instead of {"error":"refused"}
+  GLSL_ES_3.00,_10.3/32/1 fail: {"compiles":true} instead of {"error":"refused"}
+  GLSL_ES_3.00,_10.3/32/2 fail: {"compiles":true} instead of {"error":"refused"}
+
+eecc952e5f0ea7f5: 2 of 3 passed
+  GLSL_ES_3.00,_4.8/4/1 GLSL_ES_3.00,_4.8/4/3
+  GLSL_ES_3.00,_4.8/4/2 fail: {"compiles":true} instead of {"error":"refused"}

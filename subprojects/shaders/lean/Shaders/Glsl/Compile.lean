@@ -51,7 +51,8 @@ def builtIn (limits : List (String × Int)) : Check Unit := do
       | _ => .plain
     let value : Option Value := if storage = .const then some (.scalar .i32 (.ofInt (((limits.lookup v.name).or v.value).getD 0))) else none
     let is : Entity := .variable (.global v.name) t p storage.isWritable value false
-    modify fun s => { s with scopes := s.scopes.map fun scope => { scope with names := (v.name, is) :: scope.names }, variables := s.variables ++ [{ name := v.name, storage, type := t, precision := p, isBuiltIn := true }] }
+    let own : GlobalVariable := { name := v.name, storage, type := t, precision := p, isBuiltIn := true }
+    modify fun s => { s with scopes := s.scopes.map fun scope => { scope with names := (v.name, is) :: scope.names }, variables := s.variables ++ [own] }
 
 /-- The default precisions that are there by themselves [4.5.4/14 to 20]. -/
 def defaults (version : Version) : Stage → List (Ty × Precision)
@@ -60,12 +61,12 @@ def defaults (version : Version) : Stage → List (Ty × Precision)
 where
   samplers : List (Ty × Precision) := let _ := version; [(.sampler .d2 false .float, .lowp), (.sampler .cube false .float, .lowp)]
 
-/-- Check what stands at the outermost level [6/8 to 13; 6.1/1]. [4.2.2/7 to 9] -/
+/-- Check what stands at the outermost level [GLSL ES 3.00: 6/8 to 13; 6.1/1]. [4.2.2/7 to 9] -/
 def global (g : Global) : Check (List Routine) := match g with
   | .declare d => do let _ ← declaration d; return []
   | .function f body => do
     let (own, names) ← functionOf f true
-    modify fun s => { s with current := some own.signature }
+    modify fun s => { s with current := some own.signature, hasReturned := false }
     -- The parameters and the body are one scope [4.2.2/5, 6].
     let routine ← inScope do
       let parameters ← (own.parameters.zip names).mapM fun (p, name) => do
@@ -76,6 +77,8 @@ def global (g : Global) : Check (List Routine) := match g with
         return (n, p.passing, p.type, p.precision)
       let body ← statements { returns := own.returns } mostNested body
       return { signature := own.signature, parameters, returns := own.returns, precision := own.precision, body := some body }
+    -- By the text every way through the function returns a value [10.3/32]. All browsers ask only for one statement that does, wherever it is (`DIFFERENCES.md`).
+    if own.returns ≠ .void ∧ !(← get).hasReturned then fail f.place "nothing returns a value"
     modify fun s => { s with current := none }
     return [routine]
 
@@ -100,7 +103,7 @@ def compile (own : Implementation) (stage : Stage) (strings : List ByteArray) : 
   let prepared ← prepare own.extensions strings
   let all := withoutPrecisionsOfBlocks prepared.words
   let words := all.toArray
-  -- A shader has one declaration at least [9/341 to 343].
+  -- A shader has one declaration at least [GLSL ES 3.00: 9/341 to 343].
   let tree ← parse prepared.version all
   let some all := ({ version := prepared.version, words : Reader }).shader (100000) tree | wrong "limit: the tree" default
   let limits := own.limits ++ (prepared.version.builtIns.filterMap fun v => v.value.map (v.name, ·)).filter fun (name, _) => (own.limits.lookup name).isNone

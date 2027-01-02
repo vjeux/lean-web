@@ -1,0 +1,9 @@
+# Inputs of a vertex shader that no statement mentions don't count against the number of locations by the text (GLSL ES 3.00 §4.3.4). In the browsers
+# they do. So do we (`DIFFERENCES.md`).
+
+glsl {"ask":"link","vertex":["#version 300 es\nprecision highp float;precision highp int;in vec4 a,b,c,d,e,f,g,h,i,j,k,l,m,n,p,q,r;void main(){gl_Position=a+b+c+d+e+f+g+h+i+j+k+l+m+n+p+q;}"],"fragment":["#version 300 es\nprecision highp float;precision highp int; void main(){}"]}
+
+standard, chromium, firefox, webkit:
+an error
+text:
+a program

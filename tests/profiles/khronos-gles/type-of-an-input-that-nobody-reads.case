@@ -1,0 +1,10 @@
+# not yet: chromium
+# What goes from one shader to the other has the same type in both by the text (GLSL ES 3.00 §4.3.10), also where the fragment shader doesn't read it.
+# Chromium asks only for inputs that are read.
+
+glsl {"ask":"link","vertex":["#version 300 es\nprecision highp float;precision highp int;out vec2 a;void main(){a=vec2(1.0);}"],"fragment":["#version 300 es\nprecision highp float;precision highp int;in vec3 a; void main(){}"]}
+
+standard, firefox, webkit:
+an error
+chromium:
+a program

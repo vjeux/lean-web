@@ -1,0 +1,9 @@
+# not yet: firefox
+# Uniforms that no statement mentions don't count against the limit by the text (GLSL ES 3.00 §4.3.5). Firefox counts them.
+
+glsl {"ask":"link","vertex":["#version 300 es\nprecision highp float;precision highp int;uniform vec4 a[20000]; void main(){gl_Position=vec4(0.0);}"],"fragment":["#version 300 es\nprecision highp float;precision highp int; void main(){}"]}
+
+standard, chromium, webkit:
+a program
+firefox:
+an error

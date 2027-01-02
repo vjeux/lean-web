@@ -1,0 +1,9 @@
+# What goes from one shader to the other has the same qualifiers of interpolation and storage in both by the text (GLSL ES 3.00 §4.3.9). For the
+# browsers `centroid` can be at one alone. So do we (`DIFFERENCES.md`).
+
+glsl {"ask":"link","vertex":["#version 300 es\nprecision highp float;precision highp int;centroid out vec2 a;void main(){a=vec2(1.0);gl_Position=vec4(1.0);}"],"fragment":["#version 300 es\nprecision highp float;precision highp int;in vec2 a;out vec2 o;void main(){o=a;}"]}
+
+standard, chromium, firefox, webkit:
+a program
+text:
+an error
