@@ -1,0 +1,208 @@
+clause parse-a-constructor-string: To parse a constructor string given a string _input_:
+
+  operation ParseAConstructorString(input): normal | throw
+    let parser = new constructor string parser { [[input]]: input, [[token list]]: ? TokenizeA(input, "lenient") }
+    while parser.[[token index]] < SizeOf(parser.[[token list]])
+      set parser.[[token increment]] = 1
+      if parser.[[token list]][parser.[[token index]]].[[type]] is "end" then
+        if parser.[[state]] is "init" then
+          perform Rewind(parser)
+          if IsAHashPrefix(parser) is true then perform ChangeState(parser, "hash", 1)
+          else if IsASearchPrefix(parser) is true then
+            perform ChangeState(parser, "search", 1)
+          else
+            perform ChangeState(parser, "pathname", 0)
+          set parser.[[token index]] = parser.[[token index]] + parser.[[token increment]]
+          continue
+        if parser.[[state]] is "authority" then
+          perform RewindAndSetState(parser, "hostname")
+          set parser.[[token index]] = parser.[[token index]] + parser.[[token increment]]
+          continue
+        perform ChangeState(parser, "done", 0)
+        break
+      if IsAGroupOpen(parser) is true then
+        set parser.[[group depth]] = parser.[[group depth]] + 1
+        set parser.[[token index]] = parser.[[token index]] + parser.[[token increment]]
+        continue
+      if parser.[[group depth]] > 0 then
+        if IsAGroupClose(parser) is true then set parser.[[group depth]] = parser.[[group depth]] - 1
+        else
+          set parser.[[token index]] = parser.[[token index]] + parser.[[token increment]]
+          continue
+      in parts
+        if parser.[[state]] is "init" then
+          if IsAProtocolSuffix(parser) is true then
+            perform RewindAndSetState(parser, "protocol")
+        else if parser.[[state]] is "protocol" then
+          if IsAProtocolSuffix(parser) is true then
+            perform ? ComputeProtocolMatchesASpecialSchemeFlag(parser)
+            let nextState = "pathname"
+            let skip = 1
+            if NextIsAuthoritySlashes(parser) is true then
+              set nextState = "authority"
+              set skip = 3
+            else if parser.[[protocol matches a special scheme flag]] is true then set nextState = "authority"
+            perform ChangeState(parser, nextState, skip)
+        else if parser.[[state]] is "authority" then
+          if IsAnIdentityTerminator(parser) is true then perform RewindAndSetState(parser, "username")
+          else if IsAPathnameStart(parser) is true or IsASearchPrefix(parser) is true or IsAHashPrefix(parser) is true then perform RewindAndSetState(parser, "hostname")
+        else if parser.[[state]] is "username" then
+          if IsAPasswordPrefix(parser) is true then perform ChangeState(parser, "password", 1)
+          else if IsAnIdentityTerminator(parser) is true then perform ChangeState(parser, "hostname", 1)
+        else if parser.[[state]] is "password" then
+          if IsAnIdentityTerminator(parser) is true then perform ChangeState(parser, "hostname", 1)
+        else if parser.[[state]] is "hostname" then
+          if IsAnIPv6Open(parser) is true then set parser.[[hostname IPv6 bracket depth]] = parser.[[hostname IPv6 bracket depth]] + 1
+          else if IsAnIPv6Close(parser) is true then set parser.[[hostname IPv6 bracket depth]] = parser.[[hostname IPv6 bracket depth]] - 1
+          else if IsAPortPrefix(parser) is true and parser.[[hostname IPv6 bracket depth]] is 0 then perform ChangeState(parser, "port", 1)
+          else if IsAPathnameStart(parser) is true then perform ChangeState(parser, "pathname", 0)
+          else if IsASearchPrefix(parser) is true then perform ChangeState(parser, "search", 1)
+          else if IsAHashPrefix(parser) is true then perform ChangeState(parser, "hash", 1)
+        else if parser.[[state]] is "port" then
+          if IsAPathnameStart(parser) is true then perform ChangeState(parser, "pathname", 0)
+          else if IsASearchPrefix(parser) is true then perform ChangeState(parser, "search", 1)
+          else if IsAHashPrefix(parser) is true then perform ChangeState(parser, "hash", 1)
+        else if parser.[[state]] is "pathname" then
+          if IsASearchPrefix(parser) is true then perform ChangeState(parser, "search", 1)
+          else if IsAHashPrefix(parser) is true then perform ChangeState(parser, "hash", 1)
+        else if parser.[[state]] is "search" then
+          if IsAHashPrefix(parser) is true then perform ChangeState(parser, "hash", 1)
+        else if parser.[[state]] is "hash" then
+          note "nothing"
+        else if parser.[[state]] is "done" then
+          assert not #isReached()
+      set parser.[[token index]] = parser.[[token index]] + parser.[[token increment]]
+    if MapHas(parser.[[result]], "hostname") is true and MapHas(parser.[[result]], "port") is false then set parser.[[result]]["port"] = ""
+    return parser.[[result]]
+
+clause change-state: To change state given a constructor string parser _parser_, a state _newState_, and a number _skip_:
+
+  operation ChangeState(parser, newState, skip)
+    if parser.[[state]] is not one of ("init", "authority", "done") then set parser.[[result]][parser.[[state]]] = MakeAComponentString(parser)
+    if parser.[[state]] is not "init" and newState is not "done" then
+      if parser.[[state]] is one of ("protocol", "authority", "username", "password") and newState is one of ("port", "pathname", "search", "hash") and MapHas(parser.[[result]], "hostname") is false then set parser.[[result]]["hostname"] = ""
+      if parser.[[state]] is one of ("protocol", "authority", "username", "password", "hostname", "port") and newState is one of ("search", "hash") and MapHas(parser.[[result]], "pathname") is false then
+        if parser.[[protocol matches a special scheme flag]] is true then set parser.[[result]]["pathname"] = "/"
+        else set parser.[[result]]["pathname"] = ""
+      if parser.[[state]] is one of ("protocol", "authority", "username", "password", "hostname", "port", "pathname") and newState is "hash" and MapHas(parser.[[result]], "search") is false then set parser.[[result]]["search"] = ""
+    set parser.[[state]] = newState
+    set parser.[[token index]] = parser.[[token index]] + skip
+    set parser.[[component start]] = parser.[[token index]]
+    set parser.[[token increment]] = 0
+
+clause rewind: To rewind given a constructor string parser _parser_:
+
+  operation Rewind(parser)
+    set parser.[[token index]] = parser.[[component start]]
+    set parser.[[token increment]] = 0
+
+clause rewind-and-set-state: To rewind and set state given a constructor string parser _parser_ and a state _state_:
+
+  operation RewindAndSetState(parser, state)
+    perform Rewind(parser)
+    set parser.[[state]] = state
+
+clause get-a-safe-token: To get a safe token given a constructor string parser _parser_ and a number _index_:
+
+  operation GetASafeToken(parser, index)
+    if index < #listLength(parser.[[token list]]) then return parser.[[token list]][index]
+    assert #listLength(parser.[[token list]]) >= 1
+    let lastIndex = #listLength(parser.[[token list]]) - 1
+    let token = parser.[[token list]][lastIndex]
+    assert token.[[type]] is "end"
+    return token
+
+clause is-a-non-special-pattern-char: To run is a non-special pattern char given a constructor string parser _parser_, a number _index_, and a string _value_:
+
+  operation IsANonSpecialPatternChar(parser, index, value)
+    let token = GetASafeToken(parser, index)
+    if token.[[value]] is not value then return false
+    if token.[[type]] is "char" or token.[[type]] is "escaped-char" or token.[[type]] is "invalid-char" then return true
+    return false
+
+clause is-a-protocol-suffix: To run is a protocol suffix given a constructor string parser _parser_:
+
+  operation IsAProtocolSuffix(parser)
+    return IsANonSpecialPatternChar(parser, parser.[[token index]], ":")
+
+clause next-is-authority-slashes: To run next is authority slashes given a constructor string parser _parser_:
+
+  operation NextIsAuthoritySlashes(parser)
+    if IsANonSpecialPatternChar(parser, parser.[[token index]] + 1, "/") is false then return false
+    if IsANonSpecialPatternChar(parser, parser.[[token index]] + 2, "/") is false then return false
+    return true
+
+clause is-an-identity-terminator: To run is an identity terminator given a constructor string parser _parser_:
+
+  operation IsAnIdentityTerminator(parser)
+    return IsANonSpecialPatternChar(parser, parser.[[token index]], "@")
+
+clause is-a-password-prefix: To run is a password prefix given a constructor string parser _parser_:
+
+  operation IsAPasswordPrefix(parser)
+    return IsANonSpecialPatternChar(parser, parser.[[token index]], ":")
+
+clause is-a-port-prefix: To run is a port prefix given a constructor string parser _parser_:
+
+  operation IsAPortPrefix(parser)
+    return IsANonSpecialPatternChar(parser, parser.[[token index]], ":")
+
+clause is-a-pathname-start: To run is a pathname start given a constructor string parser _parser_:
+
+  operation IsAPathnameStart(parser)
+    return IsANonSpecialPatternChar(parser, parser.[[token index]], "/")
+
+clause is-a-search-prefix: To run is a search prefix given a constructor string parser _parser_:
+
+  operation IsASearchPrefix(parser)
+    if IsANonSpecialPatternChar(parser, parser.[[token index]], "?") is true then return true
+    if parser.[[token list]][parser.[[token index]]].[[value]] is not "?" then return false
+    let previousIndex = parser.[[token index]] - 1
+    if previousIndex < 0 then return true
+    let previousToken = GetASafeToken(parser, previousIndex)
+    if previousToken.[[type]] is one of ("name", "regexp", "close", "asterisk") then return false
+    return true
+
+clause is-a-hash-prefix: To run is a hash prefix given a constructor string parser _parser_:
+
+  operation IsAHashPrefix(parser)
+    return IsANonSpecialPatternChar(parser, parser.[[token index]], "#")
+
+clause is-a-group-open: To run is a group open given a constructor string parser _parser_:
+
+  operation IsAGroupOpen(parser)
+    if parser.[[token list]][parser.[[token index]]].[[type]] is "open" then return true
+    else return false
+
+clause is-a-group-close: To run is a group close given a constructor string parser _parser_:
+
+  operation IsAGroupClose(parser)
+    if parser.[[token list]][parser.[[token index]]].[[type]] is "close" then return true
+    else return false
+
+clause is-an-ipv6-open: To run is an IPv6 open given a constructor string parser _parser_:
+
+  operation IsAnIPv6Open(parser)
+    return IsANonSpecialPatternChar(parser, parser.[[token index]], "[")
+
+clause is-an-ipv6-close: To run is an IPv6 close given a constructor string parser _parser_:
+
+  operation IsAnIPv6Close(parser)
+    return IsANonSpecialPatternChar(parser, parser.[[token index]], "]")
+
+clause make-a-component-string: To run make a component string given a constructor string parser _parser_:
+
+  operation MakeAComponentString(parser)
+    assert parser.[[token index]] < #listLength(parser.[[token list]])
+    let token = parser.[[token list]][parser.[[token index]]]
+    let componentStartToken = GetASafeToken(parser, parser.[[component start]])
+    let componentStartInputIndex = componentStartToken.[[index]]
+    let endIndex = token.[[index]]
+    return CodePointsFromTo(parser.[[input]], componentStartInputIndex, endIndex)
+
+clause compute-protocol-matches-a-special-scheme-flag: To compute protocol matches a special scheme flag given a constructor string parser _parser_:
+
+  operation ComputeProtocolMatchesASpecialSchemeFlag(parser): normal | throw
+    let protocolString = MakeAComponentString(parser)
+    let protocolComponent = ? CompileAComponent(protocolString, algorithm "CanonicalizeAProtocol", TheDefaultOptions())
+    if ProtocolComponentMatchesASpecialScheme(protocolComponent) is true then set parser.[[protocol matches a special scheme flag]] = true

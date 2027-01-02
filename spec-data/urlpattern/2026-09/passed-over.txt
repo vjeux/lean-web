@@ -1,0 +1,9 @@
+# Why a meaning here does not call what a link in its words leads to (spec 020 FR1): each reason stands before the meanings that it is true of. `notation web passed urlpattern` lists those without one, and
+# `gen --check` refuses them, and a reason that is about nothing any more.
+
+CloneAMap: a copy of a map in the notation is a new map with the same entries
+  #copy($a)
+MapOf: the words ask what kind of value something is
+  ordered map
+InheritedDictionaries: `URLPatternInit` inherits from no other dictionary, so its own members are all that there are
+  if IsAMemberOfURLPatternInit($a) is false or $b is not a String then return null

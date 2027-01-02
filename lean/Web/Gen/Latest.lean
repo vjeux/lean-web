@@ -148,6 +148,7 @@ import Web.Gen.Uax50.R1800.Program
 import Web.Gen.Uax53.R1800.Program
 import Web.Gen.Uax9.R1800.Program
 import Web.Gen.UnicodeStandard.R1800.Program
+import Web.Gen.Urlpattern.R202609.Program
 import Web.Gen.Uts10.R1800.Program
 import Web.Gen.Uts18.R25.Program
 import Web.Gen.Uts35.R49.Program
@@ -198,6 +199,7 @@ import Web.Gen.SvgAnimations.R20261214.Declared
 import Web.Gen.SvgPaths.R20150709.Declared
 import Web.Gen.Svg11.R20110816.Declared
 import Web.Gen.Svg2.R20261006.Declared
+import Web.Gen.Urlpattern.R202609.Declared
 import Web.Gen.WasmJsApi.R20261211.Declared
 import Web.Gen.WasmWebApi.R20261211.Declared
 import Web.Gen.Webgpu.R20261116.Declared
@@ -360,6 +362,7 @@ def programs : List Program :=
     Web.Gen.Uax53.R1800.program,
     Web.Gen.Uax9.R1800.program,
     Web.Gen.UnicodeStandard.R1800.program,
+    Web.Gen.Urlpattern.R202609.program,
     Web.Gen.Uts10.R1800.program,
     Web.Gen.Uts18.R25.program,
     Web.Gen.Uts35.R49.program,
@@ -414,6 +417,7 @@ def declared : List (List Web.Idl.Definition) :=
     Web.Gen.SvgPaths.R20150709.Declared.declarations,
     Web.Gen.Svg11.R20110816.Declared.declarations,
     Web.Gen.Svg2.R20261006.Declared.declarations,
+    Web.Gen.Urlpattern.R202609.Declared.declarations,
     Web.Gen.WasmJsApi.R20261211.Declared.declarations,
     Web.Gen.WasmWebApi.R20261211.Declared.declarations,
     Web.Gen.Webgpu.R20261116.Declared.declarations]
@@ -457,6 +461,7 @@ def otherNames : List (List (Name × Name)) :=
     Web.Gen.SvgPaths.R20150709.Declared.otherNames,
     Web.Gen.Svg11.R20110816.Declared.otherNames,
     Web.Gen.Svg2.R20261006.Declared.otherNames,
+    Web.Gen.Urlpattern.R202609.Declared.otherNames,
     Web.Gen.WasmJsApi.R20261211.Declared.otherNames,
     Web.Gen.WasmWebApi.R20261211.Declared.otherNames,
     Web.Gen.Webgpu.R20261116.Declared.otherNames]
@@ -500,6 +505,7 @@ def firstStates : List (List (Name × Name × List Name)) :=
     Web.Gen.SvgPaths.R20150709.Declared.firstStates,
     Web.Gen.Svg11.R20110816.Declared.firstStates,
     Web.Gen.Svg2.R20261006.Declared.firstStates,
+    Web.Gen.Urlpattern.R202609.Declared.firstStates,
     Web.Gen.WasmJsApi.R20261211.Declared.firstStates,
     Web.Gen.WasmWebApi.R20261211.Declared.firstStates,
     Web.Gen.Webgpu.R20261116.Declared.firstStates]

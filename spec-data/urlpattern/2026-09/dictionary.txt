@@ -1,0 +1,887 @@
+# What the words of this text's steps mean here: under each meaning the wordings that say it, with a place for each part ($a) and
+# with the links of the words. The steps are printed back with them, and what is printed is the published text (docs/notation.md,
+# "The dictionary of a text"). `notation web lists` writes this file, and `gen --check` compares it.
+#
+# In a web standard these words of the notation call what the Infra Standard defines (spec-data/infra/): x[i] is ItemAt, set x[i] = v is
+# SetItemAt, x contains i is IsAnItemOf, #isEmpty(x) is HasNoItems, #listLength(x) is SizeOf, #copy(x) is CloneOf, #remove(i, x) is
+# RemoveItem, and for each (k, v) in x goes through PairsOf(x).
+
+[expr]
+""
+  an empty string
+  the empty string
+"asterisk"
+  ⟦*"asterisk"*⟧(#token-type-asterisk)
+"authority"
+  ⟦*"authority"*⟧(#constructor-string-parser-state-authority)
+"baseURL"
+  ⟦*"baseURL"*⟧(#dom-urlpatterninit-baseurl)
+"char"
+  ⟦*"char"*⟧(#token-type-char)
+"close"
+  ⟦*"close"*⟧(#token-type-close)
+"done"
+  ⟦*"done"*⟧(#constructor-string-parser-state-done)
+"end"
+  ⟦*"end"*⟧(#token-type-end)
+"escaped-char"
+  ⟦*"escaped-char"*⟧(#token-type-escaped-char)
+"fixed-text"
+  ⟦*"fixed-text"*⟧(#part-type-fixed-text)
+"full-wildcard"
+  ⟦*"full-wildcard"*⟧(#part-type-full-wildcard)
+"groups"
+  ⟦*"groups"*⟧(#dom-urlpatterncomponentresult-groups)
+"hash"
+  ⟦*"hash"*⟧(#constructor-string-parser-state-hash)
+  ⟦*"hash"*⟧(#dom-urlpatterninit-hash)
+  ⟦*"hash"*⟧(#dom-urlpatternresult-hash)
+"hostname"
+  ⟦*"hostname"*⟧(#constructor-string-parser-state-hostname)
+  ⟦*"hostname"*⟧(#dom-urlpatterninit-hostname)
+  ⟦*"hostname"*⟧(#dom-urlpatternresult-hostname)
+"init"
+  ⟦*"init"*⟧(#constructor-string-parser-state-init)
+"input"
+  ⟦*"input"*⟧(#dom-urlpatterncomponentresult-input)
+"inputs"
+  ⟦*"inputs"*⟧(#dom-urlpatternresult-inputs)
+"invalid-char"
+  ⟦*"invalid-char"*⟧(#token-type-invalid-char)
+"lenient"
+  ⟦*"lenient"*⟧(#tokenize-policy-lenient)
+"name"
+  ⟦*"name"*⟧(#token-type-name)
+"none"
+  ⟦*"none"*⟧(#part-modifier-none)
+"one-or-more"
+  ⟦*"one-or-more"*⟧(#part-modifier-one-or-more)
+"open"
+  ⟦*"open"*⟧(#token-type-open)
+"optional"
+  ⟦*"optional"*⟧(#part-modifier-optional)
+"other-modifier"
+  ⟦*"other-modifier"*⟧(#token-type-other-modifier)
+"password"
+  ⟦*"password"*⟧(#constructor-string-parser-state-password)
+  ⟦*"password"*⟧(#dom-urlpatterninit-password)
+  ⟦*"password"*⟧(#dom-urlpatternresult-password)
+"pathname"
+  ⟦*"pathname"*⟧(#constructor-string-parser-state-pathname)
+  ⟦*"pathname"*⟧(#dom-urlpatterninit-pathname)
+  ⟦*"pathname"*⟧(#dom-urlpatternresult-pathname)
+"port"
+  ⟦*"port"*⟧(#constructor-string-parser-state-port)
+  ⟦*"port"*⟧(#dom-urlpatterninit-port)
+  ⟦*"port"*⟧(#dom-urlpatternresult-port)
+"protocol"
+  ⟦*"protocol"*⟧(#constructor-string-parser-state-protocol)
+  ⟦*"protocol"*⟧(#dom-urlpatterninit-protocol)
+  ⟦*"protocol"*⟧(#dom-urlpatternresult-protocol)
+"regexp"
+  ⟦*"regexp"*⟧(#part-type-regexp)
+  ⟦*"regexp"*⟧(#token-type-regexp)
+"search"
+  ⟦*"search"*⟧(#constructor-string-parser-state-search)
+  ⟦*"search"*⟧(#dom-urlpatterninit-search)
+  ⟦*"search"*⟧(#dom-urlpatternresult-search)
+"segment-wildcard"
+  ⟦*"segment-wildcard"*⟧(#part-type-segment-wildcard)
+"strict"
+  ⟦*"strict"*⟧(#tokenize-policy-strict)
+"username"
+  ⟦*"username"*⟧(#constructor-string-parser-state-username)
+  ⟦*"username"*⟧(#dom-urlpatterninit-username)
+  ⟦*"username"*⟧(#dom-urlpatternresult-username)
+"zero-or-more"
+  ⟦*"zero-or-more"*⟧(#part-modifier-zero-or-more)
+#copy($a)
+  a ⟦clone⟧(infra#map-clone) of $a
+#listLength($a)
+  $a's ⟦size⟧(infra#list-size)
+$a + $b
+  $a + $b
+$a - $b
+  $a - $b
+  $a − $b
+$a.[[associated URL pattern]]
+  $a's ⟦associated URL pattern⟧(#urlpattern-associated-url-pattern)
+$a.[[code point]]
+  $a's ⟦code point⟧(#tokenizer-code-point)
+$a.[[component start]]
+  $a's ⟦component start⟧(#constructor-string-parser-component-start)
+$a.[[delimiter code point]]
+  $a's ⟦delimiter code point⟧(#options-delimiter-code-point)
+$a.[[fragment]]
+  $a's ⟦fragment⟧(url#concept-url-fragment)
+$a.[[group depth]]
+  $a's ⟦group depth⟧(#constructor-string-parser-group-depth)
+$a.[[group name list]]
+  $a's ⟦group name list⟧(#component-group-name-list)
+$a.[[hash component]]
+  $a's ⟦hash component⟧(#url-pattern-hash-component)
+$a.[[hostname IPv6 bracket depth]]
+  $a's ⟦hostname IPv6 bracket depth⟧(#constructor-string-parser-hostname-ipv6-bracket-depth)
+$a.[[hostname component]]
+  $a's ⟦hostname component⟧(#url-pattern-hostname-component)
+$a.[[ignore case]]
+  $a's ⟦ignore case⟧(#options-ignore-case)
+$a.[[index]]
+  $a's ⟦index⟧(#pattern-parser-index)
+  $a's ⟦index⟧(#token-index)
+  $a's ⟦index⟧(#tokenizer-index)
+$a.[[input]]
+  $a's ⟦input⟧(#constructor-string-parser-input)
+  $a's ⟦input⟧(#tokenizer-input)
+$a.[[modifier]]
+  $a's ⟦modifier⟧(#part-modifier)
+$a.[[name]]
+  $a's ⟦name⟧(#part-name)
+$a.[[next index]]
+  $a's ⟦next index⟧(#tokenizer-next-index)
+$a.[[next numeric name]]
+  $a's ⟦next numeric name⟧(#pattern-parser-next-numeric-name)
+$a.[[part list]]
+  $a's ⟦part list⟧(#pattern-parser-part-list)
+$a.[[password component]]
+  $a's ⟦password component⟧(#url-pattern-password-component)
+$a.[[password]]
+  $a's ⟦password⟧(url#concept-url-password)
+$a.[[path]]
+  $a's ⟦path⟧(url#concept-url-path)
+$a.[[pathname component]]
+  $a's ⟦pathname component⟧(#url-pattern-pathname-component)
+$a.[[pattern string]]
+  $a's ⟦pattern string⟧(#component-pattern-string)
+$a.[[pending fixed value]]
+  $a's ⟦pending fixed value⟧(#pattern-parser-pending-fixed-value)
+$a.[[policy]]
+  $a's ⟦policy⟧(#tokenizer-policy)
+$a.[[port component]]
+  $a's ⟦port component⟧(#url-pattern-port-component)
+$a.[[port]]
+  $a's ⟦port⟧(url#concept-url-port)
+$a.[[prefix]]
+  $a's ⟦prefix⟧(#part-prefix)
+$a.[[protocol component]]
+  $a's ⟦protocol component⟧(#url-pattern-protocol-component)
+$a.[[protocol matches a special scheme flag]]
+  $a's ⟦protocol matches a special scheme flag⟧(#constructor-string-parser-protocol-matches-a-special-scheme-flag)
+$a.[[query]]
+  $a's ⟦query⟧(url#concept-url-query)
+$a.[[result]]
+  $a's ⟦result⟧(#constructor-string-parser-result)
+$a.[[scheme]]
+  $a's ⟦scheme⟧(url#concept-url-scheme)
+$a.[[search component]]
+  $a's ⟦search component⟧(#url-pattern-search-component)
+$a.[[segment wildcard regexp]]
+  $a's ⟦segment wildcard regexp⟧(#pattern-parser-segment-wildcard-regexp)
+$a.[[state]]
+  $a's ⟦state⟧(#constructor-string-parser-state)
+$a.[[suffix]]
+  $a's ⟦suffix⟧(#part-suffix)
+$a.[[token increment]]
+  $a's ⟦token increment⟧(#constructor-string-parser-token-increment)
+$a.[[token index]]
+  $a's ⟦token index⟧(#constructor-string-parser-token-index)
+$a.[[token list]]
+  $a's ⟦token list⟧(#constructor-string-parser-token-list)
+  $a's ⟦token list⟧(#pattern-parser-token-list)
+  $a's ⟦token list⟧(#tokenizer-token-list)
+$a.[[type]]
+  $a's ⟦type⟧(#part-type)
+  $a's ⟦type⟧(#token-type)
+$a.[[username component]]
+  $a's ⟦username component⟧(#url-pattern-username-component)
+$a.[[username]]
+  $a's ⟦username⟧(url#concept-url-username)
+$a.[[value]]
+  $a's ⟦value⟧(#part-value)
+  $a's ⟦value⟧(#token-value)
+$a[$b]
+  $a[$b]
+$a[0]
+  $a[0]
+$a[1]
+  $a[1]
+<U+0028 (`(`)>
+  U+0028 (`(`)
+<U+0029 (`)`)>
+  U+0029 (`)`)
+<U+002A (`*`)>
+  U+002A (`*`)
+<U+002B (`+`)>
+  U+002B (`+`)
+<U+003A (`:`)>
+  U+003A (`:`)
+<U+003F (`?`)>
+  U+003F (`?`)
+<U+005B (`[`)>
+  U+005B (`[`)
+<U+005C (`\`)>
+  U+005C (`\`)
+<U+005D (`]`)>
+  U+005D (`]`)
+<U+007B (`{`)>
+  U+007B (`{`)
+<U+007D (`}`)>
+  U+007D (`}`)
+? BuildAURLPatternFromAWebIDLValue($a, $b)
+  the result of ⟦building a URL pattern from a Web IDL value⟧(#build-a-url-pattern-from-a-web-idl-value) given $a and $b
+? CanonicalizeAHash($a)
+  the result of running ⟦canonicalize a hash⟧(#canonicalize-a-hash) given $a
+? CanonicalizeAHostname($a)
+  the result of running ⟦canonicalize a hostname⟧(#canonicalize-a-hostname) given $a
+? CanonicalizeAPassword($a)
+  the result of running ⟦canonicalize a password⟧(#canonicalize-a-password) given $a
+? CanonicalizeAPort($a, $b)
+  the result of running ⟦canonicalize a port⟧(#canonicalize-a-port) given $a and $b
+? CanonicalizeAProtocol($a)
+  the result of running ⟦canonicalize a protocol⟧(#canonicalize-a-protocol) given $a
+? CanonicalizeASearch($a)
+  the result of running ⟦canonicalize a search⟧(#canonicalize-a-search) given $a
+? CanonicalizeAUsername($a)
+  the result of running ⟦canonicalize a username⟧(#canonicalize-a-username) given $a
+? CanonicalizeAnOpaquePathname($a)
+  the result of running ⟦canonicalize an opaque pathname⟧(#canonicalize-an-opaque-pathname) given $a
+? CreateAURLPattern($a, $b, $c)
+  the result of ⟦create⟧(#url-pattern-create) given $a, $b, and $c
+  the result of ⟦creating⟧(#url-pattern-create) a URL pattern given $a, $b, and $c
+? ParseAConstructorString($a)
+  the result of running ⟦parse a constructor string⟧(#parse-a-constructor-string) given $a
+? ParseAPatternString($a, $b, $c)
+  the result of running ⟦parse a pattern string⟧(#parse-a-pattern-string) given $a, $b, and $c
+? ProcessAURLPatternInit($a, $b, $c, $c, $c, $c, $c, $c, $c, $c)
+  the result of ⟦process a URLPatternInit⟧(#process-a-urlpatterninit) given $a, $b, $c, $c, $c, $c, $c, $c, $c, and $c
+? ProcessAURLPatternInit($a, $b, $c, $d, $e, $f, $g, $h, $i, $j)
+  the result of ⟦process a URLPatternInit⟧(#process-a-urlpatterninit) given $a, $b, $c, $d, $e, $f, $g, $h, $i, and $j
+? ProcessHashForInit($a, $b)
+  the result of ⟦process hash for init⟧(#process-hash-for-init) given $a and $b
+? ProcessHostnameForInit($a, $b)
+  the result of ⟦process hostname for init⟧(#process-hostname-for-init) given $a and $b
+? ProcessPasswordForInit($a, $b)
+  the result of ⟦process password for init⟧(#process-password-for-init) given $a and $b
+? ProcessPathnameForInit($a, $b, $c)
+  the result of ⟦process pathname for init⟧(#process-pathname-for-init) given $a, $b, and $c
+? ProcessPortForInit($a, $b, $c)
+  the result of ⟦process port for init⟧(#process-port-for-init) given $a, $b, and $c
+? ProcessProtocolForInit($a, $b)
+  the result of ⟦process protocol for init⟧(#process-protocol-for-init) given $a and $b
+? ProcessSearchForInit($a, $b)
+  the result of ⟦process search for init⟧(#process-search-for-init) given $a and $b
+? ProcessUsernameForInit($a, $b)
+  the result of ⟦process username for init⟧(#process-username-for-init) given $a and $b
+? TokenizeA($a, $b)
+  the result of running ⟦tokenize⟧(#tokenize) given $a and $b
+ANewDictionary("URLPatternComponentResult")
+  a new ⟦`URLPatternComponentResult`⟧(#dictdef-urlpatterncomponentresult)
+ANewDictionary("URLPatternResult")
+  a new ⟦`URLPatternResult`⟧(#dictdef-urlpatternresult)
+BasicURLParser($a)
+  the result of running the ⟦basic URL parser⟧(url#concept-basic-url-parser) on $a
+BasicURLParser($a, $b)
+  the result of running the ⟦basic URL parser⟧(url#concept-basic-url-parser) on $a with $b
+BasicURLParser($a, ~not given~, ~not given~, $b, $c)
+  the result of running the ⟦basic URL parser⟧(url#concept-basic-url-parser) given $a with $b as ⟦url⟧(url#basic-url-parser-url) and $c as ⟦state override⟧(url#basic-url-parser-state-override)
+  the result of running ⟦URL parsing⟧(url#concept-basic-url-parser) given $a with $b as ⟦url⟧(url#basic-url-parser-url) and $c as ⟦state override⟧(url#basic-url-parser-state-override)
+  the result of running ⟦basic URL parser⟧(url#concept-basic-url-parser) given $a with $b as ⟦url⟧(url#basic-url-parser-url) and $c as ⟦state override⟧(url#basic-url-parser-state-override)
+CodePointLength($a)
+  $a's ⟦code point length⟧(infra#string-code-point-length)
+CodePointsFromTo($c, $a, $b)
+  the ⟦code point substring⟧(infra#code-point-substring-by-positions) from $a to $b within $c
+ConsumeText($a)
+  the result of running ⟦consume text⟧(#consume-text) given $a
+ConvertAModifierToAString($a)
+  the result of running ⟦convert a modifier to a string⟧(#convert-a-modifier-to-a-string) given $a
+CreateAComponentMatchResult($a, $b, $c)
+  the result of ⟦creating a component match result⟧(#create-a-component-match-result) given $a, $b, and $c
+CreateADummyURL()
+  the result of ⟦creating a dummy URL⟧(#url-pattern-create-a-dummy-url)
+EscapeAPatternString($a)
+  the result of running ⟦escape a pattern string⟧(#escape-a-pattern-string) given $a
+  the result of ⟦escaping a pattern string⟧(#escape-a-pattern-string) given $a
+EscapeARegexpString($a)
+  the result of running ⟦escape a regexp string⟧(#escape-a-regexp-string) given $a
+GenerateAPatternString($a, $b)
+  the result of running ⟦generate a pattern string⟧(#generate-a-pattern-string) given $a and $b
+GenerateARegularExpressionAndNameList($a, $b)
+  the result of running ⟦generate a regular expression and name list⟧(#generate-a-regular-expression-and-name-list) given $a and $b
+GenerateASegmentWildcardRegexp($a)
+  the result of running ⟦generate a segment wildcard regexp⟧(#generate-a-segment-wildcard-regexp) given $a
+GetASafeToken($a, $b)
+  the result of running ⟦get a safe token⟧(#get-a-safe-token) given $a and $b
+IsADuplicateName($a, $b)
+  the result of running ⟦is a duplicate name⟧(#is-a-duplicate-name) given $a and $b
+IsAGroupClose($a)
+  the result of running ⟦is a group close⟧(#is-a-group-close) given $a
+IsAGroupOpen($a)
+  the result of running ⟦is a group open⟧(#is-a-group-open) given $a
+IsAHashPrefix($a)
+  the result of running ⟦is a hash prefix⟧(#is-a-hash-prefix) given $a
+IsANonSpecialPatternChar($a, $b, $c)
+  the result of running ⟦is a non-special pattern char⟧(#is-a-non-special-pattern-char) given $a, $b and $c
+  the result of running ⟦is a non-special pattern char⟧(#is-a-non-special-pattern-char) given $a, $b, and $c
+IsAPasswordPrefix($a)
+  the result of running ⟦is a password prefix⟧(#is-a-password-prefix) given $a
+IsAPathnameStart($a)
+  the result of running ⟦is a pathname start⟧(#is-a-pathname-start) given $a
+IsAPortPrefix($a)
+  the result of running ⟦is a port prefix⟧(#is-a-port-prefix) given $a
+IsAProtocolSuffix($a)
+  the result of running ⟦is a protocol suffix⟧(#is-a-protocol-suffix) given $a
+IsASearchPrefix($a)
+  the result of running ⟦is a search prefix⟧(#is-a-search-prefix) given $a
+IsAValidNameCodePoint($a, $b)
+  the result of running ⟦is a valid name code point⟧(#is-a-valid-name-code-point) given $a and $b
+IsAnIPv6Close($a)
+  the result of running ⟦is an IPv6 close⟧(#is-an-ipv6-close) given $a
+IsAnIPv6Open($a)
+  the result of running ⟦is an IPv6 open⟧(#is-an-ipv6-open) given $a
+IsAnIdentityTerminator($a)
+  the result of running ⟦is an identity terminator⟧(#is-an-identity-terminator) given $a
+MakeAComponentString($a)
+  the result of running ⟦make a component string⟧(#make-a-component-string) given $a
+MapOf()
+  an empty ⟦map⟧(infra#ordered-map)
+NextIsAuthoritySlashes($a)
+  the result of running ⟦next is authority slashes⟧(#next-is-authority-slashes) given $a
+ProcessABaseURLString($a, $b)
+  the result of running ⟦process a base URL string⟧(#process-a-base-url-string) given $a and $b
+  the result of ⟦processing a base URL string⟧(#process-a-base-url-string) given $a and $b
+ProtocolComponentMatchesASpecialScheme($a)
+  the result of running ⟦protocol component matches a special scheme⟧(#protocol-component-matches-a-special-scheme) given $a
+SerializeAnInteger($a)
+  $a, ⟦serialized⟧(url#serialize-an-integer)
+StringLength($a)
+  $a's ⟦length⟧(infra#string-length)
+TryToConsumeAModifierToken($a)
+  the result of running ⟦try to consume a modifier token⟧(#try-to-consume-a-modifier-token) given $a
+TryToConsumeARegexpOrWildcardToken($a, $b)
+  the result of running ⟦try to consume a regexp or wildcard token⟧(#try-to-consume-a-regexp-or-wildcard-token) given $a and $b
+TryToConsumeAToken($a, $b)
+  the result of running ⟦try to consume a token⟧(#try-to-consume-a-token) given $a and $b
+URLPathSerializer($a)
+  the result of ⟦URL path serializing⟧(url#url-path-serializer) $a
+URLSerializer($a)
+  the ⟦serialization⟧(url#concept-url-serializer) of $a
+false
+  false
+new URL pattern { }
+  a new ⟦URL pattern⟧(#url-pattern)
+new component { [[pattern string]]: $a, [[regular expression]]: $b, [[group name list]]: $c, [[has regexp groups]]: $d }
+  a new ⟦component⟧(#component) whose ⟦pattern string⟧(#component-pattern-string) is $a, ⟦regular expression⟧(#component-regular-expression) is $b, ⟦group name list⟧(#component-group-name-list) is $c, and ⟦has regexp groups⟧(#component-has-regexp-groups) is $d
+new constructor string parser { [[input]]: $a, [[token list]]: $b }
+  a new ⟦constructor string parser⟧(#constructor-string-parser) whose ⟦input⟧(#constructor-string-parser-input) is $a and ⟦token list⟧(#constructor-string-parser-token-list) is $b
+new part { [[type]]: $a, [[value]]: $b, [[modifier]]: $c }
+  a new ⟦part⟧(#part) whose ⟦type⟧(#part-type) is $a, ⟦value⟧(#part-value) is $b, and ⟦modifier⟧(#part-modifier) is $c
+new part { [[type]]: $a, [[value]]: $b, [[modifier]]: $c, [[name]]: $d, [[prefix]]: $e, [[suffix]]: $f }
+  a new ⟦part⟧(#part) whose ⟦type⟧(#part-type) is $a, ⟦value⟧(#part-value) is $b, ⟦modifier⟧(#part-modifier) is $c, ⟦name⟧(#part-name) is $d, ⟦prefix⟧(#part-prefix) is $e, and ⟦suffix⟧(#part-suffix) is $f
+new pattern parser { [[encoding callback]]: $a, [[segment wildcard regexp]]: $b }
+  a new ⟦pattern parser⟧(#pattern-parser) whose ⟦encoding callback⟧(#pattern-parser-encoding-callback) is $a and ⟦segment wildcard regexp⟧(#pattern-parser-segment-wildcard-regexp) is $b
+new token { }
+  a new ⟦token⟧(#token)
+new tokenizer { }
+  a new ⟦tokenizer⟧(#tokenizer)
+null
+  null
+thisObject
+  ⟦this⟧(webidl#this)
+true
+  true
+~failure~
+  failure
+~fragment state~
+  ⟦fragment state⟧(url#fragment-state)
+~hostname state~
+  ⟦hostname state⟧(url#hostname-state)
+~opaque path state~
+  ⟦opaque path state⟧(url#cannot-be-a-base-url-path-state)
+~path start state~
+  ⟦path start state⟧(url#path-start-state)
+~port state~
+  ⟦port state⟧(url#port-state)
+~query state~
+  ⟦query state⟧(url#query-state)
+« $a, $b, $c, $d, $e, $f, $g, $h »
+  « $a, $b, $c, $d, $e, $f, $g, $h »
+« »
+  a new ⟦list⟧(infra#list)
+  an empty ⟦list⟧(infra#list)
+
+[cond]
+#threw()
+  this throws an exception
+$a < $b
+  $a is less than $b
+$a <= $b
+  $a is less than or equal to $b
+$a > $b
+  $a is greater than $b
+$a >= $b
+  $a is greater than or equal to $b
+$a and $b
+  $a and $b
+$a and $b and $c and $d
+  all of the following are true: • $a; • $b; • $c; and • $d
+$a is ""
+  $a is the empty string
+$a is $b
+  $a equals $b
+  $a is $b
+  $a is equal to $b
+$a is $i or $b is $i or $c is $i or $d is $i or $e is $i or $f is $i or $g is $i or $h is $i
+  $a, $b, $c, $d, $e, $f, $g, or $h are $i
+$a is 0
+  $a is zero
+$a is a $b
+  $a is $b
+$a is not $b
+  $a is not $b
+$a is not 0
+  $a is not zero
+$a is not null
+  $a is not null
+$a is not one of ($b, $c)
+  $a is not $b or $c
+$a is one of ($b, $c)
+  $a is $b or $c
+$a is present
+  $a was given
+$a or $b
+  $a or $b
+$a or $b or $c
+  any of the following are true: • $a; • $b; or • $c
+Exists($a, $b) is false
+  $a[$b] does not ⟦exist⟧(infra#map-exists)
+Exists($a, $b) is true
+  $a[$b] ⟦exists⟧(infra#map-exists)
+IsAScalarValueString($a) is true
+  $a is a ⟦scalar value string⟧(infra#scalar-value-string)
+IsAValueOfTheIDLType($a, TheIDLType("URLPatternInit")) is true
+  $a is a ⟦`URLPatternInit`⟧(#dictdef-urlpatterninit)
+IsAValueOfTheIDLType($a, TheIDLType("USVString")) is true
+  $a is a ⟦`USVString`⟧(webidl#idl-USVString)
+IsAnASCIICodePoint($a) is false
+  $a is not an ⟦ASCII code point⟧(infra#ascii-code-point)
+IsAnASCIIHexDigit($a) is false
+  $a is not an ⟦ASCII hex digit⟧(infra#ascii-hex-digit)
+IsAnASCIIString($a) is true
+  $a is an ⟦ASCII string⟧(infra#ascii-string)
+
+[type]
+String
+  a ⟦string⟧(https://httpwg.org/specs/rfc9651.html#string)
+  a ⟦string⟧(infra#string)
+URL
+  a ⟦URL⟧(url#concept-url)
+ordered map
+  a ⟦map⟧(infra#ordered-map)
+
+[step]
+#append($a, $b)
+  ⟦append⟧(infra#list-append) $a to $b
+$a; $b
+  $a, and $b
+break
+  ⟦break⟧(infra#iteration-break)
+note "catch"
+  catch it
+perform ChangeState($a, $b, $c)
+  run ⟦change state⟧(#change-state) given $a, $b and $c
+  run ⟦change state⟧(#change-state) given $a, $b, and $c
+perform RewindAndSetState($a, $b)
+  run ⟦rewind and set state⟧(#rewind-and-set-state) given $a and $b
+return $a
+  return $a
+return ~unused~
+  return
+set $a = $a + 1
+  increment $a by 1
+set $a = $a - 1
+  decrement $a by 1
+set $a = $b
+  set $a to $b
+  ⟦set⟧(infra#map-set) $a to $b
+set $b = Appended($b, $a)
+  append $a to the end of $b
+throw TypeError
+  throw a ⟦`TypeError`⟧(webidl#exceptiondef-typeerror)
+
+[line]
+#append($a, $b)
+  ⟦Append⟧(infra#list-append) $a to $b.
+#append($a, $b.[[token list]])
+  ⟦Append⟧(infra#list-append) $a to the back of $b's ⟦token list⟧(#tokenizer-token-list).
+assert $a
+  ⟦Assert⟧(infra#assert): $a.
+assert $a is a String
+  ⟦Assert⟧(infra#assert): The ⟦specific type⟧(webidl#dfn-specific-type) of $a is ⟦`USVString`⟧(webidl#idl-USVString).
+assert $a.[[index]] < SizeOf($a.[[token list]])
+  ⟦Assert⟧(infra#assert): $a's ⟦index⟧(#pattern-parser-index) is less than $a's ⟦token list⟧(#pattern-parser-token-list) ⟦size⟧(infra#list-size).
+assert not #isReached()
+  ⟦Assert⟧(infra#assert): This step is never reached.
+break
+  ⟦Break⟧(infra#iteration-break)
+  ⟦Break⟧(infra#iteration-break).
+continue
+  ⟦Continue⟧(infra#iteration-continue).
+else
+  Otherwise:
+else $a
+  Otherwise $a
+  Otherwise $a.
+  Otherwise, $a.
+else if $a is TheFullWildcardRegexpValue() then
+  Otherwise if $a is the ⟦full wildcard regexp value⟧(#full-wildcard-regexp-value):
+else if $a is a Map then
+  Otherwise, if the ⟦specific type⟧(webidl#dfn-specific-type) of $a is ⟦`URLPatternInit`⟧(#dictdef-urlpatterninit):
+else if $a is not null and $a.[[value]] is $b then set $c = "one-or-more"
+  Otherwise if $a's ⟦value⟧(#token-value) is $b then set $c to ⟦*"one-or-more"*⟧(#part-modifier-one-or-more).
+else if $a is not null and $a.[[value]] is $b then set $c = "zero-or-more"
+  Otherwise if $a's ⟦value⟧(#token-value) is $b then set $c to ⟦*"zero-or-more"*⟧(#part-modifier-zero-or-more).
+else if $a then
+  Otherwise if $a:
+  Otherwise, if $a, then:
+else if $a then $b
+  Otherwise if $a, then $b.
+else if $a.[[type]] is "asterisk" then set $b = TheFullWildcardRegexpValue()
+  Otherwise if $a's ⟦type⟧(#token-type) is ⟦*"asterisk"*⟧(#token-type-asterisk), then set $b to the ⟦full wildcard regexp value⟧(#full-wildcard-regexp-value).
+else if $a.[[type]] is "full-wildcard" then set $b = TheFullWildcardRegexpValue()
+  Otherwise if $a's ⟦type⟧(#part-type) is ⟦*"full-wildcard"*⟧(#part-type-full-wildcard), then set $b to ⟦full wildcard regexp value⟧(#full-wildcard-regexp-value).
+else if $b is $a then
+  ↪ $a {$b is not named}
+else if IsAPathnameStart($a) is true or IsASearchPrefix($a) is true or IsAHashPrefix($a) is true then perform RewindAndSetState($a, "hostname")
+  Otherwise if any of the following are true: • the result of running ⟦is a pathname start⟧(#is-a-pathname-start) given $a; • the result of running ⟦is a search prefix⟧(#is-a-search-prefix) given $a; or • the result of running ⟦is a hash prefix⟧(#is-a-hash-prefix) given $a, then run ⟦rewind and set state⟧(#rewind-and-set-state) given $a and ⟦*"hostname"*⟧(#constructor-string-parser-state-hostname).
+else return IsIdentifierPart($a)
+  Otherwise return the result of checking if $a is contained in the ⟦IdentifierPart⟧(ecma262#prod-IdentifierPart) set of code points.
+else set $a.[[hostname component]] = ? CompileAComponent($b["hostname"], algorithm "CanonicalizeAHostname", TheHostnameOptions())
+  Otherwise, set $a's ⟦hostname component⟧(#url-pattern-hostname-component) to the result of ⟦compiling a component⟧(#compile-a-component) given $b[⟦*"hostname"*⟧(#dom-urlpatterninit-hostname)], ⟦canonicalize a hostname⟧(#canonicalize-a-hostname), and ⟦hostname options⟧(#hostname-options).
+else set $a.[[pathname component]] = ? CompileAComponent($b["pathname"], algorithm "CanonicalizeAnOpaquePathname", $c)
+  Otherwise set $a's ⟦pathname component⟧(#url-pattern-pathname-component) to the result of ⟦compiling a component⟧(#compile-a-component) given $b[⟦*"pathname"*⟧(#dom-urlpatterninit-pathname)], ⟦canonicalize an opaque pathname⟧(#canonicalize-an-opaque-pathname), and $c.
+for each $b in $a
+  ⟦For each⟧(infra#list-iterate) _$b_ of $a:
+for each $b in StringToCodePoints($a)
+  ⟦For each⟧(infra#list-iterate) _$b_ in $a interpreted as a ⟦list⟧(infra#list) of ⟦code points⟧(infra#code-point):
+for each ($b, $c) in $a
+  ⟦For each⟧(infra#map-iterate) _$b_ → _$c_ of $a:
+if $a = $b then let $c = true else let $c = false
+  Let _$c_ be true if $a equals $b and false otherwise.
+if $a is an Object with slot [[URLPattern]] then
+  If the ⟦specific type⟧(webidl#dfn-specific-type) of $a is ⟦`URLPattern`⟧(#urlpattern):
+if $a is false and $b.[[prefix]] is "" and $c is not null and $c.[[type]] is "fixed-text" and TheLastCodePointIs($c.[[value]], $d.[[prefix code point]]) is true then set $a = true
+  If all of the following are true: • $a is false; and • $b's ⟦prefix⟧(#part-prefix) is the empty string; and • $c is not null; and • $c's ⟦type⟧(#part-type) is ⟦*"fixed-text"*⟧(#part-type-fixed-text); and • $c's ⟦value⟧(#part-value)'s last ⟦code point⟧(infra#code-point) is $d's ⟦prefix code point⟧(#options-prefix-code-point). then set $a to true.
+if $a is false then break
+  If $a is false ⟦break⟧(infra#iteration-break).
+if $a is false then set $b = CodePointSubstringToTheEnd($b, 2)
+  If $a is false, then set $b to the ⟦code point substring⟧(infra#code-point-substring-to-the-end-of-the-string) from 2 to the end of the string within $b.
+if $a is not "" and $a is not $b.[[prefix code point]] then
+  If $a is not the empty string and not $b's ⟦prefix code point⟧(#options-prefix-code-point):
+if $a is not $b and HasNoneOfTheKeys($c, « "protocol", "hostname", "port", "username" ») is true then set $d["username"] = ProcessABaseURLString($e.[[username]], $a)
+  If $a is not $b and $c ⟦contains⟧(infra#map-exists) none of ⟦*"protocol"*⟧(#dom-urlpatterninit-protocol), ⟦*"hostname"*⟧(#dom-urlpatterninit-hostname), ⟦*"port"*⟧(#dom-urlpatterninit-port) and ⟦*"username"*⟧(#dom-urlpatterninit-username), then set $d[⟦*"username"*⟧(#dom-urlpatterninit-username)] to the result of ⟦processing a base URL string⟧(#process-a-base-url-string) given $e's ⟦username⟧(url#concept-url-username) and $a.
+if $a is not $b and HasNoneOfTheKeys($c, « "protocol", "hostname", "port", "username", "password" ») is true then set $d["password"] = ProcessABaseURLString($e.[[password]], $a)
+  If $a is not $b and $c ⟦contains⟧(infra#map-exists) none of ⟦*"protocol"*⟧(#dom-urlpatterninit-protocol), ⟦*"hostname"*⟧(#dom-urlpatterninit-hostname), ⟦*"port"*⟧(#dom-urlpatterninit-port), ⟦*"username"*⟧(#dom-urlpatterninit-username) and ⟦*"password"*⟧(#dom-urlpatterninit-password), then set $d[⟦*"password"*⟧(#dom-urlpatterninit-password)] to the result of ⟦processing a base URL string⟧(#process-a-base-url-string) given $e's ⟦password⟧(url#concept-url-password) and $a.
+if $a is not $b then return $c
+  If $a is not $b return $c.
+if $a is not null and HasAnOpaquePath($a) is false and IsAnAbsolutePathname($b["pathname"], $c) is false then
+  If the following are all true: • $a is not null; • $a does not have an ⟦opaque path⟧(url#url-opaque-path); and • the result of running ⟦is an absolute pathname⟧(#is-an-absolute-pathname) given $b[⟦*"pathname"*⟧(#dom-urlpatterninit-pathname)] and $c is false, then:
+if $a is null and $b is null and $c is "none" then
+  If $a is null and $b is null and $c is ⟦*"none"*⟧(#part-modifier-none):
+if $a is true then continue
+  If $a is true ⟦continue⟧(infra#iteration-continue).
+if $a is true then return IsIdentifierStart($b)
+  If $a is true return the result of checking if $b is contained in the ⟦IdentifierStart⟧(ecma262#prod-IdentifierStart) set of code points.
+if $a then
+  If $a then:
+  If $a, then:
+  If $a:
+if $a then $b
+  If $a then $b.
+  If $a, $b.
+  If $a, then $b.
+if $a.[[hash component]].[[has regexp groups]] is true then return true
+  If $a's ⟦hash component⟧(#url-pattern-hash-component) ⟦has regexp groups⟧(#component-has-regexp-groups) is true, then return true.
+if $a.[[host]] is not null then set $b = HostSerializer($a.[[host]])
+  If $a's ⟦host⟧(url#concept-url-host) is not null, then set $b to its ⟦serialization⟧(url#concept-host-serializer).
+if $a.[[host]] is null then return "" else return HostSerializer($a.[[host]])
+  Return $a's ⟦host⟧(url#concept-url-host), ⟦serialized⟧(url#concept-host-serializer), or empty string if it is null.
+if $a.[[hostname component]].[[has regexp groups]] is true then return true
+  If $a's ⟦hostname component⟧(#url-pattern-hostname-component) ⟦has regexp groups⟧(#component-has-regexp-groups) is true, then return true.
+if $a.[[password component]].[[has regexp groups]] is true then return true
+  If $a's ⟦password component⟧(#url-pattern-password-component) ⟦has regexp groups⟧(#component-has-regexp-groups) is true, then return true.
+if $a.[[pathname component]].[[has regexp groups]] is true then return true
+  If $a's ⟦pathname component⟧(#url-pattern-pathname-component) ⟦has regexp groups⟧(#component-has-regexp-groups) is true, then return true.
+if $a.[[port component]].[[has regexp groups]] is true then return true
+  If $a's ⟦port component⟧(#url-pattern-port-component) ⟦has regexp groups⟧(#component-has-regexp-groups) is true, then return true.
+if $a.[[port]] is null then return "" else return SerializeAnInteger($a.[[port]])
+  Return $a's ⟦port⟧(url#concept-url-port), ⟦serialized⟧(url#serialize-an-integer), or empty string if it is null.
+if $a.[[protocol component]].[[has regexp groups]] is true then return true
+  If $a's ⟦protocol component⟧(#url-pattern-protocol-component) ⟦has regexp groups⟧(#component-has-regexp-groups) is true, then return true.
+if $a.[[search component]].[[has regexp groups]] is true then return true
+  If $a's ⟦search component⟧(#url-pattern-search-component) ⟦has regexp groups⟧(#component-has-regexp-groups) is true, then return true.
+if $a.[[state]] is not one of ("init", "authority", "done") then set $a.[[result]][$a.[[state]]] = MakeAComponentString($a)
+  If $a's ⟦state⟧(#constructor-string-parser-state) is not ⟦*"init"*⟧(#constructor-string-parser-state-init), not ⟦*"authority"*⟧(#constructor-string-parser-state-authority), and not ⟦*"done"*⟧(#constructor-string-parser-state-done), then set $a's ⟦result⟧(#constructor-string-parser-result)[$a's ⟦state⟧(#constructor-string-parser-state)] to the result of running ⟦make a component string⟧(#make-a-component-string) given $a.
+if $a.[[state]] is one of ("protocol", "authority", "username", "password") and $b is one of ("port", "pathname", "search", "hash") and MapHas($a.[[result]], "hostname") is false then set $a.[[result]]["hostname"] = ""
+  If $a's ⟦state⟧(#constructor-string-parser-state) is ⟦*"protocol"*⟧(#constructor-string-parser-state-protocol), ⟦*"authority"*⟧(#constructor-string-parser-state-authority), ⟦*"username"*⟧(#constructor-string-parser-state-username), or ⟦*"password"*⟧(#constructor-string-parser-state-password); $b is ⟦*"port"*⟧(#constructor-string-parser-state-port), ⟦*"pathname"*⟧(#constructor-string-parser-state-pathname), ⟦*"search"*⟧(#constructor-string-parser-state-search), or ⟦*"hash"*⟧(#constructor-string-parser-state-hash); and $a's ⟦result⟧(#constructor-string-parser-result)[⟦*"hostname"*⟧(#dom-urlpatterninit-hostname)] does not ⟦exist⟧(infra#map-exists), then set $a's ⟦result⟧(#constructor-string-parser-result)[⟦*"hostname"*⟧(#dom-urlpatterninit-hostname)] to the empty string.
+if $a.[[state]] is one of ("protocol", "authority", "username", "password", "hostname", "port") and $b is one of ("search", "hash") and MapHas($a.[[result]], "pathname") is false then
+  If $a's ⟦state⟧(#constructor-string-parser-state) is ⟦*"protocol"*⟧(#constructor-string-parser-state-protocol), ⟦*"authority"*⟧(#constructor-string-parser-state-authority), ⟦*"username"*⟧(#constructor-string-parser-state-username), ⟦*"password"*⟧(#constructor-string-parser-state-password), ⟦*"hostname"*⟧(#constructor-string-parser-state-hostname), or ⟦*"port"*⟧(#constructor-string-parser-state-port); $b is ⟦*"search"*⟧(#constructor-string-parser-state-search) or ⟦*"hash"*⟧(#constructor-string-parser-state-hash); and $a's ⟦result⟧(#constructor-string-parser-result)[⟦*"pathname"*⟧(#dom-urlpatterninit-pathname)] does not ⟦exist⟧(infra#map-exists), then:
+if $a.[[state]] is one of ("protocol", "authority", "username", "password", "hostname", "port", "pathname") and $b is "hash" and MapHas($a.[[result]], "search") is false then set $a.[[result]]["search"] = ""
+  If $a's ⟦state⟧(#constructor-string-parser-state) is ⟦*"protocol"*⟧(#constructor-string-parser-state-protocol), ⟦*"authority"*⟧(#constructor-string-parser-state-authority), ⟦*"username"*⟧(#constructor-string-parser-state-username), ⟦*"password"*⟧(#constructor-string-parser-state-password), ⟦*"hostname"*⟧(#constructor-string-parser-state-hostname), ⟦*"port"*⟧(#constructor-string-parser-state-port), or ⟦*"pathname"*⟧(#constructor-string-parser-state-pathname); $b is ⟦*"hash"*⟧(#constructor-string-parser-state-hash); and $a's ⟦result⟧(#constructor-string-parser-result)[⟦*"search"*⟧(#dom-urlpatterninit-search)] does not ⟦exist⟧(infra#map-exists), then set $a's ⟦result⟧(#constructor-string-parser-result)[⟦*"search"*⟧(#dom-urlpatterninit-search)] to the empty string.
+if $a.[[suffix]] is not "" or $a.[[prefix]] is not "" and $a.[[prefix]] is not $b.[[prefix code point]] then let $c = true else let $c = false
+  Let _$c_ be true if at least one of the following are true, otherwise let it be false: • $a's ⟦suffix⟧(#part-suffix) is not the empty string. • $a's ⟦prefix⟧(#part-prefix) is not the empty string and is not $b's ⟦prefix code point⟧(#options-prefix-code-point).
+if $a.[[type]] is "segment-wildcard" and $b is true and $a.[[suffix]] is not "" and IsAValidNameCodePoint(CodePointWithIndex($a.[[suffix]], 0), false) is true then set $c = Appended($c, <U+005C (`\`)>)
+  If all of the following are true: • $a's ⟦type⟧(#part-type) is ⟦*"segment-wildcard"*⟧(#part-type-segment-wildcard); and • $b is true; and • $a's ⟦suffix⟧(#part-suffix) is not the empty string; and • The result of running ⟦is a valid name code point⟧(#is-a-valid-name-code-point) given $a's ⟦suffix⟧(#part-suffix)'s first ⟦code point⟧(infra#code-point) and the boolean false is true. then append U+005C (`\`) to the end of $c.
+if $a.[[type]] is not $b then return null
+  If $a's ⟦type⟧(#token-type) is not $b return null.
+if $a.[[type]] is one of ("name", "regexp", "close", "asterisk") then return false
+  If any of the following are true, then return false: • $a's ⟦type⟧(#token-type) is ⟦*"name"*⟧(#token-type-name). • $a's ⟦type⟧(#token-type) is ⟦*"regexp"*⟧(#token-type-regexp). • $a's ⟦type⟧(#token-type) is ⟦*"close"*⟧(#token-type-close). • $a's ⟦type⟧(#token-type) is ⟦*"asterisk"*⟧(#token-type-asterisk).
+if $a.[[username component]].[[has regexp groups]] is true then return true
+  If $a's ⟦username component⟧(#url-pattern-username-component) ⟦has regexp groups⟧(#component-has-regexp-groups) is true, then return true.
+if $b is $a then
+  ↪ $a {$b is not named}
+if $b is false then let $c = $a else let $c = ""
+  Let _$c_ be $a if $b is false and otherwise the empty string.
+if $b then let $d = $a else let $d = $c
+  Let _$d_ be $a if $b, otherwise let it be $c.
+if $b.[[fragment]] is null then set $a = "" else set $a = $b.[[fragment]]
+  Set $a to $b's ⟦fragment⟧(url#concept-url-fragment) or the empty string if the value is null.
+if $b.[[host]] is null then set $a = "" else set $a = HostSerializer($b.[[host]])
+  Set $a to $b's ⟦host⟧(url#concept-url-host), ⟦serialized⟧(url#concept-host-serializer), or the empty string if the value is null.
+if $b.[[port]] is null then set $a = "" else set $a = SerializeAnInteger($b.[[port]])
+  Set $a to $b's ⟦port⟧(url#concept-url-port), ⟦serialized⟧(url#serialize-an-integer), or the empty string if the value is null.
+if $b.[[query]] is null then set $a = "" else set $a = $b.[[query]]
+  Set $a to $b's ⟦query⟧(url#concept-url-query) or the empty string if the value is null.
+if CodePointWithIndex($a, 0) is <U+002F (`/`)> then let $b = true else let $b = false
+  Let _$b_ be true if the first ⟦code point⟧(infra#code-point) in $a is U+002F (`/`) and otherwise false.
+if CodePointWithIndex($a, 0) is <U+002F (`/`)> then return true
+  If $a[0] is U+002F (`/`), then return true.
+if CodePointWithIndex($a, 0) is <U+005C (`\`)> and CodePointWithIndex($a, 1) is <U+002F (`/`)> then return true
+  If $a[0] is U+005C (`\`) and $a[1] is U+002F (`/`), then return true.
+if CodePointWithIndex($a, 0) is <U+007B (`{`)> and CodePointWithIndex($a, 1) is <U+002F (`/`)> then return true
+  If $a[0] is U+007B (`{`) and $a[1] is U+002F (`/`), then return true.
+if Exists($a, $b) is false then set $a[$b] = $c
+  If $a[$b] does not ⟦exist⟧(infra#map-exists), set it to $c.
+if HasNoneOfTheKeys($a, « "protocol", "hostname" ») is true then
+  If $a ⟦contains⟧(infra#map-exists) neither ⟦*"protocol"*⟧(#dom-urlpatterninit-protocol) nor ⟦*"hostname"*⟧(#dom-urlpatterninit-hostname), then:
+if HasNoneOfTheKeys($a, « "protocol", "hostname", "port" ») is true then
+  If $a ⟦contains⟧(infra#map-exists) none of ⟦*"protocol"*⟧(#dom-urlpatterninit-protocol), ⟦*"hostname"*⟧(#dom-urlpatterninit-hostname), and ⟦*"port"*⟧(#dom-urlpatterninit-port), then:
+if HasNoneOfTheKeys($a, « "protocol", "hostname", "port", "pathname" ») is true then set $b["pathname"] = ProcessABaseURLString(URLPathSerializer($c), $d)
+  If $a ⟦contains⟧(infra#map-exists) none of ⟦*"protocol"*⟧(#dom-urlpatterninit-protocol), ⟦*"hostname"*⟧(#dom-urlpatterninit-hostname), ⟦*"port"*⟧(#dom-urlpatterninit-port), and ⟦*"pathname"*⟧(#dom-urlpatterninit-pathname), then set $b[⟦*"pathname"*⟧(#dom-urlpatterninit-pathname)] to the result of ⟦processing a base URL string⟧(#process-a-base-url-string) given the result of ⟦URL path serializing⟧(url#url-path-serializer) $c and $d.
+if HasNoneOfTheKeys($a, « "protocol", "hostname", "port", "pathname", "search" ») is true then
+  If $a ⟦contains⟧(infra#map-exists) none of ⟦*"protocol"*⟧(#dom-urlpatterninit-protocol), ⟦*"hostname"*⟧(#dom-urlpatterninit-hostname), ⟦*"port"*⟧(#dom-urlpatterninit-port), ⟦*"pathname"*⟧(#dom-urlpatterninit-pathname), and ⟦*"search"*⟧(#dom-urlpatterninit-search), then:
+if HasNoneOfTheKeys($a, « "protocol", "hostname", "port", "pathname", "search", "hash" ») is true then
+  If $a ⟦contains⟧(infra#map-exists) none of ⟦*"protocol"*⟧(#dom-urlpatterninit-protocol), ⟦*"hostname"*⟧(#dom-urlpatterninit-hostname), ⟦*"port"*⟧(#dom-urlpatterninit-port), ⟦*"pathname"*⟧(#dom-urlpatterninit-pathname), ⟦*"search"*⟧(#dom-urlpatterninit-search), and ⟦*"hash"*⟧(#dom-urlpatterninit-hash), then:
+if HasRegexpGroups(thisObject.[[associated URL pattern]]) is true then return true
+  If ⟦this⟧(webidl#this)'s ⟦associated URL pattern⟧(#urlpattern-associated-url-pattern)'s ⟦has regexp groups⟧(#url-pattern-has-regexp-groups), then return true.
+if HostnamePatternIsAnIPv6Address($a["hostname"]) is true then set $b.[[hostname component]] = ? CompileAComponent($a["hostname"], algorithm "CanonicalizeAnIPv6Hostname", TheHostnameOptions())
+  If the result running ⟦hostname pattern is an IPv6 address⟧(#hostname-pattern-is-an-ipv6-address) given $a[⟦*"hostname"*⟧(#dom-urlpatterninit-hostname)] is true, then set $b's ⟦hostname component⟧(#url-pattern-hostname-component) to the result of ⟦compiling a component⟧(#compile-a-component) given $a[⟦*"hostname"*⟧(#dom-urlpatterninit-hostname)], ⟦canonicalize an IPv6 hostname⟧(#canonicalize-an-ipv6-hostname), and ⟦hostname options⟧(#hostname-options).
+if IsAMemberOfURLPatternInit($a) is false or $b is not a String then return null
+  If $a is not the ⟦identifier⟧(webidl#dfn-identifier) of a ⟦dictionary member⟧(webidl#dfn-dictionary-member) of ⟦`URLPatternInit`⟧(#dictdef-urlpatterninit) or one of its ⟦inherited dictionaries⟧(webidl#dfn-inherited-dictionaries), $b is not a ⟦string⟧(infra#string), or the member's type is not declared to be ⟦`USVString`⟧(webidl#idl-USVString), then return null.
+if IsANonSpecialPatternChar($a, $a.[[token index]], $b) is true then return true
+  If result of running ⟦is a non-special pattern char⟧(#is-a-non-special-pattern-char) given $a, $a's ⟦token index⟧(#constructor-string-parser-token-index) and $b is true, then return true.
+if IsASpecialScheme($a) is true or $a is "" then return ? CanonicalizeAPathname($b)
+  If $a is a ⟦special scheme⟧(url#special-scheme) or the empty string, then return the result of running ⟦canonicalize a pathname⟧(#canonicalize-a-pathname) given $b.
+if IsASpecialScheme($a["protocol"]) is true and RepresentsItsDefaultPort($a["port"], $a["protocol"]) is true then set $a["port"] = ""
+  If $a[⟦*"protocol"*⟧(#dom-urlpatterninit-protocol)] is a ⟦special scheme⟧(url#special-scheme) and $a[⟦*"port"*⟧(#dom-urlpatterninit-port)] is a string which represents its corresponding ⟦default port⟧(url#default-port) in radix-10 using ⟦ASCII digits⟧(infra#ascii-digit) then set $a[⟦*"port"*⟧(#dom-urlpatterninit-port)] to the empty string.
+if IsAValidNameCodePoint(CodePointWithIndex($b.[[value]], 0), false) is true then set $a = true
+  Set $a to true if the result of running ⟦is a valid name code point⟧(#is-a-valid-name-code-point) given $b's ⟦value⟧(#part-value)'s first ⟦code point⟧(infra#code-point) and the boolean false is true.
+if IsAnASCIIDigit(CodePointWithIndex($a.[[name]], 0)) is false then let $b = true else let $b = false
+  Let _$b_ be true if $a's ⟦name⟧(#part-name)[0] is not an ⟦ASCII digit⟧(infra#ascii-digit); otherwise false.
+if IsAnASCIIDigit(CodePointWithIndex($b.[[name]], 0)) is true then set $a = true
+  Set $a to true if $b's ⟦name⟧(#part-name)[0] is an ⟦ASCII digit⟧(infra#ascii-digit).
+if IsOneOfTheCodePoints($a, "+*?:{}()\\") is true then set $b = Appended($b, <U+005C (`\`)>)
+  If $a is one of: • U+002B (`+`); • U+002A (`*`); • U+003F (`?`); • U+003A (`:`); • U+007B (`{`); • U+007D (`}`); • U+0028 (`(`); • U+0029 (`)`); or • U+005C (`\`), then append U+005C (`\`) to the end of $b.
+if IsOneOfTheCodePoints($a, ".+*?^${}()[]|/\\") is true then set $b = Appended($b, "\\")
+  If $a is one of: • U+002E (`.`); • U+002B (`+`); • U+002A (`*`); • U+003F (`?`); • U+005E (`^`); • U+0024 (`$`); • U+007B (`{`); • U+007D (`}`); • U+0028 (`(`); • U+0029 (`)`); • U+005B (`[`); • U+005D (`]`); • U+007C (`|`); • U+002F (`/`); or • U+005C (`\`), then append *"\"* to the end of $b.
+if MapHas($a, "protocol") is true then let $b = $a["protocol"] else let $b = ""
+  Let _$b_ be $a[⟦*"protocol"*⟧(#dom-urlpatterninit-protocol)] if it ⟦exists⟧(infra#map-exists); otherwise the empty string.
+if MapHas($a.[[result]], "hostname") is true and MapHas($a.[[result]], "port") is false then set $a.[[result]]["port"] = ""
+  If $a's ⟦result⟧(#constructor-string-parser-result) ⟦contains⟧(infra#map-exists) ⟦*"hostname"*⟧(#dom-urlpatterninit-hostname) and not ⟦*"port"*⟧(#dom-urlpatterninit-port), then set $a's ⟦result⟧(#constructor-string-parser-result)[⟦*"port"*⟧(#dom-urlpatterninit-port)] to the empty string.
+if customName is false and (previousPart is null or previousPart.[[type]] is "fixed-text" or previousPart.[[modifier]] is not "none" or needsGrouping is true or part.[[prefix]] is not "") then set result = Appended(result, "*")
+  If _customName_ is false and one of the following is true: • _previousPart_ is null; or • _previousPart_'s ⟦type⟧(#part-type) is ⟦*"fixed-text"*⟧(#part-type-fixed-text); or • _previousPart_'s ⟦modifier⟧(#part-modifier) is not ⟦*"none"*⟧(#part-modifier-none); or • _needsGrouping_ is true; or • _part_'s ⟦prefix⟧(#part-prefix) is not the empty string then append *"\*"* to the end of _result_.
+if needsGrouping is false and customName is true and part.[[type]] is "segment-wildcard" and part.[[modifier]] is "none" and nextPart is not null and nextPart.[[prefix]] is "" and nextPart.[[suffix]] is "" then
+  If all of the following are true: • _needsGrouping_ is false; and • _customName_ is true; and • _part_'s ⟦type⟧(#part-type) is ⟦*"segment-wildcard"*⟧(#part-type-segment-wildcard); and • _part_'s ⟦modifier⟧(#part-modifier) is ⟦*"none"*⟧(#part-modifier-none); and • _nextPart_ is not null; and • _nextPart_'s ⟦prefix⟧(#part-prefix) is the empty string; and • _nextPart_'s ⟦suffix⟧(#part-suffix) is the empty string then:
+in parts
+  Switch on _parser_'s ⟦state⟧(#constructor-string-parser-state) and run the associated steps:
+let $a = MapOf()
+  Let _$a_ be a ⟦`record&lt;`⟧(webidl#idl-record)⟦USVString⟧(webidl#idl-USVString)`, (`⟦USVString⟧(webidl#idl-USVString)` or `⟦undefined⟧(webidl#idl-undefined)`)>`.
+  Let _$a_ be the result of creating a new ⟦`URLPatternInit`⟧(#dictdef-urlpatterninit).
+let $a = TheSpecialSchemes()
+  Let _$a_ be a ⟦list⟧(infra#list) populated with all of the ⟦special schemes⟧(url#special-scheme).
+let $b = $a
+  Let _$b_ be $a.
+let $b = ? CompileAComponent($a, algorithm "CanonicalizeAProtocol", TheDefaultOptions())
+  Let _$b_ be the result of ⟦compiling a component⟧(#compile-a-component) given $a, ⟦canonicalize a protocol⟧(#canonicalize-a-protocol), and ⟦default options⟧(#default-options).
+let $b = ? TheEncodedText($a.[[encoding callback]], $a.[[pending fixed value]])
+  Let _$b_ be the result of running $a's ⟦encoding callback⟧(#pattern-parser-encoding-callback) given $a's ⟦pending fixed value⟧(#pattern-parser-pending-fixed-value).
+let $b = IndicesOf($a)
+  Let _$b_ be the result of ⟦getting the indices⟧(infra#list-get-the-indices) for $a.
+let $b = MapOf(« "baseURL", $a »)
+  Let _$b_ be «[ ⟦*"baseURL"*⟧(#dom-urlpatterninit-baseurl) → $a ]», representing a dictionary of type ⟦`URLPatternInit`⟧(#dictdef-urlpatterninit).
+let $b = NewObject(TheInterface("URLPattern"), $a)
+  Let _$b_ be a ⟦new⟧(webidl#new) ⟦`URLPattern`⟧(#urlpattern) with $a.
+let $b = StringToCodePoints($a)
+  Let _$b_ be $a interpreted as a ⟦list⟧(infra#list) of ⟦code points⟧(infra#code-point).
+let $b = TheLastIndexOf($a, <U+002F (`/`)>)
+  Let _$b_ be the index of the last U+002F (`/`) code point found in $a, interpreted as a sequence of ⟦code points⟧(infra#code-point), or null if there are no instances of the code point.
+let $b = WithIgnoreCase(TheDefaultOptions(), $a["ignoreCase"])
+  Let _$b_ be a copy of the ⟦default options⟧(#default-options) with the ⟦ignore case⟧(#options-ignore-case) property set to $a[⟦*"ignoreCase"*⟧(#dom-urlpatternoptions-ignorecase)].
+let $b = WithIgnoreCase(ThePathnameOptions(), $a["ignoreCase"])
+  Let _$b_ be copy of the ⟦pathname options⟧(#pathname-options) with the ⟦ignore case⟧(#options-ignore-case) property set to $a[⟦*"ignoreCase"*⟧(#dom-urlpatternoptions-ignorecase)].
+let $b = WithoutOneAtTheEnd($a, <U+003A (`:`)>)
+  Let _$b_ be the given $a with a single trailing U+003A (`:`) removed, if any.
+let $b = WithoutOneInFront($a, <U+0023 (`#`)>)
+  Let _$b_ be the given $a with a single leading U+0023 (`#`) removed, if any.
+let $b = WithoutOneInFront($a, <U+003F (`?`)>)
+  Let _$b_ be the given $a with a single leading U+003F (`?`) removed, if any.
+let $c = ! Get($a, ! ToString(#toNumber($b)))
+  Let _$c_ be ⟦Get⟧(ecma262#sec-get-o-p)($a, ⟦ToString⟧(ecma262#sec-tostring)($b)).
+let $c = ! RegExpBuiltinExec($a.[[hash component]].[[regular expression]], $b)
+  Let _$c_ be ⟦RegExpBuiltinExec⟧(ecma262#sec-regexpbuiltinexec)($a's ⟦hash component⟧(#url-pattern-hash-component)'s ⟦regular expression⟧(#component-regular-expression), $b).
+let $c = ! RegExpBuiltinExec($a.[[hostname component]].[[regular expression]], $b)
+  Let _$c_ be ⟦RegExpBuiltinExec⟧(ecma262#sec-regexpbuiltinexec)($a's ⟦hostname component⟧(#url-pattern-hostname-component)'s ⟦regular expression⟧(#component-regular-expression), $b).
+let $c = ! RegExpBuiltinExec($a.[[password component]].[[regular expression]], $b)
+  Let _$c_ be ⟦RegExpBuiltinExec⟧(ecma262#sec-regexpbuiltinexec)($a's ⟦password component⟧(#url-pattern-password-component)'s ⟦regular expression⟧(#component-regular-expression), $b).
+let $c = ! RegExpBuiltinExec($a.[[pathname component]].[[regular expression]], $b)
+  Let _$c_ be ⟦RegExpBuiltinExec⟧(ecma262#sec-regexpbuiltinexec)($a's ⟦pathname component⟧(#url-pattern-pathname-component)'s ⟦regular expression⟧(#component-regular-expression), $b).
+let $c = ! RegExpBuiltinExec($a.[[port component]].[[regular expression]], $b)
+  Let _$c_ be ⟦RegExpBuiltinExec⟧(ecma262#sec-regexpbuiltinexec)($a's ⟦port component⟧(#url-pattern-port-component)'s ⟦regular expression⟧(#component-regular-expression), $b).
+let $c = ! RegExpBuiltinExec($a.[[protocol component]].[[regular expression]], $b)
+  Let _$c_ be ⟦RegExpBuiltinExec⟧(ecma262#sec-regexpbuiltinexec)($a's ⟦protocol component⟧(#url-pattern-protocol-component)'s ⟦regular expression⟧(#component-regular-expression), $b).
+let $c = ! RegExpBuiltinExec($a.[[regular expression]], $b)
+  Let _$c_ be ⟦RegExpBuiltinExec⟧(ecma262#sec-regexpbuiltinexec)($a's ⟦regular expression⟧(#component-regular-expression), $b).
+let $c = ! RegExpBuiltinExec($a.[[search component]].[[regular expression]], $b)
+  Let _$c_ be ⟦RegExpBuiltinExec⟧(ecma262#sec-regexpbuiltinexec)($a's ⟦search component⟧(#url-pattern-search-component)'s ⟦regular expression⟧(#component-regular-expression), $b).
+let $c = ! RegExpBuiltinExec($a.[[username component]].[[regular expression]], $b)
+  Let _$c_ be ⟦RegExpBuiltinExec⟧(ecma262#sec-regexpbuiltinexec)($a's ⟦username component⟧(#url-pattern-username-component)'s ⟦regular expression⟧(#component-regular-expression), $b).
+let $c = ? MatchInUrlpattern(thisObject.[[associated URL pattern]], $a, $b)
+  Let _$c_ be the result of ⟦match⟧(#url-pattern-match) given ⟦this⟧(webidl#this)'s ⟦associated URL pattern⟧(#urlpattern-associated-url-pattern), $a, and $b if given.
+let $c = ? RegExpCreate($a, $b)
+  Let _$c_ be ⟦RegExpCreate⟧(ecma262#sec-regexpcreate)($a, $b).
+let $c = ? TheEncodedText($a.[[encoding callback]], $b)
+  Let _$c_ be the result of running $a's ⟦encoding callback⟧(#pattern-parser-encoding-callback) given $b.
+let $c = CodePointWithIndex($a, $b)
+  Let _$c_ be $a[$b].
+let ($b, $c) = $a
+  Let (_$b_, _$c_) be $a.
+let parseResult = BasicURLParser(ConcatenationOf(« value, "://dummy.invalid/" »))
+  Let _parseResult_ be the result of running the ⟦basic URL parser⟧(url#concept-basic-url-parser) given _value_ followed by *"://dummy.invalid/"*.
+note "nothing"
+  Do nothing.
+perform ? AddAPart($a, $b, $c, $d, $e, $f)
+  Run ⟦add a part⟧(#add-a-part) given $a, $b, $c, $d, $e, and $f.
+perform ? ComputeProtocolMatchesASpecialSchemeFlag($a)
+  Run ⟦compute protocol matches a special scheme flag⟧(#compute-protocol-matches-a-special-scheme-flag) given $a.
+perform ? ConsumeARequiredToken($a, $b)
+  Run ⟦consume a required token⟧(#consume-a-required-token) given $a and $b.
+perform ? InitializeAURLPattern($a, $b, $c, $d)
+  Run ⟦initialize⟧(#urlpattern-initialize) given $a, $b, $c, and $d.
+perform ? MaybeAddAPartFromThePendingFixedValue($a)
+  Run ⟦maybe add a part from the pending fixed value⟧(#maybe-add-a-part-from-the-pending-fixed-value) given $a.
+perform ? ProcessATokenizingError($a, $b, $c)
+  Run ⟦process a tokenizing error⟧(#process-a-tokenizing-error) given $a, $b, and $c.
+perform AddAToken($a, $b, $c, $d, $e)
+  Run ⟦add a token⟧(#add-a-token) given $a, $b, $c, $d, and $e.
+perform AddATokenWithDefaultLength($a, $b, $c, $c)
+  Run ⟦add a token with default length⟧(#add-a-token-with-default-length) given $a, $b, $c, and $c.
+perform AddATokenWithDefaultLength($a, $b, $c, $d)
+  Run ⟦add a token with default length⟧(#add-a-token-with-default-length) given $a, $b, $c, and $d.
+perform AddATokenWithDefaultPositionAndLength($a, $b)
+  Run ⟦add a token with default position and length⟧(#add-a-token-with-default-position-and-length) given $a and $b.
+perform BasicURLParser($a, ~not given~, ~not given~, $b, $c)
+  Run ⟦basic URL parser⟧(url#concept-basic-url-parser) given $a with $b as ⟦url⟧(url#basic-url-parser-url) and $c as ⟦state override⟧(url#basic-url-parser-state-override).
+perform ChangeState($a, $b, $c)
+  Run ⟦change state⟧(#change-state) given $a, $b and $c.
+  Run ⟦change state⟧(#change-state) given $a, $b, and $c.
+perform GetTheNextCodePoint($a)
+  Run ⟦get the next code point⟧(#get-the-next-code-point) given $a.
+perform Rewind($a)
+  Run ⟦rewind⟧(#rewind) given $a.
+perform RewindAndSetState($a, $b)
+  Run ⟦rewind and set state⟧(#rewind-and-set-state) given $a and $b.
+  Run ⟦rewind and set state⟧(#rewind-and-set-state) given $a, and $b.
+perform SeekAndGetTheNextCodePoint($a, $b)
+  Run ⟦seek and get the next code point⟧(#seek-and-get-the-next-code-point) given $a and $b.
+perform SetThePassword($a, $b)
+  ⟦Set the password⟧(url#set-the-password) given $a and $b.
+perform SetTheUsername($a, $b)
+  ⟦Set the username⟧(url#set-the-username) given $a and $b.
+repeat
+  While true:
+return $a
+  Return $a.
+return ? MatchInUrlpattern(thisObject.[[associated URL pattern]], $a, $b)
+  Return the result of ⟦match⟧(#url-pattern-match) given ⟦this⟧(webidl#this)'s ⟦associated URL pattern⟧(#urlpattern-associated-url-pattern), $a, and $b if given.
+return ~unused~
+  Return.
+return « $a, $b »
+  Return ($a, $b).
+set $a = $a + $b
+  Increment $a by $b.
+set $a = $a + 1
+  Increment $a by 1.
+set $a = $a - 1
+  Decrement $a by 1.
+set $a = $b
+  Set $a to $b.
+set $a = Appended($a, TheFullWildcardRegexpValue())
+  Append ⟦full wildcard regexp value⟧(#full-wildcard-regexp-value) to the end of $a.
+set $a = Emptied($a)
+  ⟦Empty⟧(infra#list-empty) $a.
+set $a.[[code point]] = CodePointWithIndex($a.[[input]], $a.[[next index]])
+  Set $a's ⟦code point⟧(#tokenizer-code-point) to the Unicode code point in $a's ⟦input⟧(#tokenizer-input) at the position indicated by $a's ⟦next index⟧(#tokenizer-next-index).
+set $a.[[hash component]] = ? CompileAComponent($b["hash"], algorithm "CanonicalizeAHash", $c)
+  Set $a's ⟦hash component⟧(#url-pattern-hash-component) to the result of ⟦compiling a component⟧(#compile-a-component) given $b[⟦*"hash"*⟧(#dom-urlpatterninit-hash)], ⟦canonicalize a hash⟧(#canonicalize-a-hash), and $c.
+set $a.[[password component]] = ? CompileAComponent($b["password"], algorithm "CanonicalizeAPassword", TheDefaultOptions())
+  Set $a's ⟦password component⟧(#url-pattern-password-component) to the result of ⟦compiling a component⟧(#compile-a-component) given $b[⟦*"password"*⟧(#dom-urlpatterninit-password)], ⟦canonicalize a password⟧(#canonicalize-a-password), and ⟦default options⟧(#default-options).
+set $a.[[pathname component]] = ? CompileAComponent($b["pathname"], algorithm "CanonicalizeAPathname", $c)
+  Set $a's ⟦pathname component⟧(#url-pattern-pathname-component) to the result of ⟦compiling a component⟧(#compile-a-component) given $b[⟦*"pathname"*⟧(#dom-urlpatterninit-pathname)], ⟦canonicalize a pathname⟧(#canonicalize-a-pathname), and $c.
+set $a.[[port component]] = ? CompileAComponent($b["port"], algorithm "CanonicalizeAPort", TheDefaultOptions())
+  Set $a's ⟦port component⟧(#url-pattern-port-component) to the result of ⟦compiling a component⟧(#compile-a-component) given $b[⟦*"port"*⟧(#dom-urlpatterninit-port)], ⟦canonicalize a port⟧(#canonicalize-a-port), and ⟦default options⟧(#default-options).
+set $a.[[protocol component]] = ? CompileAComponent($b["protocol"], algorithm "CanonicalizeAProtocol", TheDefaultOptions())
+  Set $a's ⟦protocol component⟧(#url-pattern-protocol-component) to the result of ⟦compiling a component⟧(#compile-a-component) given $b[⟦*"protocol"*⟧(#dom-urlpatterninit-protocol)], ⟦canonicalize a protocol⟧(#canonicalize-a-protocol), and ⟦default options⟧(#default-options).
+set $a.[[search component]] = ? CompileAComponent($b["search"], algorithm "CanonicalizeASearch", $c)
+  Set $a's ⟦search component⟧(#url-pattern-search-component) to the result of ⟦compiling a component⟧(#compile-a-component) given $b[⟦*"search"*⟧(#dom-urlpatterninit-search)], ⟦canonicalize a search⟧(#canonicalize-a-search), and $c.
+set $a.[[username component]] = ? CompileAComponent($b["username"], algorithm "CanonicalizeAUsername", TheDefaultOptions())
+  Set $a's ⟦username component⟧(#url-pattern-username-component) to the result of ⟦compiling a component⟧(#compile-a-component) given $b[⟦*"username"*⟧(#dom-urlpatterninit-username)], ⟦canonicalize a username⟧(#canonicalize-a-username), and ⟦default options⟧(#default-options).
+set $a.[[value]] = CodePointSubstring($d.[[input]], $b, $c)
+  Set $a's ⟦value⟧(#token-value) to the ⟦code point substring⟧(infra#code-point-substring) from $b with length $c within $d's ⟦input⟧(#tokenizer-input).
+set $b = Appended($b, $a)
+  Append $a to $b.
+  Append $a to the end of $b.
+set $b = Appended($b, AsciiLowercase(ConcatenationOf(« $a »)))
+  Append the result of running ⟦ASCII lowercase⟧(infra#ascii-lowercase) given $a to the end of $b.
+while $a
+  While $a:
+while $a.[[token index]] < SizeOf($a.[[token list]])
+  ⟦While⟧(infra#iteration-while) $a's ⟦token index⟧(#constructor-string-parser-token-index) is less than $a's ⟦token list⟧(#constructor-string-parser-token-list) ⟦size⟧(infra#list-size):
+
+[holds]
+$a default $b
+  , a boolean, initially set to false. {$a is not named} {$b is not named}
+  , a number, initially 0. {$a is not named} {$b is not named}
+  , a number, initially set to 0. {$a is not named} {$b is not named}
+  , a number, initially set to 1. {$a is not named} {$b is not named}
+  , a string, initially set to ⟦*"init"*⟧(#constructor-string-parser-state-init). {$a is not named} {$b is not named}
+  , a string, initially the empty string. {$a is not named} {$b is not named}
+  , a string, initially ⟦*"invalid-char"*⟧(#token-type-invalid-char). {$a is not named} {$b is not named}
+  , a ⟦part list⟧(#part-list), initially an empty ⟦list⟧(infra#list). {$a is not named} {$b is not named}
+  , a ⟦pattern string⟧(#pattern-string), initially the empty string. {$a is not named} {$b is not named}
+  , a ⟦token list⟧(#token-list), initially an empty ⟦list⟧(infra#list). {$a is not named} {$b is not named}
+  , a ⟦tokenize policy⟧(#tokenize-policy), initially ⟦*"strict"*⟧(#tokenize-policy-strict). {$a is not named} {$b is not named}
+Boolean
+  , a ⟦boolean⟧(infra#boolean)
+List of $a
+  , a ⟦list⟧(infra#list) of strings {$a is not named}
+Object
+  , a ⟦`RegExp`⟧(ecma262#sec-regexp-regular-expression-objects)
+String
+  , a string, that must be set upon creation.
+  , a string, which must be set upon creation.
+  , a ⟦well formed⟧(#pattern-string-well-formed) ⟦pattern string⟧(#pattern-string)
+URL pattern
+  , a ⟦URL pattern⟧(#url-pattern).
+component
+  , a ⟦component⟧(#component)
+token list
+  , a ⟦token list⟧(#token-list), which must be set upon creation.

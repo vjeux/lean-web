@@ -1,0 +1,44 @@
+clause constructor-string-parser-input: A constructor string parser has an associated input
+
+  fields constructor string parser
+    [[input]]: String
+
+clause constructor-string-parser-token-list: A constructor string parser has an associated token list
+
+  fields constructor string parser
+    [[token list]]: token list
+
+clause constructor-string-parser-component-start: A constructor string parser has an associated component start
+
+  fields constructor string parser
+    [[component start]]: integer default 0
+
+clause constructor-string-parser-token-index: A constructor string parser has an associated token index
+
+  fields constructor string parser
+    [[token index]]: integer default 0
+
+clause constructor-string-parser-token-increment: A constructor string parser has an associated token increment
+
+  fields constructor string parser
+    [[token increment]]: integer default 1
+
+clause constructor-string-parser-group-depth: A constructor string parser has an associated group depth
+
+  fields constructor string parser
+    [[group depth]]: integer default 0
+
+clause constructor-string-parser-hostname-ipv6-bracket-depth: A constructor string parser has an associated hostname IPv6 bracket depth
+
+  fields constructor string parser
+    [[hostname IPv6 bracket depth]]: integer default 0
+
+clause constructor-string-parser-protocol-matches-a-special-scheme-flag: A constructor string parser has an associated protocol matches a special scheme flag
+
+  fields constructor string parser
+    [[protocol matches a special scheme flag]]: Boolean default false
+
+clause constructor-string-parser-state: A constructor string parser has an associated state
+
+  fields constructor string parser
+    [[state]]: String default "init"

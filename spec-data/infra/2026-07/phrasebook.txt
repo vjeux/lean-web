@@ -1334,6 +1334,10 @@ $t
   ($t:type)
   ($t:type).
   a $t:bare. {bare}
+  , $t:type, which must be set upon creation. {upon-creation}
+  , $t:type, that must be set upon creation. {that-upon-creation}
+  , $t:type. {comma-type}
+  , $t:type {comma-type-no-stop}
 $t default $v
   $t:Type. (default $v:single) {term}
   ($t:type) (default $v:single) {term-parentheses}
@@ -1344,6 +1348,18 @@ $t default $v
   $t:Type. It is initially $v:single. {it}
   $t:Type. Initially $v:single. {then}
   $t:Type; initially $v:single. {semicolon}
+  , $t:type, initially $v:single. {comma}
+  , $t:type, initially set to $v:single. {comma-set-to}
+  , $t:type initialized to $v:single. {comma-initialized}
+  , $t:type, which is initially $v:single. {comma-which}
+  , $t:type. It is initially $v:single. {comma-it}
+  , $t:type (initially $v:single) {comma-parentheses}
+  $t:Type, initially set to $v:single. {set-to}
+  $t:Type initialized to $v:single. {initialized}
+  $t:type, initially $v:single {small}
+  $t:type, initially $v:single. {small-stop}
+  $t:type (initially $v:single) {small-parentheses}
+  $t:type ($v:single by default) {small-by-default}
   ($t:type), initially $v:single.
   ($t:type), initially $v:single {parentheses-no-stop}
   ($t:type), which is initially $v:single. {parentheses-which}

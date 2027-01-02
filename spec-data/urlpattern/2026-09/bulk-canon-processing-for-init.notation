@@ -1,0 +1,124 @@
+clause process-a-urlpatterninit: To process a URLPatternInit given a `URLPatternInit` _init_, a string _type_, a string or null _protocol_, a string or null _username_, a string or null _password_, a string or null _hostname_, a string or null _port_, a string or null _pathname_, a string or null _search_, and a string or null _hash_:
+
+  operation ProcessAURLPatternInit(init, type, protocol, username, password, hostname, port, pathname, search, hash): normal | throw
+    let result = MapOf()
+    if protocol is not null then set result["protocol"] = protocol
+    if username is not null then set result["username"] = username
+    if password is not null then set result["password"] = password
+    if hostname is not null then set result["hostname"] = hostname
+    if port is not null then set result["port"] = port
+    if pathname is not null then set result["pathname"] = pathname
+    if search is not null then set result["search"] = search
+    if hash is not null then set result["hash"] = hash
+    let baseURL = null
+    if Exists(init, "baseURL") is true then
+      set baseURL = BasicURLParser(init["baseURL"])
+      if baseURL is ~failure~ then throw TypeError
+      if Exists(init, "protocol") is false then set result["protocol"] = ProcessABaseURLString(baseURL.[[scheme]], type)
+      if type is not "pattern" and HasNoneOfTheKeys(init, « "protocol", "hostname", "port", "username" ») is true then set result["username"] = ProcessABaseURLString(baseURL.[[username]], type)
+      if type is not "pattern" and HasNoneOfTheKeys(init, « "protocol", "hostname", "port", "username", "password" ») is true then set result["password"] = ProcessABaseURLString(baseURL.[[password]], type)
+      if HasNoneOfTheKeys(init, « "protocol", "hostname" ») is true then
+        let baseHost = ""
+        if baseURL.[[host]] is not null then set baseHost = HostSerializer(baseURL.[[host]])
+        set result["hostname"] = ProcessABaseURLString(baseHost, type)
+      if HasNoneOfTheKeys(init, « "protocol", "hostname", "port" ») is true then
+        if baseURL.[[port]] is null then set result["port"] = ""
+        else set result["port"] = SerializeAnInteger(baseURL.[[port]])
+      if HasNoneOfTheKeys(init, « "protocol", "hostname", "port", "pathname" ») is true then set result["pathname"] = ProcessABaseURLString(URLPathSerializer(baseURL), type)
+      if HasNoneOfTheKeys(init, « "protocol", "hostname", "port", "pathname", "search" ») is true then
+        let baseQuery = baseURL.[[query]]
+        if baseQuery is null then set baseQuery = ""
+        set result["search"] = ProcessABaseURLString(baseQuery, type)
+      if HasNoneOfTheKeys(init, « "protocol", "hostname", "port", "pathname", "search", "hash" ») is true then
+        let baseFragment = baseURL.[[fragment]]
+        if baseFragment is null then set baseFragment = ""
+        set result["hash"] = ProcessABaseURLString(baseFragment, type)
+    if Exists(init, "protocol") is true then set result["protocol"] = ? ProcessProtocolForInit(init["protocol"], type)
+    if Exists(init, "username") is true then set result["username"] = ? ProcessUsernameForInit(init["username"], type)
+    if Exists(init, "password") is true then set result["password"] = ? ProcessPasswordForInit(init["password"], type)
+    if Exists(init, "hostname") is true then set result["hostname"] = ? ProcessHostnameForInit(init["hostname"], type)
+    if MapHas(result, "protocol") is true then let resultProtocolString = result["protocol"] else let resultProtocolString = ""
+    if Exists(init, "port") is true then set result["port"] = ? ProcessPortForInit(init["port"], resultProtocolString, type)
+    if Exists(init, "pathname") is true then
+      set result["pathname"] = init["pathname"]
+      if baseURL is not null and HasAnOpaquePath(baseURL) is false and IsAnAbsolutePathname(result["pathname"], type) is false then
+        let baseURLPath = ProcessABaseURLString(URLPathSerializer(baseURL), type)
+        let slashIndex = TheLastIndexOf(baseURLPath, <U+002F (`/`)>)
+        if slashIndex is not null then
+          let newPathname = CodePointsFromTo(baseURLPath, 0, slashIndex + 1)
+          set newPathname = Appended(newPathname, result["pathname"])
+          set result["pathname"] = newPathname
+      set result["pathname"] = ? ProcessPathnameForInit(result["pathname"], resultProtocolString, type)
+    if Exists(init, "search") is true then set result["search"] = ? ProcessSearchForInit(init["search"], type)
+    if Exists(init, "hash") is true then set result["hash"] = ? ProcessHashForInit(init["hash"], type)
+    return result
+
+clause process-a-base-url-string: To process a base URL string given a string _input_ and a string _type_:
+
+  operation ProcessABaseURLString(input, type)
+    assert input is not null
+    if type is not "pattern" then return input
+    return EscapeAPatternString(input)
+
+clause is-an-absolute-pathname: To run is an absolute pathname given a pattern string _input_ and a string _type_:
+
+  operation IsAnAbsolutePathname(input, type)
+    if input is "" then return false
+    if CodePointWithIndex(input, 0) is <U+002F (`/`)> then return true
+    if type is "url" then return false
+    if CodePointLength(input) < 2 then return false
+    if CodePointWithIndex(input, 0) is <U+005C (`\`)> and CodePointWithIndex(input, 1) is <U+002F (`/`)> then return true
+    if CodePointWithIndex(input, 0) is <U+007B (`{`)> and CodePointWithIndex(input, 1) is <U+002F (`/`)> then return true
+    return false
+
+clause process-protocol-for-init: To process protocol for init given a string _value_ and a string _type_:
+
+  operation ProcessProtocolForInit(value, type): normal | throw
+    let strippedValue = WithoutOneAtTheEnd(value, <U+003A (`:`)>)
+    if type is "pattern" then return strippedValue
+    return ? CanonicalizeAProtocol(strippedValue)
+
+clause process-username-for-init: To process username for init given a string _value_ and a string _type_:
+
+  operation ProcessUsernameForInit(value, type): normal | throw
+    if type is "pattern" then return value
+    return ? CanonicalizeAUsername(value)
+
+clause process-password-for-init: To process password for init given a string _value_ and a string _type_:
+
+  operation ProcessPasswordForInit(value, type): normal | throw
+    if type is "pattern" then return value
+    return ? CanonicalizeAPassword(value)
+
+clause process-hostname-for-init: To process hostname for init given a string _value_ and a string _type_:
+
+  operation ProcessHostnameForInit(value, type): normal | throw
+    if type is "pattern" then return value
+    return ? CanonicalizeAHostname(value)
+
+clause process-port-for-init: To process port for init given a string _portValue_, a string _protocolValue_, and a string _type_:
+
+  operation ProcessPortForInit(portValue, protocolValue, type): normal | throw
+    if type is "pattern" then return portValue
+    return ? CanonicalizeAPort(portValue, protocolValue)
+
+clause process-pathname-for-init: To process pathname for init given a string _pathnameValue_, a string _protocolValue_, and a string _type_:
+
+  operation ProcessPathnameForInit(pathnameValue, protocolValue, type): normal | throw
+    if type is "pattern" then return pathnameValue
+    if IsASpecialScheme(protocolValue) is true or protocolValue is "" then return ? CanonicalizeAPathname(pathnameValue)
+    return ? CanonicalizeAnOpaquePathname(pathnameValue)
+
+clause process-search-for-init: To process search for init given a string _value_ and a string _type_:
+
+  operation ProcessSearchForInit(value, type): normal | throw
+    let strippedValue = WithoutOneInFront(value, <U+003F (`?`)>)
+    if type is "pattern" then return strippedValue
+    return ? CanonicalizeASearch(strippedValue)
+
+clause process-hash-for-init: To process hash for init given a string _value_ and a string _type_:
+
+  operation ProcessHashForInit(value, type): normal | throw
+    let strippedValue = WithoutOneInFront(value, <U+0023 (`#`)>)
+    if type is "pattern" then return strippedValue
+    return ? CanonicalizeAHash(strippedValue)

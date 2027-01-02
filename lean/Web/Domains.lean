@@ -39,6 +39,14 @@ def nameOfType : Unicode.BidiClass → Ecma.Name
 /-- The bidirectional character type of a code point, by its name. -/
 def typeOf (codePoint : Nat) : Ecma.Name := nameOfType (reference.bidiClass codePoint)
 
+/-! ## Names -/
+
+/-- “the IdentifierStart set of code points” (URL Pattern §2.1, is a valid name code point): the characters of *IdentifierStartChar* (ECMA-262, 12.7), which are those with the property ID_Start, `$` and `_`. -/
+def startsAName (codePoint : Nat) : Bool := reference.isIdStart codePoint || Nat.beq codePoint 0x24 || Nat.beq codePoint 0x5F
+
+/-- “the IdentifierPart set of code points”: those of *IdentifierPartChar*, with the property ID_Continue, and `$`. -/
+def goesOnInAName (codePoint : Nat) : Bool := reference.isIdContinue codePoint || Nat.beq codePoint 0x24
+
 /-! ## Characters as somebody sees them -/
 
 /-- The offset in code units at which the extended grapheme cluster in front of `offset` begins (UAX #29, §3.1.1): what one key deletes or passes. -/

@@ -1,0 +1,100 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+introduction/prose-1 reader
+  #5c0df8306bdbea47
+introduction/prose-2 reader
+  #79dc99619570516b
+pattern-string steps parse-a-pattern-string
+  #27a3dccf0a1bf65c
+pattern-string-well-formed steps parse-a-pattern-string
+  #27a3dccf0a1bf65c
+pattern-strings/requirement-1 steps parse-a-pattern-string
+  #38ff9d4c0754f2ae
+token-list steps tokenize
+  #9e2ef710ca6e40d5
+tokens/prose-1 steps tokenize
+  #df776b19b4994d43
+tokens/prose-2 steps tokenize
+  #7250ce8fadb81ca3
+tokens/requirement-1 steps tokenize
+  #db238d16661fbec3
+tokens/prose-3 steps tokenize
+  #6e99bba1c95b47f4
+tokens/prose-4 steps tokenize
+  #c1ec4b21a32a5969
+tokens/prose-5 steps tokenize
+  #4dd4e75a243f0877
+tokens/prose-6 steps tokenize
+  #0b9709892724c3db
+tokens/prose-7 steps tokenize
+  #7f38e5badd2612a5
+tokens/prose-8 steps tokenize
+  #4183b0d77dc06581
+tokens/prose-9 steps tokenize
+  #6a77f05b9247234c
+tokenize-policy steps tokenize, process-a-tokenizing-error
+  #b6f8aa3d76144dd2
+tokenize-policy-strict steps tokenize, process-a-tokenizing-error
+  #b6f8aa3d76144dd2
+tokenize-policy-lenient steps tokenize, process-a-tokenizing-error
+  #b6f8aa3d76144dd2
+part-list steps parse-a-pattern-string
+  #6f8efe0511ba068f
+parts/prose-1 steps add-a-part
+  #779a47f8e2920db3
+parts/prose-2 steps add-a-part
+  #d3ccd626371bf629
+parts/prose-3 steps add-a-part
+  #39d4b31ff09cd8b1
+parts/prose-4 steps add-a-part
+  #7b03d6b796f46af7
+part-modifier steps add-a-part
+  #24fa6067ee9c83a5
+parts/prose-5 steps add-a-part
+  #9219478593128f2d
+part-modifier-optional steps add-a-part
+  #fd50a7f0a0f13dd9
+parts/requirement-1 steps add-a-part
+  #8a4484206f31a7ba
+parts/prose-6 steps add-a-part
+  #f7bef3e397ad997f
+parts/prose-7 steps add-a-part
+  #81cb541f3e0e3383
+options steps default-options, hostname-options, pathname-options
+  #e4c9fa0733cb8298
+other-specs/requirement-1 out it says how standards are to be written
+  #ed56b60422e8dfc4
+other-specs/requirement-2 out it says how standards are to be written
+  #9e030b779ef510ce
+other-specs/requirement-3 out it says how standards are to be written
+  #047b724bac66736d
+other-specs/requirement-4 out it says how standards are to be written
+  #300c17c0c4ca44b1
+other-specs/requirement-5 out it says how standards are to be written
+  #10e9a8bb301f91eb
+other-specs-javascript/requirement-1 out it says how standards are to be written
+  #d1c537a880ff1268
+other-specs-javascript/prose-1 out it says how standards are to be written
+  #150e7ac097006a4e
+other-specs-javascript/requirement-2 out it says how standards are to be written
+  #187bd23fc13c3dac
+other-specs-javascript/prose-2 out it says how standards are to be written
+  #7f1457f41eb413b4
+other-specs-javascript/requirement-3 out it says how standards are to be written
+  #8624333d87220aab
+other-specs-javascript/prose-3 out it says how standards are to be written
+  #121c85645122871f
+other-specs-json/requirement-1 out it says how standards are to be written
+  #4360bb94d41606fa
+other-specs-json/requirement-2 out it says how standards are to be written
+  #ba41ab6b4b1c1f92
+other-specs-json/prose-1 out it says how standards are to be written
+  #7f1457f41eb413b4
+other-specs-json/prose-2 out it says how standards are to be written
+  #135e0d6078009cbe
+other-specs-json/requirement-3 out it says how standards are to be written
+  #d3abb3f9dd17446f
+other-specs-http/requirement-1 out it says how standards are to be written
+  #03916749bf45691f
+other-specs-http/requirement-2 out it says how standards are to be written
+  #2a0ac72c2313a9d4

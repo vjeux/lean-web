@@ -1,0 +1,72 @@
+clause generate-a-pattern-string: To generate a pattern string from a given part list _partList_ and options _options_:
+
+  operation GenerateAPatternString(partList, options)
+    let result = ""
+    let indexList = IndicesOf(partList)
+    for each index in indexList
+      let part = partList[index]
+      if index > 0 then let previousPart = partList[index - 1] else let previousPart = null
+      if index < #listLength(indexList) - 1 then let nextPart = partList[index + 1] else let nextPart = null
+      if part.[[type]] is "fixed-text" then
+        if part.[[modifier]] is "none" then
+          set result = Appended(result, EscapeAPatternString(part.[[value]]))
+          continue
+        set result = Appended(result, "{")
+        set result = Appended(result, EscapeAPatternString(part.[[value]]))
+        set result = Appended(result, "}")
+        set result = Appended(result, ConvertAModifierToAString(part.[[modifier]]))
+        continue
+      if IsAnASCIIDigit(CodePointWithIndex(part.[[name]], 0)) is false then let customName = true else let customName = false
+      if part.[[suffix]] is not "" or part.[[prefix]] is not "" and part.[[prefix]] is not options.[[prefix code point]] then let needsGrouping = true else let needsGrouping = false
+      if needsGrouping is false and customName is true and part.[[type]] is "segment-wildcard" and part.[[modifier]] is "none" and nextPart is not null and nextPart.[[prefix]] is "" and nextPart.[[suffix]] is "" then
+        if nextPart.[[type]] is "fixed-text" then
+          if IsAValidNameCodePoint(CodePointWithIndex(nextPart.[[value]], 0), false) is true then set needsGrouping = true
+        else
+          if IsAnASCIIDigit(CodePointWithIndex(nextPart.[[name]], 0)) is true then set needsGrouping = true
+      if needsGrouping is false and part.[[prefix]] is "" and previousPart is not null and previousPart.[[type]] is "fixed-text" and TheLastCodePointIs(previousPart.[[value]], options.[[prefix code point]]) is true then set needsGrouping = true
+      assert part.[[name]] is not one of ("", null)
+      if needsGrouping is true then set result = Appended(result, "{")
+      set result = Appended(result, EscapeAPatternString(part.[[prefix]]))
+      if customName is true then
+        set result = Appended(result, ":")
+        set result = Appended(result, part.[[name]])
+      if part.[[type]] is "regexp" then
+        set result = Appended(result, "(")
+        set result = Appended(result, part.[[value]])
+        set result = Appended(result, ")")
+      else if part.[[type]] is "segment-wildcard" and customName is false then
+        set result = Appended(result, "(")
+        set result = Appended(result, GenerateASegmentWildcardRegexp(options))
+        set result = Appended(result, ")")
+      else if part.[[type]] is "full-wildcard" then
+        if customName is false and (previousPart is null or previousPart.[[type]] is "fixed-text" or previousPart.[[modifier]] is not "none" or needsGrouping is true or part.[[prefix]] is not "") then set result = Appended(result, "*")
+        else
+          set result = Appended(result, "(")
+          set result = Appended(result, TheFullWildcardRegexpValue())
+          set result = Appended(result, ")")
+      if part.[[type]] is "segment-wildcard" and customName is true and part.[[suffix]] is not "" and IsAValidNameCodePoint(CodePointWithIndex(part.[[suffix]], 0), false) is true then set result = Appended(result, <U+005C (`\`)>)
+      set result = Appended(result, EscapeAPatternString(part.[[suffix]]))
+      if needsGrouping is true then set result = Appended(result, "}")
+      set result = Appended(result, ConvertAModifierToAString(part.[[modifier]]))
+    return result
+
+clause escape-a-pattern-string: To escape a pattern string given a string _input_:
+
+  operation EscapeAPatternString(input)
+    assert IsAnASCIIString(input) is true
+    let result = ""
+    let index = 0
+    while index < StringLength(input)
+      let c = CodePointWithIndex(input, index)
+      set index = index + 1
+      if IsOneOfTheCodePoints(c, "+*?:{}()\\") is true then set result = Appended(result, <U+005C (`\`)>)
+      set result = Appended(result, c)
+    return result
+
+clause convert-a-modifier-to-a-string: To convert a modifier to a string given a modifier _modifier_:
+
+  operation ConvertAModifierToAString(modifier)
+    if modifier is "zero-or-more" then return "*"
+    if modifier is "optional" then return "?"
+    if modifier is "one-or-more" then return "+"
+    return ""

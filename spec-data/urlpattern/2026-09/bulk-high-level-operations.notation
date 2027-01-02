@@ -1,0 +1,111 @@
+clause url-pattern-create: To create a URL pattern given a `URLPatternInput` _input_, string or null _baseURL_, and `URLPatternOptions` _options_:
+
+  operation CreateAURLPattern(input, baseURL, options): normal | throw
+    let init = null
+    if IsAScalarValueString(input) is true then
+      set init = ? ParseAConstructorString(input)
+      if baseURL is null and Exists(init, "protocol") is false then throw TypeError
+      if baseURL is not null then set init["baseURL"] = baseURL
+    else
+      assert IsAValueOfTheIDLType(input, TheIDLType("URLPatternInit")) is true
+      if baseURL is not null then throw TypeError
+      set init = input
+    let processedInit = ? ProcessAURLPatternInit(init, "pattern", null, null, null, null, null, null, null, null)
+    for each componentName in « "protocol", "username", "password", "hostname", "port", "pathname", "search", "hash" »
+      if Exists(processedInit, componentName) is false then set processedInit[componentName] = "*"
+    if IsASpecialScheme(processedInit["protocol"]) is true and RepresentsItsDefaultPort(processedInit["port"], processedInit["protocol"]) is true then set processedInit["port"] = ""
+    let urlPattern = new URL pattern { }
+    set urlPattern.[[protocol component]] = ? CompileAComponent(processedInit["protocol"], algorithm "CanonicalizeAProtocol", TheDefaultOptions())
+    set urlPattern.[[username component]] = ? CompileAComponent(processedInit["username"], algorithm "CanonicalizeAUsername", TheDefaultOptions())
+    set urlPattern.[[password component]] = ? CompileAComponent(processedInit["password"], algorithm "CanonicalizeAPassword", TheDefaultOptions())
+    if HostnamePatternIsAnIPv6Address(processedInit["hostname"]) is true then set urlPattern.[[hostname component]] = ? CompileAComponent(processedInit["hostname"], algorithm "CanonicalizeAnIPv6Hostname", TheHostnameOptions())
+    else set urlPattern.[[hostname component]] = ? CompileAComponent(processedInit["hostname"], algorithm "CanonicalizeAHostname", TheHostnameOptions())
+    set urlPattern.[[port component]] = ? CompileAComponent(processedInit["port"], algorithm "CanonicalizeAPort", TheDefaultOptions())
+    let compileOptions = WithIgnoreCase(TheDefaultOptions(), options["ignoreCase"])
+    if ProtocolComponentMatchesASpecialScheme(urlPattern.[[protocol component]]) is true then
+      let pathCompileOptions = WithIgnoreCase(ThePathnameOptions(), options["ignoreCase"])
+      set urlPattern.[[pathname component]] = ? CompileAComponent(processedInit["pathname"], algorithm "CanonicalizeAPathname", pathCompileOptions)
+    else set urlPattern.[[pathname component]] = ? CompileAComponent(processedInit["pathname"], algorithm "CanonicalizeAnOpaquePathname", compileOptions)
+    set urlPattern.[[search component]] = ? CompileAComponent(processedInit["search"], algorithm "CanonicalizeASearch", compileOptions)
+    set urlPattern.[[hash component]] = ? CompileAComponent(processedInit["hash"], algorithm "CanonicalizeAHash", compileOptions)
+    return urlPattern
+
+clause url-pattern-match: To perform a match given a URL pattern _urlPattern_, a `URLPatternInput` or URL _input_, and an optional string _baseURLString_:
+
+  operation MatchInUrlpattern(urlPattern, input, optional baseURLString): normal | throw
+    let protocol = ""
+    let username = ""
+    let password = ""
+    let hostname = ""
+    let port = ""
+    let pathname = ""
+    let search = ""
+    let hash = ""
+    let inputs = « »
+    if input is an URL then #append(URLSerializer(input), inputs)
+    else #append(input, inputs)
+    if IsAValueOfTheIDLType(input, TheIDLType("URLPatternInit")) is true then
+      if baseURLString is present then throw TypeError
+      in one step
+        let applyResult = ? ProcessAURLPatternInit(input, "url", protocol, username, password, hostname, port, pathname, search, hash)
+        if #threw() then note "catch"; return null
+      set protocol = applyResult["protocol"]
+      set username = applyResult["username"]
+      set password = applyResult["password"]
+      set hostname = applyResult["hostname"]
+      set port = applyResult["port"]
+      set pathname = applyResult["pathname"]
+      set search = applyResult["search"]
+      set hash = applyResult["hash"]
+    else
+      let url = input
+      if IsAValueOfTheIDLType(input, TheIDLType("USVString")) is true then
+        let baseURL = null
+        if baseURLString is present then
+          set baseURL = BasicURLParser(baseURLString)
+          if baseURL is ~failure~ then return null
+          #append(baseURLString, inputs)
+        set url = BasicURLParser(input, baseURL)
+        if url is ~failure~ then return null
+      assert url is an URL
+      set protocol = url.[[scheme]]
+      set username = url.[[username]]
+      set password = url.[[password]]
+      if url.[[host]] is null then set hostname = "" else set hostname = HostSerializer(url.[[host]])
+      if url.[[port]] is null then set port = "" else set port = SerializeAnInteger(url.[[port]])
+      set pathname = URLPathSerializer(url)
+      if url.[[query]] is null then set search = "" else set search = url.[[query]]
+      if url.[[fragment]] is null then set hash = "" else set hash = url.[[fragment]]
+    let protocolExecResult = ! RegExpBuiltinExec(urlPattern.[[protocol component]].[[regular expression]], protocol)
+    let usernameExecResult = ! RegExpBuiltinExec(urlPattern.[[username component]].[[regular expression]], username)
+    let passwordExecResult = ! RegExpBuiltinExec(urlPattern.[[password component]].[[regular expression]], password)
+    let hostnameExecResult = ! RegExpBuiltinExec(urlPattern.[[hostname component]].[[regular expression]], hostname)
+    let portExecResult = ! RegExpBuiltinExec(urlPattern.[[port component]].[[regular expression]], port)
+    let pathnameExecResult = ! RegExpBuiltinExec(urlPattern.[[pathname component]].[[regular expression]], pathname)
+    let searchExecResult = ! RegExpBuiltinExec(urlPattern.[[search component]].[[regular expression]], search)
+    let hashExecResult = ! RegExpBuiltinExec(urlPattern.[[hash component]].[[regular expression]], hash)
+    if protocolExecResult is null or usernameExecResult is null or passwordExecResult is null or hostnameExecResult is null or portExecResult is null or pathnameExecResult is null or searchExecResult is null or hashExecResult is null then return null
+    let result = ANewDictionary("URLPatternResult")
+    set result["inputs"] = inputs
+    set result["protocol"] = CreateAComponentMatchResult(urlPattern.[[protocol component]], protocol, protocolExecResult)
+    set result["username"] = CreateAComponentMatchResult(urlPattern.[[username component]], username, usernameExecResult)
+    set result["password"] = CreateAComponentMatchResult(urlPattern.[[password component]], password, passwordExecResult)
+    set result["hostname"] = CreateAComponentMatchResult(urlPattern.[[hostname component]], hostname, hostnameExecResult)
+    set result["port"] = CreateAComponentMatchResult(urlPattern.[[port component]], port, portExecResult)
+    set result["pathname"] = CreateAComponentMatchResult(urlPattern.[[pathname component]], pathname, pathnameExecResult)
+    set result["search"] = CreateAComponentMatchResult(urlPattern.[[search component]], search, searchExecResult)
+    set result["hash"] = CreateAComponentMatchResult(urlPattern.[[hash component]], hash, hashExecResult)
+    return result
+
+clause url-pattern-has-regexp-groups: A URL pattern _urlPattern_ has regexp groups if the following steps return true:
+
+  operation HasRegexpGroups(urlPattern)
+    if urlPattern.[[protocol component]].[[has regexp groups]] is true then return true
+    if urlPattern.[[username component]].[[has regexp groups]] is true then return true
+    if urlPattern.[[password component]].[[has regexp groups]] is true then return true
+    if urlPattern.[[hostname component]].[[has regexp groups]] is true then return true
+    if urlPattern.[[port component]].[[has regexp groups]] is true then return true
+    if urlPattern.[[pathname component]].[[has regexp groups]] is true then return true
+    if urlPattern.[[search component]].[[has regexp groups]] is true then return true
+    if urlPattern.[[hash component]].[[has regexp groups]] is true then return true
+    return false

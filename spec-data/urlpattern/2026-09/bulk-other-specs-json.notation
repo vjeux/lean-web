@@ -1,0 +1,13 @@
+clause build-a-url-pattern-from-an-infra-value: To build a URL pattern from an Infra value _rawPattern_ given URL _baseURL_, perform the following steps.
+
+  operation BuildAURLPatternFromAnInfraValue(rawPattern, baseURL): normal | throw
+    let serializedBaseURL = URLSerializer(baseURL)
+    if rawPattern is a String then
+      return ? CreateAURLPattern(rawPattern, serializedBaseURL, MapOf())
+    else if rawPattern is an ordered map then
+      let init = MapOf(« "baseURL", serializedBaseURL »)
+      for each (key, value) in rawPattern
+        if IsAMemberOfURLPatternInit(key) is false or value is not a String then return null
+        set init[key] = value
+      return ? CreateAURLPattern(init, null, MapOf())
+    else return null

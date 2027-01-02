@@ -778,7 +778,7 @@ theorem good_own {alg : AlgId} {args : List (Value M)} {f : Op M (State M)} (h :
     · exact good_waited _
   · refine good_named ?_ h
     simp only [oneArg, List.mem_cons, List.not_mem_nil, or_false]
-    rintro p (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl)
+    rintro p (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl)
     · exact good_hostReferences _
     · exact good_garbageToTake _
     · exact good_enqueueAMicrotask _
@@ -825,6 +825,12 @@ theorem good_own {alg : AlgId} {args : List (Value M)} {f : Op M (State M)} (h :
     · exact good_ofACharacter _ _ _
     · exact good_ofACharacter _ _ _
     · exact good_ofACharacter _ _ _
+    · dsimp only; split
+      · exact .same fun _ _ _ => .inr ⟨_, _, rfl⟩
+      · exact .wrong _ _
+    · dsimp only; split
+      · exact .same fun _ _ _ => .inr ⟨_, _, rfl⟩
+      · exact .wrong _ _
   · refine good_named ?_ h
     simp only [List.mem_cons, List.not_mem_nil, or_false]
     rintro p rfl

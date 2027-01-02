@@ -1,0 +1,6 @@
+clause build-a-url-pattern-from-an-http-structured-field-value: To build a URL pattern from an HTTP structured field value _rawPattern_ given URL _baseURL_:
+
+  operation BuildAURLPatternFromAnHTTPStructuredFieldValue(rawPattern, baseURL): normal | throw
+    let serializedBaseURL = URLSerializer(baseURL)
+    assert rawPattern is a String
+    return ? CreateAURLPattern(rawPattern, serializedBaseURL, MapOf())

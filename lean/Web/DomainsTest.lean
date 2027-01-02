@@ -65,6 +65,10 @@ theorem strict_and_lenient_domains :
 /-- spec 020 FR4: the types by which HTML finds the direction of a text (§3.2.6.4): letters of Latin, Hebrew and Arabic, a digit of each kind, a space, and a letter beyond U+FFFF. -/
 theorem types_of_characters : [0x61, 0x5D0, 0x627, 0x31, 0x661, 0x20, 0x10A00].map typeOf = [n%"L", n%"R", n%"AL", n%"EN", n%"AN", n%"WS", n%"R"] := by decide +kernel
 
+/-- spec 020 FR1: what a name of a URL pattern can begin with and go on with (URL Pattern §2.1): letters of every script, `$` and `_`, and digits only behind them; no space, no hyphen, and no colon. -/
+theorem names_of_groups : [0x61, 0x24, 0x5F, 0xE9, 0x5D0, 0x31, 0x2D, 0x20, 0x3A].map (fun c => (startsAName c, goesOnInAName c)) =
+    [(true, true), (true, true), (true, true), (true, true), (true, true), (false, true), (false, false), (false, false), (false, false)] := by decide +kernel
+
 /-- spec 020 FR4: two types never have one name. -/
 theorem nameOfType_injective (a b : Unicode.BidiClass) (h : nameOfType a = nameOfType b) : a = b := by
   cases a <;> cases b <;> first | rfl | exact absurd h (by decide +kernel)

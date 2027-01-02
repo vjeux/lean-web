@@ -1,0 +1,72 @@
+clause dom-urlpattern-urlpattern: The `new` `URLPattern`(_input_, _baseURL_, _options_) constructor steps are:
+
+  operation new URLPattern(thisObject, input, baseURL, options)
+    perform ? InitializeAURLPattern(thisObject, input, baseURL, options)
+
+clause dom-urlpattern-urlpattern-input-options: The `new` `URLPattern`(_input_, _options_) constructor steps are:
+
+  operation new URLPatternOfDomUrlpatternUrlpatternInputOptions(thisObject, input, options)
+    perform ? InitializeAURLPattern(thisObject, input, null, options)
+
+clause urlpattern-initialize: To initialize a `URLPattern` given a `URLPattern` _thisObject_, `URLPatternInput` _input_, string or null _baseURL_, and `URLPatternOptions` _options_:
+
+  operation InitializeAURLPattern(thisObject, input, baseURL, options): normal | throw
+    set thisObject.[[associated URL pattern]] = ? CreateAURLPattern(input, baseURL, options)
+
+clause dom-urlpattern-protocol: The `protocol` getter steps are:
+
+  operation get URLPattern.protocol(thisObject)
+    return thisObject.[[associated URL pattern]].[[protocol component]].[[pattern string]]
+
+clause dom-urlpattern-username: The `username` getter steps are:
+
+  operation get URLPattern.username(thisObject)
+    return thisObject.[[associated URL pattern]].[[username component]].[[pattern string]]
+
+clause dom-urlpattern-password: The `password` getter steps are:
+
+  operation get URLPattern.password(thisObject)
+    return thisObject.[[associated URL pattern]].[[password component]].[[pattern string]]
+
+clause dom-urlpattern-hostname: The `hostname` getter steps are:
+
+  operation get URLPattern.hostname(thisObject)
+    return thisObject.[[associated URL pattern]].[[hostname component]].[[pattern string]]
+
+clause dom-urlpattern-port: The `port` getter steps are:
+
+  operation get URLPattern.port(thisObject)
+    return thisObject.[[associated URL pattern]].[[port component]].[[pattern string]]
+
+clause dom-urlpattern-pathname: The `pathname` getter steps are:
+
+  operation get URLPattern.pathname(thisObject)
+    return thisObject.[[associated URL pattern]].[[pathname component]].[[pattern string]]
+
+clause dom-urlpattern-search: The `search` getter steps are:
+
+  operation get URLPattern.search(thisObject)
+    return thisObject.[[associated URL pattern]].[[search component]].[[pattern string]]
+
+clause dom-urlpattern-hash: The `hash` getter steps are:
+
+  operation get URLPattern.hash(thisObject)
+    return thisObject.[[associated URL pattern]].[[hash component]].[[pattern string]]
+
+clause dom-urlpattern-hasregexpgroups: The `hasRegExpGroups` getter steps are:
+
+  operation get URLPattern.hasRegExpGroups(thisObject)
+    if HasRegexpGroups(thisObject.[[associated URL pattern]]) is true then return true
+    return false
+
+clause dom-urlpattern-test: The `test`(_input_, _baseURL_) method steps are:
+
+  operation URLPattern.test(thisObject, input, optional baseURL)
+    let result = ? MatchInUrlpattern(thisObject.[[associated URL pattern]], input, baseURL)
+    if result is null then return false
+    return true
+
+clause dom-urlpattern-exec: The `exec`(_input_, _baseURL_) method steps are:
+
+  operation URLPattern.exec(thisObject, input, optional baseURL)
+    return ? MatchInUrlpattern(thisObject.[[associated URL pattern]], input, baseURL)

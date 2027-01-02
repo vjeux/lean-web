@@ -1,0 +1,72 @@
+clause generate-a-regular-expression-and-name-list: To generate a regular expression and name list from a given part list _partList_ and options _options_:
+
+  operation GenerateARegularExpressionAndNameList(partList, options)
+    let result = "^"
+    let nameList = « »
+    for each part in partList
+      if part.[[type]] is "fixed-text" then
+        if part.[[modifier]] is "none" then set result = Appended(result, EscapeARegexpString(part.[[value]]))
+        else
+          set result = Appended(result, "(?:")
+          set result = Appended(result, EscapeARegexpString(part.[[value]]))
+          set result = Appended(result, ")")
+          set result = Appended(result, ConvertAModifierToAString(part.[[modifier]]))
+        continue
+      assert part.[[name]] is not ""
+      #append(part.[[name]], nameList)
+      let regexpValue = part.[[value]]
+      if part.[[type]] is "segment-wildcard" then set regexpValue = GenerateASegmentWildcardRegexp(options)
+      else if part.[[type]] is "full-wildcard" then set regexpValue = TheFullWildcardRegexpValue()
+      if part.[[prefix]] is "" and part.[[suffix]] is "" then
+        if part.[[modifier]] is one of ("none", "optional") then
+          set result = Appended(result, "(")
+          set result = Appended(result, regexpValue)
+          set result = Appended(result, ")")
+          set result = Appended(result, ConvertAModifierToAString(part.[[modifier]]))
+        else
+          set result = Appended(result, "((?:")
+          set result = Appended(result, regexpValue)
+          set result = Appended(result, ")")
+          set result = Appended(result, ConvertAModifierToAString(part.[[modifier]]))
+          set result = Appended(result, ")")
+        continue
+      if part.[[modifier]] is one of ("none", "optional") then
+        set result = Appended(result, "(?:")
+        set result = Appended(result, EscapeARegexpString(part.[[prefix]]))
+        set result = Appended(result, "(")
+        set result = Appended(result, regexpValue)
+        set result = Appended(result, ")")
+        set result = Appended(result, EscapeARegexpString(part.[[suffix]]))
+        set result = Appended(result, ")")
+        set result = Appended(result, ConvertAModifierToAString(part.[[modifier]]))
+        continue
+      assert part.[[modifier]] is one of ("zero-or-more", "one-or-more")
+      assert part.[[prefix]] is not "" or part.[[suffix]] is not ""
+      set result = Appended(result, "(?:")
+      set result = Appended(result, EscapeARegexpString(part.[[prefix]]))
+      set result = Appended(result, "((?:")
+      set result = Appended(result, regexpValue)
+      set result = Appended(result, ")(?:")
+      set result = Appended(result, EscapeARegexpString(part.[[suffix]]))
+      set result = Appended(result, EscapeARegexpString(part.[[prefix]]))
+      set result = Appended(result, "(?:")
+      set result = Appended(result, regexpValue)
+      set result = Appended(result, "))*)")
+      set result = Appended(result, EscapeARegexpString(part.[[suffix]]))
+      set result = Appended(result, ")")
+      if part.[[modifier]] is "zero-or-more" then set result = Appended(result, "?")
+    set result = Appended(result, "$")
+    return « result, nameList »
+
+clause escape-a-regexp-string: To escape a regexp string given a string _input_:
+
+  operation EscapeARegexpString(input)
+    assert IsAnASCIIString(input) is true
+    let result = ""
+    let index = 0
+    while index < StringLength(input)
+      let c = CodePointWithIndex(input, index)
+      set index = index + 1
+      if IsOneOfTheCodePoints(c, ".+*?^${}()[]|/\\") is true then set result = Appended(result, "\\")
+      set result = Appended(result, c)
+    return result

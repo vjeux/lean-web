@@ -620,7 +620,6 @@ skip: no text here declares it yet
   window/TrustedScriptURL
   window/TrustedTypePolicy
   window/TrustedTypePolicyFactory
-  window/URLPattern
   window/USB
   window/USBAlternateInterface
   window/USBConfiguration
@@ -891,7 +890,6 @@ skip: no text here declares it yet
   worker/TrustedScriptURL
   worker/TrustedTypePolicy
   worker/TrustedTypePolicyFactory
-  worker/URLPattern
   worker/USB
   worker/USBAlternateInterface
   worker/USBConfiguration

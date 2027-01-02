@@ -1,0 +1,104 @@
+clause token-type: A token has an associated type
+
+  fields token
+    [[type]]: String default "invalid-char"
+
+clause token-index: A token has an associated index
+
+  fields token
+    [[index]]: integer default 0
+
+clause token-value: A token has an associated value
+
+  fields token
+    [[value]]: String default ""
+
+clause tokenizer-input: A tokenizer has an associated input
+
+  fields tokenizer
+    [[input]]: pattern string default ""
+
+clause tokenizer-policy: A tokenizer has an associated policy
+
+  fields tokenizer
+    [[policy]]: tokenize policy default "strict"
+
+clause tokenizer-token-list: A tokenizer has an associated token list
+
+  fields tokenizer
+    [[token list]]: token list default « »
+
+clause tokenizer-index: A tokenizer has an associated index
+
+  fields tokenizer
+    [[index]]: integer default 0
+
+clause tokenizer-next-index: A tokenizer has an associated next index
+
+  fields tokenizer
+    [[next index]]: integer default 0
+
+clause part-type: A part has an associated type
+
+  fields part
+    [[type]]: String
+
+clause part-value: A part has an associated value
+
+  fields part
+    [[value]]: String
+
+clause part-name: A part has an associated name
+
+  fields part
+    [[name]]: String default ""
+
+clause part-prefix: A part has an associated prefix
+
+  fields part
+    [[prefix]]: String default ""
+
+clause part-suffix: A part has an associated suffix
+
+  fields part
+    [[suffix]]: String default ""
+
+clause options-delimiter-code-point: An options has an associated delimiter code point
+
+  fields options
+    [[delimiter code point]]: String
+
+clause options-prefix-code-point: An options has an associated prefix code point
+
+  fields options
+    [[prefix code point]]: String
+
+clause pattern-parser-token-list: A pattern parser has an associated token list
+
+  fields pattern parser
+    [[token list]]: token list default « »
+
+clause pattern-parser-segment-wildcard-regexp: A pattern parser has an associated segment wildcard regexp
+
+  fields pattern parser
+    [[segment wildcard regexp]]: String
+
+clause pattern-parser-part-list: A pattern parser has an associated part list
+
+  fields pattern parser
+    [[part list]]: part list default « »
+
+clause pattern-parser-pending-fixed-value: A pattern parser has an associated pending fixed value
+
+  fields pattern parser
+    [[pending fixed value]]: String default ""
+
+clause pattern-parser-index: A pattern parser has an associated index
+
+  fields pattern parser
+    [[index]]: integer default 0
+
+clause pattern-parser-next-numeric-name: A pattern parser has an associated next numeric name
+
+  fields pattern parser
+    [[next numeric name]]: integer default 0

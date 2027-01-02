@@ -1,0 +1,59 @@
+clause url-pattern-protocol-component: A URL pattern is a struct with the following items:
+
+  fields URL pattern
+    [[protocol component]]: component
+
+clause url-pattern-username-component: A URL pattern is a struct with the following items:
+
+  fields URL pattern
+    [[username component]]: component
+
+clause url-pattern-password-component: A URL pattern is a struct with the following items:
+
+  fields URL pattern
+    [[password component]]: component
+
+clause url-pattern-hostname-component: A URL pattern is a struct with the following items:
+
+  fields URL pattern
+    [[hostname component]]: component
+
+clause url-pattern-port-component: A URL pattern is a struct with the following items:
+
+  fields URL pattern
+    [[port component]]: component
+
+clause url-pattern-pathname-component: A URL pattern is a struct with the following items:
+
+  fields URL pattern
+    [[pathname component]]: component
+
+clause url-pattern-search-component: A URL pattern is a struct with the following items:
+
+  fields URL pattern
+    [[search component]]: component
+
+clause url-pattern-hash-component: A URL pattern is a struct with the following items:
+
+  fields URL pattern
+    [[hash component]]: component
+
+clause component-pattern-string: A component is a struct with the following items:
+
+  fields component
+    [[pattern string]]: String
+
+clause component-regular-expression: A component is a struct with the following items:
+
+  fields component
+    [[regular expression]]: Object
+
+clause component-group-name-list: A component is a struct with the following items:
+
+  fields component
+    [[group name list]]: List of String
+
+clause component-has-regexp-groups: A component is a struct with the following items:
+
+  fields component
+    [[has regexp groups]]: Boolean

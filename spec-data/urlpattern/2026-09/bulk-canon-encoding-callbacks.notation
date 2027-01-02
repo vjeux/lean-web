@@ -1,0 +1,94 @@
+clause canonicalize-a-protocol: To canonicalize a protocol given a string _value_:
+
+  operation CanonicalizeAProtocol(value): normal | throw
+    if value is "" then return value
+    let parseResult = BasicURLParser(ConcatenationOf(« value, "://dummy.invalid/" »))
+    if parseResult is ~failure~ then throw TypeError
+    return parseResult.[[scheme]]
+
+clause canonicalize-a-username: To canonicalize a username given a string _value_:
+
+  operation CanonicalizeAUsername(value): normal | throw
+    if value is "" then return value
+    let dummyURL = CreateADummyURL()
+    perform SetTheUsername(dummyURL, value)
+    return dummyURL.[[username]]
+
+clause canonicalize-a-password: To canonicalize a password given a string _value_:
+
+  operation CanonicalizeAPassword(value): normal | throw
+    if value is "" then return value
+    let dummyURL = CreateADummyURL()
+    perform SetThePassword(dummyURL, value)
+    return dummyURL.[[password]]
+
+clause canonicalize-a-hostname: To canonicalize a hostname given a string _value_:
+
+  operation CanonicalizeAHostname(value): normal | throw
+    if value is "" then return value
+    let dummyURL = CreateADummyURL()
+    let parseResult = BasicURLParser(value, ~not given~, ~not given~, dummyURL, ~hostname state~)
+    if parseResult is ~failure~ then throw TypeError
+    if dummyURL.[[host]] is null then return "" else return HostSerializer(dummyURL.[[host]])
+
+clause canonicalize-an-ipv6-hostname: To canonicalize an IPv6 hostname given a string _value_:
+
+  operation CanonicalizeAnIPv6Hostname(value): normal | throw
+    let result = ""
+    for each codePoint in StringToCodePoints(value)
+      if IsAnASCIIHexDigit(codePoint) is false and codePoint is not <U+005B (`[`)> and codePoint is not <U+005D (`]`)> and codePoint is not <U+003A (`:`)> then throw TypeError
+      set result = Appended(result, AsciiLowercase(ConcatenationOf(« codePoint »)))
+    return result
+
+clause canonicalize-a-port: To canonicalize a port given a string _portValue_ and optionally a string _protocolValue_:
+
+  operation CanonicalizeAPort(portValue, optional protocolValue): normal | throw
+    if portValue is "" then return portValue
+    let dummyURL = CreateADummyURL()
+    if protocolValue is present then set dummyURL.[[scheme]] = protocolValue
+    else set dummyURL.[[scheme]] = ""
+    let parseResult = BasicURLParser(portValue, ~not given~, ~not given~, dummyURL, ~port state~)
+    if parseResult is ~failure~ then throw TypeError
+    if dummyURL.[[port]] is null then return "" else return SerializeAnInteger(dummyURL.[[port]])
+
+clause canonicalize-a-pathname: To canonicalize a pathname given a string _value_:
+
+  operation CanonicalizeAPathname(value): normal | throw
+    if value is "" then return value
+    if CodePointWithIndex(value, 0) is <U+002F (`/`)> then let leadingSlash = true else let leadingSlash = false
+    if leadingSlash is false then let modifiedValue = "/-" else let modifiedValue = ""
+    set modifiedValue = Appended(modifiedValue, value)
+    let dummyURL = CreateADummyURL()
+    set dummyURL.[[path]] = Emptied(dummyURL.[[path]])
+    perform BasicURLParser(modifiedValue, ~not given~, ~not given~, dummyURL, ~path start state~)
+    let result = URLPathSerializer(dummyURL)
+    if leadingSlash is false then set result = CodePointSubstringToTheEnd(result, 2)
+    return result
+
+clause canonicalize-an-opaque-pathname: To canonicalize an opaque pathname given a string _value_:
+
+  operation CanonicalizeAnOpaquePathname(value): normal | throw
+    if value is "" then return value
+    let dummyURL = CreateADummyURL()
+    set dummyURL.[[path]] = ""
+    let parseResult = BasicURLParser(value, ~not given~, ~not given~, dummyURL, ~opaque path state~)
+    if parseResult is ~failure~ then throw TypeError
+    return URLPathSerializer(dummyURL)
+
+clause canonicalize-a-search: To canonicalize a search given a string _value_:
+
+  operation CanonicalizeASearch(value): normal | throw
+    if value is "" then return value
+    let dummyURL = CreateADummyURL()
+    set dummyURL.[[query]] = ""
+    perform BasicURLParser(value, ~not given~, ~not given~, dummyURL, ~query state~)
+    return dummyURL.[[query]]
+
+clause canonicalize-a-hash: To canonicalize a hash given a string _value_:
+
+  operation CanonicalizeAHash(value): normal | throw
+    if value is "" then return value
+    let dummyURL = CreateADummyURL()
+    set dummyURL.[[fragment]] = ""
+    perform BasicURLParser(value, ~not given~, ~not given~, dummyURL, ~fragment state~)
+    return dummyURL.[[fragment]]

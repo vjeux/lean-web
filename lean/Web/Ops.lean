@@ -556,6 +556,10 @@ def matchesByExtendedFiltering (tag range : M.Str) : Op M (State M) := fun _ σ 
 /-- `TheBidirectionalCharacterType ( codePoint )`: “bidirectional character type” (HTML §3.2.6.4), the property Bidi_Class of the Unicode Character Database, by its short name. -/
 def theBidirectionalCharacterType (codePoint : Nat) : Op M (State M) := fun _ σ s => .value (.enum (Domains.typeOf codePoint)) σ s
 
+/-- `IsIdentifierStart ( codePoint )` and `IsIdentifierPart ( codePoint )`: whether a code point is “contained in the IdentifierStart set of code points” and in that of IdentifierPart (URL Pattern §2.1, is a valid name code point). -/
+def isIdentifierStart (codePoint : Nat) : Op M (State M) := fun _ σ s => .value (.bool (Domains.startsAName codePoint)) σ s
+def isIdentifierPart (codePoint : Nat) : Op M (State M) := fun _ σ s => .value (.bool (Domains.goesOnInAName codePoint)) σ s
+
 /-- `TheGraphemeClusterBoundaryBefore ( text, offset )` and `TheGraphemeClusterBoundaryAfter ( text, offset )`: where the character that somebody sees on one side of an offset begins or ends, in code units (UAX #29, §3.1.1). -/
 def theGraphemeClusterBoundaryBefore (string : M.Str) (offset : Nat) : Op M (State M) := fun _ σ s =>
   .value (.math (.int (.ofNat (Domains.clusterBefore (M.strUnits string) offset)))) σ s
@@ -686,7 +690,9 @@ def oneArg (a : Value M) : List (Name × Op M (State M)) :=
    (n%"TheScriptOfACharacter", ofACharacter n%"TheScriptOfACharacter" (.enum ∘ Characters.scriptOf) a),
    (n%"TheEastAsianWidthOfACharacter", ofACharacter n%"TheEastAsianWidthOfACharacter" (.enum ∘ Characters.widthOf) a),
    (n%"IsADefaultIgnorableCharacter", ofACharacter n%"IsADefaultIgnorableCharacter" (.bool ∘ Characters.isIgnorable) a),
-   (n%"TheFullWidthFormOf", ofACharacter n%"TheFullWidthFormOf" (fun c => .math (.int (.ofNat (Characters.fullWidth c)))) a)]
+   (n%"TheFullWidthFormOf", ofACharacter n%"TheFullWidthFormOf" (fun c => .math (.int (.ofNat (Characters.fullWidth c)))) a),
+   (n%"IsIdentifierStart", match a with | .math (.int (.ofNat c)) => isIdentifierStart c | _ => wrong n%"IsIdentifierStart" n%"not a code point"),
+   (n%"IsIdentifierPart", match a with | .math (.int (.ofNat c)) => isIdentifierPart c | _ => wrong n%"IsIdentifierPart" n%"not a code point")]
 
 /-- The operations of a page, by their names and arguments. -/
 def own (alg : AlgId) (args : List (Value M)) : Option (Op M (State M)) :=

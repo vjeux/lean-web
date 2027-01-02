@@ -1,0 +1,22 @@
+clause build-a-urlpattern-object-from-a-web-idl-value: To build a `URLPattern` object from a Web IDL value `URLPatternCompatible` _input_ given URL _baseURL_ and realm _realm_, perform the following steps:
+
+  operation BuildAURLPatternObjectFromAWebIDLValue(input, baseURL, realm): normal | throw
+    if input is an Object with slot [[URLPattern]] then
+      return input
+    else
+      let pattern = NewObject(TheInterface("URLPattern"), realm)
+      set pattern.[[associated URL pattern]] = ? BuildAURLPatternFromAWebIDLValue(input, baseURL)
+      return pattern
+
+clause build-a-url-pattern-from-a-web-idl-value: To build a URL pattern from a Web IDL value `URLPatternCompatible` _input_ given URL _baseURL_, perform the following steps:
+
+  operation BuildAURLPatternFromAWebIDLValue(input, baseURL): normal | throw
+    if input is an Object with slot [[URLPattern]] then
+      return input.[[associated URL pattern]]
+    else if input is a Map then
+      let init = #copy(input)
+      if Exists(init, "baseURL") is false then set init["baseURL"] = URLSerializer(baseURL)
+      return ? CreateAURLPattern(init, null, MapOf())
+    else
+      assert input is a String
+      return ? CreateAURLPattern(input, URLSerializer(baseURL), MapOf())

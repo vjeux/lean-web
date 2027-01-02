@@ -1,0 +1,292 @@
+clause tokenize: To tokenize a given string _input_ and tokenize policy _policy_:
+
+  operation TokenizeA(input, policy): normal | throw
+    let tokenizer = new tokenizer { }
+    set tokenizer.[[input]] = input
+    set tokenizer.[[policy]] = policy
+    while tokenizer.[[index]] < CodePointLength(tokenizer.[[input]])
+      perform SeekAndGetTheNextCodePoint(tokenizer, tokenizer.[[index]])
+      if tokenizer.[[code point]] is <U+002A (`*`)> then
+        perform AddATokenWithDefaultPositionAndLength(tokenizer, "asterisk")
+        continue
+      if tokenizer.[[code point]] is one of (<U+002B (`+`)>, <U+003F (`?`)>) then
+        perform AddATokenWithDefaultPositionAndLength(tokenizer, "other-modifier")
+        continue
+      if tokenizer.[[code point]] is <U+005C (`\`)> then
+        if tokenizer.[[index]] is CodePointLength(tokenizer.[[input]]) - 1 then
+          perform ? ProcessATokenizingError(tokenizer, tokenizer.[[next index]], tokenizer.[[index]])
+          continue
+        let escapedIndex = tokenizer.[[next index]]
+        perform GetTheNextCodePoint(tokenizer)
+        perform AddATokenWithDefaultLength(tokenizer, "escaped-char", tokenizer.[[next index]], escapedIndex)
+        continue
+      if tokenizer.[[code point]] is <U+007B (`{`)> then
+        perform AddATokenWithDefaultPositionAndLength(tokenizer, "open")
+        continue
+      if tokenizer.[[code point]] is <U+007D (`}`)> then
+        perform AddATokenWithDefaultPositionAndLength(tokenizer, "close")
+        continue
+      if tokenizer.[[code point]] is <U+003A (`:`)> then
+        let namePosition = tokenizer.[[next index]]
+        let nameStart = namePosition
+        while namePosition < CodePointLength(tokenizer.[[input]])
+          perform SeekAndGetTheNextCodePoint(tokenizer, namePosition)
+          if namePosition = nameStart then let firstCodePoint = true else let firstCodePoint = false
+          let validCodePoint = IsAValidNameCodePoint(tokenizer.[[code point]], firstCodePoint)
+          if validCodePoint is false then break
+          set namePosition = tokenizer.[[next index]]
+        if namePosition <= nameStart then
+          perform ? ProcessATokenizingError(tokenizer, nameStart, tokenizer.[[index]])
+          continue
+        perform AddATokenWithDefaultLength(tokenizer, "name", namePosition, nameStart)
+        continue
+      if tokenizer.[[code point]] is <U+0028 (`(`)> then
+        let depth = 1
+        let regexpPosition = tokenizer.[[next index]]
+        let regexpStart = regexpPosition
+        let error = false
+        while regexpPosition < CodePointLength(tokenizer.[[input]])
+          perform SeekAndGetTheNextCodePoint(tokenizer, regexpPosition)
+          if IsAnASCIICodePoint(tokenizer.[[code point]]) is false then
+            perform ? ProcessATokenizingError(tokenizer, regexpStart, tokenizer.[[index]])
+            set error = true
+            break
+          if regexpPosition is regexpStart and tokenizer.[[code point]] is <U+003F (`?`)> then
+            perform ? ProcessATokenizingError(tokenizer, regexpStart, tokenizer.[[index]])
+            set error = true
+            break
+          if tokenizer.[[code point]] is <U+005C (`\`)> then
+            if regexpPosition is CodePointLength(tokenizer.[[input]]) - 1 then
+              perform ? ProcessATokenizingError(tokenizer, regexpStart, tokenizer.[[index]])
+              set error = true
+              break
+            perform GetTheNextCodePoint(tokenizer)
+            if IsAnASCIICodePoint(tokenizer.[[code point]]) is false then
+              perform ? ProcessATokenizingError(tokenizer, regexpStart, tokenizer.[[index]])
+              set error = true
+              break
+            set regexpPosition = tokenizer.[[next index]]
+            continue
+          if tokenizer.[[code point]] is <U+0029 (`)`)> then
+            set depth = depth - 1
+            if depth is 0 then
+              set regexpPosition = tokenizer.[[next index]]
+              break
+          else if tokenizer.[[code point]] is <U+0028 (`(`)> then
+            set depth = depth + 1
+            if regexpPosition is CodePointLength(tokenizer.[[input]]) - 1 then
+              perform ? ProcessATokenizingError(tokenizer, regexpStart, tokenizer.[[index]])
+              set error = true
+              break
+            let temporaryPosition = tokenizer.[[next index]]
+            perform GetTheNextCodePoint(tokenizer)
+            if tokenizer.[[code point]] is not <U+003F (`?`)> then
+              perform ? ProcessATokenizingError(tokenizer, regexpStart, tokenizer.[[index]])
+              set error = true
+              break
+            set tokenizer.[[next index]] = temporaryPosition
+          set regexpPosition = tokenizer.[[next index]]
+        if error is true then continue
+        if depth is not 0 then
+          perform ? ProcessATokenizingError(tokenizer, regexpStart, tokenizer.[[index]])
+          continue
+        let regexpLength = regexpPosition - regexpStart - 1
+        if regexpLength is 0 then
+          perform ? ProcessATokenizingError(tokenizer, regexpStart, tokenizer.[[index]])
+          continue
+        perform AddAToken(tokenizer, "regexp", regexpPosition, regexpStart, regexpLength)
+        continue
+      perform AddATokenWithDefaultPositionAndLength(tokenizer, "char")
+    perform AddATokenWithDefaultLength(tokenizer, "end", tokenizer.[[index]], tokenizer.[[index]])
+    return tokenizer.[[token list]]
+
+clause get-the-next-code-point: To get the next code point for a given tokenizer _tokenizer_:
+
+  operation GetTheNextCodePoint(tokenizer)
+    set tokenizer.[[code point]] = CodePointWithIndex(tokenizer.[[input]], tokenizer.[[next index]])
+    set tokenizer.[[next index]] = tokenizer.[[next index]] + 1
+
+clause seek-and-get-the-next-code-point: To seek and get the next code point for a given tokenizer _tokenizer_ and number _index_:
+
+  operation SeekAndGetTheNextCodePoint(tokenizer, index)
+    set tokenizer.[[next index]] = index
+    perform GetTheNextCodePoint(tokenizer)
+
+clause add-a-token: To add a token for a given tokenizer _tokenizer_, type _type_, number _nextPosition_, number _valuePosition_, and number _valueLength_:
+
+  operation AddAToken(tokenizer, type, nextPosition, valuePosition, valueLength)
+    let token = new token { }
+    set token.[[type]] = type
+    set token.[[index]] = tokenizer.[[index]]
+    set token.[[value]] = CodePointSubstring(tokenizer.[[input]], valuePosition, valueLength)
+    #append(token, tokenizer.[[token list]])
+    set tokenizer.[[index]] = nextPosition
+
+clause add-a-token-with-default-length: To add a token with default length for a given tokenizer _tokenizer_, type _type_, number _nextPosition_, and number _valuePosition_:
+
+  operation AddATokenWithDefaultLength(tokenizer, type, nextPosition, valuePosition)
+    let computedLength = nextPosition - valuePosition
+    perform AddAToken(tokenizer, type, nextPosition, valuePosition, computedLength)
+
+clause add-a-token-with-default-position-and-length: To add a token with default position and length for a given tokenizer _tokenizer_ and type _type_:
+
+  operation AddATokenWithDefaultPositionAndLength(tokenizer, type)
+    perform AddATokenWithDefaultLength(tokenizer, type, tokenizer.[[next index]], tokenizer.[[index]])
+
+clause process-a-tokenizing-error: To process a tokenizing error for a given tokenizer _tokenizer_, a number _nextPosition_, and a number _valuePosition_:
+
+  operation ProcessATokenizingError(tokenizer, nextPosition, valuePosition): normal | throw
+    if tokenizer.[[policy]] is "strict" then throw TypeError
+    assert tokenizer.[[policy]] is "lenient"
+    perform AddATokenWithDefaultLength(tokenizer, "invalid-char", nextPosition, valuePosition)
+
+clause is-a-valid-name-code-point: To perform is a valid name code point given a Unicode _codePoint_ and a boolean _first_:
+
+  operation IsAValidNameCodePoint(codePoint, first)
+    if first is true then return IsIdentifierStart(codePoint)
+    else return IsIdentifierPart(codePoint)
+
+clause parse-a-pattern-string: To parse a pattern string given a pattern string _input_, options _options_, and encoding callback _encodingCallback_:
+
+  operation ParseAPatternString(input, options, encodingCallback): normal | throw
+    let parser = new pattern parser { [[encoding callback]]: encodingCallback, [[segment wildcard regexp]]: GenerateASegmentWildcardRegexp(options) }
+    set parser.[[token list]] = ? TokenizeA(input, "strict")
+    while parser.[[index]] < #listLength(parser.[[token list]])
+      let charToken = TryToConsumeAToken(parser, "char")
+      let nameToken = TryToConsumeAToken(parser, "name")
+      let regexpOrWildcardToken = TryToConsumeARegexpOrWildcardToken(parser, nameToken)
+      if nameToken is not null or regexpOrWildcardToken is not null then
+        let prefix = ""
+        if charToken is not null then set prefix = charToken.[[value]]
+        if prefix is not "" and prefix is not options.[[prefix code point]] then
+          set parser.[[pending fixed value]] = Appended(parser.[[pending fixed value]], prefix)
+          set prefix = ""
+        perform ? MaybeAddAPartFromThePendingFixedValue(parser)
+        let modifierToken = TryToConsumeAModifierToken(parser)
+        perform ? AddAPart(parser, prefix, nameToken, regexpOrWildcardToken, "", modifierToken)
+        continue
+      let fixedToken = charToken
+      if fixedToken is null then set fixedToken = TryToConsumeAToken(parser, "escaped-char")
+      if fixedToken is not null then
+        set parser.[[pending fixed value]] = Appended(parser.[[pending fixed value]], fixedToken.[[value]])
+        continue
+      let openToken = TryToConsumeAToken(parser, "open")
+      if openToken is not null then
+        let prefix = ConsumeText(parser)
+        set nameToken = TryToConsumeAToken(parser, "name")
+        set regexpOrWildcardToken = TryToConsumeARegexpOrWildcardToken(parser, nameToken)
+        let suffix = ConsumeText(parser)
+        perform ? ConsumeARequiredToken(parser, "close")
+        let modifierToken = TryToConsumeAModifierToken(parser)
+        perform ? AddAPart(parser, prefix, nameToken, regexpOrWildcardToken, suffix, modifierToken)
+        continue
+      perform ? MaybeAddAPartFromThePendingFixedValue(parser)
+      perform ? ConsumeARequiredToken(parser, "end")
+    return parser.[[part list]]
+
+clause generate-a-segment-wildcard-regexp: To generate a segment wildcard regexp given an options _options_:
+
+  operation GenerateASegmentWildcardRegexp(options)
+    let result = "[^"
+    set result = Appended(result, EscapeARegexpString(options.[[delimiter code point]]))
+    set result = Appended(result, "]+?")
+    return result
+
+clause try-to-consume-a-token: To try to consume a token given a pattern parser _parser_ and type _type_:
+
+  operation TryToConsumeAToken(parser, type)
+    assert parser.[[index]] < SizeOf(parser.[[token list]])
+    let nextToken = parser.[[token list]][parser.[[index]]]
+    if nextToken.[[type]] is not type then return null
+    set parser.[[index]] = parser.[[index]] + 1
+    return nextToken
+
+clause try-to-consume-a-modifier-token: To try to consume a modifier token given a pattern parser _parser_:
+
+  operation TryToConsumeAModifierToken(parser)
+    let token = TryToConsumeAToken(parser, "other-modifier")
+    if token is not null then return token
+    set token = TryToConsumeAToken(parser, "asterisk")
+    return token
+
+clause try-to-consume-a-regexp-or-wildcard-token: To try to consume a regexp or wildcard token given a pattern parser _parser_ and token _nameToken_:
+
+  operation TryToConsumeARegexpOrWildcardToken(parser, nameToken)
+    let token = TryToConsumeAToken(parser, "regexp")
+    if nameToken is null and token is null then set token = TryToConsumeAToken(parser, "asterisk")
+    return token
+
+clause consume-a-required-token: To consume a required token given a pattern parser _parser_ and type _type_:
+
+  operation ConsumeARequiredToken(parser, type): normal | throw
+    let result = TryToConsumeAToken(parser, type)
+    if result is null then throw TypeError
+    return result
+
+clause consume-text: To consume text given a pattern parser _parser_:
+
+  operation ConsumeText(parser)
+    let result = ""
+    repeat
+      let token = TryToConsumeAToken(parser, "char")
+      if token is null then set token = TryToConsumeAToken(parser, "escaped-char")
+      if token is null then break
+      set result = Appended(result, token.[[value]])
+    return result
+
+clause maybe-add-a-part-from-the-pending-fixed-value: To maybe add a part from the pending fixed value given a pattern parser _parser_:
+
+  operation MaybeAddAPartFromThePendingFixedValue(parser): normal | throw
+    if parser.[[pending fixed value]] is "" then return ~unused~
+    let encodedValue = ? TheEncodedText(parser.[[encoding callback]], parser.[[pending fixed value]])
+    set parser.[[pending fixed value]] = ""
+    let part = new part { [[type]]: "fixed-text", [[value]]: encodedValue, [[modifier]]: "none" }
+    #append(part, parser.[[part list]])
+
+clause add-a-part: To add a part given a pattern parser _parser_, a string _prefix_, a token _nameToken_, a token _regexpOrWildcardToken_, a string _suffix_, and a token _modifierToken_:
+
+  operation AddAPart(parser, prefix, nameToken, regexpOrWildcardToken, suffix, modifierToken): normal | throw
+    let modifier = "none"
+    if modifierToken is not null then
+      if modifierToken.[[value]] is "?" then set modifier = "optional"
+      else if modifierToken is not null and modifierToken.[[value]] is "*" then set modifier = "zero-or-more"
+      else if modifierToken is not null and modifierToken.[[value]] is "+" then set modifier = "one-or-more"
+    if nameToken is null and regexpOrWildcardToken is null and modifier is "none" then
+      set parser.[[pending fixed value]] = Appended(parser.[[pending fixed value]], prefix)
+      return ~unused~
+    perform ? MaybeAddAPartFromThePendingFixedValue(parser)
+    if nameToken is null and regexpOrWildcardToken is null then
+      assert suffix is ""
+      if prefix is "" then return ~unused~
+      let encodedValue = ? TheEncodedText(parser.[[encoding callback]], prefix)
+      let part = new part { [[type]]: "fixed-text", [[value]]: encodedValue, [[modifier]]: modifier }
+      #append(part, parser.[[part list]])
+      return ~unused~
+    let regexpValue = ""
+    if regexpOrWildcardToken is null then set regexpValue = parser.[[segment wildcard regexp]]
+    else if regexpOrWildcardToken.[[type]] is "asterisk" then set regexpValue = TheFullWildcardRegexpValue()
+    else set regexpValue = regexpOrWildcardToken.[[value]]
+    let type = "regexp"
+    if regexpValue is parser.[[segment wildcard regexp]] then
+      set type = "segment-wildcard"
+      set regexpValue = ""
+    else if regexpValue is TheFullWildcardRegexpValue() then
+      set type = "full-wildcard"
+      set regexpValue = ""
+    let name = ""
+    if nameToken is not null then set name = nameToken.[[value]]
+    else if regexpOrWildcardToken is not null then
+      set name = SerializeAnInteger(parser.[[next numeric name]])
+      set parser.[[next numeric name]] = parser.[[next numeric name]] + 1
+    if IsADuplicateName(parser, name) is true then throw TypeError
+    let encodedPrefix = ? TheEncodedText(parser.[[encoding callback]], prefix)
+    let encodedSuffix = ? TheEncodedText(parser.[[encoding callback]], suffix)
+    let part = new part { [[type]]: type, [[value]]: regexpValue, [[modifier]]: modifier, [[name]]: name, [[prefix]]: encodedPrefix, [[suffix]]: encodedSuffix }
+    #append(part, parser.[[part list]])
+
+clause is-a-duplicate-name: To determine if a value is a duplicate name given a pattern parser _parser_ and a string _name_:
+
+  operation IsADuplicateName(parser, name)
+    for each part in parser.[[part list]]
+      if part.[[name]] is name then return true
+    return false

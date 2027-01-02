@@ -1,0 +1,4 @@
+clause urlpattern-associated-url-pattern: Each `URLPattern` has an associated URL pattern
+
+  fields URLPattern
+    [[associated URL pattern]]: URL pattern

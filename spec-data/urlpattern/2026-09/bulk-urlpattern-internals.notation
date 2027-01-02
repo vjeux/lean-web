@@ -1,0 +1,56 @@
+clause compile-a-component: To compile a component given a string _input_, encoding callback _encodingCallback_, and options _options_:
+
+  operation CompileAComponent(input, encodingCallback, options): normal | throw
+    let partList = ? ParseAPatternString(input, options, encodingCallback)
+    let (regularExpressionString, nameList) = GenerateARegularExpressionAndNameList(partList, options)
+    let flags = ""
+    if options.[[ignore case]] is true then set flags = "vi"
+    else set flags = "v"
+    in one step
+      let regularExpression = ? RegExpCreate(regularExpressionString, flags)
+      if #threw() then note "catch"; throw TypeError
+    let patternString = GenerateAPatternString(partList, options)
+    let hasRegexpGroups = false
+    for each part in partList
+      if part.[[type]] is "regexp" then set hasRegexpGroups = true
+    return new component { [[pattern string]]: patternString, [[regular expression]]: regularExpression, [[group name list]]: nameList, [[has regexp groups]]: hasRegexpGroups }
+
+clause create-a-component-match-result: To create a component match result given a component _component_, a string _input_, and an array representing the output of RegExpBuiltinExec _execResult_:
+
+  operation CreateAComponentMatchResult(component, input, execResult)
+    let result = ANewDictionary("URLPatternComponentResult")
+    set result["input"] = input
+    let groups = MapOf()
+    let index = 1
+    while index <= #listLength(component.[[group name list]])
+      let name = component.[[group name list]][index - 1]
+      let value = ! Get(execResult, ! ToString(#toNumber(index)))
+      set groups[name] = value
+      set index = index + 1
+    set result["groups"] = groups
+    return result
+
+clause url-pattern-create-a-dummy-url: To create a dummy URL:
+
+  operation CreateADummyURL()
+    let dummyInput = "https://dummy.invalid/"
+    return BasicURLParser(dummyInput)
+
+clause protocol-component-matches-a-special-scheme: To determine if a protocol component matches a special scheme given a component _protocolComponent_:
+
+  operation ProtocolComponentMatchesASpecialScheme(protocolComponent)
+    let specialSchemeList = TheSpecialSchemes()
+    for each scheme in specialSchemeList
+      let testResult = ! RegExpBuiltinExec(protocolComponent.[[regular expression]], scheme)
+      if testResult is not null then return true
+    return false
+
+clause hostname-pattern-is-an-ipv6-address: To determine if a hostname pattern is an IPv6 address given a pattern string _input_:
+
+  operation HostnamePatternIsAnIPv6Address(input)
+    if CodePointLength(input) < 2 then return false
+    let inputCodePoints = StringToCodePoints(input)
+    if inputCodePoints[0] is <U+005B (`[`)> then return true
+    if inputCodePoints[0] is <U+007B (`{`)> and inputCodePoints[1] is <U+005B (`[`)> then return true
+    if inputCodePoints[0] is <U+005C (`\`)> and inputCodePoints[1] is <U+005B (`[`)> then return true
+    return false

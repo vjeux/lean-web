@@ -213,6 +213,7 @@ fn owner(words: &Vocabulary, standard: &str, paragraph: &Text, at: usize) -> Opt
             " have:",
             " has:",
             " represents ",
+            " includes ",
             " can have ",
             " also has ",
             " also have ",
@@ -264,6 +265,10 @@ fn end_of_what_is_said(text: &str, from: usize) -> Option<usize> {
             (c == '.' && !quoted && is_last).then_some(end)
         })
     };
+    // “⟦index⟧, a number, initially 0. It is the position …”, “⟦suffix⟧, a string, which must be set upon creation.”: the type stands behind a comma, and the sentence says all of it.
+    if end == 0 && [", a ", ", an ", ", null or ", ", either "].iter().any(|start| rest.starts_with(start)) {
+        return sentence_end(0).or(Some(rest.len())).map(|end| from + end);
+    }
     // “(a list), initially empty.”, “, which is initially null.”
     if [", initially ", ", which is initially ", ", which is ", ", that is initially "]
         .iter()
@@ -353,7 +358,12 @@ pub fn of_definition(page: &Standard, words: &Vocabulary, standard: &str, id: &s
         _ => return None,
     };
     if let Some((own, rest)) = term {
-        let before = page.described_as(id).and_then(|(_, before)| before);
+        // “A URL pattern is a struct with the following items: • ⟦protocol component⟧, a component” (URL Pattern §1.3): a point can say all of it, too, and whose it is stands in front of its list.
+        let point = || page.said().iter().find(|one| one.ids.iter().any(|own| own == id))?.point_of;
+        let before = page
+            .described_as(id)
+            .and_then(|(_, before)| before)
+            .or_else(|| point().map(|at| &page.said()[at]));
         let introduced = before.and_then(|before| {
             Some((owner(words, standard, &before.text, before.text.len())?, before.text.clone()))
         });
@@ -665,6 +675,31 @@ mod tests {
                 "thing.[[name]]: String | (a string).",
                 "thing.[[mark]]:  | (null or a string), initially null."
             ]
+        );
+    }
+
+    /// spec 020 FR1: a term or a point can say its type behind a comma, and the sentences about its first value with it (URL Pattern §2.1 and §1.2).
+    #[test]
+    fn a_type_can_stand_behind_a_comma() {
+        let book = format!(
+            "{BOOK}$t\n  , $t:type {{comma-bare}}\n$t default $v\n  , $t:type, initially $v:single. {{comma}}\n"
+        );
+        let book = Phrasebook::parse(&book).expect("the phrasebook reads");
+        let page = "<h2 id=h>1. H</h2><p>A <dfn id=thing>thing</dfn> is a struct with the following items:<ul><li><dfn id=own-mark>mark</dfn>, a boolean</ul>\
+            <p>A <a href=#thing>thing</a> has an associated <dfn id=own-name>name</dfn>, null or a string, initially null. It is what one sees.";
+        let page = Standard::parse(page).expect("the page reads");
+        let mut words = Vocabulary::default();
+        words.add("a", &page.definitions());
+        let one = |id: &str| {
+            let held = of_definition(&page, &words, "a", id).expect("it is there");
+            let language = Language { book: &book, vocabulary: &words, standard: "a", own: None };
+            let kinds: Vec<String> = readings_of(language, &held.rest).iter().map(print::ty).collect();
+            format!("{}.[[{}]]: {} | {}", held.of, held.field, kinds.join(" ∥ "), held.rest)
+        };
+        assert_eq!(one("own-mark"), "thing.[[mark]]: Boolean | , a boolean");
+        assert_eq!(
+            one("own-name"),
+            "thing.[[name]]: (null | String) default null | , null or a string, initially null."
         );
     }
 

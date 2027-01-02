@@ -1,0 +1,116 @@
+# What the steps of the URL Pattern Standard name and no list has: its options, its constants, and a few places of a string.
+
+prose default-options: The default options is an options struct with delimiter code point set to the empty string and prefix code point set to the empty string.
+
+  operation TheDefaultOptions()
+    return new options { [[delimiter code point]]: "", [[prefix code point]]: "" }
+
+prose hostname-options: The hostname options is an options struct with delimiter code point set *"."* and prefix code point set to the empty string.
+
+  operation TheHostnameOptions()
+    return new options { [[delimiter code point]]: ".", [[prefix code point]]: "" }
+
+prose pathname-options: The pathname options is an options struct with delimiter code point set *"/"* and prefix code point set to *"/"*.
+
+  operation ThePathnameOptions()
+    return new options { [[delimiter code point]]: "/", [[prefix code point]]: "/" }
+
+prose full-wildcard-regexp-value: The full wildcard regexp value is the string *".*"*.
+
+  operation TheFullWildcardRegexpValue()
+    return ".*"
+
+prose options-ignore-case: An options has an associated ignore case, a boolean, which must be set up upon creation. It defaults to false.
+
+  fields options
+    [[ignore case]]: Boolean default false
+
+prose tokenizer-code-point: A tokenizer has an associated code point, a Unicode code point, initially null.
+
+  fields tokenizer
+    [[code point]]: (null | code point) default null
+
+prose constructor-string-parser-result: A constructor string parser has an associated result, a `URLPatternInit`, initially set to a new `URLPatternInit`.
+
+  fields constructor string parser
+    [[result]]: ordered map default MapOf()
+
+helper url-pattern-create#14: “a copy of the default options with the ignore case property set to _options_["ignoreCase"]”
+
+  operation WithIgnoreCase(options, ignoreCase)
+    return new options { [[delimiter code point]]: options.[[delimiter code point]], [[prefix code point]]: options.[[prefix code point]], [[ignore case]]: ignoreCase }
+
+helper protocol-component-matches-a-special-scheme#1: “a list populated with all of the special schemes” (URL §4.2)
+
+  operation TheSpecialSchemes()
+    let out = « »
+    for each scheme in « "ftp", "file", "http", "https", "ws", "wss" »
+      if IsASpecialScheme(scheme) is true then #append(scheme, out)
+    return out
+
+helper escape-a-regexp-string#4.3: “_c_ is one of”, a code point of a string
+
+  operation IsOneOfTheCodePoints(c, all)
+    return ContainsAnyCodeUnitOf(all, « #numericValue(c) »)
+
+helper generate-a-pattern-string#3.8: “_previousPart_'s value's last code point is _options_'s prefix code point”, which is a string of one code point or of none
+
+  operation TheLastCodePointIs(string, one)
+    if string is "" or one is "" then return false
+    if CodePointWithIndex(string, CodePointLength(string) - 1) is CodePointWithIndex(one, 0) then return true else return false
+
+helper process-a-urlpatterninit#11.4: “_init_ contains none of …”
+
+  operation HasNoneOfTheKeys(map, keys)
+    for each key in keys
+      if MapHas(map, key) is true then return false
+    return true
+
+helper process-a-urlpatterninit#18.2.2: “the index of the last U+002F (`/`) code point found in _baseURLPath_, interpreted as a sequence of code points, or null if there are no instances of the code point”
+
+  operation TheLastIndexOf(string, codePoint)
+    let all = StringToCodePoints(string)
+    let found = null
+    for each i in IndicesOf(all)
+      if all[i] is codePoint then set found = i
+    return found
+
+helper process-protocol-for-init#1: “the given _value_ with a single trailing U+003A (`:`) removed, if any”
+
+  operation WithoutOneAtTheEnd(value, codePoint)
+    let length = CodePointLength(value)
+    if length > 0 and CodePointWithIndex(value, length - 1) is codePoint then return CodePointsFromTo(value, 0, length - 1)
+    return value
+
+helper process-search-for-init#1: “the given _value_ with a single leading U+003F (`?`) removed, if any”
+
+  operation WithoutOneInFront(value, codePoint)
+    let length = CodePointLength(value)
+    if length > 0 and CodePointWithIndex(value, 0) is codePoint then return CodePointsFromTo(value, 1, length)
+    return value
+
+helper build-a-url-pattern-from-an-infra-value#3.2.1: “the identifier of a dictionary member of `URLPatternInit` or one of its inherited dictionaries”, all of whose members are declared to be `USVString`
+
+  operation IsAMemberOfURLPatternInit(key)
+    if key is one of ("protocol", "username", "password", "hostname", "port", "pathname", "search", "hash", "baseURL") then return true else return false
+
+prose encoding-callback: An implementing algorithm will validate and encode the _input_. It must return the encoded string or throw an exception.
+
+  operation TheEncodedText(encodingCallback, input): normal | throw
+    return ? encodingCallback.(input)
+
+prose pattern-parser-encoding-callback: A pattern parser has an associated encoding callback, a encoding callback, that must be set upon creation.
+
+  fields pattern parser
+    [[encoding callback]]: Abstract Closure
+
+helper url-pattern-create#7: “a string which represents its corresponding default port in radix-10 using ASCII digits”. A number has more than one such string, for zeros can stand in front
+
+  operation RepresentsItsDefaultPort(port, protocol)
+    let expected = DefaultPort(protocol)
+    if expected is null or port is "" then return false
+    let value = 0
+    for each codePoint in StringToCodePoints(port)
+      if IsAnASCIIDigit(codePoint) is false then return false
+      set value = value * 10 + TheValueOfABaseTenDigit(codePoint)
+    if value = expected then return true else return false

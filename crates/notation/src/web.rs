@@ -3328,6 +3328,7 @@ fn check_entry(language: Language, page: Option<&Standard>, entry: &Entry) -> Re
         let answer = print::expr(&value[0]);
         entry.words.contains(&format!("return {answer}"))
             || entry.words.contains(&format!("return the value *{answer}*"))
+            || entry.words.contains(&format!("is the string *{answer}*"))
     });
     // The default of what a host defines can be one answer, where its words say that it is the default. And a method answers for the kind of Record that it is of.
     let is_default = header.kind == Kind::Host && entry.words.contains("default");
@@ -4933,6 +4934,27 @@ mod tests {
         let entries = parse(text).expect("it reads");
         let book = Phrasebook::parse(BOOK).expect("it reads");
         assert!(check(&book, None, &entries[0]).expect("compared").wrong.is_empty());
+    }
+
+    /// spec 020 FR1: an operation of our own can give one and the same string where its words say that it is that one (URL Pattern §2.1: “The full wildcard regexp value is the string *".*"*”), and
+    /// where they don't, it asks for nothing of what it was asked.
+    #[test]
+    fn words_can_say_which_string_it_is() {
+        let wrong = |words: &str| {
+            let page = Standard::parse(&format!("<p>The <dfn id=a>wildcard</dfn> is {words}."))
+                .expect("the page reads");
+            let said = page.paragraph("a").expect("it is there");
+            let text = format!("prose a: {said}\n\n  operation TheWildcard()\n    return \".*\"\n");
+            let entries = parse(&text).expect("it reads");
+            let book = Phrasebook::parse(BOOK).expect("it reads");
+            check(&book, Some(&page), &entries[0]).expect("compared").wrong
+        };
+        assert!(
+            wrong("the string \"<code>.*</code>\"").is_empty(),
+            "{:?}",
+            wrong("the string \"<code>.*</code>\"")
+        );
+        assert!(!wrong("some string").is_empty());
     }
 
     /// spec 004 FR17, spec 020 FR1: steps that are left out are counted, and a run that gets there stops with their place.

@@ -52,7 +52,7 @@ pub struct Read {
 
 /// More readings than this for one place mean the phrasebook is too loose. The line is refused then:
 /// those that were not looked at could be others that fit.
-pub const READINGS: usize = 400;
+pub const READINGS: usize = 4000;
 
 /// Reads one line of prose.
 pub struct Reader<'a> {
@@ -4258,7 +4258,7 @@ $a + $b
         let readings = |text: &str| read(&book, &Names::default(), "sum", text);
         assert_eq!(readings(&sum(3)).expect("they are few").len(), 8);
         let error = readings(&sum(12)).expect_err("4096 are too many");
-        assert!(error.to_string().starts_with("more than 400 readings"), "{error}");
+        assert!(error.to_string().starts_with(&format!("more than {READINGS} readings")), "{error}");
     }
 
     /// spec 020 FR1, spec 010 FR3: a call has one mark, that of the words, whether its operation's header gives it one or not.

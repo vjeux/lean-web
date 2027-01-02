@@ -1,0 +1,277 @@
+# The words of the URL Pattern Standard. The words every web standard uses are in the phrasebook of the Infra Standard.
+
+[definitions]
+url-pattern-has-regexp-groups: condition HasRegexpGroups(urlPattern)
+default-options: operation TheDefaultOptions()
+hostname-options: operation TheHostnameOptions()
+pathname-options: operation ThePathnameOptions()
+full-wildcard-regexp-value: operation TheFullWildcardRegexpValue()
+is-a-pathname-start: operation IsAPathnameStart(parser)
+maybe-add-a-part-from-the-pending-fixed-value: operation MaybeAddAPartFromThePendingFixedValue(parser): normal | throw
+canonicalize-a-pathname: operation CanonicalizeAPathname(value): normal | throw
+canonicalize-a-username: operation CanonicalizeAUsername(value): normal | throw
+canonicalize-a-password: operation CanonicalizeAPassword(value): normal | throw
+canonicalize-a-search: operation CanonicalizeASearch(value): normal | throw
+canonicalize-a-hash: operation CanonicalizeAHash(value): normal | throw
+process-username-for-init: operation ProcessUsernameForInit(value, type): normal | throw
+process-password-for-init: operation ProcessPasswordForInit(value, type): normal | throw
+process-search-for-init: operation ProcessSearchForInit(value, type): normal | throw
+process-hash-for-init: operation ProcessHashForInit(value, type): normal | throw
+encoding-callback: operation TheEncodedText(encodingCallback, input): normal | throw
+
+# The two sets of ECMA-262 §12.7 are in the Unicode Character Database, which the operations of the host read.
+[host]
+is-a-valid-name-code-point: host operation IsIdentifierStart(codePoint)
+is-a-valid-name-code-point: host operation IsIdentifierPart(codePoint)
+
+[line]
+if HasRegexpGroups(thisObject.[[associated URL pattern]]) is true then return true
+  If this's associated URL pattern's has regexp groups, then return true.
+let result = ? MatchInUrlpattern(thisObject.[[associated URL pattern]], input, baseURL)
+  Let _result_ be the result of match given this's associated URL pattern, _input_, and _baseURL_ if given.
+return ? MatchInUrlpattern(thisObject.[[associated URL pattern]], input, baseURL)
+  Return the result of match given this's associated URL pattern, _input_, and _baseURL_ if given.
+if IsASpecialScheme(processedInit["protocol"]) is true and RepresentsItsDefaultPort(processedInit["port"], processedInit["protocol"]) is true then set processedInit["port"] = ""
+  If _processedInit_[*"protocol"*] is a special scheme and _processedInit_[*"port"*] is a string which represents its corresponding default port in radix-10 using ASCII digits then set _processedInit_[*"port"*] to the empty string.
+set urlPattern.[[protocol component]] = ? CompileAComponent(processedInit["protocol"], algorithm "CanonicalizeAProtocol", TheDefaultOptions())
+  Set _urlPattern_'s protocol component to the result of compiling a component given _processedInit_[*"protocol"*], canonicalize a protocol, and default options.
+set urlPattern.[[username component]] = ? CompileAComponent(processedInit["username"], algorithm "CanonicalizeAUsername", TheDefaultOptions())
+  Set _urlPattern_'s username component to the result of compiling a component given _processedInit_[*"username"*], canonicalize a username, and default options.
+set urlPattern.[[password component]] = ? CompileAComponent(processedInit["password"], algorithm "CanonicalizeAPassword", TheDefaultOptions())
+  Set _urlPattern_'s password component to the result of compiling a component given _processedInit_[*"password"*], canonicalize a password, and default options.
+if HostnamePatternIsAnIPv6Address(processedInit["hostname"]) is true then set urlPattern.[[hostname component]] = ? CompileAComponent(processedInit["hostname"], algorithm "CanonicalizeAnIPv6Hostname", TheHostnameOptions())
+  If the result running hostname pattern is an IPv6 address given _processedInit_[*"hostname"*] is true, then set _urlPattern_'s hostname component to the result of compiling a component given _processedInit_[*"hostname"*], canonicalize an IPv6 hostname, and hostname options.
+else set urlPattern.[[hostname component]] = ? CompileAComponent(processedInit["hostname"], algorithm "CanonicalizeAHostname", TheHostnameOptions())
+  Otherwise, set _urlPattern_'s hostname component to the result of compiling a component given _processedInit_[*"hostname"*], canonicalize a hostname, and hostname options.
+set urlPattern.[[port component]] = ? CompileAComponent(processedInit["port"], algorithm "CanonicalizeAPort", TheDefaultOptions())
+  Set _urlPattern_'s port component to the result of compiling a component given _processedInit_[*"port"*], canonicalize a port, and default options.
+let compileOptions = WithIgnoreCase(TheDefaultOptions(), options["ignoreCase"])
+  Let _compileOptions_ be a copy of the default options with the ignore case property set to _options_[*"ignoreCase"*].
+let pathCompileOptions = WithIgnoreCase(ThePathnameOptions(), options["ignoreCase"])
+  Let _pathCompileOptions_ be copy of the pathname options with the ignore case property set to _options_[*"ignoreCase"*].
+set urlPattern.[[pathname component]] = ? CompileAComponent(processedInit["pathname"], algorithm "CanonicalizeAPathname", pathCompileOptions)
+  Set _urlPattern_'s pathname component to the result of compiling a component given _processedInit_[*"pathname"*], canonicalize a pathname, and _pathCompileOptions_.
+else set urlPattern.[[pathname component]] = ? CompileAComponent(processedInit["pathname"], algorithm "CanonicalizeAnOpaquePathname", compileOptions)
+  Otherwise set _urlPattern_'s pathname component to the result of compiling a component given _processedInit_[*"pathname"*], canonicalize an opaque pathname, and _compileOptions_.
+set urlPattern.[[search component]] = ? CompileAComponent(processedInit["search"], algorithm "CanonicalizeASearch", compileOptions)
+  Set _urlPattern_'s search component to the result of compiling a component given _processedInit_[*"search"*], canonicalize a search, and _compileOptions_.
+set urlPattern.[[hash component]] = ? CompileAComponent(processedInit["hash"], algorithm "CanonicalizeAHash", compileOptions)
+  Set _urlPattern_'s hash component to the result of compiling a component given _processedInit_[*"hash"*], canonicalize a hash, and _compileOptions_.
+if url.[[host]] is null then set hostname = "" else set hostname = HostSerializer(url.[[host]])
+  Set _hostname_ to _url_'s host, serialized, or the empty string if the value is null.
+if url.[[port]] is null then set port = "" else set port = SerializeAnInteger(url.[[port]])
+  Set _port_ to _url_'s port, serialized, or the empty string if the value is null.
+if url.[[query]] is null then set search = "" else set search = url.[[query]]
+  Set _search_ to _url_'s query or the empty string if the value is null.
+if url.[[fragment]] is null then set hash = "" else set hash = url.[[fragment]]
+  Set _hash_ to _url_'s fragment or the empty string if the value is null.
+if urlPattern.[[protocol component]].[[has regexp groups]] is true then return true
+  If _urlPattern_'s protocol component has regexp groups is true, then return true.
+if urlPattern.[[username component]].[[has regexp groups]] is true then return true
+  If _urlPattern_'s username component has regexp groups is true, then return true.
+if urlPattern.[[password component]].[[has regexp groups]] is true then return true
+  If _urlPattern_'s password component has regexp groups is true, then return true.
+if urlPattern.[[hostname component]].[[has regexp groups]] is true then return true
+  If _urlPattern_'s hostname component has regexp groups is true, then return true.
+if urlPattern.[[port component]].[[has regexp groups]] is true then return true
+  If _urlPattern_'s port component has regexp groups is true, then return true.
+if urlPattern.[[pathname component]].[[has regexp groups]] is true then return true
+  If _urlPattern_'s pathname component has regexp groups is true, then return true.
+if urlPattern.[[search component]].[[has regexp groups]] is true then return true
+  If _urlPattern_'s search component has regexp groups is true, then return true.
+if urlPattern.[[hash component]].[[has regexp groups]] is true then return true
+  If _urlPattern_'s hash component has regexp groups is true, then return true.
+let groups = MapOf()
+  Let _groups_ be a `record<`USVString`, (`USVString` or `undefined`)>`.
+let specialSchemeList = TheSpecialSchemes()
+  Let _specialSchemeList_ be a list populated with all of the special schemes.
+let inputCodePoints = StringToCodePoints(input)
+  Let _inputCodePoints_ be _input_ interpreted as a list of code points.
+while parser.[[token index]] < SizeOf(parser.[[token list]])
+  While _parser_'s token index is less than _parser_'s token list size:
+else if IsAPathnameStart(parser) is true or IsASearchPrefix(parser) is true or IsAHashPrefix(parser) is true then perform RewindAndSetState(parser, "hostname")
+  Otherwise if any of the following are true: • the result of running is a pathname start given _parser_; • the result of running is a search prefix given _parser_; or • the result of running is a hash prefix given _parser_, then run rewind and set state given _parser_ and *"hostname"*.
+assert not #isReached()
+  Assert: This step is never reached.
+if MapHas(parser.[[result]], "hostname") is true and MapHas(parser.[[result]], "port") is false then set parser.[[result]]["port"] = ""
+  If _parser_'s result contains *"hostname"* and not *"port"*, then set _parser_'s result[*"port"*] to the empty string.
+if parser.[[state]] is not one of ("init", "authority", "done") then set parser.[[result]][parser.[[state]]] = MakeAComponentString(parser)
+  If _parser_'s state is not *"init"*, not *"authority"*, and not *"done"*, then set _parser_'s result[_parser_'s state] to the result of running make a component string given _parser_.
+if parser.[[state]] is one of ("protocol", "authority", "username", "password") and newState is one of ("port", "pathname", "search", "hash") and MapHas(parser.[[result]], "hostname") is false then set parser.[[result]]["hostname"] = ""
+  If _parser_'s state is *"protocol"*, *"authority"*, *"username"*, or *"password"*; _newState_ is *"port"*, *"pathname"*, *"search"*, or *"hash"*; and _parser_'s result[*"hostname"*] does not exist, then set _parser_'s result[*"hostname"*] to the empty string.
+if parser.[[state]] is one of ("protocol", "authority", "username", "password", "hostname", "port") and newState is one of ("search", "hash") and MapHas(parser.[[result]], "pathname") is false then
+  If _parser_'s state is *"protocol"*, *"authority"*, *"username"*, *"password"*, *"hostname"*, or *"port"*; _newState_ is *"search"* or *"hash"*; and _parser_'s result[*"pathname"*] does not exist, then:
+if parser.[[state]] is one of ("protocol", "authority", "username", "password", "hostname", "port", "pathname") and newState is "hash" and MapHas(parser.[[result]], "search") is false then set parser.[[result]]["search"] = ""
+  If _parser_'s state is *"protocol"*, *"authority"*, *"username"*, *"password"*, *"hostname"*, *"port"*, or *"pathname"*; _newState_ is *"hash"*; and _parser_'s result[*"search"*] does not exist, then set _parser_'s result[*"search"*] to the empty string.
+if IsANonSpecialPatternChar(parser, parser.[[token index]], "?") is true then return true
+  If result of running is a non-special pattern char given _parser_, _parser_'s token index and *"?"* is true, then return true.
+if previousToken.[[type]] is one of ("name", "regexp", "close", "asterisk") then return false
+  If any of the following are true, then return false: • _previousToken_'s type is *"name"*. • _previousToken_'s type is *"regexp"*. • _previousToken_'s type is *"close"*. • _previousToken_'s type is *"asterisk"*.
+let protocolComponent = ? CompileAComponent(protocolString, algorithm "CanonicalizeAProtocol", TheDefaultOptions())
+  Let _protocolComponent_ be the result of compiling a component given _protocolString_, canonicalize a protocol, and default options.
+if namePosition = nameStart then let firstCodePoint = true else let firstCodePoint = false
+  Let _firstCodePoint_ be true if _namePosition_ equals _nameStart_ and false otherwise.
+if validCodePoint is false then break
+  If _validCodePoint_ is false break.
+if error is true then continue
+  If _error_ is true continue.
+set tokenizer.[[code point]] = CodePointWithIndex(tokenizer.[[input]], tokenizer.[[next index]])
+  Set _tokenizer_'s code point to the Unicode code point in _tokenizer_'s input at the position indicated by _tokenizer_'s next index.
+set token.[[value]] = CodePointSubstring(tokenizer.[[input]], valuePosition, valueLength)
+  Set _token_'s value to the code point substring from _valuePosition_ with length _valueLength_ within _tokenizer_'s input.
+#append(token, tokenizer.[[token list]])
+  Append _token_ to the back of _tokenizer_'s token list.
+if first is true then return IsIdentifierStart(codePoint)
+  If _first_ is true return the result of checking if _codePoint_ is contained in the IdentifierStart set of code points.
+else return IsIdentifierPart(codePoint)
+  Otherwise return the result of checking if _codePoint_ is contained in the IdentifierPart set of code points.
+if prefix is not "" and prefix is not options.[[prefix code point]] then
+  If _prefix_ is not the empty string and not _options_'s prefix code point:
+assert parser.[[index]] < SizeOf(parser.[[token list]])
+  Assert: _parser_'s index is less than _parser_'s token list size.
+if nextToken.[[type]] is not type then return null
+  If _nextToken_'s type is not _type_ return null.
+let encodedValue = ? TheEncodedText(parser.[[encoding callback]], parser.[[pending fixed value]])
+  Let _encodedValue_ be the result of running _parser_'s encoding callback given _parser_'s pending fixed value.
+else if modifierToken is not null and modifierToken.[[value]] is "*" then set modifier = "zero-or-more"
+  Otherwise if _modifierToken_'s value is *"*"* then set _modifier_ to *"zero-or-more"*.
+else if modifierToken is not null and modifierToken.[[value]] is "+" then set modifier = "one-or-more"
+  Otherwise if _modifierToken_'s value is *"+"* then set _modifier_ to *"one-or-more"*.
+if nameToken is null and regexpOrWildcardToken is null and modifier is "none" then
+  If _nameToken_ is null and _regexpOrWildcardToken_ is null and _modifier_ is *"none"*:
+let encodedValue = ? TheEncodedText(parser.[[encoding callback]], prefix)
+  Let _encodedValue_ be the result of running _parser_'s encoding callback given _prefix_.
+else if regexpOrWildcardToken.[[type]] is "asterisk" then set regexpValue = TheFullWildcardRegexpValue()
+  Otherwise if _regexpOrWildcardToken_'s type is *"asterisk"*, then set _regexpValue_ to the full wildcard regexp value.
+else if regexpValue is TheFullWildcardRegexpValue() then
+  Otherwise if _regexpValue_ is the full wildcard regexp value:
+let encodedPrefix = ? TheEncodedText(parser.[[encoding callback]], prefix)
+  Let _encodedPrefix_ be the result of running _parser_'s encoding callback given _prefix_.
+let encodedSuffix = ? TheEncodedText(parser.[[encoding callback]], suffix)
+  Let _encodedSuffix_ be the result of running _parser_'s encoding callback given _suffix_.
+else if part.[[type]] is "full-wildcard" then set regexpValue = TheFullWildcardRegexpValue()
+  Otherwise if _part_'s type is *"full-wildcard"*, then set _regexpValue_ to full wildcard regexp value.
+if IsOneOfTheCodePoints(c, ".+*?^${}()[]|/\\") is true then set result = Appended(result, "\\")
+  If _c_ is one of: • U+002E (`.`); • U+002B (`+`); • U+002A (`*`); • U+003F (`?`); • U+005E (`^`); • U+0024 (`$`); • U+007B (`{`); • U+007D (`}`); • U+0028 (`(`); • U+0029 (`)`); • U+005B (`[`); • U+005D (`]`); • U+007C (`|`); • U+002F (`/`); or • U+005C (`\`), then append *"\"* to the end of _result_.
+let indexList = IndicesOf(partList)
+  Let _indexList_ be the result of getting the indices for _partList_.
+if part.[[suffix]] is not "" or part.[[prefix]] is not "" and part.[[prefix]] is not options.[[prefix code point]] then let needsGrouping = true else let needsGrouping = false
+  Let _needsGrouping_ be true if at least one of the following are true, otherwise let it be false: • _part_'s suffix is not the empty string. • _part_'s prefix is not the empty string and is not _options_'s prefix code point.
+if needsGrouping is false and customName is true and part.[[type]] is "segment-wildcard" and part.[[modifier]] is "none" and nextPart is not null and nextPart.[[prefix]] is "" and nextPart.[[suffix]] is "" then
+  If all of the following are true: • _needsGrouping_ is false; and • _customName_ is true; and • _part_'s type is *"segment-wildcard"*; and • _part_'s modifier is *"none"*; and • _nextPart_ is not null; and • _nextPart_'s prefix is the empty string; and • _nextPart_'s suffix is the empty string then: {by name}
+if IsAValidNameCodePoint(CodePointWithIndex(nextPart.[[value]], 0), false) is true then set needsGrouping = true
+  Set _needsGrouping_ to true if the result of running is a valid name code point given _nextPart_'s value's first code point and the boolean false is true.
+if needsGrouping is false and part.[[prefix]] is "" and previousPart is not null and previousPart.[[type]] is "fixed-text" and TheLastCodePointIs(previousPart.[[value]], options.[[prefix code point]]) is true then set needsGrouping = true
+  If all of the following are true: • _needsGrouping_ is false; and • _part_'s prefix is the empty string; and • _previousPart_ is not null; and • _previousPart_'s type is *"fixed-text"*; and • _previousPart_'s value's last code point is _options_'s prefix code point. then set _needsGrouping_ to true.
+if customName is false and (previousPart is null or previousPart.[[type]] is "fixed-text" or previousPart.[[modifier]] is not "none" or needsGrouping is true or part.[[prefix]] is not "") then set result = Appended(result, "*")
+  If _customName_ is false and one of the following is true: • _previousPart_ is null; or • _previousPart_'s type is *"fixed-text"*; or • _previousPart_'s modifier is not *"none"*; or • _needsGrouping_ is true; or • _part_'s prefix is not the empty string then append *"*"* to the end of _result_. {by name}
+set result = Appended(result, TheFullWildcardRegexpValue())
+  Append full wildcard regexp value to the end of _result_.
+if part.[[type]] is "segment-wildcard" and customName is true and part.[[suffix]] is not "" and IsAValidNameCodePoint(CodePointWithIndex(part.[[suffix]], 0), false) is true then set result = Appended(result, <U+005C (`\`)>)
+  If all of the following are true: • _part_'s type is *"segment-wildcard"*; and • _customName_ is true; and • _part_'s suffix is not the empty string; and • The result of running is a valid name code point given _part_'s suffix's first code point and the boolean false is true. then append U+005C (`\`) to the end of _result_.
+if IsOneOfTheCodePoints(c, "+*?:{}()\\") is true then set result = Appended(result, <U+005C (`\`)>)
+  If _c_ is one of: • U+002B (`+`); • U+002A (`*`); • U+003F (`?`); • U+003A (`:`); • U+007B (`{`); • U+007D (`}`); • U+0028 (`(`); • U+0029 (`)`); or • U+005C (`\`), then append U+005C (`\`) to the end of _result_.
+if dummyURL.[[host]] is null then return "" else return HostSerializer(dummyURL.[[host]])
+  Return _dummyURL_'s host, serialized, or empty string if it is null.
+for each codePoint in StringToCodePoints(value)
+  For each _codePoint_ in _value_ interpreted as a list of code points:
+if dummyURL.[[port]] is null then return "" else return SerializeAnInteger(dummyURL.[[port]])
+  Return _dummyURL_'s port, serialized, or empty string if it is null.
+if CodePointWithIndex(value, 0) is <U+002F (`/`)> then let leadingSlash = true else let leadingSlash = false
+  Let _leadingSlash_ be true if the first code point in _value_ is U+002F (`/`) and otherwise false.
+if leadingSlash is false then let modifiedValue = "/-" else let modifiedValue = ""
+  Let _modifiedValue_ be *"/-"* if _leadingSlash_ is false and otherwise the empty string.
+if leadingSlash is false then set result = CodePointSubstringToTheEnd(result, 2)
+  If _leadingSlash_ is false, then set _result_ to the code point substring from 2 to the end of the string within _result_.
+let result = MapOf()
+  Let _result_ be the result of creating a new `URLPatternInit`.
+if type is not "pattern" and HasNoneOfTheKeys(init, « "protocol", "hostname", "port", "username" ») is true then set result["username"] = ProcessABaseURLString(baseURL.[[username]], type)
+  If _type_ is not *"pattern"* and _init_ contains none of *"protocol"*, *"hostname"*, *"port"* and *"username"*, then set _result_[*"username"*] to the result of processing a base URL string given _baseURL_'s username and _type_.
+if type is not "pattern" and HasNoneOfTheKeys(init, « "protocol", "hostname", "port", "username", "password" ») is true then set result["password"] = ProcessABaseURLString(baseURL.[[password]], type)
+  If _type_ is not *"pattern"* and _init_ contains none of *"protocol"*, *"hostname"*, *"port"*, *"username"* and *"password"*, then set _result_[*"password"*] to the result of processing a base URL string given _baseURL_'s password and _type_.
+if HasNoneOfTheKeys(init, « "protocol", "hostname" ») is true then
+  If _init_ contains neither *"protocol"* nor *"hostname"*, then:
+if baseURL.[[host]] is not null then set baseHost = HostSerializer(baseURL.[[host]])
+  If _baseURL_'s host is not null, then set _baseHost_ to its serialization.
+if HasNoneOfTheKeys(init, « "protocol", "hostname", "port" ») is true then
+  If _init_ contains none of *"protocol"*, *"hostname"*, and *"port"*, then:
+if HasNoneOfTheKeys(init, « "protocol", "hostname", "port", "pathname" ») is true then set result["pathname"] = ProcessABaseURLString(URLPathSerializer(baseURL), type)
+  If _init_ contains none of *"protocol"*, *"hostname"*, *"port"*, and *"pathname"*, then set _result_[*"pathname"*] to the result of processing a base URL string given the result of URL path serializing _baseURL_ and _type_.
+if HasNoneOfTheKeys(init, « "protocol", "hostname", "port", "pathname", "search" ») is true then
+  If _init_ contains none of *"protocol"*, *"hostname"*, *"port"*, *"pathname"*, and *"search"*, then:
+if HasNoneOfTheKeys(init, « "protocol", "hostname", "port", "pathname", "search", "hash" ») is true then
+  If _init_ contains none of *"protocol"*, *"hostname"*, *"port"*, *"pathname"*, *"search"*, and *"hash"*, then:
+if MapHas(result, "protocol") is true then let resultProtocolString = result["protocol"] else let resultProtocolString = ""
+  Let _resultProtocolString_ be _result_[*"protocol"*] if it exists; otherwise the empty string.
+if baseURL is not null and HasAnOpaquePath(baseURL) is false and IsAnAbsolutePathname(result["pathname"], type) is false then
+  If the following are all true: • _baseURL_ is not null; • _baseURL_ does not have an opaque path; and • the result of running is an absolute pathname given _result_[*"pathname"*] and _type_ is false, then:
+let slashIndex = TheLastIndexOf(baseURLPath, <U+002F (`/`)>)
+  Let _slashIndex_ be the index of the last U+002F (`/`) code point found in _baseURLPath_, interpreted as a sequence of code points, or null if there are no instances of the code point.
+if type is not "pattern" then return input
+  If _type_ is not *"pattern"* return _input_.
+let strippedValue = WithoutOneAtTheEnd(value, <U+003A (`:`)>)
+  Let _strippedValue_ be the given _value_ with a single trailing U+003A (`:`) removed, if any.
+if IsASpecialScheme(protocolValue) is true or protocolValue is "" then return ? CanonicalizeAPathname(pathnameValue)
+  If _protocolValue_ is a special scheme or the empty string, then return the result of running canonicalize a pathname given _pathnameValue_.
+let strippedValue = WithoutOneInFront(value, <U+003F (`?`)>)
+  Let _strippedValue_ be the given _value_ with a single leading U+003F (`?`) removed, if any.
+let strippedValue = WithoutOneInFront(value, <U+0023 (`#`)>)
+  Let _strippedValue_ be the given _value_ with a single leading U+0023 (`#`) removed, if any.
+if input is an Object with slot [[URLPattern]] then
+  If the specific type of _input_ is `URLPattern`:
+let pattern = NewObject(TheInterface("URLPattern"), realm)
+  Let _pattern_ be a new `URLPattern` with _realm_.
+else if input is a Map then
+  Otherwise, if the specific type of _input_ is `URLPatternInit`:
+assert input is a String
+  Assert: The specific type of _input_ is `USVString`.
+let init = MapOf(« "baseURL", serializedBaseURL »)
+  Let _init_ be «[ *"baseURL"* → _serializedBaseURL_ ]», representing a dictionary of type `URLPatternInit`.
+if IsAMemberOfURLPatternInit(key) is false or value is not a String then return null
+  If _key_ is not the identifier of a dictionary member of `URLPatternInit` or one of its inherited dictionaries, _value_ is not a string, or the member's type is not declared to be `USVString`, then return null.
+let protocolExecResult = ! RegExpBuiltinExec(urlPattern.[[protocol component]].[[regular expression]], protocol)
+  Let _protocolExecResult_ be RegExpBuiltinExec(_urlPattern_'s protocol component's regular expression, _protocol_).
+let usernameExecResult = ! RegExpBuiltinExec(urlPattern.[[username component]].[[regular expression]], username)
+  Let _usernameExecResult_ be RegExpBuiltinExec(_urlPattern_'s username component's regular expression, _username_).
+let passwordExecResult = ! RegExpBuiltinExec(urlPattern.[[password component]].[[regular expression]], password)
+  Let _passwordExecResult_ be RegExpBuiltinExec(_urlPattern_'s password component's regular expression, _password_).
+let hostnameExecResult = ! RegExpBuiltinExec(urlPattern.[[hostname component]].[[regular expression]], hostname)
+  Let _hostnameExecResult_ be RegExpBuiltinExec(_urlPattern_'s hostname component's regular expression, _hostname_).
+let portExecResult = ! RegExpBuiltinExec(urlPattern.[[port component]].[[regular expression]], port)
+  Let _portExecResult_ be RegExpBuiltinExec(_urlPattern_'s port component's regular expression, _port_).
+let pathnameExecResult = ! RegExpBuiltinExec(urlPattern.[[pathname component]].[[regular expression]], pathname)
+  Let _pathnameExecResult_ be RegExpBuiltinExec(_urlPattern_'s pathname component's regular expression, _pathname_).
+let searchExecResult = ! RegExpBuiltinExec(urlPattern.[[search component]].[[regular expression]], search)
+  Let _searchExecResult_ be RegExpBuiltinExec(_urlPattern_'s search component's regular expression, _search_).
+let hashExecResult = ! RegExpBuiltinExec(urlPattern.[[hash component]].[[regular expression]], hash)
+  Let _hashExecResult_ be RegExpBuiltinExec(_urlPattern_'s hash component's regular expression, _hash_).
+let testResult = ! RegExpBuiltinExec(protocolComponent.[[regular expression]], scheme)
+  Let _testResult_ be RegExpBuiltinExec(_protocolComponent_'s regular expression, _scheme_).
+let value = ! Get(execResult, ! ToString(#toNumber(index)))
+  Let _value_ be Get(_execResult_, ToString(_index_)).
+let regularExpression = ? RegExpCreate(regularExpressionString, flags)
+  Let _regularExpression_ be RegExpCreate(_regularExpressionString_, _flags_).
+let parseResult = BasicURLParser(ConcatenationOf(« value, "://dummy.invalid/" »))
+  Let _parseResult_ be the result of running the basic URL parser given _value_ followed by *"://dummy.invalid/"*. {by name}
+
+# A string that the text indexes as if it was a list of code points.
+if CodePointWithIndex(input, 0) is <U+002F (`/`)> then return true
+  If _input_[0] is U+002F (`/`), then return true.
+if CodePointWithIndex(input, 0) is <U+005C (`\`)> and CodePointWithIndex(input, 1) is <U+002F (`/`)> then return true
+  If _input_[0] is U+005C (`\`) and _input_[1] is U+002F (`/`), then return true.
+if CodePointWithIndex(input, 0) is <U+007B (`{`)> and CodePointWithIndex(input, 1) is <U+002F (`/`)> then return true
+  If _input_[0] is U+007B (`{`) and _input_[1] is U+002F (`/`), then return true.
+let c = CodePointWithIndex(input, index)
+  Let _c_ be _input_[_index_].
+if IsAnASCIIDigit(CodePointWithIndex(part.[[name]], 0)) is false then let customName = true else let customName = false
+  Let _customName_ be true if _part_'s name[0] is not an ASCII digit; otherwise false.
+if IsAnASCIIDigit(CodePointWithIndex(nextPart.[[name]], 0)) is true then set needsGrouping = true
+  Set _needsGrouping_ to true if _nextPart_'s name[0] is an ASCII digit.
+set result = Appended(result, AsciiLowercase(ConcatenationOf(« codePoint »)))
+  Append the result of running ASCII lowercase given _codePoint_ to the end of _result_.
+
+[kind]
+String
+  a well formed pattern string {pattern-string}
+Object
+  a `RegExp` {regexp}
