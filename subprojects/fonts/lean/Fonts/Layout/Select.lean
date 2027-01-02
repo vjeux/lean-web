@@ -44,9 +44,10 @@ def script? (c : Choices) (tags : List Tag) : Read (Option Script) := do
   let some r ← c.record? tags | return none
   r.scriptOffset.get?
 
-/-- The features of a text: those of its language if the script has it, also with `DFLT` (`chapter2#scriptlist-table/20`), and otherwise those
-that the script has for all languages (`chapter2#script-table`). Those of a language stand for all of its features: nothing of the others
-counts beside them (`chapter2#example-3-featurelist-table-and-feature-table/13`). -/
+/-- The features of a text, by its script and its language (`script-standard#appendix-writing-system-tags/1`, `script-thaana#appendix-a-writing-system-tags/1`, `script-lao#appendix-a-writing-system-tags/1`): those of the
+language if the script has it, also with `DFLT` (`chapter2#scriptlist-table/20`), and otherwise those that the script has for all languages (`chapter2#script-table`, `script-standard#appendix-writing-system-tags/7`,
+`script-thaana#appendix-a-writing-system-tags/6`, `script-lao#appendix-a-writing-system-tags/6`). Those of a language stand for all of its features: nothing of the others counts beside them
+(`chapter2#example-3-featurelist-table-and-feature-table/13`). -/
 def language (c : Choices) (scripts languages : List Tag) : Read Language := do
   let some s ← c.script? scripts | return {}
   let records := (← s.langSysRecords.toArray).toList

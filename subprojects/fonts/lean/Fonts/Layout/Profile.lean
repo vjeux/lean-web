@@ -75,7 +75,7 @@ structure Profile where
   fixed : List (String × String) := []
   /-- By a script in small letters: how its letters get their forms. -/
   joining : String → Fonts.Script.JoiningRules := fun _ => {}
-  /-- Whether every Sara Am is taken apart: in Lao not only one behind a tone mark (`script-lao#analyze-characters`), and also in a font that has no glyphs for its parts. -/
+  /-- Whether a Sara Am of Thai is taken apart also in a font that has no glyphs for its parts. -/
   splitsAllAm : Bool := false
   /-- Whether `rvrn` processes lookups of every type. The page has single substitutions alone (`features_pt#tag-rvrn`). -/
   firstWithAllTypes : Bool := false
@@ -113,7 +113,7 @@ structure Profile where
   hasVerticalForms : Bool := false
   /-- Whether a subscript Ro of Khmer goes before the base only as the first one and behind one other subscript at most. -/
   hasOneRo : Bool := false
-  /-- Marks above a letter of Thai and Lao that the ring of Sara Am goes below, besides the tone marks that the pages name. -/
+  /-- Marks above a letter of Thai that the ring of Sara Am goes below, besides the tone marks that the page names. -/
   amPasses : CodeRanges := []
   /-- Whether of the parts of a syllable of Khmer that stand before the base the later ones go first. The page has the vowel sign before a subscript Ro, whatever their order is. -/
   isLastKhmerFirst : Bool := false

@@ -71,7 +71,7 @@ def apply (s : Substitutions) (features : List String) (text : String → Nat) (
       | none => ((values x).map (·.2)).foldl max 0
     substituteAll s.definitions s.steps value lookup b (.ofAll ((own.filter (·.all fun tag => !s.isOff tag)).map fun | none => required?.getD {} | some tag => manner tag))
 
-/-- The features that come before all others, of which only single substitutions are processed, and "any other lookup types are ignored" (`features_pt#tag-rvrn`, `features_pt#tag-rvrn/24`). An engine can
+/-- The features that come before all others, of which only single substitutions are processed, and "any other lookup types are ignored" (`features_pt#tag-rvrn/30`). An engine can
 process all (`Layout.Profile.firstWithAllTypes`). -/
 def applyFirst (s : Substitutions) (features : List String) (text : String → Nat) (hasAllTypes : Bool) (b : Buffer) : Read Buffer :=
   let own := if hasAllTypes then s else { s with steps := s.steps.map fun step => { step with subtables := step.subtables.filter fun | .single _ => true | _ => false } }

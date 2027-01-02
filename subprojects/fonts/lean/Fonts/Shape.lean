@@ -18,7 +18,8 @@ deriving DecidableEq, Inhabited, Repr
 
 namespace Tag
 
-/-- The tag of up to four characters, filled with spaces (`otff#data-types/33`). -/
+/-- The tag of up to four characters, filled with spaces (`otff#data-types/33`). Large and small letters are others, so that `dflt` is not `DFLT` (`script-standard#appendix-writing-system-tags/11`,
+`script-thaana#appendix-a-writing-system-tags/10`, `script-lao#appendix-a-writing-system-tags/10`). -/
 def of (s : String) : Tag :=
   ⟨((s.toList.map Char.toNat ++ [0x20, 0x20, 0x20, 0x20]).take 4).foldl (fun n c => n * 0x100 + c % 0x100) 0⟩
 

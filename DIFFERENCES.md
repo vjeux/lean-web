@@ -4345,6 +4345,50 @@ The reference is the W3C Candidate Recommendation Draft of Nov 16 2026. The corr
 - **Approval**: the rule for the web at the top of this page: "the standards profile does what WPT asserts, and follows the text where WPT is silent". Coordinator's decision that the conformance suite of WebGPU is what counts here, Dec 30 2026.
 - **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`.
 
+## OpenType
+
+The reference is Microsoft's OpenType 1.9.1 with its pages about fonts for single scripts. So far this has the pages about standard scripts, Thaana and Lao, whose sentences that ask something were asked of all three browsers with small fonts, one sentence at a time. Of the 86, all three do 34 as the text says and 40 otherwise, each in the same way; these 40 are in the four entries here. For 8 the browsers differ, and 4 no font can show ([docs/disagreements.md](docs/disagreements.md#opentype-laying-out-text)). Each example was written from the sentence before a program ran on it, and those of all 40 by a lane that had seen no answer.
+
+### The features of a script are applied together (Standard scripts, Thaana, Lao: "Shaping with OTLS", "Features")
+
+- **The reference**: “Each feature is applied, one by one, to the appropriate glyphs in the syllable”, by “as many calls to the OTL Services as there are features”, in “a fixed order”. `ccmp` “is implemented before any other features”, and by its own page is “the first feature processed”.
+- **Here** ([opentype-features-of-a-script-together](docs/spec-issues/opentype-features-of-a-script-together.md)): the lookups of all features go over the text in the order of the font, whatever features they are of, in `GSUB` and in `GPOS`. “OpenType Layout Common Table Formats” allows a client that: these “are all processed in their lookup list order”.
+- **Why**: a font with its lookups in another order than that of the page comes out otherwise in every browser.
+- **All three browsers** do so: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413, on Jan 2 2027 with `cargo xtask differential fonts/sentences`. All three shape with HarfBuzz, and the WebKit is the build for Linux. CoreText, with which Safari shapes on Apple's systems, was not asked.
+- **The sentences**: `script-standard#shaping-with-otls/4-6`, `script-standard#features/2,3,9`, `script-standard#character-composition-and-decomposition/3`; `script-thaana#shape-glyphs-with-otls/4-6`, `script-thaana#features/2,3,6`; `script-lao#shape-glyphs-with-otls/4-6`, `script-lao#features/2,3,6`, `script-lao#character-composition-and-decomposition/3`; and `features_ae#tag-ccmp/6,16`. For nine of them, all six of Thaana and `script-lao#shape-glyphs-with-otls/4-6`, what nobody had seen an answer of is about `GPOS` alone. There WebKit has the marks at other heights, of which these sentences say nothing.
+- **Approval**: vjeux, Jan 1 2027, 23:24 Paris, the words at the top of this page (spec 002 FR1).
+- **Tests**: `features_in_the_order_of_the_font`; 21 of the slice `browsers` of `fonts/sentences`, such as `standard/composition-before-a-ligature` and `standard/standard-ligatures-before-contextual-ones`.
+
+### A feature that a script requires can be turned off (Standard scripts, Thaana, Lao: "Features")
+
+- **The reference**: a feature with a cross under “Required” “will be applied during the shaping process and cannot be suppressed by the application where the text is being rendered”: `dist`, `mark` and `mkmk` in standard scripts, `mark` in Thaana, `ccmp`, `mark` and `mkmk` in Lao.
+- **Here** ([opentype-required-features-can-be-turned-off](docs/spec-issues/opentype-required-features-can-be-turned-off.md)): a page or a font that turns one off has it off. As long as nobody says anything of it, it is on.
+- **Why**: no browser keeps it on, and CSS Fonts 4 (§7.1) has features off “when explicitly overridden by the author”.
+- **All three browsers** do so: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413, on Jan 2 2027 with `cargo xtask differential fonts/sentences`. All three shape with HarfBuzz, and the WebKit is the build for Linux. CoreText, with which Safari shapes on Apple's systems, was not asked.
+- **The sentences**: `script-standard#features/6`, `script-thaana#features/7`, `script-lao#features/7`.
+- **Approval**: vjeux, Jan 1 2027, 23:24 Paris, the words at the top of this page (spec 002 FR1).
+- **Tests**: `features_in_the_order_of_the_font`; `standard/attaching-marks-cannot-be-turned-off`, `standard/distances-cannot-be-turned-off`, `thaana/attaching-marks-cannot-be-turned-off` and `lao/composition-cannot-be-turned-off` of `fonts/sentences`.
+
+### Marks of Thaana and Lao stand on no dotted circle (Thaana, Lao: "Invalid Combining Marks")
+
+- **The reference**: a mark that has no “valid consonant base”, a second fili on a letter of Thaana and a second mark of one class on a letter of Lao are “positioned on a dotted circle”, or on the glyph for missing characters in a font without one.
+- **Here** ([opentype-circles-of-thaana-and-lao](docs/spec-issues/opentype-circles-of-thaana-and-lao.md)): every mark stays where it is, and nothing checks which marks can stand together.
+- **Why**: no browser draws the circle.
+- **All three browsers** do so: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413, on Jan 2 2027 with `cargo xtask differential fonts/sentences`. All three shape with HarfBuzz, and the WebKit is the build for Linux. CoreText, with which Safari shapes on Apple's systems, was not asked.
+- **The sentences**: `script-thaana#shaping-engine/7`, `script-thaana#analyze-characters/2`, `script-thaana#invalid-combining-marks/1,2,4,7,12`; `script-lao#shaping-engine/7`, `script-lao#analyze-characters/2`, `script-lao#invalid-combining-marks/1,2,4,9,13,14,17`. Three more only say where the circle is: `script-thaana#invalid-combining-marks/10,11` and `script-lao#invalid-combining-marks/12`.
+- **Approval**: vjeux, Jan 1 2027, 23:24 Paris, the words at the top of this page (spec 002 FR1).
+- **Tests**: `marks_without_a_circle`; `thaana/a-mark-alone`, `thaana/three-filis`, `lao/two-marks-of-below1` and `lao/a-mark-alone-without-a-circle-in-the-font` of `fonts/sentences`.
+
+### Every Sara Am of Lao is taken apart (Lao: "Analyze Characters")
+
+- **The reference**: on a letter without a mark above it, “the 'ccmp' feature will be used to decompose the AM into the NIGGAHITA and AA glyphs”. Only behind a tone mark the engine itself takes it apart. The table of classes says of AM without any condition that it “is decomposed”.
+- **Here** ([opentype-sara-am-of-lao](docs/spec-issues/opentype-sara-am-of-lao.md)): every U+0EB3 is U+0ECD and U+0EB2 before the font is asked for anything, also in a font without glyphs for these, and U+0ECD goes below all marks above that stand in front of it.
+- **Why**: no browser leaves it whole. A rule of a font for the whole character counts nowhere.
+- **All three browsers** do so: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413, on Jan 2 2027 with `cargo xtask differential fonts/sentences`. All three shape with HarfBuzz, and the WebKit is the build for Linux. CoreText, with which Safari shapes on Apple's systems, was not asked.
+- **The sentences**: `script-lao#analyze-characters/5`; what this does to marks beside AM is in the entry above.
+- **Approval**: vjeux, Jan 1 2027, 23:24 Paris, the words at the top of this page (spec 002 FR1).
+- **Tests**: `sara_am_of_lao`; `lao/am-is-left-to-ccmp`, `lao/am-without-a-rule` and `lao/sara-am-on-a-letter-without-glyphs-for-its-parts` of `fonts/sentences`.
+
 ## Rust
 
 The reference is the Rust Reference as the release 1.101.0 has it, beside the FLS of Dec 18 2026 (spec 073 DEC-2). Rust has one compiler, and the pinned one, `rustc` 1.101.0, was asked for every program that stands here. The pages in the brackets have all of them.

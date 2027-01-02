@@ -77,7 +77,8 @@ def Setting.correction (s : Setting) (ppem? : Option Nat) (l : Link DeviceTable)
     | none => return 0
 
 /-- What a value record adds to where a glyph is. Every field can be missing, by the flags that say which ones are there
-(`gpos#value-record/5,10`), and an advance counts only along its own axis. -/
+(`gpos#value-record/5,10`), and an advance counts only along its own axis. So `kern` moves a glyph without the pen, across the line, too, and changes the advance by other numbers for single sizes
+(`script-standard#kerning/4`, `script-thaana#kerning/4`, `script-lao#kerning/4`). -/
 def Setting.adjust (s : Setting) (p : Spot) (r : ValueRecord) : Read Spot := do
   let of (value : Option Int) (device : Option (Link DeviceTable)) (ppem? : Option Nat) : Read Rat := do
     return ((value.getD 0 : Int) : Rat) + (← (device.mapM (s.correction ppem?))).getD 0
@@ -169,7 +170,8 @@ where
       | none => false
       | some j => j = child || hangs left j
 
-/-- A mark at the anchor of another glyph. Its own advance and what the other one has do not change. What is between the two pens is taken
+/-- A mark at the anchor of another glyph: of a letter or a ligature (`script-standard#mark-to-base-positioning/2`, `script-thaana#mark-to-base-positioning/2`, `script-lao#mark-to-base-positioning/2`), or of another mark
+(`script-standard#mark-to-mark-positioning/2`, `script-lao#mark-to-mark-positioning/2`). Its own advance and what the other one has do not change. What is between the two pens is taken
 away at the end (`Page.settle`). -/
 def attach (s : Setting) (p : Page) (k other : Nat) (mark base : Anchor) : Read Page := do
   let (some x, some y) := (p.items[k]?, p.items[other]?) | return p

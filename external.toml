@@ -1676,7 +1676,7 @@ license = "MIT"
 title = "Chromium: Chrome for Testing, its full browser for what a page sees and its headless shell for frames (spec 004 FR19)"
 used-by = [
   "differential chromium", "differential raster/chromium", "differential compression/chromium", "differential net/chromium", "differential shaders/chromium", "differential shaders/firefox",
-  "differential shaders/blocks", "differential webgpu",
+  "differential shaders/blocks", "differential webgpu", "differential fonts/sentences",
 ]
 
 [chromium.latest]
@@ -1868,7 +1868,7 @@ license = "Sun's notice for fdlibm, which permits using, copying, changing and d
 
 [firefox]
 title = "Firefox"
-used-by = ["differential firefox", "differential pdf/jbig2", "differential pdf/jpx", "differential compression/firefox", "differential net/firefox", "differential shaders/firefox", "differential shaders/blocks", "differential webgpu"]
+used-by = ["differential firefox", "differential pdf/jbig2", "differential pdf/jpx", "differential compression/firefox", "differential net/firefox", "differential shaders/firefox", "differential shaders/blocks", "differential webgpu", "differential fonts/sentences"]
 latest = { page = "https://product-details.mozilla.org/1.0/firefox_versions.json", pattern = '"LATEST_FIREFOX_VERSION": "{version}"' }
 
 [firefox.versions."162.0.2"]
@@ -1880,7 +1880,7 @@ license = "MPL-2.0"
 # 2413 is WebKit 27.2, the one of Playwright 1.66.1, by the list of that release; the program calls itself "WPE WebKit 2.55.1" (`MiniBrowser --version`).
 [webkit]
 title = "WebKit: Playwright's build for Linux"
-used-by = ["differential webkit", "differential compression/webkit", "differential net/webkit"]
+used-by = ["differential webkit", "differential compression/webkit", "differential net/webkit", "differential fonts/sentences"]
 
 [webkit.latest]
 page = "https://cdn.jsdelivr.net/npm/playwright-core@latest/browsers.json"
@@ -10337,7 +10337,7 @@ source-sans-variable = "https://github.com/adobe-fonts/source-sans/releases/down
 
 [harfbuzz]
 title = "HarfBuzz, the shaping engine of browsers: its sources, and its tests with their fonts"
-used-by = ["conformance fonts/shaping", "conformance fonts/tables", "differential fonts/colors", "differential fonts/mathematics", "differential fonts/outlines", "differential fonts/rows", "differential fonts/texts", "readmes fonts"]
+used-by = ["conformance fonts/shaping", "conformance fonts/tables", "differential fonts/colors", "differential fonts/mathematics", "differential fonts/outlines", "differential fonts/rows", "differential fonts/sentences", "differential fonts/texts", "readmes fonts"]
 latest = { tags = "https://github.com/harfbuzz/harfbuzz", pattern = "refs/tags/{version}\n" }
 
 [harfbuzz.versions."15.2.0"]
@@ -10793,7 +10793,7 @@ zerofrom-derive = "https://static.crates.io/crates/zerofrom-derive/zerofrom-deri
 
 [freetype]
 title = "FreeType, the font engine of Firefox and WebKit on Linux: compiled, and compared with"
-used-by = ["differential fonts/bitmaps", "differential fonts/hinting", "differential fonts/outlines", "differential fonts/rows"]
+used-by = ["differential fonts/bitmaps", "differential fonts/hinting", "differential fonts/outlines", "differential fonts/rows", "differential fonts/sentences"]
 latest = { tags = "https://github.com/freetype/freetype", pattern = "refs/tags/VER-{version}\n" }
 
 [freetype.versions."2-15-0"]

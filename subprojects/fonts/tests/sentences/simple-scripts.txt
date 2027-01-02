@@ -1,11 +1,17 @@
 # Examples for sentences of OpenType's pages about standard scripts, Thaana and Lao that ask something of who lays out a text (spec 064 FR6).
 #
-# What an example gives was worked out by hand from the sentence. Those above the line `asked before` were in the history before any program ran on them (spec 006 DEC-27).
+# What an example gives was worked out by hand from the sentence. Those above the line `asked before` were in the history before any program ran on them (spec 006 DEC-27), and a sentence counts by these alone.
+#
+# The browsers see no font of the machine: `crates/browsers` starts each with one font for the whole system, which has a space and nothing else. Until Jan 2 2027, 08:45 Paris, they had the machine's, and three runs had a glyph from there:
+# Firefox drew the mark of `a-mark-alone` on the page about Lao from one, and Chromium the last letter of the two examples `…-without-glyphs-for-its-parts`.
 #
 #   for      the sentences that it is about, for each page; it is run with the characters of each of these pages. One of another page has its whole address
+#   open     a page, and what it says nothing of: such an example holds no sentence, and gives what we do (`docs/open-points.md`)
 #   glyphs   each glyph with its character, `-` for none, and its width; `mark` behind it says so in GDEF. Each draws a square from (0, 0) to (50, 50); an em has 1000 units
 #   rule     the table, the script with its language behind a `/`, the feature, and what is done. The lookups stand in the font in this order
 #   text     its characters, and what else is asked: `lang`, `size` in pixels (1000 where nothing is said), a feature with its value
+#   without-heights  a sentence, and why what is seen of it counts without the heights
+#   not-for  a sentence and an example that is listed for it, and why it can't hold it
 #   gives    `width` is how far the pen goes, and `box` the left, lower, right and upper edge of all that is drawn, in pixels
 #
 # Of `adjust` and `pair` the three numbers are the placement across and up, and what the advance changes by. `attach` puts the point of a mark on a point of another glyph, `parts` has a point for each
@@ -210,7 +216,7 @@ rule GPOS own mkmk attach-mark n 0 0 m 0 100
 text x m n
 gives width 500 box 0 0 350 550
 
-# What follows came on Jan 2 2027, 06:55 Paris, when the browsers had been seen to do otherwise than the three pages in some places, to tell more closely what they do there.
+# What follows came on Jan 2 2027, 06:51 Paris, when the browsers had been seen to do otherwise than the three pages in some places, to tell more closely what they do there.
 
 example ccmp-behind-a-feature-that-somebody-asks-for
 for standard character-composition-and-decomposition/3
@@ -295,12 +301,14 @@ glyphs 0E81:500 0EB3:400 0ECD:0 0EB2:300 25CC:70
 text 0EB3
 gives width 470
 
-# The font has neither the ring nor the letter behind it, each of which is the glyph for missing characters then, 1000 wide.
+# The font has neither the ring nor the letter behind it. How wide the ring is then, the page doesn't say: as wide as the glyph for missing characters, 1000, which makes 2500, or nothing, as every other mark
+# (`script-use#positional-feature-application-gpos/15`, which is about other scripts), which makes 1500. This stood here for `analyze-characters/7` and `invalid-combining-marks/16` and gave 2500, before all three browsers gave 1500. It asks
+# two things at once, so that it can hold neither sentence.
 example sara-am-behind-a-tone-mark-without-glyphs-for-its-parts
-for lao analyze-characters/7 invalid-combining-marks/16
+open lao how wide a mark is that the font has no glyph for
 glyphs 0E81:500 0EB3:400 0EC8:0
 text 0E81 0EC8 0EB3
-gives width 2500
+gives width 1500
 
 example sara-am-on-a-letter-without-glyphs-for-its-parts
 for lao analyze-characters/5
@@ -310,6 +318,33 @@ gives width 900
 
 # No example: `script-standard#shaping-with-otls/9` lets a client choose more features, and says nothing of what comes then. That kerning can also go "in vertical direction" (`kerning/4`) has none
 # either: the page of the feature says that it "is not intended for use in vertical text layout" (`features_ko#tag-kern/7`).
+
+# The examples of `three-pages.txt` are by somebody who had not seen what any program does with them. They stood in the history at 07:18 Paris on Jan 2 2027 and ran for the first time at 07:19. Five of their 59 runs were asked
+# again at 07:23, for the program had drawn the text without the features that an example turns off: `attaching-marks-cannot-be-turned-off` for the three pages, and `attaching-marks-to-marks-cannot-be-turned-off` for standard
+# scripts and Lao.
+#
+# WebKit's build for Linux puts marks at other heights than Chromium and Firefox. So in 15 of these runs the three do not do the same, though the width and the left and the right edge are the same in all three. Nine of the 40
+# sentences have no example by that hand in which all three do wholly the same and otherwise than the text, six of the page about Thaana and three of the one about Lao. None of them says how high a mark stands: what each is about is
+# seen in the width, or in where a mark is across the line. So for these nine, and for no others but the two behind them, what is seen counts without the heights.
+
+without-heights script-thaana#shape-glyphs-with-otls/4 it says that each feature is applied by itself, one after the other, and nothing of a height
+without-heights script-thaana#shape-glyphs-with-otls/5 it says that there is a call for each feature, and nothing of a height
+without-heights script-thaana#shape-glyphs-with-otls/6 it says that the features come in the order that is wanted, and nothing of a height
+without-heights script-thaana#features/2 it says that the order of the features is fixed, and nothing of a height
+without-heights script-thaana#features/3 it says that the features are called in the order of the list, and nothing of a height
+without-heights script-thaana#features/6 it announces the order of the features that stands below it, and says nothing of a height
+without-heights script-lao#shape-glyphs-with-otls/4 it says that each feature is applied by itself, one after the other, and nothing of a height
+without-heights script-lao#shape-glyphs-with-otls/5 it says that there is a call for each feature, and nothing of a height
+without-heights script-lao#shape-glyphs-with-otls/6 it says that the features come in the order that is wanted, and nothing of a height
+
+# Two more by the coordinator's decision, 09:11 Paris, by the words of the sentences and not by the answers; whoever wrote the other nine had seen these and had asked. Chromium and Firefox do as the text in the same run.
+without-heights script-lao#analyze-characters/7 it is about the order in which the characters stand once AM is taken apart, and says nothing of how high a mark stands (the coordinator, Jan 2 2027)
+without-heights script-lao#invalid-combining-marks/16 it is about two glyphs in the place of one, and says nothing of how high a mark stands (the coordinator, Jan 2 2027)
+
+# Two of the examples by the lane of WebAssembly in `three-pages-2.txt` ask for two things at once: whether AM is two glyphs, and whether a dotted circle is under the first of these. So they can't hold the sentence about the two
+# glyphs, as the one further up can't that asks for the width of a mark, too. This was written down before any program had run on them, by somebody who knew from other examples that no browser draws that circle.
+not-for script-lao#invalid-combining-marks/16 am-without-a-letter it asks for a circle under a mark without a letter, too, which is what the first two sentences there say
+not-for script-lao#invalid-combining-marks/16 am-behind-a-vowel-has-its-niggahita-on-a-circle it asks for a circle under the second mark of a class, too, which is what sentences 9, 13 and 14 there say
 
 asked before
 # These had been run in the browsers and with our program on Jan 2 2027, 06:18 to 06:22 Paris, before they stood here, and the fonts of some were changed in between. So they show what is done, and not that the

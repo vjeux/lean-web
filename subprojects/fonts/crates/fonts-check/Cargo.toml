@@ -73,8 +73,21 @@ inputs = ["harfbuzz", "skrifa"]
 seconds = 60
 refuses = "wrong_paints_are_refused"
 
+# What the three browsers do with an example for each sentence of the pages about scripts that asks something, beside what the sentence gives.
+[package.metadata.comparisons.sentences]
+runner = "lean-web-fonts"
+inputs = ["chromium", "firefox", "webkit", "harfbuzz", "freetype"]
+refuses = "an_answer_of_a_browser_is_told_from_another_one"
+
+# The same examples in our program: what all three browsers do, and where they differ what the text says.
+[package.metadata.suites.sentences]
+runner = "lean-web-fonts"
+inputs = []
+reads = ["tests/profiles/opentype-browsers/"]
+
 [dependencies]
 anyhow.workspace = true
+browsers.workspace = true
 conformance.workspace = true
 fonts-pages = { path = "../fonts-pages" }
 processors.workspace = true

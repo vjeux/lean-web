@@ -514,6 +514,7 @@ lean = [
 "fonts/hinting" = "the glyphs of the corpus, of fonts with random programs and of fonts whose programs were changed, at random sizes and places on the axes, in 14 ways to draw of FreeType 2.15.0 and skrifa 0.49.0: each point in 64ths of a pixel"
 "fonts/mathematics" = "the glyphs of fonts with `MATH`, and tables `MATH` that a program writes, in HarfBuzz 15.2.0: each constant, correction, kerning, variant and part"
 "fonts/outlines" = "the glyphs of the corpus at random places on the axes, and outlines of `glyf` with variations that a program writes, in FreeType 2.15.0, skrifa 0.49.0 and HarfBuzz 15.2.0: each point, and the advance"
+"fonts/sentences" = "158 examples, for a page has no more sentences that ask something: a font with one or two rules and a text for each of them, of the pages about standard scripts, Thaana and Lao so far, in Chromium 159, Firefox 162 and WebKit 2413: how far the pen goes, and the edges of what is drawn. The pages of 21 scripts are still to come"
 "fonts/texts" = "random texts with random features, in fonts that a program writes with every type of lookup, in HarfBuzz 15.2.0: glyphs, clusters, places and advances. Of Latin letters so far: the other scripts, languages, places on the axes and the fonts of the corpus are still to come"
 
 [cff]

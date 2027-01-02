@@ -1,0 +1,160 @@
+# What Chromium 159.0.8154.112, Firefox 162.0.2 and build 2413 of WebKit draw for each example of the other files here. `LEAN_WEB_WRITE_SENTENCES=1 cargo xtask differential fonts/sentences` writes this, and nobody else. WebKit's build for
+# Linux has HarfBuzz 15.2.0 and FreeType 2-15-0 from our pinned sources here.
+standard/each-character-has-its-glyph width 1100
+thaana/each-character-has-its-glyph width 1100
+lao/each-character-has-its-glyph width 1100
+standard/substitution-and-then-positioning width 130
+thaana/substitution-and-then-positioning width 130
+lao/substitution-and-then-positioning width 130
+standard/ccmp-is-on width 100
+standard/liga-is-on width 200
+standard/clig-is-on width 200
+standard/the-language-of-the-text width 200
+thaana/the-language-of-the-text width 200
+lao/the-language-of-the-text width 200
+standard/a-language-that-the-font-has-not width 100
+thaana/a-language-that-the-font-has-not width 100
+lao/a-language-that-the-font-has-not width 100
+standard/the-script-of-the-text width 100
+thaana/the-script-of-the-text width 100
+lao/the-script-of-the-text width 100
+standard/a-script-in-capitals width 500
+thaana/a-script-in-capitals width 500
+lao/a-script-in-capitals width 500
+standard/a-language-in-small-letters width 100
+thaana/a-language-in-small-letters width 100
+lao/a-language-in-small-letters width 100
+standard/two-lookups-of-one-feature width 200
+thaana/two-lookups-of-one-feature width 200
+lao/two-lookups-of-one-feature width 200
+standard/two-lookups-the-other-way-round width 100
+thaana/two-lookups-the-other-way-round width 100
+lao/two-lookups-the-other-way-round width 100
+standard/liga-turned-off width 1100
+standard/dlig-that-nobody-asked-for width 1100
+standard/dlig-turned-on width 200
+standard/a-pair-comes-closer width 1000
+thaana/a-pair-comes-closer width 1000
+lao/a-pair-comes-closer width 1000
+standard/kerning-moves-a-glyph-and-not-the-pen width 500 box 120 0 170 50
+thaana/kerning-moves-a-glyph-and-not-the-pen width 500 box 120 0 170 50
+lao/kerning-moves-a-glyph-and-not-the-pen width 500 box 120 0 170 50
+standard/kerning-across-the-line | chromium width 500 box 0 80 50 130 | firefox width 500 box 0 80 50 130 | webkit width 500 box 0 -80 50 -30
+thaana/kerning-across-the-line width 500 box 0 80 50 130
+lao/kerning-across-the-line | chromium width 500 box 0 80 50 130 | firefox width 500 box 0 80 50 130 | webkit width 500 box 0 -80 50 -30
+standard/kerning-for-one-size | chromium width 10 | firefox width 12 | webkit width 10
+thaana/kerning-for-one-size | chromium width 10 | firefox width 12 | webkit width 10
+lao/kerning-for-one-size | chromium width 10 | firefox width 12 | webkit width 10
+standard/a-mark-on-a-letter | chromium width 500 box 0 0 350 450 | firefox width 500 box 0 0 350 450 | webkit width 500 box 0 0 350 50
+thaana/a-mark-on-a-letter | chromium width 500 box 0 0 350 450 | firefox width 500 box 0 0 350 450 | webkit width 500 box 0 400 350 450
+lao/a-mark-on-a-letter | chromium width 500 box 0 0 350 450 | firefox width 500 box 0 0 350 450 | webkit width 500 box 0 0 350 50
+standard/a-mark-on-a-ligature | chromium width 200 box 0 0 350 450 | firefox width 200 box 0 0 350 450 | webkit width 200 box 0 0 350 50
+thaana/a-mark-on-a-ligature | chromium width 200 box 0 0 350 450 | firefox width 200 box 0 0 350 450 | webkit width 200 box 0 400 350 450
+lao/a-mark-on-a-ligature | chromium width 200 box 0 0 350 450 | firefox width 200 box 0 0 350 450 | webkit width 200 box 0 0 350 50
+standard/a-mark-on-a-mark | chromium width 500 box 0 0 350 550 | firefox width 500 box 0 0 350 550 | webkit width 500 box 0 0 350 50
+lao/a-mark-on-a-mark | chromium width 500 box 0 0 350 550 | firefox width 500 box 0 0 350 550 | webkit width 500 box 0 0 350 50
+standard/ccmp-behind-a-feature-that-somebody-asks-for width 200
+lao/ccmp-behind-a-feature-that-somebody-asks-for width 200
+thaana/ccmp-behind-a-feature-that-somebody-asks-for width 200
+lao/ccmp-turned-off width 500
+lao/sara-am-behind-each-mark-of-the-first-level width 3549
+lao/sara-am-behind-each-mark-of-the-second-level width 2535
+lao/sara-am-behind-each-mark-below width 1533
+lao/sara-am-behind-a-vowel-and-a-tone-mark width 507
+lao/sara-am-at-the-start width 300
+lao/sara-am-behind-a-tone-mark-without-glyphs-for-its-parts width 1500
+lao/sara-am-on-a-letter-without-glyphs-for-its-parts width 1500
+standard/kern-behind-a-joint width 1300
+lao/kern-behind-a-joint width 1300
+standard/kern-before-a-joint width 1000
+lao/kern-before-a-joint width 1000
+thaana/kern-behind-a-joint-to-the-left width 1200
+thaana/kern-before-a-joint-to-the-left width 900
+standard/mark-is-on width 800
+thaana/mark-is-on width 800
+lao/mark-is-on width 800
+standard/mark-turned-off width 500
+thaana/mark-turned-off width 500
+lao/mark-turned-off width 500
+standard/ccmp-behind-a-ligature width 200
+lao/ccmp-behind-a-ligature width 200
+thaana/ccmp-behind-another-feature width 200
+standard/liga-behind-clig width 400
+lao/sara-am-on-a-letter width 800
+lao/sara-am-behind-a-tone-mark width 511
+lao/sara-am-behind-a-vowel-above width 800
+lao/two-vowels-above width 500
+lao/a-vowel-on-a-space width 507
+lao/a-vowel-at-the-start width 0
+lao/two-vowels-in-a-font-without-a-circle width 500
+thaana/two-filis width 500
+thaana/a-fili-on-a-space width 507
+thaana/a-fili-at-the-start width 0
+thaana/two-filis-in-a-font-without-a-circle width 500
+lao/am-puts-niggahita-under-the-tone-mark | chromium width 800 box 0 0 550 550 | firefox width 800 box 0 0 550 550 | webkit width 800 box 0 0 550 50
+lao/am-puts-niggahita-behind-the-letter width 400
+lao/am-behind-the-last-tone-mark width 400
+lao/am-puts-niggahita-in-front-of-the-tone-mark width 900
+lao/am-behind-a-mark-below-and-a-tone-mark width 800
+lao/am-leaves-an-aa width 600
+lao/am-without-a-letter width 300 box 0 0 50 50
+lao/am-behind-a-vowel-has-its-niggahita-on-a-circle width 800 box 0 0 550 50
+standard/composition-before-a-ligature width 250
+standard/a-ligature-of-what-composition-gives width 700
+standard/standard-ligatures-before-contextual-ones width 100
+standard/a-whole-feature-before-the-next-one width 300
+standard/composition-before-a-feature-that-is-asked-for width 250
+lao/composition-before-a-feature-that-is-asked-for width 250
+standard/composition-before-localized-forms width 250
+lao/composition-before-localized-forms width 250
+standard/kerning-is-applied width 1000
+thaana/kerning-is-applied width 1000
+lao/kerning-is-applied width 1000
+standard/kerning-before-an-attachment | chromium width 530 box 0 0 450 650 | firefox width 530 box 0 0 450 650 | webkit width 530 box 0 0 450 50
+thaana/kerning-before-an-attachment | chromium width 530 box 0 0 450 650 | firefox width 530 box 0 0 450 650 | webkit width 530 box 0 600 450 650
+lao/kerning-before-an-attachment | chromium width 530 box 0 0 450 650 | firefox width 530 box 0 0 450 650 | webkit width 530 box 0 0 450 50
+standard/all-of-kerning-before-an-attachment | chromium width 530 box 0 0 450 650 | firefox width 530 box 0 0 450 650 | webkit width 530 box 0 0 450 50
+thaana/all-of-kerning-before-an-attachment | chromium width 530 box 0 0 450 650 | firefox width 530 box 0 0 450 650 | webkit width 530 box 0 600 450 650
+lao/all-of-kerning-before-an-attachment | chromium width 530 box 0 0 450 650 | firefox width 530 box 0 0 450 650 | webkit width 530 box 0 0 450 50
+standard/marks-on-letters-before-marks-on-marks | chromium width 500 box 0 0 350 450 | firefox width 500 box 0 0 350 450 | webkit width 500 box 0 0 350 50
+lao/marks-on-letters-before-marks-on-marks | chromium width 500 box 0 0 350 450 | firefox width 500 box 0 0 350 450 | webkit width 500 box 0 0 350 50
+standard/distances-before-an-attachment | chromium width 530 box 0 0 450 650 | firefox width 530 box 0 0 450 650 | webkit width 530 box 0 0 450 50
+standard/distances-before-kerning | chromium width 530 box 0 0 450 650 | firefox width 530 box 0 0 450 650 | webkit width 530 box 0 0 450 50
+standard/attaching-marks-cannot-be-turned-off width 500 box 0 0 550 50
+thaana/attaching-marks-cannot-be-turned-off width 500 box 0 0 50 50
+lao/attaching-marks-cannot-be-turned-off width 500 box 0 0 550 50
+standard/attaching-marks-to-marks-cannot-be-turned-off | chromium width 500 box 0 0 550 450 | firefox width 500 box 0 0 550 450 | webkit width 500 box 0 0 550 50
+lao/attaching-marks-to-marks-cannot-be-turned-off | chromium width 500 box 0 0 550 450 | firefox width 500 box 0 0 550 450 | webkit width 500 box 0 0 550 50
+standard/distances-cannot-be-turned-off width 500
+lao/composition-cannot-be-turned-off width 500
+standard/kerning-can-be-turned-off width 1100
+thaana/kerning-can-be-turned-off width 1100
+lao/kerning-can-be-turned-off width 1100
+thaana/a-mark-alone width 0 box 0 0 50 50
+lao/a-mark-alone width 0 box 0 0 50 50
+thaana/a-mark-behind-a-space width 200
+lao/a-mark-behind-a-space width 200
+lao/a-mark-behind-a-vowel width 300
+thaana/a-mark-on-a-consonant width 500
+lao/a-mark-on-a-consonant width 500
+thaana/a-mark-alone-without-a-circle-in-the-font width 0
+lao/a-mark-alone-without-a-circle-in-the-font width 0
+thaana/a-second-mark-without-a-circle-in-the-font width 500
+lao/a-second-mark-without-a-circle-in-the-font width 500
+thaana/two-of-the-same-fili | chromium width 500 box 0 0 350 450 | firefox width 500 box 0 0 350 450 | webkit width 500 box 0 400 350 450
+thaana/two-different-filis | chromium width 500 box 0 0 350 450 | firefox width 500 box 0 0 350 450 | webkit width 500 box 0 0 350 50
+thaana/three-filis width 500
+lao/two-marks-of-above1 | chromium width 500 box 0 0 550 450 | firefox width 500 box 0 0 550 450 | webkit width 500 box 0 0 550 50
+lao/two-marks-of-above2 width 500
+lao/two-marks-of-below1 width 500
+lao/two-marks-of-below2 width 500
+lao/one-mark-of-each-class width 500
+lao/a-tone-mark-in-front-of-a-vowel width 500
+lao/niggahita-behind-a-vowel width 500
+lao/a-vowel-behind-niggahita width 500
+lao/niggahita-and-a-tone-mark width 500
+lao/am-behind-a-vowel width 800
+lao/am-is-left-to-ccmp width 800
+lao/am-behind-a-mark-below width 800
+lao/am-behind-a-tone-mark width 800
+lao/am-without-a-rule width 800

@@ -297,7 +297,7 @@ def Profile.harfBuzz : Profile where
   ownLigatures := [(0xF201, [0x0644, 0x0644, 0x0647])]
   usesKern := ["standard", "arabic", "syriac", "hebrew", "thaana", "hangul"].contains
   apple := HarfBuzz.apple
-  amPasses := [(0x0E31, 0x0E31), (0x0E34, 0x0E37), (0x0E3B, 0x0E3B), (0x0E47, 0x0E4E), (0x0EB1, 0x0EB1), (0x0EB4, 0x0EB7), (0x0EBB, 0x0EBB), (0x0EC7, 0x0ECE)]
+  amPasses := [(0x0E31, 0x0E31), (0x0E34, 0x0E37), (0x0E3B, 0x0E3B), (0x0E47, 0x0E4E)]
   joining script := { joinersHaveForms := true, hasIsolated := false, follows := fun c => script = "mong" && (0x180B ≤ c && c ≤ 0x180D || c = 0x180F) }
   splitsAllAm := true
   firstWithAllTypes := true

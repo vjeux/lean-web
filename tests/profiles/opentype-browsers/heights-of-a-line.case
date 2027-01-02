@@ -1,0 +1,10 @@
+# A mark that the font puts on its letter at (300, 400), 1000 pixels for an em, each glyph a square of 50 (`script-standard#mark-to-base-positioning/2`): how far the pen goes, and the edges of what is drawn. The next line is the
+# name of an example of `subprojects/fonts/tests/sentences/`, which has the font and the text.
+# WebKit's build for Linux has all glyphs of a line at one height, that of the leftmost one, and in text from left to right as far below the line as that one is above it. So this mark stands on the line.
+
+standard/a-mark-on-a-letter
+
+standard, chromium, firefox:
+width 500 box 0 0 350 450
+webkit:
+width 500 box 0 0 350 50

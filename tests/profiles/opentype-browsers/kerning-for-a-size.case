@@ -1,0 +1,9 @@
+# `kern` makes a letter 2 pixels wider at 20 pixels by a table for single sizes (`script-standard#kerning/4`): how far the pen goes. The next line is the name of an example of `subprojects/fonts/tests/sentences/`, which has the font.
+# Chromium and WebKit tell HarfBuzz no size, so that the table counts nowhere.
+
+standard/kerning-for-one-size
+
+standard, firefox:
+width 12
+chromium, webkit:
+width 10

@@ -1466,11 +1466,69 @@ script-khmer#contextual-ligatures/6 1924a54a out it asks something of authors, a
 script-khmer#appendix-a-writing-system-tags/5 2b497f98 out it asks something of authors, and nothing of who reads what they make
 script-khmer#appendix-a-writing-system-tags/10 fe074a5a Fonts.Tag.of, Fonts.Tag.isValid
 script-lao#/1 980b787f reader
-script-lao#invalid-combining-marks/3 49137704 Fonts.Script.Model, Fonts.Script.cut, Fonts.Font.layout
+script-lao#introduction/1 882b2946 reader
+script-lao#introduction/2 6b323e62 reader
+script-lao#introduction/3 e4a03f68 reader
+script-lao#introduction/4 92e9aa5d reader
+script-lao#glossary/1 949a6749 head
+script-lao#glossary/2 b76c8872 reader
+script-lao#glossary/3 67881db8 reader
+script-lao#glossary/4 eb3e6d10 reader
+script-lao#glossary/5 87062da6 reader
+script-lao#glossary/6 758bf2f3 reader
+script-lao#glossary/7 96da872e reader
+script-lao#glossary/8 b74dfa98 reader
+script-lao#shaping-engine/1 44b270dd head
+script-lao#shaping-engine/2 00b42723 head
+script-lao#shaping-engine/3 87f7b4d7 head
+script-lao#shaping-engine/4 e6186184 head
+script-lao#shaping-engine/5 ef92fa58 reader
+script-lao#shaping-engine/6 fe9a7fb1 head
+script-lao#shaping-engine/10 6bd53389 reader
+script-lao#analyze-characters/3 ea82f149 reader
+script-lao#analyze-characters/4 05c01a53 reader
+script-lao#analyze-characters/6 5fb85736 reader
+script-lao#analyze-characters/8 d6683783 reader
+script-lao#analyze-characters/9 6c6a1395 reader
+script-lao#shape-glyphs-with-otls/3 e8beb9ec reader
+script-lao#shape-glyphs-with-otls/7 e7d73429 head
+script-lao#invalid-combining-marks/3 49137704 out it asks something of authors, and nothing of who reads what they make
+script-lao#invalid-combining-marks/5 0ece9adb reader
 script-lao#invalid-combining-marks/6 8b5f3145 out it asks something of authors, and nothing of who reads what they make
+script-lao#invalid-combining-marks/7 1fa39134 reader
+script-lao#invalid-combining-marks/8 f5206ba6 reader
+script-lao#invalid-combining-marks/10 9b055e63 reader
+script-lao#invalid-combining-marks/11 3534f6a6 reader
+script-lao#features/1 be2f6110 reader
+script-lao#features/5 595d4abb reader
+script-lao#features/8 379dc605 reader
+script-lao#character-composition-and-decomposition/1 e8f81a36 head
+script-lao#character-composition-and-decomposition/2 3af88cf9 reader
+script-lao#character-composition-and-decomposition/4 9d7144f1 head
+script-lao#character-composition-and-decomposition/5 776865c8 reader
+script-lao#character-composition-and-decomposition/6 a006c754 reader
+script-lao#kerning/1 fdb6096f head
+script-lao#kerning/2 5a246843 reader
+script-lao#kerning/3 b293b7ab reader
+script-lao#kerning/5 b9c5dbea reader
+script-lao#kerning/6 7ac40622 reader
+script-lao#kerning/7 03a52cc2 reader
 script-lao#kerning/8 3d7db24f out it asks something of authors, and nothing of who reads what they make
+script-lao#kerning/9 1e39f3ad reader
 script-lao#kerning/10 61068313 out it asks something of authors, and nothing of who reads what they make
+script-lao#kerning/11 8713fff2 reader
+script-lao#mark-to-base-positioning/1 0a359d40 head
+script-lao#mark-to-base-positioning/3 ad16ba99 reader
+script-lao#mark-to-base-positioning/4 3d89801c reader
+script-lao#mark-to-mark-positioning/1 b357093f head
+script-lao#mark-to-mark-positioning/3 eb530321 reader
+script-lao#mark-to-mark-positioning/4 5d9ed642 reader
+script-lao#appendix-a-writing-system-tags/2 00be8596 reader
+script-lao#appendix-a-writing-system-tags/3 09b38a91 reader
+script-lao#appendix-a-writing-system-tags/4 48c87a28 reader
 script-lao#appendix-a-writing-system-tags/5 2b497f98 out it asks something of authors, and nothing of who reads what they make
+script-lao#appendix-a-writing-system-tags/7 6fe751cf reader
+script-lao#appendix-a-writing-system-tags/8 892a34d9 head
 script-lao#appendix-a-writing-system-tags/10 fe074a5a Fonts.Tag.of, Fonts.Tag.isValid
 script-malayalam#indic-input-processing/1 aef5bf9f Fonts.Script.cut, Fonts.Script.Indic.cutting
 script-malayalam#find-next-syllable-in-the-input/1 73a6bfc5 Fonts.Script.Indic.kinds, Fonts.Script.Indic.cutting
@@ -1577,14 +1635,77 @@ script-sinhala#recommended-glyphs/1 9293b279 Fonts.Scripts.Sinhala.recommended
 script-sinhala#appendix-writing-system-and-language-tags/6 f61e5317 out it asks something of authors, and nothing of who reads what they make
 script-sinhala#appendix-writing-system-and-language-tags/11 fe074a5a Fonts.Tag.of, Fonts.Tag.isValid
 script-standard#/1 308cc29b reader
+script-standard#introduction/1 196be16f reader
+script-standard#introduction/2 4567f1dd reader
+script-standard#introduction/3 a8f80c19 reader
+script-standard#introduction/4 80991531 reader
+script-standard#introduction/5 10159d42 reader
+script-standard#glossary/1 949a6749 head
+script-standard#glossary/2 b76c8872 reader
+script-standard#glossary/3 67881db8 reader
+script-standard#glossary/4 eb3e6d10 reader
+script-standard#glossary/5 e738b652 reader
+script-standard#glossary/6 fb88e1b7 reader
+script-standard#glossary/7 af34b561 reader
+script-standard#glossary/8 97af034c reader
+script-standard#glossary/9 849c9faa reader
+script-standard#glossary/10 90d64abb reader
+script-standard#glossary/11 8dec711e reader
+script-standard#shaping-engine/1 cf19a877 reader
+script-standard#shaping-engine/2 fe9a7fb1 head
+script-standard#shaping-engine/5 1878c9d6 reader
+script-standard#shaping-with-otls/3 b2b5a15e reader
+script-standard#shaping-with-otls/7 e7d73429 head
 script-standard#positioning-glyphs-with-otls/1 393ee996 Fonts.Script.standard
+script-standard#features/1 c0b831d9 reader
+script-standard#features/5 7a067ac5 reader
+script-standard#features/8 c6d541b5 reader
+script-standard#features/11 379dc605 reader
+script-standard#character-composition-and-decomposition/1 e8f81a36 head
+script-standard#character-composition-and-decomposition/2 3af88cf9 reader
+script-standard#character-composition-and-decomposition/4 9d7144f1 head
+script-standard#character-composition-and-decomposition/5 776865c8 reader
+script-standard#character-composition-and-decomposition/6 520539c0 reader
+script-standard#standard-ligatures/1 4ae96f92 head
+script-standard#standard-ligatures/2 9c334305 reader
 script-standard#standard-ligatures/3 34b6abaf out it asks something of authors, and nothing of who reads what they make
+script-standard#standard-ligatures/5 0496813a reader
 script-standard#standard-ligatures/6 1924a54a out it asks something of authors, and nothing of who reads what they make
-script-standard#contextual-ligatures/3 2eb0e4f6 Fonts.Layout.chainedRulesOf
+script-standard#standard-ligatures/7 ad027d02 reader
+script-standard#standard-ligatures/8 bfb3f8d9 reader
+script-standard#standard-ligatures/9 81455e02 reader
+script-standard#contextual-ligatures/1 456c4242 head
+script-standard#contextual-ligatures/2 e6ebb6f6 reader
+script-standard#contextual-ligatures/3 2eb0e4f6 reader
+script-standard#contextual-ligatures/4 51e0c854 reader
+script-standard#contextual-ligatures/5 edf2c957 reader
 script-standard#contextual-ligatures/6 1924a54a out it asks something of authors, and nothing of who reads what they make
+script-standard#contextual-ligatures/7 ad027d02 reader
+script-standard#contextual-ligatures/8 a6678606 reader
+script-standard#contextual-ligatures/9 fcee6c5f reader
+script-standard#kerning/1 fdb6096f head
+script-standard#kerning/2 5a246843 reader
+script-standard#kerning/3 b293b7ab reader
+script-standard#kerning/5 b9c5dbea reader
+script-standard#kerning/6 7ac40622 reader
+script-standard#kerning/7 03a52cc2 reader
 script-standard#kerning/8 3d7db24f out it asks something of authors, and nothing of who reads what they make
+script-standard#kerning/9 1e39f3ad reader
 script-standard#kerning/10 61068313 out it asks something of authors, and nothing of who reads what they make
+script-standard#kerning/11 c2ecdc6d reader
+script-standard#mark-to-base-positioning/1 0a359d40 head
+script-standard#mark-to-base-positioning/3 ad16ba99 reader
+script-standard#mark-to-base-positioning/4 3d89801c reader
+script-standard#mark-to-mark-positioning/1 b357093f head
+script-standard#mark-to-mark-positioning/3 eb530321 reader
+script-standard#mark-to-mark-positioning/4 5d9ed642 reader
+script-standard#appendix-writing-system-tags/2 00be8596 reader
+script-standard#appendix-writing-system-tags/3 6cae15a0 reader
+script-standard#appendix-writing-system-tags/4 09b38a91 reader
+script-standard#appendix-writing-system-tags/5 48c87a28 reader
 script-standard#appendix-writing-system-tags/6 2b497f98 out it asks something of authors, and nothing of who reads what they make
+script-standard#appendix-writing-system-tags/8 6fe751cf reader
+script-standard#appendix-writing-system-tags/9 892a34d9 head
 script-standard#appendix-writing-system-tags/11 fe074a5a Fonts.Tag.of, Fonts.Tag.isValid
 script-syriac#analyze-characters/2 b1ac8996 Fonts.Script.forms, Fonts.Script.withForms
 script-syriac#invalid-combining-marks/3 25e16af3 Fonts.Script.based
@@ -1679,13 +1800,68 @@ script-telugu#presentation-forms/6 d252b50c reader
 script-telugu#contextual-alternates/3 4409a8f6 out it asks something of authors, and nothing of who reads what they make
 script-telugu#appendix-a-writing-system-tags/4 2b497f98 out it asks something of authors, and nothing of who reads what they make
 script-telugu#appendix-a-writing-system-tags/10 44431b10 Fonts.Tag.of, Fonts.Tag.isValid
-script-thaana#invalid-combining-marks/3 d77e1e47 Fonts.Script.Model, Fonts.Script.cut, Fonts.Font.layout
-script-thaana#invalid-combining-marks/10 0969d109 Fonts.Script.cut
+script-thaana#/1 02fcaa5a reader
+script-thaana#/2 e66808bb reader
+script-thaana#introduction/1 afb550ce reader
+script-thaana#introduction/2 67745be2 reader
+script-thaana#introduction/3 7cffd63a reader
+script-thaana#introduction/4 31924605 reader
+script-thaana#glossary/1 949a6749 head
+script-thaana#glossary/2 b76c8872 reader
+script-thaana#glossary/3 67881db8 reader
+script-thaana#glossary/4 eb3e6d10 reader
+script-thaana#glossary/5 c391c655 reader
+script-thaana#glossary/6 fb88e1b7 reader
+script-thaana#glossary/7 56ea5779 reader
+script-thaana#glossary/8 97af034c reader
+script-thaana#glossary/9 849c9faa reader
+script-thaana#glossary/10 f91bf317 reader
+script-thaana#shaping-engine/1 44b270dd head
+script-thaana#shaping-engine/2 00b42723 head
+script-thaana#shaping-engine/3 87f7b4d7 head
+script-thaana#shaping-engine/4 e6186184 head
+script-thaana#shaping-engine/5 e9b6ed99 reader
+script-thaana#shaping-engine/6 fe9a7fb1 head
+script-thaana#shaping-engine/10 62c04051 reader
+script-thaana#analyze-characters/3 9125c189 reader
+script-thaana#shape-glyphs-with-otls/3 e8beb9ec reader
+script-thaana#invalid-combining-marks/3 d77e1e47 out it asks something of authors, and nothing of who reads what they make
+script-thaana#invalid-combining-marks/5 7eed2f38 out it asks something of authors, and nothing of who reads what they make
+script-thaana#invalid-combining-marks/6 d8045972 reader
+script-thaana#invalid-combining-marks/8 9b055e63 reader
+script-thaana#invalid-combining-marks/9 3534f6a6 reader
+script-thaana#features/1 cd3df399 reader
+script-thaana#features/5 595d4abb reader
+script-thaana#features/8 379dc605 reader
+script-thaana#kerning/1 fdb6096f head
+script-thaana#kerning/2 5a246843 reader
+script-thaana#kerning/3 b293b7ab reader
+script-thaana#kerning/5 b9c5dbea reader
+script-thaana#kerning/6 7ac40622 reader
+script-thaana#kerning/7 03a52cc2 reader
 script-thaana#kerning/8 3d7db24f out it asks something of authors, and nothing of who reads what they make
+script-thaana#kerning/9 1e39f3ad reader
 script-thaana#kerning/10 61068313 out it asks something of authors, and nothing of who reads what they make
+script-thaana#kerning/11 02bfbe57 reader
+script-thaana#mark-to-base-positioning/1 0a359d40 head
+script-thaana#mark-to-base-positioning/3 ad16ba99 reader
+script-thaana#mark-to-base-positioning/4 6a29caa1 reader
+script-thaana#appendices/1 f5e072e1 head
+script-thaana#appendices/2 110f0ce5 head
+script-thaana#appendix-a-writing-system-tags/2 00be8596 reader
+script-thaana#appendix-a-writing-system-tags/3 09b38a91 reader
+script-thaana#appendix-a-writing-system-tags/4 48c87a28 reader
 script-thaana#appendix-a-writing-system-tags/5 2b497f98 out it asks something of authors, and nothing of who reads what they make
+script-thaana#appendix-a-writing-system-tags/7 6fe751cf reader
+script-thaana#appendix-a-writing-system-tags/8 892a34d9 head
 script-thaana#appendix-a-writing-system-tags/10 fe074a5a Fonts.Tag.of, Fonts.Tag.isValid
+script-thaana#appendix-b-mvbolittf-sample-font/1 d285079b reader
+script-thaana#appendix-b-mvbolittf-sample-font/2 c9191b84 reader
+script-thaana#appendix-b-mvbolittf-sample-font/3 8cc896cb reader
 script-thaana#appendix-b-mvbolittf-sample-font/4 49f91037 out it asks something of authors, and nothing of who reads what they make
+script-thaana#appendix-b-mvbolittf-sample-font/5 cb5415fc reader
+script-thaana#appendix-b-mvbolittf-sample-font/6 066f45fb reader
+script-thaana#appendix-b-mvbolittf-sample-font/7 b8745c3d reader
 script-thai#invalid-combining-marks/3 25e16af3 Fonts.Script.based
 script-thai#invalid-combining-marks/5 338c2c5a Fonts.Script.Model, Fonts.Script.cut, Fonts.Font.layout
 script-thai#invalid-combining-marks/8 d3945b99 out it asks something of authors, and nothing of who reads what they make

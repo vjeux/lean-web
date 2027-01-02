@@ -238,9 +238,9 @@ def model (db : Database) (p : Profile) (glyphOf : Nat → Option Nat) (isVertic
   | .arabic => Script.arabic db { p.joining script with before, after }
   | .syriac => Script.syriac db { p.joining script with before, after } p.stretchesInFront
   | .hebrew => Script.hebrew db
-  | .thaana => Script.thaana db
+  | .thaana => Script.thaana
   | .thai => Script.thai db glyphOf p.amPasses p.splitsAllAm
-  | .lao => Script.lao db glyphOf p.amPasses p.splitsAllAm
+  | .lao => Script.lao db glyphOf
   | .hangul => Script.hangul glyphOf p.offForJamo p.hasSingleJamo (if p.hasHangulTones then some hasWidth else none)
   | .khmer => Script.Khmer.model glyphOf p.hasAllKhmerForms p.isLastKhmerFirst p.hasOneRo
   | .myanmar => Script.Myanmar.model db
@@ -452,7 +452,8 @@ open Shaping in
 /-- The glyphs of a text (`ttochap1#text-processing-with-opentype-layout`), in the order in which they stand on the line: from left to right,
 or from top to bottom.
 
-1. Each character has the glyph of `cmap`, with a pair of its own in text from right to left.
+1. What comes in is the characters of a text (`script-thaana#analyze-characters/1`, `script-lao#analyze-characters/1`). Each has the glyph of `cmap` (`script-standard#shaping-with-otls/1`, `script-thaana#shape-glyphs-with-otls/1`,
+   `script-lao#shape-glyphs-with-otls/1`), with a pair of its own in text from right to left.
 2. `GSUB`: first `rvrn`, then what is for the direction, the language and the composition, and then what the model of the script does.
 3. The kerning of the old table `kern`, for a font whose `GPOS` has none for the text (`recom#kern-table/6-8`).
 4. `GPOS`: every lookup of the features that are on, in the order of the font, on the widths of the glyphs in this instance. -/
@@ -727,6 +728,8 @@ def Font.layout (f : Font) (instance_ : Coordinates) (text : List Nat) (o : Text
           | none => true
           | some tag =>
             let tag := tag.toString
+            -- what a page requires is on until somebody turns it off. The pages say that nobody can (`script-standard#features/6`, `script-thaana#features/7`, `script-lao#features/7`), and in every browser everybody can
+            -- (`DIFFERENCES.md`, `A feature that a script requires can be turned off`)
             let isAlways := occasion.default?.isNone && needed tag && !["kern", "vkrn", "apkn", "vapk"].contains tag && (occasion.says? tag).isNone
             Script.valueOf (fun tag => if isAlways then 1 else value tag) x tag asked? ≠ 0
         positionAll s pos.steps isOn lookup page (.ofAll ((tags.filter (·.all fun tag => !isOff tag.toString)).map fun | none => {} | some tag => o.profile.positioningManner tag.toString))

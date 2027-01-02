@@ -149,12 +149,35 @@ def marks_on_what_is_no_letter : Bool :=
   let of (script tag : String) (letter mark : Nat) : Bool :=
     let line (text : List Nat) := becomes script tag [letter, mark, 0x25CC, 0x31, 0x2C] 0 [] text { direction := .leftToRight }
     line [letter, mark] = some [1, 2] && line [0x31, mark] = some [4, 3, 2] && line [0x2C, mark] = some [5, 3, 2]
-  of "Arab" "arab" 0x628 0x64E && of "Hebr" "hebr" 0x5D0 0x5B4 && of "Syrc" "syrc" 0x712 0x730 && of "Thaa" "thaa" 0x780 0x7A6 && of "Thai" "thai" 0xE01 0xE38 && of "Laoo" "lao " 0xE81 0xEB8
+  of "Arab" "arab" 0x628 0x64E && of "Hebr" "hebr" 0x5D0 0x5B4 && of "Syrc" "syrc" 0x712 0x730 && of "Thai" "thai" 0xE01 0xE38
 
-/-- spec 064 FR6: Sara Am of Lao is one character for the font's `ccmp`, but behind a tone mark, where its ring goes below that (`script-lao#analyze-characters`). -/
+/-- spec 064 FR6; spec 002 FR1: every Sara Am of Lao is a ring and a letter, also on a letter without a mark above it, and the ring goes below every mark above, as in all browsers (`DIFFERENCES.md`). The page leaves it whole for the
+font's `ccmp` there (`script-lao#analyze-characters/5`); behind a tone mark the two are one (`script-lao#analyze-characters/7`). -/
 def sara_am_of_lao : Bool :=
-  let of (text : List Nat) := becomes "Laoo" "lao " [0x0E81, 0x0EB3, 0x0EC8, 0x0ECD, 0x0EB2] 1 [⟨"ccmp", [2], [6]⟩] text { direction := .leftToRight }
-  of [0x0E81, 0x0EB3] = some [1, 6] && of [0x0E81, 0x0EC8, 0x0EB3] = some [1, 4, 3, 5]
+  let of (characters : List Nat) (text : List Nat) := becomes "Laoo" "lao " characters 1 [⟨"ccmp", [2], [characters.length + 1]⟩] text { direction := .leftToRight }
+  let all := [0x0E81, 0x0EB3, 0x0EC8, 0x0ECD, 0x0EB2, 0x0EB4, 0x0EB8]
+  of all [0x0E81, 0x0EB3] = some [1, 4, 5] && of all [0x0E81, 0x0EC8, 0x0EB3] = some [1, 4, 3, 5] &&
+  of all [0x0E81, 0x0EB4, 0x0EB3] = some [1, 4, 6, 5] && of all [0x0E81, 0x0EB4, 0x0EC8, 0x0EB3] = some [1, 4, 6, 3, 5] &&
+  -- a mark below the letter is not passed over, and a part without a glyph is the one for missing characters
+  of all [0x0E81, 0x0EB8, 0x0EB3] = some [1, 7, 4, 5] && of [0x0E81, 0x0EB3] [0x0E81, 0x0EB3] = some [1, 0, 0]
+
+/-- spec 064 FR6; spec 002 FR1: marks of Thaana and Lao stand where they are, with a second one of their class, on a space and alone, as in all browsers (`DIFFERENCES.md`). The two pages have a dotted circle for each of these
+(`script-thaana#invalid-combining-marks/2,7`, `script-lao#invalid-combining-marks/2,9`). -/
+def marks_without_a_circle : Bool :=
+  let of (script tag : String) (letter one two : Nat) : Bool :=
+    let line (text : List Nat) := becomes script tag [letter, one, two, 0x25CC, 0x20] 0 [] text { direction := .leftToRight }
+    line [letter, one, two] = some [1, 2, 3] && line [0x20, one] = some [5, 2] && line [one] = some [2]
+  of "Thaa" "thaa" 0x780 0x7A6 0x7A7 && of "Laoo" "lao " 0xE81 0xEB4 0xEB5
+
+/-- spec 064 FR6; spec 002 FR1: lookups of all features go in the order of the font, as in all browsers (`DIFFERENCES.md`). By the pages `ccmp` comes before every other feature (`script-standard#character-composition-and-decomposition/3`),
+and `liga` before `clig` (`script-standard#features/9`). A feature that a page requires can be turned off (`script-lao#features/7`). -/
+def features_in_the_order_of_the_font : Bool :=
+  let all : List (String × String × Nat) := [("Latn", "latn", 0x61), ("Thaa", "thaa", 0x780), ("Laoo", "lao ", 0xE81)]
+  all.all fun (script, tag, letter) =>
+    let of (rules : List Test.Rule) (features : List (String × Nat)) := becomes script tag [letter] 2 rules [letter] { direction := .leftToRight, features }
+    of [⟨"liga", [1], [2]⟩, ⟨"ccmp", [1], [3]⟩] [] = some [2] && of [⟨"ccmp", [1], [3]⟩, ⟨"liga", [1], [2]⟩] [] = some [3] &&
+    of [⟨"clig", [1], [2]⟩, ⟨"liga", [1], [3]⟩] [] = some [2] && of [⟨"dlig", [1], [2]⟩, ⟨"ccmp", [1], [3]⟩] [("dlig", 1)] = some [2] &&
+    of [⟨"ccmp", [1], [3]⟩] [("ccmp", 0)] = some [1]
 
 /-- spec 064 FR6: a medial Ra of Javanese goes before the base when `pref` made its glyph (`script-javanese#reorder-medial-ra/4,5`), and not for another feature. -/
 def medial_ra_of_javanese : Bool :=
@@ -168,6 +191,8 @@ def medial_ra_of_javanese : Bool :=
 #guard signs_of_a_stack
 #guard marks_on_what_is_no_letter
 #guard sara_am_of_lao
+#guard marks_without_a_circle
+#guard features_in_the_order_of_the_font
 #guard medial_ra_of_javanese
 
 /-- spec 064 FR6: the sign above numbers of Khmer has a class (`script-khmer#analyze-syllables-and-reorder-characters`), a vowel that nobody writes has no subscript, and a subscript that is in the wrong order stands with its `COENG` on one

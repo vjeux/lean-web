@@ -26,7 +26,7 @@ structure Model where
   off : List String := []
   /-- The features that put glyphs somewhere. -/
   positioning : List String
-  /-- Whether a mark keeps the width that the font has for it. "OT processing cancels the width associated with a mark" (`script-use#positional-feature-application-gpos/14`), and a font gives
+  /-- Whether a mark keeps the width that the font has for it. "OT processing cancels the width associated with a mark" (`script-use#positional-feature-application-gpos/15`), and a font gives
   it back with the feature `dist` where a mark needs one (`script-buginese#feature-tag-dist`, `script-javanese#feature-tag-dist`, `script-myanmar#feature-tag-dist`). The pages about Indic
   scripts, Khmer and Hangul say nothing of it, and fonts for these have vowel signs among their marks that stand beside the letter: there the width stays (`docs/open-points.md`). -/
   marksHaveWidths : Bool := false
@@ -45,10 +45,10 @@ def needed (features : List ScriptFeature) (text : String → Nat) (tag : String
 /-! ## Marks on a base
 
 Each of these pages has classes of marks, and at most one mark of a class can be on a base (`script-arabic#handling-invalid-combining-marks`,
-`script-syriac#invalid-combining-marks`, `script-hebrew#handling-invalid-combining-marks`, `script-thai#invalid-combining-marks`,
-`script-lao#invalid-combining-marks`, `script-thaana#invalid-combining-marks`). One that has no base, or whose class is there already, begins
+`script-syriac#invalid-combining-marks`, `script-hebrew#handling-invalid-combining-marks`, `script-thai#invalid-combining-marks`). The pages about Thaana and Lao have that, too, and no browser does it
+(`thaana`, `lao`). One that has no base, or whose class is there already, begins
 a cluster of its own, with a dotted circle: only among the glyphs, and never in the text (`script-arabic#handling-invalid-combining-marks/13`,
-`script-hebrew#handling-invalid-combining-marks/10`, `script-lao#invalid-combining-marks/12`). -/
+`script-hebrew#handling-invalid-combining-marks/10`). -/
 
 /-- Pairs of classes that cannot both be on a base, besides two of the same (`script-arabic#handling-invalid-combining-marks/17`). -/
 def apartInArabic : List (String × String) := [("DIAC1", "DIAC2"), ("DIAC2", "DIAC1")]
@@ -104,17 +104,13 @@ def withBases (db : Database) (classes : NamedClasses) (apart : List (String × 
     circle := [] }
   { b with items := cut cutting circles d (b.items.map fun x => { x with classes := classes.of x.char }) }
 
-/-! ## Vowels in two parts
+/-! ## Sara Am of Thai -/
 
-Sara Am of Thai and Lao is a ring above and a letter behind it. The ring goes on the base below a tone mark that is there, so it is put
-before the tone marks (`script-lao#analyze-characters`, `script-thai#invalid-combining-marks/18`). Without such a mark Lao's page leaves the letter to the font's `ccmp`. -/
+/-- Sara Am of Thai with its two parts, and the tone marks that the ring goes below. -/
+def amParts : List (Nat × Nat × Nat × CodeRanges) := [(0x0E33, 0x0E4D, 0x0E32, [(0x0E47, 0x0E4E)])]
 
-/-- Sara Am with its two parts, and the tone marks that the ring goes below. -/
-def amParts : List (Nat × Nat × Nat × CodeRanges) :=
-  [(0x0E33, 0x0E4D, 0x0E32, [(0x0E47, 0x0E4E)]), (0x0EB3, 0x0ECD, 0x0EB2, [(0x0EC8, 0x0ECC)])]
-
-/-- Every Sara Am in its two parts, or with `onlyBehindMarks` those that have a tone mark before them. `glyphOf` gives the glyph of a character, if the font has one: without both the letter stays as it is. -/
-def splitAm (glyphOf : Nat → Option Nat) (d : Definitions) (items : List Item) (more : CodeRanges := []) (onlyBehindMarks : Bool := false) (asksFont : Bool := true) : List Item :=
+/-- Every Sara Am in its two parts, the ring before the tone marks (`script-thai#invalid-combining-marks/18`). `glyphOf` gives the glyph of a character, if the font has one: without both the letter stays as it is. -/
+def splitAm (glyphOf : Nat → Option Nat) (d : Definitions) (items : List Item) (more : CodeRanges := []) (asksFont : Bool := true) : List Item :=
   let glyphOf (c : Nat) : Option Nat := if asksFont then glyphOf c else some ((glyphOf c).getD 0)
   let out := items.foldl (init := ([] : List Item)) fun done x => match amParts.find? (·.1 = x.char) with
     | none => x :: done
@@ -123,7 +119,7 @@ def splitAm (glyphOf : Nat → Option Nat) (d : Definitions) (items : List Item)
         let above := done.takeWhile fun y => tones.has y.char || more.has y.char
         let ringOf := { x with char := ring, glyph := r, class_ := d.classOf r true false }
         let letterOf := { x with char := letter, glyph := l, class_ := d.classOf l false false }
-        if onlyBehindMarks && above.isEmpty then x :: done else letterOf :: (above ++ ringOf :: done.drop above.length)
+        letterOf :: (above ++ ringOf :: done.drop above.length)
       | _, _ => x :: done
   out.reverse
 
@@ -133,11 +129,20 @@ def splitAm (glyphOf : Nat → Option Nat) (d : Definitions) (items : List Item)
 it does not name come with the last stage, as does the one that a language requires (`chapter2#language-system-table`). -/
 def inOrder (features : List ScriptFeature) : List Stage := .apply early :: each ((substitutes features).filter (!early.contains ·)) ++ [.rest]
 
-/-- Latin, Greek, Cyrillic and all other scripts that need nothing special (`script-standard#shaping-features`,
-`script-standard#positioning-features`): `ccmp` before all others, and then the ligatures together with every other feature that is on, in the
-order of the font. -/
+/-- All features of `GSUB` together, each lookup in its place in the font, whatever feature it is of: so a client can do it (`chapter2#lookup-table/19,20`), and so Chromium, Firefox and WebKit do it with every script whose page was
+held against them. The pages of these scripts ask for something else, and the browsers are followed (`DIFFERENCES.md`, `The features of a script are applied together`):
+
+- every feature "is applied, one by one", by "as many calls" as there are features, "in the desired order" (`script-standard#shaping-with-otls/4-6`, `script-thaana#shape-glyphs-with-otls/4-6`, `script-lao#shape-glyphs-with-otls/4-6`);
+- there is "a fixed order for executing features within a run of text", which is that of the page's list (`script-standard#features/2,3,9`, `script-thaana#features/2,3,6`, `script-lao#features/2,3,6`);
+- `ccmp` is "implemented before any other features" (`script-standard#character-composition-and-decomposition/3`, `script-lao#character-composition-and-decomposition/3`).
+
+Of one feature with several lookups all come in this order, as these pages say, too (`script-standard#features/4`, `script-thaana#features/4`, `script-lao#features/4`). -/
+def together : List Stage := [.rest]
+
+/-- Latin, Greek, Cyrillic and all other scripts that need nothing special. Other glyphs come first, and then they are put in their places (`script-standard#shaping-engine/3,4`, `script-standard#shaping-with-otls/2`, `script-standard#positioning-glyphs-with-otls/1`). The
+features of the page are on by default, and a client can add others and take any away (`script-standard#shaping-with-otls/8,9`, `script-standard#features/7`, `script-standard#standard-ligatures/4`). -/
 def standard : Model where
-  stages := [.apply early, .rest ((substitutes Scripts.Standard.features).filter (!early.contains ·))]
+  stages := together
   positioning := positions Scripts.Standard.features
 
 /-- The parts that a stretched mark was taken apart into, with a class and their numbers from 1 on, where they are. -/
@@ -200,12 +205,13 @@ def hebrew (db : Database) : Model where
   features := Scripts.Hebrew.features
   positioning := positions Scripts.Hebrew.features
 
-/-- Thaana has one class of marks: one of them on a base (`script-thaana#analyze-characters`, `script-thaana#invalid-combining-marks`,
-`script-thaana#shape-glyphs-with-otls`, `script-thaana#position-glyphs-with-otls`). -/
-def thaana (db : Database) : Model where
-  prepare circles s b := .ok (withBases db [("FILI", [(0x07A6, 0x07B0)])] [] circles s.definitions b)
-  stages := inOrder Scripts.Thaana.features
-  features := Scripts.Thaana.features
+/-- Thaana: other glyphs, and then their places (`script-thaana#shaping-engine/8,9`, `script-thaana#shape-glyphs-with-otls/2`, `script-thaana#position-glyphs-with-otls/1`).
+
+The page has a step before these, in which the engine "verifies valid diacritic combinations" (`script-thaana#analyze-characters/2`, `script-thaana#shaping-engine/7`): a mark without "a valid consonant base", and a second fili on
+one letter, stand on a dotted circle, or on the glyph for missing characters in a font without one (`script-thaana#invalid-combining-marks/1,2,4,7,12`), and the circle is among the glyphs alone
+(`script-thaana#invalid-combining-marks/10,11`). No browser does that, and here every mark stays where it is, too (`DIFFERENCES.md`, `Marks of Thaana and Lao stand on no dotted circle`). -/
+def thaana : Model where
+  stages := together
   positioning := positions Scripts.Thaana.features
 
 /-- Thai (`script-thai#analyze-characters`, `script-thai#shape-glyphs-with-otls`, `script-thai#shaping-features`,
@@ -217,13 +223,28 @@ def thai (db : Database) (glyphOf : Nat → Option Nat) (passes : CodeRanges := 
   features := Scripts.Thai.features
   positioning := positions Scripts.Thai.features
 
-/-- Lao (`script-lao#analyze-characters`, `script-lao#shape-glyphs-with-otls`, `script-lao#shaping-features`,
-`script-lao#position-glyphs-with-otls`). -/
-def lao (db : Database) (glyphOf : Nat → Option Nat) (passes : CodeRanges := []) (splitsAll : Bool := false) : Model where
-  prepare circles s b := .ok (withBases db Scripts.Lao.classes [] circles s.definitions
-    { b with items := (splitAm glyphOf s.definitions b.items.toList passes (onlyBehindMarks := !splitsAll) (asksFont := !splitsAll)).toArray })
-  stages := inOrder Scripts.Lao.features
-  features := Scripts.Lao.features
+/-- Every Sara Am of Lao, which the page's table of classes calls AM (`script-lao#invalid-combining-marks/15`; its other classes are for a check that no browser does), as the two glyphs that it is (`script-lao#invalid-combining-marks/16`): the ring, which goes between the letter and the marks above it that stand right before the Sara Am, and the letter behind it. The page
+says it of a letter with a tone mark (`script-lao#analyze-characters/7`). On one without a mark above it leaves the character whole for the font's `ccmp` (`script-lao#analyze-characters/5`), and a ring beside another mark of its
+own class is one too many (`script-lao#invalid-combining-marks/14,17`). All browsers take every one apart and put the ring below every mark above, and so does this (`DIFFERENCES.md`, `Every Sara Am of Lao is taken apart`).
+`glyphOf` gives the glyph that the font has for a character; a part without one is the glyph for missing characters. -/
+def amsOfLao (db : Database) (glyphOf : Nat → Option Nat) (d : Definitions) (items : List Item) : List Item :=
+  (items.foldl (init := ([] : List Item)) fun done x =>
+    if !(Scripts.Lao.classes.of x.char).contains "AM" then x :: done
+    else
+      let above := done.takeWhile fun y => db.indicPositionalCategory y.char = .Top
+      let part (c : Nat) (isMark : Bool) : Item :=
+        let glyph := (glyphOf c).getD 0
+        { x with char := c, glyph, class_ := d.classOf glyph isMark false }
+      part 0x0EB2 false :: (above ++ part 0x0ECD true :: done.drop above.length)).reverse
+
+/-- Lao: other glyphs, and then their places (`script-lao#shaping-engine/8,9`, `script-lao#shape-glyphs-with-otls/2`, `script-lao#position-glyphs-with-otls/1`).
+
+Before these the page has the same step as that of Thaana (`script-lao#shaping-engine/7`, `script-lao#analyze-characters/2`): a base has one mark of each class, and one that is too many or has no base stands on a dotted circle, or on
+the glyph for missing characters (`script-lao#invalid-combining-marks/1,2,4,9,13,14`), among the glyphs alone (`script-lao#invalid-combining-marks/12`). No browser does that, and here every mark stays where it is, too
+(`DIFFERENCES.md`, `Marks of Thaana and Lao stand on no dotted circle`). -/
+def lao (db : Database) (glyphOf : Nat → Option Nat) : Model where
+  prepare _ s b := .ok { b with items := (amsOfLao db glyphOf s.definitions b.items.toList).toArray }
+  stages := together
   positioning := positions Scripts.Lao.features
 
 /-! ## Hangul
