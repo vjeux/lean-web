@@ -505,6 +505,9 @@ pub struct Measured {
     /// text.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub whose: BTreeMap<String, BTreeSet<String>>,
+    /// The lane that measures it, where several write its text: what nobody has held against its sentences holds that one alone.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub by: Option<String>,
     /// The comparisons that found nothing on other Lean than this, or with other inputs: they are to be done again before anybody calls the text through, and nobody waits for that.
     #[serde(default)]
     pub again: Vec<String>,
@@ -1058,7 +1061,8 @@ impl Gate {
         let mut done = BTreeSet::new();
         for (&(text, subsystem), stand) in stands.0.iter().filter(|((_, subsystem), _)| is_asked(subsystem)) {
             let measured = self.measured((text, subsystem), &|text| stands.is_written(text));
-            let Measured { entry, lacks, again, later: waits, none: nothing, whose, mutations } = &measured;
+            let Measured { entry, lacks, again, later: waits, none: nothing, whose, mutations, .. } =
+                &measured;
             let is_used = stand.is_written && stand.is_used;
             let is_read = stand.is_read && is_used;
             let is_measured = is_read && lacks.is_empty() && again.is_empty() && waits.is_empty();
@@ -1201,6 +1205,7 @@ impl Gate {
             }
         }
         out.mutations = self.lacks_mutations(entry);
+        out.by = measure.by.clone();
         let none = [("suites", &measure.suites), ("comparisons", &measure.comparisons)];
         out.none
             .extend(none.iter().filter_map(|(what, own)| Some(format!("no {what}: {}", own.why_none()?))));

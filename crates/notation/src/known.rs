@@ -8,7 +8,7 @@ use std::sync::Arc;
 use ::versions::{self, Versions};
 use anyhow::{Context, Result, ensure};
 use notation::whatwg::names_of_headings;
-use units::marks::{Declarations, Mark, number_of};
+use units::marks::{Declarations, Mark, Sentence, number_of};
 
 use crate::phrase::Phrasebook;
 use crate::spec::{self, Spec};
@@ -176,6 +176,11 @@ impl Known {
             _ => {}
         }
         Ok(())
+    }
+
+    /// Whether something besides its marks holds their Lean to a sentence (`Declarations::hold`).
+    pub fn hold(&self, marks: &[Mark], says: &str, unit: &str) -> bool {
+        self.lean.hold(marks, &Sentence::of_itself(says, unit, !unit.contains("/table-")))
     }
 
     /// A number for the words of a sentence, its mark and the Lean that it names.

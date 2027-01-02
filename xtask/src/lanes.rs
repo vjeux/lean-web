@@ -279,6 +279,8 @@ struct Numbers {
     to_write: usize,
     /// Those of them that are paragraphs which nobody has looked at.
     unseen: usize,
+    /// Those with a mark that nobody has held against the sentence (spec 006 DEC-26).
+    marked: usize,
     /// Those that wait for a decision and hold no lane.
     undecided: usize,
     /// Those that are written and that nothing uses, and the relations that no theorem ties to what runs, but for those of which a list says what is to come.
@@ -299,25 +301,28 @@ impl Numbers {
                 State::Unused { .. } if unit.state.is_to_come() => all.undecided += 1,
                 State::Unused { lacks, .. } if lacks.starts_with(THEOREM) => all.untied += 1,
                 State::Unused { .. } => all.unused += 1,
+                State::ToWrite(_) if unit.state.is_marked() => all.marked += 1,
                 State::ToWrite(waits) => {
                     all.to_write += 1;
-                    all.unseen += usize::from(waits.iter().any(|what| what == UNSEEN));
+                    all.unseen += usize::from(waits.contains(UNSEEN));
                 }
             }
         }
         all
     }
 
-    /// Those to be written, and of these the ones that nobody has looked at; those that nothing uses, and those that no theorem ties to what runs; those that are done, those that are written
+    /// Those to be written, and of these the ones that nobody has looked at; those with a mark that nobody has held against the sentence; those that nothing uses, and those that no theorem ties to what runs; those that are done, those that are written
     /// and wait for a second reader, those that ask for nothing and wait for one, and those that are left out.
-    fn shown(&self) -> [String; 8] {
-        let Numbers { done, read_once, nothing_yet, left_out, to_write, unseen, unused, untied, .. } = *self;
-        [to_write, unseen, unused, untied, done, read_once, nothing_yet, left_out].map(grouped)
+    fn shown(&self) -> [String; 9] {
+        let Numbers {
+            done, read_once, nothing_yet, left_out, to_write, unseen, marked, unused, untied, ..
+        } = *self;
+        [to_write, unseen, marked, unused, untied, done, read_once, nothing_yet, left_out].map(grouped)
     }
 
     /// What a second reader has to read.
     fn unread(&self) -> usize {
-        self.read_once + self.nothing_yet
+        self.read_once + self.nothing_yet + self.marked
     }
 }
 
@@ -331,20 +336,22 @@ pub struct Lacks {
     /// How many units of each text are written and do nothing, and nobody has said when they will (spec 006 FR17): that is part of what finishes a text, and does not hold back the next one of
     /// the same subsystem.
     unused: BTreeMap<String, usize>,
+    /// How many of each have a mark that nobody has held against the sentence (spec 006 DEC-26). That is part of what finishes a text, too, and holds back the next subsystem and not the next text of this one. Of a text that another lane measures they are that lane's.
+    marked: BTreeMap<String, usize>,
     /// The entries that nobody measures yet, for a unit of their texts is not written. One that was written before and is not any more lacks nothing by that.
     begun: BTreeSet<String>,
 }
 
-/// What these units lack, as the name of a thing that comes further.
+/// What these units lack, as the names of things that come further.
 const USED: &str = "what uses its units";
+const HELD: &str = "its marks, held against their sentences";
 
 impl Lacks {
     /// Of all texts of a step, as this lane has them.
     pub fn of(lane: &str, step: &Step, all: &[Listed], measured: &All) -> Lacks {
         let mut is_written: BTreeMap<(&str, &str), bool> = BTreeMap::new();
         for unit in step.units(all) {
-            *is_written.entry((&unit.text, &unit.subsystem)).or_insert(true) &=
-                !matches!(unit.state, State::ToWrite(_));
+            *is_written.entry((&unit.text, &unit.subsystem)).or_insert(true) &= !unit.state.is_to_write();
         }
         let own: Vec<(&Measured, bool)> = is_written
             .into_iter()
@@ -357,6 +364,14 @@ impl Lacks {
         let mut lacks = Lacks::default();
         for unit in step.units(all).iter().filter(|unit| unit.state.is_unused() && unit.state.is_to_do()) {
             *lacks.unused.entry(unit.text.clone()).or_default() += 1;
+        }
+        // Where several lanes write a text, its marks hold the one that measures it.
+        let is_own = |unit: &Listed| {
+            let measured = measured.get(&unit.text).and_then(|own| own.get(&unit.subsystem));
+            measured.and_then(|measured| measured.by.as_ref()).is_none_or(|by| by == lane)
+        };
+        for unit in step.units(all).iter().filter(|unit| unit.state.is_marked() && is_own(unit)) {
+            *lacks.marked.entry(unit.text.clone()).or_default() += 1;
         }
         for (measured, _) in &own {
             if is_begun(&measured.entry) {
@@ -420,7 +435,9 @@ impl Lacks {
 
     /// Whether the lane has to do something for one of them before its next text.
     pub fn is_open(&self) -> bool {
-        !self.unused.is_empty() || self.of.values().any(|measured| !measured.lacks.is_empty())
+        !self.unused.is_empty()
+            || !self.marked.is_empty()
+            || self.of.values().any(|measured| !measured.lacks.is_empty())
     }
 
     /// Everything that the lane has to do, by the entry and what it is about, with how far that is.
@@ -431,12 +448,13 @@ impl Lacks {
         let less = |units: usize| vec![(0, -i64::try_from(units).unwrap_or(i64::MAX), 0)];
         of_measures
             .chain(self.unused.iter().map(|(text, units)| ((text.as_str(), USED), less(*units))))
+            .chain(self.marked.iter().map(|(text, units)| ((text.as_str(), HELD), less(*units))))
             .collect()
     }
 
     /// Whether nobody measures this of an entry yet, so that nothing is known of it.
     pub fn is_begun(&self, entry: &str, name: &str) -> bool {
-        name != USED && self.begun.contains(entry)
+        ![USED, HELD].contains(&name) && self.begun.contains(entry)
     }
 
     /// How many suites, comparisons and mutations are lacking.
@@ -487,6 +505,14 @@ impl Lacks {
                 grouped(*units)
             );
         }
+        for (text, units) in &self.marked {
+            let _ = writeln!(
+                out,
+                "  {text}:\n    - {} units have Lean that nobody has held against them, and are not written: `cargo xtask next <lane> --marks` names them. Each counts when a comment beside the Lean quotes the sentence or has its number, `[{text}: 4.2/3, 5]`, or when \
+                 a second reader has signed it",
+                grouped(*units)
+            );
+        }
         for (entry, lack, whose) in &self.others {
             let _ = writeln!(out, "  {entry}, which {whose} does:\n    - {lack}");
         }
@@ -509,8 +535,7 @@ impl Lane {
     /// Where a lane is; none when all of its order is written and measured. It writes every text of a subsystem, one after the other, before it has to measure any of
     /// them, and it measures all of them before it writes the first of another subsystem (spec 006 FR14, FR16). What another lane measures of its texts does not hold it.
     pub fn at(&self, name: &str, all: &[Listed], measured: &All) -> Option<At> {
-        let is_to_write =
-            |step: &Step| step.units(all).iter().any(|unit| matches!(unit.state, State::ToWrite(_)));
+        let is_to_write = |step: &Step| step.units(all).iter().any(|unit| unit.state.is_to_write());
         let is_beside =
             |one: usize, other: usize| !self.subsystems(one, all).is_disjoint(&self.subsystems(other, all));
         let lacks = |step: &usize| Lacks::of(name, &self.steps[*step], all, measured).is_open();
@@ -624,6 +649,9 @@ pub fn next(repo: &Repo, args: &Args) -> Result<Verdict> {
     }
     if args.flag("waiting") {
         return waiting(repo, name, lane, &texts, most, args.flag("words"));
+    }
+    if args.flag("marks") {
+        return only_marked(repo, name, lane, &texts, most, args.flag("words"));
     }
     let gate = gate_of(repo, &texts, &lanes)?;
     let unused = Unused::at(repo, "HEAD")?;
@@ -741,11 +769,13 @@ fn waiting(
     Unused::at(repo, "HEAD")?.iter().for_each(|unused| unused.say_of(&mut all));
     let units = read_once(&lane.steps, &all);
     let nothing = units.iter().filter(|unit| unit.state == State::NothingYet).count();
+    let marked = units.iter().filter(|unit| unit.state.is_marked()).count();
     println!(
-        "{} units of {name} wait for nothing but a second reader: {} are written, and {} are said to ask for nothing",
+        "{} units of {name} wait for nothing but a second reader: {} are written, {} are said to ask for nothing, and {} have Lean that nobody has held against them",
         grouped(units.len()),
-        grouped(units.len() - nothing),
-        grouped(nothing)
+        grouped(units.len() - nothing - marked),
+        grouped(nothing),
+        grouped(marked)
     );
     let unused =
         lane.steps.iter().flat_map(|step| step.units(&all)).filter(|unit| unit.state.is_unused()).count();
@@ -765,11 +795,44 @@ fn waiting(
     Ok(Verdict::Pass)
 }
 
+/// `next --marks <lane>`: the units of which nothing but a mark says that they are done (spec 006 DEC-26), by their texts. The lane holds each against its sentence: where the Lean does what that asks for, its number goes beside it, or six words of it in quotation marks; where not, the Lean is repaired, or the
+/// mark goes.
+fn only_marked(
+    repo: &Repo,
+    name: &str,
+    lane: &Lane,
+    texts: &Texts,
+    most: usize,
+    with_words: bool,
+) -> Result<Verdict> {
+    let is_asked = |text: &str, subsystem: &str| lane.steps.iter().any(|step| step.is_for(text, subsystem));
+    let all = texts.units(repo, &is_asked)?;
+    let units: Vec<&Listed> =
+        read_once(&lane.steps, &all).into_iter().filter(|unit| unit.state.is_marked()).collect();
+    println!(
+        "{} units of {name} have Lean that nobody has held against them, and are not written (spec 006 FR14, DEC-26)",
+        grouped(units.len())
+    );
+    let mut counts: BTreeMap<&str, usize> = BTreeMap::new();
+    units.iter().for_each(|unit| *counts.entry(&unit.text).or_default() += 1);
+    for (text, count) in counts {
+        println!("{:>8}  {text}", grouped(count));
+    }
+    let by_text = by_text(units.into_iter().take(most));
+    for (text, units) in &by_text {
+        println!("\n{text}, the first {}:\n    {}", grouped(units.len()), units.join("\n    "));
+    }
+    if with_words {
+        print_words(repo, texts, by_text, true)?;
+    }
+    Ok(Verdict::Pass)
+}
+
 /// The units of some steps that wait for nothing but a second reader, each once.
 fn read_once<'a>(steps: &[Step], all: &'a [Listed]) -> Vec<&'a Listed> {
     let mut seen = BTreeSet::new();
     let units = steps.iter().flat_map(|step| step.units(all));
-    let is_unread = |unit: &&Listed| matches!(unit.state, State::ReadOnce | State::NothingYet);
+    let is_unread = |unit: &&Listed| unit.state.is_unread() && !unit.state.is_unused();
     units.filter(|unit| is_unread(unit) && seen.insert((&unit.text, &unit.unit))).collect()
 }
 
@@ -826,7 +889,7 @@ fn nobody_writes(lanes: &Lanes, all: &[Listed], texts: &Texts) -> String {
 /// How far a step is, in a few lines.
 fn said(units: &[&Listed]) -> String {
     let numbers = Numbers::of(units);
-    let [to_write, unseen, _, _, done, read_once, nothing_yet, left_out] = numbers.shown();
+    let [to_write, unseen, marked, _, _, done, read_once, nothing_yet, left_out] = numbers.shown();
     // What a lane can do nothing for, by what that waits for: who has to call it, a definition of another text, or a decision.
     let mut of_others: BTreeMap<(&str, &str), usize> = BTreeMap::new();
     for unit in units {
@@ -860,7 +923,7 @@ fn said(units: &[&Listed]) -> String {
         }
     }
     format!(
-        "{to_write} units are to be written, {unseen} of them paragraphs that nobody has looked at.\n\
+        "{to_write} units are to be written, {unseen} of them paragraphs that nobody has looked at. {marked} have Lean that nobody has held against them, and are not written either.\n\
          {done} are done, {read_once} are written and wait for a second reader, {nothing_yet} are said to ask for nothing and wait for one too, and {left_out} are left out with \
          their reasons.\n{waiting}"
     )
@@ -934,10 +997,10 @@ fn where_each_is(
     measured: &All,
 ) -> String {
     let mut out = String::from(
-        "| Lane | Writes | To be written | Of these not looked at | Written, and nothing uses it yet | Written, and no theorem ties it to what runs | Done | Written, wait for a second reader | \
-         Ask for nothing, wait for one | Left out |\n|---|---|---|---|---|---|---|---|---|---|\n",
+        "| Lane | Writes | To be written | Of these not looked at | Nobody has held its Lean against it | Written, and nothing uses it yet | Written, and no theorem ties it to what runs | Done | Written, wait for a second reader | \
+         Ask for nothing, wait for one | Left out |\n|---|---|---|---|---|---|---|---|---|---|---|\n",
     );
-    let empty = " |".repeat(8);
+    let empty = " |".repeat(9);
     for (name, lane) in &lanes.0 {
         let Lane { steps, free } = lane;
         if let Some(why) = free {
@@ -1136,6 +1199,7 @@ mod tests {
     fn written_is_told_from_read() {
         let mut all = units();
         all.push(unit("Codecs|av1:6", State::NothingYet));
+        all.push(unit("Codecs|av1:7", waits(&[coverage::UNHELD])));
         let own: Vec<&Listed> = all.iter().filter(|unit| unit.text == "av1").collect();
         let numbers = Numbers {
             done: 1,
@@ -1144,6 +1208,7 @@ mod tests {
             left_out: 1,
             to_write: 2,
             unseen: 1,
+            marked: 1,
             ..Numbers::default()
         };
         assert_eq!(Numbers::of(&own), numbers);
@@ -1252,9 +1317,10 @@ mod tests {
         all.push(unit("Codecs|vp8:3", State::ReadOnce));
         all.push(unit("Codecs|vp8:4", waits(&["a second reader", "a table"])));
         all.push(unit("Codecs|vp8:5", State::NothingYet));
+        all.push(unit("Codecs|vp8:6", waits(&[coverage::UNHELD])));
         let lanes = Lanes::read("[one]\nsteps = [\"vp8\", \"Codecs: *\"]").unwrap();
         let found = read_once(&lanes.lane("one").unwrap().steps, &all);
-        assert_eq!(by_text(found.into_iter()), [("vp8", vec!["3", "5"]), ("av1", vec!["4"])]);
+        assert_eq!(by_text(found.into_iter()), [("vp8", vec!["3", "5", "6"]), ("av1", vec!["4"])]);
     }
 
     /// spec 006 FR14, FR16: a lane writes all texts of a subsystem, one after the other, before anything has to measure them, and all of them are measured before the
@@ -1310,11 +1376,48 @@ mod tests {
         let shown = where_each_is(&Lanes::read(lanes).unwrap(), &units(), &|_| Vec::new(), &All::new());
         let rows: Vec<&str> = shown.lines().skip(2).collect();
         let all = [
-            "| a | av1 (1 of 2) | 2 | 1 | 0 | 0 | 1 | 1 | 0 | 1 |",
-            "| b | vp8, html (2 of 2) | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |",
-            "| c | no text: builds | | | | | | | | |",
-            "| d | every text is written and measured | | | | | | | | |",
+            "| a | av1 (1 of 2) | 2 | 1 | 0 | 0 | 0 | 1 | 1 | 0 | 1 |",
+            "| b | vp8, html (2 of 2) | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |",
+            "| c | no text: builds | | | | | | | | | |",
+            "| d | every text is written and measured | | | | | | | | | |",
         ];
         assert_eq!(rows, all);
+    }
+
+    /// spec 006 FR14, DEC-26: a unit that has only a mark is not written. A lane holds its marks against their sentences before it begins another subsystem, and goes on with the next text of this one meanwhile, as with what nothing uses yet.
+    #[test]
+    fn marks_are_held_before_the_next_subsystem() {
+        let lanes = Lanes::read("[a]\nsteps = [\"av1\", \"vp8\", \"html\"]").unwrap();
+        let lane = lanes.lane("a").unwrap();
+        let marked = || waits(&[coverage::UNHELD]);
+        let of = |states: [State; 3]| {
+            let places = ["Codecs|av1:1", "Codecs|vp8:1", "Web platform|html:1"];
+            let all: Vec<Listed> =
+                places.iter().zip(states).map(|(place, state)| unit(place, state)).collect();
+            let at = lane.at("a", &all, &All::new()).map(|at| (at.step, at.writes, at.measures));
+            (at, lane.part("a", &all, &All::new()).map(|part| part.to_string()))
+        };
+        let open = || waits(&["a table"]);
+        let (at, part) = of([marked(), open(), open()]);
+        assert_eq!(at, Some((1, true, vec![0])));
+        assert_eq!(part.unwrap(), "Codecs, with 2 units to be written and 0 things to be measured");
+        let (at, part) = of([marked(), State::Done, open()]);
+        assert_eq!(at, Some((0, false, vec![0])));
+        assert_eq!(part.unwrap(), "Codecs, with 1 units to be written and 0 things to be measured");
+        assert_eq!(of([State::ReadOnce, State::Done, open()]).0, Some((2, true, vec![])));
+        let lacks = Lacks::of("a", &lane.steps[0], &[unit("Codecs|av1:1", marked())], &All::new());
+        assert!(
+            lacks.is_open() && lacks.show().contains("1 units have Lean that nobody has held against them"),
+            "{}",
+            lacks.show()
+        );
+        assert_eq!(lacks.by_name().into_keys().collect::<Vec<_>>(), [("av1", HELD)]);
+        // Where several lanes write a text, they hold the one that measures it: three sentences of ECMA-262 wait for proofs of machine's, and notation goes on with CSS.
+        let by = |by: &str| {
+            let measured = Measured { entry: "av1".into(), by: Some(by.into()), ..Measured::default() };
+            let measured = [("av1".to_string(), [("Codecs".to_string(), measured)].into())].into();
+            Lacks::of("a", &lane.steps[0], &[unit("Codecs|av1:1", marked())], &measured).is_open()
+        };
+        assert_eq!([by("a"), by("b")], [true, false]);
     }
 }

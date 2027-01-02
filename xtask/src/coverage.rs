@@ -15,7 +15,7 @@ use conformance::{Cause, NO_EDITION, NO_TEST, Reason, Status, Summary, grouped};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest as _, Sha256};
 use units::UNDEFINED;
-use units::marked::SECOND_OF_NOTHING;
+use units::marked::{MARKED, SECOND_OF_NOTHING};
 use units::scope::{self, Line, Scope, Why};
 use versions::{DEFAULT_SET, VersionSet, Versions};
 
@@ -425,6 +425,20 @@ impl State {
         matches!(self, State::Unused { .. })
     }
 
+    /// Whether a mark is all that says that it is done: some Lean is there for it, and nothing holds that to its very sentence, no quotation beside it, not its number and no second reader (spec 006 DEC-26). It is not written, and what there is to do is to hold the two against
+    /// each other. What else it waits for others have to do.
+    pub fn is_marked(&self) -> bool {
+        let is_of_others = |what: &String| {
+            what.starts_with(SECOND_READER) || what.starts_with(USER) || what.starts_with(DEFINITION)
+        };
+        matches!(self, State::ToWrite(waits) if waits.contains(UNHELD) && waits.iter().all(|what| what == UNHELD || is_of_others(what)))
+    }
+
+    /// Whether nobody has written anything for it.
+    pub fn is_to_write(&self) -> bool {
+        matches!(self, State::ToWrite(_)) && !self.is_marked()
+    }
+
     /// Whether it is written, and what makes it do something has its place: a unit of another text, or a theorem that is still to be proved.
     pub fn is_to_come(&self) -> bool {
         match self {
@@ -437,6 +451,7 @@ impl State {
     /// Whether nobody but the one who has written it, or marked it, has read it.
     pub fn is_unread(&self) -> bool {
         matches!(self, State::ReadOnce | State::NothingYet | State::Unused { is_read: false, .. })
+            || self.is_marked()
     }
 
     /// How much is there of it: nothing, what waits for its caller in another text, or all of it, whether something uses it or not.
@@ -478,6 +493,9 @@ impl Unit {
 /// What an operation waits for that no algorithm calls yet, and of which its text says who has to: `a caller: html#update-the-rendering`.
 pub const CALLER: &str = "a caller: ";
 
+/// What a unit waits for whose mark nobody has held against the sentence.
+pub const UNHELD: &str = MARKED;
+
 /// What its Lean waits for that nothing uses, and a relation that no theorem ties to what runs (`State::Unused`).
 pub const USER: &str = "a caller";
 pub const THEOREM: &str = "a theorem";
@@ -489,8 +507,11 @@ pub const DEFINITION: &str = "a definition of another text: ";
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 struct Count {
     units: usize,
-    /// Only a second reader is missing.
+    /// Only a second reader is missing of what is written; and of what one agent says to ask for nothing.
     read_once: usize,
+    nothing_yet: usize,
+    /// A mark says that it is done, and nobody has held that against the sentence.
+    marked: usize,
     transcribed: usize,
     /// Those of them that call nothing that is not transcribed, and neither does what they call.
     closed: usize,
@@ -511,6 +532,8 @@ impl Count {
     fn add(&mut self, other: Count) {
         self.units += other.units;
         self.read_once += other.read_once;
+        self.nothing_yet += other.nothing_yet;
+        self.marked += other.marked;
         self.transcribed += other.transcribed;
         self.closed += other.closed;
         self.unknown += other.unknown;
@@ -521,23 +544,33 @@ impl Count {
         self.prose += other.prose;
     }
 
+    /// What is written of all that counts, as `progress` has it: what waits only for a second reader is, and neither what does nothing nor what has only a mark; what nobody has looked at counts, for some of it asks for something. What asks for nothing does not count, also where only one
+    /// agent says so, and has columns of its own.
+    fn share(&self) -> f64 {
+        let written = self.transcribed + self.read_once;
+        let all = self.units - self.left_out - self.nothing_yet + self.prose;
+        if all == 0 { 0.0 } else { 100.0 * written as f64 / all as f64 }
+    }
+
     /// The cells of a table.
     fn cells(&self) -> String {
-        let left = self.units - self.left_out;
-        let percent = if left == 0 { 0.0 } else { 100.0 * self.transcribed as f64 / left as f64 };
         let closed = match (self.closed, self.unknown) {
             (closed, 0) => grouped(closed),
             (0, _) => "not known".to_string(),
             (closed, unknown) => format!("{}, {} not known", grouped(closed), grouped(unknown)),
         };
         format!(
-            "{} | {} | {} ({percent:.1} %) | {closed} | {} | {} | {} | {} | {}",
+            "{} | {} ({:.1} %) | {} | {} | {closed} | {} | {} | {} | {} | {} | {} | {}",
             grouped(self.units),
+            grouped(self.transcribed + self.read_once),
+            self.share(),
             grouped(self.read_once),
             grouped(self.transcribed),
+            grouped(self.marked),
             grouped(self.unused),
             grouped(self.untied),
             grouped(self.left_out),
+            grouped(self.nothing_yet),
             grouped(self.unread),
             grouped(self.prose)
         )
@@ -3433,7 +3466,9 @@ impl Counted {
                 }
                 count.add(Count {
                     units: 1,
-                    read_once: usize::from(unit.is_read_once() || unit.is_nothing_yet()),
+                    read_once: usize::from(unit.is_read_once()),
+                    nothing_yet: usize::from(unit.is_nothing_yet()),
+                    marked: usize::from(unit.state().is_marked()),
                     transcribed: usize::from(unit.is_transcribed()),
                     closed: usize::from(*is_closed && is_known),
                     unknown: usize::from(unit.is_transcribed() && !is_known),
@@ -3458,9 +3493,9 @@ impl Counted {
 
     /// Every subsystem, or the texts of the named ones, and the constructs that hold the most back.
     fn show(&self, named: &[String], texts: &[Text]) -> String {
-        let head = "Units | Read once | Transcribed | Closed | Written, and nothing uses it yet | Written, and no theorem ties it to what runs | Left out | \
-                    In texts without a reader | Paragraphs not looked at";
-        let line = "|---|---|---|---|---|---|---|---|---|---|";
+        let head = "Units | Written, of all that counts | Of these read once | Transcribed | Closed | Nobody has held its Lean against it | Written, and nothing uses it yet | \
+                    Written, and no theorem ties it to what runs | Left out | Asks for nothing, as one agent says | In texts without a reader | Paragraphs not looked at";
+        let line = "|---|---|---|---|---|---|---|---|---|---|---|---|---|";
         let mut out = String::new();
         if named.is_empty() {
             let _ = writeln!(out, "| Subsystem | {head} |\n{line}");
@@ -4325,14 +4360,20 @@ mod tests {
         };
         let two = Count { units: 3, transcribed: 1, unknown: 1, ..Count::default() };
         assert_eq!(seen(r#""waits":["a second reader"]"#), Count { units: 4, read_once: 1, ..two });
+        // What has only a mark is not written, and stands apart (spec 006 DEC-26); and what one agent says to ask for nothing counts in no share.
+        let marked = seen(r#""waits":["somebody to hold the Lean against it"]"#);
+        assert_eq!(marked, Count { units: 4, marked: 1, ..two });
+        let nothing = seen(r#""waits":["a second reader of what asks for nothing"]"#);
+        assert_eq!(nothing, Count { units: 4, nothing_yet: 1, ..two });
+        assert!((marked.share() - 25.0).abs() < 0.1 && (nothing.share() - 33.3).abs() < 0.1);
         // Its steps can call something that nobody else has read either: it is written all the same, and with anything else beside it, it is not.
         let of_helper = r#""waits":["a second reader","a second reader of a helper"]"#;
         assert_eq!(seen(of_helper), Count { units: 4, read_once: 1, ..two });
         assert_eq!(seen(r#""waits":["a second reader","a table"]"#), Count { units: 4, ..two });
         assert_eq!(seen(r#""waits":[]"#), Count { units: 4, transcribed: 2, unknown: 2, ..two });
         assert_eq!(seen(r#""excluded":"it only tells what the section is about""#), two);
-        assert_eq!(of("Shapes").cells(), "6 | 1 | 4 (80.0 %) | 1 | 0 | 0 | 1 | 0 | 0");
-        assert_eq!(of("Words").cells(), "3 | 0 | 1 (33.3 %) | not known | 0 | 0 | 0 | 0 | 1");
+        assert_eq!(of("Shapes").cells(), "6 | 5 (100.0 %) | 1 | 4 | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0");
+        assert_eq!(of("Words").cells(), "3 | 1 (25.0 %) | 0 | 1 | not known | 0 | 0 | 0 | 0 | 0 | 0 | 1");
         assert_eq!(grouped(1_234_567) + &grouped(999), "1,234,567999");
         let refused = |lines: &str| {
             let texts = [text("one", "Shapes")];
@@ -4948,7 +4989,10 @@ mod tests {
         assert_eq!(counted.constructs(|_| true), [("a table", 2), ("a formula", 1), (SECOND_READER, 1)]);
         assert_eq!(counted.constructs(|name| name == "Shapes"), [(SECOND_READER, 1)]);
         let shown = counted.show(&["Words".to_string()], &[text("two", "Words")]);
-        assert!(shown.contains("| two | 2 | 0 | 1 (50.0 %) | not known | 0 | 0 | 0 | 0 | 1 |"), "{shown}");
+        assert!(
+            shown.contains("| two | 2 | 1 (33.3 %) | 0 | 1 | not known | 0 | 0 | 0 | 0 | 0 | 0 | 1 |"),
+            "{shown}"
+        );
         assert!(!shown.contains("somebody to look at it"), "{shown}");
         assert!(!shown.contains(SECOND_READER), "{shown}");
     }
@@ -4959,7 +5003,7 @@ mod tests {
     fn what_does_nothing_is_not_transcribed() {
         let counted = counted();
         let shapes = |counted: &Counted| counted.count(|name, _| name == "Shapes").cells();
-        assert_eq!(shapes(&counted), "6 | 1 | 4 (80.0 %) | 1 | 0 | 0 | 1 | 0 | 0");
+        assert_eq!(shapes(&counted), "6 | 5 (100.0 %) | 1 | 4 | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0");
         let (mut done, mut once) = (Vec::new(), Vec::new());
         for unit in counted.units.iter().filter(|(name, _)| name == "Shapes").map(|(_, unit)| unit) {
             if unit.is_transcribed() {
@@ -4975,10 +5019,10 @@ mod tests {
         );
         let counted = Counted { unused: Some(serde_json::from_str(&unused).unwrap()), ..counted };
         assert_eq!(
-            shapes(&counted).split(" | ").nth(4).zip(shapes(&counted).split(" | ").nth(5)),
+            shapes(&counted).split(" | ").nth(6).zip(shapes(&counted).split(" | ").nth(7)),
             Some(("1", "1"))
         );
-        assert!(shapes(&counted).starts_with("6 | 0 | 3 ("), "{}", shapes(&counted));
+        assert!(shapes(&counted).starts_with("6 | 3 (60.0 %) | 0 | 3 |"), "{}", shapes(&counted));
         let shown = counted.show(&["Shapes".to_string()], &[text("one", "Shapes")]);
         assert!(
             shown.contains(
@@ -4997,7 +5041,7 @@ mod tests {
                 .unwrap()
                 .1;
             unit.waits = waits;
-            (unit.state(), shapes(&own).split(" | ").nth(4).unwrap().to_string())
+            (unit.state(), shapes(&own).split(" | ").nth(6).unwrap().to_string())
         };
         let unused = |is_read| State::Unused { lacks: USER.to_string(), is_read };
         assert_eq!(of(&[USER]), (unused(true), "1".to_string()));
@@ -5018,7 +5062,10 @@ mod tests {
         for row in rows() {
             assert!(shown.contains(&format!("\n| {} | ", row.subsystem)), "{}: {shown}", row.subsystem);
         }
-        assert!(shown.contains("\n| Nothing yet | 0 | 0 | 0 (0.0 %) | 0 | 0 | 0 | 0 | 0 | 0 |\n"), "{shown}");
+        assert!(
+            shown.contains("\n| Nothing yet | 0 | 0 (0.0 %) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |\n"),
+            "{shown}"
+        );
         assert!(shown.contains("\n       1  spec 001 DEC-3\n"), "{shown}");
     }
 
@@ -5433,6 +5480,14 @@ mod tests {
         let mut states = States::default();
         states.add("9".into(), State::NothingYet);
         assert_eq!(states.units()["9"], State::NothingYet);
+        // What has only a mark is open, and is told from what nobody has written: what else it waits for others have to do (spec 006 DEC-26).
+        for others in [&[][..], &["a second reader of a helper"], &[USER], &[elsewhere]] {
+            let state = of(&[&[UNHELD], others].concat());
+            assert!(state.is_marked() && state.is_unread() && state.is_to_do(), "{state:?}");
+            assert!(!state.is_to_write() && !state.is_unused(), "{state:?}");
+        }
+        assert!(!of(&[UNHELD, "a table"]).is_marked() && of(&[UNHELD, "a table"]).is_to_write());
+        assert!(!of(&["a table"]).is_marked() && !of(&["a second reader"]).is_marked());
     }
 
     /// spec 004 FR25: runs of a suite can be for another subsystem than the suite's own, by what they say: Temporal's in test262.

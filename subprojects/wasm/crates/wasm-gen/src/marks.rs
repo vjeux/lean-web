@@ -20,7 +20,7 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail, ensure};
 use units::marks::{
-    Declarations, Mark, Once, Readings, Signed, is_second, marks, nothing, number_of, second,
+    Declarations, Mark, Once, Readings, Sentence, Signed, is_second, marks, nothing, number_of, second,
 };
 
 use crate::coverage::Unit;
@@ -50,7 +50,7 @@ impl Marked {
     /// The marks in the directory of a version, for the project in `root`, with the text of the generated modules.
     pub fn read(directory: &Path, root: &Path, generated: &[(String, String)]) -> Result<Marked> {
         let mut lean = Declarations::of(&root.join("subprojects/wasm/lean"))?;
-        generated.iter().for_each(|(_, text)| lean.add(text));
+        generated.iter().for_each(|(_, text)| lean.add_generated(text));
         let path = directory.join("marks.txt");
         let text = std::fs::read_to_string(&path).with_context(|| format!("reading {}", path.display()))?;
         Ok(Marked {
@@ -62,7 +62,7 @@ impl Marked {
         })
     }
 
-    /// Say of each unit with a mark that it is done, or waits for a second reader. Every mark has to name a unit and what there is.
+    /// Say of each unit with a mark that it is done, or waits for a second reader: also as one that is written, where the Lean is held to its very words (`Declarations::hold`). Every mark has to name a unit and what there is.
     pub fn apply(&self, units: &mut [Unit]) -> Result<()> {
         let mut left: BTreeSet<&String> = self.by_unit.keys().collect();
         for unit in units {
@@ -74,7 +74,11 @@ impl Marked {
             let own = marks(mark)?;
             (unit.waits, unit.excluded) = match self.readings.has(&name, number) {
                 true => (None, nothing(&own)),
-                false => (Some(second(&own)), None),
+                false => {
+                    let is_held = self.readings.had(&name, number)
+                        || self.lean.hold(&own, &Sentence::of_itself(&unit.says, &name, true));
+                    (Some(second(&own, is_held)), None)
+                }
             };
         }
         ensure!(left.is_empty(), "marks.txt has units that are not there: {left:?}");
@@ -190,7 +194,7 @@ fn parse(text: &str) -> Result<BTreeMap<String, String>> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use units::marks::{SECOND, SECOND_OF_NOTHING};
+    use units::marks::{MARKED, SECOND, SECOND_OF_NOTHING};
 
     fn unit(says: &str) -> Unit {
         Unit {
@@ -225,26 +229,30 @@ mod tests {
             units[0].waits
         };
         let mark = "# About them.\nexec/x:_A,_b Wasm.f\n";
-        let mut first = marked(mark, "namespace Wasm\ndef f := 1\nend Wasm\n");
-        assert_eq!(waits(&first, "It is 1."), Some(SECOND));
-        let number = first.number(&unit("It is 1."), "Wasm.f").unwrap();
+        // By itself a mark says no more than who wrote it does; what quotes the sentence holds its Lean to it (spec 006 DEC-26).
+        let alone = marked(mark, "namespace Wasm\ndef f := 1\nend Wasm\n");
+        assert_eq!(waits(&alone, "Its value is always 1."), Some(MARKED));
+        let mut first =
+            marked(mark, "namespace Wasm\n/-- \"Its value is always 1.\" -/\ndef f := 1\nend Wasm\n");
+        assert_eq!(waits(&first, "Its value is always 1."), Some(SECOND));
+        let number = first.number(&unit("Its value is always 1."), "Wasm.f").unwrap();
         first.readings.add("exec/x:_A,_b", number, "crypto");
-        assert_eq!(waits(&first, "It is 1."), None);
-        assert_eq!(waits(&first, "It is 2."), Some(SECOND));
+        assert_eq!(waits(&first, "Its value is always 1."), None);
+        assert_eq!(waits(&first, "Its value is always 2."), Some(SECOND));
         // What a mark says to ask for nothing is not written: it waits for somebody who says so too, and is left out then.
         let mut nothing = marked("exec/x:_A,_b reader\n", "");
-        assert_eq!(waits(&nothing, "It is 1."), Some(SECOND_OF_NOTHING));
-        let number = nothing.number(&unit("It is 1."), "reader").unwrap();
+        assert_eq!(waits(&nothing, "Its value is always 1."), Some(SECOND_OF_NOTHING));
+        let number = nothing.number(&unit("Its value is always 1."), "reader").unwrap();
         nothing.readings.add("exec/x:_A,_b", number, "crypto");
         let state = |marked: &Marked| {
-            let mut units = [unit("It is 1.")];
+            let mut units = [unit("Its value is always 1.")];
             marked.apply(&mut units).unwrap();
             (units[0].waits, units[0].excluded.is_some())
         };
         assert_eq!((state(&nothing), state(&first)), ((None, true), (None, false)));
         let other = marked(mark, "namespace Wasm\ndef f := 2\nend Wasm\n");
         let other = Marked { readings: first.readings, ..other };
-        assert_eq!(waits(&other, "It is 1."), Some(SECOND));
+        assert_eq!(waits(&other, "Its value is always 1."), Some(SECOND));
     }
 
     /// spec 016 FR1, spec 010 FR12: who signs a unit by its name signs no other one, and who signs a page signs all of it.

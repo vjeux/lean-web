@@ -15,7 +15,7 @@
 //! (spec 003 FR14), which has a file of rules (`rules`).
 //!
 //! A mark counts when a second agent has read it, and `readings.txt` keeps that with a number for the words, the mark and the Lean that it names:
-//! when one of them changes, it has to be read again.
+//! when one of them changes, it has to be read again. Until then its sentence is written only where something besides the mark holds the Lean to it (`Declarations::hold`).
 //!
 //! Every text counts by its parts, whether it has such a file or not, so that how much there is to do does not depend on whether somebody has begun: each is a unit,
 //! `5.3/2`. It is done by its mark, or by that of all of its unit, or when a library quotes it, or names its rule, and cites the section; what is no prose is done when a
@@ -34,7 +34,9 @@ use std::path::Path;
 use anyhow::{Context as _, Result, bail, ensure};
 
 use crate::beside::Accounted;
-use crate::marks::{Declarations, Mark, Readings, Signed, Waiting, marks, nothing, number_of, second};
+use crate::marks::{
+    Declarations, Mark, Readings, Sentence, Signed, Waiting, marks, nothing, number_of, second,
+};
 use crate::program::{Counted, Said};
 use crate::rules;
 use crate::sentences::{Form, Passage, Quotation};
@@ -45,7 +47,7 @@ use crate::unit::{Kind, Unit};
 pub const FILE: &str = "marks.txt";
 pub const READINGS: &str = "readings.txt";
 
-pub use crate::marks::{SECOND, SECOND_OF_NOTHING};
+pub use crate::marks::{MARKED, SECOND, SECOND_OF_NOTHING};
 
 /// What a sentence waits for that no word of binds, and what an example does.
 pub const PROSE: &str = "somebody to look at it";
@@ -209,6 +211,10 @@ struct Part<'a> {
     waits: BTreeSet<&'static str>,
     /// Where those stand that do, `<path>:<line>`: nowhere for what nobody has to read again.
     by: BTreeSet<&'a str>,
+    /// Whether who cites its section means it: the only sentence, table or formula there, an example, or a step of what has a number of its own.
+    is_all: bool,
+    /// Whether they only cite a section with other tables or formulas: that says where the Lean for them is, and nothing of this one.
+    is_of_all: bool,
 }
 
 impl Marked<'_> {
@@ -379,20 +385,34 @@ impl Marked<'_> {
 
     /// Say of a unit what its mark makes of it, the first of these names that has one. One that nobody else has read waits for that, whatever comments account for; one
     /// that is read says of a unit that comments account for nothing more. What only comments account for, `by`, waits for a second agent, too.
-    fn mark(&self, says: &Says, unit: &mut Unit, names: &[Name], numbers: &Numbers, by: &BTreeSet<&str>) {
+    fn mark(
+        &self,
+        says: &Says,
+        unit: &mut Unit,
+        (names, sentence): (&[Name], Option<Sentence<'_>>),
+        numbers: &Numbers,
+        (by, is_of_all): (&BTreeSet<&str>, bool),
+    ) {
         if unit.excluded.is_some() {
             unit.waits.clear();
             return;
         }
         let Some(name) = names.iter().find(|name| numbers.contains_key(name)) else {
             if unit.waits.is_empty() && !self.is_read_beside(says, &names[0], by) {
-                unit.waits.push(SECOND.to_string());
+                // One that somebody had read, and whose Lean is another one since, waits for the same again.
+                let was_read = self.readings.number(&names[0].show()).is_some();
+                unit.waits.push(if is_of_all && !was_read { MARKED } else { SECOND }.to_string());
             }
             return;
         };
         let own = marks(&self.markings[name].mark).unwrap_or_default();
         if !self.is_read(name, numbers) {
-            unit.waits = vec![second(&own).to_string()];
+            // What a comment of the library accounts for without the mark is written, whatever that names. Where somebody had read the mark and its Lean is another one since, it is written as before and waits for the
+            // same again.
+            let is_held = unit.waits.is_empty() && !is_of_all
+                || numbers.get(name).is_some_and(|number| self.readings.had(&name.show(), *number))
+                || sentence.is_some_and(|sentence| self.lean.hold(&own, &sentence));
+            unit.waits = vec![second(&own, is_held).to_string()];
         } else if !unit.waits.is_empty() {
             unit.waits.clear();
             unit.excluded = nothing(&own).map(str::to_string);
@@ -408,13 +428,13 @@ impl Marked<'_> {
         if parts.is_empty() {
             let mut unit = said.unit.clone();
             let by = said.by.iter().map(String::as_str).collect();
-            self.mark(says, &mut unit, &[whole], numbers, &by);
+            self.mark(says, &mut unit, (&[whole], None), numbers, (&by, false));
             return vec![of(unit)];
         }
         // The number of an item is no sentence, though it has a place among them: the marks go by these.
         let own = parts.into_iter().zip(said.passage.parts()).enumerate();
         let own = own.filter(|(_, (_, (form, says)))| *form != Form::Prose || !is_only_a_number(says));
-        let own = own.map(|(i, (Part { kind, waits, by }, _))| {
+        let own = own.map(|(i, (Part { kind, waits, by, is_all, is_of_all }, (_, words)))| {
             let mut unit = Unit {
                 unit: format!("{}/{}", said.unit.unit, i + 1),
                 kind,
@@ -423,7 +443,9 @@ impl Marked<'_> {
                 ..said.unit.clone()
             };
             let name = Name::of(&said.unit.unit, Some(i + 1));
-            self.mark(says, &mut unit, &[name, whole.clone()], numbers, &by);
+            let sentence = Sentence::of_unit(words, &said.unit.unit, i + 1, is_all).of_text(cited);
+            let by = (&by, is_of_all);
+            self.mark(says, &mut unit, (&[name, whole.clone()], Some(sentence)), numbers, by);
             of(unit)
         });
         own.collect()
@@ -437,6 +459,12 @@ pub fn is_only_a_number(says: &str) -> bool {
     let is_dotted = || own.split('.').all(|part| part.bytes().all(|byte| byte.is_ascii_digit()));
     let is_short = own.chars().count() <= 1 || is_roman() || is_dotted();
     is_short && !says.contains(' ')
+}
+
+/// Whether a section is called by what it is, `Algorithm 8`: all of it is one thing, and who cites it means each of its steps.
+fn is_one_thing(section: &str) -> bool {
+    let own = section.rsplit(", ").next().unwrap_or(section);
+    ["Algorithm ", "Figure ", "Table "].iter().any(|what| own.starts_with(what))
 }
 
 /// What each part of a unit is, and what comments make of it.
@@ -471,10 +499,12 @@ fn by_comments<'a>(says: &Says<'a>, cited: &str, said: &'a Said) -> Vec<Part<'a>
         }
     }
     let forms = passage.parts();
-    // A program that reads a table or a grammar puts a comment with its section above what it makes of it: where the section has more of them than there are such comments, nobody can say which one it has.
+    // A program that reads a table or a grammar puts a comment with its section above what it makes of it: where the section has more of them than there are such comments, nobody can say which one it has. All the same it has read them from the text, and not somebody.
     let constructs =
         places.iter().filter(|(paragraph, _)| passage.construct(*paragraph).is_some()).count().max(1);
     let of_programs = of_section.iter().filter(|at| is_generated(at)).count();
+    let is_sentence = |(form, says): &&(Form, &str)| *form == Form::Prose && !is_only_a_number(says);
+    let is_alone = forms.iter().filter(is_sentence).count() == 1;
     let of_part = |(i, (paragraph, _)): (usize, &(usize, _))| {
         let construct = passage.construct(*paragraph);
         let open = bound[i].iter().filter(|(_, by)| by.is_empty()).map(|(waits, _)| *waits);
@@ -514,12 +544,19 @@ fn by_comments<'a>(says: &Says<'a>, cited: &str, said: &'a Said) -> Vec<Part<'a>
         if !waits.is_empty() {
             by.clear();
         }
+        // An example is held by the test that runs it.
+        let is_all = match kind {
+            Kind::Data => true,
+            _ if is_prose => is_alone,
+            _ => constructs == 1 || is_one_thing(&unit.unit),
+        };
         // What the text's own program has is read with that program.
         if said.read.contains(&(i + 1)) {
             waits.clear();
             by.clear();
         }
-        Part { kind, waits, by }
+        let is_of_all = !is_prose && !is_all && of_programs == 0 && !by.is_empty();
+        Part { kind, waits, by, is_all, is_of_all }
     };
     places.iter().enumerate().map(of_part).collect()
 }
@@ -534,7 +571,9 @@ fn read_modules(lean: &mut Declarations, folder: &Path) -> Result<()> {
         if asked::known::is_dir(&path) {
             read_modules(lean, &path)?;
         } else if path.extension().is_some_and(|extension| extension == "lean") {
-            lean.add(&text(&path)?);
+            let is_generated = is_generated(&path.display().to_string());
+            let text = text(&path)?;
+            if is_generated { lean.add_generated(&text) } else { lean.add(&text) }
         }
     }
     Ok(())
@@ -1002,7 +1041,7 @@ mod tests {
         assert_eq!(project.units("# nothing yet\n"), (open.to_vec(), vec![]));
         let mut once = open.clone();
         for (i, name) in [(0, "3/1"), (1, "3/2"), (4, "4/1"), (5, "erratum 7")] {
-            once[i] = format!("{name} {}", if i == 0 { SECOND_OF_NOTHING } else { SECOND });
+            once[i] = format!("{name} {}", if i == 0 { SECOND_OF_NOTHING } else { MARKED });
         }
         assert_eq!(project.units(MARKS), (once.to_vec(), vec![]));
         project.sign(&["3", "4", "--but", "3/2"]).unwrap();
@@ -1028,8 +1067,11 @@ mod tests {
         project.sign(&[]).unwrap();
         assert_eq!(project.units(MARKS), read(9));
         // The Lean is another one, or the words are.
+        // Somebody had held it against the sentence, so it stays written and waits for the same again.
         project.write("lean/Box/Lid.lean", "namespace Box\n/-- Blue. -/\ndef lid := 2\nend Box\n");
-        assert_eq!(project.units(MARKS), read(1));
+        let mut again = read(1);
+        again.0[1] = format!("3/2 {SECOND}");
+        assert_eq!(project.units(MARKS), again);
         let (_, wrong) = project.units(&MARKS.replace("A box is a", "A box was a"));
         assert_eq!(wrong, ["the mark of 3/1: it has other words: A box is a thing."]);
     }
@@ -1077,6 +1119,42 @@ mod tests {
         assert_eq!((written(quoted), waiting_for(&project, &[])), ("3/2 3/4".to_string(), String::new()));
         project.sign(&["3/2"]).unwrap();
         assert_eq!((written(quoted), waiting_for(&project, &[])), ("3/4".to_string(), "3/2".to_string()));
+    }
+
+    /// spec 004 FR25, spec 006 DEC-26: a comment that cites a section is about its table, where it has one. Of several it says nothing of each: they are open until somebody holds the Lean to them by their numbers, or has read them. (961 figures, formulas and pieces of C of GLSL ES counted as written by
+    /// comments that cite their sections, and nobody had looked at one of them.)
+    #[test]
+    fn a_section_is_none_of_its_tables() {
+        let project = Project::new("tables");
+        let waits = |project: &Project, what: &str| -> String {
+            let (tree, mut all) = (project.tree(), text());
+            all[0].units.truncate(1);
+            let passage = &mut all[0].units[0].passage;
+            passage.push("Code  Meaning", Form::Notation);
+            passage.is_of(Kind::Table, "a table");
+            all[0].units[0].by = tree.places_of("rfc9000", "3").into_iter().map(str::to_string).collect();
+            apply(&project.0, &tree, ("rfc9000", "1"), &mut all).unwrap();
+            let own = all.remove(0).units.into_iter().map(|said| said.unit);
+            own.filter(|unit| unit.waits == [what]).map(|unit| unit.unit).collect::<Vec<_>>().join(" ")
+        };
+        let key =
+            |comment: &str| project.write("lean/Box/Key.lean", &format!("/-- {comment} -/\ndef key := 1\n"));
+        key("RFC 9000, 3: the bits and the codes.");
+        assert_eq!((waits(&project, MARKED), waits(&project, SECOND)), ("3/4 3/5".into(), String::new()));
+        // A program that has made something of them has read them from the text.
+        project.write("lean/Box/Gen/Bits.lean", "/-- (RFC 9000, 3) -/\ndef bits := 1\n");
+        assert_eq!((waits(&project, MARKED), waits(&project, SECOND)), (String::new(), "3/4 3/5".into()));
+        project.write("lean/Box/Gen/Bits.lean", "def bits := 1\n");
+        // A mark with its number beside the Lean holds the one that it is about.
+        project.write(
+            "spec-data/rfc9000/1/marks.txt",
+            "3/4 Box.key\n  Name Bits\n3/5 Box.lid\n  Code Meaning\n",
+        );
+        project.write(
+            "lean/Box/Key.lean",
+            "namespace Box\n/-- The bits (RFC 9000, 3). [RFC 9000: 3/4] -/\ndef key := 1\nend Box\n",
+        );
+        assert_eq!((waits(&project, MARKED), waits(&project, SECOND)), ("3/5".into(), "3/4".into()));
     }
 
     /// spec 006 FR15, spec 004 FR25: a comment that quotes a sentence, or cites what nobody can quote, says no more than a mark that the Lean beside it does that: a second agent reads the two, and reads
@@ -1230,8 +1308,8 @@ mod tests {
         for (i, line) in [
             (0, format!("3/1\tprose\t({reader})\treader\tA box is a thing.")),
             (1, "3/2\trequirement\t\tBox.lid\tIts lid MUST be blue.".into()),
-            (4, format!("4/1\tprose\t{SECOND}\tchoice\tHow long is open.")),
-            (5, format!("erratum_7\tdefinition\t{SECOND}\tissue keys\t")),
+            (4, format!("4/1\tprose\t{MARKED}\tchoice\tHow long is open.")),
+            (5, format!("erratum_7\tdefinition\t{MARKED}\tissue keys\t")),
         ] {
             marked[i] = line;
         }
@@ -1264,8 +1342,8 @@ mod tests {
             Shown::of(&project.0, &tree, ("rfc9000", "1"), &all).unwrap().show(names)
         };
         let shown = show(&["3/1", "3/2"]).unwrap();
-        let expected = "rfc9000, 3\n  /1 (waits for a second reader) A box is a thing.\n      = Box.lid\n      | /-- Blue. -/\n      | def lid := 1\n  /2 (waits for \
-                        a second reader) Its lid MUST be blue.\n      = Box.lid\n\n";
+        let expected = "rfc9000, 3\n  /1 (waits for somebody to hold the Lean against it) A box is a thing.\n      = Box.lid\n      | /-- Blue. -/\n      | def lid := 1\n  /2 (waits for \
+                        somebody to hold the Lean against it) Its lid MUST be blue.\n      = Box.lid\n\n";
         assert_eq!(shown, expected);
         let unread = show(&[]).unwrap();
         assert!(unread.contains("rfc9000, 4\n      = choice\n") && !unread.contains("It is so."), "{unread}");
@@ -1283,7 +1361,8 @@ mod tests {
         let shown = Shown::of(&project.0, &tree, ("rfc9000", "1"), &all).unwrap().show(&["3"]).unwrap();
         assert!(
             shown.contains("/3 (the number of an item) 2.")
-                && shown.contains("/4 (waits for a second reader) Its lid MUST be blue."),
+                && shown
+                    .contains("/4 (waits for somebody to hold the Lean against it) Its lid MUST be blue."),
             "{shown}"
         );
     }

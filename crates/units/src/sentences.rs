@@ -932,6 +932,37 @@ pub fn quotations(comment: &str, of: Option<&str>) -> Vec<Quotation> {
     found
 }
 
+/// So many words in a row of a sentence are from that one.
+const OF_ONE: usize = 6;
+
+/// Whether each sentence of a text is called by its number, or is in a quotation with something by which it is told from all others: some words of it in a row, half of it, or all of it. Whoever wrote that had each before them. What is too short to be
+/// quoted, such as `Note 1.`, asks for nothing.
+pub fn account_for_each<'a>(
+    quotations: impl IntoIterator<Item = &'a Quotation>,
+    places: &BTreeSet<usize>,
+    text: &str,
+) -> bool {
+    let line = |text: &str| -> String {
+        words(text, 0).iter().map(|word| format!(" {}", word.text)).collect::<String>() + " "
+    };
+    let count = |line: &str| line.split_whitespace().count();
+    let pieces: Vec<&String> = quotations.into_iter().flat_map(|own| &own.pieces).collect();
+    let is_quoted = |own: &str| {
+        pieces.iter().any(|piece| {
+            own.contains(piece.as_str()) && (count(piece) >= OF_ONE || 2 * count(piece) >= count(own))
+                || piece.contains(own)
+        })
+    };
+    let all = (1..).zip(of_paragraph(text).into_iter().map(line));
+    let mut all = all.filter(|(place, own)| places.contains(place) || count(own) >= SHORT).peekable();
+    all.peek().is_some() && all.all(|(place, own)| places.contains(&place) || is_quoted(&own))
+}
+
+/// The sentences of a paragraph that is one unit, in their order: what a comment and a mark call `flow-content/prose-47/2` is the second of these.
+pub fn of_paragraph(text: &str) -> Vec<&str> {
+    sentences_of(text).into_iter().filter(|own| own.contains(char::is_alphanumeric)).collect()
+}
+
 /// The sentences of a quotation.
 fn sentences_of(part: &str) -> Vec<&str> {
     let mut ends = sentence_ends(part);

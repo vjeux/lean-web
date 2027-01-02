@@ -25,7 +25,8 @@ use std::path::Path;
 use anyhow::{Context as _, Result, bail, ensure};
 use units::beside::Accounted;
 use units::marks::{
-    Declarations, Mark, Readings, SECOND, SECOND_OF_NOTHING, Signed, Waiting, marks, nothing, number_of,
+    Declarations, MARKED, Mark, Readings, SECOND, SECOND_OF_NOTHING, Sentence, Signed, Waiting, marks,
+    nothing, number_of,
 };
 
 use crate::Text;
@@ -81,6 +82,9 @@ pub struct Marked {
     by_name: BTreeMap<String, String>,
     /// Those that a second agent has read as they are.
     read: BTreeSet<String>,
+    /// Those whose Lean is held to their very words (`units::marks::Declarations::hold`), and those whose Lean a program has made of the text.
+    held: BTreeSet<String>,
+    made: BTreeSet<String>,
     /// Why there is nothing to do for those whose mark says so.
     nothing: BTreeMap<String, &'static str>,
 }
@@ -107,7 +111,7 @@ impl Whole {
     pub fn read(text: &Text) -> Result<Whole> {
         let mut lean = Declarations::default();
         LIBRARIES.iter().try_for_each(|library| lean.read(Path::new(library)))?;
-        text.made()?.iter().for_each(|(_, module)| lean.add(module));
+        text.made()?.iter().for_each(|(_, module)| lean.add_generated(module));
         let things = marked_things(text)?.into_iter().map(|(name, words)| (name_of(&name), words)).collect();
         let path = directory().join(MARKS);
         let marks = std::fs::read_to_string(&path).with_context(|| format!("reading {}", path.display()))?;
@@ -166,15 +170,26 @@ impl Whole {
 
     /// How far each mark is.
     pub fn marked(&self) -> Result<Marked> {
-        let (mut read, mut without) = (BTreeSet::new(), BTreeMap::new());
+        let mut all = Marked { by_name: self.marks.clone(), ..Marked::default() };
         for (name, mark) in &self.marks {
             let number = self.number(name)?;
             if self.readings.has(name, number) {
-                read.insert(name.clone());
+                all.read.insert(name.clone());
             }
-            without.extend(nothing(&marks(mark)?).map(|why| (name.clone(), why)));
+            let own = marks(mark)?;
+            let was_read = self.readings.had(name, number);
+            // A sentence is called by its number, `0x89eb6e57`, which no other one has; a figure and a table by their names.
+            let thing = name.replace('_', " ");
+            let sentence = Sentence::of_itself(&self.things[name], &thing, name.starts_with("0x"));
+            if was_read || self.lean.hold(&own, &sentence) {
+                all.held.insert(name.clone());
+            }
+            if was_read || self.lean.hold(&own, &Sentence::default()) {
+                all.made.insert(name.clone());
+            }
+            all.nothing.extend(nothing(&own).map(|why| (name.clone(), why)));
         }
-        Ok(Marked { by_name: self.marks.clone(), read, nothing: without })
+        Ok(all)
     }
 
     /// What waits for a second reader, each with its number: a mark, and what comments name.
@@ -241,7 +256,8 @@ impl Marked {
         let (by_name, _) = parse(marks_).unwrap();
         let why = |(name, mark): (&String, &String)| Some((name.clone(), nothing(&marks(mark).unwrap())?));
         let nothing = by_name.iter().filter_map(why).collect();
-        Marked { read: read.iter().map(|name| name.to_string()).collect(), nothing, by_name }
+        let read = read.iter().map(|name| name.to_string()).collect();
+        Marked { read, nothing, held: by_name.keys().cloned().collect(), by_name, ..Marked::default() }
     }
 
     pub fn read(text: &Text) -> Result<Marked> {
@@ -254,13 +270,22 @@ impl Marked {
 
     /// What a thing waits for that waits for something without a mark.
     pub fn waits(&self, thing: &str, without: &'static str) -> Option<&'static str> {
+        self.waits_by(thing, without, &self.held)
+    }
+
+    /// The same for a sentence that has only the mark of its whole clause or table: that is for each of them, and about none (spec 006 DEC-26), so nobody has held this one to it, unless a program has read the whole of a table.
+    pub fn waits_within(&self, whole: &str, without: &'static str) -> Option<&'static str> {
+        self.waits_by(whole, without, &self.made)
+    }
+
+    fn waits_by(&self, thing: &str, without: &'static str, held: &BTreeSet<String>) -> Option<&'static str> {
         let name = name_of(thing);
-        if !self.by_name.contains_key(&name) {
-            Some(without)
-        } else if self.read.contains(&name) {
-            None
-        } else {
-            Some(if self.nothing.contains_key(&name) { SECOND_OF_NOTHING } else { SECOND })
+        match () {
+            () if !self.by_name.contains_key(&name) => Some(without),
+            () if self.read.contains(&name) => None,
+            () if self.nothing.contains_key(&name) => Some(SECOND_OF_NOTHING),
+            () if held.contains(&name) => Some(SECOND),
+            () => Some(MARKED),
         }
     }
 
@@ -474,15 +499,20 @@ mod tests {
     #[test]
     fn marks_wait_for_a_second_reader() {
         let marked = Marked {
-            by_name: parse("# About them.\n7.1 head\n7.2 choice\nFigure_5 reader\n").unwrap().0,
+            by_name: parse("# About them.\n7.1 head\n7.2 choice\n7.3 Pdf.a\nFigure_5 reader\n").unwrap().0,
             read: BTreeSet::from(["Figure_5".to_string()]),
+            held: BTreeSet::from(["7.3".to_string()]),
+            made: BTreeSet::new(),
             nothing: BTreeMap::from([("7.1".to_string(), "a head"), ("Figure_5".to_string(), "a remark")]),
         };
         let waits = |name: &str| marked.waits(name, "a figure");
         assert_eq!(
             (waits("7.1"), waits("7.2"), waits("Figure 5"), waits("Figure 6")),
-            (Some(SECOND_OF_NOTHING), Some(SECOND), None, Some("a figure"))
+            (Some(SECOND_OF_NOTHING), Some(MARKED), None, Some("a figure"))
         );
+        // What holds the Lean to a clause as a whole holds it to none of its sentences (spec 006 DEC-26).
+        assert_eq!((waits("7.3"), marked.waits_within("7.3", "a figure")), (Some(SECOND), Some(MARKED)));
+        assert_eq!(marked.waits_within("7.1", "a figure"), Some(SECOND_OF_NOTHING));
         assert_eq!((marked.nothing("7.1"), marked.nothing("Figure 5")), (None, Some("a remark")));
         assert!(parse("7.1 head\n7.1 reader\n").is_err() && parse("7.1 no mark\n").is_err());
     }

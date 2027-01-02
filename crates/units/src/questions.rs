@@ -87,9 +87,14 @@ fn declared(root: &Path) -> Result<BTreeMap<String, BTreeSet<String>>> {
         }
     }
     let mut all: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
-    for own in in_parallel(&modules, |path| anyhow::Ok(Declared::of(&text(path)?))) {
-        for one in own? {
-            all.entry(one.name).or_default().insert(one.said);
+    // Whether a program has written it is a part of the answer: what it makes of a text is held to that.
+    let read =
+        |path: &PathBuf| anyhow::Ok((path.iter().any(|part| part == "Gen"), Declared::of(&text(path)?)));
+    for own in in_parallel(&modules, read) {
+        let (is_generated, own) = own?;
+        let said = |said: String| if is_generated { format!("generated\n{said}") } else { said };
+        for one in own {
+            all.entry(one.name).or_default().insert(said(one.said));
         }
     }
     Ok(all)

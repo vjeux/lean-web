@@ -18,7 +18,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use anyhow::{Context as _, Result, bail, ensure};
-use units::marks::{self, Declarations, Mark, Readings, number_of};
+use units::marks::{self, Declarations, Mark, Readings, SECOND, Sentence, number_of};
 
 /// Fewer words than this say nothing of where they are from.
 pub const SHORT: usize = 3;
@@ -232,7 +232,7 @@ impl Known {
         for library in libraries {
             lean.read(&root.join(library))?;
         }
-        generated.iter().for_each(|(_, text)| lean.add(text));
+        generated.iter().for_each(|(_, text)| lean.add_generated(text));
         Ok(Known { lean, points: sections_of(&points), issues, ..Known::default() })
     }
 
@@ -315,6 +315,8 @@ pub struct Tied {
     /// The number of both.
     pub number: u64,
     pub is_read: bool,
+    /// What it waits for when nobody else has read it (`units::marks::second`).
+    pub second: &'static str,
     /// Why it is not to be done, if the mark says so.
     pub excluded: Option<String>,
     /// The other parts of texts that its mark names.
@@ -393,8 +395,13 @@ impl Marks {
             Mark::Text(section) => vec![section.replacen('#', ":", 1)],
             _ => vec![],
         });
+        // Without a mark it is quoted by what stands beside it.
+        let is_held = mark.is_none()
+            || self.readings.had(unit, number)
+            || self.known.lean.hold(&all, &Sentence::of_itself(&says, unit, !unit.contains("/table-")));
         Ok(Some(Tied {
             is_read: self.readings.has(unit, number),
+            second: marks::second(&all, is_held),
             uses: uses.collect(),
             mark,
             as_,
@@ -412,6 +419,7 @@ impl Marks {
             mark: None,
             as_: lean.to_string(),
             number,
+            second: SECOND,
             excluded: None,
         }
     }

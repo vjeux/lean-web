@@ -27,8 +27,11 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Range;
 use std::path::Path;
+use std::sync::OnceLock;
 
 use anyhow::{Context, Result, bail, ensure};
+
+use crate::sentences::{self, Quotation};
 
 /// What a second reader signs: the units that are named, but for those behind `--but`, in which something is wrong or that need another look. So
 /// whoever has read three hundred names the few that are not right, and nobody has to name the others.
@@ -107,16 +110,195 @@ pub fn nothing(marks: &[Mark]) -> Option<&'static str> {
     }
 }
 
-/// What a unit with these marks waits for until a second agent has read them.
-pub fn second(marks: &[Mark]) -> &'static str {
-    if nothing(marks).is_some() { SECOND_OF_NOTHING } else { SECOND }
+/// What a unit waits for whose mark is all that says that it is done here (spec 006 DEC-26): the Lean that it names was not made of the text by a program, and no comment there quotes the sentence or calls it by
+/// its number. Nobody but the one who put the mark there has said so, and it is not written before somebody else has read it. (On Jan 2 2027 there were 35,088 of these among 135,078 units that counted as written: a program had
+/// marked every sentence of a clause of C by a comment that only names the clause.)
+pub const MARKED: &str = "somebody to hold the Lean against it";
+
+/// What a unit with these marks waits for until a second agent has read them. `is_held` says whether something besides holds the Lean to this very sentence (`Declarations::hold`).
+pub fn second(marks: &[Mark], is_held: bool) -> &'static str {
+    match nothing(marks) {
+        Some(_) => SECOND_OF_NOTHING,
+        None if is_held => SECOND,
+        None => MARKED,
+    }
 }
 
-/// Whether it is one of the two.
+/// Whether it is one of these.
 pub fn is_second(waits: &str) -> bool {
-    waits == SECOND || waits == SECOND_OF_NOTHING
+    [SECOND, SECOND_OF_NOTHING, MARKED].contains(&waits)
 }
 
+/// A sentence, as a comment can be about it and no other one; or a paragraph with its sentences; or a table, a figure, an example, which nobody can quote.
+#[derive(Clone, Debug, Default)]
+pub struct Sentence<'a> {
+    words: &'a str,
+    /// What comments call the section that it stands in, `6.5.7p9`, `expr.block.result`, `flow-content`, or itself where it is in none.
+    section: String,
+    /// Which part of that it is: `2`, `prose-47`.
+    part: Option<String>,
+    /// Whether the name of the section means it: there is no other sentence, or this is no prose.
+    is_alone: bool,
+    /// Whether its own name means all of it: it is one sentence, or no prose.
+    is_whole: bool,
+    /// The text that it is from, as comments cite that: a list of numbers can have several.
+    text: Option<String>,
+}
+
+impl<'a> Sentence<'a> {
+    /// A part of a section by its place there, `6.5.7p9/2`. The number of a paragraph stands behind that of its clause in comments, `6.5.7p9`, and in the names of units there is a point, `6.5.7.p9`.
+    pub fn of_unit(words: &'a str, unit: &str, place: usize, is_alone: bool) -> Sentence<'a> {
+        let section = match unit.rsplit_once(".p") {
+            Some((clause, number)) if number.starts_with(|c: char| c.is_ascii_digit()) => {
+                format!("{clause}p{number}")
+            }
+            _ => unit.to_string(),
+        };
+        Sentence { words, section, part: Some(place.to_string()), is_alone, is_whole: true, text: None }
+    }
+
+    /// The same, of a text that comments call so: `rfc9000`.
+    pub fn of_text(self, cited: &str) -> Sentence<'a> {
+        Sentence { text: Some(cited.to_string()), ..self }
+    }
+
+    /// A unit that is called so itself, `interval`, `flow-content/prose-47`. Where it is prose of several sentences, its name says nothing of each, and these have numbers of their own, `flow-content/prose-47/2`.
+    pub fn of_itself(words: &'a str, unit: &str, is_prose: bool) -> Sentence<'a> {
+        let (section, part) = match unit.rsplit_once('/') {
+            Some((section, part)) => (section, Some(part.to_string())),
+            None => (unit, None),
+        };
+        let is_whole = !is_prose || sentences::of_paragraph(words).len() <= 1;
+        Sentence { words, section: section.to_string(), part, is_alone: false, is_whole, text: None }
+    }
+
+    /// Whether a comment names it, and which of its sentences by their numbers.
+    fn named(&self, said: &str) -> (bool, BTreeSet<usize>) {
+        let (mut is_named, mut places) = (false, BTreeSet::new());
+        // Of a word or a number that is in every text nobody can say that it is a name, unless a sign stands before it or a part behind it.
+        let is_a_name = self.section.len() > 2
+            && self.section.contains(|c: char| c.is_ascii_digit() || matches!(c, '.' | '/' | '#'));
+        let lists = crate::numbers::lists(said);
+        for (at, _) in said.match_indices(&self.section).filter(|_| !self.section.is_empty()) {
+            let (before, rest) = (said[..at].chars().next_back(), &said[at + self.section.len()..]);
+            if before.is_some_and(|c| c.is_alphanumeric() || matches!(c, '.' | '_' | '-' | '/')) {
+                continue;
+            }
+            // In a list a short one is a name, too, and of the text that stands before it.
+            let list = lists.iter().find(|list| list.contains(&at));
+            let text = list.and_then(|list| crate::numbers::text_at(said, list, at));
+            if self.text.is_some() && text.is_some() && self.text != text {
+                continue;
+            }
+            let is_a_name = is_a_name || matches!(before, Some('#' | '§')) || list.is_some();
+            // The pages of OpenType have another sign in front of a place, `hhea#:1`.
+            let parts = rest.strip_prefix(['/', ':']).map(|rest| parts_of(rest, &self.section));
+            match (parts.filter(|parts| !parts.is_empty()), &self.part) {
+                (Some(parts), Some(own)) if is_a_name || own.contains('-') => match parts.get(own) {
+                    Some(some) if some.is_empty() => is_named = true,
+                    some => places.extend(some.into_iter().flatten()),
+                },
+                (Some(parts), None) if is_a_name => {
+                    places.extend(parts.keys().filter_map(|part| part.parse::<usize>().ok()));
+                }
+                (None, part) if is_a_name && !goes_on(rest) => is_named |= self.is_alone || part.is_none(),
+                _ => {}
+            }
+        }
+        (is_named, places)
+    }
+}
+
+/// Whether a name is a longer one: `4.2` in front of `.1`, and not in front of a full stop.
+fn goes_on(rest: &str) -> bool {
+    let mut next = rest.chars();
+    match next.next() {
+        Some('.') => next.next().is_some_and(char::is_alphanumeric),
+        Some(c) => c.is_alphanumeric() || matches!(c, '_' | '-' | '/'),
+        None => false,
+    }
+}
+
+/// How many parts a range can have: `2 to 1000000` is none.
+const MOST_PARTS: usize = 500;
+
+/// What a comment names behind a section and a `/`: `3`, `3, 5 and 7 to 9`, `33 to F.3p1/36`, `prose-3/2 and 4, item-5 to item-9`. Each part has those of its sentences that are named, where some are.
+fn parts_of(text: &str, section: &str) -> BTreeMap<String, BTreeSet<usize>> {
+    let mut found: BTreeMap<String, BTreeSet<usize>> = BTreeMap::new();
+    // What was named last: the kind of part, `prose-` or none, with its number, and the number of a sentence in it.
+    let (mut kind, mut number, mut place): (String, usize, Option<usize>) = (String::new(), 0, None);
+    let (mut is_first, mut is_range, mut rest) = (true, false, text);
+    loop {
+        let end = rest.find(|c: char| !c.is_ascii_alphanumeric() && c != '-').unwrap_or(rest.len());
+        let digits = rest.find(|c: char| !c.is_ascii_digit()).unwrap_or(rest.len());
+        // `3`, or `prose-3`, `cell-4-3`.
+        let (own, start) = match digits {
+            0 => (&rest[..end], rest[..end].trim_end_matches(|c: char| c.is_ascii_digit()).len()),
+            _ => (&rest[..digits], 0),
+        };
+        let (of, behind) = (&own[..start], &rest[own.len()..]);
+        let Ok(at) = own[start..].parse::<usize>() else {
+            // `intro` has no number, and no list goes on behind it.
+            if is_first && !own.is_empty() {
+                found.entry(own.to_string()).or_default();
+            }
+            return found;
+        };
+        // In a list, `3, 9.2` goes on with another section, and `3, 5 bytes` with no part.
+        let is_end = || {
+            behind.is_empty()
+                || behind.starts_with([',', ';', ')', ']', ':', '`', '"', '-', '–', '/'])
+                || behind.starts_with(" and ")
+                || behind.starts_with(" to ")
+                || behind.starts_with('.') && !behind[1..].starts_with(|c: char| c.is_ascii_digit())
+        };
+        if !of.is_empty() && !of.ends_with('-') || of.is_empty() && !is_first && !is_end() {
+            return found;
+        }
+        // All of a range are meant, of one kind.
+        let all = |last: usize| {
+            if is_range && last < at && at - last < MOST_PARTS { last + 1..=at } else { at..=at }
+        };
+        match place {
+            Some(last) if of.is_empty() => {
+                found.entry(format!("{kind}{number}")).or_default().extend(all(last));
+                place = Some(at);
+            }
+            _ => {
+                let own = if of.is_empty() || of == kind { all(number) } else { at..=at };
+                if !of.is_empty() {
+                    kind = of.to_string();
+                }
+                for at in own {
+                    found.entry(format!("{kind}{at}")).or_default();
+                }
+                (number, place) = (at, None);
+            }
+        }
+        // A sentence of it, or what comes next.
+        is_first = place.is_none() && behind.starts_with('/');
+        if is_first {
+            (place, is_range, rest) = (Some(0), false, &behind[1..]);
+            continue;
+        }
+        let next = [
+            (" to ", true),
+            ("–", true),
+            ("-", true),
+            (", and ", false),
+            (", ", false),
+            (",", false),
+            (" and ", false),
+        ];
+        let Some((after, range)) =
+            next.iter().find_map(|(sign, range)| Some((behind.strip_prefix(sign)?, *range)))
+        else {
+            return found;
+        };
+        is_range = range;
+        rest = after.strip_prefix(section).and_then(|after| after.strip_prefix(['/', ':'])).unwrap_or(after);
+    }
+}
 /// What a mark says.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Mark {
@@ -183,7 +365,34 @@ impl Mark {
 /// has from its sections stand in front.
 #[derive(Default)]
 pub struct Declarations {
-    by_name: BTreeMap<String, String>,
+    by_name: BTreeMap<String, Beside>,
+}
+
+/// What a declaration says, with the comments in front of it and in it.
+struct Beside {
+    /// Without the numbers of sentences there, which no signature is about (`numbers`).
+    said: String,
+    all: String,
+    /// Whether a program has written it from the text.
+    is_generated: bool,
+    /// What it quotes, and all of it in one line. Only marks that nobody else has read ask for these.
+    quotations: OnceLock<Vec<Quotation>>,
+    line: OnceLock<String>,
+}
+
+impl Beside {
+    fn of(said: String, is_generated: bool) -> Beside {
+        let (all, said) = (said.clone(), crate::numbers::without_lists(&said));
+        Beside { said, all, is_generated, quotations: OnceLock::new(), line: OnceLock::new() }
+    }
+
+    fn quotations(&self) -> &[Quotation] {
+        self.quotations.get_or_init(|| sentences::quotations(&self.said, None))
+    }
+
+    fn line(&self) -> &str {
+        self.line.get_or_init(|| self.all.split_whitespace().collect::<Vec<_>>().join(" "))
+    }
 }
 
 /// The words that declare something.
@@ -226,17 +435,30 @@ struct Code {
     text: String,
     /// Where the comments are, but for those in other ones and those of a line.
     comments: Vec<Range<usize>>,
+    /// Those of a line, `-- …`.
+    of_lines: Vec<Range<usize>>,
+}
+
+/// Where the comments of a piece of Lean are, in their order.
+pub(crate) fn comments_of(lean: &str) -> Vec<Range<usize>> {
+    let Code { mut comments, of_lines, .. } = Code::of(lean);
+    comments.extend(of_lines);
+    comments.sort_by_key(|own| own.start);
+    comments
 }
 
 impl Code {
     fn of(lean: &str) -> Code {
-        let mut code = Code { text: String::with_capacity(lean.len()), comments: Vec::new() };
+        let mut code =
+            Code { text: String::with_capacity(lean.len()), comments: Vec::new(), of_lines: Vec::new() };
         let mut at = 0;
         while let Some(c) = lean[at..].chars().next() {
             let rest = &lean[at..];
             let is_in_name = code.text.ends_with(is_of_name);
             let (len, mark) = if rest.starts_with("--") {
-                (rest.find('\n').unwrap_or(rest.len()), 0)
+                let len = rest.find('\n').unwrap_or(rest.len());
+                code.of_lines.push(at..at + len);
+                (len, 0)
             } else if rest.starts_with("/-") {
                 let len = end_of_comment(rest);
                 code.comments.push(at..at + len);
@@ -373,15 +595,46 @@ impl Declarations {
         Ok(())
     }
 
-    /// The declarations of a file.
+    /// The declarations of a file that somebody has written.
     pub fn add(&mut self, text: &str) {
-        self.by_name.extend(Declared::of(text).into_iter().map(|own| (own.name, own.said)));
+        self.add_as(text, false);
+    }
+
+    /// Those of a module that a program writes from the text.
+    pub fn add_generated(&mut self, text: &str) {
+        self.add_as(text, true);
+    }
+
+    fn add_as(&mut self, text: &str, is_generated: bool) {
+        let own = Declared::of(text).into_iter();
+        self.by_name.extend(own.map(|own| (own.name, Beside::of(own.said, is_generated))));
     }
 
     /// What a declaration says.
     pub fn said(&self, name: &str) -> Option<&str> {
         asked::note(&format!("lean {name}"));
-        self.by_name.get(name).map(String::as_str)
+        self.by_name.get(name).map(|own| own.said.as_str())
+    }
+
+    /// Whether something besides a mark holds the Lean that it names to this very sentence: a program has made it of the text, or its comment quotes the sentence or calls it by its number. What only names the
+    /// clause says where the Lean for it is, and not that somebody has held this one sentence to it. Where a paragraph is the unit, each of its sentences has to be quoted or called by its number beside one of the names.
+    pub fn hold(&self, marks: &[Mark], sentence: &Sentence<'_>) -> bool {
+        let names =
+            marks.iter().filter_map(|mark| if let Mark::Lean(names) = mark { Some(names) } else { None });
+        let own = names.flatten().filter_map(|name| {
+            asked::note(&format!("lean {name}"));
+            self.by_name.get(name)
+        });
+        let own: Vec<&Beside> = own.collect();
+        let mut places = BTreeSet::new();
+        for beside in &own {
+            let (is_named, some) = sentence.named(beside.line());
+            if beside.is_generated || is_named && sentence.is_whole {
+                return true;
+            }
+            places.extend(some);
+        }
+        sentences::account_for_each(own.iter().flat_map(|own| own.quotations()), &places, sentence.words)
     }
 }
 
@@ -939,13 +1192,148 @@ fn in_words(names: &BTreeSet<String>) -> BTreeSet<String> {
 mod tests {
     use super::*;
 
+    /// spec 004 FR25, spec 006 FR14, DEC-26: a mark is worth something by itself where the Lean that it names is held to its very sentence: a comment there quotes the sentence, or calls it by its number; or a program has made it of
+    /// the text. A comment that names the clause says where the Lean for it is, and nothing of each of its sentences.
+    #[test]
+    fn marks_rest_on_their_own_sentence() {
+        let mut lean = Declarations::default();
+        let add = |lean: &mut Declarations, name: &str, comment: &str| {
+            lean.add(&format!("/-- {comment} -/\ndef {name} := 1\n"))
+        };
+        for (name, comment) in [
+            ("A.clause", "How lids are put on boxes (4.2, 5)."),
+            ("A.paragraph", "C23 4.2p1, and 4.3p1."),
+            ("A.place", "C23 4.2p1/2 and 7; X.1, 9.1/3 to 5, or §9/8 and 1/2 of it."),
+            ("A.range", "C23 4.2p1/2 to 4.2p1/4, F.3p1/33 to F.3p1/36."),
+            ("A.named", "The lid is put on last (boxes.lid.order)."),
+            ("A.quoted", "\"a lid is put on the box when all of it is full\" (4.2)."),
+            ("A.short", "Every lid has \"a color\" (4.2)."),
+            ("A.both", "\"Each box has one lid\", and \"no lid has two boxes\" (4.2)."),
+            ("A.first", "\"Each box has one lid.\" (4.2)"),
+            ("A.second", "\"No lid has two boxes.\" (4.2)"),
+            ("A.link", "The box of a lid (#lid)."),
+            ("A.page", "What a color line is (`colr#color-lines:3,4`, and `svg#colors`)."),
+        ] {
+            add(&mut lean, name, comment);
+        }
+        lean.add_generated("def A.made := 1\n");
+        let of = |name: &str, sentence: &Sentence<'_>| lean.hold(&marks(name).unwrap(), sentence);
+        let second = |words: &'static str| Sentence::of_unit(words, "4.2.p1", 2, false);
+        let long = "A lid is put on the box when all of it is full, unless the box is open.";
+        let names: Vec<&str> =
+            lean.by_name.keys().map(String::as_str).filter(|name| of(name, &second(long))).collect();
+        assert_eq!(names, ["A.made", "A.place", "A.quoted", "A.range"]);
+        // The only sentence of its paragraph is meant by that, and no part of a longer name is one.
+        let alone = |unit: &'static str| Sentence::of_unit("", unit, 1, true);
+        assert!(
+            of("A.paragraph", &alone("4.2.p1"))
+                && !of("A.paragraph", &alone("4.2"))
+                && !of("A.paragraph", &alone("4.2.p11"))
+        );
+        assert!(
+            of("A.clause", &alone("4.2")) && !of("A.clause", &alone("4")) && !of("A.place", &alone("4.2.p1"))
+        );
+        assert!(
+            of("A.named", &alone("boxes.lid.order"))
+                && !of("A.named", &alone("lid.order"))
+                && !of("A.named", &alone("boxes.lid"))
+        );
+        let at = |unit: &'static str, place| Sentence::of_unit("", unit, place, false);
+        let held = |name: &str, unit: &'static str| {
+            (1..40).filter(|place| of(name, &at(unit, *place))).collect::<Vec<_>>()
+        };
+        assert_eq!((held("A.place", "4.2.p1"), held("A.place", "9.1")), (vec![2, 7], vec![3, 4, 5]));
+        assert_eq!((held("A.place", "9"), held("A.place", "1")), (vec![8], vec![]));
+        assert_eq!(
+            (held("A.range", "4.2.p1"), held("A.range", "F.3.p1")),
+            (vec![2, 3, 4], vec![33, 34, 35, 36])
+        );
+        // Few words are in every text; and of two sentences, both have to be there.
+        assert!(!of("A.short", &second("Every lid has a color of its own, and no two have the same one.")));
+        let two = "Each box has one lid. No lid has two boxes.";
+        assert!(
+            of("A.both", &second(two))
+                && !of("A.both", &second("Each box has one lid. A lid can be lost at any time."))
+        );
+        // Two names can have a sentence each.
+        assert!(of("A.first, A.second", &second(two)) && !of("A.first", &second(two)));
+        // Names of paragraphs, and sentences of one by their numbers; what goes on behind a name without its section is of the same one.
+        let lists = "[lids/prose-3/2 and 1, item-4, item-6 to item-8; boxes/prose-1]";
+        lean.add(&format!("/-- Lids.\n{lists} -/\ndef A.list := 1\n"));
+        let of = |unit: &str, words: &str| {
+            lean.hold(&marks("A.list").unwrap(), &Sentence::of_itself(words, unit, true))
+        };
+        let parts = ["prose-3", "item-4", "item-5", "item-6", "item-7", "item-8", "item-9", "prose-1"];
+        assert_eq!(
+            parts.map(|part| of(&format!("lids/{part}"), "It is so.")),
+            [true, true, false, true, true, true, false, false]
+        );
+        assert!(of("lids/prose-3", two) && !of("lids/prose-3", &format!("{two} And a third one is here.")));
+        assert!(
+            !of("lids/item-4", two)
+                && of("boxes/prose-1", "It is so.")
+                && !of("big-lids/item-4", "It is so.")
+        );
+        assert_eq!(lean.said("A.list"), Some("/-- Lids. -/\ndef A.list := 1"));
+        // Of a list with two texts each has its own.
+        lean.add("/-- [RFC 9000: 3/4, 7; 10/2; RFC 9001: 3/5; 12/1] -/\ndef A.both_texts := 1\n");
+        let of = |text: &str, unit: &'static str, place| {
+            lean.hold(
+                &marks("A.both_texts").unwrap(),
+                &Sentence::of_unit("", unit, place, false).of_text(text),
+            )
+        };
+        assert!(of("rfc9000", "3", 4) && of("rfc9000", "3", 7) && of("rfc9000", "10", 2));
+        assert!(
+            !of("rfc9000", "3", 5)
+                && !of("rfc9001", "3", 4)
+                && !of("rfc9000", "1", 2)
+                && !of("rfc9000", "12", 1)
+        );
+        assert!(of("rfc9001", "3", 5) && of("rfc9001", "12", 1) && !of("rfc9001", "10", 2));
+        let of = |name: &str, sentence: &Sentence<'_>| lean.hold(&marks(name).unwrap(), sentence);
+        // One of several is enough, and what names no Lean is held by nothing here.
+        assert!(
+            of("A.clause, A.quoted", &second(long))
+                && !of("steps a", &second(long))
+                && !of("choice", &second(long))
+        );
+        // The pages of OpenType.
+        let of = |name: &str, unit: &'static str, place| {
+            lean.hold(&marks(name).unwrap(), &Sentence::of_unit("", unit, place, false))
+        };
+        assert_eq!(
+            [2, 3, 4, 5].map(|place| of("A.page", "colr#color-lines", place)),
+            [false, true, true, false]
+        );
+        assert!(!of("A.page", "svg#colors", 1) && !of("A.page", "colors", 1));
+        // A word that every comment can have is no name of a unit without its link.
+        let of =
+            |name: &str, unit: &str| lean.hold(&marks(name).unwrap(), &Sentence::of_itself("", unit, true));
+        assert!(of("A.link", "lid") && !of("A.link", "box") && !of("A.clause", "lids"));
+        // The name of a paragraph is about its only sentence, and about a whole table.
+        let of = |words: &str, is_prose| {
+            lean.hold(&marks("A.link").unwrap(), &Sentence::of_itself(words, "lid", is_prose))
+        };
+        assert!(
+            of("It is blue.", true)
+                && !of("It is blue. It is round.", true)
+                && of("It is blue. It is round.", false)
+        );
+    }
+
     /// spec 006 FR13, spec 004 FR25: a mark that says that there is nothing to do writes nothing, so its unit waits for another reader than one with something in it.
     #[test]
     fn what_asks_for_nothing_is_not_written() {
         let of = |mark: &str| {
             let own = marks(mark).unwrap();
-            (second(&own), nothing(&own).is_some())
+            (second(&own, true), nothing(&own).is_some())
         };
+        // That somebody says so is no Lean for it either.
+        assert_eq!(
+            [second(&marks("reader").unwrap(), false), second(&marks("Box.lid").unwrap(), false)],
+            [SECOND_OF_NOTHING, MARKED]
+        );
         for mark in ["reader", "head", "out what a server does is a choice"] {
             assert_eq!(of(mark), (SECOND_OF_NOTHING, true), "{mark}");
         }

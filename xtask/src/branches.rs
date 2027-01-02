@@ -33,7 +33,7 @@ const SAID: &str = "target/coverage/branches/said";
 
 /// What a word means is a rule, and each has come with something in the sources of the readers: what it says, the file, and words in it, or none where the file came with the rule. Whoever changes what a unit counts as adds
 /// a line here, so that no reader from before is believed about it.
-const RULES: [(&str, &str, &str); 3] = [
+const RULES: [(&str, &str, &str); 4] = [
     ("each sentence is a unit", "crates/units/src/scope.rs", ""),
     (
         "what a mark says to ask for nothing is not written",
@@ -41,6 +41,7 @@ const RULES: [(&str, &str, &str); 3] = [
         "a second reader of what asks for nothing",
     ),
     ("what a comment quotes waits for a second reader", "crates/units/src/beside.rs", ""),
+    ("a mark alone is not written", "crates/units/src/marks.rs", "somebody to hold the Lean against it"),
 ];
 
 /// The rules that the readers of a commit do not know.
@@ -584,9 +585,12 @@ mod tests {
             }
         };
         let old = files("pub const SECOND: &str = \"a second reader\";", &[]);
-        assert_eq!(unknown_rules(&old).len(), 2);
-        let new = files("\"a second reader of what asks for nothing\"", &["crates/units/src/beside.rs"]);
-        assert!(unknown_rules(&new).is_empty());
+        assert_eq!(unknown_rules(&old).len(), 3);
+        let yesterday = "\"a second reader of what asks for nothing\"";
+        let of_yesterday = files(yesterday, &["crates/units/src/beside.rs"]);
+        assert_eq!(unknown_rules(&of_yesterday), ["a mark alone is not written"]);
+        let new = format!("{yesterday} \"somebody to hold the Lean against it\"");
+        assert!(unknown_rules(&files(&new, &["crates/units/src/beside.rs"])).is_empty());
         // Every rule is one that this checkout's readers know.
         assert_eq!(unknown_rules(&Tree::load(&Repo::find().unwrap()).unwrap()), [""; 0]);
 

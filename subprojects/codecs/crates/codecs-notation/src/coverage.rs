@@ -14,7 +14,7 @@ use std::path::Path;
 use anyhow::{Context as _, Result, ensure};
 use pdf_text::Names;
 use pdf_text::names::{ENCODINGS, GLYPHS, METRICS};
-use units::marks::{Declarations, SECOND, SECOND_OF_NOTHING};
+use units::marks::{self, Declarations, MARKED, SECOND, SECOND_OF_NOTHING, Sentence};
 use units::sentences::{Binding, Form, Passage};
 use units::{Kind as Of, Unit};
 
@@ -145,7 +145,24 @@ fn units_of(text: &text::Text) -> Result<(Vec<Unit>, BTreeMap<String, usize>)> {
                 }
             };
             if unit.waits.is_empty() && !is_read {
-                unit.waits.push(if out.is_some() { SECOND_OF_NOTHING } else { SECOND }.into());
+                // What a check asks, a form holds or the text's own functions do is held to it; the Lean by hand that a mark names, where a comment there says which sentence it is for.
+                let is_held = match text.marks.of(&name) {
+                    Some(Mark::Lean(names)) if !checks.contains(&name) => {
+                        let words = tied.get(&name).map_or("", |own| own.words.as_str());
+                        readings.number(&name).is_some()
+                            || lean.hold(
+                                &[marks::Mark::Lean(names.clone())],
+                                &Sentence::of_itself(words, &name, unit.kind != units::Kind::Table),
+                            )
+                    }
+                    _ => true,
+                };
+                let second = match () {
+                    () if out.is_some() => SECOND_OF_NOTHING,
+                    () if is_held => SECOND,
+                    () => MARKED,
+                };
+                unit.waits.push(second.into());
             } else if unit.waits.is_empty() {
                 unit.excluded = out.map(str::to_string);
             }

@@ -435,7 +435,7 @@ fn carries(moved: &Moved) -> usize {
 }
 
 fn show(moved: &Moved) -> String {
-    let Moved { written, used, left_out, marked, waits_less, seen, taken, new, back, has_reader, left } =
+    let Moved { written, held, used, left_out, marked, waits_less, seen, taken, new, back, has_reader, left } =
         *moved;
     let mut said = vec![
         format!("{} units written", grouped(written)),
@@ -445,6 +445,7 @@ fn show(moved: &Moved) -> String {
         format!("{} paragraphs looked at", grouped(seen)),
     ];
     let others = [
+        (held, "of the written ones had a mark already, and it is held to the sentence now"),
         (used, "were written before, and something uses them now"),
         (taken, "are taken by the reader itself since something of their text is transcribed"),
         (new, "are found written under names that were not there"),
@@ -1323,6 +1324,32 @@ mod tests {
             [
                 "media: av1: 0 units written; 0 said to ask for nothing; 1 left out; 0 wait for less; 0 paragraphs looked at; 3 units are left"
             ]
+        );
+    }
+
+    /// spec 006 FR14, DEC-26: a mark by itself writes nothing, however many there are, for nobody has held them against their sentences. Whoever does that writes them: each carries a commit, in the text where the lane is, and in one that was through before.
+    #[test]
+    fn marks_alone_write_nothing() {
+        let marked = format!("av1:3 {}", coverage::UNHELD);
+        let found = refused(&with(&marked), &["Mark what it does"]);
+        assert!(found.len() == 1 && found[0].contains("writes no unit: media writes av1"), "{found:?}");
+        let (before, held) = (listing(&with(&marked)), listing(&with("av1:3 read once")));
+        let (found, says) = judged(&before, &held, &["Hold it against its sentence"], None);
+        assert_eq!(found, [""; 0]);
+        assert!(
+            says[0].contains("1 units written;")
+                && says[0].contains("1 of the written ones had a mark already"),
+            "{says:?}"
+        );
+        // All of it is written but for what has only a mark.
+        let text =
+            |state: &str| listing(&["av1:1 done", &format!("av1:2 {state}"), "vp8:1 done", "opus:1 done"]);
+        let found = judged(&text(coverage::UNHELD), &text("read once"), &["Hold it"], None).0;
+        assert_eq!(found, [""; 0]);
+        let found = judged(&text(coverage::UNHELD), &text(coverage::UNHELD), &["Run streams"], None).0;
+        assert!(
+            found.len() == 1 && found[0].contains("have Lean that nobody has held against them"),
+            "{found:?}"
         );
     }
 

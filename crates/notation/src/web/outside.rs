@@ -515,10 +515,12 @@ impl<'a> Outside<'a> {
                 read.as_ = own.collect::<Vec<_>>().join("\n");
                 read.number = known.number(&says, mark, &all);
                 read.unit.mark = Some(mark.clone());
-                read.unit.waits = BTreeSet::from([SECOND.to_string()]);
+                let is_held =
+                    readings.had(&read.name, read.number) || known.hold(&all, &says, &read.unit.unit);
+                read.unit.waits = BTreeSet::from([marks::second(&all, is_held).to_string()]);
             }
         }
-        out.extend(self.of_others(web, page, (&entries, &corrections), &listed)?);
+        out.extend(self.of_others(web, page, (&entries, &corrections), &listed, &readings)?);
         // Who has read which.
         for read in &mut out {
             // The reader knows a definition or a block of IDL before anything of its text is Lean. Nobody has written it for that.
@@ -648,6 +650,7 @@ impl<'a> Outside<'a> {
         page: &Standard,
         (entries, corrections): (&[Entry], &[Correction]),
         lists: &BTreeSet<String>,
+        readings: &Readings,
     ) -> Result<Vec<Read>> {
         let name = &web.name;
         let introduced = introduced(page);
@@ -841,7 +844,9 @@ impl<'a> Outside<'a> {
                 known
                     .check(&all, unit.unit.split('/').next().unwrap_or_default())
                     .with_context(|| format!("{}: the mark of {}", web.name, unit.unit))?;
-                unit.waits = BTreeSet::from([marks::second(&all).to_string()]);
+                let number = known.number(&says, &mark, &all);
+                let is_held = readings.had(&name, number) || known.hold(&all, &says, &unit.unit);
+                unit.waits = BTreeSet::from([marks::second(&all, is_held).to_string()]);
                 // A helper that it names is read, too, like one that steps call.
                 let mut called = BTreeSet::new();
                 for one in &all {
@@ -868,7 +873,6 @@ impl<'a> Outside<'a> {
                 }
                 let as_ =
                     std::iter::once(mark.as_str()).chain(known.lean_of(&all)).collect::<Vec<_>>().join("\n");
-                let number = known.number(&says, &mark, &all);
                 unit.mark = Some(mark);
                 out.push(Read { unit, as_, name, number, called, defines: BTreeSet::new() });
                 continue;
@@ -1369,6 +1373,8 @@ pub fn agree(outside: &Outside, lane: &str, web: &Web, names: &[&str]) -> Result
 
 #[cfg(test)]
 mod tests {
+    use units::marks::MARKED;
+
     use super::*;
     use crate::calls::Sort;
 
@@ -1954,17 +1960,23 @@ mod tests {
         assert!(project.read("a/marks.txt").ends_with(
             "nodes/requirement-1 Web.keep\n  A user agent must keep every node.\nnodes/prose-2 choice\n  How long it keeps one is not said.\n"
         ));
-        assert_eq!(
-            (project.state("nodes/requirement-1"), project.state("nodes/prose-2")),
-            (SECOND.into(), SECOND.into())
-        );
+        // A mark by itself says no more than who wrote it does (spec 006 DEC-26); the number of the sentence beside its Lean holds the two together, and what is left open names no Lean.
+        let (sentence, left) = ("nodes/requirement-1", "nodes/prose-2");
+        assert_eq!((project.state(sentence), project.state(left)), (MARKED.into(), MARKED.into()));
+        let keep = |comment: &str| {
+            let lean = format!("namespace Web\n/-- {comment} -/\ndef keep := 1\nend Web\n");
+            project.write("lean/Web/Ops.lean", &lean);
+        };
+        keep("It keeps them. [nodes/requirement-1]");
+        assert_eq!((project.state(sentence), project.state(left)), (SECOND.into(), MARKED.into()));
+        keep("It keeps them.");
         // The words of some texts may not be here, and then their number is.
         let number = number_in_their_place("A user agent must keep every node.");
         assert!(number.len() == 17 && mark("nodes/requirement-1 Web.keep\n  #0123456789abcdef\n").is_err());
         mark(&format!("nodes/requirement-1 Web.keep\n  {number}\n")).expect("it is the number of the words");
         let with_number = format!("nodes/requirement-1 Web.keep\n  {number}\nnodes/prose-2 choice\n");
         assert!(project.read("a/marks.txt").contains(&with_number));
-        assert_eq!(project.state("nodes/requirement-1"), SECOND);
+        assert_eq!(project.state("nodes/requirement-1"), MARKED);
         // Such a text gets a number for the next one, too, whatever the file with the marks has.
         let other = number_in_their_place("How long it keeps one is not said.");
         mark("nodes/prose-2 choice\n  How long\n").expect("they are its words");
@@ -2052,7 +2064,7 @@ mod tests {
             project.with(&page, |outside, web| agree(outside, "reader", web, units)).expect("read")
         };
         project.write("a/marks.txt", "sum/data-1 steps helper:TheSame\n  a + b\n");
-        assert_eq!(state().expect("they read"), "a second reader; a second reader of a helper");
+        assert_eq!(state().expect("they read"), format!("{HELPER}; {MARKED}"));
         agree(&["sum/data-1"]);
         assert_eq!(state().expect("they read"), HELPER);
         agree(&["helper:TheSame"]);

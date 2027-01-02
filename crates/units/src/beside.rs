@@ -53,7 +53,10 @@ impl Beside {
         self.with(place, |file, line| {
             let mut numbers = file.numbers.lock().expect("no thread panicked");
             *numbers.entry(line).or_insert_with(|| {
-                let pieces: Vec<String> = file.pieces(line).into_iter().map(|(_, says)| says).collect();
+                // Which sentences somebody has held it to is no part of what was read.
+                let pieces =
+                    file.pieces(line).into_iter().map(|(_, says)| crate::numbers::without_lists(&says));
+                let pieces: Vec<String> = pieces.collect();
                 number_of(&pieces.join("\n"))
             })
         })

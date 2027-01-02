@@ -6,7 +6,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use anyhow::Result;
 use rfc_text::reading::{Account, Reading};
 use units::beside::Accounted;
-use units::marks::{Readings, SECOND, SECOND_OF_NOTHING};
+use units::marks::{Readings, SECOND};
 use units::sentences::{Form, Passage};
 use units::{Kind, Tree, Unit};
 
@@ -99,8 +99,7 @@ pub fn waiting(name: &str, page: &Page, reading: &Reading, tree: &Tree) -> Vec<S
 
 /// A unit that has a mark: it waits for a second reader, and is done or left out when it has one.
 fn tied(unit: &mut Unit, tied: Tied) {
-    let second = if tied.excluded.is_some() { SECOND_OF_NOTHING } else { SECOND };
-    unit.waits = if tied.is_read { vec![] } else { vec![second.to_string()] };
+    unit.waits = if tied.is_read { vec![] } else { vec![tied.second.to_string()] };
     unit.excluded = tied.excluded.filter(|_| tied.is_read);
     unit.uses = tied.uses;
 }

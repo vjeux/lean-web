@@ -6,7 +6,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use anyhow::Result;
 
-use crate::coverage::{Listed, State, Texts, UNSEEN};
+use crate::coverage::{Listed, State, Texts, UNHELD, UNSEEN};
 use crate::measures::Measures;
 use crate::modules::Module;
 use crate::repo::Repo;
@@ -118,6 +118,8 @@ pub struct Moved {
     pub left_out: usize,
     /// They were to be written, and somebody says now that they ask for nothing, which nobody else has read yet.
     pub marked: usize,
+    /// Of those that are written now, the ones of which a mark had said so already, and that somebody has held against the sentence since (spec 006 DEC-26).
+    pub held: usize,
     /// They still wait, for less than before.
     pub waits_less: usize,
     /// Paragraphs that nobody had looked at, and that are to be written now.
@@ -143,6 +145,7 @@ impl Moved {
                 (Some(State::ToWrite(old)), State::Done | State::ReadOnce) => {
                     let is_taken = old.len() == 1 && old.contains(FIRST_ENTRY);
                     *(if is_taken { &mut moved.taken } else { &mut moved.written }) += 1;
+                    moved.held += usize::from(old.contains(UNHELD));
                 }
                 // One that waits only for a caller in another text, or for a theorem that is to come, is written.
                 (Some(State::ToWrite(_)), new) if new.is_to_come() => moved.written += 1,
@@ -162,6 +165,7 @@ impl Moved {
                     moved.back += 1;
                 }
                 (Some(State::ToWrite(old)), State::ToWrite(new)) => {
+                    // Whoever puts a mark there has looked at the paragraph. That it is done nobody has held against it yet, and so nothing waits for less.
                     if old.contains(UNSEEN) && !new.contains(UNSEEN) {
                         moved.seen += 1;
                     } else if new.len() < old.len() && new.is_subset(old) {
@@ -294,6 +298,9 @@ mod tests {
             ("a:20", State::Done),
             ("a:21", waits(&["a table"])),
             ("a:22", waits(&["a table"])),
+            ("a:23", waits(&[UNHELD])),
+            ("a:24", waits(&["a table"])),
+            ("a:25", State::ReadOnce),
             ("b:x", waits(&["a reader of PDFs"])),
         ]);
         let now = listed(&[
@@ -320,6 +327,10 @@ mod tests {
             ("a:20", unused("a caller")),
             ("a:21", unused("a theorem: spec 016 FR16")),
             ("a:22", unused("a theorem")),
+            // A mark alone writes nothing. Whoever holds it against the sentence has written the unit, and where nothing holds it any more it is open again.
+            ("a:23", State::ReadOnce),
+            ("a:24", waits(&[UNHELD])),
+            ("a:25", waits(&[UNHELD])),
             ("b:1", waits(&["a table"])),
             // A text that nobody had, with what is written of it.
             ("c:1", State::ReadOnce),
@@ -327,19 +338,20 @@ mod tests {
         ]);
         let moved = Moved::of(&by_name(&before), &by_name(&now));
         let expected = Moved {
-            written: 5,
+            written: 6,
             used: 2,
+            held: 1,
             left_out: 1,
             marked: 2,
             waits_less: 2,
             seen: 1,
             taken: 1,
             new: 2,
-            back: 3,
+            back: 4,
             has_reader: 1,
-            left: 9,
+            left: 11,
         };
         assert_eq!(moved, expected);
-        assert_eq!(Moved::of(&by_name(&now), &by_name(&now)), Moved { left: 9, ..Moved::default() });
+        assert_eq!(Moved::of(&by_name(&now), &by_name(&now)), Moved { left: 11, ..Moved::default() });
     }
 }

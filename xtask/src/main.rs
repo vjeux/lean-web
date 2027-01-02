@@ -306,6 +306,10 @@ pub const COMMANDS: &[Command] = &[
                 name: "waiting",
                 help: "print the units that the lane has written and nobody else has read, for who reads them; with --words, beside their Lean",
             },
+            Arg::Flag {
+                name: "marks",
+                help: "print the units that have Lean which nobody has held against them, by their texts; with --words, both beside each other",
+            },
             Arg::Positional {
                 name: "lane",
                 help: "one of those in xtask/lanes.toml",

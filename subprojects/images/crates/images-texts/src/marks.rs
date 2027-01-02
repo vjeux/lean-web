@@ -14,7 +14,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context as _, Result, bail, ensure};
-use units::marks::{self, Declarations, Mark, Readings, number_of};
+use units::marks::{self, Declarations, Mark, Readings, Sentence, number_of};
 
 use crate::jpeg::flow::number;
 
@@ -58,7 +58,7 @@ impl Known {
         let mut lean = Declarations::of(&root.join(library))?;
         // A compressed part of an image is read by the library of compression.
         lean.read(&root.join(COMPRESSION))?;
-        generated.iter().for_each(|(_, text)| lean.add(text));
+        generated.iter().for_each(|(_, text)| lean.add_generated(text));
         Ok(Known { lean, issues, points })
     }
 
@@ -108,6 +108,8 @@ pub struct Tied {
     /// The number of the words, the mark and the Lean.
     pub number: u64,
     pub is_read: bool,
+    /// What it waits for when nobody else has read it (`units::marks::second`).
+    pub second: &'static str,
     /// Why it is not to be done, if the mark says so.
     pub excluded: Option<String>,
     /// The parts of other texts that it names.
@@ -171,7 +173,12 @@ impl Marks {
         }
         let lean = lean.join("\n");
         let number = number_of(&format!("{words}\n{mark}\n{lean}"));
+        // `10.3.1.paragraph-2` is called by its section, which has others, so that only what quotes it is about this one.
+        let is_held = self.readings.had(unit, number)
+            || known.lean.hold(&all, &Sentence::of_itself(words, unit, !unit.contains(".table-")));
+        let second = marks::second(&all, is_held);
         Ok(Some(Tied {
+            second,
             mark: mark.clone(),
             lean,
             number,

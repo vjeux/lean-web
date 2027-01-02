@@ -461,14 +461,13 @@ impl<'a> Marked<'a> {
 
     /// Somebody else has to read what a mark says: that of the sentence here, or once that of the phrasebook.
     fn waits(&self, library: &Library, unit: &str, says: &str) -> Option<&'static str> {
-        let is_read = match self.general {
-            None => library.readings.has(unit, library.known.number(says.trim(), &self.text, &self.marks)),
-            Some((mark, words)) => {
-                let number = library.known.number(words, mark, &self.marks);
-                library.readings.has(&name_of_sentence(words), number)
-            }
+        let (name, says, text) = match self.general {
+            None => (unit.to_string(), says.trim(), self.text.as_str()),
+            Some((mark, words)) => (name_of_sentence(words), words, mark),
         };
-        (!is_read).then_some(second(&self.marks))
+        let number = library.known.number(says, text, &self.marks);
+        let is_held = || library.readings.had(&name, number) || library.known.hold(&self.marks, says, unit);
+        (!library.readings.has(&name, number)).then(|| second(&self.marks, is_held()))
     }
 
     /// Fail unless what the marks name is there, and say of a unit what they say. `introduces` is for one that says that it introduces

@@ -20,7 +20,9 @@ use units::scope;
 use crate::branches::{self, OfBranch, Ours};
 use crate::callers::Unused;
 use crate::cli::{Args, Verdict};
-use crate::coverage::{self, AllStates, AllUndone, Listed, State, THEOREM, Texts, UNSEEN, what_does_nothing};
+use crate::coverage::{
+    self, AllStates, AllUndone, Listed, State, THEOREM, Texts, UNHELD, UNSEEN, what_does_nothing,
+};
 use crate::landed::{Landed, OnMain};
 use crate::lanes::{self, Lanes, Part, Step};
 use crate::repo::{self, Repo};
@@ -216,8 +218,9 @@ struct Numbers {
     /// Left out since their section does not count: by a decision, or by a line of `spec-data/scope.txt`.
     apart: usize,
     left: usize,
-    /// Those of them that are paragraphs which nobody has looked at.
+    /// Those of them that are paragraphs which nobody has looked at, and those with a mark that nobody has held against the sentence (spec 006 DEC-26).
     unseen: usize,
+    marked: usize,
     /// Those that are written and that nothing uses, whoever is to come, and the relations that no theorem ties to what runs (spec 006 FR17).
     unused: usize,
     untied: usize,
@@ -240,6 +243,7 @@ impl Numbers {
                 State::ToWrite(waits) => {
                     all.left += 1;
                     all.unseen += usize::from(waits.contains(UNSEEN));
+                    all.marked += usize::from(unit.state.is_marked());
                 }
             }
         }
@@ -248,7 +252,8 @@ impl Numbers {
 
     /// What somebody has looked at: how many of these ask for nothing says how much of the rest will.
     fn shown(&self) -> String {
-        let Numbers { done, read_once, nothing, nothing_yet, apart, left, unseen, unused, untied } = *self;
+        let Numbers { done, read_once, nothing, nothing_yet, apart, left, unseen, marked, unused, untied } =
+            *self;
         let share = |part: usize, all: usize| {
             let share = part * 1000 / all.max(1);
             format!("{}.{} %", share / 10, share % 10)
@@ -257,7 +262,8 @@ impl Numbers {
         let to_do = unused + untied + left;
         let seen = written + nothing + to_do - unseen;
         let all = written + nothing + apart + to_do;
-        let cells = [all, written, read_once, unused, untied, nothing, nothing_yet, apart, left, unseen];
+        let cells =
+            [all, written, read_once, unused, untied, nothing, nothing_yet, apart, left, marked, unseen];
         format!(
             "{} | {} | {} |",
             cells.map(grouped).join(" | "),
@@ -283,8 +289,8 @@ fn not_taken_apart(units: &[Listed]) -> BTreeSet<&str> {
 fn table(subsystems: &[String], units: &[Listed], unused: Option<&Unused>) -> String {
     let mut out = String::from(
         "| Subsystem | Units | Written | Of these read once | Written, and nothing uses it yet | Written, and no theorem ties it to what runs | Ask for nothing | Of these read once | \
-         Do not count | To be written | Of these not looked at | Written of what counts | Of what was looked at, asks for nothing |\n\
-         |---|---|---|---|---|---|---|---|---|---|---|---|---|\n",
+         Do not count | To be written | Of these with Lean that nobody has held against it | Of these not looked at | Written of what counts | Of what was looked at, asks for nothing |\n\
+         |---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n",
     );
     let apart = not_taken_apart(units);
     let counted = || units.iter().filter(|unit| !apart.contains(unit.text.as_str()));
@@ -617,6 +623,8 @@ fn plain(unit: &Listed) -> Listed {
             let what = match reader {
                 Some(reader) => reader,
                 None if waits.contains(UNSEEN) => UNSEEN,
+                // What there is to do for it is another thing than to write it, and has a column of its own.
+                None if unit.state.is_marked() => UNHELD,
                 None if is_first_entry => FIRST_ENTRY,
                 None => "something",
             };
@@ -1638,10 +1646,10 @@ mod tests {
         assert_eq!(
             lines,
             [
-                "| Codecs | 9 | 2 | 1 | 0 | 0 | 2 | 1 | 1 | 4 | 1 | 33.3 % | 28.5 % |",
-                "| Web | 5 | 1 | 0 | 2 | 1 | 0 | 0 | 0 | 1 | 0 | 20.0 % | 0.0 % |",
-                "| Nothing | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0.0 % | 0.0 % |",
-                "| **All** | 14 | 3 | 1 | 2 | 1 | 2 | 1 | 1 | 5 | 1 | 27.2 % | 16.6 % |",
+                "| Codecs | 9 | 2 | 1 | 0 | 0 | 2 | 1 | 1 | 4 | 0 | 1 | 33.3 % | 28.5 % |",
+                "| Web | 5 | 1 | 0 | 2 | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 20.0 % | 0.0 % |",
+                "| Nothing | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0.0 % | 0.0 % |",
+                "| **All** | 14 | 3 | 1 | 2 | 1 | 2 | 1 | 1 | 5 | 0 | 1 | 27.2 % | 16.6 % |",
                 "",
                 &what_does_nothing(None),
                 "",
@@ -1654,6 +1662,15 @@ mod tests {
         );
         // What is kept of a count says the same.
         assert_eq!(table(&rows, &all.iter().map(plain).collect::<Vec<_>>(), None), out);
+        // What has only a mark is to be written, and has its column (spec 006 DEC-26).
+        let marked: Vec<Listed> = all.iter().cloned().chain(units(&[&format!("av1:7 {UNHELD}")])).collect();
+        for units in [marked.clone(), marked.iter().map(plain).collect()] {
+            let out = table(&rows, &units, None);
+            assert!(
+                out.contains("| Codecs | 10 | 2 | 1 | 0 | 0 | 2 | 1 | 1 | 5 | 1 | 1 | 28.5 % | 25.0 % |"),
+                "{out}"
+            );
+        }
         // One whose lines are none, though a decision leaves a section out, owes them; the largest comes first.
         all[11].state = State::LeftOut("spec 001 DEC-3".into());
         let out = table(&rows, &all, None);

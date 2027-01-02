@@ -10,7 +10,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use anyhow::{Result, ensure};
 use notation::whatwg::{self, DEFINES, OtherKind, Standard, Step};
-use units::marks::{SECOND, SECOND_OF_NOTHING};
+use units::marks::SECOND;
 use units::{Kind, Unit};
 
 use crate::grammar::Item;
@@ -69,8 +69,7 @@ pub fn units(page: &str, text: &Text, marks: &mut Marks) -> Result<Vec<Read>> {
         let tied = marks.tie(&unit.unit, heading, texts)?;
         if let Some(tied) = &tied {
             unit.uses.extend(tied.uses.iter().cloned());
-            let second = if tied.excluded.is_some() { SECOND_OF_NOTHING } else { SECOND };
-            unit.waits = if tied.is_read { vec![] } else { vec![second.to_string()] };
+            unit.waits = if tied.is_read { vec![] } else { vec![tied.second.to_string()] };
             unit.excluded = tied.excluded.clone().filter(|_| tied.is_read);
             if unit.kind == Kind::Prose && tied.excluded.is_none() {
                 unit.kind = Kind::Requirement;
@@ -161,6 +160,7 @@ pub fn units(page: &str, text: &Text, marks: &mut Marks) -> Result<Vec<Read>> {
                         Some(if asks { "a sentence outside a list" } else { "somebody to look at it" }),
                     );
                     let cell = read(one, &other.heading, std::slice::from_ref(&open.words))?;
+                    // The cells are units of their own, and each says whether it is written.
                     let is_tied = cell.tied.is_some();
                     waits.extend((!cell.unit.waits.is_empty()).then_some(if is_tied {
                         SECOND

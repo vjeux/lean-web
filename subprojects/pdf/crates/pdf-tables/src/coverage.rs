@@ -407,7 +407,7 @@ impl Cited {
                 let is_read = self.is_read(&said(&own.words), &print(&own.words), by);
                 ((!is_read).then_some(SECOND), None)
             }
-            By::Whole(name) => (marked.waits(name, PROSE), marked.nothing(name)),
+            By::Whole(name) => (marked.waits_within(name, PROSE), marked.nothing(name)),
             By::Nothing(waits) => (Some(waits), None),
         }
     }

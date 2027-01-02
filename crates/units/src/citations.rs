@@ -55,7 +55,7 @@ pub fn citations(comment: &str, of: Option<&str>) -> Cited {
     let mut cited = Cited::default();
     let mut of = of.map(str::to_string);
     let line = without_quotations(&comment.split_whitespace().collect::<Vec<_>>().join(" "));
-    let mut cursor = Cursor { line: &line, at: 0 };
+    let mut cursor = Cursor { line: &line, at: 0, is_ours: true };
     let mut is_only_named = false;
     while cursor.at < line.len() {
         if cursor.is_start_of_word()
@@ -125,7 +125,7 @@ pub type Labels = BTreeMap<String, Option<String>>;
 /// one of its own. Of a text that has no name here, the reference stays as it stands: `[X]`.
 pub fn references(prose: &str, own: &str, labels: &Labels) -> Vec<Citation> {
     let line = prose.split_whitespace().collect::<Vec<_>>().join(" ");
-    let mut cursor = Cursor { line: &line, at: 0 };
+    let mut cursor = Cursor { line: &line, at: 0, is_ours: false };
     let mut found = Vec::new();
     let mut add = |text: &str, sections: Vec<String>| {
         let place = |section| Citation::new(text, section);
@@ -181,7 +181,7 @@ pub fn text_of_an_entry(label: &str, entry: &str) -> Option<String> {
 
 /// The first text that a line names.
 fn first_text(line: &str) -> Option<String> {
-    let mut cursor = Cursor { line, at: 0 };
+    let mut cursor = Cursor { line, at: 0, is_ours: false };
     while cursor.at < line.len() {
         if cursor.is_start_of_word()
             && let Some(text) = cursor.text()
@@ -210,7 +210,7 @@ fn of_a_label(label: &str) -> (&str, Vec<String>) {
     let lower = label.to_ascii_lowercase();
     let sign = [" section", " appendix", " §"].iter().filter_map(|sign| lower.find(sign)).min();
     let Some(at) = sign else { return (label, vec![]) };
-    let mut cursor = Cursor { line: label, at: at + 1 };
+    let mut cursor = Cursor { line: label, at: at + 1, is_ours: false };
     let sections = if cursor.sign() { cursor.list(true) } else { vec![] };
     if sections.is_empty() { (label, vec![]) } else { (label[..at].trim_end_matches(','), sections) }
 }
@@ -256,6 +256,8 @@ pub fn text_of_a_file(first: &str) -> Option<String> {
 struct Cursor<'a> {
     line: &'a str,
     at: usize,
+    /// Whether it is a comment of ours, in which `10.3.2/16` is one sentence of that section (`marks::Sentence`), and not all that it says.
+    is_ours: bool,
 }
 
 impl<'a> Cursor<'a> {
@@ -436,7 +438,11 @@ impl<'a> Cursor<'a> {
         while bytes.get(len) == Some(&b'.') && bytes.get(len + 1).is_some_and(u8::is_ascii_digit) {
             len += 1 + bytes[len + 1..].iter().take_while(|b| b.is_ascii_digit()).count();
         }
-        if self.rest()[len..].starts_with(|c: char| c.is_alphanumeric())
+        let behind = &self.rest()[len..];
+        let is_sentence = self.is_ours
+            && behind.strip_prefix('/').is_some_and(|rest| rest.starts_with(|c: char| c.is_ascii_digit()));
+        if behind.starts_with(|c: char| c.is_alphanumeric())
+            || is_sentence
             || is_letter && len == first && !may_be_letter
         {
             return None;
@@ -534,7 +540,7 @@ impl<'a> Cursor<'a> {
             .filter_map(|sign| read.rfind(sign))
             .max();
         if let Some(last) = last.filter(|_| self.rest().starts_with(" of ")) {
-            let mut before = Cursor { line: &self.line[..first + last], at: first };
+            let mut before = Cursor { line: &self.line[..first + last], at: first, is_ours: self.is_ours };
             let sections = if before.sign() { before.list(true) } else { vec![] };
             self.at = first + last;
             return sections;
@@ -863,6 +869,21 @@ mod tests {
     fn read(comment: &str, of: Option<&str>) -> Vec<String> {
         let places = citations(comment, of).places.into_iter();
         places.map(|place| place.text + ":" + place.section.as_deref().unwrap_or("*")).collect()
+    }
+
+    /// spec 004 FR25, spec 006 DEC-26: the number of one sentence cites no more than that, and not the section that it stands in; what a text of others says with a `/` is as it was.
+    #[test]
+    fn the_number_of_a_sentence_is_no_section() {
+        assert_eq!(read("RFC 9000, 10.3.2/16", None), ["rfc9000:*"]);
+        assert_eq!(read("RFC 9000, 10.3.2 and 10.3.3/4", None), ["rfc9000:10.3.2"]);
+        assert_eq!(read("As it says (10.3.2/16).", Some("rfc9000")), [""; 0]);
+        assert_eq!(
+            read("So it is (10.3.2).\n[RFC 9000: 10.3.2/14, 16; 8.1/3 to 5]", Some("rfc9000")),
+            ["rfc9000:10.3.2", "rfc9000:*"]
+        );
+        let labels = Labels::new();
+        let all = references("Section 5.1/2 says so.", "rfc9000", &labels);
+        assert_eq!(all.len(), 1);
     }
 
     /// spec 003 FR14, spec 004 FR25: the rules that a comment names behind a section, and how many words it has besides.

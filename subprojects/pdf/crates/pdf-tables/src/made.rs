@@ -303,10 +303,12 @@ fn a_clause_is_shown_with_its_lean() {
     let show = |names: &[&str]| crate::shown::Shown::of(&text, &whole, &cited, names)?.all();
     let of_box = "    | /-- A box (7.1/1+1, 7.1/3). -/\n    | structure Box where\n    |   size : Nat\n";
     let second = "waits for a second reader";
+    // Its mark is all that says so: nothing beside that Lean has its number (spec 006 DEC-26).
+    let marked = "waits for somebody to hold the Lean against it";
     let wanted = [
         format!("\n== 7.1 Boxes\n7.1/1 ({second}) A box shall have a lid.\n    the same words: 7.2/1\n"),
         format!("    @ Box.lean:3, Box.Box\n{of_box}"),
-        format!("7.1/2 ({second}) It can be red.\n    = Box.Box\n  ~ NOTE It is often red.\n"),
+        format!("7.1/2 ({marked}) It can be red.\n    = Box.Box\n  ~ NOTE It is often red.\n"),
         format!(
             "7.1/3 ({second}) A lid closes it.\n    @ Box.lean:3, Box.Box\n    @ Box.lean:7, Box.close\n"
         ),
