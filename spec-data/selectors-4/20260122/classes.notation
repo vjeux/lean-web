@@ -5,8 +5,8 @@ prose pseudo-class: Pseudo-classes are simple selectors that permit selection ba
   operation MatchesAPseudoClass(simple, element, context)
     let name = simple.[[name]]
     let argument = simple.[[argument]]
-    if name is one of ("is", "where") then return MatchesAnyOf(argument, element, context)
-    if name is "not" then
+    if name is one of ("is", "where") then return MatchesAnyOf(argument, element, context) -- [matches-pseudo, matches/prose-1]
+    if name is "not" then -- [negation-pseudo]
       if MatchesAnyOf(argument, element, context) is true then return false else return true
     if name is "has" then return HasARelativeThatMatches(argument, element, context)
     if name is "scope" then return MatchesTheScope(element, context)
@@ -35,7 +35,7 @@ prose has-pseudo: The relational pseudo-class,:has(), is a functional pseudo-cla
 
 prose relative-selector: Relative selectors begin with a combinator, with a selector representing the anchor element implied at the start of the selector. (If no combinator is present, the descendant combinator is implied.)
 
-  operation MatchesRelativeTo(selector, at, element, anchor, context)
+  operation MatchesRelativeTo(selector, at, element, anchor, context) -- [relative-selector, relative-selector-anchor-elements]
     if MatchesACompoundSelector(selector.[[units]][at], element, context) is false then return false
     if at = 0 then
       if TheElementsRelatedBy(selector.[[relative]], element, context) contains anchor then return true else return false
@@ -66,7 +66,7 @@ helper descendant-combinator: the elements below an element in the document tree
 
 prose the-scope-pseudo: If there is no scoping root then:scope represents the root of the tree the element is in (equivalent to:host in a shadow tree, or:root otherwise). Specifications intending for this pseudo-class to match specific elements rather than this tree root element must define their scoping root(s).
 
-  operation MatchesTheScope(element, context)
+  operation MatchesTheScope(element, context) -- [scope-pseudo]
     if not #isEmpty(context.[[scopes]]) then
       if context.[[scopes]] contains element then return true else return false
     if context.[[root]] is null then return IsTheRootOfTheDocument(element)
@@ -97,18 +97,18 @@ open link: After some amount of time, user agents may choose to return a visited
 
 prose target-pseudo: The:target pseudo-class matches the document's target elements. If the document's URL has no fragment identifier, then the document has no target elements.
 
-  operation IsATargetElement(element)
+  operation IsATargetElement(element) -- [the-target-pseudo/prose-1]
     if TheTargetElementsOf(element.[[node document]]) contains element then return true else return false
 
 prose the-dir-pseudo: Values other than `ltr` and `rtl` are not invalid, but do not match anything.
 
-  operation HasTheDirectionality(element, direction)
+  operation HasTheDirectionality(element, direction) -- [the-dir-pseudo/requirement-1]
     if direction is not one of ("ltr", "rtl") then return false
     if TheDirectionalityByTheDocumentLanguage(element) is direction then return true else return false
 
 prose the-lang-pseudo: The element's content language matches a language range if its content language, as represented in BCP 47 syntax, matches the given language range in an extended filtering operation per Matching of Language Tags (section 3.3.2).
 
-  operation HasOneOfTheLanguages(element, ranges)
+  operation HasOneOfTheLanguages(element, ranges) -- [the-lang-pseudo/requirement-1]
     let language = TheExtlangFormOf(TheContentLanguageOf(element))
     if some range in ranges satisfies (MatchesALanguageRange(language, TheExtlangFormOf(range)) is true) then return true else return false
 
@@ -123,13 +123,13 @@ prose the-lang-pseudo: For this purpose, a wildcard language range (*"*"*) does 
 
 prose useraction-pseudos: Specifically, if these match on a given element, they also match on the element's flat tree ancestors, up to and including the first top layer element or the root element, whichever is encountered first.
 
-  operation MatchesAUserAction(name, element)
-    if name is "hover" then return MatchesHover(element)
-    if name is "active" then return MatchesActive(element)
-    if name is "focus" then return MatchesFocus(element)
+  operation MatchesAUserAction(name, element) -- [the-hover-pseudo/prose-1, the-active-pseudo/prose-1, prose-2]
+    if name is "hover" then return MatchesHover(element) -- [hover-pseudo]
+    if name is "active" then return MatchesActive(element) -- [active-pseudo]
+    if name is "focus" then return MatchesFocus(element) -- [focus-pseudo, the-focus-pseudo/requirement-2]
     if name is "focus-visible" then
       if MatchesFocus(element) is true and IsItsFocusIndicated(element) is true then return true else return false
-    if some own in FlatTreeInclusiveDescendants(element) satisfies (MatchesFocus(own) is true) then return true else return false
+    if some own in FlatTreeInclusiveDescendants(element) satisfies (MatchesFocus(own) is true) then return true else return false -- [focus-within-pseudo]
 
 helper useraction-pseudos: “the element's flat tree ancestors, up to and including the first top layer element or the root element”: whether an element is one of those of a node, or the node
 
@@ -190,13 +190,13 @@ prose structural-pseudos: The structural pseudo-classes only apply to elements i
     if siblings does not contain element then return false
     let index = TheIndexAmong(siblings, element)
     let fromTheEnd = #listLength(siblings) + 1 - index
-    if « "only-child", "only-of-type" » contains name then
+    if « "only-child", "only-of-type" » contains name then -- [only-child-pseudo, only-of-type-pseudo]
       if #listLength(siblings) = 1 then return true else return false
-    if « "first-child", "first-of-type" » contains name then
+    if « "first-child", "first-of-type" » contains name then -- [first-child-pseudo, first-of-type-pseudo]
       if index = 1 then return true else return false
-    if « "last-child", "last-of-type" » contains name then
+    if « "last-child", "last-of-type" » contains name then -- [last-child-pseudo, last-of-type-pseudo]
       if fromTheEnd = 1 then return true else return false
-    if StartsWith(name, "nth-last-") is true then return IsRepresentedByAnPlusB(fromTheEnd, argument.[[step]], argument.[[offset]])
+    if StartsWith(name, "nth-last-") is true then return IsRepresentedByAnPlusB(fromTheEnd, argument.[[step]], argument.[[offset]]) -- [nth-last-child-pseudo, nth-last-of-type-pseudo]
     return IsRepresentedByAnPlusB(index, argument.[[step]], argument.[[offset]])
 
 helper structural-pseudos: “the index numbering starts at 1”
@@ -231,7 +231,7 @@ prose specificity: A selector's specificity is calculated for a given element as
   operation TheSpecificityOfAComplexSelector(selector)
     let sum = « 0, 0, 0 »
     for each unit in selector.[[units]]
-      if unit.[[type]] is not ~none~ and unit.[[type]].[[name]] is not ~any~ then set sum = TheSumOfSpecificities(sum, « 0, 0, 1 »)
+      if unit.[[type]] is not ~none~ and unit.[[type]].[[name]] is not ~any~ then set sum = TheSumOfSpecificities(sum, « 0, 0, 1 ») -- [specificity-rules/prose-3, prose-4]
       for each one in unit.[[simple]] do set sum = TheSumOfSpecificities(sum, TheSpecificityOfASimpleSelector(one))
       for each one in unit.[[pseudo-elements]]
         set sum = TheSumOfSpecificities(sum, TheSpecificityOfAPseudoElement(one))
@@ -241,12 +241,12 @@ prose specificity: A selector's specificity is calculated for a given element as
 prose specificity-rules: The specificity of an:is(),:not(), or:has() pseudo-class is replaced by the specificity of the most specific complex selector in its selector list argument.
 
   operation TheSpecificityOfASimpleSelector(simple)
-    if simple is an ID selector then return « 1, 0, 0 »
+    if simple is an ID selector then return « 1, 0, 0 » -- [specificity-rules/prose-1]
     if simple is a nesting selector then return TheSpecificityOfTheNestingSelector(simple)
-    if simple is not a pseudo-class selector then return « 0, 1, 0 »
-    if simple.[[name]] is "where" then return « 0, 0, 0 »
+    if simple is not a pseudo-class selector then return « 0, 1, 0 » -- [specificity-rules/prose-2]
+    if simple.[[name]] is "where" then return « 0, 0, 0 » -- [specificity-rules/prose-9, where-pseudo]
     if « "is", "not", "has" » contains simple.[[name]] then return TheGreatestSpecificityIn(simple.[[argument]])
-    if « "nth-child", "nth-last-child" » contains simple.[[name]] and simple.[[argument]].[[of]] is not null then return TheSumOfSpecificities(« 0, 1, 0 », TheGreatestSpecificityIn(simple.[[argument]].[[of]]))
+    if « "nth-child", "nth-last-child" » contains simple.[[name]] and simple.[[argument]].[[of]] is not null then return TheSumOfSpecificities(« 0, 1, 0 », TheGreatestSpecificityIn(simple.[[argument]].[[of]])) -- [specificity-rules/prose-8]
     return TheSpecificityOfAPseudoClassOfAnotherText(simple)
 
 prose specificity-rules: If the selector is a selector list, this number is calculated for each selector in the list. For a given matching process against the list, the specificity in effect is that of the most specific selector in the list that matches.
@@ -259,7 +259,7 @@ prose specificity-rules: If the selector is a selector list, this number is calc
 
 helper specificity-rules: the specificity of “the most specific complex selector” of a list, zero for an empty one. An invalid item has none (18.1)
 
-  operation TheGreatestSpecificityIn(selectors)
+  operation TheGreatestSpecificityIn(selectors) -- [forgiving-selector/requirement-1]
     let greatest = « 0, 0, 0 »
     for each one in selectors
       if one.[[item]] is ~valid~ then set greatest = TheGreaterSpecificity(greatest, TheSpecificityOfAComplexSelector(one))

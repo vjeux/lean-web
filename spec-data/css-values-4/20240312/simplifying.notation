@@ -7,7 +7,7 @@ helper simplify-a-calculation-tree: “a percentage that will be resolved agains
 
 helper simplify-a-calculation-tree: a percentage of what 100% is
 
-  operation ThePercentageResolved(node, known)
+  operation ThePercentageResolved(node, known) -- [percentages/prose-1]
     return ANumericValue(node.[[value]] * known.[[whole]].[[value]] / 100𝔽, known.[[whole]].[[unit]])
 
 helper simplify-a-calculation-tree: “a dimension that is not expressed in its canonical unit, and there is enough information available to convert it”
@@ -101,7 +101,7 @@ helper simplify-a-calculation-tree: a Sum of numeric values with each of them ne
   operation TheSumNegated(node)
     if IsTheOperatorNode(node, "sum") is false or some one in node.[[children]] satisfies (one is not a numeric value) then return null
     let negated = « »
-    for each one in node.[[children]] do #append(ANumericValue(0𝔽 - one.[[value]], one.[[unit]]), negated)
+    for each one in node.[[children]] do #append(ANumericValue(-1𝔽 * one.[[value]], one.[[unit]]), negated)
     return WithOtherChildren(node, negated)
 
 helper simplify-a-calculation-tree: the children, with one numeric value in the place of some of them, where the first of these stood
@@ -130,7 +130,7 @@ helper simplify-a-calculation-tree: one numeric value for each unit: the sum of 
     for each child in children
       if child is a numeric value and some one in out satisfies (one is a numeric value and one.[[unit]] is child.[[unit]]) then
         for each one in out satisfying (one is a numeric value and one.[[unit]] is child.[[unit]])
-          set one.[[value]] = one.[[value]] + child.[[value]]
+          set one.[[value]] = one.[[value]] + child.[[value]] -- [calc-ieee/prose-4, prose-10, prose-15]
       else if child is a numeric value then #append(ANumericValue(child.[[value]], child.[[unit]]), out)
       else #append(child, out)
     return out
@@ -141,7 +141,7 @@ helper simplify-a-calculation-tree: one number in the place of all that are numb
     let numbers = all child in children satisfying (child is a numeric value and child.[[unit]] is "")
     if #listLength(numbers) < 2 then return children
     let product = 1𝔽
-    for each one in numbers do set product = product * one.[[value]]
+    for each one in numbers do set product = product * one.[[value]] -- [calc-ieee/prose-3, prose-5, prose-11]
     return WithOneInThePlaceOf(children, numbers, ANumericValue(product, ""))
 
 helper simplify-a-calculation-tree: a number and a Sum of numeric values that are the only two children, as the Sum multiplied out, or null

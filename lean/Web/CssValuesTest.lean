@@ -41,6 +41,9 @@ def asked : List (List String × String) := [
   (["specified", "round(5px, 0px)"], "calc(NaN * 1px)"),
   -- §10.12: an integer is the nearest one.
   (["numbers", "calc(1.5)", "0"], "calc(1.5)"), (["numbers", "calc(1.5)", "1"], "2"),
+  -- §10.12 and §10.9.1: zero and NaN are clamped to the range, too, and a zero that is subtracted keeps its sign apart. §10.5.1: a base below 1.
+  (["range", "calc(0)", "<integer [1,∞]>"], "1"), (["range", "calc(NaN)", "<integer [1,∞]>"], "1"), (["range", "calc(1 / (-1 * 0 - 0))", "<integer>"], "-2147483648"), (["range", "calc(1 / (0 - 0))", "<integer>"], "2147483647"),
+  (["range", "log(0, .5)", "<integer>"], "2147483647"), (["range", "log(infinity, .5)", "<integer>"], "-2147483648"), (["range", "calc(1 / log(1, .5))", "<integer>"], "2147483647"), (["range", "calc(-1dppx)", "<resolution>"], "0dppx"),
   -- §3.2: a length and a percentage between two others.
   (["between", "textIndent: 10px to 50% at 0.25"], "calc(12.5% + 7.5px)")]
 

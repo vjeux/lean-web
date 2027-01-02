@@ -2,7 +2,7 @@
 
 prose calc-type-checking: At a + or - sub-expression, attempt to add the types of the left and right arguments. If this returns failure, the entire calculation's type is failure. Otherwise, the sub-expression's type is the returned type.
 
-  operation TheTypeOfACalculation(values, known)
+  operation TheTypeOfACalculation(values, known) -- [determine-the-type-of-a-calculation, calc-type-checking/prose-3]
     let type = null
     for each product in TheProductsOfASum(values)
       let other = TheTypeOfAProduct(product, known)
@@ -37,13 +37,13 @@ prose calc-type-checking: At a * sub-expression, multiply the types of the left 
       else
         let other = TheTypeOfACalcValue(values[i], known)
         if other is ~failure~ then return ~failure~
-        if IsTheOperator(values[i - 1], « <U+002F SOLIDUS> ») is true then set other = InvertAType(other)
-        set type = MultiplyTwoTypes(type, other)
+        if IsTheOperator(values[i - 1], « <U+002F SOLIDUS> ») is true then set other = InvertAType(other) -- [calc-type-checking/prose-6]
+        set type = MultiplyTwoTypes(type, other) -- [calc-type-checking/prose-7]
     return type
 
 helper calc-syntax: “<calc-value> = <number> | <dimension> | <percentage> | <calc-keyword> | ( <calc-sum> )”, and the math functions
 
-  operation TheTypeOfACalcValue(value, known)
+  operation TheTypeOfACalcValue(value, known) -- [calc-func/prose-1]
     if IsAParenthesizedBlock(value) is true then return TheTypeOfACalculation(value.[[value]], known)
     if value.[[type]] is not "CSS function" then return TheTypeOfATerminalValue(value, known)
     if IsAMathFunction(value.[[name]]) is true then return TheTypeOfAMathFunction(value, known)
@@ -81,7 +81,7 @@ prose calc-type-checking: For each of the above, if the type is failure, the mat
       if name is "clamp" and argument is not arguments[1] and TheKeywordOfAnArgument(argument) is "none" then note "no calculation"
       else #append(TheTypeOfACalculation(argument, known), types)
     let type = TheConsistentTypeOf(types)
-    if type is ~failure~ or AreTheArgumentsOfTheTypeThatItTakes(name, type) is false then return ~failure~
+    if type is ~failure~ or AreTheArgumentsOfTheTypeThatItTakes(name, type) is false then return ~failure~ -- [calc-type-checking/prose-34]
     if name is "round" and #listLength(arguments) = 1 and DoesATypeMatch(type, "number") is false then return ~failure~
     return TheTypeThatItGives(name, type)
 
@@ -116,9 +116,9 @@ prose funcdef-sin: The sin(A), cos(A), and tan(A) functions all contain a single
 helper calc-type-checking: the type of what it gives: an angle, a number, or that of its arguments
 
   operation TheTypeThatItGives(name, type)
-    if name is one of ("asin", "acos", "atan", "atan2") then return MakeATypeConsistent(ACSSType("angle"), type)
-    if name is one of ("sign", "sin", "cos", "tan", "pow", "sqrt", "log", "exp") then return MakeATypeConsistent(ACSSType(null), type)
-    return type
+    if name is one of ("asin", "acos", "atan", "atan2") then return MakeATypeConsistent(ACSSType("angle"), type) -- [calc-type-checking/prose-24]
+    if name is one of ("sign", "sin", "cos", "tan", "pow", "sqrt", "log", "exp") then return MakeATypeConsistent(ACSSType(null), type) -- [calc-type-checking/prose-33]
+    return type -- [calc-type-checking/prose-11, prose-19]
 
 # What a math function is where a grammar asks for a type.
 
@@ -128,13 +128,15 @@ prose calc-type-checking: A math function can be many possible types, such as <l
     let known = NothingIsKnown()
     set known.[[percentages]] = TheTypeThatPercentagesAre(type)
     let own = TheTypeOfAMathFunction(function, known)
-    if own is ~failure~ or IsATypeFor(own, type) is false then return ~failure~
+    if own is ~failure~ or IsATypeFor(own, type) is false then return ~failure~ -- [calc-type-checking/prose-35]
     let tree = SimplifyACalculationTree(TheInternalRepresentationOf(function), NothingIsKnown())
+    note "“The allowed range of `<resolution>` values always excludes negative values” (7.4)."
+    if type is "<resolution>" and range is null then return math function { [[tree]]: tree, [[type]]: type, [[range]]: TheRangeIn(ParseAListOfComponentValues("0, ∞")) }
     return math function { [[tree]]: tree, [[type]]: type, [[range]]: range }
 
 helper calc-type-checking/1: what percentages are resolved against where a grammar asks for a type: a length in `<length-percentage>`. `<number-percentage>` is a number or a percentage
 
-  operation TheTypeThatPercentagesAre(type)
+  operation TheTypeThatPercentagesAre(type) -- [mixed-percentages/prose-1..4, typedef-angle-percentage, typedef-frequency-percentage, typedef-length-percentage, typedef-time-percentage]
     if EndsWith(type, "-percentage>") is true and type is not "<number-percentage>" then return TheBaseTypeOfAType(type)
     return null
 

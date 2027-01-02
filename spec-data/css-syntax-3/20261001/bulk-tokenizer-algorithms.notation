@@ -106,7 +106,7 @@ clause consume-an-ident-like-token: This section describes how to consume an ide
 
 clause consume-a-string-token: This section describes how to consume a string token from a stream of code points. It returns either a <string-token> or <bad-string-token>.
 
-  operation ConsumeAStringToken(stream, optional endingCodePoint)
+  operation ConsumeAStringToken(stream, optional endingCodePoint) -- [css-values-4: strings/prose-1, prose-2]
     if endingCodePoint is not present then set endingCodePoint = TheCurrentInputCodePoint(stream)
     let token = ANewTokenWithTheValue("string-token", "")
     while HasConsumedTheNextInputCodePoint(stream) is true
@@ -155,7 +155,7 @@ clause consume-a-url-token: This section describes how to consume a url token fr
 
 clause consume-an-escaped-code-point: This section describes how to consume an escaped code point. It assumes that the U+005C REVERSE SOLIDUS (\) has already been consumed and that the next input code point has already been verified to be part of a valid escape. It will return a code point.
 
-  operation ConsumeAnEscapedCodePoint(stream)
+  operation ConsumeAnEscapedCodePoint(stream) -- [selectors-4: case-sensitive/requirement-1]
     perform ConsumeTheNextInputCodePoint(stream) and then
       if IsAHexDigit(TheCurrentInputCodePoint(stream)) is true then
         in one step

@@ -25,7 +25,7 @@ prose component-whitespace: Unless otherwise specified, white space and/or comme
         if CanHaveSeveralValues(tree) is true then return place.[[found]]
         if #isEmpty(place.[[found]]) then return « »
         return place.[[found]][0]
-    return ~failure~
+    return ~failure~ -- [w3c-partial/requirement-1]
 
 helper component-types: whether what a grammar matches can have more than one value: a type is one, also where its own grammar has several
 
@@ -41,7 +41,7 @@ helper component-types: whether what a grammar matches can have more than one va
 
 prose custom-idents: When parsing positionally-ambiguous keywords in a property value, a <custom-ident> production can only claim the keyword if no other unfulfilled production can claim it.
 
-  operation AddAPlace(place, places)
+  operation AddAPlace(place, places) -- [custom-idents/prose-1]
     note "Each place is there once. Of those that are alike the first one counts, unless it claims something that the other one has another production for."
     for each index in TheExclusiveRange(0, #listLength(places))
       let other = places[index]
@@ -71,7 +71,7 @@ helper component-combinators: where a part of a grammar can end that begins at o
 
 prose component-combinators: Component values can be arranged into property values as follows:
 
-  operation MatchedAt(values, grammar, place)
+  operation MatchedAt(values, grammar, place) -- [combinator-multiplier-patterns/table-1]
     if grammar.[[kind]] is ~in this order~ then return MatchedInTheirOrder(values, grammar.[[items]], place)
     if grammar.[[kind]] is ~all of them~ then return MatchedInAnyOrder(values, grammar.[[items]], NothingForEachOf(grammar.[[items]]), place, true)
     if grammar.[[kind]] is ~one or more of them~ then return MatchedInAnyOrder(values, grammar.[[items]], NothingForEachOf(grammar.[[items]]), place, false)
@@ -101,7 +101,7 @@ prose comb-all: A double ampersand (&&) separates two or more components, all of
   operation MatchedInAnyOrder(values, items, taken, place, areAllOfThem)
     note "`taken` has what each item gave so far, and null for one that nothing has matched. A place behind them has the values in the order of the items."
     let ends = « »
-    for each at in TheExclusiveRange(0, #listLength(items)) satisfying (taken[at] is null)
+    for each at in TheExclusiveRange(0, #listLength(items)) satisfying (taken[at] is null) -- [component-combinators/data-2, requirement-2]
       for each end in MatchedAt(values, items[at], APlaceWithoutValues(place))
         let now = #listConcat(#listConcat(#take(taken, at), « end.[[found]] »), #drop(taken, at + 1))
         if some one in now satisfies (one is null) then let isMissing = true else let isMissing = false
@@ -109,7 +109,7 @@ prose comb-all: A double ampersand (&&) separates two or more components, all of
         set behind.[[found]] = place.[[found]]
         if isMissing is true then
           for each further in MatchedInAnyOrder(values, items, now, behind, areAllOfThem) do perform AddAPlace(further, ends)
-        if isMissing is false or areAllOfThem is false and end.[[at]] > place.[[at]] then
+        if isMissing is false or areAllOfThem is false and end.[[at]] > place.[[at]] then -- [comb-any]
           for each one in now satisfying (one is not null)
             set behind.[[found]] = #listConcat(behind.[[found]], one)
           perform AddAPlace(behind, ends)
@@ -162,7 +162,7 @@ helper mult-comma: where an item of a list can end: what stands between two comm
 
 helper mult-comma: the place behind a comma token that stands at a place, or null
 
-  operation ThePlaceBehindAComma(values, place)
+  operation ThePlaceBehindAComma(values, place) -- [mult-comma]
     if place.[[at]] >= #listLength(values) then return null
     if values[place.[[at]]].[[type]] is not "comma-token" then return null
     return APlaceBehind(place, 1, « »)
@@ -171,7 +171,7 @@ prose comb-comma: Commas specified in the grammar are implicitly omissible in so
 
   operation MatchedByAComma(place)
     note "All items in front of it are left out, or another comma is there that waits for an item."
-    if place.[[begun]] is false or place.[[comma]] is true then return « place »
+    if place.[[begun]] is false or place.[[comma]] is true then return « place » -- [component-types/prose-8..10]
     return « place { [[at]]: place.[[at]], [[comma]]: true, [[begun]]: true, [[claimed]]: place.[[claimed]], [[found]]: place.[[found]], [[parts]]: place.[[parts]] } »
 
 helper comb-comma: the place where a value can begin: where a comma waits, it has to be there, for something stands behind it now
@@ -236,7 +236,7 @@ helper component-types: the place behind one value that a keyword, a type, a fun
 
   operation MatchedByOneValue(values, grammar, place)
     if grammar.[[kind]] is ~type~ and IsDefinedByAGrammar(grammar.[[name]]) is true then return MatchedAsOneValue(values, TheGrammarOf(TheDefinitionOf(grammar.[[name]])), place)
-    if grammar.[[kind]] is ~property~ then return MatchedAsOneValue(values, TheGrammarOfOneValueOf(grammar.[[name]]), place)
+    if grammar.[[kind]] is ~property~ then return MatchedAsOneValue(values, TheGrammarOfOneValueOf(grammar.[[name]]), place) -- [component-types/prose-4]
     let begin = ThePlaceOfTheValue(values, place)
     if begin is null then return « »
     if grammar.[[kind]] is ~type~ and CanHaveMoreThanOneComponent(grammar.[[name]]) is true then return MatchedByAnyValues(values, grammar.[[name]], begin)

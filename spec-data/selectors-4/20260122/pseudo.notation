@@ -3,7 +3,7 @@
 
 prose functional-pseudo-class: The syntax of a pseudo-class consists of a *":"* (U+003A COLON) followed by the name of the pseudo-class as a CSS identifier, and, in the case of a functional pseudo-class, a pair of parentheses containing its arguments.
 
-  operation APseudoClassSelector(value, context)
+  operation APseudoClassSelector(value, context) -- [pseudo-classes/prose-1]
     if value.[[type]] is "ident-token" then
       let name = TheStandardNameOf(AsciiLowercase(value.[[value]]))
       if IsAPseudoClassWithoutArguments(name) is false then return ~failure~
@@ -16,7 +16,7 @@ prose functional-pseudo-class: The syntax of a pseudo-class consists of a *":"* 
 
 prose legacy-selector-alias: Some selectors have a legacy selector alias. This is a name which, at parse time, is converted to the standard name (and thus does not appear anywhere in any object model representing the selector).
 
-  operation TheStandardNameOf(name)
+  operation TheStandardNameOf(name) -- [compat/requirement-2]
     if name is "-webkit-autofill" then return "autofill"
     if name is "-webkit-any-link" then return "any-link"
     return name
@@ -35,7 +35,7 @@ prose logical-combination-pseudo-classes: Selector logic can be manipulated by c
     if name is one of ("is", "where") then return TheItemsThatAreNoFailures(TheItemsOfAForgivingList(values, within))
     if name is "not" then return WithoutPseudoElements(ParseASelectorList(values, within))
     if name is "has" then
-      if context.[[within]] contains "has" then return ~failure~
+      if context.[[within]] contains "has" then return ~failure~ -- [has-allowed-pseudo-element]
       return WithoutPseudoElements(ParseARelativeSelectorList(values, within))
     if name is one of ("nth-child", "nth-last-child") then return APositionWithSelectors(values, within)
     if name is one of ("nth-of-type", "nth-last-of-type") then return APositionAmongTheType(values)
@@ -109,10 +109,10 @@ prose lang-pseudo: Each language range in:lang() must be a valid CSS <ident> or 
 
 prose functional-pseudo-element: The syntax of a pseudo-element is *"::"* (two U+003A COLON characters) followed by the name of the pseudo-element as an identifier, and, in the case of a functional pseudo-element, a pair of parentheses containing its arguments. Pseudo-element names are ASCII case-insensitive. No white space is allowed between the two colons, or between the colons and the name.
 
-  operation APseudoElementSelector(value, context)
+  operation APseudoElementSelector(value, context) -- [pseudo-element, pseudo-element-syntax/prose-1]
     if value.[[type]] is "ident-token" then
       let name = AsciiLowercase(value.[[value]])
-      if IsAPseudoElementWithoutArguments(name) is false and StartsWith(name, "-webkit-") is false then return ~failure~
+      if IsAPseudoElementWithoutArguments(name) is false and StartsWith(name, "-webkit-") is false then return ~failure~ -- [compat/requirement-3]
       return pseudo-element selector { [[name]]: name, [[argument]]: null, [[classes]]: « » }
     if value.[[type]] is not "CSS function" then return ~failure~
     let name = AsciiLowercase(value.[[name]])
@@ -127,14 +127,14 @@ prose unknown--webkit--pseudo-elements: All other pseudo-elements whose names be
 
 prose sub-pseudo-elements: Unless the corresponding sub-pseudo-element is explicitly defined to exist in another specification, pseudo-element selectors are not valid when compounded to another pseudo-element selector. So, for example,::before::before is an invalid selector, but::before::marker is valid (in implementations that support the::before::marker sub-pseudo-element).
 
-  operation MayStandAt(pseudoElement, before, context)
+  operation MayStandAt(pseudoElement, before, context) -- [pseudo-element-structure/requirement-1, originating-pseudo-element, pseudo-compound, sub-pseudo-element]
     if not #isEmpty(context.[[within]]) then return false
     if #isEmpty(before) then return true
     return IsASubPseudoElement(pseudoElement.[[name]], #last(before).[[name]])
 
 prose pseudo-element-states: This specification allows any pseudo-element to be followed by any combination of the logical combination pseudo-classes and the user action pseudo-classes. Other specifications may allow additional pseudo-classes to be attached to particular pseudo-elements. Combinations that are not explicitly allowed are invalid selectors.
 
-  operation IsAllowedBehindAPseudoElement(pseudoClass, pseudoElement)
+  operation IsAllowedBehindAPseudoElement(pseudoClass, pseudoElement) -- [pseudo-element-states/requirement-1]
     if pseudoElement.[[name]] is "slotted" then return false
     if « "is", "where", "not", "hover", "active", "focus", "focus-visible", "focus-within" » contains pseudoClass.[[name]] then return true
     return IsAPseudoClassOfThePseudoElement(pseudoClass.[[name]], pseudoElement.[[name]])

@@ -749,9 +749,11 @@ def «TheLogarithmOfANumber» : Alg :=
                   .compare .eq (.var n%"B") (.lit (.math 1 1)),
                   .compare .lt (.var n%"B") (.lit (.math 0 1))]])
           [.return_ 0x0100 (.lit (.number .nan))] [],
-        .if_ 0x02 (.is (.var n%"B") (.lit .null))
+        .if_ 0x02
+          (.or [.is (.var n%"B") (.lit .null), .compare .eq (.var n%"A") (.lit (.math 1 1))])
           [.return_ 0x0200 (.call n%"TheLogarithmToTheBaseE" [.var n%"A"])] [],
-        .return_ 0x03
+        .note 0x03,
+        .return_ 0x04
           (.prim .div
             [
               .call n%"TheLogarithmToTheBaseE" [.var n%"A"],

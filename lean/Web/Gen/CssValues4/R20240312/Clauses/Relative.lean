@@ -225,32 +225,42 @@ def «TheLengthOfAViewportUnit» : Alg :=
     quantities := true,
     body := .steps
       [
-        .lets 0x01 [n%"variant", n%"side"] (.call n%"TheVariantOfAViewportUnit" [.var n%"unit"]),
-        .let_ 0x02 n%"size"
-          (.call n%"TheViewportSizeFor"
-            [.field (.var n%"element") n%"node document", .var n%"variant"]),
-        .if_ 0x03 (.is (.var n%"side") (.lit (.string u%"vi")))
-          [
-            .set 0x0300 (.var n%"side")
-              (.call n%"TheSideOfAnAxis"
-                [.var n%"element", .lit (.string u%"vw"), .lit (.string u%"vh")])] [],
-        .if_ 0x04 (.is (.var n%"side") (.lit (.string u%"vb")))
+        .return_ 0x01
+          (.call n%"TheLengthOfAViewportUnitIn"
+            [.var n%"unit", .field (.var n%"element") n%"node document", .var n%"element"])] }
+
+def «TheLengthOfAViewportUnitIn» : Alg :=
+  { id := n%"TheLengthOfAViewportUnitIn",
+    clause := n%"vw",
+    params := [{ name := n%"unit" }, { name := n%"document" }, { name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .note 0x01,
+        .lets 0x02 [n%"variant", n%"side"] (.call n%"TheVariantOfAViewportUnit" [.var n%"unit"]),
+        .let_ 0x03 n%"size" (.call n%"TheViewportSizeFor" [.var n%"document", .var n%"variant"]),
+        .if_ 0x04 (.is (.var n%"side") (.lit (.string u%"vi")))
           [
             .set 0x0400 (.var n%"side")
               (.call n%"TheSideOfAnAxis"
-                [.var n%"element", .lit (.string u%"vh"), .lit (.string u%"vw")])] [],
-        .if_ 0x05 (.is (.var n%"side") (.lit (.string u%"vw")))
-          [.return_ 0x0500 (.prim .div [.field (.var n%"size") n%"width", .lit (.math 100 1)])] [],
-        .if_ 0x06 (.is (.var n%"side") (.lit (.string u%"vh")))
-          [.return_ 0x0600 (.prim .div [.field (.var n%"size") n%"height", .lit (.math 100 1)])] [],
-        .if_ 0x07 (.is (.var n%"side") (.lit (.string u%"vmin")))
+                [.var n%"element", .lit (.string u%"vw"), .lit (.string u%"vh")])] [],
+        .if_ 0x05 (.is (.var n%"side") (.lit (.string u%"vb")))
           [
-            .return_ 0x0700
+            .set 0x0500 (.var n%"side")
+              (.call n%"TheSideOfAnAxis"
+                [.var n%"element", .lit (.string u%"vh"), .lit (.string u%"vw")])] [],
+        .if_ 0x06 (.is (.var n%"side") (.lit (.string u%"vw")))
+          [.return_ 0x0600 (.prim .div [.field (.var n%"size") n%"width", .lit (.math 100 1)])] [],
+        .if_ 0x07 (.is (.var n%"side") (.lit (.string u%"vh")))
+          [.return_ 0x0700 (.prim .div [.field (.var n%"size") n%"height", .lit (.math 100 1)])] [],
+        .if_ 0x08 (.is (.var n%"side") (.lit (.string u%"vmin")))
+          [
+            .return_ 0x0800
               (.prim .div
                 [
                   .prim .min [.field (.var n%"size") n%"width", .field (.var n%"size") n%"height"],
                   .lit (.math 100 1)])] [],
-        .return_ 0x08
+        .return_ 0x09
           (.prim .div
             [
               .prim .max [.field (.var n%"size") n%"width", .field (.var n%"size") n%"height"],
@@ -263,11 +273,12 @@ def «TheSideOfAnAxis» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01
+        .if_ 0x01 (.is (.var n%"element") (.lit .null)) [.return_ 0x0100 (.var n%"horizontal")] [],
+        .if_ 0x02
           (.is (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"writing-mode")])
-            (.lit (.enum n%"horizontal-tb"))) [.return_ 0x0100 (.var n%"horizontal")]
-          [.return_ 0x0100 (.var n%"vertical")],
-        .return_ 0x02 (.lit (.enum n%"unused"))] }
+            (.lit (.enum n%"horizontal-tb"))) [.return_ 0x0200 (.var n%"horizontal")]
+          [.return_ 0x0200 (.var n%"vertical")],
+        .return_ 0x03 (.lit (.enum n%"unused"))] }
 
 def «TheViewportSizeFor» : Alg :=
   { id := n%"TheViewportSizeFor",

@@ -1,6 +1,6 @@
 clause serialize-a-math-function: To serialize a math function _fn_:
 
-  operation SerializeAMathFunction(fn, stage, range)
+  operation SerializeAMathFunction(fn, stage, range) -- [calc-serialize/prose-2, calc-simplification/prose-2]
     if fn is a numeric value and stage is not ~specified~ then return SerializeANumericValue(ClampedToTheRange(fn, null, range))
     if IsInfiniteOrNaN(fn) is true then
       let s = "calc("

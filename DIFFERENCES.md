@@ -3549,6 +3549,15 @@ The reference is CIPA DC-008, edition 2024, whose sentences are called by their 
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
 - **Tests**: the suite `idl`, `expressions/styles/…`.
 
+### Logarithms to a base below 1, and zeros that are subtracted (CSS Values 4 §10.5.1, §10.10.1)
+
+- **The reference**: “In log(A, B), … If A is 0⁺ or 0⁻, the result is −∞. … If A is +∞, the result is +∞”, for every base; and a negated value is “(0 - value)”, so that `-1 * 0 - 0` is 0⁺.
+- **Here** ([logarithms-of-a-base-below-one](docs/spec-issues/logarithms-of-a-base-below-one.md), [the-sign-of-a-zero-that-is-subtracted](docs/spec-issues/the-sign-of-a-zero-that-is-subtracted.md)): `log(0, .5)` is +∞ and `log(infinity, .5)` is −∞; a zero that is subtracted has the other sign.
+- **Why**: the three browsers agree, and for the zero §10.9.1 of the same text does, too.
+- **All three browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413, asked on Jan 2 2027 for `z-index: log(0, .5)`, `log(infinity, .5)` and `calc(1 / (-1 * 0 - 0))`.
+- **Approval**: vjeux's rule above for what every browser does against the text, Jan 1 2027.
+- **Tests**: `Web.CssValues.nothing_is_wrong`.
+
 ### Four rules of CSS 2 for boxes that no browser keeps (CSS 2 §8.3.1, §9.5.2, §10.6.7, §10.7)
 
 - **The reference**: (1) “bottom margin of a last in-flow child and bottom margin of its parent if the parent has 'auto' computed height” adjoin, and “The change of used 'height' has no effect on margin collapsing except as specifically required by rules for 'min-height' or 'max-height' in "Collapsing margins"”, which names none for this pair: the margin of the last child goes on below a parent that `min-height` or `max-height` makes higher or lower. (2) The fourth pair is “top and bottom margins of a box that […] has zero computed 'min-height', zero or 'auto' computed 'height', and no in-flow children”: with `height: 0` and a child whose margins collapse through it, the box has a child, and no other rule says that its own margins adjoin. (3) The height of a block formatting context with `height: auto` ends at “the bottom margin-edge of the bottommost block-level child box”, which isn't the last one where that has a margin below 0. (4) With `clear` the top border edge is “below the bottom outer edge of any left-floating boxes”, and a float whose outer height is below 0 has that edge above its top.

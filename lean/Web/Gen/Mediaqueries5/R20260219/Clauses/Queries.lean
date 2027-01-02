@@ -587,7 +587,9 @@ def «TheResultOfAComparison» : Alg :=
               [.return_ 0x050100 (.lit (.bool true))] [.return_ 0x050100 (.lit (.bool false))]] [],
         .let_ 0x06 n%"number" (.var n%"other"),
         .if_ 0x07 (.not (.isA (.var n%"number") (.kind .mathematicalValue)))
-          [.set 0x0700 (.var n%"number") (.call n%"TheLengthWithInitialUnits" [.var n%"other"])] [],
+          [
+            .set 0x0700 (.var n%"number")
+              (.call n%"TheLengthWithInitialUnits" [.var n%"other", .var n%"document"])] [],
         .if_ 0x08 (.is (.var n%"comparison") (.lit (.enum n%"equal")))
           [
             .if_ 0x0801 (.compare .eq (.var n%"value") (.var n%"number"))
@@ -612,7 +614,7 @@ set_option exponentiation.threshold 16777216 in
 def «TheLengthWithInitialUnits» : Alg :=
   { id := n%"TheLengthWithInitialUnits",
     clause := n%"units",
-    params := [{ name := n%"length" }],
+    params := [{ name := n%"length" }, { name := n%"document" }],
     quantities := true,
     body := .steps
       [
@@ -624,12 +626,20 @@ def «TheLengthWithInitialUnits» : Alg :=
         .let_ 0x02 n%"unit" (.call n%"AsciiLowercase" [.field (.var n%"length") n%"unit"]),
         .if_ 0x03 (.isOneOf (.var n%"unit") [.lit (.string u%"em"), .lit (.string u%"rem")])
           [.return_ 0x0300 (.prim .mul [.field (.var n%"length") n%"value", .lit (.math 16 1)])] [],
-        .if_ 0x04 (.is (.call n%"TheCanonicalUnitOf" [.var n%"unit"]) (.lit .null))
+        .if_ 0x04 (.is (.call n%"IsAViewportUnit" [.var n%"unit"]) (.lit (.bool true)))
           [
             .return_ 0x0400
+              (.prim .mul
+                [
+                  .field (.var n%"length") n%"value",
+                  .call n%"TheLengthOfAViewportUnitIn"
+                    [.var n%"unit", .var n%"document", .lit .null]])] [],
+        .if_ 0x05 (.is (.call n%"TheCanonicalUnitOf" [.var n%"unit"]) (.lit .null))
+          [
+            .return_ 0x0500
               (.call n%"StopAtWhatIsNotWritten"
                 [.prim .stringConcat [.lit (.string u%"@media with the unit "), .var n%"unit"]])] [],
-        .return_ 0x05
+        .return_ 0x06
           (.prim .mul
             [
               .field (.var n%"length") n%"value",

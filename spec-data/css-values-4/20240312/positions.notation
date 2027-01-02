@@ -87,18 +87,18 @@ prose degenerate-ratio: If either number in the <ratio> is 0 or infinite, it rep
 
 prose ratios: If two <ratio>s need to be compared, divide the first number by the second, and compare the results. For example, 3/2 is less than 2/1, because it resolves to 1.5 while the second resolves to 2. (In other words, “tall” aspect ratios are less than “wide” aspect ratios.)
 
-  operation IsALesserRatio(a, b)
+  operation IsALesserRatio(a, b) -- [ratio, ratio-value]
     if a[0] / a[1] < b[0] / b[1] then return true else return false
 
 prose ratios: The second <number> is optional, defaulting to 1. However, <ratio> is always serialized with both components.
 
-  operation SerializeARatio(ratio)
+  operation SerializeARatio(ratio) -- [ratios/prose-1]
     return ConcatenationOf(« SerializeANumericCSSValue(ratio[0]), " / ", SerializeANumericCSSValue(ratio[1]) »)
 
 prose combine-ratio: The interpolation of a <ratio> is defined by converting each <ratio> to a number by dividing the first value by the second (so a ratio of 3 / 2 would become 1.5), taking the logarithm of that result (so the 1.5 would become approximately 0.176), then interpolating those values. The result during the interpolation is converted back to a <ratio> by inverting the logarithm, then interpreting the result as a <ratio> with the result as the first value and 1 as the second value.
 
   operation InterpolatedRatio(VA, VB, p)
-    if IsADegenerateRatio(VA) is true or IsADegenerateRatio(VB) is true then return ~cannot be interpolated~
+    if IsADegenerateRatio(VA) is true or IsADegenerateRatio(VB) is true then return ~cannot be interpolated~ -- [combine-ratio/prose-2]
     let from = TheNaturalLogarithmOf(VA[0] / VA[1])
     let to = TheNaturalLogarithmOf(VB[0] / VB[1])
     return « TheExponentialOf(InterpolatedNumber(from, to, p)), 1 »
@@ -130,11 +130,11 @@ helper snap-a-length-as-a-border-width: a number of device pixels as a length
 
 prose coordinating-list-property: A coordinating list property group creates a coordinated value list, which has, for each entry, a value from each property in the group; these are used together to define a single effect, such as a background image layer or an animation.
 
-  operation TheCoordinatedValueList(base, lists)
+  operation TheCoordinatedValueList(base, lists) -- [coordinating-list-base-property, linked-properties/prose-6]
     let coordinated = « »
-    for each n in IndicesOf(base)
+    for each n in IndicesOf(base) -- [linked-properties/prose-4]
       let entry = « base[n] »
-      for each list in lists do #append(list[n modulo #listLength(list)], entry)
+      for each list in lists do #append(list[n modulo #listLength(list)], entry) -- [linked-properties/prose-3, prose-5]
       #append(entry, coordinated)
     return coordinated
 
@@ -142,7 +142,7 @@ prose coordinating-list-property: A coordinating list property group creates a c
 
 prose typedef-quirky-length: When CSS is being parsed in quirks mode, <quirky-length> is a type of <length> that is only valid in certain properties:
 
-  operation TakesAQuirkyLength(property)
+  operation TakesAQuirkyLength(property) -- [deprecated-quirky-length/prose-1..33]
     if « "background-position", "border-spacing", "border-top-width", "border-right-width", "border-bottom-width", "border-left-width", "border-width", "bottom", "clip", "font-size", "height", "left", "letter-spacing", "margin-right", "margin-left", "margin-top", "margin-bottom", "margin", "max-height", "max-width", "min-height", "min-width", "padding-top", "padding-bottom", "padding-left", "padding-right", "padding", "right", "text-indent", "top", "vertical-align", "width", "word-spacing" » contains property then return true else return false
 
 prose deprecated-quirky-length: A <quirky-length> is syntactically identical to a <number-token>, and is interpreted as a px length with the same value.
@@ -150,7 +150,7 @@ prose deprecated-quirky-length: A <quirky-length> is syntactically identical to 
   operation WithUnitsForQuirkyLengths(values)
     let out = « »
     for each one in values
-      if one.[[type]] is "number-token" then #append(ADimensionToken(one), out)
+      if one.[[type]] is "number-token" then #append(ADimensionToken(one), out) -- [deprecated-quirky-length/prose-35]
       else if one.[[type]] is "CSS function" and IsAnASCIICaseInsensitiveMatch(one.[[name]], "rect") is true then #append(AFunctionWithTheValues(one, WithUnitsForQuirkyLengths(one.[[value]])), out)
       else #append(one, out)
     return out
@@ -171,6 +171,6 @@ helper deprecated-quirky-length: “except that they must be allowed in rect() i
 
 prose deprecated-quirky-length: Additionally, while <quirky-length> must be valid as a <length> when parsing the affected properties in the @supports rule, it is not valid for those properties when used in the `CSS.supports()` method.
 
-  operation AreQuirkyLengthsValidIn(property, isInQuirksMode, isForTheSupportsMethod)
+  operation AreQuirkyLengthsValidIn(property, isInQuirksMode, isForTheSupportsMethod) -- [deprecated-quirky-length/requirement-1]
     if isInQuirksMode is false or isForTheSupportsMethod is true then return false
     return TakesAQuirkyLength(property)

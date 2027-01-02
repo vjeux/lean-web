@@ -417,7 +417,7 @@ def «IsInAStateOfItsDisplay» : Alg :=
         .if_ 0x0A (.is (.var n%"name") (.lit (.string u%"modal")))
           [.return_ 0x0A00 (.call n%"MatchesModal" [.var n%"element"])] [],
         .if_ 0x0B (.is (.var n%"name") (.lit (.string u%"fullscreen")))
-          [.return_ 0x0B00 (.call n%"IsItsFullscreenFlagSet" [.var n%"element"])] [],
+          [.return_ 0x0B00 (.call n%"IsShownInFullscreen" [.var n%"element"])] [],
         .if_ 0x0C (.is (.var n%"name") (.lit (.string u%"picture-in-picture")))
           [.return_ 0x0C00 (.call n%"IsInPictureInPicture" [.var n%"element"])] [],
         .assert 0x0D
@@ -609,5 +609,27 @@ def «IsInPictureInPicture» : Alg :=
               .is (.field (.var n%"root") n%"pictureInPictureElement") (.var n%"element")])
           [.return_ 0x0200 (.lit (.bool true))] [.return_ 0x0200 (.lit (.bool false))],
         .return_ 0x03 (.lit (.enum n%"unused"))] }
+
+def «IsShownInFullscreen» : Alg :=
+  { id := n%"IsShownInFullscreen",
+    clause := n%"pseudo-class",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.call n%"IsItsFullscreenFlagSet" [.var n%"element"]) (.lit (.bool true)))
+          [.return_ 0x0100 (.lit (.bool true))] [],
+        .if_ 0x02 (.is (.field (.var n%"element") n%"shadow root") (.lit .null))
+          [.return_ 0x0200 (.lit (.bool false))] [],
+        .if_ 0x03
+          (.exists_ n%"one"
+            (.call n%"ShadowIncludingInclusiveDescendants"
+              [.field (.var n%"element") n%"shadow root"])
+            (.and
+              [
+                .isA (.var n%"one") (.withSlot n%"Element"),
+                .is (.call n%"IsItsFullscreenFlagSet" [.var n%"one"]) (.lit (.bool true))]))
+          [.return_ 0x0300 (.lit (.bool true))] [.return_ 0x0300 (.lit (.bool false))],
+        .return_ 0x04 (.lit (.enum n%"unused"))] }
 
 end Web.Gen.Selectors4.R20260122

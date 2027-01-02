@@ -7,7 +7,7 @@
 
 prose color-syntax: hex colors
 
-  operation TheColorFor(value)
+  operation TheColorFor(value) -- [css-values-4: colors/requirement-1]
     if value is ~failure~ then return ~invalid~
     if value is a String then return TheColorOfAKeyword(value)
     if value is a Record and value has field [[digits]] then return TheColorOfHexDigits(value.[[digits]])

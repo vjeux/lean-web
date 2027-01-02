@@ -2,15 +2,15 @@
 
 prose calc-computed-value: The computed value of a math function is its calculation tree simplified, using all the information available at computed value time. (Such as the em to px ratio, how to resolve percentages in some properties, etc.)
 
-  operation TheComputedValueOfAMathFunction(function, element, property, whole)
+  operation TheComputedValueOfAMathFunction(function, element, property, whole) -- [calc-computed-value/prose-2]
     let known = NothingIsKnown()
     set known.[[element]] = element
     set known.[[property]] = property
-    if whole is not null then set known.[[whole]] = TheTreeOf(whole)
+    if whole is not null then set known.[[whole]] = TheTreeOf(whole) -- [calc-computed-value/prose-3]
     set known.[[percentages]] = TheTypeThatPercentagesAre(function.[[type]])
     let tree = WithoutADimensionThatIsZero(SimplifyACalculationTree(function.[[tree]], known))
-    if tree is a numeric value then return TheValueOfANumericValue(ClampedToTheRange(AsItIsUsed(tree, function.[[type]]), function.[[type]], function.[[range]]))
-    return math function { [[tree]]: tree, [[type]]: function.[[type]], [[range]]: function.[[range]] }
+    if tree is a numeric value then return TheValueOfANumericValue(ClampedToTheRange(AsItIsUsed(tree, function.[[type]]), function.[[type]], function.[[range]])) -- [top-level-calculation]
+    return math function { [[tree]]: tree, [[type]]: function.[[type]], [[range]]: function.[[range]] } -- [combine-mixed/prose-4]
 
 prose calc-range: Additionally, if a math function that resolves to <number> is used somewhere that only accepts <integer>, the computed value and used value are rounded to the nearest integer, in the same manner as clamping, above.
 
@@ -27,30 +27,36 @@ prose calc-range: However, the value resulting from a top-level calculation must
 
   operation ClampedToTheRange(node, type, range)
     let value = node.[[value]]
-    if value is NaN𝔽 or value = 0 then return ANumericValue(+0𝔽, node.[[unit]])
+    if value is NaN𝔽 or value = 0 then set value = +0𝔽 -- [calc-ieee/prose-8, prose-19]
     if range is not null and range[0] is not ~-∞~ and value < TheNumberOfABound(range[0]) then set value = TheNumberOfABound(range[0])
     if range is not null and range[1] is not ~∞~ and value > TheNumberOfABound(range[1]) then set value = TheNumberOfABound(range[1])
-    let largest = TheLargestNumberSupported(node.[[unit]], type)
+    let largest = TheLargestNumberSupported(node.[[unit]], type) -- [calc-ieee/prose-14, lengths/requirement-3, requirement-4, numeric-types/requirement-2]
     if #toNumber(largest) < value then set value = #toNumber(largest)
-    let least = 0 - largest
-    if type is "<integer>" then set least = -2147483648
+    let least = TheLeastNumberSupported(node.[[unit]], type)
     if value < #toNumber(least) then set value = #toNumber(least)
     return ANumericValue(value, node.[[unit]])
 
 open numeric-types: The precision and supported range of numeric values in CSS is implementation-defined, and can vary based on the property or other context a value is used in.
   chosen: 33554428 pixels, as WebKit has for lengths and Chromium nearly so, from -2^31 to 2^31 - 1 for an integer as all three, and the largest binary32 for the others
 
-  operation TheLargestNumberSupported(unit, type)
+  operation TheLargestNumberSupported(unit, type) -- [numeric-ranges/requirement-1, numeric-types/requirement-1]
     if unit is "px" then return 33554428
     if type is "<integer>" then return 2147483647
     return (2 ^ 24 - 1) * 2 ^ 104
+
+helper numeric-types: the other end of what is supported: a length goes to -33554430 pixels, as a margin does in Chromium (docs/open-points.md)
+
+  operation TheLeastNumberSupported(unit, type)
+    if unit is "px" then return -33554430
+    if type is "<integer>" then return -2147483648
+    return 0 - TheLargestNumberSupported(unit, type)
 
 helper calc-ieee: “NaN does not escape a top-level calculation; it's censored into a zero value”: a numeric value as the value that a property has
 
   operation TheValueOfANumericValue(node)
     let value = #toMath(node.[[value]])
-    if node.[[unit]] is "" then return value
-    if node.[[unit]] is "%" then return percentage { [[percentage]]: value }
+    if node.[[unit]] is "" then return value -- [combine-integers/prose-1, combine-numbers/prose-1]
+    if node.[[unit]] is "%" then return percentage { [[percentage]]: value } -- [combine-percentages/prose-1]
     return dimension { [[value]]: value, [[unit]]: node.[[unit]] }
 
 helper combine-math: a value that a property has as a calculation tree: a number, a percentage, a dimension or a math function
@@ -65,19 +71,19 @@ helper combine-math: a value that a property has as a calculation tree: a number
 
 prose combine-math: Interpolation of math functions, with each other or with numeric values and other numeric-valued functions, is defined as V<sub>result</sub> = calc((1 - p) * V<sub>A</sub> + p * V<sub>B</sub>).
 
-  operation InterpolatedValue(VA, VB, p)
+  operation InterpolatedValue(VA, VB, p) -- [interpolation, combine-dimensions/prose-1, combine-percentages/prose-2, combine-mixed/prose-5..7]
     let first = AnOperatorNode("product", « ANumericValue(#toNumber(1 - p), ""), TheTreeOf(VA) »)
     let second = AnOperatorNode("product", « ANumericValue(#toNumber(p), ""), TheTreeOf(VB) »)
     return TheValueOfASum(« first, second », VA, VB)
 
 prose combine-math: Addition of math functions, with each other or with numeric values and other numeric-valued functions, is defined as V<sub>result</sub> = calc(V<sub>A</sub> + V<sub>B</sub>).
 
-  operation AddedValue(VA, VB)
+  operation AddedValue(VA, VB) -- [addition, accumulation, combine-dimensions/prose-2, combine-integers/prose-3, combine-numbers/prose-3, combine-percentages/prose-3, combine-mixed/prose-9, combining-values/prose-2..4]
     return TheValueOfASum(« TheTreeOf(VA), TheTreeOf(VB) », VA, VB)
 
 prose combine-mixed: equivalent to converting both values into a calc() expression representing the sum of the dimension type and a percentage (each possibly zero) and interpolating each component individually (as a <length>/<frequency>/<angle>/<time> and as a <percentage>, respectively)
 
-  operation TheValueOfASum(terms, VA, VB)
+  operation TheValueOfASum(terms, VA, VB) -- [combine]
     let tree = WithoutADimensionThatIsZero(SimplifyACalculationTree(AnOperatorNode("sum", terms), NothingIsKnown()))
     if tree is a numeric value then return TheValueOfANumericValue(tree)
     let type = "<length-percentage>"
@@ -87,7 +93,7 @@ prose combine-mixed: equivalent to converting both values into a calc() expressi
 
 prose combine-mixed: a computed percentage if the dimension component is zero
 
-  operation WithoutADimensionThatIsZero(tree)
+  operation WithoutADimensionThatIsZero(tree) -- [combine-mixed/prose-1, prose-2]
     if IsTheOperatorNode(tree, "sum") is false or #listLength(tree.[[children]]) is not 2 then return tree
     if not (some one in tree.[[children]] satisfies (one is a numeric value and one.[[unit]] is "%")) then return tree
     if not (some one in tree.[[children]] satisfies (one is a numeric value and one.[[unit]] is not "%" and one.[[value]] = 0)) then return tree
@@ -100,13 +106,13 @@ prose combine-integers: Interpolation of <integer> is defined as _V_<sub>result<
 
 prose combine-numbers: Interpolation of <number> is defined as _V_<sub>result</sub> = (1 - _p_) × _VA_ + _p_ × _VB_
 
-  operation InterpolatedNumber(VA, VB, p)
+  operation InterpolatedNumber(VA, VB, p) -- [combining-values/prose-1, requirement-1]
     return (1 - p) * VA + p * VB
 
 prose not-additive: If a value type does not define a specific procedure for addition or is defined as not additive, its addition operation is simply _VResult_ = _VB_.
   ignores VA: only the second value counts
 
-  operation AddedWithoutAProcedure(VA, VB)
+  operation AddedWithoutAProcedure(VA, VB) -- [combine-images/prose-1, combine-ratio/prose-3, textual-values/prose-1]
     return VB
 
 prose calc-computed-value: Given the complexities of width and height calculations on table cells and table elements, math expressions mixing both percentages and non-zero lengths for widths and heights on table columns, table column groups, table rows, table row groups, and table cells in both auto and fixed layout tables MUST be treated as if auto had been specified.

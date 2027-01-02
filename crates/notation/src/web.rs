@@ -76,6 +76,7 @@ mod fields;
 mod grammars;
 mod kinds;
 mod names;
+mod numbered;
 mod outside;
 mod passed;
 mod said;
@@ -221,6 +222,8 @@ pub fn parse(text: &str) -> Result<Vec<Entry>> {
     let mut heads = Vec::new();
     let mut plain = String::new();
     for (i, line) in text.lines().enumerate() {
+        // Which sentences somebody has held it to is no part of it.
+        let (line, _) = numbered::apart(line);
         let at = || format!("line {}: `{line}`", i + 1);
         if let Some(rest) = line.strip_prefix("  ignores ") {
             let (names, why) = rest.split_once(": ").with_context(at)?;
@@ -595,6 +598,7 @@ impl Web {
 fn headers_of(text: &str) -> String {
     let mut out = String::new();
     for line in text.lines() {
+        let (line, _) = numbered::apart(line);
         let word = line.split(' ').next().unwrap_or("");
         if SOURCES.iter().any(|(_, w)| *w == word) {
             // One without its words yet: `clause string-concatenate`.

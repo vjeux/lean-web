@@ -391,7 +391,21 @@ def «TheValueOfAMathFunctionFor» : Alg :=
         .let_ 0x05 n%"tree"
           (.call n%"SimplifyACalculationTree"
             [.call n%"TheInternalRepresentationOf" [.var n%"function"], .call n%"NothingIsKnown" []]),
-        .return_ 0x06
+        .note 0x06,
+        .if_ 0x07
+          (.and
+            [
+              .is (.var n%"type") (.lit (.string u%"<resolution>")),
+              .is (.var n%"range") (.lit .null)])
+          [
+            .return_ 0x0700
+              (.record n%"math function" [n%"tree", n%"type", n%"range"]
+                [
+                  .var n%"tree",
+                  .var n%"type",
+                  .call n%"TheRangeIn"
+                    [.call n%"ParseAListOfComponentValues" [.lit (.string u%"0, ∞")]]])] [],
+        .return_ 0x08
           (.record n%"math function" [n%"tree", n%"type", n%"range"]
             [.var n%"tree", .var n%"type", .var n%"range"])] }
 

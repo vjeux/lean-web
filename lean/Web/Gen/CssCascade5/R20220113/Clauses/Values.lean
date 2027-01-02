@@ -415,12 +415,16 @@ def «TheComputedValueOfASpecifiedValue» : Alg :=
             .return_ 0x0300
               (.call n%"TheValueOfANumericValue"
                 [
-                  .call n%"ConvertedToTheCanonicalUnit"
+                  .call n%"ClampedToTheRange"
                     [
-                      .call n%"TheTreeOf" [.var n%"value"],
-                      .record n%"known values"
-                        [n%"percentages", n%"whole", n%"element", n%"property"]
-                        [.lit .null, .lit .null, .var n%"element", .var n%"property"]]])] [],
+                      .call n%"ConvertedToTheCanonicalUnit"
+                        [
+                          .call n%"TheTreeOf" [.var n%"value"],
+                          .record n%"known values"
+                            [n%"percentages", n%"whole", n%"element", n%"property"]
+                            [.lit .null, .lit .null, .var n%"element", .var n%"property"]],
+                      .lit .null,
+                      .lit .null]])] [],
         .if_ 0x04 (.isA (.var n%"value") (.record n%"url value"))
           [
             .return_ 0x0400

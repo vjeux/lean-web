@@ -1,6 +1,6 @@
 clause snap-a-length-as-a-border-width: To snap a length as a border width given a <length> _len_:
 
-  operation SnapALengthAsABorderWidth(len)
+  operation SnapALengthAsABorderWidth(len) -- [lengths/prose-1]
     assert len.[[value]] >= 0
     if IsAnIntegerNumberOfDevicePixels(len) is true then return len
     if len.[[value]] > 0 and TheNumberOfDevicePixelsIn(len) < 1 then return InDevicePixels(1)

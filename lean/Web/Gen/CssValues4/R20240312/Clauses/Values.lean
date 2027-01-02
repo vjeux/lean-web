@@ -312,8 +312,28 @@ def «TheNumberOrPercentageIn» : Alg :=
           (.is
             (.call n%"IsWithinTheRangeOfAType"
               [.field (.var n%"value") n%"value", .lit (.string u%""), .var n%"range"])
-            (.lit (.bool true))) [.return_ 0x0500 (.field (.var n%"value") n%"value")] [],
+            (.lit (.bool true)))
+          [
+            .return_ 0x0500
+              (.call n%"TheClosestNumberSupported"
+                [.field (.var n%"value") n%"value", .var n%"type"])] [],
         .return_ 0x06 (.lit (.enum n%"failure"))] }
+
+def «TheClosestNumberSupported» : Alg :=
+  { id := n%"TheClosestNumberSupported",
+    clause := n%"numeric-types",
+    params := [{ name := n%"number" }, { name := n%"type" }],
+    quantities := true,
+    body := .steps
+      [
+        .return_ 0x01
+          (.prim .max
+            [
+              .call n%"TheLeastNumberSupported" [.lit (.string u%""), .var n%"type"],
+              .prim .min
+                [
+                  .call n%"TheLargestNumberSupported" [.lit (.string u%""), .var n%"type"],
+                  .var n%"number"]])] }
 
 def «TheDimensionOf» : Alg :=
   { id := n%"TheDimensionOf",

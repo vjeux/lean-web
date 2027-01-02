@@ -2,27 +2,27 @@
 
 helper compatible-units: the units that are a fixed number of a canonical one, by what they measure. 1in is 2.54cm and 96px
 
-  operation TheCanonicalUnitOf(unit)
+  operation TheCanonicalUnitOf(unit) -- [absolute-length, physical-unit, absolute-lengths/table-1]
     let name = AsciiLowercase(unit)
     if IsAFontRelativeUnit(name) is true or IsAViewportUnit(name) is true then return null
-    if name is "px" then return « "length", "px", 1 »
+    if name is "px" then return « "length", "px", 1 » -- [absolute-lengths/prose-1]
     if name is "cm" then return « "length", "px", 96 / 2.54 »
     if name is "mm" then return « "length", "px", 96 / 25.4 »
     if name is "q" then return « "length", "px", 96 / 101.6 »
     if name is "in" then return « "length", "px", 96 »
     if name is "pc" then return « "length", "px", 16 »
     if name is "pt" then return « "length", "px", 96 / 72 »
-    if name is "deg" then return « "angle", "deg", 1 »
-    if name is "grad" then return « "angle", "deg", 360 / 400 »
-    if name is "rad" then return « "angle", "deg", 180 / Pi() »
-    if name is "turn" then return « "angle", "deg", 360 »
-    if name is "s" then return « "time", "s", 1 »
-    if name is "ms" then return « "time", "s", 1 / 1000 »
-    if name is "hz" then return « "frequency", "hz", 1 »
-    if name is "khz" then return « "frequency", "hz", 1000 »
-    if name is "dppx" or name is "x" then return « "resolution", "dppx", 1 »
-    if name is "dpi" then return « "resolution", "dppx", 1 / 96 »
-    if name is "dpcm" then return « "resolution", "dppx", 2.54 / 96 »
+    if name is "deg" then return « "angle", "deg", 1 » -- [deg, angles/prose-1, prose-6]
+    if name is "grad" then return « "angle", "deg", 360 / 400 » -- [grad, angles/prose-2]
+    if name is "rad" then return « "angle", "deg", 180 / Pi() » -- [rad, angles/prose-3]
+    if name is "turn" then return « "angle", "deg", 360 » -- [angles/prose-4]
+    if name is "s" then return « "time", "s", 1 » -- [s, time/prose-1, prose-3]
+    if name is "ms" then return « "time", "s", 1 / 1000 » -- [ms, time/prose-2]
+    if name is "hz" then return « "frequency", "hz", 1 » -- [Hz, frequency/prose-1, prose-4]
+    if name is "khz" then return « "frequency", "hz", 1000 » -- [kHz, frequency/prose-2]
+    if name is "dppx" or name is "x" then return « "resolution", "dppx", 1 » -- [dppx, resolution/prose-3, prose-5]
+    if name is "dpi" then return « "resolution", "dppx", 1 / 96 » -- [dpi, resolution/prose-1]
+    if name is "dpcm" then return « "resolution", "dppx", 2.54 / 96 » -- [dpcm, resolution/prose-2]
     if name is "fr" then return « "flex", "fr", 1 »
     return null
 
@@ -50,12 +50,12 @@ helper viewport-variants: which viewport a unit is of, and the side that it is 1
 
   operation TheVariantOfAViewportUnit(unit)
     let sides = « "vw", "vh", "vi", "vb", "vmin", "vmax" »
-    if sides contains unit then return « ~default~, unit »
+    if sides contains unit then return « ~default~, unit » -- [default-viewport-percentage-units, vb, vh, vi, vmax, vmin]
     if CodePointLength(unit) < 2 or sides does not contain CodePointSubstringToTheEnd(unit, 1) then return null
     let side = CodePointSubstringToTheEnd(unit, 1)
-    if StartsWith(unit, "s") is true then return « ~small~, side »
-    if StartsWith(unit, "l") is true then return « ~large~, side »
-    if StartsWith(unit, "d") is true then return « ~dynamic~, side »
+    if StartsWith(unit, "s") is true then return « ~small~, side » -- [small-viewport-percentage-units, small-viewport-size, svb, svh, svi, svmax, svmin, svw]
+    if StartsWith(unit, "l") is true then return « ~large~, side » -- [large-viewport-percentage-units, large-viewport-size, lvb, lvh, lvi, lvmax, lvmin, lvw]
+    if StartsWith(unit, "d") is true then return « ~dynamic~, side » -- [dynamic-viewport-percentage-units, dynamic-viewport-size, dvb, dvh, dvi, dvmax, dvmin, dvw]
     return null
 
 helper compatible-units: what a unit measures, a base type of CSS Typed OM, or null where it is no unit

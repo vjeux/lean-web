@@ -168,7 +168,7 @@ prose newline: U+000A LINE FEED.
 
 prose whitespace: A newline, U+0009 CHARACTER TABULATION, or U+0020 SPACE.
 
-  operation IsWhitespace(c)
+  operation IsWhitespace(c) -- [selectors-4: whitespace]
     if IsANewline(c) is true or c is one of (<U+0009 CHARACTER TABULATION>, <U+0020 SPACE>) then return true else return false
 
 helper whitespace: consumes as much whitespace as possible

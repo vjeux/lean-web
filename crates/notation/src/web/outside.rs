@@ -20,6 +20,7 @@
 //! are read as. When one of the two changes, the unit waits for a second reader again.
 
 use super::names::{Helper, Names, leaves_out};
+use super::numbered::Numbered;
 use super::*;
 use crate::coverage::{PROSE, READING, SECOND, SENTENCE, UNWRITTEN};
 use crate::dictionary::{Claim, Dictionary};
@@ -107,6 +108,8 @@ pub struct Outside<'a> {
     /// Whether the units are only counted, perhaps those of another commit, whose marks this reader can find under other names: a mark that does not fit marks nothing then, and is named.
     /// Everybody else is told, and `gen --check` refuses it.
     is_counting: bool,
+    /// Whether somebody writes marks now: a number at a step can be about the mark that its sentence gets.
+    is_marking: std::sync::atomic::AtomicBool,
 }
 
 /// The words of a unit with single spaces.
@@ -341,6 +344,7 @@ impl<'a> Outside<'a> {
             without_steps: OnceLock::new(),
             root: root.to_path_buf(),
             is_counting: false,
+            is_marking: std::sync::atomic::AtomicBool::new(false),
         })
     }
 
@@ -658,6 +662,13 @@ impl<'a> Outside<'a> {
         if entries.is_empty() {
             marked.retain(|unit, _| !lists.contains(unit));
         }
+        let is_named =
+            |other: &&Web| marked.values().any(|(mark, _)| mark.contains(&format!("text {}#", other.name)));
+        let numbered = Numbered::of(web, self.library.webs.iter().filter(is_named))?;
+        if !self.is_counting && !self.is_marking.load(std::sync::atomic::Ordering::Relaxed) {
+            let of = |unit: &str| marked.get(unit).map(|(mark, _)| marks(mark)).transpose();
+            numbered.check(of).with_context(|| format!("in the notation of {name}"))?;
+        }
         let mut out: Vec<Read> = Vec::new();
         let mut counts: BTreeMap<(String, &'static str), usize> = BTreeMap::new();
         let mut number_under = |heading: &str, kind: &'static str| {
@@ -845,7 +856,9 @@ impl<'a> Outside<'a> {
                     .check(&all, unit.unit.split('/').next().unwrap_or_default())
                     .with_context(|| format!("{}: the mark of {}", web.name, unit.unit))?;
                 let number = known.number(&says, &mark, &all);
-                let is_held = readings.had(&name, number) || known.hold(&all, &says, &unit.unit);
+                let is_held = readings.had(&name, number)
+                    || numbered.holds(&unit.unit, &all)
+                    || known.hold(&all, &says, &unit.unit);
                 unit.waits = BTreeSet::from([marks::second(&all, is_held).to_string()]);
                 // A helper that it names is read, too, like one that steps call.
                 let mut called = BTreeSet::new();
@@ -1239,7 +1252,10 @@ fn is_asked(unit: &str, names: &[&str]) -> bool {
 /// `web units` prints them today, `hats/prose-1..4` for the four of that kind from 1 on. Whoever writes such a list has just read the words there.
 /// `== <mark>` is the same for units that have another mark, which a reader found wrong.
 pub fn mark(outside: &Outside, web: &Web, lines: &str) -> Result<()> {
-    let units = outside.units(web)?;
+    outside.is_marking.store(true, std::sync::atomic::Ordering::Relaxed);
+    let units = outside.units(web);
+    outside.is_marking.store(false, std::sync::atomic::Ordering::Relaxed);
+    let units = units?;
     let mut all = marks_of(web)?;
     let has_numbers = all.values().any(|(_, words)| words.starts_with('#'));
     let mut count = 0;
@@ -1316,7 +1332,7 @@ pub fn mark(outside: &Outside, web: &Web, lines: &str) -> Result<()> {
 }
 
 /// The names that a list of units has at one place: `hats/prose-1..4` is four, and any other is one.
-fn one_after_the_other(name: &str) -> Result<Vec<String>> {
+pub fn one_after_the_other(name: &str) -> Result<Vec<String>> {
     let Some((first, last)) = name.split_once("..") else { return Ok(vec![name.to_string()]) };
     let range = || {
         let (start, first) = first.rsplit_once('-')?;

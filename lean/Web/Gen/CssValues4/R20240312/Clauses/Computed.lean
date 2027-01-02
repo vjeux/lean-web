@@ -90,10 +90,7 @@ def «ClampedToTheRange» : Alg :=
             [
               .is (.var n%"value") (.lit (.number .nan)),
               .compare .eq (.var n%"value") (.lit (.math 0 1))])
-          [
-            .return_ 0x0200
-              (.call n%"ANumericValue"
-                [.lit (.number (.rational 0 1)), .field (.var n%"node") n%"unit"])] [],
+          [.set 0x0200 (.var n%"value") (.lit (.number (.rational 0 1)))] [],
         .if_ 0x03
           (.and
             [
@@ -120,12 +117,11 @@ def «ClampedToTheRange» : Alg :=
           (.call n%"TheLargestNumberSupported" [.field (.var n%"node") n%"unit", .var n%"type"]),
         .if_ 0x06 (.compare .lt (.prim .toNumber [.var n%"largest"]) (.var n%"value"))
           [.set 0x0600 (.var n%"value") (.prim .toNumber [.var n%"largest"])] [],
-        .let_ 0x07 n%"least" (.prim .sub [.lit (.math 0 1), .var n%"largest"]),
-        .if_ 0x08 (.is (.var n%"type") (.lit (.string u%"<integer>")))
-          [.set 0x0800 (.var n%"least") (.lit (.math (-2147483648) 1))] [],
-        .if_ 0x09 (.compare .lt (.var n%"value") (.prim .toNumber [.var n%"least"]))
-          [.set 0x0900 (.var n%"value") (.prim .toNumber [.var n%"least"])] [],
-        .return_ 0x0A (.call n%"ANumericValue" [.var n%"value", .field (.var n%"node") n%"unit"])] }
+        .let_ 0x07 n%"least"
+          (.call n%"TheLeastNumberSupported" [.field (.var n%"node") n%"unit", .var n%"type"]),
+        .if_ 0x08 (.compare .lt (.var n%"value") (.prim .toNumber [.var n%"least"]))
+          [.set 0x0800 (.var n%"value") (.prim .toNumber [.var n%"least"])] [],
+        .return_ 0x09 (.call n%"ANumericValue" [.var n%"value", .field (.var n%"node") n%"unit"])] }
 
 def «TheLargestNumberSupported» : Alg :=
   { id := n%"TheLargestNumberSupported",
@@ -143,6 +139,21 @@ def «TheLargestNumberSupported» : Alg :=
             [
               .prim .sub [.prim .pow [.lit (.math 2 1), .lit (.math 24 1)], .lit (.math 1 1)],
               .prim .pow [.lit (.math 2 1), .lit (.math 104 1)]])] }
+
+def «TheLeastNumberSupported» : Alg :=
+  { id := n%"TheLeastNumberSupported",
+    clause := n%"numeric-types",
+    params := [{ name := n%"unit" }, { name := n%"type" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.var n%"unit") (.lit (.string u%"px")))
+          [.return_ 0x0100 (.lit (.math (-33554430) 1))] [],
+        .if_ 0x02 (.is (.var n%"type") (.lit (.string u%"<integer>")))
+          [.return_ 0x0200 (.lit (.math (-2147483648) 1))] [],
+        .return_ 0x03
+          (.prim .sub
+            [.lit (.math 0 1), .call n%"TheLargestNumberSupported" [.var n%"unit", .var n%"type"]])] }
 
 def «TheValueOfANumericValue» : Alg :=
   { id := n%"TheValueOfANumericValue",

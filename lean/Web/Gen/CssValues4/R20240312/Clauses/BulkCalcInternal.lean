@@ -216,9 +216,9 @@ def «SimplifyACalculationTree» : Alg :=
                 .return_ 0x060100
                   (.call n%"ANumericValue"
                     [
-                      .prim .sub
+                      .prim .mul
                         [
-                          .lit (.number (.rational 0 1)),
+                          .lit (.number (.rational (-1) 1)),
                           .field
                             (.call n%"ItemAt"
                               [.field (.var n%"root") n%"children", .lit (.math 0 1)]) n%"value"],

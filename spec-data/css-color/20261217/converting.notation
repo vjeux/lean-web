@@ -397,7 +397,7 @@ helper comparing-color-values: “Compare their components one by one, including
 
 clause interpolation: Interpolation between two <color> values takes place by executing the following steps:
 
-  operation InterpolatedColor(first, second, progress, space, hueMethod)
+  operation InterpolatedColor(first, second, progress, space, hueMethod) -- [css-values-4: combine-colors/prose-1]
     let carried = « TheCarriedForwardComponents(first, space), TheCarriedForwardComponents(second, space) »
     let colors = « ReadyForTheSpace(first, space), ReadyForTheSpace(second, space) »
     let pair = « TheFourComponentsOf(ConvertedToTheSpaceOfColor(colors[0], space)), TheFourComponentsOf(ConvertedToTheSpaceOfColor(colors[1], space)) »

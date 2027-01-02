@@ -20,7 +20,7 @@ prose component-types: Component value types are designated in several ways:
 
 prose component-combinators: Juxtaposition is stronger than the double ampersand, the double ampersand is stronger than the double bar, and the double bar is stronger than the bar. Thus, the following lines are equivalent:
 
-  operation TheGrammarIn(given)
+  operation TheGrammarIn(given) -- [component-combinators/data-1]
     let values = all one in given satisfying (one.[[type]] is not "whitespace-token")
     let parts = ThePartsBetween(values, <U+007C VERTICAL LINE>, 1)
     if #listLength(parts) > 1 then return AGrammar(~one of them~, "", TheGrammarsIn(parts))
@@ -111,8 +111,8 @@ prose component-types: Some property value definitions also include the slash (/
     if IsABracketThatIsWritten(first, "[") is true then return AGrammar(~block~, "[-token", « TheGrammarIn(#take(#drop(values, i + 1), count - 2)) »)
     if count > 1 then return TheTypeIn(values, i + 1, count - 2)
     if first.[[type]] is "ident-token" then return AGrammar(~keyword~, AsciiLowercase(first.[[value]]), « »)
-    if first.[[type]] is "CSS function" then return AGrammar(~function~, AsciiLowercase(first.[[name]]), « TheGrammarIn(first.[[value]]) »)
-    if first.[[type]] is "simple block" and first.[[associated token]] is "[-token" then return TheGrammarIn(first.[[value]])
+    if first.[[type]] is "CSS function" then return AGrammar(~function~, AsciiLowercase(first.[[name]]), « TheGrammarIn(first.[[value]]) ») -- [component-functions/prose-5]
+    if first.[[type]] is "simple block" and first.[[associated token]] is "[-token" then return TheGrammarIn(first.[[value]]) -- [component-combinators/prose-2]
     if first.[[type]] is "simple block" then return AGrammar(~block~, first.[[associated token]], « TheGrammarIn(first.[[value]]) »)
     if first.[[type]] is "comma-token" then return AGrammar(~comma~, "", « »)
     let literal = AGrammar(~literal~, "", « »)
@@ -191,14 +191,14 @@ prose component-multipliers: The + and # multipliers may be stacked as +#; simil
 
   operation WithTheMultiplier(term, multiplier)
     if IsTheSign(multiplier, <U+2020 DAGGER>) is true then return term
-    if IsTheSign(multiplier, <U+0021 EXCLAMATION MARK>) is true then return AGrammar(~not nothing~, "", « term »)
+    if IsTheSign(multiplier, <U+0021 EXCLAMATION MARK>) is true then return AGrammar(~not nothing~, "", « term ») -- [mult-req]
     let repeated = AGrammar(~repeated~, "", « term »)
-    set repeated.[[most]] = null
+    set repeated.[[most]] = null -- [mult-one-plus]
     if IsARangeOfCounts(multiplier) is true then
       set repeated.[[least]] = TheLeastCount(multiplier)
       set repeated.[[most]] = TheMostCount(multiplier)
-    if IsTheSign(multiplier, <U+002A ASTERISK>) is true then set repeated.[[least]] = 0
-    if IsTheSign(multiplier, <U+003F QUESTION MARK>) is true then
+    if IsTheSign(multiplier, <U+002A ASTERISK>) is true then set repeated.[[least]] = 0 -- [mult-zero-plus]
+    if IsTheSign(multiplier, <U+003F QUESTION MARK>) is true then -- [mult-opt]
       set repeated.[[least]] = 0
       set repeated.[[most]] = 1
     if IsTheSign(multiplier, <U+0023 NUMBER SIGN>) is true then set repeated.[[commas]] = true

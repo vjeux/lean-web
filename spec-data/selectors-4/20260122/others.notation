@@ -105,24 +105,24 @@ helper type-nmsp: the namespace that a style sheet declares for a prefix, the la
 helper pseudo-class: “as defined by the document language”: what HTML says of each of the other pseudo-classes
 
   operation IsInTheStateByTheHostLanguage(name, argument, element)
-    if name is "enabled" then return MatchesEnabled(element)
-    if name is "disabled" then return MatchesDisabled(element)
-    if name is "read-write" then return MatchesReadWrite(element)
-    if name is "read-only" then return MatchesReadOnly(element)
-    if name is "placeholder-shown" then return MatchesPlaceholderShown(element)
-    if name is "autofill" then return MatchesAutofill(element)
-    if name is "default" then return MatchesDefault(element)
+    if name is "enabled" then return MatchesEnabled(element) -- [enabled-pseudo]
+    if name is "disabled" then return MatchesDisabled(element) -- [disabled-pseudo]
+    if name is "read-write" then return MatchesReadWrite(element) -- [read-write-pseudo]
+    if name is "read-only" then return MatchesReadOnly(element) -- [read-only-pseudo]
+    if name is "placeholder-shown" then return MatchesPlaceholderShown(element) -- [placeholder-shown-pseudo]
+    if name is "autofill" then return MatchesAutofill(element) -- [selectordef-autofill]
+    if name is "default" then return MatchesDefault(element) -- [default-pseudo]
     if name is "checked" then return IsInTheCheckedState(element)
     if name is "unchecked" then return IsInTheUncheckedState(element)
     if name is "indeterminate" then return MatchesIndeterminate(element)
-    if name is "valid" then return MatchesValid(element)
-    if name is "invalid" then return MatchesInvalid(element)
-    if name is "in-range" then return MatchesInRange(element)
-    if name is "out-of-range" then return MatchesOutOfRange(element)
-    if name is "required" then return MatchesRequired(element)
-    if name is "optional" then return MatchesOptional(element)
-    if name is "user-valid" then return MatchesUserValid(element)
-    if name is "user-invalid" then return MatchesUserInvalid(element)
+    if name is "valid" then return MatchesValid(element) -- [valid-pseudo]
+    if name is "invalid" then return MatchesInvalid(element) -- [invalid-pseudo]
+    if name is "in-range" then return MatchesInRange(element) -- [in-range-pseudo]
+    if name is "out-of-range" then return MatchesOutOfRange(element) -- [out-of-range-pseudo]
+    if name is "required" then return MatchesRequired(element) -- [required-pseudo]
+    if name is "optional" then return MatchesOptional(element) -- [optional-pseudo]
+    if name is "user-valid" then return MatchesUserValid(element) -- [user-valid-pseudo, user-pseudos/requirement-1, requirement-2]
+    if name is "user-invalid" then return MatchesUserInvalid(element) -- [user-invalid-pseudo]
     if name is "heading" then
       if argument is null then return MatchesHeading(element) else return MatchesHeadingOfLevel(element, argument)
     if name is "state" then return MatchesState(element, argument)
@@ -131,24 +131,24 @@ helper pseudo-class: “as defined by the document language”: what HTML says o
 helper pseudo-class: the states of media, dialogs, popovers and what is displayed over all else
 
   operation IsInAStateOfItsDisplay(name, argument, element)
-    if name is "playing" then return MatchesPlaying(element)
-    if name is "paused" then return MatchesPaused(element)
-    if name is "seeking" then return MatchesSeeking(element)
-    if name is "buffering" then return MatchesBuffering(element)
-    if name is "stalled" then return MatchesStalled(element)
-    if name is "muted" then return MatchesMuted(element)
-    if name is "volume-locked" then return MatchesVolumeLocked(element)
-    if name is "open" then return MatchesOpen(element)
-    if name is "popover-open" then return MatchesPopoverOpen(element)
-    if name is "modal" then return MatchesModal(element)
-    if name is "fullscreen" then return IsItsFullscreenFlagSet(element)
-    if name is "picture-in-picture" then return IsInPictureInPicture(element)
+    if name is "playing" then return MatchesPlaying(element) -- [selectordef-playing]
+    if name is "paused" then return MatchesPaused(element) -- [selectordef-paused]
+    if name is "seeking" then return MatchesSeeking(element) -- [selectordef-seeking]
+    if name is "buffering" then return MatchesBuffering(element) -- [selectordef-buffering]
+    if name is "stalled" then return MatchesStalled(element) -- [selectordef-stalled]
+    if name is "muted" then return MatchesMuted(element) -- [selectordef-muted]
+    if name is "volume-locked" then return MatchesVolumeLocked(element) -- [selectordef-volume-locked]
+    if name is "open" then return MatchesOpen(element) -- [selectordef-open]
+    if name is "popover-open" then return MatchesPopoverOpen(element) -- [selectordef-popover-open]
+    if name is "modal" then return MatchesModal(element) -- [selectordef-modal]
+    if name is "fullscreen" then return IsShownInFullscreen(element) -- [selectordef-fullscreen]
+    if name is "picture-in-picture" then return IsInPictureInPicture(element) -- [selectordef-picture-in-picture]
     assert name is one of ("active-view-transition", "active-view-transition-type")
     return IsTheRootOfAViewTransition(element, argument)
 
 prose checked: If the *"indeterminate"* concept is not mutually exclusive with the *"checked"*/*"unchecked"* concept in a host language (for example, in HTML a checkbox's *"indeterminate"* state is a separate boolean from its *"checked"* state boolean), being indeterminate wins over being checked/unchecked for the purpose of matching these pseudo-classes.
 
-  operation IsInTheCheckedState(element)
+  operation IsInTheCheckedState(element) -- [checked/prose-1, indeterminate-pseudo]
     if MatchesIndeterminate(element) is true then return false
     return MatchesChecked(element)
 
@@ -174,13 +174,13 @@ helper the-target-pseudo: “For the purposes of the CSS `:target` pseudo-class,
 
 helper the-defined-pseudo: “all elements in it match :defined” where the host language has no such distinction
 
-  operation IsADefinedElement(element)
+  operation IsADefinedElement(element) -- [defined-pseudo, the-defined-pseudo/prose-1]
     if element.[[namespace]] is not "http://www.w3.org/1999/xhtml" then return true
     return MatchesDefined(element)
 
 helper the-dir-pseudo: the directionality by HTML (3.2.6.4)
 
-  operation TheDirectionalityByTheDocumentLanguage(element)
+  operation TheDirectionalityByTheDocumentLanguage(element) -- [dir-pseudo, the-dir-pseudo/prose-1]
     return Directionality(element)
 
 helper the-lang-pseudo: the language by HTML (3.2.6.2), the empty string where it is unknown
@@ -210,7 +210,7 @@ helper featureless: “if the shadow host or one of its shadow-including ancesto
 
 helper attribute-case: “By default case-sensitivity of attribute names and values in selectors depends on the document language”: by HTML, for its elements in an HTML document and attributes without a namespace (4.18.1)
 
-  operation IsAValueWithoutCase(attribute, element)
+  operation IsAValueWithoutCase(attribute, element) -- [attribute-case/prose-1]
     if IsAnHTMLElementInAnHTMLDocument(element) is false or attribute.[[namespace]] is not null then return false
     return IsAnAttributeWithAValueWithoutCase(attribute.[[local name]])
 
@@ -219,3 +219,10 @@ helper pseudo-class: “displayed in a mode that … is confined to part of the 
   operation IsInPictureInPicture(element)
     let root = Root(element)
     if root has field [[pictureInPictureElement]] and root.[[pictureInPictureElement]] is element then return true else return false
+
+helper pseudo-class: “element's fullscreen flag is set”, or “element is a shadow host and the result of retargeting its node document's fullscreen element against element is element” (Fullscreen API, 5.1): the host of a shadow tree in which such an element is, at any depth
+
+  operation IsShownInFullscreen(element)
+    if IsItsFullscreenFlagSet(element) is true then return true
+    if element.[[shadow root]] is null then return false
+    if some one in ShadowIncludingInclusiveDescendants(element.[[shadow root]]) satisfies (one is an Object with slot [[Element]] and IsItsFullscreenFlagSet(one) is true) then return true else return false

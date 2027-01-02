@@ -56,7 +56,7 @@ helper parse-a-calculation: a component value as a node
 
 helper css-signed-zero: the Number of a token. “0, +0 and -0 all produce the standard "unsigned" zero” in the text, and all browsers keep the sign of `-0` in a calculation (docs/spec-issues/minus-zero-in-a-calculation.md)
 
-  operation TheNumberOfAToken(token)
+  operation TheNumberOfAToken(token) -- [css-signed-zero]
     if token.[[value]] is 0 and token.[[sign character]] is "-" then return -0𝔽
     return #toNumber(token.[[value]])
 
@@ -137,8 +137,8 @@ helper calc-internal: the operator node for a math function that is well written
     if node.[[name]] is "round" and TheStrategyIn(arguments[0]) is not null then
       set node.[[strategy]] = TheStrategyIn(arguments[0])
       set arguments = #drop(arguments, 1)
-    for each argument in arguments do #append(ParseACalculation(argument), node.[[children]])
-    if node.[[name]] is "round" and #listLength(arguments) = 1 then #append(ANumericValue(1𝔽, ""), node.[[children]])
+    for each argument in arguments do #append(ParseACalculation(argument), node.[[children]]) -- [calc-internal/prose-4]
+    if node.[[name]] is "round" and #listLength(arguments) = 1 then #append(ANumericValue(1𝔽, ""), node.[[children]]) -- [round-func/requirement-1]
     if node.[[name]] is "clamp" then return WithoutNone(node)
     return node
 
@@ -175,15 +175,15 @@ prose calc-constants: the base of the natural logarithm, approximately equal to 
     if name is "e" then return 2.7182818284590452354𝔽
     note "“the ratio of a circle's circumference to its diameter, approximately equal to 3.1415926535897932”"
     assert name is "pi"
-    return 3.1415926535897932𝔽
+    return 3.1415926535897932𝔽 -- [calc-constants/prose-3]
 
 helper calc-constants: what a keyword in a calculation stands for, or null for one that a `round()` or `clamp()` has
 
-  operation TheValueOfACalcKeyword(node)
-    if node.[[name]] is one of ("e", "pi") then return ANumericValue(TheValueOfAConstant(node.[[name]]), "")
-    if node.[[name]] is "infinity" then return ANumericValue(+∞𝔽, "")
-    if node.[[name]] is "-infinity" then return ANumericValue(-∞𝔽, "")
-    if node.[[name]] is "nan" then return ANumericValue(NaN𝔽, "")
+  operation TheValueOfACalcKeyword(node) -- [calc-error-constants/prose-5, css-infinity, css-nan]
+    if node.[[name]] is one of ("e", "pi") then return ANumericValue(TheValueOfAConstant(node.[[name]]), "") -- [valdef-calc-pi, calc-constants/prose-4]
+    if node.[[name]] is "infinity" then return ANumericValue(+∞𝔽, "") -- [valdef-calc-infinity, calc-error-constants/prose-2]
+    if node.[[name]] is "-infinity" then return ANumericValue(-∞𝔽, "") -- [valdef-calc--infinity, calc-error-constants/prose-3]
+    if node.[[name]] is "nan" then return ANumericValue(NaN𝔽, "") -- [valdef-calc-nan, calc-error-constants/prose-4]
     return null
 
 

@@ -117,7 +117,7 @@ prose css-contain-a-percentage: A value contains a percentage if its type is «[
 
 prose css-consistent-type: Two or more calculations have a consistent type if adding the types doesn't result in failure. The consistent type is the result of the type addition.
 
-  operation TheConsistentTypeOf(types)
+  operation TheConsistentTypeOf(types) -- [comp-func/requirement-1]
     let consistent = types[0]
     for each type in types
       if type is ~failure~ or consistent is ~failure~ then return ~failure~

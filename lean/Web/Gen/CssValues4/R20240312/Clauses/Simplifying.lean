@@ -345,7 +345,7 @@ def «TheSumNegated» : Alg :=
               [
                 .call n%"ANumericValue"
                   [
-                    .prim .sub [.lit (.number (.rational 0 1)), .field (.var n%"one") n%"value"],
+                    .prim .mul [.lit (.number (.rational (-1) 1)), .field (.var n%"one") n%"value"],
                     .field (.var n%"one") n%"unit"],
                 .var n%"negated"]],
         .return_ 0x04 (.call n%"WithOtherChildren" [.var n%"node", .var n%"negated"])] }

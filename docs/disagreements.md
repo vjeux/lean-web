@@ -2174,6 +2174,11 @@ What the browsers do otherwise than the Working Draft of Mar 12 2024, in math fu
 | – | A tangent at its asymptote is best ±∞ (§10.4.1; factors, `tan(90deg)`, `tan(270deg)`) | as the text says | −22877300, −83858300: it computes in radians | as the text says | `firefox` |
 | – | Sines of multiples of 90deg (factors, `sin(180deg)`, `cos(90deg)`): 0 | 0 | −8.74228e−8, −4.37114e−8 | 0; but `1 / sin(180deg)` is 8165619676597685 | `firefox`, `webkit` |
 | – | `log(8, 1)` is NaN, “if B is 1 or negative” (§10.5.1; factors) | as the text says | ∞ | ∞ | `firefox`, `webkit` |
+| – | `log(1, .5)` is 0⁺, “If A is 1, the result is 0⁺” (§10.5.1; `1 / log(1, .5)`) | as the text says | 0⁻ | 0⁻ | `firefox`, `webkit` |
+| – | The sine and the tangent of 0⁻ are 0⁻ (§10.4.1; `1 / sin(-1 * 0)`) | 0⁺ | as the text says | as the text says | `chromium` |
+| – | The type of an inner function can be anything that its sum or product takes, and the function itself has to be a `<number>`, a `<length>` and so on (§10.9): `calc(abs(2px * 3px) / 1px)` is invalid, and `calc(min(2px * 3px, 4px * 1px) / 1px)` too | as the text says | takes `abs()` | takes both | `firefox`, `webkit` |
+| – | `pow(NaN, 0)` is NaN (§10.9.1, “Any operation with at least one NaN argument produces NaN”) | as the text says | 1 | 1 | `firefox`, `webkit` |
+| – | `mod(5, infinity)` is 5 and `rem(-5, infinity)` is −5 (§10.3.1) | as the text says | NaN for numbers without a unit | as the text says | `firefox` |
 | – | `pow(1, infinity)` is NaN (§10.5.1, the second table; factors) | as the text says | 1 | 1 | `firefox`, `webkit` |
 | `css/infinite-length` | An infinite length is the largest one that is supported (§10.12; computed, `calc(1px * infinity)`) | 3.35544e+07px | 3.40282e38px | 33554428px | `chromium`, `firefox`, `webkit` |
 | – | The same in a sum with a percentage (computed, `calc(1% + 1px * infinity)`): `infinity` stays, since a sum isn't clamped | `calc(1% + 3.40282e+38px)` | `calc(1% + 3.40282e38px)` | as the text says | `chromium`, `firefox` |

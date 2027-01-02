@@ -199,7 +199,7 @@ helper mq-ranges: a feature compared with a value: “Any two values can be comp
     if value is not a mathematical value then
       if value is other then return true else return false
     let number = other
-    if number is not a mathematical value then set number = TheLengthWithInitialUnits(other)
+    if number is not a mathematical value then set number = TheLengthWithInitialUnits(other, document)
     if comparison is ~equal~ then
       if value = number then return true else return false
     if comparison is ~less~ then
@@ -212,10 +212,11 @@ helper mq-ranges: a feature compared with a value: “Any two values can be comp
 
 helper units: “Relative length units in media queries are based on the initial value, which means that units are never based on results of declarations.”
 
-  operation TheLengthWithInitialUnits(length)
+  operation TheLengthWithInitialUnits(length, document)
     if length is not a dimension then return StopAtWhatIsNotWritten("@media with a function of math")
     let unit = AsciiLowercase(length.[[unit]])
     if unit is one of ("em", "rem") then return length.[[value]] * 16
+    if IsAViewportUnit(unit) is true then return length.[[value]] * TheLengthOfAViewportUnitIn(unit, document, null)
     if TheCanonicalUnitOf(unit) is null then return StopAtWhatIsNotWritten(#stringConcat("@media with the unit ", unit))
     return length.[[value]] * TheCanonicalUnitOf(unit)[2]
 

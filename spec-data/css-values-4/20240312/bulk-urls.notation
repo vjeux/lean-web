@@ -2,8 +2,8 @@ clause fetch-a-style-resource: To fetch a style resource from a url or <url> _ur
 
   operation FetchAStyleResource(urlValue, sheet, destination, corsMode, processResponse)
     let environmentSettings = sheet.[[Realm]].[[HostDefined]]
-    let base = sheet.[[stylesheet base URL]]; if base is null then set base = environmentSettings.[[API base URL]].()
-    let parsedUrl = URLParser(TheStringOfAURLValue(urlValue), base); if parsedUrl is ~failure~ then return ~unused~
+    let base = sheet.[[stylesheet base URL]]; if base is null then set base = environmentSettings.[[API base URL]].() -- [relative-urls/requirement-1]
+    let parsedUrl = URLParser(TheStringOfAURLValue(urlValue), base); if parsedUrl is ~failure~ then return ~unused~ -- [url-processing/requirement-1]
     let req = request { [[URL]]: parsedUrl, [[destination]]: destination, [[mode]]: corsMode, [[origin]]: environmentSettings.[[origin]].(), [[credentials mode]]: "same-origin", [[use-URL-credentials flag]]: true, [[client]]: environmentSettings, [[referrer]]: environmentSettings.[[API base URL]].() }
     perform ApplyTheURLRequestModifierStepsOf(urlValue, req)
     if req.[[mode]] is "cors" then set req.[[referrer]] = sheet.[[location]]

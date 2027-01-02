@@ -8,7 +8,7 @@ prose math-function: The math functions (calc(), clamp(), sin(), and others defi
 
 prose calc-ieee: Any operation with at least one NaN argument produces NaN.
 
-  operation TheResultOfAMathFunction(name, numbers, strategy)
+  operation TheResultOfAMathFunction(name, numbers, strategy) -- [calc-ieee/prose-1, prose-16]
     if some n in numbers satisfies (n is NaN𝔽) then return NaN𝔽
     let A = numbers[0]
     if name is "min" then return TheSmallestOf(numbers)
@@ -43,7 +43,7 @@ helper calc-ieee: the functions whose arguments are numbers, angles in radians a
 
 prose calc-ieee: When comparing 0⁺ and 0⁻, 0⁻ is less than 0⁺.
 
-  operation IsLessInACalculation(a, b)
+  operation IsLessInACalculation(a, b) -- [calc-ieee/requirement-1]
     if a is -0𝔽 and b is +0𝔽 or a < b then return true else return false
 
 helper calc-ieee: “the standard sign rules”: whether a Number has a minus in front, as 0⁻ has
@@ -89,9 +89,9 @@ helper funcdef-round: the two integer multiples of B that are around A, the lowe
 
 prose typedef-rounding-strategy: If A is exactly equal to an integer multiple of B, round() resolves to A exactly (preserving whether A is 0⁻ or 0⁺, if relevant). Otherwise, there are two integer multiples of B that are potentially *"closest"* to A, _lowerB_ which is closer to −∞ and _upperB_ which is closer to +∞. The following <rounding-strategy>s dictate how to choose between them:
 
-  operation Round(strategy, A, B)
-    if B = 0 then return NaN𝔽
-    if not #isFinite(A) then
+  operation Round(strategy, A, B) -- [funcdef-round, round-func/prose-1]
+    if B = 0 then return NaN𝔽 -- [round-infinities/prose-1]
+    if not #isFinite(A) then -- [round-infinities/prose-2]
       if not #isFinite(B) then return NaN𝔽
       return A
     if not #isFinite(B) then return RoundedToAMultipleOfInfinity(strategy, A)
@@ -103,12 +103,12 @@ prose typedef-rounding-strategy: If A is exactly equal to an integer multiple of
 helper typedef-rounding-strategy: whether a strategy chooses _lowerB_
 
   operation TakesTheLowerMultiple(strategy, A, lowerB, upperB)
-    if strategy is "down" then return true
-    if strategy is "up" then return false
+    if strategy is "down" then return true -- [round-func/prose-4, valdef-rounding-strategy-down]
+    if strategy is "up" then return false -- [round-func/prose-3, valdef-rounding-strategy-up]
     if strategy is "to-zero" then
-      if #abs(lowerB) < #abs(upperB) then return true else return false
+      if #abs(lowerB) < #abs(upperB) then return true else return false -- [round-func/prose-5, valdef-rounding-strategy-to-zero]
     assert strategy is "nearest"
-    if A - lowerB < upperB - A then return true else return false
+    if A - lowerB < upperB - A then return true else return false -- [round-func/prose-2, valdef-rounding-strategy-nearest]
 
 prose round-func: If _lowerB_ would be zero, it is specifically equal to 0⁺; if _upperB_ would be zero, it is specifically equal to 0⁻.
 
@@ -118,18 +118,18 @@ prose round-func: If _lowerB_ would be zero, it is specifically equal to 0⁺; i
 
 prose round-infinities: If A is finite but B is infinite, the result depends on the <rounding-strategy> and the sign of A:
 
-  operation RoundedToAMultipleOfInfinity(strategy, A)
-    if strategy is "up" and A > 0 then return +∞𝔽
-    if strategy is "down" and A < 0 then return -∞𝔽
-    if HasAMinus(A) is true then return -0𝔽
+  operation RoundedToAMultipleOfInfinity(strategy, A) -- [calc-ieee/prose-7]
+    if strategy is "up" and A > 0 then return +∞𝔽 -- [round-infinities/prose-8]
+    if strategy is "down" and A < 0 then return -∞𝔽 -- [round-infinities/prose-10]
+    if HasAMinus(A) is true then return -0𝔽 -- [round-infinities/prose-6]
     return +0𝔽
 
 prose between-zero-and-b: the value of the function is equal to the value of A shifted by the integer multiple of B that brings the value between zero and B
 
-  operation Modulus(A, B)
-    if B = 0 or not #isFinite(A) then return NaN𝔽
+  operation Modulus(A, B) -- [funcdef-mod, round-func/prose-7]
+    if B = 0 or not #isFinite(A) then return NaN𝔽 -- [round-infinities/prose-11]
     if not #isFinite(B) then
-      if HasAMinus(A) is HasAMinus(B) then return A else return NaN𝔽
+      if HasAMinus(A) is HasAMinus(B) then return A else return NaN𝔽 -- [round-infinities/prose-12]
     let b = #toMath(B)
     let a = #toMath(A)
     return TheDifferenceWithTheSignOf(B, a - b * #floor(a / b))
@@ -155,7 +155,7 @@ prose trig-infinities: In sin(A), cos(A), or tan(A), if A is infinite, the resul
 
   operation TheSineOfANumber(A)
     if not #isFinite(A) then return NaN𝔽
-    if A = 0 then return A
+    if A = 0 then return A -- [trig-infinities/prose-2]
     return #toNumber(TheSineOf(#toMath(A)))
 
 helper funcdef-cos: the cosine, which is 1 for both zeros
@@ -205,8 +205,8 @@ prose trig-infinities: In asin(A) or acos(A), if A is less than -1 or greater th
 prose funcdef-asin: The angle returned by asin() must be normalized to the range [-90deg, 90deg]; the angle returned by acos() to the range [0deg, 180deg]; and the angle returned by atan() to the range [-90deg, 90deg].
 
   operation TheInverseSineOfANumber(A)
-    if IsOutsideOfTheSines(A) is true then return NaN𝔽
-    if A = 0 then return A
+    if IsOutsideOfTheSines(A) is true then return NaN𝔽 -- [calc-ieee/prose-17]
+    if A = 0 then return A -- [trig-infinities/prose-5]
     let y = #toMath(A)
     return #toNumber(TheAngleOfTheVector(TheSquareRootOf(1 - y * y), y))
 
@@ -214,7 +214,7 @@ prose funcdef-acos: The angle returned by asin() must be normalized to the range
 
   operation TheInverseCosineOfANumber(A)
     if IsOutsideOfTheSines(A) is true then return NaN𝔽
-    if A = 1 then return +0𝔽
+    if A = 1 then return +0𝔽 -- [trig-infinities/prose-4]
     let x = #toMath(A)
     return #toNumber(TheAngleOfTheVector(x, TheSquareRootOf(1 - x * x)))
 
@@ -222,7 +222,7 @@ prose funcdef-atan: The angle returned by asin() must be normalized to the range
 
   operation TheInverseTangentOfANumber(A)
     if A = 0 then return A
-    if A is +∞𝔽 then return #toNumber(Pi() / 2)
+    if A is +∞𝔽 then return #toNumber(Pi() / 2) -- [trig-infinities/prose-6]
     if A is -∞𝔽 then return #toNumber(0 - Pi() / 2)
     return #toNumber(TheInverseTangentOf(#toMath(A)))
 
@@ -238,7 +238,7 @@ prose funcdef-atan2: The returned angle must be normalized to the interval (-180
 
 prose trig-infinities: In atan2(Y, X), the following table gives the results for all unusual argument combinations:
 
-  operation TheAngleToAPointFarAway(Y, X)
+  operation TheAngleToAPointFarAway(Y, X) -- [trig-infinities/table-1]
     let angle = 0
     if not #isFinite(Y) then
       set angle = Pi() / 2
@@ -253,16 +253,16 @@ prose trig-infinities: In atan2(Y, X), the following table gives the results for
 
 prose exponent-infinities: In pow(A, B), if A is negative and finite, and B is finite, B must be an integer, or else the result is NaN.
 
-  operation RaisedToThePower(A, B)
+  operation RaisedToThePower(A, B) -- [funcdef-pow]
     if B = 0 then return 1𝔽
     if not #isFinite(B) then return RaisedToAnInfinitePower(A, B)
-    if A = 0 or not #isFinite(A) then return ThePowerOfZeroOrInfinity(A, B)
+    if A = 0 or not #isFinite(A) then return ThePowerOfZeroOrInfinity(A, B) -- [calc-ieee/prose-13]
     if A < 0 and #toMath(B) is not an integer then return NaN𝔽
     return #approximatePower(#toMath(A), #toMath(B))
 
 helper exponent-infinities: the second of its tables, by the size of A: one that is more than 1 grows
 
-  operation RaisedToAnInfinitePower(A, B)
+  operation RaisedToAnInfinitePower(A, B) -- [exponent-infinities/table-2]
     let size = TheAbsoluteValue(A)
     if size = 1 then return NaN𝔽
     if size > 1 and B is +∞𝔽 or size < 1 and B is -∞𝔽 then return +∞𝔽
@@ -270,7 +270,7 @@ helper exponent-infinities: the second of its tables, by the size of A: one that
 
 helper exponent-infinities: the first of its tables: A is 0⁻, 0⁺, −∞ or +∞, and B is finite and not 0
 
-  operation ThePowerOfZeroOrInfinity(A, B)
+  operation ThePowerOfZeroOrInfinity(A, B) -- [exponent-infinities/table-1]
     let isOdd = IsAnOddInteger(B)
     let isInfinite = false
     if A = 0 and B < 0 or not #isFinite(A) and B > 0 then set isInfinite = true
@@ -286,26 +286,27 @@ helper exponent-infinities: whether a finite Number is an odd integer
 
 prose exponent-infinities: In sqrt(A), if A is +∞, the result is +∞. If A is 0⁻, the result is 0⁻. If A is less than 0, the result is NaN.
 
-  operation TheSquareRootOfANumber(A)
+  operation TheSquareRootOfANumber(A) -- [funcdef-sqrt]
     if A is +∞𝔽 or A = 0 then return A
     if A < 0 then return NaN𝔽
     return #toNumber(TheSquareRootOf(#toMath(A)))
 
 prose funcdef-hypot: The hypot(A, …) function contains one or more comma-separated calculations, and returns the length of an N-dimensional vector with components equal to each of the calculations. (That is, the square root of the sum of the squares of its arguments.)
 
-  operation TheLengthOfTheVectorWith(numbers)
+  operation TheLengthOfTheVectorWith(numbers) -- [funcdef-hypot]
     let sum = 0
     for each n in numbers
-      if not #isFinite(n) then return +∞𝔽
+      if not #isFinite(n) then return +∞𝔽 -- [exponent-infinities/prose-3]
       set sum = sum + #toMath(n) * #toMath(n)
     if sum = 0 then return +0𝔽
     return #toNumber(TheSquareRootOf(sum))
 
 prose exponent-infinities: In log(A, B), if B is 1 or negative, the result is NaN. If A is negative, the result is NaN. If A is 0⁺ or 0⁻, the result is −∞. If A is 1, the result is 0⁺. If A is +∞, the result is +∞.
 
-  operation TheLogarithmOfANumber(A, B)
+  operation TheLogarithmOfANumber(A, B) -- [funcdef-log]
     if B is not null and (B = 1 or B < 0) then return NaN𝔽
-    if B is null then return TheLogarithmToTheBaseE(A)
+    if B is null or A = 1 then return TheLogarithmToTheBaseE(A)
+    note "For a base below 1 the logarithm of 0 is +∞ and that of +∞ is −∞, against the text and as in all three browsers (DIFFERENCES.md)."
     return TheLogarithmToTheBaseE(A) / TheLogarithmToTheBaseE(B)
 
 helper funcdef-log: the logarithm base e, for zeros and infinity too
@@ -319,7 +320,7 @@ helper funcdef-log: the logarithm base e, for zeros and infinity too
 
 prose exponent-infinities: In exp(A), if A is +∞, the result is +∞. If A is −∞, the result is 0⁺.
 
-  operation TheExponentialOfANumber(A)
+  operation TheExponentialOfANumber(A) -- [funcdef-exp]
     if A is +∞𝔽 then return A
     if A is -∞𝔽 then return +0𝔽
     return #toNumber(TheExponentialOf(#toMath(A)))

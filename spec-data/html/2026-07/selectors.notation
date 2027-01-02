@@ -64,7 +64,7 @@ helper selector-active: whether a node is a `label` element whose labeled contro
 helper selector-active: “Per the definition in Selectors, `:active` also matches flat tree ancestors of elements that are being activated.”
 
   operation FlatTreeInclusiveDescendants(element)
-    return all node in InclusiveDescendants(Root(element)) satisfying (IsAFlatTreeInclusiveAncestor(element, node) is true)
+    return all node in ShadowIncludingInclusiveDescendants(ShadowIncludingRoot(element)) satisfying (IsAFlatTreeInclusiveAncestor(element, node) is true)
 
 prose element-has-the-focus: For the purposes of the CSS `:focus` pseudo-class, an element has the focus when:
 

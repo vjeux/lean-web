@@ -17,12 +17,12 @@ helper match-a-selector-against-an-element: “An optional set of scoping root e
 
 prose match-against-element: For each complex selector in the given _selector_ (which is taken to be a list of complex selectors), match the complex selector against _element_, as described in the following paragraph. If the matching returns success for any complex selector, then the algorithm return success; otherwise it returns failure.
 
-  operation MatchesAnyOf(selectors, element, context)
+  operation MatchesAnyOf(selectors, element, context) -- [grouping/requirement-1, match, selector, selector-subject]
     if some one in selectors satisfies (MatchAComplexSelectorAgainstAnElement(one, element, context) is true) then return true else return false
 
 prose match-a-complex-selector-against-an-element: To match a complex selector against an element, process it compound selector at a time, in right-to-left order. This process is defined recursively as follows:
 
-  operation MatchAComplexSelectorAgainstAnElement(selector, element, context)
+  operation MatchAComplexSelectorAgainstAnElement(selector, element, context) -- [invalid/prose-6]
     if selector.[[item]] is not ~valid~ then return false
     return MatchesFromTheUnit(selector, #listLength(selector.[[units]]) - 1, element, context)
 
@@ -31,8 +31,8 @@ prose match-against-element: Otherwise, consider all possible elements that coul
   operation MatchesFromTheUnit(selector, at, element, context)
     let unit = selector.[[units]][at]
     if not #isEmpty(unit.[[pseudo-elements]]) then return false
-    if MatchesACompoundSelector(unit, element, context) is false then return false
-    if at = 0 then return true
+    if MatchesACompoundSelector(unit, element, context) is false then return false -- [match-against-element/prose-4]
+    if at = 0 then return true -- [match-against-element/prose-5]
     for each other in TheElementsRelatedBy(selector.[[combinators]][at - 1], element, context)
       if MatchesFromTheUnit(selector, at - 1, other, context) is true then return true
     return false
@@ -42,21 +42,21 @@ prose compound: A given element is said to match a compound selector when it mat
   operation MatchesACompoundSelector(unit, element, context)
     if IsAFeaturelessElement(element, context) is true then return MatchesAFeaturelessElement(unit, element, context)
     if unit.[[type]] is not ~none~ and MatchesATypeSelector(unit.[[type]], element) is false then return false
-    if unit.[[default namespace]] is not ~none~ and unit.[[default namespace]] is not element.[[namespace]] then return false
+    if unit.[[default namespace]] is not ~none~ and unit.[[default namespace]] is not element.[[namespace]] then return false -- [type-nmsp/prose-9]
     for each one in unit.[[simple]]
       if MatchesASimpleSelector(one, element, context) is false then return false
     return true
 
 prose featureless: While individual elements may lack any of the above features, some elements are featureless. A featureless element does not match any selector at all, except:
 
-  operation MatchesAFeaturelessElement(unit, element, context)
+  operation MatchesAFeaturelessElement(unit, element, context) -- [featureless-elements/prose-7]
     if IsACompoundSelectorAllowedToMatch(unit) is false then return false
     if every one in unit.[[simple]] satisfies (MatchesASimpleSelector(one, element, context) is true) then return true else return false
 
 prose featureless-elements: compound selectors, if all contained simple selectors are allowed to match it
 
-  operation IsACompoundSelectorAllowedToMatch(unit)
-    let others = all one in unit.[[simple]] satisfying (IsTheRelationalPseudoClass(one) is false)
+  operation IsACompoundSelectorAllowedToMatch(unit) -- [featureless-elements/prose-2]
+    let others = all one in unit.[[simple]] satisfying (IsTheRelationalPseudoClass(one) is false) -- [featureless-elements/prose-6]
     if unit.[[type]] is not ~none~ or #isEmpty(others) then return false
     if every one in others satisfies (MayMatchAFeaturelessElement(one) is true) then return true else return false
 
@@ -70,13 +70,13 @@ prose featureless-elements: simple selectors it is explicitly defined to match
   operation MayMatchAFeaturelessElement(simple)
     if simple is a nesting selector then return true
     if simple is not a pseudo-class selector then return false
-    if « "is", "where", "not" » contains simple.[[name]] then return IsASelectorListAllowedToMatch(simple.[[argument]])
+    if « "is", "where", "not" » contains simple.[[name]] then return IsASelectorListAllowedToMatch(simple.[[argument]]) -- [featureless-elements/prose-5]
     if simple.[[name]] is "scope" then return true
     return IsDefinedToMatchAFeaturelessElement(simple.[[name]])
 
 prose featureless-elements: selector lists, if at least one selector in the list is allowed to match it
 
-  operation IsASelectorListAllowedToMatch(selectors)
+  operation IsASelectorListAllowedToMatch(selectors) -- [featureless-elements/prose-3, prose-4]
     for each one in selectors
       if one.[[item]] is ~valid~ and IsACompoundSelectorAllowedToMatch(#last(one.[[units]])) is true then return true
     return false
@@ -85,19 +85,19 @@ prose featureless-elements: selector lists, if at least one selector in the list
 
 helper match-against-element: “all possible elements that could be related to this element by the rightmost combinator”
 
-  operation TheElementsRelatedBy(combinator, element, context)
+  operation TheElementsRelatedBy(combinator, element, context) -- [selector-combinator]
     if IsAFeaturelessElement(element, context) is true then return « »
     if combinator is <U+0020 SPACE> then return TheAncestorElementsOf(element, context)
-    if combinator is <U+003E GREATER-THAN SIGN> then
+    if combinator is <U+003E GREATER-THAN SIGN> then -- [child-combinator, selectordef-child]
       let parent = TheParentForSelectors(element, context)
       if parent is null then return « » else return « parent »
     let before = TheElementSiblingsBefore(element)
     if combinator is <U+002B PLUS SIGN> and not #isEmpty(before) then return « #last(before) »
-    return before
+    return before -- [selectordef-sibling, subsequent-sibling-combinator]
 
 prose descendant-combinators: A selector of the form A B represents an element `B` that is an arbitrary descendant of some ancestor element `A`.
 
-  operation TheAncestorElementsOf(element, context)
+  operation TheAncestorElementsOf(element, context) -- [descendant-combinator]
     let out = « »
     let at = TheParentForSelectors(element, context)
     while at is not null
@@ -135,15 +135,15 @@ prose structural-pseudos: Standalone text and other non-element nodes are not co
 
 prose type-nmsp: if no default namespace has been declared for selectors, this is equivalent to *|E. Otherwise it is equivalent to ns|E where ns is the default namespace.
 
-  operation MatchesATypeSelector(type, element)
+  operation MatchesATypeSelector(type, element) -- [type-nmsp/prose-2]
     if type.[[namespace]] is ~any~ then return MatchesTheLocalName(type, element)
     if type.[[namespace]] is not element.[[namespace]] then return false
     return MatchesTheLocalName(type, element)
 
 prose case-sensitive: All Selectors syntax is ASCII case-insensitive (i.e. [a-z] and [A-Z] are equivalent), except for the parts that are not under the control of Selectors: specifically, the case-sensitivity of document language element names, attribute names, and attribute values depends on the document language.
 
-  operation MatchesTheLocalName(type, element)
-    if type.[[name]] is ~any~ then return true
+  operation MatchesTheLocalName(type, element) -- [type-selector]
+    if type.[[name]] is ~any~ then return true -- [the-universal-selector/prose-1, prose-2, universal-selector]
     if IsAnHTMLElementInAnHTMLDocument(element) is true then let name = type.[[name in small letters]] else let name = type.[[name]]
     if name is element.[[local name]] then return true else return false
 
@@ -165,7 +165,7 @@ prose simple: A given element is said to match a simple selector when that simpl
 
 prose class-html: When matching against a document which is in quirks mode, class names must be matched ASCII case-insensitively; class selectors are otherwise case-sensitive, only matching class names they are identical to.
 
-  operation MatchesAClassSelector(simple, element)
+  operation MatchesAClassSelector(simple, element) -- [class-selector]
     return IncludesTheClass(ClassesOf(element), simple.[[value]], IsInAQuirksDocument(element))
 
 helper class-html: “a document which is in quirks mode”
@@ -205,24 +205,24 @@ prose attribute-case: To match attribute values ASCII case-insensitively regardl
 prose attribute-representation: Represents an element with the `att` attribute whose value is a whitespace-separated list of words, one of which is exactly *"val"*. If *"val"* contains whitespace, it will never represent anything (since the words are separated by spaces). Also if *"val"* is the empty string, it will never represent anything.
 
   operation DoesTheMatcherAccept(matcher, value, wanted)
-    if matcher is ~is present~ then return true
-    if matcher is ~is~ then
+    if matcher is ~is present~ then return true -- [attribute-representation/prose-3]
+    if matcher is ~is~ then -- [attribute-representation/prose-5]
       if value is wanted then return true else return false
     if matcher is ~includes~ then
       if SplitOnASCIIWhitespace(value) contains wanted then return true else return false
-    if matcher is ~begins with a word~ then
+    if matcher is ~begins with a word~ then -- [attribute-representation/prose-9]
       if value is wanted then return true
       return StartsWith(value, #stringConcat(wanted, "-"))
     if wanted is "" then return false
-    if matcher is ~begins with~ then return StartsWith(value, wanted)
-    if matcher is ~ends with~ then return EndsWith(value, wanted)
-    return ContainsTheString(value, wanted)
+    if matcher is ~begins with~ then return StartsWith(value, wanted) -- [attribute-substrings/prose-3]
+    if matcher is ~ends with~ then return EndsWith(value, wanted) -- [attribute-substrings/prose-5]
+    return ContainsTheString(value, wanted) -- [attribute-substrings/prose-7]
 
 # A selector and a tree (17.3).
 
 clause match-against-tree: This algorithm returns a (possibly empty) list of elements.
 
-  operation MatchASelectorAgainstATree(selector, rootElements, optional scopingRoots, optional pseudoElements)
+  operation MatchASelectorAgainstATree(selector, rootElements, optional scopingRoots, optional pseudoElements) -- [match-a-selector-against-a-tree, match-against-tree/requirement-1]
     let candidateElements = TheElementsBelow(rootElements)
     if scopingRoots is present then set candidateElements = ThoseBelowAScopingRoot(candidateElements, TheScopingRootsIn(scopingRoots))
     let selectorMatchList = « »
@@ -239,7 +239,7 @@ helper match-against-tree: “if the result of match a selector against a pseudo
 
 helper match-a-selector-against-a-tree: “Optionally, a set of pseudo-elements allowed to show up in the match list. If not specified, this defaults to the empty list (no pseudo-elements are allowed).” Each is named as in a selector; those that exist by their content, and the arguments, come with the boxes
 
-  operation ThePseudoElementsOf(element, pseudoElements)
+  operation ThePseudoElementsOf(element, pseudoElements) -- [match-against-tree/prose-2]
     if pseudoElements is not present then return « »
     let out = « »
     for each name in pseudoElements do #append(APseudoElement(name, null, element), out)
@@ -264,7 +264,7 @@ helper match-against-tree: “the _rootElements_ and all of their descendant ele
 
 helper match-against-tree: “remove … any elements that are not descendants of at least one scoping root”
 
-  operation ThoseBelowAScopingRoot(elements, roots)
+  operation ThoseBelowAScopingRoot(elements, roots) -- [scoping/requirement-1]
     return all one in elements satisfying (IsBelowOneOf(one, roots) is true)
 
 helper match-against-tree: whether an element is below one of some nodes
@@ -274,15 +274,15 @@ helper match-against-tree: whether an element is below one of some nodes
 
 helper match-against-tree: the scoping roots, which a caller gives as one node, as a List or not at all
 
-  operation TheScopingRootsIn(scopingRoots)
+  operation TheScopingRootsIn(scopingRoots) -- [match-against-element/prose-1, match-against-tree/prose-1, scoped-selector, scoping-root]
     if scopingRoots is not present or scopingRoots is null then return « »
     if scopingRoots is a List then return scopingRoots else return « scopingRoots »
 
 prose match-a-selector-against-a-pseudo-element: This section defines how to match a selector against a pseudo-element.
 
-  operation MatchASelectorAgainstAPseudoElement(selector, pseudoElement, optional scopingRoots)
+  operation MatchASelectorAgainstAPseudoElement(selector, pseudoElement, optional scopingRoots) -- [match-against-pseudo-element/prose-2, prose-5]
     for each one in selector
-      if MatchesThePseudoElement(one, pseudoElement, AMatchingContext(TheScopingRootsIn(scopingRoots), Root(TheUltimateOriginatingElementOf(pseudoElement)))) is true then return ~success~
+      if MatchesThePseudoElement(one, pseudoElement, AMatchingContext(TheScopingRootsIn(scopingRoots), Root(TheUltimateOriginatingElementOf(pseudoElement)))) is true then return ~success~ -- [match-against-pseudo-element/prose-4]
     return ~failure~
 
 helper originating-element: a pseudo-element with the element that it belongs to, which can be a pseudo-element itself
@@ -292,7 +292,7 @@ helper originating-element: a pseudo-element with the element that it belongs to
 
 prose ultimate-originating-element: Where disambiguation is needed, the term ultimate originating element refers to the real (non-pseudo) element from which a pseudo-element originates.
 
-  operation TheUltimateOriginatingElementOf(pseudoElement)
+  operation TheUltimateOriginatingElementOf(pseudoElement) -- [originating-element, pseudo-element-attachment/prose-1]
     let at = pseudoElement
     while at is a pseudo-element
       set at = at.[[originating element]]
@@ -318,4 +318,4 @@ prose match-against-pseudo-element: the rightmost simple selector in the complex
     #removeLast(units)
     #append(rest, units)
     let remainder = complex selector { [[units]]: units, [[combinators]]: selector.[[combinators]], [[relative]]: selector.[[relative]], [[item]]: ~valid~ }
-    return MatchAComplexSelectorAgainstAnElement(remainder, at, context)
+    return MatchAComplexSelectorAgainstAnElement(remainder, at, context) -- [match-against-pseudo-element/requirement-2]

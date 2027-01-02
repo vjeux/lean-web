@@ -22,3 +22,10 @@ correction sums-that-are-subtracted
   becomes
     if TheSumNegated(root.[[children]][0]) is not null then return TheSumNegated(root.[[children]][0])
     return root
+
+correction the-sign-of-a-zero-that-is-subtracted
+  in simplify-a-calculation-tree SimplifyACalculationTree
+  step 6.1
+    if IsANumericValue(root.[[children]][0]) is true then return ANumericValue(0𝔽 - root.[[children]][0].[[value]], root.[[children]][0].[[unit]])
+  becomes
+    if IsANumericValue(root.[[children]][0]) is true then return ANumericValue(-1𝔽 * root.[[children]][0].[[value]], root.[[children]][0].[[unit]])

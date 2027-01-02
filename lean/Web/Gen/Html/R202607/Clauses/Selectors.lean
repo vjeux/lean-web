@@ -200,7 +200,8 @@ def «FlatTreeInclusiveDescendants» : Alg :=
                 [
                   .let_ 0x00 n%"the node there are" (.list []),
                   .forEach 0x00 n%"node"
-                    (.call n%"InclusiveDescendants" [.call n%"Root" [.var n%"element"]])
+                    (.call n%"ShadowIncludingInclusiveDescendants"
+                      [.call n%"ShadowIncludingRoot" [.var n%"element"]])
                     [
                       .if_ 0x00
                         (.is

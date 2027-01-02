@@ -2,7 +2,7 @@
 
 prose css-keyword: In the value definition fields, keywords with a pre-defined meaning appear literally. Keywords are identifiers and are interpreted ASCII case-insensitively (i.e., [a-z] and [A-Z] are equivalent).
 
-  operation IsTheKeyword(value, keyword)
+  operation IsTheKeyword(value, keyword) -- [component-types/prose-2]
     if value.[[type]] is "ident-token" and IsAnASCIICaseInsensitiveMatch(value.[[value]], keyword) is true then return true else return false
 
 helper css-keyword: the enum with a name in small letters: a Record with a field of that name has it when it is gone through
@@ -21,7 +21,7 @@ helper component-types: what a value is where a keyword, a type, a function, a b
       if IsTheKeyword(value, grammar.[[name]]) is true then return « TheNameAsAnEnum(grammar.[[name]]) »
       return ~failure~
     if grammar.[[kind]] is ~literal~ then return TheValueOfALiteral(value, grammar.[[token]])
-    if grammar.[[kind]] is ~function~ then return TheValueOfAFunction(value, grammar)
+    if grammar.[[kind]] is ~function~ then return TheValueOfAFunction(value, grammar) -- [functional-notation]
     if grammar.[[kind]] is ~block~ then return TheValueOfABlock(value, grammar)
     let found = TheValueOfAType(value, grammar.[[name]], grammar.[[range]])
     if found is ~failure~ then return ~failure~
@@ -36,8 +36,8 @@ helper component-types: nothing, where a literal is the token that the grammar h
 prose component-functions: The syntax of a functional notation is defined as a sequence of:
 
   operation TheValueOfAFunction(value, grammar)
-    if value.[[type]] is not "CSS function" or IsAnASCIICaseInsensitiveMatch(value.[[name]], grammar.[[name]]) is false then return ~failure~
-    let arguments = TheValuesThatMatch(value.[[value]], grammar.[[items]][0])
+    if value.[[type]] is not "CSS function" or IsAnASCIICaseInsensitiveMatch(value.[[name]], grammar.[[name]]) is false then return ~failure~ -- [component-functions/prose-2, prose-4]
+    let arguments = TheValuesThatMatch(value.[[value]], grammar.[[items]][0]) -- [component-functions/prose-3]
     if arguments is ~failure~ or AreArgumentsThatTheTextTakes(grammar.[[name]], arguments) is false then return ~failure~
     return « function value { [[name]]: TheNameAsAnEnum(grammar.[[name]]), [[arguments]]: arguments } »
 
@@ -67,7 +67,7 @@ helper component-functions: all the values of a list that a part of a grammar ma
 helper numeric-types: the value of a component value by one of the types that no grammar defines, or failure
 
   operation TheValueOfAType(value, type, range)
-    if value.[[type]] is "CSS function" and IsAMathFunction(value.[[name]]) is true then return TheValueOfAMathFunctionFor(value, type, range)
+    if value.[[type]] is "CSS function" and IsAMathFunction(value.[[name]]) is true then return TheValueOfAMathFunctionFor(value, type, range) -- [math/prose-2..11]
     if « "<number>", "<integer>", "<zero>", "<percentage>", "<number-percentage>" » contains type then return TheNumberOrPercentageIn(value, type, range)
     if EndsWith(type, "-percentage>") is true and value.[[type]] is "percentage-token" then return TheNumberOrPercentageIn(value, "<percentage>", range)
     if TheBaseTypeOfAType(type) is not null or type is "<dimension>" then return TheDimensionOf(value, type, range)
@@ -82,28 +82,33 @@ helper numeric-types: what a type of dimensions measures: `<length>` and `<lengt
 
 prose number: When written literally, a number is either an integer, or zero or more decimal digits followed by a dot (.) followed by one or more decimal digits; optionally, it can be concluded by the letter “e” or “E” followed by an integer indicating the base-ten exponent in scientific notation. It corresponds to the <number-token> production in the CSS Syntax Module.
 
-  operation TheNumberOrPercentageIn(value, type, range)
-    if value.[[type]] is "percentage-token" and (type is "<percentage>" or type is "<number-percentage>") then
+  operation TheNumberOrPercentageIn(value, type, range) -- [number, number-value, numeric-types/prose-1]
+    if value.[[type]] is "percentage-token" and (type is "<percentage>" or type is "<number-percentage>") then -- [percentage-value]
       if IsWithinTheRangeOfAType(value.[[value]], "%", range) is true then return percentage { [[percentage]]: value.[[value]] }
       return ~failure~
     if value.[[type]] is not "number-token" or type is "<percentage>" then return ~failure~
-    if type is "<integer>" and value.[[type flag]] is not "integer" then return ~failure~
-    if type is "<zero>" and value.[[value]] is not 0 then return ~failure~
-    if IsWithinTheRangeOfAType(value.[[value]], "", range) is true then return value.[[value]]
+    if type is "<integer>" and value.[[type flag]] is not "integer" then return ~failure~ -- [integer, integer-value]
+    if type is "<zero>" and value.[[value]] is not 0 then return ~failure~ -- [zero-value]
+    if IsWithinTheRangeOfAType(value.[[value]], "", range) is true then return TheClosestNumberSupported(value.[[value]], type)
     return ~failure~
+
+helper numeric-types: “When a value cannot be explicitly supported due to range/precision limitations, it must be converted to the closest value supported by the implementation”: a number that somebody has written
+
+  operation TheClosestNumberSupported(number, type)
+    return #max(TheLeastNumberSupported("", type), #min(TheLargestNumberSupported("", type), number))
 
 prose dimension: The general term dimension refers to a number with a unit attached to it; and is denoted by <dimension>.
 
-  operation TheDimensionOf(value, type, range)
+  operation TheDimensionOf(value, type, range) -- [length-value]
     let base = TheBaseTypeOfAType(type)
-    if value.[[type]] is "number-token" and value.[[value]] is 0 and base is "length" then
+    if value.[[type]] is "number-token" and value.[[value]] is 0 and base is "length" then -- [lengths/requirement-1]
       if IsWithinTheRangeOfAType(0, "", range) is true then return dimension { [[value]]: 0, [[unit]]: "px" }
       return ~failure~
     if value.[[type]] is not "dimension-token" then return ~failure~
     if type is not "<dimension>" and TheBaseTypeOf(value.[[unit]]) is not base then return ~failure~
-    if base is "resolution" and value.[[value]] < 0 then return ~failure~
-    if IsWithinTheRangeOfAType(value.[[value]], value.[[unit]], range) is false then return ~failure~
-    return dimension { [[value]]: value.[[value]], [[unit]]: AsciiLowercase(value.[[unit]]) }
+    if base is "resolution" and value.[[value]] < 0 then return ~failure~ -- [resolution/prose-6]
+    if IsWithinTheRangeOfAType(value.[[value]], value.[[unit]], range) is false then return ~failure~ -- [lengths/requirement-2, time/requirement-1]
+    return dimension { [[value]]: value.[[value]], [[unit]]: AsciiLowercase(value.[[unit]]) } -- [dimensions/prose-1]
 
 prose numeric-ranges: If no range is indicated, either by using the bracketed range notation or in the property description, then `[−∞,∞]` is assumed.
 
@@ -131,8 +136,8 @@ helper numeric-ranges: the same of a bound, a number or a dimension
 
 helper css-textual-data-types: identifiers, strings, URLs and the other types that are about a token, by their names; or failure
 
-  operation TheTextualValueOf(value, type)
-    if type is "<ident>" or type is "<ident-token>" then
+  operation TheTextualValueOf(value, type) -- [css-textual-data-types]
+    if type is "<ident>" or type is "<ident-token>" then -- [css-css-identifier, typedef-ident]
       if value.[[type]] is "ident-token" then return value.[[value]]
       return ~failure~
     if type is "<custom-ident>" then
@@ -144,7 +149,7 @@ helper css-textual-data-types: identifiers, strings, URLs and the other types th
     if type is "<dashed-ident>" or type is "<custom-property-name>" then
       if IsADashedIdent(value) is true then return value.[[value]]
       return ~failure~
-    if type is "<string>" or type is "<string-token>" then
+    if type is "<string>" or type is "<string-token>" then -- [string-value]
       if value.[[type]] is "string-token" then return CSS string { [[string]]: value.[[value]] }
       return ~failure~
     if type is "<url-token>" then
@@ -173,7 +178,7 @@ prose identifier-value: Some properties accept arbitrary author-defined identifi
 
   operation IsACustomIdent(value)
     if value.[[type]] is not "ident-token" then return false
-    if IsACSSWideKeyword(value.[[value]]) is true or IsAnASCIICaseInsensitiveMatch(value.[[value]], "default") is true then return false
+    if IsACSSWideKeyword(value.[[value]]) is true or IsAnASCIICaseInsensitiveMatch(value.[[value]], "default") is true then return false -- [custom-idents/requirement-1]
     return true
 
 prose typedef-dashed-ident: The <dashed-ident> production is a <custom-ident>, with all the case-sensitivity that implies, with the additional restriction that it must start with two dashes (U+002D HYPHEN-MINUS).

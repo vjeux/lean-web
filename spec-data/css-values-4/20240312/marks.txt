@@ -22,7 +22,7 @@ component-combinators/prose-1 head
   Component values can be arranged into property values as follows:
 comb-any steps component-combinators, comb-one, comb-all
   #85e122e123b4fd2a
-component-combinators/prose-2 steps component-combinators, comb-one, comb-all
+component-combinators/prose-2 steps component-types
   #ad4ec7de50ded485
 component-combinators/data-1 steps component-combinators, comb-one, comb-all
   #d63f49ee4980ddc7
@@ -82,7 +82,7 @@ combining-values/prose-4 steps not-additive, combine-math
   #90c0de44ec3b198b
 combining-values/prose-5 reader
   These operations are only defined on computed values. (As a result, it is
-combining-range/requirement-1 steps calc-range, combine-mixed
+combining-range/requirement-1 choice combining-range
   #d831fc34afc6d517
 css-textual-data-types steps helper:TheTextualValueOf, identifier-value, typedef-dashed-ident
   #71a5d9363c9ee1bc
@@ -96,7 +96,7 @@ common-keywords/prose-1 steps css-wide-keywords
   #de346ba155eac2dd
 custom-idents/requirement-1 steps identifier-value, css-wide-keywords
   #d8f4575080fe1f06
-custom-idents/prose-1 steps component-whitespace, comb-comma
+custom-idents/prose-1 steps custom-idents
   #ee354ac4f727b4cf
 dashed-idents/prose-1 reader
   Some contexts accept both author-defined identifiers and CSS-defined
@@ -168,8 +168,6 @@ dimensions/prose-1 steps dimension
   #511bf3dd8abc5f7f
 dimensions/prose-2 reader
   CSS uses <dimension>s to specify distances (<length>), durations
-compat/requirement-1 steps calc-computed-value, helper:SerializeANumericCSSValue
-  #74db1fd7569e3078
 combine-dimensions/prose-1 steps combine-math
   #d0179716590f3a50
 combine-dimensions/prose-2 steps combine-math
@@ -248,7 +246,7 @@ relative-lengths/prose-1 head
   The relative units are:
 relative-lengths/table-1 steps helper:TheMetricOf, helper:TheUsedLengthOfOne, font-relative-lengths
   #1144d442e87843a1
-relative-lengths/prose-2 steps font-relative-lengths
+relative-lengths/prose-2 text css-cascade-5#inherited-value
   #b280e939f66849e5
 em steps helper:TheMetricOf, helper:TheUsedLengthOfOne, font-relative-lengths
   #088e3707b53944f7
@@ -286,11 +284,9 @@ rlh steps font-relative-lengths, helper:TheMetricOf
   #8a07c819610dd0a9
 font-relative-lengths/prose-10 steps font-relative-lengths, helper:TheMetricOf
   #830dff866568ba8a
-font-relative-lengths/prose-13 steps font-relative-lengths
-  #8a0e91ca2abae713
-font-relative-lengths/requirement-5 steps font-relative-lengths
+font-relative-lengths/requirement-5 choice font-relative-lengths
   #555e1a65bf7080ee
-font-relative-lengths/requirement-6 steps font-relative-lengths
+font-relative-lengths/requirement-6 choice font-relative-lengths
   #625dd86cc3e1e950
 viewport-variants/prose-1 head
   There are four variants of the viewport-percentage length units,
@@ -324,7 +320,7 @@ viewport-variants/requirement-3 steps helper:TheViewportSizeFor
   #e5478aa85cd07ff6
 viewport-variants/requirement-4 steps helper:TheViewportSizeFor
   #b0364b4a231277fa
-viewport-variants/prose-9 steps vw
+viewport-variants/prose-9 choice viewport-variants
   #b813015b72e983eb
 viewport-relative-units/prose-1 head
   The viewport-percentage length units are:
@@ -402,7 +398,7 @@ absolute-lengths/prose-2 reader
   #939c096e7b2c12b9
 absolute-lengths/prose-3 reader
   #429c2b964b048a56
-absolute-lengths/requirement-1 steps helper:TheCanonicalUnitOf, helper:TheNumberOfDevicePixelsIn
+absolute-lengths/requirement-1 choice absolute-lengths
   #85418dcc5b11a152
 reference-pixel reader
   The reference pixel is the visual angle of one pixel on a device with a
@@ -486,16 +482,12 @@ colors/requirement-1 text css-color#color-syntax
   #a092c1372b282961
 combine-colors/prose-1 text css-color#interpolation
   #9352a5d9d422de05
-combine-colors/prose-2 steps not-additive
-  #40bd3706970b99e0
 images/requirement-1 data css-grammars
   #48992c022d03b969
 combine-images/prose-1 steps not-additive
   #ee2d3560e6c97d1a
 typedef-position data css-grammars
   #b9698788b15091fb
-position-parsing/prose-1 steps component-whitespace, comb-comma
-  #39fe9046ca619107
 functional-notation steps component-functions, helper:TheValueThatMatches
   #47a9932d9e7c7f6a
 functional-notations/prose-1 reader
@@ -628,27 +620,27 @@ calc-constants/requirement-1 reader
   While the trigonometric and exponential functions handle many complex
 calc-constants/prose-1 reader
   Rather than require authors to manually type out several digits of these
-valdef-calc-pi steps calc-constants
+valdef-calc-pi steps helper:TheValueOfACalcKeyword
   #08d53f07b5755532
 calc-constants/prose-3 steps calc-constants
   #da15bcd67ae61a92
-calc-constants/prose-4 steps calc-constants
+calc-constants/prose-4 steps helper:TheValueOfACalcKeyword
   #a7f2b5bff21b5a4c
 calc-error-constants/prose-1 reader
   When a calculation or a subtree of a calculation becomes infinite or NaN,
-valdef-calc-infinity steps calc-constants
+valdef-calc-infinity steps helper:TheValueOfACalcKeyword
   #0f1f3d560b32f1b9
-calc-error-constants/prose-2 steps calc-constants
+calc-error-constants/prose-2 steps helper:TheValueOfACalcKeyword
   #f13448a5829d7dae
-valdef-calc--infinity steps calc-constants
+valdef-calc--infinity steps helper:TheValueOfACalcKeyword
   #4ed1c344a346c7cc
-calc-error-constants/prose-3 steps calc-constants
+calc-error-constants/prose-3 steps helper:TheValueOfACalcKeyword
   #9e4302c67a774c43
-valdef-calc-nan steps calc-constants
+valdef-calc-nan steps helper:TheValueOfACalcKeyword
   #3734dc19c3200eba
-calc-error-constants/prose-4 steps calc-constants
+calc-error-constants/prose-4 steps helper:TheValueOfACalcKeyword
   #520b40db7e38d620
-calc-error-constants/prose-5 steps calc-constants
+calc-error-constants/prose-5 steps helper:TheValueOfACalcKeyword
   #0cbd557f8de8a1d6
 calc-variables/prose-1 reader
   Other specifications can define additional keywords which are usable in
@@ -712,7 +704,7 @@ calc-ieee/prose-7 steps round-infinities, trig-infinities, exponent-infinities, 
   #4005c436e67d50f3
 calc-ieee/prose-8 steps calc-range, calc-computed-value
   #eee952c6c437e2a6
-css-infinity steps calc-constants, simplify-a-calculation-tree
+css-infinity steps helper:TheValueOfACalcKeyword
   #2f2aa3ed45a90d8f
 calc-ieee/prose-9 steps calc-ieee, simplify-a-calculation-tree, helper:WithOneForEachUnit, helper:WithOneNumberForAll
   #7d7aadd9373c3a21
@@ -726,7 +718,7 @@ calc-ieee/prose-13 steps round-infinities, trig-infinities, exponent-infinities,
   #399400829e494b77
 calc-ieee/prose-14 steps calc-range, calc-computed-value
   #ae7013f401fcbe42
-css-nan steps calc-constants, simplify-a-calculation-tree
+css-nan steps helper:TheValueOfACalcKeyword
   #a381938b9672676f
 calc-ieee/prose-15 steps calc-ieee, simplify-a-calculation-tree, helper:WithOneForEachUnit, helper:WithOneNumberForAll
   #61b41cc7991e0b30

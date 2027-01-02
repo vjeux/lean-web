@@ -37,7 +37,7 @@ prose defaulting: When the cascade does not result in a value, the specified val
 
 prose inherited-value: The inherited value of a property on an element is the computed value of the property on the element's parent element. For the root element, which has no parent element, the inherited value is the initial value of the property.
 
-  operation TheInheritedValueOf(element, name)
+  operation TheInheritedValueOf(element, name) -- [css-values-4: relative-lengths/prose-2]
     let parent = TheElementToInheritFrom(element)
     if parent is null or IsAnElement(parent) is false then return TheInitialValueFor(name)
     return TheComputedValueOf(parent, name)
@@ -152,7 +152,7 @@ helper computed-value: what all properties have in common: a URL is absolute, a 
       for each one in value do #append(TheComputedValueOfASpecifiedValue(one, element, property), out)
       return out
     if value is a math function then return TheComputedValueOfAMathFunction(value, element, property, null)
-    if value is a dimension then return TheValueOfANumericValue(ConvertedToTheCanonicalUnit(TheTreeOf(value), known values { [[percentages]]: null, [[whole]]: null, [[element]]: element, [[property]]: property }))
+    if value is a dimension then return TheValueOfANumericValue(ClampedToTheRange(ConvertedToTheCanonicalUnit(TheTreeOf(value), known values { [[percentages]]: null, [[whole]]: null, [[element]]: element, [[property]]: property }), null, null))
     if value is a url value then return TheComputedURL(value, DocumentBaseURL(element.[[node document]]))
     if value is a color function or value is a hex then return TheComputedColorOf(TheColorFor(value), element)
     return value

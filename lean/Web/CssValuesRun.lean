@@ -155,6 +155,7 @@ def answer : List String → Except String String
   | ["specified", css] => .ok (asAPageReadsIt (writtenAgain css))
   | ["computed", css] =>
     if hasOneOf css ["1ex", "1ch"] then .error "the measures of a font" else if hasOneOf css ["vw"] then .error "the size of a window" else .ok (asAPageReadsIt (asComputed css) "0px")
+  | ["range", css, grammar] => .ok (asAPageReadsIt (asComputed css grammar))
   | ["factors", css] => .ok (asAPageReadsIt (writtenAgain s!"calc(1px * {css})"))
   | ["numbers", css, "0"] => .ok (asAPageReadsIt (writtenAgain css "<integer>"))
   | ["numbers", css, "1"] => .ok (asAPageReadsIt (asComputed css "<integer>") "auto")

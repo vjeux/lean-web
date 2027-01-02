@@ -60,7 +60,7 @@ helper component-types: the places behind one or more values that such a type ma
 
 prose css-wide-keywords: As defined above, all properties accept the CSS-wide keywords, which represent value computations common to all CSS properties. These keywords are normatively defined in the CSS Cascading and Inheritance Module.
 
-  operation IsACSSWideKeyword(name)
+  operation IsACSSWideKeyword(name) -- [common-keywords/prose-1]
     if « "initial", "inherit", "unset", "revert", "revert-layer" » contains AsciiLowercase(name) then return true else return false
 
 prose component-types: All CSS properties also accept the CSS-wide keyword values as the sole component of their property value.
@@ -75,13 +75,13 @@ prose component-types: All CSS properties also accept the CSS-wide keyword value
 prose funcdef-url: The <url> type, written with the url() and src() functions, represents a URL, which is a pointer to a resource.
 
   operation TheValueOfAURL(value)
-    if value.[[type]] is "url-token" then return url value { [[url function]]: value.[[value]], [[name]]: "url", [[modifiers]]: « » }
+    if value.[[type]] is "url-token" then return url value { [[url function]]: value.[[value]], [[name]]: "url", [[modifiers]]: « » } -- [urls/prose-2]
     if value.[[type]] is not "CSS function" then return ~failure~
     let name = AsciiLowercase(value.[[name]])
     let given = all one in value.[[value]] satisfying (one.[[type]] is not "whitespace-token")
     if name is not one of ("url", "src") or #isEmpty(given) or given[0].[[type]] is not "string-token" then return ~failure~
     let modifiers = #drop(given, 1)
-    if some one in modifiers satisfies (one.[[type]] is not one of ("ident-token", "CSS function")) then return ~failure~
+    if some one in modifiers satisfies (one.[[type]] is not one of ("ident-token", "CSS function")) then return ~failure~ -- [typedef-url-modifier]
     return url value { [[url function]]: given[0].[[value]], [[name]]: name, [[modifiers]]: modifiers }
 
 prose url-local-url-flag: If a <url>'s value starts with a U+0023 NUMBER SIGN (`#`) character, then the URL additionally has its local url flag set, and is a tree-scoped reference for the URL's fragment.
@@ -98,9 +98,9 @@ helper fetch-a-style-resource: “a url or <url> _urlValue_”: its string
 prose url-empty: If the value of the <url> is the empty string (like url(*""*) or url()), the url must resolve to an invalid resource (similar to what the url about:invalid does).
 
   operation TheComputedURL(url, base)
-    if url.[[url function]] is "" then return url
-    let parsed = URLParser(url.[[url function]], base)
-    if parsed is ~failure~ or HasTheLocalURLFlag(url) is true then return url
+    if url.[[url function]] is "" then return url -- [url-empty/requirement-2]
+    let parsed = URLParser(url.[[url function]], base) -- [relative-urls/prose-1]
+    if parsed is ~failure~ or HasTheLocalURLFlag(url) is true then return url -- [local-urls/prose-5]
     return url value { [[url function]]: URLSerializer(parsed), [[name]]: url.[[name]], [[modifiers]]: url.[[modifiers]] }
 
 prose local-urls: When serializing a url() with the local url flag set, it must serialize as just the fragment.
@@ -117,7 +117,7 @@ prose local-urls: if the URL's fragment is an element ID reference (rather than,
       for each element in Descendants(root) satisfying (IsAnElement(element) is true)
         if AttributeWith(element, null, "id") is not null and AttributeWith(element, null, "id").[[value]] is id then return element
       if root is an Object with slot [[ShadowRoot]] then set root = Root(root.[[host]]) else set root = null
-    return null
+    return null -- [local-urls/prose-4]
 
 prose urls: Some CSS contexts (such as @import) also allow a <url> to be represented by a bare <string>, without the function wrapper. In such cases the string behaves identically to a url() function containing that string.
 

@@ -18,7 +18,7 @@ open Ecma Ecma.Notation
 /-- The algorithms, by id. -/
 def algs : NameMap Alg :=
   .node n%"TheGreaterSpecificity" «TheGreaterSpecificity»
-    (.node n%"HasTheNestingToken" «HasTheNestingToken»
+    (.node n%"IsAnElementForText" «IsAnElementForText»
       (.node n%"AQualifiedNameAt" «AQualifiedNameAt»
         (.node n%"MatchesTheHost" «MatchesTheHost»
           (.node n%"MatchesAnyOf" «MatchesAnyOf»
@@ -37,38 +37,39 @@ def algs : NameMap Alg :=
             (.node n%"AListThatMatches" «AListThatMatches»
               (.node n%"AComplexSelector" «AComplexSelector» .leaf .leaf)
               (.node n%"AMatchingContext" «AMatchingContext» .leaf .leaf))))
-        (.node n%"AnAttributeNameAt" «AnAttributeNameAt»
+        (.node n%"HasAPseudoElement" «HasAPseudoElement»
           (.node n%"IsAVerticalBarAt" «IsAVerticalBarAt»
             (.node n%"HasTheSameTypeAs" «HasTheSameTypeAs»
               (.node n%"BehindWhitespace" «BehindWhitespace»
                 (.node n%"ASelectorContext" «ASelectorContext» .leaf .leaf) .leaf)
               (.node n%"IsATargetElement" «IsATargetElement» .leaf .leaf))
-            (.node n%"TheElementsBelow" «TheElementsBelow»
-              (.node n%"MatchesTheHostIn" «MatchesTheHostIn» .leaf .leaf)
-              (.node n%"ASimpleSelectorAt" «ASimpleSelectorAt» .leaf .leaf)))
-          (.node n%"MatchesRelativeTo" «MatchesRelativeTo»
-            (.node n%"IsADefinedElement" «IsADefinedElement»
-              (.node n%"IsACombinatorSign" «IsACombinatorSign»
-                (.node n%"HasAPseudoElement" «HasAPseudoElement» .leaf .leaf) .leaf)
-              (.node n%"IsAnUnvisitedLink" «IsAnUnvisitedLink» .leaf .leaf))
-            (.node n%"TheStandardNameOf" «TheStandardNameOf»
-              (.node n%"TheScopingRootsIn" «TheScopingRootsIn» .leaf .leaf)
-              (.node n%"WasTheLinkVisited" «WasTheLinkVisited» .leaf .leaf)))))
+            (.node n%"ASimpleSelectorAt" «ASimpleSelectorAt»
+              (.node n%"TheElementsBelow" «TheElementsBelow»
+                (.node n%"MatchesTheHostIn" «MatchesTheHostIn» .leaf .leaf) .leaf)
+              (.node n%"AnAttributeNameAt" «AnAttributeNameAt» .leaf .leaf)))
+          (.node n%"TheScopingRootsIn" «TheScopingRootsIn»
+            (.node n%"IsAnUnvisitedLink" «IsAnUnvisitedLink»
+              (.node n%"IsADefinedElement" «IsADefinedElement»
+                (.node n%"IsACombinatorSign" «IsACombinatorSign» .leaf .leaf) .leaf)
+              (.node n%"MatchesRelativeTo" «MatchesRelativeTo» .leaf .leaf))
+            (.node n%"WasTheLinkVisited" «WasTheLinkVisited»
+              (.node n%"TheStandardNameOf" «TheStandardNameOf» .leaf .leaf)
+              (.node n%"HasTheNestingToken" «HasTheNestingToken» .leaf .leaf)))))
       (.node n%"ThePseudoElementsOf" «ThePseudoElementsOf»
-        (.node n%"IsAnInvalidSelector" «IsAnInvalidSelector»
-          (.node n%"TheElementsOfATree" «TheElementsOfATree»
-            (.node n%"MatchesFromTheUnit" «MatchesFromTheUnit»
-              (.node n%"MatchesAUserAction" «MatchesAUserAction»
-                (.node n%"IsAnElementForText" «IsAnElementForText» .leaf .leaf) .leaf)
-              (.node n%"ParseASelectorList" «ParseASelectorList» .leaf .leaf))
-            (.node n%"IsASubPseudoElement" «IsASubPseudoElement»
-              (.node n%"AnAttributeSelector" «AnAttributeSelector»
-                (.node n%"ACompoundSelectorAt" «ACompoundSelectorAt» .leaf .leaf) .leaf)
-              (.node n%"IsAValueWithoutCase" «IsAValueWithoutCase» .leaf .leaf)))
+        (.node n%"IsInAQuirksDocument" «IsInAQuirksDocument»
+          (.node n%"ACompoundSelectorAt" «ACompoundSelectorAt»
+            (.node n%"ParseASelectorList" «ParseASelectorList»
+              (.node n%"MatchesFromTheUnit" «MatchesFromTheUnit»
+                (.node n%"MatchesAUserAction" «MatchesAUserAction» .leaf .leaf) .leaf)
+              (.node n%"TheElementsOfATree" «TheElementsOfATree» .leaf .leaf))
+            (.node n%"IsAValueWithoutCase" «IsAValueWithoutCase»
+              (.node n%"IsASubPseudoElement" «IsASubPseudoElement»
+                (.node n%"AnAttributeSelector" «AnAttributeSelector» .leaf .leaf) .leaf)
+              (.node n%"IsAnInvalidSelector" «IsAnInvalidSelector» .leaf .leaf)))
           (.node n%"MatchesAnIDSelector" «MatchesAnIDSelector»
-            (.node n%"IsItsFocusIndicated" «IsItsFocusIndicated»
-              (.node n%"IsInTheCheckedState" «IsInTheCheckedState»
-                (.node n%"IsInAQuirksDocument" «IsInAQuirksDocument» .leaf .leaf) .leaf)
+            (.node n%"IsShownInFullscreen" «IsShownInFullscreen»
+              (.node n%"IsItsFocusIndicated" «IsItsFocusIndicated»
+                (.node n%"IsInTheCheckedState" «IsInTheCheckedState» .leaf .leaf) .leaf)
               (.node n%"MatchesAPseudoClass" «MatchesAPseudoClass» .leaf .leaf))
             (.node n%"TheLanguageRangesIn" «TheLanguageRangesIn»
               (.node n%"MatchesTheLocalName" «MatchesTheLocalName» .leaf .leaf)

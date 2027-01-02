@@ -26,12 +26,6 @@ fail (docs/disagreements.md, css/infinite-length): “between ¦ textIndent: 10p
 fail (docs/disagreements.md, css/decimals-of-a-number): “computed ¦ 1234567.89px” gives "1234567.89px" and not "1.23457e+06px" (chromium), "1234570px" (firefox), "1234567.875px" (webkit)
   values/53
 
-fail (docs/disagreements.md, css/infinite-length): “computed ¦ calc(-infinity * 1px)” gives "-33554428px" and not "-3.35544e+07px" (chromium), "-3.40282e38px" (firefox), "-33554430px" (webkit)
-  values/68
-
-fail (docs/disagreements.md, css/infinite-length): “computed ¦ calc(1em - infinity * 1px)” gives "-33554428px" and not "-3.35544e+07px" (chromium), "-3.40282e38px" (firefox), "-33554430px" (webkit)
-  values/82
-
 fail (docs/disagreements.md, css/decimals-of-a-number): “computed ¦ calc(1in + 1cm)” gives "133.795276px" and not "133.795px" (chromium), "133.795px" (firefox), "133.795273px" (webkit)
   values/84
 

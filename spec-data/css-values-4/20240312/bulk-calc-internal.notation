@@ -2,13 +2,13 @@ clause calculation-tree+1: Math functions are turned into calculation trees depe
 
   operation TheInternalRepresentationOf(function)
     if AsciiLowercase(function.[[name]]) is "calc" then
-      return ParseACalculation(function.[[value]])
+      return ParseACalculation(function.[[value]]) -- [calc-internal/prose-2, funcdef-calc]
     else
       return TheOperatorNodeFor(function)
 
 clause parse-a-calculation: To parse a calculation, given a calculation _values_ represented as a list of component values, and returning a calculation tree:
 
-  operation ParseACalculation(values)
+  operation ParseACalculation(values) -- [calc-calculation, calc-syntax/requirement-2]
     set values = all one in values satisfying (one.[[type]] is not "whitespace-token")
     set values = TheItemsOfACalculation(values)
     in one step
@@ -27,7 +27,7 @@ clause parse-a-calculation: To parse a calculation, given a calculation _values_
       for each leaf in TheLeafNodesOf(values)
         if IsAParenthesizedBlock(leaf) is true then set values = WithInThePlaceOfALeaf(values, leaf, ParseACalculation(leaf.[[value]]))
         if leaf is a CSS function and IsAMathFunction(leaf.[[name]]) is true then set values = WithInThePlaceOfALeaf(values, leaf, TheInternalRepresentationOf(leaf))
-    return SimplifyACalculationTree(values, NothingIsKnown())
+    return SimplifyACalculationTree(values, NothingIsKnown()) -- [calc-simplification/prose-1]
 
 clause simplify-a-calculation-tree: To simplify a calculation tree _root_:
 
@@ -57,7 +57,7 @@ clause simplify-a-calculation-tree: To simplify a calculation tree _root_:
       if IsTheOperatorNode(root.[[children]][0], "negate") is true then return root.[[children]][0].[[children]][0]
       return root
     if IsTheOperatorNode(root, "invert") is true then
-      if IsANumericValue(root.[[children]][0]) is true and root.[[children]][0].[[unit]] is "" then return ANumericValue(1𝔽 / root.[[children]][0].[[value]], "")
+      if IsANumericValue(root.[[children]][0]) is true and root.[[children]][0].[[unit]] is "" then return ANumericValue(1𝔽 / root.[[children]][0].[[value]], "") -- [calc-ieee/prose-9, prose-12]
       if IsTheOperatorNode(root.[[children]][0], "invert") is true then return root.[[children]][0].[[children]][0]
       return root
     if IsTheOperatorNode(root, "sum") is true then
