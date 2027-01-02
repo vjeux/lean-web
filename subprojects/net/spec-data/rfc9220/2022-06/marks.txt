@@ -6,13 +6,23 @@
   [RFC8441] defines a mechanism for running the WebSocket Protocol
 3/2 reader
   It defines an Extended CONNECT method that specifies a new ":protocol"
+3/3 Net.Http3.Settings.takesProtocols, Net.Http3.Connection.canOpen
+  It also defines a new HTTP/2 setting sent by a server to allow the client
 3/4 reader
   The semantics of the pseudo-header fields and setting are identical to
 3/5 reader
   Appendix A.3 of [HTTP/3] requires that HTTP/3 settings be registered
+3/6 Net.Http3.SettingId.ENABLE_CONNECT_PROTOCOL, Net.Http3.Settings.takesProtocols
+  The SETTINGS_ENABLE_CONNECT_PROTOCOL value is 0x08 (decimal 8), as in
 3/7 out what a server does is a choice
   If a server advertises support for Extended CONNECT but receives an
 3/8 out what a server does is a choice
   A server MAY provide more information via a "problem details" response
+3/9 Net.Http3.Connection.sendData, Net.Http3.Connection.breakTunnel
+  The HTTP/3 stream closure is also analogous to the TCP connection closure
+3/10 Net.Http3.Connection.ended, Net.Http3.Connection.sendData
+  Orderly TCP-level closures are represented as a FIN bit on the stream
+3/11 Net.Http3.Connection.breakTunnel
+  RST exceptions are represented with a stream error (Section 8 of
 4/1 reader
   This document introduces no new security considerations beyond those

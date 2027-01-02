@@ -2,8 +2,12 @@
 # (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
 2/1 reader
   The ORIGIN HTTP/3 frame allows a server to indicate what origin or
+2/2 Net.Http3.Connection.onControl, Net.Http3.mayShare
+  The semantics of the frame payload are identical to those of the HTTP/2
 2/3 reader
   Where HTTP/2 reserves stream 0 for frames related to the state of the
+2/4 Net.Http3.isInPlace, Net.Http3.Connection.onControl
+  Where [ORIGIN] indicates that the ORIGIN frame is sent on stream 0, this
 2/5 reader
   HTTP/3 does not define a Flags field in the generic frame layout.
 2/6 reader
@@ -26,5 +30,7 @@
   Specifically, it contains two fields:
 2.1/9 Net.Http3.OriginEntry.codec
   Origin-Len: An unsigned, 16-bit integer indicating the length, in octets,
+2.1/10 Net.Http3.Connection.onControl
+  ASCII-Origin: An OPTIONAL sequence of characters containing the ASCII
 3/1 reader
   This document introduces no new security considerations beyond those

@@ -201,14 +201,15 @@ def QuicEnd.stepped (own : QuicEnd) (step : Quic.Connection × List ConnectionEv
   let (own, events) := own.settle 50 [] step
   own.said events more
 
-/-- A client begins, with what it keeps of its server. -/
-def QuicEnd.connect (own : QuicEnd) (r : Json) : Except String (Json × QuicEnd) := do
+/-- A client begins, with what it keeps of its server. `offers` and `allows` are what an application over QUIC adds to both. -/
+def QuicEnd.connect (own : QuicEnd) (r : Json) (offers : Tls13.Offer → Tls13.Offer := id) (allows : Parameters → Parameters := id) : Except String (Json × QuicEnd) := do
   let (isAgain, hasEarly) := (← flag r "again", ← flag r "early")
   let (told, choices) := (← readTold (withoutChoices r), ← connectionChoices r)
   let (destination, source) := (← digits r "destination", ← digits r "source")
   let address := (← digits? r "address").getD .empty
   let version ← quicVersion ((← nat? r "version").getD (Version.firstOf choices.versions).number)
-  let parameters ← parametersFrom r "parameters" false
+  let told := { told with offer := offers told.offer }
+  let parameters := allows (← parametersFrom r "parameters" false)
   let some places := ({ idSize := source.size } : Places).add source address 0 | throw "`source` is no connection ID"
   let own := { own with
     told, serving := none, choices, parameters, source, address, places, seed := ← digits r "seed", draws := 0, shows := ← flag r "shows", shown := []

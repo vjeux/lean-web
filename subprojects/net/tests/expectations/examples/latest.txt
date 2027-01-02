@@ -15,3 +15,6 @@
 run httpbis-rfc6265bis
 run layered-cookies
 run rfc6455
+run rfc9114
+run rfc9204
+run rfc9297

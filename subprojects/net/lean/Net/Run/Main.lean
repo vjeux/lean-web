@@ -1,6 +1,7 @@
 import Net.Run.Client
 import Net.Run.Connections
 import Net.Run.Cookies
+import Net.Run.Http3
 import Net.Run.Dns
 import Net.Run.Named
 import Net.Run.Places
@@ -30,6 +31,7 @@ import Net.Run.WebSocket
 - one end of a connection of QUIC with its datagrams, `quic-connection`: `Net.Run.QuicConnection`;
 - a client of WebSocket, which lasts until the next one, `websocket`: `Net.Run.WebSocket`;
 - the cookies of a client, which last from one line to the next, `cookies`: `Net.Run.Cookies`;
+- a connection of HTTP/3 over streams that whoever asks has, and QPACK by itself, `http3`, `qpack`: `Net.Run.Http3`;
 - names of domains, and which servers have a service: `Net.Run.Dns`;
 - every structure, rule, table and range of codes by the name that its text gives it: `Net.Run.Named`.
 
@@ -59,11 +61,15 @@ structure All where
   ending : QuicEnd := {}
   webSocket : Option WebSocket.Client := none
   cookies : CookieJar := {}
+  http3 : List (Nat × Http3.Connection) := []
+  http3Client : Http3End := {}
+  qpack : QpackEnds := {}
   /-- Which connection the last one was that began. -/
   over : Over := .tls
 
 /-- The questions that have an answer by themselves. -/
-def alone : List (String × (Json → Answer)) := readings ++ meanings ++ contents ++ decisions ++ ofNames ++ byName ++ ofTls
+def alone : List (String × (Json → Answer)) := readings ++ meanings ++ contents ++ decisions ++ ofNames ++ byName ++ ofTls ++
+  [("capsules", askCapsules), ("usesCapsules", askUsesCapsules), ("writeCapsule", writeCapsule), ("mayShare", askMayShare), ("nextTry", askNextTry)]
 
 /-- The answer to a line, and what lasts. -/
 def respondAll (own : All) (r : Json) : Except String (IO (Json × All)) := do
@@ -81,6 +87,15 @@ def respondAll (own : All) (r : Json) : Except String (IO (Json × All)) := do
   if ask == "quic-connection" then
     let (said, ending) ← askQuicConnection own.ending r
     return pure (said, { own with ending })
+  if ask == "http3" then
+    let (said, http3) ← askHttp3 own.http3 r
+    return pure (said, { own with http3 })
+  if ask == "http3-client" then
+    let (said, http3Client) ← askHttp3Client own.http3Client r
+    return pure (said, { own with http3Client })
+  if ask == "qpack" then
+    let (said, qpack) ← askQpack own.qpack r
+    return pure (said, { own with qpack })
   if ask == "cookies" then
     let (said, cookies) ← askCookies own.cookies r
     return pure (said, { own with cookies })

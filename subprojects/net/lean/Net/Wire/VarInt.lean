@@ -48,6 +48,12 @@ def ofLog (log : Nat) : Codec VarInt :=
 def codec : Codec VarInt :=
   .among (Codec.number 1) (· / 2 ^ 6) (fun v => Nat.log2 v.bytes) ofLog
 
+/-- The number that stands at a place of some bytes, and the place behind it, or `none` while it is not whole. -/
+def at? (own : Bytes) (pos : Nat := 0) : Option (Nat × Nat) :=
+  match codec.read own pos with
+  | .ok (number, next) => some (number.value, next)
+  | .error _ => none
+
 /-- How a number is written that has to be in as few bytes as it can. [RFC 9000: 12.4/37] -/
 def least : Codec Nat :=
   (codec.only (fun v => v.bytes == shortest v.value) .value).map (·.value) (fun value => some { value })

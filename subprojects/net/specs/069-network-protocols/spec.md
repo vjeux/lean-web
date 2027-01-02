@@ -327,6 +327,11 @@ end Cookies
 | FR8 | `theorem Net.Http2.Connection.encode_pick` | conformance, unit |
 | FR8 | `words_of_h2spec` | conformance, unit |
 | FR9 | the codes and tables of the texts: `codes_can_be_ranges` | conformance, unit |
+| FR9 | `examples_of_http3_are_scripts` | conformance, unit |
+| FR9 | `exchanges_have_the_size_of_their_tables` | conformance, unit |
+| FR9 | `Net.Run.Http3Test.answers_about_http3` | conformance, unit |
+| FR9 | `Net.Run.Http3Test.answers_about_steps` | conformance, unit |
+| FR9 | `Net.Run.Http3Test.answers_about_tries` | conformance, unit |
 | FR9 | `Net.Run.QuicConnectionTest.answers_about_choices` | conformance, unit |
 | FR9 | by the program, `Net.Run.QuicConnectionTest.answers_about_connections` | conformance, unit |
 | FR9 | `Net.Run.QuicConnectionTest.answers_about_early_data` | conformance, unit |
@@ -347,6 +352,31 @@ end Cookies
 | FR9 | `Net.Run.QuicTest.answers_about_packets` | conformance, unit |
 | FR9 | `Net.Run.QuicTest.answers_about_parameters` | conformance, unit |
 | FR9 | by the program, `Net.Run.QuicTest.answers_about_streams` | conformance, unit |
+| FR9 | datagrams of HTTP (RFC 9297): `Net.Test.Http3.datagrams_of_http3` | conformance, unit |
+| FR9 | `Net.Test.Http3.ends_of_http3` | conformance, unit |
+| FR9 | HTTP/3 (RFC 9114): `Net.Test.Http3.first_bytes_of_http3` | conformance, unit |
+| FR9 | `Net.Test.Http3.lengths_of_http3` | conformance, unit |
+| FR9 | `Net.Test.Http3.limits_of_http3` | conformance, unit |
+| FR9 | `Net.Test.Http3.pushes_of_http3` | conformance, unit |
+| FR9 | `Net.Test.Http3.requests_of_http3` | conformance, unit |
+| FR9 | `Net.Test.Http3.resets_of_http3` | conformance, unit |
+| FR9 | `Net.Test.Http3.settings_of_http3` | conformance, unit |
+| FR9 | `Net.Test.Http3.tunnels_of_http3` | conformance, unit |
+| FR9 | `Net.Test.Http3.values_of_http3` | conformance, unit |
+| FR9 | `Net.Test.Http3.web_sockets_of_http3` | conformance, unit |
+| FR9 | `Net.Test.Http3Connections.errors_over_quic` | conformance, unit |
+| FR9 | `Net.Test.Http3Connections.requests_in_early_data` | conformance, unit |
+| FR9 | HTTP/3 over QUIC: `Net.Test.Http3Connections.requests_over_quic` | conformance, unit |
+| FR9 | `Net.Test.Http3Connections.room_for_the_server` | conformance, unit |
+| FR9 | `Net.Test.Http3Connections.server_that_goes_away` | conformance, unit |
+| FR9 | `Net.Test.Http3Connections.ways_to_http3` | conformance, unit |
+| FR9 | `Net.Test.Qpack.both_ends` | conformance, unit |
+| FR9 | `Net.Test.Qpack.counts_of_rfc9204` | conformance, unit |
+| FR9 | QPACK (RFC 9204), with its example: `Net.Test.Qpack.exchange_of_rfc9204` | conformance, unit |
+| FR9 | `Net.Test.Qpack.limits_of_encoders` | conformance, unit |
+| FR9 | `Net.Test.Qpack.lines_again` | conformance, unit |
+| FR9 | `Net.Test.Qpack.mistakes_of_decoders` | conformance, unit |
+| FR9 | `Net.Test.Qpack.mistakes_of_encoders` | conformance, unit |
 | FR9 | `Net.Test.Quic.types_of_frames_and_packets` | conformance, unit |
 | FR9 | whole connections over a network: `Net.Test.QuicConnection.whole_connection` | conformance, unit |
 | FR9 | `Net.Test.QuicConnections.acknowledgments_alone` | conformance, unit |
@@ -453,6 +483,8 @@ end Cookies
 | FR9 | what a peer may not do, `Net.Test.QuicStreams.streams_that_a_peer_may_use` | conformance, unit |
 | FR9 | `Net.Test.QuicStreams.streams_that_are_given_up` | conformance, unit |
 | FR9 | `Net.Test.QuicStreams.streams_that_nobody_reads` | conformance, unit |
+| FR9 | `steps_of_http3_are_bytes` | conformance, unit |
+| FR9 | `tables_are_those_of_the_texts` | conformance, unit |
 | FR9 | `theorem Net.Quic.Allowance.use_le` | conformance, unit |
 | FR9 | `theorem Net.Quic.Arrived.taken_is_duplicate` | conformance, unit |
 | FR9 | `theorem Net.Quic.behind_gaps` | conformance, unit |
@@ -498,6 +530,7 @@ end Cookies
 | FR9 | `theorem Net.Test.QuicPaths.spin_bits` | conformance, unit |
 | FR9 | `TODO quic_interop_client_cases` | conformance, unit |
 | FR9 | `TODO suite net/qifs` | conformance, unit |
+| FR9 | what two browsers do: with `xtask conformance net/examples` | conformance, unit |
 | FR10 | `Net.Test.Alerts.alerts_before_a_version` | unit, conformance |
 | FR10 | `Net.Test.Alerts.alerts_in_their_records` | unit, conformance |
 | FR10 | `Net.Test.Alerts.alerts_of_a_newer_peer` | unit, conformance |
@@ -653,6 +686,7 @@ end Cookies
 | FR13 | `theorem Net.Cookies.strict_cookies_same_site` | proof |
 | FR13 | `TODO suite wpt/cookies` | conformance |
 | FR13 | what three browsers do: with `xtask conformance net/examples` | conformance |
+| FR14 | over HTTP/3: `Net.Test.Http3.web_sockets_of_http3` | unit |
 | FR14 | its addresses: `Net.Test.WebSocket.addresses_of_rfc6455` | unit |
 | FR14 | `Net.Test.WebSocket.answers_of_rfc6455` | unit |
 | FR14 | permessage-deflate: `Net.Test.WebSocket.compressed_messages_of_rfc7692` | unit |

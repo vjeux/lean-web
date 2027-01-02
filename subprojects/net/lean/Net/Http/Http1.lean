@@ -798,7 +798,7 @@ inductive Event where
   | content (bytes : Bytes)
   /-- Its end, with all of it. -/
   | response (own : Response)
-  /-- The connection is a tunnel; the bytes behind the response are those of the server that it leads to (RFC 9110, 9.3.6). -/
+  /-- The connection is a tunnel; the bytes behind the response are those of the server that it leads to (RFC 9110, 9.3.6), and for capsules "all bytes on the connection that follow the blank line" of the response's head (RFC 9297, 3.1). [RFC 9297: 3.1/2] -/
   | tunnel (head : Head) (bytes : Bytes)
   /-- It goes on with another protocol, whose first bytes are these (RFC 9110, 7.8). -/
   | switched (head : Head) (bytes : Bytes)

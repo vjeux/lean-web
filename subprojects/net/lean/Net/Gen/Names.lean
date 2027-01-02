@@ -108,6 +108,7 @@ import Net.Gen.Examples.Shown5861
 import Net.Gen.Examples.Shown8246
 import Net.Gen.Examples.Shown9213
 import Net.Gen.Examples.Shown7541
+import Net.Gen.Examples.Shown9204
 import Net.Gen.Examples.Rfc8448
 
 /-! What the texts define, by its name (`Net.Wire.Named`). -/

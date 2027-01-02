@@ -2,14 +2,30 @@
 # (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
 2/1 reader
   HTTP Datagrams are a convention for conveying bidirectional and
+2/2 Net.Http3.Connection.onDatagram, Net.Http3.Connection.datagram
+  All HTTP Datagrams are associated with an HTTP request.
+2/3 Net.Http3.Connection.onDatagram, Net.Http3.parametersFor
+  When HTTP Datagrams are conveyed on an HTTP/3 connection, the QUIC
+2/4 Net.Http3.Settings.takesDatagrams
+  Negotiating the use of QUIC DATAGRAM frames for HTTP Datagrams is
 2/5 reader
   When running over HTTP/2, demultiplexing is provided by the HTTP/2
+2/6 Net.Http.Capsules.writeDatagram
+  HTTP Datagrams are negotiated and conveyed using the Capsule Protocol;
 2/7 reader
   When running over HTTP/1.x, requests are strictly serialized in the
 2/8 reader
   Unreliable delivery is likewise not available.
+2/9 Net.Http.Capsules.writeDatagram
+  HTTP Datagrams are negotiated and conveyed using the Capsule Protocol;
+2/10 Net.Http3.Connection.datagram
+  HTTP Datagrams MUST only be sent with an association to an HTTP request
 2/11 reader
   For example, existing HTTP methods GET and POST do not define semantics
+2/12 Net.Http3.Connection.onDatagram
+  If an HTTP Datagram is received and it is associated with a request that
+2/13 Net.Http3.Connection.onDatagram
+  If HTTP/3 is in use, the request stream MUST be aborted with
 2/14 out it says how standards are to be written
   HTTP extensions MAY override these requirements by defining a negotiation
 2.1/1 head
@@ -18,20 +34,52 @@
   HTTP/3 Datagram { Quarter Stream ID (i), HTTP Datagram Payload (..), }
 2.1/3 head
   Figure 1: HTTP/3 Datagram Format
+2.1/5 Net.Http3.Connection.onDatagram, Net.Http3.Connection.datagram
+  The largest legal QUIC stream ID value is 2^62-1, so the largest legal
+2.1/6 Net.Http3.Connection.onDatagram
+  Receipt of an HTTP/3 Datagram that includes a larger value MUST be
 2.1/7 reader
   HTTP Datagram Payload: The payload of the datagram, whose semantics are
 2.1/8 reader
   Note that this field can be empty.
+2.1/9 Net.Http3.Connection.onDatagram
+  Receipt of a QUIC DATAGRAM frame whose payload is too short to allow
+2.1/10 Net.Http3.Connection.datagram
+  HTTP/3 Datagrams MUST NOT be sent unless the corresponding stream's send
+2.1/11 Net.Http3.Connection.onDatagram
+  If a datagram is received after the corresponding stream's receive side
+2.1/12 Net.Http3.Connection.onDatagram
+  If an HTTP/3 Datagram is received and its Quarter Stream ID field maps to
+2.1/13 Net.Http3.Connection.onDatagram
+  If an HTTP/3 Datagram is received and its Quarter Stream ID field maps to
 2.1/14 reader
   Generating an error is not mandatory because the QUIC stream limit might
 2.1/15 reader
   Prioritization of HTTP/3 Datagrams is not defined in this document.
 2.1/16 out it says how standards are to be written
   Future extensions MAY define how to prioritize datagrams and MAY define
+2.1.1/1 Net.Http3.SettingId.H3_DATAGRAM, Net.Http3.Settings.takesDatagrams
+  An endpoint can indicate to its peer that it is willing to receive HTTP/3
+2.1.1/2 Net.Http3.Settings.of, Net.Http3.Settings.write
+  The value of the SETTINGS_H3_DATAGRAM setting MUST be either 0 or 1.
+2.1.1/3 Net.Http3.Settings.takesDatagrams, Net.Http3.Settings.of
+  A value of 0 indicates that the implementation is not willing to receive
+2.1.1/4 Net.Http3.Settings.of
+  If the SETTINGS_H3_DATAGRAM setting is received with a value that is
+2.1.1/5 Net.Http3.Connection.datagram
+  QUIC DATAGRAM frames MUST NOT be sent until the SETTINGS_H3_DATAGRAM
+2.1.1/6 Net.Http3.Settings.isCompatible
+  When clients use 0-RTT, they MAY store the value of the server's
 2.1.1/7 reader
   Doing so allows the client to send QUIC DATAGRAM frames in 0-RTT packets.
 2.1.1/8 out what a server does is a choice
   When servers decide to accept 0-RTT data, they MUST send a
+2.1.1/9 Net.Http3.Settings.isCompatible
+  If a client stores the value of the SETTINGS_H3_DATAGRAM setting with
+2.1.1/10 Net.Http3.Settings.of, Net.Http3.Settings.write
+  In all cases, the maximum permitted value of the SETTINGS_H3_DATAGRAM
+2.1.1/11 Net.Http3.Settings.write
+  It is RECOMMENDED that implementations that support receiving HTTP/3
 2.1.1/12 reader
   This helps to avoid "sticking out"; see Section 4.
 2.2/1 reader
@@ -54,8 +102,12 @@
   The Capsule Protocol can also be used to communicate reliable and
 3.1/1 reader
   This specification defines the "data stream" of an HTTP request as the
+3.1/2 Net.Http1.Event.tunnel
+  In HTTP/1.x, the data stream consists of all bytes on the connection that
 3.1/3 reader
   As a result, only the last HTTP request on an HTTP/1.x connection can
+3.1/4 Net.Http3.Connection.readOne, Net.Http3.Connection.sendData
+  In HTTP/2 and HTTP/3, the data stream of a given HTTP request consists of
 3.1/5 reader
   The concept of a data stream is particularly relevant for methods such as
 3.1/6 reader
@@ -92,28 +144,72 @@
   One such Capsule Type is the DATAGRAM Capsule; see Section 3.5.
 3.2/16 out what an intermediary does is outside of the browser
   In particular, intermediaries SHOULD forward Capsules with an unknown
+3.2/17 Net.Http.Capsules.Reader.next
+  Endpoints that receive a Capsule with an unknown Capsule Type MUST
 3.2/18 head
   By virtue of the definition of the data stream:
+3.2/19 Net.Http.Capsules.opens, Net.Http.Capsules.isUsed
+  * The Capsule Protocol is not in use unless the response includes a 2xx
+3.2/20 Net.Http.Capsules.isUsed
+  * When the Capsule Protocol is in use, the associated HTTP request and
 3.2/21 out it says how standards are to be written
   A future extension MAY define a new Capsule Type to carry HTTP content.
+3.2/22 Net.Http.Capsules.opens
+  The Capsule Protocol only applies to definitions of new HTTP upgrade
+3.2/23 Net.Http3.Connection.readOne
+  Therefore, once both endpoints agree to use the Capsule Protocol, the
+3.2/24 Net.Http.Capsules.isUsed
+  The Capsule Protocol MUST NOT be used with messages that contain
+3.2/25 Net.Http.Capsules.isUsed
+  Additionally, HTTP status codes 204 (No Content), 205 (Reset Content),
+3.2/26 Net.Http.Capsules.isUsed
+  A receiver that observes a violation of these requirements MUST treat the
 3.2/27 reader
   When processing Capsules, a receiver might be tempted to accumulate the
+3.2/28 Net.Http.Capsules.Reader.next
+  This approach SHOULD be avoided because it can consume flow control in
+3.3/1 Net.Http.Capsules.isUsed, Net.Http.Capsules.Reader.next, Net.Http.Capsules.Reader.canEnd
+  When a receiver encounters an error processing the Capsule Protocol, the
 3.3/2 reader
   For HTTP/3, the handling of malformed messages is described in Section
 3.3/3 reader
   For HTTP/2, the handling of malformed messages is described in Section
 3.3/4 reader
   For HTTP/1.x, the handling of incomplete messages is described in Section
+3.3/5 Net.Http.Capsules.Rules.read, Net.Http.Capsules.Reader.next
+  Each Capsule's payload MUST contain exactly the fields identified in its
+3.3/6 Net.Http.Capsules.Rules.read, Net.Http.Capsules.Reader.next
+  A Capsule payload that contains additional bytes after the identified
+3.3/7 Net.Http.Capsules.Rules.read
+  In particular, redundant length encodings MUST be verified to be
+3.3/8 Net.Http.Capsules.Reader.canEnd
+  If the receive side of a stream carrying Capsules is terminated cleanly
+3.4/1 Net.Http.Capsules.isUsed
+  The "Capsule-Protocol" header field is an Item Structured Field; see
+3.4/2 Net.Http.Capsules.isUsed
+  Its value MUST be a Boolean; any other value type MUST be handled as if
 3.4/3 reader
   This document does not define any parameters for the Capsule-Protocol
+3.4/4 Net.Http.Capsules.isUsed
+  Receivers MUST ignore unknown parameters.
+3.4/5 Net.Http.Capsules.isUsed, Net.Http.Capsules.field
+  Endpoints indicate that the Capsule Protocol is in use on a data stream
+3.4/6 Net.Http.Capsules.isUsed
+  A Capsule-Protocol header field with a false value has the same semantics
 3.4/7 out what an intermediary does is outside of the browser
   Intermediaries MAY use this header field to allow processing of HTTP
 3.4/8 reader
   Note that this is only possible for HTTP Upgrade or Extended CONNECT.
+3.4/9 Net.Http.Capsules.isUsed
+  The Capsule-Protocol header field MUST NOT be used on HTTP responses with
+3.4/10 Net.Http.Capsules.field
+  When using the Capsule Protocol, HTTP endpoints SHOULD send the
 3.4/11 out it says how standards are to be written
   Definitions of new HTTP upgrade tokens that use the Capsule Protocol MAY
 3.5/1 reader
   This document defines the DATAGRAM (0x00) Capsule Type.
+3.5/2 Net.Http.Capsules.Reader.next, Net.Http.Capsules.writeDatagram
+  This Capsule allows HTTP Datagrams to be sent on a stream using the
 3.5/3 reader
   This is particularly useful when HTTP is running over a transport that
 3.5/4 Net.Http.DatagramCapsule.codec
@@ -124,6 +220,10 @@
   HTTP Datagram Payload: The payload of the datagram, whose semantics are
 3.5/7 reader
   Note that this field can be empty.
+3.5/8 Net.Http.Capsules.Reader.next, Net.Http.Capsules.writeDatagram
+  HTTP Datagrams sent using the DATAGRAM Capsule have the same semantics as
+3.5/9 Net.Http.Capsules.writeDatagram
+  In particular, the restrictions on when it is allowed to send an HTTP
 3.5/10 reader
   An intermediary can re-encode HTTP Datagrams as it forwards them.
 3.5/11 out what an intermediary does is outside of the browser
@@ -144,6 +244,10 @@
   This can misrepresent the true path properties, defeating methods such as
 3.5/19 reader
   While DATAGRAM Capsules can theoretically carry a payload of length
+3.5/20 Net.Http.Capsules.Rules.mostDatagram, Net.Http.Capsules.Reader.next
+  Implementations SHOULD take those limits into account when parsing
+3.5/21 Net.Http.Capsules.Rules.mostDatagram, Net.Http.Capsules.Reader.next
+  If an incoming DATAGRAM Capsule has a length that is known to be so large
 3.5/22 reader
   Since QUIC DATAGRAM frames are required to fit within a QUIC packet,
 3.5/23 out what an intermediary does is outside of the browser

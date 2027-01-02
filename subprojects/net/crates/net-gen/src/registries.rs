@@ -350,6 +350,22 @@ pub struct Said {
     fields: Vec<(String, String, String)>,
     messages: Vec<(String, String)>,
     blocks: Vec<Block>,
+    exchanges: Vec<Piece>,
+}
+
+/// A piece of the exchange that is QPACK's example, and the encoder's dynamic table behind it.
+struct Piece {
+    section: String,
+    /// The stream on which it goes.
+    stream: String,
+    bytes: String,
+    /// The entries, each with its absolute index, how many sections wait for it, its name and its value.
+    table: Vec<(u64, u64, String, String)>,
+    /// How many entries the decoder has acknowledged of those that are there.
+    known: usize,
+    size: u64,
+    /// How the text explains it.
+    shown: Vec<String>,
 }
 
 /// A header block that is an example of HPACK.
@@ -924,6 +940,92 @@ impl Block {
     }
 }
 
+/// What stands over the columns of the first one.
+const HEADS: [&str; 2] = ["Data | Interpretation", "| Encoder's Dynamic Table"];
+
+/// The pieces of the exchange between two ends of QPACK (RFC 9204, B), each with the table behind it.
+fn exchanges(text: &mut Reading) -> Result<Vec<Piece>> {
+    let sections = text.sections().iter().map(|one| one.name.clone()).filter(|name| name.starts_with("B."));
+    let (mut found, mut heads): (Vec<Piece>, usize) = (Vec::new(), 0);
+    for section in sections.collect::<Vec<_>>() {
+        // The first section has the heads of the columns in front.
+        let first = if section == "B.1" { "Data " } else { "Stream: " };
+        let passage = text.passage(&format!("§{section}"), first, None)?;
+        let at = |line: &str| format!("§{section}: `{line}`");
+        let mut is_table = false;
+        for line in passage.lines().filter(|line| !line.trim().is_empty()) {
+            let trimmed = line.trim();
+            if let Some(expected) = HEADS.get(heads).filter(|_| section == "B.1" && found.is_empty()) {
+                ensure!(trimmed.split_whitespace().collect::<Vec<_>>().join(" ") == *expected, at(line));
+                heads += 1;
+                continue;
+            }
+            if let Some(stream) = trimmed.strip_prefix("Stream: ") {
+                ensure!(
+                    found.last().is_none_or(|own| own.size != u64::MAX),
+                    at("the table of the one before")
+                );
+                found.push(Piece {
+                    section: section.clone(),
+                    stream: stream.to_string(),
+                    bytes: String::new(),
+                    table: vec![],
+                    known: usize::MAX,
+                    size: u64::MAX,
+                    shown: vec![],
+                });
+                is_table = false;
+            }
+            let own = found.last_mut().with_context(|| at(line))?;
+            own.shown.push(line.strip_prefix("   ").unwrap_or(line).trim_end().to_string());
+            if trimmed.starts_with("Stream: ") {
+            } else if trimmed.split_whitespace().eq(["Abs", "Ref", "Name", "Value"]) {
+                is_table = true;
+            } else if !is_table {
+                let (bytes, _) = line.split_once('|').with_context(|| at(line))?;
+                let bytes: String = bytes.split_whitespace().collect();
+                ensure!(bytes.chars().all(|c| c.is_ascii_hexdigit()), at(line));
+                own.bytes += &bytes;
+            } else if trimmed == "^-- acknowledged --^" {
+                ensure!(own.known == usize::MAX, at(line));
+                own.known = own.table.len();
+            } else if let Some(size) = trimmed.strip_prefix("Size=") {
+                own.size = size.parse().with_context(|| at(line))?;
+                let sum: usize =
+                    own.table.iter().map(|(.., name, value)| name.len() + value.len() + 32).sum();
+                ensure!(sum as u64 == own.size && own.known != usize::MAX, "{}, but {sum}", at(line));
+            } else {
+                let words: Vec<&str> = trimmed.split_whitespace().collect();
+                let [absolute, references, name, value] = words[..] else { bail!(at(line)) };
+                own.table.push((absolute.parse()?, references.parse()?, name.to_string(), value.to_string()));
+            }
+        }
+        ensure!(found.last().is_some_and(|own| own.size != u64::MAX), "§{section} ends within a table");
+    }
+    Ok(found)
+}
+
+impl Piece {
+    fn lean(&self, number: usize) -> String {
+        let table: Vec<String> = self
+            .table
+            .iter()
+            .map(|(at, by, name, value)| format!("({at}, {by}, {}, {})", quoted(name), quoted(value)))
+            .collect();
+        let name = self.section.trim_start_matches("B.");
+        format!(
+            "\n/-- (RFC 9204, {})\n```\n{}\n```\n-/\ndef b{name}_{number} : Piece where\n  stream := {}\n  bytes := \"{}\"\n  table := [{}]\n  known := {}\n  size := {}\n",
+            self.section,
+            self.shown.join("\n"),
+            quoted(&self.stream),
+            self.bytes,
+            table.join(", "),
+            self.known,
+            self.size
+        )
+    }
+}
+
 /// Whether a line begins a request or a response.
 fn is_start(line: &str) -> bool {
     let has_status = |rest: &str| rest.len() > 4 && rest.as_bytes()[..3].iter().all(u8::is_ascii_digit);
@@ -978,7 +1080,14 @@ fn shown(text: &mut Reading, said: &mut Said) -> Result<()> {
 }
 
 pub fn read(name: &'static str, text: &mut Reading) -> Result<Said> {
-    let mut said = Said { text: name, definitions: vec![], fields: vec![], messages: vec![], blocks: vec![] };
+    let mut said = Said {
+        text: name,
+        definitions: vec![],
+        fields: vec![],
+        messages: vec![],
+        blocks: vec![],
+        exchanges: vec![],
+    };
     if SHOWS.contains(&name) {
         shown(text, &mut said)?;
     }
@@ -1002,6 +1111,7 @@ pub fn read(name: &'static str, text: &mut Reading) -> Result<Said> {
         "rfc9204" => {
             let about = "The static table: the fields that both sides know, from index 0 on (RFC 9204, A).";
             said.definitions.push(static_table(text, &["Index", "Name", "Value"], 0, (QPACK, about))?);
+            said.exchanges = exchanges(text)?;
         }
         "rfc7919" => said.definitions.push(finite_fields(text)?),
         "rfc5246" => said.definitions.extend(older_suites(text)?),
@@ -1049,8 +1159,22 @@ pub fn files<T: std::borrow::Borrow<Said>>(all: &[T]) -> Files {
                      structure Block where\n  fields : List (String × String)\n  bytes : String\n  table : List (Nat × String × String)\n  size : Nat\nderiving Repr\n";
             body.extend(said.blocks.iter().map(Block::lean));
         }
+        if !said.exchanges.is_empty() {
+            body += "\n/-- A piece of the exchange: its stream, its bytes, and the encoder's dynamic table behind it: each entry with its absolute index, how many sections wait for it, its name and its value, how many of them the decoder has acknowledged, and the size of all. -/\n\
+                     structure Piece where\n  stream : String\n  bytes : String\n  table : List (Nat × Nat × String × String)\n  known : Nat\n  size : Nat\nderiving Repr\n";
+            let mut number = 0;
+            let mut section = "";
+            for own in &said.exchanges {
+                number = if own.section == section { number + 1 } else { 1 };
+                section = &own.section;
+                body += &own.lean(number);
+            }
+        }
         if !body.is_empty() {
-            let about = format!("What RFC {number} shows as examples: fields, messages and header blocks.");
+            let about = match said.exchanges.len() {
+                0 => format!("What RFC {number} shows as examples: fields, messages and header blocks."),
+                _ => format!("What RFC {number} shows as an example: what goes from one end to the other."),
+            };
             files.push(module(
                 &format!("Examples/Shown{number}"),
                 &[],
@@ -1132,6 +1256,28 @@ def ErrorCode.CRYPTO_ERROR : Nat × Nat := (0x100, 0x1ff)
         let read = |head: &[&str]| rows(&mut Reading::new(text), "1", head);
         assert_eq!(read(&["Name", "Ref"]).unwrap(), [["a", "4.1"], ["b", "4.2"]]);
         assert!(read(&["Name", "Section"]).is_err() && read(&["Name"]).is_err());
+    }
+
+    /// spec 069 FR9: a piece of QPACK's example has its bytes, and the table behind it with the size of its entries.
+    #[test]
+    fn exchanges_have_the_size_of_their_tables() {
+        let text = "\n1.  Before\n\n   Words.\n\nAppendix A.  A\n\nAppendix B.  B\n\nB.1.  C\n\n   Words of it.\n\n   Data                | Interpretation\n                                | Encoder's Dynamic Table\n\n   Stream: Encoder\n   4101 6101 62        | Insert\n                       |  (a=b)\n\n                                 Abs Ref Name        Value\n                                 ^-- acknowledged --^\n                                  0   1  a           b\n                                 Size=34\n";
+        let read = |text: &str| exchanges(&mut Reading::new(text));
+        let own = read(text).unwrap();
+        assert_eq!(
+            (own.len(), &own[0].stream[..], &own[0].bytes[..], own[0].known),
+            (1, "Encoder", "4101610162", 0)
+        );
+        assert_eq!(own[0].table, [(0, 1, "a".to_string(), "b".to_string())]);
+        for (from, to) in [
+            ("Size=34", "Size=35"),
+            ("                                 Size=34\n", ""),
+            ("                                 ^-- acknowledged --^\n", ""),
+            ("4101 6101 62 ", "4101 61xx 62 "),
+            ("a           b", "a"),
+        ] {
+            assert!(read(&text.replacen(from, to, 1)).is_err(), "{to}");
+        }
     }
 
     /// spec 069 FR2, FR8: a header block of HPACK's examples has all of its parts, and these say the same: the fields, the bytes with their signs, how

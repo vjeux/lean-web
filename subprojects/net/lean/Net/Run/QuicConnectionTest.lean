@@ -12,13 +12,13 @@ namespace Net.Run.QuicConnectionTest
 open Protocol (Json)
 open Net.Quic
 
-private def text (name value : String) : String × Json := (name, .str value)
+def text (name value : String) : String × Json := (name, .str value)
 
-private def number (name : String) (value : Int) : String × Json := (name, .num value)
+def number (name : String) (value : Int) : String × Json := (name, .num value)
 
-private def bytes (name : String) (value : Bytes) : String × Json := (name, .ofHex value)
+def bytes (name : String) (value : Bytes) : String × Json := (name, .ofHex value)
 
-private def yes (name : String) : String × Json := (name, .bool true)
+def yes (name : String) : String × Json := (name, .bool true)
 
 private def numbers (name : String) (all : List Nat) : String × Json := (name, .arr (all.map ofNat))
 
@@ -73,12 +73,12 @@ private def point : Bytes := match Net.Test.TlsServer.p256 with | .ecdsa _ point
 private def key : List (String × Json) := [bytes "certificate" "one".toUTF8, text "kind" "p256", bytes "key" point]
 
 /-- What a client says when it begins. -/
-private def begins : List (String × Json) := [
+def begins : List (String × Json) := [
   text "do" "client", text "seed" "01", numbers "versions" [0x0304], numbers "suites" [0x1301], numbers "groups" [0x001d], numbers "shares" [0x001d], numbers "schemes" [0x0403], ("protocols", .arr [.str "h3"]), text "name" "a.test",
   ("keys", .arr [.obj key]), ("exports", .obj [text "label" "", number "size" 0]), parameters, bytes "destination" "first ID".toUTF8, bytes "source" "client".toUTF8, bytes "address" "there".toUTF8]
 
 /-- And what a server is. -/
-private def serves : List (String × Json) := [
+def serves : List (String × Json) := [
   text "do" "server", text "seed" "02", numbers "versions" [0x0304], numbers "suites" [0x1301], numbers "groups" [0x001d], ("protocols", .arr [.str "h3"]), ("keys", .arr [.obj (key ++ [text "secret" "07"])]),
   ("tickets", .obj [number "mostEarly" 1]), parameters, bytes "source" "serving.".toUTF8]
 
@@ -88,7 +88,7 @@ private def connected (more server : List (String × Json) := []) (own : Both :=
   { own with server := begun }.ask false (more ++ begins)
 
 /-- The last answer that has something by this name. -/
-private def last (said : List Json) (name : String) : Option Json :=
+def last (said : List Json) (name : String) : Option Json :=
   said.reverse.findSome? (·.field? name)
 
 /-- spec 069 FR9, FR21: a client and a server of QUIC by their lines: the handshake with a ticket and a token, a question on a stream with its answer, a datagram that may be lost, new keys on both sides, and the end, which both hear (RFC 9000, 7; RFC 9000, 10.2; RFC 9001, 6; RFC 9221, 5). -/

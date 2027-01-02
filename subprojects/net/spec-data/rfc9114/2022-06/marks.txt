@@ -94,34 +94,90 @@
   Locating an authoritative server for an HTTP URI is discussed in Section
 3.1/3 reader
   The "https" scheme associates authority with possession of a certificate
+3.1/4 Net.Http3.mayShare
+  Upon receiving a server certificate in the TLS handshake, the client MUST
+3.1/5 Net.Http3.mayShare
+  If the certificate cannot be verified with respect to the URI's origin
+3.1/6 Net.Http3.mayTry
+  A client MAY attempt access to a resource with an "https" URI by
+3.1/7 Net.Http3.protocolId, Net.Http3.offerFor
+  Unless some other mechanism is used to select HTTP/3, the token "h3" is
+3.1/8 Net.Http3.Try
+  Connectivity problems (e.g., blocking UDP) can result in a failure to
 3.1/9 out what a server does is a choice
   Servers MAY serve HTTP/3 on any UDP port; an alternative service
+3.1.1/1 Net.Http3.protocolId
+  An HTTP origin can advertise the availability of an equivalent HTTP/3
 3.1.1/2 reader
   For example, an origin could indicate in an HTTP response that HTTP/3 was
 3.1.1/3 reader
   Alt-Svc: h3=":50781"
+3.1.1/4 Net.Http3.Try
+  On receipt of an Alt-Svc record indicating HTTP/3 support, a client MAY
 3.1.2/1 reader
   Although HTTP is independent of the transport protocol, the "http" scheme
+3.1.2/2 Net.Http3.mayTry
+  Because HTTP/3 does not use TCP, HTTP/3 cannot be used for direct access
 3.1.2/3 reader
   However, protocol extensions such as [ALTSVC] permit the authoritative
+3.1.2/4 Net.Http3.mayTry, Net.Http3.mayShare
+  Prior to making requests for an origin whose scheme is not "https", the
 3.1.2/5 reader
   For origins whose scheme is "http", an experimental method to accomplish
 3.1.2/6 reader
   Other mechanisms might be defined for various schemes in the future.
+3.2/1 Net.Http3.Client.begin
+  HTTP/3 relies on QUIC version 1 as the underlying transport.
 3.2/2 out it says how standards are to be written
   The use of other QUIC transport versions with HTTP/3 MAY be defined by
 3.2/3 reader
   QUIC version 1 uses TLS version 1.3 or greater as its handshake protocol.
+3.2/4 Net.Http3.offerFor
+  HTTP/3 clients MUST support a mechanism to indicate the target host to
+3.2/5 Net.Http3.offerFor
+  If the server is identified by a domain name ([DNS-TERMS]), clients MUST
 3.2/6 reader
   QUIC connections are established as described in [QUIC-TRANSPORT].
+3.2/7 Net.Http3.protocolId, Net.Http3.offerFor, Net.Http3.Client.begin
+  During connection establishment, HTTP/3 support is indicated by selecting
+3.2/8 Net.Http3.protocolId, Net.Http3.offerFor
+  Support for other application-layer protocols MAY be offered in the same
 3.2/9 reader
   While connection-level options pertaining to the core QUIC protocol are
+3.2/10 Net.Http3.Connection.start, Net.Http3.Client.begin
+  After the QUIC connection is established, a SETTINGS frame MUST be sent
+3.3/1 Net.Http3.mayShare
+  HTTP/3 connections are persistent across multiple requests.
 3.3/2 reader
   For best performance, it is expected that clients will not close
+3.3/3 Net.Http3.mayShare
+  Once a connection to a server endpoint exists, this connection MAY be
+3.3/4 Net.Http3.mayShare
+  To use an existing connection for a new origin, clients MUST validate the
+3.3/5 Net.Http3.mayShare
+  This implies that clients will need to retain the server certificate and
+3.3/6 Net.Http3.mayShare
+  If the certificate is not acceptable with regard to the new origin for
+3.3/7 Net.Http3.mayShare
+  If the reason the certificate cannot be verified might apply to other
 3.3/8 reader
   For instance, if validation of a certificate fails because the
+3.3/9 Net.Http3.mayShare
+  Clients SHOULD NOT open more than one HTTP/3 connection to a given IP
+3.3/10 Net.Http3.mayShare
+  A client MAY open multiple HTTP/3 connections to the same IP address and
 3.3/11 reader
   Servers are encouraged to maintain open HTTP/3 connections for as long as
+3.3/12 Net.Http3.Connection.takeGoaway, Net.Http3.Connection.leave
+  When either endpoint chooses to close the HTTP/3 connection, the
+3.3/13 Net.Http3.mayShare
+  A server that does not wish clients to reuse HTTP/3 connections for a
+4.1/1 Net.Http3.Connection.request, Net.Http3.Client.request
+  A client sends an HTTP request on a request stream, which is a
+4.1/2 Net.Http3.Connection.request, Net.Http3.Client.request
+  A client MUST send only a single request on a given stream.
+4.1/3 Net.Http3.Connection.takeFields
+  A server sends zero or more interim HTTP responses on the same stream as
 4.1/4 reader
   See Section 15 of [HTTP] for a description of interim and final HTTP
 4.1/5 reader
@@ -130,28 +186,58 @@
   A server sends zero or more interim HTTP responses, followed by a single
 4.1/7 reader
   Push is described in more detail in Section 4.6.
+4.1/8 Net.Http3.Connection.takeFields
+  On a given stream, receipt of multiple requests or receipt of an
 4.1/9 head
   An HTTP message (request or response) consists of:
+4.1/10 Net.Http3.Connection.takeFields, Net.Http3.Connection.readOne, Net.Http3.Connection.request
+  1. the header section, including message control data, sent as a single
+4.1/11 Net.Http3.Connection.readOne, Net.Http3.Connection.sendData
+  2. optionally, the content, if present, sent as a series of DATA frames,
+4.1/12 Net.Http3.Connection.takeFields, Net.Http3.Connection.readOne, Net.Http3.Connection.sendTrailers
+  3. optionally, the trailer section, if present, sent as a single HEADERS
 4.1/13 reader
   Header and trailer sections are described in Sections 6.3 and 6.5 of
+4.1/14 Net.Http3.Reader.next, Net.Http3.Connection.readOne
+  Receipt of an invalid sequence of frames MUST be treated as a connection
+4.1/15 Net.Http3.Reader.next, Net.Http3.Connection.readOne
+  In particular, a DATA frame before any HEADERS frame, or a HEADERS or
 4.1/16 reader
   Other frame types, especially unknown frame types, might be permitted
 4.1/17 out what a server does is a choice
   A server MAY send one or more PUSH_PROMISE frames before, after, or
 4.1/18 reader
   These PUSH_PROMISE frames are not part of the response; see Section 4.6
+4.1/19 Net.Http3.Connection.readOne, Net.Http3.Connection.onPush
+  PUSH_PROMISE frames are not permitted on push streams; a pushed response
+4.1/20 Net.Http3.isInPlace, Net.Http3.Connection.readOne
+  Frames of unknown types (Section 9), including reserved frames (Section
 4.1/21 reader
   The HEADERS and PUSH_PROMISE frames might reference updates to the QPACK
 4.1/22 reader
   While these updates are not directly part of the message exchange, they
 4.1/23 reader
   See Section 4.2 for more details.
+4.1/24 Net.Http3.Connection.takeFields, Net.Http3.Connection.request
+  Transfer codings (see Section 7 of [HTTP/1.1]) are not defined for
+4.1/25 Net.Http3.Connection.takeFields, Net.Http3.Connection.readOne
+  A response MAY consist of multiple messages when and only when one or
+4.1/26 Net.Http3.Connection.takeFields, Net.Http3.Connection.readOne
+  Interim responses do not contain content or trailer sections.
+4.1/27 Net.Http3.Connection.ended
+  An HTTP request/response exchange fully consumes a client-initiated
+4.1/28 Net.Http3.Connection.request, Net.Http3.Connection.sendData, Net.Http3.Connection.sendTrailers
+  After sending a request, a client MUST close the stream for sending.
+4.1/29 Net.Http3.Connection.sendData
+  Unless using the CONNECT method (see Section 4.4), clients MUST NOT make
 4.1/30 out what a server does is a choice
   After sending a final response, the server MUST close the stream for
 4.1/31 reader
   At this point, the QUIC stream is fully closed.
 4.1/32 reader
   When a stream is closed, this indicates the end of the final HTTP
+4.1/33 Net.Http3.Reader, Net.Http3.Connection.readOne
+  Because some messages are large or unbounded, endpoints SHOULD begin
 4.1/34 out what a server does is a choice
   If a client-initiated stream terminates without enough of the HTTP
 4.1/35 out what a server does is a choice
@@ -160,30 +246,74 @@
   When the server does not need to receive the remainder of the request, it
 4.1/37 out what a server does is a choice
   The error code H3_NO_ERROR SHOULD be used when requesting that the client
+4.1/38 Net.Http3.Event.stopped, Net.Http3.Connection.resetBy, Net.Http3.Connection.stoppedBy
+  Clients MUST NOT discard complete responses as a result of having their
+4.1/39 Net.Http3.Connection.sendData
+  If the server sends a partial or complete response but does not abort
+4.1.1/1 Net.Http3.Connection.resetBy, Net.Http3.Connection.cancel
+  Once a request stream has been opened, the request MAY be cancelled by
 4.1.1/2 reader
   Clients cancel requests if the response is no longer of interest; servers
 4.1.1/3 out what a server does is a choice
   When possible, it is RECOMMENDED that servers send an HTTP response with
+4.1.1/4 Net.Http3.Connection.endStream, Net.Http3.Connection.cancel
+  Implementations SHOULD cancel requests by abruptly terminating any
+4.1.1/5 Net.Http3.Connection.endStream, Net.Http3.Connection.cancel
+  To do so, an implementation resets the sending parts of streams and
 4.1.1/6 reader
   When the server cancels a request without performing any application
 4.1.1/7 out what a server does is a choice
   The server SHOULD abort its response stream with the error code
 4.1.1/8 reader
   In this context, "processed" means that some data from the stream was
+4.1.1/9 Net.Http3.Event.reset, Net.Http3.Connection.takeGoaway, Net.Http3.Connection.resetBy, Net.Http3.Client.hear
+  The client can treat requests rejected by the server as though they had
 4.1.1/10 out what a server does is a choice
   Servers MUST NOT use the H3_REQUEST_REJECTED error code for requests that
 4.1.1/11 out what a server does is a choice
   When a server abandons a response after partial processing, it SHOULD
+4.1.1/12 Net.Http3.Connection.cancel
+  Client SHOULD use the error code H3_REQUEST_CANCELLED to cancel requests.
 4.1.1/13 out what a server does is a choice
   Upon receipt of this error code, a server MAY abruptly terminate the
+4.1.1/14 Net.Http3.Connection.endStream, Net.Http3.Connection.stoppedBy, Net.Http3.Connection.cancel
+  Clients MUST NOT use the H3_REQUEST_REJECTED error code, except when a
+4.1.1/15 Net.Http3.Event.stopped, Net.Http3.Connection.resetBy, Net.Http3.Connection.stoppedBy
+  If a stream is cancelled after receiving a complete response, the client
+4.1.1/16 Net.Http3.Connection.endStream, Net.Http3.Connection.resetBy
+  However, if a stream is cancelled after receiving a partial response, the
+4.1.1/17 Net.Http3.Event.reset, Net.Http3.Connection.resetBy
+  Only idempotent actions such as GET, PUT, or DELETE can be safely
 4.1.1/18 reader
   See Section 9.2.2 of [HTTP] for more details.
 4.1.2/1 head
   A malformed request or response is one that is an otherwise valid
+4.1.2/2 Net.Http3.Connection.takeFields
+  * the presence of prohibited fields or pseudo-header fields,
+4.1.2/3 Net.Http3.Connection.takeFields
+  * the absence of mandatory pseudo-header fields,
+4.1.2/4 Net.Http3.Connection.takeFields
+  * invalid values for pseudo-header fields,
+4.1.2/5 Net.Http3.Connection.takeFields
+  * pseudo-header fields after fields,
+4.1.2/6 Net.Http3.Connection.takeFields
+  * an invalid sequence of HTTP messages,
+4.1.2/7 Net.Http3.Connection.takeFields
+  * the inclusion of uppercase field names, or
+4.1.2/8 Net.Http3.Connection.takeFields
+  * the inclusion of invalid characters in field names or values.
+4.1.2/9 Net.Http3.Connection.ended
+  A request or response that is defined as having content when it contains
+4.1.2/10 Net.Http3.Connection.ended
+  A response that is defined as never having content, even when a
 4.1.2/11 out what an intermediary does is outside of the browser
   Intermediaries that process HTTP requests or responses (i.e., any
+4.1.2/12 Net.Http3.Connection.endStream, Net.Http3.Connection.takeFields
+  Malformed requests or responses that are detected MUST be treated as a
 4.1.2/13 out what a server does is a choice
   For malformed requests, a server MAY send an HTTP response indicating the
+4.1.2/14 Net.Http3.Connection.endStream, Net.Http3.Connection.takeFields
+  Clients MUST NOT accept a malformed response.
 4.1.2/15 reader
   Note that these requirements are intended to protect against several
 4.2/1 reader
@@ -196,38 +326,118 @@
   Field names are strings containing a subset of ASCII characters.
 4.2/5 reader
   Properties of HTTP field names and values are discussed in more detail in
+4.2/6 Net.Http3.Connection.request
+  Characters in field names MUST be converted to lowercase prior to their
+4.2/7 Net.Http3.Connection.takeFields
+  A request or response containing uppercase characters in field names MUST
 4.2/8 reader
   HTTP/3 does not use the Connection header field to indicate
+4.2/9 Net.Http3.Connection.takeFields, Net.Http3.Connection.request
+  An endpoint MUST NOT generate an HTTP/3 field section containing
+4.2/10 Net.Http3.Connection.readable, Net.Http3.Connection.takeFields, Net.Http3.Connection.request
+  The only exception to this is the TE header field, which MAY be present
 4.2/11 out what an intermediary does is outside of the browser
   An intermediary transforming an HTTP/1.x message to HTTP/3 MUST remove
 4.2.1/1 reader
   [QPACK] describes a variation of HPACK that gives an encoder some control
 4.2.1/2 reader
   This allows an encoder to balance compression efficiency with latency.
+4.2.1/3 Net.Http3.Connection.decode, Net.Http3.Connection.request
+  HTTP/3 uses QPACK to compress header and trailer sections, including the
+4.2.1/4 Net.Http3.Connection.request
+  To allow for better compression efficiency, the Cookie header field
+4.2.1/5 Net.Http3.Connection.request
+  If a decompressed field section contains multiple cookie field lines,
+4.2.2/1 Net.Http3.Connection.takeFields
+  An HTTP/3 implementation MAY impose a limit on the maximum size of the
 4.2.2/2 reader
   A server that receives a larger header section than it is willing to
+4.2.2/3 Net.Http3.Connection.takeFields
+  A client can discard responses that it cannot process.
+4.2.2/4 Net.Http3.Connection.listSize, Net.Http3.Connection.isTooLarge
+  The size of a field list is calculated based on the uncompressed size of
+4.2.2/5 Net.Http3.Settings.maxFieldSection, Net.Http3.Connection.isTooLarge
+  If an implementation wishes to advise its peer of this limit, it can be
+4.2.2/6 Net.Http3.Connection.isTooLarge
+  An implementation that has received this parameter SHOULD NOT send an
 4.2.2/7 reader
   However, an HTTP message can traverse one or more intermediaries before
 4.2.2/8 reader
   Because this limit is applied separately by each implementation that
+4.3/1 Net.Http3.Connection.takeFields
+  Like HTTP/2, HTTP/3 employs a series of pseudo-header fields, where the
 4.3/2 reader
   These pseudo-header fields convey message control data; see Section 6.2
+4.3/3 Net.Http3.Connection.takeFields
+  Pseudo-header fields are not HTTP fields.
+4.3/4 Net.Http3.Connection.request
+  Endpoints MUST NOT generate pseudo-header fields other than those defined
 4.3/5 reader
   However, an extension could negotiate a modification of this restriction;
+4.3/6 Net.Http3.Connection.takeFields
+  Pseudo-header fields are only valid in the context in which they are
+4.3/7 Net.Http3.Connection.takeFields
+  Pseudo-header fields defined for requests MUST NOT appear in responses;
+4.3/8 Net.Http3.Connection.takeFields, Net.Http3.Connection.sendTrailers
+  Pseudo-header fields MUST NOT appear in trailer sections.
+4.3/9 Net.Http3.Connection.takeFields
+  Endpoints MUST treat a request or response that contains undefined or
+4.3/10 Net.Http3.Connection.takeFields, Net.Http3.Connection.request
+  All pseudo-header fields MUST appear in the header section before regular
+4.3/11 Net.Http3.Connection.takeFields
+  Any request or response that contains a pseudo-header field that appears
 4.3.1/1 head
   The following pseudo-header fields are defined for requests:
+4.3.1/2 Net.Http3.Connection.request
+  ":method": Contains the HTTP method (Section 9 of [HTTP])
+4.3.1/3 Net.Http3.Connection.request
+  ":scheme": Contains the scheme portion of the target URI (Section 3.1 of
+4.3.1/4 Net.Http3.Connection.request
+  The :scheme pseudo-header is not restricted to URIs with scheme "http"
 4.3.1/5 reader
   A proxy or gateway can translate requests for non-HTTP schemes, enabling
 4.3.1/6 reader
   See Section 3.1.2 for guidance on using a scheme other than "https".
+4.3.1/7 Net.Http3.Connection.request
+  ":authority": Contains the authority portion of the target URI (Section
+4.3.1/8 Net.Http3.Connection.request
+  The authority MUST NOT include the deprecated userinfo subcomponent for
 4.3.1/9 out what an intermediary does is outside of the browser
   To ensure that the HTTP/1.1 request line can be reproduced accurately,
+4.3.1/10 Net.Http3.Connection.request
+  Clients that generate HTTP/3 requests directly SHOULD use the :authority
 4.3.1/11 out what an intermediary does is outside of the browser
   An intermediary that converts an HTTP/3 request to HTTP/1.1 MUST create a
+4.3.1/12 Net.Http3.Connection.request
+  ":path": Contains the path and query parts of the target URI (the
+4.3.1/13 Net.Http3.Connection.request
+  This pseudo-header field MUST NOT be empty for "http" or "https" URIs;
+4.3.1/14 Net.Http3.Connection.request
+  An OPTIONS request that does not include a path component includes the
+4.3.1/15 Net.Http3.Connection.request
+  All HTTP/3 requests MUST include exactly one value for the :method,
+4.3.1/16 Net.Http3.Connection.request
+  If the :scheme pseudo-header field identifies a scheme that has a
+4.3.1/17 Net.Http3.Connection.request
+  If these fields are present, they MUST NOT be empty.
+4.3.1/18 Net.Http3.Connection.request
+  If both fields are present, they MUST contain the same value.
+4.3.1/19 Net.Http3.Connection.request
+  If the scheme does not have a mandatory authority component and none is
+4.3.1/20 Net.Http3.Connection.request
+  An HTTP request that omits mandatory pseudo-header fields or contains
 4.3.1/21 reader
   HTTP/3 does not define a way to carry the version identifier that is
+4.3.1/22 Net.Http3.Connection.request
+  HTTP/3 requests implicitly have a protocol version of "3.0".
+4.3.2/1 Net.Http3.Connection.takeFields
+  For responses, a single ":status" pseudo-header field is defined that
+4.3.2/2 Net.Http3.Connection.takeFields
+  This pseudo- header field MUST be included in all responses; otherwise,
 4.3.2/3 reader
   HTTP/3 does not define a way to carry the version or reason phrase that
+4.3.2/4 Net.Http3.Connection.takeFields
+  HTTP/3 responses implicitly have a protocol version of "3.0".
 4.4/1 reader
   The CONNECT method requests that the recipient establish a tunnel to the
 4.4/2 reader
@@ -236,16 +446,44 @@
   In HTTP/1.x, CONNECT is used to convert an entire HTTP connection into a
 4.4/4 reader
   In HTTP/2 and HTTP/3, the CONNECT method is used to establish a tunnel
+4.4/5 Net.Http3.Connection.request
+  A CONNECT request MUST be constructed as follows:
+4.4/6 Net.Http3.Connection.request
+  * The :method pseudo-header field is set to "CONNECT"
+4.4/7 Net.Http3.Connection.request
+  * The :scheme and :path pseudo-header fields are omitted
+4.4/8 Net.Http3.Connection.request
+  * The :authority pseudo-header field contains the host and port to
+4.4/9 Net.Http3.Connection.readOne, Net.Http3.Connection.request, Net.Http3.Connection.sendData
+  The request stream remains open at the end of the request to carry the
+4.4/10 Net.Http3.Connection.request
+  A CONNECT request that does not conform to these restrictions is
 4.4/11 out what an intermediary does is outside of the browser
   A proxy that supports CONNECT establishes a TCP connection ([RFC0793]) to
 4.4/12 out what an intermediary does is outside of the browser
   Once this connection is successfully established, the proxy sends a
+4.4/13 Net.Http3.Connection.readOne, Net.Http3.Connection.sendData
+  All DATA frames on the stream correspond to data sent or received on the
+4.4/14 Net.Http3.Connection.sendData
+  The payload of any DATA frame sent by the client is transmitted by the
 4.4/15 reader
   Note that the size and number of TCP segments is not guaranteed to map
+4.4/16 Net.Http3.Connection.readOne, Net.Http3.Connection.sendData
+  Once the CONNECT method has completed, only DATA frames are permitted to
 4.4/17 out it says how standards are to be written
   Extension frames MAY be used if specifically permitted by the definition
+4.4/18 Net.Http3.Connection.readOne
+  Receipt of any other known frame type MUST be treated as a connection
 4.4/19 out what an intermediary does is outside of the browser
   The TCP connection can be closed by either peer.
+4.4/20 Net.Http3.Connection.sendData, Net.Http3.Connection.breakTunnel
+  When the client ends the request stream (that is, the receive stream at
+4.4/21 Net.Http3.Connection.ended
+  When the proxy receives a packet with the FIN bit set, it will close the
+4.4/22 Net.Http3.Connection.sendData
+  TCP connections that remain half closed in a single direction are not
+4.4/23 Net.Http3.Connection.breakTunnel
+  A TCP connection error is signaled by abruptly terminating the stream.
 4.4/24 out what an intermediary does is outside of the browser
   A proxy treats any error in the TCP connection, which includes receiving
 4.4/25 out what an intermediary does is outside of the browser
@@ -258,6 +496,8 @@
   In all these cases, if the underlying TCP implementation permits it, the
 4.4/29 out what an intermediary does is outside of the browser
   Since CONNECT creates a tunnel to an arbitrary server, proxies that
+4.5/1 Net.Http3.Connection.takeFields
+  HTTP/3 does not support the HTTP Upgrade mechanism (Section 7.8 of
 4.6/1 reader
   Server push is an interaction mode that permits a server to push a
 4.6/2 reader
@@ -268,22 +508,32 @@
   Each server push is assigned a unique push ID by the server.
 4.6/5 reader
   The push ID is used to refer to the push in various contexts throughout
+4.6/6 Net.Http3.Choices.mostPushes, Net.Http3.Connection.allowPushes
+  The push ID space begins at zero and ends at a maximum value set by the
 4.6/7 out what a server does is a choice
   In particular, a server is not able to push until after the client sends
 4.6/8 reader
   A client sends MAX_PUSH_ID frames to control the number of pushes that a
 4.6/9 out what a server does is a choice
   A server SHOULD use push IDs sequentially, beginning from zero.
+4.6/10 Net.Http3.Connection.onPush
+  A client MUST treat receipt of a push stream as a connection error of
 4.6/11 reader
   The push ID is used in one or more PUSH_PROMISE frames that carry the
 4.6/12 reader
   These frames are sent on the request stream that generated the push.
 4.6/13 reader
   This allows the server push to be associated with a client request.
+4.6/14 Net.Http3.Push, Net.Http3.Connection.takePromise
+  When the same push ID is promised on multiple request streams, the
 4.6/15 reader
   The push ID is then included with the push stream that ultimately
+4.6/16 Net.Http3.Push, Net.Http3.Connection.onPush
+  The push stream identifies the push ID of the promise that it fulfills,
 4.6/17 reader
   Finally, the push ID can be used in CANCEL_PUSH frames; see Section
+4.6/18 Net.Http3.Connection.takePromise, Net.Http3.Connection.cancel
+  Clients use this frame to indicate they do not wish to receive a promised
 4.6/19 reader
   Servers use this frame to indicate they will not be fulfilling a previous
 4.6/20 reader
@@ -298,26 +548,62 @@
   * does not include request content or a trailer section
 4.6/25 out what a server does is a choice
   The server MUST include a value in the :authority pseudo-header field for
+4.6/26 Net.Http3.Connection.takePromise
+  If the client has not yet validated the connection for the origin
+4.6/27 Net.Http3.Connection.takePromise
+  If this verification fails, the client MUST NOT consider the server
+4.6/28 Net.Http3.Connection.takePromise
+  Clients SHOULD send a CANCEL_PUSH frame upon receipt of a PUSH_PROMISE
+4.6/29 Net.Http3.Connection.takePromise
+  Any corresponding responses MUST NOT be used or cached.
 4.6/30 reader
   Each pushed response is associated with one or more client requests.
+4.6/31 Net.Http3.Push, Net.Http3.Connection.takePromise
+  The push is associated with the request stream on which the PUSH_PROMISE
+4.6/32 Net.Http3.Push, Net.Http3.Connection.takePromise
+  The same server push can be associated with additional client requests
+4.6/33 Net.Http3.Push
+  These associations do not affect the operation of the protocol, but they
 4.6/34 reader
   Ordering of a PUSH_PROMISE frame in relation to certain parts of the
 4.6/35 out what a server does is a choice
   The server SHOULD send PUSH_PROMISE frames prior to sending HEADERS or
 4.6/36 reader
   This reduces the chance that a client requests a resource that will be
+4.6/37 Net.Http3.Connection.onPush
+  Due to reordering, push stream data can arrive before the corresponding
+4.6/38 Net.Http3.Connection.onPush
+  When a client receives a new push stream with an as-yet-unknown push ID,
+4.6/39 Net.Http3.Connection.onPush
+  The client can buffer the stream data in expectation of the matching
+4.6/40 Net.Http3.Connection.onPush
+  The client can use stream flow control (Section 4.1 of [QUIC-TRANSPORT])
+4.6/41 Net.Http3.Connection.dropUnpromised
+  Clients SHOULD abort reading and discard data already read from push
 4.6/42 reader
   Push stream data can also arrive after a client has cancelled a push.
+4.6/43 Net.Http3.Connection.onPush, Net.Http3.Connection.cancel
+  In this case, the client can abort reading the stream with an error code
 4.6/44 reader
   This asks the server not to transfer additional data and indicates that
 4.6/45 reader
   Pushed responses that are cacheable (see Section 3 of [HTTP-CACHING]) can
+4.6/46 Net.Http.lookPushed
+  Pushed responses are considered successfully validated on the origin
+4.6/47 Net.Http.canStore, Net.Http.storePushed
+  Pushed responses that are not cacheable MUST NOT be stored by any HTTP
+4.6/48 Net.Http.canStore, Net.Http.storePushed
+  They MAY be made available to the application separately.
 5/1 reader
   Once established, an HTTP/3 connection can be used for many requests and
 5/2 reader
   Connection closure can happen in any of several different ways.
 5.1/1 reader
   Each QUIC endpoint declares an idle timeout during the handshake.
+5.1/2 Net.Http3.Connection.over, Net.Http3.Client.isSpent
+  If the QUIC connection remains idle (no packets received) for longer than
+5.1/3 Net.Http3.Connection.isDone, Net.Http3.Client.request, Net.Http3.Client.isSpent
+  HTTP/3 implementations will need to open a new HTTP/3 connection for new
 5.1/4 reader
   HTTP clients are expected to request that the transport keep connections
 5.1/5 reader
@@ -328,8 +614,30 @@
   Servers SHOULD NOT actively keep connections open.
 5.2/1 reader
   Even when a connection is not idle, either endpoint can decide to stop
+5.2/2 Net.Http3.Connection.takeGoaway, Net.Http3.Client.leave
+  Endpoints initiate the graceful shutdown of an HTTP/3 connection by
+5.2/3 Net.Http3.Connection.takeGoaway
+  The GOAWAY frame contains an identifier that indicates to the receiver
+5.2/4 Net.Http3.Connection.takeGoaway, Net.Http3.Connection.leave
+  The server sends a client- initiated bidirectional stream ID; the client
+5.2/5 Net.Http3.Connection.takeGoaway
+  Requests or pushes with the indicated identifier or greater are rejected
+5.2/6 Net.Http3.Connection.takeGoaway, Net.Http3.Connection.leave
+  This identifier MAY be zero if no requests or pushes were processed.
+5.2/7 Net.Http3.Event.reset, Net.Http3.Connection.takeGoaway
+  The information in the GOAWAY frame enables a client and server to agree
+5.2/8 Net.Http3.Connection.takeGoaway, Net.Http3.Connection.leave
+  Upon sending a GOAWAY frame, the endpoint SHOULD explicitly cancel (see
+5.2/9 Net.Http3.Connection.takePromise, Net.Http3.Connection.onPush
+  The endpoint SHOULD continue to do so as more requests or pushes arrive.
+5.2/10 Net.Http3.Connection.canOpen, Net.Http3.Client.request
+  Endpoints MUST NOT initiate new requests or promise new pushes on the
+5.2/11 Net.Http3.Connection.takeGoaway, Net.Http3.Client.isSpent
+  Clients MAY establish a new connection to send additional requests.
 5.2/12 reader
   Some requests or pushes might already be in transit:
+5.2/13 Net.Http3.Connection.takeGoaway
+  * Upon receipt of a GOAWAY frame, if the client has already sent requests
 5.2/14 reader
   Clients can safely retry unprocessed requests on a different HTTP
 5.2/15 reader
@@ -344,6 +652,12 @@
   Servers SHOULD send a GOAWAY frame when the closing of a connection is
 5.2/20 reader
   For example, if an HTTP client sends a POST at the same time that a
+5.2/21 Net.Http3.Connection.takeGoaway, Net.Http3.Connection.leave
+  An endpoint MAY send multiple GOAWAY frames indicating different
+5.2/22 Net.Http3.Connection.takeGoaway
+  Receiving a GOAWAY containing a larger identifier than previously
+5.2/23 Net.Http3.Connection.takeGoaway
+  An endpoint that is attempting to gracefully shut down a connection can
 5.2/24 reader
   This ensures that the peer stops creating new requests or pushes.
 5.2/25 out what a server does is a choice
@@ -354,12 +668,24 @@
   A client has more flexibility in the value it chooses for the Push ID
 5.2/28 reader
   A value of 2^62-1 indicates that the server can continue fulfilling
+5.2/29 Net.Http3.Connection.leave
+  A smaller value indicates the client will reject pushes with push IDs
+5.2/30 Net.Http3.Connection.leave
+  Like the server, the client MAY send subsequent GOAWAY frames so long as
 5.2/31 reader
   Even when a GOAWAY indicates that a given request or push will not be
+5.2/32 Net.Http3.Connection.leave
+  The endpoint that initiated these requests can cancel them to clean up
+5.2/33 Net.Http3.Connection.leave, Net.Http3.Connection.isDone, Net.Http3.Client.leave
+  Once all accepted requests and pushes have been processed, the endpoint
+5.2/34 Net.Http3.Connection.leave, Net.Http3.Client.leave
+  An endpoint that completes a graceful shutdown SHOULD use the H3_NO_ERROR
 5.2/35 reader
   If a client has consumed all available bidirectional stream IDs with
 5.3/1 reader
   An HTTP/3 implementation can immediately close the QUIC connection at any
+5.3/2 Net.Http3.Connection.fail, Net.Http3.Client.act, Net.Http3.Client.leave
+  This results in sending a QUIC CONNECTION_CLOSE frame to the peer
 5.3/3 reader
   The application error code in this frame indicates to the peer why the
 5.3/4 reader
@@ -368,10 +694,14 @@
   Before closing the connection, a GOAWAY frame MAY be sent to allow the
 5.3/6 reader
   Including the GOAWAY frame in the same packet as the QUIC
+5.3/7 Net.Http3.Connection.fail
+  If there are open streams that have not been explicitly closed, they are
 5.4/1 reader
   For various reasons, the QUIC transport could indicate to the application
 5.4/2 reader
   This might be due to an explicit closure by the peer, a transport-level
+5.4/3 Net.Http3.Connection.fail, Net.Http3.Connection.ended, Net.Http3.Connection.over
+  If a connection terminates without a GOAWAY frame, clients MUST assume
 6/1 reader
   A QUIC stream provides reliable in-order delivery of bytes, but makes no
 6/2 reader
@@ -390,16 +720,28 @@
   When HTTP fields and data are sent over QUIC, the QUIC layer handles most
 6/9 reader
   HTTP does not need to do any separate multiplexing when using QUIC: data
+6.1/1 Net.Http3.Use, Net.Http3.Connection.received, Net.Http3.Connection.request, Net.Http3.Client.request
+  All client-initiated bidirectional streams are used for HTTP requests and
 6.1/2 reader
   A bidirectional stream ensures that the response can be readily
 6.1/3 reader
   These streams are referred to as request streams.
+6.1/4 Net.Http3.Connection.request, Net.Http3.Client.request
+  This means that the client's first request occurs on QUIC stream 0, with
 6.1/5 out what a server does is a choice
   In order to permit these streams to open, an HTTP/3 server SHOULD
 6.1/6 out what a server does is a choice
   So as to not unnecessarily limit parallelism, at least 100 request
+6.1/7 Net.Http3.Connection.received
+  HTTP/3 does not use server-initiated bidirectional streams, though an
+6.1/8 Net.Http3.Connection.received
+  Clients MUST treat receipt of a server-initiated bidirectional stream as
 6.2/1 reader
   Unidirectional streams, in either direction, are used for a range of
+6.2/2 Net.Http3.Use, Net.Http3.Connection.onOpening, Net.Http3.Connection.received
+  The purpose is indicated by a stream type, which is sent as a
+6.2/3 Net.Http3.Use, Net.Http3.Connection.onOpening
+  The format and structure of data that follows this integer is determined
 6.2/4 Net.Http3.UnidirectionalStreamHeader.codec
   Unidirectional Stream Header { Stream Type (i), }
 6.2/5 head
@@ -418,12 +760,54 @@
   Endpoints that excessively restrict the number of streams or the
 6.2/12 reader
   In particular, implementations should consider that remote peers may wish
+6.2/13 Net.Http3.Connection.start
+  Each endpoint needs to create at least one unidirectional stream for the
 6.2/14 reader
   QPACK requires two additional unidirectional streams, and other
+6.2/15 Net.Http3.parametersFor
+  Therefore, the transport parameters sent by both clients and servers MUST
+6.2/16 Net.Http3.parametersFor
+  These transport parameters SHOULD also provide at least 1,024 bytes of
 6.2/17 reader
   Note that an endpoint is not required to grant additional credits to
+6.2/18 Net.Http3.Connection.start
+  Endpoints SHOULD create the HTTP control stream as well as the
+6.2/19 Net.Http3.Connection.onOpening
+  If the stream header indicates a stream type that is not supported by the
+6.2/20 Net.Http3.Connection.onOpening
+  Recipients of unknown stream types MUST either abort reading of the
+6.2/21 Net.Http3.Connection.onOpening
+  If reading is aborted, the recipient SHOULD use the
+6.2/22 Net.Http3.Connection.onOpening
+  The recipient MUST NOT consider unknown stream types to be a connection
+6.2/23 Net.Http3.Connection.onOpening
+  As certain stream types can affect connection state, a recipient SHOULD
+6.2/24 Net.Http3.Connection.grease
+  Implementations MAY send stream types before knowing whether the peer
+6.2/25 Net.Http3.Connection.grease
+  However, stream types that could modify the state or semantics of
+6.2/26 Net.Http3.Connection.resetBy
+  A sender can close or reset a unidirectional stream unless otherwise
+6.2/27 Net.Http3.Connection.onOpening, Net.Http3.Connection.resetBy
+  A receiver MUST tolerate unidirectional streams being closed or reset
+6.2.1/1 Net.Http3.Use, Net.Http3.Connection.onOpening, Net.Http3.Connection.start
+  A control stream is indicated by a stream type of 0x00.
+6.2.1/2 Net.Http3.Use
+  Data on this stream consists of HTTP/3 frames, as defined in Section 7.2.
+6.2.1/3 Net.Http3.Connection.onControl, Net.Http3.Connection.onOpening, Net.Http3.Connection.start
+  Each side MUST initiate a single control stream at the beginning of the
+6.2.1/4 Net.Http3.Connection.onControl
+  If the first frame of the control stream is any other frame type, this
+6.2.1/5 Net.Http3.Connection.onOpening
+  Only one control stream per peer is permitted; receipt of a second stream
+6.2.1/6 Net.Http3.Connection.closesCritical, Net.Http3.Connection.stoppedBy
+  The sender MUST NOT close the control stream, and the receiver MUST NOT
+6.2.1/7 Net.Http3.Connection.closesCritical, Net.Http3.Connection.resetBy
+  If either control stream is closed at any point, this MUST be treated as
 6.2.1/8 reader
   Connection errors are described in Section 8.
+6.2.1/9 Net.Http3.parametersFor
+  Because the contents of the control stream are used to manage the
 6.2.1/10 reader
   A pair of unidirectional streams is used rather than a single
 6.2.1/11 reader
@@ -434,6 +818,10 @@
   Server push is an optional feature introduced in HTTP/2 that allows a
 6.2.2/2 reader
   See Section 4.6 for more details.
+6.2.2/3 Net.Http3.Use, Net.Http3.Connection.onPush, Net.Http3.Connection.onOpening
+  A push stream is indicated by a stream type of 0x01, followed by the push
+6.2.2/4 Net.Http3.Use, Net.Http3.Connection.readOne, Net.Http3.Connection.onPush
+  The remaining data on this stream consists of HTTP/3 frames, as defined
 6.2.2/5 reader
   Server push and push IDs are described in Section 4.6.
 6.2.2/6 out what a server does is a choice
@@ -442,18 +830,38 @@
   Push Stream Header { Stream Type (i) = 0x01, Push ID (i), }
 6.2.2/8 head
   Figure 2: Push Stream Header
+6.2.2/9 Net.Http3.Connection.onPush
+  A client SHOULD NOT abort reading on a push stream prior to reading the
+6.2.2/10 Net.Http3.Connection.used, Net.Http3.Connection.onPush
+  Each push ID MUST only be used once in a push stream header.
+6.2.2/11 Net.Http3.Connection.used, Net.Http3.Connection.onPush
+  If a client detects that a push stream header includes a push ID that was
+6.2.3/1 Net.Http3.reserved, Net.Http3.Connection.grease
+  Stream types of the format 0x1f * N + 0x21 for non-negative integer
 6.2.3/2 reader
   These streams have no semantics, and they can be sent when
+6.2.3/3 Net.Http3.Choices.greaseStream, Net.Http3.Connection.grease
+  They MAY also be sent on connections where no data is currently being
+6.2.3/4 Net.Http3.Connection.onOpening
+  Endpoints MUST NOT consider these streams to have any meaning upon
 6.2.3/5 reader
   The payload and length of the stream are selected in any manner the
+6.2.3/6 Net.Http3.Connection.grease
+  When sending a reserved stream type, the implementation MAY either
+6.2.3/7 Net.Http3.Connection.grease
+  When resetting the stream, either the H3_NO_ERROR error code or a
 7/1 reader
   HTTP frames are carried on QUIC streams, as described in Section 6.
+7/2 Net.Http3.Place, Net.Http3.isInPlace
+  HTTP/3 defines three stream types: control stream, request stream, and
 7/3 reader
   This section describes HTTP/3 frame formats and their permitted stream
 7/4 reader
   A comparison between HTTP/2 and HTTP/3 frames is provided in Appendix
 7/6 head
   Table 1: HTTP/3 Frames and Stream Type Overview
+7/7 Net.Http3.isInPlace
+  The SETTINGS frame can only occur as the first frame of a Control stream;
 7/8 reader
   Specific guidance is provided in the relevant section.
 7/9 reader
@@ -466,14 +874,42 @@
   Figure 3: HTTP/3 Frame Format
 7.1/4 head
   A frame includes the following fields:
+7.1/8 Net.Http3.Reader.next
+  Each frame's payload MUST contain exactly the fields identified in its
+7.1/9 Net.Http3.Reader.next
+  A frame payload that contains additional bytes after the identified
+7.1/10 Net.Http3.Reader.next
+  In particular, redundant length encodings MUST be verified to be
+7.1/11 Net.Http3.Reader.canEnd, Net.Http3.Connection.ended
+  When a stream terminates cleanly, if the last frame on the stream was
 7.1/12 reader
   Streams that terminate abruptly may be reset at any point in a frame.
+7.2.1/1 Net.Http3.Reader.next, Net.Http3.Connection.sendData
+  DATA frames (type=0x00) convey arbitrary, variable-length sequences of
+7.2.1/2 Net.Http3.Connection.readOne, Net.Http3.Connection.sendData
+  DATA frames MUST be associated with an HTTP request or response.
+7.2.1/3 Net.Http3.isInPlace
+  If a DATA frame is received on a control stream, the recipient MUST
 7.2.1/4 Net.Http3.DataFrame.codec
   DATA Frame { Type (i) = 0x00, Length (i), Data (..), }
+7.2.1/5 Net.Http3.Connection.sendData
+  Figure 4: DATA Frame
+7.2.2/1 Net.Http3.Connection.readOne, Net.Http3.Connection.request
+  The HEADERS frame (type=0x01) is used to carry an HTTP field section that
 7.2.2/2 reader
   See [QPACK] for more details.
 7.2.2/3 Net.Http3.HeadersFrame.codec
   HEADERS Frame { Type (i) = 0x01, Length (i), Encoded Field Section (..),
+7.2.2/4 Net.Http3.Connection.request
+  Figure 5: HEADERS Frame
+7.2.2/5 Net.Http3.isInPlace, Net.Http3.Connection.request
+  HEADERS frames can only be sent on request streams or push streams.
+7.2.2/6 Net.Http3.isInPlace
+  If a HEADERS frame is received on a control stream, the recipient MUST
+7.2.3/1 Net.Http3.Connection.takePromise, Net.Http3.Connection.onControl, Net.Http3.Connection.cancel
+  The CANCEL_PUSH frame (type=0x03) is used to request cancellation of a
+7.2.3/2 Net.Http3.Connection.takePromise, Net.Http3.Connection.onControl, Net.Http3.Connection.cancel
+  The CANCEL_PUSH frame identifies a server push by push ID (see Section
 7.2.3/3 reader
   When a client sends a CANCEL_PUSH frame, it is indicating that it does
 7.2.3/4 out what a server does is a choice
@@ -494,18 +930,44 @@
   If a stream has already been opened, the server can abort sending on the
 7.2.3/12 reader
   Sending a CANCEL_PUSH frame has no direct effect on the state of existing
+7.2.3/13 Net.Http3.Connection.takePromise, Net.Http3.Connection.cancel
+  A client SHOULD NOT send a CANCEL_PUSH frame when it has already received
 7.2.3/14 reader
   A push stream could arrive after a client has sent a CANCEL_PUSH frame,
+7.2.3/15 Net.Http3.Connection.onPush, Net.Http3.Connection.cancel
+  The client SHOULD abort reading the stream with an error code of
+7.2.3/16 Net.Http3.isInPlace, Net.Http3.Connection.cancel
+  A CANCEL_PUSH frame is sent on the control stream.
+7.2.3/17 Net.Http3.isInPlace
+  Receiving a CANCEL_PUSH frame on a stream other than the control stream
 7.2.3/18 Net.Http3.CancelPushFrame.codec
   CANCEL_PUSH Frame { Type (i) = 0x03, Length (i), Push ID (i), }
+7.2.3/19 Net.Http3.Connection.takePromise
+  Figure 6: CANCEL_PUSH Frame
+7.2.3/20 Net.Http3.Connection.takePromise, Net.Http3.Connection.onControl
+  The CANCEL_PUSH frame carries a push ID encoded as a variable-length
 7.2.3/21 reader
   The Push ID field identifies the server push that is being cancelled; see
+7.2.3/22 Net.Http3.Connection.onControl
+  If a CANCEL_PUSH frame is received that references a push ID greater than
+7.2.3/23 Net.Http3.Connection.onControl
+  If the client receives a CANCEL_PUSH frame, that frame might identify a
 7.2.3/24 out what a server does is a choice
   If a server receives a CANCEL_PUSH frame for a push ID that has not yet
 7.2.4/1 reader
   The SETTINGS frame (type=0x04) conveys configuration parameters that
 7.2.4/2 reader
   Individually, a SETTINGS parameter can also be referred to as a
+7.2.4/3 Net.Http3.Settings, Net.Http3.Connection.takeSettings
+  SETTINGS frames always apply to an entire HTTP/3 connection, never a
+7.2.4/4 Net.Http3.Connection.onControl, Net.Http3.Connection.start
+  A SETTINGS frame MUST be sent as the first frame of each control stream
+7.2.4/5 Net.Http3.Connection.onControl
+  If an endpoint receives a second SETTINGS frame on the control stream,
+7.2.4/6 Net.Http3.isInPlace
+  SETTINGS frames MUST NOT be sent on any stream other than the control
+7.2.4/7 Net.Http3.isInPlace
+  If an endpoint receives a SETTINGS frame on a different stream, the
 7.2.4/8 reader
   SETTINGS parameters are not negotiated; they describe characteristics of
 7.2.4/9 reader
@@ -518,28 +980,70 @@
   Different values for the same parameter can be advertised by each peer.
 7.2.4/13 reader
   For example, a client might be willing to consume a very large response
+7.2.4/14 Net.Http3.Settings.of, Net.Http3.Settings.write
+  The same setting identifier MUST NOT occur more than once in the SETTINGS
+7.2.4/15 Net.Http3.Settings.of
+  A receiver MAY treat the presence of duplicate setting identifiers as a
+7.2.4/16 Net.Http3.Settings.of, Net.Http3.Settings.write
+  The payload of a SETTINGS frame consists of zero or more parameters.
+7.2.4/17 Net.Http3.Settings.of, Net.Http3.Settings.write
+  Each parameter consists of a setting identifier and a value, both encoded
 7.2.4/18 Net.Http3.Setting.codec
   Setting { Identifier (i), Value (i), }
 7.2.4/19 Net.Http3.SettingsFrame.codec
   SETTINGS Frame { Type (i) = 0x04, Length (i), Setting (..) ..., }
+7.2.4/20 Net.Http3.Connection.start
+  Figure 7: SETTINGS Frame
+7.2.4/21 Net.Http3.Settings.of
+  An implementation MUST ignore any parameter with an identifier it does
 7.2.4.1/1 head
   The following settings are defined in HTTP/3:
 7.2.4.1/3 reader
   See Section 4.2.2 for usage.
+7.2.4.1/4 Net.Http3.Settings.of, Net.Http3.reserved
+  Setting identifiers of the format 0x1f * N + 0x21 for non-negative
 7.2.4.1/5 reader
   Such settings have no defined meaning.
+7.2.4.1/6 Net.Http3.Settings.write, Net.Http3.Choices.grease
+  Endpoints SHOULD include at least one such setting in their SETTINGS
+7.2.4.1/7 Net.Http3.Settings.of
+  Endpoints MUST NOT consider such settings to have any meaning upon
 7.2.4.1/8 reader
   Because the setting has no defined meaning, the value of the setting can
 7.2.4.1/9 reader
   Setting identifiers that were defined in [HTTP/2] where there is no
+7.2.4.1/10 Net.Http3.Settings.of
+  These reserved settings MUST NOT be sent, and their receipt MUST be
 7.2.4.1/11 reader
   Additional settings can be defined by extensions to HTTP/3; see Section 9
+7.2.4.2/1 Net.Http3.Connection.peer, Net.Http3.Connection.canOpen, Net.Http3.Connection.request
+  An HTTP implementation MUST NOT send frames or requests that would be
+7.2.4.2/2 Net.Http3.Settings, Net.Http3.Connection.theirs, Net.Http3.Connection.peer, Net.Http3.Connection.start
+  All settings begin at an initial value.
+7.2.4.2/3 Net.Http3.Connection.theirs, Net.Http3.Connection.peer, Net.Http3.Connection.start
+  Each endpoint SHOULD use these initial values to send messages before the
+7.2.4.2/4 Net.Http3.Settings, Net.Http3.Connection.peer, Net.Http3.Connection.takeSettings
+  When the SETTINGS frame arrives, any settings are changed to their new
 7.2.4.2/5 reader
   This removes the need to wait for the SETTINGS frame before sending
+7.2.4.2/6 Net.Http3.Connection.start, Net.Http3.Client.begin
+  Endpoints MUST NOT require any data to be received from the peer prior to
 7.2.4.2/7 out what a server does is a choice
   For servers, the initial value of each client setting is the default
+7.2.4.2/8 Net.Http3.Settings, Net.Http3.Connection.theirs, Net.Http3.Connection.peer, Net.Http3.Connection.start, Net.Http3.Client.hear
+  For clients using a 1-RTT QUIC connection, the initial value of each
 7.2.4.2/9 reader
   1-RTT keys will always become available prior to the packet containing
+7.2.4.2/10 Net.Http3.Connection.start, Net.Http3.Connection.request, Net.Http3.Client.begin
+  Clients SHOULD NOT wait indefinitely for SETTINGS to arrive before
+7.2.4.2/11 Net.Http3.Settings.isCompatible, Net.Http3.Connection.theirs, Net.Http3.Connection.peer, Net.Http3.Connection.start, Net.Http3.Client.hear, Net.Http3.Client.begin
+  When a 0-RTT QUIC connection is being used, the initial value of each
+7.2.4.2/12 Net.Http3.Connection.start, Net.Http3.Client.begin
+  Clients SHOULD store the settings the server provided in the HTTP/3
+7.2.4.2/13 Net.Http3.Settings.isCompatible, Net.Http3.Connection.theirs, Net.Http3.Connection.peer, Net.Http3.Connection.takeSettings, Net.Http3.Connection.start
+  A client MUST comply with stored settings -- or default values if no
+7.2.4.2/14 Net.Http3.Settings.isCompatible, Net.Http3.Connection.peer, Net.Http3.Connection.takeSettings
+  Once a server has provided new settings, clients MUST comply with those
 7.2.4.2/15 out what a server does is a choice
   A server can remember the settings that it advertised or store an
 7.2.4.2/16 out what a server does is a choice
@@ -554,6 +1058,12 @@
   If 0-RTT data is accepted by the server, its SETTINGS frame MUST NOT
 7.2.4.2/21 out what a server does is a choice
   The server MUST include all settings that differ from their default
+7.2.4.2/22 Net.Http3.Settings.isCompatible, Net.Http3.Connection.takeSettings
+  If a server accepts 0-RTT but then sends settings that are not compatible
+7.2.4.2/23 Net.Http3.Settings.isCompatible, Net.Http3.Connection.takeSettings
+  If a server accepts 0-RTT but then sends a SETTINGS frame that omits a
+7.2.5/1 Net.Http3.Connection.readOne
+  The PUSH_PROMISE frame (type=0x05) is used to carry a promised request
 7.2.5/2 Net.Http3.PushPromiseFrame.codec
   PUSH_PROMISE Frame { Type (i) = 0x05, Length (i), Push ID (i), Encoded
 7.2.5/4 head
@@ -564,18 +1074,36 @@
   See [QPACK] for more details.
 7.2.5/9 out what a server does is a choice
   A server MUST NOT use a push ID that is larger than the client has
+7.2.5/10 Net.Http3.Connection.takePromise, Net.Http3.Connection.readOne
+  A client MUST treat receipt of a PUSH_PROMISE frame that contains a
 7.2.5/11 out what a server does is a choice
   A server MAY use the same push ID in multiple PUSH_PROMISE frames.
+7.2.5/12 Net.Http3.Push, Net.Http3.Connection.takePromise
+  If so, the decompressed request header sets MUST contain the same fields
+7.2.5/13 Net.Http3.Connection.takePromise
+  Clients SHOULD compare the request header sections for resources promised
+7.2.5/14 Net.Http3.Connection.takePromise
+  If a client receives a push ID that has already been promised and detects
+7.2.5/15 Net.Http3.Connection.takePromise
+  If the decompressed field sections match exactly, the client SHOULD
 7.2.5/16 reader
   Allowing duplicate references to the same push ID is primarily to reduce
 7.2.5/17 out what a server does is a choice
   A server SHOULD avoid reusing a push ID over a long period.
 7.2.5/18 reader
   Clients are likely to consume server push responses and not retain them
+7.2.5/19 Net.Http3.Connection.takePromise, Net.Http3.Connection.cancel
+  Clients that see a PUSH_PROMISE frame that uses a push ID that they have
+7.2.5/20 Net.Http3.isInPlace, Net.Http3.Connection.readOne
+  If a PUSH_PROMISE frame is received on the control stream, the client
+7.2.5/21 Net.Http3.write
+  A client MUST NOT send a PUSH_PROMISE frame.
 7.2.5/22 out what a server does is a choice
   A server MUST treat the receipt of a PUSH_PROMISE frame as a connection
 7.2.5/23 reader
   See Section 4.6 for a description of the overall server push mechanism.
+7.2.6/1 Net.Http3.Connection.takeGoaway, Net.Http3.Connection.leave
+  The GOAWAY frame (type=0x07) is used to initiate graceful shutdown of an
 7.2.6/2 reader
   GOAWAY allows an endpoint to stop accepting new requests or pushes while
 7.2.6/3 reader
@@ -584,20 +1112,62 @@
   GOAWAY by itself does not close a connection.
 7.2.6/5 Net.Http3.GoawayFrame.codec
   GOAWAY Frame { Type (i) = 0x07, Length (i), Stream ID/Push ID (i), }
+7.2.6/6 Net.Http3.Connection.takeGoaway, Net.Http3.Connection.leave
+  Figure 9: GOAWAY Frame
+7.2.6/7 Net.Http3.isInPlace, Net.Http3.Connection.leave
+  The GOAWAY frame is always sent on the control stream.
+7.2.6/8 Net.Http3.Connection.takeGoaway
+  In the server-to-client direction, it carries a QUIC stream ID for a
+7.2.6/9 Net.Http3.Connection.takeGoaway
+  A client MUST treat receipt of a GOAWAY frame containing a stream ID of
+7.2.6/10 Net.Http3.Connection.leave
+  In the client-to-server direction, the GOAWAY frame carries a push ID
+7.2.6/11 Net.Http3.Connection.takeGoaway
+  The GOAWAY frame applies to the entire connection, not a specific stream.
+7.2.6/12 Net.Http3.isInPlace
+  A client MUST treat a GOAWAY frame on a stream other than the control
 7.2.6/13 reader
   See Section 5.2 for more information on the use of the GOAWAY frame.
+7.2.7/1 Net.Http3.Connection.start, Net.Http3.Connection.allowPushes
+  The MAX_PUSH_ID frame (type=0x0d) is used by clients to control the
+7.2.7/2 Net.Http3.Choices.mostPushes, Net.Http3.Connection.allowPushes
+  This sets the maximum value for a push ID that the server can use in
+7.2.7/3 Net.Http3.Connection.start, Net.Http3.Connection.allowPushes
+  Consequently, this also limits the number of push streams that the server
+7.2.7/4 Net.Http3.isInPlace, Net.Http3.Connection.allowPushes
+  The MAX_PUSH_ID frame is always sent on the control stream.
+7.2.7/5 Net.Http3.isInPlace
+  Receipt of a MAX_PUSH_ID frame on any other stream MUST be treated as a
 7.2.7/6 out what a server does is a choice
   A server MUST NOT send a MAX_PUSH_ID frame.
+7.2.7/7 Net.Http3.isInPlace
+  A client MUST treat the receipt of a MAX_PUSH_ID frame as a connection
+7.2.7/8 Net.Http3.Choices.mostPushes, Net.Http3.Connection.start
+  The maximum push ID is unset when an HTTP/3 connection is created,
 7.2.7/9 reader
   A client that wishes to manage the number of promised server pushes can
 7.2.7/10 Net.Http3.MaxPushIdFrame.codec
   MAX_PUSH_ID Frame { Type (i) = 0x0d, Length (i), Push ID (i), }
+7.2.7/11 Net.Http3.Connection.start
+  Figure 10: MAX_PUSH_ID Frame
+7.2.7/12 Net.Http3.Connection.start
+  The MAX_PUSH_ID frame carries a single variable-length integer that
+7.2.7/13 Net.Http3.Connection.allowPushes
+  A MAX_PUSH_ID frame cannot reduce the maximum push ID; receipt of a
+7.2.8/1 Net.Http3.reserved
+  Frame types of the format 0x1f * N + 0x21 for non-negative integer values
+7.2.8/2 Net.Http3.isInPlace
+  These frames have no semantics, and they MAY be sent on any stream where
 7.2.8/3 reader
   This enables their use for application-layer padding.
+7.2.8/4 Net.Http3.isInPlace, Net.Http3.Reader.next
+  Endpoints MUST NOT consider these frames to have any meaning upon
 7.2.8/5 reader
   The payload and length of the frames are selected in any manner the
 7.2.8/6 reader
   Frame types that were used in HTTP/2 where there is no corresponding
+7.2.8/7 Net.Http3.isInPlace, Net.Http3.Reader.next
+  These frame types MUST NOT be sent, and their receipt MUST be treated as
 8/1 reader
   When a stream cannot be completed successfully, QUIC allows the
 8/2 reader
@@ -620,18 +1190,28 @@
   Although the reasons for closing streams and connections are called
 8/11 reader
   For example, a stream can be reset if the requested resource is no longer
+8/12 Net.Http3.Choices.endsForStreams, Net.Http3.Connection.endStream, Net.Http3.Client.act
+  An endpoint MAY choose to treat a stream error as a connection error
 8/13 reader
   Implementations need to consider the impact on outstanding requests
+8/14 Net.Http3.Connection.resetBy
+  Because new error codes can be defined without negotiation (see Section
 8/15 reader
   However, closing a stream can have other effects regardless of the error
 8.1/1 reader
   The following error codes are defined for use when abruptly terminating
 8.1/3 reader
   This is used when the connection or stream needs to be closed, but there
+8.1/21 Net.Http3.reserved, Net.Http3.Connection.leave
+  Error codes of the format 0x1f * N + 0x21 for non-negative integer values
+8.1/22 Net.Http3.Connection.leave
+  Implementations SHOULD select an error code from this space with some
 9/1 reader
   HTTP/3 permits extension of the protocol.
 9/2 reader
   Within the limitations described in this section, protocol extensions can
+9/3 Net.Http3.Connection
+  Extensions are effective only within the scope of a single HTTP/3
 9/4 reader
   This applies to the protocol elements defined in this document.
 9/5 reader
@@ -640,8 +1220,14 @@
   Extensions are permitted to use new frame types (Section 7.2), new
 9/7 reader
   Registries are established for managing these extension points: frame
+9/8 Net.Http3.Settings.of, Net.Http3.isInPlace, Net.Http3.Reader.next, Net.Http3.Connection.onOpening, Net.Http3.Connection.resetBy
+  Implementations MUST ignore unknown or unsupported values in all
+9/9 Net.Http3.Connection.onOpening
+  Implementations MUST discard data or abort reading on unidirectional
 9/10 reader
   This means that any of these extension points can be safely used by
+9/11 Net.Http3.Connection.onControl
+  However, where a known frame type is required to be in a specific
 9/12 out it says how standards are to be written
   Extensions that could change the semantics of existing protocol
 9/13 reader
@@ -674,8 +1260,18 @@
   Section 21.5 of [QUIC-TRANSPORT] describes some ways in which the
 10.3/1 reader
   The HTTP/3 field encoding allows the expression of names that are not
+10.3/2 Net.Http3.Choices.isStrict, Net.Http3.Connection.takeFields
+  Requests or responses containing invalid field names MUST be treated as
 10.3/3 reader
   Therefore, an intermediary cannot translate an HTTP/3 request or response
+10.3/4 Net.Http3.Choices.isStrict, Net.Http3.Connection.readable
+  Similarly, HTTP/3 can transport field values that are not valid.
+10.3/5 Net.Http3.Choices.isStrict, Net.Http3.Connection.readable
+  While most values that can be encoded will not alter field parsing,
+10.3/6 Net.Http3.Choices.isStrict, Net.Http3.Connection.readable, Net.Http3.Connection.takeFields
+  Any request or response that contains a character not permitted in a
+10.3/7 Net.Http3.Choices.isStrict, Net.Http3.Connection.readable
+  Valid characters are defined by the "field-content" ABNF rule in Section
 10.4/1 reader
   Pushed responses do not have an explicit request from the client; the
 10.4/2 reader
@@ -688,6 +1284,8 @@
   Where multiple tenants share space on the same server, that server MUST
 10.4/6 reader
   Failure to enforce this would allow a tenant to provide a representation
+10.4/7 Net.Http3.Connection.takePromise
+  Clients are required to reject pushed responses for which an origin
 10.5/1 reader
   An HTTP/3 connection can demand a greater commitment of resources to
 10.5/2 reader
@@ -696,6 +1294,8 @@
   Settings for these features ensure that memory commitments for these
 10.5/4 reader
   The number of PUSH_PROMISE frames is constrained in a similar fashion.
+10.5/5 Net.Http3.Choices.mostPushes, Net.Http3.Connection.allowPushes
+  A client that accepts server push SHOULD limit the number of push IDs it
 10.5/6 reader
   Processing capacity cannot be guarded as effectively as state capacity.
 10.5/7 reader
@@ -712,6 +1312,10 @@
   These features become a burden only when they are used unnecessarily or
 10.5/13 reader
   An endpoint that does not monitor such behavior exposes itself to a risk
+10.5/14 Net.Http3.Choices.mostIdle, Net.Http3.Connection.excessive
+  Implementations SHOULD track the use of these features and set limits on
+10.5/15 Net.Http3.Choices.mostIdle, Net.Http3.Connection.excessive
+  An endpoint MAY treat activity that is suspicious as a connection error
 10.5.1/1 reader
   A large field section (Section 4.1) can cause an implementation to commit
 10.5.1/2 reader
@@ -722,6 +1326,8 @@
   Since there is no hard limit to the size of a field section, some
 10.5.1/5 reader
   An endpoint can use the SETTINGS_MAX_FIELD_SECTION_SIZE (Section 4.2.2)
+10.5.1/6 Net.Http3.Connection.takeFields
+  This setting is only advisory, so endpoints MAY choose to send field
 10.5.1/7 reader
   This setting is specific to an HTTP/3 connection, so any request or
 10.5.1/8 reader
@@ -780,8 +1386,12 @@
   Several protocol elements contain nested length elements, typically in
 10.8/2 reader
   This could pose a security risk to an incautious implementer.
+10.8/3 Net.Http3.Reader.next
+  An implementation MUST ensure that the length of a frame exactly matches
 10.9/1 reader
   The use of 0-RTT with HTTP/3 creates an exposure to replay attack.
+10.9/2 Net.Http3.mayBeEarly, Net.Http3.Client.hear, Net.Http3.Client.request
+  The anti-replay mitigations in [HTTP-REPLAY] MUST be applied when using
 10.9/3 reader
   When applying [HTTP-REPLAY] to HTTP/3, references to the TLS layer refer
 10.10/1 reader
@@ -800,4 +1410,6 @@
   Reusing connections for different origins allows for correlation of
 10.11/6 reader
   Several features of QUIC solicit immediate responses and can be used by
+erratum_7014 Net.Http2.Head.isValid, Net.Http3.Connection.request
 erratum_7702 reader
+erratum_7780 Net.Http3.isInPlace
