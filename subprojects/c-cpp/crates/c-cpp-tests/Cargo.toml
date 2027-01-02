@@ -10,6 +10,10 @@ publish.workspace = true
 [package.metadata.suites.programs]
 runner = "lean-web-c"
 
+# What `spec-data/<text>/<version>/examples.txt` has of each text (spec 006 FR17).
+[package.metadata.suites.examples]
+runner = "lean-web-c"
+
 [dependencies]
 anyhow.workspace = true
 conformance.workspace = true

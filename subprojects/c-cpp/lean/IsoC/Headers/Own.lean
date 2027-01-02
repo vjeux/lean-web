@@ -130,8 +130,7 @@ def frontOf : FloatingType → String
   | .decimalExtended width => s!"DEC{width}X"
   | _ => ""
 
-/-- What only a program gets that asks for Annex H before it includes the header (C23 H.8p1, H.11.4.2.2p1/1, H.11.4.2.3p1/1, H.11.4.3.2p1/1, H.11.4.3.3p1/1, H.12.4.2p1/1, H.12.4.3p1/1, H.12.5.2p1/1, H.12.5.3p1/1, H.12.5.4p1/1,
-H.12.5.5p1/1). -/
+/-- What Annex H adds to a header is there only for a program that had defined this macro when it included that header for the first time (C23 H.8p1/1). -/
 def whenWanted (lines : List String) : List String := if lines.isEmpty then [] else "#ifdef __STDC_WANT_IEC_60559_TYPES_EXT__" :: lines ++ ["#endif"]
 
 /-- What only a program gets that asks for the functions of Annex F that bind to operations of ISO/IEC 60559, and for what goes with decimal types (C23 7.12.1p4/4, 7.12.1p6/1, F.5p1/3, F.10.13.2p1/1, F.10.13.3p1/1, F.10.14.2p1/1,
@@ -261,41 +260,62 @@ def stdargH : List String :=
     "void __iso_va_copy(va_list, va_list);", "void __iso_va_end(va_list);", define "va_start(ap, ...)" "__iso_va_start(ap)", define "va_arg(ap, type)" "(*__iso_va_arg(ap, (typeof(type) *)0))",
     define "va_copy(dest, src)" "__iso_va_copy(dest, src)", define "va_end(ap)" "__iso_va_end(ap)"]
 
-/-- A generic function of C23 7.18 for its argument: one for each width of the standard types, which a bit-precise type with the same width has, too (C23 7.18.3p2/3, 7.18.3p2/5, 7.18.3p2/6, 7.18.4p2/2 to 7.18.4p2/6, 7.18.5p2/2 to
-7.18.5p2/6, 7.18.6p2/2 to 7.18.6p2/6, 7.18.7p2/3 to 7.18.7p2/7, 7.18.8p2/3 to 7.18.8p2/7, 7.18.9p2/3 to 7.18.9p2/7, 7.18.10p2/3 to 7.18.10p2/7, 7.18.11p3/1 to 7.18.11p3/5, 7.18.12p2/2 to 7.18.12p2/6, 7.18.13p2/2 to 7.18.13p2/5, 7.18.14p3/3
-to 7.18.14p3/7, 7.18.15p3/3 to 7.18.15p3/6, 7.18.16p3/2 to 7.18.16p3/5, 7.18.3p2/2). -/
-def ofBits (profile : Profile) (name : String) (isSameType : Bool) : String :=
-  let widths := [("uc", "unsigned char", IntegerType.unsignedChar), ("us", "unsigned short", .unsignedShort), ("ui", "unsigned int", .unsignedInt), ("ul", "unsigned long", .unsignedLong), ("ull", "unsigned long long", .unsignedLongLong)]
-  let arm (type suffix : String) : String := s!"{type}: {if isSameType then s!"({type})" else ""}{name}_{suffix}(value)"
-  let standard := widths.map fun (suffix, type, _) => arm type suffix
-  let precise := (widths.foldl (fun (found : List (Nat × String)) (suffix, _, type) =>
-    let width := profile.integers.width type
-    if found.any (·.1 = width) then found else found ++ [(width, suffix)]) []).map fun (width, suffix) => arm s!"unsigned _BitInt({width})" suffix
-  let extended := (List.range profile.integers.extended.length).flatMap fun number =>
-    let (own, width) := (IntegerType.extendedName false number, profile.integers.extended.getD number 0)
-    arm own s!"x{number}" :: if (widths.any fun (_, _, type) => profile.integers.width type = width) || (profile.integers.extended.take number).contains width then [] else [arm s!"unsigned _BitInt({width})" s!"x{number}"]
-  -- For any other type the text has no result, and that is no constraint (C23 7.18.3p2/2 and the same sentence of the others).
-  let clause := ((prototypes.find? (·.name = name)).map (·.place.clause)).getD "7.18.3"
-  let paragraph := if ["7.18.11", "7.18.14", "7.18.15", "7.18.16"].contains clause then 3 else 2
-  let other := s!"default: __iso_no_bits({(clause.drop 5).toString}, {paragraph})"
-  define (name ++ "(value)") ("(_Generic((value), " ++ ", ".intercalate (standard ++ precise ++ extended ++ [other]) ++ "))")
-
-/-- C23 7.18.1, 7.18.2. Another order of bytes than the two of the text has a number of its own (C23 7.18.2p3/3, 7.18.1p1/1, 7.18.1p2/1 to 7.18.1p2/3, 7.18.2p2/1 to 7.18.2p2/8, 7.18.2p3/1, 7.18.2p3/2, 7.18.2p3/4). -/
-def stdbitH (profile : Profile) : List String :=
-  let names := ["leading_zeros", "leading_ones", "trailing_zeros", "trailing_ones", "first_leading_zero", "first_leading_one", "first_trailing_zero", "first_trailing_one", "count_zeros", "count_ones", "has_single_bit", "bit_width"].map ("stdc_" ++ ·)
-  let sameType := ["stdc_bit_floor", "stdc_bit_ceil"]
-  -- C23 7.18.1p1/2: of <stdint.h> the names of some types, and nothing else.
-  [version "STDBIT", size profile] ++ ((typesByWidth profile false).map fun (name, _, type) => typedef (name ++ "_t") type)
-    ++ ((List.range profile.integers.extended.length).flatMap fun number =>
-      (names.map fun name => s!"unsigned {name}_x{number}({IntegerType.extendedName false number});") ++ sameType.map fun name => s!"{IntegerType.extendedName false number} {name}_x{number}({IntegerType.extendedName false number});")
-    ++ [define "__STDC_ENDIAN_LITTLE__" "1234", define "__STDC_ENDIAN_BIG__" "4321",
-    define "__STDC_ENDIAN_NATIVE__" (match profile.storage.order with | .little => "__STDC_ENDIAN_LITTLE__" | .big => "__STDC_ENDIAN_BIG__" | .other _ => "3412")]
-    ++ (names.map fun name => ofBits profile name false) ++ (sameType.map fun name => ofBits profile name true)
-
 /-- C23 7.20. What the operands and the result are is known by their types (C23 7.20.1p1, 7.20.1p2/1 to 7.20.1p2/3). -/
 def stdckdintH : List String :=
   [version "STDCKDINT", "_Bool __iso_checked(int, ...);", define "ckd_add(result, a, b)" "((_Bool)__iso_ckd(0, (result), (a), (b)))", define "ckd_sub(result, a, b)" "((_Bool)__iso_ckd(1, (result), (a), (b)))",
     define "ckd_mul(result, a, b)" "((_Bool)__iso_ckd(2, (result), (a), (b)))"]
+
+/-- The functions of <stdbit.h> that take a value of any suitable type, each with the paragraph of its subclause that says which types these are. -/
+def genericBits : List (String × Nat) :=
+  [-- C23 7.18.3p2/2 to 7.18.3p2/6
+    ("stdc_leading_zeros", 2),
+    -- C23 7.18.4p2/2 to 7.18.4p2/6
+    ("stdc_leading_ones", 2),
+    -- C23 7.18.5p2/2 to 7.18.5p2/6
+    ("stdc_trailing_zeros", 2),
+    -- C23 7.18.6p2/2 to 7.18.6p2/6
+    ("stdc_trailing_ones", 2),
+    -- C23 7.18.7p2/3 to 7.18.7p2/7
+    ("stdc_first_leading_zero", 2),
+    -- C23 7.18.8p2/3 to 7.18.8p2/7
+    ("stdc_first_leading_one", 2),
+    -- C23 7.18.9p2/3 to 7.18.9p2/7
+    ("stdc_first_trailing_zero", 2),
+    -- C23 7.18.10p2/3 to 7.18.10p2/7
+    ("stdc_first_trailing_one", 2),
+    -- C23 7.18.11p3/1 to 7.18.11p3/5
+    ("stdc_count_zeros", 3),
+    -- C23 7.18.12p2/2 to 7.18.12p2/6
+    ("stdc_count_ones", 2),
+    -- C23 7.18.13p2/2 to 7.18.13p2/5
+    ("stdc_has_single_bit", 2),
+    -- C23 7.18.14p3/3 to 7.18.14p3/7
+    ("stdc_bit_width", 3),
+    -- C23 7.18.15p3/3 to 7.18.15p3/6
+    ("stdc_bit_floor", 3),
+    -- C23 7.18.16p3/2 to 7.18.16p3/5
+    ("stdc_bit_ceil", 3)]
+
+/-- The widest unsigned type with a name, in which the values of all the others fit. -/
+def widestUnsigned (profile : Profile) : IntegerType :=
+  (typesWithNames profile false).foldl (fun most type => if profile.integers.width most < profile.integers.width type then type else most) .unsignedLongLong
+
+/-- What stands for the two orders of bytes that have a name (C23 7.18.2p2/2 to 7.18.2p2/5, 7.18.2p3/4). These are the values of GCC, `__ORDER_LITTLE_ENDIAN__` and `__ORDER_BIG_ENDIAN__` (its manual, "Common Predefined Macros"). -/
+def littleEndian : Nat := 1234
+def bigEndian : Nat := 4321
+
+/-- The same for the order of an implementation; one that is neither of these has a value of its own (C23 7.18.2p2/6 to 7.18.2p2/8, 7.18.2p3/1 to 7.18.2p3/3). -/
+def nativeOrder : ByteOrder → Nat
+  | .little => littleEndian
+  | .big => bigEndian
+  | .other _ => 3412
+
+/-- <stdbit.h> with its version, its types and the orders of bytes (C23 7.18.1p1/1, 7.18.1p1/2, 7.18.1p2/1 to 7.18.1p2/3, 7.18.2p2/1). What a generic function does is known by the type of its argument, which the translation has: `bitsCall`. -/
+def stdbitH (profile : Profile) : List String :=
+  let widest := spell (widestUnsigned profile)
+  [version "STDBIT", size profile, define "__STDC_ENDIAN_LITTLE__" (toString littleEndian), define "__STDC_ENDIAN_BIG__" (toString bigEndian), define "__STDC_ENDIAN_NATIVE__" (toString (nativeOrder profile.storage.order))]
+    ++ ((typesByWidth profile false).map fun (name, _, type) => typedef (name ++ "_t") type)
+    ++ genericBits.flatMap fun (name, _) => [s!"{widest} __iso_{name}(unsigned int, {widest});", define s!"{name}(value)" s!"__iso_bits_{name}(value)"]
 
 /-- A pointer that a generic search function returns: to something `const` where its array is (C23 7.26.5.1p1/1 to 7.26.5.1p1/4). `call` has the array as `s` (C23 7.26.5.1p3, 7.31.4.6.1p1/1 to 7.31.4.6.1p1/4, 7.31.4.6.1p3). -/
 def sameQualification (name parameters call void : String) : String :=
@@ -441,6 +461,9 @@ def atomicTypes (profile : Profile) : List (String × IntegerType) :=
     ((leastOfWidth profile isSigned width).toList.map fun type => (s!"{front}_least{width}_t", type)) ++ (fastOfWidth profile isSigned width).toList.map fun type => (s!"{front}_fast{width}_t", type))
   ++ [("intptr_t", own.addresses), ("uintptr_t", own.addresses.toUnsigned), ("size_t", own.sizes), ("ptrdiff_t", own.differences), ("intmax_t", own.greatest), ("uintmax_t", own.greatest.toUnsigned)]
 
+/-- What `key` stands for in a name of <stdatomic.h> (C23 7.17.7.6p3/1). -/
+def fetched : List String := ["add", "sub", "or", "xor", "and"]
+
 /-- C23 7.17.1. What a generic function does is known by the type of the object, so that the translation has it (C23 7.17.1p7/1); without an order it has that of `memory_order_seq_cst` (C23 7.17.1p6/6, 7.17.5.1p1/1, 7.17.8.1p4/1, 7.17.1p1,
 7.17.1p3/1 to 7.17.1p3/3, 7.17.1p4/1 to 7.17.1p4/5, 7.17.1p5/1 to 7.17.1p5/5). -/
 def stdatomicH (profile : Profile) : List String :=
@@ -461,7 +484,7 @@ def stdatomicH (profile : Profile) : List String :=
       let name := s!"atomic_compare_exchange_{kind}"
       [define s!"{name}(object, expected, desired)" s!"__iso_{name}((object), (expected), (desired), memory_order_seq_cst, memory_order_seq_cst)",
         define s!"{name}_explicit(object, expected, desired, success, failure)" s!"__iso_{name}((object), (expected), (desired), (success), (failure))"])
-    ++ ["add", "sub", "or", "xor", "and"].flatMap fun key => both s!"atomic_fetch_{key}" "object, operand" "(object), (operand)"
+    ++ fetched.flatMap fun key => both s!"atomic_fetch_{key}" "object, operand" "(object), (operand)"
 
 /-- C23 7.25, 7.25p1/1 to 7.25p1/3, 7.25p2 -/
 def stdnoreturnH : List String := [define "noreturn" "_Noreturn"]
@@ -612,33 +635,48 @@ def Prototype.instances (profile : Profile) (own : Prototype) : List Prototype :
     (widths 'M').flatMap fun m => ((widths 'N').filter fun n => if isOfBytes then m ≠ n else if !isWide 'M' && isWide 'N' then m ≤ n else m < n).map (with_ · m)
   else (widths 'N').map (with_ · 0)
 
-/-- The headers that every implementation has, a freestanding one too, each with the functions of it that there are: none where all are (C23 4p7/3 to 4p7/6). With Annex F or with decimal types there are a few more (C23 4p8/1). -/
-def everywhere (profile : Profile) : List (String × Option (List String)) :=
-  let isOfAnnexF := profile.floating.isIec60559 || profile.floating.hasDecimal
-  let numbers := ["strtod", "strtof", "strtold", "strtod32", "strtod64", "strtod128"]
-  ((["def", "int", "bit", "bool", "arg", "align", "noreturn"].map ("std" ++ ·) ++ ["limits", "float", "iso646"]).map fun own => (own ++ ".h", none))
-    ++ [("string.h", some ((prototypes.filter (·.header = "string.h")).map (·.name) |>.filter fun name => !["strcoll", "strdup", "strerror", "strndup", "strtok", "strxfrm"].contains name)),
-      ("stdlib.h", some ("memalignment" :: if isOfAnnexF then numbers else []))]
-    ++ if isOfAnnexF then [("fenv.h", none), ("math.h", none)] else []
+/-- What a header has in an implementation. -/
+inductive Extent where
+  | whole
+  /-- These functions alone, and what they need. -/
+  | only (names : List String)
 
-/-- The macros and types that Annex H adds to a header. `text` puts these and the functions of the annex, and nothing else of it, behind the one condition of C23 H.8p1/1, H.3p5/1. -/
+/-- Whether a header has a function. -/
+def named? (extent : Option Extent) (name : String) : Bool := extent.any fun own => match own with | .whole => true | .only names => names.contains name
+
+/-- How much of a header there is: in a hosted implementation all of it (C23 4p7/2), and in a freestanding one what the text asks of every implementation (C23 4p7/3 to 4p7/6, 4p8/1), beside what the profile adds (C23 5.2.2.2p1/2). -/
+def extentOf (profile : Profile) (name : String) : Option Extent :=
+  let isWhole := profile.translation.isHosted || profile.translation.providesHeader name
+    || ["stddef.h", "stdint.h", "limits.h", "float.h", "stdarg.h", "stdbool.h", "iso646.h", "stdalign.h", "stdnoreturn.h", "stdbit.h"].contains name
+  let of60559 := profile.floating.isIec60559 || profile.floating.hasDecimal
+  let named (header : String) : List String := (prototypes.filter (·.header = header)).map (·.name)
+  if isWhole then some .whole
+  else match name with
+    | "string.h" => some (.only ((named name).filter fun own => !["strcoll", "strdup", "strerror", "strndup", "strtok", "strxfrm"].contains own))
+    | "stdlib.h" => some (.only ("memalignment" :: if of60559 then ["strtof", "strtod", "strtold", "strtod32", "strtod64", "strtod128"] else []))
+    | "fenv.h" | "math.h" => if of60559 then some .whole else none
+    | _ => none
+
+/-- The macros that Annex H adds to a header, and the types of <math.h>; its functions are among the prototypes (C23 H.3p4, H.9p3/2, H.9p3/3, H.9p3/13, H.11.1p5/1, H.11.1p5/2, H.13p5/4, H.13p5/5). -/
 def furtherOf (profile : Profile) (name : String) : List String :=
   let further := profile.floating.further
   match name with
   | "float.h" => furtherCharacteristics profile
   | "math.h" => furtherOfMath profile
-  -- C23 H.9p3/13
-  | "complex.h" => (further.filter (!·.isDecimal)).map fun type => define s!"CMPLX{type.suffix.toUpper}(x, y)" s!"(__iso_complex(({type.words})(x), ({type.words})(y)))"
-  -- C23 H.13p5/4, H.13p5/5
-  | "tgmath.h" => (((narrowingNames further).map (·.1)).filter fun name => !((narrowingNames []).map (·.1)).contains name).map genericMacro
+  | "complex.h" => further.filterMap fun type => match type with
+    | .interchange _ | .extended _ => some (define s!"CMPLX{(suffixOf type).toUpper}(x, y)" s!"(__iso_complex(({type.words})(x), ({type.words})(y)))")
+    | _ => none
+  | "tgmath.h" => ((narrowingNames further).filter fun own => !(narrowingNames []).contains own).map fun own => genericMacro own.1
   | _ => []
 
 /-- The text of a standard header (C23 7.1.2p1/1, 7.1.2p1/2, K.3.6.4.2p8/1 to K.3.6.4.2p8/4). -/
 def text (profile : Profile) (name : String) : Option String := do
-  -- C23 4p7/1, 5.2.2.2p1/2
-  let isWhole := profile.translation.isHosted || profile.translation.providesHeader name
-  let only ← if isWhole then some none else (everywhere profile).lookup name
-  let lines ← own profile name
+  let extent ← extentOf profile name
+  let only : Option (List String) := match extent with | .whole => none | .only names => some names
+  let lines ← match extent, name with
+    -- Nothing of it but what the functions are declared with.
+    | .only _, "stdlib.h" => some [version "STDLIB", null, size profile]
+    | _, _ => own profile name
   let holds (condition : String) : Bool := match condition with
     | "" => true
     | "__STDC_IEC_60559_BFP__" => profile.floating.isIec60559

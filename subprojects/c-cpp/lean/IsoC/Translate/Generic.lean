@@ -172,6 +172,30 @@ def scalarOnly (own : Typed) : Translate Typed := do
   if !own.type.isScalar then undefined "7.2.2.1" 2
   return own
 
+/-- A generic function of <stdbit.h>, called. Its value has one of the unsigned standard or extended types, but not `bool`, or a bit-precise one that is as wide as one of these; for another one the text says nothing, in the same words for each
+(C23 7.18.3p2/2 to 7.18.3p2/5). The result has the type of the value, or is `bool`, or it is a number for which `unsigned int` is large enough (C23 7.18.3p2/6, 7.18.13p1/7, 7.18.15p1/7, 7.18.16p1/7). -/
+def bitsCall (name : String) (operands : List Typed) : Translate Typed := do
+  let integers := (← profile).integers
+  let [value] := operands | refuse "6.5.3.3" 2
+  let value ← valueOf value
+  let some paragraph := Headers.genericBits.lookup name | unsupported "7.18" 1
+  let some own := Headers.prototypes.find? (·.name = name) | unsupported "7.18" 1
+  let place : Place := ⟨own.place.clause, paragraph⟩
+  let named := (Headers.typesWithNames (← profile) false).map integers.width
+  let width? : Option Nat := match value.type.unqualified with
+    | .integer type => match type with
+      | .standard false _ | .extended false _ => some (integers.width type)
+      | .bitPrecise false width => if named.contains width then some width else none
+      | _ => none
+    | _ => none
+  let some width := width? | return { expr := .node (.stop (.undefined place)) [], type := .unsignedInt }
+  let result ← call (← declaredFunction ("__iso_" ++ name) place) [.integer width .unsignedInt, value]
+  let type : Ty := match own.type with
+    | .function (.name "bool") .. => .bool
+    | .function (.name "generic_value_type") .. => value.type.unqualified
+    | _ => .unsignedInt
+  converted type result
+
 /-- The names of ours that are no functions, with what they give for their operands (C23 7.3.9.3p2/1, 7.3.9.3p2/2, 7.20.2p3/1, 7.20.2p3/2, 7.21.1p4/5, 7.16.2.2p2/5, 7.21.2p2/1, 7.21.2p2/2). -/
 def generic (name : String) (operands : List Typed) : Translate Typed := do
   let (profile, tags) := (← profile, ← tags)
@@ -216,10 +240,6 @@ def generic (name : String) (operands : List Typed) : Translate Typed := do
     converted null.type own
   -- C23 7.21.2p2, 7.21.2p3
   | "__iso_unreachable", [] => return { expr := .node (.stop (.undefined ⟨"7.21.2", 3⟩)) [], type := .void }
-  -- A function of <stdbit.h> for a type that it isn't for, by the number of its clause in 7.18 and its paragraph.
-  | "__iso_no_bits", [clause, paragraph] =>
-    let (some (.integer clause), some (.integer paragraph)) := (clause.known.value, paragraph.known.value) | unsupported "7.18.1" 5
-    return { expr := .node (.stop (.undefined ⟨s!"7.18.{clause}", paragraph.toNat⟩)) [], type := .unsignedInt }
   -- The operands are any integer types but these, by the types that they have before anything is promoted, and the result goes into a modifiable lvalue of such a type (C23 7.20.2p3/1, 7.20.2p3/2).
   | "__iso_ckd", [operation, result, a, b] =>
     let (result, a, b) := (← valueOf result, ← valueOf a, ← valueOf b)
@@ -236,13 +256,14 @@ def generic (name : String) (operands : List Typed) : Translate Typed := do
   | _, _ =>
     if name.startsWith "__iso_tg_" then typeGenericCall (name.drop 9).toString operands
     else if name.startsWith "__iso_real_" then realCall (name.drop 11).toString operands
+    else if name.startsWith "__iso_bits_" then bitsCall (name.drop 11).toString operands
     else if name.startsWith "__iso_atomic_" then atomicCall (name.drop 13).toString operands
     else unsupported "7.1.4" 1
 
 /-- The names that `generic` knows. -/
 def genericNames (profile : Profile) : List String := (Headers.typeGeneric ++ (Headers.narrowingNames profile.floating.further).map (·.1)).map ("__iso_tg_" ++ ·)
   ++ (Headers.classifications ++ Headers.comparisons).map ("__iso_real_" ++ ·)
-  ++ (["init", "store", "load", "exchange", "compare_exchange_strong", "compare_exchange_weak", "is_lock_free", "fetch_add", "fetch_sub", "fetch_or", "fetch_xor", "fetch_and"].map ("__iso_atomic_" ++ ·)) ++ ["__iso_va_arg", "__iso_no_bits", "__iso_ckd", "__iso_scalar", "__iso_kill_dependency", "__iso_nan", "__iso_snan", "__iso_infinity", "__iso_complex", "__iso_imaginary", "__iso_offsetof", "__iso_unreachable"]
+  ++ Headers.genericBits.map ("__iso_bits_" ++ ·.1) ++ (["init", "store", "load", "exchange", "compare_exchange_strong", "compare_exchange_weak", "is_lock_free", "fetch_add", "fetch_sub", "fetch_or", "fetch_xor", "fetch_and"].map ("__iso_atomic_" ++ ·)) ++ ["__iso_va_arg", "__iso_ckd", "__iso_scalar", "__iso_kill_dependency", "__iso_nan", "__iso_snan", "__iso_infinity", "__iso_complex", "__iso_imaginary", "__iso_offsetof", "__iso_unreachable"]
 
 /-- The scope of a file as it is in the beginning. -/
 def firstScope (names : List String) : Scope :=

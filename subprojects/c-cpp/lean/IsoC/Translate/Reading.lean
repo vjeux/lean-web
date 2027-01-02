@@ -92,7 +92,7 @@ def compoundLiteral (parts : Parts) (storage typeName braces : Tree Rule) : Tran
   let kind : ScopeKind := (scope.head?.map (·.kind)).getD .file
   -- It is valid where a declaration with the same specifiers would be (C23 6.5.3.6p4).
   let allowed := if kind = .file then ["static", "constexpr", "thread_local"] else ["static", "constexpr", "thread_local", "register", "auto"]
-  if storage.any fun own => !allowed.contains own then (if storage.any fun own => own = "extern" || own = "typedef" then refuse "6.5.3.6" 4 else undefined "6.5.3.6" 7)
+  if storage.any fun own => !allowed.contains own then (if storage.any fun own => own = "extern" || own = "typedef" then refuse "6.5.3.6" 4 else note "6.5.3.6" 7)
   if storage.contains "thread_local" && kind ≠ .file && !storage.contains "static" then refuse "6.5.3.6" 4
   let isConstexpr := storage.contains "constexpr"
   let type := if isConstexpr then type.qualify { isConst := true } else type

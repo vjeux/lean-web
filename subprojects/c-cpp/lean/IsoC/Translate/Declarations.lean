@@ -19,11 +19,12 @@ namespace Translate
 def applyPragmas (at_ : Nat) (isExternal : Bool) : Translate Unit := do
   let token ← tokenAt at_
   -- C23 7.1.2p5/2
-  if !isExternal && token.pragmas.any (·.1 = "#include") then undefined "7.1.2" 5
+  if !isExternal && token.pragmas.any (·.1 = "#include") then note "7.1.2" 5
   let floating := (← profile).floating
   for (name, value) in token.pragmas do
+    if name = "#include" then modify fun state => { state with headers := value :: state.headers }
     -- C23 7.6.3p3/1, 7.6.3p3/2: only a direction that there is.
-    if name = "FENV_ROUND" && value = "FE_TONEARESTFROMZERO" && !floating.hasTiesAway then undefined "7.6.3" 3
+    if name = "FENV_ROUND" && value = "FE_TONEARESTFROMZERO" && !floating.hasTiesAway then note "7.6.3" 3
     let isOn (byDefault : Bool) : Bool := if value = "DEFAULT" then byDefault else value = "ON"
     let direction : Option Floating.Direction :=
       let own := if value.startsWith "FE_DEC_" then (value.drop 7).toString else (value.drop 3).toString
@@ -52,25 +53,30 @@ def checkPragmas : Translate Unit := do
       if !applied.contains at_ then
         modify fun state => { state with here := at_ }
         match name with
-        | "FP_CONTRACT" => undefined "7.12.3" 2
-        | "FENV_ACCESS" => undefined "7.6.2" 2
-        | "FENV_ROUND" => undefined "7.6.3" 2
-        | "FENV_DEC_ROUND" => undefined "7.6.4" 2
-        | "#include" => undefined "7.1.2" 5
-        | _ => undefined "7.3.4" 2
+        | "FP_CONTRACT" => note "7.12.3" 2
+        | "FENV_ACCESS" => note "7.6.2" 2
+        | "FENV_ROUND" => note "7.6.3" 2
+        | "FENV_DEC_ROUND" => note "7.6.4" 2
+        | "#include" => note "7.1.2" 5
+        | _ => note "7.3.4" 2
 
 /-! ## Linkage -/
 
 /-- The declaration of an identifier with linkage joins the others of the same one (C23 6.2.2p2/2). `isHere` is whether another one can be seen in the same scope, where a type that isn't compatible breaks a constraint (C23 6.7.1p5);
-elsewhere it is undefined (C23 6.2.7p2). The result is the type that it has from now on (C23 6.2.7p5, 6.2.2p1/1, 6.2.5p27/2). -/
+elsewhere it is undefined (C23 6.2.7p2), which is said at the end: a constraint that is broken somewhere comes first (C23 5.2.1.3p1/1). The result is the type that it has from now on (C23 6.2.7p5, 6.2.2p1/1, 6.2.5p27/2). -/
 def joinType (name : String) (type : Ty) (linkage : Linkage) (isHere : Bool) : Translate (Option Declared × Ty) := do
   match (← get).linked[name]? with
   | none => return (none, type)
   | some before =>
-    -- C23 6.2.2p7
-    if before.linkage ≠ linkage then undefined "6.2.2" 7
-    if !(← compatible before.type type) then (if isHere then refuse "6.7.1" 5 else undefined "6.2.7" 2)
-    return (some before, compositeOf (← profile) (← tags) before.type type)
+    if before.linkage ≠ linkage then
+      -- C23 7.1.2p8
+      if linkage = .internal && (Headers.functionNamed (← profile) name).isSome then note "7.1.2" 8
+      -- C23 6.2.2p7
+      note "6.2.2" 7
+    if ← compatible before.type type then return (some before, compositeOf (← profile) (← tags) before.type type)
+    if isHere then refuse "6.7.1" 5
+    modify fun state => { state with mismatched := (state.here, before.entity) :: state.mismatched }
+    return (some before, type)
 
 /-- The linkage of an identifier that is declared with `extern`, or as if it were (C23 6.2.2p4/1, 6.2.2p4/2). -/
 def externLinkage (name : String) : Translate Linkage := do
@@ -92,16 +98,15 @@ def rememberModified (type : Ty) : Translate Unit := do
 def declareFunction (name : String) (type : Ty) (linkage : Linkage) (own : Specifiers) (isNoReturn : Bool) : Translate Nat := do
   let here ← lookupHere name
   checkFree name true
-  -- C23 7.1.2p8
-  if linkage = .internal && ((← get).linked[name]?).any (·.linkage = .external) && (Headers.functionNamed (← profile) name).isSome then undefined "7.1.2" 8
   let (before, type) ← joinType name type linkage here.isSome
-  if linkage = .external && before.isNone && !(← isOurs) then
+  let isApart ← if linkage ≠ .external || before.isSome || (← isOurs) then pure false else
     checkMacroOnly name
-    if let some own := Headers.functionNamed (← profile) name then
-      -- C23 7.1.4p2: without its header a function can only be declared where its type needs nothing of that.
-      match own.type.type? false with
-      | some known => if !(← compatible known type) then undefined "6.2.7" 2
-      | none => undefined "7.1.4" 2
+    match Headers.functionNamed (← profile) name with
+    | none => pure false
+    -- C23 7.1.4p2: without its header a function can only be declared where its type needs nothing of that.
+    | some own => match own.type.type? false with
+      | some known => pure !(← compatible known type)
+      | none => note "7.1.4" 2; pure false
   let isFile ← isFileScope
   let isInline := own.isInline && !own.storage.contains "extern"
   let number ← match before with
@@ -113,8 +118,9 @@ def declareFunction (name : String) (type : Ty) (linkage : Linkage) (own : Speci
       modify fun state => { state with functions := state.functions.push { name, type, linkage, line } }
       pure number
   -- C23 6.7.13.7p3/1: that is a rule for the attribute, and none for the specifier.
-  if isNoReturn && before.isSome && !(((← get).functions[number]?).map (·.isNoReturn)).getD false then undefined "6.7.13.7" 3
+  if isNoReturn && before.isSome && !(((← get).functions[number]?).map (·.isNoReturn)).getD false then note "6.7.13.7" 3
   let declared : Declared := { entity := .function number, type, linkage }
+  if isApart then modify fun state => { state with mismatched := (state.here, .function number) :: state.mismatched }
   modify fun state => { state with
     functions := state.functions.modify number fun function => { function with type, isNoReturn := function.isNoReturn || isNoReturn, hasSpecifier := function.hasSpecifier || own.isNoReturn, isInline := function.isInline || own.isInline }
     linked := state.linked.insert name declared
@@ -129,7 +135,7 @@ def declareObject (name : String) (type : Ty) (linkage : Linkage) (own : Specifi
   let (before, type) ← joinType name type linkage here.isSome
   let isThread := own.storage.contains "thread_local"
   -- C23 7.1.3p1/7
-  if linkage = .external && before.isNone && (name = "errno" || (Headers.functionNamed (← profile) name).isSome) then undefined "6.4.3.1" 8
+  if linkage = .external && before.isNone && (name = "errno" || (Headers.functionNamed (← profile) name).isSome) then note "6.4.3.1" 8
   if linkage = .external && before.isNone then checkMacroOnly name
   let number ← match before with
     | some { entity := .object (.static number) _, .. } =>
@@ -274,9 +280,9 @@ def declareOne (parts : Parts) (own : Specifiers) (attributes : List Attribute) 
     if own.alignment.isSome then refuse "6.7.6" 2
     if has "thread_local" then refuse "6.7.2" 4
     if has "constexpr" then refuse "6.7.2" 5
-    if has "register" || has "auto" then (if isFile then refuse "6.9.1" 2 else undefined "6.7.2" 13)
+    if has "register" || has "auto" then (if isFile then refuse "6.9.1" 2 else note "6.7.2" 13)
     -- C23 6.7.2p13
-    if !isFile && has "static" then undefined "6.7.2" 13
+    if !isFile && has "static" then note "6.7.2" 13
     -- C23 6.7.7.3p2/1
     if type.isVariablyModified && isFile then refuse "6.7.7.3" 2
     let linkage ← if has "static" then pure Linkage.internal else externLinkage name
@@ -314,7 +320,7 @@ def declareOne (parts : Parts) (own : Specifiers) (attributes : List Attribute) 
     match ← initial type with
     | some initial =>
       -- C23 6.9.1p3, 6.9.1p5
-      if isDefined then (if linkage = .internal then refuse "6.9.1" 3 else undefined "6.9.1" 5)
+      if isDefined then (if linkage = .internal then refuse "6.9.1" 3 else note "6.9.1" 5)
       giveStatic number initial
       let constant ← if isConstexpr then checkConstexpr type initial; constantOf initial else pure none
       let type := ((← get).objects[number]?.map (·.type)).getD type
@@ -324,11 +330,11 @@ def declareOne (parts : Parts) (own : Specifiers) (attributes : List Attribute) 
     | none =>
       if !has "extern" then
         if has "thread_local" then
-          if isDefined then (if linkage = .internal then refuse "6.9.1" 3 else undefined "6.9.1" 5)
+          if isDefined then (if linkage = .internal then refuse "6.9.1" 3 else note "6.9.1" 5)
           modify fun state => { state with objects := state.objects.modify number ({ · with isDefined := true }) }
         else if !isDefined then
           -- C23 6.9.3p2, 6.9.3p3
-          if linkage = .internal && !(← isComplete type) then undefined "6.9.3" 3
+          if linkage = .internal && !(← isComplete type) then note "6.9.3" 3
           modify fun state => { state with objects := state.objects.modify number ({ · with isTentative := true }) }
     return front
   checkFree name false
@@ -342,7 +348,7 @@ def declareOne (parts : Parts) (own : Specifiers) (attributes : List Attribute) 
       giveStatic number initial
       let constant ← if isConstexpr then checkConstexpr type initial; constantOf initial else pure none
       bind name { entity := .object (.static number) constant, type := initial.type }
-    | none => if !(← isComplete type) then undefined "6.7.1" 8
+    | none => if !(← isComplete type) then note "6.7.1" 8
     return front
   -- An object of each execution of the block (C23 6.2.4p5).
   let isRegister := has "register"
@@ -360,7 +366,7 @@ def declareOne (parts : Parts) (own : Specifiers) (attributes : List Attribute) 
     return front ++ [.declare number, .expression (behindSizes more value)]
   | none =>
     -- C23 6.7.1p8
-    if !(← isComplete type) then undefined "6.7.1" 8
+    if !(← isComplete type) then note "6.7.1" 8
     return front ++ [.declare number]
 
 /-! ## Declarations -/

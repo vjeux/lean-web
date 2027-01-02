@@ -48,11 +48,18 @@ structure Preprocessed where
   /-- The names that headers have brought so far (C23 7.1.3p1/6, 7.1.3p1/8), and the macros of the program that have the name of a keyword. -/
   reserved : Std.HashSet String := {}
   keywordMacros : List String := []
+  /-- The first thing without a meaning behind which it goes on. -/
+  noted : Option Stop := none
+  /-- Which names of our headers are macros, as far as anybody has asked, where the text leaves it open. -/
+  isMacro : Std.HashMap String Bool := {}
   /-- Whether `__LINE__` is used anywhere, so that it can be seen which line something has. -/
   usesLine : Bool := false
 
 /-- What the preprocessor does: it can ask, and it can stop. -/
 abbrev Preprocess := ReaderT (Profile × Surroundings) (StateT Preprocessed Open)
+
+/-- Something has no meaning, and what follows can be read all the same: it is said when nothing breaks a rule of syntax or a constraint (C23 5.2.1.3p1/1). -/
+def note (clause : String) (paragraph : Nat) : Preprocess Unit := modify fun state => { state with noted := state.noted <|> some (.undefined ⟨clause, paragraph⟩) }
 
 /-- One token that some characters are, when they are one and nothing else. -/
 def tokenOf? (profile : Profile) (like : Token) (text : String) : Option Token :=
@@ -271,13 +278,13 @@ def checkOurs (name : String) (arguments : Arguments) : Preprocess Unit := do
       | [[own]] => if own.kind = TokenKind.number then integerConstant? profile own.text else none
       | _ => none
     match value with
-    | some (n, _, "") => if profile.integers.greatestOf type < n then undefined "7.22.5.1" 2
-    | _ => undefined "7.22.5.1" 2
+    | some (n, _, "") => if profile.integers.greatestOf type < n then note "7.22.5.1" 2
+    | _ => note "7.22.5.1" 2
   if name = "va_start" then
     let more := ((arguments.lookup "__VA_ARGS__").map (·.2)).getD []
     let depth := more.foldl (fun (depth : Option Int) own => depth.bind fun depth =>
       if own.isSign "(" then some (depth + 1) else if own.isSign ")" then (if depth = 0 then none else some (depth - 1)) else some depth) (some 0)
-    if depth ≠ some 0 || more.any fun own => own.kind ≠ .punctuator && (lexemeOf profile own false).toOption.isNone then undefined "7.16.2.5" 4
+    if depth ≠ some 0 || more.any fun own => own.kind ≠ .punctuator && (lexemeOf profile own false).toOption.isNone then note "7.16.2.5" 4
 
 /-- All macros in some tokens replaced, and what comes out of that scanned again with what follows (C23 6.10.5.5). `active` are the macros in whose replacement the scan is (C23 6.10.5.1p4/3, 6.10.5.1p9/4, 6.10.5.5p1/1, 6.10.5.5p1/2,
 6.10.5.5p2/1, 6.10.5.5p2/2, 6.10.6p3/4, 7.1.4p1/4 to 7.1.4p1/6). -/
@@ -298,7 +305,7 @@ def replaced (fuel : Nat) (isInLine : Bool) (items : List Scanned) (active : Lis
       | none => keep
       | some definition =>
         -- C23 7.1.2p5/4
-        if definition.isOurs && !(← get).keywordMacros.isEmpty then undefined "7.1.2" 5
+        if definition.isOurs && !(← get).keywordMacros.isEmpty then note "7.1.2" 5
         if active.contains token.text then replaced fuel isInLine rest active ({ token with isSpent := true } :: found)
         else
           let placed (line : Nat) (body : List Token) : List Scanned :=

@@ -77,34 +77,35 @@ def convertingByPragma : List String :=
     ++ ["printf", "fprintf", "sprintf", "snprintf", "vprintf", "vfprintf", "vsprintf", "vsnprintf", "scanf", "fscanf", "sscanf", "vscanf", "vfscanf", "vsscanf", "wprintf", "fwprintf", "swprintf", "snwprintf", "vwprintf", "vfwprintf", "vswprintf",
       "vsnwprintf", "wscanf", "fwscanf", "swscanf", "vwscanf", "vfwscanf", "vswscanf"].map (· ++ "_s")
 
-/-- For which kind of types the function of a family is that has this behind the name of the family: for standard and binary ones, or for decimal ones (C23 7.6.3p4/23, 7.6.3p4/24, 7.6.4p2/24, 7.6.4p2/25, H.10p4/2, H.10p5/1). -/
-def isDecimalBehind? (suffix : String) : Option Bool :=
-  if ["", "f", "l"].contains suffix then some false
-  else if suffix.startsWith "f" || suffix.startsWith "d" then (furtherSuffix? suffix).map (·.isDecimal)
-  else none
+/-- Whether what stands behind the name of a family is for a decimal type; none where no type has it (C23 7.6.3p4/23, 7.6.4p2/24, H.10p4/2, H.10p5/1). -/
+def isDecimalSuffix? (suffix : String) : Option Bool := if ["", "f", "l"].contains suffix then some false else (furtherSuffix? suffix).map (·.isDecimal)
 
-/-- Whether a name is that of such a function of one of some families. -/
-def isOfFamily (families : List String) (holds : Bool → Bool) (name : String) : Bool :=
-  families.any fun front => name.startsWith front && (isDecimalBehind? (name.drop front.length).toString).any holds
+/-- What stands behind a name that begins so. -/
+def behind? (front name : String) : Option String := if name.startsWith front then some (name.drop front.length).toString else none
 
-/-- The functions of Annex H that go by encodings and are affected, too: between two formats, from characters and to characters. Those for wide characters aren't among them (C23 H.10p4/3, H.10p5/2). -/
+/-- The functions that convert one encoding to another one, or from and to characters, as far as the tables are for them: `fMencfN` and the two for strings, and the same with the two encodings of decimal numbers (C23 H.10p4/3,
+H.10p5/2). Those for wide strings are not among them. -/
 def isOfEncodings (name : String) : Bool :=
-  let isFormat (text : String) : Bool := ["f", "bind", "decd"].any fun front => text.startsWith front && (text.drop front.length).toString.toNat?.isSome
-  match name.splitOn "enc" with
-  | [front, format] => isFormat format && (front = "strfrom" || front = "strto" || ((front.startsWith "f" || front.startsWith "d") && (front.drop 1).toString.toNat?.isSome))
-  | _ => false
-
-/-- Whether a pragma for a constant direction counts for a call of a function by this name (C23 7.6.3p4/2, 7.6.3p4/3): those of Tables 7.1 and 7.2, which Annex H widens to all binary and all decimal types (C23 H.10p3/1, H.10p3/2, H.10p4/1,
-H.10p5/1). The second table has `quantize` beside the same families, and no function with a narrower result (C23 7.6.4p2/3, 7.6.4p2/6 to 7.6.4p2/23, 7.27p13). -/
-def isRoundedByPragma (name : String) : Bool :=
-  -- C23 7.6.3p4/18: `fadd`, `daddl`, and by H.10p4/2 `f32addf64` and `f32xaddf64x`.
-  let isNarrowing := narrowingOperations.any fun operation => match name.splitOn operation with
-    | [front, behind] => (front = "d" && ["", "l"].contains behind) || ((isDecimalBehind? front).any (!·) && !["", "l"].contains front && (isDecimalBehind? behind).any (!·) && behind ≠ "f")
+  let isWidth (text : String) : Bool := text ≠ "" && text.all Char.isDigit
+  let isOf (front : String) (kinds : List String) : Bool := kinds.any fun kind => match name.splitOn kind with
+    | [before, width] => isWidth width && (["strfrom", "strto"].contains before || ((behind? front before).any isWidth))
     | _ => false
-  let isOfText := ["strfrom", "strto", "wcsto"].any fun front => match (name.drop front.length).toString with
-    | "d" | "f" | "ld" => name.startsWith front
-    | "l" => name = "strfroml"
-    | behind => name.startsWith front && (behind.startsWith "f" || behind.startsWith "d") && (furtherSuffix? behind).isSome
-  convertingByPragma.contains name || isOfText || isNarrowing || isOfEncodings name || isOfFamily roundedByPragma (fun _ => true) name || isOfFamily ["quantize"] id name
+  isOf "f" ["encf"] || isOf "d" ["encbind", "encdecd"]
+
+/-- Whether a name is one of those that round to a narrower type: that type stands in front of the operation and the one of the operands behind it, both with the same base (C23 7.6.3p4/18, 7.6.4p2/3, H.10p4/2, H.10p5/1). -/
+def isNarrowing (name : String) : Bool :=
+  narrowingOperations.any fun own => match name.splitOn own with
+    | [front, behind] =>
+      (front = "f" && ["", "l"].contains behind) || (front = "d" && behind = "l") || (front = "d" && behind = "")
+        || (match furtherSuffix? front, furtherSuffix? behind with | some a, some b => a.isDecimal = b.isDecimal | _, _ => false)
+    | _ => false
+
+/-- Whether a constant direction of rounding counts for a function that is called by this name: for those of Table 7.1 with a standard or a binary type, and for those of Table 7.2 with a decimal one (C23 7.6.3p4/2, 7.6.3p4/3, 7.6.4p2/3,
+H.10p3/1, H.10p3/2, H.10p4/1, H.10p5/1). Which one of the two pragmas that is, its type says. -/
+def isRoundedByPragma (name : String) : Bool :=
+  let isOf (families : List String) (holds : String → Bool) : Bool := families.any fun family => (behind? family name).any holds
+  isOf roundedByPragma (fun suffix => (isDecimalSuffix? suffix).isSome) || isOf ["quantize"] (fun suffix => isDecimalSuffix? suffix = some true) || isNarrowing name || convertingByPragma.contains name
+    || isOf ["strfrom"] (fun suffix => suffix = "d" || (suffix ≠ "" && (isDecimalSuffix? suffix).isSome))
+    || isOf ["strto", "wcsto"] (fun suffix => ["d", "f", "ld"].contains suffix || (furtherSuffix? suffix).isSome) || isOfEncodings name
 
 end IsoC.Headers

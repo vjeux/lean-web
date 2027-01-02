@@ -9,11 +9,11 @@ kind.
 
 namespace IsoC.Library.Characters
 
-/-- The argument of these functions is a character as `unsigned char`, or `EOF` (C23 7.4.1p1/2, 7.4.1p1/3). -/
+/-- The argument of these functions is a character as `unsigned char`, or `EOF` (C23 7.4.1p1/2, 7.4.1p1/3, L.2p2/10). -/
 def characterOf (c : Int) : Lib (Option Nat) := do
   if 0 ≤ c ∧ c < 256 then return some c.toNat
   if c = -1 then return none
-  undefined "7.4.1" 1
+  critical "7.4.1" 1
 
 /-- What a function of this header returns for a character of its kind: a number other than 0, and nobody knows which one (C23 7.4.2.1p1). The locale of the characters says what is of a kind (C23 7.4.1p2/1, 7.4.1p2/2, 7.4.1p3). -/
 def tests (kind : String) (c : Int) : Lib Int := do

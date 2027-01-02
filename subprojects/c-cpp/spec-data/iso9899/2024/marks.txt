@@ -85,11 +85,11 @@
 3.27.p1/3 reader
 3.28.p1/1 IsoC.convertInteger
 3.29.p1/1 reader
-3.29.p1/2 IsoC.Place.isCritical
+3.29.p1/2 IsoC.Stop.undefined
 3.30.p1/1 reader
-3.30.p1/2 IsoC.Place.isCritical
+3.30.p1/2 IsoC.Stop.undefined, IsoC.undefined
 3.31.p1/1 reader
-3.31.p1/2 IsoC.Place.isCritical
+3.31.p1/2 IsoC.Stop.undefined, IsoC.critical
 4.p1/1 reader
 4.p2/1 IsoC.Stop.undefined
 4.p2/2 IsoC.Stop.undefined
@@ -98,15 +98,15 @@
 4.p4/1 IsoC.process
 4.p5/1 reader
 4.p5/2 reader
-4.p7/1 IsoC.Headers.text, IsoC.TranslationProfile.isHosted
-4.p7/2 IsoC.TranslationProfile.isHosted
-4.p7/3 IsoC.Headers.everywhere
-4.p7/4 IsoC.Headers.everywhere
-4.p7/5 IsoC.Headers.everywhere
-4.p7/6 IsoC.Headers.everywhere
+4.p7/1 IsoC.Headers.extentOf, IsoC.TranslationProfile.isHosted
+4.p7/2 IsoC.Headers.extentOf
+4.p7/3 IsoC.Headers.extentOf
+4.p7/4 IsoC.Headers.extentOf
+4.p7/5 IsoC.Headers.extentOf
+4.p7/6 IsoC.Headers.extentOf
 4.p7/7 reader
-4.p8/1 IsoC.Headers.everywhere
-4.p8/2 reader
+4.p8/1 IsoC.Headers.extentOf, IsoC.freestanding_with_60559
+4.p8/2 IsoC.Headers.namesBehind, IsoC.Translate.checkBehind
 4.p9/1 reader
 4.p10/1 out it is a condition of the license, and the documentation has what that asks for
 5.1.p1/1 reader
@@ -141,7 +141,7 @@
 5.2.1.2.p1/21 IsoC.Program.join
 5.2.1.2.p1/22 IsoC.Machine.callFunction
 5.2.1.2.p1/23 IsoC.Program.ofFiles
-5.2.1.3.p1/1 IsoC.Stop.refused, IsoC.translateTokens
+5.2.1.3.p1/1 IsoC.Mistake.said, IsoC.Stop.refused, IsoC.Translate.note, IsoC.note
 5.2.1.3.p1/2 reader
 5.2.1.3.p3/1 out it says what others may consider
 5.2.1.3.p3/2 reader
@@ -820,7 +820,7 @@
 6.2.7.p1/14 IsoC.sameRecord
 6.2.7.p1/15 IsoC.sameRecord
 6.2.7.p1/16 IsoC.compatible, IsoC.sameRecord
-6.2.7.p2/1 IsoC.Place.isCritical, IsoC.Program.join, IsoC.Translate.declareFunction, IsoC.Translate.joinType
+6.2.7.p2/1 IsoC.Link.isChanged, IsoC.Program.join, IsoC.Translate.checkMismatched, IsoC.Translate.joinType
 6.2.7.p3/1 IsoC.composite
 6.2.7.p3/2 IsoC.composite
 6.2.7.p3/3 IsoC.composite
@@ -1320,7 +1320,7 @@
 6.5.3.3.p6/3 IsoC.Translate.call
 6.5.3.3.p6/4 IsoC.Translate.call
 6.5.3.3.p6/5 IsoC.Translate.call
-6.5.3.3.p7/1 IsoC.Machine.callFunction, IsoC.Place.isCritical
+6.5.3.3.p7/1 IsoC.Machine.callFunction
 6.5.3.3.p8/1 IsoC.Operators.isSequencePoint
 6.5.3.3.p8/2 IsoC.Expression.waiting
 6.5.3.3.p9/1 IsoC.Machine.enter
@@ -2719,7 +2719,7 @@
 7.1.2.p6/2 IsoC.Headers.version
 7.1.2.p6/3 IsoC.Headers.version
 7.1.2.p7/1 IsoC.Headers.constant
-7.1.2.p8/1 IsoC.Translate.declareFunction
+7.1.2.p8/1 IsoC.Translate.joinType
 7.1.2.p9/1 reader
 7.1.3.p1/1 reader
 7.1.3.p1/2 IsoC.Headers.functionNamed
@@ -2728,10 +2728,10 @@
 7.1.3.p1/5 reader
 7.1.3.p1/6 IsoC.Preprocessed.reserved
 7.1.3.p1/7 IsoC.Headers.functionNamed, IsoC.Translate.declareObject, IsoC.Translate.functionDefinition
-7.1.3.p1/8 IsoC.Preprocessed.reserved, IsoC.namesOfHeader
+7.1.3.p1/8 IsoC.Headers.namesBehind, IsoC.Preprocessed.reserved, IsoC.Translate.checkBehind, IsoC.namesOfHeader
 7.1.4.p1/1 head
 7.1.4.p1/2 IsoC.Library.Argument
-7.1.4.p1/3 IsoC.Library.readArray, IsoC.Library.stringAt
+7.1.4.p1/3 IsoC.Library.beyond, IsoC.Library.checkLength
 7.1.4.p1/4 IsoC.replaced
 7.1.4.p1/5 IsoC.replaced
 7.1.4.p1/6 IsoC.replaced
@@ -3116,8 +3116,8 @@
 7.6.3.p4/20 IsoC.Headers.convertingByPragma, IsoC.Headers.roundedByPragma
 7.6.3.p4/21 IsoC.Headers.convertingByPragma, IsoC.Headers.roundedByPragma
 7.6.3.p4/22 IsoC.Headers.convertingByPragma, IsoC.Headers.roundedByPragma
-7.6.3.p4/23 IsoC.Headers.isDecimalBehind?, IsoC.Headers.roundedByPragma
-7.6.3.p4/24 IsoC.Headers.isDecimalBehind?, IsoC.Headers.roundedByPragma
+7.6.3.p4/23 IsoC.Headers.isDecimalSuffix?, IsoC.Headers.roundedByPragma
+7.6.3.p4/24 IsoC.Headers.isDecimalSuffix?, IsoC.Headers.roundedByPragma
 7.6.4.p1/1 IsoC.standardPragmas
 7.6.4.p1/2 IsoC.standardPragmas
 7.6.4.p1/3 IsoC.standardPragmas
@@ -3145,8 +3145,8 @@
 7.6.4.p2/21 IsoC.Headers.convertingByPragma, IsoC.Headers.isRoundedByPragma
 7.6.4.p2/22 IsoC.Headers.convertingByPragma, IsoC.Headers.isRoundedByPragma
 7.6.4.p2/23 IsoC.Headers.convertingByPragma, IsoC.Headers.isRoundedByPragma
-7.6.4.p2/24 IsoC.Headers.isDecimalBehind?
-7.6.4.p2/25 IsoC.Headers.isDecimalBehind?
+7.6.4.p2/24 IsoC.Headers.isDecimalSuffix?
+7.6.4.p2/25 IsoC.Headers.isDecimalSuffix?
 7.6.5.1.p1/1 head
 7.6.5.1.p1/2 IsoC.Library.Math.exceptions
 7.6.5.1.p1/3 IsoC.Library.Math.exceptions
@@ -3544,7 +3544,7 @@
 7.12.1.p20/4 IsoC.Headers.mathH
 7.12.1.p20/5 IsoC.Headers.mathH
 7.12.1.p20/6 IsoC.Headers.mathH
-7.12.1.p20/7 IsoC.Headers.mathH
+7.12.1.p20/7 IsoC.Headers.macroOrIdentifier, IsoC.isDefined
 7.12.1.p20/8 IsoC.Headers.macroOnly, IsoC.Translate.checkMacroOnly
 7.12.1.p20/9 IsoC.Headers.fenvH
 7.12.2.p1/1 reader
@@ -4964,7 +4964,7 @@
 7.13.1.p3/3 IsoC.Headers.setjmpH
 7.13.1.p3/4 IsoC.Library.Jump
 7.13.1.p3/5 IsoC.Library.Jump
-7.13.1.p4/1 reader
+7.13.1.p4/1 IsoC.Headers.macroOrIdentifier, IsoC.isDefined
 7.13.1.p4/2 IsoC.Headers.macroOnly, IsoC.Translate.checkMacroOnly
 7.13.2.1.p1/1 IsoC.Headers.prototypes
 7.13.2.1.p1/2 IsoC.Headers.prototypes
@@ -5045,7 +5045,7 @@
 7.16.1.p4/4 IsoC.Library.vaStart
 7.16.1.p4/5 IsoC.Library.forgetList, IsoC.Library.listOf, IsoC.Translate.generic
 7.16.2.1.p1/1 IsoC.Headers.stdargH
-7.16.2.1.p1/2 reader
+7.16.2.1.p1/2 IsoC.Headers.macroOrIdentifier, IsoC.isDefined
 7.16.2.1.p1/3 IsoC.Headers.macroOnly, IsoC.Translate.checkMacroOnly
 7.16.2.1.p1/4 IsoC.Activation.lists, IsoC.Library.vaEnd
 7.16.2.2.p1/1 IsoC.Headers.prototypes
@@ -5107,7 +5107,7 @@
 7.17.1.p6/4 IsoC.Translate.atomicCall
 7.17.1.p6/5 IsoC.Translate.atomicCall
 7.17.1.p6/6 IsoC.Headers.stdatomicH
-7.17.1.p7/1 IsoC.Headers.stdatomicH
+7.17.1.p7/1 IsoC.Headers.macroOrIdentifier, IsoC.isDefined
 7.17.1.p7/2 IsoC.Headers.macroOnly, IsoC.Translate.checkMacroOnly
 7.17.2.1.p1/1 IsoC.Memory.begin_, IsoC.Memory.spoil
 7.17.2.1.p1/2 IsoC.Machine.initialBytes
@@ -5258,28 +5258,28 @@
 7.18.1.p2/1 IsoC.Headers.stdbitH
 7.18.1.p2/2 IsoC.Headers.stdbitH
 7.18.1.p2/3 IsoC.Headers.stdbitH
-7.18.1.p3/1 IsoC.Library.Bits.firstOf
-7.18.1.p4/1 IsoC.Library.Bits.firstOf
-7.18.1.p5/1 reader
+7.18.1.p3/1 IsoC.Library.Bits.bitsOf
+7.18.1.p4/1 IsoC.Library.Bits.bitsOf
+7.18.1.p5/1 IsoC.Headers.macroOrIdentifier, IsoC.isDefined
 7.18.1.p5/2 IsoC.Headers.macroOnly, IsoC.Translate.checkMacroOnly
 7.18.2.p1/1 reader
-7.18.2.p1/2 reader
-7.18.2.p1/3 reader
-7.18.2.p1/4 reader
-7.18.2.p1/5 reader
-7.18.2.p1/6 reader
+7.18.2.p1/2 IsoC.Profile.ordered, IsoC.bytes_stand_as_the_order_says
+7.18.2.p1/3 IsoC.Profile.ordered, IsoC.bytes_stand_as_the_order_says
+7.18.2.p1/4 IsoC.Profile.ordered, IsoC.bytes_stand_as_the_order_says
+7.18.2.p1/5 IsoC.Profile.ordered, IsoC.bytes_stand_as_the_order_says
+7.18.2.p1/6 IsoC.Profile.ordered, IsoC.bytes_stand_as_the_order_says
 7.18.2.p2/1 IsoC.Headers.stdbitH
-7.18.2.p2/2 IsoC.Headers.stdbitH
-7.18.2.p2/3 IsoC.Headers.stdbitH
-7.18.2.p2/4 IsoC.Headers.stdbitH
-7.18.2.p2/5 IsoC.Headers.stdbitH
-7.18.2.p2/6 IsoC.Headers.stdbitH
-7.18.2.p2/7 IsoC.Headers.stdbitH
-7.18.2.p2/8 IsoC.Headers.stdbitH
-7.18.2.p3/1 IsoC.Headers.stdbitH
-7.18.2.p3/2 IsoC.Headers.stdbitH
-7.18.2.p3/3 IsoC.ByteOrder, IsoC.Headers.stdbitH
-7.18.2.p3/4 IsoC.Headers.stdbitH
+7.18.2.p2/2 IsoC.Headers.littleEndian
+7.18.2.p2/3 IsoC.Headers.littleEndian
+7.18.2.p2/4 IsoC.Headers.bigEndian
+7.18.2.p2/5 IsoC.Headers.bigEndian
+7.18.2.p2/6 IsoC.Headers.nativeOrder
+7.18.2.p2/7 IsoC.Headers.nativeOrder
+7.18.2.p2/8 IsoC.Headers.nativeOrder
+7.18.2.p3/1 IsoC.Headers.nativeOrder, IsoC.order_has_its_value
+7.18.2.p3/2 IsoC.Headers.nativeOrder, IsoC.order_has_its_value
+7.18.2.p3/3 IsoC.Headers.nativeOrder, IsoC.order_has_its_value
+7.18.2.p3/4 IsoC.Headers.bigEndian, IsoC.Headers.littleEndian
 7.18.3.p1/1 IsoC.Headers.prototypes
 7.18.3.p1/2 IsoC.Headers.prototypes
 7.18.3.p1/3 IsoC.Headers.prototypes
@@ -5288,11 +5288,11 @@
 7.18.3.p1/6 IsoC.Headers.prototypes
 7.18.3.p1/7 IsoC.Headers.prototypes
 7.18.3.p2/1 IsoC.Library.Bits.functions
-7.18.3.p2/2 IsoC.Headers.ofBits
-7.18.3.p2/3 IsoC.Headers.ofBits
+7.18.3.p2/2 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.3.p2/3 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
 7.18.3.p2/4 IsoC.Library.Bits.suffixes
-7.18.3.p2/5 IsoC.Headers.ofBits
-7.18.3.p2/6 IsoC.Headers.ofBits
+7.18.3.p2/5 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.3.p2/6 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
 7.18.4.p1/1 IsoC.Headers.prototypes
 7.18.4.p1/2 IsoC.Headers.prototypes
 7.18.4.p1/3 IsoC.Headers.prototypes
@@ -5301,11 +5301,11 @@
 7.18.4.p1/6 IsoC.Headers.prototypes
 7.18.4.p1/7 IsoC.Headers.prototypes
 7.18.4.p2/1 IsoC.Library.Bits.functions
-7.18.4.p2/2 IsoC.Headers.ofBits
-7.18.4.p2/3 IsoC.Headers.ofBits
-7.18.4.p2/4 IsoC.Headers.ofBits
-7.18.4.p2/5 IsoC.Headers.ofBits
-7.18.4.p2/6 IsoC.Headers.ofBits
+7.18.4.p2/2 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.4.p2/3 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.4.p2/4 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.4.p2/5 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.4.p2/6 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
 7.18.5.p1/1 IsoC.Headers.prototypes
 7.18.5.p1/2 IsoC.Headers.prototypes
 7.18.5.p1/3 IsoC.Headers.prototypes
@@ -5314,11 +5314,11 @@
 7.18.5.p1/6 IsoC.Headers.prototypes
 7.18.5.p1/7 IsoC.Headers.prototypes
 7.18.5.p2/1 IsoC.Library.Bits.functions
-7.18.5.p2/2 IsoC.Headers.ofBits
-7.18.5.p2/3 IsoC.Headers.ofBits
-7.18.5.p2/4 IsoC.Headers.ofBits
-7.18.5.p2/5 IsoC.Headers.ofBits
-7.18.5.p2/6 IsoC.Headers.ofBits
+7.18.5.p2/2 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.5.p2/3 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.5.p2/4 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.5.p2/5 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.5.p2/6 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
 7.18.6.p1/1 IsoC.Headers.prototypes
 7.18.6.p1/2 IsoC.Headers.prototypes
 7.18.6.p1/3 IsoC.Headers.prototypes
@@ -5327,11 +5327,11 @@
 7.18.6.p1/6 IsoC.Headers.prototypes
 7.18.6.p1/7 IsoC.Headers.prototypes
 7.18.6.p2/1 IsoC.Library.Bits.functions
-7.18.6.p2/2 IsoC.Headers.ofBits
-7.18.6.p2/3 IsoC.Headers.ofBits
-7.18.6.p2/4 IsoC.Headers.ofBits
-7.18.6.p2/5 IsoC.Headers.ofBits
-7.18.6.p2/6 IsoC.Headers.ofBits
+7.18.6.p2/2 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.6.p2/3 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.6.p2/4 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.6.p2/5 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.6.p2/6 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
 7.18.7.p1/1 IsoC.Headers.prototypes
 7.18.7.p1/2 IsoC.Headers.prototypes
 7.18.7.p1/3 IsoC.Headers.prototypes
@@ -5341,11 +5341,11 @@
 7.18.7.p1/7 IsoC.Headers.prototypes
 7.18.7.p2/1 IsoC.Library.Bits.functions
 7.18.7.p2/2 IsoC.Library.Bits.functions
-7.18.7.p2/3 IsoC.Headers.ofBits
-7.18.7.p2/4 IsoC.Headers.ofBits
-7.18.7.p2/5 IsoC.Headers.ofBits
-7.18.7.p2/6 IsoC.Headers.ofBits
-7.18.7.p2/7 IsoC.Headers.ofBits
+7.18.7.p2/3 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.7.p2/4 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.7.p2/5 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.7.p2/6 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.7.p2/7 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
 7.18.8.p1/1 IsoC.Headers.prototypes
 7.18.8.p1/2 IsoC.Headers.prototypes
 7.18.8.p1/3 IsoC.Headers.prototypes
@@ -5355,11 +5355,11 @@
 7.18.8.p1/7 IsoC.Headers.prototypes
 7.18.8.p2/1 IsoC.Library.Bits.functions
 7.18.8.p2/2 IsoC.Library.Bits.functions
-7.18.8.p2/3 IsoC.Headers.ofBits
-7.18.8.p2/4 IsoC.Headers.ofBits
-7.18.8.p2/5 IsoC.Headers.ofBits
-7.18.8.p2/6 IsoC.Headers.ofBits
-7.18.8.p2/7 IsoC.Headers.ofBits
+7.18.8.p2/3 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.8.p2/4 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.8.p2/5 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.8.p2/6 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.8.p2/7 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
 7.18.9.p1/1 IsoC.Headers.prototypes
 7.18.9.p1/2 IsoC.Headers.prototypes
 7.18.9.p1/3 IsoC.Headers.prototypes
@@ -5369,11 +5369,11 @@
 7.18.9.p1/7 IsoC.Headers.prototypes
 7.18.9.p2/1 IsoC.Library.Bits.functions
 7.18.9.p2/2 IsoC.Library.Bits.functions
-7.18.9.p2/3 IsoC.Headers.ofBits
-7.18.9.p2/4 IsoC.Headers.ofBits
-7.18.9.p2/5 IsoC.Headers.ofBits
-7.18.9.p2/6 IsoC.Headers.ofBits
-7.18.9.p2/7 IsoC.Headers.ofBits
+7.18.9.p2/3 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.9.p2/4 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.9.p2/5 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.9.p2/6 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.9.p2/7 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
 7.18.10.p1/1 IsoC.Headers.prototypes
 7.18.10.p1/2 IsoC.Headers.prototypes
 7.18.10.p1/3 IsoC.Headers.prototypes
@@ -5383,11 +5383,11 @@
 7.18.10.p1/7 IsoC.Headers.prototypes
 7.18.10.p2/1 IsoC.Library.Bits.functions
 7.18.10.p2/2 IsoC.Library.Bits.functions
-7.18.10.p2/3 IsoC.Headers.ofBits
-7.18.10.p2/4 IsoC.Headers.ofBits
-7.18.10.p2/5 IsoC.Headers.ofBits
-7.18.10.p2/6 IsoC.Headers.ofBits
-7.18.10.p2/7 IsoC.Headers.ofBits
+7.18.10.p2/3 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.10.p2/4 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.10.p2/5 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.10.p2/6 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.10.p2/7 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
 7.18.11.p1/1 IsoC.Headers.prototypes
 7.18.11.p1/2 IsoC.Headers.prototypes
 7.18.11.p1/3 IsoC.Headers.prototypes
@@ -5396,11 +5396,11 @@
 7.18.11.p1/6 IsoC.Headers.prototypes
 7.18.11.p1/7 IsoC.Headers.prototypes
 7.18.11.p2/1 IsoC.Library.Bits.functions
-7.18.11.p3/1 IsoC.Headers.ofBits
-7.18.11.p3/2 IsoC.Headers.ofBits
-7.18.11.p3/3 IsoC.Headers.ofBits
-7.18.11.p3/4 IsoC.Headers.ofBits
-7.18.11.p3/5 IsoC.Headers.ofBits
+7.18.11.p3/1 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.11.p3/2 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.11.p3/3 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.11.p3/4 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.11.p3/5 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
 7.18.12.p1/1 IsoC.Headers.prototypes
 7.18.12.p1/2 IsoC.Headers.prototypes
 7.18.12.p1/3 IsoC.Headers.prototypes
@@ -5409,11 +5409,11 @@
 7.18.12.p1/6 IsoC.Headers.prototypes
 7.18.12.p1/7 IsoC.Headers.prototypes
 7.18.12.p2/1 IsoC.Library.Bits.functions
-7.18.12.p2/2 IsoC.Headers.ofBits
-7.18.12.p2/3 IsoC.Headers.ofBits
-7.18.12.p2/4 IsoC.Headers.ofBits
-7.18.12.p2/5 IsoC.Headers.ofBits
-7.18.12.p2/6 IsoC.Headers.ofBits
+7.18.12.p2/2 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.12.p2/3 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.12.p2/4 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.12.p2/5 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.12.p2/6 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
 7.18.13.p1/1 IsoC.Headers.prototypes
 7.18.13.p1/2 IsoC.Headers.prototypes
 7.18.13.p1/3 IsoC.Headers.prototypes
@@ -5422,10 +5422,10 @@
 7.18.13.p1/6 IsoC.Headers.prototypes
 7.18.13.p1/7 IsoC.Headers.prototypes
 7.18.13.p2/1 IsoC.Library.Bits.functions
-7.18.13.p2/2 IsoC.Headers.ofBits
-7.18.13.p2/3 IsoC.Headers.ofBits
-7.18.13.p2/4 IsoC.Headers.ofBits
-7.18.13.p2/5 IsoC.Headers.ofBits
+7.18.13.p2/2 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.13.p2/3 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.13.p2/4 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.13.p2/5 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
 7.18.14.p1/1 IsoC.Headers.prototypes
 7.18.14.p1/2 IsoC.Headers.prototypes
 7.18.14.p1/3 IsoC.Headers.prototypes
@@ -5436,11 +5436,11 @@
 7.18.14.p2/1 IsoC.Library.Bits.functions
 7.18.14.p3/1 IsoC.Library.Bits.functions
 7.18.14.p3/2 IsoC.Library.Bits.functions
-7.18.14.p3/3 IsoC.Headers.ofBits
-7.18.14.p3/4 IsoC.Headers.ofBits
-7.18.14.p3/5 IsoC.Headers.ofBits
-7.18.14.p3/6 IsoC.Headers.ofBits
-7.18.14.p3/7 IsoC.Headers.ofBits
+7.18.14.p3/3 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.14.p3/4 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.14.p3/5 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.14.p3/6 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.14.p3/7 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
 7.18.15.p1/1 IsoC.Headers.prototypes
 7.18.15.p1/2 IsoC.Headers.prototypes
 7.18.15.p1/3 IsoC.Headers.prototypes
@@ -5451,10 +5451,10 @@
 7.18.15.p2/1 IsoC.Library.Bits.functions
 7.18.15.p3/1 IsoC.Library.Bits.functions
 7.18.15.p3/2 IsoC.Library.Bits.functions
-7.18.15.p3/3 IsoC.Headers.ofBits
-7.18.15.p3/4 IsoC.Headers.ofBits
-7.18.15.p3/5 IsoC.Headers.ofBits
-7.18.15.p3/6 IsoC.Headers.ofBits
+7.18.15.p3/3 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.15.p3/4 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.15.p3/5 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.15.p3/6 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
 7.18.16.p1/1 IsoC.Headers.prototypes
 7.18.16.p1/2 IsoC.Headers.prototypes
 7.18.16.p1/3 IsoC.Headers.prototypes
@@ -5465,10 +5465,10 @@
 7.18.16.p2/1 IsoC.Library.Bits.functions
 7.18.16.p2/2 IsoC.Library.Bits.functions
 7.18.16.p3/1 IsoC.Library.Bits.functions
-7.18.16.p3/2 IsoC.Headers.ofBits
-7.18.16.p3/3 IsoC.Headers.ofBits
-7.18.16.p3/4 IsoC.Headers.ofBits
-7.18.16.p3/5 IsoC.Headers.ofBits
+7.18.16.p3/2 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.16.p3/3 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.16.p3/4 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
+7.18.16.p3/5 IsoC.Headers.genericBits, IsoC.Translate.bitsCall
 7.19.p1/1 IsoC.Headers.stdboolH
 7.20.1.p1/1 IsoC.Headers.stdckdintH
 7.20.1.p2/1 IsoC.Headers.stdckdintH
@@ -5943,7 +5943,7 @@
 7.23.6.2.p8/63 IsoC.Library.convertOne
 7.23.6.2.p8/64 IsoC.Library.convertOne
 7.23.6.2.p8/65 IsoC.Library.convertOne
-7.23.6.2.p9/1 IsoC.Library.argument, IsoC.Library.convertOne, IsoC.Library.specificationAt, IsoC.Place.isCritical
+7.23.6.2.p9/1 IsoC.Library.argument, IsoC.Library.convertOne, IsoC.Library.specificationAt
 7.23.6.2.p10/1 IsoC.Library.emit
 7.23.6.2.p11/1 IsoC.Library.hexadecimal
 7.23.6.2.p12/1 reader
@@ -6053,7 +6053,7 @@
 7.23.6.3.p12/47 IsoC.Library.scanOne
 7.23.6.3.p12/48 IsoC.Library.scanOne
 7.23.6.3.p12/49 IsoC.Library.scanOne
-7.23.6.3.p13/1 IsoC.Library.scanOne, IsoC.Place.isCritical
+7.23.6.3.p13/1 IsoC.Library.scanOne
 7.23.6.3.p14/1 IsoC.Library.scanOne
 7.23.6.3.p15/1 IsoC.Library.readItem
 7.23.6.3.p15/2 reader
@@ -6661,7 +6661,7 @@
 7.26.1.p1/1 IsoC.Headers.stringH
 7.26.1.p1/2 IsoC.Headers.stringH
 7.26.1.p1/3 IsoC.Headers.stringH
-7.26.1.p1/4 IsoC.Library.readArray
+7.26.1.p1/4 IsoC.Library.beyond, IsoC.Library.checkLength
 7.26.1.p2/1 IsoC.Headers.stringH
 7.26.1.p2/2 IsoC.Headers.stringH
 7.26.1.p2/3 IsoC.Headers.stringH
@@ -7612,7 +7612,7 @@
 7.31.2.2.p8/61 IsoC.Library.convertOne
 7.31.2.2.p8/62 IsoC.Library.convertOne
 7.31.2.2.p8/63 IsoC.Library.convertOne
-7.31.2.2.p9/1 IsoC.Library.convertOne, IsoC.Place.isCritical
+7.31.2.2.p9/1 IsoC.Library.convertOne
 7.31.2.2.p10/1 IsoC.Library.emit
 7.31.2.2.p11/1 IsoC.Library.hexadecimal
 7.31.2.2.p12/1 reader
@@ -7719,7 +7719,7 @@
 7.31.2.3.p12/43 IsoC.Library.scanOne
 7.31.2.3.p12/44 IsoC.Library.scanOne
 7.31.2.3.p12/45 IsoC.Library.scanOne
-7.31.2.3.p13/1 IsoC.Library.scanOne, IsoC.Place.isCritical
+7.31.2.3.p13/1 IsoC.Library.scanOne
 7.31.2.3.p14/1 IsoC.Library.scanOne
 7.31.2.3.p15/1 IsoC.Library.readItem
 7.31.2.3.p15/2 reader
@@ -7859,7 +7859,7 @@
 7.31.3.10.p6/1 IsoC.Library.ungetwc
 7.31.4.1.p1/1 IsoC.Headers.wcharH
 7.31.4.1.p1/2 IsoC.Library.WideStrings.readWide
-7.31.4.1.p1/3 IsoC.Library.WideStrings.readWide
+7.31.4.1.p1/3 IsoC.Library.beyond, IsoC.Library.checkLength
 7.31.4.1.p2/1 IsoC.Library.WideStrings.readWide
 7.31.4.1.p2/2 IsoC.Library.WideStrings.readWide
 7.31.4.1.p2/3 IsoC.Library.WideStrings.readWide
@@ -8499,7 +8499,7 @@ F.3.p20/40 IsoC.Library.Math.unaries
 F.3.p20/41 IsoC.Library.Math.unaries
 F.3.p20/42 IsoC.Library.Math.unaries
 F.3.p20/43 IsoC.Library.Math.unaries
-F.4.p1/1 IsoC.Translate.condition, IsoC.convertArithmetic, IsoC.floatingToInteger
+F.4.p1/1 IsoC.convertArithmetic
 F.4.p1/2 IsoC.Machine.convert, IsoC.floatingToInteger
 F.4.p1/3 IsoC.floatingToInteger
 F.4.p1/4 IsoC.Machine.convert, IsoC.floatingToInteger
@@ -9200,7 +9200,7 @@ H.1.p1/1 reader
 H.1.p1/2 reader
 H.1.p1/3 reader
 H.1.p2/1 IsoC.FloatingProfile.hasAnnexH
-H.1.p2/2 IsoC.FloatingProfile.hasAnnexH, IsoC.Profile.faults
+H.1.p2/2 IsoC.FloatingProfile.hasAnnexH, IsoC.Profile.faults, IsoC.annex_h_needs_60559
 H.1.p2/3 reader
 H.2.1.p1/1 reader
 H.2.1.p1/2 reader
@@ -9359,7 +9359,7 @@ H.4.4.p1/7 reader
 H.4.4.p1/8 IsoC.Library.Encodings.entries
 H.4.4.p1/9 reader
 H.4.4.p1/10 IsoC.Library.Encodings.entries
-H.5.1.p1/1 IsoC.furtherName?
+H.5.1.p1/1 IsoC.Further.isOffered, IsoC.furtherName?, IsoC.isFurther
 H.5.1.p1/2 IsoC.Further.hasKeyword
 H.5.1.p1/3 IsoC.Further.hasKeyword
 H.5.1.p1/4 IsoC.Further.hasKeyword
@@ -9368,7 +9368,7 @@ H.5.1.p1/6 IsoC.Further.hasKeyword
 H.5.1.p1/7 IsoC.Further.hasKeyword
 H.5.1.p1/8 IsoC.Further.hasKeyword
 H.5.2.p1/1 reader
-H.5.2.p2/1 IsoC.furtherSuffixAt?, IsoC.lexemeOf
+H.5.2.p2/1 IsoC.Further.isOffered, IsoC.furtherSuffix?, IsoC.furtherSuffixAt?
 H.5.2.p3/1 IsoC.floatingConstant
 H.5.2.p4/1 IsoC.floatingConstant
 H.5.2.p5/1 IsoC.Further.type
@@ -9425,9 +9425,9 @@ H.10.p2/1 IsoC.Environment.raise
 H.10.p3/1 IsoC.Headers.isRoundedByPragma
 H.10.p3/2 IsoC.Headers.isRoundedByPragma
 H.10.p4/1 IsoC.Headers.isRoundedByPragma
-H.10.p4/2 IsoC.Headers.isDecimalBehind?
+H.10.p4/2 IsoC.Headers.isDecimalSuffix?
 H.10.p4/3 IsoC.Headers.isOfEncodings
-H.10.p5/1 IsoC.Headers.isDecimalBehind?, IsoC.Headers.isRoundedByPragma
+H.10.p5/1 IsoC.Headers.isDecimalSuffix?, IsoC.Headers.isNarrowing, IsoC.Headers.isRoundedByPragma
 H.10.p5/2 IsoC.Headers.isOfEncodings
 H.11.1.p1/1 reader
 H.11.1.p2/1 IsoC.Headers.furtherOfMath
@@ -10719,18 +10719,18 @@ K.3.9.4.2.3.p9/1 IsoC.Library.Bounds.toBytesOf
 K.3.9.4.2.3.p9/2 IsoC.Library.Bounds.toBytesOf
 L.1.p1/1 reader
 L.1.p2/1 IsoC.TranslationProfile.isAnalyzable
-L.2.p1/1 IsoC.Place.isCritical
-L.2.p1/2 IsoC.Place.isCritical
-L.2.p2/1 IsoC.Place.isCritical
-L.2.p2/2 IsoC.Place.isCritical
-L.2.p2/3 IsoC.Place.isCritical
-L.2.p2/4 IsoC.Place.isCritical
-L.2.p2/5 IsoC.Place.isCritical
-L.2.p2/6 IsoC.Place.isCritical
-L.2.p2/7 IsoC.Place.isCritical
-L.2.p2/8 IsoC.Place.isCritical
-L.2.p2/9 IsoC.Place.isCritical
-L.2.p2/10 IsoC.Library.takenAs, IsoC.Place.isCritical
-L.2.p2/11 IsoC.Place.isCritical
-L.2.p2/12 IsoC.Place.isCritical
-L.2.p2/13 IsoC.Place.isCritical
+L.2.p1/1 IsoC.Stop.undefined, IsoC.critical
+L.2.p1/2 IsoC.Stop.undefined, IsoC.critical
+L.2.p2/1 IsoC.Stop.undefined, IsoC.critical
+L.2.p2/2 IsoC.Machine.isForObject, IsoC.Memory.checkAccess, IsoC.Memory.locate
+L.2.p2/3 IsoC.Link.isChanged, IsoC.Program.join, IsoC.Translate.checkMismatched
+L.2.p2/4 IsoC.Machine.callFunction, IsoC.Program.join, IsoC.Translate.checkMismatched
+L.2.p2/5 IsoC.Memory.locate
+L.2.p2/6 IsoC.Memory.checkAccess
+L.2.p2/7 IsoC.Machine.compute, IsoC.Memory.checkAlignment, IsoC.Memory.locate
+L.2.p2/8 IsoC.Memory.locate
+L.2.p2/9 IsoC.Memory.checkAccess
+L.2.p2/10 IsoC.Library.Characters.characterOf, IsoC.Library.readArray, IsoC.Library.takenAs, IsoC.Library.writeArray, IsoC.Machine.isForObject
+L.2.p2/11 IsoC.Library.longjmp
+L.2.p2/12 IsoC.Library.allocated, IsoC.Memory.checkUsable
+L.2.p2/13 IsoC.Library.beyond, IsoC.Library.checkLength

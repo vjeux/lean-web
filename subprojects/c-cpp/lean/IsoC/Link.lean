@@ -143,6 +143,60 @@ def ofMember (member : Member) : Member := { member with type := ofType own memb
 
 end Link
 
+/-! ## What is done with an object
+
+Two units can declare an object with types that aren't compatible. With Annex L it is another thing then whether something is stored there (C23 L.2p2/3).
+-/
+
+namespace Link
+
+mutual
+
+/-- Whether an expression does anything with an object but to read it: something could be stored there then. `isRead` is whether only what a place has is wanted. -/
+def changes (number : Nat) (isRead : Bool) : Expr → Bool
+  | .node (.object (.static own) _) _ => own = number && !isRead
+  | .node (.load _) [place] => changes number true place
+  | .node (.member ..) [place] | .node (.indirect _) [place] | .node (.address _) [place] | .node (.decay _) [place] => changes number isRead place
+  | .node (.advance ..) [pointer, count] => changes number isRead pointer || changes number false count
+  | .node _ operands => changesAny number operands
+  | .branch condition a b => changes number false condition || changes number isRead a || changes number isRead b
+  | .comma first second => changes number false first || changes number isRead second
+  | .after _ rest => changes number isRead rest
+  | _ => false
+
+/-- The same for some expressions. -/
+def changesAny (number : Nat) : List Expr → Bool
+  | [] => false
+  | first :: rest => changes number false first || changesAny number rest
+
+end
+
+mutual
+
+/-- The same for a statement. -/
+def isChangedBy (number : Nat) : Statement → Bool
+  | .expression own | .atLeast _ _ own => changes number false own
+  | .block _ _ body => isChangedByAny number body
+  | .if_ condition a b => changes number false condition || isChangedBy number a || isChangedBy number b
+  | .loop _ condition step body _ => condition.any (changes number false) || step.any (changes number false) || isChangedBy number body
+  | .switch value _ _ body => changes number false value || isChangedBy number body
+  | .label _ body => isChangedBy number body
+  | .return_ value => value.any (changes number false)
+  | _ => false
+
+/-- The same for some statements. -/
+def isChangedByAny (number : Nat) : List Statement → Bool
+  | [] => false
+  | first :: rest => isChangedBy number first || isChangedByAny number rest
+
+end
+
+/-- The same for everything that some functions and some initializers do. -/
+def isChanged (functions : Array Function) (objects : Array StaticObject) (number : Nat) : Bool :=
+  functions.any (fun own => own.body.any (isChangedBy number) || own.sizes.any (changes number false)) || objects.any fun own => own.initializer.any (changes number false)
+
+end Link
+
 /-- One unit more. Two definitions of a name with external linkage leave the program without a meaning (C23 6.9.1p5/2), and so do two declarations whose types aren't compatible (C23 6.2.7p2) or that ask for different alignments (C23
 6.7.6p8/3, 5.2.1.1p1/7, 5.2.1.2p1/21, 6.2.2p2/1). -/
 def Program.join (profile : Profile) (all unit : Program) : Except Stop Program := do
@@ -152,7 +206,9 @@ def Program.join (profile : Profile) (all unit : Program) : Except Stop Program 
   let tags : Tags :=
     { records := all.tags.records ++ unit.tags.records.map fun own => { own with members := own.members.map (·.map (Link.ofMember front)) }
       enumerations := all.tags.enumerations ++ unit.tags.enumerations }
-  let agree (a b : Ty) : Except Stop Ty := if tags.compatible a b then .ok (compositeOf profile tags a b) else undefined "6.2.7" 2
+  -- C23 L.2p2/3, L.2p2/4
+  let agree (a b : Ty) (isCritical : Bool) : Except Stop Ty := if tags.compatible a b then .ok (compositeOf profile tags a b) else throw (.undefined ⟨"6.2.7", 2⟩ isCritical)
+  let changed (own other : Nat) : Bool := Link.isChanged unit.functions unit.objects own || Link.isChanged all.functions all.objects other
   -- Which one each function and each object is.
   let mut functions := all.functions
   let mut numbers : Array Nat := #[]
@@ -160,7 +216,8 @@ def Program.join (profile : Profile) (all unit : Program) : Except Stop Program 
   for (own, number) in unit.functions.zipIdx do
     let type := Link.ofType front own.type
     let found := if own.linkage = .external then functions.findIdx? fun other => other.linkage = .external && other.name = own.name && !other.isInline else none
-    if own.linkage = .external && all.objects.any (fun other => other.linkage = .external && other.name = own.name) then undefined "6.2.7" 2
+    if own.linkage = .external then
+      if let some other := all.objects.findIdx? fun other => other.linkage = .external && other.name = own.name then throw (.undefined ⟨"6.2.7", 2⟩ (own.isUsed || Link.isChanged all.functions all.objects other))
     match found with
     | none =>
       numbers := numbers.push functions.size
@@ -173,7 +230,7 @@ def Program.join (profile : Profile) (all unit : Program) : Except Stop Program 
     | some other =>
       numbers := numbers.push other
       let some before := functions[other]? | unsupported "5.2.1.2" 1
-      let type ← agree before.type type
+      let type ← agree before.type type (before.isUsed || own.isUsed)
       -- C23 6.7.13.7p3/2
       if before.isNoReturn ≠ own.isNoReturn then undefined "6.7.13.7" 3
       let (isUsed, hasSpecifier) := (before.isUsed || own.isUsed, before.hasSpecifier || own.hasSpecifier)
@@ -186,10 +243,11 @@ def Program.join (profile : Profile) (all unit : Program) : Except Stop Program 
         functions := functions.setIfInBounds other (if own.body.isSome then { own with type, isUsed, hasSpecifier, inlines := before.inlines } else { before with type, isUsed, hasSpecifier })
   let mut objects := all.objects
   let mut places : Array Nat := #[]
-  for own in unit.objects do
+  for (own, number) in unit.objects.zipIdx do
     let type := Link.ofType front own.type
     let found := if own.linkage = .external then objects.findIdx? fun other => other.linkage = .external && other.name = own.name else none
-    if own.linkage = .external && all.functions.any (fun other => other.linkage = .external && other.name = own.name) then undefined "6.2.7" 2
+    if own.linkage = .external then
+      if let some other := all.functions.find? fun other => other.linkage = .external && other.name = own.name then throw (.undefined ⟨"6.2.7", 2⟩ (other.isUsed || Link.isChanged unit.functions unit.objects number))
     match found with
     | none =>
       places := places.push objects.size
@@ -197,7 +255,7 @@ def Program.join (profile : Profile) (all unit : Program) : Except Stop Program 
     | some other =>
       places := places.push other
       let some before := objects[other]? | unsupported "5.2.1.2" 1
-      let type ← agree before.type type
+      let type ← agree before.type type (changed number other)
       if own.isDefined && before.isDefined then undefined "6.9.1" 5
       if own.isThread ≠ before.isThread then undefined "6.7.2" 3
       if own.alignment.isSome && before.alignment.isSome && own.alignment ≠ before.alignment then undefined "6.7.6" 8

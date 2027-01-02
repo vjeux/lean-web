@@ -43,10 +43,10 @@ def listOf (ap : Pointer) : Lib (Activation × Nat) := do
   let (call, next, last) := (← number "__iso_call", ← number "__iso_next", ← number "__iso_rest")
   let all ← activations
   -- C23 7.16.2.2p2/2
-  if call = 0 then undefined "7.16.2.2" 2
-  let some own := all.find? (·.id + 1 = call) | undefined "7.16.2.2" 2
+  if call = 0 then critical "7.16.2.2" 2
+  let some own := all.find? (·.id + 1 = call) | critical "7.16.2.2" 2
   -- C23 7.16.1p4/5
-  if !(all.any (·.id + 1 = last)) then undefined "7.16.1" 4
+  if !(all.any (·.id + 1 = last)) then critical "7.16.1" 4
   return (own, next)
 
 /-- C23 7.16.2.5. What stands behind the first argument is never looked at (C23 7.16.2.5p4, 7.16.1p4/4, 7.16.2.5p2, 7.16.2.5p3/1, 7.16.2.5p6, 6.9.2p9). -/
@@ -94,7 +94,7 @@ def takenAs (wanted own : Ty) (value : Value) (isOfLibrary : Bool := false) : Li
       if a.toUnsigned = b.toUnsigned && profile.integers.represents a n && profile.integers.represents b n then return value
     | _, _ => pure ()
   | _, _, _ => pure ()
-  throw (Stop.undefined ⟨"7.16.2.2", 2⟩ (some isOfLibrary))
+  throw (Stop.undefined ⟨"7.16.2.2", 2⟩ isOfLibrary)
 
 /-- C23 7.16.2.2: a pointer to the next argument, which the macro reads as an object of the type that it names. `isPassed` where the list is a parameter of the function that asks (C23 7.16.2.2p2/3, 7.16.2.2p3/1, 7.16.2.2p3/2). -/
 def vaArg (ap : Pointer) (isPassed : Int) (rest : Rest) : Lib Pointer := do

@@ -15,9 +15,11 @@ namespace IsoC
 
 /-- The program that some files are, and whether anything was asked for it: `contents` has what a file has, by its name, and `units` are the names of those that are translation units. A rule that is broken stops it, at a place. `choices`
 are for what the text leaves open there (C23 6.10.5.5p2, 6.10.6p3, 5.2.1.2p1/23). -/
-def Program.ofFiles (profile : Profile) (contents : String → Option (List UInt8)) (units : List String) (choices : Choices := {}) : Except (Stop × String) (Program × Bool) := do
-  let units ← units.mapM fun name => (preprocess profile (.with profile contents) name choices).mapError fun why => (why, name)
-  (translateUnits profile (units.map fun ((tokens, _), choices) => (tokens, choices))).mapError fun mistake => (mistake.why, s!"{mistake.file}:{mistake.line}")
+def Program.ofFiles (profile : Profile) (contents : String → Option (List UInt8)) (units : List String) (choices : Choices := {}) : Except (Stop × String) (Program × Bool) :=
+  let all := units.zipIdx.map fun (name, unit) => match preprocess profile (.with profile contents) name choices with
+    | .ok ((tokens, _, noted), choices) => translateTokens profile unit tokens choices (noted.map fun why => ⟨why, name, 0⟩)
+    | .error why => .error ⟨why, name, 0⟩
+  (linked profile all).mapError fun mistake => (mistake.why, s!"{mistake.file}:{mistake.line}")
 
 /-- The program that one file is. -/
 def Program.ofText (profile : Profile) (text : String) : Except Stop Program :=
@@ -45,6 +47,6 @@ def Program.outcome (program : Program) (profile : Profile) (answer : Nat → Na
 
 /-- Whether nothing that a program does is undefined, whatever its arguments and its input are and whatever is chosen where the text leaves something open (C23 4p5). -/
 def Program.isDefined (program : Program) (profile : Profile) : Prop :=
-  ∀ (arguments : List String) (input : String) (answer : Nat → Nat) (steps : Nat) (place : Place) (isCritical : Option Bool), program.outcome profile answer arguments input steps ≠ .error (.undefined place isCritical)
+  ∀ (arguments : List String) (input : String) (answer : Nat → Nat) (steps : Nat) (place : Place) (isCritical : Bool), program.outcome profile answer arguments input steps ≠ .error (.undefined place isCritical)
 
 end IsoC

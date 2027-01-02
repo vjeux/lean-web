@@ -27,7 +27,7 @@ line | - | exits 100 | #line 99 "b.c"⏎int main(void) {⏎return __LINE__ * (__
 line-of-an-invocation | - | exits 3 | #define L __LINE__⏎int x;⏎int main(void) { return L; }
 predefined | - | exits 1 | int main(void) { return __STDC__ && __STDC_VERSION__ == 202311L && __STDC_HOSTED__ && sizeof __DATE__ == 12 && sizeof __TIME__ == 9; }
 pragma-operator | - | exits 0 | _Pragma("STDC FP_CONTRACT OFF") int main(void) { }
-error | - | refused: 6.10.7p1 | #error no⏎int main(void) { }
+error | - | refused: 4p4 | #error no⏎int main(void) { }
 warning | - | exits 0 | #warning careful⏎int main(void) { }
 null-directive | - | exits 0 | #⏎  #  /* */⏎int main(void) { }
 keywords-are-names | - | exits 1 | #define int long⏎#if int == 0 && true⏎#undef int⏎int main(void) { return 1; }⏎#endif
@@ -84,7 +84,7 @@ line-of-zero | - | undefined: 6.10.6p4 | #line 0⏎int main(void) { return 0; }
 unknown-pragma | - | exits 0 | #pragma something else⏎int main(void) { return 0; }
 odd-pragma-of-the-standard | - | undefined: 6.10.8p2 | #pragma STDC SOMETHING ON⏎int main(void) { return 0; }
 pragma-operator-2 | - | exits 0 | _Pragma(L"STDC FP_CONTRACT OFF") int main(void) { return 0; }
-define-of-a-predefined-one | - | undefined: 6.10.10.1p2 | #define __STDC__ 2⏎int main(void) { return 0; }
+define-of-a-predefined-one | - | undefined: 6.10.10.1p2 | #define __STDC__ 1⏎int main(void) { return 0; }
 predefined-ones | - | exits 1 | int main(void) { return __STDC__ == 1 && __STDC_HOSTED__ == 1 && __STDC_VERSION__ == 202311L && __STDC_UTF_16__ && __STDC_UTF_32__ && sizeof __DATE__ == 12 && sizeof __TIME__ == 9 && __STDC_EMBED_NOT_FOUND__ == 0 && __STDC_EMBED_FOUND__ == 1 && __STDC_EMBED_EMPTY__ == 2; }
 no-cplusplus | - | exits 1 | #ifndef __cplusplus⏎int main(void) { return 1; }⏎#endif
 embed-by-a-macro | - | exits 1 | #define R "main.c"⏎const char a[] = {⏎#embed R limit(1 + 1) prefix(1,) __suffix__(, 2)⏎}; int main(void) { return sizeof a == 4 && a[0] == 1 && a[1] == '#' && a[3] == 2; }

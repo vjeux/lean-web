@@ -19,6 +19,7 @@ def readWide (s : Pointer) (n : Nat) : Lib (List Int) := do
   if n = 0 then
     let _ ← readArray s 0
     return []
+  checkLength s (n * size)
   (List.range n).mapM fun (i : Nat) => do
     let .integer value ← load (← inMemory (Memory.move s ((i * size : Nat) : Int))) type | unsupported "7.31.4.1" 1
     return value
@@ -47,6 +48,7 @@ def wcsncpy (s1 s2 : Pointer) (n : Nat) : Lib Pointer := do
 
 /-- C23 7.31.4.3.3, 7.31.4.3.3p2, 7.31.4.3.3p3 -/
 def wmemcpy (s1 s2 : Pointer) (n : Nat) : Lib Pointer := do
+  let _ ← readArray s2 (n * (← wideSize))
   checkApart s1 s2 n n
   Strings.memmove s1 s2 (n * (← wideSize))
 
@@ -184,7 +186,7 @@ def wmemset (s : Pointer) (c : Int) (n : Nat) : Lib Pointer := do
 /-- The argument of these functions is a wide character or WEOF (C23 7.32.1p5/1, 7.32.1p5/2). -/
 def wideOf (wc : Int) : Lib (Option Nat) := do
   if wc = (← wideEnd) then return none
-  if !(← profile).integers.represents (← profile).integers.wideCharacters wc then undefined "7.32.1" 5
+  if !(← profile).integers.represents (← profile).integers.wideCharacters wc then critical "7.32.1" 5
   return some (codeOf wc)
 
 /-- Any number but 0 for a character of a class (C23 7.32.2.2.1p1). Where a byte stands for a character, the function of <ctype.h> says the same (C23 7.32.2.2.1p2, 7.32.1p6). -/
@@ -241,7 +243,7 @@ def wctype (property : Pointer) : Lib Nat := do
 /-- C23 7.32.2.3.2, 7.32.2.3.2p2/1, 7.32.2.3.2p4/1, 7.32.2.3.2p4/2 -/
 def iswctype (wc : Int) (desc : Nat) : Lib Int := do
   if desc = 0 then return 0
-  let some kind := (kinds ++ (← localeOf .ctype).classes)[desc - 1]? | undefined "7.32.2.3.2" 2
+  let some kind := (kinds ++ (← localeOf .ctype).classes)[desc - 1]? | critical "7.32.2.3.2" 2
   checkDescribed false desc "7.32.2.3.2"
   tests kind wc
 
@@ -273,9 +275,9 @@ def wctrans (property : Pointer) : Lib (Option Pointer) := do
 /-- C23 7.32.3.2.2, 7.32.3.2.2p2/1, 7.32.3.2.2p3/1, 7.32.3.2.2p3/2, 7.32.3.2.2p4/1, 7.32.3.2.2p4/2 -/
 def towctrans (wc : Int) (desc : Pointer) : Lib Int := do
   if ← isNull desc then return wc
-  let some storage := (← data).own["wctrans"]? | undefined "7.32.3.2.2" 2
+  let some storage := (← data).own["wctrans"]? | critical "7.32.3.2.2" 2
   let own ← inMemory (Memory.start storage)
-  if desc.address < own.address || (desc.address - own.address) % 4 ≠ 0 then undefined "7.32.3.2.2" 2
+  if desc.address < own.address || (desc.address - own.address) % 4 ≠ 0 then critical "7.32.3.2.2" 2
   let number := (desc.address - own.address) / 4
   checkDescribed true number "7.32.3.2.2"
   match number with

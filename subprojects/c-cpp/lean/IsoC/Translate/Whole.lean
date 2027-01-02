@@ -61,13 +61,23 @@ def checkUses : Translate Unit := do
     let isInlineDefinition := own.isInline && own.linkage = .external && !state.external.contains number
     if own.isInline && own.linkage = .external then
       -- C23 6.7.5p7/2
-      if own.body.isNone then undefined "6.7.5" 7
+      if own.body.isNone then note "6.7.5" 7
       if isInlineDefinition && state.inlineBreaks.contains number then refuse "6.7.5" 3
     if own.linkage = .internal && own.body.isNone && state.usedFunctions.contains number then refuse "6.9.1" 3
     -- One that isn't an inline definition is an external one.
     modify fun state => { state with functions := state.functions.modify number ({ · with isInline := isInlineDefinition, isUsed := state.usedFunctions.contains number }) }
   for (own, number) in state.objects.zipIdx do
     if own.linkage = .internal && !own.isDefined && state.usedObjects.contains number then refuse "6.9.1" 3
+
+/-- All declarations of an object or a function have compatible types (C23 6.2.7p2/1). With Annex L it makes a difference whether the program can store something there or uses the function (C23 L.2p2/3, L.2p2/4). -/
+def checkMismatched : Translate Unit := do
+  let state ← get
+  if let some (place, entity) := state.mismatched.getLast? then
+    modify fun state => { state with here := place }
+    throw (.undefined ⟨"6.2.7", 2⟩ (match entity with
+      | .function number => state.usedFunctions.contains number
+      | .object (.static number) _ => Link.isChanged state.functions state.objects number
+      | _ => false))
 
 /-- The declarations of an object agree in the alignment that they ask for: where its definition asks for none, no other one does, and otherwise each asks for the same or for none (C23 6.7.6p8/1, 6.7.6p8/2). -/
 def checkAlignments : Translate Unit := do
@@ -78,8 +88,8 @@ def checkAlignments : Translate Unit := do
       let definitions := own.filter (·.2.2)
       if !definitions.isEmpty then
         match definitions.findSome? (·.2.1) with
-        | none => undefined "6.7.6" 8
-        | some wanted => if own.any fun (_, other, _) => other.any (· ≠ wanted) then undefined "6.7.6" 8
+        | none => note "6.7.6" 8
+        | some wanted => if own.any fun (_, other, _) => other.any (· ≠ wanted) then note "6.7.6" 8
 
 /-- C23 6.9.1. Each external declaration is as good as read before the next one begins. -/
 def unitOf (parts : Parts) (tree : Tree Rule) : Translate Unit := do
@@ -94,6 +104,10 @@ def unitOf (parts : Parts) (tree : Tree Rule) : Translate Unit := do
   completeTentative
   checkAlignments
   checkUses
+  if let some (place, why) := (← get).noted then
+    modify fun state => { state with here := place }
+    throw why
+  checkMismatched
 
 end Translate
 
@@ -113,13 +127,20 @@ def isInferredAgain (lexemes : Array Lexeme) (at_ : Nat) : Bool :=
   let specifiers := (lexemes.extract 0 (at_ - 1)).toList.reverse.takeWhile fun own => own.category = .keyword && others.contains own.text
   lexemes[at_]?.any (·.text = "=") && lexemes[at_ - 1]?.any (·.category = .identifier) && specifiers.any (·.text = "auto")
 
-/-- Phase 7 for the tokens that are left behind the preprocessor: a program of one translation unit, or the first rule that is broken. A program that no production can have breaks a rule of syntax, which is that of the rule that asked for
-something else at the last place that could be reached (C23 5.2.1.3p1/1, 5.2.1.2p1/20). -/
-def translateTokens (profile : Profile) (unit : Nat) (tokens : List Token) (choices : Choices := {}) : Except Mistake (Program × Choices) := do
-  let at_ (why : Stop) (token : Option Lexeme) : Mistake := ⟨why, (token.map (·.file)).getD "", (token.map (·.line)).getD 0⟩
+/-- What is said of several things that stop a translation: a rule of syntax or a constraint that is broken before anything else, and otherwise what came first (C23 5.2.1.3p1/1). -/
+def Mistake.said (first : Mistake) (others : List Mistake) : Mistake :=
+  let isRefused (own : Mistake) : Bool := match own.why with | .refused _ => true | _ => false
+  ((first :: others).find? isRefused).getD first
+
+/-- Phase 7 for the tokens that are left behind the preprocessor: a program of one translation unit, or what stops it. A program that no production can have breaks a rule of syntax, which is that of the production that would have needed
+something else at the last place that could be reached (C23 5.2.1.3p1/1, 5.2.1.2p1/20). `noted` is what the preprocessor has found without a meaning. -/
+def translateTokens (profile : Profile) (unit : Nat) (tokens : List Token) (choices : Choices := {}) (noted : Option Mistake := none) : Except Mistake (Program × Choices) := do
+  let at_ (why : Stop) (token : Option Lexeme) : Mistake :=
+    let own : Mistake := ⟨why, (token.map (·.file)).getD "", (token.map (·.line)).getD 0⟩
+    match noted with | some first => first.said [own] | none => own
   let lexemes ← match lexemesOf profile tokens with
     | .ok lexemes => pure lexemes.toArray
-    | .error why => throw ⟨why, "", 0⟩
+    | .error why => throw (at_ why none)
   let (tree, _) ← match (phrases lexemes).parse .translationUnit {} with
     | .ok own => pure own
     | .error mistake =>
@@ -127,13 +148,18 @@ def translateTokens (profile : Profile) (unit : Nat) (tokens : List Token) (choi
       let place := (mistake.rule.map (·.place)).getD ⟨"6.9.1", 1⟩
       throw (at_ (.refused place) (lexemes[mistake.place]? <|> lexemes.back?))
   let (result, state) := ((Translate.unitOf (Translate.parts Translate.generic deepest) tree).run { profile, tokens := lexemes, unit }).run.run { scopes := [Translate.firstScope (Translate.genericNames profile)], choices }
-  match result with
-  | .ok () => return ({ tags := state.tags, objects := state.objects, functions := checkedJumps state.functions, hasProperties := state.hasProperties }, state.choices)
-  | .error why => throw (at_ why lexemes[state.here]?)
+  match result, noted with
+  | .ok (), none => return ({ tags := state.tags, objects := state.objects, functions := checkedJumps state.functions, hasProperties := state.hasProperties }, state.choices)
+  | .ok (), some first => throw first
+  | .error why, _ =>
+    let own := at_ why lexemes[state.here]?
+    throw (match state.noted with | some (place, before) => (at_ before lexemes[place]?).said [own] | none => own)
 
-/-- The program that several translation units are, each as its tokens with the answers that are left for it (C23 5.2.1.1), and whether anybody has asked for one. -/
-def translateUnits (profile : Profile) (units : List (List Token × Choices)) : Except Mistake (Program × Bool) := do
-  let all ← units.zipIdx.mapM fun ((tokens, choices), unit) => translateTokens profile unit tokens choices
+/-- The program that several translation units are, each translated by itself (C23 5.2.1.1), and whether anybody has asked for one. -/
+def linked (profile : Profile) (units : List (Except Mistake (Program × Choices))) : Except Mistake (Program × Bool) := do
+  let wrong := units.filterMap fun own => match own with | .error why => some why | .ok _ => none
+  if let first :: others := wrong then throw (first.said others)
+  let all := units.filterMap (·.toOption)
   match Program.link profile (all.map (·.1)) with
   | .ok program => return (program, all.any fun (_, choices) => choices.count ≠ 0)
   | .error why => throw ⟨why, "", 0⟩

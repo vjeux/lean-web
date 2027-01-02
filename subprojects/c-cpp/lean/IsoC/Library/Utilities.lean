@@ -152,11 +152,11 @@ def aligned_alloc (alignment size : Nat) : Lib (Option Pointer) := do
     modify fun state => { state with memory := { state.memory with storages := state.memory.storages.modify number fun own => { own with asked := some alignment } } }
   return own
 
-/-- The storage instance that a pointer was returned for and that hasn't been given back (C23 7.24.4.4p2/3). -/
+/-- The storage instance that a pointer was returned for and that hasn't been given back (C23 7.24.4.4p2/3, L.2p2/12). -/
 def allocated (ptr : Pointer) (clause : String) (paragraph : Nat) : Lib (Nat × Storage) := do
-  let .storage number := ptr.origin | undefined clause paragraph
-  let some own := (← get).memory.storages[number]? | undefined clause paragraph
-  if !own.isFreeable || own.address ≠ ptr.address then undefined clause paragraph
+  let .storage number := ptr.origin | critical clause paragraph
+  let some own := (← get).memory.storages[number]? | critical clause paragraph
+  if !own.isFreeable || own.address ≠ ptr.address then critical clause paragraph
   return (number, own)
 
 /-- C23 7.24.4.4, 7.24.4.4p2/1, 7.24.4.4p2/2, 7.24.4.4p3 -/
@@ -169,21 +169,21 @@ def free (ptr : Pointer) : Lib Unit := do
 def free_sized (ptr : Pointer) (size : Nat) : Lib Unit := do
   if ← isNull ptr then return
   let (number, own) ← allocated ptr "7.24.4.5" 2
-  if own.bytes.size ≠ size || own.asked.isSome then undefined "7.24.4.5" 2
+  if own.bytes.size ≠ size || own.asked.isSome then critical "7.24.4.5" 2
   inMemory (Memory.giveBack number)
 
 /-- C23 7.24.4.6, 7.24.4.6p2/2, 7.24.4.6p2/3, 7.24.4.6p6 -/
 def free_aligned_sized (ptr : Pointer) (alignment size : Nat) : Lib Unit := do
   if ← isNull ptr then return
   let (number, own) ← allocated ptr "7.24.4.6" 2
-  if own.bytes.size ≠ size || own.asked ≠ some alignment then undefined "7.24.4.6" 2
+  if own.bytes.size ≠ size || own.asked ≠ some alignment then critical "7.24.4.6" 2
   inMemory (Memory.giveBack number)
 
 /-- C23 7.24.4.8, 7.24.4.8p2/1 to 7.24.4.8p2/3, 7.24.4.8p3/1 to 7.24.4.8p3/3, 7.24.4.8p4 -/
 def realloc (ptr : Pointer) (size : Nat) : Lib (Option Pointer) := do
   if ← isNull ptr then return ← malloc size
   let (number, own) ← allocated ptr "7.24.4.8" 3
-  if size = 0 then undefined "7.24.4.8" 3
+  if size = 0 then critical "7.24.4.8" 3
   if (← profile).library.mostStorage < size then fail "ENOMEM"; return none
   let kept := min size own.bytes.size
   let some new ← newStorage size (← fundamental) ((own.bytes.extract 0 kept).toList ++ List.replicate (size - kept) .unspecified) | return none
@@ -331,7 +331,7 @@ def searchWith (own : Searching) (result : Int) : Lib (Outcome OfLibrary) := do
 def bsearch (key base : Pointer) (nmemb size : Nat) (rest : Rest) : Lib (Outcome OfLibrary) := do
   let (compare, type) :: more := rest.arguments | unsupported "7.24.6.2" 1
   let _ ← readArray base (nmemb * size)
-  if ← isNull key then undefined "7.1.4" 1
+  if ← isNull key then critical "7.1.4" 1
   searchOn { key, base, size, compare, type := functionType (compare, type), context := (more.head?).map (·.1), low := 0, high := nmemb, count := nmemb }
 
 /-! ## Arithmetic -/
@@ -344,7 +344,7 @@ def abs (type : IntegerType) (clause : String) (j : Int) : Lib Int := do
 
 /-- C23 7.24.7.2, 7.8.3.2, 7.8.3.2p2, 7.8.3.2p3/1 to 7.8.3.2p3/3, 7.24.7.2p2, 7.24.7.2p3/1 to 7.24.7.2p3/3: a structure with both parts. -/
 def div (type : IntegerType) (tag clause : String) (numer denom : Int) : Lib Value := do
-  if denom = 0 then undefined clause 3
+  if denom = 0 then critical clause 3
   let quotient := numer.tdiv denom
   if !(← profile).integers.represents type quotient then undefined clause 3
   structureOf tag [("quot", .integer quotient), ("rem", .integer (numer.tmod denom))]

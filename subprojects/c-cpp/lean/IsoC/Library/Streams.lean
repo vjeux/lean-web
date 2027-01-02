@@ -13,20 +13,20 @@ namespace IsoC.Library
 
 /-- The stream that a pointer to a `FILE` is for, for `setvbuf`. -/
 def numberOfStream (pointer : Pointer) : Lib Nat := do
-  if ← isNull pointer then undefined "7.1.4" 1
+  if ← isNull pointer then critical "7.1.4" 1
   let (storage, offset) ← inMemory (Memory.locate pointer 0)
   match (← data).handles[storage]? with
-  | some number => if offset = 0 then return number else undefined "7.23.3" 6
+  | some number => if offset = 0 then return number else critical "7.23.3" 6
   | none =>
     -- One of the three standard streams, whose objects are in an array.
-    let some own := (← get).memory.storages[storage]? | undefined "6.2.4" 2
+    let some own := (← get).memory.storages[storage]? | critical "6.2.4" 2
     let number := (← program).objects.findIdx? fun own => own.name = "__iso_streams"
     let objects := (← get).objects
     let isStandard := number.any fun number => objects[number]? = some storage
     -- C23 7.23.3p6
-    if !isStandard then undefined "7.23.3" 6
+    if !isStandard then critical "7.23.3" 6
     let size := own.bytes.size / 3
-    if size = 0 || offset % size ≠ 0 || own.bytes.size ≤ offset then undefined "7.23.3" 6
+    if size = 0 || offset % size ≠ 0 || own.bytes.size ≤ offset then critical "7.23.3" 6
     return offset / size
 
 /-- The same for any other operation, behind which `setvbuf` comes too late (C23 7.23.5.6p2/1). -/
@@ -36,12 +36,12 @@ def streamOf (pointer : Pointer) : Lib Nat := do
   return number
 
 def stream (number : Nat) : Lib Stream := do
-  let some own := (← data).streams[number]? | undefined "7.23.3" 6
+  let some own := (← data).streams[number]? | critical "7.23.3" 6
   -- C23 7.23.3p4/3
-  if !own.isOpen then undefined "7.23.3" 4
+  if !own.isOpen then critical "7.23.3" 4
   -- Its buffer has to be there as long as it is open (C23 6.2.4p2/2).
   if let some (storage, _) := own.array then
-    if !(← get).memory.storages.contains storage then undefined "6.2.4" 2
+    if !(← get).memory.storages.contains storage then critical "6.2.4" 2
   return own
 
 /-- A stream becomes something else. -/
@@ -253,7 +253,7 @@ def unbroken {α : Type} (number : Nat) (own : Lib α) : Lib (Option α) := do
 def fgets (s : Pointer) (n : Int) (stream : Pointer) : Lib (Option Pointer) := do
   let number ← streamOf stream
   orient number .byte
-  if n ≤ 0 then undefined "7.23.7.2" 2
+  if n ≤ 0 then critical "7.23.7.2" 2
   let rec go : Nat → List UInt8 → Lib (List UInt8)
     | 0, found => pure found.reverse
     | fuel + 1, found => do
@@ -555,7 +555,7 @@ def fseek (stream : Pointer) (offset whence : Int) : Lib Int := do
   let position : Int ← if isFree || offset = 0 then pure ((start : Int) + offset)
     else match whence, (((← data).told[own.file]?).getD []).lookup offset with
       | 0, some position => pure (position : Int)
-      | _, _ => undefined "7.23.9.2" 4
+      | _, _ => critical "7.23.9.2" 4
   if position < 0 then fail "EINVAL"; return ← notZero "7.23.9.2" 6
   let _ ← moveTo number position.toNat
   return 0
@@ -710,7 +710,7 @@ def getwchar : Lib Int := do fgetwc (← standard 0)
 def fgetws (s : Pointer) (n : Int) (stream : Pointer) : Lib (Option Pointer) := do
   let number ← streamOf stream
   orient number .wide
-  if n ≤ 0 then undefined "7.31.3.2" 2
+  if n ≤ 0 then critical "7.31.3.2" 2
   let rec go : Nat → List Int → Lib (List Int)
     | 0, found => pure found.reverse
     | fuel + 1, found => do

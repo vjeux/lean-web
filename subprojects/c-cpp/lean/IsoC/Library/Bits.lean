@@ -8,31 +8,47 @@ C23 7.18 and 7.20. The functions for the bits of a number are those of the type 
 
 namespace IsoC.Library.Bits
 
-/-- How often a bit stands in a row, from one end: `bits` begins with that end. -/
-def runOf (own : Bool) (bits : List Bool) : Nat := (bits.takeWhile (· = own)).length
+/-- The bits of a value, the most significant one first: the place of each is its most significant index (C23 7.18.1p3/1). Read from the other end it is its least significant index (C23 7.18.1p4/1). -/
+def bitsOf (width value : Nat) : List Bool := (List.range width).map fun i => value.testBit (width - 1 - i)
 
-/-- The place of the first such bit from one end, counted from 1, or 0 (C23 7.18.7p2, 7.18.1p3, 7.18.1p4). -/
-def firstOf (own : Bool) (bits : List Bool) : Nat := ((bits.findIdx? (· = own)).map (· + 1)).getD 0
+/-- How many bits are the same one at the beginning. -/
+def run (wanted : Bool) (bits : List Bool) : Nat := (bits.takeWhile (· = wanted)).length
 
-/-- The bits from the lowest one on. -/
-def bitsOf (width value : Nat) : List Bool := (List.range width).map value.testBit
+/-- The index of the first such bit, plus 1, and 0 where there is none (C23 7.18.7p2/2, 7.18.8p2/2, 7.18.9p2/2, 7.18.10p2/2). -/
+def first (wanted : Bool) (bits : List Bool) : Nat := ((bits.findIdx? (· = wanted)).map (· + 1)).getD 0
 
-/-- What each function gives for a width and a value (C23 7.18.3p2/1, 7.18.4p2/1, 7.18.5p2/1, 7.18.6p2/1, 7.18.7p2/1, 7.18.7p2/2, 7.18.8p2/1, 7.18.8p2/2, 7.18.9p2/1, 7.18.9p2/2, 7.18.10p2/1, 7.18.10p2/2, 7.18.11p2, 7.18.12p2/1, 7.18.13p2/1,
-7.18.14p2, 7.18.14p3/1, 7.18.14p3/2, 7.18.15p2, 7.18.15p3/1, 7.18.15p3/2, 7.18.16p2/1, 7.18.16p2/2, 7.18.16p3/1). -/
+/-- What each function does with a value of so many bits. -/
 def functions : List (String × (Nat → Nat → Nat)) :=
-  let fromTop (width value : Nat) : List Bool := (bitsOf width value).reverse
-  let floor (value : Nat) : Nat := if value = 0 then 0 else 2 ^ Nat.log2 value
-  let ceil (width value : Nat) : Nat := let own := if value ≤ 1 then 1 else 2 ^ (Nat.log2 (value - 1) + 1); if own < 2 ^ width then own else 0
-  -- C23 7.18.3 to 7.18.16, in their order.
-  [("stdc_leading_zeros", fun w v => runOf false (fromTop w v)), ("stdc_leading_ones", fun w v => runOf true (fromTop w v)), ("stdc_trailing_zeros", fun w v => runOf false (bitsOf w v)),
-    ("stdc_trailing_ones", fun w v => runOf true (bitsOf w v)), ("stdc_first_leading_zero", fun w v => firstOf false (fromTop w v)), ("stdc_first_leading_one", fun w v => firstOf true (fromTop w v)),
-    ("stdc_first_trailing_zero", fun w v => firstOf false (bitsOf w v)), ("stdc_first_trailing_one", fun w v => firstOf true (bitsOf w v)), ("stdc_count_zeros", fun w v => (bitsOf w v).count false),
-    ("stdc_count_ones", fun w v => (bitsOf w v).count true), ("stdc_has_single_bit", fun w v => if (bitsOf w v).count true = 1 then 1 else 0), ("stdc_bit_width", fun _ v => if v = 0 then 0 else Nat.log2 v + 1),
-    ("stdc_bit_floor", fun _ v => floor v), ("stdc_bit_ceil", fun w v => ceil w v)]
-
-/-- The suffixes of the functions for one type each: the standard ones, and for extended types those that our header has (C23 7.18.3p2/4). -/
-def suffixes : List (String × IntegerType) :=
-  [("uc", .unsignedChar), ("us", .unsignedShort), ("ui", .unsignedInt), ("ul", .unsignedLong), ("ull", .unsignedLongLong)] ++ (List.range 4).map fun number => (s!"x{number}", .extended false number)
+  let leading (f : List Bool → Nat) : Nat → Nat → Nat := fun width value => f (bitsOf width value)
+  let trailing (f : List Bool → Nat) : Nat → Nat → Nat := fun width value => f (bitsOf width value).reverse
+  [-- C23 7.18.3p2/1
+    ("stdc_leading_zeros", leading (run false)),
+    -- C23 7.18.4p2/1
+    ("stdc_leading_ones", leading (run true)),
+    -- C23 7.18.5p2/1
+    ("stdc_trailing_zeros", trailing (run false)),
+    -- C23 7.18.6p2/1
+    ("stdc_trailing_ones", trailing (run true)),
+    -- C23 7.18.7p2/1
+    ("stdc_first_leading_zero", leading (first false)),
+    -- C23 7.18.8p2/1
+    ("stdc_first_leading_one", leading (first true)),
+    -- C23 7.18.9p2/1
+    ("stdc_first_trailing_zero", trailing (first false)),
+    -- C23 7.18.10p2/1
+    ("stdc_first_trailing_one", trailing (first true)),
+    -- C23 7.18.11p2/1
+    ("stdc_count_zeros", leading (·.count false)),
+    -- C23 7.18.12p2/1
+    ("stdc_count_ones", leading (·.count true)),
+    -- C23 7.18.13p2/1
+    ("stdc_has_single_bit", leading fun bits => if bits.count true = 1 then 1 else 0),
+    -- C23 7.18.14p2/1, 7.18.14p3/1, 7.18.14p3/2
+    ("stdc_bit_width", fun _ value => if value = 0 then 0 else 1 + Nat.log2 value),
+    -- C23 7.18.15p2/1, 7.18.15p3/1, 7.18.15p3/2
+    ("stdc_bit_floor", fun _ value => if value = 0 then 0 else 2 ^ Nat.log2 value),
+    -- C23 7.18.16p2/1, 7.18.16p2/2, 7.18.16p3/1: the first power of 2 that is enough, and 0 where the type has none.
+    ("stdc_bit_ceil", fun width value => (((List.range width).map (2 ^ ·)).find? (value ≤ ·)).getD 0)]
 
 /-- C23 7.20.2p2/1, 7.20.2p2/2, 7.20.2p5/1 to 7.20.2p5/3: the exact result goes into an object, modulo the number of values that its type has, and what is returned is whether that is another value. The types have been seen to in the
 translation. -/
@@ -48,9 +64,15 @@ def checked (operator : Int) (rest : Rest) : Lib Bool := do
   store result target (.integer wrapped)
   return wrapped ≠ exact
 
-/-- The functions of <stdbit.h> by their names (C23 7.18). -/
+/-- The five functions of each name, by the suffix for the type of their argument. -/
+def suffixes : List (String × IntegerType) := [("uc", .unsignedChar), ("us", .unsignedShort), ("ui", .unsignedInt), ("ul", .unsignedLong), ("ull", .unsignedLongLong)]
+
+/-- The functions of <stdbit.h> by their names, and those that our generic ones call for an extended type (C23 7.18). -/
 def entries : List Entry :=
-  (functions.flatMap fun (name, f) => suffixes.map fun (suffix, type) => entry (name ++ "_" ++ suffix) fun (value : Nat) => (return f ((← profile).integers.width type) value : Lib Nat))
+  (functions.flatMap fun (name, f) =>
+      (suffixes.map fun (suffix, type) => entry s!"{name}_{suffix}" fun (value : Nat) => (return f ((← profile).integers.width type) value : Lib Nat))
+        -- The type of the argument says how many bits there are.
+        ++ [entry s!"__iso_{name}" fun (width value : Nat) => (return f width value : Lib Nat)])
     ++ [entry "__iso_checked" checked]
 
 end IsoC.Library.Bits

@@ -72,13 +72,13 @@ def characterPointer : Print Pointer := do
       modify fun own => { own with arguments := rest }
       let own ← (Argument.of value : Lib Pointer)
       return own
-    undefined "7.23.6.2" 8
+    critical "7.23.6.2" 8
   | (_, .nullptr) :: rest =>
     modify fun own => { own with arguments := rest }
     let own ← (null : Lib Pointer)
     return own
   | [] => undefined "7.23.6.2" 2
-  | _ => undefined "7.23.6.2" 8
+  | _ => critical "7.23.6.2" 8
 
 /-- The digits that a list begins with, as a number, and the rest. -/
 def numberAt (codes : List Nat) : Option Nat × List Nat :=

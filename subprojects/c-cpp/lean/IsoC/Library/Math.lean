@@ -469,7 +469,7 @@ def samequantum (_type : FloatingType) (x y : Number) : Lib Int := do
     | .finite _ _ q, .finite _ _ q' => q == q'
     | .infinity _, .infinity _ | .nan .., .nan .. => true
     | _, _ => false
-  if isSame then notZero "7.12.16.2" 3 else return 0
+  return if isSame then 1 else 0
 
 /-- C23 7.12.16.3, 7.12.16.3p2/1, 7.12.16.3p2/2, 7.12.16.3p3, F.3p1/17, 5.3.5.3.4p11/25 -/
 def quantum (type : FloatingType) (x : Number) : Lib Number := do
@@ -593,7 +593,7 @@ def bitsOf (flags : Exceptions) : Nat :=
 
 /-- C23 7.6.5.1p1/3, 7.6.5.1p1/2 -/
 def exceptions (excepts : Int) : Lib Nat := do
-  if excepts < 0 || Nat.land excepts.toNat 61 ≠ excepts.toNat then undefined "7.6.5.1" 1
+  if excepts < 0 || Nat.land excepts.toNat 61 ≠ excepts.toNat then critical "7.6.5.1" 1
   return excepts.toNat
 
 /-- C23 7.6.2p2: whoever looks at the flags, or changes the modes, has to say so by the pragma. -/
@@ -712,14 +712,14 @@ def isDefault (own : Pointer) : Bool := own.origin = .none && own.address = 2 ^ 
 def ofOurs (own : Pointer) (tag name : String) (place : String) : Lib Int := do
   let (at_, type) ← member own tag name
   let (number, offset) ← inMemory (Memory.locate at_ ((← types).size type))
-  if (← inMemory (Memory.readBytes number offset ((← types).size type))).any (·.isOpen) then undefined place 2
+  if (← inMemory (Memory.readBytes number offset ((← types).size type))).any (·.isOpen) then critical place 2
   let .integer n ← loadMember own tag name | unsupported place 2
   return n
 
 /-- The modes in an object of ours, from a member on. -/
 def loadModes (own : Pointer) (tag : String) (place : String) : Lib (Direction × Direction) := do
-  let some binary := directions.lookup (← ofOurs own tag "__iso_rounding" place) | undefined place 2
-  let some decimal := decimalDirections.lookup (← ofOurs own tag "__iso_decimal" place) | undefined place 2
+  let some binary := directions.lookup (← ofOurs own tag "__iso_rounding" place) | critical place 2
+  let some decimal := decimalDirections.lookup (← ofOurs own tag "__iso_decimal" place) | critical place 2
   return (binary, decimal)
 
 /-- The modes go into an object of ours. -/
@@ -762,7 +762,7 @@ def setEnvironment (place : String) (envp : Pointer) : Lib Int := do
   else
     let flags ← ofOurs envp "__iso_environment" "__iso_flags" place
     let (rounding, decimalRounding) ← loadModes envp "__iso_environment" place
-    if flags < 0 || Nat.land flags.toNat 61 ≠ flags.toNat then undefined place 2
+    if flags < 0 || Nat.land flags.toNat 61 ≠ flags.toNat then critical place 2
     setModes rounding decimalRounding
     setFlags 61 flags.toNat
   return 0

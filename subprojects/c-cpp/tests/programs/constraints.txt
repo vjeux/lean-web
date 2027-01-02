@@ -273,4 +273,4 @@ va-list-without-its-header | - | refused: 6.7.9p1 | #include <stdio.h>⏎int f(v
 search-in-a-const-array | - | refused: 6.7.11p12 | #include <stdlib.h>⏎int f(const void *a, const void *b) { return 0; } const int a[2]; int main(void) { int k = 0; int *p = bsearch(&k, a, 2, sizeof *a, f); }
 search-keeps-const | - | refused: 6.7.11p12 | #include <string.h>⏎int main(void) { const char *s = "ab"; char *p = strchr(s, 'a'); }
 search-in-a-volatile-array | - | refused: 6.5.3.3p2 | #include <string.h>⏎int main(void) { volatile char s[2] = "a"; strchr(s, 'a'); }
-bounds-asked-differently | whole | refused: 6.10.7p1 | #define __STDC_WANT_LIB_EXT1__ 1⏎#include <string.h>⏎#undef __STDC_WANT_LIB_EXT1__⏎#define __STDC_WANT_LIB_EXT1__ 0⏎#include <string.h>⏎int main(void) { return 1; }
+bounds-asked-differently | whole | refused: 4p4 | #define __STDC_WANT_LIB_EXT1__ 1⏎#include <string.h>⏎#undef __STDC_WANT_LIB_EXT1__⏎#define __STDC_WANT_LIB_EXT1__ 0⏎#include <string.h>⏎int main(void) { return 1; }

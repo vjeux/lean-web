@@ -388,10 +388,10 @@ def notThere : Nat := 2 ^ 62
 /-- A pointer that goes so many bytes on. One that points to no element of an array has no result, not even for 0 (C23 6.5.7p9/5). -/
 def addTo (pointer : Pointer) (distance : Int) : Run L Pointer := do
   match pointer.origin with
-  | .none | .function _ => throw (.undefined ⟨"6.5.7", 9⟩ (some false))
+  | .none | .function _ => throw (.undefined ⟨"6.5.7", 9⟩)
   | _ => inMemory (Memory.move pointer distance)
 
-/-- The result of an operator that touches nothing but its operands (C23 6.5). -/
+/-- The result of an operator that touches nothing but its operands (C23 6.5, L.2p2/7). -/
 def compute (setup : Setup L) (operator : Operator) (operands : List Operand) : Run L Operand := do
   let (profile, tags) := (setup.types.profile, setup.types.tags)
   match operator, operands with
@@ -403,21 +403,21 @@ def compute (setup : Setup L) (operator : Operator) (operands : List Operand) : 
     if let some own := (← get).literals[number]? then return .place own
     match (← get).objects[number]? with
     -- C23 6.9.1p5/2
-    | some storage => if storage = notThere then undefined "6.9.1" 5 else return .place (← pointerTo storage)
+    | some storage => if storage = notThere then critical "6.9.1" 5 else return .place (← pointerTo storage)
     | none => unsupported "6.2.4" 3
   | .object (.automatic number) _, _ =>
     match ((← activation).objects[number]?).bind id with
     | some storage => return .place (← pointerTo storage)
     -- The declaration of an array with a variable length hasn't been reached (C23 6.2.4p7/1).
-    | none => undefined "6.2.4" 2
+    | none => critical "6.2.4" 2
   | .function number _, _ => return .function number
   | .indirect type, [own] =>
     let pointer ← pointerOf own
     if type.isFunction then
       match pointer.origin with
       | .function number => return .function number
-      | _ => undefined "6.5.4.3" 4
-    if !isTrue profile (.pointer pointer) then undefined "6.5.4.3" 4
+      | _ => critical "6.5.4.3" 4
+    if !isTrue profile (.pointer pointer) then critical "6.5.4.3" 4
     let type ← typeHere type
     match setup.types.extent type with
     | some extent =>
@@ -569,11 +569,33 @@ def observe (own : Observation) : Run L Unit := do
   pause
   modify fun state => { state with observed := own :: state.observed }
 
+/-- Whether the value of a part of an expression goes to an operator `*` above it, as it is, converted or moved, or to a function of the library: then an object is referred to by it, or an argument has an invalid value (C23 L.2p2/2, L.2p2/7,
+L.2p2/10). `path` is where the part is. -/
+def isForObject (program : Program) (own : Expr) (isFor : Bool) : (path : List Nat) → Bool
+  | [] => isFor
+  | step :: path =>
+    let inner (operands : List Expr) (isFor : Bool) : Bool := match operands[step]? with
+      | some own => isForObject program own isFor path
+      | none => isFor
+    match own with
+    | .node operator operands =>
+      inner operands (match operator, operands with
+        | .indirect type, _ => !type.isFunction
+        | .convert .., _ | .advance .., _ => isFor && step = 0
+        | .call .., .done (.value (.pointer { origin := .function number, .. })) _ :: _ | .call .., .node (.address _) [.node (.function number _) _] :: _ => 0 < step && (program.functions[number]?).any (·.body.isNone)
+        | _, _ => false)
+    | .branch a b c => inner [a, b, c] (isFor && 0 < step)
+    | .comma a b => inner [a, b] (isFor && step = 1)
+    | .after _ rest => inner [rest] isFor
+    | _ => isFor
+
 /-- The value of an object by an lvalue (C23 6.3.3.1p2). -/
-def load (setup : Setup L) (pointer : Pointer) (bits : Option (Nat × Nat)) (type : Ty) : Run L Value := do
+def load (setup : Setup L) (pointer : Pointer) (bits : Option (Nat × Nat)) (type : Ty) (path : List Nat := []) : Run L Value := do
   let value ← inMemory (Memory.load setup.types pointer bits (← typeHere type))
   if type.isAtomic then pause
-  if let .pointer own := value then inMemory (Memory.checkUsable own)
+  if let .pointer own := value then
+    let isFor := ((← activation).evaluation).any fun own => isForObject setup.program own.expression false path
+    inMemory (Memory.checkUsable own isFor)
   if type.qualifiers.isVolatile then observe (.volatile false pointer.address value)
   return value
 
@@ -732,9 +754,9 @@ def watchedCall (setup : Setup L) (number : Nat) (property : Property) (call : R
     set saved
   return outcome
 
-/-- A function is called by a pointer to it, with its type at the call (C23 6.5.3.3p7, 5.2.1.2p1/22, 6.3.3.3p8/2, 7.1.4p3, 7.23.2p8/1, 7.23.2p8/2, 7.23.6.1p1, 7.31.2.1p1). -/
+/-- A function is called by a pointer to it, with its type at the call (C23 6.5.3.3p7, 5.2.1.2p1/22, 6.3.3.3p8/2, 7.1.4p3, 7.23.2p8/1, 7.23.2p8/2, 7.23.6.1p1, 7.31.2.1p1, L.2p2/4). -/
 def callFunction (setup : Setup L) (function : Value) (type : Ty) (arguments : List Value) (more : List Ty) (pragmas : Pragmas) (sources : List (List Nat) := []) (passed : List (Option Ty) := []) : Run L (Option (Outcome L)) := do
-  let .pointer { origin := .function number, .. } := function | undefined "6.5.4.3" 4
+  let .pointer { origin := .function number, .. } := function | critical "6.5.4.3" 4
   let some own := setup.program.functions[number]? | unsupported "6.5.3.3" 7
   -- C23 6.7.5p7/6: the inline definition of the unit that calls it, or the external one.
   let unit : Option Nat := match (← thread).stack with
@@ -744,7 +766,7 @@ def callFunction (setup : Setup L) (function : Value) (type : Ty) (arguments : L
   let (number, own) ← match inline with
     | some other => if (← ask "6.7.5" 7 2) = 1 then pure (other, (setup.program.functions[other]?).getD own) else pure (number, own)
     | none => pure (number, own)
-  if own.type ≠ type && !setup.types.tags.compatible own.type type then undefined "6.5.3.3" 7
+  if own.type ≠ type && !setup.types.tags.compatible own.type type then critical "6.5.3.3" 7
   let propertyOf (type : Ty) : Property := match type with
     | .function _ _ _ property => property
     | _ => .none
@@ -934,7 +956,7 @@ def orderOf (n : Int) : Run L Atomics.Order :=
   | 3 => return .release
   | 4 => return .acqRel
   | 5 => return .seqCst
-  | _ => undefined "7.17.3.1" 1
+  | _ => critical "7.17.3.1" 1
 
 /-- An operation that has read an atomic object stores a value in it, too (C23 5.2.2.5p5/5). -/
 def updateAtomic (setup : Setup L) (pointer : Pointer) (type : Ty) (order : Atomics.Order) (begun : Memory.Begun) (new : Value) : Run L Unit := do
@@ -954,7 +976,7 @@ def isSameContent (a b : List Byte) : Run L Bool := do
 def performAtomic (setup : Setup L) (operation : AtomicOperation) (type : Ty) (operands : List Value) : Run L Value := do
   let (profile, tags) := (setup.types.profile, setup.types.tags)
   let .pointer pointer :: rest := operands | unsupported "7.17.7.1" 1
-  if !isTrue profile (.pointer pointer) then undefined "7.1.4" 1
+  if !isTrue profile (.pointer pointer) then critical "7.1.4" 1
   let see (isWrite : Bool) (value : Value) : Run L Unit := if type.qualifiers.isVolatile then observe (.volatile isWrite pointer.address value) else pure ()
   match operation, rest with
   | .init, [value] =>
@@ -970,14 +992,14 @@ def performAtomic (setup : Setup L) (operation : AtomicOperation) (type : Ty) (o
   | .store, [value, .integer order] =>
     let order ← orderOf order
     -- C23 7.17.7.2p2/1
-    if [.acquire, .consume, .acqRel].contains order then undefined "7.17.7.2" 2
+    if [.acquire, .consume, .acqRel].contains order then critical "7.17.7.2" 2
     inMemory (Memory.storeAtomic setup.types pointer type order value)
     see true value
     return .nothing
   | .load, [.integer order] =>
     let order ← orderOf order
     -- C23 7.17.7.3p2/1
-    if [.release, .acqRel].contains order then undefined "7.17.7.3" 2
+    if [.release, .acqRel].contains order then critical "7.17.7.3" 2
     let value ← inMemory (Memory.loadAtomic setup.types pointer type order)
     see false value
     return value
@@ -990,9 +1012,9 @@ def performAtomic (setup : Setup L) (operation : AtomicOperation) (type : Ty) (o
   | .compareExchange isWeak, [.pointer expected, value, .integer success, .integer failure] =>
     let (success, failure) := (← orderOf success, ← orderOf failure)
     -- C23 7.17.7.5p2
-    if [.release, .acqRel].contains failure then undefined "7.17.7.5" 2
+    if [.release, .acqRel].contains failure then critical "7.17.7.5" 2
     let strength : Atomics.Order → Nat := fun order => match order with | .relaxed => 0 | .consume => 1 | .acquire | .release => 2 | .acqRel => 3 | .seqCst => 4
-    if strength success < strength failure || (failure = .acquire && success = .release) then undefined "7.17.7.5" 2
+    if strength success < strength failure || (failure = .acquire && success = .release) then critical "7.17.7.5" 2
     let plain := type.nonAtomic
     let size := setup.types.size plain
     inMemory (Memory.checkAlignment setup.types expected plain)
@@ -1056,7 +1078,7 @@ def perform (setup : Setup L) (own : Ready Operator Operand) : Run L Unit := do
   match own.operator, own.operands with
   | .load type, [.place at_ bits _] =>
     let number ← touch setup at_ bits type type.qualifiers.isVolatile own.before
-    value (.value (← load setup at_ bits type)) [number] []
+    value (.value (← load setup at_ bits type own.path)) [number] []
   | .assign type source, [.place at_ bits beside, operand] =>
     -- The value is there at once, and the object has it at the next sequence point at the latest (C23 6.5.17.1p3).
     let result ← fitted setup bits type (← valueOf operand)

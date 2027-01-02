@@ -195,7 +195,7 @@ def asctime (timeptr : Pointer) : Lib Pointer := do
 
 /-- C23 7.29.3.3. Where there is no local time, `asctime` gets a null pointer (C23 7.29.3.3p3/1 to 7.29.3.3p3/3, 7.29.3.3p4). -/
 def ctime (timer : Pointer) : Lib Pointer := do
-  let some own ← localtime timer | undefined "7.1.4" 1
+  let some own ← localtime timer | critical "7.1.4" 1
   asctime own
 
 /-! ## Formats -/

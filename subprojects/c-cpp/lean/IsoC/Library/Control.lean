@@ -114,7 +114,7 @@ def signal (sig : Int) (func : Value) : Lib Value := do
   let isNumber := own.origin = .none
   -- C23 7.14.2.1p2/4
   let isFunction := match own.origin with | .function _ => true | _ => false
-  if !isFunction && !(isNumber && own.address ≤ 1) then undefined "7.14.2.1" 2
+  if !isFunction && !(isNumber && own.address ≤ 1) then critical "7.14.2.1" 2
   let handling : Handling := if isNumber then (if own.address = 0 then .default else .ignored) else .calls func
   modifyData fun data => { data with handlers := data.handlers.insert number handling }
   return old
@@ -269,16 +269,16 @@ def unwindTo (id : Nat) : List (Frame Task) → List (Frame Task) → Option (Li
   | .program own :: rest, above => if own.id = id then some (above.reverse, .program own :: rest) else unwindTo id rest (.program own :: above)
   | frame :: rest, above => unwindTo id rest (frame :: above)
 
-/-- C23 7.13.3.1, 7.13.2.1p3/2, 7.13.3.1p2/1, 7.13.3.1p4/1, 7.13.3.1p4/2, 7.24.5.4p3/2, 7.24.5.7p3/2 -/
+/-- C23 7.13.3.1, 7.13.2.1p3/2, 7.13.3.1p2/1, 7.13.3.1p4/1, 7.13.3.1p4/2, 7.24.5.4p3/2, 7.24.5.7p3/2, L.2p2/11 -/
 def longjmp (env : Pointer) (val : Int) : Lib (Outcome OfLibrary) := do
   let .integer number ← loadMember env "__iso_jump" "__iso_number" | unsupported "7.13.3.1" 2
   -- C23 7.13.3.1p2/2
   let jumps := (← data).jumps
-  let some jump := (if number ≤ 0 then none else jumps[number.toNat - 1]?) | undefined "7.13.3.1" 2
+  let some jump := (if number ≤ 0 then none else jumps[number.toNat - 1]?) | critical "7.13.3.1" 2
   -- A copy of the object was no argument of `setjmp`.
-  if jump.object ≠ (← inMemory (Memory.locate env 1)) || jump.thread ≠ (← get).current then undefined "7.13.3.1" 2
+  if jump.object ≠ (← inMemory (Memory.locate env 1)) || jump.thread ≠ (← get).current then critical "7.13.3.1" 2
   let thread ← onThread Machine.thread
-  let some (above, rest) := unwindTo jump.activation thread.stack [] | undefined "7.13.3.1" 2
+  let some (above, rest) := unwindTo jump.activation thread.stack [] | critical "7.13.3.1" 2
   for frame in above do
     match frame with
     | .library (.exiting _) => undefined "7.24.5.4" 3
@@ -301,7 +301,7 @@ def longjmp (env : Pointer) (val : Int) : Lib (Outcome OfLibrary) := do
   -- C23 7.13.3.1p2/2: the scope of something with a variable length must not have been left.
   let blocks (next : List Next) : List Nat := (Machine.blocksOf next).map (·.1)
   for (number, objects) in Machine.blocksOf jump.next do
-    if !(blocks own.next).contains number && objects.any (fun object => (function.objects[object]?).any (·.type.isVariableLength)) then undefined "7.13.3.1" 2
+    if !(blocks own.next).contains number && objects.any (fun object => (function.objects[object]?).any (·.type.isVariableLength)) then critical "7.13.3.1" 2
   -- C23 7.13.3.1p3: nobody knows what an object has that was changed since, unless it is volatile.
   for (storage, version) in jump.versions do
     if let some now := (← get).memory.storages[storage]? then

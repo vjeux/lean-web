@@ -27,10 +27,18 @@ structure Place.InFile where
   /-- How many files are open around it. -/
   depth : Nat := 0
 
+/-- Whether a name is that of a macro. -/
 def isDefined (name : String) : Preprocess Bool := do
   -- These three are treated as if they were the names of macros (C23 6.10.2p11/1), and the two that change are some.
   if ["__has_include", "__has_embed", "__has_c_attribute", "__FILE__", "__LINE__"].contains name then return true
-  return (← get).macros.contains name
+  match (← get).macros[name]?, Headers.macroOrIdentifier name with
+  | some own, some ⟨clause, paragraph⟩ =>
+    if !own.isOurs then return true
+    if let some known := (← get).isMacro[name]? then return known
+    let isMacro := (← ask clause paragraph 2) = 0
+    modify fun state => { state with isMacro := state.isMacro.insert name isMacro }
+    return isMacro
+  | found, _ => return found.isSome
 
 /-- The name between the two signs around it. -/
 def insideOf (text : String) : String :=
@@ -215,7 +223,7 @@ def Place.InFile.isOurs (own : Place.InFile) : Bool := own.name.startsWith "<"
 def checkMacroName (name : String) : Preprocess Unit := do
   let translation := (← read).1.translation
   let isWanted := name.startsWith "__STDC_WANT_" || translation.definable.contains name
-  if standardAttributes.contains name || (isReservedForAll name && !isWanted && !translation.allowsReserved) then undefined "6.4.3.1" 9
+  if standardAttributes.contains name || (isReservedForAll name && !isWanted && !translation.allowsReserved) then note "6.4.3.1" 9
 
 /-- Two replacement lists are the same when they have the same tokens, with white space at the same places (C23 6.10.5.1p1). -/
 def isSameBody (a b : List Token) : Bool :=
@@ -240,18 +248,18 @@ def headOf (rest : List Token) : Except Stop (Option (List String) × Bool × Li
 def define (inFile : Place.InFile) (tokens : List Token) : Preprocess Unit := do
   let name :: rest := tokens | refuse "6.10.1" 1
   if name.kind ≠ .identifier then refuse "6.10.1" 1
-  if isReservedForMacros name.text then undefined "6.10.10.1" 2
+  if isReservedForMacros name.text then note "6.10.10.1" 2
   let isOurs := inFile.isOurs
   if !isOurs then
     checkMacroName name.text
     -- C23 6.4.3.1p9: what a header has brought. Three macros of <complex.h> can be defined again (C23 7.3.1p8, G.6.1p1/9).
-    if (← get).reserved.contains name.text && !["complex", "imaginary", "I"].contains name.text then undefined "6.4.3.1" 9
+    if (← get).reserved.contains name.text && !["complex", "imaginary", "I"].contains name.text then note "6.4.3.1" 9
     if (keyword? name.text).isSome then modify fun state => { state with keywordMacros := name.text :: state.keywordMacros }
   else modify fun state => { state with reserved := state.reserved.insert name.text }
   if ["__VA_ARGS__", "__VA_OPT__"].contains name.text then refuse "6.10.5.1" 5
   let (parameters, isVariadic, body) ← (headOf rest : Except Stop _)
   -- C23 6.4.3.1p8: a parameter has a name that the program gives it, too.
-  if !isOurs && !(← read).1.translation.allowsReserved && (parameters.getD []).any isReservedForAll then undefined "6.4.3.1" 8
+  if !isOurs && !(← read).1.translation.allowsReserved && (parameters.getD []).any isReservedForAll then note "6.4.3.1" 8
   -- The tokens of the list get the place of each invocation (C23 6.10.6p3/5).
   let body := body.map fun own => { own with file := "", line := 0 }
   if !isVariadic && body.any fun own => own.kind = .identifier && (own.text = "__VA_ARGS__" || own.text = "__VA_OPT__") then refuse "6.10.5.1" 5
@@ -278,7 +286,7 @@ def lineOf (tokens : List Token) : Preprocess (Nat × Option String) := do
       | some own => pure own
       | none => undefined "6.10.6" 6
   let (number, name) := found
-  if number = 0 ∨ 2147483647 < number then undefined "6.10.6" 4
+  if number = 0 ∨ 2147483647 < number then note "6.10.6" 4
   match name with
   | some name =>
     if !name.text.startsWith "\"" then refuse "6.10.6" 1
@@ -302,12 +310,12 @@ def pragma (inFile : Place.InFile) (tokens : List Token) : Preprocess Unit := do
       match rest.map (·.text) with
       | [name, value] =>
         if (standardPragmas.lookup name).any (·.contains value) then modify fun state => { state with pragmas := state.pragmas ++ [(name, value)] }
-        else undefined "6.10.8" 2
-      | _ => undefined "6.10.8" 2
+        else note "6.10.8" 2
+      | _ => note "6.10.8" 2
     else if tokens.map (·.text) = ["once"] then modify fun state => { state with once := inFile.name :: state.once }
     else
       let (profile, _) ← read
-      if profile.translation.breaksAt (tokens.map (·.text)) then undefined "6.10.8" 1
+      if profile.translation.breaksAt (tokens.map (·.text)) then note "6.10.8" 1
   | [] => pure ()
 
 /-- Every `_Pragma ( "…" )` among some tokens is executed where it stands, and goes (C23 6.10.11p1/1 to 6.10.11p1/5). -/
@@ -432,7 +440,7 @@ def process (fuel : Nat) (inFile : Place.InFile) (lines : List (List Token)) (co
                 match tokens with
                 | [name] =>
                   if name.kind ≠ .identifier then refuse "6.10.1" 1
-                  if isReservedForMacros name.text then undefined "6.10.10.1" 2
+                  if isReservedForMacros name.text then note "6.10.10.1" 2
                   if !inFile.isOurs then checkMacroName name.text
                   modify fun state => { state with macros := state.macros.erase name.text, keywordMacros := state.keywordMacros.erase name.text }
                   -- From here on the name is for the function itself, and for no macro (C23 7.1.4p1/7): that matters where a pragma counts for the macro alone.
@@ -447,12 +455,13 @@ def process (fuel : Nat) (inFile : Place.InFile) (lines : List (List Token)) (co
                 let count ← limited (tokens.length + 64) inFile parameters data.length
                 unaryPragmas inFile (embedded sharp parameters (data.take count))
               | "line" => pure ()
-              | "error" => refuse "6.10.7" 1
+              -- C23 4p4/1
+              | "error" => refuse "4" 4
               | "warning" =>
                 let text := " ".intercalate (tokens.map (·.text))
                 modify fun state => { state with messages := text :: state.messages }
               | "pragma" => pragma inFile tokens
-              | _ => undefined "6.10.1" 13
+              | _ => note "6.10.1" 13
               if own = "line" then
                 let (number, presumed) ← lineOf tokens
                 -- The line behind the last one that the directive stands on, whichever of these it has itself (C23 6.10.6p3/2, 6.10.6p4).
@@ -471,9 +480,9 @@ def include_ (fuel : Nat) (inFile : Place.InFile) (tokens : List Token) : Prepro
     if profile.translation.depth ≤ inFile.depth then unsupported "6.10.3" 6
     if place.startsWith "<" then
       -- C23 7.1.2p4/1
-      if (← read).2.isForeign place then undefined "7.1.2" 4
+      if (← read).2.isForeign place then note "7.1.2" 4
       -- C23 7.1.2p5/4
-      if !(← get).keywordMacros.isEmpty then undefined "7.1.2" 5
+      if !(← get).keywordMacros.isEmpty then note "7.1.2" 5
       -- Whether this is outside of every declaration is known when those are read (C23 7.1.2p5/2).
       if !inFile.isOurs then modify fun state => { state with pragmas := state.pragmas ++ [("#include", name)] }
     if !(← get).once.contains place then
@@ -481,7 +490,7 @@ def include_ (fuel : Nat) (inFile : Place.InFile) (tokens : List Token) : Prepro
       if tokens.any (·.text = "__LINE__") then modify fun state => { state with usesLine := true }
       if place.startsWith "<" then
         let declared := (linesOf tokens).filter fun line => !(line.head?.any (·.isSign "#"))
-        modify fun state => { state with reserved := (namesOfHeader declared.flatten).foldl (·.insert ·) state.reserved }
+        modify fun state => { state with reserved := (namesOfHeader declared.flatten ++ Headers.namesBehind profile name).foldl (·.insert ·) state.reserved }
       process fuel { name := place, presumed := place, depth := inFile.depth + 1 } (linesOf tokens) [] []
 
 end
@@ -501,8 +510,8 @@ def predefined (profile : Profile) (surroundings : Surroundings) : List (String 
   ++ when_ profile.library.hasBounds "__STDC_LIB_EXT1__" "202311L" ++ when_ translation.isAnalyzable "__STDC_ANALYZABLE__" "1"
   ++ translation.macros
 
-/-- Phases 1 to 4 for a source file, with everything that it includes: the preprocessing tokens that are left, and what `#warning` has said (C23 5.2.1.1p1/3). -/
-def preprocess (profile : Profile) (surroundings : Surroundings) (file : String) : Open (List Token × List String) := do
+/-- Phases 1 to 4 for a source file, with everything that it includes: the preprocessing tokens that are left, what `#warning` has said, and what had no meaning on the way (C23 5.2.1.1p1/3). -/
+def preprocess (profile : Profile) (surroundings : Surroundings) (file : String) : Open (List Token × List String × Option Stop) := do
   let some bytes := surroundings.contents file | unsupported "5.2.1.1" 1
   let tokens ← (sourceOf profile file bytes >>= tokensOf profile : Except Stop (List Token))
   let start : Preprocess Unit := do
@@ -512,6 +521,6 @@ def preprocess (profile : Profile) (surroundings : Surroundings) (file : String)
       modify fun state => { state with macros := state.macros.insert name { body } }
     process (2 ^ 30) { name := file, presumed := file } (linesOf tokens) [] []
   let ((), state) ← (start.run (profile, surroundings)).run { usesLine := tokens.any (·.text = "__LINE__") }
-  return (state.tokens.reverse, state.messages.reverse)
+  return (state.tokens.reverse, state.messages.reverse, state.noted)
 
 end IsoC

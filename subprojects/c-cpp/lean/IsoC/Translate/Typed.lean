@@ -92,7 +92,7 @@ def valueOf (own : Typed) : Translate Typed := do
   match own.type with
   | .array element _ =>
     -- C23 6.3.3.1p3/2
-    if own.isRegister then undefined "6.3.3.1" 3
+    if own.isRegister then note "6.3.3.1" 3
     touch own
     return { expr := .node (.decay element) [own.expr], type := .pointer element, known := { isAddress := own.known.isStatic } }
   | .function .. =>
@@ -174,17 +174,11 @@ def promoted (own : Typed) : Translate Typed := do
   if own.wider.isSome then return own
   converted type { own with bits := none }
 
-/-- Why an operator has no result for a decimal operand beside one that is none. With a standard, a complex or an imaginary type that breaks the constraint of the operator, at the given place. With a real binary type of Annex H it breaks what this
-annex says of the same operators (C23 H.4.3p1/2, H.6p3/1, H.6p4/1), and that is no constraint. -/
+/-- Two operands of which one has a decimal floating type and the other one can't go with it. With a standard floating type, a complex or an imaginary one that is the constraint of the clause (C23 6.5.6p3 and the like), where
+Annex H only has more types of these kinds (C23 H.2.5p4, H.2.6p1). That a binary floating type is none either, `_FloatN` or `_FloatNx`, it says in no constraint (C23 H.6p3/1, H.6p4/1). -/
 def mixedKinds (a b : Ty) (clause : String) (paragraph : Nat) : Stop :=
-  let isOfAnnexH (own : Ty) : Bool := match own.nonAtomic.unqualified with | .floating type => !type.isDecimal && !type.isStandard | _ => false
-  let ofAnnexH := match clause with
-    | "6.5.6" | "6.5.7" | "6.5.9" | "6.5.10" | "6.5.17.3" => 3
-    | "6.5.16" => 4
-    | _ => 1
-  if !(isOfAnnexH a || isOfAnnexH b) then .refused ⟨clause, paragraph⟩
-  else if ofAnnexH = 1 then .undefined ⟨"H.4.3", 1⟩
-  else .undefined ⟨"H.6", ofAnnexH⟩
+  let isBinary (type : Ty) : Bool := match type.unqualified with | .floating (.interchange _) | .floating (.extended _) => true | _ => false
+  if isBinary a || isBinary b then .undefined ⟨"H.6", if clause = "6.5.16" then 4 else 3⟩ else .refused ⟨clause, paragraph⟩
 
 /-- The usual arithmetic conversions of two operands with arithmetic type (C23 6.3.2.8p1). With imaginary operands the types are those of Annex G, and each operator has its own rules (C23 G.5, F.3p2/1). -/
 def usualConversions (a b : Typed) (clause : String) (paragraph : Nat) : Translate (Typed × Typed × Ty) := do

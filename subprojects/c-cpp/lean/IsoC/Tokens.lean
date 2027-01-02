@@ -101,7 +101,7 @@ def lexemeOf (profile : Profile) (token : Token) (inAttribute : Bool) : Except S
     if (extendedSuffix? profile token.text).isSome then return made .constant token.text
     -- With a suffix of Annex H, for a type that there is or, where that annex holds, for any (C23 H.5.2p2).
     let isOfAnnexH := (furtherSuffixAt? token.text).any fun (front, own) =>
-      (readWhole profile .floatingConstant front).isSome && (profile.floating.hasAnnexH || (own.type? profile).isSome)
+      (readWhole profile .floatingConstant front).isSome && own.isOffered profile
     if isOfAnnexH then return made .constant token.text
     refuse "6.4.1" 2
   | .character => return made .constant token.text

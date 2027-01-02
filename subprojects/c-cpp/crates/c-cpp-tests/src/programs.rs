@@ -160,6 +160,41 @@ fn differs(own: &str, wanted: &str) -> String {
     }
 }
 
+/// Whether an end is the one that should be there. A `*` in that stands for any place, where the text says that a program is refused or undefined, and not by which paragraph.
+fn is_one(wanted: &str, own: &str) -> bool {
+    match wanted.split_once('*') {
+        Some((kind @ ("refused: " | "undefined: "), rest)) => {
+            own.strip_prefix(kind).is_some_and(|place| match rest {
+                "" => !place.contains(','),
+                _ => place.ends_with(rest),
+            })
+        }
+        _ => own == wanted,
+    }
+}
+
+/// Whether the ends of a program are the ones that it should have: all of them, and no other one.
+pub fn as_expected(expected: &Value, answer: &Value) -> Verdict {
+    let ends = |value: &Value| -> Vec<String> {
+        let all = value.as_array().into_iter().flatten();
+        all.filter_map(|end| Some(end.as_str()?.to_string())).collect()
+    };
+    match (answer.get("ends").map(ends), ends(expected)) {
+        (None, _) => Verdict::fail("no end"),
+        (Some(own), wanted)
+            if own.len() == wanted.len()
+                && wanted.iter().all(|wanted| own.iter().any(|own| is_one(wanted, own)))
+                && own.iter().all(|own| wanted.iter().any(|wanted| is_one(wanted, own))) =>
+        {
+            Verdict::pass()
+        }
+        (Some(own), wanted) if own.len() == 1 && wanted.len() == 1 => {
+            Verdict::fail(differs(&own[0], &wanted[0]))
+        }
+        (Some(own), wanted) => Verdict::fail(format!("{own:?} in place of {wanted:?}")),
+    }
+}
+
 /// What is asked of them: every end that the text allows, and no other one.
 pub struct Programs;
 
@@ -181,17 +216,26 @@ impl Suite for Programs {
     }
 
     fn judge(&self, case: &Case, answer: &Value) -> Verdict {
-        let ends = |value: &Value| -> Vec<String> {
-            let all = value.as_array().into_iter().flatten();
-            all.filter_map(|end| Some(end.as_str()?.to_string())).collect()
-        };
-        match (answer.get("ends").map(ends), ends(&case.expected)) {
-            (None, _) => Verdict::fail("no end"),
-            (Some(own), wanted) if own == wanted => Verdict::pass(),
-            (Some(own), wanted) if own.len() == 1 && wanted.len() == 1 => {
-                Verdict::fail(differs(&own[0], &wanted[0]))
-            }
-            (Some(own), wanted) => Verdict::fail(format!("{own:?} in place of {wanted:?}")),
-        }
+        as_expected(&case.expected, answer)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// spec 072 FR20: every end that the text allows, and no other one; a `*` is any place of that kind.
+    #[test]
+    fn ends_are_all_and_no_other() {
+        let is = |wanted: Value, own: Value| as_expected(&wanted, &json!({ "ends": own })) == Verdict::pass();
+        assert!(is(json!(["exits 0", "exits 1"]), json!(["exits 0", "exits 1"])));
+        assert!(!is(json!(["exits 0", "exits 1"]), json!(["exits 0"])));
+        assert!(!is(json!(["exits 0"]), json!(["exits 0", "exits 1"])));
+        assert!(is(json!(["refused: *"]), json!(["refused: 6.7.1p1"])));
+        assert!(!is(json!(["refused: *"]), json!(["undefined: 6.7.1p1"])));
+        assert!(is(json!(["undefined: *, critical"]), json!(["undefined: 6.5.7p9, critical"])));
+        assert!(!is(json!(["undefined: *, critical"]), json!(["undefined: 6.5.7p9, bounded"])));
+        assert!(!is(json!(["undefined: *"]), json!(["undefined: 6.5.7p9, bounded"])));
+        assert!(!is(json!(["refused: 6.7.1p1"]), json!(["refused: 6.7.1p10"])));
     }
 }

@@ -111,7 +111,7 @@ used-after-free | runs=12 | undefined: 6.2.4p2 or exits 1 | #include <stdlib.h>�
 exit-twice | - | undefined: 7.24.5.4p2 | #include <stdlib.h>⏎void f(void) { exit(0); } int main(void) { atexit(f); exit(0); }
 longjmp-out-of-the-end | - | undefined: 7.24.5.4p3 | #include <stdlib.h>⏎#include <setjmp.h>⏎jmp_buf b; void f(void) { longjmp(b, 1); } int main(void) { if (setjmp(b)) return 0; atexit(f); exit(0); }
 no-order | runs=12 | undefined: 7.24.6.1p4 or exits 0 | #include <stdlib.h>⏎int n, r[] = {1, 0, -1}; int c(const void *a, const void *b) { return r[n++]; } int main(void) { int a[] = {1, 2, 3}; qsort(a, 3, sizeof *a, c); }
-string-without-an-end | - | undefined: 7.1.4p1 | #include <string.h>⏎int main(void) { char a[2] = {'a', 'b'}; return strlen(a); }
+string-without-an-end | - | undefined: 7.26.1p1 | #include <string.h>⏎int main(void) { char a[2] = {'a', 'b'}; return strlen(a); }
 copy-into-itself | - | undefined: 7.26.2.4p2 | #include <string.h>⏎int main(void) { char a[8] = "abc"; strcpy(a + 1, a); }
 message-after-the-next | - | undefined: 7.26.6.3p4 | #include <string.h>⏎int main(void) { char *s = strerror(1); strerror(2); return s[0]; }
 no-complex-function | - | undefined: 7.27p9 | #include <tgmath.h>⏎int main(void) { double complex z = 1; cbrt(z); }

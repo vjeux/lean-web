@@ -2,7 +2,6 @@ import IsoC.Floating.Number
 import IsoC.Locale
 import IsoC.Types
 
-
 /-!
 # What an implementation chooses
 
@@ -154,7 +153,7 @@ structure FloatingProfile where
   /-- C23 5.3.5.3.3p1/4, G.1p1/2 -/
   isComplexIec60559 : Bool := true
 
-/-- Whether Annex H holds, which an implementation says by `__STDC_IEC_60559_TYPES__`: it chooses that, and can only do so with Annex F for binary or for decimal types (C23 H.1p2/1, H.1p2/2). -/
+/-- Whether Annex H holds: an implementation says so by `__STDC_IEC_60559_TYPES__`, and can only do that with binary or decimal arithmetic by ISO/IEC 60559 (C23 H.1p2/1, H.1p2/2). -/
 def FloatingProfile.hasAnnexH (own : FloatingProfile) : Bool := own.hasInterchange && (own.isIec60559 || own.hasDecimal)
 
 /-- An order of bytes: the lowest ones first, the highest ones first, or another one (C23 7.18.2p3/3). That says for a number of so many bytes at which place each one stands, counted from the lowest one, and is its own inverse. -/
@@ -248,7 +247,7 @@ structure TranslationProfile where
   start : String := "main"
   /-- Another type of the result and of the parameters that `main` can be defined with (C23 5.2.2.3.2p1/7). It gets at most three arguments: how many strings there are, these, and the environment. -/
   startsWith : Tags → Ty → List Ty → Bool := fun _ _ _ => false
-  providesHeader : String → Bool := fun _ => true
+  providesHeader : String → Bool := fun _ => false
 
 /-- What an implementation does when a signal occurs for which there is a handler, before it calls that (C23 7.14.2.1p3/1). -/
 inductive AtSignal where

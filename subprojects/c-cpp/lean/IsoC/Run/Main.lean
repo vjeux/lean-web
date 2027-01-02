@@ -90,7 +90,7 @@ inductive Ended where
 /-- What one says of it. With Annex L it makes a difference what is undefined: only some of that can lead to a store outside of an object (C23 L.2p2). -/
 def Ended.shown (profile : Profile) : Ended → String
   | .exits status => s!"exits {status}"
-  | .stops (.undefined place isCritical) => toString (Stop.undefined place) ++ (if !profile.translation.isAnalyzable then "" else if isCritical.getD place.isCritical then ", critical" else ", bounded")
+  | .stops (.undefined place isCritical) => toString (Stop.undefined place) ++ (if !profile.translation.isAnalyzable then "" else if isCritical then ", critical" else ", bounded")
   | .stops why => toString why
   | .outOfSteps => "out of steps"
 
@@ -185,9 +185,10 @@ def answer (request : Json) : Except String (IO Json) := do
   return do
     let files := Std.HashMap.ofList files
     let mut translated := translate options.profile files units 0
+    -- One that stops could have asked something before.
     let isOpen := match translated with
       | .ok (_, isOpen) => isOpen
-      | .error _ => false
+      | .error _ => true
     let mut ends : List String := []
     for choices in List.range runs do
       if isOpen then translated := translate options.profile files units choices

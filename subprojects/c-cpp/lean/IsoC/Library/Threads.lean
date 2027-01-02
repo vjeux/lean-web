@@ -71,8 +71,8 @@ def skip (state : State OfLibrary) : Option (State OfLibrary) :=
 def mutexAt (mtx : Pointer) (clause : String) (paragraph : Nat) : Lib (Nat × Mutex) := do
   let .integer number ← loadMember mtx "__iso_mutex" "__iso_number" | unsupported clause paragraph
   match (← data).mutexes[number.toNat]? with
-  | some own => if own.isThere then return (number.toNat, own) else undefined clause paragraph
-  | none => undefined clause paragraph
+  | some own => if own.isThere then return (number.toNat, own) else critical clause paragraph
+  | none => critical clause paragraph
 
 /-- A mutex becomes something else. -/
 def setMutex (number : Nat) (own : Mutex) : Lib Unit := modifyData fun data => { data with mutexes := data.mutexes.insert number own }
@@ -86,7 +86,7 @@ def identify : Lib Nat := do
 /-- C23 7.28.4.3, 7.28.4.3p2/1 to 7.28.4.3p2/5, 7.28.4.3p3, 7.28.4.3p4 -/
 def mtx_init (mtx : Pointer) (type : Int) : Lib Int := do
   -- C23 7.28.4.3p2
-  if type < 0 || 3 < type then undefined "7.28.4.3" 2
+  if type < 0 || 3 < type then critical "7.28.4.3" 2
   let number ← identify
   setMutex number { kind := type }
   storeMember mtx "__iso_mutex" "__iso_number" (.integer number)
@@ -160,8 +160,8 @@ def mtx_unlock (mtx : Pointer) : Lib Int := do
 def conditionAt (cond : Pointer) (clause : String) (paragraph : Nat) : Lib (Nat × Condition) := do
   let .integer number ← loadMember cond "__iso_condition" "__iso_number" | unsupported clause paragraph
   match (← data).conditions[number.toNat]? with
-  | some own => if own.isThere then return (number.toNat, own) else undefined clause paragraph
-  | none => undefined clause paragraph
+  | some own => if own.isThere then return (number.toNat, own) else critical clause paragraph
+  | none => critical clause paragraph
 
 /-- A condition variable becomes something else. -/
 def setCondition (number : Nat) (own : Condition) : Lib Unit := modifyData fun data => { data with conditions := data.conditions.insert number own }
@@ -274,7 +274,7 @@ def thrd_exit (res : Int) : Lib (Outcome OfLibrary) := do
 
 /-- The number of a thread by what identifies it. -/
 def threadOf (thr : Nat) (clause : String) : Lib Nat := do
-  if thr = 0 || (← get).threads.size < thr then undefined clause 2
+  if thr = 0 || (← get).threads.size < thr then critical clause 2
   -- C23 7.28.5.3p2/2, 7.28.5.6p2/4
   if ((← data).past[thr - 1]?).any (·.isGone) then undefined clause 2
   return thr - 1
@@ -334,10 +334,10 @@ def tss_create (key : Pointer) (dtor : Value) : Lib Int := do
 
 /-- A key that is there, and was before this thread began to call destructors (C23 7.28.6.2p2/2, 7.28.6.3p2/2, 7.28.6.4p2/2). -/
 def checkKey (key : Nat) (place : Place) : Lib Unit := do
-  if !(((← data).keys[key]?).bind id).isSome then throw (Stop.undefined place)
+  if !(((← data).keys[key]?).bind id).isSome then throw (Stop.undefined place true)
   for frame in (← onThread Machine.thread).stack do
     if let .library (.ending _ _ _ count) := frame then
-      if count ≤ key then throw (Stop.undefined place)
+      if count ≤ key then throw (Stop.undefined place true)
 
 /-- C23 7.28.6.2, 7.28.6.2p2/1, 7.28.6.2p4, 7.28.6.2p5 -/
 def tss_delete (key : Nat) : Lib Unit := do
@@ -437,7 +437,7 @@ def atomic_flag_clear_explicit (object : Pointer) (order : Int) : Lib Unit := do
   let (own, type) ← flagAt object
   let order ← onThread (Machine.orderOf order)
   -- C23 7.17.8.3p2/1
-  if order = .acquire || order = .acqRel then undefined "7.17.8.3" 2
+  if order = .acquire || order = .acqRel then critical "7.17.8.3" 2
   inMemory (Memory.storeAtomic (← types) own type order (truthValue false))
 
 /-- The functions of <threads.h> by their names (C23 7.28). -/

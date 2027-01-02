@@ -92,7 +92,8 @@ def ofNoFunction (own : Prototype) : Bool := own.type.names.any fun word => plac
 /-- The macros that are no functions: a program that suppresses one of them, or has an external name like it, has no meaning by this paragraph (C23 7.2.1p2/2, 7.12.1p20/8, 7.13.1p4/2, 7.16.2.1p1/3, 7.17.1p7/2). For <stdbit.h> it is only unspecified
 what it does (C23 7.18.1p5/2), and here it stops, too. -/
 def macroOnly (name : String) : Option Place :=
-  let isGeneric (header : String) : Bool := prototypes.any fun own => own.name = name && own.header = header && ofNoFunction own
+  let isGeneric (header : String) : Bool := prototypes.any fun own => own.header = header && ofNoFunction own
+    && (own.name = name || (own.name.startsWith "atomic_fetch_key" && fetched.any fun key => name = "atomic_fetch_" ++ key ++ (own.name.drop 16).toString))
   if name = "assert" then some ⟨"7.2.1", 2⟩
   else if name = "math_errhandling" then some ⟨"7.12.1", 20⟩
   else if name = "setjmp" then some ⟨"7.13.1", 4⟩
@@ -100,6 +101,9 @@ def macroOnly (name : String) : Option Place :=
   else if name.startsWith "atomic_" && isGeneric "stdatomic.h" then some ⟨"7.17.1", 7⟩
   else if name.startsWith "stdc_" && isGeneric "stdbit.h" then some ⟨"7.18.1", 5⟩
   else none
+
+/-- The names of which the text doesn't say whether they are macros or identifiers with external linkage, and where it says so (C23 7.12.1p20/7, 7.13.1p4/1, 7.16.2.1p1/2, 7.17.1p7/1, 7.18.1p5/1). -/
+def macroOrIdentifier (name : String) : Option Place := if ["assert", "va_arg", "va_start"].contains name then none else macroOnly name
 
 /-- The type for which a macro of <stdint.h> makes a constant (C23 7.22.5.1p1/2). -/
 def ofConstant (profile : Profile) (name : String) : Option IntegerType :=
@@ -121,6 +125,10 @@ def ofConstant (profile : Profile) (name : String) : Option IntegerType :=
 header has to declare before. -/
 def functionNamed (profile : Profile) (name : String) : Option Prototype :=
   (functions[name]?).filter fun own => !ofNoFunction own && (own.condition ≠ "__STDC_IEC_60559_DFP__" || profile.floating.hasDecimal)
+
+/-- The functions that the clause about a header has, which are reserved behind it whether an implementation declares them or not (C23 7.1.3p1/8, 4p8/2). -/
+def namesBehind (profile : Profile) (header : String) : List String :=
+  prototypes.filterMap fun own => if own.header = header && (functionNamed profile own.name).isSome then some own.name else none
 
 end Headers
 

@@ -197,6 +197,8 @@ deriving Inhabited
 structure Memory where
   /-- By their numbers. One that is over is not there any more. -/
   storages : Std.HashMap Nat Storage := {}
+  /-- Those that `free` or `realloc` has given back. -/
+  givenBack : Std.HashSet Nat := {}
   /-- The thread that does the next thing. -/
   current : Nat := 0
   /-- None as long as there has been one thread only. -/
@@ -360,7 +362,7 @@ def expose (number : Nat) : InMemory Unit := do
 def start (number : Nat) : InMemory Pointer := do
   match (← get).storages[number]? with
   | some own => return { origin := .storage number, address := own.address, range := some (own.address, own.bytes.size), root := if (← get).restrictions.isSome then some number else none }
-  | none => undefined "6.2.4" 2
+  | none => critical "6.2.4" 2
 
 /-- What an address can belong to that was made from an integer: a storage instance that lives and was exposed, and has the address in it or right behind it (TS 6010 6.2.1.2p2). -/
 def ownerOf (address : Nat) : InMemory Origin := do
@@ -378,14 +380,15 @@ def settle (pointer : Pointer) (isInside : Bool) : Pointer :=
   | .either one other => { pointer with origin := .storage (if isInside then other else one) }
   | _ => pointer
 
-/-- The storage instance that a pointer is from, and how far behind its beginning it points. With so many bytes there, a pointer that isn't for them has no meaning. -/
+/-- The storage instance that a pointer is from, and how far behind its beginning it points. With so many bytes there, a pointer that isn't for them has no meaning: its object is over, there is none, or it is right behind the elements of an array
+(C23 L.2p2/2, L.2p2/5, L.2p2/7, L.2p2/8). -/
 def locate (pointer : Pointer) (size : Nat) : InMemory (Nat × Nat) := do
   let pointer := settle pointer true
   match pointer.origin with
   | .storage number =>
     match (← get).storages[number]? with
     -- C23 6.2.4p2/3
-    | none => undefined "6.2.4" 2
+    | none => critical "6.2.4" 2
     | some own =>
       -- C23 7.11.2p8/3, 7.26.6.3p4/3, 7.29.3.1p2/6
       if let some place := own.closed then throw (.undefined place)
@@ -393,15 +396,15 @@ def locate (pointer : Pointer) (size : Nat) : InMemory (Nat × Nat) := do
         if (← get).over.contains thread then throw (.undefined place)
       -- An array without any room: one of no bytes that somebody has allocated, or a flexible one behind the end of its object (C23 7.24.4.1p1/8, 6.7.3.2p20/6).
       if let some (_, length) := pointer.range then
-        if length = 0 && 0 < size then (if own.bytes.size = 0 then undefined "7.24.4.1" 1 else undefined "6.7.3.2" 20)
+        if length = 0 && 0 < size then (if own.bytes.size = 0 then critical "7.24.4.1" 1 else critical "6.7.3.2" 20)
       -- C23 6.5.7p9/7: right behind the elements of an array there is no other one of them.
       if let some (begin_, length) := pointer.range then
-        if pointer.address < begin_ || begin_ + length < pointer.address + size then undefined "6.5.7" 9
+        if pointer.address < begin_ || begin_ + length < pointer.address + size then critical "6.5.7" 9
       -- C23 6.3.3.1p1/2
-      if pointer.address < own.address || own.address + own.bytes.size < pointer.address + size then undefined "6.3.3.1" 1
+      if pointer.address < own.address || own.address + own.bytes.size < pointer.address + size then critical "6.3.3.1" 1
       return (number, pointer.address - own.address)
   -- C23 6.5.4.3p4/4
-  | _ => undefined "6.5.4.3" 4
+  | _ => critical "6.5.4.3" 4
 
 /-! ## Threads -/
 
@@ -469,6 +472,7 @@ def take (message : Atomics.Message) : InMemory Unit :=
 
 /-- Storage is given back. That can change it, and comes before whatever is done with the same storage when somebody gets it again (C23 7.24.4.1p2/2). -/
 def giveBack (number : Nat) : InMemory Unit := do
+  modify fun memory => { memory with givenBack := memory.givenBack.insert number }
   if (← get).shared.isSome then
     let some own := (← get).storages[number]? | return
     let (start, size) := (own.address, own.bytes.size)
@@ -526,7 +530,7 @@ def readBytes (number offset size : Nat) (settles : Bool := true) : InMemory (Li
     let bytes := (own.bytes.extract offset (offset + size)).toList
     let isInBuffer (at_ : Nat) : Bool := own.buffers.any fun (start, length) => start ≤ at_ && at_ < start + length
     hidden number offset (if own.buffers.isEmpty then bytes else bytes.zipIdx.map fun (byte, i) => if isInBuffer (offset + i) then .unspecified else byte)
-  | none => undefined "6.2.4" 2
+  | none => critical "6.2.4" 2
 
 /-- The same bytes, where nothing else is done to them. -/
 def setBytes (number offset : Nat) (bytes : List Byte) : InMemory Unit :=
@@ -740,19 +744,20 @@ def checkInterrupted (types : Types) (number offset size : Nat) (type : Ty) (isW
         | first :: rest => { first with written := (List.range size).foldl (fun written i => written.insert (number, offset + i)) first.written } :: rest
         | [] => [] }
 
-/-- Whether an lvalue of a type can access what is stored in some bytes (C23 6.5.1p7), and whether the qualifiers of what was declared allow it (C23 6.7.4.1p7/1, 6.7.4.1p7/2, 6.5.1p6/4). -/
+/-- Whether an lvalue of a type can access what is stored in some bytes (C23 6.5.1p7), and whether the qualifiers of what was declared allow it (C23 6.7.4.1p7/1, 6.7.4.1p7/2, 6.5.1p6/4). What an access changes that isn't to be changed is
+in the list of Annex L (C23 L.2p2/6, L.2p2/9). -/
 def checkAccess (types : Types) (pointer : Pointer) (number offset size : Nat) (type : Ty) (isWrite : Bool) : InMemory Unit := do
   checkRestrict pointer.based number offset size isWrite
   watch pointer.based number offset size isWrite
   checkInterrupted types number offset size type isWrite
-  let some own := (← get).storages[number]? | undefined "6.2.4" 2
+  let some own := (← get).storages[number]? | critical "6.2.4" 2
   if !types.profile.storage.sharesThreads then
     -- C23 6.2.4p4/4, 6.2.4p5/2
     match own.duration with
     | .thread owner => if owner ≠ (← get).current then undefined "6.2.4" 4
     | .automatic owner => if owner ≠ (← get).current then undefined "6.2.4" 5
     | _ => pure ()
-  if isWrite && own.isLiteral then undefined "6.4.6" 7
+  if isWrite && own.isLiteral then critical "6.4.6" 7
   if isWrite then
     if let some place := own.readOnly then throw (.undefined place)
   -- C23 6.2.4p8/4
@@ -761,16 +766,16 @@ def checkAccess (types : Types) (pointer : Pointer) (number offset size : Nat) (
   | some declared =>
     if declared ≠ type && !reaches types deepest declared type offset size then undefined "6.5.1" 7
     if own.hasQualified then
-      if isWrite && isQualifiedAt types (·.isConst) deepest declared offset size then undefined "6.7.4.1" 7
+      if isWrite && isQualifiedAt types (·.isConst) deepest declared offset size then critical "6.7.4.1" 7
       if !type.qualifiers.isVolatile && isQualifiedAt types (·.isVolatile) deepest declared offset size then undefined "6.7.4.1" 7
   | none =>
     if !isWrite && !type.isCharacter then
       if (touching own.effective offset size).any fun (_, _, effective) => !canAccess types.tags deepest type effective then undefined "6.5.1" 7
 
-/-- The address of an object of a type has to fit its alignment (C23 6.5.4.3p4/4, 3.2p1/2, 6.2.8p5/1 to 6.2.8p5/3). -/
+/-- The address of an object of a type has to fit its alignment (C23 6.5.4.3p4/4, 3.2p1/2, 6.2.8p5/1 to 6.2.8p5/3, L.2p2/7). -/
 def checkAlignment (types : Types) (pointer : Pointer) (type : Ty) : InMemory Unit := do
   match types.extent type with
-  | some own => if own.alignment ≠ 0 && pointer.address % own.alignment ≠ 0 then undefined "6.5.4.3" 4
+  | some own => if own.alignment ≠ 0 && pointer.address % own.alignment ≠ 0 then critical "6.5.4.3" 4
   | none => undefined "6.3.3.1" 2
 
 /-- Any value of a type, where nobody knows which one is there (C23 3.22.2p1/2). A type that has representations without a value has none that could be counted on (C23 6.2.6.1p5/2). Where some bits of its bytes are known, it is one that has
@@ -860,7 +865,7 @@ def begin_ (types : Types) (pointer : Pointer) (type : Ty) (isWrite : Bool) (rea
   let size := types.size type
   let (number, offset) ← locate pointer size
   checkAccess types pointer number offset size type isWrite
-  let some own := (← get).storages[number]? | undefined "6.2.4" 2
+  let some own := (← get).storages[number]? | critical "6.2.4" 2
   let isThere := own.declared.isSome || (own.effective.get? offset).any fun (_, effective) => effective.isAtomic
   let initial := if isThere then (own.bytes.extract offset (offset + size)).toList else List.replicate size .indeterminate
   let begun : Begun := { number, offset, size, initial, bytes := initial }
@@ -1020,9 +1025,9 @@ def load (types : Types) (pointer : Pointer) (bits : Option (Nat × Nat)) (type 
   | some (first, width) =>
     noteBits pointer number offset size false
     readSources number offset size
-    let some own := (← get).storages[number]? | undefined "6.2.4" 2
+    let some own := (← get).storages[number]? | critical "6.2.4" 2
     if (readBits profile own.bytes (offset * byteBits + first) width).isNone then settleAt number offset size
-    let some own := (← get).storages[number]? | undefined "6.2.4" 2
+    let some own := (← get).storages[number]? | critical "6.2.4" 2
     match readBits profile own.bytes (offset * byteBits + first) width with
     | some n => return .integer (bitFieldValue profile types.tags type width n)
     | none =>
@@ -1078,18 +1083,19 @@ where
 def move (pointer : Pointer) (distance : Int) : InMemory Pointer := do
   if distance = 0 then return pointer
   let pointer := settle pointer (0 < distance)
-  let .storage number := pointer.origin | throw (.undefined ⟨"6.5.7", 9⟩ (some false))
-  let some own := (← get).storages[number]? | undefined "6.2.4" 2
+  let .storage number := pointer.origin | throw (.undefined ⟨"6.5.7", 9⟩)
+  let some own := (← get).storages[number]? | critical "6.2.4" 2
   let (start, length) := pointer.range.getD (own.address, own.bytes.size)
   if length = 0 && own.bytes.size ≠ 0 then undefined "6.7.3.2" 20
   let address : Int := pointer.address + distance
-  if address < start ∨ start + length < address then throw (.undefined ⟨"6.5.7", 9⟩ (some false))
+  if address < start ∨ start + length < address then throw (.undefined ⟨"6.5.7", 9⟩)
   return { pointer with address := address.toNat }
 
 /-- Whether a pointer is a null pointer, or points into or right behind something that lives (TS 6010 6.1.1p10). Any other one can't be used at all once the object is over (C23 6.2.4p2/4, 6.2.4p2/5). -/
-def checkUsable (pointer : Pointer) : InMemory Unit := do
+def checkUsable (pointer : Pointer) (isForObject : Bool := false) : InMemory Unit := do
   match pointer.origin with
-  | .storage number => if !(← get).storages.contains number then undefined "6.2.4" 2
+  -- Where nothing is done but that the value is used, only what `free` or `realloc` has given back is in the list of Annex L (C23 L.2p2/12).
+  | .storage number => if !(← get).storages.contains number then (if isForObject || (← get).givenBack.contains number then critical "6.2.4" 2 else undefined "6.2.4" 2)
   | _ => pure ()
 
 /-- The order of two pointers into the same object (C23 6.5.9p6/1 to 6.5.9p6/5). Others have none. -/

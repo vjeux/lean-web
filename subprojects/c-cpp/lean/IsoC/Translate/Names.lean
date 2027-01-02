@@ -134,6 +134,12 @@ structure Translation where
   cut : Std.HashMap (Bool × String) String := {}
   /-- The functions that some declaration says to be no inline definition (C23 6.7.5p7/3). -/
   external : Std.HashSet Nat := {}
+  /-- The first thing without a meaning behind which translation goes on, and where it stands. -/
+  noted : Option (Nat × Stop) := none
+  /-- What has two declarations with types that aren't compatible, the last one first, and where the second one stands. -/
+  mismatched : List (Nat × Entity) := []
+  /-- The headers that the program has included so far. -/
+  headers : List String := []
 deriving Inhabited
 
 structure Context where
@@ -180,6 +186,11 @@ def visit (tree : Tree Rule) : Translate Unit := do
   let (start, _) := tree.range
   modify fun state => { state with here := start }
 
+/-- Something has no meaning here, and what follows can be read all the same. It is said at the end, when nothing breaks a rule of syntax or a constraint: that would have to be said whatever else there is (C23 5.2.1.3p1/1). Where nobody can know
+what something without a meaning declares or which type it has, translation stops there, for no rule behind it could be held to anything. -/
+def note (clause : String) (paragraph : Nat) : Translate Unit :=
+  modify fun state => { state with noted := state.noted <|> some (state.here, .undefined ⟨clause, paragraph⟩) }
+
 /-! ## Scopes -/
 
 /-- What an identifier denotes here: the entity of the innermost scope that has the name (C23 6.2.1p4/7, 6.2.1p5). One whose declaration is not over hides the outer ones, and can't be used (C23 6.2.1p7/3, 6.2.1p1/10, 6.2.1p2/1, 6.2.1p2/2).
@@ -205,16 +216,16 @@ def isOurs : Translate Bool := return (← tokenAt (← get).here).file.startsWi
 /-- C23 6.4.3.1p8: a program declares no name that is reserved for any use, and at file scope none that begins with an underscore (C23 6.4.3.1p7/3). -/
 def checkName (name : String) (isFile : Bool) : Translate Unit := do
   -- The translator has declared it (C23 6.4.3.2p1/1).
-  if name = "__func__" then undefined "6.4.3.2" 1
+  if name = "__func__" then note "6.4.3.2" 1
   -- C23 7.5p2/6
-  if name = "errno" && !(← isOurs) then undefined "7.5" 2
+  if name = "errno" && !(← isOurs) then note "7.5" 2
   if name.startsWith "_" && (isReservedForAll name || isFile) && (keyword? name).isNone then
-    if !(← profile).translation.allowsReserved && !(← isOurs) then undefined "6.4.3.1" 8
+    if !(← profile).translation.allowsReserved && !(← isOurs) then note "6.4.3.1" 8
 
 /-- A program has no function and no object of its own with external linkage by the name of a macro that is no function (C23 7.12.1p20/8, 7.13.1p4/2, 7.16.2.1p1/3, 7.17.1p7/2, 7.18.1p5/2); for `assert` only using one is undefined (C23 7.2.1p2/2). -/
 def checkMacroOnly (name : String) : Translate Unit := do
   if name ≠ "assert" && !(← isOurs) then
-    if let some place := Headers.macroOnly name then throw (Stop.undefined place)
+    if let some place := Headers.macroOnly name then note place.clause place.paragraph
 
 /-- The characters of a name that count. In a name with external linkage one that isn't basic counts as many as its universal character name has (C23 5.3.5.2p1/8, 6.4.3.1p13/1, 6.4.3.1p2/5, 6.4.3.1p2/6). -/
 def significantIn (name : String) (isExternal : Bool) (count : Nat) : String :=
@@ -229,12 +240,21 @@ def checkLength (name : String) (isExternal : Bool) : Translate Unit := do
     if let some count := count then
       let key := (isExternal, significantIn name isExternal count)
       match (← get).cut[key]? with
-      | some before => if before ≠ name then undefined "6.4.3.1" 14
+      | some before => if before ≠ name then note "6.4.3.1" 14
       | none => modify fun state => { state with cut := state.cut.insert key name }
+
+/-- Behind a header all of its names are reserved with file scope, those too that a freestanding implementation doesn't declare there (C23 7.1.3p1/8, 4p8/2). A function of the library can be declared all the same (C23 6.4.3.1p8, 7.1.4p2). -/
+def checkBehind (name : String) (own : Declared) : Translate Unit := do
+  let isOfLibrary := own.linkage = .external && (match own.entity with | .function _ => true | _ => false)
+  if !isOfLibrary && (← lookupHere name).isNone && !(← isOurs) then
+    if let some known := Headers.functionNamed (← profile) name then
+      if (← get).headers.contains known.header then note "6.4.3.1" 8
 
 /-- C23 6.2.1p4/1, 6.2.2p2/3 -/
 def bind (name : String) (own : Declared) : Translate Unit := do
-  checkName name (((← get).scopes.head?).any (·.kind = .file))
+  let isFile := ((← get).scopes.head?).any (·.kind = .file)
+  checkName name isFile
+  if isFile then checkBehind name own
   checkLength name (own.linkage = .external)
   modify fun state => match state.scopes with
     | scope :: rest => { state with scopes := { scope with names := scope.names.insert name own } :: rest }
@@ -359,7 +379,7 @@ def extent (type : Ty) : Translate Extent := do
   match extent? (← profile) (← tags) type with
   | some own =>
     -- C23 6.2.5p28/1
-    if (← profile).integers.greatestOf (← profile).integers.sizes < own.size then undefined "6.2.5" 28
+    if (← profile).integers.greatestOf (← profile).integers.sizes < own.size then note "6.2.5" 28
     return own
   | none => unsupported "6.5.4.5" 2
 

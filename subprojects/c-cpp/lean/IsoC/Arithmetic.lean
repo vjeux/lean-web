@@ -131,7 +131,7 @@ def near (format : Format) (units : Nat) (own : Number × Exceptions) : Open (Nu
   let distance ← ask "5.3.5.3.3" 20 (2 * units + 1)
   return ((List.range ((distance + 1) / 2)).foldl (fun x _ => if distance % 2 = 1 then Floating.nextUp format x else Floating.nextDown format x) own.1, own.2)
 
-/-- The same for what an operation has computed in a type, and for a conversion to one. -/
+/-- The same for what an operation has computed in a type, and for a conversion to one: the types of Annex H are evaluated as the others (C23 H.6p2/1). -/
 def nearOf (profile : Profile) (units : Nat) (type : Ty) (own : Value × Exceptions) : Open (Value × Exceptions) := do
   let some real := type.correspondingReal | return own
   -- The types of ISO/IEC 60559 have none of this (C23 H.4.2p2/2, H.6p2).
@@ -364,17 +364,16 @@ def isTrue (profile : Profile) : Value → Bool
   | .pointer own => !(own.origin = .none && own.address = profile.storage.null)
   | _ => false
 
-/-- A floating-point number in an integer type, with its exceptions, by the four sentences of C23 F.4. To `bool` it is compared with 0, and only a NaN that signals is heard (C23 F.4p1/1). An infinity, a NaN and a number whose integral part
-the type can't represent raise “invalid”, and nobody knows the value (C23 F.4p1/2); without Annex F that is undefined (C23 6.3.2.4p1/2). Every other number loses what is behind its point (C23 F.4p1/3, 6.3.2.4p1/1, 6.3.2.4p2/1, 6.3.2.4p2/2).
-“Inexact” says here that there was something: whether it is raised is unspecified, and `Machine.convert` asks for it (C23 F.4p1/4, H.4.2p1/1, H.4.2p1/2). -/
+/-- A floating number as an integer: what stands behind the point is gone (C23 6.3.2.4p1/1, 6.3.2.4p2/1, F.4p1/3). None where the value is unspecified and “invalid” is raised: the type hasn't got what is left, or there was no
+number (C23 F.4p1/2, 6.3.2.4p2/2). Without Annex F that is undefined for a standard floating type (C23 6.3.2.4p1/2). Something lost behind the point is said by “inexact”, which nobody has to raise (C23 F.4p1/4). -/
 def floatingToInteger (profile : Profile) (type : IntegerType) (isDecimal : Bool) (base : Nat) (x : Number) : Except Stop (Option Int × Exceptions) := do
-  if type = .bool then return (some (if x.isZero then 0 else 1), { invalid := x.isSignaling })
-  let integral := match x with
-    | .finite s c q => some (Floating.toInteger base .towardZero s c q)
+  let found := match x with
+    | .finite isNegative c q => some (Floating.toInteger base .towardZero isNegative c q)
     | _ => none
-  match integral.filter fun (n, _) => profile.integers.represents type n with
-  | some (n, hasFraction) => return (some n, { inexact := hasFraction })
-  | none => if profile.floating.isIec60559 || isDecimal then return (none, { invalid := true }) else undefined "6.3.2.4" 1
+  match found with
+  | some (n, isInexact) => if profile.integers.represents type n then return (some n, { inexact := isInexact })
+  | none => pure ()
+  if isDecimal || profile.floating.isIec60559 then return (none, { invalid := true }) else undefined "6.3.2.4" 1
 
 /-- A value of an arithmetic type in another one (C23 6.3.2.2 to 6.3.2.7, G.4). None where nobody knows which value it is (C23 6.3.1p2, 6.3.2.4p3/1, 6.3.2.4p3/3, 6.3.2.6p1, 6.3.2.7p1, 6.3.2.7p2, F.4p1/1, G.4.1p1, G.4.2p1, G.4.2p2, G.4.3p1,
 G.4.3p2, H.4.4p1/2, H.4.2p2/1). -/

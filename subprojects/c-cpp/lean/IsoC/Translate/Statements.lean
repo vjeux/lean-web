@@ -255,13 +255,13 @@ def functionDefinition (parts : Parts) (tree : Tree Rule) : Translate Unit := do
   let inner := (← get).scopes.head?
   modify fun state => { state with scopes := outer }
   let linkage ← if own.storage.contains "static" then pure Linkage.internal else externLinkage name
-  -- C23 6.4.3.1p8, 7.1.3p1/7
-  if linkage = .external && (Headers.functionNamed (← profile) name).isSome then undefined "6.4.3.1" 8
   let isNoReturn := (attributes ++ made.attributes).any fun own => own.prefix_.isNone && (own.name = "noreturn" || own.name = "_Noreturn")
   let number ← declareFunction name made.type linkage own isNoReturn
+  -- C23 6.4.3.1p8, 7.1.3p1/7
+  if linkage = .external && (Headers.functionNamed (← profile) name).isSome then note "6.4.3.1" 8
   let outer := (← get).scopes
   -- C23 6.9.1p3/1, 6.9.1p5/2
-  if (((← get).functions[number]?).bind (·.body)).isSome then (if linkage = .internal then refuse "6.9.1" 3 else undefined "6.9.1" 5)
+  if (((← get).functions[number]?).bind (·.body)).isSome then (if linkage = .internal then refuse "6.9.1" 3 else note "6.9.1" 5)
   -- C23 6.7.5p4
   if name = "main" && (← profile).translation.isHosted && (own.isInline || own.isNoReturn) then refuse "6.7.5" 4
   let sizes ← takeSizes

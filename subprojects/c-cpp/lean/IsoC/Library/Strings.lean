@@ -49,7 +49,7 @@ def memccpy (s1 s2 : Pointer) (c : Int) (n : Nat) : Lib (Option Pointer) := do
     | [], _ => return none
     | byte :: rest, at_ => do if (← numbersOf [byte]) = [wanted] then return some at_ else go rest (at_ + 1)
   let found ← go all 0
-  if found.isNone && all.length < n then undefined "7.26.1" 1
+  if found.isNone && all.length < n then critical "7.26.1" 1
   -- The bytes come along as they are, so that what was a pointer is one.
   let count := (found.map (· + 1)).getD n
   if 0 < count && overlap s1 s2 count count then undefined "7.26.2.2" 2
@@ -162,7 +162,7 @@ def memchr (s : Pointer) (c : Int) (n : Nat) : Lib (Option Pointer) := do
   let wanted := UInt8.ofNat (c % 256).toNat
   let count ← room s
   let rec go : List Byte → Nat → Lib (Option Nat)
-    | [], _ => if n ≤ count then pure none else undefined "7.26.1" 1
+    | [], _ => if n ≤ count then pure none else critical "7.26.1" 1
     | byte :: rest, at_ => do if (← numbersOf [byte]) = [wanted] then return some at_ else go rest (at_ + 1)
   at? s (← go (← readArray s (min n count)) 0)
 
@@ -208,7 +208,7 @@ def strtok (s1 s2 : Pointer) : Lib (Option Pointer) := do
       -- C23 7.26.5.9p2/3
       if (← data).tokenThread.any (· ≠ current) then undefined "7.26.5.9" 2
       -- No sequence begins with a null pointer (C23 7.26.5.9p2/2).
-      if (← data).tokenThread.isNone then undefined "7.26.5.9" 2
+      if (← data).tokenThread.isNone then critical "7.26.5.9" 2
       pure (← data).token
     else do
       modifyData fun data => { data with tokenThread := some current }

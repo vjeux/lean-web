@@ -221,7 +221,7 @@ def target (here : String) (holds : Tags → Ty → Bool) (paragraph : Nat := 10
   | [] => undefined here 2
   | (value, .pointer to) :: rest =>
     -- C23 7.23.6.3p10/4, 7.23.6.3p12/43
-    if !holds (← (types : Lib Types)).tags to.unqualified then undefined here paragraph
+    if !holds (← (types : Lib Types)).tags to.unqualified then critical here paragraph
     modify fun own => { own with arguments := rest }
     let own ← (Argument.of value : Lib Pointer)
     if (← get).isBounded && (← (isNull own : Lib Bool)) then
@@ -229,7 +229,7 @@ def target (here : String) (holds : Tags → Ty → Bool) (paragraph : Nat := 10
       modify fun own => { own with isOver := true, broken := some missingArgument }
       return none
     return some (own, to)
-  | _ => undefined here paragraph
+  | _ => critical here paragraph
 
 /-- So many bytes of the program's have been written. -/
 def wrote (pointer : Pointer) (length : Nat) : Scan Unit :=
@@ -245,7 +245,7 @@ def checkRoom (count : Nat) : Scan Unit := do
     | (.integer n, _) :: rest =>
       modify fun own => { own with arguments := rest }
       if n < count && !(← get).isOver then stopScan false
-    | _ => undefined "K.3.5.4.3" 4
+    | _ => critical "K.3.5.4.3" 4
 
 /-- An integer goes to its object. Without a modifier this has the type that the conversion says, and with one it has the type of that or the other one with the same width (C23 7.23.6.3p11, 7.23.6.3p12/4, 7.23.6.3p12/6, 7.23.6.3p12/8,
 7.23.6.3p12/10, 7.23.6.3p12/12, 7.23.6.3p12/14). A value that the object can't have is undefined (C23 7.23.6.3p10/4, 7.31.2.3p12/3, 7.31.2.3p12/5, 7.31.2.3p12/7, 7.31.2.3p12/9, 7.31.2.3p12/11, 7.31.2.3p12/13). -/

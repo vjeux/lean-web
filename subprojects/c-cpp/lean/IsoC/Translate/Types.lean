@@ -107,8 +107,8 @@ def qualifiedType (type : Ty) (qualifiers : Qualifiers) (isAtomic : Bool) : Tran
       if type.isArray || type.isFunction then refuse "6.7.4.1" 4
       pure ((Ty.atomic type.unqualified).qualify type.qualifiers)
   if qualifiers = {} then return type
-  if type.isFunction then undefined "6.7.4.1" 10
   if qualifiers.isRestrict && !isForRestrict deepest type then refuse "6.7.4.1" 2
+  if type.isFunction then note "6.7.4.1" 10; return type
   return type.qualify qualifiers
 where
   /-- A pointer to an object, or an array of such pointers (C23 6.7.4.1p2). -/
@@ -220,7 +220,7 @@ def membersOf (parts : Parts) (tree : Tree Rule) : Translate (List Member) := do
     | .missing =>
       -- C23 6.7.3.2p2, 6.7.3.2p15. An attribute has nothing here to which it could appertain (C23 6.7.3.2p9/2).
       if !own.isUntagged then refuse "6.7.3.2" 2
-      if !attributes.isEmpty then undefined "6.7.3.2" 9
+      if !attributes.isEmpty then note "6.7.3.2" 9
       return [{ name := none, type, alignment := own.alignment }]
     | declarators =>
       checkAttributes .member attributes
@@ -271,7 +271,7 @@ def checkMembers (isUnion : Bool) (members : List Member) : Translate Unit := do
       let isFlexible := isLast && !isUnion && 1 < names.length && (match type.unqualified with | .array _ .unknown => true | _ => false)
       if !isFlexible then refuse "6.7.3.2" 3
     if !isUnion && hasFlexible tags deepest type then refuse "6.7.3.2" 3
-  if names.isEmpty then undefined "6.7.3.2" 10
+  if names.isEmpty then note "6.7.3.2" 10
 where
   /-- The names that a member brings, those of an anonymous one as well (C23 6.7.3.2p15/2). -/
   namesOf (tags : Tags) (fuel : Nat) (member : Member) : List String :=
@@ -609,7 +609,7 @@ def lengthOf (parts : Parts) (setting : Setting) (element : Ty) (size : Option (
     | _ => false
   if isUnsaid then
     -- C23 6.7.7.3p4/2, 6.9.2p6
-    if !isParameter && (← scopeKind) ≠ .prototype then undefined "6.7.7.3" 4
+    if !isParameter && (← scopeKind) ≠ .prototype then note "6.7.7.3" 4
     if setting = .parameter true then refuse "6.9.2" 6
     return (.unsaid, none)
   match size with
@@ -680,7 +680,7 @@ def parametersOf' (parts : Parts) (isDefinition : Bool) (tree : Tree Rule) : Tra
   | [one], false =>
     if one.type.isVoid && one.name.isNone then
       -- C23 6.7.7.4p9: `void` alone, without qualifiers and without `register`.
-      if one.type ≠ .void || one.isRegister then undefined "6.7.7.4" 9
+      if one.type ≠ .void || one.isRegister then note "6.7.7.4" 9
       return ([], false)
   | _, _ => pure ()
   if all.any (·.type.isVoid) then

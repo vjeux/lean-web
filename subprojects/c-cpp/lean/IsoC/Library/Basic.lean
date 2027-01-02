@@ -1,3 +1,4 @@
+import IsoC.Headers.Reserved
 import IsoC.Machine
 
 /-!
@@ -479,9 +480,28 @@ def storeMember (pointer : Pointer) (tag name : String) (value : Value) : Lib Un
 
 /-! ## Arrays and strings -/
 
-/-- So many bytes at a pointer, which have to be there (C23 7.1.4p1/3, 7.26.1p1/4). Also for none of them the pointer has to be a valid one (C23 7.26.1p3/2, 7.26.1p3/1, 7.26.1p3/3). -/
+/-- How many bytes can be looked at from a pointer on. -/
+def room (pointer : Pointer) : Lib Nat := do
+  if ← isNull pointer then critical "7.1.4" 1
+  let (number, offset) ← inMemory (Memory.locate pointer 0)
+  let some own := (← get).memory.storages[number]? | critical "6.2.4" 2
+  let here := own.bytes.size - offset
+  return match (Memory.settle pointer true).range with
+    | some (start, length) => min here (start + length - pointer.address)
+    | none => here
+
+/-- A function goes on behind the last element of an array: those of <string.h> and those for wide strings have a sentence of their own for that (C23 7.26.1p1/4, 7.31.4.1p1/3), and the others that for all arrays (C23 7.1.4p1/3, L.2p2/13). -/
+def beyond {α : Type} : Lib α := do
+  let clause := ((Headers.functions[(← read).name]?).map (·.place.clause)).getD ""
+  if clause.startsWith "7.26." then critical "7.26.1" 1 else if clause.startsWith "7.31.4." then critical "7.31.4.1" 1 else critical "7.1.4" 1
+
+/-- Whether an array has so many bytes from a pointer on, as a function asks for (C23 7.1.4p1/3). -/
+def checkLength (pointer : Pointer) (count : Nat) : Lib Unit := do if (← room pointer) < count then beyond
+
+/-- So many bytes at a pointer, which have to be there (C23 7.1.4p1/3, L.2p2/10). Also for none of them the pointer has to be a valid one (C23 7.26.1p3/2, 7.26.1p3/1, 7.26.1p3/3). -/
 def readArray (pointer : Pointer) (count : Nat) : Lib (List Byte) := do
-  if ← isNull pointer then undefined "7.1.4" 1
+  if ← isNull pointer then critical "7.1.4" 1
+  checkLength pointer count
   let (number, offset) ← inMemory (Memory.locate pointer count)
   inMemory (Memory.checkAccess (← types) pointer number offset count .unsignedChar false)
   inMemory (Memory.readBytes number offset count)
@@ -501,9 +521,10 @@ def numbersOf (bytes : List Byte) : Lib (List UInt8) :=
 def readCharacters (pointer : Pointer) (count : Nat) : Lib (List UInt8) := do
   numbersOf (← readArray pointer count)
 
-/-- Bytes go into an array of characters (C23 7.1.4p5/2). -/
+/-- Bytes go into an array of characters (C23 7.1.4p5/2, L.2p2/10). -/
 def writeArray (pointer : Pointer) (bytes : List Byte) : Lib Unit := do
-  if ← isNull pointer then undefined "7.1.4" 1
+  if ← isNull pointer then critical "7.1.4" 1
+  checkLength pointer bytes.length
   let (number, offset) ← inMemory (Memory.locate pointer bytes.length)
   inMemory (Memory.checkAccess (← types) pointer number offset bytes.length .unsignedChar true)
   inMemory (Memory.writeBytes number offset bytes)
@@ -512,16 +533,6 @@ def writeArray (pointer : Pointer) (bytes : List Byte) : Lib Unit := do
 
 /-- Bytes go into an array. -/
 def writeCharacters (pointer : Pointer) (all : List UInt8) : Lib Unit := writeArray pointer (all.map .value)
-
-/-- How many bytes can be looked at from a pointer on. -/
-def room (pointer : Pointer) : Lib Nat := do
-  if ← isNull pointer then undefined "7.1.4" 1
-  let (number, offset) ← inMemory (Memory.locate pointer 0)
-  let some own := (← get).memory.storages[number]? | undefined "6.2.4" 2
-  let here := own.bytes.size - offset
-  return match (Memory.settle pointer true).range with
-    | some (start, length) => min here (start + length - pointer.address)
-    | none => here
 
 /-- The string that a pointer points to, without its null character (C23 7.1.1p1/1, 7.1.1p1/3, 7.1.1p1/4), or its first characters, when it has more than `most`. An array without a null character is none (C23 7.23.6.2p8/48 to
 7.23.6.2p8/50). -/
@@ -535,7 +546,7 @@ def stringAt (pointer : Pointer) (most : Option Nat := none) : Lib (List UInt8) 
   let rec go : List Byte → List UInt8 → Lib (List UInt8)
     | [], found =>
       -- C23 7.1.4p1/3
-      if most.any (· ≤ count) then pure found.reverse else undefined "7.1.4" 1
+      if most.any (· ≤ count) then pure found.reverse else beyond
     | byte :: rest, found => do
       let n ← match byte with
         | .value own => pure own
@@ -559,7 +570,7 @@ def wideStringAt (pointer : Pointer) (most : Option Nat := none) : Lib (List Int
   let type : Ty := .integer (← profile).integers.wideCharacters
   let count := (← room pointer) / (← types).size type
   let rec go : Nat → Pointer → List Int → Lib (List Int)
-    | 0, _, found => if most.any (· ≤ count) then pure found.reverse else undefined "7.1.4" 1
+    | 0, _, found => if most.any (· ≤ count) then pure found.reverse else beyond
     | fuel + 1, own, found => do
       let .integer n ← load own type | unsupported "7.1.1" 4
       if n = 0 then return found.reverse else go fuel { own with address := own.address + (← types).size type } (n :: found)
@@ -569,6 +580,7 @@ def wideStringAt (pointer : Pointer) (most : Option Nat := none) : Lib (List Int
 def writeWide (pointer : Pointer) (units : List Int) : Lib Unit := do
   let type : Ty := .integer (← profile).integers.wideCharacters
   let size := (← types).size type
+  checkLength pointer (units.length * size)
   for (unit, at_) in units.zipIdx do
     store (← inMemory (Memory.move pointer (at_ * size))) type (.integer unit)
 
