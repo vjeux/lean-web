@@ -126,6 +126,14 @@ const OPERATIONS = {
     const key = crypto.createPublicKey({ key: hex(r.public), format: "raw-public", asymmetricKeyType: "ec", namedCurve: r.curve });
     return { valid: crypto.verify(hashOf(r.hash), hex(r.message), key, der(0x30, Buffer.concat([integer(hex(r.r)), integer(hex(r.s))]))) };
   },
+  // r and s one after the other, of the signer that OpenSSL takes when it is told none.
+  "sm2 verify": (r) => {
+    if (r.signature === undefined || r.signature.length !== 128 || r.curve !== "SM2" || r.id !== undefined) return null;
+    // `3059…` is a SubjectPublicKeyInfo with the OIDs 1.2.840.10045.2.1 and 1.2.156.10197.1.301: only a key that Node has read is one of SM2, and one that it makes signs with ECDSA.
+    const key = crypto.createPublicKey({ key: Buffer.concat([hex("3059301306072a8648ce3d020106082a811ccf5501822d03420004"), hex(r.x), hex(r.y)]), format: "der", type: "spki" });
+    const signature = der(0x30, Buffer.concat([integer(hex(r.signature.slice(0, 64))), integer(hex(r.signature.slice(64)))]));
+    return { valid: crypto.verify("sm3", hex(r.message), key, signature) };
+  },
   digest: (r) => (r.length === undefined ? out("digest", crypto.createHash(r.oid === undefined ? hashOf(r.hash) : r.oid.join(".")).update(hex(r.message)).digest()) : null),
   aes: (r) => through(`aes-${sizes(hex(r.key))}-ecb`, hex(r.key), null, r),
   "block cipher": (r) => {

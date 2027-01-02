@@ -1,0 +1,17 @@
+asked openssl 3.5.10
+# r and s go out as strings of bytes and come in as such, here each as long as the order of the curve, for the text doesn't say how long.
+# The numbers of these two are those of the examples in the annexes.
+Part_2,_6.1/12
+  {"op":"sm2 sign","curve":"SM2","d":"3945208f7b2144b13f36e38ac6d39f95889393692860b51a42fb81ef4df7c5b8","k":"59276e27d506861a16680f3ad9c02dccef3cc1fa3cdbe4ce6d54b80deac1bc21","message":"6d65737361676520646967657374","as bytes":true}
+    text {"signature":"f5a03b0648d2c4630eeac513e1bb81a15944da3827d5b74143ac7eaceee720b3b1b6aa29df212fd8763182bc0d421ca1bb9038fd1f7f42d4840b69c485bbc1aa"}
+  {"op":"sm2 sign","p":"8542d69e4c044f18e8b92435bf6ff7de457283915c45517d722edb8b08f1dfc3","a":"787968b4fa32c3fd2417842e73bbfeff2f3c848b6831d7e0ec65228b3937e498","b":"63e4c6d3b23b0c849cf84241484bfe48f61d59a5b16ba06e6e12d1da27c5249a","gx":"421debd61b62eab6746434ebc3cc315e32220b3badd50bdc4c4e6c147fedd43d","gy":"0680512bcbb42c07d47349d2153b70c4e5d7fdfcbfa36ea1a85841b9e46e09a2","n":"8542d69e4c044f18e8b92435bf6ff7dd297720630485628d5ae74ee7c32e79b7","h":1,"id":"414c494345313233405941484f4f2e434f4d","d":"128b2fa8bd433c6c068c8d803dff79792a519a55171b1b650c23661d15897263","k":"6cb28d99385c175c94f94e934817663fc176d925dd72b727260dbaae1fb2f96f","message":"6d65737361676520646967657374","as bytes":true}
+    text {"signature":"40f1ec59f793d9f49e09dcef49130d4194f79fb1eed2caa55bacdb49c4e755d16fc6dac32c5d5cf10c77dfb20f7c2eb667a457872fb09ec56327a67ec7deebe7"}
+
+# A signature whose r, and one whose s, begins with a byte 0, and the second with r and s exchanged.
+Part_2,_7.1/8
+  {"op":"sm2 verify","curve":"SM2","x":"111c2c6cccb04de4f3ddcde8cc097919d66552937c42b58eb6f4fe7854020806","y":"9d6514714cec878c30d5970281128e69826a8d66684666a47c9c451a651f740c","message":"6d65737361676520646967657374","signature":"00e871b131ea284964c615f9b95ab47aa8875a4a2d9017a3c2eb7587329cf6ee41102f6f9dfc96380b190aee19d2fe99da5665e755036bef635fdb568c071d08"}
+    openssl {"valid":true}
+  {"op":"sm2 verify","curve":"SM2","x":"111c2c6cccb04de4f3ddcde8cc097919d66552937c42b58eb6f4fe7854020806","y":"9d6514714cec878c30d5970281128e69826a8d66684666a47c9c451a651f740c","message":"6d65737361676520646967657374","signature":"bf2cf506570e5321b96f87ce467aceb6d6f949a6b827817dbda38bbf26854c37006f6fc1b1585ec6483695b5049dbf17bd6ab737ecec85815c1f8cbf5e479f78"}
+    openssl {"valid":true}
+  {"op":"sm2 verify","curve":"SM2","x":"111c2c6cccb04de4f3ddcde8cc097919d66552937c42b58eb6f4fe7854020806","y":"9d6514714cec878c30d5970281128e69826a8d66684666a47c9c451a651f740c","message":"6d65737361676520646967657374","signature":"006f6fc1b1585ec6483695b5049dbf17bd6ab737ecec85815c1f8cbf5e479f78bf2cf506570e5321b96f87ce467aceb6d6f949a6b827817dbda38bbf26854c37"}
+    openssl {"valid":false}
