@@ -170,3 +170,8 @@ b8b552126347505d: 0 of 13 passed
   the-style-element:critical-subresources/2 fail: prints [], and ["load"] is right; uncaught: []
   the-style-element:critical-subresources/3 fail: prints ["gone"], and ["gone","load false"] is right; uncaught: []
   the-style-element:critical-subresources/4 fail: prints ["load","load","over"], and ["load","load","load","over"] is right; uncaught: []
+
+3b682eaefbce6c6e: 1 of 3 passed
+  the-style-element/prose-24/2
+  the-style-element/prose-24/1 fail: prints ["over"], and ["load","over"] is right; uncaught: []
+  the-style-element/prose-25/5 fail: prints ["moves","over"], and ["load","moves","over"] is right; uncaught: []

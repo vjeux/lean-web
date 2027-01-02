@@ -42,10 +42,14 @@ fail: prints ["in no document","goes","comes"], and ["in no document","load","go
 fail: prints ["load","load","over"], and ["load","load","load","over"] is right; uncaught: []
   html/the-style-element:critical-subresources/4
 
+fail: prints ["moves","over"], and ["load","moves","over"] is right; uncaught: []
+  html/the-style-element/prose-25/5
+
 fail: prints ["not yet","throws ReferenceError"], and ["not yet","true true"] is right; uncaught: []
   html/activation-notification/1
 
 fail: prints ["over"], and ["load","over"] is right; uncaught: []
+  html/the-style-element/prose-24/1
   html/the-style-element/prose-25/4
 
 fail: prints ["script","microtask"], and ["script","microtask","load false false true"] is right; uncaught: []
