@@ -119,7 +119,7 @@ fn of_markdown(text: &str) -> String {
 }
 
 /// reStructuredText as its reader sees it: the words of a reference, :ref:`lamps <harbour-lamps>` or :t:`lamp|harbour lamp`, and nothing of a formula, whose names are others on the page. What stands right behind
-/// belongs to the last word, :t:`lamp`s. The lines stay as they are.
+/// belongs to the last word, :t:`lamp`s and :t:`[lamp]s`. The lines stay as they are.
 fn of_restructured(text: &str) -> String {
     let is_of_a_role = |c: char| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | ':');
     let mut out = String::with_capacity(text.len());
@@ -139,10 +139,11 @@ fn of_restructured(text: &str) -> String {
         let shown = inside.split_once('<').map_or(inside, |(shown, _)| shown).trim_end();
         let shown =
             shown.split_once('|').map_or(shown, |(shown, _)| shown).trim_start_matches(['~', '!', '$']);
-        let shown = if role == "math" { " " } else { shown };
-        out.push_str(shown);
+        // `[lamp]s` names the lamp, and shows several.
+        let shown = if role == "math" { " ".to_string() } else { shown.replace(['[', ']'], "") };
+        out.push_str(&shown);
         let ends = |text: &str| text.matches('\n').count();
-        out.extend(std::iter::repeat_n('\n', ends(inside) - ends(shown)));
+        out.extend(std::iter::repeat_n('\n', ends(inside) - ends(&shown)));
         // `\ ` stands where a word goes on.
         rest = after.strip_prefix("\\ ").unwrap_or(after);
     }
@@ -339,6 +340,22 @@ mod tests {
         assert_eq!(lines(page), ["", "", "", "", "", "", "lit there"]);
         assert_eq!(lines("a < b, a &lt; b, 1 &nosuch; 2, x & y, don't"), ["a < b, a < b, 1 2, x & y, don't"]);
         assert_eq!(lines("<!-- never ends"), [""]);
+    }
+
+    /// spec 003 FR14: what a role of reStructuredText has shows its words: those in front of a place, those behind a name, and a name in brackets with its plural; a formula shows none of its letters.
+    #[test]
+    fn a_role_is_what_its_reader_sees() {
+        for (source, shown) in [
+            ("Of :ref:`lamps <harbour-lamps>` and :t:`lamp`s.", "Of lamps and lamps."),
+            (
+                "Unlit :t:`[metal lamp]s` and a :t:`[lamp]'s` :dt:`lid|harbour lid`.",
+                "Unlit metal lamps and a lamp's lid.",
+            ),
+            ("A :c:`Lamp`\\ es [sic] is :math:`x_1` and `lit`.", "A Lampes [sic] is   and lit."),
+            (":t:`a\nlamp <b>` on", "a\nlamp on"),
+        ] {
+            assert_eq!(of_restructured(source), shown);
+        }
     }
 
     /// spec 003 FR14: every kind of file that a text comes in is read, and what is no text has none.

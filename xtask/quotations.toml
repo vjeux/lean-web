@@ -237,26 +237,14 @@
 "subprojects/rust/lean/Rust/Edition.lean" = [
     "The Rust editions are 2015, 2018, 2021 and 2024",
 ]
-"subprojects/rust/lean/Rust/Macro/Rules.lean" = [
-    "Unresolved metavariable indications are kept as tokens in the output verbatim",
-]
 "subprojects/rust/lean/Rust/Names/Derive.lean" = [
     "The default variant is the one with `#[default]`",
 ]
 "subprojects/rust/lean/Rust/Names/Validate.lean" = [
     "re-export with path-based scope from within its textual scope",
 ]
-"subprojects/rust/lean/Rust/Syntax/Input.lean" = [
-    "The `TokenTree` of the macro invocation has all outer block docs and outer line docs contained within replaced by their equivalent attribute `doc` representation",
-]
-"subprojects/rust/lean/Rust/Syntax/Ready.lean" = [
-    "may be treated as a single compound punctuator or two adjacent simple punctuators",
-]
 "subprojects/rust/lean/Rust/Syntax/Words.lean" = [
     "arbitrary expressions aren't allowed in patterns",
-]
-"subprojects/rust/lean/Rust/Written/Bounds.lean" = [
-    "Generic arguments shall be conformant.",
 ]
 "subprojects/rust/lean/Rust/Written/Builtin.lean" = [
     "Concatenates literals into a static string slice. … Integer and floating point literals are stringified in order to be concatenated.",
@@ -269,9 +257,6 @@
 ]
 "subprojects/rust/lean/Rust/Written/Format.lean" = [
     "If you don't say which, it's the next one",
-]
-"subprojects/rust/lean/Rust/Written/Forms.lean" = [
-    "An external block function shall not specify a `GenericParameterList` containing constant parameters or type parameters.",
 ]
 "subprojects/rust/lean/Rust/Written/Scope.lean" = [
     "A block expression … is … an anonymous namespace scope for items and variable declarations.",
