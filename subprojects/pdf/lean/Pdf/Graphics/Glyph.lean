@@ -3,7 +3,8 @@ import Pdf.Graphics.Machine
 /-!
 # Glyphs that are content streams (ISO 32000-2, 9.6.4 and table 111)
 
-To be written from the sentences of 9.6.4 and of table 111. What the interpreter asks for stands here with its type, and stops until then.
+A glyph of a Type 3 font is a content stream that is run where its string is shown (9.6.4: 0x137e5311, 0xb911f6de). Written from the sentences of 9.6.4 and of table 111, each named by its number or,
+in the table, by its operator.
 -/
 
 namespace Pdf
@@ -13,7 +14,7 @@ open Raster (Transform)
 /-- How a glyph description is run. -/
 structure GlyphRun where
   resources : Dictionary
-  /-- The graphics state in which it begins. -/
+  /-- The graphics state in which it begins. It is saved before and comes back behind it (9.6.4, 0x72afec16), for whoever runs this keeps the state that was there. -/
   state : GraphicsState
   /-- Whether operators for colors say nothing in it from the beginning on (`Machine.isUncolored`). -/
   isUncolored : Bool
@@ -21,12 +22,42 @@ structure GlyphRun where
 
 namespace Machine
 
-/-- How the glyph description that a string asks for is run, or nothing where nothing of it is shown. `matrix` leads from glyph space to the device. -/
-def glyphRun? (_context : Context) (_machine : Machine) (_font : Font) (_stream : Object) (_matrix : Transform) : Except Stop (Option GlyphRun) :=
-  .error (.unsupported "Type 3 glyphs (9.6.4)")
+/-- The operator that a glyph description has to begin with (9.6.4, 0x7fc9f3ba; table 110, 0x8f2d16ae): `d0` for one with its own colors, `d1` for a shape alone, and where the stream goes on behind it.
+Nothing for a stream that begins with something else: that breaks a rule, and is painted as it stands, for only `d1` takes colors away. The numbers say how wide the glyph is and how large, what the
+font's dictionary says as well (table 111, `d0` and `d1`); nothing here is measured by them (9.2.4, 0x28ef3759). -/
+def glyphBeginning? (bytes : ByteArray) (limits : Limits) : Except Stop (Option (String × Nat)) := do
+  let ((operands, ending), next) ← objectsAt bytes 0 false limits.depth
+  let .word operator := ending | return none
+  let wanted := match operator with | "d0" => some 2 | "d1" => some 6 | _ => none
+  let some wanted := wanted | return none
+  if operands.length = wanted && (operands.mapM Object.number?).isSome then return some (operator, next) else throw (wrong operator)
 
-/-- `d0` and `d1`. -/
-def glyphOperator (_context : Context) (_machine : Machine) (_operator : String) (_operands : List Object) : Except Stop Machine := .error (.unsupported "Type 3 glyphs (table 111)")
+/-- How the glyph description that a string asks for is run, or nothing where nothing of it is shown. `matrix` leads from glyph space to the device.
+
+- In the modes 3 and 7 text of such a font is not rendered, and in all others it is, by its descriptions (9.3.6: 0xb9b52103, 0xdfc9bb82).
+- It begins with `FontMatrix` in front of text space as the transformation (9.6.4: 0xb010fa51, 0xf46e96ae), and with everything else as it was where the string is shown (0x281f34f4).
+- What it uses by name is in its own resources, in those of its font, or in those around it (9.6.4, 0xa73ab9a9; 7.8.3, 0x383377d4).
+- Behind `d1` all operators for colors are ignored, here and in every stream that is invoked from it (table 111, `d1`; 8.6.8: 0xc979a2b2, 0x53f628e2), and so they are in one that is shown from
+  such a stream.
+- One that is being painted now is not painted in itself (`Context.glyphs`). -/
+def glyphRun? (context : Context) (machine : Machine) (font : Font) (stream : Object) (matrix : Transform) : Except Stop (Option GlyphRun) := do
+  if machine.state.text.mode = 3 || machine.state.text.mode = 7 then return none
+  if (context.place.identifier? stream).any context.glyphs.contains then return none
+  -- Table 110, 0xa118e945
+  let .stream entries data := context.place.follow stream | throw Font.wrong
+  let ofGlyph := match (context.place.find? entries "Resources").map context.place.follow with | some (.dictionary own) => some own | _ => none
+  let ofFont := match font with | .type3 own => own.resources | _ => none
+  let bytes ← decoded context.place entries data context.limits
+  let beginning ← glyphBeginning? bytes context.limits
+  return some {
+    resources := context.glyphResources ofGlyph ofFont
+    state := { machine.state with matrix }
+    isUncolored := machine.isUncolored || beginning.any (·.1 == "d1")
+    data := match beginning with | some (_, next) => bytes.extract next bytes.size | none => bytes }
+
+/-- `d0` and `d1` anywhere but at the beginning of a glyph description, which `glyphRun?` has read already: they are only permitted there (table 111, `d0` and `d1`; 9.6.4, 0xf4d1ca6d). -/
+def glyphOperator (_context : Context) (_machine : Machine) (operator : String) (_operands : List Object) : Except Stop Machine :=
+  .error (.wrong ⟨0, .misplaced operator⟩)
 
 end Machine
 
