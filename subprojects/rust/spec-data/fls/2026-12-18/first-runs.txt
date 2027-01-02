@@ -1,0 +1,49 @@
+# How the program of this part answered each example the first time that it was asked (spec 006 FR17, DEC-27). `cargo xtask conformance` writes this, and nobody else. The number in front of a run is
+# one of its examples as they were then: a commit before it has them, so that everybody sees what was changed after somebody had seen the answers. Of `not recorded` ones nobody has written it down:
+# whoever knows how these went writes that behind it, with the commit or the file where it stands.
+
+4357a62b99768dcc: 99 of 118 passed
+  expressions.fls_jTMQa6AJSMpE/1/1 expressions.fls_jTMQa6AJSMpE/1/2 expressions.fls_jTMQa6AJSMpE/1/3 expressions.fls_jTMQa6AJSMpE/1/4 expressions.fls_e02um1gb89d0/1/1
+  expressions.fls_e02um1gb89d0/1/2 expressions.fls_e02um1gb89d0/1/3 patterns.fls_cma5t8waon0x/1/1 patterns.fls_cma5t8waon0x/1/2 types-and-traits.fls_69zyas59o8ff/1/1
+  types-and-traits.fls_69zyas59o8ff/1/2 types-and-traits.fls_ryvdhkgm7vzj/1/1 types-and-traits.fls_ryvdhkgm7vzj/1/2 types-and-traits.fls_67VZrx6dw68H/1/1
+  types-and-traits.fls_67VZrx6dw68H/1/2 types-and-traits.fls_EoEbldkKBQW0/1/1 types-and-traits.fls_EoEbldkKBQW0/1/2 types-and-traits.fls_16ZDp8PaKi5P/1/1
+  types-and-traits.fls_16ZDp8PaKi5P/1/2 types-and-traits.fls_16ZDp8PaKi5P/1/3 types-and-traits.fls_fTy3FVt0fK9g/1/1 types-and-traits.fls_fTy3FVt0fK9g/1/2
+  types-and-traits.fls_7IsrfUoPXSZU/1/1 types-and-traits.fls_7IsrfUoPXSZU/1/2 types-and-traits.fls_7IsrfUoPXSZU/1/3 types-and-traits.fls_7IsrfUoPXSZU/1/4
+  types-and-traits.fls_jEZVWlfVPevb/1/1 types-and-traits.fls_jEZVWlfVPevb/1/2 types-and-traits.fls_jEZVWlfVPevb/1/3 types-and-traits.fls_nKcqFo7yIDBe/1/1
+  types-and-traits.fls_nKcqFo7yIDBe/1/2 types-and-traits.fls_nKcqFo7yIDBe/1/3 types-and-traits.fls_dhksyjrvx9a/1/1 types-and-traits.fls_dhksyjrvx9a/1/2
+  types-and-traits.fls_dhksyjrvx9a/1/3 types-and-traits.fls_dhksyjrvx9a/1/4 types-and-traits.fls_dhksyjrvx9a/1/5 types-and-traits.fls_hf0cfkrmt655/1/1
+  types-and-traits.fls_k9dag68qpe93/1/1 types-and-traits.fls_k9dag68qpe93/1/3 types-and-traits.fls_m6d9qj9q9u1i/1/1 types-and-traits.fls_m6d9qj9q9u1i/1/2
+  types-and-traits.fls_gg3x25qvymmq/1/1 types-and-traits.fls_gg3x25qvymmq/1/2 types-and-traits.fls_gg3x25qvymmq/1/3 types-and-traits.fls_ni296ev8x9v9/1/1
+  types-and-traits.fls_i1m41c4wkfc0/1/1 types-and-traits.fls_mpq64eal9jo3/1/1 types-and-traits.fls_mpq64eal9jo3/1/2 types-and-traits.fls_kcr8npsmy0e5/1/1
+  types-and-traits.fls_kcr8npsmy0e5/1/2 types-and-traits.fls_kcr8npsmy0e5/1/3 types-and-traits.fls_kq3lv1zbangz/1/1 types-and-traits.fls_kq3lv1zbangz/1/2
+  types-and-traits.fls_so2cgqmawlm7/1/1 types-and-traits.fls_so2cgqmawlm7/1/2 types-and-traits.fls_vsax8w6y794m/1/1 types-and-traits.fls_1j1wc3uxs7h6/1/1
+  types-and-traits.fls_i221hm7rssik/1/1 types-and-traits.fls_ismr7wwvek4q/1/1 types-and-traits.fls_ismr7wwvek4q/1/4 types-and-traits.fls_paoh0wttde2z/1/1
+  types-and-traits.fls_paoh0wttde2z/1/2 types-and-traits.fls_akko4dmp4nkw/1/1 types-and-traits.fls_8gldjjxbyyb4/1/1 types-and-traits.fls_w5pjcj9qmgbv/2/1
+  types-and-traits.fls_w5pjcj9qmgbv/2/2 types-and-traits.fls_zi5311z1w7re/1/1 types-and-traits.fls_zi5311z1w7re/1/2 types-and-traits.fls_5d4hw3gj4w4n/1/1
+  types-and-traits.fls_5d4hw3gj4w4n/1/2 types-and-traits.fls_qlovdtcj1v1b/1/1 types-and-traits.fls_qlovdtcj1v1b/1/2 types-and-traits.fls_RJIeW597XRvS/1/1
+  types-and-traits.fls_RJIeW597XRvS/1/2 types-and-traits.fls_gDalJm1XS0mi/1/1 types-and-traits.fls_gDalJm1XS0mi/1/2 types-and-traits.fls_7ov36fpd9mwe/1/1
+  types-and-traits.fls_7ov36fpd9mwe/1/2 types-and-traits.fls_3hv3wxkhjjp1/1/1 types-and-traits.fls_3hv3wxkhjjp1/1/2 types-and-traits.fls_rvj3XspFZ1u3/2/1
+  types-and-traits.fls_rvj3XspFZ1u3/2/2 types-and-traits.fls_9dSltJ6U98Fo/2/1 types-and-traits.fls_9dSltJ6U98Fo/2/2 types-and-traits.fls_XYY1U9h9HlAa/1/1
+  types-and-traits.fls_XYY1U9h9HlAa/1/2 types-and-traits.fls_X8kLC7JwiF0A/1/1 types-and-traits.fls_X8kLC7JwiF0A/1/2 types-and-traits.fls_l1G52a0qqEes/1/2
+  types-and-traits.fls_Kv0dzoMODtdy/1/1 types-and-traits.fls_J6ydUCCJp1Sn/3/1 types-and-traits.fls_J6ydUCCJp1Sn/3/2 types-and-traits.fls_YppNCEPMYqWJ/1/1
+  types-and-traits.fls_YppNCEPMYqWJ/1/2 types-and-traits.fls_YppNCEPMYqWJ/2/1 types-and-traits.fls_YppNCEPMYqWJ/2/2 types-and-traits.fls_SZmiJjI43fQL/1/1
+  types-and-traits.fls_SZmiJjI43fQL/1/2
+  expressions.fls_e02um1gb89d0/1/4 fail: "ok" in place of "expressions.fls_e02um1gb89d0"
+  expressions.fls_e02um1gb89d0/1/5 fail: "ok" in place of "expressions.fls_e02um1gb89d0"
+  types-and-traits.fls_hf0cfkrmt655/1/2 fail: "core::format_args" in place of "ok"
+  types-and-traits.fls_hf0cfkrmt655/1/3 fail: "core::format_args" in place of "types-and-traits.fls_dhksyjrvx9a"
+  types-and-traits.fls_k9dag68qpe93/1/2 fail: "ok" in place of ["types-and-traits.fls_k9dag68qpe93","types-and-traits.fls_ni296ev8x9v9"]
+  types-and-traits.fls_ni296ev8x9v9/1/2 fail: "ok" in place of "types-and-traits.fls_dhksyjrvx9a"
+  types-and-traits.fls_i1m41c4wkfc0/1/2 fail: "ok" in place of ["types-and-traits.fls_i1m41c4wkfc0","types-and-traits.fls_ni296ev8x9v9"]
+  types-and-traits.fls_vsax8w6y794m/1/2 fail: "ok" in place of "types-and-traits.fls_so2cgqmawlm7"
+  types-and-traits.fls_vsax8w6y794m/1/3 fail: "ok" in place of "types-and-traits.fls_so2cgqmawlm7"
+  types-and-traits.fls_1j1wc3uxs7h6/1/2 fail: "ok" in place of "types-and-traits.fls_dhksyjrvx9a"
+  types-and-traits.fls_i221hm7rssik/1/2 fail: "ok" in place of ["types-and-traits.fls_i221hm7rssik","type.fn-item.name"]
+  types-and-traits.fls_i221hm7rssik/1/3 fail: "ok" in place of ["types-and-traits.fls_i221hm7rssik","types-and-traits.fls_dhksyjrvx9a"]
+  types-and-traits.fls_ismr7wwvek4q/1/2 fail: "ok" in place of "types-and-traits.fls_dhksyjrvx9a"
+  types-and-traits.fls_ismr7wwvek4q/1/3 fail: "ok" in place of "types-and-traits.fls_ismr7wwvek4q"
+  types-and-traits.fls_akko4dmp4nkw/1/2 fail: "ok" in place of "types-and-traits.fls_paoh0wttde2z"
+  types-and-traits.fls_8gldjjxbyyb4/1/2 fail: "ok" in place of "types-and-traits.fls_dhksyjrvx9a"
+  types-and-traits.fls_l1G52a0qqEes/1/1 fail: "ok" in place of "bound.satisfaction"
+  types-and-traits.fls_Kv0dzoMODtdy/1/2 fail: "ok" in place of ["types-and-traits.fls_mpq64eal9jo3","types-and-traits.fls_dhksyjrvx9a"]
+  types-and-traits.fls_YppNCEPMYqWJ/1/3 fail: "ok" in place of "expressions.fls_8echqk9po1cf"

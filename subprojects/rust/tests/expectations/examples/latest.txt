@@ -12,6 +12,7 @@
 # of what came after that version (spec 004 FR16). It is written by hand, and stays as long as the
 # run says the same.
 
+run fls
 run rust-reference
 
 fail (docs/spec-issues/rust-repetitions-in-macros.md): "ok" in place of "macro.decl.follow-set.token-path-ty"

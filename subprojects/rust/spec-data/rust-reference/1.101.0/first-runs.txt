@@ -118,3 +118,70 @@ not recorded: these were written after the first run of the others, in the same 
   type.bool.validity/1/2 fail: "names.scopes.intro" in place of "ok"
   type.bool.validity/1/3 fail: "names.scopes.intro" in place of ["type.bool.repr","undefined.validity.bool"]
   type.bool.validity/1/4 fail: "ok" in place of ["type.bool.validity","undefined.validity.bool","undefined.validity.undef"]
+
+dd87bbb92f87bc82: 180 of 213 passed
+  undefined.validity.scalar/1/1 undefined.validity.scalar/1/2 undefined.validity.scalar/1/3 const-eval.intro/1/1 const-eval.intro/1/2 const-eval.intro/2/1
+  const-eval.const-expr.error/1/1 const-eval.const-expr.error/1/2 const-eval.const-expr.error/2/1 const-eval.const-expr.error/2/2 divergence.fallback/1/1 expr.array.index.array/1/1
+  expr.array.index.array/1/2 expr.array.index.const/1/1 expr.array.index.const/1/2 expr.array.index.const/2/1 expr.array.index.const/2/2 expr.block.value-trailing-expr/1/1
+  expr.block.value-trailing-expr/1/2 expr.block.value-trailing-expr/1/3 expr.block.value-no-trailing-expr/1/1 expr.block.value-no-trailing-expr/1/2
+  expr.block.value-diverges-no-trailing-expr/1/1 expr.block.value-diverges-no-trailing-expr/1/2 expr.block.value-diverges-no-trailing-expr/4/1 expr.block.diverging/1/1
+  expr.block.diverging/1/2 expr.block.diverging/1/3 expr.block.diverging/1/4 expr.if.condition/1/1 expr.if.condition/1/2 expr.if.condition/1/3 expr.if.result/1/1 expr.if.result/1/2
+  expr.if.result/1/3 expr.if.type/1/1 expr.if.type/1/2 expr.if.type/1/3 expr.if.diverging/1/1 expr.if.diverging/1/2 expr.loop.infinite.diverging/1/1 expr.loop.infinite.break/1/1
+  expr.loop.infinite.break/1/2 expr.loop.infinite.break/1/3 expr.loop.while.condition/1/1 expr.loop.while.condition/1/2 expr.loop.while.condition/1/3 expr.loop.while.eval/1/1
+  expr.loop.while.eval/1/2 expr.loop.break.diverging/1/1 expr.loop.break.diverging/1/2 expr.loop.break.diverging/1/3 expr.loop.break-value.implicit-value/1/1
+  expr.loop.break-value.implicit-value/1/2 expr.loop.break-value.implicit-value/1/3 expr.loop.break-value.implicit-value/1/4 expr.match.scrutinee-constraint/1/1
+  expr.match.scrutinee-constraint/1/2 expr.match.scrutinee-constraint/1/3 expr.match.type/1/1 expr.match.type/1/2 expr.match.type/1/3 expr.match.diverging/1/1
+  expr.match.diverging/1/2 expr.match.guard.condition/1/1 expr.match.guard.condition/1/2 expr.return.diverging/1/1 expr.return.diverging/1/2 expr.return.diverging/1/3
+  expr.negate.results/4/1 expr.negate.results/4/2 expr.negate.results/4/3 expr.negate.results/4/4 expr.negate.results/4/5 expr.negate.results/5/1 expr.negate.results/5/2
+  expr.arith-logic.behavior/4/1 expr.arith-logic.behavior/4/2 expr.arith-logic.behavior/4/3 expr.arith-logic.behavior/4/4 expr.arith-logic.behavior/4/5 expr.arith-logic.behavior/4/6
+  expr.arith-logic.behavior/4/7 expr.arith-logic.behavior/4/8 expr.cmp.behavior/1/1 expr.cmp.behavior/1/2 expr.cmp.behavior/1/3 expr.cmp.behavior/1/4 expr.cmp.behavior/1/5
+  expr.cmp.behavior/1/6 expr.bool-logic.intro/1/1 expr.bool-logic.intro/1/2 expr.bool-logic.intro/1/3 expr.bool-logic.intro/2/1 expr.bool-logic.intro/2/2 expr.bool-logic.intro/2/3
+  expr.bool-logic.intro/2/4 expr.bool-logic.conditional-evaluation/1/1 expr.bool-logic.conditional-evaluation/1/2 expr.bool-logic.conditional-evaluation/1/3
+  expr.bool-logic.conditional-evaluation/1/4 expr.bool-logic.conditional-evaluation/2/1 expr.bool-logic.conditional-evaluation/2/2 expr.bool-logic.conditional-evaluation/2/3
+  expr.literal.int.infer/1/1 expr.literal.int.infer/1/2 expr.literal.int.infer/1/3 expr.literal.int.infer/1/4 statement.expr.constraint-block/1/1 statement.expr.constraint-block/1/2
+  statement.expr.constraint-block/1/3 statement.expr.constraint-block/3/1 statement.expr.constraint-block/3/2 bound.satisfaction/1/1 bound.satisfaction/1/2 bound.satisfaction/1/3
+  bound.satisfaction/7/1 coerce.site.argument/1/1 coerce.site.argument/1/2 coerce.site.argument/2/1 coerce.site.tuple/2/1 coerce.site.tuple/2/2 coerce.types.never/1/1
+  items.const.behavior/1/1 items.const.behavior/1/2 items.const.behavior/2/1 items.const.eval/1/2 items.const.eval/2/3 items.fn.generics.explicit-arguments/1/1
+  items.fn.generics.explicit-arguments/1/2 items.fn.generics.explicit-arguments/2/1 items.fn.generics.explicit-arguments/3/1 items.fn.generics.explicit-arguments/3/2
+  items.static.init/1/1 items.static.init/1/2 items.static.init/2/1 items.static.init/3/1 items.union.fields.intro/2/1 items.union.fields.intro/2/2 items.union.fields.read/1/1
+  items.union.fields.read/1/2 items.union.fields.read/1/3 items.union.fields.write-safety/1/1 memory.bytes.init/1/1 memory.bytes.init/1/2 memory.bytes.uninit/1/1
+  memory.bytes.uninit/1/2 names.preludes.lang.entities/3/1 names.preludes.lang.entities/3/2 names.preludes.lang.entities/4/1 names.preludes.lang.entities/4/2
+  names.preludes.lang.entities/5/1 names.preludes.lang.entities/6/1 names.preludes.lang.entities/6/2 names.preludes.lang.entities/6/3 names.preludes.lang.entities/6/4
+  names.preludes.lang.entities/7/1 names.preludes.lang.entities/7/2 names.preludes.lang.entities/7/3 names.preludes.lang.entities/8/1 names.preludes.lang.entities/8/2
+  names.scopes.associated-items.scope/1/1 names.scopes.associated-items.scope/1/2 layout.primitive.size/2/1 layout.primitive.size/2/2 layout.primitive.size/2/3
+  layout.primitive.size/2/5 layout.primitive.platform-specific-alignment/2/1 layout.tuple.unit/1/1 layout.tuple.unit/1/2 layout.tuple.unit/1/3 layout.repr.c.union.size-align/1/1
+  layout.repr.c.union.size-align/3/1 layout.repr.c.union.size-align/3/2 type.name.intro/1/1 type.name.intro/1/2 type.inferred.intro/1/1 type.inferred.intro/1/2
+  patterns.ident.binding.default-mode/1/1 patterns.ident.binding.default-mode/1/3
+  const-eval.intro/2/2 fail: "ok" in place of ["const-eval.intro","const-eval.const-expr.const-context","const-eval.const-expr.const-fn"]
+  const-eval.const-expr.error/1/3 fail: "ok" in place of "const-eval.const-expr.error"
+  divergence.fallback/1/2 fail: "ok" in place of "bound.satisfaction"
+  expr.array.index.array/1/3 fail: "ok" in place of "expr.array.index.trait"
+  expr.block.value-diverges-no-trailing-expr/1/3 fail: "ok" in place of ["expr.block.value-no-trailing-expr","types-and-traits.fls_mpq64eal9jo3"]
+  expr.block.value-diverges-no-trailing-expr/4/2 fail: "ok" in place of ["expr.block.value-diverges-no-trailing-expr","types-and-traits.fls_mpq64eal9jo3"]
+  expr.block.diverging/1/5 fail: "ok" in place of ["expr.block.diverging","expr.block.value-no-trailing-expr","types-and-traits.fls_mpq64eal9jo3"]
+  expr.if.diverging/1/3 fail: "ok" in place of ["expr.block.value-no-trailing-expr","types-and-traits.fls_mpq64eal9jo3"]
+  expr.loop.infinite.diverging/1/2 fail: "ok" in place of ["expr.loop.infinite.break","types-and-traits.fls_mpq64eal9jo3"]
+  expr.match.diverging/1/3 fail: "ok" in place of ["expr.block.value-no-trailing-expr","types-and-traits.fls_mpq64eal9jo3"]
+  expr.negate.results/5/3 fail: "ok" in place of "expr.negate.results"
+  expr.arith-logic.behavior/4/9 fail: "ok" in place of "expr.arith-logic.behavior"
+  expr.arith-logic.behavior/4/10 fail: "ok" in place of "expr.arith-logic.behavior"
+  bound.satisfaction/7/2 fail: "ok" in place of "bound.satisfaction"
+  coerce.site.argument/2/2 fail: "ok" in place of ["types-and-traits.fls_paoh0wttde2z","types-and-traits.fls_J6ydUCCJp1Sn"]
+  coerce.types.never/1/2 fail: "ok" in place of ["types-and-traits.fls_J6ydUCCJp1Sn","types-and-traits.fls_dhksyjrvx9a","coerce.types.never"]
+  items.const.behavior/2/2 fail: "ok" in place of ["expr.move.deinitialization","expr.move.movable-place"]
+  items.const.eval/1/1 fail: "const-eval.const-expr.error" in place of "items.const.eval"
+  items.const.eval/2/1 fail: "const-eval.const-expr.error" in place of "items.const.eval"
+  items.const.eval/2/2 fail: "const-eval.const-expr.error" in place of "items.const.eval"
+  items.fn.generics.explicit-arguments/2/2 fail: "ok" in place of ["items.fn.generics.explicit-arguments","types-and-traits.fls_Tx4Sx4Qy8y2d"]
+  items.static.init/1/3 fail: "ok" in place of ["const-eval.const-expr.const-context","const-eval.const-expr.const-fn","items.static.init"]
+  items.static.init/2/2 fail: "ok" in place of "const-eval.const-expr.error"
+  items.static.init/3/2 fail: "ok" in place of "const-eval.const-expr.error"
+  items.union.fields.write-safety/1/2 fail: "ok" in place of "items.union.fields.read-safety"
+  names.preludes.lang.entities/5/2 fail: "ok" in place of ["types-and-traits.fls_dhksyjrvx9a","types-and-traits.fls_i1m41c4wkfc0"]
+  names.scopes.associated-items.scope/1/3 fail: "ok" in place of "names.scopes.associated-items.scope"
+  layout.primitive.size/2/4 fail: "ok" in place of "const-eval.const-expr.error"
+  layout.primitive.platform-specific-alignment/2/2 fail: "ok" in place of "const-eval.const-expr.error"
+  layout.repr.c.union.size-align/1/2 fail: "ok" in place of "const-eval.const-expr.error"
+  layout.repr.c.union.size-align/1/3 fail: "ok" in place of "const-eval.const-expr.error"
+  type.inferred.intro/1/3 fail: "ok" in place of "types-and-traits.fls_Tx4Sx4Qy8y2d"
+  patterns.ident.binding.default-mode/1/2 fail: "ok" in place of ["types-and-traits.fls_dhksyjrvx9a","types-and-traits.fls_paoh0wttde2z"]
