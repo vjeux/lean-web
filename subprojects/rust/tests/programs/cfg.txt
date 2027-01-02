@@ -29,3 +29,256 @@ cfg-crate-false-before | 2024 | ok | ok | #![cfg(false)] #![nothing_known] use s
 cfg-attr-crate-type | 2024 | error | ?cfg.cfg_attr.attr-restriction | #![cfg_attr(unix, crate_type = "lib")]
 cfg-attr-crate-name | 2024 | error | ?cfg.cfg_attr.attr-restriction | #![cfg_attr(unix, crate_name = "x")]
 cfg-attr-crate-type-false | 2024 | ok | ok | #![cfg_attr(windows, crate_type = "lib")]
+gap-a-a-in-body | 2024 | ok | ok | #[cfg(windows)] fn f() { auto trait T {} }
+gap-a-a-in-body-on | 2024 | ok | ok | fn f() { #[cfg(windows)] auto trait T {} }
+gap-a-a-in-mod | 2024 | ok | ok | #[cfg(windows)] mod a { auto trait T {} }
+gap-a-a-name | 2024 | ok | ok | mod auto { pub struct S; } fn f(x: auto::S) {}
+gap-a-a-off | 2024 | ok | ok | #[cfg(windows)] unsafe auto trait T {}
+gap-a-a-off-15 | 2015 | ok | ok | #[cfg(windows)] auto trait T {}
+gap-a-a-off-items | 2024 | ok | ok | #[cfg(windows)] auto trait T { fn f(); }
+gap-a-a-off-pub | 2024 | ok | ok | #[cfg(windows)] pub auto trait T {}
+gap-a-al-off | 2024 | ok | ok | #[cfg(windows)] trait A = B + C;
+gap-a-al-off-empty | 2024 | ok | ok | #[cfg(windows)] trait A = ;
+gap-a-al-off-unsafe | 2024 | error | crate.syntax | #[cfg(windows)] unsafe trait A = B;
+gap-a-al-off-where | 2024 | ok | ok | #[cfg(windows)] trait A<T> = B where T: Copy;
+gap-a-d-const-bound | 2024 | E0658 | crate.syntax | #[cfg(windows)] fn f<X: const T>() {}
+gap-a-d-const-impl | 2024 | E0658 | crate.syntax | #[cfg(windows)] const impl T for S {}
+gap-a-d-const-maybe | 2024 | E0658 | crate.syntax | #[cfg(windows)] fn f<X: [const] T>() {}
+gap-a-d-const-trait | 2024 | E0658 | crate.syntax | #[cfg(windows)] const trait T {}
+gap-a-d-impl-const | 2024 | error | crate.syntax | #[cfg(windows)] impl const T for S {}
+gap-a-d-impl-neg | 2024 | ok | ok | #[cfg(windows)] impl !T for S {}
+gap-a-d-impl-own | 2024 | error | crate.syntax | #[cfg(windows)] default impl S {}
+gap-a-d-impl-unsafe | 2024 | ok | ok | #[cfg(windows)] default unsafe impl T for S {}
+gap-a-d-item-off | 2024 | ok | ok | struct S; impl S { #[cfg(windows)] default fn f() {} }
+gap-a-d-off-async | 2024 | ok | ok | #[cfg(windows)] impl T for S { default async fn f() {} }
+gap-a-d-off-const | 2024 | ok | ok | #[cfg(windows)] impl T for S { default const A: u8 = 1; }
+gap-a-d-off-free | 2024 | ok | ok | #[cfg(windows)] default fn f() {}
+gap-a-d-off-mod | 2024 | error | crate.syntax | #[cfg(windows)] default mod a {}
+gap-a-d-off-pub | 2024 | ok | ok | #[cfg(windows)] impl S { pub default fn f() {} }
+gap-a-d-off-struct | 2024 | error | crate.syntax | #[cfg(windows)] default struct S;
+gap-a-d-off-trait | 2024 | ok | ok | #[cfg(windows)] trait T { default fn f() {} }
+gap-a-d-off-type | 2024 | ok | ok | #[cfg(windows)] impl T for S { default type A = u8; }
+gap-a-d-off-unsafe | 2024 | ok | ok | #[cfg(windows)] impl T for S { default unsafe fn f() {} }
+gap-a-dyn-off | 2024 | ok | ok | #[cfg(windows)] fn f(x: &(dyn 'static + 'static)) {}
+gap-a-dyn-off-none | 2024 | ok | ok | #[cfg(windows)] fn f(x: &dyn) {}
+gap-a-dyn-off-sized | 2024 | ok | ok | #[cfg(windows)] fn f(x: &dyn ?Sized) {}
+gap-a-e-item-off | 2024 | ok | ok | unsafe extern "C" { #[cfg(windows)] type A; }
+gap-a-e-off-bound | 2024 | ok | ok | #[cfg(windows)] unsafe extern "C" { type A: Copy; }
+gap-a-e-off-gen | 2024 | ok | ok | #[cfg(windows)] unsafe extern "C" { type A<T>; }
+gap-a-e-off-value | 2024 | ok | ok | #[cfg(windows)] unsafe extern "C" { type A = u8; }
+gap-a-m-off | 2024 | ok | ok | #[cfg(windows)] macro m($a:expr) { $a }
+gap-a-m-off-15 | 2015 | ok | ok | #[cfg(windows)] macro m() {}
+gap-a-m-off-many | 2024 | ok | ok | #[cfg(windows)] macro m { ($a:expr) => { $a }, (b) => {} }
+gap-a-m-off-pub | 2024 | ok | ok | #[cfg(windows)] pub macro m() {}
+gap-a-self-off | 2024 | ok | ok | #[cfg(windows)] use Self;
+gap-a-self-off-glob | 2024 | ok | ok | #[cfg(windows)] use Self::*;
+gap-a-self-off-list | 2024 | ok | ok | #[cfg(windows)] use {Self, a};
+gap-a-self-off-mid | 2024 | ok | ok | #[cfg(windows)] use a::Self;
+gap-a-self-off-path | 2024 | ok | ok | #[cfg(windows)] use Self::a;
+gap-a-t-off | 2024 | ok | ok | #[cfg(windows)] fn f() { let x = try { 1 }; }
+gap-a-t-off-15 | 2015 | error | crate.syntax | #[cfg(windows)] fn f() { let x = try { 1 }; }
+gap-a-t-off-async | 2024 | error | crate.syntax | #[cfg(windows)] fn f() { let x = async try { 1 }; }
+gap-a-t-off-bikeshed | 2024 | E0658 | crate.syntax | #[cfg(windows)] fn f() { let x = try bikeshed u8 { 1 }; }
+gap-a-x-ascription | 2024 | error | crate.syntax | #[cfg(windows)] fn f() { let x = 1: u8; }
+gap-a-x-assoc-const-eq | 2024 | E0658 | crate.syntax | #[cfg(windows)] fn f(x: impl T<A = 1>) {}
+gap-a-x-await-for | 2024 | E0658 | crate.syntax | #[cfg(windows)] async fn f() { for await i in x {} }
+gap-a-x-become | 2024 | E0658 | crate.syntax | #[cfg(windows)] fn f() { become f(); }
+gap-a-x-box | 2024 | error | crate.syntax | #[cfg(windows)] fn f() { let x = box 1; }
+gap-a-x-box-pat | 2024 | error | crate.syntax | #[cfg(windows)] fn f(box x: u8) {}
+gap-a-x-const-closure | 2024 | E0658 | crate.syntax | #[cfg(windows)] fn f() { let x = const || 1; }
+gap-a-x-const-item | 2024 | error | crate.syntax | #[cfg(windows)] const fn f<const { 1 }: u8>() {}
+gap-a-x-const-none | 2024 | error | crate.syntax | #[cfg(windows)] const A = 1;
+gap-a-x-const-value | 2024 | ok | ok | #[cfg(windows)] const A: u8;
+gap-a-x-contract | 2024 | E0658 | crate.syntax | #[cfg(windows)] fn f() -> u8 contract_ensures { 1 } {}
+gap-a-x-decl-super | 2024 | E0658 | crate.syntax | #[cfg(windows)] fn f() { super let x = 1; }
+gap-a-x-delegation | 2024 | E0658 | crate.syntax | #[cfg(windows)] reuse a::b;
+gap-a-x-deref-pat | 2024 | ok | ok | #[cfg(windows)] fn f() { match 1 { deref!(x) => {} } }
+gap-a-x-do-yeet | 2024 | E0658 | crate.syntax | #[cfg(windows)] fn f() { do yeet 1; }
+gap-a-x-field-default | 2024 | E0658 | crate.syntax | #[cfg(windows)] struct S { a: u8 = 1 }
+gap-a-x-field-vis | 2024 | E0658 | crate.syntax | #[cfg(windows)] struct S { unsafe a: u8 }
+gap-a-x-for-closure | 2024 | E0658 | crate.syntax | #[cfg(windows)] fn f() { let x = for<'a> |x: &'a u8| 1; }
+gap-a-x-gen | 2024 | E0658 | crate.syntax | #[cfg(windows)] gen fn f() {}
+gap-a-x-gen-block | 2024 | E0658 | crate.syntax | #[cfg(windows)] fn f() { let x = gen { 1 }; }
+gap-a-x-generic-const | 2024 | E0658 | crate.syntax | #[cfg(windows)] const A<T>: u8 = 1;
+gap-a-x-half-open | 2024 | ok | ok | #[cfg(windows)] fn f() { match 1 { [1.., _] => {} } }
+gap-a-x-impl-restrict | 2024 | E0658 | crate.syntax | #[cfg(windows)] pub impl(crate) trait T {}
+gap-a-x-inherit | 2024 | E0658 | crate.syntax | #[cfg(windows)] trait T { final fn f() {} }
+gap-a-x-let-else | 2024 | ok | ok | #[cfg(windows)] fn f() { let x = 1 else {}; }
+gap-a-x-mut-ref | 2024 | E0658 | crate.syntax | #[cfg(windows)] fn f() { let mut ref x = 1; }
+gap-a-x-never | 2024 | ok | ok | #[cfg(windows)] fn f(x: fn() -> !, y: !) {}
+gap-a-x-or-guard | 2024 | error | crate.syntax | #[cfg(windows)] fn f() { match 1 { (x if x > 1) => {} } }
+gap-a-x-pin | 2024 | E0658 | crate.syntax | #[cfg(windows)] fn f(x: &pin mut u8) {}
+gap-a-x-postfix | 2024 | E0658 | crate.syntax | #[cfg(windows)] fn f() { 1.match { _ => 1 }; }
+gap-a-x-return-type | 2024 | E0658 | crate.syntax | #[cfg(windows)] fn f<T>() where T::f(..): Copy {}
+gap-a-x-safe | 2024 | ok | ok | #[cfg(windows)] safe fn f() {}
+gap-a-x-static-closure | 2024 | E0658 | crate.syntax | #[cfg(windows)] fn f() { let x = static || 1; }
+gap-a-x-static-none | 2024 | error | crate.syntax | #[cfg(windows)] static A = 1;
+gap-a-x-tuple-default | 2024 | E0658 | crate.syntax | #[cfg(windows)] struct S(u8 = 1);
+gap-a-x-unsafe-binder | 2024 | E0658 | crate.syntax | #[cfg(windows)] fn f(x: unsafe<'a> &'a u8) {}
+gap-a-x-variadic | 2024 | ok | ok | #[cfg(windows)] fn f(x: ...) {}
+gap-a-x-where-eq | 2024 | error | crate.syntax | #[cfg(windows)] fn f<T>() where T = u8 {}
+gap-a-x-yield | 2024 | E0658 | crate.syntax | #[cfg(windows)] fn f() { yield 1; }
+gap-b-as-auto | 2024 | error | crate.syntax | #[cfg(windows)] impl S { auto trait T {} }
+gap-b-as-static | 2024 | error | crate.syntax | #[cfg(windows)] impl S { static A: u8 = 1; }
+gap-b-as-struct | 2024 | error | crate.syntax | #[cfg(windows)] impl S { struct T; }
+gap-b-as-use | 2024 | error | crate.syntax | #[cfg(windows)] impl S { use a; }
+gap-b-c-first | 2024 | ok | ok | macro_rules! m { ($crate:ident) => {}; ($x:tt) => { struct S; }; } m!(a); fn f(x: S) {}
+gap-b-c-nested | 2024 | ok | ok | macro_rules! m { ([$crate]) => { struct S; }; } macro_rules! n { () => { m!([$crate]); }; } n!(); fn f(x: S) {}
+gap-b-c-rep-name | 2024 | ok | ok | macro_rules! m { ($crate:ident $crate:ident) => {}; }
+gap-b-c-sep | 2024 | error | macro.decl.syntax | macro_rules! m { ($(a)$crate*) => {}; }
+gap-b-c-top | 2024 | error | macro.decl.transcription.intro | macro_rules! m { ($crate) => {}; } m!($crate);
+gap-b-d-15 | 2015 | ok | ok | #[cfg(windows)] impl T for S { default fn f() {} }
+gap-b-d-assoc-before-pub | 2024 | error | crate.syntax | #[cfg(windows)] impl S { default pub fn f() {} }
+gap-b-d-assoc-macro | 2024 | error | crate.syntax | #[cfg(windows)] impl S { default m!(); }
+gap-b-d-foreign | 2024 | ok | ok | #[cfg(windows)] unsafe extern "C" { default fn f(); }
+gap-b-d-foreign-type | 2024 | ok | ok | #[cfg(windows)] unsafe extern "C" { default type A; }
+gap-b-d-free-before-pub | 2024 | error | crate.syntax | #[cfg(windows)] default pub fn f() {}
+gap-b-d-free-call | 2024 | error | crate.syntax | #[cfg(windows)] default m!();
+gap-b-d-free-const | 2024 | ok | ok | #[cfg(windows)] default const A: u8 = 1;
+gap-b-d-free-crate | 2024 | error | crate.syntax | #[cfg(windows)] default extern crate core;
+gap-b-d-free-enum | 2024 | error | crate.syntax | #[cfg(windows)] default enum E {}
+gap-b-d-free-extern | 2024 | error | crate.syntax | #[cfg(windows)] default unsafe extern "C" {}
+gap-b-d-free-macro | 2024 | error | crate.syntax | #[cfg(windows)] default macro m() {}
+gap-b-d-free-pub | 2024 | ok | ok | #[cfg(windows)] pub default fn f() {}
+gap-b-d-free-static | 2024 | error | crate.syntax | #[cfg(windows)] default static A: u8 = 1;
+gap-b-d-free-trait | 2024 | error | crate.syntax | #[cfg(windows)] default trait T {}
+gap-b-d-free-type | 2024 | ok | ok | #[cfg(windows)] default type A = u8;
+gap-b-d-free-union | 2024 | error | crate.syntax | #[cfg(windows)] default union U { a: u8 }
+gap-b-d-free-use | 2024 | error | crate.syntax | #[cfg(windows)] default use a;
+gap-b-d-impl-gen | 2024 | ok | ok | #[cfg(windows)] default impl<T> A for T {}
+gap-b-d-impl-neg-too | 2024 | ok | ok | #[cfg(windows)] default impl !A for S {}
+gap-b-d-in-body | 2024 | error | crate.syntax | fn f() { #[cfg(windows)] default fn g() {} }
+gap-b-d-in-body-impl | 2024 | error | crate.syntax | fn f() { #[cfg(windows)] default impl T for S {} }
+gap-b-d-macro-name | 2024 | ok | ok | macro_rules! default { () => {} } default!();
+gap-b-d-name | 2024 | ok | ok | mod default { pub fn f() {} } fn f() { default::f() }
+gap-b-d-on-assoc | 2024 | E0658 | items.associated.syntax | trait T { fn f(); } struct S; impl T for S { default fn f() {} }
+gap-b-d-on-const | 2024 | error | items.syntax | default const A: u8 = 1;
+gap-b-d-on-fn | 2024 | error | items.syntax | default fn f() {}
+gap-b-d-on-impl | 2024 | E0658 | items.impl.syntax | trait T {} struct S; default impl T for S {}
+gap-b-d-twice | 2024 | error | crate.syntax | #[cfg(windows)] impl T for S { default default fn f() {} }
+gap-b-e-const | 2024 | error | crate.syntax | #[cfg(windows)] unsafe extern "C" { const A: u8 = 1; }
+gap-b-e-const-none | 2024 | error | crate.syntax | #[cfg(windows)] unsafe extern "C" { const A: u8; }
+gap-b-e-struct | 2024 | error | crate.syntax | #[cfg(windows)] unsafe extern "C" { struct S; }
+gap-b-e-type-pub | 2024 | ok | ok | #[cfg(windows)] unsafe extern "C" { pub type A; }
+gap-b-e-type-safe | 2024 | error | crate.syntax | #[cfg(windows)] unsafe extern "C" { safe type A; }
+gap-b-e-type-where | 2024 | ok | ok | #[cfg(windows)] unsafe extern "C" { type A where u8: Copy; }
+gap-b-e-use | 2024 | error | crate.syntax | #[cfg(windows)] unsafe extern "C" { use a; }
+gap-b-m-body-round | 2024 | error | crate.syntax | #[cfg(windows)] macro m(a) (b)
+gap-b-m-body-square | 2024 | error | crate.syntax | #[cfg(windows)] macro m(a) [b]
+gap-b-m-brackets | 2024 | error | crate.syntax | #[cfg(windows)] macro m[a] {}
+gap-b-m-empty | 2024 | ok | ok | #[cfg(windows)] macro m {}
+gap-b-m-in-body | 2024 | ok | ok | fn f() { #[cfg(windows)] macro m() {} }
+gap-b-m-in-extern | 2024 | error | crate.syntax | #[cfg(windows)] unsafe extern "C" { macro m() {} }
+gap-b-m-in-impl | 2024 | error | crate.syntax | #[cfg(windows)] impl S { macro m() {} }
+gap-b-m-in-trait | 2024 | error | crate.syntax | #[cfg(windows)] trait T { macro m() {} }
+gap-b-m-on | 2024 | E0658 | items.syntax | macro m() {}
+gap-b-m-rule-none | 2024 | ok | ok | #[cfg(windows)] macro m { ($a:expr) => { $a } (b) => {} }
+gap-b-m-rule-semi | 2024 | ok | ok | #[cfg(windows)] macro m { ($a:expr) => { $a }; (b) => {} }
+gap-b-m-unsafe | 2024 | error | crate.syntax | #[cfg(windows)] unsafe macro m() {}
+gap-b-m-wrong-inside | 2024 | ok | ok | #[cfg(windows)] macro m { nothing }
+gap-b-r-dyn-drop | 2024 | ok | ok | macro_rules! z { ($t:ty) => {} } z!(&dyn 'static);
+gap-b-r-dyn-life-15 | 2015 | ok | ok | #[cfg(windows)] fn f(x: &dyn 'static) {}
+gap-b-r-dyn-life-box | 2024 | ok | ok | #[cfg(windows)] fn f(x: Box<dyn 'static>) {}
+gap-b-r-dyn-life-two | 2024 | error | crate.syntax | #[cfg(windows)] fn f(x: &dyn 'static + 'static) {}
+gap-b-r-dyn-none | 2024 | ok | ok | #[cfg(windows)] fn f(x: Box<dyn>) {}
+gap-b-r-dyn-use | 2024 | ok | ok | #[cfg(windows)] fn f(x: &dyn use<>) {}
+gap-b-r-impl-life | 2024 | ok | ok | #[cfg(windows)] fn f(x: &impl 'static) {}
+gap-b-r-impl-life-box | 2024 | ok | ok | #[cfg(windows)] fn f(x: Box<impl 'static>) {}
+gap-b-t-15 | 2015 | ok | ok | #[cfg(windows)] trait A = B;
+gap-b-t-auto | 2024 | error | crate.syntax | #[cfg(windows)] auto trait A = B;
+gap-b-t-body | 2024 | ok | ok | fn f() { #[cfg(windows)] trait A = B; }
+gap-b-t-bound | 2024 | error | crate.syntax | #[cfg(windows)] trait A: B = C;
+gap-b-t-const | 2024 | E0658 | crate.syntax | #[cfg(windows)] const trait A = B;
+gap-b-t-gen | 2024 | ok | ok | #[cfg(windows)] trait A<T: Copy> = B<T>;
+gap-b-t-life | 2024 | ok | ok | #[cfg(windows)] trait A = 'static;
+gap-b-t-on | 2024 | E0658 | items.syntax | trait B {} trait A = B;
+gap-b-t-pub | 2024 | ok | ok | #[cfg(windows)] pub trait A = B;
+gap-b-t-try-18 | 2018 | ok | ok | #[cfg(windows)] fn f() { let x = try { 1 }; }
+gap-b-t-try-arm | 2024 | ok | ok | #[cfg(windows)] fn f() { match 1 { 1 => try { 1 } _ => {} } }
+gap-b-t-try-drop | 2024 | ok | ok | macro_rules! z { ($t:expr) => {} } z!(try { 1 });
+gap-b-t-try-drop-block | 2024 | error | macro.decl.transcription.intro | macro_rules! z { ($t:block) => {} } z!(try { 1 });
+gap-b-t-try-head | 2024 | ok | ok | #[cfg(windows)] fn f() { if try { true } { } }
+gap-b-t-try-inner | 2024 | ok | ok | #[cfg(windows)] fn f() { let x = try { #![allow(unused)] 1 }; }
+gap-b-t-try-label | 2024 | error | crate.syntax | #[cfg(windows)] fn f() { 'a: try { 1 }; }
+gap-b-t-try-on | 2024 | E0658 | expr.syntax | fn f() { let x = try { 1 }; }
+gap-b-t-try-op | 2024 | ok | ok | #[cfg(windows)] fn f() { let x = try { 1 } + 1; }
+gap-b-t-try-stmt | 2024 | ok | ok | #[cfg(windows)] fn f() { try { 1 } try { 2 } }
+gap-b-t-try-stmt-op | 2024 | error | crate.syntax | #[cfg(windows)] fn f() { try { 1 } + 1; }
+gap-b-u-attr | 2024 | ok | ok | #[cfg(windows)] #[Self::a] fn f() {}
+gap-b-u-attr-one | 2024 | ok | ok | #[cfg(windows)] #[Self] fn f() {}
+gap-b-u-body-macro | 2024 | ok | ok | #[cfg(windows)] fn f() { Self!(); }
+gap-b-u-macro | 2024 | ok | ok | #[cfg(windows)] Self!();
+gap-b-u-macro-deep | 2024 | ok | ok | #[cfg(windows)] a::Self!();
+gap-b-u-macro-path | 2024 | ok | ok | #[cfg(windows)] Self::m!();
+gap-b-u-on | 2024 | E0432 | paths.simple.syntax | use Self as T;
+gap-b-u-on-macro | 2024 | error | paths.simple.syntax | Self!();
+gap-b-u-on-path | 2024 | error | paths.simple.syntax | mod a {} use a::Self;
+gap-b-u-on-vis | 2024 | E0433 | paths.simple.syntax | pub(in Self) fn f() {}
+gap-b-u-use-crate | 2024 | ok | ok | #[cfg(windows)] use crate::Self;
+gap-b-u-use-deep | 2024 | ok | ok | #[cfg(windows)] use a::Self::b;
+gap-b-u-vis | 2024 | ok | ok | #[cfg(windows)] pub(in Self) fn f() {}
+gap-b-u-vis-deep | 2024 | ok | ok | #[cfg(windows)] pub(in a::Self) fn f() {}
+gap-c-on-alias-body | 2024 | E0658 | items.syntax | fn f() { trait B {} trait A = B; }
+gap-c-on-attr-self | 2024 | error | paths.simple.syntax | #[Self] fn f() {}
+gap-c-on-attr-self-path | 2024 | E0433 | paths.simple.syntax | #[Self::a] fn f() {}
+gap-c-on-auto-body | 2024 | E0658 | items.traits.syntax | fn f() { auto trait T {} }
+gap-c-on-body-self | 2024 | error | paths.simple.syntax | fn f() { Self!(); }
+gap-c-on-default-foreign | 2024 | error | items.extern.syntax | unsafe extern "C" { default fn f(); }
+gap-c-on-default-inherent | 2024 | E0658 | items.associated.syntax | struct S; impl S { default fn f() {} }
+gap-c-on-default-neg | 2024 | E0658 | items.impl.syntax | struct S; trait T {} default impl !T for S {}
+gap-c-on-default-trait | 2024 | error | items.associated.syntax | trait T { default fn f() {} }
+gap-c-on-dyn-life-15 | 2015 | E0224 | type.trait-object.bounds | fn f(x: &dyn 'static) {}
+gap-c-on-dyn-use | 2024 | error | type.trait-object.bounds | fn f(x: &dyn use<>) {}
+gap-c-on-foreign-bound | 2024 | error | items.extern.syntax | unsafe extern "C" { type A: Copy; }
+gap-c-on-impl-life | 2024 | error | type.impl-trait.bounds | fn f(x: &impl 'static) {}
+gap-c-on-macro-body | 2024 | E0658 | items.syntax | fn f() { macro m() {} }
+gap-c-on-self-deep | 2024 | E0433 | paths.simple.syntax | mod a {} a::Self!();
+gap-c-on-try-15 | 2015 | ok | ok | struct try { a: u8 } fn f() { let x = try { a: 1 }; }
+gap-c-on-try-stmt | 2024 | E0658 | expr.syntax | fn f() { try { 1 }; }
+gap-c-on-use-crate | 2024 | error | paths.simple.syntax | use crate::Self;
+gap-c-on-use-list | 2024 | error | paths.simple.syntax | mod a {} use a::{Self};
+gap-drop-alias | 2024 | ok | ok | macro_rules! z { ($($i:item)*) => {} } z! { trait A = B; }
+gap-drop-auto | 2024 | ok | ok | macro_rules! z { ($($i:item)*) => {} } z! { auto trait T {} }
+gap-drop-default-fn | 2024 | ok | ok | macro_rules! z { ($($i:item)*) => {} } z! { impl T for S { default fn f() {} } }
+gap-drop-foreign-type | 2024 | ok | ok | macro_rules! z { ($($i:item)*) => {} } z! { unsafe extern "C" { type A; } }
+gap-off-alias | 2024 | ok | ok | #[cfg(windows)] trait A = B;
+gap-off-auto | 2024 | ok | ok | #[cfg(windows)] auto trait T {}
+gap-off-default-fn | 2024 | ok | ok | trait T {} struct S; #[cfg(windows)] impl T for S { default fn f() {} }
+gap-off-default-impl | 2024 | ok | ok | #[cfg(windows)] default impl T for S {}
+gap-off-dyn-life | 2024 | ok | ok | #[cfg(windows)] fn f(x: &dyn 'static) {}
+gap-off-foreign-type | 2024 | ok | ok | #[cfg(windows)] unsafe extern "C" { type A; }
+gap-off-macro | 2024 | ok | ok | #[cfg(windows)] macro m() {}
+gap-off-try | 2024 | ok | ok | #[cfg(windows)] fn f() { try { 1 } }
+gap-off-use-self | 2024 | ok | ok | #[cfg(windows)] use Self as T;
+gap-s-pub-default | 2024 | ok | ok | fn f() { #[cfg(windows)] pub default fn g() {} }
+gap-s-default-const | 2024 | error | crate.syntax | fn f() { #[cfg(windows)] default const A: u8 = 1; }
+gap-s-default-unsafe | 2024 | error | crate.syntax | fn f() { #[cfg(windows)] default unsafe fn g() {} }
+gap-s-default-name | 2024 | ok | ok | fn f() { let default = 1; default; }
+gap-s-default-written | 2024 | ok | ok | macro_rules! z { ($i:item) => { fn f() { #[cfg(windows)] $i } } } z!(default fn g() {});
+gap-s-auto-name | 2024 | ok | ok | fn f() { let auto = 1; auto; }
+gap-s-macro-semi | 2024 | error | crate.syntax | #[cfg(windows)] macro m($a:expr) { $a };
+gap-s-derive-self | 2024 | ok | ok | #[cfg(windows)] #[derive(Self)] struct S;
+gap-s-derive-self-on | 2024 | error | paths.simple.syntax | #[derive(Self)] struct S;
+gap-s-vis-list | 2024 | ok | ok | #[cfg(windows)] use {a::Self as B, c};
+gap-s-impl-use | 2024 | ok | ok | #[cfg(windows)] fn f(x: &impl use<>) {}
+gap-s-ret-dyn | 2024 | ok | ok | #[cfg(windows)] fn f() -> dyn 'static {}
+gap-s-cast-dyn | 2024 | ok | ok | #[cfg(windows)] fn f() { 1 as dyn 'static; }
+gap-s-cast-dyn-plus | 2024 | error | crate.syntax | #[cfg(windows)] fn f() { 1 as dyn 'static + 1; }
+gap-s-ptr-dyn | 2024 | ok | ok | #[cfg(windows)] fn f(x: *const dyn 'static) {}
+gap-s-ref-dyn-two | 2024 | error | crate.syntax | #[cfg(windows)] fn f(x: &dyn 'static + A) {}
+gap-s-type-life-gen | 2024 | ok | ok | #[cfg(windows)] unsafe extern "C" { type A<'a>: B + 'a; }
+gap-s-mod-file | 2024 | error | crate.syntax | #[cfg(windows)] default mod a;
+gap-s-trait-alias-life | 2024 | ok | ok | #[cfg(windows)] trait A<'a> = B<'a> + 'a;
+gap-s-trait-alias-plus | 2024 | ok | ok | #[cfg(windows)] trait A = B +;
+gap-s-trait-alias-relaxed | 2024 | ok | ok | #[cfg(windows)] trait A = ?Sized;
+gap-s-auto-safe | 2024 | error | crate.syntax | #[cfg(windows)] safe auto trait T {}
+gap-s-auto-gen | 2024 | ok | ok | #[cfg(windows)] auto trait T<U>: V where U: Copy { type A; }
+gap-s-try-const | 2024 | ok | ok | #[cfg(windows)] const A: u8 = try { 1 };
+gap-s-try-method | 2024 | ok | ok | #[cfg(windows)] fn f() { try { 1 }.g(); }
+gap-s-try-question | 2024 | ok | ok | #[cfg(windows)] fn f() { try { 1 }?; }
+gap-s-try-move | 2024 | error | crate.syntax | #[cfg(windows)] fn f() { let x = try move { 1 }; }
+gap-s-try-15-macro | 2015 | ok | ok | #[cfg(windows)] fn f() { try!(1); }
+gap-s-try-18-macro | 2018 | error | crate.syntax | #[cfg(windows)] fn f() { try!(1); }
+gap-s-self-raw | 2024 | error | ident.raw.reserved | #[cfg(windows)] use r#Self;
+gap-s-super-self | 2024 | ok | ok | #[cfg(windows)] use super::Self::*;
+gap-s-self-crate-root | 2024 | ok | ok | #[cfg(windows)] use ::Self;

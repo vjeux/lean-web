@@ -127,3 +127,12 @@ ws-no-break | 2024 | error | lex.token.syntax | fn\U{A0}f() {}
 doc-nowhere | 2024 | E0585 | crate.syntax | fn f() { /// a\n}
 doc-statement | 2024 | ok | ok | fn f() { /// a\n let x = 1; }
 doc-inner-behind | 2024 | E0753 | crate.syntax | fn f() {} //! a
+gap-nfc-format | 2024 | ok | ok | fn f() { let \U{E9} = 1; let s = format!("{\U{E9}}"); }
+gap-nfc-format-args | 2024 | ok | ok | fn f() { let \U{E9} = 1; let s = format_args!("{\U{E9}}"); }
+gap-nfc-format-name | 2024 | ok | ok | fn f() { let s = format!("{\U{E9}}", \U{E9} = 1); }
+gap-zwj | 2024 | ok | ok | fn f() { let a\U{200D}b = 1; let c = a\U{200D}b; }
+gap-zwj-first | 2024 | error | lex.token.syntax | struct \U{200D}S;
+gap-zwj-life | 2024 | ok | ok | fn f<'a\U{200D}b>(x: &'a\U{200D}b u8) {}
+gap-zwj-other | 2024 | E0425 | names.scopes.intro | fn f() { let a\U{200D}b = 1; let c = ab; }
+gap-zwj-raw | 2024 | ok | ok | fn r#a\U{200D}b() {}
+gap-zwnj | 2024 | ok | ok | struct S\U{200C}; fn f(x: S\U{200C}) {}

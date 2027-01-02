@@ -239,3 +239,32 @@ no-implicit-test | 2021 | ok | ok | #![no_implicit_prelude] #[test] fn f() {}
 no-implicit-tool | 2021 | ok | ok | #![no_implicit_prelude] #[rustfmt::skip] fn f() {}
 no-implicit-bool | 2021 | ok | ok | #![no_implicit_prelude] fn f() -> bool { true }
 no-implicit-extern | 2021 | E0432 | ?names.resolution.expansion.imports.intro | #![no_implicit_prelude] use std::fmt;
+gap-c-p-15-after | 2015 | E0468 | macro.decl.scope.macro_use.prelude | #![no_implicit_prelude] mod a { #[macro_use] extern crate std as s; }
+gap-c-p-15-inner | 2015 | ok | ok | #[macro_use] extern crate std as s; mod a { #![no_implicit_prelude] thread_local!{} }
+gap-c-p-15-list | 2015 | error | ?names.resolution.expansion.unresolved-invocations | #![no_implicit_prelude] #[macro_use(vec)] extern crate std as s; thread_local!{}
+gap-c-p-15-list-there | 2015 | ok | ok | #![no_implicit_prelude] #[macro_use(thread_local)] extern crate std as s; thread_local!{}
+gap-c-p-15-nineteen | 2015 | ok | ok | #![no_implicit_prelude] fn f() { let _ = (line!(), column!(), file!(), stringify!(a), concat!("a"), module_path!(), cfg!(unix)); }
+gap-c-p-15-nostd | 2015 | error | ?names.resolution.expansion.unresolved-invocations | #![no_std] #![no_implicit_prelude] fn f() { debug_assert!(true) }
+gap-c-p-15-nostd-use | 2015 | ok | ok | #![no_std] #![no_implicit_prelude] #[macro_use] extern crate core as c; fn f() { debug_assert!(true) }
+gap-c-p-15-nostd-with | 2015 | ok | ok | #![no_std] fn f() { debug_assert!(true) }
+gap-c-p-15-shadow | 2015 | ok | ok | #![no_implicit_prelude] macro_rules! vec { () => {} } vec!{}
+gap-c-p-15-std | 2015 | E0259 | names.scopes.items.duplicate | #![no_implicit_prelude] #[macro_use] extern crate std; thread_local!{}
+gap-c-p-15-todo | 2015 | error | ?names.resolution.expansion.unresolved-invocations | #![no_implicit_prelude] fn f() { todo!() }
+gap-c-p-15-unreachable | 2015 | ok | ok | #![no_implicit_prelude] fn f() { unreachable!() }
+gap-c-p-18-std | 2018 | error | names.resolution.expansion.unresolved-invocations | #![no_implicit_prelude] #[macro_use] extern crate std; thread_local!{}
+gap-c-p-21-nineteen | 2021 | ok | ok | #![no_implicit_prelude] fn f() { let _ = (line!(), column!(), file!(), stringify!(a), concat!("a"), module_path!(), cfg!(unix)); }
+gap-c-p-21-todo | 2021 | error | names.resolution.expansion.unresolved-invocations | #![no_implicit_prelude] fn f() { todo!() }
+gap-implicit-15 | 2015 | error | ?names.resolution.expansion.unresolved-invocations | #![no_implicit_prelude] thread_local!{}
+gap-implicit-15-alloc | 2015 | ok | ok | #![no_implicit_prelude] #[macro_use] extern crate alloc; fn f() { vec![1]; }
+gap-implicit-15-alloc-mod | 2015 | ok | ok | #[macro_use] extern crate alloc; #[no_implicit_prelude] mod a { fn f() { vec![1]; } }
+gap-implicit-15-assert | 2015 | ok | ok | #![no_implicit_prelude] fn f() { assert!(true) }
+gap-implicit-15-below | 2015 | error | ?names.resolution.expansion.unresolved-invocations | #![no_implicit_prelude] mod a { mod b { thread_local!{} } }
+gap-implicit-15-matches | 2015 | error | ?names.resolution.expansion.unresolved-invocations | #![no_implicit_prelude] fn f() { matches!(1, 1); }
+gap-implicit-15-module | 2015 | error | ?names.resolution.expansion.unresolved-invocations | #[no_implicit_prelude] mod a { thread_local!{} }
+gap-implicit-15-panic | 2015 | ok | ok | #![no_implicit_prelude] fn f() { panic!() }
+gap-implicit-15-path | 2015 | ok | ok | #![no_implicit_prelude] std::thread_local!{}
+gap-implicit-15-println | 2015 | error | ?names.resolution.expansion.unresolved-invocations | #![no_implicit_prelude] fn f() { println!() }
+gap-implicit-15-try | 2015 | error | ?names.resolution.expansion.unresolved-invocations | #![no_implicit_prelude] fn f() { try!(loop {}); }
+gap-implicit-15-vec | 2015 | error | ?names.resolution.expansion.unresolved-invocations | #![no_implicit_prelude] fn f() { vec![1]; }
+gap-implicit-18 | 2018 | error | names.resolution.expansion.unresolved-invocations | #![no_implicit_prelude] thread_local!{}
+gap-implicit-18-alloc | 2018 | error | names.resolution.expansion.unresolved-invocations | #![no_implicit_prelude] #[macro_use] extern crate alloc; fn f() { vec![1]; }

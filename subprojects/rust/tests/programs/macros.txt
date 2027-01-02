@@ -799,3 +799,89 @@ six-tt-item-alone | 2024 | ok | ok | macro_rules! a { ($x:item) => { b!{$x} } } 
 six-tt-item-const | 2024 | ok | ok | macro_rules! a { ($x:item) => { b!{$x} } } macro_rules! b { ($y:tt) => {} } a!{const A: u8 = 1;}
 six-tt-stmt | 2024 | ok | ok | macro_rules! a { ($x:stmt) => { b!{$x} } } macro_rules! b { ($y:tt) => {} } a!{struct S;}
 six-tt-item-stmt | 2024 | ok | ok | macro_rules! a { ($x:item) => { b!{$x} } } macro_rules! b { ($y:stmt) => { fn f() { $y } } } a!{struct S;}
+gap-m-any-spec | 2024 | ok | ok | macro_rules! m { ($crate:nothing) => { } }
+gap-m-empty-inner | 2024 | error | macro.decl.transcription.intro | macro_rules! m { ($($(),*),*) => {} } m!(;);
+gap-m-empty-plus | 2024 | error | macro.decl.syntax | macro_rules! m { ($()+) => {} }
+gap-m-empty-semi | 2024 | ok | ok | macro_rules! m { ($();*) => { struct S; } } m!(;;;;); fn f(x: S) {}
+gap-m-empty-star-alone | 2024 | error | macro.decl.transcription.lookahead | macro_rules! m { ($(),* a) => { struct S; } } m!(a); fn f(x: S) {}
+gap-m-empty-star-sep-a | 2024 | ok | ok | macro_rules! m { ($(),* a) => { struct S; } } m!(, a); fn f(x: S) {}
+gap-m-empty-star-write | 2024 | ok | ok | macro_rules! m { ($(),+) => { $()* } }
+gap-m-follow | 2024 | error | macro.decl.follow-set.token-expr-stmt | macro_rules! m { ($e:expr $crate) => { } }
+gap-m-follow-vis | 2024 | ok | ok | macro_rules! m { ($v:vis $crate) => { } }
+gap-m-raw | 2024 | error | ident.raw.reserved | macro_rules! m { ($r#crate:ident) => { } }
+gap-m-rep | 2024 | ok | ok | macro_rules! m { ($($crate)*) => { struct S; } } macro_rules! n { () => { m!($crate $crate); } } n!(); fn f(x: S) {}
+gap-m-sep-question | 2024 | error | macro.decl.repetition.optional-restriction | macro_rules! m { ($(),?) => {} }
+gap-m-used-as-one | 2024 | ok | ok | macro_rules! m { ($crate:ident) => { fn f(x: $crate::S) {} struct S; } } macro_rules! n { () => { m!($crate:ident); } } n!();
+gap-m-vis-sep | 2024 | ok | ok | macro_rules! m { ($($v:vis),*) => { struct S; } } m!(pub, pub(crate)); fn f(x: S) {}
+gap-m-vis-sep-none | 2024 | error | ?macro.decl.transcription.intro | macro_rules! m { ($($v:vis),*) => { struct S; } } m!(,);
+gap-m-written-alone | 2024 | ok | ok | macro_rules! m { ($crate) => { struct S; } } macro_rules! n { () => { m!($crate); } } n!(); fn f(x: S) {}
+gap-m-written-by | 2024 | ok | ok | macro_rules! m { ($crate:ident) => { struct S; } } macro_rules! n { () => { m!($crate:ident); } } n!(); fn f(x: S) {}
+gap-m-written-other | 2024 | error | macro.decl.transcription.intro | macro_rules! m { ($crate:ident) => { struct S; } } macro_rules! n { () => { m!($crate); } } n!();
+gap-c-d-expr-self | 2024 | ok | ok | macro_rules! z { ($i:expr) => {} } z!(Self!());
+gap-c-d-item-auto | 2024 | ok | ok | macro_rules! z { ($($i:item)*) => {} } z! { default impl T for S {} macro m() {} default fn f() {} use Self as T; }
+gap-c-d-meta-self | 2024 | ok | ok | macro_rules! z { ($i:meta) => {} } z!(Self);
+gap-c-d-path-self | 2024 | ok | ok | macro_rules! z { ($i:path) => {} } z!(Self);
+gap-c-d-stmt-alias | 2024 | ok | ok | macro_rules! z { ($i:stmt) => {} } z!(trait A = B;);
+gap-c-d-stmt-auto | 2024 | ok | ok | macro_rules! z { ($i:stmt) => {} } z!(auto trait T {});
+gap-c-d-stmt-default | 2024 | error | macro.decl.transcription.intro | macro_rules! z { ($i:stmt) => {} } z!(default fn f() {});
+gap-c-d-stmt-macro | 2024 | ok | ok | macro_rules! z { ($i:stmt) => {} } z!(macro m() {});
+gap-c-d-try-15 | 2015 | error | macro.decl.meta.specifier | macro_rules! z { ($i:expr) => {} } z!(try { 1 });
+gap-c-d-try-18 | 2018 | ok | ok | macro_rules! z { ($i:expr) => {} } z!(try { 1 });
+gap-c-d-vis-self | 2024 | ok | ok | macro_rules! z { ($i:vis) => {} } z!(pub(in Self));
+gap-c-e-opt-a-a | 2024 | ok | ok | macro_rules! m { ($($(a)?),+) => {} } m!(a,a);
+gap-c-e-opt-comma | 2024 | ok | ok | macro_rules! m { ($($(a)?),+) => {} } m!(,);
+gap-c-e-opt-none | 2024 | ok | ok | macro_rules! m { ($($(a)?),+) => {} } m!();
+gap-c-e-plus-write | 2024 | E0428 | names.scopes.items.duplicate | macro_rules! m { ($($($x:ident)?),+) => { $( struct S; $($x)? )+ } } m!(,);
+gap-c-e-star-a | 2024 | ok | ok | macro_rules! m { ($($(a)*),*) => {} } m!(a);
+gap-c-e-star-a-comma | 2024 | ok | ok | macro_rules! m { ($($(a)*),*) => {} } m!(a,);
+gap-c-e-star-comma | 2024 | ok | ok | macro_rules! m { ($($(a)*),*) => {} } m!(,);
+gap-c-e-star-comma-a | 2024 | ok | ok | macro_rules! m { ($($(a)*),*) => {} } m!(,a);
+gap-c-e-star-none | 2024 | error | macro.decl.transcription.lookahead | macro_rules! m { ($($(a)*),*) => {} } m!();
+gap-c-e-two-semi | 2024 | error | macro.decl.transcription.lookahead | macro_rules! m { ($($(),*);*) => {} } m!(,;);
+gap-c-w-alias | 2024 | E0658 | items.syntax | macro_rules! z { ($i:item) => { $i } } trait B {} z!(trait A = B;);
+gap-c-w-auto | 2024 | E0658 | items.traits.syntax | macro_rules! z { ($i:item) => { $i } } z!(auto trait T {});
+gap-c-w-default | 2024 | E0658 | items.associated.syntax | macro_rules! z { ($i:item) => { $i } } struct S; trait T { fn f(); } z!(impl T for S { default fn f() {} });
+gap-c-w-dyn | 2024 | E0224 | type.trait-object.bounds | macro_rules! z { ($t:ty) => { fn f(x: $t) {} } } z!(&dyn 'static);
+gap-c-w-foreign | 2024 | E0658 | items.extern.syntax | macro_rules! z { ($i:item) => { $i } } z!(unsafe extern "C" { type A; });
+gap-c-w-macro | 2024 | E0658 | items.syntax | macro_rules! z { ($i:item) => { $i } } z!(macro m() {});
+gap-c-w-plain-auto | 2024 | E0658 | items.traits.syntax | macro_rules! z { () => { auto trait T {} } } z!();
+gap-c-w-plain-auto-off | 2024 | ok | ok | macro_rules! z { () => { #[cfg(windows)] auto trait T {} } } z!();
+gap-c-w-plain-try-off | 2024 | ok | ok | macro_rules! z { () => { #[cfg(windows)] fn f() { try { 1 }; } } } z!();
+gap-c-w-try | 2024 | E0658 | expr.syntax | macro_rules! z { ($e:expr) => { $e } } fn f() { let x = z!(try { 1 }); }
+gap-nfc-both-dec | 2024 | E0425 | ?names.scopes.intro | fn f() { let e\U{301} = 1; let s = format!("{e\U{301}}"); }
+gap-nfc-code-dec | 2024 | ok | ok | fn f() { let \U{E9} = 1; let s = e\U{301}; }
+gap-nfc-com-captured | 2024 | ok | ok | fn f() { let e\U{301} = 1; let s = format!("{\U{E9}}"); }
+gap-nfc-dec-captured | 2024 | E0425 | ?names.scopes.intro | fn f() { let \U{E9} = 1; let s = format!("{e\U{301}}"); }
+gap-nfc-named-both-dec | 2024 | error | std::fmt | fn f() { let s = format!("{e\U{301}}", e\U{301} = 1); }
+gap-nfc-named-com | 2024 | ok | ok | fn f() { let s = format!("{\U{E9}}", e\U{301} = 1); }
+gap-nfc-named-dec | 2024 | error | std::fmt | fn f() { let s = format!("{e\U{301}}", \U{E9} = 1); }
+gap-nfc-width-dec | 2024 | E0425 | ?names.scopes.intro | fn f() { let \U{E9} = 1; let s = format!("{:e\U{301}$}", 1); }
+gap-crate-def | 2024 | ok | ok | macro_rules! m { ($crate:ident) => {} }
+gap-crate-other | 2024 | ok | ok | macro_rules! m { ($crate:ident) => {}; (a) => { struct S; } } m!(a); fn f(x: S) {}
+gap-crate-rep | 2024 | ok | ok | macro_rules! m { ($($crate:ident)*) => {} } m!();
+gap-crate-tt | 2024 | error | macro.decl.transcription.intro | macro_rules! m { ($crate:tt) => {} } m!(a);
+gap-crate-use | 2024 | error | macro.decl.transcription.intro | macro_rules! m { ($crate:ident) => {} } m!(S);
+gap-crate-use-crate | 2024 | error | macro.decl.transcription.intro | macro_rules! m { ($crate:ident) => {} } m!(crate);
+gap-crate-write | 2024 | ok | ok | macro_rules! m { ($crate:ident) => { struct $crate; } }
+gap-dup-deep | 2024 | error | ?macro.decl.meta.intro | macro_rules! m { ($a:ident $($a:ident)*) => {} }
+gap-dup-rules | 2024 | ok | ok | macro_rules! m { ($a:ident) => {}; ($a:ident $b:ident) => {} }
+gap-rep-plus | 2024 | ok | ok | macro_rules! m { ($(),+) => {} } m!(,);
+gap-rep-plus-none | 2024 | ok | ok | macro_rules! m { ($(),+) => {} } m!();
+gap-rep-plus-three | 2024 | ok | ok | macro_rules! m { ($(),+) => {} } m!(,,,);
+gap-rep-star | 2024 | ok | ok | macro_rules! m { ($(),*) => {} } m!(,,);
+gap-rep-star-more | 2024 | ok | ok | macro_rules! m { ($(),* ; a) => {} } m!(,,; a);
+gap-rep-star-none | 2024 | error | macro.decl.transcription.lookahead | macro_rules! m { ($(),*) => {} } m!();
+gap-rep-star-write | 2024 | ok | ok | macro_rules! m { ($(),*) => { struct S; } } m!(,); fn f(x: S) {}
+gap-rep-two | 2024 | ok | ok | macro_rules! m { ($($(),*);*) => {} } m!(,;,);
+gap-stmt-no-semi | 2024 | ok | ok | macro_rules! m { ($i:stmt) => { } } m!{a!()}
+gap-stmt-semi-more | 2024 | ok | ok | macro_rules! m { ($i:stmt ;) => { } } m!{a!();}
+gap-stmt-struct-semi-more | 2024 | error | macro.decl.transcription.intro | macro_rules! m { ($i:stmt ;) => { } } m!{struct S;}
+gap-vis-empty | 2024 | error | ?macro.decl.transcription.intro | macro_rules! m { ($v:vis) => {} } m!{}
+gap-vis-empty-behind | 2024 | error | ?macro.decl.transcription.intro | macro_rules! m { (a $v:vis) => {} } m!{a}
+gap-vis-empty-comma | 2024 | ok | ok | macro_rules! m { ($v:vis,) => {} } m!{,}
+gap-vis-empty-inner | 2024 | error | ?macro.decl.transcription.intro | macro_rules! m { ((a $v:vis) b) => {} } m!{(a) b}
+gap-vis-empty-later | 2024 | ok | ok | macro_rules! m { ($v:vis) => {}; () => { struct S; } } m!{} fn f(x: S) {}
+gap-vis-empty-rep | 2024 | error | ?macro.decl.transcription.intro | macro_rules! m { (a $(b $v:vis)*) => {} } m!{a b}
+gap-vis-empty-rep-two | 2024 | error | ?macro.decl.transcription.intro | macro_rules! m { (a $(b $v:vis)*) => {} } m!{a b b}
+gap-vis-empty-two | 2024 | error | macro.decl.follow-set.token-vis | macro_rules! m { ($v:vis $w:vis) => {} } m!{}
+gap-vis-opt-more | 2024 | ok | ok | macro_rules! m { ($($v:vis a)?) => {} } m!{}
