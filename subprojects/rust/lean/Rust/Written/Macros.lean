@@ -44,8 +44,9 @@ def expand (env : Env) (path : Names.Path) (words : List Word) (offset : Nat) (n
     let world ← getThe World
     let definition := world.macros[id]!
     let source := world.crates[definition.crate]!
-    let env := { env with expansion, depth := env.depth + 1, outer := some outer }
+    /- The invocation stands in the expansion that has written it, and not in its own. -/
     (modify fun world => { world with invocations := world.invocations.push { module := env.module, scope := env.scope, path, expansion := env.expansion, found := id, offset := outer } } : M Unit)
+    let env := { env with expansion, depth := env.depth + 1, outer := some outer }
     /- What the library writes may have what only the library has. -/
     let grammar ← (if source.isLibrary then grammarOf source.edition true else grammarOf crate.edition crate.isLibrary : M Ready.Grammar)
     match definition.body with

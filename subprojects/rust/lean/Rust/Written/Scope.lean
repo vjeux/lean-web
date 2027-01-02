@@ -138,7 +138,7 @@ def fieldName (word : Option Word) (place : Nat) : L Ident := do
 
 def newLabel : L LabelId := modifyGet fun build => (build.labels, { build with labels := build.labels + 1 })
 
-/-- Whether a word of a macro is meant that is defined here: then it looks on as it did in the definition. "Loop labels, block labels, and local variables are looked up at the macro definition
+/-- Whether a word of a macro is meant that is defined here: then it looks on as it did in the definition. "Macros by example have mixed-site hygiene. This means that loop labels, block labels, and local variables are looked up at the macro definition
 site" (macro.decl.hygiene.intro). -/
 def atDefinition (world : World) (id : MacroId) (name : Ident) : Ident :=
   let mark := world.marks[name.mark]!
@@ -174,7 +174,8 @@ inductive Sighted where
   /-- It's there, and a rule says that it can't be used from here. -/
   | forbidden (rule : String)
 
-/-- The variable that a name refers to: the innermost one, unless a block in between has an item that is called so. "Local variable scopes do not extend into item declarations."
+/-- "Labels and local variables defined in macro expansion are not shared between invocations" (macro.decl.hygiene.intro), for each expansion has marks of its own. The variable that a name refers to: the
+innermost one, unless a block in between has an item that is called so. "Local variable scopes do not extend into item declarations."
 (names.scopes.pattern-bindings.items) -/
 def variable? (world : World) : List Rib → (behind : Bool) → Ident → Sighted
   | [], _, _ => .no

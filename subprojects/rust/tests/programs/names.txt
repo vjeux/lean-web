@@ -1,200 +1,200 @@
 # <name> | <edition> | <what rustc says> | <the rule that it breaks> | <the program>
 use-one | 2024 | ok | ok | mod a { pub fn f() {} } use a::f;
-use-missing | 2024 | E0432 | names.resolution.expansion.imports.intro | mod a { pub fn f() {} } use a::g;
-use-private | 2024 | E0603 | vis.access | mod a { fn f() {} } use a::f;
-use-private-module | 2024 | E0603 | vis.access | mod a { mod b { pub fn f() {} } } use a::b::f;
-use-through-struct | 2024 | E0432 | names.resolution.expansion.imports.intro | mod a { pub struct S; impl S { pub const C: u8 = 1; } } use a::S::C;
+use-missing | 2024 | E0432 | ?names.resolution.expansion.imports.intro | mod a { pub fn f() {} } use a::g;
+use-private | 2024 | E0603 | ?vis.access | mod a { fn f() {} } use a::f;
+use-private-module | 2024 | E0603 | ?vis.access | mod a { mod b { pub fn f() {} } } use a::b::f;
+use-through-struct | 2024 | E0432 | ?names.resolution.expansion.imports.intro | mod a { pub struct S; impl S { pub const C: u8 = 1; } } use a::S::C;
 use-enum-variant | 2024 | ok | ok | mod a { pub enum E { V } } use a::E::V;
-use-alias-variant | 2024 | E0432 | names.resolution.expansion.imports.intro | mod a { pub enum E { V } pub type A = E; } use a::A::V;
-use-trait-item | 2024 | E0658 | items.use.path.disallowed | mod a { pub trait T { fn f(); } } use a::T::f;
-use-cycle | 2024 | E0432 | names.resolution.expansion.imports.intro | use self::b as a; use self::a as b;
-use-cycle-modules | 2024 | E0432 | names.resolution.expansion.imports.intro | mod a { pub use super::b::x; } mod b { pub use super::a::x; }
-use-twice | 2024 | E0252 | items.use.restrictions.duplicate-name | mod a { pub fn f() {} } use a::f; use a::f;
-use-and-item | 2024 | E0255 | items.use.restrictions.duplicate-name | mod a { pub fn f() {} } use a::f; fn f() {}
+use-alias-variant | 2024 | E0432 | ?names.resolution.expansion.imports.intro | mod a { pub enum E { V } pub type A = E; } use a::A::V;
+use-trait-item | 2024 | E0658 | ?items.use.path.disallowed | mod a { pub trait T { fn f(); } } use a::T::f;
+use-cycle | 2024 | E0432 | ?names.resolution.expansion.imports.intro | use self::b as a; use self::a as b;
+use-cycle-modules | 2024 | E0432 | ?names.resolution.expansion.imports.intro | mod a { pub use super::b::x; } mod b { pub use super::a::x; }
+use-twice | 2024 | E0252 | ?items.use.restrictions.duplicate-name | mod a { pub fn f() {} } use a::f; use a::f;
+use-and-item | 2024 | E0255 | ?items.use.restrictions.duplicate-name | mod a { pub fn f() {} } use a::f; fn f() {}
 use-other-space | 2024 | ok | ok | mod a { pub fn f() {} } use a::f; struct f { x: u8 }
-use-other-space-tuple | 2024 | E0255 | items.use.restrictions.duplicate-name | mod a { pub fn f() {} } use a::f; struct f(u8);
-use-rename-clash | 2024 | E0252 | items.use.restrictions.duplicate-name | mod a { pub fn f() {} pub fn g() {} } use a::f as h; use a::g as h;
-items-twice | 2024 | E0428 | names.scopes.items.duplicate | fn f() {} fn f() {}
+use-other-space-tuple | 2024 | E0255 | ?items.use.restrictions.duplicate-name | mod a { pub fn f() {} } use a::f; struct f(u8);
+use-rename-clash | 2024 | E0252 | ?items.use.restrictions.duplicate-name | mod a { pub fn f() {} pub fn g() {} } use a::f as h; use a::g as h;
+items-twice | 2024 | E0428 | ?names.scopes.items.duplicate | fn f() {} fn f() {}
 items-two-spaces | 2024 | ok | ok | fn f() {} mod f {}
-items-struct-fn | 2024 | E0428 | names.scopes.items.duplicate | struct S; fn S() {}
-items-struct-mod | 2024 | E0428 | names.scopes.items.duplicate | struct S { a: u8 } mod S {}
-items-trait-type | 2024 | E0428 | names.scopes.items.duplicate | trait T {} type T = u8;
-items-const-static | 2024 | E0428 | names.scopes.items.duplicate | const A: u8 = 1; static A: u8 = 1;
+items-struct-fn | 2024 | E0428 | ?names.scopes.items.duplicate | struct S; fn S() {}
+items-struct-mod | 2024 | E0428 | ?names.scopes.items.duplicate | struct S { a: u8 } mod S {}
+items-trait-type | 2024 | E0428 | ?names.scopes.items.duplicate | trait T {} type T = u8;
+items-const-static | 2024 | E0428 | ?names.scopes.items.duplicate | const A: u8 = 1; static A: u8 = 1;
 consts-unnamed | 2024 | ok | ok | const _: u8 = 1; const _: u8 = 1;
 glob-one | 2024 | ok | ok | mod a { pub struct S; } use a::*; use S as T;
-glob-private | 2024 | E0432 | names.resolution.expansion.imports.intro | mod a { struct S; } use a::*; use S as T;
+glob-private | 2024 | E0432 | ?names.resolution.expansion.imports.intro | mod a { struct S; } use a::*; use S as T;
 glob-shadowed | 2024 | ok | ok | mod a { pub struct S; } use a::*; struct S; use S as T;
 glob-conflict-unused | 2024 | ok | ok | mod a { pub struct S; } mod b { pub struct S; } use a::*; use b::*;
-glob-conflict-used | 2024 | E0659 | names.resolution.expansion.imports.ambiguity.glob-vs-glob | mod a { pub struct S; } mod b { pub struct S; } use a::*; use b::*; use S as T;
+glob-conflict-used | 2024 | E0659 | ?names.resolution.expansion.imports.ambiguity.glob-vs-glob | mod a { pub struct S; } mod b { pub struct S; } use a::*; use b::*; use S as T;
 glob-conflict-shadowed | 2024 | ok | ok | mod a { pub struct S; } mod b { pub struct S; } use a::*; use b::*; struct S; use S as T;
 glob-same-item | 2024 | ok | ok | mod a { pub struct S; } mod b { pub use super::a::S; } use a::*; use b::*; use S as T;
-glob-self | 2024 | E0432 | items.use.glob.self-import | use self::*;
-glob-self-module | 2024 | E0432 | items.use.glob.self-import | mod a { pub use self::*; }
-glob-bare-2018 | 2018 | error | items.use.glob.edition2018 | mod a { pub fn f() {} } use *;
-glob-bare-2015-root | 2015 | E0432 | items.use.glob.self-import | mod a { pub fn f() {} } use *;
+glob-self | 2024 | E0432 | ?items.use.glob.self-import | use self::*;
+glob-self-module | 2024 | E0432 | ?items.use.glob.self-import | mod a { pub use self::*; }
+glob-bare-2018 | 2018 | error | ?items.use.glob.edition2018 | mod a { pub fn f() {} } use *;
+glob-bare-2015-root | 2015 | E0432 | ?items.use.glob.self-import | mod a { pub fn f() {} } use *;
 glob-bare-2015 | 2015 | ok | ok | mod a { pub fn f() {} use *; }
-glob-colon-2018 | 2018 | error | items.use.glob.edition2018 | use ::*;
+glob-colon-2018 | 2018 | error | ?items.use.glob.edition2018 | use ::*;
 glob-cycle | 2024 | ok | ok | mod a { pub use super::b::*; pub struct S; } mod b { pub use super::a::*; pub struct T; } use a::T; use b::S;
-glob-cycle-missing | 2024 | E0432 | names.resolution.expansion.imports.intro | mod a { pub use super::b::*; } mod b { pub use super::a::*; } use a::T;
+glob-cycle-missing | 2024 | E0432 | ?names.resolution.expansion.imports.intro | mod a { pub use super::b::*; } mod b { pub use super::a::*; } use a::T;
 glob-enum | 2024 | ok | ok | enum E { V, W } use E::*; use V as X;
-glob-struct | 2024 | E0432 | names.resolution.expansion.imports.intro | struct S; use S::*;
-glob-trait | 2024 | E0658 | items.use.path.disallowed | trait T { fn f(); } use T::*;
-glob-trait-item | 2024 | E0658 | items.use.path.disallowed | trait T { fn f(); } use T::*; use f as g;
+glob-struct | 2024 | E0432 | ?names.resolution.expansion.imports.intro | struct S; use S::*;
+glob-trait | 2024 | E0658 | ?items.use.path.disallowed | trait T { fn f(); } use T::*;
+glob-trait-item | 2024 | E0658 | ?items.use.path.disallowed | trait T { fn f(); } use T::*; use f as g;
 glob-in-glob | 2024 | ok | ok | mod a { pub mod b { pub struct S; } } use a::*; use b::*; use S as T;
-glob-pub-of-private | 2024 | E0603 | vis.access | mod a { pub mod b { pub(super) struct S; } pub use b::*; } use a::S;
+glob-pub-of-private | 2024 | E0603 | ?vis.access | mod a { pub mod b { pub(super) struct S; } pub use b::*; } use a::S;
 glob-max-visibility | 2024 | ok | ok | mod m1 { pub struct A; } mod m3 { pub use super::m1::A; } mod m2 { pub use super::m1::*; use super::m3::*; } use m2::A;
 underscore-import | 2024 | ok | ok | mod a { pub trait T {} } use a::T as _; use a::T as _; struct T;
 underscore-glob | 2024 | ok | ok | mod a { pub trait T {} } mod b { pub use super::a::T as _; } use b::*;
-underscore-use | 2024 | E0432 | names.resolution.expansion.imports.intro | mod a { pub trait T {} } use a::T as _; use T as U;
+underscore-use | 2024 | E0432 | ?names.resolution.expansion.imports.intro | mod a { pub trait T {} } use a::T as _; use T as U;
 self-import | 2024 | ok | ok | mod a { pub mod foo {} pub fn foo() {} } use a::foo::{self}; fn foo() {}
-self-import-clash | 2024 | E0255 | items.use.restrictions.duplicate-name | mod a { pub mod foo {} pub fn foo() {} } use a::foo; fn foo() {}
-self-of-struct | 2024 | E0432 | items.use.self.module | mod m { pub struct S {} } use m::S::{self as _};
+self-import-clash | 2024 | E0255 | ?items.use.restrictions.duplicate-name | mod a { pub mod foo {} pub fn foo() {} } use a::foo; fn foo() {}
+self-of-struct | 2024 | E0432 | ?items.use.self.module | mod m { pub struct S {} } use m::S::{self as _};
 self-of-enum | 2024 | ok | ok | mod m { pub enum E { V } } use m::E::{self, V};
 self-of-trait | 2024 | ok | ok | mod m { pub trait T {} } use m::T::{self};
-self-of-function | 2024 | E0432 | names.resolution.expansion.imports.intro | mod m { pub fn f() {} } use m::f::{self};
-self-of-alias | 2024 | E0432 | items.use.self.module | mod m { pub type A = u8; } use m::A::{self};
+self-of-function | 2024 | E0432 | ?names.resolution.expansion.imports.intro | mod m { pub fn f() {} } use m::f::{self};
+self-of-alias | 2024 | E0432 | ?items.use.self.module | mod m { pub type A = u8; } use m::A::{self};
 self-trailing | 2024 | ok | ok | mod m { pub enum E { V } } use m::self as _; use m::E::self;
-self-trailing-twice | 2024 | error | paths.qualifiers.mod-self.restriction | mod m { pub enum E { V } } use m::self::self as _;
-self-middle | 2024 | error | paths.qualifiers.mod-self.restriction | mod m { pub enum E { V } } use m::self::E;
-self-twice-in-braces | 2024 | E0255 | items.use.restrictions.duplicate-name | mod m { pub enum E { V } } use m::{self, self};
-crate-plain | 2024 | error | items.use.restrictions.crate-alias | use crate;
+self-trailing-twice | 2024 | error | ?paths.qualifiers.mod-self.restriction | mod m { pub enum E { V } } use m::self::self as _;
+self-middle | 2024 | error | ?paths.qualifiers.mod-self.restriction | mod m { pub enum E { V } } use m::self::E;
+self-twice-in-braces | 2024 | E0255 | ?items.use.restrictions.duplicate-name | mod m { pub enum E { V } } use m::{self, self};
+crate-plain | 2024 | error | ?items.use.restrictions.crate-alias | use crate;
 crate-as | 2024 | ok | ok | use crate as root;
-crate-braces | 2024 | error | items.use.restrictions.crate-alias | use crate::{self};
+crate-braces | 2024 | error | ?items.use.restrictions.crate-alias | use crate::{self};
 crate-braces-as | 2024 | ok | ok | use crate::{self as root};
-crate-self | 2024 | error | items.use.restrictions.crate-alias | use crate::self;
+crate-self | 2024 | error | ?items.use.restrictions.crate-alias | use crate::self;
 crate-self-as | 2024 | ok | ok | use crate::self as root;
-self-plain | 2024 | error | items.use.restrictions.self-alias | mod a { use self; }
+self-plain | 2024 | error | ?items.use.restrictions.self-alias | mod a { use self; }
 self-as | 2024 | ok | ok | mod a { use self as b; }
-self-braces | 2024 | error | items.use.restrictions.self-alias | mod a { use {self}; }
+self-braces | 2024 | error | ?items.use.restrictions.self-alias | mod a { use {self}; }
 self-braces-as | 2024 | ok | ok | mod a { use {self as b}; }
-self-self | 2024 | error | items.use.restrictions.self-alias | mod a { use self::{self}; }
-super-plain | 2024 | error | items.use.restrictions.super-alias | mod a { use super; }
+self-self | 2024 | error | ?items.use.restrictions.self-alias | mod a { use self::{self}; }
+super-plain | 2024 | error | ?items.use.restrictions.super-alias | mod a { use super; }
 super-as | 2024 | ok | ok | mod a { use super as b; }
-super-braces | 2024 | error | items.use.restrictions.super-alias | mod a { use super::{self}; }
+super-braces | 2024 | error | ?items.use.restrictions.super-alias | mod a { use super::{self}; }
 super-braces-as | 2024 | ok | ok | mod a { use super::{self as b}; }
-self-super | 2024 | error | items.use.restrictions.super-alias | mod a { use self::super; }
+self-super | 2024 | error | ?items.use.restrictions.super-alias | mod a { use self::super; }
 self-super-as | 2024 | ok | ok | mod a { use self::super as b; }
 super-super-as | 2024 | ok | ok | mod a { mod b { use super::super as c; } }
-super-too-far | 2024 | E0432 | names.resolution.expansion.imports.intro | mod a { use super::super as c; }
+super-too-far | 2024 | E0432 | ?names.resolution.expansion.imports.intro | mod a { use super::super as c; }
 super-item | 2024 | ok | ok | pub fn f() {} mod a { use super::f; }
-super-middle | 2024 | E0433 | paths.qualifiers.super.allowed-positions | mod a { pub mod b {} } use a::b::super::b as c;
-crate-middle | 2024 | E0433 | paths.qualifiers.crate.allowed-positions | mod a { pub mod b {} } use a::crate::a as c;
-dollar-crate | 2024 | error | items.use.restrictions.macro-crate-alias | macro_rules! m { () => { use $crate; } } m!{}
+super-middle | 2024 | E0433 | ?paths.qualifiers.super.allowed-positions | mod a { pub mod b {} } use a::b::super::b as c;
+crate-middle | 2024 | E0433 | ?paths.qualifiers.crate.allowed-positions | mod a { pub mod b {} } use a::crate::a as c;
+dollar-crate | 2024 | error | ?items.use.restrictions.macro-crate-alias | macro_rules! m { () => { use $crate; } } m!{}
 dollar-crate-as | 2024 | ok | ok | macro_rules! m { () => { use $crate as root; } } m!{}
 dollar-crate-braces | 2024 | ok | ok | macro_rules! m { () => { use $crate::{self as root}; } } m!{}
-dollar-crate-braces-plain | 2024 | error | items.use.restrictions.macro-crate-alias | macro_rules! m { () => { use $crate::{self}; } } m!{}
+dollar-crate-braces-plain | 2024 | error | ?items.use.restrictions.macro-crate-alias | macro_rules! m { () => { use $crate::{self}; } } m!{}
 dollar-crate-item | 2024 | ok | ok | pub fn f() {} macro_rules! m { () => { mod x { use $crate::f; } } } m!{}
-colon-self | 2024 | error | items.use.restrictions.extern-prelude | use ::{self as root};
+colon-self | 2024 | error | ?items.use.restrictions.extern-prelude | use ::{self as root};
 colon-self-2015 | 2015 | ok | ok | use ::{self as root};
 colon-std | 2024 | ok | ok | use ::std::vec;
-colon-own | 2024 | E0432 | names.resolution.expansion.imports.intro | mod a {} use ::a as b;
+colon-own | 2024 | E0432 | ?names.resolution.expansion.imports.intro | mod a {} use ::a as b;
 colon-own-2015 | 2015 | ok | ok | mod a { pub mod c {} } mod b { use ::a::c; }
 empty-braces | 2024 | ok | ok | use std::fmt::{};
-empty-braces-missing | 2024 | E0432 | names.resolution.expansion.imports.intro | use std::nothing::{};
-empty-braces-private | 2024 | E0603 | vis.access | mod a { mod b {} } use a::b::{};
-empty-braces-struct | 2024 | E0432 | names.resolution.expansion.imports.intro | mod a { pub struct S; } use a::S::{};
+empty-braces-missing | 2024 | E0432 | ?names.resolution.expansion.imports.intro | use std::nothing::{};
+empty-braces-private | 2024 | E0603 | ?vis.access | mod a { mod b {} } use a::b::{};
+empty-braces-struct | 2024 | E0432 | ?names.resolution.expansion.imports.intro | mod a { pub struct S; } use a::S::{};
 use-in-2015 | 2015 | ok | ok | mod a { pub fn f() {} } mod b { use a::f; }
-use-relative-2015 | 2015 | E0432 | names.resolution.expansion.imports.intro | mod b { mod a { pub fn f() {} } use a::f; }
+use-relative-2015 | 2015 | E0432 | ?names.resolution.expansion.imports.intro | mod b { mod a { pub fn f() {} } use a::f; }
 use-relative-2018 | 2018 | ok | ok | mod b { mod a { pub fn f() {} } use a::f; }
 use-std-2015 | 2015 | ok | ok | use std::fmt;
 use-std-2015-inside | 2015 | ok | ok | mod a { use std::fmt; }
-use-core-2015 | 2015 | E0432 | names.resolution.expansion.imports.intro | use core::fmt;
+use-core-2015 | 2015 | E0432 | ?names.resolution.expansion.imports.intro | use core::fmt;
 use-std-2018 | 2018 | ok | ok | mod a { use std::fmt; }
 use-std-name | 2024 | ok | ok | use std as s; use s::fmt;
 use-primitive | 2024 | ok | ok | use u8 as byte;
-use-primitive-item | 2024 | E0432 | names.resolution.expansion.imports.intro | use u8::MAX;
+use-primitive-item | 2024 | E0432 | ?names.resolution.expansion.imports.intro | use u8::MAX;
 use-tool | 2024 | ok | ok | use rustfmt as r;
-use-self-type | 2024 | E0432 | crate.syntax | struct S; impl S { } use Self as T;
+use-self-type | 2024 | E0432 | ?crate.syntax | struct S; impl S { } use Self as T;
 use-builtin-attribute | 2024 | ok | ok | use inline as i;
 use-builtin-derive | 2024 | ok | ok | use Clone as C; #[derive(C)] struct S;
 use-macro | 2024 | ok | ok | macro_rules! m { () => {} } use m as n; n!{}
-use-macro-pub | 2024 | E0364 | vis.reexports.private-item | macro_rules! m { () => {} } pub use m;
+use-macro-pub | 2024 | E0364 | ?vis.reexports.private-item | macro_rules! m { () => {} } pub use m;
 use-macro-crate | 2024 | ok | ok | macro_rules! m { () => {} } pub(crate) use m; mod a { crate::m!{} }
 use-macro-exported | 2024 | ok | ok | #[macro_export] macro_rules! m { () => {} } mod a { crate::m!{} }
-use-macro-self | 2024 | E0433 | names.resolution.expansion.unresolved-invocations | macro_rules! m { () => {} } self::m!{}
-extern-crate-self | 2024 | error | items.extern-crate.self | extern crate self;
-extern-crate-self-as | 2024 | E0255 | items.use.restrictions.duplicate-name | extern crate self as me; use me::f; pub fn f() {}
-extern-crate-missing | 2024 | E0463 | items.extern-crate.lookup | extern crate nothing;
+use-macro-self | 2024 | E0433 | ?names.resolution.expansion.unresolved-invocations | macro_rules! m { () => {} } self::m!{}
+extern-crate-self | 2024 | error | ?items.extern-crate.self | extern crate self;
+extern-crate-self-as | 2024 | E0255 | ?items.use.restrictions.duplicate-name | extern crate self as me; use me::f; pub fn f() {}
+extern-crate-missing | 2024 | E0463 | ?items.extern-crate.lookup | extern crate nothing;
 extern-crate-as | 2024 | ok | ok | extern crate core as c; use c::fmt;
-extern-crate-inside | 2024 | E0432 | names.resolution.expansion.imports.intro | mod a { extern crate core as c; } use c::fmt;
+extern-crate-inside | 2024 | E0432 | ?names.resolution.expansion.imports.intro | mod a { extern crate core as c; } use c::fmt;
 extern-crate-inside-self | 2024 | ok | ok | mod a { extern crate core as c; use self::c::fmt; }
 extern-crate-underscore | 2024 | ok | ok | extern crate core as _; use core::fmt;
-extern-crate-twice | 2024 | E0259 | names.scopes.items.duplicate | extern crate core as c; extern crate alloc as c;
-extern-crate-same-twice | 2024 | E0259 | names.scopes.items.duplicate | extern crate core as c; extern crate core as c;
+extern-crate-twice | 2024 | E0259 | ?names.scopes.items.duplicate | extern crate core as c; extern crate alloc as c;
+extern-crate-same-twice | 2024 | E0259 | ?names.scopes.items.duplicate | extern crate core as c; extern crate core as c;
 extern-crate-prelude | 2024 | ok | ok | extern crate alloc; mod a { use alloc::vec; }
-extern-crate-no-prelude | 2024 | E0432 | names.resolution.expansion.imports.intro | mod a { use alloc::vec; }
-mod-unsafe | 2024 | error | items.mod.unsafe | unsafe mod a {}
+extern-crate-no-prelude | 2024 | E0432 | ?names.resolution.expansion.imports.intro | mod a { use alloc::vec; }
+mod-unsafe | 2024 | error | ?items.mod.unsafe | unsafe mod a {}
 vis-in-self | 2024 | ok | ok | mod a { pub(in self) fn f() {} }
 vis-in-super | 2024 | ok | ok | mod a { mod b { pub(in super) fn f() {} } use b::f; }
-vis-super-used-outside | 2024 | E0603 | vis.access | mod a { pub mod b { pub(super) fn f() {} } } use a::b::f;
+vis-super-used-outside | 2024 | E0603 | ?vis.access | mod a { pub mod b { pub(super) fn f() {} } } use a::b::f;
 vis-in-crate | 2024 | ok | ok | mod a { pub mod b { pub(in crate::a) fn f() {} } use b::f; }
-vis-in-crate-outside | 2024 | E0603 | vis.access | mod a { pub mod b { pub(in crate::a) fn f() {} } } use a::b::f;
-vis-in-other | 2024 | E0742 | vis.scoped.in | mod c {} mod a { pub(in crate::c) fn f() {} }
-vis-in-name-2018 | 2018 | error | vis.scoped.edition2018 | mod a { pub(in a) fn f() {} }
+vis-in-crate-outside | 2024 | E0603 | ?vis.access | mod a { pub mod b { pub(in crate::a) fn f() {} } } use a::b::f;
+vis-in-other | 2024 | E0742 | ?vis.scoped.in | mod c {} mod a { pub(in crate::c) fn f() {} }
+vis-in-name-2018 | 2018 | error | ?vis.scoped.edition2018 | mod a { pub(in a) fn f() {} }
 vis-in-name-2015 | 2015 | ok | ok | mod a { pub(in a) fn f() {} }
-vis-in-missing | 2024 | E0433 | vis.scoped.in | pub(in crate::x) fn f() {}
-vis-in-struct | 2024 | E0433 | vis.scoped.in | struct S; pub(in crate::S) fn f() {}
-vis-in-through-use | 2024 | E0433 | vis.scoped.in | mod a { pub mod b { pub(in crate::c) fn f() {} } } use a::b as c;
-vis-super-at-root | 2024 | E0433 | paths.qualifiers.super.intro | pub(super) fn f() {}
+vis-in-missing | 2024 | E0433 | ?vis.scoped.in | pub(in crate::x) fn f() {}
+vis-in-struct | 2024 | E0433 | ?vis.scoped.in | struct S; pub(in crate::S) fn f() {}
+vis-in-through-use | 2024 | E0433 | ?vis.scoped.in | mod a { pub mod b { pub(in crate::c) fn f() {} } } use a::b as c;
+vis-super-at-root | 2024 | E0433 | ?paths.qualifiers.super.intro | pub(super) fn f() {}
 vis-crate | 2024 | ok | ok | pub(crate) fn f() {} mod a { use crate::f; }
-vis-pub-use-private | 2024 | E0364 | vis.reexports.private-item | mod a { fn f() {} pub mod b { pub use super::f; } }
-vis-pub-use-crate | 2024 | E0364 | vis.reexports.private-item | mod a { pub(crate) fn f() {} } pub use a::f;
-vis-pub-use-restricted-module | 2024 | E0255 | vis.reexports.private-item | mod a { pub fn f() {} } pub use a;
-vis-pub-crate-use-private | 2024 | E0364 | vis.reexports.private-item | mod a { fn f() {} pub mod b { pub(crate) use super::f; } }
+vis-pub-use-private | 2024 | E0364 | ?vis.reexports.private-item | mod a { fn f() {} pub mod b { pub use super::f; } }
+vis-pub-use-crate | 2024 | E0364 | ?vis.reexports.private-item | mod a { pub(crate) fn f() {} } pub use a::f;
+vis-pub-use-restricted-module | 2024 | E0255 | ?vis.reexports.private-item | mod a { pub fn f() {} } pub use a;
+vis-pub-crate-use-private | 2024 | E0364 | ?vis.reexports.private-item | mod a { fn f() {} pub mod b { pub(crate) use super::f; } }
 vis-pub-use-ok | 2024 | ok | ok | mod a { pub mod b { pub fn f() {} } } pub use a::b::f;
 vis-tuple-ctor | 2024 | ok | ok | mod a { pub struct S(u8); } use a::S; fn S() {}
-vis-tuple-ctor-visible | 2024 | E0255 | items.use.restrictions.duplicate-name | mod a { pub struct S(pub u8); } use a::S; fn S() {}
+vis-tuple-ctor-visible | 2024 | E0255 | ?items.use.restrictions.duplicate-name | mod a { pub struct S(pub u8); } use a::S; fn S() {}
 vis-nested-descendant | 2024 | ok | ok | fn f() {} mod a { mod b { use crate::f; } }
-no-implicit-prelude | 2024 | E0432 | names.resolution.expansion.imports.intro | #![no_implicit_prelude] use std::fmt;
+no-implicit-prelude | 2024 | E0432 | ?names.resolution.expansion.imports.intro | #![no_implicit_prelude] use std::fmt;
 no-implicit-prelude-colon | 2024 | ok | ok | #![no_implicit_prelude] use ::std::fmt;
-no-implicit-prelude-macro | 2024 | error | names.resolution.expansion.unresolved-invocations | #![no_implicit_prelude] thread_local!{}
-no-std | 2024 | E0432 | names.resolution.expansion.imports.intro | #![no_std] use std::fmt;
+no-implicit-prelude-macro | 2024 | error | ?names.resolution.expansion.unresolved-invocations | #![no_implicit_prelude] thread_local!{}
+no-std | 2024 | E0432 | ?names.resolution.expansion.imports.intro | #![no_std] use std::fmt;
 no-std-core | 2024 | ok | ok | #![no_std] use core::fmt;
 no-std-extern | 2024 | ok | ok | #![no_std] extern crate std; use std::fmt;
 dup-use-macro-type | 2024 | ok | ok | mod a { pub struct X; } macro_rules! X { () => {} } use a::X; X!{}
 glob-outer-in-block | 2024 | E0659 | names.resolution.expansion.imports.ambiguity.glob-vs-outer | pub mod ambig { pub struct N; } mod glob { pub mod ambig { pub struct N; } } const _: () = { use glob::*; use ambig::N; };
-glob-outer-extern | 2024 | E0659 | names.resolution.expansion.imports.ambiguity.glob-vs-outer | mod glob { pub mod std { pub struct N; } } use glob::*; use std::N;
+glob-outer-extern | 2024 | E0659 | ?names.resolution.expansion.imports.ambiguity.glob-vs-outer | mod glob { pub mod std { pub struct N; } } use glob::*; use std::N;
 glob-outer-extern-block | 2024 | E0659 | names.resolution.expansion.imports.ambiguity.glob-vs-outer | mod glob { pub mod std { pub struct N; } } const _: () = { use glob::*; use std::N; };
-glob-outer-primitive | 2024 | error | names.resolution.expansion.imports.ambiguity.glob-vs-outer | mod glob { pub mod u8 { pub struct N; } } use glob::*; use u8::N;
-glob-outer-prelude | 2024 | E0659 | names.resolution.expansion.imports.ambiguity.glob-vs-outer | mod glob { pub mod Option { pub struct N; } } use glob::*; use Option::N;
+glob-outer-primitive | 2024 | error | ?names.resolution.expansion.imports.ambiguity.glob-vs-outer | mod glob { pub mod u8 { pub struct N; } } use glob::*; use u8::N;
+glob-outer-prelude | 2024 | E0659 | ?names.resolution.expansion.imports.ambiguity.glob-vs-outer | mod glob { pub mod Option { pub struct N; } } use glob::*; use Option::N;
 glob-outer-prelude-macro-block | 2024 | E0659 | names.resolution.expansion.imports.ambiguity.glob-vs-outer | mod g { #[macro_export] macro_rules! vec { () => {} } pub use vec; } const _: () = { use g::*; vec!{}; };
 glob-outer-module-macro | 2024 | E0659 | names.resolution.expansion.imports.ambiguity.glob-vs-outer | mod g { macro_rules! a { () => {} } pub(crate) use a; } mod h { macro_rules! a { () => {} } pub(crate) use a; } use h::a; const _: () = { use g::*; a!{}; };
 reexport-crate-of-private-ok | 2024 | ok | ok | mod a { fn f() {} mod b { use super::f; pub(crate) fn g() {} } }
-reexport-pub-super | 2024 | E0364 | vis.reexports.private-item | mod a { pub mod b { pub(super) fn f() {} } pub use b::f; }
-reexport-pub-super-crate | 2024 | E0364 | vis.reexports.private-item | mod a { pub mod b { pub(super) fn f() {} } pub(crate) use b::f; }
+reexport-pub-super | 2024 | E0364 | ?vis.reexports.private-item | mod a { pub mod b { pub(super) fn f() {} } pub use b::f; }
+reexport-pub-super-crate | 2024 | E0364 | ?vis.reexports.private-item | mod a { pub mod b { pub(super) fn f() {} } pub(crate) use b::f; }
 reexport-pub-super-self | 2024 | ok | ok | mod a { pub mod b { pub(super) fn f() {} } use b::f; }
 reexport-partial | 2024 | ok | ok | mod a { pub mod b { pub(super) fn f() {} pub struct f { x: u8 } } pub use b::f; }
 reexport-glob | 2024 | ok | ok | mod a { pub mod b { pub(super) fn f() {} } pub use b::*; fn g() { f(); } }
-reexport-glob-outside | 2024 | E0603 | vis.access | mod a { pub mod b { pub(super) fn f() {} } pub use b::*; } use a::f;
-reexport-module-private | 2024 | E0255 | vis.reexports.private-item | mod a { mod b { pub fn f() {} } pub use self::b; }
+reexport-glob-outside | 2024 | E0603 | ?vis.access | mod a { pub mod b { pub(super) fn f() {} } pub use b::*; } use a::f;
+reexport-module-private | 2024 | E0255 | ?vis.reexports.private-item | mod a { mod b { pub fn f() {} } pub use self::b; }
 reexport-module-private-fn | 2024 | ok | ok | mod a { mod b { pub fn f() {} } pub use self::b::f; } use a::f;
 reexport-extern-crate | 2024 | lint | ok | extern crate core as c; pub mod a { pub use c; }
-reexport-variant-private | 2024 | E0364 | vis.reexports.private-item | enum E { V } pub use E::V;
-reexport-macro-crate | 2024 | E0364 | vis.reexports.private-item | macro_rules! m { () => {} } pub(crate) use m; pub mod a { pub use crate::m; }
-trait-dup | 2024 | E0428 | names.scopes.associated-items.duplicate | trait T { fn f(); fn f(); }
+reexport-variant-private | 2024 | E0364 | ?vis.reexports.private-item | enum E { V } pub use E::V;
+reexport-macro-crate | 2024 | E0364 | ?vis.reexports.private-item | macro_rules! m { () => {} } pub(crate) use m; pub mod a { pub use crate::m; }
+trait-dup | 2024 | E0428 | ?names.scopes.associated-items.duplicate | trait T { fn f(); fn f(); }
 trait-dup-space | 2024 | ok | ok | trait T { fn f(); type f; }
-trait-dup-const | 2024 | E0428 | names.scopes.associated-items.duplicate | trait T { const f: u8; fn f(); }
-impl-dup | 2024 | E0592 | names.scopes.associated-items.duplicate | struct S; impl S { fn f() {} fn f() {} }
+trait-dup-const | 2024 | E0428 | ?names.scopes.associated-items.duplicate | trait T { const f: u8; fn f(); }
+impl-dup | 2024 | E0592 | ?names.scopes.associated-items.duplicate | struct S; impl S { fn f() {} fn f() {} }
 impl-dup-two | 2024 | E0592 | names.scopes.associated-items.duplicate | struct S; impl S { fn f() {} } impl S { fn f() {} }
-variant-dup | 2024 | E0428 | names.scopes.items.duplicate | enum E { A, A }
-variant-dup-kinds | 2024 | E0428 | names.scopes.items.duplicate | enum E { A, A { x: u8 } }
-field-dup | 2024 | E0124 | types-and-traits.fls_r885av95eivp | struct S { a: u8, a: u8 }
-foreign-dup | 2024 | E0428 | names.scopes.items.duplicate | unsafe extern "C" { fn f(); } fn f() {}
-generic-dup | 2024 | E0403 | items.generics.duplicate-params | struct S<T, T>(T);
-generic-static | 2024 | E0262 | items.generics.invalid-lifetimes | fn f<'static>(s: &'static str) -> &'static str { s }
-generic-underscore | 2024 | E0637 | items.generics.invalid-lifetimes | struct S<'_>(&'_ u8);
-generic-lifetime-dup | 2024 | E0403 | items.generics.duplicate-params | struct S<'a, 'a>(&'a u8);
-generic-order | 2024 | error | items.generics.decl-order | struct S<T, 'a>(&'a T);
+variant-dup | 2024 | E0428 | ?names.scopes.items.duplicate | enum E { A, A }
+variant-dup-kinds | 2024 | E0428 | ?names.scopes.items.duplicate | enum E { A, A { x: u8 } }
+field-dup | 2024 | E0124 | ?types-and-traits.fls_r885av95eivp | struct S { a: u8, a: u8 }
+foreign-dup | 2024 | E0428 | ?names.scopes.items.duplicate | unsafe extern "C" { fn f(); } fn f() {}
+generic-dup | 2024 | E0403 | ?items.generics.duplicate-params | struct S<T, T>(T);
+generic-static | 2024 | E0262 | ?items.generics.invalid-lifetimes | fn f<'static>(s: &'static str) -> &'static str { s }
+generic-underscore | 2024 | E0637 | ?items.generics.invalid-lifetimes | struct S<'_>(&'_ u8);
+generic-lifetime-dup | 2024 | E0403 | ?items.generics.duplicate-params | struct S<'a, 'a>(&'a u8);
+generic-order | 2024 | error | ?items.generics.decl-order | struct S<T, 'a>(&'a T);
 generic-order-const | 2024 | ok | ok | struct S<const N: usize, T>([T; N]);
-gen-static-for | 2024 | E0262 | items.generics.invalid-lifetimes | fn f<T>() where for<'static> T: Fn(&'static u8) {}
-gen-static-fn-type | 2024 | E0262 | items.generics.invalid-lifetimes | type F = for<'static> fn(&'static u8);
-gen-underscore-for | 2024 | E0637 | items.generics.invalid-lifetimes | type F = for<'_> fn(&'_ u8);
-gen-dup-for | 2024 | E0403 | items.generics.duplicate-params | type F = for<'a, 'a> fn(&'a u8);
-gen-const-type-same | 2024 | E0403 | items.generics.duplicate-params | struct S<T, const T: usize>([T; 1]);
+gen-static-for | 2024 | E0262 | ?items.generics.invalid-lifetimes | fn f<T>() where for<'static> T: Fn(&'static u8) {}
+gen-static-fn-type | 2024 | E0262 | ?items.generics.invalid-lifetimes | type F = for<'static> fn(&'static u8);
+gen-underscore-for | 2024 | E0637 | ?items.generics.invalid-lifetimes | type F = for<'_> fn(&'_ u8);
+gen-dup-for | 2024 | E0403 | ?items.generics.duplicate-params | type F = for<'a, 'a> fn(&'a u8);
+gen-const-type-same | 2024 | E0403 | ?items.generics.duplicate-params | struct S<T, const T: usize>([T; 1]);
 mod-path-inline | 2024 | ok | ok | #[path = "nowhere"] mod a { pub fn f() {} } use a::f;
-use-attr-bang | 2024 | error | names.resolution.expansion.unresolved-invocations | use inline as i; i!{}
-use-attr-cfg | 2024 | error | cfg.macro | use cfg as c; c!{}
-use-derive-bang | 2024 | error | names.resolution.expansion.unresolved-invocations | Clone!{}
+use-attr-bang | 2024 | error | ?names.resolution.expansion.unresolved-invocations | use inline as i; i!{}
+use-attr-cfg | 2024 | error | ?cfg.macro | use cfg as c; c!{}
+use-derive-bang | 2024 | error | ?names.resolution.expansion.unresolved-invocations | Clone!{}
 extern-prelude-private | 2024 | ok | ok | extern crate core as c; pub mod a { use c as d; }
 extern-prelude-pub | 2024 | ok | ok | pub extern crate core as c; pub mod a { pub use c; }
 extern-prelude-crate | 2024 | ok | ok | extern crate core as c; pub mod a { pub(crate) use c; }
@@ -202,40 +202,40 @@ extern-prelude-std | 2024 | ok | ok | pub mod a { pub use std; }
 extern-prelude-std-name | 2024 | ok | ok | pub use std as s;
 std-2015-root | 2015 | lint | ok | mod a { pub use std; }
 std-2015-crate | 2015 | ok | ok | mod a { use crate::std::fmt; }
-std-2018-crate | 2018 | E0432 | names.resolution.expansion.imports.intro | mod a { use crate::std::fmt; }
+std-2018-crate | 2018 | E0432 | ?names.resolution.expansion.imports.intro | mod a { use crate::std::fmt; }
 std-2015-nostd | 2015 | ok | ok | #![no_std] mod a { use core::fmt; }
-std-2015-nostd-std | 2015 | E0432 | names.resolution.expansion.imports.intro | #![no_std] mod a { use std::fmt; }
-std-2015-clash | 2015 | E0260 | names.scopes.items.duplicate | mod std {}
+std-2015-nostd-std | 2015 | E0432 | ?names.resolution.expansion.imports.intro | #![no_std] mod a { use std::fmt; }
+std-2015-clash | 2015 | E0260 | ?names.scopes.items.duplicate | mod std {}
 std-2018-clash | 2018 | ok | ok | mod std {}
-trait-item-use-std | 2024 | E0658 | items.use.path.disallowed | use Default::default;
+trait-item-use-std | 2024 | E0658 | ?items.use.path.disallowed | use Default::default;
 impl-dup-spaces | 2024 | ok | ok | struct S; trait T { type f; fn f(); } impl T for S { type f = u8; fn f() {} }
-impl-dup-const-fn | 2024 | E0592 | names.scopes.associated-items.duplicate | struct S; impl S { const f: u8 = 1; fn f() {} }
-impl-dup-trait | 2024 | E0201 | names.scopes.associated-items.duplicate | struct S; trait T { fn f(); } impl T for S { fn f() {} fn f() {} }
-frag-struct-ty | 2024 | error | items.syntax | macro_rules! m { ($t:ty) => { struct $t; } } m!{S}
-frag-struct-path | 2024 | error | items.syntax | macro_rules! m { ($t:path) => { struct $t; } } m!{S}
+impl-dup-const-fn | 2024 | E0592 | ?names.scopes.associated-items.duplicate | struct S; impl S { const f: u8 = 1; fn f() {} }
+impl-dup-trait | 2024 | E0201 | ?names.scopes.associated-items.duplicate | struct S; trait T { fn f(); } impl T for S { fn f() {} fn f() {} }
+frag-struct-ty | 2024 | error | ?items.syntax | macro_rules! m { ($t:ty) => { struct $t; } } m!{S}
+frag-struct-path | 2024 | error | ?items.syntax | macro_rules! m { ($t:path) => { struct $t; } } m!{S}
 frag-struct-ident | 2024 | ok | ok | macro_rules! m { ($t:ident) => { struct $t; } } m!{S}
 frag-mod-tt | 2024 | ok | ok | macro_rules! m { ($t:tt) => { struct $t; } } m!{S}
 frag-precedence | 2024 | ok | ok | macro_rules! m { ($a:expr) => { const _: [u8; 9] = [0; $a * 3]; } } m!{1 + 2}
 frag-more | 2024 | ok | ok | macro_rules! n { ($e:expr;) => {} } macro_rules! m { ($a:expr) => { n!{$a + 1;} } } m!{1}
 no-implicit-builtin | 2024 | ok | ok | #![no_implicit_prelude] const _: () = ::core::assert!(true);
-no-implicit-module | 2024 | error | names.resolution.expansion.unresolved-invocations | #[no_implicit_prelude] mod a { thread_local!{} }
-no-implicit-module-inner | 2024 | error | names.resolution.expansion.unresolved-invocations | #[no_implicit_prelude] mod a { mod b { thread_local!{} } }
+no-implicit-module | 2024 | error | ?names.resolution.expansion.unresolved-invocations | #[no_implicit_prelude] mod a { thread_local!{} }
+no-implicit-module-inner | 2024 | error | ?names.resolution.expansion.unresolved-invocations | #[no_implicit_prelude] mod a { mod b { thread_local!{} } }
 no-implicit-cfg-select | 2024 | ok | ok | #![no_implicit_prelude] cfg_select! { _ => { } }
-recursion-four | 2024 | error | attributes.limits.recursion_limit.intro | #![recursion_limit = "4"] macro_rules! a { () => { a!{1} }; (1) => { a!{2} }; (2) => { a!{3} }; (3) => { a!{4} }; (4) => { }; } a!{}
+recursion-four | 2024 | error | ?attributes.limits.recursion_limit.intro | #![recursion_limit = "4"] macro_rules! a { () => { a!{1} }; (1) => { a!{2} }; (2) => { a!{3} }; (3) => { a!{4} }; (4) => { }; } a!{}
 recursion-five | 2024 | ok | ok | #![recursion_limit = "5"] macro_rules! a { () => { a!{1} }; (1) => { a!{2} }; (2) => { a!{3} }; (3) => { a!{4} }; (4) => { }; } a!{}
-recursion-list | 2024 | E0539 | attributes.limits.recursion_limit.syntax | #![recursion_limit(4)]
-recursion-word | 2024 | error | attributes.limits.recursion_limit.syntax | #![recursion_limit = "x"]
+recursion-list | 2024 | E0539 | ?attributes.limits.recursion_limit.syntax | #![recursion_limit(4)]
+recursion-word | 2024 | error | ?attributes.limits.recursion_limit.syntax | #![recursion_limit = "x"]
 mod-tuple | 2024 | ok | ok | mod a { pub mod b { pub struct S; } } mod c { use super::a::{b::{self, S}, b as d}; }
 paths-super-chain | 2024 | ok | ok | mod a { pub fn f() {} pub mod b { pub mod c { use super::super::f; use self::super::super::f as g; } } }
-paths-super-after | 2024 | E0433 | paths.qualifiers.super.allowed-positions | mod a { pub fn f() {} pub mod b { pub mod c { use crate::a::b::super::f; } } }
+paths-super-after | 2024 | E0433 | ?paths.qualifiers.super.allowed-positions | mod a { pub fn f() {} pub mod b { pub mod c { use crate::a::b::super::f; } } }
 paths-vis-self-trailing | 2024 | ok | ok | mod m { pub(in crate::m::self) fn g() {} }
 no-implicit-2015-user | 2015 | ok | ok | #![no_implicit_prelude] #[macro_use] extern crate std as s; thread_local!{}
 no-implicit-2015-user-module | 2015 | ok | ok | #[macro_use] extern crate std as s; #[no_implicit_prelude] mod a { thread_local!{} }
-no-implicit-2018-user-module | 2018 | error | names.resolution.expansion.unresolved-invocations | #[macro_use] extern crate std as s; #[no_implicit_prelude] mod a { thread_local!{} }
-no-implicit-2018-module | 2018 | error | names.resolution.expansion.unresolved-invocations | #[no_implicit_prelude] mod a { thread_local!{} }
+no-implicit-2018-user-module | 2018 | error | ?names.resolution.expansion.unresolved-invocations | #[macro_use] extern crate std as s; #[no_implicit_prelude] mod a { thread_local!{} }
+no-implicit-2018-module | 2018 | error | ?names.resolution.expansion.unresolved-invocations | #[no_implicit_prelude] mod a { thread_local!{} }
 no-implicit-derive | 2021 | ok | ok | #![no_implicit_prelude] #[derive(Clone)] struct S;
 no-implicit-inline | 2021 | ok | ok | #![no_implicit_prelude] #[inline] fn f() {}
 no-implicit-test | 2021 | ok | ok | #![no_implicit_prelude] #[test] fn f() {}
 no-implicit-tool | 2021 | ok | ok | #![no_implicit_prelude] #[rustfmt::skip] fn f() {}
 no-implicit-bool | 2021 | ok | ok | #![no_implicit_prelude] fn f() -> bool { true }
-no-implicit-extern | 2021 | E0432 | names.resolution.expansion.imports.intro | #![no_implicit_prelude] use std::fmt;
+no-implicit-extern | 2021 | E0432 | ?names.resolution.expansion.imports.intro | #![no_implicit_prelude] use std::fmt;

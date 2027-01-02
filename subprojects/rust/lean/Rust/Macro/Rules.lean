@@ -22,7 +22,8 @@ def Fragment.all : List (String × Fragment) :=
 
 /-- What a specifier means in the edition of the definition: "Starting with the 2021 edition, `pat` fragment-specifiers match top-level or-patterns", before "they match exactly the same
 fragments as `pat_param`" (macro.decl.meta.edition2021), and "before the 2024 edition, `expr` fragment specifiers do not match UnderscoreExpression or ConstBlockExpression at the top level"
-(macro.decl.meta.edition2024). "The relevant edition is the one in effect for the `macro_rules!` definition." -/
+(macro.decl.meta.edition2024). "The relevant edition is the one in effect for the `macro_rules!` definition." So "before the 2021 edition, `pat` may also be followed by `|`"
+(macro.decl.follow-set.edition2021), for it is a `pat_param` there. -/
 def Fragment.inEdition (edition : Edition) : Fragment → Fragment
   | .pat => if edition.isFrom .e2021 then .pat else .patParam
   | .expr => if edition.isFrom .e2024 then .expr else .expr2021
@@ -57,6 +58,8 @@ inductive Matcher where
 /-- A part of a transcriber. -/
 inductive Transcriber where
   | word (own : Word)
+  /-- A `$` that begins neither a metavariable nor a repetition, and isn't the last token of its tree. -/
+  | dollar (own : Word)
   | use (name : Ident) (dollar : Word)
   /-- `${ignore($x)}`: a metavariable that decides how often a repetition comes, and gives nothing. Only the library's own source has this and the next ones, by the
   features `macro_metavar_expr` and `macro_metavar_expr_concat`. -/
@@ -70,6 +73,7 @@ inductive Transcriber where
   | often (parts : List Transcriber) (separator : Option Word) (how : Often)
   deriving Inhabited
 
+/-- "Each rule has two parts: a matcher, describing the syntax that it matches, and a transcriber, describing the syntax that will replace a successfully matched invocation." (macro.decl.intro) -/
 structure Rule where
   matcher : List Matcher
   transcriber : List Transcriber
@@ -97,6 +101,7 @@ def bindOf? (edition : Edition) (parts : List Node) : Option Matcher :=
     return .bind name (fragment.inEdition edition)
   | _ => none
 
+/-- "The separator token can be any token other than a delimiter or one of the repetition operators" (macro.decl.repetition.separator), which is what `MacroRepSep` says. -/
 def separatorOf? (parts : List Node) : Option Word :=
   parts.findSome? fun part => match part with
     | .node .MacroRepSep [.leaf word] => some word
@@ -108,7 +113,9 @@ def oftenOf? (parts : List Node) : Option Often :=
     | _ => none
 
 mutual
-/-- The parts of a `MacroMatcher` with its brackets, or of a `MacroMatch`. -/
+/-- The parts of a `MacroMatcher` with its brackets, or of a `MacroMatch`. "In both the matcher and transcriber, repetitions are indicated by placing the tokens to be repeated inside `$(`…`)`, followed by a
+repetition operator, optionally with a separator token between." (macro.decl.repetition.intro) "Nested repetitions are permitted." (macro.decl.repetition.separator) "In both the matcher and the transcriber,
+the `$` token is used to invoke special behaviours from the macro engine" (macro.decl.transcription.syntax/1): of these two. -/
 def matchersOf (edition : Edition) : Node → List Matcher
   | .leaf word => [.word word]
   | .node .MacroMatch parts =>
@@ -156,66 +163,89 @@ def specialOf? (inside : List Word) : Option Transcriber :=
   | _ => none
 
 /-- The parts of a transcriber. "In both the matcher and the transcriber, the `$` token is used to invoke special behaviours from the macro engine. Tokens that aren't part of such an
-invocation are matched and transcribed literally" (macro.decl.transcription.syntax). A `$` with a name that the matcher doesn't bind belongs to a macro that is defined by this one. -/
-def transcribersOf (bound : List String) : (most : Nat) → List Word → List Transcriber
+invocation are matched and transcribed literally", but for `$` itself (macro.decl.transcription.syntax). "Unresolved metavariable indications are kept as tokens in the output verbatim"
+(macros.fls_jgitbqmyixem): a `$` with a name that the matcher doesn't bind belongs to a macro that is defined by this one. `isLibrary` says whether `${…}` is there, by a feature that isn't stable. Repetitions are
+written as in a matcher: "in both the matcher and transcriber, repetitions are indicated by placing the tokens to be repeated inside `$(`…`)`" (macro.decl.repetition.intro), and "nested repetitions are
+permitted" (macro.decl.repetition.separator). -/
+def transcribersOf (isLibrary : Bool) (bound : List String) : (most : Nat) → List Word → List Transcriber
   | 0, _ | _, [] => []
   | most + 1, word :: rest =>
-    if word.hasText "$" then
+    if word.hasText "$" && (rest.head?).all isClosing then .word word :: transcribersOf isLibrary bound most rest
+    else if word.hasText "$" then
       match rest with
       | next :: rest' =>
         if next.hasText "(" then
           let length := treeLength 0 rest
           let inside := (rest.take (length - 1)).drop 1
           let behind := rest.drop length
-          let parts := transcribersOf bound most inside
+          let parts := transcribersOf isLibrary bound most inside
           match behind with
           | first :: second :: others =>
             match Often.ofText first.text, Often.ofText second.text with
-            | some how, _ => .often parts none how :: transcribersOf bound most (second :: others)
-            | none, some how => .often parts (some first) how :: transcribersOf bound most others
-            | none, none => .word word :: transcribersOf bound most rest
+            | some how, _ => .often parts none how :: transcribersOf isLibrary bound most (second :: others)
+            | none, some how => .often parts (some first) how :: transcribersOf isLibrary bound most others
+            | none, none => .dollar word :: transcribersOf isLibrary bound most rest
           | [first] =>
             match Often.ofText first.text with
             | some how => [.often parts none how]
-            | none => .word word :: transcribersOf bound most rest
-          | [] => .word word :: transcribersOf bound most rest
-        else if next.hasText "{" then
+            | none => .dollar word :: transcribersOf isLibrary bound most rest
+          | [] => .dollar word :: transcribersOf isLibrary bound most rest
+        else if isLibrary && next.hasText "{" then
           let length := treeLength 0 rest
           match specialOf? ((rest.take (length - 1)).drop 1) with
-          | some own => own :: transcribersOf bound most (rest.drop length)
-          | none => .word word :: transcribersOf bound most rest
+          | some own => own :: transcribersOf isLibrary bound most (rest.drop length)
+          | none => .dollar word :: transcribersOf isLibrary bound most rest
         else
           match next.ident? with
           | some name =>
             if name.name == "crate" && !name.isRaw then
               /- "The keyword metavariable `$crate` can be used to refer to the current crate." (macro.decl.meta.dollar-crate) -/
               let token : Token := { is := .PUNCTUATION, body := "$crate", offset := name.offset }
-              .word (.token token crateClass name.mark) :: transcribersOf bound most rest'
-            else if bound.contains name.name then .use name word :: transcribersOf bound most rest'
-            else .word word :: .word next :: transcribersOf bound most rest'
-          | none => .word word :: transcribersOf bound most rest
-      | [] => [.word word]
-    else .word word :: transcribersOf bound most rest
+              .word (.token token crateClass name.mark) :: transcribersOf isLibrary bound most rest'
+            else if bound.contains name.name then .use name word :: transcribersOf isLibrary bound most rest'
+            else .word word :: .word next :: transcribersOf isLibrary bound most rest'
+          | none => .dollar word :: transcribersOf isLibrary bound most rest
+      | [] => [.dollar word]
+    else .word word :: transcribersOf isLibrary bound most rest
 
-/-- A rule, from its matcher and its transcriber. "The outer delimiters for the matcher will match any pair of delimiters" (macro.decl.transcription.syntax), so they are left out. -/
-def ruleOf (edition : Edition) (matcher transcriber : Node) : Rule :=
+/-- The parts of a matcher without its comments: no text says what one means there, and `rustc` matches nothing for it (`docs/spec-issues/rust-comments-in-macros.md`). All that stands for a comment has its
+place (`Rust.Syntax.undocumented`). -/
+def withoutComments (most : Nat) (parts : List Matcher) : List Matcher :=
+  match most, parts with
+  | 0, _ | _, [] => parts
+  | most + 1, part :: rest =>
+    let offsetOf : Matcher → Option Nat
+      | .word (.token own _ _) => some own.offset
+      | _ => none
+    let isSign : Matcher → Bool
+      | .word own => own.hasText "#"
+      | _ => false
+    let length := (rest.takeWhile fun own => offsetOf own == offsetOf part).length
+    if isSign part && 5 ≤ length then withoutComments most (rest.drop length)
+    else (match part with
+      | .often parts separator how => .often (withoutComments most parts) separator how
+      | own => own) :: withoutComments most rest
+
+/-- A rule, from its matcher and its transcriber. "Both the matcher and the transcriber must be surrounded by delimiters" (macro.decl.intro), as their productions have it. "The outer delimiters for the matcher will match any pair of delimiters" (macro.decl.transcription.syntax), so they are left out. -/
+def ruleOf (edition : Edition) (isLibrary : Bool) (matcher transcriber : Node) : Rule :=
   let parts := (matchersOfAll edition (partsOf matcher) |>.drop 1).dropLast
+  let parts := withoutComments (matcher.leaves.length + 1) parts
   let bound := (boundInAll 0 parts).map (·.1.name)
   let inside := insideBrackets transcriber
-  { matcher := parts, transcriber := transcribersOf bound (inside.length + 1) inside }
+  { matcher := parts, transcriber := transcribersOf isLibrary bound (inside.length + 1) inside }
 
-/-- The rules of a definition, from its `MacroRulesDef`. -/
-def rulesOf (edition : Edition) (definition : Node) : List Rule :=
+/-- The rules of a definition, from its `MacroRulesDef`: "each macro by example has a name, and one or more rules" (macro.decl.intro). -/
+def rulesOf (edition : Edition) (isLibrary : Bool) (definition : Node) : List Rule :=
   match part? .MacroRules definition with
   | some all => (partsNamed .MacroRule all).filterMap fun rule => do
-    return ruleOf edition (← part? .MacroMatcher rule) (← part? .MacroTranscriber rule)
+    return ruleOf edition isLibrary (← part? .MacroMatcher rule) (← part? .MacroTranscriber rule)
   | none => []
 
 /-- The rules of a `macro`, from its `MacroDefinition`: matchers and transcribers in turn. -/
 def rulesOfMacro (edition : Edition) (definition : Node) : List Rule :=
   let parts := (partsOf definition).filter fun part => isA .MacroMatcher part || isA .MacroTranscriber part
   let rec go : List Node → List Rule
-    | matcher :: transcriber :: rest => ruleOf edition matcher transcriber :: go rest
+    | matcher :: transcriber :: rest => ruleOf edition true matcher transcriber :: go rest
     | _ => []
   go parts
 

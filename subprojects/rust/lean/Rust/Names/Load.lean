@@ -21,8 +21,9 @@ inductive Sought where
   /-- It may still come from what isn't expanded yet. -/
   | wait
 
-/-- "When a macro is invoked by an unqualified identifier, it is first looked up in textual scoping. If this does not yield any results, then it is looked up in path-based scoping."
-(macro.decl.scope.unqualified) -/
+/-- "Macros invocations can be resolved via two kinds of scopes" (macro.invocation.name-resolution). "When a macro is invoked by an unqualified identifier (not part of a multi-part path), it is first looked up
+in textual scoping. If this does not yield any results, then it is looked up in path-based scoping. If the macro's name is qualified with a path, then it is only looked up in path-based scoping."
+(macro.decl.scope.unqualified) So "textual scope name bindings for macros shadow path-based scope bindings to macros" (macro.decl.scope.textual.shadow-path-based). -/
 def seek (module : ModId) (scope : ScopeId) (path : Path) (kind : Wanted := .bang) : M Sought := do
   settleImports
   let world ← get
@@ -75,16 +76,37 @@ def newMarks (source : MacroId) (expansion : Nat) (before : List Nat) : M (Nat �
 /-- The marks in all rules of a macro. Nearly all have the one of a file. -/
 def marksOfRules (rules : List Macro.Rule) : List Nat := rules.foldl (fun seen rule => marksIn rule.transcriber seen) []
 
-mutual
-/-- The words of an item that a macro has matched, in its place: it can stand behind attributes, and in a trait or an implementation, and it reads as the same item there. -/
-def unwrapped : Node → List Word
-  | .leaf (.fragment .Item tree) => unwrapped tree
-  | .leaf word => [word]
-  | .node _ parts => unwrappedAll parts
+/-- Where one is among words: how many brackets are open of an invocation or of the definition of a macro, and how much of what stands in front of these has come: `name`, `name !` and `name ! name`. -/
+structure Among where
+  opened : Nat := 0
+  come : Nat := 0
 
-def unwrappedAll : List Node → List Word
-  | [] => []
-  | part :: parts => unwrapped part ++ unwrappedAll parts
+def Among.behind (at' : Among) (grammar : Ready.Grammar) (word : Word) : Among :=
+  let isOpening := Macro.isOpening word
+  if 0 < at'.opened then { at' with opened := if isOpening then at'.opened + 1 else if Macro.isClosing word then at'.opened - 1 else at'.opened }
+  else if isOpening && 2 ≤ at'.come then { opened := 1 }
+  else if word.hasText "!" then { come := if at'.come == 1 then 2 else 0 }
+  else if grammar.isOne .IDENTIFIER word then { come := if at'.come == 2 then 3 else 1 }
+  else {}
+
+section
+variable (grammar : Ready.Grammar)
+
+mutual
+/-- The words of an item that a macro has matched, in its place: it can stand behind attributes, and in a trait or an implementation, and it reads as the same item there. What an invocation has between its
+brackets is for the next macro, "an opaque AST of the fragment type" (macro.decl.transcription.fragment), and stays so. -/
+def unwrapped (at' : Among) : Node → List Word × Among
+  | .leaf (.fragment .Item tree) => if 0 < at'.opened then ([.fragment .Item tree], at') else unwrapped at' tree
+  | .leaf word => ([word], at'.behind grammar word)
+  | .node _ parts => unwrappedAll at' parts
+
+def unwrappedAll (at' : Among) : List Node → List Word × Among
+  | [] => ([], at')
+  | part :: parts =>
+    let (own, at') := unwrapped at' part
+    let (rest, at') := unwrappedAll at' parts
+    (own ++ rest, at')
+end
 end
 
 /-- The production of what stands where a macro is invoked. -/
@@ -94,14 +116,12 @@ def Place'.production : Place' → Name
   | .foreign _ => .ExternalItem
 
 /-- Words with the items that a macro has matched taken apart. -/
-def withItems (words : List Word) : Array Word := (words.flatMap fun word => match word with
-  | .fragment .Item tree => unwrapped tree
-  | own => [own]).toArray
+def withItems (grammar : Ready.Grammar) (words : List Word) : Array Word := (unwrappedAll grammar {} (words.map .leaf)).1.toArray
 
-/-- Words as the one production that stands for a place where a macro is invoked. -/
+/-- Words as the one production that stands for a place where a macro is invoked: "Items including associated items" (macro.invocation.item), "External blocks" (macro.invocation.extern). -/
 def readAt (grammar : Ready.Grammar) (place : Place') (words : List Word) (offset : Nat) : M (List Node) := do
   let n := place.production
-  let words := (withItems words).toList
+  let words := (withItems grammar words).toList
   match readMany grammar n words.toArray with
   | .ok trees => return trees
   | .error i =>
@@ -146,7 +166,7 @@ def armsOf (grammar : Ready.Grammar) (options : List Option') (offset : Nat) : (
     return (holds, payload) :: others
 where
   test (predicate : List Word) : Checked Bool :=
-    match read grammar .ConfigurationPredicate predicate.toArray with
+    match read grammar .ConfigurationPredicate (predicate.flatMap (metaWords true)).toArray with
     | .ok tree => match predicateOf tree with
       | [own] => .ok (own.holds options)
       | _ => .refuse "cfg.cfg_select.syntax" ⟨0, offset⟩
@@ -166,7 +186,8 @@ def World.isTrait (world : World) : Place' → Bool
   | .associated owner => ((world.items[owner]!).kind matches .trait _)
   | _ => false
 
-/-- Expand an invocation whose macro was found, and collect what comes out. -/
+/-- Expand an invocation whose macro was found, and collect what comes out: "a macro invocation expands a macro at compile time and replaces the invocation with the result of the macro"
+(macro.invocation.intro). -/
 def expandOne (own : Pending) (id : MacroId) : M Unit := do
   let expansion ← newExpansion own.expansion
   let world ← get
@@ -174,7 +195,7 @@ def expandOne (own : Pending) (id : MacroId) : M Unit := do
   let collected (place : Place') (trees : List Node) : M Unit := do
     modify fun world => { world with inside := expansion }
     let scope ← collectAll deep own.module place own.scope trees
-    modify fun world => { world with inside := 0, slots := world.slots.set! own.slot (some scope) }
+    modify fun world => { world with inside := 0, slots := world.slots.set! own.slot (some scope), hasNews := true }
   let definition := world.macros[id]!
   let here := world.crates[(world.modules[own.module]!).crate]!
   let source := world.crates[definition.crate]!
@@ -187,7 +208,7 @@ def expandOne (own : Pending) (id : MacroId) : M Unit := do
     if !(own.place matches .items) then refuse "core::include" own.offset
     let some path := own.words.head?.bind stringOf? | ofChecked (.unsupported "core::include: a path that a macro writes" ⟨0, own.offset⟩)
     let (from', _) := (← get).placeOf own.offset
-    let tree ← readSource here (besideFile from' path) "core::include" own.offset
+    let tree ← readSource here (besideFile from' path) "core::include" own.offset (syntaxRule := "core::include")
     /- No text says that an inner attribute can't stand there (`docs/open-points.md`). -/
     if let some inner := (partsOf tree).find? (isA .InnerAttribute) then refuse "core::include" (offsetOf inner)
     collected own.place ((partsOf tree).filter (isA .Item))
@@ -205,7 +226,7 @@ def expandOne (own : Pending) (id : MacroId) : M Unit := do
       let children := type.children.toList.map fun child => world.items[child]!
       ofChecked (derived name false mark type children (fieldsOf grammar here.options))
     | .builtin name, _ =>
-      if name == "cfg_select" then ofChecked (select grammar here.options own.offset (fun words => (readMany grammar own.place.production (withItems words)).toOption.any fun trees =>
+      if name == "cfg_select" then ofChecked (select grammar here.options own.offset (fun words => (readMany grammar own.place.production (withItems grammar words)).toOption.any fun trees =>
         (wrongAsReadIn? (world.editionOf · own.module) isInTrait trees).isNone) own.words)
       else if name == "global_asm" then
         discard (newItem { kind := .globalAsm, name := { name := "", offset := own.offset }, parent := own.module, tree := .node .Item (own.words.map .leaf), vis := .everyone, scope := own.scope })
@@ -234,31 +255,28 @@ def goOnWith (own : Pending) (name : String) : M Unit := do
   let attributes := attributes.mapIdx fun i one => if i == number then { one with path := [{ name, offset := one.offset }], isGlobal := false, isFound := true } else one
   modify fun world => { world with inside := own.expansion }
   let scope ← collectWith (collectAll deep) own.module place own.scope tree attributes
-  modify fun world => { world with inside := 0, slots := world.slots.set! own.slot (some scope) }
+  modify fun world => { world with inside := 0, slots := world.slots.set! own.slot (some scope), hasNews := true }
 
-/-- Expand what can be expanded, in the order of the text, until nothing is left. What an invocation has written comes before what stands behind it, since it can define macros for that. Those whose
-macro can't be found yet are tried again once all others are done. -/
-def expandAll : (most : Nat) → (work : List Pending) → (waiting : Array Pending) → (hasMoved : Bool) → M Unit
-  | 0, work, _, _ => refuse "attributes.limits.recursion_limit.intro" ((work.head?.map (·.offset)).getD 0)
-  | most + 1, [], waiting, hasMoved =>
-    match waiting[0]? with
-    | none => return
-    | some own =>
-      if hasMoved then expandAll most waiting.toList #[] false
-      else refuse (if own.place matches .attributed .. then "attributes.kind" else "names.resolution.expansion.unresolved-invocations") own.offset
-  | most + 1, own :: work, waiting, hasMoved => do
+/-- Expand what can be expanded, in the order of the text. Macros may be invoked in "`macro_rules` transcribers" (macro.invocation.nested), too, so what comes out is expanded again. What an invocation has written comes before what stands behind it, since it can define macros for that. Those whose macro can't be found yet
+are tried again once all others are done, until none gets on: these are left. Says whether any was expanded. -/
+def expandAll : (most : Nat) → (work : List Pending) → (waiting : Array Pending) → (hasMoved hasAny : Bool) → M (Array Pending × Bool)
+  | 0, work, _, _, _ => refuse "attributes.limits.recursion_limit.intro" ((work.head?.map (·.offset)).getD 0)
+  | most + 1, [], waiting, hasMoved, hasAny => if waiting.isEmpty || !hasMoved then return (waiting, hasAny) else expandAll most waiting.toList #[] false hasAny
+  | most + 1, own :: work, waiting, hasMoved, hasAny => do
     let kind : Wanted := match own.place with
       | .derived _ => .derive
       | .attributed .. => .attribute
       | _ => .bang
     match ← seek own.module own.scope own.path kind with
-    | .wait => expandAll most work (waiting.push own) hasMoved
+    | .wait => expandAll most work (waiting.push own) hasMoved hasAny
     | .language name =>
+      isSure
       goOnWith own name
       let more := (← get).pending.toList
       modify fun world => { world with pending := #[] }
-      expandAll most (more ++ work) waiting true
+      expandAll most (more ++ work) waiting true true
     | .found id =>
+      isSure
       let world ← get
       let crate := world.crates[(world.modules[own.module]!).crate]!
       if recursionLimit crate.attributes ≤ own.depth then refuse "attributes.limits.recursion_limit.intro" own.offset
@@ -269,7 +287,24 @@ def expandAll : (most : Nat) → (work : List Pending) → (waiting : Array Pend
       else expandOne own id
       let more := (← get).pending.toList.map fun one => { one with depth := own.depth + 1 }
       modify fun world => { world with pending := #[] }
-      expandAll most (more ++ work) waiting true
+      expandAll most (more ++ work) waiting true true
+
+/-- "After expansion-time name resolution, the AST must not contain any unexpanded macro invocations." (names.resolution.expansion.unresolved-invocations) -/
+def refuseOpen (own : Pending) : M Unit :=
+  refuse (if own.place matches .attributed .. then "attributes.kind" else "names.resolution.expansion.unresolved-invocations") own.offset
+
+/-- Expand all. An invocation can wait for an import whose own name is a macro that stands in front of both of them, and the import for what the invocation writes: so once none gets on, one is expanded
+as if those in front gave nothing for its name, and it's looked at again when all is there (`World.validated`). -/
+def expandWhole : (most : Nat) → List Pending → M Unit
+  | 0, work => refuse "attributes.limits.recursion_limit.intro" ((work.head?.map (·.offset)).getD 0)
+  | most + 1, work => do
+    let (left, _) ← expandAll (2 ^ 40) work #[] false false
+    let some first := left[0]? | return
+    speculate
+    let (left, hasMoved) ← expandAll (2 ^ 40) left.toList #[] false false
+    isSure
+    if !hasMoved then refuseOpen first
+    expandWhole most left.toList
 
 /-- What the compiler gets for a crate. -/
 structure Source where
@@ -326,7 +361,7 @@ def loadCrate (source : Source) : M Nat := do
   if isThere then discard (collectAll deep root .items 0 ((partsOf tree).filter (isA .Item)))
   let pending := (← get).pending.toList
   modify fun world => { world with pending := #[] }
-  expandAll (2 ^ 40) pending #[] false
+  expandWhole (2 ^ 40) pending
   settleImports
   let world ← get
   let wrong := world.validated number firstImport firstInvocation firstImplementation

@@ -101,8 +101,7 @@ def Attribute.name? (own : Attribute) : Option String :=
 def Attribute.is (own : Attribute) (name : String) : Bool := own.name? == some name
 
 mutual
-/-- The words of a tree with those of what macros have matched as a whole: an attribute reads them again, so that `cfg($x)` takes a `meta`, a `path` or an `expr`
-(`docs/spec-issues/rust-fragments-that-are-passed-on.md`). -/
+/-- The words of a tree with those of what macros have matched as a whole. -/
 def flatten : Node → List Word
   | .leaf (.fragment _ tree) => flatten tree
   | .leaf word => [word]
@@ -112,6 +111,24 @@ def flattenAll : List Node → List Word
   | [] => []
   | part :: parts => flatten part ++ flattenAll parts
 end
+
+/-- A word in an attribute, or the words of what a macro has matched as a whole there, which an attribute reads again: of a meta item, of a path, also as a type, and of a literal. Where `isPredicate` says that
+it's in a configuration predicate, of any expression (`docs/spec-issues/rust-fragments-that-are-passed-on.md`). -/
+def metaWords (isPredicate : Bool) (word : Word) : List Word :=
+  match word with
+  | .fragment is tree =>
+    let isExpression := is == .Expression || is == .LiteralExpression
+    if [Name.Attr, .SimplePath, .TypePath].contains is || (is == .«Type» && (below? .TypePath tree).isSome) || (isExpression && (isPredicate || isLiteral tree)) then flatten tree else [word]
+  | own => [own]
+
+/-- How many words stand in front of the first comma that is in no brackets. -/
+def beforeComma : (most : Nat) → List Word → Nat
+  | 0, _ | _, [] => 0
+  | most + 1, word :: rest =>
+    if word.hasText "," then 0
+    else
+      let length := Macro.treeLength 0 (word :: rest)
+      length + beforeComma most ((word :: rest).drop length)
 
 /-- The string behind the equals sign, as in `path = "a.rs"` (MetaNameValueStr). -/
 def Attribute.text? (own : Attribute) : Option String :=
@@ -203,12 +220,12 @@ end
 section
 variable (grammar : Ready.Grammar) (options : List Option')
 
-/-- The words of an attribute again, as its own production reads it: `cfg (unix)`. -/
-def Attribute.words (own : Attribute) : List Word :=
+/-- The words of an attribute again, as its own production reads it: `cfg (unix)`. The first ones in its brackets can be a configuration predicate. -/
+def Attribute.words (own : Attribute) (predicate : Nat := 0) : List Word :=
   let token (text : String) : Word := grammar.classes.word { is := if text.length == 1 then .PUNCTUATION else .IDENTIFIER_OR_KEYWORD, body := text, offset := own.offset }
   let name := (own.path.head?.map (·.name)).getD ""
   match own.input with
-  | .list words => token name :: token "(" :: words.flatMap (fun word => flatten (.leaf word)) ++ [token ")"]
+  | .list words => token name :: token "(" :: (words.take predicate).flatMap (metaWords true) ++ (words.drop predicate).flatMap (metaWords false) ++ [token ")"]
   | _ => [token name]
 
 /-- The same without a comma behind the last thing in the list: one is taken everywhere (`docs/spec-issues/rust-inputs-of-attributes.md`). -/
@@ -224,7 +241,10 @@ def Attribute.wrongForm? (own : Attribute) (syntaxRule : String) : Option String
 /-- Whether the predicate of a `cfg` holds. -/
 def Attribute.cfg? (own : Attribute) : Checked Bool := do
   if let some rule := own.wrongForm? "cfg.attr.syntax" then .refuse rule ⟨0, own.offset⟩
-  match read grammar .CfgAttribute (own.withoutComma.words grammar).toArray with
+  let length := match own.input with
+    | .list words => words.length
+    | _ => 0
+  match read grammar .CfgAttribute (own.withoutComma.words grammar length).toArray with
   | .ok tree => match (part? .ConfigurationPredicate tree).map predicateOf with
     | some [predicate] => .ok (predicate.holds options)
     | _ => .refuse "cfg.attr.syntax" ⟨0, own.offset⟩
@@ -233,7 +253,10 @@ def Attribute.cfg? (own : Attribute) : Checked Bool := do
 /-- "When the configuration predicate is true, `cfg_attr` expands out to the attributes listed after the predicate." (cfg.cfg_attr.behavior) -/
 def Attribute.expanded (own : Attribute) : Checked (List Attribute) := do
   if let some rule := own.wrongForm? "cfg.cfg_attr.syntax" then .refuse rule ⟨0, own.offset⟩
-  match read grammar .CfgAttrAttribute (own.words grammar).toArray with
+  let length := match own.input with
+    | .list words => beforeComma words.length words
+    | _ => 0
+  match read grammar .CfgAttrAttribute (own.words grammar length).toArray with
   | .ok tree =>
     match (part? .ConfigurationPredicate tree).map predicateOf with
     | some [predicate] =>

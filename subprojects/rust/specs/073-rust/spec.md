@@ -86,7 +86,7 @@ Nothing about the language comes from anywhere else: not from a compiler's code,
   4. a run is a function of its input, its choices and the answers of the system;
   5. a value is dropped at most once, and once if nothing forgets it;
   6. **a safe program has no undefined behavior**, for all its choices: first for programs without references and without the library, then with them, and with what the library owes for it as named hypotheses (spec 005 FR4).
-- **FR21 — Suites and comparisons.** When every unit is written (spec 006 FR14), these MUST run, and every difference is repaired or has its place (spec 004 FR26): `rust/examples`, all examples of both texts, each by its marks; `rust/ui`, the tests of the compiler, by what each says at its top and by the codes of its errors; `rust/miri`, the tests of Miri, which say of a program that it is undefined, and where this semantics says undecided they say why; and `cargo xtask differential rust/rustc`, which makes programs by chance and compares what the pinned `rustc` and this semantics print, which they refuse, and by which code.
+- **FR21 — Suites and comparisons.** When every unit is written (spec 006 FR14), these MUST run, and every difference is repaired or has its place (spec 004 FR26): `rust/examples`, programs on either side of what the sentences of the Reference ask (spec 006 FR17) and all examples of both texts, each by its marks; `rust/ui`, the tests of the compiler, by what each says at its top and by the codes of its errors; `rust/miri`, the tests of Miri, which say of a program that it is undefined, and where this semantics says undecided they say why; and `cargo xtask differential rust/rustc`, which makes programs by chance and compares what the pinned `rustc` and this semantics print, which they refuse, and by which code.
 - **FR22 — One interface.** Everything MUST be reached by three functions: one from files and a profile to the crates that they are or to what refuses them, one from a crate to its program, and one from a program, its input and its choices to what it does. `lean-web-rust` MUST offer all three to the suites.
 
 ## Verification plan
@@ -100,7 +100,7 @@ Nothing about the language comes from anywhere else: not from a compiler's code,
 | FR5 | `undefined_behavior_is_the_texts`; `xtask callers` | unit, integration |
 | FR6 | `theorem Rust.Lexer.tokens_are_the_file`, `theorem Rust.Lexer.whitespace_is_the_property`; `suite rust/programs/lexical`; `TODO suite rust/examples` | proof, conformance |
 | FR7 | `theorem Rust.Syntax.read_sound`; `productions_have_their_meaning`, `signs_of_the_fls_have_their_meaning`; `TODO both_grammars_take_the_same`; `TODO suite rust/examples` | proof, unit, conformance |
-| FR8 | `suite rust/programs/macros`, `suite rust/programs/cfg`; `suite rust/source`; `TODO suite rust/ui/macros`; `TODO suite rust/examples` | conformance |
+| FR8 | `suite rust/examples`, `suite rust/programs/macros`, `suite rust/programs/cfg`; `suite rust/source`; `TODO suite rust/ui/macros`; `TODO suite rust/examples` | conformance |
 | FR9 | `suite rust/programs/names`; `suite rust/source`; `TODO suite rust/ui/resolve`; `TODO suite rust/examples` | conformance |
 | FR10 | `TODO suite rust/ui/traits`; `TODO suite rust/examples` | conformance |
 | FR11 | `TODO suite rust/examples` (each `compile_fail` with its code); `TODO refusals_name_rules` | conformance, unit |

@@ -34,7 +34,7 @@ def startsOf : Expr Name → Starts
   | .name n => if isLexical n then .of fun i => (ofClass.getD i []).contains n else ofName n
   | .text signs => .of fun i => match texts[i]? with
     | some text => text == signs || (signs.length < text.length && text.startsWith signs)
-    | none => signs == "<" && i == clsOfPunctuation
+    | none => (signs == "<" && i == clsOfPunctuation) || (classCount ≤ i + earlyNames.size && earlyNames[i + earlyNames.size - classCount]? == some signs)
   | .seq parts => startsOfAll parts
   | .choice ways => startsOfAny ways
   | .times what least _ => if least == 0 then (startsOf what).or .nothing else startsOf what
@@ -310,7 +310,7 @@ structure Ready.Grammar where
 
 def ready (edition : Edition) (isLibrary : Bool := false) : Ready.Grammar :=
   let classes := Syntax.classes edition
-  let lexical := namesOfClass edition classes
+  let lexical := namesOfClass
   let all := startsRounds edition isLibrary lexical names.size (names.map fun _ => .none)
   let starts := startsOf lexical fun m => all[m.ctorIdx]!
   let forms := formsOf edition isLibrary starts false 8 [] .ExpressionWithoutBlockNoAttrs ++ formsOf edition isLibrary starts true 8 [] .ExpressionWithBlockNoAttrs

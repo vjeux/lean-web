@@ -1,0 +1,27 @@
+# rust/examples with the version set `latest`: the slices that run, and every run in them that does not
+# pass, or not while a landing waits (spec 004 FR4, FR5, FR10), under what it says.
+# `cargo xtask conformance rust/examples --update` writes this file from a run with the cycle's budget;
+# a commit that adds runs says why in its message.
+#
+# <status>: <why>
+# <status> (<what explains it>): <why>
+#   <test> [<modes>], or only the name of a case that has none
+#   <directory>/ (<all its runs> runs)
+#
+# What explains a run is a page of this repository, a requirement, or `after <version>` for a test
+# of what came after that version (spec 004 FR16). It is written by hand, and stays as long as the
+# run says the same.
+
+run rust-reference
+
+fail (docs/spec-issues/rust-repetitions-in-macros.md): "ok" in place of "macro.decl.follow-set.token-path-ty"
+  rust-reference/macro.decl.follow-set.repetition/4/2
+
+fail (docs/spec-issues/rust-repetitions-in-macros.md): "ok" in place of "macro.decl.repetition.fragment"
+  rust-reference/macro.decl.repetition.fragment/5/3
+
+fail (docs/spec-issues/rust-inputs-of-attributes.md): "ok" in place of "macro.decl.scope.macro_use.syntax"
+  rust-reference/macro.decl.scope.macro_use.duplicates/1/2
+
+fail (docs/spec-issues/rust-dollars-in-macros.md): "ok" in place of "macro.decl.transcription.syntax"
+  rust-reference/macro.decl.transcription.syntax/5/2

@@ -18,7 +18,7 @@ def template (bound : List String) (text : String) : List Transcriber :=
   | .ok all =>
     let classes := Syntax.classes .e2024
     let words := all.map fun token => classes.word { token with offset := 0 }
-    transcribersOf bound (words.length + 1) words
+    transcribersOf true bound (words.length + 1) words
   | _ => []
 
 /-- What a derive knows of a type: `$name`, `$params` with a bound of the trait on each type parameter, `$args`, `$wheres`, and its variants, or the struct itself, each with its `$path` and its

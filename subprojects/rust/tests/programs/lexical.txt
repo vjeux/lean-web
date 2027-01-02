@@ -102,7 +102,7 @@ inc-foreign | 2024 | error | core::include | unsafe extern "C" { include!("a.in"
 inc-two-args | 2024 | error | core::include | fn f() -> i32 { include!("a.in", 1) } @@ a.in @@ 1
 inc-missing | 2024 | error | core::include | fn f() -> i32 { include!("b.in") }
 inc-concat | 2024 | ok | ok | fn f() -> i32 { include!(concat!("a", ".in")) } @@ a.in @@ 1
-inc-item-expr | 2024 | error | crate.syntax | include!("a.in"); @@ a.in @@ 1
+inc-item-expr | 2024 | error | core::include | include!("a.in"); @@ a.in @@ 1
 inc-inner-attr | 2024 | error | core::include | include!("a.in"); @@ a.in @@ #![allow(unused)] struct S;
 inc-macro-scope | 2024 | ok | ok | include!("a.in"); m!(); @@ a.in @@ macro_rules! m { () => {} }
 bom | 2024 | ok | ok | \U{FEFF}fn f() {}

@@ -1,0 +1,1242 @@
+asked rustc 1.101.0
+# What each sentence asks, as programs on either side of it. 308 were written from the sentences before any file of `lean/Rust/Macro/` was opened in this pass, and `tests/examples-as-first-written/` has them as they were.
+# A program that is refused has the rule that forbids it as its `error`, or all rules that do. Where an example was wrong it was repaired after its first run, and it says so in front of its sentence, with what it had
+# said; so does one that was added then. `text` is what the sentences ask, and `rustc` what the pinned compiler does.
+
+macro.intro/2
+  {"edition":"2024","check":"macro_rules! m { () => {}; } m!();"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { () => {}; } m();"}
+    text {"error":"crate.syntax"}
+    rustc {"error":"error"}
+
+macro.invocation.syntax/1
+  {"edition":"2024","check":"macro_rules! m { () => { struct S; }; } self::n::m! {} mod n { pub(crate) use m; } macro_rules! k { () => {} }  macro_rules! m { () => { struct S; }; }"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { () => {}; } m::<u8>!();"}
+    text {"error":"crate.syntax"}
+    rustc {"error":"error"}
+
+# The second one had only crate.syntax.
+macro.invocation.syntax/2
+  {"edition":"2024","check":"macro_rules! m { ($($t:tt)*) => {}; } m!(a [b {c} (d)] ; \"e\"); m![]; m! { ( ) }"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($($t:tt)*) => {}; } m!(a [b);"}
+    text {"error":["crate.syntax","lex.token.delim"]}
+    rustc {"error":"error"}
+
+macro.invocation.syntax/4
+  {"edition":"2024","check":"macro_rules! m { () => {}; } m!(); m![]; m! {}"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { () => {}; } m!() struct S;"}
+    text {"error":"crate.syntax"}
+    rustc {"error":"error"}
+  {"edition":"2024","check":"macro_rules! m { () => {}; } m![] struct S;"}
+    text {"error":"crate.syntax"}
+    rustc {"error":"error"}
+
+macro.invocation.intro/1
+  {"edition":"2024","check":"macro_rules! m { () => { struct S; }; } m!(); fn f(x: S) {}"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { () => { struct S; }; } fn f(x: S) {}"}
+    text {"error":"names.scopes.intro"}
+    rustc {"error":"E0425"}
+
+# The third one had macro.decl.transcription.intro, which doesn't say it.
+macro.invocation.expr/1
+  {"edition":"2024","check":"macro_rules! m { () => { 1 }; } fn f() -> i32 { m!() + 2 }"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { () => { let a = 1; let b = 2; }; } fn f() { m!(); }"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { () => { struct S; }; } fn f() -> i32 { 2 + m!() }"}
+    text {"error":"expr.syntax"}
+    rustc {"error":"error"}
+
+# The second one had macro.decl.transcription.intro, which doesn't say it.
+macro.invocation.pattern/1
+  {"edition":"2024","check":"macro_rules! m { () => { Some(_) }; } fn f(x: Option<u8>) { if let m!() = x {} }"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { () => { 1 + 2 }; } fn f(x: u8) { if let m!() = x {} }"}
+    text {"error":"patterns.syntax"}
+    rustc {"error":"error"}
+
+# The second one had macro.decl.transcription.intro, which doesn't say it.
+macro.invocation.type/1
+  {"edition":"2024","check":"macro_rules! m { () => { (u8, u8) }; } fn f(x: m!()) {}"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { () => { 1 }; } fn f(x: m!()) {}"}
+    text {"error":"type.name.syntax"}
+    rustc {"error":"error"}
+
+# The second one had macro.decl.transcription.intro, which doesn't say it. The third one had macro.decl.transcription.intro, which doesn't say it.
+macro.invocation.item/1
+  {"edition":"2024","check":"macro_rules! m { () => { fn g() {} const C: u8 = 1; }; } m!(); struct S; impl S { m!(); } trait T { m!(); }"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { () => { struct A; }; } struct S; impl S { m!(); }"}
+    text {"error":"items.associated.syntax"}
+    rustc {"error":"error"}
+  {"edition":"2024","check":"macro_rules! m { () => { 1 }; } m!();"}
+    text {"error":"items.syntax"}
+    rustc {"error":"error"}
+
+macro.invocation.nested/1
+  {"edition":"2024","check":"macro_rules! a { () => { struct S; }; } macro_rules! b { () => { a!(); }; } b!(); fn f(x: S) {}"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! a { (1) => { struct S; }; } macro_rules! b { () => { a!(2); }; } b!();"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+
+# The second one had macro.decl.transcription.intro, which doesn't say it.
+macro.invocation.extern/1
+  {"edition":"2024","check":"macro_rules! m { () => { fn g(); static X: u8; }; } unsafe extern \"C\" { m!(); }"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { () => { struct S; }; } unsafe extern \"C\" { m!(); }"}
+    text {"error":"items.extern.syntax"}
+    rustc {"error":"error"}
+
+macro.invocation.item-statement/1
+  {"edition":"2024","check":"macro_rules! m { () => {}; } m! {} struct S; fn f() { m! {} m!(); }"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { () => {}; } m!() struct S;"}
+    text {"error":"crate.syntax"}
+    rustc {"error":"error"}
+  {"edition":"2024","check":"macro_rules! m { () => {}; } struct S; impl S { m!() fn f() {} }"}
+    text {"error":"crate.syntax"}
+    rustc {"error":"error"}
+
+# The second one had only macro.invocation.item-statement. The third one had only macro.invocation.item-statement.
+macro.invocation.item-statement/2
+  {"edition":"2024","check":"macro_rules! m { () => { pub struct S; }; } m!();"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { () => {}; } pub m!();"}
+    text {"error":["macro.invocation.item-statement","crate.syntax"]}
+    rustc {"error":"error"}
+  {"edition":"2024","check":"pub macro_rules! m { () => {}; }"}
+    text {"error":["macro.invocation.item-statement","crate.syntax"]}
+    rustc {"error":"error"}
+
+macro.invocation.name-resolution/2
+  {"edition":"2024","check":"macro_rules! m { () => {}; } m!();"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"m!(); macro_rules! m { () => {}; }"}
+    text {"error":"names.resolution.expansion.unresolved-invocations"}
+    rustc {"error":"error"}
+
+# The second one had only names.scopes.intro.
+macro.invocation.name-resolution/4
+  {"edition":"2024","check":"crate::n::m!(); mod n { macro_rules! m { () => {}; } pub(crate) use m; }"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"crate::n::m!(); mod n { macro_rules! m { () => {}; } }"}
+    text {"error":["names.scopes.intro","names.resolution.expansion.unresolved-invocations"]}
+    rustc {"error":"E0433"}
+
+# The second one had crate.syntax, which doesn't say it.
+macro.decl.syntax/1
+  {"edition":"2024","check":"macro_rules! m { () => {}; } macro_rules! r#fn { () => {}; }"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! { () => {}; }"}
+    text {"error":"names.resolution.expansion.unresolved-invocations"}
+    rustc {"error":"error"}
+  {"edition":"2024","check":"macro_rules! fn { () => {}; }"}
+    text {"error":"crate.syntax"}
+    rustc {"error":"error"}
+
+macro.decl.syntax/2
+  {"edition":"2024","check":"macro_rules! a { () => {} } macro_rules! b ( () => {} ); macro_rules! c [ () => {} ];"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! b ( () => {} ) struct S;"}
+    text {"error":"crate.syntax"}
+    rustc {"error":"error"}
+
+macro.decl.syntax/3
+  {"edition":"2024","check":"macro_rules! a { (1) => {}; (2) => {} } macro_rules! b { (1) => {}; (2) => {}; }"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! a { (1) => {} (2) => {} }"}
+    text {"error":"macro.decl.syntax"}
+    rustc {"error":"error"}
+  {"edition":"2024","check":"macro_rules! a { (1) => {};; }"}
+    text {"error":"macro.decl.syntax"}
+    rustc {"error":"error"}
+
+macro.decl.syntax/4
+  {"edition":"2024","check":"macro_rules! a { () => {} }"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! a { () -> {} }"}
+    text {"error":"macro.decl.syntax"}
+    rustc {"error":"error"}
+  {"edition":"2024","check":"macro_rules! a { () {} }"}
+    text {"error":"macro.decl.syntax"}
+    rustc {"error":"error"}
+
+macro.decl.syntax/5
+  {"edition":"2024","check":"macro_rules! a { () => {}; [1] => {}; {2} => {} }"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! a { 1 => {} }"}
+    text {"error":"macro.decl.syntax"}
+    rustc {"error":"error"}
+
+macro.decl.syntax/6
+  {"edition":"2024","check":"macro_rules! a { ($x:tt $r#fn:tt [$y:tt] $(a)* b) => {} }"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! a { ($(a)) => {} }"}
+    text {"error":"macro.decl.syntax"}
+    rustc {"error":"error"}
+  {"edition":"2024","check":"macro_rules! a { ($ a b) => {} }"}
+    text {"error":"macro.decl.syntax"}
+    rustc {"error":"error"}
+
+# The second one had only macro.decl.meta.specifier.
+macro.decl.syntax/7
+  {"edition":"2024","check":"macro_rules! a { ($a:block; $b:expr; $c:expr_2021; $d:ident; $e:item; $f:lifetime; $g:literal; $h:meta; $i:pat, $j:pat_param, $k:path; $l:stmt; $m:tt; $n:ty; $o:vis,) => {} }"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! a { ($a:type) => {} }"}
+    text {"error":["macro.decl.meta.specifier","macro.decl.syntax"]}
+    rustc {"error":"error"}
+
+macro.decl.syntax/9
+  {"edition":"2024","check":"macro_rules! m { ($(a)* ; $(b)+ ; $(c)?) => {} }"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($(a)-) => {} }"}
+    text {"error":"macro.decl.syntax"}
+    rustc {"error":"error"}
+
+macro.decl.syntax/10
+  {"edition":"2024","check":"macro_rules! a { () => {}; (1) => []; (2) => () }"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! a { () => 1 }"}
+    text {"error":"macro.decl.syntax"}
+    rustc {"error":"error"}
+
+# The second one had only macro.decl.intro.
+macro.decl.intro/3
+  {"edition":"2024","check":"macro_rules! a { () => {} } a!();"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! a { }"}
+    text {"error":["macro.decl.intro","macro.decl.syntax"]}
+    rustc {"error":"error"}
+
+macro.decl.intro/5
+  {"edition":"2024","check":"macro_rules! a { (1) => { struct S; } } a!(1);"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! a { 1 => { struct S; } }"}
+    text {"error":"macro.decl.syntax"}
+    rustc {"error":"error"}
+  {"edition":"2024","check":"macro_rules! a { (1) => struct S; }"}
+    text {"error":"macro.decl.syntax"}
+    rustc {"error":"error"}
+
+# The first one was to be taken, which the text doesn't say. The second one had macro.decl.transcription.intro, which doesn't say it. The third one was added.
+macro.decl.intro/6
+  {"edition":"2024","check":"macro_rules! m { () => { trait T {} impl T for u8 {} }; } m!(); macro_rules! t { () => { u8 } } fn f(x: t!()) { let t!(@) = x; } macro_rules! t { () => { u8 }; (@) => { _ } }"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+  {"edition":"2024","check":"macro_rules! m { () => { in }; } m!();"}
+    text {"error":"items.syntax"}
+    rustc {"error":"error"}
+  {"edition":"2024","check":"macro_rules! m { () => { trait T {} impl T for u8 {} }; } m!(); macro_rules! t { () => { u8 }; (@) => { _ } } fn f(x: t!()) { let t!(@) = x; }"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+
+macro.decl.transcription.intro/1
+  {"edition":"2024","check":"macro_rules! m { (a) => {}; (b) => {} } m!(a); m!(b);"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { (a) => {}; (b) => {} } m!(c);"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+
+# The second one had only macro.decl.transcription.intro. The third one was to be refused by macro.decl.transcription.intro, which the text doesn't say. The fourth one was added.
+macro.decl.transcription.intro/2
+  {"edition":"2024","check":"macro_rules! m { ($x:ident) => { struct A; }; (a) => { struct B; } } m!(a); fn f(x: A) {}"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($x:ident) => { in }; (a) => { struct B; } } m!(a);"}
+    text {"error":["macro.decl.transcription.intro","items.syntax"]}
+    rustc {"error":"error"}
+  {"edition":"2024","check":"macro_rules! m { ($x:expr) => {}; (a b) => {} } m!(a b);"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($x:expr) => {}; (a +) => {} } m!(a +);"}
+    text {"error":"macro.decl.meta.specifier"}
+    rustc {"error":"error"}
+
+macro.decl.transcription.lookahead/1
+  {"edition":"2024","check":"macro_rules! m { ($($i:ident)* ; $j:ident) => { }; } m!(a b; c);"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($($i:ident)* $j:ident) => { }; } m!(a);"}
+    text {"error":"macro.decl.transcription.lookahead"}
+    rustc {"error":"error"}
+  {"edition":"2024","check":"macro_rules! m { ($(a)? $(a)*) => { }; } m!(a);"}
+    text {"error":"macro.decl.transcription.lookahead"}
+    rustc {"error":"error"}
+
+macro.decl.transcription.syntax/2
+  {"edition":"2024","check":"macro_rules! m { (a + [b]) => { struct S; }; } m!(a + [b]); fn f(x: S) {}"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { (a + [b]) => {}; } m!(a - [b]);"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+
+macro.decl.transcription.syntax/3
+  {"edition":"2024","check":"macro_rules! m { (a) => {}; } m!(a); m![a]; m! {a}"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ((a)) => {}; } m!([a]);"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+
+macro.decl.transcription.syntax/4
+  {"edition":"2024","check":"macro_rules! m { (()) => {}; } m! {()}"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { (()) => {}; } m! {{}}"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+
+# The third one had only macro.decl.transcription.syntax. The fourth one had only macro.decl.transcription.syntax. The fifth one was added. The sixth one was added.
+macro.decl.transcription.syntax/5
+  {"edition":"2024","check":"macro_rules! m { ($x:tt) => {}; } m!(a);"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($) => {}; }"}
+    text {"error":"macro.decl.transcription.syntax"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($$) => {}; }"}
+    text {"error":["macro.decl.transcription.syntax","macro.decl.syntax"]}
+    rustc {"error":"error"}
+  {"edition":"2024","check":"macro_rules! m { () => { $ }; } m!();"}
+    text {"error":["macro.decl.transcription.syntax","items.syntax"]}
+    rustc {"error":"error"}
+  {"edition":"2024","check":"macro_rules! m { ($+) => {}; }"}
+    text {"error":"macro.decl.syntax"}
+    rustc {"error":"error"}
+  {"edition":"2024","check":"macro_rules! m { () => { $1 }; } m!();"}
+    text {"error":"macro.decl.transcription.syntax"}
+    rustc {"error":"error"}
+
+macro.decl.transcription.fragment/1
+  {"edition":"2024","check":"macro_rules! a { ($x:expr) => { b!($x); } } macro_rules! b { ($x:expr) => {} } a!(3);"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! a { ($x:ty) => { b!($x); } } macro_rules! b { ($x:ident) => {} } a!(u8);"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+
+macro.decl.transcription.fragment/2
+  {"edition":"2024","check":"macro_rules! a { ($x:ty) => { b!($x); } } macro_rules! b { ($x:ty) => {} } a!(u8);"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! a { ($x:expr) => { b!($x); } } macro_rules! b { (3) => {} } a!(3);"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+  {"edition":"2024","check":"macro_rules! a { ($x:ty) => { b!($x); } } macro_rules! b { (u8) => {} } a!(u8);"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+
+macro.decl.transcription.fragment/3
+  {"edition":"2024","check":"macro_rules! a { ($x:ident $y:lifetime $z:tt) => { b!($x $y $z); } } macro_rules! b { (n 'a 3) => {} } a!(n 'a 3);"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! a { ($x:ident $y:lifetime $z:tt) => { b!($x $y $z); } } macro_rules! b { (n 'a 3) => {} } a!(n 'b 3);"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+
+macro.decl.meta.intro/1
+  {"edition":"2024","check":"macro_rules! m { ($n:ident : $t:ty) => { fn f($n: $t) {} }; } m!(a: u8);"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($n:ident : $t:ty) => { fn f($n: $t) {} }; } m!(1: u8);"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+
+macro.decl.meta.specifier/2
+  {"edition":"2024","check":"macro_rules! m { ($x:block) => {}; } m!({ 1 }); m!({});"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($x:block) => {}; } m!(1);"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+  {"edition":"2024","check":"macro_rules! m { ($x:block) => {}; } m!(unsafe { 1 });"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+
+macro.decl.meta.specifier/3
+  {"edition":"2024","check":"macro_rules! m { ($x:expr) => {}; } m!(a + 1); m!({ 1 }); m!(if a { b } else { c }); m!(_); m!(const { 1 });"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($x:expr) => {}; } m!(struct S;);"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+  {"edition":"2024","check":"macro_rules! m { ($x:expr) => {}; } m!(1 2);"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+
+macro.decl.meta.specifier/4
+  {"edition":"2024","check":"macro_rules! m { ($x:expr_2021) => {}; } m!(a + 1); m!({ const { 1 } });"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($x:expr_2021) => {}; } m!(_);"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+  {"edition":"2024","check":"macro_rules! m { ($x:expr_2021) => {}; } m!(const { 1 });"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+
+macro.decl.meta.specifier/5
+  {"edition":"2024","check":"macro_rules! m { ($x:ident) => {}; } m!(a); m!(fn); m!(r#fn); m!(self); m!(_a);"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($x:ident) => {}; } m!(_);"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+  {"edition":"2024","check":"macro_rules! m { ($x:ident) => {}; } m!('a);"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+
+# The second one had only macro.decl.transcription.intro.
+macro.decl.meta.specifier/6
+  {"edition":"2024","check":"macro_rules! m { ($x:item) => { $x }; } m!(pub struct S;); m!(fn f() {});"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($x:item) => {}; } m!(let x = 1;);"}
+    text {"error":["macro.decl.transcription.intro","macro.decl.meta.specifier"]}
+    rustc {"error":"error"}
+  {"edition":"2024","check":"macro_rules! m { ($x:item) => {}; } m!(struct S; struct T;);"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+
+macro.decl.meta.specifier/7
+  {"edition":"2024","check":"macro_rules! m { ($x:lifetime) => {}; } m!('a); m!('static); m!('_); m!('r#fn);"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($x:lifetime) => {}; } m!(a);"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+  {"edition":"2024","check":"macro_rules! m { ($x:lifetime) => {}; } m!('a');"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+
+# The second one had only macro.decl.transcription.intro.
+macro.decl.meta.specifier/8
+  {"edition":"2024","check":"macro_rules! m { ($x:literal) => {}; } m!(1); m!(-1); m!(\"a\"); m!('a'); m!(true); m!(b\"a\"); m!(-1.5);"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($x:literal) => {}; } m!(--1);"}
+    text {"error":["macro.decl.transcription.intro","macro.decl.meta.specifier"]}
+    rustc {"error":"error"}
+  {"edition":"2024","check":"macro_rules! m { ($x:literal) => {}; } m!(a);"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+
+macro.decl.meta.specifier/9
+  {"edition":"2024","check":"macro_rules! m { ($x:meta) => { #[$x] struct S; }; } m!(derive(Clone));"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($x:meta) => {}; } m!(a::b = 1 + 2); m!(unsafe(no_mangle));"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($x:meta) => {}; } m!(#[a]);"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+
+macro.decl.meta.specifier/10
+  {"edition":"2024","check":"macro_rules! m { ($x:pat) => {}; } m!(Some(_)); m!(1 | 2); m!(a @ 1..=2);"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($x:pat) => {}; } m!(a + b);"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+
+macro.decl.meta.specifier/11
+  {"edition":"2024","check":"macro_rules! m { ($x:pat_param) => {}; } m!(Some(_)); m!((1 | 2));"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($x:pat_param) => {}; } m!(1 | 2);"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+
+macro.decl.meta.specifier/12
+  {"edition":"2024","check":"macro_rules! m { ($x:path) => {}; } m!(a::b); m!(a::<u8>::b); m!(a<u8>); m!(Fn(u8) -> u8);"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($x:path) => {}; } m!(&a);"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+  {"edition":"2024","check":"macro_rules! m { ($x:path) => {}; } m!(<u8 as T>::b);"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+
+# The third one had only macro.decl.transcription.intro.
+macro.decl.meta.specifier/13
+  {"edition":"2024","check":"macro_rules! m { ($x:stmt) => {}; } m!(let x = 1); m!(a()); m!(struct S;); m!(fn f() {});"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($x:stmt) => {}; } m!(let x = 1;);"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+  {"edition":"2024","check":"macro_rules! m { ($x:stmt) => {}; } m!(struct S);"}
+    text {"error":["macro.decl.transcription.intro","macro.decl.meta.specifier"]}
+    rustc {"error":"error"}
+
+macro.decl.meta.specifier/14
+  {"edition":"2024","check":"macro_rules! m { ($x:tt) => {}; } m!(a); m!((a b c)); m!([]); m!({ ; }); m!(>>=); m!('a);"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($x:tt) => {}; } m!(a b);"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+  {"edition":"2024","check":"macro_rules! m { ($x:tt) => {}; } m!();"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+
+macro.decl.meta.specifier/15
+  {"edition":"2024","check":"macro_rules! m { ($x:ty) => {}; } m!(u8); m!(&'a [u8; 2]); m!(dyn A + B); m!(impl A); m!(fn(u8) -> !);"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($x:ty) => {}; } m!(1);"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+
+macro.decl.meta.specifier/16
+  {"edition":"2024","check":"macro_rules! m { ($v:vis struct) => {}; } m!(struct); m!(pub struct); m!(pub(crate) struct);"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($v:vis struct) => {}; } m!(private struct);"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+
+# The second one had macro.decl.transcription.intro, which doesn't say it.
+macro.decl.meta.transcription/1
+  {"edition":"2024","check":"macro_rules! m { ($x:ident) => { struct $x; }; } m!(A); fn f(x: A) {}"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($x:ident) => { struct $x:ident; }; } m!(A);"}
+    text {"error":"items.syntax"}
+    rustc {"error":"error"}
+
+macro.decl.meta.transcription/2
+  {"edition":"2024","check":"macro_rules! m { ($x:ident $y:ty) => { type $x = $y; }; } m!(A (u8, u8)); fn f(x: A) {}"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($x:ident $y:ty) => { type $x = $y; }; } m!(A B);"}
+    text {"error":"names.scopes.intro"}
+    rustc {"error":"E0425"}
+
+macro.decl.meta.transcription/3
+  {"edition":"2024","check":"macro_rules! m { ($x:ident $y:ident) => { fn f($x: u8) { let $x = $x; } }; } m!(a b);"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($x:ident) => { struct $x; struct $x; }; } m!(A);"}
+    text {"error":"names.scopes.items.duplicate"}
+    rustc {"error":"E0428"}
+
+macro.decl.meta.dollar-crate/1
+  {"edition":"2024","check":"macro_rules! m { () => { fn f(x: $crate::S) {} }; } struct S; mod a { m!(); }"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { () => { fn f(x: $crate::S) {} }; } mod a { struct S; m!(); }"}
+    text {"error":"names.scopes.intro"}
+    rustc {"error":"E0425"}
+
+macro.decl.meta.edition2021/1
+  {"edition":"2021","check":"macro_rules! m { ($x:pat) => {}; } m!(1 | 2);"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2018","check":"macro_rules! m { ($x:pat) => {}; } m!(1 | 2);"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+
+macro.decl.meta.edition2021/2
+  {"edition":"2018","check":"macro_rules! m { ($x:pat | $y:pat) => {}; } m!(1 | 2);"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2021","check":"macro_rules! m { ($x:pat | $y:pat) => {}; }"}
+    text {"error":"macro.decl.follow-set.token-pat"}
+    rustc {"error":"error"}
+
+macro.decl.meta.edition2024/1
+  {"edition":"2024","check":"macro_rules! m { ($x:expr) => {}; } m!(_); m!(const { 1 });"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2021","check":"macro_rules! m { ($x:expr) => {}; } m!(_);"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+  {"edition":"2021","check":"macro_rules! m { ($x:expr) => {}; } m!(const { 1 });"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+
+macro.decl.meta.edition2024/2
+  {"edition":"2021","check":"macro_rules! m { ($x:expr) => {}; } m!((_, a)); m!(1 + const { 1 }); m!(a = (_));"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2021","check":"macro_rules! m { ($x:expr) => {}; } m!(const { 1 } + 1);"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+
+macro.decl.repetition.intro/1
+  {"edition":"2024","check":"macro_rules! m { ($($x:ident)*) => { $(struct $x;)* }; } m!(A B); macro_rules! n { ($($x:ident),+) => { $(fn $x() {})+ }; } n!(a, b);"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($($x:ident)) => {}; }"}
+    text {"error":"macro.decl.syntax"}
+    rustc {"error":"error"}
+
+# The second one had only macro.decl.syntax. The third one was added.
+macro.decl.repetition.separator/1
+  {"edition":"2024","check":"macro_rules! m { ($(a);* $(b)=>* $(c)fn*) => {}; } m!(a;a b=>b c fn c);"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($(a)(* b) => {}; }"}
+    text {"error":["macro.decl.syntax","lex.token.delim"]}
+    rustc {"error":"error"}
+  {"edition":"2024","check":"macro_rules! m { ($(a)(*) b) => {}; }"}
+    text {"error":"macro.decl.syntax"}
+    rustc {"error":"error"}
+
+macro.decl.repetition.separator/2
+  {"edition":"2024","check":"macro_rules! m { ($($i:ident),*) => {}; } m!(a, b, c); m!(); m!(a);"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($($i:ident),*) => {}; } m!(a b);"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+  {"edition":"2024","check":"macro_rules! m { ($($i:ident),*) => {}; } m!(a, b,);"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+
+macro.decl.repetition.separator/3
+  {"edition":"2024","check":"macro_rules! m { ($($($i:ident),*);*) => { $($(struct $i;)*)* }; } m!(A, B; C); fn f(x: C) {}"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($($($i:ident),*);*) => {}; } m!(A, B, ; C);"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+
+macro.decl.repetition.operators/2
+  {"edition":"2024","check":"macro_rules! m { ($(a)*) => {}; } m!(); m!(a); m!(a a a);"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($(a)*) => {}; } m!(a b);"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+
+macro.decl.repetition.operators/3
+  {"edition":"2024","check":"macro_rules! m { ($(a)+) => {}; } m!(a); m!(a a);"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($(a)+) => {}; } m!();"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+
+macro.decl.repetition.operators/4
+  {"edition":"2024","check":"macro_rules! m { ($(a)?) => {}; } m!(); m!(a);"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($(a)?) => {}; } m!(a a);"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+
+macro.decl.repetition.optional-restriction/1
+  {"edition":"2024","check":"macro_rules! m { ($(a)? , b) => {}; } m!(a, b);"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($(a),?) => {}; }"}
+    text {"error":"macro.decl.repetition.optional-restriction"}
+    rustc {"error":"error"}
+
+# The first one was to be taken, which the text doesn't say. The third one was added.
+macro.decl.repetition.fragment/1
+  {"edition":"2024","check":"macro_rules! m { ($(a),*) => { n!($(a);*); n!(@); }; } macro_rules! n { () => {}; (@) => {} } m!();"}
+    text {"error":"macro.decl.repetition.fragment"}
+    rustc {"error":"error"}
+  {"edition":"2024","check":"macro_rules! m { ($($x:ident),*) => { n!($($x),*); }; } macro_rules! n { ($a:ident, $b:ident) => {}; } m!(a, b, c);"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+  {"edition":"2024","check":"macro_rules! m { ($($x:ident),*) => { n!($($x);*); }; } macro_rules! n { ($a:ident;$b:ident;$c:ident) => {}; } m!(a, b, c);"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+
+macro.decl.repetition.fragment/2
+  {"edition":"2024","check":"macro_rules! m { ($($x:ident),*) => { n!($($x),*); }; } macro_rules! n { (a, b, c) => {}; } m!(a, b, c);"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($($x:ident),*) => { n!($($x),*); }; } macro_rules! n { (a, b, c) => {}; } m!(a, c, b);"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+
+macro.decl.repetition.fragment/5
+  {"edition":"2024","check":"macro_rules! m { ($($x:ident),*) => { $(struct $x;)* }; } m!(A, B);"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($($x:ident),*) => { struct $x; }; } m!(A);"}
+    text {"error":"macro.decl.repetition.fragment"}
+    rustc {"error":"error"}
+  {"edition":"2024","check":"macro_rules! m { ($($x:ident),*) => { $(struct $x;)+ }; } m!(A);"}
+    text {"error":"macro.decl.repetition.fragment"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($($x:ident),*) => { $($(struct $x;)*)* }; } m!(A);"}
+    text {"error":"macro.decl.repetition.fragment"}
+    rustc {"error":"error"}
+
+macro.decl.repetition.fragment/8
+  {"edition":"2024","check":"macro_rules! m { ($($x:ident)* ; $y:ty) => { $(struct $x($y);)* }; } m!(A B; u8);"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($y:ident) => { $(struct S;)* }; } m!(a);"}
+    text {"error":"macro.decl.repetition.fragment"}
+    rustc {"error":"error"}
+  {"edition":"2024","check":"macro_rules! m { ($y:ident) => { $(struct $y;)* }; } m!(a);"}
+    text {"error":"macro.decl.repetition.fragment"}
+    rustc {"error":"error"}
+
+macro.decl.repetition.fragment/9
+  {"edition":"2024","check":"macro_rules! m { ($($x:ident)* ; $($y:ty)*) => { $(struct $x($y);)* }; } m!(A B; u8 u16);"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($($x:ident)* ; $($y:ident)*) => { $(struct $x($y);)* }; } m!(A B; u8);"}
+    text {"error":"macro.decl.repetition.fragment"}
+    rustc {"error":"error"}
+
+macro.decl.repetition.fragment/12
+  {"edition":"2024","check":"macro_rules! m { ($($($x:ident)* ; $($y:ident)*),*) => { $($(struct $x($y);)*)* }; } m!(A B; u8 u16, C; u8);"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($($($x:ident)* ; $($y:ident)*),*) => { $($(struct $x($y);)*)* }; } m!(A B; u8 u16, C; u8 u16);"}
+    text {"error":"macro.decl.repetition.fragment"}
+    rustc {"error":"error"}
+
+macro.decl.scope.intro/3
+  {"edition":"2024","check":"macro_rules! m { () => {}; } m!();"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"m!(); macro_rules! m { () => {}; }"}
+    text {"error":"names.resolution.expansion.unresolved-invocations"}
+    rustc {"error":"error"}
+
+macro.decl.scope.intro/5
+  {"edition":"2024","check":"self::n::m!(); mod n { macro_rules! m { () => {}; } pub(crate) use m; }"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"self::n::m!(); mod n { macro_rules! m { () => {}; } use m; }"}
+    text {"error":"vis.access"}
+    rustc {"error":"E0603"}
+
+macro.decl.scope.unqualified/1
+  {"edition":"2024","check":"mod n { macro_rules! m { (1) => {}; } pub(crate) use m; } use n::m; macro_rules! m { (2) => {}; } m!(2);"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"mod n { macro_rules! m { (1) => {}; } pub(crate) use m; } use n::m; macro_rules! m { (2) => {}; } m!(1);"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+
+macro.decl.scope.unqualified/2
+  {"edition":"2024","check":"mod n { macro_rules! m { (1) => {}; } pub(crate) use m; } use n::m; m!(1);"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"mod n { macro_rules! m { (1) => {}; } pub(crate) use m; } m!(1);"}
+    text {"error":"names.resolution.expansion.unresolved-invocations"}
+    rustc {"error":"error"}
+
+# The third one had only names.scopes.intro.
+macro.decl.scope.unqualified/3
+  {"edition":"2024","check":"mod n { macro_rules! m { (1) => {}; } pub(crate) use m; } use n::m; macro_rules! m { (2) => {}; } self::m!(1);"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"mod n { macro_rules! m { (1) => {}; } pub(crate) use m; } use n::m; macro_rules! m { (2) => {}; } self::m!(2);"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+  {"edition":"2024","check":"macro_rules! m { () => {}; } self::m!();"}
+    text {"error":["names.scopes.intro","names.resolution.expansion.unresolved-invocations"]}
+    rustc {"error":"E0433"}
+
+macro.decl.scope.textual.intro/2
+  {"edition":"2024","check":"macro_rules! m { (1) => {}; ($x:tt) => { m!(1); }; } m!(2);"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"mod a { macro_rules! m { () => {}; } } m!();"}
+    text {"error":"names.resolution.expansion.unresolved-invocations"}
+    rustc {"error":"error"}
+
+macro.decl.scope.textual.intro/3
+  {"edition":"2024","check":"macro_rules! m { () => {}; } mod a { m!(); mod b { m!(); } }"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { () => {}; } mod a;","files":{"a.rs":"m!();"}}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"mod a; macro_rules! m { () => {}; }","files":{"a.rs":"m!();"}}
+    text {"error":"names.resolution.expansion.unresolved-invocations"}
+    rustc {"error":"error"}
+
+macro.decl.scope.textual.shadow/1
+  {"edition":"2024","check":"macro_rules! m { (1) => {}; } m!(1); mod a { m!(1); macro_rules! m { (2) => {}; } m!(2); } m!(1);"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { (1) => {}; } mod a { macro_rules! m { (2) => {}; } m!(1); }"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+  {"edition":"2024","check":"macro_rules! m { (1) => {}; } macro_rules! m { (2) => {}; } m!(1);"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+
+macro.decl.scope.textual.function-local/1
+  {"edition":"2024","check":"fn f() { macro_rules! m { () => {}; } m!(); { m!(); } }"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"fn f() { macro_rules! m { () => {}; } } m!();"}
+    text {"error":"names.resolution.expansion.unresolved-invocations"}
+    rustc {"error":"error"}
+  {"edition":"2024","check":"fn f() { m!(); macro_rules! m { () => {}; } }"}
+    text {"error":"names.resolution.expansion.unresolved-invocations"}
+    rustc {"error":"error"}
+
+macro.decl.scope.textual.shadow-path-based/1
+  {"edition":"2024","check":"macro_rules! m2 { (2) => {}; } fn f() { m!(2); macro_rules! m { (1) => {}; } use m2 as m; m!(1); }"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m2 { (2) => {}; } fn f() { macro_rules! m { (1) => {}; } use m2 as m; m!(2); }"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+
+# The second one had only names.scopes.intro.
+macro.decl.scope.path-based.intro/1
+  {"edition":"2024","check":"macro_rules! m { () => {}; } m!();"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { () => {}; } crate::m!();"}
+    text {"error":["names.scopes.intro","names.resolution.expansion.unresolved-invocations"]}
+    rustc {"error":"E0433"}
+
+# The second one had only names.scopes.intro.
+macro.decl.scope.path-based.intro/3
+  {"edition":"2024","check":"macro_rules! m { () => {}; } pub(crate) use m as k; crate::k!();"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { () => {}; } crate::k!();"}
+    text {"error":["names.scopes.intro","names.resolution.expansion.unresolved-invocations"]}
+    rustc {"error":"E0433"}
+
+# The second one had only names.scopes.intro.
+macro.decl.scope.path-based.intro/4
+  {"edition":"2024","check":"mod a { #[macro_export] macro_rules! m { () => {}; } } crate::m!();"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"mod a { macro_rules! m { () => {}; } } crate::m!();"}
+    text {"error":["names.scopes.intro","names.resolution.expansion.unresolved-invocations"]}
+    rustc {"error":"E0433"}
+
+# The second one had only names.scopes.intro.
+macro.decl.scope.path.reexport/1
+  {"edition":"2024","check":"a::b::m!(); mod a { pub mod b { macro_rules! m { () => {}; } pub(crate) use m; } }"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"a::m!(); mod a { pub mod b { macro_rules! m { () => {}; } pub(crate) use m; } }"}
+    text {"error":["names.scopes.intro","names.resolution.expansion.unresolved-invocations"]}
+    rustc {"error":"E0433"}
+
+macro.decl.scope.path-based.visibility/1
+  {"edition":"2024","check":"macro_rules! m { () => {}; } pub(crate) use m as k;"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { () => {}; } pub use m as k;"}
+    text {"error":"vis.reexports.private-item"}
+    rustc {"error":"E0364"}
+
+macro.decl.scope.path-based.visibility/2
+  {"edition":"2024","check":"#[macro_export] macro_rules! m { () => {}; } pub use m as k;"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { () => {}; } pub use m as k;"}
+    text {"error":"vis.reexports.private-item"}
+    rustc {"error":"E0364"}
+
+macro.decl.scope.macro_use.intro/1
+  {"edition":"2024","check":"#[macro_use] mod a { macro_rules! m { () => {}; } } m!();"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"mod a { macro_rules! m { () => {}; } } m!();"}
+    text {"error":"names.resolution.expansion.unresolved-invocations"}
+    rustc {"error":"error"}
+
+macro.decl.scope.macro_use.syntax/1
+  {"edition":"2024","check":"#[macro_use] mod a {}"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"#[macro_use(m)] mod a {}"}
+    text {"error":"macro.decl.scope.macro_use.syntax"}
+    rustc {"error":"error"}
+  {"edition":"2024","check":"#[macro_use = \"m\"] mod a {}"}
+    text {"error":"macro.decl.scope.macro_use.syntax"}
+    rustc {"error":"error"}
+
+macro.decl.scope.macro_use.syntax/2
+  {"edition":"2024","check":"#[macro_use(vec, format)] extern crate alloc; #[macro_use] extern crate alloc as b;"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"#[macro_use = \"vec\"] extern crate alloc;"}
+    text {"error":"macro.decl.scope.macro_use.syntax"}
+    rustc {"error":"E0539"}
+  {"edition":"2024","check":"#[macro_use(vec = 1)] extern crate alloc;"}
+    text {"error":"macro.decl.scope.macro_use.syntax"}
+    rustc {"error":"E0565"}
+
+macro.decl.scope.macro_use.extern-crate-self/1
+  {"edition":"2024","check":"extern crate self as a;"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"#[macro_use] extern crate self as a;"}
+    text {"error":"macro.decl.scope.macro_use.extern-crate-self"}
+    rustc {"error":"error"}
+
+# The third one was added.
+macro.decl.scope.macro_use.duplicates/1
+  {"edition":"2024","check":"#[macro_use] #[macro_use] mod a { macro_rules! m { () => {}; } } m!();"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"#[macro_use] #[macro_use(m)] mod a { macro_rules! m { () => {}; } } m!();"}
+    text {"error":"macro.decl.scope.macro_use.syntax"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"#[macro_use(m)] #[macro_use] mod a { macro_rules! m { () => {}; } } m!();"}
+    text {"error":"macro.decl.scope.macro_use.syntax"}
+    rustc {"error":"error"}
+
+macro.decl.scope.macro_use.duplicates/3
+  {"edition":"2024","check":"#![no_std] #[macro_use(vec)] #[macro_use(format)] extern crate alloc; fn f() { vec![1]; format!(\"a\"); }"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"#![no_std] #[macro_use(vec)] extern crate alloc; fn f() { format!(\"a\"); }"}
+    text {"error":"names.resolution.expansion.unresolved-invocations"}
+    rustc {"error":"error"}
+
+macro.decl.scope.macro_use.mod-decl/1
+  {"edition":"2024","check":"#[macro_use] mod a { #[macro_use] mod b { macro_rules! m { () => {}; } } } m!();"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"mod a { #[macro_use] mod b { macro_rules! m { () => {}; } } } m!();"}
+    text {"error":"names.resolution.expansion.unresolved-invocations"}
+    rustc {"error":"error"}
+
+macro.decl.scope.macro_use.prelude/1
+  {"edition":"2024","check":"#![no_std] #[macro_use] extern crate alloc; mod a { fn f() { vec![1]; } }"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"#![no_std] mod a { #[macro_use] extern crate alloc; }"}
+    text {"error":"macro.decl.scope.macro_use.prelude"}
+    rustc {"error":"E0468"}
+
+# The second one had only names.scopes.intro.
+macro.decl.scope.macro_use.prelude/2
+  {"edition":"2024","check":"#![no_std] #[macro_use] extern crate alloc; mod n { macro_rules! vec { (@) => {}; } pub(crate) use vec; } use n::vec; vec!(@);"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"#![no_std] #[macro_use] extern crate alloc; fn f() { self::vec![1]; }"}
+    text {"error":["names.scopes.intro","names.resolution.expansion.unresolved-invocations"]}
+    rustc {"error":"E0433"}
+
+macro.decl.scope.macro_use.prelude/3
+  {"edition":"2024","check":"#![no_std] fn f() { vec![1]; } #[macro_use] extern crate alloc;"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"#![no_std] fn f() { vec![1]; } extern crate alloc;"}
+    text {"error":"names.resolution.expansion.unresolved-invocations"}
+    rustc {"error":"error"}
+
+macro.decl.scope.macro_use.prelude/9
+  {"edition":"2024","check":"#![no_std] #[macro_use] extern crate alloc; fn f() { vec![1]; format!(\"a\"); }"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"#![no_std] extern crate alloc; fn f() { vec![1]; }"}
+    text {"error":"names.resolution.expansion.unresolved-invocations"}
+    rustc {"error":"error"}
+
+macro.decl.scope.macro_use.prelude/10
+  {"edition":"2024","check":"#![no_std] #[macro_use(vec)] extern crate alloc; fn f() { vec![1]; }"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"#![no_std] #[macro_use(vec)] extern crate alloc; fn f() { format!(\"a\"); }"}
+    text {"error":"names.resolution.expansion.unresolved-invocations"}
+    rustc {"error":"error"}
+
+macro.decl.scope.macro_use.export/1
+  {"edition":"2024","check":"#![no_std] #[macro_use(vec)] extern crate alloc;"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"#![no_std] #[macro_use(no_such_macro)] extern crate alloc;"}
+    text {"error":"macro.decl.scope.macro_use.export"}
+    rustc {"error":"E0469"}
+
+# The second one had only names.scopes.intro.
+macro.decl.scope.macro_export.intro/1
+  {"edition":"2024","check":"mod a { #[macro_export] macro_rules! m { () => {}; } } self::m!(); m!(); mod b { super::m!(); crate::m!(); }"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"mod a { #[macro_export] macro_rules! m { () => {}; } } mod b { self::m!(); }"}
+    text {"error":["names.scopes.intro","names.resolution.expansion.unresolved-invocations"]}
+    rustc {"error":"E0433"}
+
+macro.decl.scope.macro_export.syntax/1
+  {"edition":"2024","check":"#[macro_export] macro_rules! a { () => {}; } #[macro_export(local_inner_macros)] macro_rules! b { () => {}; }"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"#[macro_export = \"a\"] macro_rules! a { () => {}; }"}
+    text {"error":"macro.decl.scope.macro_export.syntax"}
+    rustc {"error":"E0539"}
+
+macro.decl.scope.macro_export.duplicates/1
+  {"edition":"2024","check":"#[macro_export] #[macro_export] macro_rules! a { () => {}; } crate::a!();"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"mod h { #[macro_export(local_inner_macros)] #[macro_export] macro_rules! a { () => { b!(); }; } macro_rules! b { () => {} } } mod k { macro_rules! b { () => {} } crate::a!(); }"}
+    text {"error":"names.resolution.expansion.unresolved-invocations"}
+    rustc {"error":"E0433"}
+
+# The second one had only names.scopes.intro.
+macro.decl.scope.macro_export.path-based/1
+  {"edition":"2024","check":"macro_rules! m { () => {}; } m!();"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { () => {}; } self::m!();"}
+    text {"error":["names.scopes.intro","names.resolution.expansion.unresolved-invocations"]}
+    rustc {"error":"E0433"}
+
+# The second one had only names.scopes.intro.
+macro.decl.scope.macro_export.path-based/2
+  {"edition":"2024","check":"#[macro_export] macro_rules! m { () => {}; } self::m!(); crate::m!();"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { () => {}; } crate::m!();"}
+    text {"error":["names.scopes.intro","names.resolution.expansion.unresolved-invocations"]}
+    rustc {"error":"E0433"}
+
+# The second one had only names.scopes.intro.
+macro.decl.scope.macro_export.export/1
+  {"edition":"2024","check":"#![no_std] extern crate alloc; fn f() { alloc::vec![1]; }"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"#![no_std] extern crate alloc; fn f() { alloc::no_such_macro!(); }"}
+    text {"error":["names.scopes.intro","names.resolution.expansion.unresolved-invocations"]}
+    rustc {"error":"E0433"}
+
+macro.decl.scope.macro_export.macro_use/1
+  {"edition":"2024","check":"#![no_std] #[macro_use] extern crate alloc; mod a { mod b { fn f() { format!(\"a\"); } } }"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"#![no_std] extern crate alloc; mod a { mod b { fn f() { format!(\"a\"); } } }"}
+    text {"error":"names.resolution.expansion.unresolved-invocations"}
+    rustc {"error":"error"}
+
+macro.decl.scope.macro_export.local_inner_macros/1
+  {"edition":"2024","check":"mod a { #[macro_export(local_inner_macros)] macro_rules! helped { () => { helper!(); } } #[macro_export] macro_rules! helper { (()) => {}; () => {} } } crate::helped!();"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"mod a { #[macro_export(local_inner_macros)] macro_rules! helped { () => { helper!(1); } } #[macro_export] macro_rules! helper { () => {} } } mod b { macro_rules! helper { (1) => {} } crate::helped!(); }"}
+    text {"error":"macro.decl.transcription.intro"}
+    rustc {"error":"error"}
+
+macro.decl.hygiene.intro/2
+  {"edition":"2024","check":"fn f() { let x = 1; macro_rules! m { () => { x }; } { let y = 2; m!(); } }"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { () => { g() }; } fn f() { fn g() {} m!(); }"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { () => { x }; } fn f() { let x = 1; m!(); }"}
+    text {"error":"names.scopes.intro"}
+    rustc {"error":"E0425"}
+  {"edition":"2024","check":"macro_rules! m { () => { break 'a }; } fn f() { 'a: loop { m!(); } }"}
+    text {"error":"names.scopes.loop-label.scope"}
+    rustc {"error":"E0426"}
+
+macro.decl.hygiene.intro/5
+  {"edition":"2024","check":"macro_rules! m { ($x:ident) => { let $x = 1; }; } fn f() { m!(y); y; }"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { (d) => { let x = 1; }; (r) => { x; }; } fn f() { m!(d); m!(r); }"}
+    text {"error":"names.scopes.intro"}
+    rustc {"error":"E0425"}
+  {"edition":"2024","check":"macro_rules! m { () => { let x = 1; }; } fn f() { m!(); x; }"}
+    text {"error":"names.scopes.intro"}
+    rustc {"error":"E0425"}
+
+# The first one was to be taken, which the text doesn't say. The second one had only names.scopes.intro. The third one was added.
+macro.decl.hygiene.crate/2
+  {"edition":"2024","check":"mod a { #[macro_export] macro_rules! p { () => { $crate::q!() } } #[macro_export] macro_rules! q { () => {} } } mod b { crate::p!(); }"}
+    text {"error":["items.syntax","macro.invocation.item-statement"]}
+    rustc {"error":"error"}
+  {"edition":"2024","check":"macro_rules! p { () => { $crate::q!(); } } macro_rules! q { () => {} } p!();"}
+    text {"error":["names.scopes.intro","names.resolution.expansion.unresolved-invocations"]}
+    rustc {"error":"E0433"}
+  {"edition":"2024","check":"mod a { #[macro_export] macro_rules! p { () => { $crate::q!(); } } #[macro_export] macro_rules! q { () => {} } } mod b { crate::p!(); }"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+
+macro.decl.hygiene.crate/4
+  {"edition":"2024","check":"mod a { #[macro_export] macro_rules! p { () => { $crate::a::g() } } pub fn g() {} } fn f() { p!(); }"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"mod a { #[macro_export] macro_rules! p { () => { $crate::g() } } pub fn g() {} } fn f() { p!(); }"}
+    text {"error":"names.scopes.intro"}
+    rustc {"error":"E0425"}
+
+macro.decl.hygiene.vis/2
+  {"edition":"2024","check":"mod a { #[macro_export] macro_rules! p { () => { $crate::a::g() } } pub fn g() {} } fn f() { crate::p!(); }"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"mod a { #[macro_export] macro_rules! p { () => { $crate::a::g() } } fn g() {} } fn f() { crate::p!(); }"}
+    text {"error":"vis.access"}
+    rustc {"error":"E0603"}
+
+macro.decl.follow-set.token-restriction/2
+  {"edition":"2024","check":"macro_rules! m { ($i:expr , [ , ]) => {}; }"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($i:expr [ , ]) => {}; }"}
+    text {"error":"macro.decl.follow-set.token-expr-stmt"}
+    rustc {"error":"error"}
+
+macro.decl.follow-set.token-expr-stmt/1
+  {"edition":"2024","check":"macro_rules! m { ($a:expr => $b:expr, $c:stmt ; $d:stmt => $e:stmt, $f:expr) => {}; }"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($a:expr + b) => {}; }"}
+    text {"error":"macro.decl.follow-set.token-expr-stmt"}
+    rustc {"error":"error"}
+  {"edition":"2024","check":"macro_rules! m { ($a:stmt | b) => {}; }"}
+    text {"error":"macro.decl.follow-set.token-expr-stmt"}
+    rustc {"error":"error"}
+
+macro.decl.follow-set.token-pat_param/1
+  {"edition":"2024","check":"macro_rules! m { ($a:pat_param => $b:pat_param, $c:pat_param = $d:pat_param | $e:pat_param if $f:pat_param in) => {}; }"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($a:pat_param ; b) => {}; }"}
+    text {"error":"macro.decl.follow-set.token-pat_param"}
+    rustc {"error":"error"}
+  {"edition":"2024","check":"macro_rules! m { ($a:pat_param as) => {}; }"}
+    text {"error":"macro.decl.follow-set.token-pat_param"}
+    rustc {"error":"error"}
+
+macro.decl.follow-set.token-pat/1
+  {"edition":"2024","check":"macro_rules! m { ($a:pat => $b:pat, $c:pat = $d:pat if $e:pat in) => {}; }"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($a:pat | b) => {}; }"}
+    text {"error":"macro.decl.follow-set.token-pat"}
+    rustc {"error":"error"}
+  {"edition":"2024","check":"macro_rules! m { ($a:pat : b) => {}; }"}
+    text {"error":"macro.decl.follow-set.token-pat"}
+    rustc {"error":"error"}
+
+macro.decl.follow-set.token-path-ty/1
+  {"edition":"2024","check":"macro_rules! m { ($a:ty => $b:path, $c:ty = $d:path | $e:ty ; $f:path : $g:ty > $h:path >> $i:ty [] $j:path {} $k:ty as $l:path where $m:ty $n:block) => {}; }"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($a:ty + b) => {}; }"}
+    text {"error":"macro.decl.follow-set.token-path-ty"}
+    rustc {"error":"error"}
+  {"edition":"2024","check":"macro_rules! m { ($a:path ()) => {}; }"}
+    text {"error":"macro.decl.follow-set.token-path-ty"}
+    rustc {"error":"error"}
+  {"edition":"2024","check":"macro_rules! m { ($a:ty $b:expr) => {}; }"}
+    text {"error":"macro.decl.follow-set.token-path-ty"}
+    rustc {"error":"error"}
+
+macro.decl.follow-set.token-vis/1
+  {"edition":"2024","check":"macro_rules! m { ($a:vis, $b:vis x $c:vis r#priv $d:vis fn $e:vis & $f:vis [] $g:vis $h:ident $i:vis $j:ty, $k:vis $l:path) => {}; }"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($a:vis priv) => {}; }"}
+    text {"error":"macro.decl.follow-set.token-vis"}
+    rustc {"error":"error"}
+  {"edition":"2024","check":"macro_rules! m { ($a:vis ;) => {}; }"}
+    text {"error":"macro.decl.follow-set.token-vis"}
+    rustc {"error":"error"}
+  {"edition":"2024","check":"macro_rules! m { ($a:vis $b:expr) => {}; }"}
+    text {"error":"macro.decl.follow-set.token-vis"}
+    rustc {"error":"error"}
+
+macro.decl.follow-set.token-other/1
+  {"edition":"2024","check":"macro_rules! m { ($a:block + $b:ident - $c:item * $d:lifetime / $e:literal ( $f:meta ) $g:tt $h:meta #) => {}; }"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($a:ty +) => {}; }"}
+    text {"error":"macro.decl.follow-set.token-path-ty"}
+    rustc {"error":"error"}
+
+macro.decl.follow-set.edition2021/1
+  {"edition":"2018","check":"macro_rules! m { ($a:pat | b) => {}; }"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2021","check":"macro_rules! m { ($a:pat | b) => {}; }"}
+    text {"error":"macro.decl.follow-set.token-pat"}
+    rustc {"error":"error"}
+
+macro.decl.follow-set.repetition/3
+  {"edition":"2024","check":"macro_rules! m { ($($a:expr),*) => {}; }"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($($a:expr)+*) => {}; }"}
+    text {"error":"macro.decl.follow-set.token-expr-stmt"}
+    rustc {"error":"error"}
+  {"edition":"2024","check":"macro_rules! m { ($($a:ty)-*) => {}; }"}
+    text {"error":"macro.decl.follow-set.token-path-ty"}
+    rustc {"error":"error"}
+
+macro.decl.follow-set.repetition/4
+  {"edition":"2024","check":"macro_rules! m { ($(; $a:expr)*) => {}; } macro_rules! n { ($($a:expr)?) => {}; }"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($(+ $a:ty)*) => {}; }"}
+    text {"error":"macro.decl.follow-set.token-path-ty"}
+    rustc {"verdict":"ok"}
+
+macro.decl.follow-set.repetition/5
+  {"edition":"2024","check":"macro_rules! m { ($a:expr $(, b)+ c) => {}; }"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($a:expr $(b)+) => {}; }"}
+    text {"error":"macro.decl.follow-set.token-expr-stmt"}
+    rustc {"error":"error"}
+  {"edition":"2024","check":"macro_rules! m { ($(, $a:expr)+ c) => {}; }"}
+    text {"error":"macro.decl.follow-set.token-expr-stmt"}
+    rustc {"error":"error"}
+
+macro.decl.follow-set.repetition/6
+  {"edition":"2024","check":"macro_rules! m { ($a:expr $(, b)* ; c) => {}; } macro_rules! n { ($a:expr $(, b)+ c) => {}; }"}
+    text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! m { ($a:expr $(, b)* c) => {}; }"}
+    text {"error":"macro.decl.follow-set.token-expr-stmt"}
+    rustc {"error":"error"}
+  {"edition":"2024","check":"macro_rules! m { ($a:expr $(, b)? c) => {}; }"}
+    text {"error":"macro.decl.follow-set.token-expr-stmt"}
+    rustc {"error":"error"}

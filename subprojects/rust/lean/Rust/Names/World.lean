@@ -239,7 +239,8 @@ structure Crate where
   hasStd : Bool := false
   deriving Inhabited
 
-/-- What an invocation has to be expanded into. -/
+/-- What an invocation has to be expanded into: "Items including associated items" (macro.invocation.item), or what stands in "External blocks" (macro.invocation.extern). "Macros can expand to expressions,
+statements, items (including traits, impls, and foreign items), types, or patterns" (macro.decl.intro): the others are where bodies and types are read. -/
 inductive Place' where
   | items
   | associated (owner : ItemId)
@@ -328,6 +329,9 @@ structure World where
   expansions : Array Nat := #[0]
   /-- The expansion whose result is being collected. -/
   inside : Nat := 0
+  /-- Whether a name is taken now though an invocation in front of it isn't expanded yet, which could still give it to something else: "All name resolution candidates selected during macro expansion
+  are considered speculative." (names.resolution.expansion.speculation) -/
+  isSpeculative : Bool := false
   invocations : Array Invocation := #[]
   attributed : Array Attributed := #[]
   pending : Array Pending := #[]

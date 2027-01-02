@@ -1,17 +1,17 @@
 # <name> | <edition> | <what rustc says> | <the rule that it breaks> | <the program>
-gen-type-in-for | 2024 | E0658 | bound.higher-ranked.intro | type F = for<T> fn(T);
-gen-shadow-assoc | 2024 | E0403 | names.scopes.generic-parameters.shadow | trait S<T> { fn f<T>(); }
-gen-shadow-assoc-lifetime | 2024 | E0496 | names.scopes.generic-parameters.shadow | trait S<'a> { fn f<'a>(); }
-gen-shadow-assoc-const | 2024 | E0403 | names.scopes.generic-parameters.shadow | trait S<const N: usize> { fn f<const N: usize>(); }
-gen-shadow-impl | 2024 | E0403 | names.scopes.generic-parameters.shadow | struct S; impl<T: Copy> Tr<T> for S { fn f<T>() {} } trait Tr<T> { fn f<U>(); }
-gen-default-order | 2024 | error | items.generics.syntax | struct S<T = u8, U>(T, U);
+gen-type-in-for | 2024 | E0658 | ?bound.higher-ranked.intro | type F = for<T> fn(T);
+gen-shadow-assoc | 2024 | E0403 | ?names.scopes.generic-parameters.shadow | trait S<T> { fn f<T>(); }
+gen-shadow-assoc-lifetime | 2024 | E0496 | ?names.scopes.generic-parameters.shadow | trait S<'a> { fn f<'a>(); }
+gen-shadow-assoc-const | 2024 | E0403 | ?names.scopes.generic-parameters.shadow | trait S<const N: usize> { fn f<const N: usize>(); }
+gen-shadow-impl | 2024 | E0403 | ?names.scopes.generic-parameters.shadow | struct S; impl<T: Copy> Tr<T> for S { fn f<T>() {} } trait Tr<T> { fn f<U>(); }
+gen-default-order | 2024 | error | ?items.generics.syntax | struct S<T = u8, U>(T, U);
 gen-default-fn | 2024 | lint | ok | fn f<T = u8>() {}
 gen-default-impl | 2024 | lint | ok | struct S<T>(T); impl<T = u8> S<T> { }
 gen-default-const | 2024 | ok | ok | struct S<const N: usize = 3>([u8; N]);
-gen-default-const-order | 2024 | error | items.generics.syntax | struct S<const N: usize = 3, T>([T; N]);
+gen-default-const-order | 2024 | error | ?items.generics.syntax | struct S<const N: usize = 3, T>([T; N]);
 gen-const-bool | 2024 | ok | ok | struct S<const B: bool>;
-gen-const-str | 2024 | error | items.generics.const.allowed-types | struct S<const B: &'static str>;
-gen-const-dependent | 2024 | E0770 | items.generics.const.allowed-types | struct S<T, const B: T>(T);
+gen-const-str | 2024 | error | ?items.generics.const.allowed-types | struct S<const B: &'static str>;
+gen-const-dependent | 2024 | E0770 | ?items.generics.const.allowed-types | struct S<T, const B: T>(T);
 gen-unused-type | 2024 | E0392 | generics.fls_jzfk9fspzqja | struct S<T>;
 gen-unused-lifetime | 2024 | E0392 | generics.fls_jzfk9fspzqja | struct S<'a>;
 gen-unused-const | 2024 | ok | ok | struct S<const N: usize>;
@@ -19,346 +19,346 @@ gen-unused-fn | 2024 | ok | ok | fn f<T>() {}
 gen-unused-enum | 2024 | E0392 | generics.fls_x4s7p2v981r6 | enum E<T> { A }
 gen-unused-alias | 2024 | E0091 | items.generics.const.variance | type A<T> = u8;
 gen-impl-unconstrained | 2024 | E0207 | items.impl.generics.constrain | struct S; impl<T> S { }
-gen-raw-static | 2021 | E0262 | items.generics.invalid-lifetimes | fn f<'r#static>() {}
-gen-name-self | 2024 | error | crate.syntax | struct S<Self>(u8);
+gen-raw-static | 2021 | E0262 | ?items.generics.invalid-lifetimes | fn f<'r#static>() {}
+gen-name-self | 2024 | error | ?crate.syntax | struct S<Self>(u8);
 gen-type-primitive | 2024 | ok | ok | struct S<u8>(u8);
-mod-file-missing | 2024 | E0583 | items.mod.outlined.search | mod nowhere;
-foreign-mod-safe | 2024 | error | items.extern.unsafe-required | extern "C" { fn f(); }
+mod-file-missing | 2024 | E0583 | ?items.mod.outlined.search | mod nowhere;
+foreign-mod-safe | 2024 | error | ?items.extern.unsafe-required | extern "C" { fn f(); }
 foreign-2021 | 2021 | ok | ok | extern "C" { fn f(); }
 foreign-safe-item | 2024 | ok | ok | unsafe extern "C" { safe fn f(); }
-foreign-safe-item-plain | 2021 | error | items.extern.edition2024 | extern "C" { safe fn f(); }
-foreign-body | 2024 | error | items.extern.fn.body | unsafe extern "C" { fn f() {} }
-foreign-const | 2024 | error | crate.syntax | unsafe extern "C" { const A: u8; }
-foreign-generic | 2024 | E0044 | ffi.fls_m7tu4w4lk8v | unsafe extern "C" { fn f<T>(x: T); }
+foreign-safe-item-plain | 2021 | error | ?items.extern.edition2024 | extern "C" { safe fn f(); }
+foreign-body | 2024 | error | ?items.extern.fn.body | unsafe extern "C" { fn f() {} }
+foreign-const | 2024 | error | ?crate.syntax | unsafe extern "C" { const A: u8; }
+foreign-generic | 2024 | E0044 | ?ffi.fls_m7tu4w4lk8v | unsafe extern "C" { fn f<T>(x: T); }
 foreign-static | 2024 | ok | ok | unsafe extern "C" { static A: u8; static mut B: u8; }
-foreign-static-value | 2024 | error | items.static.init-omission | unsafe extern "C" { static A: u8 = 1; }
-static-none | 2024 | error | items.static.init-omission | static A: u8;
-const-none | 2024 | error | items.const.expr-omission | const A: u8;
-fn-none | 2024 | error | items.fn.body.bodyless | fn f();
+foreign-static-value | 2024 | error | ?items.static.init-omission | unsafe extern "C" { static A: u8 = 1; }
+static-none | 2024 | error | ?items.static.init-omission | static A: u8;
+const-none | 2024 | error | ?items.const.expr-omission | const A: u8;
+fn-none | 2024 | error | ?items.fn.body.bodyless | fn f();
 trait-fn-none | 2024 | ok | ok | trait T { fn f(); const C: u8; type U; }
-impl-fn-none | 2024 | error | items.fn.body.bodyless | struct S; impl S { fn f(); }
-impl-const-none | 2024 | error | items.const.expr-omission | struct S; impl S { const C: u8; }
-impl-type | 2024 | E0658 | items.impl.inherent.type-alias | struct S; impl S { type T = u8; }
-trait-pub | 2024 | E0449 | items.traits.associated-visibility | trait T { pub fn f(); }
-impl-trait-pub | 2024 | E0449 | items.traits.associated-visibility | trait T { fn f(); } struct S; impl T for S { pub fn f() {} }
-pub-impl | 2024 | E0449 | items.impl.syntax | struct S; pub impl S {}
-pub-extern | 2024 | E0449 | items.extern.syntax | pub extern "C" { }
-variant-pub | 2024 | E0449 | items.enum.variant-visibility | enum E { pub A }
-variant-field-pub | 2024 | E0449 | items.enum.variant-visibility | enum E { A(pub u8) }
+impl-fn-none | 2024 | error | ?items.fn.body.bodyless | struct S; impl S { fn f(); }
+impl-const-none | 2024 | error | ?items.const.expr-omission | struct S; impl S { const C: u8; }
+impl-type | 2024 | E0658 | ?items.impl.inherent.type-alias | struct S; impl S { type T = u8; }
+trait-pub | 2024 | E0449 | ?items.traits.associated-visibility | trait T { pub fn f(); }
+impl-trait-pub | 2024 | E0449 | ?items.traits.associated-visibility | trait T { fn f(); } struct S; impl T for S { pub fn f() {} }
+pub-impl | 2024 | E0449 | ?items.impl.syntax | struct S; pub impl S {}
+pub-extern | 2024 | E0449 | ?items.extern.syntax | pub extern "C" { }
+variant-pub | 2024 | E0449 | ?items.enum.variant-visibility | enum E { pub A }
+variant-field-pub | 2024 | E0449 | ?items.enum.variant-visibility | enum E { A(pub u8) }
 enum-empty | 2024 | ok | ok | enum E {}
-union-empty | 2024 | error | items.union.fieldless | union U {}
-union-dup | 2024 | E0124 | types-and-traits.fls_r885av95eivp | union U { a: u8, a: u16 }
-type-none | 2024 | error | items.type.associated-type | type A;
-use-in-trait | 2024 | error | crate.syntax | trait T { use std::fmt; }
-self-param-free | 2024 | error | items.fn.params.self-restriction | fn f(self) {}
+union-empty | 2024 | error | ?items.union.fieldless | union U {}
+union-dup | 2024 | E0124 | ?types-and-traits.fls_r885av95eivp | union U { a: u8, a: u16 }
+type-none | 2024 | error | ?items.type.associated-type | type A;
+use-in-trait | 2024 | error | ?crate.syntax | trait T { use std::fmt; }
+self-param-free | 2024 | error | ?items.fn.params.self-restriction | fn f(self) {}
 self-param-trait | 2024 | ok | ok | trait T { fn f(self); }
-self-param-second | 2024 | error | crate.syntax | trait T { fn f(a: u8, self); }
-param-dup | 2024 | E0415 | patterns.ident.unique | fn f(a: u8, a: u8) {}
-param-dup-pattern | 2024 | E0415 | patterns.ident.unique | fn f((a, a): (u8, u8)) {}
-trait-param-pattern | 2024 | E0642 | items.traits.params.patterns-no-body | trait T { fn f((a, b): (u8, u8)); }
+self-param-second | 2024 | error | ?crate.syntax | trait T { fn f(a: u8, self); }
+param-dup | 2024 | E0415 | ?patterns.ident.unique | fn f(a: u8, a: u8) {}
+param-dup-pattern | 2024 | E0415 | ?patterns.ident.unique | fn f((a, a): (u8, u8)) {}
+trait-param-pattern | 2024 | E0642 | ?items.traits.params.patterns-no-body | trait T { fn f((a, b): (u8, u8)); }
 trait-param-mut | 2024 | lint | ok | trait T { fn f(mut a: u8); }
 trait-param-default-pattern | 2024 | ok | ok | trait T { fn f((a, b): (u8, u8)) {} }
-variadic | 2024 | error | items.fn.c-variadic.abi | fn f(a: u8, ...) {}
+variadic | 2024 | error | ?items.fn.c-variadic.abi | fn f(a: u8, ...) {}
 variadic-foreign | 2024 | ok | ok | unsafe extern "C" { fn f(a: u8, ...); }
 variadic-foreign-only | 2024 | ok | ok | unsafe extern "C" { fn f(...); }
-main-missing-arg | 2024 | error | crate.syntax | fn f(u8) {}
+main-missing-arg | 2024 | error | ?crate.syntax | fn f(u8) {}
 trait-2015-anonymous | 2015 | ok | ok | trait T { fn f(u8); }
-trait-2018-anonymous | 2018 | error | crate.syntax | trait T { fn f(u8); }
+trait-2018-anonymous | 2018 | error | ?crate.syntax | trait T { fn f(u8); }
 async-trait | 2024 | ok | ok | trait T { async fn f(); }
-const-trait-fn | 2024 | E0379 | items.traits.const-fn | trait T { const fn f(); }
-impl-const-trait-fn | 2024 | E0379 | items.traits.const-fn | trait T { fn f(); } struct S; impl T for S { const fn f() {} }
-unsafe-impl-inherent | 2024 | E0197 | crate.syntax | struct S; unsafe impl S {}
-async-const | 2024 | error | functions.fls_nwywh1vjt6rr | const async fn f() {}
-async-2015 | 2015 | E0670 | items.fn.async.edition2018 | async fn f() {}
-fn-safe-free | 2024 | error | items.fn.safety-qualifiers | safe fn f() {}
-fn-safe-method | 2024 | error | items.fn.safety-qualifiers | struct S; impl S { safe fn f() {} }
-fn-safe-trait | 2024 | error | items.fn.safety-qualifiers | trait T { safe fn f(); }
+const-trait-fn | 2024 | E0379 | ?items.traits.const-fn | trait T { const fn f(); }
+impl-const-trait-fn | 2024 | E0379 | ?items.traits.const-fn | trait T { fn f(); } struct S; impl T for S { const fn f() {} }
+unsafe-impl-inherent | 2024 | E0197 | ?crate.syntax | struct S; unsafe impl S {}
+async-const | 2024 | error | ?functions.fls_nwywh1vjt6rr | const async fn f() {}
+async-2015 | 2015 | E0670 | ?items.fn.async.edition2018 | async fn f() {}
+fn-safe-free | 2024 | error | ?items.fn.safety-qualifiers | safe fn f() {}
+fn-safe-method | 2024 | error | ?items.fn.safety-qualifiers | struct S; impl S { safe fn f() {} }
+fn-safe-trait | 2024 | error | ?items.fn.safety-qualifiers | trait T { safe fn f(); }
 fn-unsafe-free | 2024 | ok | ok | unsafe fn f() {}
 fn-const-unsafe | 2024 | ok | ok | const unsafe fn f() {}
 fn-async-unsafe | 2024 | ok | ok | async unsafe fn f() {}
-fn-async-const-order | 2024 | error | functions.fls_nwywh1vjt6rr | const async unsafe fn f() {}
+fn-async-const-order | 2024 | error | ?functions.fls_nwywh1vjt6rr | const async unsafe fn f() {}
 fn-extern-c | 2024 | ok | ok | extern "C" fn f() {}
 fn-extern-plain | 2024 | ok | ok | extern fn f() {}
-fn-extern-unknown | 2024 | E0703 | items.extern.abi.intro | extern "D" fn f() {}
+fn-extern-unknown | 2024 | E0703 | ?items.extern.abi.intro | extern "D" fn f() {}
 fn-extern-cdecl | 2024 | ok | ok | extern "cdecl" fn f() {}
-fn-extern-stdcall | 2024 | E0570 | items.extern.abi.stdcall | extern "stdcall" fn f() {}
+fn-extern-stdcall | 2024 | E0570 | ?items.extern.abi.stdcall | extern "stdcall" fn f() {}
 fn-extern-sysv64 | 2024 | ok | ok | extern "sysv64" fn f() {}
 fn-extern-win64 | 2024 | ok | ok | extern "win64" fn f() {}
 fn-extern-efiapi | 2024 | ok | ok | extern "efiapi" fn f() {}
-fn-extern-aapcs | 2024 | E0570 | items.extern.abi.aapcs | extern "aapcs" fn f() {}
+fn-extern-aapcs | 2024 | E0570 | ?items.extern.abi.aapcs | extern "aapcs" fn f() {}
 fn-extern-rust | 2024 | ok | ok | extern "Rust" fn f() {}
 fn-extern-system-unwind | 2024 | ok | ok | extern "system-unwind" fn f() {}
 fn-extern-raw-string | 2024 | ok | ok | extern r"C" fn f() {}
-fn-extern-rust-unwind | 2024 | E0703 | items.extern.abi.intro | extern "Rust-unwind" fn f() {}
-fn-pointer-abi | 2024 | E0703 | items.extern.abi.intro | fn f(x: extern "D" fn()) {}
-fn-pointer-abi-stdcall | 2024 | E0570 | items.extern.abi.stdcall | fn f(x: extern "stdcall" fn()) {}
+fn-extern-rust-unwind | 2024 | E0703 | ?items.extern.abi.intro | extern "Rust-unwind" fn f() {}
+fn-pointer-abi | 2024 | E0703 | ?items.extern.abi.intro | fn f(x: extern "D" fn()) {}
+fn-pointer-abi-stdcall | 2024 | E0570 | ?items.extern.abi.stdcall | fn f(x: extern "stdcall" fn()) {}
 fn-custom | 2024 | ok | ok | #[unsafe(naked)] unsafe extern "custom" fn f() { core::arch::naked_asm!("ret") }
-fn-custom-not-naked | 2024 | error | items.fn.extern.custom.naked | unsafe extern "custom" fn f() { }
-fn-custom-safe | 2024 | error | items.fn.extern.custom.signature | #[unsafe(naked)] extern "custom" fn f() { core::arch::naked_asm!("ret") }
-fn-custom-param | 2024 | error | items.fn.extern.custom.signature | #[unsafe(naked)] unsafe extern "custom" fn f(x: u8) { core::arch::naked_asm!("ret") }
-fn-custom-result | 2024 | error | items.fn.extern.custom.signature | #[unsafe(naked)] unsafe extern "custom" fn f() -> u8 { core::arch::naked_asm!("ret") }
+fn-custom-not-naked | 2024 | error | ?items.fn.extern.custom.naked | unsafe extern "custom" fn f() { }
+fn-custom-safe | 2024 | error | ?items.fn.extern.custom.signature | #[unsafe(naked)] extern "custom" fn f() { core::arch::naked_asm!("ret") }
+fn-custom-param | 2024 | error | ?items.fn.extern.custom.signature | #[unsafe(naked)] unsafe extern "custom" fn f(x: u8) { core::arch::naked_asm!("ret") }
+fn-custom-result | 2024 | error | ?items.fn.extern.custom.signature | #[unsafe(naked)] unsafe extern "custom" fn f() -> u8 { core::arch::naked_asm!("ret") }
 fn-custom-unit | 2024 | ok | ok | #[unsafe(naked)] unsafe extern "custom" fn f() -> () { core::arch::naked_asm!("ret") }
 variadic-def | 2024 | ok | ok | unsafe extern "C" fn f(a: u8, ap: ...) {}
-variadic-def-safe | 2024 | error | items.fn.c-variadic.safety | extern "C" fn f(a: u8, ap: ...) {}
-variadic-def-rust | 2024 | error | items.fn.c-variadic.abi | unsafe fn f(ap: ...) {}
-variadic-def-sysv | 2024 | error | items.fn.c-variadic.abi | unsafe extern "sysv64" fn f(ap: ...) {}
-variadic-def-unnamed | 2024 | error | items.fn.params.varargs | unsafe extern "C" fn f(...) {}
-variadic-def-async | 2024 | error | items.fn.c-variadic.async | async unsafe extern "C" fn f(ap: ...) {}
-variadic-def-const | 2024 | E0658 | items.fn.c-variadic.const | const unsafe extern "C" fn f(ap: ...) {}
-variadic-def-first | 2024 | error | items.fn.params.varargs | unsafe extern "C" fn f(ap: ..., a: u8) {}
+variadic-def-safe | 2024 | error | ?items.fn.c-variadic.safety | extern "C" fn f(a: u8, ap: ...) {}
+variadic-def-rust | 2024 | error | ?items.fn.c-variadic.abi | unsafe fn f(ap: ...) {}
+variadic-def-sysv | 2024 | error | ?items.fn.c-variadic.abi | unsafe extern "sysv64" fn f(ap: ...) {}
+variadic-def-unnamed | 2024 | error | ?items.fn.params.varargs | unsafe extern "C" fn f(...) {}
+variadic-def-async | 2024 | error | ?items.fn.c-variadic.async | async unsafe extern "C" fn f(ap: ...) {}
+variadic-def-const | 2024 | E0658 | ?items.fn.c-variadic.const | const unsafe extern "C" fn f(ap: ...) {}
+variadic-def-first | 2024 | error | ?items.fn.params.varargs | unsafe extern "C" fn f(ap: ..., a: u8) {}
 variadic-trait | 2024 | ok | ok | trait T { unsafe extern "C" fn f(ap: ...); }
-variadic-trait-unnamed | 2024 | error | items.fn.params.varargs | trait T { unsafe extern "C" fn f(...); }
-variadic-trait-safe | 2024 | error | items.fn.c-variadic.safety | trait T { extern "C" fn f(ap: ...); }
-variadic-closure | 2024 | error | crate.syntax | fn f() { let x = |ap: ...| {}; }
-variadic-foreign-rust | 2024 | E0045 | items.extern.variadic.conventions | unsafe extern "Rust" { fn f(a: u8, ...); }
+variadic-trait-unnamed | 2024 | error | ?items.fn.params.varargs | trait T { unsafe extern "C" fn f(...); }
+variadic-trait-safe | 2024 | error | ?items.fn.c-variadic.safety | trait T { extern "C" fn f(ap: ...); }
+variadic-closure | 2024 | error | ?crate.syntax | fn f() { let x = |ap: ...| {}; }
+variadic-foreign-rust | 2024 | E0045 | ?items.extern.variadic.conventions | unsafe extern "Rust" { fn f(a: u8, ...); }
 variadic-foreign-safe | 2024 | ok | ok | unsafe extern "C" { safe fn f(a: u8, ...); }
-variadic-foreign-first | 2024 | error | items.fn.params.varargs | unsafe extern "C" { fn f(..., a: u8); }
+variadic-foreign-first | 2024 | error | ?items.fn.params.varargs | unsafe extern "C" { fn f(..., a: u8); }
 variadic-pointer | 2024 | ok | ok | fn f(x: unsafe extern "C" fn(u8, ...)) {}
-variadic-pointer-rust | 2024 | E0045 | items.extern.variadic.conventions | fn f(x: unsafe fn(u8, ...)) {}
-foreign-plain-2024 | 2024 | error | items.extern.unsafe-required | extern "C" {}
+variadic-pointer-rust | 2024 | E0045 | ?items.extern.variadic.conventions | fn f(x: unsafe fn(u8, ...)) {}
+foreign-plain-2024 | 2024 | error | ?items.extern.unsafe-required | extern "C" {}
 foreign-unsafe-2015 | 2015 | ok | ok | unsafe extern "C" { safe fn f(); unsafe fn g(); }
-foreign-qualifier-plain | 2021 | error | items.extern.edition2024 | extern "C" { unsafe fn f(); }
-foreign-const-fn | 2024 | error | items.extern.fn.qualifiers | unsafe extern "C" { const fn f(); }
-foreign-async-fn | 2024 | error | items.extern.fn.qualifiers | unsafe extern "C" { async fn f(); }
-foreign-extern-fn | 2024 | error | items.extern.fn.qualifiers | unsafe extern "C" { extern "C" fn f(); }
-foreign-pattern | 2024 | E0130 | items.extern.fn.param-patterns | unsafe extern "C" { fn f((a, b): (u8, u8)); }
-foreign-pattern-mut | 2024 | E0130 | items.extern.fn.param-patterns | unsafe extern "C" { fn f(mut a: u8); }
+foreign-qualifier-plain | 2021 | error | ?items.extern.edition2024 | extern "C" { unsafe fn f(); }
+foreign-const-fn | 2024 | error | ?items.extern.fn.qualifiers | unsafe extern "C" { const fn f(); }
+foreign-async-fn | 2024 | error | ?items.extern.fn.qualifiers | unsafe extern "C" { async fn f(); }
+foreign-extern-fn | 2024 | error | ?items.extern.fn.qualifiers | unsafe extern "C" { extern "C" fn f(); }
+foreign-pattern | 2024 | E0130 | ?items.extern.fn.param-patterns | unsafe extern "C" { fn f((a, b): (u8, u8)); }
+foreign-pattern-mut | 2024 | E0130 | ?items.extern.fn.param-patterns | unsafe extern "C" { fn f(mut a: u8); }
 foreign-pattern-wild | 2024 | ok | ok | unsafe extern "C" { fn f(_: u8); }
 foreign-static-safe | 2024 | ok | ok | unsafe extern "C" { safe static A: u8; }
-foreign-static-safe-plain | 2021 | error | items.extern.edition2024 | extern "C" { safe static A: u8; }
+foreign-static-safe-plain | 2021 | error | ?items.extern.edition2024 | extern "C" { safe static A: u8; }
 foreign-static-unsafe | 2024 | ok | ok | unsafe extern "C" { unsafe static A: u8; }
-foreign-custom-safe | 2024 | error | items.extern.fn.qualifiers | unsafe extern "custom" { safe fn f(); }
+foreign-custom-safe | 2024 | error | ?items.extern.fn.qualifiers | unsafe extern "custom" { safe fn f(); }
 foreign-custom | 2024 | ok | ok | unsafe extern "custom" { fn f(); }
-foreign-type | 2024 | E0658 | crate.syntax | unsafe extern "C" { type A; }
-foreign-abi-unknown | 2024 | E0703 | items.extern.abi.intro | unsafe extern "D" { }
-foreign-abi-stdcall | 2024 | E0570 | items.extern.abi.stdcall | unsafe extern "stdcall" { }
+foreign-type | 2024 | E0658 | ?crate.syntax | unsafe extern "C" { type A; }
+foreign-abi-unknown | 2024 | E0703 | ?items.extern.abi.intro | unsafe extern "D" { }
+foreign-abi-stdcall | 2024 | E0570 | ?items.extern.abi.stdcall | unsafe extern "stdcall" { }
 foreign-pub | 2024 | ok | ok | unsafe extern "C" { pub fn f(); }
 foreign-macro | 2024 | ok | ok | macro_rules! m { () => { fn g(); } } unsafe extern "C" { m!(); }
-foreign-self | 2024 | error | items.fn.params.self-restriction | unsafe extern "C" { fn f(self); }
-static-safe | 2024 | error | items.static.safety-qualifiers | safe static A: u8 = 1;
-static-unsafe | 2024 | error | items.static.safety-qualifiers | unsafe static A: u8 = 1;
+foreign-self | 2024 | error | ?items.fn.params.self-restriction | unsafe extern "C" { fn f(self); }
+static-safe | 2024 | error | ?items.static.safety-qualifiers | safe static A: u8 = 1;
+static-unsafe | 2024 | error | ?items.static.safety-qualifiers | unsafe static A: u8 = 1;
 static-mut | 2024 | ok | ok | static mut A: u8 = 1;
-static-const | 2024 | error | crate.syntax | const static A: u8 = 1;
+static-const | 2024 | error | ?crate.syntax | const static A: u8 = 1;
 const-underscore | 2024 | ok | ok | const _: u8 = 1; const _: u8 = 2;
-const-underscore-assoc | 2024 | error | items.const.unnamed.intro | struct S; impl S { const _: u8 = 1; }
-const-underscore-trait | 2024 | error | items.const.unnamed.intro | trait T { const _: u8; }
-const-mut | 2024 | error | crate.syntax | const mut A: u8 = 1;
-const-untyped | 2024 | error | crate.syntax | const A = 1;
-static-underscore | 2024 | error | crate.syntax | static _: u8 = 1;
-const-none-trait-impl | 2024 | error | items.const.expr-omission | trait T { const C: u8; } struct S; impl T for S { const C: u8; }
+const-underscore-assoc | 2024 | error | ?items.const.unnamed.intro | struct S; impl S { const _: u8 = 1; }
+const-underscore-trait | 2024 | error | ?items.const.unnamed.intro | trait T { const _: u8; }
+const-mut | 2024 | error | ?crate.syntax | const mut A: u8 = 1;
+const-untyped | 2024 | error | ?crate.syntax | const A = 1;
+static-underscore | 2024 | error | ?crate.syntax | static _: u8 = 1;
+const-none-trait-impl | 2024 | error | ?items.const.expr-omission | trait T { const C: u8; } struct S; impl T for S { const C: u8; }
 const-default-trait | 2024 | ok | ok | trait T { const C: u8 = 1; }
-type-bounds-free | 2024 | error | items.type.associated-type | type A: Copy = u8;
+type-bounds-free | 2024 | error | ?items.type.associated-type | type A: Copy = u8;
 type-bounds-trait | 2024 | ok | ok | trait T { type A: Copy; }
-type-default-trait | 2024 | E0658 | items.type.associated-trait | trait T { type A = u8; }
-type-bounds-impl | 2024 | error | items.type.associated-impl | trait T { type A; } struct S; impl T for S { type A: Copy = u8; }
-type-none-impl | 2024 | error | items.type.associated-impl | trait T { type A; } struct S; impl T for S { type A; }
+type-default-trait | 2024 | E0658 | ?items.type.associated-trait | trait T { type A = u8; }
+type-bounds-impl | 2024 | error | ?items.type.associated-impl | trait T { type A; } struct S; impl T for S { type A: Copy = u8; }
+type-none-impl | 2024 | error | ?items.type.associated-impl | trait T { type A; } struct S; impl T for S { type A; }
 type-where-before | 2024 | ok | ok | type A<T> where T: Copy = Vec<T>;
-type-where-after | 2024 | error | items.type.deprecated | type A<T> = Vec<T> where T: Copy;
+type-where-after | 2024 | error | ?items.type.deprecated | type A<T> = Vec<T> where T: Copy;
 type-where-free-after | 2024 | ok | ok | trait T { type A<U> where U: Copy; } struct S; impl T for S { type A<U> = U where U: Copy; }
 impl-vis-fn | 2024 | ok | ok | struct S; impl S { pub fn f() {} pub const C: u8 = 1; }
 trait-vis-empty-fragment | 2024 | ok | ok | macro_rules! m { ($v:vis $n:ident) => { $v fn $n(); } } trait T { m!(f); }
-trait-vis-fragment | 2024 | E0449 | items.traits.associated-visibility | macro_rules! m { ($v:vis $n:ident) => { $v fn $n(); } } trait T { m!(pub f); }
-trait-vis-const | 2024 | E0449 | items.traits.associated-visibility | trait T { pub const C: u8; }
-trait-vis-type | 2024 | E0449 | items.traits.associated-visibility | trait T { pub type A; }
-impl-trait-vis-type | 2024 | E0449 | items.traits.associated-visibility | trait T { type A; } struct S; impl T for S { pub type A = u8; }
-enum-vis-crate | 2024 | E0449 | items.enum.variant-visibility | enum E { pub(crate) A }
-enum-vis-field-struct | 2024 | E0449 | items.enum.variant-visibility | enum E { A { pub x: u8 } }
+trait-vis-fragment | 2024 | E0449 | ?items.traits.associated-visibility | macro_rules! m { ($v:vis $n:ident) => { $v fn $n(); } } trait T { m!(pub f); }
+trait-vis-const | 2024 | E0449 | ?items.traits.associated-visibility | trait T { pub const C: u8; }
+trait-vis-type | 2024 | E0449 | ?items.traits.associated-visibility | trait T { pub type A; }
+impl-trait-vis-type | 2024 | E0449 | ?items.traits.associated-visibility | trait T { type A; } struct S; impl T for S { pub type A = u8; }
+enum-vis-crate | 2024 | E0449 | ?items.enum.variant-visibility | enum E { pub(crate) A }
+enum-vis-field-struct | 2024 | E0449 | ?items.enum.variant-visibility | enum E { A { pub x: u8 } }
 enum-vis-macro-empty | 2024 | ok | ok | macro_rules! m { ($v:vis $n:ident) => { enum $n { $v A, $v B($v u8), $v C { $v x: u8 } } } } m!(E);
 enum-discriminant-unit | 2024 | ok | ok | enum E { A = 1, B }
-enum-discriminant-tuple | 2024 | E0732 | items.enum.discriminant.explicit.intro | enum E { A = 1, B(u8) }
+enum-discriminant-tuple | 2024 | E0732 | ?items.enum.discriminant.explicit.intro | enum E { A = 1, B(u8) }
 enum-discriminant-tuple-repr | 2024 | ok | ok | #[repr(u8)] enum E { A = 1, B(u8) }
 enum-discriminant-on-tuple | 2024 | ok | ok | #[repr(u8)] enum E { A, B(u8) = 3 }
-enum-discriminant-repr-c | 2024 | E0732 | items.enum.discriminant.explicit.intro | #[repr(C)] enum E { A = 1, B(u8) }
-enum-discriminant-empty-tuple | 2024 | E0732 | items.enum.discriminant.explicit.intro | enum E { A = 1, B() }
-enum-discriminant-generic | 2024 | error | items.enum.discriminant.restrictions.generics | #[repr(u32)] enum E<const N: u32> { A = N }
-trait-fn-pattern-ref | 2024 | E0642 | items.traits.params.patterns-no-body | trait T { fn f(&x: &u8); }
+enum-discriminant-repr-c | 2024 | E0732 | ?items.enum.discriminant.explicit.intro | #[repr(C)] enum E { A = 1, B(u8) }
+enum-discriminant-empty-tuple | 2024 | E0732 | ?items.enum.discriminant.explicit.intro | enum E { A = 1, B() }
+enum-discriminant-generic | 2024 | error | ?items.enum.discriminant.restrictions.generics | #[repr(u32)] enum E<const N: u32> { A = N }
+trait-fn-pattern-ref | 2024 | E0642 | ?items.traits.params.patterns-no-body | trait T { fn f(&x: &u8); }
 trait-fn-pattern-wild | 2024 | ok | ok | trait T { fn f(_: u8); }
-trait-fn-pattern-2015 | 2015 | E0642 | items.traits.params.restriction-patterns.edition2018 | trait T { fn f((a, b): (u8, u8)) {} }
+trait-fn-pattern-2015 | 2015 | E0642 | ?items.traits.params.restriction-patterns.edition2018 | trait T { fn f((a, b): (u8, u8)) {} }
 trait-fn-pattern-2015-ref | 2015 | ok | ok | trait T { fn f(&x: &u8) {} }
 trait-fn-pattern-2015-refref | 2015 | ok | ok | trait T { fn f(&&x: &&u8) {} }
 trait-fn-pattern-2015-mut | 2015 | ok | ok | trait T { fn f(mut x: u8) {} }
-trait-fn-pattern-2015-at | 2015 | E0642 | items.traits.params.restriction-patterns.edition2018 | trait T { fn f(x @ _: u8) {} }
+trait-fn-pattern-2015-at | 2015 | E0642 | ?items.traits.params.restriction-patterns.edition2018 | trait T { fn f(x @ _: u8) {} }
 trait-impl-pattern-2015 | 2015 | ok | ok | trait T { fn f(x: (u8, u8)); } struct S; impl T for S { fn f((a, b): (u8, u8)) {} }
-trait-const-fn-default | 2024 | E0379 | items.traits.const-fn | trait T { const fn f() {} }
-trait-async-2015 | 2015 | E0670 | items.fn.async.edition2018 | trait T { async fn f(); }
+trait-const-fn-default | 2024 | E0379 | ?items.traits.const-fn | trait T { const fn f() {} }
+trait-async-2015 | 2015 | E0670 | ?items.fn.async.edition2018 | trait T { async fn f(); }
 trait-unsafe | 2024 | ok | ok | unsafe trait T {} struct S; unsafe impl T for S {}
-trait-unsafe-missing | 2024 | E0200 | items.impl.trait.safety | unsafe trait T {} struct S; impl T for S {}
-trait-unsafe-extra | 2024 | E0199 | items.impl.trait.safety | trait T {} struct S; unsafe impl T for S {}
-trait-auto | 2024 | E0658 | crate.syntax | auto trait T {}
-impl-negative | 2024 | E0658 | lang-types.auto-traits.negative | trait T {} struct S; impl !T for S {}
-impl-negative-inherent | 2024 | error | crate.syntax | struct S; impl !S {}
-impl-struct-as-trait | 2024 | E0404 | bound.intro | struct S; struct U; impl S for U {}
-impl-default-fn | 2024 | E0658 | crate.syntax | trait T { fn f() {} } struct S; impl T for S { default fn f() {} }
-impl-const-trait | 2024 | E0658 | crate.syntax | trait T {} struct S; const impl T for S {}
+trait-unsafe-missing | 2024 | E0200 | ?items.impl.trait.safety | unsafe trait T {} struct S; impl T for S {}
+trait-unsafe-extra | 2024 | E0199 | ?items.impl.trait.safety | trait T {} struct S; unsafe impl T for S {}
+trait-auto | 2024 | E0658 | ?crate.syntax | auto trait T {}
+impl-negative | 2024 | E0658 | ?lang-types.auto-traits.negative | trait T {} struct S; impl !T for S {}
+impl-negative-inherent | 2024 | error | ?crate.syntax | struct S; impl !S {}
+impl-struct-as-trait | 2024 | E0404 | ?bound.intro | struct S; struct U; impl S for U {}
+impl-default-fn | 2024 | E0658 | ?crate.syntax | trait T { fn f() {} } struct S; impl T for S { default fn f() {} }
+impl-const-trait | 2024 | E0658 | ?crate.syntax | trait T {} struct S; const impl T for S {}
 union-one | 2024 | ok | ok | union U { a: u8 }
-union-tuple | 2024 | error | crate.syntax | union U(u8);
+union-tuple | 2024 | error | ?crate.syntax | union U(u8);
 struct-empty | 2024 | ok | ok | struct S {} struct T(); struct U;
 struct-trailing | 2024 | ok | ok | struct S { a: u8, } struct T(u8,);
 gen-default-struct | 2024 | ok | ok | struct S<T = u8>(T);
 gen-default-enum | 2024 | ok | ok | enum E<T = u8> { A(T) }
 gen-default-trait | 2024 | ok | ok | trait T<U = u8> {}
 gen-default-alias | 2024 | ok | ok | type A<T = u8> = Vec<T>;
-gen-default-gat | 2024 | error | items.generics.syntax | trait T { type A<U = u8>; }
+gen-default-gat | 2024 | error | ?items.generics.syntax | trait T { type A<U = u8>; }
 gen-default-method | 2024 | lint | ok | struct S; impl S { fn f<T = u8>() {} }
-gen-default-const-fn | 2024 | error | items.generics.syntax | fn f<const N: usize = 3>() {}
+gen-default-const-fn | 2024 | error | ?items.generics.syntax | fn f<const N: usize = 3>() {}
 gen-default-const-after-type | 2024 | ok | ok | struct S<T = u8, const N: usize = 1>([T; N]);
 gen-default-type-after-const | 2024 | ok | ok | struct S<const N: usize = 1, T = u8>([T; N]);
-gen-default-middle | 2024 | error | items.generics.syntax | struct S<T, U = u8, V>(T, U, V);
-gen-default-lifetime | 2024 | error | crate.syntax | struct S<'a = 'static>(&'a u8);
+gen-default-middle | 2024 | error | ?items.generics.syntax | struct S<T, U = u8, V>(T, U, V);
+gen-default-lifetime | 2024 | error | ?crate.syntax | struct S<'a = 'static>(&'a u8);
 gen-const-types | 2024 | ok | ok | struct S<const A: u8, const B: i128, const C: char, const D: isize>;
-gen-const-float | 2024 | error | items.generics.const.allowed-types | struct S<const A: f64>;
+gen-const-float | 2024 | error | ?items.generics.const.allowed-types | struct S<const A: f64>;
 gen-const-alias | 2024 | ok | ok | type A = u8; struct S<const N: A>;
 gen-const-alias-bad | 2024 | error | items.generics.const.allowed-types | type A = &'static str; struct S<const N: A>;
-gen-const-tuple | 2024 | error | items.generics.const.allowed-types | struct S<const N: (u8, u8)>;
-gen-const-ref | 2024 | error | items.generics.const.allowed-types | struct S<const N: &'static u8>;
+gen-const-tuple | 2024 | error | ?items.generics.const.allowed-types | struct S<const N: (u8, u8)>;
+gen-const-ref | 2024 | error | ?items.generics.const.allowed-types | struct S<const N: &'static u8>;
 gen-shadow-nested-fn | 2024 | ok | ok | fn f<T>() { fn g<T>() {} }
-gen-shadow-impl-method | 2024 | E0403 | names.scopes.generic-parameters.shadow | struct S<T>(T); impl<T> S<T> { fn f<T>() {} }
-gen-shadow-impl-method-lifetime | 2024 | E0496 | names.scopes.generic-parameters.shadow | struct S<'a>(&'a u8); impl<'a> S<'a> { fn f<'a>() {} }
-gen-shadow-for | 2024 | E0496 | names.scopes.generic-parameters.shadow | fn f<'a>(x: for<'a> fn(&'a u8)) {}
+gen-shadow-impl-method | 2024 | E0403 | ?names.scopes.generic-parameters.shadow | struct S<T>(T); impl<T> S<T> { fn f<T>() {} }
+gen-shadow-impl-method-lifetime | 2024 | E0496 | ?names.scopes.generic-parameters.shadow | struct S<'a>(&'a u8); impl<'a> S<'a> { fn f<'a>() {} }
+gen-shadow-for | 2024 | E0496 | ?names.scopes.generic-parameters.shadow | fn f<'a>(x: for<'a> fn(&'a u8)) {}
 gen-shadow-struct-in-method | 2024 | ok | ok | struct S<T>(T); impl<T> S<T> { fn f() { struct U<T>(T); } }
-gen-shadow-gat | 2024 | E0403 | names.scopes.generic-parameters.shadow | trait T<U> { type A<U>; }
+gen-shadow-gat | 2024 | E0403 | ?names.scopes.generic-parameters.shadow | trait T<U> { type A<U>; }
 gen-where-lifetime | 2024 | ok | ok | fn f<'a, 'b>() where 'a: 'b, 'b: {}
 gen-where-empty | 2024 | ok | ok | fn f() where {}
 gen-where-self | 2024 | ok | ok | trait T { fn f() where Self: Sized; }
 gen-where-type | 2024 | ok | ok | fn f() where u8: Copy {}
-gen-where-for-type | 2024 | E0658 | bound.higher-ranked.intro | fn f<T>() where for<U> T: Copy {}
-gen-order | 2024 | error | items.generics.decl-order | struct S<T, 'a>(&'a T);
+gen-where-for-type | 2024 | E0658 | ?bound.higher-ranked.intro | fn f<T>() where for<U> T: Copy {}
+gen-order | 2024 | error | ?items.generics.decl-order | struct S<T, 'a>(&'a T);
 gen-trailing-comma | 2024 | ok | ok | struct S<T,>(T,);
 gen-empty | 2024 | ok | ok | struct S<>(u8); fn f<>() {}
 gen-attribute | 2024 | ok | ok | struct S<#[cfg(windows)] T, U>(U);
 self-param-typed | 2024 | ok | ok | struct S; impl S { fn f(self: &Self) {} fn g(self: Box<Self>) {} }
 self-param-mut-ref | 2024 | ok | ok | struct S; impl S { fn f(&mut self) {} fn g(mut self) {} }
 self-param-lifetime | 2024 | ok | ok | struct S; impl S { fn f<'a>(&'a self) -> &'a Self { self } }
-self-param-closure | 2024 | E0424 | names.scopes.intro | fn f() { let g = |self| {}; }
-self-param-nested-fn | 2024 | error | items.fn.params.self-restriction | struct S; impl S { fn f() { fn g(&self) {} } }
+self-param-closure | 2024 | E0424 | ?names.scopes.intro | fn f() { let g = |self| {}; }
+self-param-nested-fn | 2024 | error | ?items.fn.params.self-restriction | struct S; impl S { fn f() { fn g(&self) {} } }
 main-param | 2024 | ok | ok | fn main(x: u8) {}
 main-generic | 2024 | ok | ok | fn main<T>() {}
 main-where | 2024 | ok | ok | fn main() where u8: Copy {}
 main-async | 2024 | ok | ok | async fn main() {}
 main-result | 2024 | ok | ok | fn main() -> u8 { 1 }
 inner-attribute-fn | 2024 | ok | ok | fn f() { #![allow(unused)] }
-pub-impl-trait | 2024 | E0449 | items.impl.syntax | trait T {} struct S; pub impl T for S {}
-pub-macro | 2024 | error | crate.syntax | macro_rules! m { () => { fn g() {} } } pub m!();
-pub-in-trait-impl | 2024 | E0449 | items.traits.associated-visibility | trait T { fn f(); } struct S; impl T for S { pub(crate) fn f() {} }
+pub-impl-trait | 2024 | E0449 | ?items.impl.syntax | trait T {} struct S; pub impl T for S {}
+pub-macro | 2024 | error | ?crate.syntax | macro_rules! m { () => { fn g() {} } } pub m!();
+pub-in-trait-impl | 2024 | E0449 | ?items.traits.associated-visibility | trait T { fn f(); } struct S; impl T for S { pub(crate) fn f() {} }
 abi-cdecl-pointer | 2024 | ok | ok | fn f(x: extern "cdecl" fn()) {}
 abi-cdecl-unwind | 2024 | ok | ok | extern "cdecl-unwind" fn f() {}
 abi-cdecl-foreign | 2024 | ok | ok | unsafe extern "cdecl" { fn f(); }
-abi-fastcall | 2024 | E0570 | items.extern.abi.fastcall | extern "fastcall" fn f() {}
-abi-thiscall | 2024 | E0570 | items.extern.abi.thiscall | extern "thiscall" fn f() {}
+abi-fastcall | 2024 | E0570 | ?items.extern.abi.fastcall | extern "fastcall" fn f() {}
+abi-thiscall | 2024 | E0570 | ?items.extern.abi.thiscall | extern "thiscall" fn f() {}
 foreign-generic-lifetime | 2024 | ok | ok | unsafe extern "C" { fn f<'a>(x: &'a u8); }
-foreign-generic-const | 2024 | E0044 | ffi.fls_m7tu4w4lk8v | unsafe extern "C" { fn f<const N: usize>(x: [u8; N]); }
-foreign-generic-impl | 2024 | E0562 | type.impl-trait.intro | unsafe extern "C" { fn f(x: impl Copy); }
-alias-where-both | 2024 | error | items.type.deprecated | type A<T> where T: Copy = Vec<T> where T: Copy;
+foreign-generic-const | 2024 | E0044 | ?ffi.fls_m7tu4w4lk8v | unsafe extern "C" { fn f<const N: usize>(x: [u8; N]); }
+foreign-generic-impl | 2024 | E0562 | ?type.impl-trait.intro | unsafe extern "C" { fn f(x: impl Copy); }
+alias-where-both | 2024 | error | ?items.type.deprecated | type A<T> where T: Copy = Vec<T> where T: Copy;
 alias-where-impl-before | 2024 | ok | ok | trait T { type A<U> where U: Copy; } struct S; impl T for S { type A<U> where U: Copy = U; }
 alias-where-trait | 2024 | ok | ok | trait T { type A<U> where U: Copy; }
 defaults-struct | 2024 | ok | ok | struct S<T = u8>(T);
 defaults-const | 2024 | ok | ok | struct S<const N: usize = 1>([u8; N]);
 defaults-mixed | 2024 | ok | ok | struct S<T = u8, const N: usize = 1>([T; N]);
-defaults-behind | 2024 | error | items.generics.syntax | struct S<T = u8, U>(T, U);
-defaults-forward | 2024 | E0128 | items.generics.syntax | struct S<T = U, U = u8>(T, U);
+defaults-behind | 2024 | error | ?items.generics.syntax | struct S<T = u8, U>(T, U);
+defaults-forward | 2024 | E0128 | ?items.generics.syntax | struct S<T = U, U = u8>(T, U);
 defaults-backward | 2024 | ok | ok | struct S<T, U = T>(T, U);
 defaults-self-trait | 2024 | ok | ok | trait T<U = Self> {}
-defaults-self-struct | 2024 | E0735 | items.generics.syntax | struct S<T = Self>(T);
-defaults-const-type | 2024 | error | items.generics.const.standalone | struct S<T, const N: usize = { core::mem::size_of::<T>() }>([T; N]);
+defaults-self-struct | 2024 | E0735 | ?items.generics.syntax | struct S<T = Self>(T);
+defaults-const-type | 2024 | error | ?items.generics.const.standalone | struct S<T, const N: usize = { core::mem::size_of::<T>() }>([T; N]);
 defaults-const-param | 2024 | ok | ok | struct S<const M: usize, const N: usize = M>([u8; M], [u8; N]);
-defaults-const-op | 2024 | error | items.generics.const.standalone | struct S<const M: usize, const N: usize = { M + 1 }>([u8; M], [u8; N]);
+defaults-const-op | 2024 | error | ?items.generics.const.standalone | struct S<const M: usize, const N: usize = { M + 1 }>([u8; M], [u8; N]);
 defaults-const-literal | 2024 | ok | ok | struct S<const N: i32 = -1>;
 defaults-const-const | 2024 | ok | ok | const A: usize = 1; struct S<const N: usize = A>;
 defaults-union | 2024 | ok | ok | union S<T: Copy = u8> { a: T }
-defaults-assoc-type | 2024 | error | items.generics.syntax | trait T { type A<U = u8>; }
-defaults-impl-assoc | 2024 | error | items.generics.syntax | trait T { type A<U>; } impl T for u8 { type A<U = u8> = U; }
+defaults-assoc-type | 2024 | error | ?items.generics.syntax | trait T { type A<U = u8>; }
+defaults-impl-assoc | 2024 | error | ?items.generics.syntax | trait T { type A<U>; } impl T for u8 { type A<U = u8> = U; }
 defaults-closure | 2024 | lint | ok | fn f() { fn g<T = u8>() {} }
 where-alias-before | 2024 | ok | ok | type A<T> where T: Copy = Vec<T>;
-where-alias-after | 2024 | error | items.type.deprecated | type A<T> = Vec<T> where T: Copy;
-where-alias-both | 2024 | error | items.type.deprecated | type A<T> where T: Copy = Vec<T> where T: Clone;
+where-alias-after | 2024 | error | ?items.type.deprecated | type A<T> = Vec<T> where T: Copy;
+where-alias-both | 2024 | error | ?items.type.deprecated | type A<T> where T: Copy = Vec<T> where T: Clone;
 where-assoc-both | 2024 | ok | ok | trait T { type A<U> where U: Copy, U: Clone; } struct S; impl T for S { type A<U> where U: Copy = U where U: Clone; }
 where-trait-after | 2024 | ok | ok | trait T { type A<U>: Copy where U: Copy; }
-vis-impl | 2024 | E0449 | items.impl.syntax | struct S; pub impl S {}
-vis-impl-trait | 2024 | E0449 | items.impl.syntax | trait T {} struct S; pub impl T for S {}
-vis-impl-crate | 2024 | E0449 | items.impl.syntax | struct S; pub(crate) impl S {}
-vis-extern | 2024 | E0449 | items.extern.syntax | pub unsafe extern "C" {}
-vis-impl-macro-empty | 2024 | error | macro.decl.transcription.intro | macro_rules! m { ($v:vis) => { $v impl S {} } } struct S; m!{}
-vis-impl-macro | 2024 | E0449 | items.impl.syntax | macro_rules! m { ($v:vis) => { $v impl S {} } } struct S; m!{pub}
-vis-macro-rules | 2024 | error | crate.syntax | pub macro_rules! m { () => {} }
+vis-impl | 2024 | E0449 | ?items.impl.syntax | struct S; pub impl S {}
+vis-impl-trait | 2024 | E0449 | ?items.impl.syntax | trait T {} struct S; pub impl T for S {}
+vis-impl-crate | 2024 | E0449 | ?items.impl.syntax | struct S; pub(crate) impl S {}
+vis-extern | 2024 | E0449 | ?items.extern.syntax | pub unsafe extern "C" {}
+vis-impl-macro-empty | 2024 | error | ?macro.decl.transcription.intro | macro_rules! m { ($v:vis) => { $v impl S {} } } struct S; m!{}
+vis-impl-macro | 2024 | E0449 | ?items.impl.syntax | macro_rules! m { ($v:vis) => { $v impl S {} } } struct S; m!{pub}
+vis-macro-rules | 2024 | error | ?crate.syntax | pub macro_rules! m { () => {} }
 vis-mod | 2024 | ok | ok | pub mod a {}
-vis-macro-call | 2024 | error | crate.syntax | macro_rules! m { () => {} } pub m!{}
+vis-macro-call | 2024 | error | ?crate.syntax | macro_rules! m { () => {} } pub m!{}
 vis-impl-empty-fragment | 2024 | ok | ok | macro_rules! m { ($v:vis $n:ident) => { $v impl $n {} } } struct S; m!(S);
-vis-impl-full-fragment | 2024 | E0449 | items.impl.syntax | macro_rules! m { ($v:vis $n:ident) => { $v impl $n {} } } struct S; m!(pub S);
-discriminant-const | 2024 | error | items.enum.discriminant.restrictions.generics | #[repr(u32)] enum E<const N: u32> { A = N }
-discriminant-type | 2024 | error | items.enum.discriminant.restrictions.generics | #[repr(u32)] enum E<T> { A(T) = { let x: Option<T> = None; 1 } }
-discriminant-lifetime | 2024 | error | items.enum.discriminant.restrictions.generics | #[repr(u32)] enum E<'a> { A(&'a u8) = { let x: Option<&'a u8> = None; 1 } }
-bounds-impl-none | 2024 | error | type.impl-trait.bounds | fn f() -> impl 'static { 1 }
+vis-impl-full-fragment | 2024 | E0449 | ?items.impl.syntax | macro_rules! m { ($v:vis $n:ident) => { $v impl $n {} } } struct S; m!(pub S);
+discriminant-const | 2024 | error | ?items.enum.discriminant.restrictions.generics | #[repr(u32)] enum E<const N: u32> { A = N }
+discriminant-type | 2024 | error | ?items.enum.discriminant.restrictions.generics | #[repr(u32)] enum E<T> { A(T) = { let x: Option<T> = None; 1 } }
+discriminant-lifetime | 2024 | error | ?items.enum.discriminant.restrictions.generics | #[repr(u32)] enum E<'a> { A(&'a u8) = { let x: Option<&'a u8> = None; 1 } }
+bounds-impl-none | 2024 | error | ?type.impl-trait.bounds | fn f() -> impl 'static { 1 }
 bounds-impl-two-lifetimes | 2024 | ok | ok | fn f<'a>() -> impl Copy + 'static + 'a { 1 }
-bounds-impl-two-use | 2024 | error | type.impl-trait.bounds | fn f<'a>() -> impl Copy + use<'a> + use<'a> { 1 }
-bounds-impl-use-arg | 2024 | error | bound.use | fn f(x: impl Copy + use<>) {}
+bounds-impl-two-use | 2024 | error | ?type.impl-trait.bounds | fn f<'a>() -> impl Copy + use<'a> + use<'a> { 1 }
+bounds-impl-use-arg | 2024 | error | ?bound.use | fn f(x: impl Copy + use<>) {}
 bounds-impl-relaxed | 2024 | ok | ok | fn f() -> impl Copy + ?Sized { 1 }
-bounds-impl-relaxed-two | 2024 | E0203 | type.impl-trait.bounds | fn f() -> impl Copy + ?Sized + ?Sized { 1 }
-bounds-impl-only-relaxed | 2024 | E0277 | dynamic-sized.struct-field | fn f() -> impl ?Sized { 1 }
-bounds-dyn-two | 2024 | E0225 | type.trait-object.bounds | trait A {} trait B {} fn f(x: &(dyn A + B)) {}
+bounds-impl-relaxed-two | 2024 | E0203 | ?type.impl-trait.bounds | fn f() -> impl Copy + ?Sized + ?Sized { 1 }
+bounds-impl-only-relaxed | 2024 | E0277 | ?dynamic-sized.struct-field | fn f() -> impl ?Sized { 1 }
+bounds-dyn-two | 2024 | E0225 | ?type.trait-object.bounds | trait A {} trait B {} fn f(x: &(dyn A + B)) {}
 bounds-dyn-auto | 2024 | ok | ok | trait A {} fn f(x: &(dyn A + Send + Sync)) {}
 bounds-dyn-only-auto | 2024 | ok | ok | fn f(x: &(dyn Send + Sync)) {}
-bounds-dyn-twice | 2024 | E0225 | type.trait-object.bounds | trait A {} fn f(x: &(dyn A + A)) {}
-bounds-dyn-lifetime | 2024 | E0224 | crate.syntax | fn f(x: &dyn 'static) {}
-bounds-dyn-two-lifetimes | 2024 | E0226 | type.trait-object.bounds | trait A {} fn f<'a>(x: &(dyn A + 'static + 'a)) {}
-bounds-dyn-relaxed | 2024 | error | type.trait-object.bounds | trait A {} fn f(x: &(dyn A + ?Sized)) {}
-bounds-dyn-use | 2024 | error | type.trait-object.bounds | trait A {} fn f(x: &(dyn A + use<>)) {}
+bounds-dyn-twice | 2024 | E0225 | ?type.trait-object.bounds | trait A {} fn f(x: &(dyn A + A)) {}
+bounds-dyn-lifetime | 2024 | E0224 | ?crate.syntax | fn f(x: &dyn 'static) {}
+bounds-dyn-two-lifetimes | 2024 | E0226 | ?type.trait-object.bounds | trait A {} fn f<'a>(x: &(dyn A + 'static + 'a)) {}
+bounds-dyn-relaxed | 2024 | error | ?type.trait-object.bounds | trait A {} fn f(x: &(dyn A + ?Sized)) {}
+bounds-dyn-use | 2024 | error | ?type.trait-object.bounds | trait A {} fn f(x: &(dyn A + use<>)) {}
 bounds-relaxed-where | 2024 | ok | ok | fn f<T>(x: &T) where T: ?Sized {}
-bounds-relaxed-other | 2024 | error | bound.sized | fn f<T>(x: &T) where Vec<T>: ?Sized {}
-bounds-relaxed-trait | 2024 | error | bound.sized | trait T: ?Sized {}
+bounds-relaxed-other | 2024 | error | ?bound.sized | fn f<T>(x: &T) where Vec<T>: ?Sized {}
+bounds-relaxed-trait | 2024 | error | ?bound.sized | trait T: ?Sized {}
 bounds-relaxed-assoc | 2024 | ok | ok | trait T { type A: ?Sized; }
-bounds-relaxed-copy | 2024 | error | bound.sized | fn f<T: ?Copy>(x: T) {}
-bounds-relaxed-twice | 2024 | E0203 | bound.sized | fn f<T: ?Sized + ?Sized>(x: &T) {}
+bounds-relaxed-copy | 2024 | error | ?bound.sized | fn f<T: ?Copy>(x: T) {}
+bounds-relaxed-twice | 2024 | E0203 | ?bound.sized | fn f<T: ?Sized + ?Sized>(x: &T) {}
 bounds-relaxed-impl-param | 2024 | ok | ok | struct S; trait A<T: ?Sized> {} impl<T> A<T> for S where T: ?Sized {}
-bounds-relaxed-where-outer | 2024 | error | bound.sized | trait A<T: ?Sized> { fn f() where T: ?Sized; }
-bounds-use-generic | 2024 | error | bound.use | fn f<T: use<>>(x: T) {}
-bounds-use-where | 2024 | error | bound.use | fn f<T>(x: T) where T: Copy + use<> {}
+bounds-relaxed-where-outer | 2024 | error | ?bound.sized | trait A<T: ?Sized> { fn f() where T: ?Sized; }
+bounds-use-generic | 2024 | error | ?bound.use | fn f<T: use<>>(x: T) {}
+bounds-use-where | 2024 | error | ?bound.use | fn f<T>(x: T) where T: Copy + use<> {}
 bounds-empty | 2024 | ok | ok | fn f<T:>(x: T) where T: {}
-bounds-lifetime-trait | 2024 | error | crate.syntax | fn f<'a: Copy>() {}
-use-missing-type | 2024 | error | type.impl-trait.generic-capture.precise.constraint-single | fn f<T>(x: T) -> impl Sized + use<> { 1 }
-use-missing-const | 2024 | error | type.impl-trait.generic-capture.precise.constraint-single | fn f<const N: usize>() -> impl Sized + use<> { 1 }
+bounds-lifetime-trait | 2024 | error | ?crate.syntax | fn f<'a: Copy>() {}
+use-missing-type | 2024 | error | ?type.impl-trait.generic-capture.precise.constraint-single | fn f<T>(x: T) -> impl Sized + use<> { 1 }
+use-missing-const | 2024 | error | ?type.impl-trait.generic-capture.precise.constraint-single | fn f<const N: usize>() -> impl Sized + use<> { 1 }
 use-missing-lifetime | 2024 | ok | ok | fn f<'a>(x: &'a u8) -> impl Sized + use<> { 1 }
-use-order | 2024 | error | type.impl-trait.generic-capture.precise.constraint-lifetime | fn f<'a, T>(x: &'a T) -> impl Sized + use<T, 'a> { 1 }
+use-order | 2024 | error | ?type.impl-trait.generic-capture.precise.constraint-lifetime | fn f<'a, T>(x: &'a T) -> impl Sized + use<T, 'a> { 1 }
 use-elided | 2024 | ok | ok | fn f(x: &u8) -> impl Sized + use<'_> { 1 }
-use-impl-arg | 2024 | error | type.impl-trait.generic-capture.precise.constraint-param-impl-trait | fn f(x: impl Copy) -> impl Sized + use<> { 1 }
-use-unknown | 2024 | E0800 | names.scopes.intro | fn f() -> impl Sized + use<T> { 1 }
-use-other | 2024 | E0799 | type.impl-trait.generic-capture.precise.use | struct S; fn f() -> impl Sized + use<S> { 1 }
+use-impl-arg | 2024 | error | ?type.impl-trait.generic-capture.precise.constraint-param-impl-trait | fn f(x: impl Copy) -> impl Sized + use<> { 1 }
+use-unknown | 2024 | E0800 | ?names.scopes.intro | fn f() -> impl Sized + use<T> { 1 }
+use-other | 2024 | E0799 | ?type.impl-trait.generic-capture.precise.use | struct S; fn f() -> impl Sized + use<S> { 1 }
 use-self-trait | 2024 | ok | ok | trait T { fn f() -> impl Sized + use<Self>; }
-use-self-trait-missing | 2024 | error | type.impl-trait.generic-capture.precise.constraint-in-trait | trait T { fn f() -> impl Sized + use<>; }
+use-self-trait-missing | 2024 | error | ?type.impl-trait.generic-capture.precise.constraint-in-trait | trait T { fn f() -> impl Sized + use<>; }
 use-self-impl | 2024 | ok | ok | struct S<T>(T); impl<T> S<T> { fn f() -> impl Sized + use<T> { 1 } }
-use-self-impl-self | 2024 | E0799 | type.impl-trait.generic-capture.precise.use | struct S<T>(T); impl<T> S<T> { fn f() -> impl Sized + use<Self> { 1 } }
-use-impl-missing | 2024 | error | type.impl-trait.generic-capture.precise.constraint-single | struct S<T>(T); impl<T> S<T> { fn f() -> impl Sized + use<> { 1 } }
+use-self-impl-self | 2024 | E0799 | ?type.impl-trait.generic-capture.precise.use | struct S<T>(T); impl<T> S<T> { fn f() -> impl Sized + use<Self> { 1 } }
+use-impl-missing | 2024 | error | ?type.impl-trait.generic-capture.precise.constraint-single | struct S<T>(T); impl<T> S<T> { fn f() -> impl Sized + use<> { 1 } }
 use-const | 2024 | ok | ok | fn f<const N: usize>() -> impl Sized + use<N> { 1 }
-use-static | 2024 | error | type.impl-trait.generic-capture.precise.use | fn f() -> impl Sized + use<'static> { 1 }
-trait-own-super | 2024 | E0391 | items.traits.supertraits.decl | trait A: B {} trait B: A {}
-trait-own-super-self | 2024 | E0391 | items.traits.supertraits.decl | trait A: A {}
-trait-own-super-where | 2024 | E0391 | items.traits.supertraits.decl | trait A where Self: A {}
-gen-default-impl-const | 2024 | error | items.generics.syntax | struct S<const N: usize>; impl<const N: usize = 1> S<N> {}
-gen-default-method-const | 2024 | error | items.generics.syntax | struct S; impl S { fn f<const N: usize = 1>() {} }
-gen-default-fn-order | 2024 | error | items.generics.syntax | fn f<T = u8, U>(x: T, y: U) {}
+use-static | 2024 | error | ?type.impl-trait.generic-capture.precise.use | fn f() -> impl Sized + use<'static> { 1 }
+trait-own-super | 2024 | E0391 | ?items.traits.supertraits.decl | trait A: B {} trait B: A {}
+trait-own-super-self | 2024 | E0391 | ?items.traits.supertraits.decl | trait A: A {}
+trait-own-super-where | 2024 | E0391 | ?items.traits.supertraits.decl | trait A where Self: A {}
+gen-default-impl-const | 2024 | error | ?items.generics.syntax | struct S<const N: usize>; impl<const N: usize = 1> S<N> {}
+gen-default-method-const | 2024 | error | ?items.generics.syntax | struct S; impl S { fn f<const N: usize = 1>() {} }
+gen-default-fn-order | 2024 | error | ?items.generics.syntax | fn f<T = u8, U>(x: T, y: U) {}
 gen-default-trait-method | 2024 | lint | ok | trait A { fn f<T = u8>(x: T); }
-gen-default-gat-impl | 2024 | error | items.generics.syntax | trait A { type B<T>; } impl A for u8 { type B<T = u8> = T; }
+gen-default-gat-impl | 2024 | error | ?items.generics.syntax | trait A { type B<T>; } impl A for u8 { type B<T = u8> = T; }
 head-cfg-self | 2024 | ok | ok | struct S; impl S { fn f(#[cfg(windows)] &self, a: u8) {} } fn g() { S::f(1) }
-head-cfg-self-body | 2024 | E0424 | names.scopes.intro | struct S; impl S { fn f(#[cfg(windows)] &self) { self; } }
+head-cfg-self-body | 2024 | E0424 | ?names.scopes.intro | struct S; impl S { fn f(#[cfg(windows)] &self) { self; } }
 head-cfg-self-free | 2024 | ok | ok | fn f(#[cfg(windows)] &self) {}
 head-cfg-self-true | 2024 | ok | ok | struct S; impl S { fn f(#[cfg(unix)] &self) { self; } }
 head-cfg-pattern | 2024 | ok | ok | trait T { fn f(#[cfg(windows)] (a, b): (u8, u8)); }
-head-cfg-pattern-true | 2024 | E0642 | items.traits.params.patterns-no-body | trait T { fn f(#[cfg(unix)] (a, b): (u8, u8)); }
+head-cfg-pattern-true | 2024 | E0642 | ?items.traits.params.patterns-no-body | trait T { fn f(#[cfg(unix)] (a, b): (u8, u8)); }
 head-cfg-foreign-pattern | 2024 | ok | ok | unsafe extern "C" { fn f(#[cfg(windows)] (a, b): (u8, u8)); }
 head-cfg-variadic-last | 2024 | ok | ok | unsafe extern "C" { fn f(a: u8, #[cfg(windows)] ...); fn g(a: u8); }
 head-cfg-variadic-definition | 2024 | ok | ok | fn f(a: u8, #[cfg(windows)] b: ...) {}
 head-cfg-custom | 2024 | ok | ok | #[unsafe(naked)] unsafe extern "custom" fn f(#[cfg(windows)] a: u8) { core::arch::naked_asm!("ret") }
 head-cfg-naked | 2024 | ok | ok | #[unsafe(naked)] extern "C" fn f(#[cfg(windows)] (a, b): (u8, u8)) { core::arch::naked_asm!("ret") }
 head-foreign-life | 2024 | ok | ok | unsafe extern "C" { fn f<#[allow(unused)] 'a>(a: &'a u8); }
-head-foreign-type | 2024 | E0044 | ffi.fls_m7tu4w4lk8v | unsafe extern "C" { fn f<#[allow(unused)] T>(a: T); }
+head-foreign-type | 2024 | E0044 | ?ffi.fls_m7tu4w4lk8v | unsafe extern "C" { fn f<#[allow(unused)] T>(a: T); }
 head-cfg-foreign-type | 2024 | ok | ok | unsafe extern "C" { fn f<#[cfg(windows)] T>(a: u8); }
 head-cfg-generic-order | 2024 | ok | ok | struct S<#[cfg(windows)] T = u8, U>(U);
 head-cfg-generic-shadow | 2024 | ok | ok | trait T<A> { fn f<#[cfg(windows)] A>(); }
 head-cfg-generic-twice | 2024 | ok | ok | fn f<#[cfg(windows)] T, #[cfg(unix)] T>(a: T) {}
 head-cfg-generic-unused | 2024 | ok | ok | struct S<#[cfg(windows)] T>(u8);
-head-cfg-union | 2024 | error | items.union.fieldless | union U { #[cfg(windows)] a: u8 }
+head-cfg-union | 2024 | error | ?items.union.fieldless | union U { #[cfg(windows)] a: u8 }
 head-cfg-union-two | 2024 | ok | ok | union U { #[cfg(windows)] a: u8, b: u8 }
 head-cfg-variant-field | 2024 | ok | ok | enum E { A { #[cfg(windows)] pub a: u8 } }
-head-cfg-variant-field-true | 2024 | E0449 | items.enum.variant-visibility | enum E { A { #[cfg(unix)] pub a: u8 } }
+head-cfg-variant-field-true | 2024 | E0449 | ?items.enum.variant-visibility | enum E { A { #[cfg(unix)] pub a: u8 } }
 head-cfg-variant-tuple | 2024 | ok | ok | enum E { A(#[cfg(windows)] pub u8) }
 head-cfg-field-type | 2024 | ok | ok | struct S { #[cfg(windows)] a: Nothing, a: u8 }
 head-cfg-tuple-field | 2024 | ok | ok | struct S(#[cfg(windows)] Nothing, u8); fn f() { S(1).0; }
@@ -366,18 +366,18 @@ head-cfg-derive-tuple | 2024 | ok | ok | #[derive(Clone, PartialEq)] struct S(#[
 head-cfg-derive-generic | 2024 | ok | ok | #[derive(Clone)] struct S<#[cfg(windows)] T, #[cfg(unix)] T: Copy>(T);
 head-cfg-derive-none | 2024 | ok | ok | #[derive(Clone)] struct S { #[cfg(windows)] a: Nothing }
 head-cfg-constructor-private | 2024 | ok | ok | mod m { pub struct S(#[cfg(windows)] u8, pub u8); } fn f() { m::S(1); }
-head-cfg-param-malformed | 2024 | E0539 | cfg.attr.syntax | fn f(#[cfg] a: u8) {}
-head-cfg-field-malformed | 2024 | E0539 | cfg.attr.syntax | struct S { #[cfg] a: u8 }
+head-cfg-param-malformed | 2024 | E0539 | ?cfg.attr.syntax | fn f(#[cfg] a: u8) {}
+head-cfg-field-malformed | 2024 | E0539 | ?cfg.attr.syntax | struct S { #[cfg] a: u8 }
 head-cfg-param-in-false | 2024 | ok | ok | #[cfg(windows)] fn f(#[cfg] a: u8) {}
 head-cfg-param-in-impl-false | 2024 | ok | ok | #[cfg(windows)] impl Nothing { fn f(#[cfg] a: u8) {} }
 head-cfg-param-in-method-false | 2024 | ok | ok | struct S; impl S { #[cfg(windows)] fn f(#[cfg] a: u8) {} }
 head-cfg-attr-param | 2024 | ok | ok | fn f(#[cfg_attr(unix, cfg(windows))] a: Nothing) {}
-prune-binder | 2024 | E0261 | names.scopes.lifetimes.intro | fn f(x: for<#[cfg(windows)] 'a> fn(&'a u8)) {}
+prune-binder | 2024 | E0261 | ?names.scopes.lifetimes.intro | fn f(x: for<#[cfg(windows)] 'a> fn(&'a u8)) {}
 prune-binder-true | 2024 | ok | ok | fn f(x: for<#[cfg(unix)] 'a> fn(&'a u8)) {}
 prune-binder-two | 2024 | ok | ok | fn f(x: for<#[cfg(windows)] 'a, 'a> fn(&'a u8)) {}
 prune-binder-bound | 2024 | ok | ok | fn f<T>() where for<#[cfg(windows)] 'a, 'a> T: Tr<'a> {} trait Tr<'a> {}
 prune-test-param | 2024 | ok | ok | #[test] fn f(#[cfg] a: u8) {}
-prune-nothing-param | 2024 | E0539 | attributes.kind | #[nothing] fn f(#[cfg] a: u8) {}
+prune-nothing-param | 2024 | E0539 | ?attributes.kind | #[nothing] fn f(#[cfg] a: u8) {}
 prune-closure-param | 2024 | ok | ok | fn f() { let g = |#[cfg(windows)] a: u8, a: u8| a; }
 prune-variant-nested | 2024 | ok | ok | enum E { #[cfg(windows)] A { #[cfg] a: u8 }, B }
 prune-trait-generic | 2024 | ok | ok | trait T<#[cfg(windows)] A, A> {} impl T<u8> for u8 {}

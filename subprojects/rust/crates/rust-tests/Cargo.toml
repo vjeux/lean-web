@@ -7,6 +7,14 @@ license.workspace = true
 repository.workspace = true
 publish.workspace = true
 
+# What `spec-data/<text>/<version>/examples.txt` has of each text (spec 006 FR17).
+[package.metadata.suites.examples]
+runner = "lean-web-rust"
+
+# Who is asked for their answers: the compiler of `rust-toolchain.toml`, whose library this is.
+[package.metadata.examples]
+inputs = ["rust-src"]
+
 [package.metadata.suites.programs]
 runner = "lean-web-rust"
 

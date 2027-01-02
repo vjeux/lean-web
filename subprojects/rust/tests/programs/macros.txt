@@ -43,7 +43,7 @@ expansion-prim | 2024 | error | names.resolution.expansion.macros.ambiguity.more
 expansion-macro-std | 2024 | E0659 | names.resolution.expansion.macros.ambiguity.more-expanded-vs-outer | macro_rules! d { () => { macro_rules! vec { () => {} } } } d!{} vec!{}
 expansion-macro-used-before | 2024 | ok | ok | m!{} macro_rules! d { () => { #[macro_export] macro_rules! m { () => {} } } } d!{}
 expansion-macro-path | 2024 | lint | ok | crate::m!{} macro_rules! d { () => { #[macro_export] macro_rules! m { () => {} } } } d!{}
-macro-dup-binding | 2024 | error | macro.decl.meta.intro | macro_rules! m { ($a:ident $a:ident) => {} }
+macro-dup-binding | 2024 | error | ?macro.decl.meta.intro | macro_rules! m { ($a:ident $a:ident) => {} }
 macro-missing-specifier | 2024 | error | macro.decl.syntax | macro_rules! m { ($a) => {} }
 macro-bad-specifier | 2024 | error | macro.decl.syntax | macro_rules! m { ($a:foo) => {} }
 macro-empty | 2024 | error | macro.decl.syntax | macro_rules! m { }
@@ -74,42 +74,42 @@ macro-trailing-tokens | 2024 | error | crate.syntax | macro_rules! m { () => { f
 macro-semi-needed | 2024 | error | crate.syntax | macro_rules! m { () => { fn f() {} } } m!()
 macro-semi | 2024 | ok | ok | macro_rules! m { () => { fn f() {} } } m!();
 macro-expands-garbage | 2024 | error | items.syntax | macro_rules! m { () => { fn f() {} + } } m!{}
-macro-dollar-dollar | 2024 | E0658 | items.syntax | macro_rules! m { () => { $$ } } m!{}
+macro-dollar-dollar | 2024 | E0658 | macro.decl.transcription.syntax | macro_rules! m { () => { $$ } } m!{}
 macro-doc-comment | 2024 | ok | ok | macro_rules! m { ($(#[$a:meta])* struct $i:ident;) => { $(#[$a])* struct $i; } } m!{ /// Hello\nstruct S; }
 macro-doc-literal | 2024 | ok | ok | macro_rules! m { (#[doc = $l:literal]) => { } } m!{ /// Hello\n}
-follow-expr | 2024 | error | macro.decl.follow-set.token-restriction | macro_rules! m { ($e:expr +) => {} }
-follow-expr-bracket | 2024 | error | macro.decl.follow-set.token-restriction | macro_rules! m { ($e:expr [ ]) => {} }
+follow-expr | 2024 | error | macro.decl.follow-set.token-expr-stmt | macro_rules! m { ($e:expr +) => {} }
+follow-expr-bracket | 2024 | error | macro.decl.follow-set.token-expr-stmt | macro_rules! m { ($e:expr [ ]) => {} }
 follow-expr-close | 2024 | ok | ok | macro_rules! m { ([$e:expr]) => {} }
-follow-ty-plus | 2024 | error | macro.decl.follow-set.token-restriction | macro_rules! m { ($t:ty +) => {} }
+follow-ty-plus | 2024 | error | macro.decl.follow-set.token-path-ty | macro_rules! m { ($t:ty +) => {} }
 follow-ty-bracket | 2024 | ok | ok | macro_rules! m { ($t:ty [ ]) => {} }
-follow-ty-paren | 2024 | error | macro.decl.follow-set.token-restriction | macro_rules! m { ($t:ty ( )) => {} }
+follow-ty-paren | 2024 | error | macro.decl.follow-set.token-path-ty | macro_rules! m { ($t:ty ( )) => {} }
 follow-ty-block | 2024 | ok | ok | macro_rules! m { ($t:ty $b:block) => {} }
-follow-ty-ident | 2024 | error | macro.decl.follow-set.token-restriction | macro_rules! m { ($t:ty $b:ident) => {} }
-follow-pat-bar | 2024 | error | macro.decl.follow-set.token-restriction | macro_rules! m { ($p:pat | b) => {} }
+follow-ty-ident | 2024 | error | macro.decl.follow-set.token-path-ty | macro_rules! m { ($t:ty $b:ident) => {} }
+follow-pat-bar | 2024 | error | macro.decl.follow-set.token-pat | macro_rules! m { ($p:pat | b) => {} }
 follow-pat-bar-2018 | 2018 | ok | ok | macro_rules! m { ($p:pat | b) => {} }
 follow-pat-param-bar | 2024 | ok | ok | macro_rules! m { ($p:pat_param | b) => {} }
 follow-pat-if | 2024 | ok | ok | macro_rules! m { ($p:pat if $e:expr) => {} }
-follow-vis-priv | 2024 | error | macro.decl.follow-set.token-restriction | macro_rules! m { ($v:vis priv) => {} }
+follow-vis-priv | 2024 | error | macro.decl.follow-set.token-vis | macro_rules! m { ($v:vis priv) => {} }
 follow-vis-ident | 2024 | ok | ok | macro_rules! m { ($v:vis $i:ident) => {} }
 follow-vis-fn | 2024 | ok | ok | macro_rules! m { ($v:vis fn) => {} }
-follow-vis-literal | 2024 | error | macro.decl.follow-set.token-restriction | macro_rules! m { ($v:vis 1) => {} }
-follow-vis-hash | 2024 | error | macro.decl.follow-set.token-restriction | macro_rules! m { ($v:vis #) => {} }
+follow-vis-literal | 2024 | error | macro.decl.follow-set.token-vis | macro_rules! m { ($v:vis 1) => {} }
+follow-vis-hash | 2024 | error | macro.decl.follow-set.token-vis | macro_rules! m { ($v:vis #) => {} }
 follow-vis-struct | 2024 | ok | ok | macro_rules! m { ($v:vis struct) => {} }
 follow-path-colon | 2024 | ok | ok | macro_rules! m { ($p:path :) => {} }
-follow-path-coloncolon | 2024 | error | macro.decl.follow-set.token-restriction | macro_rules! m { ($p:path ::) => {} }
+follow-path-coloncolon | 2024 | error | macro.decl.follow-set.token-path-ty | macro_rules! m { ($p:path ::) => {} }
 follow-stmt-semi | 2024 | ok | ok | macro_rules! m { ($s:stmt ;) => {} }
-follow-stmt-ident | 2024 | error | macro.decl.follow-set.token-restriction | macro_rules! m { ($s:stmt a) => {} }
+follow-stmt-ident | 2024 | error | macro.decl.follow-set.token-expr-stmt | macro_rules! m { ($s:stmt a) => {} }
 follow-repeat | 2024 | ok | ok | macro_rules! m { ($($e:expr)*) => {} }
 follow-repeat-comma | 2024 | ok | ok | macro_rules! m { ($($e:expr),*) => {} }
-follow-repeat-sep | 2024 | error | macro.decl.follow-set.token-restriction | macro_rules! m { ($($e:expr)+*) => {} }
+follow-repeat-sep | 2024 | error | macro.decl.follow-set.token-expr-stmt | macro_rules! m { ($($e:expr)+*) => {} }
 follow-optional | 2024 | ok | ok | macro_rules! m { ($e:expr $(,)?) => {} }
-follow-optional-bad | 2024 | error | macro.decl.follow-set.token-restriction | macro_rules! m { ($e:expr $(,)? +) => {} }
+follow-optional-bad | 2024 | error | macro.decl.follow-set.token-expr-stmt | macro_rules! m { ($e:expr $(,)? +) => {} }
 follow-item-any | 2024 | ok | ok | macro_rules! m { ($i:item + $b:block + $l:literal + $m:meta + $t:tt + $x:lifetime + $y:ident +) => {} }
 rep-empty | 2024 | error | macro.decl.syntax | macro_rules! m { ($()*) => {} }
 rep-empty-q | 2024 | error | macro.decl.syntax | macro_rules! m { ($()?) => {} }
 rep-vis | 2024 | error | macro.ambiguity.invariant.unseparated-complex-nt | macro_rules! m { ($($v:vis)*) => {} }
 rep-vis-sep | 2024 | ok | ok | macro_rules! m { ($($v:vis),*) => {} }
-rep-vis-q | 2024 | error | macro.ambiguity.invariant.unseparated-complex-nt | macro_rules! m { ($($v:vis)?) => {} }
+rep-vis-q | 2024 | error | ?macro.ambiguity.invariant.unseparated-complex-nt | macro_rules! m { ($($v:vis)?) => {} }
 rep-vis-plus | 2024 | error | macro.ambiguity.invariant.unseparated-complex-nt | macro_rules! m { ($($v:vis)+) => {} }
 rep-nested | 2024 | error | macro.ambiguity.invariant.unseparated-complex-nt | macro_rules! m { ($($(a)*)*) => {} }
 rep-nested-q | 2024 | error | macro.ambiguity.invariant.unseparated-complex-nt | macro_rules! m { ($($(a)?)*) => {} }
@@ -155,13 +155,13 @@ match-joined-signs | 2024 | error | macro.decl.transcription.intro | macro_rules
 match-joined-signs-two | 2024 | error | macro.decl.transcription.intro | macro_rules! m { (>>) => { } } m!{> >}
 match-literal-suffix | 2024 | ok | ok | macro_rules! m { (1u8) => { } } m!{1u8}
 match-literal-other | 2024 | error | macro.decl.transcription.intro | macro_rules! m { (0x1) => { } } m!{1}
-match-dollar | 2024 | error | macro.decl.syntax | macro_rules! m { ($) => { } } m!{a}
+match-dollar | 2024 | error | macro.decl.transcription.intro | macro_rules! m { ($) => { } } m!{a}
 match-dollar-number | 2024 | error | macro.decl.syntax | macro_rules! m { ($1) => { } }
 match-dollar-keyword | 2024 | ok | ok | macro_rules! m { ($type:ident) => { const $type: u8 = 1; } } m!{a}
 match-dollar-underscore | 2024 | ok | ok | macro_rules! m { ($_:ident) => { } }
 match-dollar-raw | 2024 | ok | ok | macro_rules! m { ($r#a:ident) => { const $r#a: u8 = 1; } } m!{a}
 match-dollar-raw-plain | 2024 | ok | ok | macro_rules! m { ($r#a:ident) => { const $a: u8 = 1; } } m!{a}
-match-vis-empty-end | 2024 | error | macro.decl.transcription.intro | macro_rules! m { ($v:vis) => { } } m!{}
+match-vis-empty-end | 2024 | error | ?macro.decl.transcription.intro | macro_rules! m { ($v:vis) => { } } m!{}
 match-vis-empty-comma | 2024 | ok | ok | macro_rules! m { ($v:vis, $i:ident) => { $v struct $i; } } m!{, S}
 match-underscore-ident | 2024 | error | macro.decl.transcription.intro | macro_rules! m { ($i:ident) => { } } m!{_}
 match-underscore-expr | 2024 | ok | ok | macro_rules! m { ($i:expr) => { } } m!{_}
@@ -174,7 +174,7 @@ match-pat-or-2018 | 2018 | error | macro.decl.transcription.intro | macro_rules!
 match-pat-param-or | 2024 | error | macro.decl.transcription.intro | macro_rules! m { ($i:pat_param) => { } } m!{1 | 2}
 match-stmt-semi | 2024 | error | macro.decl.transcription.intro | macro_rules! m { ($i:stmt) => { } } m!{let x = 1;}
 match-stmt-item | 2024 | ok | ok | macro_rules! m { ($i:stmt) => { } } m!{struct S;}
-match-stmt-macro-semi | 2024 | error | macro.decl.transcription.intro | macro_rules! m { ($i:stmt) => { } } m!{a!();}
+match-stmt-macro-semi | 2024 | error | ?macro.decl.transcription.intro | macro_rules! m { ($i:stmt) => { } } m!{a!();}
 match-item-macro-semi | 2024 | ok | ok | macro_rules! m { ($i:item) => { } } m!{a!();}
 match-item-macro | 2024 | error | macro.decl.meta.specifier | macro_rules! m { ($i:item) => { } } m!{a!()}
 match-block | 2024 | ok | ok | macro_rules! m { ($i:block) => { } } m!{{ 1 }}
@@ -217,3 +217,585 @@ derive-trait-not-derive | 2024 | error | names.resolution.expansion.unresolved-i
 derive-cfg | 2024 | ok | ok | #[cfg_attr(unix, derive(Clone))] struct S; fn f() {}
 macro-vis | 2024 | error | crate.syntax | pub macro_rules! m { () => {} }
 macro-std-used | 2024 | ok | ok | macro_rules! m { ($($t:tt)*) => { thread_local!{$($t)*} } } m!{}
+split-type | 2021 | ok | ok | macro_rules! m { (<$t:ty>) => { type A = $t; } } m!(<Vec<i32>>);
+split-type-eq | 2021 | ok | ok | macro_rules! m { ($t:ty = $e:tt) => { type A = $t; } } m!(Vec<Vec<u32>>= 1);
+split-type-then | 2021 | ok | ok | macro_rules! m { (<$t:ty> $e:expr) => { type A = $t; const B: u8 = $e; } } m!(<Vec<i32>> 1);
+split-other-rule | 2021 | ok | ok | macro_rules! m { (<$t:ty> a) => {}; (<$t:ty> b) => { type A = $t; } } m!(<Vec<i32>> b);
+split-path | 2021 | ok | ok | macro_rules! m { (<$t:path>) => { type A = $t; } } m!(<Vec<i32>>);
+split-amp | 2021 | ok | ok | macro_rules! m { ($t:expr , $u:ty) => { } } m!(1, &&u8);
+doc-matcher | 2021 | ok | ok | macro_rules! m { (/** a */) => {}; } m!();
+doc-matcher-more | 2021 | ok | ok | macro_rules! m { (a /** a */ b) => {}; } m!(a b);
+doc-matcher-doc | 2021 | error | macro.decl.transcription.intro | macro_rules! m { (a /** a */ b) => {}; } m!(a /** a */ b);
+doc-arg | 2021 | ok | ok | macro_rules! m { (#[$a:meta] b) => {}; } m!(/** a */ b);
+use-wrapped | 2018 | ok | ok | macro_rules! w { () => { macro_rules! _a { () => { "a" }; } }; } w!(); use _a as a; fn f() { let x = a!(); }
+use-wrapped-format | 2018 | ok | ok | macro_rules! w { () => { macro_rules! _a { () => { "a" }; } }; } w!(); use _a as a; fn f() { format_args!(a!()); }
+use-wrapped-std | 2018 | ok | ok | macro_rules! w { () => { macro_rules! _e { () => { "a" }; } }; } w!(); use _e as env; fn f() { let x = env!(); }
+path-generic | 2021 | error | items.syntax | macro_rules! m { ($p:path) => { #[$p] fn f() {} }; } m!(inline<u8>);
+path-attr | 2021 | ok | ok | macro_rules! m { ($p:path) => { #[$p] fn f() {} }; } m!(inline);
+cfg-attr-expr | 2021 | error | cfg.cfg_attr.syntax | macro_rules! m { ($e:expr) => { #[cfg_attr(true, $e)] fn f() {} }; } m!(inline);
+cfg-attr-meta | 2021 | ok | ok | macro_rules! m { ($e:meta) => { #[cfg_attr(true, $e)] fn f() {} }; } m!(inline);
+cfg-expr | 2021 | ok | ok | macro_rules! m { ($e:expr) => { #[cfg($e)] fn f() {} }; } m!(unix);
+cfg-meta | 2021 | ok | ok | macro_rules! m { ($e:meta) => { #[cfg($e)] fn f() {} }; } m!(unix);
+eager-limit | 2021 | error | attributes.limits.recursion_limit.intro | #![recursion_limit = "15"] macro_rules! a { () => (""); (A) => (concat!("", a!())); (A, $($A:ident),*) => (concat!("", a!($($A),*))) } fn f() { a!(A, A, A, A, A, A, A, A, A, A, A); }
+eager-limit-ok | 2021 | ok | ok | #![recursion_limit = "15"] macro_rules! a { () => (""); (A) => (concat!("", a!())); (A, $($A:ident),*) => (concat!("", a!($($A),*))) } fn f() { a!(A, A, A, A, A); }
+abi-literal | 2021 | ok | ok | macro_rules! m { ($a:literal) => { extern $a fn f() {} }; } m!("C");
+abi-expr | 2021 | ok | ok | macro_rules! m { ($a:expr) => { extern $a fn f() {} }; } m!("C");
+closure-if | 2021 | ok | ok | fn f() { let x: fn(u8) -> u8 = { if true {} |x| x }; }
+closure-unit | 2021 | ok | ok | macro_rules! u { () => { { () } }; } fn f() { let x: fn(u8) -> u8 = { u! {} |x| x }; }
+closure-unsafe | 2021 | ok | ok | fn f() { let x: fn(u8) -> u8 = { unsafe {} |x| x }; }
+closure-const | 2021 | ok | ok | fn f() { let x: fn(u8) -> u8 = { const {} |x| x }; }
+ty-maybe | 2021 | ok | ok | macro_rules! m { ($t:ty) => {}; } m!(?Sized);
+ty-bare | 2021 | ok | ok | macro_rules! m { ($t:ty) => {}; } m!(A + B);
+empty-paste | 2021 | ok | ok | macro_rules! m { ($($t:tt)*) => { $($t)* }; } m!(struct S; fn f(x: Vec<Vec<u8>>) {});
+ca-meta | 2021 | ok | ok | macro_rules! m { ($e:meta) => { #[cfg_attr(true, $e)] fn f() {} }; } m!(inline);
+ca-path | 2021 | ok | ok | macro_rules! m { ($e:path) => { #[cfg_attr(true, $e)] fn f() {} }; } m!(inline);
+ca-ident | 2021 | ok | ok | macro_rules! m { ($e:ident) => { #[cfg_attr(true, $e)] fn f() {} }; } m!(inline);
+ca-tt | 2021 | ok | ok | macro_rules! m { ($e:tt) => { #[cfg_attr(true, $e)] fn f() {} }; } m!(inline);
+ca-ty | 2021 | ok | ok | macro_rules! m { ($e:ty) => { #[cfg_attr(true, $e)] fn f() {} }; } m!(inline);
+ca-pred-meta | 2021 | ok | ok | macro_rules! m { ($e:meta) => { #[cfg_attr($e, inline)] fn f() {} }; } m!(unix);
+ca-pred-path | 2021 | ok | ok | macro_rules! m { ($e:path) => { #[cfg_attr($e, inline)] fn f() {} }; } m!(unix);
+ca-pred-expr | 2021 | ok | ok | macro_rules! m { ($e:expr) => { #[cfg_attr($e, inline)] fn f() {} }; } m!(unix);
+ca-pred-lit | 2021 | ok | ok | macro_rules! m { ($e:literal) => { #[cfg_attr($e, inline)] fn f() {} }; } m!(true);
+ca-pred-ty | 2021 | ok | ok | macro_rules! m { ($e:ty) => { #[cfg_attr($e, inline)] fn f() {} }; } m!(unix);
+cfg-ty | 2021 | ok | ok | macro_rules! m { ($e:ty) => { #[cfg($e)] fn f() {} }; } m!(unix);
+cfg-path | 2021 | ok | ok | macro_rules! m { ($e:path) => { #[cfg($e)] fn f() {} }; } m!(unix);
+cfg-lit | 2021 | ok | ok | macro_rules! m { ($e:literal) => { #[cfg($e)] fn f() {} }; } m!(true);
+cfg-val-lit | 2021 | ok | ok | macro_rules! m { ($e:literal) => { #[cfg(target_os = $e)] fn f() {} }; } m!("linux");
+cfg-val-expr | 2021 | ok | ok | macro_rules! m { ($e:expr) => { #[cfg(target_os = $e)] fn f() {} }; } m!("linux");
+cfg-not-expr | 2021 | ok | ok | macro_rules! m { ($e:expr) => { #[cfg(not($e))] fn f() {} }; } m!(unix);
+cfg-pat | 2021 | error | cfg.attr.syntax | macro_rules! m { ($e:pat) => { #[cfg($e)] fn f() {} }; } m!(unix);
+at-expr | 2021 | error | items.syntax | macro_rules! m { ($e:expr) => { #[$e] fn f() {} }; } m!(inline);
+at-ty | 2021 | ok | ok | macro_rules! m { ($e:ty) => { #[$e] fn f() {} }; } m!(inline);
+at-lit | 2021 | ok | ok | macro_rules! m { ($e:literal) => { #[doc = $e] fn f() {} }; } m!("a");
+at-expr-value | 2021 | ok | ok | macro_rules! m { ($e:expr) => { #[doc = $e] fn f() {} }; } m!("a");
+at-list-expr | 2021 | error | attributes.meta.literal-expr | macro_rules! m { ($e:expr) => { #[inline($e)] fn f() {} }; } m!(always);
+at-list-path | 2021 | ok | ok | macro_rules! m { ($e:path) => { #[derive($e)] struct S; }; } m!(Clone);
+at-list-ty | 2021 | ok | ok | macro_rules! m { ($e:ty) => { #[derive($e)] struct S; }; } m!(Clone);
+at-list-expr2 | 2021 | error | attributes.derive.syntax | macro_rules! m { ($e:expr) => { #[derive($e)] struct S; }; } m!(Clone);
+at-list-meta | 2021 | ok | ok | macro_rules! m { ($e:meta) => { #[allow($e)] fn f() {} }; } m!(unused);
+abi-tt | 2021 | ok | ok | macro_rules! m { ($a:tt) => { extern $a fn f() {} }; } m!("C");
+abi-lit-type | 2021 | ok | ok | macro_rules! m { ($a:literal) => { type P = extern $a fn(); }; } m!("C");
+abi-lit-block | 2021 | ok | ok | macro_rules! m { ($a:literal) => { unsafe extern $a { fn g(); } }; } m!("C");
+abi-lit-raw | 2021 | ok | ok | macro_rules! m { ($a:literal) => { extern $a fn f() {} }; } m!(r"C");
+abi-lit-number | 2021 | error | items.syntax | macro_rules! m { ($a:literal) => { extern $a fn f() {} }; } m!(1);
+abi-expr-paren | 2021 | error | items.syntax | macro_rules! m { ($a:expr) => { extern $a fn f() {} }; } m!(("C"));
+idx-lit | 2021 | error | items.syntax | macro_rules! m { ($a:literal) => { fn f(x: (u8, u8)) -> u8 { x.$a } }; } m!(1);
+idx-tt | 2021 | ok | ok | macro_rules! m { ($a:tt) => { fn f(x: (u8, u8)) -> u8 { x.$a } }; } m!(1);
+idx-expr | 2021 | error | items.syntax | macro_rules! m { ($a:expr) => { fn f(x: (u8, u8)) -> u8 { x.$a } }; } m!(1);
+doc-outer | 2021 | ok | ok | macro_rules! m { ($(#[$a:meta])* $b:ident) => { $(#[$a])* struct $b; }; } m!(/** x */ #[derive(Clone)] A);
+doc-tt | 2021 | error | macro.decl.transcription.intro | macro_rules! m { ($a:tt) => {}; } m!(/** x */);
+doc-tt4 | 2021 | ok | ok | macro_rules! m { ($a:tt $b:tt) => {}; } m!(/** x */);
+doc-inner | 2021 | ok | ok | macro_rules! m { ($(#![$a:meta])*) => {}; } m!(//! x\n);
+doc-plain | 2021 | ok | ok | macro_rules! m { ($a:ident) => {}; } m!(/* x */ a // b\n);
+doc-transcriber | 2021 | ok | ok | macro_rules! m { () => { /** x */ struct S; }; } m!();
+doc-transcriber-nowhere | 2021 | error | items.syntax | macro_rules! m { () => { struct S; /** x */ }; } m!();
+e-type-eof | 2021 | error | macro.decl.meta.specifier | macro_rules! m { ($t:ty $e:block) => {}; } m!(? {});
+e-pat | 2021 | ok | ok | macro_rules! m { ($t:pat) => {}; (1 + 2) => {} } m!(1 + 2);
+e-expr-plus | 2021 | error | macro.decl.meta.specifier | macro_rules! m { ($x:expr) => {}; (a +) => {} } m!(a +);
+e-expr-minus | 2021 | error | macro.decl.meta.specifier | macro_rules! m { ($x:expr) => {}; (-) => {} } m!(-);
+e-path | 2021 | error | macro.decl.meta.specifier | macro_rules! m { ($x:path) => {}; (a::) => {} } m!(a::);
+e-ty-amp | 2021 | error | macro.decl.meta.specifier | macro_rules! m { ($x:ty) => {}; (&) => {} } m!(&);
+e-item | 2021 | error | macro.decl.meta.specifier | macro_rules! m { ($x:item) => {}; (a) => {} } m!(a);
+e-item-struct | 2021 | error | macro.decl.meta.specifier | macro_rules! m { ($x:item) => {}; (struct) => {} } m!(struct);
+e-stmt | 2021 | error | macro.decl.meta.specifier | macro_rules! m { ($x:stmt) => {}; (let) => {} } m!(let);
+e-block | 2021 | error | macro.decl.meta.specifier | macro_rules! m { ($x:block) => {}; ({ + }) => {} } m!({ + });
+e-meta | 2021 | error | macro.decl.meta.specifier | macro_rules! m { ($x:meta) => {}; (a =) => {} } m!(a =);
+e-lit | 2021 | error | macro.decl.meta.specifier | macro_rules! m { ($x:literal) => {}; (-a) => {} } m!(-a);
+e-vis | 2021 | ok | ok | macro_rules! m { ($x:vis) => {}; (pub(a)) => {} } m!(pub(a));
+ty-maybe2 | 2021 | ok | ok | macro_rules! m { ($t:ty) => { }; (?$T:path) => { const A: u8 = 1; } } m!(?Sized);
+ty-maybe-use | 2021 | error | type.trait-object.syntax-edition2021 | macro_rules! m { ($t:ty) => { fn f(x: $t) {} }; } m!(?Sized);
+ty-bare-use | 2021 | E0782 | type.trait-object.syntax-edition2021 | trait A {} trait B {} macro_rules! m { ($t:ty) => { fn f(x: &$t) {} }; } m!(A + Send);
+ty-bare-2018 | 2018 | ok | ok | trait A {} macro_rules! m { ($t:ty) => { fn f(x: &($t)) {} }; } m!(A + Send);
+ty-life | 2021 | ok | ok | macro_rules! m { ($t:ty) => {}; } m!('a + B);
+ty-dyn | 2021 | ok | ok | macro_rules! m { ($t:ty) => {}; } m!(dyn A + B);
+ty-tilde | 2021 | error | macro.decl.transcription.intro | macro_rules! m { ($t:ty) => {}; } m!(~const A);
+ty-for | 2021 | ok | ok | macro_rules! m { ($t:ty) => {}; } m!(for<'a> A<'a>);
+ty-paren-plus | 2021 | ok | ok | macro_rules! m { ($t:ty) => {}; } m!((A) + B);
+re-crate-macro | 2018 | ok | ok | macro_rules! _a { () => { "a" }; } use _a as env; fn f() { let x = env!(); }
+re-two | 2018 | ok | ok | mod q { macro_rules! _a { () => { 1 }; } pub(crate) use _a as a; } use q::a; fn f() { let x = a!(); }
+re-wrap-one | 2018 | ok | ok | macro_rules! w { () => { macro_rules! z { () => { 1 }; } }; } w!(); use z as a; fn f() { let x = a!(); }
+re-wrap-crate | 2018 | ok | ok | macro_rules! w { () => { macro_rules! z { () => { 1 }; } }; } w!(); pub(crate) use z; fn f() { let x = crate::z!(); }
+re-wrap-mod | 2018 | ok | ok | mod q { macro_rules! w { () => { macro_rules! z { () => { 1 }; } }; } w!(); pub(crate) use z; } fn f() { let x = q::z!(); }
+re-wrap-before | 2018 | ok | ok | fn f() { let x = a!(); } macro_rules! w { () => { macro_rules! z { () => { 1 }; } }; } w!(); use z as a;
+re-doc | 2018 | ok | ok | macro_rules! _a { () => { "a" }; } use _a as a; fn f() { let x = a!(); }
+re-2021 | 2021 | ok | ok | macro_rules! w { () => { macro_rules! _a { () => { "a" }; } }; } w!(); use _a as a; fn f() { let x = a!(); }
+off-bare-2021 | 2021 | ok | ok | trait A {} #[cfg(any())] fn f(x: &(A + Send)) {}
+off-bare-2021-one | 2021 | ok | ok | trait A {} #[cfg(any())] fn f(x: &A) {}
+off-maybe-2021 | 2021 | ok | ok | #[cfg(any())] fn f(x: &(?Sized)) {}
+off-maybe-dyn-2021 | 2021 | ok | ok | #[cfg(any())] fn f(x: &dyn ?Sized) {}
+on-bare-2021 | 2021 | E0782 | type.trait-object.syntax-edition2021 | trait A {} fn f(x: &(A + Send)) {}
+on-for-2021 | 2021 | E0782 | type.trait-object.syntax-edition2021 | trait A<'a> {} fn f(x: &for<'a> A<'a>) {}
+on-life-2021 | 2021 | E0782 | type.trait-object.syntax-edition2021 | trait A {} fn f(x: &('static + A)) {}
+body-bare-2021 | 2021 | E0782 | type.trait-object.syntax-edition2021 | trait A {} fn f() { let x: Option<&(A + Send)> = None; }
+body-box-2021 | 2021 | E0782 | type.trait-object.syntax-edition2021 | trait A {} fn f(x: Box<A + Send>) {}
+sb-if | 2021 | ok | ok | #[derive(Copy, Clone)] struct X; fn f() { let x = X; let _: fn(X) -> X = { if true {} |x| x }; }
+sb-match | 2021 | ok | ok | #[derive(Copy, Clone)] struct X; fn f() { let x = X; let _: fn(X) -> X = { match () { () => {} } |x| x }; }
+sb-unit-brace | 2021 | ok | ok | macro_rules! unit { () => { { () } }; } #[derive(Copy, Clone)] struct X; fn f() { let _: fn(X) -> X = { unit! {} |x| x }; }
+sb-arm | 2021 | ok | ok | #[derive(Copy, Clone)] struct X; fn f(x: X) { () = match x { X if false => { } | X => {} }; }
+sb-arm-macro | 2021 | error | crate.syntax | macro_rules! unit { () => { { () } }; } #[derive(Copy, Clone)] struct X; fn f(x: X) { () = match x { X if false => unit! {} | X => {} }; }
+funnel-expr | 2021 | ok | ok | macro_rules! two { () => { extern "C" {} extern "C" {} }; } macro_rules! s { ($e:expr) => { $e; }; } fn f() { s! { two! {} } }
+funnel-item | 2021 | ok | ok | macro_rules! two { () => { extern "C" {} extern "C" {} }; } macro_rules! s { ($e:item) => { $e }; } fn f() { s! { two! {} } }
+funnel-stmt | 2021 | ok | ok | macro_rules! two { () => { extern "C" {} extern "C" {} }; } macro_rules! s { ($e:stmt) => { $e }; } fn f() { s! { two! {} } }
+funnel-let | 2021 | ok | ok | macro_rules! l { () => { let x = 1; let y = 2; }; } macro_rules! s { ($e:expr) => { $e; }; } fn f() { s! { l! {} } }
+sel-expr | 2021 | ok | ok | macro_rules! m { ($e:expr) => { cfg_select! { $e => { fn f() {} } _ => {} } }; } m!(unix);
+sel-meta | 2021 | ok | ok | macro_rules! m { ($e:meta) => { cfg_select! { $e => { fn f() {} } _ => {} } }; } m!(unix);
+sel-not | 2021 | ok | ok | macro_rules! m { ($e:expr) => { cfg_select! { not($e) => { fn f() {} } _ => {} } }; } m!(unix);
+sel-macro | 2021 | ok | ok | macro_rules! m { ($e:expr, $n:ident) => { cfg_select! { $e => { macro_rules! $n { () => {} } } _ => {} } }; } m!(unix, k); k!();
+fmt-1 | 2021 | ok | ok | fn f() { let _ = format!("{_x}", _x = 1); }
+fmt-2 | 2021 | ok | ok | fn f() { let _ = format!("{}", a = 1); }
+fmt-3 | 2021 | ok | ok | fn f() { let w = 1; let p = 2; let _ = format!("{:w$.p$}", 1.0, w = 3, p = 4); }
+fmt-4 | 2021 | ok | ok | fn f() { let _ = format!("{0:.1$}", 1.0, a = 2); }
+fmt-5 | 2021 | ok | ok | fn f() { let _ = format!("{} {}", a = 1, b = 2); }
+k-chain | 2021 | error | macro.decl.meta.specifier | macro_rules! m { ($x:expr) => {}; (x < y > z) => {} } m!(x < y > z);
+k-range2 | 2021 | ok | ok | macro_rules! m { ($x:expr) => {}; (a .. b .. c) => {} } m!(a .. b .. c);
+k-struct | 2021 | error | macro.decl.meta.specifier | macro_rules! m { ($x:expr) => {}; (a { 1 }) => {} } m!(a { 1 });
+k-struct-ok | 2021 | ok | ok | macro_rules! m { ($x:expr) => {}; (a { b }) => {} } m!(a { b });
+k-type-fn | 2021 | error | macro.decl.meta.specifier | macro_rules! m { ($x:ty) => {}; (A(1)) => {} } m!(A(1));
+k-path-fn | 2021 | error | macro.decl.meta.specifier | macro_rules! m { ($x:path) => {}; (A(1)) => {} } m!(A(1));
+k-else | 2021 | error | macro.decl.meta.specifier | macro_rules! m { ($x:expr) => {}; (if a {} else) => {} } m!(if a {} else);
+k-dot | 2021 | error | macro.decl.meta.specifier | macro_rules! m { ($x:expr) => {}; (a .) => {} } m!(a .);
+k-as | 2021 | error | macro.decl.meta.specifier | macro_rules! m { ($x:expr) => {}; (a as) => {} } m!(a as);
+k-bang | 2021 | error | macro.decl.meta.specifier | macro_rules! m { ($x:expr) => {}; (a ! b) => {} } m!(a ! b);
+k-pat-at | 2021 | error | macro.decl.meta.specifier | macro_rules! m { ($x:pat) => {}; (a @) => {} } m!(a @);
+k-pat-bar | 2021 | error | macro.decl.meta.specifier | macro_rules! m { ($x:pat) => {}; (a |) => {} } m!(a |);
+k-pat-param-bar | 2021 | ok | ok | macro_rules! m { ($x:pat_param) => {}; (a |) => {} } m!(a |);
+k-pat-range | 2021 | E0586 | macro.decl.meta.specifier | macro_rules! m { ($x:pat) => {}; (1 ..=) => {} } m!(1 ..=);
+k-union | 2021 | error | macro.decl.meta.specifier | macro_rules! m { ($x:stmt) => {}; (union x) => {} } m!(union x);
+k-stmt-plus | 2021 | error | macro.decl.meta.specifier | macro_rules! m { ($x:stmt) => {}; (let x = 1 +) => {} } m!(let x = 1 +);
+k-ty-arrow | 2021 | error | macro.decl.meta.specifier | macro_rules! m { ($x:ty) => {}; (fn() ->) => {} } m!(fn() ->);
+k-ty-plus | 2021 | ok | ok | macro_rules! m { ($x:ty) => {}; (A +) => { const B: u8 = 1; } } m!(A +);
+k-ty-amp-life | 2021 | error | macro.decl.meta.specifier | macro_rules! m { ($x:ty) => {}; (& 'a) => {} } m!(& 'a);
+k-vis-in | 2021 | error | macro.decl.meta.specifier | macro_rules! m { ($x:vis) => {}; (pub(in)) => {} } m!(pub(in));
+k-vis-in-a | 2021 | error | macro.decl.meta.specifier | macro_rules! m { ($x:vis) => {}; (pub(in 1)) => {} } m!(pub(in 1));
+k-vis-crate | 2021 | ok | ok | macro_rules! m { ($x:vis) => {}; (pub(crate::a)) => {} } m!(pub(crate::a));
+k-vis-super | 2021 | ok | ok | macro_rules! m { ($x:vis) => {}; (pub(super, a)) => {} } m!(pub(super, a));
+k-vis-field | 2021 | ok | ok | macro_rules! m { ($v:vis $t:ty) => { struct S($v $t); } } m!(pub (u8, u8));
+k-meta-paren | 2021 | ok | ok | macro_rules! m { ($x:meta) => {}; (a b) => {} } m!(a b);
+k-lit-neg | 2021 | error | macro.decl.meta.specifier | macro_rules! m { ($x:literal) => {}; (-) => {} } m!(-);
+k-item-vis | 2021 | error | macro.decl.meta.specifier | macro_rules! m { ($x:item) => {}; (pub) => {} } m!(pub);
+k-expr-closure | 2021 | error | macro.decl.meta.specifier | macro_rules! m { ($x:expr) => {}; (|a|) => {} } m!(|a|);
+k-expr-return | 2021 | ok | ok | macro_rules! m { ($x:expr) => {}; (return ;) => {} } m!(return ;);
+k-expr-raw | 2021 | ok | ok | macro_rules! m { ($x:expr) => {}; (& raw x) => {} } m!(& raw x);
+k-expr-raw2 | 2021 | error | macro.decl.meta.specifier | macro_rules! m { ($x:expr) => {}; (& raw const) => {} } m!(& raw const);
+k-expr-lt | 2021 | error | macro.decl.meta.specifier | macro_rules! m { ($x:expr) => {}; (a <) => {} } m!(a <);
+k-expr-safe | 2021 | ok | ok | macro_rules! m { ($x:stmt) => {}; (safe x) => {} } m!(safe x);
+k-expr-auto | 2021 | ok | ok | macro_rules! m { ($x:stmt) => {}; (auto x) => {} } m!(auto x);
+k-expr-question | 2021 | ok | ok | macro_rules! m { ($x:expr) => {}; (a ? b) => {} } m!(a ? b);
+k-expr-await | 2021 | ok | ok | macro_rules! m { ($x:expr) => {}; (a . 1 2) => {} } m!(a . 1 2);
+k-expr-eqeq | 2021 | ok | ok | macro_rules! m { ($x:expr) => {}; (a => b) => {} } m!(a => b);
+k-expr-label | 2021 | ok | ok | macro_rules! m { ($x:expr) => {}; (break 'a 1 2) => {} } m!(break 'a 1 2);
+doc2-empty | 2021 | ok | ok | macro_rules! m { (/// a\n) => {}; (b) => {} } m!(); m!(b);
+doc2-inner | 2021 | ok | ok | macro_rules! m { (//! a\n b) => {} } m!(b);
+doc2-rep | 2021 | ok | ok | macro_rules! m { ($(/// a\n $b:ident)*) => {} } m!(a b c);
+doc2-rep-only | 2021 | error | macro.ambiguity.invariant.unseparated-complex-nt | macro_rules! m { ($(/// a\n)*) => {} } m!();
+doc2-nested | 2021 | ok | ok | macro_rules! m { ({/// a\n}) => {} } m!({});
+doc2-written | 2021 | error | macro.decl.transcription.intro | macro_rules! m { (#[doc = "a"] b) => {} } m!(/** a */ b);
+doc2-written-not | 2021 | error | macro.decl.transcription.intro | macro_rules! m { (#[doc = " a "] b) => {} } m!(/** a */ b);
+fn-semi | 2021 | ok | ok | macro_rules! l { () => { let x = 1; let y = 2; }; } macro_rules! s { ($e:expr) => { $e; }; } fn f() { s! { l!() } }
+fn-nosemi | 2021 | error | expr.syntax | macro_rules! l { () => { let x = 1; let y = 2; }; } macro_rules! s { ($e:expr) => { $e }; } fn f() { s! { l! {} } }
+fn-nosemi-paren | 2021 | error | expr.syntax | macro_rules! l { () => { let x = 1; let y = 2; }; } macro_rules! s { ($e:expr) => { $e }; } fn f() { s! { l!() } }
+fn-tail | 2021 | error | expr.syntax | macro_rules! l { () => { let x = 1; x }; } macro_rules! s { ($e:expr) => { $e }; } fn f() -> u8 { s! { l! {} } }
+fn-vars | 2021 | ok | ok | macro_rules! l { ($a:ident) => { let $a = 1; }; } macro_rules! s { ($e:expr) => { $e; }; } fn f() -> u8 { s! { l! {x} } x }
+fn-plus | 2021 | error | expr.syntax | macro_rules! l { () => { let x = 1; let y = 2; }; } macro_rules! s { ($e:expr) => { $e + 1; }; } fn f() { s! { l! {} } }
+fn-block | 2021 | ok | ok | macro_rules! l { () => { let x = 1; let y = 2; }; } macro_rules! s { ($e:block) => { $e; }; } fn f() { s! { { l! {} } } }
+fn-literal | 2021 | error | items.syntax | macro_rules! l { () => { struct S; struct T; }; } macro_rules! s { ($e:expr) => { $e; }; } s! { l! {} }
+mb-plain | 2021 | ok | ok | macro_rules! m { ($e:expr) => { #[allow(unused)] $e } } fn f() -> i32 { m!(1) }
+mb-arg | 2021 | ok | ok | macro_rules! m { ($e:expr) => { #[allow(unused)] $e } } fn g(x: i32) {} fn f() { g(m!(1)); }
+mb-let | 2021 | E0658 | expr.attr.restriction | macro_rules! m { ($e:expr) => { #[allow(unused)] $e } } fn f() { let x = m!(1); }
+mb-neg | 2021 | E0658 | expr.attr.restriction | macro_rules! m { () => { #[allow(unused)] match 1 { _ => true } } } fn f() -> bool { !m!() }
+mb-plus | 2021 | E0658 | expr.attr.restriction | macro_rules! m { () => { #[allow(unused)] match 1 { _ => 1 } } } fn f() -> i32 { 1 + m!() }
+mb-let-match | 2021 | E0658 | expr.attr.restriction | macro_rules! m { () => { #[allow(unused)] match 1 { _ => 1 } } } fn f() { let x = m!(); }
+mb-if | 2021 | E0658 | expr.attr.restriction | macro_rules! m { () => { #[allow(unused)] match 1 { _ => true } } } fn f() { if m!() {} }
+mb-cfg | 2021 | E0658 | expr.attr.restriction | macro_rules! m { () => { #[cfg(unix)] match 1 { _ => 1 } } } fn f() { let x = m!(); }
+mb-cfg-off | 2021 | E0658 | expr.attr.restriction | macro_rules! m { () => { #[cfg(any())] match 1 { _ => 1 } } } fn f() { let x = m!(); }
+mb-tool | 2021 | E0658 | expr.attr.restriction | macro_rules! m { () => { #[rustfmt::skip] match 1 { _ => 1 } } } fn f() { let x = m!(); }
+mb-direct | 2021 | E0658 | expr.attr.restriction | fn f() { let x = #[allow(unused)] match 1 { _ => 1 }; }
+mb-passed | 2021 | E0658 | expr.attr.restriction | macro_rules! n { ($e:expr) => { let x = $e; } } fn f() { n!(#[allow(unused)] match 1 { _ => 1 }); }
+mb-inner | 2021 | E0658 | expr.block.attributes.inner-attributes | macro_rules! m { () => { { #![allow(unused)] 1 } } } fn f() { let x = m!(); }
+mb-paren | 2021 | E0658 | expr.attr.restriction | macro_rules! m { () => { (#[allow(unused)] 1) } } fn f() { let x = m!(); }
+mb-nested | 2021 | E0658 | expr.attr.restriction | macro_rules! m { () => { #[allow(unused)] 1 } } macro_rules! k { () => { m!() } } fn f() { let x = k!(); }
+mb-bin | 2021 | E0658 | expr.attr.never-before | macro_rules! m { () => { #[allow(unused)] 1 + 2 } } fn f() { let x = m!(); }
+mb-cfgattr | 2021 | E0658 | expr.attr.restriction | macro_rules! m { () => { #[cfg_attr(unix, allow(unused))] 1 } } fn f() { let x = m!(); }
+mb-semi | 2021 | E0658 | expr.attr.restriction | macro_rules! m { () => { #[allow(unused)] 1; } } fn f() { let x = m!(); }
+mb-unknown | 2021 | E0658 | expr.attr.restriction | macro_rules! m { () => { #[nosuch] 1 } } fn f() { let x = m!(); }
+mb-inline | 2021 | E0658 | expr.attr.restriction | macro_rules! m { () => { #[inline] 1 } } fn f() { let x = m!(); }
+tl-attr | 2021 | E0658 | attributes.kind | fn f() { #[thread_local] static X: u8 = 1; }
+tl-attr2 | 2021 | E0658 | attributes.kind | #[rustc_dummy] fn f() {}
+tl-macro | 2021 | E0658 | attributes.kind | macro_rules! m { () => { #[thread_local] static X: u8 = 1; } } m!();
+unstable-1 | 2021 | E0658 | attributes.kind | #[may_dangle] fn f() {}
+unstable-2 | 2021 | E0658 | attributes.kind | struct S; unsafe impl<#[may_dangle] T> Drop for S { fn drop(&mut self) {} }
+unstable-3 | 2021 | E0658 | attributes.kind | #[lang = "a"] struct S;
+unstable-4 | 2021 | E0658 | attributes.kind | #[marker] trait A {}
+unstable-5 | 2021 | E0658 | attributes.kind | #[fundamental] struct S;
+unstable-6 | 2021 | E0658 | attributes.kind | #[coverage(off)] fn f() {}
+unstable-7 | 2021 | E0658 | attributes.kind | #[linkage = "weak"] fn f() {}
+unstable-8 | 2021 | E0658 | attributes.kind | #[no_core] fn f() {}
+unstable-9 | 2021 | E0658 | attributes.kind | #![no_core]
+unstable-11 | 2021 | error | attributes.kind | #[nosuch] fn f() {}
+unstable-12 | 2021 | E0658 | attributes.kind | #[stable(feature = "a", since = "1")] fn f() {}
+unstable-13 | 2021 | error | attributes.kind | #[rustc_nosuch] fn f() {}
+unstable-14 | 2021 | error | attributes.kind | #[ffi_const] fn f() {}
+unstable-15 | 2021 | E0658 | attributes.kind | #[allow_internal_unstable(a)] macro_rules! m { () => {} }
+lim-7 | 2021 | ok | ok | #![recursion_limit = "15"] macro_rules! a { () => (""); (A) => (concat!("", a!())); (A, $($A:ident),*) => (concat!("", a!($($A),*))) } fn f() { a!(A, A, A, A, A, A, A); }
+lim-8 | 2021 | error | attributes.limits.recursion_limit.intro | #![recursion_limit = "15"] macro_rules! a { () => (""); (A) => (concat!("", a!())); (A, $($A:ident),*) => (concat!("", a!($($A),*))) } fn f() { a!(A, A, A, A, A, A, A, A); }
+lim-6 | 2021 | ok | ok | #![recursion_limit = "15"] macro_rules! a { () => (""); (A) => (concat!("", a!())); (A, $($A:ident),*) => (concat!("", a!($($A),*))) } fn f() { a!(A, A, A, A, A, A); }
+lim-plain-3 | 2021 | ok | ok | #![recursion_limit = "3"] macro_rules! a { () => { 1 }; (A $($t:tt)*) => { a!($($t)*) } } fn f() { a!(A A); }
+lim-plain-4 | 2021 | error | attributes.limits.recursion_limit.intro | #![recursion_limit = "3"] macro_rules! a { () => { 1 }; (A $($t:tt)*) => { a!($($t)*) } } fn f() { a!(A A A); }
+lim-plain-5 | 2021 | error | attributes.limits.recursion_limit.intro | #![recursion_limit = "3"] macro_rules! a { () => { 1 }; (A $($t:tt)*) => { a!($($t)*) } } fn f() { a!(A A A A); }
+cfg-block | 2021 | error | cfg.attr.syntax | macro_rules! m { ($e:block) => { #[cfg($e)] fn f() {} }; } m!({ unix });
+cfg-stmt | 2021 | error | cfg.attr.syntax | macro_rules! m { ($e:stmt) => { #[cfg($e)] fn f() {} }; } m!(unix);
+cfg-item | 2021 | error | cfg.attr.syntax | macro_rules! m { ($e:item) => { #[cfg($e)] fn f() {} }; } m!(struct S;);
+cfg-pat-param | 2021 | error | cfg.attr.syntax | macro_rules! m { ($e:pat_param) => { #[cfg($e)] fn f() {} }; } m!(unix);
+cfg-vis | 2021 | error | cfg.attr.syntax | macro_rules! m { ($e:vis) => { #[cfg($e)] fn f() {} }; } m!(pub);
+cfg-vis-empty | 2021 | error | ?macro.decl.transcription.intro | macro_rules! m { ($e:vis) => { #[cfg($e unix)] fn f() {} }; } m!();
+cfg-expr-any | 2021 | ok | ok | macro_rules! m { ($e:expr) => { #[cfg($e)] fn f() {} }; } m!(any(unix, windows));
+cfg-expr-not | 2021 | ok | ok | macro_rules! m { ($e:expr) => { #[cfg($e)] fn f() {} }; } m!(not(unix));
+cfg-expr-value | 2021 | ok | ok | macro_rules! m { ($e:expr) => { #[cfg($e)] fn f() {} }; } m!(target_os = "linux");
+cfg-expr-paren | 2021 | error | cfg.attr.syntax | macro_rules! m { ($e:expr) => { #[cfg($e)] fn f() {} }; } m!((unix));
+cfg-macro-expr | 2021 | ok | ok | macro_rules! m { ($e:expr) => { fn f() -> bool { cfg!($e) } }; } m!(unix);
+cfg-macro-pat | 2021 | error | cfg.macro | macro_rules! m { ($e:pat) => { fn f() -> bool { cfg!($e) } }; } m!(unix);
+ca-doc-expr | 2021 | ok | ok | macro_rules! m { ($e:expr) => { #[cfg_attr(unix, doc = $e)] fn f() {} }; } m!("a");
+ca-doc-lit | 2021 | ok | ok | macro_rules! m { ($e:literal) => { #[cfg_attr(unix, doc = $e)] fn f() {} }; } m!("a");
+ca-list-expr | 2021 | error | attributes.meta.literal-expr | macro_rules! m { ($e:expr) => { #[cfg_attr(unix, allow($e))] fn f() {} }; } m!(unused);
+ca-two | 2021 | ok | ok | macro_rules! m { ($e:meta, $d:meta) => { #[cfg_attr(unix, $e, $d)] struct S; }; } m!(derive(Clone), allow(unused));
+ca-all | 2021 | ok | ok | macro_rules! m { ($e:meta) => { #[cfg_attr(all(unix, $e), inline)] fn f() {} }; } m!(unix);
+sel-pat | 2021 | error | cfg.cfg_select.syntax | macro_rules! m { ($e:pat) => { cfg_select! { $e => { fn f() {} } _ => {} } }; } m!(unix);
+sel-ty | 2021 | ok | ok | macro_rules! m { ($e:ty) => { cfg_select! { $e => { fn f() {} } _ => {} } }; } m!(unix);
+bare-assoc | 2021 | E0782 | type.trait-object.syntax-edition2021 | trait A { type B; } fn f(x: &(A<B = u8> + Send)) {}
+bare-impl | 2021 | E0782 | type.trait-object.syntax-edition2021 | trait A {} trait T {} impl T for A + Send {}
+bare-impl-one | 2021 | E0782 | type.trait-object.syntax-edition2021 | trait A {} trait T {} impl T for A {}
+bare-dyn-macro | 2018 | ok | ok | trait A {} macro_rules! m { ($t:ty) => { fn f(x: &($t)) {} } } m!(A + Send);
+bare-as | 2021 | E0782 | type.trait-object.syntax-edition2021 | trait A {} fn f(x: &u8) { let y = x as &(A + Send); }
+bare-gen | 2021 | E0782 | type.trait-object.syntax-edition2021 | trait A {} struct S<T: ?Sized>(T); fn f(x: &S<A + Send>) {}
+bare-ret | 2021 | E0782 | type.trait-object.syntax-edition2021 | trait A {} fn f() -> Box<A + Send> { loop {} }
+bare-cfg-type | 2021 | ok | ok | trait A {} #[cfg(any())] type T = Box<A + Send>;
+bare-question | 2021 | error | type.trait-object.syntax-edition2021 | trait A {} fn f(x: &(?Sized + A)) {}
+bare-question-2018 | 2018 | error | type.trait-object.bounds | trait A {} fn f(x: &(?Sized + A)) {}
+bare-paren | 2021 | E0782 | type.trait-object.syntax-edition2021 | trait A {} fn f(x: &((A) + Send)) {}
+bare-life | 2021 | error | type.trait-object.bounds | fn f(x: &('static)) {}
+d-unused | 2021 | ok | ok | macro_rules! m { () => { $ }; }
+d-used | 2021 | error | items.syntax | macro_rules! m { () => { $ }; } m!();
+d-plus | 2021 | error | macro.decl.transcription.syntax | macro_rules! m { () => { $+ }; }
+d-nested | 2021 | ok | ok | macro_rules! m { () => { macro_rules! k { ($x:tt) => { $x } } }; } m!();
+d-nested-rep | 2021 | error | macro.decl.repetition.fragment | macro_rules! m { () => { macro_rules! k { ($($x:tt)*) => { $($x)* } } }; } m!();
+d-brace | 2021 | error | macro.decl.transcription.syntax | macro_rules! m { () => { ${ a } }; }
+d-bracket | 2021 | error | macro.decl.transcription.syntax | macro_rules! m { () => { $[a] }; }
+d-paren | 2021 | error | macro.decl.transcription.syntax | macro_rules! m { () => { $(a) }; }
+d-rep | 2021 | ok | ok | macro_rules! m { () => { $(a)* }; }
+d-off | 2021 | ok | ok | #[cfg(any())] macro_rules! m { () => { $ }; }
+d-literal | 2021 | error | macro.decl.transcription.syntax | macro_rules! m { () => { $1 }; }
+d-matcher-end | 2021 | ok | ok | macro_rules! m { ($) => {}; }
+d-matcher-plus | 2021 | error | macro.decl.syntax | macro_rules! m { ($+) => {}; }
+d-matcher-two | 2021 | error | macro.decl.syntax | macro_rules! m { ($$) => {}; }
+d-matcher-name | 2021 | error | macro.decl.syntax | macro_rules! m { ($x) => {}; }
+d-matcher-brace | 2021 | error | macro.decl.syntax | macro_rules! m { (${a}) => {}; }
+e-match | 2021 | ok | ok | macro_rules! m { ($) => {}; } m!($);
+e-match-not | 2021 | ok | ok | macro_rules! m { ($) => {}; (a) => {} } m!(a);
+e-match-nested | 2021 | ok | ok | macro_rules! m { ([$] a) => {}; } m!([$] a);
+e-match-rep | 2021 | ok | ok | macro_rules! m { ($(a $)*) => {}; } m!(a $ a $);
+e-write | 2021 | ok | ok | macro_rules! n { ($) => { struct S; }; } macro_rules! m { () => { n!($); }; } m!(); fn f(x: S) {}
+e-write-mid | 2021 | ok | ok | macro_rules! n { ($($t:tt)*) => { struct S; }; } macro_rules! m { () => { n!(a $); }; } m!(); fn f(x: S) {}
+mu-word-list | 2021 | ok | ok | #[macro_use] #[macro_use(m)] mod a { macro_rules! m { () => {}; } } m!();
+mu-list-word | 2021 | error | macro.decl.scope.macro_use.syntax | #[macro_use(m)] #[macro_use] mod a { macro_rules! m { () => {}; } } m!();
+mu-word-value | 2021 | E0539 | macro.decl.scope.macro_use.syntax | #[macro_use] #[macro_use = "m"] mod a { macro_rules! m { () => {}; } } m!();
+mu-list | 2021 | error | macro.decl.scope.macro_use.syntax | #[macro_use(m)] mod a {}
+mu-value | 2021 | error | macro.decl.scope.macro_use.syntax | #[macro_use = "m"] mod a {}
+mu-fn | 2021 | ok | ok | #[macro_use] fn f() {}
+mu-fn-list | 2021 | ok | ok | #[macro_use(m)] fn f() {}
+mu-crate | 2021 | ok | ok | #[macro_use] #[macro_use(vec)] extern crate alloc;
+mu-crate-value | 2021 | E0539 | macro.decl.scope.macro_use.syntax | #[macro_use] #[macro_use = "a"] extern crate alloc;
+mu-inner | 2021 | ok | ok | mod a { #![macro_use] macro_rules! m { () => {}; } } m!();
+mu-inner-list | 2021 | error | macro.decl.scope.macro_use.syntax | mod a { #![macro_use(m)] macro_rules! m { () => {}; } } m!();
+mu-empty | 2021 | error | macro.decl.scope.macro_use.syntax | #[macro_use()] mod a {}
+mu-crate-empty | 2021 | ok | ok | #[macro_use()] extern crate alloc;
+me-two | 2021 | ok | ok | #[macro_export] #[macro_export(a)] macro_rules! m { () => {} }
+me-list | 2021 | ok | ok | #[macro_export(a)] macro_rules! m { () => {} }
+me-two-lists | 2021 | ok | ok | #[macro_export(local_inner_macros, a)] macro_rules! m { () => {} }
+me-empty | 2021 | ok | ok | #[macro_export()] macro_rules! m { () => {} }
+me-fn | 2021 | ok | ok | #[macro_export] fn f() {}
+me-value | 2021 | E0539 | macro.decl.scope.macro_export.syntax | #[macro_export = "a"] macro_rules! m { () => {} }
+iv-1 | 2021 | ok | ok | mod r { mod m { pub struct S {} } macro_rules! mac { () => { use m::S; }; } pub use m::*; mac!(); pub use S as Z; } fn f(x: r::Z) {}
+pa-1 | 2015 | ok | ok | fn f() { let foo = 1; panic!("{foo}"); }
+pa-4 | 2021 | ok | ok | fn f() { let foo = "a"; panic!("{} {foo}", 1); }
+fa-2 | 2021 | ok | ok | fn f() { let r#type = "a"; let s = format!(r#"The {type}"#); }
+fa-3 | 2021 | ok | ok | fn f() { let r#type = "a"; let s = format!("The {type}"); }
+fa-4 | 2021 | ok | ok | fn f() { let s = format!("{}-{bar}-{foo}", "p", bar = "n", foo = 1); }
+fa-5 | 2021 | error | std::fmt | fn f() { let type_ = 1; let s = format!("{type_:>1$}", 1, 2); }
+inc-1 | 2021 | ok | ok | fn f() { include!("a.in"); } @@ a.in @@ 1\n2
+inc-2 | 2021 | ok | ok | fn f() { include!("a.in"); } @@ a.in @@ 1;
+inc-3 | 2021 | error | expr.syntax | fn f() { include!("a.in"); } @@ a.in @@ let x = 1;
+v-block | 2021 | error | macro.decl.follow-set.token-vis | macro_rules! m { ($v:vis $b:block) => {}; }
+v-path | 2021 | ok | ok | macro_rules! m { ($v:vis $b:path) => {}; }
+v-crate | 2021 | ok | ok | macro_rules! m { ($v:vis crate) => {}; }
+v-literal | 2021 | error | macro.decl.follow-set.token-vis | macro_rules! m { ($v:vis $b:literal) => {}; }
+v-tt | 2021 | error | macro.decl.follow-set.token-vis | macro_rules! m { ($v:vis $b:tt) => {}; }
+v-gt | 2021 | error | macro.decl.follow-set.token-vis | macro_rules! m { ($v:vis >) => {}; }
+v-gtgt | 2021 | error | macro.decl.follow-set.token-vis | macro_rules! m { ($v:vis >>) => {}; }
+v-lt | 2021 | ok | ok | macro_rules! m { ($v:vis <) => {}; }
+i-keyword | 2021 | ok | ok | macro_rules! m { ($v:ident) => {}; } m!(fn);
+i-weak | 2021 | ok | ok | macro_rules! m { ($v:ident) => {}; } m!(union);
+l-keyword | 2021 | ok | ok | macro_rules! m { ($v:lifetime) => {}; } m!('fn);
+q-rep-opt | 2021 | ok | ok | macro_rules! m { ($($x:ident),*) => { $(struct $x;)? }; } m!(A, B);
+q-empty-rep | 2021 | error | macro.decl.syntax | macro_rules! m { ($()+) => {}; }
+doc-cfg-written | 2021 | E0658 | attributes.builtin | #[doc(cfg(unix))] fn f() {}
+rep-empty-separated | 2021 | ok | ok | macro_rules! m { ($(),+) => {}; } m!(,);
+dollar-two | 2021 | E0658 | macro.decl.transcription.syntax | macro_rules! m { () => { $$ }; }
+dollar-two-name | 2021 | E0658 | macro.decl.transcription.syntax | macro_rules! m { () => { $$x }; }
+literal-as-a-path | 2021 | ok | ok | macro_rules! m { ($a:literal) => { mod a { #[path = $a] mod b; } }; } m!("b.rs"); @@ a/b.rs @@ 
+pairs-block-as-block | 2024 | ok | ok | macro_rules! a { ($x:block) => { b!{$x} } } macro_rules! b { ($y:block) => {} } a!{{ 1 }}
+pairs-block-as-expr | 2024 | ok | ok | macro_rules! a { ($x:block) => { b!{$x} } } macro_rules! b { ($y:expr) => {} } a!{{ 1 }}
+pairs-block-as-expr_2021 | 2024 | ok | ok | macro_rules! a { ($x:block) => { b!{$x} } } macro_rules! b { ($y:expr_2021) => {} } a!{{ 1 }}
+pairs-block-as-ident | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:block) => { b!{$x} } } macro_rules! b { ($y:ident) => {} } a!{{ 1 }}
+pairs-block-as-item | 2024 | error | ?macro.decl.meta.specifier | macro_rules! a { ($x:block) => { b!{$x} } } macro_rules! b { ($y:item) => {} } a!{{ 1 }}
+pairs-block-as-lifetime | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:block) => { b!{$x} } } macro_rules! b { ($y:lifetime) => {} } a!{{ 1 }}
+pairs-block-as-literal | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:block) => { b!{$x} } } macro_rules! b { ($y:literal) => {} } a!{{ 1 }}
+pairs-block-as-meta | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:block) => { b!{$x} } } macro_rules! b { ($y:meta) => {} } a!{{ 1 }}
+pairs-block-as-pat | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:block) => { b!{$x} } } macro_rules! b { ($y:pat) => {} } a!{{ 1 }}
+pairs-block-as-pat_param | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:block) => { b!{$x} } } macro_rules! b { ($y:pat_param) => {} } a!{{ 1 }}
+pairs-block-as-path | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:block) => { b!{$x} } } macro_rules! b { ($y:path) => {} } a!{{ 1 }}
+pairs-block-as-stmt | 2024 | ok | ok | macro_rules! a { ($x:block) => { b!{$x} } } macro_rules! b { ($y:stmt) => {} } a!{{ 1 }}
+pairs-block-as-tt | 2024 | ok | ok | macro_rules! a { ($x:block) => { b!{$x} } } macro_rules! b { ($y:tt) => {} } a!{{ 1 }}
+pairs-block-as-ty | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:block) => { b!{$x} } } macro_rules! b { ($y:ty) => {} } a!{{ 1 }}
+pairs-block-as-vis | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:block) => { b!{$x} } } macro_rules! b { ($y:vis) => {} } a!{{ 1 }}
+pairs-expr-as-block | 2024 | error | ?macro.decl.meta.specifier | macro_rules! a { ($x:expr) => { b!{$x} } } macro_rules! b { ($y:block) => {} } a!{1 + 2}
+pairs-expr-as-expr | 2024 | ok | ok | macro_rules! a { ($x:expr) => { b!{$x} } } macro_rules! b { ($y:expr) => {} } a!{1 + 2}
+pairs-expr-as-expr_2021 | 2024 | ok | ok | macro_rules! a { ($x:expr) => { b!{$x} } } macro_rules! b { ($y:expr_2021) => {} } a!{1 + 2}
+pairs-expr-as-ident | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:expr) => { b!{$x} } } macro_rules! b { ($y:ident) => {} } a!{1 + 2}
+pairs-expr-as-item | 2024 | error | ?macro.decl.meta.specifier | macro_rules! a { ($x:expr) => { b!{$x} } } macro_rules! b { ($y:item) => {} } a!{1 + 2}
+pairs-expr-as-lifetime | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:expr) => { b!{$x} } } macro_rules! b { ($y:lifetime) => {} } a!{1 + 2}
+pairs-expr-as-literal | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:expr) => { b!{$x} } } macro_rules! b { ($y:literal) => {} } a!{1 + 2}
+pairs-expr-as-meta | 2024 | error | ?macro.decl.meta.specifier | macro_rules! a { ($x:expr) => { b!{$x} } } macro_rules! b { ($y:meta) => {} } a!{1 + 2}
+pairs-expr-as-pat | 2024 | ok | ok | macro_rules! a { ($x:expr) => { b!{$x} } } macro_rules! b { ($y:pat) => {} } a!{1 + 2}
+pairs-expr-as-pat_param | 2024 | ok | ok | macro_rules! a { ($x:expr) => { b!{$x} } } macro_rules! b { ($y:pat_param) => {} } a!{1 + 2}
+pairs-expr-as-path | 2024 | error | ?macro.decl.meta.specifier | macro_rules! a { ($x:expr) => { b!{$x} } } macro_rules! b { ($y:path) => {} } a!{1 + 2}
+pairs-expr-as-stmt | 2024 | ok | ok | macro_rules! a { ($x:expr) => { b!{$x} } } macro_rules! b { ($y:stmt) => {} } a!{1 + 2}
+pairs-expr-as-tt | 2024 | ok | ok | macro_rules! a { ($x:expr) => { b!{$x} } } macro_rules! b { ($y:tt) => {} } a!{1 + 2}
+pairs-expr-as-ty | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:expr) => { b!{$x} } } macro_rules! b { ($y:ty) => {} } a!{1 + 2}
+pairs-expr-as-vis | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:expr) => { b!{$x} } } macro_rules! b { ($y:vis) => {} } a!{1 + 2}
+pairs-expr_2021-as-block | 2024 | error | ?macro.decl.meta.specifier | macro_rules! a { ($x:expr_2021) => { b!{$x} } } macro_rules! b { ($y:block) => {} } a!{1 + 2}
+pairs-expr_2021-as-expr | 2024 | ok | ok | macro_rules! a { ($x:expr_2021) => { b!{$x} } } macro_rules! b { ($y:expr) => {} } a!{1 + 2}
+pairs-expr_2021-as-expr_2021 | 2024 | ok | ok | macro_rules! a { ($x:expr_2021) => { b!{$x} } } macro_rules! b { ($y:expr_2021) => {} } a!{1 + 2}
+pairs-expr_2021-as-ident | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:expr_2021) => { b!{$x} } } macro_rules! b { ($y:ident) => {} } a!{1 + 2}
+pairs-expr_2021-as-item | 2024 | error | ?macro.decl.meta.specifier | macro_rules! a { ($x:expr_2021) => { b!{$x} } } macro_rules! b { ($y:item) => {} } a!{1 + 2}
+pairs-expr_2021-as-lifetime | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:expr_2021) => { b!{$x} } } macro_rules! b { ($y:lifetime) => {} } a!{1 + 2}
+pairs-expr_2021-as-literal | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:expr_2021) => { b!{$x} } } macro_rules! b { ($y:literal) => {} } a!{1 + 2}
+pairs-expr_2021-as-meta | 2024 | error | ?macro.decl.meta.specifier | macro_rules! a { ($x:expr_2021) => { b!{$x} } } macro_rules! b { ($y:meta) => {} } a!{1 + 2}
+pairs-expr_2021-as-pat | 2024 | ok | ok | macro_rules! a { ($x:expr_2021) => { b!{$x} } } macro_rules! b { ($y:pat) => {} } a!{1 + 2}
+pairs-expr_2021-as-pat_param | 2024 | ok | ok | macro_rules! a { ($x:expr_2021) => { b!{$x} } } macro_rules! b { ($y:pat_param) => {} } a!{1 + 2}
+pairs-expr_2021-as-path | 2024 | error | ?macro.decl.meta.specifier | macro_rules! a { ($x:expr_2021) => { b!{$x} } } macro_rules! b { ($y:path) => {} } a!{1 + 2}
+pairs-expr_2021-as-stmt | 2024 | ok | ok | macro_rules! a { ($x:expr_2021) => { b!{$x} } } macro_rules! b { ($y:stmt) => {} } a!{1 + 2}
+pairs-expr_2021-as-tt | 2024 | ok | ok | macro_rules! a { ($x:expr_2021) => { b!{$x} } } macro_rules! b { ($y:tt) => {} } a!{1 + 2}
+pairs-expr_2021-as-ty | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:expr_2021) => { b!{$x} } } macro_rules! b { ($y:ty) => {} } a!{1 + 2}
+pairs-expr_2021-as-vis | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:expr_2021) => { b!{$x} } } macro_rules! b { ($y:vis) => {} } a!{1 + 2}
+pairs-ident-as-block | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:ident) => { b!{$x} } } macro_rules! b { ($y:block) => {} } a!{a}
+pairs-ident-as-expr | 2024 | ok | ok | macro_rules! a { ($x:ident) => { b!{$x} } } macro_rules! b { ($y:expr) => {} } a!{a}
+pairs-ident-as-expr_2021 | 2024 | ok | ok | macro_rules! a { ($x:ident) => { b!{$x} } } macro_rules! b { ($y:expr_2021) => {} } a!{a}
+pairs-ident-as-ident | 2024 | ok | ok | macro_rules! a { ($x:ident) => { b!{$x} } } macro_rules! b { ($y:ident) => {} } a!{a}
+pairs-ident-as-item | 2024 | error | ?macro.decl.meta.specifier | macro_rules! a { ($x:ident) => { b!{$x} } } macro_rules! b { ($y:item) => {} } a!{a}
+pairs-ident-as-lifetime | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:ident) => { b!{$x} } } macro_rules! b { ($y:lifetime) => {} } a!{a}
+pairs-ident-as-literal | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:ident) => { b!{$x} } } macro_rules! b { ($y:literal) => {} } a!{a}
+pairs-ident-as-meta | 2024 | ok | ok | macro_rules! a { ($x:ident) => { b!{$x} } } macro_rules! b { ($y:meta) => {} } a!{a}
+pairs-ident-as-pat | 2024 | ok | ok | macro_rules! a { ($x:ident) => { b!{$x} } } macro_rules! b { ($y:pat) => {} } a!{a}
+pairs-ident-as-pat_param | 2024 | ok | ok | macro_rules! a { ($x:ident) => { b!{$x} } } macro_rules! b { ($y:pat_param) => {} } a!{a}
+pairs-ident-as-path | 2024 | ok | ok | macro_rules! a { ($x:ident) => { b!{$x} } } macro_rules! b { ($y:path) => {} } a!{a}
+pairs-ident-as-stmt | 2024 | ok | ok | macro_rules! a { ($x:ident) => { b!{$x} } } macro_rules! b { ($y:stmt) => {} } a!{a}
+pairs-ident-as-tt | 2024 | ok | ok | macro_rules! a { ($x:ident) => { b!{$x} } } macro_rules! b { ($y:tt) => {} } a!{a}
+pairs-ident-as-ty | 2024 | ok | ok | macro_rules! a { ($x:ident) => { b!{$x} } } macro_rules! b { ($y:ty) => {} } a!{a}
+pairs-ident-as-vis | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:ident) => { b!{$x} } } macro_rules! b { ($y:vis) => {} } a!{a}
+pairs-item-as-block | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:item) => { b!{$x} } } macro_rules! b { ($y:block) => {} } a!{struct S;}
+pairs-item-as-expr | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:item) => { b!{$x} } } macro_rules! b { ($y:expr) => {} } a!{struct S;}
+pairs-item-as-expr_2021 | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:item) => { b!{$x} } } macro_rules! b { ($y:expr_2021) => {} } a!{struct S;}
+pairs-item-as-ident | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:item) => { b!{$x} } } macro_rules! b { ($y:ident) => {} } a!{struct S;}
+pairs-item-as-item | 2024 | ok | ok | macro_rules! a { ($x:item) => { b!{$x} } } macro_rules! b { ($y:item) => {} } a!{struct S;}
+pairs-item-as-lifetime | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:item) => { b!{$x} } } macro_rules! b { ($y:lifetime) => {} } a!{struct S;}
+pairs-item-as-literal | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:item) => { b!{$x} } } macro_rules! b { ($y:literal) => {} } a!{struct S;}
+pairs-item-as-meta | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:item) => { b!{$x} } } macro_rules! b { ($y:meta) => {} } a!{struct S;}
+pairs-item-as-pat | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:item) => { b!{$x} } } macro_rules! b { ($y:pat) => {} } a!{struct S;}
+pairs-item-as-pat_param | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:item) => { b!{$x} } } macro_rules! b { ($y:pat_param) => {} } a!{struct S;}
+pairs-item-as-path | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:item) => { b!{$x} } } macro_rules! b { ($y:path) => {} } a!{struct S;}
+pairs-item-as-stmt | 2024 | ok | ok | macro_rules! a { ($x:item) => { b!{$x} } } macro_rules! b { ($y:stmt) => {} } a!{struct S;}
+pairs-item-as-tt | 2024 | ok | ok | macro_rules! a { ($x:item) => { b!{$x} } } macro_rules! b { ($y:tt) => {} } a!{struct S;}
+pairs-item-as-ty | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:item) => { b!{$x} } } macro_rules! b { ($y:ty) => {} } a!{struct S;}
+pairs-item-as-vis | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:item) => { b!{$x} } } macro_rules! b { ($y:vis) => {} } a!{struct S;}
+pairs-lifetime-as-block | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:lifetime) => { b!{$x} } } macro_rules! b { ($y:block) => {} } a!{'a}
+pairs-lifetime-as-expr | 2024 | error | ?macro.decl.meta.specifier | macro_rules! a { ($x:lifetime) => { b!{$x} } } macro_rules! b { ($y:expr) => {} } a!{'a}
+pairs-lifetime-as-expr_2021 | 2024 | error | ?macro.decl.meta.specifier | macro_rules! a { ($x:lifetime) => { b!{$x} } } macro_rules! b { ($y:expr_2021) => {} } a!{'a}
+pairs-lifetime-as-ident | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:lifetime) => { b!{$x} } } macro_rules! b { ($y:ident) => {} } a!{'a}
+pairs-lifetime-as-item | 2024 | error | ?macro.decl.meta.specifier | macro_rules! a { ($x:lifetime) => { b!{$x} } } macro_rules! b { ($y:item) => {} } a!{'a}
+pairs-lifetime-as-lifetime | 2024 | ok | ok | macro_rules! a { ($x:lifetime) => { b!{$x} } } macro_rules! b { ($y:lifetime) => {} } a!{'a}
+pairs-lifetime-as-literal | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:lifetime) => { b!{$x} } } macro_rules! b { ($y:literal) => {} } a!{'a}
+pairs-lifetime-as-meta | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:lifetime) => { b!{$x} } } macro_rules! b { ($y:meta) => {} } a!{'a}
+pairs-lifetime-as-pat | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:lifetime) => { b!{$x} } } macro_rules! b { ($y:pat) => {} } a!{'a}
+pairs-lifetime-as-pat_param | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:lifetime) => { b!{$x} } } macro_rules! b { ($y:pat_param) => {} } a!{'a}
+pairs-lifetime-as-path | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:lifetime) => { b!{$x} } } macro_rules! b { ($y:path) => {} } a!{'a}
+pairs-lifetime-as-stmt | 2024 | error | ?macro.decl.meta.specifier | macro_rules! a { ($x:lifetime) => { b!{$x} } } macro_rules! b { ($y:stmt) => {} } a!{'a}
+pairs-lifetime-as-tt | 2024 | ok | ok | macro_rules! a { ($x:lifetime) => { b!{$x} } } macro_rules! b { ($y:tt) => {} } a!{'a}
+pairs-lifetime-as-ty | 2024 | error | ?type.trait-object.bounds | macro_rules! a { ($x:lifetime) => { b!{$x} } } macro_rules! b { ($y:ty) => {} } a!{'a}
+pairs-lifetime-as-vis | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:lifetime) => { b!{$x} } } macro_rules! b { ($y:vis) => {} } a!{'a}
+pairs-literal-as-block | 2024 | error | ?macro.decl.meta.specifier | macro_rules! a { ($x:literal) => { b!{$x} } } macro_rules! b { ($y:block) => {} } a!{1}
+pairs-literal-as-expr | 2024 | ok | ok | macro_rules! a { ($x:literal) => { b!{$x} } } macro_rules! b { ($y:expr) => {} } a!{1}
+pairs-literal-as-expr_2021 | 2024 | ok | ok | macro_rules! a { ($x:literal) => { b!{$x} } } macro_rules! b { ($y:expr_2021) => {} } a!{1}
+pairs-literal-as-ident | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:literal) => { b!{$x} } } macro_rules! b { ($y:ident) => {} } a!{1}
+pairs-literal-as-item | 2024 | error | ?macro.decl.meta.specifier | macro_rules! a { ($x:literal) => { b!{$x} } } macro_rules! b { ($y:item) => {} } a!{1}
+pairs-literal-as-lifetime | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:literal) => { b!{$x} } } macro_rules! b { ($y:lifetime) => {} } a!{1}
+pairs-literal-as-literal | 2024 | ok | ok | macro_rules! a { ($x:literal) => { b!{$x} } } macro_rules! b { ($y:literal) => {} } a!{1}
+pairs-literal-as-meta | 2024 | error | ?macro.decl.meta.specifier | macro_rules! a { ($x:literal) => { b!{$x} } } macro_rules! b { ($y:meta) => {} } a!{1}
+pairs-literal-as-pat | 2024 | ok | ok | macro_rules! a { ($x:literal) => { b!{$x} } } macro_rules! b { ($y:pat) => {} } a!{1}
+pairs-literal-as-pat_param | 2024 | ok | ok | macro_rules! a { ($x:literal) => { b!{$x} } } macro_rules! b { ($y:pat_param) => {} } a!{1}
+pairs-literal-as-path | 2024 | error | ?macro.decl.meta.specifier | macro_rules! a { ($x:literal) => { b!{$x} } } macro_rules! b { ($y:path) => {} } a!{1}
+pairs-literal-as-stmt | 2024 | ok | ok | macro_rules! a { ($x:literal) => { b!{$x} } } macro_rules! b { ($y:stmt) => {} } a!{1}
+pairs-literal-as-tt | 2024 | ok | ok | macro_rules! a { ($x:literal) => { b!{$x} } } macro_rules! b { ($y:tt) => {} } a!{1}
+pairs-literal-as-ty | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:literal) => { b!{$x} } } macro_rules! b { ($y:ty) => {} } a!{1}
+pairs-literal-as-vis | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:literal) => { b!{$x} } } macro_rules! b { ($y:vis) => {} } a!{1}
+pairs-meta-as-block | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:meta) => { b!{$x} } } macro_rules! b { ($y:block) => {} } a!{a}
+pairs-meta-as-expr | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:meta) => { b!{$x} } } macro_rules! b { ($y:expr) => {} } a!{a}
+pairs-meta-as-expr_2021 | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:meta) => { b!{$x} } } macro_rules! b { ($y:expr_2021) => {} } a!{a}
+pairs-meta-as-ident | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:meta) => { b!{$x} } } macro_rules! b { ($y:ident) => {} } a!{a}
+pairs-meta-as-item | 2024 | error | ?macro.decl.meta.specifier | macro_rules! a { ($x:meta) => { b!{$x} } } macro_rules! b { ($y:item) => {} } a!{a}
+pairs-meta-as-lifetime | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:meta) => { b!{$x} } } macro_rules! b { ($y:lifetime) => {} } a!{a}
+pairs-meta-as-literal | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:meta) => { b!{$x} } } macro_rules! b { ($y:literal) => {} } a!{a}
+pairs-meta-as-meta | 2024 | ok | ok | macro_rules! a { ($x:meta) => { b!{$x} } } macro_rules! b { ($y:meta) => {} } a!{a}
+pairs-meta-as-pat | 2024 | error | ?macro.decl.meta.specifier | macro_rules! a { ($x:meta) => { b!{$x} } } macro_rules! b { ($y:pat) => {} } a!{a}
+pairs-meta-as-pat_param | 2024 | error | ?macro.decl.meta.specifier | macro_rules! a { ($x:meta) => { b!{$x} } } macro_rules! b { ($y:pat_param) => {} } a!{a}
+pairs-meta-as-path | 2024 | error | ?macro.decl.meta.specifier | macro_rules! a { ($x:meta) => { b!{$x} } } macro_rules! b { ($y:path) => {} } a!{a}
+pairs-meta-as-stmt | 2024 | error | ?macro.decl.meta.specifier | macro_rules! a { ($x:meta) => { b!{$x} } } macro_rules! b { ($y:stmt) => {} } a!{a}
+pairs-meta-as-tt | 2024 | ok | ok | macro_rules! a { ($x:meta) => { b!{$x} } } macro_rules! b { ($y:tt) => {} } a!{a}
+pairs-meta-as-ty | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:meta) => { b!{$x} } } macro_rules! b { ($y:ty) => {} } a!{a}
+pairs-meta-as-vis | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:meta) => { b!{$x} } } macro_rules! b { ($y:vis) => {} } a!{a}
+pairs-pat-as-block | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:pat) => { b!{$x} } } macro_rules! b { ($y:block) => {} } a!{Some(1)}
+pairs-pat-as-expr | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:pat) => { b!{$x} } } macro_rules! b { ($y:expr) => {} } a!{Some(1)}
+pairs-pat-as-expr_2021 | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:pat) => { b!{$x} } } macro_rules! b { ($y:expr_2021) => {} } a!{Some(1)}
+pairs-pat-as-ident | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:pat) => { b!{$x} } } macro_rules! b { ($y:ident) => {} } a!{Some(1)}
+pairs-pat-as-item | 2024 | error | ?macro.decl.meta.specifier | macro_rules! a { ($x:pat) => { b!{$x} } } macro_rules! b { ($y:item) => {} } a!{Some(1)}
+pairs-pat-as-lifetime | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:pat) => { b!{$x} } } macro_rules! b { ($y:lifetime) => {} } a!{Some(1)}
+pairs-pat-as-literal | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:pat) => { b!{$x} } } macro_rules! b { ($y:literal) => {} } a!{Some(1)}
+pairs-pat-as-meta | 2024 | error | ?macro.decl.meta.specifier | macro_rules! a { ($x:pat) => { b!{$x} } } macro_rules! b { ($y:meta) => {} } a!{Some(1)}
+pairs-pat-as-pat | 2024 | ok | ok | macro_rules! a { ($x:pat) => { b!{$x} } } macro_rules! b { ($y:pat) => {} } a!{Some(1)}
+pairs-pat-as-pat_param | 2024 | ok | ok | macro_rules! a { ($x:pat) => { b!{$x} } } macro_rules! b { ($y:pat_param) => {} } a!{Some(1)}
+pairs-pat-as-path | 2024 | error | ?macro.decl.meta.specifier | macro_rules! a { ($x:pat) => { b!{$x} } } macro_rules! b { ($y:path) => {} } a!{Some(1)}
+pairs-pat-as-stmt | 2024 | error | ?macro.decl.meta.specifier | macro_rules! a { ($x:pat) => { b!{$x} } } macro_rules! b { ($y:stmt) => {} } a!{Some(1)}
+pairs-pat-as-tt | 2024 | ok | ok | macro_rules! a { ($x:pat) => { b!{$x} } } macro_rules! b { ($y:tt) => {} } a!{Some(1)}
+pairs-pat-as-ty | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:pat) => { b!{$x} } } macro_rules! b { ($y:ty) => {} } a!{Some(1)}
+pairs-pat-as-vis | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:pat) => { b!{$x} } } macro_rules! b { ($y:vis) => {} } a!{Some(1)}
+pairs-pat_param-as-block | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:pat_param) => { b!{$x} } } macro_rules! b { ($y:block) => {} } a!{Some(1)}
+pairs-pat_param-as-expr | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:pat_param) => { b!{$x} } } macro_rules! b { ($y:expr) => {} } a!{Some(1)}
+pairs-pat_param-as-expr_2021 | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:pat_param) => { b!{$x} } } macro_rules! b { ($y:expr_2021) => {} } a!{Some(1)}
+pairs-pat_param-as-ident | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:pat_param) => { b!{$x} } } macro_rules! b { ($y:ident) => {} } a!{Some(1)}
+pairs-pat_param-as-item | 2024 | error | ?macro.decl.meta.specifier | macro_rules! a { ($x:pat_param) => { b!{$x} } } macro_rules! b { ($y:item) => {} } a!{Some(1)}
+pairs-pat_param-as-lifetime | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:pat_param) => { b!{$x} } } macro_rules! b { ($y:lifetime) => {} } a!{Some(1)}
+pairs-pat_param-as-literal | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:pat_param) => { b!{$x} } } macro_rules! b { ($y:literal) => {} } a!{Some(1)}
+pairs-pat_param-as-meta | 2024 | error | ?macro.decl.meta.specifier | macro_rules! a { ($x:pat_param) => { b!{$x} } } macro_rules! b { ($y:meta) => {} } a!{Some(1)}
+pairs-pat_param-as-pat | 2024 | ok | ok | macro_rules! a { ($x:pat_param) => { b!{$x} } } macro_rules! b { ($y:pat) => {} } a!{Some(1)}
+pairs-pat_param-as-pat_param | 2024 | ok | ok | macro_rules! a { ($x:pat_param) => { b!{$x} } } macro_rules! b { ($y:pat_param) => {} } a!{Some(1)}
+pairs-pat_param-as-path | 2024 | error | ?macro.decl.meta.specifier | macro_rules! a { ($x:pat_param) => { b!{$x} } } macro_rules! b { ($y:path) => {} } a!{Some(1)}
+pairs-pat_param-as-stmt | 2024 | error | ?macro.decl.meta.specifier | macro_rules! a { ($x:pat_param) => { b!{$x} } } macro_rules! b { ($y:stmt) => {} } a!{Some(1)}
+pairs-pat_param-as-tt | 2024 | ok | ok | macro_rules! a { ($x:pat_param) => { b!{$x} } } macro_rules! b { ($y:tt) => {} } a!{Some(1)}
+pairs-pat_param-as-ty | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:pat_param) => { b!{$x} } } macro_rules! b { ($y:ty) => {} } a!{Some(1)}
+pairs-pat_param-as-vis | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:pat_param) => { b!{$x} } } macro_rules! b { ($y:vis) => {} } a!{Some(1)}
+pairs-path-as-block | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:path) => { b!{$x} } } macro_rules! b { ($y:block) => {} } a!{a::b}
+pairs-path-as-expr | 2024 | ok | ok | macro_rules! a { ($x:path) => { b!{$x} } } macro_rules! b { ($y:expr) => {} } a!{a::b}
+pairs-path-as-expr_2021 | 2024 | ok | ok | macro_rules! a { ($x:path) => { b!{$x} } } macro_rules! b { ($y:expr_2021) => {} } a!{a::b}
+pairs-path-as-ident | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:path) => { b!{$x} } } macro_rules! b { ($y:ident) => {} } a!{a::b}
+pairs-path-as-item | 2024 | error | ?macro.decl.meta.specifier | macro_rules! a { ($x:path) => { b!{$x} } } macro_rules! b { ($y:item) => {} } a!{a::b}
+pairs-path-as-lifetime | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:path) => { b!{$x} } } macro_rules! b { ($y:lifetime) => {} } a!{a::b}
+pairs-path-as-literal | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:path) => { b!{$x} } } macro_rules! b { ($y:literal) => {} } a!{a::b}
+pairs-path-as-meta | 2024 | ok | ok | macro_rules! a { ($x:path) => { b!{$x} } } macro_rules! b { ($y:meta) => {} } a!{a::b}
+pairs-path-as-pat | 2024 | ok | ok | macro_rules! a { ($x:path) => { b!{$x} } } macro_rules! b { ($y:pat) => {} } a!{a::b}
+pairs-path-as-pat_param | 2024 | ok | ok | macro_rules! a { ($x:path) => { b!{$x} } } macro_rules! b { ($y:pat_param) => {} } a!{a::b}
+pairs-path-as-path | 2024 | ok | ok | macro_rules! a { ($x:path) => { b!{$x} } } macro_rules! b { ($y:path) => {} } a!{a::b}
+pairs-path-as-stmt | 2024 | ok | ok | macro_rules! a { ($x:path) => { b!{$x} } } macro_rules! b { ($y:stmt) => {} } a!{a::b}
+pairs-path-as-tt | 2024 | ok | ok | macro_rules! a { ($x:path) => { b!{$x} } } macro_rules! b { ($y:tt) => {} } a!{a::b}
+pairs-path-as-ty | 2024 | ok | ok | macro_rules! a { ($x:path) => { b!{$x} } } macro_rules! b { ($y:ty) => {} } a!{a::b}
+pairs-path-as-vis | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:path) => { b!{$x} } } macro_rules! b { ($y:vis) => {} } a!{a::b}
+pairs-stmt-as-block | 2024 | error | ?macro.decl.meta.specifier | macro_rules! a { ($x:stmt) => { b!{$x} } } macro_rules! b { ($y:block) => {} } a!{let x = 1}
+pairs-stmt-as-expr | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:stmt) => { b!{$x} } } macro_rules! b { ($y:expr) => {} } a!{let x = 1}
+pairs-stmt-as-expr_2021 | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:stmt) => { b!{$x} } } macro_rules! b { ($y:expr_2021) => {} } a!{let x = 1}
+pairs-stmt-as-ident | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:stmt) => { b!{$x} } } macro_rules! b { ($y:ident) => {} } a!{let x = 1}
+pairs-stmt-as-item | 2024 | error | ?macro.decl.meta.specifier | macro_rules! a { ($x:stmt) => { b!{$x} } } macro_rules! b { ($y:item) => {} } a!{let x = 1}
+pairs-stmt-as-lifetime | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:stmt) => { b!{$x} } } macro_rules! b { ($y:lifetime) => {} } a!{let x = 1}
+pairs-stmt-as-literal | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:stmt) => { b!{$x} } } macro_rules! b { ($y:literal) => {} } a!{let x = 1}
+pairs-stmt-as-meta | 2024 | error | ?macro.decl.meta.specifier | macro_rules! a { ($x:stmt) => { b!{$x} } } macro_rules! b { ($y:meta) => {} } a!{let x = 1}
+pairs-stmt-as-pat | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:stmt) => { b!{$x} } } macro_rules! b { ($y:pat) => {} } a!{let x = 1}
+pairs-stmt-as-pat_param | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:stmt) => { b!{$x} } } macro_rules! b { ($y:pat_param) => {} } a!{let x = 1}
+pairs-stmt-as-path | 2024 | error | ?macro.decl.meta.specifier | macro_rules! a { ($x:stmt) => { b!{$x} } } macro_rules! b { ($y:path) => {} } a!{let x = 1}
+pairs-stmt-as-stmt | 2024 | ok | ok | macro_rules! a { ($x:stmt) => { b!{$x} } } macro_rules! b { ($y:stmt) => {} } a!{let x = 1}
+pairs-stmt-as-tt | 2024 | ok | ok | macro_rules! a { ($x:stmt) => { b!{$x} } } macro_rules! b { ($y:tt) => {} } a!{let x = 1}
+pairs-stmt-as-ty | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:stmt) => { b!{$x} } } macro_rules! b { ($y:ty) => {} } a!{let x = 1}
+pairs-stmt-as-vis | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:stmt) => { b!{$x} } } macro_rules! b { ($y:vis) => {} } a!{let x = 1}
+pairs-tt-as-block | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:tt) => { b!{$x} } } macro_rules! b { ($y:block) => {} } a!{a}
+pairs-tt-as-expr | 2024 | ok | ok | macro_rules! a { ($x:tt) => { b!{$x} } } macro_rules! b { ($y:expr) => {} } a!{a}
+pairs-tt-as-expr_2021 | 2024 | ok | ok | macro_rules! a { ($x:tt) => { b!{$x} } } macro_rules! b { ($y:expr_2021) => {} } a!{a}
+pairs-tt-as-ident | 2024 | ok | ok | macro_rules! a { ($x:tt) => { b!{$x} } } macro_rules! b { ($y:ident) => {} } a!{a}
+pairs-tt-as-item | 2024 | error | ?macro.decl.meta.specifier | macro_rules! a { ($x:tt) => { b!{$x} } } macro_rules! b { ($y:item) => {} } a!{a}
+pairs-tt-as-lifetime | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:tt) => { b!{$x} } } macro_rules! b { ($y:lifetime) => {} } a!{a}
+pairs-tt-as-literal | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:tt) => { b!{$x} } } macro_rules! b { ($y:literal) => {} } a!{a}
+pairs-tt-as-meta | 2024 | ok | ok | macro_rules! a { ($x:tt) => { b!{$x} } } macro_rules! b { ($y:meta) => {} } a!{a}
+pairs-tt-as-pat | 2024 | ok | ok | macro_rules! a { ($x:tt) => { b!{$x} } } macro_rules! b { ($y:pat) => {} } a!{a}
+pairs-tt-as-pat_param | 2024 | ok | ok | macro_rules! a { ($x:tt) => { b!{$x} } } macro_rules! b { ($y:pat_param) => {} } a!{a}
+pairs-tt-as-path | 2024 | ok | ok | macro_rules! a { ($x:tt) => { b!{$x} } } macro_rules! b { ($y:path) => {} } a!{a}
+pairs-tt-as-stmt | 2024 | ok | ok | macro_rules! a { ($x:tt) => { b!{$x} } } macro_rules! b { ($y:stmt) => {} } a!{a}
+pairs-tt-as-tt | 2024 | ok | ok | macro_rules! a { ($x:tt) => { b!{$x} } } macro_rules! b { ($y:tt) => {} } a!{a}
+pairs-tt-as-ty | 2024 | ok | ok | macro_rules! a { ($x:tt) => { b!{$x} } } macro_rules! b { ($y:ty) => {} } a!{a}
+pairs-tt-as-vis | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:tt) => { b!{$x} } } macro_rules! b { ($y:vis) => {} } a!{a}
+pairs-ty-as-block | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:ty) => { b!{$x} } } macro_rules! b { ($y:block) => {} } a!{u8}
+pairs-ty-as-expr | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:ty) => { b!{$x} } } macro_rules! b { ($y:expr) => {} } a!{u8}
+pairs-ty-as-expr_2021 | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:ty) => { b!{$x} } } macro_rules! b { ($y:expr_2021) => {} } a!{u8}
+pairs-ty-as-ident | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:ty) => { b!{$x} } } macro_rules! b { ($y:ident) => {} } a!{u8}
+pairs-ty-as-item | 2024 | error | ?macro.decl.meta.specifier | macro_rules! a { ($x:ty) => { b!{$x} } } macro_rules! b { ($y:item) => {} } a!{u8}
+pairs-ty-as-lifetime | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:ty) => { b!{$x} } } macro_rules! b { ($y:lifetime) => {} } a!{u8}
+pairs-ty-as-literal | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:ty) => { b!{$x} } } macro_rules! b { ($y:literal) => {} } a!{u8}
+pairs-ty-as-meta | 2024 | ok | ok | macro_rules! a { ($x:ty) => { b!{$x} } } macro_rules! b { ($y:meta) => {} } a!{u8}
+pairs-ty-as-pat | 2024 | error | ?macro.decl.meta.specifier | macro_rules! a { ($x:ty) => { b!{$x} } } macro_rules! b { ($y:pat) => {} } a!{u8}
+pairs-ty-as-pat_param | 2024 | error | ?macro.decl.meta.specifier | macro_rules! a { ($x:ty) => { b!{$x} } } macro_rules! b { ($y:pat_param) => {} } a!{u8}
+pairs-ty-as-path | 2024 | ok | ok | macro_rules! a { ($x:ty) => { b!{$x} } } macro_rules! b { ($y:path) => {} } a!{u8}
+pairs-ty-as-stmt | 2024 | error | ?macro.decl.meta.specifier | macro_rules! a { ($x:ty) => { b!{$x} } } macro_rules! b { ($y:stmt) => {} } a!{u8}
+pairs-ty-as-tt | 2024 | ok | ok | macro_rules! a { ($x:ty) => { b!{$x} } } macro_rules! b { ($y:tt) => {} } a!{u8}
+pairs-ty-as-ty | 2024 | ok | ok | macro_rules! a { ($x:ty) => { b!{$x} } } macro_rules! b { ($y:ty) => {} } a!{u8}
+pairs-ty-as-vis | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:ty) => { b!{$x} } } macro_rules! b { ($y:vis) => {} } a!{u8}
+pairs-vis-as-block | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:vis) => { b!{$x} } } macro_rules! b { ($y:block) => {} } a!{pub}
+pairs-vis-as-expr | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:vis) => { b!{$x} } } macro_rules! b { ($y:expr) => {} } a!{pub}
+pairs-vis-as-expr_2021 | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:vis) => { b!{$x} } } macro_rules! b { ($y:expr_2021) => {} } a!{pub}
+pairs-vis-as-ident | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:vis) => { b!{$x} } } macro_rules! b { ($y:ident) => {} } a!{pub}
+pairs-vis-as-item | 2024 | error | ?macro.decl.meta.specifier | macro_rules! a { ($x:vis) => { b!{$x} } } macro_rules! b { ($y:item) => {} } a!{pub}
+pairs-vis-as-lifetime | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:vis) => { b!{$x} } } macro_rules! b { ($y:lifetime) => {} } a!{pub}
+pairs-vis-as-literal | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:vis) => { b!{$x} } } macro_rules! b { ($y:literal) => {} } a!{pub}
+pairs-vis-as-meta | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:vis) => { b!{$x} } } macro_rules! b { ($y:meta) => {} } a!{pub}
+pairs-vis-as-pat | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:vis) => { b!{$x} } } macro_rules! b { ($y:pat) => {} } a!{pub}
+pairs-vis-as-pat_param | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:vis) => { b!{$x} } } macro_rules! b { ($y:pat_param) => {} } a!{pub}
+pairs-vis-as-path | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:vis) => { b!{$x} } } macro_rules! b { ($y:path) => {} } a!{pub}
+pairs-vis-as-stmt | 2024 | error | ?macro.decl.meta.specifier | macro_rules! a { ($x:vis) => { b!{$x} } } macro_rules! b { ($y:stmt) => {} } a!{pub}
+pairs-vis-as-tt | 2024 | ok | ok | macro_rules! a { ($x:vis) => { b!{$x} } } macro_rules! b { ($y:tt) => {} } a!{pub}
+pairs-vis-as-ty | 2024 | error | ?macro.decl.transcription.intro | macro_rules! a { ($x:vis) => { b!{$x} } } macro_rules! b { ($y:ty) => {} } a!{pub}
+pairs-vis-as-vis | 2024 | ok | ok | macro_rules! a { ($x:vis) => { b!{$x} } } macro_rules! b { ($y:vis) => {} } a!{pub}
+six-ty-life-15 | 2015 | error | ?type.trait-object.bounds | macro_rules! m { ($t:ty) => {}; } m!('a);
+six-ty-life-18 | 2018 | error | ?type.trait-object.bounds | macro_rules! m { ($t:ty) => {}; } m!('a);
+six-ty-life-21 | 2021 | error | ?type.trait-object.bounds | macro_rules! m { ($t:ty) => {}; } m!('a);
+six-ty-life-plus-15 | 2015 | ok | ok | macro_rules! m { ($t:ty) => {}; } m!('a + A);
+six-ty-life-plus-21 | 2021 | ok | ok | macro_rules! m { ($t:ty) => {}; } m!('a + A);
+six-ty-life-two-15 | 2015 | ok | ok | macro_rules! m { ($t:ty) => {}; } m!('a + 'b);
+six-ty-life-two-21 | 2021 | ok | ok | macro_rules! m { ($t:ty) => {}; } m!('a + 'b);
+six-ty-life-end-21 | 2021 | ok | ok | macro_rules! m { ($t:ty) => {}; } m!('a +);
+six-ty-life-later | 2021 | error | ?type.trait-object.bounds | macro_rules! m { ($t:ty) => {}; ('a) => {} } m!('a);
+six-off-life-15 | 2015 | error | ?type.trait-object.bounds | #[cfg(windows)] fn f<'a>(x: &('a)) {}
+six-off-life-21 | 2021 | error | ?type.trait-object.bounds | #[cfg(windows)] fn f<'a>(x: &('a)) {}
+six-off-life-box-21 | 2021 | ok | ok | #[cfg(windows)] fn f<'a>(x: Box<'a>) {}
+six-off-life-plus-21 | 2021 | ok | ok | #[cfg(windows)] fn f<'a>(x: Box<'a + A>) {}
+six-off-life-ret-21 | 2021 | error | ?type.trait-object.bounds | #[cfg(windows)] fn f<'a>() -> 'a {}
+six-ty-maybe-21 | 2021 | ok | ok | macro_rules! m { ($t:ty) => {}; } m!(?Sized);
+six-ty-maybe-plus-21 | 2021 | ok | ok | macro_rules! m { ($t:ty) => {}; } m!(?Sized + A);
+six-ty-for-21 | 2021 | ok | ok | macro_rules! m { ($t:ty) => {}; } m!(for<'a> A<'a>);
+six-ty-use-21 | 2021 | error | ?macro.decl.transcription.intro | macro_rules! m { ($t:ty) => {}; } m!(use<>);
+six-stmt-expr-left | 2024 | ok | ok | macro_rules! a { ($x:expr) => { b!{$x c} } } macro_rules! b { ($y:stmt) => {}; ($y:expr) => {}; ($($z:tt)*) => {} } a!{1 + 2}
+six-stmt-path-call | 2024 | ok | ok | macro_rules! a { ($x:path) => { b!{$x()} } } macro_rules! b { ($y:stmt) => { fn g() {} fn f() { $y; } } } a!{g}
+six-stmt-path-bang | 2024 | ok | ok | macro_rules! a { ($x:path) => { b!{$x!()} } } macro_rules! c { () => {} } macro_rules! b { ($y:stmt) => { fn f() { $y; } } } a!{c}
+six-stmt-block | 2024 | ok | ok | macro_rules! a { ($x:block) => { b!{$x} } } macro_rules! b { ($y:stmt) => { fn f() { $y } } } a!{{ }}
+six-stmt-ty | 2024 | error | ?macro.decl.meta.specifier | macro_rules! a { ($x:ty) => { b!{$x} } } macro_rules! b { ($y:stmt) => {}; ($y:ty) => {} } a!{u8}
+six-stmt-pat | 2024 | error | ?macro.decl.meta.specifier | macro_rules! a { ($x:pat) => { b!{$x} } } macro_rules! b { ($y:stmt) => {}; ($y:pat) => {} } a!{u8}
+six-stmt-vis | 2024 | ok | ok | macro_rules! a { ($x:vis) => { b!{$x struct S;} } } macro_rules! b { ($y:stmt) => {} } a!{pub}
+six-tt-item | 2024 | ok | ok | macro_rules! a { ($x:item) => { b!{$x} } } macro_rules! b { ($y:tt) => { $y } } a!{struct S;} fn f(x: S) {}
+six-tt-item-fn | 2024 | ok | ok | macro_rules! a { ($x:item) => { b!{$x} } } macro_rules! b { ($y:tt) => { $y } } a!{fn g() {}} fn f() { g() }
+six-tt-item-two | 2024 | ok | ok | macro_rules! a { ($x:item $y:item) => { b!{$x $y} } } macro_rules! b { ($($y:tt)*) => { $($y)* } } a!{struct S; struct T;} fn f(x: S, y: T) {}
+six-tt-item-alone | 2024 | ok | ok | macro_rules! a { ($x:item) => { b!{$x} } } macro_rules! b { ($y:tt) => {} } a!{fn g() {}}
+six-tt-item-const | 2024 | ok | ok | macro_rules! a { ($x:item) => { b!{$x} } } macro_rules! b { ($y:tt) => {} } a!{const A: u8 = 1;}
+six-tt-stmt | 2024 | ok | ok | macro_rules! a { ($x:stmt) => { b!{$x} } } macro_rules! b { ($y:tt) => {} } a!{struct S;}
+six-tt-item-stmt | 2024 | ok | ok | macro_rules! a { ($x:item) => { b!{$x} } } macro_rules! b { ($y:stmt) => { fn f() { $y } } } a!{struct S;}

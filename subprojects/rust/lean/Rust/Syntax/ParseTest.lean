@@ -199,7 +199,7 @@ where
 #guard ["fn f() { (] }", "fn f() {", "fn f() }"].all fun text => (readFile (ready .e2024) text.toUTF8).rule? == some "lex.token.delim"
 -- comments.doc.attributes, comments.doc.inner-attributes: a doc comment is the attribute that it's equivalent to
 #guard (tokens .e2024 identifiers "/// a \"b\"\\\n/*! c */".toList).toOption.map (fun all => (all.flatMap undocumented).map Token.text) ==
-  some ["#", "[", "doc", "=", "\" a \\\"b\\\"\\\\\"", "]", "#", "!", "[", "doc", "=", "\" c \"", "]"]
+  some ["#", "[", "doc", "=", "r#\" a \"b\"\\\"#", "]", "#", "!", "[", "doc", "=", "r\" c \"", "]"]
 #guard refused .e2024 ["fn f() { /// a\n }", "struct S { /// a\n }", "//! a\nfn f() {} //! b\n"] == []
 
 /-- The type and the value of the literal that a text is, or the rule that it breaks. -/

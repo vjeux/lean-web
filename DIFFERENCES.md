@@ -4319,3 +4319,47 @@ The reference is the W3C Candidate Recommendation Draft of Nov 16 2026. The corr
 - **Who does so**: Chromium 159.0.8154.112 and Firefox 162.0.2, run on SwiftShader on Dec 31 2026, but for a canvas without a context, and one whose control was transferred to an `OffscreenCanvas`, from which Firefox copies when it is not empty, and *"bc1-rgba-unorm"* without its feature, for which Firefox has no *TypeError*. WebKit's build for Linux has no WebGPU.
 - **Approval**: the rule for the web at the top of this page: "the standards profile does what WPT asserts, and follows the text where WPT is silent". Coordinator's decision that the conformance suite of WebGPU is what counts here, Dec 30 2026.
 - **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`.
+
+## Rust
+
+The reference is the Rust Reference as the release 1.101.0 has it, beside the FLS of Dec 18 2026 (spec 073 DEC-2). Rust has one compiler, and the pinned one, `rustc` 1.101.0, was asked for every program that stands here. The pages in the brackets have all of them.
+
+### A `$` that ends its tree is a token like others in a macro (macro.decl.transcription.syntax, macro.decl.syntax)
+
+- **The reference**: “The character `$` cannot be matched or transcribed literally”, and the production `MacroMatch` has none by itself.
+- **Here** ([rust-dollars-in-macros](docs/spec-issues/rust-dollars-in-macros.md)): a `$` in front of a closing bracket is matched and written like any other token: `macro_rules! m { ($) => {}; } m!($);` is taken. Any other one by itself is refused, as the text says.
+- **Who does so**: `rustc` 1.101.0, asked on Jan 2 2027.
+- **Approval**: vjeux, Jan 1 2027, 23:24 Paris, the words at the top of this page; for Rust its one compiler takes the place of the browsers (spec 002 FR1, spec 073 FR1).
+- **Tests**: `rust-reference/macro.decl.transcription.syntax/5/2` of the suite `rust/examples`, which differs for this reason; `d-matcher-end`, `e-match`, `e-match-nested` and `e-write` of `rust/programs/macros`.
+
+### Repetitions of a transcriber need not be those of the matcher, and what is repeated need not be able to follow itself (macro.decl.repetition.fragment, macro.decl.follow-set.repetition)
+
+- **The reference**: “A metavariable must appear in exactly the same number, kind, and nesting order of repetitions in the transcriber as it did in the matcher”, so that for `$( $i:ident ),*` the transcriber `{ $( $i )+ }` is illegal. And “if the repetition can repeat multiple times (`*` or `+`), then the contents must be able to follow themselves”; of that the appendix says that it “is currently unenforced”.
+- **Here** ([rust-repetitions-in-macros](docs/spec-issues/rust-repetitions-in-macros.md)): a definition is taken whatever its repetitions are, and an invocation is refused when a metavariable stands in fewer of them than in the matcher, or when they have another number of rounds. A metavariable in more of them is the same in every round, as in `($t:ty; $($x:ident),*) => { $( const $x: $t = 1; )* }`. `($(+ $a:ty)*)` is taken.
+- **Who does so**: `rustc` 1.101.0, asked on Jan 2 2027. Of the 428 macros by example in the library’s own source 37 don’t keep the first sentence, such as `impl_for_tuples_up_to` of `core` and `cfg_if` of `libc`, without counting what only metavariable expressions name.
+- **Approval**: vjeux, Jan 1 2027, 23:24 Paris, the words at the top of this page; for Rust its one compiler takes the place of the browsers (spec 002 FR1, spec 073 FR1).
+- **Tests**: `rust-reference/macro.decl.repetition.fragment/5/3` and `rust-reference/macro.decl.follow-set.repetition/4/2` of the suite `rust/examples`, which differ for this reason.
+
+### A `vis` with nothing in it is not matched where an invocation ends (macro.decl.meta.specifier)
+
+- **The reference**: `vis` is “a possibly empty Visibility qualifier”, and nothing has to come behind it.
+- **Here** ([rust-visibilities-with-nothing-in-them](docs/spec-issues/rust-visibilities-with-nothing-in-them.md)): `macro_rules! m { ($v:vis) => {}; } m!();` is refused, and `m!(,)` with a rule `($v:vis,)` is taken.
+- **Who does so**: `rustc` 1.101.0, asked on Jan 2 2027.
+- **Approval**: vjeux, Jan 1 2027, 23:24 Paris, the words at the top of this page; for Rust its one compiler takes the place of the browsers (spec 002 FR1, spec 073 FR1).
+- **Tests**: `match-vis-empty-end` and `cfg-vis-empty` of `rust/programs/macros`.
+
+### Only the first `macro_use` of a module has no list (macro.decl.scope.macro_use.syntax)
+
+- **The reference**: “When used on modules, the `macro_use` attribute uses the MetaWord syntax.”
+- **Here** ([rust-inputs-of-attributes](docs/spec-issues/rust-inputs-of-attributes.md)): behind a `#[macro_use]` a second one with a list is taken, `#[macro_use] #[macro_use(m)] mod a {}`, and in the other order it is refused.
+- **Who does so**: `rustc` 1.101.0, asked on Jan 2 2027.
+- **Approval**: vjeux, Jan 1 2027, 23:24 Paris, the words at the top of this page; for Rust its one compiler takes the place of the browsers (spec 002 FR1, spec 073 FR1).
+- **Tests**: `rust-reference/macro.decl.scope.macro_use.duplicates/1/2` of the suite `rust/examples`, which differs for this reason; `mu-word-list` and `mu-list-word` of `rust/programs/macros`.
+
+### A fragment is taken by specifiers of other kinds (macro.decl.transcription.fragment)
+
+- **The reference**: what a macro has matched and passes on can be matched by “only a fragment specifier of the same type”, but for `ident`, `lifetime` and `tt`.
+- **Here** ([rust-fragments-that-are-passed-on](docs/spec-issues/rust-fragments-that-are-passed-on.md)): a table of which kinds take which: an `expr` is also taken as a `stmt`, a `path` as an expression, a pattern or a type, and everything as a `tt`.
+- **Who does so**: `rustc` 1.101.0, asked for all 225 pairs of kinds on Jan 2 2027.
+- **Approval**: vjeux, Jan 1 2027, 23:24 Paris, the words at the top of this page; for Rust its one compiler takes the place of the browsers (spec 002 FR1, spec 073 FR1).
+- **Tests**: the 225 programs `pairs-<kind>-as-<kind>` of `rust/programs/macros`.

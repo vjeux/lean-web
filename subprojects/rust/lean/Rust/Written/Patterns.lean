@@ -192,7 +192,7 @@ def rangeIn (env : Env) (tree : Node) : L Pat := do
     | _, [from', to] => .range (some from') (some to) true
     | _, _ => .wrong
 
-/-- A pattern that a tree says. -/
+/-- A pattern that a tree says. Macros may be invoked in "Patterns" (macro.invocation.pattern). -/
 def patternIn (env : Env) (tree : Node) : L Pat := do
   let place := env.at tree
   match tree with

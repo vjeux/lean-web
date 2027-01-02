@@ -20,6 +20,7 @@ And these are refused:
 |---|---|
 | `#[cfg(windows)] fn f() { g(#[allow(unused)] ..); }` | refused: attributes in front of a range without its first bound |
 | `#[cfg(windows)] fn f() { a..b = 1..2; }` | refused |
+| `#[cfg(windows)] fn f<'a>(x: &('a)) {}`, and `$x:ty` on `'a` in a macro | refused: a lifetime alone is no type. With a `+` behind it, it’s read as one |
 | `#[cfg(windows)] #[allow(unused(x))] fn f() {}`, `#[cfg(windows)] #[allow(nothing::x)] fn f() {}` | refused: the attributes for lints are looked at first. But in what a macro has written they aren't, and what is no list of meta items is taken, such as `#[cfg(windows)] #[allow(unused dead_code)] fn f() {}` |
 
 What an edition doesn't have is refused everywhere, also if a macro only matches it:

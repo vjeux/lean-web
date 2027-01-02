@@ -51,7 +51,7 @@ def World.inside? (world : World) : Res → Option ModId
     | _ => none
   | _ => none
 
-/-- Where the names of a word are looked up. "Loop labels, block labels, and local variables are looked up at the macro definition site while other symbols are looked up at the macro invocation
+/-- Where the names of a word are looked up. "Macros by example have mixed-site hygiene. This means that loop labels, block labels, and local variables are looked up at the macro definition site while other symbols are looked up at the macro invocation
 site." (macro.decl.hygiene.intro) Those of a `macro`, which only the library has, are all looked up where it's defined. -/
 def World.siteOf (world : World) (mark : Nat) (module : ModId) (scope : ScopeId) : ModId × ScopeId :=
   go world.marks.size mark
@@ -65,22 +65,23 @@ where
         let source := world.macros[own.source]!
         if source.isOpaque then (source.module, source.scope) else go most own.before
 
-/-- "`$crate` will expand to a path to access items from the top level of the crate where the macro is defined" (paths.qualifiers.macro-crate.hygiene). -/
+/-- "`$crate` will expand to a path to access items from the top level of the crate where the macro is defined" (paths.qualifiers.macro-crate.hygiene). "It refers to the crate defining the macro, and can be used
+at the start of the path to look up items or macros which are not in scope at the invocation site." (macro.decl.hygiene.crate) -/
 def World.crateOfMark (world : World) (mark : Nat) (module : ModId) : ModId :=
   if mark == 0 then world.crates[(world.modules[module]!).crate]!.root
   else world.crates[(world.macros[(world.marks[mark]!).source]!).crate]!.root
 
 /-- The macro that has this name in textual scope: "the most recent declaration will shadow the previous one unless it has gone out of scope" (macro.decl.scope.textual.shadow). Where an
-invocation stands in between that isn't expanded yet, nobody can say: then comes its slot. -/
+invocation stands in between that isn't expanded yet, nobody can say: then comes its slot, unless nothing else gets on and the name is taken on trial. -/
 def World.textual (world : World) (name : String) : (most : Nat) → ScopeId → Except Nat (Option MacroId)
   | 0, _ => .ok none
   | most + 1, scope =>
     match world.scopes[scope]! with
     | .start => .ok none
     | .macro id before => if (world.macros[id]!).name == name then .ok (some id) else world.textual name most before
-    | .expansion slot _ => match world.slots[slot]! with
+    | .expansion slot before => match world.slots[slot]! with
       | some behind => world.textual name most behind
-      | none => .error slot
+      | none => if world.isSpeculative then world.textual name most before else .error slot
 
 def World.textual? (world : World) (scope : ScopeId) (name : String) : Option MacroId :=
   match world.textual name world.scopes.size scope with
@@ -92,6 +93,10 @@ def rootOf (module : ModId) : M ModId := do
   return world.crates[(world.modules[module]!).crate]!.root
 
 def World.crateAt (world : World) (module : ModId) : Crate := world.crates[(world.modules[module]!).crate]!
+
+/-- Whether a macro of the library has written a word. That may have what is there for the library alone, such as the attribute `thread_local` and attributes in front of any expression (spec 073 DEC-8). -/
+def World.isOfLibrary (world : World) (mark : Nat) : Bool :=
+  mark != 0 && (world.crates[(world.macros[(world.marks[mark]!).source]!).crate]!).isLibrary
 
 /-- The edition that a word was written in: that of the crate whose macro has written it. "The edition used for this purpose is determined by the token" (expr.method.edition2021). -/
 def World.editionOf (world : World) (mark : Nat) (module : ModId) : Edition :=
@@ -161,7 +166,8 @@ def World.followHead (world : World) (space : Space) (wanted : Res → Bool := f
 abbrev Followed := Binding × List Ident × List (String × Nat)
 
 /-- Go on from what the beginning of a path names, or as far as it leads through modules, enums and traits: what is left then can only be resolved "once type information is available"
-(names.resolution.intro). `wrong` has the rules that names on the way break, which may not be used from here or are ambiguous. -/
+(names.resolution.intro). "Additionally, even though `$crate` allows a macro to refer to items within its own crate when expanding, its use has no effect on visibility. An item or macro referred to must still be visible from the
+invocation site." (macro.decl.hygiene.vis) `wrong` has the rules that names on the way break, which may not be used from here or are ambiguous. -/
 def World.goOn (world : World) (module : ModId) (space : Space) : Binding → List Ident → (wrong : List (String × Nat)) → Found Followed
   | found, [], wrong => .yes (found, [], wrong)
   | found, next :: rest, wrong =>
@@ -222,7 +228,7 @@ def World.followPath (world : World) (module : ModId) (scope : ScopeId) (path : 
     else
       match if space == .macro && rest.isEmpty then world.textual? scope first.name else none with
       | some id =>
-        /- "By default, macros only have textual scope and cannot be resolved by path" from other crates: who imports it can give it to its own crate only. -/
+        /- "Macros have an implicit visibility of `pub(crate)`. `#[macro_export]` changes the implicit visibility to `pub`." (macro.decl.scope.path-based.visibility) -/
         let own := world.macros[id]!
         .yes ({ res := .macro id, vis := if own.isExported then .everyone else .within (world.crates[own.crate]!).root }, [], [])
       | none => goes (world.followHead space1 (fun _ => true) world.modules.size module scope first)
@@ -265,7 +271,8 @@ def World.listen (world : World) (target : ModId) (name : String) (id : Nat) : W
   let add (m : Module) : Module := { m with importers := m.importers.alter name fun old => some (id :: old.getD []) }
   { world with modules := world.modules.modify target add }
 
-/-- Try an import: whether it's done, which one is once it has a binding. It is listed with its module then, to get what this has later under the name. -/
+/-- "Macros can be re-exported to give them path-based scope from a module other than the crate root" (macro.decl.scope.path.reexport), the "Use declaration re-export" (macro.decl.scope.path-based.intro). Try an
+import: whether it's done, which one is once it has a binding. It is listed with its module then, to get what this has later under the name. -/
 def World.tryImport (world : World) (id : Nat) : Bool × World :=
   let use := world.imports[id]!
   let bind (world : World) (wrong : List (String × Nat)) (all : List (Space × Binding)) : World :=
@@ -285,12 +292,20 @@ def World.tryImport (world : World) (id : Nat) : Bool × World :=
         | all => (true, bind (world.listen target name.name id) wrong all)
     | _ => (false, world)
   | _ =>
+    /- "When `macro_rules!` is used to define a macro, the macro enters the scope after the definition" (macro.decl.scope.textual.intro), also when another macro writes that in front of this. -/
+    let isWaiting := !use.path.isGlobal && match use.path.names with
+      | [name] => match world.textual name.name world.scopes.size use.scope with
+        | .error _ => true
+        | .ok _ => false
+      | _ => false
     /- A single name is looked up where it stands, and that can't be what this import binds itself. -/
     let others := world.withoutWaiting use.module use.name
     let found := [Space.type, .value, .macro].filterMap fun space =>
       match others.followPath use.module use.scope use.path space true with
       | .yes (own, [], _) => (world.taken? id use space own).map fun own => (space, own)
       | _ => none
+    /- What is there as a type or a value already doesn't wait for it. -/
+    if isWaiting && found.all (·.1 == .macro) then (false, world) else
     let found := world.givenOn use found
     if found.isEmpty then (false, world) else (true, bind world [] found)
 
@@ -418,6 +433,20 @@ def World.allTextual (world : World) (name : String) : (most : Nat) → ScopeId 
       let rest := world.allTextual name most before
       if own.name == name then { binding := { res := .macro id, vis := .everyone, expansion := own.expansion, offset := own.offset }, module := some own.module, isTextual := true } :: rest else rest
     | .expansion slot before => world.allTextual name most ((world.slots[slot]!).getD before)
+
+/-- Those that a name could refer to where it stands. -/
+def World.textualAt (world : World) (name : Ident) (module : ModId) (scope : ScopeId) : List Candidate :=
+  world.allTextual name.name world.scopes.size (world.siteOf name.mark module scope).2
+
+/-- Whether the beginning of a path says itself where to look: `::a`, `crate::a`, `self::a`, `super::a`, `$crate::a` (paths.qualifiers). -/
+def Path.isLed (path : Path) : Bool :=
+  path.isGlobal || match path.names with
+    | first :: _ => first.name == "$crate" || ["crate", "self", "super"].any first.isWord
+    | [] => false
+
+/-- Go on as if the invocations that aren't expanded yet gave no macro of a name that is looked for, until one more is expanded. -/
+def speculate : M Unit := modify fun world => { world with isSpeculative := true, hasNews := true }
+def isSure : M Unit := modify fun world => { world with isSpeculative := false }
 
 /-- All that a name could refer to where it stands, from the inside out, without what this import itself binds. -/
 def World.candidates (world : World) (space : Space) (wanted : Res → Bool) (not : Option Nat) : (most : Nat) → ModId → ScopeId → Ident → List Candidate

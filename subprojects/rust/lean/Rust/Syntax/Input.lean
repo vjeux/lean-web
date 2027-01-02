@@ -9,13 +9,18 @@ namespace Rust.Syntax
 
 open Grammar Grammar.Reference Lexer
 
-/-- A string literal for these characters, as somebody could write it. -/
+/-- A raw string literal for these characters, with the fewest `#` that it can have. `"` … "followed by at least as many `U+0023` (`#`) characters as were used to start the raw string literal" would end it
+(lex.token.literal.str-raw.content). -/
 def quoted (text : String) : String :=
-  let signs := text.toList.flatMap fun c => if c == '"' || c == '\\' then ['\\', c] else if c == '\r' then ['\\', 'r'] else [c]
-  "\"" ++ String.ofList signs ++ "\""
+  let most := (text.toList.foldl (fun (most, now) c =>
+    let now := if c == '"' then 1 else if c == '#' && now != 0 then now + 1 else 0
+    (max most now, now)) (0, 0)).1
+  let hashes := String.ofList (List.replicate most '#')
+  "r" ++ hashes ++ "\"" ++ text ++ "\"" ++ hashes
 
 /-- "They are equivalent to writing `#[doc="..."]` around the body of the comment, i.e., `/// Foo` turns into `#[doc=" Foo"]`" (comments.doc.attributes), and the inner ones to
-"`#![doc="..."]`" (comments.doc.inner-attributes). "They must therefore appear before something that accepts an outer attribute" (comments.doc.attributes), for the grammar reads such an attribute
+"`#![doc="..."]`" (comments.doc.inner-attributes). "The `TokenTree` of the macro invocation has all outer block docs and outer line docs contained within replaced
+by their equivalent attribute `doc` representation" (macros.fls_40xq8Ri1OMZZ), which has a raw string (`docs/spec-issues/rust-comments-in-macros.md`). "They must therefore appear before something that accepts an outer attribute" (comments.doc.attributes), for the grammar reads such an attribute
 nowhere else. -/
 def undocumented (token : Token) : List Token :=
   match token.doc? with
@@ -23,7 +28,7 @@ def undocumented (token : Token) : List Token :=
   | some (isInner, words) =>
     let sign (text : String) : Token := { is := .PUNCTUATION, body := text, offset := token.offset }
     [sign "#"] ++ (if isInner then [sign "!"] else []) ++
-      [sign "[", { is := .IDENTIFIER_OR_KEYWORD, body := "doc", offset := token.offset }, sign "=", { is := .STRING_LITERAL, body := quoted words, offset := token.offset }, sign "]"]
+      [sign "[", { is := .IDENTIFIER_OR_KEYWORD, body := "doc", offset := token.offset }, sign "=", { is := .RAW_STRING_LITERAL, body := quoted words, offset := token.offset }, sign "]"]
 
 /-- The bracket that closes another one (lex.token.delim). -/
 def closing : String → Option String

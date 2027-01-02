@@ -34,7 +34,18 @@ def macroOf? : Node → Option Node
   | .node .MacroInvocation parts => some (.node .MacroInvocation parts)
   | _ => none
 
-/-- Gather the statements of a block: "declaring an item within a statement block restricts its scope to the block containing the statement" (statement.item.scope). Gives the textual scope of
+/-- The invocation that a macro has matched as a whole expression and written with a semicolon behind it, as in `$e;`. It stands as a statement then, though no text says what becomes of it
+(`docs/spec-issues/rust-macros-as-statements.md`). -/
+def matchedMacro? : Node → Option Node
+  | .node .ExpressionStatement [one, .leaf _] => within one
+  | _ => none
+where
+  within : Node → Option Node
+    | .leaf (.fragment .Expression tree) => macroOf? tree
+    | .node _ [one] => within one
+    | _ => none
+
+/-- "Macros can be declared and used locally inside functions as well, and work similarly" (macro.decl.scope.textual.function-local). Gather the statements of a block: "declaring an item within a statement block restricts its scope to the block containing the statement" (statement.item.scope). Gives the textual scope of
 macros behind them, too. `isWritten` says that a macro has written them, whose last invocation can write statements even if it has no semicolon. -/
 def gather (isWritten : Bool) : (most : Nat) → Env → List Node → L (List Entry × ScopeId)
   | 0, env, trees => wrong "attributes.limits.recursion_limit.intro" ((trees.head?.map env.at).getD 0)
@@ -55,7 +66,9 @@ def gather (isWritten : Bool) : (most : Nat) → Env → List Node → L (List E
           | [.node .MacroItem [own]] =>
             (checkAttributes env.module env.scope (if isA .MacroRulesDefinition own then .macroRules else .macroStatement) [] attributes : M Unit)
             if isA .MacroRulesDefinition own then
+              (modify fun world => { world with inside := env.expansion } : M Unit)
               let scope ← (defineMacro env.module env.scope attributes own : M ScopeId)
+              (modify fun world => { world with inside := 0 } : M Unit)
               let entries := match (← getThe World).scopes[scope]! with
                 | .macro id _ => [Entry.macro id]
                 | _ => []
@@ -76,6 +89,10 @@ def gather (isWritten : Bool) : (most : Nat) → Env → List Node → L (List E
           let slot ← (newSlot : M Nat)
           let scope ← (newScope (.expansion slot env.scope) : M ScopeId)
           pure ([.waiting invocation env slot false], scope)
+        else if let some invocation := matchedMacro? own then
+          let slot ← (newSlot : M Nat)
+          let scope ← (newScope (.expansion slot env.scope) : M ScopeId)
+          pure ([.waiting invocation env slot true], scope)
         else pure ([.tree own env (isA .ExpressionStatement own && hasSign ";" own)], env.scope)
     let (others, behind) ← gather isWritten most { env with scope } rest
     let own := match rest.head? with
@@ -83,13 +100,16 @@ def gather (isWritten : Bool) : (most : Nat) → Env → List Node → L (List E
       | _ => own
     return (own ++ others, behind)
 
-/-- Expand the macros of the items that were found. -/
-def expandItems : L Unit := do
+/-- Expand the macros of the items that were found, as far as their macros can be found by now: the others can wait for what a statement in front of them writes. Says whether any was expanded. -/
+def expandItems : L Bool := do
   let pending := (← getThe World).pending.toList
-  if !pending.isEmpty then
+  let hasMoved ← if pending.isEmpty then pure false else do
     (modify fun world => { world with pending := #[] } : M Unit)
-    (expandAll (2 ^ 40) pending #[] false : M Unit)
+    let (left, hasMoved) ← (expandAll (2 ^ 40) pending #[] false false : M (Array Pending × Bool))
+    (modify fun world => { world with pending := left } : M Unit)
+    pure hasMoved
   (settleImports : M Unit)
+  return hasMoved
 
 /-- Expand the invocations that stand as statements, as far as their macros can be found by now. "A macro … in statement position" gives statements; what it gives last is the value of the block if
 it stands there, and no semicolon is behind it. -/
@@ -108,11 +128,15 @@ def advance : List Entry → L (List Entry × Bool)
         let isOwn := match (world.macros[id]!).body with
           | .builtin name => !["cfg_select", "core_panic", "std_panic", "unreachable"].contains name
           | .rules _ => false
-        let done (scope : ScopeId) : L Unit := (modify fun world => { world with slots := world.slots.set! slot (some scope) } : M Unit)
+        let done (scope : ScopeId) : L Unit := (modify fun world => { world with slots := world.slots.set! slot (some scope), hasNews := true } : M Unit)
         let entries ← if isOwn then do
+            (isSure : M Unit)
             done env.scope
             pure [Entry.tree (.node .MacroInvocation (partsOf own)) env hasSemicolon]
-          else match ← expand env path words (env.at own) .Statements with
+          else do
+            let expanded ← expand env path words (env.at own) .Statements
+            (isSure : M Unit)
+            match expanded with
             | .words [] _ _ => do done env.scope; pure []
             | .words all grammar inside => do
               let trees := partsOf (← readAs inside grammar .Statements all)
@@ -126,17 +150,25 @@ def advance : List Entry → L (List Entry × Bool)
       let (others, hasMoved) ← advance rest
       return (entry :: others, hasMoved)
 
-/-- Go on until no invocation is left. -/
+/-- Go on until no invocation is left. Once none gets on, one is expanded as if those in front of it gave no macro of its name (`expandWhole`). -/
 def settled : (most : Nat) → List Entry → L (List Entry)
   | 0, _ => wrong "attributes.limits.recursion_limit.intro" 0
   | most + 1, entries => do
-    expandItems
+    let hasItems ← expandItems
+    let isOpen := entries.any (· matches .waiting ..)
+    let left := (← getThe World).pending
+    if !isOpen && left.isEmpty then return entries
+    let (entries, hasMoved) ← advance entries
+    if hasItems || hasMoved then return ← settled most entries
+    (speculate : M Unit)
+    let hasItems ← expandItems
+    let (entries, hasMoved) ← if hasItems then pure (entries, true) else advance entries
+    (isSure : M Unit)
+    if hasMoved then return ← settled most entries
+    if let some own := left[0]? then (refuseOpen own : M Unit)
     match entries.find? (· matches .waiting ..) with
-    | none => return entries
-    | some (.waiting own env _ _) =>
-      let (entries, hasMoved) ← advance entries
-      if hasMoved then settled most entries else wrong "names.resolution.expansion.unresolved-invocations" (env.at own)
-    | some _ => return entries
+    | some (.waiting own env _ _) => wrong "names.resolution.expansion.unresolved-invocations" (env.at own)
+    | _ => return entries
 
 section
 variable (go : Read)

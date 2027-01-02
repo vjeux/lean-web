@@ -28,9 +28,8 @@ def behindDyn : Expr Name :=
 def ruleOf (edition : Edition) (isLibrary : Bool) (n : Name) : Expr Name :=
   let plain := if isLibrary then (libraryRule n).getD (rule n) else rule n
   match n with
-  /- "Before the 2021 edition, the `dyn` keyword may be omitted." (type.trait-object.syntax-edition2021) -/
-  | .TraitObjectType => if edition.isFrom .e2021 then .seq [.text "dyn", .optional (.name .Bounds)] else if edition.isFrom .e2018 then plain else ofDyn .Bounds
-  | .TraitObjectTypeOneBound => if edition.isFrom .e2021 then .seq [.text "dyn", .optional (.name .TraitBound)] else if edition.isFrom .e2018 then plain else ofDyn .TraitBound
+  | .TraitObjectType => if edition.isFrom .e2018 then plain else ofDyn .Bounds
+  | .TraitObjectTypeOneBound => if edition.isFrom .e2018 then plain else ofDyn .TraitBound
   /- "`dyn` must be followed by PathIdentSegment, LIFETIME_TOKEN, `for`, `(` or `?` to be interpreted as a keyword instead of a regular identifier" (type.trait-object.syntax-edition2018), and there it's no
   name of a type. -/
   | .TypePath => if edition.isFrom .e2018 then plain else .seq [.notNext (.seq [.text "dyn", behindDyn]), plain]
@@ -46,6 +45,10 @@ def ruleOf (edition : Edition) (isLibrary : Bool) (n : Name) : Expr Name :=
   | .MacroRulesDef => if isLibrary then plain else match plain with
     | .choice ways => .choice (ways ++ [("(", ")", [.text ";"]), ("[", "]", [.text ";"]), ("{", "}", [])].map fun (opening, closing, rest) =>
       .seq ([.text opening, .any (.name .TokenTree), .text closing] ++ rest))
+    | other => other
+  /- No production of a matcher has a `$` by itself. `rustc` takes one that is the last token of its tree, and it matches a `$` (`docs/spec-issues/rust-dollars-in-macros.md`). -/
+  | .MacroMatch => match plain with
+    | .choice ways => .choice (ways ++ [.seq [.text "$", .isNext (.choice [.text ")", .text "]", .text "}"])]])
     | other => other
   /- "Structs of assignee expressions" can end with `..` alone, which this production doesn't have (`docs/spec-issues/rust-rest-in-a-struct-assignment.md`). -/
   | .StructBase => .seq [.text "..", .optional (.name .Expression)]
@@ -118,7 +121,7 @@ def kindOf (isKeyword : String → Bool) (token : Token) : Nat :=
   | .INTEGER_LITERAL => if token.suffix.isEmpty then 5 else 6
   | n => 7 + (otherKinds.findIdx? (· == n)).getD otherKinds.size
 
-/-- What a macro has matched as one of these "is an opaque AST of the fragment type" for whoever reads it again (macro.decl.meta.forwarding). -/
+/-- What a macro can have matched as a whole. -/
 def fragmentKinds : Array Name :=
   #[.Expression, .«Type», .Pattern, .PatternNoTopAlt, .Statement, .Item, .BlockExpression, .LiteralExpression, .TypePath, .Attr, .Visibility]
 
@@ -129,9 +132,12 @@ def mayTake : (n fragment : Name) → Bool
   | .LiteralPattern, .Expression | .TypePath, .«Type» | .TypePath, .TypePath | .PathInExpression, .TypePath | .SimplePath, .TypePath | .Attr, .Attr | .Visibility, .Visibility => true
   /- "Token except delimiters": among the tokens that a macro gets, each fragment is one. -/
   | .TokenTree, _ | .MacroMatch, _ => true
+  /- No text says so: `rustc` takes a type that is a path in an attribute, and a string as an ABI (`docs/spec-issues/rust-fragments-that-are-passed-on.md`). -/
+  | .SimplePath, .«Type» | .Abi, .Expression | .Abi, .LiteralExpression => true
   | _, _ => false
 
-/-- What a production reads at one place: a token with the number of its class and the expansion that it's from, or what a macro has matched as a whole. -/
+/-- What a production reads at one place: a token with the number of its class and the expansion that it's from, or what a macro has matched as a whole. "When forwarding a matched fragment to another
+macro-by-example, matchers in the second macro will see an opaque AST of the fragment type." (macro.decl.transcription.fragment) -/
 inductive Word where
   | token (token : Token) (cls : Nat) (mark : Nat)
   | fragment (is : Name) (tree : Tree Name Word)
@@ -150,15 +156,37 @@ def isLiteral (tree : Tree Name Word) : Bool :=
     | some (.node _ [.leaf (.token sign _ _), operand]) => sign.body == "-" && (below? .LiteralExpression operand).isSome
     | _ => false
 
+mutual
+/-- Whether there's a node of this production in a tree. -/
+def hasBelow (n : Name) : Tree Name Word → Bool
+  | .leaf (.fragment _ tree) => hasBelow n tree
+  | .leaf _ => false
+  | .node m parts => m == n || hasBelowAny n parts
+
+def hasBelowAny (n : Name) : List (Tree Name Word) → Bool
+  | [] => false
+  | part :: parts => hasBelow n part || hasBelowAny n parts
+end
+
 /-- Whether a production takes a whole fragment. A pattern takes an expression if it's a literal, for "arbitrary expressions aren't allowed in patterns", and a path takes a type that is one
 (`docs/spec-issues/rust-fragments-that-are-passed-on.md`). -/
 def takes (n is : Name) (tree : Tree Name Word) : Bool :=
   mayTake n is && match n, is with
     | .LiteralPattern, .Expression => isLiteral tree
     | .TypePath, .«Type» => (below? .TypePath tree).isSome
+    /- `SimplePathSegment` has no generic arguments (paths.simple.syntax). -/
+    | .SimplePath, .TypePath => !hasBelow .GenericArgs tree
+    | .SimplePath, .«Type» => (below? .TypePath tree).any (!hasBelow .GenericArgs ·)
+    | .Abi, _ => match below? .LiteralExpression tree with
+      | some (.node _ [.leaf (.token own _ _)]) => own.is == .STRING_LITERAL || own.is == .RAW_STRING_LITERAL
+      | _ => false
     | _, _ => true
 
-def classCount : Nat := texts.size + kinds.size + fragmentKinds.size
+/-- The words that become keywords in a later edition and stand in productions: who writes one before that writes a name. "The `try` keyword was added as a reserved keyword in the 2018 edition."
+(lex.keywords.reserved.edition2018) So each has a class as a name, too, for words of several editions come together where a macro of one crate is used in another. -/
+def earlyNames : Array String := texts.filter fun text => (keywords .e2024).contains text && !(keywords .e2015).contains text
+
+def classCount : Nat := texts.size + kinds.size + fragmentKinds.size + earlyNames.size
 
 def Word.cls : Word → Nat
   | .token _ cls _ => cls
@@ -173,20 +201,24 @@ def classes (edition : Edition) : Classes where
   keywords := Std.HashSet.ofList (keywords edition)
 
 def Classes.clsOf (classes : Classes) (token : Token) : Nat :=
-  (classes.ofText[token.text]?).getD (texts.size + kindOf classes.keywords.contains token)
+  match classes.ofText[token.text]? with
+  | some own => if classes.keywords.contains token.body then own else match earlyNames.findIdx? (· == token.text) with
+    | some i => texts.size + kinds.size + fragmentKinds.size + i
+    | none => own
+  | none => texts.size + kindOf classes.keywords.contains token
 
 def Classes.word (classes : Classes) (token : Token) (mark : Nat := 0) : Word := .token token (classes.clsOf token) mark
 
 /-- The names of the lexer that a token with a text of the productions is one of: `union` is an identifier, for it's no strict or reserved keyword (lex.keywords.weak.intro). -/
-def namesOfText (edition : Edition) (isKeyword : String → Bool) (text : String) : List Name :=
+def namesOfText (text : String) : List Name :=
   /- What a macro has written for `$crate` is one token, which no file has. -/
   if text == "$crate" then [.Token] else
-  match tokens edition identifiers text.toList with
-  | .ok [token] => (kinds[kindOf isKeyword token]?.map Kind.names).getD []
+  match tokens .e2024 identifiers text.toList with
+  | .ok [token] => (kinds[kindOf (keywords .e2024).contains token]?.map Kind.names).getD []
   | _ => []
 
 /-- For each class the names of the lexer that its tokens are one of. -/
-def namesOfClass (edition : Edition) (classes : Classes) : Array (List Name) :=
-  texts.map (namesOfText edition classes.keywords.contains) ++ kinds.map Kind.names ++ fragmentKinds.map fun _ => []
+def namesOfClass : Array (List Name) :=
+  texts.map namesOfText ++ kinds.map Kind.names ++ (fragmentKinds.map fun _ => []) ++ earlyNames.map fun _ => Kind.identifier.names
 
 end Rust.Syntax

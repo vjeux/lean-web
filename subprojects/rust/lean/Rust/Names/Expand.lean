@@ -28,8 +28,8 @@ def wordsOfFile (crate : Crate) (path : String) (rule : String) (offset : Nat) (
   let all := if crate.isLibrary then all.filter fun token => token.doc?.isNone else all
   return (← ofChecked (wordsOf grammar.classes all), start)
 
-/-- Read a file as the contents of a module. -/
-def readSource (crate : Crate) (path : String) (rule : String := "items.mod.outlined.search") (offset : Nat := 0) : M Node := do
+/-- Read a file as the contents of a module. What is no such contents breaks `syntaxRule`. -/
+def readSource (crate : Crate) (path : String) (rule : String := "items.mod.outlined.search") (offset : Nat := 0) (syntaxRule : String := unit .Crate) : M Node := do
   let (words, start) ← wordsOfFile crate path rule offset
   let grammar ← grammarOf crate.edition crate.isLibrary
   match read grammar .Crate words with
@@ -38,7 +38,7 @@ def readSource (crate : Crate) (path : String) (rule : String := "items.mod.outl
       if let some (rule, place) := wrongAsRead? (fun _ => crate.edition) false tree then refuse rule place
       if let some (rule, place) := (attributesBelow tree).findSome? (wrongLintsAsRead? grammar) then refuse rule place
     return tree
-  | .error i => refuse (unit .Crate) (match words[i]? with
+  | .error i => refuse syntaxRule (match words[i]? with
     | some (.token own _ _) => own.offset
     | _ => start)
 
@@ -223,18 +223,24 @@ def invoke (module : ModId) (place : Place') (scope : ScopeId) (own : Node) : M 
   modify fun world => { world with pending := world.pending.push { module, scope, slot, path, words, place, offset := offsetOf own, expansion := world.inside } }
   newScope (.expansion slot scope)
 
-/-- "When `macro_rules!` is used to define a macro, the macro enters the scope after the definition" (macro.decl.scope.textual.intro). -/
+/-- "When `macro_rules!` is used to define a macro, the macro enters the scope after the definition (note that it can still be used recursively, since names are looked up from the invocation site), up until its
+surrounding scope, typically a module, is closed." (macro.decl.scope.textual.intro) "By default, a macro has no path-based scope." (macro.decl.scope.path-based.intro) It gets one by `macro_export`
+(macro.decl.scope.path-based.intro/4), which "exports the macro from the crate and makes it available in the root of the crate for path-based resolution" (macro.decl.scope.macro_export.intro), and by which it
+is "exported from the crate root so that it can be referred to in other crates by path" (macro.decl.scope.macro_export.export). -/
 def defineMacro (module : ModId) (scope : ScopeId) (attributes : List Attribute) (own : Node) : M ScopeId := do
   let number ← crateOf module
   let crate := (← get).crates[number]!
-  let definition ← ofChecked (Macro.define crate.edition number own)
+  let definition ← ofChecked (Macro.define crate.edition crate.isLibrary number own)
+  /- "Only the first use of `macro_export` on a macro has effect." (macro.decl.scope.macro_export.duplicates) "With the MetaListIdents syntax, it accepts a single `local_inner_macros` value."
+  (macro.decl.scope.macro_export.syntax) -/
   let export' := attributes.find? (·.is "macro_export")
   let hasLocalInner := match export' with
     | some { input := .list words, .. } => words.any (·.hasText "local_inner_macros")
     | _ => false
   let body := builtinOr attributes definition.name (.rules definition)
   let id ← newMacro { name := definition.name, body, crate := number, module, scope, hasLocalInner, isExported := export'.isSome, offset := offsetOf own }
-  /- "When the `macro_export` attribute is used, the macro is made available in the crate root and can be referred to by its path." (macro.decl.scope.macro_export.path-based) -/
+  /- "By default, macros only have textual scope and cannot be resolved by path. When the `macro_export` attribute is used, the macro is made available in the crate root and can be referred to by its path."
+  (macro.decl.scope.macro_export.path-based) -/
   if export'.isSome then addEntry crate.root definition.name .macro (.macro id) .everyone (offsetOf own)
   newScope (.macro id scope)
 
@@ -278,7 +284,8 @@ def collectForeign (module : ModId) (scope : ScopeId) (attributes block : List A
   let id ← newItem { kind, name, parent := module, tree, attributes, vis, scope, isForeign := true, block }
   addEntry module name.name space (.item id) vis (offsetOf tree)
 
-/-- The macros that a crate exports: those that its root has under `macro_export`. -/
+/-- The macros that a crate exports: those that its root has under `macro_export`. "Macros to be imported with `macro_use` must be exported with `macro_export`" (macro.decl.scope.macro_use.export), and
+"`macro_export` allows the use of `macro_use` on an `extern crate` to import the macro into the `macro_use` prelude" (macro.decl.scope.macro_export.macro_use). -/
 def exportedMacros (world : World) (root : ModId) : List (String × MacroId) :=
   (world.modules[root]!).entries.fold (fun all name own => match own.ofMacro with
     | some { res := .macro id, vis := .everyone, .. } => (name, id) :: all
@@ -319,7 +326,7 @@ def Found'.inner? (own : Found') (tree : Node) : M (Option (List Attribute)) := 
   ofChecked (active grammar (← get).crates[← crateOf own.module]!.options (attributesOf tree))
 
 /-- "A module item is a module, surrounded in braces, named, and prefixed with the keyword `mod`." "A module without a body is loaded from an external file." (items.mod.def,
-items.mod.outlined.intro) -/
+items.mod.outlined.intro) The textual scope of macros "can enter child modules and even span across multiple files" (macro.decl.scope.textual.intro). -/
 def collectModule (go : Collect) (own : Found') : M ScopeId := do
   let world ← get
   let around := world.modules[own.module]!
@@ -372,7 +379,11 @@ def collectExternCrate (own : Found') : M Unit := do
       /- "If the `extern crate` appears in the crate root, then the crate name is also added to the extern prelude" (items.extern-crate.extern-prelude). -/
       if own.module == crate.root then
         modify fun world => { world with crates := world.crates.modify number fun one => { one with externs := (binding, root, own.vis) :: one.externs } }
-    /- "When using the MetaWord syntax, all exported macros are imported. When using the MetaListIdents syntax, only the specified macros are imported." (macro.decl.scope.macro_use.prelude) -/
+    /- "When using the MetaWord syntax, all exported macros are imported. When using the MetaListIdents syntax, only the specified macros are imported." (macro.decl.scope.macro_use.prelude) "The `macro_use`
+    attribute may be used any number of times on a form. Multiple instances of `macro_use` in the MetaListIdents syntax may be specified. The union of all specified macros will be imported."
+    (macro.decl.scope.macro_use.duplicates) "Macros imported this way are imported into the `macro_use` prelude, not textually, which means that they can be shadowed by any other name. Macros imported by
+    `macro_use` can be used before the import statement." (macro.decl.scope.macro_use.prelude) "`rustc` currently prefers the last macro imported in case of conflict" (macro.decl.scope.macro_use.prelude), and
+    so it's here: that one comes first in the list. -/
     for use' in own.attributes.filter (·.is "macro_use") do
       /- "The `macro_use` attribute may not be used on `extern crate self`." (macro.decl.scope.macro_use.extern-crate-self) -/
       if source == "self" then problem "macro.decl.scope.macro_use.extern-crate-self" own.offset
@@ -530,7 +541,8 @@ def collectWith (go : Collect) (module : ModId) (place : Place') (scope : ScopeI
   else
     /- The macros among the attributes are taken in their order, and nobody looks at what stands behind `test`. -/
     let before := attributes.takeWhile fun one => !(one.isFound && one.is "test")
-    if let some number := before.findIdx? (·.isOpen) then
+    let world ← get
+    if let some number := before.findIdx? fun one => one.isOpen && !(one.path.length == 1 && (one.path.head?).any fun name => world.isOfLibrary name.mark && !attributeMacros.contains name.name) then
       let own := attributes[number]!
       let slot ← newSlot
       let path : Path := { isGlobal := own.isGlobal, names := own.path }

@@ -119,13 +119,15 @@ def isCompiled (env : Env) (spot : Spot) (isJudged : Bool) (tree : Node) : L Boo
   let isLibrary := (← crateAt env).isLibrary
   let grammar ← (grammarOfModule env.module : M Ready.Grammar)
   let options := (← crateAt env).options
+  let world ← getThe World
   let mut isThere := true
   for (spot, own) in all do
     if !isThere then break
     let place := env.outer.getD ((own.head?.map (·.offset)).getD 0)
     /- "They are never allowed before" these (expr.attr.never-before), not even if a `cfg` takes the expression away. -/
     if spot == .operator && !isLibrary then wrong "expr.attr.never-before" place
-    if isJudged && !isLibrary then
+    /- `matches!` has an attribute in front of its `match`, wherever it stands. -/
+    if isJudged && !isLibrary && !own.all (fun one => (one.path.head?).any (world.isOfLibrary ·.mark)) then
       let rule := if own.all (·.isInner) then "expr.block.attributes.inner-attributes" else "expr.attr.restriction"
       match spot with
       | .nowhere => wrong rule place

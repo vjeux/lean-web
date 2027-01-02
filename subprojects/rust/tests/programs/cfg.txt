@@ -1,31 +1,31 @@
 # <name> | <edition> | <what rustc says> | <the rule that it breaks> | <the program>
 cfg-false | 2024 | ok | ok | #[cfg(windows)] fn f() {} fn f() {}
-cfg-true | 2024 | E0428 | names.scopes.items.duplicate | #[cfg(unix)] fn f() {} fn f() {}
+cfg-true | 2024 | E0428 | ?names.scopes.items.duplicate | #[cfg(unix)] fn f() {} fn f() {}
 cfg-any-empty | 2024 | ok | ok | #[cfg(any())] fn f() {} fn f() {}
-cfg-all-empty | 2024 | E0428 | names.scopes.items.duplicate | #[cfg(all())] fn f() {} fn f() {}
+cfg-all-empty | 2024 | E0428 | ?names.scopes.items.duplicate | #[cfg(all())] fn f() {} fn f() {}
 cfg-not | 2024 | ok | ok | #[cfg(not(unix))] fn f() {} fn f() {}
-cfg-not-two | 2024 | E0805 | cfg.attr.syntax | #[cfg(not(unix, windows))] fn f() {}
-cfg-none | 2024 | E0805 | cfg.attr.syntax | #[cfg()] fn f() {}
-cfg-two | 2024 | E0805 | cfg.attr.syntax | #[cfg(unix, windows)] fn f() {}
-cfg-word | 2024 | E0539 | cfg.attr.syntax | #[cfg] fn f() {}
+cfg-not-two | 2024 | E0805 | ?cfg.attr.syntax | #[cfg(not(unix, windows))] fn f() {}
+cfg-none | 2024 | E0805 | ?cfg.attr.syntax | #[cfg()] fn f() {}
+cfg-two | 2024 | E0805 | ?cfg.attr.syntax | #[cfg(unix, windows)] fn f() {}
+cfg-word | 2024 | E0539 | ?cfg.attr.syntax | #[cfg] fn f() {}
 cfg-true-word | 2024 | ok | ok | #[cfg(true)] fn f() {} #[cfg(false)] fn f() {}
-cfg-value | 2024 | E0428 | names.scopes.items.duplicate | #[cfg(target_os = "linux")] fn f() {} fn f() {}
-cfg-value-raw | 2024 | E0428 | names.scopes.items.duplicate | #[cfg(target_os = r"linux")] fn f() {} fn f() {}
-cfg-value-number | 2024 | E0539 | cfg.attr.syntax | #[cfg(a = 1)] fn f() {}
-cfg-value-byte | 2024 | E0539 | cfg.attr.syntax | #[cfg(a = b"x")] fn f() {}
-cfg-path | 2024 | E0565 | cfg.attr.syntax | #[cfg(a::b)] fn f() {}
-cfg-unknown-list | 2024 | E0539 | cfg.attr.syntax | #[cfg(foo(unix))] fn f() {}
+cfg-value | 2024 | E0428 | ?names.scopes.items.duplicate | #[cfg(target_os = "linux")] fn f() {} fn f() {}
+cfg-value-raw | 2024 | E0428 | ?names.scopes.items.duplicate | #[cfg(target_os = r"linux")] fn f() {} fn f() {}
+cfg-value-number | 2024 | E0539 | ?cfg.attr.syntax | #[cfg(a = 1)] fn f() {}
+cfg-value-byte | 2024 | E0539 | ?cfg.attr.syntax | #[cfg(a = b"x")] fn f() {}
+cfg-path | 2024 | E0565 | ?cfg.attr.syntax | #[cfg(a::b)] fn f() {}
+cfg-unknown-list | 2024 | E0539 | ?cfg.attr.syntax | #[cfg(foo(unix))] fn f() {}
 cfg-attr | 2024 | ok | ok | #[cfg_attr(unix, cfg(windows))] fn f() {} fn f() {}
-cfg-attr-false | 2024 | E0428 | names.scopes.items.duplicate | #[cfg_attr(windows, cfg(windows))] fn f() {} fn f() {}
+cfg-attr-false | 2024 | E0428 | ?names.scopes.items.duplicate | #[cfg_attr(windows, cfg(windows))] fn f() {} fn f() {}
 cfg-attr-nested | 2024 | ok | ok | #[cfg_attr(unix, cfg_attr(unix, cfg(windows)))] fn f() {} fn f() {}
 cfg-attr-empty | 2024 | ok | ok | #[cfg_attr(unix,)] fn f() {}
-cfg-attr-none | 2024 | error | cfg.cfg_attr.syntax | #[cfg_attr(unix)] fn f() {}
+cfg-attr-none | 2024 | error | ?cfg.cfg_attr.syntax | #[cfg_attr(unix)] fn f() {}
 cfg-attr-two | 2024 | ok | ok | #[cfg_attr(unix, inline, cfg(windows))] fn f() {} fn f() {}
 cfg-select-item | 2024 | ok | ok | cfg_select! { windows => { fn f() {} } _ => { fn g() {} } } fn f() {}
-cfg-select-none | 2024 | error | cfg.cfg_select.fallthrough | cfg_select! { windows => { fn f() {} } }
-cfg-select-empty | 2024 | error | cfg.cfg_select.fallthrough | cfg_select! { }
+cfg-select-none | 2024 | error | ?cfg.cfg_select.fallthrough | cfg_select! { windows => { fn f() {} } }
+cfg-select-empty | 2024 | error | ?cfg.cfg_select.fallthrough | cfg_select! { }
 cfg-crate-false | 2024 | ok | ok | #![no_std] #![cfg(false)] use std::nothing;
 cfg-crate-false-before | 2024 | ok | ok | #![cfg(false)] #![nothing_known] use std::nothing;
-cfg-attr-crate-type | 2024 | error | cfg.cfg_attr.attr-restriction | #![cfg_attr(unix, crate_type = "lib")]
-cfg-attr-crate-name | 2024 | error | cfg.cfg_attr.attr-restriction | #![cfg_attr(unix, crate_name = "x")]
+cfg-attr-crate-type | 2024 | error | ?cfg.cfg_attr.attr-restriction | #![cfg_attr(unix, crate_type = "lib")]
+cfg-attr-crate-name | 2024 | error | ?cfg.cfg_attr.attr-restriction | #![cfg_attr(unix, crate_name = "x")]
 cfg-attr-crate-type-false | 2024 | ok | ok | #![cfg_attr(windows, crate_type = "lib")]

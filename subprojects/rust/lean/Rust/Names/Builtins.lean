@@ -63,7 +63,10 @@ def builtins : List Builtin :=
    { name := "derive", forms := [.as .MetaListPaths], syntaxRule := "attributes.derive.syntax", positions := .on [.struct, .enum, .union], positionRule := "attributes.derive.allowed-positions" },
    { name := "automatically_derived", forms := [.word], syntaxRule := "attributes.derive.automatically_derived.syntax", positions := .notOn [.crate],
      positionRule := "attributes.derive.automatically_derived.allowed-positions" },
-   /- Macros -/
+   /- Macros. "The `macro_export` attribute uses the MetaWord and MetaListIdents syntaxes" (macro.decl.scope.macro_export.syntax), and it "may be applied to `macro_rules` definitions"
+   (macro.decl.scope.macro_export.allowed-positions); elsewhere only a lint speaks, but on a crate (`docs/spec-issues/rust-where-attributes-stand.md`). "When used on modules, the `macro_use` attribute uses the
+   MetaWord syntax. When used on `extern crate`, it uses the MetaWord and MetaListIdents syntaxes." (macro.decl.scope.macro_use.syntax) "The `macro_use` attribute may be applied to modules or `extern crate`"
+   (macro.decl.scope.macro_use.allowed-positions), and elsewhere only a lint speaks. -/
    { name := "macro_export", forms := [.word, .list], syntaxRule := "macro.decl.scope.macro_export.syntax", positions := .notOn [.crate],
      positionRule := "macro.decl.scope.macro_export.allowed-positions" },
    { name := "macro_use", forms := [.word, .as .MetaListIdents], syntaxRule := "macro.decl.scope.macro_use.syntax" },
@@ -188,7 +191,8 @@ def wrongMeta? (grammar : Ready.Grammar) : (most : Nat) → List Word → Option
       | none => some "attributes.meta.literal-expr"
       | some own => match own.literal? with
         | .ok (some _) => if own.suffix.isEmpty then none else some "attributes.meta.literal-expr"
-        | _ => if ["true", "false"].contains own.text then none else some "attributes.meta.syntax"
+        /- "Expressions which are not literal expressions will be syntactically accepted …, but will be rejected after parsing" (attributes.meta.literal-expr), and what a macro has matched as one is an expression. -/
+        | _ => if ["true", "false"].contains own.text then none else some (if word matches .fragment .. then "attributes.meta.literal-expr" else "attributes.meta.syntax")
     /- What stands behind an item: nothing, or a comma and others. -/
     let next (rest : List Word) : Option String := match rest with
       | [] => none
@@ -486,14 +490,19 @@ def wrongAttributes (target : Target) (allowsTools : Bool) (helpers : List Strin
       else if target == .variadic && attributeNames.contains name.name && !attributeMacros.contains name.name && !own.isComment then []
       else if target == .variadic then problem "items.extern.attributes.fn-parameters"
       else if target == .param && !isForParams own then problem "items.fn.param-attributes.intro"
-      else if !attributeNames.contains name.name then problem "attributes.kind"
+      else if !attributeNames.contains name.name then if world.isOfLibrary name.mark then [] else problem "attributes.kind"
       else if isShadowed world module scope name then problem "names.resolution.expansion.macros.ambiguity.built-in-attr"
       /- "Meta items … `(` MetaSeq? `)`" (attributes.meta.syntax): a list of an attribute of the language stands in parentheses. -/
       else if own.hasOtherBrackets then problem "attributes.meta.syntax"
       else if let some rule := wrongList? own then problem rule
       else if lintAttributes.contains name.name then (if own.isUnsafe then problem "attributes.safety" else []) ++ (wrongLints? grammar own).toList.map (·, own.offset)
       else match builtins.find? (·.name == name.name) with
-        | some form => wrongBuiltin world grammar module target form own
+        | some form =>
+          /- "The `macro_use` attribute may be used any number of times on a form" (macro.decl.scope.macro_use.duplicates), and `rustc` only asks the first one on a module whether it has a list
+          (`docs/spec-issues/rust-inputs-of-attributes.md`). -/
+          let isLater := own.is "macro_use" && target == .module && (match own.input with | .list _ => true | _ => false)
+            && ((all.find? (·.is "macro_use")).any fun first => first.offset != own.offset && first.input matches .none)
+          if isLater then [] else wrongBuiltin world grammar module target form own
         | none => []
     | first :: _ :: _, false => if leadsToTool world module scope first then wrongTool target allowsTools own else problem "attributes.kind"
     | _, _ => problem "attributes.kind"
@@ -506,9 +515,7 @@ def wrongAttributes (target : Target) (allowsTools : Bool) (helpers : List Strin
 where
   /-- What is wrong with the list of an attribute before anybody asks what this one may have: "a meta item is the syntax used for the Attr rule by most built-in attributes" (attributes.meta.intro). -/
   wrongList? (own : Attribute) : Option String := match own.input with
-    | .list words => wrongMeta? grammar (words.length + 1) (words.flatMap fun word => match word with
-      | .fragment .Attr _ | .fragment .SimplePath _ | .fragment .TypePath _ => flatten (.leaf word)
-      | other => [other])
+    | .list words => wrongMeta? grammar (words.length + 1) (words.flatMap (metaWords false))
     | _ => none
   /-- "The permitted built-in attributes are restricted to `cfg`, `cfg_attr`, `allow`, `warn`, `deny`, and `forbid`." (items.fn.param-attributes.intro) `rustc` takes `expect`, and `doc` with a
   string that no comment has written (`docs/spec-issues/rust-attributes-of-parameters.md`). -/

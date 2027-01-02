@@ -29,6 +29,13 @@ And less:
 | `#[link(name = "c")] unsafe extern "C" { #[link_ordinal(1)] fn f(); }` | refused, as the text says |
 | `unsafe extern "C" { #[link_ordinal(70000)] fn f(); }`, `unsafe extern "C" { #[link_ordinal(1)] #[link_ordinal(2)] fn f(); }` | refused |
 
+Of several `macro_use` on a module only the first is asked whether it has a list, which the text allows on `extern crate` alone:
+
+| Program | Answer |
+|---|---|
+| `#[macro_use] #[macro_use(m)] mod a {}` | taken |
+| `#[macro_use(m)] #[macro_use] mod a {}` | refused: “arguments to `macro_use` are not allowed here” |
+
 `deprecated` has no rule for how often it may be there, as nearly all others do:
 
 | Program | Answer |

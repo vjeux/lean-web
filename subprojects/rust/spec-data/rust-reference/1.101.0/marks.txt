@@ -4522,11 +4522,11 @@ macro.ambiguity.invariant.list/5 Rust.Macro.wrongIn
   $(tt ...)
 macro.ambiguity.invariant.list/6 Rust.Macro.wrongIn
   SEP OP ...`, we must have `SEP` ∈ FOLLOW(`tt ...`).
-macro.ambiguity.invariant.list/7 issue rust-repetitions-in-macros
+macro.ambiguity.invariant.list/7 Rust.Macro.wrongIn; issue rust-repetitions-in-macros
   1) For an unseparated complex NT in a matcher, `M = ...
-macro.ambiguity.invariant.list/8 issue rust-repetitions-in-macros
+macro.ambiguity.invariant.list/8 Rust.Macro.wrongIn; issue rust-repetitions-in-macros
   $(tt ...)
-macro.ambiguity.invariant.list/9 issue rust-repetitions-in-macros
+macro.ambiguity.invariant.list/9 Rust.Macro.wrongIn; issue rust-repetitions-in-macros
   OP ...`, if OP = `*` or `+`, we must have FOLLOW(`tt ...`) ⊇ FIRST(`tt
 macro.ambiguity.invariant.follow-matcher/1 reader
   The first invariant says that whatever actual token that comes after a
@@ -4706,7 +4706,7 @@ macro-ambiguity.examples-of-first-and-last/15 reader
   * LAST(`$( $d:ident $e:expr );* $(h)* $( f ;)+ g`) = { `g` }
 macro.ambiguity.sets.def.follow.intro/1 head
   Finally, the definition for FOLLOW(M) is built up as follows. pat, expr,
-macro.ambiguity.sets.def.follow.pat/1 issue rust-slips
+macro.ambiguity.sets.def.follow.pat/1 Rust.Macro.mayFollow; issue rust-slips
   * FOLLOW(pat) = {`=>`, `,`, `=`, `|`, `if`, `in`}`.
 macro.ambiguity.sets.def.follow.expr-stmt/1 Rust.Macro.mayFollow
   * FOLLOW(expr) = FOLLOW(expr_2021) = FOLLOW(stmt) = {`=>`, `,`, `;`}`.
@@ -4718,7 +4718,7 @@ macro.ambiguity.sets.def.follow.simple/1 Rust.Macro.mayFollow
   * FOLLOW(t) = ANYTOKEN for any other simple token, including block,
 macro.ambiguity.sets.def.follow.other-matcher/1 Rust.Macro.wrongPair?
   * FOLLOW(M), for any other M, is defined as the intersection, as t ranges
-macro.ambiguity.sets.def.follow.type-first/1 issue rust-slips
+macro.ambiguity.sets.def.follow.type-first/1 Rust.Macro.beginsType; issue rust-slips
   The tokens that can begin a type are, as of this writing, {`(`, `[`, `!`,
 macro.ambiguity.sets.def.follow.type-first/2 reader
   Examples of FOLLOW for complex M:
@@ -4776,17 +4776,19 @@ macro.decl.intro/4 Rust.Macro.Rule
   Each rule has two parts: a matcher, describing the syntax that it
 macro.decl.intro/5 Rust.Grammar.Reference.Name.MacroMatcher, Rust.Grammar.Reference.Name.MacroTranscriber
   Both the matcher and the transcriber must be surrounded by delimiters.
+macro.decl.intro/6 Rust.Names.Place'
+  Macros can expand to expressions, statements, items (including traits,
 macro.decl.transcription.intro/1 Rust.Macro.Definition.expand
   When a macro is invoked, the macro expander looks up macro invocations by
 macro.decl.transcription.intro/2 Rust.Macro.Definition.expand
   It transcribes the first successful match; if this results in an error,
-macro.decl.transcription.lookahead/1 Rust.Macro.step
+macro.decl.transcription.lookahead/1 Rust.Macro.step; issue rust-where-a-fragment-begins
   When matching, no lookahead is performed; if the compiler cannot
 macro.decl.transcription.lookahead/2 reader
   In the following example, the compiler does not look ahead past the
 macro.decl.transcription.lookahead/3 reader
   macro_rules! ambiguity { ($($i:ident)* $j:ident) => { }; }
-macro.decl.transcription.syntax/1 Rust.Macro.matchersOf, Rust.Macro.transcribersOf
+macro.decl.transcription.syntax/1 Rust.Macro.matchersOf
   In both the matcher and the transcriber, the `$` token is used to invoke
 macro.decl.transcription.syntax/2 Rust.Macro.sameWord, Rust.Macro.transcribe
   Tokens that aren't part of such an invocation are matched and transcribed
@@ -4794,11 +4796,11 @@ macro.decl.transcription.syntax/3 Rust.Macro.ruleOf
   The exception is that the outer delimiters for the matcher will match any
 macro.decl.transcription.syntax/4 reader
   Thus, for instance, the matcher `(())` will match `{()}` but not `{{}}`.
-macro.decl.transcription.syntax/5 Rust.Macro.transcribersOf
+macro.decl.transcription.syntax/5 Rust.Syntax.ruleOf, Rust.Macro.literalDollar?; issue rust-dollars-in-macros
   The character `$` cannot be matched or transcribed literally.
 macro.decl.transcription.fragment/1 Rust.Syntax.Word
   When forwarding a matched fragment to another macro-by-example, matchers
-macro.decl.transcription.fragment/2 Rust.Macro.sameWord, Rust.Macro.Fragment.keeps
+macro.decl.transcription.fragment/2 Rust.Macro.sameWord, Rust.Macro.Fragment.keeps; issue rust-fragments-that-are-passed-on
   The second macro can't use literal tokens to match the fragments in the
 macro.decl.transcription.fragment/3 Rust.Macro.Fragment.take
   The `ident`, `lifetime`, and `tt` fragment types are an exception, and
@@ -4842,7 +4844,7 @@ macro.decl.meta.specifier/14 Rust.Macro.Fragment.take
   * `tt`: a TokenTree (a single token or tokens in matching delimiters
 macro.decl.meta.specifier/15 Rust.Macro.Fragment.production
   * `ty`: a Type
-macro.decl.meta.specifier/16 Rust.Macro.Fragment.take
+macro.decl.meta.specifier/16 Rust.Macro.Fragment.take, Rust.Macro.step; issue rust-visibilities-with-nothing-in-them
   * `vis`: a possibly empty Visibility qualifier
 macro.decl.meta.transcription/1 Rust.Macro.transcribe
   In the transcriber, metavariables are referred to simply by `$`name,
@@ -4890,7 +4892,7 @@ macro.decl.repetition.fragment/3 reader
   For instance, the `$( $i:ident ),*` example above matches `$i` to all of
 macro.decl.repetition.fragment/4 head
   During transcription, additional restrictions apply to repetitions so
-macro.decl.repetition.fragment/5 issue rust-repetitions-in-macros
+macro.decl.repetition.fragment/5 Rust.Macro.transcribe; issue rust-repetitions-in-macros
   1) A metavariable must appear in exactly the same number, kind, and
 macro.decl.repetition.fragment/6 reader
   So for the matcher `$( $i:ident ),*`, the transcribers `=> { $i }`, `=> {
@@ -4974,7 +4976,7 @@ macro.decl.scope.macro_use.intro/2 reader
   #[macro_use] mod inner { macro_rules! m { () => {}; } } m!();
 macro.decl.scope.macro_use.intro/3 reader
   #[macro_use] extern crate log;
-macro.decl.scope.macro_use.syntax/1 Rust.Names.wrongBuiltin
+macro.decl.scope.macro_use.syntax/1 Rust.Names.wrongBuiltin, Rust.Names.wrongAttributes; issue rust-inputs-of-attributes
   When used on modules, the `macro_use` attribute uses the MetaWord syntax.
 macro.decl.scope.macro_use.syntax/2 Rust.Names.builtins, Rust.Names.Form.holds
   When used on `extern crate`, it uses the MetaWord and MetaListIdents
@@ -5128,7 +5130,7 @@ macro.decl.hygiene.vis/7 reader
   Crates written for earlier versions of Rust that use helper macros need
 macro.decl.follow-set.intro/1 reader
   The parser used by the macro system is reasonably powerful, but it is
-macro.decl.follow-set.token-restriction/1 Rust.Macro.mayFollow, Rust.Macro.wrongInAll
+macro.decl.follow-set.token-restriction/1 Rust.Macro.mayFollow, Rust.Macro.wrongPair?, Rust.Macro.wrongInAll
   In particular, in addition to the rule about ambiguous expansions, a
 macro.decl.follow-set.token-restriction/2 reader
   As an example, a macro matcher like `$i:expr [ , ]` could in theory be
@@ -5140,15 +5142,15 @@ macro.decl.follow-set.token-restriction/5 reader
   Matchers like `$i:expr,` or `$i:expr;` would be legal, however, because
 macro.decl.follow-set.token-restriction/6 head
   The specific rules are:
-macro.decl.follow-set.token-expr-stmt/1 Rust.Macro.mayFollow
+macro.decl.follow-set.token-expr-stmt/1 Rust.Macro.mayFollow, Rust.Macro.Fragment.followRule
   * `expr` and `stmt` may only be followed by one of: `=>`, `,`, or `;`.
-macro.decl.follow-set.token-pat_param/1 Rust.Macro.mayFollow
+macro.decl.follow-set.token-pat_param/1 Rust.Macro.mayFollow, Rust.Macro.Fragment.followRule
   * `pat_param` may only be followed by one of: `=>`, `,`, `=`, `|`, `if`,
-macro.decl.follow-set.token-pat/1 Rust.Macro.mayFollow
+macro.decl.follow-set.token-pat/1 Rust.Macro.mayFollow, Rust.Macro.Fragment.followRule
   * `pat` may only be followed by one of: `=>`, `,`, `=`, `if`, or `in`.
-macro.decl.follow-set.token-path-ty/1 Rust.Macro.mayFollow
+macro.decl.follow-set.token-path-ty/1 Rust.Macro.mayFollow, Rust.Macro.Fragment.followRule
   * `path` and `ty` may only be followed by one of: `=>`, `,`, `=`, `|`,
-macro.decl.follow-set.token-vis/1 Rust.Macro.mayFollow
+macro.decl.follow-set.token-vis/1 Rust.Macro.mayFollow, Rust.Macro.Fragment.followRule
   * `vis` may only be followed by one of: `,`, an identifier other than a
 macro.decl.follow-set.token-other/1 Rust.Macro.mayFollow
   * All other fragment specifiers have no restrictions.
@@ -5160,7 +5162,7 @@ macro.decl.follow-set.repetition/2 head
   This means:
 macro.decl.follow-set.repetition/3 Rust.Macro.wrongIn
   * If the repetition includes a separator, that separator must be able to
-macro.decl.follow-set.repetition/4 issue rust-repetitions-in-macros
+macro.decl.follow-set.repetition/4 Rust.Macro.wrongIn; issue rust-repetitions-in-macros
   * If the repetition can repeat multiple times (`*` or `+`), then the
 macro.decl.follow-set.repetition/5 Rust.Macro.wrongInAll, Rust.Macro.first, Rust.Macro.last
   * The contents of the repetition must be able to follow whatever comes
@@ -5206,6 +5208,8 @@ macro.invocation.item-statement/1 Rust.Grammar.Reference.Name.MacroInvocationSem
   When used as an item or a statement, the MacroInvocationSemi form is used
 macro.invocation.item-statement/2 Rust.Grammar.Reference.Name.Item
   Visibility qualifiers are never allowed before a macro invocation or
+macro.invocation.item-statement/3 reader
+  // Used as an expression. let x = vec![1,2,3]; // Used as a statement.
 macro.invocation.name-resolution/1 Rust.Names.seek
   Macros invocations can be resolved via two kinds of scopes:
 macro.invocation.name-resolution/2 head
@@ -7516,9 +7520,9 @@ type.trait-object.bounds/9 reader
   * `dyn 'static + Trait`.
 type.trait-object.bounds/10 reader
   * `dyn (Trait)`
-type.trait-object.syntax-edition2021/1 Rust.Syntax.ruleOf
+type.trait-object.syntax-edition2021/1 Rust.Written.typeIn, Rust.Written.pathType
   Edition 2021: Before the 2021 edition, the `dyn` keyword may be omitted.
-type.trait-object.syntax-edition2021/2 Rust.Syntax.ruleOf
+type.trait-object.syntax-edition2021/2 Rust.Written.typeIn, Rust.Written.pathType
   In the 2021 edition and beyond, the `dyn` keyword is required
 type.trait-object.unsized/9 reader
   An example of a trait object:

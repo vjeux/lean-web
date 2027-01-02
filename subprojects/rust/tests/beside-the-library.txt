@@ -1,0 +1,15 @@
+# <name> | <edition> | <what rustc says> | <the rule that it breaks> | <the program>, for what the small library of `tests/library` lacks: these run beside the whole one.
+try-2015 | 2015 | ok | ok | fn f() -> Result<i32, std::num::ParseIntError> { Ok(try!("1".parse())) }
+try-2015-nested | 2015 | ok | ok | fn f() -> Result<i32, std::num::ParseIntError> { Ok(try!(try!("2".parse::<i32>()).to_string().parse::<i32>())) }
+try-2015-path | 2015 | ok | ok | fn f() -> Result<i32, std::num::ParseIntError> { let x = try!("2".parse::<i32>()); Ok(x) }
+matches | 2021 | ok | ok | fn f() { let _b = matches!(b'3', b'0' ..= b'9'); }
+matches-if | 2024 | ok | ok | fn f(x: Option<u8>) -> bool { !matches!(x, Some(1) if true) }
+thread-local | 2021 | ok | ok | thread_local!(static FOO: u32 = 1);
+thread-local-const | 2021 | ok | ok | thread_local! { static FOO: u32 = const { 1 }; }
+sb-str | 2021 | ok | ok | #[derive(Copy, Clone)] struct X; fn f() { let x = X; () = { "" |x| x }; } impl std::ops::BitOr<X> for &'static str { type Output = (); fn bitor(self, _: X) {} } impl std::ops::BitOr<X> for () { type Output = (); fn bitor(self, _: X) {} }
+sb-unit-paren | 2021 | ok | ok | macro_rules! unit { () => { { () } }; } #[derive(Copy, Clone)] struct X; fn f() { let x = X; () = { unit!() |x| x }; } impl std::ops::BitOr<X> for () { type Output = (); fn bitor(self, _: X) {} }
+sb-arm-or | 2021 | ok | ok | #[derive(Copy, Clone)] struct X; fn f(x: X) { () = match x { X if false => "" | X, X => {} }; } impl std::ops::BitOr<X> for &'static str { type Output = (); fn bitor(self, _: X) {} }
+env-not | 2021 | ok | ok | fn f() { let x: Option<&str> = option_env!("NO_SUCH_X"); }
+pa-2 | 2018 | ok | ok | fn f() { std::panic::catch_unwind(|| { panic!("{foo}"); }); }
+pa-3 | 2018 | ok | ok | fn f() { let msg = std::panic::catch_unwind(|| { panic!("{foo}"); }).unwrap_err(); }
+fa-1 | 2021 | ok | ok | fn f() { let w = 3; let x = 7.0; let p = 4; assert_eq!(&format!("{x:w$.p$}"), ""); let a = "{x}"; }

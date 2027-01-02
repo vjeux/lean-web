@@ -58,7 +58,7 @@ def argumentsIn (env : Env) (grammar : Ready.Grammar) (words : List Word) (place
 /-- The first argument, and the words behind its comma. -/
 def firstArgument (env : Env) (grammar : Ready.Grammar) (words : List Word) (place : Nat) : L (Node × List Word) := do
   match (Macro.Fragment.expr.take grammar words.toArray 0 { known := Array.replicate (words.length + 1) [] }).1 with
-  | some (own, length) => return (← readAs { env with outer := some place } grammar .Expression own, words.drop (length + 1))
+  | some (own, behind) => return (← readAs { env with outer := some place } grammar .Expression own, words.drop (behind / 64 + 1))
   | none => wrong "expr.syntax" place
 
 /-- Words until each comma that stands in no brackets. -/
@@ -140,7 +140,10 @@ def formatIn (env : Env) (grammar : Ready.Grammar) (words : List Word) (isLine :
   if mark.isNone && !build.captured.isEmpty then wrong "std::fmt" place
   let captured ← build.captured.toList.mapM fun name => do
     let name : Ident := { name, mark := mark.getD 0, offset := place }
-    let words := [grammar.classes.word { is := .IDENTIFIER_OR_KEYWORD, body := name.name, offset := place } (mark.getD 0)]
+    /- A variable with that name can be `r#type`, whose name is `type`. -/
+    let isKeyword := grammar.classes.keywords.contains name.name && name.name != "self"
+    let token : Token := if isKeyword then { is := .RAW_IDENTIFIER, body := "r#" ++ name.name, offset := place } else { is := .IDENTIFIER_OR_KEYWORD, body := name.name, offset := place }
+    let words := [grammar.classes.word token (mark.getD 0)]
     go.expr env (← readAs { env with outer := some place } grammar .Expression words)
   let expr (is : ExprIs) : Expr := .mk place is
   if build.entries.isEmpty then
@@ -190,7 +193,7 @@ def assertion (env : Env) (id : MacroId) (words : List Word) (edition : Edition)
   let words ← (wordsFor id env.expansion text [("condition", [.fragment .Expression condition']), ("text", [literal]), ("all", message)] : M (List Word))
   go.expr env (← readAs env (← (grammarOf .e2024 true : M Ready.Grammar)) .Expression words)
 
-/-- An invocation in the place of an expression. -/
+/-- An invocation in the place of an expression: macros may be invoked in "Expressions and statements" (macro.invocation.expr). -/
 def macroIn (env : Env) (spot : Spot) (tree : Node) : L Expr := do
   let place := env.at tree
   let (path, words) := invocationOf tree
@@ -200,6 +203,8 @@ def macroIn (env : Env) (spot : Spot) (tree : Node) : L Expr := do
     let all := if 1 < all.length && (all.getLast?).any (·.hasText ";") then all.dropLast else all
     go.expr { inside with spot } (← readAs inside grammar .Expression all)
   | .builtin name id inside =>
+    /- "The maximum depth for recursive compile-time operations like macro expansion" (attributes.limits.recursion_limit.intro): what stands in its arguments is one deeper. -/
+    let env := { env with depth := inside.depth }
     let world ← getThe World
     let crate ← crateAt env
     let grammar ← (grammarOfModule env.module : M Ready.Grammar)
@@ -221,6 +226,7 @@ def macroIn (env : Env) (spot : Spot) (tree : Node) : L Expr := do
     | "module_path" => return stringLiteral (modulePath world env.module) place
     /- "Evaluates boolean combinations of configuration flags at compile-time." (core::cfg) -/
     | "cfg" =>
+      let words := words.flatMap (metaWords true)
       match read grammar .ConfigurationPredicate (match words.getLast? with
         | some last => if last.hasText "," then words.dropLast.toArray else words.toArray
         | none => #[]) with
@@ -242,7 +248,11 @@ def macroIn (env : Env) (spot : Spot) (tree : Node) : L Expr := do
       let [path] ← argumentsIn env grammar words place | wrong "core::include" place
       let path := besideFile file (← stringArgument go env (some path) place)
       let (words, _) ← (wordsOfFile crate path "core::include" place false : M (Array Word × Nat))
-      go.expr { inside with spot } (← readAs inside (← (grammarOf crate.edition crate.isLibrary : M Ready.Grammar)) .Expression words.toList)
+      let grammar ← (grammarOf crate.edition crate.isLibrary : M Ready.Grammar)
+      /- What stands behind the expression only a lint refuses. -/
+      match (Macro.Fragment.expr.take grammar words 0 { known := Array.replicate (words.size + 1) [] }).1 with
+      | some (own, _) => go.expr { inside with spot } (← readAs inside grammar .Expression own)
+      | none => wrong "expr.syntax" place
     /- "The `include_str!` and `include_bytes!` macros do not apply these transformations." (input.tokenization) -/
     | "include_str" =>
       match (world.files[besideFile file (← stringArgument go env (← argumentsIn env grammar words place).head? place)]?).bind String.fromUTF8? with

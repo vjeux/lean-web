@@ -318,7 +318,7 @@ def onlyPath? (tree : Node) : Option Node :=
   | false, [bound] => if isA .TraitBound bound && !hasSign "?" bound && (part? .ForLifetimes bound).isNone && (part? .BoundConstness bound).isNone then part? .TypePath bound else none
   | _, _ => none
 
-/-- A type that a tree says. -/
+/-- A type that a tree says. Macros may be invoked in "Types" (macro.invocation.type). -/
 def typeIn (env : Env) (tree : Node) : L Ty := do
   match tree with
   | .leaf (.fragment _ inside) => go.type env inside
@@ -343,6 +343,8 @@ def typeIn (env : Env) (tree : Node) : L Ty := do
   | .node .TraitObjectType _ | .node .TraitObjectTypeOneBound _ =>
     /- Without `dyn` a single path is read as a bound, and can be a type. -/
     if let some path := onlyPath? tree then return ← pathType go env path
+    /- "In the 2021 edition and beyond, the `dyn` keyword is required semantically." (type.trait-object.syntax-edition2021) -/
+    if !hasSign "dyn" tree && ((← getThe World).editionOf (markOf tree) env.module).isFrom .e2021 then wrong "type.trait-object.syntax-edition2021" (env.at tree)
     let bounds ← match part? .Bounds tree with
       | some own => boundsOf go nested env (some own)
       | none => ((part? .TraitBound tree).toList).mapM (boundOf go nested env)

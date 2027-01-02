@@ -19,6 +19,8 @@
 | `n` writes nothing, and `let y = n!();` or `fn f() { n!() }` | refused: no expression |
 | `n` writes nothing, and `n!();` or `n!{}` | taken |
 | `n` gets `m!()` as its `$s:stmt`, and writes `$s;` | taken, and `m` writes statements |
+| `n` gets `m!()` as its `$e:expr`, and writes `$e;` | taken, and `m` writes statements, whose variables are there behind it |
+| the same, and `n` writes `$e` without the semicolon, or `$e + 1;` | refused: `let` begins no expression |
 
 **What the transcription does.** The same, and what only a lint refuses is taken (`gather`, `advance` and `readAs` in `Rust/Written/Blocks.lean` and `Rust/Written/Macros.lean`).
 

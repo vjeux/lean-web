@@ -10,7 +10,8 @@ namespace Rust.Macro
 
 open Syntax
 
-/-- The same bindings for each repetition: of each name that is repeated, its next one. Nothing comes if they "are bound to" different numbers of fragments. -/
+/-- The same bindings for each repetition: of each name that is repeated, its next one. "If multiple metavariables appear in the same repetition, they must be bound to the same number of fragments"
+(macro.decl.repetition.fragment), and nothing comes if they aren't. -/
 def rounds : (names : List (String × List Bound)) → (most : Nat) → Option (List Bindings)
   | [], _ => some []
   | _, 0 => some []
@@ -59,9 +60,13 @@ variable (mark : Nat → Nat)
 
 mutual
 /-- The words of a transcriber. Each of its own words gets the mark of this expansion, by which local variables and labels are "looked up at the macro definition site" (macro.decl.hygiene.intro);
-what a metavariable is replaced with keeps its own. Nothing comes where the repetitions don't fit, with the place. -/
+what a metavariable is replaced with keeps its own. "In the transcriber, metavariables are referred to simply by `$`name, since the fragment kind is specified in the matcher. Metavariables are replaced with the
+syntax element that matched them. Metavariables can be transcribed more than once or not at all." (macro.decl.meta.transcription) Nothing comes where the repetitions don't fit, with the place: "a metavariable
+must appear in exactly the same number, kind, and nesting order of repetitions in the transcriber as it did in the matcher" (macro.decl.repetition.fragment), as far as `rustc` minds that
+(`docs/spec-issues/rust-repetitions-in-macros.md`), and "this requirement applies to every layer of nested repetitions" (macro.decl.repetition.fragment). -/
 def transcribe (bindings : Bindings) (index : Nat) : Transcriber → Except Nat (List Word)
   | .word own => .ok [own.withMark (mark own.mark)]
+  | .dollar own => .error ((own.token?.map (·.offset)).getD 0)
   | .use name _ =>
     match bindings.lookup name.name with
     | some (.one words) => .ok words
@@ -102,14 +107,14 @@ def transcribeAll (bindings : Bindings) (index : Nat) : List Transcriber → Exc
 end
 end
 
-/-- A macro by example: its rules, and the edition and the crate of its definition. -/
+/-- A macro by example. "Each macro by example has a name, and one or more rules." (macro.decl.intro) The edition and the crate are those of its definition. -/
 structure Definition where
   name : String
   rules : List Rule
   edition : Edition
   crate : Nat := 0
 
-/-- Expand an invocation: "the macro expander looks up macro invocations by name, and tries each macro rule in turn. It transcribes the first successful match; if this results in an error, then
+/-- Expand an invocation: "When a macro is invoked, the macro expander looks up macro invocations by name, and tries each macro rule in turn. It transcribes the first successful match; if this results in an error, then
 future matches are not tried." (macro.decl.transcription.intro) -/
 def Definition.expand (grammar : Ready.Grammar) (own : Definition) (words : List Word) (mark : Nat → Nat) (wrong? : Node → Option (String × Nat) := fun _ => none) :
     Except (String × Nat) (List Word) :=
@@ -117,7 +122,7 @@ def Definition.expand (grammar : Ready.Grammar) (own : Definition) (words : List
   let rec go : List Rule → Memo → Except (String × Nat) (List Word)
     | [], _ => .error ("macro.decl.transcription.intro", 0)
     | rule :: rules, memo =>
-      match matchWords grammar words wrong? rule.matcher memo with
+      match matchWords grammar wrong? words rule.matcher memo with
       | (.ok bindings, _) =>
         match transcribeAll mark bindings 0 rule.transcriber with
         | .ok out => .ok out
@@ -130,10 +135,10 @@ def Definition.expand (grammar : Ready.Grammar) (own : Definition) (words : List
 def wrongRule? (rules : List Rule) : Option (String × Nat) := rules.findSome? Rule.wrong?
 
 /-- The definition that a tree with a `MacroRulesDef` has, or the rule that one of its rules breaks. -/
-def define (edition : Edition) (crate : Nat) (tree : Node) : Checked Definition :=
+def define (edition : Edition) (isLibrary : Bool) (crate : Nat) (tree : Node) : Checked Definition :=
   match ident? tree, part? .MacroRulesDef tree with
   | some name, some body =>
-    let rules := rulesOf edition body
+    let rules := rulesOf edition isLibrary body
     /- A tree of tokens that are no rules. -/
     if rules.isEmpty then .refuse "macro.decl.syntax" ⟨0, offsetOf body⟩
     else match wrongRule? rules with

@@ -2,46 +2,46 @@
 expr-trailing-semi | 2024 | lint | ok | macro_rules! m { () => { 1; } } fn f() -> i32 { let x = m!(); x }
 expr-trailing-semi-arg | 2024 | lint | ok | macro_rules! m { () => { 1; } } fn f() { g(m!()) } fn g(_: i32) {}
 expr-trailing-semi-tail | 2024 | lint | ok | macro_rules! m { () => { 1; } } fn f() -> i32 { m!() }
-expr-two | 2024 | error | expr.syntax | macro_rules! m { () => { 1 2 } } fn f() -> i32 { let x = m!(); x }
-expr-empty | 2024 | error | expr.syntax | macro_rules! m { () => { } } fn f() { let x = m!(); }
-tail-empty | 2024 | error | expr.syntax | macro_rules! m { () => { } } fn f() { m!() }
+expr-two | 2024 | error | ?expr.syntax | macro_rules! m { () => { 1 2 } } fn f() -> i32 { let x = m!(); x }
+expr-empty | 2024 | error | ?expr.syntax | macro_rules! m { () => { } } fn f() { let x = m!(); }
+tail-empty | 2024 | error | ?expr.syntax | macro_rules! m { () => { } } fn f() { m!() }
 tail-brace | 2024 | ok | ok | macro_rules! m { () => { 1 } } fn f() -> i32 { m!{} }
 tail-brace-stmts | 2024 | ok | ok | macro_rules! m { () => { let x = 1; x } } fn f() -> i32 { m!{} }
-tail-paren-stmts | 2024 | error | expr.syntax | macro_rules! m { () => { let x = 1; x } } fn f() -> i32 { m!() }
+tail-paren-stmts | 2024 | error | ?expr.syntax | macro_rules! m { () => { let x = 1; x } } fn f() -> i32 { m!() }
 tail-semi | 2024 | E0308 | expr.block.value-no-trailing-expr | macro_rules! m { () => { 1 } } fn f() -> i32 { m!(); }
 stmt-semi-value | 2024 | ok | ok | macro_rules! m { () => { 1 } } fn f() { m!(); }
 stmt-brace-value | 2024 | E0308 | statement.expr.constraint-block | macro_rules! m { () => { 1 } } fn f() { m!{} 2; }
 stmt-brace-unit | 2024 | ok | ok | macro_rules! m { () => { () } } fn f() { m!{} 2; }
 stmt-brace-dot | 2024 | ok | ok | macro_rules! m { () => { 1i32 } } fn f() -> i32 { m!{}.abs() }
 stmt-binds-outer | 2024 | ok | ok | macro_rules! m { ($x:ident) => { let $x = 1; } } fn f() -> i32 { m!(a); a }
-stmt-binds-own | 2024 | E0425 | names.scopes.intro | macro_rules! m { () => { let a = 1; } } fn f() -> i32 { m!(); a }
+stmt-binds-own | 2024 | E0425 | ?names.scopes.intro | macro_rules! m { () => { let a = 1; } } fn f() -> i32 { m!(); a }
 stmt-defines-fn | 2024 | ok | ok | macro_rules! m { () => { fn g() -> i32 { 1 } } } fn f() -> i32 { m!(); g() }
 stmt-defines-fn-later | 2024 | ok | ok | macro_rules! m { () => { fn g() -> i32 { 1 } } } fn f() -> i32 { let x = g(); m!(); x }
 stmt-macro-by-use | 2024 | ok | ok | mod a { macro_rules! m { () => { 1 } } pub(crate) use m; } fn f() -> i32 { let x = m!(); use a::m; x }
-stmt-macro-rules-later | 2024 | error | names.resolution.expansion.unresolved-invocations | fn f() -> i32 { let x = m!(); macro_rules! m { () => { 1 } } x }
-pat-trailing | 2024 | error | patterns.syntax | macro_rules! m { () => { Some(1), } } fn f(x: Option<i32>) { if let m!() = x {} }
+stmt-macro-rules-later | 2024 | error | ?names.resolution.expansion.unresolved-invocations | fn f() -> i32 { let x = m!(); macro_rules! m { () => { 1 } } x }
+pat-trailing | 2024 | error | ?patterns.syntax | macro_rules! m { () => { Some(1), } } fn f(x: Option<i32>) { if let m!() = x {} }
 pat-or | 2024 | ok | ok | macro_rules! m { () => { 1 | 2 } } fn f(x: i32) { if let m!() = x {} }
 pat-let-or | 2024 | ok | ok | macro_rules! m { () => { 1 | _ } } fn f(x: i32) { let m!() = x; }
 type-macro | 2024 | ok | ok | macro_rules! m { () => { u8 } } fn f(x: m!()) -> m!() { x }
 type-macro-bounds | 2024 | ok | ok | macro_rules! m { () => { dyn Send + Sync } } fn f(x: &m!()) {}
 hyg-def-site | 2024 | ok | ok | fn f() -> i32 { let x = 1; macro_rules! m { () => { x } } let x = 2; m!() }
 hyg-def-site-ok | 2024 | ok | ok | fn f() -> i32 { let x = 1; macro_rules! m { () => { x } } let x = "a"; m!() }
-hyg-no-capture | 2024 | E0425 | names.scopes.intro | macro_rules! m { () => { x } } fn f() -> i32 { let x = 1; m!() }
+hyg-no-capture | 2024 | E0425 | ?names.scopes.intro | macro_rules! m { () => { x } } fn f() -> i32 { let x = 1; m!() }
 hyg-arg | 2024 | ok | ok | macro_rules! m { ($e:expr) => { { let x = 2; $e } } } fn f() -> i32 { let x = 1; m!(x) }
 hyg-label | 2024 | ok | ok | macro_rules! m { ($e:expr) => { 'a: loop { $e; break; } } } fn f() { 'a: loop { m!(break 'a); } }
-hyg-label-own | 2024 | E0426 | names.scopes.loop-label.scope | macro_rules! m { () => { break 'a } } fn f() { 'a: loop { m!() } }
+hyg-label-own | 2024 | E0426 | ?names.scopes.loop-label.scope | macro_rules! m { () => { break 'a } } fn f() { 'a: loop { m!() } }
 hyg-nested | 2024 | ok | ok | macro_rules! m { ($x:ident) => { macro_rules! n { () => { $x } } } } fn f() -> i32 { let y = 1; m!(y); n!() }
 hyg-item | 2024 | ok | ok | macro_rules! m { () => { g() } } fn f() -> i32 { fn g() -> i32 { 1 } m!() }
 hyg-item-shadow | 2024 | ok | ok | fn g() -> &'static str { "a" } macro_rules! m { () => { g() } } fn f() -> i32 { fn g() -> i32 { 1 } m!() }
 hyg-const-pattern | 2024 | ok | ok | const A: i32 = 1; macro_rules! m { () => { A } } fn f(x: i32) -> bool { match x { m!() => true, _ => false } }
 hyg-field | 2024 | ok | ok | struct S { x: i32 } macro_rules! m { ($s:expr) => { $s.x } } fn f(s: S) -> i32 { m!(s) }
-hyg-struct-short | 2024 | E0425 | names.scopes.intro | struct S { x: i32 } macro_rules! m { () => { S { x } } } fn f() -> S { let x = 1; m!() }
+hyg-struct-short | 2024 | E0425 | ?names.scopes.intro | struct S { x: i32 } macro_rules! m { () => { S { x } } } fn f() -> S { let x = 1; m!() }
 hyg-generic | 2024 | ok | ok | macro_rules! m { ($($t:tt)*) => { fn g<T>(x: T) -> $($t)* { x } } } m!(T);
 hyg-lifetime | 2024 | ok | ok | macro_rules! m { ($($t:tt)*) => { fn g<'a>(x: &'a u8) -> $($t)* { x } } } m!(&'a u8);
-hyg-param | 2024 | E0425 | names.scopes.intro | macro_rules! m { ($e:expr) => { fn g(x: u8) -> u8 { $e } } } m!(x);
+hyg-param | 2024 | E0425 | ?names.scopes.intro | macro_rules! m { ($e:expr) => { fn g(x: u8) -> u8 { $e } } } m!(x);
 format-capture | 2024 | ok | ok | fn f() { let x = 1; let _ = format_args!("{x}"); }
-format-capture-macro | 2024 | error | std::fmt | macro_rules! m { () => { "{x}" } } fn f() { let x = 1; let _ = format_args!(m!()); }
-format-capture-concat | 2024 | error | std::fmt | fn f() { let x = 1; let _ = format_args!(concat!("{x}", "")); }
+format-capture-macro | 2024 | error | ?std::fmt | macro_rules! m { () => { "{x}" } } fn f() { let x = 1; let _ = format_args!(m!()); }
+format-capture-concat | 2024 | error | ?std::fmt | fn f() { let x = 1; let _ = format_args!(concat!("{x}", "")); }
 block-macro-between | 2024 | ok | ok | macro_rules! m { ($x:ident) => { $x } } fn f() -> i32 { let x = 1; { let x = 2; m!(x) } }
 prim-module-const | 2024 | ok | ok | mod f64 { pub const X: u8 = 1; } fn f() -> u8 { f64::X }
 prim-module-type | 2024 | ok | ok | mod f64 { } fn f(x: f64) -> f64 { x }
@@ -51,370 +51,370 @@ prim-module-cast | 2024 | ok | ok | mod f64 { } fn f(x: u8) -> f64 { x as f64 }
 prim-struct-type | 2024 | ok | ok | struct f64; fn f(x: f64) -> f64 { f64 }
 prim-struct-assoc | 2024 | E0599 | names.scopes.associated-items.scope | struct f64; fn f() -> f64 { f64::from_bits(1) }
 prim-module-missing | 2024 | E0223 | names.scopes.associated-items.scope | mod f64 { } fn f() -> u8 { f64::nothing::more }
-prim-module-vec | 2024 | E0573 | names.scopes.intro | mod m { } fn f(x: m) { }
+prim-module-vec | 2024 | E0573 | ?names.scopes.intro | mod m { } fn f(x: m) { }
 prim-module-assoc-const | 2024 | ok | ok | mod u8 { } fn f() -> bool { u8::MAX == 255 }
-prim-module-path-deep | 2024 | E0425 | names.scopes.intro | mod a { pub mod u8 { } } fn f() -> bool { a::u8::MAX == 255 }
-prim-module-global | 2015 | E0425 | names.scopes.intro | mod u8 { } fn f() -> bool { ::u8::MAX == 255 }
+prim-module-path-deep | 2024 | E0425 | ?names.scopes.intro | mod a { pub mod u8 { } } fn f() -> bool { a::u8::MAX == 255 }
+prim-module-global | 2015 | E0425 | ?names.scopes.intro | mod u8 { } fn f() -> bool { ::u8::MAX == 255 }
 prim-module-impl | 2024 | ok | ok | mod u8 { } trait T {} impl T for u8 {}
 prim-module-generic | 2024 | ok | ok | mod u8 { } struct S<u8>(u8); fn f(x: S<bool>) -> bool { x.0 }
 nest-brace-tail | 2024 | ok | ok | macro_rules! n { () => { let x = 1; x } } macro_rules! m { () => { n!() } } fn f() -> i32 { m!{} }
 nest-semi | 2024 | ok | ok | macro_rules! n { () => { let x = 1; x } } macro_rules! m { () => { n!() } } fn f() { m!(); }
 nest-semi-semi | 2024 | ok | ok | macro_rules! n { () => { let x = 1; } } macro_rules! m { () => { n!() } } fn f() { m!(); }
-nest-paren-tail | 2024 | error | expr.syntax | macro_rules! n { () => { let x = 1; x } } macro_rules! m { () => { n!() } } fn f() -> i32 { m!() }
+nest-paren-tail | 2024 | error | ?expr.syntax | macro_rules! n { () => { let x = 1; x } } macro_rules! m { () => { n!() } } fn f() -> i32 { m!() }
 nest-brace-mid | 2024 | E0308 | statement.expr.constraint-block | macro_rules! n { () => { let x = 1; x } } macro_rules! m { () => { n!() } } fn f() -> i32 { m!{} 2 }
 nest-brace-mid-unit | 2024 | ok | ok | macro_rules! n { () => { let x = (); x } } macro_rules! m { () => { n!() } } fn f() -> i32 { m!{} 2 }
 ctor-narrow-reexport | 2024 | ok | ok | mod a { pub struct S(pub(crate) u8); } pub use a::S; fn f() -> S { S(1) }
 ctor-narrow-reexport-mod | 2024 | ok | ok | mod a { pub struct S(pub(super) u8); } pub use a::S; mod b { fn f() -> super::S { super::S(1) } }
 ctor-narrow-only-value | 2024 | ok | ok | mod a { pub(crate) fn g() {} pub mod g {} } pub use a::g; fn f() { g() }
-ctor-narrow-both | 2024 | E0364 | vis.reexports.private-item | mod a { pub(crate) fn g() {} pub(crate) mod g {} } pub use a::g; fn f() { g() }
-ctor-narrow-private | 2024 | E0423 | names.scopes.intro | mod a { pub struct S(u8); impl S { } } pub use a::S; fn f() -> S { S(1) }
+ctor-narrow-both | 2024 | E0364 | ?vis.reexports.private-item | mod a { pub(crate) fn g() {} pub(crate) mod g {} } pub use a::g; fn f() { g() }
+ctor-narrow-private | 2024 | E0423 | ?names.scopes.intro | mod a { pub struct S(u8); impl S { } } pub use a::S; fn f() -> S { S(1) }
 stmt-fragment-macro | 2024 | ok | ok | macro_rules! n { () => { let x = 1; } } macro_rules! m { ($s:stmt) => { $s; } } fn f() { m!(n!()); }
 attr-block-stmt | 2024 | ok | ok | macro_rules! m { () => { #[allow(unused)] { 1 } } } fn f() { m!(); }
 attr-block-tail | 2024 | ok | ok | fn f() -> i32 { #[allow(unused)] { 1 } }
 local-shadow-let | 2024 | ok | ok | fn f() -> i32 { let x = "a"; let x = 1; x }
-local-let-before | 2024 | E0425 | names.scopes.intro | fn f() -> i32 { let y = x; let x = 1; y }
-local-block-end | 2024 | E0425 | names.scopes.intro | fn f() -> i32 { { let x = 1; } x }
-local-init-self | 2024 | E0425 | names.scopes.intro | fn f() -> i32 { let x = x; x }
+local-let-before | 2024 | E0425 | ?names.scopes.intro | fn f() -> i32 { let y = x; let x = 1; y }
+local-block-end | 2024 | E0425 | ?names.scopes.intro | fn f() -> i32 { { let x = 1; } x }
+local-init-self | 2024 | E0425 | ?names.scopes.intro | fn f() -> i32 { let x = x; x }
 local-param-body | 2024 | ok | ok | fn f(x: i32) -> i32 { x }
 local-param-closure | 2024 | ok | ok | fn f() -> i32 { let g = |x: i32| x; g(1) }
-local-param-closure-end | 2024 | E0425 | names.scopes.intro | fn f() -> i32 { let g = |x: i32| x; x }
+local-param-closure-end | 2024 | E0425 | ?names.scopes.intro | fn f() -> i32 { let g = |x: i32| x; x }
 local-for-body | 2024 | ok | ok | fn f() { for i in 0..3 { let _ = i; } }
-local-for-end | 2024 | E0425 | names.scopes.intro | fn f() -> i32 { for i in 0..3 { } i }
+local-for-end | 2024 | E0425 | ?names.scopes.intro | fn f() -> i32 { for i in 0..3 { } i }
 local-if-let | 2024 | ok | ok | fn f(o: Option<i32>) -> i32 { if let Some(x) = o { x } else { 0 } }
-local-if-let-else | 2024 | E0425 | names.scopes.intro | fn f(o: Option<i32>) -> i32 { if let Some(x) = o { 1 } else { x } }
+local-if-let-else | 2024 | E0425 | ?names.scopes.intro | fn f(o: Option<i32>) -> i32 { if let Some(x) = o { 1 } else { x } }
 local-let-chain | 2024 | ok | ok | fn f(o: Option<Option<i32>>) -> i32 { if let Some(x) = o && let Some(y) = x { y } else { 0 } }
-local-let-chain-2021 | 2021 | error | expr.if.edition2024 | fn f(o: Option<Option<i32>>) -> i32 { if let Some(x) = o && let Some(y) = x { y } else { 0 } }
+local-let-chain-2021 | 2021 | error | ?expr.if.edition2024 | fn f(o: Option<Option<i32>>) -> i32 { if let Some(x) = o && let Some(y) = x { y } else { 0 } }
 local-while-let | 2024 | ok | ok | fn f(mut o: Option<i32>) { while let Some(x) = o { o = None; let _ = x; } }
 local-match-arm | 2024 | ok | ok | fn f(o: Option<i32>) -> i32 { match o { Some(x) => x, None => 0 } }
-local-match-arm-other | 2024 | E0425 | names.scopes.intro | fn f(o: Option<i32>) -> i32 { match o { Some(x) => 1, None => x } }
+local-match-arm-other | 2024 | E0425 | ?names.scopes.intro | fn f(o: Option<i32>) -> i32 { match o { Some(x) => 1, None => x } }
 local-match-guard | 2024 | ok | ok | fn f(o: Option<i32>) -> i32 { match o { Some(x) if x > 1 => x, _ => 0 } }
 local-guard-let | 2024 | ok | ok | fn f(o: Option<Option<i32>>) -> i32 { match o { Some(x) if let Some(y) = x => y, _ => 0 } }
 local-let-else | 2024 | ok | ok | fn f(o: Option<i32>) -> i32 { let Some(x) = o else { return 0; }; x }
-local-let-else-in | 2024 | E0425 | names.scopes.intro | fn f(o: Option<i32>) -> i32 { let Some(x) = o else { return x; }; x }
+local-let-else-in | 2024 | E0425 | ?names.scopes.intro | fn f(o: Option<i32>) -> i32 { let Some(x) = o else { return x; }; x }
 item-in-body | 2024 | ok | ok | fn f() -> i32 { fn g() -> i32 { 1 } g() }
 item-in-body-later | 2024 | ok | ok | fn f() -> i32 { let x = g(); fn g() -> i32 { 1 } x }
-item-in-body-outside | 2024 | E0425 | names.scopes.intro | fn f() { fn g() {} } fn h() { g() }
-item-in-block-outside | 2024 | E0425 | names.scopes.intro | fn f() { { fn g() {} } g() }
-item-captures-local | 2024 | E0434 | names.scopes.pattern-bindings.items | fn f() { let x = 1; fn g() -> i32 { x } }
-item-captures-generic | 2024 | E0401 | names.scopes.generic-parameters.inner-items | fn f<T>() { fn g(x: T) {} }
-item-captures-const | 2024 | E0401 | names.scopes.generic-parameters.inner-items | fn f<const N: usize>() { fn g() -> usize { N } }
-item-struct-generic | 2024 | E0401 | names.scopes.generic-parameters.inner-items | fn f<T>() { struct S(T); }
-item-const-generic | 2024 | E0401 | names.scopes.generic-parameters.inner-items | fn f<T>() { const C: Option<T> = None; }
-item-const-local | 2024 | E0435 | names.scopes.pattern-bindings.items | fn f() { let x = 1; const C: i32 = x; }
-item-static-local | 2024 | E0435 | names.scopes.pattern-bindings.items | fn f() { let x = 1; static C: i32 = x; }
+item-in-body-outside | 2024 | E0425 | ?names.scopes.intro | fn f() { fn g() {} } fn h() { g() }
+item-in-block-outside | 2024 | E0425 | ?names.scopes.intro | fn f() { { fn g() {} } g() }
+item-captures-local | 2024 | E0434 | ?names.scopes.pattern-bindings.items | fn f() { let x = 1; fn g() -> i32 { x } }
+item-captures-generic | 2024 | E0401 | ?names.scopes.generic-parameters.inner-items | fn f<T>() { fn g(x: T) {} }
+item-captures-const | 2024 | E0401 | ?names.scopes.generic-parameters.inner-items | fn f<const N: usize>() { fn g() -> usize { N } }
+item-struct-generic | 2024 | E0401 | ?names.scopes.generic-parameters.inner-items | fn f<T>() { struct S(T); }
+item-const-generic | 2024 | E0401 | ?names.scopes.generic-parameters.inner-items | fn f<T>() { const C: Option<T> = None; }
+item-const-local | 2024 | E0435 | ?names.scopes.pattern-bindings.items | fn f() { let x = 1; const C: i32 = x; }
+item-static-local | 2024 | E0435 | ?names.scopes.pattern-bindings.items | fn f() { let x = 1; static C: i32 = x; }
 item-shadows-local | 2024 | ok | ok | fn f() -> i32 { let x = 1; { const x: i32 = 2; x } }
 item-local-after | 2024 | ok | ok | fn f() -> &'static str { const g: i32 = 2; { let h = "a"; h } }
 item-generic-shadow | 2024 | ok | ok | fn f<T>(x: T) { fn g<T>(x: T) {} }
 item-type-in-block | 2024 | ok | ok | fn f() { struct S; let x: S = S; }
 item-type-shadows-param | 2024 | ok | ok | fn f<T>() { struct T; let x: T = T; }
 item-use-in-block | 2024 | ok | ok | mod m { pub fn g() {} } fn f() { use m::g; g() }
-item-use-in-block-outside | 2024 | E0425 | names.scopes.intro | mod m { pub fn g() {} } fn f() { use m::g; } fn h() { g() }
+item-use-in-block-outside | 2024 | E0425 | ?names.scopes.intro | mod m { pub fn g() {} } fn f() { use m::g; } fn h() { g() }
 item-impl-in-block | 2024 | ok | ok | struct S; fn f() { impl S { fn g(&self) {} } } fn h(s: S) { s.g() }
 item-same-in-two-blocks | 2024 | ok | ok | fn f() { { struct S; } { struct S; } }
-item-twice-in-block | 2024 | E0428 | names.scopes.items.duplicate | fn f() { struct S; struct S; }
+item-twice-in-block | 2024 | E0428 | ?names.scopes.items.duplicate | fn f() { struct S; struct S; }
 item-enum-use-block | 2024 | ok | ok | enum E { A, B } fn f(e: E) -> i32 { use E::*; match e { A => 1, B => 2 } }
-self-value-fn | 2024 | E0424 | names.scopes.intro | fn f() { self; }
+self-value-fn | 2024 | E0424 | ?names.scopes.intro | fn f() { self; }
 self-value-method | 2024 | ok | ok | struct S; impl S { fn f(&self) -> &S { self } }
-self-value-assoc | 2024 | E0424 | names.scopes.intro | struct S; impl S { fn f() { self; } }
+self-value-assoc | 2024 | E0424 | ?names.scopes.intro | struct S; impl S { fn f() { self; } }
 self-value-closure | 2024 | ok | ok | struct S; impl S { fn f(&self) { let g = || self; } }
-self-type-fn | 2024 | E0411 | names.scopes.intro | fn f() -> Self { }
+self-type-fn | 2024 | E0411 | ?names.scopes.intro | fn f() -> Self { }
 self-type-impl | 2024 | ok | ok | struct S; impl S { fn f() -> Self { S } }
 self-type-struct | 2024 | ok | ok | struct S { x: Option<&'static Self> }
 self-ctor | 2024 | ok | ok | struct S(u8); impl S { fn f() -> Self { Self(1) } }
 self-ctor-unit | 2024 | ok | ok | struct S; impl S { fn f() -> Self { Self } }
-self-ctor-trait | 2024 | E0423 | names.scopes.intro | trait T { fn f() { Self; } }
+self-ctor-trait | 2024 | E0423 | ?names.scopes.intro | trait T { fn f() { Self; } }
 self-ctor-enum | 2024 | ok | ok | enum E { A } impl E { fn f() -> Self { Self::A } }
 self-struct-expr | 2024 | ok | ok | struct S { x: u8 } impl S { fn f() -> Self { Self { x: 1 } } }
-self-in-nested-fn | 2024 | E0401 | names.scopes.intro | struct S; impl S { fn f() { fn g() -> Self { S } } }
+self-in-nested-fn | 2024 | E0401 | ?names.scopes.intro | struct S; impl S { fn f() { fn g() -> Self { S } } }
 self-in-nested-closure | 2024 | ok | ok | struct S; impl S { fn f() { let g = || -> Self { S }; } }
 label-break | 2024 | ok | ok | fn f() { 'a: loop { loop { break 'a; } } }
-label-missing | 2024 | E0426 | names.scopes.loop-label.scope | fn f() { loop { break 'a; } }
+label-missing | 2024 | E0426 | ?names.scopes.loop-label.scope | fn f() { loop { break 'a; } }
 label-continue | 2024 | ok | ok | fn f() { 'a: for _ in 0..3 { loop { continue 'a; } } }
-label-closure | 2024 | E0767 | names.scopes.loop-label.scope | fn f() { 'a: loop { let g = || { break 'a; }; } }
-label-async | 2024 | E0767 | names.scopes.loop-label.scope | fn f() { 'a: loop { let g = async { break 'a; }; } }
-label-inner-fn | 2024 | E0767 | names.scopes.loop-label.scope | fn f() { 'a: loop { fn g() { break 'a; } } }
+label-closure | 2024 | E0767 | ?names.scopes.loop-label.scope | fn f() { 'a: loop { let g = || { break 'a; }; } }
+label-async | 2024 | E0767 | ?names.scopes.loop-label.scope | fn f() { 'a: loop { let g = async { break 'a; }; } }
+label-inner-fn | 2024 | E0767 | ?names.scopes.loop-label.scope | fn f() { 'a: loop { fn g() { break 'a; } } }
 label-while-cond | 2024 | ok | ok | fn f() { 'a: while break 'a {} }
-label-for-iter | 2024 | E0426 | names.scopes.loop-label.scope | fn f() { 'a: for _ in { break 'a; 0..1 } {} }
+label-for-iter | 2024 | E0426 | ?names.scopes.loop-label.scope | fn f() { 'a: for _ in { break 'a; 0..1 } {} }
 label-block | 2024 | ok | ok | fn f() -> i32 { 'a: { if true { break 'a 1; } 2 } }
-label-block-unlabeled-break | 2024 | E0695 | expr.loop.block-labels.break | fn f() { 'a: { break; } }
-label-block-in-loop-unlabeled | 2024 | E0695 | expr.loop.block-labels.break | fn f() { loop { 'a: { break; } } }
-label-block-continue | 2024 | E0696 | expr.loop.continue-label | fn f() { 'a: { continue 'a; } }
-label-block-continue-in-loop | 2024 | E0695 | expr.loop.block-labels.break | fn f() { loop { 'a: { continue; } } }
+label-block-unlabeled-break | 2024 | E0695 | ?expr.loop.block-labels.break | fn f() { 'a: { break; } }
+label-block-in-loop-unlabeled | 2024 | E0695 | ?expr.loop.block-labels.break | fn f() { loop { 'a: { break; } } }
+label-block-continue | 2024 | E0696 | ?expr.loop.continue-label | fn f() { 'a: { continue 'a; } }
+label-block-continue-in-loop | 2024 | E0695 | ?expr.loop.block-labels.break | fn f() { loop { 'a: { continue; } } }
 label-block-loop-inside | 2024 | ok | ok | fn f() { 'a: { loop { break; } } }
 label-shadow | 2024 | ok | ok | fn f() { 'a: loop { 'a: loop { break 'a; } } }
-label-underscore | 2024 | error | crate.syntax | fn f() { '_: loop { break; } }
-label-static | 2024 | error | crate.syntax | fn f() { 'static: loop { break 'static; } }
-break-outside | 2024 | E0268 | expr.loop.break.value | fn f() { break; }
-continue-outside | 2024 | E0268 | expr.loop.continue.in-loop-only | fn f() { continue; }
-break-in-closure | 2024 | E0267 | expr.loop.break.value | fn f() { loop { let g = || { break; }; } }
-break-in-async | 2024 | E0267 | expr.loop.break.value | fn f() { loop { let g = async { break; }; } }
+label-underscore | 2024 | error | ?crate.syntax | fn f() { '_: loop { break; } }
+label-static | 2024 | error | ?crate.syntax | fn f() { 'static: loop { break 'static; } }
+break-outside | 2024 | E0268 | ?expr.loop.break.value | fn f() { break; }
+continue-outside | 2024 | E0268 | ?expr.loop.continue.in-loop-only | fn f() { continue; }
+break-in-closure | 2024 | E0267 | ?expr.loop.break.value | fn f() { loop { let g = || { break; }; } }
+break-in-async | 2024 | E0267 | ?expr.loop.break.value | fn f() { loop { let g = async { break; }; } }
 break-value-loop | 2024 | ok | ok | fn f() -> i32 { loop { break 1; } }
-break-value-while | 2024 | E0571 | expr.loop.explicit-result | fn f() { while true { break 1; } }
-break-value-for | 2024 | E0571 | expr.loop.explicit-result | fn f() { for _ in 0..1 { break 1; } }
-break-value-while-unit | 2024 | E0571 | expr.loop.explicit-result | fn f() { while true { break (); } }
-break-while-cond | 2024 | E0590 | expr.loop.break.label | fn f() { while { break; } {} }
-continue-while-cond | 2024 | E0590 | expr.loop.break.label | fn f() { while { continue; true } {} }
-break-while-cond-in-loop | 2024 | E0590 | expr.loop.break.label | fn f() { loop { while { break; } {} } }
-break-in-const | 2024 | E0268 | expr.loop.break.value | fn f() { loop { const C: () = { break; }; } }
-break-in-array-len | 2024 | E0268 | expr.loop.break.value | fn f() { loop { let x = [0; { break; 1 }]; } }
-break-in-const-block | 2024 | E0268 | expr.loop.break.value | fn f() { loop { const { break; } } }
-return-outside | 2024 | E0572 | expr.return.behavior | const C: i32 = { return 1; };
-return-in-static | 2024 | E0572 | expr.return.behavior | static C: i32 = { return 1; };
-return-in-array-len | 2024 | E0572 | expr.return.behavior | fn f() -> usize { let x = [0u8; { return 1; }]; 2 }
-return-in-const-block | 2024 | E0572 | expr.return.behavior | fn f() { const { return; } }
+break-value-while | 2024 | E0571 | ?expr.loop.explicit-result | fn f() { while true { break 1; } }
+break-value-for | 2024 | E0571 | ?expr.loop.explicit-result | fn f() { for _ in 0..1 { break 1; } }
+break-value-while-unit | 2024 | E0571 | ?expr.loop.explicit-result | fn f() { while true { break (); } }
+break-while-cond | 2024 | E0590 | ?expr.loop.break.label | fn f() { while { break; } {} }
+continue-while-cond | 2024 | E0590 | ?expr.loop.break.label | fn f() { while { continue; true } {} }
+break-while-cond-in-loop | 2024 | E0590 | ?expr.loop.break.label | fn f() { loop { while { break; } {} } }
+break-in-const | 2024 | E0268 | ?expr.loop.break.value | fn f() { loop { const C: () = { break; }; } }
+break-in-array-len | 2024 | E0268 | ?expr.loop.break.value | fn f() { loop { let x = [0; { break; 1 }]; } }
+break-in-const-block | 2024 | E0268 | ?expr.loop.break.value | fn f() { loop { const { break; } } }
+return-outside | 2024 | E0572 | ?expr.return.behavior | const C: i32 = { return 1; };
+return-in-static | 2024 | E0572 | ?expr.return.behavior | static C: i32 = { return 1; };
+return-in-array-len | 2024 | E0572 | ?expr.return.behavior | fn f() -> usize { let x = [0u8; { return 1; }]; 2 }
+return-in-const-block | 2024 | E0572 | ?expr.return.behavior | fn f() { const { return; } }
 return-in-closure-const | 2024 | ok | ok | const C: fn() -> i32 = || { return 1; };
 return-in-async | 2024 | ok | ok | fn f() { let x = async { return 1; }; }
-try-in-const | 2024 | E0572 | expr.return.behavior | const C: Option<u8> = { Some(1)?; None };
-await-in-fn | 2024 | E0728 | expr.await.allowed-positions | async fn g() {} fn f() { g().await; }
+try-in-const | 2024 | E0572 | ?expr.return.behavior | const C: Option<u8> = { Some(1)?; None };
+await-in-fn | 2024 | E0728 | ?expr.await.allowed-positions | async fn g() {} fn f() { g().await; }
 await-in-async | 2024 | ok | ok | async fn g() {} async fn f() { g().await; }
 await-in-block | 2024 | ok | ok | async fn g() {} fn f() { let x = async { g().await; }; }
-await-in-closure | 2024 | E0728 | expr.await.allowed-positions | async fn g() {} async fn f() { let x = || { g().await; }; }
+await-in-closure | 2024 | E0728 | ?expr.await.allowed-positions | async fn g() {} async fn f() { let x = || { g().await; }; }
 await-in-async-closure | 2024 | ok | ok | async fn g() {} fn f() { let x = async || { g().await; }; }
-await-2015 | 2015 | E0610 | entities-and-resolution.fls_nm06mru40tyg | fn f() { let x = 1; x.await; }
-placeholder-value | 2024 | error | expr.placeholder.lhs-assignment-only | fn f() { let x = _; }
+await-2015 | 2015 | E0610 | ?entities-and-resolution.fls_nm06mru40tyg | fn f() { let x = 1; x.await; }
+placeholder-value | 2024 | error | ?expr.placeholder.lhs-assignment-only | fn f() { let x = _; }
 placeholder-assign | 2024 | ok | ok | fn f() { _ = 1; }
 placeholder-tuple | 2024 | ok | ok | fn f() { let a; (a, _) = (1, 2); let _ = a; }
 placeholder-nested | 2024 | ok | ok | fn f() { let a; [a, .., _] = [1, 2, 3]; let _ = a; }
-placeholder-arg | 2024 | error | expr.placeholder.lhs-assignment-only | fn f() { f2(_); } fn f2(_: i32) {}
-placeholder-compound | 2024 | error | expr.compound-assign.no-value | fn f() { _ += 1; }
+placeholder-arg | 2024 | error | ?expr.placeholder.lhs-assignment-only | fn f() { f2(_); } fn f2(_: i32) {}
+placeholder-compound | 2024 | error | ?expr.compound-assign.no-value | fn f() { _ += 1; }
 destructure-struct | 2024 | ok | ok | struct S { a: i32, b: i32 } fn f() { let (x, y); S { a: x, b: y } = S { a: 1, b: 2 }; let _ = (x, y); }
 destructure-struct-rest | 2024 | ok | ok | struct S { a: i32, b: i32 } fn f() { let x; S { a: x, .. } = S { a: 1, b: 2 }; let _ = x; }
-destructure-struct-base | 2024 | error | expr.place-value.assignee | struct S { a: i32, b: i32 } fn f() { let x; S { a: x, ..S { a: 1, b: 2 } } = S { a: 1, b: 2 }; let _ = x; }
+destructure-struct-base | 2024 | error | ?expr.place-value.assignee | struct S { a: i32, b: i32 } fn f() { let x; S { a: x, ..S { a: 1, b: 2 } } = S { a: 1, b: 2 }; let _ = x; }
 destructure-tuple-struct | 2024 | ok | ok | struct S(i32, i32); fn f() { let (x, y); S(x, y) = S(1, 2); let _ = (x, y); }
-destructure-call | 2024 | E0070 | expr.place-value.assignee | fn g(x: i32) -> i32 { x } fn f() { let x; g(x) = 1; }
-destructure-literal | 2024 | E0070 | expr.place-value.assignee | fn f() { let x; (x, 1) = (1, 1); let _ = x; }
-destructure-two-rests | 2024 | error | patterns.rest.allowed-patterns | fn f() { let x; (.., x, ..) = (1, 2, 3); let _ = x; }
-destructure-compound | 2024 | E0368 | expr.compound-assign.no-value | fn f() { let (mut a, mut b) = (1, 2); (a, b) += (1, 2); }
+destructure-call | 2024 | E0070 | ?expr.place-value.assignee | fn g(x: i32) -> i32 { x } fn f() { let x; g(x) = 1; }
+destructure-literal | 2024 | E0070 | ?expr.place-value.assignee | fn f() { let x; (x, 1) = (1, 1); let _ = x; }
+destructure-two-rests | 2024 | error | ?patterns.rest.allowed-patterns | fn f() { let x; (.., x, ..) = (1, 2, 3); let _ = x; }
+destructure-compound | 2024 | E0368 | ?expr.compound-assign.no-value | fn f() { let (mut a, mut b) = (1, 2); (a, b) += (1, 2); }
 destructure-nested | 2024 | ok | ok | fn f() { let (a, b, c); ((a, b), [c, ..]) = ((1, 2), [3, 4]); let _ = (a, b, c); }
 destructure-unit-struct | 2024 | ok | ok | struct U; fn f() { U = U; }
-destructure-range | 2024 | error | expr.assign.assignee | fn f() { let (a, b); a..b = 1..2; }
-value-missing | 2024 | E0425 | names.scopes.intro | fn f() { nothing }
-value-missing-path | 2024 | E0433 | names.scopes.intro | fn f() { nothing::more }
-value-type | 2024 | E0423 | names.scopes.intro | struct S { x: u8 } fn f() { S; }
-value-module | 2024 | E0423 | names.scopes.intro | mod m {} fn f() { m; }
-value-trait | 2024 | E0423 | names.scopes.intro | trait T {} fn f() { T; }
-value-param-type | 2024 | E0423 | names.scopes.intro | fn f<T>() { T; }
-value-enum | 2024 | E0423 | names.scopes.intro | enum E { A } fn f() { E; }
+destructure-range | 2024 | error | ?expr.assign.assignee | fn f() { let (a, b); a..b = 1..2; }
+value-missing | 2024 | E0425 | ?names.scopes.intro | fn f() { nothing }
+value-missing-path | 2024 | E0433 | ?names.scopes.intro | fn f() { nothing::more }
+value-type | 2024 | E0423 | ?names.scopes.intro | struct S { x: u8 } fn f() { S; }
+value-module | 2024 | E0423 | ?names.scopes.intro | mod m {} fn f() { m; }
+value-trait | 2024 | E0423 | ?names.scopes.intro | trait T {} fn f() { T; }
+value-param-type | 2024 | E0423 | ?names.scopes.intro | fn f<T>() { T; }
+value-enum | 2024 | E0423 | ?names.scopes.intro | enum E { A } fn f() { E; }
 value-variant-struct | 2024 | E0533 | items.enum.constructor-namespace | enum E { A { x: u8 } } fn f() { E::A; }
 value-variant-missing | 2024 | E0599 | names.scopes.associated-items.scope | enum E { A } fn f() { E::B; }
-value-module-missing | 2024 | E0425 | names.scopes.intro | mod m {} fn f() { m::x; }
-value-private | 2024 | E0603 | vis.access | mod m { fn g() {} } fn f() { m::g(); }
-type-missing | 2024 | E0425 | names.scopes.intro | fn f(x: Nothing) {}
-type-value | 2024 | E0573 | names.scopes.intro | const C: u8 = 1; fn f(x: C) {}
-type-function | 2024 | E0573 | names.scopes.intro | fn g() {} fn f(x: g) {}
-type-variant | 2024 | E0573 | items.enum.constructor-namespace | enum E { A } fn f(x: E::A) {}
-type-module | 2024 | E0573 | names.scopes.intro | mod m {} fn f(x: m) {}
-type-trait-2024 | 2024 | E0782 | type.trait-object.syntax-edition2021 | trait T {} fn f(x: &T) {}
+value-module-missing | 2024 | E0425 | ?names.scopes.intro | mod m {} fn f() { m::x; }
+value-private | 2024 | E0603 | ?vis.access | mod m { fn g() {} } fn f() { m::g(); }
+type-missing | 2024 | E0425 | ?names.scopes.intro | fn f(x: Nothing) {}
+type-value | 2024 | E0573 | ?names.scopes.intro | const C: u8 = 1; fn f(x: C) {}
+type-function | 2024 | E0573 | ?names.scopes.intro | fn g() {} fn f(x: g) {}
+type-variant | 2024 | E0573 | ?items.enum.constructor-namespace | enum E { A } fn f(x: E::A) {}
+type-module | 2024 | E0573 | ?names.scopes.intro | mod m {} fn f(x: m) {}
+type-trait-2024 | 2024 | E0782 | ?type.trait-object.syntax-edition2021 | trait T {} fn f(x: &T) {}
 type-trait-2018 | 2018 | ok | ok | trait T {} fn f(x: &T) {}
 type-trait-dyn | 2024 | ok | ok | trait T {} fn f(x: &dyn T) {}
-type-dyn-struct | 2024 | E0404 | bound.intro | struct S; fn f(x: &dyn S) {}
-type-dyn-missing | 2024 | E0405 | names.scopes.intro | fn f(x: &dyn Nothing) {}
-type-macro-missing | 2024 | error | names.resolution.expansion.unresolved-invocations | fn f(x: m!()) {}
-type-lifetime-missing | 2024 | E0261 | names.scopes.lifetimes.intro | fn f(x: &'a u8) {}
+type-dyn-struct | 2024 | E0404 | ?bound.intro | struct S; fn f(x: &dyn S) {}
+type-dyn-missing | 2024 | E0405 | ?names.scopes.intro | fn f(x: &dyn Nothing) {}
+type-macro-missing | 2024 | error | ?names.resolution.expansion.unresolved-invocations | fn f(x: m!()) {}
+type-lifetime-missing | 2024 | E0261 | ?names.scopes.lifetimes.intro | fn f(x: &'a u8) {}
 type-lifetime-param | 2024 | ok | ok | fn f<'a>(x: &'a u8) {}
 type-lifetime-for | 2024 | ok | ok | fn f(x: for<'a> fn(&'a u8) -> &'a u8) {}
-type-lifetime-for-end | 2024 | E0261 | names.scopes.lifetimes.intro | fn f(x: for<'a> fn(&'a u8), y: &'a u8) {}
+type-lifetime-for-end | 2024 | E0261 | ?names.scopes.lifetimes.intro | fn f(x: for<'a> fn(&'a u8), y: &'a u8) {}
 type-lifetime-in-body | 2024 | ok | ok | fn f<'a>(x: &'a u8) { let y: &'a u8 = x; }
-type-lifetime-in-inner | 2024 | E0401 | names.scopes.lifetimes.intro | fn f<'a>(x: &'a u8) { fn g(x: &'a u8) {} }
-type-lifetime-const | 2024 | E0261 | names.scopes.lifetimes.intro | const C: &'a u8 = &1;
+type-lifetime-in-inner | 2024 | E0401 | ?names.scopes.lifetimes.intro | fn f<'a>(x: &'a u8) { fn g(x: &'a u8) {} }
+type-lifetime-const | 2024 | E0261 | ?names.scopes.lifetimes.intro | const C: &'a u8 = &1;
 type-lifetime-assoc-const | 2024 | ok | ok | trait T { const C: Option<&'static u8>; } struct S<'a>(&'a u8); impl<'a> T for S<'a> { const C: Option<&'static u8> = None; }
-type-lifetime-array | 2024 | error | names.scopes.lifetimes.generic | fn f<'a>() { let x = [0; { let y: Option<&'a u8> = None; 1 }]; }
+type-lifetime-array | 2024 | error | ?names.scopes.lifetimes.generic | fn f<'a>() { let x = [0; { let y: Option<&'a u8> = None; 1 }]; }
 type-const-param | 2024 | ok | ok | fn f<const N: usize>(x: [u8; N]) -> [u8; N] { x }
-type-const-param-op | 2024 | error | items.generics.const.standalone | fn f<const N: usize>(x: [u8; N + 1]) {}
+type-const-param-op | 2024 | error | ?items.generics.const.standalone | fn f<const N: usize>(x: [u8; N + 1]) {}
 type-const-param-braces | 2024 | ok | ok | fn f<const N: usize>(x: [u8; { N }]) {}
-type-const-param-type | 2024 | error | items.generics.const.standalone | fn f<T>(x: [u8; core::mem::size_of::<T>()]) {}
+type-const-param-type | 2024 | error | ?items.generics.const.standalone | fn f<T>(x: [u8; core::mem::size_of::<T>()]) {}
 type-arg-const | 2024 | ok | ok | struct S<const N: usize>; const C: usize = 1; fn f(x: S<C>) {}
 type-arg-const-param | 2024 | ok | ok | struct S<const N: usize>; fn f<const M: usize>(x: S<M>) {}
-type-arg-order | 2024 | E0747 | paths.expr.argument-order | struct S<'a, T>(&'a T); fn f<'a>(x: S<u8, 'a>) {}
+type-arg-order | 2024 | E0747 | ?paths.expr.argument-order | struct S<'a, T>(&'a T); fn f<'a>(x: S<u8, 'a>) {}
 type-arg-order-const | 2024 | E0747 | paths.expr.argument-order | struct S<T, const N: usize>([T; N]); fn f(x: S<3, u8>) {}
-type-infer-signature | 2024 | E0121 | type.inferred.constraint | fn f(x: _) {}
+type-infer-signature | 2024 | E0121 | ?type.inferred.constraint | fn f(x: _) {}
 type-infer-body | 2024 | ok | ok | fn f() { let x: Vec<_> = vec![1]; }
 impl-trait-param | 2024 | ok | ok | fn f(x: impl Copy) {}
 impl-trait-return | 2024 | ok | ok | fn f() -> impl Copy { 1 }
-impl-trait-let | 2024 | E0562 | type.impl-trait.intro | fn f() { let x: impl Copy = 1; }
-impl-trait-field | 2024 | E0562 | type.impl-trait.intro | struct S { x: impl Copy }
-impl-trait-fn-pointer | 2024 | E0562 | type.impl-trait.intro | fn f(x: fn(impl Copy)) {}
-impl-trait-closure | 2024 | E0562 | type.impl-trait.intro | fn f() { let x = |y: impl Copy| y; }
-impl-trait-fn-bound | 2024 | E0666 | type.impl-trait.intro | fn f() -> impl Fn(impl Copy) { |x| {} }
-impl-trait-where | 2024 | E0562 | type.impl-trait.intro | fn f<T>() where T: Iterator<Item = impl Copy> {}
+impl-trait-let | 2024 | E0562 | ?type.impl-trait.intro | fn f() { let x: impl Copy = 1; }
+impl-trait-field | 2024 | E0562 | ?type.impl-trait.intro | struct S { x: impl Copy }
+impl-trait-fn-pointer | 2024 | E0562 | ?type.impl-trait.intro | fn f(x: fn(impl Copy)) {}
+impl-trait-closure | 2024 | E0562 | ?type.impl-trait.intro | fn f() { let x = |y: impl Copy| y; }
+impl-trait-fn-bound | 2024 | E0666 | ?type.impl-trait.intro | fn f() -> impl Fn(impl Copy) { |x| {} }
+impl-trait-where | 2024 | E0562 | ?type.impl-trait.intro | fn f<T>() where T: Iterator<Item = impl Copy> {}
 impl-trait-nested-param | 2024 | ok | ok | fn f(x: impl Iterator<Item = impl Copy>) {}
-impl-trait-alias | 2024 | E0658 | type.impl-trait.intro | type A = impl Copy;
-impl-trait-const | 2024 | E0562 | type.impl-trait.intro | const C: impl Copy = 1;
+impl-trait-alias | 2024 | E0658 | ?type.impl-trait.intro | type A = impl Copy;
+impl-trait-const | 2024 | E0562 | ?type.impl-trait.intro | const C: impl Copy = 1;
 pattern-const | 2024 | ok | ok | const A: i32 = 1; fn f(x: i32) -> i32 { match x { A => 1, B => B } }
 pattern-const-let | 2024 | E0005 | statement.let.constraint | const A: i32 = 1; fn f() { let A = 2; }
-pattern-static | 2024 | E0530 | names.scopes.pattern-bindings.shadow | static A: i32 = 1; fn f(x: i32) { match x { A => {} _ => {} } }
-pattern-static-let | 2024 | E0530 | names.scopes.pattern-bindings.shadow | static A: i32 = 1; fn f() { let A = 2; }
+pattern-static | 2024 | E0530 | ?names.scopes.pattern-bindings.shadow | static A: i32 = 1; fn f(x: i32) { match x { A => {} _ => {} } }
+pattern-static-let | 2024 | E0530 | ?names.scopes.pattern-bindings.shadow | static A: i32 = 1; fn f() { let A = 2; }
 pattern-fn | 2024 | ok | ok | fn g() {} fn f() -> i32 { let g = 2; g }
 pattern-unit | 2024 | ok | ok | struct U; fn f(u: U) { let U = u; }
-pattern-tuple-struct-name | 2024 | E0530 | names.scopes.pattern-bindings.shadow | struct T(u8); fn f() { let T = 1; }
-pattern-const-ref | 2024 | E0530 | patterns.ident.constraint | const A: i32 = 1; fn f(x: i32) { match x { ref A => {} } }
-pattern-const-mut | 2024 | E0530 | names.scopes.pattern-bindings.shadow | const A: i32 = 1; fn f(x: i32) { match x { mut A => {} } }
-pattern-const-at | 2024 | E0530 | names.scopes.pattern-bindings.shadow | const A: i32 = 1; fn f(x: i32) { match x { A @ 1 => {} _ => {} } }
-pattern-const-param | 2024 | E0158 | names.scopes.pattern-bindings.shadow | fn f<const N: usize>(x: usize) { match x { N => {} } }
-pattern-twice | 2024 | E0416 | patterns.ident.unique | fn f() { let (a, a) = (1, 2); }
-pattern-twice-params | 2024 | E0415 | patterns.ident.unique | fn f(a: i32, a: i32) {}
-pattern-twice-closure | 2024 | E0415 | patterns.ident.unique | fn f() { let g = |a: i32, a: i32| {}; }
+pattern-tuple-struct-name | 2024 | E0530 | ?names.scopes.pattern-bindings.shadow | struct T(u8); fn f() { let T = 1; }
+pattern-const-ref | 2024 | E0530 | ?patterns.ident.constraint | const A: i32 = 1; fn f(x: i32) { match x { ref A => {} } }
+pattern-const-mut | 2024 | E0530 | ?names.scopes.pattern-bindings.shadow | const A: i32 = 1; fn f(x: i32) { match x { mut A => {} } }
+pattern-const-at | 2024 | E0530 | ?names.scopes.pattern-bindings.shadow | const A: i32 = 1; fn f(x: i32) { match x { A @ 1 => {} _ => {} } }
+pattern-const-param | 2024 | E0158 | ?names.scopes.pattern-bindings.shadow | fn f<const N: usize>(x: usize) { match x { N => {} } }
+pattern-twice | 2024 | E0416 | ?patterns.ident.unique | fn f() { let (a, a) = (1, 2); }
+pattern-twice-params | 2024 | E0415 | ?patterns.ident.unique | fn f(a: i32, a: i32) {}
+pattern-twice-closure | 2024 | E0415 | ?patterns.ident.unique | fn f() { let g = |a: i32, a: i32| {}; }
 pattern-or-same | 2024 | ok | ok | fn f(x: Result<i32, i32>) -> i32 { match x { Ok(a) | Err(a) => a } }
-pattern-or-other | 2024 | E0408 | patterns.constraints.pattern | fn f(x: Result<i32, i32>) -> i32 { match x { Ok(a) | Err(b) => 1 } }
-pattern-or-less | 2024 | E0408 | patterns.constraints.pattern | fn f(x: Option<i32>) -> i32 { match x { Some(a) | None => 1 } }
-pattern-or-more | 2024 | E0408 | patterns.constraints.pattern | fn f(x: Option<i32>) -> i32 { match x { None | Some(a) => 1 } }
+pattern-or-other | 2024 | E0408 | ?patterns.constraints.pattern | fn f(x: Result<i32, i32>) -> i32 { match x { Ok(a) | Err(b) => 1 } }
+pattern-or-less | 2024 | E0408 | ?patterns.constraints.pattern | fn f(x: Option<i32>) -> i32 { match x { Some(a) | None => 1 } }
+pattern-or-more | 2024 | E0408 | ?patterns.constraints.pattern | fn f(x: Option<i32>) -> i32 { match x { None | Some(a) => 1 } }
 pattern-or-nested | 2024 | ok | ok | fn f(x: Option<Result<i32, i32>>) -> i32 { match x { Some(Ok(a) | Err(a)) => a, None => 0 } }
-pattern-or-twice | 2024 | E0416 | patterns.ident.unique | fn f(x: (i32, i32)) -> i32 { match x { (a, a) | (a, _) => a } }
-pattern-rest-two | 2024 | error | patterns.rest.allowed-patterns | fn f(x: (i32, i32)) { let (.., ..) = x; }
-pattern-rest-alone | 2024 | error | patterns.rest.allowed-patterns | fn f(x: i32) { let .. = x; }
+pattern-or-twice | 2024 | E0416 | ?patterns.ident.unique | fn f(x: (i32, i32)) -> i32 { match x { (a, a) | (a, _) => a } }
+pattern-rest-two | 2024 | error | ?patterns.rest.allowed-patterns | fn f(x: (i32, i32)) { let (.., ..) = x; }
+pattern-rest-alone | 2024 | error | ?patterns.rest.allowed-patterns | fn f(x: i32) { let .. = x; }
 pattern-rest-slice | 2024 | ok | ok | fn f(x: [i32; 3]) { let [a, ..] = x; let [a, b @ ..] = x; }
-pattern-rest-slice-two | 2024 | error | patterns.rest.allowed-patterns | fn f(x: [i32; 3]) { let [a @ .., b @ ..] = x; }
-pattern-rest-tuple-at | 2024 | error | patterns.rest.allowed-patterns | fn f(x: (i32, i32)) { let (a, b @ ..) = x; }
-pattern-slice-range-from | 2024 | E0658 | patterns.range.constraint-slice | fn f(x: [i32; 2]) { if let [1.., _] = x {} }
+pattern-rest-slice-two | 2024 | error | ?patterns.rest.allowed-patterns | fn f(x: [i32; 3]) { let [a @ .., b @ ..] = x; }
+pattern-rest-tuple-at | 2024 | error | ?patterns.rest.allowed-patterns | fn f(x: (i32, i32)) { let (a, b @ ..) = x; }
+pattern-slice-range-from | 2024 | E0658 | ?patterns.range.constraint-slice | fn f(x: [i32; 2]) { if let [1.., _] = x {} }
 pattern-slice-range-to | 2024 | ok | ok | fn f(x: [i32; 2]) { if let [..1, _] = x {} }
 pattern-slice-range-paren | 2024 | ok | ok | fn f(x: [i32; 2]) { if let [(1..), _] = x {} }
 pattern-slice-range-both | 2024 | ok | ok | fn f(x: [i32; 2]) { if let [1..3, _] = x {} }
-pattern-struct-missing | 2024 | E0422 | names.scopes.intro | fn f(x: i32) { let Nothing { a } = x; }
-pattern-tuple-struct-missing | 2024 | E0531 | names.scopes.intro | fn f(x: i32) { let Nothing(a) = x; }
-pattern-path-missing | 2024 | E0531 | names.scopes.intro | mod m {} fn f(x: i32) { match x { m::A => {} } }
-pattern-macro-missing | 2024 | error | names.resolution.expansion.unresolved-invocations | fn f(x: i32) { let m!() = x; }
+pattern-struct-missing | 2024 | E0422 | ?names.scopes.intro | fn f(x: i32) { let Nothing { a } = x; }
+pattern-tuple-struct-missing | 2024 | E0531 | ?names.scopes.intro | fn f(x: i32) { let Nothing(a) = x; }
+pattern-path-missing | 2024 | E0531 | ?names.scopes.intro | mod m {} fn f(x: i32) { match x { m::A => {} } }
+pattern-macro-missing | 2024 | error | ?names.resolution.expansion.unresolved-invocations | fn f(x: i32) { let m!() = x; }
 closure-binds | 2024 | ok | ok | fn f() { let x = 1; let g = || { let x = 2; x }; g(); }
-struct-short-missing | 2024 | E0425 | names.scopes.intro | struct S { x: u8 } fn f() -> S { S { x } }
+struct-short-missing | 2024 | E0425 | ?names.scopes.intro | struct S { x: u8 } fn f() -> S { S { x } }
 struct-short-const | 2024 | ok | ok | struct S { X: u8 } const X: u8 = 1; fn f() -> S { S { X } }
-struct-path-missing | 2024 | E0422 | names.scopes.intro | fn f() { Nothing { x: 1 }; }
-struct-path-fn | 2024 | E0574 | names.scopes.intro | fn g() {} fn f() { g { }; }
-turbofish-missing | 2024 | E0425 | names.scopes.intro | fn f() { f2::<Nothing>(); } fn f2<T>() {}
-cast-missing | 2024 | E0425 | names.scopes.intro | fn f() { 1 as Nothing; }
-format-missing | 2024 | E0425 | names.scopes.intro | fn f() { format!("{x}"); }
-format-unused | 2024 | error | std::fmt | fn f() { format!("a", 1); }
-format-too-few | 2024 | error | std::fmt | fn f() { format!("{} {}", 1); }
-format-bad | 2024 | error | std::fmt | fn f() { format!("{"); }
-format-not-literal | 2024 | error | core::concat | fn f() { let s = "a"; format!(s); }
+struct-path-missing | 2024 | E0422 | ?names.scopes.intro | fn f() { Nothing { x: 1 }; }
+struct-path-fn | 2024 | E0574 | ?names.scopes.intro | fn g() {} fn f() { g { }; }
+turbofish-missing | 2024 | E0425 | ?names.scopes.intro | fn f() { f2::<Nothing>(); } fn f2<T>() {}
+cast-missing | 2024 | E0425 | ?names.scopes.intro | fn f() { 1 as Nothing; }
+format-missing | 2024 | E0425 | ?names.scopes.intro | fn f() { format!("{x}"); }
+format-unused | 2024 | error | ?std::fmt | fn f() { format!("a", 1); }
+format-too-few | 2024 | error | ?std::fmt | fn f() { format!("{} {}", 1); }
+format-bad | 2024 | error | ?std::fmt | fn f() { format!("{"); }
+format-not-literal | 2024 | error | ?core::concat | fn f() { let s = "a"; format!(s); }
 format-named | 2024 | ok | ok | fn f() { format!("{a} {}", 1, a = 2); }
-format-named-first | 2024 | error | std::fmt | fn f() { format!("{a} {}", a = 2, 1); }
+format-named-first | 2024 | error | ?std::fmt | fn f() { format!("{a} {}", a = 2, 1); }
 format-index | 2024 | ok | ok | fn f() { format!("{1} {0}", 1, 2); }
-format-index-out | 2024 | error | std::fmt | fn f() { format!("{1}", 1); }
+format-index-out | 2024 | error | ?std::fmt | fn f() { format!("{1}", 1); }
 format-concat | 2024 | ok | ok | fn f() { format!(concat!("{", "}"), 1); }
-compile-error | 2024 | error | core::compile_error | fn f() { compile_error!("a"); }
+compile-error | 2024 | error | ?core::compile_error | fn f() { compile_error!("a"); }
 compile-error-cfg | 2024 | ok | ok | #[cfg(windows)] compile_error!("a"); fn f() {}
-macro-in-body-missing | 2024 | error | names.resolution.expansion.unresolved-invocations | fn f() { nothing!(); }
-macro-in-expr-missing | 2024 | error | names.resolution.expansion.unresolved-invocations | fn f() { let x = nothing!(); }
-cond-break | 2024 | E0590 | expr.loop.break.label | fn f() { while break {} }
-cond-break-outer | 2024 | E0590 | expr.loop.break.label | fn f() { loop { while { break; } {} } }
-cond-continue-outer | 2024 | E0590 | expr.loop.break.label | fn f() { loop { while { continue; } {} } }
+macro-in-body-missing | 2024 | error | ?names.resolution.expansion.unresolved-invocations | fn f() { nothing!(); }
+macro-in-expr-missing | 2024 | error | ?names.resolution.expansion.unresolved-invocations | fn f() { let x = nothing!(); }
+cond-break | 2024 | E0590 | ?expr.loop.break.label | fn f() { while break {} }
+cond-break-outer | 2024 | E0590 | ?expr.loop.break.label | fn f() { loop { while { break; } {} } }
+cond-continue-outer | 2024 | E0590 | ?expr.loop.break.label | fn f() { loop { while { continue; } {} } }
 cond-break-label-own | 2024 | ok | ok | fn f() { 'a: while break 'a {} }
 cond-break-label-outer | 2024 | ok | ok | fn f() { 'a: loop { while { break 'a; } {} } }
 cond-continue-label-own | 2024 | ok | ok | fn f() { 'a: while { continue 'a; } {} }
-cond-break-let | 2024 | E0590 | expr.loop.break.label | fn f() { while let Some(_) = { break; None::<u8> } {} }
-cond-break-chain | 2024 | E0590 | expr.loop.break.label | fn f() { while let Some(_) = None::<u8> && { break; true } {} }
+cond-break-let | 2024 | E0590 | ?expr.loop.break.label | fn f() { while let Some(_) = { break; None::<u8> } {} }
+cond-break-chain | 2024 | E0590 | ?expr.loop.break.label | fn f() { while let Some(_) = None::<u8> && { break; true } {} }
 cond-break-inner-loop | 2024 | ok | ok | fn f() { while loop { break true; } {} }
 cond-break-if | 2024 | ok | ok | fn f() { loop { if { break; true } {} } }
-cond-break-for | 2024 | E0268 | expr.loop.break.value | fn f() { for _ in { break; 0..1 } {} }
+cond-break-for | 2024 | E0268 | ?expr.loop.break.value | fn f() { for _ in { break; 0..1 } {} }
 cond-break-for-outer | 2024 | ok | ok | fn f() { loop { for _ in { break; 0..1 } {} } }
 cond-break-match | 2024 | ok | ok | fn f() { loop { match { break; 1 } { _ => {} } } }
 cond-break-closure | 2024 | ok | ok | fn f() { while { let g = || loop { break; }; true } {} }
-cond-break-if-in-cond | 2024 | E0590 | expr.loop.break.label | fn f() { while if true { break; true } else { false } {} }
+cond-break-if-in-cond | 2024 | E0590 | ?expr.loop.break.label | fn f() { while if true { break; true } else { false } {} }
 cond-break-body-after | 2024 | ok | ok | fn f() { while true { break; } }
 slice-to | 2024 | ok | ok | fn f(x: [i32; 2]) { if let [..1, _] = x {} }
 slice-to-inclusive | 2024 | ok | ok | fn f(x: [i32; 2]) { if let [..=1, _] = x {} }
 slice-to-paren | 2024 | ok | ok | fn f(x: [i32; 2]) { if let [(..1), _] = x {} }
 slice-from-nested | 2024 | ok | ok | fn f(x: [(i32, i32); 2]) { if let [(1.., 2), _] = x {} }
 slice-from-or | 2024 | ok | ok | fn f(x: [i32; 2]) { if let [1.. | 0, _] = x {} }
-slice-from-at | 2024 | E0658 | patterns.slice.restriction | fn f(x: [i32; 2]) { if let [a @ 1.., _] = x {} }
+slice-from-at | 2024 | E0658 | ?patterns.slice.restriction | fn f(x: [i32; 2]) { if let [a @ 1.., _] = x {} }
 slice-to-at | 2024 | ok | ok | fn f(x: [i32; 2]) { if let [a @ ..1, _] = x {} }
 slice-rest-at | 2024 | ok | ok | fn f(x: [i32; 2]) { if let [a @ .., _] = x {} }
 slice-tuple-from | 2024 | ok | ok | fn f(x: (i32, i32)) { if let (1.., _) = x {} }
 rest-struct-empty | 2024 | ok | ok | struct S { a: i32 } fn f() { S { .. } = S { a: 1 }; }
-rest-struct-value | 2024 | E0797 | expr.struct.syntax | struct S { a: i32 } fn f() { let x = S { .. }; }
-rest-struct-value-field | 2024 | E0797 | expr.struct.syntax | struct S { a: i32, b: i32 } fn f() { let x = S { a: 1, .. }; }
+rest-struct-value | 2024 | E0797 | ?expr.struct.syntax | struct S { a: i32 } fn f() { let x = S { .. }; }
+rest-struct-value-field | 2024 | E0797 | ?expr.struct.syntax | struct S { a: i32, b: i32 } fn f() { let x = S { a: 1, .. }; }
 rest-struct-nested | 2024 | ok | ok | struct S { a: i32, b: i32 } fn f() { let x; (S { a: x, .. }, _) = (S { a: 1, b: 2 }, 3); let _ = x; }
 rest-tuple-struct | 2024 | ok | ok | struct S(i32, i32); fn f() { let x; S(x, ..) = S(1, 2); let _ = x; }
-rest-struct-tail | 2024 | error | crate.syntax | struct S { a: i32, b: i32 } fn f() { let x; S { a: x, .., } = S { a: 1, b: 2 }; let _ = x; }
-amb-body-glob | 2024 | E0659 | names.resolution.expansion.imports.ambiguity.glob-vs-glob | mod a { pub fn g() {} } mod b { pub fn g() {} } use a::*; use b::*; fn f() { g() }
-amb-body-glob-type | 2024 | E0659 | names.resolution.expansion.imports.ambiguity.glob-vs-glob | mod a { pub struct S; } mod b { pub struct S; } use a::*; use b::*; fn f(x: S) {}
+rest-struct-tail | 2024 | error | ?crate.syntax | struct S { a: i32, b: i32 } fn f() { let x; S { a: x, .., } = S { a: 1, b: 2 }; let _ = x; }
+amb-body-glob | 2024 | E0659 | ?names.resolution.expansion.imports.ambiguity.glob-vs-glob | mod a { pub fn g() {} } mod b { pub fn g() {} } use a::*; use b::*; fn f() { g() }
+amb-body-glob-type | 2024 | E0659 | ?names.resolution.expansion.imports.ambiguity.glob-vs-glob | mod a { pub struct S; } mod b { pub struct S; } use a::*; use b::*; fn f(x: S) {}
 amb-body-glob-same | 2024 | ok | ok | mod a { pub fn g() {} } mod b { pub use a2::g; use super::a as a2; } use a::*; use b::*; fn f() { g() }
-amb-body-glob-block | 2024 | E0659 | names.resolution.expansion.imports.ambiguity.glob-vs-glob | mod a { pub fn g() {} } mod b { pub fn g() {} } fn f() { use a::*; use b::*; g() }
+amb-body-glob-block | 2024 | E0659 | ?names.resolution.expansion.imports.ambiguity.glob-vs-glob | mod a { pub fn g() {} } mod b { pub fn g() {} } fn f() { use a::*; use b::*; g() }
 amb-body-glob-outer | 2024 | ok | ok | mod a { pub fn g() {} } fn g() {} fn f() { use a::*; g() }
-amb-body-glob-pattern | 2024 | E0659 | names.resolution.expansion.imports.ambiguity.glob-vs-glob | mod a { pub const C: u8 = 1; } mod b { pub const C: u8 = 2; } use a::*; use b::*; fn f(x: u8) { match x { C => {} _ => {} } }
+amb-body-glob-pattern | 2024 | E0659 | ?names.resolution.expansion.imports.ambiguity.glob-vs-glob | mod a { pub const C: u8 = 1; } mod b { pub const C: u8 = 2; } use a::*; use b::*; fn f(x: u8) { match x { C => {} _ => {} } }
 amb-body-glob-unused | 2024 | ok | ok | mod a { pub fn g() {} } mod b { pub fn g() {} } use a::*; use b::*; fn f() {}
-amb-body-glob-path | 2024 | E0659 | names.resolution.expansion.imports.ambiguity.glob-vs-glob | mod a { pub mod c { pub fn g() {} } } mod b { pub mod c { pub fn g() {} } } use a::*; use b::*; fn f() { c::g() }
+amb-body-glob-path | 2024 | E0659 | ?names.resolution.expansion.imports.ambiguity.glob-vs-glob | mod a { pub mod c { pub fn g() {} } } mod b { pub mod c { pub fn g() {} } } use a::*; use b::*; fn f() { c::g() }
 amb-body-item-macro | 2024 | ok | ok | fn g() {} macro_rules! m { () => { fn g() {} } } fn f() { m!(); g() }
 amb-body-macro-textual | 2024 | ok | ok | macro_rules! m { () => { 1 } } fn f() -> i32 { macro_rules! m { () => { 2 } } m!() }
 amb-body-macro-glob | 2024 | ok | ok | mod a { macro_rules! m { () => { 1 } } pub(crate) use m; } fn f() -> i32 { use a::*; m!() }
-amb-body-macro-glob-outer | 2024 | E0659 | names.resolution.expansion.imports.ambiguity.path-vs-textual-macro | mod a { macro_rules! m { () => { 1 } } pub(crate) use m; } macro_rules! m { () => { 2 } } fn f() -> i32 { use a::*; m!() }
+amb-body-macro-glob-outer | 2024 | E0659 | ?names.resolution.expansion.imports.ambiguity.path-vs-textual-macro | mod a { macro_rules! m { () => { 1 } } pub(crate) use m; } macro_rules! m { () => { 2 } } fn f() -> i32 { use a::*; m!() }
 amb-body-macro-item | 2024 | ok | ok | mod a { macro_rules! m { () => { 1 } } pub(crate) use m; } fn f() -> i32 { let x = m!(); use a::m; x }
-macro-nothing-tail | 2024 | error | expr.syntax | macro_rules! n { () => { } } fn f() { n!() }
+macro-nothing-tail | 2024 | error | ?expr.syntax | macro_rules! n { () => { } } fn f() { n!() }
 macro-nothing-tail-braces | 2024 | ok | ok | macro_rules! n { () => { } } fn f() { n!{} }
 macro-nothing-stmt | 2024 | ok | ok | macro_rules! n { () => { } } fn f() { n!(); n!{} }
-macro-nothing-let | 2024 | error | expr.syntax | macro_rules! n { () => { } } fn f() { let y = n!(); }
+macro-nothing-let | 2024 | error | ?expr.syntax | macro_rules! n { () => { } } fn f() { let y = n!(); }
 macro-semi-let | 2024 | lint | ok | macro_rules! n { () => { 1; } } fn f() { let y = n!(); }
-macro-two-let | 2024 | error | expr.syntax | macro_rules! n { () => { 1 2 } } fn f() { let y = n!(); }
+macro-two-let | 2024 | error | ?expr.syntax | macro_rules! n { () => { 1 2 } } fn f() { let y = n!(); }
 macro-stmts-last-nested | 2024 | ok | ok | macro_rules! m { () => { let x = 1; x } } macro_rules! n { () => { m!() } } fn f() -> i32 { n!{} }
-const-arg-braces-inferred | 2024 | error | paths.expr.complex-const-params | fn f<const N: usize>() -> [u8; N] { [0; _] } fn g() { let _: [_; 1] = f::<{ _ }>(); }
+const-arg-braces-inferred | 2024 | error | ?paths.expr.complex-const-params | fn f<const N: usize>() -> [u8; N] { [0; _] } fn g() { let _: [_; 1] = f::<{ _ }>(); }
 const-arg-inferred | 2024 | ok | ok | fn f<const N: usize>() -> [u8; N] { [0; _] } fn g() { let _: [_; 1] = f::<_>(); }
 const-arg-paren-inferred | 2024 | ok | ok | fn g() { let _: [u8; 1] = [0; (((_)))]; }
-const-len-braces-inferred | 2024 | error | paths.expr.complex-const-params | fn g() { let _: [u8; 1] = [0; { _ }]; }
+const-len-braces-inferred | 2024 | error | ?paths.expr.complex-const-params | fn g() { let _: [u8; 1] = [0; { _ }]; }
 const-len-type-inferred | 2024 | ok | ok | fn g() { let x: [u8; _] = [0; 1]; }
-const-arg-expr | 2024 | error | crate.syntax | fn f<const N: usize>() {} fn g() { f::<1 + 1>(); }
-const-arg-path | 2024 | E0573 | names.scopes.intro | mod m { pub const C: usize = 2; } fn f<const N: usize>() {} fn g() { f::<m::C>(); }
+const-arg-expr | 2024 | error | ?crate.syntax | fn f<const N: usize>() {} fn g() { f::<1 + 1>(); }
+const-arg-path | 2024 | E0573 | ?names.scopes.intro | mod m { pub const C: usize = 2; } fn f<const N: usize>() {} fn g() { f::<m::C>(); }
 const-arg-negative | 2024 | ok | ok | fn f<const N: i8>() {} fn g() { f::<-1>(); f::<{ -1 }>(); }
-self-generics | 2024 | E0109 | paths.qualifiers.type-self.no-generics | struct S<T>(T); impl<T> S<T> { fn f(x: T) -> Self<T> { S(x) } }
-self-generics-expr | 2024 | E0109 | paths.qualifiers.type-self.no-generics | struct S<T>(T); impl<T> S<T> { fn f(x: T) { Self::<T>(x); } }
-self-generics-assoc | 2024 | E0109 | paths.qualifiers.type-self.no-generics | struct S<T>(T); impl<T> S<T> { fn g() {} fn f(x: T) { Self::<T>::g(); } }
-self-generics-trait | 2024 | E0109 | paths.qualifiers.type-self.no-generics | trait T { fn f() -> Self<u8>; }
-self-not-first | 2024 | E0433 | names.scopes.intro | mod m {} struct S; impl S { fn f() -> m::Self { S } }
-self-global | 2024 | E0433 | names.scopes.intro | struct S; impl S { fn f() -> ::Self { S } }
-param-generics | 2024 | E0109 | generics.fls_mg45zcguxxg5 | fn f<T>(x: T<u8>) {}
-primitive-generics | 2024 | E0109 | generics.fls_mg45zcguxxg5 | fn f(x: u8<u8>) {}
-module-generics | 2024 | E0109 | generics.fls_mg45zcguxxg5 | mod m { pub fn g() {} } fn f() { m::<u8>::g(); }
-module-generics-type | 2024 | E0109 | generics.fls_mg45zcguxxg5 | mod m { pub struct S; } fn f(x: m<u8>::S) {}
-crate-generics | 2024 | E0109 | generics.fls_mg45zcguxxg5 | mod m { pub fn g() {} } fn f() { crate::<u8>::m::g(); }
-enum-generics-both | 2024 | E0109 | generics.fls_mg45zcguxxg5 | fn f() { Option::<u8>::None::<u8>; }
+self-generics | 2024 | E0109 | ?paths.qualifiers.type-self.no-generics | struct S<T>(T); impl<T> S<T> { fn f(x: T) -> Self<T> { S(x) } }
+self-generics-expr | 2024 | E0109 | ?paths.qualifiers.type-self.no-generics | struct S<T>(T); impl<T> S<T> { fn f(x: T) { Self::<T>(x); } }
+self-generics-assoc | 2024 | E0109 | ?paths.qualifiers.type-self.no-generics | struct S<T>(T); impl<T> S<T> { fn g() {} fn f(x: T) { Self::<T>::g(); } }
+self-generics-trait | 2024 | E0109 | ?paths.qualifiers.type-self.no-generics | trait T { fn f() -> Self<u8>; }
+self-not-first | 2024 | E0433 | ?names.scopes.intro | mod m {} struct S; impl S { fn f() -> m::Self { S } }
+self-global | 2024 | E0433 | ?names.scopes.intro | struct S; impl S { fn f() -> ::Self { S } }
+param-generics | 2024 | E0109 | ?generics.fls_mg45zcguxxg5 | fn f<T>(x: T<u8>) {}
+primitive-generics | 2024 | E0109 | ?generics.fls_mg45zcguxxg5 | fn f(x: u8<u8>) {}
+module-generics | 2024 | E0109 | ?generics.fls_mg45zcguxxg5 | mod m { pub fn g() {} } fn f() { m::<u8>::g(); }
+module-generics-type | 2024 | E0109 | ?generics.fls_mg45zcguxxg5 | mod m { pub struct S; } fn f(x: m<u8>::S) {}
+crate-generics | 2024 | E0109 | ?generics.fls_mg45zcguxxg5 | mod m { pub fn g() {} } fn f() { crate::<u8>::m::g(); }
+enum-generics-both | 2024 | E0109 | ?generics.fls_mg45zcguxxg5 | fn f() { Option::<u8>::None::<u8>; }
 enum-generics-variant | 2024 | ok | ok | fn f() { Option::None::<u8>; }
 enum-generics-enum | 2024 | ok | ok | fn f() { Option::<u8>::None; }
-local-generics | 2024 | E0109 | names.scopes.intro | fn f(x: u8) { x::<u8>; }
-impl-lifetime-binder | 2024 | E0657 | names.scopes.lifetimes.impl-trait | trait A { type I; } trait B<'a> {} struct S; struct E; impl A for S { type I = E; } impl<'a> B<'a> for E {} fn f<'a>() -> impl for<'b> A<I = impl B<'b>> { S }
-impl-lifetime-param | 2024 | E0657 | names.scopes.lifetimes.impl-trait | trait A { type I; } trait B<'a> {} struct S; struct E; impl A for S { type I = E; } impl<'a> B<'a> for E {} fn f<'a>() -> impl for<'b> A<I = impl B<'a>> { S }
-impl-lifetime-binder-arg | 2024 | error | names.scopes.lifetimes.impl-trait | trait A { type I; } trait B<'a> {} fn f(x: impl for<'b> A<I = impl B<'b>>) {}
+local-generics | 2024 | E0109 | ?names.scopes.intro | fn f(x: u8) { x::<u8>; }
+impl-lifetime-binder | 2024 | E0657 | ?names.scopes.lifetimes.impl-trait | trait A { type I; } trait B<'a> {} struct S; struct E; impl A for S { type I = E; } impl<'a> B<'a> for E {} fn f<'a>() -> impl for<'b> A<I = impl B<'b>> { S }
+impl-lifetime-param | 2024 | E0657 | ?names.scopes.lifetimes.impl-trait | trait A { type I; } trait B<'a> {} struct S; struct E; impl A for S { type I = E; } impl<'a> B<'a> for E {} fn f<'a>() -> impl for<'b> A<I = impl B<'a>> { S }
+impl-lifetime-binder-arg | 2024 | error | ?names.scopes.lifetimes.impl-trait | trait A { type I; } trait B<'a> {} fn f(x: impl for<'b> A<I = impl B<'b>>) {}
 impl-lifetime-fn-binder | 2024 | ok | ok | trait B<'a> {} fn f(x: impl for<'b> Fn(&'b u8) -> u8) {}
 impl-lifetime-own-binder | 2024 | ok | ok | trait B<'a> {} fn f(x: impl for<'b> B<'b>) {}
-const-lifetime-item | 2024 | E0401 | names.scopes.lifetimes.intro | fn f<'a>() { const C: Option<&'a u8> = None; }
+const-lifetime-item | 2024 | E0401 | ?names.scopes.lifetimes.intro | fn f<'a>() { const C: Option<&'a u8> = None; }
 const-lifetime-block | 2024 | ok | ok | fn f<'a>() { const { let x: Option<&'a u8> = None; } }
 const-lifetime-block-type | 2024 | ok | ok | fn f<T>() { const { let x: Option<T> = None; } }
-const-lifetime-array | 2024 | error | names.scopes.lifetimes.generic | fn f<'a>() { let x = [0u8; { let y: Option<&'a u8> = None; 1 }]; }
+const-lifetime-array | 2024 | error | ?names.scopes.lifetimes.generic | fn f<'a>() { let x = [0u8; { let y: Option<&'a u8> = None; 1 }]; }
 const-lifetime-assoc | 2024 | ok | ok | trait T { const C: u8; } struct S<'a>(&'a u8); impl<'a> T for S<'a> { const C: u8 = { let x: Option<&'a u8> = None; 1 }; }
 const-lifetime-static | 2024 | ok | ok | fn f() { let x = [0u8; { let y: Option<&'static u8> = None; 1 }]; }
-const-lifetime-array-const | 2024 | error | names.scopes.lifetimes.generic | fn f<'a>() -> [u8; { let y: Option<&'a u8> = None; 1 }] { [0] }
+const-lifetime-array-const | 2024 | error | ?names.scopes.lifetimes.generic | fn f<'a>() -> [u8; { let y: Option<&'a u8> = None; 1 }] { [0] }
 const-lifetime-elided | 2024 | ok | ok | const C: &u8 = &1; static D: &str = "a";
 const-lifetime-underscore | 2024 | ok | ok | const C: &'_ u8 = &1;
 custom-pointer | 2024 | ok | ok | fn f(x: unsafe extern "custom" fn()) {}
-custom-pointer-safe | 2024 | error | type.fn-pointer.extern-custom | fn f(x: extern "custom" fn()) {}
-custom-pointer-param | 2024 | error | type.fn-pointer.extern-custom | fn f(x: unsafe extern "custom" fn(u8)) {}
-custom-pointer-result | 2024 | error | type.fn-pointer.extern-custom | fn f(x: unsafe extern "custom" fn() -> u8) {}
+custom-pointer-safe | 2024 | error | ?type.fn-pointer.extern-custom | fn f(x: extern "custom" fn()) {}
+custom-pointer-param | 2024 | error | ?type.fn-pointer.extern-custom | fn f(x: unsafe extern "custom" fn(u8)) {}
+custom-pointer-result | 2024 | error | ?type.fn-pointer.extern-custom | fn f(x: unsafe extern "custom" fn() -> u8) {}
 custom-pointer-unit | 2024 | ok | ok | fn f(x: unsafe extern "custom" fn() -> ()) {}
 label-hygiene | 2024 | ok | ok | macro_rules! m { ($e:expr) => { 'a: loop { $e; } } } fn f() { 'a: loop { m!(break 'a); } }
-for-break-value | 2024 | E0571 | expr.loop.explicit-result | fn f() { 'a: for _ in 0..1 { break 'a 1; } }
-let-or-chain | 2024 | error | crate.syntax | fn f(x: Option<u8>) { if let Some(_) = x || true {} }
+for-break-value | 2024 | E0571 | ?expr.loop.explicit-result | fn f() { 'a: for _ in 0..1 { break 'a 1; } }
+let-or-chain | 2024 | error | ?crate.syntax | fn f(x: Option<u8>) { if let Some(_) = x || true {} }
 let-or-chain-and | 2024 | ok | ok | fn f(x: Option<u8>) { if let Some(_) = x && (true || false) {} }
-let-or-chain-and-or | 2024 | error | crate.syntax | fn f(x: Option<u8>) { if let Some(_) = x && true || false {} }
-guard-or | 2024 | error | crate.syntax | fn f(x: Option<u8>) { match x { Some(y) if let 1 = y || true => {} _ => {} } }
-union-pattern-two | 2024 | error | patterns.struct.constraint-union | union U { a: u8, b: u8 } fn f(u: U) { unsafe { let U { a, b } = u; } }
-union-pattern-rest | 2024 | error | patterns.struct.constraint-union | union U { a: u8, b: u8 } fn f(u: U) { unsafe { let U { a, .. } = u; } }
-union-pattern-none | 2024 | error | patterns.struct.constraint-union | union U { a: u8, b: u8 } fn f(u: U) { unsafe { let U { .. } = u; } }
-union-expr-two | 2024 | E0784 | expr.struct.field.union-constraint | union U { a: u8, b: u8 } fn f() { U { a: 1, b: 2 }; }
-union-expr-none | 2024 | E0784 | expr.struct.field.union-constraint | union U { a: u8, b: u8 } fn f() { U { }; }
-struct-expr-twice | 2024 | E0062 | expressions.fls_pivpdyr4seez | struct S { a: u8 } fn f() { S { a: 1, a: 2 }; }
-struct-expr-unknown | 2024 | E0560 | expressions.fls_qed1pps827dv | struct S { a: u8 } fn f() { S { a: 1, b: 2 }; }
-struct-expr-missing | 2024 | E0063 | expressions.fls_pivpdyr4seez | struct S { a: u8 } fn f() { S { }; }
-struct-pattern-twice | 2024 | E0025 | patterns.fls_c09jf2vpcr58 | struct S { a: u8 } fn f(s: S) { let S { a: x, a: y } = s; }
-struct-pattern-unknown | 2024 | E0026 | patterns.fls_qu3dvfdq6oy7 | struct S { a: u8 } fn f(s: S) { let S { b, .. } = s; }
-struct-pattern-missing | 2024 | E0027 | patterns.struct.constraint-struct | struct S { a: u8 } fn f(s: S) { let S { } = s; }
+let-or-chain-and-or | 2024 | error | ?crate.syntax | fn f(x: Option<u8>) { if let Some(_) = x && true || false {} }
+guard-or | 2024 | error | ?crate.syntax | fn f(x: Option<u8>) { match x { Some(y) if let 1 = y || true => {} _ => {} } }
+union-pattern-two | 2024 | error | ?patterns.struct.constraint-union | union U { a: u8, b: u8 } fn f(u: U) { unsafe { let U { a, b } = u; } }
+union-pattern-rest | 2024 | error | ?patterns.struct.constraint-union | union U { a: u8, b: u8 } fn f(u: U) { unsafe { let U { a, .. } = u; } }
+union-pattern-none | 2024 | error | ?patterns.struct.constraint-union | union U { a: u8, b: u8 } fn f(u: U) { unsafe { let U { .. } = u; } }
+union-expr-two | 2024 | E0784 | ?expr.struct.field.union-constraint | union U { a: u8, b: u8 } fn f() { U { a: 1, b: 2 }; }
+union-expr-none | 2024 | E0784 | ?expr.struct.field.union-constraint | union U { a: u8, b: u8 } fn f() { U { }; }
+struct-expr-twice | 2024 | E0062 | ?expressions.fls_pivpdyr4seez | struct S { a: u8 } fn f() { S { a: 1, a: 2 }; }
+struct-expr-unknown | 2024 | E0560 | ?expressions.fls_qed1pps827dv | struct S { a: u8 } fn f() { S { a: 1, b: 2 }; }
+struct-expr-missing | 2024 | E0063 | ?expressions.fls_pivpdyr4seez | struct S { a: u8 } fn f() { S { }; }
+struct-pattern-twice | 2024 | E0025 | ?patterns.fls_c09jf2vpcr58 | struct S { a: u8 } fn f(s: S) { let S { a: x, a: y } = s; }
+struct-pattern-unknown | 2024 | E0026 | ?patterns.fls_qu3dvfdq6oy7 | struct S { a: u8 } fn f(s: S) { let S { b, .. } = s; }
+struct-pattern-missing | 2024 | E0027 | ?patterns.struct.constraint-struct | struct S { a: u8 } fn f(s: S) { let S { } = s; }
 short-pattern-const | 2024 | ok | ok | struct S { C: u8 } const C: u8 = 1; fn f(s: S) -> u8 { match s { S { C } => 1, _ => 2 } }
-short-pattern-const-ref | 2024 | E0530 | patterns.ident.constraint | struct S { C: u8 } const C: u8 = 1; fn f(s: S) { let S { ref C } = s; }
-short-pattern-const-mut | 2024 | E0530 | names.scopes.pattern-bindings.shadow | struct S { C: u8 } const C: u8 = 1; fn f(s: S) { let S { mut C } = s; }
+short-pattern-const-ref | 2024 | E0530 | ?patterns.ident.constraint | struct S { C: u8 } const C: u8 = 1; fn f(s: S) { let S { ref C } = s; }
+short-pattern-const-mut | 2024 | E0530 | ?names.scopes.pattern-bindings.shadow | struct S { C: u8 } const C: u8 = 1; fn f(s: S) { let S { mut C } = s; }
 short-pattern-unit | 2024 | ok | ok | struct U; struct S { U: U } fn f(s: S) { let S { U } = s; }
-short-pattern-static | 2024 | E0530 | names.scopes.pattern-bindings.shadow | struct S { C: u8 } static C: u8 = 1; fn f(s: S) { let S { C } = s; }
+short-pattern-static | 2024 | E0530 | ?names.scopes.pattern-bindings.shadow | struct S { C: u8 } static C: u8 = 1; fn f(s: S) { let S { C } = s; }
 short-pattern-fn | 2024 | ok | ok | struct S { g: u8 } fn g() {} fn f(s: S) -> u8 { let S { g } = s; g }
-short-pattern-tuple-struct | 2024 | E0530 | names.scopes.pattern-bindings.shadow | struct T(u8); struct S { T: u8 } fn f(s: S) { let S { T } = s; }
-short-expr-field-number | 2024 | error | crate.syntax | struct S(u8); fn f() { S { 0: 1 }; S { 0 }; }
-expr-semi-semi | 2024 | error | expr.syntax | macro_rules! b { () => { 1;; } } fn f() { let x = b!(); }
-expr-semi-alone | 2024 | error | expr.syntax | macro_rules! c { () => { ; } } fn f() { let x = c!(); }
-expr-semi-pattern | 2024 | error | patterns.syntax | macro_rules! a { () => { 1; } } fn f() -> i32 { match 1 { a!() => 1, _ => 2 } }
-expr-semi-type | 2024 | error | type.name.syntax | macro_rules! a { () => { u8; } } fn f(x: a!()) {}
+short-pattern-tuple-struct | 2024 | E0530 | ?names.scopes.pattern-bindings.shadow | struct T(u8); struct S { T: u8 } fn f(s: S) { let S { T } = s; }
+short-expr-field-number | 2024 | error | ?crate.syntax | struct S(u8); fn f() { S { 0: 1 }; S { 0 }; }
+expr-semi-semi | 2024 | error | ?expr.syntax | macro_rules! b { () => { 1;; } } fn f() { let x = b!(); }
+expr-semi-alone | 2024 | error | ?expr.syntax | macro_rules! c { () => { ; } } fn f() { let x = c!(); }
+expr-semi-pattern | 2024 | error | ?patterns.syntax | macro_rules! a { () => { 1; } } fn f() -> i32 { match 1 { a!() => 1, _ => 2 } }
+expr-semi-type | 2024 | error | ?type.name.syntax | macro_rules! a { () => { u8; } } fn f(x: a!()) {}
 expr-semi-operand | 2024 | lint | ok | macro_rules! a { () => { 1; } } fn f() -> i32 { a!() + a!() * a!() }
 expr-semi-element | 2024 | lint | ok | macro_rules! a { () => { 1; } } fn f() -> [i32; 2] { [a!(), a!()] }

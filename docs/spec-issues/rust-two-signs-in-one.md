@@ -15,6 +15,7 @@
 | `\|x: u8\|\|y: u8\| x + y` | `\|\|` |
 | `S<-1>`, where `S` has a number as its parameter | `<-` into `<`, `-` |
 | `s.0.1` and `s.0. 1` | the number into `0`, `.`, `1` |
+| `macro_rules! m { (<$t:ty>) => { type A = $t; } } m!(<Vec<i32>>);` | `>>`, of which the type has the first sign and the matcher the second |
 
 It refuses `x<-1` as a comparison, which is none by the Reference, either, for `<-` is a token there.
 

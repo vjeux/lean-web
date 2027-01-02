@@ -22,8 +22,16 @@
 
 Where a specifier is tried on a fragment and doesn’t fit it, the invocation is refused, and no later rule is tried: so it is for `item` and `stmt` on all that they don’t take, for `block` on an expression, for `path` and `meta` on an expression, a pattern, a statement or a type that is no path, and for `pat` on a type and a `meta`. Everywhere else the next rule comes.
 
-What is passed on is not done with either: `$x + 1` is matched by `$y:expr` as a whole, and `#[cfg($x)]` takes a `meta`, a `path` or an `expr` that reads as a predicate. In a pattern an expression has to be a literal, `a * b` with `$a` for `1 + 2` is `(1 + 2) * b`, and `struct` in front of a `ty` fragment is refused, for a type is no name.
+What is passed on is not done with either: `$x + 1` is matched by `$y:expr` as a whole. Attributes read some fragments again:
 
-**What the transcription does.** The table, as `Fragment.isTriedOn` and `Fragment.keeps` in `Rust/Macro/Match.lean`, and `mayTake` and `takes` in `Rust/Syntax/Words.lean` for the productions.
+| Where | What is read again |
+|---|---|
+| the predicate of `cfg`, `cfg_attr`, `cfg!` and `cfg_select!` | a `meta`, a `path`, a `ty` that is a path, and an `expr` or a `literal` |
+| `#[$x]`, and the lists of other attributes | a `meta`, a `path`, a `ty` that is a path, and an `expr` or a `literal` that is a literal |
+| `extern $x fn`, `extern $x {}` | a `literal` or an `expr` that is a string |
+
+A path with generic arguments is none there. In a pattern an expression has to be a literal, `a * b` with `$a` for `1 + 2` is `(1 + 2) * b`, and `struct` in front of a `ty` fragment is refused, for a type is no name.
+
+**What the transcription does.** The table, asked again for all 225 pairs on Jan 2 2027 (`pairs-<kind>-as-<kind>` in `tests/programs/macros.txt`), as `Fragment.isTriedOn` and `Fragment.keeps` in `Rust/Macro/Match.lean`, and `mayTake` and `takes` in `Rust/Syntax/Words.lean` for the productions.
 
 **Known elsewhere.** Not searched yet.

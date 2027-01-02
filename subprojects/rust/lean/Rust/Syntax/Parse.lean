@@ -55,9 +55,9 @@ structure Parsed where
   isBehind : Bool := false
   right : Nat := 0
 
-/-- What has been found so far, by the token that it begins at. -/
+/-- What has been found so far, by the token that it begins at, each with the furthest place that was looked at for it. -/
 structure Memo where
-  known : Array (List (Nat × Array Parsed))
+  known : Array (List (Nat × Array Parsed × Spot))
   /-- The furthest place that a token was looked at, which is where a program that is refused goes wrong. -/
   furthest : Spot := 0
 
@@ -289,8 +289,8 @@ def Parsed.under (own : Parsed) (n : Name) (attributes : List Node) : Parsed :=
 /-- The number by which the expressions of a place are kept. -/
 def keyOfExpressions : Nat := 1000
 
-def Memo.find? (memo : Memo) (key : Nat) (spot : Spot) : Option (Array Parsed) := (memo.known.getD (spot / 64) []).lookup key
-def Memo.keep (memo : Memo) (key : Nat) (spot : Spot) (all : Array Parsed) : Memo := { memo with known := memo.known.modify (spot / 64) ((key, all) :: ·) }
+def Memo.find? (memo : Memo) (key : Nat) (spot : Spot) : Option (Array Parsed × Spot) := (memo.known.getD (spot / 64) []).lookup key
+def Memo.keep (memo : Memo) (key : Nat) (spot : Spot) (all : Array Parsed) : Memo := { memo with known := memo.known.modify (spot / 64) ((key, all, memo.furthest) :: ·) }
 
 /-- All ways in which a production matches from a place on, in the order in which the parser comes to them. `depth` says how deep it may go. -/
 def parse (grammar : Ready.Grammar) (words : Array Word) : (depth : Nat) → Ask → Memo → Array Parsed × Memo
@@ -299,15 +299,18 @@ def parse (grammar : Ready.Grammar) (words : Array Word) : (depth : Nat) → Ask
     let keyOf (name : Nat) := (name * 64 + spot % 64) * 4 + mode.ctorIdx
     let key := keyOf n.ctorIdx
     match memo.find? key spot with
-    | some all => (all, memo)
+    | some (all, furthest) => (all, memo.at' furthest)
     | none =>
+      let before := memo.furthest
+      let memo := { memo with furthest := spot }
       let plain (spot : Spot) (memo : Memo) : Array Parsed × Memo :=
         let key := (keyOfExpressions * 64 + spot % 64) * 4 + mode.ctorIdx
         match memo.find? key spot with
-        | some all => (all, memo)
+        | some (all, furthest) => (all, memo.at' furthest)
         | none =>
-          let (all, memo) := expressions grammar words (parse grammar words depth) mode spot memo
-          (all, memo.keep key spot all)
+          let before := memo.furthest
+          let (all, memo) := expressions grammar words (parse grammar words depth) mode spot { memo with furthest := spot }
+          (all, (memo.keep key spot all).at' before)
       let (attributes, memo) := match n with
         | .Expression | .ExpressionWithoutBlock | .ExpressionWithBlock =>
           match wordAt grammar.classes words spot with
@@ -345,7 +348,7 @@ def parse (grammar : Ready.Grammar) (words : Array Word) : (depth : Nat) → Ask
           | some (.fragment is tree), 0 =>
             if takes n is tree then (#[{ tree := .node n [.leaf (.fragment is tree)], to := spot + 64 }], memo) else others memo
           | _, _ => others memo
-      (all, memo.keep key spot all)
+      (all, (memo.keep key spot all).at' before)
 
 /-- All ways in which a production matches at the beginning of some words, in their order, and the furthest place that was looked at. -/
 def parseFrom (grammar : Ready.Grammar) (n : Name) (words : Array Word) (mode : Mode := .free) : Array Parsed × Spot :=

@@ -39,11 +39,13 @@ def World.wrongInImport (world : World) (id : Nat) : List Wrong :=
   match use.path.names with
   | [] => []
   | first :: _ =>
-    let isLed := use.path.isGlobal || ["crate", "self", "super", "$crate"].contains first.name
+    let isLed := use.path.isLed
     let spaces : List Space := if isSingle then (if use.isSelf then [.type] else [.type, .value, .macro]) else [.type]
     /- The first name of the path, among all that it could refer to. -/
     let ambiguous := if isLed then [] else spaces.filterMap fun space =>
-      (world.ambiguity? use.expansion (world.candidates space (fun _ => true) (some id) world.modules.size use.module use.scope first)).map fun rule => (rule, first.offset)
+      /- A macro of textual scope can be imported, too: "re-export with path-based scope from within its textual scope" (macro.decl.scope.path.reexport). -/
+      let textual := if space == .macro then world.textualAt first use.module use.scope else []
+      (world.ambiguity? use.expansion (textual ++ world.candidates space (fun _ => true) (some id) world.modules.size use.module use.scope first)).map fun rule => (rule, first.offset)
     /- "When `self` is used within brace syntax, the path preceding the brace group must resolve to a module, enumeration, or trait." (items.use.self.module) -/
     let parent := if use.isSelf then match world.followPath use.module use.scope use.path .type true with
         | .yes (found, [], _) => if (world.inside? found.res).isSome then [] else [("items.use.self.module", use.offset)]
@@ -62,7 +64,7 @@ def World.wrongInInvocation (world : World) (own : Invocation) : List Wrong :=
   | [name], false =>
     let (module, scope) := world.siteOf name.mark own.module own.scope
     let wanted : Res → Bool := if world.isDerive (.macro own.found) then world.isDerive else world.isBang
-    let all := world.allTextual name.name world.scopes.size scope ++ world.candidates .macro wanted none world.modules.size module scope { name with mark := 0 }
+    let all := world.textualAt name own.module own.scope ++ world.candidates .macro wanted none world.modules.size module scope { name with mark := 0 }
     match world.ambiguity? own.expansion all with
     | some rule => [(rule, own.offset)]
     | none => match all with
@@ -70,10 +72,18 @@ def World.wrongInInvocation (world : World) (own : Invocation) : List Wrong :=
       (names.resolution.expansion.expansion-order-stability) -/
       | first :: _ => if first.binding.res == .macro own.found then [] else [("names.resolution.expansion.expansion-order-stability", own.offset)]
       | [] => []
-  /- A longer path may only lead through what may be used from here (vis.access). -/
-  | _, _ => match world.followPath own.module own.scope own.path .macro with
-    | .yes (_, _, wrong) => wrong
-    | _ => []
+  /- A longer path may only lead through what may be used from here (vis.access), and its first name is resolved as that of an import is: "introduces an item that is ambiguous with its own base path"
+  (names.resolution.expansion.speculation). -/
+  | names, _ =>
+    let ofFirst := match names.head? with
+      | some first => if own.path.isLed then none else
+        (world.ambiguity? own.expansion (world.candidates .type (fun _ => true) none world.modules.size own.module own.scope first)).map fun rule => (rule, first.offset)
+      | none => none
+    match ofFirst with
+    | some wrong => [wrong]
+    | none => match world.followPath own.module own.scope own.path .macro with
+      | .yes (found, _, wrong) => if found.res == .macro own.found then wrong else [("names.resolution.expansion.expansion-order-stability", own.offset)]
+      | _ => []
 
 /-- All that is wrong with the imports, the invocations and the implementations of a crate from these numbers on, once everything is expanded. -/
 def World.validated (world : World) (crate : Nat) (firstImport firstInvocation firstImplementation : Nat) : List Wrong :=

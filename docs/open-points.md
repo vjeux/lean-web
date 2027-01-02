@@ -1488,6 +1488,13 @@ Where the Reference, the FLS and the RFCs all say nothing, the pinned `rustc` wa
 
 | Where | What no text says | The program | What `rustc` 1.101.0 does, and so this library |
 |---|---|---|---|
+| macro.decl.transcription.intro | When the reading of a fragment has failed, so that no later rule is tried, and when it has only ended | `macro_rules! m { ($x:expr) => {}; (a +) => {} } m!(a +);` | Refuses it, for `a +` breaks off; `m!(a ? b)` ends in front of `b`, and the next rule is tried ([rust-fragments-that-break-off](spec-issues/rust-fragments-that-break-off.md)) |
+| macro.decl.syntax | What a documentation comment means in a matcher, and which kind of string it is for a macro | `macro_rules! m { (a /** a */ b) => {}; } m!(a b);` | Takes it: there is nothing. In an invocation it’s a raw string ([rust-comments-in-macros](spec-issues/rust-comments-in-macros.md)) |
+| macro.decl.meta.intro | Whether a matcher can bind one name twice | `macro_rules! m { ($a:ident $a:ident) => {}; }` | Refuses it: “duplicate matcher binding” |
+| macro.decl.meta.specifier | Whether an invocation with its semicolon is “a Statement without the trailing semicolon” | `macro_rules! m { ($i:stmt) => {}; } m!(a!(););` | Refuses it: the semicolon is no part of the fragment, though that of an item is |
+| macro.invocation.expr | What becomes of an invocation that was matched as an `expr` and written with a semicolon behind it | `macro_rules! l { () => { let x = 1; let y = 2; }; } macro_rules! s { ($e:expr) => { $e; }; } fn f() { s! { l!() } }` | Takes it as statements ([rust-macros-as-statements](spec-issues/rust-macros-as-statements.md)) |
+| macro.decl.transcription.fragment | Which fragments an attribute and an ABI read again | `macro_rules! m { ($a:literal) => { extern $a fn f() {} }; } m!("C");` | Takes it ([rust-fragments-that-are-passed-on](spec-issues/rust-fragments-that-are-passed-on.md)) |
+| expr.attr.restriction | Whether what a macro of the library writes has to be what a program may have | `fn f() { let b = matches!(1, 1); }` | Takes it, though the macro writes an attribute in front of a `match` there ([rust-what-the-library-writes](spec-issues/rust-what-the-library-writes.md)) |
 | `core::include` | Whether a file that is included as items can begin with an inner attribute | `include!("a.in");`, and `a.in` has `#![allow(unused)] struct S;` | Refuses it: "an inner attribute is not permitted in this context" |
 
 ### What only the library of Rust uses

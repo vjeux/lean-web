@@ -138,6 +138,11 @@ def wrongAsReadAt? (isInTrait : Bool) (tree : Node) : Option Wrong :=
       let patterns := params.filterMap fun param => (part? .FunctionParamPattern param).bind fun own => (partsOf own).find? (nameOf · |>.isSome)
       let hasBody := ((part? .Function tree).map partsOf).any fun parts => parts.any (isA .BlockExpression)
       if patterns.all isOldPattern then none else some (if hasBody then "items.traits.params.restriction-patterns.edition2018" else "items.traits.params.patterns-no-body", offsetOf tree)
+  /- "There must be at least one trait bound" (type.trait-object.bounds), so a lifetime alone is no type, and `rustc` asks that of one without `dyn` and without a `+` behind it as soon as it's read
+  (`docs/spec-issues/rust-what-is-not-compiled.md`). -/
+  | .node .TraitObjectType _ => match tree.leaves with
+    | [.token own _ _] => if own.is == .LIFETIME_TOKEN then some ("type.trait-object.bounds", own.offset) else none
+    | _ => none
   /- "An assignment expression moves a value into a specified place" that an assignee expression names (expr.assign.intro), and a range is none, unless it's in parentheses for the rules behind this. -/
   | .node .AssignmentExpression (one :: _) | .node .CompoundAssignmentExpression (one :: _) => if (below? .RangeExpression one).isSome then some ("expr.assign.assignee", offsetOf tree) else none
   | _ => none

@@ -171,7 +171,8 @@ variable (positional : Nat) (names : List String)
 
 /-- The number of an argument. "If a named parameter does not appear in the argument list, `format!` will reference a variable with that name in the current scope." -/
 def Build.find (build : Build) : Which → Option (Nat × Build)
-  | .next => if build.next < positional then some (build.next, { build with next := build.next + 1 }) else none
+  /- "If omitted it is assumed to be 'the next argument'" (std::fmt), also if that one has a name. -/
+  | .next => if build.next < positional + names.length then some (build.next, { build with next := build.next + 1 }) else none
   | .index n => if n < positional + names.length then some (n, build) else none
   | .name own => match names.findIdx? (· == own) with
     | some i => some (positional + i, build)

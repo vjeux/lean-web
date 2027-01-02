@@ -532,3 +532,9 @@ lexical-elements.fls_r9fhuiq1ys1p/1 Rust.Grammar.Reference.Name.Union
   Word `union` acts as a keyword only when used in the context of a
 lexical-elements.fls_g0JEluWqBpNc/1 Rust.Grammar.Reference.Name.ItemSafety
   Word `safe` acts as a keyword only when used as a qualifier of
+macros.fls_40xq8Ri1OMZZ/1 Rust.Syntax.undocumented; issue rust-comments-in-macros
+  #) The `TokenTree` of the macro invocation has all outer block docs and
+macros.fls_3qzes4lr8yuv/5 Rust.Macro.Fragment.take; issue rust-fragments-that-break-off
+  It is a static error if matching a candidate macro matcher fails while
+macros.fls_jgitbqmyixem/1 Rust.Macro.transcribersOf
+  Unresolved metavariable indications are kept as tokens in the output
