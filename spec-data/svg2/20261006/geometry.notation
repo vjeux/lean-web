@@ -452,6 +452,7 @@ helper TheDProperty: the coordinates among the parameters of a command, from ano
 helper interpolationDashPattern: two patterns or two paths at a moment between them, by what the text of their property says
 
   operation InterpolatedByItsOwnRule(kind, first, second, progress)
+    if kind is ~transforms~ then return TheTransformsBetween(first, second, progress)
     if kind is ~path~ then let way = TheInterpolatedPathData(first, second, progress) else let way = CombineTwoDashPatterns(first, second)
     if way is not a List then
       if progress < 1 / 2 then return way.[[first]] else return way.[[second]]

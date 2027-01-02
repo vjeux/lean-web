@@ -24,3 +24,18 @@ correction svg-transform-grammar
     while TheCodePointAt(text, at) is one of (<U+000A LINE FEED>, <U+000D CARRIAGE RETURN>, <U+0009 CHARACTER TABULATION>, <U+0020 SPACE>) do set at = at + 1
   becomes
     while TheCodePointAt(text, at) is one of (<U+000A LINE FEED>, <U+000D CARRIAGE RETURN>, <U+0009 CHARACTER TABULATION>, <U+0020 SPACE>, <U+000C FORM FEED>) do set at = at + 1
+
+# A matrix that is taken apart and put together again has to be the same one, and by the pseudo code it is another one: the translation goes through the rest of the matrix, and the rotation stands on the wrong side of it.
+correction recomposed-matrices
+  in recomposing-to-a-2d-matrix TheRecomposed2DMatrix
+  step 3
+    let matrix = AbstractMatrix(« m11, m12, 0, 0, m21, m22, 0, 0, 0, 0, 1, 0, x * m11 + y * m21, x * m12 + y * m22, 0, 1 »)
+  becomes
+    let matrix = AbstractMatrix(« m11, m12, 0, 0, m21, m22, 0, 0, 0, 0, 1, 0, x, y, 0, 1 »)
+
+correction recomposed-matrices
+  in recomposing-to-a-2d-matrix TheRecomposed2DMatrix
+  step 7
+    let m = TheElementsInColumnMajorOrder(TheProductOf(rotateMatrix, matrix))
+  becomes
+    let m = TheElementsInColumnMajorOrder(TheProductOf(matrix, rotateMatrix))

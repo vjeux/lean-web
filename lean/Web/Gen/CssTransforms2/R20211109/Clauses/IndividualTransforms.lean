@@ -14,20 +14,23 @@ def «TheShortestTranslation» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"out" (.call n%"CloneOf" [.var n%"values"]),
-        .if_ 0x02
+        .if_ 0x01
+          (.is (.call n%"IsNoneAsSpecifiedForTranslate" [.var n%"values"]) (.lit (.bool true)))
+          [.return_ 0x0100 (.var n%"values")] [],
+        .let_ 0x02 n%"out" (.call n%"CloneOf" [.var n%"values"]),
+        .if_ 0x03
           (.and
             [
               .compare .eq (.call n%"SizeOf" [.var n%"out"]) (.lit (.math 3 1)),
               .is (.call n%"IsNoLength" [.call n%"ItemAt" [.var n%"out", .lit (.math 2 1)]])
-                (.lit (.bool true))]) [.act 0x0200 .removeLast [.var n%"out"]] [],
-        .if_ 0x03
+                (.lit (.bool true))]) [.act 0x0300 .removeLast [.var n%"out"]] [],
+        .if_ 0x04
           (.and
             [
               .compare .eq (.call n%"SizeOf" [.var n%"out"]) (.lit (.math 2 1)),
               .is (.call n%"IsNoLength" [.call n%"ItemAt" [.var n%"out", .lit (.math 1 1)]])
-                (.lit (.bool true))]) [.act 0x0300 .removeLast [.var n%"out"]] [],
-        .return_ 0x04 (.var n%"out")] }
+                (.lit (.bool true))]) [.act 0x0400 .removeLast [.var n%"out"]] [],
+        .return_ 0x05 (.var n%"out")] }
 
 def «IsNoLength» : Alg :=
   { id := n%"IsNoLength",
@@ -44,6 +47,13 @@ def «IsNoLength» : Alg :=
           [.return_ 0x0100 (.lit (.bool true))] [.return_ 0x0100 (.lit (.bool false))],
         .return_ 0x02 (.lit (.enum n%"unused"))] }
 
+def «IsNoneAsSpecifiedForTranslate» : Alg :=
+  { id := n%"IsNoneAsSpecifiedForTranslate",
+    clause := n%"individual-transform-serialization",
+    params := [{ name := n%"values" }],
+    quantities := true,
+    body := .steps [.return_ 0x01 (.call n%"IsNoneAsAValue" [.var n%"values"])] }
+
 def «TheShortestRotation» : Alg :=
   { id := n%"TheShortestRotation",
     clause := n%"individual-transform-serialization",
@@ -51,33 +61,35 @@ def «TheShortestRotation» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"angle" (.lit .null),
-        .let_ 0x02 n%"axis" (.list []),
-        .forEach 0x03 n%"one" (.var n%"values")
+        .if_ 0x01 (.is (.call n%"IsNoneAsSpecifiedForRotate" [.var n%"values"]) (.lit (.bool true)))
+          [.return_ 0x0100 (.var n%"values")] [],
+        .let_ 0x02 n%"angle" (.lit .null),
+        .let_ 0x03 n%"axis" (.list []),
+        .forEach 0x04 n%"one" (.var n%"values")
           [
-            .if_ 0x0301
+            .if_ 0x0401
               (.or
                 [
                   .isA (.var n%"one") (.record n%"dimension"),
                   .isA (.var n%"one") (.record n%"math function")])
-              [.set 0x030100 (.var n%"angle") (.var n%"one")]
+              [.set 0x040100 (.var n%"angle") (.var n%"one")]
               [
-                .if_ 0x0302 (.is (.var n%"one") (.lit (.enum n%"x")))
+                .if_ 0x0402 (.is (.var n%"one") (.lit (.enum n%"x")))
                   [
-                    .set 0x030200 (.var n%"axis")
+                    .set 0x040200 (.var n%"axis")
                       (.list [.lit (.math 1 1), .lit (.math 0 1), .lit (.math 0 1)])]
                   [
-                    .if_ 0x0303 (.is (.var n%"one") (.lit (.enum n%"y")))
+                    .if_ 0x0403 (.is (.var n%"one") (.lit (.enum n%"y")))
                       [
-                        .set 0x030300 (.var n%"axis")
+                        .set 0x040300 (.var n%"axis")
                           (.list [.lit (.math 0 1), .lit (.math 1 1), .lit (.math 0 1)])]
                       [
-                        .if_ 0x0304 (.is (.var n%"one") (.lit (.enum n%"z")))
+                        .if_ 0x0404 (.is (.var n%"one") (.lit (.enum n%"z")))
                           [
-                            .set 0x030400 (.var n%"axis")
+                            .set 0x040400 (.var n%"axis")
                               (.list [.lit (.math 0 1), .lit (.math 0 1), .lit (.math 1 1)])]
-                          [.act 0x030500 .append [.var n%"one", .var n%"axis"]]]]]],
-        .if_ 0x04
+                          [.act 0x040500 .append [.var n%"one", .var n%"axis"]]]]]],
+        .if_ 0x05
           (.or
             [
               .is (.call n%"HasNoItems" [.var n%"axis"]) (.lit (.bool true)),
@@ -86,8 +98,15 @@ def «TheShortestRotation» : Alg :=
                   .is (.call n%"IsAlongTheAxis" [.var n%"axis", .lit (.math 2 1)])
                     (.lit (.bool true)),
                   .compare .gt (.call n%"ItemAt" [.var n%"axis", .lit (.math 2 1)])
-                    (.lit (.math 0 1))]]) [.return_ 0x0400 (.list [.var n%"angle"])] [],
-        .return_ 0x05 (.call n%"TheAxisWithTheAngle" [.var n%"axis", .var n%"angle"])] }
+                    (.lit (.math 0 1))]]) [.return_ 0x0500 (.list [.var n%"angle"])] [],
+        .return_ 0x06 (.call n%"TheAxisWithTheAngle" [.var n%"axis", .var n%"angle"])] }
+
+def «IsNoneAsSpecifiedForRotate» : Alg :=
+  { id := n%"IsNoneAsSpecifiedForRotate",
+    clause := n%"individual-transform-serialization",
+    params := [{ name := n%"values" }],
+    quantities := true,
+    body := .steps [.return_ 0x01 (.call n%"IsNoneAsAValue" [.var n%"values"])] }
 
 def «TheAxisWithTheAngle» : Alg :=
   { id := n%"TheAxisWithTheAngle",
@@ -179,21 +198,30 @@ def «TheShortestScaling» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"out" (.call n%"TheNumbersForPercentages" [.var n%"values"]),
-        .if_ 0x02
+        .if_ 0x01 (.is (.call n%"IsNoneAsSpecifiedForScale" [.var n%"values"]) (.lit (.bool true)))
+          [.return_ 0x0100 (.var n%"values")] [],
+        .let_ 0x02 n%"out" (.call n%"TheNumbersForPercentages" [.var n%"values"]),
+        .if_ 0x03
           (.and
             [
               .compare .eq (.call n%"SizeOf" [.var n%"out"]) (.lit (.math 3 1)),
               .is (.call n%"ItemAt" [.var n%"out", .lit (.math 2 1)]) (.lit (.math 1 1))])
-          [.act 0x0200 .removeLast [.var n%"out"]] [],
-        .if_ 0x03
+          [.act 0x0300 .removeLast [.var n%"out"]] [],
+        .if_ 0x04
           (.and
             [
               .compare .eq (.call n%"SizeOf" [.var n%"out"]) (.lit (.math 2 1)),
               .is (.call n%"ItemAt" [.var n%"out", .lit (.math 1 1)])
                 (.call n%"ItemAt" [.var n%"out", .lit (.math 0 1)])])
-          [.act 0x0300 .removeLast [.var n%"out"]] [],
-        .return_ 0x04 (.var n%"out")] }
+          [.act 0x0400 .removeLast [.var n%"out"]] [],
+        .return_ 0x05 (.var n%"out")] }
+
+def «IsNoneAsSpecifiedForScale» : Alg :=
+  { id := n%"IsNoneAsSpecifiedForScale",
+    clause := n%"individual-transform-serialization",
+    params := [{ name := n%"values" }],
+    quantities := true,
+    body := .steps [.return_ 0x01 (.call n%"IsNoneAsAValue" [.var n%"values"])] }
 
 def «TheNumbersForPercentages» : Alg :=
   { id := n%"TheNumbersForPercentages",
@@ -212,5 +240,391 @@ def «TheNumbersForPercentages» : Alg :=
                     .prim .div [.field (.var n%"one") n%"percentage", .lit (.math 100 1)],
                     .var n%"out"]] [.act 0x020100 .append [.var n%"one", .var n%"out"]]],
         .return_ 0x03 (.var n%"out")] }
+
+def «TheIndividualTransformsTogether» : Alg :=
+  { id := n%"TheIndividualTransformsTogether",
+    clause := n%"individual-transforms",
+    params := [{ name := n%"name" }, { name := n%"VA" }, { name := n%"VB" }],
+    quantities := true,
+    body := .steps
+      [
+        .lets 0x01 [n%"a", n%"b"]
+          (.list [.call n%"TheListOfValues" [.var n%"VA"], .call n%"TheListOfValues" [.var n%"VB"]]),
+        .if_ 0x02
+          (.and
+            [
+              .is (.call n%"HasNoItems" [.var n%"a"]) (.lit (.bool true)),
+              .is (.call n%"HasNoItems" [.var n%"b"]) (.lit (.bool true))])
+          [.return_ 0x0200 (.lit (.enum n%"none"))] [],
+        .return_ 0x03
+          (.list
+            [
+              .call n%"TheComponentsOfAnIndividualTransform" [.var n%"name", .var n%"a"],
+              .call n%"TheComponentsOfAnIndividualTransform" [.var n%"name", .var n%"b"]])] }
+
+def «IsNoneAsAValue» : Alg :=
+  { id := n%"IsNoneAsAValue",
+    clause := n%"individual-transforms",
+    params := [{ name := n%"value" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.is (.call n%"HasNoItems" [.call n%"TheListOfValues" [.var n%"value"]])
+            (.lit (.bool true))) [.return_ 0x0100 (.lit (.bool true))]
+          [.return_ 0x0100 (.lit (.bool false))],
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
+
+def «TheComponentsOfAnIndividualTransform» : Alg :=
+  { id := n%"TheComponentsOfAnIndividualTransform",
+    clause := n%"individual-transforms",
+    params := [{ name := n%"name" }, { name := n%"values" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"none"
+          (.record n%"dimension" [n%"value", n%"unit"] [.lit (.math 0 1), .lit (.string u%"px")]),
+        .if_ 0x02 (.is (.var n%"name") (.lit (.string u%"translate")))
+          [
+            .let_ 0x0201 n%"given" (.call n%"CloneOf" [.var n%"values"]),
+            .while_ 0x0202 (.compare .lt (.call n%"SizeOf" [.var n%"given"]) (.lit (.math 3 1)))
+              [.act 0x020200 .append [.var n%"none", .var n%"given"]],
+            .return_ 0x0203 (.var n%"given")] [],
+        .if_ 0x03 (.is (.var n%"name") (.lit (.string u%"scale")))
+          [
+            .if_ 0x0301 (.is (.call n%"HasNoItems" [.var n%"values"]) (.lit (.bool true)))
+              [.return_ 0x030100 (.list [.lit (.math 1 1), .lit (.math 1 1), .lit (.math 1 1)])] [],
+            .let_ 0x0302 n%"numbers" (.call n%"TheNumbersForPercentages" [.var n%"values"]),
+            .if_ 0x0303 (.compare .eq (.call n%"SizeOf" [.var n%"numbers"]) (.lit (.math 1 1)))
+              [
+                .act 0x030300 .append
+                  [.call n%"ItemAt" [.var n%"numbers", .lit (.math 0 1)], .var n%"numbers"]] [],
+            .if_ 0x0304 (.compare .eq (.call n%"SizeOf" [.var n%"numbers"]) (.lit (.math 2 1)))
+              [.act 0x030400 .append [.lit (.math 1 1), .var n%"numbers"]] [],
+            .return_ 0x0305 (.var n%"numbers")] [],
+        .return_ 0x04 (.call n%"TheAxisAndTheAngleOf" [.var n%"values"])] }
+
+def «TheAxisAndTheAngleOf» : Alg :=
+  { id := n%"TheAxisAndTheAngleOf",
+    clause := n%"individual-transforms",
+    params := [{ name := n%"values" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"angle" (.lit (.math 0 1)),
+        .let_ 0x02 n%"axis" (.list []),
+        .forEach 0x03 n%"value" (.var n%"values")
+          [
+            .if_ 0x0301
+              (.or
+                [
+                  .isA (.var n%"value") (.record n%"dimension"),
+                  .isA (.var n%"value") (.record n%"math function")])
+              [
+                .set 0x030100 (.var n%"angle")
+                  (.call n%"TheNumberOfAnArgument" [.var n%"value", .lit .null, .lit .null])]
+              [.act 0x030200 .append [.var n%"value", .var n%"axis"]]],
+        .if_ 0x04 (.is (.call n%"HasNoItems" [.var n%"axis"]) (.lit (.bool true)))
+          [
+            .return_ 0x0400
+              (.list [.lit (.math 0 1), .lit (.math 0 1), .lit (.math 1 1), .var n%"angle"])] [],
+        .return_ 0x05
+          (.prim .listConcat [.call n%"TheAxisThatItNames" [.var n%"axis"], .list [.var n%"angle"]])] }
+
+def «InterpolatedIndividualTransform» : Alg :=
+  { id := n%"InterpolatedIndividualTransform",
+    clause := n%"individual-transforms",
+    params := [{ name := n%"name" }, { name := n%"VA" }, { name := n%"VB" }, { name := n%"p" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"both"
+          (.call n%"TheIndividualTransformsTogether" [.var n%"name", .var n%"VA", .var n%"VB"]),
+        .if_ 0x02 (.is (.var n%"both") (.lit (.enum n%"none")))
+          [.return_ 0x0200 (.list [.lit (.enum n%"none")])] [],
+        .lets 0x03 [n%"a", n%"b"] (.var n%"both"),
+        .note 0x04,
+        .if_ 0x05
+          (.and
+            [
+              .is (.var n%"name") (.lit (.string u%"rotate")),
+              .compare .eq (.call n%"ItemAt" [.var n%"a", .lit (.math 3 1)]) (.lit (.math 0 1)),
+              .is (.call n%"IsNoneAsAValue" [.var n%"VB"]) (.lit (.bool true))])
+          [
+            .return_ 0x0500
+              (.call n%"WithTheAngleAsAValue"
+                [
+                  .prim .listConcat
+                    [
+                      .call n%"TheDirectionOfARotation"
+                        [.call n%"TheRotationThatIsApplied" [.var n%"a"]],
+                      .list [.lit (.math 0 1)]]])] [],
+        .if_ 0x06 (.is (.var n%"name") (.lit (.string u%"rotate")))
+          [
+            .return_ 0x0600
+              (.call n%"WithTheAngleAsAValue"
+                [.call n%"TheRotationBetween" [.var n%"a", .var n%"b", .var n%"p"]])] [],
+        .let_ 0x07 n%"out" (.list []),
+        .forEach 0x08 n%"index" (.call n%"IndicesOf" [.var n%"a"])
+          [
+            .act 0x0800 .append
+              [
+                .call n%"InterpolatedValue"
+                  [
+                    .call n%"ItemAt" [.var n%"a", .var n%"index"],
+                    .call n%"ItemAt" [.var n%"b", .var n%"index"],
+                    .var n%"p"],
+                .var n%"out"]],
+        .return_ 0x09 (.var n%"out")] }
+
+def «TheRotationBetween» : Alg :=
+  { id := n%"TheRotationBetween",
+    clause := n%"individual-transforms",
+    params := [{ name := n%"givenA" }, { name := n%"givenB" }, { name := n%"p" }],
+    quantities := true,
+    body := .steps
+      [
+        .lets 0x01 [n%"a", n%"b"]
+          (.list
+            [
+              .call n%"TheRotationThatIsApplied" [.var n%"givenA"],
+              .call n%"TheRotationThatIsApplied" [.var n%"givenB"]]),
+        .if_ 0x02
+          (.is (.call n%"DoRotationsTurnDifferently" [.var n%"a", .var n%"b"]) (.lit (.bool false)))
+          [
+            .return_ 0x0200
+              (.field (.call n%"TheRotationsInterpolated" [.var n%"a", .var n%"b", .var n%"p"])
+                n%"arguments")] [],
+        .note 0x03,
+        .if_ 0x04 (.compare .eq (.var n%"p") (.lit (.math 0 1))) [.return_ 0x0400 (.var n%"a")] [],
+        .if_ 0x05 (.compare .eq (.var n%"p") (.lit (.math 1 1))) [.return_ 0x0500 (.var n%"b")] [],
+        .return_ 0x06
+          (.call n%"TheRotationOfAQuaternion"
+            [
+              .call n%"TheQuaternionsInterpolated"
+                [
+                  .call n%"TheQuaternionOfARotation" [.var n%"a"],
+                  .call n%"TheQuaternionOfARotation" [.var n%"b"],
+                  .var n%"p"]])] }
+
+def «TheQuaternionOfARotation» : Alg :=
+  { id := n%"TheQuaternionOfARotation",
+    clause := n%"individual-transforms",
+    params := [{ name := n%"given" }],
+    quantities := true,
+    body := .steps
+      [
+        .return_ 0x01
+          (.field
+            (.call n%"TheDecomposed3DMatrix"
+              [.call n%"TheMatrixOfARotationInSpace" [.var n%"given"]]) n%"quaternion")] }
+
+def «TheRotationOfAQuaternion» : Alg :=
+  { id := n%"TheRotationOfAQuaternion",
+    clause := n%"individual-transforms",
+    params := [{ name := n%"quaternion" }],
+    quantities := true,
+    body := .steps
+      [
+        .lets 0x01 [n%"x", n%"y", n%"z", n%"w"] (.var n%"quaternion"),
+        .let_ 0x02 n%"sine"
+          (.call n%"TheLengthOfAVectorInSpace" [.list [.var n%"x", .var n%"y", .var n%"z"]]),
+        .if_ 0x03 (.compare .eq (.var n%"sine") (.lit (.math 0 1)))
+          [
+            .return_ 0x0300
+              (.list [.lit (.math 0 1), .lit (.math 0 1), .lit (.math 1 1), .lit (.math 0 1)])] [],
+        .return_ 0x04
+          (.list
+            [
+              .prim .div [.var n%"x", .var n%"sine"],
+              .prim .div [.var n%"y", .var n%"sine"],
+              .prim .div [.var n%"z", .var n%"sine"],
+              .prim .div
+                [
+                  .prim .mul
+                    [
+                      .prim .mul
+                        [
+                          .lit (.math 2 1),
+                          .call n%"TheAngleOfTheVector" [.var n%"w", .var n%"sine"]],
+                      .lit (.math 180 1)],
+                  .call n%"Pi" []]])] }
+
+def «WithTheAngleAsAValue» : Alg :=
+  { id := n%"WithTheAngleAsAValue",
+    clause := n%"individual-transforms",
+    params := [{ name := n%"rotation" }],
+    quantities := true,
+    body := .steps
+      [
+        .return_ 0x01
+          (.list
+            [
+              .call n%"ItemAt" [.var n%"rotation", .lit (.math 0 1)],
+              .call n%"ItemAt" [.var n%"rotation", .lit (.math 1 1)],
+              .call n%"ItemAt" [.var n%"rotation", .lit (.math 2 1)],
+              .record n%"dimension" [n%"value", n%"unit"]
+                [.call n%"ItemAt" [.var n%"rotation", .lit (.math 3 1)], .lit (.string u%"deg")]])] }
+
+def «AddedIndividualTransform» : Alg :=
+  { id := n%"AddedIndividualTransform",
+    clause := n%"individual-transforms",
+    params := [{ name := n%"name" }, { name := n%"VA" }, { name := n%"VB" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"both"
+          (.call n%"TheIndividualTransformsTogether" [.var n%"name", .var n%"VA", .var n%"VB"]),
+        .if_ 0x02 (.is (.var n%"both") (.lit (.enum n%"none")))
+          [.return_ 0x0200 (.list [.lit (.enum n%"none")])] [],
+        .lets 0x03 [n%"a", n%"b"] (.var n%"both"),
+        .if_ 0x04 (.is (.var n%"name") (.lit (.string u%"rotate")))
+          [
+            .return_ 0x0400
+              (.call n%"WithTheAngleAsAValue" [.call n%"TheSumOfRotations" [.var n%"a", .var n%"b"]])]
+          [],
+        .if_ 0x05 (.is (.var n%"name") (.lit (.string u%"scale")))
+          [.return_ 0x0500 (.call n%"TheProductsOfScales" [.var n%"a", .var n%"b"])] [],
+        .let_ 0x06 n%"out" (.list []),
+        .forEach 0x07 n%"index" (.call n%"IndicesOf" [.var n%"a"])
+          [
+            .act 0x0700 .append
+              [
+                .call n%"AddedValue"
+                  [
+                    .call n%"ItemAt" [.var n%"a", .var n%"index"],
+                    .call n%"ItemAt" [.var n%"b", .var n%"index"]],
+                .var n%"out"]],
+        .return_ 0x08 (.var n%"out")] }
+
+def «TheProductsOfScales» : Alg :=
+  { id := n%"TheProductsOfScales",
+    clause := n%"individual-transforms",
+    params := [{ name := n%"a" }, { name := n%"b" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"out" (.list []),
+        .forEach 0x02 n%"index" (.call n%"IndicesOf" [.var n%"a"])
+          [
+            .act 0x0200 .append
+              [
+                .prim .mul
+                  [
+                    .call n%"TheNumberOfAnArgument"
+                      [.call n%"ItemAt" [.var n%"a", .var n%"index"], .lit .null, .lit .null],
+                    .call n%"TheNumberOfAnArgument"
+                      [.call n%"ItemAt" [.var n%"b", .var n%"index"], .lit .null, .lit .null]],
+                .var n%"out"]],
+        .return_ 0x03 (.var n%"out")] }
+
+def «TheSumOfRotations» : Alg :=
+  { id := n%"TheSumOfRotations",
+    clause := n%"individual-transforms",
+    params := [{ name := n%"givenA" }, { name := n%"givenB" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"a" (.call n%"TheRotationThatIsApplied" [.var n%"givenA"]),
+        .let_ 0x02 n%"b"
+          (.call n%"TheRotationAboutTheVectorOf"
+            [.var n%"a", .call n%"TheRotationThatIsApplied" [.var n%"givenB"]]),
+        .if_ 0x03
+          (.is (.call n%"DoRotationsTurnDifferently" [.var n%"a", .var n%"b"]) (.lit (.bool true)))
+          [
+            .return_ 0x0300
+              (.prim .listConcat
+                [
+                  .call n%"TheDirectionOfARotation" [.var n%"b"],
+                  .list [.call n%"ItemAt" [.var n%"b", .lit (.math 3 1)]]])] [],
+        .return_ 0x04
+          (.field (.call n%"TheRotationsAccumulated" [.var n%"a", .var n%"b"]) n%"arguments")] }
+
+def «TheRotationAboutTheVectorOf» : Alg :=
+  { id := n%"TheRotationAboutTheVectorOf",
+    clause := n%"individual-transforms",
+    params := [{ name := n%"a" }, { name := n%"b" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"turned" (.call n%"TheVectorTimes" [.var n%"b", .lit (.math (-1) 1)]),
+        .if_ 0x02
+          (.is (.call n%"AreTheSameDirection" [.var n%"a", .var n%"turned"]) (.lit (.bool true)))
+          [.return_ 0x0200 (.var n%"turned")] [],
+        .return_ 0x03 (.var n%"b")] }
+
+def «TheRotationsOneBehindTheOther» : Alg :=
+  { id := n%"TheRotationsOneBehindTheOther",
+    clause := n%"individual-transforms",
+    params := [{ name := n%"givenA" }, { name := n%"givenB" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"a" (.call n%"TheRotationThatIsApplied" [.var n%"givenA"]),
+        .let_ 0x02 n%"b"
+          (.call n%"TheRotationAboutTheVectorOf"
+            [.var n%"a", .call n%"TheRotationThatIsApplied" [.var n%"givenB"]]),
+        .if_ 0x03
+          (.is (.call n%"DoRotationsTurnDifferently" [.var n%"a", .var n%"b"]) (.lit (.bool false)))
+          [
+            .return_ 0x0300
+              (.field (.call n%"TheRotationsAccumulated" [.var n%"a", .var n%"b"]) n%"arguments")]
+          [],
+        .return_ 0x04
+          (.call n%"TheRotationOfAQuaternion"
+            [
+              .call n%"TheProductOfQuaternions"
+                [
+                  .call n%"TheQuaternionOfARotation" [.var n%"a"],
+                  .call n%"TheQuaternionOfARotation" [.var n%"b"]]])] }
+
+def «AccumulatedIndividualTransform» : Alg :=
+  { id := n%"AccumulatedIndividualTransform",
+    clause := n%"individual-transforms",
+    params := [{ name := n%"name" }, { name := n%"VA" }, { name := n%"VB" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.var n%"name") (.lit (.string u%"translate")))
+          [
+            .return_ 0x0100
+              (.call n%"AddedIndividualTransform" [.var n%"name", .var n%"VA", .var n%"VB"])] [],
+        .let_ 0x02 n%"both"
+          (.call n%"TheIndividualTransformsTogether" [.var n%"name", .var n%"VA", .var n%"VB"]),
+        .if_ 0x03 (.is (.var n%"both") (.lit (.enum n%"none")))
+          [.return_ 0x0300 (.list [.lit (.enum n%"none")])] [],
+        .if_ 0x04 (.is (.var n%"name") (.lit (.string u%"rotate")))
+          [
+            .return_ 0x0400
+              (.call n%"WithTheAngleAsAValue"
+                [
+                  .call n%"TheRotationsOneBehindTheOther"
+                    [
+                      .call n%"ItemAt" [.var n%"both", .lit (.math 0 1)],
+                      .call n%"ItemAt" [.var n%"both", .lit (.math 1 1)]]])] [],
+        .let_ 0x05 n%"out" (.list []),
+        .forEach 0x06 n%"index"
+          (.call n%"IndicesOf" [.call n%"ItemAt" [.var n%"both", .lit (.math 0 1)]])
+          [
+            .act 0x0600 .append
+              [
+                .call n%"TheOneBasedValue"
+                  [
+                    .prim .add
+                      [
+                        .call n%"TheNumberOfAnArgument"
+                          [
+                            .call n%"ItemAt"
+                              [.call n%"ItemAt" [.var n%"both", .lit (.math 0 1)], .var n%"index"],
+                            .lit .null,
+                            .lit .null],
+                        .call n%"TheNumberOfAnArgument"
+                          [
+                            .call n%"ItemAt"
+                              [.call n%"ItemAt" [.var n%"both", .lit (.math 1 1)], .var n%"index"],
+                            .lit .null,
+                            .lit .null]]],
+                .var n%"out"]],
+        .return_ 0x07 (.var n%"out")] }
 
 end Web.Gen.CssTransforms2.R20211109

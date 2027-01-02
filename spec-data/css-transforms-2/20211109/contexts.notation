@@ -4,6 +4,11 @@ prose transform-style-property: A computed value of preserve-3d for transform-st
 
   operation HasThePreserve3DStyle(element)
     if CanHaveThreeDimensions(element) is false then return false
+    return IsTheFlatteningOverridden(element)
+
+prose transformed-element-hierarchies: However, since it is useful to construct hierarchies of transformed objects that share a common 3-dimensional space, this flattening behavior may be overridden by specifying a value of preserve-3d for the transform-style property.
+
+  operation IsTheFlatteningOverridden(element)
     if TheComputedValueOf(element, "transform-style") is ~preserve-3d~ then return true
     return false
 

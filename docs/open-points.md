@@ -526,11 +526,17 @@ What the Candidate Recommendation Draft of Oct 1 2026 leaves open, and what hold
 
 ## CSS Transforms Level 1
 
-What the Candidate Recommendation of Feb 14 2019 and the Working Draft of Level 2 of Nov 9 2021 leave open, and what holds here, the same everywhere (spec 023). Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2 were asked with `tests/operations/transforms.js` on Jan 2 2027.
+What the Candidate Recommendation of Feb 14 2019 and the Working Draft of Level 2 of Nov 9 2021 leave open, and what holds here, the same everywhere (spec 023). Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2 were asked with `tests/operations/transforms.js` and `combining.js` on Jan 2 2027.
 
 | Place | What the text leaves open | What the engines do | Here |
 |---|---|---|---|
 | Level 2, §4.1.1, `processing-of-perspective-transformed-boxes`, a corner of a box at which w is 0 | “_n_ is an implementation-dependent value that should be chosen so that _x_′ or _y_′ is much larger than the viewport size, if possible” | Not asked | The larger of x′ and y′ is a hundred million pixels |
+| Level 1, §8.1, `svg-animate-element`, `to` alone in an `animate` of a transform | “the behavior of _to_ animations for `animate` is undefined” | Chromium and Firefox animate no list of transforms by this element. WebKit begins with a list that changes nothing, whatever the element has (`operations/combining`, animate to="translate(5)") | As WebKit |
+| The same, `calcMode="paced"` | “UAs may choose the value *"linear"* instead” | WebKit does | As `linear` |
+| Level 1, §14, `mathematical-description`, a skew by a quarter of a turn | Nothing says what stands in the matrix where the tangent has no value. CSS Values 4 §10.4.1 calls it “implementation-defined” for its `tan()` | Chromium and WebKit: the tangent of the Number that is nearest to the angle in radians, 16331239353195370. Firefox: 10000, in each case that goes that far (`operations/combining`, the matrix of skewX(90deg)) | As Chromium and WebKit |
+| Level 2, §15, `accumulation-for-one-based-values`, the rotations of two matrices in space | They “are combined using arithmetic addition”, and the sum of two quaternions is no rotation | One rotation behind the other in all three, `a * b` | The same |
+| The same, two matrices of which one has no inverse | Interpolation is discrete there (Level 1 §13); nothing is said of accumulation | Chromium and WebKit give the second matrix alone, WebKit not where it finds numbers for the first one all the same. Firefox gives the identity (`operations/combining`, rotate(90deg) accumulated to matrix(1, 2, 2, 4, 1, 0)) | The second matrix alone |
+| Level 2, §5, `rotate` “as SLERP”, the axis and the angle that are written for a quaternion | Each rotation has two, and the text chooses none | The one by the angle up to 180deg in Firefox. Chromium and WebKit can have the other one, `-0.9 0 -0.435 309deg` for `0.9 0 0.435 51deg`, where a given angle was above 180deg (`operations/combining`, rotate between x 90deg and 400deg) | The one up to 180deg |
 
 ## Selectors Level 4
 

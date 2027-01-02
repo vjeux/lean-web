@@ -521,7 +521,7 @@ def «SVGMatrix.skewX» : Alg :=
                 [
                   .lit (.math 1 1),
                   .lit (.math 0 1),
-                  .call n%"TheTangentOf" [.call n%"InRadians" [.var n%"angle"]],
+                  .call n%"TheTangentInAMatrix" [.var n%"angle"],
                   .lit (.math 1 1),
                   .lit (.math 0 1),
                   .lit (.math 0 1)]])] }
@@ -542,7 +542,7 @@ def «SVGMatrix.skewY» : Alg :=
               .call n%"Matrix2D"
                 [
                   .lit (.math 1 1),
-                  .call n%"TheTangentOf" [.call n%"InRadians" [.var n%"angle"]],
+                  .call n%"TheTangentInAMatrix" [.var n%"angle"],
                   .lit (.math 0 1),
                   .lit (.math 1 1),
                   .lit (.math 0 1),

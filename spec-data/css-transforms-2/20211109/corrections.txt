@@ -1,0 +1,23 @@
+# What is wrong in the pseudo code of CSS Transforms 2, with the steps that stand there instead. The page of each correction is `docs/spec-issues/<name>.md`.
+
+# A rotation that is taken out of a matrix as a quaternion has to come back as it was, and comes back turned the other way: everywhere else in this pseudo code the first index of an element is its column, and here it is the row.
+correction recomposed-matrices
+  in recomposing-to-a-3d-matrix TheRotationMatrixOfAQuaternion
+  step 2
+    let first = « 1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w), 0 »
+  becomes
+    let first = « 1 - 2 * (y * y + z * z), 2 * (x * y + z * w), 2 * (x * z - y * w), 0 »
+
+correction recomposed-matrices
+  in recomposing-to-a-3d-matrix TheRotationMatrixOfAQuaternion
+  step 3
+    let second = « 2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w), 0 »
+  becomes
+    let second = « 2 * (x * y - z * w), 1 - 2 * (x * x + z * z), 2 * (y * z + x * w), 0 »
+
+correction recomposed-matrices
+  in recomposing-to-a-3d-matrix TheRotationMatrixOfAQuaternion
+  step 4
+    let third = « 2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y), 0 »
+  becomes
+    let third = « 2 * (x * z + y * w), 2 * (y * z - x * w), 1 - 2 * (x * x + y * y), 0 »

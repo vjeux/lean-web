@@ -30,10 +30,16 @@ accumulated-3d-transformation-matrix steps terminology/prose-5
   #f365a1168a9967fe
 3d-rendering-context steps terminology/prose-6
   #77f9c30d85e2f47d
+two-dimensional-subset/requirement-1 out it says what others may consider
+  #39f1043f9fd745ba
+two-dimensional-subset/prose-1 out it says what others may consider
+  #67207cc71853fb7d
 transform-rendering/prose-1 reader
   This specification extends CSS Transforms 1 § 3 The Transform Rendering
 transform-rendering/prose-2 reader
   Three-dimensional transform functions conceptually extend the coordinate
+3d-transform-rendering/prose-1 text css-transforms#transform-rendering
+  #6b8264a0ae47f9b6
 perspective/prose-1 reader
   Perspective can be used to add a feeling of depth to a scene by making
 perspective/prose-2 reader
@@ -112,6 +118,8 @@ perspective-origin-property/prose-9 text css-values-4#combine-positions
   #ada05c7f455d7800
 perspective-origin-property/prose-10 text css-values-4#combine-positions
   #ca50090e8701e96b
+perspective-origin-property/prose-11 text cssom-1#resolved-values
+  #9efbddc829891b6a
 svg-three-dimensional-functions/prose-1 steps svg-three-dimensional-functions/requirement-1; text css-transforms#transformable-element
   #73bbd235966fd5f6
 svg-three-dimensional-functions/prose-2 issue vector-effect-in-three-dimensions
@@ -150,10 +158,20 @@ three-d-transform-functions/prose-10 steps mathematical-description/prose-13
   #5dd21606a3cec3b6
 transform-primitives/prose-1 steps transform-primitives/prose-3, transform-primitives/prose-5, transform-primitives/prose-7
   #d91c14a52e71b5b5
+transform-primitives/prose-8 steps interpolation-of-transform-functions/prose-5; text css-transforms#interpolation-of-transform-functions
+  #923dd990e51ba768
 decomposing-a-3d-matrix/prose-1 reader
   The pseudo code below is based upon the *"unmatrix"* method in *"Graphics
 decomposing-a-3d-matrix/prose-2 head
   The following pseudocode works on a 4x4 homogeneous matrix:
+recomposing-to-a-3d-matrix/prose-1 steps recomposing-to-a-3d-matrix/data-1
+  #48ebd002e3632a4f
+interpolation-of-transform-functions/prose-1 text css-transforms#interpolation-of-transform-functions
+  #87e638334bf15532
+interpolation-of-transform-functions/prose-4 text css-transforms#interpolation-of-transform-functions
+  #bf0f7d885a15819f
+interpolation-of-transform-functions/prose-5 text css-transforms#interpolation-of-transform-functions
+  #ecc6dc34def5ca73
 mathematical-description/prose-1 head
   Mathematically, all transform functions can be represented as 4x4
 mathematical-description/prose-2 text geometry#4x4-abstract-matrix

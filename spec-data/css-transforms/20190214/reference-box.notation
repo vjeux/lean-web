@@ -111,10 +111,11 @@ prose transform-origin-property: If two or more values are defined and either no
       set vertical = values[0]
     return « ThePercentageOfAPosition(horizontal), ThePercentageOfAPosition(vertical), depth »
 
-helper transform-origin-property: “A third value always represents the Z position”, and it “is assumed to be 0px” where there is none
+prose transform-origin-property: A third value always represents the Z position (or offset) and must be of type <length>.
 
   operation TheDepthOfAnOrigin(values)
     if #listLength(values) > 2 then return values[2]
+    note "“If one or two values are specified, the third value is assumed to be 0px.”"
     return dimension { [[value]]: 0, [[unit]]: "px" }
 
 helper transform-origin-property: “Computes to 0%”, “to 100%”, “to 50%”: what the five keywords stand for, and any other value as it is
@@ -124,3 +125,9 @@ helper transform-origin-property: “Computes to 0%”, “to 100%”, “to 50%
     if value is ~right~ or value is ~bottom~ then return PercentageOf(100)
     if value is ~center~ then return PercentageOf(50)
     return value
+
+prose transform-origin-property: The transform-origin property is a resolved value special case property like height.
+
+  operation IsTheOriginOfTransforms(name)
+    if name is "transform-origin" then return true else return false
+

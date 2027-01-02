@@ -142,11 +142,9 @@ helper serialize-a-css-value: “If component values can be omitted or replaced 
 
   operation TheShortestValueOf(name, value)
     if value is not a List then return value
-    if name is one of ("translate", "rotate", "scale") then
-      if value[0] is ~none~ then return value
-      if name is "translate" then return TheShortestTranslation(value)
-      if name is "rotate" then return TheShortestRotation(value)
-      return TheShortestScaling(value)
+    if name is "translate" then return TheShortestTranslation(value)
+    if name is "rotate" then return TheShortestRotation(value)
+    if name is "scale" then return TheShortestScaling(value)
     if name is "transform-origin" then return TheShortestOrigin(value)
     if name is one of ("border-spacing", "border-image-repeat", "border-image-width", "border-image-outset", "mask-border-repeat", "mask-border-width", "mask-border-outset", "scroll-snap-align") then return TheShortestSides(value)
     if name is one of ("border-image-slice", "mask-border-slice") then return TheShortestSlices(value)

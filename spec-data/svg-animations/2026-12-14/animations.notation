@@ -35,7 +35,7 @@ prose TargetAttributes: Unlike SMIL Animation, the attributeType attribute is no
       if isTransform is false then return ~not animatable~
       if TheTransformTypeOf(element) is "rotate" then return ~rotation~
       return ~numbers~
-    if isTransform is true then return ~other~
+    if isTransform is true and CanAnimateATransformList(element) is true then return ~transforms~
     let kind = TheKindOfAnAttribute(target, name)
     if IsAnSVGElementNamed(element, "set") is true and kind is ~color~ then return ~other~
     return kind
@@ -120,7 +120,7 @@ prose ValueAttributes: All three attributes must be parsed using the rules for p
     if IsAnSVGElementNamed(element, "animateTransform") is true then return ParseTheNumbersOfATransform(TheTransformTypeOf(element), text)
     let target = TheTargetElementOf(element)
     let name = TheAttributeNameOf(element)
-    if IsATransformAttribute(name) is true then return ParseATransformAttribute(text)
+    if kind is ~transforms~ then return ParseATransformAttribute(text)
     let isOfAll = false
     if IsAnimatedAsAProperty(target, name) is true then set isOfAll = IsAWordOfAllProperties(text)
     if kind is ~other~ then
@@ -396,6 +396,7 @@ helper AnimateElement: “add to the underlying value”: transforms are multipl
   operation AddAnimatedValues(underlying, value, element, kind)
     if IsAnSVGElementNamed(element, "animateMotion") is true then return Multiplied(underlying, value)
     if IsAnSVGElementNamed(element, "animateTransform") is true then return #listConcat(underlying, value)
+    if kind is ~transforms~ then return TheEffectOfAnAdditiveTransformAnimation(underlying, value)
     return AddNumbers(kind, underlying, value)
 
 prose Inheritance: SVG allows both attributes and properties to be animated. If a given attribute or property is inheritable by descendants, then animations on a parent element such as a 'g' element has the effect of propagating the attribute or property animation values to descendant elements as the animation proceeds; thus, descendant elements can inherit animated attributes and properties from their ancestors.
@@ -911,8 +912,7 @@ helper ClockValueSyntax: a clock value of a fragment identifier
 helper AnimationAttributesAndProperties: whether a property can be animated: not those that SVG 2 says so of
 
   operation IsAPropertyAnimatable(name)
-    note "Not `transform-origin`, which no browser animates: docs/spec-issues/svg-animated-transform-origin.md."
-    if name is "transform-origin" then return false
+    if IsAnimatedAmongTransforms(name) is false then return false
     if #isInTable(~svg2-properties~, 2, name) and #tableValue(~svg2-properties~, 2, name, 11) is "no" then return false
     return true
 
@@ -920,6 +920,7 @@ open complexDistances: Distance functions for all other data types are not defin
   chosen: as `linear`, as Chromium and WebKit do; Firefox takes the distance of the lists as vectors
 
   operation TheModeForPacedAnimation(element, kind)
+    if kind is ~transforms~ then return TheModeForPacedTransforms()
     if kind is one of (~numbers~, ~path~, ~dashes~) and IsAnSVGElementNamed(element, "animate") is true then return "linear"
     return "paced"
 

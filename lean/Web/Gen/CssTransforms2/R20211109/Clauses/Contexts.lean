@@ -16,10 +16,19 @@ def «HasThePreserve3DStyle» : Alg :=
       [
         .if_ 0x01 (.is (.call n%"CanHaveThreeDimensions" [.var n%"element"]) (.lit (.bool false)))
           [.return_ 0x0100 (.lit (.bool false))] [],
-        .if_ 0x02
+        .return_ 0x02 (.call n%"IsTheFlatteningOverridden" [.var n%"element"])] }
+
+def «IsTheFlatteningOverridden» : Alg :=
+  { id := n%"IsTheFlatteningOverridden",
+    clause := n%"transformed-element-hierarchies",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
           (.is (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"transform-style")])
-            (.lit (.enum n%"preserve-3d"))) [.return_ 0x0200 (.lit (.bool true))] [],
-        .return_ 0x03 (.lit (.bool false))] }
+            (.lit (.enum n%"preserve-3d"))) [.return_ 0x0100 (.lit (.bool true))] [],
+        .return_ 0x02 (.lit (.bool false))] }
 
 def «TheUsedTransformStyleOf» : Alg :=
   { id := n%"TheUsedTransformStyleOf",

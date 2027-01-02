@@ -588,6 +588,182 @@ def «css-transforms-properties:10:9» : List (Lit × Lit) :=
     (.string u%"by computed value", .string u%"per grammar"),
     (.string u%"discrete", .string u%"per grammar")]
 
+def «svg-animate-element/table-1» : List (Lit × Lit) :=
+  [(.string u%"<transform-list>", .string u%"yes")]
+
+def «svg-animate-element/table-1:1» : List (Lit × Lit) :=
+  [(.string u%"<transform-list>", .string u%"yes")]
+
+def «svg-animate-element/table-1:1:2» : List (Lit × Lit) :=
+  [(.string u%"<transform-list>", .string u%"yes")]
+
+def «svg-animate-element/table-1:1:3» : List (Lit × Lit) :=
+  [(.string u%"<transform-list>", .string u%"yes")]
+
+def «svg-animate-element/table-1:1:4» : List (Lit × Lit) :=
+  [(.string u%"<transform-list>", .string u%"yes")]
+
+def «svg-animate-element/table-1:1:5» : List (Lit × Lit) :=
+  [(.string u%"<transform-list>", .string u%"no")]
+
+def «svg-animate-element/table-1:1:6» : List (Lit × Lit) :=
+  [(.string u%"<transform-list>", .string u%"yes")]
+
+set_option exponentiation.threshold 16777216 in
+def «svg-animate-element/table-1:1:7» : List (Lit × Lit) :=
+  [
+    (.string u%"<transform-list>", .string u%"Additive for animateTransform means that a transformation is post-multiplied to the base set of transformations.")]
+
+def «svg-animate-element/table-1:2» : List (Lit × Lit) :=
+  [(.string u%"yes", .string u%"<transform-list>")]
+
+def «svg-animate-element/table-1:2:1» : List (Lit × Lit) :=
+  [(.string u%"yes", .string u%"<transform-list>")]
+
+def «svg-animate-element/table-1:2:3» : List (Lit × Lit) :=
+  [(.string u%"yes", .string u%"yes")]
+
+def «svg-animate-element/table-1:2:4» : List (Lit × Lit) :=
+  [(.string u%"yes", .string u%"yes")]
+
+def «svg-animate-element/table-1:2:5» : List (Lit × Lit) :=
+  [(.string u%"yes", .string u%"no")]
+
+def «svg-animate-element/table-1:2:6» : List (Lit × Lit) :=
+  [(.string u%"yes", .string u%"yes")]
+
+set_option exponentiation.threshold 16777216 in
+def «svg-animate-element/table-1:2:7» : List (Lit × Lit) :=
+  [
+    (.string u%"yes", .string u%"Additive for animateTransform means that a transformation is post-multiplied to the base set of transformations.")]
+
+def «svg-animate-element/table-1:3» : List (Lit × Lit) :=
+  [(.string u%"yes", .string u%"<transform-list>")]
+
+def «svg-animate-element/table-1:3:1» : List (Lit × Lit) :=
+  [(.string u%"yes", .string u%"<transform-list>")]
+
+def «svg-animate-element/table-1:3:2» : List (Lit × Lit) :=
+  [(.string u%"yes", .string u%"yes")]
+
+def «svg-animate-element/table-1:3:4» : List (Lit × Lit) :=
+  [(.string u%"yes", .string u%"yes")]
+
+def «svg-animate-element/table-1:3:5» : List (Lit × Lit) :=
+  [(.string u%"yes", .string u%"no")]
+
+def «svg-animate-element/table-1:3:6» : List (Lit × Lit) :=
+  [(.string u%"yes", .string u%"yes")]
+
+set_option exponentiation.threshold 16777216 in
+def «svg-animate-element/table-1:3:7» : List (Lit × Lit) :=
+  [
+    (.string u%"yes", .string u%"Additive for animateTransform means that a transformation is post-multiplied to the base set of transformations.")]
+
+def «svg-animate-element/table-1:4» : List (Lit × Lit) :=
+  [(.string u%"yes", .string u%"<transform-list>")]
+
+def «svg-animate-element/table-1:4:1» : List (Lit × Lit) :=
+  [(.string u%"yes", .string u%"<transform-list>")]
+
+def «svg-animate-element/table-1:4:2» : List (Lit × Lit) :=
+  [(.string u%"yes", .string u%"yes")]
+
+def «svg-animate-element/table-1:4:3» : List (Lit × Lit) :=
+  [(.string u%"yes", .string u%"yes")]
+
+def «svg-animate-element/table-1:4:5» : List (Lit × Lit) :=
+  [(.string u%"yes", .string u%"no")]
+
+def «svg-animate-element/table-1:4:6» : List (Lit × Lit) :=
+  [(.string u%"yes", .string u%"yes")]
+
+set_option exponentiation.threshold 16777216 in
+def «svg-animate-element/table-1:4:7» : List (Lit × Lit) :=
+  [
+    (.string u%"yes", .string u%"Additive for animateTransform means that a transformation is post-multiplied to the base set of transformations.")]
+
+def «svg-animate-element/table-1:5» : List (Lit × Lit) :=
+  [(.string u%"no", .string u%"<transform-list>")]
+
+def «svg-animate-element/table-1:5:1» : List (Lit × Lit) :=
+  [(.string u%"no", .string u%"<transform-list>")]
+
+def «svg-animate-element/table-1:5:2» : List (Lit × Lit) :=
+  [(.string u%"no", .string u%"yes")]
+
+def «svg-animate-element/table-1:5:3» : List (Lit × Lit) :=
+  [(.string u%"no", .string u%"yes")]
+
+def «svg-animate-element/table-1:5:4» : List (Lit × Lit) :=
+  [(.string u%"no", .string u%"yes")]
+
+def «svg-animate-element/table-1:5:6» : List (Lit × Lit) :=
+  [(.string u%"no", .string u%"yes")]
+
+set_option exponentiation.threshold 16777216 in
+def «svg-animate-element/table-1:5:7» : List (Lit × Lit) :=
+  [
+    (.string u%"no", .string u%"Additive for animateTransform means that a transformation is post-multiplied to the base set of transformations.")]
+
+def «svg-animate-element/table-1:6» : List (Lit × Lit) :=
+  [(.string u%"yes", .string u%"<transform-list>")]
+
+def «svg-animate-element/table-1:6:1» : List (Lit × Lit) :=
+  [(.string u%"yes", .string u%"<transform-list>")]
+
+def «svg-animate-element/table-1:6:2» : List (Lit × Lit) :=
+  [(.string u%"yes", .string u%"yes")]
+
+def «svg-animate-element/table-1:6:3» : List (Lit × Lit) :=
+  [(.string u%"yes", .string u%"yes")]
+
+def «svg-animate-element/table-1:6:4» : List (Lit × Lit) :=
+  [(.string u%"yes", .string u%"yes")]
+
+def «svg-animate-element/table-1:6:5» : List (Lit × Lit) :=
+  [(.string u%"yes", .string u%"no")]
+
+set_option exponentiation.threshold 16777216 in
+def «svg-animate-element/table-1:6:7» : List (Lit × Lit) :=
+  [
+    (.string u%"yes", .string u%"Additive for animateTransform means that a transformation is post-multiplied to the base set of transformations.")]
+
+set_option exponentiation.threshold 16777216 in
+def «svg-animate-element/table-1:7» : List (Lit × Lit) :=
+  [
+    (.string u%"Additive for animateTransform means that a transformation is post-multiplied to the base set of transformations.", .string u%"<transform-list>")]
+
+set_option exponentiation.threshold 16777216 in
+def «svg-animate-element/table-1:7:1» : List (Lit × Lit) :=
+  [
+    (.string u%"Additive for animateTransform means that a transformation is post-multiplied to the base set of transformations.", .string u%"<transform-list>")]
+
+set_option exponentiation.threshold 16777216 in
+def «svg-animate-element/table-1:7:2» : List (Lit × Lit) :=
+  [
+    (.string u%"Additive for animateTransform means that a transformation is post-multiplied to the base set of transformations.", .string u%"yes")]
+
+set_option exponentiation.threshold 16777216 in
+def «svg-animate-element/table-1:7:3» : List (Lit × Lit) :=
+  [
+    (.string u%"Additive for animateTransform means that a transformation is post-multiplied to the base set of transformations.", .string u%"yes")]
+
+set_option exponentiation.threshold 16777216 in
+def «svg-animate-element/table-1:7:4» : List (Lit × Lit) :=
+  [
+    (.string u%"Additive for animateTransform means that a transformation is post-multiplied to the base set of transformations.", .string u%"yes")]
+
+set_option exponentiation.threshold 16777216 in
+def «svg-animate-element/table-1:7:5» : List (Lit × Lit) :=
+  [
+    (.string u%"Additive for animateTransform means that a transformation is post-multiplied to the base set of transformations.", .string u%"no")]
+
+set_option exponentiation.threshold 16777216 in
+def «svg-animate-element/table-1:7:6» : List (Lit × Lit) :=
+  [
+    (.string u%"Additive for animateTransform means that a transformation is post-multiplied to the base set of transformations.", .string u%"yes")]
+
 def «svg-transform-functions/table-1» : List (Lit × Lit) :=
   [
     (.string u%"translate", .string u%"<translate()>"),

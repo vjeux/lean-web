@@ -20,3 +20,5 @@ return TheProductOf(matrix, The3DTranslationMatrix(0 - origin[0], 0 - origin[1],
 TheStackLevelOfATransformedElement: css-position-4#painting-order
 TheUsedBackgroundAttachment: css-backgrounds#background-attachment
 TheOverflowAreaAfterATransform: css-overflow-3#scrollable-overflow-region
+TheValueOfATransformForATransition: css-transitions-1#starting
+IsTheOriginOfTransforms: cssom-1#resolved-values

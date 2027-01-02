@@ -1,0 +1,12 @@
+# not yet: chromium, firefox, webkit
+# The animation type of `rotate` is “as SLERP” (CSS Transforms 2 §5), which is no procedure for addition, and then the second value counts alone (CSS Values 4 §3). Chromium and Firefox turn by one behind the other,
+# and WebKit gives the second one, less two turns. `tests/operations/combining.js` asks it. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, Jan 2 2027.
+
+rotate: 400deg with `composite: "add"` on top of rotate: x 90deg
+
+standard:
+400deg
+chromium, firefox:
+0.889 -0.324 0.324 96.718deg
+webkit:
+-320deg

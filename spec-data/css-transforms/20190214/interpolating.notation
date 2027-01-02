@@ -1,0 +1,138 @@
+# Interpolation of transforms (§11 to §13). `p` is how far it is from the first value to the second one, and a list stands for the property: none for `none`. What makes a pixel of a percentage is the reference box, so
+# functions whose arguments can't be calculated with one another by themselves are made numbers first, by width and height.
+
+prose interpolation-of-transforms: If both _VA_ and _VB_ are none:
+
+  operation InterpolatedTransforms(VA, VB, p, width, height, element)
+    if VA is ~none~ and VB is ~none~ then return ~none~
+    let (a, b) = « AsAListOfFunctions(VA), AsAListOfFunctions(VB) »
+    return TheFunctionsInterpolated(WithTheLengthOf(a, b), WithTheLengthOf(b, a), p, width, height, element)
+
+prose interpolation-of-transforms: Treating none as a list of zero length, if _VA_ or _VB_ differ in length:
+
+  operation AsAListOfFunctions(value)
+    if value is ~none~ then return « »
+    return value
+
+prose interpolation-of-transforms: extend the shorter list to the length of the longer list, setting the function at each additional position to the identity transform function matching the function at the corresponding position in the longer list.
+
+  operation WithTheLengthOf(list, other)
+    let extended = #copy(list)
+    for each index in TheExclusiveRange(#listLength(list), #listLength(other)) do #append(TheIdentityTransformFunctionMatching(other[index]), extended)
+    return extended
+
+prose interpolation-of-transforms: Let _VResult_ be an empty list. Beginning at the start of _VA_ and _VB_, compare the corresponding functions at each position:
+
+  operation TheFunctionsInterpolated(VA, VB, p, width, height, element)
+    let VResult = « »
+    for each index in IndicesOf(VA)
+      if DoFunctionsGoTogether(VA[index], VB[index]) is false then
+        #append(TheRestInterpolated(#drop(VA, index), #drop(VB, index), p, width, height, element), VResult)
+        return VResult
+      #append(TheFunctionInterpolated(VA[index], VB[index], p, width, height, element), VResult)
+    return VResult
+
+prose interpolation-of-transforms: If the pair do not have a common name or primitive transform function, post-multiply the remaining transform functions in each of _VA_ and _VB_ respectively to produce two 4x4 matrices. Interpolate these two matrices as described in §13 Interpolation of Matrices, append the result to _VResult_, and cease iterating over _VA_ and _VB_.
+
+  operation TheRestInterpolated(VA, VB, p, width, height, element)
+    return InterpolatedMatrices(TheMatrixOfATransform(VA, width, height, element), TheMatrixOfATransform(VB, width, height, element), p)
+
+prose interpolation-of-transforms: While the functions have either the same name, or are derivatives of the same primitive transform function, interpolate the corresponding pair of functions as described in §12 Interpolation of primitives and derived transform functions and append the result to _VResult_.
+
+  operation DoFunctionsGoTogether(a, b)
+    if a.[[name]] is b.[[name]] then return true
+    let primitive = ThePrimitiveOf(a.[[name]])
+    if primitive is ~none~ then return false
+    if primitive is ThePrimitiveOf(b.[[name]]) then return true
+    return false
+
+helper transform-primitives: the primitive that a function is derived from, or ~none~: what is a translation or a scaling in the plane or in space, or a rotation
+
+  operation ThePrimitiveOf(name)
+    if name is one of (~translate~, ~translatex~, ~translatey~, ~translatez~, ~translate3d~) then return ~translate~
+    if name is one of (~scale~, ~scalex~, ~scaley~, ~scalez~, ~scale3d~) then return ~scale~
+    if name is one of (~rotate~, ~rotatex~, ~rotatey~, ~rotatez~, ~rotate3d~) then return ~rotate~
+    return ~none~
+
+prose terminology: A transform function that is equivalent to a identity 4x4 matrix (see Mathematical Description of Transform Functions).
+
+  operation TheIdentityTransformFunctionMatching(function)
+    if IsA3DTransformFunction(function) is true then return TheIdentity3DTransformFunctionMatching(function)
+    let name = function.[[name]]
+    if name is ~matrix~ then return transform function { [[name]]: name, [[arguments]]: « 1, 0, 0, 1, 0, 0 » }
+    let same = 0
+    if ThePrimitiveOf(name) is ~scale~ then set same = 1
+    let arguments = « »
+    for each argument in function.[[arguments]] do #append(same, arguments)
+    return transform function { [[name]]: name, [[arguments]]: arguments }
+
+# Two functions (§12).
+
+prose interpolation-of-transform-functions: Two transform functions with the same name and the same number of arguments are interpolated numerically without a former conversion. The calculated value will be of the same transform function type with the same number of arguments. Special rules apply to <matrix()>.
+
+  operation TheFunctionInterpolated(a, b, p, width, height, element)
+    let (first, second) = « TheNumbersOfAFunction(a, width, height, element), TheNumbersOfAFunction(b, width, height, element) »
+    if IsInterpolatedAsAMatrix(a.[[name]]) is true then return InterpolatedMatrices(TheMatrixOfATransformFunction(a, width, height, element), TheMatrixOfATransformFunction(b, width, height, element), p)
+    if a.[[name]] is not b.[[name]] or #listLength(first) is not #listLength(second) then return TheFunctionInterpolatedAsItsPrimitive(a.[[name]], first, b.[[name]], second, p)
+    if a.[[name]] is ~rotate3d~ then return TheRotationsInterpolated(first, second, p)
+    return transform function { [[name]]: a.[[name]], [[arguments]]: TheNumbersInterpolated(first, second, p) }
+
+prose interpolation-of-transform-functions: Two different types of transform functions that share the same primitive, or transform functions of the same type with different number of arguments can be interpolated. Both transform functions need a former conversion to the common primitive first and get interpolated numerically afterwards.
+
+  operation TheFunctionInterpolatedAsItsPrimitive(firstName, first, secondName, second, p)
+    if firstName is ~skew~ then return transform function { [[name]]: ~skew~, [[arguments]]: TheNumbersInterpolated(TheAnglesOfASkew(first), TheAnglesOfASkew(second), p) }
+    if IsARotationAroundAPoint(firstName, first) is true or IsARotationAroundAPoint(secondName, second) is true then return transform function { [[name]]: ~rotate~, [[arguments]]: TheNumbersInterpolated(TheRotationWithItsPoint(first), TheRotationWithItsPoint(second), p) }
+    if ThePrimitiveOf(firstName) is ~rotate~ then return TheRotationsInterpolated(The3DRotationThatItIs(firstName, first), The3DRotationThatItIs(secondName, second), p)
+    let a = TheArgumentsOfThePrimitive(firstName, first, secondName)
+    let b = TheArgumentsOfThePrimitive(secondName, second, firstName)
+    return transform function { [[name]]: ThePrimitiveForBoth(firstName, secondName), [[arguments]]: TheNumbersInterpolated(a, b, p) }
+
+prose svg-transform-functions: The SVG transform function rotate with 3 values can not be mapped to a corresponding CSS <transform-function>.
+
+  operation IsARotationAroundAPoint(name, given)
+    if name is ~rotate~ and #listLength(given) = 3 then return true else return false
+
+prose svg-transform-functions: The 2 optional number values represent a horizontal translation value cx followed by a vertical translation value cy.
+
+  operation TheRotationWithItsPoint(given)
+    if #listLength(given) = 3 then return given
+    return « given[0], 0, 0 »
+
+prose svg-transform-functions: If the value of a transform attribute is the start or end value of a CSS Transition and the SVG transform list contains at least one rotate transform function with 3 values, the individual SVG transform functions must get post-multiplied and the resulting matrix must get mapped to a <matrix()> CSS <transform-function> and used as start/end value of the CSS Transition.
+
+  operation TheValueOfATransformForATransition(functions)
+    if functions is ~none~ then return ~none~
+    if some function in functions satisfies (IsARotationAroundAPoint(function.[[name]], function.[[arguments]]) is true) then return « TheMatrixFunctionOf(TheMatrixOfATransform(functions, null, null, null)) »
+    return functions
+
+prose interpolation-of-transform-functions: If both transform functions share a primitive in the two-dimensional space, both transform functions get converted to the two-dimensional primitive. If one or both transform functions are three-dimensional transform functions, the common three-dimensional primitive is used.
+
+  operation ThePrimitiveForBoth(a, b)
+    if ThePrimitiveOf(a) is ~translate~ then
+      if IsInThreeDimensions(a) is true or IsInThreeDimensions(b) is true then return ~translate3d~
+      return ~translate~
+    if IsInThreeDimensions(a) is true or IsInThreeDimensions(b) is true then return ~scale3d~
+    return ~scale~
+
+helper interpolation-of-transform-functions: the arguments that a translation or a scaling has as the primitive that both functions share
+
+  operation TheArgumentsOfThePrimitive(name, given, other)
+    let isOfSpace = false
+    if IsInThreeDimensions(name) is true or IsInThreeDimensions(other) is true then set isOfSpace = true
+    if ThePrimitiveOf(name) is ~translate~ then
+      if isOfSpace is true then return The3DTranslationThatItIs(name, given)
+      return TheTranslationThatItIs(name, given)
+    if isOfSpace is true then return The3DScalingThatItIs(name, given)
+    return TheScalingThatItIs(name, given)
+
+helper interpolation-of-transform-functions: whether a function is one of the three-dimensional ones
+
+  operation IsInThreeDimensions(name)
+    return IsA3DTransformFunction(transform function { [[name]]: name, [[arguments]]: « » })
+
+helper interpolation-of-transform-functions: “interpolated numerically”: each number with the one in the same place
+
+  operation TheNumbersInterpolated(a, b, p)
+    let numbers = « »
+    for each index in IndicesOf(a) do #append(InterpolatedNumber(a[index], b[index], p), numbers)
+    return numbers

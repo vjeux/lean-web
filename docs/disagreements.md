@@ -1967,7 +1967,7 @@ What the browsers do otherwise than the text of Oct 6 2026. Chromium 159.0.8154.
 
 ## CSS Transforms 1 and 2
 
-What the browsers do otherwise than the Candidate Recommendation of Level 1 of Feb 14 2019 and the Working Draft of Level 2 of Nov 9 2021, on elements of SVG. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2 ran `tests/operations/transforms.js` on Jan 2 2027; in brackets is the name of a question of that script.
+What the browsers do otherwise than the Candidate Recommendation of Level 1 of Feb 14 2019 and the Working Draft of Level 2 of Nov 9 2021, on elements of SVG. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2 ran `tests/operations/transforms.js` and `tests/operations/combining.js` on Jan 2 2027; in brackets is the name of a question of these scripts, and behind it how many more of them have the same answer.
 
 | Case | What the text says | Chromium | Firefox | WebKit | Not yet here |
 |---|---|---|---|---|---|
@@ -1989,6 +1989,18 @@ What the browsers do otherwise than the Candidate Recommendation of Level 1 of F
 | – | `backface-visibility` hides an element in a drawing that is seen from behind (Level 2 §10; a rect from behind with a style) | doesn't | as the text says | doesn't | |
 | – | No descendant element of a text can be transformed (Level 1 §2; a tspan with a transform) | as the text says | as the text says | `getCTM()` of a `tspan` has its transform | |
 | – | A `marker` and a `mask` can't be transformed (Level 1 §2; the content of a marker with a transform, the content of a mask with a transform) | as the text says | `getCTM()` of what is in one has its transform, and the picture hasn't | as the text says | |
+| `svg/transforms-by-animate` | `animate` and `set` animate a list of transforms, each of its functions (Level 1 §8.1, §11; `operations/combining`, animate from="translate(0) scale(1)" to="translate(4) scale(3)", and 44 more) | do nothing to one | do nothing to one | what stands first in both lists alone; a `matrix()` becomes the identity; `accumulate="sum"` adds the numbers of a `scale()` and takes no 1 away | `chromium`, `firefox`, `webkit` |
+| – | Two matrices of the plane are decomposed into a translation, a rotation, a scale and what is left (Level 1 §13.2; `operations/combining`, between matrix(1, 0, 1, 1, 0, 2) and none, and 71 more) | where neither mirrors, as matrices in space are decomposed (Level 2 §13.1); otherwise in a way of its own | as Chromium where neither mirrors, and mostly where one does | as the text says | |
+| – | An animation is discrete if one of two matrices has no inverse (Level 1 §13; between the lists translate(4px) scale(3) and scale(0) translate(2px), and 15 more) | as the text says | as the text says | goes through the pseudo code, which refuses none: 0.75 halfway between a scale of 3 and one of 0 | |
+| – | Quaternions are interpolated as the pseudo code has it, also the long way around (Level 2 §13.1.2; the long way: rotate3d(1, 0, 0, 170deg) to rotate3d(-1, 0.1, 0, 170deg) at 0.25, and 21 more) | the short way | as the text says | the short way | |
+| – | Two rotations whose vectors point in opposite directions are interpolated as matrices, for the vectors aren't equal (Level 2 §14; rotate between 400deg and 0 0 -1 60deg, and one more) | by their angles, 170deg | as the text says, −10deg | by their angles, 170deg | |
+| – | “A direction vector that cannot be normalized, such as [0,0,0], will cause the rotation to not be applied” (Level 2 §12.2; rotate between 400deg and 0 0 0 60deg, and 32 more) | as the text says | as the text says | its angle counts: 20deg for 200deg, and `0 0 0 30deg` from `none` | |
+| – | “(0, 0, 1) if both angles are zero” (Level 2 §14; rotate between x 0deg and 0deg, and six more) | as the text says | as the text says | keeps the first vector, `x 0deg` | |
+| – | A matrix whose `m44` isn't 1 is what the pseudo code makes of it (Level 2 §13.1.3; the list perspective(10px) rotateX(60deg) accumulated to translate3d(1px, 2px, 3px) scale3d(2, 2, 2), and three more) | as the text says; but the `m44` of 2 in a matrix that is accumulated to `none` stays | divided by its `m44`, which is the same projection | as Firefox | |
+| – | Nothing for `scale`; of `scale()` in a list two values are accumulated to their sum less 1 (Level 2 §15, [the page](spec-issues/addition-of-scale-and-rotate.md); scale: 3 on top of 3 by accumulate, and 35 more) | multiplies, 9 | as in a list, 5 | as in a list, 5 | |
+| `css/rotation-added-to-another-axis` | Of two values of `rotate` about different axes that are added the second one counts, for “as SLERP” is no procedure for addition (Level 2 §5 with CSS Values 4 §3, [the page](spec-issues/addition-of-scale-and-rotate.md); rotate: 400deg on top of x 90deg by add, and 35 more) | one rotation behind the other | one rotation behind the other | the second one, and −320deg for 400deg | `chromium`, `firefox`, `webkit` |
+| – | The angles of two rotations about one axis are added, also where the vectors point in opposite directions (the same page; rotate: 0 0 -1 60deg on top of 400deg by add, and three more) | 340deg | as quaternions, −20deg | 340deg | |
+| – | `none` on top of `none` is `none` (Level 2 §5; scale: none on top of none by add) | `1` for `scale`, and `none` for the other two | as the text says | as the text says | |
 
 ## CSS Masking 1
 

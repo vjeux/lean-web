@@ -167,14 +167,22 @@ def «TheStackLevelOfATransformedElement» : Alg :=
     quantities := true,
     body := .steps
       [
+        .if_ 0x01
+          (.is (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"position")])
+            (.lit (.enum n%"static"))) [.return_ 0x0100 (.lit (.math 0 1))] [],
+        .return_ 0x02 (.call n%"TheStackLevelOfAPositionedElementWithATransform" [.var n%"element"])] }
+
+def «TheStackLevelOfAPositionedElementWithATransform» : Alg :=
+  { id := n%"TheStackLevelOfAPositionedElementWithATransform",
+    clause := n%"transform-rendering",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
         .let_ 0x01 n%"level"
           (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"z-index")]),
-        .if_ 0x02
-          (.or
-            [
-              .is (.var n%"level") (.lit (.enum n%"auto")),
-              .is (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"position")])
-                (.lit (.enum n%"static"))]) [.return_ 0x0200 (.lit (.math 0 1))] [],
+        .if_ 0x02 (.is (.var n%"level") (.lit (.enum n%"auto")))
+          [.return_ 0x0200 (.lit (.math 0 1))] [],
         .return_ 0x03 (.var n%"level")] }
 
 def «EstablishesAContainingBlockByATransform» : Alg :=

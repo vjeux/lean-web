@@ -25,17 +25,24 @@ prose mathematical-description: A 2D skew like transformation with the parameter
 
   operation TheMatrixOfASkew(angles)
     let (alpha, beta) = angles
-    return AbstractMatrix(« 1, TheTangentOf(InRadians(beta)), 0, 0, TheTangentOf(InRadians(alpha)), 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 »)
+    return AbstractMatrix(« 1, TheTangentInAMatrix(beta), 0, 0, TheTangentInAMatrix(alpha), 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 »)
+
+helper mathematical-description: the tangent in the matrix of a skew. A quarter of a turn has none, and of its own `tan()` CSS Values 4 (10.4) says “whatever the correct numeric answer is for the closest approximation to the input they are capable of representing”: here that of the nearest Number, as in Chromium and WebKit (docs/open-points.md)
+
+  operation TheTangentInAMatrix(angle)
+    let quarters = angle / 90
+    if quarters is an integer and quarters modulo 2 = 1 then return TheTangentOf(#toMath(#toNumber(InRadians(angle))))
+    return TheTangentOf(InRadians(angle))
 
 prose mathematical-description: A 2D skew transformation along the X axis with the parameter alpha is equivalent to the matrix:
 
   operation The2DSkewXMatrix(alpha)
-    return AbstractMatrix(« 1, 0, 0, 0, TheTangentOf(InRadians(alpha)), 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 »)
+    return AbstractMatrix(« 1, 0, 0, 0, TheTangentInAMatrix(alpha), 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 »)
 
 prose mathematical-description: A 2D skew transformation along the Y axis with the parameter beta is equivalent to the matrix:
 
   operation The2DSkewYMatrix(beta)
-    return AbstractMatrix(« 1, TheTangentOf(InRadians(beta)), 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 »)
+    return AbstractMatrix(« 1, TheTangentInAMatrix(beta), 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 »)
 
 prose terminology: A 3x2 transformation matrix, or a 4x4 matrix where the items m<sub>31</sub>, m<sub>32</sub>, m<sub>13</sub>, m<sub>23</sub>, m<sub>43</sub>, m<sub>14</sub>, m<sub>24</sub>, m<sub>34</sub> are equal to 0 and m<sub>33</sub>, m<sub>44</sub> are equal to 1.
 

@@ -84,8 +84,12 @@ def «TheKindOfTheAnimatedValue» : Alg :=
               (.is (.call n%"TheTransformTypeOf" [.var n%"element"]) (.lit (.string u%"rotate")))
               [.return_ 0x060200 (.lit (.enum n%"rotation"))] [],
             .return_ 0x0603 (.lit (.enum n%"numbers"))] [],
-        .if_ 0x07 (.is (.var n%"isTransform") (.lit (.bool true)))
-          [.return_ 0x0700 (.lit (.enum n%"other"))] [],
+        .if_ 0x07
+          (.and
+            [
+              .is (.var n%"isTransform") (.lit (.bool true)),
+              .is (.call n%"CanAnimateATransformList" [.var n%"element"]) (.lit (.bool true))])
+          [.return_ 0x0700 (.lit (.enum n%"transforms"))] [],
         .let_ 0x08 n%"kind" (.call n%"TheKindOfAnAttribute" [.var n%"target", .var n%"name"]),
         .if_ 0x09
           (.and
@@ -335,7 +339,7 @@ def «ParseAnAnimatedValue» : Alg :=
                 [.call n%"TheTransformTypeOf" [.var n%"element"], .var n%"text"])] [],
         .let_ 0x03 n%"target" (.call n%"TheTargetElementOf" [.var n%"element"]),
         .let_ 0x04 n%"name" (.call n%"TheAttributeNameOf" [.var n%"element"]),
-        .if_ 0x05 (.is (.call n%"IsATransformAttribute" [.var n%"name"]) (.lit (.bool true)))
+        .if_ 0x05 (.is (.var n%"kind") (.lit (.enum n%"transforms")))
           [.return_ 0x0500 (.call n%"ParseATransformAttribute" [.var n%"text"])] [],
         .let_ 0x06 n%"isOfAll" (.lit (.bool false)),
         .if_ 0x07
@@ -1188,7 +1192,12 @@ def «AddAnimatedValues» : Alg :=
             (.call n%"IsAnSVGElementNamed" [.var n%"element", .lit (.string u%"animateTransform")])
             (.lit (.bool true)))
           [.return_ 0x0200 (.prim .listConcat [.var n%"underlying", .var n%"value"])] [],
-        .return_ 0x03 (.call n%"AddNumbers" [.var n%"kind", .var n%"underlying", .var n%"value"])] }
+        .if_ 0x03 (.is (.var n%"kind") (.lit (.enum n%"transforms")))
+          [
+            .return_ 0x0300
+              (.call n%"TheEffectOfAnAdditiveTransformAnimation"
+                [.var n%"underlying", .var n%"value"])] [],
+        .return_ 0x04 (.call n%"AddNumbers" [.var n%"kind", .var n%"underlying", .var n%"value"])] }
 
 def «TheAnimatedDeclarationsFor» : Alg :=
   { id := n%"TheAnimatedDeclarationsFor",
@@ -2633,16 +2642,15 @@ def «IsAPropertyAnimatable» : Alg :=
     quantities := true,
     body := .steps
       [
-        .note 0x01,
-        .if_ 0x02 (.is (.var n%"name") (.lit (.string u%"transform-origin")))
-          [.return_ 0x0200 (.lit (.bool false))] [],
-        .if_ 0x03
+        .if_ 0x01 (.is (.call n%"IsAnimatedAmongTransforms" [.var n%"name"]) (.lit (.bool false)))
+          [.return_ 0x0100 (.lit (.bool false))] [],
+        .if_ 0x02
           (.and
             [
               .pred .isInTable [.lit (.enum n%"svg2-properties:2"), .var n%"name"],
               .is (.prim .tableValue [.lit (.enum n%"svg2-properties:2:11"), .var n%"name"])
-                (.lit (.string u%"no"))]) [.return_ 0x0300 (.lit (.bool false))] [],
-        .return_ 0x04 (.lit (.bool true))] }
+                (.lit (.string u%"no"))]) [.return_ 0x0200 (.lit (.bool false))] [],
+        .return_ 0x03 (.lit (.bool true))] }
 
 def «TheModeForPacedAnimation» : Alg :=
   { id := n%"TheModeForPacedAnimation",
@@ -2651,14 +2659,16 @@ def «TheModeForPacedAnimation» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01
+        .if_ 0x01 (.is (.var n%"kind") (.lit (.enum n%"transforms")))
+          [.return_ 0x0100 (.call n%"TheModeForPacedTransforms" [])] [],
+        .if_ 0x02
           (.and
             [
               .isOneOf (.var n%"kind")
                 [.lit (.enum n%"numbers"), .lit (.enum n%"path"), .lit (.enum n%"dashes")],
               .is (.call n%"IsAnSVGElementNamed" [.var n%"element", .lit (.string u%"animate")])
-                (.lit (.bool true))]) [.return_ 0x0100 (.lit (.string u%"linear"))] [],
-        .return_ 0x02 (.lit (.string u%"paced"))] }
+                (.lit (.bool true))]) [.return_ 0x0200 (.lit (.string u%"linear"))] [],
+        .return_ 0x03 (.lit (.string u%"paced"))] }
 
 def «TheNumbersOfTheTransformBelow» : Alg :=
   { id := n%"TheNumbersOfTheTransformBelow",

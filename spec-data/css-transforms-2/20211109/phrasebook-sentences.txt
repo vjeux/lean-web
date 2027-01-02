@@ -66,3 +66,6 @@ if matrix.[[m33 element]] < 0 then return false
 DoTransformsEstablishAContainingBlock: css-position-3#absolute-positioning-containing-block
 HasItsOwnPlane: css-transforms-2#3d-rendering-contexts
 IsA3DMatrix: css-transforms-2#matrix-interpolation
+IsTheOriginOfAPerspective: cssom-1#resolved-values
+InterpolatedIndividualTransform: web-animations-1#the-effect-value-of-a-keyframe-animation-effect
+AccumulatedIndividualTransform: web-animations-1#effect-composition

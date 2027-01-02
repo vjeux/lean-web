@@ -157,12 +157,12 @@ prose 3.2.2: If a list of values is used, the animation will apply the values in
     let from = TheValueInAnAttribute(element, kind, "from")
     let to = TheValueInAnAttribute(element, kind, "to")
     let by = TheValueInAnAttribute(element, kind, "by")
-    if from is ~failure~ or to is ~failure~ then return ~failure~
+    if from is ~failure~ or to is ~failure~ or IsAnEndWithoutTransforms(kind, to) is true then return ~failure~
     if to is not ~not specified~ then
       if isSet is true then return Record { [[form]]: ~values~, [[values]]: « to » }
       if from is ~not specified~ then return Record { [[form]]: ~to~, [[values]]: « to » }
       return Record { [[form]]: ~from-to~, [[values]]: « from, to » }
-    if by is ~failure~ or by is not a List or isSet is true or CanBeAdded(kind) is false then return ~failure~
+    if by is ~failure~ or by is not a List or isSet is true or CanBeAdded(kind) is false or IsAnEndWithoutTransforms(kind, by) is true then return ~failure~
     if from is ~not specified~ then return Record { [[form]]: ~by~, [[values]]: « TheMultipleOf(kind, by, 0), by » }
     if from is not a List then return ~failure~
     let sum = AddNumbers(kind, from, by)
@@ -315,7 +315,7 @@ prose 3.2.3: Defines interpolation to produce an even pace of change across the 
 helper 3.2.3: a value between two others; those that have nothing between them, as a word and a number or two lists of other lengths, change at the middle, as in all three engines
 
   operation Interpolated(kind, a, b, part)
-    if kind is one of (~path~, ~dashes~) then return InterpolatedByItsOwnRule(kind, a, b, part)
+    if kind is one of (~path~, ~dashes~, ~transforms~) then return InterpolatedByItsOwnRule(kind, a, b, part)
     if a is not a List or b is not a List or #listLength(a) is not #listLength(b) then
       if part < 1 / 2 then return a else return b
     let mixed = « »
@@ -345,6 +345,7 @@ prose heading-35: This attribute is ignored if the target attribute value does n
 prose heading-36: `f<sub>i</sub>(t) = (ve * i) + f(t) ; i >= 1`
 
   operation AddMultipleTimes(kind, value, last, i)
+    if kind is ~transforms~ then return TheAccumulatedTransforms(value, last, i)
     return AddNumbers(kind, value, TheMultipleOf(kind, last, i))
 
 helper 3.3.6: “add to the underlying value”; nothing is under it when it has no numbers, and of a list that is longer than the other the rest stays as it is
@@ -352,6 +353,7 @@ helper 3.3.6: “add to the underlying value”; nothing is under it when it has
   operation AddNumbers(kind, a, b)
     if a is not a List then return b
     if kind is ~path~ then return TheEffectOfAnAdditivePathAnimation(a, b)
+    if kind is ~transforms~ then return TheSumOfTwoTransformLists(a, b)
     let sum = « »
     for each i in TheExclusiveRange(0, #max(#listLength(a), #listLength(b)))
       if i >= #listLength(b) then #append(a[i], sum)
@@ -363,6 +365,7 @@ helper 3.2.2: a value as many times as it is asked for, and for “starting from
 
   operation TheMultipleOf(kind, value, times)
     if kind is ~path~ then return TheCommandsMultiplied(value, times)
+    if kind is ~transforms~ and times = 0 then return TheNeutralElementOf(value)
     return MappedWith(value, steps(given part: return WithTheNumber(part, TheNumberOfAPart(part) * times)))
 
 # Targets.
@@ -395,6 +398,7 @@ helper heading-46: “the current base value” as the numbers that a to animati
   operation TheNumbersBelow(element, below, to)
     if IsAnSVGElementNamed(element, "animateMotion") is true then return « 0, 0 »
     if IsAnSVGElementNamed(element, "animateTransform") is true then return TheNumbersOfTheTransformBelow(element, below)
+    if IsATransformAttribute(TheAttributeNameOf(element)) is true then return WhatAToAnimationOfTransformsBeginsWith(to)
     if below is a List and #isEmpty(below) and IsAListThatGrowsFromZeros(TheAttributeNameOf(element)) is true then return TheMultipleOf(~numbers~, to, 0)
     return below
 

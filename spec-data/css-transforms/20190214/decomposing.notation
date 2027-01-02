@@ -1,0 +1,70 @@
+# Interpolation of matrices in the plane (§13). A decomposed matrix is a Record `decomposed matrix` { [[translation]], [[scale]], [[angle]], [[m11]], [[m12]], [[m21]], [[m22]] }, with the angle in degrees.
+# The pseudo code calls an element by its column and then its row, as `matrix3d()` has them: matrix[3][1] is the element 4 · 3 + 1.
+
+prose matrix-interpolation: When interpolating between two matrices, each matrix is decomposed into the corresponding translation, rotation, scale, skew. Each corresponding component of the decomposed matrices gets interpolated numerically and recomposed back to a matrix in a final step.
+
+  operation TheMatricesOfThePlaneInterpolated(A, B, p)
+    let (a, b) = « TheDecomposed2DMatrix(A), TheDecomposed2DMatrix(B) »
+    if a is ~failure~ or b is ~failure~ then return ADiscreteStep(A, B, p)
+    perform PrepareDecomposedMatrices(a, b)
+    return TheRecomposed2DMatrix(TheDecomposedMatricesInterpolated(a, b, p))
+
+prose matrix-interpolation: If one of the matrices for interpolation is non-invertible, the used animation function must fall-back to a discrete animation according to the rules of the respective animation specification.
+
+  operation ADiscreteStep(A, B, p)
+    if p < 0.5 then return A
+    return B
+
+prose decomposing-a-2d-matrix: Returns false if the matrix cannot be decomposed, true if it can
+
+  operation TheDecomposed2DMatrix(matrix)
+    let m = TheElementsInColumnMajorOrder(matrix)
+    let (row0x, row0y, row1x, row1y) = « m[0], m[1], m[4], m[5] »
+    note "~failure~ where the pseudo code would return false. It never does, and a matrix without an inverse has been left out in front of it (requirement-1 of matrix-interpolation)."
+    let determinant = row0x * row1y - row0y * row1x
+    if determinant = 0 then return ~failure~
+    let scaleX = TheSquareRootOf(row0x * row0x + row0y * row0y)
+    let scaleY = TheSquareRootOf(row1x * row1x + row1y * row1y)
+    if determinant < 0 then
+      if row0x < row1y then set scaleX = 0 - scaleX else set scaleY = 0 - scaleY
+    set row0x = row0x / scaleX
+    set row0y = row0y / scaleX
+    set row1x = row1x / scaleY
+    set row1y = row1y / scaleY
+    let angle = TheAngleOfTheVector(row0x, row0y)
+    let (sn, cs) = « 0 - row0y, row0x »
+    return decomposed matrix { [[translation]]: « m[12], m[13] », [[scale]]: « scaleX, scaleY », [[angle]]: angle * 180 / Pi(), [[m11]]: cs * row0x + sn * row1x, [[m12]]: cs * row0y + sn * row1y, [[m21]]: cs * row1x - sn * row0x, [[m22]]: cs * row1y - sn * row0y }
+
+prose interpolation-of-decomposed-2d-matrix-values: If x-axis of one is flipped, and y-axis of the other,
+
+  operation PrepareDecomposedMatrices(a, b)
+    if a.[[scale]][0] < 0 and b.[[scale]][1] < 0 or a.[[scale]][1] < 0 and b.[[scale]][0] < 0 then
+      set a.[[scale]] = « 0 - a.[[scale]][0], 0 - a.[[scale]][1] »
+      if a.[[angle]] < 0 then set a.[[angle]] = a.[[angle]] + 180 else set a.[[angle]] = a.[[angle]] - 180
+    if a.[[angle]] = 0 then set a.[[angle]] = 360
+    if b.[[angle]] = 0 then set b.[[angle]] = 360
+    if #abs(a.[[angle]] - b.[[angle]]) > 180 then
+      if a.[[angle]] > b.[[angle]] then set a.[[angle]] = a.[[angle]] - 360 else set b.[[angle]] = b.[[angle]] - 360
+
+prose interpolation-of-decomposed-2d-matrix-values: Afterwards, each component of the decomposed values translation, scale, angle, m11 to m22 of the source matrix get linearly interpolated with each corresponding component of the destination matrix.
+
+  operation TheDecomposedMatricesInterpolated(a, b, p)
+    let out = decomposed matrix { [[translation]]: TheNumbersInterpolated(a.[[translation]], b.[[translation]], p), [[scale]]: TheNumbersInterpolated(a.[[scale]], b.[[scale]], p), [[angle]]: InterpolatedNumber(a.[[angle]], b.[[angle]], p) }
+    set out.[[m11]] = InterpolatedNumber(a.[[m11]], b.[[m11]], p)
+    set out.[[m12]] = InterpolatedNumber(a.[[m12]], b.[[m12]], p)
+    set out.[[m21]] = InterpolatedNumber(a.[[m21]], b.[[m21]], p)
+    set out.[[m22]] = InterpolatedNumber(a.[[m22]], b.[[m22]], p)
+    return out
+
+prose recomposing-to-a-2d-matrix: Output: matrix ; a 4x4 matrix initialized to identity matrix
+
+  operation TheRecomposed2DMatrix(given)
+    let (x, y) = given.[[translation]]
+    let (m11, m12, m21, m22) = « given.[[m11]], given.[[m12]], given.[[m21]], given.[[m22]] »
+    let matrix = AbstractMatrix(« m11, m12, 0, 0, m21, m22, 0, 0, 0, 0, 1, 0, x * m11 + y * m21, x * m12 + y * m22, 0, 1 »)
+    let angle = InRadians(given.[[angle]])
+    let (cosAngle, sinAngle) = « TheCosineOf(angle), TheSineOf(angle) »
+    let rotateMatrix = AbstractMatrix(« cosAngle, sinAngle, 0, 0, 0 - sinAngle, cosAngle, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 »)
+    let m = TheElementsInColumnMajorOrder(TheProductOf(rotateMatrix, matrix))
+    let (scaleX, scaleY) = given.[[scale]]
+    return AbstractMatrix(« m[0] * scaleX, m[1] * scaleX, m[2], m[3], m[4] * scaleY, m[5] * scaleY, m[6], m[7], m[8], m[9], m[10], m[11], m[12], m[13], m[14], m[15] »)

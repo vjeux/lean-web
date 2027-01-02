@@ -1472,28 +1472,33 @@ def «InterpolatedByItsOwnRule» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01 (.is (.var n%"kind") (.lit (.enum n%"path")))
+        .if_ 0x01 (.is (.var n%"kind") (.lit (.enum n%"transforms")))
           [
-            .let_ 0x0100 n%"way"
+            .return_ 0x0100
+              (.call n%"TheTransformsBetween" [.var n%"first", .var n%"second", .var n%"progress"])]
+          [],
+        .if_ 0x02 (.is (.var n%"kind") (.lit (.enum n%"path")))
+          [
+            .let_ 0x0200 n%"way"
               (.call n%"TheInterpolatedPathData"
                 [.var n%"first", .var n%"second", .var n%"progress"])]
           [
-            .let_ 0x0100 n%"way"
+            .let_ 0x0200 n%"way"
               (.call n%"CombineTwoDashPatterns" [.var n%"first", .var n%"second"])],
-        .if_ 0x02 (.not (.isA (.var n%"way") (.kind .list)))
+        .if_ 0x03 (.not (.isA (.var n%"way") (.kind .list)))
           [
-            .if_ 0x0201
+            .if_ 0x0301
               (.compare .lt (.var n%"progress") (.prim .div [.lit (.math 1 1), .lit (.math 2 1)]))
-              [.return_ 0x020100 (.field (.var n%"way") n%"first")]
-              [.return_ 0x020100 (.field (.var n%"way") n%"second")]] [],
-        .if_ 0x03 (.is (.var n%"kind") (.lit (.enum n%"path"))) [.return_ 0x0300 (.var n%"way")] [],
-        .return_ 0x04
+              [.return_ 0x030100 (.field (.var n%"way") n%"first")]
+              [.return_ 0x030100 (.field (.var n%"way") n%"second")]] [],
+        .if_ 0x04 (.is (.var n%"kind") (.lit (.enum n%"path"))) [.return_ 0x0400 (.var n%"way")] [],
+        .return_ 0x05
           (.call n%"MappedWith"
             [
               .var n%"way",
               .closure false [{ name := n%"pair" }] [n%"progress"]
                 [
-                  .return_ 0x0400
+                  .return_ 0x0500
                     (.call n%"InterpolatedPart"
                       [
                         .call n%"ItemAt" [.var n%"pair", .lit (.math 0 1)],

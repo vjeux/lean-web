@@ -182,12 +182,12 @@ prose InterfaceSVGMatrix: Post-multiplies the transformation [1 0 0 -1 0 0] and 
 prose InterfaceSVGMatrix: Post-multiplies a skewX transformation on the current matrix and returns the resulting matrix.
 
   operation SVGMatrix.skewX(thisObject, angle)
-    return PostMultipliedBy(thisObject, Matrix2D(1, 0, TheTangentOf(InRadians(angle)), 1, 0, 0))
+    return PostMultipliedBy(thisObject, Matrix2D(1, 0, TheTangentInAMatrix(angle), 1, 0, 0))
 
 prose InterfaceSVGMatrix: Post-multiplies a skewY transformation on the current matrix and returns the resulting matrix.
 
   operation SVGMatrix.skewY(thisObject, angle)
-    return PostMultipliedBy(thisObject, Matrix2D(1, TheTangentOf(InRadians(angle)), 0, 1, 0, 0))
+    return PostMultipliedBy(thisObject, Matrix2D(1, TheTangentInAMatrix(angle), 0, 1, 0, 0))
 
 # Points.
 

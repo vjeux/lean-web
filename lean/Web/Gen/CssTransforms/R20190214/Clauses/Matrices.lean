@@ -87,10 +87,10 @@ def «TheMatrixOfASkew» : Alg :=
               .list
                 [
                   .lit (.math 1 1),
-                  .call n%"TheTangentOf" [.call n%"InRadians" [.var n%"beta"]],
+                  .call n%"TheTangentInAMatrix" [.var n%"beta"],
                   .lit (.math 0 1),
                   .lit (.math 0 1),
-                  .call n%"TheTangentOf" [.call n%"InRadians" [.var n%"alpha"]],
+                  .call n%"TheTangentInAMatrix" [.var n%"alpha"],
                   .lit (.math 1 1),
                   .lit (.math 0 1),
                   .lit (.math 0 1),
@@ -102,6 +102,25 @@ def «TheMatrixOfASkew» : Alg :=
                   .lit (.math 0 1),
                   .lit (.math 0 1),
                   .lit (.math 1 1)]])] }
+
+def «TheTangentInAMatrix» : Alg :=
+  { id := n%"TheTangentInAMatrix",
+    clause := n%"mathematical-description",
+    params := [{ name := n%"angle" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"quarters" (.prim .div [.var n%"angle", .lit (.math 90 1)]),
+        .if_ 0x02
+          (.and
+            [
+              .isA (.var n%"quarters") (.kind .integer),
+              .compare .eq (.prim .modulo [.var n%"quarters", .lit (.math 2 1)]) (.lit (.math 1 1))])
+          [
+            .return_ 0x0200
+              (.call n%"TheTangentOf"
+                [.prim .toMath [.prim .toNumber [.call n%"InRadians" [.var n%"angle"]]]])] [],
+        .return_ 0x03 (.call n%"TheTangentOf" [.call n%"InRadians" [.var n%"angle"]])] }
 
 def «The2DSkewXMatrix» : Alg :=
   { id := n%"The2DSkewXMatrix",
@@ -119,7 +138,7 @@ def «The2DSkewXMatrix» : Alg :=
                   .lit (.math 0 1),
                   .lit (.math 0 1),
                   .lit (.math 0 1),
-                  .call n%"TheTangentOf" [.call n%"InRadians" [.var n%"alpha"]],
+                  .call n%"TheTangentInAMatrix" [.var n%"alpha"],
                   .lit (.math 1 1),
                   .lit (.math 0 1),
                   .lit (.math 0 1),
@@ -145,7 +164,7 @@ def «The2DSkewYMatrix» : Alg :=
               .list
                 [
                   .lit (.math 1 1),
-                  .call n%"TheTangentOf" [.call n%"InRadians" [.var n%"beta"]],
+                  .call n%"TheTangentInAMatrix" [.var n%"beta"],
                   .lit (.math 0 1),
                   .lit (.math 0 1),
                   .lit (.math 0 1),

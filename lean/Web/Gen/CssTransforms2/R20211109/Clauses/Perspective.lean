@@ -318,4 +318,16 @@ def «TheBoxAroundAFlatBox» : Alg :=
                 .var n%"points"]],
         .return_ 0x03 (.call n%"TheBoxAroundPoints" [.var n%"points"])] }
 
+set_option exponentiation.threshold 16777216 in
+def «IsTheOriginOfAPerspective» : Alg :=
+  { id := n%"IsTheOriginOfAPerspective",
+    clause := n%"perspective-origin-property",
+    params := [{ name := n%"name" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.var n%"name") (.lit (.string u%"perspective-origin")))
+          [.return_ 0x0100 (.lit (.bool true))] [.return_ 0x0100 (.lit (.bool false))],
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
+
 end Web.Gen.CssTransforms2.R20211109

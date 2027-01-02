@@ -67,11 +67,17 @@ prose transform-rendering: For elements whose layout is governed by the CSS box 
     if HasAnAssociatedCSSLayoutBox(element) is false then return false
     return IsATransformedElement(element)
 
-prose transform-rendering: If an element with a transform is positioned, the z-index property applies as described in, except that auto is treated as 0 since a new stacking context is always created.
+prose transform-rendering: Implementations must paint the layer it creates, within its parent stacking context, at the same stacking order that would be used if it were a positioned element with z-index: 0.
 
   operation TheStackLevelOfATransformedElement(element)
+    if TheComputedValueOf(element, "position") is ~static~ then return 0
+    return TheStackLevelOfAPositionedElementWithATransform(element)
+
+prose transform-rendering: If an element with a transform is positioned, the z-index property applies as described in, except that auto is treated as 0 since a new stacking context is always created.
+
+  operation TheStackLevelOfAPositionedElementWithATransform(element)
     let level = TheComputedValueOf(element, "z-index")
-    if level is ~auto~ or TheComputedValueOf(element, "position") is ~static~ then return 0
+    if level is ~auto~ then return 0
     return level
 
 prose containing-block-for-all-descendants: For elements whose layout is governed by the CSS box model, any value other than none for the transform property also causes the element to establish a containing block for all descendants.

@@ -3548,6 +3548,15 @@ The reference is CIPA DC-008, edition 2024, whose sentences are called by their 
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
 - **Tests**: `suite operations/transforms`.
 
+### Transforms in between, added and accumulated (CSS Transforms 1 §7.2, §8.1, §8.3, §13.2.3; CSS Transforms 2 §5, §13.1.3, §14, §15)
+
+- **The reference**: the pseudo code that puts a matrix together again from its parts moves the translation through the rest of it, turns both by the rotation, and has the two indexes of a rotation the other way around than everywhere else, so what comes back is another matrix; an animation to an attribute without a transform takes the transforms away; a rotation by 0 about any axis is one about the z axis on its way to `none`; two values of `scale` are added as numbers, and of two values of `rotate` the second one counts; and `attributeName="transform"` animates a gradient and a pattern.
+- **Here** ([recomposed-matrices](docs/spec-issues/recomposed-matrices.md), [empty-transforms-in-an-animation](docs/spec-issues/empty-transforms-in-an-animation.md), [rotation-to-none](docs/spec-issues/rotation-to-none.md), [addition-of-scale-and-rotate](docs/spec-issues/addition-of-scale-and-rotate.md), [svg-animated-transform-of-a-paint-server](docs/spec-issues/svg-animated-transform-of-a-paint-server.md)): a matrix comes back as it was; such an animation does nothing where its `to` or its `by` is empty; the rotation keeps its axis; two values of `scale` are multiplied, and the angles of two rotations about one axis are added; and a paint server is animated by the name of its own attribute alone. The first is in the files `corrections.txt` of both texts, the others in their steps. All hold in every profile.
+- **Why**: the three engines agree against the text, or where it says nothing.
+- **All three browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2 (Playwright's build 2413), asked with `tests/operations/combining.js` and `transforms.js` on Jan 2 2027.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `suite operations/combining`, `suite operations/transforms`; `matrices_come_back_from_their_parts`.
+
 ### What every browser does otherwise with the times and values of animations (SMIL Animation 3.2.3, 3.6.7; SVG Animations 2; SVG 2 §4.2)
 
 - **The reference**: `keyTimes` is ignored when an animation has no duration, also a wrong one; `.5s` is no time; `b.c.begin` is the begin of the element `b.c`, and `wallclock.begin` a wrong date; `initial`, `auto` and the other words of a geometry property are values to go from and to.

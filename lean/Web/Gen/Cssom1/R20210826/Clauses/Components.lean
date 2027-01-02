@@ -523,21 +523,15 @@ def «TheShortestValueOf» : Alg :=
     body := .steps
       [
         .if_ 0x01 (.not (.isA (.var n%"value") (.kind .list))) [.return_ 0x0100 (.var n%"value")] [],
-        .if_ 0x02
-          (.isOneOf (.var n%"name")
-            [.lit (.string u%"translate"), .lit (.string u%"rotate"), .lit (.string u%"scale")])
-          [
-            .if_ 0x0201
-              (.is (.call n%"ItemAt" [.var n%"value", .lit (.math 0 1)]) (.lit (.enum n%"none")))
-              [.return_ 0x020100 (.var n%"value")] [],
-            .if_ 0x0202 (.is (.var n%"name") (.lit (.string u%"translate")))
-              [.return_ 0x020200 (.call n%"TheShortestTranslation" [.var n%"value"])] [],
-            .if_ 0x0203 (.is (.var n%"name") (.lit (.string u%"rotate")))
-              [.return_ 0x020300 (.call n%"TheShortestRotation" [.var n%"value"])] [],
-            .return_ 0x0204 (.call n%"TheShortestScaling" [.var n%"value"])] [],
-        .if_ 0x03 (.is (.var n%"name") (.lit (.string u%"transform-origin")))
-          [.return_ 0x0300 (.call n%"TheShortestOrigin" [.var n%"value"])] [],
-        .if_ 0x04
+        .if_ 0x02 (.is (.var n%"name") (.lit (.string u%"translate")))
+          [.return_ 0x0200 (.call n%"TheShortestTranslation" [.var n%"value"])] [],
+        .if_ 0x03 (.is (.var n%"name") (.lit (.string u%"rotate")))
+          [.return_ 0x0300 (.call n%"TheShortestRotation" [.var n%"value"])] [],
+        .if_ 0x04 (.is (.var n%"name") (.lit (.string u%"scale")))
+          [.return_ 0x0400 (.call n%"TheShortestScaling" [.var n%"value"])] [],
+        .if_ 0x05 (.is (.var n%"name") (.lit (.string u%"transform-origin")))
+          [.return_ 0x0500 (.call n%"TheShortestOrigin" [.var n%"value"])] [],
+        .if_ 0x06
           (.isOneOf (.var n%"name")
             [
               .lit (.string u%"border-spacing"),
@@ -548,75 +542,75 @@ def «TheShortestValueOf» : Alg :=
               .lit (.string u%"mask-border-width"),
               .lit (.string u%"mask-border-outset"),
               .lit (.string u%"scroll-snap-align")])
-          [.return_ 0x0400 (.call n%"TheShortestSides" [.var n%"value"])] [],
-        .if_ 0x05
-          (.isOneOf (.var n%"name")
-            [.lit (.string u%"border-image-slice"), .lit (.string u%"mask-border-slice")])
-          [.return_ 0x0500 (.call n%"TheShortestSlices" [.var n%"value"])] [],
-        .if_ 0x06 (.is (.var n%"name") (.lit (.string u%"border-radius")))
-          [.return_ 0x0600 (.call n%"TheShortestRadii" [.var n%"value"])] [],
+          [.return_ 0x0600 (.call n%"TheShortestSides" [.var n%"value"])] [],
         .if_ 0x07
           (.isOneOf (.var n%"name")
-            [.lit (.string u%"counter-reset"), .lit (.string u%"counter-set")])
-          [.return_ 0x0700 (.call n%"WithANumberForEachCounter" [.var n%"value", .lit (.math 0 1)])]
-          [],
-        .if_ 0x08 (.is (.var n%"name") (.lit (.string u%"counter-increment")))
-          [.return_ 0x0800 (.call n%"WithANumberForEachCounter" [.var n%"value", .lit (.math 1 1)])]
-          [],
+            [.lit (.string u%"border-image-slice"), .lit (.string u%"mask-border-slice")])
+          [.return_ 0x0700 (.call n%"TheShortestSlices" [.var n%"value"])] [],
+        .if_ 0x08 (.is (.var n%"name") (.lit (.string u%"border-radius")))
+          [.return_ 0x0800 (.call n%"TheShortestRadii" [.var n%"value"])] [],
         .if_ 0x09
           (.isOneOf (.var n%"name")
+            [.lit (.string u%"counter-reset"), .lit (.string u%"counter-set")])
+          [.return_ 0x0900 (.call n%"WithANumberForEachCounter" [.var n%"value", .lit (.math 0 1)])]
+          [],
+        .if_ 0x0A (.is (.var n%"name") (.lit (.string u%"counter-increment")))
+          [.return_ 0x0A00 (.call n%"WithANumberForEachCounter" [.var n%"value", .lit (.math 1 1)])]
+          [],
+        .if_ 0x0B
+          (.isOneOf (.var n%"name")
             [.lit (.string u%"grid-template-columns"), .lit (.string u%"grid-template-rows")])
-          [.return_ 0x0900 (.call n%"WithoutEmptyLineNames" [.var n%"value"])] [],
-        .if_ 0x0A (.is (.var n%"name") (.lit (.string u%"grid-template-areas")))
-          [.return_ 0x0A00 (.call n%"TheShortestTemplateAreas" [.var n%"value"])] [],
-        .if_ 0x0B (.is (.var n%"name") (.lit (.string u%"overflow-clip-margin")))
-          [.return_ 0x0B00 (.call n%"TheShortestClipMargin" [.var n%"value"])] [],
-        .if_ 0x0C (.is (.var n%"name") (.lit (.string u%"grid-auto-flow")))
-          [.return_ 0x0C00 (.call n%"TheShortestAutoFlow" [.var n%"value"])] [],
-        .if_ 0x0D
+          [.return_ 0x0B00 (.call n%"WithoutEmptyLineNames" [.var n%"value"])] [],
+        .if_ 0x0C (.is (.var n%"name") (.lit (.string u%"grid-template-areas")))
+          [.return_ 0x0C00 (.call n%"TheShortestTemplateAreas" [.var n%"value"])] [],
+        .if_ 0x0D (.is (.var n%"name") (.lit (.string u%"overflow-clip-margin")))
+          [.return_ 0x0D00 (.call n%"TheShortestClipMargin" [.var n%"value"])] [],
+        .if_ 0x0E (.is (.var n%"name") (.lit (.string u%"grid-auto-flow")))
+          [.return_ 0x0E00 (.call n%"TheShortestAutoFlow" [.var n%"value"])] [],
+        .if_ 0x0F
           (.isOneOf (.var n%"name")
             [
               .lit (.string u%"clip-path"),
               .lit (.string u%"shape-outside"),
               .lit (.string u%"offset-path")])
           [
-            .return_ 0x0D00
+            .return_ 0x0F00
               (.call n%"WithoutTheBoxThatIsMeantAnyway" [.var n%"name", .var n%"value"])] [],
-        .if_ 0x0E
+        .if_ 0x10
           (.isOneOf (.var n%"name")
             [.lit (.string u%"<bg-size>"), .lit (.string u%"<repeat-style>")])
-          [.return_ 0x0E00 (.call n%"TheShortestPartOfABackground" [.var n%"name", .var n%"value"])]
+          [.return_ 0x1000 (.call n%"TheShortestPartOfABackground" [.var n%"name", .var n%"value"])]
           [],
-        .if_ 0x0F
+        .if_ 0x11
           (.isOneOf (.var n%"name")
             [
               .lit (.string u%"font-style"),
               .lit (.string u%"font-size-adjust"),
               .lit (.string u%"<feature-tag-value>")])
-          [.return_ 0x0F00 (.call n%"TheShortestPartOfAFont" [.var n%"name", .var n%"value"])] [],
-        .if_ 0x10 (.is (.var n%"name") (.lit (.string u%"hyphenate-limit-chars")))
-          [.return_ 0x1000 (.call n%"TheShortestLimits" [.var n%"value"])] [],
-        .if_ 0x11
+          [.return_ 0x1100 (.call n%"TheShortestPartOfAFont" [.var n%"name", .var n%"value"])] [],
+        .if_ 0x12 (.is (.var n%"name") (.lit (.string u%"hyphenate-limit-chars")))
+          [.return_ 0x1200 (.call n%"TheShortestLimits" [.var n%"value"])] [],
+        .if_ 0x13
           (.isOneOf (.var n%"name")
             [
               .lit (.string u%"animation-range-start"),
               .lit (.string u%"animation-range-end"),
               .lit (.string u%"view-timeline-inset")])
-          [.return_ 0x1100 (.call n%"TheShortestPartsOfATimeline" [.var n%"name", .var n%"value"])]
+          [.return_ 0x1300 (.call n%"TheShortestPartsOfATimeline" [.var n%"name", .var n%"value"])]
           [],
-        .if_ 0x12 (.is (.var n%"name") (.lit (.string u%"offset-rotate")))
-          [.return_ 0x1200 (.call n%"TheShortestRotationOfAnOffset" [.var n%"value"])] [],
-        .if_ 0x13
+        .if_ 0x14 (.is (.var n%"name") (.lit (.string u%"offset-rotate")))
+          [.return_ 0x1400 (.call n%"TheShortestRotationOfAnOffset" [.var n%"value"])] [],
+        .if_ 0x15
           (.isOneOf (.var n%"name")
             [.lit (.string u%"paint-order"), .lit (.string u%"stroke-dasharray")])
-          [.return_ 0x1300 (.call n%"TheShortestPartOfAStroke" [.var n%"name", .var n%"value"])] [],
-        .if_ 0x14 (.is (.var n%"name") (.lit (.string u%"scroll-snap-type")))
-          [.return_ 0x1400 (.call n%"WithoutTheStrictnessThatIsMeantAnyway" [.var n%"value"])] [],
-        .if_ 0x15 (.is (.var n%"name") (.lit (.string u%"<baseline-position>")))
-          [.return_ 0x1500 (.call n%"WithoutTheFirstOfABaseline" [.var n%"value"])] [],
-        .if_ 0x16 (.is (.var n%"name") (.lit (.string u%"<image-set-option>")))
-          [.return_ 0x1600 (.call n%"TheWholeOptionOfAnImageSet" [.var n%"value"])] [],
-        .return_ 0x17 (.var n%"value")] }
+          [.return_ 0x1500 (.call n%"TheShortestPartOfAStroke" [.var n%"name", .var n%"value"])] [],
+        .if_ 0x16 (.is (.var n%"name") (.lit (.string u%"scroll-snap-type")))
+          [.return_ 0x1600 (.call n%"WithoutTheStrictnessThatIsMeantAnyway" [.var n%"value"])] [],
+        .if_ 0x17 (.is (.var n%"name") (.lit (.string u%"<baseline-position>")))
+          [.return_ 0x1700 (.call n%"WithoutTheFirstOfABaseline" [.var n%"value"])] [],
+        .if_ 0x18 (.is (.var n%"name") (.lit (.string u%"<image-set-option>")))
+          [.return_ 0x1800 (.call n%"TheWholeOptionOfAnImageSet" [.var n%"value"])] [],
+        .return_ 0x19 (.var n%"value")] }
 
 def «TheShortestArgumentsOf» : Alg :=
   { id := n%"TheShortestArgumentsOf",

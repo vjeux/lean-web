@@ -3,6 +3,7 @@
 prose individual-transform-serialization: If a translation is specified, the property must serialize with one through three values. (As usual, if the second and third values are 0px, the default, or if only the third value is 0px, then those 0px values must be omitted when serializing).
 
   operation TheShortestTranslation(values)
+    if IsNoneAsSpecifiedForTranslate(values) is true then return values
     let out = #copy(values)
     if #listLength(out) = 3 and IsNoLength(out[2]) is true then #removeLast(out)
     if #listLength(out) = 2 and IsNoLength(out[1]) is true then #removeLast(out)
@@ -13,9 +14,15 @@ helper individual-transform-serialization: whether a value is “0px, the defaul
   operation IsNoLength(value)
     if value is a dimension and value.[[value]] = 0 then return true else return false
 
+prose individual-transform-serialization: It must serialize as the keyword none if and only if none was originally specified. (An identity transform does not count; it must serialize as 0px.)
+
+  operation IsNoneAsSpecifiedForTranslate(values)
+    return IsNoneAsAValue(values)
+
 prose individual-transform-serialization: If a rotation about the z axis (that is, in 2D) is specified, the property must serialize as just an <angle>.
 
   operation TheShortestRotation(values)
+    if IsNoneAsSpecifiedForRotate(values) is true then return values
     let angle = null
     let axis = « »
     for each one in values
@@ -26,6 +33,11 @@ prose individual-transform-serialization: If a rotation about the z axis (that i
       else #append(one, axis)
     if #isEmpty(axis) or IsAlongTheAxis(axis, 2) is true and axis[2] > 0 then return « angle »
     return TheAxisWithTheAngle(axis, angle)
+
+prose individual-transform-serialization: It must serialize as the keyword none if and only if none was originally specified. (An identity transform does not count; it must serialize as 0deg.)
+
+  operation IsNoneAsSpecifiedForRotate(values)
+    return IsNoneAsAValue(values)
 
 prose individual-transform-serialization: If any other rotation is specified, the property must serialize with an axis specified. If the axis is parallel with the x or y axes, it must serialize as the appropriate keyword.
 
@@ -53,10 +65,16 @@ helper individual-transform-serialization: a rotation around an axis that points
 prose individual-transform-serialization: If a scale is specified, the property must serialize with only one through three values. As usual, if the third value is 1, the default, then it is omitted when serializing. If the third value is omitted and the second value is the same as the first (the default), then the second value is also omitted when serializing.
 
   operation TheShortestScaling(values)
+    if IsNoneAsSpecifiedForScale(values) is true then return values
     let out = TheNumbersForPercentages(values)
     if #listLength(out) = 3 and out[2] is 1 then #removeLast(out)
     if #listLength(out) = 2 and out[1] is out[0] then #removeLast(out)
     return out
+
+prose individual-transform-serialization: It must serialize as the keyword none if and only if none was originally specified. (An identity transform does not count; it must serialize as 1.)
+
+  operation IsNoneAsSpecifiedForScale(values)
+    return IsNoneAsAValue(values)
 
 prose individual-transforms: A <percentage> is equivalent to a <number>, for example scale: 100% is equivalent to scale: 1. Numbers are used during serialization of specified and computed values.
 
@@ -64,4 +82,139 @@ prose individual-transforms: A <percentage> is equivalent to a <number>, for exa
     let out = « »
     for each one in values
       if one is a percentage then #append(one.[[percentage]] / 100, out) else #append(one, out)
+    return out
+
+# What is between two values of these properties, and one on top of another (§5, "Animation type"). Two values together are a List of two: of the three components that each has, or of an axis and an angle behind it.
+
+prose individual-transforms: When translate, rotate or scale are animating or transitioning, and the from value or to value (but not both) is none, the value none is replaced by the equivalent identity value (0px for translate, 0deg for rotate, 1 for scale).
+
+  operation TheIndividualTransformsTogether(name, VA, VB)
+    let (a, b) = « TheListOfValues(VA), TheListOfValues(VB) »
+    if #isEmpty(a) and #isEmpty(b) then return ~none~
+    return « TheComponentsOfAnIndividualTransform(name, a), TheComponentsOfAnIndividualTransform(name, b) »
+
+helper individual-transforms: whether one of these values is `none`
+
+  operation IsNoneAsAValue(value)
+    if #isEmpty(TheListOfValues(value)) then return true else return false
+
+helper individual-transforms: the computed value, “a pair of computed <length-percentage> values and an absolute length”, “an <angle> with an axis consisting of a list of three <number>s” or “a list of 3 <number>s”, and the identity value where there is none
+
+  operation TheComponentsOfAnIndividualTransform(name, values)
+    let none = dimension { [[value]]: 0, [[unit]]: "px" }
+    if name is "translate" then
+      let given = #copy(values)
+      while #listLength(given) < 3 do #append(none, given)
+      return given
+    if name is "scale" then
+      if #isEmpty(values) then return « 1, 1, 1 »
+      let numbers = TheNumbersForPercentages(values)
+      if #listLength(numbers) = 1 then #append(numbers[0], numbers)
+      if #listLength(numbers) = 2 then #append(1, numbers)
+      return numbers
+    return TheAxisAndTheAngleOf(values)
+
+helper individual-transforms: the axis as three numbers and the angle behind it, in degrees
+
+  operation TheAxisAndTheAngleOf(values)
+    let angle = 0
+    let axis = « »
+    for each value in values
+      if value is a dimension or value is a math function then set angle = TheNumberOfAnArgument(value, null, null)
+      else #append(value, axis)
+    if #isEmpty(axis) then return « 0, 0, 1, angle »
+    return #listConcat(TheAxisThatItNames(axis), « angle »)
+
+helper individual-transforms: “by computed value, but see below for none”, of `translate` and `scale`: each component with the one in the same place; and `rotate` “as SLERP”
+
+  operation InterpolatedIndividualTransform(name, VA, VB, p)
+    let both = TheIndividualTransformsTogether(name, VA, VB)
+    if both is ~none~ then return « ~none~ »
+    let (a, b) = both
+    note "A rotation by 0 that goes to `none` keeps its axis in every browser: docs/spec-issues/rotation-to-none.md."
+    if name is "rotate" and a[3] = 0 and IsNoneAsAValue(VB) is true then return WithTheAngleAsAValue(#listConcat(TheDirectionOfARotation(TheRotationThatIsApplied(a)), « 0 »))
+    if name is "rotate" then return WithTheAngleAsAValue(TheRotationBetween(a, b, p))
+    let out = « »
+    for each index in IndicesOf(a) do #append(InterpolatedValue(a[index], b[index], p), out)
+    return out
+
+helper individual-transforms: “as SLERP”: as `rotate3d()` is interpolated (14), by the angle alone where it can be, and otherwise by the quaternions of both (13.1.2), which give an axis and an angle again
+
+  operation TheRotationBetween(givenA, givenB, p)
+    let (a, b) = « TheRotationThatIsApplied(givenA), TheRotationThatIsApplied(givenB) »
+    if DoRotationsTurnDifferently(a, b) is false then return TheRotationsInterpolated(a, b, p).[[arguments]]
+    note "“_p_ = 0 produces _VA_ and _p_ = 1 produces _VB_” (CSS Values 4, 3), to the last digit."
+    if p = 0 then return a
+    if p = 1 then return b
+    return TheRotationOfAQuaternion(TheQuaternionsInterpolated(TheQuaternionOfARotation(a), TheQuaternionOfARotation(b), p))
+
+helper individual-transforms: the quaternion that decomposing the matrix of a rotation gives (13.1.1)
+
+  operation TheQuaternionOfARotation(given)
+    return TheDecomposed3DMatrix(TheMatrixOfARotationInSpace(given)).[[quaternion]]
+
+helper individual-transforms: the axis and the angle of a quaternion: its first three components are the axis times the sine of half of the angle, and the last one is the cosine of that
+
+  operation TheRotationOfAQuaternion(quaternion)
+    let (x, y, z, w) = quaternion
+    let sine = TheLengthOfAVectorInSpace(« x, y, z »)
+    if sine = 0 then return « 0, 0, 1, 0 »
+    return « x / sine, y / sine, z / sine, 2 * TheAngleOfTheVector(w, sine) * 180 / Pi() »
+
+helper individual-transforms: “an <angle> with an axis”
+
+  operation WithTheAngleAsAValue(rotation)
+    return « rotation[0], rotation[1], rotation[2], dimension { [[value]]: rotation[3], [[unit]]: "deg" } »
+
+helper individual-transforms: one value added to another: the lengths of `translate` are, and two values of `scale` are multiplied, as the functions in a list are: docs/spec-issues/addition-of-scale-and-rotate.md
+
+  operation AddedIndividualTransform(name, VA, VB)
+    let both = TheIndividualTransformsTogether(name, VA, VB)
+    if both is ~none~ then return « ~none~ »
+    let (a, b) = both
+    if name is "rotate" then return WithTheAngleAsAValue(TheSumOfRotations(a, b))
+    if name is "scale" then return TheProductsOfScales(a, b)
+    let out = « »
+    for each index in IndicesOf(a) do #append(AddedValue(a[index], b[index]), out)
+    return out
+
+helper individual-transforms: each component of one `scale` times the one of the other. A math function has become a number when a value is computed
+
+  operation TheProductsOfScales(a, b)
+    let out = « »
+    for each index in IndicesOf(a) do #append(TheNumberOfAnArgument(a[index], null, null) * TheNumberOfAnArgument(b[index], null, null), out)
+    return out
+
+helper individual-transforms: two rotations added. “As SLERP” is no procedure for addition, and then “its addition operation is simply _VResult_ = _VB_” (CSS Values 4, 3). But two that turn about one axis have their angles added, as in every browser: docs/spec-issues/addition-of-scale-and-rotate.md
+
+  operation TheSumOfRotations(givenA, givenB)
+    let a = TheRotationThatIsApplied(givenA)
+    let b = TheRotationAboutTheVectorOf(a, TheRotationThatIsApplied(givenB))
+    if DoRotationsTurnDifferently(a, b) is true then return #listConcat(TheDirectionOfARotation(b), « b[3] »)
+    return TheRotationsAccumulated(a, b).[[arguments]]
+
+helper individual-transforms: a rotation about the vector that points the other way, where this is the one of another rotation: it turns as far in the other direction
+
+  operation TheRotationAboutTheVectorOf(a, b)
+    let turned = TheVectorTimes(b, -1)
+    if AreTheSameDirection(a, turned) is true then return turned
+    return b
+
+helper individual-transforms: two rotations accumulated, as in every browser: the second one in the system that the first one makes, and their angles added where they turn about one vector
+
+  operation TheRotationsOneBehindTheOther(givenA, givenB)
+    let a = TheRotationThatIsApplied(givenA)
+    let b = TheRotationAboutTheVectorOf(a, TheRotationThatIsApplied(givenB))
+    if DoRotationsTurnDifferently(a, b) is false then return TheRotationsAccumulated(a, b).[[arguments]]
+    return TheRotationOfAQuaternion(TheProductOfQuaternions(TheQuaternionOfARotation(a), TheQuaternionOfARotation(b)))
+
+helper individual-transforms: one value accumulated to another: the lengths of `translate` as they are added, and `scale`, whose identity value is 1, by “accumulation for one-based values” (15): docs/spec-issues/addition-of-scale-and-rotate.md
+
+  operation AccumulatedIndividualTransform(name, VA, VB)
+    if name is "translate" then return AddedIndividualTransform(name, VA, VB)
+    let both = TheIndividualTransformsTogether(name, VA, VB)
+    if both is ~none~ then return « ~none~ »
+    if name is "rotate" then return WithTheAngleAsAValue(TheRotationsOneBehindTheOther(both[0], both[1]))
+    let out = « »
+    for each index in IndicesOf(both[0]) do #append(TheOneBasedValue(TheNumberOfAnArgument(both[0][index], null, null) + TheNumberOfAnArgument(both[1][index], null, null)), out)
     return out

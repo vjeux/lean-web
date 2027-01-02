@@ -1,0 +1,12 @@
+# not yet: chromium, firefox, webkit
+# `animate` and `set` animate a list of transforms (CSS Transforms 1 §8.1), all of its functions. In Chromium and Firefox these two elements do nothing to one. WebKit animates what stands first in both lists and
+# leaves the others out, and a `matrix()` becomes the identity. `tests/operations/combining.js` asks it. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, Jan 2 2027.
+
+the matrix halfway in <rect transform="translate(1)"><animate attributeName="transform" from="translate(0) scale(1)" to="translate(4) scale(3)"/></rect>
+
+standard:
+2 0 0 2 2 0
+chromium, firefox:
+1 0 0 1 1 0
+webkit:
+1 0 0 1 2 0

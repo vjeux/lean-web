@@ -333,10 +333,24 @@ def «CanHaveThreeDimensions» : Alg :=
           (.or
             [
               .is (.call n%"IsATransformableElement" [.var n%"element"]) (.lit (.bool false)),
+              .is (.call n%"AreThreeDimensionsIgnored" [.var n%"element"]) (.lit (.bool true))])
+          [.return_ 0x0100 (.lit (.bool false))] [],
+        .return_ 0x02 (.lit (.bool true))] }
+
+def «AreThreeDimensionsIgnored» : Alg :=
+  { id := n%"AreThreeDimensionsIgnored",
+    clause := n%"svg-three-dimensional-functions",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.or
+            [
               .is (.call n%"IsAPaintServerElement" [.var n%"element"]) (.lit (.bool true)),
               .is (.call n%"IsAnSVGElementNamed" [.var n%"element", .lit (.string u%"clipPath")])
-                (.lit (.bool true))]) [.return_ 0x0100 (.lit (.bool false))] [],
-        .return_ 0x02 (.lit (.bool true))] }
+                (.lit (.bool true))]) [.return_ 0x0100 (.lit (.bool true))] [],
+        .return_ 0x02 (.lit (.bool false))] }
 
 def «InThePlane» : Alg :=
   { id := n%"InThePlane",

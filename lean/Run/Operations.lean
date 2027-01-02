@@ -280,6 +280,24 @@ def ownSteps : List Alg := [
     .let_ 3 n%"color" (.call n%"TheColorFor" [var n%"value"]),
     .if_ 4 (.is (var n%"color") (.lit (.enum n%"invalid"))) [.return_ 0x0400 (str u%"")] [],
     .return_ 5 (.call n%"SerializeAColor" [.call n%"TheUsedColorWithoutAnElement" [var n%"color"]])],
+  /- `combinedElements(how, first, second, progress)`: the sixteen elements of the matrix that two values of `transform` have together, as text: between them, one added to the other, or accumulated to it (CSS Transforms 1, 11 to 13; CSS
+  Transforms 2, 13 to 15). Both are read by the grammar of the property, and the reference box is 8 wide and 2 high. -/
+  Host.Test.function n%"Operations.combinedElements" [n%"how", n%"first", n%"second", n%"progress"] [
+    .let_ 1 n%"a" (.call n%"OfTheText.ParseSomethingAccordingToACSSGrammar" [var n%"first", str u%"<'transform'>"]),
+    .let_ 2 n%"b" (.call n%"OfTheText.ParseSomethingAccordingToACSSGrammar" [var n%"second", str u%"<'transform'>"]),
+    .let_ 3 n%"value" (.call n%"InterpolatedTransforms" [var n%"a", var n%"b", .prim .toMath [var n%"progress"], .lit (.math 8 1), .lit (.math 2 1), null]),
+    .if_ 4 (.is (var n%"how") (str u%"add")) [.set 0x0400 (var n%"value") (.call n%"TheSumOfTwoTransformLists" [var n%"a", var n%"b"])] [],
+    .if_ 5 (.is (var n%"how") (str u%"accumulate")) [.set 0x0500 (var n%"value") (.call n%"TheAccumulationOfTwoTransformLists" [var n%"a", var n%"b", .lit (.math 8 1), .lit (.math 2 1), null])] [],
+    .return_ 6 (.call n%"Operations.Shown" [.call n%"TheElementsInColumnMajorOrder" [.call n%"TheMatrixOfATransform" [.call n%"AsAListOfFunctions" [var n%"value"], .lit (.math 8 1), .lit (.math 2 1), null]]])],
+  /- `individualTransform(how, name, first, second, progress)`: the same of two values of `translate`, `rotate` or `scale`, as CSSOM writes what they have together (CSS Transforms 2, 5). -/
+  Host.Test.function n%"Operations.individualTransform" [n%"how", n%"name", n%"first", n%"second", n%"progress"] [
+    .let_ 1 n%"grammar" (.prim .stringConcat [str u%"<'", var n%"name", str u%"'>"]),
+    .let_ 2 n%"a" (.call n%"OfTheText.ParseSomethingAccordingToACSSGrammar" [var n%"first", var n%"grammar"]),
+    .let_ 3 n%"b" (.call n%"OfTheText.ParseSomethingAccordingToACSSGrammar" [var n%"second", var n%"grammar"]),
+    .let_ 4 n%"value" (.call n%"InterpolatedIndividualTransform" [var n%"name", var n%"a", var n%"b", .prim .toMath [var n%"progress"]]),
+    .if_ 5 (.is (var n%"how") (str u%"add")) [.set 0x0500 (var n%"value") (.call n%"AddedIndividualTransform" [var n%"name", var n%"a", var n%"b"])] [],
+    .if_ 6 (.is (var n%"how") (str u%"accumulate")) [.set 0x0600 (var n%"value") (.call n%"AccumulatedIndividualTransform" [var n%"name", var n%"a", var n%"b"])] [],
+    .return_ 7 (.call n%"SerializeACSSValue" [.record n%"CSS declaration" [n%"property name", n%"value", n%"important"] [var n%"name", var n%"value", .lit (.bool false)]])],
   /- `mixed(how, first, second)`: what `color-mix(how, first, second)` is, by the interpolation of CSS Color 4; CSS Color 5 §2.2 writes the result in the space of sRGB as `color(srgb …)`. -/
   Host.Test.function n%"Operations.mixed" [n%"how", n%"first", n%"second"] [
     .let_ 1 n%"parts" (.call n%"Operations.TheMixtureOf" [var n%"how", var n%"first", var n%"second"]),
@@ -1036,7 +1054,7 @@ def host (S : Web.Bindings.Source) (agent : Ref) : HostOps M where
 def defineGlobalProperties : Alg := operation n%"HostDefineGlobalProperties" [n%"global"] (
   ([(Host.Test.print, u%"print")] ++ [(n%"Operations.svg", u%"svg"), (n%"Operations.picture", u%"picture"), (n%"Operations.ask", u%"ask"), (n%"Operations.shown", u%"shown"), (n%"Operations.color", u%"color"),
       (n%"Operations.hit", u%"hit"), (n%"Operations.focusable", u%"focusable"), (n%"Operations.activate", u%"activate"), (n%"Operations.style", u%"style"), (n%"Operations.cascadedValue", u%"cascadedValue"), (n%"Operations.computedValue", u%"computedValue"), (n%"Operations.stacks", u%"stacks"), (n%"Operations.wait", u%"wait"),
-      (n%"Operations.mixed", u%"mixed"), (n%"Operations.languageOf", u%"languageOf"), (n%"Operations.directionOf", u%"directionOf")].filterMap fun (id, name) =>
+      (n%"Operations.mixed", u%"mixed"), (n%"Operations.combinedElements", u%"combinedElements"), (n%"Operations.individualTransform", u%"individualTransform"), (n%"Operations.languageOf", u%"languageOf"), (n%"Operations.directionOf", u%"directionOf")].filterMap fun (id, name) =>
       (ownSteps.find? (·.id == id)).map (·, name)).zipIdx.map (fun ((alg, name), i) => Host.Test.defineGlobal (i + 1) name (Host.Test.newFunction alg name)) ++
   [.perform 98 (.call n%"Idl.GiveADocument" [var n%"global"]), .return_ 99 unused])
 

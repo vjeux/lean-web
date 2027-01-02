@@ -91,7 +91,7 @@ prose processing-of-perspective-transformed-boxes: If _w_ < 0 for one to three c
       if corner[3] < 0 and next[3] > 0 or corner[3] > 0 and next[3] < 0 then #append(WhereTheViewerIs(corner, next), polygon)
     return polygon
 
-helper processing-of-perspective-transformed-boxes: the point between two corners at which w is 0
+prose processing-of-perspective-transformed-boxes: Conceptually, a point with _w_ < 0 is *"behind"* the viewer, so should not be visible.
 
   operation WhereTheViewerIs(first, second)
     let part = first[3] / (first[3] - second[3])
@@ -115,3 +115,8 @@ helper processing-of-perspective-transformed-boxes: the box around that polygon 
     let points = « »
     for each point in TheTransformedPolygonOf(box, matrix) do #append(« point[0], point[1] », points)
     return TheBoxAroundPoints(points)
+
+prose perspective-origin-property: The perspective-origin property is a resolved value special case property like height.
+
+  operation IsTheOriginOfAPerspective(name)
+    if name is "perspective-origin" then return true else return false

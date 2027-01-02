@@ -262,7 +262,8 @@ def «TheDepthOfAnOrigin» : Alg :=
       [
         .if_ 0x01 (.compare .gt (.call n%"SizeOf" [.var n%"values"]) (.lit (.math 2 1)))
           [.return_ 0x0100 (.call n%"ItemAt" [.var n%"values", .lit (.math 2 1)])] [],
-        .return_ 0x02
+        .note 0x02,
+        .return_ 0x03
           (.record n%"dimension" [n%"value", n%"unit"] [.lit (.math 0 1), .lit (.string u%"px")])] }
 
 def «ThePercentageOfAPosition» : Alg :=
@@ -287,5 +288,16 @@ def «ThePercentageOfAPosition» : Alg :=
         .if_ 0x03 (.is (.var n%"value") (.lit (.enum n%"center")))
           [.return_ 0x0300 (.call n%"PercentageOf" [.lit (.math 50 1)])] [],
         .return_ 0x04 (.var n%"value")] }
+
+def «IsTheOriginOfTransforms» : Alg :=
+  { id := n%"IsTheOriginOfTransforms",
+    clause := n%"transform-origin-property",
+    params := [{ name := n%"name" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.var n%"name") (.lit (.string u%"transform-origin")))
+          [.return_ 0x0100 (.lit (.bool true))] [.return_ 0x0100 (.lit (.bool false))],
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
 
 end Web.Gen.CssTransforms.R20190214

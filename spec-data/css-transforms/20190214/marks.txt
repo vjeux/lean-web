@@ -76,6 +76,8 @@ transform-origin-property/prose-12 text svg2#UAStyleSheet
   #bcb7b80dd9033d99
 transform-origin-property/data-1 text svg2#UAStyleSheet
   #46df37d2ceadc4ee
+transform-origin-property/prose-13 text cssom-1#resolved-values
+  #ce0724d3c5b595bc
 transform-box/prose-6 steps transform-box/prose-7, transform-box/prose-8
   #20d05f1c634e12aa
 transform-attribute-specificity/prose-1 text svg2#PresentationAttributes
@@ -142,6 +144,10 @@ transform-attribute-dom/requirement-2 text svg2#TermReserialize
   #e1e91568617ae0fd
 transform-attribute-dom/prose-1 issue animval-of-a-transform
   #66c95d8246436b31
+svg-animate-element/prose-3 text smil-animation#3.2.2
+  #34ebdc9a1c69b311
+svg-attribute-name/prose-1 issue svg-animated-transform-of-a-paint-server
+  #ddc092661369149b
 two-d-transform-functions/prose-1 steps mathematical-description/prose-3
   #31be74309974f3fd
 funcdef-transform-translate steps two-d-transform-functions/requirement-1; data css-transforms-productions
@@ -174,6 +180,10 @@ transform-function-lists/prose-2 steps transform-property/prose-1
   #67893a3b155fe5fb
 interpolation-of-transforms/prose-1 head
   Interpolation of transform function lists is performed as follows:
+interpolation-of-transforms/prose-3 steps interpolation-of-transforms/prose-2
+  #81910997efaa1096
+interpolation-of-transforms/prose-9 steps transform-function-lists/prose-3
+  #f56152ad66c6df4e
 matrix-interpolation/prose-2 reader
   In the following we differ between the interpolation of two 2D matrices
 supporting-functions/prose-1 head
@@ -184,6 +194,8 @@ decomposing-a-2d-matrix/prose-2 reader
   Matrices in the pseudo code use the column-major order. The first index
 interpolation-of-decomposed-2d-matrix-values/prose-1 head
   Before two decomposed 2D matrix values can be interpolated, the following
+recomposing-to-a-2d-matrix/prose-1 steps recomposing-to-a-2d-matrix/data-1
+  #48ebbc02e3630853
 recomposing-to-a-2d-matrix/prose-2 reader
   Matrices in the pseudo code use the column-major order. The first index
 mathematical-description/prose-1 head

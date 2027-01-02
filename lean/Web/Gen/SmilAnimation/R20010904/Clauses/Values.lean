@@ -462,8 +462,9 @@ def «TheGivenValuesOf» : Alg :=
           (.or
             [
               .is (.var n%"from") (.lit (.enum n%"failure")),
-              .is (.var n%"to") (.lit (.enum n%"failure"))])
-          [.return_ 0x0700 (.lit (.enum n%"failure"))] [],
+              .is (.var n%"to") (.lit (.enum n%"failure")),
+              .is (.call n%"IsAnEndWithoutTransforms" [.var n%"kind", .var n%"to"])
+                (.lit (.bool true))]) [.return_ 0x0700 (.lit (.enum n%"failure"))] [],
         .if_ 0x08 (.not (.is (.var n%"to") (.lit (.enum n%"not specified"))))
           [
             .if_ 0x0801 (.is (.var n%"isSet") (.lit (.bool true)))
@@ -485,8 +486,9 @@ def «TheGivenValuesOf» : Alg :=
               .is (.var n%"by") (.lit (.enum n%"failure")),
               .not (.isA (.var n%"by") (.kind .list)),
               .is (.var n%"isSet") (.lit (.bool true)),
-              .is (.call n%"CanBeAdded" [.var n%"kind"]) (.lit (.bool false))])
-          [.return_ 0x0900 (.lit (.enum n%"failure"))] [],
+              .is (.call n%"CanBeAdded" [.var n%"kind"]) (.lit (.bool false)),
+              .is (.call n%"IsAnEndWithoutTransforms" [.var n%"kind", .var n%"by"])
+                (.lit (.bool true))]) [.return_ 0x0900 (.lit (.enum n%"failure"))] [],
         .if_ 0x0A (.is (.var n%"from") (.lit (.enum n%"not specified")))
           [
             .return_ 0x0A00
@@ -882,7 +884,9 @@ def «Interpolated» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01 (.isOneOf (.var n%"kind") [.lit (.enum n%"path"), .lit (.enum n%"dashes")])
+        .if_ 0x01
+          (.isOneOf (.var n%"kind")
+            [.lit (.enum n%"path"), .lit (.enum n%"dashes"), .lit (.enum n%"transforms")])
           [
             .return_ 0x0100
               (.call n%"InterpolatedByItsOwnRule"
@@ -970,7 +974,11 @@ def «AddMultipleTimes» : Alg :=
     quantities := true,
     body := .steps
       [
-        .return_ 0x01
+        .if_ 0x01 (.is (.var n%"kind") (.lit (.enum n%"transforms")))
+          [
+            .return_ 0x0100
+              (.call n%"TheAccumulatedTransforms" [.var n%"value", .var n%"last", .var n%"i"])] [],
+        .return_ 0x02
           (.call n%"AddNumbers"
             [
               .var n%"kind",
@@ -988,20 +996,22 @@ def «AddNumbers» : Alg :=
         .if_ 0x02 (.is (.var n%"kind") (.lit (.enum n%"path")))
           [.return_ 0x0200 (.call n%"TheEffectOfAnAdditivePathAnimation" [.var n%"a", .var n%"b"])]
           [],
-        .let_ 0x03 n%"sum" (.list []),
-        .forEach 0x04 n%"i"
+        .if_ 0x03 (.is (.var n%"kind") (.lit (.enum n%"transforms")))
+          [.return_ 0x0300 (.call n%"TheSumOfTwoTransformLists" [.var n%"a", .var n%"b"])] [],
+        .let_ 0x04 n%"sum" (.list []),
+        .forEach 0x05 n%"i"
           (.call n%"TheExclusiveRange"
             [
               .lit (.math 0 1),
               .prim .max [.call n%"SizeOf" [.var n%"a"], .call n%"SizeOf" [.var n%"b"]]])
           [
-            .if_ 0x0401 (.compare .ge (.var n%"i") (.call n%"SizeOf" [.var n%"b"]))
-              [.act 0x040100 .append [.call n%"ItemAt" [.var n%"a", .var n%"i"], .var n%"sum"]]
+            .if_ 0x0501 (.compare .ge (.var n%"i") (.call n%"SizeOf" [.var n%"b"]))
+              [.act 0x050100 .append [.call n%"ItemAt" [.var n%"a", .var n%"i"], .var n%"sum"]]
               [
-                .if_ 0x0402 (.compare .ge (.var n%"i") (.call n%"SizeOf" [.var n%"a"]))
-                  [.act 0x040200 .append [.call n%"ItemAt" [.var n%"b", .var n%"i"], .var n%"sum"]]
+                .if_ 0x0502 (.compare .ge (.var n%"i") (.call n%"SizeOf" [.var n%"a"]))
+                  [.act 0x050200 .append [.call n%"ItemAt" [.var n%"b", .var n%"i"], .var n%"sum"]]
                   [
-                    .act 0x040300 .append
+                    .act 0x050300 .append
                       [
                         .call n%"WithTheNumber"
                           [
@@ -1013,7 +1023,7 @@ def «AddNumbers» : Alg :=
                                 .call n%"TheNumberOfAPart"
                                   [.call n%"ItemAt" [.var n%"b", .var n%"i"]]]],
                         .var n%"sum"]]]],
-        .return_ 0x05 (.var n%"sum")] }
+        .return_ 0x06 (.var n%"sum")] }
 
 def «TheMultipleOf» : Alg :=
   { id := n%"TheMultipleOf",
@@ -1024,13 +1034,19 @@ def «TheMultipleOf» : Alg :=
       [
         .if_ 0x01 (.is (.var n%"kind") (.lit (.enum n%"path")))
           [.return_ 0x0100 (.call n%"TheCommandsMultiplied" [.var n%"value", .var n%"times"])] [],
-        .return_ 0x02
+        .if_ 0x02
+          (.and
+            [
+              .is (.var n%"kind") (.lit (.enum n%"transforms")),
+              .compare .eq (.var n%"times") (.lit (.math 0 1))])
+          [.return_ 0x0200 (.call n%"TheNeutralElementOf" [.var n%"value"])] [],
+        .return_ 0x03
           (.call n%"MappedWith"
             [
               .var n%"value",
               .closure false [{ name := n%"part" }] [n%"times"]
                 [
-                  .return_ 0x0200
+                  .return_ 0x0300
                     (.call n%"WithTheNumber"
                       [
                         .var n%"part",
@@ -1112,6 +1128,10 @@ def «TheNumbersBelow» : Alg :=
             .return_ 0x0200
               (.call n%"TheNumbersOfTheTransformBelow" [.var n%"element", .var n%"below"])] [],
         .if_ 0x03
+          (.is (.call n%"IsATransformAttribute" [.call n%"TheAttributeNameOf" [.var n%"element"]])
+            (.lit (.bool true)))
+          [.return_ 0x0300 (.call n%"WhatAToAnimationOfTransformsBeginsWith" [.var n%"to"])] [],
+        .if_ 0x04
           (.and
             [
               .isA (.var n%"below") (.kind .list),
@@ -1120,10 +1140,10 @@ def «TheNumbersBelow» : Alg :=
                 (.call n%"IsAListThatGrowsFromZeros"
                   [.call n%"TheAttributeNameOf" [.var n%"element"]]) (.lit (.bool true))])
           [
-            .return_ 0x0300
+            .return_ 0x0400
               (.call n%"TheMultipleOf" [.lit (.enum n%"numbers"), .var n%"to", .lit (.math 0 1)])]
           [],
-        .return_ 0x04 (.var n%"below")] }
+        .return_ 0x05 (.var n%"below")] }
 
 def «TheNameOfATransformType» : Alg :=
   { id := n%"TheNameOfATransformType",

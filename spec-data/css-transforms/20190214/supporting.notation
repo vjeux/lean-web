@@ -1,0 +1,28 @@
+# What the pseudo code of both texts calls (§13.1).
+
+prose supporting-functions: double length(point) returns the length of the passed vector
+
+  operation TheLengthOfAVectorInSpace(a)
+    return TheSquareRootOf(TheDotProductOf(a, a))
+
+prose supporting-functions: double dot(point, point) returns the dot product of the passed points
+
+  operation TheDotProductOf(a, b)
+    note "“double dot(vector, vector) returns the dot product of the passed vectors”, which have four components."
+    let sum = 0
+    for each index in IndicesOf(a) do set sum = sum + a[index] * b[index]
+    return sum
+
+prose supporting-functions: point combine(point a, point b, double ascl, double bscl)
+
+  operation TheVectorsCombined(a, b, ascl, bscl)
+    let out = « »
+    for each index in IndicesOf(a) do #append(ascl * a[index] + bscl * b[index], out)
+    return out
+
+helper supporting-functions: a vector whose components are multiplied with one number, as `normalize(point)`, which “normalizes the length of the passed point to 1”, and the steps that turn a vector around do it
+
+  operation TheVectorTimes(a, factor)
+    let out = « »
+    for each component in a do #append(component * factor, out)
+    return out

@@ -83,9 +83,49 @@ def withANumericValue : List Alg := match Web.Gen.CssTransforms.R20190214.progra
 def another_size_of_the_box_is_noticed (_ : Unit) : Bool :=
   match gives (programWith (calculated :: withANumericValue ++ ofStrings)) n%"OfACalculation" [8] with | .stops _ => true | _ => false
 
+/-- `ThereAndBack ( numbers, inSpace )`: a matrix that was taken apart and put together again, in the plane (CSS Transforms 1 §13.2) or in space (CSS Transforms 2 §13.1): its elements in thousandths. -/
+def thereAndBack : Alg := alg n%"ThereAndBack" [n%"numbers", n%"inSpace"] [
+  .let_ 1 n%"matrix" (.call n%"AbstractMatrix" [x n%"numbers"]),
+  .if_ 2 (.is (x n%"inSpace") (.lit (.bool true)))
+    [.set 0x0200 (x n%"matrix") (.call n%"TheRecomposed3DMatrix" [.call n%"TheDecomposed3DMatrix" [x n%"matrix"]])]
+    [.set 0x0201 (x n%"matrix") (.call n%"TheRecomposed2DMatrix" [.call n%"TheDecomposed2DMatrix" [x n%"matrix"]])],
+  .let_ 3 n%"out" (.list []),
+  .forEach 4 n%"element" (.call n%"TheElementsInColumnMajorOrder" [x n%"matrix"]) [.act 0x0401 .append [.prim .floor [.prim .add [.prim .mul [int 1000, x n%"element"], frac 1 2]], x n%"out"]],
+  .return_ 5 (x n%"out")]
+
+/-- Matrices with an inverse: each kind that decomposing tells apart. A rotation, a shear, one that mirrors, and a translation behind each; in space about every axis, and with a perspective. -/
+def parted : List (Bool × List Int) := [
+  (false, [1, 2, 0, 0, 3, 4, 0, 0, 0, 0, 1, 0, 5, 6, 0, 1]), (false, [0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1, 0, 4, 0, 0, 1]), (false, [1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 2, 0, 1]),
+  (false, [-1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 3, 0, 0, 1]), (false, [3, 0, 0, 0, 0, -2, 0, 0, 0, 0, 1, 0, 0, 4, 0, 1]),
+  (true, [0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1, 0, 3, 4, 5, 1]), (true, [1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1]), (true, [0, 0, -1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 2, 3, 4, 1]),
+  (true, [2, 0, 0, 0, 1, 1, 0, 0, 1, 1, 3, 0, 2, 3, 4, 1]), (true, [-1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]), (true, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, -1, 0, 0, 0, 1])]
+
+/-- Those that come back as another one, by their places. -/
+def changed (program : Machine.Program) : List Nat :=
+  (parted.zipIdx.filter fun ((inSpace, numbers), _) => match gives program n%"ThereAndBack" [.xs (numbers.map .n), .b inSpace] with
+    | .xs own => !ArcsTest.areNear own (whole [numbers])
+    | _ => true).map (·.2)
+
+/-- spec 023 FR10 (CSS Transforms 1 §13.2, CSS Transforms 2 §13.1; CSS Values 4 §3, “_p_ = 0 produces _VA_”): what is taken apart and put together again is the same matrix. -/
+def matrices_come_back_from_their_parts (_ : Unit) : Bool := parted.length == 11 && (changed (programWith [thereAndBack])).isEmpty
+
+/-- An operation of a text under the name `OfTheText`, and in its place the same with other arguments. -/
+def withOthers (program : Notation.Program) (name : Name) (names : List Name) (handed : List Expr) : List Alg := match program.algs.find? name with
+  | none => []
+  | some own => [{ own with id := n%"OfTheText", quantities := true }, alg name names [.return_ 1 (.call n%"OfTheText" handed)]]
+
+/-- spec 023 FR10, spec 005 FR13: as the pseudo code of the two texts has it, other matrices come back: in the plane with the rotation on the other side, each that is turned and isn't only turned; and in space with the
+quaternion's rotation the other way around, each that is turned. -/
+def another_way_back_is_noticed (_ : Unit) : Bool :=
+  let sides := withOthers Web.Gen.Geometry.R20251204.program n%"TheProductOf" [n%"A", n%"B"] [x n%"B", x n%"A"]
+  let component (i : Nat) (sign : Int) : Expr := .prim .mul [int sign, .call n%"ItemAt" [x n%"quaternion", .lit (.math i 1)]]
+  let turned := withOthers Web.Gen.CssTransforms2.R20211109.program n%"TheRotationMatrixOfAQuaternion" [n%"quaternion"] [.list [component 0 (-1), component 1 (-1), component 2 (-1), component 3 1]]
+  (changed (programWith (thereAndBack :: sides))).filter (· < 5) == [0, 1] && changed (programWith (thereAndBack :: turned)) == [5, 6, 7]
+
 /-- What the program answers for by its name, as those of `Run.DrawingTest`. -/
 def all : List (String × (Unit → Bool)) :=
   [("functions_have_the_matrices_of_the_texts", functions_have_the_matrices_of_the_texts), ("another_matrix_is_noticed", another_matrix_is_noticed),
-    ("a_percentage_in_a_calculation_is_one_of_the_box", a_percentage_in_a_calculation_is_one_of_the_box), ("another_size_of_the_box_is_noticed", another_size_of_the_box_is_noticed)]
+    ("a_percentage_in_a_calculation_is_one_of_the_box", a_percentage_in_a_calculation_is_one_of_the_box), ("another_size_of_the_box_is_noticed", another_size_of_the_box_is_noticed),
+    ("matrices_come_back_from_their_parts", matrices_come_back_from_their_parts), ("another_way_back_is_noticed", another_way_back_is_noticed)]
 
 end Run.TransformsTest

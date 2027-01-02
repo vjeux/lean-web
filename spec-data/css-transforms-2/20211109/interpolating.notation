@@ -1,0 +1,287 @@
+# Interpolation in space, and how transforms are combined (§13 to §15). A decomposed matrix is a Record `decomposed spatial matrix` { [[translation]], [[scale]], [[skew]], [[perspective]], [[quaternion]] }, each a List of numbers.
+# The pseudo code calls an element by its column and then its row, as `matrix3d()` has them: matrix[3][1] is the element 4 · 3 + 1.
+
+prose matrix-interpolation: When interpolating between two matrices, each matrix is decomposed into the corresponding translation, rotation, scale, skew and (for a 3D matrix) perspective values. Each corresponding component of the decomposed matrices gets interpolated numerically and recomposed back to a matrix in a final step.
+
+  operation InterpolatedMatrices(A, B, p)
+    if IsA2DMatrix(A) is true and IsA2DMatrix(B) is true then return TheMatrixFunctionOf(TheMatricesOfThePlaneInterpolated(A, B, p))
+    let (a, b) = « TheDecomposed3DMatrix(A), TheDecomposed3DMatrix(B) »
+    if a is ~failure~ or b is ~failure~ then return TheMatrix3DFunctionOf(ADiscreteStep(A, B, p))
+    return TheMatrix3DFunctionOf(TheRecomposed3DMatrix(TheDecomposed3DMatricesInterpolated(a, b, p)))
+
+prose interpolation-of-transform-functions: The transform functions <matrix()>, matrix3d() and perspective() get converted into 4x4 matrices first and interpolated as defined in section Interpolation of Matrices afterwards.
+
+  operation IsInterpolatedAsAMatrix(name)
+    if name is one of (~matrix~, ~matrix3d~, ~perspective~) then return true
+    return false
+
+prose terminology: In addition to the identity transform function in CSS Transforms, examples for identity transform functions include translate3d(0, 0, 0), translateZ(0), scaleZ(1), rotate3d(1, 1, 1, 0), rotateX(0), rotateY(0), rotateZ(0) and matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1). A special case is perspective: perspective(none).
+
+  operation TheIdentity3DTransformFunctionMatching(function)
+    let name = function.[[name]]
+    if name is ~perspective~ then return transform function { [[name]]: name, [[arguments]]: « ~none~ » }
+    if name is ~matrix3d~ then return transform function { [[name]]: name, [[arguments]]: « 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 » }
+    if name is ~rotate3d~ then return transform function { [[name]]: name, [[arguments]]: #listConcat(#take(function.[[arguments]], 3), « 0 ») }
+    let same = 0
+    if ThePrimitiveOf(name) is ~scale~ then set same = 1
+    let arguments = « »
+    for each argument in function.[[arguments]] do #append(same, arguments)
+    return transform function { [[name]]: name, [[arguments]]: arguments }
+
+prose interpolation-of-transform-functions: For interpolations with the primitive rotate3d(), the direction vectors of the transform functions get normalized first. If the normalized vectors are not equal and both rotation angles are non-zero the transform functions get converted into 4x4 matrices first and interpolated as defined in section Interpolation of Matrices afterwards. Otherwise the rotation angle gets interpolated numerically and the rotation vector of the non-zero angle is used or (0, 0, 1) if both angles are zero.
+
+  operation TheRotationsInterpolated(givenA, givenB, p)
+    let (a, b) = « TheRotationThatIsApplied(givenA), TheRotationThatIsApplied(givenB) »
+    if DoRotationsTurnDifferently(a, b) is true then return InterpolatedMatrices(TheMatrixOfARotationInSpace(a), TheMatrixOfARotationInSpace(b), p)
+    return transform function { [[name]]: ~rotate3d~, [[arguments]]: #listConcat(TheVectorForBothRotations(a, b), « InterpolatedNumber(a[3], b[3], p) ») }
+
+prose interpolation-of-transform-functions: If the normalized vectors are not equal and both rotation angles are non-zero the transform functions get converted into 4x4 matrices first and interpolated as defined in section Interpolation of Matrices afterwards.
+
+  operation DoRotationsTurnDifferently(a, b)
+    if a[3] = 0 or b[3] = 0 then return false
+    if AreTheSameDirection(a, b) is true then return false
+    return true
+
+prose interpolation-of-transform-functions: Otherwise the rotation angle gets interpolated numerically and the rotation vector of the non-zero angle is used or (0, 0, 1) if both angles are zero.
+
+  operation TheVectorForBothRotations(a, b)
+    if a[3] is not 0 then return TheDirectionOfARotation(a)
+    if b[3] is not 0 then return TheDirectionOfARotation(b)
+    return « 0, 0, 1 »
+
+helper interpolation-of-transform-functions: a rotation as it counts: “A direction vector that cannot be normalized, such as [0,0,0], will cause the rotation to not be applied” (12.2), which is a rotation by nothing
+
+  operation TheRotationThatIsApplied(given)
+    if given[0] = 0 and given[1] = 0 and given[2] = 0 then return « 0, 0, 1, 0 »
+    return given
+
+helper interpolation-of-transform-functions: the normalized direction vector of a rotation
+
+  operation TheDirectionOfARotation(given)
+    return TheNormalizedVector(given[0], given[1], given[2])
+
+helper interpolation-of-transform-functions: “the normalized vectors are … equal”, without the roots that normalizing takes: two vectors have one direction where their cross product is nothing and their dot product is above 0
+
+  operation AreTheSameDirection(a, b)
+    let cross = TheCrossProductOf(a, b)
+    if TheDotProductOf(cross, cross) is not 0 then return false
+    if TheDotProductOf(#take(a, 3), #take(b, 3)) > 0 then return true else return false
+
+# Decomposing.
+
+prose decomposing-a-3d-matrix: Returns false if the matrix cannot be decomposed, true if it can
+
+  operation TheDecomposed3DMatrix(given)
+    let elements = TheElementsInColumnMajorOrder(given)
+    if elements[15] = 0 then return ~failure~
+    let m = « »
+    for each element in elements do #append(element / elements[15], m)
+    let perspectiveMatrix = AbstractMatrix(« m[0], m[1], m[2], 0, m[4], m[5], m[6], 0, m[8], m[9], m[10], 0, m[12], m[13], m[14], 1 »)
+    set perspectiveMatrix.[[is 2D]] = false
+    if TheDeterminantOf(perspectiveMatrix) = 0 then return ~failure~
+    let out = decomposed spatial matrix { [[translation]]: « m[12], m[13], m[14] », [[perspective]]: ThePerspectiveIsolatedFrom(m, perspectiveMatrix) }
+    perform DecomposeTheScaleAndTheShears(out, « « m[0], m[1], m[2] », « m[4], m[5], m[6] », « m[8], m[9], m[10] » »)
+    return out
+
+helper decomposing-a-3d-matrix: “First, isolate perspective”: “Solve the equation by inverting perspectiveMatrix and multiplying rightHandSide by the inverse”
+
+  operation ThePerspectiveIsolatedFrom(m, perspectiveMatrix)
+    if m[3] = 0 and m[7] = 0 and m[11] = 0 then return « 0, 0, 0, 1 »
+    let inverse = TheElementsInColumnMajorOrder(TheInverseOf(perspectiveMatrix))
+    let rightHandSide = « m[3], m[7], m[11], m[15] »
+    let perspective = « »
+    for each column in « 0, 1, 2, 3 »
+      let sum = 0
+      for each row in « 0, 1, 2, 3 » do set sum = sum + rightHandSide[row] * inverse[4 * column + row]
+      #append(sum, perspective)
+    return perspective
+
+helper decomposing-a-3d-matrix: “Now get scale and shear” to “Now, get the rotations out”. `row` is a List of three vectors
+
+  operation DecomposeTheScaleAndTheShears(out, row)
+    let scaleX = TheLengthOfAVectorInSpace(row[0])
+    set row[0] = TheVectorTimes(row[0], 1 / scaleX)
+    let skewXY = TheDotProductOf(row[0], row[1])
+    set row[1] = TheVectorsCombined(row[1], row[0], 1, 0 - skewXY)
+    let scaleY = TheLengthOfAVectorInSpace(row[1])
+    set row[1] = TheVectorTimes(row[1], 1 / scaleY)
+    let skewXZ = TheDotProductOf(row[0], row[2])
+    set row[2] = TheVectorsCombined(row[2], row[0], 1, 0 - skewXZ)
+    let skewYZ = TheDotProductOf(row[1], row[2])
+    set row[2] = TheVectorsCombined(row[2], row[1], 1, 0 - skewYZ)
+    let scaleZ = TheLengthOfAVectorInSpace(row[2])
+    set row[2] = TheVectorTimes(row[2], 1 / scaleZ)
+    set out.[[scale]] = « scaleX, scaleY, scaleZ »
+    set out.[[skew]] = « skewXY / scaleY, skewXZ / scaleZ, skewYZ / scaleZ »
+    if TheDotProductOf(row[0], TheCrossProductOf(row[1], row[2])) < 0 then
+      set out.[[scale]] = TheVectorTimes(out.[[scale]], -1)
+      for each index in « 0, 1, 2 » do set row[index] = TheVectorTimes(row[index], -1)
+    set out.[[quaternion]] = TheQuaternionOf(row)
+
+helper decomposing-a-3d-matrix: “Now, get the rotations out”
+
+  operation TheQuaternionOf(row)
+    let x = TheSquareRootOf(#max(1 + row[0][0] - row[1][1] - row[2][2], 0)) / 2
+    let y = TheSquareRootOf(#max(1 - row[0][0] + row[1][1] - row[2][2], 0)) / 2
+    let z = TheSquareRootOf(#max(1 - row[0][0] - row[1][1] + row[2][2], 0)) / 2
+    let w = TheSquareRootOf(#max(1 + row[0][0] + row[1][1] + row[2][2], 0)) / 2
+    if row[2][1] > row[1][2] then set x = 0 - x
+    if row[0][2] > row[2][0] then set y = 0 - y
+    if row[1][0] > row[0][1] then set z = 0 - z
+    return « x, y, z, w »
+
+helper decomposing-a-3d-matrix: `cross(row[1], row[2])`, which the pseudo code calls and neither this text nor CSS Transforms 1 defines: the cross product of two vectors, as its name says
+
+  operation TheCrossProductOf(a, b)
+    return « a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0] »
+
+# The interpolated values, and the matrix of them (§13.1.2, §13.1.3).
+
+prose interpolation-of-decomposed-3d-matrix-values: Each component of the decomposed values translation, scale, skew and perspective of the source matrix get linearly interpolated with each corresponding component of the destination matrix.
+
+  operation TheDecomposed3DMatricesInterpolated(a, b, p)
+    let out = decomposed spatial matrix { [[translation]]: TheNumbersInterpolated(a.[[translation]], b.[[translation]], p), [[perspective]]: TheNumbersInterpolated(a.[[perspective]], b.[[perspective]], p) }
+    set out.[[scale]] = TheNumbersInterpolated(a.[[scale]], b.[[scale]], p)
+    set out.[[skew]] = TheNumbersInterpolated(a.[[skew]], b.[[skew]], p)
+    set out.[[quaternion]] = TheQuaternionsInterpolated(a.[[quaternion]], b.[[quaternion]], p)
+    return out
+
+prose interpolation-of-decomposed-3d-matrix-values: Quaternions of the decomposed source matrix are interpolated with quaternions of the decomposed destination matrix using the spherical linear interpolation (Slerp) as described by the pseudo code below:
+
+  operation TheQuaternionsInterpolated(quaternionA, quaternionB, t)
+    let product = #clamp(TheDotProductOf(quaternionA, quaternionB), -1, 1)
+    if #abs(product) = 1 then return quaternionA
+    let theta = TheInverseCosineOf(product)
+    let w = TheSineOf(t * theta) / TheSquareRootOf(1 - product * product)
+    let first = TheCosineOf(t * theta) - product * w
+    return TheVectorsCombined(quaternionA, quaternionB, first, w)
+
+prose interpolation-of-decomposed-3d-matrix-values: theta = acos(product)
+
+  operation TheInverseCosineOf(number)
+    note "“returns the inverse cosine of passed value” (CSS Transforms 1, 13.1): the angle of a vector whose x is that value and whose length is 1."
+    return TheAngleOfTheVector(number, TheSquareRootOf(1 - number * number))
+
+prose recomposing-to-a-3d-matrix: Output: matrix ; a 4x4 matrix
+
+  operation TheRecomposed3DMatrix(given)
+    let (px, py, pz, pw) = given.[[perspective]]
+    let (x, y, z) = given.[[translation]]
+    let matrix = AbstractMatrix(« 1, 0, 0, px, 0, 1, 0, py, 0, 0, 1, pz, x, y, z, pw + x * px + y * py + z * pz »)
+    set matrix = TheProductOf(matrix, TheRotationMatrixOfAQuaternion(given.[[quaternion]]))
+    let (skewXY, skewXZ, skewYZ) = given.[[skew]]
+    set matrix = TheProductOf(matrix, AbstractMatrix(« 1, 0, 0, 0, 0, 1, 0, 0, 0, skewYZ, 1, 0, 0, 0, 0, 1 »))
+    set matrix = TheProductOf(matrix, AbstractMatrix(« 1, 0, 0, 0, 0, 1, 0, 0, skewXZ, 0, 1, 0, 0, 0, 0, 1 »))
+    set matrix = TheProductOf(matrix, AbstractMatrix(« 1, 0, 0, 0, skewXY, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 »))
+    let m = TheElementsInColumnMajorOrder(matrix)
+    let (scaleX, scaleY, scaleZ) = given.[[scale]]
+    return AbstractMatrix(#listConcat(TheVectorTimes(#take(m, 4), scaleX), TheVectorTimes(#take(#drop(m, 4), 4), scaleY), TheVectorTimes(#take(#drop(m, 8), 4), scaleZ), #drop(m, 12)))
+
+prose recomposing-to-a-3d-matrix: Construct a composite rotation matrix from the quaternion values
+
+  operation TheRotationMatrixOfAQuaternion(quaternion)
+    let (x, y, z, w) = quaternion
+    let first = « 1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w), 0 »
+    let second = « 2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w), 0 »
+    let third = « 2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y), 0 »
+    return AbstractMatrix(#listConcat(first, second, third, « 0, 0, 0, 1 »))
+
+# Adding and accumulating (§15).
+
+prose neutral-element: Examples of neutral elements for transform functions are translate(0), translate3d(0, 0, 0), translateX(0), translateY(0), translateZ(0), scale(0), scaleX(0), scaleY(0), scaleZ(0), rotate(0), rotate3d(vx, vy, vz, 0) (where _v_ is a context dependent vector), rotateX(0), rotateY(0), rotateZ(0), skew(0, 0), skewX(0), skewY(0), matrix(0, 0, 0, 0, 0, 0), matrix3d(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0) and perspective(none).
+
+  operation NeutralElementsInThreeDimensions(functions)
+    let neutral = « »
+    for each function in functions
+      let arguments = « »
+      for each argument in function.[[arguments]] do #append(0, arguments)
+      if function.[[name]] is ~perspective~ then set arguments = « ~none~ »
+      if function.[[name]] is ~rotate3d~ then set arguments = #listConcat(#take(function.[[arguments]], 3), « 0 »)
+      #append(transform function { [[name]]: function.[[name]], [[arguments]]: arguments }, neutral)
+    return neutral
+
+prose combining-transform-lists: Addition of two transform lists _VA_ and _VB_ is defined as list concatenation such that _VResult_ is equal to _VB_ appended to _VA_.
+
+  operation TheSumOfTwoTransformLists(VA, VB)
+    return #listConcat(AsAListOfFunctions(VA), AsAListOfFunctions(VB))
+
+prose accumulation-for-one-based-values: Accumulation of two transform lists _VA_ and _VB_ follows the same steps as interpolation with regards to matching transform functions including padding lists with identity transform functions, converting none to an identity transform function, and converting both arguments to matrices as necessary (see CSS Transforms 1 § 11 Interpolation of Transforms).
+
+  operation TheAccumulationOfTwoTransformLists(VA, VB, width, height, element)
+    let (a, b) = « AsAListOfFunctions(VA), AsAListOfFunctions(VB) »
+    let (first, second) = « WithTheLengthOf(a, b), WithTheLengthOf(b, a) »
+    let VResult = « »
+    for each index in IndicesOf(first)
+      if DoFunctionsGoTogether(first[index], second[index]) is false then
+        #append(TheMatricesAccumulated(TheMatrixOfATransform(#drop(first, index), width, height, element), TheMatrixOfATransform(#drop(second, index), width, height, element)), VResult)
+        return VResult
+      #append(TheFunctionsAccumulated(first[index], second[index], width, height, element), VResult)
+    return VResult
+
+helper accumulation-for-one-based-values: a list of transforms with another one accumulated to it as many times as it is asked for
+
+  operation TheAccumulatedTransforms(value, last, times)
+    let out = value
+    for each time in TheExclusiveRange(0, times) do set out = TheAccumulationOfTwoTransformLists(out, last, null, null, null)
+    return out
+
+helper accumulation-for-one-based-values: two functions that go together: “instead of interpolating the individual parameters, they are combined using arithmetic addition—except in the case of parameters whose value is one in the identity transform function”
+
+  operation TheFunctionsAccumulated(a, b, width, height, element)
+    let (first, second) = « TheNumbersOfAFunction(a, width, height, element), TheNumbersOfAFunction(b, width, height, element) »
+    if IsInterpolatedAsAMatrix(a.[[name]]) is true then return TheMatricesAccumulated(TheMatrixOfATransformFunction(a, width, height, element), TheMatrixOfATransformFunction(b, width, height, element))
+    if IsARotationAroundAPoint(a.[[name]], first) is true or IsARotationAroundAPoint(b.[[name]], second) is true then return transform function { [[name]]: ~rotate~, [[arguments]]: TheVectorsCombined(TheRotationWithItsPoint(first), TheRotationWithItsPoint(second), 1, 1) }
+    if ThePrimitiveOf(a.[[name]]) is ~rotate~ then return TheRotationsAccumulated(The3DRotationThatItIs(a.[[name]], first), The3DRotationThatItIs(b.[[name]], second))
+    if ThePrimitiveOf(a.[[name]]) is ~none~ then
+      if a.[[name]] is ~skew~ then return transform function { [[name]]: ~skew~, [[arguments]]: TheVectorsCombined(TheAnglesOfASkew(first), TheAnglesOfASkew(second), 1, 1) }
+      return transform function { [[name]]: a.[[name]], [[arguments]]: TheVectorsCombined(first, second, 1, 1) }
+    let sum = TheVectorsCombined(TheArgumentsOfThePrimitive(a.[[name]], first, b.[[name]]), TheArgumentsOfThePrimitive(b.[[name]], second, a.[[name]]), 1, 1)
+    if ThePrimitiveOf(a.[[name]]) is ~scale~ then set sum = MappedWith(sum, steps(given one: return TheOneBasedValue(one)))
+    return transform function { [[name]]: ThePrimitiveForBoth(a.[[name]], b.[[name]]), [[arguments]]: sum }
+
+prose combining-transform-lists: _VResult_ = _VA_ + _VB_ - 1
+
+  operation TheOneBasedValue(sum)
+    return sum - 1
+
+helper accumulation-for-one-based-values: two rotations: their angles are added where both turn about the same vector or one of them by nothing, and otherwise “both arguments” are converted “to matrices”
+
+  operation TheRotationsAccumulated(givenA, givenB)
+    let (a, b) = « TheRotationThatIsApplied(givenA), TheRotationThatIsApplied(givenB) »
+    if DoRotationsTurnDifferently(a, b) is true then return TheMatricesAccumulated(TheMatrixOfARotationInSpace(a), TheMatrixOfARotationInSpace(b))
+    return transform function { [[name]]: ~rotate3d~, [[arguments]]: #listConcat(TheVectorForBothRotations(a, b), « a[3] + b[3] ») }
+
+helper accumulation-for-one-based-values: two matrices, whose decomposed values are added, and those that are 1 in the identity matrix as “one-based values”. The second one counts alone where one of them can't be decomposed
+
+  operation TheMatricesAccumulated(A, B)
+    if IsA2DMatrix(A) is true and IsA2DMatrix(B) is true then return TheMatrixFunctionOf(TheMatricesOfThePlaneAccumulated(A, B))
+    let (a, b) = « TheDecomposed3DMatrix(A), TheDecomposed3DMatrix(B) »
+    if a is ~failure~ or b is ~failure~ then return TheMatrix3DFunctionOf(B)
+    let out = decomposed spatial matrix { [[translation]]: TheVectorsCombined(a.[[translation]], b.[[translation]], 1, 1), [[skew]]: TheVectorsCombined(a.[[skew]], b.[[skew]], 1, 1) }
+    set out.[[scale]] = MappedWith(TheVectorsCombined(a.[[scale]], b.[[scale]], 1, 1), steps(given one: return TheOneBasedValue(one)))
+    let perspective = TheVectorsCombined(a.[[perspective]], b.[[perspective]], 1, 1)
+    set out.[[perspective]] = #listConcat(#take(perspective, 3), « TheOneBasedValue(perspective[3]) »)
+    set out.[[quaternion]] = TheProductOfQuaternions(a.[[quaternion]], b.[[quaternion]])
+    return TheMatrix3DFunctionOf(TheRecomposed3DMatrix(out))
+
+helper accumulation-for-one-based-values: the same of two matrices in the plane, which are decomposed in their own way (CSS Transforms 1, 13.2.1). “matrix elements m11, m22 … combine using accumulation for one-based values”
+
+  operation TheMatricesOfThePlaneAccumulated(A, B)
+    let (a, b) = « TheDecomposed2DMatrix(A), TheDecomposed2DMatrix(B) »
+    if a is ~failure~ or b is ~failure~ then return B
+    note "“the same steps as interpolation”, so what stands in front of it is done here too: of two that are flipped along different axes the first one is turned instead."
+    perform PrepareDecomposedMatrices(a, b)
+    let out = decomposed matrix { [[translation]]: TheVectorsCombined(a.[[translation]], b.[[translation]], 1, 1), [[angle]]: a.[[angle]] + b.[[angle]] }
+    set out.[[scale]] = MappedWith(TheVectorsCombined(a.[[scale]], b.[[scale]], 1, 1), steps(given one: return TheOneBasedValue(one)))
+    set out.[[m11]] = TheOneBasedValue(a.[[m11]] + b.[[m11]])
+    set out.[[m12]] = a.[[m12]] + b.[[m12]]
+    set out.[[m21]] = a.[[m21]] + b.[[m21]]
+    set out.[[m22]] = TheOneBasedValue(a.[[m22]] + b.[[m22]])
+    return TheRecomposed2DMatrix(out)
+
+helper accumulation-for-one-based-values: what the text doesn't say of the quaternions of two decomposed matrices, whose sum is no rotation: one rotation behind the other, as in all three browsers (docs/open-points.md)
+
+  operation TheProductOfQuaternions(a, b)
+    let (ax, ay, az, aw) = a
+    let (bx, by, bz, bw) = b
+    return « aw * bx + ax * bw + ay * bz - az * by, aw * by - ax * bz + ay * bw + az * bx, aw * bz + ax * by - ay * bx + az * bw, aw * bw - ax * bx - ay * by - az * bz »

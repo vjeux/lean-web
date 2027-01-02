@@ -1,0 +1,56 @@
+# Animations of a list of transforms by `animate` and `set` (§8). The lists are those of an attribute, whose arguments are plain numbers.
+
+prose svg-animate-element: With this specification, the `animate` element and the `set` element can animate the data type <transform-list>.
+
+  operation CanAnimateATransformList(element)
+    if IsAnSVGElementNamed(element, "animate") is true and #tableValue(~svg-animate-element/table-1~, "Data type", "<transform-list>", "animate") is "yes" then return true
+    if IsAnSVGElementNamed(element, "set") is true and #tableValue(~svg-animate-element/table-1~, "Data type", "<transform-list>", "set") is "yes" then return true
+    return false
+
+prose svg-animate-element: The introduced presentation attributes transform, `patternTransform`, `gradientTransform` and transform-origin are animatable.
+
+  operation IsAnimatedAmongTransforms(name)
+    note "`transform-origin` is not, in no browser: docs/spec-issues/svg-animated-transform-origin.md."
+    if name is "transform-origin" then return false
+    return true
+
+helper svg-animate-element: what every browser does with a `to` or a `by` that has no transforms: the animation has no effect. By the text it is an empty list, which takes the transforms away: docs/spec-issues/empty-transforms-in-an-animation.md
+
+  operation IsAnEndWithoutTransforms(kind, value)
+    if kind is ~transforms~ and value is a List and #isEmpty(value) then return true
+    return false
+
+prose svg-animate-element: SVG animations must run the same animation steps as described in section Transitions and Animations between Transform Values.
+
+  operation TheTransformsBetween(first, second, progress)
+    return InterpolatedTransforms(first, second, progress, null, null, null)
+
+prose svg-animate-element: The animation effect is post-multiplied to the underlying value for additive `animate` animations (see below) instead of added to the underlying value, due to the specific behavior of <transform-list> animations.
+
+  operation TheEffectOfAnAdditiveTransformAnimation(underlying, value)
+    return #listConcat(underlying, value)
+
+open svg-animate-element: As a consequence, the behavior of _to_ animations for `animate` is undefined.
+  chosen: it goes from a list that changes nothing to the one in `to`, whatever is below it, as in WebKit, the only one of the three that animates it
+
+  operation WhatAToAnimationOfTransformsBeginsWith(to)
+    let begin = « »
+    for each function in to do #append(TheIdentityTransformFunctionMatching(function), begin)
+    return begin
+
+open svg-animate-element: If specified, UAs may choose the value *"linear"* instead. Future versions of this specification may define how paced animations can be performed on <transform-list>.
+  chosen: they choose it
+
+  operation TheModeForPacedTransforms()
+    return "linear"
+
+prose neutral-element: For transform functions this is a scalar or a list of scalars of 0.
+
+  operation TheNeutralElementOf(functions)
+    let neutral = « »
+    for each function in functions
+      if IsA3DTransformFunction(function) is true then return NeutralElementsInThreeDimensions(functions)
+      let zeros = « »
+      for each argument in function.[[arguments]] do #append(0, zeros)
+      #append(transform function { [[name]]: function.[[name]], [[arguments]]: zeros }, neutral)
+    return neutral

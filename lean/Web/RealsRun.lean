@@ -22,11 +22,14 @@ def series (next : Nat → Int → Int) : (fuel n : Nat) → (term sum : Int) �
   | 0, _, _, sum => sum
   | fuel + 1, n, term, sum => series next fuel (n + 1) (next n term) (sum + term)
 
-/-- The angle within half a turn on both sides of 0 that is as far around. -/
-def reduced (x : Int) : Int := x - (x + fixedPi) / (2 * fixedPi) * (2 * fixedPi)
+/-- The angle within half a turn on both sides of 0 that is as far around; `pi` is π in the same unit. -/
+def reduced (pi x : Int) : Int := x - (x + pi) / (2 * pi) * (2 * pi)
+/-- The sine and the cosine in a unit of their own, by `terms` of their series. -/
+def sineIn (one pi : Int) (terms : Nat) (x : Int) : Int := let x := reduced pi x; let square := x * x / one; series (fun n t => -(t * square / one) / ((2 * n + 2) * (2 * n + 3))) terms 0 x 0
+def cosineIn (one pi : Int) (terms : Nat) (x : Int) : Int := let x := reduced pi x; let square := x * x / one; series (fun n t => -(t * square / one) / ((2 * n + 1) * (2 * n + 2))) terms 0 one 0
 
-def sine (x : Int) : Int := let x := reduced x; series (fun n t => -times t (times x x) / ((2 * n + 2) * (2 * n + 3))) 24 0 x 0
-def cosine (x : Int) : Int := let x := reduced x; series (fun n t => -times t (times x x) / ((2 * n + 1) * (2 * n + 2))) 24 0 one 0
+def sine : Int → Int := sineIn one fixedPi 24
+def cosine : Int → Int := cosineIn one fixedPi 24
 
 /-- The root of a number that isn't negative, from above. -/
 def root (x : Int) : Int :=
@@ -44,8 +47,17 @@ def arctangent (x : Int) : Int :=
     | fuel + 1, n, power, sum => go square fuel (n + 1) (-times power square) (sum + power / (2 * n + 1))
   8 * go (times small small) 24 0 small 0
 
-/-- The tangent: none where the cosine is nothing. -/
-def tangent (x : Int) : Option Int := if cosine x = 0 then none else some (sine x * one / cosine x)
+/-- 192 bits behind the point, and π in them: 16 times the arctangent of a fifth without 4 times that of a 239th. -/
+def fine : Int := 2 ^ 192
+def finePi : Int :=
+  let arctangentOfOneIn (n : Nat) : Int := (List.range 90).foldl (fun sum (i : Nat) => sum + (if i % 2 = 0 then 1 else -1) * (fine / ((n ^ (2 * i + 1) * (2 * i + 1) : Nat) : Int))) 0
+  16 * arctangentOfOneIn 5 - 4 * arctangentOfOneIn 239
+
+/-- The tangent: none where the cosine is nothing. Close to a quarter of a turn the cosine has few digits, so that it takes more bits than the others. -/
+def tangent (x : Int) : Option Int :=
+  let x := x * (fine / one)
+  let c := cosineIn fine finePi 40 x
+  if c = 0 then none else some (sineIn fine finePi 40 x * one / c)
 
 /-- The natural logarithm of 2. -/
 def logarithmOfTwo : Int := 0xB17217F7D1CF79AB
@@ -100,7 +112,8 @@ def functions_are_right : Bool :=
   isNear fixedPi 314159265358979 && isNear (sine one) 84147098480790 && isNear (sine (-one)) (-84147098480790) && isNear (sine (7 * one)) 65698659871879 && isNear (cosine one) 54030230586814 &&
     isNear (cosine (-9 * one)) (-91113026188468) && isNear (cosine 0) (10 ^ 14) && isNear (root (2 * one)) 141421356237310 && isNear (root (one / 4)) (5 * 10 ^ 13) && root 0 == 0 &&
     isNear (arctangent one) 78539816339745 && isNear (arctangent (-3 * one)) (-124904577239825) && isNear (arctangent (one / 2)) 46364760900081 && arctangent 0 == 0
-    && (tangent one).any (isNear · 155740772465490) && (tangent (-one / 4)).any (isNear · (-25534192122104)) && isNear (exponential one) 271828182845905 && isNear (exponential (-2 * one)) 13533528323661 &&
+    && (tangent one).any (isNear · 155740772465490) && (tangent (-one / 4)).any (isNear · (-25534192122104)) && finePi / (fine / one) == fixedPi &&
+    (tangent (fixedPi / 2 - one / 2 ^ 40)).any (fun x => (x - 2 ^ 40 * one).natAbs ≤ (2 ^ 20 * one).natAbs) && isNear (exponential one) 271828182845905 && isNear (exponential (-2 * one)) 13533528323661 &&
     exponential 0 == one && isNear (exponential (5 * one)) 14841315910257660 && (logarithm (2 * one)).any (isNear · 69314718055995) && (logarithm (one / 10)).any (isNear · (-230258509299405)) &&
     (logarithm (100 * one)).any (isNear · 460517018598809) && logarithm one == some 0 && logarithm 0 == none
 

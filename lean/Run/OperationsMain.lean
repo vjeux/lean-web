@@ -49,6 +49,12 @@ function viewed(markup, fragment, width, height) {
   image.setAttribute('href', `data:image/svg+xml,${markup.replaceAll('%', '%25').replaceAll('#', '%23')}${fragment}`);
   return picture(root, width, height);
 }
+function combined(how, first, second, progress = 0.5) {
+  return JSON.parse(combinedElements(how, first, second, progress)).map((n) => String(+n.toFixed(3) + 0)).join(' ');
+}
+function individually(how, name, first, second, progress = 0.5) {
+  return individualTransform(how, name, first, second, progress).replaceAll(/-?\\d+\\.\\d+/g, (n) => String(+(+n).toFixed(3) + 0));
+}
 function documentWith(css, markup) {
   const parser = new DOMParser(), d = parser.parseFromString('<!doctype html><body><div>' + markup + '</div>', 'text/html');
   if (css !== null) { const sheet = d.createElement('style'); sheet.textContent = css; d.head.append(sheet); }

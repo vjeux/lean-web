@@ -4,6 +4,7 @@ import Web.Gen.CssTransforms2.R20211109.Clauses.Contexts
 import Web.Gen.CssTransforms2.R20211109.Clauses.Element
 import Web.Gen.CssTransforms2.R20211109.Clauses.Functions
 import Web.Gen.CssTransforms2.R20211109.Clauses.IndividualTransforms
+import Web.Gen.CssTransforms2.R20211109.Clauses.Interpolating
 import Web.Gen.CssTransforms2.R20211109.Clauses.Matrices
 import Web.Gen.CssTransforms2.R20211109.Clauses.Perspective
 import Web.Gen.CssTransforms2.R20211109.Clauses.Tables
@@ -16,107 +17,159 @@ open Ecma Ecma.Notation
 
 /-- The algorithms, by id. -/
 def algs : NameMap Alg :=
-  .node n%"HasA3DTransformFunction" «HasA3DTransformFunction»
-    (.node n%"TheShortestRotation" «TheShortestRotation»
-      (.node n%"WhereTheViewerIs" «WhereTheViewerIs»
-        (.node n%"HasItsOwnPlane" «HasItsOwnPlane»
-          (.node n%"HasAnOffset" «HasAnOffset»
-            (.node n%"IsNoLength" «IsNoLength» (.node n%"InThePlane" «InThePlane» .leaf .leaf) .leaf)
-            (.node n%"AsFarAsItGoes" «AsFarAsItGoes»
-              (.node n%"IsA3DMatrix" «IsA3DMatrix» .leaf .leaf) .leaf))
-          (.node n%"HasAPerspective" «HasAPerspective»
-            (.node n%"TheAngleAround" «TheAngleAround»
-              (.node n%"IsAlongTheAxis" «IsAlongTheAxis» .leaf .leaf) .leaf)
-            (.node n%"The3DScaleMatrix" «The3DScaleMatrix»
-              (.node n%"TheListOfValues" «TheListOfValues» .leaf .leaf) .leaf)))
-        (.node n%"HasPaintContainment" «HasPaintContainment»
-          (.node n%"TheAxisThatItNames" «TheAxisThatItNames»
-            (.node n%"IsAGroupingOpacity" «IsAGroupingOpacity»
-              (.node n%"InThreeDimensions" «InThreeDimensions» .leaf .leaf) .leaf)
-            (.node n%"TheShortestScaling" «TheShortestScaling»
-              (.node n%"TheDepthThatCounts" «TheDepthThatCounts» .leaf .leaf) .leaf))
-          (.node n%"TheAxisWithTheAngle" «TheAxisWithTheAngle»
-            (.node n%"The3DRotationMatrix" «The3DRotationMatrix»
-              (.node n%"IsAGroupingOverflow" «IsAGroupingOverflow» .leaf .leaf) .leaf)
-            (.node n%"TheNormalizedVector" «TheNormalizedVector»
-              (.node n%"TheMatrixOfAScaling" «TheMatrixOfAScaling» .leaf .leaf) .leaf))))
-      (.node n%"TheThirdValueOfAScale" «TheThirdValueOfAScale»
-        (.node n%"IsABoxBehindTheViewer" «IsABoxBehindTheViewer»
-          (.node n%"TheBoxAroundAFlatBox" «TheBoxAroundAFlatBox»
-            (.node n%"The3DScalingThatItIs" «The3DScalingThatItIs»
-              (.node n%"TheVisiblePolygonOf" «TheVisiblePolygonOf» .leaf .leaf) .leaf)
-            (.node n%"HasThePreserve3DStyle" «HasThePreserve3DStyle»
-              (.node n%"HasMoreThanATransform" «HasMoreThanATransform» .leaf .leaf) .leaf))
-          (.node n%"TheMatrix3DFunctionOf" «TheMatrix3DFunctionOf»
-            (.node n%"The3DRotationThatItIs" «The3DRotationThatItIs»
-              (.node n%"IsHiddenByItsBackface" «IsHiddenByItsBackface» .leaf .leaf) .leaf)
+  .node n%"TheScalingVectorOfSpace" «TheScalingVectorOfSpace»
+    (.node n%"The3DScalingThatItIs" «The3DScalingThatItIs»
+      (.node n%"TheSumOfRotations" «TheSumOfRotations»
+        (.node n%"TheAngleAround" «TheAngleAround»
+          (.node n%"AsFarAsItGoes" «AsFarAsItGoes»
+            (.node n%"HasAnOffset" «HasAnOffset»
+              (.node n%"IsNoLength" «IsNoLength» (.node n%"InThePlane" «InThePlane» .leaf .leaf)
+                .leaf) (.node n%"IsA3DMatrix" «IsA3DMatrix» .leaf .leaf))
+            (.node n%"IsAlongTheAxis" «IsAlongTheAxis»
+              (.node n%"HasItsOwnPlane" «HasItsOwnPlane» .leaf .leaf)
+              (.node n%"IsNoneAsAValue" «IsNoneAsAValue» .leaf .leaf)))
+          (.node n%"TheOneBasedValue" «TheOneBasedValue»
+            (.node n%"TheQuaternionOf" «TheQuaternionOf»
+              (.node n%"TheListOfValues" «TheListOfValues»
+                (.node n%"HasAPerspective" «HasAPerspective» .leaf .leaf) .leaf)
+              (.node n%"The3DScaleMatrix" «The3DScaleMatrix» .leaf .leaf))
+            (.node n%"InThreeDimensions" «InThreeDimensions»
+              (.node n%"WhereTheViewerIs" «WhereTheViewerIs» .leaf .leaf)
+              (.node n%"TheCrossProductOf" «TheCrossProductOf» .leaf .leaf))))
+        (.node n%"IsAGroupingOverflow" «IsAGroupingOverflow»
+          (.node n%"TheRotationBetween" «TheRotationBetween»
+            (.node n%"TheDepthThatCounts" «TheDepthThatCounts»
+              (.node n%"TheAxisThatItNames" «TheAxisThatItNames»
+                (.node n%"IsAGroupingOpacity" «IsAGroupingOpacity» .leaf .leaf) .leaf)
+              (.node n%"TheInverseCosineOf" «TheInverseCosineOf» .leaf .leaf))
+            (.node n%"AreTheSameDirection" «AreTheSameDirection»
+              (.node n%"TheShortestScaling" «TheShortestScaling» .leaf .leaf)
+              (.node n%"HasPaintContainment" «HasPaintContainment» .leaf .leaf)))
+          (.node n%"TheProductsOfScales" «TheProductsOfScales»
+            (.node n%"TheMatrixOfAScaling" «TheMatrixOfAScaling»
+              (.node n%"TheAxisWithTheAngle" «TheAxisWithTheAngle»
+                (.node n%"The3DRotationMatrix" «The3DRotationMatrix» .leaf .leaf) .leaf)
+              (.node n%"TheNormalizedVector" «TheNormalizedVector» .leaf .leaf))
+            (.node n%"TheVisiblePolygonOf" «TheVisiblePolygonOf»
+              (.node n%"TheShortestRotation" «TheShortestRotation» .leaf .leaf)
+              (.node n%"InterpolatedMatrices" «InterpolatedMatrices» .leaf .leaf)))))
+      (.node n%"The3DTranslationMatrix" «The3DTranslationMatrix»
+        (.node n%"TheDecomposed3DMatrix" «TheDecomposed3DMatrix»
+          (.node n%"HasThePreserve3DStyle" «HasThePreserve3DStyle»
+            (.node n%"WithTheAngleAsAValue" «WithTheAngleAsAValue»
+              (.node n%"TheBoxAroundAFlatBox" «TheBoxAroundAFlatBox»
+                (.node n%"TheAxisAndTheAngleOf" «TheAxisAndTheAngleOf» .leaf .leaf) .leaf)
+              (.node n%"HasMoreThanATransform" «HasMoreThanATransform» .leaf .leaf))
+            (.node n%"IsHiddenByItsBackface" «IsHiddenByItsBackface»
+              (.node n%"IsABoxBehindTheViewer" «IsABoxBehindTheViewer» .leaf .leaf)
+              (.node n%"The3DRotationThatItIs" «The3DRotationThatItIs» .leaf .leaf)))
+          (.node n%"TheThirdValueOfAScale" «TheThirdValueOfAScale»
             (.node n%"TheMatrixOfTheScaleOf" «TheMatrixOfTheScaleOf»
-              (.node n%"TheMatrixOfAPrimitive" «TheMatrixOfAPrimitive» .leaf .leaf) .leaf)))
-        (.node n%"TheMatrixOfTheRotateOf" «TheMatrixOfTheRotateOf»
-          (.node n%"IsA3DTransformFunction" «IsA3DTransformFunction»
+              (.node n%"TheMatrixOfAPrimitive" «TheMatrixOfAPrimitive»
+                (.node n%"TheMatrix3DFunctionOf" «TheMatrix3DFunctionOf» .leaf .leaf) .leaf)
+              (.node n%"TheRecomposed3DMatrix" «TheRecomposed3DMatrix» .leaf .leaf))
             (.node n%"CanHaveThreeDimensions" «CanHaveThreeDimensions»
-              (.node n%"TheTransformedCorners" «TheTransformedCorners» .leaf .leaf) .leaf)
-            (.node n%"TheMatrixOfTheOffsetOf" «TheMatrixOfTheOffsetOf»
-              (.node n%"The3DTranslationMatrix" «The3DTranslationMatrix» .leaf .leaf) .leaf))
-          (.node n%"TheSecondValueOfAScale" «TheSecondValueOfAScale»
-            (.node n%"TheScalingVectorAlongZ" «TheScalingVectorAlongZ»
-              (.node n%"ThePerspectiveMatrixOf" «ThePerspectiveMatrixOf» .leaf .leaf) .leaf)
-            (.node n%"TheShortestTranslation" «TheShortestTranslation» .leaf .leaf)))))
-    (.node n%"TheVectorOfA3DTranslation" «TheVectorOfA3DTranslation»
-      (.node n%"TheMatrixOfSixteenValues" «TheMatrixOfSixteenValues»
-        (.node n%"TheTransformAsOneMatrix" «TheTransformAsOneMatrix»
-          (.node n%"TheFactorOfAPerspective" «TheFactorOfAPerspective»
-            (.node n%"MakeTheIdentityMatrixOf" «MakeTheIdentityMatrixOf»
-              (.node n%"IsA3DTransformedElement" «IsA3DTransformedElement» .leaf .leaf) .leaf)
-            (.node n%"TheScalingVectorOfSpace" «TheScalingVectorOfSpace»
-              (.node n%"TheMatrixOfATranslation" «TheMatrixOfATranslation» .leaf .leaf) .leaf))
+              (.node n%"TheTransformedCorners" «TheTransformedCorners» .leaf .leaf)
+              (.node n%"IsA3DTransformFunction" «IsA3DTransformFunction» .leaf .leaf))))
+        (.node n%"IsA3DTransformedElement" «IsA3DTransformedElement»
+          (.node n%"TheScalingVectorAlongZ" «TheScalingVectorAlongZ»
+            (.node n%"TheMatrixOfTheRotateOf" «TheMatrixOfTheRotateOf»
+              (.node n%"TheMatrixOfTheOffsetOf" «TheMatrixOfTheOffsetOf»
+                (.node n%"TheMatricesAccumulated" «TheMatricesAccumulated» .leaf .leaf) .leaf)
+              (.node n%"ThePerspectiveMatrixOf" «ThePerspectiveMatrixOf» .leaf .leaf))
+            (.node n%"TheShortestTranslation" «TheShortestTranslation»
+              (.node n%"TheSecondValueOfAScale" «TheSecondValueOfAScale» .leaf .leaf)
+              (.node n%"HasA3DTransformFunction" «HasA3DTransformFunction» .leaf .leaf)))
+          (.node n%"TheFunctionsAccumulated" «TheFunctionsAccumulated»
+            (.node n%"TheDirectionOfARotation" «TheDirectionOfARotation»
+              (.node n%"MakeTheIdentityMatrixOf" «MakeTheIdentityMatrixOf»
+                (.node n%"IsInterpolatedAsAMatrix" «IsInterpolatedAsAMatrix» .leaf .leaf) .leaf)
+              (.node n%"TheFactorOfAPerspective" «TheFactorOfAPerspective» .leaf .leaf))
+            (.node n%"TheProductOfQuaternions" «TheProductOfQuaternions»
+              (.node n%"TheMatrixOfATranslation" «TheMatrixOfATranslation» .leaf .leaf)
+              (.node n%"TheRotationsAccumulated" «TheRotationsAccumulated» .leaf .leaf))))))
+    (.node n%"TheQuaternionsInterpolated" «TheQuaternionsInterpolated»
+      (.node n%"TheRotationsInterpolated" «TheRotationsInterpolated»
+        (.node n%"TheMatrixOfSixteenValues" «TheMatrixOfSixteenValues»
           (.node n%"HasATransformationMatrix" «HasATransformationMatrix»
             (.node n%"TheUsedTransformStyleOf" «TheUsedTransformStyleOf»
-              (.node n%"TheTransformedPolygonOf" «TheTransformedPolygonOf» .leaf .leaf) .leaf)
+              (.node n%"TheTransformedPolygonOf" «TheTransformedPolygonOf»
+                (.node n%"TheTransformAsOneMatrix" «TheTransformAsOneMatrix» .leaf .leaf) .leaf)
+              (.node n%"AddedIndividualTransform" «AddedIndividualTransform» .leaf .leaf))
             (.node n%"The3DTranslationThatItIs" «The3DTranslationThatItIs»
-              (.node n%"HasAnIndividualTransform" «HasAnIndividualTransform» .leaf .leaf) .leaf)))
-        (.node n%"TheVectorInTheZDirection" «TheVectorInTheZDirection»
-          (.node n%"TheRotationAboutTheXAxis" «TheRotationAboutTheXAxis»
-            (.node n%"ThePerspectiveMatrixWith" «ThePerspectiveMatrixWith»
-              (.node n%"TheNumbersForPercentages" «TheNumbersForPercentages» .leaf .leaf) .leaf)
-            (.node n%"TheRotationAboutTheZAxis" «TheRotationAboutTheZAxis»
-              (.node n%"TheRotationAboutTheYAxis" «TheRotationAboutTheYAxis» .leaf .leaf) .leaf))
-          (.node n%"TheMatrixOfTheTranslateOf" «TheMatrixOfTheTranslateOf»
-            (.node n%"HasAGroupingPropertyValue" «HasAGroupingPropertyValue»
-              (.node n%"WithThePerspectiveAround" «WithThePerspectiveAround» .leaf .leaf) .leaf)
-            (.node n%"TheTransformationMatrixOf" «TheTransformationMatrixOf»
-              (.node n%"TheTransformationMatrixIn" «TheTransformationMatrixIn» .leaf .leaf) .leaf))))
-      (.node n%"TheTransformationMatrixOfSpace" «TheTransformationMatrixOfSpace»
-        (.node n%"IsVisibleWithAHiddenBackface" «IsVisibleWithAHiddenBackface»
-          (.node n%"TheMatrixOfARotationInSpace" «TheMatrixOfARotationInSpace»
-            (.node n%"IsInThe3DRenderingContextOf" «IsInThe3DRenderingContextOf»
-              (.node n%"ExtendsA3DRenderingContext" «ExtendsA3DRenderingContext» .leaf .leaf) .leaf)
-            (.node n%"IsIgnoredWithThreeDimensions" «IsIgnoredWithThreeDimensions»
-              (.node n%"TheOriginOfThePerspectiveOf" «TheOriginOfThePerspectiveOf» .leaf .leaf)
-              .leaf))
-          (.node n%"EstablishesA3DRenderingContext" «EstablishesA3DRenderingContext»
-            (.node n%"TheUsedDistanceOfAPerspective" «TheUsedDistanceOfAPerspective»
-              (.node n%"IsInsideOfA3DRenderingContext" «IsInsideOfA3DRenderingContext» .leaf .leaf)
-              .leaf)
-            (.node n%"ThePerspectiveProjectionMatrix" «ThePerspectiveProjectionMatrix»
-              (.node n%"HasPlanesInA3DRenderingContext" «HasPlanesInA3DRenderingContext» .leaf .leaf)
-              .leaf)))
-        (.node n%"DoTransformsEstablishAContainingBlock" «DoTransformsEstablishAContainingBlock»
-          (.node n%"AccumulateA3DTransformationMatrix" «AccumulateA3DTransformationMatrix»
+              (.node n%"HasAnIndividualTransform" «HasAnIndividualTransform» .leaf .leaf)
+              (.node n%"TheAccumulatedTransforms" «TheAccumulatedTransforms» .leaf .leaf)))
+          (.node n%"TheRotationAboutTheYAxis" «TheRotationAboutTheYAxis»
+            (.node n%"TheQuaternionOfARotation" «TheQuaternionOfARotation»
+              (.node n%"ThePerspectiveMatrixWith" «ThePerspectiveMatrixWith»
+                (.node n%"TheNumbersForPercentages" «TheNumbersForPercentages» .leaf .leaf) .leaf)
+              (.node n%"TheRotationAboutTheXAxis" «TheRotationAboutTheXAxis» .leaf .leaf))
+            (.node n%"TheRotationOfAQuaternion" «TheRotationOfAQuaternion»
+              (.node n%"TheRotationAboutTheZAxis" «TheRotationAboutTheZAxis» .leaf .leaf)
+              (.node n%"TheRotationThatIsApplied" «TheRotationThatIsApplied» .leaf .leaf))))
+        (.node n%"TheSumOfTwoTransformLists" «TheSumOfTwoTransformLists»
+          (.node n%"IsNoneAsSpecifiedForScale" «IsNoneAsSpecifiedForScale»
+            (.node n%"AreThreeDimensionsIgnored" «AreThreeDimensionsIgnored»
+              (.node n%"WithThePerspectiveAround" «WithThePerspectiveAround»
+                (.node n%"TheVectorInTheZDirection" «TheVectorInTheZDirection» .leaf .leaf) .leaf)
+              (.node n%"HasAGroupingPropertyValue" «HasAGroupingPropertyValue» .leaf .leaf))
+            (.node n%"IsTheOriginOfAPerspective" «IsTheOriginOfAPerspective»
+              (.node n%"IsTheFlatteningOverridden" «IsTheFlatteningOverridden» .leaf .leaf)
+              (.node n%"TheMatrixOfTheTranslateOf" «TheMatrixOfTheTranslateOf» .leaf .leaf)))
+          (.node n%"DoRotationsTurnDifferently" «DoRotationsTurnDifferently»
+            (.node n%"TheVectorForBothRotations" «TheVectorForBothRotations»
+              (.node n%"TheTransformationMatrixOf" «TheTransformationMatrixOf»
+                (.node n%"TheTransformationMatrixIn" «TheTransformationMatrixIn» .leaf .leaf) .leaf)
+              (.node n%"TheVectorOfA3DTranslation" «TheVectorOfA3DTranslation» .leaf .leaf))
+            (.node n%"IsNoneAsSpecifiedForRotate" «IsNoneAsSpecifiedForRotate»
+              (.node n%"ExtendsA3DRenderingContext" «ExtendsA3DRenderingContext» .leaf .leaf)
+              (.node n%"ThePerspectiveIsolatedFrom" «ThePerspectiveIsolatedFrom» .leaf .leaf)))))
+      (.node n%"InterpolatedIndividualTransform" «InterpolatedIndividualTransform»
+        (.node n%"IsNoneAsSpecifiedForTranslate" «IsNoneAsSpecifiedForTranslate»
+          (.node n%"IsIgnoredWithThreeDimensions" «IsIgnoredWithThreeDimensions»
+            (.node n%"TheOriginOfThePerspectiveOf" «TheOriginOfThePerspectiveOf»
+              (.node n%"TheMatrixOfARotationInSpace" «TheMatrixOfARotationInSpace»
+                (.node n%"IsInThe3DRenderingContextOf" «IsInThe3DRenderingContextOf» .leaf .leaf)
+                .leaf)
+              (.node n%"TheRotationAboutTheVectorOf" «TheRotationAboutTheVectorOf» .leaf .leaf))
+            (.node n%"DecomposeTheScaleAndTheShears" «DecomposeTheScaleAndTheShears»
+              (.node n%"IsVisibleWithAHiddenBackface" «IsVisibleWithAHiddenBackface» .leaf .leaf)
+              (.node n%"IsInsideOfA3DRenderingContext" «IsInsideOfA3DRenderingContext» .leaf .leaf)))
+          (.node n%"HasPlanesInA3DRenderingContext" «HasPlanesInA3DRenderingContext»
+            (.node n%"AccumulatedIndividualTransform" «AccumulatedIndividualTransform»
+              (.node n%"TheUsedDistanceOfAPerspective" «TheUsedDistanceOfAPerspective»
+                (.node n%"TheRotationsOneBehindTheOther" «TheRotationsOneBehindTheOther» .leaf .leaf)
+                .leaf)
+              (.node n%"EstablishesA3DRenderingContext" «EstablishesA3DRenderingContext» .leaf .leaf))
+            (.node n%"TheRotationMatrixOfAQuaternion" «TheRotationMatrixOfAQuaternion»
+              (.node n%"ThePerspectiveProjectionMatrix" «ThePerspectiveProjectionMatrix» .leaf .leaf)
+              (.node n%"TheTransformationMatrixOfSpace" «TheTransformationMatrixOfSpace» .leaf .leaf))))
+        (.node n%"TheDecomposed3DMatricesInterpolated" «TheDecomposed3DMatricesInterpolated»
+          (.node n%"TheMatricesOfThePlaneAccumulated" «TheMatricesOfThePlaneAccumulated»
             (.node n%"HasAnIndividualTransformWithABox" «HasAnIndividualTransformWithABox»
-              (.node n%"TheMatrixOfTheOffsetInItsParent" «TheMatrixOfTheOffsetInItsParent» .leaf
-                .leaf) .leaf)
-            (.node n%"HasA3DTransformedElementInItsContext" «HasA3DTransformedElementInItsContext»
+              (.node n%"TheMatrixOfTheOffsetInItsParent" «TheMatrixOfTheOffsetInItsParent»
+                (.node n%"TheIndividualTransformsTogether" «TheIndividualTransformsTogether» .leaf
+                  .leaf) .leaf)
+              (.node n%"NeutralElementsInThreeDimensions" «NeutralElementsInThreeDimensions» .leaf
+                .leaf))
+            (.node n%"TheAccumulationOfTwoTransformLists" «TheAccumulationOfTwoTransformLists»
+              (.node n%"AccumulateA3DTransformationMatrix" «AccumulateA3DTransformationMatrix» .leaf
+                .leaf)
               (.node n%"TheDistanceToTheCenterOfProjection" «TheDistanceToTheCenterOfProjection»
-                .leaf .leaf) .leaf))
-          (.node n%"TheTransformationMatrixWithAllProperties"
-            «TheTransformationMatrixWithAllProperties»
-            (.node n%"TheAccumulated3DTransformationMatrixOf"
-              «TheAccumulated3DTransformationMatrixOf»
+                .leaf .leaf)))
+          (.node n%"TheAccumulated3DTransformationMatrixOf" «TheAccumulated3DTransformationMatrixOf»
+            (.node n%"DoTransformsEstablishAContainingBlock" «DoTransformsEstablishAContainingBlock»
+              (.node n%"TheComponentsOfAnIndividualTransform" «TheComponentsOfAnIndividualTransform»
+                (.node n%"HasA3DTransformedElementInItsContext"
+                  «HasA3DTransformedElementInItsContext» .leaf .leaf) .leaf)
               (.node n%"DoTransformsEstablishAStackingContext"
-                «DoTransformsEstablishAStackingContext» .leaf .leaf) .leaf)
-            (.node n%"TheElementThatEstablishesThe3DRenderingContextOf"
-              «TheElementThatEstablishesThe3DRenderingContextOf» .leaf .leaf)))))
+                «DoTransformsEstablishAStackingContext» .leaf .leaf))
+            (.node n%"TheTransformationMatrixWithAllProperties"
+              «TheTransformationMatrixWithAllProperties»
+              (.node n%"TheIdentity3DTransformFunctionMatching"
+                «TheIdentity3DTransformFunctionMatching» .leaf .leaf)
+              (.node n%"TheElementThatEstablishesThe3DRenderingContextOf"
+                «TheElementThatEstablishesThe3DRenderingContextOf» .leaf .leaf))))))
 
 /-- The syntax-directed operations, by name. -/
 def sdos : NameMap Sdo :=

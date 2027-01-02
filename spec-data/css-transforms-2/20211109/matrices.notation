@@ -72,8 +72,14 @@ prose svg-three-dimensional-functions: If a transform list includes a three-dime
 prose svg-three-dimensional-functions: Three-dimensional transform functions and the properties perspective, perspective-origin, transform-style and backface-visibility can not be used for the elements: `clipPath`, `linearGradient`, `radialGradient` and `pattern`.
 
   operation CanHaveThreeDimensions(element)
-    if IsATransformableElement(element) is false or IsAPaintServerElement(element) is true or IsAnSVGElementNamed(element, "clipPath") is true then return false
+    if IsATransformableElement(element) is false or AreThreeDimensionsIgnored(element) is true then return false
     return true
+
+prose svg-three-dimensional-functions: The values of every previously named property must be ignored.
+
+  operation AreThreeDimensionsIgnored(element)
+    if IsAPaintServerElement(element) is true or IsAnSVGElementNamed(element, "clipPath") is true then return true
+    return false
 
 helper mathematical-description: a matrix as SVG's drawings take it, [a b c d e f]: what an element shows lies in a plane, and where a point of it is above or below the plane around it says nothing of its place there. One with a perspective is no such matrix
 
