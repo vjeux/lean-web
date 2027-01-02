@@ -278,8 +278,8 @@ void Several() {
     Bytes(digest, size);
     N(X509_check_issued(one, of));
     End();
-    X509_free(of);
   }
+  for (X509* of : {one, other, third}) X509_free(of);
   X509_free(nullptr);
 }
 
